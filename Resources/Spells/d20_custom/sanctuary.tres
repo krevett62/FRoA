@@ -15,3 +15,5 @@ If the warded creature makes an attack or casts a spell that affects an enemy cr
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 3

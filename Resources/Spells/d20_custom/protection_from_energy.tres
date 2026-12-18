@@ -13,3 +13,6 @@ For the duration, the willing creature you touch has resistance to one damage ty
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

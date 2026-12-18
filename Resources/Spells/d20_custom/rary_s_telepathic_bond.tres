@@ -15,3 +15,5 @@ Until the spell ends, the targets can communicate telepathically through the bon
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

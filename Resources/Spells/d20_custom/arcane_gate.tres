@@ -17,3 +17,5 @@ Any creature or object entering the portal exits from the other portal as if the
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+range_squares = 50

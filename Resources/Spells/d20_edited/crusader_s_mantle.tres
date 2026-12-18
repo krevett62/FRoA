@@ -23,3 +23,5 @@ taille_de_zone = 6
 niveau_slot = 3
 effets = Array[ExtResource("1_inhxy")]([SubResource("Resource_07jjo")])
 statuts_immunises = PackedStringArray()
+
+portee = 1

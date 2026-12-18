@@ -32,3 +32,5 @@ no_attack = true
 cible = 2
 no_attack = true
 effets = Array[ExtResource("1_50n4i")]([SubResource("Resource_ziva_degats"), SubResource("Resource_ziva_etat")])
+
+portee = 1

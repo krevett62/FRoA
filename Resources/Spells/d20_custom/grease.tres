@@ -15,3 +15,7 @@ When the grease appears, each creature standing in its area must succeed on a De
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 6
+forme_de_zone = 2
+taille_de_zone = 2

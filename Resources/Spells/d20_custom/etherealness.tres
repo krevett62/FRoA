@@ -23,3 +23,5 @@ At Higher Levels: When you cast this spell using a spell slot of 8th level or hi
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+portee = 1

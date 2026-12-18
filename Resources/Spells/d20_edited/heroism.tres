@@ -26,3 +26,6 @@ statuts_immunises = PackedStringArray()
 
 cible = 1
 effets = Array[ExtResource("1_soc73")]([SubResource("Resource_ziva_immunite_fear")])
+
+portee = 1
+range_squares = 1

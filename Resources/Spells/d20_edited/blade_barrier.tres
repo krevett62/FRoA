@@ -25,3 +25,5 @@ When a creature enters the wall's area for the first time on a turn or starts it
 niveau_slot = 6
 effets = Array[ExtResource("1_xl8fs")]([SubResource("Resource_jfwym")])
 no_attack = true
+
+range_squares = 9

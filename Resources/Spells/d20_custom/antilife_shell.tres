@@ -17,3 +17,7 @@ If you move so that an affect creature is forced to pass through the barrier, th
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1
+forme_de_zone = 5
+taille_de_zone = 2

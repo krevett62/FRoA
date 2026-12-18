@@ -19,3 +19,6 @@ Dispel magic or a similar effect successfully applied to the sapphire ends this 
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

@@ -13,3 +13,6 @@ This spell grants the creature you touch the ability to understand any spoken la
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

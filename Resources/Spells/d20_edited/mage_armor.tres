@@ -26,3 +26,5 @@ cible = 1
 effets = Array[ExtResource("1_oyhi6")]([SubResource("Resource_q77hs")])
 range_squares = 1
 cible_plateau = 1
+
+portee = 1

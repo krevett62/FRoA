@@ -13,3 +13,5 @@ This spell grants up to ten willing creatures you can see within range the abili
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

@@ -19,3 +19,5 @@ statuts_immunises = PackedStringArray()
 effets = Array[ExtResource("1_0ppmf")]([])
 cible = 1
 statuts_soignes = PackedStringArray("paralysis")
+portee = 1
+range_squares = 1

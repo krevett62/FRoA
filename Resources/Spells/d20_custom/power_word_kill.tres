@@ -13,3 +13,5 @@ You utter a word of power that can compel one creature you can see within range 
 unused_placeholder = true
 niveau_slot = 9
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

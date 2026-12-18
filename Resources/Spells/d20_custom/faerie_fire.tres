@@ -15,3 +15,7 @@ Any attack roll against an affected creature or object has advantage if the atta
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 6
+forme_de_zone = 2
+taille_de_zone = 4

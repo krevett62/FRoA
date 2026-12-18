@@ -23,3 +23,5 @@ You can exert fine control on objects with your telekinetic grip, such as manipu
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

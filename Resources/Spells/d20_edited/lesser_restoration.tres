@@ -17,3 +17,5 @@ statuts_immunises = PackedStringArray()
 effets = Array[ExtResource("1_2xqes")]([])
 cible = 1
 statuts_soignes = PackedStringArray("blind", "disease", "poison", "paralysis")
+portee = 1
+range_squares = 1

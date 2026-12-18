@@ -33,3 +33,5 @@ forme_de_zone = 4
 taille_de_zone = 6
 no_attack = true
 effets = Array[ExtResource("1_q8dhg")]([SubResource("Resource_ziva_etat")])
+
+portee = 1

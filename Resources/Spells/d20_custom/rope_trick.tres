@@ -19,3 +19,6 @@ Anything inside the extradimensional space drops out when the spell ends."
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

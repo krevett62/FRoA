@@ -15,3 +15,5 @@ This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+range_squares = 9

@@ -17,3 +17,5 @@ At Higher Levels: If you cast this spell using a spell slot of 3rd level or high
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

@@ -27,3 +27,5 @@ cible = 1
 effets = Array[ExtResource("1_wstfm")]([SubResource("Resource_jt2pa")])
 statuts_immunises = PackedStringArray()
 sort_de_camp = true
+
+range_squares = 6

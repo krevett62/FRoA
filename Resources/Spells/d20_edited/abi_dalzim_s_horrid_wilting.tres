@@ -25,3 +25,5 @@ taille_de_zone = 6
 niveau_slot = 8
 effets = Array[ExtResource("1_g7jlg")]([SubResource("Resource_6jhhn")])
 no_attack = true
+
+range_squares = 15

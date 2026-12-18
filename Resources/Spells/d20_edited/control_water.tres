@@ -32,3 +32,5 @@ niveau_slot = 4
 effets = Array[ExtResource("1_rbrgm")]([SubResource("Resource_mu743")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 30

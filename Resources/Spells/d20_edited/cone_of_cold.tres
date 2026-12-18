@@ -29,3 +29,5 @@ taille_de_zone = 12
 niveau_slot = 5
 effets = Array[ExtResource("1_w4glk")]([SubResource("Resource_5tvh5")])
 no_attack = true
+
+portee = 1

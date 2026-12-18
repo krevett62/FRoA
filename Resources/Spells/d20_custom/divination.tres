@@ -17,3 +17,5 @@ If you cast this spell two or more times before finishing your next long rest, t
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+portee = 1

@@ -24,3 +24,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 is_spell_attack = true
 effets = Array[ExtResource("1_tkpv2")]([SubResource("Resource_140mr")])
 statuts_immunises = PackedStringArray()
+
+range_squares = 12

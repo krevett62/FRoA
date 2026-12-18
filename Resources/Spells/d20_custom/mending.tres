@@ -16,3 +16,6 @@ cost = 4
 unused_placeholder = true
 niveau_slot = 0
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

@@ -24,3 +24,5 @@ unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 3

@@ -15,3 +15,6 @@ The awakened beast or plant is charmed by you for 30 days or until you and your 
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

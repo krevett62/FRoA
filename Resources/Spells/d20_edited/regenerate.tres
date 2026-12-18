@@ -25,3 +25,6 @@ cible = 1
 effets = Array[ExtResource("1_obiun")]([SubResource("Resource_jv4ur")])
 statuts_immunises = PackedStringArray()
 sort_de_camp = true
+
+portee = 1
+range_squares = 1

@@ -13,3 +13,5 @@ Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied 
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1

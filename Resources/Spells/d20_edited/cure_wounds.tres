@@ -24,3 +24,6 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 cible = 1
 effets = Array[ExtResource("1_gbtqh")]([SubResource("Resource_dgcs1")])
 sort_de_camp = true
+
+portee = 1
+range_squares = 1

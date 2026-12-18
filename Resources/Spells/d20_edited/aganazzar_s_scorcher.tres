@@ -27,3 +27,5 @@ This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 2
 effets = Array[ExtResource("1_c4sob")]([SubResource("Resource_ypmma")])
 no_attack = true
+
+range_squares = 3

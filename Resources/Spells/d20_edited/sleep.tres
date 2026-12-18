@@ -31,3 +31,5 @@ cible = 5
 forme_de_zone = 5
 taille_de_zone = 4
 effets = Array[ExtResource("1_2aake")]([SubResource("Resource_ziva_etat")])
+
+range_squares = 9

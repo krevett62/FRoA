@@ -13,3 +13,6 @@ Until the spell ends, one willing creature you touch is immune to psychic damage
 unused_placeholder = true
 niveau_slot = 8
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

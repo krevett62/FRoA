@@ -13,3 +13,6 @@ This spell creates a magical link between a Large or larger inanimate plant with
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 2
+range_squares = 1

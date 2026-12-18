@@ -27,3 +27,7 @@ This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+forme_de_zone = 5
+taille_de_zone = 2

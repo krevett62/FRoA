@@ -21,3 +21,7 @@ Similarly, this spell doesn't directly affect plant growth. The moved earth carr
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+range_squares = 12
+forme_de_zone = 2
+taille_de_zone = 8

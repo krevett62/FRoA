@@ -15,3 +15,7 @@ The tactile characteristics of the terrain are unchanged, so creatures entering 
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+range_squares = 30
+forme_de_zone = 2
+taille_de_zone = 30

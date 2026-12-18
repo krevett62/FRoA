@@ -16,3 +16,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
+
+portee = 1

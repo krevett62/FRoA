@@ -17,3 +17,5 @@ Until the spell ends, you can command the interior to become dimly lit or dark. 
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1

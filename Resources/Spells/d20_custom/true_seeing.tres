@@ -13,3 +13,6 @@ This spell gives the willing creature you touch the ability to see things as the
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

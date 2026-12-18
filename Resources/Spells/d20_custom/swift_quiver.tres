@@ -15,3 +15,6 @@ On each of your turns until the spell ends, you can use a bonus action to make t
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

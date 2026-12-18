@@ -19,3 +19,6 @@ If you cast this spell again, any currently active duplicates you created with t
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

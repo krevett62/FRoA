@@ -27,3 +27,5 @@ At Higher Levels: If you cast this spell using a spell slot of 2nd level or high
 effets = Array[ExtResource("1_sq04h")]([SubResource("Resource_pgddn")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

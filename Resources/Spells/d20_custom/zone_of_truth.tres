@@ -16,3 +16,7 @@ unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 6
+forme_de_zone = 5
+taille_de_zone = 3

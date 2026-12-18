@@ -19,3 +19,5 @@ Physical interaction with the image reveals it to be an illusion, because things
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+range_squares = 99

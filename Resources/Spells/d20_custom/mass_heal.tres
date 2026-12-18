@@ -13,3 +13,5 @@ A flood of healing energy flows from you into injured creatures around you. You 
 unused_placeholder = true
 niveau_slot = 9
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

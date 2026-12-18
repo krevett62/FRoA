@@ -43,3 +43,8 @@ Mishap: The spell's unpredictable magic results in a difficult journey. Each tel
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+portee = 2
+range_squares = 1
+forme_de_zone = 2
+taille_de_zone = 2

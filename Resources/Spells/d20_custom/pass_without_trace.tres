@@ -13,3 +13,5 @@ A veil of shadows and silence radiates from you, masking you and your companions
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1

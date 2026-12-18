@@ -25,3 +25,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 is_spell_attack = true
 effets = Array[ExtResource("1_vytos")]([SubResource("Resource_6nepn")])
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

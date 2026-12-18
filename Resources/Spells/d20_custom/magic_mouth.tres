@@ -17,3 +17,5 @@ The triggering circumstance can be as general or as detailed as you like, though
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

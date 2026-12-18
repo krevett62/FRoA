@@ -28,3 +28,7 @@ niveau_slot = 4
 effets = Array[ExtResource("1_38pg3")]([SubResource("Resource_bii5s")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 9
+forme_de_zone = 2
+taille_de_zone = 4

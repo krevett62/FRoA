@@ -55,3 +55,5 @@ Stage 5 - Storm"
 unused_placeholder = true
 niveau_slot = 8
 statuts_immunises = PackedStringArray()
+
+portee = 1

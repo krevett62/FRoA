@@ -23,3 +23,5 @@ The first time you hit with a melee weapon attack during this spell's duration, 
 effets = Array[ExtResource("1_qp2gx")]([SubResource("Resource_i5pyd")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

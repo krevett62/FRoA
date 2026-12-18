@@ -17,3 +17,6 @@ You can set a condition for the spell to end early. The condition can be anythin
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

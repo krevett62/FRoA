@@ -47,3 +47,5 @@ At Higher Levels: When you cast this spell using a spell slot of 6th level or hi
 is_spell_attack = true
 niveau_slot = 5
 effets = Array[ExtResource("1_ivxge")]([SubResource("Resource_kqk0u"), SubResource("Resource_xg3w8")])
+
+range_squares = 12

@@ -13,3 +13,6 @@ A flame, equivalent in brightness to a torch, springs forth from an object that 
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

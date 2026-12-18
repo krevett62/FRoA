@@ -13,3 +13,7 @@ Life-preserving energy radiates from you in an aura with a 30-foot radius. Until
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+portee = 1
+forme_de_zone = 5
+taille_de_zone = 6

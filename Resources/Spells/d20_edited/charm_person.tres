@@ -30,3 +30,5 @@ no_attack = true
 cible = 2
 no_attack = true
 effets = Array[ExtResource("1_w7dq8")]([SubResource("Resource_ziva_etat")])
+
+range_squares = 3

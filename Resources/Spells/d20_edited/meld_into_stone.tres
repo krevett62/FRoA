@@ -25,3 +25,6 @@ Minor physical damage to the stone doesn't harm you, but its partial destruction
 niveau_slot = 3
 effets = Array[ExtResource("1_sycj8")]([SubResource("Resource_ncxbi")])
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

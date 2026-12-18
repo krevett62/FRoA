@@ -13,3 +13,5 @@ For the duration, you see invisible creatures and objects as if they were visibl
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1

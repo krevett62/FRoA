@@ -13,3 +13,5 @@ You create 45 pounds of food and 30 gallons of water on the ground or in contain
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

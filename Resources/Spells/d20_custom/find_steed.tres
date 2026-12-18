@@ -21,3 +21,5 @@ You can't have more than one steed bonded by this spell at a time. As an action,
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

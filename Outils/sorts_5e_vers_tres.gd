@@ -47,6 +47,50 @@ const MOTS_SOIN := ["regains", "regain", "hit points", "temporary hit points", "
 const MOTIF_SURCLASSEMENT := "increases by ([0-9]+d[0-9]+(?:\\s*\\+\\s*[0-9]+)?) for each slot level"
 
 
+## ⭐⭐ LES PORTÉES ET LES ZONES : LA RÈGLE DE L'AUTEUR, et elle est MESURÉE, pas inventée (18 déc.
+## 2026). Elle a été lue sur les douze sorts qu'il avait réglés à la main, où les deux échelles se
+## lisent noir sur blanc :
+##   • UNE ZONE : 5 pieds = 1 case. « Self (60-foot cone) » → cône de 12, « 30-foot radius » → 6,
+##     « 5-foot cube » → 1. Douze exemples, jamais démentis.
+##   • UNE PORTÉE : 10 pieds = 1 case. Fire Bolt et Magic Missile, tous deux à 120 pieds, portent
+##     12 cases sur leurs fiches.
+## ⚠️ AVANT, CES CHAMPS N'ÉTAIENT PAS ÉCRITS DU TOUT (« la portée n'a aucun champ », disait l'en-tête
+## de ce fichier) : la portée partait dans la description et les 687 sorts attachés aux monstres
+## retombaient sur le repli du moteur — 3 cases, la valeur par défaut de `portee`. Un sort de contact
+## portait donc « distance » en combat classique et atteignait n'importe qui.
+const PIEDS_PAR_CASE_DE_ZONE: int = 5
+const PIEDS_PAR_CASE_DE_PORTEE: int = 10
+## La TAILLE d'une zone se lit dans le texte du sort (« a 30-foot radius », « a 15-foot cone »), et sa
+## FORME dit comment elle se pose sur le plateau (voir FormeDeZone, et les tests des formes de zone) :
+## un RAYON ou une SPHÈRE s'étale autour d'une case visée, un CUBE ou un CARRÉ autour du lanceur.
+const MOTIF_ZONE := "(\\d+)-foot(?:-radius)?\\s+(radius|cone|line|cube|cylinder|sphere|square)"
+const FORME_DES_ZONES: Dictionary = {
+	"cone": GameConstants.FormeDeZone.CONE,
+	"line": GameConstants.FormeDeZone.LINE,
+	"cube": GameConstants.FormeDeZone.BURST,
+	"square": GameConstants.FormeDeZone.BURST,
+	"radius": GameConstants.FormeDeZone.EXPLOSION,
+	"sphere": GameConstants.FormeDeZone.EXPLOSION,
+	"cylinder": GameConstants.FormeDeZone.EXPLOSION,
+}
+## Les huit sorts dont le texte annonce DEUX zones et où la première n'est pas la bonne (« 30-foot
+## radius » cité pour la lumière dans Investiture of Flame, par exemple) : la zone retenue est écrite
+## ici à la main, forme et taille déjà en cases.
+const ZONES_A_LA_MAIN: Dictionary = {
+	"Fabricate": [GameConstants.FormeDeZone.BURST, 2],
+	"Faerie Fire": [GameConstants.FormeDeZone.BURST, 4],
+	"Guards and Wards": [GameConstants.FormeDeZone.BURST, 2],
+	"Holy Aura": [GameConstants.FormeDeZone.EXPLOSION, 6],
+	"Pyrotechnics": [GameConstants.FormeDeZone.EXPLOSION, 1],
+	"Investiture of Ice": [GameConstants.FormeDeZone.CONE, 3],
+	"Sunbeam": [GameConstants.FormeDeZone.LINE, 12],
+	"Web": [GameConstants.FormeDeZone.BURST, 4],
+}
+## « À vue », « illimité », « 1 mille » : toute la table. Ces sorts ne visent pas une case précise, et
+## 99 cases valent mieux que le repli de 3 qui les rendrait inutilisables au plateau.
+const CASES_DE_TOUTE_LA_TABLE: int = 99
+
+
 ## Importe tout le compendium. Renvoie un compte rendu :
 ## { "ecrits": PackedStringArray, "proteges": PackedStringArray, "notes": PackedStringArray,
 ##   "erreurs": PackedStringArray, "recenses": Dictionary }
@@ -125,6 +169,9 @@ static func _fabriquer(corps: String, nom: String, identifiant: String,
 	var portee_xml := _champ(corps, "range")
 	if not portee_xml.is_empty():
 		entete.append("Portée : %s" % portee_xml)
+	# ⭐ Les QUATRE champs de portée et de zone (voir PIEDS_PAR_CASE_DE_ZONE) : ils se lisent ici, une
+	# fois pour toutes, et non dans la description seule.
+	_portee_et_zone(sort, portee_xml, _texte(corps), nom, recenses)
 	var duree_xml := _champ(corps, "duration")
 	if not duree_xml.is_empty():
 		entete.append("Durée : %s" % duree_xml)
@@ -391,6 +438,62 @@ static func est_une_formule(texte: String) -> bool:
 		return false
 	motif.compile("[0-9]")
 	return motif.search(propre) != null
+
+
+## ==============================================================================
+## LA PORTÉE ET LA ZONE D'UN SORT
+## ==============================================================================
+
+## Les quatre champs que l'import écrit désormais (voir PIEDS_PAR_CASE_DE_ZONE pour la règle, mesurée
+## sur les douze sorts que l'auteur avait réglés à la main).
+##
+## ⚠️ LA BANDE `portee` EST CELLE DU MOTEUR : 1 = mêlée, 2 = allonge, 3 = distance. Un sort de contact
+## laissé au DÉFAUT (3) atteignait donc n'importe qui en combat classique — c'est ce qui est réparé ici,
+## exactement comme pour les attaques des monstres.
+static func _portee_et_zone(sort: FicheCapacite, portee_xml: String, texte: String,
+		nom: String, recenses: Dictionary) -> void:
+	var bande := 3
+	var cases := 0
+	if portee_xml.begins_with("Self"):
+		bande = 1
+		_recenser(recenses, "portée : sur soi", nom)
+	elif portee_xml == "Touch":
+		bande = 1
+		cases = 1
+		_recenser(recenses, "portée : contact", nom)
+	elif portee_xml.ends_with("feet"):
+		var pieds := portee_xml.replace(" feet", "").to_int()
+		bande = 2 if pieds <= 10 else 3
+		cases = maxi(1, int(pieds / PIEDS_PAR_CASE_DE_PORTEE))
+		_recenser(recenses, "portée en pieds", portee_xml)
+	elif portee_xml in ["Sight", "Unlimited"] or portee_xml.contains("mile"):
+		cases = CASES_DE_TOUTE_LA_TABLE
+		_recenser(recenses, "portée : toute la table", portee_xml)
+	else:
+		# « Special », ou rien : on ne devine pas. La fiche garde la bande « distance » et le repli du
+		# moteur s'en occupe — c'est recensé, jamais inventé.
+		_recenser(recenses, "portée illisible (repli du moteur)", portee_xml)
+	sort.portee = bande
+	sort.range_squares = cases
+
+	if ZONES_A_LA_MAIN.has(nom):
+		sort.forme_de_zone = int(ZONES_A_LA_MAIN[nom][0])
+		sort.taille_de_zone = int(ZONES_A_LA_MAIN[nom][1])
+		_recenser(recenses, "zone écrite à la main", nom)
+		return
+	var motif := RegEx.create_from_string(MOTIF_ZONE)
+	var trouve := motif.search(texte.replace("\n", " "))
+	if trouve == null:
+		# Aucune zone : le sort vise une créature, et c'est très bien ainsi.
+		_recenser(recenses, "zone : aucune, sort sur une seule cible", nom)
+		return
+	var genre := trouve.get_string(2)
+	if not FORME_DES_ZONES.has(genre):
+		_recenser(recenses, "zone : forme inconnue", "%s (%s)" % [genre, nom])
+		return
+	sort.forme_de_zone = int(FORME_DES_ZONES[genre])
+	sort.taille_de_zone = maxi(1, int(trouve.get_string(1).to_int() / PIEDS_PAR_CASE_DE_ZONE))
+	_recenser(recenses, "zone %s" % genre, "%s pieds" % trouve.get_string(1))
 
 
 ## ==============================================================================

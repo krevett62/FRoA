@@ -32,3 +32,5 @@ statuts_immunises = PackedStringArray()
 
 cible = 6
 effets = Array[ExtResource("1_prb5c")]([SubResource("Resource_ziva_etat")])
+
+portee = 1

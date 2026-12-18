@@ -17,3 +17,7 @@ When the spell ends, the conjured plants wilt away."
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 9
+forme_de_zone = 2
+taille_de_zone = 4

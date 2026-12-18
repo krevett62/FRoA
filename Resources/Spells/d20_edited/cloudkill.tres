@@ -34,3 +34,5 @@ niveau_slot = 5
 effets = Array[ExtResource("1_1shxi")]([SubResource("Resource_hvjla")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 12

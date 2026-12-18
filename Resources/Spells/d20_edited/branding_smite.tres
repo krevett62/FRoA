@@ -24,3 +24,7 @@ At Higher Levels: When you cast this spell using a spell slot of 3rd level or hi
 niveau_slot = 2
 effets = Array[ExtResource("1_jg5sl")]([SubResource("Resource_dei2t")])
 statuts_immunises = PackedStringArray()
+
+portee = 1
+forme_de_zone = 5
+taille_de_zone = 1

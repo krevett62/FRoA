@@ -17,3 +17,5 @@ statuts_immunises = PackedStringArray()
 effets = Array[ExtResource("1_vi5xd")]([])
 cible = 1
 statuts_soignes = PackedStringArray("curse")
+portee = 1
+range_squares = 1

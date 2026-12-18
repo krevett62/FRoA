@@ -15,3 +15,5 @@ You can use your action to move your illusory double up to twice your speed and 
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1

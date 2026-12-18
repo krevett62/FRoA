@@ -13,3 +13,5 @@ Describe or name a specific kind of beast or plant. Concentrating on the voice o
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1

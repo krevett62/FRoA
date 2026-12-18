@@ -15,3 +15,6 @@ At Higher Levels: When you cast this spell using a spell slot of 4th level or hi
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

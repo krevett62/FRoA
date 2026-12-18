@@ -17,3 +17,7 @@ Creatures or magic items can't be created or transmuted by this spell. You also 
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+range_squares = 12
+forme_de_zone = 2
+taille_de_zone = 2

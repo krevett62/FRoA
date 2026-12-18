@@ -15,3 +15,5 @@ For the duration, as long as you are on the same plane of existence as the desti
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 1

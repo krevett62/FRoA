@@ -17,3 +17,5 @@ A creature that can see the sensor (such as a creature benefiting from see invis
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+range_squares = 99

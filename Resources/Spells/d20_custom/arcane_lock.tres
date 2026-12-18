@@ -15,3 +15,6 @@ While affected by this spell, the object is more difficult to break or force ope
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

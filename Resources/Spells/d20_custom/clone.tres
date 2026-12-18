@@ -15,3 +15,6 @@ At any time after the clone matures, if the original creature dies, its soul tra
 unused_placeholder = true
 niveau_slot = 8
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

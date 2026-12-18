@@ -22,3 +22,7 @@ cost = 4
 unused_placeholder = true
 niveau_slot = 0
 statuts_immunises = PackedStringArray()
+
+range_squares = 3
+forme_de_zone = 2
+taille_de_zone = 1

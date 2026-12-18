@@ -15,3 +15,5 @@ The more information you already have about the thing, the more precise and deta
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1

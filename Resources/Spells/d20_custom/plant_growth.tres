@@ -19,3 +19,7 @@ If you cast this spell over 8 hours, you enrich the land. All plants in a half-m
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+range_squares = 15
+forme_de_zone = 5
+taille_de_zone = 20

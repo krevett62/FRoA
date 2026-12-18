@@ -19,3 +19,5 @@ The DM might allow you to choose different targets. For example, if you transfor
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

@@ -13,3 +13,6 @@ You touch a creature that has died within the last minute. That creature returns
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

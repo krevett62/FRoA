@@ -17,3 +17,5 @@ When you cast this spell using a 9th-level spell slot, you summon a celestial of
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+range_squares = 9

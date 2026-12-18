@@ -19,3 +19,5 @@ Creatures with truesight can see through the illusion to the terrain's true form
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+range_squares = 99

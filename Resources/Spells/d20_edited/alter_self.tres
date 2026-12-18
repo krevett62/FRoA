@@ -26,3 +26,5 @@ Change Appearance: You transform your appearance. You decide what you look like,
 Natural Weapons: You grow claws, fangs, spines, horns, or a different natural weapon of your choice. Your unarmed strikes deal 1d6 bludgeoning, piercing, or slashing damage, as appropriate to the natural weapon you chose, and you are proficient with you unarmed strikes. Finally, the natural weapon is magic and you have a +1 bonus to the attack and damage rolls you make using it."
 niveau_slot = 2
 effets = Array[ExtResource("1_0fk26")]([SubResource("Resource_1ghin")])
+
+portee = 1

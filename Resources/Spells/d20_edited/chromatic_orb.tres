@@ -23,3 +23,5 @@ statuts_immunises = PackedStringArray()
 cible = 2
 is_spell_attack = true
 effets = Array[ExtResource("1_vrcvp")]([SubResource("Resource_ziva_degats")])
+
+range_squares = 9

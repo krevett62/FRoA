@@ -15,3 +15,5 @@ This spell ends if one of the actions you use during this period, or any effects
 unused_placeholder = true
 niveau_slot = 9
 statuts_immunises = PackedStringArray()
+
+portee = 1

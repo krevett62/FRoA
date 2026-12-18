@@ -33,3 +33,5 @@ no_attack = true
 cible = 1
 statuts_soignes = PackedStringArray("poison")
 effets = Array[ExtResource("1_na15k")]([SubResource("Resource_ziva_immunite_poison"), SubResource("Resource_ziva_immunite_degats")])
+portee = 1
+range_squares = 1

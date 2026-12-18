@@ -22,3 +22,5 @@ unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

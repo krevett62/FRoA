@@ -25,3 +25,5 @@ statuts_immunises = PackedStringArray()
 effets = Array[ExtResource("1_vck4g")]([])
 cible = 1
 statuts_soignes = PackedStringArray("charmed", "curse", "disease", "blind", "paralysis", "petrified")
+portee = 1
+range_squares = 1

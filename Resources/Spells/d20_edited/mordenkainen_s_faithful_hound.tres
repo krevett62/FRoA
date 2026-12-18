@@ -25,3 +25,5 @@ At the start of each of your turns, the hound attempts to bite one creature with
 niveau_slot = 4
 effets = Array[ExtResource("1_2y644")]([SubResource("Resource_xin27")])
 statuts_immunises = PackedStringArray()
+
+range_squares = 3

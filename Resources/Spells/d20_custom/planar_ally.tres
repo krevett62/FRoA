@@ -23,3 +23,5 @@ A creature enlisted to join your group counts as a member of it, receiving a ful
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

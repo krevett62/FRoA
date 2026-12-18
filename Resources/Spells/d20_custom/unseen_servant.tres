@@ -16,3 +16,5 @@ Once on each of your turns as a bonus action, you can mentally command the serva
 If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends."
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

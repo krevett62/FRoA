@@ -15,3 +15,5 @@ The spell ends if you attack any other creature, if you cast a spell that target
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 3

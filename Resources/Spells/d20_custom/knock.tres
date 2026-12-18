@@ -19,3 +19,5 @@ When you cast the spell, a loud knock, audible from as far away as 300 feet, ema
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

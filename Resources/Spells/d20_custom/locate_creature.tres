@@ -17,3 +17,5 @@ This spell can't locate a creature if running water at least 10 feet wide blocks
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+portee = 1

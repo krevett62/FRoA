@@ -31,3 +31,5 @@ At Higher Levels: When you cast this spell using a spell slot of 5th level or hi
 niveau_slot = 4
 effets = Array[ExtResource("1_6oice")]([SubResource("Resource_v2eeq")])
 no_attack = true
+
+range_squares = 12

@@ -24,3 +24,5 @@ niveau_slot = 5
 effets = Array[ExtResource("1_giael")]([SubResource("Resource_pvrb6")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

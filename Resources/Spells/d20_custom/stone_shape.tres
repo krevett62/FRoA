@@ -13,3 +13,6 @@ You touch a stone object of Medium size or smaller or a section of stone no more
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

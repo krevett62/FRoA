@@ -15,3 +15,5 @@ At the end of each of its turns, and each time it takes damage, the target can m
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 3

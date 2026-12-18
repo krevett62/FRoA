@@ -14,3 +14,7 @@ You create a 20-foot-radius sphere of fog centered on a point within range. The 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the radius of the fog increases by 20 feet for each slot level above 1st."
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
+
+range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 4

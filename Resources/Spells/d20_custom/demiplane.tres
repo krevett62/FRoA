@@ -15,3 +15,5 @@ Each time you cast this spell, you can create a new demiplane, or have the shado
 unused_placeholder = true
 niveau_slot = 8
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

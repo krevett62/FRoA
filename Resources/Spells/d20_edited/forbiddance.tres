@@ -25,3 +25,6 @@ The spell's area can't overlap with the area of another forbiddance spell. If yo
 niveau_slot = 6
 effets = Array[ExtResource("1_dc4ud")]([SubResource("Resource_np7yq")])
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

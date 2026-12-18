@@ -27,3 +27,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 cible = 4
 effets = Array[ExtResource("1_xxu25")]([SubResource("Resource_uvp3a")])
 no_attack = true
+
+range_squares = 3

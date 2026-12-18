@@ -27,3 +27,5 @@ At Higher Levels: When you cast this spell using a spell slot of 7th level or hi
 niveau_slot = 6
 effets = Array[ExtResource("1_uvp3a")]([SubResource("Resource_rqs1j")])
 no_attack = true
+
+range_squares = 15

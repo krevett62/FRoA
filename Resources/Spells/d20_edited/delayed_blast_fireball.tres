@@ -34,3 +34,5 @@ taille_de_zone = 4
 niveau_slot = 7
 effets = Array[ExtResource("1_xpm4d")]([SubResource("Resource_p7wbb")])
 no_attack = true
+
+range_squares = 15

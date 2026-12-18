@@ -23,3 +23,6 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 is_spell_attack = true
 effets = Array[ExtResource("1_f6d7k")]([SubResource("Resource_4g643")])
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

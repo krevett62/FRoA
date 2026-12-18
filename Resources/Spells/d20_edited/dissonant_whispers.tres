@@ -24,3 +24,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 effets = Array[ExtResource("1_kh263")]([SubResource("Resource_cytvm")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 6

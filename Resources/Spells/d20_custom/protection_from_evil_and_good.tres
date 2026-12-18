@@ -15,3 +15,6 @@ The protection grants several benefits. Creatures of those types have disadvanta
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1
+range_squares = 1

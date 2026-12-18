@@ -25,3 +25,5 @@ forme_de_zone = 5
 taille_de_zone = 2
 effets = Array[ExtResource("1_7m08y")]([SubResource("Resource_vwl4o")])
 no_attack = true
+
+portee = 1

@@ -13,3 +13,6 @@ You touch a willing beast. For the duration of the spell, you can use your actio
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

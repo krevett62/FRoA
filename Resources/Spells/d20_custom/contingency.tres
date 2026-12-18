@@ -17,3 +17,5 @@ The contingent spell takes effect only on you, even if it can normally target ot
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 1

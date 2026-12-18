@@ -17,3 +17,5 @@ For example, you could determine the location of powerful undead in the area, th
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1

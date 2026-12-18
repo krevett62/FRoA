@@ -33,3 +33,5 @@ forme_de_zone = 2
 taille_de_zone = 6
 no_attack = true
 effets = Array[ExtResource("1_ni5j2")]([SubResource("Resource_ziva_etat")])
+
+range_squares = 12

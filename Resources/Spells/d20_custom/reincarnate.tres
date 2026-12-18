@@ -47,3 +47,6 @@ The reincarnated creature recalls its former life and experiences. It retains th
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

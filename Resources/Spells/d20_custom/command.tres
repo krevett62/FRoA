@@ -27,3 +27,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 unused_placeholder = true
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+range_squares = 6

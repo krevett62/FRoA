@@ -27,3 +27,5 @@ taille_de_zone = 2
 effets = Array[ExtResource("1_1h8ad")]([SubResource("Resource_4tu30")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

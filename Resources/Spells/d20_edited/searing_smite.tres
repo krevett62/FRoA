@@ -24,3 +24,5 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 effets = Array[ExtResource("1_m3mss")]([SubResource("Resource_3vl6l")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

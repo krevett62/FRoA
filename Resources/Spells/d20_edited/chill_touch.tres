@@ -30,3 +30,5 @@ cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_5nupj")]([SubResource("Resource_gi6c2")])
 statuts_immunises = PackedStringArray()
+
+range_squares = 12

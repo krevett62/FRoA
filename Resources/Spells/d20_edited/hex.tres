@@ -35,3 +35,5 @@ statuts_immunises = PackedStringArray()
 cible = 2
 no_attack = true
 effets = Array[ExtResource("1_arude")]([SubResource("Resource_ziva_degats"), SubResource("Resource_ziva_etat")])
+
+range_squares = 9

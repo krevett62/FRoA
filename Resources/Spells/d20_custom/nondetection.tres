@@ -13,3 +13,6 @@ For the duration, you hide a target that you touch from divination magic. The ta
 unused_placeholder = true
 niveau_slot = 3
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

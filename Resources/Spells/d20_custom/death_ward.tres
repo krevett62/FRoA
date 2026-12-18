@@ -13,3 +13,6 @@ You touch a creature and grant it a measure of protection from death. The first 
 unused_placeholder = true
 niveau_slot = 4
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

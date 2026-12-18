@@ -27,3 +27,6 @@ cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_ekvfk")]([SubResource("Resource_lkgdi")])
 statuts_immunises = PackedStringArray()
+
+portee = 2
+range_squares = 1

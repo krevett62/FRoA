@@ -25,3 +25,5 @@ At Higher Levels: when you cast this spell using a spell slot of 3rd level or hi
 niveau_slot = 2
 effets = Array[ExtResource("1_073um")]([SubResource("Resource_sitn3")])
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

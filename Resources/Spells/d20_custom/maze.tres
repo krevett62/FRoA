@@ -17,3 +17,5 @@ When the spell ends, the target reappears in the space it left or, if that space
 unused_placeholder = true
 niveau_slot = 8
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

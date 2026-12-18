@@ -25,3 +25,5 @@ is_spell_attack = true
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_c0amy")]([SubResource("Resource_cvgu7")])
+
+range_squares = 6

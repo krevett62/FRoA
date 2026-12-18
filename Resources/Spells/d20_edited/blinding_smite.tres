@@ -26,3 +26,5 @@ niveau_slot = 3
 effets = Array[ExtResource("1_luocm")]([SubResource("Resource_wxsmb")])
 statuts_immunises = PackedStringArray()
 no_attack = true
+
+portee = 1

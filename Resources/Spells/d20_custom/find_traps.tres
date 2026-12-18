@@ -15,3 +15,5 @@ This spell merely reveals that a trap is present. You don't learn the location o
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+range_squares = 12

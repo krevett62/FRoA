@@ -17,3 +17,5 @@ You can create any floor plan you like, but the space can't exceed 50 cubes, eac
 unused_placeholder = true
 niveau_slot = 7
 statuts_immunises = PackedStringArray()
+
+range_squares = 30

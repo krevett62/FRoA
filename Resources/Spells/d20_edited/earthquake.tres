@@ -40,3 +40,5 @@ Structures. The tremor deals 50 bludgeoning damage to any structure in contact w
 niveau_slot = 8
 effets = Array[ExtResource("1_7jvma")]([SubResource("Resource_fsxde"), SubResource("Resource_qcrwm")])
 no_attack = true
+
+range_squares = 50

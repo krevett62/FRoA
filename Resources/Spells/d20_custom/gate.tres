@@ -19,3 +19,5 @@ When you cast this spell, you can speak the name of a specific creature (a pseud
 unused_placeholder = true
 niveau_slot = 9
 statuts_immunises = PackedStringArray()
+
+range_squares = 6

@@ -17,3 +17,6 @@ You can create a permanent teleportation circle by casting this spell in the sam
 unused_placeholder = true
 niveau_slot = 5
 statuts_immunises = PackedStringArray()
+
+portee = 2
+range_squares = 1

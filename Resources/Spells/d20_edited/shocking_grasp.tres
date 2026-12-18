@@ -26,3 +26,6 @@ cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_mb2o6")]([SubResource("Resource_llekr")])
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

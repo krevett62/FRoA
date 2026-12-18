@@ -19,3 +19,6 @@ Mask: You change the way the target appears to spells and magical effects that d
 unused_placeholder = true
 niveau_slot = 2
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1

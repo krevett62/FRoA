@@ -37,3 +37,8 @@ You can create a permanently guarded and warded structure by casting this spell 
 unused_placeholder = true
 niveau_slot = 6
 statuts_immunises = PackedStringArray()
+
+portee = 1
+range_squares = 1
+forme_de_zone = 2
+taille_de_zone = 2
