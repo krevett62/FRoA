@@ -18,12 +18,25 @@ var echecs: Array[String] = []
 
 const OUTIL := preload("res://Outils/items_5e_vers_tres.gd")
 const DOSSIER := "res://Resources/Items/d20_custom"
+## ⚠️⚠️ LES FICHES DE 5e VIVENT DANS DEUX DOSSIERS, ET C'EST L'AUTEUR QUI LES RÉPARTIT : l'import écrit dans
+## `d20_custom`, et tout objet RETOUCHÉ À LA MAIN — un trésor dont on a vérifié la valeur, un équipement dont
+## on a éprouvé la mécanique — part dans `d20_edited` pour survivre à un ré-import. Un test qui ne lit qu'un
+## dossier ne voit plus que la moitié du catalogue et croit à un import raté (même règle, écrite en toutes
+## lettres, que test_gabarit_monstres, test_capacites_hors_regles et test_menu_camp).
+const DOSSIERS: Array[String] = [
+	"res://Resources/Items/d20_custom",
+	"res://Resources/Items/d20_edited",
+]
 const DOSSIER_POUVOIRS := "res://Resources/Powers/d20_custom"
 const MANIFESTE := "res://Docs/XML/items_5e_importes.txt"
 ## Les armes que le compendium déclare SANS dégâts : un filet retient sa cible, il ne la blesse
 ## pas — c'est le même cas que le filet des monstres, dont les dégâts valent « 0 ». Nommées une par
 ## une, pour que toute AUTRE arme à « 0 » fasse bien échouer le test.
 const ARMES_SANS_DEGATS := ["net_of_warning"]
+## ⭐⭐ LES CATÉGORIES DE CAPACITÉ QUI APPARTIENNENT À UN PERSONNAGE, PAS À UN OBJET : une aptitude, un don,
+## une compétence, un sort. Celles-là peuvent vivre dans le dossier des pouvoirs sans qu'aucune fiche d'objet
+## ne les référence — c'est le cas de « se_cacher », l'aptitude que réclame le patron de cachette du combat.
+const CATEGORIES_DE_PERSONNAGE: Array[String] = ["Aptitude", "Don", "Compétence", "Sort"]
 
 
 ## ==============================================================================
@@ -300,9 +313,13 @@ func test_tout_le_manifeste_est_sain() -> void:
 		dossier.list_dir_end()
 	_egal(orphelins.size(), 0, "Aucune fiche hors manifeste dans le dossier (%s)" % orphelins)
 
-	# ⭐ ET LEURS POUVOIRS : chaque `.tres` du dossier des pouvoirs doit exister pour quelqu'un —
-	# c'est-à-dire être RÉELLEMENT référencé par son objet. Un pouvoir que personne ne porte serait
-	# un fichier mort, et l'objet, lui, ne pourrait rien faire.
+	# ⭐ ET LEURS POUVOIRS : chaque `.tres` du dossier des pouvoirs doit exister pour quelqu'un — c'est-à-dire
+	# être RÉELLEMENT RÉFÉRENCÉ. ⚠️⚠️ ON REGARDE QUI LE PORTE, PAS COMMENT IL S'APPELLE : un pouvoir ne porte
+	# pas toujours le nom de son objet (le feu grégeois est porté par « alchemist_s_fire_flask », la riposte de
+	# pointes par « spiked_armor »), et certains ne sont pas des pouvoirs d'objet du tout — « se_cacher » est
+	# l'APTITUDE que réclame le patron de cachette, et elle vit dans le même dossier parce que le catalogue des
+	# capacités balaie tout `Resources/Powers`. Chercher par nom faisait donc échouer quatre fois pour rien.
+	var portes := _pouvoirs_references_par_un_objet()
 	var pouvoirs := 0
 	var orphelins_pouvoirs := PackedStringArray()
 	var dossier_pouvoirs := DirAccess.open(DOSSIER_POUVOIRS)
@@ -314,13 +331,7 @@ func test_tout_le_manifeste_est_sain() -> void:
 				pouvoirs += 1
 				var identifiant_pouvoir := fichier_pouvoir.get_basename()
 				var chemin_pouvoir := "%s/%s.tres" % [DOSSIER_POUVOIRS, identifiant_pouvoir]
-				var objet: FicheItem = _charger(identifiant_pouvoir)
-				var reference := false
-				if objet != null:
-					for cap in objet.capacite_utilisation:
-						if cap != null and cap.resource_path == chemin_pouvoir:
-							reference = true
-				if not reference:
+				if not portes.has(chemin_pouvoir) and not _est_une_capacite_de_personnage(identifiant_pouvoir):
 					orphelins_pouvoirs.append(fichier_pouvoir)
 			fichier_pouvoir = dossier_pouvoirs.get_next()
 		dossier_pouvoirs.list_dir_end()
@@ -331,16 +342,41 @@ func test_tout_le_manifeste_est_sain() -> void:
 
 ## ==============================================================================
 
+## ⭐⭐ LES POUVOIRS PORTÉS PAR UN OBJET, des deux dossiers : le chemin de chacun, relevé dans les lignes
+## `[ext_resource … path="…"]` des fiches. On lit le TEXTE plutôt que de charger 1 200 ressources — c'est le
+## même renseignement que `resource_path` sur la capacité chargée, pour une fraction du temps.
+func _pouvoirs_references_par_un_objet() -> Dictionary:
+	var portes: Dictionary = {}
+	for dossier in DOSSIERS:
+		for chemin in GameConstants.fichiers_de(dossier):
+			for ligne in FileAccess.get_file_as_string(chemin).split("\n"):
+				if not ligne.begins_with("[ext_resource") or not ligne.contains("/Powers/"):
+					continue
+				var debut := ligne.find("path=\"")
+				if debut >= 0:
+					portes[ligne.substr(debut + 6).split("\"")[0]] = true
+	return portes
+
+
+## Vrai si cet identifiant est une capacité de PERSONNAGE (voir CATEGORIES_DE_PERSONNAGE) : celle-là
+## n'appartient à aucun objet, et son fichier peut donc vivre là sans être porté par une fiche d'objet.
+func _est_une_capacite_de_personnage(identifiant: String) -> bool:
+	var capacite := CatalogueCapacites.get_capacite(identifiant)
+	return capacite != null and capacite.categorie in CATEGORIES_DE_PERSONNAGE
+
+
 func _charger(identifiant: String) -> FicheItem:
-	var chemin := "%s/%s.tres" % [DOSSIER, identifiant]
-	if not FileAccess.file_exists(chemin):
-		_verifier(false, "Fiche absente : %s" % chemin)
-		return null
-	var objet: FicheItem = load(chemin)
-	if objet == null:
-		_verifier(false, "Fiche illisible : %s" % chemin)
-		return null
-	return objet
+	for dossier in DOSSIERS:
+		var chemin := "%s/%s.tres" % [dossier, identifiant]
+		if not FileAccess.file_exists(chemin):
+			continue
+		var objet: FicheItem = load(chemin)
+		if objet == null:
+			_verifier(false, "Fiche illisible : %s" % chemin)
+			return null
+		return objet
+	_verifier(false, "Fiche absente des deux dossiers : %s" % identifiant)
+	return null
 
 
 func _verifier(condition: bool, message: String) -> void:

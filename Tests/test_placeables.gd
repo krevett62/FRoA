@@ -127,8 +127,15 @@ func test_le_butin_du_placeable() -> void:
 	partagee.or_tresor = "2d6"
 	partagee.chance = 100
 	partagee.tirages = "1d1"
-	var azurite: FicheItem = load("res://Resources/Items/d20_custom/10_gp_azurite.tres")
-	partagee.entrees = [{ "item": azurite, "poids": 50, "qte": "1" }]
+	# ⭐⭐⭐ L'OBJET DU BUTIN EST MONTÉ ICI, PAS PRIS AU CATALOGUE (convention du projet, voir test_menu_camp) : une
+	# table de butin ne se soucie pas de CE QU'EST l'objet, seulement de le porter. Le charger par son chemin
+	# casserait le jour où le fichier déménage — ce qui est arrivé aux trésors, partis dans d20_edited.
+	var objet_du_butin := FicheItem.new()
+	objet_du_butin.id = "objet_de_butin_du_test"
+	objet_du_butin.nom = "Objet de butin du test"
+	objet_du_butin.type = GameConstants.TypeItem.TRESOR
+	objet_du_butin.valeur_or = 10
+	partagee.entrees = [{ "item": objet_du_butin, "poids": 50, "qte": "1" }]
 
 	var coffre := FichePlaceable.new()
 	coffre.fiche_tresor = partagee
@@ -146,13 +153,13 @@ func test_le_butin_du_placeable() -> void:
 	_verifier((vide.tirer_butin().items as Array).is_empty(), "…et rien à ramasser")
 
 	# Une table écrite POUR LUI, dont une seule entrée est à poids 0 : ce n'est pas une table.
-	coffre.table_de_tresor = [{ "item": azurite, "poids": 0, "qte": "1" }]
+	coffre.table_de_tresor = [{ "item": objet_du_butin, "poids": 0, "qte": "1" }]
 	_verifier(not coffre.a_une_table_propre(),
 		"Une table dont le seul poids est à 0 n'est pas une table propre : la fiche reprend la main")
 	_verifier(coffre.get_or_effectif() == "2d6", "…et l'or reste celui de la fiche (par champ)")
 
 	# Maintenant une vraie table propre : elle commande, avec SA chance et SES tirages.
-	coffre.table_de_tresor = [{ "item": azurite, "poids": 50, "qte": "1d2" }]
+	coffre.table_de_tresor = [{ "item": objet_du_butin, "poids": 50, "qte": "1d2" }]
 	coffre.chance_de_tresor = 100
 	coffre.goldvalue = "7"
 	_verifier(coffre.a_une_table_propre(), "Avec une entrée tirable, la table propre commande")

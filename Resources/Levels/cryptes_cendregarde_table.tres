@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="TableDonjon" format=3 uid="uid://dh16e72nhr6ov"]
 
-[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_custom/10_gp_azurite.tres" id="1_o7mif"]
-[ext_resource type="Resource" path="res://Resources/Items/d20_custom/25_gp_pair_of_engraved_bone_dice.tres" id="2_53ki7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="1_o7mif"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="2_53ki7"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="3_pjtf2"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="4_mflls"]
 [ext_resource type="Resource" uid="uid://bdsn8kdxg5hnj" path="res://Resources/Monsters/d20_edited/giant_rat.tres" id="5_lca1u"]
