@@ -29,6 +29,16 @@ const NIVEAUX_SORTS: int = 9
 ## (DefinitionRace.niveau_max), et quand les deux existent c'est le plus bas qui s'applique — mais
 ## aucun réglage de partie n'en impose.
 @export var niveau_max: int = 0
+## ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES (21 déc. 2026 — demande de l'auteur : « un champ dans les
+## classes/objets et effets pour permettre d'octroyer des bonus spécifiques »). La classe peut donc dire « +2
+## contre la peur » ou « +2 contre les sorts » sans qu'un don ni un objet s'en mêle : c'est un trait de CLASSE,
+## lu au moment du jet comme celui d'un objet (voir `ReglesD20.bonus_de_sauvegarde_contre`).
+##
+## ⚠️ LA LISTE PARLE LA MÊME LANGUE QUE CELLE DES EFFETS ET DES OBJETS (voir `EffetCapacite.types`) : les
+## identifiants d'états du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid »)
+## et les mots libres (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
+@export var bonus_sauvegarde_contre: int = 0
+@export var types_sauvegarde: Array[String] = []
 
 ## --- Magie ---
 ## Comment cette classe paie ses capacités (voir GameConstants.StyleMagie).

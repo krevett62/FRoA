@@ -174,6 +174,26 @@ func raison_de_ne_pas_etre_jete() -> String:
 @export var bonus_vigueur: int = 0
 @export var bonus_reflexe: int = 0
 @export var bonus_volonte: int = 0
+## ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES (21 déc. 2026 — demande de l'auteur : « un champ dans les
+## classes/objets et effets pour permettre d'octroyer des bonus spécifiques »). C'est le pendant « objet » du
+## bonus conditionnel des effets (voir `ReglesD20.bonus_de_sauvegarde_contre`) : la fiche n'a donc plus besoin
+## d'un ÉTAT intermédiaire pour écrire « +2 contre le feu », et le bonus se lit au moment du jet, comme tous
+## les autres bonus de l'objet.
+##
+## ⚠️ LA LISTE PARLE LA MÊME LANGUE QUE CELLE DES EFFETS (voir `EffetCapacite.types`) : les identifiants d'états
+## du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid ») et les mots libres
+## (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
+@export var bonus_sauvegarde_contre: int = 0
+@export var types_sauvegarde: Array[String] = []
+## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
+## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
+## réduction des dégâts mais une "annulation" du critique »).
+##
+## ⚠️ CE N'EST PAS UNE RÉDUCTION : le critique ANNULÉ devient un coup NORMAL — les dégâts sont recalculés comme
+## tels (sans le ×1,5), et la touche ne se distingue plus d'une touche ordinaire.
+## ⚠️ 0 = rien, et c'est le défaut de TOUT l'existant : dans ce cas AUCUN dé n'est tiré (voir
+## `FicheEntite.get_resistance_au_critique`), donc l'ordre des dés d'un combat ne bouge pas.
+@export_range(0, 100) var resistance_critique: int = 0
 @export var bonus_mr: int = 0
 ## ⭐⭐⭐ LA RÉSISTANCE AUX ÉTATS apportée par la pièce : le second chiffre « MagicResist% » de Wizardry,
 ## en pourcentage (voir FicheEntite.statuts_resistance). C'est la même famille que `bonus_mr` — la

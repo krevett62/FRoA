@@ -274,7 +274,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⭐⭐⭐ LE SEUIL, ET TOUT CE QUI L'ABaisse (17 déc. 2026) : la cachette, ce que l'attaquant porte
 	# (`Statut.avantage_attaque`) et ce que la cible offre à qui la vise (`Statut.avantage_adversaire`) — un
 	# désavantage, lui, le remonte. Un seul total, le même que celui du d20 (voir Discretion.avantage_total).
-	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible))
+	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible)
 	resultat.issue = issue.issue
 
 	if resultat.issue == ResultatAttaque.Issue.RATE or resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
@@ -703,7 +703,12 @@ func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEnt
 
 ## Issue et multiplicateur d'un jet de touche. C'est LE cœur du système : quatre degrés de
 ## réussite, et des options qui les recadrent.
-func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0) -> Dictionary:
+##
+## ⚠️ `defenseur` EST FACULTATIF, ET C'EST DÉLIBÉRÉ (21 déc. 2026) : il ne sert qu'à UNE chose — demander à la
+## cible si elle annule le critique (`ReglesCombat.le_critique_est_annule`). Sans lui, la fonction juge
+## exactement comme avant, donc un appelant qui ne le connaît pas ne change rien.
+func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0,
+		defenseur: FicheEntite = null) -> Dictionary:
 	# ⭐⭐⭐ LE SEUIL, AVANT TOUT (voir Discretion) : un attaquant qui sort de l'ombre le fait BAISSER, et
 	# c'est ainsi que le d100 connaît l'« avantage » — il touche quand `val >= seuil`, donc un seuil plus
 	# bas est un coup plus facile. La valeur vient de GameConstants, l'appelant dit seulement combien.
@@ -731,6 +736,13 @@ func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100
 			multiplicateur = 0.5
 
 	var issue := ResultatAttaque.Issue.RATE
+	# ⭐⭐⭐ LE CRITIQUE PEUT ÊTRE ANNULÉ PAR LA CIBLE (21 déc. 2026 — demande de l'auteur). On REDESCEND le
+	# multiplicateur à 1 avant de juger l'issue, et c'est ce qui fait tout : le coup devient NORMAL (dégâts
+	# compris), exactement comme dans le d20 où le ×1,5 n'est pas appliqué. ⚠️ Sans ce recalage, l'issue
+	# tomberait plus bas dans la chaîne et le coup serait compté RATÉ — annuler un critique ne doit jamais
+	# transformer une touche en échec.
+	if multiplicateur == GameConstants.BASE_CRIT_MULTIPLIER and le_critique_est_annule(defenseur):
+		multiplicateur = 1.0
 	if multiplicateur == GameConstants.BASE_CRIT_MULTIPLIER:
 		issue = ResultatAttaque.Issue.CRITIQUE
 	elif multiplicateur == 1.0:

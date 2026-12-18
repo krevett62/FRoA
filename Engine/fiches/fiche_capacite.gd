@@ -17,7 +17,15 @@ extends Resource
 ## mais on garde l'ordre pour que le menu de l'inspecteur ne bouge pas sous les doigts de l'auteur.
 const CATEGORIE_APTITUDE: String = "Aptitude"
 
-@export_enum("Sort", "Compétence", "Don", "Aptitude") var categorie: String = "Sort"
+## ⭐⭐⭐ LA CINQUIÈME CATÉGORIE : « Objet » (21 déc. 2026 — demande de l'auteur : « le type objet dont je ne suis
+## pas sûr comment le faire paraître comme "provenant" d'un objet »). Un pouvoir qu'un OBJET porte — la dynamite,
+## une baguette — se déclare ici, et le moteur en déduit tout seul le mot « objet » dans ses types (voir
+## `ReglesCombat.types_de_l_effet`) : une sauvegarde forcée par cet objet est donc reconnue par un bonus qui
+## écrit « objet », exactement comme un sort l'est par « spell ».
+##
+## ⚠️ ELLE S'AJOUTE EN FIN, comme la constante des aptitudes le rappelle : c'est une chaîne, donc rien à
+## convertir, mais l'ordre du menu de l'inspecteur ne doit pas bouger sous les doigts de l'auteur.
+@export_enum("Sort", "Compétence", "Don", "Aptitude", "Objet") var categorie: String = "Sort"
 ## ⭐⭐⭐ LE PATRON D'UNE CAPACITÉ CODÉE EN DUR (18 déc. 2026) : le NOM du comportement que le moteur connaît,
 ## exactement comme `FicheEntite.script_ia` porte « SC_Zio » pour l'IA d'un monstre. Le carrefour est
 ## `Engine/patrons_de_capacite.gd` — c'est lui qui dit ce que chaque patron produit, et les deux écrans l'interrogent.

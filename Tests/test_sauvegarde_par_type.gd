@@ -260,3 +260,35 @@ func test_le_journal_dit_le_bonus_et_son_type() -> void:
 	_verifier(not phrase_muette.contains("dont"), "Sans bonus, la phrase ne change pas d'un mot")
 
 	_fin("Le journal écrit le bonus et son type, et reste muet quand il n'y en a pas")
+
+
+## ==============================================================================
+## 8. UN OBJET ÉQUIPÉ DONNE SON BONUS SANS ÉTAT
+## ==============================================================================
+
+## ⭐⭐⭐ LA SECONDE FAÇON DE DONNER LE BONUS (21 déc. 2026 — demande de l'auteur : « un champ dans les
+## classes/objets et effets pour permettre d'octroyer des bonus spécifiques ») : l'objet ÉQUIPÉ porte le sien dans
+## SA fiche, sans qu'un état intermédiaire n'ait à exister. ⚠️ La comparaison des types est la MÊME, et c'est
+## `FicheEntite.get_bonus_de_sauvegarde_contre` qui la confie à `ReglesD20.les_types_se_recoupent`.
+##
+## ⚠️ On l'éprouve sur un objet MONTÉ ICI, jamais sur une entrée du catalogue de l'auteur.
+func test_un_objet_equipe_donne_son_bonus_sans_etat() -> void:
+	_debut("Un objet équipé donne son bonus conditionnel, sans passer par un état")
+
+	var regles := ReglesD20.new()
+	var cible := _cible()
+	var anneau := FicheItem.new()
+	anneau.nom = "Anneau de protection"
+	anneau.bonus_sauvegarde_contre = 2
+	var mots: Array[String] = ["feu"]
+	anneau.types_sauvegarde = mots
+	cible.equipement[GameConstants.SlotType.AUCUN] = anneau
+
+	var contre_le_feu: Dictionary = regles.details_jet_de_sauvegarde(cible, _degats_de(GameConstants.TypeDegats.FEU), 20)
+	_egal(int(contre_le_feu.get("bonus", 0)), 2, "L'anneau équipé donne son bonus contre le feu")
+	_egal(int(contre_le_feu.get("valeur", 0)), 2, "…et il entre dans le total du jet")
+
+	var contre_le_froid: Dictionary = regles.details_jet_de_sauvegarde(cible, _degats_de(GameConstants.TypeDegats.FROID), 20)
+	_egal(int(contre_le_froid.get("bonus", 0)), 0, "…et rien du tout contre le froid")
+
+	_fin("Un objet équipé donne son bonus conditionnel, sans passer par un état")

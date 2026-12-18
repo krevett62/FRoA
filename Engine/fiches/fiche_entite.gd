@@ -589,6 +589,60 @@ func get_penalite_armure() -> int:
 	return total
 
 
+## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE DE CETTE FICHE, EN POUR CENT (21 déc. 2026 — demande de l'auteur).
+##
+## DEUX SOURCES, ADDITIONNÉES PUIS PLAFONNÉES À 100 : les OBJETS ÉQUIPÉS (`FicheItem.resistance_critique` — une
+## armure qui encaisse mieux les coups bien placés) et les EFFETS QUI S'APPLIQUENT (`EffetCapacite.
+## resistance_critique`, qu'ils soient PORTÉS comme état ou venus d'une capacité PASSIVE — c'est ainsi qu'un don,
+## une classe ou un sort l'accordent).
+##
+## ⚠️ 100 VEUT DIRE « PLUS JAMAIS DE CRITIQUE », PAS « INSAISISSABLE » : un critique annulé reste un coup qui
+## touche, avec ses dégâts normaux.
+##
+## ⚠️ AUCUN DÉ N'EST TIRÉ ICI : la fonction ne fait que lire des fiches. C'est la RÈGLE qui tire, et seulement
+## quand ce total n'est pas nul (voir ReglesD20, « le critique est-il annulé »).
+func get_resistance_au_critique() -> int:
+	var total := 0
+	for objet: FicheItem in equipement.values():
+		if objet != null:
+			total += objet.resistance_critique
+	for entree in etats_actifs:
+		var effet: EffetCapacite = entree.get("effet")
+		if effet != null:
+			total += effet.resistance_critique
+	for capacite in get_capacites_passives():
+		if capacite == null:
+			continue
+		for effet in capacite.get_effets_pour(true):
+			if effet != null:
+				total += effet.resistance_critique
+	return clampi(total, 0, 100)
+
+
+## ⭐⭐⭐ LE BONUS DE SAUVEGARDE QUE CETTE FICHE TIRE DE SES OBJETS ET DE SA CLASSE, CONTRE CES TYPES-LÀ
+## (21 déc. 2026 — demande de l'auteur : « un champ dans les classes/objets et effets »). C'est le pendant
+## « fiche » du bonus conditionnel des effets : la règle du jet additionne les deux (voir
+## `ReglesD20.bonus_de_sauvegarde_contre`).
+##
+## ⚠️ LA LISTE DES TYPES SE LIT EN MINUSCULES, SANS ESPACES AUTOUR, ET UNE LISTE VIDE VAUT « CONTRE TOUT » —
+## c'est la même règle que pour les effets (`ReglesD20.les_types_se_recoupent`).
+##
+## ⚠️ UNE SEULE CLASSE PAR PERSONNAGE aujourd'hui (`get_definition_classe`), donc rien à empiler ; et un objet
+## rangé au sac ne compte pas, seul l'équipement parle.
+func get_bonus_de_sauvegarde_contre(types: Array[String]) -> int:
+	var total := 0
+	for objet: FicheItem in equipement.values():
+		if objet == null or objet.bonus_sauvegarde_contre == 0:
+			continue
+		if ReglesD20.les_types_se_recoupent(objet.types_sauvegarde, types):
+			total += objet.bonus_sauvegarde_contre
+	var def_classe := get_definition_classe()
+	if def_classe != null and def_classe.bonus_sauvegarde_contre != 0 \
+			and ReglesD20.les_types_se_recoupent(def_classe.types_sauvegarde, types):
+		total += def_classe.bonus_sauvegarde_contre
+	return total
+
+
 ## ⭐⭐⭐ CE QUE LA PÉNALITÉ D'ARMURE RETIRE À CETTE COMPÉTENCE : zéro si elle ne se joue pas sur la DEXTÉRITÉ,
 ## la pénalité portée sinon. ⚠️ La question se pose au CATALOGUE (GameConstants.COMPETENCES) : acrobaties,
 ## discrétion et crochetage/désamorçage répondent oui aujourd'hui, et une compétence ajoutée demain — ou

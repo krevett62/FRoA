@@ -263,8 +263,14 @@ static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null)
 	# « SPELL » : la catégorie de la capacité d'origine. Le mot est celui de l'auteur, et il s'écrit tel quel
 	# dans une liste de types. (Rien ne déduit « objet » : les bonus d'un objet vivent dans ses effets, et c'est
 	# là que le mot s'écrit si l'auteur le veut — voir la note de FicheCapacite.types.)
-	if source != null and source.categorie == "Sort":
-		_ajouter_un_type(mots, "spell")
+	# « SPELL » ET « OBJET » : la catégorie de la capacité d'origine. Les deux mots sont ceux de l'auteur, et
+	# ils s'écrivent tels quels dans une liste de types (« +2 contre les sorts », « +2 contre les objets ») —
+	# voir FicheCapacite.categorie, où « Objet » est la cinquième entrée.
+	if source != null:
+		if source.categorie == "Sort":
+			_ajouter_un_type(mots, "spell")
+		elif source.categorie == "Objet":
+			_ajouter_un_type(mots, "objet")
 	return mots
 
 
@@ -274,6 +280,28 @@ static func _ajouter_un_type(mots: Array[String], mot: String) -> void:
 	var propre := mot.strip_edges().to_lower()
 	if not propre.is_empty() and not mots.has(propre):
 		mots.append(propre)
+
+
+## ⭐⭐⭐ LE CRITIQUE EST-IL ANNULÉ PAR LA RÉSISTANCE DE LA CIBLE ? (21 déc. 2026 — demande de l'auteur : « si on
+## subit un critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place (ce n'est
+## pas une réduction des dégâts mais une "annulation" du critique) »).
+##
+## Répond OUI quand la cible porte une résistance au critique — objets équipés et effets qui s'appliquent, voir
+## `FicheEntite.get_resistance_au_critique` — ET que le d100 du moment tombe dedans. Le critique devient alors un
+## coup NORMAL : les dégâts sont recalculés sans le ×1,5, et l'issue n'est plus un critique du tout.
+##
+## ⚠️ ELLE VIT DANS LE SOCLE, ET LES DEUX SYSTÈMES L'APPELLENT : le d20 au moment du 20 naturel (les armes ET les
+## attaques de sort), le d100 quand son multiplicateur est celui du critique. Une règle, un seul chiffre.
+##
+## ⚠️⚠️ AUCUN DÉ N'EST TIRÉ QUAND LA RÉSISTANCE EST NULLE, et c'est tout l'intérêt : rien ne la porte aujourd'hui,
+## donc l'ordre des tirages d'un combat ne bouge pas d'un iota tant que l'auteur n'en donne pas à quelqu'un.
+func le_critique_est_annule(cible: FicheEntite) -> bool:
+	if cible == null:
+		return false
+	var resistance: int = cible.get_resistance_au_critique()
+	if resistance <= 0:
+		return false
+	return DiceUtils.random_int(1, 100) <= resistance
 
 
 ## ⭐⭐⭐ CE POUVOIR EST-IL BIENVEILLANT — ce qu'une créature peut se lancer À ELLE-MÊME (16 déc. 2026) ?

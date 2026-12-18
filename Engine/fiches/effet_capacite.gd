@@ -208,6 +208,17 @@ extends Resource
 ##
 ## ⚠️ LA LISTE DE L'EFFET L'EMPORTE SUR CELLE DE SA CAPACITÉ (décision de l'auteur) : voir FicheCapacite.types.
 @export var types: Array[String] = []
+## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
+## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
+## réduction des dégâts mais une "annulation" du critique »).
+##
+## ⚠️ CE N'EST PAS UNE RÉDUCTION : le critique ANNULÉ devient un coup NORMAL — les dégâts sont recalculés comme
+## tels (sans le ×1,5), et la touche ne se distingue plus d'une touche ordinaire. C'est le même chiffre que
+## `FicheItem.resistance_critique`, et les deux s'ADDITIONNENT (voir FicheEntite.get_resistance_au_critique).
+##
+## ⚠️ 0 = rien, et c'est le défaut de TOUT l'existant : dans ce cas AUCUN dé n'est tiré, donc l'ordre des dés
+## d'un combat ne bouge pas.
+@export_range(0, 100) var resistance_critique: int = 0
 ## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
 ## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
 ## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.

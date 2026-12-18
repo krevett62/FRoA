@@ -374,13 +374,38 @@ func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
 		for mot in communs:
 			if not declencheurs.has(mot):
 				declencheurs.append(mot)
+	# ⭐⭐⭐ LES OBJETS ÉQUIPÉS ET LA CLASSE PARLENT AUSSI (21 déc. 2026) : leurs bonus vivent dans LEURS fiches,
+	# pas dans un état porté — c'est `FicheEntite.get_bonus_de_sauvegarde_contre` qui les connaît, et il juge
+	# avec la même comparaison de types. ⚠️ Toujours aucun dé : ce sont des entiers de fiche.
+	var de_la_fiche: int = cible.get_bonus_de_sauvegarde_contre(subis)
+	if de_la_fiche != 0:
+		total += de_la_fiche
+		for mot in subis:
+			if not declencheurs.has(mot):
+				declencheurs.append(mot)
 	resultat["valeur"] = total
 	resultat["types"] = declencheurs
 	return resultat
 
 
-## Les types d'un BONUS qui recoupent ceux de l'effet SUBI. ⚠️ La liste vide du bonus vaut « tous les types »,
-## donc elle recoupe toujours — et les mots se comparent en minuscules, sans espaces autour.
+## ⭐⭐⭐ CE BONUS-LÀ PORTE-T-IL SUR CES TYPES ? (21 déc. 2026) — la règle de comparaison des types, exposée
+## parce que les FICHES s'en servent aussi : un objet équipé et une classe donnent leur bonus conditionnel sans
+## passer par un effet (`FicheEntite.get_bonus_de_sauvegarde_contre`). Qui juge les types juge tout le monde.
+##
+## ⚠️ UNE LISTE DE BONUS VIDE VAUT « TOUS LES TYPES », donc elle recoupe toujours. Et les mots se comparent en
+## minuscules, sans espaces autour : « Feu » et « feu » sont le même type.
+static func les_types_se_recoupent(liste_du_bonus: Array[String], types_subis: Array[String]) -> bool:
+	if liste_du_bonus.is_empty():
+		return true
+	for mot in liste_du_bonus:
+		var propre := mot.strip_edges().to_lower()
+		if not propre.is_empty() and types_subis.has(propre):
+			return true
+	return false
+
+
+## Les types d'un BONUS qui recoupent ceux de l'effet SUBI — la même règle que ci-dessus, mais qui rend les
+## MOTS (c'est le journal qui les veut) plutôt qu'un oui/non.
 static func _types_communs(liste_du_bonus: Array[String], types_subis: Array[String]) -> Array[String]:
 	var communs: Array[String] = []
 	if liste_du_bonus.is_empty():
@@ -390,6 +415,11 @@ static func _types_communs(liste_du_bonus: Array[String], types_subis: Array[Str
 		if not propre.is_empty() and types_subis.has(propre) and not communs.has(propre):
 			communs.append(propre)
 	return communs
+
+
+## ⚠️ LA RÈGLE DU CRITIQUE ANNULÉ VIT DANS LE SOCLE (`ReglesCombat.le_critique_est_annule`) : elle est la même
+## pour les deux systèmes, et elle se contente de lire la fiche (aucun dé n'est tiré quand la résistance est
+## nulle). Le d20 l'appelle au moment du 20 naturel, le d100 quand son multiplicateur est celui du critique.
 
 
 ## ⭐ LA MARGE DE SÉCURITÉ du désamorçage, en POINTS de d20 : cinq. Un échec de cinq points ou moins
@@ -497,14 +527,14 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		# double rien ici.
 		if capacite != null and capacite.is_spell_attack:
 			resultat.issue = (
-				ResultatAttaque.Issue.CRITIQUE if resultat.jet == DE_TOUCHE
+				ResultatAttaque.Issue.CRITIQUE if resultat.jet == DE_TOUCHE and not le_critique_est_annule(defenseur)
 				else ResultatAttaque.Issue.TOUCHE
 			)
 			return resultat
 
 		var info_arme: Dictionary = attaquant.attaquer_avec_arme(main_secondaire)
 		var degats_bruts: int = info_arme.degats
-		if resultat.jet == DE_TOUCHE:
+		if resultat.jet == DE_TOUCHE and not le_critique_est_annule(defenseur):
 			resultat.issue = ResultatAttaque.Issue.CRITIQUE
 			degats_bruts = floori(degats_bruts * GameConstants.BASE_CRIT_MULTIPLIER)
 		else:
