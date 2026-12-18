@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4v73s"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1f154"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_y012d"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_s8rog"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl10_Fighter.png" id="6_s8rog"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_fh6w3"]
 
 [sub_resource type="Resource" id="Resource_ahkwj"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_y012d")
 nom = "Silent Knight"
 nom_inconnu = "Man in Armor"
-description = "Import Wizardry V : PV 16d4+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaque(s).
+description = "Import Wizardry V : PV 16d4+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Armor."
 icon = ExtResource("3_4v73s")

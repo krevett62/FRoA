@@ -39,7 +39,7 @@ basic_attack = true
 script = ExtResource("5_myu71")
 nom = "Zombie"
 nom_inconnu = "Pale Corpse"
-description = "Import Wizardry V : PV 2d3+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 2d3+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 0/15 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Pale Corpse.
 On hit, chance for:sleep"

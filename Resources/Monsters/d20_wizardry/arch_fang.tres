@@ -7,8 +7,29 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_i004b"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_8gfbv"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_ykguh"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_fiu6a"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/High_Priest.png" id="8_fiu6a"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_p067k"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="100_acid_splash"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="101_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="102_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="103_thunderous_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="104_thunderwave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="105_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shatter.tres" id="106_shatter"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="107_silence"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stinking_cloud.tres" id="108_stinking_cloud"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tidal_wave.tres" id="109_tidal_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="110_vampiric_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="111_wall_of_fire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="112_blight"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/compulsion.tres" id="113_compulsion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/destructive_wave.tres" id="114_destructive_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="115_dominate_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dream.tres" id="116_dream"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flesh_to_stone.tres" id="117_flesh_to_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/forbiddance.tres" id="118_forbiddance"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/harm.tres" id="119_harm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_sword.tres" id="120_mordenkainen_s_sword"]
 
 [sub_resource type="Resource" id="Resource_0ounr"]
 script = ExtResource("2_iqqs5")
@@ -31,7 +52,7 @@ basic_attack = true
 script = ExtResource("7_ykguh")
 nom = "Arch Fang"
 nom_inconnu = "Man in Robes"
-description = "Import Wizardry V : PV 16d3+32 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+description = "Import Wizardry V : PV 16d3+32 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):C7"
@@ -48,6 +69,54 @@ pv_max = 64
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_yo6qb")]([SubResource("Resource_q4rr6"), ExtResource("3_vwweo"), ExtResource("4_eipqo")])
+"capacites_innées" = Array[ExtResource("1_yo6qb")]([SubResource("Resource_q4rr6"), ExtResource("3_vwweo"), ExtResource("4_eipqo"), ExtResource("100_acid_splash"), ExtResource("101_booming_blade"), ExtResource("102_soins_légers"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_scorching_ray"), ExtResource("106_shatter"), ExtResource("107_silence"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_flesh_to_stone"), ExtResource("118_forbiddance"), ExtResource("119_harm"), ExtResource("120_mordenkainen_s_sword")])
+usages_max_capacites = {
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"soins_légers": 1,
+"thunderous_smite": 1,
+"thunderwave": 1,
+"scorching_ray": 1,
+"shatter": 1,
+"silence": 1,
+"stinking_cloud": 1,
+"tidal_wave": 1,
+"vampiric_touch": 1,
+"wall_of_fire": 1,
+"blight": 1,
+"compulsion": 1,
+"destructive_wave": 1,
+"dominate_person": 1,
+"dream": 1,
+"flesh_to_stone": 1,
+"forbiddance": 1,
+"harm": 1,
+"mordenkainen_s_sword": 1
+}
+cout_capacites = {
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"acid_splash": 4,
+"booming_blade": 4,
+"soins_légers": 6,
+"thunderous_smite": 6,
+"thunderwave": 6,
+"scorching_ray": 6,
+"shatter": 6,
+"silence": 6,
+"stinking_cloud": 6,
+"tidal_wave": 6,
+"vampiric_touch": 6,
+"wall_of_fire": 6,
+"blight": 6,
+"compulsion": 6,
+"destructive_wave": 6,
+"dominate_person": 6,
+"dream": 6,
+"flesh_to_stone": 6,
+"forbiddance": 6,
+"harm": 6,
+"mordenkainen_s_sword": 6
+}
 xp_donnee = 5536
 ai_bit = 100

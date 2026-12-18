@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_rmac2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_g0vyb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_e43sb"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_5avrd"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_5avrd"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_hnmwk"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="100_shocking_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="101_sword_burst"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="102_charm_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="103_chromatic_orb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="104_color_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="105_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="106_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="107_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="108_lightning_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="109_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="110_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_faithful_hound.tres" id="111_mordenkainen_s_faithful_hound"]
 
 [sub_resource type="Resource" id="Resource_slo6m"]
 script = ExtResource("2_l1kkg")
@@ -33,7 +45,7 @@ basic_attack = true
 script = ExtResource("7_e43sb")
 nom = "Royal Lady"
 nom_inconnu = "Royal Lady"
-description = "Import Wizardry V : PV 9d2+14 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
+description = "Import Wizardry V : PV 9d2+14 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Royal Lady.
 Spells(100%):M4"
@@ -49,6 +61,36 @@ pv_actuels = 28
 pv_max = 28
 bonus_attaque = 5
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_cdkjc")]([SubResource("Resource_d4sck"), ExtResource("3_c8tgo"), ExtResource("4_i5k7n")])
+"capacites_innées" = Array[ExtResource("1_cdkjc")]([SubResource("Resource_d4sck"), ExtResource("3_c8tgo"), ExtResource("4_i5k7n"), ExtResource("100_shocking_grasp"), ExtResource("101_sword_burst"), ExtResource("102_charm_person"), ExtResource("103_chromatic_orb"), ExtResource("104_color_spray"), ExtResource("105_invisibility"), ExtResource("106_maximilian_s_earthen_grasp"), ExtResource("107_melf_s_acid_arrow"), ExtResource("108_lightning_bolt"), ExtResource("109_mass_healing_word"), ExtResource("110_meld_into_stone"), ExtResource("111_mordenkainen_s_faithful_hound")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"charm_person": 1,
+"chromatic_orb": 1,
+"color_spray": 1,
+"invisibility": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"lightning_bolt": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"mordenkainen_s_faithful_hound": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"shocking_grasp": 4,
+"sword_burst": 4,
+"charm_person": 6,
+"chromatic_orb": 6,
+"color_spray": 6,
+"invisibility": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"lightning_bolt": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"mordenkainen_s_faithful_hound": 6
+}
 xp_donnee = 1184
 ai_bit = 100

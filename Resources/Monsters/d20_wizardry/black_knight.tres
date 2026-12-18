@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_psm8d"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_odw26"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_18oe3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_tansb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Raver_Lord.png" id="8_tansb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_nuvhb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="100_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="101_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="102_thunderwave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/witch_bolt.tres" id="103_witch_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="104_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="105_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="106_alter_self"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="107_blindness_deafness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="108_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="109_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="110_flame_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/compulsion.tres" id="111_compulsion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="112_confusion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/control_water.tres" id="113_control_water"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dream.tres" id="114_dream"]
 
 [sub_resource type="Resource" id="Resource_n2a0c"]
 script = ExtResource("2_36tla")
@@ -73,7 +88,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_18oe3")
 nom = "Black Knight"
 nom_inconnu = "Man in Armor"
-description = "Import Wizardry V : PV 14d3+64 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+description = "Import Wizardry V : PV 14d3+64 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
 MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Armor.
 Spells(75%):C5
@@ -93,6 +108,42 @@ pv_max = 92
 bonus_attaque = 8
 nb_attaques = 3
 degats = "2d8+8"
-"capacites_innées" = Array[ExtResource("1_umk7q")]([SubResource("Resource_v5i5p"), SubResource("Resource_j5ko8"), ExtResource("3_kwhjg"), ExtResource("4_7feah"), SubResource("Resource_r3imk")])
+"capacites_innées" = Array[ExtResource("1_umk7q")]([SubResource("Resource_v5i5p"), SubResource("Resource_j5ko8"), ExtResource("3_kwhjg"), ExtResource("4_7feah"), SubResource("Resource_r3imk"), ExtResource("100_create_bonfire"), ExtResource("101_eldritch_blast"), ExtResource("102_thunderwave"), ExtResource("103_witch_bolt"), ExtResource("104_wrathful_smite"), ExtResource("105_aganazzar_s_scorcher"), ExtResource("106_alter_self"), ExtResource("107_blindness_deafness"), ExtResource("108_fear"), ExtResource("109_fireball"), ExtResource("110_flame_arrows"), ExtResource("111_compulsion"), ExtResource("112_confusion"), ExtResource("113_control_water"), ExtResource("114_dream")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"thunderwave": 1,
+"witch_bolt": 1,
+"wrathful_smite": 1,
+"aganazzar_s_scorcher": 1,
+"alter_self": 1,
+"blindness_deafness": 1,
+"fear": 1,
+"fireball": 1,
+"flame_arrows": 1,
+"compulsion": 1,
+"confusion": 1,
+"control_water": 1,
+"dream": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"create_bonfire": 4,
+"eldritch_blast": 4,
+"thunderwave": 6,
+"witch_bolt": 6,
+"wrathful_smite": 6,
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"blindness_deafness": 6,
+"fear": 6,
+"fireball": 6,
+"flame_arrows": 6,
+"compulsion": 6,
+"confusion": 6,
+"control_water": 6,
+"dream": 6
+}
 xp_donnee = 7844
 ai_bit = 75

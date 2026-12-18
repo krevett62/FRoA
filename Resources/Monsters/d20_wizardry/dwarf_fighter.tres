@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_k7sot"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_73r8c"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xg27w"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_j2b8c"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Dwarf.png" id="6_j2b8c"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_84ois"]
 
 [sub_resource type="Resource" id="Resource_bn6m0"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_xg27w")
 nom = "Dwarf Fighter"
 nom_inconnu = "Dwarf Fighter"
-description = "Import Wizardry V : PV 4d3+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 4d3+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dwarf Fighter."
 icon = ExtResource("3_k7sot")

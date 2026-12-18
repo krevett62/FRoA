@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ttji5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ic7ff"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_v503h"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_wwww8"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Flack.png" id="6_wwww8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_2s35d"]
 
 [sub_resource type="Resource" id="Resource_ecvpv"]
@@ -81,7 +81,7 @@ basic_attack = true
 script = ExtResource("5_v503h")
 nom = "Crimson Weir"
 nom_inconnu = "Weird Thing"
-description = "Import Wizardry V : PV 10d8+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d8+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Weird Thing.
 On hit, chance for:drain vitality"

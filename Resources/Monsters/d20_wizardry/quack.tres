@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_5r6fn"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_68cqv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_44asm"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_g3bkl"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Duck_Wizard.png" id="8_g3bkl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_c8hib"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="100_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="101_frostbite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="102_arms_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="103_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="104_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_force.tres" id="105_phantasmal_force"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prayer_of_healing.tres" id="106_prayer_of_healing"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="107_protection_from_poison"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="108_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="109_flame_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="110_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="111_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="112_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="113_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="114_immolation"]
 
 [sub_resource type="Resource" id="Resource_h8yil"]
 script = ExtResource("2_nqtao")
@@ -33,7 +48,7 @@ basic_attack = true
 script = ExtResource("7_44asm")
 nom = "Quack"
 nom_inconnu = "Duck in Robes"
-description = "Import Wizardry V : PV 10d2+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 10d2+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Duck in Robes.
 Spells(80%):M5 Can steal(50%)"
@@ -50,6 +65,42 @@ pv_max = 29
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d3+1"
-"capacites_innées" = Array[ExtResource("1_slrjq")]([SubResource("Resource_orea2"), ExtResource("3_hqqwc"), ExtResource("4_ag8vu")])
+"capacites_innées" = Array[ExtResource("1_slrjq")]([SubResource("Resource_orea2"), ExtResource("3_hqqwc"), ExtResource("4_ag8vu"), ExtResource("100_fire_bolt"), ExtResource("101_frostbite"), ExtResource("102_arms_of_hadar"), ExtResource("103_bane"), ExtResource("104_bless"), ExtResource("105_phantasmal_force"), ExtResource("106_prayer_of_healing"), ExtResource("107_protection_from_poison"), ExtResource("108_fireball"), ExtResource("109_flame_arrows"), ExtResource("110_glyph_of_warding"), ExtResource("111_dominate_beast"), ExtResource("112_evard_s_black_tentacles"), ExtResource("113_fire_shield"), ExtResource("114_immolation")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"arms_of_hadar": 1,
+"bane": 1,
+"bless": 1,
+"phantasmal_force": 1,
+"prayer_of_healing": 1,
+"protection_from_poison": 1,
+"fireball": 1,
+"flame_arrows": 1,
+"glyph_of_warding": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"fire_shield": 1,
+"immolation": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"fire_bolt": 4,
+"frostbite": 4,
+"arms_of_hadar": 6,
+"bane": 6,
+"bless": 6,
+"phantasmal_force": 6,
+"prayer_of_healing": 6,
+"protection_from_poison": 6,
+"fireball": 6,
+"flame_arrows": 6,
+"glyph_of_warding": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"fire_shield": 6,
+"immolation": 6
+}
 xp_donnee = 1656
-ai_bit = 80
+ai_bit = 100

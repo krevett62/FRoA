@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_7xwp5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_205l5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_7epp5"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_bywky"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Nightstalker.png" id="8_bywky"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_vfgk5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="100_sacred_flame"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="101_shocking_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="102_cure_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="103_dissonant_whispers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earth_tremor.tres" id="104_earth_tremor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="105_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="106_alter_self"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="107_blindness_deafness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="108_call_lightning"]
 
 [sub_resource type="Resource" id="Resource_02ff4"]
 script = ExtResource("2_g2gqb")
@@ -33,7 +42,7 @@ basic_attack = true
 script = ExtResource("7_7epp5")
 nom = "Mane"
 nom_inconnu = "Mane"
-description = "Import Wizardry V : PV 4d6+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 3 attaque(s).
+description = "Import Wizardry V : PV 4d6+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 3 attaques.
 MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Mane.
 Spells(75%):M3 Can call for help(35%)"
@@ -51,6 +60,30 @@ pv_max = 20
 bonus_attaque = 3
 nb_attaques = 3
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_t4x21")]([SubResource("Resource_lk1je"), ExtResource("3_qx2te"), ExtResource("4_ium6v")])
+"capacites_innées" = Array[ExtResource("1_t4x21")]([SubResource("Resource_lk1je"), ExtResource("3_qx2te"), ExtResource("4_ium6v"), ExtResource("100_sacred_flame"), ExtResource("101_shocking_grasp"), ExtResource("102_cure_wounds"), ExtResource("103_dissonant_whispers"), ExtResource("104_earth_tremor"), ExtResource("105_aganazzar_s_scorcher"), ExtResource("106_alter_self"), ExtResource("107_blindness_deafness"), ExtResource("108_call_lightning")])
+usages_max_capacites = {
+"aura_of_vitality": 2,
+"blinding_smite": 2,
+"cure_wounds": 2,
+"dissonant_whispers": 2,
+"earth_tremor": 2,
+"aganazzar_s_scorcher": 2,
+"alter_self": 2,
+"blindness_deafness": 2,
+"call_lightning": 2
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"sacred_flame": 4,
+"shocking_grasp": 4,
+"cure_wounds": 6,
+"dissonant_whispers": 6,
+"earth_tremor": 6,
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"blindness_deafness": 6,
+"call_lightning": 6
+}
 xp_donnee = 1610
 ai_bit = 75

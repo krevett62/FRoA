@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_b6s7e"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jmk0k"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ris55"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_bqjrj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Shade.png" id="6_bqjrj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_8qxef"]
 
 [sub_resource type="Resource" id="Resource_4r1gi"]
@@ -69,7 +69,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_ris55")
 nom = "Wight"
 nom_inconnu = "Dark Shadow"
-description = "Import Wizardry V : PV 7d7+2 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 7d7+2 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Shadow.
 On hit, chance for:level drain(1), paralyze

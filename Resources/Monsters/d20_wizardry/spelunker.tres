@@ -7,8 +7,14 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_5h5l7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_57kgs"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_6g87i"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_rd5ql"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl3_Ninja.png" id="8_rd5ql"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_3dm5p"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="102_searing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="103_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="104_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="105_scorching_ray"]
 
 [sub_resource type="Resource" id="Resource_hfl4w"]
 script = ExtResource("2_qaw3d")
@@ -41,7 +47,7 @@ basic_attack = true
 script = ExtResource("7_6g87i")
 nom = "Spelunker"
 nom_inconnu = "Small Figure"
-description = "Import Wizardry V : PV 3d7+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 3d7+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Small Figure.
 On hit, chance for:sleep
@@ -59,5 +65,24 @@ pv_actuels = 20
 pv_max = 20
 bonus_attaque = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_upoac")]([SubResource("Resource_gtixm"), ExtResource("3_187lg"), ExtResource("4_nh5jh")])
+"capacites_innées" = Array[ExtResource("1_upoac")]([SubResource("Resource_gtixm"), ExtResource("3_187lg"), ExtResource("4_nh5jh"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_searing_smite"), ExtResource("103_shield"), ExtResource("104_shield_of_faith"), ExtResource("105_scorching_ray")])
+usages_max_capacites = {
+"aganazzar_s_scorcher": 2,
+"alter_self": 2,
+"searing_smite": 2,
+"shield": 2,
+"shield_of_faith": 2,
+"scorching_ray": 2
+}
+cout_capacites = {
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"chill_touch": 4,
+"create_bonfire": 4,
+"searing_smite": 6,
+"shield": 6,
+"shield_of_faith": 6,
+"scorching_ray": 6
+}
 xp_donnee = 2144
+ai_bit = 75

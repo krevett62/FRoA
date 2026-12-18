@@ -9,6 +9,30 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_hhqaw"]
 [ext_resource type="Texture2D" uid="uid://1he1t2iwumyf" path="res://Assets/Sprites/Monsters/Wizardry/Maelific.png" id="8_2ur0g"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_fkdxb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="102_catapult"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="103_charm_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="104_chromatic_orb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="105_hold_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="106_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="107_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="108_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="109_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="110_slow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="111_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_faithful_hound.tres" id="112_mordenkainen_s_faithful_hound"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="113_phantasmal_killer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/transmute_rock.tres" id="114_transmute_rock"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="115_banishing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="116_bigby_s_hand"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="117_investiture_of_wind"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="118_mass_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="119_otiluke_s_freezing_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="120_finger_of_death"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="121_fire_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_sword.tres" id="122_mordenkainen_s_sword"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_monster.tres" id="123_dominate_monster"]
 
 [sub_resource type="Resource" id="Resource_ddk0t"]
 script = ExtResource("2_54mtv")
@@ -65,7 +89,7 @@ basic_attack = true
 script = ExtResource("7_hhqaw")
 nom = "Greater Fiend"
 nom_inconnu = "Greater Fiend"
-description = "Import Wizardry V : PV 16d8+120 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 5 attaque(s).
+description = "Import Wizardry V : PV 16d8+120 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 5 attaques.
 MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 Spells(75%):C8"
@@ -83,6 +107,60 @@ pv_max = 192
 bonus_attaque = 9
 nb_attaques = 5
 degats = "3d18+2"
-"capacites_innées" = Array[ExtResource("1_2ur0g")]([SubResource("Resource_2gl3d"), SubResource("Resource_iblk0"), SubResource("Resource_hgkfb"), ExtResource("3_14vje"), ExtResource("4_ygxy0")])
+"capacites_innées" = Array[ExtResource("1_2ur0g")]([SubResource("Resource_2gl3d"), SubResource("Resource_iblk0"), SubResource("Resource_hgkfb"), ExtResource("3_14vje"), ExtResource("4_ygxy0"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_hold_person"), ExtResource("106_invisibility"), ExtResource("107_maximilian_s_earthen_grasp"), ExtResource("108_meld_into_stone"), ExtResource("109_melf_s_minute_meteors"), ExtResource("110_slow"), ExtResource("111_ice_storm"), ExtResource("112_mordenkainen_s_faithful_hound"), ExtResource("113_phantasmal_killer"), ExtResource("114_transmute_rock"), ExtResource("115_banishing_smite"), ExtResource("116_bigby_s_hand"), ExtResource("117_investiture_of_wind"), ExtResource("118_mass_suggestion"), ExtResource("119_otiluke_s_freezing_sphere"), ExtResource("120_finger_of_death"), ExtResource("121_fire_storm"), ExtResource("122_mordenkainen_s_sword"), ExtResource("123_dominate_monster")])
+usages_max_capacites = {
+"abi_dalzim_s_horrid_wilting": 1,
+"earthquake": 1,
+"catapult": 1,
+"charm_person": 1,
+"chromatic_orb": 1,
+"hold_person": 1,
+"invisibility": 1,
+"maximilian_s_earthen_grasp": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"slow": 1,
+"ice_storm": 1,
+"mordenkainen_s_faithful_hound": 1,
+"phantasmal_killer": 1,
+"transmute_rock": 1,
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"investiture_of_wind": 1,
+"mass_suggestion": 1,
+"otiluke_s_freezing_sphere": 1,
+"finger_of_death": 1,
+"fire_storm": 1,
+"mordenkainen_s_sword": 1,
+"dominate_monster": 1
+}
+cout_capacites = {
+"abi_dalzim_s_horrid_wilting": 6,
+"earthquake": 6,
+"chill_touch": 4,
+"create_bonfire": 4,
+"catapult": 6,
+"charm_person": 6,
+"chromatic_orb": 6,
+"hold_person": 6,
+"invisibility": 6,
+"maximilian_s_earthen_grasp": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"slow": 6,
+"ice_storm": 6,
+"mordenkainen_s_faithful_hound": 6,
+"phantasmal_killer": 6,
+"transmute_rock": 6,
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"investiture_of_wind": 6,
+"mass_suggestion": 6,
+"otiluke_s_freezing_sphere": 6,
+"finger_of_death": 6,
+"fire_storm": 6,
+"mordenkainen_s_sword": 6,
+"dominate_monster": 6
+}
 xp_donnee = 23232
 ai_bit = 75

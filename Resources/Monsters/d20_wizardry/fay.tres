@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_s54yg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_s6ccu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_7i1sf"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_b6qlc"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_b6qlc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_8twg4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="100_sacred_flame"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="101_shocking_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="102_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="103_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="104_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="105_web"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="106_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="107_alter_self"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="108_blinding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="109_call_lightning"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="110_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
 
 [sub_resource type="Resource" id="Resource_77m15"]
 script = ExtResource("2_ii2cl")
@@ -37,8 +52,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_82c7p"]
 script = ExtResource("1_v4lqn")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -51,7 +66,7 @@ no_attack = true
 script = ExtResource("7_7i1sf")
 nom = "Fay"
 nom_inconnu = "The Blonde"
-description = "Import Wizardry V : PV 12d2+38 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
+description = "Import Wizardry V : PV 12d2+38 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
 MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Blonde.
 Spells(50%):C5
@@ -70,6 +85,42 @@ pv_actuels = 56
 pv_max = 56
 bonus_attaque = 7
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_v4lqn")]([SubResource("Resource_afw0g"), ExtResource("3_6x5nv"), ExtResource("4_8shpw"), SubResource("Resource_82c7p")])
+"capacites_innées" = Array[ExtResource("1_v4lqn")]([SubResource("Resource_afw0g"), ExtResource("3_6x5nv"), ExtResource("4_8shpw"), SubResource("Resource_82c7p"), ExtResource("100_sacred_flame"), ExtResource("101_shocking_grasp"), ExtResource("102_shield"), ExtResource("103_shield_of_faith"), ExtResource("104_sleep"), ExtResource("105_web"), ExtResource("106_aganazzar_s_scorcher"), ExtResource("107_alter_self"), ExtResource("108_blinding_smite"), ExtResource("109_call_lightning"), ExtResource("110_crusader_s_mantle"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"shield": 1,
+"shield_of_faith": 1,
+"sleep": 1,
+"web": 1,
+"aganazzar_s_scorcher": 1,
+"alter_self": 1,
+"blinding_smite": 1,
+"call_lightning": 1,
+"crusader_s_mantle": 1,
+"stoneskin": 1,
+"storm_sphere": 1,
+"vitriolic_sphere": 1,
+"cone_of_cold": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"sacred_flame": 4,
+"shocking_grasp": 4,
+"shield": 6,
+"shield_of_faith": 6,
+"sleep": 6,
+"web": 6,
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"blinding_smite": 6,
+"call_lightning": 6,
+"crusader_s_mantle": 6,
+"stoneskin": 6,
+"storm_sphere": 6,
+"vitriolic_sphere": 6,
+"cone_of_cold": 6
+}
 xp_donnee = 18762
-ai_bit = 60
+ai_bit = 100

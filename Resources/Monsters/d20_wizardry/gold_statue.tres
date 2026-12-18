@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_qoqcq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_80iwr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1c35e"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_4bevu"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gargoyle.png" id="6_4bevu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_a81y1"]
 
 [sub_resource type="Resource" id="Resource_7jkl7"]
@@ -50,7 +50,7 @@ basic_attack = true
 script = ExtResource("5_1c35e")
 nom = "Gold Statue"
 nom_inconnu = "Gold Statue"
-description = "Import Wizardry V : PV 9d2+78 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+description = "Import Wizardry V : PV 9d2+78 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
 MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Gold Statue."
 icon = ExtResource("3_qoqcq")

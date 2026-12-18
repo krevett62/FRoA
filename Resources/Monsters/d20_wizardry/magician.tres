@@ -7,8 +7,11 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_hql4e"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_bcv6b"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_1jact"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_7sgvk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl1_Mage.png" id="8_7sgvk"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_s8kff"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="100_sword_burst"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="101_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
 
 [sub_resource type="Resource" id="Resource_j1sf4"]
 script = ExtResource("2_6b2xe")
@@ -33,7 +36,7 @@ basic_attack = true
 script = ExtResource("7_1jact")
 nom = "Magician"
 nom_inconnu = "Man in Robes"
-description = "Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M1"
@@ -48,6 +51,18 @@ pv_actuels = 5
 pv_max = 5
 bonus_attaque = 2
 degats = "1d3+1"
-"capacites_innées" = Array[ExtResource("1_idy70")]([SubResource("Resource_nqvlc"), ExtResource("3_sfkt2"), ExtResource("4_1l6bk")])
+"capacites_innées" = Array[ExtResource("1_idy70")]([SubResource("Resource_nqvlc"), ExtResource("3_sfkt2"), ExtResource("4_1l6bk"), ExtResource("100_sword_burst"), ExtResource("101_thorn_whip"), ExtResource("102_wrathful_smite")])
+cout_capacites = {
+"arms_of_hadar": 6,
+"burning_hands": 6,
+"sword_burst": 4,
+"thorn_whip": 4,
+"wrathful_smite": 6
+}
+usages_max_capacites = {
+"arms_of_hadar": 2,
+"burning_hands": 2,
+"wrathful_smite": 2
+}
 xp_donnee = 213
 ai_bit = 100

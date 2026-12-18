@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_k04ve"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_jfsoc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_jtk3r"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_qghq4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Ogre.png" id="6_qghq4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_eobaq"]
 
 [sub_resource type="Resource" id="Resource_qvlb5"]
@@ -66,7 +66,7 @@ basic_attack = true
 script = ExtResource("5_jtk3r")
 nom = "The Hurkle Beast"
 nom_inconnu = "The Hurkle Beast"
-description = "Import Wizardry V : PV 5d3+26 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
+description = "Import Wizardry V : PV 5d3+26 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
 MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Hurkle Beast.
 On hit, chance for:poison, paralyze"

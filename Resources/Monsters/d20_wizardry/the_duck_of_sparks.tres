@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_p0apy"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_64qot"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_1utxf"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_iahss"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Duck_Wizard.png" id="8_iahss"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_f7n6m"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="100_acid_splash"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="101_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/healing_word.tres" id="102_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hellish_rebuke.tres" id="103_hellish_rebuke"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="104_heroism"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="105_heat_metal"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="106_hold_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="107_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="109_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="110_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
 
 [sub_resource type="Resource" id="Resource_cybdc"]
 script = ExtResource("2_sjfh3")
@@ -33,7 +45,7 @@ basic_attack = true
 script = ExtResource("7_1utxf")
 nom = "The Duck of Sparks"
 nom_inconnu = "The Duck of Sparks"
-description = "Import Wizardry V : PV 10d2+24 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
+description = "Import Wizardry V : PV 10d2+24 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
 MagicResist du fichier : 25/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Duck of Sparks.
 Spells(90%):M4"
@@ -51,6 +63,36 @@ pv_actuels = 39
 pv_max = 39
 bonus_attaque = 6
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_5cw7y")]([SubResource("Resource_6tyc8"), ExtResource("3_bggge"), ExtResource("4_txgg2")])
+"capacites_innées" = Array[ExtResource("1_5cw7y")]([SubResource("Resource_6tyc8"), ExtResource("3_bggge"), ExtResource("4_txgg2"), ExtResource("100_acid_splash"), ExtResource("101_booming_blade"), ExtResource("102_healing_word"), ExtResource("103_hellish_rebuke"), ExtResource("104_heroism"), ExtResource("105_heat_metal"), ExtResource("106_hold_person"), ExtResource("107_invisibility"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_dimension_door")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"healing_word": 1,
+"hellish_rebuke": 1,
+"heroism": 1,
+"heat_metal": 1,
+"hold_person": 1,
+"invisibility": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"dimension_door": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"acid_splash": 4,
+"booming_blade": 4,
+"healing_word": 6,
+"hellish_rebuke": 6,
+"heroism": 6,
+"heat_metal": 6,
+"hold_person": 6,
+"invisibility": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"dimension_door": 6
+}
 xp_donnee = 1668
-ai_bit = 90
+ai_bit = 100

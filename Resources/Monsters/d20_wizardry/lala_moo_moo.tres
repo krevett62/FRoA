@@ -9,8 +9,30 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_iqdjx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_4sijw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_d0m4y"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_qff88"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Capybara.png" id="10_qff88"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_ptuav"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="102_animal_friendship"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="103_arms_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="104_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="105_heat_metal"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="106_hold_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="107_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="108_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="109_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="110_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="115_immolation"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="116_insect_plague"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_ice.tres" id="117_investiture_of_ice"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="118_investiture_of_wind"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="119_mass_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="120_fire_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tsunami.tres" id="121_tsunami"]
 
 [sub_resource type="Resource" id="Resource_l0q3u"]
 script = ExtResource("2_e2oj0")
@@ -80,8 +102,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_8dtfy"]
 script = ExtResource("1_fayrm")
-nom = "Breath (Poison)"
-description = "Souffle de Poison.
+nom = "Souffle (poison)"
+description = "Souffle de poison.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -94,7 +116,7 @@ no_attack = true
 script = ExtResource("9_d0m4y")
 nom = "LaLa Moo-Moo"
 nom_inconnu = "LaLa Moo-Moo"
-description = "Import Wizardry V : PV 44d4+404 (fidèle), AC -10 du fichier (convertie par 20 - AC), ToHit +23, 5 attaque(s).
+description = "Import Wizardry V : PV 44d4+404 (fidèle), AC -10 du fichier (convertie par 20 - AC), ToHit +23, 5 attaques.
 MagicResist du fichier : 80/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : LaLa Moo-Moo.
 On hit, chance for:level drain(2), drain vitality, paralyze, armor destroyed
@@ -114,6 +136,60 @@ pv_max = 514
 bonus_attaque = 23
 nb_attaques = 5
 degats = "1d10+10"
-"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_nkgag"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_8dtfy")])
+"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_nkgag"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_8dtfy"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_animal_friendship"), ExtResource("103_arms_of_hadar"), ExtResource("104_bane"), ExtResource("105_heat_metal"), ExtResource("106_hold_person"), ExtResource("107_invisibility"), ExtResource("108_glyph_of_warding"), ExtResource("109_haste"), ExtResource("110_hunger_of_hadar"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster"), ExtResource("115_immolation"), ExtResource("116_insect_plague"), ExtResource("117_investiture_of_ice"), ExtResource("118_investiture_of_wind"), ExtResource("119_mass_suggestion"), ExtResource("120_fire_storm"), ExtResource("121_tsunami")])
+usages_max_capacites = {
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"abi_dalzim_s_horrid_wilting": 1,
+"earthquake": 1,
+"animal_friendship": 1,
+"arms_of_hadar": 1,
+"bane": 1,
+"heat_metal": 1,
+"hold_person": 1,
+"invisibility": 1,
+"glyph_of_warding": 1,
+"haste": 1,
+"hunger_of_hadar": 1,
+"dimension_door": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"hold_monster": 1,
+"immolation": 1,
+"insect_plague": 1,
+"investiture_of_ice": 1,
+"investiture_of_wind": 1,
+"mass_suggestion": 1,
+"fire_storm": 1,
+"tsunami": 1
+}
+cout_capacites = {
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"abi_dalzim_s_horrid_wilting": 6,
+"earthquake": 6,
+"eldritch_blast": 4,
+"fire_bolt": 4,
+"animal_friendship": 6,
+"arms_of_hadar": 6,
+"bane": 6,
+"heat_metal": 6,
+"hold_person": 6,
+"invisibility": 6,
+"glyph_of_warding": 6,
+"haste": 6,
+"hunger_of_hadar": 6,
+"dimension_door": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"hold_monster": 6,
+"immolation": 6,
+"insect_plague": 6,
+"investiture_of_ice": 6,
+"investiture_of_wind": 6,
+"mass_suggestion": 6,
+"fire_storm": 6,
+"tsunami": 6
+}
 xp_donnee = 790401
-ai_bit = 40
+ai_bit = 75

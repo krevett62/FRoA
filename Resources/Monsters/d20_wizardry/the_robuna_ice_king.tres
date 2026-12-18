@@ -7,8 +7,26 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_p63pk"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_aebjg"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_718lh"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_eu52t"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Frost_Giant.png" id="8_eu52t"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_xoe3q"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="102_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="103_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="104_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="105_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="106_web"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="107_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="108_aura_of_vitality"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bestow_curse.tres" id="109_bestow_curse"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="110_blinding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="111_storm_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="112_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="113_wall_of_fire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contact_other_plane.tres" id="114_contact_other_plane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="115_contagion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/destructive_wave.tres" id="116_destructive_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="117_investiture_of_wind"]
 
 [sub_resource type="Resource" id="Resource_rlb52"]
 script = ExtResource("2_wdb3n")
@@ -37,8 +55,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ildi6"]
 script = ExtResource("1_5iobm")
-nom = "Breath (Frost)"
-description = "Souffle de Frost.
+nom = "Souffle (froid)"
+description = "Souffle de froid.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -51,7 +69,7 @@ no_attack = true
 script = ExtResource("7_718lh")
 nom = "The Robuna Ice King"
 nom_inconnu = "The Robuna Ice King"
-description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d3+90 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Robuna Ice King.
 Spells(75%):M6
@@ -70,6 +88,48 @@ pv_max = 110
 bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+2"
-"capacites_innées" = Array[ExtResource("1_5iobm")]([SubResource("Resource_mt7gx"), ExtResource("3_ybemy"), ExtResource("4_4bcou"), SubResource("Resource_ildi6")])
+"capacites_innées" = Array[ExtResource("1_5iobm")]([SubResource("Resource_mt7gx"), ExtResource("3_ybemy"), ExtResource("4_4bcou"), SubResource("Resource_ildi6"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_shield_of_faith"), ExtResource("103_sleep"), ExtResource("104_soins_légers"), ExtResource("105_suggestion"), ExtResource("106_web"), ExtResource("107_aganazzar_s_scorcher"), ExtResource("108_aura_of_vitality"), ExtResource("109_bestow_curse"), ExtResource("110_blinding_smite"), ExtResource("111_storm_sphere"), ExtResource("112_vitriolic_sphere"), ExtResource("113_wall_of_fire"), ExtResource("114_contact_other_plane"), ExtResource("115_contagion"), ExtResource("116_destructive_wave"), ExtResource("117_investiture_of_wind")])
+usages_max_capacites = {
+"blade_barrier": 1,
+"chain_lightning": 1,
+"shield_of_faith": 1,
+"sleep": 1,
+"soins_légers": 1,
+"suggestion": 1,
+"web": 1,
+"aganazzar_s_scorcher": 1,
+"aura_of_vitality": 1,
+"bestow_curse": 1,
+"blinding_smite": 1,
+"storm_sphere": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1,
+"contact_other_plane": 1,
+"contagion": 1,
+"destructive_wave": 1,
+"investiture_of_wind": 1
+}
+cout_capacites = {
+"blade_barrier": 6,
+"chain_lightning": 6,
+"eldritch_blast": 4,
+"fire_bolt": 4,
+"shield_of_faith": 6,
+"sleep": 6,
+"soins_légers": 6,
+"suggestion": 6,
+"web": 6,
+"aganazzar_s_scorcher": 6,
+"aura_of_vitality": 6,
+"bestow_curse": 6,
+"blinding_smite": 6,
+"storm_sphere": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6,
+"contact_other_plane": 6,
+"contagion": 6,
+"destructive_wave": 6,
+"investiture_of_wind": 6
+}
 xp_donnee = 44782
 ai_bit = 75

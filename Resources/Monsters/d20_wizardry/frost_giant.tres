@@ -54,8 +54,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_a45p8"]
 script = ExtResource("1_kigf3")
-nom = "Breath (Frost)"
-description = "Souffle de Frost.
+nom = "Souffle (froid)"
+description = "Souffle de froid.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -68,7 +68,7 @@ no_attack = true
 script = ExtResource("5_h8rdl")
 nom = "Frost Giant"
 nom_inconnu = "Blue Giant"
-description = "Import Wizardry V : PV 10d10+80 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d10+80 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 50/20 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Blue Giant.
 Breath attack(5%, Frost)"

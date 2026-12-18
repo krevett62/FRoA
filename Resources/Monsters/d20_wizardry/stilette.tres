@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_w2irm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_albup"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6buub"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_jx2m8"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Boring_Beetle.png" id="6_jx2m8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_fk0qk"]
 
 [sub_resource type="Resource" id="Resource_k2g62"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_6buub")
 nom = "Stilette"
 nom_inconnu = "Creeping Thing"
-description = "Import Wizardry V : PV 2d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 2d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Creeping Thing."
 icon = ExtResource("3_w2irm")

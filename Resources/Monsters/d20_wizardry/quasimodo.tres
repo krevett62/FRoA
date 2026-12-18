@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lf243"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vgr0m"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hsqcg"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_t61j2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl6_Ninja.png" id="6_t61j2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_3g5x4"]
 
 [sub_resource type="Resource" id="Resource_h34ys"]
@@ -61,7 +61,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_hsqcg")
 nom = "Quasimodo"
 nom_inconnu = "Quasimodo"
-description = "Import Wizardry V : PV 12d6+36 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
+description = "Import Wizardry V : PV 12d6+36 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Quasimodo.
 Can steal(35%)"

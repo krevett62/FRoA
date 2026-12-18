@@ -7,8 +7,14 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ydooj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_o1pir"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jdh2w"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_rnt7n"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/High_Master.png" id="8_rnt7n"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_g3ysj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="102_inflict_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="103_mage_armor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="104_magic_missile"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="105_enthrall"]
 
 [sub_resource type="Resource" id="Resource_g7p2x"]
 script = ExtResource("2_ufexk")
@@ -20,7 +26,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_ufexk")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -41,7 +47,7 @@ basic_attack = true
 script = ExtResource("7_jdh2w")
 nom = "Qui-Sang Monk"
 nom_inconnu = "Solemn Figure"
-description = "Import Wizardry V : PV 8d3+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d3+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Solemn Figure.
 On hit, chance for:instant death
@@ -59,5 +65,24 @@ pv_max = 24
 bonus_attaque = 5
 nb_attaques = 2
 degats = "2d4+0"
-"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_vsycv"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk")])
+"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_vsycv"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_inflict_wounds"), ExtResource("103_mage_armor"), ExtResource("104_magic_missile"), ExtResource("105_enthrall")])
+usages_max_capacites = {
+"aganazzar_s_scorcher": 1,
+"alter_self": 1,
+"inflict_wounds": 1,
+"mage_armor": 1,
+"magic_missile": 1,
+"enthrall": 1
+}
+cout_capacites = {
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"vicious_mockery": 4,
+"acid_splash": 4,
+"inflict_wounds": 6,
+"mage_armor": 6,
+"magic_missile": 6,
+"enthrall": 6
+}
 xp_donnee = 1880
+ai_bit = 75

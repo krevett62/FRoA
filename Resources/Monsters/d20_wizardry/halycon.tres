@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_vr6q6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_6c01u"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_l7xk8"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_ea1yk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl5_Priest.png" id="8_ea1yk"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_wiekw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="102_mage_armor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="103_magic_missile"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="104_ray_of_sickness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="105_heat_metal"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="106_hold_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="107_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="109_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="110_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="111_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_faithful_hound.tres" id="112_mordenkainen_s_faithful_hound"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="113_phantasmal_killer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/transmute_rock.tres" id="114_transmute_rock"]
 
 [sub_resource type="Resource" id="Resource_j28kq"]
 script = ExtResource("2_8u7jb")
@@ -33,7 +48,7 @@ basic_attack = true
 script = ExtResource("7_l7xk8")
 nom = "Halycon"
 nom_inconnu = "Halycon"
-description = "Import Wizardry V : PV 8d4+32 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+description = "Import Wizardry V : PV 8d4+32 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
 MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Halycon.
 Spells(75%):C5 Can call for help(35%)"
@@ -51,6 +66,42 @@ pv_max = 52
 bonus_attaque = 5
 nb_attaques = 3
 degats = "1d8+4"
-"capacites_innées" = Array[ExtResource("1_8cavv")]([SubResource("Resource_pdl5s"), ExtResource("3_v3kso"), ExtResource("4_r10av")])
+"capacites_innées" = Array[ExtResource("1_8cavv")]([SubResource("Resource_pdl5s"), ExtResource("3_v3kso"), ExtResource("4_r10av"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_mage_armor"), ExtResource("103_magic_missile"), ExtResource("104_ray_of_sickness"), ExtResource("105_heat_metal"), ExtResource("106_hold_person"), ExtResource("107_invisibility"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_ice_storm"), ExtResource("112_mordenkainen_s_faithful_hound"), ExtResource("113_phantasmal_killer"), ExtResource("114_transmute_rock")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"mage_armor": 1,
+"magic_missile": 1,
+"ray_of_sickness": 1,
+"heat_metal": 1,
+"hold_person": 1,
+"invisibility": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"ice_storm": 1,
+"mordenkainen_s_faithful_hound": 1,
+"phantasmal_killer": 1,
+"transmute_rock": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"mage_armor": 6,
+"magic_missile": 6,
+"ray_of_sickness": 6,
+"heat_metal": 6,
+"hold_person": 6,
+"invisibility": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"ice_storm": 6,
+"mordenkainen_s_faithful_hound": 6,
+"phantasmal_killer": 6,
+"transmute_rock": 6
+}
 xp_donnee = 4447
 ai_bit = 75

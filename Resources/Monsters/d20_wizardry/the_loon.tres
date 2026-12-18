@@ -7,8 +7,29 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_gqiki"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_gskum"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_w2h5c"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_pq1ph"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Master_Ninja_A.png" id="8_pq1ph"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_emwup"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="102_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="103_inflict_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="104_mage_armor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="105_ray_of_enfeeblement"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="106_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shatter.tres" id="107_shatter"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="108_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="109_dispel_magic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="110_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="111_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="112_greater_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="113_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="114_maelstrom"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="115_mass_cure_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/transmute_rock.tres" id="116_transmute_rock"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="117_disintegrate"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flesh_to_stone.tres" id="118_flesh_to_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/forbiddance.tres" id="119_forbiddance"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="120_fire_storm"]
 
 [sub_resource type="Resource" id="Resource_qa1bw"]
 script = ExtResource("2_jpw2w")
@@ -28,7 +49,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_jpw2w")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -89,7 +110,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_w2h5c")
 nom = "The Loon"
 nom_inconnu = "The Loon"
-description = "Import Wizardry V : PV 32d1+331 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 5 attaque(s).
+description = "Import Wizardry V : PV 32d1+331 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 5 attaques.
 MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Loon.
 On hit, chance for:paralyze, instant death
@@ -110,6 +131,54 @@ pv_max = 363
 bonus_attaque = 17
 nb_attaques = 5
 degats = "2d8+2"
-"capacites_innées" = Array[ExtResource("1_lwr2r")]([SubResource("Resource_4om5y"), SubResource("Resource_4i81i"), ExtResource("3_j7lsv"), ExtResource("4_ajf20"), SubResource("Resource_dhbmy")])
+"capacites_innées" = Array[ExtResource("1_lwr2r")]([SubResource("Resource_4om5y"), SubResource("Resource_4i81i"), ExtResource("3_j7lsv"), ExtResource("4_ajf20"), SubResource("Resource_dhbmy"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_ice_knife"), ExtResource("103_inflict_wounds"), ExtResource("104_mage_armor"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_crusader_s_mantle"), ExtResource("109_dispel_magic"), ExtResource("110_erupting_earth"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom"), ExtResource("115_mass_cure_wounds"), ExtResource("116_transmute_rock"), ExtResource("117_disintegrate"), ExtResource("118_flesh_to_stone"), ExtResource("119_forbiddance"), ExtResource("120_fire_storm")])
+usages_max_capacites = {
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"ice_knife": 1,
+"inflict_wounds": 1,
+"mage_armor": 1,
+"ray_of_enfeeblement": 1,
+"scorching_ray": 1,
+"shatter": 1,
+"crusader_s_mantle": 1,
+"dispel_magic": 1,
+"erupting_earth": 1,
+"fire_shield": 1,
+"greater_invisibility": 1,
+"ice_storm": 1,
+"maelstrom": 1,
+"mass_cure_wounds": 1,
+"transmute_rock": 1,
+"disintegrate": 1,
+"flesh_to_stone": 1,
+"forbiddance": 1,
+"fire_storm": 1
+}
+cout_capacites = {
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"ice_knife": 6,
+"inflict_wounds": 6,
+"mage_armor": 6,
+"ray_of_enfeeblement": 6,
+"scorching_ray": 6,
+"shatter": 6,
+"crusader_s_mantle": 6,
+"dispel_magic": 6,
+"erupting_earth": 6,
+"fire_shield": 6,
+"greater_invisibility": 6,
+"ice_storm": 6,
+"maelstrom": 6,
+"mass_cure_wounds": 6,
+"transmute_rock": 6,
+"disintegrate": 6,
+"flesh_to_stone": 6,
+"forbiddance": 6,
+"fire_storm": 6
+}
 xp_donnee = 117880
 ai_bit = 75

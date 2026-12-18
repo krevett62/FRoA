@@ -9,6 +9,15 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_584r2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Hatamoto.png" id="8_it36t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_36mg0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="100_shocking_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="101_sword_burst"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="102_thunderwave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/witch_bolt.tres" id="103_witch_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="104_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spike_growth.tres" id="105_spike_growth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spiritual_weapon.tres" id="106_spiritual_weapon"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="107_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="108_crusader_s_mantle"]
 
 [sub_resource type="Resource" id="Resource_fpmyi"]
 script = ExtResource("2_uw0km")
@@ -20,7 +29,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_uw0km")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -41,7 +50,7 @@ basic_attack = true
 script = ExtResource("7_584r2")
 nom = "Hatamoto"
 nom_inconnu = "Man of Swords"
-description = "Import Wizardry V : PV 10d3+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d3+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Swords.
 On hit, chance for:instant death
@@ -59,6 +68,30 @@ pv_max = 44
 bonus_attaque = 6
 nb_attaques = 3
 degats = "1d7+1"
-"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq")])
+"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq"), ExtResource("100_shocking_grasp"), ExtResource("101_sword_burst"), ExtResource("102_thunderwave"), ExtResource("103_witch_bolt"), ExtResource("104_wrathful_smite"), ExtResource("105_spike_growth"), ExtResource("106_spiritual_weapon"), ExtResource("107_suggestion"), ExtResource("108_crusader_s_mantle")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"thunderwave": 1,
+"witch_bolt": 1,
+"wrathful_smite": 1,
+"spike_growth": 1,
+"spiritual_weapon": 1,
+"suggestion": 1,
+"crusader_s_mantle": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"shocking_grasp": 4,
+"sword_burst": 4,
+"thunderwave": 6,
+"witch_bolt": 6,
+"wrathful_smite": 6,
+"spike_growth": 6,
+"spiritual_weapon": 6,
+"suggestion": 6,
+"crusader_s_mantle": 6
+}
 xp_donnee = 2688
 ai_bit = 75

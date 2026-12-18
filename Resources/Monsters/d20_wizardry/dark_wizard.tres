@@ -10,6 +10,23 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_ftfme"]
 [ext_resource type="Texture2D" uid="uid://d0ytsrglbrry" path="res://Assets/Sprites/Monsters/Wizardry/Lvl10_Mage.png" id="9_6y247"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_8256d"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="100_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="101_charm_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="102_chromatic_orb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="103_color_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="104_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloud_of_daggers.tres" id="105_cloud_of_daggers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cordon_of_arrows.tres" id="106_cordon_of_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="107_blinding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="108_call_lightning"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="109_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_faithful_hound.tres" id="110_mordenkainen_s_faithful_hound"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="111_phantasmal_killer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="112_staggering_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="113_banishing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="114_bigby_s_hand"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="115_cloudkill"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/circle_of_death.tres" id="116_circle_of_death"]
 
 [sub_resource type="Resource" id="Resource_hnnax"]
 script = ExtResource("2_6y247")
@@ -32,7 +49,7 @@ basic_attack = true
 script = ExtResource("7_ftfme")
 nom = "Dark Wizard"
 nom_inconnu = "Man in Robes"
-description = "Import Wizardry V : PV 16d2+32 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+description = "Import Wizardry V : PV 16d2+32 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M6"
@@ -49,13 +66,48 @@ pv_max = 56
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_52r55")]([SubResource("Resource_32l74"), ExtResource("3_uytrx"), ExtResource("4_l1rwa"), ExtResource("5_6y247")])
+"capacites_innées" = Array[ExtResource("1_52r55")]([SubResource("Resource_32l74"), ExtResource("3_uytrx"), ExtResource("4_l1rwa"), ExtResource("5_6y247"), ExtResource("100_create_bonfire"), ExtResource("101_charm_person"), ExtResource("102_chromatic_orb"), ExtResource("103_color_spray"), ExtResource("104_calm_emotions"), ExtResource("105_cloud_of_daggers"), ExtResource("106_cordon_of_arrows"), ExtResource("107_blinding_smite"), ExtResource("108_call_lightning"), ExtResource("109_crusader_s_mantle"), ExtResource("110_mordenkainen_s_faithful_hound"), ExtResource("111_phantasmal_killer"), ExtResource("112_staggering_smite"), ExtResource("113_banishing_smite"), ExtResource("114_bigby_s_hand"), ExtResource("115_cloudkill"), ExtResource("116_circle_of_death")])
 usages_max_capacites = {
-"chain_lightning": 3
+"blade_barrier": 1,
+"chain_lightning": 1,
+"charm_person": 1,
+"chromatic_orb": 1,
+"color_spray": 1,
+"calm_emotions": 1,
+"cloud_of_daggers": 1,
+"cordon_of_arrows": 1,
+"blinding_smite": 1,
+"call_lightning": 1,
+"crusader_s_mantle": 1,
+"mordenkainen_s_faithful_hound": 1,
+"phantasmal_killer": 1,
+"staggering_smite": 1,
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"cloudkill": 1,
+"circle_of_death": 1
 }
 cout_capacites = {
+"blade_barrier": 6,
 "chain_lightning": 6,
-"fire_bolt": 4
+"fire_bolt": 4,
+"create_bonfire": 4,
+"charm_person": 6,
+"chromatic_orb": 6,
+"color_spray": 6,
+"calm_emotions": 6,
+"cloud_of_daggers": 6,
+"cordon_of_arrows": 6,
+"blinding_smite": 6,
+"call_lightning": 6,
+"crusader_s_mantle": 6,
+"mordenkainen_s_faithful_hound": 6,
+"phantasmal_killer": 6,
+"staggering_smite": 6,
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"cloudkill": 6,
+"circle_of_death": 6
 }
 xp_donnee = 3248
 ai_bit = 100

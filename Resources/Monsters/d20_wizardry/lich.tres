@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_xav4t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_wrkix"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_huu6o"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_okjbg"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Vampire_Lord.png" id="8_okjbg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_d2yw7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="102_animal_friendship"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="103_arms_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="104_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="105_web"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="106_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="107_alter_self"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="109_lightning_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="110_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
 
 [sub_resource type="Resource" id="Resource_x4sts"]
 script = ExtResource("2_0ubme")
@@ -41,7 +56,7 @@ basic_attack = true
 script = ExtResource("7_huu6o")
 nom = "Lich"
 nom_inconnu = "Skeleton in Robes"
-description = "Import Wizardry V : PV 16d2+35 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +9, 1 attaque(s).
+description = "Import Wizardry V : PV 16d2+35 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +9, 1 attaque.
 MagicResist du fichier : 45/80 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Skeleton in Robes.
 On hit, chance for:paralyze
@@ -59,6 +74,42 @@ pv_actuels = 59
 pv_max = 59
 bonus_attaque = 9
 degats = "1d10+0"
-"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_dgsol"), ExtResource("3_tbmdt"), ExtResource("4_qwejx")])
+"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_dgsol"), ExtResource("3_tbmdt"), ExtResource("4_qwejx"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_animal_friendship"), ExtResource("103_arms_of_hadar"), ExtResource("104_bane"), ExtResource("105_web"), ExtResource("106_aganazzar_s_scorcher"), ExtResource("107_alter_self"), ExtResource("108_lightning_arrow"), ExtResource("109_lightning_bolt"), ExtResource("110_mass_healing_word"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"animal_friendship": 1,
+"arms_of_hadar": 1,
+"bane": 1,
+"web": 1,
+"aganazzar_s_scorcher": 1,
+"alter_self": 1,
+"lightning_arrow": 1,
+"lightning_bolt": 1,
+"mass_healing_word": 1,
+"dimension_door": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"hold_monster": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"animal_friendship": 6,
+"arms_of_hadar": 6,
+"bane": 6,
+"web": 6,
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"lightning_arrow": 6,
+"lightning_bolt": 6,
+"mass_healing_word": 6,
+"dimension_door": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"hold_monster": 6
+}
 xp_donnee = 10192
 ai_bit = 75

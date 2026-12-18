@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_eg5br"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_qvma5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_cmqsb"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_yg4xe"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Grave_Mist.png" id="8_yg4xe"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_mkehb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="100_magic_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="101_poison_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="102_magic_missile"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="103_ray_of_sickness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="104_searing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="108_meld_into_stone"]
 
 [sub_resource type="Resource" id="Resource_kcyk4"]
 script = ExtResource("2_1jhim")
@@ -92,7 +101,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_cmqsb")
 nom = "Smoke Demon"
 nom_inconnu = "Ghostly Figure"
-description = "Import Wizardry V : PV 7d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
+description = "Import Wizardry V : PV 7d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
 MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ghostly Figure.
 Spells(90%):C3 Can call for help(10%)
@@ -111,6 +120,30 @@ pv_max = 32
 bonus_attaque = 4
 nb_attaques = 3
 degats = "1d8+0"
-"capacites_innées" = Array[ExtResource("1_rb8a5")]([SubResource("Resource_qdint"), SubResource("Resource_1wl0v"), SubResource("Resource_8byxg"), ExtResource("3_u8ucy"), ExtResource("4_egkam"), SubResource("Resource_p2d65")])
+"capacites_innées" = Array[ExtResource("1_rb8a5")]([SubResource("Resource_qdint"), SubResource("Resource_1wl0v"), SubResource("Resource_8byxg"), ExtResource("3_u8ucy"), ExtResource("4_egkam"), SubResource("Resource_p2d65"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_magic_missile"), ExtResource("103_ray_of_sickness"), ExtResource("104_searing_smite"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_meld_into_stone")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"magic_missile": 1,
+"ray_of_sickness": 1,
+"searing_smite": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"meld_into_stone": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"magic_stone": 4,
+"poison_spray": 4,
+"magic_missile": 6,
+"ray_of_sickness": 6,
+"searing_smite": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"meld_into_stone": 6
+}
 xp_donnee = 3235
-ai_bit = 90
+ai_bit = 75

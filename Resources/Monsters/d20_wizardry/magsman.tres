@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1te5o"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fxpjl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6s1wc"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_fkucm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Rogue.png" id="6_fkucm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mixlu"]
 
 [sub_resource type="Resource" id="Resource_bf880"]
@@ -42,7 +42,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_6s1wc")
 nom = "Magsman"
 nom_inconnu = "Scuffle"
-description = "Import Wizardry V : PV 5d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 5d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Scuffle.
 Can steal(50%)"

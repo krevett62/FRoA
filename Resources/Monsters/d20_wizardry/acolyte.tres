@@ -7,8 +7,11 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_opc68"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_rkw60"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_3s4bo"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_ob7mf"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Lvl3_Priest.png" id="8_ob7mf"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_07iug"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="100_ray_of_frost"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="101_sacred_flame"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="102_thunderwave"]
 
 [sub_resource type="Resource" id="Resource_m0dst"]
 script = ExtResource("2_vm7qp")
@@ -31,7 +34,7 @@ basic_attack = true
 script = ExtResource("7_3s4bo")
 nom = "Acolyte"
 nom_inconnu = "Man in Robes"
-description = "Import Wizardry V : PV 3d2+4 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 3d2+4 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):C1"
@@ -47,6 +50,18 @@ pv_actuels = 9
 pv_max = 9
 bonus_attaque = 2
 degats = "1d4+0"
-"capacites_innées" = Array[ExtResource("1_xhibr")]([SubResource("Resource_upapl"), ExtResource("3_13ehm"), ExtResource("4_7l37y")])
+"capacites_innées" = Array[ExtResource("1_xhibr")]([SubResource("Resource_upapl"), ExtResource("3_13ehm"), ExtResource("4_7l37y"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_thunderwave")])
+usages_max_capacites = {
+"arms_of_hadar": 2,
+"burning_hands": 2,
+"thunderwave": 2
+}
+cout_capacites = {
+"arms_of_hadar": 6,
+"burning_hands": 6,
+"ray_of_frost": 4,
+"sacred_flame": 4,
+"thunderwave": 6
+}
 xp_donnee = 309
 ai_bit = 100

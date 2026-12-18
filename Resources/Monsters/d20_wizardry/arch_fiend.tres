@@ -9,8 +9,30 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_4k8ch"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_htw8k"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_t8b3p"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_ice1p"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Arch_Fiend.png" id="10_ice1p"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_fm5pw"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="100_frostbite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="101_green_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="102_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="103_thunderous_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="104_thunderwave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="105_blindness_deafness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="106_blur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="107_branding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="108_flame_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="109_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="110_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="111_wall_of_fire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="112_blight"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/compulsion.tres" id="113_compulsion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/destructive_wave.tres" id="114_destructive_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="115_dominate_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dream.tres" id="116_dream"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_ice.tres" id="117_wall_of_ice"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_thorns.tres" id="118_wall_of_thorns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="119_blade_barrier"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/regenerate.tres" id="120_regenerate"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/incendiary_cloud.tres" id="121_incendiary_cloud"]
 
 [sub_resource type="Resource" id="Resource_gfgmo"]
 script = ExtResource("2_f683v")
@@ -33,7 +55,7 @@ duree_type = 3
 script = ExtResource("2_f683v")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -118,7 +140,7 @@ effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_bx138")])
 script = ExtResource("9_t8b3p")
 nom = "Arch Fiend"
 nom_inconnu = "Greater Fiend"
-description = "Import Wizardry V : PV 42d5+510 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +22, 4 attaque(s).
+description = "Import Wizardry V : PV 42d5+510 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +22, 4 attaques.
 MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 On hit, chance for:drain strength, instant death, armor destroyed
@@ -138,6 +160,60 @@ pv_max = 636
 bonus_attaque = 22
 nb_attaques = 4
 degats = "3d18+18"
-"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_q4mky"), SubResource("Resource_2lyp5"), SubResource("Resource_j12ca"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_qe04p")])
+"capacites_innées" = Array[ExtResource("1_y0pkl")]([SubResource("Resource_q4mky"), SubResource("Resource_2lyp5"), SubResource("Resource_j12ca"), ExtResource("3_5o7d1"), ExtResource("4_i7txi"), ExtResource("5_3dvox"), ExtResource("6_bv40k"), SubResource("Resource_qe04p"), ExtResource("100_frostbite"), ExtResource("101_green_flame_blade"), ExtResource("102_soins_légers"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_blindness_deafness"), ExtResource("106_blur"), ExtResource("107_branding_smite"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_wall_of_fire"), ExtResource("112_blight"), ExtResource("113_compulsion"), ExtResource("114_destructive_wave"), ExtResource("115_dominate_person"), ExtResource("116_dream"), ExtResource("117_wall_of_ice"), ExtResource("118_wall_of_thorns"), ExtResource("119_blade_barrier"), ExtResource("120_regenerate"), ExtResource("121_incendiary_cloud")])
+usages_max_capacites = {
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"abi_dalzim_s_horrid_wilting": 1,
+"earthquake": 1,
+"soins_légers": 1,
+"thunderous_smite": 1,
+"thunderwave": 1,
+"blindness_deafness": 1,
+"blur": 1,
+"branding_smite": 1,
+"flame_arrows": 1,
+"glyph_of_warding": 1,
+"haste": 1,
+"wall_of_fire": 1,
+"blight": 1,
+"compulsion": 1,
+"destructive_wave": 1,
+"dominate_person": 1,
+"dream": 1,
+"wall_of_ice": 1,
+"wall_of_thorns": 1,
+"blade_barrier": 1,
+"regenerate": 1,
+"incendiary_cloud": 1
+}
+cout_capacites = {
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"abi_dalzim_s_horrid_wilting": 6,
+"earthquake": 6,
+"frostbite": 4,
+"green_flame_blade": 4,
+"soins_légers": 6,
+"thunderous_smite": 6,
+"thunderwave": 6,
+"blindness_deafness": 6,
+"blur": 6,
+"branding_smite": 6,
+"flame_arrows": 6,
+"glyph_of_warding": 6,
+"haste": 6,
+"wall_of_fire": 6,
+"blight": 6,
+"compulsion": 6,
+"destructive_wave": 6,
+"dominate_person": 6,
+"dream": 6,
+"wall_of_ice": 6,
+"wall_of_thorns": 6,
+"blade_barrier": 6,
+"regenerate": 6,
+"incendiary_cloud": 6
+}
 xp_donnee = 582196
 ai_bit = 75

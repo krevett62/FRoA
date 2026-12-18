@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ghb13"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_13pkf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_tqxnn"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_gp43g"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl7_Mage.png" id="8_gp43g"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_cewpn"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="103_animal_friendship"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="104_arms_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="105_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="106_moonbeam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_force.tres" id="107_phantasmal_force"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stinking_cloud.tres" id="108_stinking_cloud"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tidal_wave.tres" id="109_tidal_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="110_vampiric_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
 
 [sub_resource type="Resource" id="Resource_s5hsw"]
 script = ExtResource("2_hn5je")
@@ -33,7 +45,7 @@ basic_attack = true
 script = ExtResource("7_tqxnn")
 nom = "Warlock"
 nom_inconnu = "Man in Robes"
-description = "Import Wizardry V : PV 8d2+12 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d2+12 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M4"
@@ -50,6 +62,36 @@ pv_max = 24
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_2mtuv")]([SubResource("Resource_0avmb"), ExtResource("3_dr0ci"), ExtResource("4_ex8la")])
+"capacites_innées" = Array[ExtResource("1_2mtuv")]([SubResource("Resource_0avmb"), ExtResource("3_dr0ci"), ExtResource("4_ex8la"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_wrathful_smite"), ExtResource("103_animal_friendship"), ExtResource("104_arms_of_hadar"), ExtResource("105_mirror_image"), ExtResource("106_moonbeam"), ExtResource("107_phantasmal_force"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_dimension_door")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"wrathful_smite": 1,
+"animal_friendship": 1,
+"arms_of_hadar": 1,
+"mirror_image": 1,
+"moonbeam": 1,
+"phantasmal_force": 1,
+"stinking_cloud": 1,
+"tidal_wave": 1,
+"vampiric_touch": 1,
+"dimension_door": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"booming_blade": 4,
+"chill_touch": 4,
+"wrathful_smite": 6,
+"animal_friendship": 6,
+"arms_of_hadar": 6,
+"mirror_image": 6,
+"moonbeam": 6,
+"phantasmal_force": 6,
+"stinking_cloud": 6,
+"tidal_wave": 6,
+"vampiric_touch": 6,
+"dimension_door": 6
+}
 xp_donnee = 1136
 ai_bit = 100

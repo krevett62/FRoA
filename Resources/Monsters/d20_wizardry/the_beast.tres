@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lht5q"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_f51wf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0lkuc"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_psu77"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Were_Bear.png" id="6_psu77"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_odrun"]
 
 [sub_resource type="Resource" id="Resource_ptqu3"]
@@ -71,7 +71,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_0lkuc")
 nom = "The Beast"
 nom_inconnu = "The Beast"
-description = "Import Wizardry V : PV 14d5+134 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+description = "Import Wizardry V : PV 14d5+134 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
 MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Beast.
 Regen 4hp per round"

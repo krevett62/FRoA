@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_tw8b7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_of4qc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r2o30"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_oowlw"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Boring_Beetle.png" id="6_oowlw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qmdlp"]
 
 [sub_resource type="Resource" id="Resource_umo8d"]
@@ -51,10 +51,10 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_thqik"]
 script = ExtResource("1_u2ihr")
-nom = "Breath (Sleep)"
-description = "Souffle de Sleep.
+nom = "Souffle (sommeil)"
+description = "Souffle de sommeil.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)
-Inflige l'état : sleep."
+Inflige l'état : Sommeil."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_c5kj3")]([SubResource("Resource_e2sw2"), SubResource("Resource_yg7i8")])
@@ -66,7 +66,7 @@ no_attack = true
 script = ExtResource("5_r2o30")
 nom = "Swamp Thing"
 nom_inconnu = "Strange Thing"
-description = "Import Wizardry V : PV 11d6+6 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 11d6+6 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 55/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Thing.
 On hit, chance for:poison

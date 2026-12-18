@@ -7,8 +7,26 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_w1mck"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_gq5u4"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_qfpcl"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_22gl4"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Werdna.png" id="8_22gl4"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_2abgi"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="102_heroism"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="103_hex"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="104_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="105_alter_self"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="106_blindness_deafness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="107_blur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="108_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="109_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hypnotic_pattern.tres" id="110_hypnotic_pattern"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="111_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="112_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="113_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="114_immolation"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="115_insect_plague"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="116_maelstrom"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sunbeam.tres" id="117_sunbeam"]
 
 [sub_resource type="Resource" id="Resource_dwvts"]
 script = ExtResource("2_12rnq")
@@ -31,7 +49,7 @@ basic_attack = true
 script = ExtResource("7_qfpcl")
 nom = "Ancient"
 nom_inconnu = "Old Man"
-description = "Import Wizardry V : PV 12d3+24 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+description = "Import Wizardry V : PV 12d3+24 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Old Man.
 Spells(100%):C6"
@@ -48,6 +66,48 @@ pv_max = 48
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+0"
-"capacites_innées" = Array[ExtResource("1_s1pcf")]([SubResource("Resource_lncqk"), ExtResource("3_osp4f"), ExtResource("4_h8eiw")])
+"capacites_innées" = Array[ExtResource("1_s1pcf")]([SubResource("Resource_lncqk"), ExtResource("3_osp4f"), ExtResource("4_h8eiw"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_heroism"), ExtResource("103_hex"), ExtResource("104_ice_knife"), ExtResource("105_alter_self"), ExtResource("106_blindness_deafness"), ExtResource("107_blur"), ExtResource("108_haste"), ExtResource("109_hunger_of_hadar"), ExtResource("110_hypnotic_pattern"), ExtResource("111_dominate_beast"), ExtResource("112_evard_s_black_tentacles"), ExtResource("113_fire_shield"), ExtResource("114_immolation"), ExtResource("115_insect_plague"), ExtResource("116_maelstrom"), ExtResource("117_sunbeam")])
+usages_max_capacites = {
+"blade_barrier": 1,
+"chain_lightning": 1,
+"heroism": 1,
+"hex": 1,
+"ice_knife": 1,
+"alter_self": 1,
+"blindness_deafness": 1,
+"blur": 1,
+"haste": 1,
+"hunger_of_hadar": 1,
+"hypnotic_pattern": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"fire_shield": 1,
+"immolation": 1,
+"insect_plague": 1,
+"maelstrom": 1,
+"sunbeam": 1
+}
+cout_capacites = {
+"blade_barrier": 6,
+"chain_lightning": 6,
+"vicious_mockery": 4,
+"acid_splash": 4,
+"heroism": 6,
+"hex": 6,
+"ice_knife": 6,
+"alter_self": 6,
+"blindness_deafness": 6,
+"blur": 6,
+"haste": 6,
+"hunger_of_hadar": 6,
+"hypnotic_pattern": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"fire_shield": 6,
+"immolation": 6,
+"insect_plague": 6,
+"maelstrom": 6,
+"sunbeam": 6
+}
 xp_donnee = 3440
 ai_bit = 100

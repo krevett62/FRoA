@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_gxdbg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_fijeu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ig8dq"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_qoqkm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Swordsman.png" id="8_qoqkm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_grbsv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hail_of_thorns.tres" id="102_hail_of_thorns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/healing_word.tres" id="103_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hellish_rebuke.tres" id="104_hellish_rebuke"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="105_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="106_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="107_flaming_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="108_flame_arrows"]
 
 [sub_resource type="Resource" id="Resource_omu71"]
 script = ExtResource("2_s6ave")
@@ -20,7 +29,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_s6ave")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -79,7 +88,7 @@ basic_attack = true
 script = ExtResource("7_ig8dq")
 nom = "The Guardian"
 nom_inconnu = "The Guardian"
-description = "Import Wizardry V : PV 6d3+42 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
+description = "Import Wizardry V : PV 6d3+42 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
 MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Guardian.
 On hit, chance for:instant death
@@ -99,5 +108,30 @@ pv_max = 54
 bonus_attaque = 4
 nb_attaques = 3
 degats = "2d8+8"
-"capacites_innées" = Array[ExtResource("1_ixskk")]([SubResource("Resource_hdrkm"), SubResource("Resource_tqnxd"), SubResource("Resource_625d6"), ExtResource("3_4yyhu"), ExtResource("4_lbnxv")])
+"capacites_innées" = Array[ExtResource("1_ixskk")]([SubResource("Resource_hdrkm"), SubResource("Resource_tqnxd"), SubResource("Resource_625d6"), ExtResource("3_4yyhu"), ExtResource("4_lbnxv"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_hail_of_thorns"), ExtResource("103_healing_word"), ExtResource("104_hellish_rebuke"), ExtResource("105_enthrall"), ExtResource("106_flame_blade"), ExtResource("107_flaming_sphere"), ExtResource("108_flame_arrows")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"hail_of_thorns": 1,
+"healing_word": 1,
+"hellish_rebuke": 1,
+"enthrall": 1,
+"flame_blade": 1,
+"flaming_sphere": 1,
+"flame_arrows": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"eldritch_blast": 4,
+"fire_bolt": 4,
+"hail_of_thorns": 6,
+"healing_word": 6,
+"hellish_rebuke": 6,
+"enthrall": 6,
+"flame_blade": 6,
+"flaming_sphere": 6,
+"flame_arrows": 6
+}
 xp_donnee = 7268
+ai_bit = 75

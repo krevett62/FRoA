@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_1ifc1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ywyhs"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_t0f3v"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_psmtq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Medusalizard.png" id="6_psmtq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_03xrh"]
 
 [sub_resource type="Resource" id="Resource_f0dot"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_t0f3v")
 nom = "Basilisk"
 nom_inconnu = "Giant Lizard"
-description = "Import Wizardry V : PV 10d4+20 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque(s).
+description = "Import Wizardry V : PV 10d4+20 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
 MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Giant Lizard."
 icon = ExtResource("3_1ifc1")

@@ -9,8 +9,22 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_4fwav"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_md0h2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_0vp8i"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_ja5jy"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Laughing_Kettle.png" id="10_ja5jy"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_n6x1x"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="100_shocking_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="101_sword_burst"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="102_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="103_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="104_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="105_protection_from_poison"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="106_ray_of_enfeeblement"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="107_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="108_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="109_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="110_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="111_storm_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="112_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="113_wall_of_fire"]
 
 [sub_resource type="Resource" id="Resource_aoofe"]
 script = ExtResource("2_alpt5")
@@ -65,7 +79,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_alpt5")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -92,8 +106,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_pebyo"]
 script = ExtResource("1_2nwoy")
-nom = "Breath (Earth/Stone)"
-description = "Souffle de Earth/Stone.
+nom = "Souffle (terre et pierre)"
+description = "Souffle de terre et pierre.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -106,7 +120,7 @@ no_attack = true
 script = ExtResource("9_0vp8i")
 nom = "The Laughing Kettle"
 nom_inconnu = "The Laughing Kettle"
-description = "Import Wizardry V : PV 24d1+34 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 1 attaque(s).
+description = "Import Wizardry V : PV 24d1+34 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 1 attaque.
 MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Laughing Kettle.
 On hit, chance for:level drain(1), drain luck, sleep, poison, paralyze, instant death
@@ -125,6 +139,44 @@ pv_actuels = 58
 pv_max = 58
 bonus_attaque = 13
 degats = "1d1+1"
-"capacites_innées" = Array[ExtResource("1_2nwoy")]([SubResource("Resource_hr33n"), ExtResource("3_gtm8c"), ExtResource("4_yexr5"), ExtResource("5_uwp2n"), ExtResource("6_xefrw"), SubResource("Resource_pebyo")])
+"capacites_innées" = Array[ExtResource("1_2nwoy")]([SubResource("Resource_hr33n"), ExtResource("3_gtm8c"), ExtResource("4_yexr5"), ExtResource("5_uwp2n"), ExtResource("6_xefrw"), SubResource("Resource_pebyo"), ExtResource("100_shocking_grasp"), ExtResource("101_sword_burst"), ExtResource("102_shield_of_faith"), ExtResource("103_sleep"), ExtResource("104_soins_légers"), ExtResource("105_protection_from_poison"), ExtResource("106_ray_of_enfeeblement"), ExtResource("107_scorching_ray"), ExtResource("108_glyph_of_warding"), ExtResource("109_haste"), ExtResource("110_hunger_of_hadar"), ExtResource("111_storm_sphere"), ExtResource("112_vitriolic_sphere"), ExtResource("113_wall_of_fire")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"cloudkill": 1,
+"cone_of_cold": 1,
+"shield_of_faith": 1,
+"sleep": 1,
+"soins_légers": 1,
+"protection_from_poison": 1,
+"ray_of_enfeeblement": 1,
+"scorching_ray": 1,
+"glyph_of_warding": 1,
+"haste": 1,
+"hunger_of_hadar": 1,
+"storm_sphere": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"cloudkill": 6,
+"cone_of_cold": 6,
+"shocking_grasp": 4,
+"sword_burst": 4,
+"shield_of_faith": 6,
+"sleep": 6,
+"soins_légers": 6,
+"protection_from_poison": 6,
+"ray_of_enfeeblement": 6,
+"scorching_ray": 6,
+"glyph_of_warding": 6,
+"haste": 6,
+"hunger_of_hadar": 6,
+"storm_sphere": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6
+}
 xp_donnee = 528158
-ai_bit = 60
+ai_bit = 75

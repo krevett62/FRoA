@@ -25,7 +25,7 @@ extends RefCounted
 ##   6. LES ATTAQUES SPÉCIALES SE TRADUISENT AINSI — et depuis le 18 déc. 2026 ELLES SONT TOUTES
 ##      GARDÉES, chacune avec ses chances (voir CHANCES_DES_ETATS plus bas) :
 ##      • « On hit, chance for:poison/paralyze/sleep/instant death » → l'état du catalogue, avec la
-##        chance de l'auteur pour chacun (poison 40 %, paralysie et sommeil 30 %, mort subite 5 %) ;
+##        chance de l'auteur pour chacun (poison 40 %, paralysie et sommeil 30 %, mort subite 1 %) ;
 ##      • « level drain »     → l'état `level_drained` du catalogue (15 %), que le TEMPLE SEUL répare ;
 ##      • « armor destroyed » → l'état `curse` (20 %) et une Malédiction CUMULABLE de -1 en défense
 ##                              (jamais de dégâts aux objets : l'auteur ne veut pas priver un joueur
@@ -132,7 +132,8 @@ const DRAINS_DU_FICHIER: Dictionary = {
 
 ## ⭐⭐⭐ LES CHANCES DES ATTAQUES SPÉCIALES, DONNÉES PAR L'AUTEUR (18 déc. 2026) : « on peut utiliser
 ## pour les chiffres : poison 40 %, sommeil/paralysie 30 %, drain_stat/drain_ac (le armor destroyed
-## converti) 20 %, level_drain 15 %, instant death 5 % ».
+## converti) 20 %, level_drain 15 %, instant death 1 % » — la mort subite est descendue de 5 % à 1 %
+## le 18 déc. 2026, et les fiches déjà écrites ont suivi (les 18 qui la portaient).
 ##
 ## ⚠️⚠️ LE FICHIER DE WIZARDRY N'ÉCRIT AUCUNE CHANCE sur ses lignes « On hit, chance for:… » : ces
 ## nombres sont donc la SEULE source, et ils sont les SIENS, pas une invention de l'outil. Un état
@@ -145,7 +146,7 @@ const CHANCES_DES_ETATS: Dictionary = {
 	"sleep": 30,
 	"paralysis": 30,
 	"level_drained": 15,
-	"dead": 5,
+	"dead": 1,
 }
 
 ## Les DRAINS de caractéristique, et « armor destroyed » (qui devient un drain de DÉFENSE) : 20 %, le
@@ -169,6 +170,22 @@ const ELEMENTS_DES_SOUFFLES: Dictionary = {
 	"Earth/Stone": GameConstants.TypeDegats.CONTONDANT,
 	"Acid": GameConstants.TypeDegats.ACIDE,
 	"Lightning": GameConstants.TypeDegats.ELECTRICITE,
+}
+
+## ⭐ LE NOM FRANÇAIS D'UN SOUFFLE, pour les TEXTES de la fiche : le fichier écrit ses éléments en
+## anglais (« Breath attack(60%, Fire) »), et une fiche française n'annonce pas « Souffle de Fire ».
+## ⚠️ La CLÉ reste le mot du fichier — c'est lui qui choisit le type de dégâts (voir
+## ELEMENTS_DES_SOUFFLES) — seule la LECTURE est traduite. Deux des mots ne sont pas des éléments de
+## dégâts : « Sleep » endort, et « Air/Death » n'a pas d'équivalent au moteur (il retombe en magique).
+const NOMS_DES_SOUFFLES: Dictionary = {
+	"Fire": "feu",
+	"Frost": "froid",
+	"Poison": "poison",
+	"Acid": "acide",
+	"Lightning": "foudre",
+	"Earth/Stone": "terre et pierre",
+	"Sleep": "sommeil",
+	"Air/Death": "air et mort",
 }
 
 ## Le type de créature vers la CLASSE du moteur, quand elle en est une — et pas par son nom :
@@ -704,6 +721,12 @@ static func _sorts_du_niveau(niveau: int) -> PackedStringArray:
 	return trouves
 
 
+## Le nom français d'un souffle, ou le mot du fichier en minuscules quand la table ne le connaît pas
+## (un élément neuf se LIT donc, plutôt que de disparaître en silence).
+static func _nom_du_souffle(mot: String) -> String:
+	return str(NOMS_DES_SOUFFLES.get(mot, mot.to_lower()))
+
+
 ## Le souffle : une capacité SANS jet de touche, de l'élément annoncé. ⚠️ Le fichier ne donne PAS
 ## les dégâts du souffle : on reprend ceux de sa première attaque, et c'est signalé.
 static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
@@ -732,12 +755,12 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 			type_degats = GameConstants.TypeDegats.MAGIQUE
 
 	var capacite := FicheCapacite.new()
-	capacite.nom = "Breath (%s)" % nom_element
+	capacite.nom = "Souffle (%s)" % _nom_du_souffle(nom_element)
 	capacite.categorie = "Compétence"
 	capacite.cost = GameConstants.AbilityCost.ATWILL
 	capacite.cible = GameConstants.Target.ENEMY_GROUP
 	capacite.no_attack = true
-	capacite.description = "Souffle de %s.\n(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)" % nom_element
+	capacite.description = "Souffle de %s.\n(import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)" % _nom_du_souffle(nom_element)
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.DAMAGE
 	effet.cible_stat = GameConstants.EffectTarget.HP
@@ -750,7 +773,8 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 		# seulement QUAND la créature choisit de souffler — c'est l'AI-bit, pas la chance de l'état. La
 		# chance de l'état est donc celle de l'auteur, comme pour toutes les autres attaques spéciales.
 		_poser_l_etat_sur_touche(capacite, etat_du_souffle, notes)
-		capacite.description += "\nInflige l'état : %s." % etat_du_souffle
+		# ⭐ Le NOM français de l'état, pas son identifiant : la fiche se lit à l'écran (« Sommeil »).
+		capacite.description += "\nInflige l'état : %s." % Statuts.get_nom(etat_du_souffle)
 	monstre.capacites_innées.append(capacite)
 
 
@@ -927,8 +951,10 @@ static func _attacher(monstre: FicheEntite, identifiant: String) -> bool:
 ## Le petit texte qui accompagne la fiche, pour que le fichier d'origine ne soit jamais perdu.
 static func _resume(c: Dictionary) -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append("Import Wizardry V : PV %s (fidèle), AC %d du fichier (convertie par 20 - AC), ToHit +%d, %d attaque(s)." % [
-		c["hp"], int(c["ac"]), int(c["tohit"]), str(c["degats"]).split(" ").size()])
+	var nombre_d_attaques := str(c["degats"]).split(" ").size()
+	morceaux.append("Import Wizardry V : PV %s (fidèle), AC %d du fichier (convertie par 20 - AC), ToHit +%d, %s." % [
+		c["hp"], int(c["ac"]), int(c["tohit"]),
+		"%d attaques" % nombre_d_attaques if nombre_d_attaques > 1 else "1 attaque"])
 	# ⚠️⚠️ LA CLÉ EST `magic_resist` DEPUIS LE 17 DÉC. 2026 (le parseur écrivait `mr_dis`, un nom qui
 	# laissait croire à la dissimulation — c'était l'erreur de lecture que l'auteur a corrigée). Cette
 	# ligne est restée sur l'ancienne clé et faisait échouer CHAQUE fiche à sa description : « Invalid

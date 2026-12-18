@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_lceb6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_iefnn"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_asnxj"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_vi7qt"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Fire_Giant.png" id="8_vi7qt"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6u3cv"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="100_green_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="101_lightning_lure"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="102_color_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="103_cure_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="104_dissonant_whispers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dust_devil.tres" id="105_dust_devil"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="106_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="107_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="108_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="109_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="110_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="111_staggering_smite"]
 
 [sub_resource type="Resource" id="Resource_cdiro"]
 script = ExtResource("2_evjsa")
@@ -56,8 +68,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_iggiy"]
 script = ExtResource("1_gt3hn")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -70,7 +82,7 @@ no_attack = true
 script = ExtResource("7_asnxj")
 nom = "The Kanzi Fire King"
 nom_inconnu = "The Kanzi Fire King"
-description = "Import Wizardry V : PV 16d3+66 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+description = "Import Wizardry V : PV 16d3+66 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
 MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Kanzi Fire King.
 Spells(50%):M4
@@ -89,5 +101,36 @@ pv_max = 98
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d12+8"
-"capacites_innées" = Array[ExtResource("1_gt3hn")]([SubResource("Resource_oylqa"), SubResource("Resource_hpe6g"), ExtResource("3_hae8j"), ExtResource("4_yggxw"), SubResource("Resource_iggiy")])
+"capacites_innées" = Array[ExtResource("1_gt3hn")]([SubResource("Resource_oylqa"), SubResource("Resource_hpe6g"), ExtResource("3_hae8j"), ExtResource("4_yggxw"), SubResource("Resource_iggiy"), ExtResource("100_green_flame_blade"), ExtResource("101_lightning_lure"), ExtResource("102_color_spray"), ExtResource("103_cure_wounds"), ExtResource("104_dissonant_whispers"), ExtResource("105_dust_devil"), ExtResource("106_enthrall"), ExtResource("107_flame_blade"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_staggering_smite")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"color_spray": 1,
+"cure_wounds": 1,
+"dissonant_whispers": 1,
+"dust_devil": 1,
+"enthrall": 1,
+"flame_blade": 1,
+"erupting_earth": 1,
+"fear": 1,
+"fireball": 1,
+"staggering_smite": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"green_flame_blade": 4,
+"lightning_lure": 4,
+"color_spray": 6,
+"cure_wounds": 6,
+"dissonant_whispers": 6,
+"dust_devil": 6,
+"enthrall": 6,
+"flame_blade": 6,
+"erupting_earth": 6,
+"fear": 6,
+"fireball": 6,
+"staggering_smite": 6
+}
 xp_donnee = 32738
+ai_bit = 75

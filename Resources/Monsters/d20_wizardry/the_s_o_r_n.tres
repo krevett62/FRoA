@@ -9,8 +9,28 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_splwu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_rvvig"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_fno4m"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_tlkwc"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Arch_Mage.png" id="10_tlkwc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_frmun"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="102_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="103_burning_hands"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="104_catapult"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="105_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="106_web"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="107_aganazzar_s_scorcher"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="108_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="109_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="110_slow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="111_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="112_greater_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="113_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="114_maelstrom"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="115_mass_cure_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/transmute_rock.tres" id="116_transmute_rock"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="117_investiture_of_wind"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="118_mass_suggestion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="119_otiluke_s_freezing_sphere"]
 
 [sub_resource type="Resource" id="Resource_1p0ws"]
 script = ExtResource("2_0wmqh")
@@ -49,7 +69,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_0wmqh")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -112,7 +132,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("9_fno4m")
 nom = "The S O R N"
 nom_inconnu = "The S O R N"
-description = "Import Wizardry V : PV 24d1+74 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +13, 2 attaque(s).
+description = "Import Wizardry V : PV 24d1+74 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +13, 2 attaques.
 MagicResist du fichier : 50/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The S O R N.
 On hit, chance for:level drain(2), drain luck, poison, instant death
@@ -133,6 +153,56 @@ pv_max = 98
 bonus_attaque = 13
 nb_attaques = 2
 degats = "1d36+4"
-"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_aryea")])
+"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_aryea"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_bless"), ExtResource("103_burning_hands"), ExtResource("104_catapult"), ExtResource("105_suggestion"), ExtResource("106_web"), ExtResource("107_aganazzar_s_scorcher"), ExtResource("108_meld_into_stone"), ExtResource("109_melf_s_minute_meteors"), ExtResource("110_slow"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom"), ExtResource("115_mass_cure_wounds"), ExtResource("116_transmute_rock"), ExtResource("117_investiture_of_wind"), ExtResource("118_mass_suggestion"), ExtResource("119_otiluke_s_freezing_sphere")])
+usages_max_capacites = {
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"fire_storm": 1,
+"mordenkainen_s_sword": 1,
+"bless": 1,
+"burning_hands": 1,
+"catapult": 1,
+"suggestion": 1,
+"web": 1,
+"aganazzar_s_scorcher": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"slow": 1,
+"fire_shield": 1,
+"greater_invisibility": 1,
+"ice_storm": 1,
+"maelstrom": 1,
+"mass_cure_wounds": 1,
+"transmute_rock": 1,
+"investiture_of_wind": 1,
+"mass_suggestion": 1,
+"otiluke_s_freezing_sphere": 1
+}
+cout_capacites = {
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"fire_storm": 6,
+"mordenkainen_s_sword": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"bless": 6,
+"burning_hands": 6,
+"catapult": 6,
+"suggestion": 6,
+"web": 6,
+"aganazzar_s_scorcher": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"slow": 6,
+"fire_shield": 6,
+"greater_invisibility": 6,
+"ice_storm": 6,
+"maelstrom": 6,
+"mass_cure_wounds": 6,
+"transmute_rock": 6,
+"investiture_of_wind": 6,
+"mass_suggestion": 6,
+"otiluke_s_freezing_sphere": 6
+}
 xp_donnee = 98684
-ai_bit = 90
+ai_bit = 100

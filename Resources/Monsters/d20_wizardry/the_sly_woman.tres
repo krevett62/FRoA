@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_0y4pg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_gxtuu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_rvqu8"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_6l6yx"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Rogue.png" id="8_6l6yx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_0ogbm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="100_ray_of_frost"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="101_sacred_flame"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="102_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="103_thunderous_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="104_thunderwave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="105_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shatter.tres" id="106_shatter"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="107_silence"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
 
 [sub_resource type="Resource" id="Resource_4ltrh"]
 script = ExtResource("2_wcvu1")
@@ -62,7 +71,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_rvqu8")
 nom = "The Sly Woman"
 nom_inconnu = "The Sly Woman"
-description = "Import Wizardry V : PV 3d3+16 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 3d3+16 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Sly Woman.
 On hit, chance for:sleep
@@ -81,6 +90,30 @@ pv_actuels = 22
 pv_max = 22
 bonus_attaque = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_uwkef")]([SubResource("Resource_24rfp"), ExtResource("3_icccj"), ExtResource("4_t78j6"), SubResource("Resource_2s5uf")])
+"capacites_innées" = Array[ExtResource("1_uwkef")]([SubResource("Resource_24rfp"), ExtResource("3_icccj"), ExtResource("4_t78j6"), SubResource("Resource_2s5uf"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_soins_légers"), ExtResource("103_thunderous_smite"), ExtResource("104_thunderwave"), ExtResource("105_scorching_ray"), ExtResource("106_shatter"), ExtResource("107_silence"), ExtResource("108_mass_healing_word")])
+usages_max_capacites = {
+"aura_of_vitality": 2,
+"blinding_smite": 2,
+"soins_légers": 2,
+"thunderous_smite": 2,
+"thunderwave": 2,
+"scorching_ray": 2,
+"shatter": 2,
+"silence": 2,
+"mass_healing_word": 2
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"ray_of_frost": 4,
+"sacred_flame": 4,
+"soins_légers": 6,
+"thunderous_smite": 6,
+"thunderwave": 6,
+"scorching_ray": 6,
+"shatter": 6,
+"silence": 6,
+"mass_healing_word": 6
+}
 xp_donnee = 1358
 ai_bit = 75

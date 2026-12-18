@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ray6n"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_fgisn"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kv4pt"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_n6n5h"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Nightstalker.png" id="6_n6n5h"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_lavx1"]
 
 [sub_resource type="Resource" id="Resource_6jatx"]
@@ -54,8 +54,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_aai0h"]
 script = ExtResource("1_wny3r")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -68,7 +68,7 @@ no_attack = true
 script = ExtResource("5_kv4pt")
 nom = "Nightmare"
 nom_inconnu = "Demonic Steed"
-description = "Import Wizardry V : PV 6d6+6 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +4, 3 attaque(s).
+description = "Import Wizardry V : PV 6d6+6 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
 MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Steed.
 Breath attack(50%, Fire)"

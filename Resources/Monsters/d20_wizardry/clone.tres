@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_y6i8s"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_en6hg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7rdnl"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_goouw"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Clone.png" id="6_goouw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_q2obu"]
 
 [sub_resource type="Resource" id="Resource_n6n1x"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_7rdnl")
 nom = "CLONE"
 nom_inconnu = "CLONE"
-description = "Import Wizardry V : PV 18d1+62 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +10, 1 attaque(s).
+description = "Import Wizardry V : PV 18d1+62 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +10, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : CLONE."
 icon = ExtResource("3_y6i8s")

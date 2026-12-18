@@ -42,7 +42,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_es1bp")
 nom = "Thief"
 nom_inconnu = "Thief"
-description = "Import Wizardry V : PV 8d4+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d4+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Thief.
 Can steal(70%)"

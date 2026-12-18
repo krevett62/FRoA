@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_l5dep"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6ggae"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fajo4"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_rem63"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Snake.png" id="6_rem63"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ehg2k"]
 
 [sub_resource type="Resource" id="Resource_gusnm"]
@@ -42,7 +42,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_fajo4")
 nom = "Sea Cobra"
 nom_inconnu = "Sea Cobra"
-description = "Import Wizardry V : PV 4d6+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 4d6+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Sea Cobra.
 Can call for help(15%)"

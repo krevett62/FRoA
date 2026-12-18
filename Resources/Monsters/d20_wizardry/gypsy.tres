@@ -9,8 +9,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_j1350"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_8voqc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_gx8i0"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_17pce"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl7_Mage.png" id="10_17pce"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_lvbcj"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="100_magic_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="101_poison_spray"]
 
 [sub_resource type="Resource" id="Resource_474tr"]
 script = ExtResource("2_jfhs5")
@@ -35,7 +37,7 @@ basic_attack = true
 script = ExtResource("9_gx8i0")
 nom = "Gypsy"
 nom_inconnu = "Woman in Robes"
-description = "Import Wizardry V : PV 5d2+6 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 5d2+6 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 20/20 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Woman in Robes.
 Spells(75%):M1/C1 Can call for help(15%)"
@@ -53,6 +55,20 @@ pv_actuels = 14
 pv_max = 14
 bonus_attaque = 3
 degats = "1d4+0"
-"capacites_innées" = Array[ExtResource("1_awgch")]([SubResource("Resource_64ca6"), ExtResource("3_038cu"), ExtResource("4_tq6ki"), ExtResource("5_6e154"), ExtResource("6_y0yrl")])
+"capacites_innées" = Array[ExtResource("1_awgch")]([SubResource("Resource_64ca6"), ExtResource("3_038cu"), ExtResource("4_tq6ki"), ExtResource("5_6e154"), ExtResource("6_y0yrl"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray")])
+usages_max_capacites = {
+"arms_of_hadar": 2,
+"burning_hands": 2,
+"catapult": 2,
+"color_spray": 2
+}
+cout_capacites = {
+"arms_of_hadar": 6,
+"burning_hands": 6,
+"catapult": 6,
+"color_spray": 6,
+"magic_stone": 4,
+"poison_spray": 4
+}
 xp_donnee = 490
-ai_bit = 75
+ai_bit = 100

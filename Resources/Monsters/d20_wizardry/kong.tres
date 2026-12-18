@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_0hn4f"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7aa6x"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hbx1k"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_7dkr4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Ape.png" id="6_7dkr4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_facgw"]
 
 [sub_resource type="Resource" id="Resource_1k7ww"]
@@ -50,7 +50,7 @@ basic_attack = true
 script = ExtResource("5_hbx1k")
 nom = "Kong"
 nom_inconnu = "Kong"
-description = "Import Wizardry V : PV 18d4+224 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +10, 4 attaque(s).
+description = "Import Wizardry V : PV 18d4+224 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +10, 4 attaques.
 MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Kong."
 icon = ExtResource("3_0hn4f")

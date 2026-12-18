@@ -9,8 +9,22 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_ekqhi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_fo1xw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_q26ei"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_warh2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Bishop.png" id="10_warh2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_k32nf"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="102_color_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="103_cure_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="104_dissonant_whispers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="105_blur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="106_branding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="107_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="108_lightning_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="109_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="110_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="111_staggering_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="112_stoneskin"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="113_storm_sphere"]
 
 [sub_resource type="Resource" id="Resource_n7s6i"]
 script = ExtResource("2_8p6od")
@@ -35,7 +49,7 @@ basic_attack = true
 script = ExtResource("9_q26ei")
 nom = "Yomama"
 nom_inconnu = "Ornate Man"
-description = "Import Wizardry V : PV 12d3+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+description = "Import Wizardry V : PV 12d3+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ornate Man.
 Spells(100%):M5/C5"
@@ -52,6 +66,44 @@ pv_max = 42
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d5+2"
-"capacites_innées" = Array[ExtResource("1_v5dcr")]([SubResource("Resource_1mm87"), ExtResource("3_ne8jr"), ExtResource("4_7cw4t"), ExtResource("5_d1xk1"), ExtResource("6_32kqc")])
+"capacites_innées" = Array[ExtResource("1_v5dcr")]([SubResource("Resource_1mm87"), ExtResource("3_ne8jr"), ExtResource("4_7cw4t"), ExtResource("5_d1xk1"), ExtResource("6_32kqc"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_color_spray"), ExtResource("103_cure_wounds"), ExtResource("104_dissonant_whispers"), ExtResource("105_blur"), ExtResource("106_branding_smite"), ExtResource("107_calm_emotions"), ExtResource("108_lightning_bolt"), ExtResource("109_mass_healing_word"), ExtResource("110_meld_into_stone"), ExtResource("111_staggering_smite"), ExtResource("112_stoneskin"), ExtResource("113_storm_sphere")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"cloudkill": 1,
+"cone_of_cold": 1,
+"color_spray": 1,
+"cure_wounds": 1,
+"dissonant_whispers": 1,
+"blur": 1,
+"branding_smite": 1,
+"calm_emotions": 1,
+"lightning_bolt": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"staggering_smite": 1,
+"stoneskin": 1,
+"storm_sphere": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"cloudkill": 6,
+"cone_of_cold": 6,
+"vicious_mockery": 4,
+"acid_splash": 4,
+"color_spray": 6,
+"cure_wounds": 6,
+"dissonant_whispers": 6,
+"blur": 6,
+"branding_smite": 6,
+"calm_emotions": 6,
+"lightning_bolt": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"staggering_smite": 6,
+"stoneskin": 6,
+"storm_sphere": 6
+}
 xp_donnee = 3124
 ai_bit = 100

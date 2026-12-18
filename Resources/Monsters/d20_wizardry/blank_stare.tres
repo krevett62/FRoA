@@ -9,8 +9,21 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_x5wy8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_r7tqp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_3a1on"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_rw7h6"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gaze_Hound.png" id="10_rw7h6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_coac8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="100_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="101_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="102_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="103_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="104_thunderous_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="105_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloud_of_daggers.tres" id="106_cloud_of_daggers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cordon_of_arrows.tres" id="107_cordon_of_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="108_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="109_dispel_magic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="110_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="111_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="112_contagion"]
 
 [sub_resource type="Resource" id="Resource_ehk62"]
 script = ExtResource("2_mogao")
@@ -59,7 +72,7 @@ basic_attack = true
 script = ExtResource("9_3a1on")
 nom = "Blank Stare"
 nom_inconnu = "Etherial Gaze"
-description = "Import Wizardry V : PV 15d2+45 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque(s).
+description = "Import Wizardry V : PV 15d2+45 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque.
 MagicResist du fichier : 35/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Etherial Gaze.
 On hit, chance for:sleep, poison, paralyze
@@ -77,6 +90,42 @@ pv_actuels = 68
 pv_max = 68
 bonus_attaque = 8
 degats = "2d8+0"
-"capacites_innées" = Array[ExtResource("1_gd5q0")]([SubResource("Resource_mptf5"), ExtResource("3_yio6v"), ExtResource("4_yoc0o"), ExtResource("5_4bhv4"), ExtResource("6_lgpck")])
+"capacites_innées" = Array[ExtResource("1_gd5q0")]([SubResource("Resource_mptf5"), ExtResource("3_yio6v"), ExtResource("4_yoc0o"), ExtResource("5_4bhv4"), ExtResource("6_lgpck"), ExtResource("100_create_bonfire"), ExtResource("101_eldritch_blast"), ExtResource("102_sleep"), ExtResource("103_soins_légers"), ExtResource("104_thunderous_smite"), ExtResource("105_calm_emotions"), ExtResource("106_cloud_of_daggers"), ExtResource("107_cordon_of_arrows"), ExtResource("108_crusader_s_mantle"), ExtResource("109_dispel_magic"), ExtResource("110_erupting_earth"), ExtResource("111_vitriolic_sphere"), ExtResource("112_contagion")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"sleep": 1,
+"soins_légers": 1,
+"thunderous_smite": 1,
+"calm_emotions": 1,
+"cloud_of_daggers": 1,
+"cordon_of_arrows": 1,
+"crusader_s_mantle": 1,
+"dispel_magic": 1,
+"erupting_earth": 1,
+"vitriolic_sphere": 1,
+"contagion": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"create_bonfire": 4,
+"eldritch_blast": 4,
+"sleep": 6,
+"soins_légers": 6,
+"thunderous_smite": 6,
+"calm_emotions": 6,
+"cloud_of_daggers": 6,
+"cordon_of_arrows": 6,
+"crusader_s_mantle": 6,
+"dispel_magic": 6,
+"erupting_earth": 6,
+"vitriolic_sphere": 6,
+"contagion": 6
+}
 xp_donnee = 8784
 ai_bit = 75

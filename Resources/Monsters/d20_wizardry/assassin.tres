@@ -34,7 +34,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_mfp6k")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -70,7 +70,7 @@ basic_attack = true
 script = ExtResource("5_12yrp")
 nom = "Assassin"
 nom_inconnu = "Shadow"
-description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaque(s).
+description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
 MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"

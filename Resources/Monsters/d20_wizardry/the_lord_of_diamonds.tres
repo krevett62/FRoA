@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3nu4d"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q0n0p"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wyhis"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_phndh"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Minor_Daimyo.png" id="6_phndh"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_jsv1v"]
 
 [sub_resource type="Resource" id="Resource_prllt"]
@@ -18,7 +18,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_ap2e5")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -62,8 +62,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_u3g70"]
 script = ExtResource("1_8xjen")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -76,7 +76,7 @@ no_attack = true
 script = ExtResource("5_wyhis")
 nom = "The Lord of Diamonds"
 nom_inconnu = "The Lord of Diamonds"
-description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaque(s).
+description = "Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaques.
 MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Lord of Diamonds.
 On hit, chance for:instant death

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_2pwin"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5cfx0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_87e1q"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_g27uq"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lake_Serpent.png" id="6_g27uq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_sf7iw"]
 
 [sub_resource type="Resource" id="Resource_babxc"]
@@ -66,7 +66,7 @@ basic_attack = true
 script = ExtResource("5_87e1q")
 nom = "Nessie"
 nom_inconnu = "Nessie"
-description = "Import Wizardry V : PV 12d3+96 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 5 attaque(s).
+description = "Import Wizardry V : PV 12d3+96 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 5 attaques.
 MagicResist du fichier : 25/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Nessie.
 On hit, chance for:poison, paralyze"

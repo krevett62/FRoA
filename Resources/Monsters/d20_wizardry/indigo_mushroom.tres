@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lcxro"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pqmm3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gu7gk"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_072f2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Mushroom.png" id="6_072f2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_jw5ce"]
 
 [sub_resource type="Resource" id="Resource_wqrkl"]
@@ -51,8 +51,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_0r7oj"]
 script = ExtResource("1_yxapa")
-nom = "Breath (Poison)"
-description = "Souffle de Poison.
+nom = "Souffle (poison)"
+description = "Souffle de poison.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -65,7 +65,7 @@ no_attack = true
 script = ExtResource("5_gu7gk")
 nom = "Indigo Mushroom"
 nom_inconnu = "Toadstool"
-description = "Import Wizardry V : PV 16d2+26 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 3 attaque(s).
+description = "Import Wizardry V : PV 16d2+26 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 3 attaques.
 MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Toadstool.
 On hit, chance for:poison, paralyze

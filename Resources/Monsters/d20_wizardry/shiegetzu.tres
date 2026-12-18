@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q4u80"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_dqoah"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a4dma"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_k3hpp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gas_Cloud.png" id="6_k3hpp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_palr7"]
 
 [sub_resource type="Resource" id="Resource_ngwb6"]
@@ -106,7 +106,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_a4dma")
 nom = "Shiegetzu"
 nom_inconnu = "Strange Mist"
-description = "Import Wizardry V : PV 8d6+24 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+description = "Import Wizardry V : PV 8d6+24 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
 MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Mist.
 On hit, chance for:poison, paralyze

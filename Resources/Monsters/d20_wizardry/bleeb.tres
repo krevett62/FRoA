@@ -50,7 +50,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_u4uwr")
 nom = "Bleeb"
 nom_inconnu = "Bleeb"
-description = "Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
+description = "Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
 MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Bleeb.
 On hit, chance for:poison

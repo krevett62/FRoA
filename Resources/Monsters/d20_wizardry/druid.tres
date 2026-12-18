@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_4itd2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_w1811"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_plf8h"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_bfdvp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl8_Priest.png" id="8_bfdvp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_kruol"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="100_lightning_lure"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="101_magic_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="102_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/soins_légers.tres" id="103_soins_légers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderous_smite.tres" id="104_thunderous_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="105_ray_of_enfeeblement"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="106_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shatter.tres" id="107_shatter"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="108_flame_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="109_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="110_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="111_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="112_wall_of_fire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="113_blight"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="114_contagion"]
 
 [sub_resource type="Resource" id="Resource_eimuh"]
 script = ExtResource("2_lhfe2")
@@ -33,7 +48,7 @@ basic_attack = true
 script = ExtResource("7_plf8h")
 nom = "Druid"
 nom_inconnu = "Solemn Figure"
-description = "Import Wizardry V : PV 8d3+14 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d3+14 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Solemn Figure.
 Spells(100%):C5"
@@ -50,6 +65,42 @@ pv_max = 30
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+1"
-"capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n")])
+"capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n"), ExtResource("100_lightning_lure"), ExtResource("101_magic_stone"), ExtResource("102_sleep"), ExtResource("103_soins_légers"), ExtResource("104_thunderous_smite"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_vitriolic_sphere"), ExtResource("112_wall_of_fire"), ExtResource("113_blight"), ExtResource("114_contagion")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"sleep": 1,
+"soins_légers": 1,
+"thunderous_smite": 1,
+"ray_of_enfeeblement": 1,
+"scorching_ray": 1,
+"shatter": 1,
+"flame_arrows": 1,
+"glyph_of_warding": 1,
+"haste": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1,
+"blight": 1,
+"contagion": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"lightning_lure": 4,
+"magic_stone": 4,
+"sleep": 6,
+"soins_légers": 6,
+"thunderous_smite": 6,
+"ray_of_enfeeblement": 6,
+"scorching_ray": 6,
+"shatter": 6,
+"flame_arrows": 6,
+"glyph_of_warding": 6,
+"haste": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6,
+"blight": 6,
+"contagion": 6
+}
 xp_donnee = 1824
 ai_bit = 100

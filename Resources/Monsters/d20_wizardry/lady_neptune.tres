@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ye8fw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_e7utm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_kfsld"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_lu7aj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_lu7aj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_gxapg"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="100_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="101_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="102_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="103_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="104_burning_hands"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cordon_of_arrows.tres" id="105_cordon_of_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crown_of_madness.tres" id="106_crown_of_madness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dust_devil.tres" id="107_dust_devil"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="109_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="110_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="111_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="112_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="113_greater_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="114_insect_plague"]
 
 [sub_resource type="Resource" id="Resource_mdvu7"]
 script = ExtResource("2_qjph4")
@@ -37,8 +52,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gbu7k"]
 script = ExtResource("1_yl8qr")
-nom = "Breath (Frost)"
-description = "Souffle de Frost.
+nom = "Souffle (froid)"
+description = "Souffle de froid.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -51,7 +66,7 @@ no_attack = true
 script = ExtResource("7_kfsld")
 nom = "Lady Neptune"
 nom_inconnu = "Lady Neptune"
-description = "Import Wizardry V : PV 14d4+100 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+description = "Import Wizardry V : PV 14d4+100 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
 MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Lady Neptune.
 Spells(50%):M5
@@ -70,5 +85,42 @@ pv_max = 135
 bonus_attaque = 8
 nb_attaques = 3
 degats = "6d8+12"
-"capacites_innées" = Array[ExtResource("1_yl8qr")]([SubResource("Resource_3uvax"), ExtResource("3_y8g8j"), ExtResource("4_setog"), SubResource("Resource_gbu7k")])
+"capacites_innées" = Array[ExtResource("1_yl8qr")]([SubResource("Resource_3uvax"), ExtResource("3_y8g8j"), ExtResource("4_setog"), SubResource("Resource_gbu7k"), ExtResource("100_thunderclap"), ExtResource("101_vicious_mockery"), ExtResource("102_bane"), ExtResource("103_bless"), ExtResource("104_burning_hands"), ExtResource("105_cordon_of_arrows"), ExtResource("106_crown_of_madness"), ExtResource("107_dust_devil"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_evard_s_black_tentacles"), ExtResource("112_fire_shield"), ExtResource("113_greater_invisibility"), ExtResource("114_insect_plague")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"bane": 1,
+"bless": 1,
+"burning_hands": 1,
+"cordon_of_arrows": 1,
+"crown_of_madness": 1,
+"dust_devil": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"evard_s_black_tentacles": 1,
+"fire_shield": 1,
+"greater_invisibility": 1,
+"insect_plague": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"thunderclap": 4,
+"vicious_mockery": 4,
+"bane": 6,
+"bless": 6,
+"burning_hands": 6,
+"cordon_of_arrows": 6,
+"crown_of_madness": 6,
+"dust_devil": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"evard_s_black_tentacles": 6,
+"fire_shield": 6,
+"greater_invisibility": 6,
+"insect_plague": 6
+}
 xp_donnee = 66675
+ai_bit = 75

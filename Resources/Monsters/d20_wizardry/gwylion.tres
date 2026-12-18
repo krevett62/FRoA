@@ -7,8 +7,14 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_2mnjb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_g2cek"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_wlk8a"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_jdbdv"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_jdbdv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_m64k2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="102_searing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="103_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="104_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crown_of_madness.tres" id="105_crown_of_madness"]
 
 [sub_resource type="Resource" id="Resource_ektyn"]
 script = ExtResource("2_us7mj")
@@ -33,7 +39,7 @@ basic_attack = true
 script = ExtResource("7_wlk8a")
 nom = "Gwylion"
 nom_inconnu = "Strange Girl"
-description = "Import Wizardry V : PV 5d3+5 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 5d3+5 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 25/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Girl.
 Spells(70%):C2 Can steal(20%)"
@@ -50,6 +56,24 @@ pv_actuels = 15
 pv_max = 15
 bonus_attaque = 3
 degats = "1d3+1"
-"capacites_innées" = Array[ExtResource("1_wafsr")]([SubResource("Resource_i6736"), ExtResource("3_dmuwl"), ExtResource("4_xt8mv")])
+"capacites_innées" = Array[ExtResource("1_wafsr")]([SubResource("Resource_i6736"), ExtResource("3_dmuwl"), ExtResource("4_xt8mv"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_searing_smite"), ExtResource("103_shield"), ExtResource("104_shield_of_faith"), ExtResource("105_crown_of_madness")])
+usages_max_capacites = {
+"aganazzar_s_scorcher": 2,
+"alter_self": 2,
+"searing_smite": 2,
+"shield": 2,
+"shield_of_faith": 2,
+"crown_of_madness": 2
+}
+cout_capacites = {
+"aganazzar_s_scorcher": 6,
+"alter_self": 6,
+"chill_touch": 4,
+"create_bonfire": 4,
+"searing_smite": 6,
+"shield": 6,
+"shield_of_faith": 6,
+"crown_of_madness": 6
+}
 xp_donnee = 1100
-ai_bit = 70
+ai_bit = 75

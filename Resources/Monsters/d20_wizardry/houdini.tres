@@ -7,8 +7,26 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_uahiw"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_u5oes"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_itdsx"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_6ijbk"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Lvl7_Thief.png" id="8_6ijbk"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_ea67o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="100_sword_burst"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="101_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="102_heroism"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="103_hex"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="104_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="105_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="106_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="107_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="108_glyph_of_warding"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="109_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="110_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="111_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="112_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="113_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="114_immolation"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="115_insect_plague"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="116_maelstrom"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="117_mass_suggestion"]
 
 [sub_resource type="Resource" id="Resource_coh12"]
 script = ExtResource("2_0ffe5")
@@ -62,7 +80,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_itdsx")
 nom = "Houdini"
 nom_inconnu = "Houdini"
-description = "Import Wizardry V : PV 18d6+49 (fidèle), AC -6 du fichier (convertie par 20 - AC), ToHit +10, 4 attaque(s).
+description = "Import Wizardry V : PV 18d6+49 (fidèle), AC -6 du fichier (convertie par 20 - AC), ToHit +10, 4 attaques.
 MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Houdini.
 On hit, chance for:sleep
@@ -83,6 +101,48 @@ pv_max = 112
 bonus_attaque = 10
 nb_attaques = 4
 degats = "1d7+2"
-"capacites_innées" = Array[ExtResource("1_igtpq")]([SubResource("Resource_b57cm"), ExtResource("3_mkc0m"), ExtResource("4_shhwt"), SubResource("Resource_hlffs")])
+"capacites_innées" = Array[ExtResource("1_igtpq")]([SubResource("Resource_b57cm"), ExtResource("3_mkc0m"), ExtResource("4_shhwt"), SubResource("Resource_hlffs"), ExtResource("100_sword_burst"), ExtResource("101_thorn_whip"), ExtResource("102_heroism"), ExtResource("103_hex"), ExtResource("104_ice_knife"), ExtResource("105_invisibility"), ExtResource("106_maximilian_s_earthen_grasp"), ExtResource("107_melf_s_acid_arrow"), ExtResource("108_glyph_of_warding"), ExtResource("109_haste"), ExtResource("110_hunger_of_hadar"), ExtResource("111_dominate_beast"), ExtResource("112_evard_s_black_tentacles"), ExtResource("113_fire_shield"), ExtResource("114_immolation"), ExtResource("115_insect_plague"), ExtResource("116_maelstrom"), ExtResource("117_mass_suggestion")])
+usages_max_capacites = {
+"blade_barrier": 1,
+"chain_lightning": 1,
+"heroism": 1,
+"hex": 1,
+"ice_knife": 1,
+"invisibility": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"glyph_of_warding": 1,
+"haste": 1,
+"hunger_of_hadar": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"fire_shield": 1,
+"immolation": 1,
+"insect_plague": 1,
+"maelstrom": 1,
+"mass_suggestion": 1
+}
+cout_capacites = {
+"blade_barrier": 6,
+"chain_lightning": 6,
+"sword_burst": 4,
+"thorn_whip": 4,
+"heroism": 6,
+"hex": 6,
+"ice_knife": 6,
+"invisibility": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"glyph_of_warding": 6,
+"haste": 6,
+"hunger_of_hadar": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"fire_shield": 6,
+"immolation": 6,
+"insect_plague": 6,
+"maelstrom": 6,
+"mass_suggestion": 6
+}
 xp_donnee = 44580
-ai_bit = 5
+ai_bit = 75

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_wgok3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1kovm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b06jd"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_oy8kf"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl1_Ninja.png" id="6_oy8kf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_ojv22"]
 
 [sub_resource type="Resource" id="Resource_374o7"]
@@ -34,7 +34,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_vnjhb")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -74,7 +74,7 @@ basic_attack = true
 script = ExtResource("5_b06jd")
 nom = "Assassin"
 nom_inconnu = "Shadow"
-description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaque(s).
+description = "Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
 MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"

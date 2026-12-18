@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_cbini"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_5e0d5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_idh0q"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_74qd3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Champ_Samurai.png" id="8_74qd3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_atwoy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="100_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="101_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/false_life.tres" id="102_false_life"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="103_guiding_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hail_of_thorns.tres" id="104_hail_of_thorns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
 
 [sub_resource type="Resource" id="Resource_5gqi4"]
 script = ExtResource("2_e5m7y")
@@ -33,7 +42,7 @@ basic_attack = true
 script = ExtResource("7_idh0q")
 nom = "High Samurai"
 nom_inconnu = "Man of Swords"
-description = "Import Wizardry V : PV 9d3+18 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+description = "Import Wizardry V : PV 9d3+18 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Man of Swords.
 Spells(35%):M3"
@@ -50,6 +59,30 @@ pv_max = 36
 bonus_attaque = 5
 nb_attaques = 3
 degats = "1d6+2"
-"capacites_innées" = Array[ExtResource("1_pyeq0")]([SubResource("Resource_swff7"), ExtResource("3_w5gwn"), ExtResource("4_6wr5n")])
+"capacites_innées" = Array[ExtResource("1_pyeq0")]([SubResource("Resource_swff7"), ExtResource("3_w5gwn"), ExtResource("4_6wr5n"), ExtResource("100_create_bonfire"), ExtResource("101_eldritch_blast"), ExtResource("102_false_life"), ExtResource("103_guiding_bolt"), ExtResource("104_hail_of_thorns"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_lightning_arrow")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"false_life": 1,
+"guiding_bolt": 1,
+"hail_of_thorns": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"lightning_arrow": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"create_bonfire": 4,
+"eldritch_blast": 4,
+"false_life": 6,
+"guiding_bolt": 6,
+"hail_of_thorns": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"lightning_arrow": 6
+}
 xp_donnee = 1568
-ai_bit = 35
+ai_bit = 75

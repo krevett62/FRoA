@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_qrc5t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_ab0mr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_kuoq3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_5e27j"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_5e27j"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_wgk7c"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="102_guiding_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hail_of_thorns.tres" id="103_hail_of_thorns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/healing_word.tres" id="104_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dust_devil.tres" id="105_dust_devil"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="106_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="107_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wind_wall.tres" id="108_wind_wall"]
 
 [sub_resource type="Resource" id="Resource_ntlft"]
 script = ExtResource("2_vq0fw")
@@ -62,7 +71,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_kuoq3")
 nom = "The Beauty"
 nom_inconnu = "The Beauty"
-description = "Import Wizardry V : PV 14d2+32 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque(s).
+description = "Import Wizardry V : PV 14d2+32 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque.
 MagicResist du fichier : 89/89 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Beauty.
 On hit, chance for:sleep
@@ -81,6 +90,30 @@ pv_actuels = 53
 pv_max = 53
 bonus_attaque = 8
 degats = "1d4+0"
-"capacites_innées" = Array[ExtResource("1_vy64q")]([SubResource("Resource_jlqmp"), ExtResource("3_gt88v"), ExtResource("4_tk7vo"), SubResource("Resource_p233u")])
+"capacites_innées" = Array[ExtResource("1_vy64q")]([SubResource("Resource_jlqmp"), ExtResource("3_gt88v"), ExtResource("4_tk7vo"), SubResource("Resource_p233u"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_guiding_bolt"), ExtResource("103_hail_of_thorns"), ExtResource("104_healing_word"), ExtResource("105_dust_devil"), ExtResource("106_enthrall"), ExtResource("107_flame_blade"), ExtResource("108_wind_wall")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"guiding_bolt": 1,
+"hail_of_thorns": 1,
+"healing_word": 1,
+"dust_devil": 1,
+"enthrall": 1,
+"flame_blade": 1,
+"wind_wall": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"booming_blade": 4,
+"chill_touch": 4,
+"guiding_bolt": 6,
+"hail_of_thorns": 6,
+"healing_word": 6,
+"dust_devil": 6,
+"enthrall": 6,
+"flame_blade": 6,
+"wind_wall": 6
+}
 xp_donnee = 12364
 ai_bit = 75

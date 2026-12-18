@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hr5r8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rw0r1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4aw24"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_hi7ol"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Bushwhacker.png" id="6_hi7ol"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_yv6kr"]
 
 [sub_resource type="Resource" id="Resource_8bd6b"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_4aw24")
 nom = "Barbarian"
 nom_inconnu = "Fierce Warrior"
-description = "Import Wizardry V : PV 10d6+30 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d6+30 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Fierce Warrior."
 icon = ExtResource("3_hr5r8")

@@ -7,8 +7,32 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_t62hs"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_lfau8"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_mh614"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_54ey2"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Raver_Lord.png" id="8_54ey2"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_jgp58"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="102_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="103_shield_of_faith"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="104_sleep"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="105_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="106_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="107_moonbeam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="109_lightning_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="110_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contact_other_plane.tres" id="115_contact_other_plane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="116_contagion"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sunbeam.tres" id="117_sunbeam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_ice.tres" id="118_wall_of_ice"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_thorns.tres" id="119_wall_of_thorns"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prismatic_spray.tres" id="120_prismatic_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/regenerate.tres" id="121_regenerate"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/symbol.tres" id="122_symbol"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/feeblemind.tres" id="123_feeblemind"]
 
 [sub_resource type="Resource" id="Resource_a7rr2"]
 script = ExtResource("2_jp3nx")
@@ -77,7 +101,7 @@ effets_hit = Array[ExtResource("2_jp3nx")]([SubResource("Resource_dy283")])
 script = ExtResource("7_mh614")
 nom = "Dark Lord"
 nom_inconnu = "Dark Shadow"
-description = "Import Wizardry V : PV 32d6+360 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 4 attaque(s).
+description = "Import Wizardry V : PV 32d6+360 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 4 attaques.
 MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dark Shadow.
 On hit, chance for:level drain(4), paralyze, instant death
@@ -97,6 +121,60 @@ pv_max = 472
 bonus_attaque = 17
 nb_attaques = 4
 degats = "1d24+4"
-"capacites_innées" = Array[ExtResource("1_5uesk")]([SubResource("Resource_rkkug"), ExtResource("3_q2nyl"), ExtResource("4_xy277"), SubResource("Resource_hjp22")])
+"capacites_innées" = Array[ExtResource("1_5uesk")]([SubResource("Resource_rkkug"), ExtResource("3_q2nyl"), ExtResource("4_xy277"), SubResource("Resource_hjp22"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_shield"), ExtResource("103_shield_of_faith"), ExtResource("104_sleep"), ExtResource("105_melf_s_acid_arrow"), ExtResource("106_mirror_image"), ExtResource("107_moonbeam"), ExtResource("108_lightning_arrow"), ExtResource("109_lightning_bolt"), ExtResource("110_mass_healing_word"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold"), ExtResource("115_contact_other_plane"), ExtResource("116_contagion"), ExtResource("117_sunbeam"), ExtResource("118_wall_of_ice"), ExtResource("119_wall_of_thorns"), ExtResource("120_prismatic_spray"), ExtResource("121_regenerate"), ExtResource("122_symbol"), ExtResource("123_feeblemind")])
+usages_max_capacites = {
+"abi_dalzim_s_horrid_wilting": 1,
+"earthquake": 1,
+"shield": 1,
+"shield_of_faith": 1,
+"sleep": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"moonbeam": 1,
+"lightning_arrow": 1,
+"lightning_bolt": 1,
+"mass_healing_word": 1,
+"stoneskin": 1,
+"storm_sphere": 1,
+"vitriolic_sphere": 1,
+"cone_of_cold": 1,
+"contact_other_plane": 1,
+"contagion": 1,
+"sunbeam": 1,
+"wall_of_ice": 1,
+"wall_of_thorns": 1,
+"prismatic_spray": 1,
+"regenerate": 1,
+"symbol": 1,
+"feeblemind": 1
+}
+cout_capacites = {
+"abi_dalzim_s_horrid_wilting": 6,
+"earthquake": 6,
+"booming_blade": 4,
+"chill_touch": 4,
+"shield": 6,
+"shield_of_faith": 6,
+"sleep": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"moonbeam": 6,
+"lightning_arrow": 6,
+"lightning_bolt": 6,
+"mass_healing_word": 6,
+"stoneskin": 6,
+"storm_sphere": 6,
+"vitriolic_sphere": 6,
+"cone_of_cold": 6,
+"contact_other_plane": 6,
+"contagion": 6,
+"sunbeam": 6,
+"wall_of_ice": 6,
+"wall_of_thorns": 6,
+"prismatic_spray": 6,
+"regenerate": 6,
+"symbol": 6,
+"feeblemind": 6
+}
 xp_donnee = 620620
 ai_bit = 75

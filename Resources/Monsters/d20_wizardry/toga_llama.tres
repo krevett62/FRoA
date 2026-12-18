@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_cl0s7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_r8jks"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_wa5nb"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_wukpi"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl5_Priest.png" id="8_wukpi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6wbk2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="102_hex"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="103_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="104_inflict_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="108_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="109_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="110_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="111_evard_s_black_tentacles"]
 
 [sub_resource type="Resource" id="Resource_bh33f"]
 script = ExtResource("2_qonl1")
@@ -33,7 +45,7 @@ basic_attack = true
 script = ExtResource("7_wa5nb")
 nom = "Toga Llama"
 nom_inconnu = "Animal in Robes"
-description = "Import Wizardry V : PV 6d3+12 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 6d3+12 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Animal in Robes.
 Spells(100%):C4"
@@ -49,6 +61,36 @@ pv_actuels = 24
 pv_max = 24
 bonus_attaque = 4
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("3_s62a2"), ExtResource("4_layy0")])
+"capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("3_s62a2"), ExtResource("4_layy0"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_hex"), ExtResource("103_ice_knife"), ExtResource("104_inflict_wounds"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_evard_s_black_tentacles")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"hex": 1,
+"ice_knife": 1,
+"inflict_wounds": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"erupting_earth": 1,
+"fear": 1,
+"fireball": 1,
+"evard_s_black_tentacles": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"eldritch_blast": 4,
+"fire_bolt": 4,
+"hex": 6,
+"ice_knife": 6,
+"inflict_wounds": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"erupting_earth": 6,
+"fear": 6,
+"fireball": 6,
+"evard_s_black_tentacles": 6
+}
 xp_donnee = 1132
 ai_bit = 100

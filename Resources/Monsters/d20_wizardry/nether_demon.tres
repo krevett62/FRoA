@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_hvpha"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_aruit"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4g7dr"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0fuwm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Greater_Demon.png" id="6_0fuwm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_sy06t"]
 
 [sub_resource type="Resource" id="Resource_gfsho"]
@@ -37,7 +37,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_3odc1")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -81,8 +81,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_batnm"]
 script = ExtResource("1_r40cn")
-nom = "Breath (Air/Death)"
-description = "Souffle de Air/Death.
+nom = "Souffle (air et mort)"
+description = "Souffle de air et mort.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -95,7 +95,7 @@ no_attack = true
 script = ExtResource("5_4g7dr")
 nom = "Nether Demon"
 nom_inconnu = "Greater Demon"
-description = "Import Wizardry V : PV 20d10+112 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +11, 4 attaque(s).
+description = "Import Wizardry V : PV 20d10+112 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +11, 4 attaques.
 MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Demon.
 On hit, chance for:drain agility, paralyze, instant death

@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_0tn8p"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_pl05f"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_e0ift"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_16bsm"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Raver_Lord.png" id="8_16bsm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6fj7s"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earth_tremor.tres" id="102_earth_tremor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ensnaring_strike.tres" id="103_ensnaring_strike"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/false_life.tres" id="104_false_life"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="105_blindness_deafness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="106_blur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="107_branding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="108_aura_of_vitality"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bestow_curse.tres" id="109_bestow_curse"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="110_blinding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="111_vitriolic_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="112_wall_of_fire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="113_blight"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="114_contagion"]
 
 [sub_resource type="Resource" id="Resource_c1m2l"]
 script = ExtResource("2_l6y8v")
@@ -33,7 +48,7 @@ basic_attack = true
 script = ExtResource("7_e0ift")
 nom = "The Dejin Wind King"
 nom_inconnu = "The Dejin Wind King"
-description = "Import Wizardry V : PV 10d5+85 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 10d5+85 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Dejin Wind King.
 Spells(75%):C5"
@@ -51,6 +66,42 @@ pv_max = 115
 bonus_attaque = 6
 nb_attaques = 2
 degats = "2d20+0"
-"capacites_innées" = Array[ExtResource("1_5awv6")]([SubResource("Resource_uf14d"), ExtResource("3_ft7iu"), ExtResource("4_efn8p")])
+"capacites_innées" = Array[ExtResource("1_5awv6")]([SubResource("Resource_uf14d"), ExtResource("3_ft7iu"), ExtResource("4_efn8p"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_earth_tremor"), ExtResource("103_ensnaring_strike"), ExtResource("104_false_life"), ExtResource("105_blindness_deafness"), ExtResource("106_blur"), ExtResource("107_branding_smite"), ExtResource("108_aura_of_vitality"), ExtResource("109_bestow_curse"), ExtResource("110_blinding_smite"), ExtResource("111_vitriolic_sphere"), ExtResource("112_wall_of_fire"), ExtResource("113_blight"), ExtResource("114_contagion")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"earth_tremor": 1,
+"ensnaring_strike": 1,
+"false_life": 1,
+"blindness_deafness": 1,
+"blur": 1,
+"branding_smite": 1,
+"aura_of_vitality": 1,
+"bestow_curse": 1,
+"blinding_smite": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1,
+"blight": 1,
+"contagion": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"earth_tremor": 6,
+"ensnaring_strike": 6,
+"false_life": 6,
+"blindness_deafness": 6,
+"blur": 6,
+"branding_smite": 6,
+"aura_of_vitality": 6,
+"bestow_curse": 6,
+"blinding_smite": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6,
+"blight": 6,
+"contagion": 6
+}
 xp_donnee = 22358
 ai_bit = 75

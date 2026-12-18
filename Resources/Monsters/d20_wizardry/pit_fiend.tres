@@ -9,6 +9,21 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_b7p3k"]
 [ext_resource type="Texture2D" uid="uid://cwtr7hr01nn0d" path="res://Assets/Sprites/Monsters/Wizardry/Greater_Demon.png" id="8_wupav"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_ypsfb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="100_lightning_lure"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="101_magic_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="102_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="103_inflict_wounds"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="104_mage_armor"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="105_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="106_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="107_moonbeam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stinking_cloud.tres" id="108_stinking_cloud"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tidal_wave.tres" id="109_tidal_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="110_vampiric_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="111_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="112_greater_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="113_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="114_maelstrom"]
 
 [sub_resource type="Resource" id="Resource_dld3i"]
 script = ExtResource("2_h68hn")
@@ -67,7 +82,7 @@ effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_kqxk0")])
 script = ExtResource("7_b7p3k")
 nom = "Pit Fiend"
 nom_inconnu = "Greater Fiend"
-description = "Import Wizardry V : PV 15d5+27 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 2 attaque(s).
+description = "Import Wizardry V : PV 15d5+27 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 2 attaques.
 MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Fiend.
 Spells(75%):M5 Can call for help(20%)
@@ -86,6 +101,42 @@ pv_max = 72
 bonus_attaque = 8
 nb_attaques = 2
 degats = "5d8+0"
-"capacites_innées" = Array[ExtResource("1_wupav")]([SubResource("Resource_y2u03"), SubResource("Resource_qxqs4"), ExtResource("3_d2shl"), ExtResource("4_gtfvr"), SubResource("Resource_r50hx")])
+"capacites_innées" = Array[ExtResource("1_wupav")]([SubResource("Resource_y2u03"), SubResource("Resource_qxqs4"), ExtResource("3_d2shl"), ExtResource("4_gtfvr"), SubResource("Resource_r50hx"), ExtResource("100_lightning_lure"), ExtResource("101_magic_stone"), ExtResource("102_ice_knife"), ExtResource("103_inflict_wounds"), ExtResource("104_mage_armor"), ExtResource("105_melf_s_acid_arrow"), ExtResource("106_mirror_image"), ExtResource("107_moonbeam"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"ice_knife": 1,
+"inflict_wounds": 1,
+"mage_armor": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"moonbeam": 1,
+"stinking_cloud": 1,
+"tidal_wave": 1,
+"vampiric_touch": 1,
+"fire_shield": 1,
+"greater_invisibility": 1,
+"ice_storm": 1,
+"maelstrom": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"lightning_lure": 4,
+"magic_stone": 4,
+"ice_knife": 6,
+"inflict_wounds": 6,
+"mage_armor": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"moonbeam": 6,
+"stinking_cloud": 6,
+"tidal_wave": 6,
+"vampiric_touch": 6,
+"fire_shield": 6,
+"greater_invisibility": 6,
+"ice_storm": 6,
+"maelstrom": 6
+}
 xp_donnee = 15364
 ai_bit = 75

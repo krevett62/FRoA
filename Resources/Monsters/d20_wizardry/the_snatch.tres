@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_w3x4c"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5xmgl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_gh7ln"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_kkqp7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl4_Thief.png" id="6_kkqp7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qliub"]
 
 [sub_resource type="Resource" id="Resource_o37bu"]
@@ -42,7 +42,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_gh7ln")
 nom = "The Snatch"
 nom_inconnu = "The Snatch"
-description = "Import Wizardry V : PV 14d2+48 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 3 attaque(s).
+description = "Import Wizardry V : PV 14d2+48 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Snatch.
 Can steal(80%)"

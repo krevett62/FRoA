@@ -7,8 +7,17 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_2rhfh"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_3ibbr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_th5bi"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_rdqwj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Chimera.png" id="8_rdqwj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_2xeye"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="100_green_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="101_lightning_lure"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="102_catapult"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="103_charm_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="104_chromatic_orb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="105_silence"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/snilloc_s_snowball_swarm.tres" id="106_snilloc_s_snowball_swarm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spike_growth.tres" id="107_spike_growth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="108_glyph_of_warding"]
 
 [sub_resource type="Resource" id="Resource_5l2fe"]
 script = ExtResource("2_40f1g")
@@ -92,7 +101,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_th5bi")
 nom = "Kalkydri"
 nom_inconnu = "Demonic Figure"
-description = "Import Wizardry V : PV 10d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +6, 3 attaque(s).
+description = "Import Wizardry V : PV 10d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
 MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Figure.
 Spells(60%):M3 Can call for help(30%)
@@ -111,6 +120,30 @@ pv_max = 38
 bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+0"
-"capacites_innées" = Array[ExtResource("1_5lfmm")]([SubResource("Resource_2xg7i"), SubResource("Resource_qr0n2"), SubResource("Resource_2aop0"), ExtResource("3_vu0w5"), ExtResource("4_yn2ef"), SubResource("Resource_1bwgc")])
+"capacites_innées" = Array[ExtResource("1_5lfmm")]([SubResource("Resource_2xg7i"), SubResource("Resource_qr0n2"), SubResource("Resource_2aop0"), ExtResource("3_vu0w5"), ExtResource("4_yn2ef"), SubResource("Resource_1bwgc"), ExtResource("100_green_flame_blade"), ExtResource("101_lightning_lure"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_silence"), ExtResource("106_snilloc_s_snowball_swarm"), ExtResource("107_spike_growth"), ExtResource("108_glyph_of_warding")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"catapult": 1,
+"charm_person": 1,
+"chromatic_orb": 1,
+"silence": 1,
+"snilloc_s_snowball_swarm": 1,
+"spike_growth": 1,
+"glyph_of_warding": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"green_flame_blade": 4,
+"lightning_lure": 4,
+"catapult": 6,
+"charm_person": 6,
+"chromatic_orb": 6,
+"silence": 6,
+"snilloc_s_snowball_swarm": 6,
+"spike_growth": 6,
+"glyph_of_warding": 6
+}
 xp_donnee = 3931
-ai_bit = 60
+ai_bit = 75

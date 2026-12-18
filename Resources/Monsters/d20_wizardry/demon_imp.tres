@@ -7,8 +7,11 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_thx3b"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_vnfiu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_y2i6t"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_26saj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lesser_Demon.png" id="8_26saj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_hgm10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="102_ice_knife"]
 
 [sub_resource type="Resource" id="Resource_xqx5e"]
 script = ExtResource("2_4v740")
@@ -33,7 +36,7 @@ basic_attack = true
 script = ExtResource("7_y2i6t")
 nom = "Demon Imp"
 nom_inconnu = "Small Figure"
-description = "Import Wizardry V : PV 4d3+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque(s).
+description = "Import Wizardry V : PV 4d3+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
 MagicResist du fichier : 30/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Small Figure.
 Spells(50%):M1 Can call for help(20%) Can steal(10%)"
@@ -50,5 +53,18 @@ pv_actuels = 14
 pv_max = 14
 bonus_attaque = 3
 degats = "2d2+2"
-"capacites_innées" = Array[ExtResource("1_bpicg")]([SubResource("Resource_3eqfo"), ExtResource("3_xbhl4"), ExtResource("4_jb6ge")])
+"capacites_innées" = Array[ExtResource("1_bpicg")]([SubResource("Resource_3eqfo"), ExtResource("3_xbhl4"), ExtResource("4_jb6ge"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_ice_knife")])
+usages_max_capacites = {
+"arms_of_hadar": 2,
+"burning_hands": 2,
+"ice_knife": 2
+}
+cout_capacites = {
+"arms_of_hadar": 6,
+"burning_hands": 6,
+"thorn_whip": 4,
+"thunderclap": 4,
+"ice_knife": 6
+}
 xp_donnee = 1060
+ai_bit = 65

@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_hlqfx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_2buf7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_w4x6o"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_lxiso"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lesser_Demon.png" id="8_lxiso"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_5s3ob"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="100_green_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="101_lightning_lure"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/healing_word.tres" id="102_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hellish_rebuke.tres" id="103_hellish_rebuke"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="104_heroism"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dust_devil.tres" id="105_dust_devil"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="106_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="107_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="109_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="110_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/control_water.tres" id="111_control_water"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="112_dimension_door"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="113_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/geas.tres" id="114_geas"]
 
 [sub_resource type="Resource" id="Resource_uslt0"]
 script = ExtResource("2_o4cxj")
@@ -73,7 +88,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_w4x6o")
 nom = "Cacodaemon"
 nom_inconnu = "Greater Demon"
-description = "Import Wizardry V : PV 16d10+128 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaque(s).
+description = "Import Wizardry V : PV 16d10+128 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaques.
 MagicResist du fichier : 55/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Greater Demon.
 Spells(75%):M5 Can call for help(20%)
@@ -92,6 +107,42 @@ pv_max = 216
 bonus_attaque = 9
 nb_attaques = 3
 degats = "2d24+0"
-"capacites_innées" = Array[ExtResource("1_7aw7u")]([SubResource("Resource_t7hvp"), SubResource("Resource_f30hm"), ExtResource("3_505wh"), ExtResource("4_1hr01"), SubResource("Resource_lyea4")])
+"capacites_innées" = Array[ExtResource("1_7aw7u")]([SubResource("Resource_t7hvp"), SubResource("Resource_f30hm"), ExtResource("3_505wh"), ExtResource("4_1hr01"), SubResource("Resource_lyea4"), ExtResource("100_green_flame_blade"), ExtResource("101_lightning_lure"), ExtResource("102_healing_word"), ExtResource("103_hellish_rebuke"), ExtResource("104_heroism"), ExtResource("105_dust_devil"), ExtResource("106_enthrall"), ExtResource("107_flame_blade"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_control_water"), ExtResource("112_dimension_door"), ExtResource("113_dominate_beast"), ExtResource("114_geas")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"healing_word": 1,
+"hellish_rebuke": 1,
+"heroism": 1,
+"dust_devil": 1,
+"enthrall": 1,
+"flame_blade": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"control_water": 1,
+"dimension_door": 1,
+"dominate_beast": 1,
+"geas": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"green_flame_blade": 4,
+"lightning_lure": 4,
+"healing_word": 6,
+"hellish_rebuke": 6,
+"heroism": 6,
+"dust_devil": 6,
+"enthrall": 6,
+"flame_blade": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"control_water": 6,
+"dimension_door": 6,
+"dominate_beast": 6,
+"geas": 6
+}
 xp_donnee = 63596
 ai_bit = 75

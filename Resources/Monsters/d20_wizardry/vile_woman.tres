@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_x17nm"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_0bpbi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_bae24"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_8opcv"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Priestess.png" id="8_8opcv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_rp774"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="100_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="101_frostbite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="102_catapult"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="103_charm_person"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="104_chromatic_orb"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="108_mass_healing_word"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="109_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="110_melf_s_minute_meteors"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="111_ice_storm"]
 
 [sub_resource type="Resource" id="Resource_p8c8j"]
 script = ExtResource("2_3hcsw")
@@ -63,7 +75,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_bae24")
 nom = "Vile Woman"
 nom_inconnu = "Demonic Figure"
-description = "Import Wizardry V : PV 6d3+27 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 2 attaque(s).
+description = "Import Wizardry V : PV 6d3+27 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
 MagicResist du fichier : 35/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Figure.
 On hit, chance for:level drain(1)
@@ -83,6 +95,36 @@ pv_max = 39
 bonus_attaque = 4
 nb_attaques = 2
 degats = "1d3+0"
-"capacites_innées" = Array[ExtResource("1_jlg4u")]([SubResource("Resource_sragb"), ExtResource("3_gkm7d"), ExtResource("4_soa7t"), SubResource("Resource_uyln6")])
+"capacites_innées" = Array[ExtResource("1_jlg4u")]([SubResource("Resource_sragb"), ExtResource("3_gkm7d"), ExtResource("4_soa7t"), SubResource("Resource_uyln6"), ExtResource("100_fire_bolt"), ExtResource("101_frostbite"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_ice_storm")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"catapult": 1,
+"charm_person": 1,
+"chromatic_orb": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"mass_healing_word": 1,
+"meld_into_stone": 1,
+"melf_s_minute_meteors": 1,
+"ice_storm": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"fire_bolt": 4,
+"frostbite": 4,
+"catapult": 6,
+"charm_person": 6,
+"chromatic_orb": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"mass_healing_word": 6,
+"meld_into_stone": 6,
+"melf_s_minute_meteors": 6,
+"ice_storm": 6
+}
 xp_donnee = 6511
 ai_bit = 75

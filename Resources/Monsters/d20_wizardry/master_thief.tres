@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ce1f3"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Master_Thief.png" id="8_5ir1j"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_u1p67"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
 
 [sub_resource type="Resource" id="Resource_unaht"]
 script = ExtResource("2_gv2t5")
@@ -33,7 +36,7 @@ basic_attack = true
 script = ExtResource("7_ce1f3")
 nom = "Master Thief"
 nom_inconnu = "Footstep"
-description = "Import Wizardry V : PV 12d4+14 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+description = "Import Wizardry V : PV 12d4+14 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Footstep.
 Spells(15%):M1 Can steal(60%)"
@@ -50,6 +53,18 @@ pv_max = 44
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+1"
-"capacites_innées" = Array[ExtResource("1_40sn2")]([SubResource("Resource_3ki40"), ExtResource("3_1i50u"), ExtResource("4_qp1c2")])
+"capacites_innées" = Array[ExtResource("1_40sn2")]([SubResource("Resource_3ki40"), ExtResource("3_1i50u"), ExtResource("4_qp1c2"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_wrathful_smite")])
+usages_max_capacites = {
+"arms_of_hadar": 1,
+"burning_hands": 1,
+"wrathful_smite": 1
+}
+cout_capacites = {
+"arms_of_hadar": 6,
+"burning_hands": 6,
+"booming_blade": 4,
+"chill_touch": 4,
+"wrathful_smite": 6
+}
 xp_donnee = 3136
-ai_bit = 15
+ai_bit = 65

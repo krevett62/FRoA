@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_11617"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_5wrtl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_208kh"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_0pjya"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Medusalizard.png" id="6_0pjya"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_gg11y"]
 
 [sub_resource type="Resource" id="Resource_dnksk"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_208kh")
 nom = "Medusa"
 nom_inconnu = "Medusa"
-description = "Import Wizardry V : PV 7d7+44 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 7d7+44 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 30/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Medusa."
 icon = ExtResource("3_11617")

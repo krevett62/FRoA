@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_f3ekj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_etmi8"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_x54v3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_cfetp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Murphy's_Ghost.png" id="6_cfetp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_rx3vp"]
 
 [sub_resource type="Resource" id="Resource_fe1ji"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_x54v3")
 nom = "Manfretti's Ghost"
 nom_inconnu = "Manfretti's Ghost"
-description = "Import Wizardry V : PV 12d3+48 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque(s).
+description = "Import Wizardry V : PV 12d3+48 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
 MagicResist du fichier : 90/90 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Manfretti's Ghost."
 icon = ExtResource("3_f3ekj")

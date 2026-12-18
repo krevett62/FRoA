@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d60un"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lgd2k"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1i5ya"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_camdk"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Ogre_Lord.png" id="6_camdk"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_m6jl5"]
 
 [sub_resource type="Resource" id="Resource_jsbyl"]
@@ -58,7 +58,7 @@ basic_attack = true
 script = ExtResource("5_1i5ya")
 nom = "The Mighty Yog"
 nom_inconnu = "The Mighty Yog"
-description = "Import Wizardry V : PV 12d2+124 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+description = "Import Wizardry V : PV 12d2+124 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
 MagicResist du fichier : 25/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Mighty Yog.
 On hit, chance for:paralyze"

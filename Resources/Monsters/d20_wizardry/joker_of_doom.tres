@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6fbuj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mx1a2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1iqvp"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_dc67e"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Clown.png" id="6_dc67e"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_qaeed"]
 
 [sub_resource type="Resource" id="Resource_uihr8"]
@@ -26,7 +26,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_bw2a0")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -47,7 +47,7 @@ basic_attack = true
 script = ExtResource("5_1iqvp")
 nom = "Joker of Doom"
 nom_inconnu = "Strange Clown"
-description = "Import Wizardry V : PV 8d5+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaque(s).
+description = "Import Wizardry V : PV 8d5+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
 MagicResist du fichier : 30/40 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Strange Clown.
 On hit, chance for:poison, instant death"

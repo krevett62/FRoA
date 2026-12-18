@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_c85nw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mr3q5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_7y3kr"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_wbyup"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Phoenix.png" id="6_wbyup"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_kqafs"]
 
 [sub_resource type="Resource" id="Resource_cqcym"]
@@ -54,8 +54,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_diy8x"]
 script = ExtResource("1_b3vd0")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -68,7 +68,7 @@ no_attack = true
 script = ExtResource("5_7y3kr")
 nom = "Phoenix"
 nom_inconnu = "Bird of Flames"
-description = "Import Wizardry V : PV 16d3+106 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+description = "Import Wizardry V : PV 16d3+106 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
 MagicResist du fichier : 75/85 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Bird of Flames.
 Breath attack(60%, Fire) Regen 10hp per round"

@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_m1rb5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_ssf4u"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_2hsvi"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_3550a"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Raver_Lord.png" id="8_3550a"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_jnlnh"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="100_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="101_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="102_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="103_burning_hands"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="104_catapult"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="105_protection_from_poison"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="106_ray_of_enfeeblement"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="107_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="108_call_lightning"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="109_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="110_dispel_magic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="111_fire_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="112_greater_invisibility"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="113_ice_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="114_maelstrom"]
 
 [sub_resource type="Resource" id="Resource_65pxu"]
 script = ExtResource("2_6r5oa")
@@ -33,7 +48,7 @@ basic_attack = true
 script = ExtResource("7_2hsvi")
 nom = "Royal Lord"
 nom_inconnu = "Regal Figure"
-description = "Import Wizardry V : PV 10d3+16 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 10d3+16 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Regal Figure.
 Spells(70%):C5"
@@ -50,6 +65,42 @@ pv_max = 36
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d8+2"
-"capacites_innées" = Array[ExtResource("1_u0qrn")]([SubResource("Resource_fmloi"), ExtResource("3_k82nq"), ExtResource("4_b1tfe")])
+"capacites_innées" = Array[ExtResource("1_u0qrn")]([SubResource("Resource_fmloi"), ExtResource("3_k82nq"), ExtResource("4_b1tfe"), ExtResource("100_thunderclap"), ExtResource("101_vicious_mockery"), ExtResource("102_bless"), ExtResource("103_burning_hands"), ExtResource("104_catapult"), ExtResource("105_protection_from_poison"), ExtResource("106_ray_of_enfeeblement"), ExtResource("107_scorching_ray"), ExtResource("108_call_lightning"), ExtResource("109_crusader_s_mantle"), ExtResource("110_dispel_magic"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"bless": 1,
+"burning_hands": 1,
+"catapult": 1,
+"protection_from_poison": 1,
+"ray_of_enfeeblement": 1,
+"scorching_ray": 1,
+"call_lightning": 1,
+"crusader_s_mantle": 1,
+"dispel_magic": 1,
+"fire_shield": 1,
+"greater_invisibility": 1,
+"ice_storm": 1,
+"maelstrom": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"thunderclap": 4,
+"vicious_mockery": 4,
+"bless": 6,
+"burning_hands": 6,
+"catapult": 6,
+"protection_from_poison": 6,
+"ray_of_enfeeblement": 6,
+"scorching_ray": 6,
+"call_lightning": 6,
+"crusader_s_mantle": 6,
+"dispel_magic": 6,
+"fire_shield": 6,
+"greater_invisibility": 6,
+"ice_storm": 6,
+"maelstrom": 6
+}
 xp_donnee = 2128
-ai_bit = 70
+ai_bit = 100

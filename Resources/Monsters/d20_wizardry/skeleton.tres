@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_io1hj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_a8xdw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mbonh"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_er5vp"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Skeleton.png" id="6_er5vp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_yek14"]
 
 [sub_resource type="Resource" id="Resource_t75d2"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_mbonh")
 nom = "Skeleton"
 nom_inconnu = "Skeleton"
-description = "Import Wizardry V : PV 2d6+6 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 2 attaque(s).
+description = "Import Wizardry V : PV 2d6+6 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 2 attaques.
 MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Skeleton."
 icon = ExtResource("3_io1hj")

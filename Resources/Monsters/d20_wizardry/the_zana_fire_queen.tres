@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_3w2u0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_uvuup"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ouqkm"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_ammsj"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Fire_Giant.png" id="8_ammsj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_d5e3h"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="102_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="103_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="104_burning_hands"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="105_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="106_flaming_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="107_heat_metal"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="108_haste"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="109_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hypnotic_pattern.tres" id="110_hypnotic_pattern"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="111_evard_s_black_tentacles"]
 
 [sub_resource type="Resource" id="Resource_xebjj"]
 script = ExtResource("2_op4sp")
@@ -56,8 +68,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_n0a1e"]
 script = ExtResource("1_14d30")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -70,7 +82,7 @@ no_attack = true
 script = ExtResource("7_ouqkm")
 nom = "The Zana Fire Queen"
 nom_inconnu = "The Zana Fire Queen"
-description = "Import Wizardry V : PV 16d2+97 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaque(s).
+description = "Import Wizardry V : PV 16d2+97 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
 MagicResist du fichier : 65/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : The Zana Fire Queen.
 Spells(35%):M4
@@ -89,6 +101,36 @@ pv_max = 121
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d8+12"
-"capacites_innées" = Array[ExtResource("1_14d30")]([SubResource("Resource_pk3ts"), SubResource("Resource_nemu4"), ExtResource("3_4em11"), ExtResource("4_qxebf"), SubResource("Resource_n0a1e")])
+"capacites_innées" = Array[ExtResource("1_14d30")]([SubResource("Resource_pk3ts"), SubResource("Resource_nemu4"), ExtResource("3_4em11"), ExtResource("4_qxebf"), SubResource("Resource_n0a1e"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_bane"), ExtResource("103_bless"), ExtResource("104_burning_hands"), ExtResource("105_flame_blade"), ExtResource("106_flaming_sphere"), ExtResource("107_heat_metal"), ExtResource("108_haste"), ExtResource("109_hunger_of_hadar"), ExtResource("110_hypnotic_pattern"), ExtResource("111_evard_s_black_tentacles")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"bane": 1,
+"bless": 1,
+"burning_hands": 1,
+"flame_blade": 1,
+"flaming_sphere": 1,
+"heat_metal": 1,
+"haste": 1,
+"hunger_of_hadar": 1,
+"hypnotic_pattern": 1,
+"evard_s_black_tentacles": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"eldritch_blast": 4,
+"fire_bolt": 4,
+"bane": 6,
+"bless": 6,
+"burning_hands": 6,
+"flame_blade": 6,
+"flaming_sphere": 6,
+"heat_metal": 6,
+"haste": 6,
+"hunger_of_hadar": 6,
+"hypnotic_pattern": 6,
+"evard_s_black_tentacles": 6
+}
 xp_donnee = 38930
-ai_bit = 70
+ai_bit = 75

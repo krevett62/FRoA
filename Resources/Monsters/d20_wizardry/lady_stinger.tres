@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ai3ge"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1di4n"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_idwg7"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_ehv63"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Huge_Spider.png" id="6_ehv63"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mwfap"]
 
 [sub_resource type="Resource" id="Resource_oew80"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_idwg7")
 nom = "Lady Stinger"
 nom_inconnu = "Creeping Thing"
-description = "Import Wizardry V : PV 1d2+1 (fidèle), AC 12 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque(s).
+description = "Import Wizardry V : PV 1d2+1 (fidèle), AC 12 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Creeping Thing."
 icon = ExtResource("3_ai3ge")

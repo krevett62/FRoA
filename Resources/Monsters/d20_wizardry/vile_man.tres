@@ -7,8 +7,23 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_80p7b"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_o5vt2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_lwnl5"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_7hj1l"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lifestealer.png" id="8_7hj1l"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_n8u7i"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hellish_rebuke.tres" id="102_hellish_rebuke"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="103_heroism"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="104_hex"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="105_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_blade.tres" id="106_flame_blade"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="107_flaming_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tidal_wave.tres" id="108_tidal_wave"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="109_vampiric_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wind_wall.tres" id="110_wind_wall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
 
 [sub_resource type="Resource" id="Resource_bq7ht"]
 script = ExtResource("2_dj60f")
@@ -71,7 +86,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_lwnl5")
 nom = "Vile Man"
 nom_inconnu = "Demonic Figure"
-description = "Import Wizardry V : PV 8d4+43 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d4+43 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Demonic Figure.
 On hit, chance for:level drain(2), paralyze
@@ -91,6 +106,42 @@ pv_max = 63
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d5+0"
-"capacites_innées" = Array[ExtResource("1_dog7i")]([SubResource("Resource_rhme6"), ExtResource("3_lamyl"), ExtResource("4_dtkw6"), SubResource("Resource_ym6xp")])
+"capacites_innées" = Array[ExtResource("1_dog7i")]([SubResource("Resource_rhme6"), ExtResource("3_lamyl"), ExtResource("4_dtkw6"), SubResource("Resource_ym6xp"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_hellish_rebuke"), ExtResource("103_heroism"), ExtResource("104_hex"), ExtResource("105_enthrall"), ExtResource("106_flame_blade"), ExtResource("107_flaming_sphere"), ExtResource("108_tidal_wave"), ExtResource("109_vampiric_touch"), ExtResource("110_wind_wall"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster")])
+usages_max_capacites = {
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"hellish_rebuke": 1,
+"heroism": 1,
+"hex": 1,
+"enthrall": 1,
+"flame_blade": 1,
+"flaming_sphere": 1,
+"tidal_wave": 1,
+"vampiric_touch": 1,
+"wind_wall": 1,
+"dimension_door": 1,
+"dominate_beast": 1,
+"evard_s_black_tentacles": 1,
+"hold_monster": 1
+}
+cout_capacites = {
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"chill_touch": 4,
+"create_bonfire": 4,
+"hellish_rebuke": 6,
+"heroism": 6,
+"hex": 6,
+"enthrall": 6,
+"flame_blade": 6,
+"flaming_sphere": 6,
+"tidal_wave": 6,
+"vampiric_touch": 6,
+"wind_wall": 6,
+"dimension_door": 6,
+"dominate_beast": 6,
+"evard_s_black_tentacles": 6,
+"hold_monster": 6
+}
 xp_donnee = 16814
 ai_bit = 75

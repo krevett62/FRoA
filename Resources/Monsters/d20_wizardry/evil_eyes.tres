@@ -9,8 +9,25 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_fnqfy"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_tuduw"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_ogixt"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_tws2q"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Lifestealer.png" id="10_tws2q"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_fijt4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="102_magic_missile"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="103_ray_of_sickness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="104_searing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="105_branding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="106_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloud_of_daggers.tres" id="107_cloud_of_daggers"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="108_hunger_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hypnotic_pattern.tres" id="109_hypnotic_pattern"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="110_lightning_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_faithful_hound.tres" id="111_mordenkainen_s_faithful_hound"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="112_phantasmal_killer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="113_staggering_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="114_banishing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="115_bigby_s_hand"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="116_cloudkill"]
 
 [sub_resource type="Resource" id="Resource_0s7wy"]
 script = ExtResource("2_nchda")
@@ -39,8 +56,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_t16d8"]
 script = ExtResource("1_4rjxq")
-nom = "Breath (Earth/Stone)"
-description = "Souffle de Earth/Stone.
+nom = "Souffle (terre et pierre)"
+description = "Souffle de terre et pierre.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -53,7 +70,7 @@ no_attack = true
 script = ExtResource("9_ogixt")
 nom = "Evil Eyes"
 nom_inconnu = "Evil Eyes"
-description = "Import Wizardry V : PV 10d2+45 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 10d2+45 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Evil Eyes.
 Spells(75%):M6/C6
@@ -72,6 +89,50 @@ pv_max = 60
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d6+2"
-"capacites_innées" = Array[ExtResource("1_4rjxq")]([SubResource("Resource_dk7ec"), ExtResource("3_byi2a"), ExtResource("4_eqd6t"), ExtResource("5_s7vo5"), ExtResource("6_ftjkw"), SubResource("Resource_t16d8")])
+"capacites_innées" = Array[ExtResource("1_4rjxq")]([SubResource("Resource_dk7ec"), ExtResource("3_byi2a"), ExtResource("4_eqd6t"), ExtResource("5_s7vo5"), ExtResource("6_ftjkw"), SubResource("Resource_t16d8"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_magic_missile"), ExtResource("103_ray_of_sickness"), ExtResource("104_searing_smite"), ExtResource("105_branding_smite"), ExtResource("106_calm_emotions"), ExtResource("107_cloud_of_daggers"), ExtResource("108_hunger_of_hadar"), ExtResource("109_hypnotic_pattern"), ExtResource("110_lightning_arrow"), ExtResource("111_mordenkainen_s_faithful_hound"), ExtResource("112_phantasmal_killer"), ExtResource("113_staggering_smite"), ExtResource("114_banishing_smite"), ExtResource("115_bigby_s_hand"), ExtResource("116_cloudkill")])
+usages_max_capacites = {
+"blade_barrier": 1,
+"chain_lightning": 1,
+"circle_of_death": 1,
+"disintegrate": 1,
+"magic_missile": 1,
+"ray_of_sickness": 1,
+"searing_smite": 1,
+"branding_smite": 1,
+"calm_emotions": 1,
+"cloud_of_daggers": 1,
+"hunger_of_hadar": 1,
+"hypnotic_pattern": 1,
+"lightning_arrow": 1,
+"mordenkainen_s_faithful_hound": 1,
+"phantasmal_killer": 1,
+"staggering_smite": 1,
+"banishing_smite": 1,
+"bigby_s_hand": 1,
+"cloudkill": 1
+}
+cout_capacites = {
+"blade_barrier": 6,
+"chain_lightning": 6,
+"circle_of_death": 6,
+"disintegrate": 6,
+"chill_touch": 4,
+"create_bonfire": 4,
+"magic_missile": 6,
+"ray_of_sickness": 6,
+"searing_smite": 6,
+"branding_smite": 6,
+"calm_emotions": 6,
+"cloud_of_daggers": 6,
+"hunger_of_hadar": 6,
+"hypnotic_pattern": 6,
+"lightning_arrow": 6,
+"mordenkainen_s_faithful_hound": 6,
+"phantasmal_killer": 6,
+"staggering_smite": 6,
+"banishing_smite": 6,
+"bigby_s_hand": 6,
+"cloudkill": 6
+}
 xp_donnee = 15086
 ai_bit = 75

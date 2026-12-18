@@ -54,8 +54,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_rw8sy"]
 script = ExtResource("1_r7qo8")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -68,7 +68,7 @@ no_attack = true
 script = ExtResource("5_oyt6i")
 nom = "Wyvern"
 nom_inconnu = "Dragon"
-description = "Import Wizardry V : PV 8d4+24 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d4+24 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Dragon.
 Breath attack(60%, Fire)"

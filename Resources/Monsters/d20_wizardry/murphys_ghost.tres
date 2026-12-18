@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_weroe")
 nom = "Murphy's Ghost"
 nom_inconnu = "Murphy's Ghost"
-description = "Import Wizardry V : PV 6d6+48 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 6d6+48 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 90/90 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Murphy's Ghost."
 icon = ExtResource("3_0g86h")

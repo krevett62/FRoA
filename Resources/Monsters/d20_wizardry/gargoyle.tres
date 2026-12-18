@@ -42,7 +42,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_li5y2")
 nom = "Gargoyle"
 nom_inconnu = "Small Figure"
-description = "Import Wizardry V : PV 5d2+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 2 attaque(s).
+description = "Import Wizardry V : PV 5d2+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Small Figure.
 Can call for help(30%)"

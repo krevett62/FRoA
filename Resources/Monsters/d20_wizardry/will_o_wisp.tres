@@ -52,7 +52,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("5_bhqb6")
 nom = "Will O' Wisp"
 nom_inconnu = "Blue Glow"
-description = "Import Wizardry V : PV 9d2+27 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque(s).
+description = "Import Wizardry V : PV 9d2+27 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
 MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Blue Glow.
 Regen 2hp per round"

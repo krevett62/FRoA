@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_5mrqq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_rqv5d"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ncbmx"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_30ifh"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Orc.png" id="6_30ifh"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_125b5"]
 
 [sub_resource type="Resource" id="Resource_mxf82"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_ncbmx")
 nom = "Troglodyte"
 nom_inconnu = "Caveman"
-description = "Import Wizardry V : PV 8d5+20 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +5, 2 attaque(s).
+description = "Import Wizardry V : PV 8d5+20 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Caveman."
 icon = ExtResource("3_5mrqq")

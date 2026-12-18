@@ -39,7 +39,7 @@ basic_attack = true
 script = ExtResource("5_kviqx")
 nom = "Giant Spider"
 nom_inconnu = "Large Arachnoid"
-description = "Import Wizardry V : PV 6d5+15 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 6d5+15 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Large Arachnoid.
 On hit, chance for:paralyze"

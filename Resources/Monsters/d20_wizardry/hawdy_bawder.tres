@@ -9,8 +9,16 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_fqukq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_goitc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_s6whq"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="10_pmit5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl7_Mage.png" id="10_pmit5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_fohw7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="100_thunderclap"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="101_vicious_mockery"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="102_arms_of_hadar"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="103_bane"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="104_bless"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
 
 [sub_resource type="Resource" id="Resource_qdb65"]
 script = ExtResource("2_folkq")
@@ -54,7 +62,7 @@ basic_attack = true
 script = ExtResource("9_s6whq")
 nom = "Hawdy Bawder"
 nom_inconnu = "Lazy Fellow"
-description = "Import Wizardry V : PV 10d2+30 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +6, 2 attaque(s).
+description = "Import Wizardry V : PV 10d2+30 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
 MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Lazy Fellow.
 Spells(75%):M3/C3"
@@ -73,6 +81,32 @@ pv_max = 45
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d4+0"
-"capacites_innées" = Array[ExtResource("1_43y1b")]([SubResource("Resource_033ix"), SubResource("Resource_yved8"), ExtResource("3_n4ps6"), ExtResource("4_dwsmr"), ExtResource("5_055ft"), ExtResource("6_hof67")])
+"capacites_innées" = Array[ExtResource("1_43y1b")]([SubResource("Resource_033ix"), SubResource("Resource_yved8"), ExtResource("3_n4ps6"), ExtResource("4_dwsmr"), ExtResource("5_055ft"), ExtResource("6_hof67"), ExtResource("100_thunderclap"), ExtResource("101_vicious_mockery"), ExtResource("102_arms_of_hadar"), ExtResource("103_bane"), ExtResource("104_bless"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image")])
+usages_max_capacites = {
+"aura_of_vitality": 1,
+"blinding_smite": 1,
+"call_lightning": 1,
+"crusader_s_mantle": 1,
+"arms_of_hadar": 1,
+"bane": 1,
+"bless": 1,
+"maximilian_s_earthen_grasp": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1
+}
+cout_capacites = {
+"aura_of_vitality": 6,
+"blinding_smite": 6,
+"call_lightning": 6,
+"crusader_s_mantle": 6,
+"thunderclap": 4,
+"vicious_mockery": 4,
+"arms_of_hadar": 6,
+"bane": 6,
+"bless": 6,
+"maximilian_s_earthen_grasp": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6
+}
 xp_donnee = 2032
 ai_bit = 75

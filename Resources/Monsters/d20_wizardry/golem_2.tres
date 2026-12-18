@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_e5h50"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s5m07"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mwnqg"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_og6cy"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Gargoyle.png" id="6_og6cy"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_noqag"]
 
 [sub_resource type="Resource" id="Resource_85304"]
@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_mwnqg")
 nom = "Golem"
 nom_inconnu = "Golem"
-description = "Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque(s).
+description = "Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
 MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Golem."
 icon = ExtResource("3_e5h50")

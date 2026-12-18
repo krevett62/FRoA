@@ -7,8 +7,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_qrjli"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_y5kp6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_64g3o"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_en5qe"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Efreeti.png" id="8_en5qe"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_por1o"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="100_ray_of_frost"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="101_sacred_flame"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/witch_bolt.tres" id="102_witch_bolt"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="103_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="104_animal_friendship"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="105_blur"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="106_branding_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="107_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="108_dispel_magic"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="109_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="110_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="111_confusion"]
 
 [sub_resource type="Resource" id="Resource_asnws"]
 script = ExtResource("2_5piok")
@@ -56,8 +68,8 @@ categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_0htks"]
 script = ExtResource("1_e476f")
-nom = "Breath (Fire)"
-description = "Souffle de Fire.
+nom = "Souffle (feu)"
+description = "Souffle de feu.
 (import Wizardry : les dégâts du souffle ne sont pas dans le fichier, on reprend ceux de l'attaque)"
 categorie = "Compétence"
 cost = 4
@@ -70,7 +82,7 @@ no_attack = true
 script = ExtResource("7_64g3o")
 nom = "Efreeti"
 nom_inconnu = "Fiery Entity"
-description = "Import Wizardry V : PV 13d3+22 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaque(s).
+description = "Import Wizardry V : PV 13d3+22 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
 MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Fiery Entity.
 Spells(75%):M4 Can call for help(35%)
@@ -89,6 +101,36 @@ pv_max = 48
 bonus_attaque = 7
 nb_attaques = 3
 degats = "2d8+0"
-"capacites_innées" = Array[ExtResource("1_e476f")]([SubResource("Resource_47eyc"), SubResource("Resource_nakfv"), ExtResource("3_hp3di"), ExtResource("4_3spuj"), SubResource("Resource_0htks")])
+"capacites_innées" = Array[ExtResource("1_e476f")]([SubResource("Resource_47eyc"), SubResource("Resource_nakfv"), ExtResource("3_hp3di"), ExtResource("4_3spuj"), SubResource("Resource_0htks"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_witch_bolt"), ExtResource("103_wrathful_smite"), ExtResource("104_animal_friendship"), ExtResource("105_blur"), ExtResource("106_branding_smite"), ExtResource("107_calm_emotions"), ExtResource("108_dispel_magic"), ExtResource("109_erupting_earth"), ExtResource("110_fear"), ExtResource("111_confusion")])
+usages_max_capacites = {
+"blight": 1,
+"control_water": 1,
+"witch_bolt": 1,
+"wrathful_smite": 1,
+"animal_friendship": 1,
+"blur": 1,
+"branding_smite": 1,
+"calm_emotions": 1,
+"dispel_magic": 1,
+"erupting_earth": 1,
+"fear": 1,
+"confusion": 1
+}
+cout_capacites = {
+"blight": 6,
+"control_water": 6,
+"ray_of_frost": 4,
+"sacred_flame": 4,
+"witch_bolt": 6,
+"wrathful_smite": 6,
+"animal_friendship": 6,
+"blur": 6,
+"branding_smite": 6,
+"calm_emotions": 6,
+"dispel_magic": 6,
+"erupting_earth": 6,
+"fear": 6,
+"confusion": 6
+}
 xp_donnee = 13134
 ai_bit = 75

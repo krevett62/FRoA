@@ -7,8 +7,32 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_10bqr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_aduhj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_11cdj"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_uf4tb"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Bishop.png" id="8_uf4tb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ywwfx"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="100_magic_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="101_poison_spray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="102_ray_of_sickness"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="103_searing_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="104_shield"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prayer_of_healing.tres" id="105_prayer_of_healing"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="106_protection_from_poison"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="107_ray_of_enfeeblement"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="108_erupting_earth"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="109_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="110_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="111_phantasmal_killer"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="112_staggering_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="113_stoneskin"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="114_bigby_s_hand"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="115_cloudkill"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="116_cone_of_cold"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="117_chain_lightning"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/circle_of_death.tres" id="118_circle_of_death"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="119_disintegrate"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="120_delayed_blast_fireball"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="121_finger_of_death"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="122_fire_storm"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tsunami.tres" id="123_tsunami"]
 
 [sub_resource type="Resource" id="Resource_ky6hu"]
 script = ExtResource("2_wipao")
@@ -20,7 +44,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_wipao")
 type = 7
 formule = "0"
-chance = 5
+chance = 1
 statut_inflige = "dead"
 categories_dispel = PackedStringArray()
 
@@ -62,7 +86,7 @@ statuts_immunises = PackedStringArray()
 script = ExtResource("7_11cdj")
 nom = "G'bli Gedook"
 nom_inconnu = "G'bli Gedook"
-description = "Import Wizardry V : PV 12d1+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaque(s).
+description = "Import Wizardry V : PV 12d1+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
 MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : G'bli Gedook.
 On hit, chance for:instant death
@@ -83,5 +107,60 @@ pv_max = 84
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d8+4"
-"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_7eswl")])
+"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_7eswl"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_ray_of_sickness"), ExtResource("103_searing_smite"), ExtResource("104_shield"), ExtResource("105_prayer_of_healing"), ExtResource("106_protection_from_poison"), ExtResource("107_ray_of_enfeeblement"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_phantasmal_killer"), ExtResource("112_staggering_smite"), ExtResource("113_stoneskin"), ExtResource("114_bigby_s_hand"), ExtResource("115_cloudkill"), ExtResource("116_cone_of_cold"), ExtResource("117_chain_lightning"), ExtResource("118_circle_of_death"), ExtResource("119_disintegrate"), ExtResource("120_delayed_blast_fireball"), ExtResource("121_finger_of_death"), ExtResource("122_fire_storm"), ExtResource("123_tsunami")])
+usages_max_capacites = {
+"abi_dalzim_s_horrid_wilting": 1,
+"earthquake": 1,
+"ray_of_sickness": 1,
+"searing_smite": 1,
+"shield": 1,
+"prayer_of_healing": 1,
+"protection_from_poison": 1,
+"ray_of_enfeeblement": 1,
+"erupting_earth": 1,
+"fear": 1,
+"fireball": 1,
+"phantasmal_killer": 1,
+"staggering_smite": 1,
+"stoneskin": 1,
+"bigby_s_hand": 1,
+"cloudkill": 1,
+"cone_of_cold": 1,
+"chain_lightning": 1,
+"circle_of_death": 1,
+"disintegrate": 1,
+"delayed_blast_fireball": 1,
+"finger_of_death": 1,
+"fire_storm": 1,
+"tsunami": 1
+}
+cout_capacites = {
+"abi_dalzim_s_horrid_wilting": 6,
+"earthquake": 6,
+"magic_stone": 4,
+"poison_spray": 4,
+"ray_of_sickness": 6,
+"searing_smite": 6,
+"shield": 6,
+"prayer_of_healing": 6,
+"protection_from_poison": 6,
+"ray_of_enfeeblement": 6,
+"erupting_earth": 6,
+"fear": 6,
+"fireball": 6,
+"phantasmal_killer": 6,
+"staggering_smite": 6,
+"stoneskin": 6,
+"bigby_s_hand": 6,
+"cloudkill": 6,
+"cone_of_cold": 6,
+"chain_lightning": 6,
+"circle_of_death": 6,
+"disintegrate": 6,
+"delayed_blast_fireball": 6,
+"finger_of_death": 6,
+"fire_storm": 6,
+"tsunami": 6
+}
 xp_donnee = 19104
+ai_bit = 100

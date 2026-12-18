@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_i0wwu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4a6c3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tpe7t"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_sre3d"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Shade.png" id="6_sre3d"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_fwp8x"]
 
 [sub_resource type="Resource" id="Resource_o2ys5"]
@@ -43,7 +43,7 @@ basic_attack = true
 script = ExtResource("5_tpe7t")
 nom = "Awesome Terror"
 nom_inconnu = "Ghostly Figure"
-description = "Import Wizardry V : PV 6d6+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 4 attaque(s).
+description = "Import Wizardry V : PV 6d6+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 4 attaques.
 MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ghostly Figure.
 On hit, chance for:drain devotion"

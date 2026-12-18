@@ -31,7 +31,7 @@ basic_attack = true
 script = ExtResource("5_wxunm")
 nom = "Troll"
 nom_inconnu = "Ugly Humanoid"
-description = "Import Wizardry V : PV 2d2+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque(s).
+description = "Import Wizardry V : PV 2d2+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Ugly Humanoid."
 icon = ExtResource("3_uk7bv")
