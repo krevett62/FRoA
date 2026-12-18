@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_s4c0l"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_ipnqy"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/detect_thoughts.tres" id="9_r0"]
+
+[resource]
+script = ExtResource("2_ipnqy")
+id = "medallion_of_thoughts"
+nom = "Medallion of Thoughts"
+description = "Requires Attunement
+
+The medallion has 3 charges. While wearing it, you can use an action and expend 1 charge to cast the detect thoughts spell (save DC 13) from it. The medallion regains 1d3 expended charges daily at dawn."
+type = 3
+valeur_or = 500
+poids = 0.45
+emplacement = 14
+effet_value = "1d3"
+charges_max = "3"
+daily_recharge = "1d3"
+
+capacites_octroyees = Array[ExtResource("1_s4c0l")]([ExtResource("9_r0")])
+power_use = Array[String](["0"])
+power_charge_cost = Array[String](["1"])

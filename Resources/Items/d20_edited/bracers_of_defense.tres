@@ -16,3 +16,4 @@ poids = 0.0
 emplacement = 7
 effet_value = "0"
 bonus_classe_armure = 2
+stack_with_armor = false
