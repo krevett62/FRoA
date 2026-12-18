@@ -39,3 +39,6 @@ cout_mana = 0
 cible = 1
 effets = Array[ExtResource("1_68osi")]([SubResource("Resource_av0hd")])
 parametres_d100 = SubResource("Resource_djf4f")
+range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 3

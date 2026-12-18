@@ -34,3 +34,6 @@ cout_mana = 0
 cible = 2
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_bfh0g")
+range_squares = 6
+forme_de_zone = 5
+taille_de_zone = 3

@@ -45,3 +45,5 @@ cible_les_morts = true
 soigne_tous_les_statuts = true
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_50oi2")
+range_squares = 8
+cible_plateau = 1

@@ -61,8 +61,9 @@ func _les_fiches() -> Array[Dictionary]:
 
 
 ## ⚠️ LES POUVOIRS QUI APPARTIENNENT À UN OBJET (Dimate, WoodCane…), LUS dans le classeur et JAMAIS
-## recopiés : leur description le dit. L'auteur n'a demandé de régler que les pouvoirs du dossier ;
-## un pouvoir d'objet garde donc les défauts du plateau, et ce test ne doit pas le lui reprocher.
+## recopiés : leur description le dit. ⭐ L'auteur les règle SÉPARÉMENT — chacun recopie les paramètres
+## d'un pouvoir modèle (« monomate = res », « guardrod = sar », « psychowand = canceling »…) — donc ce
+## n'est pas ici qu'on les juge : cet invariant ne parle que des pouvoirs du catalogue de sorts.
 ## Si le classeur n'est pas là, on ne saute personne (mieux vaut un faux rouge qu'un vrai silence).
 func _les_pouvoirs_d_objets() -> Dictionary:
 	var sortie := {}
