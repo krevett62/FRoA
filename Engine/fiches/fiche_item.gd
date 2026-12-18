@@ -195,6 +195,28 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## son libellé le dit déjà (« CA (positif ou négatif selon ton système) »).
 @export var bonus_magie: int = 0
 @export var bonus_mdf: int = 0
+## ⭐⭐ L'INITIATIVE (d20) : ce que la pièce ajoute à l'ordre du combat. Elle se lit par
+## `FicheEntite.get_stat_totale("initiative")`, le même chemin que n'importe quelle statistique —
+## donc `ReglesD20.jet_initiative` comme la fiche du personnage la voient d'un seul coup.
+## Sert aux objets de 5e qui donnent « l'avantage au jet d'initiative » : faute d'un champ
+## d'avantage, on écrit le +2 que l'auteur a décidé pour tout « advantage on X » (19 déc. 2026).
+@export var bonus_initiative: int = 0
+## ⭐⭐ LES ONZE COMPÉTENCES de GameConstants.COMPETENCES, exactement comme les caractéristiques :
+## la base vit sur la fiche du personnage, la pièce ajoute ici. Un objet de 5e qui donne « l'avantage
+## à un test de Perception » écrit donc `bonus_perception = 2` (voir bonus_initiative pour le +2).
+## ⚠️ Tout passe par FicheEntite.get_bonus_competence — seul point de lecture, celui qui retranche
+## aussi la pénalité d'armure — donc la fouille, les serrures, les pièges et l'IA les voient aussi.
+@export var bonus_crochetage: int = 0
+@export var bonus_desamorcage: int = 0
+@export var bonus_perception: int = 0
+@export var bonus_athletisme: int = 0
+@export var bonus_acrobaties: int = 0
+@export var bonus_discretion: int = 0
+@export var bonus_investigation: int = 0
+@export var bonus_connaissances: int = 0
+@export var bonus_medecine: int = 0
+@export var bonus_survie: int = 0
+@export var bonus_personnalite: int = 0
 ## ⭐ FORME DES DEUX (`bonus_resistances` ET `bonus_reductions`) : `{ GameConstants.TypeDegats: int }`
 ##    • CLÉ — un type de dégâts de l'énuméré, écrit par son NOM dans l'inspecteur (FEU, FROID,
 ##      PERFORANT, NECROTIQUE…). Une seule clé par type qui compte.
@@ -219,6 +241,20 @@ func raison_de_ne_pas_etre_jete() -> String:
 ##
 ## ⚠️ Décochée, elle ne s'AJOUTE plus à ce que les autres donnent : elle PREND la place.
 @export var cumulable: bool = true
+
+## ⭐⭐ CETTE PIÈCE SE POSE-T-ELLE PAR-DESSUS L'ARMURE QU'ON PORTE ? — le pendant, pour un OBJET, du
+## réglage d'EffetCapacite du même nom (demande de l'auteur, 19 déc. 2026 : « pour le bracers of armor
+## on ajoute le bool stack with armor à la ficheItem également (true par défaut pour ne rien casser) »).
+##   • VRAI (le défaut) : la pièce compte comme toutes les autres, armure ou pas — rien de ce qui
+##     existe ne change.
+##   • FAUX : ce qu'elle donne à la DÉFENSE (`bonus_classe_armure` — la CA du d20, la Défense du d100)
+##     ne compte QUE si le porteur ne porte aucune AUTRE pièce donnant une défense. C'est le
+##     « bracers of defense » de 5e : +2 de CA à qui n'a pas d'armure, rien à qui en porte une.
+## ⚠️ La pièce ne se compte JAMAIS elle-même comme armure (FicheEntite.porte_une_armure sait l'ignorer) :
+## un objet qui refuse l'armure n'est pas son propre obstacle, il ne s'annule pas tout seul.
+## ⚠️ Seules les deux valeurs qui SONT une défense sont concernées : un « +2 en Force » n'a rien à voir
+## avec l'armure qu'on porte.
+@export var stack_with_armor: bool = true
 
 # --- LIEN AVEC TES CAPACITÉS ---
 @export_group("Capacités liées")

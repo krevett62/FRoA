@@ -1949,7 +1949,22 @@ const EQUIPEMENT_STATS: Array = [
 	["VOL", "volonte", "bonus_volonte"],
 	["RM", "mr", "bonus_mr"],
 	["RM états", "statuts_resistance", "bonus_statuts_resistance"],
-	["DIS", "dissimulation", "bonus_dissimulation"]
+	["DIS", "dissimulation", "bonus_dissimulation"],
+	# ⭐ L'INITIATIVE ET LES ONZE COMPÉTENCES (19 déc. 2026) : elles s'affichent comme le reste dans
+	# l'aperçu d'équipement. Leur libellé vient du CATALOGUE des compétences (voir _libelle_equipement,
+	# qui interroge GameConstants) : « Crochetage / Désamorçage », « Perception »…
+	["Init", "initiative", "bonus_initiative"],
+	["", "crochetage", "bonus_crochetage"],
+	["", "desamorcage", "bonus_desamorcage"],
+	["", "perception", "bonus_perception"],
+	["", "athletisme", "bonus_athletisme"],
+	["", "acrobaties", "bonus_acrobaties"],
+	["", "discretion", "bonus_discretion"],
+	["", "investigation", "bonus_investigation"],
+	["", "connaissances", "bonus_connaissances"],
+	["", "medecine", "bonus_medecine"],
+	["", "survie", "bonus_survie"],
+	["", "personnalite", "bonus_personnalite"]
 ]
 
 
@@ -2018,12 +2033,18 @@ func get_apercu_equipement(item: FicheItem) -> Array[Dictionary]:
 ## Le libellé d'une ligne d'aperçu : les deux statistiques que les DEUX systèmes ne nomment pas
 ## pareil viennent de GameConstants (« CA »/« Déf », « Attaque »/« Att » — c'est le même champ
 ## dans les deux cas) ; les autres portent leur abréviation, qui ne change pas d'un jeu à l'autre.
+##
+## ⭐ ET UNE COMPÉTENCE PORTE LE NOM DE SON CATALOGUE (19 déc. 2026) : « Crochetage / Désamorçage »,
+## « Perception », jamais une abréviation écrite ici — le catalogue est la seule source de ces noms,
+## et une compétence ajoutée demain s'affichera toute seule.
 func _libelle_equipement(cle: String) -> String:
 	match cle:
 		"defense":
 			return GameConstants.get_nom_defense()
 		"attaque":
 			return GameConstants.get_nom_attaque()
+	if not GameConstants.get_entree_competence(cle).is_empty():
+		return GameConstants.get_nom_competence(cle)
 	return cle
 
 
@@ -2198,6 +2219,21 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 		"statuts_resistance": return item.bonus_statuts_resistance
 		"dissimulation": return item.bonus_dissimulation
 		"penetration_sorts": return item.bonus_penetration_sorts
+		# ⭐⭐ L'INITIATIVE ET LES ONZE COMPÉTENCES (19 déc. 2026) : elles se lisent exactement comme
+		# les caractéristiques, leur champ de fiche étant la base — c'est ce qui fait qu'un objet
+		# gagné en jeu compte TOUT DE SUITE, dans l'ordre du combat comme dans la fouille.
+		"initiative": return item.bonus_initiative
+		"crochetage": return item.bonus_crochetage
+		"desamorcage": return item.bonus_desamorcage
+		"perception": return item.bonus_perception
+		"athletisme": return item.bonus_athletisme
+		"acrobaties": return item.bonus_acrobaties
+		"discretion": return item.bonus_discretion
+		"investigation": return item.bonus_investigation
+		"connaissances": return item.bonus_connaissances
+		"medecine": return item.bonus_medecine
+		"survie": return item.bonus_survie
+		"personnalite": return item.bonus_personnalite
 	return 0
 
 
@@ -2530,9 +2566,13 @@ func get_part_de_caracteristique_de_sauvegarde(sauvegarde: String) -> int:
 ## plus bas, seul endroit qui s'en sert.
 ##
 ## ⚠️ Ce qui est DANS LE SAC ne compte pas, seul l'équipé — même lecture que get_penalite_armure.
-func porte_une_armure() -> bool:
+##
+## ⭐⭐ `sauf` répond à une autre question : « en porte-t-il une AUTRE que celle-ci ? » C'est celle que
+## se pose un OBJET qui refuse de se poser sur une armure (voir FicheItem.stack_with_armor) : sans
+## cela, ses propres +2 de CA le feraient passer pour une armure et il s'annulerait lui-même.
+func porte_une_armure(sauf: FicheItem = null) -> bool:
 	for objet: FicheItem in equipement.values():
-		if objet != null and objet.bonus_classe_armure > 0:
+		if objet != null and objet != sauf and objet.bonus_classe_armure > 0:
 			return true
 	return false
 
@@ -2687,6 +2727,13 @@ func get_stat_totale(nom_stat: String) -> int:
 	var concurrents: Array[Dictionary] = []
 	for item: FicheItem in equipement.values():
 		if item == null:
+			continue
+		# ⭐⭐ L'ARMURE DÉJÀ PORTÉE, CÔTÉ OBJET (voir FicheItem.stack_with_armor) : une pièce qui refuse
+		# de se poser sur une armure est écartée AVANT la règle de cumul, exactement comme un effet
+		# juste en dessous — même règle, même endroit, et elle ne prend la place de personne.
+		# ⚠️ `porte_une_armure(item)` ignore la pièce elle-même : sinon ses propres +2 de CA la
+		# déclareraient « armure » et elle ne compterait jamais.
+		if not item.stack_with_armor and nom_stat in ["classe_armure", "defense"] and porte_une_armure(item):
 			continue
 		var bonus := _bonus_d_un_objet(item, nom_stat)
 		if bonus == 0:
