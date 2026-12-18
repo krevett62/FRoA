@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_na1dq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_lrb7v"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_f8tta"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Fire_Dragon.png" id="6_od86r"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Firedrake.png" id="6_od86r"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_305ew"]
 
 [sub_resource type="Resource" id="Resource_w84gp"]

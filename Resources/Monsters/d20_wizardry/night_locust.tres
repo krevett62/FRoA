@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_cvyqc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s810x"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1gkv1"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Dragon_Fly.png" id="6_scw17"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Night_Locust.png" id="6_scw17"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_k3epe"]
 
 [sub_resource type="Resource" id="Resource_2slrn"]

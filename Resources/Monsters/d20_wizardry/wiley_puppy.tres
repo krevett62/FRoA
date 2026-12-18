@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_a6ru4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2dfnq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xudkd"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Attack_Dog.png" id="6_v6qv7"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Wiley_Puppy.png" id="6_v6qv7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_7pf2f"]
 
 [sub_resource type="Resource" id="Resource_4l0ds"]
