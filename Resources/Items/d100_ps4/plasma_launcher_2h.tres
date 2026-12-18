@@ -16,3 +16,4 @@ effet_type = 14
 effet_value = "0"
 portee = 3
 bonus_attaque = 105
+range_squares = 12

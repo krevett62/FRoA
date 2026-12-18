@@ -17,3 +17,4 @@ effet_value = "0"
 bonus_classe_armure = 19
 bonus_attaque = 103
 bonus_dexterite = 10
+range_squares = 1

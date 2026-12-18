@@ -15,3 +15,4 @@ classes_autorisees = Array[int]([18])
 effet_type = 13
 effet_value = "0"
 bonus_attaque = 10
+range_squares = 1

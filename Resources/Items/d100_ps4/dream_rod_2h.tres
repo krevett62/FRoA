@@ -25,3 +25,4 @@ capacites_sur_touche = Array[ExtResource("1_qyoo1")]([ExtResource("3_eienv")])
 power_charges = Array[int]([-1])
 power_daily_recharge = Array[String]([""])
 power_break_chance_on_use = Array[int]([0])
+range_squares = 1

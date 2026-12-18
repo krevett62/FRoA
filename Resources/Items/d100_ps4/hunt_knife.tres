@@ -18,3 +18,4 @@ effet_value = "0"
 bonus_attaque = 5
 anim_standard = ExtResource("1_agqms")
 anim_tactical = ExtResource("1_agqms")
+range_squares = 1

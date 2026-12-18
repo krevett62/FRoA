@@ -17,3 +17,4 @@ effet_type = 13
 effet_value = "0"
 bonus_attaque = 53
 capacites_sur_touche = Array[ExtResource("1_ip6sn")]([ExtResource("2_dmj8e")])
+range_squares = 1

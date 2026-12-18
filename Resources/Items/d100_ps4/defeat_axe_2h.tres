@@ -18,3 +18,4 @@ effet_value = "0"
 bonus_classe_armure = 24
 bonus_attaque = 125
 capacites_sur_touche = Array[ExtResource("1_03hlc")]([ExtResource("2_lwf5s")])
+range_squares = 1

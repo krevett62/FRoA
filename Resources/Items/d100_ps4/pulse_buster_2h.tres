@@ -17,3 +17,4 @@ effet_value = "0"
 portee = 3
 attaque_le_groupe = true
 bonus_attaque = 81
+range_squares = 12

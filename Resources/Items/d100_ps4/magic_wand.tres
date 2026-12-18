@@ -16,3 +16,4 @@ effet_value = "0"
 bonus_attaque = 12
 bonus_magie = 4
 bonus_mdf = 1
+range_squares = 1

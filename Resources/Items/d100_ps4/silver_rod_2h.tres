@@ -17,3 +17,4 @@ effet_value = "0"
 bonus_attaque = 18
 bonus_intelligence = 2
 bonus_mental = 1
+range_squares = 1

@@ -16,3 +16,4 @@ effet_type = 13
 effet_value = "0"
 bonus_classe_armure = 8
 bonus_attaque = 46
+range_squares = 1

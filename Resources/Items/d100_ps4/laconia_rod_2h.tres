@@ -22,3 +22,4 @@ capacites_octroyees = Array[ExtResource("1_1youe")]([ExtResource("2_4krlh")])
 power_charges = Array[int]([-1])
 power_daily_recharge = Array[String]([""])
 power_break_chance_on_use = Array[int]([0])
+range_squares = 1

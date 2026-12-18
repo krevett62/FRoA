@@ -22,3 +22,4 @@ bonus_constitution = -5
 bonus_intelligence = -5
 bonus_mental = -5
 capacites_sur_touche = Array[ExtResource("1_7qhp7")]([ExtResource("2_c0riu")])
+range_squares = 1

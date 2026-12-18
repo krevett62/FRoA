@@ -18,4 +18,4 @@ effet_value = "0"
 portee = 3
 bonus_attaque = 44
 capacites_sur_touche = Array[ExtResource("1_fx1wv")]([ExtResource("2_ds10g")])
-range_squares = 8
+range_squares = 12

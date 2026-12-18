@@ -21,3 +21,4 @@ bonus_classe_armure = 30
 bonus_attaque = 135
 bonus_mdf = 15
 capacites_sur_touche = Array[ExtResource("1_hymt1")]([ExtResource("2_ypkp6")])
+range_squares = 1

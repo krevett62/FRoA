@@ -11,6 +11,5 @@ description = "An arcane focus is a special item designed to channel the power o
 type = 6
 valeur_or = 5
 poids = 1.82
-emplacement = 1
 effet_type = 2
 effet_value = "1d4"
