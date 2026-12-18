@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_cap"]
+
+[resource]
+script = ExtResource("1_cap")
+id = "pulse_vulcan_2h"
+nom = "Pulse vulcan (2H)"
+description = "Tir en cône : Pulse vulcan (2H) couvre un cône de 10 cases devant son porteur."
+categorie = "Compétence"
+cost = 4
+systeme = 1
+cout_mana = 0
+cible = 3
+basic_attack = true
+forme_de_zone = 4
+taille_de_zone = 10
+range_squares = 0

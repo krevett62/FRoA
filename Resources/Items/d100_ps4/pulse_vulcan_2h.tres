@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_15yue"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_r233y"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/pulse_vulcan_2h.tres" id="9_pouvoir"]
 
 [resource]
 script = ExtResource("2_r233y")
@@ -17,4 +18,7 @@ effet_value = "0"
 portee = 3
 attaque_le_groupe = true
 bonus_attaque = 56
-range_squares = 12
+range_squares = 0
+
+capacites_octroyees = Array[ExtResource("1_15yue")]([ExtResource("9_pouvoir")])
+power_use = Array[String](["-1"])
