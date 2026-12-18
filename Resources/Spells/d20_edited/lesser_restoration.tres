@@ -19,3 +19,4 @@ cible = 1
 statuts_soignes = PackedStringArray("blind", "disease", "poison", "paralysis")
 portee = 1
 range_squares = 1
+cible_plateau = 1

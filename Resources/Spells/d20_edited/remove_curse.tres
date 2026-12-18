@@ -19,3 +19,4 @@ cible = 1
 statuts_soignes = PackedStringArray("curse")
 portee = 1
 range_squares = 1
+cible_plateau = 1

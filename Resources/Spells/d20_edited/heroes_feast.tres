@@ -26,3 +26,4 @@ no_attack = true
 sort_de_camp = true
 
 range_squares = 3
+cible_plateau = 1

@@ -159,8 +159,36 @@ func est_soin(cap: FicheCapacite) -> bool:
 	return contient_un_effet(cap, GameConstants.Effect.HEAL)
 
 
+## ⭐⭐⭐ UNE PROTECTION EST UN RENFORT (18 déc. 2026, retour de l'auteur devant un Cacodaemon dont
+## « Healing Word », « Heroism » et « Mass Healing Word » ne partaient pas).
+##
+## « Heroism » ne porte ni dégât, ni soin, ni hausse de statistique : son effet est une IMMUNITÉ — le
+## classeur a quatre façons de protéger (un type de dégâts, un état, une capacité, un niveau de sort),
+## et aucune n'était reconnue comme un renfort. La créature la gardait donc pour toujours, et le journal
+## la comptait parmi les pouvoirs impossibles.
+##
+## ⚠️ LA LISTE EST ÉCRITE ICI, ET ELLE EST COURTE À DESSEIN : on n'ajoute que les PROTECTIONS. Un pouvoir
+## qui se contente de POSER un état (« Lumière », « Détection ») reste en dehors, sinon une créature
+## passerait ses tours à s'éclairer — la règle du projet est qu'une porte qui répond « oui » à tort fait
+## perdre un tour.
+const PROTECTIONS: Array[int] = [
+	GameConstants.Effect.IMMUNITE_TYPE_DEGATS,
+	GameConstants.Effect.IMMUNITE_STATUTS,
+	GameConstants.Effect.IMMUNITE_CAPACITE,
+	GameConstants.Effect.IMMUNITE_SORT_NIVEAU,
+]
+
 func est_renfort(cap: FicheCapacite) -> bool:
-	return contient_un_effet(cap, GameConstants.Effect.BOOST)
+	if contient_un_effet(cap, GameConstants.Effect.BOOST):
+		return true
+	if cap == null:
+		return false
+	for liste in [cap.effets, cap.effets_hit, cap.effets_miss]:
+		for element in liste:
+			var effet: EffetCapacite = element
+			if effet != null and effet.type in PROTECTIONS:
+				return true
+	return false
 
 
 ## ⭐⭐⭐ CE POUVOIR EST-IL BIENVEILLANT — ce qu'une créature peut se lancer À ELLE-MÊME (16 déc. 2026) ?

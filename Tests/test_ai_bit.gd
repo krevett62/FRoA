@@ -191,6 +191,23 @@ func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
 		"…sans rien écarter : il ÉTAIT lançable, le sort ne l'a pas choisi"
 	)
 
+	# ⭐⭐⭐ UNE PROTECTION EST UN RENFORT (18 déc. 2026, retour de l'auteur devant un Cacodaemon dont les
+	# sorts bénéfiques ne partaient pas). « Heroism » ne porte ni dégât, ni soin, ni hausse de statistique :
+	# son effet est une IMMUNITÉ. Elle doit compter comme un renfort — la créature se protège — et ne donc
+	# PAS être annoncée comme un pouvoir impossible.
+	var garde := _pouvoir("Garde", GameConstants.Effect.IMMUNITE_STATUTS)
+	garde.cible = GameConstants.Target.SELF
+	garde.effets[0].type_statuts = "fear"
+	_verifier(combat.regles.est_renfort(garde), "une protection compte comme un renfort")
+	_verifier(not combat.regles.est_hostile(garde), "…et elle n'est pas hostile")
+	var protegee := _monstre(0, [garde, _pouvoir("Coup de tête", GameConstants.Effect.DAMAGE)])
+	protegee.capacites_innées[1].basic_attack = true
+	var action_protegee: Dictionary = combat.calculer_action_ia(protegee, GameConstants.Distance.CLOSE)
+	_verifier(
+		not (action_protegee.get("pouvoirs_ecartes", []) as Array).has("Garde"),
+		"…donc elle n'est pas annoncée comme impossible : l'IA sait s'en servir"
+	)
+
 	combat.free()
 	_fin("L'IA dit quels pouvoirs ne peuvent pas partir quand elle frappe faute de mieux")
 

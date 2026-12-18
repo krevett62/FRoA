@@ -29,3 +29,4 @@ effets = Array[ExtResource("1_soc73")]([SubResource("Resource_ziva_immunite_fear
 
 portee = 1
 range_squares = 1
+cible_plateau = 1

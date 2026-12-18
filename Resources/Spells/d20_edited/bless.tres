@@ -29,3 +29,4 @@ effets = Array[ExtResource("1_xxu25")]([SubResource("Resource_uvp3a")])
 no_attack = true
 
 range_squares = 3
+cible_plateau = 4

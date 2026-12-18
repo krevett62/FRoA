@@ -26,3 +26,4 @@ statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 portee = 1
+cible_plateau = 1

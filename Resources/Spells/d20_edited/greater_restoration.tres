@@ -27,3 +27,4 @@ cible = 1
 statuts_soignes = PackedStringArray("charmed", "curse", "disease", "blind", "paralysis", "petrified")
 portee = 1
 range_squares = 1
+cible_plateau = 1

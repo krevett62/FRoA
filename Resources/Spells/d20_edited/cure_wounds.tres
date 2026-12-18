@@ -26,3 +26,4 @@ portee = 1
 effets = Array[ExtResource("1_gbtqh")]([SubResource("Resource_dgcs1")])
 sort_de_camp = true
 range_squares = 1
+cible_plateau = 1

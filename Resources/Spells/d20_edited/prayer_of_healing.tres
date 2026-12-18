@@ -27,3 +27,4 @@ statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 range_squares = 3
+cible_plateau = 1

@@ -25,3 +25,4 @@ cible = 1
 effets = Array[ExtResource("1_fus3w")]([SubResource("Resource_ziva_etat")])
 
 range_squares = 6
+cible_plateau = 1

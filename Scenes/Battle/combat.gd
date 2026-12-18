@@ -816,7 +816,13 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 			var ecartes: Array = action.get("pouvoirs_ecartes", [])
 			if not ecartes.is_empty() and not _pouvoirs_signales.has(monstre.get_instance_id()):
 				_pouvoirs_signales[monstre.get_instance_id()] = true
-				_log("%s : %s ne peu%s pas partir d'ici — il faut viser l'ennemi et être à portée. %s frappe de son attaque de base." % [
+				# ⚠️ LA PHRASE DOIT ÊTRE VRAIE POUR LES DEUX SORTES DE POUVOIRS (18 déc. 2026, retour de
+				# l'auteur devant un Cacodaemon dont les trois sorts BÉNÉFIQUES étaient annoncés comme s'ils
+				# demandaient un ennemi). Un pouvoir manque en effet pour deux raisons opposées : il vise
+				# l'ennemi et n'est pas à portée, OU il soigne/renforce et personne n'en a besoin maintenant.
+				# ⚠️ « Res » (un soin sur soi) est NOMMÉ par `test_ai_bit`, et il doit le rester : la liste
+				# des écartés n'est pas fausse, c'est la raison annoncée qui l'était.
+				_log("%s : %s ne peu%s pas partir d'ici — ni sur un ennemi à portée, ni sur un allié qui en aurait besoin. %s frappe de son attaque de base." % [
 					_nom_colore(monstre), ", ".join(ecartes.map(func(n): return "« %s »" % n)),
 					"t" if ecartes.size() == 1 else "vent", _nom_colore(monstre)
 				], COULEUR_BUFF)
