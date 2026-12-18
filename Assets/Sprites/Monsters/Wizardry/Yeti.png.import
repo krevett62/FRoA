@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4a8tn51257yj"
-path="res://.godot/imported/wiz_yeti.png-92054a1d9e0f65085971c28759b56ee5.ctex"
+path="res://.godot/imported/Yeti.png-2abd13a8c1fb5cd01d1303bdc47cafb7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/generated/wiz_yeti.png"
-dest_files=["res://.godot/imported/wiz_yeti.png-92054a1d9e0f65085971c28759b56ee5.ctex"]
+source_file="res://Assets/Sprites/Monsters/Wizardry/Yeti.png"
+dest_files=["res://.godot/imported/Yeti.png-2abd13a8c1fb5cd01d1303bdc47cafb7.ctex"]
 
 [params]
 

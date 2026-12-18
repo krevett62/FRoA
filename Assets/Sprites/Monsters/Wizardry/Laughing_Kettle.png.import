@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjv0wup7bkcm"
-path="res://.godot/imported/wiz_laughing_kettle.png-31b766b90b0e33f13e15d380b7fe8b98.ctex"
+path="res://.godot/imported/Laughing_Kettle.png-083782478b5b1345e31c0804908ee0e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/generated/wiz_laughing_kettle.png"
-dest_files=["res://.godot/imported/wiz_laughing_kettle.png-31b766b90b0e33f13e15d380b7fe8b98.ctex"]
+source_file="res://Assets/Sprites/Monsters/Wizardry/Laughing_Kettle.png"
+dest_files=["res://.godot/imported/Laughing_Kettle.png-083782478b5b1345e31c0804908ee0e6.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqyiyehr5f8w5"
-path="res://.godot/imported/wiz_arch_fiend.png-5b51a0abbd25835c3a7b77cc1fb5ffe7.ctex"
+path="res://.godot/imported/Arch_Fiend.png-f98d4bf29032298b8507ebc80da3e257.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/generated/wiz_arch_fiend.png"
-dest_files=["res://.godot/imported/wiz_arch_fiend.png-5b51a0abbd25835c3a7b77cc1fb5ffe7.ctex"]
+source_file="res://Assets/Sprites/Monsters/Wizardry/Arch_Fiend.png"
+dest_files=["res://.godot/imported/Arch_Fiend.png-f98d4bf29032298b8507ebc80da3e257.ctex"]
 
 [params]
 

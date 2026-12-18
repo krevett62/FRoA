@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtdntqxra86yq"
-path="res://.godot/imported/wiz_fire_elemental.png-e2e28b4adba7b33077248577f323c7c4.ctex"
+path="res://.godot/imported/Fire_Elemental.png-d5766e069d7c74b468c499adba7021df.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/generated/wiz_fire_elemental.png"
-dest_files=["res://.godot/imported/wiz_fire_elemental.png-e2e28b4adba7b33077248577f323c7c4.ctex"]
+source_file="res://Assets/Sprites/Monsters/Wizardry/Fire_Elemental.png"
+dest_files=["res://.godot/imported/Fire_Elemental.png-d5766e069d7c74b468c499adba7021df.ctex"]
 
 [params]
 
