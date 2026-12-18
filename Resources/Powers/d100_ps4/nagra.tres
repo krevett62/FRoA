@@ -32,3 +32,6 @@ cout_mana = 19
 poids_ia = 5
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_gvl4f")
+range_squares = 10
+forme_de_zone = 2
+taille_de_zone = 5

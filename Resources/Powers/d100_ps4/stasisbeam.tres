@@ -35,3 +35,4 @@ poids_ia = 3
 statut_inflige = "paralysis"
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_8n2cg")
+range_squares = 8

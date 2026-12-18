@@ -43,3 +43,5 @@ effets = Array[ExtResource("1_p0r0o")]([SubResource("Resource_rs86t")])
 statut_soigne = "paralysis"
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_3n7ml")
+range_squares = 6
+cible_plateau = 1

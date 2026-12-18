@@ -31,3 +31,6 @@ systeme = 1
 cout_mana = 0
 poids_ia = 3
 parametres_d100 = SubResource("Resource_y7d4f")
+range_squares = 0
+forme_de_zone = 2
+taille_de_zone = 5

@@ -33,3 +33,4 @@ cout_mana = 0
 cible = 2
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_mektr")
+range_squares = 1

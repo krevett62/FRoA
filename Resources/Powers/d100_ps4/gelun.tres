@@ -30,3 +30,6 @@ cost = 1
 systeme = 1
 poids_ia = 2
 parametres_d100 = SubResource("Resource_hfk07")
+range_squares = 8
+forme_de_zone = 2
+taille_de_zone = 3

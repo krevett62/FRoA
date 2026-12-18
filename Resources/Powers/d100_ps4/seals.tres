@@ -34,3 +34,6 @@ poids_ia = 2
 statut_inflige = "sealed"
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_7f3cy")
+range_squares = 8
+forme_de_zone = 2
+taille_de_zone = 3

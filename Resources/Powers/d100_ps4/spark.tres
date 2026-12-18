@@ -40,3 +40,6 @@ poids_ia = 3
 effets = Array[ExtResource("1_cnqli")]([SubResource("Resource_3sadc")])
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_ef3rf")
+range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 2

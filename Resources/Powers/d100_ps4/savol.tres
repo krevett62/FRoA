@@ -38,3 +38,4 @@ poids_ia = 3
 effets = Array[ExtResource("1_h76kh")]([SubResource("Resource_h8sf4")])
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_yn0lr")
+range_squares = 8

@@ -39,3 +39,4 @@ cible = 2
 effets = Array[ExtResource("1_smwk3")]([SubResource("Resource_r3qwb")])
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_lldfc")
+range_squares = 6

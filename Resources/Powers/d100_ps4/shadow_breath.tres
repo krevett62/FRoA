@@ -31,3 +31,6 @@ cout_mana = 0
 cible = 2
 poids_ia = 3
 parametres_d100 = SubResource("Resource_8tfwy")
+range_squares = 0
+forme_de_zone = 6
+taille_de_zone = 5

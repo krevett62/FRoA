@@ -37,3 +37,5 @@ cible = 1
 cible_les_morts = true
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_r62pn")
+range_squares = 1
+cible_plateau = 1

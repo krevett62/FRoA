@@ -31,3 +31,6 @@ systeme = 1
 cout_mana = 0
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_chbw1")
+range_squares = 0
+forme_de_zone = 2
+taille_de_zone = 5

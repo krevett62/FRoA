@@ -33,3 +33,6 @@ cible = 2
 poids_ia = 2
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_lbyl4")
+range_squares = 0
+forme_de_zone = 6
+taille_de_zone = 5

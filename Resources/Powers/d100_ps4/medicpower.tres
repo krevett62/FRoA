@@ -36,3 +36,6 @@ cible_les_morts = true
 statuts_immunises = PackedStringArray()
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_344wg")
+forme_de_zone = 2
+taille_de_zone = 8
+cible_plateau = 1

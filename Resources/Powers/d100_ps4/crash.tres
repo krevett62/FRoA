@@ -39,3 +39,4 @@ cout_mana = 0
 cible = 2
 effets = Array[ExtResource("1_6egp6")]([SubResource("Resource_sefdp")])
 parametres_d100 = SubResource("Resource_cgl0q")
+range_squares = 6

@@ -32,3 +32,4 @@ sort_de_camp = true
 rituel = true
 teleportation = 2
 parametres_d100 = SubResource("Resource_05ifl")
+cible_plateau = 6

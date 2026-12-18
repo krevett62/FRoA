@@ -31,3 +31,6 @@ cost = 6
 systeme = 1
 cout_mana = 0
 parametres_d100 = SubResource("Resource_syasu")
+range_squares = 8
+forme_de_zone = 2
+taille_de_zone = 3

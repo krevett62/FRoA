@@ -33,3 +33,4 @@ cible = 2
 statut_inflige = "poison"
 statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_muhe4")
+range_squares = 6

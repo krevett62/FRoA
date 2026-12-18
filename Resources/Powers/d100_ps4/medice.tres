@@ -32,3 +32,5 @@ cout_mana = 0
 cible = 1
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_vdyx0")
+range_squares = 8
+cible_plateau = 1

@@ -32,3 +32,6 @@ cout_mana = 0
 cible = 4
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_malrq")
+forme_de_zone = 2
+taille_de_zone = 10
+cible_plateau = 1

@@ -33,3 +33,5 @@ systeme = 1
 cible = 1
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_akn2u")
+range_squares = 6
+cible_plateau = 1

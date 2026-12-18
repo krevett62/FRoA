@@ -39,3 +39,5 @@ anim_tactical = ExtResource("1_k6jd1")
 effet_de_projectile = ExtResource("2_t6o5n")
 projectiles_par_cible = 2
 range_squares = 10
+forme_de_zone = 5
+taille_de_zone = 2

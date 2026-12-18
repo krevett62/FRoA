@@ -35,3 +35,5 @@ parametres_d100 = SubResource("Resource_m2blo")
 effet_visuel = ExtResource("1_owoht")
 anim_tactical = ExtResource("1_owoht")
 range_squares = 3
+forme_de_zone = 5
+taille_de_zone = 2

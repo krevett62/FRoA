@@ -33,3 +33,5 @@ cible = 2
 poids_ia = 3
 parametres_d100 = SubResource("Resource_ov0mw")
 range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 2

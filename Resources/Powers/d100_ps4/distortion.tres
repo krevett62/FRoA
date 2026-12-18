@@ -31,3 +31,6 @@ systeme = 1
 cout_mana = 0
 poids_ia = 3
 parametres_d100 = SubResource("Resource_ijoi2")
+range_squares = 8
+forme_de_zone = 5
+taille_de_zone = 2

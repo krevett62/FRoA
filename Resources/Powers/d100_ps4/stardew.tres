@@ -35,3 +35,5 @@ cible = 4
 statuts_immunises = PackedStringArray()
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_svl7c")
+range_squares = 1
+cible_plateau = 1

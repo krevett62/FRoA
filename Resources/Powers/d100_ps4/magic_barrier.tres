@@ -36,3 +36,4 @@ cible = 6
 parametres_d100 = SubResource("Resource_lpqb0")
 effet_visuel = ExtResource("1_be3vm")
 anim_tactical = ExtResource("1_be3vm")
+cible_plateau = 6
