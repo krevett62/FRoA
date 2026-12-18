@@ -89,6 +89,8 @@ description = "Attaque de mêlée (bonus d'attaque +23, 1d10+10, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_e2oj0")]([SubResource("Resource_l0q3u"), SubResource("Resource_1cvpr"), SubResource("Resource_busof"), SubResource("Resource_1yv31"), SubResource("Resource_sjkdx")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -121,6 +123,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("9_d0m4y")
 nom = "LaLa Moo-Moo"

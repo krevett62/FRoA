@@ -22,6 +22,8 @@ description = "Attaque de mêlée (bonus d'attaque +7, 1d20+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_clj7g")]([SubResource("Resource_7h667")])
 basic_attack = true
 
@@ -50,6 +52,10 @@ cost = 4
 effets_hit = Array[ExtResource("2_clj7g")]([SubResource("Resource_a6j8f"), SubResource("Resource_lvs8v")])
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("5_jqphg")
 nom = "Air Elemental"

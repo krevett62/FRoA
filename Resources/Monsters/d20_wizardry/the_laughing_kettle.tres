@@ -93,6 +93,8 @@ description = "Attaque de mêlée (bonus d'attaque +13, 1d1+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_aoofe"), SubResource("Resource_oylao"), SubResource("Resource_e4vpt"), SubResource("Resource_kg83q"), SubResource("Resource_pv00q"), SubResource("Resource_ihj3p"), SubResource("Resource_b6vt5")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -125,6 +127,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("9_0vp8i")
 nom = "The Laughing Kettle"

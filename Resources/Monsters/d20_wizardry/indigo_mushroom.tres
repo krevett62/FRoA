@@ -38,6 +38,8 @@ description = "Attaque de mêlée (bonus d'attaque +9, 1d2+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_wg8iu")]([SubResource("Resource_wqrkl"), SubResource("Resource_35mnw"), SubResource("Resource_t8iov")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -70,6 +72,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("5_gu7gk")
 nom = "Indigo Mushroom"

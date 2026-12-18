@@ -30,6 +30,8 @@ description = "Attaque de mêlée (bonus d'attaque +5, 1d1+1, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_v5xn6")]([SubResource("Resource_npsfq"), SubResource("Resource_v4mtu")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -62,6 +64,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("5_5y20j")
 nom = "White Mushroom"

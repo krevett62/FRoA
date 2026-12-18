@@ -42,6 +42,8 @@ description = "Attaque de mêlée (bonus d'attaque +6, 2d12+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_wdb3n")]([SubResource("Resource_rlb52")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -65,6 +67,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("7_718lh")
 nom = "The Robuna Ice King"

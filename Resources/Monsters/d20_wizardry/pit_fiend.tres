@@ -39,6 +39,8 @@ description = "Attaque de mêlée (bonus d'attaque +8, 5d8+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_dld3i")])
 basic_attack = true
 
@@ -56,6 +58,8 @@ description = "Attaque de mêlée (bonus d'attaque +8, 7d12+0, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_h68hn")]([SubResource("Resource_lvrsx")])
 basic_attack = true
 

@@ -97,6 +97,24 @@ const DOSSIER_DRAINS: String = "res://Resources/Powers/d20_wizardry"
 ## L'écart de l'échelle d'armure : l'AC du fichier est DESCENDANTE (10 = sans armure).
 const ECART_AC: int = 20
 
+## ⭐⭐ LES PORTÉES, EN DEUX SYSTÈMES (18 déc. 2026, `ReglesTactiques`) : `portee` est la BANDE
+## classique (1 = mêlée, 2 = allonge, 3 = distance) et `range_squares` le nombre de CASES du plateau.
+## ⚠️⚠️ LA VALEUR PAR DÉFAUT DE `portee` DANS UNE FicheCapacite EST 3 (distance) : tout ce qui n'est
+## pas réglé atteint donc n'importe qui en combat classique — c'est ce que portaient les 174 fiches
+## avant ce réglage, par défaut et non par décision. Le fichier Wizardry ne donne QUE des attaques de
+## contact, d'où ces deux constantes, lues du classeur de l'auteur (`d100_ps4`, 56 attaques à 1/1).
+const PORTEE_D_UNE_ATTAQUE: int = 1
+const CASES_D_UNE_ATTAQUE: int = 1
+
+## LE SOUFFLE : un CÔNE partant de la créature, de la taille des ARMES PULSE du projet — c'est le
+## même geste sur le plateau, et l'auteur l'a confirmé en jeu. Il garde la bande « distance » (il
+## atteint qui il veut) mais 0 case de portée : la zone COMMENCE sur le lanceur. La taille 10 est le
+## seul réglage à toucher pour l'allonger ou le raccourcir (les souffles de d100_ps4 vont de 5 à 7).
+const PORTEE_D_UN_SOUFFLE: int = 3
+const CASES_D_UN_SOUFFLE: int = 0
+const FORME_D_UN_SOUFFLE: int = GameConstants.FormeDeZone.CONE
+const TAILLE_D_UN_SOUFFLE: int = 10
+
 ## Combien de sorts on attache par niveau annoncé — « quelques », comme l'auteur l'a demandé.
 const SORTS_PAR_NIVEAU: int = 2
 
@@ -475,6 +493,10 @@ static func _attaques(c: Dictionary, monstre: FicheEntite, notes: PackedStringAr
 		capacite.cost = GameConstants.AbilityCost.ATWILL
 		capacite.cible = GameConstants.Target.ENEMY
 		capacite.basic_attack = true
+		# ⭐ Les portées de l'attaque de contact (voir PORTEE_D_UNE_ATTAQUE) : sans elles, la fiche
+		# garde le défaut « portée 3 » et frappe à distance en combat classique.
+		capacite.portee = PORTEE_D_UNE_ATTAQUE
+		capacite.range_squares = CASES_D_UNE_ATTAQUE
 		capacite.description = "Attaque de mêlée (bonus d'attaque +%d, %s, contondant).\n(import Wizardry : le type de dégâts n'est pas dans le fichier)" % [
 			monstre.bonus_attaque, formule]
 		var effet := EffetCapacite.new()
@@ -792,6 +814,13 @@ static func _souffle(texte: String, c: Dictionary, monstre: FicheEntite,
 	capacite.cost = GameConstants.AbilityCost.ATWILL
 	capacite.cible = GameConstants.Target.ENEMY_GROUP
 	capacite.no_attack = true
+	# ⭐ Le souffle est une ZONE : un cône de TAILLE_D_UN_SOUFFLE cases qui part de la créature, comme
+	# les armes pulse du projet. Sans forme de zone, `range_squares = 0` ne voulait rien dire et le
+	# plateau n'avait rien à dessiner.
+	capacite.portee = PORTEE_D_UN_SOUFFLE
+	capacite.range_squares = CASES_D_UN_SOUFFLE
+	capacite.forme_de_zone = FORME_D_UN_SOUFFLE
+	capacite.taille_de_zone = TAILLE_D_UN_SOUFFLE
 	# ⭐ LES DÉGÂTS : Xd6 quand le souffle ne porte AUCUN état (le feu, le froid, l'air et mort) ; les
 	# dégâts de sa première attaque quand un état est le sujet du souffle (le poison, la terre et pierre,
 	# le sommeil). ⚠️ C'est bien l'ÉTAT qui décide, pas l'élément : « Poison » EST un élément, et il

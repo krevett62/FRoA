@@ -22,6 +22,8 @@ description = "Attaque de mêlée (bonus d'attaque +3, 1d4+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_fx1tf")]([SubResource("Resource_4l0ds")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -45,6 +47,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("5_xudkd")
 nom = "Wiley Puppy"

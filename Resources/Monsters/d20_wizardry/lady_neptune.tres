@@ -39,6 +39,8 @@ description = "Attaque de mêlée (bonus d'attaque +8, 6d8+12, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_qjph4")]([SubResource("Resource_mdvu7")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -62,6 +64,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("7_kfsld")
 nom = "Lady Neptune"

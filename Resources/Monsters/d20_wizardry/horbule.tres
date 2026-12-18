@@ -46,6 +46,8 @@ description = "Attaque de mêlée (bonus d'attaque +3, 2d8+2, contondant).
 categorie = "Compétence"
 cost = 4
 cible = 2
+portee = 1
+range_squares = 1
 effets_hit = Array[ExtResource("2_kso46")]([SubResource("Resource_47tl6"), SubResource("Resource_36rs1"), SubResource("Resource_22uh0"), SubResource("Resource_ge61d")])
 statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
@@ -78,6 +80,10 @@ statuts_soignes = PackedStringArray()
 statuts_immunises = PackedStringArray()
 no_attack = true
 
+portee = 3
+range_squares = 0
+forme_de_zone = 4
+taille_de_zone = 10
 [resource]
 script = ExtResource("5_srqxt")
 nom = "Horbule"
