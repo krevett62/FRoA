@@ -6,8 +6,11 @@
 script = ExtResource("1_config")
 nom_du_jeu = "d20 — DD5"
 mode_montee = 2
-jet_caracteristiques = "1d10e+4"
+methode_caracteristiques = 2
+jet_caracteristiques = "4d6h3"
 dossier_classes = "res://Resources/Classes/d20_custom"
 dossier_races = "res://Resources/Races/d20_custom"
 roster_de_depart = "res://Resources/Characters/Roster_d20"
+dossier_monstres = "res://Resources/Monsters/d20_edited/"
 dossier_rencontres = "res://Resources/Encounters/d20_custom/"
+combat_sur_le_plateau = false
