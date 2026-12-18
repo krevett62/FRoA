@@ -13,6 +13,13 @@ type_degats = 2
 formule = "3d6+5"
 stat_effet = 5
 
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_3mg3b")
+type_degats = 3
+formule = "10d6"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_kfxgr"]
 script = ExtResource("1_v31b3")
 nom = "Slam"
@@ -21,7 +28,7 @@ description = "Melee Weapon Attack: +12 to hit, reach 15 ft., one target. Hit: 1
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_3mg3b")]([SubResource("Resource_av2i0")])
+effets_hit = Array[ExtResource("2_3mg3b")]([SubResource("Resource_av2i0"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
@@ -173,7 +180,7 @@ pv_actuels = 341
 pv_max = 341
 nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
-degats = "3d6+5"
+degats = "3d6+5+10d6"
 "capacites_innées" = Array[ExtResource("1_v31b3")]([SubResource("Resource_kfxgr"), ExtResource("3_36kgi"), SubResource("Resource_bpdhw"), SubResource("Resource_lhpp2"), SubResource("Resource_2frr2"), SubResource("Resource_oe4mi"), SubResource("Resource_rs3ar"), SubResource("Resource_ejd0t"), SubResource("Resource_010uu"), SubResource("Resource_1elcn"), SubResource("Resource_gtw64"), SubResource("Resource_47xf4"), SubResource("Resource_weoxc")])
 cout_capacites = {
 "fireball": 4

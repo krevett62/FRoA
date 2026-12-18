@@ -12,6 +12,13 @@ type_degats = 0
 formule = "1d6+3"
 stat_effet = 5
 
+[sub_resource type="Resource" id="Resource_ziva_element"]
+script = ExtResource("2_ar167")
+type_degats = 10
+formule = "2d6"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_or1th"]
 script = ExtResource("1_r41vv")
 nom = "Claw"
@@ -20,7 +27,7 @@ description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 6 (
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_ar167")]([SubResource("Resource_iqybf")])
+effets_hit = Array[ExtResource("2_ar167")]([SubResource("Resource_iqybf"), SubResource("Resource_ziva_element")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
@@ -113,7 +120,7 @@ pv_actuels = 76
 pv_max = 76
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
-degats = "1d6+3"
+degats = "1d6+3+2d6"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_r41vv")]([SubResource("Resource_or1th"), SubResource("Resource_dtfeg"), SubResource("Resource_qmxlp"), SubResource("Resource_avn5s"), SubResource("Resource_o24p2"), SubResource("Resource_v1e24")])
 goldvalue = "0"

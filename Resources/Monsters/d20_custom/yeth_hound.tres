@@ -12,6 +12,13 @@ type_degats = 1
 formule = "2d6+4"
 stat_effet = 5
 
+[sub_resource type="Resource" id="Resource_ziva_element2"]
+script = ExtResource("2_1a3ay")
+type_degats = 20
+formule = "4d6"
+stat_effet = 5
+
+
 [sub_resource type="Resource" id="Resource_mfgtv"]
 script = ExtResource("1_w1ub8")
 nom = "Bite"
@@ -20,7 +27,7 @@ description = "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 
 categorie = "Compétence"
 cost = 4
 cible = 2
-effets_hit = Array[ExtResource("2_1a3ay")]([SubResource("Resource_quduc")])
+effets_hit = Array[ExtResource("2_1a3ay")]([SubResource("Resource_quduc"), SubResource("Resource_ziva_element2")])
 statuts_immunises = PackedStringArray()
 basic_attack = true
 
@@ -141,7 +148,7 @@ level = 4
 hd = "6d10+18"
 pv_actuels = 51
 pv_max = 51
-degats = "2d6+4"
+degats = "2d6+4+4d6"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_w1ub8")]([SubResource("Resource_mfgtv"), SubResource("Resource_qiigg"), SubResource("Resource_1757e"), SubResource("Resource_abok7"), SubResource("Resource_vk532"), SubResource("Resource_f4n6c"), SubResource("Resource_it1ok")])
 goldvalue = "0"
