@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_f5uvi"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_4mkux"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_b7p3k"]
-[ext_resource type="Texture2D" uid="uid://cwtr7hr01nn0d" path="res://Assets/Sprites/Monsters/Wizardry/Greater_Demon.png" id="8_wupav"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Pit_Fiend.png" id="8_wupav"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_ypsfb"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_lure.tres" id="100_lightning_lure"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="101_magic_stone"]

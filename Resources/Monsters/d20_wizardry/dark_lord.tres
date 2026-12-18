@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_t62hs"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_lfau8"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_mh614"]
-[ext_resource type="Texture2D" uid="uid://bt78cki5is7wj" path="res://Assets/Sprites/Monsters/Wizardry/Raver_Lord.png" id="8_54ey2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Dark_Lord.png" id="8_54ey2"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_jgp58"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
