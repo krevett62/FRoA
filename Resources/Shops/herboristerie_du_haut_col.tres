@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_ffmdj"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="2_53xdb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spear.tres" id="3_8ls1i"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="4_fr74i"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/studded_leather_armor.tres" id="5_gpbt0"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="6_xppil"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_climbing.tres" id="7_1l1xj"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_cold_resistance.tres" id="8_cktek"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_fire_resistance.tres" id="9_x7wmk"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="10_d0bol"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_heroism.tres" id="11_kktb8"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_superior_healing.tres" id="12_kkko0"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_invulnerability.tres" id="13_uxruk"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_fire_giant_strength.tres" id="14_pal51"]
+
+[resource]
+script = ExtResource("1_ffmdj")
+id = "herboristerie_du_haut_col"
+nom = "L'Herboristerie du Haut-Col"
+description = "Des bottes d'herbes pendues au plafond, et l'odeur de résine qui reste dans les vêtements. On y prépare ce qui tient le froid — et l'on y garde les fioles dont on ne sait plus d'où elles viennent."
+site_id = "le_haut_col"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_53xdb"),
+"quantite": -1
+}, {
+"item": ExtResource("3_8ls1i"),
+"quantite": -1
+}, {
+"item": ExtResource("4_fr74i"),
+"quantite": -1
+}, {
+"item": ExtResource("5_gpbt0"),
+"quantite": -1
+}, {
+"item": ExtResource("6_xppil"),
+"quantite": -1
+}, {
+"item": ExtResource("7_1l1xj"),
+"quantite": 4
+}, {
+"item": ExtResource("8_cktek"),
+"quantite": 3
+}, {
+"item": ExtResource("9_x7wmk"),
+"quantite": 2
+}, {
+"item": ExtResource("10_d0bol"),
+"quantite": 2
+}, {
+"item": ExtResource("11_kktb8"),
+"quantite": 1
+}])
+retire_les_lignes_vides = false
+restock_time = 72.0
+stock_tirage = Array[Dictionary]([{
+"chance": 80,
+"item": ExtResource("7_1l1xj"),
+"quantite": 2
+}, {
+"chance": 60,
+"item": ExtResource("8_cktek"),
+"quantite": 2
+}, {
+"chance": 50,
+"item": ExtResource("10_d0bol"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("12_kkko0"),
+"quantite": 1
+}, {
+"chance": 5,
+"item": ExtResource("13_uxruk"),
+"quantite": 1
+}, {
+"chance": 5,
+"item": ExtResource("14_pal51"),
+"quantite": 1
+}])
+majoration_prix = 1.1
+taux_rachat = 1.1

@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_uob36"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/club.tres" id="2_va6u3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="3_i6s2x"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/handaxe.tres" id="4_6y5wb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/mace.tres" id="5_3vvw7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/quarterstaff.tres" id="6_unj6a"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shortsword.tres" id="7_1jrwb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/longsword.tres" id="8_ug5qu"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spear.tres" id="9_cc6th"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/light_crossbow.tres" id="10_186tk"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shortbow.tres" id="11_owqpe"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shield.tres" id="12_3egxm"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/smallshield.tres" id="13_o14ot"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/padded_armor.tres" id="14_qo3bv"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="15_mtvuw"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/studded_leather_armor.tres" id="16_4gmhy"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/hide_armor.tres" id="17_new6h"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/scale_mail.tres" id="18_kpgx0"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/chain_mail.tres" id="19_x7fht"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="20_tix75"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="21_7eh1q"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_climbing.tres" id="22_ey3aw"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/acid_vial.tres" id="23_iw87u"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/alchemist_s_fire_flask.tres" id="24_srfkr"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="25_lapmp"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_fire_resistance.tres" id="26_obbi3"]
+
+[resource]
+script = ExtResource("1_uob36")
+id = "epicerie_de_cendregarde"
+nom = "L'Épicerie de Cendregarde"
+description = "L'épicerie de la bourgade : des armes simples, de quoi se couvrir, et les quelques remèdes qu'on emporte avant de descendre sous la ville."
+site_id = "cendregarde"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_va6u3"),
+"quantite": -1
+}, {
+"item": ExtResource("3_i6s2x"),
+"quantite": -1
+}, {
+"item": ExtResource("4_6y5wb"),
+"quantite": -1
+}, {
+"item": ExtResource("5_3vvw7"),
+"quantite": -1
+}, {
+"item": ExtResource("6_unj6a"),
+"quantite": -1
+}, {
+"item": ExtResource("7_1jrwb"),
+"quantite": -1
+}, {
+"item": ExtResource("8_ug5qu"),
+"quantite": -1
+}, {
+"item": ExtResource("9_cc6th"),
+"quantite": -1
+}, {
+"item": ExtResource("10_186tk"),
+"quantite": -1
+}, {
+"item": ExtResource("11_owqpe"),
+"quantite": -1
+}, {
+"item": ExtResource("12_3egxm"),
+"quantite": -1
+}, {
+"item": ExtResource("13_o14ot"),
+"quantite": -1
+}, {
+"item": ExtResource("14_qo3bv"),
+"quantite": -1
+}, {
+"item": ExtResource("15_mtvuw"),
+"quantite": -1
+}, {
+"item": ExtResource("16_4gmhy"),
+"quantite": -1
+}, {
+"item": ExtResource("17_new6h"),
+"quantite": -1
+}, {
+"item": ExtResource("18_kpgx0"),
+"quantite": -1
+}, {
+"item": ExtResource("19_x7fht"),
+"quantite": -1
+}, {
+"item": ExtResource("20_tix75"),
+"quantite": -1
+}, {
+"item": ExtResource("21_7eh1q"),
+"quantite": 6
+}, {
+"item": ExtResource("22_ey3aw"),
+"quantite": 3
+}, {
+"item": ExtResource("23_iw87u"),
+"quantite": 5
+}, {
+"item": ExtResource("24_srfkr"),
+"quantite": 4
+}])
+stock_tirage = Array[Dictionary]([{
+"chance": 100,
+"item": ExtResource("21_7eh1q"),
+"quantite": 3
+}, {
+"chance": 60,
+"item": ExtResource("23_iw87u"),
+"quantite": 3
+}, {
+"chance": 60,
+"item": ExtResource("24_srfkr"),
+"quantite": 2
+}, {
+"chance": 50,
+"item": ExtResource("22_ey3aw"),
+"quantite": 1
+}, {
+"chance": 20,
+"item": ExtResource("25_lapmp"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("26_obbi3"),
+"quantite": 1
+}])

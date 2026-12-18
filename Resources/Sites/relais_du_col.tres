@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="1_site"]
 [ext_resource type="Texture2D" uid="uid://bu2tnwssb7ao8" path="res://Assets/Icons/Worldmap/relais.png" id="2_mxfmw"]
 [ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="3_7i3sf"]
+[ext_resource type="Resource" path="res://Resources/Shops/comptoir_du_relais.tres" id="5_comptoir"]
 [ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="4_id2mi"]
 
 [resource]
@@ -17,4 +18,5 @@ icone = ExtResource("2_mxfmw")
 position_carte = Vector2(560, 520)
 has_inn = true
 qualites_auberge = Array[String](["dortoir"])
+boutiques = Array[ExtResource("1_8hu8f")]([ExtResource("5_comptoir")])
 voisins = Array[String](["le_haut_col"])

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_n5owc"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shortsword.tres" id="2_yldm4"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="3_15gxa"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/handaxe.tres" id="4_807xe"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spear.tres" id="5_v42do"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/light_crossbow.tres" id="6_tc6am"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/smallshield.tres" id="7_vbfxc"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/padded_armor.tres" id="8_xptmc"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="9_plo36"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/studded_leather_armor.tres" id="10_iqmd5"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="11_u3we6"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="12_egfev"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_climbing.tres" id="13_5yoqu"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/acid_vial.tres" id="14_tvj55"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/alchemist_s_fire_flask.tres" id="15_vhqkg"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="16_f4oje"]
+
+[resource]
+script = ExtResource("1_n5owc")
+id = "comptoir_du_relais"
+nom = "Le Comptoir du Relais"
+description = "Le comptoir du relais : ce qu'un voyageur oublie en partant, et qu'on retrouve ici pour trois fois rien. Le patron rachète ce qu'on a de trop — il ne vend que ce qui tient dans une hotte."
+site_id = "relais_du_col"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_yldm4"),
+"quantite": -1
+}, {
+"item": ExtResource("3_15gxa"),
+"quantite": -1
+}, {
+"item": ExtResource("4_807xe"),
+"quantite": -1
+}, {
+"item": ExtResource("5_v42do"),
+"quantite": -1
+}, {
+"item": ExtResource("6_tc6am"),
+"quantite": -1
+}, {
+"item": ExtResource("7_vbfxc"),
+"quantite": -1
+}, {
+"item": ExtResource("8_xptmc"),
+"quantite": -1
+}, {
+"item": ExtResource("9_plo36"),
+"quantite": -1
+}, {
+"item": ExtResource("10_iqmd5"),
+"quantite": -1
+}, {
+"item": ExtResource("11_u3we6"),
+"quantite": -1
+}, {
+"item": ExtResource("12_egfev"),
+"quantite": 3
+}, {
+"item": ExtResource("13_5yoqu"),
+"quantite": 2
+}, {
+"item": ExtResource("14_tvj55"),
+"quantite": 4
+}, {
+"item": ExtResource("15_vhqkg"),
+"quantite": 3
+}])
+stock_tirage = Array[Dictionary]([{
+"chance": 100,
+"item": ExtResource("12_egfev"),
+"quantite": 2
+}, {
+"chance": 45,
+"item": ExtResource("13_5yoqu"),
+"quantite": 1
+}, {
+"chance": 70,
+"item": ExtResource("15_vhqkg"),
+"quantite": 2
+}, {
+"chance": 70,
+"item": ExtResource("14_tvj55"),
+"quantite": 3
+}, {
+"chance": 12,
+"item": ExtResource("16_f4oje"),
+"quantite": 1
+}, {
+"chance": 30,
+"item": ExtResource("7_vbfxc"),
+"quantite": 1
+}])
+or_boutique = 400
+restock_gold_value = "2d100"

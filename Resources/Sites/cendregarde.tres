@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="2_g7r1o"]
 [ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="2_pp2k4"]
 [ext_resource type="Resource" uid="uid://wgitfljucrbg" path="res://Resources/Shops/cendregarde_marchand.tres" id="4_2pm0y"]
+[ext_resource type="Resource" path="res://Resources/Shops/epicerie_de_cendregarde.tres" id="6_epicerie"]
+[ext_resource type="Resource" path="res://Resources/Shops/apothicaire_de_cendregarde.tres" id="7_apothicaire"]
+[ext_resource type="Resource" path="res://Resources/Shops/bazar_de_cendregarde.tres" id="8_bazar"]
 [ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="5_g7r1o"]
 [ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="5_w758l"]
 
@@ -20,6 +23,6 @@ has_inn = true
 has_merchant = true
 has_training = true
 has_temple = true
-boutiques = Array[ExtResource("2_g7r1o")]([ExtResource("4_2pm0y")])
+boutiques = Array[ExtResource("2_g7r1o")]([ExtResource("4_2pm0y"), ExtResource("6_epicerie"), ExtResource("7_apothicaire"), ExtResource("8_bazar")])
 voisins = Array[String](["cryptes_cendregarde", "tombe_du_royaume"])
 site_de_depart = true

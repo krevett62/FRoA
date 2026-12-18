@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_bt61h"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shortsword.tres" id="2_kjyt6"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/longsword.tres" id="3_smpfo"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spear.tres" id="4_1xikd"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/smallshield.tres" id="5_cn55u"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/studded_leather_armor.tres" id="6_seo6d"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/chain_mail.tres" id="7_xpua4"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_chrysoberyl.tres" id="8_44a17"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_coral.tres" id="9_41ykr"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_silk_robe_with_gold_embroidery.tres" id="10_ldokp"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_gold_ring_set_with_bloodstones.tres" id="11_0qtb2"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/500_gp_black_pearl.tres" id="12_6n3el"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/500_gp_topaz.tres" id="13_qf4ir"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/bracers_of_defense.tres" id="14_7hrs4"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/ring_of_protection.tres" id="15_to3x5"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/cloak_of_the_bat.tres" id="16_piu65"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/boots_of_levitation.tres" id="17_l3bq3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/wand_of_fireballs.tres" id="18_bk5gj"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/sun_blade.tres" id="19_qok4i"]
+
+[resource]
+script = ExtResource("1_bt61h")
+id = "caravane_du_col"
+nom = "La Caravane du Col"
+description = "Quatre mules, une charrette bâchée, et le temps d'une halte. On y trouve ce qu'une caravane a de trop — et l'on y paie le prix d'un homme pressé de repartir."
+site_id = "le_haut_col"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_kjyt6"),
+"quantite": -1
+}, {
+"item": ExtResource("3_smpfo"),
+"quantite": -1
+}, {
+"item": ExtResource("4_1xikd"),
+"quantite": -1
+}, {
+"item": ExtResource("5_cn55u"),
+"quantite": -1
+}, {
+"item": ExtResource("6_seo6d"),
+"quantite": -1
+}, {
+"item": ExtResource("7_xpua4"),
+"quantite": -1
+}, {
+"item": ExtResource("8_44a17"),
+"quantite": 2
+}, {
+"item": ExtResource("9_41ykr"),
+"quantite": 1
+}, {
+"item": ExtResource("10_ldokp"),
+"quantite": 1
+}, {
+"item": ExtResource("11_0qtb2"),
+"quantite": 1
+}, {
+"item": ExtResource("12_6n3el"),
+"quantite": 1
+}, {
+"item": ExtResource("13_qf4ir"),
+"quantite": 1
+}, {
+"item": ExtResource("14_7hrs4"),
+"quantite": 1
+}, {
+"item": ExtResource("15_to3x5"),
+"quantite": 1
+}, {
+"item": ExtResource("16_piu65"),
+"quantite": 1
+}, {
+"item": ExtResource("17_l3bq3"),
+"quantite": 1
+}, {
+"item": ExtResource("18_bk5gj"),
+"quantite": 1
+}, {
+"item": ExtResource("19_qok4i"),
+"quantite": 1
+}])
+restock_time = 0.0
+or_boutique = 5000
+majoration_prix = 1.5
+taux_rachat = 0.75

@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_6s55t"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="2_ag72c"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shortsword.tres" id="3_4eq1d"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shield.tres" id="4_yg8wq"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/smallshield.tres" id="5_oyumb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="6_sf0e3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="7_0fv4o"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_lapis_lazuli.tres" id="8_fvpe3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_obsidian.tres" id="9_nweb7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_tiger_eye.tres" id="10_w13fc"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_small_gold_bracelet.tres" id="11_500cb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_carved_bone_statuette.tres" id="12_nllie"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_silver_ewer.tres" id="13_g4awr"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_carnelian.tres" id="14_phian"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_jasper.tres" id="15_e0mri"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_amethyst.tres" id="16_tmolb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_jet.tres" id="17_t64ds"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_brass_mug_with_jade_inlay.tres" id="18_mxoks"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/500_gp_peridot.tres" id="19_hjlr4"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/cloak_of_protection.tres" id="20_gorrb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/ring_of_warmth.tres" id="21_swb7a"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/hat_of_disguise.tres" id="22_wwalf"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/headband_of_intellect.tres" id="23_k18r6"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shield_1.tres" id="24_urpss"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="25_nf8lb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_moonstone.tres" id="26_cpuq7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_pearl.tres" id="27_ty8ja"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_silver_necklace_with_a_gemstone_pendant.tres" id="28_inbw8"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/eyes_of_minute_seeing.tres" id="29_m4e10"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/medallion_of_thoughts.tres" id="30_nid8s"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/bracers_of_defense.tres" id="31_lla0s"]
+
+[resource]
+script = ExtResource("1_6s55t")
+id = "bazar_de_cendregarde"
+nom = "Le Bazar de Cendregarde"
+description = "Tout ce qui a été vendu à Cendregarde finit ici : de l'outillage, des cailloux qui brillent, et de vraies trouvailles que le tenancier n'a pas su reconnaître. Ce qu'on lui laisse retourne en vitrine."
+site_id = "cendregarde"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_ag72c"),
+"quantite": -1
+}, {
+"item": ExtResource("3_4eq1d"),
+"quantite": -1
+}, {
+"item": ExtResource("4_yg8wq"),
+"quantite": -1
+}, {
+"item": ExtResource("5_oyumb"),
+"quantite": -1
+}, {
+"item": ExtResource("6_sf0e3"),
+"quantite": -1
+}, {
+"item": ExtResource("7_0fv4o"),
+"quantite": -1
+}, {
+"item": ExtResource("8_fvpe3"),
+"quantite": 3
+}, {
+"item": ExtResource("9_nweb7"),
+"quantite": 3
+}, {
+"item": ExtResource("10_w13fc"),
+"quantite": 2
+}, {
+"item": ExtResource("11_500cb"),
+"quantite": 2
+}, {
+"item": ExtResource("12_nllie"),
+"quantite": 2
+}, {
+"item": ExtResource("13_g4awr"),
+"quantite": 1
+}, {
+"item": ExtResource("14_phian"),
+"quantite": 2
+}, {
+"item": ExtResource("15_e0mri"),
+"quantite": 1
+}, {
+"item": ExtResource("16_tmolb"),
+"quantite": 2
+}, {
+"item": ExtResource("17_t64ds"),
+"quantite": 1
+}, {
+"item": ExtResource("18_mxoks"),
+"quantite": 1
+}, {
+"item": ExtResource("19_hjlr4"),
+"quantite": 1
+}, {
+"item": ExtResource("20_gorrb"),
+"quantite": 1
+}, {
+"item": ExtResource("21_swb7a"),
+"quantite": 1
+}, {
+"item": ExtResource("22_wwalf"),
+"quantite": 1
+}, {
+"item": ExtResource("23_k18r6"),
+"quantite": 1
+}, {
+"item": ExtResource("24_urpss"),
+"quantite": 1
+}])
+stock_tirage = Array[Dictionary]([{
+"chance": 70,
+"item": ExtResource("25_nf8lb"),
+"quantite": 2
+}, {
+"chance": 50,
+"item": ExtResource("13_g4awr"),
+"quantite": 1
+}, {
+"chance": 40,
+"item": ExtResource("26_cpuq7"),
+"quantite": 1
+}, {
+"chance": 30,
+"item": ExtResource("27_ty8ja"),
+"quantite": 1
+}, {
+"chance": 15,
+"item": ExtResource("28_inbw8"),
+"quantite": 1
+}, {
+"chance": 12,
+"item": ExtResource("29_m4e10"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("30_nid8s"),
+"quantite": 1
+}, {
+"chance": 6,
+"item": ExtResource("31_lla0s"),
+"quantite": 1
+}])
+or_boutique = 3000
+restock_gold_value = "3d100"
+taux_rachat = 0.9

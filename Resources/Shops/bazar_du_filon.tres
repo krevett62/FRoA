@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_gt0je"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="2_uxf0q"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/handaxe.tres" id="3_kd2g3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/war_pick.tres" id="4_f3exd"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shield.tres" id="5_1emsn"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="6_ipu65"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/padded_armor.tres" id="7_mq0fd"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="8_1uwlm"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="9_s5ded"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_hematite.tres" id="10_xl8j3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_lapis_lazuli.tres" id="11_8r2fy"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_moss_agate.tres" id="12_fybpw"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_silver_ewer.tres" id="13_3t7yc"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="14_gujcq"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_bloodstone.tres" id="15_m2as6"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_chalcedony.tres" id="16_b6g1f"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_onyx.tres" id="17_hh7jl"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_amber.tres" id="18_6w2gt"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_jade.tres" id="19_6oifj"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_pearl.tres" id="20_q1ru7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_bronze_crown.tres" id="21_x2jkf"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_large_gold_bracelet.tres" id="22_21nvb"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/boots_of_the_winterlands.tres" id="23_fdcfi"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/gauntlets_of_ogre_power.tres" id="24_sjipr"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/eyes_of_the_eagle.tres" id="25_khqbi"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/sending_stones.tres" id="26_s53iy"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/longsword_1.tres" id="27_rk1jl"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/ring_of_warmth.tres" id="28_8cxlu"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/wand_of_magic_missiles.tres" id="29_lee4d"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/boots_of_elvenkind.tres" id="30_kxv1a"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/cloak_of_protection.tres" id="31_sfv13"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/shield_1.tres" id="32_7767t"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger_1.tres" id="33_c6hgs"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/50_gp_moonstone.tres" id="34_a30v3"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/100_gp_garnet.tres" id="35_wi77p"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/250_gp_carved_ivory_statuette.tres" id="36_ci871"]
+
+[resource]
+script = ExtResource("1_gt0je")
+id = "bazar_du_filon"
+nom = "Le Bazar du Filon"
+description = "À l'entrée du filon, une bâche, deux trétaux, et tout ce que la montagne a rendu : cailloux taillés, bibelots arrachés à la roche, et de temps en temps une pièce qu'on ne sait pas nommer. Le tenancier achète au poids et revend au détail."
+site_id = "filon_du_col"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_uxf0q"),
+"quantite": -1
+}, {
+"item": ExtResource("3_kd2g3"),
+"quantite": -1
+}, {
+"item": ExtResource("4_f3exd"),
+"quantite": -1
+}, {
+"item": ExtResource("5_1emsn"),
+"quantite": -1
+}, {
+"item": ExtResource("6_ipu65"),
+"quantite": -1
+}, {
+"item": ExtResource("7_mq0fd"),
+"quantite": -1
+}, {
+"item": ExtResource("8_1uwlm"),
+"quantite": -1
+}, {
+"item": ExtResource("9_s5ded"),
+"quantite": -1
+}, {
+"item": ExtResource("10_xl8j3"),
+"quantite": 4
+}, {
+"item": ExtResource("11_8r2fy"),
+"quantite": -1
+}, {
+"item": ExtResource("12_fybpw"),
+"quantite": -1
+}, {
+"item": ExtResource("13_3t7yc"),
+"quantite": 1
+}, {
+"item": ExtResource("14_gujcq"),
+"quantite": 2
+}, {
+"item": ExtResource("15_m2as6"),
+"quantite": 2
+}, {
+"item": ExtResource("16_b6g1f"),
+"quantite": 2
+}, {
+"item": ExtResource("17_hh7jl"),
+"quantite": 2
+}, {
+"item": ExtResource("18_6w2gt"),
+"quantite": 1
+}, {
+"item": ExtResource("19_6oifj"),
+"quantite": 1
+}, {
+"item": ExtResource("20_q1ru7"),
+"quantite": 1
+}, {
+"item": ExtResource("21_x2jkf"),
+"quantite": 1
+}, {
+"item": ExtResource("22_21nvb"),
+"quantite": 1
+}, {
+"item": ExtResource("23_fdcfi"),
+"quantite": 1
+}, {
+"item": ExtResource("24_sjipr"),
+"quantite": 1
+}, {
+"item": ExtResource("25_khqbi"),
+"quantite": 1
+}, {
+"item": ExtResource("26_s53iy"),
+"quantite": 1
+}, {
+"item": ExtResource("27_rk1jl"),
+"quantite": 1
+}])
+restock_time = 336.0
+stock_tirage = Array[Dictionary]([{
+"chance": 20,
+"item": ExtResource("28_8cxlu"),
+"quantite": 1
+}, {
+"chance": 15,
+"item": ExtResource("29_lee4d"),
+"quantite": 1
+}, {
+"chance": 15,
+"item": ExtResource("30_kxv1a"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("31_sfv13"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("32_7767t"),
+"quantite": 1
+}, {
+"chance": 25,
+"item": ExtResource("33_c6hgs"),
+"quantite": 1
+}, {
+"chance": 40,
+"item": ExtResource("34_a30v3"),
+"quantite": 1
+}, {
+"chance": 35,
+"item": ExtResource("35_wi77p"),
+"quantite": 1
+}, {
+"chance": 20,
+"item": ExtResource("36_ci871"),
+"quantite": 1
+}])
+or_boutique = 1500
+restock_gold_value = "2d100"
+majoration_prix = 1.2
+taux_rachat = 0.9

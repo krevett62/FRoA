@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="FicheBoutique" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_boutique.gd" id="1_sds00"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/dagger.tres" id="2_ltd6k"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/quarterstaff.tres" id="3_mk8f8"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/leather_armor.tres" id="4_22751"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/robes.tres" id="5_j7ado"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="6_xpnwl"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_climbing.tres" id="7_xacld"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="8_w70je"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_fire_resistance.tres" id="9_flesw"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_cold_resistance.tres" id="10_4oh5j"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_poison_resistance.tres" id="11_qgino"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_animal_friendship.tres" id="12_muagx"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_heroism.tres" id="13_a8uqe"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_hill_giant_strength.tres" id="14_48n2i"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_superior_healing.tres" id="15_x3r0j"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_invulnerability.tres" id="16_22k1e"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_stone_giant_strength.tres" id="17_nhepy"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/spell_scroll_3rd_level_fireball.tres" id="18_pnot3"]
+
+[resource]
+script = ExtResource("1_sds00")
+id = "apothicaire_de_cendregarde"
+nom = "L'Apothicaire"
+description = "Trois étagères, un comptoir, et des fioles dont on ne dit pas tout. L'apothicaire rachète les potions qu'on rapporte des ruines — et n'en a jamais deux fois la même."
+site_id = "cendregarde"
+stock_initial = Array[Dictionary]([{
+"item": ExtResource("2_ltd6k"),
+"quantite": -1
+}, {
+"item": ExtResource("3_mk8f8"),
+"quantite": -1
+}, {
+"item": ExtResource("4_22751"),
+"quantite": -1
+}, {
+"item": ExtResource("5_j7ado"),
+"quantite": -1
+}, {
+"item": ExtResource("6_xpnwl"),
+"quantite": 4
+}, {
+"item": ExtResource("7_xacld"),
+"quantite": 3
+}, {
+"item": ExtResource("8_w70je"),
+"quantite": 2
+}, {
+"item": ExtResource("9_flesw"),
+"quantite": 2
+}, {
+"item": ExtResource("10_4oh5j"),
+"quantite": 2
+}, {
+"item": ExtResource("11_qgino"),
+"quantite": 2
+}, {
+"item": ExtResource("12_muagx"),
+"quantite": 1
+}, {
+"item": ExtResource("13_a8uqe"),
+"quantite": 1
+}])
+stock_tirage = Array[Dictionary]([{
+"chance": 100,
+"item": ExtResource("6_xpnwl"),
+"quantite": 2
+}, {
+"chance": 45,
+"item": ExtResource("8_w70je"),
+"quantite": 1
+}, {
+"chance": 40,
+"item": ExtResource("7_xacld"),
+"quantite": 1
+}, {
+"chance": 15,
+"item": ExtResource("13_a8uqe"),
+"quantite": 1
+}, {
+"chance": 20,
+"item": ExtResource("14_48n2i"),
+"quantite": 1
+}, {
+"chance": 8,
+"item": ExtResource("15_x3r0j"),
+"quantite": 1
+}, {
+"chance": 5,
+"item": ExtResource("16_22k1e"),
+"quantite": 1
+}, {
+"chance": 5,
+"item": ExtResource("17_nhepy"),
+"quantite": 1
+}, {
+"chance": 10,
+"item": ExtResource("18_pnot3"),
+"quantite": 1
+}])
+or_boutique = 2000
+restock_gold_value = "3d100"
+types_achetes = Array[int]([4])
+majoration_prix = 1.1
+taux_rachat = 1.2
