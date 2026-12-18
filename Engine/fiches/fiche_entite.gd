@@ -941,11 +941,6 @@ func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[St
 		logs.append("Caractéristiques de la classe : %s" % ", ".join(changes))
 	return logs
 
-
-@export_group("Divers")
-## L'or PORTÉ (un personnage, un marchand), distinct du butin d'un monstre (`goldvalue`).
-@export var gold: int = 0
-
 @export_group("Monstres")
 ## Où ce monstre aime se tenir en combat (voir GameConstants.Distance). C'est le placement par
 ## DÉFAUT : une rencontre qui le tire peut le surcharger (colonne « distanceX » du classeur).
@@ -1165,6 +1160,9 @@ func get_entrees_tirables() -> Array[Dictionary]:
 
 @export_group("Inventaire")
 @export var inventaire: Array[FicheItem] = []
+## L'or PORTÉ (un personnage, un marchand), distinct du butin d'un monstre (`goldvalue`).
+@export var gold: int = 0
+
 
 @export_group("Équipement de départ")
 @export var slot_main_d: FicheItem:

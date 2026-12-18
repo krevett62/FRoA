@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://vponvdu6it18"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o57k5"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_itrgt"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_q4ckw"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ra6sn"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_hpr41"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_88g0u"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_vd60l"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_o57k5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_itrgt"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_q4ckw"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_ra6sn"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_hpr41"]
+[ext_resource type="Texture2D" uid="uid://bsat0dk31s0h5" path="res://Assets/Sprites/Monsters/Wizardry/Creeping_Crud.png" id="6_o57k5"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_vd60l"]
 
 [sub_resource type="Resource" id="Resource_vt0w5"]
 script = ExtResource("2_itrgt")
@@ -23,8 +23,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_itrgt")]([SubResource("Resource_vt0w5")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]
@@ -35,7 +33,7 @@ description = "Import Wizardry V : PV 1d2+0 (fidèle), AC 14 du fichier (convert
 MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
 Nom d'origine non identifié : Slime."
 icon = ExtResource("3_q4ckw")
-sprite = ExtResource("6_88g0u")
+sprite = ExtResource("6_o57k5")
 classe_armure = 6
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

@@ -106,10 +106,10 @@ declencher_chaque_tour = true
 
 [sub_resource type="Resource" id="Resource_qe04p"]
 script = ExtResource("1_y0pkl")
-type = 1
 nom = "Regeneration"
 description = "Récupère 10 PV par tour."
 categorie = "Compétence"
+type = 1
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_f683v")]([SubResource("Resource_bx138")])

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="DonjonEtage" format=3]
 
-[ext_resource type="Resource" path="res://Resources/Monsters/d20_custom/minotaur_skeleton.tres" id="1_xi1og"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/minotaur_skeleton.tres" id="1_xi1og"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
 [ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_table.tres" id="3_qjaxe"]
 [ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_descendant.png" id="12_vh1fm"]

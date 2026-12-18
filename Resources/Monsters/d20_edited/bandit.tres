@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_8yja5"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_eu5c0"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_1wo6u"]
+[ext_resource type="Texture2D" uid="uid://iktn16u73na" path="res://Assets/Sprites/Monsters/DnD/Bandit.png" id="9_dnd"]
 
 [sub_resource type="Resource" id="Resource_x24ka"]
 script = ExtResource("2_tb3ub")
@@ -45,7 +46,7 @@ script = ExtResource("5_1wo6u")
 nom = "Bandit"
 modele_source = null
 icon = ExtResource("3_8yja5")
-sprite = ExtResource("3_8yja5")
+sprite = ExtResource("9_dnd")
 alignement = 0
 force = 11
 dexterite = 12

@@ -50,6 +50,16 @@ func _capacite(nom: String, hors_regles: bool, attaque_de_base: bool = false) ->
 	return cap
 
 
+## ⚠️⚠️ LES FICHES DE 5e VIVENT DANS DEUX DOSSIERS, ET C'EST L'AUTEUR QUI LES RÉPARTIT : l'import
+## écrit dans `d20_custom`, et toute fiche qu'il RETOUCHE À LA MAIN — câbler le sprite d'un monstre,
+## c'est la retoucher — part dans `d20_edited` pour survivre à un ré-import. Un test qui ne lit qu'un
+## dossier ne voit plus que la moitié du catalogue et croit à un import raté.
+const DOSSIERS_DES_MONSTRES_5E: Array[String] = [
+	"res://Resources/Monsters/d20_custom",
+	"res://Resources/Monsters/d20_edited",
+]
+
+
 func _fichiers(dossier: String) -> PackedStringArray:
 	var trouve := PackedStringArray()
 	var d := DirAccess.open(dossier)
@@ -58,6 +68,14 @@ func _fichiers(dossier: String) -> PackedStringArray:
 	for f in d.get_files():
 		if f.ends_with(".tres"):
 			trouve.append("%s/%s" % [dossier, f])
+	return trouve
+
+
+## Les fiches de 5e des deux dossiers (voir DOSSIERS_DES_MONSTRES_5E).
+func _fichiers_des_monstres_5e() -> PackedStringArray:
+	var trouve := PackedStringArray()
+	for dossier in DOSSIERS_DES_MONSTRES_5E:
+		trouve.append_array(_fichiers(dossier))
 	return trouve
 
 
@@ -106,8 +124,7 @@ func test_le_verrou_du_moteur() -> void:
 func test_les_traits_des_monstres_de_5e() -> void:
 	_debut("Les traits des monstres de 5e sont hors règles, leurs sorts ne le sont pas")
 
-	var dossier := "res://Resources/Monsters/d20_custom"
-	var fichiers := _fichiers(dossier)
+	var fichiers := _fichiers_des_monstres_5e()
 	_verifier(fichiers.size() > 100, "Le catalogue des monstres de 5e est là (%d)" % fichiers.size())
 
 	var avec_trait := 0
@@ -179,7 +196,7 @@ func test_les_sorts_innes_se_paient() -> void:
 	# groupe que le moteur n'a pas —, et ce nombre ne doit pas remonter.
 	var bloques: Array[String] = []
 	var muets := 0
-	for chemin in _fichiers("res://Resources/Monsters/d20_custom"):
+	for chemin in _fichiers_des_monstres_5e():
 		var monstre: FicheEntite = load(chemin)
 		if monstre == null:
 			continue
@@ -205,8 +222,16 @@ func test_les_sorts_innes_se_paient() -> void:
 	_fin("Un sort de monstre se paie : par un emplacement, ou par la fréquence de son trait")
 
 
+## Une fiche de 5e PAR SON IDENTIFIANT, où que l'auteur l'ait rangée. ⚠️ Un identifiant absent est
+## SIGNALÉ : sans cela, un déplacement de fichier rendrait `null` et le test tomberait plus loin sur
+## un « cannot index null », qui ne dit rien de la vraie cause.
 func _monstre(identifiant: String) -> FicheEntite:
-	return load("res://Resources/Monsters/d20_custom/%s.tres" % identifiant)
+	for dossier in DOSSIERS_DES_MONSTRES_5E:
+		var chemin := "%s/%s.tres" % [dossier, identifiant]
+		if FileAccess.file_exists(chemin):
+			return load(chemin)
+	_verifier(false, "Fiche absente : %s dans %s" % [identifiant, str(DOSSIERS_DES_MONSTRES_5E)])
+	return null
 
 
 func _capacite_de(monstre: FicheEntite, nom: String) -> FicheCapacite:

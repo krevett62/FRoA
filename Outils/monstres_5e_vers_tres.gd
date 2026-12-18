@@ -84,6 +84,19 @@ const DOSSIER_SORTS := "res://Resources/Spells/d20_custom"
 ## dans l'arène : l'auteur a choisi celle-ci comme visuel de remplacement.
 const ICONE := "res://Assets/Icons/icon.svg"
 
+## ⭐⭐⭐ LE DOSSIER DES SPRITES 5e (patch du 18 déc. 2026). L'auteur fabrique ses sprites du Monster
+## Manual un par un (voir `Assets/Sprites/Monsters/DnD`) et les câble À LA MAIN dans ses `.tres`,
+## parce qu'il ne veut PAS relancer cet import. Ce patch ne change donc rien pour lui aujourd'hui :
+## il rend l'outil SÛR si un jour il le relance — sans lui, un ré-import réécrirait les 738 fiches à
+## `icon.svg` et effacerait son travail (les fiches sont dans le manifeste, elles ne sont donc PAS
+## « protégées »).
+##
+## ⚠️ La règle de nom est celle de son dossier : le NOM D'AFFICHAGE, espaces en underscores
+## (« Giant Rat » → `Giant_Rat.png`). La casse écrite compte sur Linux et Android, donc on cherche
+## sans égard à la casse et on garde le nom RÉEL du fichier — exactement comme `_fichier_exact` de
+## l'import du classeur (Docs/VBA/monstres_vers_tres.gd).
+const DOSSIER_SPRITES := "res://Assets/Sprites/Monsters/DnD"
+
 ## L'XP que rapporte un monstre selon son facteur de puissance : la table de D&D 5e, reprise telle
 ## quelle. Le classeur d'origine portait une colonne XP ; 5e la déduit du CR, c'est donc elle qui
 ## donne `xp_donnee` (l'auteur a validé ce choix).
@@ -315,6 +328,42 @@ static func importer(cr_voulus: PackedStringArray = PackedStringArray(), par_cr:
 ## FABRICATION D'UN MONSTRE
 ## ==============================================================================
 
+## LE SPRITE DE LA CRÉATURE, s'il a été fabriqué (voir DOSSIER_SPRITES), sinon l'icône de
+## remplacement. Rend `defaut` aussi quand le dossier n'existe pas : ne rien trouver est le cas
+## NORMAL aujourd'hui, ce n'est pas une erreur et ça ne remplit pas le rapport.
+## Le nom de fichier attendu dans DOSSIER_SPRITES pour un monstre : son NOM D'AFFICHAGE, espaces en
+## underscores. ⚠️ Un nom de fiche peut contenir une BARRE OBLIQUE que le système de fichiers refuse
+## (« Lizard King/Queen », « Succubus/Incubus ») : elle devient une parenthèse, la convention du
+## dossier de l'auteur (`Lizard_King_(Queen).png`, `Succubus_(Incubus).png`).
+static func _fichier_du_nom(nom: String) -> String:
+	var fichier := nom.strip_edges().replace(" ", "_")
+	var barre := fichier.find("/")
+	if barre >= 0:
+		fichier = "%s_(%s)" % [fichier.substr(0, barre), fichier.substr(barre + 1)]
+	return fichier
+
+
+static func _sprite_du_monstre(nom: String, defaut: Texture2D) -> Texture2D:
+	var attendu := "%s.png" % _fichier_du_nom(nom)
+	if not DirAccess.dir_exists_absolute(DOSSIER_SPRITES):
+		return defaut
+	var fichiers := DirAccess.get_files_at(DOSSIER_SPRITES)
+	var chemin := ""
+	if fichiers.has(attendu):
+		chemin = "%s/%s" % [DOSSIER_SPRITES, attendu]
+	else:
+		for entree in fichiers:
+			if entree.to_lower() == attendu.to_lower():
+				chemin = "%s/%s" % [DOSSIER_SPRITES, entree]
+				break
+	if chemin.is_empty():
+		return defaut
+	var trouve: Texture2D = load(chemin)
+	# ⚠️ Une image illisible ne doit pas laisser la fiche SANS visuel : l'icône de remplacement vaut
+	# mieux qu'un sprite vide, qui ferait une créature invisible dans l'arène.
+	return trouve if trouve != null else defaut
+
+
 static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 	notes: PackedStringArray, erreurs: PackedStringArray, recenses: Dictionary) -> FicheEntite:
 	var monstre := FicheEntite.new()
@@ -326,7 +375,10 @@ static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 	# 5e (la maîtrise qu'on retranche, le terme que le moteur ajoutera). Le jour où le défaut
 	# changerait, une fiche qui ne le déclare pas changerait de règle toute seule.
 	monstre.edition = GameConstants.EditionD20.EDITION_5
-	monstre.sprite = icone
+	# ⭐ Le sprite de l'auteur s'il existe (voir DOSSIER_SPRITES), l'icône de remplacement sinon : une
+	# créature qui n'a pas encore son image reste servie comme avant, et celle qui l'a ne la perd plus
+	# au prochain import.
+	monstre.sprite = _sprite_du_monstre(nom, icone)
 	monstre.icon = icone
 	monstre.alignement = _alignement(_champ(bloc, "alignment"))
 

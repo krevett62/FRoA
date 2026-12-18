@@ -15,7 +15,13 @@ extends Node
 ## donnée importée et la table disent la même chose.
 
 const DOSSIER_CLASSEUR := "res://Resources/Monsters/d100_ps4"
-const DOSSIER_5E := "res://Resources/Monsters/d20_custom"
+## ⚠️ DEUX DOSSIERS, ET IL FAUT LES DEUX : l'import 5e écrit dans `d20_custom`, et l'auteur DÉPLACE
+## vers `d20_edited` toute fiche qu'il retouche (câbler un sprite, c'est la retoucher). Le compte par
+## gabarit ci-dessous n'est juste que sur l'ensemble des deux.
+const DOSSIERS_5E: Array[String] = [
+	"res://Resources/Monsters/d20_custom",
+	"res://Resources/Monsters/d20_edited",
+]
 const CHEMIN_XML := "res://Docs/XML/DD5_Monster.xml"
 
 ## Les six mots du compendium et le gabarit qu'ils doivent donner. Le NOMBRE attendu de chacun n'est
@@ -178,8 +184,10 @@ func test_les_monstres_de_5e() -> void:
 	_debut("Les monstres de 5e suivent la taille écrite dans le compendium")
 	var texte := FileAccess.get_file_as_string(CHEMIN_XML)
 	_verifier(not texte.is_empty(), "Le compendium 5e est illisible : %s" % CHEMIN_XML)
-	var fichiers := _fichiers(DOSSIER_5E)
-	_verifier(fichiers.size() > 0, "Le dossier des monstres de 5e est vide : %s" % DOSSIER_5E)
+	var fichiers := PackedStringArray()
+	for dossier in DOSSIERS_5E:
+		fichiers.append_array(_fichiers(dossier))
+	_verifier(fichiers.size() > 0, "Les dossiers des monstres de 5e sont vides : %s" % str(DOSSIERS_5E))
 	# Chaque fiche n'est lue qu'UNE fois : on compte par gabarit, on compare ensuite au compendium.
 	var par_gabarit := {}
 	for chemin in fichiers:

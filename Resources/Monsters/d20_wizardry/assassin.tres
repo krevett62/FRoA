@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dqtd8u8hrn3gp"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_pluds"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_mfp6k"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_nwk8x"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_m0iqn"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_12yrp"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_4om3t"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_xg3lm"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pluds"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_mfp6k"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_nwk8x"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_m0iqn"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_12yrp"]
+[ext_resource type="Texture2D" uid="uid://6ibi4rjrigjo" path="res://Assets/Sprites/Monsters/Wizardry/Lvl1_Ninja.png" id="6_pluds"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_xg3lm"]
 
 [sub_resource type="Resource" id="Resource_x6oq0"]
 script = ExtResource("2_mfp6k")
@@ -47,8 +47,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_x6oq0"), SubResource("Resource_ony4v"), SubResource("Resource_ntq1h"), SubResource("Resource_tmgxd")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_2vfn4"]
@@ -66,8 +64,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_2vfn4")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]
@@ -79,7 +75,7 @@ MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la rési
 Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"
 icon = ExtResource("3_nwk8x")
-sprite = ExtResource("6_4om3t")
+sprite = ExtResource("6_pluds")
 classe = 9
 classe_armure = 18
 mr = 20

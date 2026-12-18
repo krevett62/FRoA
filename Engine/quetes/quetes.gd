@@ -591,7 +591,7 @@ static func _poser_progres(progres: Array, index: int, valeur: int) -> void:
 
 
 ## ⭐ DEUX CLÉS DÉSIGNENT-ELLES LA MÊME CHOSE ? La quête écrit « goblin » ; le jeu, lui, nomme une
-## créature par le chemin de son MODÈLE (`res://Resources/Monsters/d20_custom/goblin.tres`). On accepte
+## créature par le chemin de son MODÈLE (`res://Resources/Monsters/d20_edited/goblin.tres`). On accepte
 ## donc les deux formes, et le nom de fichier sans son dossier fait le pont. ⚠️ Une clé VIDE dans
 ## l'objectif veut dire « n'importe laquelle ».
 static func _meme_cle(voulue: String, donnee: String) -> bool:

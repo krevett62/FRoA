@@ -4,10 +4,11 @@
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_6y247"]
 [ext_resource type="Resource" uid="uid://3olnqm82id2b" path="res://Resources/Spells/d20_custom/blade_barrier.tres" id="3_uytrx"]
 [ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_l1rwa"]
+[ext_resource type="Resource" uid="uid://clqwdqr31cqi7" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="5_6y247"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_ifbio"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_w8scs"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_ftfme"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_1vf1p"]
+[ext_resource type="Texture2D" uid="uid://d0ytsrglbrry" path="res://Assets/Sprites/Monsters/Wizardry/Lvl10_Mage.png" id="9_6y247"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_8256d"]
 
 [sub_resource type="Resource" id="Resource_hnnax"]
@@ -36,7 +37,7 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Man in Robes.
 Spells(100%):M6"
 icon = ExtResource("5_ifbio")
-sprite = ExtResource("8_1vf1p")
+sprite = ExtResource("9_6y247")
 classe = 2
 classe_armure = 14
 statuts_immunises = PackedStringArray()
@@ -48,9 +49,13 @@ pv_max = 56
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d4+2"
-"capacites_innées" = Array[ExtResource("1_52r55")]([SubResource("Resource_32l74"), ExtResource("3_uytrx"), ExtResource("4_l1rwa")])
+"capacites_innées" = Array[ExtResource("1_52r55")]([SubResource("Resource_32l74"), ExtResource("3_uytrx"), ExtResource("4_l1rwa"), ExtResource("5_6y247")])
+usages_max_capacites = {
+"chain_lightning": 3
+}
 cout_capacites = {
-"chain_lightning": 4
+"chain_lightning": 6,
+"fire_bolt": 4
 }
 xp_donnee = 3248
 ai_bit = 100

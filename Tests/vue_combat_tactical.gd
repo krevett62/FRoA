@@ -11,7 +11,13 @@ extends Control
 ## continue de montrer quelque chose.
 ## ⚠️ RIEN N'EST SAUVEGARDÉ : tout ce qu'il écrit dans `GameState` vit le temps du processus.
 
-const DOSSIER_MONSTRES: String = "res://Resources/Monsters/d20_custom"
+## ⚠️ LES DEUX DOSSIERS : l'import 5e écrit dans `d20_custom`, et l'auteur déplace dans `d20_edited`
+## chaque fiche qu'il retouche (voir le sprite câblé). Ce harnais prend « les premiers venus » : il
+## doit voir le catalogue tel qu'il est, sinon il ne montrerait plus rien.
+const DOSSIERS_MONSTRES: Array[String] = [
+	"res://Resources/Monsters/d20_custom",
+	"res://Resources/Monsters/d20_edited",
+]
 const DOSSIER_PORTRAITS: String = "res://Assets/Portraits/PSIV"
 ## Le terrain d'exemple déposé avec le chantier (voir Resources/TerrainsCombat) : il montre la chaîne
 ## complète — le LIEU déclare un terrain, le terrain donne sa grille.
@@ -132,7 +138,9 @@ func _une_troupe() -> Array[FicheEntite]:
 ## ⭐ LES TROIS BANDES : un groupe au contact (CLOSE), un au milieu (MEDIUM), un au loin (LONG) — c'est ainsi
 ## qu'on voit si le déploiement fait bien ce que l'auteur a demandé.
 func _une_rencontre() -> Array[Dictionary]:
-	var chemins := FileUtils.get_files_in_dir(DOSSIER_MONSTRES, ["tres"])
+	var chemins := PackedStringArray()
+	for dossier in DOSSIERS_MONSTRES:
+		chemins.append_array(GameConstants.fichiers_de(dossier))
 	var distances: Array[int] = [
 		GameConstants.Distance.CLOSE, GameConstants.Distance.MEDIUM, GameConstants.Distance.LONG
 	]

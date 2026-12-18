@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://7b3jre0472um"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_drap2"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_pbna1"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_6ciq7"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0ha78"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_m3slr"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_r4wir"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_mvxxk"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_drap2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_pbna1"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_6ciq7"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_0ha78"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_m3slr"]
+[ext_resource type="Texture2D" uid="uid://dgexpdl4jkw1u" path="res://Assets/Sprites/Monsters/Wizardry/Highwayman.png" id="6_drap2"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_mvxxk"]
 
 [sub_resource type="Resource" id="Resource_ht6je"]
 script = ExtResource("2_pbna1")
@@ -23,8 +23,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_pbna1")]([SubResource("Resource_ht6je")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_mnufc"]
@@ -35,8 +33,6 @@ description = "Le fichier d'origine dit : Can steal(50%)
 categorie = "Compétence"
 cost = 0
 unused_placeholder = true
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_m3slr")
@@ -47,7 +43,7 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Masked Man.
 Can steal(50%)"
 icon = ExtResource("3_6ciq7")
-sprite = ExtResource("6_r4wir")
+sprite = ExtResource("6_drap2")
 classe = 1
 classe_armure = 12
 statuts_immunises = PackedStringArray()

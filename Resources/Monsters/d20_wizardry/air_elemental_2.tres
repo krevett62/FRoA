@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://67w8h8pklv1w"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_psbkg"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_nehkk"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_33y6y"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qiwac"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ayid7"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_b28ck"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="7_plweo"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_psbkg"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_nehkk"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_33y6y"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_qiwac"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_ayid7"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="6_b28ck"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_plweo"]
 
 [sub_resource type="Resource" id="Resource_kaa1r"]
 script = ExtResource("2_nehkk")
@@ -23,8 +23,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_nehkk")]([SubResource("Resource_kaa1r")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

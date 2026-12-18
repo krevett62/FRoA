@@ -20,7 +20,9 @@ extends Resource
 ## ⚠️ LA CLÉ D'UNE CRÉATURE S'ÉCRIT COMME SON FICHIER, SANS CHEMIN NI EXTENSION (« goblin »). Le jeu, lui,
 ## nomme une créature par le chemin de son MODÈLE : c'est la clé du bestiaire (`Identification.get_cle`),
 ## et c'est aussi celle que les monstres identifiés partagent. Le rapprochement se fait à la comparaison
-## (voir `Quetes._meme_cle`) : « goblin » vaut pour `res://Resources/Monsters/d20_custom/goblin.tres`.
+## (voir `Quetes._meme_cle`) : « goblin » vaut pour `res://Resources/Monsters/d20_edited/goblin.tres`.
+## ⚠️ Le dossier du fichier ne compte pas : l'auteur DÉPLACE ses fiches de `d20_custom` vers
+## `d20_edited` dès qu'il les retouche (un sprite câblé), et la comparaison ne regarde que le NOM.
 
 @export var type: GameConstants.TypeObjectif = GameConstants.TypeObjectif.TUER
 ## La cible : un nom de créature, un identifiant d'objet, de lieu, d'objet posé… Vide = n'importe laquelle.

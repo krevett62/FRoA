@@ -13,7 +13,14 @@ extends Node
 ## sont jamais payées ici : on mesure le TIRAGE, pas l'usure.
 
 const CHEMIN_COMBAT := "res://Scenes/Battle/combat.tscn"
-const DRAGON_ADULTE := "res://Resources/Monsters/d20_custom/adult_black_dragon.tres"
+## ⚠️ LE DRAGON EST CHERCHÉ PAR SON IDENTIFIANT, JAMAIS PAR UN CHEMIN FIGÉ : l'auteur DÉPLACE ses
+## fiches de `d20_custom` vers `d20_edited` dès qu'il les retouche (son sprite, ici), et un chemin
+## écrit en dur casserait ce test le jour même du déménagement.
+const DRAGON_ADULTE := "adult_black_dragon"
+const DOSSIERS_DES_MONSTRES: Array[String] = [
+	"res://Resources/Monsters/d20_custom",
+	"res://Resources/Monsters/d20_edited",
+]
 
 ## Assez de tours pour que la marge soit large : un pouvoir attendu à 40 % des tours a un écart-type
 ## d'environ 1,7 point sur 800 tours, donc les seuils de ces tests sont à plusieurs écarts-types.
@@ -178,6 +185,17 @@ func test_un_poids_muet_reste_equitable() -> void:
 	_fin("Poids 0, poids 1 et poids négatif se tirent à égalité")
 
 
+## Une fiche par son IDENTIFIANT, dans les deux dossiers du catalogue (voir DOSSIERS_DES_MONSTRES).
+func _fiche_de(identifiant: String) -> FicheEntite:
+	for dossier in DOSSIERS_DES_MONSTRES:
+		var chemin := "%s/%s.tres" % [dossier, identifiant]
+		if FileAccess.file_exists(chemin):
+			var fiche: FicheEntite = load(chemin)
+			return fiche
+	_verifier(false, "Fiche absente : %s dans %s" % [identifiant, str(DOSSIERS_DES_MONSTRES)])
+	return null
+
+
 ## ==============================================================================
 ## 3. LE CAS DE L'AUTEUR : LE SOUFFLE DU DRAGON NOIR
 ## ==============================================================================
@@ -185,7 +203,7 @@ func test_un_poids_muet_reste_equitable() -> void:
 func test_le_souffle_du_dragon_noir_sort_plus_souvent() -> void:
 	_debut("Le souffle du dragon noir adulte (poids 5) sort plus que tous ses autres pouvoirs")
 
-	var dragon: FicheEntite = load(DRAGON_ADULTE)
+	var dragon: FicheEntite = _fiche_de(DRAGON_ADULTE)
 	_verifier(dragon != null, "Le fichier du dragon noir adulte est là")
 	if dragon == null:
 		_fin("Le souffle du dragon noir adulte (poids 5) sort plus que tous ses autres pouvoirs")

@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dony5rql1lqen"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_sarlp"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_oh2uu"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_pfdhs"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_ap6fs"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_6ijd1"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_soro1"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_j4sx4"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_uk66i"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_m2dfx"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_sarlp"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_oh2uu"]
+[ext_resource type="Resource" uid="uid://bodymaojrf715" path="res://Resources/Spells/d20_custom/aganazzar_s_scorcher.tres" id="3_pfdhs"]
+[ext_resource type="Resource" uid="uid://cdfq2sya0p0n3" path="res://Resources/Spells/d20_custom/alter_self.tres" id="4_ap6fs"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_6ijd1"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_soro1"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_j4sx4"]
+[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Unidentified.png" id="8_uk66i"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_m2dfx"]
 
 [sub_resource type="Resource" id="Resource_lusgh"]
 script = ExtResource("2_oh2uu")
@@ -25,8 +25,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_oh2uu")]([SubResource("Resource_lusgh")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

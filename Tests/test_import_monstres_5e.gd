@@ -18,7 +18,14 @@ extends Node
 var echecs: Array[String] = []
 
 const OUTIL := preload("res://Outils/monstres_5e_vers_tres.gd")
-const DOSSIER := "res://Resources/Monsters/d20_custom"
+## ⚠️⚠️ L'AUTEUR DÉPLACE SES FICHES, ET C'EST VOULU : l'import écrit dans `d20_custom`, puis toute
+## fiche retouchée à la main (un sprite câblé, par exemple) part dans `d20_edited` pour survivre à un
+## ré-import. Les fiches relevées ci-dessous sont donc cherchées dans LES DEUX dossiers — n'en lire
+## qu'un ferait dire à ce test que l'import n'a rien écrit.
+const DOSSIERS: Array[String] = [
+	"res://Resources/Monsters/d20_custom",
+	"res://Resources/Monsters/d20_edited",
+]
 const MANIFESTE := "res://Docs/XML/monstres_5e_importes.txt"
 ## ⚠️ Deux états sont LÉGITIMES dans le compendium et ne doivent pas faire échouer l'import. Ils sont
 ## nommés ici, un par un, pour que toute AUTRE fiche sans XP ou sans capacité échoue bien : c'est
@@ -739,9 +746,14 @@ func test_tout_le_manifeste_est_sain() -> void:
 ## ==============================================================================
 
 func _charger(identifiant: String) -> FicheEntite:
-	var chemin := "%s/%s.tres" % [DOSSIER, identifiant]
-	if not FileAccess.file_exists(chemin):
-		_verifier(false, "Fiche absente : %s" % chemin)
+	var chemin := ""
+	for dossier in DOSSIERS:
+		var essai := "%s/%s.tres" % [dossier, identifiant]
+		if FileAccess.file_exists(essai):
+			chemin = essai
+			break
+	if chemin.is_empty():
+		_verifier(false, "Fiche absente : %s dans %s" % [identifiant, str(DOSSIERS)])
 		return null
 	var monstre: FicheEntite = load(chemin)
 	if monstre == null:
