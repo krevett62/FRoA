@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_4k8ch"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_htw8k"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_t8b3p"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Arch_Fiend.png" id="10_ice1p"]
+[ext_resource type="Texture2D" uid="uid://cqyiyehr5f8w5" path="res://Assets/Sprites/Monsters/Wizardry/Arch_Fiend.png" id="10_ice1p"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_fm5pw"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="100_frostbite"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/green_flame_blade.tres" id="101_green_flame_blade"]

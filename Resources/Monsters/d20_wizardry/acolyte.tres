@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_opc68"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_rkw60"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_3s4bo"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/Lvl3_Priest.png" id="8_ob7mf"]
+[ext_resource type="Texture2D" uid="uid://xv02hh30ehhw" path="res://Assets/Sprites/Monsters/Wizardry/Lvl3_Priest.png" id="8_ob7mf"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_07iug"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="100_ray_of_frost"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="101_sacred_flame"]

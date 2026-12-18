@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_i004b"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_8gfbv"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_ykguh"]
-[ext_resource type="Texture2D" uid="uid://lbhj7eu7pure" path="res://Assets/Sprites/Monsters/Wizardry/High_Priest.png" id="8_fiu6a"]
+[ext_resource type="Texture2D" uid="uid://dqx12cyoyn05g" path="res://Assets/Sprites/Monsters/Wizardry/High_Priest.png" id="8_fiu6a"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_p067k"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="100_acid_splash"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="101_booming_blade"]
