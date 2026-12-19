@@ -1204,21 +1204,28 @@ func restaurer_les_choix() -> bool:
 	# ⭐⭐⭐ LA CONFIGURATION D'ABORD, PAR SON CHEMIN (correctif du 15 déc. 2026). Avant elle, on restaurait
 	# le SYSTÈME : deux configurations du même système existant, la reprise retombait sur l'autre fichier.
 	# ⚠️ Le repli sur le système reste, pour une mémoire écrite par une version antérieure.
+	#
+	# ⚠️⚠️ ET ON LA PASSE PAR LA PORTE DU CHANGEMENT DE SYSTÈME (correctif du 21 déc. 2026 — l'auteur a vu « la liste
+	# des rencontres retournée sur celle du d100, et les monstres décalés ») : poser `.selected` n'ÉMET PAS
+	# `item_selected` — c'est Godot — donc la configuration de la PARTIE restait celle qu'un écran frais venait
+	# d'appliquer (le d100 du défaut). Les rencontres se garnissaient pour ELLE, et la liste des monstres, n'étant plus
+	# celle du bon dossier, ne retrouvait plus les fiches retenues par leur chemin : `_poser_les_chemins` ne posait
+	# rien, et les sélecteurs restaient sur les index que la nouvelle liste leur avait laissés — « décalés ».
+	# ⚠️ `_sur_systeme_change` est la MÊME porte que le clic : elle applique la configuration, puis regarnit les
+	# joueurs, les rencontres et leurs entrées, et la liste des monstres.
 	var configuration := str(_memoire.get("configuration", ""))
 	var retrouvee := false
 	if not configuration.is_empty():
 		for i in range(_configurations.size()):
 			if _configurations[i] == configuration:
-				_choix_systeme.selected = i
 				retrouvee = true
+				_sur_systeme_change(i)
 				break
 	if not retrouvee:
 		var systeme: int = int(_memoire.get("systeme", -1))
-		if systeme >= 0 and systeme != int(_choix_systeme.get_item_metadata(_choix_systeme.selected)):
+		if systeme >= 0:
 			_selectionner_valeur(_choix_systeme, systeme)
-	if _choix_systeme.selected != int(_memoire.get("systeme", -1)) or retrouvee:
-		# Le système d'abord : c'est lui qui filtre la liste des monstres.
-		_remplir_monstres()
+			_sur_systeme_change(_choix_systeme.selected)
 	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (16 déc. 2026) : on revient d'un essai sur le plateau, la case
 	# est donc encore cochée. ⚠️ Le défaut est l'état COURANT de la case (celui que `_remplir_systemes` vient de
 	# poser d'après la configuration active), pas une valeur écrite ici.

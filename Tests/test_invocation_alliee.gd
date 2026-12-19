@@ -437,13 +437,42 @@ func test_l_emplacement_d_allie_tient_toute_la_quantite() -> void:
 	_verifier(ecran._allie_montre() == nes[1], "…et c'est le suivant qui porte la carte")
 	_egal(ecran.les_allies_vivants().size(), 3, "…tandis que les vivants se comptent à part")
 
-	# 2. ⭐⭐ UNE SECONDE INVOCATION S'AJOUTE AU MÊME EMPLACEMENT : c'est ce que fait un renfort dans une bande de
-	# monstres. L'emplacement reste UN, et il grandit.
-	var autres := _un_combattant("Goblin")
-	for i in range(2):
-		ecran._faire_naitre_un_allie_invoque(autres)
-	_egal(ecran.groupe_des_allies.membres.size(), 6, "Un renfort s'ajoute au même emplacement")
-	_egal(ecran.les_allies_vivants().size(), 5, "…et les vivants sont cinq")
+	# 2. ⭐⭐⭐ UNE SECONDE INVOCATION EST REFUSÉE TANT QUE L'EMPLACEMENT N'EST PAS VIDE (règle de l'auteur,
+	# 21 déc. 2026 : « il ne faut pas permettre de réinvoquer tant que le slot allié n'est pas vide : il peut
+	# contenir plusieurs créatures certes, mais toutes du même type et de la même invocation, comme les slots de
+	# monstre — on ne mélange pas »).
+	# ⚠️⚠️ LA QUESTION SE POSE UNE FOIS PAR LANCEMENT, PAS PAR CRÉATURE (voir `_une_invocation_peut_commencer`) :
+	# les quatre créatures d'un même appel entrent, mais DEUX appels ne se mélangent jamais.
+	var cap_du_second := _une_capacite_qui_invoque(_un_combattant("Goblin"))
+	_verifier(not ecran._une_invocation_peut_commencer(alpha), "Avec un allié vivant, l'emplacement est fermé")
+	var refus: Array[String] = ecran._resoudre_les_invocations(alpha, cap_du_second)
+	_egal(refus.size(), 1, "L'invocation refusée s'explique au journal")
+	_verifier(not str(refus[0]).is_empty(), "…et pas en silence : le joueur doit savoir pourquoi")
+	_egal(ecran.groupe_des_allies.membres.size(), 4, "…et RIEN n'est né : l'emplacement est intact")
+
+	# ⚠️ UNE CRÉATURE D'EN FACE, ELLE, N'EST JAMAIS CONCERNÉE : sa règle est celle de ses deux places derrière lui,
+	# que `place_libre_derriere` applique déjà.
+	_verifier(
+		ecran._une_invocation_peut_commencer(_un_combattant("Griffu")),
+		"Un monstre suit sa propre règle : l'emplacement d'allié ne le concerne pas"
+	)
+
+	# 3. ⭐⭐⭐ ET QUAND L'EMPLACEMENT SE VIDE, UN NOUVEL APPEL Y A DROIT — DANS UN GROUPE NEUF : les carcasses de
+	# l'invocation précédente ne cohabitent pas avec les nouvelles venues, et c'est ce qui garantit qu'un
+	# emplacement ne mêle jamais deux espèces (voir `_faire_naitre_un_allie_invoque`).
+	for ne in nes:
+		ne.pv_actuels = 0
+	_verifier(ecran.les_allies_vivants().is_empty(), "Toute l'invocation précédente est tombée")
+	_verifier(ecran._une_invocation_peut_commencer(alpha), "…et l'emplacement est de nouveau ouvert")
+	var gobelins: Array[String] = ecran._resoudre_les_invocations(alpha, cap_du_second)
+	_verifier(not gobelins.is_empty(), "La nouvelle invocation part")
+	# ⚠️ ON NE PRÉDIT PAS LA QUANTITÉ : `1d2+1` JETTE VRAIMENT UN DÉ (deux ou trois créatures selon le tirage), et un
+	# essai qui écrit « deux » tomberait un jour sur trois sans que rien ne soit cassé. On lit ce qui est né.
+	var neufs: Array[FicheEntite] = ecran.les_allies_invoques()
+	_verifier(neufs.size() >= 2, "…avec toute sa quantité (au moins deux créatures)")
+	_egal(neufs.size(), ecran.groupe_des_allies.membres.size(), "…et toutes dans le MÊME emplacement")
+	for membre in neufs:
+		_egal(membre.nom, "Goblin", "Chaque membre vient de la nouvelle invocation, et d'elle seule")
 
 	# 3. ⚠️⚠️ ET LE CAMP NE CHANGE PAS D'UN CHEVEU : ces six créatures sont toutes du côté de la troupe. Sans cette
 	# face, la correction de l'auteur aurait pu faire passer les renforts dans la bande d'en face.
@@ -452,24 +481,106 @@ func test_l_emplacement_d_allie_tient_toute_la_quantite() -> void:
 	var griffu := _un_combattant("Griffu")
 	var groupes: Array[GroupeEnnemis] = [_un_groupe([griffu] as Array[FicheEntite])]
 	ecran.groupes_ennemis = groupes
-	for ne in nes:
+	# ⚠️ ON INTERROGE LES MEMBRES DE L'EMPLACEMENT TEL QU'IL EST MAINTENANT : les kobolds de la première invocation
+	# ont quitté l'emplacement en tombant (voir plus haut), et un mort qui n'est plus du groupe n'est plus un allié.
+	var du_slot: Array[FicheEntite] = ecran.les_allies_invoques()
+	_verifier(not du_slot.is_empty(), "L'emplacement porte bien ses nouvelles créatures")
+	for ne in du_slot:
 		_verifier(ecran._adversaires_de(ne).has(griffu), "Un allié de l'emplacement a les monstres en face")
-	_verifier(not ecran._adversaires_de(nes[1]).has(alpha), "…et jamais un héros en face")
-	_verifier(not ecran._adversaires_de(nes[1]).has(nes[2]), "…ni son propre frère d'invocation")
-	_verifier(ecran._adversaires_de(griffu).has(nes[1]), "Une créature d'en face a les alliés parmi ses adversaires")
+	if du_slot.size() >= 2:
+		_verifier(not ecran._adversaires_de(du_slot[0]).has(alpha), "…et jamais un héros en face")
+		_verifier(not ecran._adversaires_de(du_slot[0]).has(du_slot[1]), "…ni son propre frère d'invocation")
+		_verifier(ecran._les_siens_de(du_slot[0]).has(alpha), "Les siens comprennent la troupe")
+		_verifier(not ecran._les_siens_de(du_slot[0]).has(du_slot[0]), "…mais pas lui-même")
+		_verifier(ecran._les_siens_de(du_slot[0]).has(du_slot[1]), "…et ses frères d'invocation")
+		_verifier(
+			ecran._adversaires_de(griffu).has(du_slot[0]),
+			"Une créature d'en face a les alliés parmi ses adversaires"
+		)
 	_verifier(ecran._adversaires_de(griffu).has(alpha), "…avec la troupe, comme avant")
-	_verifier(ecran._les_siens_de(nes[1]).has(alpha), "Les siens comprennent la troupe")
-	_verifier(not ecran._les_siens_de(nes[1]).has(nes[1]), "…mais pas lui-même")
-	_verifier(ecran._les_siens_de(nes[1]).has(nes[2]), "…et ses frères d'invocation")
 
 	# 4. ⭐ ET TOUS JOUENT : la file d'initiative les prend vivants, chacun son tour.
 	var ordre: Array[FicheEntite] = ecran._generer_ordre_initiative()
-	_egal(ordre.count(nes[1]), 1, "Le second allié entre UNE fois dans la file d'initiative")
-	_verifier(not ordre.has(nes[0]), "…et le mort n'y entre pas")
-	_egal(ordre.size(), equipe.size() + 5 + groupes[0].get_vivants().size(), "La file compte tout le monde")
+	_verifier(not ordre.has(nes[0]), "Le premier allié, tombé, n'entre pas dans la file")
+	_egal(
+		ordre.size(), equipe.size() + ecran.les_allies_vivants().size() + groupes[0].get_vivants().size(),
+		"La file compte la troupe, les alliés vivants et les monstres"
+	)
+	for vivant in ecran.les_allies_vivants():
+		_egal(ordre.count(vivant), 1, "Chaque allié vivant y entre une fois")
 
 	ecran.free()
 	_fin(nom)
+
+
+## ==============================================================================
+## 5 bis. LES CRÉATURES SUIVANTES VISENT LA CASE CLIQUÉE, PAS LE LANCEUR
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT QUE L'AUTEUR A VU (21 déc. 2026) : « en tactique ça fonctionne sans problème, mais seul le premier
+## apparaît au point ciblé, les suivants apparaissent à côté du lanceur ». C'est exactement ce que faisait la porte de
+## naissance : dès que la case visée était prise par la première créature, elle se rabattait sur sa recherche autour
+## du LANCEUR. Les suivantes se serrent maintenant AUTOUR DU CLIC — et la mesure le prouve : l'une est dessus, la
+## suivante est collée à elle, et aucune n'est plus près du lanceur.
+func test_les_suivants_naissent_autour_de_la_case_visee() -> void:
+	var nom := "Les créatures suivantes d'une invocation naissent autour de la CASE VISÉE, pas du lanceur"
+	_debut(nom)
+
+	var ecran: Variant = _la_grille()
+	var heros: FicheEntite = ecran.equipe[0]
+	var plateau: Variant = ecran.plateau
+	var depart: Vector2i = plateau.origine_de(heros)
+	var cap := _une_capacite_qui_invoque(_un_combattant("Kobold"))
+
+	# ⚠️ UNE CASE VISÉE À TROIS CASES DU LANCEUR : assez loin pour qu'une créature posée près de LUI ne puisse pas
+	# passer pour une voisine du clic — c'est ce qui rend l'essai capable de distinguer les deux.
+	var visee := Vector2i(depart.x + 3, depart.y)
+	_verifier(plateau.est_dans_la_carte(visee), "La case visée est dans la carte")
+	ecran.unite_active = heros
+	ecran.pouvoir_choisi = { "capacite": cap }
+	var pose: bool = ecran._poser_la_zone(visee)
+	_verifier(pose, "Le clic sur la case vide pose l'invocation")
+
+	# ⭐ LA FORMULE JETTE VRAIMENT UN DÉ (deux ou trois créatures selon le tirage) : on ne prédit donc pas le nombre,
+	# on mesure OÙ elles naissent — c'est la question de l'essai.
+	_verifier(ecran.allies.size() >= 2, "L'invocation a fait naître plusieurs créatures")
+	var sur_le_clic := 0
+	var trop_loin_du_clic := 0
+	var pres_du_lanceur := 0
+	for bete in ecran.allies:
+		var sienne: Vector2i = plateau.origine_de(bete)
+		var du_clic: int = plateau.distance_des_corps(visee, Vector2i.ONE, sienne, Vector2i.ONE)
+		var du_lanceur: int = plateau.distance_des_corps(depart, Vector2i.ONE, sienne, Vector2i.ONE)
+		if du_clic == 0:
+			sur_le_clic += 1
+		elif du_clic > 1:
+			trop_loin_du_clic += 1
+		if du_lanceur < du_clic:
+			pres_du_lanceur += 1
+	_egal(sur_le_clic, 1, "Une créature EXACTEMENT sur la case cliquée — une seule")
+	_egal(trop_loin_du_clic, 0, "…et TOUTES les autres nées collées à elle")
+	_egal(pres_du_lanceur, 0, "Aucune n'est plus près du lanceur que du clic — c'était le défaut signalé")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## UNE CAPACITÉ QUI INVOQUE, MONTÉE À LA MAIN : les essais ne recopient jamais une donnée du catalogue, ils montent
+## la leur. ⚠️ UNE SEULE CLÉ, donc un nombre PRÉVISIBLE de créatures — sans quoi l'essai dépendrait d'un tirage.
+func _une_capacite_qui_invoque(modele: FicheEntite) -> FicheCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.INVOCATION
+	effet.invocations = { "1d2+1": modele }
+	var cap := FicheCapacite.new()
+	cap.nom = "Invocation de l'essai"
+	cap.categorie = "Sort"
+	cap.cible = GameConstants.Target.SELF
+	cap.cible_plateau = GameConstants.Target.SELF
+	cap.range_squares = 6
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	var effets: Array[EffetCapacite] = [effet]
+	cap.effets = effets
+	return cap
 
 
 ## ==============================================================================

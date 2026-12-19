@@ -481,12 +481,9 @@ func lancer_et_annoncer(monstre: FicheEntite, cap: FicheCapacite, cibles: Array,
 	if cap == null:
 		return []
 	var bilans: Array[String] = await executer_capacite(monstre, cap, cibles)
-	# ⭐⭐⭐ LES INVOCATIONS SE RÉSOLVENT ICI (21 déc. 2026 — l'effet `INVOCATION` et son dictionnaire « formule →
-	# fiche »). APRÈS la résolution des effets, et pas dedans : un pouvoir qui invoque ET fait autre chose fait
-	# les deux, dans cet ordre. C'est la PORTE DE CET ÉCRAN qui pose les créatures
-	# (`IaSpecifiques.resoudre_une_invocation` → `faire_naitre_pres_de`), donc la condition du couloir — une des
-	# deux places derrière l'invocateur libre — s'applique sans que l'effet ait à la connaître.
-	bilans.append_array(_resoudre_les_invocations(monstre, cap))
+	# ⭐⭐⭐ LES INVOCATIONS SONT DÉJÀ RÉSOLUES (21 déc. 2026) : c'est `executer_capacite` qui les pose, en fin de
+	# résolution — le seul passage commun au joueur et aux monstres. Cette fonction n'a donc plus à s'en occuper, et
+	# s'en occuper ICI ferait naître DEUX FOIS les créatures d'un pouvoir de monstre.
 	rafraichir_l_affichage()
 	await dire(_ligne_de_capacite(monstre, cap, bilans, verbe, _cibles_effectives(cap, cibles, null)))
 	return bilans
@@ -1602,7 +1599,14 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 	# ⭐ ET CE QUE LA FICHE A À DIRE : un pouvoir d'objet qui se brise à cet usage a laissé sa phrase
 	# dans la file de la fiche (voir FicheEntite.messages_a_annoncer). Elle rejoint les bilans, donc
 	# la MÊME ligne de journal que l'action — le joueur ne doit pas croire à un bug.
+	# ⭐⭐⭐ LES INVOCATIONS SE RÉSOLVENT ICI (21 déc. 2026, correctif : l'auteur a vu qu'« en classique il ne se passe
+	# rien »). La porte de naissance est celle de CET écran, et cet appel est le passage OBLIGÉ de tout lancement :
+	# le joueur (voir le cas « CAPACITE » de la manche) comme un patron ou un monstre (`lancer_et_annoncer`).
+	# ⚠️⚠️ ELLE VIVAIT DANS `lancer_et_annoncer` — le chemin des MONSTRES : le sort d'un HÉROS traversait
+	# `executer_capacite` sans jamais atteindre la porte, et rien ne se passait. Ici, il n'y a plus qu'une route.
+	# ⚠️ ET APRÈS LES EFFETS : un pouvoir qui invoque ET fait autre chose fait les deux, dans cet ordre.
 	var phrases: Array[String] = _formater_bilans_de_capacite(bilans)
+	phrases.append_array(_resoudre_les_invocations(lanceur, cap))
 	phrases.append_array(lanceur.vider_messages())
 	phrases.append_array(ripostes)
 	return phrases
@@ -2188,11 +2192,37 @@ func _resoudre_les_invocations(lanceur: FicheEntite, cap: FicheCapacite) -> Arra
 	var phrases: Array[String] = []
 	if lanceur == null or cap == null:
 		return phrases
+	# ⭐⭐⭐ LA PLACE SE DEMANDE UNE FOIS PAR LANCEMENT, PAS PAR CRÉATURE (règle de l'auteur, 21 déc. 2026 : « il ne
+	# faut pas permettre de réinvoquer tant que le slot allié n'est pas vide ; il peut contenir plusieurs créatures
+	# certes, mais toutes du même type et de la même invocation — comme les slots de monstre, on ne mélange pas »).
+	# ⚠️⚠️ C'EST ICI QUE LA QUESTION SE POSE, et surtout PAS dans `_faire_naitre_un_allie_invoque` : posée par
+	# créature, elle refuserait les FRÈRES de la première — une invocation de quatre n'en poserait qu'une, et ce
+	# serait de nouveau la perte de puissance que l'auteur a reprochée au classique.
+	if not _une_invocation_peut_commencer(lanceur):
+		# ⚠️⚠️ ON LE DIT : sans cette phrase, le joueur verrait « rien ne se passe » — exactement le mot qu'a employé
+		# l'auteur pour un autre défaut. Un pouvoir qui n'a rien pu faire doit s'expliquer.
+		return ["%s occupe déjà l'emplacement d'allié : il faut qu'il soit vide pour en invoquer un autre." % (
+			_nom_colore(groupe_des_allies.get_premier_vivant())
+		)]
 	for element in cap.effets:
 		var invocation: EffetCapacite = element
 		if invocation != null and invocation.type == GameConstants.Effect.INVOCATION:
+			# ⚠️ RIEN ET PERSONNE QUAND L'EMPLACEMENT EST PRIS : on ne dit rien plutôt qu'une phrase creuse — le
+			# pouvoir n'a pas produit d'invocation, et le refus est annoncé par `_une_invocation_peut_commencer`.
 			phrases.append_array(IaSpecifiques.resoudre_une_invocation(self, lanceur, invocation))
 	return phrases
+
+
+## ⭐⭐⭐ PEUT-ON INVOQUER MAINTENANT ? (règle de l'auteur, 21 déc. 2026 — « on ne mélange pas »). Pour un HÉROS, la
+## réponse dépend de l'emplacement d'allié : il doit être vide, sinon la seconde invocation se mêlerait à la première.
+## Un MONSTRE, lui, suit sa propre règle — les deux places derrière lui (voir `place_libre_derriere`), qui le refuse
+## déjà d'elle-même.
+##
+## ⚠️ « VIDE » SE LIT COMME POUR UNE BANDE DE MONSTRES : un emplacement dont tous les membres sont tombés est vide.
+func _une_invocation_peut_commencer(lanceur: FicheEntite) -> bool:
+	if not equipe_joueurs.has(lanceur):
+		return true
+	return groupe_des_allies == null or groupe_des_allies.get_vivants().is_empty()
 
 
 ## FAIRE NAÎTRE UNE CRÉATURE DERRIÈRE SON INVOCATEUR (voir `place_libre_derriere`). Rend null — et ne pose rien —
@@ -2240,7 +2270,19 @@ func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite, _capacite: 
 ## ⚠️ ET ELLE JOUE SON TOUR : chacune des créatures de l'emplacement entre dans la file d'initiative de la manche
 ## suivante, comme les autres (voir `_generer_ordre_initiative`), et c'est `calculer_action_ia` qui la joue — en
 ## prenant les MONSTRES pour cibles.
+## ⭐⭐⭐ UN ALLIÉ DE PLUS DANS L'EMPLACEMENT (21 déc. 2026). ⚠️ LA PLACE A ÉTÉ DEMANDÉE UNE FOIS POUR TOUT LE
+## LANCEMENT (voir `_une_invocation_peut_commencer`) : les quatre créatures d'une invocation de quatre entrent donc
+## ici l'une après l'autre, dans le groupe que la première vient d'ouvrir.
+##
+## ⚠️⚠️ ET UN EMPLACEMENT DONT TOUS LES MEMBRES SONT TOMBÉS EST VIDE — la même lecture que pour une bande de
+## monstres, dont l'étiquette ne dit plus rien. La nouvelle invocation repart alors d'un GROUPE NEUF, sans les
+## carcasses de la précédente : c'est ce qui garantit qu'un emplacement ne mêle jamais deux espèces.
 func _faire_naitre_un_allie_invoque(modele: FicheEntite) -> FicheEntite:
+	if modele == null:
+		return null
+	if groupe_des_allies != null and not groupe_des_allies.membres.is_empty() \
+			and groupe_des_allies.get_vivants().is_empty():
+		groupe_des_allies = null
 	var groupe := le_groupe_des_allies()
 	var allie := groupe.accueillir(modele)
 	if allie == null:

@@ -2880,8 +2880,18 @@ func _faire_naitre_d_une_invocation(monstre: FicheEntite, modele: FicheEntite, c
 ## classeur — et c'est `la_case_d_invocation` qui la porte.
 ##
 ## ⭐⭐ LES CASES VISÉES PASSENT D'ABORD : une case libre, dans la carte et à portée est prise telle quelle.
-## ⚠️ PUIS ON CHERCHE AU PLUS PRÈS — distance 1, puis 2, et ainsi de suite jusqu'à la portée, dans l'ordre de
-## lecture : une invocation tombe donc toujours au même endroit pour la même situation, comme celle des patrons.
+##
+## ⭐⭐⭐ PUIS ON CHERCHE AUTOUR DE LA CASE VISÉE (correctif du 21 déc. 2026 — l'auteur avait vu « seul le premier
+## apparaît au point ciblé, les suivants apparaissent à côté du lanceur »). C'est la VRAIE règle d'une invocation qui
+## fait naître plusieurs créatures : la première prend la case cliquée, et les suivantes se serrent AUTOUR D'ELLE.
+##
+## ⚠️⚠️ LA PORTÉE A JUGÉ LA CASE VISÉE, PAS SES VOISINES : elle a dit « on peut invoquer jusqu'ici », et le clic a
+## choisi où. Exiger la portée des créatures suivantes ferait qu'une invocation visée au bout de sa portée n'en ferait
+## naître QU'UNE — exactement la perte de puissance que l'auteur a reprochée au classique. Elles restent donc dans la
+## carte, sur des cases libres, et c'est le nombre de places autour de la visée qui décide combien arrivent.
+##
+## ⚠️ SANS CASE VISÉE (l'IA : `cases_visees` est vide), on cherche autour du LANCEUR — la règle d'avant, intacte, et
+## c'est là que la portée de la capacité reprend tout son sens.
 func _la_case_d_une_invocation(monstre: FicheEntite, capacite: FicheCapacite,
 		cases_visees: Array[Vector2i]) -> Vector2i:
 	if monstre == null or not plateau.est_posee(monstre):
@@ -2889,13 +2899,35 @@ func _la_case_d_une_invocation(monstre: FicheEntite, capacite: FicheCapacite,
 	var portee := maxi(1, ReglesTactiques.portee_effective_d_une_capacite(capacite))
 	var origine := plateau.origine_de(monstre)
 	var taille := plateau.taille_de(monstre)
+	# ⚠️⚠️ UNE VISÉE HORS DE PORTÉE N'EST PAS UNE VISÉE : la portée a le dernier mot sur la case cliquée — c'est elle
+	# qui autorise l'invocation —, et une visée écartée ne fait pas chercher ailleurs. Sans ce tri, une invocation
+	# visée trop loin posait quand même ses créatures, collées à une case que la capacité n'atteignait pas.
+	var visees: Array[Vector2i] = []
 	for visee in cases_visees:
-		if not plateau.est_dans_la_carte(visee):
-			continue
-		if plateau.distance_des_corps(origine, taille, visee, Vector2i.ONE) > portee:
-			continue
-		if plateau.est_libre_pour(visee, Vector2i.ONE, null, [] as Array[Vector2i]):
+		if plateau.est_dans_la_carte(visee) \
+				and plateau.distance_des_corps(origine, taille, visee, Vector2i.ONE) <= portee:
+			visees.append(visee)
+	# 1. LA CASE VISÉE ELLE-MÊME, quand elle est libre.
+	for visee in visees:
+		if _une_case_libre_pour_une_naissance(visee):
 			return visee
+	# 2. ⭐⭐⭐ PUIS AUTOUR DE LA CASE VISÉE, au plus près (distance 1, puis 2…).
+	for visee in visees:
+		for distance in range(1, portee + 2):
+			var marge := Vector2i(distance, distance)
+			for y in range(visee.y - marge.y, visee.y + marge.y + 1):
+				for x in range(visee.x - marge.x, visee.x + marge.x + 1):
+					var case := Vector2i(x, y)
+					if plateau.distance_des_corps(visee, Vector2i.ONE, case, Vector2i.ONE) != distance:
+						continue
+					if _une_case_libre_pour_une_naissance(case):
+						return case
+	# ⚠️ RIEN AUTOUR DE LA VISÉE : on ne se rabat PAS sur le lanceur — ce serait de nouveau le défaut corrigé, et le
+	# joueur verrait une créature à l'autre bout de sa portée. L'invocation fait naître une créature DE MOINS, et le
+	# journal dit qu'il n'y avait plus de place (voir IaSpecifiques.resoudre_une_invocation).
+	if not cases_visees.is_empty():
+		return AUCUNE_CASE
+	# 3. SANS VISÉE : autour du lanceur, du plus près au plus loin, et dans sa portée.
 	for distance in range(1, portee + 1):
 		var marge := Vector2i(distance + taille.x - 1, distance + taille.y - 1)
 		for y in range(origine.y - marge.y, origine.y + marge.y + 1):
@@ -2903,9 +2935,17 @@ func _la_case_d_une_invocation(monstre: FicheEntite, capacite: FicheCapacite,
 				var case := Vector2i(x, y)
 				if plateau.distance_des_corps(origine, taille, case, Vector2i.ONE) != distance:
 					continue
-				if plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i]):
+				if _une_case_libre_pour_une_naissance(case):
 					return case
 	return AUCUNE_CASE
+
+
+## UNE CASE PRÊTE À ACCUEILLIR UNE CRÉATURE NAISSANTE : dans la carte, et libre pour un corps d'UNE case — la seule
+## taille que cette naissance sache poser (voir `_faire_naitre_d_une_invocation`).
+func _une_case_libre_pour_une_naissance(case: Vector2i) -> bool:
+	if not plateau.est_dans_la_carte(case):
+		return false
+	return plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i])
 
 
 ## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LES CASES de l'ancienne (elle ne se téléporte pas au bout

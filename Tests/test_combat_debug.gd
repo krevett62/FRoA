@@ -373,6 +373,83 @@ func test_la_case_du_mode_tactique_choisit_l_ecran_de_l_essai() -> void:
 	_fin(titre)
 
 
+## ⭐⭐⭐ LE DÉFAUT QUE L'AUTEUR A VU (21 déc. 2026) : « après un combat en arène tout ne revient pas exactement comme
+## c'était réglé : la liste des rencontres chargées est retournée sur celle du d100 alors que j'avais une config d20
+## de chargée, et les monstres sélectionnés avaient changé dans la liste (comme décalés) ».
+##
+## ⚠️⚠️ LA CAUSE N'ÉTAIT PAS LA MÉMOIRE DE L'ARÈNE, QUI RETENAIT TOUT : c'est qu'en la reposant, on posait
+## `_choix_systeme.selected` sans passer par la porte du changement de système. Or Godot n'émet PAS `item_selected`
+## quand on écrit `selected` : la configuration de la PARTIE restait celle qu'un écran frais venait d'appliquer (le
+## d100 du défaut), et les listes se garnissaient pour ELLE.
+##
+## ⭐ CE QUE L'ESSAI REGARDE, c'est donc la CONSÉQUENCE, et non un drapeau interne : la configuration active est
+## celle qu'on avait, la table retenue est toujours proposée, et les fiches des emplacements sont retrouvées.
+func test_le_retour_d_un_essai_rend_la_configuration_et_ses_listes() -> void:
+	var titre := "Le retour d'un essai rend la configuration, ses rencontres et ses monstres"
+	_debut(titre)
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+
+	# 1. Une arène, et l'on choisit une configuration EXPRÈS — celle du d20 si elle existe, c'est le cas de l'auteur.
+	var premier := _ecran()
+	var rang := -1
+	for i in range(premier._choix_systeme.item_count):
+		if int(premier._choix_systeme.get_item_metadata(i)) == GameConstants.SystemeRegles.D20:
+			rang = i
+			break
+	_verifier(rang >= 0, "Une configuration d20 est proposée (celle de l'auteur)")
+	if rang < 0:
+		premier.queue_free()
+		_fin(titre)
+		return
+	premier._sur_systeme_change(rang)
+	var configuration_choisie := str(premier._chemin_de_la_configuration(rang))
+	_verifier(not configuration_choisie.is_empty(), "La configuration choisie a un chemin")
+
+	# ⭐ ET SA PREMIÈRE RENCONTRE, que l'on retiendra par son chemin : c'est elle qui revenait fausse.
+	var table_choisie := ""
+	if premier._choix_table.selected >= 0 and premier._choix_table.selected < premier._tables.size():
+		table_choisie = premier._tables[premier._choix_table.selected].resource_path
+	var monstre_choisi := ""
+	if premier._choix_monstre[0].item_count > 1:
+		premier._choix_monstre[0].selected = 1
+		monstre_choisi = str(premier._choix_monstre[0].get_item_metadata(1))
+	_verifier(not monstre_choisi.is_empty(), "Un monstre du d20 est proposé et choisi")
+
+	# On quitte l'écran comme on le fait pour partir au combat (voir _exit_tree).
+	premier.memoriser_les_choix()
+	remove_child(premier)
+	premier.free()
+
+	# 2. LE RETOUR DU COMBAT : un écran tout neuf.
+	var second := _ecran()
+	_egal(
+		str(second._chemin_de_la_configuration(second._choix_systeme.selected)), configuration_choisie,
+		"La configuration de l'auteur est revenue dans le sélecteur"
+	)
+	# ⚠️⚠️ LA VRAIE MESURE : c'est la configuration ACTIVE qui décide quelles listes se garnissent. Sans la porte du
+	# changement de système, elle restait celle d'un écran frais et tout ce qui suit était faux.
+	var active := ConfigurationPartie.get_active()
+	_verifier(active != null, "Une configuration est active au retour")
+	if active != null:
+		_egal(
+			active.resource_path, configuration_choisie,
+			"…et c'est CELLE DE L'AUTEUR qui est active : ses listes se garnissent pour elle"
+		)
+	var table_revenue := ""
+	if second._choix_table.selected >= 0 and second._choix_table.selected < second._tables.size():
+		table_revenue = second._tables[second._choix_table.selected].resource_path
+	_egal(table_revenue, table_choisie, "Sa table de rencontres est toujours proposée")
+	var monstre_revenu := ""
+	if second._choix_monstre[0].selected >= 0:
+		monstre_revenu = str(second._choix_monstre[0].get_item_metadata(second._choix_monstre[0].selected))
+	_egal(monstre_revenu, monstre_choisi, "…et son monstre est retrouvé, pas décalé")
+
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	remove_child(second)
+	second.free()
+	_fin(titre)
+
+
 func _ecran() -> Control:
 	var ecran: Control = (load(CHEMIN) as PackedScene).instantiate()
 	add_child(ecran)
