@@ -405,3 +405,56 @@ func test_la_place_d_allie_est_unique() -> void:
 
 	ecran.free()
 	_fin(nom)
+
+
+## ==============================================================================
+## 6. LA MANCHE DU COULOIR : QUI REÇOIT UN ORDRE, ET QUI JOUE TOUT SEUL
+## ==============================================================================
+
+func test_le_couloir_demande_son_ordre_a_qui_il_commande() -> void:
+	var nom := "Le couloir ne demande un ordre qu'à ceux que le joueur commande, et suit la constante"
+	_debut(nom)
+
+	var ecran: Variant = _le_couloir()
+	var alpha := _un_combattant("Alpha")
+	var beta := _un_combattant("Beta")
+	var equipe: Array[FicheEntite] = [alpha, beta]
+	ecran.equipe_joueurs = equipe
+	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
+	var allies: Array[FicheEntite] = [allie]
+	ecran.allies_invoques = allies
+
+	# ⭐⭐⭐ UN HÉROS EST TOUJOURS COMMANDÉ, ET UN ALLIÉ SUIT LA CONSTANTE DU PROJET (voir
+	# GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA) : l'essai suit sa valeur, quelle qu'elle soit, pour rester vrai si
+	# l'auteur la retourne — c'est justement ce qu'il a demandé (« juste la valeur à changer sur true/false »).
+	_verifier(ecran._est_commande_par_le_joueur(alpha), "Un héros est commandé par le joueur")
+	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
+		_verifier(
+			not ecran._est_commande_par_le_joueur(allie),
+			"Méné par l'IA (le réglage par défaut), l'allié ne reçoit pas d'ordre"
+		)
+	else:
+		_verifier(
+			ecran._est_commande_par_le_joueur(allie),
+			"Donné au joueur, l'allié est commandé comme un héros"
+		)
+
+	# ⭐⭐⭐ ET LA FILE DE PLANIFICATION SUIT LA MÊME RÈGLE : la troupe toujours, l'allié SEULEMENT s'il est commandé.
+	# ⚠️ C'est ELLE que la manche parcourt (voir `_la_file_de_planification`) : une créature qu'on n'y met pas ne
+	# reçoit aucun ordre — c'est l'IA qui joue son tour, à l'exécution.
+	var file: Array[FicheEntite] = ecran._la_file_de_planification()
+	_verifier(file.has(alpha) and file.has(beta), "La file contient les deux héros")
+	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
+		_egal(file.size(), equipe.size(), "…et rien de plus : l'allié est joué par l'IA")
+	else:
+		_egal(file.size(), equipe.size() + 1, "…et l'allié, qui reçoit son ordre comme un héros")
+		_egal(file[file.size() - 1], allie, "…APRÈS les héros : c'est le rang de sa carte dans la rangée")
+
+	# ⚠️⚠️ LA FACE QUI PROTÈGE LES MONSTRES : une créature d'en face n'est JAMAIS commandée par le joueur, quelle que
+	# soit la constante — sans quoi la manche lui demanderait un ordre et son IA ne jouerait plus.
+	var griffu := _un_combattant("Griffu")
+	_verifier(not ecran._est_commande_par_le_joueur(griffu), "Une créature d'en face n'est jamais commandée")
+	_verifier(not ecran._est_commande_par_le_joueur(null), "Et personne ne commande rien")
+
+	ecran.free()
+	_fin(nom)

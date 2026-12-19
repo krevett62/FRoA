@@ -495,16 +495,73 @@ func _peut_planifier(perso: FicheEntite) -> bool:
 	return perso != null and perso.est_vivant() and not perso.est_incapable_d_agir()
 
 
+## ⭐⭐⭐ LA FILE DE CEUX QUI PLANIFIENT LEUR MANCHE (21 déc. 2026) : la troupe, PUIS les alliés invoqués quand
+## c'est le joueur qui les commande (voir `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA`).
+##
+## ⚠️⚠️ C'EST LA SEULE LISTE QUE LA PLANIFICATION DOIT LIRE : elle lisait `equipe_joueurs` partout, et une créature
+## invoquée n'y a pas sa place — ce tableau EST la partie elle-même. ⚠️ Un allié que l'IA mène n'y figure PAS : son
+## tour se joue à l'exécution, tout seul (voir `executer_tour_complet`).
+func _la_file_de_planification() -> Array[FicheEntite]:
+	var file: Array[FicheEntite] = []
+	file.append_array(equipe_joueurs)
+	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
+		return file
+	for allie in allies_invoques:
+		if allie != null and allie.est_vivant():
+			file.append(allie)
+	return file
+
+
+## ⭐⭐⭐ QUI COMMANDE CE COMBATTANT (21 déc. 2026) : un héros de la troupe, ou un allié invoqué quand la constante
+## du projet le donne au joueur. Tout le reste est joué par l'IA, exactement comme avant.
+##
+## ⚠️⚠️ C'EST LA SEULE QUESTION QUE LA MANCHE SE POSE (voir `executer_tour_complet`) : elle décide qui reçoit un
+## ordre du joueur et qui reçoit une intention d'IA — et une créature commandée ne doit PAS se voir calculer une
+## intention, sinon l'IA consommerait des dés pour un tour que personne ne lui laisse jouer.
+func _est_commande_par_le_joueur(combattant: FicheEntite) -> bool:
+	if combattant == null:
+		return false
+	if combattant in equipe_joueurs:
+		return true
+	return _est_un_allie_invoque(combattant) and not GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA
+
+
+## ⭐⭐⭐ LES ACTIONS D'UN ALLIÉ INVOQUÉ : ATTAQUER, UN POUVOIR, DÉFENDRE — ET RIEN D'AUTRE (21 déc. 2026, les mots
+## de l'auteur : « attaque, pouvoir, défense, les autres boutons grisés »).
+##
+## ⚠️ UNE CRÉATURE INVOQUÉE N'A NI SAC, NI ÉQUIPEMENT, NI FUITE QUI LUI APPARTIENNE : ces boutons s'éteignent pour
+## elle — ET SE RALLUMENT POUR LE HÉROS SUIVANT. C'est le même piège que le bouton d'attaque des deux boucliers :
+## sans le réglage inverse, le combattant suivant hériterait des boutons éteints du précédent.
+## ⚠️ LA FUITE EST UNE DÉCISION DE LA TROUPE (prise à l'ouverture de la manche, voir decision_de_fuite_ouverte) :
+## pour un héros on la lui rend telle quelle — une seule source de vérité, `_mettre_a_jour_le_bouton_de_fuite`.
+func _regler_les_actions_de(perso: FicheEntite) -> void:
+	var est_un_allie := _est_un_allie_invoque(perso)
+	if btn_objet != null:
+		btn_objet.disabled = est_un_allie
+	if btn_equiper != null:
+		btn_equiper.disabled = est_un_allie
+	if btn_fuir != null:
+		if est_un_allie:
+			btn_fuir.disabled = true
+		else:
+			_mettre_a_jour_le_bouton_de_fuite()
+	_regler_l_attaque_de(perso)
+
+
 func _passer_au_joueur_suivant_a_planifier() -> void:
 	_reinitialiser_surbrillance_cibles()
 	capacite_en_cours_de_ciblage = null
 	
-	while index_joueur_en_saisie < equipe_joueurs.size():
-		var perso := equipe_joueurs[index_joueur_en_saisie]
+	# ⭐⭐⭐ ON PARCOURT LA FILE DE PLANIFICATION, ET PLUS LA SEULE TROUPE (21 déc. 2026) : un allié invoqué que le
+	# joueur commande vient après les héros (voir `_la_file_de_planification`), et c'est le même guichet pour tout le
+	# monde — sa surbrillance est celle de sa CARTE, qui est justement celle de son rang dans cette file.
+	var file := _la_file_de_planification()
+	while index_joueur_en_saisie < file.size():
+		var perso := file[index_joueur_en_saisie]
 		if _peut_planifier(perso):
 			_mettre_a_jour_surbrillance_hero_actif(index_joueur_en_saisie)
 			_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
-			_regler_l_attaque_de(perso)
+			_regler_les_actions_de(perso)
 			_log("Choisir l'action de %s" % _nom_colore(perso))
 			return
 		index_joueur_en_saisie += 1
@@ -552,7 +609,10 @@ func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 	# été lu.
 	if etat_actuel != EtatCombat.PLANIFICATION or not planification_ouverte:
 		return
-	var perso := equipe_joueurs[index_joueur_en_saisie]
+	var file := _la_file_de_planification()
+	if index_joueur_en_saisie < 0 or index_joueur_en_saisie >= file.size():
+		return
+	var perso := file[index_joueur_en_saisie]
 	ordres_joueurs[perso] = ordre
 	# ⚠️⭐ PLANIFIER, C'EST AVOIR CHOISI : le premier ordre de la manche referme la fuite (voir
 	# decision_de_fuite_ouverte). Sans cette ligne, la porte resterait ouverte au milieu de la manche et un joueur
@@ -568,9 +628,10 @@ func annuler_dernier_ordre() -> void:
 	if index_joueur_en_saisie <= 0:
 		return
 	index_joueur_en_saisie -= 1
-	while index_joueur_en_saisie > 0 and not _peut_planifier(equipe_joueurs[index_joueur_en_saisie]):
+	var file := _la_file_de_planification()
+	while index_joueur_en_saisie > 0 and not _peut_planifier(file[index_joueur_en_saisie]):
 		index_joueur_en_saisie -= 1
-	ordres_joueurs.erase(equipe_joueurs[index_joueur_en_saisie])
+	ordres_joueurs.erase(file[index_joueur_en_saisie])
 	# ⭐⭐ REVENIR AU DÉBUT DE LA MANCHE ROUVRE LA DÉCISION : annuler le dernier ordre remet l'équipe au moment où
 	# personne n'a encore parlé, donc devant le même choix qu'à l'ouverture (voir decision_de_fuite_ouverte).
 	# ⚠️ C'est `ordres_joueurs.is_empty()` qui le dit, et non `index_joueur_en_saisie` : un héros incapable d'agir
@@ -619,7 +680,10 @@ func executer_tour_complet() -> void:
 		# choix est fait ici, avant même de savoir si elle pourra agir ; son intention sera
 		# simplement jetée plus bas.
 		var intention: Dictionary = {}
-		if not combattant in equipe_joueurs and not monster_surprised:
+		# ⭐⭐ ET SEULEMENT POUR QUI L'IA JOUE (21 déc. 2026) : un allié invoqué que le JOUEUR commande reçoit son
+		# ordre comme un héros, et lui calculer une intention serait double peine — le tour serait joué deux fois, et
+		# l'IA consommerait des dés pour rien (l'ordre des tirages d'un tour est sacré, voir test_ai_bit).
+		if not _est_commande_par_le_joueur(combattant) and not monster_surprised:
 			intention = calculer_action_ia(combattant, _get_distance_monstre(combattant))
 
 		# 1ter. RECHARGE : une capacité de ce type s'use, puis se regagne au fil des tours — c'est
@@ -650,7 +714,10 @@ func executer_tour_complet() -> void:
 
 		# 3. Exécution de l'action (le log + attente est géré dedans) : le monstre joue
 		# l'intention qu'il a choisie en 1bis, jamais une autre.
-		if combattant in equipe_joueurs:
+		# ⭐⭐⭐ ET UN ALLIÉ INVOQUÉ QUE LE JOUEUR COMMANDE JOUE SON ORDRE, COMME UN HÉROS (21 déc. 2026, la voie (a)
+		# de l'auteur) : c'est `_est_commande_par_le_joueur` qui répond, et son ordre a été posé pendant la
+		# planification — `_resoudre_action_joueur` le lit sans rien savoir de qui le lui a donné.
+		if _est_commande_par_le_joueur(combattant):
 			if not player_surprised:
 				await _resoudre_action_joueur(combattant)
 		else:
