@@ -2298,6 +2298,18 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 			_animer(prise, &"die")
 	_poser_les_effets(cap, prises, cases, unite_active)
 
+	# ⭐⭐⭐ LES INVOCATIONS NAISSENT APRÈS LES EFFETS (21 déc. 2026 — l'effet `INVOCATION` et son dictionnaire
+	# « formule → fiche »). ⚠️ SUR LA GRILLE, AUCUNE CONDITION DE TERRAIN : `faire_naitre_pres_de` cherche une case
+	# libre à 2 ou 3 cases de l'invocateur, et une grille en offre tant qu'il y en a — la règle de l'auteur pour le
+	# plateau, qui vaut pour un monstre COMME pour un héros (c'est l'écran où les deux invoquent).
+	for element in cap.effets:
+		var invocation: EffetCapacite = element
+		if invocation == null or invocation.type != GameConstants.Effect.INVOCATION:
+			continue
+		for phrase in IaSpecifiques.resoudre_une_invocation(self, unite_active, invocation):
+			_dire(phrase)
+	carte.queue_redraw()
+
 	# ⭐⭐⭐ LE JET N'EST PLUS ÉCRIT À PART (16 déc. 2026, demande de l'auteur : « les détails de l'attaque entre
 	# parenthèses après celle-ci, sans une ligne XXXX attaque en plus »). ⚠️⚠️ Le plateau l'écrivait ici, cible par
 	# cible, puis la ligne du pouvoir ENCORE avec les dégâts — le joueur lisait deux fois le même coup.

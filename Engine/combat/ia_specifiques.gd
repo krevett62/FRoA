@@ -473,6 +473,47 @@ static func _est_en_tete(combat: Node, monstre: FicheEntite) -> bool:
 ## actions suivantes doit tomber au même endroit.
 ## ⚠️ SOUS LE SEUIL, ELLE NE FAIT RIEN DU TOUT ET JOUE SON TOUR NORMALEMENT (la fonction rend faux, et sans
 ## rien dire) : le classeur laisse une invocation au hasard, ce n'est pas une action.
+## ⭐⭐⭐ RÉSOUDRE UNE INVOCATION D'EFFET (21 déc. 2026 — demande de l'auteur : l'effet `INVOCATION`, un
+## dictionnaire « formule → fiche » dont on tire une clé au hasard).
+##
+## LA RÈGLE : une CLÉ au hasard, sa formule, et AUTANT de créatures que la formule le dit — la valeur de la clé
+## étant la fiche de ce qui vient. Chaque créature naît par la PORTE DE L'ÉCRAN (`faire_naitre_pres_de`) : c'est
+## elle qui sait où poser quelqu'un, et elle qui dit non quand il n'y a plus de place — les deux places derrière
+## l'invocateur dans le couloir, une case libre à 2-3 cases sur la grille. Les conditions de l'auteur viennent donc
+## du TERRAIN, pas de l'effet.
+##
+## Rend les PHRASES à journaliser, comme toute capacité (voir `Combat.executer_capacite`) : l'écran les ajoute à son
+## tour, il n'y a rien à afficher ici — et c'est pour cela que la fonction est SYNCHRONE, là où `_invoquer_par_hasard`
+## attend l'animation d'un message.
+##
+## ⚠️ UNE INVOCATION QUI N'A PLUS OÙ NAÎTRE S'ARRÊTE LÀ, sans erreur : le couloir a deux places, pas cinq, et le
+## journal ne dit que ce qui est vraiment arrivé. C'est la retenue du classeur, dont les invocations ratées ne
+## coûtaient rien.
+## ⚠️ AUCUN DÉ QUAND LE DICTIONNAIRE EST VIDE OU SANS FICHE : rien n'est tiré, rien n'est dit, le tour continue.
+static func resoudre_une_invocation(ecran: Node, lanceur: FicheEntite, effet: EffetCapacite) -> Array[String]:
+	var phrases: Array[String] = []
+	if ecran == null or lanceur == null or effet == null or effet.invocations.is_empty():
+		return phrases
+	var cles: Array = effet.invocations.keys()
+	var cle: Variant = cles[DiceUtils.random_int(0, cles.size() - 1)]
+	var modele: FicheEntite = effet.invocations[cle] as FicheEntite
+	if modele == null:
+		return phrases
+	var combien := maxi(0, DiceUtils.get_value(str(cle)))
+	var nes := 0
+	for i in range(combien):
+		if ecran.faire_naitre_pres_de(lanceur, modele) == null:
+			break
+		nes += 1
+	if nes <= 0:
+		return phrases
+	if nes == 1:
+		phrases.append("%s apparaît" % modele.nom)
+	else:
+		phrases.append("%d %s apparaissent" % [nes, modele.nom])
+	return phrases
+
+
 static func _invoquer_par_hasard(combat: Node, monstre: FicheEntite, nom_de_la_creature: String,
 		message: String, chance: int) -> bool:
 	var tirage := DiceUtils.random_int(1, 100)

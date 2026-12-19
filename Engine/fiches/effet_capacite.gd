@@ -219,6 +219,16 @@ extends Resource
 ## ⚠️ 0 = rien, et c'est le défaut de TOUT l'existant : dans ce cas AUCUN dé n'est tiré, donc l'ordre des dés
 ## d'un combat ne bouge pas.
 @export_range(0, 100) var resistance_critique: int = 0
+## ⭐⭐⭐ CE QUE CETTE INVOCATION FAIT APPARAÎTRE (21 déc. 2026 — demande de l'auteur : « Celui-ci lirait un champ
+## Dictionary ["formule" -> ficheEntite] »). Le champ n'est lu que par un effet de type `INVOCATION`.
+##
+## LA CLÉ EST UNE FORMULE, LA VALEUR EST UNE CRÉATURE : `{ "1d3": <kobold>, "1": <chef> }` veut dire « 1d3 kobolds,
+## ou un chef ». À la résolution, on tire UNE clé au hasard, on lit sa formule, et autant de créatures naissent
+## (voir `IaSpecifiques.resoudre_une_invocation`) — chacune est DUPLIQUÉE à la naissance, avec ses propres PV.
+##
+## ⚠️ UN DICTIONNAIRE VIDE NE FAIT RIEN ET NE TIRE AUCUN DÉ : l'effet existe et le tour se joue comme avant, ce qui
+## permet de régler une invocation dans une fiche avant de savoir ce qu'elle invoque.
+@export var invocations: Dictionary = {}
 ## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
 ## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
 ## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.

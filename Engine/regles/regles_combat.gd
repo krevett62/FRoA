@@ -192,6 +192,12 @@ const PROTECTIONS: Array[int] = [
 func est_renfort(cap: FicheCapacite) -> bool:
 	if contient_un_effet(cap, GameConstants.Effect.BOOST):
 		return true
+	# ⭐⭐⭐ UNE INVOCATION EST UN RENFORT (21 déc. 2026) : elle ne s'en prend à personne, elle fait venir quelqu'un
+	# POUR SOI — c'est la définition d'une aide. Sans cette ligne, l'IA ne la lancerait JAMAIS : ni hostile (aucun
+	# effet qui nuit), ni soin, ni hausse de statistique, elle n'entrait dans aucun des trois tiroirs et restait au
+	# fond de la poche. La priorité des renforts s'en charge donc, avec son seuil et son tirage au poids habituels.
+	if contient_un_effet(cap, GameConstants.Effect.INVOCATION):
+		return true
 	if cap == null or est_offensive(cap):
 		return false
 	for liste in [cap.effets, cap.effets_hit, cap.effets_miss]:

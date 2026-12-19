@@ -439,6 +439,12 @@ func lancer_et_annoncer(monstre: FicheEntite, cap: FicheCapacite, cibles: Array,
 	if cap == null:
 		return []
 	var bilans: Array[String] = await executer_capacite(monstre, cap, cibles)
+	# ⭐⭐⭐ LES INVOCATIONS SE RÉSOLVENT ICI (21 déc. 2026 — l'effet `INVOCATION` et son dictionnaire « formule →
+	# fiche »). APRÈS la résolution des effets, et pas dedans : un pouvoir qui invoque ET fait autre chose fait
+	# les deux, dans cet ordre. C'est la PORTE DE CET ÉCRAN qui pose les créatures
+	# (`IaSpecifiques.resoudre_une_invocation` → `faire_naitre_pres_de`), donc la condition du couloir — une des
+	# deux places derrière l'invocateur libre — s'applique sans que l'effet ait à la connaître.
+	bilans.append_array(_resoudre_les_invocations(monstre, cap))
 	rafraichir_l_affichage()
 	await dire(_ligne_de_capacite(monstre, cap, bilans, verbe, _cibles_effectives(cap, cibles, null)))
 	return bilans
@@ -2063,6 +2069,22 @@ func place_libre_derriere(monstre: FicheEntite) -> int:
 		if place >= groupe.membres.size() or not groupe.membres[place].est_vivant():
 			return place
 	return -1
+
+
+## ⭐⭐⭐ LES INVOCATIONS D'UNE CAPACITÉ, RÉSOLUES PAR CET ÉCRAN (21 déc. 2026). Rend les phrases à journaliser —
+## une par invocation vraiment partie — et rien du tout quand il n'y en a pas, ou quand il n'y a plus de place.
+##
+## ⚠️ ON NE PREND QUE `cap.effets` : une invocation se produit QUAND LE POUVOIR PART, ce n'est pas un effet de
+## touche — il n'y a personne à toucher pour faire venir quelqu'un.
+func _resoudre_les_invocations(lanceur: FicheEntite, cap: FicheCapacite) -> Array[String]:
+	var phrases: Array[String] = []
+	if lanceur == null or cap == null:
+		return phrases
+	for element in cap.effets:
+		var invocation: EffetCapacite = element
+		if invocation != null and invocation.type == GameConstants.Effect.INVOCATION:
+			phrases.append_array(IaSpecifiques.resoudre_une_invocation(self, lanceur, invocation))
+	return phrases
 
 
 ## FAIRE NAÎTRE UNE CRÉATURE DERRIÈRE SON INVOCATEUR (voir `place_libre_derriere`). Rend null — et ne pose rien —

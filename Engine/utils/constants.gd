@@ -1862,6 +1862,27 @@ enum Effect {
 	## ⚠️ NE CONCERNE QUE CE QUI COÛTE UN EMPLACEMENT : un pouvoir du classeur, une arme ou un piège n'en
 	## dépensent aucun et ne sont donc jamais arrêtés par cette immunité-là.
 	IMMUNITE_SORT_NIVEAU,
+	## ⭐⭐⭐ L'INVOCATION (21 déc. 2026 — demande de l'auteur : « j'aimerais rajouter "Invocation" à l'énum. Celui-ci
+	## lirait un champ Dictionary ["formule" -> ficheEntite] »).
+	##
+	## CE QUE L'EFFET FAIT : il tire UNE CLÉ AU HASARD dans son dictionnaire d'invocations, lit la formule de cette
+	## clé (« 1d3 ») et fait apparaître AUTANT de créatures que la formule le dit — la valeur de la clé étant la
+	## fiche de ce qui vient (« 1d3 » → kobold). Un dictionnaire à plusieurs clés est donc un CHOIX : deux créatures
+	## possibles, deux quantités possibles.
+	##
+	## ⚠️ LA RÉSOLUTION APPARTIENT À L'ÉCRAN, PAS À LA RÈGLE : on ne fait naître quelqu'un qu'à une PLACE, et seule
+	## la géométrie du terrain sait où (voir `IaSpecifiques.resoudre_une_invocation` et les portes
+	## `faire_naitre_pres_de` que chaque écran écrit).
+	## ⚠️⚠️ LE COULOIR A UNE CONDITION, LA GRILLE AUCUNE : le combat classique n'accueille un invoqué que si une des
+	## deux places derrière l'invocateur est libre, là où une case libre suffit toujours sur le plateau. C'est la
+	## condition de l'auteur, et elle vient du terrain, pas de l'effet.
+	##
+	## ⚠️ POUR LE MOMENT, SEULS LES MONSTRES INVOQUENT : le côté joueur du combat classique n'a pas d'emplacement
+	## pour un allié invoqué, et c'est une décision encore ouverte. Sur la grille, rien ne l'empêche — c'est la
+	## fiche qui décide, pas l'écran.
+	##
+	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	INVOCATION,
 }
 
 enum EffectTarget {
