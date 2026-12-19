@@ -247,6 +247,16 @@ func _ready() -> void:
 			# portrait (ce sont des Button) : les deux appelaient le même geste, et seule la garde de mode
 			# évitait qu'un ordre soit posé deux fois dans la même manche.
 			portrait.gui_input.connect(_on_hero_portrait_input.bind(i))
+	# ⭐⭐⭐ ET LA SEPTIÈME (21 déc. 2026) : avec SIX héros, la rangée n'avait plus une seule carte libre, et l'allié
+	# invoqué ne pouvait se montrer nulle part (les mots de l'auteur : « si on a 6 joueurs, l'invocation fonctionne
+	# mais les monstres sortent de l'écran, je ne les vois pas »). La scène porte donc une carte de DÉBORDEMENT, que
+	# la rangée ne montre que dans ce cas (voir `_mettre_a_jour_affichage_equipe` : cachée quand la troupe est
+	# incomplète, elle n'apparaît qu'avec un allié).
+	# ⚠️ ELLE EST LE DERNIER ÉLÉMENT DE LA LISTE, et c'est `equipe_joueurs.size()` qui la désigne : à six héros,
+	# l'allié tombe exactement sur elle — à moins de héros, il prend la première carte libre, comme avant.
+	var debordement := get_node_or_null("ZoneEquipe/Hero6")
+	if debordement != null:
+		portraits_joueurs.append(debordement)
 				
 	_connecter_boutons_ui()
 	# ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026). Posées ICI, une fois, juste
@@ -3712,18 +3722,25 @@ func _mettre_a_jour_affichage_equipe() -> void:
 	# — UN emplacement, qui tient un GROUPE (voir `groupe_des_allies`).
 	# ⚠️ UNE SEULE CARTE POUR TOUT LE GROUPE : elle porte son PREMIER VIVANT (voir `_allie_montre`), ses PV et son
 	# portrait. Ses frères d'invocation se battent et jouent leur tour, mais la rangée des héros n'a qu'une carte à
-	# leur prêter — les emplacements de monstres, eux, disent le nombre (« Gobelin (4) »).
+	# leur prêter.
+	# ⭐⭐⭐ ET ELLE DIT COMBIEN ILS SONT (21 déc. 2026, demande de l'auteur : « seul le nom est affiché, pas leur
+	# nombre entre parenthèses comme pour les autres monstres ») : la vignette écrit « Kobold (3) », exactement comme
+	# l'étiquette d'un emplacement de monstres — c'est la MÊME information, avec les mêmes mots.
+	# ⚠️ CE SONT LES VIVANTS QUI SE COMPTENT, comme partout : un groupe entièrement tombé montre sa carcasse et son
+	# nom, sans nombre.
 	# ⚠️ LE NUMÉRO EST CELUI DE SA CARTE, comme pour un héros : c'est un repère de position dans la rangée, et un
 	# invoqué qui se range après la troupe s'y lit sans qu'on ait à savoir qu'il est invoqué.
 	# ⚠️⚠️ ET UN ALLIÉ TOMBÉ GARDE SA CARTE, comme un héros tombé garde la sienne : c'est la PLACE qu'on montre, et
 	# le joueur doit voir ce qu'il a perdu (voir `_allie_montre`, qui se rabat sur le dernier membre).
+	# ⚠️ AVEC SIX HÉROS, C'EST LA CARTE DE DÉBORDEMENT (voir `_ready`, « Hero6 ») : elle était la seule libre, et
+	# sans elle l'allié n'avait plus nulle part où se montrer.
 	var allie := _allie_montre()
 	var rang := equipe_joueurs.size()
 	if allie != null and rang < portraits_joueurs.size():
 		var carte_allie := portraits_joueurs[rang]
 		carte_allie.visible = true
 		if carte_allie.has_method("actualiser"):
-			carte_allie.actualiser(allie, rang + 1, true)
+			carte_allie.actualiser(allie, rang + 1, true, les_allies_vivants().size())
 
 func _log_et_attendre(msg: String, couleur: Color = Color.WHITE) -> void:
 	_log(msg, couleur)

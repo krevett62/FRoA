@@ -202,6 +202,10 @@ layout_mode = 2
 [node name="Hero5" parent="ZoneEquipe" unique_id=2092025116 instance=ExtResource("2_amgod")]
 layout_mode = 2
 
+[node name="Hero6" parent="ZoneEquipe" instance=ExtResource("2_amgod")]
+visible = false
+layout_mode = 2
+
 [node name="InterfaceActions" type="PanelContainer" parent="." unique_id=492004346]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 1

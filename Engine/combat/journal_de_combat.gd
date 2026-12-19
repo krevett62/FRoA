@@ -594,7 +594,15 @@ static func phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.Typ
 	if resultat.est_critique():
 		morceaux.append("CRITIQUE")
 	if resultat.degats > 0:
-		morceaux.append(phrase_de_degats(resultat.degats, element))
+		# ⭐⭐⭐ LA COULEUR DES DÉGÂTS SE POSE ICI (21 déc. 2026 — l'auteur a vu qu'« en classique, en d20, les dégâts
+		# du journal n'ont pas les couleurs »). ⚠️⚠️ C'ÉTAIT UN PARTAGE INÉGAL : les dégâts d'une ATTAQUE D'ARME
+		# passent par `verdict_du_coup`, qui colore la sienne depuis toujours ; ceux d'une CAPACITÉ s'assemblent ici,
+		# et rien ne les colorait — un combat d'épées paraissait donc coloré et un pouvoir non, dans les DEUX
+		# systèmes (le d100 n'était pas mieux loti : l'auteur le soupçonnait seulement).
+		# ⚠️ ET C'EST L'ASSEMBLAGE QUI COLORE, PAS LES MOTS : `phrase_de_degats` reste PURE (elle rend le texte exact
+		# que les essais comparent, voir Tests/test_regles_combat.gd) — la couleur est une mise en scène, et la mise
+		# en scène vit ici, avec le reste.
+		morceaux.append(colore(phrase_de_degats(resultat.degats, element), GameConstants.COULEUR_DEGATS))
 	elif resultat.soins <= 0:
 		var mot := phrase_de_l_issue(resultat)
 		if not mot.is_empty():

@@ -584,6 +584,86 @@ func _une_capacite_qui_invoque(modele: FicheEntite) -> FicheCapacite:
 
 
 ## ==============================================================================
+## 5 ter. LES CARTES : LE NOMBRE ÉCRIT, ET LA PLACE QUAND LA RANGÉE EST PLEINE
+## ==============================================================================
+
+## ⭐⭐⭐ LA VIGNETTE DIT COMBIEN DE CRÉATURES ELLE PORTE (21 déc. 2026 — l'auteur : « seul le nom de la créature est
+## affiché, pas leur nombre entre parenthèses comme pour les autres monstres »). Une seule carte représente tout un
+## groupe d'invités : elle écrit donc « Kobold (3) », les mêmes mots que l'étiquette d'un emplacement de monstres
+## (voir `GroupeEnnemis.get_texte_affichage`). Un héros n'en écrit pas — il est seul par définition.
+func test_la_vignette_dit_le_nombre_de_son_groupe() -> void:
+	var titre := "La vignette d'un allié écrit le nombre de son groupe, comme un emplacement de monstres"
+	_debut(titre)
+
+	var carte: Control = (load("res://Scenes/Hub/herobattlecard.tscn") as PackedScene).instantiate()
+	add_child(carte)
+	var bete := _un_combattant("Kobold")
+	var etiquette: Label = carte.find_child("LabelNom", true, false)
+	_verifier(etiquette != null, "La vignette porte son étiquette de nom")
+
+	carte.actualiser(bete, 1, true)
+	_egal(etiquette.text, "Kobold", "Sans effectif, elle garde le seul nom (c'est le cas d'un héros)")
+
+	carte.actualiser(bete, 1, true, 3)
+	_egal(etiquette.text, "Kobold (3)", "Avec un effectif, elle écrit le nombre entre parenthèses")
+
+	carte.actualiser(bete, 1, true, 0)
+	_egal(etiquette.text, "Kobold", "…et un groupe entièrement tombé n'écrit pas « (0) »")
+
+	remove_child(carte)
+	carte.free()
+	_fin(titre)
+
+
+## ⭐⭐⭐ LA CARTE DE DÉBORDEMENT (21 déc. 2026 — l'auteur : « si on a 6 joueurs, l'invocation fonctionne, mais les
+## monstres sortent de l'écran, je ne les vois pas (mais ils agissent) »). La rangée des héros porte SEPT cartes
+## depuis cet essai, et la septième ne sert qu'à ça : elle se montre quand un allié a besoin d'une place et que les
+## six autres sont prises.
+##
+## ⚠️ L'ESSAI PREND LA VRAIE SCÈNE, et c'est la seule fois de cette suite : le défaut est une question de PLACE, et
+## une place ne se mesure que là où les cartes existent — les autres essais se contentent du modèle.
+func test_un_allie_se_montre_meme_avec_six_heros() -> void:
+	var titre := "Un allié invoqué a une carte même quand la rangée est pleine de six héros"
+	_debut(titre)
+
+	var ecran: Control = (load("res://Scenes/Battle/combat.tscn") as PackedScene).instantiate()
+	add_child(ecran)
+	_egal(
+		ecran.portraits_joueurs.size(), 7,
+		"La rangée du couloir porte SEPT cartes : six héros, et le débordement d'un allié"
+	)
+
+	var equipe: Array[FicheEntite] = []
+	for i in range(6):
+		equipe.append(_un_combattant("Heros%d" % (i + 1)))
+	ecran.equipe_joueurs = equipe
+	ecran._mettre_a_jour_affichage_equipe()
+
+	var debordement: Control = ecran.portraits_joueurs[6]
+	_verifier(not debordement.visible, "Sans allié, la carte de débordement reste cachée")
+	for i in range(6):
+		_verifier(ecran.portraits_joueurs[i].visible, "…et les six cartes de héros se montrent, elles")
+
+	var allie: FicheEntite = ecran._faire_naitre_un_allie_invoque(_un_combattant("Kobold"))
+	_verifier(allie != null, "L'allié est né dans l'emplacement de la troupe")
+	_verifier(debordement.visible, "…et il SE MONTRE, alors que les six cartes sont prises")
+	var etiquette: Label = debordement.find_child("LabelNom", true, false)
+	_verifier(str(etiquette.text).contains("Kobold"), "Sa carte porte son nom (« %s »)" % etiquette.text)
+	_verifier(str(etiquette.text).contains("(1)"), "…et son nombre, comme un emplacement de monstres")
+
+	# ⚠️ ET LA MÊME CARTE SERT AUX RANGS PLUS COURTS : à quatre héros, l'allié prend la première carte libre, et il
+	# reste donc visible sans que le débordement ait à servir.
+	ecran.equipe_joueurs = [equipe[0], equipe[1]] as Array[FicheEntite]
+	ecran._mettre_a_jour_affichage_equipe()
+	_verifier(not debordement.visible, "À deux héros, c'est la carte libre n° 2 qui le montre")
+	_verifier(ecran.portraits_joueurs[2].visible, "…et elle le porte bien")
+
+	remove_child(ecran)
+	ecran.free()
+	_fin(titre)
+
+
+## ==============================================================================
 ## 6. LA MANCHE DU COULOIR : QUI REÇOIT UN ORDRE, ET QUI JOUE TOUT SEUL
 ## ==============================================================================
 

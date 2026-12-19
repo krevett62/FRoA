@@ -67,8 +67,17 @@ const NB_EFFETS_MAX := 4
 ##   • PARTOUT AILLEURS (le bandeau du donjon, la taverne) : son PORTRAIT, et rien d'autre.
 ## ⚠️ C'est l'APPELANT qui le dit, parce que la MÊME vignette sert aux deux : l'écran de combat passe `true`,
 ## les autres se taisent — et personne n'a à deviner dans quel écran il se trouve.
-func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false) -> void:
-	if label_nom != null: label_nom.text = fiche.nom
+## ⭐⭐⭐ `effectif` = COMBIEN DE CRÉATURES LA VIGNETTE REPRÉSENTE (21 déc. 2026, demande de l'auteur : « seul le nom
+## de la créature est affiché, pas leur nombre entre parenthèses comme pour les autres monstres — ce serait bien
+## d'avoir le nombre »). Un héros n'en passe rien (0 = il est seul, et sa vignette dit son seul nom) ; l'emplacement
+## d'ALLIÉ d'une troupe passe le nombre de ses VIVANTS, puisqu'une seule vignette porte tout un groupe — exactement
+## ce qu'écrit l'étiquette d'un emplacement de monstres (« Gobelin (4) », voir GroupeEnnemis.get_texte_affichage).
+##
+## ⚠️ UN GROUPE ENTIÈREMENT TOMBÉ N'ÉCRIT AUCUN NOMBRE : sa vignette montre sa carcasse portée par son nom, comme
+## celle d'un héros tombé — « Kobold (0) » ne voudrait rien dire.
+func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif: int = 0) -> void:
+	if label_nom != null:
+		label_nom.text = fiche.nom if effectif <= 0 else "%s (%d)" % [fiche.nom, effectif]
 	if label_pos != null: label_pos.text = "#%d" % rang
 	_accorder_l_image(fiche, en_combat)
 	if bar_pv != null:
