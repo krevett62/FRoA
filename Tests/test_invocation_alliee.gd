@@ -458,3 +458,72 @@ func test_le_couloir_demande_son_ordre_a_qui_il_commande() -> void:
 
 	ecran.free()
 	_fin(nom)
+
+
+## ==============================================================================
+## 7. LA VISÉE : LA CASE OÙ L'ON INVOQUE SE CLIQUE (MODE TACTIQUE)
+## ==============================================================================
+
+## ⭐⭐⭐ LA FINITION DEMANDÉE PAR L'AUTEUR (21 déc. 2026) : « tu peux finir la visée en mode tactique ». Une
+## invocation se vise sur une CASE, comme une zone — mais elle n'EN EST PAS UNE : elle ne touche personne, donc la
+## règle de placement de l'IA (celle qui cherche à couvrir des ennemis, voir `_placement_de_zone`) ne doit pas la
+## voir. C'est toute la raison d'être de `_le_pouvoir_se_vise_sur_une_case`.
+func test_une_invocation_se_vise_sur_une_case_vide() -> void:
+	var nom := "En tactique, une invocation se vise sur une case — et une case occupée est refusée"
+	_debut(nom)
+
+	var ecran: Variant = _la_grille()
+	var heros: FicheEntite = ecran.equipe[0]
+
+	var modele := _un_combattant("Kobold")
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.INVOCATION
+	effet.invocations = { "1": modele }
+	var cap := FicheCapacite.new()
+	cap.nom = "Invocation de l'essai"
+	cap.categorie = "Sort"
+	cap.cible = GameConstants.Target.SELF
+	cap.cible_plateau = GameConstants.Target.SELF
+	cap.range_squares = 3
+	cap.cost = GameConstants.AbilityCost.ATWILL
+	var effets: Array[EffetCapacite] = [effet]
+	cap.effets = effets
+
+	# ⭐⭐⭐ LA QUESTION DU CLIC : une invocation se vise-t-elle sur une CASE ? Oui — comme une zone, et pour une
+	# raison différente : une zone TOUCHE, une invocation FAIT NAÎTRE. ⚠️ Mais elle n'est PAS une zone, et c'est ce
+	# que la seconde vérification protège : sans elle, les invocations des monstres passeraient par la règle de
+	# placement des zones, qui refuse ce qui ne prend personne.
+	_verifier(ecran._la_capacite_invoque(cap), "L'écran reconnaît la capacité qui invoque")
+	_verifier(ecran._le_pouvoir_se_vise_sur_une_case(cap), "…et il la vise sur une CASE")
+	_verifier(not ecran._le_pouvoir_vise_une_zone(cap), "⚠️ …sans en faire une zone pour autant")
+	_verifier(not ecran._la_capacite_invoque(FicheCapacite.new()), "Une capacité ordinaire n'invoque pas")
+
+	# 1. UNE CASE VIDE : la créature naît LÀ, exactement.
+	ecran.unite_active = heros
+	ecran.pouvoir_choisi = { "capacite": cap }
+	var libre: Vector2i = ecran._la_case_d_une_invocation(heros, cap, [] as Array[Vector2i])
+	_verifier(libre != ecran.AUCUNE_CASE, "Une case vide est disponible autour du héros")
+	var pose: bool = ecran._poser_la_zone(libre)
+	_verifier(pose, "Le clic sur une case vide pose l'invocation")
+	_egal(ecran.allies.size(), 1, "…et une créature est née")
+	if ecran.allies.size() == 1:
+		var bete: FicheEntite = ecran.allies[0]
+		_egal(ecran.plateau.origine_de(bete), libre, "…EXACTEMENT sur la case visée")
+		_verifier(ecran._est_un_allie_invoque(bete), "…du côté de la troupe")
+	# ⚠️ L'ACTION EST DÉPENSÉE, comme pour tout pouvoir lancé.
+	_verifier(ecran.action_prise, "Le lancement a dépensé l'action")
+
+	# 2. ⭐⭐⭐ UNE CASE OCCUPÉE : refusée — les mots de l'auteur, « on n'invoque pas sur une case occupée » — et RIEN
+	# n'est dépensé, comme une zone hors de portée.
+	ecran.action_prise = false
+	ecran.pouvoir_choisi = { "capacite": cap }
+	var avant: int = ecran.allies.size()
+	var sur_le_heros: Vector2i = ecran.plateau.origine_de(heros)
+	var pose_occupee: bool = ecran._poser_la_zone(sur_le_heros)
+	_verifier(not pose_occupee, "Le clic sur une case OCCUPÉE est refusé")
+	_egal(ecran.allies.size(), avant, "…et personne n'est né")
+	_verifier(not ecran.action_prise, "…et l'action n'est pas dépensée")
+	_verifier(not ecran.pouvoir_choisi.is_empty(), "…le pouvoir reste armé : on peut viser ailleurs")
+
+	ecran.queue_free()
+	_fin(nom)

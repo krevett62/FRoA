@@ -1626,7 +1626,8 @@ func _mettre_les_boutons_a_jour() -> void:
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
 ## et on raconte les phrases que la fiche a rendues. Les règles liront cet état à leur tour.
 func _on_defense() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐ LA DÉFENSE EST L'UN DES TROIS BOUTONS D'UN ALLIÉ INVOQUÉ (21 déc. 2026, avec l'attaque et le pouvoir).
+	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	for phrase in ActionsDeCombat.poser_la_defense(unite_active):
 		_dire(phrase)
@@ -2057,8 +2058,12 @@ func _annuler_la_selection() -> void:
 	# rejetée avec tout ce qui n'est pas une souris. Sans cette garde-ci, un clic droit pendant le tour d'un
 	# monstre effacerait un `attaque_armee` résiduel et repeindrait les cibles de LA CRÉATURE ACTIVE (voir
 	# cibles_possibles), pendant qu'elle joue.
-	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐ ET UN ALLIÉ INVOQUÉ QUE LE JOUEUR COMMANDE AUSSI (21 déc. 2026) : il doit pouvoir ANNULER son choix, comme un
+	# héros — sans quoi un clic de travers lui ferait perdre son tour.
+	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
+	# ⚠️⚠️ RIEN À ANNULER, RIEN À DIRE (voir la note du haut) : sans ce garde, un clic droit au repos effacerait
+	# l'état d'un pouvoir qu'on n'avait pas choisi et repeindrait les cibles pour rien.
 	if pouvoir_choisi.is_empty() and not attaque_armee:
 		return
 	pouvoir_choisi = {}
@@ -2103,7 +2108,10 @@ func _direction_du_mur() -> Vector2i:
 
 
 func _on_attaquer() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐ UN ALLIÉ INVOQUÉ QUE LE JOUEUR COMMANDE A LE DROIT D'ATTAQUER (21 déc. 2026) : c'est l'un des trois boutons
+	# que l'auteur lui donne, avec le pouvoir et la défense. Un monstre, lui, n'arrive jamais ici : la souris ne
+	# commande que ce que le joueur commande (voir le garde de `_unhandled_input`).
+	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	# ⚠️⚠️ ARMER LE COUP EFFACE LE POUVOIR CHOISI (15 déc. 2026 : « si je choisis une capacité puis que je clique
 	# sur Attaquer ensuite, il reste sur le choix de la capacité »). C'est le MIROIR EXACT de ce qui se passe dans
@@ -2162,7 +2170,8 @@ func _attaque_de_base_de_zone(qui: FicheEntite) -> Dictionary:
 
 
 func _on_pouvoirs() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐ LE POUVOIR EST L'UN DES TROIS BOUTONS D'UN ALLIÉ INVOQUÉ (21 déc. 2026).
+	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs().is_empty():
 		_dire("%s n'a aucun sort à lancer." % _nom_colore(unite_active))
@@ -2181,7 +2190,9 @@ func _on_pouvoirs() -> void:
 ## ⚠️ « Se cacher » n'est PAS réécrit ici : l'entrée porte son type d'origine (CACHETTE) et c'est le gestionnaire
 ## d'origine qui répond (voir `_on_pouvoir_selectionne`).
 func _on_aptitudes() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐ LES COMPÉTENCES ET APTITUDES SONT DE LA FAMILLE DES POUVOIRS (21 déc. 2026) : le bouton reste vivant pour un
+	# allié invoqué commandé, comme il l'est pour un héros.
+	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_aptitudes().is_empty():
 		_dire("%s n'a aucune compétence à mettre en œuvre." % _nom_colore(unite_active))
@@ -2240,7 +2251,10 @@ func _on_pouvoir_selectionne(index: int) -> void:
 ## ⚠️ ON NE BOUGE PAS POUR AUTANT : le déplacement n'est pas l'action du tour sur ce plateau — la case bleue
 ## reste disponible, exactement comme avant de choisir un pouvoir.
 func _choisir_un_pouvoir(action: Dictionary) -> void:
-	if unite_active == null or not _est_un_heros(unite_active):
+	# ⭐⭐⭐ ARMER UN POUVOIR N'EST PAS RÉSERVÉ AUX HÉROS (21 déc. 2026) : c'est le chemin de tout ce que le joueur
+	# COMMANDE — un héros, et un allié invoqué quand la constante le lui donne. ⚠️ Sans ce garde-ci, l'allié
+	# ouvrait bien son menu mais aucun de ses pouvoirs ne s'armait : un bouton vivant qui ne fait rien.
+	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	var cap: FicheCapacite = action["capacite"]
 	if cap == null:
@@ -2249,9 +2263,18 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 	carte.queue_redraw()
 	# ⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE (voir _poser_la_zone) : l'écran ne surligne donc aucune créature
 	# — ses cibles dépendent de l'endroit visé. C'est le CLIC sur une case qui décide, et lui seul.
-	if _le_pouvoir_vise_une_zone(cap):
+	# ⭐⭐⭐ ET UNE INVOCATION AUSSI (21 déc. 2026) : c'est la CASE VIDE de la naissance qu'on vise, et l'auteur l'a
+	# demandée telle quelle — « il faut juste que la case visée soit vide évidemment on n'invoque pas sur une case
+	# occupée » (voir `_le_pouvoir_se_vise_sur_une_case`).
+	if _le_pouvoir_se_vise_sur_une_case(cap):
 		cibles_possibles = [] as Array[FicheEntite]
 		attaque_armee = false
+		if _la_capacite_invoque(cap) and not _le_pouvoir_vise_une_zone(cap):
+			label_aide.text = (
+				"Cliquez une CASE VIDE où faire naître l'invocation de « %s » (à %d cases ou moins), ou « Fin du tour »."
+				% [cap.nom, _portee_de_visee_d_une_zone(cap)]
+			)
+			return
 		# ⭐⭐⭐ LE MUR SE PIVOTE À LA TOUCHE R (16 déc. 2026) : le clic droit n'est plus la rotation — il ANNULE la
 		# sélection (voir _annuler_la_selection) —, donc la SEULE forme dont l'orientation ne suit pas la souris dit
 		# où est sa touche. Les autres zones gardent leur phrase courte : rien à leur annoncer de plus.
@@ -2462,6 +2485,31 @@ func _le_pouvoir_vise_une_zone(cap: FicheCapacite) -> bool:
 	return cap.forme_de_zone != GameConstants.FormeDeZone.SINGLE
 
 
+## ⭐⭐⭐ CETTE CAPACITÉ INVOQUE-T-ELLE ? (21 déc. 2026) : OUI dès qu'un de ses effets est une INVOCATION. C'est ce
+## qu'il faut au joueur pour VISER LA CASE où la créature naîtra, comme il vise une zone.
+func _la_capacite_invoque(cap: FicheCapacite) -> bool:
+	if cap == null:
+		return false
+	for element in cap.effets:
+		var effet: EffetCapacite = element
+		if effet != null and effet.type == GameConstants.Effect.INVOCATION:
+			return true
+	return false
+
+
+## ⭐⭐⭐ CE POUVOIR SE VISE-T-IL SUR UNE CASE ? (21 déc. 2026) — la question que pose LE CLIC DU JOUEUR, et elle
+## réunit deux familles : les ZONES (une forme et une taille, voir `_le_pouvoir_vise_une_zone`) et les INVOCATIONS
+## (une case vide où faire naître quelqu'un).
+##
+## ⚠️⚠️ ELLE EST SÉPARÉE DE `_le_pouvoir_vise_une_zone` À DESSEIN : celle-là dit « ce pouvoir a une FORME qui
+## TOUCHE », et c'est elle que l'IA interroge pour poser son sort (voir `_placement_de_zone`). Une invocation ne
+## touche PERSONNE : lui donner une forme pour la visée ferait placer celles des monstres par la règle des zones,
+## qui cherche à COUVRIR des ennemis et REFUSE une zone qui ne prend personne — le monstre ne pourrait plus invoquer
+## du tout.
+func _le_pouvoir_se_vise_sur_une_case(cap: FicheCapacite) -> bool:
+	return _le_pouvoir_vise_une_zone(cap) or _la_capacite_invoque(cap)
+
+
 ## ⭐⭐⭐ LES CASES DE LA ZONE VISÉE, telles qu'elles s'afficheraient MAINTENANT (14 déc. 2026, quatrième demande
 ## de l'auteur : « afficher sa zone d'action/effet en surbrillance »). Rend une liste VIDE quand rien n'est visé —
 ## pas de pouvoir de zone choisi, ou pas de case survolée : c'est la règle du zéro, et elle évite tout état qu'il
@@ -2477,7 +2525,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if unite_active == null or not plateau.est_dans_la_carte(case_survolee):
 		return cases
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
-	if not _le_pouvoir_vise_une_zone(cap):
+	if not _le_pouvoir_se_vise_sur_une_case(cap):
 		return cases
 	var mienne := plateau.origine_de(unite_active)
 	# ⚠️ LA VISÉE D'UNE ZONE, PAS LA PORTÉE DE L'ACTION (voir `_portee_de_visee_d_une_zone`) : une forme
@@ -2513,6 +2561,23 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 			% [ecart, JournalDeCombat.nom_de_capacite(cap.nom), portee]
 		)
 		return false
+
+	# ⭐⭐⭐ UNE INVOCATION SE POSE SUR UNE CASE VIDE, PAS SUR UNE FORME (21 déc. 2026) : elle ne touche personne,
+	# donc les deux règles des zones ne la concernent pas — ni le calcul d'une forme, ni le refus « la zone ne prend
+	# personne ». Ce qui la concerne, c'est LA CASE : occupée, elle est refusée et rien n'est dépensé (les mots de
+	# l'auteur : « on n'invoque pas sur une case occupée »).
+	# ⚠️ LA CASE VISÉE PASSE TELLE QUELLE À `_lancer_sur`, et c'est la porte de naissance qui s'en sert (voir
+	# `faire_naitre_pres_de` → `_la_case_d_une_invocation`) : elle vérifie encore une fois que la case est libre et à
+	# portée, parce que la portée de la CAPACITÉ est la seule qui compte.
+	# ⚠️⚠️ LE LANCEUR EST SA PROPRE CIBLE : une invocation ne vise personne (c'est un renfort, voir
+	# `ReglesCombat.est_renfort`), mais la couche a besoin d'une prise pour payer le coût et poser ses effets —
+	# exactement ce que fait l'IA quand elle invoque.
+	if _la_capacite_invoque(cap) and not _le_pouvoir_vise_une_zone(cap):
+		if not plateau.est_libre_pour(origine, Vector2i.ONE, null, [] as Array[Vector2i]):
+			_dire("Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide.")
+			return false
+		var case_visee: Array[Vector2i] = [origine]
+		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee)
 
 	var cases := ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
@@ -4450,7 +4515,7 @@ func _suivre_la_souris(position_ecran: Vector2) -> void:
 	# zone est armé, et c'est `_le_pouvoir_vise_une_zone` qui le dit. La nappe de menace, elle, se tait dès qu'une
 	# option est armée — c'est `_la_menace_survolee` qui décide, et personne d'autre.
 	var cap_survole: FicheCapacite = pouvoir_choisi.get("capacite", null)
-	if _le_pouvoir_vise_une_zone(cap_survole):
+	if _le_pouvoir_se_vise_sur_une_case(cap_survole):
 		_suivre_la_zone_du_regard(cap_survole)
 	carte.queue_redraw()
 
@@ -4511,7 +4576,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				else GameConstants.PIXELS_PAR_CASE
 			_placer_la_carte()
 			return
-	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+	# ⭐⭐⭐ LA SOURIS NE COMMANDE QUE CE QUE LE JOUEUR COMMANDE (21 déc. 2026) : un héros, et un allié invoqué quand
+	# la constante du projet le lui donne (voir `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA` et
+	# `_est_commande_par_le_joueur`). Un monstre — et un allié que l'IA mène — ne se clique pas : son tour se joue
+	# tout seul, et un clic pendant ce temps ne doit rien faire.
+	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	# ⚠️ Tant qu'une image marche, aucun clic n'est pris : les règles sont déjà à jour, un second clic agirait
 	# donc depuis la case d'arrivée pendant que le combattant y glisse encore.
@@ -4552,7 +4621,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ⭐⭐⭐ UN POUVOIR DE ZONE SE POSE SUR UNE CASE, ET AVANT TOUTE AUTRE CHOSE : c'est l'endroit cliqué qui décide
 	# de qui la zone prend, et non la créature qui s'y trouve — le pouvoir n'est donc pas lancé ici, il est POSÉ
 	# (voir _poser_la_zone). ⚠️ Ce contrôle passe AVANT le déplacement : viser une case ne doit pas faire avancer.
-	if not pouvoir_choisi.is_empty() and _le_pouvoir_vise_une_zone(pouvoir_choisi.get("capacite", null)):
+	if not pouvoir_choisi.is_empty() and _le_pouvoir_se_vise_sur_une_case(pouvoir_choisi.get("capacite", null)):
 		_poser_la_zone(case_visee)
 		return
 	# ⭐⭐⭐ UN POUVOIR CHOISI PASSE AVANT L'ARME : le joueur a désigné ce qu'il lance, c'est donc lui qui décide

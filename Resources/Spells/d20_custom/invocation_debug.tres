@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_citm6"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/kobold.tres" id="2_lkbvd"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/goblin.tres" id="3_guuvh"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="4_welrb"]
+
+[sub_resource type="Resource" id="Resource_le15v"]
+script = ExtResource("1_citm6")
+type = 13
+categories_dispel = PackedStringArray()
+invocations = {
+"1d2+1": ExtResource("3_guuvh"),
+"1d3+1": ExtResource("2_lkbvd")
+}
+
+[resource]
+script = ExtResource("4_welrb")
+id = "invocation_debug"
+nom = "Invocation de debug"
+description = "Sort d'essai : tire au hasard entre 1d3+1 KOBOLDS et 1d2+1 GOBELINS, et les fait naître sur la case vide visée. Mode tactique : la case se clique dans la portée (6 cases). Mode classique : ils apparaissent derrière l'invocateur, deux places au maximum."
+cost = 4
+cible = 6
+effets = Array[ExtResource("1_citm6")]([SubResource("Resource_le15v")])
+statuts_soignes = PackedStringArray()
+statuts_immunises = PackedStringArray()
+range_squares = 6
+cible_plateau = 6
