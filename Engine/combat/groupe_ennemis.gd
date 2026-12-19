@@ -48,8 +48,14 @@ func remplacer(index: int, modele: FicheEntite) -> FicheEntite:
 	return instance
 
 
-## La règle d'un monstre qui entre en scène, en un seul endroit.
-func _instance_de(modele: FicheEntite) -> FicheEntite:
+## ⭐⭐⭐ UNE INSTANCE D'UN MODÈLE, SANS BANDE AUTOUR (21 déc. 2026) : la MÊME règle qu'`accueillir` — dupliquée,
+## ses PV à elle, son équipement synchronisé, ses objets rendus uniques, l'identité de son espèce gardée — mais
+## pour une créature qui n'appartient à aucune bande d'ennemis : un ALLIÉ INVOQUÉ par la troupe (voir
+## CombatTactical.faire_naitre_pres_de et Combat.faire_naitre_pres_de, les deux seules naissances côté joueur).
+##
+## ⚠️ ELLE EST STATIQUE PARCE QU'ELLE NE SE SERT D'AUCUN GROUPE : c'est la fabrication d'un combattant, pas
+## l'accueil dans une bande. C'est la règle d'un monstre qui entre en scène, en un seul endroit.
+static func instance_de(modele: FicheEntite) -> FicheEntite:
 	if modele == null:
 		return null
 	# IMPORTANT : duplicate(true) pour que chaque créature ait ses propres PV !
@@ -62,6 +68,11 @@ func _instance_de(modele: FicheEntite) -> FicheEntite:
 	# pour une seule espèce.
 	instance.modele_source = Identification.get_cle(modele)
 	return instance
+
+
+## La règle d'un monstre qui entre en scène, lue par une bande : elle n'ajoute rien à `instance_de`.
+func _instance_de(modele: FicheEntite) -> FicheEntite:
+	return instance_de(modele)
 
 func get_vivants() -> Array[FicheEntite]:
 	return membres.filter(func(m: FicheEntite): return m.est_vivant())

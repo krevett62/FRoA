@@ -27,8 +27,17 @@ var echecs: Array[String] = []
 class EcranDEssai extends Node:
 	var nes: Array[String] = []
 	var places: int = 2
+	## ⭐⭐ CE QUE LA PORTE A REÇU (21 déc. 2026) : la capacité et les cases visées partent AVEC l'appel — c'est la
+	## grille qui s'en sert, pour poser la créature à portée de la CAPACITÉ au lieu des 2-3 cases des patrons.
+	var recu: Array[Dictionary] = []
 
-	func faire_naitre_pres_de(_lanceur: FicheEntite, modele: FicheEntite) -> FicheEntite:
+	func faire_naitre_pres_de(lanceur: FicheEntite, modele: FicheEntite, capacite: FicheCapacite = null,
+			cases: Array[Vector2i] = [] as Array[Vector2i]) -> FicheEntite:
+		recu.append({
+			"lanceur": lanceur.nom if lanceur != null else "",
+			"capacite": capacite.nom if capacite != null else "",
+			"cases": cases,
+		})
 		if nes.size() >= places:
 			return null
 		nes.append(modele.nom)
@@ -206,3 +215,62 @@ func test_l_ia_prend_une_invocation_pour_un_renfort() -> void:
 	_verifier(not regles.est_hostile(cap), "…et elle n'est pas une attaque")
 
 	_fin("Une invocation est un renfort, et pas une attaque")
+
+
+## ==============================================================================
+## 6. LA CAPACITÉ PART AVEC L'APPEL — C'EST SA PORTÉE QUI DÉCIDE, SUR LA GRILLE
+## ==============================================================================
+
+func test_la_capacite_et_les_cases_partent_avec_l_appel() -> void:
+	_debut("La porte reçoit la capacité qui invoque et les cases visées")
+
+	var effet := _invocation({"1": _creature("Kobold")})
+	var cap := FicheCapacite.new()
+	cap.nom = "Invocation d'essai"
+	cap.range_squares = 5
+	var ecran := EcranDEssai.new()
+	ecran.places = 9
+	var cases: Array[Vector2i] = [Vector2i(4, 2)]
+	IaSpecifiques.resoudre_une_invocation(ecran, _lanceur(), effet, cap, cases)
+
+	print("  ce que la porte a reçu : %s" % str(ecran.recu))
+	_egal(ecran.recu.size(), 1, "La porte a été appelée une fois")
+	_egal(str(ecran.recu[0]["capacite"]), "Invocation d'essai", "La CAPACITÉ arrive avec l'appel")
+	_egal(ecran.recu[0]["cases"], cases, "…et les cases visées aussi")
+	_egal(ReglesTactiques.portee_effective_d_une_capacite(cap), 5,
+		"La portée de la capacité se lit en cases (range_squares)")
+	var bande := FicheCapacite.new()
+	bande.portee = GameConstants.Distance.LONG
+	_egal(ReglesTactiques.portee_effective_d_une_capacite(bande), 3,
+		"…et la bande du combat classique sert de repli quand la fiche ne chiffre rien")
+
+	# ⭐⭐ UN PATRON, LUI, N'EN SAIT RIEN : sans capacité, la porte ne reçoit ni portée ni case — c'est la règle du
+	# classeur (deux places, 2-3 cases) qui s'applique, et rien ne change pour les invocations de patrons.
+	var sans := EcranDEssai.new()
+	sans.places = 9
+	IaSpecifiques.resoudre_une_invocation(sans, _lanceur(), effet)
+	_egal(str(sans.recu[0]["capacite"]), "", "Sans capacité, la porte n'en reçoit aucune")
+	_egal(sans.recu[0]["cases"].size(), 0, "…ni aucune case visée")
+
+	_fin("La porte reçoit la capacité qui invoque et les cases visées")
+
+
+## ==============================================================================
+## 7. LA NAISSANCE DUPLIQUÉE — LA RÈGLE D'UN COMBATTANT QUI ENTRE EN SCÈNE
+## ==============================================================================
+
+func test_un_allie_nait_duplique() -> void:
+	_debut("Une créature née est un duplicata, jamais la fiche du catalogue")
+
+	var modele := _creature("Kobold")
+	var bete := GroupeEnnemis.instance_de(modele)
+
+	# ⭐⭐⭐ C'EST LA RÈGLE QUI PROTÈGE LA PARTIE ET LE CATALOGUE : `equipe_joueurs` EST la sauvegarde, et les fiches
+	# des `.tres` servent toutes les rencontres. Un allié invoqué naît donc dupliqué, avec ses PV à lui.
+	_verifier(bete != null, "La copie existe")
+	_verifier(bete != modele, "Ce n'est PAS la fiche reçue : c'est une copie")
+	_egal(bete.nom, "Kobold", "Elle porte le nom de son espèce")
+	_egal(str(bete.modele_source), "Kobold", "…et l'identité de son espèce, que `duplicate()` ne recopie pas")
+	_verifier(GroupeEnnemis.instance_de(null) == null, "Un modèle absent ne fait naître personne")
+
+	_fin("Une créature née est un duplicata, jamais la fiche du catalogue")

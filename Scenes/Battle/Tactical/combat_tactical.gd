@@ -185,6 +185,18 @@ var terrain: FicheTerrainCombat = null
 var plateau: PlateauTactique = null
 var equipe: Array[FicheEntite] = []
 var groupes: Array[GroupeEnnemis] = []
+## ⭐⭐⭐ LES ALLIÉS INVOQUÉS PAR LA TROUPE (21 déc. 2026) : une créature appelée par un HÉROS ne peut pas entrer
+## dans `equipe` — ce tableau EST la troupe de la partie, et l'invoqué y serait soigné, identifié, et reparti dans
+## la sauvegarde. Elle ne peut pas non plus entrer dans `groupes`, qui sont les bandes d'EN FACE : l'y mettre
+## ferait compter un allié comme un ennemi à tuer, et la victoire changerait de sens.
+##
+## Elle vit donc ici, seule — et ce qu'elle EST se lit sur le PLATEAU : posée au camp des héros, elle est de leur
+## côté pour tout le monde, parce que « la cible la plus proche » et « les cibles à portée » ne connaissent que des
+## CAMPS et sautent les mêmes. C'est ce qui fait qu'un allié se bat pour la troupe sans une ligne de plus, et que
+## les créatures d'en face le voient comme une cible.
+##
+## ⚠️ La naissance passe par `GroupeEnnemis.instance_de` (duplicata, ses PV à elle) : jamais la fiche du catalogue.
+var allies: Array[FicheEntite] = []
 ## L'ordre du tour : la file de `ReglesTactiques`, la même que celle de l'écran de combat.
 var ordre: Array[FicheEntite] = []
 var index_du_tour: int = 0
@@ -388,6 +400,10 @@ func _la_rencontre() -> Array[GroupeEnnemis]:
 func _tous_les_combattants() -> Array[FicheEntite]:
 	var tous: Array[FicheEntite] = []
 	tous.append_array(equipe)
+	# ⭐⭐⭐ LES ALLIÉS INVOQUÉS EN FONT PARTIE (21 déc. 2026) : c'est par cette porte qu'ils sont visibles de TOUT
+	# le reste — les cibles, les zones, les déplacements et les images passent tous par ici, et un allié oublié ici
+	# serait une créature qu'on ne pourrait ni voir, ni viser, ni soigner.
+	tous.append_array(allies)
 	for groupe in groupes:
 		tous.append_array(groupe.membres)
 	return tous
@@ -401,22 +417,57 @@ func _vivants() -> Array[FicheEntite]:
 	return vivants
 
 
+## ⚠️ « HÉROS » VEUT DIRE « MEMBRE DE LA TROUPE », et rien d'autre : c'est ce que les gains, l'équipement et la
+## fiche de personnage lisent. Un allié INVOQUÉ n'en est pas un (voir le champ `allies`).
 func _est_un_heros(combattant: FicheEntite) -> bool:
 	return equipe.has(combattant)
+
+
+## Un allié invoqué par la troupe (voir le champ `allies`).
+func _est_un_allie_invoque(combattant: FicheEntite) -> bool:
+	return combattant != null and allies.has(combattant)
+
+
+## ⭐⭐⭐ DE QUEL CÔTÉ SE BAT CE COMBATTANT (21 déc. 2026) : la troupe, ou ses invoqués. C'est ce que le JOURNAL lit
+## pour choisir sa teinte — un allié invoqué se lit comme un allié, qu'il soit joué par le joueur ou par l'IA.
+## ⚠️ Le plateau, lui, répond déjà à cette question par le CAMP (`plateau.camp_de`) : ces deux portes disent la
+## même chose, l'une pour l'écran et le journal, l'autre pour la grille.
+func _est_du_cote_des_heros(combattant: FicheEntite) -> bool:
+	return _est_un_heros(combattant) or _est_un_allie_invoque(combattant)
+
+
+## ⭐⭐⭐ QUI COMMANDE CE COMBATTANT ? (21 déc. 2026 — les deux voies de l'auteur, et la constante qui les sépare :
+## `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA`).
+##
+## Un héros de la troupe : toujours le joueur. Un allié INVOQUÉ : l'IA par défaut — elle prend pour cibles le camp
+## d'en face et considère les héros comme ses alliés, sans rien de plus à écrire — ou le JOUEUR quand la constante
+## est mise à FAUX, auquel cas il ouvre sa main exactement comme celle d'un héros.
+##
+## ⚠️⚠️ C'EST LA SEULE QUESTION QUE SE POSE L'ÉCRAN POUR OUVRIR LA MAIN (voir `_ouvrir_la_main`) ET POUR ALLUMER
+## SES BOUTONS (`_mettre_les_boutons_a_jour`) : héros et allié commandé passent par là, et tout le reste — les
+## gains, l'équipement, la fiche de personnage — continue de lire `_est_un_heros`.
+func _est_commande_par_le_joueur(combattant: FicheEntite) -> bool:
+	if _est_un_heros(combattant):
+		return true
+	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
+		return false
+	return _est_un_allie_invoque(combattant)
 
 
 ## ⭐⭐⭐ LE NOM D'UN COMBATTANT, COLORÉ PAR LE VOCABULAIRE DU JOURNAL PARTAGÉ (voir JournalDeCombat.nom_de).
 ##
 ## ⚠️ C'EST ICI QUE VIT LA SEULE CHOSE QUE LE JOURNAL NE PEUT PAS DEVINER (décision de l'auteur : « les écrans ne
 ## passent au journal que ce qu'il ne peut pas savoir lui-même ») : QUI cet écran a mis d'un côté ou de l'autre. Le
-## plateau ne reçoit que des héros et des membres de ses groupes, donc « pas un héros » veut dire « une créature du
-## camp d'en face » — et c'est tout ce que le journal a besoin de savoir pour choisir la teinte.
+## plateau ne reçoit que la troupe, ses invoqués et les membres de ses groupes, donc « pas du côté des héros » veut
+## dire « une créature du camp d'en face » — et c'est tout ce que le journal a besoin de savoir pour la teinte.
+## ⭐⭐⭐ UN ALLIÉ INVOQUÉ SE LIT COMME UN ALLIÉ (21 déc. 2026), qu'il soit joué par le joueur ou par l'IA : c'est
+## `_est_du_cote_des_heros` qui répond, et non l'appartenance à la troupe.
 ##
 ## ⚠️ C'est le pendant exact de `combat.gd::_nom_colore` : même partage, même couleur, une seule palette.
 func _nom_colore(entite: FicheEntite) -> String:
 	if entite == null:
 		return "quelqu'un"
-	return JournalDeCombat.nom_de(entite.nom, _est_un_heros(entite))
+	return JournalDeCombat.nom_de(entite.nom, _est_du_cote_des_heros(entite))
 
 
 ## ⭐⭐⭐ LA PORTÉE DE L'ATTAQUE, C'EST NOTRE RÈGLE : c'est L'ARME TENUE qui décide de l'allonge, et la portée
@@ -1407,8 +1458,13 @@ func _ouvrir_le_tour() -> void:
 
 ## ⭐⭐ LA MAIN DU COMBATTANT ACTIF : tout ce que `_commencer_le_tour` faisait d'un bloc avant le 16 déc. 2026,
 ## déplacé ici pour que le tour ne s'ouvre qu'APRÈS la séquence des états.
+##
+## ⭐⭐⭐ ET C'EST ICI, ET NULLE PART AILLEURS, QUE SE TRANCHE QUI JOUE (21 déc. 2026) : la main du joueur pour tout
+## ce qu'il COMMANDE (un héros, et un allié invoqué quand la constante le dit — voir
+## `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA`), l'IA pour tout le reste. Un allié invoqué mené par l'IA joue donc
+## par `_jouer_le_monstre`, qui prend pour cible le camp d'en face : il se bat pour la troupe sans une ligne de plus.
 func _ouvrir_la_main() -> void:
-	if _est_un_heros(unite_active):
+	if _est_commande_par_le_joueur(unite_active):
 		_montrer_ce_qu_il_peut_faire()
 		label_aide.text = (
 			"Cliquez une case bleue pour vous déplacer, une créature rouge à portée pour frapper, "
@@ -1472,7 +1528,9 @@ func _tour_suivant() -> void:
 
 
 func _on_fin_de_tour() -> void:
-	if combat_fini or unite_active == null or not _est_un_heros(unite_active):
+	# ⚠️ « FIN DU TOUR » N'APPARTIENT QU'À QUI COMMANDE (21 déc. 2026) : un allié invoqué joué par l'IA n'a pas de
+	# bouton, et l'IA rend la main d'elle-même — c'est `_est_commande_par_le_joueur` qui répond, comme pour la main.
+	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	# ⚠️ On ne passe pas la main pendant qu'une image marche : le joueur verrait le combattant suivant jouer
 	# avant que le précédent ait fini d'arriver.
@@ -1508,15 +1566,17 @@ func _depenser_l_action() -> void:
 	label_aide.text = "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
 
 
-## ⭐⭐ LES BOUTONS SUIVENT LE TOUR : ils n'agissent que sur l'unité active, donc ils ne sont vivants que
-## pendant le tour d'un héros — un monstre qui joue ne doit pas pouvoir cliquer « Défense » à sa place.
+## ⭐⭐ LES BOUTONS SUIVENT LE TOUR : ils n'agissent que sur l'unité active, donc ils ne sont vivants que pendant
+## le tour de qui le JOUEUR commande — un monstre qui joue ne doit pas pouvoir cliquer « Défense » à sa place.
+## ⚠️ ET UN ALLIÉ INVOQUÉ COMPTE (21 déc. 2026) quand la constante le lui donne : sans cela, sa main s'ouvrirait
+## sans un seul bouton allumé, et le joueur croirait le jeu bloqué.
 func _mettre_les_boutons_a_jour() -> void:
 	var peut_agir := (
 		not combat_fini
 		and not mouvement_en_cours
 		and not action_prise
 		and unite_active != null
-		and _est_un_heros(unite_active)
+		and _est_commande_par_le_joueur(unite_active)
 	)
 	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
 	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
@@ -2306,7 +2366,9 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 		var invocation: EffetCapacite = element
 		if invocation == null or invocation.type != GameConstants.Effect.INVOCATION:
 			continue
-		for phrase in IaSpecifiques.resoudre_une_invocation(self, unite_active, invocation):
+		# ⭐⭐⭐ LA CAPACITÉ PART AVEC L'APPEL (21 déc. 2026) : c'est ELLE qui porte la PORTÉE de l'invocation, et
+		# les cases visées sont celles du pouvoir qu'on vient de lancer — le clic du joueur, ou le choix de l'IA.
+		for phrase in IaSpecifiques.resoudre_une_invocation(self, unite_active, invocation, cap, cases):
 			_dire(phrase)
 	carte.queue_redraw()
 
@@ -2662,12 +2724,27 @@ func la_case_d_invocation(monstre: FicheEntite) -> Vector2i:
 	return AUCUNE_CASE
 
 
-## FAIRE NAÎTRE UNE CRÉATURE À CÔTÉ DE SON INVOCATEUR (voir `la_case_d_invocation`). Rend null — et ne pose rien —
-## quand il n'y a aucune case libre à 2 ou 3 cases : le patron dit alors son faux, comme le classeur quand ses deux
-## places étaient prises (c'est le « j'ai mes deux mines » du Commandball).
-func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite) -> FicheEntite:
-	if modele == null:
+## FAIRE NAÎTRE UNE CRÉATURE PRÈS DE SON INVOCATEUR (voir `la_case_d_invocation`). Rend null — et ne pose rien —
+## quand il n'y a aucune case libre : le patron dit alors son faux, comme le classeur quand ses deux places étaient
+## prises (c'est le « j'ai mes deux mines » du Commandball).
+##
+## ⭐⭐⭐ DEUX NAISSANCES, ET LA CAPACITÉ DIT LAQUELLE (21 déc. 2026, demande de l'auteur : « il faut inclure le range
+## de la capacité qui invoque, à la différence des scripts IA spécifiques — ici on peut donner un range à la
+## capacité ») :
+##   • `capacite == null` — un PATRON D'IA appelle (`_invoquer_par_hasard`) : sa règle est celle du classeur, une
+##     case libre à 2-3 cases de l'invocateur, et la créature entre dans SA bande (voir `la_case_d_invocation`) ;
+##   • `capacite != null` — un POUVOIR d'invocation s'exécute : c'est sa PORTÉE qui parle (voir
+##     `_la_case_d_une_invocation`), et une case VISÉE peut être proposée — le clic du joueur, ou le choix de l'IA.
+##
+## ⭐⭐⭐ ET C'EST LE LANCEUR QUI DÉCIDE DE LA BANDE (21 déc. 2026) : un monstre invoque dans la sienne, un HÉROS
+## invoque pour la TROUPE — sa créature entre alors dans `allies`, au camp des héros, parce que `equipe` est la
+## troupe de la partie elle-même (voir le champ `allies`).
+func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite, capacite: FicheCapacite = null,
+		cases_visees: Array[Vector2i] = [] as Array[Vector2i]) -> FicheEntite:
+	if modele == null or monstre == null:
 		return null
+	if capacite != null:
+		return _faire_naitre_d_une_invocation(monstre, modele, capacite, cases_visees)
 	var case := la_case_d_invocation(monstre)
 	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
 	if case == AUCUNE_CASE or groupe == null:
@@ -2691,8 +2768,83 @@ func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite) -> FicheEnt
 	return bete
 
 
-## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LES CASES de l'ancienne (elle ne se téléporte pas au bout du
-## plateau en changeant de forme), et l'ancienne quitte le terrain, image et étiquette comprises.
+## ⭐⭐⭐ FAIRE NAÎTRE LA CRÉATURE D'UN POUVOIR D'INVOCATION (21 déc. 2026 — voir `faire_naitre_pres_de`).
+##
+## Elle naît dans la bande de qui l'appelle : celle de son invocateur pour un MONSTRE (la règle du classeur, la même
+## que les patrons), et `allies` pour un HÉROS — au camp des héros, duplicata compris (`GroupeEnnemis.instance_de`,
+## la seule façon d'entrer en jeu sans toucher au catalogue).
+##
+## ⚠️ UNE CASE VISÉE QUI NE CONVIENT PAS NE FAIT PAS ÉCHOUER L'INVOCATION : « on n'invoque pas sur une case
+## occupée » (l'auteur) — la porte cherche alors ailleurs dans la portée. Le seul faux est « il n'y a plus de place ».
+func _faire_naitre_d_une_invocation(monstre: FicheEntite, modele: FicheEntite, capacite: FicheCapacite,
+		cases_visees: Array[Vector2i]) -> FicheEntite:
+	var case := _la_case_d_une_invocation(monstre, capacite, cases_visees)
+	if case == AUCUNE_CASE:
+		return null
+	var groupe := IaSpecifiques.le_groupe_de(self, monstre)
+	# ⭐ LA CRÉATURE ENTRE EN SCÈNE DUPLIQUÉE, avec ses PV à elle : par `accueillir` dans une bande (voir
+	# `GroupeEnnemis`), par `instance_de` pour un allié de la troupe, qui n'appartient à aucune bande.
+	var bete: FicheEntite = null
+	if groupe != null:
+		bete = groupe.accueillir(modele)
+	else:
+		bete = GroupeEnnemis.instance_de(modele)
+	if bete == null:
+		return null
+	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
+		# ⚠️ Un corps qui ne tient pas là où on croyait : on le défait plutôt que de laisser un combattant membre
+		# d'une bande sans être sur le plateau — les deux écrans ne diraient plus la même chose.
+		if groupe != null:
+			groupe.membres.erase(bete)
+		return null
+	if groupe == null:
+		allies.append(bete)
+	# ⭐ ELLE JOUE SON TOUR, ELLE AUSSI : une créature née en plein combat n'était pas dans la file d'initiative (elle
+	# n'a pas été déployée), on l'y ajoute donc À LA FIN — et c'est `_ouvrir_la_main` qui décide QUI la joue.
+	ordre.append(bete)
+	_creer_les_images()
+	_rafraichir_les_etiquettes()
+	return bete
+
+
+## OÙ POSER LA CRÉATURE D'UN POUVOIR D'INVOCATION (voir `faire_naitre_pres_de`).
+##
+## ⭐⭐⭐ LA PORTÉE, C'EST CELLE DE LA CAPACITÉ (demande de l'auteur, 21 déc. 2026), lue par la règle partagée que
+## tout l'écran emploie déjà (`ReglesTactiques.portee_effective_d_une_capacite` : `range_squares` quand la fiche la
+## chiffre, la bande `portee` à défaut). Les patrons d'IA, eux, ont leur règle à eux — 2-3 cases, écrite pour le
+## classeur — et c'est `la_case_d_invocation` qui la porte.
+##
+## ⭐⭐ LES CASES VISÉES PASSENT D'ABORD : une case libre, dans la carte et à portée est prise telle quelle.
+## ⚠️ PUIS ON CHERCHE AU PLUS PRÈS — distance 1, puis 2, et ainsi de suite jusqu'à la portée, dans l'ordre de
+## lecture : une invocation tombe donc toujours au même endroit pour la même situation, comme celle des patrons.
+func _la_case_d_une_invocation(monstre: FicheEntite, capacite: FicheCapacite,
+		cases_visees: Array[Vector2i]) -> Vector2i:
+	if monstre == null or not plateau.est_posee(monstre):
+		return AUCUNE_CASE
+	var portee := maxi(1, ReglesTactiques.portee_effective_d_une_capacite(capacite))
+	var origine := plateau.origine_de(monstre)
+	var taille := plateau.taille_de(monstre)
+	for visee in cases_visees:
+		if not plateau.est_dans_la_carte(visee):
+			continue
+		if plateau.distance_des_corps(origine, taille, visee, Vector2i.ONE) > portee:
+			continue
+		if plateau.est_libre_pour(visee, Vector2i.ONE, null, [] as Array[Vector2i]):
+			return visee
+	for distance in range(1, portee + 1):
+		var marge := Vector2i(distance + taille.x - 1, distance + taille.y - 1)
+		for y in range(origine.y - marge.y, origine.y + marge.y + 1):
+			for x in range(origine.x - marge.x, origine.x + marge.x + 1):
+				var case := Vector2i(x, y)
+				if plateau.distance_des_corps(origine, taille, case, Vector2i.ONE) != distance:
+					continue
+				if plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i]):
+					return case
+	return AUCUNE_CASE
+
+
+## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LES CASES de l'ancienne (elle ne se téléporte pas au bout
+## du plateau en changeant de forme), et l'ancienne quitte le terrain, image et étiquette comprises.
 ##
 ## ⚠️ ON RETIRE L'ANCIENNE AVANT DE POSER LA NOUVELLE : `plateau.retirer` efface TOUTES ses cases, corps entier — le
 ## faire après coup effacerait celles de la forme obtenue, qui sont exactement les mêmes.

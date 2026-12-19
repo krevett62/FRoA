@@ -230,6 +230,36 @@ const SEUIL_DE_RENFORT: int = 70
 const ECART_PAR_EFFET_POSITIF: int = 20
 
 # ==============================================================================
+# LA CRÉATURE INVOQUÉE — QUI LA MÈNE
+# ==============================================================================
+## ⭐⭐⭐ QUI PILOTE UNE CRÉATURE QU'ON VIENT D'INVOQUER (21 déc. 2026 — demande de l'auteur, ses mots : « je préfère
+## (a) et (b) dans un premier temps, en insérant un bool qu'on peut désactiver si on veut avoir le contrôle manuel
+## (pour certains cas et/ou debug ou si changement d'avis au moins ça demandera aucun changement juste la valeur à
+## changer sur true/false) »).
+##
+## ⚠️ LES DEUX COMPORTEMENTS EXISTENT ET SONT ÉPROUVÉS : cette constante ne les remplace pas, elle CHOISIT. La
+## créature entre dans l'ordre du tour dans les deux cas — ce qui change est QUI décide de son tour.
+##
+## VRAI (le défaut) — ELLE SE JOUE TOUT SEUL, la voie « b » de l'auteur : « gérée elle-même par son IA mais ciblant
+## les adversaires et considérant les joueurs en alliés ». Rien à écrire pour cela : l'écran ne connaît que des
+## CAMPS (voir PlateauTactique et GameConstants.CampTactique), et « la cible la plus proche » comme « les cibles à
+## portée » SAUTENT les mêmes camps. Un allié posé au camp des héros se bat donc pour eux sans une ligne de plus —
+## et les créatures d'en face le voient comme une cible, exactement comme un héros.
+##
+## FAUX — LE JOUEUR LA COMMANDE, la voie « a » : elle ouvre SA main au lieu de jouer seule (ses boutons, ses cibles
+## rouges, son déplacement), comme un héros de la troupe. Voir CombatTactical._ouvrir_la_main, le seul endroit qui
+## tranche entre la main du joueur et l'IA.
+##
+## ⚠️⚠️ AUJOURD'HUI, LA VOIE MANUELLE NE VAUT QUE POUR LA GRILLE (21 déc. 2026) : le plateau tactique ouvre la main
+## du joueur à tout ce qu'il commande (voir `CombatTactical._ouvrir_la_main`), tandis que le COULOIR n'a pas d'écran
+## de planification pour une créature invoquée — sa manche se planifie pour les héros, à l'avance. Un allié du
+## couloir joue donc TOUJOURS par l'IA, et sa voie manuelle sera un ajout, pas un réglage. C'est écrit ici plutôt que
+## caché : la constante est vraie partout où la question se pose aujourd'hui, elle ne promet pas plus.
+##
+## ⚠️ LA VALEUR À TOURNER EST CELLE-CI, ET RIEN D'AUTRE : ni les données, ni les fiches, ni le catalogue.
+const L_INVOQUE_EST_MENE_PAR_L_IA: bool = true
+
+# ==============================================================================
 # LES FORMES DE ZONE — DE COMBIEN L'EXPLOSION SE RESSERRE
 # ==============================================================================
 ## ⭐⭐⭐ LE BOUTON À TOURNER POUR L'EXPLOSION (15 déc. 2026, demande de l'auteur : « pour l'explosion c'est presque

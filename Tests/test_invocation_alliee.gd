@@ -1,0 +1,407 @@
+extends Node
+## ⭐⭐⭐ L'ALLIÉ INVOQUÉ : SA PLACE, SON CAMP, ET QUI LE MÈNE (21 déc. 2026 — demande de l'auteur : « dans le
+## couloir tu penses qu'on pourrait avoir un slot "allié" pour les joueurs (1 seul slot disponible) ? […] je préfère
+## (a) et (b) dans un premier temps, en insérant un bool qu'on peut désactiver si on veut avoir le contrôle manuel »
+## et « pour la grille il faut inclure le range de la capacité qui invoque […] il faut juste que la case visée soit
+## vide »).
+##
+## CE QUE CES ESSAIS PROTÈGENT :
+##   • sur la GRILLE, la case où naît une créature invoquée se cherche dans la PORTÉE DE LA CAPACITÉ (et non dans les
+##     2-3 cases des patrons d'IA), et JAMAIS sur une case occupée ;
+##   • un HÉROS peut faire naître un allié : duplicata, au camp des héros, dans `allies` — et surtout PAS dans la
+##     troupe, qui est la sauvegarde elle-même ;
+##   • mené par l'IA, cet allié prend les créatures d'EN FACE pour cibles, jamais ses propres héros ;
+##   • dans le COULOIR, qui n'avait pas de camp jusqu'ici, les mêmes réponses valent — c'est `_adversaires_de` et
+##     `_les_siens_de` qui les donnent, et `_resoudre_cibles_pour_monstre` les suit.
+##
+## ⚠️ AUCUNE DONNÉE DU CATALOGUE N'EST RECOPIÉE : les combattants sont montés ici (une fiche et son nom), les
+## capacités aussi, et l'arène est celle du jeu. L'auteur peut réorganiser son bestiaire sans faire rougir ceci.
+## ⚠️ RIEN N'EST SAUVEGARDÉ : ces essais ne touchent ni les slots ni les options du joueur.
+
+const COMBAT := "res://Scenes/Battle/combat.gd"
+const COMBAT_TACTICAL := "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % nom)
+
+
+func _fin(nom: String) -> void:
+	if echecs.is_empty():
+		print("OK : ", nom)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## ==============================================================================
+## LE MATÉRIEL — MONTÉ À LA MAIN
+## ==============================================================================
+
+## Une créature d'essai : une fiche neuve et son nom. Elle est vivante d'elle-même (10 PV, la valeur par défaut de
+## `FicheEntite`), et d'une seule case — les essais n'ont pas besoin de plus.
+func _un_combattant(nom: String) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	return fiche
+
+
+## Une bande d'essai : ses membres sont les fiches reçues TELLES QUELLES (la duplication d'un vrai groupe est
+## éprouvée ailleurs, par `test_invocation.gd`).
+func _un_groupe(creatures: Array[FicheEntite]) -> GroupeEnnemis:
+	var groupe := GroupeEnnemis.new(0, creatures[0], 0, GameConstants.Distance.CLOSE)
+	groupe.membres.clear()
+	groupe.membres.append_array(creatures)
+	return groupe
+
+
+## LE COULOIR, EN NUE : les portes éprouvées ici ne lisent que des champs (`equipe_joueurs`, `groupes_ennemis`,
+## `allies_invoques`) — ni image, ni étiquette, ni scène. On ne l'ajoute donc jamais à l'arbre.
+func _le_couloir() -> Variant:
+	return (load(COMBAT) as GDScript).new()
+
+
+## LA GRILLE : le VRAI écran, déployé sur l'arène du jeu, avec sa troupe d'essai — la même mise en place que
+## `test_combat_tactical.gd`, graine comprise (sans elle, le déploiement mélange et deux montages ne se ressemblent
+## pas).
+func _la_grille() -> Variant:
+	var equipe := PartyData.new()
+	equipe.nom_equipe = "Les deux de l'essai"
+	var membres: Array[FicheEntite] = [_un_combattant("Alpha"), _un_combattant("Beta")]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+
+	var etage := DonjonEtage.new()
+	etage.id_etage = "essai_invocation_du_test"
+	GameState.etage_combat = etage
+	GameState.fonds_combat_niveau = [] as Array[Texture2D]
+
+	var rencontre: Array[Dictionary] = [
+		{ "fiche": _un_combattant("Griffu"), "quantite": 2, "distance": GameConstants.Distance.CLOSE },
+	]
+	GameState.rencontre_en_cours = rencontre
+
+	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	ecran.graine_du_deploiement = 20261221
+	add_child(ecran)
+	return ecran
+
+
+## ==============================================================================
+## 1. SUR LA GRILLE, LA PORTÉE DE LA CAPACITÉ DÉCIDE OÙ L'ON POSE
+## ==============================================================================
+
+func test_la_case_d_invocation_respecte_la_portee_de_la_capacite() -> void:
+	var nom := "Sur la grille, la case d'invocation se cherche dans la portée de la CAPACITÉ"
+	_debut(nom)
+
+	var ecran: Variant = _la_grille()
+	var heros: FicheEntite = ecran.equipe[0]
+	var origine: Vector2i = ecran.plateau.origine_de(heros)
+	var taille: Vector2i = ecran.plateau.taille_de(heros)
+
+	# ⭐⭐⭐ LA PORTÉE SE LIT SUR LA CAPACITÉ, et non dans les 2-3 cases des patrons d'IA : c'est la demande de
+	# l'auteur, mot pour mot. Deux capacités, deux règles, la même scène.
+	var courte := FicheCapacite.new()
+	courte.nom = "Invocation de l'essai"
+	courte.range_squares = 1
+	var lointaine := FicheCapacite.new()
+	lointaine.nom = "Invocation lointaine de l'essai"
+	lointaine.range_squares = 6
+
+	var ou_courte: Vector2i = ecran._la_case_d_une_invocation(heros, courte, [] as Array[Vector2i])
+	_verifier(ou_courte != ecran.AUCUNE_CASE, "Une case libre a été trouvée pour une portée de 1")
+	var ecart_court: int = ecran.plateau.distance_des_corps(origine, taille, ou_courte, Vector2i.ONE)
+	print("  portée 1 -> %s (écart %d)" % [str(ou_courte), ecart_court])
+	_verifier(ecart_court >= 1 and ecart_court <= 1, "…et elle est bien À PORTÉE de 1 (écart %d)" % ecart_court)
+	_verifier(
+		ecran.plateau.est_libre_pour(ou_courte, Vector2i.ONE, null, [] as Array[Vector2i]),
+		"…et elle est LIBRE"
+	)
+
+	var ou_loin: Vector2i = ecran._la_case_d_une_invocation(heros, lointaine, [] as Array[Vector2i])
+	_verifier(ou_loin != ecran.AUCUNE_CASE, "Une case libre a été trouvée pour une portée de 6")
+	var ecart_long: int = ecran.plateau.distance_des_corps(origine, taille, ou_loin, Vector2i.ONE)
+	print("  portée 6 -> %s (écart %d)" % [str(ou_loin), ecart_long])
+	_verifier(ecart_long <= 6, "…et elle reste DANS la portée de 6 (écart %d)" % ecart_long)
+	_verifier(
+		ecran.plateau.est_libre_pour(ou_loin, Vector2i.ONE, null, [] as Array[Vector2i]),
+		"…et elle est LIBRE"
+	)
+
+	# ⚠️ ET LA PORTÉE SE LIT PAR LA RÈGLE PARTAGÉE, celle qui sert partout ailleurs sur la grille : une capacité qui
+	# ne chiffre rien retombe sur sa BANDE du combat classique.
+	var bande := FicheCapacite.new()
+	bande.nom = "Invocation à bande de l'essai"
+	bande.portee = GameConstants.Distance.CLOSE
+	_egal(
+		ReglesTactiques.portee_effective_d_une_capacite(bande), 1,
+		"Une capacité sans range_squares porte sa bande, en cases"
+	)
+	var ou_bande: Vector2i = ecran._la_case_d_une_invocation(heros, bande, [] as Array[Vector2i])
+	_verifier(
+		ou_bande == ecran.AUCUNE_CASE
+		or ecran.plateau.distance_des_corps(origine, taille, ou_bande, Vector2i.ONE) == 1,
+		"…et la case trouvée est alors collée au lanceur"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 2. ON N'INVOQUE JAMAIS SUR UNE CASE OCCUPÉE
+## ==============================================================================
+
+func test_on_n_invoque_pas_sur_une_case_occupee() -> void:
+	var nom := "Une case visée occupée est écartée, et une case occupée n'est jamais choisie"
+	_debut(nom)
+
+	var ecran: Variant = _la_grille()
+	var heros: FicheEntite = ecran.equipe[0]
+	var cap := FicheCapacite.new()
+	cap.nom = "Invocation de l'essai"
+	cap.range_squares = 1
+
+	# 1. LA PREMIÈRE CASE LIBRE À PORTÉE 1.
+	var libre: Vector2i = ecran._la_case_d_une_invocation(heros, cap, [] as Array[Vector2i])
+	_verifier(libre != ecran.AUCUNE_CASE, "Une case libre existe autour du lanceur")
+
+	# 2. ON L'OCCUPE : la porte doit alors trouver AUTRE CHOSE, et jamais la reprendre.
+	var bouchon := _un_combattant("Bouchon")
+	_verifier(
+		ecran.plateau.poser(bouchon, libre, GameConstants.CampTactique.HEROS, Vector2i.ONE),
+		"L'essai a pu occuper la case libre"
+	)
+	var autre: Vector2i = ecran._la_case_d_une_invocation(heros, cap, [] as Array[Vector2i])
+	_verifier(autre != libre, "La case occupée n'est plus proposée")
+	_verifier(
+		autre == ecran.AUCUNE_CASE
+		or ecran.plateau.est_libre_pour(autre, Vector2i.ONE, null, [] as Array[Vector2i]),
+		"…et celle qui est proposée est bien libre"
+	)
+
+	# 3. ⭐⭐⭐ LA CASE VISÉE OCCUPÉE EST ÉCARTÉE, SANS FAIRE ÉCHOUER L'INVOCATION (« on n'invoque pas sur une case
+	# occupée ») : on vise explicitement la case bouchée, et la porte doit poser ailleurs.
+	var visees: Array[Vector2i] = [libre]
+	var ailleurs: Vector2i = ecran._la_case_d_une_invocation(heros, cap, visees)
+	_verifier(ailleurs != libre, "Une case visée OCCUPÉE est refusée, même demandée")
+	_verifier(
+		ailleurs == ecran.AUCUNE_CASE or ecran.plateau.est_libre_pour(ailleurs, Vector2i.ONE, null, [] as Array[Vector2i]),
+		"…et la porte cherche alors une vraie place"
+	)
+
+	# 4. ⭐⭐ ET UNE CASE VISÉE LIBRE MAIS HORS DE PORTÉE EST REFUSÉE AUSSI : la portée de la capacité est la limite,
+	# pas une suggestion.
+	var loin := FicheCapacite.new()
+	loin.nom = "Invocation lointaine de l'essai"
+	loin.range_squares = 2
+	var toutes: Array[Vector2i] = []
+	for y in range(ecran.plateau.hauteur):
+		for x in range(ecran.plateau.largeur):
+			toutes.append(Vector2i(x, y))
+	var hors_portee := Vector2i(-1, -1)
+	var origine: Vector2i = ecran.plateau.origine_de(heros)
+	var taille: Vector2i = ecran.plateau.taille_de(heros)
+	for case in toutes:
+		if not ecran.plateau.est_libre_pour(case, Vector2i.ONE, null, [] as Array[Vector2i]):
+			continue
+		if ecran.plateau.distance_des_corps(origine, taille, case, Vector2i.ONE) > 2:
+			hors_portee = case
+			break
+	if hors_portee != Vector2i(-1, -1):
+		var visee_loin: Array[Vector2i] = [hors_portee]
+		var repondue: Vector2i = ecran._la_case_d_une_invocation(heros, loin, visee_loin)
+		_verifier(repondue != hors_portee, "Une case visée HORS DE PORTÉE est refusée (demandée %s)" % str(hors_portee))
+		_verifier(
+			repondue == ecran.AUCUNE_CASE
+			or ecran.plateau.distance_des_corps(origine, taille, repondue, Vector2i.ONE) <= 2,
+			"…et ce qui est rendu reste dans la portée"
+		)
+	else:
+		_verifier(true, "Le plateau de l'essai n'a pas de case libre hors de portée à éprouver")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 3. UN HÉROS FAIT NAÎTRE UN ALLIÉ DE LA TROUPE — ET PAS UN MEMBRE DE LA PARTIE
+## ==============================================================================
+
+func test_un_heros_fait_naitre_un_allie_de_la_troupe() -> void:
+	var nom := "Un héros fait naître un allié : duplicata, camp des héros, jamais dans la troupe"
+	_debut(nom)
+
+	var ecran: Variant = _la_grille()
+	var heros: FicheEntite = ecran.equipe[0]
+	var modele := _un_combattant("Kobold")
+	var cap := FicheCapacite.new()
+	cap.nom = "Invocation de l'essai"
+	cap.range_squares = 3
+
+	var bete: FicheEntite = ecran.faire_naitre_pres_de(heros, modele, cap, [] as Array[Vector2i])
+
+	_verifier(bete != null, "La créature est née")
+	if bete == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⭐⭐⭐ LA PARTIE N'EST PAS TOUCHÉE : la troupe EST la sauvegarde, et le catalogue sert toutes les rencontres. La
+	# créature naît donc DUPLIQUÉE, et elle entre dans les alliés, pas dans la troupe.
+	_verifier(bete != modele, "C'est un duplicata, jamais la fiche reçue")
+	_egal(bete.nom, "Kobold", "…qui porte le nom de son espèce")
+	_verifier(not ecran.equipe.has(bete), "⚠️ Elle n'entre PAS dans la troupe : la sauvegarde est intacte")
+	_verifier(ecran.allies.has(bete), "…elle entre dans les ALLIÉS de la troupe")
+
+	_egal(
+		ecran.plateau.camp_de(bete), GameConstants.CampTactique.HEROS,
+		"Elle est posée au camp des HÉROS : c'est ce qui la rend alliée de tout le monde"
+	)
+	_verifier(ecran._est_un_allie_invoque(bete), "L'écran la reconnaît comme un allié invoqué")
+	_verifier(ecran._est_du_cote_des_heros(bete), "…et elle se lit du côté des héros")
+	_verifier(ecran._tous_les_combattants().has(bete), "Elle est visible de tout l'écran (cibles, zones, images)")
+	_verifier(ecran.ordre.has(bete), "Elle entre dans l'ordre du tour : elle jouera son tour")
+
+	# ⭐⭐⭐ LA VOIE (b) DE L'AUTEUR — « gérée elle-même par son IA (mais ciblant les adversaires et considérant les
+	# joueurs en alliés) » : c'est la CONSTANTE qui répond, et le camp qui fait le reste.
+	_verifier(ecran._est_commande_par_le_joueur(heros), "Un héros est TOUJOURS commandé par le joueur")
+	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
+		_verifier(not ecran._est_commande_par_le_joueur(bete), "La constante par défaut la laisse à l'IA")
+	else:
+		_verifier(ecran._est_commande_par_le_joueur(bete), "La constante mise à FAUX la donne au joueur")
+
+	var cible: FicheEntite = ecran._cible_la_plus_proche(bete)
+	_verifier(cible != null, "Menée par l'IA, elle a quelqu'un en face")
+	_verifier(
+		cible != null and ecran.plateau.camp_de(cible) == GameConstants.CampTactique.ENNEMIS,
+		"…et c'est une créature du camp d'EN FACE"
+	)
+	for membre in ecran.equipe:
+		_verifier(cible != membre, "…jamais un héros de la troupe")
+
+	# ⚠️ ET L'ALLIÉ EST ATTAQUABLE, LUI AUSSI : les créatures d'en face le voient (même porte, même camp).
+	var en_face_d_un_monstre: FicheEntite = ecran._cible_la_plus_proche(ecran.groupes[0].membres[0])
+	_verifier(en_face_d_un_monstre != null, "Une créature a une cible")
+	_egal(
+		ecran.plateau.camp_de(en_face_d_un_monstre), GameConstants.CampTactique.HEROS,
+		"…et elle est du camp des héros — l'allié en fait partie"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 4. DANS LE COULOIR, L'ALLIÉ A LES MONSTRES EN FACE
+## ==============================================================================
+
+func test_le_couloir_donne_un_camp_a_son_allie() -> void:
+	var nom := "Dans le couloir, l'allié invoqué a les monstres en face et la troupe à ses côtés"
+	_debut(nom)
+
+	var ecran: Variant = _le_couloir()
+	var alpha := _un_combattant("Alpha")
+	var beta := _un_combattant("Beta")
+	var equipe: Array[FicheEntite] = [alpha, beta]
+	ecran.equipe_joueurs = equipe
+
+	var griffu := _un_combattant("Griffu")
+	var groupes: Array[GroupeEnnemis] = [_un_groupe([griffu] as Array[FicheEntite])]
+	ecran.groupes_ennemis = groupes
+
+	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
+	var allies: Array[FicheEntite] = [allie]
+	ecran.allies_invoques = allies
+
+	_verifier(ecran._est_un_allie_invoque(allie), "L'allié est reconnu comme un allié invoqué")
+	_verifier(not ecran._est_un_allie_invoque(alpha), "…et un héros n'en est pas un")
+	_verifier(not ecran._est_un_allie_invoque(griffu), "…ni une créature d'en face")
+
+	# ⭐⭐⭐ QUI EST EN FACE DE QUI : c'est TOUTE la question de l'auteur, et la réponse est l'inverse selon le camp.
+	var en_face_de_l_allie: Array[FicheEntite] = ecran._adversaires_de(allie)
+	_verifier(en_face_de_l_allie.has(griffu), "En face de l'ALLIÉ : les monstres")
+	_verifier(not en_face_de_l_allie.has(alpha), "…et surtout AUCUN héros")
+	_egal(en_face_de_l_allie.size(), 1, "…il n'y a que lui")
+
+	var en_face_du_monstre: Array[FicheEntite] = ecran._adversaires_de(griffu)
+	_verifier(en_face_du_monstre.has(alpha) and en_face_du_monstre.has(beta), "En face d'un MONSTRE : la troupe")
+	_verifier(en_face_du_monstre.has(allie), "…et l'allié invoqué, qui se bat pour elle")
+
+	var siens_de_l_allie: Array[FicheEntite] = ecran._les_siens_de(allie)
+	_verifier(siens_de_l_allie.has(alpha) and siens_de_l_allie.has(beta), "Les siens de l'ALLIÉ : les héros")
+	_verifier(not siens_de_l_allie.has(allie), "…mais pas lui-même")
+	_verifier(not siens_de_l_allie.has(griffu), "…et pas les monstres")
+
+	# ⭐⭐⭐ ET CE QUE L'IA EN FAIT : un pouvoir « sur un ennemi » lancé par l'allié prend un MONSTRE ; le même pouvoir
+	# lancé par un monstre prend un HÉROS. C'est la preuve que l'inversion traverse le ciblage.
+	var vise_par_l_allie: Array[FicheEntite] = ecran._resoudre_cibles_pour_monstre(GameConstants.Target.ENEMY, allie)
+	_verifier(vise_par_l_allie.has(griffu), "Un pouvoir « ennemi » de l'allié prend un MONSTRE")
+	_verifier(not vise_par_l_allie.has(alpha), "…et jamais un héros")
+
+	var zone_de_l_allie: Array[FicheEntite] = ecran._resoudre_cibles_pour_monstre(GameConstants.Target.ALL_ENEMY, allie)
+	_verifier(zone_de_l_allie.has(griffu), "Un pouvoir de zone de l'allié prend les monstres")
+	_verifier(not zone_de_l_allie.has(alpha), "…et pas la troupe")
+
+	var soin_de_l_allie: Array[FicheEntite] = ecran._resoudre_cibles_pour_monstre(GameConstants.Target.ALL_ALLY, allie)
+	_verifier(soin_de_l_allie.has(alpha), "Un soin de l'allié prend la troupe")
+	_verifier(not soin_de_l_allie.has(griffu), "…et pas les monstres")
+
+	# ⚠️⚠️ LA FACE QUI PROTÈGE LES MONSTRES : pour eux, RIEN N'A CHANGÉ — même liste, même ordre. Sans elle on
+	# pourrait « inverser » l'IA en cassant tous les monstres du jeu sans le voir.
+	var zone_du_monstre: Array[FicheEntite] = ecran._resoudre_cibles_pour_monstre(GameConstants.Target.ALL_ENEMY, griffu)
+	_verifier(zone_du_monstre.has(alpha) and zone_du_monstre.has(beta), "Un pouvoir de zone d'un MONSTRE prend la troupe")
+	_verifier(not zone_du_monstre.has(griffu), "…et jamais les siens")
+	var soin_du_monstre: Array[FicheEntite] = ecran._resoudre_cibles_pour_monstre(GameConstants.Target.ALL_ALLY, griffu)
+	_verifier(soin_du_monstre.has(griffu), "Un soin d'un MONSTRE prend les siens")
+
+	# ⭐ ET L'ALLIÉ SE VOIT SEULEMENT LÀ OÙ IL EST : les chiffres d'un allié tombent sur sa carte de la rangée des
+	# héros — sans quoi ses impacts n'auraient aucun endroit où se poser.
+	_verifier(ecran._allie_montre() == allie, "C'est lui que la rangée des héros montre")
+
+	ecran.free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 5. UNE SEULE PLACE D'ALLIÉ DANS LE COULOIR
+## ==============================================================================
+
+func test_la_place_d_allie_est_unique() -> void:
+	var nom := "Le couloir n'offre qu'UNE place d'allié, et elle se libère"
+	_debut(nom)
+
+	var ecran: Variant = _le_couloir()
+	_verifier(ecran.place_libre_pour_un_allie(), "Sans allié, la place est libre")
+
+	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
+	var allies: Array[FicheEntite] = [allie]
+	ecran.allies_invoques = allies
+	_verifier(not ecran.place_libre_pour_un_allie(), "Avec un allié vivant, la place est prise")
+
+	# ⭐⭐ LA PLACE SE LIBÈRE AVEC SON OCCUPANT : c'est la même règle que les deux places des patrons (voir
+	# `place_libre_derriere`) — un mort ne garde pas sa place, et « j'ai déjà ma créature » cesse d'être vrai.
+	allie.pv_actuels = 0
+	_verifier(not allie.est_vivant(), "L'essai a bien tué l'allié")
+	_verifier(ecran.place_libre_pour_un_allie(), "…et sa place est de nouveau libre")
+
+	ecran.free()
+	_fin(nom)

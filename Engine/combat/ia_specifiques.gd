@@ -478,9 +478,17 @@ static func _est_en_tete(combat: Node, monstre: FicheEntite) -> bool:
 ##
 ## LA RÈGLE : une CLÉ au hasard, sa formule, et AUTANT de créatures que la formule le dit — la valeur de la clé
 ## étant la fiche de ce qui vient. Chaque créature naît par la PORTE DE L'ÉCRAN (`faire_naitre_pres_de`) : c'est
-## elle qui sait où poser quelqu'un, et elle qui dit non quand il n'y a plus de place — les deux places derrière
-## l'invocateur dans le couloir, une case libre à 2-3 cases sur la grille. Les conditions de l'auteur viennent donc
-## du TERRAIN, pas de l'effet.
+## elle qui sait où poser quelqu'un, et elle qui dit non quand il n'y a plus de place. Les conditions de l'auteur
+## viennent donc du TERRAIN, pas de l'effet.
+##
+## ⭐⭐⭐ ET SUR LA GRILLE, C'EST LA CAPACITÉ QUI DIT JUSQU'OÙ (21 déc. 2026, demande de l'auteur : « il faut inclure
+## le range de la capacité qui invoque, à la différence des scripts IA spécifiques — ici on peut donner un range à
+## la capacité »). La `capacite` part donc AVEC l'appel : ses patrons d'IA ont leur règle à eux (deux cases à trois
+## cases de l'invocateur, écrite pour le classeur), tandis qu'un POUVOIR d'invocation porte SA portée — celle de sa
+## fiche (`range_squares`, ou la bande `portee` à défaut). Les deux écrans en font ce qu'ils savent faire.
+##
+## ⚠️ ET LA CASE VISÉE DOIT ÊTRE LIBRE : « on n'invoque pas sur une case occupée » (l'auteur). Quand l'écran
+## reçoit des cases à viser — le clic du joueur, le choix de l'IA — il ne garde que celles qui sont vraiment vides.
 ##
 ## Rend les PHRASES à journaliser, comme toute capacité (voir `Combat.executer_capacite`) : l'écran les ajoute à son
 ## tour, il n'y a rien à afficher ici — et c'est pour cela que la fonction est SYNCHRONE, là où `_invoquer_par_hasard`
@@ -490,7 +498,8 @@ static func _est_en_tete(combat: Node, monstre: FicheEntite) -> bool:
 ## journal ne dit que ce qui est vraiment arrivé. C'est la retenue du classeur, dont les invocations ratées ne
 ## coûtaient rien.
 ## ⚠️ AUCUN DÉ QUAND LE DICTIONNAIRE EST VIDE OU SANS FICHE : rien n'est tiré, rien n'est dit, le tour continue.
-static func resoudre_une_invocation(ecran: Node, lanceur: FicheEntite, effet: EffetCapacite) -> Array[String]:
+static func resoudre_une_invocation(ecran: Node, lanceur: FicheEntite, effet: EffetCapacite,
+		capacite: FicheCapacite = null, cases_visees: Array[Vector2i] = [] as Array[Vector2i]) -> Array[String]:
 	var phrases: Array[String] = []
 	if ecran == null or lanceur == null or effet == null or effet.invocations.is_empty():
 		return phrases
@@ -502,7 +511,7 @@ static func resoudre_une_invocation(ecran: Node, lanceur: FicheEntite, effet: Ef
 	var combien := maxi(0, DiceUtils.get_value(str(cle)))
 	var nes := 0
 	for i in range(combien):
-		if ecran.faire_naitre_pres_de(lanceur, modele) == null:
+		if ecran.faire_naitre_pres_de(lanceur, modele, capacite, cases_visees) == null:
 			break
 		nes += 1
 	if nes <= 0:
