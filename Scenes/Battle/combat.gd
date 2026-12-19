@@ -93,15 +93,44 @@ var monster_surprised: bool = false
 var player_surprised: bool = false
 var fuite_enabled: bool = GameState.fuite_enabled
 var equipe_joueurs: Array[FicheEntite] = []
-## ⭐⭐⭐ LES ALLIÉS INVOQUÉS PAR LA TROUPE (21 déc. 2026 — l'emplacement « allié » de l'auteur, UNE SEULE PLACE) :
-## une créature appelée par un héros ne peut pas entrer dans `equipe_joueurs`, qui EST la troupe de la partie — elle
-## y serait soignée, identifiée, et repartie dans la sauvegarde. Elle ne peut pas non plus entrer dans un
-## `GroupeEnnemis`, qui sont les bandes d'EN FACE : les monstres la compteraient comme l'une des leurs.
+## ⭐⭐⭐ L'EMPLACEMENT D'ALLIÉ DE LA TROUPE (21 déc. 2026) : un `GroupeEnnemis`, LE MÊME OBJET que les emplacements
+## de monstres — et c'est la règle que l'auteur a rappelée : « en classique tu peux invoquer la quantité complète dans
+## un seul slot, c'est déjà comme ça qu'on gère les groupes de monstres : chaque slot contient un groupe ». Une
+## invocation qui tire 1d3+1 kobolds les fait donc naître TOUS ici, comme une bande de monstres tient ses membres ;
+## seuls les JOUEURS ont chacun leur emplacement individuel (`equipe_joueurs`).
 ##
-## ⚠️ Elle naît DUPLIQUÉE (`GroupeEnnemis.instance_de`), elle s'affiche dans la première carte libre de la rangée
-## des héros (voir `_mettre_a_jour_affichage_equipe`), et elle joue son tour comme tout le monde — en prenant les
+## ⚠️⚠️ IL VIT ICI, ET NULLE PART AILLEURS : ni dans `equipe_joueurs` — qui EST la troupe de la partie, donc la
+## sauvegarde —, ni dans `groupes_ennemis` — qui sont les bandes d'EN FACE, qui compteraient la créature comme l'une
+## des leurs. Il naît à la PREMIÈRE invocation (voir `le_groupe_des_allies`) : vide au premier tour.
+##
+## ⚠️ Ses créatures naissent DUPLIQUÉES (`GroupeEnnemis.accueillir`), elles s'affichent dans la première carte libre
+## de la rangée des héros (voir `_mettre_a_jour_affichage_equipe`), et elles jouent chacune leur tour — en prenant les
 ## MONSTRES pour cibles, parce qu'un allié invoqué par la troupe se bat POUR elle (voir `_adversaires_de`).
-var allies_invoques: Array[FicheEntite] = []
+var groupe_des_allies: GroupeEnnemis = null
+
+
+## ⭐⭐⭐ L'EMPLACEMENT D'ALLIÉ, CRÉÉ À LA PREMIÈRE INVOCATION — et il n'y en a QU'UN, c'est l'autre règle de
+## l'auteur (« un seul slot allié »). Il naît VIDE et sans modèle : c'est ce qu'un emplacement qui attend quelqu'un
+## est (voir `GroupeEnnemis._init`), et cela évite qu'un allié d'un combat précédent traîne dans celui-ci.
+func le_groupe_des_allies() -> GroupeEnnemis:
+	if groupe_des_allies == null:
+		groupe_des_allies = GroupeEnnemis.new(-1, null, 0, GameConstants.Distance.CLOSE)
+	return groupe_des_allies
+
+
+## Toutes les créatures de cet emplacement, vivantes ou mortes — l'ordre de naissance, comme les membres d'une bande.
+func les_allies_invoques() -> Array[FicheEntite]:
+	var tous: Array[FicheEntite] = []
+	if groupe_des_allies != null:
+		tous.append_array(groupe_des_allies.membres)
+	return tous
+
+
+## Celles qui tiennent encore debout : c'est ce que l'IA voit, soigne, et prend pour cible.
+func les_allies_vivants() -> Array[FicheEntite]:
+	if groupe_des_allies == null:
+		return [] as Array[FicheEntite]
+	return groupe_des_allies.get_vivants()
 var groupes_ennemis: Array[GroupeEnnemis] = []
 var slot_vers_groupe: Array[GroupeEnnemis] = [null, null, null, null, null]
 ## ⭐⭐ L'ANIMATION DE CHAQUE EMPLACEMENT DE MONSTRE, et l'état où elle est (17 déc. 2026). Les deux dictionnaires
@@ -304,6 +333,10 @@ func _poser_les_icones_des_actions() -> void:
 func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary], attaque_surprise_enabled: bool = true) -> void:
 	equipe_joueurs = joueurs
 	groupes_ennemis.clear()
+	# ⭐⭐⭐ ET L'EMPLACEMENT D'ALLIÉ REPART VIDE (21 déc. 2026) : un combat neuf n'hérite d'AUCUNE créature du
+	# précédent. Un groupe garde ses membres tant qu'on ne le remet pas à zéro, et une invocation d'hier se
+	# battrait aujourd'hui sans que personne ne l'ait appelée.
+	groupe_des_allies = null
 	# ⚠️ LE MENU N'A RIEN À FAIRE LÀ PENDANT LE JOURNAL D'ENTRÉE : les commandes restaient affichées et
 	# cliquables pendant que l'identification des créatures défilait. C'est _passer_au_joueur_suivant_a_
 	# planifier qui les rouvre, avec la première question de la manche. Voir planification_ouverte pour ce
@@ -506,9 +539,8 @@ func _la_file_de_planification() -> Array[FicheEntite]:
 	file.append_array(equipe_joueurs)
 	if GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA:
 		return file
-	for allie in allies_invoques:
-		if allie != null and allie.est_vivant():
-			file.append(allie)
+	for allie in les_allies_vivants():
+		file.append(allie)
 	return file
 
 
@@ -2172,8 +2204,9 @@ func _resoudre_les_invocations(lanceur: FicheEntite, cap: FicheCapacite) -> Arra
 ##
 ## ⭐⭐⭐ ET UN HÉROS INVOQUE POUR LA TROUPE (21 déc. 2026 — demande de l'auteur : « dans le couloir tu penses qu'on
 ## pourrait avoir un slot "allié" pour les joueurs (1 seul slot disponible) ? »). Sa créature n'entre pas dans un
-## groupe d'ennemis — ce sont les bandes d'EN FACE — mais dans `allies_invoques`, du côté de la troupe, et elle
-## s'affiche dans la première carte libre de la rangée des héros (voir `_mettre_a_jour_affichage_equipe`).
+## groupe d'ennemis — ce sont les bandes d'EN FACE — mais dans l'emplacement d'allié de la troupe, qui est un
+## `GroupeEnnemis` à part (voir `groupe_des_allies`) : elle s'y ajoute, TOUTE la quantité d'une invocation y tient,
+## et la première carte libre de la rangée des héros la montre (voir `_mettre_a_jour_affichage_equipe`).
 ##
 ## ⚠️⚠️ LA CAPACITÉ ET LES CASES VISÉES ARRIVENT ICI POUR ÊTRE TRANSMISES (elles décident de la place sur la grille,
 ## voir `CombatTactical.faire_naitre_pres_de`) : dans un couloir, on se bat EN LIGNE, il n'y a donc rien à en faire —
@@ -2196,33 +2229,24 @@ func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite, _capacite: 
 	return bete
 
 
-## ⭐⭐⭐ UN ALLIÉ INVOQUÉ PAR LA TROUPE : UNE SEULE PLACE (21 déc. 2026 — la règle de l'auteur : « un slot "allié"
-## pour les joueurs (1 seul slot disponible) »).
+## ⭐⭐⭐ UN ALLIÉ INVOQUÉ PAR LA TROUPE (21 déc. 2026) : il entre dans **l'emplacement d'allié**, qui est un
+## `GroupeEnnemis` comme les emplacements de monstres — donc **TOUTE la quantité d'une invocation y tient**, sans
+## plafond de places. C'est la correction de l'auteur : « en classique tu peux invoquer la quantité complète dans un
+## seul slot, c'est déjà comme ça qu'on gère les groupes de monstres ; sinon les invocations perdent beaucoup de
+## puissance en classique vs tactique ».
 ##
-## ⚠️ LA PLACE EST LIBRE QUAND ELLE N'EXISTE PAS ENCORE OU QUAND SON OCCUPANT EST MORT — exactement la règle des
-## places des patrons (voir `place_libre_derriere`) : un allié tombé ne garde pas la sienne.
-## ⚠️ ELLE NAÎT DUPLIQUÉE (`GroupeEnnemis.instance_de`) : jamais la fiche du catalogue, et jamais une fiche de la
-## troupe — `equipe_joueurs` EST la partie elle-même, on n'y touche pas (c'est tout l'intérêt de ce conteneur).
-## ⚠️ ET ELLE JOUE SON TOUR : elle entre dans la file d'initiative de la manche suivante, comme les autres (voir
-## `_generer_ordre_initiative`), et c'est `calculer_action_ia` qui la joue — en prenant les MONSTRES pour cibles.
+## ⚠️ ELLE NAÎT DUPLIQUÉE (`GroupeEnnemis.accueillir`) : jamais la fiche du catalogue, et jamais une fiche de la
+## troupe — `equipe_joueurs` EST la partie elle-même, on n'y touche pas (c'est tout l'intérêt de cet emplacement).
+## ⚠️ ET ELLE JOUE SON TOUR : chacune des créatures de l'emplacement entre dans la file d'initiative de la manche
+## suivante, comme les autres (voir `_generer_ordre_initiative`), et c'est `calculer_action_ia` qui la joue — en
+## prenant les MONSTRES pour cibles.
 func _faire_naitre_un_allie_invoque(modele: FicheEntite) -> FicheEntite:
-	if modele == null or not place_libre_pour_un_allie():
-		return null
-	var allie := GroupeEnnemis.instance_de(modele)
+	var groupe := le_groupe_des_allies()
+	var allie := groupe.accueillir(modele)
 	if allie == null:
 		return null
-	allies_invoques.append(allie)
 	rafraichir_l_affichage()
 	return allie
-
-
-## Y A-T-IL UNE PLACE D'ALLIÉ LIBRE ? (voir `_faire_naitre_un_allie_invoque`) — une seule place, et elle se libère
-## quand son occupant meurt.
-func place_libre_pour_un_allie() -> bool:
-	for allie in allies_invoques:
-		if allie != null and allie.est_vivant():
-			return false
-	return true
 
 
 ## LA MÉTAMORPHOSE ET LA FUSION : la nouvelle forme prend LA PLACE de l'ancienne — l'infant worm devenu ver des sables,
@@ -2412,9 +2436,7 @@ func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: Fi
 			if joueur != null and joueur.est_vivant(): les_ennemis_vivants.append(joueur)
 		# ⚠️ ET LES ALLIÉS INVOQUÉS (21 déc. 2026) : ils se battent du côté des héros, donc une créature les compte
 		# comme des ennemis. Ils s'ajoutent APRÈS la troupe, et quand il n'y en a pas la liste est celle d'hier.
-		les_ennemis_vivants.append_array(
-			allies_invoques.filter(func(a: FicheEntite): return a != null and a.est_vivant())
-		)
+		les_ennemis_vivants.append_array(les_allies_vivants())
 	var cibles: Array[FicheEntite] = []
 	match type_cible:
 		GameConstants.Target.SELF:
@@ -2648,9 +2670,10 @@ func _trouver_control_pour_entite(entite: FicheEntite) -> Control:
 	if idx_joueur != -1 and idx_joueur < portraits_joueurs.size():
 		return portraits_joueurs[idx_joueur]
 	# ⭐⭐⭐ UN ALLIÉ INVOQUÉ N'A PAS D'EMPLACEMENT À LUI (21 déc. 2026) : il vit dans une CARTE de la rangée des
-	# héros, et c'est donc là que tombent ses chiffres et ses impacts — le seul endroit de l'écran qui le montre.
-	var idx_allie := allies_invoques.find(entite)
-	if idx_allie != -1 and entite == _allie_montre():
+	# héros — celle que `_allie_montre` désigne —, et c'est donc là que tombent ses chiffres et ses impacts : le seul
+	# endroit de l'écran qui le montre. ⚠️ Cette porte doit répondre la MÊME chose que l'affichage, sinon la créature
+	# serait fantôme : ses coups partiraient d'une carte et ses dégâts tomberaient sur une autre.
+	if entite != null and entite == _allie_montre():
 		var carte := equipe_joueurs.size()
 		if carte < portraits_joueurs.size():
 			return portraits_joueurs[carte]
@@ -2664,16 +2687,18 @@ func _trouver_control_pour_entite(entite: FicheEntite) -> Control:
 ## `_mettre_a_jour_affichage_equipe` et `_trouver_control_pour_entite`, qui doivent répondre la MÊME chose : une
 ## créature dont les impacts ne tombent pas sur sa propre carte serait une créature fantôme).
 ##
-## ⚠️ IL Y A TOUJOURS AU PLUS UNE PLACE LIBRE (voir `place_libre_pour_un_allie`) : la question « lequel montre-t-on »
-## a donc une seule réponse — le VIVANT s'il y en a un, sinon le DERNIER invoqué, dont on montre la carcasse comme
-## celle d'un héros tombé (les précédents étaient déjà des morts quand ils ont été remplacés).
+## ⚠️ UN EMPLACEMENT D'ALLIÉ MONTRE TOUJOURS SON PREMIER VIVANT (21 déc. 2026) : la même règle qu'un emplacement de
+## monstres (`GroupeEnnemis.get_premier_vivant`), et à défaut le DERNIER membre, dont on montre la carcasse comme
+## celle d'un héros tombé. ⚠️ Avec un GROUPE d'alliés (voir `groupe_des_allies`), c'est le leader qui porte la carte :
+## ses frères de bande se battent et jouent leur tour, mais la rangée des héros n'a qu'une carte à leur prêter.
 func _allie_montre() -> FicheEntite:
-	for allie in allies_invoques:
+	var tous := les_allies_invoques()
+	if tous.is_empty():
+		return null
+	for allie in tous:
 		if allie != null and allie.est_vivant():
 			return allie
-	if allies_invoques.is_empty():
-		return null
-	return allies_invoques[allies_invoques.size() - 1]
+	return tous[tous.size() - 1]
 
 func _generer_ordre_initiative() -> Array[FicheEntite]:
 	var tous: Array[FicheEntite] = []
@@ -2684,7 +2709,7 @@ func _generer_ordre_initiative() -> Array[FicheEntite]:
 	# ⚠️ ILS S'AJOUTENT À LA FIN, APRÈS LES MONSTRES : c'est la même retenue que la grille, où une créature née en
 	# cours de route passe après tout le monde (elle n'a pas été déployée). ⚠️ Et c'est AUSSI ce qui garde les jets
 	# d'initiative des autres INTACTS : ils sont tirés avant, dans le même ordre qu'avant.
-	tous.append_array(allies_invoques.filter(func(a): return a != null and a.est_vivant()))
+	tous.append_array(les_allies_vivants())
 
 	# ⭐⭐⭐ LA RÈGLE A DÉMÉNAGÉ (13 déc. 2026) : le jet par système, l'Agilité maximale calculée une fois pour
 	# tout le combat et le tri du plus vif au plus lent vivent maintenant dans `ReglesTactiques.ordre_initiative`,
@@ -2856,13 +2881,13 @@ func _est_un_monstre(entite: FicheEntite) -> bool:
 
 ## ⭐⭐⭐ UN ALLIÉ INVOQUÉ PAR LA TROUPE (21 déc. 2026) : ni un héros — il n'est pas dans `equipe_joueurs`, qui EST la
 ## partie elle-même — ni un monstre, dont il porte pourtant la fiche. C'est une créature DE NOTRE CÔTÉ, appelée par
-## un sort et rangée dans l'emplacement d'allié (voir `allies_invoques`).
+## un sort et rangée dans l'emplacement d'allié (voir `groupe_des_allies`).
 ##
 ## ⚠️⚠️ C'EST ICI QUE LE COULOIR APPREND À AVOIR UN CAMP (21 déc. 2026) : la grille a `plateau.camp_de`, mais le
 ## couloir n'a jamais eu besoin d'autre chose que « la troupe d'un côté, les monstres de l'autre ». Il en faut un
 ## maintenant, pour la seule créature qui se bat du côté des héros sans en être une.
 func _est_un_allie_invoque(entite: FicheEntite) -> bool:
-	return entite != null and allies_invoques.has(entite)
+	return entite != null and les_allies_invoques().has(entite)
 
 
 ## ⭐⭐⭐ QUI EST EN FACE DE CE COMBATTANT (21 déc. 2026) : la troupe pour une créature, les MONSTRES pour un allié
@@ -2878,7 +2903,7 @@ func _adversaires_de(combattant: FicheEntite) -> Array[FicheEntite]:
 	if _est_un_allie_invoque(combattant):
 		return _get_tous_monstres_vivants()
 	vises.append_array(equipe_joueurs)
-	vises.append_array(allies_invoques)
+	vises.append_array(les_allies_vivants())
 	return vises
 
 
@@ -2892,8 +2917,8 @@ func _les_siens_de(combattant: FicheEntite) -> Array[FicheEntite]:
 	for membre in equipe_joueurs:
 		if membre != null and membre.est_vivant():
 			siens.append(membre)
-	for allie in allies_invoques:
-		if allie != null and allie.est_vivant() and allie != combattant:
+	for allie in les_allies_vivants():
+		if allie != combattant:
 			siens.append(allie)
 	return siens
 
@@ -2908,7 +2933,7 @@ func _les_visibles_pour(monstre: FicheEntite) -> Array[FicheEntite]:
 	if _est_un_allie_invoque(monstre):
 		return _get_tous_monstres_vivants()
 	var visibles := Discretion.filtrer_les_ciblables(equipe_joueurs)
-	visibles.append_array(allies_invoques.filter(func(a: FicheEntite): return a != null and a.est_vivant()))
+	visibles.append_array(les_allies_vivants())
 	return visibles
 
 
@@ -3640,13 +3665,16 @@ func _mettre_a_jour_affichage_equipe() -> void:
 				card.actualiser(equipe_joueurs[i], i + 1, true)
 		else:
 			card.visible = false
-	# ⭐⭐⭐ LES ALLIÉS INVOQUÉS PRENNENT LES CARTES LIBRES (21 déc. 2026) : la rangée des héros a des cartes en
-	# réserve (elles étaient masquées au-delà de la troupe), et c'est exactement l'emplacement d'allié que l'auteur a
-	# demandé — un seul, puisqu'une seule place est libre à la fois (voir `place_libre_pour_un_allie`).
+	# ⭐⭐⭐ LES ALLIÉS INVOQUÉS PRENNENT LA CARTE LIBRE (21 déc. 2026) : la rangée des héros a des cartes en réserve
+	# (elles étaient masquées au-delà de la troupe), et c'est exactement l'emplacement d'allié que l'auteur a demandé
+	# — UN emplacement, qui tient un GROUPE (voir `groupe_des_allies`).
+	# ⚠️ UNE SEULE CARTE POUR TOUT LE GROUPE : elle porte son PREMIER VIVANT (voir `_allie_montre`), ses PV et son
+	# portrait. Ses frères d'invocation se battent et jouent leur tour, mais la rangée des héros n'a qu'une carte à
+	# leur prêter — les emplacements de monstres, eux, disent le nombre (« Gobelin (4) »).
 	# ⚠️ LE NUMÉRO EST CELUI DE SA CARTE, comme pour un héros : c'est un repère de position dans la rangée, et un
 	# invoqué qui se range après la troupe s'y lit sans qu'on ait à savoir qu'il est invoqué.
 	# ⚠️⚠️ ET UN ALLIÉ TOMBÉ GARDE SA CARTE, comme un héros tombé garde la sienne : c'est la PLACE qu'on montre, et
-	# le joueur doit voir ce qu'il a perdu (voir `_allie_montre`).
+	# le joueur doit voir ce qu'il a perdu (voir `_allie_montre`, qui se rabat sur le dernier membre).
 	var allie := _allie_montre()
 	var rang := equipe_joueurs.size()
 	if allie != null and rang < portraits_joueurs.size():

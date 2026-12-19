@@ -8,7 +8,10 @@ var membres: Array[FicheEntite] = [] # Les instances dupliquées des monstres
 
 func _init(_index: int, fiche_modele: FicheEntite, quantite: int, _distance: GameConstants.Distance) -> void:
 	index_slot = _index
-	nom_groupe = fiche_modele.nom
+	# ⭐⭐⭐ UN GROUPE PEUT NAÎTRE VIDE, ET MÊME SANS MODÈLE (21 déc. 2026) : c'est l'emplacement d'ALLIÉ de la troupe,
+	# qui attend sa première invocation (voir `Combat.groupe_des_allies`). Sans ce garde, `fiche_modele.nom` plantait
+	# sur un groupe sans modèle — or c'est exactement ce qu'un emplacement vide est.
+	nom_groupe = fiche_modele.nom if fiche_modele != null else ""
 	distance = _distance
 	
 	for i in range(quantite):

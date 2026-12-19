@@ -74,7 +74,7 @@ func _un_groupe(creatures: Array[FicheEntite]) -> GroupeEnnemis:
 
 
 ## LE COULOIR, EN NUE : les portes éprouvées ici ne lisent que des champs (`equipe_joueurs`, `groupes_ennemis`,
-## `allies_invoques`) — ni image, ni étiquette, ni scène. On ne l'ajoute donc jamais à l'arbre.
+## `groupe_des_allies`) — ni image, ni étiquette, ni scène. On ne l'ajoute donc jamais à l'arbre.
 func _le_couloir() -> Variant:
 	return (load(COMBAT) as GDScript).new()
 
@@ -328,10 +328,10 @@ func test_le_couloir_donne_un_camp_a_son_allie() -> void:
 	var groupes: Array[GroupeEnnemis] = [_un_groupe([griffu] as Array[FicheEntite])]
 	ecran.groupes_ennemis = groupes
 
-	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
-	var allies: Array[FicheEntite] = [allie]
-	ecran.allies_invoques = allies
-
+	# ⭐⭐⭐ ON LE FAIT NAÎTRE PAR LA VRAIE PORTE DU COULOIR : l'emplacement d'allié est un GROUPE (voir
+	# `groupe_des_allies`), et c'est `_faire_naitre_un_allie_invoque` qui l'ouvre à la première invocation.
+	var allie: FicheEntite = ecran._faire_naitre_un_allie_invoque(_un_combattant("Kobold"))
+	_verifier(allie != null, "L'allié est né dans l'emplacement de la troupe")
 	_verifier(ecran._est_un_allie_invoque(allie), "L'allié est reconnu comme un allié invoqué")
 	_verifier(not ecran._est_un_allie_invoque(alpha), "…et un héros n'en est pas un")
 	_verifier(not ecran._est_un_allie_invoque(griffu), "…ni une créature d'en face")
@@ -382,26 +382,91 @@ func test_le_couloir_donne_un_camp_a_son_allie() -> void:
 
 
 ## ==============================================================================
-## 5. UNE SEULE PLACE D'ALLIÉ DANS LE COULOIR
+## 5. L'EMPLACEMENT D'ALLIÉ EST UN GROUPE : LA QUANTITÉ COMPLÈTE Y TIENT
 ## ==============================================================================
 
-func test_la_place_d_allie_est_unique() -> void:
-	var nom := "Le couloir n'offre qu'UNE place d'allié, et elle se libère"
+## ⭐⭐⭐ LA CORRECTION DE L'AUTEUR (21 déc. 2026) : « en classique tu peux invoquer la quantité complète dans un seul
+## slot, c'est déjà comme ça qu'on gère les groupes de monstres ; chaque slot contient un groupe. Il suffit de rendre
+## le groupe "allié" des joueurs similaire […] sinon les invocations perdent beaucoup de puissance en classique vs
+## tactique ! »
+##
+## ⚠️⚠️ CE QUI EST UNIQUE, C'EST L'EMPLACEMENT, PAS LE NOMBRE DE CRÉATURES : un seul emplacement d'allié (l'autre
+## règle de l'auteur : « un seul slot allié »), et il tient TOUTE la quantité d'une invocation — quatre kobolds, pas
+## un. C'est l'ancienne version de cet essai qui affirmait le contraire (« la place est prise » dès le premier
+## vivant) : elle avait raison tant que l'emplacement ne tenait qu'une créature, et c'est exactement ce qui écrasait
+## une invocation de quatre au classique.
+func test_l_emplacement_d_allie_tient_toute_la_quantite() -> void:
+	var nom := "L'emplacement d'allié du couloir tient TOUTE une invocation : c'est un groupe"
 	_debut(nom)
 
 	var ecran: Variant = _le_couloir()
-	_verifier(ecran.place_libre_pour_un_allie(), "Sans allié, la place est libre")
+	var alpha := _un_combattant("Alpha")
+	var equipe: Array[FicheEntite] = [alpha]
+	ecran.equipe_joueurs = equipe
 
-	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
-	var allies: Array[FicheEntite] = [allie]
-	ecran.allies_invoques = allies
-	_verifier(not ecran.place_libre_pour_un_allie(), "Avec un allié vivant, la place est prise")
+	# ⚠️ UN COMBAT NEUF N'HÉRITE D'AUCUN ALLIÉ DU PRÉCÉDENT : l'emplacement naît à la première invocation, vide.
+	_verifier(ecran.groupe_des_allies == null, "Avant la première invocation, l'emplacement n'existe pas encore")
+	_verifier(ecran.les_allies_invoques().is_empty(), "…et donc aucun allié")
+	_verifier(ecran.les_allies_vivants().is_empty(), "…ni aucun vivant")
 
-	# ⭐⭐ LA PLACE SE LIBÈRE AVEC SON OCCUPANT : c'est la même règle que les deux places des patrons (voir
-	# `place_libre_derriere`) — un mort ne garde pas sa place, et « j'ai déjà ma créature » cesse d'être vrai.
-	allie.pv_actuels = 0
-	_verifier(not allie.est_vivant(), "L'essai a bien tué l'allié")
-	_verifier(ecran.place_libre_pour_un_allie(), "…et sa place est de nouveau libre")
+	# 1. ⭐⭐⭐ UNE INVOCATION DE QUATRE : les quatre entrent dans le MÊME emplacement.
+	var modele := _un_combattant("Kobold")
+	var nes: Array[FicheEntite] = []
+	for i in range(4):
+		var ne: FicheEntite = ecran._faire_naitre_un_allie_invoque(modele)
+		if ne != null:
+			nes.append(ne)
+	_egal(nes.size(), 4, "Une invocation de quatre fait naître QUATRE créatures")
+	_verifier(ecran.groupe_des_allies != null, "L'emplacement existe après la première invocation")
+	_egal(ecran.groupe_des_allies.membres.size(), 4, "…et il les tient toutes les quatre")
+	_egal(ecran.les_allies_invoques().size(), 4, "La porte les rend toutes")
+	_egal(ecran.les_allies_vivants().size(), 4, "…toutes vivantes")
+
+	# ⚠️⚠️ QUATRE CRÉATURES, QUATRE FICHES : chacune est son instance. Quatre fois la fiche du catalogue serait UNE
+	# bête qui tombe quatre fois d'un coup — et c'est ce que la duplication de la naissance empêche.
+	_verifier(nes[0] != nes[1] and nes[1] != nes[2] and nes[2] != nes[3], "Ce sont quatre créatures distinctes")
+	_verifier(nes[0] != modele, "…et aucune n'est la fiche du catalogue")
+	for ne in nes:
+		_verifier(ecran._est_un_allie_invoque(ne), "Chacune est un allié invoqué")
+
+	# ⭐⭐⭐ LE PREMIER VIVANT PORTE LA CARTE : la règle des emplacements de monstres
+	# (`GroupeEnnemis.get_premier_vivant`), et elle suit la mort de l'un à l'autre.
+	_verifier(ecran._allie_montre() == nes[0], "La rangée des héros montre le PREMIER vivant")
+	nes[0].pv_actuels = 0
+	_verifier(not nes[0].est_vivant(), "L'essai a tué le premier")
+	_verifier(ecran._allie_montre() == nes[1], "…et c'est le suivant qui porte la carte")
+	_egal(ecran.les_allies_vivants().size(), 3, "…tandis que les vivants se comptent à part")
+
+	# 2. ⭐⭐ UNE SECONDE INVOCATION S'AJOUTE AU MÊME EMPLACEMENT : c'est ce que fait un renfort dans une bande de
+	# monstres. L'emplacement reste UN, et il grandit.
+	var autres := _un_combattant("Goblin")
+	for i in range(2):
+		ecran._faire_naitre_un_allie_invoque(autres)
+	_egal(ecran.groupe_des_allies.membres.size(), 6, "Un renfort s'ajoute au même emplacement")
+	_egal(ecran.les_allies_vivants().size(), 5, "…et les vivants sont cinq")
+
+	# 3. ⚠️⚠️ ET LE CAMP NE CHANGE PAS D'UN CHEVEU : ces six créatures sont toutes du côté de la troupe. Sans cette
+	# face, la correction de l'auteur aurait pu faire passer les renforts dans la bande d'en face.
+	# ⚠️ La porte dit « le camp d'en face » : les MONSTRES pour un allié, la TROUPE ET SES ALLIÉS pour un monstre
+	# (elle n'est jamais interrogée pour un héros, qui reçoit son ordre du joueur).
+	var griffu := _un_combattant("Griffu")
+	var groupes: Array[GroupeEnnemis] = [_un_groupe([griffu] as Array[FicheEntite])]
+	ecran.groupes_ennemis = groupes
+	for ne in nes:
+		_verifier(ecran._adversaires_de(ne).has(griffu), "Un allié de l'emplacement a les monstres en face")
+	_verifier(not ecran._adversaires_de(nes[1]).has(alpha), "…et jamais un héros en face")
+	_verifier(not ecran._adversaires_de(nes[1]).has(nes[2]), "…ni son propre frère d'invocation")
+	_verifier(ecran._adversaires_de(griffu).has(nes[1]), "Une créature d'en face a les alliés parmi ses adversaires")
+	_verifier(ecran._adversaires_de(griffu).has(alpha), "…avec la troupe, comme avant")
+	_verifier(ecran._les_siens_de(nes[1]).has(alpha), "Les siens comprennent la troupe")
+	_verifier(not ecran._les_siens_de(nes[1]).has(nes[1]), "…mais pas lui-même")
+	_verifier(ecran._les_siens_de(nes[1]).has(nes[2]), "…et ses frères d'invocation")
+
+	# 4. ⭐ ET TOUS JOUENT : la file d'initiative les prend vivants, chacun son tour.
+	var ordre: Array[FicheEntite] = ecran._generer_ordre_initiative()
+	_egal(ordre.count(nes[1]), 1, "Le second allié entre UNE fois dans la file d'initiative")
+	_verifier(not ordre.has(nes[0]), "…et le mort n'y entre pas")
+	_egal(ordre.size(), equipe.size() + 5 + groupes[0].get_vivants().size(), "La file compte tout le monde")
 
 	ecran.free()
 	_fin(nom)
@@ -420,9 +485,7 @@ func test_le_couloir_demande_son_ordre_a_qui_il_commande() -> void:
 	var beta := _un_combattant("Beta")
 	var equipe: Array[FicheEntite] = [alpha, beta]
 	ecran.equipe_joueurs = equipe
-	var allie := GroupeEnnemis.instance_de(_un_combattant("Kobold"))
-	var allies: Array[FicheEntite] = [allie]
-	ecran.allies_invoques = allies
+	var allie: FicheEntite = ecran._faire_naitre_un_allie_invoque(_un_combattant("Kobold"))
 
 	# ⭐⭐⭐ UN HÉROS EST TOUJOURS COMMANDÉ, ET UN ALLIÉ SUIT LA CONSTANTE DU PROJET (voir
 	# GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA) : l'essai suit sa valeur, quelle qu'elle soit, pour rester vrai si
