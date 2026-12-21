@@ -33,6 +33,16 @@ func test_une_rencontre_garnit_les_emplacements() -> void:
 	_debut("Choisir une rencontre du classeur garnit les cinq emplacements et suit son système")
 	var ecran := _ecran()
 
+	# ⭐⭐⭐ LE SYSTÈME SE CHOISIT, IL NE SE DEVINE PLUS (21 déc. 2026) : l'arène ouvre désormais sur la configuration DU
+	# JEU (demande de l'auteur : « c'est la configuration que l'arène devrait charger en défaut vu que c'est celle par
+	# défaut du jeu actuel ») — et celle du jeu n'est pas forcément celle du classeur. La table éprouvée ici vit avec le
+	# d100, donc on sélectionne ce système-là : PAR SA VALEUR, jamais par un nom de fichier.
+	for i in range(ecran._choix_systeme.item_count):
+		if int(ecran._choix_systeme.get_item_metadata(i)) == GameConstants.SystemeRegles.D100:
+			ecran._choix_systeme.selected = i
+			ecran._sur_systeme_change(i)
+			break
+
 	var index := -1
 	for i in range(ecran._choix_table.item_count):
 		if ecran._choix_table.get_item_text(i).contains("rencontres_classeur"):

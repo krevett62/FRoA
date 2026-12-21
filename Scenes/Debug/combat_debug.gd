@@ -684,12 +684,25 @@ func _remplir_systemes() -> void:
 
 	# ⚠️ LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
 	# de l'auteur — ce défaut ne s'applique donc qu'à une arène fraîche.
-	var vise: Variant = GameState.systeme_de_regles
-	for indice in _choix_systeme.item_count:
-		if str(GameConstants.get_nom_systeme(_choix_systeme.get_item_metadata(indice))).to_lower().contains("d100"):
-			vise = _choix_systeme.get_item_metadata(indice)
-			break
-	_selectionner_valeur(_choix_systeme, vise)
+	# ⭐⭐⭐ L'ARÈNE OUVRE SUR LA CONFIGURATION DU JEU (demande de l'auteur, 21 déc. 2026 : « c'est la configuration que
+	# l'arène devrait charger en défaut vu que c'est celle par défaut du jeu actuel. L'arène permet juste de tester
+	# d'autres configurations pour les multiples modes que permet ce moteur »).
+	#
+	# ⚠️⚠️ ON NE DEVINE PLUS, ON DEMANDE : le défaut d'hier cherchait une configuration d100 PAR LE NOM DU SYSTÈME (le
+	# `vise` qui suivait), donc l'arène s'ouvrait sur un autre fichier que celui du jeu dès qu'il en existait un. La
+	# configuration ACTIVE est la seule qui sache ce que la partie joue aujourd'hui, et c'est elle qu'on veut voir.
+	# ⚠️ La reprise garde la priorité : ce défaut ne vaut que pour une arène fraîche (voir `restaurer_les_choix`).
+	var active := ConfigurationPartie.get_active()
+	if active != null and not active.resource_path.is_empty():
+		var sienne := _configurations.find(active.resource_path)
+		if sienne >= 0:
+			_choix_systeme.selected = sienne
+			# ⭐⭐⭐ ET LE MODE AVEC, TOUT DE SUITE (21 déc. 2026) : `_appliquer_le_mode` lit la configuration ACTIVE, et
+			# c'est elle qu'on vient de choisir — l'annoncer ici évite d'afficher le mode d'une autre le temps d'une
+			# image. ⚠️ C'est exactement le défaut qui faisait disparaître les sélecteurs MISSION et CARTE en classique
+			# sur une arène stratégique fraîche.
+			_appliquer_le_mode()
+			return
 
 	# ⭐⭐⭐ LE MODE SUIT LA CONFIGURATION ACTIVE (21 déc. 2026) : on voit donc d'un coup d'œil ce que la PARTIE joue
 	# aujourd'hui — et c'est LUI qui recadre les compteurs d'emplacements et leurs plafonds, juste après.
@@ -1440,15 +1453,35 @@ func _rencontre_choisie() -> Array[Dictionary]:
 	var rencontre: Array[Dictionary] = []
 	# ⚠️ MÊME RÈGLE QUE POUR L'ÉQUIPE (21 déc. 2026) : le COMPTE fait foi, pas la taille des listes — une rencontre
 	# de donjon qui apporte plus de groupes qu'il n'y a d'emplacements en laisse à la porte.
+	# ⭐⭐⭐ LES CASES PEINTES SUR LA CARTE SURVIVENT AUX RANGÉES (21 déc. 2026, retour de l'auteur : « les adversaires
+	# n'apparaissent pas là où ils sont placés à l'origine sur la map mais à des positions aléatoires (les distances
+	# close, medium, long n'ont aucun effet en mode stratégique normalement) »).
+	#
+	# ⚠️⚠️ C'EST ICI QUE ÇA SE PERDAIT : la carte apporte ses ennemis AVEC leurs cases (voir `CarteStrategique`), mais
+	# l'arène remplace les deux camps par ses RANGÉES — c'est ce qui permet de les modifier —, et une rangée ne connaît
+	# que sa fiche, sa quantité et sa distance. Les cases peintes tombaient donc à l'eau, et le déploiement retombait
+	# sur les BANDES DE DISTANCE : des endroits qui n'ont rien à voir avec le dessin.
+	#
+	# ⚠️⭐ LA RANGÉE i GARDE LA CASE PEINTE POUR i : le pré-remplissage a posé les ennemis de la carte dans cet ordre
+	# (voir `_preter_la_carte`). L'auteur garde donc la main sur QUI s'y tient — la fiche, le niveau, la quantité — mais
+	# pas sur OÙ, qui est justement le travail de sa carte.
+	var places: Array = []
+	if _une_carte_est_choisie():
+		var de_la_carte := _la_mission_de_la_carte()
+		if de_la_carte != null:
+			places = FicheMission.positions_des_groupes(de_la_carte.ennemis)
 	for i in range(mini(_choix_monstre.size(), _nb_monstres)):
 		var preparee := _fiche_preparee(_choix_monstre[i])
 		if preparee == null:
 			continue
-		rencontre.append({
+		var rangee := {
 			"fiche": preparee.duplicate(true),
 			"quantite": int(_quantites[i].value),
 			"distance": int(_distances[i].get_item_metadata(_distances[i].selected)),
-		})
+		}
+		if i < places.size() and not (places[i] as Array).is_empty():
+			rangee["positions"] = places[i]
+		rencontre.append(rangee)
 	return rencontre
 
 

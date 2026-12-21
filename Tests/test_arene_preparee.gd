@@ -283,6 +283,10 @@ func test_le_niveau_ne_perd_pas_la_preparation() -> void:
 	GameState.equipe_active = null
 
 	var ecran := _arene()
+	# ⭐⭐⭐ LE SYSTÈME SE CHOISIT, IL NE SE DEVINE PLUS (21 déc. 2026) : l'arène ouvre désormais sur la configuration DU
+	# JEU (demande de l'auteur), qui peut être d'un autre système — et ce test-ci prépare un héros dont il attend une
+	# arme précise, donc une fiche précise. On fixe donc le camp de l'essai, comme le fait le test voisin.
+	_verifier(_choisir_systeme(ecran, GameConstants.SystemeRegles.D100), "L'essai se règle en d100")
 	var heros: OptionButton = ecran._choix_joueur[0] as OptionButton
 	heros.selected = 1
 	_verifier(not str(heros.get_item_metadata(1)).is_empty(), "Le premier emplacement a un héros")

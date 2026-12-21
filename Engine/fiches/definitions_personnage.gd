@@ -714,7 +714,13 @@ static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
 	if def_classe != null and not def_classe.nom.strip_edges().is_empty():
 		return def_classe.nom.strip_edges()
-	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
+	# ⚠️⚠️ UNE RESSOURCE QUI EXISTE N'EST PAS UNE RESSOURCE ABSENTE (correctif du 21 déc. 2026, retour de l'auteur :
+	# « il y a bien une ressource pour FE_GENERIC juste elle n'a pas de nom (mais elle a bien un id) »). Le message
+	# parlait d'absence alors que le fichier était là : un nom vide est un état parfaitement légitime, on affiche donc
+	# l'identifiant SANS RIEN SIGNALER. ⭐ C'est la règle du projet : un rouge de données doit dire la VÉRITÉ, sinon il
+	# apprend à ignorer les rouges.
+	if def_classe == null:
+		_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
 	return identifiant_de_classe(id_classe)
 
 
@@ -722,7 +728,10 @@ static func nom_de_race(id_race: GameConstants.Races) -> String:
 	var def_race := get_race(id_race)
 	if def_race != null and not def_race.nom.strip_edges().is_empty():
 		return def_race.nom.strip_edges()
-	_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
+	# ⚠️ Même distinction que pour les classes, juste au-dessus : sans RESSOURCE on signale, avec une ressource sans nom
+	# on se tait. C'était le rouge de FE_GENERIC, dont la ressource existe bel et bien.
+	if def_race == null:
+		_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
 	return identifiant_de_race(id_race)
 
 
@@ -732,7 +741,10 @@ static func abrege_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
 	if def_classe != null and not def_classe.get_abrege().strip_edges().is_empty():
 		return def_classe.get_abrege().strip_edges()
-	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
+	# ⚠️ Même règle : une classe qui EXISTE mais ne dit pas son abréviation n'est pas un défaut de données — on prend
+	# les trois premières lettres de son identifiant, et on ne signale que l'absence de ressource.
+	if def_classe == null:
+		_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
 	return identifiant_de_classe(id_classe).substr(0, 3)
 
 

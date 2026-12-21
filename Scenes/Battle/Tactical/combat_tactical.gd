@@ -336,6 +336,14 @@ var deplacement_arme: bool = false
 ## autre unité de son camp attend son tour : le clic qui désigne l'unité passe alors avant tout le reste, et rien de
 ## la main habituelle ne s'ouvre (voir `_choisir_l_unite_qui_agit`).
 var en_attente_du_choix: bool = false
+## ⭐⭐⭐ LE TOUR EST-IL OUVERT ? (21 déc. 2026.) ⚠️⚠️ C'EST UNE NOTION À PART DE LA FENÊTRE DE CHOIX, et c'est ce qui
+## permet à l'auteur de CHANGER D'AVIS : tant que rien n'est fait, le tour est ouvert (cases bleues, boutons vivants)
+## ET la fenêtre reste ouverte, donc un clic sur un autre allié lui passe la main. Dès qu'une action est prise ou
+## qu'un pas est fait, la fenêtre se referme — mais le tour, lui, reste ouvert.
+##
+## ⚠️ Sans cette distinction, les boutons auraient été éteints pendant tout le tour, ou allumés avant que quiconque
+## soit désigné. Deux questions, donc deux drapeaux.
+var unite_ouverte: bool = false
 ## ⭐⭐⭐ LES TUILES DE LA CARTE DE LA MISSION, SOUS LE PLATEAU (21 déc. 2026, demande de l'auteur : « comme tu as dit
 ## les tuiles ne se dessinent pas sur la carte de combat tu peux faire »). Voir `_peindre_les_tuiles`.
 var tuiles_de_la_carte: Node2D = null
@@ -901,6 +909,13 @@ func _construire_l_ecran() -> void:
 	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# ⚠️⚠️ LE DÉCOR PASSE DERRIÈRE TOUT (correctif du 21 déc. 2026, et c'est une capture qui l'a dit) : il était un
+	# frère comme les autres, donc à `z_index` ZÉRO — exactement comme les TUILES de la carte de mission, qui vivent
+	# sous le plateau à `-1`. Résultat mesuré : les tuiles étaient bien posées, bien à l'échelle, et **parfaitement
+	# invisibles**, recouvertes par l'image de fond (le plateau montrait la montagne, pas le sable de la carte).
+	# ⭐ Avec le décor à `-1`, les tuiles passent devant lui, et le dessin du plateau (bleu, rouge, grille) passe devant
+	# les tuiles : chacun à sa place, dans cet ordre-là.
+	fond.z_index = -1
 	add_child(fond)
 
 	# ⭐ LA CARTE EST UN NŒUD À ELLE, et elle se dessine par son propre signal : c'est ce qui permet au plateau
@@ -908,16 +923,12 @@ func _construire_l_ecran() -> void:
 	carte = Node2D.new()
 	carte.name = "Carte"
 	carte.draw.connect(_dessiner_la_carte)
+	# ⭐⭐⭐ LE DESSIN DE LA CARTE DE LA MISSION SE POSE AVANT QUE LE PLATEAU N'ENTRE DANS L'ARBRE (21 déc. 2026, et
+	# c'est ce qui le rend SYNCHRONE) : Godot refuse un `add_child` sur un nœud en train de se mettre en place, et tout
+	# ce qui se bâtit ici se bâtit HORS de l'arbre — la carte et ses tuiles descendent d'un coup, en une seule fois.
+	# ⚠️ Mesuré deux fois dans l'autre sens : en différé, le premier calque passait et les suivants non.
+	_peindre_les_tuiles()
 	add_child(carte)
-	# ⭐⭐⭐ ET LE DESSIN DE LA CARTE DE LA MISSION VIENT SOUS LE SIEN (21 déc. 2026) : juste après `carte`, parce que
-	# c'est d'elle qu'il se pose, et avant tout le reste de l'écran.
-	#
-	# ⚠️⚠️ EN DIFFÉRÉ, ET C'EST OBLIGATOIRE (mesuré le 21 déc. 2026) : cet écran est en train de MONTER son arbre — on
-	# est dans `_construire_l_ecran`, appelé par son `_ready` — et Godot refuse alors un `add_child` sur un nœud qui se
-	# met en place (« Parent node is busy setting up children »). Le premier calque passait, les suivants non : la carte
-	# se serait affichée AMPUTÉE, sans rien dire. `call_deferred` est le remède que Godot lui-même indique, et une image
-	# de retard sur un fond de décor ne se voit pas.
-	_peindre_les_tuiles.call_deferred()
 
 	_construire_le_panneau()
 
@@ -1572,9 +1583,11 @@ func _commencer_le_tour() -> void:
 	#
 	# ⚠️ La question ne se pose pas pour un ennemi (son camp n'est pas le camp du joueur) : l'IA joue ses tours comme
 	# avant, à son rang dans l'ordre.
+	en_attente_du_choix = false
 	if _le_joueur_choisit_son_unite() and _est_commande_par_le_joueur(unite_active) \
 			and _une_autre_unite_attend():
 		en_attente_du_choix = true
+		unite_ouverte = false
 		label_tour.text = "À vous : quelle unité agit ?"
 		label_aide.text = "Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour."
 		positions_atteignables = {}
@@ -1648,8 +1661,35 @@ func _choisir_l_unite_qui_agit(position_ecran: Vector2) -> void:
 		return
 	ordre[rang] = ordre[index_du_tour]
 	ordre[index_du_tour] = choisie
-	en_attente_du_choix = false
+	# ⚠️⚠️ LA FENÊTRE RESTE OUVERTE (21 déc. 2026, retour de l'auteur : « quand je sélectionne un joueur, je ne peux pas
+	# en sélectionner un autre si je n'ai réalisé aucune action ») : le tour s'ouvre — cases bleues, boutons — et l'on
+	# peut ENCORE passer la main à un autre. C'est `_un_allie_a_qui_passer_la_main` qui referme la porte, dès qu'une
+	# action est prise ou qu'un pas est fait.
 	_ouvrir_le_tour_de(choisie)
+
+
+## ⭐⭐ CE CLIC DÉSIGNE-T-IL QUELQU'UN À QUI PASSER LA MAIN ? C'est la porte de la fenêtre de choix, et elle est
+## volontairement stricte : il faut un clic SUR un allié vivant du même camp, différent de l'actif, dont le tour n'est
+## pas encore passé — et RIEN de fait dans le tour en cours (aucune action, aucun pas).
+##
+## ⚠️⚠️ C'EST ELLE QUI GARDE LE RESTE DU PLATEAU VIVANT : tout ce qui n'est pas un allié à qui passer la main
+## (une case bleue, une cible rouge, une case vide) continue donc sa route normale, et le joueur peut jouer son tour
+## normalement pendant que la fenêtre est ouverte.
+func _un_allie_a_qui_passer_la_main(position_ecran: Vector2) -> bool:
+	if action_prise or deplacement_depense > 0:
+		return false
+	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
+	if not (vise is FicheEntite):
+		return false
+	var candidat := vise as FicheEntite
+	if candidat == unite_active or not candidat.est_vivant():
+		return false
+	if not _est_commande_par_le_joueur(candidat):
+		return false
+	if unite_active != null and plateau.camp_de(candidat) != plateau.camp_de(unite_active):
+		return false
+	# ⚠️ Son tour doit être DEVANT nous dans l'ordre : ce qui est derrière a déjà joué ce tour-ci.
+	return ordre.find(candidat) >= index_du_tour
 
 
 ## ⭐⭐⭐ OUVRIR LE TOUR D'UNE UNITÉ, EN UN SEUL ENDROIT (21 déc. 2026) : c'est ce que font `_commencer_le_tour` pour
@@ -1658,6 +1698,8 @@ func _choisir_l_unite_qui_agit(position_ecran: Vector2) -> void:
 ## c'est justement le tour, la chose qui ne doit pas diverger entre deux chemins.
 func _ouvrir_le_tour_de(unite: FicheEntite) -> void:
 	unite_active = unite
+	# ⚠️ LE TOUR EST OUVERT À PARTIR D'ICI, et c'est ça que les boutons lisent (voir `unite_ouverte`).
+	unite_ouverte = true
 	label_tour.text = "Au tour de %s" % unite.nom
 	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 	# ⭐⭐⭐ CE QUI SE PASSE AVANT QUE LA MAIN S'OUVRE (16 déc. 2026) : les états du combattant, puis sa main.
@@ -1759,8 +1801,8 @@ func _ouvrir_la_main() -> void:
 	# forcément la zone ÉTEINTE — sinon le premier clic venu ferait encore avancer le personnage.
 	deplacement_depense = 0
 	deplacement_arme = false
-	# ⚠️ Le tour s'ouvre pour de bon : on n'est plus en train de demander qui agit (voir `_commencer_le_tour`).
-	en_attente_du_choix = false
+	# ⚠️⚠️ LA FENÊTRE DE CHOIX SURVIT À L'OUVERTURE DU TOUR (21 déc. 2026) : c'est ce qui permet de CHANGER D'AVIS tant
+	# que rien n'est fait — elle ne se ferme que sur une action ou un pas (voir `_un_allie_a_qui_passer_la_main`).
 	action_prise = false
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
@@ -1807,10 +1849,12 @@ func _tour_suivant() -> void:
 
 
 func _on_fin_de_tour() -> void:
-	# ⚠️⚠️ ET ON NE PASSE PAS LA MAIN PENDANT LE CHOIX DE L'UNITÉ (21 déc. 2026) : le tour n'est pas ouvert, donc
-	# « fin de tour » n'a rien à terminer — le bouton est déjà éteint, et ce garde tient la règle même si on l'appelle
-	# autrement (un essai, un raccourci ajouté demain).
-	if en_attente_du_choix:
+	# ⚠️⚠️ ET ON NE PASSE PAS LA MAIN TANT QU'AUCUN TOUR N'EST OUVERT (21 déc. 2026) : dans un mode sans initiative, la
+	# main attend que le joueur ait désigné son unité — il n'y a donc rien à terminer. Le bouton est déjà éteint, et ce
+	# garde tient la règle même si on l'appelle autrement (un essai, un raccourci ajouté demain).
+	# ⚠️ C'est `unite_ouverte` qui répond, et NON la fenêtre de choix : une fois l'unité désignée, la fenêtre reste
+	# ouverte pour laisser changer d'avis, et « Fin du tour » doit évidemment marcher à ce moment-là.
+	if not unite_ouverte:
 		return
 	# ⚠️ « FIN DU TOUR » N'APPARTIENT QU'À QUI COMMANDE (21 déc. 2026) : un allié invoqué joué par l'IA n'a pas de
 	# bouton, et l'IA rend la main d'elle-même — c'est `_est_commande_par_le_joueur` qui répond, comme pour la main.
@@ -1856,6 +1900,10 @@ func _on_se_deplacer() -> void:
 ## MONSTRE (voir `_montrer_ce_qu_il_peut_faire`) et la FIN DU COMBAT (voir `_verifier_la_fin`).
 func _depenser_l_action() -> void:
 	action_prise = true
+	# ⭐⭐⭐ L'ACTION FERME LA FENÊTRE DE CHOIX (21 déc. 2026) : c'est le moment où « l'action a commencé », les mots de
+	# l'auteur — on ne passe donc plus la main à un autre, et le tour appartient à celle qui vient d'agir.
+	# ⚠️ Le tour, lui, RESTE ouvert : c'est ce qui laisse finir son déplacement après avoir agi.
+	en_attente_du_choix = false
 	cibles_possibles = []
 	# ⭐ Le pouvoir choisi s'oublie avec l'action : il a servi, ou il n'a plus rien à faire de ce tour.
 	pouvoir_choisi = {}
@@ -1876,10 +1924,10 @@ func _mettre_les_boutons_a_jour() -> void:
 		not combat_fini
 		and not mouvement_en_cours
 		and not action_prise
-		# ⚠️⚠️ ET RIEN NE S'ALLUME PENDANT LE CHOIX DE L'UNITÉ (21 déc. 2026) : le tour n'est pas encore ouvert, donc
-		# aucune action n'a de sens — et un bouton vivant pendant qu'on demande « qui agit ? » se lirait comme une
-		# invitation à agir avec quelqu'un qui n'a pas été désigné.
-		and not en_attente_du_choix
+		# ⚠️⚠️ ET RIEN NE S'ALLUME TANT QUE LE TOUR N'EST PAS OUVERT (21 déc. 2026) : dans un mode sans initiative, le
+		# tour attend que le joueur ait DÉSIGNÉ son unité — et un bouton vivant pendant qu'on demande « qui agit ? » se
+		# lirait comme une invitation à agir avec quelqu'un qui n'a pas été désigné.
+		and unite_ouverte
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
@@ -1891,7 +1939,7 @@ func _mettre_les_boutons_a_jour() -> void:
 	var peut_passer := (
 		not combat_fini
 		and not mouvement_en_cours
-		and not en_attente_du_choix
+		and unite_ouverte
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
@@ -4760,6 +4808,11 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 ## déploiement — des nœuds d'ÉDITION. Les peindre ici ferait apparaître chaque ennemi deux fois, et une zone bleue que
 ## personne n'a demandée. Les tuiles, elles, sont exactement ce qu'il a peint.
 ##
+## ⚠️⚠️ ELLE SE BÂTIT HORS DE L'ARBRE, ET C'EST LA CONDITION DE SON SUCCÈS : elle est appelée AVANT `add_child(carte)`
+## (voir `_construire_l_ecran`). Godot refuse un `add_child` sur un nœud qui se met en place — mesuré : le premier
+## calque passait, les suivants non, et la carte se serait affichée AMPUTÉE sans rien dire. En différé, le défaut
+## disparaissait mais la carte arrivait une image plus tard ; hors de l'arbre, tout descend d'un coup, sans piège.
+##
 ## ⚠️ L'ÉCHELLE ET LE DÉCALAGE SONT CEUX DU PONT (voir `CarteStrategique`) : les cases du plateau sont plus grandes que
 ## celles de la carte, et les cases de la mission sont ramenées à l'origine du plateau. Le dessin suit les deux — sans
 ## quoi il s'afficherait à côté de la bataille qu'il représente.
@@ -5080,18 +5133,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				else GameConstants.PIXELS_PAR_CASE
 			_placer_la_carte()
 			return
-	# ⭐⭐⭐ LE CLIC QUI DÉSIGNE L'UNITÉ QUI AGIT (21 déc. 2026) : il passe AVANT tout le reste de la main, parce qu'il
-	# n'y a pas encore de main — on ne clique ni une case bleue ni une cible pendant qu'on demande « qui agit ? », on
-	# désigne quelqu'un. ⚠️ La molette, la touche R et le clic droit sont déjà passés : on peut donc FAIRE DÉFILER le
-	# plateau et ouvrir une fiche en choisissant, ce qui est exactement ce dont on a besoin pour se décider sur une
-	# grande carte.
-	if en_attente_du_choix:
-		if event is InputEventMouseButton:
-			var choix := event as InputEventMouseButton
-			if choix.pressed and choix.button_index == MOUSE_BUTTON_LEFT:
-				_choisir_l_unite_qui_agit(choix.position)
-				return
-		return
+	# ⭐⭐⭐ LE CLIC QUI DÉSIGNE UNE AUTRE UNITÉ (21 déc. 2026) : il passe avant le reste de la main quand il tombe SUR un
+	# allié à qui l'on peut passer la main — et SEULEMENT là. Tout le reste du plateau (une case bleue, une cible rouge)
+	# continue sa route normale : le joueur peut donc jouer son tour ET changer d'avis.
+	#
+	# ⚠️⚠️ ET RIEN PENDANT QU'UN MESSAGE ATTEND : l'attente est prise dans `_input`, qui ne marque rien comme traité —
+	# ce clic-là arriverait donc ici et ferait passer la main au lieu de fermer la phrase. C'est le défaut que l'auteur
+	# a rencontré avec le déplacement, et il ne revient pas par cette porte-ci.
+	if en_attente_du_choix and not en_attente_validation and event is InputEventMouseButton:
+		var choix := event as InputEventMouseButton
+		if choix.pressed and choix.button_index == MOUSE_BUTTON_LEFT \
+				and _un_allie_a_qui_passer_la_main(choix.position):
+			_choisir_l_unite_qui_agit(choix.position)
+			return
 	# ⭐⭐⭐ LA SOURIS NE COMMANDE QUE CE QUE LE JOUEUR COMMANDE (21 déc. 2026) : un héros, et un allié invoqué quand
 	# la constante du projet le lui donne (voir `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA` et
 	# `_est_commande_par_le_joueur`). Un monstre — et un allié que l'IA mène — ne se clique pas : son tour se joue
@@ -5226,6 +5280,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		positions_atteignables = plateau.cases_accessibles(
 			plateau.origine_de(unite_active), reste, [] as Array[Vector2i], unite_active
 		)
+		# ⭐⭐⭐ ET LE PREMIER PAS FERME LA FENÊTRE DE CHOIX (21 déc. 2026) : « une fois qu'on commence, on ne choisit le
+		# suivant que quand fin de tour est cliquée » — se déplacer est un commencement, au même titre qu'une action.
+		# ⚠️ Le tour, lui, ne se ferme pas : il reste du déplacement à faire, et c'est la règle de cet écran.
+		en_attente_du_choix = false
 		# ⚠️ LES BOUTONS SUIVENT (21 déc. 2026) : quand la dernière case vient d'être parcourue, « Se déplacer » doit
 		# s'éteindre tout seul — un bouton allumé qui ne trouverait plus une seule case serait une promesse en l'air.
 		_mettre_les_boutons_a_jour()
