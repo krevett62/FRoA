@@ -712,26 +712,30 @@ static func get_race(id: GameConstants.Races) -> DefinitionRace:
 ## (« CHAZ ») au lieu d'une phrase inventée.
 static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
-	if def_classe != null and not def_classe.nom.strip_edges().is_empty():
+	# ⭐⭐⭐ LA RESSOURCE QUI EXISTE DÉCIDE, MÊME QUAND ELLE NE DIT RIEN (21 déc. 2026, demande de l'auteur : « si une
+	# race n'a pas de nom dans son champ c'est possible de laisser l'affichage vide sur la fiche plutôt que l'ID […]
+	# si je décide qu'elle a de l'importance plus tard afficher le nom ne demandera aucune modif juste renseigner le
+	# champ dans le tres ! »).
+	# ⚠️⚠️ DONC UNE RESSOURCE SANS NOM REND UNE CHAÎNE VIDE, jamais l'identifiant : un nom vide est un état
+	# PARFAITEMENT LÉGITIME (la race « générique » du SRPG, qui n'influence rien aujourd'hui), et c'est la DONNÉE qui
+	# parle. L'identifiant ne reste que le dernier recours d'une ressource qui N'EXISTE PAS — un vrai défaut de
+	# données, et celui-là on le signale.
+	# ⭐ Le jour où l'auteur remplit le champ dans son .tres, le nom s'affiche : il n'y a RIEN à changer ici.
+	if def_classe != null:
 		return def_classe.nom.strip_edges()
-	# ⚠️⚠️ UNE RESSOURCE QUI EXISTE N'EST PAS UNE RESSOURCE ABSENTE (correctif du 21 déc. 2026, retour de l'auteur :
-	# « il y a bien une ressource pour FE_GENERIC juste elle n'a pas de nom (mais elle a bien un id) »). Le message
-	# parlait d'absence alors que le fichier était là : un nom vide est un état parfaitement légitime, on affiche donc
-	# l'identifiant SANS RIEN SIGNALER. ⭐ C'est la règle du projet : un rouge de données doit dire la VÉRITÉ, sinon il
-	# apprend à ignorer les rouges.
-	if def_classe == null:
-		_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
+	_signaler_la_definition_absente("classe", identifiant_de_classe(id_classe), dossier_du_jeu_classes)
 	return identifiant_de_classe(id_classe)
 
 
 static func nom_de_race(id_race: GameConstants.Races) -> String:
 	var def_race := get_race(id_race)
-	if def_race != null and not def_race.nom.strip_edges().is_empty():
+	# ⭐⭐⭐ MÊME RÈGLE QUE POUR LES CLASSES, juste au-dessus (21 déc. 2026) : la ressource qui EXISTE décide, même
+	# quand elle ne dit rien — sa race « générique » du SRPG porte un identifiant et pas de nom, et la fiche n'a donc
+	# rien à écrire. Un nom vide n'est pas un défaut de données, c'est une donnée.
+	# ⚠️ L'identifiant ne reste que pour une ressource ABSENTE, et là seulement on signale.
+	if def_race != null:
 		return def_race.nom.strip_edges()
-	# ⚠️ Même distinction que pour les classes, juste au-dessus : sans RESSOURCE on signale, avec une ressource sans nom
-	# on se tait. C'était le rouge de FE_GENERIC, dont la ressource existe bel et bien.
-	if def_race == null:
-		_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
+	_signaler_la_definition_absente("race", identifiant_de_race(id_race), dossier_du_jeu_races)
 	return identifiant_de_race(id_race)
 
 

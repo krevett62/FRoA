@@ -690,9 +690,22 @@ func _texte_onglet_caracteristiques() -> String:
 	# « ça doit DEGAGER ! On utilise une ressource et point »). ⚠️ C'était ICI que le code parlait à la place de la
 	# donnée : la ligne affichait « Chaz (chasseur force) » — le nom écrit en dur dans constants.gd — pendant que la
 	# ressource de la classe disait « Protecteur ». L'auteur changeait sa donnée et ne voyait rien bouger.
-	lignes.append("%s %s" % [
-		DefinitionsPersonnage.nom_de_classe(p.classe), DefinitionsPersonnage.nom_de_race(p.race)
-	])
+	# ⭐⭐⭐ ET UN NOM QUI SE TAIT NE S'ÉCRIT PAS (21 déc. 2026, demande de l'auteur : « si une race n'a pas de nom dans
+	# son champ c'est possible de laisser l'affichage vide sur la fiche plutôt que l'ID […] j'ai laissé le nom vide
+	# dans la définition du coup mais cela affiche l'ID en repli je suppose »).
+	# ⚠️⚠️ C'EST LE CATALOGUE QUI DÉCIDE (`DefinitionsPersonnage.nom_de_race` / `.nom_de_classe` : une ressource sans
+	# nom rend une chaîne vide), et la fiche se contente de NE PAS ÉCRIRE ce qui est vide : ni identifiant de repli, ni
+	# espace en trop. Si les deux se taisent — une créature sans classe et sans nom de race — la ligne disparaît
+	# plutôt que de laisser une ligne blanche.
+	var identite := PackedStringArray()
+	var nom_de_la_classe := DefinitionsPersonnage.nom_de_classe(p.classe)
+	if not nom_de_la_classe.is_empty():
+		identite.append(nom_de_la_classe)
+	var nom_de_la_race := DefinitionsPersonnage.nom_de_race(p.race)
+	if not nom_de_la_race.is_empty():
+		identite.append(nom_de_la_race)
+	if not identite.is_empty():
+		lignes.append(" ".join(identite))
 	lignes.append("Niveau %d" % p.level)
 	# L'XP : le total ACQUIS, puis le palier du niveau suivant — une XP TOTALE, pas un reste
 	# (le classeur donne « XP totale nécessaire pour ÊTRE à ce niveau » : 300/900 se lit donc

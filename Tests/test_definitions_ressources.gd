@@ -448,3 +448,72 @@ func test_le_repli_du_code_sert_les_classes_qu_aucun_dossier_ne_fournit() -> voi
 	)
 
 	_fin("Le repli du code sert les classes qu'aucun dossier ne fournit")
+
+
+## ⭐⭐⭐ UNE DÉFINITION QUI EXISTE SANS NOM SE TAIT (21 déc. 2026, demande de l'auteur : « si une race n'a pas de nom
+## dans son champ c'est possible de laisser l'affichage vide sur la fiche plutôt que l'ID […] j'ai laissé le nom vide
+## dans la définition du coup mais cela affiche l'ID en repli je suppose »).
+##
+## ⚠️⚠️ CE QUI EST ÉPROUVÉ, ET LES DEUX MOITIÉS COMPTENT : une ressource qui EXISTE et ne dit rien rend une chaîne
+## VIDE — ni son identifiant, ni un espace —, et la MÊME ressource, dès qu'on remplit son champ, se nomme aussitôt.
+## Sans la seconde moitié, la première serait vraie par accident : une porte qui ne répondrait jamais rien passerait
+## le premier essai sans rien prouver.
+##
+## ⚠️ L'essai MONTE ses deux ressources : il n'emprunte ni nom ni identifiant au catalogue de l'auteur, et le champ
+## qu'il remplit est le sien. Il ne dépend donc pas de ce que ses .tres portent aujourd'hui.
+func test_une_definition_sans_nom_se_tait() -> void:
+	_debut("Une définition sans nom se tait, au lieu de montrer son identifiant")
+
+	_nettoyer()
+	_ecrire_classe(GameConstants.Classes.GUERRIER, "", "1d1", "classe_sans_nom")
+	_ecrire_race(GameConstants.Races.ELFE, "", "race_sans_nom")
+	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
+	DefinitionsPersonnage.recharger()
+
+	# ⚠️ LA RESSOURCE EXISTE — c'est la condition de tout l'essai, et c'est elle qui distingue « sans nom » de
+	# « absente » (l'absence, elle, garde son identifiant et son signalement).
+	_verifier(
+		DefinitionsPersonnage.get_classe(GameConstants.Classes.GUERRIER) != null,
+		"La classe d'essai existe bien dans le dossier d'essai"
+	)
+	_verifier(
+		DefinitionsPersonnage.get_race(GameConstants.Races.ELFE) != null,
+		"La race d'essai existe bien dans le dossier d'essai"
+	)
+
+	_egal(
+		DefinitionsPersonnage.nom_de_classe(GameConstants.Classes.GUERRIER), "",
+		"Une classe qui EXISTE sans nom ne montre RIEN (ni son identifiant, ni un mot inventé)"
+	)
+	_egal(
+		DefinitionsPersonnage.nom_de_race(GameConstants.Races.ELFE), "",
+		"Une race qui EXISTE sans nom ne montre RIEN non plus"
+	)
+
+	# ⭐⭐⭐ LA SECONDE MOITIÉ — LA MÊME DÉFINITION, NOMMÉE : c'est la promesse faite à l'auteur (« afficher le nom ne
+	# demandera aucune modif juste renseigner le champ dans le tres »), et la preuve que le silence venait du CHAMP et
+	# de rien d'autre.
+	var nom_de_la_classe := "Protecteur de l'essai"
+	var nom_de_la_race := "Elfe de l'essai"
+	_ecrire_classe(GameConstants.Classes.GUERRIER, nom_de_la_classe, "1d1", "classe_sans_nom")
+	_ecrire_race(GameConstants.Races.ELFE, nom_de_la_race, "race_sans_nom")
+	DefinitionsPersonnage.recharger()
+
+	_egal(
+		DefinitionsPersonnage.nom_de_classe(GameConstants.Classes.GUERRIER), nom_de_la_classe,
+		"Le champ rempli dans la ressource suffit : le nom s'affiche, sans une ligne de code de plus"
+	)
+	_egal(
+		DefinitionsPersonnage.nom_de_race(GameConstants.Races.ELFE), nom_de_la_race,
+		"…et pour la race aussi"
+	)
+
+	# ⚠️ ON REND SES DOSSIERS AU CATALOGUE ET ON EFFACE LES NÔTRES, comme le fait le test du drapeau : le dossier
+	# d'essai commun appartient aux autres essais, et un fichier laissé là-dedans écrase leur définition.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
+	_effacer_le_dossier(DOSSIER_ESSAI)
+	_effacer_le_dossier(DOSSIER_ESSAI_RACES)
+
+	_fin("Une définition sans nom se tait, au lieu de montrer son identifiant")
