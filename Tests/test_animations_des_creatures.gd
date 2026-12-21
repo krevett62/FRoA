@@ -52,6 +52,75 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 ## UNE SÉRIE DE L'ESSAI : les clips demandés, une image unie de `cote` pixels chacun.
 ## ⚠️⚠️ UN `SpriteFrames` NEUF PORTE DÉJÀ UNE ANIMATION « default » VIDE (voir Tests/test_vitesse_des_effets.gd) :
 ## on la retire, sinon « la première animation de la série » serait la sienne et le test mentirait.
+## ⭐⭐⭐ LA DIRECTION DE LA MARCHE (21 déc. 2026, légende MAP de l'auteur : « ligne 2 = déplacement vers la droite
+## (en mode flip H : vers la gauche), ligne 3 = vers le haut, ligne 4 = vers le bas »).
+##
+## ⚠️⚠️ UNE DIRECTION N'EST PAS UNE VARIANTE, ET C'EST TOUT L'OBJET DE CET ESSAI : la règle tire les variantes AU
+## HASARD, ce qui est excellent pour des coups différents — mais ferait monter une créature en jouant sa marche du
+## bas une fois sur deux. La direction se DEMANDE, et elle passe avant le nom de base.
+func test_la_marche_connait_sa_direction() -> void:
+	_debut("la marche connaît sa direction, et la gauche est la droite retournée")
+	var quatre := _une_serie([&"idle", &"walk_droite", &"walk_haut", &"walk_bas"])
+	var dir := AnimationsDeCreature.Direction
+
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"walk", null, dir.DROITE), &"walk_droite",
+		"vers la droite : la marche de droite"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"walk", null, dir.HAUT), &"walk_haut",
+		"vers le haut : la sienne, et pas celle du bas"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"walk", null, dir.BAS), &"walk_bas",
+		"vers le bas : la sienne"
+	)
+	# ⭐⭐ LA GAUCHE EST LA DROITE RETOURNÉE : aucune planche FE ne la dessine, c'est donc le même clip, et c'est le
+	# MIROIR qui fait la différence (voir `orienter`).
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"walk", null, dir.GAUCHE), &"walk_droite",
+		"vers la gauche : le dessin de droite, retourné par le miroir"
+	)
+	_verifier(not quatre.has_animation(&"walk"), "l'essai n'a même pas de marche sans direction")
+
+	# ⚠️⚠️ SANS DIRECTION, RIEN NE CHANGE : une série à une seule marche (le cas du 17 déc.) répond comme avant, et
+	# une série sans marche directionnelle se rabat sur la sienne plutôt que de ne rien jouer.
+	var simple := _une_serie([&"idle", &"walk"])
+	_egal(AnimationsDeCreature.nom_de(simple, &"walk"), &"walk", "sans direction, la marche de base répond")
+	_egal(
+		AnimationsDeCreature.nom_de(simple, &"walk", null, dir.HAUT), &"walk",
+		"…et une série sans marche directionnelle retombe sur elle"
+	)
+
+	# ⭐⭐ LE MIROIR : la gauche retourne le dessin, les trois autres le remettent d'aplomb.
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = quatre
+	AnimationsDeCreature.orienter(sprite, dir.GAUCHE)
+	_egal(sprite.flip_h, true, "aller à gauche retourne le dessin")
+	AnimationsDeCreature.orienter(sprite, dir.HAUT)
+	_egal(sprite.flip_h, false, "…monter le remet d'aplomb")
+	AnimationsDeCreature.orienter(sprite, dir.DROITE)
+	_egal(sprite.flip_h, false, "…et aller à droite aussi")
+	AnimationsDeCreature.orienter(sprite, dir.AUCUNE)
+	_egal(sprite.flip_h, false, "…et une direction absente ne touche à rien")
+	sprite.free()
+
+	# ⭐⭐⭐ LA TRADUCTION D'UN PAS : +x = droite, +y = bas — la convention de toutes les grilles du projet.
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(4, 3)), dir.DROITE, "+1 en x, c'est la droite"
+	)
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(2, 3)), dir.GAUCHE, "−1 en x, c'est la gauche"
+	)
+	_egal(AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(3, 2)), dir.HAUT, "−1 en y, c'est le haut")
+	_egal(AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(3, 4)), dir.BAS, "+1 en y, c'est le bas")
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(3, 3)), dir.AUCUNE,
+		"un pas sur place ne dit aucune direction"
+	)
+	_fin("la marche connaît sa direction, et la gauche est la droite retournée")
+
+
 func _une_serie(clips: Array[StringName], cote: int = 32) -> SpriteFrames:
 	var serie := SpriteFrames.new()
 	serie.remove_animation(&"default")

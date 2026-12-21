@@ -45,6 +45,26 @@ const FAMILLES: Dictionary = {
 ## L'ÉTAT OÙ UNE CRÉATURE REVIENT D'ELLE-MÊME : ce que les deux écrans rejouent quand un geste est terminé.
 const REPOS: StringName = &"idle"
 
+## ⭐⭐⭐ LES QUATRE DIRECTIONS DE LA MARCHE (21 déc. 2026, légende de l'auteur pour sa colonne MAP : « ligne 2 =
+## déplacement vers la droite (en mode flip H : vers la gauche), ligne 3 = vers le haut, ligne 4 = vers le bas »).
+##
+## ⚠️⚠️ UNE DIRECTION N'EST PAS UNE VARIANTE, ET C'EST TOUT L'INTÉRÊT DE CE BLOC : la règle tire les variantes AU
+## HASARD (`attack1`, `attack2`…), ce qui est excellent pour des coups différents — mais une créature qui monte doit
+## montrer son dos, pas tirer à la courte paille entre le haut et le bas. La direction se DEMANDE donc, et elle passe
+## AVANT le nom de base : `walk_haut` gagne sur `walk`.
+##
+## ⭐ `GAUCHE` N'EST PAS DESSINÉE DANS UNE PLANCHE FE : c'est `DROITE` MIROIR (voir `orienter`), et c'est la règle
+## qui le dit — pas chaque écran pour soi.
+enum Direction { AUCUNE, DROITE, GAUCHE, HAUT, BAS }
+
+## LE MOT DE CHAQUE DIRECTION DANS UN NOM DE CLIP : `walk_droite`, `marche_haut`… ⭐ Les DEUX LANGUES sont acceptées,
+## comme partout dans ce fichier (voir `FAMILLES`) : l'auteur écrit en français, l'écran demande en anglais.
+const MOTS_DE_DIRECTION: Dictionary = {
+	Direction.DROITE: [&"droite", &"right"],
+	Direction.HAUT: [&"haut", &"up"],
+	Direction.BAS: [&"bas", &"down"],
+}
+
 ## LES ÉTATS QUI RETOMBENT AU REPOS une fois leur clip fini — un coup porté, un coup encaissé, un sort lancé : la
 ## créature ne reste pas figée dans sa posture. ⭐ `die` n'en est PAS (un mort reste tombé), et `walk` non plus (c'est
 ## la fin du trajet qui le ramène au repos, pas la fin du clip).
@@ -97,7 +117,14 @@ static func image_courante(sprite: Node2D) -> Texture2D:
 ##
 ## Rend `&""` quand il n'y a rien à jouer (série nulle ou vide) — et l'appelant laisse alors son image tranquille.
 ## ⚠️ `rng` n'existe que pour rendre un tirage REPRODUCTIBLE dans un test : en jeu, on ne le passe pas.
-static func nom_de(serie: SpriteFrames, etat: StringName, rng: RandomNumberGenerator = null) -> StringName:
+##
+## ⭐⭐ `direction` NON PLUS N'EST PAS OBLIGATOIRE, ET ELLE EST EN FIN DE LISTE EXPRÈS (21 déc. 2026) : tout ce qui
+## appelait cette porte avant les directions continue de l'appeler de la même façon, et une série sans `walk_haut`
+## se rabat sur `walk` — un jeu sans planches directionnelles ne perd donc rien.
+static func nom_de(
+	serie: SpriteFrames, etat: StringName, rng: RandomNumberGenerator = null,
+	direction: int = Direction.AUCUNE
+) -> StringName:
 	if serie == null:
 		return &""
 	# ⚠️⚠️ UNE ANIMATION SANS AUCUNE IMAGE NE COMPTE PAS — et il y en a TOUJOURS une : un `SpriteFrames` neuf
@@ -110,7 +137,7 @@ static func nom_de(serie: SpriteFrames, etat: StringName, rng: RandomNumberGener
 	if noms.is_empty():
 		return &""
 
-	var souhaits: Array = _souhaits_de(etat)
+	var souhaits: Array = _souhaits_de(etat, direction)
 	# 1. LE NOM DE BASE (et ses synonymes), au mot près.
 	for souhait in souhaits:
 		if noms.has(String(souhait)):
@@ -147,11 +174,52 @@ static func nom_de(serie: SpriteFrames, etat: StringName, rng: RandomNumberGener
 ##
 ## ⚠️⚠️ SANS CETTE TABLE, DEMANDER « repos » OU « marche » NE TROUVAIT RIEN : le moteur retombait alors sur la
 ## première animation de la série, c'est-à-dire sur n'importe quoi (mesuré : la marche arrière pour un `die`).
-static func _souhaits_de(etat: StringName) -> Array:
+static func _souhaits_de(etat: StringName, direction: int = Direction.AUCUNE) -> Array:
+	var souhaits: Array = []
 	for famille in FAMILLES:
 		if (FAMILLES[famille] as Array).has(etat):
-			return FAMILLES[famille]
-	return [etat]
+			souhaits = FAMILLES[famille]
+			break
+	if souhaits.is_empty():
+		souhaits = [etat]
+	# ⚠️⚠️ LA DIRECTION PASSE EN PREMIER, ET ELLE PASSE MÊME AVANT LE NOM DE BASE : `walk_droite` gagne sur `walk`,
+	# sinon une planche qui dessine les quatre sens ne montrerait jamais que le premier venu. Et `GAUCHE` se demande
+	# comme `DROITE` — c'est le même dessin, retourné (voir `orienter`).
+	if direction == Direction.AUCUNE:
+		return souhaits
+	var vise: int = Direction.DROITE if direction == Direction.GAUCHE else direction
+	if not MOTS_DE_DIRECTION.has(vise):
+		return souhaits
+	var diriges: Array = []
+	for mot in MOTS_DE_DIRECTION[vise]:
+		for souhait in souhaits:
+			diriges.append(StringName("%s_%s" % [souhait, mot]))
+	return diriges + souhaits
+
+
+## ⭐⭐⭐ TOURNER UNE CRÉATURE SELON SA DIRECTION (21 déc. 2026) : `GAUCHE` est `DROITE` MIROIR, parce qu'une planche
+## FE ne dessine qu'un côté — et c'est une RÈGLE, pas un détail d'écran : les deux écrans la suivent donc sans se
+## concerter. `AUCUNE`, `HAUT` et `BAS` remettent le miroir à zéro (une créature de dos n'est pas retournée).
+static func orienter(sprite: AnimatedSprite2D, direction: int) -> void:
+	if sprite == null or direction == Direction.AUCUNE:
+		return
+	sprite.flip_h = direction == Direction.GAUCHE
+
+
+## ⭐⭐⭐ LA DIRECTION D'UN PAS SUR UNE GRILLE (21 déc. 2026) : `Vector2i` veut dire « +x = droite, +y = bas » sur le
+## plateau comme dans toute grille de ce projet, donc la traduction est directe. ⚠️ Un pas qui ne bouge pas, ou qui
+## part en diagonale, ne dit RIEN (`AUCUNE`) : mieux vaut la démarche de base qu'une direction inventée.
+static func direction_du_pas(depuis: Vector2i, vers: Vector2i) -> int:
+	var pas := vers - depuis
+	if pas == Vector2i.RIGHT:
+		return Direction.DROITE
+	if pas == Vector2i.LEFT:
+		return Direction.GAUCHE
+	if pas == Vector2i.UP:
+		return Direction.HAUT
+	if pas == Vector2i.DOWN:
+		return Direction.BAS
+	return Direction.AUCUNE
 
 
 ## ⭐⭐ METTRE UN NŒUD DANS CET ÉTAT, et dire si on l'a fait. Rend `false` quand il n'y a rien à jouer (série absente,
@@ -160,12 +228,18 @@ static func _souhaits_de(etat: StringName) -> Array:
 ## ⚠️⚠️ UNE ANIMATION DÉJÀ EN COURS N'EST PAS RELANCÉE : c'est ce qui permet d'encaisser deux coups de suite sans
 ## que le clip de douleur reparte de zéro, et de reposer `idle` à chaque rafraîchissement sans que la créature
 ## sursaute. C'est l'appelant qui décide du CHANGEMENT d'état ; ici, on ne fait que le tenir.
-static func jouer_sur(sprite: AnimatedSprite2D, etat: StringName, rng: RandomNumberGenerator = null) -> bool:
+static func jouer_sur(
+	sprite: AnimatedSprite2D, etat: StringName, rng: RandomNumberGenerator = null,
+	direction: int = Direction.AUCUNE
+) -> bool:
 	if sprite == null or sprite.sprite_frames == null:
 		return false
-	var nom := nom_de(sprite.sprite_frames, etat, rng)
+	var nom := nom_de(sprite.sprite_frames, etat, rng, direction)
 	if nom == &"":
 		return false
+	# ⭐⭐ ET LE MIROIR AVEC LE CLIP (21 déc. 2026) : demander la gauche à une planche qui ne dessine que la droite,
+	# c'est demander le même dessin RETOURNÉ — les deux vont donc ensemble, ici, une fois pour les deux écrans.
+	orienter(sprite, direction)
 	if sprite.animation == nom and sprite.is_playing():
 		return false
 	sprite.play(nom)

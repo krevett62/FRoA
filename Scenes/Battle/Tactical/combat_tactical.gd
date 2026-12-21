@@ -1357,11 +1357,17 @@ func _creer_les_images() -> void:
 ## ⚠️ Même état déjà en cours : on le NOTE quand même (c'est lui qui décide de la retombée au repos, voir
 ## `_sur_animation_terminee`), mais on ne relance pas le clip — deux coups encaissés coup sur coup ne font pas
 ## repartir la douleur de zéro.
-func _animer(combattant: FicheEntite, etat: StringName) -> void:
+## ⭐⭐ `direction` EST EN FIN DE LISTE EXPRÈS (21 déc. 2026) : tout ce qui animait un état sans se soucier du sens
+## continue de l'appeler de la même façon. ⭐⭐ Le MIROIR est posé par la règle (`AnimationsDeCreature.orienter`),
+## pas ici : la gauche est la droite retournée, et les deux écrans le doivent pareil.
+func _animer(
+	combattant: FicheEntite, etat: StringName,
+	direction: int = AnimationsDeCreature.Direction.AUCUNE
+) -> void:
 	if not sprites.has(combattant) or not (sprites[combattant] is AnimatedSprite2D):
 		return
 	var anime := sprites[combattant] as AnimatedSprite2D
-	var changee := AnimationsDeCreature.jouer_sur(anime, etat)
+	var changee := AnimationsDeCreature.jouer_sur(anime, etat, null, direction)
 	etats_animes[combattant] = etat
 	if changee:
 		_ajuster_l_echelle(combattant)
@@ -3743,7 +3749,11 @@ func _deplacer_l_image(combattant: FicheEntite) -> void:
 	# ⭐⭐ LA MARCHE SE VOIT (17 déc. 2026) : la créature joue son clip de marche pendant le trajet, et c'est la fin
 	# du trajet — pas la fin du clip — qui la ramène au repos (voir `_on_mouvement_termine`).
 	_creature_en_mouvement = combattant
-	_animer(combattant, &"walk")
+	# ⭐⭐⭐ ET ELLE CONNAÎT SA DIRECTION (21 déc. 2026, légende MAP de l'auteur) : c'est le PREMIER PAS du trajet qui
+	# la donne, et la règle choisit alors `walk_haut`, `walk_bas` ou `walk_droite` — la gauche étant la droite
+	# retournée (voir `AnimationsDeCreature.orienter`). ⚠️ On ne recoupe PAS l'animation à chaque virage : un trajet en
+	# L garde sa démarche, ce qui est laid dans un jeu d'action et très bien sur une grille où l'on regarde la case.
+	_animer(combattant, &"walk", AnimationsDeCreature.direction_du_pas(dernier_chemin[0], dernier_chemin[1]))
 	var tween := create_tween()
 	for i in range(1, dernier_chemin.size()):
 		var etape: Vector2i = dernier_chemin[i]
