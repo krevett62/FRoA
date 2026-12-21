@@ -843,6 +843,9 @@ func _la_menace_survolee() -> Dictionary:
 	# ⭐⭐⭐ LA NAPPE JAUNE EST SA ZONE DE MENACE, et elle se calcule dans `_la_zone_de_menace_depuis` — la MÊME
 	# fonction que celle de l'unité active, pour qu'il n'existe qu'une règle de menace dans cet écran.
 	var jaune := _la_zone_de_menace_depuis(menace, vert.keys())
+	# ⭐⭐⭐ L'INFO-BULLE SUIT LE MÊME SURVOL QUE LES NAPPES (21 déc. 2026) : la créature qu'on regarde est celle dont
+	# on veut savoir ce qu'on lui fera — et c'est ici, à la fin de cette fonction, qu'on la connaît.
+	_accorder_l_info_de_survol(menace)
 	return {
 		"deplacement": vert.keys(),
 		"portee": jaune,
@@ -851,6 +854,33 @@ func _la_menace_survolee() -> Dictionary:
 		# incomplète — et c'est cette clé qui distinguera les nappes le jour où deux cohabiteront.
 		"qui": menace,
 	}
+
+
+## ⭐⭐⭐ L'INFO DU SURVOL (21 déc. 2026, demande de l'auteur : « en mode tactique ou stratégique, afficher une courte
+## info sur les chances de toucher — on a déjà le survol de la souris analysé sur les ennemis, un tooltip serait
+## suffisant, juste un calcul de to hit »).
+##
+## ⚠️⚠️ ELLE COMPLÈTE LES NAPPES AU LIEU DE LES DOUBLER : le dessin dit OÙ une créature peut frapper, elle dit CE
+## QUELLE A COMME CHANCES — et c'est l'unité ACTIVE qui vise, puisque c'est elle qui va frapper ce tour-ci.
+##
+## ⚠️ LE CHIFFRE VIENT DE LA PORTE UNIQUE (`ChancesDeToucher.pour`), donc des règles du combat en cours : les trois
+## systèmes répondent chacun à leur façon, et un système qui ne saurait pas répondre (-1) n'écrit RIEN — jamais un
+## pourcentage inventé. Le POUVOIR choisi est passé quand il y en a un : un sort ne se juge pas comme une épée.
+##
+## ⚠️ ON SE TAIT SUR LES SIENS : survoler un allié ne demande pas de le frapper, et une info-bulle qui le proposerait
+## serait au mieux du bruit.
+func _accorder_l_info_de_survol(menace: FicheEntite) -> void:
+	if menace == null or unite_active == null \
+			or _est_du_cote_des_heros(menace) == _est_du_cote_des_heros(unite_active):
+		tooltip_text = ""
+		return
+	var choisie: FicheCapacite = null
+	if pouvoir_choisi is Dictionary and pouvoir_choisi.get("capacite", null) is FicheCapacite:
+		choisie = pouvoir_choisi["capacite"]
+	var pourcentage: int = Chances.pour(regles, unite_active, menace, choisie)
+	tooltip_text = "" if pourcentage < 0 else "%s peut toucher %s : %d %% de chances" % [
+		unite_active.nom, menace.nom, pourcentage
+	]
 
 
 ## ⭐⭐⭐ LA ZONE DE MENACE DE N'IMPORTE QUELLE CRÉATURE, DEPUIS SES CASES D'ARRÊT : la couronne de sa plus grande
@@ -1364,6 +1394,10 @@ func _ajouter_etiquette_riche(parent: Node, taille: int, couleur: Color) -> Rich
 ## fenêtre aurait ses chiffres à lui, le jour où l'auteur la voudra).
 var fenetre_du_coup: bool = true
 var _fenetre_du_coup: PopupDuCoup = null
+
+## ⚠️ LA PORTE DES CHANCES DE TOUCHER, CHARGÉE PAR SON CHEMIN (21 déc. 2026) : elle sert l'info du survol, et le
+## chemin marche sans dépendre du balayage de l'éditeur (voir la même précaution pour la vignette du popup).
+const Chances := preload("res://Engine/regles/chances_de_toucher.gd")
 
 
 ## LE FOND DU COMBAT : celui du terrain s'il en déclare un, sinon celui du lieu, sinon la réserve générale.

@@ -1,0 +1,104 @@
+class_name ChancesDeToucher
+extends RefCounted
+
+## ⭐⭐⭐ LA CHANCE DE TOUCHER, EN POUR CENT, POUR TOUS LES SYSTÈMES (21 déc. 2026).
+##
+## Demande de l'auteur : « en mode tactique ou stratégique, afficher une courte info sur les chances de toucher, on a
+## déjà le survol de la souris analysé sur les ennemis, un tooltip serait suffisant — juste un calcul de to hit (dans
+## tous les systèmes il faudra te creuser un peu la tête haha) ». La voici, la porte unique de ce chiffre.
+##
+## ⭐⭐⭐ LES TROIS SYSTÈMES NE DISENT PAS LA MÊME CHOSE, ET C'EST NORMAL : chacun a sa façon de toucher, et cette
+## fonction ne l'invente jamais — elle LIT celle du système en cours :
+##
+##   • LE MODE STRATÉGIQUE (`ReglesStrategiques`) a ses propres pourcentages, écrits par l'auteur :
+##        70 + (2·Skill + Luck) − (2·Speed + Luck) + bonus de l'arme, borné 0..100.
+##     On les lui demande, tout simplement (`pourcentages_du_coup`, la porte du journal et de la fenêtre d'un coup).
+##
+##   • LE d100 (`ReglesD100`) touche quand `val = (Att − Déf + jet) × facteur >= seuil`, avec `jet` de 1 à 100 et un 1
+##     qui rate toujours. ⭐ Comme `jet` est UNIFORME, la bande de jets qui touchent se traduit en pourcentage sans
+##     approximation : c'est le nombre de jets gagnants sur `DICE_BASE` — et non une simulation.
+##
+##   • LE d20 (`ReglesD20`) touche quand `1d20 + bonus >= classe d'armure` : il gagne donc sur `21 − (CA − bonus)`
+##     valeurs du dé, sur 20.
+##
+## ⚠️⚠️ AUCUN DÉ N'EST LANCÉ ICI, ET C'EST LA MÊME RÈGLE QUE L'APERÇU D'UN COUP (voir `ApercuDuCoup`) : un affichage
+## qui tire des dés décale tous les jets qui suivent, et le joueur rejouerait sa partie autrement. Les seuils et les
+## formules qui peuvent porter des dés se lisent donc à leur MOYENNE (`DiceUtils.get_mean_value`).
+##
+## ⚠️ ELLE REND -1 QUAND ELLE NE SAIT PAS — un système qu'elle ne connaît pas, ou un coup qui ne dépend d'aucun dé :
+## l'écran n'écrit alors rien, jamais un chiffre inventé. C'est la convention du projet (voir
+## `ResultatAttaque.pourcentage_toucher`).
+##
+## ⭐⭐ CE QUI LA VÉRIFIE : `Tests/test_chances_de_toucher.gd` fait JOUER le combat des milliers de fois et compare le
+## taux réel à ce qu'elle annonce. C'est la seule preuve qui vaille pour un pourcentage — et c'est ainsi qu'un
+## changement de règle se verra tout de suite.
+
+
+## La chance de toucher d'un coup, en pour cent (0 à 100), ou -1 quand le système n'en dit rien.
+##
+## ⚠️ `capacite` EST LE POUVOIR QUI FRAPPE, quand c'en est un : il change la façon dont un coup se juge (un sort se
+## juge sur Magie contre Résistance, pas sur Skill contre Speed — voir `ReglesStrategiques.profil_physique`), et il
+## porte ses propres bonus. Aucune = l'attaque de base, l'arme tenue.
+static func pour(regles: Variant, attaquant: FicheEntite, defenseur: FicheEntite,
+		capacite: FicheCapacite = null) -> int:
+	if regles == null or attaquant == null or defenseur == null:
+		return -1
+	var strategiques := regles as ReglesStrategiques
+	if strategiques != null:
+		return int(strategiques.pourcentages_du_coup(attaquant, defenseur, capacite).get("toucher", -1))
+	var d100 := regles as ReglesD100
+	if d100 != null:
+		return _pour_le_d100(d100, attaquant, defenseur, capacite)
+	var d20 := regles as ReglesD20
+	if d20 != null:
+		return _pour_le_d20(d20, attaquant, defenseur, capacite)
+	return -1
+
+
+## LE d100 — « val >= seuil », sur un dé de `DICE_BASE` faces.
+##
+## ⚠️⚠️ LA BANDE DE JETS QUI TOUCHENT, ET RIEN D'AUTRE : `val` grandit avec le jet, donc les jets qui touchent sont
+## ceux qui PARTENT d'un minimum. Le nombre de faces gagnantes divisé par le nombre de faces EST le pourcentage — pas
+## une estimation : un dé uniforme donne exactement ce taux.
+##
+## ⚠️ LE SEUIL VIENT DE LA CAPACITÉ (`params.seuil_touche`), et le MALUS DE DISCRÉTION AUSSI (voir Discretion) : un
+## attaquant qui sort de l'ombre touche plus facilement, et l'info-bulle doit le dire.
+##
+## ⚠️ `touche_toujours` (une capacité qui ne peut pas rater) vaut 100 %, et un facteur nul vaut 0 : sans facteur, la
+## valeur du coup s'écrase à zéro et rien ne passe le seuil. Ce sont les deux seuls cas que la formule ci-dessus ne
+## couvre pas.
+static func _pour_le_d100(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite,
+		capacite: FicheCapacite) -> int:
+	var params: ParametresD100 = regles.parametres_de(capacite)
+	if params.touche_toujours:
+		return 100
+	var facteur := regles.facteur_touche(defenseur, regles.element_touche(attaquant, capacite), capacite)
+	if facteur <= 0.0:
+		return 0
+	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, DANS L'ORDRE DE LA RÉSOLUTION (voir ReglesD100.resoudre_capacite) : ce qui
+	# attaque, ce qui défend, puis le seuil — et le 1 rate toujours (CRITICAL_FAILURE).
+	var attaque := attaquant.get_stat_totale(params.stat_attaque) \
+		+ DiceUtils.get_mean_value(params.modificateur_touche)
+	var defense := defenseur.get_stat_totale(params.stat_defense)
+	var seuil := DiceUtils.get_mean_value(params.seuil_touche) \
+		- Discretion.malus_de_seuil_d100(attaquant, defenseur)
+	# Le plus petit jet qui passe : `(attaque − defense + jet) × facteur >= seuil`.
+	var jet_min := maxi(ReglesD100.CRITICAL_FAILURE + 1, ceili(float(seuil) / facteur - float(attaque - defense)))
+	if jet_min > ReglesD100.DICE_BASE:
+		return 0
+	return clampi(
+		int(round(100.0 * float(ReglesD100.DICE_BASE - jet_min + 1) / float(ReglesD100.DICE_BASE))), 0, 100
+	)
+
+
+## LE d20 — « 1d20 + bonus >= classe d'armure ». Un d20 donne 20 résultats également probables : il en faut
+## `21 − (CA − bonus)` pour atteindre la classe d'armure, d'où le pourcentage.
+##
+## ⚠️ LES DEUX VALEURS VIENNENT DES PORTES DU SYSTÈME (`bonus_attaque`, `valeur_defense`), jamais d'un calcul refait
+## ici : c'est ce qui fait qu'une arme, un don ou un état comptent dans l'info-bulle comme ils comptent au combat.
+static func _pour_le_d20(regles: ReglesD20, attaquant: FicheEntite, defenseur: FicheEntite,
+		capacite: FicheCapacite) -> int:
+	var bonus := regles.bonus_attaque(attaquant)
+	var defense := regles.valeur_defense(defenseur)
+	var a_atteindre := 21 - (defense - bonus)
+	return clampi(int(round(100.0 * float(a_atteindre) / 20.0)), 0, 100)
