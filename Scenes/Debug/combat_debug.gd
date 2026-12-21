@@ -122,12 +122,22 @@ var _carte_a_preter: bool = false
 ## l'éditeur demande de rouvrir l'arène (F6), et c'est la seule chose à savoir de ce cache.
 var _carte_lue: String = ""
 var _mission_de_la_carte: FicheMission = null
-## LE NOMBRE D'EMPLACEMENTS DE CET ESSAI — VARIABLE depuis le 21 déc. 2026 : il suit le mode (voir
-## `_plafond_des_joueurs` et `_plafond_des_monstres`) et se règle avec les deux compteurs posés sous chaque titre.
-var _spin_joueurs: SpinBox
-var _spin_monstres: SpinBox
+## LE NOMBRE D'EMPLACEMENTS DE CET ESSAI, POUR LES DEUX CAMPS ENSEMBLE. ⚠️⚠️ IL NE SE RÈGLE PLUS (21 déc. 2026) : il
+## vaut le PLAFOND du mode, et rien d'autre — voir `_remplir_l_ecran`, qui le pose avant de bâtir les rangées. Les deux
+## compteurs qui l'écrivaient ont disparu à la demande de l'auteur, et avec eux le rebâtiment d'écran à chaque clic.
 var _nb_joueurs: int = 0
 var _nb_monstres: int = 0
+## LES DEUX SÉLECTEURS DE L'ESSAI QUE LE MODE PEUT FAIRE DISPARAÎTRE (21 déc. 2026) : leurs TITRES et leurs LISTES.
+## ⚠️ Un titre et sa liste vont ensemble : en cacher un seul laisserait « MISSION » suivi du vide.
+var _titre_mission: Label
+var _titre_carte: Label
+## LE LIBELLÉ D'UNE FICHE, APPRIS UNE FOIS PAR CHEMIN (21 déc. 2026, demande de l'auteur : « chaque clic recharge toute la
+## liste de monstres ce qui prend plusieurs secondes il faudra voir pour optimiser son chargement »).
+##
+## ⚠️⚠️ LE GESTE COÛTEUX, C'EST DE CHARGER LA FICHE POUR LIRE SON NOM : le dossier des monstres en compte un millier,
+## et chaque reconstruction d'écran les relisait TOUS. Or rien ne change sur le disque pendant qu'un écran est ouvert —
+## une fiche ajoutée demande de rouvrir l'arène, comme pour la carte lue (voir `_carte_lue`).
+var _libelles: Dictionary = {}
 var _choix_table: OptionButton
 var _choix_entree: OptionButton
 var _choix_joueur: Array[OptionButton] = []
@@ -168,11 +178,9 @@ func _ready() -> void:
 		# (ou le lancement) ne l'écrive. C'est le seul moment où il est encore intact.
 		_systeme_mis_de_cote = GameState.systeme_de_regles
 		_configuration_mise_de_cote = ConfigurationPartie.active
-	# ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS SE LIT AVANT DE BÂTIR (21 déc. 2026) : ce sont les RANGÉES de l'écran, elles ne
-	# peuvent donc pas se poser après coup. Zéro = « le mode décide », c'est le cas d'une arène fraîche ; sinon c'est
-	# le nombre du dernier essai, que `_appliquer_le_mode` recadre si le mode a changé entre-temps.
-	_nb_joueurs = int(_memoire.get("nb_joueurs", 0))
-	_nb_monstres = int(_memoire.get("nb_monstres", 0))
+	# ⭐⭐⭐ LES RANGÉES DE L'ÉCRAN SE POSENT DANS `_remplir_l_ecran` (21 déc. 2026 — et SIMPLIFIÉ le même jour) : elles
+	# valent le PLAFOND du mode, et il n'y a donc plus aucun nombre à retenir d'un essai à l'autre. C'est la mémoire de
+	# l'arène qui portait les deux compteurs, et ils sont partis (voir `_construire_interface`).
 	_remplir_l_ecran()
 
 
@@ -244,13 +252,13 @@ func _construire_interface() -> void:
 	# ⭐⭐⭐ LA MISSION DE L'ESSAI (21 déc. 2026) : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte
 	# et les deux camps de cette mission-là (voir `_la_mission_choisie`). C'est le chemin le plus court pour essayer
 	# une mission sans monter un donjon ni une sauvegarde.
-	_titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
+	_titre_mission = _titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
 	_choix_mission = _liste(gauche, 430.0)
 
 	# ⭐⭐⭐ LA CARTE DE NIVEAU DE L'ESSAI (21 déc. 2026, demande de l'auteur) : une carte PEINTE, avec ses places, ses
 	# ennemis et son plateau. C'est la liste où l'on prend un niveau tel qu'il est, avant qu'un jeu ne s'en serve — et
 	# c'est elle qui décide du NOMBRE d'emplacements des deux camps quand elle est choisie.
-	_titre(gauche, "CARTE (elle donne ses places, ses ennemis et son plateau)")
+	_titre_carte = _titre(gauche, "CARTE (elle donne ses places, ses ennemis et son plateau)")
 	_choix_carte = _liste(gauche, 430.0)
 
 	_titre(gauche, "RENCONTRE (garnit les emplacements d'un coup)")
@@ -260,21 +268,14 @@ func _construire_interface() -> void:
 	_choix_table = _liste(ligne_rencontre, 345.0)
 	_choix_entree = _liste(ligne_rencontre, 455.0)
 
-	# ⭐⭐ COMBIEN D'EMPLACEMENTS POUR L'ÉQUIPE (21 déc. 2026) : le MODE décide du plafond (six en classique et en
-	# tactique, douze en stratégique), et ce compteur-ci décide du nombre — le changer rebâtit les rangées, parce que
-	# des rangées sont des NŒUDS (voir `_sur_nombre_change`).
-	var titre_equipe := HBoxContainer.new()
-	titre_equipe.add_theme_constant_override("separation", 8)
+	# ⭐⭐⭐ LES RANGÉES DE L'ÉQUIPE (21 déc. 2026 — et SIMPLIFIÉ le même jour) : elles sont exactement le PLAFOND du mode
+	# (voir `_remplir_l_ecran`), et une rangée laissée sur « — aucun — » ne compte pas (voir `_joueurs_choisis`). Le
+	# compteur qui permettait d'en ajouter ou d'en retirer est RETIRÉ, à la demande de l'auteur : « les boutons qui
+	# permettent de changer le nombre d'adversaires ou de joueurs peuvent disparaître, on peut simplement mettre
+	# "aucun" comme avant » — et le clic qu'il demandait rebâtissait tout l'écran, listes de monstres comprises.
+	var titre_equipe := Label.new()
+	titre_equipe.text = "ÉQUIPE"
 	gauche.add_child(titre_equipe)
-	var mot_equipe := Label.new()
-	mot_equipe.text = "ÉQUIPE"
-	titre_equipe.add_child(mot_equipe)
-	_spin_joueurs = SpinBox.new()
-	_spin_joueurs.min_value = 1
-	_spin_joueurs.max_value = MAX_EMPLACEMENTS_ARENE
-	_spin_joueurs.value = _nb_joueurs
-	_spin_joueurs.custom_minimum_size = Vector2(90, 0)
-	titre_equipe.add_child(_spin_joueurs)
 
 	for i in range(_nb_joueurs):
 		var ligne := HBoxContainer.new()
@@ -290,18 +291,10 @@ func _construire_interface() -> void:
 		_bouton_atelier(ligne, liste)
 		_niveaux_joueur.append(_selecteur_de_niveau(ligne))
 
-	var titre_monstres := HBoxContainer.new()
-	titre_monstres.add_theme_constant_override("separation", 8)
+	# Même chose pour les monstres, l'autre camp (voir le commentaire de l'ÉQUIPE, plus haut).
+	var titre_monstres := Label.new()
+	titre_monstres.text = "MONSTRES"
 	droite.add_child(titre_monstres)
-	var mot_monstres := Label.new()
-	mot_monstres.text = "MONSTRES"
-	titre_monstres.add_child(mot_monstres)
-	_spin_monstres = SpinBox.new()
-	_spin_monstres.min_value = 1
-	_spin_monstres.max_value = MAX_EMPLACEMENTS_ARENE
-	_spin_monstres.value = _nb_monstres
-	_spin_monstres.custom_minimum_size = Vector2(90, 0)
-	titre_monstres.add_child(_spin_monstres)
 
 	for i in range(_nb_monstres):
 		_ligne_monstre(droite, i)
@@ -322,10 +315,8 @@ func _construire_interface() -> void:
 	_choix_systeme.item_selected.connect(_sur_systeme_change)
 	_choix_table.item_selected.connect(_sur_table_choisie)
 	_choix_entree.item_selected.connect(_sur_entree_choisie)
-	# ⭐⭐ LES DEUX COMPTEURS ET LA MISSION (21 déc. 2026) : les compteurs rebâtissent les rangées, et la mission
-	# rebâtit aussi — parce qu'elle impose le mode stratégique, donc d'autres plafonds.
-	_spin_joueurs.value_changed.connect(_sur_nombre_change)
-	_spin_monstres.value_changed.connect(_sur_nombre_change)
+	# ⭐⭐ LA MISSION REBÂTIT LES RANGÉES (21 déc. 2026) : elle impose le mode stratégique, donc d'autres plafonds. ⚠️
+	# LES DEUX COMPTEURS, EUX, SONT PARTIS — et avec eux le rebâtiment à chaque clic (voir `_construire_interface`).
 	_choix_mission.item_selected.connect(_sur_mission_change)
 	# ⭐⭐⭐ ET LA CARTE (21 déc. 2026) : elle rebâtit comme la mission, mais pour une autre raison — elle change le
 	# NOMBRE d'emplacements, donc les rangées elles-mêmes. Le type est posé sur `_choix_carte` (voir `_liste`).
@@ -549,12 +540,15 @@ func _niveau_de(liste: OptionButton) -> int:
 	return 1
 
 
-func _titre(parent: Node, texte: String) -> void:
+## LE TITRE D'UNE SECTION DE L'ÉCRAN. ⚠️ IL REND SON ÉTIQUETTE (21 déc. 2026) : deux des sections — la MISSION et la
+## CARTE — doivent pouvoir S'EFFACER selon le mode (voir `_appliquer_le_mode`), et cacher un titre demande de le tenir.
+func _titre(parent: Node, texte: String) -> Label:
 	var label := Label.new()
 	label.text = texte
 	label.add_theme_font_size_override("font_size", 15)
 	label.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
 	parent.add_child(label)
+	return label
 
 
 ## ⭐⭐⭐ LA FABRIQUE DE TOUTES LES LISTES DE L'ARÈNE (16 déc. 2026). ⚠️⚠️ `custom_minimum_size` EST UN MINIMUM, PAS
@@ -869,6 +863,12 @@ func _appliquer_la_configuration_choisie() -> void:
 	# ⚠️ `appliquer` recopie le système de la configuration dans la partie : c'est ce que faisait
 	# l'ancien sélecteur, et les autres listes de l'écran (monstres, fiches) continuent de le lire là.
 	_remplir_monstres()
+	# ⭐⭐⭐ ET LE MODE APRÈS, PAS AVANT (correctif du 21 déc. 2026) : `_remplir_systemes` l'applique pour l'afficher,
+	# mais À CE MOMENT-LÀ la configuration choisie n'est pas encore active — c'est cette fonction-ci qui la rend
+	# active. L'écran pouvait donc annoncer le mode d'une AUTRE configuration, et depuis que les sélecteurs MISSION et
+	# CARTE s'effacent en classique, ça se voyait : ils restaient cachés sur une arène stratégique fraîche. Le mode se
+	# relit donc là où il est vrai. ⚠️ `_appliquer_le_mode` ne rebâtit rien : aucun risque de boucle.
+	_appliquer_le_mode()
 
 
 func _sur_systeme_change(index: int) -> void:
@@ -1041,18 +1041,21 @@ func _appliquer_le_mode() -> void:
 	var mode := _le_mode_de_l_essai()
 	if _etiquette_mode != null:
 		_etiquette_mode.text = _phrase_du_mode(mode)
-	var plafond_joueurs := _plafond_des_joueurs()
-	var plafond_monstres := _plafond_des_monstres()
-	if _spin_joueurs != null:
-		_spin_joueurs.max_value = plafond_joueurs
-	if _spin_monstres != null:
-		_spin_monstres.max_value = plafond_monstres
-	_nb_joueurs = clampi(_nb_joueurs, 1, plafond_joueurs)
-	_nb_monstres = clampi(_nb_monstres, 1, plafond_monstres)
-	if _spin_joueurs != null:
-		_spin_joueurs.set_value_no_signal(_nb_joueurs)
-	if _spin_monstres != null:
-		_spin_monstres.set_value_no_signal(_nb_monstres)
+	# ⭐⭐⭐ EN CLASSIQUE, LA MISSION ET LA CARTE S'EFFACENT (demande de l'auteur, 21 déc. 2026 : « dans l'arène quand on
+	# charge une configuration en mode classique on peut masquer les sélecteurs mission et map qui ne servent pas »).
+	# L'écran d'origine ne connaît ni plateau peint ni objectif : les proposer promettrait ce que l'essai ne joue pas.
+	# ⚠️⚠️ EN TACTIQUE ILS RESTENT, ET C'EST VOULU (« la map peut toujours servir en tactique je suppose ») : une
+	# mission s'y joue, et une carte y donne son plateau — et dès qu'on en choisit une, l'essai passe en stratégique,
+	# donc les deux sélecteurs se remontrent puisqu'il n'est plus classique.
+	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
+	if _titre_mission != null:
+		_titre_mission.visible = not cache
+	if _choix_mission != null:
+		_choix_mission.visible = not cache
+	if _titre_carte != null:
+		_titre_carte.visible = not cache
+	if _choix_carte != null:
+		_choix_carte.visible = not cache
 
 
 ## LA PHRASE DU MODE, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer, et ce que ça autorise.
@@ -1078,18 +1081,6 @@ func _phrase_du_mode(mode: int) -> String:
 	]
 
 
-## ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS A CHANGÉ (21 déc. 2026) : les rangées se rebâtissent, parce que ce sont des NŒUDS —
-## on ne les ajoute pas après coup. On retient d'abord l'état de l'arène (`memoriser_les_choix`), puis on rebâtit, et
-## la reprise repose tout le reste : les fiches choisies, les niveaux, les modèles préparés.
-func _sur_nombre_change(_valeur: float) -> void:
-	if _spin_joueurs == null or _spin_monstres == null:
-		return
-	_nb_joueurs = int(_spin_joueurs.value)
-	_nb_monstres = int(_spin_monstres.value)
-	memoriser_les_choix()
-	_tout_rebatir()
-
-
 ## LA MISSION CHOISIE CHANGE TOUT L'ESSAI (21 déc. 2026) : elle impose le mode stratégique, donc les plafonds — c'est
 ## pour ça qu'on rebâtit, comme pour le nombre d'emplacements.
 func _sur_mission_change(_index: int) -> void:
@@ -1098,7 +1089,11 @@ func _sur_mission_change(_index: int) -> void:
 
 
 ## ⭐⭐⭐ L'ÉCRAN REBÂTI DE ZÉRO (21 déc. 2026) : on libère les enfants, on oublie les listes, et `_remplir_l_ecran`
-## refait tout dans l'ordre. ⚠️ Le nombre d'emplacements, lui, ne se perd pas : il est dans la mémoire de l'arène.
+## refait tout dans l'ordre.
+##
+## ⚠️⚠️ ELLE A PERDU SON DÉCLENCHEUR LE MÊME JOUR : c'étaient les deux compteurs, et ils sont partis. On la garde parce
+## que la MISSION et la CARTE rebâtissent par le même chemin (`_sur_mission_change`, `_sur_carte_change`), et parce que
+## c'est le seul endroit qui sache refaire l'écran de zéro.
 func _tout_rebatir() -> void:
 	for enfant in get_children():
 		remove_child(enfant)
@@ -1115,13 +1110,13 @@ func _tout_rebatir() -> void:
 ## ⭐⭐⭐ TOUT CE QUE L'ÉCRAN FAIT EN S'OUVRANT, DANS L'ORDRE (21 déc. 2026) : c'est aussi ce qui se rejoue quand on
 ## rebâtit (voir `_tout_rebatir`) — une seule suite de gestes, donc un seul endroit à corriger.
 ##
-## ⚠️⚠️ LES COMPTEURS SE RÈGLENT AVANT DE BÂTIR : ce sont les RANGÉES de l'écran, elles ne peuvent pas se poser après
-## coup. Zéro = « le compte par défaut du mode » — c'est le cas d'une arène fraîche.
+## ⚠️⚠️ LES RANGÉES SE POSENT ICI, AVANT DE BÂTIR : ce sont des NŒUDS de l'écran, elles ne peuvent pas venir après coup.
+## Elles valent le PLAFOND DU MODE, toujours — les deux compteurs qui les réglaient sont partis (demande de l'auteur :
+## « on peut simplement mettre "aucun" comme avant »), et une rangée laissée sur « — aucun — » ne compte pas, donc le
+## plafond est un maximum, jamais une obligation (voir `_joueurs_choisis` / `_rencontre_choisie`).
 func _remplir_l_ecran() -> void:
-	if _nb_joueurs <= 0:
-		_nb_joueurs = _plafond_des_joueurs()
-	if _nb_monstres <= 0:
-		_nb_monstres = _plafond_des_monstres()
+	_nb_joueurs = _plafond_des_joueurs()
+	_nb_monstres = _plafond_des_monstres()
 	_construire_interface()
 	_remplir_systemes()
 	# ⭐⭐⭐ LA LISTE DES CARTES AVANT TOUT CE QUI EN DÉPEND (21 déc. 2026) : c'est elle qui porte la carte choisie,
@@ -1534,6 +1529,8 @@ func _fichiers(dossier: String) -> PackedStringArray:
 
 
 func _libelle_fiche(chemin: String) -> String:
+	if _libelles.has(chemin):
+		return str(_libelles[chemin])
 	var fiche: FicheEntite = load(chemin)
 	var nom: String = fiche.nom if fiche != null else chemin.get_file().get_basename()
 	# ⚠️⚠️ LE DOSSIER AFFICHÉ ENTRE PARENTHÈSES, ROBUSTE AU SLASH FINAL (correctif du 15 déc. 2026 :
@@ -1545,7 +1542,9 @@ func _libelle_fiche(chemin: String) -> String:
 	while dossier.ends_with("/"):
 		dossier = dossier.trim_suffix("/")
 	var dossier_nom := dossier.get_file()
-	return "%s   (%s)" % [nom, dossier_nom]
+	var libelle := "%s   (%s)" % [nom, dossier_nom]
+	_libelles[chemin] = libelle
+	return libelle
 
 
 func _libelle_entree(entree: Dictionary) -> String:
@@ -1676,12 +1675,6 @@ func memoriser_les_choix() -> void:
 		# ⭐⭐⭐ ET LA CARTE DE NIVEAU AVEC (21 déc. 2026), pour la même raison : revenir d'un essai doit rendre
 		# l'arène DANS L'ÉTAT où on l'a laissée, carte comprise.
 		"carte": _chemin_de_la_carte_choisie(),
-		# ⭐⭐ ET LE NOMBRE D'EMPLACEMENTS AUSSI (21 déc. 2026), et pour une raison précise : IL DÉCIDE DES RANGÉES,
-		# qui se bâtissent AVANT la reprise des choix — c'est `_ready` qui le relit, donc il doit voyager avec la
-		# mémoire de l'arène et pas seulement avec ses sélecteurs.
-		# ⚠️ Clés distinctes de celles des LISTES (« joueurs », « monstres ») : le compte n'est pas la liste.
-		"nb_joueurs": _nb_joueurs,
-		"nb_monstres": _nb_monstres,
 	}
 
 
