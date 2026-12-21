@@ -1106,6 +1106,70 @@ func test_on_ne_frappe_qu_une_fois_par_tour() -> void:
 
 
 ## ==============================================================================
+## 4 ter. LA FENÊTRE D'UN COUP, SUR LE PLATEAU
+## ==============================================================================
+
+## ⭐⭐⭐ LE CÂBLAGE DE LA FENÊTRE D'UN COUP (21 déc. 2026, décision de l'auteur : « (a) à chaque coup — l'animation
+## démarre quand on confirme l'attaque/sort »).
+##
+## ⚠️⚠️ C'EST L'ÉCRAN QUI EST ÉPROUVÉ ICI, PAS LA FENÊTRE : que la fenêtre se remplisse, se teinte et se referme a sa
+## propre suite (`Tests/test_apercu_du_coup.gd`). Ce qui se joue ici, c'est qu'elle S'OUVRE, que le coup N'EST PAS
+## joué tant qu'elle est ouverte, et qu'il l'est dès qu'on la referme.
+##
+## ⚠️ LA MESURE EST DIRECTE, ET ELLE NE PARIE SUR AUCUN DÉ : le journal est vidé avant l'appel, il doit rester VIDE
+## tant que la fenêtre est ouverte (c'est cela, « le coup attend »), et il doit porter la ligne du coup après le clic —
+## qu'il ait porté ou raté, puisque toute issue s'écrit.
+func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
+	var nom := "La fenêtre du coup s'ouvre avant la frappe, et le tour reprend quand on la referme"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR SURVIVRE AU COUP : on veut la ligne DU COUP, pas celle d'une chute derrière.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+	_au_tour_de(ecran, heros)
+	ecran.label_journal.text = ""
+
+	# ⚠️ ALLUMÉE, ET L'APPEL N'ATTEND PAS : c'est justement l'instant où le coup est suspendu qu'on veut regarder.
+	# ⚠️⚠️ ET AVEC LES RÈGLES DU MODE STRATÉGIQUE : la fenêtre ne s'ouvre QUE pour la famille du d100 (le d20 se
+	# raconte avec un dé et une classe d'armure, il n'a pas de pourcentage à montrer — voir `fenetre_du_coup`). Un
+	# combat de test en d20 n'ouvrirait donc rien, et l'essai prouverait le contraire de ce qu'il annonce.
+	ecran.regles = ReglesStrategiques.new()
+	ecran.fenetre_du_coup = true
+	ecran._frapper(heros, monstre)
+
+	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
+	_verifier(fenetre != null, "L'écran se dote d'une fenêtre de coup")
+	if fenetre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	_verifier(fenetre.visible, "…elle s'ouvre sur le coup")
+	_egal(ecran.label_journal.text, "", "Tant qu'elle est ouverte, le coup n'est pas joué")
+
+	# ⭐ LE CLIC DU JOUEUR — la seule chose qui libère le tour (voir PopupDuCoup.fermer).
+	fenetre.fermer()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	_verifier(not fenetre.visible, "Elle se referme au clic")
+	_verifier(
+		not ecran.label_journal.text.is_empty(),
+		"…et le coup se joue alors, et s'écrit (porté ou raté, toute issue s'écrit)"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
 ## 4 bis. LE JOURNAL D'UN COUP EST CELUI DU COMBAT CLASSIQUE
 ## ==============================================================================
 
@@ -1141,6 +1205,10 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 
 	# On vide ce que le début du tour a pu dire : ce qui suit ne parle que du coup.
 	ecran.label_journal.text = ""
+	# ⚠️⚠️ SANS FENÊTRE DE COUP (21 déc. 2026) : elle attend un CLIC du joueur entre le coup et la suite, et un essai
+	# n'a personne pour cliquer — il resterait suspendu jusqu'au délai. ⭐ Éteinte, `_frapper` reste SYNCHRONE, et le
+	# journal se lit juste après l'appel, comme avant.
+	ecran.fenetre_du_coup = false
 	ecran._frapper(heros, monstre)
 
 	var ligne: String = ecran.label_journal.text
@@ -1705,6 +1773,9 @@ func test_un_coup_joue_l_animation_de_l_attaquant_sur_le_defenseur() -> void:
 	heros.anim_tactical = scenario
 
 	var enfants_avant: int = ecran.get_child_count()
+	# ⚠️ Même raison qu'au-dessus : une fenêtre de coup attend un clic, et l'essai regarde les gestes joués dans la
+	# foulée de l'appel (voir `fenetre_du_coup`).
+	ecran.fenetre_du_coup = false
 	ecran._frapper(heros, monstre)
 
 	var jouee: AnimatedSprite2D = null

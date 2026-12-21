@@ -1351,18 +1351,66 @@ func _ajouter_etiquette_riche(parent: Node, taille: int, couleur: Color) -> Rich
 	return etiquette
 
 
+## ⭐⭐⭐ LA FENÊTRE D'UN COUP (21 déc. 2026, décision de l'auteur : « (a) à chaque coup — l'animation démarre quand on
+## confirme l'attaque/sort »).
+##
+## ⚠️⚠️ ELLE REMPLACE L'ANIMATION SUR LA CASE SANS RIEN LUI RETIRER : le coup se résout et s'écrit comme toujours
+## (les clips, le texte flottant, le journal), la fenêtre se pose par-dessus et attend UN CLIC — c'est elle qu'on
+## referme, et le tour continue. Un coup par fenêtre, comme dans le jeu dont elle vient.
+##
+## ⚠️⚠️ ÉTEINTE, `_frapper` RESTE UNE FONCTION SYNCHRONE : c'est ce qui permet aux essais qui frappent directement
+## (voir Tests/test_combat_tactical.gd) de continuer à lire le journal juste après l'appel. ⭐ Et elle ne s'ouvre que
+## sous les règles du d100 : le d20 se raconte avec un dé et une classe d'armure, il n'a rien à montrer ici (sa
+## fenêtre aurait ses chiffres à lui, le jour où l'auteur la voudra).
+var fenetre_du_coup: bool = true
+var _fenetre_du_coup: PopupDuCoup = null
+
+
 ## LE FOND DU COMBAT : celui du terrain s'il en déclare un, sinon celui du lieu, sinon la réserve générale.
 ## ⚠️ ON N'EMPLOIE PAS LA CAPTURE DE LA SCÈNE D'OÙ L'ON VIENT (`FondsDeCombat.choisir`) : c'est une vue à la
 ## PREMIÈRE PERSONNE, prise dans un couloir — un plateau vu de dessus n'en veut pas.
 func _poser_le_decor() -> void:
+	fond.texture = _l_image_du_decor()
+
+	_placer_la_carte()
+
+
+## ⭐⭐⭐ L'IMAGE DU DÉCOR, EN UN SEUL ENDROIT (21 déc. 2026) : le plateau la pose derrière sa grille, et la FENÊTRE
+## D'UN COUP la met derrière son duel — les deux montrent donc le même champ de bataille, par construction.
+##
+## ⭐ C'EST ICI QUE SE RÉPOND LA QUESTION DU FOND D'UNE MISSION : il vient de SON TERRAIN (`FicheTerrainCombat.fond`,
+## que la mission porte), puis des fonds du lieu, puis de la réserve générale. Une mission qui n'en déclare aucun se
+## joue quand même — le zéro du projet.
+func _l_image_du_decor() -> Texture2D:
 	var image: Texture2D = terrain.fond
 	if image == null:
 		image = FondsDeCombat.du_niveau()
 	if image == null:
 		image = FondsDeCombat.de_reserve()
-	fond.texture = image
+	return image
 
-	_placer_la_carte()
+
+## OUVRIR LA FENÊTRE SUR CE COUP : les deux fiches, le fond du champ de bataille, et de quel côté chacune se bat —
+## c'est l'écran qui le sait, personne d'autre (voir `PopupDuCoup.ouvrir`).
+##
+## ⭐⭐ ELLE REND VRAI QUAND ELLE S'EST VRAIMENT OUVERTE, et c'est `_frapper` qui s'en sert pour savoir s'il doit
+## attendre un clic : ⚠️⚠️ une fenêtre qui ne s'ouvre pas ne doit pas suspendre le coup. C'est mesuré, pas supposé —
+## la première version attendait le signal d'une fenêtre inexistante, et un combat en d20 (où les pourcentages
+## n'existent pas, voir `fenetre_du_coup`) tombait sur « Invalid access to property or key 'ferme' ».
+##
+## ⚠️ ELLE SE CRÉE À LA PREMIÈRE FOIS et se réutilise ensuite : une fenêtre par coup, c'est une fenêtre de trop à
+## chaque frappe.
+func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite) -> bool:
+	var regles_du_d100 := regles as ReglesD100
+	if regles_du_d100 == null:
+		return false
+	if _fenetre_du_coup == null:
+		var scene: PackedScene = load("res://Scenes/Battle/Tactical/popup_du_coup.tscn") as PackedScene
+		_fenetre_du_coup = scene.instantiate() as PopupDuCoup
+		add_child(_fenetre_du_coup)
+	_fenetre_du_coup.ouvrir(regles_du_d100, attaquant, defenseur, _l_image_du_decor(),
+		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur))
+	return true
 
 
 ## ==============================================================================
@@ -4684,13 +4732,13 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 				# La zone ne se pose nulle part d'ici (ou ne prendrait personne) : la créature frappe plutôt que
 				# de perdre son tour en silence. C'est ce que fait le pouvoir de zone juste à côté (voir
 				# _jouer_le_monstre).
-				_frapper(monstre, cible)
+				await _frapper(monstre, cible)
 				continue
 			pouvoir_choisi = { "capacite": attaque }
 			var posee := _poser_la_zone(ancre)
 			pouvoir_choisi = {}
 			if not posee:
-				_frapper(monstre, cible)
+				await _frapper(monstre, cible)
 			continue
 		pouvoir_choisi = { "capacite": attaque }
 		_lancer_sur([cible] as Array[FicheEntite])
@@ -4716,12 +4764,14 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	var coups: int = regles.nombre_de_coups(attaquant, defenseur) if regles != null else 0
 	if coups <= 1:
-		_frapper(attaquant, defenseur)
+		# ⚠️ `await` EST OBLIGATOIRE DEPUIS LA FENÊTRE D'UN COUP (21 déc. 2026) : chaque coup ouvre sa fenêtre et
+		# attend qu'on la referme. Éteinte, `_frapper` n'attend rien et l'appel rend la main tout de suite.
+		await _frapper(attaquant, defenseur)
 		return
 	for coup in coups:
 		if combat_fini or not is_instance_valid(self) or not attaquant.est_vivant() or not defenseur.est_vivant():
 			return
-		_frapper(attaquant, defenseur)
+		await _frapper(attaquant, defenseur)
 
 
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
@@ -4731,6 +4781,18 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	if not bool(coup["valide"]):
 		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
+
+	# ⭐⭐⭐ LA FENÊTRE S'OUVRE AVANT QUE LE COUP SOIT JOUÉ, ET ELLE ATTEND SON CLIC (21 déc. 2026, décision de
+	# l'auteur : « (a) à chaque coup — l'animation démarre quand on confirme l'attaque/sort »).
+	# ⚠️⚠️ L'ORDRE EST TOUT LE SUJET, ET IL EST CELUI DE FE :
+	#   1. elle montre ce que le combat VA juger (l'esquive d'en face et l'arme tenue compris) — calculé sur l'état
+	#      d'AVANT le coup, sinon elle annoncerait des chances calculées sur une cible déjà amochée ;
+	#   2. le joueur la lit et clique ;
+	#   3. le coup se joue alors pour de bon — ses gestes, son texte, son journal — et l'écran est à nouveau visible.
+	# ⚠️⚠️ ÉTEINTE, IL N'Y A NI FENÊTRE NI ATTENTE : `_frapper` reste synchrone, et les essais qui frappent
+	# directement lisent le journal juste après l'appel (voir `fenetre_du_coup`).
+	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
+		await _fenetre_du_coup.ferme
 
 	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
 	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
@@ -5569,7 +5631,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# indéfiniment tant que la cible restait debout : ce n'était plus un tour, c'était une moisson.
 		# ⭐⭐⭐ MAIS LE SYSTÈME PEUT EN DONNER PLUSIEURS PAR ACTION (21 déc. 2026, mode stratégique) : on lui demande
 		# donc, et la règle du crawler reste seule juge quand il n'a pas d'avis (voir _porter_les_coups_de_l_arme).
-		_porter_les_coups_de_l_arme(unite_active, vise)
+		await _porter_les_coups_de_l_arme(unite_active, vise)
 		attaque_armee = false
 		# ⭐ Une attaque DÉPENSE l'action, comme une posture ou une cachette : une seule voie pour le dire.
 		_depenser_l_action()
