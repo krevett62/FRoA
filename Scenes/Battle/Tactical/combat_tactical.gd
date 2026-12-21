@@ -331,6 +331,21 @@ var bouton_fin_de_tour: Button = null
 ## c'est LUI SEUL qui autorise un clic à faire avancer l'unité (voir `_unhandled_input`) — le bouton l'allume, le
 ## dessin s'y fie, et le clic s'y soumet.
 var deplacement_arme: bool = false
+## ⭐⭐⭐ LE PLACEMENT MANUEL DES UNITÉS DU JOUEUR (21 déc. 2026, chantier demandé par l'auteur : « placement manuel
+## des unités »). Vrai du début d'une bataille À MISSION jusqu'à ce que le joueur ait cliqué « Commencer le combat » :
+## pendant ce temps il place ses héros DANS LEUR ZONE DE DÉPLOIEMENT, sans dépenser un point de mouvement et sans
+## qu'aucun tour ne commence.
+##
+## ⚠️⚠️ C'EST LE MÊME GESTE QUE LE DÉPLACEMENT, ET C'EST VOULU : on remplit `positions_atteignables` (le dessin peint
+## ces cases), on allume `deplacement_arme` (il en fait des cases cliquables), et le clic passe par `_deplacer` — la
+## seule porte qui pose un corps sur le plateau. Ce qui change tient en trois points : la zone est celle du
+## déploiement (voir `_cellules_du_placement`), elle ne se réduit pas quand on avance, et rien ne commence avant le
+## mot de la fin.
+var placement_en_cours: bool = false
+## Le héros que le joueur est en train de placer — celui dont les cases bleues sont peintes (voir `_rafraichir_les_cellules_du_placement`).
+var heros_en_placement: FicheEntite = null
+## Le bouton qui referme le placement, « Commencer le combat » (voir `_construire_le_panneau_de_droite`).
+var bouton_commencer: Button = null
 ## ⭐⭐⭐ LE JOUEUR CHOISIT-IL QUI AGIT, EN CE MOMENT ? (21 déc. 2026, demande de l'auteur : « on doit pouvoir choisir
 ## l'ordre qu'on veut ».) Vrai dans un mode SANS INITIATIVE — le stratégique, et lui seul aujourd'hui — tant qu'une
 ## autre unité de son camp attend son tour : le clic qui désigne l'unité passe alors avant tout le reste, et rien de
@@ -402,6 +417,12 @@ func _ready() -> void:
 		_dire("%d créature(s) n'ont pas pu être posées : le plateau est trop petit." % restes.size())
 	if ordre.is_empty():
 		_dire("Personne à faire combattre : ni troupe, ni rencontre.")
+		return
+	# ⭐⭐⭐ LE PLACEMENT MANUEL PASSE AVANT LE PREMIER TOUR (21 déc. 2026, chantier demandé par l'auteur) : sur une
+	# MISSION jouée dans un mode à zones, la bataille attend que le joueur ait placé ses unités — c'est
+	# `_ouvrir_le_placement` qui le dit. Partout ailleurs (le jeu d'aujourd'hui : sans mission, en classique ou en
+	# tactique), elle rend faux et le combat commence exactement comme avant.
+	if _ouvrir_le_placement():
 		return
 	_commencer_le_tour()
 
@@ -506,9 +527,21 @@ static func des_groupes(donnees: Array) -> Array[GroupeEnnemis]:
 ## ⚠️ Et c'est la MÊME porte que le reste de l'écran : `GameState.mode_de_combat()`. Une mission, elle, se joue sur une
 ## configuration stratégique (l'arène comme la ville la lancent ainsi), donc les deux disent la même chose.
 func _la_zone_du_camp_d_en_face() -> Array[Vector2i]:
-	if mission == null or GameState.mode_de_combat() != GameConstants.ModeDeCombat.STRATEGIQUE:
+	if mission == null or not _deploiement_en_zone():
 		return [] as Array[Vector2i]
 	return mission.cases_des_ennemis
+
+
+## ⭐⭐⭐ LE DÉPLOIEMENT SE FAIT-IL PAR ZONES, OU PAR BANDES ? (21 déc. 2026) — c'est le MODE qui tranche (« ce qui
+## dépend du plateau, c'est le mode de déploiement, en zone plutôt qu'en bandes comme on a fait dans les autres
+## modes »), jamais le système : un jeu d20 joué sur le plateau se déploie en bandes, et un jeu SRPG qui se bat en
+## tactique aussi.
+##
+## ⚠️⚠️ ÉCRIT UNE SEULE FOIS, PARCE QUE DEUX CHOSES LE DEMANDENT MAINTENANT : la zone du camp d'en face, et le
+## placement manuel de la troupe (voir `_ouvrir_le_placement`). Deux copies de ce test finiraient par se contredire —
+## l'une ouvrant une zone que l'autre refuse.
+func _deploiement_en_zone() -> bool:
+	return GameState.mode_de_combat() == GameConstants.ModeDeCombat.STRATEGIQUE
 
 
 ## LES DEUX CAMPS SUR LE PLATEAU. ⚠️ SANS MISSION, C'EST LE DÉPLOIEMENT D'HIER, appelé tel quel — la branche du
@@ -1114,6 +1147,19 @@ func _construire_le_panneau_de_droite() -> void:
 	bouton_fin_de_tour.pressed.connect(_on_fin_de_tour)
 	ligne_actions.add_child(bouton_fin_de_tour)
 
+	# ⭐⭐⭐ « COMMENCER LE COMBAT » — LA PORTE DU PLACEMENT MANUEL (21 déc. 2026). ⚠️ IL N'EXISTE QUE PENDANT LE
+	# PLACEMENT (voir `_mettre_les_boutons_a_jour`, qui le montre et l'éteint) : dans une bataille sans mission, aucun
+	# tour ne l'attend, et un bouton de plus dans le panneau promettrait quelque chose qui n'arrivera jamais.
+	# ⚠️ SANS ICÔNE, COMME « FIN DU TOUR » : l'auteur n'en a fourni que quatre, on n'en invente pas.
+	bouton_commencer = Button.new()
+	bouton_commencer.name = "BtnCommencerLeCombat"
+	bouton_commencer.text = "Commencer le combat"
+	bouton_commencer.custom_minimum_size = Vector2(0, 44)
+	bouton_commencer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bouton_commencer.pressed.connect(_on_commencer_le_combat)
+	bouton_commencer.visible = false
+	ligne_actions.add_child(bouton_commencer)
+
 	# ⭐⭐⭐ LE JOURNAL, DANS UN CADRE À HAUTEUR FIXE QUI DÉFILE (décision de l'auteur : « journal longueur fixe
 	# avec défilement »).
 	# ⚠️⚠️ C'EST LE PIÈGE INVERSE DE `_ajouter_etiquette_riche` : là, il fallait `fit_content` pour qu'une ligne
@@ -1578,6 +1624,119 @@ func _reprendre_le_corps(combattant: FicheEntite) -> void:
 ## LE TOUR
 ## ==============================================================================
 
+## ==============================================================================
+## LE PLACEMENT MANUEL DES UNITÉS DU JOUEUR (21 déc. 2026)
+## ==============================================================================
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR, chantier annoncé juste après la zone ennemie : que le JOUEUR place lui-même ses unités
+## avant que la bataille ne commence, au lieu de les recevoir posées.
+##
+## ⚠️⚠️ LA ZONE EST CELLE DU DÉPLOIEMENT, ET RIEN D'AUTRE (voir `FicheMission.cases_de_la_troupe` et
+## `DeploiementTactique`) : les cases que la mission a dessinées pour la troupe, ou sa BANDE quand elle n'en donne
+## aucune. Le joueur ne fait donc que RÉPARTIR la place que le jeu lui donnait déjà — aucune donnée nouvelle n'est
+## nécessaire, et le placement s'arrête exactement là où le déploiement automatique s'arrêtait.
+##
+## ⚠️ ET IL NE SE PRODUIT QUE LÀ OÙ IL Y A UNE ZONE À MONTRER : une mission ET un mode à zones. Le jeu d'aujourd'hui
+## ne remplit ni l'une ni l'autre, prend donc le chemin d'hier, et « rien n'a bougé » se vérifie là où ça compte.
+
+## Ce que l'écran dit au joueur pendant le placement — UNE PHRASE, DEUX ENDROITS (l'ouverture, et chaque fois que la
+## zone se repose) : deux textes différents pour le même moment se liraient comme deux règles différentes.
+const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. « Commencer le combat » lance la bataille."
+
+
+## OUVRE LE PLACEMENT, QUAND IL A LIEU. Rend vrai si la bataille attend le joueur — c'est alors à lui de dire quand
+## elle commence (voir `_on_commencer_le_combat`).
+func _ouvrir_le_placement() -> bool:
+	if mission == null or not _deploiement_en_zone():
+		return false
+	if not mission.la_troupe_participe or equipe.is_empty():
+		return false
+
+	placement_en_cours = true
+	deplacement_arme = true
+	# ⚠️ UN HÉROS EST DÉSIGNÉ D'OFFICE : le joueur voit tout de suite une zone bleue, au lieu d'un écran qui attend un
+	# clic sans rien dire. Il en change ensuite d'un clic sur un autre, comme dans un mode sans initiative.
+	heros_en_placement = equipe[0]
+	unite_active = heros_en_placement
+	unite_ouverte = false
+	en_attente_du_choix = false
+	label_tour.text = "Placement"
+	label_ordre.text = ""
+	label_aide.text = AIDE_DU_PLACEMENT
+	_dire("Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat ».")
+	_rafraichir_les_cellules_du_placement()
+	return true
+
+
+## LA FIN DU PLACEMENT — et le début de la bataille. ⚠️ ON REND LA MAIN AU TOUR, et c'est `_commencer_le_tour` qui
+## décide de tout le reste : l'ordre, la première unité, le choix de l'unité dans un mode sans initiative. Le
+## placement n'a donc AUCUNE règle de tour à lui, et ne peut pas en inventer une.
+func _on_commencer_le_combat() -> void:
+	if not placement_en_cours:
+		return
+	placement_en_cours = false
+	heros_en_placement = null
+	deplacement_arme = false
+	positions_atteignables = {}
+	cibles_possibles = []
+	unite_active = null
+	_mettre_les_boutons_a_jour()
+	carte.queue_redraw()
+	_dire("Le combat commence.")
+	_commencer_le_tour()
+
+
+## LES CASES OÙ LA TROUPE PEUT SE TENIR : la zone que la mission dessine pour elle, ou sa BANDE de déploiement (les
+## mêmes deux sources que `_deployer_les_deux_camps`, dans le même ordre).
+##
+## ⚠️⚠️ ON ÉCARTE CE QUI N'EST PAS TENABLE AVEC LA QUESTION DU PLATEAU — `est_libre_pour` —, PAS AVEC UNE RÈGLE
+## RÉÉCRITE ICI : c'est la porte que le déploiement automatique pose déjà, et un écran qui la referait finirait par
+## autoriser une place que le jeu refuse (un mur, un corps déjà posé).
+func _cellules_du_placement() -> Array[Vector2i]:
+	var candidates: Array[Vector2i] = []
+	if mission != null and not mission.cases_de_la_troupe.is_empty():
+		candidates = mission.cases_de_la_troupe.duplicate()
+	else:
+		var bandes := DeploiementTactique.bandes(plateau)
+		if bandes.is_empty():
+			return candidates
+		var bande := bandes[0]
+		for x in range(bande.x, bande.y + 1):
+			for y in range(plateau.hauteur):
+				candidates.append(Vector2i(x, y))
+
+	var retenues: Array[Vector2i] = []
+	for case_visee in candidates:
+		if plateau.est_libre_pour(case_visee, Vector2i.ONE, heros_en_placement, [] as Array[Vector2i]):
+			retenues.append(case_visee)
+	return retenues
+
+
+## PEINT LA ZONE DU HÉROS EN COURS : on remplit `positions_atteignables`, et le reste suit tout seul — le dessin lit
+## cette liste pour le bleu (voir `_dessiner_la_carte`), et le clic sur une case bleue passe par `_deplacer` comme
+## n'importe quel déplacement.
+## ⚠️⚠️ LES VALEURS SONT DES PRIX EN CASES, ET ZÉRO EST LE BON PRIX ICI : placer ne coûte rien. C'est aussi ce que lit
+## `arrivee_pour_case`, qui compare ces nombres — une liste de chemins vides ne serait pas lue du tout.
+func _rafraichir_les_cellules_du_placement() -> void:
+	positions_atteignables = {}
+	for case_visee in _cellules_du_placement():
+		positions_atteignables[case_visee] = 0
+	cibles_possibles = []
+	_mettre_les_boutons_a_jour()
+	carte.queue_redraw()
+
+
+## LE HÉROS SOUS LE CLIC, quand c'en est un des nôtres. ⚠️ On demande à `_est_commande_par_le_joueur` plutôt que de
+## compter les camps : un allié que l'IA mène n'est pas à placer par le joueur, ici comme ailleurs.
+func _le_heros_clique(position_ecran: Vector2) -> FicheEntite:
+	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
+	if not (vise is FicheEntite):
+		return null
+	var heros := vise as FicheEntite
+	if not heros.est_vivant() or not _est_commande_par_le_joueur(heros):
+		return null
+	return heros
+
+
 func _commencer_le_tour() -> void:
 	if combat_fini:
 		return
@@ -1942,6 +2101,13 @@ func _depenser_l_action() -> void:
 ## ⚠️ ET UN ALLIÉ INVOQUÉ COMPTE (21 déc. 2026) quand la constante le lui donne : sans cela, sa main s'ouvrirait
 ## sans un seul bouton allumé, et le joueur croirait le jeu bloqué.
 func _mettre_les_boutons_a_jour() -> void:
+	# ⭐⭐⭐ PENDANT LE PLACEMENT, LE PANNEAU N'A QU'UNE CHOSE À DIRE (21 déc. 2026) : « Commencer le combat ». Tout le
+	# reste s'éteint TOUT SEUL, par les règles déjà écrites plus bas — aucun tour n'est ouvert (`unite_ouverte` est
+	# faux), donc chaque bouton suit sa promesse habituelle. Celui-ci est le seul qui n'ait rien à demander au tour.
+	if bouton_commencer != null:
+		bouton_commencer.visible = placement_en_cours
+		bouton_commencer.disabled = not placement_en_cours
+
 	var peut_agir := (
 		not combat_fini
 		and not mouvement_en_cours
@@ -5198,6 +5364,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var clic := event as InputEventMouseButton
 	if not clic.pressed or clic.button_index != MOUSE_BUTTON_LEFT:
 		return
+	# ⭐⭐⭐ PENDANT LE PLACEMENT, LE CLIC SUR UN HÉROS LE PREND (21 déc. 2026) : c'est le geste de « cliquez l'une de
+	# vos unités » d'un mode sans initiative, mais il ne peut pas passer par `en_attente_du_choix` — à ce moment-là
+	# aucun tour n'est ouvert, donc rien ne le demande. La zone bleue suit le héros choisi.
+	if placement_en_cours:
+		var choisi := _le_heros_clique(clic.position)
+		if choisi != null and choisi != unite_active:
+			heros_en_placement = choisi
+			unite_active = choisi
+			_rafraichir_les_cellules_du_placement()
+			label_aide.text = AIDE_DU_PLACEMENT
+			return
 	# ⚠️⚠️ ET RIEN NE SE JOUE PENDANT QU'UN MESSAGE ATTEND (21 déc. 2026). L'attente d'un clic est prise dans
 	# `_input`, qui ne marque RIEN comme traité — c'est voulu, pour que le bouton reçoive aussi le sien — donc le
 	# même clic arrivait jusqu'ici et faisait avancer le personnage. C'est exactement ce que l'auteur a rencontré :
@@ -5280,6 +5457,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dire("Cliquez « Se déplacer » pour ouvrir vos cases bleues.")
 			return
 		_deplacer(unite_active, arrivee)
+		# ⭐⭐⭐ PENDANT LE PLACEMENT, LA ZONE NE SE RÉDUIT PAS (21 déc. 2026) : le joueur ne dépense aucun point de
+		# mouvement, il choisit une place dans celle qu'on lui a donnée. On repose donc la MÊME zone — recalculée sur
+		# le plateau, qui vient d'enregistrer le corps à sa nouvelle case — au lieu de la recalculer aux points de
+		# mouvement. ⚠️ Sans cette branche, placer un héros le laisserait avec une zone de déplacement ordinaire, et le
+		# reste de sa zone de déploiement disparaîtrait sous ses yeux.
+		if placement_en_cours:
+			_rafraichir_les_cellules_du_placement()
+			label_aide.text = AIDE_DU_PLACEMENT
+			return
 		# ⭐⭐ LE RESTE DU DÉPLACEMENT RESTE DISPONIBLE (14 déc. 2026, demande de l'auteur). On ne vide donc plus
 		# la zone : on la RECALCULE depuis la case d'arrivée avec ce qui n'a pas été dépensé. La zone bleue se
 		# dessine déjà à partir de cette liste, donc elle rétrécit toute seule, sans une ligne de dessin de plus.

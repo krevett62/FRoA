@@ -42,6 +42,14 @@ const GRAINE_DE_L_ESSAI: int = 20261213
 const DEMONTRER_UN_CLIC: bool = true
 const ATTENTE_AVANT_LA_DEMONSTRATION: float = 1.5
 
+## ⭐⭐⭐ LE PLACEMENT MANUEL DES UNITÉS, À L'ÉCRAN (21 déc. 2026). Vrai, le harnais monte une MISSION, pose le mode à
+## zones, et laisse la bataille en attente : c'est la phase que l'auteur a demandée, regardable sans jouer une
+## partie (voir Tests/vue_placement.tscn). Faux — le défaut —, il montre le combat tactique d'aujourd'hui.
+##
+## ⚠️ LE MODE EST MODIFIÉ DANS LA CONFIGURATION ACTIVE, EN MÉMOIRE SEULEMENT (comme l'écran de mise au point) : aucun
+## .tres de l'auteur n'est écrit, et la valeur vit le temps du processus.
+@export var montrer_le_placement: bool = false
+
 
 func _ready() -> void:
 	# ⚠️⚠️ LE HARNAIS EST LUI AUSSI UN CONTROL PLEIN ÉCRAN, et il est posé AU-DESSUS de la scène : sans cela il
@@ -52,7 +60,9 @@ func _ready() -> void:
 	_preparer_la_partie()
 	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
 	add_child(ecran)
-	if DEMONTRER_UN_CLIC:
+	# ⚠️ PAS DE DÉMONSTRATION PENDANT LE PLACEMENT : elle clique une case bleue, et elle placerait donc un héros
+	# toute seule — la phase qu'on vient REGARDER serait déjà entamée au moment de la capture.
+	if DEMONTRER_UN_CLIC and not montrer_le_placement:
 		_demontrer_un_deplacement(ecran)
 
 
@@ -103,6 +113,42 @@ func _preparer_la_partie() -> void:
 	GameState.fonds_combat_niveau = [] as Array[Texture2D]
 
 	GameState.rencontre_en_cours = _une_rencontre()
+
+	# ⭐⭐⭐ LE PLACEMENT MANUEL (21 déc. 2026) : une mission, une zone de troupe large, un groupe d'en face — et
+	# c'est la bataille qui ATTEND le joueur (voir `combat_tactical._ouvrir_le_placement`).
+	if montrer_le_placement:
+		var active := ConfigurationPartie.get_active()
+		if active != null:
+			active.mode_de_combat = GameConstants.ModeDeCombat.STRATEGIQUE
+		GameState.mission_en_cours = _une_mission_de_placement()
+
+
+## ⭐⭐⭐ LA MISSION DE L'ESSAI DU PLACEMENT : elle est MONTÉE ici, jamais lue dans les ressources de l'auteur (même
+## promesse que le reste du harnais). Sa zone de troupe est large exprès : c'est elle qu'on veut voir en bleu.
+func _une_mission_de_placement() -> FicheMission:
+	var terrain := FicheTerrainCombat.new()
+	terrain.id = "champ_du_placement"
+	terrain.largeur = 14
+	terrain.hauteur = 9
+
+	var mission := FicheMission.new()
+	mission.id = "placement_de_l_essai"
+	mission.nom = "Le placement de l'essai"
+	mission.terrain = terrain
+	mission.la_troupe_participe = true
+
+	var cases: Array[Vector2i] = []
+	for x in range(0, 4):
+		for y in range(1, 8):
+			cases.append(Vector2i(x, y))
+	mission.cases_de_la_troupe = cases
+
+	# ⚠️ AVEC UNE MISSION, LES GROUPES D'EN FACE VIENNENT D'ELLE : sans cette ligne, le harnais n'aurait personne à
+	# montrer de l'autre côté. On lui donne le premier groupe qu'il a déjà fabriqué pour sa rencontre.
+	var groupes := _une_rencontre()
+	if not groupes.is_empty():
+		mission.ennemis = [groupes[0]]
+	return mission
 
 
 func _une_troupe() -> Array[FicheEntite]:
