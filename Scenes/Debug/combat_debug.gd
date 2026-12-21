@@ -544,9 +544,20 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	numero.custom_minimum_size = Vector2(18, 0)
 	ligne.add_child(numero)
 
-	_choix_monstre.append(_liste(ligne, 340.0))
+	_choix_monstre.append(_liste(ligne, 300.0))
 	_bouton_fiche(ligne, _choix_monstre.back())
 	_bouton_atelier(ligne, _choix_monstre.back())
+	# ⭐⭐⭐ LE NIVEAU VIENT AVANT LA QUANTITÉ ET LA DISTANCE (21 déc. 2026 — DÉFAUT CORRIGÉ, signalé par l'auteur :
+	# « avant je pouvais changer le niveau des monstres […] maintenant ça ne fonctionne que pour les joueurs »).
+	#
+	# ⚠️⚠️ CE N'ÉTAIT PAS UNE RÈGLE, C'ÉTAIT UNE MESURE : la rangée d'un monstre est la plus large de l'écran (liste
+	# + Fiche + Préparer + quantité + distance + niveau), et posée EN DERNIER, la boîte de niveau était la seule à
+	# sortir du cadre — MESURÉ sur la capture de l'auteur : la rangée finissait à ~1922 px pour un écran de 1920, et
+	# ses flèches tombaient dans le vide. En la mettant juste après « Préparer », comme dans la colonne des héros,
+	# elle reste dans la zone sûre — et les deux colonnes se lisent enfin de la même façon.
+	# ⚠️ Les deux largeurs baissent aussi (liste 340 → 300, distance 150 → 110) : la place manquait de quelques pixels,
+	# et c'est la rangée entière qui doit tenir, pas seulement son début.
+	_niveaux_monstre.append(_selecteur_de_niveau(ligne))
 
 	var quantite := SpinBox.new()
 	quantite.min_value = 1
@@ -556,11 +567,11 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	_quantites.append(quantite)
 	ligne.add_child(quantite)
 
-	var distance := _liste(ligne, 150.0)
+	# ⚠️ La distance garde 160 et non 110 : à 110 le mot s'affichait « CL… », à 140 « CLOS » — MESURÉ sur les captures
+	# du 21 déc. 2026. La rangée finit alors à ~1890 px pour 1920 : juste, mais dedans.
+	var distance := _liste(ligne, 160.0)
 	_distances.append(distance)
 	_remplir_distances(distance)
-
-	_niveaux_monstre.append(_selecteur_de_niveau(ligne))
 
 
 ## Le NIVEAU auquel l'arène amène le combattant de cet emplacement : c'est passer_au_niveau() qui

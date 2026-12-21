@@ -222,7 +222,8 @@ func jet_initiative(_cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 ## effleurement (`demi_degats_si_effleure`) n'en obtient donc jamais ici — il frappe ou il rate.
 ## ⚠️ ET LE CRITIQUE PEUT TOUJOURS ÊTRE ANNULÉ PAR LA CIBLE (sa résistance au critique, voir
 ## `ReglesCombat.le_critique_est_annule`) : cette règle-là n'appartient pas au mode, elle est celle de la cible.
-func _issue_de_touche(_val: int, _facteur: float, jet: int, params: ParametresD100, _malus_seuil: int = 0,
+@warning_ignore("shadowed_variable_base_class")
+func _issue_de_touche(_val: int, _facteur_du_coup: float, jet: int, params: ParametresD100, _malus_seuil: int = 0,
 		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
 		capacite: FicheCapacite = null) -> Dictionary:
 	var physique := profil_physique(capacite)

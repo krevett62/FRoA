@@ -717,6 +717,10 @@ func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEnt
 ## attaque de base (Magie contre Résistance, au lieu de Skill contre Speed), et c'est la capacité qui le dit — elle
 ## porte en plus ses propres bonus de toucher et de critique. Le d100, lui, lit déjà tout cela dans ses paramètres et
 ## n'en fait rien.
+## ⚠️ `attaquant` et `capacite` ne servent à RIEN ICI (le d100 lit tout dans ses paramètres) : ils sont là pour les
+## SOUS-CLASSES, et c'est le mode stratégique qui s'en sert (voir ReglesStrategiques._issue_de_touche). D'où
+## l'annotation : un paramètre inutilisé ici n'est pas un oubli, c'est la porte ouverte à côté.
+@warning_ignore("unused_parameter")
 func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0,
 		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
 		capacite: FicheCapacite = null) -> Dictionary:
