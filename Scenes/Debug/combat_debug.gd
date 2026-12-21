@@ -684,25 +684,30 @@ func _remplir_systemes() -> void:
 
 	# ⚠️ LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
 	# de l'auteur — ce défaut ne s'applique donc qu'à une arène fraîche.
-	# ⭐⭐⭐ L'ARÈNE OUVRE SUR LA CONFIGURATION DU JEU (demande de l'auteur, 21 déc. 2026 : « c'est la configuration que
-	# l'arène devrait charger en défaut vu que c'est celle par défaut du jeu actuel. L'arène permet juste de tester
-	# d'autres configurations pour les multiples modes que permet ce moteur »).
+	# ⭐⭐⭐ L'ARÈNE OUVRE SUR LA CONFIGURATION PAR DÉFAUT DU JEU (demande de l'auteur, 21 déc. 2026 : « la configuration
+	# par défaut quand on lance le jeu normal (pas en debug arène) est defaut.tres, et pas defaut_wizardry… l'arène doit
+	# charger sur le même défaut, on choisit ensuite la configuration qu'on veut utiliser »).
 	#
-	# ⚠️⚠️ ON NE DEVINE PLUS, ON DEMANDE : le défaut d'hier cherchait une configuration d100 PAR LE NOM DU SYSTÈME (le
-	# `vise` qui suivait), donc l'arène s'ouvrait sur un autre fichier que celui du jeu dès qu'il en existait un. La
-	# configuration ACTIVE est la seule qui sache ce que la partie joue aujourd'hui, et c'est elle qu'on veut voir.
-	# ⚠️ La reprise garde la priorité : ce défaut ne vaut que pour une arène fraîche (voir `restaurer_les_choix`).
-	var active := ConfigurationPartie.get_active()
-	if active != null and not active.resource_path.is_empty():
-		var sienne := _configurations.find(active.resource_path)
-		if sienne >= 0:
-			_choix_systeme.selected = sienne
-			# ⭐⭐⭐ ET LE MODE AVEC, TOUT DE SUITE (21 déc. 2026) : `_appliquer_le_mode` lit la configuration ACTIVE, et
-			# c'est elle qu'on vient de choisir — l'annoncer ici évite d'afficher le mode d'une autre le temps d'une
-			# image. ⚠️ C'est exactement le défaut qui faisait disparaître les sélecteurs MISSION et CARTE en classique
-			# sur une arène stratégique fraîche.
-			_appliquer_le_mode()
-			return
+	# ⚠️⚠️ ON DEMANDE AU JEU, ON NE DEVINE PAS : `GameState.CONFIGURATION_DEFAUT` est le chemin que le jeu lit à son
+	# démarrage, et c'est CE chemin-là que l'arène propose. Lire la configuration ACTIVE ne suffisait pas : un essai
+	# précédent a pu en appliquer une autre, et l'arène s'ouvrait alors sur un fichier qui n'est pas le défaut du jeu —
+	# exactement ce que l'auteur a vu. L'ancien défaut, lui, cherchait une configuration d100 PAR LE NOM du système.
+	#
+	# ⚠️ La reprise des choix garde la priorité : ce défaut ne vaut que pour une arène fraîche (voir `restaurer_les_choix`).
+	var sienne := _configurations.find(GameState.CONFIGURATION_DEFAUT)
+	if sienne < 0:
+		# Repli : le défaut n'est pas dans la liste (fichier absent, ou renommé) — on propose alors l'ACTIVE, qui est ce
+		# que la partie joue réellement. ⚠️ Si les deux manquent, l'arène reste sur la première de la liste : elle ne
+		# peut pas ne rien montrer.
+		var active := ConfigurationPartie.get_active()
+		if active != null and not active.resource_path.is_empty():
+			sienne = _configurations.find(active.resource_path)
+	if sienne >= 0:
+		_choix_systeme.selected = sienne
+		# ⭐⭐⭐ ET LE MODE AVEC, TOUT DE SUITE (21 déc. 2026) : `_appliquer_le_mode` lit la configuration ACTIVE, et
+		# c'est celle qu'on vient de choisir — l'annoncer ici évite d'afficher le mode d'une autre le temps d'une image.
+		_appliquer_le_mode()
+		return
 
 	# ⭐⭐⭐ LE MODE SUIT LA CONFIGURATION ACTIVE (21 déc. 2026) : on voit donc d'un coup d'œil ce que la PARTIE joue
 	# aujourd'hui — et c'est LUI qui recadre les compteurs d'emplacements et leurs plafonds, juste après.
