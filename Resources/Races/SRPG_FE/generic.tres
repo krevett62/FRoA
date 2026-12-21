@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("2_hfo40")
 id = 22
-nom = " "
-systeme = 1
+nom = ""
+systeme = 2
 metadata/_custom_type_script = "uid://dj2jol5rph6lg"

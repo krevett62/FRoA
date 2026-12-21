@@ -11,6 +11,8 @@
 [resource]
 script = ExtResource("3_hpycn")
 nom = "Boyd"
+animations = ExtResource("6_profil")
+animations_tactiques = ExtResource("7_tactique")
 classe = 81
 race = 22
 force = 9
@@ -25,9 +27,7 @@ statuts_au_depart = PackedStringArray()
 hd = "1d10+15"
 pv_actuels = 19
 pv_max = 19
-systeme = 1
-animations = ExtResource("6_profil")
-animations_tactiques = ExtResource("7_tactique")
+systeme = 2
 slot_main_d = ExtResource("2_hpycn")
 equipement = {
 1: ExtResource("2_hpycn"),

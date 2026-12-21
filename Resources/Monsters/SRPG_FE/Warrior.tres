@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://cvdn752qw85fg"]
+
+[ext_resource type="SpriteFrames" uid="uid://b16dppv77kq1p" path="res://Assets/Animations/Warrior/Warrior.tres" id="1_wl42t"]
+[ext_resource type="SpriteFrames" uid="uid://ddj5i51fxoqvk" path="res://Assets/Animations/Warrior/Warrior_tactique.tres" id="2_gxj0m"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_457ej"]
+[ext_resource type="Resource" uid="uid://dctbryyh133jh" path="res://Resources/Items/d100_FE/iron_axe.tres" id="4_8biyn"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_5afo3"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_lsvav"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_6d4wr"]
+
+[resource]
+script = ExtResource("6_lsvav")
+nom = "Warrior"
+animations = ExtResource("1_wl42t")
+animations_tactiques = ExtResource("2_gxj0m")
+classe = 81
+race = 22
+force = 9
+dexterite = 6
+constitution = 5
+intelligence = 4
+chance = 4
+agilite = 5
+mental = 3
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d10+15"
+pv_actuels = 19
+pv_max = 19
+systeme = 2
+slot_main_d = ExtResource("4_8biyn")
+equipement = {
+1: ExtResource("4_8biyn"),
+2: null,
+4: null,
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

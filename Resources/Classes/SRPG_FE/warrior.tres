@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://bgaj4brm3qi5a"]
 
-[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_80qyt"]
-[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_na78w"]
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_h6vm2"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_j08cl"]
 
 [sub_resource type="Resource" id="Resource_tswne"]
-script = ExtResource("1_80qyt")
+script = ExtResource("1_h6vm2")
 stats = {
 "agilite": Array[int]([60, 0]),
 "chance": [50, 0],
@@ -19,7 +19,7 @@ reserves = {
 }
 
 [resource]
-script = ExtResource("1_na78w")
+script = ExtResource("2_j08cl")
 id = 81
 nom = "Warrior"
 abrege = "War"
@@ -35,6 +35,6 @@ points_de_depart = {
 }
 attaque = []
 attaques = []
-systeme = 1
+systeme = 2
 croissance = SubResource("Resource_tswne")
 metadata/_custom_type_script = "uid://7gvmj4cl6wsq"
