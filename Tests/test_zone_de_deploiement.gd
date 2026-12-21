@@ -84,8 +84,8 @@ func _les_cases_de(coin: Vector2i, taille: Vector2i) -> Array[Vector2i]:
 ## ⭐⭐⭐ LE DÉFAUT DE L'AUTEUR, VERROUILLÉ (21 déc. 2026 : « je n'ai toujours aucune zone de déploiement qui apparaît sur
 ## ma carte »). Sa carte peint sa zone SOUS le nœud « Equipe » — la place que la classe `ZoneDeDeploiement` lui donne —
 ## et cette zone doit devenir les places de la troupe, telles quelles.
-func test_la_zone_peinte_sous_l_equipe_devient_les_places_de_la_troupe() -> void:
-	_debut("la zone peinte sous l'équipe devient les places de la troupe")
+func test_la_zone_peinte_devient_la_zone_du_joueur() -> void:
+	_debut("la zone peinte devient la zone du joueur, et les places restent celles des slots")
 
 	var carte := _une_carte(true)
 	var mission: FicheMission = CarteStrategique._lire(carte)
@@ -95,30 +95,36 @@ func test_la_zone_peinte_sous_l_equipe_devient_les_places_de_la_troupe() -> void
 	carte.free()
 	_verifier(mission != null, "La carte se lit")
 	if mission == null:
-		_fin("la zone peinte sous l'équipe devient les places de la troupe")
+		_fin("la zone peinte devient la zone du joueur, et les places restent celles des slots")
 		return
 
 	# ⚠️⚠️ LA ZONE, ET RIEN QU'ELLE : les six cases du rectangle peint (la zone commence à la case (2, 3) et fait 3 × 2).
 	var attendues := _les_cases_de(Vector2i(2, 3), Vector2i(3, 2))
 	_egal(
-		mission.cases_de_la_troupe.size(), attendues.size(),
+		mission.zone_de_la_troupe.size(), attendues.size(),
 		"la zone donne TOUTES ses cases, pas une par unité"
 	)
 	for case_visee in attendues:
 		_verifier(
-			mission.cases_de_la_troupe.has(case_visee),
-			"la case %s de la zone est une place de la troupe" % str(case_visee)
+			mission.zone_de_la_troupe.has(case_visee),
+			"la case %s de la zone est une place du joueur" % str(case_visee)
 		)
 
-	# ⚠️ ET LES CASES DES SLOTS N'Y SONT PAS : c'est la PRÉ-DISPOSITION, et elle ne décide plus de la zone dès qu'une
-	# zone est peinte. Sans cette vérification, un lecteur qui additionnerait les deux passerait pour bon.
-	for case_du_slot in _les_cases_de(Vector2i(6, 2), Vector2i(1, 3)):
+	# ⭐⭐⭐ ET LES PLACES, ELLES, RESTENT CELLES DES SLOTS (21 déc. 2026) : c'est D'OÙ LA TROUPE PART, et c'est une autre
+	# question que celle de la zone. ⚠️⚠️ Les confondre a donné les deux défauts successifs de l'auteur : sa zone cachée
+	# sous ses sprites, puis ses unités posées n'importe où au lieu de leurs trois points.
+	var attendues_des_slots := _les_cases_de(Vector2i(6, 2), Vector2i(1, 3))
+	_egal(
+		mission.cases_de_la_troupe.size(), attendues_des_slots.size(),
+		"une place par slot, comme avant : la zone ne les remplace pas"
+	)
+	for case_du_slot in attendues_des_slots:
 		_verifier(
-			not mission.cases_de_la_troupe.has(case_du_slot),
-			"la case %s d'un slot n'est pas une place : la zone a remplacé la pré-disposition" % str(case_du_slot)
+			mission.cases_de_la_troupe.has(case_du_slot),
+			"la case %s du slot est une place de départ" % str(case_du_slot)
 		)
 
-	_fin("la zone peinte sous l'équipe devient les places de la troupe")
+	_fin("la zone peinte devient la zone du joueur, et les places restent celles des slots")
 
 
 ## ⚠️⚠️ LE REPLI D'HIER GARDE SA PLACE, ET SA RAISON : une carte SANS zone peinte se joue comme avant — « selon le
@@ -169,20 +175,20 @@ func test_les_deux_zones_ne_se_melangent_pas() -> void:
 
 	for case_visee in mission.cases_des_ennemis:
 		_verifier(
-			not mission.cases_de_la_troupe.has(case_visee),
-			"la case %s d'en face n'est pas une place de la troupe" % str(case_visee)
+			not mission.zone_de_la_troupe.has(case_visee),
+			"la case %s d'en face n'est pas une place du joueur" % str(case_visee)
 		)
-	for case_visee in mission.cases_de_la_troupe:
+	for case_visee in mission.zone_de_la_troupe:
 		_verifier(
 			not mission.cases_des_ennemis.has(case_visee),
-			"la case %s de la troupe n'est pas d'en face" % str(case_visee)
+			"la case %s du joueur n'est pas d'en face" % str(case_visee)
 		)
 	_egal(
 		mission.cases_des_ennemis.size(), 4,
 		"la zone d'en face donne ses quatre cases"
 	)
 	_egal(
-		mission.cases_de_la_troupe.size(), 6,
+		mission.zone_de_la_troupe.size(), 6,
 		"…et celle du joueur, ses six"
 	)
 

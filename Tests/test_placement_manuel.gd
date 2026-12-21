@@ -125,6 +125,24 @@ func _une_mission_pleine() -> FicheMission:
 	return mission
 
 
+## ⭐⭐⭐ LA MISSION QUI DIT LES DEUX CHOSES (21 déc. 2026, retour de l'auteur : « quand la partie démarre les trois
+## unités ne sont pas sur leurs places attitrées par défaut (les fameux points unite 1, unite 2, unite 3) ») : ses
+## PLACES — où la troupe PART, « selon le positionnement des nodes unite1, unite2… » — ET sa ZONE, le rectangle où elle a
+## le droit d'aller. C'est exactement ce que sa carte peint depuis qu'elle est bien lue, et c'est ce que le placement doit
+## distinguer : le bleu se lit sur la ZONE, le départ se lit sur les PLACES.
+func _une_mission_avec_zone() -> FicheMission:
+	var mission := _une_mission()
+	mission.id = "placement_avec_zone"
+	mission.nom = "La mission à zone de l'essai"
+	mission.cases_de_la_troupe = [Vector2i(1, 1), Vector2i(2, 1)] as Array[Vector2i]
+	var zone: Array[Vector2i] = []
+	for x in range(5, 8):
+		for y in range(4, 6):
+			zone.append(Vector2i(x, y))
+	mission.zone_de_la_troupe = zone
+	return mission
+
+
 ## L'ÉCRAN, monté comme le fait test_combat_tactical : une équipe de deux, un étage, une rencontre, une graine FIXE
 ## (le déploiement mélange ses cases, et sans graine aucun essai ne serait reproductible).
 ## ⚠️ `avec_mission` est le SEUL écart entre les deux montages, et c'est justement ce que ce fichier compare.
@@ -455,3 +473,59 @@ func test_commencer_le_combat_rend_la_main_au_tour() -> void:
 	_lacher(ecran)
 	_rendre_le_mode()
 	_fin("« Commencer le combat » referme le placement et ouvre le premier tour")
+
+
+## ==============================================================================
+## 7. LA ZONE PEINTE COMMANDE LES CASES BLEUES, LES PLACES COMMANDENT LE DÉPART
+## ==============================================================================
+
+## ⭐⭐⭐ LES DEUX DÉFAUTS DE L'AUTEUR, TENUS ENSEMBLE (21 déc. 2026) : « aucune zone de déploiement qui apparaît » puis
+## « les trois unités ne sont pas sur leurs places attitrées par défaut ». La zone et les places sont DEUX choses, et ce
+## test refuse qu'on les confonde encore.
+func test_la_zone_peinte_commande_les_cases_bleues() -> void:
+	_debut("Le bleu, c'est la zone peinte ; le départ, ce sont les places")
+
+	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):
+		echecs.append("Aucune configuration active : impossible de poser le mode stratégique")
+		_fin("Le bleu, c'est la zone peinte ; le départ, ce sont les places")
+		return
+
+	var mission := _une_mission_avec_zone()
+	var ecran: Variant = _une_partie(true, mission)
+
+	# ⭐⭐⭐ 1. LA TROUPE PART DE SES PLACES. C'est le second défaut, mot pour mot : elle arrivait n'importe où dans la
+	# zone, au lieu des points que l'auteur a posés sur sa carte.
+	for heros in ecran.equipe:
+		var ou: Vector2i = ecran.plateau.origine_de(heros)
+		_verifier(
+			mission.cases_de_la_troupe.has(ou),
+			"%s part sur une place de la mission (%s)" % [heros.nom, str(ou)]
+		)
+
+	# ⭐⭐⭐ 2. ET LE BLEU, C'EST LA ZONE : toute la zone, et rien qu'elle.
+	var zone: Dictionary = ecran.positions_atteignables
+	_verifier(not zone.is_empty(), "Une zone bleue est proposée")
+	_egal(zone.size(), mission.zone_de_la_troupe.size(), "…et c'est la zone peinte, entière")
+	for case_visee: Vector2i in zone:
+		_verifier(
+			mission.zone_de_la_troupe.has(case_visee),
+			"La case %s est dans la zone peinte" % str(case_visee)
+		)
+
+	# ⭐⭐⭐ 3. ET ON PEUT VRAIMENT Y ALLER : un clic dans la zone déplace le héros. C'est ce que l'auteur cherchait —
+	# une zone visible, et des unités qu'on bouge dedans, sans perdre le départ qu'il a dessiné.
+	var heros: FicheEntite = ecran.equipe[0]
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var visee := Vector2i(-1, -1)
+	for case_visee: Vector2i in zone:
+		if case_visee != depart and ecran.plateau.unite_sur(case_visee) == null:
+			visee = case_visee
+			break
+	_verifier(visee != Vector2i(-1, -1), "Une case libre de la zone attend le héros")
+	if visee != Vector2i(-1, -1):
+		_clic(ecran, visee)
+		_egal(ecran.plateau.origine_de(heros), visee, "Le héros s'est posé dans la zone")
+
+	_lacher(ecran)
+	_rendre_le_mode()
+	_fin("Le bleu, c'est la zone peinte ; le départ, ce sont les places")

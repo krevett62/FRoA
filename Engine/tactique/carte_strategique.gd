@@ -100,20 +100,16 @@ static func _lire(carte: Node) -> FicheMission:
 	var equipe := _l_equipe(carte)
 	if equipe != null:
 		mission.unites = _les_unites_de_l_equipe(equipe, decalage, cote)
-		# ⭐⭐⭐ LA ZONE PEINTE SOUS L'ÉQUIPE EST LA ZONE DE DÉPLOIEMENT DU JOUEUR (21 déc. 2026 ; défaut signalé par
-		# l'auteur : « je n'ai toujours aucune zone de déploiement qui apparaît sur ma carte »). `ZoneDeDeploiement` dit
-		# elle-même où elle se pose — « dans la carte, sous le nœud « Equipe » » —, et la carte de l'auteur le fait
-		# EXACTEMENT comme ça ; mais cette lecture-ci ne ramassait les zones QUE hors de l'équipe (donc pour le camp
-		# d'en face, voir `_les_cases_des_ennemis`) et retombait ici sur UNE CASE PAR UNITÉ.
+		# ⭐⭐⭐ LES PLACES SONT CELLES DES SLOTS, ET LA ZONE PEINTE EST À PART (21 déc. 2026) : deux champs, parce que ce
+		# sont DEUX CHOSES. `cases_de_la_troupe` dit d'où la troupe PART — « selon le positionnement des nodes unite1,
+		# unite2, etc. », la pré-disposition demandée par l'auteur ; `zone_de_la_troupe` dit OÙ ELLE PEUT ALLER, le
+		# rectangle du nœud « Zone de déploiement ».
 		#
-		# ⚠️⚠️ CE QUI ÉTAIT MESURÉ : trois cases pour trois héros, toutes occupées par eux — la zone de déploiement se
-		# cachait donc sous les sprites, et rien ne pouvait plus bouger. Ce n'était pas une règle de plateau qui
-		# manquait : c'est la ZONE PEINTE qui n'arrivait jamais jusqu'à la mission.
-		mission.cases_de_la_troupe = _la_zone_de_l_equipe(equipe, decalage, cote)
-		if mission.cases_de_la_troupe.is_empty():
-			# ⚠️ LE REPLI D'HIER GARDE SA PLACE, ET SA RAISON AUSSI : une carte sans zone peinte se joue comme avant —
-			# la PRÉ-DISPOSITION, « selon le positionnement des nodes unite1, unite2, etc. », une case par unité.
-			mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
+		# ⚠️⚠️ LES AVOIR CONFONDUES A COÛTÉ LES DEUX DÉFAUTS SUCCESSIFS DE L'AUTEUR : sa zone d'abord ignorée (le bleu
+		# caché sous ses trois sprites), puis ses unités posées n'importe où dans le rectangle au lieu de leurs trois
+		# points. Le pont ramasse donc les deux, chacun pour ce qu'il est, et c'est l'écran qui décide de ce qu'il en fait.
+		mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
+		mission.zone_de_la_troupe = _la_zone_de_l_equipe(equipe, decalage, cote)
 	_ramasser_les_ennemis(carte, equipe, decalage, cote, mission.ennemis)
 	# ⭐⭐⭐ ET LA ZONE DU CAMP D'EN FACE (21 déc. 2026, demande de l'auteur : « il faut du coup rajouter une zone ennemie
 	# comme on a fait pour la zone équipe ») : le pendant de `cases_de_la_troupe`, lu par la même règle que les ennemis.

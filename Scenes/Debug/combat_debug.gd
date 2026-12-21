@@ -1439,18 +1439,18 @@ func _la_mission_de_la_carte() -> FicheMission:
 	return _mission_de_la_carte
 
 
-## ⭐⭐⭐ COMBIEN D'UNITÉS LA CARTE PRÊTE AU JOUEUR, ou 0 quand il n'y a pas de carte — ou qu'elle n'en prête aucune :
-## une carte qui ne dit rien laisse la main au mode plutôt que de ramener l'essai à zéro emplacement.
+## ⭐⭐⭐ COMBIEN DE PLACES LA CARTE DESSINE POUR LE JOUEUR, ou 0 quand il n'y a pas de carte — ou qu'elle n'en peint
+## aucune : une carte qui ne dit rien laisse la main au mode plutôt que de ramener l'essai à zéro emplacement.
 ##
-## ⚠️⚠️ CE N'EST PAS LA TAILLE DE SA ZONE DE DÉPLOIEMENT (corrigé le 21 déc. 2026) : depuis qu'une carte peint sa VRAIE
-## zone (`ZoneDeDeploiement` sous l'équipe, voir `CarteStrategique._la_zone_de_l_equipe`), celle-ci compte des cases —
-## seize, vingt — et l'arène aurait offert autant de rangées alors que la carte ne prête que trois unités. Le nombre de
-## rangées, c'est le nombre d'UNITÉS, exactement comme à droite c'est le nombre de groupes (`_ennemis_de_la_carte`).
+## ⚠️⚠️ C'EST LE NOMBRE DE SES SLOTS — « trois slots, trois places » (mots de l'auteur) —, ET NON LA TAILLE DE SA ZONE
+## (corrigé le 21 déc. 2026) : une zone compte des CASES (trente-six chez lui), et l'arène aurait offert autant de
+## rangées. Le nombre de rangées, c'est le nombre de gens qu'on peut aligner, exactement comme à droite c'est le nombre
+## de groupes (`_ennemis_de_la_carte`).
 func _places_de_la_carte() -> int:
 	var mission := _la_mission_de_la_carte()
 	if mission == null:
 		return 0
-	return mission.unites.size()
+	return mission.cases_de_la_troupe.size()
 
 
 ## COMBIEN D'ENNEMIS LA CARTE A POSÉS, ou 0 : même règle, et c'est ce compte que les rangées d'en face suivent.

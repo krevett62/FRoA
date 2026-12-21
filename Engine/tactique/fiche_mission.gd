@@ -71,6 +71,20 @@ extends Resource
 @export var cases_de_la_troupe: Array[Vector2i] = []
 
 
+## ⭐⭐⭐ OÙ LE JOUEUR A LE DROIT DE POSER SA TROUPE — LA ZONE, ET NON LES PLACES (21 déc. 2026 ; demande de l'auteur :
+## « quand la partie démarre les trois unités ne sont pas sur leurs places attitrées par défaut (les fameux points
+## unite 1, unite 2, unite 3) »).
+##
+## ⚠️⚠️ CE SONT DEUX CHOSES, ET C'EST TOUT LE POINT : `cases_de_la_troupe` dit d'où la troupe PART (la pré-disposition
+## des nodes unite1, unite2…), celle-ci dit OÙ ELLE PEUT ALLER — le rectangle peint par le nœud « Zone de déploiement »
+## de la carte. ⚠️ LES CONFONDRE A DONNÉ LES DEUX DÉFAUTS SUCCESSIFS : les unités posées n'importe où dans la zone
+## (mesuré), ou bien une zone réduite à leurs propres cases, avec le bleu caché sous les sprites.
+##
+## ⚠️ VIDE VEUT DIRE « CETTE MISSION N'EN PEINT AUCUNE » : l'écran de combat retombe alors sur `cases_de_la_troupe`, puis
+## sur la BANDE du mode (voir `CombatTactique._cellules_du_placement`) — un jeu qui n'écrit rien ne voit rien changer.
+@export var zone_de_la_troupe: Array[Vector2i] = []
+
+
 ## ⭐⭐⭐ LA CARTE DE NIVEAU DONT CETTE MISSION VIENT (21 déc. 2026, demande de l'auteur : « comme tu as dit les tuiles
 ## ne se dessinent pas sur la carte de combat tu peux faire »).
 ##

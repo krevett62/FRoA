@@ -86,13 +86,18 @@ func test_une_carte_dessinee_dans_un_coin_est_ramenee_a_l_origine() -> void:
 	_egal(Vector2i(mission.terrain.largeur, mission.terrain.hauteur), Vector2i(2, 1),
 		"Le plateau fait la taille du dessin, pas celle de la carte entière")
 
-	# ⭐⭐⭐ LES PLACES DE LA TROUPE SONT LA ZONE PEINTE SOUS L'ÉQUIPE (21 déc. 2026 — c'est un CHANGEMENT, pas un
-	# ajustement) : la carte d'essai en peint une d'UNE case, au coin (5, 5) — donc (0, 0) sur le plateau. ⚠️⚠️ Les deux
-	# slots, eux, étaient à (5,5) et (6,5) : ce n'est PLUS leur position qui décide des places dès qu'une zone est
-	# peinte, et c'est exactement ce que cette ligne mesure (voir `CarteStrategique._la_zone_de_l_equipe`). Le décalage,
-	# lui, se lit toujours ici — c'est lui que le coin de la zone éprouve.
-	_egal(mission.cases_de_la_troupe, _des_cases([Vector2i(0, 0)]),
-		"Les places de la troupe sont celles de la zone peinte, ramenées à l'origine du plateau")
+	# ⭐⭐⭐ LES PLACES DE LA TROUPE RESTENT CELLES DES SLOTS (21 déc. 2026) : les deux slots étaient à (5,5) et (6,5) ⇒
+	# (0,0) et (1,0) sur le plateau, et c'est D'ICI QUE LA TROUPE PART — « selon le positionnement des nodes unite1,
+	# unite2, etc. ». ⚠️⚠️ LA ZONE PEINTE EST UNE AUTRE CHOSE, ET ELLE A SON PROPRE CHAMP : voir la ligne suivante.
+	_egal(mission.cases_de_la_troupe, _des_cases([Vector2i(0, 0), Vector2i(1, 0)]),
+		"Les places de la troupe sont celles des slots, ramenées à l'origine du plateau")
+
+	# ⭐⭐⭐ ET LA ZONE PEINTE SOUS L'ÉQUIPE EST RAMENÉE COMME LE RESTE (21 déc. 2026 ; défaut signalé par l'auteur :
+	# « je n'ai toujours aucune zone de déploiement qui apparaît sur ma carte »). La carte d'essai en peint une d'UNE
+	# case, au coin (5, 5) ⇒ (0, 0) sur le plateau. ⚠️ ELLE NE REMPLACE PAS LES PLACES : c'est exactement ce que ces
+	# deux lignes disent ensemble.
+	_egal(mission.zone_de_la_troupe, _des_cases([Vector2i(0, 0)]),
+		"La zone de déploiement peinte est ramenée à l'origine du plateau")
 
 	# Et les ennemis : celui de la carte est posé sur la case (6,5) du dessin ⇒ (1,0) sur le plateau.
 	_egal(mission.ennemis.size(), 1, "La carte d'essai porte un ennemi")
@@ -163,19 +168,15 @@ func test_la_carte_du_projet_se_lit() -> void:
 		var plateau := Vector2i(mission.terrain.largeur, mission.terrain.hauteur)
 		_verifier(plateau.x > 0 and plateau.y > 0, "%s : la carte dessine un plateau" % chemin.get_file())
 
-		# ⭐⭐⭐ LES PLACES DE LA TROUPE : LA ZONE QUE LA CARTE PEINT SOUS SON ÉQUIPE QUAND ELLE EN PEINT UNE (21 déc.
-		# 2026), et sinon UNE PAR SLOT — « selon le positionnement des nodes unite1, unite2, etc. ». ⚠️⚠️ LES DEUX SE
-		# LISENT SUR LA CARTE, jamais recopiés : une carte qui agrandit sa zone ne fait pas rougir cet essai — seule une
-		# zone PEINTE QUI N'ARRIVE PAS jusqu'aux places le fait.
-		var peinte := _taille_de_la_zone_du_joueur(chemin)
-		if peinte > 0:
-			_egal(mission.cases_de_la_troupe.size(), peinte,
-				"%s : les places sont les cases de sa zone peinte" % chemin.get_file())
-		else:
-			var equipe := _l_equipe_de_la_carte(chemin)
-			if equipe != null:
-				_egal(mission.cases_de_la_troupe.size(), equipe.nombre_de_slots(),
-					"%s : sans zone peinte, une place par slot, ni plus ni moins" % chemin.get_file())
+		# ⭐⭐⭐ UNE PLACE PAR SLOT — « trois slots, trois places » — ET LA ZONE À PART (21 déc. 2026) : les deux se LISENT
+		# sur la carte, jamais recopiés, donc une carte qui change de zone ou de nombre de slots ne fait pas rougir cet
+		# essai. ⚠️⚠️ C'est ce que la mission dit à l'arène pour son nombre de rangées, et c'est ce qui a été cassé un
+		# moment : une zone de trente-six cases n'est pas trente-six unités.
+		var peinte := _ce_que_la_carte_peint(chemin)
+		_egal(mission.cases_de_la_troupe.size(), int(peinte["slots"]),
+			"%s : une place par slot, ni plus ni moins" % chemin.get_file())
+		_egal(mission.zone_de_la_troupe.size(), int(peinte["zone"]),
+			"%s : la zone peinte arrive entière" % chemin.get_file())
 
 		# ⚠️ ET CHAQUE ENNEMI TIENT DANS LE PLATEAU, SANS DEUX FOIS LA MÊME CASE : ce sont des INVARIANTS du pont,
 		# pas le dessin de l'auteur — un ennemi hors du plateau ou empilé ne serait jamais jouable.
@@ -316,32 +317,25 @@ func _un_modele_du_catalogue() -> FicheEntite:
 	return null
 
 
-## ⭐⭐⭐ COMBIEN DE CASES LA ZONE DE DÉPLOIEMENT DU JOUEUR FAIT-ELLE, sur une carte du disque ? ⚠️⚠️ ON LA LIT SUR LA CARTE
-## ELLE-MÊME (`taille_en_cases`, la donnée que `cases_depuis` développe) : aucun nombre n'est recopié ici, et une carte qui
-## agrandit sa zone ne fait pas rougir l'essai. Zéro veut dire « cette carte n'en peint aucune » — c'est le cas du repli
-## « une place par slot ».
+## ⭐⭐⭐ CE QU'UNE CARTE DU DISQUE PEINT POUR LE JOUEUR, en deux nombres : ses SLOTS (« trois slots, trois places ») et
+## les CASES de sa zone de déploiement. ⚠️⚠️ LES DEUX SE LISENT SUR LA CARTE — aucun nombre n'est recopié ici, et une
+## carte qui change de zone ou de slots ne fait pas rougir l'essai.
 ##
-## ⚠️ ELLE REND UN NOMBRE, PAS L'ÉQUIPE : la carte est libérée avant de sortir (voir `_l_equipe_de_la_carte`, qui rend un
-## nœud d'une carte déjà libérée — ça a tenu jusqu'ici, et ce n'est pas une raison pour recommencer).
-func _taille_de_la_zone_du_joueur(chemin: String) -> int:
+## ⚠️ ELLE REND DES NOMBRES, PAS DES NŒUDS : la carte est libérée avant de sortir. L'ancienne petite main rendait
+## l'équipe d'une carte déjà libérée — ça a tenu, et ce n'est pas une raison pour recommencer.
+func _ce_que_la_carte_peint(chemin: String) -> Dictionary:
 	var carte := (load(chemin) as PackedScene).instantiate()
 	var equipe := _chercher_equipe(carte)
-	var cases := 0
+	var slots := 0
+	var zone := 0
 	if equipe != null:
 		for enfant in equipe.get_children():
 			if enfant is ZoneDeDeploiement:
-				var zone := enfant as ZoneDeDeploiement
-				cases += zone.taille_en_cases.x * zone.taille_en_cases.y
+				var peinte := enfant as ZoneDeDeploiement
+				zone += peinte.taille_en_cases.x * peinte.taille_en_cases.y
+		slots = equipe.nombre_de_slots()
 	carte.free()
-	return cases
-
-
-## L'ÉQUIPE D'UNE CARTE DU DISQUE, lue par la même règle que le pont : par le TYPE.
-func _l_equipe_de_la_carte(chemin: String) -> EquipeDeNiveau:
-	var carte := (load(chemin) as PackedScene).instantiate()
-	var equipe := _chercher_equipe(carte)
-	carte.free()
-	return equipe
+	return { "slots": slots, "zone": zone }
 
 
 func _chercher_equipe(noeud: Node) -> EquipeDeNiveau:

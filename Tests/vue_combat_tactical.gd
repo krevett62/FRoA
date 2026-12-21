@@ -126,13 +126,14 @@ func _preparer_la_partie() -> void:
 ## ⭐⭐⭐ LA MISSION DE L'ESSAI DU PLACEMENT : elle est MONTÉE ici, jamais lue dans les ressources de l'auteur (même
 ## promesse que le reste du harnais).
 ##
-## ⚠️⚠️ SA ZONE EST CELLE D'UNE CARTE PEINTE — un nœud « Zone de déploiement » sous l'équipe devenu les places de la
-## troupe (voir `CarteStrategique._la_zone_de_l_equipe`). C'est ce que l'auteur verra désormais sur la sienne : mesuré,
-## 36 cases de zone pour trois unités, là où il n'en avait que trois (celles de ses unités).
+## ⚠️⚠️ ELLE DIT LES DEUX CHOSES, COMME LA CARTE DE L'AUTEUR (21 déc. 2026) : ses PLACES (`cases_de_la_troupe`, d'où la
+## troupe PART — « selon le positionnement des nodes unite1, unite2… ») et sa ZONE (`zone_de_la_troupe`, le rectangle où
+## elle a le droit d'aller, celui que peint le nœud « Zone de déploiement »). Le bleu se lit sur la ZONE ; les places ne
+## décident que du départ, et les confondre a donné les deux défauts successifs de l'auteur.
 ##
-## ⚠️ ET ELLE COMPTE DES CASES LIBRES AUTOUR DE LA TROUPE, exprès : c'est ainsi que la zone bleue se voit SANS se cacher
-## sous les sprites. L'autre cas — une zone PLEINE, où deux héros échangent leur place — est verrouillé par l'essai
-## (voir Tests/test_placement_manuel.gd, « une zone pleine se prend par échange »).
+## ⚠️ LA ZONE COMPTE DES CASES LIBRES AUTOUR DE LA TROUPE, exprès : c'est ainsi que le bleu se voit SANS se cacher sous
+## les sprites. L'autre cas — une zone PLEINE, où deux héros échangent leur place — est verrouillé par l'essai (voir
+## Tests/test_placement_manuel.gd, « une zone pleine se prend par échange »).
 func _une_mission_de_placement() -> FicheMission:
 	var terrain := FicheTerrainCombat.new()
 	terrain.id = "champ_du_placement"
@@ -145,11 +146,19 @@ func _une_mission_de_placement() -> FicheMission:
 	mission.terrain = terrain
 	mission.la_troupe_participe = true
 
-	var cases: Array[Vector2i] = []
+	# LES PLACES : six cases au centre, deux colonnes sur trois lignes — c'est là que la troupe commence.
+	var places: Array[Vector2i] = []
+	for x in range(3, 5):
+		for y in range(2, 5):
+			places.append(Vector2i(x, y))
+	mission.cases_de_la_troupe = places
+
+	# LA ZONE : plus large, tout autour — c'est elle qu'on veut voir en bleu.
+	var zone: Array[Vector2i] = []
 	for x in range(1, 6):
 		for y in range(1, 5):
-			cases.append(Vector2i(x, y))
-	mission.cases_de_la_troupe = cases
+			zone.append(Vector2i(x, y))
+	mission.zone_de_la_troupe = zone
 
 	# ⚠️ AVEC UNE MISSION, LES GROUPES D'EN FACE VIENNENT D'ELLE : sans cette ligne, le harnais n'aurait personne à
 	# montrer de l'autre côté. On lui donne le premier groupe qu'il a déjà fabriqué pour sa rencontre.

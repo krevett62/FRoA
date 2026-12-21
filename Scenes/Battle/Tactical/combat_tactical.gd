@@ -1711,7 +1711,15 @@ func _on_commencer_le_combat() -> void:
 ## autoriser une place que le jeu refuse (un mur, un corps déjà posé).
 func _cellules_du_placement() -> Array[Vector2i]:
 	var candidates: Array[Vector2i] = []
-	if mission != null and not mission.cases_de_la_troupe.is_empty():
+	# ⭐⭐⭐ LA ZONE PEINTE PASSE AVANT LES PLACES (21 déc. 2026) : une mission peut dire LES DEUX — la zone où le joueur a
+	# le droit de poser sa troupe, et les places d'où elle part. ⚠️⚠️ C'est la ZONE que ce guichet-ci montre et laisse
+	# cliquer ; les places ne concernent que le DÉPART, et c'est `DeploiementTactique.placer_un_camp` qui les lit.
+	#
+	# ⚠️ UNE MISSION QUI N'EN PEINT AUCUNE retombe sur ses places, puis sur la bande du mode (la règle d'hier, intacte) :
+	# aucun jeu n'écrit `zone_de_la_troupe` aujourd'hui, donc rien ne change pour lui.
+	if mission != null and not mission.zone_de_la_troupe.is_empty():
+		candidates = mission.zone_de_la_troupe.duplicate()
+	elif mission != null and not mission.cases_de_la_troupe.is_empty():
 		candidates = mission.cases_de_la_troupe.duplicate()
 	else:
 		var bandes := DeploiementTactique.bandes(plateau)
