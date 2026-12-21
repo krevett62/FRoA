@@ -478,7 +478,7 @@ func _deployer_les_deux_camps() -> Array[FicheEntite]:
 	var restes: Array[FicheEntite] = []
 	if mission.la_troupe_participe and not equipe.is_empty():
 		restes.append_array(DeploiementTactique.placer_un_camp(
-			plateau, equipe, [] as Array[Vector2i], GameConstants.CampTactique.HEROS,
+			plateau, equipe, mission.cases_de_la_troupe, GameConstants.CampTactique.HEROS,
 			0, graine_du_deploiement
 		))
 	restes.append_array(_deployer_les_unites_de_mission())

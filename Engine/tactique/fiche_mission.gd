@@ -58,6 +58,19 @@ extends Resource
 @export var objectif: GameConstants.ObjectifDeMission = GameConstants.ObjectifDeMission.BALAYER
 
 
+## ⭐⭐⭐ OÙ LA TROUPE DU JOUEUR SE POSE, QUAND LA MISSION LE SAIT (21 déc. 2026). Réponse de l'auteur : « oui on peut
+## faire ça, une pré-disposition des unités du joueur selon le positionnement des nodes unite1, unite2, etc. ».
+##
+## ⚠️⚠️ VIDE VEUT DIRE « JE NE DIS RIEN » : la troupe part alors dans sa bande, la règle d'hier, INTACTE — et c'est
+## ce que fait tout le jeu d'aujourd'hui, qui n'écrit jamais ce champ. Fourni, c'est la i-ème unité de la troupe qui
+## se pose sur la i-ème case (`DeploiementTactique.placer_un_camp`, qui enchaîne les points puis la zone), et une
+## unité de trop dans la troupe se rabat sur sa bande plutôt que de rester à la porte.
+##
+## ⚠️ ELLE PASSE APRÈS LES MURS : une case de ce plan qui n'existe pas, qui est un mur, ou qui est déjà prise, est
+## simplement ignorée — un plan d'auteur approximatif ne doit pas empêcher un combat de se jouer.
+@export var cases_de_la_troupe: Array[Vector2i] = []
+
+
 ## ==============================================================================
 ## CE QUE LE MOTEUR LIT D'UNE MISSION
 ## ==============================================================================

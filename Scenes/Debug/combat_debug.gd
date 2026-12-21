@@ -53,6 +53,10 @@ const DOSSIER_MISSIONS := "res://Resources/Missions"
 ## JUSQU'OÙ L'ARÈNE OFFRE DES EMPLACEMENTS EN MODE STRATÉGIQUE : le jeu n'a plus de plafond, mais un écran a bien une
 ## fin — et douze par camp, c'est déjà plus que ce qu'une carte d'essai peut porter de lisible.
 const MAX_EMPLACEMENTS_ARENE: int = 12
+## ⭐⭐⭐ COMBIEN D'EMPLACEMENTS QUAND LA CARTE NE DIT RIEN (21 déc. 2026, règle de l'auteur : « si aucune carte
+## sélectionnée, on met un défaut de 6/6 emplacements »). C'est le point de départ d'un essai stratégique SANS carte :
+## six d'un côté, six de l'autre — de quoi essayer le mode sans avoir encore rien peint.
+const EMPLACEMENTS_SANS_CARTE: int = 6
 const AUCUN := "— aucun —"
 
 ## Ce que l'essai met de côté (et rend au retour) : la partie en cours ne doit pas bouger.
@@ -91,6 +95,33 @@ var _mode_mis_de_cote: int = -1
 ## l'affectation, et l'écran ne s'ouvrirait plus du tout (vu à l'essai, pas deviné).
 var _choix_mission: OptionButton
 var _missions: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐ LA CARTE DE NIVEAU DE L'ESSAI (21 déc. 2026, demande de l'auteur : « le nombre de slots joueur et monstre se
+## calcule en fonction de la carte sélectionnée dans la liste »). C'est une carte PEINTE, lue par `CarteStrategique` :
+## elle donne ses places au joueur, ses ennemis, et la taille de son plateau. Une carte choisie impose donc le mode
+## stratégique, exactement comme une mission.
+##
+## ⭐⭐ ET SES DEUX CAMPS SE PRÉ-REMPLISSENT DANS LES RANGÉES plutôt que d'être joués d'office : l'auteur garde la main
+## sur une carte déjà construite — retirer un ennemi de trop, monter un niveau, remplacer quelqu'un, puis essayer.
+var _choix_carte: OptionButton
+var _cartes: PackedStringArray = PackedStringArray()
+## LE CHEMIN DE LA CARTE CHOISIE, gardé POUR SURVIVRE À UNE RECONSTRUCTION D'ÉCRAN : `_tout_rebatir` démonte la liste
+## des cartes comme le reste, et une sélection qui ne vivrait que dans un `OptionButton` serait perdue au premier
+## changement d'emplacement. La mission voyage dans la mémoire de l'arène ; une carte n'a qu'un chemin, on le tient ici.
+var _carte_choisie: String = ""
+## ⭐⭐⭐ LA CARTE VIENT D'ÊTRE CHOISIE, DONC ELLE A LA PAROLE UNE FOIS (21 déc. 2026, mesuré : sans ce drapeau, le
+## pré-remplissage était EFFACÉ à la seconde où il avait lieu).
+##
+## ⚠️⚠️ LA REPRISE DU DERNIER ESSAI EST NORMALE ET DOIT GAGNER — au retour d'un combat, l'auteur retrouve ce qu'il
+## avait réglé, c'est la raison d'être de la mémoire de l'arène. Mais quand il vient de choisir une carte, ce qu'il
+## veut voir, c'est LA CARTE : la reprise est alors celle d'un autre essai, et elle n'a rien à dire. Le drapeau ne
+## vaut donc que pour la reconstruction qui suit immédiatement le choix.
+var _carte_a_preter: bool = false
+## LA CARTE DÉJÀ LUE, gardée avec son chemin : `_la_mission_de_la_carte` est appelée plusieurs fois par reconstruction
+## d'écran (les plafonds, les listes, le pré-remplissage), et relire la scène à chaque fois coûterait une
+## instanciation par appel. ⚠️ Changer de carte change le chemin, donc relit — mais une carte réenregistrée dans
+## l'éditeur demande de rouvrir l'arène (F6), et c'est la seule chose à savoir de ce cache.
+var _carte_lue: String = ""
+var _mission_de_la_carte: FicheMission = null
 ## LE NOMBRE D'EMPLACEMENTS DE CET ESSAI — VARIABLE depuis le 21 déc. 2026 : il suit le mode (voir
 ## `_plafond_des_joueurs` et `_plafond_des_monstres`) et se règle avec les deux compteurs posés sous chaque titre.
 var _spin_joueurs: SpinBox
@@ -216,6 +247,12 @@ func _construire_interface() -> void:
 	_titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
 	_choix_mission = _liste(gauche, 430.0)
 
+	# ⭐⭐⭐ LA CARTE DE NIVEAU DE L'ESSAI (21 déc. 2026, demande de l'auteur) : une carte PEINTE, avec ses places, ses
+	# ennemis et son plateau. C'est la liste où l'on prend un niveau tel qu'il est, avant qu'un jeu ne s'en serve — et
+	# c'est elle qui décide du NOMBRE d'emplacements des deux camps quand elle est choisie.
+	_titre(gauche, "CARTE (elle donne ses places, ses ennemis et son plateau)")
+	_choix_carte = _liste(gauche, 430.0)
+
 	_titre(gauche, "RENCONTRE (garnit les emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
@@ -290,6 +327,9 @@ func _construire_interface() -> void:
 	_spin_joueurs.value_changed.connect(_sur_nombre_change)
 	_spin_monstres.value_changed.connect(_sur_nombre_change)
 	_choix_mission.item_selected.connect(_sur_mission_change)
+	# ⭐⭐⭐ ET LA CARTE (21 déc. 2026) : elle rebâtit comme la mission, mais pour une autre raison — elle change le
+	# NOMBRE d'emplacements, donc les rangées elles-mêmes. Le type est posé sur `_choix_carte` (voir `_liste`).
+	_choix_carte.item_selected.connect(_sur_carte_change)
 
 	# LA FICHE DE PERSONNAGE, en lecture seule : la même scène que le donjon et le combat, donc
 	# elle suit le système choisi ci-dessus (CA et Attaque en d20 ; Att/Mag/Déf/Mdf et TP en
@@ -939,15 +979,33 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 ## LE PLAFOND D'EMPLACEMENTS DE L'ÉQUIPE POUR CET ESSAI : le mode stratégique lève celui du jeu, les autres le
 ## gardent (voir `GameConstants.PLAFOND_DE_LA_TROUPE`).
 func _plafond_des_joueurs() -> int:
-	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+	# ⭐⭐⭐ LA CARTE D'ABORD (21 déc. 2026) : elle seule sait combien de places elle a peintes, et c'est ce que
+	# l'auteur veut voir quand il en choisit une.
+	var de_la_carte := _places_de_la_carte()
+	if de_la_carte > 0:
+		return de_la_carte
+	# ⚠️ UNE MISSION GARDE LE PLAFOND LEVÉ : elle apporte ses propres camps, un essai de mission n'a donc aucune
+	# raison d'être bridé à six.
+	if _une_mission_est_choisie():
 		return MAX_EMPLACEMENTS_ARENE
+	# ⭐⭐ ET UN ESSAI STRATÉGIQUE SANS CARTE PART DE SIX (règle de l'auteur) au lieu des douze d'hier : c'est le
+	# point de départ d'un niveau qu'on n'a pas encore peint.
+	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+		return EMPLACEMENTS_SANS_CARTE
 	return GameConstants.PLAFOND_DE_LA_TROUPE
 
 
 ## LE PLAFOND D'EMPLACEMENTS DE MONSTRES POUR CET ESSAI : même règle, l'autre camp.
 func _plafond_des_monstres() -> int:
-	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+	# Même règle que pour l'équipe, l'autre camp : la carte décide, une mission garde son plafond, le stratégique
+	# sans carte part de six.
+	var de_la_carte := _ennemis_de_la_carte()
+	if de_la_carte > 0:
+		return de_la_carte
+	if _une_mission_est_choisie():
 		return MAX_EMPLACEMENTS_ARENE
+	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+		return EMPLACEMENTS_SANS_CARTE
 	return GameConstants.PLAFOND_DE_MONSTRES
 
 
@@ -957,7 +1015,9 @@ func _plafond_des_monstres() -> int:
 ## ⚠️⚠️ C'EST LA SEULE CORRECTION QUE L'ARÈNE S'AUTORISE : partout ailleurs elle ne fait que MONTRER le mode de la
 ## configuration. Un essai de mission en classique n'aurait aucun sens — l'écran d'origine ne connaît pas les missions.
 func _le_mode_de_l_essai() -> int:
-	if _une_mission_est_choisie():
+	# ⭐⭐⭐ UNE MISSION OU UNE CARTE IMPOSE LE STRATÉGIQUE (21 déc. 2026) : une mission EST stratégique, et une carte
+	# de niveau aussi — c'est le seul mode qui sait lire un plateau peint et deux camps posés dessus.
+	if _une_mission_est_choisie() or _une_carte_est_choisie():
 		return GameConstants.ModeDeCombat.STRATEGIQUE
 	var configuration := ConfigurationPartie.get_active()
 	if configuration == null:
@@ -999,6 +1059,10 @@ func _appliquer_le_mode() -> void:
 ## ⚠️ LES CHIFFRES VIENNENT DES CONSTANTES DU JEU, jamais d'un « 5 » écrit ici : le jour où l'auteur les change, la
 ## phrase suit toute seule.
 func _phrase_du_mode(mode: int) -> String:
+	if _une_carte_est_choisie():
+		return "Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau." % [
+			GameConstants.nom_du_mode(mode), _places_de_la_carte(), _ennemis_de_la_carte()
+		]
 	if _une_mission_est_choisie():
 		return "Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif." % (
 			GameConstants.nom_du_mode(mode)
@@ -1060,6 +1124,9 @@ func _remplir_l_ecran() -> void:
 		_nb_monstres = _plafond_des_monstres()
 	_construire_interface()
 	_remplir_systemes()
+	# ⭐⭐⭐ LA LISTE DES CARTES AVANT TOUT CE QUI EN DÉPEND (21 déc. 2026) : c'est elle qui porte la carte choisie,
+	# donc les plafonds, les listes et le pré-remplissage qui s'ensuivent.
+	_remplir_cartes()
 	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (15 déc. 2026). La liste des
 	# joueurs lit le roster de la configuration ACTIVE : garnie avant, elle lit encore celle de la partie.
 	_appliquer_la_configuration_choisie()
@@ -1076,6 +1143,12 @@ func _remplir_l_ecran() -> void:
 		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
 	else:
 		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
+	# ⭐⭐⭐ …SAUF QUAND LA CARTE VIENT D'ÊTRE CHOISIE (21 déc. 2026) : elle passe alors par-dessus la reprise, une
+	# seule fois, parce que c'est ELLE que l'auteur vient de désigner (voir `_carte_a_preter`). C'est le seul cas où
+	# quelque chose suit la reprise, et il est nommé.
+	if _carte_a_preter:
+		_carte_a_preter = false
+		_preter_la_carte()
 	# ⭐ Et la configuration FINALE, celle que la reprise a pu changer : c'est elle qui décide dans quel
 	# système l'arène lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
 	_ecrire_le_systeme_de_l_ecran()
@@ -1154,6 +1227,140 @@ func _poser_la_mission(chemin: String) -> void:
 
 
 ## ==============================================================================
+## LES CARTES DE NIVEAU (21 déc. 2026)
+## ==============================================================================
+##
+## ⭐⭐⭐ UNE CARTE EST UNE SCÈNE PEINTE (`Scenes/Maps/Strategiques/*.tscn`), et `CarteStrategique` la lit pour en
+## faire une `FicheMission` : son plateau, ses places, ses ennemis. L'arène s'en sert pour deux choses, et RIEN
+## d'autre : ce que la carte apporte PRÉ-REMPLIT les rangées, et ce qu'elle peint DÉCIDE du nombre d'emplacements.
+
+## Y A-T-IL UNE CARTE DE CHOISIE ?
+## ⚠️⚠️ ELLE RÉPOND SUR LE CHEMIN RETENU, PAS SUR LA LISTE : c'est ce qui la rend vraie pendant une reconstruction
+## d'écran, quand la liste vient d'être démontée et que la sélection n'est pas encore reposée (voir `_carte_choisie`).
+func _une_carte_est_choisie() -> bool:
+	return not _carte_choisie.is_empty()
+
+
+## LE CHEMIN DE LA CARTE CHOISIE (vide quand il n'y en a pas) : c'est lui que la mémoire de l'arène retient.
+func _chemin_de_la_carte_choisie() -> String:
+	return _carte_choisie
+
+
+## ⭐⭐⭐ LA MISSION QUE LA CARTE CHOISIE PORTE, ou nulle. ⚠️ On la relit quand la CARTE change (voir le cache plus
+## haut) : les plafonds, les listes et le pré-remplissage l'appellent chacun, et une instanciation par appel serait
+## payée à chaque reconstruction d'écran.
+func _la_mission_de_la_carte() -> FicheMission:
+	var chemin := _chemin_de_la_carte_choisie()
+	if chemin.is_empty():
+		_carte_lue = ""
+		_mission_de_la_carte = null
+		return null
+	if chemin != _carte_lue or _mission_de_la_carte == null:
+		_carte_lue = chemin
+		_mission_de_la_carte = CarteStrategique.charger(chemin)
+	return _mission_de_la_carte
+
+
+## COMBIEN DE PLACES LA CARTE DESSINE POUR LE JOUEUR, ou 0 quand il n'y a pas de carte — ou qu'elle n'a peint aucune
+## place : une carte qui ne dit rien laisse la main au mode plutôt que de ramener l'essai à zéro emplacement.
+func _places_de_la_carte() -> int:
+	var mission := _la_mission_de_la_carte()
+	if mission == null:
+		return 0
+	return mission.cases_de_la_troupe.size()
+
+
+## COMBIEN D'ENNEMIS LA CARTE A POSÉS, ou 0 : même règle, et c'est ce compte que les rangées d'en face suivent.
+func _ennemis_de_la_carte() -> int:
+	var mission := _la_mission_de_la_carte()
+	if mission == null:
+		return 0
+	return mission.ennemis.size()
+
+
+## ⭐⭐⭐ LES CARTES TROUVÉES DANS LE DOSSIER DES CARTES DE NIVEAU : chacune est proposée par le NOM de sa scène, et
+## c'est son CHEMIN qui voyage (dans la mémoire, comme les missions) — deux cartes homonymes rangées dans deux
+## dossiers ne se confondent donc jamais.
+##
+## ⚠️⚠️ ON NE LIT PAS LA CARTE ICI : lister ne doit rien charger, sinon une carte lourde ou cassée ferait attendre
+## l'ouverture de l'arène. Ce qu'elle contient est lu au moment de s'en servir.
+func _remplir_cartes() -> void:
+	if _choix_carte == null:
+		return
+	_choix_carte.clear()
+	_choix_carte.add_item(AUCUN)
+	_choix_carte.set_item_metadata(0, "")
+	_cartes = CarteStrategique.cartes_disponibles()
+	for chemin in _cartes:
+		_choix_carte.add_item(chemin.get_file().get_basename())
+		_choix_carte.set_item_metadata(_choix_carte.item_count - 1, chemin)
+	# ⚠️ ET ON REPOSE LA CARTE RETENUE (voir `_carte_choisie`) : sans cette boucle, un changement d'emplacement
+	# ramènerait l'arène sur « aucune carte », avec les plafonds du mode — alors que l'auteur n'a rien changé.
+	for i in range(_choix_carte.item_count):
+		if str(_choix_carte.get_item_metadata(i)) == _carte_choisie:
+			_choix_carte.selected = i
+			return
+	_choix_carte.selected = 0
+
+
+## LA CARTE CHOISIE CHANGE TOUT L'ESSAI : elle impose le mode, elle décide du NOMBRE d'emplacements, et elle
+## pré-remplit les deux camps. On rebâtit donc l'écran, comme pour le nombre d'emplacements ou pour une mission.
+##
+## ⭐⭐ LES DEUX COMPTES SUIVENT LA CARTE (c'est la demande de l'auteur), et zéro veut dire « le défaut du mode » quand
+## elle n'a rien à dire (voir `_remplir_l_ecran`) — c'est la même convention que partout ailleurs ici.
+func _sur_carte_change(index: int) -> void:
+	# ⚠️⚠️ LE CHEMIN SE LIT ICI, ET TOUT DE SUITE : c'est le seul moment où la sélection est fraîche, et c'est lui qui
+	# survivra au rebâtiment (voir `_carte_choisie`).
+	_carte_choisie = ""
+	if _choix_carte != null and index >= 0:
+		_carte_choisie = str(_choix_carte.get_item_metadata(index))
+	_carte_a_preter = not _carte_choisie.is_empty()
+	memoriser_les_choix()
+	_nb_joueurs = _places_de_la_carte()
+	_nb_monstres = _ennemis_de_la_carte()
+	_tout_rebatir()
+
+
+## REPOSE UNE CARTE PAR SON CHEMIN, sans émettre `item_selected` (même raison que la mission : une reprise ne rebâtit
+## pas l'écran). ⚠️ Un chemin disparu retombe sur « aucune », et l'arène dit toujours ce qu'elle va jouer.
+func _poser_la_carte(chemin: String) -> void:
+	_carte_choisie = chemin
+	if _choix_carte == null:
+		return
+	for i in range(_choix_carte.item_count):
+		if str(_choix_carte.get_item_metadata(i)) == chemin:
+			_choix_carte.selected = i
+			_appliquer_le_mode()
+			return
+	_choix_carte.selected = 0
+	_appliquer_le_mode()
+
+
+## ⭐⭐⭐ PRÉ-REMPLIR LES RANGÉES AVEC CE QUE LA CARTE APPORTE : ses ennemis à droite, les unités qu'elle prête à
+## gauche. Demandé par l'auteur : « ça offre quand même en débug la possibilité de retirer/modifier des unités sur une
+## map déjà construite pour tester ».
+##
+## ⚠️⚠️ C'EST UN PRÉ-REMPLISSAGE, PAS UNE DÉCISION : ce sont les RANGÉES qui partent au combat (voir
+## `preparer_l_essai`), donc tout ce qui est posé ici peut être retiré, remplacé, monté de niveau.
+##
+## ⚠️ ELLE PASSE AVANT `restaurer_les_choix` : la reprise du dernier essai commande, sinon les choix de l'auteur
+## seraient écrasés par la carte à chaque retour de combat (voir `_remplir_l_ecran`).
+##
+## ⚠️ Un chemin absent de la liste y est AJOUTÉ par `_choisir_chemin` — c'est la règle de l'arène, qui ne cache jamais
+## un fichier qu'on lui désigne, et c'est elle qui fait qu'une carte d100 se pré-remplit même en configuration d20.
+func _preter_la_carte() -> void:
+	var mission := _la_mission_de_la_carte()
+	if mission == null:
+		return
+	for i in range(mini(_choix_monstre.size(), mission.ennemis.size())):
+		_choisir_chemin(_choix_monstre[i], str(mission.ennemis[i].get("chemin", "")))
+		if i < _quantites.size():
+			_quantites[i].value = 1.0
+	for i in range(mini(_choix_joueur.size(), mission.unites.size())):
+		_choisir_chemin(_choix_joueur[i], str(mission.unites[i].get("chemin", "")))
+
+
+## ==============================================================================
 ## 4. LE LANCEMENT
 ## ==============================================================================
 
@@ -1171,6 +1378,21 @@ func preparer_l_essai() -> bool:
 	# ⚠️ LA TROUPE, ELLE, RESTE OBLIGATOIRE : `GameState.lancer_combat` refuse un combat sans équipe active, et c'est
 	# une règle du jeu, pas une règle de l'arène.
 	var rencontre := _rencontre_choisie()
+	# ⭐⭐⭐ UNE CARTE CHOISIE APPORTE LE PLATEAU (21 déc. 2026) : sa mission donne le terrain et les PLACES de la
+	# troupe (la pré-disposition peinte par l'auteur), mais SES DEUX CAMPS VIENNENT DES RANGÉES — l'auteur peut donc
+	# retirer ou modifier ce que la carte prévoyait, et c'est ce qu'il voit dans l'arène qui se bat.
+	#
+	# ⚠️⚠️ ON PREND UNE COPIE (`duplicate`) ET NON LA CARTE EN CACHE : les camps remplacés ici ne doivent pas devenir
+	# ceux que les plafonds reliront au retour du combat.
+	# ⚠️ ET LES UNITÉS PRÊTÉES PAR LA CARTE S'EFFACENT : elles ont été pré-remplies dans les rangées du joueur (voir
+	# `_preter_la_carte`), elles sont donc de la troupe pour cet essai — les garder aussi en unités de mission les
+	# ferait naître deux fois.
+	if mission == null and _une_carte_est_choisie():
+		var de_la_carte := _la_mission_de_la_carte()
+		if de_la_carte != null:
+			mission = de_la_carte.duplicate(true) as FicheMission
+			mission.ennemis = rencontre
+			mission.unites = [] as Array[Dictionary]
 	if mission == null and rencontre.is_empty():
 		_message.text = "Choisissez au moins un monstre (colonne de droite)."
 		return false
@@ -1451,6 +1673,9 @@ func memoriser_les_choix() -> void:
 		# ⭐⭐⭐ LA MISSION DE L'ESSAI part avec les choix, comme le reste (21 déc. 2026) : revenir d'un essai doit
 		# rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon il faudrait la rechoisir à chaque retour.
 		"mission": _chemin_de_la_mission_choisie(),
+		# ⭐⭐⭐ ET LA CARTE DE NIVEAU AVEC (21 déc. 2026), pour la même raison : revenir d'un essai doit rendre
+		# l'arène DANS L'ÉTAT où on l'a laissée, carte comprise.
+		"carte": _chemin_de_la_carte_choisie(),
 		# ⭐⭐ ET LE NOMBRE D'EMPLACEMENTS AUSSI (21 déc. 2026), et pour une raison précise : IL DÉCIDE DES RANGÉES,
 		# qui se bâtissent AVANT la reprise des choix — c'est `_ready` qui le relit, donc il doit voyager avec la
 		# mémoire de l'arène et pas seulement avec ses sélecteurs.
@@ -1501,6 +1726,10 @@ func restaurer_les_choix() -> bool:
 	# des rangées, qui existent avant cette reprise.
 	if _choix_mission != null:
 		_poser_la_mission(str(_memoire.get("mission", "")))
+	# ⭐⭐⭐ LA CARTE REPRISE AUSSI (21 déc. 2026), et AVANT les listes de camps : c'est elle qui décide du nombre
+	# d'emplacements, donc des rangées que les deux lignes suivantes vont garnir.
+	if _choix_carte != null:
+		_poser_la_carte(str(_memoire.get("carte", "")))
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
 	var table := str(_memoire.get("table", ""))
 	if not table.is_empty():
