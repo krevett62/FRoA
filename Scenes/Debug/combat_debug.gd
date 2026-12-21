@@ -1231,8 +1231,42 @@ func _sur_nombre_change(_valeur: float) -> void:
 
 ## LA MISSION CHOISIE CHANGE TOUT L'ESSAI (21 déc. 2026) : elle impose le mode stratégique, donc les plafonds — c'est
 ## pour ça qu'on rebâtit, comme pour le nombre d'emplacements.
+##
+## ⭐⭐⭐ ET ELLE AMÈNE SA CARTE, QUI DEVIENT LA CARTE CHOISIE (21 déc. 2026, défaut signalé par l'auteur : « quand je
+## sélectionne une mission par rapport à la carte directement, elle ne charge rien — ni la carte, ni les slots
+## d'unités »).
+##
+## ⚠️⚠️ CE N'ÉTAIT PAS UNE MISSION VIDE, C'ÉTAIT LA FORME MÊME D'UNE MISSION : `mission_01.tres` ne porte que son
+## identité, sa description et `carte_de_niveau` — le chemin de la carte. TOUT LE RESTE VIT DANS LA CARTE : ses unités
+## peintes, ses zones de déploiement, ses ennemis, son plateau. Une mission n'a donc rien à pré-remplir elle-même, et
+## l'écran avait l'air vide parce qu'il ne lisait pas ce chemin.
+##
+## ⭐ ON POSE DONC CETTE CARTE COMME SI L'AUTEUR L'AVAIT CHOISIE LUI-MÊME dans la liste CARTE : c'est le même chemin de
+## code (`_poser_la_carte`), donc exactement les mêmes conséquences — les compteurs suivent ses places et ses ennemis,
+## ses deux camps se pré-remplissent, et son plateau est celui qu'il a peint. AUCUN code parallèle, et rien à
+## comprendre deux fois le jour où la carte change.
+##
+## ⚠️⚠️ ET ON REMÉMORISE DERRIÈRE (mesuré : sans cela, LE CHOIX NE PREND PAS). `_tout_rebatir()` refait l'écran, et
+## `_remplir_l_ecran` repose alors la carte DEPUIS LA MÉMOIRE (`restaurer_les_choix`, qui appelle `_poser_la_carte`).
+## La mémoire ayant été écrite AVANT qu'on ne pose la carte de la mission, elle disait encore « aucune carte » : le
+## rebâtiment remettait donc la carte choisie à VIDE, et l'auteur voyait toujours ses rangées vides — c'est le premier
+## essai de ce correctif, et il a montré exactement cela. La seconde reprise de mémoire est ce qui rend le choix
+## durable, et c'est aussi la bonne façon de le dire : l'arène RETIENT la carte qu'elle montre.
+##
+## ⚠️ UNE MISSION SANS CARTE NE TOUCHE À RIEN : la mission joue alors ses propres unités (voir `FicheMission.unites`)
+## et l'arène reste telle qu'elle était réglée à la main.
 func _sur_mission_change(_index: int) -> void:
 	memoriser_les_choix()
+	var sa_carte := _la_carte_de_la_mission_choisie()
+	if not sa_carte.is_empty():
+		_carte_a_preter = true
+		_poser_la_carte(sa_carte)
+		# ⭐ APRÈS la pose, et pas avant : `_poser_la_carte` applique le mode au passage, et les deux comptes doivent
+		# être ceux de la carte au moment où l'écran se rebâtit.
+		_nb_joueurs = _places_de_la_carte()
+		_nb_monstres = _ennemis_de_la_carte()
+		# ⭐⭐ ET LA MÉMOIRE SUIT, sinon le rebâtiment repose la carte d'avant (voir le long commentaire ci-dessus).
+		memoriser_les_choix()
 	_tout_rebatir()
 
 
@@ -1378,6 +1412,20 @@ func _charger_mission(chemin: String) -> FicheMission:
 ## LA MISSION QUE L'ESSAI VA JOUER, ou null.
 func _la_mission_choisie() -> FicheMission:
 	return _charger_mission(_chemin_de_la_mission_choisie())
+
+
+## ⭐⭐⭐ LA CARTE QUE LA MISSION CHOISIE AMÈNE (21 déc. 2026), ou une chaîne vide quand elle n'en apporte aucune (ou
+## qu'aucune mission n'est choisie). C'est le cœur du défaut signalé par l'auteur — « quand je sélectionne une mission
+## par rapport à la carte directement, elle ne charge rien (ni la carte, ni les slots d'unités) » : sa mission ne porte
+## QUE ce chemin, et tout le reste de son monde (unités peintes, zones, ennemis, plateau) vit dans la carte.
+##
+## ⚠️ ELLE PASSE PAR `_la_mission_choisie`, donc par le MÊME chargement que l'essai : une carte absente ou un fichier
+## qui n'est pas une mission rend une chaîne vide, et l'écran ne bouge pas.
+func _la_carte_de_la_mission_choisie() -> String:
+	var mission := _la_mission_choisie()
+	if mission == null:
+		return ""
+	return mission.carte_de_niveau
 
 
 ## LE CHEMIN DE LA MISSION CHOISIE, ou une chaîne vide : c'est ce que la mémoire de l'arène retient, et ce que
