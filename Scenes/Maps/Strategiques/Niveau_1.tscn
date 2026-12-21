@@ -2,9 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://vc085ll400u" path="res://Assets/Textures/Tilesets/FE-Sets/FE_Set12.png" id="1_o6brv"]
 [ext_resource type="PackedScene" path="res://Scenes/Units/Enemy/warrior.tscn" id="2_guerrier"]
-[ext_resource type="Script" path="res://Engine/tactique/equipe_de_niveau.gd" id="3_equipe"]
-[ext_resource type="Script" path="res://Engine/tactique/zone_de_deploiement.gd" id="4_zone"]
-[ext_resource type="Script" path="res://Engine/tactique/unite_strategique.gd" id="5_unite"]
+[ext_resource type="Script" uid="uid://kfj65br7lhvt" path="res://Engine/tactique/equipe_de_niveau.gd" id="3_equipe"]
+[ext_resource type="Script" uid="uid://bekd0yqiqsrxd" path="res://Engine/tactique/zone_de_deploiement.gd" id="4_zone"]
+[ext_resource type="Script" uid="uid://dkipmen16e75a" path="res://Engine/tactique/unite_strategique.gd" id="5_unite"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0yu03"]
 texture = ExtResource("1_o6brv")
@@ -1243,30 +1243,37 @@ tile_set = SubResource("TileSet_pe2uw")
 [node name="Equipe" type="Node2D" parent="." unique_id=579166743]
 script = ExtResource("3_equipe")
 
-[node name="Zone de déploiement" type="Node2D" parent="Equipe"]
-position = Vector2(32, 208)
+[node name="Zone de déploiement" type="Node2D" parent="Equipe" unique_id=687159810]
+position = Vector2(119, 290)
 script = ExtResource("4_zone")
-taille_en_cases = Vector2i(6, 6)
 
-[node name="Unite1" type="Node2D" parent="Equipe"]
-position = Vector2(56, 248)
+[node name="Unite1" type="Node2D" parent="Equipe" unique_id=1058154255]
+position = Vector2(161, 314)
+script = ExtResource("5_unite")
+
+[node name="Unite2" type="Node2D" parent="Equipe" unique_id=100812562]
+position = Vector2(177, 330)
+script = ExtResource("5_unite")
+
+[node name="Unite3" type="Node2D" parent="Equipe" unique_id=1362497497]
+position = Vector2(143, 330)
 script = ExtResource("5_unite")
 
 [node name="Ennemis" type="Node2D" parent="." unique_id=1218686494]
 
 [node name="Warrior1" parent="Ennemis" unique_id=1302125483 instance=ExtResource("2_guerrier")]
-position = Vector2(408, 248)
+position = Vector2(105, 107)
 graine_aleatoire = false
 graine = 31415
 
 [node name="Warrior2" parent="Ennemis" unique_id=755112846 instance=ExtResource("2_guerrier")]
-position = Vector2(376, 280)
+position = Vector2(159, 138)
 niveau = 2
 graine_aleatoire = false
 graine = 31415
 
 [node name="Warrior3" parent="Ennemis" unique_id=2116427807 instance=ExtResource("2_guerrier")]
-position = Vector2(408, 312)
+position = Vector2(203, 105)
 niveau = 3
 graine_aleatoire = false
 graine = 31415

@@ -13,4 +13,4 @@ dossier_races = "res://Resources/Races/d20_custom"
 roster_de_depart = "res://Resources/Characters/Roster_d20"
 dossier_monstres = "res://Resources/Monsters/d20_edited/"
 dossier_rencontres = "res://Resources/Encounters/d20_custom/"
-mode_de_combat = 2
+mode_de_combat = 1
