@@ -5236,6 +5236,24 @@ func get_degats_arme(main_secondaire: bool = false) -> Dictionary:
 	}
 
 
+## ⭐⭐⭐ L'ÉLÉMENT DE L'ATTAQUE DE BASE, SANS RIEN LANCER (21 déc. 2026) : le type de l'ARME TENUE, ou celui de la
+## créature quand elle frappe à mains nues. C'est la SEULE lecture de ce type, et `attaquer_avec_arme` la partage —
+## sans quoi deux appels pourraient répondre deux choses différentes.
+##
+## ⚠️ `main_secondaire` DÉSIGNE LA MAIN QUI FRAPPE, et elle compte : une attaque de la main gauche prend le type DE SA
+## DAGUE, jamais celui de la main droite. ⚠️⚠️ C'est mesuré, pas supposé : écrit d'abord sans ce paramètre, cette
+## porte faisait frapper la main gauche avec le type de la droite — et `Tests/test_attaque_arme.gd` l'a vu tout de
+## suite (« le type de dégâts de la dague, attendu 1, obtenu 0 »).
+##
+## ⚠️⚠️ ELLE EXISTE PARCE QUE `attaquer_avec_arme` LANCE LES DÉS (`arme.lancer_effet()` et `DiceUtils.get_value`) :
+## demander l'élément d'un coup ne doit pas jeter les dégâts. Un APERÇU qui passerait par l'autre porte décalerait
+## tous les jets du combat, et le joueur rejouerait sa partie autrement. ⚠️ Le plateau tactique connaît déjà ce piège
+## pour la PORTÉE (voir `CombatTactique._portee_de`, qui lit `get_arme_equipee` pour la même raison).
+func get_type_de_l_attaque_de_base(main_secondaire: bool = false) -> GameConstants.TypeDegats:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	return arme.effet_type if arme != null else type_effet
+
+
 ## Effectue une attaque avec l'arme équipée (ou les dégâts naturels/innés de l'entité).
 ## `main_secondaire` frappe de l'arme de la GAUCHE : ses dés, sa portée et son type viennent d'elle,
 ## et son modificateur de dégâts est celui de la main secondaire (voir get_modificateur_degats_arme).
@@ -5253,7 +5271,7 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 			# ⭐⭐⭐ UN COUP PORTÉ DEPUIS LA CACHETTE EST DOUBLÉ (voir Discretion) : la fonction rend les
 			# dégâts tels quels quand on n'est pas caché, il n'y a donc rien à vérifier ici.
 			"degats": max(1, Discretion.multiplier_les_degats(self, damage)),
-			"type": arme.effet_type,
+			"type": get_type_de_l_attaque_de_base(main_secondaire),
 			"portee": arme.portee
 		}
 	else:
@@ -5262,7 +5280,7 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 		var degats_base := degats_augmentes(DiceUtils.get_value(degats))
 		return {
 			"degats": max(1, degats_base),
-			"type": type_effet,
+			"type": get_type_de_l_attaque_de_base(main_secondaire),
 			"portee": portee
 		}
 

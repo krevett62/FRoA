@@ -43,14 +43,26 @@ func _ready() -> void:
 	# ⭐⭐⭐ LE NOM ET LA POSITION SE LISENT SUR LE DÉCOR (17 déc. 2026, demande de l'auteur : « changer la couleur,
 	# le blanc se voit plutôt mal »). ⚠️⚠️ UNE COULEUR SEULE NE SUFFIT PAS : c'est le CONTOUR sombre qui fait lire un
 	# nom clair par-dessus un portrait ou une pierre — la règle des étiquettes du plateau tactique, et les MÊMES
-	# réglages (`GameConstants.COULEUR_ETIQUETTE_HEROS`, `CONTOUR_DES_ETIQUETTES`).
+	# réglages (`GameConstants.COULEUR_ETIQUETTE_HEROS`, `CONTOUR_DES_ETIQUETTES`). Voir `teinter_le_nom`, qui est le
+	# seul endroit où ces deux étiquettes prennent une couleur.
+	teinter_le_nom(GameConstants.COULEUR_ETIQUETTE_HEROS)
+
+## ⭐⭐ LA COULEUR DES DEUX ÉTIQUETTES DU HAUT — le nom et le rang —, par la règle des étiquettes posées sur le décor
+## (couleur claire + contour sombre, voir `GameConstants.CONTOUR_DES_ETIQUETTES`).
+##
+## ⚠️⚠️ LA VIGNETTE EST FAITE POUR UN HÉROS, et c'est son défaut (vert) : elle vit dans le bandeau du donjon et dans
+## les portraits du combat, où il n'y a que des héros. Une FENÊTRE DE DUEL, elle, oppose les deux camps et la repeint
+## donc pour un adversaire avec l'autre couleur du MÊME couple (`COULEUR_ETIQUETTE_ENNEMI`) — c'est le seul endroit
+## où ces deux étiquettes prennent une couleur, donc deux écrans ne peuvent pas se contredire à son sujet.
+func teinter_le_nom(couleur: Color) -> void:
 	for etiquette in [label_nom, label_pos]:
 		var texte := etiquette as Label
 		if texte == null:
 			continue
-		texte.add_theme_color_override("font_color", GameConstants.COULEUR_ETIQUETTE_HEROS)
+		texte.add_theme_color_override("font_color", couleur)
 		texte.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		texte.add_theme_constant_override("outline_size", GameConstants.CONTOUR_DES_ETIQUETTES)
+
 
 const COULEUR_POSITIF := Color(0.45, 0.9, 0.5)
 const COULEUR_NEGATIF := Color(1.0, 0.45, 0.4)
@@ -75,10 +87,16 @@ const NB_EFFETS_MAX := 4
 ##
 ## ⚠️ UN GROUPE ENTIÈREMENT TOMBÉ N'ÉCRIT AUCUN NOMBRE : sa vignette montre sa carcasse portée par son nom, comme
 ## celle d'un héros tombé — « Kobold (0) » ne voudrait rien dire.
-func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif: int = 0) -> void:
+##
+## ⭐⭐ `montrer_le_rang` = LA LIGNE « #2 » AU-DESSUS DU NOM, qu'un ÉCRAN DE COMBAT MONTRE (le rang du combattant dans
+## l'ordre du tour) et qu'une FENÊTRE DE DUEL n'a pas à montrer : elle oppose deux créatures, pas une liste. C'est
+## l'appelant qui le dit — la vignette ne devine pas dans quel écran elle se trouve.
+func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif: int = 0,
+		montrer_le_rang: bool = true) -> void:
 	if label_nom != null:
 		label_nom.text = fiche.nom if effectif <= 0 else "%s (%d)" % [fiche.nom, effectif]
-	if label_pos != null: label_pos.text = "#%d" % rang
+	if label_pos != null:
+		label_pos.text = ("#%d" % rang) if montrer_le_rang else ""
 	_accorder_l_image(fiche, en_combat)
 	if bar_pv != null:
 		bar_pv.max_value = fiche.get_pv_max_totale()

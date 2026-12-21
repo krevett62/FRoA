@@ -483,15 +483,24 @@ func genre_de_pouvoir(
 	return GameConstants.GenreDePouvoir.AUCUN
 
 
-## Élément des dégâts, en suivant le mot-clé « Weapon » du VBA quand il est demandé
-func element_effectif(attaquant: FicheEntite, capacite: FicheCapacite = null) -> GameConstants.TypeDegats:
+## Élément des dégâts, en suivant le mot-clé « Weapon » du VBA quand il est demandé.
+##
+## ⭐⭐⭐ `sans_lancer` : LA LECTURE D'UN APERÇU (21 déc. 2026). ⚠️⚠️ SANS LUI, CETTE FONCTION JETTE LES DÉS DE L'ARME
+## (`attaquant.attaquer_avec_arme()` compose un coup complet, donc `arme.lancer_effet()`), et un écran qui demande
+## seulement l'ÉLÉMENT d'un futur coup décalerait tous les jets qui suivent : le joueur rejouerait sa partie
+## autrement. Vrai, elle lit le type sans rien lancer (voir `FicheEntite.get_type_de_l_attaque_de_base`).
+## ⚠️ Le combat, lui, garde la lecture d'origine : sa suite de jets ne bouge donc pas d'un iota.
+func element_effectif(attaquant: FicheEntite, capacite: FicheCapacite = null,
+		sans_lancer: bool = false) -> GameConstants.TypeDegats:
 	if capacite == null:
-		return attaquant.attaquer_avec_arme().type
+		return attaquant.get_type_de_l_attaque_de_base() if sans_lancer \
+			else attaquant.attaquer_avec_arme().type
 	var params: ParametresD100 = capacite.parametres_d100
 	if params == null:
 		return ParametresD100.normaux().element
 	if params.element_de_l_arme:
-		return attaquant.attaquer_avec_arme().type
+		return attaquant.get_type_de_l_attaque_de_base() if sans_lancer \
+			else attaquant.attaquer_avec_arme().type
 	return params.element
 
 
