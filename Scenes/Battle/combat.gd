@@ -36,7 +36,8 @@ const DUREE_EFFET_VISUEL := 1.2
 ## avec la règle de choix qui va avec. Elle a maintenant DEUX clients — le crawler et le combat tactique
 ## (`Scenes/Battle/Tactical/`) —, et une règle se lit dans `Engine`, pas dans un écran : la seconde scène
 ## n'a pas à dépendre de la première pour savoir quel décor se pose derrière elle.
-## `BACKGROUNDS` portait ses vingt-quatre chemins : `FondsDeCombat.DISPONIBLES` les porte maintenant.
+## `BACKGROUNDS` portait ses vingt-quatre chemins : la réserve générale les lit
+## désormais dans son dossier (`GameConstants.DOSSIER_FONDS_DE_COMBAT`).
 ## (Les décors de ville et de carte, eux, restent dans Assets/Backgrounds/Hub.)
 
 ## --- RÉFÉRENCES UI ---

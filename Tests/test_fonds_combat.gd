@@ -119,7 +119,7 @@ func test_la_reserve_generale() -> void:
 	_debut("Sans capture ni fond de niveau, la réserve générale prend le relais")
 
 	_nettoyer()
-	_verifier(not FondsDeCombat.DISPONIBLES.is_empty(), "La réserve générale n'est pas vide")
+	_verifier(not FondsDeCombat.fonds_disponibles().is_empty(), "La réserve générale n'est pas vide")
 
 	var choisi := CombatScene.choisir_fond()
 	_verifier(choisi is Texture2D, "Un fond de la réserve est chargé")
@@ -129,7 +129,7 @@ func test_la_reserve_generale() -> void:
 	)
 
 	# Les fonds sont ceux du dossier Battle/ : aucun chemin ne doit être cassé
-	for chemin in FondsDeCombat.DISPONIBLES:
+	for chemin in FondsDeCombat.fonds_disponibles():
 		var texte: String = chemin
 		_verifier(ResourceLoader.exists(texte), "Le fond %s existe" % texte)
 
@@ -163,7 +163,7 @@ func test_les_deux_marches_du_plateau() -> void:
 	# ⚠️ On ne lit le chemin QUE si la réserve a répondu : un test qui plante ne dit pas quel défaut il a vu.
 	if reserve is Texture2D:
 		_verifier(
-			FondsDeCombat.DISPONIBLES.has(reserve.resource_path),
+			FondsDeCombat.fonds_disponibles().has(reserve.resource_path),
 			"Le fond de réserve vient bien de la réserve (%s)" % reserve.resource_path
 		)
 

@@ -539,7 +539,7 @@ const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
 # popup d'animation (on garde la liste actuelle pour les écrans de combat autres) ? Si oui utilises le dossier
 # res://Assets/Backgrounds/Battle/FE/ »).
 #
-# ⚠️⚠️ DEUX RÉSERVES, ET C'EST VOULU : la RÉSERVE GÉNÉRALE (`FondsDeCombat.DISPONIBLES`) reste celle des autres écrans
+# ⚠️⚠️ DEUX RÉSERVES, ET C'EST VOULU : la RÉSERVE GÉNÉRALE (`DOSSIER_FONDS_DE_COMBAT`) reste celle des autres écrans
 # de combat, et elle n'a pas bougé d'un chemin. Celle-ci n'habille QUE la fenêtre d'un coup, quand ni la mission ni son
 # terrain ni le lieu n'ont déclaré de fond — un plateau vu de dessus veut une vue de couloir, une fenêtre de duel veut
 # un décor de rencontre, et c'est exactement la distinction que l'auteur demande.
@@ -548,6 +548,20 @@ const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
 # autant qu'il veut, rien n'est à énumérer nulle part (voir `FondsDeCombat.fonds_du_popup`). Dossier absent ou vidé, la
 # fenêtre reprend la réserve générale au lieu de rester sans image — le zéro du projet.
 const DOSSIER_FONDS_DU_POPUP: String = "res://Assets/Backgrounds/Battle/FE/"
+
+# ⭐⭐⭐ LE DOSSIER DE LA RÉSERVE GÉNÉRALE DES COMBATS (21 déc. 2026, demande de l'auteur : « pour les autres fonds par
+# défaut ils sont listés dans fonds_de_combat.gd tu peux passer ça dans constants.gd avec un simple dossier (plutôt que
+# de lister tous les fichiers un par un comme on avait fait au début : de plus je crois que c'est le dernier endroit dans
+# les scripts qui liste des fichiers directement donc sensible au moindre déplacement de fichiers. En listant un dossier
+# c'est une ligne à changer c'est tout) »).
+#
+# ⚠️⚠️ IL AVAIT RAISON, ET C'ÉTAIT BIEN LE DERNIER : ce dossier ÉTAIT une liste de vingt-quatre chemins écrits en toutes
+# lettres. Renommer ou déplacer une image demandait donc de rouvrir un fichier de moteur — et l'oublier ne cassait rien
+# visiblement : le fond tombait simplement dans le vide. Le dossier, lui, ne peut pas mentir.
+#
+# ⚠️ ELLE N'HABILLE QUE les combats qui n'ont rien capturé et dont le niveau n'a rien déclaré (voir
+# `FondsDeCombat.choisir`) — donc les combats de mise au point. La fenêtre d'un coup a SA réserve, juste au-dessus.
+const DOSSIER_FONDS_DE_COMBAT: String = "res://Assets/Backgrounds/Battle/PSIV/"
 
 # ⭐⭐ LES PORTRAITS DES PERSONNAGES (demande de l'auteur, 7 déc. 2026). Un personnage porte le sien dans
 # `FicheEntite.icon`, et DEUX dossiers sont balayés : celui du JEU (livré avec lui) et celui des DONNÉES

@@ -20,35 +20,38 @@ extends RefCounted
 ## vue à la première personne, prise dans le couloir) compose les deux dernières marches elle-même :
 ## `du_niveau()` puis `de_reserve()`. Elle n'a qu'à dire pourquoi.
 
-## La réserve générale : les fonds d'un combat qui n'en a pas de meilleur. ⚠️ Les chemins sont écrits en
-## toutes lettres (et non lus dans le dossier) parce qu'ils sont VÉRIFIÉS un par un par
-## `Tests/test_fonds_combat.gd` : un fond renommé doit se voir tout de suite.
-const DISPONIBLES: Array[String] = [
-	"res://Assets/Backgrounds/Battle/PSIV/Academy.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Beach.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Bioplant.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Birthvalley.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Carnivoroustree.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Computer.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Desert.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Dezolis.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Edge.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Entrance.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Forest.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Garubektower.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Guardtower.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Ladeatower.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Mountains.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Passageway.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Plains.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Rykros.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Valleymaze.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Warehouse.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Wreckage.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Ziobattle.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Ziofort.png",
-	"res://Assets/Backgrounds/Battle/PSIV/Zombietown.png",
-]
+## La réserve générale : les fonds d'un combat qui n'en a pas de meilleur.
+##
+## ⭐⭐⭐ LA LISTE EST UN DOSSIER, ET PLUS UNE LISTE DE CHEMINS (21 déc. 2026, demande de l'auteur : « pour les autres
+## fonds par défaut ils sont listés dans fonds_de_combat.gd tu peux passer ça dans constants.gd avec un simple dossier
+## (plutôt que de lister tous les fichiers un par un comme on avait fait au début : de plus je crois que c'est le dernier
+## endroit dans les scripts qui liste des fichiers directement donc sensible au moindre déplacement de fichiers. En
+## listant un dossier c'est une ligne à changer c'est tout) »).
+##
+## ⚠️⚠️ IL AVAIT RAISON, ET LE DÉFAUT ÉTAIT ÉCRIT DANS LE COMMENTAIRE D'AVANT : les vingt-quatre chemins étaient en
+## toutes lettres « parce qu'ils sont VÉRIFIÉS un par un par l'essai ». C'était payer très cher la seule faute possible
+## — renommer ou déplacer une image obligeait à rouvrir un fichier de moteur, et l'oublier ne cassait rien visiblement :
+## le fond tombait simplement dans le vide.
+##
+## ⚠️ CE QU'ON PERD, ET QU'IL FAUT SAVOIR : un essai ne peut plus attraper une image SUPPRIMÉE, puisqu'il lit la même
+## source que le jeu — le dossier est la vérité, et il a toujours raison. En échange, l'auteur ajoute, renomme et déplace
+## ses fonds sans toucher une ligne de code, exactement comme les classes, les races, les portraits, les cartes et les
+## signes de chance.
+##
+## ⚠️ LE DOSSIER EST DANS `constants.gd` (`GameConstants.DOSSIER_FONDS_DE_COMBAT`), avec celui du popup : c'est le
+## fichier que l'auteur ouvre pour régler son jeu, et une seule ligne y suffit à changer de réserve.
+##
+## ⚠️ LA LECTURE EST CELLE DE TOUT LE PROJET (`FileUtils.get_files_in_dir`) : le seul lister qui connaisse la règle de
+## l'export, où une image rangée devient un `.remap`. On la garde en mémoire — un dossier ne change pas pendant une
+## partie, et il n'y a pas à relire le disque à chaque fond tiré.
+static var _chemins_de_la_reserve: Array[String] = []
+
+static func fonds_disponibles() -> Array[String]:
+	if _chemins_de_la_reserve.is_empty():
+		_chemins_de_la_reserve = FileUtils.get_files_in_dir(
+			GameConstants.DOSSIER_FONDS_DE_COMBAT, ["png"]
+		)
+	return _chemins_de_la_reserve
 
 
 ## Le fond du COMBAT EN COURS — la règle du crawler, dans l'ordre de ses trois sources.
@@ -74,11 +77,14 @@ static func du_niveau() -> Texture2D:
 	return fonds_du_niveau.pick_random()
 
 
-## Un fond de la réserve générale, tiré au hasard. Jamais null tant que `DISPONIBLES` porte un chemin
-## valable — ce qu'un test vérifie fichier par fichier.
+## Un fond de la réserve générale, tiré au hasard dans le dossier de la réserve (voir `fonds_disponibles`).
+## ⚠️ Jamais null tant que ce dossier porte une image — ce qu'un essai vérifie fichier par fichier. Un dossier vidé
+## rend null plutôt que de faire tomber le combat : c'est le zéro du projet.
 static func de_reserve() -> Texture2D:
-	var chemin: String = DISPONIBLES.pick_random()
-	return load(chemin)
+	var chemins := fonds_disponibles()
+	if chemins.is_empty():
+		return null
+	return load(chemins.pick_random()) as Texture2D
 
 
 ## ⭐⭐⭐ LA RÉSERVE PROPRE À LA FENÊTRE D'ANIMATION DU COMBAT (21 déc. 2026, demande de l'auteur : « tu pourrais
