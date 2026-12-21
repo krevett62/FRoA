@@ -870,17 +870,47 @@ func _la_menace_survolee() -> Dictionary:
 ## ⚠️ ON SE TAIT SUR LES SIENS : survoler un allié ne demande pas de le frapper, et une info-bulle qui le proposerait
 ## serait au mieux du bruit.
 func _accorder_l_info_de_survol(menace: FicheEntite) -> void:
+	var etiquette := _le_label_de_survol()
 	if menace == null or unite_active == null \
 			or _est_du_cote_des_heros(menace) == _est_du_cote_des_heros(unite_active):
-		tooltip_text = ""
+		etiquette.visible = false
 		return
 	var choisie: FicheCapacite = null
 	if pouvoir_choisi is Dictionary and pouvoir_choisi.get("capacite", null) is FicheCapacite:
 		choisie = pouvoir_choisi["capacite"]
 	var pourcentage: int = Chances.pour(regles, unite_active, menace, choisie)
-	tooltip_text = "" if pourcentage < 0 else "%s peut toucher %s : %d %% de chances" % [
+	if pourcentage < 0:
+		etiquette.visible = false
+		return
+	etiquette.text = "%s peut toucher %s : %d %% de chances" % [
 		unite_active.nom, menace.nom, pourcentage
 	]
+	etiquette.visible = true
+
+
+## ⭐⭐ LA NÔTRE, PAS CELLE DE GODOT (21 déc. 2026, retour de l'auteur : « le tooltip n'apparaît pas quand je survole
+## un adversaire »).
+##
+## ⚠️⚠️ LA RAISON EST STRUCTURELLE, ET ELLE EXPLIQUE POURQUOI AUCUN `tooltip_text` N'AURAIT MARCHÉ ICI : cet écran
+## IGNORE la souris (`_construire_l_ecran` pose `MOUSE_FILTER_IGNORE`, exprès, pour que ses clics lui parviennent par
+## le chemin du clavier et de `_input`) — et Godot ne montre l'info-bulle d'un contrôle que s'il REÇOIT la souris. Le
+## texte serait juste, personne ne l'aurait jamais lu.
+##
+## ⚠️ ELLE SE CRÉE À LA PREMIÈRE DEMANDE et se pose en dernier enfant (donc dessinée par-dessus), elle ne prend jamais
+## le clic, et elle porte la couleur des SIENS : c'est la question du joueur (« qu'est-ce que je peux lui faire ? »),
+## pas une parole de l'adversaire.
+func _le_label_de_survol() -> Label:
+	if label_survol == null:
+		label_survol = Label.new()
+		label_survol.name = "InfoSurvol"
+		label_survol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label_survol.add_theme_font_size_override("font_size", 18)
+		label_survol.add_theme_color_override("font_color", GameConstants.COULEUR_ETIQUETTE_HEROS)
+		label_survol.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		label_survol.add_theme_constant_override("outline_size", GameConstants.CONTOUR_DES_ETIQUETTES)
+		label_survol.visible = false
+		add_child(label_survol)
+	return label_survol
 
 
 ## ⭐⭐⭐ LA ZONE DE MENACE DE N'IMPORTE QUELLE CRÉATURE, DEPUIS SES CASES D'ARRÊT : la couronne de sa plus grande
@@ -1398,6 +1428,10 @@ var _fenetre_du_coup: PopupDuCoup = null
 ## ⚠️ LA PORTE DES CHANCES DE TOUCHER, CHARGÉE PAR SON CHEMIN (21 déc. 2026) : elle sert l'info du survol, et le
 ## chemin marche sans dépendre du balayage de l'éditeur (voir la même précaution pour la vignette du popup).
 const Chances := preload("res://Engine/regles/chances_de_toucher.gd")
+
+## ⭐⭐ L'INFO-BULLE DU SURVOL, LA NÔTRE (21 déc. 2026) : elle est créée à la première demande (voir
+## `_le_label_de_survol`) et c'est `_suivre_la_souris` qui la fait voyager avec le curseur.
+var label_survol: Label = null
 
 
 ## LE FOND DU COMBAT : celui du terrain s'il en déclare un, sinon celui du lieu, sinon la réserve générale.
@@ -5471,6 +5505,12 @@ func _suivre_la_souris(position_ecran: Vector2) -> void:
 	# ⚠️ Hors du plateau, `case_de_pixels` peut rendre n'importe quoi : on ne garde que du vrai, et la case
 	# impossible éteint tout le reste — c'est déjà la convention de `case_survolee`, et c'est elle qui fait
 	# disparaître la nappe quand la souris sort de la carte.
+	# ⭐⭐⭐ L'INFO-BULLE SUIT LE CURSEUR, ET ELLE S'ÉTEINT HORS DU PLATEAU (21 déc. 2026) : c'est le même geste que la
+	# nappe — ce qu'on regarde, c'est la créature qu'on vise. ⚠️ ELLE EST PLACÉE AVANT LE RETOUR ANTICIPÉ, juste en
+	# dessous : un mouvement de souris à l'intérieur d'une même case ne redessine rien, mais l'info-bulle doit quand
+	# même le suivre, sinon elle resterait collée au coin de la case.
+	if label_survol != null and label_survol.visible:
+		label_survol.position = position_ecran + Vector2(18.0, 16.0)
 	if not plateau.est_dans_la_carte(survolee):
 		survolee = Vector2i(-1, -1)
 	if survolee == case_survolee:

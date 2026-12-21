@@ -1170,6 +1170,61 @@ func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
 
 
 ## ==============================================================================
+## 4 quater. L'INFO DE SURVOL
+## ==============================================================================
+
+## ⭐⭐⭐ LES CHANCES DE TOUCHER AU SURVOL (21 déc. 2026, demande de l'auteur : « afficher une courte info sur les
+## chances de toucher […] un tooltip serait suffisant »).
+##
+## ⚠️⚠️ CE QUE CE RETOUR A APPRIS, ET QUI EST ÉPROUVÉ ICI : un `tooltip_text` NE POUVAIT PAS s'afficher sur cet écran.
+## Il IGNORE la souris (`MOUSE_FILTER_IGNORE`, posé exprès pour que ses clics lui parviennent), et Godot ne montre
+## l'info-bulle d'un contrôle que s'il REÇOIT la souris. L'écran écrit donc la sienne, et c'est cette étiquette-là qui
+## est regardée.
+##
+## ⚠️ LA VALEUR ELLE-MÊME EST CELLE DE LA PORTE (`ChancesDeToucher`, éprouvée contre les dés par sa propre suite) : ici
+## on regarde qu'elle ARRIVE à l'écran, et qu'elle se TAISE sur les siens.
+func test_l_info_de_survol_ecrit_les_chances_de_toucher() -> void:
+	var nom := "L'info de survol écrit les chances de toucher, et se tait sur les siens"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	ecran.unite_active = heros
+
+	# ⭐ SUR UN ADVERSAIRE : l'info dit ce que l'unité active peut lui faire.
+	ecran.case_survolee = ecran.plateau.origine_de(monstre)
+	ecran._la_menace_survolee()
+	var etiquette: Label = ecran.label_survol
+	_verifier(etiquette != null, "L'écran se dote d'une étiquette de survol")
+	if etiquette != null:
+		_verifier(etiquette.visible, "…qui s'allume sur un adversaire")
+		_verifier(
+			etiquette.text.contains("%") and etiquette.text.contains(monstre.nom),
+			"…et qui dit les chances de le toucher (« %s »)" % etiquette.text
+		)
+
+	# ⚠️ SUR UN DES SIENS : on se tait — survoler un allié ne demande pas de le frapper.
+	var allie: FicheEntite = null
+	for membre in ecran.equipe:
+		if membre != heros:
+			allie = membre
+			break
+	if allie != null:
+		ecran.case_survolee = ecran.plateau.origine_de(allie)
+		ecran._la_menace_survolee()
+		_verifier(not ecran.label_survol.visible, "Sur un allié, l'info se tait")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
 ## 4 bis. LE JOURNAL D'UN COUP EST CELUI DU COMBAT CLASSIQUE
 ## ==============================================================================
 
