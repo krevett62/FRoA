@@ -1461,7 +1461,14 @@ func _poser_le_decor() -> void:
 ## dernier recours de la chaîne.
 ##
 ## ⚠️ UNE MISSION QUI NE DÉCLARE AUCUN FOND SE JOUE TOUJOURS — le zéro du projet, intact.
-func _l_image_du_decor() -> Texture2D:
+## LA CHAÎNE DES FONDS, EN UN SEUL ENDROIT (voir `_l_image_du_decor` et `_l_image_du_popup`) : ce que la MISSION, son
+## TERRAIN et le LIEU déclarent, dans cet ordre — puis la RÉSERVE que l'appelant propose, puis la réserve générale du
+## jeu, qui répond toujours.
+##
+## ⭐⭐ LES DEUX ÉCRANS PARTAGENT LES DÉCISIONS DE L'AUTEUR, PAS LEURS DÉFAUTS : un fond déclaré habille le plateau ET la
+## fenêtre, parce que c'est le champ de bataille. En revanche, quand rien n'est déclaré, chacun a sa réserve — c'est ce
+## que l'auteur a demandé le 21 déc. 2026 (« une autre liste par défaut uniquement pour le popup d'animation »).
+func _la_chaine_des_fonds(reserve: Texture2D) -> Texture2D:
 	var image: Texture2D = null
 	if mission != null:
 		image = mission.fond
@@ -1470,8 +1477,24 @@ func _l_image_du_decor() -> Texture2D:
 	if image == null:
 		image = FondsDeCombat.du_niveau()
 	if image == null:
+		image = reserve
+	if image == null:
 		image = FondsDeCombat.de_reserve()
 	return image
+
+
+func _l_image_du_decor() -> Texture2D:
+	return _la_chaine_des_fonds(null)
+
+
+## ⭐⭐⭐ LE FOND DE LA FENÊTRE D'UN COUP (21 déc. 2026) : la même chaîne, mais sa dernière marche est SA réserve — le
+## dossier `GameConstants.DOSSIER_FONDS_DU_POPUP` (les fonds de rencontre, `Assets/Backgrounds/Battle/FE/`) au lieu des
+## vues de couloir des autres écrans de combat.
+##
+## ⚠️ ELLE PASSE APRÈS LES DÉCISIONS DE L'AUTEUR, PAS AVANT : une mission qui déclare son `fond` le montre dans la
+## fenêtre comme sur le plateau ; c'est seulement quand personne n'a rien dit que la fenêtre prend son propre défaut.
+func _l_image_du_popup() -> Texture2D:
+	return _la_chaine_des_fonds(FondsDeCombat.de_reserve_du_popup())
 
 
 ## OUVRIR LA FENÊTRE SUR CE COUP : les deux fiches, le fond du champ de bataille, et de quel côté chacune se bat —
@@ -1492,7 +1515,7 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite) 
 		var scene: PackedScene = load("res://Scenes/Battle/Tactical/popup_du_coup.tscn") as PackedScene
 		_fenetre_du_coup = scene.instantiate() as PopupDuCoup
 		add_child(_fenetre_du_coup)
-	_fenetre_du_coup.ouvrir(regles_du_d100, attaquant, defenseur, _l_image_du_decor(),
+	_fenetre_du_coup.ouvrir(regles_du_d100, attaquant, defenseur, _l_image_du_popup(),
 		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur))
 	return true
 

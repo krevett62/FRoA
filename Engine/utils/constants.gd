@@ -534,6 +534,21 @@ const DISCRETION_MALUS_SEUIL_D100: int = 10
 # à la main pour un lieu ordinaire.
 const DOSSIER_ICONES_CARTE: String = "res://Assets/Icons/Worldmap/"
 
+# ⭐⭐⭐ LES FONDS PAR DÉFAUT DE LA FENÊTRE D'ANIMATION DU COMBAT (21 déc. 2026, demande de l'auteur : « pour ce qui est
+# des terrains par défaut (backgrounds) en combat tu pourrais spécifier une autre liste par défaut uniquement pour le
+# popup d'animation (on garde la liste actuelle pour les écrans de combat autres) ? Si oui utilises le dossier
+# res://Assets/Backgrounds/Battle/FE/ »).
+#
+# ⚠️⚠️ DEUX RÉSERVES, ET C'EST VOULU : la RÉSERVE GÉNÉRALE (`FondsDeCombat.DISPONIBLES`) reste celle des autres écrans
+# de combat, et elle n'a pas bougé d'un chemin. Celle-ci n'habille QUE la fenêtre d'un coup, quand ni la mission ni son
+# terrain ni le lieu n'ont déclaré de fond — un plateau vu de dessus veut une vue de couloir, une fenêtre de duel veut
+# un décor de rencontre, et c'est exactement la distinction que l'auteur demande.
+#
+# ⚠️ C'EST LE DOSSIER QUI FAIT LA LISTE, comme partout dans ce projet : l'auteur y ajoute et en retire des images
+# autant qu'il veut, rien n'est à énumérer nulle part (voir `FondsDeCombat.fonds_du_popup`). Dossier absent ou vidé, la
+# fenêtre reprend la réserve générale au lieu de rester sans image — le zéro du projet.
+const DOSSIER_FONDS_DU_POPUP: String = "res://Assets/Backgrounds/Battle/FE/"
+
 # ⭐⭐ LES PORTRAITS DES PERSONNAGES (demande de l'auteur, 7 déc. 2026). Un personnage porte le sien dans
 # `FicheEntite.icon`, et DEUX dossiers sont balayés : celui du JEU (livré avec lui) et celui des DONNÉES
 # de l'utilisateur (`user://`, à côté des sauvegardes et du fichier d'options), où il dépose les siens

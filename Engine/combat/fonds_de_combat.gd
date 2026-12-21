@@ -79,3 +79,39 @@ static func du_niveau() -> Texture2D:
 static func de_reserve() -> Texture2D:
 	var chemin: String = DISPONIBLES.pick_random()
 	return load(chemin)
+
+
+## ⭐⭐⭐ LA RÉSERVE PROPRE À LA FENÊTRE D'ANIMATION DU COMBAT (21 déc. 2026, demande de l'auteur : « tu pourrais
+## spécifier une autre liste par défaut uniquement pour le popup d'animation (on garde la liste actuelle pour les écrans
+## de combat autres) ? » — `res://Assets/Backgrounds/Battle/FE/`).
+##
+## ⚠️⚠️ ELLE NE REMPLACE RIEN : `DISPONIBLES` et `de_reserve()` restent la réserve des autres écrans de combat, mot
+## pour mot. Celle-ci ne sert qu'à la fenêtre d'un coup, et seulement quand ni la mission, ni son terrain, ni le lieu
+## n'ont déclaré de fond (voir `CombatTactique._l_image_du_popup`).
+##
+## ⚠️ LA LISTE EST LUE DANS LE DOSSIER, JAMAIS ÉCRITE ICI : l'auteur y dépose et y retire ses images librement. C'est
+## `FileUtils.get_files_in_dir` qui lit — le seul lister du projet qui connaisse la règle de l'export, où une image
+## rangée devient un `.remap` (voir le long commentaire de `GameConstants.fichiers_de`).
+##
+## ⚠️ ON LA GARDE EN MÉMOIRE : c'est une lecture de disque, et la fenêtre s'ouvre à chaque coup porté. Un dossier vidé
+## après coup ne la rafraîchit pas — c'est sans importance pour une liste qu'on ne change pas pendant un combat, et
+## cela se paie à l'ouverture de la première frappe.
+static var _chemins_du_popup: Array[String] = []
+
+static func fonds_du_popup() -> Array[String]:
+	if _chemins_du_popup.is_empty():
+		_chemins_du_popup = FileUtils.get_files_in_dir(GameConstants.DOSSIER_FONDS_DU_POPUP, ["png"])
+	return _chemins_du_popup
+
+
+## Un fond de la réserve du popup, tiré au hasard — ou `null` quand le dossier est absent ou vidé, et c'est
+## l'appelant qui retombe alors sur la réserve générale (`de_reserve`). ⚠️ Jamais d'erreur pour un dossier manquant :
+## c'est la règle de `FileUtils`, et une image absente ne doit pas empêcher un coup de se montrer.
+static func de_reserve_du_popup() -> Texture2D:
+	var fonds := fonds_du_popup()
+	if fonds.is_empty():
+		return null
+	# ⚠️⚠️ `pick_random` EXISTE SUR `Array`, PAS SUR `PackedStringArray` : la liste est donc celle que `FileUtils` rend
+	# déjà (`Array[String]`), sans conversion — la version compactée faisait ÉCHOUER le script au chargement, et ce
+	# fichier ne se chargeait plus du tout (mesuré, pas supposé).
+	return load(fonds.pick_random()) as Texture2D
