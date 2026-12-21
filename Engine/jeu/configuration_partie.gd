@@ -126,6 +126,17 @@ extends Resource
 ## ouvert ni réenregistré. C'est un jeu qui choisit, une fois pour toutes, en cochant la case.
 @export var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 
+## ⭐⭐⭐ LE MODE DE COMBAT DE CETTE CONFIGURATION (21 déc. 2026) : -1 = « je ne me prononce pas » — c'est alors la
+## case ci-dessus qui décide, et c'est le cas de TOUS les .tres de l'auteur, qui n'ont jamais entendu parler de ce
+## champ (aucun n'a donc à être ouvert ni réenregistré). Sinon, une valeur de `GameConstants.ModeDeCombat` :
+## CLASSIQUE, TACTIQUE, ou MISSION (la mission se jouant sur l'écran du plateau, voir `GameConstants.ecran_de_combat`).
+##
+## ⚠️⚠️ C'EST UN ENTIER, PAS UN ÉNUMÉRÉ EXPORTÉ, ET CE N'EST PAS UN DÉTAIL : un `.tres` écrit par une version qui
+## ignore ce champ le laisse simplement ABSENT, et -1 veut dire exactement cela. Un énuméré exporté, lui, aurait
+## imposé une valeur dès le premier enregistrement — un fichier de l'auteur se serait mis à parler d'un mode qu'il
+## n'a jamais choisi.
+@export var mode_de_combat: int = -1
+
 
 ## ==============================================================================
 ## LA CONFIGURATION ACTIVE
@@ -264,11 +275,29 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	return journal
 
 
-## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE CETTE CONFIGURATION : le plateau tactique, ou l'écran d'origine. C'est ICI, et
-## nulle part ailleurs, que la question se tranche — `GameState.lancer_combat` en est le SEUL appelant, par où
-## passent le donjon, la carte du monde et l'écran de mise au point.
+## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE CETTE CONFIGURATION : le plateau tactique, l'écran d'origine, ou la mission (qui se
+## joue sur le plateau). C'est ICI, et nulle part ailleurs, que la question se tranche — `GameState.lancer_combat`
+## en est le SEUL appelant, par où passent le donjon, la carte du monde et l'écran de mise au point.
+## ⚠️ LE MODE NOMMÉ GAGNE (21 déc. 2026) ; une configuration MUETTE suit la case classique/tactique de toujours, et
+## c'est la constante de l'auteur qui parle alors — rien ne change pour ses fichiers.
 func ecran_de_combat() -> String:
-	return GameConstants.BATTLE_SCREEN_TACTIQUE if combat_sur_le_plateau else GameConstants.BATTLE_SCREEN
+	return GameConstants.ecran_de_combat(mode_effectif())
+
+
+## LE MODE DE CETTE CONFIGURATION, RÉSOLU : celui qu'elle nomme, ou celui que sa case classique/tactique implique
+## quand elle ne dit rien (voir `mode_de_combat`).
+##
+## ⚠️⚠️ C'EST SA PROPRE CASE QUI PARLE, PAS LA CONSTANTE DU PROJET : une configuration dont le champ est ABSENT
+## prend le défaut de la CLASSE — qui est la constante, comme avant —, mais une configuration qui la décoche ouvre
+## l'écran d'origine. Lire la constante ici aurait figé le mode sur celui de l'auteur et rendu le réglage inerte :
+## c'est exactement ce que l'essai du 21 déc. a attrapé.
+func mode_effectif() -> int:
+	if mode_de_combat >= 0:
+		return mode_de_combat
+	return (
+		GameConstants.ModeDeCombat.TACTIQUE if combat_sur_le_plateau
+		else GameConstants.ModeDeCombat.CLASSIQUE
+	)
 
 
 ## Ce que les dossiers ont donné, MESURÉ après relecture : c'est ainsi qu'un chemin mal orthographié

@@ -226,6 +226,14 @@ var scene_sauvegardee: String = ""
 #    `{ "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }`
 #    — c'est exactement ce que rend `TableDonjon.tirer_rencontre()`, et ce que lit l'écran de combats.
 var rencontre_en_cours: Array[Dictionary] = []
+## ⭐⭐⭐ LA MISSION EN COURS (21 déc. 2026) : elle apporte sa carte, ses deux camps et son objectif à l'écran du
+## plateau (voir `FicheMission` et `GameConstants.ModeDeCombat.MISSION`). Nulle = aucune mission, et c'est le cas de
+## tout le jeu d'aujourd'hui.
+##
+## ⚠️⚠️ ELLE VIT AVEC LES DONNÉES TEMPORAIRES, JAMAIS DANS LA SAUVEGARDE : une mission se lance, se joue, et ne
+## laisse rien derrière elle — exactement comme la rencontre ci-dessus. Ce qui reste de la partie (les personnages,
+## leur équipement, leur niveau), c'est la troupe, et elle seule.
+var mission_en_cours: FicheMission = null
 var attaque_surprise_enabled: bool = true
 var fuite_enabled: bool = true
 var scene_retour_combat: String = "" # À adapter selon ta scène de donjon

@@ -1,0 +1,113 @@
+class_name FicheMission
+extends Resource
+
+## ⭐⭐⭐ UNE MISSION (21 déc. 2026) — le style « Fire Emblem / Shining Force » : un champ de bataille, deux camps
+## posés dessus, et un objectif. C'est CE QUE LA MISSION APPORTE à l'écran tactique, qui n'a pas bougé d'une ligne
+## pour l'accueillir : le plateau, les règles, les jets, le journal et l'initiative sont les MÊMES (voir
+## `GameConstants.ModeDeCombat.MISSION` — la mission se joue sur l'écran du plateau, jamais sur une copie).
+##
+## ⭐ UNE MISSION EST UNE RESSOURCE, déposée dans `res://Resources/Missions` : l'auteur en écrit autant qu'il veut,
+## et n'a rien à énumérer nulle part — comme les terrains de combat, les rencontres et les fiches de monstres.
+##
+## ⚠️⚠️ ELLE NE CONTIENT AUCUNE RÈGLE : pas un dé, pas un dégât, pas un tour. Elle dit QUI se bat, OÙ, et POUR
+## QUOI — le reste appartient au moteur, et à un seul endroit. C'est la règle du projet, et la raison pour laquelle
+## deux écrans de combat ne se contredisent jamais.
+
+@export_group("Identité")
+## L'identifiant de la mission, celui qu'une région, un donjon ou un bouton de ville citeront.
+## ⚠️ C'est LUI qui compte, pas le nom du fichier (même si les nommer pareil aide à s'y retrouver).
+@export var id: String = ""
+@export var nom: String = ""
+@export_multiline var description: String = ""
+
+@export_group("Le champ de bataille")
+## LA CARTE DE LA MISSION : son fond dessiné, la taille du plateau, ses murs et ses terrains difficiles — le MÊME
+## objet que le terrain d'un étage de donjon (voir `FicheTerrainCombat`), donc une carte de mission se règle
+## exactement comme une salle. ⚠️ Nul = la taille d'arène du jeu, un plateau ouvert : une mission sans carte se joue
+## quand même, c'est le zéro du projet.
+@export var terrain: FicheTerrainCombat
+
+@export_group("Les deux camps")
+## ⭐⭐⭐ LA TROUPE DE LA PARTIE COMBAT-ELLE ICI ? (défaut : oui.) Vrai, les personnages de ta partie montent au front
+## EN PLUS des unités ci-dessous — c'est la campagne, où les personnages qu'on a formés SONT l'armée. Faux, la
+## mission se joue avec SES SEULES unités : un chapitre détaché, un scénario qui prête son monde, une bataille
+## d'essai où l'on ne veut pas risquer sa troupe.
+##
+## ⚠️ DANS LES DEUX CAS, la troupe reste la PARTIE (donc la sauvegarde) : c'est elle qui encaisse, qui progresse, et
+## qui part avec son équipement. Les unités de mission, elles, n'y touchent jamais (voir ci-dessous).
+@export var la_troupe_participe: bool = true
+
+## ⭐⭐⭐ LES UNITÉS DU JOUEUR POUR CETTE MISSION — et c'est ICI que « pas de limite au nombre d'unités » commence :
+## une mission en aligne autant qu'elle veut, et ces créatures ne touchent JAMAIS `equipe_joueurs`, qui EST la troupe
+## de la partie, donc la sauvegarde. Elles vivent le temps du combat, exactement comme un allié invoqué (voir la
+## porte `allies` de l'écran tactique) — sauf qu'elles sont là dès le premier tour, et qu'elles ne coûtent rien.
+##
+## ⚠️⚠️ LA FORME EST CELLE DE TOUT LE JEU — celle d'une rencontre de table, `{ "fiche", "quantite", "distance" }`,
+## que `TableDonjon.tirer_rencontre()` rend et que l'écran de combat lit déjà — PLUS une clé :
+##    • `positions` : `Array[Vector2i]`, OÙ chaque créature du groupe se tient (voir `positions_du_groupe`).
+@export var unites: Array[Dictionary] = []
+
+## LES GROUPES D'EN FACE, même forme, même clé `positions`.
+@export var ennemis: Array[Dictionary] = []
+
+@export_group("L'objectif")
+## ⭐ CE QU'IL FAUT FAIRE POUR GAGNER. ⚠️ AUJOURD'HUI LE MOTEUR N'EN SAIT JUGER QU'UN SEUL — balayer l'adversaire,
+## la fin de combat du plateau — et il vaut donc pour toutes les missions. Les autres (survivre, tenir un point,
+## protéger quelqu'un) s'ajouteront en fin d'énuméré le jour où l'écran saura les juger : le champ est déjà là pour
+## qu'une mission puisse le dire, et l'écran ne prétend pas encore le tenir.
+@export var objectif: GameConstants.ObjectifDeMission = GameConstants.ObjectifDeMission.BALAYER
+
+
+## ==============================================================================
+## CE QUE LE MOTEUR LIT D'UNE MISSION
+## ==============================================================================
+
+## ⭐⭐⭐ OÙ CHAQUE CRÉATURE D'UN GROUPE SE TIENT (21 déc. 2026). C'est LA clé qui donne les deux façons de l'auteur :
+## « soit une zone déterminée, soit un placement déjà manuel (pour les ennemis) sur des points de la map ».
+##
+## ⚠️⚠️ VIDE VEUT DIRE « JE NE DIS RIEN » : le déploiement par zone s'applique alors (les quatre bandes, la distance
+## qui décide) — la règle d'aujourd'hui, intacte. Fourni, c'est la i-ème créature du groupe qui se pose sur la
+## i-ème case, et une case impossible (hors carte, mur, déjà prise) la renvoie à la zone plutôt que de la laisser à
+## la porte (voir `DeploiementTactique`).
+##
+## ⚠️ Une position d'un autre type que `Vector2i` est IGNORÉE plutôt que de faire tomber la mission : un plan
+## d'auteur mal recopié ne doit pas empêcher un combat de se jouer.
+static func positions_du_groupe(groupe: Dictionary) -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []
+	var brut: Variant = groupe.get("positions", null)
+	if brut is Array:
+		for emplacement in brut:
+			if emplacement is Vector2i:
+				liste.append(emplacement)
+	return liste
+
+
+## La même lecture pour une LISTE de groupes : un plan par groupe, dans l'ordre de la liste.
+static func positions_des_groupes(groupes: Array) -> Array:
+	var plans: Array = []
+	for groupe in groupes:
+		if groupe is Dictionary:
+			plans.append(positions_du_groupe(groupe))
+		else:
+			plans.append([] as Array[Vector2i])
+	return plans
+
+
+## LE PLATEAU DE CETTE MISSION (une grille neuve, à ses dimensions, avec ses murs et ses coûts), ou null quand elle
+## ne déclare aucune carte. ⚠️ C'est le MÊME chemin que pour un étage de donjon : `FicheTerrainCombat.creer_plateau`,
+## appelé ici et nulle part ailleurs — une carte de mission et une salle se règlent donc de la même façon.
+func creer_plateau() -> PlateauTactique:
+	if terrain == null:
+		return null
+	return terrain.creer_plateau()
+
+
+## COMBIEN DE CRÉATURES UNE LISTE DE GROUPES ALIGNE, au total : c'est le nombre qu'un écran d'essai affichera, et
+## celui qu'un déploiement doit avoir la place de poser. ⚠️ On lit `quantite`, la clé de toutes les rencontres du
+## jeu, et l'on ne compte jamais un groupe incomplet deux fois.
+static func compter_les_creatures(groupes: Array) -> int:
+	var total := 0
+	for groupe in groupes:
+		if groupe is Dictionary:
+			total += maxi(0, int(groupe.get("quantite", 0)))
+	return total

@@ -65,6 +65,53 @@ func test_sans_le_champ_le_defaut_est_la_constante() -> void:
 	_fin("sans le champ, le défaut est la constante de l'auteur")
 
 
+## ⭐⭐⭐ LE TROISIÈME MODE : LA MISSION (21 déc. 2026) — le style « Fire Emblem / Shining Force », qui se joue sur
+## l'écran du PLATEAU (ses données font la différence, pas une scène de plus).
+##
+## ⚠️⚠️ LA QUESTION QU'IL POSE EST CELLE DE L'AUTEUR : « vérifie surtout que rien ne bouge dans ce qu'on a déjà ».
+## Une configuration MUETTE doit donc se comporter EXACTEMENT comme avant ; le mode ne parle que quand on le nomme,
+## et la porte sans argument répond la constante de l'auteur — au mot près.
+func test_le_mode_de_combat_ne_parle_que_quand_on_le_nomme() -> void:
+	_debut("le mode de combat : muet, il ne change rien ; nommé, il décide")
+
+	var configuration := ConfigurationPartie.new()
+	_egal(configuration.mode_de_combat, -1, "un champ absent d'un .tres ne se prononce pas")
+	_egal(configuration.mode_effectif(), GameConstants.mode_de_combat_par_defaut(),
+		"…et le mode effectif est alors celui de la constante de l'auteur")
+	_egal(configuration.ecran_de_combat(), GameConstants.ecran_de_combat(),
+		"…donc l'écran ouvert est celui d'hier, au mot près")
+
+	# ⚠️ ET MÊME MUETTE, ELLE RESTE SENSIBLE À LA CASE DE TOUJOURS : c'est elle qui parle à sa place.
+	var autrefois: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
+	configuration.combat_sur_le_plateau = not autrefois
+	_egal(configuration.ecran_de_combat(),
+		GameConstants.BATTLE_SCREEN if autrefois else GameConstants.BATTLE_SCREEN_TACTIQUE,
+		"une configuration muette suit encore la case classique/tactique")
+	configuration.combat_sur_le_plateau = autrefois
+
+	# 2. NOMMÉ : c'est lui qui décide, et lui seul.
+	configuration.mode_de_combat = GameConstants.ModeDeCombat.MISSION
+	_egal(configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN_TACTIQUE,
+		"la MISSION se joue sur le MÊME écran que la tactique")
+	configuration.mode_de_combat = GameConstants.ModeDeCombat.CLASSIQUE
+	_egal(configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN,
+		"…et le mode classique ouvre l'écran d'origine")
+	configuration.mode_de_combat = GameConstants.ModeDeCombat.TACTIQUE
+	_egal(configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN_TACTIQUE,
+		"…la tactique ouvre le plateau")
+
+	# 3. ⚠️⚠️ LA PORTE SANS ARGUMENT N'A PAS BOUGÉ D'UN POIL : c'est elle que lisent les essais, le repli du code,
+	# et le test qui vérifie que la scène annoncée EXISTE (voir test_combat_tactical).
+	_egal(GameConstants.ecran_de_combat(), GameConstants.ecran_de_combat(-1),
+		"sans argument, la porte répond la constante de l'auteur")
+	_verifier(
+		GameConstants.ModeDeCombat.CLASSIQUE != GameConstants.ModeDeCombat.TACTIQUE
+		and GameConstants.ModeDeCombat.TACTIQUE != GameConstants.ModeDeCombat.MISSION,
+		"les trois modes sont bien trois valeurs, ajoutées en fin d'énuméré"
+	)
+	_fin("le mode de combat : muet, il ne change rien ; nommé, il décide")
+
+
 ## ⭐⭐⭐ LE CHAMP COCHÉ À L'INVERSE : c'est lui qui décide — l'autre écran s'ouvre, et l'auteur n'a plus à
 ## éditer ses constantes ni pour voir le plateau, ni pour revenir à l'écran d'origine.
 func test_le_champ_coche_ouvre_l_autre_ecran() -> void:

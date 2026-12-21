@@ -72,6 +72,80 @@ func _bande_de_colonne(plateau: PlateauTactique, x: int) -> int:
 	return -1
 
 
+## ⭐⭐⭐ UN PLAN DE MISSION PASSE AVANT LA ZONE (21 déc. 2026 — les deux façons de l'auteur : « soit une zone
+## déterminée, soit un placement déjà manuel (pour les ennemis) sur des points de la map »).
+##
+## ⚠️⚠️ CE QU'IL FAUT PROUVER, ET RIEN DE PLUS : la i-ème créature d'un groupe se pose EXACTEMENT sur la i-ème case
+## du plan, et ce qui n'a pas pu y tenir (case hors carte, mur, déjà prise, case manquante) RETOMBE dans la zone
+## plutôt que d'être laissé à la porte. Un plan d'auteur qui se trompe ne doit donc jamais casser un combat.
+func test_un_plan_de_mission_pose_avant_la_zone() -> void:
+	_debut("un plan de mission pose avant la zone, et retombe dessus sans casser")
+	var plateau := _arene()
+
+	# 1. LE PLAN LUI-MÊME : deux créatures sur deux cases choisies, à l'autre bout du plateau que la zone de la
+	# troupe (bande 0) — la preuve que c'est bien le plan qui parle, et pas la zone.
+	var premiere := Vector2i(plateau.largeur - 2, 1)
+	var seconde := Vector2i(plateau.largeur - 2, 2)
+	var equipe: Array[FicheEntite] = [_creature("Un"), _creature("Deux")]
+	var points: Array[Vector2i] = [premiere, seconde]
+	var restes := DeploiementTactique.poser_aux_points(
+		plateau, equipe, points, GameConstants.CampTactique.HEROS
+	)
+	_egal(restes.size(), 0, "les deux créatures sont posées au plan, sans restes")
+	_egal(plateau.origine_de(equipe[0]), premiere, "la première est EXACTEMENT sur la première case")
+	_egal(plateau.origine_de(equipe[1]), seconde, "…et la seconde sur la seconde")
+	_egal(
+		plateau.camp_de(equipe[0]), GameConstants.CampTactique.HEROS,
+		"…et ils portent bien le camp qu'on leur a donné"
+	)
+
+	# 2. UNE CASE PRISE NE PEUT PAS ÊTRE REPRISE : le troisième arrive sur une case occupée, il est rendu.
+	var troisieme := _creature("Trois")
+	var sur_une_prise: Array[FicheEntite] = [troisieme]
+	var points_pris: Array[Vector2i] = [premiere]
+	var rendus := DeploiementTactique.poser_aux_points(
+		plateau, sur_une_prise, points_pris, GameConstants.CampTactique.HEROS
+	)
+	_egal(rendus.size(), 1, "une case déjà prise ne reçoit personne")
+	_verifier(not plateau.est_posee(troisieme), "…et la créature n'est pas sur le plateau")
+
+	# 3. ⭐⭐⭐ ET LE REPLI PAR ZONE : `placer_un_camp` reprend ceux qui n'ont pas pu, dans la bande demandée.
+	var retardataire := _creature("Retardataire")
+	var a_replacer: Array[FicheEntite] = [retardataire]
+	var points_impossibles: Array[Vector2i] = [Vector2i(-5, -5)]
+	var dehors := DeploiementTactique.placer_un_camp(
+		plateau, a_replacer, points_impossibles, GameConstants.CampTactique.HEROS, 0, GRAINE
+	)
+	_egal(dehors.size(), 0, "celui qui n'a pas pu suivre le plan se pose dans la zone, il ne reste pas dehors")
+	_verifier(plateau.est_posee(retardataire), "…il est bien sur le plateau")
+	_egal(
+		_bande_de(plateau, retardataire), 0,
+		"…dans la bande 0, celle qu'on a demandée pour son camp"
+	)
+
+	# 4. ⚠️⚠️ ET LE DÉPLOIEMENT PAR ZONE N'A PAS BOUGÉ D'UN POIL : sans plan, c'est LUI, exactement comme hier.
+	var avant := _placer_et_relever(GRAINE)
+	_verifier(not avant.is_empty(), "le placement par zone d'hier donne toujours ses places (%d)" % avant.size())
+	_fin("un plan de mission pose avant la zone, et retombe dessus sans casser")
+
+
+## ⭐⭐ UN PLAN PLUS COURT QUE LE GROUPE NE FAIT PAS D'EXCEPTION : les créatures au-delà du plan sont simplement
+## rendues à l'appelant (qui les posera par zone). ⚠️ C'est le cas d'un auteur qui donne trois points pour cinq
+## créatures — un plan partiel, qui doit se comporter comme un plan absent pour les dernières.
+func test_un_plan_partiel_rend_les_creatures_de_trop() -> void:
+	_debut("un plan plus court que le groupe rend les créatures de trop")
+	var plateau := _arene()
+	var creatures: Array[FicheEntite] = [_creature("A"), _creature("B"), _creature("C")]
+	var points: Array[Vector2i] = [Vector2i(1, 1)]
+	var restes := DeploiementTactique.poser_aux_points(
+		plateau, creatures, points, GameConstants.CampTactique.ENNEMIS
+	)
+	_egal(restes.size(), 2, "deux créatures attendent une place, et sont rendues")
+	_egal(plateau.origine_de(creatures[0]), Vector2i(1, 1), "la première a suivi le plan")
+	_verifier(not plateau.est_posee(creatures[1]), "…les suivantes ne sont PAS posées au hasard")
+	_fin("un plan plus court que le groupe rend les créatures de trop")
+
+
 ## La bande où se tient une créature (son origine).
 func _bande_de(plateau: PlateauTactique, creature: FicheEntite) -> int:
 	return _bande_de_colonne(plateau, plateau.origine_de(creature).x)

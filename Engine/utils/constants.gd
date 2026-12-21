@@ -302,10 +302,42 @@ const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70)  # Gris clair  : les sé
 ## mener une campagne.
 const COMBAT_SUR_LE_PLATEAU: bool = true
 
-## L'écran de combat de la partie, selon le choix ci-dessus. ⭐ Un seul endroit décide : GameState.lancer_combat,
-## par où passent le donjon, la carte du monde et l'écran de mise au point.
-static func ecran_de_combat() -> String:
-	return BATTLE_SCREEN_TACTIQUE if COMBAT_SUR_LE_PLATEAU else BATTLE_SCREEN
+## ⭐⭐⭐ LES TROIS FAÇONS DE JOUER UN COMBAT (21 déc. 2026) : l'écran d'origine, le plateau tactique, et la MISSION
+## — le style « Fire Emblem / Shining Force » : des unités par camp, sans les emplacements d'une rencontre, sur une
+## carte dessinée.
+##
+## ⚠️⚠️ LA MISSION SE JOUE SUR LE MÊME ÉCRAN QUE LA TACTIQUE : ce qui la distingue, ce sont ses DONNÉES (une
+## `FicheMission` : sa carte, ses deux camps, ses positions, son objectif), jamais une seconde copie des règles —
+## deux écrans qui recopient la même résolution finissent par ne plus jouer le même jeu, et c'est toute la raison
+## d'être de `JournalDeCombat`.
+enum ModeDeCombat {
+	CLASSIQUE,   ## L'écran d'origine : la troupe d'un côté, cinq emplacements de monstres de l'autre
+	TACTIQUE,    ## Le plateau : la troupe contre une rencontre, chacun déployé selon sa distance
+	MISSION,     ## La mission : des unités par deux camps, sur la carte que la mission fournit
+}
+
+## LE MODE QUE LA CONSTANTE CI-DESSUS IMPLIQUE : c'est la réponse d'une configuration qui ne dit RIEN de son mode.
+static func mode_de_combat_par_defaut() -> int:
+	return ModeDeCombat.TACTIQUE if COMBAT_SUR_LE_PLATEAU else ModeDeCombat.CLASSIQUE
+
+
+## ⭐⭐ CE QU'IL FAUT FAIRE POUR GAGNER UNE MISSION (21 déc. 2026). ⚠️ UN SEUL EST JUGÉ AUJOURD'HUI, exactement
+## comme le plateau en juge un : METTRE L'ADVERSAIRE À TERRE (voir `CombatTactical._annoncer_la_fin`). Les autres —
+## survivre, tenir un point, protéger quelqu'un — s'ajouteront À LA FIN de cet énuméré le jour où l'écran saura les
+## juger ; jamais au milieu, c'est la règle des énumérés de ce projet.
+enum ObjectifDeMission {
+	BALAYER,   ## Mettre l'adversaire à terre : la fin de combat d'aujourd'hui, et elle vaut pour toute mission
+}
+
+
+## L'écran de combat de la partie, selon le mode. ⭐ Un seul endroit décide : GameState.lancer_combat, par où
+## passent le donjon, la carte du monde et l'écran de mise au point.
+##
+## ⚠️ SANS ARGUMENT — ou avec un mode négatif —, LA RÉPONSE EST CELLE D'AVANT : c'est la constante de l'auteur qui
+## parle, et tout ce qui lisait cette porte hier continue de lire exactement la même chose.
+static func ecran_de_combat(mode: int = -1) -> String:
+	var choisi := mode if mode >= 0 else mode_de_combat_par_defaut()
+	return BATTLE_SCREEN if choisi == ModeDeCombat.CLASSIQUE else BATTLE_SCREEN_TACTIQUE
 ## ⭐⭐⭐ COMBIEN DE FOIS ON RELANCE UN TIRAGE POUR QU'UNE CLASSE S'OUVRE (demande de l'auteur, 12 déc. 2026 :
 ## « en méthode roll il est possible de ne pas avoir les prérequis pour aucune classe — [relancer] afin
 ## d'avoir toujours au minimum une classe accessible »).

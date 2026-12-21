@@ -108,10 +108,74 @@ static func placer(
 	return restes
 
 
+## ⭐⭐⭐ POSER LES CRÉATURES D'UN GROUPE AUX POINTS QUE LA MISSION DONNE (21 déc. 2026) — la seconde façon de
+## l'auteur : « soit une zone déterminée, soit un placement déjà manuel (pour les ennemis) sur des points de la map ».
+##
+## ⚠️⚠️ ELLE NE REMPLACE PAS LE DÉPLOIEMENT PAR ZONE, ELLE LE PRÉCÈDE : elle rend les créatures qu'elle n'a PAS pu
+## poser (case absente du plan, hors carte, sur un mur, déjà prise) et c'est l'appelant qui les reprend par zone —
+## voir `placer_un_camp`, qui enchaîne les deux. Un plan d'auteur qui se trompe ne laisse donc personne à la porte.
+##
+## ⚠️ LE PLAN SE LIT DANS L'ORDRE : la i-ème créature sur la i-ème case. Une case de trop est ignorée (il y a moins
+## de créatures que de points), une créature de trop est rendue au déploiement par zone.
+static func poser_aux_points(
+	plateau: PlateauTactique,
+	membres: Array[FicheEntite],
+	points: Array[Vector2i],
+	camp: int
+) -> Array[FicheEntite]:
+	var restes: Array[FicheEntite] = []
+	for i in range(membres.size()):
+		var membre := membres[i]
+		if membre == null:
+			continue
+		if i >= points.size():
+			restes.append(membre)
+			continue
+		var point := points[i]
+		# ⚠️ C'EST LA TAILLE DU CORPS QUI DÉCIDE, comme partout sur ce plateau : un grand corps ne tient pas sur une
+		# case libre si ses voisines sont prises (voir `PlateauTactique.est_libre_pour`). On demande donc les deux :
+		# la place ET la pose — la seconde rejoue le contrôle des bords, et un plan qui déborde ne passe pas.
+		var taille := GameConstants.cases_du_gabarit(membre.gabarit)
+		if not plateau.est_libre_pour(point, taille) or not plateau.poser(membre, point, camp, taille):
+			restes.append(membre)
+	return restes
+
+
+## ⭐⭐⭐ LE PLACEMENT D'UN CAMP DE MISSION : LES POINTS D'ABORD, LA ZONE POUR CEUX QUI N'ONT PAS PU — les DEUX
+## façons de l'auteur dans un seul appel, et c'est ce qu'un combat de mission appelle (voir `CombatTactical`).
+##
+## `bande` est la zone de repli : 0 est celle de la troupe du joueur, et un camp d'en face prend la bande de sa
+## distance (voir `bandes`). Rend les créatures restées dehors — qui doivent être ZÉRO sur un plateau qui a de la
+## place, et qu'un combat doit ANNONCER plutôt que de les cacher.
+static func placer_un_camp(
+	plateau: PlateauTactique,
+	membres: Array[FicheEntite],
+	points: Array[Vector2i],
+	camp: int,
+	bande: int = 0,
+	graine: int = 0
+) -> Array[FicheEntite]:
+	var restes := poser_aux_points(plateau, membres, points, camp)
+	if restes.is_empty():
+		return restes
+	# ⚠️ Le hasard du repli suit la MÊME convention que `placer` : graine 0 = au hasard, une graine = reproductible.
+	var hasard := RandomNumberGenerator.new()
+	if graine == 0:
+		hasard.randomize()
+	else:
+		hasard.seed = graine
+	var bandes_du_plateau := bandes(plateau)
+	var zone: Vector2i = bandes_du_plateau[clampi(bande, 0, bandes_du_plateau.size() - 1)]
+	var encore_dehors: Array[FicheEntite] = []
+	for membre in restes:
+		if not _poser_dans(plateau, membre, zone, camp, hasard):
+			encore_dehors.append(membre)
+	return encore_dehors
+
+
 ## ==============================================================================
 ## LES PETITES MAINS
 ## ==============================================================================
-
 ## Pose UNE créature dans une bande : les places possibles y sont mélangées, et l'on prend la première qui
 ## est libre. Rend faux quand il n'y en a aucune.
 ##
