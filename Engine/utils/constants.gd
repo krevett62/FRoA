@@ -1492,6 +1492,54 @@ const BASES_SANS_REPARTITION: Dictionary = {
 static func get_base_sans_repartition(systeme: SystemeRegles) -> int:
 	return int(BASES_SANS_REPARTITION.get(systeme, 7))
 
+
+## ⭐⭐⭐ LES CARACTÉRISTIQUES DU MODE STRATÉGIQUE (21 déc. 2026, décision de l'auteur : « les stats sont les mêmes
+## que les 6 du d100 + la chance du d20, avec une nomenclature différente — ce n'est que de la nomenclature »).
+##
+## ⚠️⚠️ CE N'EST PAS `CARACTERISTIQUES` : celle du moteur reste les SIX du d100, et c'est ELLE que lisent les
+## formules, les tirages et les fiches. Celle-ci ne sert qu'à une chose — dire quelles clés une CLASSE peut nommer
+## quand elle donne ses valeurs de départ (`DefinitionClasse.points_de_depart`), la chance comprise.
+const CARACTERISTIQUES_DU_MODE_STRATEGIQUE: Array[String] = [
+	"force",
+	"dexterite",
+	"agilite",
+	"constitution",
+	"intelligence",
+	"mental",
+	"chance",
+]
+
+## Cette caractéristique est-elle de celles qu'une CLASSE peut nommer ? La chance en fait partie (voir ci-dessus).
+static func est_une_caracteristique_de_classe(cle: String) -> bool:
+	return CARACTERISTIQUES_DU_MODE_STRATEGIQUE.has(cle)
+
+
+## ⭐⭐⭐ LES NOMS AFFICHÉS, PAR MODE (21 déc. 2026) : en STRATÉGIQUE, les mêmes caractéristiques se lisent avec les
+## mots de son jeu — Skill, Speed, Defense, Magie, Résistance — et la Chance du d20 s'y ajoute.
+##
+## ⚠️⚠️ LES CLÉS DU CODE NE CHANGENT PAS, ET C'EST TOUT L'INTÉRÊT : « intelligence » reste `intelligence` dans les
+## fiches, les formules et les sauvegardes ; seule la LECTURE change. `mag = intelligence + bonus magique` continue
+## donc de valoir sans qu'une seule formule soit touchée.
+const NOMS_DE_CARACTERISTIQUE_PAR_MODE: Dictionary = {
+	ModeDeCombat.STRATEGIQUE: {
+		"force": "Force",
+		"dexterite": "Skill",
+		"agilite": "Speed",
+		"constitution": "Defense",
+		"intelligence": "Magie",
+		"mental": "Résistance",
+		"chance": "Chance",
+	},
+}
+
+## LE NOM AFFICHÉ D'UNE CARACTÉRISTIQUE pour un mode : celui que le mode déclare, et le nom court du moteur sinon —
+## un mode muet (ou -1, « je ne me prononce pas ») ne change donc RIEN à ce que les écrans affichent aujourd'hui.
+static func get_nom_de_caracteristique(cle: String, mode: int = -1) -> String:
+	var table: Dictionary = NOMS_DE_CARACTERISTIQUE_PAR_MODE.get(mode, {})
+	if table.has(cle):
+		return str(table[cle])
+	return str(cle).capitalize()
+
 const NOMS_METHODES_CARACTERISTIQUES: Dictionary = {
 	MethodeCaracteristiques.AUCUNE: "aucune répartition",
 	MethodeCaracteristiques.REPARTITION: "répartition de points",

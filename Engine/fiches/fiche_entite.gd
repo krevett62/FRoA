@@ -7150,7 +7150,16 @@ func augmenter_niveau() -> Array[String]:
 	# ⚠️ Le réglage est lu ICI, à chaque montée : il vaut donc pour les parties EN COURS, contrairement à
 	# celui du niveau 1. ⚠️⚠️ ET IL NE GOUVERNE QUE LES PV : les réserves (MP/SP) de la montée viennent des
 	# TABLES de la classe (`get_gain_mp`/`get_gain_sp`, plus bas) et non d'un dé — il n'y a rien à maximiser.
-	var pv_gagnes := maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_a_la_montee()))
+	# ⭐⭐⭐ MAIS UNE CROISSANCE PEUT DONNER LES PV ELLE-MÊME, AU POURCENTAGE (21 déc. 2026, mode stratégique :
+	# « X % de +1 PV, Y % de +2, le reste 0 »). Elle le DIT d'abord (`donne_la_reserve`), et alors seulement elle
+	# dit COMBIEN : `de_vie` ne sert plus à rien, et un gain de ZÉRO est un vrai résultat — le « reste » d'un tirage
+	# au pourcentage —, donc il ne passe NI par le plancher de 1, NI par les dés. Une croissance muette, elle, rend
+	# la main à la classe : c'est le chemin d'hier, mot pour mot.
+	var pv_gagnes := 0
+	if croissance != null and croissance.donne_la_reserve("pv"):
+		pv_gagnes = int(croissance.tirer_gains_de_reserves(niveau_precedent + 1).get("pv", 0))
+	else:
+		pv_gagnes = maxi(1, DiceUtils.get_value(def_classe.de_vie, Options.get_pv_max_a_la_montee()))
 	# ⭐⭐⭐ LE NIVEAU MONTE, DONC LA PART DE CONSTITUTION MONTE AVEC LUI (règle de l'auteur, 9 déc. 2026) :
 	# « max = max + jet de dés + modificateur de constitution » était presque ça — mais seul le DÉ s'écrit
 	# dans le champ, la Constitution se lisant « niveau × modificateur » (voir get_pv_de_constitution).
@@ -7224,6 +7233,11 @@ func augmenter_niveau() -> Array[String]:
 	# niveau »). Voir DefinitionClasse.get_gain_mp : la croissance n'en donne jamais.
 	delta_mp = def_classe.get_gain_mp(niveau_precedent, level)
 	delta_sp = def_classe.get_gain_sp(niveau_precedent, level)
+	# ⭐⭐⭐ ET LA RÉSERVE MAGIQUE SUIT LA MÊME RÈGLE QUE LES PV (21 déc. 2026) : une croissance qui en écrit les
+	# pourcentages la donne elle-même, à la place de la table et du dé de la classe — et « rien ce niveau » y est un
+	# vrai résultat. Sans ces lignes, sa ligne « mp » ne serait lue par personne.
+	if croissance != null and croissance.donne_la_reserve("mp"):
+		delta_mp = int(croissance.tirer_gains_de_reserves(niveau_precedent + 1).get("mp", 0))
 
 	# 4. Le modificateur de la caractéristique de lancement s'ajoute, à CHAQUE niveau, aux réserves
 	# que la classe possède VRAIMENT : un personnage sans réserve magique n'en gagne pas parce

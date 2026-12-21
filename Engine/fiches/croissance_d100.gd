@@ -10,7 +10,9 @@ extends Croissance
 ##
 ## Les points de vie et la réserve magique (le « TP » du classeur) se gagnent en lançant un dé
 ## plus un bonus fixe : « 8d+2 » dans la feuille = 1d8 + 2 par niveau. Ces dés sont ceux de la
-## CLASSE (`de_vie`, `de_mp`) — cette croissance ne s'occupe que des caractéristiques.
+## CLASSE (`de_vie`, `de_mp`), et c'est la règle par DÉFAUT : une croissance qui n'écrit rien dans
+## `reserves` la laisse vivre. ⭐ CELLE DU MODE STRATÉGIQUE, elle, peut les donner au POURCENTAGE
+## (voir `reserves`, plus bas) — même moteur que les caractéristiques, même forme.
 ##
 ## Le MOTEUR de tirage est ProgressionD100 (mêmes formules que le VBA : courbe A·n² + B·n + C
 ## multipliée par le tirage, toutes les courbes à 0/0/1 pour l'instant, donc linéaire). Cette
@@ -25,6 +27,56 @@ extends Croissance
 ##      Le reste (100 moins les deux) est la chance de ne rien gagner : 85 et 10 laissent 5 %.
 ##    • Exemple : `{ "force": [85, 10], "intelligence": [90, 5] }`
 @export var stats: Dictionary = {}
+
+
+## ⭐⭐⭐ LES RÉSERVES QUE CETTE CROISSANCE DONNE À CHAQUE NIVEAU (21 déc. 2026, décision de l'auteur : « la
+## progression se ferait selon croissanceD100 avec le rajout des HP/MP : pas de croissance par jet de DV, mais
+## X % d'avoir +1 HP, Y % d'avoir +2, le reste 0 »).
+##
+## ⭐ MÊME FORME QUE `stats`, ET C'EST VOULU : `{ "pv": [85, 15], "mp": [70, 10] }` = [chances de +1, chances de
+## +2], en POUR CENT, le reste ne donnant RIEN. Les clés sont les réserves de la fiche : « pv » et « mp »
+## (celle-ci s'affichant « TP » en d100, voir GameConstants.get_nom_reserve_magie).
+##
+## ⚠️⚠️ VIDE = LA CLASSE DÉCIDE, COMME AVANT : sans rien dans ce champ, les réserves grandissent par les dés de
+## la classe (`de_vie`, `de_mp`), mot pour mot ce qui existe aujourd'hui. Aucune classe actuelle ne change.
+## ⚠️ C'est aussi la seule entorse assumée à la règle du fichier `Croissance` (« les réserves appartiennent à la
+## CLASSE »), et l'auteur l'a décidée en connaissance de cause : sans elle, un mode où les PV grandissent au
+## pourcentage n'aurait aucun endroit où le dire.
+@export var reserves: Dictionary = {}
+
+
+## Chances de gain d'une RÉSERVE (« pv », « mp ») : [chances de +1, chances de +2]
+func get_chances_de_reserve(cle: String) -> Array:
+	var chances: Array = reserves.get(cle, [])
+	if chances.size() < 2:
+		return [0, 0]
+	return [int(chances[0]), int(chances[1])]
+
+
+## Les RÉSERVES gagnées à ce niveau, ou {} quand cette croissance ne s'en occupe pas — et la CLASSE reprend
+## alors la main avec ses dés (voir Croissance.donne_la_reserve, à poser AVANT de lire quoi que ce soit ici).
+##
+## ⚠️ Même moteur que les caractéristiques (`ProgressionD100.gain_caracteristique`), donc les mêmes formules : le
+## pourcentage donne +1, +2, ou rien. ⚠️ Et rien, justement, n'est pas écrit : « 0 PV » ne se distingue pas de
+## « pas de gain » dans un dictionnaire, c'est `donne_la_reserve` qui tranche — et c'est la raison d'être des deux
+## fonctions.
+func tirer_gains_de_reserves(niveau: int, progression: ProgressionD100 = null) -> Dictionary:
+	var gains := {}
+	if reserves.is_empty():
+		return gains
+	var pro: ProgressionD100 = progression if progression != null else ProgressionD100.new()
+	for cle in reserves:
+		var chances := get_chances_de_reserve(str(cle))
+		var gain: int = pro.gain_caracteristique(chances[0], chances[1], niveau)
+		if gain != 0:
+			gains[str(cle)] = gain
+	return gains
+
+
+## Cette croissance donne-t-elle ELLE-MÊME cette réserve (« pv », « mp ») ? Oui dès qu'elle en écrit les
+## pourcentages — la montée de niveau laisse alors ses dés de côté, et accepte un gain de ZÉRO.
+func donne_la_reserve(cle: String) -> bool:
+	return reserves.has(cle)
 
 
 ## Chances de gain d'une caractéristique : [chances de +1, chances de +2]

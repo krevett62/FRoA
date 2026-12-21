@@ -25,6 +25,24 @@ const NIVEAUX_SORTS: int = 9
 ## classes déjà écrites n'ont rien à changer.
 @export var abrege: String = ""
 @export var de_vie: String = "1d8"
+## ⭐⭐⭐ LES VALEURS DE DÉPART DES CARACTÉRISTIQUES (21 déc. 2026, demande de l'auteur : « j'aurais besoin de définir
+## une valeur de départ pour les stats sous forme 1dX+Y qu'on sait déjà lire grâce à nos DiceUtils »).
+##
+## ⭐ FORME : `{ String: String }` — la clé est une caractéristique du MOTEUR (« force », « dexterite », « agilite »,
+## « constitution », « intelligence », « mental », et « chance » qui n'existe qu'en d20), la valeur une FORMULE lue
+## par DiceUtils : « 1d6+4 », ou un simple nombre (« 7 »), les deux passant par le même lecteur.
+##
+## ⚠️⚠️ VIDE VEUT DIRE « RIEN DE PLUS QUE LA BASE », ET C'EST LA PROMESSE DE CE CHAMP : une classe qui n'écrit rien
+## se construit exactement comme avant — `GameConstants.get_base_sans_repartition(systeme)` partout, puis les
+## modificateurs de la race et son propre profil. AUCUNE classe existante ne change d'un point.
+##
+## ⚠️ CE QU'ELLE REMPLACE EST LA BASE, PAS LE RESTE : la race et `modificateurs_stats` s'ajoutent TOUJOURS
+## par-dessus, comme avant. Une classe du mode stratégique, qui donne tout d'un coup, laisse donc son profil vide.
+##
+## ⚠️⚠️ UN DÉ SE RELANCE À CHAQUE LECTURE (la règle est écrite plus bas, pour les formules de progression) : ces
+## formules doivent donc être tirées UNE FOIS, à la naissance du personnage — c'est `rouler_les_points_de_depart`
+## qui s'en charge, et qui dit aussi ce qu'on fait d'une clé mal écrite.
+@export var points_de_depart: Dictionary = {}
 ## 0 = pas de plafond. ⚠️ C'est CE champ qui décide : une race peut écrire le sien
 ## (DefinitionRace.niveau_max), et quand les deux existent c'est le plus bas qui s'applique — mais
 ## aucun réglage de partie n'en impose.
@@ -744,6 +762,41 @@ func a_des_emplacements() -> bool:
 ## Cette classe a-t-elle une réserve de magie (mana ou emplacements) ?
 func est_lanceur() -> bool:
 	return a_des_mp() or a_des_emplacements()
+
+
+## ==============================================================================
+## DÉPART
+## ==============================================================================
+
+## LES VALEURS DE DÉPART TIRÉES de cette classe : { "force": 9, … }, un tirage PAR caractéristique annoncée dans
+## `points_de_depart`. Rend {} quand la classe n'annonce rien — l'appelant garde alors la base du système, sans
+## rien avoir à savoir de plus.
+##
+## ⚠️⚠️ C'EST LE SEUL MOMENT OÙ CES FORMULES SE TIRENT : un dé se relance à chaque lecture, donc une valeur relue
+## plus tard ne serait plus la même. On tire UNE FOIS, à la naissance, et c'est le RÉSULTAT qui devient la
+## caractéristique du personnage.
+## ⚠️ ET UNE CLÉ MAL ÉCRITE EST IGNORÉE, PAS DEVINÉE : une caractéristique qui n'existe pas dans la liste du mode
+## (voir GameConstants.est_une_caracteristique_de_classe) ne créera jamais un champ que personne ne lira.
+func rouler_les_points_de_depart() -> Dictionary:
+	var valeurs := {}
+	for cle in points_de_depart:
+		var nom := str(cle)
+		if not GameConstants.est_une_caracteristique_de_classe(nom):
+			continue
+		var formule := str(points_de_depart[cle]).strip_edges()
+		if formule.is_empty():
+			continue
+		valeurs[nom] = DiceUtils.get_value(formule)
+	return valeurs
+
+
+## Cette classe donne-t-elle ses propres valeurs de départ ? La question que pose un appelant qui peut choisir
+## entre la base du système et la sienne (voir rouler_les_points_de_depart, et l'écran de création).
+func a_des_points_de_depart() -> bool:
+	for cle in points_de_depart:
+		if str(points_de_depart[cle]).strip_edges() != "":
+			return true
+	return false
 
 
 ## ==============================================================================
