@@ -7050,13 +7050,16 @@ func peut_monter_maintenant() -> bool:
 ##
 ## ⚠️ Ne DESCEND jamais : un personnage qu'on demanderait plus bas garde son niveau, on ne rejoue
 ## pas une progression à l'envers. Renvoie tout ce que les montées ont écrit au journal.
-func passer_au_niveau(niveau_vise: int) -> Array[String]:
+##
+## ⭐ `muet` (voir augmenter_niveau) traverse jusqu'à chaque montée : une unité fabriquée se hisse SANS rien
+## annoncer aux quêtes.
+func passer_au_niveau(niveau_vise: int, muet: bool = false) -> Array[String]:
 	var logs: Array[String] = []
 	# ⚠️ On avance sur le NIVEAU, pas sur un compteur : une montée qui refuse (classe introuvable,
 	# plafond) ne doit pas boucler indéfiniment.
 	while level < niveau_vise and not plafond_atteint():
 		var avant := level
-		logs.append_array(augmenter_niveau())
+		logs.append_array(augmenter_niveau(muet))
 		if level <= avant:
 			break
 	return logs
@@ -7072,8 +7075,11 @@ func passer_au_niveau(niveau_vise: int) -> Array[String]:
 ##
 ## ⚠️ `niveau_vise` existe pour les TESTS et pour l'arène : le réglage est une CONSTANTE, que seul le
 ## code change, donc un test ne peut pas la bouger — il demande le niveau qu'il veut vérifier.
-func appliquer_le_niveau_de_depart(niveau_vise: int = GameConstants.NIVEAU_DEPART) -> Array[String]:
-	return passer_au_niveau(niveau_vise)
+##
+## ⭐⭐⭐ ET `muet` POUR LES UNITÉS FABRIQUÉES (21 déc. 2026, mode stratégique) : une unité hissée à l'entrée en scène
+## ne doit rien annoncer aux quêtes du joueur, mais sa montée est une VRAIE montée — dés, capacités, réserves.
+func appliquer_le_niveau_de_depart(niveau_vise: int = GameConstants.NIVEAU_DEPART, muet: bool = false) -> Array[String]:
+	return passer_au_niveau(niveau_vise, muet)
 
 
 ## Le personnage peut-il payer sa montée, ici ? ⭐ **L'XP EST TOUJOURS NÉCESSAIRE** : c'est elle qui
@@ -7120,7 +7126,12 @@ func gagner_xp(montant: int) -> bool:
 ##
 ## Dans les deux cas, les RÉSERVES (PV, réserve magique, SP) viennent du DÉ DE LA CLASSE
 ## (`de_vie`, `de_mp`, `de_sp`) ou de ses TABLES : jamais de la croissance (voir Croissance).
-func augmenter_niveau() -> Array[String]:
+## ⭐⭐⭐ `muet` : LA MONTÉE DES UNITÉS FABRIQUÉES (21 déc. 2026, mode stratégique). Une unité ennemie qu'on hisse au
+## niveau 5 à l'entrée en scène ne doit RIEN annoncer au monde : elle ne compte pas pour les quêtes du joueur
+## (« atteindre le niveau 5 » se déclencherait à la fabrication d'un ennemi !). Tout le reste est IDENTIQUE — les
+## dés, les tables, les capacités et les réserves d'une vraie montée, niveau par niveau.
+## ⚠️ Le défaut est FAUX : une montée ordinaire (XP, repos, entraînement) annonce toujours, comme avant.
+func augmenter_niveau(muet: bool = false) -> Array[String]:
 	var logs: Array[String] = []
 	var def_classe := get_definition_classe()
 	if def_classe == null:
@@ -7186,7 +7197,10 @@ func augmenter_niveau() -> Array[String]:
 	# ⭐⭐ ET LA QUÊTE QUI ATTENDAIT CE NIVEAU LE SAIT (voir `Quetes.signaler`) : c'est le niveau ATTEINT qui
 	# part, pas « un niveau de plus » — un objectif « atteindre le niveau 5 » est un PALIER, il ne se
 	# recompte pas à chaque montée.
-	Quetes.signaler(int(GameConstants.TypeObjectif.NIVEAU), "", float(level))
+	# ⚠️⚠️ SAUF QUAND LA MONTÉE EST MUETTE (`muet`, voir la signature) : c'est le cas des unités fabriquées à
+	# l'entrée en scène, qui ne sont pas les héros du joueur et ne doivent donc rien valider.
+	if not muet:
+		Quetes.signaler(int(GameConstants.TypeObjectif.NIVEAU), "", float(level))
 
 	# 2. CARACTÉRISTIQUES. TOUT ce que le tirage a donné en est une : les POURCENTAGES du d100
 	# comme les gains FIXES du d20 passent par ici — les réserves, elles, ne passent JAMAIS par
@@ -7241,6 +7255,12 @@ func augmenter_niveau() -> Array[String]:
 	# vrai résultat. Sans ces lignes, sa ligne « mp » ne serait lue par personne.
 	if croissance != null and croissance.donne_la_reserve("mp"):
 		delta_mp = int(croissance.tirer_gains_de_reserves(niveau_precedent + 1).get("mp", 0))
+	# ⭐⭐⭐ ET LA SECONDE RÉSERVE (les SP, la « stamina ») SUIT ENFIN LA MÊME RÈGLE (21 déc. 2026) : sans ces deux
+	# lignes, une croissance qui écrit « sp » dans ses réserves serait lue par personne — et le champ aurait l'air
+	# de fonctionner. C'est le genre de silence qui coûte une soirée (voir CroissanceD100.reserves, où les trois clés
+	# sont écrites noir sur blanc).
+	if croissance != null and croissance.donne_la_reserve("sp"):
+		delta_sp = int(croissance.tirer_gains_de_reserves(niveau_precedent + 1).get("sp", 0))
 
 	# 4. Le modificateur de la caractéristique de lancement s'ajoute, à CHAQUE niveau, aux réserves
 	# que la classe possède VRAIMENT : un personnage sans réserve magique n'en gagne pas parce

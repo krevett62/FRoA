@@ -34,8 +34,19 @@ extends Croissance
 ## X % d'avoir +1 HP, Y % d'avoir +2, le reste 0 »).
 ##
 ## ⭐ MÊME FORME QUE `stats`, ET C'EST VOULU : `{ "pv": [85, 15], "mp": [70, 10] }` = [chances de +1, chances de
-## +2], en POUR CENT, le reste ne donnant RIEN. Les clés sont les réserves de la fiche : « pv » et « mp »
-## (celle-ci s'affichant « TP » en d100, voir GameConstants.get_nom_reserve_magie).
+## +2], en POUR CENT, le reste ne donnant RIEN.
+##
+## ⚠️⚠️ LES CLÉS SONT CELLES QUE LE MOTEUR LIT, ET IL N'Y EN A QUE TROIS — ne pas les confondre avec les mots d'une
+## feuille de calcul (l'auteur s'est déjà fait avoir une fois, 21 déc. 2026 : « hp » écrit dans `stats`) :
+##   • « pv » — les points de vie (`FicheEntite.pv_max`) ;
+##   • « mp » — la RÉSERVE MAGIQUE (`mp_max`). ⚠️ Le d100 l'AFFICHE « TP », comme le classeur : c'est la MÊME
+##     chose, et la clé s'écrit « mp » (voir GameConstants.get_nom_reserve_magie) ;
+##   • « sp » — la seconde réserve, « stamina » (`sp_max`).
+## ⚠️ Les CARACTÉRISTIQUES ne vont JAMAIS ici : elles appartiennent à `stats`, juste au-dessus. Une clé inconnue
+## (« hp », « vie », « magie ») est simplement ignorée — aucune erreur, mais aucun effet non plus, et c'est le
+## genre de silence qui coûte une soirée.
+##
+## ⭐ Exemple complet : `{ "pv": [85, 15], "mp": [70, 10], "sp": [60, 5] }`.
 ##
 ## ⚠️⚠️ VIDE = LA CLASSE DÉCIDE, COMME AVANT : sans rien dans ce champ, les réserves grandissent par les dés de
 ## la classe (`de_vie`, `de_mp`), mot pour mot ce qui existe aujourd'hui. Aucune classe actuelle ne change.

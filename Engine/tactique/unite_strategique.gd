@@ -1,0 +1,169 @@
+class_name UniteStrategique
+extends Node
+
+## ⭐⭐⭐ UNE UNITÉ DU MODE STRATÉGIQUE (21 déc. 2026, demande de l'auteur) : son MODÈLE, son NIVEAU, sa GRAINE et son
+## ÉQUIPEMENT — et rien d'autre.
+##
+## COMMENT ON S'EN SERT (le geste de l'auteur, celui de son projet de plateforme) : on glisse une scène d'unité dans
+## la scène qui porte la carte, on lui donne son `.tres` de niveau 1 (le « Warrior », l'« Infantry »…), on règle son
+## niveau et son équipement, et c'est tout. À l'entrée en scène, l'unité se MONTE toute seule : on part du niveau 1 et
+## on monte les niveaux un par un avec les mêmes fonctions qu'un héros (dés, croissance, capacités, réserves).
+##
+## ⚠️⚠️⚠️ LES RESSOURCES NE SONT JAMAIS MODIFIÉES PAR LE JEU — règle de l'auteur, 21 déc. 2026 : « l'unité au
+## chargement de la scène doit utiliser un duplicate, les ressources ne sont modifiables que hors-jeu, jamais par le
+## jeu ». Le modèle du disque reste donc un MODÈLE (niveau 1, PV pleins) ; ce que le combat manipule est une COPIE.
+## C'est déjà ainsi que les monstres entrent en scène (voir GroupeEnnemis.instance_de).
+##
+## ⚠️ LA MONTÉE EST MUETTE (`appliquer_le_niveau_de_depart(niveau, true)`) : une unité hissée au niveau 5 à l'entrée
+## en scène ne doit RIEN annoncer aux quêtes du joueur — « atteindre le niveau 5 » se déclencherait à la fabrication
+## d'un ennemi ! Tout le reste est une VRAIE montée : dés de vie, tables, capacités, réserves.
+##
+## ⚠️ ET ELLE NE CHOISIT RIEN : dans ce mode, la croissance donne des caractéristiques, pas des points à répartir, et
+## les dons ne servent pas (l'auteur : « ne servent pas en stratégique de toute façon »). Rien ne s'ouvre donc.
+##
+## ⚠️ L'ÉQUIPEMENT EST POSÉ APRÈS LA MONTÉE. Sans importance en d100 — la Constitution n'y compte pas dans les PV —,
+## mais c'est le bon ordre le jour où on s'en servira en d20 : un `bonus_constitution` d'objet ne doit pas être gravé
+## dans des PV gagnés avant lui.
+
+## Le groupe où toute unité se range : c'est par lui qu'un chargeur de niveau les ramasse toutes, sans avoir à
+## connaître la scène de l'auteur.
+const GROUPE: StringName = &"unites_strategiques"
+
+## LE MODÈLE : une `FicheEntite` de NIVEAU 1 (son `.tres` dans le dossier des unités). Jamais modifiée — voir
+## l'avertissement en tête : chaque entrée en scène en fait une COPIE.
+@export var modele: FicheEntite = null
+
+## LE NIVEAU VOULU : 1 est le modèle tel quel. Au-delà, l'unité monte à l'entrée en scène.
+@export_range(1, 99, 1) var niveau: int = 1
+
+## LE TIRAGE EST-IL LIBRE ? (Demande de l'auteur : un booléen plutôt qu'une graine à zéro.)
+##   • coché   : graine ALÉATOIRE — deux entrées en scène ne donnent pas exactement la même unité ;
+##   • décoché : on lit `graine`, donc la MÊME unité est toujours montée à l'identique.
+@export var graine_aleatoire: bool = true
+
+## La graine FIXE, lue quand `graine_aleatoire` est décoché.
+@export var graine: int = 20261221
+
+## CE QUE L'UNITÉ PORTE EN PLUS DE SON MODÈLE : chaque objet va dans l'emplacement qu'IL déclare
+## (`FicheItem.emplacement`), donc l'ordre de la liste n'a pas d'importance.
+@export var equipement: Array[FicheItem] = []
+
+## L'unité construite, gardée pour qu'un même nœud ne la fabrique qu'UNE fois.
+var _unite: FicheEntite = null
+
+
+func _ready() -> void:
+	add_to_group(GROUPE)
+	# ⚠️ ON LA CONSTRUIT À L'ENTRÉE EN SCÈNE (le niveau est chargé), mais `unite()` sait la refaire si un appelant
+	# arrive avant que les définitions du jeu soient prêtes — voir plus bas.
+	unite()
+
+
+## L'UNITÉ PRÊTE À SE BATTRE : montée, équipée, et TOUJOURS une copie du modèle.
+##
+## ⚠️ La construction est PARESSEUSE : si les définitions de classes ne sont pas encore chargées au premier appel, la
+## fiche se monte sans classe ; le premier appelant venu redemande alors une unité COMPLÈTE. C'est peu coûteux et cela
+## évite l'unité « à moitié née » qu'on ne saurait plus réparer.
+func unite() -> FicheEntite:
+	if _unite == null:
+		_unite = fabriquer(modele, niveau, graine_du_moment(), equipement)
+	return _unite
+
+
+## LA GRAINE EFFECTIVE : -1 quand le tirage est libre (voir `_semer`).
+func graine_du_moment() -> int:
+	return -1 if graine_aleatoire else graine
+
+
+## ==============================================================================
+## LES DEUX FABRIQUES — la même mécanique, deux points de départ
+## ==============================================================================
+
+## UNE UNITÉ À PARTIR DE SON MODÈLE (le cas de la scène glissée dans une carte) : on COPIE le modèle de niveau 1, on
+## le monte au niveau voulu, on l'équipe.
+##
+## ⚠️⚠️ LE MODÈLE N'EST JAMAIS TOUCHÉ : `duplicate(true)` en fait une copie profonde, et c'est elle seule que le
+## combat modifie. Un modèle qu'on monterait sur place écrirait un « Warrior niveau 5 » dans le dossier des unités.
+static func fabriquer(modele: FicheEntite, niveau: int, graine: int = -1,
+		equipement: Array[FicheItem] = []) -> FicheEntite:
+	if modele == null:
+		return null
+	var unite: FicheEntite = modele.duplicate(true)
+	_semer(graine)
+	unite.appliquer_le_niveau_de_depart(niveau, true)
+	_equiper(unite, equipement)
+	_desemer(graine)
+	return unite
+
+
+## UNE UNITÉ À PARTIR DE SA SEULE CLASSE : celle qu'on n'a pas encore écrite en modèle, ou celles qu'un scénario
+## demande à la volée (« trois Infantry de niveau 4 »).
+##
+## ⚠️ C'EST ICI QUE LES VALEURS DE DÉPART DE LA CLASSE SERVENT (`DefinitionClasse.points_de_depart`) : elles sont
+## tirées UNE FOIS (un dé se relance à chaque lecture) et posées AVANT la naissance, parce que la classe AJOUTE ses
+## propres modificateurs par-dessus. Une classe qui n'en écrit pas garde la base du système — la promesse du champ.
+##
+## ⚠️ Et une caractéristique n'est écrite que si la classe la nomme : les autres gardent la base, exactement comme
+## dans le mode « aucune répartition » d'aujourd'hui.
+static func depuis_classe(def_classe: DefinitionClasse, niveau: int = 1, graine: int = -1,
+		equipement: Array[FicheItem] = []) -> FicheEntite:
+	if def_classe == null:
+		return null
+	var unite := FicheEntite.new()
+	unite.nom = def_classe.nom
+	unite.classe = def_classe.id
+	unite.systeme = def_classe.systeme
+	_semer(graine)
+
+	# 1. LES VALEURS DE DÉPART, tirées une seule fois.
+	var depart := def_classe.rouler_les_points_de_depart()
+	var base := GameConstants.get_base_sans_repartition(def_classe.systeme)
+	for cle in GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE:
+		if not depart.has(cle):
+			continue
+		# ⚠️ `_ajouter_stat_base` est le seul chemin d'écriture des caractéristiques de base (celui de la montée de
+		# niveau) : on passe par lui, avec l'écart à combler, plutôt que d'écrire un champ à la main.
+		var valeur := int(depart[cle])
+		if valeur == base:
+			continue
+		unite._ajouter_stat_base(cle, valeur - unite.get_stat_base(cle))
+
+	# 2. LA NAISSANCE : les tables de la classe au niveau 1 (PV, MP/SP, compétences, style de coût).
+	unite.appliquer_definition_classe()
+
+	# 3. LA MONTÉE MUETTE, PUIS L'ÉQUIPEMENT.
+	unite.appliquer_le_niveau_de_depart(niveau, true)
+	_equiper(unite, equipement)
+	_desemer(graine)
+	return unite
+
+
+## ==============================================================================
+## LA GRAINE — le seul tour de main de ce fichier
+## ==============================================================================
+
+## ⚠️⚠️ GDScript N'A QU'UN GÉNÉRATEUR ALÉATOIRE, ET IL EST GLOBAL : `seed()` le fixe pour tout le jeu, dés de combat
+## compris. On sème donc JUSTE AUTOUR de la montée, et on relâche ensuite (`_desemer`) — sinon la première unité
+## fabriquée figerait les dés de toute la partie, et deux batailles se ressembleraient.
+##
+## ⚠️ Une graine négative veut dire « tirage libre » : on ne sème rien du tout.
+static func _semer(graine: int) -> void:
+	if graine >= 0:
+		seed(graine)
+
+
+static func _desemer(graine: int) -> void:
+	if graine >= 0:
+		randomize()
+
+
+## ==============================================================================
+## L'ÉQUIPEMENT
+## ==============================================================================
+
+## ⚠️ `equiper_item` place l'objet dans l'emplacement que l'OBJET déclare (`FicheItem.emplacement`) : on ne devine
+## donc rien ici, et une liste dans le désordre donne le même résultat.
+static func _equiper(unite: FicheEntite, equipement: Array[FicheItem]) -> void:
+	for objet in equipement:
+		if objet != null:
+			unite.equiper_item(objet)
