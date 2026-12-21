@@ -2145,7 +2145,20 @@ func _choisir_l_unite_qui_agit(position_ecran: Vector2) -> void:
 ## (une case bleue, une cible rouge, une case vide) continue donc sa route normale, et le joueur peut jouer son tour
 ## normalement pendant que la fenêtre est ouverte.
 func _un_allie_a_qui_passer_la_main(position_ecran: Vector2) -> bool:
-	if action_prise or deplacement_depense > 0:
+	# ⚠️⚠️⚠️ « RIEN DE FAIT » NE VAUT QUE POUR CHANGER D'AVIS, PAS POUR DÉSIGNER QUI AGIRA ENSUITE (21 déc. 2026 — LE
+	# DÉFAUT TROUVÉ PAR LE JOURNAL DE L'AUTEUR). ⚠️ DEUX RÈGLES SE CONTREDISAIENT, et voici laquelle devait gagner : dans
+	# un mode SANS INITIATIVE, la fin d'un tour remet l'écran en « À vous : quelle unité agit ? » (`en_attente_du_choix`,
+	# voir `_commencer_le_tour`) — donc APRÈS une action, l'action est prise PAR DÉFINITION. La garde ci-dessous refusait
+	# alors TOUS les clics : l'écran posait une question dont il refusait la réponse, le panneau restait éteint et le
+	# joueur ne pouvait plus désigner le personnage suivant. C'est exactement ce qui a été mesuré — tour ouvert = faux,
+	# EN ATTENTE DU CHOIX = vrai, et aucune ligne au clic suivant, sur aucun de ses personnages.
+	#
+	# ⭐ CE QUI REND LA CORRECTION SÛRE, ET POURQUOI ELLE N'OUVRE RIEN DE TROP : quand l'écran attend une désignation,
+	# `unite_active` EST l'unité qui vient d'agir — et le candidat qui serait l'actif est refusé juste en dessous. Le
+	# joueur ne peut donc désigner QUE quelqu'un d'autre, et un allié qui a déjà joué est refusé par son rang dans
+	# l'ordre. La garde « rien de fait » reste entière pour son VRAI cas : la fenêtre de choix ouverte au début d'un tour,
+	# où l'on change d'avis sans avoir rien dépensé — c'est pour celui-là qu'elle avait été écrite.
+	if not en_attente_du_choix and (action_prise or deplacement_depense > 0):
 		return false
 	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
 	if not (vise is FicheEntite):
@@ -2324,14 +2337,26 @@ func _on_fin_de_tour() -> void:
 	# ⚠️ C'est `unite_ouverte` qui répond, et NON la fenêtre de choix : une fois l'unité désignée, la fenêtre reste
 	# ouverte pour laisser changer d'avis, et « Fin du tour » doit évidemment marcher à ce moment-là.
 	if not unite_ouverte:
+		# ⚠️⚠️ TRACE TEMPORAIRE (21 déc. 2026) — À RETIRER UNE FOIS LE DÉFAUT TROUVÉ. Le bouton a trois refus
+		# silencieux, et l'auteur ne peut pas nous dire lequel le touche : chacun s'annonce donc dans le journal, et
+		# c'est le journal de SA partie qui tranchera, pas une théorie.
+		_dire("TRACE — Fin du tour refusée : aucun tour n'est ouvert (unite_ouverte = faux).")
 		return
 	# ⚠️ « FIN DU TOUR » N'APPARTIENT QU'À QUI COMMANDE (21 déc. 2026) : un allié invoqué joué par l'IA n'a pas de
 	# bouton, et l'IA rend la main d'elle-même — c'est `_est_commande_par_le_joueur` qui répond, comme pour la main.
 	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+		_dire("TRACE — Fin du tour refusée : la main n'est pas au joueur (combat_fini = %s, unite_active = %s)." % [
+			str(combat_fini), "nulle" if unite_active == null else unite_active.nom
+		])
 		return
 	# ⚠️ On ne passe pas la main pendant qu'une image marche : le joueur verrait le combattant suivant jouer
 	# avant que le précédent ait fini d'arriver.
 	if mouvement_en_cours:
+		# ⚠️⚠️ C'EST LE SUSPECT PRINCIPAL, ET IL GRISE TOUS LES BOUTONS : `mouvement_en_cours` entre dans `peut_agir`
+		# (voir `_mettre_les_boutons_a_jour`), donc s'il reste vrai, l'écran entier s'éteint ET ce bouton ne fait plus
+		# rien — sans un mot. Si c'est lui, le défaut est dans l'MAGE QUI MARCHE (elle n'achève jamais son trajet), pas
+		# dans le tour.
+		_dire("TRACE — Fin du tour refusée : une image marche encore (mouvement_en_cours = vrai).")
 		return
 	_tour_suivant()
 
@@ -2442,6 +2467,21 @@ func _mettre_les_boutons_a_jour() -> void:
 	)
 	if bouton_fin_de_tour != null:
 		bouton_fin_de_tour.disabled = not peut_passer
+		# ⚠️⚠️ TRACE TEMPORAIRE (21 déc. 2026) — À RETIRER UNE FOIS LE DÉFAUT TROUVÉ. « Fin du tour » s'éteint
+		# exactement quand `peut_passer` est faux, et CINQ conditions le composent : on les écrit TOUTES, au moment où le
+		# bouton s'éteint. C'est le journal de la partie de l'auteur qui dira laquelle tombe — plus aucune théorie, et
+		# c'est le seul endroit qui puisse le dire, puisque le clic n'atteint même pas `_on_fin_de_tour` (mesuré : aucun
+		# TRACE ne s'est affiché quand il a cliqué le bouton éteint).
+		if not peut_passer:
+			_dire("TRACE — boutons éteints : combat fini = %s, une image marche = %s, tour ouvert = %s, unité active = %s, à moi = %s, action prise = %s, EN ATTENTE DU CHOIX = %s." % [
+				str(combat_fini),
+				str(mouvement_en_cours),
+				str(unite_ouverte),
+				"nulle" if unite_active == null else unite_active.nom,
+				str(unite_active != null and _est_commande_par_le_joueur(unite_active)),
+				str(action_prise),
+				str(en_attente_du_choix),
+			])
 	if bouton_se_deplacer != null:
 		# ⚠️⚠️ ÇA N'EST PAS `positions_atteignables.is_empty()` : cette liste porte TOUJOURS la case de départ (voir
 		# `_il_reste_du_chemin`), donc un héros qui a tout dépensé gardait un bouton allumé et cliquable — une promesse
