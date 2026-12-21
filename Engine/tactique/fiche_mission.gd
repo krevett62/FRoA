@@ -27,6 +27,23 @@ extends Resource
 ## quand même, c'est le zéro du projet.
 @export var terrain: FicheTerrainCombat
 
+## ⭐⭐⭐ LE FOND DES COMBATS DE CETTE MISSION (21 déc. 2026 — question de l'auteur, posée trois fois : « comment je
+## fais pour assigner un fond spécifique à l'animation de combat qui se joue en mode stratégique, car là il charge
+## aléatoirement un des fonds de défaut de l'écran classique (couloir) »).
+##
+## ⚠️⚠️ LE COULOIR S'EXPLIQUAIT PAR LA CHAÎNE DE L'ÉCRAN : il prend le décor sur le TERRAIN de la mission
+## (`FicheTerrainCombat.fond`), puis sur les fonds du lieu, puis sur la réserve générale — laquelle est un TIRAGE AU
+## SORT parmi les captures de couloir de l'écran classique. Une mission sans terrain, ou dont le terrain ne déclare
+## aucun fond, tombait donc dans cette réserve : d'où un couloir, et tiré au hasard.
+##
+## ⭐ CE CHAMP EST LE RÉGLAGE DIRECT, ET IL N'Y EN A PAS DE PLUS COURT : posé ici, il habille à la fois le PLATEAU et
+## la FENÊTRE D'UN COUP — les deux passent par la même porte, `CombatTactique._l_image_du_decor`. On n'a donc ni
+## terrain à créer, ni image à retrouver ailleurs.
+##
+## ⚠️ VIDE, LA CHAÎNE D'HIER REPREND MOT POUR MOT : terrain de la mission, fonds du lieu, réserve générale. Une
+## mission qui ne dit rien se joue donc exactement comme avant.
+@export var fond: Texture2D
+
 @export_group("Les deux camps")
 ## ⭐⭐⭐ LA TROUPE DE LA PARTIE COMBAT-ELLE ICI ? (défaut : oui.) Vrai, les personnages de ta partie montent au front
 ## EN PLUS des unités ci-dessous — c'est la campagne, où les personnages qu'on a formés SONT l'armée. Faux, la

@@ -1447,11 +1447,26 @@ func _poser_le_decor() -> void:
 ## ⭐⭐⭐ L'IMAGE DU DÉCOR, EN UN SEUL ENDROIT (21 déc. 2026) : le plateau la pose derrière sa grille, et la FENÊTRE
 ## D'UN COUP la met derrière son duel — les deux montrent donc le même champ de bataille, par construction.
 ##
-## ⭐ C'EST ICI QUE SE RÉPOND LA QUESTION DU FOND D'UNE MISSION : il vient de SON TERRAIN (`FicheTerrainCombat.fond`,
-## que la mission porte), puis des fonds du lieu, puis de la réserve générale. Une mission qui n'en déclare aucun se
-## joue quand même — le zéro du projet.
+## ⭐⭐⭐ C'EST ICI QUE SE RÉPOND LA QUESTION DU FOND D'UNE MISSION, ET DANS CET ORDRE (21 déc. 2026, après trois
+## demandes de l'auteur — « comment je fais pour assigner un fond spécifique à l'animation de combat qui se joue en
+## mode stratégique, car là il charge aléatoirement un des fonds de défaut de l'écran classique (couloir) ») :
+##   1. LE FOND DE LA MISSION (`FicheMission.fond`) — le réglage direct, celui qu'il remplit en un clic ;
+##   2. le fond de SON TERRAIN (`FicheTerrainCombat.fond`) — l'ancienne réponse, et elle vaut toujours ;
+##   3. les fonds du LIEU (une ville, un donjon) ;
+##   4. la RÉSERVE GÉNÉRALE, qui est un TIRAGE AU SORT parmi les captures de couloir de l'écran classique.
+##
+## ⚠️⚠️ LE COULOIR VENAIT DE LA MARCHE 4 : une mission sans terrain, ou dont le terrain ne déclarait aucun fond,
+## traversait les deux premières marches sans rien trouver et tombait dans la réserve — donc sur un couloir, et tiré
+## au hasard. Ce n'était pas un fond « de défaut de l'écran classique » choisi pour le stratégique : c'était le
+## dernier recours de la chaîne.
+##
+## ⚠️ UNE MISSION QUI NE DÉCLARE AUCUN FOND SE JOUE TOUJOURS — le zéro du projet, intact.
 func _l_image_du_decor() -> Texture2D:
-	var image: Texture2D = terrain.fond
+	var image: Texture2D = null
+	if mission != null:
+		image = mission.fond
+	if image == null:
+		image = terrain.fond
 	if image == null:
 		image = FondsDeCombat.du_niveau()
 	if image == null:
