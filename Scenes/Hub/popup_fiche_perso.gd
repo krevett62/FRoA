@@ -2219,10 +2219,24 @@ func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 	_liste_bourse.add_child(ligne)
 
 
+## ⭐⭐⭐ LE SAC PLEIN SE REFUSE, ET SE DIT (21 déc. 2026, demande de l'auteur : « pas de transfert/achat dans un
+## inventaire plein »).
+##
+## ⚠️⚠️ LA RÈGLE N'EST PAS ÉCRITE ICI : c'est `Charge.a_de_la_place_pour`, la seule à savoir ce que chaque système
+## compte. Elle ne dit non que pour le SRPG — les deux autres pèsent ou s'encombrent, ils ne refusent rien, et le
+## jeu d'aujourd'hui prend donc toujours ses objets comme avant.
+##
+## ⚠️ ET QUAND ELLE REFUSE, RIEN N'A BOUGÉ : l'objet reste dans la réserve, le sac est intact, aucune sauvegarde
+## n'est demandée et la fiche ne signale aucune modification. C'est ce qu'un refus doit faire — rien, et le dire.
 func _prendre_de_la_bourse(item: FicheItem) -> void:
 	if perso_actuel == null or item == null:
 		return
 	if not GameState.inventaire_guilde.has(item):
+		return
+	if not Charge.a_de_la_place_pour(perso_actuel):
+		_ecrire_message(
+			"Le sac de %s est plein (%d objets au maximum) : déposez ou jetez quelque chose d'abord."
+			% [perso_actuel.nom, GameConstants.INVENTAIRE_MAX_SRPG], false)
 		return
 	GameState.retirer_item_guilde(item)
 	perso_actuel.inventaire.append(item)

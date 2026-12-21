@@ -169,6 +169,27 @@ static func get_seuil_surcharge(perso: FicheEntite) -> float:
 	return maxf(0.0, float(perso.get_stat_totale("force")) * GameConstants.CHARGE_D20_SURCHARGE)
 
 
+## ⭐⭐⭐ CE PERSONNAGE PEUT-IL ENCORE PRENDRE DES OBJETS DANS SON SAC ? (21 déc. 2026, demande de l'auteur :
+## « pas de transfert/achat dans un inventaire plein ».)
+##
+## ⚠️⚠️ UN SEUL SYSTÈME RÉPOND NON, ET C'EST LE SRPG : le d20 PÈSE (il ne refuse rien, il fait payer), le d100
+## s'ENCOMBRE au-delà de huit objets — et c'est la surcharge qui l'immobilise, une autre règle (voir
+## `peut_se_deplacer`), pas un plafond. Aucun des deux n'a de limite dure, et cette question leur répond donc
+## toujours oui : leurs parties ne changent pas d'un poil. Le SRPG, lui, a UNE limite : INVENTAIRE_MAX_SRPG objets.
+##
+## ⭐ ELLE VIT ICI PARCE QUE C'EST LA QUESTION DE LA CHARGE : la charge est ce qu'un sac peut porter, et ce fichier
+## est le seul à savoir ce que chaque système COMPTE (des kilos, des objets, ou une limite). Un écran qui recopierait
+## cette règle finirait par autoriser un objet que la feuille de personnage annonce en trop.
+static func a_de_la_place_pour(perso: FicheEntite, nombre: int = 1) -> bool:
+	if perso == null:
+		return false
+	if nombre <= 0:
+		return true
+	if get_systeme() != GameConstants.SystemeRegles.SRPG:
+		return true
+	return perso.inventaire.size() + nombre <= GameConstants.INVENTAIRE_MAX_SRPG
+
+
 ## ⭐ LE RATIO DU SECOND PALIER, vu du premier : les deux seuils de GameConstants suffisent à le dire
 ## (5 / 2,5 = 2.0 en d20 ; 15 / 8 = 1,875 en d100). C'est lui que porte le palier « Surchargé ».
 static func get_ratio_surcharge() -> float:

@@ -24,6 +24,10 @@ const CHEMIN_OPTIONS_DU_TEST: String = "user://sauvegardes_test/options_creation
 
 var echecs: Array[String] = []
 var _systeme_du_depart: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## Les sauvegardes de l'auteur, mises de côté le temps de l'essai (voir _debut) : ce fichier n'écrit rien, mais la
+## porte du sac qu'il éprouve en est capable quand elle accepte.
+var _dossier_sauvegardes_du_depart: String = ""
+var _slot_du_depart: int = 0
 
 
 ## ==============================================================================
@@ -33,12 +37,21 @@ var _systeme_du_depart: GameConstants.SystemeRegles = GameConstants.SystemeRegle
 func _debut(nom_test: String) -> void:
 	echecs.clear()
 	Options.chemin = CHEMIN_OPTIONS_DU_TEST
+	# ⚠️⚠️ ON REDIRIGE AUSSI LES SAUVEGARDES, même si ce fichier ne sauvegarde pas : la porte du sac qu'on éprouve
+	# (PopupFichePerso._prendre_de_la_bourse) appelle GameState.sauvegarder_partie() quand elle ACCEPTE, et une
+	# erreur de montage ne doit jamais pouvoir toucher la partie de l'auteur. C'est la convention du projet.
+	_dossier_sauvegardes_du_depart = GameState.dossier_sauvegardes
+	_slot_du_depart = GameState.slot_actuel
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
 	_systeme_du_depart = GameState.get_systeme_de_regles()
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
 	GameState.systeme_de_regles = _systeme_du_depart
+	GameState.dossier_sauvegardes = _dossier_sauvegardes_du_depart
+	GameState.slot_actuel = _slot_du_depart
 	Options.chemin = Options.CHEMIN_DEFAUT
 	if echecs.is_empty():
 		print("OK : ", nom_test)
@@ -306,3 +319,48 @@ func test_les_six_valeurs_de_combat() -> void:
 		])
 
 	_fin("Les six valeurs du SRPG sont les deux moitiés de ses formules de toucher")
+
+
+## ==============================================================================
+## 5. LA LIMITE DU SAC — ELLE NE REFUSE QUE LÀ OÙ L'AUTEUR L'A DEMANDÉE
+## ==============================================================================
+
+## Demande de l'auteur : « pas de transfert/achat dans un inventaire plein ». ⚠️⚠️ C'est la MÊME limite que la ligne
+## « Inventaire : X / 6 » de la feuille, et elle ne refuse que dans le système qui la porte : le d20 pèse, le d100
+## s'encombre — ni l'un ni l'autre n'a de plafond, et leurs parties ne doivent pas changer d'un objet.
+func test_la_limite_du_sac_ne_refuse_qu_en_srpg() -> void:
+	_debut("La limite du sac ne refuse qu'en SRPG, et l'objet reste dans la réserve")
+
+	# ⚠️ LE HÉROS DE L'ESSAI A DÉJÀ PLUS D'OBJETS QUE LA LIMITE (voir _un_heros) : c'est ce qui rend la question
+	# intéressante dans les trois systèmes, sans rien monter de plus.
+	var perso := _un_heros()
+
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	_verifier(Charge.a_de_la_place_pour(perso), "En d20, un sac plein répond encore oui : il pèse, il n'interdit pas")
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	_verifier(Charge.a_de_la_place_pour(perso), "En d100, il s'encombre mais ne refuse rien")
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
+	_verifier(not Charge.a_de_la_place_pour(perso), "En SRPG, au-delà de la limite, c'est non")
+
+	# ⭐⭐ ET LA PORTE DU SAC LE DEMANDE À LA RÈGLE : on prend la VRAIE — celle du bouton « Prendre » de la bourse
+	# d'équipe — et l'objet doit RESTER dans la réserve, sans que le sac ait bougé d'un objet.
+	var modele := FicheItem.new()
+	modele.nom = "Une épée de trop"
+	GameState.ajouter_item_guilde(modele)
+	# ⚠️ La réserve garde une COPIE (voir GameState.ajouter_item_guilde) : c'est ELLE que le bouton « Prendre »
+	# reçoit, pas le modèle qu'on vient de déposer.
+	var dans_la_reserve: FicheItem = GameState.inventaire_guilde.back()
+	var avant := perso.inventaire.size()
+
+	var fiche := _une_fiche(perso)
+	fiche._prendre_de_la_bourse(dans_la_reserve)
+
+	_egal(perso.inventaire.size(), avant, "Le sac n'a pas pris un objet de plus")
+	_verifier(
+		GameState.inventaire_guilde.has(dans_la_reserve),
+		"…et l'objet est toujours dans la réserve (un refus ne prend rien)"
+	)
+	_lacher(fiche)
+	GameState.retirer_item_guilde(dans_la_reserve)
+
+	_fin("La limite du sac ne refuse qu'en SRPG, et l'objet reste dans la réserve")
