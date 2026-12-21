@@ -227,7 +227,7 @@ var scene_sauvegardee: String = ""
 #    — c'est exactement ce que rend `TableDonjon.tirer_rencontre()`, et ce que lit l'écran de combats.
 var rencontre_en_cours: Array[Dictionary] = []
 ## ⭐⭐⭐ LA MISSION EN COURS (21 déc. 2026) : elle apporte sa carte, ses deux camps et son objectif à l'écran du
-## plateau (voir `FicheMission` et `GameConstants.ModeDeCombat.MISSION`). Nulle = aucune mission, et c'est le cas de
+## plateau (voir `FicheMission` et `GameConstants.ModeDeCombat.STRATEGIQUE`). Nulle = aucune mission, et c'est le cas de
 ## tout le jeu d'aujourd'hui.
 ##
 ## ⚠️⚠️ ELLE VIT AVEC LES DONNÉES TEMPORAIRES, JAMAIS DANS LA SAUVEGARDE : une mission se lance, se joue, et ne
@@ -385,6 +385,20 @@ func get_systeme_de_regles() -> GameConstants.SystemeRegles:
 ## Le système de règles de la partie, prêt à l'emploi (voir get_systeme_de_regles).
 func get_regles() -> ReglesCombat:
 	return ReglesCombat.pour_systeme(systeme_de_regles)
+
+
+## ⭐⭐⭐ LE MODE DE COMBAT DE LA PARTIE (21 déc. 2026) : celui de sa CONFIGURATION, résolu. C'est lui qui décide si
+## les plafonds d'unités tombent (`GameConstants.les_plafonds_tombent`) et, demain, si les animations de combat se
+## montrent — un écran ne réécrit donc jamais cette règle à sa façon.
+##
+## ⚠️⚠️ IL VIENT DE LA CONFIGURATION ACTIVE, ET C'EST VOULU : c'est elle qui porte les règles du jeu, et l'écran de
+## mise au point la remplace le temps d'un essai — un essai se fait donc dans le mode qu'on met au point, et rend
+## celui de la partie en partant (voir `combat_debug.gd`).
+func mode_de_combat() -> int:
+	var configuration := ConfigurationPartie.get_active()
+	if configuration == null:
+		return GameConstants.mode_de_combat_par_defaut()
+	return configuration.mode_effectif()
 
 
 ## ⭐ L'HEURE (en minutes de jeu) du dernier usage d'un POINT D'INTÉRÊT, ou `Usage.JAMAIS_UTILISE` si l'on
@@ -1360,10 +1374,11 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loo
 	fuite_enabled = fuite_possible
 	table_donjon_active = table_loot
 	# ⭐⭐⭐ L'ÉCRAN DE COMBAT SE CHOISIT ICI, ET NULLE PART AILLEURS : le donjon, la carte du monde et l'écran de
-	# mise au point passent tous par cette fonction. Laquelle des deux scènes s'ouvre est un champ de la
-	# CONFIGURATION DU JEU (`ConfigurationPartie.combat_sur_le_plateau`), dont le défaut est la constante de
-	# l'auteur (GameConstants.COMBAT_SUR_LE_PLATEAU) : on n'édite plus le fichier des constantes pour essayer
-	# l'autre écran, on coche la case dans Resources/Configuration.
+	# mise au point passent tous par cette fonction. Laquelle des scènes s'ouvre est le MODE de la CONFIGURATION DU
+	# JEU (`ConfigurationPartie.mode_effectif` : classique, tactique, ou stratégique), dont le défaut est la
+	# constante de l'auteur (GameConstants.COMBAT_SUR_LE_PLATEAU) : on n'édite ni le fichier des constantes ni cette
+	# fonction pour essayer l'autre écran — on dit le mode dans Resources/Configuration, et c'est tout. Le mode
+	# stratégique se joue sur l'écran du plateau, comme le tactique : c'est `GameConstants.ecran_de_combat` qui le sait.
 	get_tree().change_scene_to_file(ConfigurationPartie.get_active().ecran_de_combat())
 
 

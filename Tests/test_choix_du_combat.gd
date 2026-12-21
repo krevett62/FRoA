@@ -65,8 +65,8 @@ func test_sans_le_champ_le_defaut_est_la_constante() -> void:
 	_fin("sans le champ, le défaut est la constante de l'auteur")
 
 
-## ⭐⭐⭐ LE TROISIÈME MODE : LA MISSION (21 déc. 2026) — le style « Fire Emblem / Shining Force », qui se joue sur
-## l'écran du PLATEAU (ses données font la différence, pas une scène de plus).
+## ⭐⭐⭐ LE TROISIÈME MODE : LE STRATÉGIQUE (21 déc. 2026) — le style « Fire Emblem / Shining Force », qui se joue
+## sur l'écran du PLATEAU (ses données et ses déblocages font la différence, pas une scène de plus).
 ##
 ## ⚠️⚠️ LA QUESTION QU'IL POSE EST CELLE DE L'AUTEUR : « vérifie surtout que rien ne bouge dans ce qu'on a déjà ».
 ## Une configuration MUETTE doit donc se comporter EXACTEMENT comme avant ; le mode ne parle que quand on le nomme,
@@ -81,18 +81,20 @@ func test_le_mode_de_combat_ne_parle_que_quand_on_le_nomme() -> void:
 	_egal(configuration.ecran_de_combat(), GameConstants.ecran_de_combat(),
 		"…donc l'écran ouvert est celui d'hier, au mot près")
 
-	# ⚠️ ET MÊME MUETTE, ELLE RESTE SENSIBLE À LA CASE DE TOUJOURS : c'est elle qui parle à sa place.
+	# ⚠️⚠️ ET MÊME MUETTE, ELLE RESTE SENSIBLE À L'ANCIEN DRAPEAU (21 déc. 2026) : les `.tres` de l'auteur portent
+	# `combat_sur_le_plateau`, et ce drapeau parle donc ENCORE — c'est lui qui garantit qu'AUCUNE de ses
+	# configurations ne change de sens le jour où la case à cocher de l'arène disparaît.
 	var autrefois: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 	configuration.combat_sur_le_plateau = not autrefois
 	_egal(configuration.ecran_de_combat(),
 		GameConstants.BATTLE_SCREEN if autrefois else GameConstants.BATTLE_SCREEN_TACTIQUE,
-		"une configuration muette suit encore la case classique/tactique")
+		"une configuration muette suit encore son ancien drapeau classique/tactique")
 	configuration.combat_sur_le_plateau = autrefois
 
 	# 2. NOMMÉ : c'est lui qui décide, et lui seul.
-	configuration.mode_de_combat = GameConstants.ModeDeCombat.MISSION
+	configuration.mode_de_combat = GameConstants.ModeDeCombat.STRATEGIQUE
 	_egal(configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN_TACTIQUE,
-		"la MISSION se joue sur le MÊME écran que la tactique")
+		"le STRATÉGIQUE se joue sur le MÊME écran que la tactique")
 	configuration.mode_de_combat = GameConstants.ModeDeCombat.CLASSIQUE
 	_egal(configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN,
 		"…et le mode classique ouvre l'écran d'origine")
@@ -106,13 +108,50 @@ func test_le_mode_de_combat_ne_parle_que_quand_on_le_nomme() -> void:
 		"sans argument, la porte répond la constante de l'auteur")
 	_verifier(
 		GameConstants.ModeDeCombat.CLASSIQUE != GameConstants.ModeDeCombat.TACTIQUE
-		and GameConstants.ModeDeCombat.TACTIQUE != GameConstants.ModeDeCombat.MISSION,
+		and GameConstants.ModeDeCombat.TACTIQUE != GameConstants.ModeDeCombat.STRATEGIQUE,
 		"les trois modes sont bien trois valeurs, ajoutées en fin d'énuméré"
 	)
 	_fin("le mode de combat : muet, il ne change rien ; nommé, il décide")
 
 
-## ⭐⭐⭐ LE CHAMP COCHÉ À L'INVERSE : c'est lui qui décide — l'autre écran s'ouvre, et l'auteur n'a plus à
+## ⭐⭐⭐ CE QUE LE MODE DÉBLOQUE, ET RIEN DE PLUS (21 déc. 2026, l'auteur : « le mode stratégique vient en supplément
+## juste débloquer les limitations du nombre d'unités et ajouter le système d'animations »).
+##
+## ⚠️⚠️ LES DEUX QUESTIONS SONT POSÉES ICI, ET NULLE PART AILLEURS : ce mode joue-t-il sur le plateau ? les plafonds
+## tombent-ils ? Le jour où un quatrième mode arrive, c'est cette porte-là qu'on relit — et elle doit dire d'un coup
+## d'œil ce que chaque mode ajoute au précédent.
+func test_le_strategique_debloque_les_plafonds_et_rien_d_autre() -> void:
+	_debut("le stratégique débloque les plafonds, et rien d'autre")
+	var classique: int = GameConstants.ModeDeCombat.CLASSIQUE
+	var tactique: int = GameConstants.ModeDeCombat.TACTIQUE
+	var strategique: int = GameConstants.ModeDeCombat.STRATEGIQUE
+
+	# 1. LE PLATEAU : deux modes y jouent, l'écran d'origine non.
+	_verifier(not GameConstants.joue_sur_le_plateau(classique), "le classique ne joue pas sur le plateau")
+	_verifier(GameConstants.joue_sur_le_plateau(tactique), "…la tactique, oui")
+	_verifier(GameConstants.joue_sur_le_plateau(strategique), "…et le stratégique aussi")
+	_egal(GameConstants.ecran_de_combat(strategique), GameConstants.ecran_de_combat(tactique),
+		"…donc les deux ouvrent le MÊME écran : celui du plateau")
+
+	# 2. ⭐⭐⭐ LES PLAFONDS : un seul les lève, et c'est le stratégique.
+	_egal(GameConstants.les_plafonds_tombent(classique), false, "le classique garde les plafonds du jeu")
+	_egal(GameConstants.les_plafonds_tombent(tactique), false, "…la tactique aussi")
+	_egal(GameConstants.les_plafonds_tombent(strategique), true, "…et le stratégique les lève")
+
+	# 3. ⭐ LES NOMS, POUR L'ÉCRAN : trois mots distincts, et un mode inconnu qui ne fait pas tomber l'affichage.
+	var noms: Array[String] = [
+		GameConstants.nom_du_mode(classique),
+		GameConstants.nom_du_mode(tactique),
+		GameConstants.nom_du_mode(strategique),
+	]
+	for nom in noms:
+		_verifier(not nom.is_empty(), "chaque mode a un nom à montrer")
+	_verifier(noms[0] != noms[1] and noms[1] != noms[2], "…et les trois noms se distinguent")
+	_verifier(not GameConstants.nom_du_mode(-1).is_empty(), "un mode inconnu se dit quand même")
+	_fin("le stratégique débloque les plafonds, et rien d'autre")
+
+
+## ⭐⭐⭐ L'ANCIEN DRAPEAU COCHÉ À L'INVERSE : c'est lui qui décide — l'autre écran s'ouvre, et l'auteur n'a plus à
 ## éditer ses constantes ni pour voir le plateau, ni pour revenir à l'écran d'origine.
 func test_le_champ_coche_ouvre_l_autre_ecran() -> void:
 	_debut("le champ coché, l'autre écran s'ouvre")

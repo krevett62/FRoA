@@ -4,7 +4,7 @@ extends Resource
 ## ⭐⭐⭐ UNE MISSION (21 déc. 2026) — le style « Fire Emblem / Shining Force » : un champ de bataille, deux camps
 ## posés dessus, et un objectif. C'est CE QUE LA MISSION APPORTE à l'écran tactique, qui n'a pas bougé d'une ligne
 ## pour l'accueillir : le plateau, les règles, les jets, le journal et l'initiative sont les MÊMES (voir
-## `GameConstants.ModeDeCombat.MISSION` — la mission se joue sur l'écran du plateau, jamais sur une copie).
+## `GameConstants.ModeDeCombat.STRATEGIQUE` — la mission se joue sur l'écran du plateau, jamais sur une copie).
 ##
 ## ⭐ UNE MISSION EST UNE RESSOURCE, déposée dans `res://Resources/Missions` : l'auteur en écrit autant qu'il veut,
 ## et n'a rien à énumérer nulle part — comme les terrains de combat, les rencontres et les fiches de monstres.

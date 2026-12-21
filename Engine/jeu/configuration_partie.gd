@@ -124,18 +124,31 @@ extends Resource
 ## ⚠️ Le DÉFAUT est la constante de l'auteur (`GameConstants.COMBAT_SUR_LE_PLATEAU`) : un .tres qui ne parle
 ## pas de ce champ se comporte donc exactement comme avant, et AUCUN fichier de configuration n'a eu à être
 ## ouvert ni réenregistré. C'est un jeu qui choisit, une fois pour toutes, en cochant la case.
-@export var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
-
-## ⭐⭐⭐ LE MODE DE COMBAT DE CETTE CONFIGURATION (21 déc. 2026) : -1 = « je ne me prononce pas » — c'est alors la
-## case ci-dessus qui décide, et c'est le cas de TOUS les .tres de l'auteur, qui n'ont jamais entendu parler de ce
-## champ (aucun n'a donc à être ouvert ni réenregistré). Sinon, une valeur de `GameConstants.ModeDeCombat` :
-## CLASSIQUE, TACTIQUE, ou MISSION (la mission se jouant sur l'écran du plateau, voir `GameConstants.ecran_de_combat`).
+## ⚠️⚠️ L'ANCIEN DRAPEAU, GARDÉ POUR ÊTRE LU ET JAMAIS MONTRE (21 déc. 2026, décision de l'auteur : « on élimine la
+## case à cocher ; dans le fichier de configuration on lit à la place d'un bool un enum »).
 ##
-## ⚠️⚠️ C'EST UN ENTIER, PAS UN ÉNUMÉRÉ EXPORTÉ, ET CE N'EST PAS UN DÉTAIL : un `.tres` écrit par une version qui
-## ignore ce champ le laisse simplement ABSENT, et -1 veut dire exactement cela. Un énuméré exporté, lui, aurait
-## imposé une valeur dès le premier enregistrement — un fichier de l'auteur se serait mis à parler d'un mode qu'il
-## n'a jamais choisi.
-@export var mode_de_combat: int = -1
+## ⚠️ IL N'EST PLUS EXPORTÉ, ET C'EST TOUT L'INTÉRÊT : tous les `.tres` de l'auteur portent `combat_sur_le_plateau =
+## true` ou `false`, écrits par des versions qui ne connaissaient pas le mode. Une variable NON exportée se lit encore
+## depuis un `.tres` (c'est une propriété du script), mais elle ne s'affiche plus dans l'inspecteur — il ne peut donc
+## plus y avoir DEUX façons de dire la même chose, la faute qu'on vient justement de corriger.
+##
+## ⚠️ AUCUNE CONFIGURATION NE CHANGE DE SENS : tant qu'un fichier ne dit pas son `mode_de_combat`, c'est ce drapeau
+## qui répond (voir `mode_effectif`), exactement comme hier. L'auteur migre ses fichiers quand il veut — et le jour
+## où plus aucun n'en parle, cette déclaration disparaît sans que rien d'autre ne bouge.
+var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
+
+## ⭐⭐⭐ LE MODE DE COMBAT DE CETTE CONFIGURATION (21 déc. 2026) : -1 = « je ne me prononce pas » — c'est alors le
+## drapeau ci-dessus qui décide, et c'est le cas de TOUS les `.tres` de l'auteur, qui n'ont jamais entendu parler de
+## ce champ (aucun n'a donc à être ouvert ni réenregistré). Sinon, une valeur de `GameConstants.ModeDeCombat` :
+## CLASSIQUE, TACTIQUE, ou STRATEGIQUE (qui se joue sur l'écran du plateau, voir `GameConstants.ecran_de_combat`).
+##
+## ⚠️⚠️ -1 RESTE POSSIBLE, ET C'EST VOULU : c'est ce que vaut un fichier qui n'a jamais parlé de mode, et un champ
+## qui n'aurait pas de « je ne me prononce pas » aurait imposé une valeur dès le premier enregistrement — un fichier
+## de l'auteur se serait mis à parler d'un mode qu'il n'a jamais choisi.
+##
+## ⚠️ C'EST UN ENTIER, PAS UN ÉNUMÉRÉ TYPÉ : `@export_enum` ne fait qu'OFFRIR la liste à l'inspecteur, la valeur
+## reste un entier — et c'est ce qui permet à -1 d'exister.
+@export_enum("Classique (couloir)", "Tactique", "Stratégique") var mode_de_combat: int = -1
 
 
 ## ==============================================================================
@@ -275,22 +288,22 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	return journal
 
 
-## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE CETTE CONFIGURATION : le plateau tactique, l'écran d'origine, ou la mission (qui se
-## joue sur le plateau). C'est ICI, et nulle part ailleurs, que la question se tranche — `GameState.lancer_combat`
-## en est le SEUL appelant, par où passent le donjon, la carte du monde et l'écran de mise au point.
-## ⚠️ LE MODE NOMMÉ GAGNE (21 déc. 2026) ; une configuration MUETTE suit la case classique/tactique de toujours, et
+## ⭐⭐⭐ L'ÉCRAN DE COMBAT DE CETTE CONFIGURATION : le plateau tactique (tactique ET stratégique), l'écran d'origine,
+## selon son mode. C'est ICI, et nulle part ailleurs, que la question se tranche — `GameState.lancer_combat` en est le
+## SEUL appelant, par où passent le donjon, la carte du monde et l'écran de mise au point.
+## ⚠️ LE MODE NOMMÉ GAGNE (21 déc. 2026) ; une configuration MUETTE suit l'ancien drapeau classique/tactique, et
 ## c'est la constante de l'auteur qui parle alors — rien ne change pour ses fichiers.
 func ecran_de_combat() -> String:
 	return GameConstants.ecran_de_combat(mode_effectif())
 
 
-## LE MODE DE CETTE CONFIGURATION, RÉSOLU : celui qu'elle nomme, ou celui que sa case classique/tactique implique
-## quand elle ne dit rien (voir `mode_de_combat`).
+## LE MODE DE CETTE CONFIGURATION, RÉSOLU : celui qu'elle NOMME, ou celui que son ANCIEN DRAPEAU classique/tactique
+## implique quand elle ne dit rien (voir `mode_de_combat` et `combat_sur_le_plateau`).
 ##
-## ⚠️⚠️ C'EST SA PROPRE CASE QUI PARLE, PAS LA CONSTANTE DU PROJET : une configuration dont le champ est ABSENT
-## prend le défaut de la CLASSE — qui est la constante, comme avant —, mais une configuration qui la décoche ouvre
-## l'écran d'origine. Lire la constante ici aurait figé le mode sur celui de l'auteur et rendu le réglage inerte :
-## c'est exactement ce que l'essai du 21 déc. a attrapé.
+## ⚠️⚠️ C'EST SA PROPRE DÉCLARATION QUI PARLE, PAS LA CONSTANTE DU PROJET : une configuration dont le champ est ABSENT
+## prend le défaut de la CLASSE — qui est la constante, comme avant —, mais une configuration dont l'ancien drapeau
+## est faux ouvre l'écran d'origine. Lire la constante ici aurait figé le mode sur celui de l'auteur et rendu le
+## réglage inerte : c'est exactement ce que l'essai du 21 déc. a attrapé.
 func mode_effectif() -> int:
 	if mode_de_combat >= 0:
 		return mode_de_combat

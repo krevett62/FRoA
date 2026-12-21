@@ -328,46 +328,68 @@ func test_l_arene_a_des_niveaux() -> void:
 	_fin("L'arène amène chaque emplacement au niveau demandé")
 
 
-## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
-## de combat debug comme ça je peux passer d'un mode à l'autre sans quitter et éditer ma config à chaque fois »).
+## ⭐⭐⭐ LE MODE DE L'ESSAI VIENT DE LA CONFIGURATION (21 déc. 2026, décision de l'auteur : « on élimine la case à
+## cocher ; dans le fichier de configuration on lit à la place d'un bool un enum »).
 ##
-## ⚠️⚠️ CE QUI COMPTE N'EST PAS QUE LA CASE EXISTE, MAIS QUE LE CHOIX ARRIVE JUSQU'À L'ÉCRAN DE COMBAT : l'essai
-## interroge donc la question que `GameState.lancer_combat` posera vraiment, `ConfigurationPartie.ecran_de_combat()`,
-## et jamais un drapeau interne. ⭐ Et il vérifie la promesse inverse : en quittant, la PARTIE retrouve son réglage —
-## un essai sur le plateau ne doit pas laisser le joueur en tactique.
+## ⚠️⚠️ CE QUI COMPTE N'EST PAS QUE L'ARÈNE MONTRE LE MODE, MAIS QUE LE CHOIX ARRIVE JUSQU'À L'ÉCRAN DE COMBAT :
+## l'essai interroge donc la question que `GameState.lancer_combat` posera vraiment,
+## `ConfigurationPartie.ecran_de_combat()`, et jamais un drapeau interne. ⭐ Et il vérifie la promesse inverse : en
+## quittant, la PARTIE retrouve ce que l'essai avait mis de côté — un essai ne laisse pas le joueur ailleurs.
 ##
-## ⚠️ On demande le CONTRAIRE de ce que la partie utilise : si la case ne faisait rien, l'écran ne changerait pas.
-## ⚠️⚠️ ET ON PASSE PAR `get("_case_plateau")` plutôt que par le membre : sur un écran qui n'a pas encore la case,
-## l'essai rougit sur une VÉRIFICATION (ce qu'on veut lire) au lieu de mourir sur un « Invalid access » (ce qui ne
-## dit rien).
-func test_la_case_du_mode_tactique_choisit_l_ecran_de_l_essai() -> void:
-	var titre := "La case « mode tactique » choisit l'écran de l'essai, et le rend en quittant l'arène"
+## ⚠️ On demande le CONTRAIRE de ce que la configuration porte : si le mode ne faisait rien, l'écran ne changerait pas.
+## ⚠️⚠️ ET ON PASSE PAR `get(...)` plutôt que par les membres : sur un écran d'une autre version, l'essai rougit sur
+## une VÉRIFICATION (ce qu'on veut lire) au lieu de mourir sur un « Invalid access » (ce qui ne dit rien).
+func test_le_mode_de_l_essai_vient_de_la_configuration() -> void:
+	var titre := "Le mode de l'essai vient de la configuration, et la partie retrouve le sien en quittant"
 	_debut(titre)
 	var ecran := _ecran()
 
-	var case_a_cocher: Variant = ecran.get("_case_plateau")
-	_verifier(case_a_cocher != null, "L'arène porte une case « mode tactique »")
+	_verifier(ecran.get("_case_plateau") == null, "L'arène n'a plus de case à cocher")
+	_verifier(ecran.get("_etiquette_mode") != null, "…elle ANNONCE le mode, à la place")
 
 	var configuration := ConfigurationPartie.get_active()
 	_verifier(configuration != null, "Une configuration est active")
 	if configuration != null:
-		var d_origine: bool = configuration.combat_sur_le_plateau
-		# ⚠️ LA CASE PEUT MANQUER (écran d'avant cette case) : on ne plante pas, on laisse les vérifications
-		# parler — c'est ce qui rend le reçu lisible, sur les DEUX moitiés.
-		if case_a_cocher != null:
-			case_a_cocher.button_pressed = not d_origine
+		# 1. LE MODE DE LA CONFIGURATION : l'essai le pose, et le rend.
+		var avant: int = configuration.mode_de_combat
+		var autre: int = (
+			GameConstants.ModeDeCombat.CLASSIQUE
+			if configuration.mode_effectif() != GameConstants.ModeDeCombat.CLASSIQUE
+			else GameConstants.ModeDeCombat.TACTIQUE
+		)
+		configuration.mode_de_combat = autre
 		ecran._mettre_de_cote()
 		_egal(
 			configuration.ecran_de_combat(),
-			GameConstants.BATTLE_SCREEN_TACTIQUE if not d_origine else GameConstants.BATTLE_SCREEN,
-			"Le combat de l'essai s'ouvre sur l'écran que la case demande"
+			GameConstants.ecran_de_combat(autre),
+			"Le combat de l'essai s'ouvre sur l'écran du mode de la configuration"
 		)
-
 		ecran._restituer()
 		_egal(
-			configuration.combat_sur_le_plateau, d_origine,
-			"…et la partie retrouve son réglage en quittant l'arène"
+			configuration.mode_de_combat, autre,
+			"…et la partie retrouve ce que l'essai avait mis de côté"
 		)
+
+		# 2. ⭐⭐ ET UNE MISSION IMPOSE LE STRATÉGIQUE (21 déc. 2026) : elle EST stratégique, donc l'essai qui en joue
+		# une la joue dans ce mode-là, quelle que soit la configuration. ⚠️ L'essai se contente d'une entrée de plus
+		# dans le sélecteur : la RÈGLE du mode ne lit pas le fichier de la mission, elle lit le CHOIX.
+		var choix_mission: Variant = ecran.get("_choix_mission")
+		if choix_mission != null:
+			choix_mission.add_item("(mission d'essai)")
+			choix_mission.set_item_metadata(
+				choix_mission.item_count - 1, "res://Resources/Missions/essai.tres"
+			)
+			choix_mission.selected = choix_mission.item_count - 1
+			configuration.mode_de_combat = GameConstants.ModeDeCombat.CLASSIQUE
+			ecran._mettre_de_cote()
+			_egal(
+				configuration.ecran_de_combat(), GameConstants.BATTLE_SCREEN_TACTIQUE,
+				"…et une mission impose le stratégique, même sur une configuration classique"
+			)
+			ecran._restituer()
+			choix_mission.selected = 0
+
+		configuration.mode_de_combat = avant
 
 	ecran.queue_free()
 	_fin(titre)

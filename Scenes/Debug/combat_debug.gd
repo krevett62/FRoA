@@ -20,8 +20,23 @@ extends Control
 ## rencontres sont cherchés récursivement (voir _fichiers). L'indication entre parenthèses d'une
 ## entrée est son dossier IMMÉDIAT — c'est ce qui distingue deux fiches homonymes.
 ##
-## UNE RENCONTRE GARNIT LES CINQ SLOTS. Une rencontre porte déjà ses créatures, leurs quantités et
-## leur distance : c'est l'unité naturelle d'équilibrage, et le chemin le plus court.
+## UNE RENCONTRE GARNIT LES EMPLACEMENTS D'UN COUP. Une rencontre porte déjà ses créatures, leurs quantités
+## et leur distance : c'est l'unité naturelle d'équilibrage, et le chemin le plus court.
+##
+## ⭐⭐⭐ LE MODE VIENT DE LA CONFIGURATION, ET IL N'Y A PLUS DE CASE À COCHER (21 déc. 2026, décision de l'auteur :
+## « on élimine la case à cocher ; dans le fichier de configuration on lit à la place d'un bool un enum »). L'arène
+## ANNONCE donc le mode de la configuration qu'elle teste (voir `_appliquer_le_mode`), et c'est ce mode qui dit
+## combien d'emplacements elle offre : les plafonds du jeu en classique et en tactique (voir
+## `GameConstants.PLAFOND_DE_MONSTRES` et `PLAFOND_DE_LA_TROUPE`), et jusqu'à `MAX_EMPLACEMENTS_ARENE` en
+## STRATÉGIQUE — le mode dont c'est précisément le déblocage.
+##
+## ⚠️ AUCUNE CONFIGURATION N'EST ÉCRITE : le mode posé le temps d'un essai l'est EN MÉMOIRE, sur la configuration
+## active, et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`). C'est le même contrat que la case à
+## cocher d'hier, sans la case.
+##
+## ⭐⭐ ET UNE MISSION SE CHOISIT ICI (21 déc. 2026) : les `.tres` de `DOSSIER_MISSIONS` sont listés, et l'essai se
+## joue alors sur LEUR carte, avec LEURS deux camps — sans qu'il faille garnir des monstres, puisque la mission les
+## apporte. Une mission impose le mode stratégique, parce qu'une mission EST stratégique.
 ##
 ## Le combat se joue SANS attaque surprise (un essai doit être reproductible) et la fuite reste
 ## possible. À la fin, on revient ici : les essais s'enchaînent.
@@ -32,8 +47,12 @@ extends Control
 const DOSSIER_JOUEURS := "res://Resources/Characters"
 const DOSSIER_MONSTRES := "res://Resources/Monsters"
 const DOSSIER_RENCONTRES := "res://Resources/Encounters"
-const NB_JOUEURS: int = 6
-const NB_MONSTRES: int = 5
+## ⭐⭐⭐ LES MISSIONS DE L'AUTEUR (21 déc. 2026) : le dossier où il dépose ses `FicheMission`. Absent ou vide, le
+## sélecteur n'offre que « — aucune — », et l'arène reste exactement ce qu'elle était.
+const DOSSIER_MISSIONS := "res://Resources/Missions"
+## JUSQU'OÙ L'ARÈNE OFFRE DES EMPLACEMENTS EN MODE STRATÉGIQUE : le jeu n'a plus de plafond, mais un écran a bien une
+## fin — et douze par camp, c'est déjà plus que ce qu'une carte d'essai peut porter de lisible.
+const MAX_EMPLACEMENTS_ARENE: int = 12
 const AUCUN := "— aucun —"
 
 ## Ce que l'essai met de côté (et rend au retour) : la partie en cours ne doit pas bouger.
@@ -60,16 +79,24 @@ static var _essai_en_cours: bool = false
 static var _memoire: Dictionary = {}
 
 var _choix_systeme: OptionButton
-## ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur : « une case à cocher mode tactique sur l'écran
-## de combat debug comme ça je peux passer d'un mode à l'autre sans quitter et éditer ma config à chaque fois »).
-##
-## ⚠️⚠️ ELLE N'ÉCRIT AUCUN FICHIER : elle pose le drapeau sur la CONFIGURATION ACTIVE, en mémoire, le temps de
-## l'essai — c'est `GameState.lancer_combat` qui lit `ConfigurationPartie.ecran_de_combat()`. Et elle est RENDUE en
-## quittant l'arène (voir `_mettre_de_cote` / `_restituer`) : sans ça, un essai sur le plateau laisserait la partie
-## du joueur en tactique, ce qui est exactement le genre de surprise qu'on ne veut pas.
-var _case_plateau: CheckBox
-## Le drapeau de la configuration tel qu'il était AVANT l'essai : c'est lui qu'on rend.
-var _plateau_mis_de_cote: bool = false
+## ⭐⭐⭐ LE MODE QUE CETTE CONFIGURATION JOUE (21 déc. 2026) : il n'y a PLUS de case à cocher — le mode se dit dans
+## Resources/Configuration, et cette étiquette ne fait que L'ANNONCER, avec ses deux plafonds d'unités.
+## ⚠️ C'est la première chose qu'on regarde en ouvrant l'arène : « qu'est-ce que je m'apprête à tester ? ».
+var _etiquette_mode: Label
+## Le mode de la configuration tel qu'il était AVANT l'essai : c'est lui qu'on rend.
+var _mode_mis_de_cote: int = -1
+## ⭐⭐⭐ LA MISSION QUE L'ESSAI JOUE (21 déc. 2026), ou « — aucune — » : la liste des missions trouvées dans
+## `DOSSIER_MISSIONS`, et le sélecteur qui les propose.
+## ⚠️ `PackedStringArray`, parce que c'est ce que `GameConstants.fichiers_de` rend : un `Array[String]` refuserait
+## l'affectation, et l'écran ne s'ouvrirait plus du tout (vu à l'essai, pas deviné).
+var _choix_mission: OptionButton
+var _missions: PackedStringArray = PackedStringArray()
+## LE NOMBRE D'EMPLACEMENTS DE CET ESSAI — VARIABLE depuis le 21 déc. 2026 : il suit le mode (voir
+## `_plafond_des_joueurs` et `_plafond_des_monstres`) et se règle avec les deux compteurs posés sous chaque titre.
+var _spin_joueurs: SpinBox
+var _spin_monstres: SpinBox
+var _nb_joueurs: int = 0
+var _nb_monstres: int = 0
 var _choix_table: OptionButton
 var _choix_entree: OptionButton
 var _choix_joueur: Array[OptionButton] = []
@@ -110,26 +137,12 @@ func _ready() -> void:
 		# (ou le lancement) ne l'écrive. C'est le seul moment où il est encore intact.
 		_systeme_mis_de_cote = GameState.systeme_de_regles
 		_configuration_mise_de_cote = ConfigurationPartie.active
-	_construire_interface()
-	_remplir_systemes()
-	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (15 déc. 2026). La liste des
-	# joueurs lit le roster de la configuration ACTIVE : garnie avant, elle lit encore celle de la partie.
-	_appliquer_la_configuration_choisie()
-	_remplir_joueurs()
-	_remplir_tables()
-	_remplir_monstres()
-	# ⭐⭐⭐ LA REPRISE VIENT EN DERNIER, ET C'EST ELLE QUI COMMANDE : elle repose les choix de l'auteur sur
-	# des listes DÉJÀ GARNIES. ⚠️⚠️ Ne rien regarnir après elle : `_remplir_*` VIDE sa liste avant de la
-	# remplir, donc un appel tardif efface ce que la reprise vient de reposer — c'est exactement le bug du
-	# 15 déc. 2026 (« mes choix précédents ne reviennent pas »), causé par un `_remplir_joueurs()` déplacé
-	# après cette ligne.
-	if restaurer_les_choix():
-		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
-	else:
-		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
-	# ⭐ Et la configuration FINALE, celle que la reprise a pu changer : c'est elle qui décide dans quel
-	# système l'arène lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
-	_ecrire_le_systeme_de_l_ecran()
+	# ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS SE LIT AVANT DE BÂTIR (21 déc. 2026) : ce sont les RANGÉES de l'écran, elles ne
+	# peuvent donc pas se poser après coup. Zéro = « le mode décide », c'est le cas d'une arène fraîche ; sinon c'est
+	# le nombre du dernier essai, que `_appliquer_le_mode` recadre si le mode a changé entre-temps.
+	_nb_joueurs = int(_memoire.get("nb_joueurs", 0))
+	_nb_monstres = int(_memoire.get("nb_monstres", 0))
+	_remplir_l_ecran()
 
 
 ## ==============================================================================
@@ -186,75 +199,47 @@ func _construire_interface() -> void:
 	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
 	_choix_systeme = _liste(gauche, 250.0)
 
-	# ⭐⭐⭐ LA CASE DU MODE TACTIQUE (16 déc. 2026, demande de l'auteur) : passer d'un écran de combat à l'autre
-	# sans quitter l'arène et sans éditer une configuration entre deux essais.
-	# ⚠️ Elle vaut pour L'ESSAI, pas pour la partie : le drapeau est posé sur la configuration ACTIVE, en mémoire,
-	# et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`).
-	_case_plateau = CheckBox.new()
-	# ⚠️⚠️ ÉTIQUETTE COURTE, INFOBULLE D'UNE SEULE LIGNE (17 déc. 2026, retour de l'auteur : « quand on clique sur
-	# tactique le texte se décale au dessous de la case à cocher »). L'étiquette d'origine faisait 58 caractères et
-	# l'infobulle quatre lignes : celle-ci s'ouvrait juste sous la case et recouvrait la ligne « RENCONTRE » — c'est
-	# ce texte-là qu'on voyait descendre sous la coche. Les deux sont maintenant courts, et une étiquette courte ne
-	# peut plus glisser sous sa propre coche, quelle que soit la largeur de la fenêtre.
-	_case_plateau.text = "Mode tactique (prochain combat)"
-	# ⚠️⚠️ LE LIBELLÉ EST ANCRÉ À GAUCHE, ET C'EST LA VRAIE CAUSE DU BUG (17 déc. 2026, retour de l'auteur : « le
-	# texte bouge au dessus de la case à cocher quand le curseur de la souris passe sur le bouton »). Mesuré à
-	# l'écran : la coche est dessinée à la marge du style, mais le LIBELLÉ, lui, se centrait dans le bouton — les deux
-	# se recouvraient donc de quelques pixels (la coche par-dessus le « M » de « Mode »), et le décalage changeait
-	# avec la longueur du texte et l'état du bouton. Le texte du bouton suit maintenant l'ancrage de la coche.
-	_case_plateau.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	# ⚠️ ET UN ÉCART FRANC ENTRE LA COCHE ET LE TEXTE : l'écart par défaut du thème (quelques pixels) collait presque
-	# le libellé à la case. Un peu d'air, et la ligne se lit.
-	_case_plateau.add_theme_constant_override("h_separation", 12)
-	# ⚠️⚠️ ET LA CASE SE RÉDUIT À SON CONTENU (17 déc. 2026, la vraie correction) : dans une colonne, un bouton
-	# occupe TOUTE la largeur qu'on lui donne, et la coche comme le libellé se placent dans ce grand cadre — la
-	# coche à la marge, le libellé selon son ancrage, d'où le recouvrement de quelques pixels que l'auteur a
-	# photographié (« le texte bouge au dessus de la case à cocher »). En la faisant tenir à son contenu
-	# (`SIZE_SHRINK_BEGIN`), les deux se suivent sans jeu : la coche, puis son texte.
-	_case_plateau.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_case_plateau.custom_minimum_size = Vector2(0, 32)
-	gauche.add_child(_case_plateau)
-	# ⚠️⚠️ AUCUNE INFOBULLE, ET LES MARGES DE CONTENU DE TOUS LES ÉTATS ÉPINGLÉES SUR CELLES DU STYLE NORMAL
-	# (17 déc. 2026, retour de l'auteur : « le texte bouge au dessus de la case à cocher quand le curseur de la
-	# souris passe sur le bouton… si la case n'est pas cochée pas de problème »).
-	# ⚠️⚠️⚠️ LA VRAIE CAUSE, MESURÉE (17 déc. 2026) : une `CheckBox` porte DEUX styles de plus que les autres boutons,
-	# et ce sont eux qui ont des marges de contenu de **4 px** là où le style normal du projet en donne **30/12**
-	# (relevé à l'écran dans les quatre états, marges gauches lues sur place) :
-	#   • `hover_pressed`  -> 4/4  ⚠️ c'est LUI : il s'applique quand le bouton est appuyé ET survolé, et une case
-	#     cochée EST « appuyée » — le défaut n'apparaissait donc QUE cochée, et SEULEMENT la souris sur le bouton,
-	#     exactement les deux conditions de l'auteur : « ça arrive dès que je coche la case + la souris est au-dessus
-	#     du bouton. Si la case n'est pas cochée pas de problème » ;
-	#   • `hover_checked`  -> 4/4  ⚠️ le même état sous son autre nom, selon la version.
-	# Godot prend les marges du style de l'état COURANT : coche et libellé se décalaient alors de 26 px vers la
-	# gauche et de 8 px vers le haut, et la coche venait mordre la première lettre du texte.
-	# On impose donc à TOUS les états les marges du style normal — les deux états « survolé + appuyé » compris : la
-	# ligne ne bouge plus d'un pixel, cochée ou non, survolée ou non.
-	# ⚠️ APRÈS `add_child` : avant, le nœud n'est pas encore dans l'arbre et le thème du projet ne le coiffe pas
-	# encore — on épinglerait alors les marges du thème par défaut.
-	var marges: StyleBox = _case_plateau.get_theme_stylebox("normal")
-	if marges != null:
-		for etat in [
-			"hover", "pressed", "hover_pressed", "hover_checked", "focus", "disabled",
-			"checked", "checked_disabled",
-		]:
-			var style := (_case_plateau.get_theme_stylebox(etat) as StyleBox).duplicate() as StyleBox
-			if style == null:
-				continue
-			style.content_margin_left = marges.content_margin_left
-			style.content_margin_top = marges.content_margin_top
-			style.content_margin_right = marges.content_margin_right
-			style.content_margin_bottom = marges.content_margin_bottom
-			_case_plateau.add_theme_stylebox_override(etat, style)
+	# ⭐⭐⭐ LE MODE DE LA CONFIGURATION, ANNONCÉ (21 déc. 2026) : il n'y a plus de case à cocher — le mode se dit
+	# dans Resources/Configuration, et l'arène ne fait que L'AFFICHER, avec ses deux plafonds d'unités.
+	# ⚠️⚠️ CE QUI A REMPLACÉ LA CASE (16-17 déc. 2026) COÛTAIT VINGT-HUIT LIGNES DE STYLES ÉPINGLÉS pour qu'une
+	# `CheckBox` ne fasse pas sauter son libellé d'un pixel au survol. Une étiquette ne bouge pas : la question ne se
+	# pose plus, et c'est bien la meilleure façon de la régler.
+	_etiquette_mode = Label.new()
+	_etiquette_mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_etiquette_mode.custom_minimum_size = Vector2(430, 0)
+	_etiquette_mode.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
+	gauche.add_child(_etiquette_mode)
 
-	_titre(gauche, "RENCONTRE (garnit les cinq emplacements d'un coup)")
+	# ⭐⭐⭐ LA MISSION DE L'ESSAI (21 déc. 2026) : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte
+	# et les deux camps de cette mission-là (voir `_la_mission_choisie`). C'est le chemin le plus court pour essayer
+	# une mission sans monter un donjon ni une sauvegarde.
+	_titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
+	_choix_mission = _liste(gauche, 430.0)
+
+	_titre(gauche, "RENCONTRE (garnit les emplacements d'un coup)")
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
 	gauche.add_child(ligne_rencontre)
 	_choix_table = _liste(ligne_rencontre, 345.0)
 	_choix_entree = _liste(ligne_rencontre, 455.0)
 
-	_titre(gauche, "ÉQUIPE (six emplacements)")
-	for i in range(NB_JOUEURS):
+	# ⭐⭐ COMBIEN D'EMPLACEMENTS POUR L'ÉQUIPE (21 déc. 2026) : le MODE décide du plafond (six en classique et en
+	# tactique, douze en stratégique), et ce compteur-ci décide du nombre — le changer rebâtit les rangées, parce que
+	# des rangées sont des NŒUDS (voir `_sur_nombre_change`).
+	var titre_equipe := HBoxContainer.new()
+	titre_equipe.add_theme_constant_override("separation", 8)
+	gauche.add_child(titre_equipe)
+	var mot_equipe := Label.new()
+	mot_equipe.text = "ÉQUIPE"
+	titre_equipe.add_child(mot_equipe)
+	_spin_joueurs = SpinBox.new()
+	_spin_joueurs.min_value = 1
+	_spin_joueurs.max_value = MAX_EMPLACEMENTS_ARENE
+	_spin_joueurs.value = _nb_joueurs
+	_spin_joueurs.custom_minimum_size = Vector2(90, 0)
+	titre_equipe.add_child(_spin_joueurs)
+
+	for i in range(_nb_joueurs):
 		var ligne := HBoxContainer.new()
 		ligne.add_theme_constant_override("separation", 6)
 		gauche.add_child(ligne)
@@ -268,8 +253,20 @@ func _construire_interface() -> void:
 		_bouton_atelier(ligne, liste)
 		_niveaux_joueur.append(_selecteur_de_niveau(ligne))
 
-	_titre(droite, "MONSTRES (cinq emplacements)")
-	for i in range(NB_MONSTRES):
+	var titre_monstres := HBoxContainer.new()
+	titre_monstres.add_theme_constant_override("separation", 8)
+	droite.add_child(titre_monstres)
+	var mot_monstres := Label.new()
+	mot_monstres.text = "MONSTRES"
+	titre_monstres.add_child(mot_monstres)
+	_spin_monstres = SpinBox.new()
+	_spin_monstres.min_value = 1
+	_spin_monstres.max_value = MAX_EMPLACEMENTS_ARENE
+	_spin_monstres.value = _nb_monstres
+	_spin_monstres.custom_minimum_size = Vector2(90, 0)
+	titre_monstres.add_child(_spin_monstres)
+
+	for i in range(_nb_monstres):
 		_ligne_monstre(droite, i)
 
 	droite.add_child(HSeparator.new())
@@ -288,6 +285,11 @@ func _construire_interface() -> void:
 	_choix_systeme.item_selected.connect(_sur_systeme_change)
 	_choix_table.item_selected.connect(_sur_table_choisie)
 	_choix_entree.item_selected.connect(_sur_entree_choisie)
+	# ⭐⭐ LES DEUX COMPTEURS ET LA MISSION (21 déc. 2026) : les compteurs rebâtissent les rangées, et la mission
+	# rebâtit aussi — parce qu'elle impose le mode stratégique, donc d'autres plafonds.
+	_spin_joueurs.value_changed.connect(_sur_nombre_change)
+	_spin_monstres.value_changed.connect(_sur_nombre_change)
+	_choix_mission.item_selected.connect(_sur_mission_change)
 
 	# LA FICHE DE PERSONNAGE, en lecture seule : la même scène que le donjon et le combat, donc
 	# elle suit le système choisi ci-dessus (CA et Attaque en d20 ; Att/Mag/Déf/Mdf et TP en
@@ -644,12 +646,9 @@ func _remplir_systemes() -> void:
 			break
 	_selectionner_valeur(_choix_systeme, vise)
 
-	# ⚠️ LA CASE DU MODE TACTIQUE SUIT LA CONFIGURATION ACTIVE, au premier passage : on voit donc d'un coup d'œil
-	# ce que la PARTIE utilise aujourd'hui. ⭐ La reprise gagne, comme pour le système juste au-dessus : c'est
-	# `restaurer_les_choix` qui repasse après, et un essai repris retrouve son propre choix.
-	var active := ConfigurationPartie.get_active()
-	if active != null:
-		_case_plateau.button_pressed = active.combat_sur_le_plateau
+	# ⭐⭐⭐ LE MODE SUIT LA CONFIGURATION ACTIVE (21 déc. 2026) : on voit donc d'un coup d'œil ce que la PARTIE joue
+	# aujourd'hui — et c'est LUI qui recadre les compteurs d'emplacements et leurs plafonds, juste après.
+	_appliquer_le_mode()
 
 
 func _remplir_distances(liste: OptionButton) -> void:
@@ -835,6 +834,12 @@ func _sur_systeme_change(index: int) -> void:
 	if _choix_systeme.selected != index:
 		_choix_systeme.selected = index
 	_appliquer_la_configuration_choisie()
+	# ⭐⭐⭐ ET LE MODE AVEC (21 déc. 2026) : il appartient à la configuration qu'on vient d'appliquer, donc changer de
+	# configuration peut changer de mode — et avec lui les plafonds d'emplacements, que les compteurs affichent.
+	# ⚠️ ON NE REBÂTIT PAS ICI, VOLONTAIREMENT : cette porte est rejouée par la reprise des choix (voir
+	# `restaurer_les_choix`), et rebâtir depuis là ferait tourner l'écran en boucle. La phrase du mode annonce les
+	# plafonds, et les rangées en trop ne comptent pas (voir `_joueurs_choisis`).
+	_appliquer_le_mode()
 	# ⭐⭐ LES JOUEURS SUIVENT : le roster vient de la configuration, donc la liste change avec elle.
 	_remplir_joueurs()
 	# ⭐⭐ ET LES RENCONTRES AUSSI (correctif du 15 déc. 2026 : « je n'ai que celles du d100 quel que
@@ -876,7 +881,10 @@ func _sur_entree_choisie(index: int) -> void:
 func _garnir_monstres(groupes: Array) -> void:
 	var slot: int = 0
 	for groupe in groupes:
-		if slot >= NB_MONSTRES:
+		# ⚠️⚠️ LE PLAFOND EST CELUI DE L'ESSAI (21 déc. 2026), donc celui du MODE : cinq en classique et en tactique,
+		# jusqu'à douze en stratégique. Une rencontre qui apporte plus de groupes que d'emplacements en laisse à la
+		# porte — et le mode stratégique existe précisément pour qu'elle n'en laisse plus.
+		if slot >= _nb_monstres:
 			break
 		var fiche: FicheEntite = groupe.get("fiche")
 		if fiche == null:
@@ -910,18 +918,249 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 
 
 ## ==============================================================================
+## 3 bis. LE MODE, LE NOMBRE D'EMPLACEMENTS, ET LA MISSION (21 déc. 2026)
+## ==============================================================================
+##
+## ⚠️⚠️ CE BLOC REMPLACE LA CASE À COCHER DU 16 DÉCEMBRE, ET IL FAIT PLUS QU'ELLE : la case ne savait dire que
+## « tactique ou pas », donc elle ne pouvait rien dire du NOMBRE d'unités — or c'est justement ce que le mode
+## stratégique débloque. Le mode vient maintenant de la CONFIGURATION (décision de l'auteur), et l'arène s'y adapte.
+
+## LE PLAFOND D'EMPLACEMENTS DE L'ÉQUIPE POUR CET ESSAI : le mode stratégique lève celui du jeu, les autres le
+## gardent (voir `GameConstants.PLAFOND_DE_LA_TROUPE`).
+func _plafond_des_joueurs() -> int:
+	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+		return MAX_EMPLACEMENTS_ARENE
+	return GameConstants.PLAFOND_DE_LA_TROUPE
+
+
+## LE PLAFOND D'EMPLACEMENTS DE MONSTRES POUR CET ESSAI : même règle, l'autre camp.
+func _plafond_des_monstres() -> int:
+	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
+		return MAX_EMPLACEMENTS_ARENE
+	return GameConstants.PLAFOND_DE_MONSTRES
+
+
+## ⭐⭐⭐ LE MODE QUE CET ESSAI VA JOUER (21 déc. 2026) : celui de la configuration choisie, SAUF quand l'essai joue
+## une mission — une mission EST stratégique (sa carte, ses deux camps sans plafond), donc elle impose son mode.
+##
+## ⚠️⚠️ C'EST LA SEULE CORRECTION QUE L'ARÈNE S'AUTORISE : partout ailleurs elle ne fait que MONTRER le mode de la
+## configuration. Un essai de mission en classique n'aurait aucun sens — l'écran d'origine ne connaît pas les missions.
+func _le_mode_de_l_essai() -> int:
+	if _une_mission_est_choisie():
+		return GameConstants.ModeDeCombat.STRATEGIQUE
+	var configuration := ConfigurationPartie.get_active()
+	if configuration == null:
+		return GameConstants.mode_de_combat_par_defaut()
+	return configuration.mode_effectif()
+
+
+## Y A-T-IL UNE MISSION DE CHOISIE ? ⚠️ L'entrée 0 du sélecteur est « — aucune — » : c'est elle qui répond non.
+func _une_mission_est_choisie() -> bool:
+	return _choix_mission != null and _choix_mission.selected > 0
+
+
+## LE MODE, MONTRÉ ET APPLIQUÉ AUX COMPTEURS : appelé quand la configuration change (voir `_remplir_systemes`) et
+## après une reprise. ⭐ Il ne pose RIEN sur la configuration : il lit et il affiche.
+##
+## ⚠️⚠️ IL NE REBÂTIT PAS L'ÉCRAN, ET C'EST VOULU : c'est `_remplir_l_ecran` qui décide des rangées, et la reprise des
+## choix repasse par ici — rebâtir depuis cette porte ferait tourner l'écran en boucle. Les rangées en trop ne gênent
+## pas : ce sont `_nb_joueurs` et `_nb_monstres` qui font foi quand on lit les choix (voir `_joueurs_choisis` et
+## `_rencontre_choisie`), et la phrase du mode les annonce.
+func _appliquer_le_mode() -> void:
+	var mode := _le_mode_de_l_essai()
+	if _etiquette_mode != null:
+		_etiquette_mode.text = _phrase_du_mode(mode)
+	var plafond_joueurs := _plafond_des_joueurs()
+	var plafond_monstres := _plafond_des_monstres()
+	if _spin_joueurs != null:
+		_spin_joueurs.max_value = plafond_joueurs
+	if _spin_monstres != null:
+		_spin_monstres.max_value = plafond_monstres
+	_nb_joueurs = clampi(_nb_joueurs, 1, plafond_joueurs)
+	_nb_monstres = clampi(_nb_monstres, 1, plafond_monstres)
+	if _spin_joueurs != null:
+		_spin_joueurs.set_value_no_signal(_nb_joueurs)
+	if _spin_monstres != null:
+		_spin_monstres.set_value_no_signal(_nb_monstres)
+
+
+## LA PHRASE DU MODE, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer, et ce que ça autorise.
+## ⚠️ LES CHIFFRES VIENNENT DES CONSTANTES DU JEU, jamais d'un « 5 » écrit ici : le jour où l'auteur les change, la
+## phrase suit toute seule.
+func _phrase_du_mode(mode: int) -> String:
+	if _une_mission_est_choisie():
+		return "Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif." % (
+			GameConstants.nom_du_mode(mode)
+		)
+	if GameConstants.les_plafonds_tombent(mode):
+		return "Mode %s : jusqu'à %d emplacements par camp (plafonds levés)." % [
+			GameConstants.nom_du_mode(mode), MAX_EMPLACEMENTS_ARENE
+		]
+	return "Mode %s : %d monstres et %d héros au plus — le mode stratégique lève ces plafonds." % [
+		GameConstants.nom_du_mode(mode),
+		GameConstants.PLAFOND_DE_MONSTRES,
+		GameConstants.PLAFOND_DE_LA_TROUPE,
+	]
+
+
+## ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS A CHANGÉ (21 déc. 2026) : les rangées se rebâtissent, parce que ce sont des NŒUDS —
+## on ne les ajoute pas après coup. On retient d'abord l'état de l'arène (`memoriser_les_choix`), puis on rebâtit, et
+## la reprise repose tout le reste : les fiches choisies, les niveaux, les modèles préparés.
+func _sur_nombre_change(_valeur: float) -> void:
+	if _spin_joueurs == null or _spin_monstres == null:
+		return
+	_nb_joueurs = int(_spin_joueurs.value)
+	_nb_monstres = int(_spin_monstres.value)
+	memoriser_les_choix()
+	_tout_rebatir()
+
+
+## LA MISSION CHOISIE CHANGE TOUT L'ESSAI (21 déc. 2026) : elle impose le mode stratégique, donc les plafonds — c'est
+## pour ça qu'on rebâtit, comme pour le nombre d'emplacements.
+func _sur_mission_change(_index: int) -> void:
+	memoriser_les_choix()
+	_tout_rebatir()
+
+
+## ⭐⭐⭐ L'ÉCRAN REBÂTI DE ZÉRO (21 déc. 2026) : on libère les enfants, on oublie les listes, et `_remplir_l_ecran`
+## refait tout dans l'ordre. ⚠️ Le nombre d'emplacements, lui, ne se perd pas : il est dans la mémoire de l'arène.
+func _tout_rebatir() -> void:
+	for enfant in get_children():
+		remove_child(enfant)
+		enfant.queue_free()
+	_choix_joueur.clear()
+	_choix_monstre.clear()
+	_quantites.clear()
+	_distances.clear()
+	_niveaux_joueur.clear()
+	_niveaux_monstre.clear()
+	_remplir_l_ecran()
+
+
+## ⭐⭐⭐ TOUT CE QUE L'ÉCRAN FAIT EN S'OUVRANT, DANS L'ORDRE (21 déc. 2026) : c'est aussi ce qui se rejoue quand on
+## rebâtit (voir `_tout_rebatir`) — une seule suite de gestes, donc un seul endroit à corriger.
+##
+## ⚠️⚠️ LES COMPTEURS SE RÈGLENT AVANT DE BÂTIR : ce sont les RANGÉES de l'écran, elles ne peuvent pas se poser après
+## coup. Zéro = « le compte par défaut du mode » — c'est le cas d'une arène fraîche.
+func _remplir_l_ecran() -> void:
+	if _nb_joueurs <= 0:
+		_nb_joueurs = _plafond_des_joueurs()
+	if _nb_monstres <= 0:
+		_nb_monstres = _plafond_des_monstres()
+	_construire_interface()
+	_remplir_systemes()
+	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (15 déc. 2026). La liste des
+	# joueurs lit le roster de la configuration ACTIVE : garnie avant, elle lit encore celle de la partie.
+	_appliquer_la_configuration_choisie()
+	_remplir_joueurs()
+	_remplir_tables()
+	_remplir_monstres()
+	_remplir_missions()
+	# ⭐⭐⭐ LA REPRISE VIENT EN DERNIER, ET C'EST ELLE QUI COMMANDE : elle repose les choix de l'auteur sur
+	# des listes DÉJÀ GARNIES. ⚠️⚠️ Ne rien regarnir après elle : `_remplir_*` VIDE sa liste avant de la
+	# remplir, donc un appel tardif efface ce que la reprise vient de reposer — c'est exactement le bug du
+	# 15 déc. 2026 (« mes choix précédents ne reviennent pas »), causé par un `_remplir_joueurs()` déplacé
+	# après cette ligne.
+	if restaurer_les_choix():
+		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
+	else:
+		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
+	# ⭐ Et la configuration FINALE, celle que la reprise a pu changer : c'est elle qui décide dans quel
+	# système l'arène lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
+	_ecrire_le_systeme_de_l_ecran()
+
+
+## ==============================================================================
+## LES MISSIONS (21 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ LES MISSIONS TROUVÉES DANS `DOSSIER_MISSIONS`, récursivement comme partout ailleurs dans cet écran : chacune
+## est proposée par son NOM, et c'est son CHEMIN qui voyage (dans la mémoire, comme pour les configurations — deux
+## missions homonymes ne se confondent donc jamais).
+##
+## ⚠️⚠️ UN DOSSIER ABSENT N'EST PAS UNE ERREUR : l'auteur n'a pas encore déposé de mission, et l'arène doit s'ouvrir
+## normalement, avec « — aucune — » et rien d'autre. C'est tout l'objet de `GameConstants.fichiers_de`.
+func _remplir_missions() -> void:
+	if _choix_mission == null:
+		return
+	_choix_mission.clear()
+	_choix_mission.add_item(AUCUN)
+	_choix_mission.set_item_metadata(0, "")
+	_missions = GameConstants.fichiers_de(DOSSIER_MISSIONS)
+	for chemin in _missions:
+		var mission := _charger_mission(chemin)
+		if mission == null:
+			continue
+		var libelle := mission.nom
+		if libelle.is_empty():
+			libelle = mission.id
+		if libelle.is_empty():
+			libelle = chemin.get_file().get_basename()
+		_choix_mission.add_item(libelle)
+		_choix_mission.set_item_metadata(_choix_mission.item_count - 1, chemin)
+	_choix_mission.selected = 0
+
+
+## LA MISSION D'UN CHEMIN, ou null : c'est le SEUL endroit qui la charge, donc le seul qui sache qu'un chemin vide
+## vaut « aucune mission ». ⚠️ Un fichier qui n'est pas une mission est IGNORÉ plutôt que de faire tomber l'écran :
+## le dossier peut très bien contenir autre chose un jour.
+func _charger_mission(chemin: String) -> FicheMission:
+	if chemin.is_empty():
+		return null
+	var ressource := load(chemin)
+	if ressource is FicheMission:
+		return ressource as FicheMission
+	return null
+
+
+## LA MISSION QUE L'ESSAI VA JOUER, ou null.
+func _la_mission_choisie() -> FicheMission:
+	return _charger_mission(_chemin_de_la_mission_choisie())
+
+
+## LE CHEMIN DE LA MISSION CHOISIE, ou une chaîne vide : c'est ce que la mémoire de l'arène retient, et ce que
+## `_poser_la_mission` repose au retour d'un essai.
+func _chemin_de_la_mission_choisie() -> String:
+	if _choix_mission == null or _choix_mission.selected < 0:
+		return ""
+	return str(_choix_mission.get_item_metadata(_choix_mission.selected))
+
+
+## REPOSE UNE MISSION PAR SON CHEMIN, SANS émettre `item_selected` — Godot ne l'émet pas quand c'est le CODE qui
+## écrit `selected`, et c'est très bien ici : une reprise ne doit pas déclencher un rebâtiment.
+## ⚠️ Un chemin qui n'est plus dans la liste (mission supprimée depuis le dernier essai) retombe sur « aucune »,
+## plutôt que de laisser l'arène muette sur ce qu'elle s'apprête à jouer.
+func _poser_la_mission(chemin: String) -> void:
+	if _choix_mission == null:
+		return
+	for i in range(_choix_mission.item_count):
+		if str(_choix_mission.get_item_metadata(i)) == chemin:
+			_choix_mission.selected = i
+			_appliquer_le_mode()
+			return
+	_choix_mission.selected = 0
+	_appliquer_le_mode()
+
+
+## ==============================================================================
 ## 4. LE LANCEMENT
 ## ==============================================================================
 
 ## La moitié vérifiable du lancement : elle prépare l'équipe d'essai et le système de règles,
 ## sans changer de scène (c'est GameState.lancer_combat qui s'en charge, juste après).
 func preparer_l_essai() -> bool:
+	var mission := _la_mission_choisie()
 	var joueurs := _joueurs_choisis()
 	if joueurs.is_empty():
 		_message.text = "Choisissez au moins un personnage (colonne de gauche)."
 		return false
+	# ⚠️⚠️ QUAND UNE MISSION EST CHOISIE, LES MONSTRES VIENNENT D'ELLE (21 déc. 2026) : elle apporte ses groupes d'en
+	# face, donc exiger ici des emplacements garnis obligerait à remplir des cases qui ne serviraient à rien —
+	# et empêcherait d'essayer une mission à moins de cinq groupes, ce qui est justement l'intérêt du mode.
+	# ⚠️ LA TROUPE, ELLE, RESTE OBLIGATOIRE : `GameState.lancer_combat` refuse un combat sans équipe active, et c'est
+	# une règle du jeu, pas une règle de l'arène.
 	var rencontre := _rencontre_choisie()
-	if rencontre.is_empty():
+	if mission == null and rencontre.is_empty():
 		_message.text = "Choisissez au moins un monstre (colonne de droite)."
 		return false
 	if GameState.equipes.size() >= GameConstants.MAX_EQUIPES:
@@ -931,6 +1170,11 @@ func preparer_l_essai() -> bool:
 	GameState.systeme_de_regles = int(
 		_choix_systeme.get_item_metadata(_choix_systeme.selected)
 	) as GameConstants.SystemeRegles
+	# ⭐⭐⭐ LA MISSION SE POSE AVANT LE LANCEMENT (21 déc. 2026) : c'est l'écran du plateau qui la lit (`mission`), et
+	# c'est le seul chemin par lequel une mission entre en jeu — l'arène remplace donc bien l'écran de ville pour
+	# l'essayer. ⚠️ Un essai ordinaire EFFACE celle d'un essai précédent : sans cette ligne, l'essai suivant
+	# rejouerait la mission précédente sans le dire.
+	GameState.mission_en_cours = mission
 	_mettre_de_cote()
 	var equipe := GameState.creer_equipe("Essai (mise au point)")
 	_equipe_d_essai = equipe
@@ -949,7 +1193,11 @@ func _lancer() -> void:
 
 func _joueurs_choisis() -> Array[FicheEntite]:
 	var choisis: Array[FicheEntite] = []
-	for liste in _choix_joueur:
+	# ⚠️⚠️ SEULES LES RANGÉES DU COMPTE COMPTENT (21 déc. 2026) : quand le mode a réduit le nombre d'emplacements, les
+	# rangées en trop restent à l'écran (on ne les retire pas sous le curseur), mais leurs choix ne partent pas au
+	# combat. C'est `_nb_joueurs` qui fait foi, jamais la taille des listes.
+	for i in range(mini(_choix_joueur.size(), _nb_joueurs)):
+		var liste := _choix_joueur[i]
 		var preparee := _fiche_preparee(liste)
 		if preparee == null:
 			continue
@@ -962,7 +1210,9 @@ func _joueurs_choisis() -> Array[FicheEntite]:
 
 func _rencontre_choisie() -> Array[Dictionary]:
 	var rencontre: Array[Dictionary] = []
-	for i in range(_choix_monstre.size()):
+	# ⚠️ MÊME RÈGLE QUE POUR L'ÉQUIPE (21 déc. 2026) : le COMPTE fait foi, pas la taille des listes — une rencontre
+	# de donjon qui apporte plus de groupes qu'il n'y a d'emplacements en laisse à la porte.
+	for i in range(mini(_choix_monstre.size(), _nb_monstres)):
 		var preparee := _fiche_preparee(_choix_monstre[i])
 		if preparee == null:
 			continue
@@ -985,14 +1235,15 @@ func _mettre_de_cote() -> void:
 	_equipe_mise_de_cote = GameState.equipe_active # peut être nulle : c'est _essai_en_cours qui compte
 	_essai_en_cours = true
 	GameState.slot_actuel = GameState.SLOT_AUCUN
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (16 déc. 2026, la case de l'arène) : la case pose le drapeau sur la
-	# configuration ACTIVE — c'est `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat` pour
-	# ouvrir l'une ou l'autre scène — et la valeur d'origine est mise de côté pour être rendue.
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (21 déc. 2026, qui remplace la case de l'arène) : l'essai pose le mode qu'il joue
+	# sur la configuration ACTIVE — c'est `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat`
+	# pour ouvrir l'une ou l'autre scène — et la valeur d'origine est mise de côté pour être rendue.
 	# ⚠️⚠️ EN MÉMOIRE SEULEMENT : aucun `.tres` de l'auteur n'est écrit, jamais.
+	# ⭐⭐ ET UNE MISSION IMPOSE LE STRATÉGIQUE (voir `_le_mode_de_l_essai`) : une mission EST stratégique.
 	var active := ConfigurationPartie.get_active()
 	if active != null:
-		_plateau_mis_de_cote = active.combat_sur_le_plateau
-		active.combat_sur_le_plateau = _case_plateau != null and _case_plateau.button_pressed
+		_mode_mis_de_cote = active.mode_de_combat
+		active.mode_de_combat = _le_mode_de_l_essai()
 
 
 func _restituer() -> void:
@@ -1000,11 +1251,11 @@ func _restituer() -> void:
 	# ⭐⭐⭐ ET LA CONFIGURATION AVEC, sur CE chemin aussi (le retour d'un essai combattu) : l'arène a
 	# appliqué la sienne avant de lancer le combat, elle rend donc la sienne à la partie.
 	ConfigurationPartie.active = _configuration_mise_de_cote
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (16 déc. 2026) : un essai sur le plateau ne laisse pas la partie du joueur
-	# en tactique — c'est la promesse de la case de l'arène, et elle vaut sur les DEUX chemins de retour.
+	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (21 déc. 2026) : un essai ne laisse pas la partie du joueur dans un autre mode —
+	# c'est la promesse que la case de l'arène tenait hier, et elle vaut sur les DEUX chemins de retour.
 	var active := ConfigurationPartie.get_active()
 	if active != null:
-		active.combat_sur_le_plateau = _plateau_mis_de_cote
+		active.mode_de_combat = _mode_mis_de_cote
 	# Le système de la partie, rendu tel qu'il était : un essai en d100 ne laisse pas la partie
 	# en d100 (le sélecteur suit d'ailleurs tout seul, voir _remplir_systemes).
 	GameState.systeme_de_regles = _systeme_mis_de_cote
@@ -1186,10 +1437,15 @@ func memoriser_les_choix() -> void:
 		# emplacement réglé au matin vide de tout ce qu'on y avait mis — et il faudrait tout refaire
 		# entre deux essais, ce qui est exactement ce que cette mémoire existe pour éviter.
 		"prepares": _prepares,
-		# ⭐⭐⭐ LE MODE DE COMBAT CHOISI part avec les choix, comme le reste (16 déc. 2026) : revenir d'un essai
-		# sur le plateau doit rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon la case se décocherait à chaque
-		# retour et il faudrait la recocher — exactement ce que cette case existe pour éviter.
-		"plateau": _case_plateau != null and _case_plateau.button_pressed,
+		# ⭐⭐⭐ LA MISSION DE L'ESSAI part avec les choix, comme le reste (21 déc. 2026) : revenir d'un essai doit
+		# rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon il faudrait la rechoisir à chaque retour.
+		"mission": _chemin_de_la_mission_choisie(),
+		# ⭐⭐ ET LE NOMBRE D'EMPLACEMENTS AUSSI (21 déc. 2026), et pour une raison précise : IL DÉCIDE DES RANGÉES,
+		# qui se bâtissent AVANT la reprise des choix — c'est `_ready` qui le relit, donc il doit voyager avec la
+		# mémoire de l'arène et pas seulement avec ses sélecteurs.
+		# ⚠️ Clés distinctes de celles des LISTES (« joueurs », « monstres ») : le compte n'est pas la liste.
+		"nb_joueurs": _nb_joueurs,
+		"nb_monstres": _nb_monstres,
 	}
 
 
@@ -1229,8 +1485,11 @@ func restaurer_les_choix() -> bool:
 	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (16 déc. 2026) : on revient d'un essai sur le plateau, la case
 	# est donc encore cochée. ⚠️ Le défaut est l'état COURANT de la case (celui que `_remplir_systemes` vient de
 	# poser d'après la configuration active), pas une valeur écrite ici.
-	if _case_plateau != null:
-		_case_plateau.button_pressed = bool(_memoire.get("plateau", _case_plateau.button_pressed))
+	# ⭐⭐⭐ LA MISSION REPRISE (21 déc. 2026) : reposée par son CHEMIN, comme la configuration — deux missions du
+	# même nom ne se confondent donc pas. ⚠️ Le NOMBRE d'emplacements, lui, a déjà été relu par `_ready` : il décide
+	# des rangées, qui existent avant cette reprise.
+	if _choix_mission != null:
+		_poser_la_mission(str(_memoire.get("mission", "")))
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
 	var table := str(_memoire.get("table", ""))
 	if not table.is_empty():

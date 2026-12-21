@@ -293,32 +293,74 @@ const COULEUR_NOM_ENNEMI := Color(0.36, 0.78, 1.00)      # Bleu/cyan   : les mon
 const COULEUR_NOM_CAPACITE := Color(0.72, 0.68, 1.00)    # Violet clair : sorts et capacités
 const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70)  # Gris clair  : les séparateurs de round
 
-## ⭐⭐⭐ QUEL ÉCRAN DE COMBAT LA PARTIE OUVRE : l'écran d'origine, ou le plateau tactique. Les deux scènes
-## existent CÔTE À CÔTE — celle-ci ne remplace jamais l'autre, c'est l'auteur qui choisit, et remettre faux
-## rend la main à l'écran d'origine sans rien défaire.
+## ⭐⭐⭐ LE DÉFAUT DU PROJET : l'écran de combat qu'ouvre une configuration qui ne dit RIEN de son mode. Les DEUX
+## scènes existent CÔTE À CÔTE — celle-ci ne remplace jamais l'autre — mais depuis le 21 déc. 2026 c'est le MODE de
+## la configuration (classique / tactique / stratégique, voir `ModeDeCombat`) qui décide : cette constante ne sert
+## plus qu'aux fichiers qui n'en parlent pas encore.
 ##
 ## ⚠️⚠️ LE PLATEAU NE SAIT PAS ENCORE FINIR UN COMBAT : il annonce la victoire et s'arrête là — ni butin, ni
 ## fuite, ni retour au donjon, ni écran de fin. Le mettre à vrai sert donc à REGARDER le plateau, pas encore à
 ## mener une campagne.
 const COMBAT_SUR_LE_PLATEAU: bool = true
 
-## ⭐⭐⭐ LES TROIS FAÇONS DE JOUER UN COMBAT (21 déc. 2026) : l'écran d'origine, le plateau tactique, et la MISSION
-## — le style « Fire Emblem / Shining Force » : des unités par camp, sans les emplacements d'une rencontre, sur une
-## carte dessinée.
+## ⭐⭐⭐ LES TROIS FAÇONS DE JOUER UN COMBAT (21 déc. 2026, décision de l'auteur) : l'écran d'origine, le plateau
+## tactique, et le STRATÉGIQUE — le style « Fire Emblem / Shining Force » : des unités par camp, sans les
+## emplacements d'une rencontre, sur une carte dessinée.
 ##
-## ⚠️⚠️ LA MISSION SE JOUE SUR LE MÊME ÉCRAN QUE LA TACTIQUE : ce qui la distingue, ce sont ses DONNÉES (une
-## `FicheMission` : sa carte, ses deux camps, ses positions, son objectif), jamais une seconde copie des règles —
-## deux écrans qui recopient la même résolution finissent par ne plus jouer le même jeu, et c'est toute la raison
-## d'être de `JournalDeCombat`.
+## ⚠️⚠️ C'EST UNE ÉCHELLE, ET C'EST VOULU : le mode stratégique, c'est LA TACTIQUE PLUS DEUX DÉBLOCAGES — le nombre
+## d'unités par camp (voir PLAFOND_DE_MONSTRES et PLAFOND_DE_LA_TROUPE) et les animations de combat. Un mode qui
+## « ajoute » se relit d'un coup d'œil ; trois modes qui se contredisent, non. Les deux premiers, eux, sont deux
+## ÉCRANS différents (l'original et le plateau), pas deux degrés du même.
+##
+## ⚠️ ET LE STRATÉGIQUE SE JOUE SUR LE MÊME ÉCRAN QUE LA TACTIQUE : ce qui le distingue, ce sont ses DÉBLOCAGES et
+## ses DONNÉES (une `FicheMission` : sa carte, ses deux camps, ses positions, son objectif), jamais une seconde copie
+## des règles — deux écrans qui recopient la même résolution finissent par ne plus jouer le même jeu, et c'est toute
+## la raison d'être de `JournalDeCombat`.
 enum ModeDeCombat {
-	CLASSIQUE,   ## L'écran d'origine : la troupe d'un côté, cinq emplacements de monstres de l'autre
-	TACTIQUE,    ## Le plateau : la troupe contre une rencontre, chacun déployé selon sa distance
-	MISSION,     ## La mission : des unités par deux camps, sur la carte que la mission fournit
+	CLASSIQUE,     ## L'écran d'origine : la troupe d'un côté, cinq emplacements de monstres de l'autre
+	TACTIQUE,      ## Le plateau : la troupe contre une rencontre, chacun déployé selon sa distance
+	STRATEGIQUE,   ## Le plateau PLUS les deux déblocages : le nombre d'unités, et les animations de combat
 }
+
+## ⭐⭐⭐ LES DEUX PLAFONDS QUE LE MODE STRATÉGIQUE LÈVE (21 déc. 2026, l'auteur : « le mode stratégique vient en
+## supplément juste débloquer les limitations du nombre d'unités et ajouter le système d'animations »).
+##
+## ⚠️⚠️ ILS VIVENT ICI, AVEC LES AUTRES RÉGLAGES DU JEU, ET PAS DANS L'ÉCRAN QUI LES APPLIQUE : c'est ce que l'auteur
+## édite pour régler son jeu, et une rencontre de donjon, un écran de mise au point et une mission doivent parler du
+## MÊME cinq et du MÊME six.
+const PLAFOND_DE_MONSTRES: int = 5
+const PLAFOND_DE_LA_TROUPE: int = 6
 
 ## LE MODE QUE LA CONSTANTE CI-DESSUS IMPLIQUE : c'est la réponse d'une configuration qui ne dit RIEN de son mode.
 static func mode_de_combat_par_defaut() -> int:
 	return ModeDeCombat.TACTIQUE if COMBAT_SUR_LE_PLATEAU else ModeDeCombat.CLASSIQUE
+
+
+## ⭐⭐⭐ LES DEUX QUESTIONS QU'UN ÉCRAN SE POSE SUR UN MODE (21 déc. 2026) : ce mode joue-t-il sur le plateau, et les
+## plafonds d'unités tombent-ils ?
+##
+## ⚠️⚠️ ELLES VIVENT ICI POUR QU'AUCUN ÉCRAN NE RÉÉCRIVE LA RÈGLE À SA FAÇON : le jour où un quatrième mode arrive,
+## c'est cette fonction-là qu'on relit, et il n'y a qu'un endroit à corriger.
+static func joue_sur_le_plateau(mode: int) -> bool:
+	return mode == ModeDeCombat.TACTIQUE or mode == ModeDeCombat.STRATEGIQUE
+
+
+static func les_plafonds_tombent(mode: int) -> bool:
+	return mode == ModeDeCombat.STRATEGIQUE
+
+
+## ⭐ LES NOMS DES MODES, POUR CE QUI SE MONTRE À L'ÉCRAN (21 déc. 2026) : l'arène s'en sert pour dire ce qu'elle
+## s'apprête à jouer. ⚠️ CE SONT LES MÊMES MOTS QUE LA LISTE DE `ConfigurationPartie.mode_de_combat` — deux libellés
+## qui divergeraient seraient pires que pas de libellé du tout.
+static func nom_du_mode(mode: int) -> String:
+	match mode:
+		ModeDeCombat.CLASSIQUE:
+			return "Classique (couloir)"
+		ModeDeCombat.TACTIQUE:
+			return "Tactique"
+		ModeDeCombat.STRATEGIQUE:
+			return "Stratégique"
+	return "Inconnu (%d)" % mode
 
 
 ## ⭐⭐ CE QU'IL FAUT FAIRE POUR GAGNER UNE MISSION (21 déc. 2026). ⚠️ UN SEUL EST JUGÉ AUJOURD'HUI, exactement
@@ -337,7 +379,7 @@ enum ObjectifDeMission {
 ## parle, et tout ce qui lisait cette porte hier continue de lire exactement la même chose.
 static func ecran_de_combat(mode: int = -1) -> String:
 	var choisi := mode if mode >= 0 else mode_de_combat_par_defaut()
-	return BATTLE_SCREEN if choisi == ModeDeCombat.CLASSIQUE else BATTLE_SCREEN_TACTIQUE
+	return BATTLE_SCREEN_TACTIQUE if joue_sur_le_plateau(choisi) else BATTLE_SCREEN
 ## ⭐⭐⭐ COMBIEN DE FOIS ON RELANCE UN TIRAGE POUR QU'UNE CLASSE S'OUVRE (demande de l'auteur, 12 déc. 2026 :
 ## « en méthode roll il est possible de ne pas avoir les prérequis pour aucune classe — [relancer] afin
 ## d'avoir toujours au minimum une classe accessible »).
@@ -1657,7 +1699,48 @@ enum Classes {
 	CONTROLLER_4ED,
 	LURKER_4ED,
 	SKIRMISHER_4ED,
-	SOLDIER_4ED
+	SOLDIER_4ED,
+	## ==============================================================================
+	## New classes ID for d100 (FE variant)
+	## ==============================================================================
+	FE_ARCHER, # Base unit
+	FE_ASSASSIN, # Thief evolution
+	FE_BARD, # Base unit
+	FE_BISHOP, # Cleric evolution
+	FE_CLERIC, # Base unit
+	FE_DANCER, # Base unit
+	FE_DRUID, # Sage evolution
+	FE_FIGHTER, # Mercenary evolution (sword)
+	FE_GENERAL, # Knight evolution (heavy, all melee weapons)
+	FE_GLADIATOR, # Warrior evolution (axe)
+	FE_HERO, # Main character
+	FE_INFANTRY, # Base unit (spear)
+	FE_KNIGHT, # Base unit (heavy, all melee weapons)
+	FE_LORD, # Hero evolution
+	FE_MAGE, # Base unit
+	FE_MERCENARY, # Base unit (sword)
+	FE_MONK, # Dancer evolution
+	FE_NINJA, # Special class
+	FE_PSION, # Special class
+	FE_SAGE, # Base unit
+	FE_SAMOURAI, # Special class
+	FE_SOLDIER, # Infantry evolution (spear)
+	FE_SNIPER, # Archer evolution
+	FE_THIEF, # Base unit
+	FE_TROUBADOUR, # Bard evolution
+	FE_WIZARD, # Mage evolution
+	FE_WARRIOR, # Base unit (axe)
+	FE_HORSE_ARCHER, # Base mounted unit
+	FE_HORSE_CAVALIER, # Base mounted unit (light)
+	FE_HORSE_PALADIN, # Cavalier evolution (heavy)
+	FE_HORSE_SNIPER, # Horse archer evolution
+	FE_PEGASUS_KNIGHT, # Special unit
+	FE_WYVERN_KNIGHT, # Special unit
+	FE_DRAGON_KNIGHT, # Special unit
+	FE_DRAGON_SORCERER, # Special unit
+	FE_DRAGON, # Monster class
+	FE_GIANT, # Monster class
+	FE_MONSTER # Monster class
 }
 
 enum Races {
@@ -1682,7 +1765,11 @@ enum Races {
 	MOTAVIAN,
 	DEZOLISIAN,
 	CYBORG,
-	ESPER
+	ESPER,
+	## ==============================================================================
+	## New races ID for d100 (FE variant)
+	## ==============================================================================
+	FE_GENERIC,
 }
 
 enum Alignements {

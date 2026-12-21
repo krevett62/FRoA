@@ -398,8 +398,17 @@ func _la_troupe() -> Array[FicheEntite]:
 ## La rencontre en cours, telle que le jeu la prépare : `{ fiche, quantite, distance }` par groupe — la même
 ## lecture que l'écran de combat (voir `combat.gd::initialiser_combat`, qui en fait des `GroupeEnnemis`).
 func _la_rencontre() -> Array[GroupeEnnemis]:
+	# ⭐⭐⭐ LE PLAFOND DE CINQ EMPLACEMENTS SUIT LE MODE (21 déc. 2026, décision de l'auteur : « le mode stratégique
+	# vient en supplément juste débloquer les limitations du nombre d'unités et ajouter le système d'animations ») :
+	# en tactique, une rencontre de donjon tient dans l'écran ; en stratégique, elle s'étale sur la carte, et c'est
+	# tout l'intérêt du mode.
+	# ⚠️ LA LECTURE DES DONNÉES, ELLE, N'A PAS BOUGÉ D'UN CARACTÈRE (accès direct aux clés, comme hier) : seul le
+	# NOMBRE de groupes lus change, et il ne change que si le mode le dit.
+	var plafond := GameConstants.PLAFOND_DE_MONSTRES
+	if GameConstants.les_plafonds_tombent(GameState.mode_de_combat()):
+		plafond = GameState.rencontre_en_cours.size()
 	var faits: Array[GroupeEnnemis] = []
-	for i in range(mini(GameState.rencontre_en_cours.size(), 5)):
+	for i in range(mini(GameState.rencontre_en_cours.size(), plafond)):
 		var donnees: Dictionary = GameState.rencontre_en_cours[i]
 		faits.append(GroupeEnnemis.new(i, donnees.fiche, donnees.quantite, donnees.distance))
 	return faits
