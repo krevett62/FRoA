@@ -79,6 +79,27 @@ func jet_initiative(_cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 	return 0
 
 
+## ⭐⭐⭐ CE SYSTÈME TIRE-T-IL UNE INITIATIVE ? (21 déc. 2026, mode stratégique.) Le mode stratégique joue par CAMP :
+## toutes les unités du joueur, puis toutes celles d'en face. La question vit ICI parce que l'ordre du tour se
+## calcule en un seul endroit pour tous les modes (voir ReglesTactiques.ordre_initiative) : un système qui répond
+## NON se fait rendre la liste DANS L'ORDRE REÇU — qui est déjà celui de `_tous_les_combattants`, la troupe, ses
+## invoqués, puis les groupes d'en face.
+##
+## ⚠️ Un système d'aujourd'hui n'a rien à dire : il tire son initiative, comme avant.
+func a_une_initiative() -> bool:
+	return true
+
+
+## ⭐⭐⭐ LE NOMBRE DE COUPS D'UNE ATTAQUE, quand le SYSTÈME le décide lui-même (mode stratégique : une formule sur
+## la Vitesse des deux camps, voir ReglesStrategiques.nombre_de_coups).
+##
+## Rend 0 quand il n'a pas d'avis — et l'appelant garde alors la règle d'hier : la TABLE DE LA CLASSE
+## (`FicheEntite.get_nb_attaques`), plus la main secondaire du d20. C'est ce 0 qui fait qu'aucun mode existant ne
+## change d'un coup.
+func nombre_de_coups(_attaquant: FicheEntite, _defenseur: FicheEntite) -> int:
+	return 0
+
+
 ## LE JET DE SURPRISE d'une rencontre : un seul jet, tiré à l'ouverture du combat, qui dit QUI
 ## a l'avantage — et c'est le MÊME jet qui décide de la FUITE (voir fuite_reussie). Les camps
 ## sont passés entiers : chaque système y lit ce qu'il veut (le d20 ne lit rien, le d100
@@ -555,7 +576,16 @@ func effets_hors_combat(_lanceur: FicheEntite, _cible: FicheEntite, cap: FicheCa
 ## LE SYSTÈME DE RÈGLES DU JEU : la valeur choisie dans GameConstants.SYSTEME_DE_REGLES devient
 ## un vrai système de règles. C'est ce que demandent le donjon et le combat, via
 ## GameState.get_regles() : une partie ne joue qu'UN système, jamais les deux.
-static func pour_systeme(systeme: GameConstants.SystemeRegles) -> ReglesCombat:
+##
+## ⭐⭐⭐ ET LE MODE PEUT EN DÉCIDER AVANT LUI (21 déc. 2026) : le mode STRATÉGIQUE a le socle du d100 (mêmes
+## dégâts, mêmes effets) mais ses propres règles de toucher et de critique, donc sa propre classe de règles —
+## voir ReglesStrategiques.
+##
+## ⚠️⚠️ `mode` EST FACULTATIF, ET SON DÉFAUT EST « JE NE ME PRONONCE PAS » (-1) : un appelant d'aujourd'hui qui ne
+## connaît que le système obtient EXACTEMENT ce qu'il obtenait avant. Le mode se demande à GameState.
+static func pour_systeme(systeme: GameConstants.SystemeRegles, mode: int = -1) -> ReglesCombat:
+	if mode == GameConstants.ModeDeCombat.STRATEGIQUE:
+		return ReglesStrategiques.new()
 	match systeme:
 		GameConstants.SystemeRegles.D100:
 			return ReglesD100.new()

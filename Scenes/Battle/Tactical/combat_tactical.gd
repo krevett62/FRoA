@@ -4120,7 +4120,13 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 		return
 	# ⚠️ LE NOMBRE DE COUPS EST CELUI DU COULOIR (Combat.executer_et_annoncer_salve) : les coups de la fiche, plus
 	# ceux de la main secondaire (d20 seulement, et zéro partout ailleurs).
-	var coups := maxi(1, monstre.get_nb_attaques()) + monstre.get_attaques_de_la_main_secondaire()
+	# ⭐⭐⭐ LE NOMBRE DE COUPS PEUT VENIR DU SYSTÈME (21 déc. 2026) : le mode stratégique le calcule par une FORMULE
+	# sur les deux Vitesses (voir ReglesStrategiques.nombre_de_coups), et il demande donc la cible — d'où l'appel
+	# ICI, au moment de frapper. Il rend 0 quand il n'a pas d'avis, et la table de la CLASSE reprend alors la main,
+	# mot pour mot comme avant.
+	var coups: int = regles.nombre_de_coups(monstre, cible) if regles != null else 0
+	if coups <= 0:
+		coups = maxi(1, monstre.get_nb_attaques()) + monstre.get_attaques_de_la_main_secondaire()
 	for coup in range(coups):
 		if combat_fini or not is_instance_valid(self) or not monstre.est_vivant() or not cible.est_vivant():
 			return

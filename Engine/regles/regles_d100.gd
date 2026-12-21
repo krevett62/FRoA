@@ -274,7 +274,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⭐⭐⭐ LE SEUIL, ET TOUT CE QUI L'ABaisse (17 déc. 2026) : la cachette, ce que l'attaquant porte
 	# (`Statut.avantage_attaque`) et ce que la cible offre à qui la vise (`Statut.avantage_adversaire`) — un
 	# désavantage, lui, le remonte. Un seul total, le même que celui du d20 (voir Discretion.avantage_total).
-	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible)
+	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible, attaquant)
 	resultat.issue = issue.issue
 
 	if resultat.issue == ResultatAttaque.Issue.RATE or resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
@@ -707,8 +707,13 @@ func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEnt
 ## ⚠️ `defenseur` EST FACULTATIF, ET C'EST DÉLIBÉRÉ (21 déc. 2026) : il ne sert qu'à UNE chose — demander à la
 ## cible si elle annule le critique (`ReglesCombat.le_critique_est_annule`). Sans lui, la fonction juge
 ## exactement comme avant, donc un appelant qui ne le connaît pas ne change rien.
+##
+## ⭐⭐⭐ ET `attaquant` L'EST AUSSI, POUR LA MÊME RAISON (21 déc. 2026, mode stratégique) : le d100 n'en a aucun
+## besoin (son seuil vient de la capacité, et sa valeur d'attaque est déjà calculée), mais le mode stratégique, lui,
+## recalcule ses pourcentages À PARTIR DES DEUX FICHES — il lui faut donc les deux camps (voir
+## ReglesStrategiques._issue_de_touche). Un appelant qui ne le passe pas ne change rien non plus.
 func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0,
-		defenseur: FicheEntite = null) -> Dictionary:
+		defenseur: FicheEntite = null, attaquant: FicheEntite = null) -> Dictionary:
 	# ⭐⭐⭐ LE SEUIL, AVANT TOUT (voir Discretion) : un attaquant qui sort de l'ombre le fait BAISSER, et
 	# c'est ainsi que le d100 connaît l'« avantage » — il touche quand `val >= seuil`, donc un seuil plus
 	# bas est un coup plus facile. La valeur vient de GameConstants, l'appelant dit seulement combien.

@@ -347,6 +347,16 @@ static func ordre_initiative(combattants: Array[FicheEntite], regles: ReglesComb
 		if combattant != null:
 			tous.append(combattant)
 
+	# ⭐⭐⭐ UN SYSTÈME SANS INITIATIVE NE TRIE PAS (21 déc. 2026, mode stratégique : « pas d'initiative, le joueur
+	# joue ses unités, ensuite l'adversaire joue ses unités »). La liste est rendue TELLE QUELLE, et c'est déjà
+	# l'ordre voulu : `_tous_les_combattants` donne la troupe, ses invoqués, puis les groupes d'en face.
+	#
+	# ⚠️⚠️ ON NE COMPTE PAS SUR LE TRI POUR ÇA : le tri de Godot n'est PAS STABLE (voir l'avertissement plus bas),
+	# donc une file où tous les jets valent 0 peut rendre n'importe quel ordre — et « le joueur d'abord » serait
+	# alors une coïncidence. Rendre la liste reçue est la seule façon d'avoir un ordre PRÉVISIBLE.
+	if not regles.a_une_initiative():
+		return tous
+
 	var agilite_maximale := 0
 	for c in tous:
 		agilite_maximale = maxi(agilite_maximale, c.get_stat_totale("agilite"))

@@ -383,8 +383,13 @@ func get_systeme_de_regles() -> GameConstants.SystemeRegles:
 
 
 ## Le système de règles de la partie, prêt à l'emploi (voir get_systeme_de_regles).
+##
+## ⭐⭐⭐ ET LE MODE DÉCIDE AVANT LUI (21 déc. 2026) : le mode STRATÉGIQUE a le socle du d100 (mêmes dégâts, mêmes
+## effets) mais ses propres règles de toucher et de critique (voir ReglesStrategiques), donc `mode_de_combat()`
+## part avec le système. Un mode qui ne se prononce pas (CLASSIQUE, TACTIQUE) rend EXACTEMENT ce que cette
+## fonction rendait avant.
 func get_regles() -> ReglesCombat:
-	return ReglesCombat.pour_systeme(systeme_de_regles)
+	return ReglesCombat.pour_systeme(systeme_de_regles, mode_de_combat())
 
 
 ## ⭐⭐⭐ LE MODE DE COMBAT DE LA PARTIE (21 déc. 2026) : celui de sa CONFIGURATION, résolu. C'est lui qui décide si

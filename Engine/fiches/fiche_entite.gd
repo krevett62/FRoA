@@ -5418,7 +5418,10 @@ func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int
 func _resiste_au_tic(statut: Statut) -> bool:
 	if statut == null or statut.jet_seuil <= 0:
 		return false
-	var regles := ReglesCombat.pour_systeme(GameState.get_systeme_de_regles())
+	# ⭐ LE MODE PART AVEC LE SYSTÈME (21 déc. 2026) : dans une partie STRATÉGIQUE, une fiche qui juge un jet doit
+	# lire les mêmes règles que le combat (voir ReglesStrategiques) — sinon deux règles vivraient côte à côte. Le
+	# cast en dessous continue de fonctionner, le mode stratégique ÉTEND le d100.
+	var regles := ReglesCombat.pour_systeme(GameState.get_systeme_de_regles(), GameState.mode_de_combat())
 	var regles_d100 := regles as ReglesD100
 	if regles_d100 != null:
 		var cle := statut.jet_stat if not statut.jet_stat.is_empty() else "constitution"
