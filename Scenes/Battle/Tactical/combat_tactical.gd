@@ -182,6 +182,10 @@ const DUREE_PAR_CASE: float = 0.20
 
 var regles: ReglesCombat = null
 var terrain: FicheTerrainCombat = null
+## ⭐⭐⭐ LA MISSION QUE CETTE PARTIE JOUE (21 déc. 2026), ou nulle : elle apporte sa carte, ses unités et son
+## objectif (voir `FicheMission`). ⚠️ NULLE EST LE CAS DE TOUT LE JEU D'AUJOURD'HUI — et c'est ce qui garantit que
+## rien n'a bougé : chaque fois que ce champ est nul, la préparation du combat est celle d'hier, mot pour mot.
+var mission: FicheMission = null
 var plateau: PlateauTactique = null
 var equipe: Array[FicheEntite] = []
 var groupes: Array[GroupeEnnemis] = []
@@ -332,12 +336,16 @@ var entrees_du_menu: Array = []
 
 func _ready() -> void:
 	regles = GameState.get_regles()
-	terrain = TerrainsDeCombat.pour_le_lieu(_terrain_declare_par_le_lieu())
+	# ⭐⭐⭐ LA MISSION, SI LA PARTIE EN JOUE UNE (21 déc. 2026) : elle apporte sa carte, ses unités et son objectif
+	# (voir `FicheMission`). ⚠️ NULLE EST LE CAS DE TOUT LE JEU D'AUJOURD'HUI, et la préparation qui suit est alors
+	# mot pour mot celle d'hier — c'est la promesse de ce chantier.
+	mission = GameState.mission_en_cours
+	terrain = _le_terrain_du_combat()
 	plateau = terrain.creer_plateau()
 	equipe = _la_troupe()
-	groupes = _la_rencontre()
+	groupes = _les_groupes_d_en_face()
 
-	var restes := DeploiementTactique.placer(plateau, equipe, groupes, graine_du_deploiement)
+	var restes := _deployer_les_deux_camps()
 	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
 
 	_construire_l_ecran()
@@ -395,6 +403,122 @@ func _la_rencontre() -> Array[GroupeEnnemis]:
 		var donnees: Dictionary = GameState.rencontre_en_cours[i]
 		faits.append(GroupeEnnemis.new(i, donnees.fiche, donnees.quantite, donnees.distance))
 	return faits
+
+
+## ==============================================================================
+## LA MISSION (21 déc. 2026) — ce qu'une `FicheMission` change à cette préparation, et RIEN de plus
+## ==============================================================================
+##
+## ⚠️⚠️ TOUT CE QUI SUIT EST DERRIÈRE « LA MISSION EST NULLE » : le jeu d'aujourd'hui prend la branche d'hier, mot
+## pour mot, et c'est ce qu'un essai doit garder (voir Tests/test_missions.gd, « la préparation d'hier »). Ce que la
+## mission apporte — sa carte, ses deux camps, ses points de pose, ses unités — ne touche aucune règle : le plateau,
+## les jets, le journal et l'initiative restent les mêmes objets, appelés de la même façon.
+
+## LA CARTE DE CE COMBAT : celle de la MISSION quand elle en apporte une, celle du LIEU sinon — et c'est alors la
+## porte d'hier, au mot près (un étage de donjon qui déclare son terrain, ou l'arène par défaut).
+func _le_terrain_du_combat() -> FicheTerrainCombat:
+	if mission != null and mission.terrain != null:
+		return mission.terrain
+	return TerrainsDeCombat.pour_le_lieu(_terrain_declare_par_le_lieu())
+
+
+## LES GROUPES D'EN FACE : ceux de la MISSION quand elle en aligne, ceux de la rencontre du donjon sinon.
+##
+## ⚠️⚠️ ET C'EST LÀ QUE TOMBE LE PLAFOND DE CINQ EMPLACEMENTS : une rencontre de donjon tient dans l'écran de combat
+## classique, une mission n'a pas cette limite — c'est tout l'intérêt du mode (« pas de limites au nombre d'unités
+## par camp »). La rencontre d'hier, elle, garde SON plafond : sa porte n'a pas changé d'un caractère.
+func _les_groupes_d_en_face() -> Array[GroupeEnnemis]:
+	if mission != null:
+		return des_groupes(mission.ennemis)
+	return _la_rencontre()
+
+
+## DES `GroupeEnnemis` À PARTIR DE DONNÉES DE RENCONTRE — `{ fiche, quantite, distance }` par groupe, la forme que
+## `TableDonjon.tirer_rencontre()` rend et que les deux écrans lisent. C'est la lecture des DEUX camps d'une mission.
+##
+## ⚠️ AUCUN PLAFOND (une mission en aligne autant qu'elle veut), et un groupe sans fiche est IGNORÉ plutôt que de
+## faire tomber le combat : un fichier de mission à moitié écrit doit se voir dans le journal, pas planter l'écran.
+## ⚠️ ELLE EST STATIQUE PARCE QU'ELLE NE LIT RIEN DE L'ÉCRAN : c'est de la fabrication de bandes, et un essai peut
+## l'appeler sans monter une scène.
+static func des_groupes(donnees: Array) -> Array[GroupeEnnemis]:
+	var faits: Array[GroupeEnnemis] = []
+	for i in range(donnees.size()):
+		var groupe: Dictionary = donnees[i]
+		var modele: FicheEntite = groupe.get("fiche", null)
+		if modele == null:
+			continue
+		faits.append(GroupeEnnemis.new(
+			faits.size(),
+			modele,
+			maxi(0, int(groupe.get("quantite", 1))),
+			int(groupe.get("distance", GameConstants.Distance.CLOSE))
+		))
+	return faits
+
+
+## LES DEUX CAMPS SUR LE PLATEAU. ⚠️ SANS MISSION, C'EST LE DÉPLOIEMENT D'HIER, appelé tel quel — la branche du
+## jeu d'aujourd'hui est une seule ligne, et c'est elle qui porte la garantie « rien n'a bougé ».
+##
+## Avec une mission : la troupe de la partie si elle participe (la zone de la troupe, comme toujours), les unités de
+## la mission (leur plan d'abord), et les groupes d'en face (chacun dans la bande de sa distance, à son plan quand
+## la mission en donne un). Rend les créatures restées dehors — l'écran les ANNONCE, jamais ne les cache.
+func _deployer_les_deux_camps() -> Array[FicheEntite]:
+	if mission == null:
+		return DeploiementTactique.placer(plateau, equipe, groupes, graine_du_deploiement)
+
+	var restes: Array[FicheEntite] = []
+	if mission.la_troupe_participe and not equipe.is_empty():
+		restes.append_array(DeploiementTactique.placer_un_camp(
+			plateau, equipe, [] as Array[Vector2i], GameConstants.CampTactique.HEROS,
+			0, graine_du_deploiement
+		))
+	restes.append_array(_deployer_les_unites_de_mission())
+
+	var plans_des_ennemis := FicheMission.positions_des_groupes(mission.ennemis)
+	for i in range(groupes.size()):
+		var points: Array[Vector2i] = (
+			plans_des_ennemis[i] if i < plans_des_ennemis.size() else [] as Array[Vector2i]
+		)
+		# ⚠️ La BANDE suit la distance du groupe, exactement comme le déploiement par zone (voir `placer`).
+		restes.append_array(DeploiementTactique.placer_un_camp(
+			plateau, groupes[i].membres, points, GameConstants.CampTactique.ENNEMIS,
+			groupes[i].distance, graine_du_deploiement
+		))
+	return restes
+
+
+## ⭐⭐⭐ LES UNITÉS DU JOUEUR POUR CETTE MISSION (21 déc. 2026) : elles naissent DUPLIQUÉES
+## (`GroupeEnnemis.instance_de` — la seule façon d'entrer en jeu) et entrent dans **`allies`**, le conteneur du camp
+## des héros qui ne touche NI `equipe_joueurs` (la partie, donc la sauvegarde) NI les bandes d'en face.
+##
+## ⚠️⚠️ C'EST TOUT CE QU'IL Y A À FAIRE, ET C'EST VOULU : `allies` porte déjà la naissance, le camp, la file
+## d'initiative (`_tous_les_combattants`), les soins, les cibles et l'affichage. Une unité de mission est un allié
+## invoqué qui était là dès le premier tour — aucune ligne de plus ailleurs, donc aucune règle recopiée.
+##
+## ⚠️ SEULES CELLES QUI SONT SUR LE PLATEAU ENTRENT DANS LE CAMP : une créature qu'on n'a pas pu poser serait un
+## fantôme — dans la file d'initiative sans jamais être nulle part (l'écran, lui, annonce les restes).
+func _deployer_les_unites_de_mission() -> Array[FicheEntite]:
+	var restes: Array[FicheEntite] = []
+	var plans := FicheMission.positions_des_groupes(mission.unites)
+	for i in range(mission.unites.size()):
+		var donnees: Dictionary = mission.unites[i]
+		var modele: FicheEntite = donnees.get("fiche", null)
+		if modele == null:
+			continue
+		var nees: Array[FicheEntite] = []
+		for _copie in range(maxi(0, int(donnees.get("quantite", 1)))):
+			var bete := GroupeEnnemis.instance_de(modele)
+			if bete != null:
+				nees.append(bete)
+		var points: Array[Vector2i] = plans[i] if i < plans.size() else [] as Array[Vector2i]
+		var restees_du_groupe := DeploiementTactique.placer_un_camp(
+			plateau, nees, points, GameConstants.CampTactique.HEROS, 0, graine_du_deploiement
+		)
+		for bete in nees:
+			if not restees_du_groupe.has(bete):
+				allies.append(bete)
+		restes.append_array(restees_du_groupe)
+	return restes
 
 
 func _tous_les_combattants() -> Array[FicheEntite]:

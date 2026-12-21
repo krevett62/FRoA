@@ -12,6 +12,10 @@ extends Node
 
 var echecs: Array[String] = []
 
+## ⚠️ UNE GRAINE FIXE POUR LES ESSAIS QUI DÉPLOIENT : le repli par zone mélange ses places (comme le vrai
+## déploiement), et une graine le rend reproductible — c'est la convention de `DeploiementTactique`.
+const GRAINE: int = 20261221
+
 
 ## ==============================================================================
 ## OUTILS DE TEST
@@ -167,6 +171,215 @@ func test_la_mission_compte_son_monde() -> void:
 	_egal(FicheMission.compter_les_creatures([{ "fiche": null }]), 0, "un groupe sans quantité vaut zéro")
 	_egal(FicheMission.compter_les_creatures([{ "quantite": -3 }]), 0, "…et une quantité négative aussi")
 	_fin("la mission compte son monde, camp par camp")
+
+
+## ==============================================================================
+## LA MISSION DANS L'ÉCRAN DU PLATEAU (étape 4)
+## ==============================================================================
+
+## ⭐⭐⭐ LE PLUS IMPORTANT DES ESSAIS DE CE FICHIER : SANS MISSION, LA PRÉPARATION DU COMBAT EST CELLE D'HIER.
+##
+## ⚠️⚠️ C'est la promesse que l'auteur a demandée (« vérifie surtout que rien ne bouge dans ce qu'on a déjà »), et
+## elle se MESURE : les groupes d'en face viennent de la rencontre du donjon — plafond de cinq emplacements
+## compris —, la carte vient du lieu, et `allies` reste VIDE (le déploiement d'hier ne fait naître personne, il ne
+## fait que poser ce qu'on lui donne).
+func test_sans_mission_la_preparation_est_celle_d_hier() -> void:
+	_debut("sans mission, la préparation du combat est celle d'hier")
+	var ecran: Variant = _l_ecran_tactique()
+	var rencontre_avant := GameState.rencontre_en_cours
+
+	# La rencontre du donjon, telle que le jeu la prépare — sept groupes, pour que le plafond parle.
+	var rencontre: Array[Dictionary] = []
+	for i in range(7):
+		rencontre.append({
+			"fiche": _une_fiche("Groupe %d" % i),
+			"quantite": 1,
+			"distance": GameConstants.Distance.CLOSE,
+		})
+	GameState.rencontre_en_cours = rencontre
+
+	ecran.mission = null
+	ecran.groupes = ecran._les_groupes_d_en_face()
+	_egal(ecran.groupes.size(), 5, "sans mission, la rencontre garde son plafond de cinq emplacements")
+	# ⚠️ ON COMPARE L'IDENTIFIANT, PAS L'OBJET : la porte du lieu FABRIQUE son terrain à chaque appel (c'est sa
+	# règle), donc deux appels rendent deux objets qui disent la même chose — et c'est la chose qui compte.
+	_egal(
+		ecran._le_terrain_du_combat().id, TerrainsDeCombat.arene_par_defaut().id,
+		"…et la carte vient du LIEU, exactement comme avant"
+	)
+
+	# ⭐ ET `allies` RESTE VIDE : la branche d'hier est le déploiement par zone, appelé tel quel.
+	ecran.equipe = [_une_fiche("Héros")] as Array[FicheEntite]
+	ecran.plateau = ecran._le_terrain_du_combat().creer_plateau()
+	ecran.allies = [] as Array[FicheEntite]
+	var restes: Array[FicheEntite] = ecran._deployer_les_deux_camps()
+	_egal(ecran.allies.size(), 0, "…et personne n'entre dans le camp des héros")
+	_egal(restes.size(), 0, "…tout le monde trouve sa place")
+	_verifier(ecran.plateau.est_posee(ecran.equipe[0]), "…et la troupe est posée sur le plateau")
+
+	GameState.rencontre_en_cours = rencontre_avant
+	ecran.free()
+	_fin("sans mission, la préparation du combat est celle d'hier")
+
+
+## ⭐⭐⭐ CE QU'UNE MISSION APPORTE, ET C'EST TOUT CE QU'ELLE APPORTE : sa carte, son monde — SANS PLAFOND — et ses
+## unités, qui entrent dans le camp des héros par la porte des alliés (`allies`), jamais dans la troupe.
+##
+## ⚠️⚠️ « SANS PLAFOND » EST LA MESURE DU MODE : sept groupes d'en face là où une rencontre n'en accepterait que
+## cinq, et six unités de plus du côté du joueur. C'est le « pas de limites au nombre d'unités par camp » de
+## l'auteur, et il se lit ici.
+func test_une_mission_amene_sa_carte_ses_unites_et_son_monde() -> void:
+	_debut("une mission amène sa carte, ses unités et son monde sans plafond")
+	var ecran: Variant = _l_ecran_tactique()
+	var equipe_avant := GameState.equipe_active
+	var rencontre_avant := GameState.rencontre_en_cours
+	GameState.equipe_active = null # la partie ne participe pas : l'essai le fait exprès
+	GameState.rencontre_en_cours = [] as Array[Dictionary]
+
+	var mission := _une_mission()
+	ecran.mission = mission
+	ecran.graine_du_deploiement = GRAINE
+
+	# 1. SA CARTE.
+	ecran.plateau = ecran._le_terrain_du_combat().creer_plateau()
+	_egal(ecran.plateau.largeur, mission.terrain.largeur, "le plateau est celui que la mission dessine")
+	_egal(ecran.plateau.hauteur, mission.terrain.hauteur, "…et de sa hauteur")
+
+	# 2. ⭐⭐⭐ SON MONDE, SANS PLAFOND.
+	ecran.groupes = ecran._les_groupes_d_en_face()
+	_egal(
+		ecran.groupes.size(), mission.ennemis.size(),
+		"les groupes d'en face sont ceux de la mission (%d), sans plafond" % mission.ennemis.size()
+	)
+
+	# 3. ⭐⭐⭐ SES UNITÉS : dans `allies`, sur LEURS points, jamais dans la troupe.
+	ecran.equipe = [] as Array[FicheEntite]
+	ecran.allies = [] as Array[FicheEntite]
+	var restes: Array[FicheEntite] = ecran._deployer_les_deux_camps()
+	_egal(
+		ecran.allies.size(), FicheMission.compter_les_creatures(mission.unites),
+		"les unités de la mission entrent toutes dans le camp des héros"
+	)
+	_egal(restes.size(), 0, "…et tout le monde trouve sa place")
+	_verifier(not ecran.allies.is_empty(), "l'essai a bien des unités à regarder")
+	for unite in ecran.allies:
+		_verifier(not ecran.equipe.has(unite), "une unité de mission n'est JAMAIS dans la troupe de la partie")
+		_verifier(ecran.plateau.est_posee(unite), "…et elle est bien sur le plateau")
+
+	# ⭐ LE PLAN EST SUIVI : la première unité du premier groupe est exactement sur la case que la mission indique.
+	var plan := FicheMission.positions_du_groupe(mission.unites[0])
+	if not plan.is_empty() and not ecran.allies.is_empty():
+		_egal(
+			ecran.plateau.origine_de(ecran.allies[0]), plan[0],
+			"…et sur la case que son plan lui donne"
+		)
+
+	# ⭐⭐ ET ELLES JOUENT : la porte des combattants — celle qui porte le camp, les cibles, les images et
+	# l'initiative — les voit comme les autres. Sans elle, une unité de mission serait un décor.
+	var tous: Array[FicheEntite] = ecran._tous_les_combattants()
+	for unite in ecran.allies:
+		_verifier(tous.has(unite), "…et elles sont des combattantes à part entière")
+	_egal(
+		ecran.plateau.camp_de(ecran.allies[0]), GameConstants.CampTactique.HEROS,
+		"…du camp des héros, comme la troupe"
+	)
+
+	GameState.equipe_active = equipe_avant
+	GameState.rencontre_en_cours = rencontre_avant
+	ecran.free()
+	_fin("une mission amène sa carte, ses unités et son monde sans plafond")
+
+
+## ⭐⭐ LA TROUPE DE LA PARTIE MONTE AU FRONT SI LA MISSION LE VEUT : c'est le réglage `la_troupe_participe`, et il
+## commande UNE chose — la troupe est-elle posée, oui ou non. Les unités de la mission, elles, viennent dans les deux
+## cas : elles ne dépendent pas de la partie.
+func test_la_troupe_participe_si_la_mission_le_veut() -> void:
+	_debut("la troupe participe si la mission le veut")
+	var equipe_avant := GameState.equipe_active
+	var partie := PartyData.new()
+	partie.membres = [_une_fiche("Héros"), _une_fiche("Compagnon")] as Array[FicheEntite]
+	GameState.equipe_active = partie
+
+	var ecran: Variant = _l_ecran_tactique()
+	ecran.mission = _une_mission()
+	ecran.plateau = ecran.mission.creer_plateau()
+	ecran.graine_du_deploiement = GRAINE
+	ecran.equipe = ecran._la_troupe()
+	ecran.groupes = ecran._les_groupes_d_en_face()
+	ecran.allies = [] as Array[FicheEntite]
+	_egal(ecran.equipe.size(), 2, "la troupe de la partie est là")
+
+	ecran.mission.la_troupe_participe = true
+	ecran._deployer_les_deux_camps()
+	for membre in ecran.equipe:
+		_verifier(ecran.plateau.est_posee(membre), "la troupe participe : elle est posée sur le plateau")
+
+	# ⚠️ ET SANS ELLE, LES UNITÉS DE LA MISSION VIENNENT QUAND MÊME : la mission n'est pas suspendue à la partie.
+	ecran.plateau = ecran.mission.creer_plateau()
+	ecran.allies = [] as Array[FicheEntite]
+	ecran.mission.la_troupe_participe = false
+	ecran._deployer_les_deux_camps()
+	for membre in ecran.equipe:
+		_verifier(not ecran.plateau.est_posee(membre), "sans la troupe : elle reste en dehors du champ")
+	_verifier(
+		ecran.allies.size() > 0,
+		"…et les unités de la mission sont là de toute façon (%d)" % ecran.allies.size()
+	)
+
+	GameState.equipe_active = equipe_avant
+	ecran.free()
+	_fin("la troupe participe si la mission le veut")
+
+
+## ==============================================================================
+## OUTILS DES ESSAIS DE L'ÉCRAN
+## ==============================================================================
+
+## ⚠️ L'ÉCRAN DU PLATEAU, EN NUE : comme les essais de l'invocation alliée, on ne l'ajoute jamais à l'arbre — les
+## portes éprouvées ici ne lisent que des champs, et un écran monté déclencherait tout son `_ready`.
+func _l_ecran_tactique() -> Variant:
+	return (load("res://Scenes/Battle/Tactical/combat_tactical.gd") as GDScript).new()
+
+
+func _une_fiche(nom: String) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	return fiche
+
+
+## UNE MISSION MONTÉE À LA MAIN : sa carte (12 × 9, avec un mur et un terrain difficile), deux groupes d'unités
+## (4 puis 2, les quatre premières sur des cases nommées), et SEPT groupes d'en face — plus que le plafond d'une
+## rencontre, exprès : c'est ainsi que « pas de limite » se mesure.
+func _une_mission() -> FicheMission:
+	var terrain := FicheTerrainCombat.new()
+	terrain.id = "champ_de_l_essai"
+	terrain.largeur = 12
+	terrain.hauteur = 9
+	terrain.murs = [Vector2i(6, 4)] as Array[Vector2i]
+	terrain.couts = { Vector2i(2, 2): 2 }
+
+	var mission := FicheMission.new()
+	mission.id = "mission_d_essai"
+	mission.nom = "La mission de l'essai"
+	mission.terrain = terrain
+	mission.unites = [
+		{
+			"fiche": _une_fiche("Milice"),
+			"quantite": 4,
+			"distance": GameConstants.Distance.CLOSE,
+			"positions": [Vector2i(1, 1), Vector2i(1, 3), Vector2i(1, 5), Vector2i(1, 7)],
+		},
+		{ "fiche": _une_fiche("Archer"), "quantite": 2, "distance": GameConstants.Distance.MEDIUM },
+	]
+	var ennemis: Array[Dictionary] = []
+	for i in range(7):
+		ennemis.append({
+			"fiche": _une_fiche("Envahisseur %d" % i),
+			"quantite": 1,
+			"distance": GameConstants.Distance.MEDIUM,
+		})
+	mission.ennemis = ennemis
+	return mission
 
 
 ## ⭐⭐⭐ ET LA MISSION EN COURS SE RANGE AVEC LES DONNÉES TEMPORAIRES DE LA PARTIE : elle se pose pour un combat, et
