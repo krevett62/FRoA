@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_05meg")
-nom_du_jeu = "d100 — Fire Emblem"
+nom_du_jeu = "SRPG — Fire Emblem"
 systeme_de_regles = 2
 mode_montee = 0
 repos_type = 1
@@ -14,4 +14,5 @@ dossier_classes = "res://Resources/Classes/SRPG_FE/"
 dossier_races = "res://Resources/Races/SRPG_FE/"
 roster_de_depart = "res://Resources/Characters/Roster_SRPG/"
 dossier_monstres = "res://Resources/Monsters/SRPG_FE/"
+dossier_rencontres = "res://Resources/Encounters/SRPG_FE/"
 mode_de_combat = 2
