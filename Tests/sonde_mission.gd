@@ -14,10 +14,30 @@ extends Node
 ## Pour l'ouvrir : scène `res://Tests/sonde_mission.tscn` (F6), ou `run_scene` dessus.
 
 func _ready() -> void:
+	_prendre_une_configuration_strategique()
 	GameState.equipe_active = _la_partie_de_la_sonde()
 	GameState.mission_en_cours = _la_mission_de_la_sonde()
 	GameState.rencontre_en_cours = [] as Array[Dictionary]
 	add_child(load("res://Scenes/Battle/Tactical/combat_tactical.tscn").instantiate())
+
+
+## ⭐⭐⭐ LA SONDE SE MET DANS LE MODE DE SA MISSION (21 déc. 2026). Une mission EST stratégique — sa carte, ses deux
+## camps sans plafond, et surtout ses règles SANS INITIATIVE (voir `ReglesStrategiques`) : c'est là que le joueur
+## désigne lui-même l'unité qui agit.
+##
+## ⚠️⚠️ CE N'EST PAS L'ÉCRAN QUI LE DÉDUIT, et c'est mesuré : il prend ses règles de la CONFIGURATION ACTIVE
+## (`GameState.get_regles`), exactement comme l'arène le fait en imposant son mode au lancement. Une mission posée sans
+## son mode se joue donc avec l'initiative d'hier — la sonde l'a fait, et la mesure l'a dit (« règles ont-elles une
+## initiative ? true »). La sonde pose donc le sien, comme l'arène.
+##
+## ⚠️ La configuration est trouvée PAR SON MODE, jamais par son nom : l'auteur range et nomme les siennes comme il
+## veut. `appliquer(false)` ne touche NI la partie NI la guilde, et n'écrit RIEN sur le disque — c'est le même appel
+## que l'arène, et c'est pour cela qu'une sonde ne laisse rien derrière elle.
+func _prendre_une_configuration_strategique() -> void:
+	for configuration in ConfigurationPartie.charger_du_dossier("res://Resources/Configuration"):
+		if configuration != null and configuration.mode_effectif() == GameConstants.ModeDeCombat.STRATEGIQUE:
+			configuration.appliquer(false)
+			return
 
 
 ## ⚠️⚠️ LA PARTIE PRÊTE SES HÉROS, ET C'EST LE CAS LE PLUS COURANT D'UNE VRAIE MISSION : la troupe occupe la zone

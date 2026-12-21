@@ -331,6 +331,11 @@ var bouton_fin_de_tour: Button = null
 ## c'est LUI SEUL qui autorise un clic à faire avancer l'unité (voir `_unhandled_input`) — le bouton l'allume, le
 ## dessin s'y fie, et le clic s'y soumet.
 var deplacement_arme: bool = false
+## ⭐⭐⭐ LE JOUEUR CHOISIT-IL QUI AGIT, EN CE MOMENT ? (21 déc. 2026, demande de l'auteur : « on doit pouvoir choisir
+## l'ordre qu'on veut ».) Vrai dans un mode SANS INITIATIVE — le stratégique, et lui seul aujourd'hui — tant qu'une
+## autre unité de son camp attend son tour : le clic qui désigne l'unité passe alors avant tout le reste, et rien de
+## la main habituelle ne s'ouvre (voir `_choisir_l_unite_qui_agit`).
+var en_attente_du_choix: bool = false
 ## ⭐⭐⭐ LES TUILES DE LA CARTE DE LA MISSION, SOUS LE PLATEAU (21 déc. 2026, demande de l'auteur : « comme tu as dit
 ## les tuiles ne se dessinent pas sur la carte de combat tu peux faire »). Voir `_peindre_les_tuiles`.
 var tuiles_de_la_carte: Node2D = null
@@ -1558,6 +1563,103 @@ func _commencer_le_tour() -> void:
 	label_tour.text = "Au tour de %s" % unite_active.nom
 	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 
+	# ⭐⭐⭐ MAIS DANS UN MODE SANS INITIATIVE, C'EST LE JOUEUR QUI DÉSIGNE (21 déc. 2026, demande de l'auteur : « là le
+	# tour est imposé (unité 1, unité 2 puis unité 3) on doit pouvoir choisir l'ordre qu'on veut […] on clique sur le
+	# personnage qu'on veut pour l'activer »). On n'ouvre donc RIEN : la main reste fermée, les boutons s'éteignent, et
+	# le clic sur une unité de son camp décidera qui joue. ⚠️⚠️ LES EFFETS DE DÉBUT DE TOUR PARTENT AVEC L'OUVERTURE
+	# (voir `_ouvrir_le_tour`) — et c'est justement ce qui rend ce moment propre : personne n'a encore rien subi, donc
+	# désigner une autre unité ne rejoue RIEN et ne fait rien perdre à celle qui attendait.
+	#
+	# ⚠️ La question ne se pose pas pour un ennemi (son camp n'est pas le camp du joueur) : l'IA joue ses tours comme
+	# avant, à son rang dans l'ordre.
+	if _le_joueur_choisit_son_unite() and _est_commande_par_le_joueur(unite_active) \
+			and _une_autre_unite_attend():
+		en_attente_du_choix = true
+		label_tour.text = "À vous : quelle unité agit ?"
+		label_aide.text = "Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour."
+		positions_atteignables = {}
+		cibles_possibles = []
+		_mettre_les_boutons_a_jour()
+		carte.queue_redraw()
+		return
+
+	_ouvrir_le_tour_de(unite_active)
+
+
+## ⭐⭐⭐ OUVRIR LE TOUR D'UNE UNITÉ, EN UN SEUL ENDROIT (21 déc. 2026) : c'est ce que font `_commencer_le_tour` pour
+## celle que l'ordre propose, et `_choisir_l_unite_qui_agit` pour celle que le JOUEUR désigne dans un mode sans
+## initiative. ⚠️ Deux portes qui ouvriraient un tour chacune à leur façon finiraient par en ouvrir un différemment — et
+## c'est justement le tour, la chose qui ne doit pas diverger entre deux chemins.
+## ⭐⭐⭐ DANS QUEL MODE LE JOUEUR DÉSIGNE-T-IL SON UNITÉ ? Là où il n'y a PAS D'INITIATIVE — le mode stratégique, et
+## lui seul aujourd'hui : `ReglesStrategiques` rend faux, et le dit (« pas d'initiative, le joueur joue ses unités,
+## ensuite l'adversaire joue ses unités »).
+##
+## ⚠️⚠️ LA QUESTION EST POSÉE AUX RÈGLES, jamais à une constante de mode : une autre façon de jouer sans initiative
+## héritera de ce choix sans une ligne de plus — et deux écrans qui décideraient chacun dans leur coin finiraient par
+## ne plus jouer le même jeu.
+func _le_joueur_choisit_son_unite() -> bool:
+	return regles != null and not regles.a_une_initiative()
+
+
+## ⭐⭐ Y A-T-IL ENCORE QUELQU'UN À QUI PASSER LA MAIN, DANS CE CAMP ? C'est ce qui décide si l'on demande au joueur de
+## choisir : avec une seule unité en vie — ou une seule qui n'ait pas encore joué —, le choix n'en serait pas un, et la
+## question serait du bruit. ⚠️ On regarde DEVANT soi dans l'ordre : ce qui est derrière a déjà joué ce tour-ci.
+func _une_autre_unite_attend() -> bool:
+	if unite_active == null:
+		return false
+	for i in range(index_du_tour + 1, ordre.size()):
+		var autre: FicheEntite = ordre[i]
+		if autre == null or not autre.est_vivant() or not plateau.est_posee(autre):
+			continue
+		if _est_commande_par_le_joueur(autre) \
+				and plateau.camp_de(autre) == plateau.camp_de(unite_active):
+			return true
+	return false
+
+
+## ⭐⭐⭐ LE JOUEUR DÉSIGNE L'UNITÉ QUI AGIT (21 déc. 2026, demande de l'auteur) : « on doit pouvoir choisir l'ordre
+## qu'on veut […] on clique sur le personnage qu'on veut pour l'activer, tant que l'action n'a pas encore commencé, on
+## peut en choisir un autre ».
+##
+## ⚠️⚠️ ON ÉCHANGE LES DEUX PLACES, ON NE RÉORDONNE RIEN : l'unité choisie prend la place d'où l'on parle, et celle qui
+## attendait prend la sienne. Chacune jouera donc bien UNE fois ce tour-ci — et l'attente n'aura rien perdu, ce qui
+## aurait été le cas si l'on avait simplement sauté par-dessus elle. ⭐ Et « tant que l'action n'a pas commencé » est
+## vrai par construction : le tour n'est ouvert QU'ICI, donc rien n'a encore été ni subi ni dépensé.
+##
+## ⚠️ TOUT REFUS S'EXPLIQUE, sans exception (règle de cet écran depuis le 13 déc. 2026) : un clic dans le vide, un
+## allié qui a déjà joué, une unité d'en face — chacun dit pourquoi.
+func _choisir_l_unite_qui_agit(position_ecran: Vector2) -> void:
+	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
+	if not (vise is FicheEntite):
+		_dire("Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour.")
+		return
+	var choisie := vise as FicheEntite
+	if not choisie.est_vivant():
+		_dire("%s n'est plus en état d'agir." % _nom_colore(choisie))
+		return
+	if not _est_commande_par_le_joueur(choisie) or plateau.camp_de(choisie) != plateau.camp_de(unite_active):
+		_dire("%s n'est pas de votre camp : c'est à lui d'agir maintenant." % _nom_colore(choisie))
+		return
+	var rang := ordre.find(choisie)
+	# ⚠️ SON TOUR EST DERRIÈRE NOUS DANS L'ORDRE : elle a déjà joué ce tour-ci, et la faire revenir la ferait jouer deux
+	# fois — c'est la seule vraie erreur possible ici, et elle se dit au lieu de se taire.
+	if rang < index_du_tour:
+		_dire("%s a déjà agi ce tour-ci." % _nom_colore(choisie))
+		return
+	ordre[rang] = ordre[index_du_tour]
+	ordre[index_du_tour] = choisie
+	en_attente_du_choix = false
+	_ouvrir_le_tour_de(choisie)
+
+
+## ⭐⭐⭐ OUVRIR LE TOUR D'UNE UNITÉ, EN UN SEUL ENDROIT (21 déc. 2026) : c'est ce que font `_commencer_le_tour` pour
+## celle que l'ordre propose, et `_choisir_l_unite_qui_agit` pour celle que le JOUEUR désigne dans un mode sans
+## initiative. ⚠️ Deux portes qui ouvriraient un tour chacune à leur façon finiraient par en ouvrir un différemment — et
+## c'est justement le tour, la chose qui ne doit pas diverger entre deux chemins.
+func _ouvrir_le_tour_de(unite: FicheEntite) -> void:
+	unite_active = unite
+	label_tour.text = "Au tour de %s" % unite.nom
+	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
 	# ⭐⭐⭐ CE QUI SE PASSE AVANT QUE LA MAIN S'OUVRE (16 déc. 2026) : les états du combattant, puis sa main.
 	# Voir `_ouvrir_le_tour`, qui porte toute la règle — et qui reste synchrone pour un combattant sans état.
 	_ouvrir_le_tour()
@@ -1657,6 +1759,8 @@ func _ouvrir_la_main() -> void:
 	# forcément la zone ÉTEINTE — sinon le premier clic venu ferait encore avancer le personnage.
 	deplacement_depense = 0
 	deplacement_arme = false
+	# ⚠️ Le tour s'ouvre pour de bon : on n'est plus en train de demander qui agit (voir `_commencer_le_tour`).
+	en_attente_du_choix = false
 	action_prise = false
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
@@ -1703,6 +1807,11 @@ func _tour_suivant() -> void:
 
 
 func _on_fin_de_tour() -> void:
+	# ⚠️⚠️ ET ON NE PASSE PAS LA MAIN PENDANT LE CHOIX DE L'UNITÉ (21 déc. 2026) : le tour n'est pas ouvert, donc
+	# « fin de tour » n'a rien à terminer — le bouton est déjà éteint, et ce garde tient la règle même si on l'appelle
+	# autrement (un essai, un raccourci ajouté demain).
+	if en_attente_du_choix:
+		return
 	# ⚠️ « FIN DU TOUR » N'APPARTIENT QU'À QUI COMMANDE (21 déc. 2026) : un allié invoqué joué par l'IA n'a pas de
 	# bouton, et l'IA rend la main d'elle-même — c'est `_est_commande_par_le_joueur` qui répond, comme pour la main.
 	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
@@ -1767,6 +1876,10 @@ func _mettre_les_boutons_a_jour() -> void:
 		not combat_fini
 		and not mouvement_en_cours
 		and not action_prise
+		# ⚠️⚠️ ET RIEN NE S'ALLUME PENDANT LE CHOIX DE L'UNITÉ (21 déc. 2026) : le tour n'est pas encore ouvert, donc
+		# aucune action n'a de sens — et un bouton vivant pendant qu'on demande « qui agit ? » se lirait comme une
+		# invitation à agir avec quelqu'un qui n'a pas été désigné.
+		and not en_attente_du_choix
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
@@ -1778,6 +1891,7 @@ func _mettre_les_boutons_a_jour() -> void:
 	var peut_passer := (
 		not combat_fini
 		and not mouvement_en_cours
+		and not en_attente_du_choix
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
@@ -4966,6 +5080,18 @@ func _unhandled_input(event: InputEvent) -> void:
 				else GameConstants.PIXELS_PAR_CASE
 			_placer_la_carte()
 			return
+	# ⭐⭐⭐ LE CLIC QUI DÉSIGNE L'UNITÉ QUI AGIT (21 déc. 2026) : il passe AVANT tout le reste de la main, parce qu'il
+	# n'y a pas encore de main — on ne clique ni une case bleue ni une cible pendant qu'on demande « qui agit ? », on
+	# désigne quelqu'un. ⚠️ La molette, la touche R et le clic droit sont déjà passés : on peut donc FAIRE DÉFILER le
+	# plateau et ouvrir une fiche en choisissant, ce qui est exactement ce dont on a besoin pour se décider sur une
+	# grande carte.
+	if en_attente_du_choix:
+		if event is InputEventMouseButton:
+			var choix := event as InputEventMouseButton
+			if choix.pressed and choix.button_index == MOUSE_BUTTON_LEFT:
+				_choisir_l_unite_qui_agit(choix.position)
+				return
+		return
 	# ⭐⭐⭐ LA SOURIS NE COMMANDE QUE CE QUE LE JOUEUR COMMANDE (21 déc. 2026) : un héros, et un allié invoqué quand
 	# la constante du projet le lui donne (voir `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA` et
 	# `_est_commande_par_le_joueur`). Un monstre — et un allié que l'IA mène — ne se clique pas : son tour se joue
