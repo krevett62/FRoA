@@ -38,6 +38,15 @@ static var _systeme_des_paliers: int = -1
 ## ==============================================================================
 
 static func get_paliers() -> Array[PalierCharge]:
+	# ⭐⭐⭐ LE SRPG NE S'ENCOMBRE PAS (demande de l'auteur, 21 déc. 2026 : « pas de système de fatigue ni de charge,
+	# juste une limite d'objets dans l'inventaire »). Il n'a donc QU'UN palier, franchement léger : aucun malus ne
+	# peut en sortir, aucun pas n'est bloqué — et ses deux seuils valent ZÉRO, ce qui veut dire « aucune limite »
+	# (voir get_ratio). Sa seule règle de sac est la limite d'objets, INVENTAIRE_MAX_SRPG, que la fiche affiche.
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.SRPG:
+		var sans_encombrement: Array[PalierCharge] = [
+			_creer(0.0, "Légère", "Aucun encombrement : ce jeu compte les objets, il ne les pèse pas."),
+		]
+		return sans_encombrement
 	if _paliers.is_empty() or _systeme_des_paliers != int(GameState.systeme_de_regles):
 		_systeme_des_paliers = int(GameState.systeme_de_regles)
 		_paliers = [
@@ -103,7 +112,10 @@ static func _malus(valeur: int) -> Array[EffetCapacite]:
 ## s'appellent « la défense » pour un joueur, mais ce ne sont pas les mêmes statistiques dans le
 ## moteur — la CA du d20 se calcule sous `classe_armure` (voir FicheEntite.get_stat_totale).
 static func _cible_de_defense() -> GameConstants.EffectTarget:
-	if get_systeme() == GameConstants.SystemeRegles.D100:
+	# ⚠️ LE SRPG VISE LA « Déf » COMME LE d100 (il en descend, et sa feuille affiche les mêmes quatre valeurs
+	# dérivées) — jamais la CA, qu'il n'a pas. Il ne s'en sert pas aujourd'hui (aucun palier ne s'applique), mais
+	# un palier ajouté demain doit trouver la bonne statistique sans qu'on y pense.
+	if get_systeme() != GameConstants.SystemeRegles.D20:
 		return GameConstants.EffectTarget.DEFENSE
 	return GameConstants.EffectTarget.AC
 
@@ -118,11 +130,13 @@ static func get_systeme() -> GameConstants.SystemeRegles:
 
 
 ## ⭐ CE QUI COMPTE POUR CE PERSONNAGE : son poids porté en kilos (d20), le nombre d'objets de son sac
-## (d100, l'équipement non compté). C'est LA fonction qui connaît la différence entre les deux systèmes.
+## (d100 ET SRPG, l'équipement non compté). C'est LA fonction qui connaît la différence entre les systèmes.
+## ⚠️ Le SRPG compte comme le d100 : il ne pèse rien, il compte ses objets — et c'est ce même compte que sa
+## fiche affiche (« Inventaire : 3 / 6 »), donc les deux ne peuvent pas diverger.
 static func get_charge(perso: FicheEntite) -> float:
 	if perso == null:
 		return 0.0
-	if get_systeme() == GameConstants.SystemeRegles.D100:
+	if get_systeme() != GameConstants.SystemeRegles.D20:
 		return float(perso.inventaire.size())
 	return perso.get_poids_total()
 
@@ -132,6 +146,10 @@ static func get_charge(perso: FicheEntite) -> float:
 ## CHARGE_D20_ENCOMBRE et CHARGE_D100_ENCOMBRE). 0 = aucune limite.
 static func get_seuil(perso: FicheEntite) -> float:
 	if perso == null:
+		return 0.0
+	# ⭐⭐⭐ ZÉRO = AUCUNE LIMITE, en SRPG (voir get_ratio) : ce jeu ne s'encombre pas, sa limite est le nombre
+	# d'objets du sac (GameConstants.INVENTAIRE_MAX_SRPG) — une autre règle, lue ailleurs.
+	if get_systeme() == GameConstants.SystemeRegles.SRPG:
 		return 0.0
 	if get_systeme() == GameConstants.SystemeRegles.D100:
 		return float(GameConstants.CHARGE_D100_ENCOMBRE)
@@ -143,6 +161,9 @@ static func get_seuil(perso: FicheEntite) -> float:
 static func get_seuil_surcharge(perso: FicheEntite) -> float:
 	if perso == null:
 		return 0.0
+	# Zéro aussi : il n'y a pas de surcharge là où il n'y a pas d'encombrement (voir get_seuil).
+	if get_systeme() == GameConstants.SystemeRegles.SRPG:
+		return 0.0
 	if get_systeme() == GameConstants.SystemeRegles.D100:
 		return float(GameConstants.CHARGE_D100_SURCHARGE)
 	return maxf(0.0, float(perso.get_stat_totale("force")) * GameConstants.CHARGE_D20_SURCHARGE)
@@ -151,6 +172,10 @@ static func get_seuil_surcharge(perso: FicheEntite) -> float:
 ## ⭐ LE RATIO DU SECOND PALIER, vu du premier : les deux seuils de GameConstants suffisent à le dire
 ## (5 / 2,5 = 2.0 en d20 ; 15 / 8 = 1,875 en d100). C'est lui que porte le palier « Surchargé ».
 static func get_ratio_surcharge() -> float:
+	# Aucun second palier en SRPG : le premier n'est jamais franchi, et un rapport sans seuil n'existe pas
+	# (le palier « Surchargé » n'est même pas construit, voir get_paliers).
+	if get_systeme() == GameConstants.SystemeRegles.SRPG:
+		return 0.0
 	if get_systeme() == GameConstants.SystemeRegles.D100:
 		return float(GameConstants.CHARGE_D100_SURCHARGE) / float(GameConstants.CHARGE_D100_ENCOMBRE)
 	return GameConstants.CHARGE_D20_SURCHARGE / GameConstants.CHARGE_D20_ENCOMBRE
@@ -193,6 +218,12 @@ static func get_nom(perso: FicheEntite) -> String:
 static func get_texte(perso: FicheEntite) -> String:
 	if perso == null:
 		return ""
+	if get_systeme() == GameConstants.SystemeRegles.SRPG:
+		# ⭐ LE SRPG DIT « SUR COMBIEN D'OBJETS », PAS « SUR QUEL SEUIL » (voir INVENTAIRE_MAX_SRPG) : c'est
+		# exactement ce que sa fiche écrit, à la même source de chiffres.
+		return "%d / %d objets — %s" % [
+			int(get_charge(perso)), GameConstants.INVENTAIRE_MAX_SRPG, get_nom(perso)
+		]
 	if get_systeme() == GameConstants.SystemeRegles.D100:
 		return "%d / %d objets — %s" % [
 			int(get_charge(perso)), int(get_seuil_surcharge(perso)), get_nom(perso)

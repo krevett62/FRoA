@@ -117,8 +117,14 @@ static func _malus(cible: GameConstants.EffectTarget, valeur: int) -> EffetCapac
 ## ⭐⭐ LA FATIGUE EST-ELLE SEULEMENT GÉRÉE ? Le d100 l'ignore complètement (voir le début de ce
 ## fichier) : c'est LA question que posent tous ceux qui accumulent ou qui affichent — la fiche du
 ## héros, les tableaux du hub, la ligne du donjon, l'ajout de fatigue.
+##
+## ⭐⭐⭐ ET LE SRPG L'IGNORE AUSSI (demande de l'auteur, 21 déc. 2026 : « pas de système de fatigue ni de charge,
+## juste une limite d'objets dans l'inventaire ») : c'est donc le d20, et lui SEUL, qui la gère. Écrit ainsi
+## plutôt que « différent du d100 », pour qu'un système ajouté demain ne l'hérite pas par inadvertance — c'est la
+## leçon de `get_stats_du_systeme`. Ses paliers, eux, ne sont jamais consultés : tout ce qui les lit passe par
+## cette question (voir `rafraichir` et la fiche).
 static func est_geree() -> bool:
-	return GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D100
+	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20
 
 
 ## ⭐⭐ LE RYTHME PROPRE À CE PERSONNAGE : `15 / Constitution`, la VALEUR de la caractéristique — pas

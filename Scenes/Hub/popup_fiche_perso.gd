@@ -722,10 +722,11 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("%s : %d / %d" % [
 			GameConstants.get_nom_reserve_sp(), p.sp_actuels, p.get_sp_max_totale()
 		])
-	# Ce qui touche et ce qui encaisse ne se lit pas de la même façon dans les deux systèmes :
-	# le d20 a une classe d'armure et un bonus d'attaque, le d100 quatre valeurs dérivées
-	# (Att/Mag/Def/Mdf) et AUCUNE classe d'armure.
-	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
+	# ⭐⭐⭐ CE QUI TOUCHE ET CE QUI ENCAISSE, PAR SYSTÈME (21 déc. 2026) : le d20 a une classe d'armure et un bonus
+	# d'attaque ; le d100 — ET LE SRPG, QUI EN DESCEND — a quatre valeurs dérivées (Att/Mag/Def/Mdf) et AUCUNE
+	# classe d'armure. C'est exactement la feuille SRPG demandée par l'auteur : « les 4 valeurs dérivées comme elles
+	# sont écrites déjà pour le d100 ».
+	if not est_le_d20():
 		lignes.append("Att : %d      Mag : %d" % [
 			p.get_stat_totale("attaque"), p.get_stat_totale("magie")
 		])
@@ -770,7 +771,13 @@ func _texte_onglet_caracteristiques() -> String:
 				GameConstants.formater_modificateur(p.get_stat_totale(entree[1])),
 				regles_d20.valeur_defense_de_sauvegarde(p, entree[1]),
 			])
-	lignes.append("Attaques : %d" % p.get_nb_attaques())
+	# ⭐⭐⭐ LE SRPG N'ANNONCE PAS DE NOMBRE D'ATTAQUES (demande de l'auteur, 21 déc. 2026 : « enlever "attaque" ») :
+	# ses coups ne se comptent pas par attaque, ils viennent de l'écart de Speed (voir ReglesStrategiques) — « Attaques :
+	# 1 » n'y dirait donc rien de ce que le combat joue. Les deux autres systèmes la gardent.
+	# ⚠️ « Attaques » (cette ligne-ci, le NOMBRE de coups) et « Attaque : +n » (la ligne du d20, plus haut, ce qui
+	# TOUCHE) sont deux choses différentes : seule la première s'en va.
+	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.SRPG:
+		lignes.append("Attaques : %d" % p.get_nb_attaques())
 	# ⭐ LA FATIGUE N'EST PAS AU PROGRAMME EN d100 : la ligne disparaît entièrement (le système l'ignore
 	# complètement, voir Fatigue). En d20, elle est TOUJOURS là, même à zéro — une ligne qu'on cherche
 	# ne doit pas apparaître et disparaître selon sa valeur.
@@ -806,7 +813,10 @@ func _texte_onglet_caracteristiques() -> String:
 	# des défenses de la personne, pas des résistances par type de dégâts. Elles vivent donc ICI,
 	# juste sous elles — SR/PEN puis DR/ER, comme le moteur les porte (PEN est le pendant OFFENSIF
 	# de SR). Le d100 n'en a pas : sa RM en pourcentage joue ce rôle.
-	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D100:
+	# ⚠️ CE SONT DES DÉFENSES DU d20, ET DE LUI SEUL : le d100 ne les a pas (sa RM en pourcentage joue ce rôle), et
+	# le SRPG, qui en descend, pas davantage — « SR : 0  PEN : 0 » n'y dirait rien. La question est donc « est-ce le
+	# d20 ? », et non « est-ce autre chose que le d100 ? » : les deux se confondaient tant qu'ils n'étaient que deux.
+	if est_le_d20():
 		lignes.append("SR : %d   PEN : %d" % [
 			p.get_stat_totale("sr"), p.get_stat_totale("penetration_sorts")
 		])
@@ -816,9 +826,17 @@ func _texte_onglet_caracteristiques() -> String:
 	# la SURCHARGE (voir Charge.get_texte), le mot dit le palier, et la COULEUR le crie — vert tant qu'on
 	# est léger, orange encombré, rouge surchargé. Le SURVOL détaille les paliers (l'info-bulle ne tient
 	# pas sur une ligne : c'est là que se lisent le seuil d'encombrement, les malus et le rythme de marche).
-	lignes.append("[hint=\"%s\"]Charge : %s[/hint]" % [
-		Charge.get_detail_des_paliers(p), _charge_en_couleur(p)
-	])
+	# ⭐⭐⭐ LA LIGNE DU SRPG S'APPELLE « INVENTAIRE » (demande de l'auteur, 21 déc. 2026 : « renommer charge en
+	# inventaire et mettre une valeur maxi d'inventaire à 6 ») : ce jeu n'a ni fatigue ni charge, seulement une
+	# limite d'objets (GameConstants.INVENTAIRE_MAX_SRPG). La ligne ne dit donc ni palier, ni seuil, ni malus —
+	# seulement ce qu'il porte et ce qu'il peut porter — et sa couleur ne s'allume QUE sur un dépassement, le seul
+	# cas qui demande un geste.
+	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG:
+		lignes.append("Inventaire : %s" % _l_inventaire_en_couleur(p))
+	else:
+		lignes.append("[hint=\"%s\"]Charge : %s[/hint]" % [
+			Charge.get_detail_des_paliers(p), _charge_en_couleur(p)
+		])
 	# ⭐⭐⭐ PLUS D'OR SUR LA FICHE (demande de l'auteur, 8 déc. 2026 : « on peut retirer la mention "Or: 100"
 	# sur les feuilles de personnage »). ⚠️ C'était `GameState.gold` — l'or de la PARTIE, pas celui du
 	# personnage — affiché sur chaque fiche : on croyait lire la bourse de quelqu'un, et c'était celle de
@@ -840,7 +858,7 @@ func _texte_onglet_caracteristiques() -> String:
 ## Les confondre ferait croire qu'une Force de 12 donne +1 aux jets — alors qu'elle les influence par
 ## son seul modificateur.
 ##
-## EN d100 : « 17 (+1) », comme avant — ce système ne dérive pas de modificateur de caractéristique,
+## EN d100 — ET EN SRPG, qui en descend : « 17 (+1) », comme avant — ces systèmes ne dérivent pas de modificateur de caractéristique,
 ## sa valeur EST ce qu'on compare.
 ##
 ## La couleur suit le SIGNE de chaque nombre (vert quand ça ajoute, rouge quand ça retire, rien à
@@ -848,7 +866,7 @@ func _texte_onglet_caracteristiques() -> String:
 ## vert que l'aperçu d'un objet.
 func _valeur_avec_bonus(p: FicheEntite, cle: String) -> String:
 	var bonus := p.get_bonus_de_stat(cle)
-	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
+	if not est_le_d20():
 		return "%d %s" % [
 			p.get_stat_totale(cle),
 			_colorer("(%s)" % GameConstants.formater_modificateur(bonus), bonus),
@@ -879,6 +897,18 @@ func _charge_en_couleur(p: FicheEntite) -> String:
 	elif not palier.effets.is_empty():
 		teinte = COULEUR_ATTENTION
 	return "[color=#%s]%s[/color]" % [teinte.to_html(false), Charge.get_texte(p)]
+
+
+## ⭐⭐⭐ LE SAC DU SRPG, EN UNE LIGNE (voir la ligne d'inventaire de la colonne de gauche) : « 3 / 6 », et rouge
+## au-delà de la limite — c'est le seul cas qui demande un geste. Le compte vient de Charge.get_charge(), LA
+## fonction qui compte les objets dans tous les systèmes : la fiche et la règle ne peuvent donc pas se contredire.
+## ⚠️ Il n'y a pas de paliers ici, et c'est voulu : rien à déplier, donc pas d'info-bulle.
+static func _l_inventaire_en_couleur(p: FicheEntite) -> String:
+	var portes: int = int(Charge.get_charge(p))
+	var texte: String = "%d / %d" % [portes, GameConstants.INVENTAIRE_MAX_SRPG]
+	if portes <= GameConstants.INVENTAIRE_MAX_SRPG:
+		return texte
+	return "[color=#%s]%s[/color]" % [COULEUR_MALUS.to_html(false), texte]
 
 
 ## Colore une valeur et son signe : vert ce qui aide, rouge ce qui nuit, et rien du tout à zéro — c'est
@@ -1507,17 +1537,36 @@ func _ajouter_section_par_type(
 		lignes.append("aucune")
 
 
+## Le SYSTÈME de la partie, et la SEULE question que cette fiche lui pose : « est-ce le d20 ? » (21 déc. 2026).
+##
+## ⭐⭐⭐ LE SRPG SE LIT COMME LE d100, ET LA FICHE N'A DONC RIEN DE PLUS À SAVOIR : ses quatre valeurs dérivées
+## (Att/Mag/Def/Mdf), sa RM en pourcentage, ses sigles (voir GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME) sont
+## ceux du d100 — il en descend. Écrit UNE fois, ici : deux `get_systeme_de_regles() == D100 or … == SRPG` dans la
+## même colonne seraient deux occasions de n'en corriger qu'un.
+static func est_le_d20() -> bool:
+	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20
+
+
 ## Caractéristiques affichées dans la colonne de gauche : [libellé, nom pour get_stat_totale()].
 ## Ce sont celles du SYSTÈME DE LA PARTIE (le d100 n'a ni Sagesse ni Chance, il a Mental et
-## Agilité).
+## Agilité ; le SRPG y ajoute la Chance, mais sa feuille ne la montre pas — voir plus bas).
 ##
 ## ⚠️ Les DÉFENSES n'y sont pas, et c'est volontaire : elles ne se lisent pas comme un nombre nu.
 ## Les sauvegardes du d20 s'écrivent « +3 (13) » et la RM est un POURCENTAGE — la fiche les écrit
 ## donc à leur place, en clair (voir _texte_onglet_caracteristiques).
+##
+## ⭐⭐⭐ LES SIGLES SONT CEUX DU SYSTÈME (demande de l'auteur, 21 déc. 2026) : sa feuille SRPG écrit FOR,
+## DEF, SKL, SPD, MAG, RES là où le d100 écrit FOR, CON, DEX, AGI, INT, MEN — mêmes clés, autre lecture.
+## ⚠️⚠️ LA CHANCE EST ÉCARTÉE EN SRPG, SUR SA LISTE À LUI (FOR, DEF, SKL, SPD, MAG, RES, sans elle). Elle
+## existe pourtant dans ce système et ses règles s'en servent (voir ReglesStrategiques) : c'est donc un
+## affichage à trancher, pas une caractéristique en trop — la retirer du CODE serait une autre affaire.
 static func get_caracteristiques_affichees() -> Array:
 	var lignes: Array = []
-	for cle in GameConstants.get_stats_du_systeme(GameState.get_systeme_de_regles()):
-		lignes.append([GameConstants.get_abrege_stat(cle), cle])
+	var systeme: GameConstants.SystemeRegles = GameState.get_systeme_de_regles()
+	for cle in GameConstants.get_stats_du_systeme(systeme):
+		if systeme == GameConstants.SystemeRegles.SRPG and cle == "chance":
+			continue
+		lignes.append([GameConstants.get_abrege_stat(cle, systeme), cle])
 	return lignes
 
 ## Les trois défenses de sauvegarde du d20 : [abrégé, nom pour get_stat_totale()]. Ce sont des

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Tests/vue_fiche.tscn" id="1_vue"]
+
+[node name="VueFicheSrpg" instance=ExtResource("1_vue")]
+systeme = 2
+personnage = "res://Resources/Characters/Roster_SRPG/Boyd.tres"

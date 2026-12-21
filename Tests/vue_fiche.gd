@@ -26,14 +26,25 @@ const CHEMIN_FICHE := "res://Scenes/Hub/popup_fiche_perso.tscn"
 ## Ouvre l'onglet Status (les résistances par type, les dons, les compétences et leurs sigles) —
 ## un clic injecté n'atteint pas ces boutons-là, donc le harnais appuie sur le bouton lui-même.
 @export var ouvrir_le_status: bool = false
+## ⭐⭐⭐ LE SYSTÈME À MONTRER (21 déc. 2026) : la feuille change de BRANCHE selon le système de la PARTIE
+## (voir PopupFichePerso.est_le_d20) — c'est donc le seul moyen de REGARDER la feuille SRPG sans jouer une
+## partie SRPG. Le d20 par défaut : le harnais montre exactement ce qu'il montrait.
+@export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## ⭐⭐ LE PERSONNAGE À MONTRER, quand on en veut un VRAI : un chemin de ressource, par exemple
+## res://Resources/Characters/Roster_SRPG/Boyd.tres. Vide = le guerrier fabriqué en code, plus bas.
+@export_file("*.tres") var personnage: String = ""
 
 
 func _ready() -> void:
-	# ⭐ LE LIEU D'ABORD : c'est lui qui autorise la bourse d'équipe (l'auberge de Cendregarde).
+	# ⭐⭐⭐ LE SYSTÈME D'ABORD : la feuille, ses sigles et sa ligne de sac le lisent tous — c'est lui qui
+	# décide de la BRANCHE qu'on regarde (voir PopupFichePerso.est_le_d20).
+	GameState.systeme_de_regles = systeme
+
+	# ⭐ LE LIEU ENSUITE : c'est lui qui autorise la bourse d'équipe (l'auberge de Cendregarde).
 	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")
 	GameState.gold = 137
 
-	var perso := _le_guerrier()
+	var perso := _le_personnage()
 	var fiche: PopupFichePerso = (load(CHEMIN_FICHE) as PackedScene).instantiate()
 	add_child(fiche)
 	fiche.ouvrir(perso)
@@ -64,6 +75,22 @@ func _premier_objet_du_sac(fiche: PopupFichePerso) -> Button:
 	if ligne == null or ligne.get_child_count() == 0:
 		return null
 	return ligne.get_child(0) as Button
+
+
+## ⭐⭐⭐ LE PERSONNAGE MONTRÉ : celui qu'on a demandé, ou celui fabriqué en code juste en dessous. Un chemin de
+## ressource permet de regarder une fiche RÉELLE — celle du SRPG, par exemple
+## (res://Resources/Characters/Roster_SRPG/Boyd.tres) : c'est la feuille que l'auteur veut voir, avec sa classe,
+## son XP et ses six caractéristiques.
+## ⚠️ RIEN N'EST ÉCRIT : la fiche est seulement LUE (son palier de charge est recalculé en mémoire, jamais
+## enregistré — le harnais ne sauvegarde aucune partie).
+func _le_personnage() -> FicheEntite:
+	if personnage.is_empty():
+		return _le_guerrier()
+	var chargee: Resource = load(personnage)
+	if chargee is FicheEntite:
+		return chargee as FicheEntite
+	push_warning("Harnais de la fiche : %s n'est pas une fiche de personnage." % personnage)
+	return _le_guerrier()
 
 
 ## Un personnage de niveau 3, de quoi remplir les trois colonnes — et de quoi VOIR les formes

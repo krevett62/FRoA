@@ -122,6 +122,13 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+## ⭐⭐⭐ LA LIMITE D'OBJETS DU SAC EN SRPG (demande de l'auteur, 21 déc. 2026 : « pas de système de fatigue ni de
+## charge, juste une limite d'objets dans l'inventaire », six au maximum). C'est la SEULE règle de sac de ce jeu :
+## le d20 PÈSE, le d100 s'ENCOMBRE au-delà de huit objets (voir CHARGE_D100_ENCOMBRE), le SRPG COMPTE — et ne compte
+## que le sac, un objet équipé en sortant comme en d100 (voir Charge.get_charge). La fiche la lit sous la ligne qui
+## remplace la charge, « Inventaire : 3 / 6 ».
+const INVENTAIRE_MAX_SRPG: int = 6
+
 ## ⭐⭐⭐ LES ÉTIQUETTES DES COMBATTANTS SUR UN DÉCOR DE COMBAT (17 déc. 2026, demande de l'auteur : « changer la
 ## couleur, le blanc se voit plutôt mal »). Un nom se lit sur un décor de pierre, sur une forêt, ou par-dessus le
 ## portrait d'un personnage : il lui faut donc SA couleur ET UN CONTOUR SOMBRE — sans quoi « un texte vert sur du
@@ -3228,6 +3235,25 @@ const ABREVIATIONS_STATS: Dictionary = {
 	"stat_10": "S10"
 }
 
+## ⭐⭐⭐ LES SIGLES, PAR SYSTÈME (demande de l'auteur, 21 déc. 2026) : les mêmes caractéristiques, écrites avec les
+## sigles de son jeu — DEF (« Defense » du classeur, notre Constitution), SKL (« Skill »), SPD (« Speed »), MAG
+## (« Magie »), RES (« Résistance »). Le d100 écrit DEX/CON/AGI/INT/MEN pour ces mêmes clés.
+##
+## ⚠️⚠️ C'EST DE L'AFFICHAGE PUR, comme les noms (voir NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME) : les CLÉS du code ne
+## changent pas — « constitution » reste `constitution` dans les fiches, les formules et les sauvegardes. Seule la
+## LECTURE change, et un système muet (ou -1, « je ne me prononce pas ») garde exactement les sigles d'aujourd'hui.
+const ABREVIATIONS_STATS_PAR_SYSTEME: Dictionary = {
+	SystemeRegles.SRPG: {
+		"force": "FOR",
+		"constitution": "DEF",
+		"agilite": "SPD",
+		"dexterite": "SKL",
+		"intelligence": "MAG",
+		"mental": "RES",
+		"chance": "CHA"
+	},
+}
+
 ## Nom affiché de chaque caractéristique.
 const NOMS_CARACTERISTIQUES: Dictionary = {
 	"force": "Force",
@@ -3295,7 +3321,12 @@ static func get_stats_du_systeme(systeme: SystemeRegles) -> Array[String]:
 ## (le centre d'entraînement, seul chemin du mode ENTRAINEMENT).
 ## `AutorisationMontee` a été SUPPRIMÉE avec cette bascule : elle doublait `ModeMontee`.
 
-static func get_abrege_stat(cle: String) -> String:
+## LE SIGLE D'UNE CARACTÉRISTIQUE pour un système : le sien s'il en déclare un, celui du moteur sinon — un système
+## muet (ou -1, « je ne me prononce pas ») ne change donc RIEN à ce que les écrans affichent aujourd'hui.
+static func get_abrege_stat(cle: String, systeme: int = -1) -> String:
+	var table: Dictionary = ABREVIATIONS_STATS_PAR_SYSTEME.get(systeme, {})
+	if table.has(cle):
+		return str(table[cle])
 	var abrege: String = ABREVIATIONS_STATS.get(cle, cle)
 	return abrege
 
