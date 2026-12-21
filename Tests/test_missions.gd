@@ -173,6 +173,39 @@ func test_la_mission_compte_son_monde() -> void:
 	_fin("la mission compte son monde, camp par camp")
 
 
+## ⭐⭐⭐ LES FORMES QU'UN INSPECTEUR ÉCRIT (21 déc. 2026) : c'est ce que l'auteur rencontrera en écrivant sa première
+## mission à la main — et ce serait un piège SILENCIEUX, un plan qui ne pose personne sans le moindre message.
+##
+## ⚠️⚠️ C'EST UNE DONNÉE D'AUTEUR, PAS UNE RÈGLE : la forme canonique reste `Array[Vector2i]` ; les autres sont des
+## façons d'écrire LA MÊME CHOSE, et elles doivent se lire.
+func test_un_plan_se_lit_quelles_que_soient_ses_formes() -> void:
+	_debut("un plan de mission se lit quelles que soient les formes de l'éditeur")
+
+	# 1. La forme propre : `Array[Vector2i]`, celle que le code écrit et qu'un fichier soigné contient.
+	var propre := { "positions": [Vector2i(1, 2), Vector2i(3, 4)] as Array[Vector2i] }
+	_egal(FicheMission.positions_du_groupe(propre).size(), 2, "un plan de cases se lit")
+
+	# 2. ⭐ LA FORME DE L'INSPECTEUR : un tableau NON TYPÉ, avec des `Vector2` — l'éditeur ne vise pas toujours juste.
+	var de_l_editeur := { "positions": [Vector2(1.0, 2.0), Vector2(3.4, 4.6)] }
+	var points := FicheMission.positions_du_groupe(de_l_editeur)
+	_egal(points.size(), 2, "…et un plan écrit par l'inspecteur se lit AUSSI (des Vector2, tableau non typé)")
+	if points.size() == 2:
+		_egal(points[0], Vector2i(1, 2), "…une coordonnée entière est prise telle quelle")
+		_egal(points[1], Vector2i(3, 5), "…et une coordonnée à virgule devient la case la plus proche")
+
+	# 3. La forme compactée, que produit aussi l'éditeur.
+	var compacte := { "positions": PackedVector2Array([Vector2(5, 6), Vector2(7, 8)]) }
+	_egal(FicheMission.positions_du_groupe(compacte).size(), 2, "…un tableau compacté également")
+
+	# 4. RIEN : le déploiement par zone reprend la main, exactement comme avant.
+	_egal(FicheMission.positions_du_groupe({}).size(), 0, "…et sans plan du tout, la zone décide (comme hier)")
+	_egal(
+		FicheMission.positions_du_groupe({ "positions": [] }).size(), 0,
+		"…un plan VIDE dit « je ne dis rien », il ne dit pas « personne »"
+	)
+	_fin("un plan de mission se lit quelles que soient les formes de l'éditeur")
+
+
 ## ==============================================================================
 ## LA MISSION DANS L'ÉCRAN DU PLATEAU (étape 4)
 ## ==============================================================================

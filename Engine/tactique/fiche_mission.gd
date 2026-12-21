@@ -72,14 +72,38 @@ extends Resource
 ##
 ## ⚠️ Une position d'un autre type que `Vector2i` est IGNORÉE plutôt que de faire tomber la mission : un plan
 ## d'auteur mal recopié ne doit pas empêcher un combat de se jouer.
+##
+## ⚠️⚠️ MAIS ELLE ACCEPTE TOUT CE QUI DÉSIGNE UNE CASE, ET C'EST INDISPENSABLE : un `Dictionary` saisi à la main dans
+## l'inspecteur porte très souvent un `Vector2` (l'éditeur ne propose pas toujours `Vector2i`) ou un tableau compacté
+## — et c'est la différence entre une mission qui se pose et un plan qui ne fait rien SANS LE DIRE. Voir
+## `_les_points_d_un_plan`, qui est la seule à savoir lire les formes.
 static func positions_du_groupe(groupe: Dictionary) -> Array[Vector2i]:
 	var liste: Array[Vector2i] = []
-	var brut: Variant = groupe.get("positions", null)
-	if brut is Array:
-		for emplacement in brut:
-			if emplacement is Vector2i:
-				liste.append(emplacement)
+	for point in _les_points_d_un_plan(groupe.get("positions", null)):
+		liste.append(point)
 	return liste
+
+
+## LES POINTS D'UN PLAN, QUELLE QUE SOIT LA FAÇON DONT ILS ONT ÉTÉ ÉCRITS : un tableau (typé `Array[Vector2i]` ou
+## non), un tableau compacté de cases (`PackedVector2Array`, la forme que l'inspecteur produit), ou rien du tout.
+##
+## ⚠️ UN `Vector2` DEVIENT LA CASE LA PLUS PROCHE (`round`) : un éditeur écrit des coordonnées à virgule quand il ne
+## sait pas viser une case, et une position à virgule n'a aucun sens sur une grille. C'est le seul arrondi de tout le
+## chantier, et il vaut mieux qu'un plan muet.
+static func _les_points_d_un_plan(brut: Variant) -> Array[Vector2i]:
+	var points: Array[Vector2i] = []
+	if brut is PackedVector2Array:
+		for point in brut:
+			points.append(Vector2i((point as Vector2).round()))
+		return points
+	if not (brut is Array):
+		return points
+	for emplacement in brut:
+		if emplacement is Vector2i:
+			points.append(emplacement)
+		elif emplacement is Vector2:
+			points.append(Vector2i((emplacement as Vector2).round()))
+	return points
 
 
 ## La même lecture pour une LISTE de groupes : un plan par groupe, dans l'ordre de la liste.
