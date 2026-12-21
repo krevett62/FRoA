@@ -50,8 +50,15 @@ const DOSSIER_RENCONTRES := "res://Resources/Encounters"
 ## ⭐⭐⭐ LES MISSIONS DE L'AUTEUR (21 déc. 2026) : le dossier où il dépose ses `FicheMission`. Absent ou vide, le
 ## sélecteur n'offre que « — aucune — », et l'arène reste exactement ce qu'elle était.
 const DOSSIER_MISSIONS := "res://Resources/Missions"
-## JUSQU'OÙ L'ARÈNE OFFRE DES EMPLACEMENTS EN MODE STRATÉGIQUE : le jeu n'a plus de plafond, mais un écran a bien une
-## fin — et douze par camp, c'est déjà plus que ce qu'une carte d'essai peut porter de lisible.
+## JUSQU'OÙ L'ARÈNE OFFRE DES EMPLACEMENTS QUAND RIEN NE DIT LE CONTRAIRE : c'est une ÉCHELLE DE CONFORT pour les
+## essais, pas une règle du jeu.
+##
+## ⚠️⚠️ ET ELLE EST UN MINIMUM, PAS UN MAXIMUM (question de l'auteur, 21 déc. 2026 : « pourquoi limiter à 12 maxi ? Une
+## carte peut avoir beaucoup plus d'unités que ça en stratégique, y a-t-il un blocage que je devrais connaître ? »). Il
+## y en avait un, et il n'aurait pas dû : douze est une valeur que J'AI choisie pour cet écran — le moteur, lui, ne la
+## connaît pas —, mais l'arène ne passe au combat que les rangées de son COMPTE, donc une carte de vingt unités par camp
+## se serait fait ROGNER à douze. La règle est maintenant « douze au minimum, et LA CARTE DÉCIDE au-dessus » : voir
+## `_plafond_de_l_arene()`, qui est le seul endroit à interroger.
 const MAX_EMPLACEMENTS_ARENE: int = 12
 ## ⭐⭐⭐ COMBIEN D'EMPLACEMENTS QUAND LA CARTE NE DIT RIEN (21 déc. 2026, règle de l'auteur : « si aucune carte
 ## sélectionnée, on met un défaut de 6/6 emplacements »). C'est le point de départ d'un essai stratégique SANS carte :
@@ -1065,6 +1072,22 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 ## « tactique ou pas », donc elle ne pouvait rien dire du NOMBRE d'unités — or c'est justement ce que le mode
 ## stratégique débloque. Le mode vient maintenant de la CONFIGURATION (décision de l'auteur), et l'arène s'y adapte.
 
+## ⭐⭐⭐ LE PLUS GRAND NOMBRE D'EMPLACEMENTS QUE CETTE ARÈNE ACCEPTE, POUR LES DEUX CAMPS (21 déc. 2026, question de
+## l'auteur : « pourquoi limiter à 12 maxi ? Une carte peut avoir beaucoup plus d'unités que ça en stratégique, y a-t-il
+## un blocage que je devrais connaître ? »).
+##
+## ⚠️⚠️ IL Y EN AVAIT UN, ET C'EST CORRIGÉ : douze était une échelle de confort choisie par moi — le moteur ne la connaît
+## pas (`MAX_EMPLACEMENTS_ARENE` ne vit que dans cet écran) —, mais l'arène ne passe au combat que les rangées de son
+## COMPTE (voir `_joueurs_choisis` / `_rencontre_choisie`) : une carte de vingt unités par camp se serait donc fait
+## ROGNER à douze, alors que le jeu les accepte toutes (mesuré : `DeploiementTactique` ne refuse personne, et une unité
+## de trop se rabat sur sa bande plutôt que de rester à la porte).
+##
+## ⭐ LA RÈGLE EST DONC : DOUZE AU MINIMUM, ET LA CARTE DÉCIDE AU-DESSUS. Une carte qui apporte plus de places lève le
+## plafond d'autant — et c'est le seul endroit qui répond à cette question, pour les compteurs comme pour les clamps.
+func _plafond_de_l_arene() -> int:
+	return maxi(MAX_EMPLACEMENTS_ARENE, maxi(_places_de_la_carte(), _ennemis_de_la_carte()))
+
+
 ## LE PLAFOND D'EMPLACEMENTS DE L'ÉQUIPE POUR CET ESSAI : le mode stratégique lève celui du jeu, les autres le
 ## gardent (voir `GameConstants.PLAFOND_DE_LA_TROUPE`).
 func _plafond_des_joueurs() -> int:
@@ -1155,11 +1178,11 @@ func _appliquer_le_mode() -> void:
 	# partent pas au combat. C'est la promesse d'hier, intacte : c'est `_nb_*` qui fait foi quand on lit les choix.
 	if _spin_joueurs != null:
 		_spin_joueurs.visible = not cache
-		_spin_joueurs.max_value = MAX_EMPLACEMENTS_ARENE
+		_spin_joueurs.max_value = _plafond_de_l_arene()
 		_spin_joueurs.set_value_no_signal(_nb_joueurs)
 	if _spin_monstres != null:
 		_spin_monstres.visible = not cache
-		_spin_monstres.max_value = MAX_EMPLACEMENTS_ARENE
+		_spin_monstres.max_value = _plafond_de_l_arene()
 		_spin_monstres.set_value_no_signal(_nb_monstres)
 	if cache:
 		_nb_joueurs = GameConstants.PLAFOND_DE_LA_TROUPE
@@ -1244,8 +1267,10 @@ func _remplir_l_ecran() -> void:
 	if _nb_monstres <= 0:
 		_nb_monstres = _plafond_des_monstres()
 	# ⚠️ Une mémoire d'une version antérieure peut porter n'importe quoi : le compte reste dans les bornes de l'arène.
-	_nb_joueurs = clampi(_nb_joueurs, 1, MAX_EMPLACEMENTS_ARENE)
-	_nb_monstres = clampi(_nb_monstres, 1, MAX_EMPLACEMENTS_ARENE)
+	# ⭐⭐⭐ ET CES BORNES SUIVENT LA CARTE (21 déc. 2026) : douze au minimum, mais autant que ce qu'elle apporte — sinon
+	# une carte de vingt unités se ferait rogner à douze, ici même (voir `_plafond_de_l_arene`).
+	_nb_joueurs = clampi(_nb_joueurs, 1, _plafond_de_l_arene())
+	_nb_monstres = clampi(_nb_monstres, 1, _plafond_de_l_arene())
 	_construire_interface()
 	# ⭐⭐⭐ ON GARNIT LES LISTES EN SOURDINE (correctif du 21 déc. 2026, mesuré). GARNIR UNE LISTE D'OPTIONS ÉMET
 	# `item_selected` : la première entrée ajoutée à une liste vide sélectionne l'entrée 0, et Godot l'annonce. Or ces
