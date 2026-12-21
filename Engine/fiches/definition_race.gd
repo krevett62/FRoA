@@ -23,6 +23,19 @@ extends Resource
 ##    • VALEUR — le modificateur, un int (peut être négatif).
 ##    • Exemple : `{ "force": 1, "constitution": -1 }`
 @export var modificateurs: Dictionary = {}
+## ⭐⭐⭐ COMBIEN DE CASES CETTE RACE PARCOURT DANS SON TOUR (21 déc. 2026, demande de l'auteur : « ajoute aux
+## définitions de race la variable deplacement_base avec une valeur de 6 par defaut (c'est elle en théorie qui règle le
+## déplacement de l'entité en mode tactique et strategique) »).
+##
+## ⚠️⚠️ C'EST LA **BASE**, ET ELLE EST LUE EN DIRECT (voir `FicheEntite.get_vitesse_cases_totale`) : à elle s'ajoutent
+## le modificateur de la CLASSE (`DefinitionClasse.modificateur_deplacement`), puis ce que les OBJETS et les EFFETS y
+## mettent (`Object.modificateur_deplacement`, et `boost->vitesse_cases` pour un état comme « Hâte »).
+##
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN », comme partout dans ce projet : la fiche retombe alors sur le pas de départ du
+## jeu (`GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT`), et une race qui ne dit rien ne change donc rien. ⚠️ Et une fiche
+## qui déclare sa PROPRE `vitesse_cases` (un monstre, un personnage taillé à la main) parle avant sa race — le
+## spécifique prime sur le général, comme pour les résistances.
+@export var deplacement_base: int = 6
 ## Résistances de base par type de dégâts : { GameConstants.TypeDegats.FEU: 20, ... }.
 ## AU-DELÀ de 100 %, la race SE NOURRIT de l'élément (un élémentaire du feu porte 150 en
 ## Feu : il encaisse la moitié et rend l'autre en PV). Il n'y a pas de champ « absorption » :

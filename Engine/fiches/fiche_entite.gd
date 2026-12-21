@@ -1027,9 +1027,43 @@ func get_pixels_par_seconde() -> float:
 ## c'est ainsi que « Hâte » allonge le pas (demande de l'auteur, 17 déc. 2026).
 ##
 ## ⚠️ ON N'AJOUTE PAS UNE CASE ET DEMIE : le total est un entier de cases, comme le déplacement du plateau.
+##
+## ⭐⭐⭐ TROIS SOURCES, DANS CET ORDRE (21 déc. 2026, demande de l'auteur : « ajoute aux définitions de race la variable
+## deplacement_base […] aux définitions de classe un modificateur_déplacement […] et la même variable aux ficheItem ») :
+##   1. LA BASE — la fiche si elle en déclare une, sinon SA RACE (`DefinitionRace.deplacement_base`, 6 par défaut) ;
+##   2. LE MODIFICATEUR DE SA CLASSE (`DefinitionClasse.modificateur_deplacement`), pour celles qui marchent plus vite
+##      ou plus lentement que les autres ;
+##   3. ET CE QUE LE RESTE Y AJOUTE — les OBJETS et les EFFETS —, par `get_stat_totale("vitesse_cases")` : le bonus
+##      d'un objet entre par `_bonus_d_un_objet`, et un ÉTAT par `boost->vitesse_cases` (« Hâte » allonge le pas).
+##
+## ⚠️ LA RACE ET LA CLASSE SE LISENT EN DIRECT sur leur définition, jamais recopiées sur la fiche : retoucher l'un de
+## ces fichiers profite AUSSI aux personnages déjà créés — c'est la règle des immunités d'une race.
 func get_vitesse_cases_totale() -> int:
-	var base := int(vitesse_cases) if vitesse_cases > 0.0 else GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT
-	return maxi(0, base + get_stat_totale("vitesse_cases"))
+	var base := int(vitesse_cases) if vitesse_cases > 0.0 else _deplacement_de_la_race()
+	return maxi(0, base + _modificateur_de_deplacement_de_la_classe() + get_stat_totale("vitesse_cases"))
+
+
+## ⭐⭐⭐ LA BASE DE DÉPLACEMENT DE SA RACE (`DefinitionRace.deplacement_base`), ou le pas de départ du jeu quand elle n'en
+## dit rien : « 0 » veut dire « je ne dis rien », comme partout dans ce projet, et `CASES_DE_MOUVEMENT_PAR_DEFAUT` reste
+## donc la dernière roue — une fiche SANS race (un monstre bâti à la main) garde le déplacement d'hier.
+##
+## ⚠️ LUE EN DIRECT (voir `_definition_de_race`, qui garde le cache) : une race retouchée profite aussitôt aux
+## personnages déjà créés, et rien n'est recopié à la création.
+func _deplacement_de_la_race() -> int:
+	var def_race := _definition_de_race()
+	if def_race == null or def_race.deplacement_base <= 0:
+		return GameConstants.CASES_DE_MOUVEMENT_PAR_DEFAUT
+	return def_race.deplacement_base
+
+
+## ⭐⭐⭐ LE MODIFICATEUR DE DÉPLACEMENT DE SA CLASSE (`DefinitionClasse.modificateur_deplacement`) : les classes qui
+## marchent plus vite — ou plus lentement — que les autres. C'est surtout utile au SRPG, où le pas décide des portées.
+##
+## ⚠️ LUE EN DIRECT, comme celle de la race : retoucher le fichier de la classe profite aussitôt aux personnages déjà
+## créés. ⚠️ Un personnage dont la classe n'a pas de définition (un monstre) n'en a pas, et rend donc 0.
+func _modificateur_de_deplacement_de_la_classe() -> int:
+	var def_classe := get_definition_classe()
+	return 0 if def_classe == null else def_classe.modificateur_deplacement
 ## Ce qu'un monstre laisse derrière lui : son or, et l'objet qu'il laisse parfois.
 ## L'XP qu'il RAPPORTE est `xp_donnee` — il n'y a pas de doublon ici.
 ##
@@ -2273,6 +2307,11 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 		"statuts_resistance": return item.bonus_statuts_resistance
 		"dissimulation": return item.bonus_dissimulation
 		"penetration_sorts": return item.bonus_penetration_sorts
+		# ⭐⭐⭐ LE DÉPLACEMENT DE L'OBJET (21 déc. 2026, demande de l'auteur : « la même variable aux ficheItem pour leur
+		# bonus (celle là pourra être utile dans tous les systèmes) ») : des bottes, une monture, une armure légère. Il
+		# se lit comme les autres — c'est `get_stat_totale("vitesse_cases")` qui l'additionne, et
+		# `get_vitesse_cases_totale` qui en fait le pas du combattant, au plateau comme dans la fiche.
+		"vitesse_cases": return item.modificateur_deplacement
 		# ⭐⭐ L'INITIATIVE ET LES ONZE COMPÉTENCES (19 déc. 2026) : elles se lisent exactement comme
 		# les caractéristiques, leur champ de fiche étant la base — c'est ce qui fait qu'un objet
 		# gagné en jeu compte TOUT DE SUITE, dans l'ordre du combat comme dans la fouille.

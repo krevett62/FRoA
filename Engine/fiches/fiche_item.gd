@@ -179,6 +179,18 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## le grimoire ou le focaliseur qui rend un sort plus sûr. Un objet des autres modes le laisse à 0 et n'en souffre
 ## pas — aucun autre mode ne le lit.
 @export var bonus_power: int = 0
+## ⭐⭐⭐ LE DÉPLACEMENT QUE CETTE PIÈCE APPORTE, EN CASES — **POUR TOUS LES SYSTÈMES** (21 déc. 2026, demande de
+## l'auteur : « la même variable aux ficheItem pour leur bonus (celle là pourra être utile dans tous les systèmes) »).
+##
+## Des bottes de sept lieues, une monture, une armure légère : c'est le pas du combattant qui change, partout où il se
+## compte — le plateau tactique comme le stratégique.
+##
+## ⚠️⚠️ IL SE LIT COMME UNE CARACTÉRISTIQUE (`FicheEntite._bonus_d_un_objet`, sous le nom « vitesse_cases »), et c'est
+## `FicheEntite.get_vitesse_cases_totale` qui en fait le déplacement total : base de la race + classe + objets + effets.
+## Un objet rangé au sac ne compte donc pas — seul l'équipement parle, comme pour tous les autres bonus.
+##
+## ⚠️ IL PEUT ÊTRE NÉGATIF : une armure lourde ralentit, et c'est une façon de le dire.
+@export var modificateur_deplacement: int = 0
 ## ⭐ LE BONUS AUX JETS D'ATTAQUE DES SORTS (d20) : la baguette, le focaliseur, la main sûre du mage.
 ## Il n'aide QUE les sorts qui demandent un jet de touche — voir FicheCapacite.is_spell_attack et
 ## get_attaque_de_sort — et JAMAIS un coup d'épée, exactement comme `bonus_attaque` n'aide pas les

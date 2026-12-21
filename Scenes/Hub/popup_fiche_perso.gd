@@ -722,6 +722,15 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("%s : %d / %d" % [
 			GameConstants.get_nom_reserve_sp(), p.sp_actuels, p.get_sp_max_totale()
 		])
+	# ⭐⭐⭐ LE DÉPLACEMENT, DANS TOUS LES SYSTÈMES (21 déc. 2026, demande de l'auteur : « afficher le déplacement total
+	# (base + tous les modificateurs: classe + objet + effets actifs) dans la fiche personnage (tous les modes
+	# d20/d100/srpg) ça reste une valeur importante (sauf en mode couloir, mais ça ne coute rien de l'afficher malgré
+	# tout) »).
+	# ⚠️⚠️ IL SE LIT SUR LA FICHE — `get_vitesse_cases_totale` — et JAMAIS recomposé ici : c'est la même porte que le
+	# plateau tactique et stratégique (`ReglesTactiques.points_de_mouvement`), donc ce que la fiche annonce est ce que le
+	# combat jouera. Le mode couloir ne s'en sert pas, et la ligne s'écrit quand même : c'est une caractéristique du
+	# personnage, pas une règle d'un mode.
+	lignes.append("Déplacement : %d cases" % p.get_vitesse_cases_totale())
 	# ⭐⭐⭐ CE QUI TOUCHE ET CE QUI ENCAISSE, PAR SYSTÈME (21 déc. 2026) : le d20 a une classe d'armure et un bonus
 	# d'attaque ; le d100 — ET LE SRPG, QUI EN DESCEND — a quatre valeurs dérivées (Att/Mag/Def/Mdf) et AUCUNE
 	# classe d'armure. C'est exactement la feuille SRPG demandée par l'auteur : « les 4 valeurs dérivées comme elles

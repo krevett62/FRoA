@@ -58,6 +58,21 @@ const NIVEAUX_SORTS: int = 9
 @export var bonus_sauvegarde_contre: int = 0
 @export var types_sauvegarde: Array[String] = []
 
+## --- Déplacement ---
+## ⭐⭐⭐ CE QUE CETTE CLASSE AJOUTE AU PAS DE SES MEMBRES (21 déc. 2026, demande de l'auteur : « aux définitions de
+## classe tu ajoute un modificateur_déplacement (ce sera utile pour certaines classes en mode srpg) »).
+##
+## ⚠️⚠️ IL S'AJOUTE À LA BASE DE LA RACE (`DefinitionRace.deplacement_base`, 6 par défaut) et AVANT ce que les objets et
+## les effets y mettent — la somme est faite à UN seul endroit, `FicheEntite.get_vitesse_cases_totale`, et c'est le seul
+## chiffre que le plateau lit (`ReglesTactiques.points_de_mouvement`).
+##
+## ⚠️ IL PEUT ÊTRE NÉGATIF : une classe lourde, un chevalier en plaques, se déplace moins vite que les autres — et c'est
+## bien là son intérêt en SRPG, où le pas décide des portées et des engagements.
+##
+## ⚠️ LU EN DIRECT sur la définition de la classe, jamais recopié sur la fiche : retoucher ce fichier profite aux
+## personnages déjà créés, comme les immunités d'une race.
+@export var modificateur_deplacement: int = 0
+
 ## --- Magie ---
 ## Comment cette classe paie ses capacités (voir GameConstants.StyleMagie).
 @export var style_magie: GameConstants.StyleMagie = GameConstants.StyleMagie.MANA
