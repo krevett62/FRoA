@@ -198,3 +198,47 @@ func test_le_noeud_se_range_et_rend_son_unite() -> void:
 	_verifier(noeud.unite() == unite, "Le même nœud ne fabrique qu'une fois : deux appels rendent LA même unité")
 	noeud.queue_free()
 	_fin("le nœud se range et rend son unité")
+
+
+## ==============================================================================
+## 6. LE RAMASSEUR (comment une carte livre ses unités au combat)
+## ==============================================================================
+
+## ⭐⭐ L'ORDRE DE L'ARBRE EST L'ORDRE DE LA CARTE : c'est ce que la fonction promet, et ce qu'un déploiement attend.
+func test_le_ramasseur_suit_l_ordre_de_l_arbre() -> void:
+	_debut("le ramasseur suit l'ordre de l'arbre")
+	var def_classe := _une_classe_du_catalogue()
+	if def_classe == null:
+		print("(aucune classe du d100 dans le catalogue — essai ignoré)")
+		return
+	var modele := UniteStrategique.depuis_classe(def_classe, 1)
+
+	# Une « carte » : un conteneur, un décor au milieu, et deux unités — posées DANS CET ORDRE.
+	var carte := Node.new()
+	var premiere := UniteStrategique.new()
+	premiere.modele = modele
+	premiere.niveau = 2
+	var decor := Node2D.new()
+	var seconde := UniteStrategique.new()
+	seconde.modele = modele
+	seconde.niveau = 3
+	carte.add_child(premiere)
+	carte.add_child(decor)
+	carte.add_child(seconde)
+	add_child(carte)
+
+	var unites := UniteStrategique.recueillir(carte)
+	_egal(unites.size(), 2, "Le ramasseur trouve les deux unités, et RIEN du décor")
+	_verifier(unites[0] == premiere.unite(), "La première posée est la première rendue")
+	_verifier(unites[1] == seconde.unite(), "…et la seconde suit")
+	_egal(unites[0].level, 2, "Chacune garde son niveau")
+	_egal(unites[1].level, 3, "…chacune le sien")
+
+	# ⚠️ Et il ne ramasse QUE sous la racine qu'on lui donne : une autre carte ne voit rien de celle-ci.
+	var autre := Node.new()
+	add_child(autre)
+	_egal(UniteStrategique.recueillir(autre).size(), 0, "Une racine sans unité en rend zéro")
+	_egal(UniteStrategique.recueillir(null).size(), 0, "Et une racine absente ne fait pas planter")
+	autre.queue_free()
+	carte.queue_free()
+	_fin("le ramasseur suit l'ordre de l'arbre")

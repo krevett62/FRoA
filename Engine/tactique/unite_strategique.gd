@@ -167,3 +167,59 @@ static func _equiper(unite: FicheEntite, equipement: Array[FicheItem]) -> void:
 	for objet in equipement:
 		if objet != null:
 			unite.equiper_item(objet)
+
+
+## ==============================================================================
+## LE RAMASSEUR — comment une carte livre ses unités au combat
+## ==============================================================================
+
+## ⭐⭐⭐ TOUTES LES UNITÉS POSÉES SOUS `racine`, montées et prêtes à se battre, DANS L'ORDRE DE L'ARBRE.
+##
+## C'est la porte que le chargeur d'un niveau appelle : une ligne, aucune ressource en plus, aucun groupe à tenir à
+## jour. L'ordre de l'arbre est celui de la carte, et c'est exactement ce qu'un déploiement veut (« la première posée
+## est la première placée »).
+##
+## ⚠️ ON PARCOURT L'ARBRE À LA MAIN, et pas par le groupe : `get_nodes_in_group` ne PROMET aucun ordre, alors que le
+## parcours, lui, suit les enfants dans leur ordre — c'est tout ce qui compte ici.
+## ⚠️ Un nœud qui n'est pas une unité est simplement traversé, sans un mot : une carte contient aussi ses décors.
+static func recueillir(racine: Node) -> Array[FicheEntite]:
+	var unites: Array[FicheEntite] = []
+	if racine == null:
+		return unites
+	_ramasser(racine, unites)
+	return unites
+
+
+static func _ramasser(noeud: Node, unites: Array[FicheEntite]) -> void:
+	if noeud is UniteStrategique:
+		var unite: FicheEntite = (noeud as UniteStrategique).unite()
+		if unite != null:
+			unites.append(unite)
+	for enfant in noeud.get_children():
+		_ramasser(enfant, unites)
+
+
+## ⭐⭐⭐ …ET DEPUIS UN FICHIER DE SCÈNE, SANS CARTE À CRÉER (21 déc. 2026, question de l'auteur : « je ne sais pas
+## comment tester en mode debug sans créer de map »).
+##
+## Une unité rangée dans `res://Scenes/Battle/Units/` peut donc entrer sur le plateau sans qu'aucune carte n'existe :
+## on instancie sa scène, on ramasse ce qu'elle porte, et on la libère aussitôt. C'est la même porte que le
+## ramasseur, appliquée à une scène au lieu d'une carte en cours de jeu.
+##
+## ⚠️⚠️ IL FAUT ENTRER LA SCÈNE DANS L'ARBRE pour que ses unités naissent : c'est `_ready` qui les construit (voir
+## plus haut). On la libère ensuite — et c'est sans danger : les fiches rendues sont des RESSOURCES indépendantes, pas
+## des morceaux du nœud.
+static func depuis_une_scene(chemin: String, arbre: SceneTree) -> Array[FicheEntite]:
+	var unites: Array[FicheEntite] = []
+	if arbre == null or chemin.is_empty() or not ResourceLoader.exists(chemin):
+		return unites
+	var scene: PackedScene = load(chemin)
+	if scene == null:
+		return unites
+	var racine := scene.instantiate()
+	if racine == null:
+		return unites
+	arbre.root.add_child(racine)
+	unites = recueillir(racine)
+	racine.queue_free()
+	return unites
