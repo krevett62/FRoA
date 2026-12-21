@@ -274,7 +274,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⭐⭐⭐ LE SEUIL, ET TOUT CE QUI L'ABaisse (17 déc. 2026) : la cachette, ce que l'attaquant porte
 	# (`Statut.avantage_attaque`) et ce que la cible offre à qui la vise (`Statut.avantage_adversaire`) — un
 	# désavantage, lui, le remonte. Un seul total, le même que celui du d20 (voir Discretion.avantage_total).
-	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible, attaquant)
+	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible, attaquant, capacite)
 	resultat.issue = issue.issue
 
 	if resultat.issue == ResultatAttaque.Issue.RATE or resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
@@ -712,8 +712,14 @@ func fuite_reussie(camp_groupe: Array[FicheEntite], camp_ennemis: Array[FicheEnt
 ## besoin (son seuil vient de la capacité, et sa valeur d'attaque est déjà calculée), mais le mode stratégique, lui,
 ## recalcule ses pourcentages À PARTIR DES DEUX FICHES — il lui faut donc les deux camps (voir
 ## ReglesStrategiques._issue_de_touche). Un appelant qui ne le passe pas ne change rien non plus.
+##
+## ⭐⭐⭐ `capacite` AUSSI, ET C'EST LA DERNIÈRE (21 déc. 2026) : le mode stratégique juge un POUVOIR autrement qu'une
+## attaque de base (Magie contre Résistance, au lieu de Skill contre Speed), et c'est la capacité qui le dit — elle
+## porte en plus ses propres bonus de toucher et de critique. Le d100, lui, lit déjà tout cela dans ses paramètres et
+## n'en fait rien.
 func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100, malus_seuil: int = 0,
-		defenseur: FicheEntite = null, attaquant: FicheEntite = null) -> Dictionary:
+		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
+		capacite: FicheCapacite = null) -> Dictionary:
 	# ⭐⭐⭐ LE SEUIL, AVANT TOUT (voir Discretion) : un attaquant qui sort de l'ombre le fait BAISSER, et
 	# c'est ainsi que le d100 connaît l'« avantage » — il touche quand `val >= seuil`, donc un seuil plus
 	# bas est un coup plus facile. La valeur vient de GameConstants, l'appelant dit seulement combien.

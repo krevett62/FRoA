@@ -147,7 +147,25 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## pour ses jets de sauvegarde, ses compétences et son initiative. C'est sa CA qui n'en profite plus,
 ## et c'est la pièce la PLUS restrictive qui l'emporte (voir FicheEntite.get_plafond_de_dexterite).
 @export var max_dexterity_bonus: int = -1
+## ⭐⭐ LE BONUS D'ATTAQUE DE L'OBJET — deux systèmes, deux métiers, et le nom dit la même chose dans les deux :
+##   • **d20** : c'est le bonus « TO HIT » de l'objet, ajouté au dé d'attaque (« +1 épée longue ») ;
+##   • **d100** : c'est un bonus à l'ATTAQUE, donc au calcul des DÉGÂTS — le d100 compare une valeur d'attaque à
+##     une Défense, et l'attaque y est la Force (qui frappe plus fort), pas l'adresse (qui touche).
+## ⚠️ C'est pour ça que le MODE STRATÉGIQUE ne peut pas s'en servir : son toucher se calcule en pourcentage sur la
+## Dextérité, et ce champ y resterait un bonus de dégâts — d'où `bonus_toucher` juste en dessous.
 @export var bonus_attaque: int = 0
+## ⭐⭐⭐ LE BONUS DE TOUCHER, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
+##
+## Il s'ajoute au pourcentage du toucher de ce mode (voir ReglesStrategiques.chances_de_toucher) : les autres modes
+## NE LE LISENT PAS, et le laisser à 0 est donc parfaitement normal pour un objet des modes d'aujourd'hui.
+## ⚠️ Ce n'est PAS `bonus_attaque` : celui-ci touche, celui-là frappe (voir la note au-dessus).
+@export var bonus_toucher: int = 0
+## ⭐⭐⭐ LE BONUS DE CRITIQUE, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
+##
+## Il s'ajoute au pourcentage de critique de ce mode (voir ReglesStrategiques.chances_de_critique). Comme
+## `bonus_toucher`, aucun autre mode ne le lit. ⚠️ Et comme lui, il n'a d'effet que sur un coup qui BLESSE : un
+## pouvoir sans dégâts voit son critique sans influence.
+@export var bonus_critique: int = 0
 ## ⭐ LE BONUS AUX JETS D'ATTAQUE DES SORTS (d20) : la baguette, le focaliseur, la main sûre du mage.
 ## Il n'aide QUE les sorts qui demandent un jet de touche — voir FicheCapacite.is_spell_attack et
 ## get_attaque_de_sort — et JAMAIS un coup d'épée, exactement comme `bonus_attaque` n'aide pas les

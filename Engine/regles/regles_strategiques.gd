@@ -7,20 +7,29 @@ extends ReglesD100
 ## absorptions, les effets, les sauvegardes et les pouvoirs sont identiques au d100, mot pour mot — l'auteur
 ## l'a dit : « le calcul des dégâts est inchangé, tout est identique ». Ce qui change tient en quatre lignes :
 ##
-##   1. ce qui TOUCHE :  70 + (2·Skill + Luck) − (2·Speed + Luck) + bonus d'arme, borné 0..100
-##   2. ce qui CRITIQUE : (0,5·Skill + Luck) − (0,5·Speed + Luck) + bonus d'arme, borné 0..100
+##   1. ce qui TOUCHE :  70 + (2·Skill + Luck) − (2·Speed + Luck) + bonus, borné 0..100
+##   2. ce qui CRITIQUE : (0,5·Skill + Luck) − (0,5·Speed + Luck) + bonus, borné 0..100
 ##   3. les COUPS par attaque : 1 + 0,2·(Speed attaquant − Speed défenseur), arrondi vers le bas, minimum 1
 ##   4. L'ORDRE DU TOUR : pas d'initiative — toutes les unités du joueur, puis toutes celles d'en face
 ##
+## ⭐⭐⭐ ET IL Y A DEUX PROFILS, PARCE QU'UN SORT NE TOUCHE PAS COMME UNE ÉPÉE (21 déc. 2026, demande de l'auteur) :
+##   • L'ATTAQUE DE BASE (l'arme tenue) se juge sur **Skill contre Speed** ;
+##   • UN POUVOIR (un sort, une capacité) se juge sur **Magie contre Résistance**.
+## Les deux profils ont leur variante de critique, et les mots sont ceux de la nomenclature du mode. ⚠️ Le bonus
+## de toucher, lui, ne vient pas de la même poche : l'ARME pour l'attaque de base (`FicheItem.bonus_toucher`), la
+## CAPACITÉ pour un pouvoir (`FicheCapacite.bonus_toucher`).
+##
 ## ⭐⭐ LE VOCABULAIRE (voir GameConstants.NOMS_DE_CARACTERISTIQUE_PAR_MODE) — le mode renomme ce que le d100
 ## appelait autrement, SANS toucher aux clés du code :
-##   • Skill  = `dexterite`  (la Dextérité du moteur)
-##   • Speed  = `agilite`    (l'Agilité)
-##   • Luck   = `chance`     (la Chance du d20, septième caractéristique de ce mode)
+##   • Skill       = `dexterite`      (la Dextérité du moteur)
+##   • Speed       = `agilite`        (l'Agilité)
+##   • Magie       = `intelligence`   (l'Intelligence)
+##   • Résistance  = `mental`         (le Mental)
+##   • Luck        = `chance`         (la Chance du d20, septième caractéristique de ce mode)
 ##
 ## ⚠️⚠️ L'ATTAQUE ET LA DÉFENSE DU d100 (`att`/`def`, soit Force et Constitution) NE SERVENT PLUS À TOUCHER ici :
 ## elles restent les valeurs des DÉGÂTS (inchangées), et c'est TOUT — le d100 les comparait pour toucher, ce mode
-## ne le fait plus. C'est la seule règle du d100 que ce fichier remplace vraiment.
+## ne le fait plus.
 ##
 ## ⚠️ TOUT PASSE PAR `get_stat_totale` (demande de l'auteur) : un objet, un don, un état ou une montée de niveau
 ## qui donne « +2 en Dextérité » compte donc dans le toucher sans que rien n'ait à le savoir.
@@ -30,21 +39,41 @@ const BASE_DE_TOUCHE: int = 70
 ## Ce qu'un point de Vitesse (l'Agilité) change au nombre de coups d'un attaquant plus rapide que sa cible.
 const COUPS_PAR_POINT_DE_VITESSE: float = 0.2
 
+## ⭐⭐⭐ LES DEUX PROFILS DE CARACTÉRISTIQUES (21 déc. 2026, demande de l'auteur) — les clés du code, jamais les
+## mots affichés :
+##   • L'ATTAQUE DE BASE — l'arme tenue — se juge sur Skill contre Speed ;
+##   • UN POUVOIR — un sort, une capacité — se juge sur Magie contre Résistance.
+## ⚠️ L'ordre compte : [0] est la caractéristique de l'ATTAQUANT, [1] celle du DÉFENSEUR.
+const CARACTERISTIQUES_DE_L_ATTAQUE: Array[String] = ["dexterite", "agilite"]
+const CARACTERISTIQUES_D_UN_POUVOIR: Array[String] = ["intelligence", "mental"]
+
 
 ## ==============================================================================
-## LES TROIS CARACTÉRISTIQUES QUI COMPTENT, lues AU TOTAL (base + objets + dons + états)
+## LES CINQ CARACTÉRISTIQUES QUI COMPTENT, lues AU TOTAL (base + objets + dons + états)
 ## ==============================================================================
 
 static func skill(creature: FicheEntite) -> int:
 	if creature == null:
 		return 0
-	return creature.get_stat_totale("dexterite")
+	return creature.get_stat_totale(CARACTERISTIQUES_DE_L_ATTAQUE[0])
 
 
 static func speed(creature: FicheEntite) -> int:
 	if creature == null:
 		return 0
-	return creature.get_stat_totale("agilite")
+	return creature.get_stat_totale(CARACTERISTIQUES_DE_L_ATTAQUE[1])
+
+
+static func magie(creature: FicheEntite) -> int:
+	if creature == null:
+		return 0
+	return creature.get_stat_totale(CARACTERISTIQUES_D_UN_POUVOIR[0])
+
+
+static func resistance(creature: FicheEntite) -> int:
+	if creature == null:
+		return 0
+	return creature.get_stat_totale(CARACTERISTIQUES_D_UN_POUVOIR[1])
 
 
 static func luck(creature: FicheEntite) -> int:
@@ -54,59 +83,77 @@ static func luck(creature: FicheEntite) -> int:
 
 
 ## ==============================================================================
-## 1. TOUCHER, 2. CRITIQUE — les deux pourcentages du même dé
+## 1. TOUCHER, 2. CRITIQUE — deux profils, quatre pourcentages, un seul dé
 ## ==============================================================================
 
-## CE QUI FAIT TOUCHER : `2·Skill + Luck` de l'attaquant.
+## ⚠️ LES FORMULES SONT ÉCRITES TELLES QUELLES, terme à terme, et pas factorisées : c'est le meilleur endroit pour
+## vérifier d'un coup d'œil qu'elles disent bien ce que l'auteur a écrit.
 ##
-## ⚠️ La moitié de la formule vit ici, et l'autre moitié chez la cible (voir evasion) : c'est ainsi que les
-## chiffres restent lisibles dans le journal (« 74 % pour toucher »), et qu'un écran peut montrer les deux
-## termes séparément sans refaire le calcul.
-static func precision_offensive(attaquant: FicheEntite) -> int:
-	return 2 * skill(attaquant) + luck(attaquant)
+## ⚠️ LA DEMI-CARACTÉRISTIQUE DU CRITIQUE EST ARRONDIE VERS LE BAS (`_moitie`), comme le « arrondi à l'inférieur »
+## qu'il a écrit pour le nombre de coups : les formules se lisent donc de la même façon. C'est la seule précision
+## qu'il n'avait pas chiffrée, et elle est ici, à un seul endroit, si elle doit changer.
+
+## L'ATTAQUE DE BASE — Skill contre Speed. `bonus` : ce que l'arme ajoute (voir bonus_de_toucher).
+static func chances_de_toucher(attaquant: FicheEntite, defenseur: FicheEntite, bonus: int = 0) -> int:
+	return clampi(BASE_DE_TOUCHE + 2 * skill(attaquant) + luck(attaquant)
+		- 2 * speed(defenseur) - luck(defenseur) + bonus, 0, 100)
 
 
-## CE QUI FAIT RATER : `2·Speed + Luck` de la cible.
-static func evasion(defenseur: FicheEntite) -> int:
-	return 2 * speed(defenseur) + luck(defenseur)
+static func chances_de_critique(attaquant: FicheEntite, defenseur: FicheEntite, bonus: int = 0) -> int:
+	return clampi(_moitie(skill(attaquant)) + luck(attaquant)
+		- _moitie(speed(defenseur)) - luck(defenseur) + bonus, 0, 100)
 
 
-## LE POURCENTAGE DE TOUCHER — borné entre 0 et 100 (demande de l'auteur).
+## UN POUVOIR — Magie contre Résistance (l'auteur : « pour les pouvoirs, on calculera le hit (%) à partir de
+## 70 + 2·Int + Luck − (Res + Luck) + bonus_toucher du pouvoir »).
 ##
-## `bonus_arme` : ce que l'ARME ajoute au toucher. ⚠️⚠️ IL N'EXISTE PAS ENCORE, ET LA FORMULE EST ÉCRITE POUR LE
-## JOUR OÙ IL EXISTERA : le d100 ne peut pas prêter son « to hit bonus » (il y est un bonus d'ATTAQUE, donc de
-## DÉGÂTS), l'auteur l'a dit — un objet du mode stratégique devra donc porter son propre champ. En attendant, le
-## paramètre vaut 0 et la formule est complète.
-static func chances_de_toucher(attaquant: FicheEntite, defenseur: FicheEntite, bonus_arme: int = 0) -> int:
-	return clampi(BASE_DE_TOUCHE + precision_offensive(attaquant) - evasion(defenseur) + bonus_arme, 0, 100)
+## ⚠️ C'EST LA SEULE DIFFÉRENCE AVEC L'ATTAQUE DE BASE, et elle est dans les noms : le reste — la même base de 70,
+## le même Luck des deux côtés, le même plafond de 100 — est identique.
+static func chances_de_toucher_du_pouvoir(attaquant: FicheEntite, defenseur: FicheEntite, bonus: int = 0) -> int:
+	return clampi(BASE_DE_TOUCHE + 2 * magie(attaquant) + luck(attaquant)
+		- 2 * resistance(defenseur) - luck(defenseur) + bonus, 0, 100)
 
 
-## CE QUI AIDE À CRITIQUER : `0,5·Skill + Luck` de l'attaquant.
-##
-## ⚠️ LA DEMI-CARACTÉRISTIQUE EST ARRONDIE VERS LE BAS (voir _moitie), comme le « arrondi à l'inférieur » que
-## l'auteur a écrit pour le nombre de coups : les deux formules se lisent donc de la même façon. C'est la seule
-## précision qu'il n'avait pas chiffrée, et elle est ici, à un seul endroit, si elle doit changer.
-static func precision_critique(attaquant: FicheEntite) -> int:
-	return _moitie(skill(attaquant)) + luck(attaquant)
-
-
-## CE QUI AIDE À ÉVITER LE CRITIQUE : `0,5·Speed + Luck` de la cible.
-static func esquive_critique(defenseur: FicheEntite) -> int:
-	return _moitie(speed(defenseur)) + luck(defenseur)
-
-
-## LE POURCENTAGE DE CRITIQUE — borné entre 0 et 100, avec le même `bonus_arme` que le toucher (et la même
-## raison de valoir 0 pour l'instant).
-##
-## ⚠️ RIEN NE L'OPPOSE AU TOUCHER ICI : un critique supérieur au toucher le reste (la règle de l'auteur est lue
-## telle quelle — on juge le critique EN PREMIER, donc un coup qui n'aurait pas touché peut critiquer). Une cible
-## d'Agilité minuscule met d'ailleurs le toucher à 100 % : les deux se rejoignent d'eux-mêmes.
-static func chances_de_critique(attaquant: FicheEntite, defenseur: FicheEntite, bonus_arme: int = 0) -> int:
-	return clampi(precision_critique(attaquant) - esquive_critique(defenseur) + bonus_arme, 0, 100)
+static func chances_de_critique_du_pouvoir(attaquant: FicheEntite, defenseur: FicheEntite, bonus: int = 0) -> int:
+	return clampi(_moitie(magie(attaquant)) + luck(attaquant)
+		- _moitie(resistance(defenseur)) - luck(defenseur) + bonus, 0, 100)
 
 
 static func _moitie(valeur: int) -> int:
 	return int(floor(float(valeur) / 2.0))
+
+
+## ==============================================================================
+## LES DEUX CHAMPS DU MODE : ce qui frappe porte son bonus
+## ==============================================================================
+
+## L'ARME TENUE EN MAIN PRINCIPALE (voir GameConstants.SlotType.MAIN_D) — c'est la même main que lit le combat
+## tactique pour les coups d'un monstre. Rend null quand il n'y a rien dans cette main.
+static func arme_de(attaquant: FicheEntite) -> FicheItem:
+	if attaquant == null:
+		return null
+	return attaquant.equipement.get(GameConstants.SlotType.MAIN_D)
+
+
+## LE BONUS DE TOUCHER de ce qui frappe : celui de la CAPACITÉ quand c'est un pouvoir, celui de l'ARME TENUE quand
+## c'est l'attaque de base.
+##
+## ⚠️⚠️ CES DEUX CHAMPS N'EXISTENT QUE POUR CE MODE (`FicheItem.bonus_toucher`, `FicheCapacite.bonus_toucher`) :
+## partout ailleurs ils valent 0, et une arme ou un pouvoir d'aujourd'hui n'a donc rien à changer.
+static func bonus_de_toucher(attaquant: FicheEntite, capacite: FicheCapacite = null) -> int:
+	if capacite != null:
+		return capacite.bonus_toucher
+	var arme := arme_de(attaquant)
+	return arme.bonus_toucher if arme != null else 0
+
+
+## …et le même, pour le CRITIQUE. Voir FicheCapacite.bonus_critique : sur un pouvoir SANS DÉGÂT, ce bonus ne
+## change rien au résultat (le pourcentage est calculé, mais le coup reste une simple touche).
+static func bonus_de_critique(attaquant: FicheEntite, capacite: FicheCapacite = null) -> int:
+	if capacite != null:
+		return capacite.bonus_critique
+	var arme := arme_de(attaquant)
+	return arme.bonus_critique if arme != null else 0
 
 
 ## ==============================================================================
@@ -122,6 +169,7 @@ static func _moitie(valeur: int) -> int:
 ## ⚠️ LE DÉFENSEUR EST NÉCESSAIRE, et c'est une différence avec la table de classe du d100 (où le nombre de coups
 ## ne dépend que de l'attaquant) : ici, contre plus rapide que soi, on frappe MOINS qu'une fois par action — et le
 ## plancher de 1 est donc bien un plancher, pas une évidence.
+## ⚠️ C'est un nombre PAR ACTION (l'auteur l'a confirmé) : il compte les coups d'UNE attaque, pas d'un tour.
 func nombre_de_coups(attaquant: FicheEntite, defenseur: FicheEntite) -> int:
 	var ecart := speed(attaquant) - speed(defenseur)
 	return maxi(1, int(floor(1.0 + COUPS_PAR_POINT_DE_VITESSE * float(ecart))))
@@ -154,18 +202,30 @@ func jet_initiative(_cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 ## ceux du d100 (voir ReglesD100.resoudre_capacite, qui appelle ici), et tout ce qui suit (dégâts, résistances,
 ## absorptions, effets, sauvegardes) reste IDENTIQUE.
 ##
+## ⚠️ LE PROFIL SE CHOISIT ICI : un POUVOIR se juge sur Magie contre Résistance, une attaque de base sur Skill
+## contre Speed (voir CARACTERISTIQUES_*). C'est la CAPACITÉ reçue qui le dit, et non les seuils du classeur — le
+## mode stratégique n'en lit aucun.
 ## ⚠️ CE MODE NE CONNAÎT PAS L'EFFLEUREMENT (le multiplicateur 0,5 du d100, la « touche de justesse ») : les trois
 ## issues de l'auteur sont le critique, la touche et le raté. Un pouvoir qui demandait des demi-dégâts sur
 ## effleurement (`demi_degats_si_effleure`) n'en obtient donc jamais ici — il frappe ou il rate.
 ## ⚠️ ET LE CRITIQUE PEUT TOUJOURS ÊTRE ANNULÉ PAR LA CIBLE (sa résistance au critique, voir
 ## `ReglesCombat.le_critique_est_annule`) : cette règle-là n'appartient pas au mode, elle est celle de la cible.
 func _issue_de_touche(_val: int, _facteur: float, jet: int, params: ParametresD100, _malus_seuil: int = 0,
-		defenseur: FicheEntite = null, attaquant: FicheEntite = null) -> Dictionary:
-	var toucher := chances_de_toucher(attaquant, defenseur)
-	var critique := chances_de_critique(attaquant, defenseur)
+		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
+		capacite: FicheCapacite = null) -> Dictionary:
+	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
+	var critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
+	if capacite != null:
+		toucher = chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
+		critique = chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
+
+	# ⭐⭐⭐ UN POUVOIR SANS DÉGÂT NE CRITIQUE PAS (l'auteur : « pour un pouvoir portant seulement un effet/état sans
+	# dégât, le critique n'aura aucune influence ») : le pourcentage est calculé — l'écran peut l'afficher —, mais un
+	# dé qui tombe dedans reste une simple TOUCHE, parce qu'un critique n'a rien à majorer.
+	var porte_des_degats := params.type_effet == GameConstants.Effect.DAMAGE
 
 	var multiplicateur := 0.0
-	if jet <= critique:
+	if porte_des_degats and jet <= critique:
 		multiplicateur = GameConstants.BASE_CRIT_MULTIPLIER
 	elif jet <= toucher:
 		multiplicateur = 1.0
@@ -187,6 +247,24 @@ func _issue_de_touche(_val: int, _facteur: float, jet: int, params: ParametresD1
 	else:
 		multiplicateur = 0.0
 	return { "issue": issue, "multiplicateur": multiplicateur }
+
+
+## LES DEUX POURCENTAGES D'UN COUP, pour l'écran et le journal (demande de l'auteur : « affiche juste les Hit et
+## Crit % »). Un seul endroit les calcule, donc un écran ne peut pas en montrer d'autres que ceux qui sont jugés.
+##
+## ⚠️ Ils sont calculés MÊME quand ils ne servent à rien (un pouvoir sans dégât, une cible annulant le critique) :
+## c'est ce que le joueur veut lire, et c'est le tirage qui décide, pas l'affichage.
+func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
+		capacite: FicheCapacite = null) -> Dictionary:
+	if capacite != null:
+		return {
+			"toucher": chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
+			"critique": chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
+		}
+	return {
+		"toucher": chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
+		"critique": chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
+	}
 
 
 ## LE SYSTÈME, EN UNE PHRASE (journal, écran de règles).

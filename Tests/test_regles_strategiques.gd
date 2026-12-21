@@ -251,3 +251,113 @@ func test_les_autres_systemes_gardent_tout() -> void:
 	_verifier(strategique.nombre_de_coups(_creature("A"), _creature("B")) >= 1,
 		"Le mode stratégique, lui, donne toujours au moins un coup")
 	_fin("les autres systèmes gardent tout")
+
+
+## ==============================================================================
+## 5. LES POUVOIRS : UN PROFIL À PART (Magie contre Résistance)
+## ==============================================================================
+
+## ⭐⭐⭐ « Pour les pouvoirs, on calculera le hit (%) à partir de 70 + 2·Int + Luck − (Res + Luck) + bonus_toucher du
+## pouvoir. » C'est la même mécanique qu'une attaque, avec deux autres caractéristiques — et c'est la clé du code
+## (`intelligence`, `mental`) qui les nomme, jamais les mots affichés.
+func test_le_profil_des_pouvoirs() -> void:
+	_debut("le profil des pouvoirs")
+	var attaquant := _creature("Mage")
+	var defenseur := _creature("Golem")
+	_egal(ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, defenseur),
+		clampi(ReglesStrategiques.BASE_DE_TOUCHE + 2 * ReglesStrategiques.magie(attaquant)
+			+ ReglesStrategiques.luck(attaquant) - 2 * ReglesStrategiques.resistance(defenseur)
+			- ReglesStrategiques.luck(defenseur), 0, 100),
+		"Un pouvoir touche sur Magie contre Résistance")
+	_egal(ReglesStrategiques.chances_de_critique_du_pouvoir(attaquant, defenseur),
+		clampi(int(floor(float(ReglesStrategiques.magie(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant)
+			- int(floor(float(ReglesStrategiques.resistance(defenseur)) / 2.0))
+			- ReglesStrategiques.luck(defenseur), 0, 100),
+		"…et critique sur la moitié des mêmes, plus la Chance")
+	# Magie EST l'Intelligence et Résistance EST le Mental : même preuve que Skill/Speed/Luck.
+	_egal(ReglesStrategiques.magie(attaquant), attaquant.get_stat_totale("intelligence"),
+		"Magie EST l'Intelligence, lue au total")
+	_egal(ReglesStrategiques.resistance(attaquant), attaquant.get_stat_totale("mental"),
+		"Résistance EST le Mental, lue au total")
+	_fin("le profil des pouvoirs")
+
+
+## ⚠️ « Pour un pouvoir portant seulement un effet/état sans dégât, le critique n'aura aucune influence. » Le
+## pourcentage est calculé, mais un dé qui tombe dedans reste une TOUCHE : il n'y a rien à majorer.
+func test_un_pouvoir_sans_degat_ne_critique_pas() -> void:
+	_debut("un pouvoir sans dégât ne critique pas")
+	var regles := ReglesStrategiques.new()
+	var attaquant := _creature("Mage")
+	var defenseur := _creature("Cible")
+	var toucher := ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, defenseur)
+	var critique := ReglesStrategiques.chances_de_critique_du_pouvoir(attaquant, defenseur)
+
+	# Un type d'effet qui n'est PAS des dégâts, pris dans l'énumération du moteur (donc aucun mot en dur ici).
+	var sans_degats: int = GameConstants.Effect.DAMAGE
+	for cle in GameConstants.Effect.keys():
+		if str(cle) != "DAMAGE":
+			sans_degats = GameConstants.Effect[cle]
+			break
+	_verifier(sans_degats != GameConstants.Effect.DAMAGE, "Un type d'effet sans dégâts existe bien dans le moteur")
+
+	var params := regles.parametres_de(null)
+	params.type_effet = sans_degats
+	if critique >= 1:
+		var resultat: Dictionary = regles._issue_de_touche(0, 1.0, critique, params, 0, defenseur, attaquant, null)
+		_egal(resultat.get("issue"), ResultatAttaque.Issue.TOUCHE,
+			"Un dé dans le critique reste une simple touche quand le pouvoir ne blesse pas")
+	# Et la même chose AVEC des dégâts : là, le critique compte.
+	params.type_effet = GameConstants.Effect.DAMAGE
+	if critique >= 1:
+		var avec: Dictionary = regles._issue_de_touche(0, 1.0, critique, params, 0, defenseur, attaquant, null)
+		_egal(avec.get("issue"), ResultatAttaque.Issue.CRITIQUE,
+			"Avec des dégâts, le même dé est bien un critique")
+	_fin("un pouvoir sans dégât ne critique pas")
+
+
+## ⭐⭐⭐ LES DEUX CHAMPS DU MODE — un objet pour l'attaque de base, une capacité pour un pouvoir. Aucun autre mode
+## ne les lit : c'est pour ça qu'ils peuvent rester à 0 partout ailleurs.
+func test_les_bonus_de_toucher_et_de_critique() -> void:
+	_debut("les bonus de toucher et de critique")
+	var regles := ReglesStrategiques.new()
+	var attaquant := _creature("Combattant")
+	var defenseur := _creature("Cible")
+
+	# L'ARME TENUE : les deux champs de l'objet sont lus, et ils déplacent les pourcentages.
+	var arme := FicheItem.new()
+	arme.bonus_toucher = 7
+	arme.bonus_critique = 3
+	attaquant.equipement[GameConstants.SlotType.MAIN_D] = arme
+	_egal(ReglesStrategiques.bonus_de_toucher(attaquant), 7, "L'arme tenue donne son bonus de toucher")
+	_egal(ReglesStrategiques.bonus_de_critique(attaquant), 3, "…et son bonus de critique")
+	_egal(ReglesStrategiques.chances_de_toucher(attaquant, defenseur, ReglesStrategiques.bonus_de_toucher(attaquant)),
+		ReglesStrategiques.chances_de_toucher(attaquant, defenseur) + 7,
+		"…et les 7 points se retrouvent dans le pourcentage")
+
+	# LE POUVOIR : c'est SA capacité qui porte les siens, pas l'arme.
+	var pouvoir := FicheCapacite.new()
+	pouvoir.bonus_toucher = 11
+	pouvoir.bonus_critique = 4
+	_egal(ReglesStrategiques.bonus_de_toucher(attaquant, pouvoir), 11,
+		"Un pouvoir tient son bonus de SA capacité, pas de l'arme tenue")
+	_egal(ReglesStrategiques.bonus_de_critique(attaquant, pouvoir), 4, "…idem pour le critique")
+
+	# Sans rien en main, rien ne s'ajoute — et rien ne plante.
+	var nu := _creature("Mains nues")
+	_egal(ReglesStrategiques.bonus_de_toucher(nu), 0, "Sans arme, aucun bonus")
+	_egal(ReglesStrategiques.bonus_de_critique(null), 0, "Sans attaquant non plus, et sans erreur")
+
+	# ⭐ LES POURCENTAGES D'UN COUP, pour l'écran : un seul endroit les calcule, bonus de l'arme COMPRIS — c'est ce
+	# que le joueur doit lire, et c'est pour ça que l'essai les compare à la formule avec son bonus, pas sans.
+	var pourcentages := regles.pourcentages_du_coup(attaquant, defenseur)
+	_egal(int(pourcentages.get("toucher", -1)),
+		ReglesStrategiques.chances_de_toucher(attaquant, defenseur, ReglesStrategiques.bonus_de_toucher(attaquant)),
+		"L'écran lit le toucher de l'attaque de base, bonus de l'arme compris")
+	_egal(int(pourcentages.get("critique", -1)),
+		ReglesStrategiques.chances_de_critique(attaquant, defenseur, ReglesStrategiques.bonus_de_critique(attaquant)),
+		"…et son critique, bonus compris lui aussi")
+	var du_pouvoir := regles.pourcentages_du_coup(attaquant, defenseur, pouvoir)
+	_egal(int(du_pouvoir.get("toucher", -1)),
+		ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, defenseur, 11),
+		"…et pour un pouvoir, le profil du pouvoir, bonus compris")
+	_fin("les bonus de toucher et de critique")

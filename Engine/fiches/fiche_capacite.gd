@@ -228,6 +228,19 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## Voir `EffetCapacite.types` pour le vocabulaire (états du catalogue, mots des types de dégâts, mots libres), et
 ## `ReglesCombat.types_de_l_effet` pour ce que le moteur en déduit tout seul.
 @export var types: Array[String] = []
+## ⭐⭐⭐ LE BONUS DE TOUCHER DE CE POUVOIR, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
+##
+## Il s'ajoute au pourcentage du toucher du pouvoir dans ce mode (voir
+## ReglesStrategiques.chances_de_toucher_du_pouvoir). ⚠️ C'est le pendant, pour une capacité, de
+## `FicheItem.bonus_toucher` : un pouvoir ne tient pas son bonus d'une arme, et les deux champs se répondent.
+## Aucun autre mode ne le lit — le d20 lit `is_spell_attack` et `get_attaque_de_sort()`, le d100 ses seuils.
+@export var bonus_toucher: int = 0
+## ⭐⭐⭐ LE BONUS DE CRITIQUE DE CE POUVOIR, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
+##
+## ⚠️ IL N'A D'EFFET QUE SUR UN POUVOIR QUI BLESSE : l'auteur l'a dit — « pour un pouvoir portant seulement un
+## effet/état sans dégât, le critique n'aura aucune influence ». Le pourcentage est calculé quand même (l'écran
+## peut l'afficher), mais le résultat reste une simple touche (voir ReglesStrategiques._issue_de_touche).
+@export var bonus_critique: int = 0
 ## ⭐ LE SORT DEMANDE UN JET D'ATTAQUE (le « Firebolt », un rayon de givre) : il vise alors une
 ## DÉFENSE (`defense_ciblee`, la classe d'armure le plus souvent) comme n'importe quelle arme, et
 ## son bonus d'attaque ne vient PAS de l'arme tenue mais du sort lui-même — voir
