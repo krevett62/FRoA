@@ -100,7 +100,20 @@ static func _lire(carte: Node) -> FicheMission:
 	var equipe := _l_equipe(carte)
 	if equipe != null:
 		mission.unites = _les_unites_de_l_equipe(equipe, decalage, cote)
-		mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
+		# ⭐⭐⭐ LA ZONE PEINTE SOUS L'ÉQUIPE EST LA ZONE DE DÉPLOIEMENT DU JOUEUR (21 déc. 2026 ; défaut signalé par
+		# l'auteur : « je n'ai toujours aucune zone de déploiement qui apparaît sur ma carte »). `ZoneDeDeploiement` dit
+		# elle-même où elle se pose — « dans la carte, sous le nœud « Equipe » » —, et la carte de l'auteur le fait
+		# EXACTEMENT comme ça ; mais cette lecture-ci ne ramassait les zones QUE hors de l'équipe (donc pour le camp
+		# d'en face, voir `_les_cases_des_ennemis`) et retombait ici sur UNE CASE PAR UNITÉ.
+		#
+		# ⚠️⚠️ CE QUI ÉTAIT MESURÉ : trois cases pour trois héros, toutes occupées par eux — la zone de déploiement se
+		# cachait donc sous les sprites, et rien ne pouvait plus bouger. Ce n'était pas une règle de plateau qui
+		# manquait : c'est la ZONE PEINTE qui n'arrivait jamais jusqu'à la mission.
+		mission.cases_de_la_troupe = _la_zone_de_l_equipe(equipe, decalage, cote)
+		if mission.cases_de_la_troupe.is_empty():
+			# ⚠️ LE REPLI D'HIER GARDE SA PLACE, ET SA RAISON AUSSI : une carte sans zone peinte se joue comme avant —
+			# la PRÉ-DISPOSITION, « selon le positionnement des nodes unite1, unite2, etc. », une case par unité.
+			mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
 	_ramasser_les_ennemis(carte, equipe, decalage, cote, mission.ennemis)
 	# ⭐⭐⭐ ET LA ZONE DU CAMP D'EN FACE (21 déc. 2026, demande de l'auteur : « il faut du coup rajouter une zone ennemie
 	# comme on a fait pour la zone équipe ») : le pendant de `cases_de_la_troupe`, lu par la même règle que les ennemis.
@@ -143,6 +156,35 @@ static func _les_places_de_la_troupe(equipe: EquipeDeNiveau, decalage: Vector2i,
 	for slot in equipe.slots():
 		places.append(_la_case_de(slot, decalage, cote))
 	return places
+
+
+## ⭐⭐⭐ LES CASES DE LA ZONE DE DÉPLOIEMENT DU JOUEUR (21 déc. 2026) : les `ZoneDeDeploiement` posées SOUS le nœud
+## « Equipe » — la place que leur propre classe leur donne, et le pendant exact de la zone du camp d'en face (voir
+## `_les_cases_des_ennemis`).
+##
+## ⚠️⚠️ LE CAMPEMENT DÉCIDE ICI AUSSI, ET C'EST LA MÊME RÈGLE QUE PARTOUT : sous l'équipe, c'est le joueur ; ailleurs,
+## c'est l'adversaire. Une zone se lit donc par sa PLACE DANS L'ARBRE, jamais par son nom — l'auteur appelle ses nœuds
+## comme il veut (« Zone de déploiement » chez lui, « ZoneDeDeploiement » d'en face, et c'est le même script).
+##
+## ⚠️ PLUSIEURS ZONES SE SUIVENT, DANS L'ORDRE DE L'ARBRE : on les additionne, comme pour le camp d'en face. Et une
+## équipe qui n'en peint aucune rend une liste vide — c'est `_lire` qui décide alors du repli.
+static func _la_zone_de_l_equipe(equipe: EquipeDeNiveau, decalage: Vector2i, cote: Vector2i) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	_ramasser_les_zones_de_l_equipe(equipe, decalage, cote, cases)
+	return cases
+
+
+## ⚠️⚠️ ON DESCEND SEULEMENT DANS L'ÉQUIPE — le contraire de `_ramasser_les_zones` —, ET ON S'ARRÊTE SUR UNE ZONE :
+## ses enfants sont son dessin, jamais une autre zone (même règle que pour une unité, voir `_ramasser_les_ennemis`).
+static func _ramasser_les_zones_de_l_equipe(noeud: Node, decalage: Vector2i, cote: Vector2i,
+		cases: Array[Vector2i]) -> void:
+	if noeud is ZoneDeDeploiement:
+		var coin := _la_case_de(noeud as Node2D, decalage, cote)
+		for case in (noeud as ZoneDeDeploiement).cases_depuis(coin):
+			cases.append(case)
+		return
+	for enfant in noeud.get_children():
+		_ramasser_les_zones_de_l_equipe(enfant, decalage, cote, cases)
 
 
 ## LES UNITÉS QUE L'ÉQUIPE DE LA CARTE PRÊTE : celles de ses slots qui portent un modèle, une par place. Un slot vide
