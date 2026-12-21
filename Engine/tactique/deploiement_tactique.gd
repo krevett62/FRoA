@@ -147,17 +147,31 @@ static func poser_aux_points(
 ## `bande` est la zone de repli : 0 est celle de la troupe du joueur, et un camp d'en face prend la bande de sa
 ## distance (voir `bandes`). Rend les créatures restées dehors — qui doivent être ZÉRO sur un plateau qui a de la
 ## place, et qu'un combat doit ANNONCER plutôt que de les cacher.
+##
+## ⭐⭐⭐ `zone` : les cases de la ZONE DESSINÉE par la mission pour ce camp, s'il y en a une (21 déc. 2026, demande de
+## l'auteur : « mode stratégique : […] déploiement par zones (il faut du coup rajouter une zone ennemie comme on a fait
+## pour la zone équipe) »). Vide, on retombe sur la bande — la règle d'hier, intacte.
 static func placer_un_camp(
 	plateau: PlateauTactique,
 	membres: Array[FicheEntite],
 	points: Array[Vector2i],
 	camp: int,
 	bande: int = 0,
-	graine: int = 0
+	graine: int = 0,
+	zone: Array[Vector2i] = []
 ) -> Array[FicheEntite]:
 	var restes := poser_aux_points(plateau, membres, points, camp)
 	if restes.is_empty():
 		return restes
+	# ⭐⭐⭐ LA ZONE DE LA MISSION AVANT LA BANDE (21 déc. 2026) : quand la carte DESSINE la zone de ce camp, c'est elle
+	# qui recueille ceux qui n'ont pas pu prendre leur case peinte — la i-ème créature restante sur la i-ème case de la
+	# zone, dans l'ordre de lecture. ⚠️ C'est le MÊME enchaînement que pour les points : une case impossible (mur, déjà
+	# prise) laisse la créature suivante à sa propre case, et une zone PLEINE renvoie à la bande — personne ne reste
+	# jamais à la porte.
+	if not zone.is_empty():
+		restes = poser_aux_points(plateau, restes, zone, camp)
+		if restes.is_empty():
+			return restes
 	# ⚠️ Le hasard du repli suit la MÊME convention que `placer` : graine 0 = au hasard, une graine = reproductible.
 	var hasard := RandomNumberGenerator.new()
 	if graine == 0:
@@ -165,10 +179,12 @@ static func placer_un_camp(
 	else:
 		hasard.seed = graine
 	var bandes_du_plateau := bandes(plateau)
-	var zone: Vector2i = bandes_du_plateau[clampi(bande, 0, bandes_du_plateau.size() - 1)]
+	# ⚠️ ELLE S'APPELLE « BANDE DE REPLI » ET NON « ZONE » (21 déc. 2026) : depuis que `placer_un_camp` reçoit AUSSI les
+	# cases d'une zone dessinée, deux choses différentes portaient le même mot — et le compilateur l'a dit.
+	var bande_du_repli: Vector2i = bandes_du_plateau[clampi(bande, 0, bandes_du_plateau.size() - 1)]
 	var encore_dehors: Array[FicheEntite] = []
 	for membre in restes:
-		if not _poser_dans(plateau, membre, zone, camp, hasard):
+		if not _poser_dans(plateau, membre, bande_du_repli, camp, hasard):
 			encore_dehors.append(membre)
 	return encore_dehors
 

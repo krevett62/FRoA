@@ -520,9 +520,12 @@ func _deployer_les_deux_camps() -> Array[FicheEntite]:
 			plans_des_ennemis[i] if i < plans_des_ennemis.size() else [] as Array[Vector2i]
 		)
 		# ⚠️ La BANDE suit la distance du groupe, exactement comme le déploiement par zone (voir `placer`).
+		# ⭐⭐⭐ ET LA ZONE ENNEMIE DE LA CARTE PASSE AVANT ELLE (21 déc. 2026, demande de l'auteur) : quand la carte
+		# dessine une zone pour le camp d'en face, c'est elle qui recueille les créatures sans case peinte ; la bande ne
+		# sert plus que si la zone est pleine. Une mission qui n'en dessine aucune joue exactement comme hier.
 		restes.append_array(DeploiementTactique.placer_un_camp(
 			plateau, groupes[i].membres, points, GameConstants.CampTactique.ENNEMIS,
-			groupes[i].distance, graine_du_deploiement
+			groupes[i].distance, graine_du_deploiement, mission.cases_des_ennemis
 		))
 	return restes
 

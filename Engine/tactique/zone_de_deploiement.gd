@@ -64,6 +64,20 @@ func taille_de_case() -> Vector2i:
 	return TAILLE_DE_CASE_PAR_DEFAUT
 
 
+## ⭐⭐⭐ LES MÊMES CASES, QUAND ON CONNAÎT DÉJÀ LE COIN DE LA ZONE SUR LE PLATEAU (21 déc. 2026) : c'est la porte du
+## PONT CARTE → MISSION, qui lit une carte HORS DE L'ARBRE — et une zone hors de l'arbre n'a pas de position globale.
+##
+## ⚠️⚠️ IL N'Y A QU'UNE DÉFINITION DU RECTANGLE, ET C'EST CELLE-CI QUI LA PORTE AUSSI : `cases()` n'est que « je lis mon
+## coin, puis je demande le rectangle ». Une zone qu'on déplace et une zone qu'on lit depuis le disque prennent donc
+## exactement les mêmes cases, et l'ordre de lecture (de haut en bas, de gauche à droite) est le même partout.
+func cases_depuis(coin: Vector2i) -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []
+	for y in range(taille_en_cases.y):
+		for x in range(taille_en_cases.x):
+			liste.append(coin + Vector2i(x, y))
+	return liste
+
+
 ## LE DESSIN : une case, un carré — c'est la grille du jeu, et rien d'autre.
 func _draw() -> void:
 	var cote := Vector2(taille_de_case())

@@ -87,6 +87,21 @@ extends Resource
 @export var origine_de_la_carte: Vector2i = Vector2i.ZERO
 
 
+## ⭐⭐⭐ OÙ LE CAMP D'EN FACE SE DÉPLOIE, QUAND LA CARTE DESSINE SA ZONE (21 déc. 2026, demande de l'auteur : « mode
+## stratégique : […] déploiement par zones (il faut du coup rajouter une zone ennemie comme on a fait pour la zone
+## équipe) »).
+##
+## ⚠️⚠️ C'EST LE PENDANT EXACT DE `cases_de_la_troupe`, POUR L'AUTRE CAMP : la zone du joueur dit où SES unités se
+## posent ; celle-ci dit où les créatures d'en face commencent. Elle est lue sur la carte par la même règle que tout le
+## reste — LA RÈGLE EST LE CAMPEMENT : une zone posée SOUS l'équipe est au joueur, une zone posée AILLEURS est à
+## l'adversaire (voir `CarteStrategique`). L'auteur range donc ses nœuds comme il veut, sans aucun nom à respecter.
+##
+## ⚠️ VIDE VEUT DIRE « JE NE DIS RIEN » : chaque groupe repart alors dans sa BANDE — la règle d'hier, intacte, et celle
+## du mode tactique. Fournie, elle recueille les créatures qui n'ont pas pu prendre leur case peinte, dans l'ordre de
+## lecture, et la bande ne sert plus que si elle est pleine (`DeploiementTactique.placer_un_camp`).
+@export var cases_des_ennemis: Array[Vector2i] = []
+
+
 ## ==============================================================================
 ## CE QUE LE MOTEUR LIT D'UNE MISSION
 ## ==============================================================================

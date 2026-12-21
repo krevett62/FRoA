@@ -102,6 +102,9 @@ static func _lire(carte: Node) -> FicheMission:
 		mission.unites = _les_unites_de_l_equipe(equipe, decalage, cote)
 		mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
 	_ramasser_les_ennemis(carte, equipe, decalage, cote, mission.ennemis)
+	# ⭐⭐⭐ ET LA ZONE DU CAMP D'EN FACE (21 déc. 2026, demande de l'auteur : « il faut du coup rajouter une zone ennemie
+	# comme on a fait pour la zone équipe ») : le pendant de `cases_de_la_troupe`, lu par la même règle que les ennemis.
+	mission.cases_des_ennemis = _les_cases_des_ennemis(carte, equipe, decalage, cote)
 	# ⭐⭐⭐ ET LE DÉCALAGE PART AVEC LA MISSION (21 déc. 2026) : l'écran de combat en a besoin pour peindre les tuiles
 	# au bon endroit — tout ce que cette fonction ramène à l'origine du plateau doit pouvoir l'être aussi à l'écran.
 	mission.origine_de_la_carte = decalage
@@ -201,6 +204,41 @@ static func _ramasser_les_ennemis(noeud: Node, equipe: EquipeDeNiveau, decalage:
 		return
 	for enfant in noeud.get_children():
 		_ramasser_les_ennemis(enfant, equipe, decalage, cote, ennemis)
+
+
+## ⭐⭐⭐ LES CASES DE LA ZONE ENNEMIE (21 déc. 2026) : la ou les « Zone de déploiement » posées AILLEURS que sous
+## l'équipe — le pendant exact de `cases_de_la_troupe`, pour le camp d'en face.
+##
+## ⚠️⚠️ MÊME RÈGLE QUE POUR LES ENNEMIS EUX-MÊMES, ET C'EST VOLU : le campement décide (voir `_ramasser_les_ennemis`).
+## Ce qui est sous l'équipe est au joueur ; une zone posée ailleurs est à l'adversaire. Aucun nom de nœud n'est donc
+## cherché — l'auteur appelle ses nœuds comme il veut et range sa zone où il la voit.
+##
+## ⚠️⚠️ ET LE RECTANGLE SE CALCULE SANS `global_position` : cette lecture se fait HORS DE L'ARBRE (la carte est
+## instanciée, lue, libérée), où une position globale n'existe pas. On compose donc la position à la main, comme pour
+## chaque unité (`_la_case_de`), puis on demande le rectangle à la zone elle-même (`cases_depuis`).
+##
+## ⚠️ PLUSIEURS ZONES SE SUIVENT, DANS L'ORDRE DE L'ARBRE : on les additionne plutôt que d'en choisir une — l'auteur
+## pose ses cases là où il les voit, exactement comme les unités.
+static func _les_cases_des_ennemis(noeud: Node, equipe: EquipeDeNiveau, decalage: Vector2i,
+		cote: Vector2i) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	_ramasser_les_zones(noeud, equipe, decalage, cote, cases)
+	return cases
+
+
+static func _ramasser_les_zones(noeud: Node, equipe: EquipeDeNiveau, decalage: Vector2i, cote: Vector2i,
+		cases: Array[Vector2i]) -> void:
+	# ⚠️ On ne descend pas dans l'équipe : tout ce qu'elle contient est au joueur (voir `_ramasser_les_ennemis`).
+	if noeud == equipe:
+		return
+	if noeud is ZoneDeDeploiement:
+		var coin := _la_case_de(noeud as Node2D, decalage, cote)
+		for case in (noeud as ZoneDeDeploiement).cases_depuis(coin):
+			cases.append(case)
+		# ⚠️ Et on ne descend pas DANS une zone : ses enfants sont son dessin, jamais une autre zone.
+		return
+	for enfant in noeud.get_children():
+		_ramasser_les_zones(enfant, equipe, decalage, cote, cases)
 
 
 ## ==============================================================================

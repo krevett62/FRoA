@@ -99,6 +99,11 @@ func test_une_carte_dessinee_dans_un_coin_est_ramenee_a_l_origine() -> void:
 		_verifier(not str(entree.get("chemin", "")).is_empty(),
 			"…et elle dit d'où vient sa fiche (c'est ce que l'arène met dans ses listes)")
 
+	# ⭐⭐⭐ LA ZONE DU CAMP D'EN FACE, RAMENÉE ELLE AUSSI (21 déc. 2026) : la carte porte DEUX zones de déploiement,
+	# la même case pour toutes les deux — une sous l'équipe, une sous les ennemis. Une seule doit sortir ici, et c'est
+	# la règle du CAMPEMENT qui le dit : sous l'équipe c'est le joueur, ailleurs c'est d'en face.
+	_egal(mission.cases_des_ennemis, _des_cases([Vector2i(1, 0)]),
+		"Seule la zone posée HORS de l'équipe est une zone ennemie, ramenée à l'origine")
 	_fin("une carte dessinée dans un coin est ramenée à l'origine")
 
 
@@ -241,10 +246,27 @@ func _une_carte_de_montage(coin: Vector2i, avec_equipe: bool = true) -> PackedSc
 			slot.name = "Unite%d" % (i + 1)
 			slot.position = Vector2(coin + Vector2i(i, 0)) * Vector2(16, 16) + Vector2(8, 8)
 			equipe.add_child(slot)
+		# ⭐⭐⭐ UNE ZONE SOUS L'ÉQUIPE EST AU JOUEUR, ET ELLE NE DOIT PAS COMPTER COMME ZONE ENNEMIE (21 déc. 2026) :
+		# c'est le témoin de l'essai, et il est posé exprès sur la MÊME case que la zone d'en face (voir plus bas) —
+		# si la règle du campement se trompait, les cases ennemies se retrouveraient avec cette case en plus.
+		var zone_du_joueur := ZoneDeDeploiement.new()
+		zone_du_joueur.name = "Zone de déploiement"
+		zone_du_joueur.taille_en_cases = Vector2i(1, 1)
+		zone_du_joueur.position = Vector2(coin) * Vector2(16, 16)
+		equipe.add_child(zone_du_joueur)
 		racine.add_child(equipe)
 
 	var ennemis := Node2D.new()
 	ennemis.name = "Ennemis"
+	# ⭐⭐⭐ LA ZONE DU CAMP D'EN FACE (21 déc. 2026, demande de l'auteur : « il faut du coup rajouter une zone ennemie
+	# comme on a fait pour la zone équipe ») : la MÊME classe, posée AILLEURS que sous l'équipe — c'est tout ce qui la
+	# distingue, et c'est la règle du campement (voir `CarteStrategique`). ⚠️ Son coin, comme celui d'une zone de
+	# l'éditeur, se pose sur une COIN de case : c'est ce que `cases()` lit.
+	var zone_des_ennemis := ZoneDeDeploiement.new()
+	zone_des_ennemis.name = "Zone de déploiement ennemie"
+	zone_des_ennemis.taille_en_cases = Vector2i(1, 1)
+	zone_des_ennemis.position = Vector2(coin + Vector2i(1, 0)) * Vector2(16, 16)
+	ennemis.add_child(zone_des_ennemis)
 	var ennemi := UniteStrategique.new()
 	ennemi.name = "Ennemi1"
 	# ⚠️ UN ENNEMI A BESOIN D'UN MODÈLE : une unité sans modèle ne donne RIEN (c'est la règle du pont, et l'essai l'a

@@ -146,6 +146,45 @@ func test_un_plan_partiel_rend_les_creatures_de_trop() -> void:
 	_fin("un plan plus court que le groupe rend les créatures de trop")
 
 
+## ⭐⭐⭐ LA ZONE DESSINÉE PAR LA MISSION RECUEILLE AVANT LA BANDE (21 déc. 2026, demande de l'auteur : « mode
+## stratégique : […] déploiement par zones (il faut du coup rajouter une zone ennemie comme on a fait pour la zone
+## équipe) »).
+##
+## ⚠️⚠️ CE QU'IL FAUT PROUVER, ET RIEN DE PLUS : une créature qui n'a PAS pu prendre sa case peinte se pose dans les
+## cases de la zone — et pas dans la bande de sa distance —, et une zone PLEINE rend la main à la bande au lieu de
+## laisser quelqu'un à la porte.
+func test_la_zone_de_la_mission_recueille_avant_la_bande() -> void:
+	_debut("la zone d'une mission recueille avant la bande, et une zone pleine rend la main à la bande")
+	var plateau := _arene()
+
+	# Une zone de deux cases, à l'autre bout du plateau que la bande 0 : ce qui s'y pose ne peut pas y être par hasard.
+	var cases_de_la_zone: Array[Vector2i] = [
+		Vector2i(plateau.largeur - 3, 3),
+		Vector2i(plateau.largeur - 3, 4),
+	]
+	var creatures: Array[FicheEntite] = [_creature("Un"), _creature("Deux")]
+	var plans_impossibles: Array[Vector2i] = [Vector2i(-5, -5), Vector2i(-5, -6)]
+	var dehors := DeploiementTactique.placer_un_camp(
+		plateau, creatures, plans_impossibles, GameConstants.CampTactique.ENNEMIS, 0, GRAINE,
+		cases_de_la_zone
+	)
+	_egal(dehors.size(), 0, "les deux créatures se posent dans la zone, aucun reste")
+	for i in range(cases_de_la_zone.size()):
+		_egal(plateau.origine_de(creatures[i]), cases_de_la_zone[i],
+			"la créature %d se tient sur la case %d de la zone" % [i + 1, i + 1])
+
+	# ⭐ ET UNE ZONE PLEINE REND LA MAIN À LA BANDE : la troisième n'a plus de case, elle part dans sa bande.
+	var troisieme := _creature("Trois")
+	var trop: Array[FicheEntite] = [troisieme]
+	var impossibles: Array[Vector2i] = [Vector2i(-5, -5)]
+	var restes := DeploiementTactique.placer_un_camp(
+		plateau, trop, impossibles, GameConstants.CampTactique.ENNEMIS, 0, GRAINE, cases_de_la_zone
+	)
+	_egal(restes.size(), 0, "la créature de trop est posée quand même, personne ne reste dehors")
+	_egal(_bande_de(plateau, troisieme), 0, "…dans la bande demandée, parce que la zone est pleine")
+	_fin("la zone d'une mission recueille avant la bande, et une zone pleine rend la main à la bande")
+
+
 ## La bande où se tient une créature (son origine).
 func _bande_de(plateau: PlateauTactique, creature: FicheEntite) -> int:
 	return _bande_de_colonne(plateau, plateau.origine_de(creature).x)
