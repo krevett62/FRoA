@@ -14,9 +14,27 @@ extends Node
 ## Pour l'ouvrir : scène `res://Tests/sonde_mission.tscn` (F6), ou `run_scene` dessus.
 
 func _ready() -> void:
+	GameState.equipe_active = _la_partie_de_la_sonde()
 	GameState.mission_en_cours = _la_mission_de_la_sonde()
 	GameState.rencontre_en_cours = [] as Array[Dictionary]
 	add_child(load("res://Scenes/Battle/Tactical/combat_tactical.tscn").instantiate())
+
+
+## ⚠️⚠️ LA PARTIE PRÊTE SES HÉROS, ET C'EST LE CAS LE PLUS COURANT D'UNE VRAIE MISSION : la troupe occupe la zone
+## de la troupe (comme toujours), et les unités de la mission prennent leurs cases NOMMÉES. Les deux camps cohabitent
+## sur le même plateau sans se disputer une case — la troupe est posée d'abord, puis les unités prennent leurs
+## points, et celles qui n'auraient plus leur case se rabattent sur leur propre zone.
+##
+## ⚠️ Ces trois créatures sont fabriquées par la sonde, jamais lues d'une sauvegarde : la sonde ne touche à aucune
+## partie de l'auteur et n'écrit rien.
+func _la_partie_de_la_sonde() -> PartyData:
+	var partie := PartyData.new()
+	partie.membres = [
+		_une_fiche("Chevalier"),
+		_une_fiche("Prêtresse"),
+		_une_fiche("Voleur"),
+	] as Array[FicheEntite]
+	return partie
 
 
 ## UNE MISSION DE DÉMONSTRATION, MONTÉE À LA MAIN : six unités du joueur (quatre miliciens sur des cases nommées,
