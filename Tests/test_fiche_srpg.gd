@@ -99,6 +99,11 @@ func _un_heros() -> FicheEntite:
 	arme.emplacement = GameConstants.SlotType.MAIN_D
 	arme.poids = 3.0
 	arme.bonus_toucher = 5
+	# ⭐⭐⭐ L'ARME PORTE AUSSI SON CRITIQUE ET SA PRÉCISION MAGIQUE (21 déc. 2026, demande de l'auteur : « on ajoute
+	# la valeur bonus_toucher ou bonus_critique de l'arme aux calculs PRE/CRT, il nous faudra ces variables pour
+	# bonus_power sur les items »). Les trois sont donc exercés d'un coup, et la fiche doit les compter.
+	arme.bonus_critique = 1
+	arme.bonus_power = 3
 	perso.equiper_item(arme)
 	return perso
 
@@ -282,14 +287,16 @@ func test_les_six_valeurs_de_combat() -> void:
 		2 * ReglesStrategiques.speed(attaquant) + ReglesStrategiques.luck(attaquant),
 		"ESQ = 2·SPD + LCK")
 	_egal(ReglesStrategiques.critique(attaquant),
-		int(floor(float(ReglesStrategiques.skill(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant),
-		"CRT = 0,5·SKL + LCK (demi arrondie vers le bas)")
+		int(floor(float(ReglesStrategiques.skill(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant)
+			+ ReglesStrategiques.bonus_de_critique(attaquant),
+		"CRT = 0,5·SKL + LCK + le critique de l'arme (demi arrondie vers le bas)")
 	_egal(ReglesStrategiques.evitement(attaquant),
 		int(floor(float(ReglesStrategiques.speed(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant),
 		"EVI = 0,5·SPD + LCK")
 	_egal(ReglesStrategiques.puissance_magique(attaquant),
-		2 * ReglesStrategiques.magie(attaquant) + ReglesStrategiques.luck(attaquant),
-		"PWR = 2·MAG + LCK")
+		2 * ReglesStrategiques.magie(attaquant) + ReglesStrategiques.luck(attaquant)
+			+ ReglesStrategiques.bonus_de_puissance(attaquant),
+		"PWR = 2·MAG + LCK + la précision magique de l'arme")
 	_egal(ReglesStrategiques.reflet_magique(attaquant),
 		2 * ReglesStrategiques.resistance(attaquant) + ReglesStrategiques.luck(attaquant),
 		"RFL = 2·RES + LCK")
@@ -302,17 +309,21 @@ func test_les_six_valeurs_de_combat() -> void:
 		clampi(ReglesStrategiques.BASE_DE_TOUCHE + ReglesStrategiques.precision(attaquant)
 			- ReglesStrategiques.esquive(cible), 0, 100),
 		"PRE − ESQ recompose le toucher de l'arme")
-	_egal(ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, cible, 0),
+	_egal(ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, cible,
+			ReglesStrategiques.bonus_de_puissance(attaquant)),
 		clampi(ReglesStrategiques.BASE_DE_TOUCHE + ReglesStrategiques.puissance_magique(attaquant)
 			- ReglesStrategiques.reflet_magique(cible), 0, 100),
 		"PWR − RFL recompose le toucher d'un pouvoir")
-	_egal(ReglesStrategiques.chances_de_critique(attaquant, cible, 0),
+	_egal(ReglesStrategiques.chances_de_critique(attaquant, cible,
+			ReglesStrategiques.bonus_de_critique(attaquant)),
 		clampi(ReglesStrategiques.critique(attaquant) - ReglesStrategiques.evitement(cible), 0, 100),
 		"CRT − EVI recompose le critique")
 
 	# ⚠️ ET LES CHIFFRES NE SONT PAS TOUS NULS, SANS QUOI LES TROIS ÉGALITÉS CI-DESSUS SERAIENT VIDES : le héros
 	# porte une arme à bonus de toucher, justement pour que la part « + arme » de PRE soit exercée.
 	_verifier(ReglesStrategiques.bonus_de_toucher(attaquant) > 0, "Le héros tient une arme qui touche mieux")
+	_verifier(ReglesStrategiques.bonus_de_critique(attaquant) > 0, "…qui critique mieux…")
+	_verifier(ReglesStrategiques.bonus_de_puissance(attaquant) > 0, "…et qui aide aussi ses sorts")
 	_verifier(ReglesStrategiques.precision(attaquant) > ReglesStrategiques.esquive(cible) - 1,
 		"PRE et ESQ valent quelque chose : %d et %d" % [
 			ReglesStrategiques.precision(attaquant), ReglesStrategiques.esquive(cible)

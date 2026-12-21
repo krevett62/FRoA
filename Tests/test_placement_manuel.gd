@@ -161,10 +161,17 @@ func _clic(ecran: Variant, ou: Vector2i) -> void:
 ## ==============================================================================
 
 func test_sans_mission_le_placement_n_existe_pas() -> void:
-	_debut("Sans mission, le placement n'existe pas : le combat commence comme avant")
+	_debut("Hors mode à zones, le placement n'existe pas : le combat commence comme avant")
+
+	# ⚠️⚠️ HORS MODE À ZONES : c'est le MODE qui décide (voir _deploiement_en_zone), et le jeu d'aujourd'hui
+	# (classique ou tactique) ne doit rien voir changer — pas de phase, pas de bouton.
+	if not _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE):
+		echecs.append("Aucune configuration active : impossible de poser le mode tactique")
+		_fin("Hors mode à zones, le placement n'existe pas : le combat commence comme avant")
+		return
 
 	var ecran: Variant = _une_partie(false)
-	_verifier(not ecran.placement_en_cours, "Aucun placement ne s'ouvre sans mission")
+	_verifier(not ecran.placement_en_cours, "Aucun placement ne s'ouvre hors mode à zones")
 	if ecran.bouton_commencer != null:
 		_verifier(not ecran.bouton_commencer.visible, "…et son bouton reste caché")
 	_verifier(not ecran.ordre.is_empty(), "Le combat a bien commencé (tout le monde est dans l'ordre)")
@@ -172,7 +179,48 @@ func test_sans_mission_le_placement_n_existe_pas() -> void:
 	# ⚠️ ET LA MAIN EST OUVERTE, comme hier : le premier tour n'attend pas qu'on ait cliqué quoi que ce soit.
 	_verifier(ecran.unite_ouverte or ecran.en_attente_du_choix, "Le tour est ouvert, comme avant")
 	_lacher(ecran)
-	_fin("Sans mission, le placement n'existe pas : le combat commence comme avant")
+	_rendre_le_mode()
+	_fin("Hors mode à zones, le placement n'existe pas : le combat commence comme avant")
+
+
+## ==============================================================================
+## 1bis. SANS MISSION, LA ZONE EST LA BANDE DE LA TROUPE
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT QUE L'AUTEUR A VU (21 déc. 2026 : « aucune zone bleue n'apparaît en début de combat ») : son projet
+## n'a AUCUNE FicheMission, et mes premières batailles exigeaient donc une mission pour ouvrir la phase. C'est le MODE
+## qui doit décider — comme pour la zone du camp d'en face —, et une bataille SRPG sans mission se déploie dans la
+## BANDE de la troupe, celle que le jeu lui donnait déjà.
+func test_sans_mission_la_zone_est_la_bande_de_la_troupe() -> void:
+	_debut("Sans mission, le placement s'ouvre sur la bande de déploiement de la troupe")
+
+	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):
+		echecs.append("Aucune configuration active : impossible de poser le mode stratégique")
+		_fin("Sans mission, le placement s'ouvre sur la bande de déploiement de la troupe")
+		return
+
+	var ecran: Variant = _une_partie(false)
+	_verifier(ecran.placement_en_cours, "Le placement s'ouvre SANS mission, en mode à zones")
+	_verifier(not ecran.positions_atteignables.is_empty(), "…avec des cases bleues à montrer")
+
+	# ⚠️ ET CES CASES SONT CELLES DE LA PREMIÈRE BANDE : on la lit sur la règle du déploiement, jamais recopiée.
+	var bandes := DeploiementTactique.bandes(ecran.plateau)
+	_verifier(not bandes.is_empty(), "Le plateau a bien une bande de troupe")
+	if not bandes.is_empty():
+		var bande: Vector2i = bandes[0]
+		for case_visee: Vector2i in ecran.positions_atteignables:
+			_verifier(
+				case_visee.x >= bande.x and case_visee.x <= bande.y,
+				"La case %s est dans la bande de la troupe (colonnes %d à %d)" % [
+					str(case_visee), bande.x, bande.y
+				]
+			)
+	if ecran.bouton_commencer != null:
+		_verifier(ecran.bouton_commencer.visible, "Le bouton « Commencer le combat » est là")
+
+	_lacher(ecran)
+	_rendre_le_mode()
+	_fin("Sans mission, le placement s'ouvre sur la bande de déploiement de la troupe")
 
 
 ## ==============================================================================
@@ -314,8 +362,10 @@ func test_commencer_le_combat_rend_la_main_au_tour() -> void:
 		ecran.bouton_commencer.pressed.emit()
 
 	_verifier(not ecran.placement_en_cours, "Le placement est refermé")
+	# ⚠️⚠️ ON NE DEMANDE PAS QUE LA LISTE SOIT VIDE, ET C'EST VOULU : le premier tour ordinaire ouvre sa PROPRE zone
+	# de déplacement (voir `_montrer_ce_qu_il_peut_faire`), qui peut donc être remplie au moment où l'on regarde. Ce
+	# qui compte est que la phase soit finie — et que ses cases à elle ne soient plus armées.
 	_verifier(not ecran.deplacement_arme, "Les cases bleues du placement sont éteintes")
-	_verifier(ecran.positions_atteignables.is_empty(), "…et vidées")
 	# ⭐⭐⭐ LA MAIN REVIENT AU TOUR ORDINAIRE, ET C'EST LUI QUI DÉCIDE : dans un mode sans initiative, il demande au
 	# joueur quelle unité agit (voir _commencer_le_tour) — donc soit la main est ouverte, soit la question est posée.
 	_verifier(

@@ -141,10 +141,25 @@ static func arme_de(attaquant: FicheEntite) -> FicheItem:
 ## ⚠️⚠️ CES DEUX CHAMPS N'EXISTENT QUE POUR CE MODE (`FicheItem.bonus_toucher`, `FicheCapacite.bonus_toucher`) :
 ## partout ailleurs ils valent 0, et une arme ou un pouvoir d'aujourd'hui n'a donc rien à changer.
 static func bonus_de_toucher(attaquant: FicheEntite, capacite: FicheCapacite = null) -> int:
+	# ⭐⭐⭐ UN POUVOIR PORTE SON PROPRE BONUS, PLUS CELUI DE L'OBJET TENU (21 déc. 2026, demande de l'auteur : « il
+	# nous faudra ces variables pour bonus_power, la précision côté magie, sur les items »). Le bâton aide le sort,
+	# et le sort garde sa propre précision : les deux s'additionnent, comme bonus_attaque et bonus_toucher le font
+	# déjà pour une épée. ⚠️ La FICHE, elle, ne peut montrer que la part de l'objet (voir puissance_magique) : le
+	# bonus d'un pouvoir dépend du pouvoir, qu'elle ne connaît pas.
 	if capacite != null:
-		return capacite.bonus_toucher
+		return capacite.bonus_toucher + bonus_de_puissance(attaquant)
 	var arme := arme_de(attaquant)
 	return arme.bonus_toucher if arme != null else 0
+
+
+## ⭐⭐⭐ LE BONUS DE PRÉCISION MAGIQUE DE L'OBJET TENU (21 déc. 2026, demande de l'auteur) : le pendant magique de
+## bonus_de_toucher, et la part que la fiche affiche dans sa ligne PWR (voir puissance_magique).
+##
+## ⚠️ MÊME SOURCE QUE LES DEUX AUTRES (voir arme_de) : l'objet de la MAIN PRINCIPALE. C'est là que se tient ce qui
+## aide à lancer — le bâton, le grimoire, le focaliseur —, exactement comme c'est là que se tient l'arme qui frappe.
+static func bonus_de_puissance(attaquant: FicheEntite) -> int:
+	var arme := arme_de(attaquant)
+	return arme.bonus_power if arme != null else 0
 
 
 ## …et le même, pour le CRITIQUE. Voir FicheCapacite.bonus_critique : sur un pouvoir SANS DÉGÂT, ce bonus ne
@@ -292,13 +307,16 @@ func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 ## ⚠️⚠️ CE SONT LES DEUX MOITIÉS DES DEUX FORMULES DE TOUCHE, MISES À PLAT (mots de l'auteur) :
 ##
 ##     toucher (l'arme)    = 70 + PRE − ESQ + bonus de l'arme
-##     toucher (un pouvoir)= 70 + PWR − RFL + bonus du pouvoir
-##     critique (l'arme)   = 0,5·SKL + LCK − (0,5·SPD + LCK) + bonus, soit CRT − EVI
+##     toucher (un pouvoir)= 70 + PWR − RFL + bonus du pouvoir ET de l'objet tenu
+##     critique (l'arme)   = 0,5·SKL + LCK − (0,5·SPD + LCK) + bonus de l'arme, soit CRT − EVI
 ##
 ## ⭐⭐⭐ LA BASE DE 70 N'EST PAS DANS PRE, ET C'EST VOULU : elle appartient au JEU (BASE_DE_TOUCHE), pas au
 ## personnage — une fiche qui l'ajouterait annoncerait 70 + 2·SKL + LCK à un héros qui n'a encore rien fait.
-## ⚠️ ET LE BONUS DE L'ARME EST DANS PRE (l'auteur : « 2xSKL + LCK + arme ») : c'est le seul endroit où la fiche
-## peut le montrer, puisque le bonus d'un POUVOIR dépend du pouvoir, que la fiche ne connaît pas.
+## ⚠️ ET LE BONUS DE L'ARME EST DANS PRE **ET DANS CRT** (l'auteur : « 2xSKL + LCK + arme », et « on ajoute la
+## valeur bonus_toucher ou bonus_critique de l'arme ») : c'est le seul endroit où la fiche peut les montrer, puisque
+## le bonus d'un POUVOIR dépend du pouvoir, qu'elle ne connaît pas.
+## ⭐⭐⭐ PWR SUIT LA MÊME RÈGLE DEPUIS LE 21 DÉC. 2026 : elle ajoute le BONUS DE PRÉCISION MAGIQUE de l'objet tenu
+## (`FicheItem.bonus_power`), le pendant magique de bonus_toucher.
 ##
 ## ⚠️ TOUT PASSE PAR `get_stat_totale` (voir skill/speed/magie/resistance/luck) : un objet, un état ou une montée
 ## de niveau comptent donc dans ces six chiffres sans que rien n'ait à le savoir.
@@ -313,11 +331,11 @@ static func esquive(creature: FicheEntite) -> int:
 	return 2 * speed(creature) + luck(creature)
 
 
-## CRT — le critique : ce que l'attaquant apporte à ses chances de coup critique.
+## CRT — le critique : ce que l'attaquant apporte à ses chances de coup critique, ARME TENUE COMPRISE.
 ## ⚠️ LA DEMI-CARACTÉRISTIQUE EST ARRONDIE VERS LE BAS, comme dans chances_de_critique (voir `_moitie`) : les
 ## deux lisent le même chiffre, sans quoi la fiche annoncerait un point de plus que le dé.
 static func critique(creature: FicheEntite) -> int:
-	return _moitie(skill(creature)) + luck(creature)
+	return _moitie(skill(creature)) + luck(creature) + bonus_de_critique(creature)
 
 
 ## EVI — l'évitement : ce que la cible RETIRE au critique de l'adversaire.
@@ -325,9 +343,9 @@ static func evitement(creature: FicheEntite) -> int:
 	return _moitie(speed(creature)) + luck(creature)
 
 
-## PWR — la touche en magie : ce qu'un POUVOIR de l'attaquant apporte au toucher.
+## PWR — la touche en magie : ce qu'un POUVOIR de l'attaquant apporte au toucher, OBJET TENU COMPRIS.
 static func puissance_magique(creature: FicheEntite) -> int:
-	return 2 * magie(creature) + luck(creature)
+	return 2 * magie(creature) + luck(creature) + bonus_de_puissance(creature)
 
 
 ## RFL — l'esquive en magie : ce que la cible RETIRE au toucher d'un pouvoir.

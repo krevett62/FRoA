@@ -1641,14 +1641,23 @@ func _reprendre_le_corps(combattant: FicheEntite) -> void:
 ## Ce que l'écran dit au joueur pendant le placement — UNE PHRASE, DEUX ENDROITS (l'ouverture, et chaque fois que la
 ## zone se repose) : deux textes différents pour le même moment se liraient comme deux règles différentes.
 const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. « Commencer le combat » lance la bataille."
+## La taille du mot « Déploiement », tout en haut de l'écran pendant la phase (voir `_ouvrir_le_placement`).
+const TAILLE_DU_MOT_DEPLOIEMENT: int = 36
 
 
 ## OUVRE LE PLACEMENT, QUAND IL A LIEU. Rend vrai si la bataille attend le joueur — c'est alors à lui de dire quand
 ## elle commence (voir `_on_commencer_le_combat`).
 func _ouvrir_le_placement() -> bool:
-	if mission == null or not _deploiement_en_zone():
+	# ⚠️⚠️ LA MISSION N'EST PLUS OBLIGATOIRE (corrigé le 21 déc. 2026, défaut signalé par l'auteur : « aucune zone
+	# bleue n'apparaît en début de combat » — son projet n'a AUCUNE FicheMission dans Resources/Missions, donc mes
+	# premières batailles n'ouvraient jamais la phase). ⭐ C'EST LE MODE QUI DÉCIDE, exactement comme pour la zone du
+	# camp d'en face : « ce qui dépend du plateau, c'est le mode de déploiement, en zone plutôt qu'en bandes ».
+	# Sans mission, la zone du joueur est sa BANDE de déploiement — celle que le jeu lui donne déjà.
+	if not _deploiement_en_zone():
 		return false
-	if not mission.la_troupe_participe or equipe.is_empty():
+	if mission != null and not mission.la_troupe_participe:
+		return false
+	if equipe.is_empty():
 		return false
 
 	placement_en_cours = true
@@ -1660,7 +1669,13 @@ func _ouvrir_le_placement() -> bool:
 	unite_ouverte = false
 	en_attente_du_choix = false
 	label_tour.text = "Placement"
-	label_ordre.text = ""
+	# ⭐⭐⭐ « DÉPLOIEMENT », EN ROUGE ET EN GRAND, TOUT EN HAUT (demande de l'auteur, 21 déc. 2026) : la barre
+	# d'initiative est libre pendant cette phase — personne n'a d'ordre à annoncer — et c'est la seule ligne de cet
+	# écran qui se lise d'un bout à l'autre du plateau. ⚠️ Le rouge est celui de la palette du projet
+	# (DescriptionObjet.COULEUR_MALUS), jamais une teinte choisie ici.
+	label_ordre.text = "[center][color=#%s][font_size=%d][b]Déploiement[/b][/font_size][/color][/center]" % [
+		DescriptionObjet.COULEUR_MALUS.to_html(false), TAILLE_DU_MOT_DEPLOIEMENT
+	]
 	label_aide.text = AIDE_DU_PLACEMENT
 	_dire("Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat ».")
 	_rafraichir_les_cellules_du_placement()
@@ -1679,6 +1694,9 @@ func _on_commencer_le_combat() -> void:
 	positions_atteignables = {}
 	cibles_possibles = []
 	unite_active = null
+	# ⚠️ LE MOT « DÉPLOIEMENT » S'EFFACE AVEC LA PHASE (voir `_ouvrir_le_placement`) : la barre du haut reprend sa
+	# place, et c'est `_commencer_le_tour` qui y écrira l'ordre du tour — ou rien, s'il demande au joueur de choisir.
+	label_ordre.text = ""
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
 	_dire("Le combat commence.")

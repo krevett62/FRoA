@@ -168,6 +168,17 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## `bonus_toucher`, aucun autre mode ne le lit. ⚠️ Et comme lui, il n'a d'effet que sur un coup qui BLESSE : un
 ## pouvoir sans dégâts voit son critique sans influence.
 @export var bonus_critique: int = 0
+## ⭐⭐⭐ LE BONUS DE PRÉCISION MAGIQUE, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (demande de l'auteur,
+## 21 déc. 2026 : « il nous faudra ces variables pour bonus_power, la précision côté magie, sur les items »).
+##
+## C'est le pendant magique de `bonus_toucher` : il s'ajoute à la touche d'un POUVOIR (voir
+## ReglesStrategiques.chances_de_toucher_du_pouvoir), et il compte donc pour un sort, jamais pour un coup d'épée.
+## La fiche de personnage le montre dans sa ligne PWR (la puissance magique, dont il fait partie).
+##
+## ⚠️ IL APPARTIENT À L'OBJET TENU EN MAIN PRINCIPALE, comme `bonus_toucher` et `bonus_critique` : c'est le bâton,
+## le grimoire ou le focaliseur qui rend un sort plus sûr. Un objet des autres modes le laisse à 0 et n'en souffre
+## pas — aucun autre mode ne le lit.
+@export var bonus_power: int = 0
 ## ⭐ LE BONUS AUX JETS D'ATTAQUE DES SORTS (d20) : la baguette, le focaliseur, la main sûre du mage.
 ## Il n'aide QUE les sorts qui demandent un jet de touche — voir FicheCapacite.is_spell_attack et
 ## get_attaque_de_sort — et JAMAIS un coup d'épée, exactement comme `bonus_attaque` n'aide pas les

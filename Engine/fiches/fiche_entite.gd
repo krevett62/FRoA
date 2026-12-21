@@ -2672,12 +2672,19 @@ func get_stat_totale(nom_stat: String) -> int:
 			else:
 				total = BASE_DE_LA_CA + get_modificateur_dexterite_pour_la_ca()
 		"attaque":
-			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
-				# Le classeur écrit « Att 13 = For 6 + B-Att 7 » : le bonus de la fiche s'ajoute à
-				# sa source. En d20, la table de la classe EST la valeur (il n'y a rien à ajouter).
-				total = get_stat_totale("force") + bonus_attaque
-			else:
+			# ⚠️⚠️ LE SRPG SE LIT COMME LE d100 (défaut signalé par l'auteur, 21 déc. 2026 : « dans la feuille la
+			# dérivée attaque ne compte que l'arme on dirait » — sa fiche annonçait « Att : 2 », soit le SEUL bonus
+			# de sa hache, sans sa Force de 9). Le SRPG descend du d100 (« le socle d100 ») : sa source est donc la
+			# Force, et c'est la branche du d20 qui l'en privait.
+			# ⚠️ SEUL LE d20 GARDE L'AUTRE LECTURE : là, la table de la classe EST la valeur (il n'y a rien à
+			# ajouter). L'inversion est volontaire — un système ajouté demain doit descendre du même socle, pas
+			# hériter du d20 par accident.
+			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
 				total = bonus_attaque
+			else:
+				# Le classeur écrit « Att 13 = For 6 + B-Att 7 » : le bonus de la fiche s'ajoute à
+				# sa source.
+				total = get_stat_totale("force") + bonus_attaque
 		"magie": total = get_stat_totale("intelligence") + bonus_magie
 		"defense": total = get_stat_totale("constitution") + bonus_classe_armure
 		"mdf": total = get_stat_totale("mental") + bonus_mdf
