@@ -453,6 +453,10 @@ func difficulte_de_parchemin() -> int:
 ## Le pourcentage de chance que l'objet CASSE à cet usage précis (100 = à chaque fois).
 @export var power_break_chance_on_use: Array[int] = []
 
+## Variables implémentées pour plus tard (pas d'utilisation pour le moment)
+@export var durabilite_actuelle: float = 0.0
+@export var durabilite_max: float = 0.0
+@export var indestructible: bool = true
 
 ## ==============================================================================
 ## TEMPS RÉEL (préparation d'un mode temps réel, 12 déc. 2026)
