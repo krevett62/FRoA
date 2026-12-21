@@ -2164,7 +2164,24 @@ func _un_allie_a_qui_passer_la_main(position_ecran: Vector2) -> bool:
 	if not (vise is FicheEntite):
 		return false
 	var candidat := vise as FicheEntite
-	if candidat == unite_active or not candidat.est_vivant():
+	# ⭐⭐⭐ CLIQUER L'UNITÉ PROPOSÉE, C'EST L'ACCEPTER (21 déc. 2026 — retour de l'auteur : « par défaut le curseur
+	# sélectionne mon premier personnage au début d'un tour, si je clique dessus tout reste grisé, je suis obligé de
+	# sélectionner un autre personnage puis de le resélectionner […] s'il n'y avait qu'un seul personnage de mon côté je
+	# serais bloqué aussi en début de tour »).
+	#
+	# ⚠️⚠️ ET C'ÉTAIT PLUS QU'UN DÉTAIL : le début d'un tour PRÉ-DÉSIGNE la première unité qui peut agir (l'écran le dit
+	# — « À vous : quelle unité agit ? » —, et le curseur la montre). Refuser ce clic-là obligeait à désigner quelqu'un
+	# d'autre puis à revenir dessus, et avec UNE SEULE unité dans son camp, la question n'aurait JAMAIS pu recevoir de
+	# réponse : un blocage à chaque tour, pour une partie parfaitement légitime.
+	#
+	# ⭐ CE N'EST PAS UNE EXCEPTION À LA RÈGLE, C'EST SON CAS LE PLUS SIMPLE : accepter l'unité que l'écran propose fait
+	# exactement ce qu'une désignation fait (`_choisir_l_unite_qui_agit`, qui la prend sans broncher — son rang est bien
+	# celui du tour), et le reste de la porte continue de refuser tout ce qui doit l'être : les morts, l'autre camp, et
+	# un allié dont le tour est déjà passé.
+	if candidat == unite_active:
+		# ⚠️ Uniquement quand l'écran ATTEND une désignation : ailleurs, un clic sur l'actif n'a rien à désigner.
+		return en_attente_du_choix
+	if not candidat.est_vivant():
 		return false
 	if not _est_commande_par_le_joueur(candidat):
 		return false
@@ -2337,26 +2354,14 @@ func _on_fin_de_tour() -> void:
 	# ⚠️ C'est `unite_ouverte` qui répond, et NON la fenêtre de choix : une fois l'unité désignée, la fenêtre reste
 	# ouverte pour laisser changer d'avis, et « Fin du tour » doit évidemment marcher à ce moment-là.
 	if not unite_ouverte:
-		# ⚠️⚠️ TRACE TEMPORAIRE (21 déc. 2026) — À RETIRER UNE FOIS LE DÉFAUT TROUVÉ. Le bouton a trois refus
-		# silencieux, et l'auteur ne peut pas nous dire lequel le touche : chacun s'annonce donc dans le journal, et
-		# c'est le journal de SA partie qui tranchera, pas une théorie.
-		_dire("TRACE — Fin du tour refusée : aucun tour n'est ouvert (unite_ouverte = faux).")
 		return
 	# ⚠️ « FIN DU TOUR » N'APPARTIENT QU'À QUI COMMANDE (21 déc. 2026) : un allié invoqué joué par l'IA n'a pas de
 	# bouton, et l'IA rend la main d'elle-même — c'est `_est_commande_par_le_joueur` qui répond, comme pour la main.
 	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
-		_dire("TRACE — Fin du tour refusée : la main n'est pas au joueur (combat_fini = %s, unite_active = %s)." % [
-			str(combat_fini), "nulle" if unite_active == null else unite_active.nom
-		])
 		return
 	# ⚠️ On ne passe pas la main pendant qu'une image marche : le joueur verrait le combattant suivant jouer
 	# avant que le précédent ait fini d'arriver.
 	if mouvement_en_cours:
-		# ⚠️⚠️ C'EST LE SUSPECT PRINCIPAL, ET IL GRISE TOUS LES BOUTONS : `mouvement_en_cours` entre dans `peut_agir`
-		# (voir `_mettre_les_boutons_a_jour`), donc s'il reste vrai, l'écran entier s'éteint ET ce bouton ne fait plus
-		# rien — sans un mot. Si c'est lui, le défaut est dans l'MAGE QUI MARCHE (elle n'achève jamais son trajet), pas
-		# dans le tour.
-		_dire("TRACE — Fin du tour refusée : une image marche encore (mouvement_en_cours = vrai).")
 		return
 	_tour_suivant()
 
@@ -2467,21 +2472,6 @@ func _mettre_les_boutons_a_jour() -> void:
 	)
 	if bouton_fin_de_tour != null:
 		bouton_fin_de_tour.disabled = not peut_passer
-		# ⚠️⚠️ TRACE TEMPORAIRE (21 déc. 2026) — À RETIRER UNE FOIS LE DÉFAUT TROUVÉ. « Fin du tour » s'éteint
-		# exactement quand `peut_passer` est faux, et CINQ conditions le composent : on les écrit TOUTES, au moment où le
-		# bouton s'éteint. C'est le journal de la partie de l'auteur qui dira laquelle tombe — plus aucune théorie, et
-		# c'est le seul endroit qui puisse le dire, puisque le clic n'atteint même pas `_on_fin_de_tour` (mesuré : aucun
-		# TRACE ne s'est affiché quand il a cliqué le bouton éteint).
-		if not peut_passer:
-			_dire("TRACE — boutons éteints : combat fini = %s, une image marche = %s, tour ouvert = %s, unité active = %s, à moi = %s, action prise = %s, EN ATTENTE DU CHOIX = %s." % [
-				str(combat_fini),
-				str(mouvement_en_cours),
-				str(unite_ouverte),
-				"nulle" if unite_active == null else unite_active.nom,
-				str(unite_active != null and _est_commande_par_le_joueur(unite_active)),
-				str(action_prise),
-				str(en_attente_du_choix),
-			])
 	if bouton_se_deplacer != null:
 		# ⚠️⚠️ ÇA N'EST PAS `positions_atteignables.is_empty()` : cette liste porte TOUJOURS la case de départ (voir
 		# `_il_reste_du_chemin`), donc un héros qui a tout dépensé gardait un bouton allumé et cliquable — une promesse
