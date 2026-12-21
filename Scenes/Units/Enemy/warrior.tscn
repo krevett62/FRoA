@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Engine/tactique/unite_strategique.gd" id="1_unite"]
+[ext_resource type="Resource" uid="uid://cvdn752qw85fg" path="res://Resources/Monsters/d100_FE/Warrior.tres" id="2_modele"]
+[ext_resource type="SpriteFrames" uid="uid://ddj5i51fxoqvk" path="res://Assets/Animations/Warrior/Warrior_tactique.tres" id="3_animation"]
+
+[node name="Warrior" type="Node2D"]
+script = ExtResource("1_unite")
+modele = ExtResource("2_modele")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -2)
+sprite_frames = ExtResource("3_animation")
+animation = &"idle"
+autoplay = "idle"

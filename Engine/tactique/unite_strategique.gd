@@ -1,8 +1,14 @@
 class_name UniteStrategique
-extends Node
+extends Node2D
 
 ## ⭐⭐⭐ UNE UNITÉ DU MODE STRATÉGIQUE (21 déc. 2026, demande de l'auteur) : son MODÈLE, son NIVEAU, sa GRAINE et son
 ## ÉQUIPEMENT — et rien d'autre.
+##
+## ⚠️⚠️ POURQUOI `Node2D` ET NON `Node` (21 déc. 2026, quand l'auteur a posé ses premières unités sur sa carte) : une
+## unité posée sur une carte A UNE POSITION, et c'est la carte qui la lui donne en la plaçant au centre d'une case
+## (`position`). Un simple `Node` n'en a pas : la scène d'unité aurait été placée n'importe où, et rien n'aurait su
+## dire sur quelle case elle se tient. Le nœud reste une DONNÉE (il ne se déplace pas tout seul, il ne se dessine pas
+## lui-même) — mais il occupe le plan, comme un pion sur un plateau.
 ##
 ## COMMENT ON S'EN SERT (le geste de l'auteur, celui de son projet de plateforme) : on glisse une scène d'unité dans
 ## la scène qui porte la carte, on lui donne son `.tres` de niveau 1 (le « Warrior », l'« Infantry »…), on règle son
@@ -84,16 +90,21 @@ func graine_du_moment() -> int:
 ##
 ## ⚠️⚠️ LE MODÈLE N'EST JAMAIS TOUCHÉ : `duplicate(true)` en fait une copie profonde, et c'est elle seule que le
 ## combat modifie. Un modèle qu'on monterait sur place écrirait un « Warrior niveau 5 » dans le dossier des unités.
+## ⚠️ Les paramètres portent les mêmes noms que les champs d'instance — c'est voulu (c'est la même chose, vue d'un
+## appel) — d'où l'annotation : sans elle, GDScript signale un masquage à chaque paramètre.
+@warning_ignore("shadowed_variable")
 static func fabriquer(modele: FicheEntite, niveau: int, graine: int = -1,
 		equipement: Array[FicheItem] = []) -> FicheEntite:
 	if modele == null:
 		return null
-	var unite: FicheEntite = modele.duplicate(true)
+	# ⚠️ LE LOCAL S'APPELLE « copie » ET NON « unite » : un local du même nom que la méthode `unite()` la masque, et
+	# GDScript le signale à chaque lecture du fichier. Le nommer autrement dit d'ailleurs mieux ce que c'est.
+	var copie: FicheEntite = modele.duplicate(true)
 	_semer(graine)
-	unite.appliquer_le_niveau_de_depart(niveau, true)
-	_equiper(unite, equipement)
+	copie.appliquer_le_niveau_de_depart(niveau, true)
+	_equiper(copie, equipement)
 	_desemer(graine)
-	return unite
+	return copie
 
 
 ## UNE UNITÉ À PARTIR DE SA SEULE CLASSE : celle qu'on n'a pas encore écrite en modèle, ou celles qu'un scénario
@@ -105,14 +116,16 @@ static func fabriquer(modele: FicheEntite, niveau: int, graine: int = -1,
 ##
 ## ⚠️ Et une caractéristique n'est écrite que si la classe la nomme : les autres gardent la base, exactement comme
 ## dans le mode « aucune répartition » d'aujourd'hui.
+@warning_ignore("shadowed_variable")
 static func depuis_classe(def_classe: DefinitionClasse, niveau: int = 1, graine: int = -1,
 		equipement: Array[FicheItem] = []) -> FicheEntite:
 	if def_classe == null:
 		return null
-	var unite := FicheEntite.new()
-	unite.nom = def_classe.nom
-	unite.classe = def_classe.id
-	unite.systeme = def_classe.systeme
+	# ⚠️ « neuve » et non « unite » : même raison que dans `fabriquer` — la méthode `unite()` du nœud serait masquée.
+	var neuve := FicheEntite.new()
+	neuve.nom = def_classe.nom
+	neuve.classe = def_classe.id
+	neuve.systeme = def_classe.systeme
 	_semer(graine)
 
 	# 1. LES VALEURS DE DÉPART, tirées une seule fois.
@@ -126,16 +139,16 @@ static func depuis_classe(def_classe: DefinitionClasse, niveau: int = 1, graine:
 		var valeur := int(depart[cle])
 		if valeur == base:
 			continue
-		unite._ajouter_stat_base(cle, valeur - unite.get_stat_base(cle))
+		neuve._ajouter_stat_base(cle, valeur - neuve.get_stat_base(cle))
 
 	# 2. LA NAISSANCE : les tables de la classe au niveau 1 (PV, MP/SP, compétences, style de coût).
-	unite.appliquer_definition_classe()
+	neuve.appliquer_definition_classe()
 
 	# 3. LA MONTÉE MUETTE, PUIS L'ÉQUIPEMENT.
-	unite.appliquer_le_niveau_de_depart(niveau, true)
-	_equiper(unite, equipement)
+	neuve.appliquer_le_niveau_de_depart(niveau, true)
+	_equiper(neuve, equipement)
 	_desemer(graine)
-	return unite
+	return neuve
 
 
 ## ==============================================================================
@@ -147,11 +160,13 @@ static func depuis_classe(def_classe: DefinitionClasse, niveau: int = 1, graine:
 ## fabriquée figerait les dés de toute la partie, et deux batailles se ressembleraient.
 ##
 ## ⚠️ Une graine négative veut dire « tirage libre » : on ne sème rien du tout.
+@warning_ignore("shadowed_variable")
 static func _semer(graine: int) -> void:
 	if graine >= 0:
 		seed(graine)
 
 
+@warning_ignore("shadowed_variable")
 static func _desemer(graine: int) -> void:
 	if graine >= 0:
 		randomize()
@@ -163,6 +178,7 @@ static func _desemer(graine: int) -> void:
 
 ## ⚠️ `equiper_item` place l'objet dans l'emplacement que l'OBJET déclare (`FicheItem.emplacement`) : on ne devine
 ## donc rien ici, et une liste dans le désordre donne le même résultat.
+@warning_ignore("shadowed_variable")
 static func _equiper(unite: FicheEntite, equipement: Array[FicheItem]) -> void:
 	for objet in equipement:
 		if objet != null:
@@ -190,11 +206,12 @@ static func recueillir(racine: Node) -> Array[FicheEntite]:
 	return unites
 
 
+@warning_ignore("shadowed_variable")
 static func _ramasser(noeud: Node, unites: Array[FicheEntite]) -> void:
 	if noeud is UniteStrategique:
-		var unite: FicheEntite = (noeud as UniteStrategique).unite()
-		if unite != null:
-			unites.append(unite)
+		var portee: FicheEntite = (noeud as UniteStrategique).unite()
+		if portee != null:
+			unites.append(portee)
 	for enfant in noeud.get_children():
 		_ramasser(enfant, unites)
 
