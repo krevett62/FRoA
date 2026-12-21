@@ -346,7 +346,15 @@ static func joue_sur_le_plateau(mode: int) -> bool:
 
 
 static func les_plafonds_tombent(mode: int) -> bool:
-	return mode == ModeDeCombat.STRATEGIQUE
+	# ⭐⭐⭐ LES DEUX MODES À PLATEAU LÈVENT LES PLAFONDS (règle de l'auteur, 21 déc. 2026 : « mode tactique : défaut à
+	# 6/6 […] réglage possible (pas de maxi) ; mode stratégique : défaut à 6/6 […] réglage possible (pas de maxi) »).
+	#
+	# ⚠️⚠️ CE N'EST PAS QU'UNE QUESTION DE CURSEUR : c'est ici que l'écran du plateau décide combien de groupes d'une
+	# rencontre il LIT (`combat_tactical._la_rencontre` : au-delà de `PLAFOND_DE_MONSTRES`, il n'en prenait que cinq). Un
+	# essai réglé à huit groupes en tactique se faisait donc couper à cinq DANS le combat. Les deux modes qui se jouent
+	# sur le plateau lisent maintenant tout ce qu'on leur donne ; le classique, lui, garde les plafonds du jeu — une
+	# rencontre de donjon tient dans son écran, c'est tout son principe.
+	return mode == ModeDeCombat.TACTIQUE or mode == ModeDeCombat.STRATEGIQUE
 
 
 ## ⭐ LES NOMS DES MODES, POUR CE QUI SE MONTRE À L'ÉCRAN (21 déc. 2026) : l'arène s'en sert pour dire ce qu'elle

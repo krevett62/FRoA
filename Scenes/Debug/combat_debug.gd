@@ -26,9 +26,9 @@ extends Control
 ## ⭐⭐⭐ LE MODE VIENT DE LA CONFIGURATION, ET IL N'Y A PLUS DE CASE À COCHER (21 déc. 2026, décision de l'auteur :
 ## « on élimine la case à cocher ; dans le fichier de configuration on lit à la place d'un bool un enum »). L'arène
 ## ANNONCE donc le mode de la configuration qu'elle teste (voir `_appliquer_le_mode`), et c'est ce mode qui dit
-## combien d'emplacements elle offre : les plafonds du jeu en classique et en tactique (voir
-## `GameConstants.PLAFOND_DE_MONSTRES` et `PLAFOND_DE_LA_TROUPE`), et jusqu'à `MAX_EMPLACEMENTS_ARENE` en
-## STRATÉGIQUE — le mode dont c'est précisément le déblocage.
+## combien d'emplacements elle offre : les plafonds du jeu en classique — `GameConstants.PLAFOND_DE_MONSTRES` et
+## `PLAFOND_DE_LA_TROUPE`, sans réglage possible —, et des quantités LIBRES dans les deux modes à plateau (tactique et
+## stratégique), qui partent de six par camp ou de ce que la carte peint.
 ##
 ## ⚠️ AUCUNE CONFIGURATION N'EST ÉCRITE : le mode posé le temps d'un essai l'est EN MÉMOIRE, sur la configuration
 ## active, et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`). C'est le même contrat que la case à
@@ -50,16 +50,16 @@ const DOSSIER_RENCONTRES := "res://Resources/Encounters"
 ## ⭐⭐⭐ LES MISSIONS DE L'AUTEUR (21 déc. 2026) : le dossier où il dépose ses `FicheMission`. Absent ou vide, le
 ## sélecteur n'offre que « — aucune — », et l'arène reste exactement ce qu'elle était.
 const DOSSIER_MISSIONS := "res://Resources/Missions"
-## JUSQU'OÙ L'ARÈNE OFFRE DES EMPLACEMENTS QUAND RIEN NE DIT LE CONTRAIRE : c'est une ÉCHELLE DE CONFORT pour les
-## essais, pas une règle du jeu.
+## JUSQU'OÙ LES DEUX COMPTEURS PEUVENT MONTER — c'est-à-dire **sans limite réelle** (règle de l'auteur, 21 déc. 2026 :
+## « pas de maxi, mini à 6/6 ou valeurs de la carte »).
 ##
-## ⚠️⚠️ ET ELLE EST UN MINIMUM, PAS UN MAXIMUM (question de l'auteur, 21 déc. 2026 : « pourquoi limiter à 12 maxi ? Une
-## carte peut avoir beaucoup plus d'unités que ça en stratégique, y a-t-il un blocage que je devrais connaître ? »). Il
-## y en avait un, et il n'aurait pas dû : douze est une valeur que J'AI choisie pour cet écran — le moteur, lui, ne la
-## connaît pas —, mais l'arène ne passe au combat que les rangées de son COMPTE, donc une carte de vingt unités par camp
-## se serait fait ROGNER à douze. La règle est maintenant « douze au minimum, et LA CARTE DÉCIDE au-dessus » : voir
-## `_plafond_de_l_arene()`, qui est le seul endroit à interroger.
-const MAX_EMPLACEMENTS_ARENE: int = 12
+## ⚠️⚠️ CETTE VALEUR N'EST PAS UN PLAFOND DE JEU, C'EST UNE BORNE DE WIDGET : un `SpinBox` REFUSE de fonctionner sans
+## `max_value`, il en faut donc une. Neuf cent quatre-vingt-dix-neuf est « assez grand pour tout ce qu'une carte peut
+## porter » — et rien dans le moteur ne connaît ce nombre (vérifié : aucune trace dans `Engine/`).
+##
+## ⚠️ L'ancien `MAX_EMPLACEMENTS_ARENE = 12` était un VRAI plafond, et il rognait les cartes : l'arène ne passe au combat
+## que les rangées de son COMPTE, donc une carte de vingt unités se serait fait couper à douze. Il est supprimé.
+const EMPLACEMENTS_SANS_MAXI: int = 999
 ## ⭐⭐⭐ COMBIEN D'EMPLACEMENTS QUAND LA CARTE NE DIT RIEN (21 déc. 2026, règle de l'auteur : « si aucune carte
 ## sélectionnée, on met un défaut de 6/6 emplacements »). C'est le point de départ d'un essai stratégique SANS carte :
 ## six d'un côté, six de l'autre — de quoi essayer le mode sans avoir encore rien peint.
@@ -284,9 +284,8 @@ func _construire_interface() -> void:
 	# début (juste ne pas le mettre en classique où ça n'a pas lieu d'être) »).
 	#
 	# ⚠️⚠️ IL EST MASQUÉ EN CLASSIQUE (voir `_appliquer_le_mode`) : c'est le mode où les plafonds du JEU s'appliquent —
-	# six héros, cinq monstres —, et il n'y a donc rien à y régler. Ailleurs il monte jusqu'à MAX_EMPLACEMENTS_ARENE,
-	# TACTIQUE COMPRIS : l'auteur veut y dépasser les six et cinq du jeu (« tu peux faire sauter la limite de 6 et 5
-	# également (défaut à ces valeurs mais changeable en test) »), les valeurs de départ restant celles du mode.
+	# six héros, cinq monstres —, et il n'y a donc rien à y régler. Ailleurs le réglage est LIBRE, sans maximum (règle de
+	# l'auteur) : le départ est de six par camp, ou ce que la carte peint.
 	#
 	# ⚠️ Une rangée laissée sur « — aucun — » ne compte pas, et le COMPTE fait foi quand on lit les choix — c'est la
 	# règle d'hier, intacte : le plafond est un maximum, jamais une obligation.
@@ -297,8 +296,7 @@ func _construire_interface() -> void:
 	mot_equipe.text = "ÉQUIPE"
 	titre_equipe.add_child(mot_equipe)
 	_spin_joueurs = SpinBox.new()
-	_spin_joueurs.min_value = 1
-	_spin_joueurs.max_value = MAX_EMPLACEMENTS_ARENE
+	_spin_joueurs.max_value = EMPLACEMENTS_SANS_MAXI
 	_spin_joueurs.value = _nb_joueurs
 	_spin_joueurs.custom_minimum_size = Vector2(90, 0)
 	titre_equipe.add_child(_spin_joueurs)
@@ -325,8 +323,7 @@ func _construire_interface() -> void:
 	mot_monstres.text = "MONSTRES"
 	titre_monstres.add_child(mot_monstres)
 	_spin_monstres = SpinBox.new()
-	_spin_monstres.min_value = 1
-	_spin_monstres.max_value = MAX_EMPLACEMENTS_ARENE
+	_spin_monstres.max_value = EMPLACEMENTS_SANS_MAXI
 	_spin_monstres.value = _nb_monstres
 	_spin_monstres.custom_minimum_size = Vector2(90, 0)
 	titre_monstres.add_child(_spin_monstres)
@@ -1072,50 +1069,38 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 ## « tactique ou pas », donc elle ne pouvait rien dire du NOMBRE d'unités — or c'est justement ce que le mode
 ## stratégique débloque. Le mode vient maintenant de la CONFIGURATION (décision de l'auteur), et l'arène s'y adapte.
 
-## ⭐⭐⭐ LE PLUS GRAND NOMBRE D'EMPLACEMENTS QUE CETTE ARÈNE ACCEPTE, POUR LES DEUX CAMPS (21 déc. 2026, question de
-## l'auteur : « pourquoi limiter à 12 maxi ? Une carte peut avoir beaucoup plus d'unités que ça en stratégique, y a-t-il
-## un blocage que je devrais connaître ? »).
-##
-## ⚠️⚠️ IL Y EN AVAIT UN, ET C'EST CORRIGÉ : douze était une échelle de confort choisie par moi — le moteur ne la connaît
-## pas (`MAX_EMPLACEMENTS_ARENE` ne vit que dans cet écran) —, mais l'arène ne passe au combat que les rangées de son
-## COMPTE (voir `_joueurs_choisis` / `_rencontre_choisie`) : une carte de vingt unités par camp se serait donc fait
-## ROGNER à douze, alors que le jeu les accepte toutes (mesuré : `DeploiementTactique` ne refuse personne, et une unité
-## de trop se rabat sur sa bande plutôt que de rester à la porte).
-##
-## ⭐ LA RÈGLE EST DONC : DOUZE AU MINIMUM, ET LA CARTE DÉCIDE AU-DESSUS. Une carte qui apporte plus de places lève le
-## plafond d'autant — et c'est le seul endroit qui répond à cette question, pour les compteurs comme pour les clamps.
-func _plafond_de_l_arene() -> int:
-	return maxi(MAX_EMPLACEMENTS_ARENE, maxi(_places_de_la_carte(), _ennemis_de_la_carte()))
+## ⚠️ IL Y AVAIT ICI `_plafond_de_l_arene()`, un plafond qui « suivait la carte » : il est SUPPRIMÉ (21 déc. 2026, règle
+## de l'auteur : « pas de maxi »). Un plafond, même généreux, finissait toujours par rogner une carte — l'arène ne passe
+## au combat que les rangées de son COMPTE. À sa place : `EMPLACEMENTS_SANS_MAXI` pour la borne du widget, et
+## `_depart_des_joueurs` / `_depart_des_monstres` pour le point de départ et le minimum.
 
 
-## LE PLAFOND D'EMPLACEMENTS DE L'ÉQUIPE POUR CET ESSAI : le mode stratégique lève celui du jeu, les autres le
-## gardent (voir `GameConstants.PLAFOND_DE_LA_TROUPE`).
-func _plafond_des_joueurs() -> int:
-	# ⭐⭐⭐ LA CARTE D'ABORD (21 déc. 2026) : elle seule sait combien de places elle a peintes, et c'est ce que
-	# l'auteur veut voir quand il en choisit une.
+## ⭐⭐⭐ LE POINT DE DÉPART DE L'ÉQUIPE, QUI EST AUSSI SON MINIMUM (règle de l'auteur, 21 déc. 2026 : « défaut à 6/6 (ou
+## selon la carte s'il y en a une), réglage possible, mini à 6/6 ou valeurs de la carte »).
+##
+## ⚠️⚠️ CE N'EST PLUS UN PLAFOND, ET C'EST TOUT LE CHANGEMENT : c'était lui qui rognait les cartes (l'arène ne passe au
+## combat que les rangées de son COMPTE). Un essai à plateau peut désormais demander autant d'unités qu'il veut — voir
+## `EMPLACEMENTS_SANS_MAXI` —, et cette valeur-ci n'est que son POINT DE DÉPART, celui que l'auteur verra en ouvrant.
+##
+## ⭐ LA CARTE COMMANDE, ELLE SEULE SAIT : elle seule connaît le nombre de places qu'elle a peintes, et c'est aussi ce
+## qui permet de RETIRER des unités d'une carte (le curseur descend jusqu'à ce qu'elle propose). Sans carte : six.
+func _depart_des_joueurs() -> int:
 	var de_la_carte := _places_de_la_carte()
 	if de_la_carte > 0:
 		return de_la_carte
-	# ⚠️ UNE MISSION GARDE LE PLAFOND LEVÉ : elle apporte ses propres camps, un essai de mission n'a donc aucune
-	# raison d'être bridé à six.
-	if _une_mission_est_choisie():
-		return MAX_EMPLACEMENTS_ARENE
-	# ⭐⭐ ET UN ESSAI STRATÉGIQUE SANS CARTE PART DE SIX (règle de l'auteur) au lieu des douze d'hier : c'est le
-	# point de départ d'un niveau qu'on n'a pas encore peint.
+	# ⚠️⚠️ EN CLASSIQUE, LE DÉPART RESTE CELUI DU JEU (six héros, cinq monstres) : ce mode ne se règle pas, et c'est
+	# aussi ce que ses rangées doivent porter — les essais de l'arène vérifient ces deux chiffres.
 	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
 		return EMPLACEMENTS_SANS_CARTE
 	return GameConstants.PLAFOND_DE_LA_TROUPE
 
 
-## LE PLAFOND D'EMPLACEMENTS DE MONSTRES POUR CET ESSAI : même règle, l'autre camp.
-func _plafond_des_monstres() -> int:
-	# Même règle que pour l'équipe, l'autre camp : la carte décide, une mission garde son plafond, le stratégique
-	# sans carte part de six.
+## LE POINT DE DÉPART DE MONSTRES : même règle, l'autre camp (la carte d'abord, six en mode à plateau, cinq en
+## classique).
+func _depart_des_monstres() -> int:
 	var de_la_carte := _ennemis_de_la_carte()
 	if de_la_carte > 0:
 		return de_la_carte
-	if _une_mission_est_choisie():
-		return MAX_EMPLACEMENTS_ARENE
 	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
 		return EMPLACEMENTS_SANS_CARTE
 	return GameConstants.PLAFOND_DE_MONSTRES
@@ -1131,6 +1116,18 @@ func _le_mode_de_l_essai() -> int:
 	# de niveau aussi — c'est le seul mode qui sait lire un plateau peint et deux camps posés dessus.
 	if _une_mission_est_choisie() or _une_carte_est_choisie():
 		return GameConstants.ModeDeCombat.STRATEGIQUE
+	# ⭐⭐⭐⚠️⚠️ LA CONFIGURATION CHOISIE D'ABORD, L'ACTIVE ENSUITE (correctif du 21 déc. 2026, mesuré). Le mode de
+	# l'essai est celui de la configuration que l'arène MONTRE (`_configuration_choisie`, ou celle que la mémoire
+	# ramène). Lire l'ACTIVE ne tombait pas au bon moment : `_remplir_l_ecran` demande son mode AVANT d'appliquer la
+	# configuration choisie, et l'active était encore celle de la PARTIE — d'où des rangées bâties pour l'autre mode,
+	# que les essais de l'arène ont attrapées (« Cinq côté monstres (obtenu 6, attendu 5) »).
+	var chemin := _configuration_choisie
+	if chemin.is_empty():
+		chemin = str(_memoire.get("configuration", ""))
+	if not chemin.is_empty():
+		var choisie := ConfigurationPartie.charger(chemin)
+		if choisie != null:
+			return choisie.mode_effectif()
 	var configuration := ConfigurationPartie.get_active()
 	if configuration == null:
 		return GameConstants.mode_de_combat_par_defaut()
@@ -1169,24 +1166,32 @@ func _appliquer_le_mode() -> void:
 	if _choix_carte != null:
 		_choix_carte.visible = not cache
 	# ⭐⭐⭐ LES DEUX COMPTEURS NE SE MONTRENT PAS EN CLASSIQUE (21 déc. 2026, demande de l'auteur) : c'est le mode des
-	# plafonds du JEU — six héros, cinq monstres —, et il n'y a donc rien à y régler. Ailleurs ils montent jusqu'à
-	# MAX_EMPLACEMENTS_ARENE, TACTIQUE COMPRIS (l'auteur veut y dépasser les six et cinq, en gardant ces valeurs comme
-	# point de départ).
+	# plafonds du JEU — six héros, cinq monstres —, et il n'y a donc rien à y régler. Dans les deux modes à plateau ils se
+	# montrent et montent AUSSI HAUT QU'ON VEUT (règle de l'auteur : « pas de maxi, mini à 6/6 ou valeurs de la carte »).
 	#
 	# ⚠️⚠️ ET EN CLASSIQUE, LE COMPTE REDESCEND AUX PLAFONDS DU JEU : les rangées en trop — celles d'un essai
 	# stratégique qui en comptait douze — restent à l'écran (on ne les retire pas sous le curseur), mais elles ne
 	# partent pas au combat. C'est la promesse d'hier, intacte : c'est `_nb_*` qui fait foi quand on lit les choix.
 	if _spin_joueurs != null:
 		_spin_joueurs.visible = not cache
-		_spin_joueurs.max_value = _plafond_de_l_arene()
+		_spin_joueurs.min_value = _depart_des_joueurs()
+		_spin_joueurs.max_value = EMPLACEMENTS_SANS_MAXI
 		_spin_joueurs.set_value_no_signal(_nb_joueurs)
 	if _spin_monstres != null:
 		_spin_monstres.visible = not cache
-		_spin_monstres.max_value = _plafond_de_l_arene()
+		_spin_monstres.min_value = _depart_des_monstres()
+		_spin_monstres.max_value = EMPLACEMENTS_SANS_MAXI
 		_spin_monstres.set_value_no_signal(_nb_monstres)
 	if cache:
 		_nb_joueurs = GameConstants.PLAFOND_DE_LA_TROUPE
 		_nb_monstres = GameConstants.PLAFOND_DE_MONSTRES
+	else:
+		# ⭐⭐⭐ LE MINIMUM EST CELUI DU MODE (règle de l'auteur) : six et six, ou ce que la carte peint. On ne descend pas
+		# plus bas — c'est le sens du « mini à 6/6 » —, et il n'y a PAS de maximum.
+		# ⚠️ On ne REBÂTIT pas ici (voir l'avertissement plus haut) : si ce relèvement ajoute des emplacements, leurs
+		# rangées apparaîtront au prochain rebâtiment — le compte, lui, ne bouge plus.
+		_nb_joueurs = clampi(_nb_joueurs, _depart_des_joueurs(), EMPLACEMENTS_SANS_MAXI)
+		_nb_monstres = clampi(_nb_monstres, _depart_des_monstres(), EMPLACEMENTS_SANS_MAXI)
 
 
 ## LA PHRASE DU MODE, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer, et ce que ça autorise.
@@ -1202,10 +1207,10 @@ func _phrase_du_mode(mode: int) -> String:
 			GameConstants.nom_du_mode(mode)
 		)
 	if GameConstants.les_plafonds_tombent(mode):
-		return "Mode %s : jusqu'à %d emplacements par camp (plafonds levés)." % [
-			GameConstants.nom_du_mode(mode), MAX_EMPLACEMENTS_ARENE
+		return "Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum)." % [
+			GameConstants.nom_du_mode(mode), _depart_des_joueurs()
 		]
-	return "Mode %s : %d monstres et %d héros au plus — le mode stratégique lève ces plafonds." % [
+	return "Mode %s : %d monstres et %d héros au plus, sans réglage possible." % [
 		GameConstants.nom_du_mode(mode),
 		GameConstants.PLAFOND_DE_MONSTRES,
 		GameConstants.PLAFOND_DE_LA_TROUPE,
@@ -1263,14 +1268,15 @@ func _remplir_l_ecran() -> void:
 	# arène qui REVIENT D'UN ESSAI garde les nombres que l'auteur avait réglés (ils voyagent avec la mémoire, voir
 	# `memoriser_les_choix`). ⚠️ Le clic sur un compteur, lui, repose les deux valeurs avant de rebâtir.
 	if _nb_joueurs <= 0:
-		_nb_joueurs = _plafond_des_joueurs()
+		_nb_joueurs = _depart_des_joueurs()
 	if _nb_monstres <= 0:
-		_nb_monstres = _plafond_des_monstres()
-	# ⚠️ Une mémoire d'une version antérieure peut porter n'importe quoi : le compte reste dans les bornes de l'arène.
-	# ⭐⭐⭐ ET CES BORNES SUIVENT LA CARTE (21 déc. 2026) : douze au minimum, mais autant que ce qu'elle apporte — sinon
-	# une carte de vingt unités se ferait rogner à douze, ici même (voir `_plafond_de_l_arene`).
-	_nb_joueurs = clampi(_nb_joueurs, 1, _plafond_de_l_arene())
-	_nb_monstres = clampi(_nb_monstres, 1, _plafond_de_l_arene())
+		_nb_monstres = _depart_des_monstres()
+	# ⚠️ Une mémoire d'une version antérieure peut porter n'importe quoi : le compte reste sous la borne du widget.
+	# ⚠️⚠️ LE MINIMUM, LUI, SE VÉRIFIE PLUS LOIN (dans `_appliquer_le_mode`), QUAND LE MODE EST CONNU : ici, la
+	# configuration n'est pas encore appliquée, et le classique a ses propres plafonds (six et cinq), plus bas que le
+	# minimum des modes à plateau.
+	_nb_joueurs = clampi(_nb_joueurs, 1, EMPLACEMENTS_SANS_MAXI)
+	_nb_monstres = clampi(_nb_monstres, 1, EMPLACEMENTS_SANS_MAXI)
 	_construire_interface()
 	# ⭐⭐⭐ ON GARNIT LES LISTES EN SOURDINE (correctif du 21 déc. 2026, mesuré). GARNIR UNE LISTE D'OPTIONS ÉMET
 	# `item_selected` : la première entrée ajoutée à une liste vide sélectionne l'entrée 0, et Godot l'annonce. Or ces
