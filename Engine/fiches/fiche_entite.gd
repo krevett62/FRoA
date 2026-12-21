@@ -2639,8 +2639,10 @@ func get_stat_totale(nom_stat: String) -> int:
 	#
 	# ⚠️ « attaque », « magie », « defense » et « mdf » sont les quatre DÉRIVÉES du d100
 	# (GameConstants.STATS_DERIVEES_D100) : elles partent d'une CARACTÉRISTIQUE, pas d'une table.
-	# En d20 seule « attaque » existe, et elle vient de la classe ; une partie ne joue qu'un
-	# système, donc le branchement est net.
+	# ⚠️⚠️ « ATTAQUE » EXISTE DANS LES TROIS SYSTÈMES, MAIS ELLE N'A QU'UNE SOURCE EN d20 : là, la
+	# table de la classe EST la valeur, et il n'y a donc rien à ajouter. Partout ailleurs — le d100
+	# et le SRPG, qui se lit comme lui (« le socle d100 ») — elle part de la FORCE.
+	# Une partie ne joue qu'un système, donc le branchement est net.
 	#
 	# Leur source est la caractéristique TOTALE, pas son champ brut : chez Alys le classeur
 	# donne « Att 10 = For 8 + E-Att 2 », et ce For 8 est déjà son total (objets et états
