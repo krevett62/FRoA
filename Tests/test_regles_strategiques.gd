@@ -361,3 +361,54 @@ func test_les_bonus_de_toucher_et_de_critique() -> void:
 		ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, defenseur, 11),
 		"…et pour un pouvoir, le profil du pouvoir, bonus compris")
 	_fin("les bonus de toucher et de critique")
+
+
+## ⭐⭐⭐ LA TECHNIQUE MARTIALE (21 déc. 2026, demande de l'auteur : « on peut garder cette possibilité d'utiliser
+## skill/speed à la place de magie/res au cas où ») : une capacité peut se juger comme une arme.
+func test_une_capacite_peut_se_battre_comme_une_arme() -> void:
+	_debut("une capacité peut se battre comme une arme")
+	var attaquant := _creature("Chevalier")
+	var defenseur := _creature("Cible")
+	var pouvoir := FicheCapacite.new()
+	var martiale := FicheCapacite.new()
+	martiale.attaque_physique = true
+
+	_egal(ReglesStrategiques.profil_physique(null), true,
+		"L'attaque de base (l'arme tenue) est toujours physique")
+	_egal(ReglesStrategiques.profil_physique(pouvoir), false, "Un pouvoir ordinaire se juge sur Magie/Résistance")
+	_egal(ReglesStrategiques.profil_physique(martiale), true, "…une technique martiale, sur Skill/Speed")
+
+	# Et les pourcentages annoncés suivent exactement le profil jugé.
+	var regles := ReglesStrategiques.new()
+	var pourcentages := regles.pourcentages_du_coup(attaquant, defenseur, martiale)
+	_egal(int(pourcentages.get("toucher", -1)),
+		ReglesStrategiques.chances_de_toucher(attaquant, defenseur),
+		"Les pourcentages affichés d'une technique martiale sont ceux d'une arme")
+	_egal(int(pourcentages.get("critique", -1)),
+		ReglesStrategiques.chances_de_critique(attaquant, defenseur),
+		"…critique compris")
+	_fin("une capacité peut se battre comme une arme")
+
+
+## ⭐⭐⭐ LES DEUX POURCENTAGES VOYAGENT AVEC LE RÉSULTAT, pour que l'écran n'ait aucune formule à connaître.
+func test_les_pourcentages_partent_avec_le_resultat() -> void:
+	_debut("les pourcentages partent avec le résultat")
+	var attaquant := _creature("Attaquant")
+	var defenseur := _creature("Défenseur")
+	var strategique := ReglesStrategiques.new()
+	var resultat: ResultatAttaque = strategique.resoudre_attaque(attaquant, defenseur)
+	_verifier(resultat.pourcentage_toucher >= 0, "Le mode pose son pourcentage de toucher sur le résultat (%d)"
+		% resultat.pourcentage_toucher)
+	_verifier(resultat.pourcentage_critique >= 0, "…et son pourcentage de critique (%d)"
+		% resultat.pourcentage_critique)
+	_egal(resultat.pourcentage_toucher, ReglesStrategiques.chances_de_toucher(attaquant, defenseur),
+		"…et c'est le pourcentage jugé, pas un autre")
+	_verifier(JournalDeCombat.chiffres_du_coup(resultat).contains("Toucher"),
+		"Le journal écrit alors les deux %% au lieu du dé : %s" % JournalDeCombat.chiffres_du_coup(resultat))
+
+	# ⚠️⚠️ ET LES AUTRES SYSTÈMES NE CHANGENT PAS D'UN CARACTÈRE : rien sur le résultat ⇒ la ligne d'hier.
+	var d100: ResultatAttaque = ReglesD100.new().resoudre_attaque(attaquant, defenseur)
+	_egal(d100.pourcentage_toucher, -1, "Le d100 ne pose aucun pourcentage : rien n'a changé pour lui")
+	_verifier(JournalDeCombat.chiffres_du_coup(d100).contains(JournalDeCombat.MOT_DU_JET),
+		"…et son journal écrit toujours son dé : %s" % JournalDeCombat.chiffres_du_coup(d100))
+	_fin("les pourcentages partent avec le résultat")

@@ -95,6 +95,14 @@ static func colore(texte: String, couleur: Color) -> String:
 static func chiffres_du_coup(resultat: ResultatAttaque, texte_attaque: String = "") -> String:
 	if resultat == null:
 		return ""
+	# ⭐⭐⭐ UN SYSTÈME PEUT DONNER SES DEUX POURCENTAGES PLUTÔT QUE SON DÉ (21 déc. 2026, mode stratégique —
+	# demande de l'auteur : « affiche juste les Hit et Crit % ; vu que la Chance entre aussi dans le calcul, tout
+	# afficher ferait beaucoup d'infos »). Les règles les ont mesurés et posés sur le résultat (voir
+	# ResultatAttaque.pourcentage_toucher) ; le journal, lui, n'en sait pas plus — il les montre.
+	# ⚠️ SANS EUX (-1), la ligne d'hier s'écrit mot pour mot : le d20 et le d100 ne changent pas d'un caractère.
+	if resultat.pourcentage_toucher >= 0:
+		return "Toucher %d %% · Critique %d %%" % [resultat.pourcentage_toucher,
+			maxi(0, resultat.pourcentage_critique)]
 	var jet: int = resultat.jet        # Dé brut, quelle que soit sa taille (1d20 ou 1d100)
 	var total: int = resultat.attaque  # Ce qui attaque : total d20, ou la valeur d'attaque en d100
 	var defense: int = resultat.defense # Ce qui défend : la CA en d20, la Défense en d100

@@ -151,8 +151,10 @@ func raison_de_ne_pas_etre_jete() -> String:
 ##   • **d20** : c'est le bonus « TO HIT » de l'objet, ajouté au dé d'attaque (« +1 épée longue ») ;
 ##   • **d100** : c'est un bonus à l'ATTAQUE, donc au calcul des DÉGÂTS — le d100 compare une valeur d'attaque à
 ##     une Défense, et l'attaque y est la Force (qui frappe plus fort), pas l'adresse (qui touche).
-## ⚠️ C'est pour ça que le MODE STRATÉGIQUE ne peut pas s'en servir : son toucher se calcule en pourcentage sur la
-## Dextérité, et ce champ y resterait un bonus de dégâts — d'où `bonus_toucher` juste en dessous.
+## ⭐⭐⭐ ET LE MODE STRATÉGIQUE LE LIT COMME LE d100 (précision de l'auteur, 21 déc. 2026) : c'est un bonus aux
+## DÉGÂTS, exactement comme dans le d100 — il ne touche donc PAS aux chances de toucher de ce mode, qui se calculent
+## en pourcentage sur la Dextérité, la Vitesse et la Chance (voir ReglesStrategiques.chances_de_toucher).
+## Les deux se cumulent, chacun son métier : `bonus_attaque` fait MAL, `bonus_toucher` TOUCHE.
 @export var bonus_attaque: int = 0
 ## ⭐⭐⭐ LE BONUS DE TOUCHER, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
 ##

@@ -38,6 +38,17 @@ var valide: bool = true
 ## ordinaire : la différence compte pour le joueur, qui doit savoir que sa cible s'est dérobée.
 var dissimule: bool = false
 
+## ⭐⭐⭐ LES DEUX POURCENTAGES DU COUP, QUAND LE SYSTÈME EN DONNE (21 déc. 2026, mode stratégique : « affiche juste
+## les Hit et Crit % »). Le d20 et le d100 les laissent à -1 : leur coup se raconte avec son dé et ses totaux, comme
+## avant (voir JournalDeCombat.chiffres_du_coup).
+##
+## ⚠️⚠️ C'EST LE RÉSULTAT QUI LES PORTE, ET C'EST VOULU : la présentation — journal, texte flottant — ne connaît
+## AUCUNE formule, elle montre ce que les règles ont mesuré. Le mode stratégique les remplit, les autres systèmes les
+## laissent vides, et l'affichage n'a donc qu'UN test à faire : « y a-t-il un pourcentage ? »
+var pourcentage_toucher: int = -1
+## …et le pourcentage de CRITIQUE du même coup. Voir pourcentage_toucher : -1 = le système n'en dit rien.
+var pourcentage_critique: int = -1
+
 ## ⭐⭐⭐ CE QUE LE SYSTÈME A MESURÉ POUR LES DÉGÂTS, quand il le sait : la stat qui les donne, SA VALEUR, ce que la
 ## capacité y ajoute, la stat qui les défend et la sienne (voir ReglesD100.valeurs_degats). ⚠️ C'est le SEUL endroit
 ## où ces nombres existent sans être recalculés : les relire ailleurs relancerait des dés, et le journal dirait

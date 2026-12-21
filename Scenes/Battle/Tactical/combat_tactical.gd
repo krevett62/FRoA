@@ -4171,6 +4171,28 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 		await _attendre_le_repos()
 
 
+## ⭐⭐⭐ LES COUPS D'UNE ACTION, quand le SYSTÈME en décide le nombre (21 déc. 2026, mode stratégique : l'auteur a
+## demandé « 1 + 0,2 × (Vitesse attaquant − Vitesse défenseur), arrondi vers le bas, minimum 1 » — et il a confirmé
+## que c'est un nombre PAR ACTION).
+##
+## La règle d'hier est UNE attaque par action (voir le clic du joueur, plus bas) ; un système qui a une formule
+## (`ReglesCombat.nombre_de_coups`, qui rend 0 quand il n'a pas d'avis) en donne davantage — et chaque coup repasse
+## par `_frapper`, donc par la même résolution, les mêmes phrases et les mêmes gestes qu'un coup ordinaire.
+##
+## ⚠️⚠️ ON S'ARRÊTE DÈS QUE LA CIBLE TOMBE, et ce n'est pas une politesse : `_frapper` interrogerait la règle pour
+## frapper un corps, qui répondrait « ne peut rien faire ». Un mort ne prend pas les coups suivants.
+## ⚠️ Et si `coups` vaut 1 (le cas de tous les modes d'aujourd'hui), c'est EXACTEMENT un seul coup, comme avant.
+func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	var coups: int = regles.nombre_de_coups(attaquant, defenseur) if regles != null else 0
+	if coups <= 1:
+		_frapper(attaquant, defenseur)
+		return
+	for coup in coups:
+		if combat_fini or not is_instance_valid(self) or not attaquant.est_vivant() or not defenseur.est_vivant():
+			return
+		_frapper(attaquant, defenseur)
+
+
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, defenseur)
 	var resultat: Variant = coup["resultat"]
@@ -4859,7 +4881,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# coup, plus rien n'est cliquable — ni une case, ni une autre proie — et « Fin du tour » est la seule
 		# sortie. Sans cela, la première version recalculait les cibles après la frappe et l'on pouvait frapper
 		# indéfiniment tant que la cible restait debout : ce n'était plus un tour, c'était une moisson.
-		_frapper(unite_active, vise)
+		# ⭐⭐⭐ MAIS LE SYSTÈME PEUT EN DONNER PLUSIEURS PAR ACTION (21 déc. 2026, mode stratégique) : on lui demande
+		# donc, et la règle du crawler reste seule juge quand il n'a pas d'avis (voir _porter_les_coups_de_l_arme).
+		_porter_les_coups_de_l_arme(unite_active, vise)
 		attaque_armee = false
 		# ⭐ Une attaque DÉPENSE l'action, comme une posture ou une cachette : une seule voie pour le dire.
 		_depenser_l_action()

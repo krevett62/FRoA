@@ -228,6 +228,15 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## Voir `EffetCapacite.types` pour le vocabulaire (états du catalogue, mots des types de dégâts, mots libres), et
 ## `ReglesCombat.types_de_l_effet` pour ce que le moteur en déduit tout seul.
 @export var types: Array[String] = []
+## ⭐⭐⭐ CETTE CAPACITÉ SE BAT-ELLE COMME UNE ARME ? — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
+##
+## Le mode stratégique juge un POUVOIR sur la Magie et la Résistance (voir
+## ReglesStrategiques.chances_de_toucher_du_pouvoir) — c'est la règle des sorts. Mais une TECHNIQUE MARTIALE, écrite
+## comme une capacité, doit pouvoir se juger comme un coup d'épée : avec ce drapeau à vrai, elle passe sur
+## Skill contre Speed, le profil de l'ATTAQUE DE BASE (voir ReglesStrategiques.chances_de_toucher).
+##
+## ⚠️ Aucun autre mode ne le lit : le d20 et le d100 jugent une capacité par ses propres seuils (ParametresD100).
+@export var attaque_physique: bool = false
 ## ⭐⭐⭐ LE BONUS DE TOUCHER DE CE POUVOIR, EN POUR CENTAGE — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
 ##
 ## Il s'ajoute au pourcentage du toucher du pouvoir dans ce mode (voir

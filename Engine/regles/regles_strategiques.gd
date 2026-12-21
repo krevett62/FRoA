@@ -156,6 +156,18 @@ static func bonus_de_critique(attaquant: FicheEntite, capacite: FicheCapacite = 
 	return arme.bonus_critique if arme != null else 0
 
 
+## ⭐⭐⭐ CETTE CAPACITÉ SE JUGE-T-ELLE SUR LES CARACTÉRISTIQUES PHYSIQUES ? (21 déc. 2026, demande de l'auteur :
+## « on peut garder cette possibilité d'utiliser skill/speed à la place de magie/res au cas où ».)
+##
+## Vrai pour l'ATTAQUE DE BASE (aucune capacité : l'arme tenue), et pour une capacité écrite comme une technique
+## martiale (`FicheCapacite.attaque_physique`). Faux pour un pouvoir ordinaire, qui se juge sur Magie et Résistance.
+##
+## ⚠️⚠️ UN SEUL ENDROIT DÉCIDE, ET LES DEUX CALCULS L'APPELLENT — celui de l'issue et celui des pourcentages
+## affichés. Sans cela, l'écran pourrait annoncer un profil pendant que le dé en juge un autre.
+static func profil_physique(capacite: FicheCapacite = null) -> bool:
+	return capacite == null or capacite.attaque_physique
+
+
 ## ==============================================================================
 ## 3. LE NOMBRE DE COUPS D'UNE ATTAQUE
 ## ==============================================================================
@@ -213,11 +225,11 @@ func jet_initiative(_cible: FicheEntite, _agilite_maximale: int = 0) -> int:
 func _issue_de_touche(_val: int, _facteur: float, jet: int, params: ParametresD100, _malus_seuil: int = 0,
 		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
 		capacite: FicheCapacite = null) -> Dictionary:
-	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
-	var critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
-	if capacite != null:
-		toucher = chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
-		critique = chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
+	var physique := profil_physique(capacite)
+	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)) if physique \
+		else chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
+	var critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)) if physique \
+		else chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
 
 	# ⭐⭐⭐ UN POUVOIR SANS DÉGÂT NE CRITIQUE PAS (l'auteur : « pour un pouvoir portant seulement un effet/état sans
 	# dégât, le critique n'aura aucune influence ») : le pourcentage est calculé — l'écran peut l'afficher —, mais un
@@ -256,7 +268,9 @@ func _issue_de_touche(_val: int, _facteur: float, jet: int, params: ParametresD1
 ## c'est ce que le joueur veut lire, et c'est le tirage qui décide, pas l'affichage.
 func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite = null) -> Dictionary:
-	if capacite != null:
+	# ⚠️ LE PROFIL SE DEMANDE, il ne se devine pas (voir profil_physique) : une technique martiale se juge comme une
+	# épée, et l'écran doit annoncer exactement ce que le dé va juger.
+	if not profil_physique(capacite):
 		return {
 			"toucher": chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
 			"critique": chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
@@ -265,6 +279,23 @@ func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		"toucher": chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
 		"critique": chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
 	}
+
+
+## ⭐⭐⭐ LES DEUX POURCENTAGES PARTENT AVEC LE RÉSULTAT (21 déc. 2026) : le journal et l'écran ne connaissent aucune
+## formule, c'est le RÉSULTAT qui porte ce qui a été jugé (voir ResultatAttaque.pourcentage_toucher).
+##
+## ⚠️ ON ENRICHIT CE QUE LE d100 VIENT DE RÉSOUDRE, sans rien recalculer ni dupliquer : les dégâts, les résistances,
+## les absorptions et les effets restent SON travail, mot pour mot. C'est la seule ligne que ce mode ajoute à la
+## résolution — et comme `resoudre_attaque` passe par ici, l'attaque de base en profite aussi.
+func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null,
+		defense_active: bool = false) -> ResultatAttaque:
+	var resultat: ResultatAttaque = super(attaquant, cible, capacite, defense_active)
+	if resultat == null:
+		return resultat
+	var pourcentages := pourcentages_du_coup(attaquant, cible, capacite)
+	resultat.pourcentage_toucher = int(pourcentages.get("toucher", -1))
+	resultat.pourcentage_critique = int(pourcentages.get("critique", -1))
+	return resultat
 
 
 ## LE SYSTÈME, EN UNE PHRASE (journal, écran de règles).
