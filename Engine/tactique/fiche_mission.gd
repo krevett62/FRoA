@@ -44,6 +44,31 @@ extends Resource
 ## mission qui ne dit rien se joue donc exactement comme avant.
 @export var fond: Texture2D
 
+## ⭐⭐⭐ LE SCRIPT DE CETTE MISSION (21 déc. 2026, demande de l'auteur : « un éventuel script de mission qu'on pourra
+## écrire comme on a fait pour les capacités et ia_specifiques — il faudra d'ailleurs rajouter cette variable je pense que
+## ce sera forcément utile dès qu'on veut scripter un événement dans une mission »).
+##
+## ⚠️⚠️ C'EST UN NOM, PAS UN FICHIER, ET C'EST LA FORME DE TOUT LE PROJET : `FicheEntite.script_ia` porte « SC_Zio », et
+## une capacité porte le nom de son PATRON. Une mission portera donc le nom de son script, et un carrefour — à écrire,
+## sur le modèle de `Engine/combat/patrons_de_capacite.gd` — dira ce que chaque nom produit. ⚠️ Un `.tres` ne référence
+## jamais un `.gd` directement : un script renommé ou déplacé ne casse ainsi aucune donnée.
+##
+## ⚠️ VIDE = MISSION MUETTE, et c'est le cas de toutes celles d'aujourd'hui : rien ne change pour elles.
+##
+## ⭐⭐⭐ LES DÉCLENCHEURS QU'UNE MISSION PEUT AVOIR — écrits ici pour qu'on choisisse en connaissance de cause, sans
+## qu'aucun ne soit câblé aujourd'hui, et tous à partir de moments que l'écran tactique SAIT DÉJÀ dire :
+##    • LE COMBAT COMMENCE, avant le premier tour — un dialogue d'ouverture, une unité qui était cachée ;
+##    • LE TOUR D'UN CAMP COMMENCE ou S'ACHÈVE — des renforts tous les N tours, une relève ;
+##    • UNE CRÉATURE MEURT, des leurs ou des nôtres — un chef qui change de forme, une porte qui s'ouvre ;
+##    • UNE CRÉATURE ARRIVE SUR UNE CASE : le vrai déclencheur de ce genre de jeu — atteindre un point, toucher un objet,
+##      entrer dans la zone d'une embuscade ;
+##    • UNE ZONE EST ENVAHIE (un camp tient toutes les cases d'un rectangle peint) — tenir un point, ouvrir une porte ;
+##    • L'OBJECTIF CHANGE (voir `objectif`) — une seconde phase qui commence ;
+##    • LE NOMBRE DE TOURS ATTEINT — la défense qui doit tenir dix tours.
+## ⚠️ CHACUN DE CES MOMENTS EXISTE DÉJÀ DANS LE DÉROULÉ DU COMBAT : le travail d'un patron de mission est de se BRANCHER
+## dessus, jamais d'inventer un second déroulé.
+@export var script_de_mission: String = ""
+
 @export_group("Les deux camps")
 ## ⭐⭐⭐ LA TROUPE DE LA PARTIE COMBAT-ELLE ICI ? (défaut : oui.) Vrai, les personnages de ta partie montent au front
 ## EN PLUS des unités ci-dessous — c'est la campagne, où les personnages qu'on a formés SONT l'armée. Faux, la

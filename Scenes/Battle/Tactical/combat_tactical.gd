@@ -385,7 +385,14 @@ func _ready() -> void:
 	# ⭐⭐⭐ LA MISSION, SI LA PARTIE EN JOUE UNE (21 déc. 2026) : elle apporte sa carte, ses unités et son objectif
 	# (voir `FicheMission`). ⚠️ NULLE EST LE CAS DE TOUT LE JEU D'AUJOURD'HUI, et la préparation qui suit est alors
 	# mot pour mot celle d'hier — c'est la promesse de ce chantier.
-	mission = GameState.mission_en_cours
+	# ⭐⭐⭐ LA MISSION JOUÉE SE COMPLÈTE PAR SA CARTE (21 déc. 2026, retour de l'auteur : « quand je lance la mission
+	# depuis le fichier mission et pas depuis la map, les unités ne démarrent pas là où elles doivent être et leur zone
+	# ressemble à une bande »). ⚠️⚠️ LES DEUX DÉFAUTS VENAIENT DE LÀ : sa mission ne porte QUE le chemin de sa carte,
+	# donc son terrain était NUL — l'écran prenait le plateau d'arène par défaut, dont les maisons ne sont pas des murs,
+	# et la bande du mode, faute de zone peinte. La carte est la base, la mission recouvre ce qu'elle a vraiment écrit
+	# (voir `CarteStrategique.mission_complete`). ⚠️ Sans carte, ou sans mission, rien ne change : la même porte rend la
+	# mission telle quelle, mot pour mot.
+	mission = Cartes.mission_complete(GameState.mission_en_cours)
 	terrain = _le_terrain_du_combat()
 	plateau = terrain.creer_plateau()
 	equipe = _la_troupe()
@@ -1429,6 +1436,10 @@ var _fenetre_du_coup: PopupDuCoup = null
 ## ⚠️ LA PORTE DES CHANCES DE TOUCHER, CHARGÉE PAR SON CHEMIN (21 déc. 2026) : elle sert l'info du survol, et le
 ## chemin marche sans dépendre du balayage de l'éditeur (voir la même précaution pour la vignette du popup).
 const Chances := preload("res://Engine/regles/chances_de_toucher.gd")
+## ⭐⭐⭐ LA PORTE DES CARTES DE NIVEAU (21 déc. 2026) : c'est elle qui sait lire une carte peinte et en faire une mission
+## complète — terrain, zones, places, ennemis. L'écran s'en sert pour COMPLÉTER la mission qu'on lui donne (voir
+## `CarteStrategique.mission_complete`) : la carte est la base, la mission se pose par-dessus.
+const Cartes := preload("res://Engine/tactique/carte_strategique.gd")
 
 ## ⭐⭐ L'INFO-BULLE DU SURVOL, LA NÔTRE (21 déc. 2026) : elle est créée à la première demande (voir
 ## `_le_label_de_survol`) et c'est `_suivre_la_souris` qui la fait voyager avec le curseur.

@@ -54,6 +54,68 @@ static func charger(chemin: String) -> FicheMission:
 	return mission
 
 
+## ⭐⭐⭐ LA MISSION TELLE QUE L'ÉCRAN DOIT LA JOUER : LA CARTE EST LA BASE, ET LA MISSION SE POSE PAR-DESSUS
+## (21 déc. 2026, réponse de l'auteur : « la carte EST la base, la mission complète si des paramètres y sont mais en
+## général une mission liée à une carte en tscn reste vierge sauf pour sa description et son background »).
+##
+## ⚠️⚠️ LE SENS DU PONT, DANS CET ORDRE EXACT, ET C'EST LUI QUI COMPTE : une mission ne porte presque rien — son
+## identifiant, sa description, son fond — et TOUT LE RESTE vit dans la carte : son plateau, ses murs, ses zones, ses
+## places, ses ennemis. On charge donc la CARTE d'abord, et la mission ne recouvre que ce qu'elle a RÉELLEMENT écrit :
+## un champ qu'elle laisse vide garde la valeur de la carte.
+##
+## ⚠️⚠️ LE DÉFAUT QUE CE DÉTOUR RÉPARE (retour de l'auteur : « quand je lance la mission depuis le fichier mission et pas
+## depuis la map, les unités ne démarrent pas là où elles doivent être et leur zone ressemble à une bande ») : sa mission
+## ne porte QUE le chemin de sa carte, donc son terrain était NUL — l'écran prenait le plateau d'arène par défaut, dont
+## les maisons ne sont pas des murs, et la bande du mode, faute de zone peinte.
+##
+## ⚠️ SANS CARTE, ELLE REND LA MISSION TELLE QUELLE, mot pour mot : une mission écrite à la main ne croise jamais ce
+## chemin, et rien ne change pour elle.
+##
+## ⚠️ ELLE NE TOUCHE NI À LA DONNÉE DE L'AUTEUR NI À SA CARTE : `charger` fabrique une mission NEUVE à chaque appel, et
+## c'est cette copie qu'on recouvre. Le fichier du disque n'est jamais modifié.
+static func mission_complete(mission: FicheMission) -> FicheMission:
+	if mission == null:
+		return null
+	if mission.carte_de_niveau.is_empty():
+		return mission
+	var de_la_carte := charger(mission.carte_de_niveau)
+	if de_la_carte == null:
+		return mission
+
+	# L'IDENTITÉ PASSE TOUJOURS : c'est bien la mission qu'on a choisie, et le journal doit dire SON nom.
+	if not mission.id.is_empty():
+		de_la_carte.id = mission.id
+	if not mission.nom.is_empty():
+		de_la_carte.nom = mission.nom
+	if not mission.description.is_empty():
+		de_la_carte.description = mission.description
+	# ⭐ LE FOND DE LA MISSION, qui habille le plateau ET la fenêtre d'un coup (voir CombatTactique._la_chaine_des_fonds).
+	if mission.fond != null:
+		de_la_carte.fond = mission.fond
+	if not mission.script_de_mission.is_empty():
+		de_la_carte.script_de_mission = mission.script_de_mission
+
+	# ⚠️⚠️ LES PLANS NE RECOUVRENT QUE S'ILS PARLENT : un tableau vide veut dire « je ne dis rien » — c'est la convention
+	# de TOUS ces champs (voir FicheMission), et c'est elle qui fait qu'une mission vierge laisse la carte intacte.
+	if mission.terrain != null:
+		de_la_carte.terrain = mission.terrain
+	if not mission.unites.is_empty():
+		de_la_carte.unites = mission.unites
+	if not mission.ennemis.is_empty():
+		de_la_carte.ennemis = mission.ennemis
+	if not mission.cases_de_la_troupe.is_empty():
+		de_la_carte.cases_de_la_troupe = mission.cases_de_la_troupe
+	if not mission.zone_de_la_troupe.is_empty():
+		de_la_carte.zone_de_la_troupe = mission.zone_de_la_troupe
+	if not mission.cases_des_ennemis.is_empty():
+		de_la_carte.cases_des_ennemis = mission.cases_des_ennemis
+	de_la_carte.objectif = mission.objectif
+	# ⚠️ `la_troupe_participe` EST UN BOOLÉEN, DONC IL N'A PAS DE « VIDE » : il se copie TOUJOURS (vrai par défaut, le cas
+	# du jeu d'aujourd'hui). Sans cette ligne, une carte qui ne le déclare pas l'écraserait en silence.
+	de_la_carte.la_troupe_participe = mission.la_troupe_participe
+	return de_la_carte
+
+
 ## LES CARTES DISPONIBLES, celles que l'arène liste, récursivement comme partout ailleurs dans ce projet.
 ##
 ## ⚠️⚠️ ON LIT PAR `FileUtils.get_files_in_dir`, et PAS par `GameConstants.fichiers_de` : ce dernier ne rend que des
