@@ -67,7 +67,44 @@ extends Resource
 ##    • LE NOMBRE DE TOURS ATTEINT — la défense qui doit tenir dix tours.
 ## ⚠️ CHACUN DE CES MOMENTS EXISTE DÉJÀ DANS LE DÉROULÉ DU COMBAT : le travail d'un patron de mission est de se BRANCHER
 ## dessus, jamais d'inventer un second déroulé.
-@export var script_de_mission: String = ""
+## ⭐⭐⭐ PLUSIEURS ÉVÉNEMENTS PAR MISSION (21 déc. 2026, demande de l'auteur : « comme on a des triggers que tu as cités,
+## il faut passer la variable de la mission en dictionnaire (array[trigger, script]) — tu peux jouer plusieurs events dans
+## une même mission »).
+##
+## ⭐ LA FORME EST CELLE DE TOUS LES PLANS DE CETTE FICHE (voir `unites`, `ennemis`) : un tableau de dictionnaires, et deux
+## clés à écrire dans l'inspecteur, en français comme partout ailleurs ici :
+##    • « declencheur » : la VALEUR de `GameConstants.DeclencheurDeMission` qui arme cette entrée ;
+##    • « script »      : le NOM du patron à jouer (voir `PatronsDeMission`, et le paragraphe ci-dessus pour la raison
+##                        d'un nom plutôt que d'un chemin de fichier).
+##
+## ⚠️⚠️ UNE MISSION PEUT DONC JOUER AUTANT D'ÉVÉNEMENTS QU'ELLE VEUT, y compris PLUSIEURS SUR LE MÊME DÉCLENCHEUR — deux
+## renforts au même tour, deux répliques au lever du rideau. L'ORDRE DU TABLEAU EST L'ORDRE DE JEU : c'est la seule chose
+## qui départage deux entrées du même déclencheur, et elle se lit dans l'inspecteur.
+##
+## ⚠️ VIDE = MISSION MUETTE, et c'est le cas de toutes celles d'aujourd'hui.
+@export var script_de_mission: Array[Dictionary] = []
+
+
+## ⭐⭐⭐ LES SCRIPTS À JOUER POUR CE DÉCLENCHEUR, DANS L'ORDRE DU TABLEAU (21 déc. 2026) : LA porte de lecture des
+## événements d'une mission. L'écran de combat l'appellera chaque fois qu'un des moments de `DeclencheurDeMission` arrive,
+## et n'aura jamais à connaître la forme des entrées.
+##
+## ⚠️⚠️ ELLE TOLÈRE TOUT CE QU'UN INSPECTEUR PEUT ÉCRIRE, et c'est indispensable : un déclencheur absent ou hors énuméré,
+## un script vide, une entrée qui n'est pas un dictionnaire — tout cela est IGNORÉ sans un mot. Un plan d'auteur
+## approximatif ne doit pas empêcher un combat de se jouer : c'est la règle de `positions_du_groupe`, et de toute cette
+## fiche.
+func evenements_du_declencheur(declencheur: int) -> Array[String]:
+	var scripts: Array[String] = []
+	for entree in script_de_mission:
+		if not (entree is Dictionary):
+			continue
+		var plan: Dictionary = entree
+		if int(plan.get("declencheur", -1)) != declencheur:
+			continue
+		var script := str(plan.get("script", "")).strip_edges()
+		if not script.is_empty():
+			scripts.append(script)
+	return scripts
 
 @export_group("Les deux camps")
 ## ⭐⭐⭐ LA TROUPE DE LA PARTIE COMBAT-ELLE ICI ? (défaut : oui.) Vrai, les personnages de ta partie montent au front

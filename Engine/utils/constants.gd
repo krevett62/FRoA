@@ -387,6 +387,50 @@ enum ObjectifDeMission {
 }
 
 
+## ⭐⭐⭐ LES MOMENTS OÙ UNE MISSION PEUT DÉCLENCHER QUELQUE CHOSE (21 déc. 2026, demande de l'auteur : « comme on a des
+## triggers que tu as cités, il faut passer la variable de la mission en dictionnaire (array[trigger, script]) »).
+##
+## ⚠️⚠️ CHACUN DE CES MOMENTS EXISTE DÉJÀ DANS LE DÉROULÉ DU COMBAT — l'écran tactique les traverse tous — et le travail
+## d'un patron de mission est de se BRANCHER dessus, jamais d'inventer un second déroulé. C'est ce qui rend cette liste
+## honnête : on n'ajoute pas un moteur, on NOMME des instants qui ont déjà lieu.
+##
+## ⚠️ ON AJOUTE À LA FIN (la règle des énumérés de ce projet) : un déclencheur rangé au milieu changerait la VALEUR de
+## tous ceux qui le suivent, et les missions déjà écrites joueraient autre chose sans que personne ne l'ait demandé.
+enum DeclencheurDeMission {
+	DEBUT_DE_COMBAT,      ## Avant le premier tour : un dialogue d'ouverture, une unité qui était cachée
+	DEBUT_D_UN_TOUR,      ## Le tour d'un camp commence : des renforts tous les N tours, une relève
+	FIN_D_UN_TOUR,        ## Le tour d'un camp s'achève : un compte à rebours, une porte qui se referme
+	UNE_CREATURE_MEURT,   ## Des leurs ou des nôtres : un chef qui change de forme, une clé qui tombe
+	UNE_CREATURE_ARRIVE,  ## Sur une case : atteindre un point, toucher un objet, entrer dans une embuscade
+	UNE_ZONE_ENVAHIE,     ## Un camp tient toutes les cases d'un rectangle peint : tenir un point, ouvrir une porte
+	OBJECTIF_CHANGE,      ## Voir `ObjectifDeMission` : une seconde phase qui commence
+	UN_NOMBRE_DE_TOURS,   ## Atteint : la défense qui doit tenir dix tours
+}
+
+
+## ⭐ LE LIBELLÉ D'UN DÉCLENCHEUR, POUR CE QUI SE MONTRE À L'ÉCRAN (même règle que `nom_du_mode` : les mots affichés
+## vivent ici, à un seul endroit, et l'écran ne les réinvente pas).
+static func nom_du_declencheur(declencheur: int) -> String:
+	match declencheur:
+		DeclencheurDeMission.DEBUT_DE_COMBAT:
+			return "Début du combat"
+		DeclencheurDeMission.DEBUT_D_UN_TOUR:
+			return "Début d'un tour"
+		DeclencheurDeMission.FIN_D_UN_TOUR:
+			return "Fin d'un tour"
+		DeclencheurDeMission.UNE_CREATURE_MEURT:
+			return "Une créature meurt"
+		DeclencheurDeMission.UNE_CREATURE_ARRIVE:
+			return "Une créature arrive sur une case"
+		DeclencheurDeMission.UNE_ZONE_ENVAHIE:
+			return "Une zone est envahie"
+		DeclencheurDeMission.OBJECTIF_CHANGE:
+			return "L'objectif change"
+		DeclencheurDeMission.UN_NOMBRE_DE_TOURS:
+			return "Un nombre de tours est atteint"
+	return "Inconnu (%d)" % declencheur
+
+
 ## L'écran de combat de la partie, selon le mode. ⭐ Un seul endroit décide : GameState.lancer_combat, par où
 ## passent le donjon, la carte du monde et l'écran de mise au point.
 ##
