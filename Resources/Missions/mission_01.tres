@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FicheMission" format=3 uid="uid://bmq246dn8xxxv"]
+
+[ext_resource type="Script" uid="uid://cxaglccuootob" path="res://Engine/tactique/fiche_mission.gd" id="1_m35aa"]
+
+[resource]
+script = ExtResource("1_m35aa")
+id = "mission_01"
+nom = "Mission 01"
+description = "La mission de test actuel pour e mode stratégique"
+carte_de_niveau = "res://Scenes/Maps/Strategiques/Niveau_1.tscn"
+metadata/_custom_type_script = "uid://cxaglccuootob"
