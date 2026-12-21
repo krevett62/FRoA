@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="FicheItem" format=3]
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bvs451xv8snoc"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kr1f1"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_lgvll"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_kr1f1"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_lgvll"]
 
 [resource]
 script = ExtResource("2_lgvll")

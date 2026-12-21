@@ -8,5 +8,5 @@ type_degats = 4
 formule = "1d4"
 level_scaling = 1
 scaling_strength = "1"
-stat_dd = 5
+categories_dispel = null
 metadata/_custom_type_script = "uid://bg5wkp5ea1mna"

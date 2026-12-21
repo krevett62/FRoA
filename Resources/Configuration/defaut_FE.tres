@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConfigurationPartie" format=3 uid="uid://b7eqhb00cmald"]
+
+[ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_05meg"]
+
+[resource]
+script = ExtResource("1_05meg")
+nom_du_jeu = "d100 — Fire Emblem"
+systeme_de_regles = 1
+mode_montee = 0
+repos_type = 1
+methode_caracteristiques = 0
+jet_caracteristiques = "1d10e+4"
+dossier_classes = "res://Resources/Classes/d100_FE/"
+dossier_races = "res://Resources/Races/d100_fe/"
+roster_de_depart = "res://Resources/Characters/Roster_FE/"
+dossier_monstres = "res://Resources/Monsters/d100_FE/"
+mode_de_combat = 2

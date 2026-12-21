@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DefinitionRace" format=3 uid="uid://1y0mlbmelvem"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_5qg6n"]
+[ext_resource type="Script" uid="uid://dj2jol5rph6lg" path="res://Engine/fiches/definition_race.gd" id="2_hfo40"]
+
+[resource]
+script = ExtResource("2_hfo40")
+id = 22
+nom = ""
+systeme = 1
+metadata/_custom_type_script = "uid://dj2jol5rph6lg"

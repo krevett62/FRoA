@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://bgaj4brm3qi5a"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_80qyt"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="1_na78w"]
+
+[sub_resource type="Resource" id="Resource_tswne"]
+script = ExtResource("1_80qyt")
+stats = {
+"agilite": Array[int]([60, 0]),
+"chance": [50, 0],
+"constitution": Array[int]([70, 10]),
+"dexterite": Array[int]([80, 0]),
+"force": Array[int]([75, 25]),
+"intelligence": Array[int]([50, 0]),
+"mental": Array[int]([50, 0])
+}
+reserves = {
+"pv": [75, 15]
+}
+
+[resource]
+script = ExtResource("1_na78w")
+id = 81
+nom = "Warrior"
+abrege = "War"
+de_vie = "1d10+15"
+points_de_depart = {
+"agilite": "1d6+2",
+"chance": "1d8",
+"constitution": "1d6+3",
+"dexterite": "1d6+4",
+"force": "1d6+6",
+"intelligence": "1d4",
+"mental": "1d4+1"
+}
+attaque = []
+attaques = []
+systeme = 1
+croissance = SubResource("Resource_tswne")
+metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

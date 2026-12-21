@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://dctbryyh133jh"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_1ytlx"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_nt87g"]
+
+[resource]
+script = ExtResource("2_nt87g")
+id = "iron_axe"
+nom = "Hache de fer"
+emplacement = 1
+classes_autorisees = Array[int]([81, 64, 83, 84, 86, 87, 88])
+bonus_attaque = 2
+bonus_toucher = 5
+bonus_critique = 1
+metadata/_custom_type_script = "uid://dohakb26uyrrx"

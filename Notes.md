@@ -1,12 +1,12 @@
 A faire:
 -gestion des compétences inutiisées (acrobaties -> bonus reflexe?, athlétisme -> forcer verrou/reduction fatigue?, personnalité -> influence au marchand)
--Aptitudes spécifiques aux classes (repousser MV, etc...)
+-Aptitudes spécifiques aux classes (menu fait, capacités à créer: repousser MV, Rage, etc...)
 -Surprises à sens unique (à voir?)
 -Plaçables avec niveau-effet
 -ficheNiveau -> dictionary avec {symbole alphanumeriques -> Fiche (Piège, Entite, Rencontre, Trésor, Item, Event)} ex -> T1: FicheTreasure, B5: FicheEntite, etc...
 -sound effects (ficheItem/ficheCapacite + Events/Treasure)
 -music (ficheSite/ficheNiveau/ficheRegion + Battle + Battle start/victory/defeat)
--ficheItem/capacite/classe -> bonus vs "type" array
+-ficheItem/capacite/classe -> bonus vs "type" array (fait, bonus et types à ajouter)
     Fighters get -3 on Save vs. Death
     Mages get -3 on Save vs. Spell
     Priests get -3 on Save vs. Petrify

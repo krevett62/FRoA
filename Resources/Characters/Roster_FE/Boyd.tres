@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dlf7vd4m666g5"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_bm6td"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_gv4g8"]
+[ext_resource type="Resource" uid="uid://dctbryyh133jh" path="res://Resources/Items/d100_FE/iron_axe.tres" id="2_hpycn"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="3_hpycn"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="4_kqes5"]
+[ext_resource type="SpriteFrames" uid="uid://b16dppv77kq1p" path="res://Assets/Animations/Warrior/Warrior.tres" id="6_profil"]
+[ext_resource type="SpriteFrames" uid="uid://ddj5i51fxoqvk" path="res://Assets/Animations/Warrior/Warrior_tactique.tres" id="7_tactique"]
+
+[resource]
+script = ExtResource("3_hpycn")
+nom = "Boyd"
+classe = 81
+race = 22
+force = 9
+dexterite = 6
+constitution = 5
+intelligence = 4
+chance = 4
+agilite = 5
+mental = 3
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d10+15"
+pv_actuels = 19
+pv_max = 19
+systeme = 1
+animations = ExtResource("6_profil")
+animations_tactiques = ExtResource("7_tactique")
+slot_main_d = ExtResource("2_hpycn")
+equipement = {
+1: ExtResource("2_hpycn"),
+2: null,
+4: null,
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"
