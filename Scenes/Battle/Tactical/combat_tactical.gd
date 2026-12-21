@@ -4891,11 +4891,22 @@ func _dessiner_la_carte() -> void:
 				Rect2(Vector2(case_couteuse) * cote, Vector2(cote, cote)),
 				Color(0.45, 0.3, 0.15, 0.45)
 			)
-	for mur in plateau.obstacles:
-		carte.draw_rect(
-			Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
-			Color(0.08, 0.08, 0.1, 0.9)
-		)
+	# ⭐⭐⭐ ET LES MURS NE SE PEIGNENT PLUS QUAND LA CARTE LES MONTRE DÉJÀ (21 déc. 2026, retour de l'auteur avec sa
+	# capture : « les zones avec un calque physique apparaissent sombre sur la carte »).
+	#
+	# ⚠️⚠️ CE NOIR VENAIT D'ICI, ET IL A DEUX MÉTIERS QUI S'EXCLUENT : sur un plateau SANS dessin (l'arène, une salle de
+	# donjon sans tuiles), c'est LUI qui fait exister un mur — sans lui, un obstacle serait invisible et le joueur
+	# cliquerait dans le vide. Sur une carte PEINTE, l'auteur a déjà dessiné ses murs : le noir ne fait plus que
+	# masquer son travail. On ne le peint donc que quand il n'y a pas de carte à respecter.
+	#
+	# ⚠️ La règle se lit sur le DESSIN, jamais sur un mode : une carte de mission peut exister en tactique comme en
+	# stratégique, et c'est la présence des tuiles qui décide (voir `tuiles_de_la_carte`).
+	if tuiles_de_la_carte == null:
+		for mur in plateau.obstacles:
+			carte.draw_rect(
+				Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
+				Color(0.08, 0.08, 0.1, 0.9)
+			)
 
 	# ⭐⭐ LA NAPPE DES CASES À PORTÉE, en jaune/orangé clair (demande de l'auteur, 14 déc. 2026) : le rouge dit
 	# QUI l'unité peut frapper, la nappe dit OÙ elle peut agir — et c'est cette seconde réponse qui manquait pour
