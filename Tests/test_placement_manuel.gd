@@ -389,22 +389,26 @@ func test_on_ne_sort_pas_de_la_zone() -> void:
 
 
 ## ==============================================================================
-## 6. UNE ZONE PLEINE SE PREND PAR ÉCHANGE
+## 6. UNE ZONE PLEINE NE SE RÉORGANISE PLUS PAR ÉCHANGE
 ## ==============================================================================
 
-## ⭐⭐⭐ LE CAS DE L'AUTEUR, MESURÉ (21 déc. 2026 : « si je lance à partir d'une map déjà faite, je n'ai pas de zone qui
-## apparaît et je ne peux pas déplacer mes unités »). Sa carte peint TROIS cases pour TROIS héros — l'arène offre
-## autant d'emplacements que de cases peintes —, donc la zone est PLEINE : aucune case libre n'existe, et sans échange
-## aucun déplacement n'est seulement possible.
+## ⭐⭐⭐ LE GESTE D'ÉCHANGE A ÉTÉ RETIRÉ À LA DEMANDE DE L'AUTEUR (21 déc. 2026 : « en déploiement cliquer sur une autre
+## unité échange sa place avec celle actuelle c'est bien mais au final c'est super galère pour placer tes unités où tu
+## veux vu que dès que tu en sélectionnes une autre, elle inverse sa place avec celle que tu venais de placer au bon
+## endroit justement… il faut enlever ça ! »).
 ##
-## ⭐ CE QUE CE TEST VERROUILLE : la zone montre bien les cases de la troupe (le défaut était une zone VIDE), et un clic
-## sur l'un des siens ÉCHANGE les deux places — de quoi composer n'importe quelle disposition dans une zone pleine.
-func test_une_zone_pleine_se_prend_par_echange() -> void:
-	_debut("Une zone pleine se prend par échange")
+## ⚠️⚠️ CE QUE CE TEST VERROUILLE MAINTENANT : la zone reste AFFICHÉE et cliquable — c'était le défaut d'avant, une zone
+## vide, qui rendait tout déplacement impossible —, et cliquer un frère ne fait que le PRENDRE : aucun pion ne bouge, ni
+## celui qu'on vient de placer ni le sien. C'est exactement la gêne que l'auteur décrivait.
+##
+## ⚠️ LE CONTRÔLE QUI COMPTE EST CELUI DES DEUX CASES : un échange déplacerait les deux corps à la fois, donc c'est en
+## regardant CHAQUE case qu'on voit qu'aucun des deux n'a bougé.
+func test_cliquer_un_autre_heros_ne_deplace_personne() -> void:
+	_debut("Cliquer un autre héros ne déplace personne")
 
 	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):
 		echecs.append("Aucune configuration active : impossible de poser le mode stratégique")
-		_fin("Une zone pleine se prend par échange")
+		_fin("Cliquer un autre héros ne déplace personne")
 		return
 
 	var ecran: Variant = _une_partie(true, _une_mission_pleine())
@@ -417,7 +421,7 @@ func test_une_zone_pleine_se_prend_par_echange() -> void:
 	# c'est la seule chose que le joueur puisse cliquer pour bouger quelqu'un.
 	_verifier(
 		ecran.positions_atteignables.has(ou_second),
-		"La case de l'autre héros est dans la zone (elle se prend par échange)"
+		"La case de l'autre héros est dans la zone (elle reste cliquable)"
 	)
 	_verifier(
 		ecran.positions_atteignables.size() >= ecran.equipe.size(),
@@ -428,20 +432,20 @@ func test_une_zone_pleine_se_prend_par_echange() -> void:
 
 	_clic(ecran, ou_second)
 
-	_egal(ecran.plateau.origine_de(premier), ou_second, "Le héros placé a pris la case de l'autre")
-	_egal(ecran.plateau.origine_de(second), ou_premier, "…et l'autre a pris la sienne")
+	# ⭐⭐⭐ LE CLIC SUR UN FRÈRE LE PREND, ET NE BOUGE PERSONNE (voir l'en-tête : le geste d'échange a été retiré).
+	_egal(ecran.plateau.origine_de(premier), ou_premier, "Le héros qu'on venait de placer n'a pas bougé")
+	_egal(ecran.plateau.origine_de(second), ou_second, "…et celui qu'on a cliqué non plus")
 	_egal(ecran.unite_active, second, "C'est celui qu'on a cliqué qui a la main, maintenant")
-	_verifier(ecran.placement_en_cours, "Le placement continue : on peut encore échanger")
-	# ⚠️ ET PERSONNE N'EST DUPLIQUÉ NI PERDU : deux poses, deux corps — chacun sur la case de l'autre, exactement une
-	# fois. C'est la garde qui aurait manqué si l'échange s'était fait par deux déplacements ordinaires.
-	_egal(ecran.plateau.unite_sur(ou_second), premier, "La case de départ porte bien le premier, et lui seul")
-	_egal(ecran.plateau.unite_sur(ou_premier), second, "…et celle de l'autre porte le second")
+	_verifier(ecran.placement_en_cours, "Le placement continue : on peut encore déplacer")
+	# ⚠️ ET PERSONNE N'EST DUPLIQUÉ NI PERDU : deux poses, deux corps — chacun sur SA case, exactement une fois.
+	_egal(ecran.plateau.unite_sur(ou_second), second, "Sa case porte toujours le second, et lui seul")
+	_egal(ecran.plateau.unite_sur(ou_premier), premier, "…et celle du premier porte toujours le premier")
 	for heros in ecran.equipe:
 		_verifier(ecran.plateau.est_posee(heros), "%s est toujours posé" % heros.nom)
 
 	_lacher(ecran)
 	_rendre_le_mode()
-	_fin("Une zone pleine se prend par échange")
+	_fin("Cliquer un autre héros ne déplace personne")
 
 
 ## ==============================================================================

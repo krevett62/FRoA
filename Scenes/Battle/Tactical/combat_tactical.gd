@@ -1819,7 +1819,22 @@ func _reprendre_le_corps(combattant: FicheEntite) -> void:
 
 ## Ce que l'écran dit au joueur pendant le placement — UNE PHRASE, DEUX ENDROITS (l'ouverture, et chaque fois que la
 ## zone se repose) : deux textes différents pour le même moment se liraient comme deux règles différentes.
-const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. Cliquer un héros posé échange sa place avec la sienne. « Commencer le combat » lance la bataille."
+const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. Cliquer un autre héros change celui que vous déplacez, sans rien bouger. « Commencer le combat » lance la bataille."
+
+## ⭐⭐⭐ L'ÉCHANGE AU CLIC EST DÉSARMÉ (21 déc. 2026, demande de l'auteur : « en déploiement cliquer sur une autre unité
+## échange sa place avec celle actuelle c'est bien mais au final c'est super galère pour placer tes unités où tu veux vu
+## que dès que tu en sélectionnes une autre, elle inverse sa place avec celle que tu venais de placer au bon endroit
+## justement… il faut enlever ça ! »).
+##
+## ⚠️⚠️ LE GESTE ÉTAIT AMBIGU PAR CONSTRUCTION : cliquer un frère voulait dire DEUX choses — « je prends celui-là » et
+## « mets-le à la place de l'autre ». Comme le clic sert d'abord à CHOISIR, le joueur perdait le placement qu'il venait
+## de faire en changeant simplement d'unité, et rien ne l'en prévenait : le pion avait déjà bougé.
+##
+## ⚠️ POURQUOI UNE CONSTANTE, ET NON DU CODE ARRACHÉ : l'échange tient compte de choses vraies — deux corps d'UNE case,
+## une case bleue sous le clic, et le soin de retirer les DEUX corps avant de les reposer (voir `_echanger_deux_heros`).
+## Ce travail n'est pas perdu : il reste lisible ici, et si le geste doit revenir un jour, ce sera sous un autre
+## déclencheur — une touche maintenue — plutôt que sur le clic qui sert à choisir.
+const ECHANGE_AU_CLIC: bool = false
 ## La taille du mot « Déploiement », tout en haut de l'écran pendant la phase (voir `_ouvrir_le_placement`).
 const TAILLE_DU_MOT_DEPLOIEMENT: int = 36
 
@@ -5642,11 +5657,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var molette := event as InputEventMouseButton
 		if molette.pressed and molette.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			# ⚠️ La molette déplace la vue VERTICALEMENT, qui est le sens qui déborde ici (315 px environ) ; vers
-			# le haut, on remonte. Le bornage se fait dans _placer_la_carte, qui ramène le défilement dans ses
-			# limites avant de reposer la carte.
-			defilement.y += -GameConstants.PIXELS_PAR_CASE if molette.button_index == MOUSE_BUTTON_WHEEL_UP \
+			# ⚠️ La molette déplace la vue ; vers le haut, on remonte. Le bornage se fait dans _placer_la_carte, qui
+			# ramène le défilement dans ses limites AXE PAR AXE avant de reposer la carte.
+			# ⭐⭐⭐ MAJ + MOLETTE DÉFILE HORIZONTALEMENT (21 déc. 2026, retour de l'auteur : « en mode déploiement on ne
+			# peut pas faire défiler la carte pour voir où se situent les ennemis (on peut faire défiler haut bas avec la
+			# molette mais pas droite gauche) »).
+			# ⚠️ RIEN NE MANQUAIT AU DÉFILEMENT LUI-MÊME : `_placer_la_carte` borne DÉJÀ les deux axes séparément (voir
+			# `defilement`), et un plateau plus large que la zone produit un débordement horizontal depuis le premier
+			# jour. Il ne manquait que le GESTE, et c'est pour ça que la correction tient en trois lignes.
+			# ⚠️ MAJ PLUTÔT QUE DES BOUTONS DE MOLETTE LATÉRALE : toutes les souris n'en ont pas, alors que toute souris a
+			# une touche MAJ. Le pas reste UNE CASE, exactement comme la verticale — la vue ne saute pas.
+			var pas := -GameConstants.PIXELS_PAR_CASE if molette.button_index == MOUSE_BUTTON_WHEEL_UP \
 				else GameConstants.PIXELS_PAR_CASE
+			if molette.shift_pressed:
+				defilement.x += pas
+			else:
+				defilement.y += pas
 			_placer_la_carte()
 			return
 	# ⭐⭐⭐ LE CLIC QUI DÉSIGNE UNE AUTRE UNITÉ (21 déc. 2026) : il passe avant le reste de la main quand il tombe SUR un
@@ -5696,7 +5722,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# DEUX CORPS D'UNE CASE. Partout ailleurs (un allié hors de la zone, un grand corps), le clic garde son sens
 		# d'hier : il CHANGE le héros qu'on place, sans rien bouger sur le plateau.
 		var case_du_clic := plateau.case_de_pixels(clic.position - carte.position)
-		if choisi != null and choisi != unite_active \
+		# ⚠️ DÉSARMÉ : voir ECHANGE_AU_CLIC. Le clic qui choisit un autre héros ne fait plus que le PRENDRE (le bloc
+		# juste après), donc aucun pion ne bouge quand on change d'unité.
+		if ECHANGE_AU_CLIC and choisi != null and choisi != unite_active \
 				and positions_atteignables.has(case_du_clic) \
 				and plateau.taille_de(unite_active) == Vector2i.ONE \
 				and plateau.taille_de(choisi) == Vector2i.ONE:
