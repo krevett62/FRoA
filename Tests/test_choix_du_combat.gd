@@ -151,6 +151,41 @@ func test_le_strategique_debloque_les_plafonds_et_rien_d_autre() -> void:
 	_fin("le stratégique débloque les plafonds, et rien d'autre")
 
 
+## ⭐⭐⭐ LES DEUX LISTES DE NOMS DE MODES DOIVENT RESTER D'ACCORD (21 déc. 2026).
+##
+## L'inspecteur de Godot reçoit ses libellés d'une ANNOTATION (`@export_enum`), et l'arène affiche les siens par
+## `GameConstants.nom_du_mode`. Ce sont donc deux listes écrites à deux endroits — exactement le genre de doublon qui
+## se met à mentir six mois plus tard (« le menu dit Tactique, l'écran joue autre chose »).
+##
+## ⚠️⚠️ ET C'EST VÉRIFIABLE DEPUIS UN ESSAI, SANS REGARDER L'ÉCRAN : `get_property_list` rend le texte de l'annotation
+## tel que l'éditeur le reçoit (voir `hint_string`) et son `hint` — `PROPERTY_HINT_ENUM`, c'est-à-dire une LISTE
+## DÉROULANTE et pas un champ libre. L'essai prouve donc du même coup que le mode se CHOISIT dans l'inspecteur.
+func test_les_deux_listes_de_noms_de_modes_s_accorder() -> void:
+	_debut("l'inspecteur propose les modes, et les nomme comme l'arène")
+	var annonce := ""
+	var est_une_liste := false
+	for propriete in ConfigurationPartie.new().get_property_list():
+		if str(propriete.name) != "mode_de_combat":
+			continue
+		est_une_liste = int(propriete.hint) == PROPERTY_HINT_ENUM
+		annonce = str(propriete.hint_string)
+	_verifier(est_une_liste, "le mode se choisit dans une liste déroulante, jamais au clavier")
+	_verifier(not annonce.is_empty(), "…et cette liste porte des libellés")
+
+	var proposes := annonce.split(",")
+	_egal(proposes.size(), 3, "trois modes proposés, un par valeur de l'énuméré")
+	var attendus: Array[String] = []
+	for mode in [
+		GameConstants.ModeDeCombat.CLASSIQUE,
+		GameConstants.ModeDeCombat.TACTIQUE,
+		GameConstants.ModeDeCombat.STRATEGIQUE,
+	]:
+		attendus.append(GameConstants.nom_du_mode(mode))
+	for i in range(mini(proposes.size(), attendus.size())):
+		_egal(str(proposes[i]), attendus[i], "le libellé n°%d est celui que l'arène affiche" % (i + 1))
+	_fin("l'inspecteur propose les modes, et les nomme comme l'arène")
+
+
 ## ⭐⭐⭐ L'ANCIEN DRAPEAU COCHÉ À L'INVERSE : c'est lui qui décide — l'autre écran s'ouvre, et l'auteur n'a plus à
 ## éditer ses constantes ni pour voir le plateau, ni pour revenir à l'écran d'origine.
 func test_le_champ_coche_ouvre_l_autre_ecran() -> void:
