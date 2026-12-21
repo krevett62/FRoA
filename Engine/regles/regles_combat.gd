@@ -573,22 +573,26 @@ func effets_hors_combat(_lanceur: FicheEntite, _cible: FicheEntite, cap: FicheCa
 	return cap.effets
 
 
-## LE SYSTÈME DE RÈGLES DU JEU : la valeur choisie dans GameConstants.SYSTEME_DE_REGLES devient
-## un vrai système de règles. C'est ce que demandent le donjon et le combat, via
-## GameState.get_regles() : une partie ne joue qu'UN système, jamais les deux.
+## ⭐⭐⭐⚠️⚠️ C'EST LE SYSTÈME QUI DÉCIDE, ET PLUS LE MODE (21 déc. 2026, décision de l'auteur : « il faut qu'on fasse
+## comme ça dans l'enum, appelle le système "SRPG" », et « on peut très bien utiliser le plateau et les cartes en d20 »).
 ##
-## ⭐⭐⭐ ET LE MODE PEUT EN DÉCIDER AVANT LUI (21 déc. 2026) : le mode STRATÉGIQUE a le socle du d100 (mêmes
-## dégâts, mêmes effets) mais ses propres règles de toucher et de critique, donc sa propre classe de règles —
-## voir ReglesStrategiques.
+## Ce qui a changé, et pourquoi : le mode STRATÉGIQUE imposait SA classe de règles (`ReglesStrategiques`) du seul fait
+## qu'il était là — un mode disait donc COMMENT LE MONDE MARCHE, alors qu'un mode ne dit que COMMENT SE JOUE UNE
+## BATAILLE. Les deux axes sont maintenant séparés : le plateau, son écran, son déploiement et ses quantités suivent le
+## MODE ; les formules suivent le SYSTÈME. Un jeu d20 peut donc jouer sur le plateau avec ses propres règles, et le jeu
+## SRPG emporte ses quatre règles où qu'il se batte.
 ##
-## ⚠️⚠️ `mode` EST FACULTATIF, ET SON DÉFAUT EST « JE NE ME PRONONCE PAS » (-1) : un appelant d'aujourd'hui qui ne
-## connaît que le système obtient EXACTEMENT ce qu'il obtenait avant. Le mode se demande à GameState.
+## ⚠️ `mode` RESTE DANS LA SIGNATURE : les appelants le passent (`GameState.get_regles`), et il n'est simplement plus
+## consulté ici. Le jour où un MODE changera vraiment une formule, c'est à cette ligne que ça se lira.
+##
+## ⚠️ Et un système inconnu retombe sur le d20, comme avant.
+@warning_ignore("unused_parameter")
 static func pour_systeme(systeme: GameConstants.SystemeRegles, mode: int = -1) -> ReglesCombat:
-	if mode == GameConstants.ModeDeCombat.STRATEGIQUE:
-		return ReglesStrategiques.new()
 	match systeme:
 		GameConstants.SystemeRegles.D100:
 			return ReglesD100.new()
+		GameConstants.SystemeRegles.SRPG:
+			return ReglesStrategiques.new()
 		_:
 			return ReglesD20.new()
 

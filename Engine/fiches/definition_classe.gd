@@ -775,13 +775,15 @@ func est_lanceur() -> bool:
 ## ⚠️⚠️ C'EST LE SEUL MOMENT OÙ CES FORMULES SE TIRENT : un dé se relance à chaque lecture, donc une valeur relue
 ## plus tard ne serait plus la même. On tire UNE FOIS, à la naissance, et c'est le RÉSULTAT qui devient la
 ## caractéristique du personnage.
-## ⚠️ ET UNE CLÉ MAL ÉCRITE EST IGNORÉE, PAS DEVINÉE : une caractéristique qui n'existe pas dans la liste du mode
-## (voir GameConstants.est_une_caracteristique_de_classe) ne créera jamais un champ que personne ne lira.
+## ⚠️ ET UNE CLÉ MAL ÉCRITE EST IGNORÉE, PAS DEVINÉE : une caractéristique qui n'existe pas dans la liste DU SYSTÈME DE
+## CETTE CLASSE (voir GameConstants.est_une_caracteristique_de_classe, qui demande le système depuis le 21 déc. 2026) ne
+## créera jamais un champ que personne ne lira. ⚠️ C'est bien SON système qu'on interroge, pas celui de la partie : une
+## classe d100 peut très bien être lue pendant qu'on joue à autre chose (l'arène fait exactement ça).
 func rouler_les_points_de_depart() -> Dictionary:
 	var valeurs := {}
 	for cle in points_de_depart:
 		var nom := str(cle)
-		if not GameConstants.est_une_caracteristique_de_classe(nom):
+		if not GameConstants.est_une_caracteristique_de_classe(nom, systeme):
 			continue
 		var formule := str(points_de_depart[cle]).strip_edges()
 		if formule.is_empty():

@@ -124,7 +124,8 @@ func test_la_graine_donne_deux_fois_la_meme_unite() -> void:
 	_verifier(premiere != seconde, "Les deux unités sont deux objets distincts")
 	_egal(seconde.level, premiere.level, "…au même niveau")
 	_egal(seconde.pv_max, premiere.pv_max, "…avec les mêmes PV")
-	for cle in GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE:
+	# ⚠️ LA LISTE SE DEMANDE AU SYSTÈME (21 déc. 2026) : elle est le fait du jeu SRPG, pas d'un mode de combat.
+	for cle in GameConstants.get_stats_du_systeme(GameConstants.SystemeRegles.SRPG):
 		_egal(seconde.get_stat_base(cle), premiere.get_stat_base(cle),
 			"…et la même %s : une graine fixée rend l'unité reproductible" % cle)
 	_fin("la graine donne deux fois la même unité")
@@ -145,7 +146,8 @@ func test_une_montee_muette_gagne_autant() -> void:
 	muette.appliquer_le_niveau_de_depart(5, true)
 	_egal(muette.level, bruyante.level, "Les deux montent au même niveau")
 	_egal(muette.pv_max, bruyante.pv_max, "…et gagnent les mêmes PV")
-	for cle in GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE:
+	# ⚠️ Même correction que le premier essai : la liste appartient au SYSTÈME (21 déc. 2026).
+	for cle in GameConstants.get_stats_du_systeme(GameConstants.SystemeRegles.SRPG):
 		_egal(muette.get_stat_base(cle), bruyante.get_stat_base(cle),
 			"…et la même %s : le silence ne change que le silence" % cle)
 	_fin("une montée muette gagne autant")

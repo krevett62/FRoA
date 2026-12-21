@@ -59,27 +59,37 @@ func _issue(regles: ReglesStrategiques, attaquant: FicheEntite, defenseur: Fiche
 
 
 ## ==============================================================================
-## 1. LE BRANCHEMENT (pour_systeme avec, et sans, le mode)
+## 1. LE BRANCHEMENT (c'est le SYSTÈME qui décide, plus le mode)
 ## ==============================================================================
 
-func test_le_mode_se_branche_et_rien_d_autre_ne_bouge() -> void:
-	_debut("le mode se branche, et rien d'autre ne bouge")
-	var strategique := ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D100,
-		GameConstants.ModeDeCombat.STRATEGIQUE)
-	_verifier(strategique is ReglesStrategiques, "Le mode stratégique a ses propres règles")
-	_verifier(strategique is ReglesD100, "…qui ÉTENDENT le d100 : les dégâts et les effets sont les mêmes")
+## ⭐⭐⭐ LE SYSTÈME DÉCIDE, LE MODE NE DIT PLUS RIEN DES FORMULES (21 déc. 2026, décision de l'auteur : « il faut qu'on
+## fasse comme ça dans l'enum, appelle le système "SRPG" », et « on peut très bien utiliser le plateau et les cartes en
+## d20 »).
+##
+## ⚠️⚠️ CE QUE CET ESSAI PROUVE, ET POURQUOI IL A CHANGÉ : le mode STRATÉGIQUE imposait ses règles du seul fait qu'il
+## était là. Les deux axes sont maintenant séparés — le plateau, son écran, son déploiement et ses quantités suivent le
+## MODE ; les formules suivent le SYSTÈME — donc le même mode, avec un autre système, garde les règles de son système.
+func test_le_systeme_se_branche_et_le_mode_n_y_touche_plus() -> void:
+	_debut("le système se branche, et le mode n'y touche plus")
+	var srpg := ReglesCombat.pour_systeme(GameConstants.SystemeRegles.SRPG)
+	_verifier(srpg is ReglesStrategiques, "Le système SRPG a ses propres règles")
+	_verifier(srpg is ReglesD100, "…qui ÉTENDENT le d100 : les dégâts et les effets sont les mêmes")
 
-	# ⚠️⚠️ LA PROMESSE : un appelant qui ne dit rien du mode obtient les règles d'hier, mot pour mot.
-	var sans_mode := ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D100)
-	_verifier(sans_mode is ReglesD100 and not (sans_mode is ReglesStrategiques),
-		"Sans mode, on garde les règles d'hier")
-	var tactique := ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D100,
-		GameConstants.ModeDeCombat.TACTIQUE)
-	_verifier(tactique is ReglesD100 and not (tactique is ReglesStrategiques),
-		"Le mode tactique, lui, garde les règles du d100")
+	# ⭐⭐ LA SÉPARATION, PROUVÉE PAR LE MÊME MODE : en stratégique, le d100 reste le d100 et le d20 reste le d20.
+	var d100_en_strategique := ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D100,
+		GameConstants.ModeDeCombat.STRATEGIQUE)
+	_verifier(d100_en_strategique is ReglesD100 and not (d100_en_strategique is ReglesStrategiques),
+		"Un jeu d100 joué en stratégique garde les règles du d100 : le plateau ne change pas les formules")
+	_verifier(ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D20,
+		GameConstants.ModeDeCombat.STRATEGIQUE) is ReglesD20,
+		"Et un jeu d20 aussi — c'est ce qui permet de jouer sur le plateau en d20")
+
+	# ⚠️⚠️ ET LA PROMESSE D'HIER TIENT TOUJOURS : un appelant qui ne dit que le système obtient exactement la même chose.
+	_verifier(ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D100) is ReglesD100,
+		"Sans mode, le d100 reste le d100")
 	_verifier(ReglesCombat.pour_systeme(GameConstants.SystemeRegles.D20) is ReglesD20,
 		"Et le d20 reste le d20")
-	_fin("le mode se branche, et rien d'autre ne bouge")
+	_fin("le système se branche, et le mode n'y touche plus")
 
 
 ## ⭐⭐ LES TROIS CARACTÉRISTIQUES : Skill, Speed et Luck sont bel et bien la Dextérité, l'Agilité et la Chance, et

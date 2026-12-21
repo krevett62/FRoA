@@ -496,6 +496,21 @@ static func des_groupes(donnees: Array) -> Array[GroupeEnnemis]:
 	return faits
 
 
+## ⭐⭐⭐ LA ZONE DU CAMP D'EN FACE, QUAND LE MODE S'EN SERT (21 déc. 2026) : les cases que la carte dessine pour lui, et
+## RIEN quand le mode se déploie par bandes (tactique, classique).
+##
+## ⚠️⚠️ LE MODE DÉCIDE, JAMAIS LE SYSTÈME (mots de l'auteur : « ce qui dépend du plateau, c'est le mode de déploiement,
+## en zone plutôt qu'en bandes comme on a fait dans les autres modes »). La zone n'est pas une règle de jeu, c'est une
+## façon de poser ses troupes — un jeu d20 qui joue sur le plateau se déploie donc en bandes, comme hier.
+##
+## ⚠️ Et c'est la MÊME porte que le reste de l'écran : `GameState.mode_de_combat()`. Une mission, elle, se joue sur une
+## configuration stratégique (l'arène comme la ville la lancent ainsi), donc les deux disent la même chose.
+func _la_zone_du_camp_d_en_face() -> Array[Vector2i]:
+	if mission == null or GameState.mode_de_combat() != GameConstants.ModeDeCombat.STRATEGIQUE:
+		return [] as Array[Vector2i]
+	return mission.cases_des_ennemis
+
+
 ## LES DEUX CAMPS SUR LE PLATEAU. ⚠️ SANS MISSION, C'EST LE DÉPLOIEMENT D'HIER, appelé tel quel — la branche du
 ## jeu d'aujourd'hui est une seule ligne, et c'est elle qui porte la garantie « rien n'a bougé ».
 ##
@@ -520,12 +535,16 @@ func _deployer_les_deux_camps() -> Array[FicheEntite]:
 			plans_des_ennemis[i] if i < plans_des_ennemis.size() else [] as Array[Vector2i]
 		)
 		# ⚠️ La BANDE suit la distance du groupe, exactement comme le déploiement par zone (voir `placer`).
-		# ⭐⭐⭐ ET LA ZONE ENNEMIE DE LA CARTE PASSE AVANT ELLE (21 déc. 2026, demande de l'auteur) : quand la carte
-		# dessine une zone pour le camp d'en face, c'est elle qui recueille les créatures sans case peinte ; la bande ne
-		# sert plus que si la zone est pleine. Une mission qui n'en dessine aucune joue exactement comme hier.
+		# ⭐⭐⭐ ET LA ZONE ENNEMIE DE LA CARTE PASSE AVANT ELLE — MAIS SEULEMENT EN STRATÉGIQUE (21 déc. 2026, décision
+		# de l'auteur : « ce qui dépend du plateau, c'est le mode de déploiement, en zone plutôt qu'en bandes comme on a
+		# fait dans les autres modes »).
+		#
+		# ⚠️⚠️ LA ZONE N'EST PAS UNE RÈGLE DE SYSTÈME, C'EST UNE FAÇON DE SE DÉPLOYER : c'est donc le MODE qui tranche,
+		# jamais le système. Un jeu d20 qui joue sur le plateau se déploie en bandes, exactement comme hier ; un jeu SRPG
+		# qui se bat en tactique aussi.
 		restes.append_array(DeploiementTactique.placer_un_camp(
 			plateau, groupes[i].membres, points, GameConstants.CampTactique.ENNEMIS,
-			groupes[i].distance, graine_du_deploiement, mission.cases_des_ennemis
+			groupes[i].distance, graine_du_deploiement, _la_zone_du_camp_d_en_face()
 		))
 	return restes
 

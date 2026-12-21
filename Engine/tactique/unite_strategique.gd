@@ -131,7 +131,13 @@ static func depuis_classe(def_classe: DefinitionClasse, niveau: int = 1, graine:
 	# 1. LES VALEURS DE DÉPART, tirées une seule fois.
 	var depart := def_classe.rouler_les_points_de_depart()
 	var base := GameConstants.get_base_sans_repartition(def_classe.systeme)
-	for cle in GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE:
+## ⚠️ CETTE LIGNE DOIT SUIVRE LA CLASSE DU JOUEUR, ET RIEN DE PLUS : `DefinitionClasse.points_de_depart` décrit ce
+## qu'une SHAPE (= une classe du jeu) donne à ses troupes, et les clés lues sont celles de SA shape.
+##
+## ⚠️⚠️ LES CARACTÉRISTIQUES SE DEMANDENT AU **SYSTÈME**, PLUS AU MODE (21 déc. 2026) : c'est la même correction que
+## pour les règles — un mode dit comment se joue une bataille, un système dit comment le monde marche. Le jour où une
+## unité se battra sous d'autres règles, c'est `classe.systeme` qu'il faudra lire ici.
+	for cle in GameConstants.get_stats_du_systeme(GameConstants.SystemeRegles.SRPG):
 		if not depart.has(cle):
 			continue
 		# ⚠️ `_ajouter_stat_base` est le seul chemin d'écriture des caractéristiques de base (celui de la montée de

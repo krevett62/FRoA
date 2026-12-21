@@ -54,12 +54,18 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu %s, obtenu %s)" % [message, str(attendu), str(valeur)])
 
 
-## Une classe montée à la main, pour les DONNÉES : celle du mode stratégique est du d100 (mêmes règles), et ses dés
-## de réserves sont ÉNORMES — si un dé reprenait la main à la place des pourcentages, ça se verrait tout de suite.
+## Une classe montée à la main, pour les DONNÉES : c'est une classe du jeu SRPG — le socle du d100 PLUS la Chance —
+## et ses dés de réserves sont ÉNORMES : si un dé reprenait la main à la place des pourcentages, ça se verrait tout de
+## suite.
+##
+## ⚠️⚠️ SON SYSTÈME EST ÉCRIT ICI, ET IL LE FAUT (21 déc. 2026) : une classe VALIDE ses valeurs de départ contre la
+## liste de SON système (`est_une_caracteristique_de_classe`, qui demande désormais le système), et la Chance n'existe
+## ni en d20 ni en d100. Cet essai nommait la Chance sur une classe d100 — il passait du temps où la liste venait du
+## MODE ; il ne passe plus, et c'est la bonne réponse : une classe d100 qui nomme la Chance écrirait dans le vide.
 func _classe_a_moi() -> DefinitionClasse:
 	var classe := DefinitionClasse.new()
 	classe.nom = "ClasseTémoin"
-	classe.systeme = GameConstants.SystemeRegles.D100
+	classe.systeme = GameConstants.SystemeRegles.SRPG
 	classe.de_vie = "1d8+90"
 	classe.de_mp = "1d4+50"
 	return classe
@@ -145,33 +151,41 @@ func test_une_cle_inconnue_est_ignoree() -> void:
 	_fin("une clé inconnue s'ignore")
 
 
-## ⭐ LA LISTE DU MODE : la chance en plus des six du d100 — et chacune doit être une clé que la fiche connaît
+## ⭐ LA LISTE DU SYSTÈME : la chance en plus des six du d100 — et chacune doit être une clé que la fiche connaît
 ## vraiment, sinon la classe écrirait dans le vide.
-func test_les_sept_caracteristiques_du_mode() -> void:
-	_debut("les sept caractéristiques du mode")
-	var liste := GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE
+## ⚠️ ELLE SE DEMANDE AU SYSTÈME (21 déc. 2026) : elle était rangée sous le mode, à côté d'une liste rangée par
+## système — deux endroits pour une seule vérité.
+func test_les_sept_caracteristiques_du_systeme() -> void:
+	_debut("les sept caractéristiques du système SRPG")
+	var liste := GameConstants.get_stats_du_systeme(GameConstants.SystemeRegles.SRPG)
 	_egal(liste.size(), 7, "Six du d100, plus la chance")
 	_verifier(liste.has("chance"), "…et c'est bien la chance")
 	for cle in liste:
 		_verifier(GameConstants.CARACTERISTIQUES.has(cle) or cle == "chance",
 			"« %s » est une caractéristique que le moteur connaît vraiment" % cle)
-		_verifier(GameConstants.est_une_caracteristique_de_classe(cle),
+		_verifier(GameConstants.est_une_caracteristique_de_classe(cle, GameConstants.SystemeRegles.SRPG),
 			"…et une classe peut la nommer (%s)" % cle)
-	_verifier(not GameConstants.est_une_caracteristique_de_classe("vigueur"), "Une clé inventée reste dehors")
-	_verifier(not GameConstants.est_une_caracteristique_de_classe(""), "…même vide")
-	_fin("les sept caractéristiques du mode")
+	_verifier(not GameConstants.est_une_caracteristique_de_classe("vigueur", GameConstants.SystemeRegles.SRPG),
+		"Une clé inventée reste dehors")
+	_verifier(not GameConstants.est_une_caracteristique_de_classe("", GameConstants.SystemeRegles.SRPG),
+		"…même vide")
+	# ⭐⭐ ET LA MÊME QUESTION, POSÉE AU d100, RÉPOND NON POUR LA CHANCE : c'est ce qui prouve que la liste appartient
+	# bien à UN système, et non qu'elle est une liste unique déguisée en liste de système.
+	_verifier(not GameConstants.est_une_caracteristique_de_classe("chance", GameConstants.SystemeRegles.D100),
+		"La chance n'est pas une caractéristique de classe du d100")
+	_fin("les sept caractéristiques du système SRPG")
 
 
-## ⭐⭐ LA NOMENCLATURE : elle change la LECTURE, jamais les clés — et un mode muet ne change rien du tout.
+## ⭐⭐ LA NOMENCLATURE : elle change la LECTURE, jamais les clés — et un système muet ne change rien du tout.
 func test_la_nomenclature_est_un_affichage() -> void:
 	_debut("la nomenclature est un affichage")
-	for cle in GameConstants.CARACTERISTIQUES_DU_MODE_STRATEGIQUE:
-		var nom := GameConstants.get_nom_de_caracteristique(cle, GameConstants.ModeDeCombat.STRATEGIQUE)
+	for cle in GameConstants.get_stats_du_systeme(GameConstants.SystemeRegles.SRPG):
+		var nom := GameConstants.get_nom_de_caracteristique(cle, GameConstants.SystemeRegles.SRPG)
 		_verifier(nom != "" and not nom.contains("_"), "Un nom lisible est donné pour « %s » (%s)" % [cle, nom])
-	# Le mode qui ne se prononce pas lit ce que les écrans lisent aujourd'hui : rien ne bouge pour eux.
+	# Le système qui ne se prononce pas lit ce que les écrans lisent aujourd'hui : rien ne bouge pour eux.
 	_egal(GameConstants.get_nom_de_caracteristique("force"),
-		GameConstants.get_nom_de_caracteristique("force", GameConstants.ModeDeCombat.TACTIQUE),
-		"Sans mode déclaré, la lecture est celle d'hier")
+		GameConstants.get_nom_de_caracteristique("force", GameConstants.SystemeRegles.D20),
+		"Sans système déclaré, la lecture est celle d'hier")
 	_fin("la nomenclature est un affichage")
 
 

@@ -1251,7 +1251,28 @@ const PV_MAX_A_LA_MONTEE: bool = false
 ## C'est ce qui permet de faire deux créations différentes avec le même moteur.
 enum SystemeRegles {
 	D20,  ## D&D / Wizardry : classe d'armure, bonus de touche, 6 caractéristiques
-	D100  ## Le moteur d'origine : att/def/matt/mdef, Agilité et Mental, PV et dégâts plus élevés
+	D100, ## Le moteur d'origine : att/def/matt/mdef, Agilité et Mental, PV et dégâts plus élevés
+	## ⭐⭐⭐ LE JEU STRATÉGIQUE (SRPG) — LE TROISIÈME JEU DU MOTEUR (décision de l'auteur, 21 déc. 2026 : « il faut
+	## qu'on fasse comme ça dans l'enum, appelle le système "SRPG" »).
+	##
+	## ⚠️⚠️ CE N'EST PAS UN MODE, C'EST UN SYSTÈME — et c'est la correction d'une couture. Ses règles vivaient jusqu'ici
+	## accrochées au MODE stratégique (`ReglesCombat.pour_systeme` commençait par « si le mode est stratégique… »), alors
+	## qu'un MODE dit COMMENT SE JOUE UNE BATAILLE (le plateau, le déploiement, les quantités) et qu'un SYSTÈME dit
+	## COMMENT LE MONDE MARCHE (qui touche, qui critique, ce que la feuille affiche). Le mode stratégique était donc un
+	## troisième système qui s'ignorait — et la feuille de personnage, qui ne connaît QUE le système (mesuré : elle ne
+	## cite jamais le mode), ne pouvait pas le savoir.
+	##
+	## ⭐ CE QU'IL CONTIENT : le socle du d100 (dégâts, effets, résistances — inchangés, mots de l'auteur), PLUS les
+	## quatre règles du combat stratégique (voir `ReglesStrategiques`), PLUS son vocabulaire (Skill, Speed, Magie,
+	## Résistance, Luck — voir `NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME`), PLUS sa feuille (à venir).
+	##
+	## ⭐⭐ ET IL OUVRE LA PORTE À CE QUI SUIT : une expérience qui se calcule autrement (chantier annoncé : « créer ce
+	## nouveau système simplifiera le fait d'avoir une méthode de calcul différente pour l'xp »), et le plateau utilisé
+	## avec n'importe quelles règles — « on peut très bien utiliser le plateau et les cartes en d20 ».
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRÉ, comme tout ce qui se sauvegarde : le système part dans la sauvegarde sous forme
+	## d'index (`SaveData.systeme_de_regles`), donc insérer au milieu rebrancherait les parties existantes.
+	SRPG
 }
 
 ## ⭐⭐⭐ LE MODE DE SAUVEGARDE D'UNE PARTIE (demande de l'auteur, 7 déc. 2026). C'est une propriété de la
@@ -1351,7 +1372,9 @@ const SYSTEME_DE_REGLES: SystemeRegles = SystemeRegles.D20
 
 const NOMS_SYSTEMES: Dictionary = {
 	SystemeRegles.D20: "d20",
-	SystemeRegles.D100: "d100"
+	SystemeRegles.D100: "d100",
+	## ⭐ Le nom court du jeu stratégique (21 déc. 2026) : c'est lui qu'on lit dans un journal (« Système : srpg »).
+	SystemeRegles.SRPG: "srpg"
 }
 
 ## Nom court d'un système ("d20"), pour les journaux et les résumés.
@@ -1495,41 +1518,36 @@ static func get_jet_caracteristiques_par_defaut(methode: MethodeCaracteristiques
 const BASES_SANS_REPARTITION: Dictionary = {
 	SystemeRegles.D20: 10,
 	SystemeRegles.D100: 7,
+	## ⭐ Le SRPG partage la base du d100 (c'est son socle) : 7 (21 déc. 2026).
+	SystemeRegles.SRPG: 7,
 }
 
 static func get_base_sans_repartition(systeme: SystemeRegles) -> int:
 	return int(BASES_SANS_REPARTITION.get(systeme, 7))
 
 
-## ⭐⭐⭐ LES CARACTÉRISTIQUES DU MODE STRATÉGIQUE (21 déc. 2026, décision de l'auteur : « les stats sont les mêmes
-## que les 6 du d100 + la chance du d20, avec une nomenclature différente — ce n'est que de la nomenclature »).
+## ⭐⭐⭐ LES CARACTÉRISTIQUES DU SRPG : voir `STATS_SYSTEME_SRPG`, à côté des deux autres listes de système — c'est là
+## que la vérité vit depuis le 21 déc. 2026. ⚠️ La liste était ici, accrochée au MODE ; elle est partie avec le reste.
+
+## Cette caractéristique est-elle de celles qu'une CLASSE peut nommer, DANS SON SYSTÈME ? ⚠️⚠️ LA QUESTION SE POSE PAR
+## SYSTÈME, JAMAIS DANS L'ABSOLU (21 déc. 2026) : la Chance du SRPG n'existe pas en d100, et une classe d100 qui la
+## nommerait créerait un champ que personne ne lit. La liste vient donc de `get_stats_du_systeme`, seule source.
+static func est_une_caracteristique_de_classe(cle: String, systeme: SystemeRegles) -> bool:
+	return get_stats_du_systeme(systeme).has(cle)
+
+
+## ⭐⭐⭐ LES NOMS AFFICHÉS, PAR SYSTÈME (21 déc. 2026) : dans le jeu SRPG, les mêmes caractéristiques se lisent avec
+## les mots de son jeu — Skill, Speed, Defense, Magie, Résistance — et sa Chance garde son nom.
 ##
-## ⚠️⚠️ CE N'EST PAS `CARACTERISTIQUES` : celle du moteur reste les SIX du d100, et c'est ELLE que lisent les
-## formules, les tirages et les fiches. Celle-ci ne sert qu'à une chose — dire quelles clés une CLASSE peut nommer
-## quand elle donne ses valeurs de départ (`DefinitionClasse.points_de_depart`), la chance comprise.
-const CARACTERISTIQUES_DU_MODE_STRATEGIQUE: Array[String] = [
-	"force",
-	"dexterite",
-	"agilite",
-	"constitution",
-	"intelligence",
-	"mental",
-	"chance",
-]
-
-## Cette caractéristique est-elle de celles qu'une CLASSE peut nommer ? La chance en fait partie (voir ci-dessus).
-static func est_une_caracteristique_de_classe(cle: String) -> bool:
-	return CARACTERISTIQUES_DU_MODE_STRATEGIQUE.has(cle)
-
-
-## ⭐⭐⭐ LES NOMS AFFICHÉS, PAR MODE (21 déc. 2026) : en STRATÉGIQUE, les mêmes caractéristiques se lisent avec les
-## mots de son jeu — Skill, Speed, Defense, Magie, Résistance — et la Chance du d20 s'y ajoute.
+## ⚠️⚠️ PAR SYSTÈME, ET PLUS PAR MODE : cette table était rangée sous `ModeDeCombat.STRATEGIQUE`, comme si le plateau
+## décidait du vocabulaire des règles. Un mode dit comment se joue une bataille ; ce que le monde appelle la Dextérité
+## appartient au jeu qu'on joue. Même correction que pour les règles elles-mêmes.
 ##
 ## ⚠️⚠️ LES CLÉS DU CODE NE CHANGENT PAS, ET C'EST TOUT L'INTÉRÊT : « intelligence » reste `intelligence` dans les
 ## fiches, les formules et les sauvegardes ; seule la LECTURE change. `mag = intelligence + bonus magique` continue
 ## donc de valoir sans qu'une seule formule soit touchée.
-const NOMS_DE_CARACTERISTIQUE_PAR_MODE: Dictionary = {
-	ModeDeCombat.STRATEGIQUE: {
+const NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME: Dictionary = {
+	SystemeRegles.SRPG: {
 		"force": "Force",
 		"dexterite": "Skill",
 		"agilite": "Speed",
@@ -1540,10 +1558,10 @@ const NOMS_DE_CARACTERISTIQUE_PAR_MODE: Dictionary = {
 	},
 }
 
-## LE NOM AFFICHÉ D'UNE CARACTÉRISTIQUE pour un mode : celui que le mode déclare, et le nom court du moteur sinon —
-## un mode muet (ou -1, « je ne me prononce pas ») ne change donc RIEN à ce que les écrans affichent aujourd'hui.
-static func get_nom_de_caracteristique(cle: String, mode: int = -1) -> String:
-	var table: Dictionary = NOMS_DE_CARACTERISTIQUE_PAR_MODE.get(mode, {})
+## LE NOM AFFICHÉ D'UNE CARACTÉRISTIQUE pour un système : celui qu'il déclare, et le nom court du moteur sinon —
+## un système muet (ou -1, « je ne me prononce pas ») ne change donc RIEN à ce que les écrans affichent aujourd'hui.
+static func get_nom_de_caracteristique(cle: String, systeme: int = -1) -> String:
+	var table: Dictionary = NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME.get(systeme, {})
 	if table.has(cle):
 		return str(table[cle])
 	return str(cle).capitalize()
@@ -3237,9 +3255,32 @@ const STATS_SYSTEME_D100: Array[String] = [
 	"force", "constitution", "agilite", "dexterite", "intelligence", "mental"
 ]
 
+## ⭐⭐⭐ LES CARACTÉRISTIQUES DU SRPG (le jeu stratégique, voir `SystemeRegles.SRPG`) : les six du d100 — le socle de
+## ses formules, qu'il étend (`ReglesStrategiques extends ReglesD100`) — PLUS la Chance, que le d100 n'a pas et dont
+## ses règles se servent (voir `ReglesStrategiques`).
+##
+## ⚠️⚠️ C'EST BIEN LA SEULE LISTE DE CE JEU, ET ELLE VIT ICI : elle était jusqu'au 21 déc. 2026 accrochée au MODE
+## (`CARACTERISTIQUES_DU_MODE_STRATEGIQUE`), à côté d'une seconde liste rangée par système — deux endroits pour une
+## seule vérité. Il n'y a plus qu'un axe : le système.
+##
+## ⚠️ L'ORDRE EST CELUI DE L'AFFICHAGE (la création et la fiche le suivent) : les six du d100 d'abord, la Chance en
+## dernier, puisqu'elle s'y ajoute.
+const STATS_SYSTEME_SRPG: Array[String] = [
+	"force", "constitution", "agilite", "dexterite", "intelligence", "mental", "chance"
+]
+
 ## Les caractéristiques d'un système : ce qu'affiche la fiche, ce que tire la création.
+##
+## ⚠️ UN `match` EXPLICITE, ET PLUS UN TERNAIRE : avec deux systèmes, « d100 sinon d20 » suffisait ; à trois, un
+## système ajouté demain se serait glissé dans la branche du d20 sans que personne ne le voie.
 static func get_stats_du_systeme(systeme: SystemeRegles) -> Array[String]:
-	return STATS_SYSTEME_D100 if systeme == SystemeRegles.D100 else STATS_SYSTEME_D20
+	match systeme:
+		SystemeRegles.D100:
+			return STATS_SYSTEME_D100
+		SystemeRegles.SRPG:
+			return STATS_SYSTEME_SRPG
+		_:
+			return STATS_SYSTEME_D20
 
 
 ## ==============================================================================
