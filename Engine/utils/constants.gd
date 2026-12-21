@@ -3250,7 +3250,7 @@ const ABREVIATIONS_STATS_PAR_SYSTEME: Dictionary = {
 		"dexterite": "SKL",
 		"intelligence": "MAG",
 		"mental": "RES",
-		"chance": "CHA"
+		"chance": "LCK"
 	},
 }
 
@@ -3289,10 +3289,11 @@ const STATS_SYSTEME_D100: Array[String] = [
 ## (`CARACTERISTIQUES_DU_MODE_STRATEGIQUE`), à côté d'une seconde liste rangée par système — deux endroits pour une
 ## seule vérité. Il n'y a plus qu'un axe : le système.
 ##
-## ⚠️ L'ORDRE EST CELUI DE L'AFFICHAGE (la création et la fiche le suivent) : les six du d100 d'abord, la Chance en
-## dernier, puisqu'elle s'y ajoute.
+## ⚠️⚠️ L'ORDRE EST CELUI DE L'AFFICHAGE, ET C'EST CELUI DE L'AUTEUR (la création et la fiche le suivent) : il l'a
+## écrit deux fois de la même façon — « FOR, DEF, SKL, SPD, MAG, RES, LCK » (21 déc. 2026). Le Skill vient donc
+## AVANT le Speed, là où le d100 range l'Agilité avant la Dextérité : deux systèmes, deux lectures.
 const STATS_SYSTEME_SRPG: Array[String] = [
-	"force", "constitution", "agilite", "dexterite", "intelligence", "mental", "chance"
+	"force", "constitution", "dexterite", "agilite", "intelligence", "mental", "chance"
 ]
 
 ## Les caractéristiques d'un système : ce qu'affiche la fiche, ce que tire la création.

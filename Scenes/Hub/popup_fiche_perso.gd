@@ -796,19 +796,45 @@ func _texte_onglet_caracteristiques() -> String:
 	for entree in get_caracteristiques_affichees():
 		var cle: String = entree[1]
 		lignes.append("%s : %s" % [entree[0], _valeur_avec_bonus(p, cle)])
-	lignes.append("RM : %d %%" % p.get_stat_totale("mr"))
+	# ⭐⭐⭐ LES SIX VALEURS DE COMBAT DU SRPG, JUSTE SOUS SES SEPT CARACTÉRISTIQUES (demande de l'auteur, 21 déc.
+	# 2026) : PRE, ESQ, CRT, EVI, PWR, RFL — les deux moitiés de ses deux formules de toucher, mises à plat.
+	# ⚠️⚠️ ELLES SE CALCULENT DANS LES RÈGLES (voir ReglesStrategiques), PAS ICI : la fiche affiche ce que le
+	# combat juge, exactement comme la RM ou l'initiative — un écran qui referait le calcul pourrait annoncer
+	# autre chose que le dé.
+	# ⚠️ ELLES REMPLACENT LA RM ET LA DIS (voir plus bas) : ce système ne juge pas la magie sur un pourcentage de
+	# résistance, mais sur la Résistance elle-même — les six disent donc tout ce qu'on peut dire d'un coup.
+	if est_le_srpg():
+		lignes.append("PRE : %d   ESQ : %d" % [
+			ReglesStrategiques.precision(p), ReglesStrategiques.esquive(p)
+		])
+		lignes.append("CRT : %d   EVI : %d" % [
+			ReglesStrategiques.critique(p), ReglesStrategiques.evitement(p)
+		])
+		lignes.append("PWR : %d   RFL : %d" % [
+			ReglesStrategiques.puissance_magique(p), ReglesStrategiques.reflet_magique(p)
+		])
+	# ⚠️⚠️ MASQUÉE EN SRPG (demande de l'auteur, 21 déc. 2026 : « RM et DIS tu peux les masquer ») : ce système
+	# ne résiste pas à la magie par un pourcentage, il l'esquive par sa Résistance (voir RFL, et les six valeurs
+	# de combat juste au-dessus). Un « RM : 0 %» y serait une ligne morte.
+	if not est_le_srpg():
+		lignes.append("RM : %d %%" % p.get_stat_totale("mr"))
 	# ⭐⭐ LA RÉSISTANCE AUX ÉTATS, juste entre les deux : c'est le second chiffre « MagicResist% » de
 	# Wizardry, un pourcentage comme la RM — mais pour les sorts qui INFLIGENT un état (sommeil,
 	# pétrification, mort subite) au lieu de ceux qui frappent. Les deux se touchent parce qu'elles
 	# sont la même famille, dans l'ordre des champs de la fiche (voir FicheEntite.statuts_resistance).
 	# ⚠️ ELLE S'ÉCRIT TOUJOURS, comme « DIS » : « RM états : 0 % » dit quelque chose (cette personne
 	# n'esquive aucun état), là où une ligne absente laisserait un doute sur la valeur.
-	lignes.append("RM états : %d %%" % p.get_stat_totale("statuts_resistance"))
+	# ⚠️ MASQUÉE EN SRPG, AVEC LA RM ET LA DIS (elles sont de la même famille : des défenses en pourcentage que
+	# ce système n'a pas).
+	if not est_le_srpg():
+		lignes.append("RM états : %d %%" % p.get_stat_totale("statuts_resistance"))
 	# ⭐ La DISSIMULATION est de la même famille — un pourcentage de chances, pas un modificateur —
 	# donc elle s'écrit pareil, sous son SIGLE : « DIS », comme la RM, SR, PEN, DR et ER. Et elle
 	# s'écrit TOUJOURS : cacher une seule ligne parmi celles-là n'aurait aucun sens, et « DIS : 0 % »
 	# dit quelque chose (cette personne ne se cache pas), là où une ligne absente laisse un doute.
-	lignes.append("DIS : %d %%" % p.get_stat_totale("dissimulation"))
+	# ⚠️ MASQUÉE EN SRPG (voir RFL) : la dissimulation est une défense en pourcentage du d100.
+	if not est_le_srpg():
+		lignes.append("DIS : %d %%" % p.get_stat_totale("dissimulation"))
 	# ⭐ LES RÉSISTANCES DE SORTS (d20 seulement) SONT DE LA FAMILLE de la RM et de la dissimulation :
 	# des défenses de la personne, pas des résistances par type de dégâts. Elles vivent donc ICI,
 	# juste sous elles — SR/PEN puis DR/ER, comme le moteur les porte (PEN est le pendant OFFENSIF
@@ -1547,25 +1573,29 @@ static func est_le_d20() -> bool:
 	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20
 
 
+## …et l'autre question de cette fiche : « est-ce le SRPG ? » (21 déc. 2026). Elle n'a que TROIS réponses à
+## changer — les lignes que ce système n'a pas (RM, RM états, DIS) et les six valeurs de combat qu'il a en plus
+## (PRE, ESQ, CRT, EVI, PWR, RFL, voir ReglesStrategiques) — et elle est écrite une fois pour la même raison.
+static func est_le_srpg() -> bool:
+	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG
+
+
 ## Caractéristiques affichées dans la colonne de gauche : [libellé, nom pour get_stat_totale()].
 ## Ce sont celles du SYSTÈME DE LA PARTIE (le d100 n'a ni Sagesse ni Chance, il a Mental et
-## Agilité ; le SRPG y ajoute la Chance, mais sa feuille ne la montre pas — voir plus bas).
+## Agilité ; le SRPG les a toutes les sept, Chance comprise).
 ##
 ## ⚠️ Les DÉFENSES n'y sont pas, et c'est volontaire : elles ne se lisent pas comme un nombre nu.
 ## Les sauvegardes du d20 s'écrivent « +3 (13) » et la RM est un POURCENTAGE — la fiche les écrit
 ## donc à leur place, en clair (voir _texte_onglet_caracteristiques).
 ##
-## ⭐⭐⭐ LES SIGLES SONT CEUX DU SYSTÈME (demande de l'auteur, 21 déc. 2026) : sa feuille SRPG écrit FOR,
-## DEF, SKL, SPD, MAG, RES là où le d100 écrit FOR, CON, DEX, AGI, INT, MEN — mêmes clés, autre lecture.
-## ⚠️⚠️ LA CHANCE EST ÉCARTÉE EN SRPG, SUR SA LISTE À LUI (FOR, DEF, SKL, SPD, MAG, RES, sans elle). Elle
-## existe pourtant dans ce système et ses règles s'en servent (voir ReglesStrategiques) : c'est donc un
-## affichage à trancher, pas une caractéristique en trop — la retirer du CODE serait une autre affaire.
+## ⭐⭐⭐ LES SIGLES SONT CEUX DU SYSTÈME (demande de l'auteur, 21 déc. 2026) : sa feuille SRPG écrit FOR, DEF,
+## SKL, SPD, MAG, RES, LCK là où le d100 écrit FOR, CON, DEX, AGI, INT, MEN — mêmes clés, autre lecture.
+## ⚠️ L'ORDRE AUSSI EST LE SIEN (« FOR, DEF, SKL, SPD, MAG, RES, LCK ») : il vient de la LISTE du système
+## (voir GameConstants.STATS_SYSTEME_SRPG), pas d'ici — la création et la fiche lisent donc le même.
 static func get_caracteristiques_affichees() -> Array:
 	var lignes: Array = []
 	var systeme: GameConstants.SystemeRegles = GameState.get_systeme_de_regles()
 	for cle in GameConstants.get_stats_du_systeme(systeme):
-		if systeme == GameConstants.SystemeRegles.SRPG and cle == "chance":
-			continue
 		lignes.append([GameConstants.get_abrege_stat(cle, systeme), cle])
 	return lignes
 

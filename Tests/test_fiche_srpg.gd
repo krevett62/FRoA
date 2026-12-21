@@ -77,6 +77,16 @@ func _un_heros() -> FicheEntite:
 		item.nom = "Objet %d" % i
 		item.poids = 1.0
 		perso.inventaire.append(item)
+
+	# ⭐ L'ARME TENUE : c'est ELLE qui porte le bonus de toucher de ce système (voir FicheItem.bonus_toucher), et
+	# c'est le « + arme » de la formule de l'auteur. Une fiche qui l'oublierait annoncerait un PRE trop bas.
+	var arme := FicheItem.new()
+	arme.nom = "Hache de fer"
+	arme.type = GameConstants.TypeItem.ARME
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	arme.poids = 3.0
+	arme.bonus_toucher = 5
+	perso.equiper_item(arme)
 	return perso
 
 
@@ -178,6 +188,11 @@ func test_la_feuille_srpg() -> void:
 	var texte_d100 := en_d100._texte_onglet_caracteristiques()
 	_verifier(texte_d100.contains("Charge :"), "En d100, la charge est là (témoin)")
 	_verifier(texte_d100.contains("Attaques :"), "En d100, le nombre d'attaques est là (témoin)")
+	# ⚠️…ET LA RM, LA DIS ET LES SIX VALEURS DU SRPG N'Y SONT PAS : le d100 ne les a pas plus que l'inverse.
+	_verifier(texte_d100.contains("RM :"), "En d100, la RM est là (témoin)")
+	_verifier(texte_d100.contains("DIS :"), "En d100, la DIS est là (témoin)")
+	_verifier(not texte_d100.contains("PRE :"), "En d100, pas de PRE")
+	_verifier(not texte_d100.contains("LCK :"), "En d100, pas de LCK (il n'a pas de Chance)")
 	_lacher(en_d100)
 
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
@@ -211,13 +226,83 @@ func test_la_feuille_srpg() -> void:
 	# afficher donnerait quatre lignes à zéro.
 	_verifier(not texte.contains("SR :"), "Ni les résistances de sorts du d20")
 
-	# 5. Les caractéristiques, sous les sigles de son jeu (« FOR : 9 »).
+	# 5. Les sept caractéristiques, sous les sigles de son jeu (« FOR : 9 » … « LCK : 5 »).
 	for entree in PopupFichePerso.get_caracteristiques_affichees():
 		_verifier(texte.contains("%s :" % entree[0]), "La ligne « %s » est là" % entree[0])
-	# ⚠️ LA CHANCE EST ÉCARTÉE, SUR SA LISTE À LUI (FOR, DEF, SKL, SPD, MAG, RES). Le test le dit pour que
-	# la décision reste visible : elle EXISTE dans le système, ses règles s'en servent (voir
-	# ReglesStrategiques) — c'est un affichage, pas une caractéristique en trop.
-	_verifier(not texte.contains("CHA :"), "Et la Chance n'y est pas (la liste s'arrête à RES)")
+	# ⚠️ LA CHANCE EST LÀ, SOUS « LCK » (sa liste : FOR, DEF, SKL, SPD, MAG, RES, LCK) — et c'est le SYSTÈME qui
+	# donne la liste et les sigles (voir GameConstants.STATS_SYSTEME_SRPG), pas cet écran.
+	_verifier(texte.contains("LCK :"), "La Chance est là, sous LCK")
+
+	# 6. Les six valeurs de combat, juste sous les caractéristiques (elles remplacent la RM et la DIS).
+	for sigle in ["PRE :", "ESQ :", "CRT :", "EVI :", "PWR :", "RFL :"]:
+		_verifier(texte.contains(sigle), "La ligne « %s » est là" % sigle)
+
+	# 7. ⚠️ LA RM, LA RM ÉTATS ET LA DIS SONT MASQUÉES (demande de l'auteur) : ce système juge la magie sur la
+	# Résistance, pas sur un pourcentage de résistance.
+	_verifier(not texte.contains("RM :"), "Plus de RM en SRPG")
+	_verifier(not texte.contains("RM états :"), "Ni de RM états (même famille)")
+	_verifier(not texte.contains("DIS :"), "Ni de DIS")
 
 	_lacher(en_srpg)
 	_fin("La feuille du SRPG : plus d'attaques, un inventaire, les dérivées du d100")
+
+
+## ==============================================================================
+## 4. LES SIX VALEURS DE COMBAT (PRE, ESQ, CRT, EVI, PWR, RFL)
+## ==============================================================================
+
+func test_les_six_valeurs_de_combat() -> void:
+	_debut("Les six valeurs du SRPG sont les deux moitiés de ses formules de toucher")
+
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
+	var attaquant := _un_heros()
+	var cible := _un_heros()
+
+	# ⚠️⚠️ LES FORMULES DE L'AUTEUR NE SONT PAS RECOPIÉES ICI COMME DES VALEURS : on vérifie qu'elles se
+	# COMPOSENT bien comme il les a écrites, à partir de SES morceaux (skill, speed, magie, resistance, luck).
+	# C'est le lien entre les six chiffres de la fiche et les deux formules du combat : c'est lui qui doit durer.
+	_egal(ReglesStrategiques.precision(attaquant),
+		2 * ReglesStrategiques.skill(attaquant) + ReglesStrategiques.luck(attaquant)
+			+ ReglesStrategiques.bonus_de_toucher(attaquant),
+		"PRE = 2·SKL + LCK + l'arme tenue")
+	_egal(ReglesStrategiques.esquive(attaquant),
+		2 * ReglesStrategiques.speed(attaquant) + ReglesStrategiques.luck(attaquant),
+		"ESQ = 2·SPD + LCK")
+	_egal(ReglesStrategiques.critique(attaquant),
+		int(floor(float(ReglesStrategiques.skill(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant),
+		"CRT = 0,5·SKL + LCK (demi arrondie vers le bas)")
+	_egal(ReglesStrategiques.evitement(attaquant),
+		int(floor(float(ReglesStrategiques.speed(attaquant)) / 2.0)) + ReglesStrategiques.luck(attaquant),
+		"EVI = 0,5·SPD + LCK")
+	_egal(ReglesStrategiques.puissance_magique(attaquant),
+		2 * ReglesStrategiques.magie(attaquant) + ReglesStrategiques.luck(attaquant),
+		"PWR = 2·MAG + LCK")
+	_egal(ReglesStrategiques.reflet_magique(attaquant),
+		2 * ReglesStrategiques.resistance(attaquant) + ReglesStrategiques.luck(attaquant),
+		"RFL = 2·RES + LCK")
+
+	# ⭐⭐⭐ ET LA PREUVE QUI COMPTE VRAIMENT : les six se recollent EXACTEMENT sur les formules du combat, avec
+	# la base du jeu et le bonus de l'arme. C'est ce qui garantit qu'une fiche et un dé ne peuvent pas annoncer
+	# deux choses différentes — le seul risque réel de tout cet affichage.
+	_egal(ReglesStrategiques.chances_de_toucher(attaquant, cible,
+			ReglesStrategiques.bonus_de_toucher(attaquant)),
+		clampi(ReglesStrategiques.BASE_DE_TOUCHE + ReglesStrategiques.precision(attaquant)
+			- ReglesStrategiques.esquive(cible), 0, 100),
+		"PRE − ESQ recompose le toucher de l'arme")
+	_egal(ReglesStrategiques.chances_de_toucher_du_pouvoir(attaquant, cible, 0),
+		clampi(ReglesStrategiques.BASE_DE_TOUCHE + ReglesStrategiques.puissance_magique(attaquant)
+			- ReglesStrategiques.reflet_magique(cible), 0, 100),
+		"PWR − RFL recompose le toucher d'un pouvoir")
+	_egal(ReglesStrategiques.chances_de_critique(attaquant, cible, 0),
+		clampi(ReglesStrategiques.critique(attaquant) - ReglesStrategiques.evitement(cible), 0, 100),
+		"CRT − EVI recompose le critique")
+
+	# ⚠️ ET LES CHIFFRES NE SONT PAS TOUS NULS, SANS QUOI LES TROIS ÉGALITÉS CI-DESSUS SERAIENT VIDES : le héros
+	# porte une arme à bonus de toucher, justement pour que la part « + arme » de PRE soit exercée.
+	_verifier(ReglesStrategiques.bonus_de_toucher(attaquant) > 0, "Le héros tient une arme qui touche mieux")
+	_verifier(ReglesStrategiques.precision(attaquant) > ReglesStrategiques.esquive(cible) - 1,
+		"PRE et ESQ valent quelque chose : %d et %d" % [
+			ReglesStrategiques.precision(attaquant), ReglesStrategiques.esquive(cible)
+		])
+
+	_fin("Les six valeurs du SRPG sont les deux moitiés de ses formules de toucher")

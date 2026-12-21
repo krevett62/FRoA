@@ -229,7 +229,7 @@ func _issue_de_touche(_val: int, _facteur_du_coup: float, jet: int, params: Para
 	var physique := profil_physique(capacite)
 	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)) if physique \
 		else chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
-	var critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)) if physique \
+	var pourcentage_critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)) if physique \
 		else chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
 
 	# ⭐⭐⭐ UN POUVOIR SANS DÉGÂT NE CRITIQUE PAS (l'auteur : « pour un pouvoir portant seulement un effet/état sans
@@ -238,7 +238,7 @@ func _issue_de_touche(_val: int, _facteur_du_coup: float, jet: int, params: Para
 	var porte_des_degats := params.type_effet == GameConstants.Effect.DAMAGE
 
 	var multiplicateur := 0.0
-	if porte_des_degats and jet <= critique:
+	if porte_des_degats and jet <= pourcentage_critique:
 		multiplicateur = GameConstants.BASE_CRIT_MULTIPLIER
 	elif jet <= toucher:
 		multiplicateur = 1.0
@@ -280,6 +280,59 @@ func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		"toucher": chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
 		"critique": chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
 	}
+
+
+## ==============================================================================
+## LES SIX VALEURS DE LA FEUILLE (21 déc. 2026)
+## ==============================================================================
+## ⭐⭐⭐ LA FEUILLE DE PERSONNAGE LES MONTRE SOUS LEURS SIGLES — PRE (précision), ESQ (esquive), CRT
+## (critique), EVI (évitement), PWR (touche en magie), RFL (esquive en magie) — et elles se calculent ICI, pas
+## dans l'écran : la fiche lit ce que le combat juge, comme pour tout le reste.
+##
+## ⚠️⚠️ CE SONT LES DEUX MOITIÉS DES DEUX FORMULES DE TOUCHE, MISES À PLAT (mots de l'auteur) :
+##
+##     toucher (l'arme)    = 70 + PRE − ESQ + bonus de l'arme
+##     toucher (un pouvoir)= 70 + PWR − RFL + bonus du pouvoir
+##     critique (l'arme)   = 0,5·SKL + LCK − (0,5·SPD + LCK) + bonus, soit CRT − EVI
+##
+## ⭐⭐⭐ LA BASE DE 70 N'EST PAS DANS PRE, ET C'EST VOULU : elle appartient au JEU (BASE_DE_TOUCHE), pas au
+## personnage — une fiche qui l'ajouterait annoncerait 70 + 2·SKL + LCK à un héros qui n'a encore rien fait.
+## ⚠️ ET LE BONUS DE L'ARME EST DANS PRE (l'auteur : « 2xSKL + LCK + arme ») : c'est le seul endroit où la fiche
+## peut le montrer, puisque le bonus d'un POUVOIR dépend du pouvoir, que la fiche ne connaît pas.
+##
+## ⚠️ TOUT PASSE PAR `get_stat_totale` (voir skill/speed/magie/resistance/luck) : un objet, un état ou une montée
+## de niveau comptent donc dans ces six chiffres sans que rien n'ait à le savoir.
+
+## PRE — la précision : ce que l'attaquant apporte au toucher, ARME TENUE COMPRISE.
+static func precision(creature: FicheEntite) -> int:
+	return 2 * skill(creature) + luck(creature) + bonus_de_toucher(creature)
+
+
+## ESQ — l'esquive : ce que la cible RETIRE au toucher de l'adversaire.
+static func esquive(creature: FicheEntite) -> int:
+	return 2 * speed(creature) + luck(creature)
+
+
+## CRT — le critique : ce que l'attaquant apporte à ses chances de coup critique.
+## ⚠️ LA DEMI-CARACTÉRISTIQUE EST ARRONDIE VERS LE BAS, comme dans chances_de_critique (voir `_moitie`) : les
+## deux lisent le même chiffre, sans quoi la fiche annoncerait un point de plus que le dé.
+static func critique(creature: FicheEntite) -> int:
+	return _moitie(skill(creature)) + luck(creature)
+
+
+## EVI — l'évitement : ce que la cible RETIRE au critique de l'adversaire.
+static func evitement(creature: FicheEntite) -> int:
+	return _moitie(speed(creature)) + luck(creature)
+
+
+## PWR — la touche en magie : ce qu'un POUVOIR de l'attaquant apporte au toucher.
+static func puissance_magique(creature: FicheEntite) -> int:
+	return 2 * magie(creature) + luck(creature)
+
+
+## RFL — l'esquive en magie : ce que la cible RETIRE au toucher d'un pouvoir.
+static func reflet_magique(creature: FicheEntite) -> int:
+	return 2 * resistance(creature) + luck(creature)
 
 
 ## ⭐⭐⭐ LES DEUX POURCENTAGES PARTENT AVEC LE RÉSULTAT (21 déc. 2026) : le journal et l'écran ne connaissent aucune
