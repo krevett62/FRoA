@@ -556,9 +556,15 @@ func _deployer_les_deux_camps() -> Array[FicheEntite]:
 
 	var restes: Array[FicheEntite] = []
 	if mission.la_troupe_participe and not equipe.is_empty():
+		# ⭐⭐⭐ LA ZONE DU JOUEUR EST LE REPLI DE SA PROPRE TROUPE (21 déc. 2026 ; retour de l'auteur : « le 4ème membre
+		# de l'équipe apparaît lui aussi dans la zone ennemie »). `placer_un_camp` enchaîne DÉJÀ les places peintes, puis
+		# la zone du camp, puis la bande du mode — mais l'appel de la troupe ne lui donnait PAS sa zone : le surplus
+		# tombait donc dans la bande de repli (celle de la troupe, colonnes 0 à 7 sur la carte de l'auteur), qui recouvre
+		# la zone d'en face. L'appel des groupes adverses, lui, passait bien la sienne — et c'est pour ça qu'une unité
+		# ajoutée en face se posait correctement dans la zone ennemie.
 		restes.append_array(DeploiementTactique.placer_un_camp(
 			plateau, equipe, mission.cases_de_la_troupe, GameConstants.CampTactique.HEROS,
-			0, graine_du_deploiement
+			0, graine_du_deploiement, mission.zone_de_la_troupe
 		))
 	restes.append_array(_deployer_les_unites_de_mission())
 

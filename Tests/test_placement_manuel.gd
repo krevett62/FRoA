@@ -148,10 +148,16 @@ func _une_mission_avec_zone() -> FicheMission:
 ## ⚠️ `avec_mission` est le SEUL écart entre les deux montages, et c'est justement ce que ce fichier compare.
 ## ⚠️ ET `mission_particuliere` N'EST LÀ QUE POUR UN ESSAI QUI VEUT LA SIENNE (voir `_une_mission_pleine`) : sans
 ## elle, on garde exactement la mission d'hier — les autres essais ne voient donc aucun changement.
-func _une_partie(avec_mission: bool, mission_particuliere: FicheMission = null) -> Variant:
+## ⚠️ ET `combien_de_heros` SERT AU SURPLUS (21 déc. 2026) : le cas de l'auteur est une troupe PLUS GRANDE que les
+## places peintes — « j'ai rajouté +1 unité dans chaque camp grâce au débug ». Sans ce paramètre, aucun essai ne
+## pourrait éprouver le repli, et c'est justement là qu'était le défaut.
+func _une_partie(avec_mission: bool, mission_particuliere: FicheMission = null,
+		combien_de_heros: int = 2) -> Variant:
 	var equipe := PartyData.new()
 	equipe.nom_equipe = "Les deux du placement"
 	var membres: Array[FicheEntite] = [_un_heros("Alpha"), _un_heros("Beta")]
+	for i in range(2, combien_de_heros):
+		membres.append(_un_heros("Héros %d" % (i + 1)))
 	equipe.membres = membres
 	GameState.equipe_active = equipe
 
@@ -529,3 +535,60 @@ func test_la_zone_peinte_commande_les_cases_bleues() -> void:
 	_lacher(ecran)
 	_rendre_le_mode()
 	_fin("Le bleu, c'est la zone peinte ; le départ, ce sont les places")
+
+
+## ==============================================================================
+## 8. LE SURPLUS SE POSE DANS LA ZONE DU JOUEUR, JAMAIS CHEZ L'ADVERSAIRE
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT DE L'AUTEUR (21 déc. 2026) : « j'ai rajouté +1 unité dans chaque camp grâce au débug. […] le 4ème
+## membre de l'équipe apparaît lui aussi dans la zone ennemi (les 3 unités de base elles sont correctement placées dans
+## leurs points de départ) ».
+##
+## ⚠️⚠️ LA CAUSE ÉTAIT LE REPLI, PAS LES PLACES : `placer_un_camp` enchaîne les places peintes, PUIS la zone du camp,
+## PUIS la bande du mode — mais l'appel de la troupe ne lui passait pas sa zone. Le surplus tombait donc dans la bande
+## de la troupe (colonnes 0 à 7), qui recouvre la zone d'en face. C'est ce que ce test interdit.
+func test_une_unite_de_plus_se_pose_dans_la_zone_du_joueur() -> void:
+	_debut("Une unité de plus que les places se pose dans la zone du joueur")
+
+	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):
+		echecs.append("Aucune configuration active : impossible de poser le mode stratégique")
+		_fin("Une unité de plus que les places se pose dans la zone du joueur")
+		return
+
+	var mission := _une_mission_avec_zone()
+	var ecran: Variant = _une_partie(true, mission, 3)
+
+	_egal(ecran.equipe.size(), 3, "Trois héros pour deux places peintes : il y a bien un surplus")
+	for heros in ecran.equipe:
+		var ou: Vector2i = ecran.plateau.origine_de(heros)
+		_verifier(
+			mission.cases_de_la_troupe.has(ou) or mission.zone_de_la_troupe.has(ou),
+			"%s est sur une place, ou dans la zone du joueur (%s)" % [heros.nom, str(ou)]
+		)
+		# ⚠️ LA VÉRIFICATION QUI COMPTE, ET C'EST ELLE QUE L'AUTEUR A VUE ÉCHOUER : personne du bon camp ne se tient
+		# dans la zone d'en face. Sans elle, « il est quelque part sur le plateau » passerait pour bon.
+		_verifier(
+			not mission.cases_des_ennemis.has(ou),
+			"%s n'est pas dans la zone d'en face" % heros.nom
+		)
+
+	# ⭐ ET LE SURPLUS EST DANS LA ZONE, PAS SEULEMENT « QUELQUE PART » : les places sont comptées sur la mission, le
+	# reste doit être dans sa zone — c'est ce que le joueur a le droit de voir, et le contraire d'une bande de repli.
+	var sur_une_place := 0
+	var dans_la_zone := 0
+	for heros in ecran.equipe:
+		var ou: Vector2i = ecran.plateau.origine_de(heros)
+		if mission.cases_de_la_troupe.has(ou):
+			sur_une_place += 1
+		elif mission.zone_de_la_troupe.has(ou):
+			dans_la_zone += 1
+	_egal(sur_une_place, mission.cases_de_la_troupe.size(), "Les places peintes sont toutes prises")
+	_egal(
+		dans_la_zone, ecran.equipe.size() - sur_une_place,
+		"Le surplus s'est posé dans la zone du joueur"
+	)
+
+	_lacher(ecran)
+	_rendre_le_mode()
+	_fin("Une unité de plus que les places se pose dans la zone du joueur")
