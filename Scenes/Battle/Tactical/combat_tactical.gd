@@ -1677,14 +1677,32 @@ func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
 	# ce qui ferait sauter les étiquettes. Le jour où ça mord vraiment, la vraie réponse est un PETIT MÉNAGE — poser
 	# les étiquettes, puis décaler vers le bas celles qui se recouvrent. Ce n'est pas la même taille de travaux.
 	var colonne := int(round(x / GameConstants.PIXELS_PAR_CASE))
-	var cran := CRAN_DES_ETIQUETTES_VOISINES * float(posmod(colonne, 3))
+	# ⭐⭐⭐ LE CRAN SE PARTAGE AUTOUR DE LA LIGNE NATURELLE (21 déc. 2026, retour de l'auteur : « sur mes unités leur
+	# nom + PV est affiché juste au-dessus ; pour les ennemis cet affichage est bien plus haut »).
+	# ⚠️⚠️ TROIS NIVEAUX RESTENT NÉCESSAIRES, et c'est mesuré (voir CRAN_DES_ETIQUETTES_VOISINES : à deux, deux
+	# créatures séparées de deux pas partagent un cran et leurs noms se recouvrent de 52 px). ⚠️ MAIS ILS ÉTAIENT TOUS
+	# DU MÊME CÔTÉ : le premier restait à sa place, le deuxième montait de 30, le troisième de 60 — une case entière
+	# au-dessus de sa créature. C'est ce que l'auteur voyait : ses unités tombaient sur les crans bas, les créatures d'en
+	# face sur les hauts, et l'écart d'un camp à l'autre sautait aux yeux.
+	# ⭐ DÉSORMAIS LE CRAN SE PARTAGE : le premier monte de 30, le deuxième DESCEND de 30, le troisième ne bouge pas.
+	# Les trois hauteurs restent distantes d'au moins 30 px (l'essai des trois premières colonnes le vérifie toujours),
+	# mais aucune étiquette ne s'éloigne de plus de 30 px de sa créature, au lieu de 60.
+	# ⚠️ Le prix est connu et déjà accepté ici : celle qui descend mord de quelques pixels sur le haut de son pion —
+	# « un nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas » (voir le plancher plus bas).
+	var niveaux: Array[float] = [CRAN_DES_ETIQUETTES_VOISINES, -CRAN_DES_ETIQUETTES_VOISINES, 0.0]
+	var cran: float = niveaux[posmod(colonne, 3)]
 	# ⚠️ Jamais au-dessus du bord : une créature de la première ligne verrait son nom coupé par l'écran, et un
 	# nom qui chevauche un peu sa créature vaut mieux qu'un nom qu'on ne lit pas.
 	# ⚠️⚠️ MAIS LE CRAN SURVIT AU BORD (14 déc. 2026) : écraser le résultat à zéro recollait les deux noms de la
 	# ligne du haut, exactement le défaut qu'on répare. Le plancher est donc le cran, pas zéro — un nom qui
 	# mord un peu sur sa créature reste préférable à deux noms illisibles.
+	# ⚠️ LE PLANCHER SUIT LE CRAN, MAIS PAS QUAND IL DESCEND (21 déc. 2026) : il valait le cran lui-même, pour qu'un
+	# nom de la première ligne garde son décalage au lieu de se recoller à ses voisins. ⚠️⚠️ Un cran NÉGATIF ne peut
+	# donc PLUS servir de plancher : il laisserait un nom de la première ligne monter au-dessus du bord de l'écran,
+	# c'est-à-dire coupé — exactement ce que ce plancher existe pour empêcher. On ne monte jamais plus haut que zéro.
+	var plancher := maxf(0.0, cran)
 	var hauteur := centre.y - GameConstants.PIXELS_PAR_CASE * taille.y * 0.5 - 22.0 - cran
-	return Vector2(x, maxf(cran, hauteur))
+	return Vector2(x, maxf(plancher, hauteur))
 
 
 func _rafraichir_les_etiquettes() -> void:
