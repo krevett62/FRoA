@@ -331,6 +331,42 @@ func test_la_troupe_participe_si_la_mission_le_veut() -> void:
 	_fin("la troupe participe si la mission le veut")
 
 
+## ⭐⭐⭐ LA LEÇON DE LA SONDE (21 déc. 2026) : UNE MISSION SANS TROUPE N'EST PAS VAINCUE PARCE QUE LA PARTIE NE LUI
+## PRÊTE PERSONNE. Son armée est dans `allies`, et c'est elle qu'il faut regarder.
+##
+## ⚠️⚠️ LE DÉFAUT SE VOYAIT À L'ŒIL NU : la sonde d'essai (`Tests/sonde_mission.tscn`) a montré l'écran annoncer
+## « L'ÉQUIPE A ÉTÉ VAINCUE » au premier tour, avec six unités intactes sur la carte — la fin du combat ne lisait
+## que `equipe`. Cet essai le mesure : le camp du joueur porte les unités de la mission, et le combat continue.
+func test_une_mission_sans_troupe_n_est_pas_vaincue() -> void:
+	_debut("une mission sans troupe n'est pas vaincue par la partie qu'on ne lui prête pas")
+	var ecran: Variant = _l_ecran_tactique()
+	var equipe_avant := GameState.equipe_active
+	GameState.equipe_active = null
+	ecran.mission = _une_mission()
+	ecran.plateau = ecran.mission.creer_plateau()
+	ecran.graine_du_deploiement = GRAINE
+	ecran.equipe = [] as Array[FicheEntite]
+	ecran.allies = [] as Array[FicheEntite]
+	ecran.groupes = ecran._les_groupes_d_en_face()
+	ecran._deployer_les_deux_camps()
+	_verifier(not ecran.allies.is_empty(), "l'essai a bien une armée à regarder")
+
+	# ⭐ LA PORTE : la troupe ET les alliés — les unités de la mission en font partie.
+	var camp: Array[FicheEntite] = ecran._le_camp_du_joueur()
+	for membre in ecran.equipe:
+		_verifier(camp.has(membre), "…la troupe de la partie appartient au camp du joueur")
+	for unite in ecran.allies:
+		_verifier(camp.has(unite), "…et une unité de mission aussi")
+
+	# ⭐⭐⭐ ET DONC LE COMBAT CONTINUE : c'est exactement le défaut que la sonde a montré, et il est réparé.
+	_verifier(not ecran._verifier_la_fin(), "…et le combat n'est pas déclaré perdu")
+	_verifier(not ecran.combat_fini, "…l'écran n'a pas fermé le combat")
+
+	GameState.equipe_active = equipe_avant
+	ecran.free()
+	_fin("une mission sans troupe n'est pas vaincue par la partie qu'on ne lui prête pas")
+
+
 ## ==============================================================================
 ## OUTILS DES ESSAIS DE L'ÉCRAN
 ## ==============================================================================

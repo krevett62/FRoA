@@ -1,0 +1,67 @@
+extends Node
+## ⚠️⚠️ SONDE DE VÉRIFICATION — ELLE N'APPARTIENT PAS AU JEU, ELLE EST À MOI.
+##
+## Les essais de `Tests/test_missions.gd` prouvent la CHAÎNE d'une mission (sa carte, ses unités, son camp) sans
+## jamais monter d'écran : montés en nus, ils ne dessinent rien. Cette sonde existe pour la seule chose qu'un essai
+## ne sait pas dire — À QUOI ÇA RESSEMBLE — et pour lancer une mission AVANT que l'étape 8 (le bouton de ville) ne
+## donne au joueur de quoi en déclencher une.
+##
+## Elle ne sauvegarde rien, ne modifie aucun fichier et ne dure que quelques secondes : elle pose une mission en
+## mémoire (`GameState.mission_en_cours`, des données temporaires) et instancie l'écran du plateau, qui la lit.
+##
+## ⚠️ L'ORDRE EST TOUT : la mission est posée AVANT `add_child`, sinon le `_ready` de l'écran ne la verrait pas.
+##
+## Pour l'ouvrir : scène `res://Tests/sonde_mission.tscn` (F6), ou `run_scene` dessus.
+
+func _ready() -> void:
+	GameState.mission_en_cours = _la_mission_de_la_sonde()
+	GameState.rencontre_en_cours = [] as Array[Dictionary]
+	add_child(load("res://Scenes/Battle/Tactical/combat_tactical.tscn").instantiate())
+
+
+## UNE MISSION DE DÉMONSTRATION, MONTÉE À LA MAIN : six unités du joueur (quatre miliciens sur des cases nommées,
+## et deux archers en zone), et neuf envahisseurs en trois groupes — volontairement PLUS que les cinq emplacements
+## qu'une rencontre de donjon accepterait.
+##
+## ⚠️ SA CARTE VIENT DE L'ARÈNE PAR DÉFAUT, qu'on retouche : `arene_par_defaut()` FABRIQUE son terrain à chaque
+## appel (elle ne rend jamais la ressource d'un autre), donc on peut la modifier sans rien salir — et on hérite
+## ainsi de son fond, qu'un terrain bâti de zéro n'aurait pas.
+func _la_mission_de_la_sonde() -> FicheMission:
+	var terrain := TerrainsDeCombat.arene_par_defaut()
+	terrain.id = "sonde_de_mission"
+	terrain.nom = "Le champ de la sonde"
+	terrain.largeur = 12
+	terrain.hauteur = 9
+
+	var mission := FicheMission.new()
+	mission.id = "sonde"
+	mission.nom = "La démonstration de la sonde"
+	mission.description = "Six unités du joueur, neuf envahisseurs : de quoi voir la mission tourner."
+	mission.terrain = terrain
+	mission.objectif = GameConstants.ObjectifDeMission.BALAYER
+	mission.unites = [
+		{
+			"fiche": _une_fiche("Milice"),
+			"quantite": 4,
+			"distance": GameConstants.Distance.CLOSE,
+			"positions": [Vector2i(1, 2), Vector2i(1, 4), Vector2i(1, 6), Vector2i(1, 8)],
+		},
+		{
+			"fiche": _une_fiche("Archer"),
+			"quantite": 2,
+			"distance": GameConstants.Distance.MEDIUM,
+			"positions": [Vector2i(2, 3), Vector2i(2, 7)],
+		},
+	]
+	mission.ennemis = [
+		{ "fiche": _une_fiche("Envahisseur"), "quantite": 4, "distance": GameConstants.Distance.MEDIUM },
+		{ "fiche": _une_fiche("Éclaireur"), "quantite": 3, "distance": GameConstants.Distance.LONG },
+		{ "fiche": _une_fiche("Chef de bande"), "quantite": 2, "distance": GameConstants.Distance.CLOSE },
+	]
+	return mission
+
+
+func _une_fiche(nom: String) -> FicheEntite:
+	var fiche := FicheEntite.new()
+	fiche.nom = nom
+	return fiche

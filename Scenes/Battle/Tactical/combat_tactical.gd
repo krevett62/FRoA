@@ -4354,9 +4354,13 @@ func _tronquer_le_journal() -> void:
 
 ## ⚠️ CETTE PREMIÈRE VERSION S'ARRÊTE ICI : elle annonce qui a gagné, et rien d'autre — ni butin, ni retour au
 ## donjon, ni écran de fin. C'est le travail que l'écran actuel fait déjà et que celui-ci reprendra.
+##
+## ⚠️⚠️ LE CAMP DU JOUEUR SE LIT PAR LA PORTE `_le_camp_du_joueur()` (21 déc. 2026), et non plus sur `equipe` seul :
+## la sonde d'une mission a montré un combat qui s'annonçait « DÉFAITE » au premier tour avec son armée debout,
+## simplement parce que la partie ne lui prêtait personne. Les unités d'une mission vivent dans `allies`.
 func _verifier_la_fin() -> bool:
 	var heros_debout := false
-	for membre in equipe:
+	for membre in _le_camp_du_joueur():
 		if membre != null and membre.est_vivant():
 			heros_debout = true
 			break
@@ -4369,6 +4373,9 @@ func _verifier_la_fin() -> bool:
 		if ennemis_debout:
 			break
 
+	# ⭐⭐⭐ ET L'OBJECTIF D'UNE MISSION N'A PAS BESOIN D'UNE PORTE À LUI (21 déc. 2026) : le seul que le jeu sache
+	# juger, « balayer », dit EXACTEMENT ce que cette règle-ci dit déjà — plus un ennemi debout, c'est gagné. Une
+	# porte d'objectif viendra le jour où un objectif ne se lira plus dans ces deux boucles, et pas avant.
 	if heros_debout and ennemis_debout:
 		return false
 	combat_fini = true
@@ -4380,6 +4387,25 @@ func _verifier_la_fin() -> bool:
 	carte.queue_redraw()
 	_annoncer_la_fin(heros_debout)
 	return true
+
+
+## ⭐⭐⭐ LE CAMP DU JOUEUR, TEL QU'IL SE JUGE QUAND LA FIN ARRIVE (21 déc. 2026) : la troupe de la partie ET les
+## alliés. C'est la seule liste que la fin du combat a le droit de lire, et elle répond à une seule question — y
+## a-t-il encore quelqu'un DE MON CÔTÉ debout ?
+##
+## ⚠️⚠️ ELLE N'INVENTE RIEN : les deuxièmes sont les alliés invoqués, qui ont TOUJOURS été du camp des héros
+## (`CampTactique.HEROS`, ils se font soigner, on les cible comme des héros) — et une mission range ses unités au
+## même endroit. Avant le 21 déc. 2026, la question se lisait sur `equipe` seul : une mission sans troupe
+## s'annonçait donc VAINCUE au premier tour avec son armée intacte à l'écran (défaut vu par la sonde d'essai).
+##
+## ⚠️ LA PARTIE N'Y PERD RIEN : sans invocation et sans mission, `allies` est vide et cette liste est `equipe` au
+## membre près — la fin se juge exactement comme hier. Et `_annoncer_la_fin` continue de partager l'expérience
+## entre les membres de LA PARTIE : une unité de mission est un duplicata, elle ne monte pas de niveau.
+func _le_camp_du_joueur() -> Array[FicheEntite]:
+	var camp: Array[FicheEntite] = []
+	camp.append_array(equipe)
+	camp.append_array(allies)
+	return camp
 
 
 ## ==============================================================================
