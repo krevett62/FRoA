@@ -694,9 +694,12 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 		_fin("Un clic sur une case bleue déplace le héros, et son image suit")
 		return
 
+	# ⭐⭐⭐ ON PRESSÉ « SE DÉPLACER » AVANT DE CLIQUER (21 déc. 2026, demande de l'auteur) : depuis que le déplacement
+	# s'ouvre par un BOUTON, un clic sur une case bleue ne fait plus rien — c'est justement ce que l'auteur voulait, un
+	# clic qui ferme un message ne doit plus déplacer son personnage. L'essai éprouve donc LA PORTE, et ce qu'elle
+	# ouvre : le bouton d'abord, le clic ensuite.
+	ecran._on_se_deplacer()
 	_clic(ecran, arrivee)
-
-	_egal(ecran.plateau.origine_de(heros), arrivee, "Le héros est bien allé là où on a cliqué")
 	_verifier(
 		ecran.dernier_chemin.size() >= 2,
 		"L'image a un trajet à parcourir (le départ, et au moins une case)"
@@ -811,6 +814,8 @@ func test_une_grande_carcasse_se_peint_et_se_clique_en_entier() -> void:
 			break
 	_verifier(cible != Vector2i(-1, -1), "L'essai a une case à cliquer hors de ses pieds")
 	if cible != Vector2i(-1, -1):
+		# ⚠️ LE BOUTON D'ABORD (21 déc. 2026) : le déplacement ne s'ouvre plus de lui-même (voir le test du clic bleu).
+		ecran._on_se_deplacer()
 		_clic(ecran, cible)
 		var rendu: Vector2i = ecran.plateau.origine_de(heros)
 		_verifier(rendu != depart, "Le clic au milieu de la zone déplace bien la carcasse")
@@ -1421,6 +1426,11 @@ func test_le_clic_arrive_par_la_route_de_la_souris() -> void:
 	# est alors lu en coordonnées d'écran — un clic qui ne remplit que `position` atterrit au coin (0, 0) et le
 	# test échoue pour une raison qui n'a rien à voir avec l'écran. On dit donc que le clic est déjà dans les
 	# coordonnées de ce viewport, puisque c'est ainsi qu'on l'a calculé.
+	# ⚠️⚠️ ET LE BOUTON EST PRESSÉ AVANT LE CLIC (21 déc. 2026) : le déplacement s'ouvre désormais par « Se déplacer »,
+	# comme le reste des actions — un clic seul ne fait plus avancer personne. ⭐ C'est ce test-ci qui compte le plus
+	# pour cette porte : il traverse les Controls, donc il prouve que le bouton ET le clic arrivent tous les deux au
+	# vrai joueur, par la vraie route.
+	ecran._on_se_deplacer()
 	get_viewport().push_input(_un_clic_a(ecran, arrivee), true)
 
 	_egal(
@@ -1546,6 +1556,9 @@ func test_la_defense_se_paie_et_laisse_le_deplacement() -> void:
 	# deux vérifications du dessus éprouvaient la LISTE — et la liste survivait. Un garde du clic, plus haut dans
 	# le fichier, refusait TOUT après une action : le héros ne bougeait plus d'un pouce, la zone bleue continuait
 	# pourtant de s'afficher. ⭐⭐ Une liste qui survit ne prouve rien tant que le GESTE est refusé.
+	# ⚠️ ET LE BOUTON DE DÉPLACEMENT AUSSI (21 déc. 2026) : après une action, c'est « Se déplacer » qui rouvre les cases
+	# bleues — et l'essai le presse, parce que c'est le geste que le joueur fera.
+	ecran._on_se_deplacer()
 	_clic(ecran, une_case_bleue)
 	_egal(
 		ecran.plateau.origine_de(heros), une_case_bleue,

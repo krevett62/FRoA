@@ -316,6 +316,24 @@ var bouton_equiper: Button = null
 ## les mêmes actions DANS LE MÊME ORDRE. ⚠️ Il n'a PAS d'icône : l'auteur n'en a fourni aucune pour cette action-là,
 ## et on n'en invente pas (voir IconesDesActionsDeCombat) — il garde donc son mot, comme « Fin du tour ».
 var bouton_aptitudes: Button = null
+## ⭐⭐⭐ « SE DÉPLACER » (demande de l'auteur, 21 déc. 2026) : « en mode tactique ou stratégique, mettre le choix de se
+## déplacer dans un bouton plutôt que direct par défaut sur un clic (ça m'est arrivé plusieurs fois de cliquer pour un
+## message et en même temps de déplacer mon prochain personnage) ».
+##
+## ⚠️⚠️ IL NE CALCULE RIEN : la zone bleue était déjà connue (`positions_atteignables`, posée à l'ouverture du tour).
+## Ce bouton ne fait que lui DONNER LA PAROLE — sans lui, elle s'allumait toute seule, et le premier clic venu faisait
+## avancer le personnage. C'est un bouton de PORTE, pas de règle.
+var bouton_se_deplacer: Button = null
+## ⭐⭐ LE BOUTON « FIN DU TOUR », TENU ICI (21 déc. 2026) : il demande à s'ÉTEINDRE « quand c'est le tour d'un
+## adversaire » — et un bouton local à la construction du panneau ne se grise pas.
+var bouton_fin_de_tour: Button = null
+## ⭐⭐⭐ LE DÉPLACEMENT EST-IL ARMÉ ? Vrai après « Se déplacer », faux à chaque tour neuf (voir `_ouvrir_la_main`), et
+## c'est LUI SEUL qui autorise un clic à faire avancer l'unité (voir `_unhandled_input`) — le bouton l'allume, le
+## dessin s'y fie, et le clic s'y soumet.
+var deplacement_arme: bool = false
+## ⭐⭐⭐ LES TUILES DE LA CARTE DE LA MISSION, SOUS LE PLATEAU (21 déc. 2026, demande de l'auteur : « comme tu as dit
+## les tuiles ne se dessinent pas sur la carte de combat tu peux faire »). Voir `_peindre_les_tuiles`.
+var tuiles_de_la_carte: Node2D = null
 ## ⭐⭐⭐ LA FICHE DE PERSONNAGE, MONTÉE DANS CET ÉCRAN (décision de l'auteur : « on réutilise toujours le même
 ## écran d'inventaire »). C'est LA fiche de la taverne et du combat classique (Scenes/Hub/popup_fiche_perso.gd),
 ## ouverte en mode « équipement seul » : on paie son tour pour changer son matériel, jamais pour monter de niveau
@@ -886,6 +904,15 @@ func _construire_l_ecran() -> void:
 	carte.name = "Carte"
 	carte.draw.connect(_dessiner_la_carte)
 	add_child(carte)
+	# ⭐⭐⭐ ET LE DESSIN DE LA CARTE DE LA MISSION VIENT SOUS LE SIEN (21 déc. 2026) : juste après `carte`, parce que
+	# c'est d'elle qu'il se pose, et avant tout le reste de l'écran.
+	#
+	# ⚠️⚠️ EN DIFFÉRÉ, ET C'EST OBLIGATOIRE (mesuré le 21 déc. 2026) : cet écran est en train de MONTER son arbre — on
+	# est dans `_construire_l_ecran`, appelé par son `_ready` — et Godot refuse alors un `add_child` sur un nœud qui se
+	# met en place (« Parent node is busy setting up children »). Le premier calque passait, les suivants non : la carte
+	# se serait affichée AMPUTÉE, sans rien dire. `call_deferred` est le remède que Godot lui-même indique, et une image
+	# de retard sur un fond de décor ne se voit pas.
+	_peindre_les_tuiles.call_deferred()
 
 	_construire_le_panneau()
 
@@ -1032,16 +1059,22 @@ func _construire_le_panneau_de_droite() -> void:
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, LIBELLE_CACHER, _on_cacher)
 	bouton_cacher.visible = false
 
+	# ⭐⭐⭐ « SE DÉPLACER » SE POSE JUSTE AVANT ELLE (21 déc. 2026), et c'est sa seule place possible : la zone bleue
+	# ne s'allume plus toute seule, donc le bouton qui l'allume est la dernière chose à lire avant « Fin du tour ».
+	bouton_se_deplacer = _ajouter_un_bouton_d_action(ligne_actions, "Se déplacer", _on_se_deplacer)
+
 	# ⭐⭐ « FIN DU TOUR » GARDE SON TEXTE : l'auteur n'a fourni que QUATRE icônes (voir
 	# `_poser_les_icones_des_actions`), il n'y en a pas pour cette action-là — on n'en invente pas une, et on ne
 	# va pas en chercher une ailleurs. C'est donc la seule porte écrite en mots du panneau.
-	var bouton_fin := Button.new()
-	bouton_fin.name = "BtnFinDeTour"
-	bouton_fin.text = "Fin du tour"
-	bouton_fin.custom_minimum_size = Vector2(0, 44)
-	bouton_fin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bouton_fin.pressed.connect(_on_fin_de_tour)
-	ligne_actions.add_child(bouton_fin)
+	# ⚠️ ET IL EST TENU DANS UNE VARIABLE DE L'ÉCRAN, plus dans une locale : c'est ce qui permet de le GRISER quand la
+	# main n'est pas au joueur (voir `_mettre_les_boutons_a_jour`), comme l'auteur le demande.
+	bouton_fin_de_tour = Button.new()
+	bouton_fin_de_tour.name = "BtnFinDeTour"
+	bouton_fin_de_tour.text = "Fin du tour"
+	bouton_fin_de_tour.custom_minimum_size = Vector2(0, 44)
+	bouton_fin_de_tour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bouton_fin_de_tour.pressed.connect(_on_fin_de_tour)
+	ligne_actions.add_child(bouton_fin_de_tour)
 
 	# ⭐⭐⭐ LE JOURNAL, DANS UN CADRE À HAUTEUR FIXE QUI DÉFILE (décision de l'auteur : « journal longueur fixe
 	# avec défilement »).
@@ -1606,8 +1639,8 @@ func _ouvrir_la_main() -> void:
 	if _est_commande_par_le_joueur(unite_active):
 		_montrer_ce_qu_il_peut_faire()
 		label_aide.text = (
-			"Cliquez une case bleue pour vous déplacer, une créature rouge à portée pour frapper, "
-			+ "ou « Fin du tour »."
+			"« Se déplacer » allume les cases bleues, une créature rouge à portée se frappe, "
+			+ "et « Fin du tour » passe la main."
 		)
 	else:
 		positions_atteignables = {}
@@ -1620,7 +1653,10 @@ func _ouvrir_la_main() -> void:
 		_jouer_le_monstre(unite_active)
 	# ⭐ UN TOUR NEUF : rien n'est encore dépensé, et les boutons du menu se remettent en état.
 	# ⚠️ Le déplacement aussi repart de zéro : c'est ici, et nulle part ailleurs, qu'un héros retrouve ses points.
+	# ⭐⭐ ET SON ARMEMENT AUSSI (21 déc. 2026) : le déplacement ne s'ouvre plus de lui-même, donc un tour neuf repart
+	# forcément la zone ÉTEINTE — sinon le premier clic venu ferait encore avancer le personnage.
 	deplacement_depense = 0
+	deplacement_arme = false
 	action_prise = false
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
@@ -1678,6 +1714,23 @@ func _on_fin_de_tour() -> void:
 	_tour_suivant()
 
 
+## ⭐⭐⭐ OUVRIR SON DÉPLACEMENT, ET RIEN D'AUTRE (21 déc. 2026, demande de l'auteur : « mettre le choix de se déplacer
+## dans un bouton plutôt que direct par défaut sur un clic »). La zone bleue existe déjà — elle est calculée à
+## l'ouverture du tour — mais elle ne se dessine plus et aucun clic ne la suit tant que ce bouton n'a pas été pressé.
+## C'est tout ce qu'il fait, et c'est ce qui rend le déplacement EXPLICITE.
+##
+## ⚠️ UN REFUS S'EXPLIQUE (règle de cet écran depuis le 13 déc. 2026) : sans cases, on le dit au lieu de ne rien faire.
+func _on_se_deplacer() -> void:
+	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+		return
+	if positions_atteignables.is_empty():
+		_dire("Il ne reste plus rien à parcourir ce tour-ci.")
+		return
+	deplacement_arme = true
+	carte.queue_redraw()
+	label_aide.text = "Cliquez une case bleue : le déplacement reste ouvert, et « Fin du tour » passe la main."
+
+
 ## ⭐⭐⭐ CE QUE DÉPENSER UNE ACTION VEUT DIRE, en un seul endroit : l'action du tour est prise, les boutons du tour
 ## s'éteignent, et le conseil dit par où sortir. L'attaque, la défense, la cachette et l'équipement passent toutes
 ## par ici.
@@ -1717,6 +1770,21 @@ func _mettre_les_boutons_a_jour() -> void:
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
+	# ⭐⭐⭐ LES DEUX PORTES DU TOUR SUIVENT LA MÊME MAIN, MAIS PAS LES MÊMES RÈGLES (21 déc. 2026) :
+	#   • « Se déplacer » demande des cases — c'est la seule chose qui puisse manquer au déplacement ;
+	#   • « Fin du tour » ne demande QUE d'être le tour du joueur, et surtout PAS que l'action soit libre : après une
+	#     action, c'est justement lui la sortie (voir `_depenser_l_action`). ⚠️⚠️ C'est ce bouton-là que l'auteur
+	#     demande de GRISER « quand c'est le tour d'un adversaire » : il ne se grise donc jamais pour une autre raison.
+	var peut_passer := (
+		not combat_fini
+		and not mouvement_en_cours
+		and unite_active != null
+		and _est_commande_par_le_joueur(unite_active)
+	)
+	if bouton_fin_de_tour != null:
+		bouton_fin_de_tour.disabled = not peut_passer
+	if bouton_se_deplacer != null:
+		bouton_se_deplacer.disabled = not peut_passer or positions_atteignables.is_empty()
 	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
 	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
 	if bouton_attaquer != null:
@@ -4567,6 +4635,84 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 ## LE DESSIN
 ## ==============================================================================
 
+## ⭐⭐⭐ LES TUILES DE LA CARTE DE LA MISSION, PEINTES SOUS LE PLATEAU (21 déc. 2026, demande de l'auteur : « comme tu
+## as dit les tuiles ne se dessinent pas sur la carte de combat tu peux faire »).
+##
+## ⚠️⚠️ ON RECHARGE LA SCÈNE, ET C'EST VOULU : une scène n'est pas une donnée de mission — `FicheMission` en porte le
+## CHEMIN (voir `carte_de_niveau`) —, et c'est la seule façon d'avoir le dessin EXACT de l'auteur plutôt qu'une copie.
+## La carte est instanciée, dépouillée de ses CALQUES DE TUILES, puis LIBÉRÉE : rien de la scène ne survit au-delà.
+##
+## ⚠️⚠️ ON NE PREND QUE LES CALQUES, JAMAIS LA CARTE ENTIÈRE : la scène de l'auteur porte aussi ses unités et sa zone de
+## déploiement — des nœuds d'ÉDITION. Les peindre ici ferait apparaître chaque ennemi deux fois, et une zone bleue que
+## personne n'a demandée. Les tuiles, elles, sont exactement ce qu'il a peint.
+##
+## ⚠️ L'ÉCHELLE ET LE DÉCALAGE SONT CEUX DU PONT (voir `CarteStrategique`) : les cases du plateau sont plus grandes que
+## celles de la carte, et les cases de la mission sont ramenées à l'origine du plateau. Le dessin suit les deux — sans
+## quoi il s'afficherait à côté de la bataille qu'il représente.
+func _peindre_les_tuiles() -> void:
+	if carte == null or mission == null or mission.carte_de_niveau.is_empty():
+		return
+	var scene: PackedScene = load(mission.carte_de_niveau)
+	if scene == null:
+		return
+	var modele := scene.instantiate()
+	if modele == null:
+		return
+	tuiles_de_la_carte = Node2D.new()
+	tuiles_de_la_carte.name = "TuilesDeLaCarte"
+	# ⚠️⚠️ DERRIÈRE LE DESSIN DU PLATEAU, PAS DEVANT : un enfant est peint APRÈS son parent, donc des tuiles posées
+	# sous `carte` recouvriraient le bleu du déplacement et le rouge des cibles. Un `z_index` négatif les fait passer
+	# SOUS le dessin de `carte` — et elles suivent ainsi sa position et son défilement sans une ligne de plus.
+	tuiles_de_la_carte.z_index = -1
+	carte.add_child(tuiles_de_la_carte)
+	for couche in _les_couches_de_tuiles(modele):
+		# ⚠️⚠️ ON DÉTACHE PAR LE VRAI PARENT, ET NON PAR LE MODÈLE (mesuré le 21 déc. 2026) : un calque IMBRIQUÉ — sous
+		# un nœud de décor, ce qu'une carte peut très bien faire — n'est pas un enfant direct de la scène.
+		# `modele.remove_child` le laissait donc attaché, et l'ajout échouait dans la console (erreur d'`add_child`) :
+		# le calque direct passait, l'autre non, et la carte se serait affichée AMPUTÉE sans rien dire. On demande donc
+		# à chaque calque QUI EST SON PARENT. ⭐ C'est ce que `reparent()` ferait, mais lui exige une scène déjà dans
+		# l'arbre, et la carte d'ici est montée hors de l'arbre — pour ne rien y laisser.
+		var ancien := couche.get_parent()
+		if ancien != null:
+			ancien.remove_child(couche)
+		# ⚠️⚠️ ET ON LÂCHE LE PROPRIÉTAIRE (mesuré le 21 déc. 2026) : un calque d'une scène appartient à sa RACINE
+		# (`owner`), et Godot avertit alors que ce propriétaire devient incohérent — le calque vivrait sous un nœud qui
+		# n'est plus de sa scène. Ce n'est pas une erreur, mais c'est du bruit dans la console de l'auteur, et un
+		# avertissement qui n'apprend rien finit par cacher ceux qui apprennent quelque chose.
+		couche.owner = null
+		tuiles_de_la_carte.add_child(couche)
+	var cote_de_la_carte := _la_taille_de_case_des_tuiles()
+	modele.free()
+	if cote_de_la_carte <= 0.0:
+		return
+	var cote := float(GameConstants.PIXELS_PAR_CASE)
+	tuiles_de_la_carte.scale = Vector2.ONE * (cote / cote_de_la_carte)
+	tuiles_de_la_carte.position = -Vector2(mission.origine_de_la_carte) * cote
+
+
+## LES CALQUES DE TUILES D'UN NŒUD, par le TYPE et dans l'ordre de l'arbre (sous-dossiers compris) : c'est ce que
+## l'auteur peint, et rien d'autre. ⚠️ Un `TileMap` (l'ancien type) n'est pas un `TileMapLayer` : il ne serait pas
+## ramassé ici, et c'est volontaire — ce projet peint en `TileMapLayer` depuis sa conversion.
+func _les_couches_de_tuiles(racine: Node) -> Array[TileMapLayer]:
+	var couches: Array[TileMapLayer] = []
+	for noeud in racine.get_children():
+		if noeud is TileMapLayer:
+			couches.append(noeud)
+		couches.append_array(_les_couches_de_tuiles(noeud))
+	return couches
+
+
+## LA TAILLE D'UNE CASE DE LA CARTE, lue sur le premier calque qui déclare un TileSet. ⚠️ Zéro quand il n'y en a aucun :
+## il n'y a alors rien à mettre à l'échelle du tout, et l'appelant s'arrête là plutôt que de diviser par zéro.
+func _la_taille_de_case_des_tuiles() -> float:
+	if tuiles_de_la_carte == null:
+		return 0.0
+	for couche in _les_couches_de_tuiles(tuiles_de_la_carte):
+		if couche.tile_set != null and couche.tile_set.tile_size.x > 0:
+			return float(couche.tile_set.tile_size.x)
+	return 0.0
+
+
 func _dessiner_la_carte() -> void:
 	var cote := GameConstants.PIXELS_PAR_CASE
 	var limite := Vector2(plateau.largeur, plateau.hauteur) * cote
@@ -4606,10 +4752,14 @@ func _dessiner_la_carte() -> void:
 	# ⭐⭐⭐ ON PEINT LE CORPS, PAS SON COIN (17 déc. 2026, retour de l'auteur : « on dirait qu'elle ne part pas bien de
 	# sa base (normalement les cases sous ses pieds 3x3 aucune ne devrait être en vert) ») : voir
 	# `_les_cases_du_ployage`, qui rend toutes les cases qu'une carcasse peut occuper, MOINS celles de ses pieds.
-	for case_atteignable in _les_cases_du_ployage(positions_atteignables.keys(), unite_active):
-		var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
-		carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
-		carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
+	# ⭐⭐⭐ ET LA ZONE BLEUE NE S'ALLUME PLUS QUE PAR « SE DÉPLACER » (21 déc. 2026, demande de l'auteur) : elle
+	# s'affichait toute seule au début du tour, et le premier clic venu — y compris celui qui ferme un message — faisait
+	# avancer le personnage. Le bouton est la porte du déplacement, et cette ligne la garde côté DESSIN.
+	if deplacement_arme:
+		for case_atteignable in _les_cases_du_ployage(positions_atteignables.keys(), unite_active):
+			var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
+			carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
+			carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
 
 	# ⭐⭐⭐ LA MENACE DE L'UNITÉ ACTIVE (17 déc. 2026, demande de l'auteur : « pour le héros ACTIF en cours on peut
 	# afficher en plus de son déplacement ses cases potentielles de menaces ? Ca peut aider à juger lors de son
@@ -4622,7 +4772,10 @@ func _dessiner_la_carte() -> void:
 	# exactement ce que cette nappe est censée aider à choisir). La menace ne se peint donc QUE là où elle déborde du
 	# déplacement : le bleu reste bleu, et la zone que l'on gagne en s'arrêtant là se voit autour.
 	for case_de_sa_menace in _la_menace_de_l_unite_active():
-		if positions_atteignables.has(case_de_sa_menace):
+		# ⚠️ LE TROU N'A DE SENS QUE SI LE BLEU EST LÀ (21 déc. 2026) : ce `continue` empêche la nappe de peindre
+		# par-dessus le déplacement du héros — or, quand le déplacement n'est pas armé, il n'y a plus de bleu à
+		# protéger, et laisser le trou rendrait la menace illisible au milieu de son propre cercle.
+		if deplacement_arme and positions_atteignables.has(case_de_sa_menace):
 			continue
 		var boite_sienne := Rect2(Vector2(case_de_sa_menace) * cote, Vector2(cote, cote))
 		carte.draw_rect(boite_sienne, Color(1.0, 0.88, 0.2, 0.30))
@@ -4832,6 +4985,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	var clic := event as InputEventMouseButton
 	if not clic.pressed or clic.button_index != MOUSE_BUTTON_LEFT:
 		return
+	# ⚠️⚠️ ET RIEN NE SE JOUE PENDANT QU'UN MESSAGE ATTEND (21 déc. 2026). L'attente d'un clic est prise dans
+	# `_input`, qui ne marque RIEN comme traité — c'est voulu, pour que le bouton reçoive aussi le sien — donc le
+	# même clic arrivait jusqu'ici et faisait avancer le personnage. C'est exactement ce que l'auteur a rencontré :
+	# « ça m'est arrivé plusieurs fois de cliquer pour un message et en même temps de déplacer mon prochain
+	# personnage ». ⭐ Le garde est posé ICI, APRÈS la molette, la touche R et le clic droit : eux restent permis
+	# pendant une attente (voir les notes du haut de cette fonction), seul l'ORDRE DE JEU attend la fin du message.
+	if en_attente_validation:
+		return
 
 	var case_visee := plateau.case_de_pixels(clic.position - carte.position)
 	if not plateau.est_dans_la_carte(case_visee):
@@ -4900,6 +5061,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if arrivee != Vector2i(-1, -1) and (vise == null or vise == unite_active):
+		# ⭐⭐⭐ ON NE BOUGE QUE SI LE DÉPLACEMENT A ÉTÉ OUVERT (21 déc. 2026, demande de l'auteur). Un refus
+		# s'explique, comme partout dans cet écran : le joueur doit savoir quel bouton ouvrir, pas deviner.
+		if not deplacement_arme:
+			_dire("Cliquez « Se déplacer » pour ouvrir vos cases bleues.")
+			return
 		_deplacer(unite_active, arrivee)
 		# ⭐⭐ LE RESTE DU DÉPLACEMENT RESTE DISPONIBLE (14 déc. 2026, demande de l'auteur). On ne vide donc plus
 		# la zone : on la RECALCULE depuis la case d'arrivée avec ce qui n'a pas été dépensé. La zone bleue se
@@ -4934,6 +5100,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		positions_atteignables = plateau.cases_accessibles(
 			plateau.origine_de(unite_active), reste, [] as Array[Vector2i], unite_active
 		)
+		# ⚠️ LES BOUTONS SUIVENT (21 déc. 2026) : quand la dernière case vient d'être parcourue, « Se déplacer » doit
+		# s'éteindre tout seul — un bouton allumé qui ne trouverait plus une seule case serait une promesse en l'air.
+		_mettre_les_boutons_a_jour()
 		carte.queue_redraw()
 		# ⚠️ ON RECALCULE AVEC LE POUVOIR CHOISI, quand il y en a un : sinon un pas rendrait au héros ses
 		# cibles d'ARME, et le sort qu'il venait de choisir disparaîtrait sous ses yeux.

@@ -37,6 +37,19 @@ func _la_partie_de_la_sonde() -> PartyData:
 	return partie
 
 
+## ⭐⭐⭐ LA CARTE DE L'AUTEUR QUAND IL Y EN A UNE (21 déc. 2026) : c'est elle qui porte les TUILES à peindre sous le
+## plateau — et c'est le seul moyen de VOIR ce que le pont carte → mission apporte vraiment.
+## ⚠️ Trouvée par sa PRÉSENCE, jamais par son nom : une carte ajoutée demain servira aussi. Sans carte, la sonde
+## retombe sur sa mission de démonstration, qui ne peint rien (elle n'a pas de scène de carte).
+func _la_mission_de_la_sonde() -> FicheMission:
+	var cartes := CarteStrategique.cartes_disponibles()
+	if not cartes.is_empty():
+		var lue := CarteStrategique.charger(cartes[0])
+		if lue != null:
+			return lue
+	return _la_mission_de_demonstration()
+
+
 ## UNE MISSION DE DÉMONSTRATION, MONTÉE À LA MAIN : six unités du joueur (quatre miliciens sur des cases nommées,
 ## et deux archers en zone), et neuf envahisseurs en trois groupes — volontairement PLUS que les cinq emplacements
 ## qu'une rencontre de donjon accepterait.
@@ -44,7 +57,7 @@ func _la_partie_de_la_sonde() -> PartyData:
 ## ⚠️ SA CARTE VIENT DE L'ARÈNE PAR DÉFAUT, qu'on retouche : `arene_par_defaut()` FABRIQUE son terrain à chaque
 ## appel (elle ne rend jamais la ressource d'un autre), donc on peut la modifier sans rien salir — et on hérite
 ## ainsi de son fond, qu'un terrain bâti de zéro n'aurait pas.
-func _la_mission_de_la_sonde() -> FicheMission:
+func _la_mission_de_demonstration() -> FicheMission:
 	var terrain := TerrainsDeCombat.arene_par_defaut()
 	terrain.id = "sonde_de_mission"
 	terrain.nom = "Le champ de la sonde"

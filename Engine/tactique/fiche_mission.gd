@@ -71,6 +71,22 @@ extends Resource
 @export var cases_de_la_troupe: Array[Vector2i] = []
 
 
+## ⭐⭐⭐ LA CARTE DE NIVEAU DONT CETTE MISSION VIENT (21 déc. 2026, demande de l'auteur : « comme tu as dit les tuiles
+## ne se dessinent pas sur la carte de combat tu peux faire »).
+##
+## ⚠️⚠️ LE CHEMIN, PAS LES TUILES : une carte est une SCÈNE, et une scène ne voyage pas dans une ressource. L'écran
+## tactique la recharge donc pour peindre ses calques SOUS son plateau — c'est la seule façon d'avoir le dessin EXACT
+## de l'auteur plutôt qu'une copie approximative. Vide, c'est une mission écrite à la main : aucun dessin à peindre, et
+## l'écran garde son fond d'hier, au pixel près.
+@export var carte_de_niveau: String = ""
+
+
+## OÙ LE DESSIN DE CETTE CARTE COMMENCE, en coordonnées de carte. ⚠️⚠️ C'EST LE DÉCALAGE DE TOUT LE PONT : les cases
+## de la mission (murs, places, ennemis) sont ramenées à l'origine du plateau — voir `CarteStrategique` — et le dessin
+## doit l'être AUSSI, sans quoi les tuiles seraient peintes à côté de la bataille qu'elles représentent.
+@export var origine_de_la_carte: Vector2i = Vector2i.ZERO
+
+
 ## ==============================================================================
 ## CE QUE LE MOTEUR LIT D'UNE MISSION
 ## ==============================================================================

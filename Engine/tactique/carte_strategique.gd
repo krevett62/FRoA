@@ -47,6 +47,10 @@ static func charger(chemin: String) -> FicheMission:
 		return null
 	var mission := _lire(carte)
 	carte.free()
+	# ⭐⭐⭐ LA MISSION SE SOUVIENT DE SA CARTE (21 déc. 2026) : c'est ce qui permettra à l'écran de combat de PEINDRE
+	# ses tuiles sous son plateau, sans rien relire ni deviner. ⚠️ Le chemin est posé ICI et pas dans `_lire`, qui
+	# travaille sur une scène et ne sait rien du disque.
+	mission.carte_de_niveau = chemin
 	return mission
 
 
@@ -98,6 +102,9 @@ static func _lire(carte: Node) -> FicheMission:
 		mission.unites = _les_unites_de_l_equipe(equipe, decalage, cote)
 		mission.cases_de_la_troupe = _les_places_de_la_troupe(equipe, decalage, cote)
 	_ramasser_les_ennemis(carte, equipe, decalage, cote, mission.ennemis)
+	# ⭐⭐⭐ ET LE DÉCALAGE PART AVEC LA MISSION (21 déc. 2026) : l'écran de combat en a besoin pour peindre les tuiles
+	# au bon endroit — tout ce que cette fonction ramène à l'origine du plateau doit pouvoir l'être aussi à l'écran.
+	mission.origine_de_la_carte = decalage
 	return mission
 
 
