@@ -1197,27 +1197,32 @@ func test_l_info_de_survol_ecrit_les_chances_de_toucher() -> void:
 		return
 	ecran.unite_active = heros
 
-	# ⭐ SUR UN ADVERSAIRE : l'info dit ce que l'unité active peut lui faire.
-	ecran.case_survolee = ecran.plateau.origine_de(monstre)
-	ecran._la_menace_survolee()
+	# ⭐ SUR UN ADVERSAIRE : l'info dit le POURCENTAGE, et rien d'autre (« il est beaucoup trop long ! Affiche
+	# uniquement le % quand on survole un ennemi, pas besoin de faire une phrase »).
+	ecran._accorder_l_info_de_survol(monstre)
 	var etiquette: Label = ecran.label_survol
 	_verifier(etiquette != null, "L'écran se dote d'une étiquette de survol")
 	if etiquette != null:
 		_verifier(etiquette.visible, "…qui s'allume sur un adversaire")
 		_verifier(
-			etiquette.text.contains("%") and etiquette.text.contains(monstre.nom),
-			"…et qui dit les chances de le toucher (« %s »)" % etiquette.text
+			etiquette.text.ends_with("%"),
+			"…et qui n'écrit que le pourcentage (« %s »)" % etiquette.text
 		)
+		_verifier(not etiquette.text.contains(monstre.nom), "…sans refaire une phrase")
 
-	# ⚠️ SUR UN DES SIENS : on se tait — survoler un allié ne demande pas de le frapper.
+	# ⚠️⚠️ ET ELLE S'ÉTEINT — c'est LE défaut qu'il a vu (« le tooltip ne disparaît plus une fois affiché »). L'info
+	# suit désormais la case sous la souris, et plus le dessin de la nappe : sans proie, il n'y a plus rien à dire.
+	ecran._accorder_l_info_de_survol(null)
+	_verifier(not ecran.label_survol.visible, "Sans proie sous la souris, l'info s'éteint")
+
+	# ⚠️ SUR UN DES SIENS : même silence — survoler un allié ne demande pas de le frapper.
 	var allie: FicheEntite = null
 	for membre in ecran.equipe:
 		if membre != heros:
 			allie = membre
 			break
 	if allie != null:
-		ecran.case_survolee = ecran.plateau.origine_de(allie)
-		ecran._la_menace_survolee()
+		ecran._accorder_l_info_de_survol(allie)
 		_verifier(not ecran.label_survol.visible, "Sur un allié, l'info se tait")
 
 	ecran.queue_free()

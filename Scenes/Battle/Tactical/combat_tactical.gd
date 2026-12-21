@@ -843,9 +843,9 @@ func _la_menace_survolee() -> Dictionary:
 	# ⭐⭐⭐ LA NAPPE JAUNE EST SA ZONE DE MENACE, et elle se calcule dans `_la_zone_de_menace_depuis` — la MÊME
 	# fonction que celle de l'unité active, pour qu'il n'existe qu'une règle de menace dans cet écran.
 	var jaune := _la_zone_de_menace_depuis(menace, vert.keys())
-	# ⭐⭐⭐ L'INFO-BULLE SUIT LE MÊME SURVOL QUE LES NAPPES (21 déc. 2026) : la créature qu'on regarde est celle dont
-	# on veut savoir ce qu'on lui fera — et c'est ici, à la fin de cette fonction, qu'on la connaît.
-	_accorder_l_info_de_survol(menace)
+	# ⭐⭐⭐ L'INFO DU SURVOL SE POSE AILLEURS (voir `_suivre_la_souris`) : elle a besoin de la CASE sous la souris, et
+	# c'est là qu'elle se lit. ⚠️⚠️ ELLE A VÉCU ICI UN MOMENT, ET C'ÉTAIT LE DÉFAUT : cette fonction n'est appelée que
+	# quand une créature est survolée, donc l'info ne s'éteignait JAMAIS en quittant la proie (retour de l'auteur).
 	return {
 		"deplacement": vert.keys(),
 		"portee": jaune,
@@ -882,9 +882,10 @@ func _accorder_l_info_de_survol(menace: FicheEntite) -> void:
 	if pourcentage < 0:
 		etiquette.visible = false
 		return
-	etiquette.text = "%s peut toucher %s : %d %% de chances" % [
-		unite_active.nom, menace.nom, pourcentage
-	]
+	# ⭐⭐⭐ LE CHIFFRE SEUL (21 déc. 2026, retour de l'auteur : « il est beaucoup trop long ! Affiche uniquement le %
+	# quand on survole un ennemi, pas besoin de faire une phrase »). On est au-dessus de deux créatures déjà nommées,
+	# en train de viser : « 77 % » suffit, et il ne cache plus le champ de bataille.
+	etiquette.text = "%d %%" % pourcentage
 	etiquette.visible = true
 
 
@@ -4857,10 +4858,18 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	#      d'AVANT le coup, sinon elle annoncerait des chances calculées sur une cible déjà amochée ;
 	#   2. le joueur la lit et clique ;
 	#   3. le coup se joue alors pour de bon — ses gestes, son texte, son journal — et l'écran est à nouveau visible.
-	# ⚠️⚠️ ÉTEINTE, IL N'Y A NI FENÊTRE NI ATTENTE : `_frapper` reste synchrone, et les essais qui frappent
-	# directement lisent le journal juste après l'appel (voir `fenetre_du_coup`).
+	#
+	# ⚠️⚠️ ET L'ATTENTE NE VAUT QUE POUR LES COUPS DES SIENS (21 déc. 2026, BUG de l'auteur : « je n'ai pu jouer qu'un
+	# seul personnage et après avoir cliqué sur fin de tour, tous les boutons grisés et je ne peux plus rien faire »).
+	# ⚠️ LA PREMIÈRE VERSION ATTENDAIT LE CLIC POUR TOUT LE MONDE, monstres compris : pendant leur phase, le joueur
+	# n'a plus la main — s'il ne clique pas sur la fenêtre (ou ne la voit pas), le tour du monstre ne se termine JAMAIS,
+	# la phase d'en face reste en cours et tous ses boutons restent grisés. C'était exactement cela.
+	# ⭐ DÉSORMAIS : le coup d'un monstre MONTRE sa fenêtre et continue — c'est le clic qui suit (celui qui passe la
+	# main, `_attendre_le_clic`) qui la referme aussi. Il voit donc les mêmes chiffres, et aucun tour ne peut se
+	# bloquer.
 	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
-		await _fenetre_du_coup.ferme
+		if _est_du_cote_des_heros(attaquant):
+			await _fenetre_du_coup.ferme
 
 	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
 	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
@@ -5505,10 +5514,13 @@ func _suivre_la_souris(position_ecran: Vector2) -> void:
 	# ⚠️ Hors du plateau, `case_de_pixels` peut rendre n'importe quoi : on ne garde que du vrai, et la case
 	# impossible éteint tout le reste — c'est déjà la convention de `case_survolee`, et c'est elle qui fait
 	# disparaître la nappe quand la souris sort de la carte.
-	# ⭐⭐⭐ L'INFO-BULLE SUIT LE CURSEUR, ET ELLE S'ÉTEINT HORS DU PLATEAU (21 déc. 2026) : c'est le même geste que la
-	# nappe — ce qu'on regarde, c'est la créature qu'on vise. ⚠️ ELLE EST PLACÉE AVANT LE RETOUR ANTICIPÉ, juste en
-	# dessous : un mouvement de souris à l'intérieur d'une même case ne redessine rien, mais l'info-bulle doit quand
-	# même le suivre, sinon elle resterait collée au coin de la case.
+	# ⭐⭐⭐ L'INFO-BULLE SE SUIT, ET ELLE S'ÉTEINT QUAND LA SOURIS QUITTE UNE PROIE (21 déc. 2026, retour de
+	# l'auteur : « le tooltip ne disparaît plus une fois affiché »).
+	# ⚠️⚠️ ELLE SE REMET À JOUR ICI, À CHAQUE MOUVEMENT, ET AVANT LE RETOUR ANTICIPÉ : accrochée au DESSIN de la
+	# nappe (première version), elle ne changeait que sur une case qui change — elle restait donc allumée au-dessus
+	# d'un sol vide, et c'est exactement ce qu'il a vu. La source de vérité, c'est la case sous la souris, et elle est
+	# ici.
+	_accorder_l_info_de_survol(_le_combattant_sur(survolee) if plateau.est_dans_la_carte(survolee) else null)
 	if label_survol != null and label_survol.visible:
 		label_survol.position = position_ecran + Vector2(18.0, 16.0)
 	if not plateau.est_dans_la_carte(survolee):
