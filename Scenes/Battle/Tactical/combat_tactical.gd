@@ -1640,7 +1640,7 @@ func _reprendre_le_corps(combattant: FicheEntite) -> void:
 
 ## Ce que l'écran dit au joueur pendant le placement — UNE PHRASE, DEUX ENDROITS (l'ouverture, et chaque fois que la
 ## zone se repose) : deux textes différents pour le même moment se liraient comme deux règles différentes.
-const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. « Commencer le combat » lance la bataille."
+const AIDE_DU_PLACEMENT: String = "Placez vos unités : cliquez un héros, puis une case bleue. Cliquer un héros posé échange sa place avec la sienne. « Commencer le combat » lance la bataille."
 ## La taille du mot « Déploiement », tout en haut de l'écran pendant la phase (voir `_ouvrir_le_placement`).
 const TAILLE_DU_MOT_DEPLOIEMENT: int = 36
 
@@ -1724,9 +1724,30 @@ func _cellules_du_placement() -> Array[Vector2i]:
 
 	var retenues: Array[Vector2i] = []
 	for case_visee in candidates:
-		if plateau.est_libre_pour(case_visee, Vector2i.ONE, heros_en_placement, [] as Array[Vector2i]):
+		if _la_case_est_prise_par_la_troupe(case_visee):
+			# ⭐⭐⭐ LA CASE D'UN DES SIENS EST UNE CASE DE LA ZONE, ET ELLE SE PREND PAR ÉCHANGE (21 déc. 2026, défaut
+			# MESURÉ chez l'auteur : sa carte peint TROIS cases pour TROIS héros — l'arène offre autant d'emplacements
+			# que de cases peintes —, donc les trois étaient occupées par la troupe et `est_libre_pour` les refusait
+			# toutes : sa zone n'avait plus une seule case, il ne pouvait plus bouger personne).
+			retenues.append(case_visee)
+		elif plateau.est_libre_pour(case_visee, Vector2i.ONE, heros_en_placement, [] as Array[Vector2i]):
 			retenues.append(case_visee)
 	return retenues
+
+
+## UN DES SIENS SE TIENT-IL SUR CETTE CASE ? Pendant le placement, c'est la seule occupation qu'on accepte : la
+## créature du camp d'en face n'est jamais une place — on ne pose pas ses héros sur les monstres —, et un mur n'a
+## personne, donc la question du mur reste tranchée par `est_libre_pour` (voir `_cellules_du_placement`).
+##
+## ⚠️ ET LA PORTE EST CELLE DU JEU — `_est_commande_par_le_joueur` —, jamais un compte de camps refait ici : un allié
+## que l'IA mène ne se place pas par le joueur, ici comme ailleurs (même règle que `_le_heros_clique`).
+func _la_case_est_prise_par_la_troupe(case_visee: Vector2i) -> bool:
+	if not plateau.est_occupee(case_visee):
+		return false
+	var dessus: Variant = plateau.unite_sur(case_visee)
+	if not (dessus is FicheEntite):
+		return false
+	return _est_commande_par_le_joueur(dessus as FicheEntite)
 
 
 ## PEINT LA ZONE DU HÉROS EN COURS : on remplit `positions_atteignables`, et le reste suit tout seul — le dessin lit
@@ -1753,6 +1774,42 @@ func _le_heros_clique(position_ecran: Vector2) -> FicheEntite:
 	if not heros.est_vivant() or not _est_commande_par_le_joueur(heros):
 		return null
 	return heros
+
+
+## ⭐⭐⭐ ÉCHANGER DEUX HÉROS SUR LE PLATEAU (21 déc. 2026, geste du placement) : le premier va où le second se tient,
+## le second va où le premier se tenait.
+##
+## ⚠️⚠️ C'EST UNE POSE, PAS UN DÉPLACEMENT, et c'est toute la raison d'écrire ce geste à part : `_deplacer` demande au
+## plateau de poser un corps sur une case LIBRE (`plateau.poser` refuse une case occupée) — ici chaque corps va sur une
+## case que l'autre vient de libérer, donc les DEUX doivent être retirés avant d'être reposés. Passer par deux
+## `_deplacer` donnerait un premier pas refusé, et un échange à moitié fait.
+##
+## ⚠️ ET L'IMAGE SAUTE, ELLE NE MARCHE PAS : un échange n'a pas de trajet. `_deplacer_l_image` retombe sur sa pose
+## directe quand `dernier_chemin` ne porte pas au moins deux cases — le vider est donc la façon de le lui dire.
+func _echanger_deux_heros(premier: FicheEntite, second: FicheEntite) -> void:
+	if premier == null or second == null or premier == second:
+		return
+	var ou_premier := plateau.origine_de(premier)
+	var ou_second := plateau.origine_de(second)
+	if ou_premier == Vector2i(-1, -1) or ou_second == Vector2i(-1, -1):
+		return
+	var camp := plateau.camp_de(premier)
+	plateau.retirer(premier)
+	plateau.retirer(second)
+	dernier_chemin = [] as Array[Vector2i]
+	if plateau.poser(premier, ou_second, camp, Vector2i.ONE) \
+			and plateau.poser(second, ou_premier, camp, Vector2i.ONE):
+		_deplacer_l_image(premier)
+		_deplacer_l_image(second)
+		return
+	# ⚠️ UN ÉCHANGE QUI N'ABOUTIT PAS REMET TOUT LE MONDE DEBOUT : deux corps restés hors du plateau seraient bien
+	# pires qu'un clic sans effet.
+	plateau.retirer(premier)
+	plateau.retirer(second)
+	plateau.poser(premier, ou_premier, camp, Vector2i.ONE)
+	plateau.poser(second, ou_second, camp, Vector2i.ONE)
+	_deplacer_l_image(premier)
+	_deplacer_l_image(second)
 
 
 func _commencer_le_tour() -> void:
@@ -2114,6 +2171,27 @@ func _depenser_l_action() -> void:
 	label_aide.text = "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
 
 
+## ⭐⭐⭐ Y A-T-IL ENCORE OÙ ALLER ? (21 déc. 2026, demande de l'auteur : « griser le bouton déplacement quand une unité a
+## dépensé toutes ses cases ».)
+##
+## ⚠️⚠️ LA QUESTION N'EST PAS « LA LISTE EST-ELLE VIDE » : `PlateauTactique.cases_accessibles` rend TOUJOURS la case de
+## départ, même avec zéro point de mouvement — c'est écrit dans sa règle (« 0 — on ne bouge pas : seule la position de
+## départ est rendue ») —, donc `positions_atteignables.is_empty()` ne se produit jamais dans un tour ordinaire, et le
+## bouton restait allumé alors que le héros ne pouvait plus avancer d'une case. C'est ce que l'auteur a vu.
+##
+## ⭐ LE PRIX FAIT FOI, ET IL EST DÉJÀ LÀ : chaque case atteignable porte son prix en demi-cases (voir
+## `PlateauTactique._cout_d_un_pas` : droit 2, diagonale 3), et la case de départ — comme les autres cases d'un corps
+## de plusieurs cases — vaut zéro. « Il reste du chemin » veut donc dire : une case à un prix strictement positif.
+##
+## ⚠️ PENDANT LE PLACEMENT, TOUS LES PRIX SONT À ZÉRO (placer ne coûte rien) : cette porte répond donc non, et le
+## bouton reste éteint — ce qui est juste, puisque c'est « Commencer le combat » qui a la parole à ce moment-là.
+func _il_reste_du_chemin() -> bool:
+	for prix: int in positions_atteignables.values():
+		if prix > 0:
+			return true
+	return false
+
+
 ## ⭐⭐ LES BOUTONS SUIVENT LE TOUR : ils n'agissent que sur l'unité active, donc ils ne sont vivants que pendant
 ## le tour de qui le JOUEUR commande — un monstre qui joue ne doit pas pouvoir cliquer « Défense » à sa place.
 ## ⚠️ ET UN ALLIÉ INVOQUÉ COMPTE (21 déc. 2026) quand la constante le lui donne : sans cela, sa main s'ouvrirait
@@ -2152,7 +2230,10 @@ func _mettre_les_boutons_a_jour() -> void:
 	if bouton_fin_de_tour != null:
 		bouton_fin_de_tour.disabled = not peut_passer
 	if bouton_se_deplacer != null:
-		bouton_se_deplacer.disabled = not peut_passer or positions_atteignables.is_empty()
+		# ⚠️⚠️ ÇA N'EST PAS `positions_atteignables.is_empty()` : cette liste porte TOUJOURS la case de départ (voir
+		# `_il_reste_du_chemin`), donc un héros qui a tout dépensé gardait un bouton allumé et cliquable — une promesse
+		# en l'air, le défaut que cet écran ne pardonne pas.
+		bouton_se_deplacer.disabled = not peut_passer or not _il_reste_du_chemin()
 	# ⭐⭐ LE BOUTON D'ATTAQUE S'ÉTEINT COMME LES AUTRES (15 déc. 2026) : il suit exactement la même règle que la
 	# défense et la cachette — allumé tant que l'unité peut agir, éteint dès que l'action est prise.
 	if bouton_attaquer != null:
@@ -5387,6 +5468,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	# aucun tour n'est ouvert, donc rien ne le demande. La zone bleue suit le héros choisi.
 	if placement_en_cours:
 		var choisi := _le_heros_clique(clic.position)
+		# ⭐⭐⭐ SI CE CLIC TOMBE SUR UNE CASE DE LA ZONE TENUE PAR UN DES SIENS, LES DEUX ÉCHANGENT LEUR PLACE (21 déc.
+		# 2026, mesuré : la carte de l'auteur peint TROIS cases pour TROIS héros — la zone est donc PLEINE, aucune case
+		# libre n'existe, et sans échange aucun déplacement n'est possible). C'est le geste du genre : celui qu'on a dans
+		# la main prend la place de celui qu'on clique, et c'est le second qui prend la main — de quoi composer n'importe
+		# quelle disposition dans la zone.
+		#
+		# ⚠️⚠️ ON NE L'ÉCHANGE QUE SI LA CASE EST BLEUE — donc si le corps de l'autre peut vraiment s'y tenir —, ET POUR
+		# DEUX CORPS D'UNE CASE. Partout ailleurs (un allié hors de la zone, un grand corps), le clic garde son sens
+		# d'hier : il CHANGE le héros qu'on place, sans rien bouger sur le plateau.
+		var case_du_clic := plateau.case_de_pixels(clic.position - carte.position)
+		if choisi != null and choisi != unite_active \
+				and positions_atteignables.has(case_du_clic) \
+				and plateau.taille_de(unite_active) == Vector2i.ONE \
+				and plateau.taille_de(choisi) == Vector2i.ONE:
+			var autre := unite_active
+			_echanger_deux_heros(autre, choisi)
+			heros_en_placement = choisi
+			unite_active = choisi
+			_rafraichir_les_cellules_du_placement()
+			label_aide.text = AIDE_DU_PLACEMENT
+			_dire("%s et %s ont échangé leur place." % [_nom_colore(autre), _nom_colore(choisi)])
+			return
 		if choisi != null and choisi != unite_active:
 			heros_en_placement = choisi
 			unite_active = choisi

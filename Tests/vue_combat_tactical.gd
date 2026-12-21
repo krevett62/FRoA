@@ -124,7 +124,14 @@ func _preparer_la_partie() -> void:
 
 
 ## ⭐⭐⭐ LA MISSION DE L'ESSAI DU PLACEMENT : elle est MONTÉE ici, jamais lue dans les ressources de l'auteur (même
-## promesse que le reste du harnais). Sa zone de troupe est large exprès : c'est elle qu'on veut voir en bleu.
+## promesse que le reste du harnais).
+##
+## ⚠️⚠️ SA ZONE COMPTE AUTANT DE CASES QUE LA TROUPE A D'UNITÉS, PAS UNE DE PLUS (21 déc. 2026) : c'est la carte de
+## l'auteur, MESURÉE (trois cases peintes pour trois unités), et c'est ce cas-là qui ne montrait aucune zone — la
+## troupe occupait tout le champ du déploiement, donc chaque case était refusée. Le harnais le montre tel quel : les
+## cases bleues tombent SUR les héros, et un clic sur l'un des siens ÉCHANGE deux places (voir `_echanger_deux_heros`).
+##
+## ⚠️ Les deux colonnes sont ESPACÉES (2 et 4) exprès : sur une capture, l'échange doit se voir d'un coup d'œil.
 func _une_mission_de_placement() -> FicheMission:
 	var terrain := FicheTerrainCombat.new()
 	terrain.id = "champ_du_placement"
@@ -137,10 +144,17 @@ func _une_mission_de_placement() -> FicheMission:
 	mission.terrain = terrain
 	mission.la_troupe_participe = true
 
+	# Le nombre d'unités de la troupe du harnais, lu à la MÊME source qu'elle (voir `_une_troupe`) : deux listes qui
+	# divergeraient donneraient une zone à moitié pleine, et l'essai ne montrerait plus le cas qu'il doit montrer.
+	var portraits := FileUtils.get_files_in_dir(DOSSIER_PORTRAITS, ["png"])
+	var combien := mini(PORTRAITS_DE_LA_TROUPE, portraits.size())
+	var toutes: Array[Vector2i] = []
+	for x in range(2, 6, 2):
+		for y in range(2, 5):
+			toutes.append(Vector2i(x, y))
 	var cases: Array[Vector2i] = []
-	for x in range(0, 4):
-		for y in range(1, 8):
-			cases.append(Vector2i(x, y))
+	for i in range(mini(combien, toutes.size())):
+		cases.append(toutes[i])
 	mission.cases_de_la_troupe = cases
 
 	# ⚠️ AVEC UNE MISSION, LES GROUPES D'EN FACE VIENNENT D'ELLE : sans cette ligne, le harnais n'aurait personne à

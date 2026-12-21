@@ -113,10 +113,24 @@ func _une_mission() -> FicheMission:
 	return mission
 
 
+## ⭐⭐⭐ LA MISSION DONT LA ZONE EST EXACTEMENT CELLE DE LA TROUPE (21 déc. 2026) : c'est LA CARTE DE L'AUTEUR, mesurée
+## — trois cases peintes pour trois unités —, et c'est ce cas-là qui ne montrait AUCUNE zone : la troupe occupait toutes
+## les cases du déploiement, donc `est_libre_pour` les refusait toutes. Elle est montée ici sur DEUX cases, pour
+## l'équipe de deux du fichier.
+func _une_mission_pleine() -> FicheMission:
+	var mission := _une_mission()
+	mission.id = "placement_plein"
+	mission.nom = "La zone pleine de l'essai"
+	mission.cases_de_la_troupe = [Vector2i(1, 1), Vector2i(2, 1)] as Array[Vector2i]
+	return mission
+
+
 ## L'ÉCRAN, monté comme le fait test_combat_tactical : une équipe de deux, un étage, une rencontre, une graine FIXE
 ## (le déploiement mélange ses cases, et sans graine aucun essai ne serait reproductible).
 ## ⚠️ `avec_mission` est le SEUL écart entre les deux montages, et c'est justement ce que ce fichier compare.
-func _une_partie(avec_mission: bool) -> Variant:
+## ⚠️ ET `mission_particuliere` N'EST LÀ QUE POUR UN ESSAI QUI VEUT LA SIENNE (voir `_une_mission_pleine`) : sans
+## elle, on garde exactement la mission d'hier — les autres essais ne voient donc aucun changement.
+func _une_partie(avec_mission: bool, mission_particuliere: FicheMission = null) -> Variant:
 	var equipe := PartyData.new()
 	equipe.nom_equipe = "Les deux du placement"
 	var membres: Array[FicheEntite] = [_un_heros("Alpha"), _un_heros("Beta")]
@@ -132,7 +146,8 @@ func _une_partie(avec_mission: bool) -> Variant:
 		{ "fiche": _un_monstre("Griffu"), "quantite": 1, "distance": GameConstants.Distance.CLOSE },
 	] as Array[Dictionary]
 
-	GameState.mission_en_cours = _une_mission() if avec_mission else null
+	GameState.mission_en_cours = mission_particuliere if mission_particuliere != null \
+		else (_une_mission() if avec_mission else null)
 
 	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
 	ecran.graine_du_deploiement = 20261221
@@ -257,9 +272,14 @@ func test_une_mission_ouvre_le_placement() -> void:
 			mission.cases_de_la_troupe.has(case_visee),
 			"La case %s fait partie du déploiement de la mission" % str(case_visee)
 		)
+		# ⚠️⚠️ UNE CASE DE LA ZONE PEUT ÊTRE TENUE PAR UN DES SIENS (21 déc. 2026) : c'est même le cas de la carte de
+		# l'auteur, qui peint autant de cases que d'unités — la zone est alors PLEINE, et c'est par ÉCHANGE qu'on s'y
+		# place (voir `_echanger_deux_heros`). Ce qui reste interdit, et qui doit le rester : le mur, et la créature du
+		# camp d'en face.
 		_verifier(
-			ecran.plateau.est_libre_pour(case_visee, Vector2i.ONE, ecran.heros_en_placement, [] as Array[Vector2i]),
-			"…et elle est tenable (pas un mur, personne dessus)"
+			ecran.plateau.est_libre_pour(case_visee, Vector2i.ONE, ecran.heros_en_placement, [] as Array[Vector2i])
+				or ecran._la_case_est_prise_par_la_troupe(case_visee),
+			"…et elle est tenable, ou tenue par l'un des nôtres (elle se prend alors par échange)"
 		)
 
 	_lacher(ecran)
@@ -345,10 +365,67 @@ func test_on_ne_sort_pas_de_la_zone() -> void:
 
 
 ## ==============================================================================
+## 6. UNE ZONE PLEINE SE PREND PAR ÉCHANGE
+## ==============================================================================
+
+## ⭐⭐⭐ LE CAS DE L'AUTEUR, MESURÉ (21 déc. 2026 : « si je lance à partir d'une map déjà faite, je n'ai pas de zone qui
+## apparaît et je ne peux pas déplacer mes unités »). Sa carte peint TROIS cases pour TROIS héros — l'arène offre
+## autant d'emplacements que de cases peintes —, donc la zone est PLEINE : aucune case libre n'existe, et sans échange
+## aucun déplacement n'est seulement possible.
+##
+## ⭐ CE QUE CE TEST VERROUILLE : la zone montre bien les cases de la troupe (le défaut était une zone VIDE), et un clic
+## sur l'un des siens ÉCHANGE les deux places — de quoi composer n'importe quelle disposition dans une zone pleine.
+func test_une_zone_pleine_se_prend_par_echange() -> void:
+	_debut("Une zone pleine se prend par échange")
+
+	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):
+		echecs.append("Aucune configuration active : impossible de poser le mode stratégique")
+		_fin("Une zone pleine se prend par échange")
+		return
+
+	var ecran: Variant = _une_partie(true, _une_mission_pleine())
+	var premier: FicheEntite = ecran.equipe[0]
+	var second: FicheEntite = ecran.equipe[1]
+	var ou_premier: Vector2i = ecran.plateau.origine_de(premier)
+	var ou_second: Vector2i = ecran.plateau.origine_de(second)
+
+	# ⚠️⚠️ LE DÉFAUT, MOT POUR MOT : la zone n'a plus une seule case libre — et elle doit POURTANT rester là, parce que
+	# c'est la seule chose que le joueur puisse cliquer pour bouger quelqu'un.
+	_verifier(
+		ecran.positions_atteignables.has(ou_second),
+		"La case de l'autre héros est dans la zone (elle se prend par échange)"
+	)
+	_verifier(
+		ecran.positions_atteignables.size() >= ecran.equipe.size(),
+		"La zone propose au moins une case par héros (%d cases pour %d héros)" % [
+			ecran.positions_atteignables.size(), ecran.equipe.size()
+		]
+	)
+
+	_clic(ecran, ou_second)
+
+	_egal(ecran.plateau.origine_de(premier), ou_second, "Le héros placé a pris la case de l'autre")
+	_egal(ecran.plateau.origine_de(second), ou_premier, "…et l'autre a pris la sienne")
+	_egal(ecran.unite_active, second, "C'est celui qu'on a cliqué qui a la main, maintenant")
+	_verifier(ecran.placement_en_cours, "Le placement continue : on peut encore échanger")
+	# ⚠️ ET PERSONNE N'EST DUPLIQUÉ NI PERDU : deux poses, deux corps — chacun sur la case de l'autre, exactement une
+	# fois. C'est la garde qui aurait manqué si l'échange s'était fait par deux déplacements ordinaires.
+	_egal(ecran.plateau.unite_sur(ou_second), premier, "La case de départ porte bien le premier, et lui seul")
+	_egal(ecran.plateau.unite_sur(ou_premier), second, "…et celle de l'autre porte le second")
+	for heros in ecran.equipe:
+		_verifier(ecran.plateau.est_posee(heros), "%s est toujours posé" % heros.nom)
+
+	_lacher(ecran)
+	_rendre_le_mode()
+	_fin("Une zone pleine se prend par échange")
+
+
+## ==============================================================================
 ## 5. « COMMENCER LE COMBAT » REND LA MAIN AU TOUR
 ## ==============================================================================
 
 func test_commencer_le_combat_rend_la_main_au_tour() -> void:
+
 	_debut("« Commencer le combat » referme le placement et ouvre le premier tour")
 
 	if not _poser_le_mode(GameConstants.ModeDeCombat.STRATEGIQUE):

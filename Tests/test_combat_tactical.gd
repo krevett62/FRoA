@@ -672,6 +672,52 @@ func test_l_ecran_pose_les_deux_camps() -> void:
 
 
 ## ==============================================================================
+## 1bis. LE BOUTON « SE DÉPLACER » S'ÉTEINT QUAND TOUT EST DÉPENSÉ
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR (21 déc. 2026) : « griser le bouton déplacement quand une unité a dépensé toutes ses
+## cases ». ⚠️⚠️ LE PIÈGE EST ICI : `PlateauTactique.cases_accessibles` rend TOUJOURS la case de départ (« 0 — on ne
+## bouge pas : seule la position de départ est rendue »), donc la liste n'est JAMAIS vide à la fin d'un déplacement —
+## un bouton qui demanderait « la liste est-elle vide » resterait allumé à jamais.
+##
+## ⭐ CE QUE CE TEST VERROUILLE : la liste garde bien sa case de départ (le piège, montré tel quel), et le bouton est
+## éteint quand même — parce qu'il n'y a plus une case à un prix strictement positif (voir `_il_reste_du_chemin`).
+func test_le_bouton_se_deplacer_s_eteint_quand_tout_est_depense() -> void:
+	_debut("« Se déplacer » s'éteint quand il ne reste plus une case à parcourir")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	if ecran.bouton_se_deplacer == null:
+		ecran.queue_free()
+		_fin("« Se déplacer » s'éteint quand il ne reste plus une case à parcourir")
+		return
+
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	_verifier(not ecran.bouton_se_deplacer.disabled, "Avec du chemin devant lui, le bouton est allumé")
+
+	# ⭐ ON ÉPUISE LE BUDGET COMME LE FAIT UN DÉPLACEMENT COMPLET : `deplacement_depense` compte les demi-cases, et la
+	# zone se recalcule avec ce qui reste — ici, zéro. C'est EXACTEMENT ce que `_unhandled_input` fait après chaque pas
+	# (seul endroit qui écrit ces deux choses), donc l'essai éprouve l'état vrai d'une unité qui a tout dépensé, sans
+	# attendre une animation case par case.
+	ecran.deplacement_depense = ReglesTactiques.points_de_mouvement(heros) * 2
+	ecran.positions_atteignables = ecran.plateau.cases_accessibles(
+		depart, 0, [] as Array[Vector2i], heros
+	)
+	ecran._mettre_les_boutons_a_jour()
+
+	_verifier(
+		not ecran.positions_atteignables.is_empty(),
+		"La zone porte encore la case de départ — c'est le piège d'origine, montré tel quel"
+	)
+	_verifier(ecran.positions_atteignables.has(depart), "…et c'est bien la sienne, à un prix nul")
+	_verifier(ecran.bouton_se_deplacer.disabled, "Malgré cela, le bouton est ÉTEINT : il n'y a plus où aller")
+
+	ecran.queue_free()
+	_fin("« Se déplacer » s'éteint quand il ne reste plus une case à parcourir")
+
+
+## ==============================================================================
 ## 2. UN CLIC SUR UNE CASE BLEUE DÉPLACE
 ## ==============================================================================
 
