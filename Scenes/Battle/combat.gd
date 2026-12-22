@@ -2868,7 +2868,10 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 		btn_continuer.text = "Continuer l'exploration"
 		btn_continuer.pressed.connect(func():
 			GameState.fond_combat_texture = null # Nettoie la capture
-			GameState.sauvegarder_partie()
+			# ⭐⭐⭐ UN ESSAI NE S'ENREGISTRE JAMAIS (règle de l'auteur, 22 déc. 2026 — voir
+			# FinDeCombat.faut_enregistrer, qui porte la raison et la preuve).
+			if FinDeCombat.faut_enregistrer(GameState.scene_retour_combat):
+				GameState.sauvegarder_partie()
 			get_tree().change_scene_to_file(GameState.scene_retour_combat)
 		)
 	elif has_fled:
@@ -2878,7 +2881,9 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 		btn_continuer.text = "Continuer l'exploration"
 		btn_continuer.pressed.connect(func():
 			GameState.fond_combat_texture = null # Nettoie la capture
-			GameState.sauvegarder_partie()
+			# ⭐⭐⭐ UN ESSAI NE S'ENREGISTRE JAMAIS, la fuite comprise (voir FinDeCombat.faut_enregistrer).
+			if FinDeCombat.faut_enregistrer(GameState.scene_retour_combat):
+				GameState.sauvegarder_partie()
 			get_tree().change_scene_to_file(GameState.scene_retour_combat)
 		)
 	else:
@@ -2897,7 +2902,9 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 			if retour == GameConstants.TOWN_HUB and GameState.equipe_active != null:
 				GameState.equipe_active.position_donjon = Vector2i.ZERO
 				GameState.rappeler_a_auberge(GameState.equipe_active)
-			GameState.sauvegarder_partie()
+			# ⭐⭐⭐ UN ESSAI NE S'ENREGISTRE JAMAIS, la défaite comprise (voir FinDeCombat.faut_enregistrer).
+			if FinDeCombat.faut_enregistrer(retour):
+				GameState.sauvegarder_partie()
 			get_tree().change_scene_to_file(retour)
 		)
 

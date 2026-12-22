@@ -1,0 +1,130 @@
+extends Node
+## UN ESSAI D'ARÈNE NE S'ENREGISTRE JAMAIS — et le jeu normal, lui, s'enregistre toujours.
+##
+## ⭐⭐⭐ POURQUOI CET ESSAI EXISTE (22 déc. 2026). Les deux écrans de combat enregistraient la partie sur le
+## CHEMIN DU RETOUR (combat.gd, combat_tactical.gd) sans regarder d'où le combat venait : un essai de l'arène
+## écrivait l'essai PAR-DESSUS la partie en cours. Relevé chez l'auteur : son `slot_1` portait
+## `nom_equipe = "Essai (mise au point)"` — sa partie avait été remplacée par un essai. Et comme l'écran neuf
+## de l'arène relit ensuite l'état de la PARTIE, le système avait changé, donc la LISTE DES MONSTRES aussi :
+## les fiches mémorisées n'y étaient plus, la reprise ne posait plus rien, et l'auteur retrouvait « tout vide
+## sauf la configuration ».
+##
+## ⚠️ CE QUE CET ESSAI NE FAIT PAS, ET C'EST VOULU : il n'instancie aucun écran de combat (une fin de combat
+## ne se monte pas sans écran), et il ne recopie AUCUNE donnée du catalogue — la règle se lit dans
+## `FinDeCombat.faut_enregistrer`, qui est précisément ce que les quatre boutons de retour appellent.
+##
+## ⚠️⚠️ ÉCRITURES REDIRIGÉES : un essai d'arène est capable d'enregistrer une partie (c'est le bug d'origine),
+## donc tout ce qui pourrait écrire part dans un dossier de test — jamais dans les sauvegardes du joueur.
+
+const CHEMIN_ARENE := "res://Scenes/Debug/combat_debug.tscn"
+const CHEMIN_CARTE := "res://Scenes/Maps/Strategiques/Niveau_1.tscn"
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(titre: String) -> void:
+	echecs.clear()
+	print("--- %s ---" % titre)
+
+
+func _fin(titre: String) -> void:
+	if echecs.is_empty():
+		return
+	var detail := PackedStringArray()
+	for message in echecs:
+		detail.append(message)
+	push_error("%s : %d échec(s) — %s" % [titre, echecs.size(), ", ".join(detail)])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [titre, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
+	if obtenu != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(obtenu)])
+
+
+## Les trois chemins par lesquels une partie peut s'écrire pendant un test partent ailleurs (règle de
+## maison, voir les autres suites qui touchent l'arène) : le dossier des sauvegardes, le fichier d'options
+## — il porte le mode de sauvegarde — et le dossier des régions que la suite pourrait fabriquer.
+func _rediriger_les_ecritures() -> void:
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://sauvegardes_test/regions"
+
+
+## ==============================================================================
+## 1. LA RÈGLE
+## ==============================================================================
+
+## La table de vérité, les quatre cas qui comptent : où l'on va (la scène de retour) et à qui l'on
+## appartient (le slot). Un donjon enregistre ; l'arène jamais ; et un état sans partie non plus, même si
+## un jour un essai revenait par un autre chemin que l'arène.
+func test_la_regle_dit_qui_enregistre() -> void:
+	_debut("la règle : qui a le droit d'enregistrer")
+	_rediriger_les_ecritures()
+
+	GameState.slot_actuel = 8
+	_egal(FinDeCombat.faut_enregistrer("res://Scenes/Maps/donjon.tscn"), true,
+		"un combat de donjon, dans une partie : il faut enregistrer")
+	_egal(FinDeCombat.faut_enregistrer(GameConstants.TOWN_HUB), true,
+		"une défaite en ville, dans une partie : il faut enregistrer")
+	_egal(FinDeCombat.faut_enregistrer(GameConstants.DEBUG_COMBAT), false,
+		"un combat de l'arène : on n'enregistre JAMAIS")
+
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	_egal(FinDeCombat.faut_enregistrer("res://Scenes/Maps/donjon.tscn"), false,
+		"sans partie en cours, même un donjon n'enregistre pas")
+	_egal(FinDeCombat.faut_enregistrer(GameConstants.DEBUG_COMBAT), false,
+		"l'arène sans partie : on n'enregistre pas non plus")
+
+	_fin("la règle : qui a le droit d'enregistrer")
+
+
+## ==============================================================================
+## 2. LE PARCOURS RÉEL — un essai monté, puis lancé
+## ==============================================================================
+
+## ⭐⭐⭐ C'EST ICI QUE LE BUG VIVAIT : on monte un essai comme l'auteur (une carte, un héros) et on le LANCE.
+## À cet instant précis, `_mettre_de_cote` a posé l'état d'un essai, et c'est ce que les quatre boutons de
+## retour interrogent. La règle doit répondre NON.
+func test_un_essai_lance_ne_s_enregistre_pas() -> void:
+	_debut("un essai lancé depuis une carte")
+	_rediriger_les_ecritures()
+	GameState.equipe_active = null
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+
+	var arene: Control = (load(CHEMIN_ARENE) as PackedScene).instantiate()
+	add_child(arene)
+	arene.call("_poser_la_carte", CHEMIN_CARTE)
+	arene._carte_a_preter = true
+	arene.call("_preter_la_carte")
+	if arene._choix_joueur[0].item_count > 1:
+		arene._choix_joueur[0].selected = 1
+
+	var parti: bool = arene.call("preparer_l_essai")
+	_verifier(parti, "l'essai aurait dû partir (un héros et une carte sont choisis)")
+
+	# Ce que le lancement a posé : c'est la seule chose que les boutons de retour regardent.
+	_egal(GameState.slot_actuel, GameState.SLOT_AUCUN,
+		"un essai lancé met la partie de côté (aucun slot à écrire)")
+	_egal(FinDeCombat.faut_enregistrer(GameState.scene_retour_combat), false,
+		"le retour d'un essai ne doit RIEN enregistrer")
+
+	# Et la ceinture tient même si la scène de retour n'a pas été remplie par le lancement.
+	_egal(FinDeCombat.faut_enregistrer(""), false,
+		"le slot d'un essai suffit à lui seul à interdire l'enregistrement")
+
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	arene.free()
+	# ⚠️ `_fin` est ce qui SIGNALE les échecs : l'oublier rendrait cet essai aveugle (il passerait au vert
+	# quoi qu'il arrive). Le nettoyage ci-dessus se fait donc AVANT elle, jamais à sa place.
+	_fin("un essai lancé depuis une carte")

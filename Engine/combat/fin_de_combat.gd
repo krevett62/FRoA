@@ -139,3 +139,30 @@ static func scene_de_retour_apres_defaite() -> String:
 	if GameState.scene_retour_combat == GameConstants.DEBUG_COMBAT:
 		return GameConstants.DEBUG_COMBAT
 	return GameConstants.TOWN_HUB
+
+
+## ⭐⭐⭐ EST-CE QUE CE RETOUR DE COMBAT DOIT ENREGISTRER LA PARTIE ? (22 déc. 2026)
+##
+## POURQUOI ELLE EST ICI, dans la pièce qui range pourtant la sauvegarde hors de ses murs (voir l'en-tête) :
+## parce que ce n'est PAS une décision d'écran, c'est une RÈGLE DU JEU — la même famille que
+## `scene_de_retour_apres_defaite` juste au-dessus, et la seule exception que cet en-tête autorise.
+##
+## ⚠️⚠️ CE QU'ELLE RÉPARE, ET C'EST MESURÉ : les deux écrans de combat enregistraient la partie SUR LE CHEMIN
+## DU RETOUR, sans regarder d'où le combat venait ni à qui il appartenait. Un ESSAI DE L'ARÈNE écrivait donc
+## l'essai par-dessus la partie en cours — le `SLOT_AUCUN` que `combat_debug._mettre_de_cote` avait posé ne
+## l'arrêtait pas d'un iota. Preuve relevée chez l'auteur le 22 déc. 2026 : son `slot_1` portait
+## `nom_equipe = "Essai (mise au point)"`, un seul membre, une scène de combat, aucun site — sa partie avait
+## été remplacée par un essai. Et comme l'écran neuf relit l'état de la PARTIE pour se rebâtir, l'arène
+## revenait ensuite sur un autre système, donc sur une AUTRE LISTE DE MONSTRES : les fiches mémorisées n'y
+## étaient plus, la reprise ne posait plus rien, et l'auteur retrouvait « tout vide sauf la configuration ».
+##
+## ⭐ LES DEUX CONDITIONS, ET POURQUOI LES DEUX : la scène de retour dit où l'on va (l'arène ne s'enregistre
+## pas), et le slot dit à qui l'on appartient (`SLOT_AUCUN` = aucune partie à écrire, ce qui est exactement
+## l'état d'un essai). La première suffit dans le flux d'aujourd'hui ; la seconde garde la promesse même si
+## un jour un essai revient par un autre chemin.
+##
+## ⚠️ ET ELLE NE CHANGE RIEN AU JEU NORMAL : un donjon enregistre toujours (slot réel, scène du donjon),
+## et une scène lancée à la main aussi.
+static func faut_enregistrer(scene_de_retour: String) -> bool:
+	return scene_de_retour != GameConstants.DEBUG_COMBAT \
+		and GameState.slot_actuel != GameState.SLOT_AUCUN

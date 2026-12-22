@@ -5366,7 +5366,10 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 			GameState.equipe_active.position_donjon = Vector2i.ZERO
 			GameState.rappeler_a_auberge(GameState.equipe_active)
 		GameState.fond_combat_texture = null
-		GameState.sauvegarder_partie()
+		# ⭐⭐⭐ UN ESSAI NE S'ENREGISTRE JAMAIS, sur cet écran comme sur l'autre (voir
+		# FinDeCombat.faut_enregistrer, qui porte la raison et la preuve).
+		if FinDeCombat.faut_enregistrer(retour):
+			GameState.sauvegarder_partie()
 		get_tree().change_scene_to_file(retour)
 	)
 	colonne.add_child(bouton)
