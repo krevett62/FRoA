@@ -26,8 +26,8 @@ extends ReglesCombat
 enum ModeDegats {
 	LINEAIRE,        ## 1 : att × facteur − déf
 	RATIO,           ## 2 : (att × att × facteur) / (att + déf)
-	RATIO_NIVEAUX,   ## 3 : la 2, multipliée par (1 + nv² / (nv + nv cible))
-	NIVEAUX_RATIO,   ## 4 : (nv × att × att × facteur) / (nv + att + nv cible + déf)
+	RATIO_NIVEAUX,   ## 3 : ((att ^ 1.85) / (20 + def)) * ((1 + niv.att ^ 3) / (1000 + niv.def ^ 2)
+	EXPONENTIAL,     ## 4 : (1.015 ^ niv.att) * (1 + (niv.att - niv.def) * 0.02) * (att ^ 1.5) / (10 + def ^ 0.5)
 }
 
 ## Niveau de surprise d'un engagement, tel que le VBA le lit dans GetAgiDiff
@@ -576,20 +576,64 @@ func bornes_degats(off: int, def: int, facteur: float, variance: float = 0.0, ni
 		ModeDegats.RATIO:
 			base = _division(float(off) * float(off) * facteur, float(off + def)) * signe
 		ModeDegats.RATIO_NIVEAUX:
-			var ratio := _division(float(off) * float(off) * facteur, float(off + def)) * signe
-			base = ratio * (1.0 + _division(float(niveau_attaquant) * float(niveau_attaquant), float(niveau_attaquant + niveau_cible)))
-		ModeDegats.NIVEAUX_RATIO:
-			base = _division(float(niveau_attaquant) * float(off) * float(off) * facteur, float(niveau_attaquant + off + niveau_cible + def)) * signe
+			# ⭐⭐⭐ FORMULE 3, RÉÉCRITE LE 21 déc. 2026 (les formules de l'auteur, écrites dans l'énuméré ci-dessus).
+			# Elle remplace le « ratio de la formule 2 pondéré par les niveaux » : ici les niveaux pèsent sur les
+			# ATTRIBUTS eux-mêmes, et une création de haut niveau frappe donc plus fort qu'un vétéran de même
+			# caractéristique — c'est tout le but de cette variante.
+			# ⚠️ `att` et `def` sont les valeurs POSITIVES de la formule : le facteur (résistance élémentaire, défense
+			# active) et le SIGNE s'appliquent à la fin, exactement comme pour les deux premiers modes.
+			# ⚠️⚠️ `att` EST BORNÉ À ZÉRO AVANT LA PUISSANCE, et ce n'est pas une correction de la formule : une
+			# caractéristique négative (un affaiblissement) donnerait `pow(-x, 1.85)` = NAN, et un seul NAN suffit à
+			# corrompre le calcul des dégâts de tout le combat. Une attaque qui ne vaut rien ne vaut rien.
+			var attributs := _division(pow(maxf(0.0, float(off)), 1.85), 20.0 + float(def))
+			var niveaux := _division(
+				1.0 + pow(maxf(0.0, float(niveau_attaquant)), 3.0),
+				1000.0 + pow(float(niveau_cible), 2.0)
+			)
+			base = attributs * niveaux * facteur * signe
+		ModeDegats.EXPONENTIAL:
+			# ⭐⭐⭐ FORMULE 4, RÉÉCRITE LE 21 déc. 2026 (les formules de l'auteur). C'est la vraie exponentielle du lot :
+			# le niveau de l'attaquant entre dans une puissance (1,015 ^ niveau), l'écart de niveaux donne une petite
+			# correction de ±2 % par niveau, et les attributs suivent une puissance 1,5 contre une racine carrée en
+			# défense — donc une défense qui monte finit par ne plus suffire.
+			# ⚠️⚠️ LES DEUX RACINES ET LA PUISSANCE SONT BORNÉES À ZÉRO, pour la même raison qu'en formule 3 : `pow()`
+			# d'un nombre négatif en exposant fractionnaire rend NAN. Une défense négative vaut donc zéro protection,
+			# ce qui est exactement ce qu'elle veut dire.
+			var courbe := pow(1.015, float(niveau_attaquant))
+			var ecart := 1.0 + float(niveau_attaquant - niveau_cible) * 0.02
+			var attributs := _division(
+				pow(maxf(0.0, float(off)), 1.5),
+				10.0 + pow(maxf(0.0, float(def)), 0.5)
+			)
+			base = courbe * ecart * attributs * facteur * signe
 		_:
 			base = float(off) * facteur - float(def) * signe
 
 	var bas := int(base * (100.0 - float(variance)) / 100.0)
 	var haut := int(base * (100.0 + float(variance)) / 100.0)
-	if float(bas) * signe <= 0.0:
-		bas = int(signe)
-	if float(haut) * signe <= 0.0:
-		haut = int(signe)
+	# ⚠️⚠️ LE PLANCHER EST UNE MÉTHODE, ET NON UN 1 ÉCRIT ICI (voir `plancher_des_degats`) : le d100 du classeur garantit
+	# 1 point à un coup qui porte, le mode stratégique en autorise 0 — ses attaques frappent 1 à 3 fois, et trois coups
+	# faibles ne doivent pas valoir trois points garantis. C'est la SEULE différence de dégâts entre les deux systèmes.
+	# ⚠️ Le signe pousse le plancher de l'autre côté du zéro : une absorption (facteur négatif) retire des points.
+	var minimum := float(plancher_des_degats())
+	if float(bas) * signe < minimum:
+		bas = int(minimum * signe)
+	if float(haut) * signe < minimum:
+		haut = int(minimum * signe)
 	return Vector2i(mini(bas, haut), maxi(bas, haut))
+
+
+## ⭐⭐⭐ LE PLANCHER DES DÉGÂTS D'UN COUP QUI PORTE (21 déc. 2026, demande de l'auteur : « en SRPG, les dégâts mini sont
+## bornés à 0, en d100 à 1 : c'est une modif mineure dans le calcul des dégâts »).
+##
+## ⚠️⚠️ C'EST UNE MÉTHODE, ET NON UNE CONSTANTE, PARCE QUE DEUX SYSTÈMES EN VIVENT DÉJÀ DIFFÉREMMENT : le d100 du
+## classeur inflige TOUJOURS au moins 1 point — « une attaque qui touche fait mal », la règle du VBA —, tandis qu'un
+## système à coups multiples doit pouvoir annoncer 0 sur un coup qui ne passe pas. C'est aussi ce qui permettra à un
+## troisième style de d100 de choisir le sien sans qu'on touche à cette formule : il n'a qu'à surcharger cette ligne.
+##
+## ⚠️ IL EST EN VALEUR ABSOLUE : c'est `bornes_degats` qui le place du bon côté du signe, et personne d'autre.
+func plancher_des_degats() -> int:
+	return 1
 
 
 ## Jet de sauvegarde du système d100 : 1d100 + Fix(statistique / 4) ≥ seuil (70 par défaut).

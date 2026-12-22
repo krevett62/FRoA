@@ -249,7 +249,7 @@ func test_les_quatre_modes_de_degats() -> void:
 		ReglesD100.ModeDegats.LINEAIRE: Vector2i(15, 15),       # 20 − 5
 		ReglesD100.ModeDegats.RATIO: Vector2i(16, 16),          # 400 / 25
 		ReglesD100.ModeDegats.RATIO_NIVEAUX: Vector2i(56, 56),  # 16 × (1 + 25/10)
-		ReglesD100.ModeDegats.NIVEAUX_RATIO: Vector2i(57, 57)   # 5×400 / 35
+		ReglesD100.ModeDegats.EXPONENTIAL: Vector2i(57, 57)   # 5×400 / 35
 	}
 
 	for mode in attendus:

@@ -1,6 +1,17 @@
 class_name ReglesStrategiques
 extends ReglesD100
 
+## ⭐⭐⭐ LE PLANCHER DES DÉGÂTS EST ZÉRO ICI (21 déc. 2026, demande de l'auteur : « en SRPG, les dégâts mini sont bornés
+## à 0, en d100 à 1 »).
+##
+## ⚠️⚠️ C'EST LA SEULE LIGNE DE CE FICHIER QUI TOUCHE AUX DÉGÂTS, ET ELLE NE CHANGE AUCUNE FORMULE : le d100 du classeur
+## garantit un point par coup qui porte ; ici, un coup qui ne passe pas vaut zéro. La raison est dans le mode lui-même —
+## ses attaques frappent 1 à 3 fois, et trois coups faibles ne doivent pas valoir trois points garantis.
+func plancher_des_degats() -> int:
+	return 0
+
+
+
 ## ⭐⭐⭐ LES RÈGLES DU MODE STRATÉGIQUE (21 déc. 2026) — les formules de l'auteur, écrites UNE fois.
 ##
 ## Ce mode joue sur le MÊME socle que le d100 (`extends ReglesD100`) : les dégâts, les résistances, les
