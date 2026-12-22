@@ -18,6 +18,9 @@ extends Node
 ## options du joueur.
 
 const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+## LA FENÊTRE D'UN COUP : c'est la scène que l'écran ouvre lui-même (voir `CombatTactique._ouvrir_la_fenetre_du_coup`), donc
+## celle dont le duel parle. Un essai qui prendrait une autre scène ne dirait rien du jeu.
+const POPUP_DU_COUP: String = "res://Scenes/Battle/Tactical/popup_du_coup.tscn"
 
 var echecs: Array[String] = []
 
@@ -1535,6 +1538,166 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 	_fin(nom)
 
 
+## ==============================================================================
+## 4 quinquies. LA HAUTEUR DES SPRITES DANS LE DUEL (23 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ LA FENÊTRE D'UN DUEL DESCEND SES DEUX SPRITES (23 déc. 2026, demande de l'auteur, mesurée sur une capture de
+## cette fenêtre : « on peut baisser les herocard qui affichent l'animation du sprite de 24px »).
+##
+## ⚠️⚠️ L'ESSAI NE RECOPIE PAS LE CHIFFRE : il lit `GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL` là où il vit (les
+## réglages « sont amenés à être modifiés ») et vérifie que c'est bien LUI que la fenêtre a posé — sur les DEUX vignettes,
+## puisqu'un duel en descend deux.
+##
+## ⚠️ CE QUI EST TENU ICI, C'EST LE BRANCHEMENT : une ligne qu'on peut perdre en retouchant `ouvrir`, et rien ne le dirait
+## avant que l'auteur ne le voie à l'écran. La valeur elle-même est éprouvée par la suite de la vignette
+## (`Tests/test_images_de_combat.gd::test_la_vignette_descend_son_image_sur_commande`).
+##
+## ⚠️ ELLE SE MESURE CONTRE ZÉRO DANS LE MÊME ÉTAT DE MISE EN PAGE : c'est le seul moyen d'isoler la descente sans
+## recopier la formule de placement de la vignette (place, grossissement, cadrage du corps et des pieds).
+func test_le_duel_descend_ses_deux_sprites() -> void:
+	var nom := "La fenêtre d'un duel descend ses deux sprites, et zéro les remet en place"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR SURVIVRE AU COUP : on regarde la hauteur de la fenêtre, pas une chute derrière.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+	# ⚠️ LES DEUX COMBATTANTS DOIVENT AVOIR UNE IMAGE DE COMBAT : la descente porte sur elle, et le duel ne montre rien
+	# d'autre. L'image elle-même n'a aucune importance.
+	for pour in [heros, monstre]:
+		if pour.sprite == null:
+			pour.sprite = load("res://Assets/Icons/icon.svg") as Texture2D
+
+	_au_tour_de(ecran, heros)
+	ecran.regles = ReglesStrategiques.new()
+	ecran.fenetre_du_coup = true
+	ecran._frapper(heros, monstre)
+
+	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
+	_verifier(fenetre != null, "L'écran se dote d'une fenêtre de coup")
+	if fenetre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ DEUX IMAGES, LE TEMPS QUE LES VIGNETTES AIENT LEUR TAILLE : c'est d'elle que se déduit la place de l'image.
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var descente: float = GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL
+	for cote in [["attaquant", fenetre.vignette_attaquant], ["défenseur", fenetre.vignette_defenseur]]:
+		var vignette: Variant = cote[1]
+		_verifier(vignette != null, "La fenêtre a sa vignette de %s" % cote[0])
+		if vignette == null:
+			continue
+		var image := vignette.find_child("ImagePerso", true, false) as Node2D
+		_verifier(image != null, "…et son image")
+		if image == null:
+			continue
+		var pose := image.position
+		vignette.descendre_l_image(0.0)
+		_verifier(
+			is_equal_approx(pose.y - image.position.y, descente),
+			"⭐⭐ Le sprite de %s est descendu d'exactement la descente du duel (%.1f px)" % [cote[0], descente]
+		)
+		_verifier(
+			is_equal_approx(pose.x, image.position.x),
+			"…et la descente ne l'a pas déplacé sur le côté"
+		)
+		vignette.descendre_l_image(descente)
+		_verifier(
+			image.position.is_equal_approx(pose),
+			"…et la redemander le remet exactement où la fenêtre l'avait posé"
+		)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 4 sexies. LE CADRAGE DU FOND (23 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA FENÊTRE DU DUEL A LE FORMAT DU DÉCOR, ET LE FOND SE CALE SUR SON BAS (23 déc. 2026).
+##
+## ⚠️⚠️ CE QUI EST TENU ICI, C'EST LA DÉCISION — elle a deux moitiés, et l'essai les regarde toutes les deux :
+##   • **le rapport** : un décor ne peut pas remplir une fenêtre d'un autre rapport sans qu'on en perde une bande. C'est ce
+##     qui faisait dépasser les deux cartes d'informations de 45 px AU-DESSUS du sol quand la fenêtre était en 880×470 (le
+##     décor, lui, fait 240×160 — voir `GameConstants.FORMAT_DES_DECORS_DE_COMBAT`). L'auteur a choisi « le B » : la
+##     fenêtre fait 840×560, soit exactement 3,5 fois ce format, et **plus une seule ligne du décor n'est coupée** ;
+##   • **la règle de rechange** (`PopupDuCoup.calage_du_fond`), qui reste en place pour tout décor d'un autre format (une
+##     mission apporte le sien) : elle cale le fond sur le BAS de la fenêtre, ce qui rend le sol entier.
+##
+## ⚠️ L'ESSAI NE RECOPIE AUCUNE TAILLE DU CATALOGUE : il lit le format des décors dans `GameConstants`, et la fenêtre dans
+## la scène du jeu. Il fabrique ses images (une du format des décors, une plus courte que la fenêtre, une très large).
+func test_le_fond_du_duel_est_cale_sur_le_bas_de_la_fenetre() -> void:
+	var nom := "La fenêtre du duel a le format du décor, et le fond se cale sur le bas de la fenêtre"
+	_debut(nom)
+
+	var fenetre: Variant = (load(POPUP_DU_COUP) as PackedScene).instantiate()
+	add_child(fenetre)
+	var cadre := fenetre.find_child("Cadre", true, false) as Control
+	_verifier(cadre != null, "La fenêtre a son cadre")
+	if cadre == null:
+		fenetre.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ SANS COUPE, LE DÉCOR DÉBORDERAIT PAR-DESSUS LE RESTE DE L'ÉCRAN : c'est le cadre qui l'arrête, et c'est la moitié
+	# du réglage — l'autre moitié est le décalage, plus bas.
+	_verifier(
+		cadre.clip_contents,
+		"⭐⭐ Le cadre COUPE ce qui dépasse (sans quoi le décor sortirait de la fenêtre)"
+	)
+
+	# 1. LE RAPPORT, VERROUILLÉ : c'est LUI qui garantit qu'aucune ligne du décor n'est coupée, et rien d'autre.
+	var format: Vector2 = GameConstants.FORMAT_DES_DECORS_DE_COMBAT
+	var sienne := cadre.get_rect().size
+	_verifier(
+		format.x > 0.0 and format.y > 0.0 and is_equal_approx(sienne.x / sienne.y, format.x / format.y),
+		"⭐⭐⭐⭐ La fenêtre a EXACTEMENT le rapport du décor (%.0f×%.0f pour %.0f×%.0f) : aucune ligne n'est coupée" % [
+			sienne.x, sienne.y, format.x, format.y]
+	)
+
+	# 2. LA RÈGLE, ÉPROUVÉE SUR UNE FENÊTRE QUI N'A PAS CE RAPPORT : c'est le cas d'un décor de mission, ou d'un cadre
+	# retouché. On lui donne la fenêtre d'hier pour la faire parler.
+	var autre := Rect2(Vector2.ZERO, Vector2(880.0, 470.0))
+	var decor_court := _une_image_du_combat(int(format.x), int(format.y))
+	var decalage := PopupDuCoup.calage_du_fond(autre, decor_court)
+	var dessine := format.y * maxf(autre.size.x / format.x, autre.size.y / format.y)
+	_verifier(decalage < 0.0, "⭐⭐ Un décor plus court que la fenêtre est décollé vers le haut")
+	_verifier(
+		is_equal_approx(dessine + decalage, autre.size.y),
+		"⭐⭐ …d'exactement ce qu'il faut pour que son BAS tombe sur celui de la fenêtre (%.1f px dessinés, %.1f de décalage)" % [
+			dessine, decalage]
+	)
+	# ⚠️ ET SUR LA FENÊTRE DU JEU, QUI A CE RAPPORT, IL N'Y A RIEN À DÉCALER : le décor la remplit exactement, ligne pour
+	# ligne. C'est le résultat attendu — si l'essai tombait ici, c'est que quelqu'un a retouché la taille du cadre.
+	_verifier(
+		is_zero_approx(PopupDuCoup.calage_du_fond(cadre.get_rect(), decor_court)),
+		"⭐ …tandis que la fenêtre du duel, qui a ce rapport, n'a RIEN à décaler : le décor la remplit exactement"
+	)
+	# ⚠️ UN DÉCOR QUI COUVRE DÉJÀ LA FENÊTRE PAR SA HAUTEUR N'EST PAS TOUCHÉ NON PLUS : la règle ne change rien à ce
+	# qu'elle n'a pas à changer (le cas d'une image très large et courte).
+	_verifier(
+		is_zero_approx(PopupDuCoup.calage_du_fond(autre, _une_image_du_combat(int(format.x), 60))),
+		"⭐ …et un décor qui tient déjà la hauteur garde son cadrage d'origine (décalage nul)"
+	)
+	_verifier(
+		is_zero_approx(PopupDuCoup.calage_du_fond(autre, null)),
+		"…sans décor du tout (une fenêtre ouverte hors d'un combat), il n'y a rien à caler"
+	)
+
+	fenetre.queue_free()
+	_fin(nom)
+
+
 ## LE CLIP QUE LA VIGNETTE JOUE EN CE MOMENT — `&""` quand elle ne montre qu'une image fixe (ou rien du tout), ce qui est
 ## justement la réponse attendue d'un défenseur dont la planche ne sait pas encaisser.
 func _le_clip_joue(vignette: Node) -> StringName:
@@ -1559,6 +1722,14 @@ func _une_serie_de_gestes(clips: Array[StringName]) -> SpriteFrames:
 		serie.add_animation(clip)
 		serie.add_frame(clip, texture)
 	return serie
+
+
+## UNE IMAGE DE L'ESSAI, aux dimensions demandées : c'est sa TAILLE qui compte, jamais son contenu (voir l'essai du cadrage
+## du fond, qui n'a besoin que d'un rapport largeur/hauteur).
+func _une_image_du_combat(largeur: int, hauteur: int) -> ImageTexture:
+	var image := Image.create_empty(largeur, hauteur, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.2, 0.3, 0.4, 1.0))
+	return ImageTexture.create_from_image(image)
 
 
 ## L'IMAGE EST-ELLE RETOURNÉE ? `flip_h` existe sur les deux sortes d'image qu'une vignette monte (un `Sprite2D`, et un

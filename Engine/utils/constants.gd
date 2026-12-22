@@ -136,6 +136,69 @@ const LARGEUR_DE_LA_TEINTE_DU_TISSU: float = 0.12
 ## des planches du dépôt, prise sur la classe déjà validée.
 const FENETRE_DE_REFERENCE_DES_COMBATTANTS := Vector2(126.0, 101.0)
 
+## ⭐⭐⭐⭐⭐ LA SATURATION QUI SÉPARE LA SILHOUETTE DE CE QU'IL Y A SOUS SES PIEDS (23 déc. 2026, trouvaille de l'auteur :
+## « les pieds du warrior sont "cachés" par sa hache (qui descend plus bas en "premier" plan) -> on le voit grâce au
+## "cercle" d'ombre que le personnage dessine à ses pieds il est légèrement plus haut »).
+##
+## ⚠️⚠️ POURQUOI ELLE EXISTE : sous les semelles d'un combattant, il reste TOUJOURS quelques lignes qui ne sont pas ses
+## pieds — le trait noir du contour, l'ARME qui pend devant, et l'OMBRE qu'il dessine au sol. Les compter posait le sol
+## 4 à 5 px trop bas, et sur les quatre classes mesurées (chevalier à l'épée 4, à la lance 5, à la hache 5, Warrior 5) —
+## donc tout le monde était décalé sans qu'on s'en aperçoive, jusqu'à ce qu'un repère soit posé sur les vraies semelles.
+##
+## ⭐⭐⭐⭐⭐ CE QUI LES DISTINGUE EST DÉJÀ DANS LE PROJET : LES PIEDS SONT EN COULEUR. Le tissu, le cuir et les bottes
+## portent une teinte (saturation franche) ; l'acier de l'arme, le trait et l'ombre ont une saturation nulle — c'est
+## exactement la distinction sur laquelle repose la palette (`Assets/Shaders/teinte_du_tissu.gdshader`, qui ne recolore
+## que ce qui est teinté). Une ligne n'appartient donc au personnage que si elle porte des pixels COLORÉS.
+##
+## ⚠️ 0,15 LAISSE DEHORS les gris, l'acier et l'ombre, et garde les teintes même pâles du tissu. ⚠️⚠️ UNE CLASSE
+## ENTIÈREMENT EN ACIER (un golem, une armure sans tissu) DEMANDERAIT UN RÉGLAGE : la règle est écrite pour du tissu, et
+## elle retombe alors sur la dernière ligne opaque plutôt que de refuser de mesurer.
+const SATURATION_MINIMALE_DU_CORPS: float = 0.15
+
+## ⭐⭐⭐⭐⭐ LA LIGNE DE SOL QU'UNE SÉRIE PEUT PORTER (23 déc. 2026, décision de l'auteur après sa mesure sous Photoshop :
+## « j'ai fait les lignes précisément sous photoshop … j'ai un écart de 18px avec le facteur 2.5x, il faudrait encore
+## remonter les chevaliers de 7px »).
+##
+## ⚠️⚠️⚠️ ELLE EXISTE PARCE QUE LA LIGNE NE PEUT PAS SE DEVINER, ET C'EST MESURÉ : sous les semelles il reste toujours des
+## pixels GRIS ET SOMBRES, et ils sont de MÊME NATURE dans les deux cas — chez le Warrior c'est sa HACHE qui pend devant
+## ses pieds, chez un chevalier ce sont ses BOTTES DE FER. Les comptes le prouvent : Warrior ligne 89, 9 pixels tous gris
+## sombres et 0 coloré ; Chevalier épée lignes 82 à 85, 24, 20, 17 puis 14 pixels, presque tous gris sombres. Aucune
+## largeur, aucune clarté, aucune couleur ne les sépare : c'est une différence de SENS, pas de teinte.
+##
+## ⚠️ ELLE VIT DONC AVEC LE DESSIN, en UNE LIGNE à la fin du `.tres` de la série — `metadata/ligne_des_pieds = 6.0` —
+## et sa valeur est le nombre de pixels entre les semelles et LE BAS DU DESSIN (pas le bas de la fenêtre). Absente, ou 0,
+## elle laisse la règle automatique décider (la dernière ligne colorée de la silhouette).
+const LIGNE_DES_PIEDS: StringName = &"ligne_des_pieds"
+
+## ⭐⭐⭐⭐⭐ L'ANCRAGE DE LA CLASSE DE RÉFÉRENCE, DANS SA PROPRE FENÊTRE (22 déc. 2026). C'est ce qui doit tomber au même
+## endroit que chez elle, pour TOUTES les classes : LE CENTRE DU CORPS en largeur (X), LA LIGNE DES PIEDS en hauteur (Y).
+##
+## ⚠️⚠️ POURQUOI ELLE EXISTE, dans les mots de l'auteur : « sur le premier alignement … tu avais pris le warrior en
+## référence vu qu'il était correct pour aligner et mettre à l'échelle les autres sprites. Là tu me dis que le warrior a
+## bougé du coup quelle était ta référence pour aligner les sprites ? », puis « il faut que tu alignes les pieds, pas le
+## centre de la frame. Tous les sprites sont "posés" sur le même "sol" plat donc ce sont les pieds qui doivent être
+## alignés ». La classe validée règle donc L'ÉCHELLE (`FENETRE_DE_REFERENCE_DES_COMBATTANTS`) **ET L'ANCRAGE** : sans
+## elle, chaque image recentrait son propre corps, la référence bougeait comme les autres, et l'alignement ne pouvait pas
+## tomber juste (mesuré : ~9,5 px d'écart entre deux corps, ~24 px dans le duel avec le ×2,5).
+##
+## ⚠️⚠️ MESURÉE SUR LA SÉRIE DU WARRIOR (par `AnimationsDeCreature.decalage_du_corps` et `decalage_vertical_des_pieds`,
+## sur son image de repos, dont la fenêtre EST celle du dessus : 126×101). ⚠️⚠️⚠️ SA VALEUR EN HAUTEUR A ÉTÉ REPOSÉE LE
+## 23 déc. 2026 : elle valait −39,5, c'est-à-dire **le bas du dessin** — donc l'acier de sa hache, qui pend DEVANT ses
+## pieds (trouvaille de l'auteur : « les pieds du warrior sont "cachés" par sa hache … on le voit grâce au "cercle"
+## d'ombre que le personnage dessine à ses pieds il est légèrement plus haut »). Elle vaut maintenant −33,5, c'est-à-dire
+## la dernière ligne EN COULEUR (ses bottes) : ses semelles, et non l'arme qui les cache. ⚠️ ELLE SE LIT COMME LES DEUX
+## PORTES : positif = le corps est À GAUCHE du centre (X) ou les pieds AU-DESSUS (Y), donc une valeur NÉGATIVE dit « à
+## droite et en dessous ».
+##
+## ⭐⭐⭐⭐⭐ C'EST LA LIGNE QUE TOUTES LES CLASSES VISENT — PAS LA PLACE DU WARRIOR (23 déc. 2026, décision de l'auteur :
+## « tu peux ajuster le warrior de 2px vers le bas (et modifier la nouvelle référence dans ce cas vu qu'il aura bougé) »).
+## ⚠️⚠️⚠️ LA DISTINCTION COMPTE, ET ELLE ÉVITE UN PIÈGE : la place du Warrior vient de SA PROPRE LIGNE, celle qu'il porte
+## dans sa série (`metadata/ligne_des_pieds = 8.0`), pas de cette constante. Déplacer CETTE constante déplace donc TOUTES
+## LES AUTRES CLASSES avec lui — l'écart entre elles ne change pas —, tandis que déplacer SA ligne ne bouge que lui.
+## C'est pourquoi le descendre de 2 px s'est fait en passant sa ligne de 6 à 8, sans toucher à cette constante : les
+## chevaliers sont restés, et l'écart s'est fermé de 2 px.
+const ANCRAGE_DE_LA_CLASSE_DE_REFERENCE := Vector2(-7.0, -33.5)
+
 ## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (16 déc. 2026, demande de l'auteur : « les
 ## animations en mode classique il faut les grossir … un facteur x3 me semble pertinent »).
 ##
@@ -145,6 +208,28 @@ const FENETRE_DE_REFERENCE_DES_COMBATTANTS := Vector2(126.0, 101.0)
 ##
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de la taille d'un effet dans cet écran.
 const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
+
+## ⭐⭐⭐⭐⭐ LE FORMAT DES DÉCORS DE COMBAT — ET C'EST CELUI DE LA FENÊTRE D'UN DUEL (23 déc. 2026, question de l'auteur :
+## « s'ils font 240x160 pourquoi ne pas utiliser une fenêtre à x2 précisément plutôt que x1.87 ? »).
+##
+## ⚠️⚠️ CES DEUX CHIFFRES SONT CEUX DES DÉCORS EUX-MÊMES (`Assets/Backgrounds/Battle/FE/`), et **TOUS** les partagent — c'est
+## aussi la taille que `FondsDeCombat` fait couvrir à la fenêtre d'un coup. ⚠️⚠️⚠️ UN DÉCOR NE PEUT DONC PAS REMPLIR UNE
+## FENÊTRE D'UN AUTRE RAPPORT SANS QU'ON EN COUPE UNE BANDE : c'est ce qui faisait dépasser les deux cartes d'informations
+## au-dessus du sol de 45 px quand la fenêtre était en 880×470.
+##
+## ⭐⭐⭐⭐⭐ ET LA FENÊTRE A EXACTEMENT CE FORMAT DEPUIS LE 23 DÉC. 2026 : elle fait **840×560**, soit 3,5 fois ces deux
+## nombres (240 × 3,5 = 840, 160 × 3,5 = 560) — décision de l'auteur, « fais le B ». **Aucune ligne du décor n'est donc
+## coupée**, ni son sol ni son mur, et le cadrage automatique de `PopupDuCoup.calage_du_fond` devient nul : il ne sert plus
+## que de garde-fou pour tout autre format de fenêtre ou de décor (une mission qui apporte le sien, par exemple).
+##
+## ⚠️⚠️ CE QUE ÇA CHANGE, ET LE SEUL RÉGLAGE QUI RESTE : la fenêtre grandit de 90 px, donc la ligne de sol descend d'autant
+## et les combattants se retrouvent plus haut au-dessus d'elle — c'est `DESCENTE_DES_SPRITES_DANS_LE_DUEL` qui les y
+## ramène (mot de l'auteur : « de toutes façon pour ajuster la hauteur des combattants on a une constante désormais »).
+##
+## ⚠️ LA TAILLE DE LA FENÊTRE VIT DANS LA SCÈNE, EN QUATRE OFFSETS (`popup_du_coup.tscn`, nœud `Cadre`) : elle ne peut pas
+## lire cette constante, donc c'est l'essai `test_le_fond_du_duel_est_cale_sur_le_bas_de_la_fenetre` qui tient les deux
+## ensemble — le jour où quelqu'un retouche la taille du cadre sans penser au décor, il le dit.
+const FORMAT_DES_DECORS_DE_COMBAT := Vector2(240.0, 160.0)
 
 ## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE LA FENÊTRE D'UN COUP (22 déc. 2026, demande de l'auteur : « c'est sûr que
 ## maintenant c'est très petit, peut-on mettre une proportion x2.5 (comme on a fait pour les vfx dans les autres modes
@@ -163,6 +248,39 @@ const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur taille dans cette fenêtre
 ## (voir `PopupDuCoup.ouvrir`, qui le passe aux deux vignettes).
 const ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL: float = 2.5
+
+## ⭐⭐⭐ DE COMBIEN ON DESCEND LE SPRITE DANS LA VIGNETTE D'UN DUEL (23 déc. 2026, demande de l'auteur, mesurée sur une
+## capture de la fenêtre : « on peut baisser les herocard qui affichent l'animation du sprite de 24px »).
+##
+## ⚠️⚠️ C'EST LE SPRITE QUI DESCEND DANS SA VIGNETTE, PAS LA VIGNETTE DANS SA COLONNE — et la nuance n'est pas gratuite :
+## dans cette fenêtre la vignette ne montre QUE son image (voir `HeroBattleCard.cacher_les_infos`), donc l'œil voit bien
+## la carte descendre ; mais sa place dans la colonne ne bouge pas, et les NOMBRES de la bande du bas restent où ils
+## sont. Déplacer la vignette elle-même les aurait emportés avec elle.
+##
+## ⚠️ LA VALEUR SE LIT EN PIXELS D'ÉCRAN, comme le resserrement des armes de corps à corps
+## (`PopupDuCoup.RESSERREMENT_DU_CORPS_A_CORPS`) et NON comme les mesures du cadrage (qui sont en pixels d'image) : elle
+## se pose APRÈS le grossissement, donc elle vaut exactement ce qu'on mesure sur une capture de la fenêtre. Positif
+## descend.
+##
+## ⚠️ ELLE EST POSÉE À CHAQUE OUVERTURE (voir `PopupDuCoup.ouvrir`) : la vignette est RÉUTILISÉE d'un duel à l'autre et
+## ne garde rien de ce que personne ne lui redemande.
+##
+## ⚠️⚠️ ZÉRO EST LA VALEUR DE TOUS LES AUTRES ÉCRANS, et c'est ce qui garantit que rien ne bouge ailleurs : le bandeau
+## du donjon, la taverne et l'écran de combat passent par le même placement sans jamais demander de descente.
+##
+## ⭐⭐⭐⭐⭐ ET ELLE PORTE UNE SECONDE BESOGNE DEPUIS QUE LA FENÊTRE A LE FORMAT DU DÉCOR (23 déc. 2026) : en passant de
+## 880×470 à 840×560, la fenêtre a grandi de 90 px vers le haut, et les combattants — dont la zone vit EN HAUT de leur
+## colonne — se sont retrouvés à flotter loin au-dessus du sol. C'est elle qui les repose dessus, et la valeur a été
+## MESURÉE, pas devinée : à 24 px, les pieds du Warrior tombaient à **315** alors que le sol commence à **638** ; pour
+## retrouver la composition validée (les semelles une quinzaine de pixels au-dessus du sol), il faut donc **332**.
+## ⚠️⚠️ LES DEUX COMBATTANTS DESCENDENT ENSEMBLE, de la même valeur : leur alignement entre eux ne bouge pas d'un pixel.
+##
+## ⚠️ SI UNE AUTRE COMPOSITION EST VOULUE UN JOUR, deux voies : tourner ce nombre (le plus simple, c'est un réglage), ou
+## descendre la ZONE des vignettes dans sa colonne (un espaceur qui pousse, dans la scène) et revenir ici à une petite
+## valeur — la seconde laisse la mise en page décider, la première se règle à l'œil.
+##
+## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur hauteur dans cette fenêtre.
+const DESCENTE_DES_SPRITES_DANS_LE_DUEL: float = 115.0
 
 ## ⭐⭐⭐ LA VITESSE DES ANIMATIONS DE LA FENÊTRE D'UN COUP (22 déc. 2026, retour de l'auteur : « en combat les
 ## animations sont très rapides, il faut qu'on les ralentisse un peu »).

@@ -502,3 +502,4 @@ animations = [{
 "name": &"dodge",
 "speed": 1.0
 }]
+metadata/ligne_des_pieds = 8.0

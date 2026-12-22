@@ -34,6 +34,20 @@ var image_retournee: bool = false
 ## l'image quand la fiche change de nature, et un décalage posé à la main serait perdu au premier rafraîchissement.
 ## ⚠️ Zéro par défaut : partout ailleurs (bandeau, taverne, écran de combat, duel à distance), rien ne bouge.
 var _decalage_de_l_image: float = 0.0
+## ⭐⭐⭐ LA DESCENTE DE L'IMAGE DANS SA PLACE (23 déc. 2026, demande de l'auteur sur une capture de la fenêtre d'un duel :
+## « on peut baisser les herocard qui affichent l'animation du sprite de 24px »).
+##
+## ⚠️⚠️ ELLE SE COMPTE EN PIXELS D'ÉCRAN, comme `_decalage_de_l_image` et contrairement aux mesures du cadrage (qui sont
+## en pixels d'image) : elle se pose APRÈS le grossissement (voir `_placer_l_image`), donc elle vaut ce qu'on mesure sur
+## une capture. La multiplier par l'échelle du duel la rendrait dépendante d'un réglage qui n'a rien à voir avec elle.
+##
+## ⚠️ ELLE EST RETENUE ICI, comme la bascule et le décalage, et pour la même raison : `_accorder_l_image` RECRÉE l'image
+## quand la fiche change de nature (un `Sprite2D` devient `AnimatedSprite2D`, et l'inverse), et une descente posée à la
+## main sur le nœud serait perdue au premier rafraîchissement.
+##
+## ⚠️ Zéro par défaut : le bandeau du donjon, la taverne et l'écran de combat passent par le même placement sans jamais
+## demander de descente.
+var _descente_de_l_image: float = 0.0
 ## ⭐⭐⭐ LE GROSSISSEMENT DE L'IMAGE AU-DELÀ DE SA PLACE (22 déc. 2026, voir `grossir_l_image`) : la fenêtre d'un duel
 ## grossit ses deux combattants, qui y paraîtraient minuscules (leur planche contient tout le champ d'action de leur
 ## arme, voir `GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`). ⚠️ Retenu ici comme la bascule et le décalage, et
@@ -348,6 +362,24 @@ func _appliquer_la_bascule() -> void:
 ## décalage.
 func decaler_l_image(decalage: float) -> void:
 	_decalage_de_l_image = decalage
+	_placer_l_image()
+
+
+## ⭐⭐⭐ DESCENDRE L'IMAGE DANS SA PLACE (23 déc. 2026, demande de l'auteur sur la fenêtre d'un duel : « on peut baisser
+## les herocard qui affichent l'animation du sprite de 24px »).
+##
+## ⚠️⚠️ CE N'EST PAS LA VIGNETTE QUI DÉCIDE, pas plus que pour le décalage : elle ne sait ni dans quel écran elle est
+## posée, ni à quelle hauteur cette fenêtre veut ses combattants. L'appelant donne la descente EN PIXELS D'ÉCRAN —
+## positive vers le BAS —, et zéro remet tout en place.
+##
+## ⚠️ C'EST LE SPRITE QUI DESCEND, PAS LA COLONNE : la vignette garde sa place dans son conteneur, donc les nombres
+## d'une bande posée en dessous ne sont pas emportés. Dans un duel la vignette ne montre que son image
+## (`cacher_les_infos`), donc l'œil voit bien la carte descendre — c'est la même chose à l'écran, sans le dégât.
+##
+## ⭐ LA VALEUR PAR DÉFAUT EST ZÉRO, ET C'EST CE QUI GARANTIT QUE RIEN D'AUTRE NE BOUGE : le bandeau du donjon, la
+## taverne et l'écran de combat passent tous par le même placement sans jamais demander de descente.
+func descendre_l_image(descente: float) -> void:
+	_descente_de_l_image = descente
 	_placer_l_image()
 
 
@@ -673,10 +705,31 @@ func _placer_l_image() -> void:
 	# ⚠️⚠️ LE SIGNE SUIT LA BASCULE, ET C'EST TOUT LE PIÈGE : un cadre retourné est mis en miroir AUTOUR DE SON CENTRE,
 	# donc un corps qui se tenait à gauche du centre se retrouve à droite. Le décalage se compte donc dans le sens du
 	# dessin, et il change de signe avec lui (mesuré : le chevalier attaquant est retourné, le défenseur non).
-	var corps := AnimationsDeCreature.decalage_du_corps(_image)
+	#
+	# ⭐⭐⭐⭐⭐ ET LA POSITION DE L'ANCRAGE DE LA CLASSE DE RÉFÉRENCE EST VISÉE, PAS LE CENTRE DE LA PLACE (22 déc. 2026,
+	# correction de l'auteur : « tu avais pris le warrior en référence vu qu'il était correct pour aligner et mettre à
+	# l'échelle les autres sprites. Là tu me dis que le warrior a bougé du coup quelle était ta référence pour aligner
+	# les sprites ? »). ⚠️⚠️ ON RETRANCHE DONC LA RÉFÉRENCE (voir `GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE`) : la
+	# classe validée se pose EXACTEMENT où elle était (son décalage devient nul), et les autres viennent à son corps.
+	# ⚠️ Sans ce retrait, chaque image recentrait son propre corps — la référence bougeait donc de 14,5 px en hauteur
+	# quand un chevalier n'en bougeait que 5, et les deux ne pouvaient pas s'aligner.
+	var corps := AnimationsDeCreature.decalage_du_corps(_image) \
+		- GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE.x
+	# ⭐⭐⭐⭐⭐ ET LA HAUTEUR, ELLE, C'EST LE SOL (22 déc. 2026, retour de l'auteur : « il faut que tu alignes les pieds,
+	# pas le centre de la frame. Tous les sprites sont "posés" sur le même "sol" plat donc ce sont les pieds qui doivent
+	# être alignés »). ⚠️⚠️ LA MESURE N'EST DONC PAS LE CENTRE DE LA SILHOUETTE MAIS LA DERNIÈRE LIGNE DES COLONNES DU
+	# CORPS (voir `decalage_vertical_des_pieds`) : deux figures de tailles différentes centrées l'une sur l'autre posent
+	# leurs pieds à des hauteurs différentes, ce qui se voit tout de suite — c'est ce qu'il a vu sur sa capture.
+	# ⚠️ ELLE NE CHANGE PAS DE SIGNE QUAND L'IMAGE EST RETOURNÉE : un miroir horizontal ne touche pas aux hauteurs
+	# (contrairement à `corps`, qui suit la bascule — voir juste au-dessus).
+	var pieds := AnimationsDeCreature.decalage_vertical_des_pieds(_image) \
+		- GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE.y
+	# ⭐⭐⭐⭐⭐ ET LA DESCENTE DEMANDÉE SE POSE ICI, EN PIXELS D'ÉCRAN (23 déc. 2026, voir `descendre_l_image`) : elle est
+	# ajoutée APRÈS la multiplication par l'échelle, exactement comme le décalage horizontal juste au-dessus — une
+	# descente qui se mesurerait sur une capture de la fenêtre doit valoir ce qu'on y a mesuré, et rien de plus.
 	_image.position = place.get_center() + Vector2(
 		_decalage_de_l_image + corps * _image.scale.x * (-1.0 if image_retournee else 1.0),
-		0.0
+		_descente_de_l_image + pieds * _image.scale.y
 	)
 
 

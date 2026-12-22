@@ -212,17 +212,84 @@ static func part_du_coup_mesuree(serie: SpriteFrames, clip: StringName) -> float
 ##
 ## Rend 0.0 pour tout ce qui n'est pas mesurable (une image sans pixel, une série sans image) : l'appelant ne bouge rien.
 static func decalage_du_corps(sprite: Node2D) -> float:
+	return _mesure_du_corps(sprite).x
+
+
+## ⭐⭐⭐⭐⭐ LA LIGNE DES PIEDS, EN PIXELS D'IMAGE (22 déc. 2026, retour de l'auteur : « il faut que tu alignes les pieds,
+## pas le centre de la frame. Tous les sprites sont "posés" sur le même "sol" plat donc ce sont les pieds qui doivent être
+## alignés »).
+##
+## ⚠️⚠️ ET C'EST LA BONNE MESURE, LÀ OÙ LE CENTRE DE LA SILHOUETTE ÉTAIT FAUSSE : tous les combattants se tiennent DEBOUT
+## sur un sol plat, donc ce qui doit tomber au même endroit d'une classe à l'autre n'est pas le milieu de leur corps mais
+## le BAS de leurs pieds. Centrer les corps laissait deux figures de tailles différentes posées à des hauteurs
+## différentes — ce que l'auteur a vu tout de suite sur une capture (« personne n'est sur la même ligne »).
+##
+## ⚠️ ELLE SE LIT SUR LES COLONNES DU CORPS, comme la largeur (voir `PART_DU_CORPS`), JAMAIS sur toute la boîte : une
+## arme tenue descend parfois plus bas que les pieds — mesuré sur la planche du chevalier, sa lance est large de 70 px
+## pour 3 à 9 px de haut et son fer traîne sous le sol. Elle donnerait alors un sol trop bas, différent pour chaque arme.
+##
+## ⚠️ LE SENS EST CELUI DE L'ÉCRAN, comme pour la largeur : POSITIF veut dire « les pieds sont AU-DESSUS du centre », donc
+## « descendre l'image pour les poser » — et la vignette ajoute la valeur telle quelle, multipliée par son échelle.
+## ⚠️ AUCUN CHANGEMENT DE SIGNE QUAND L'IMAGE EST RETOURNÉE : un miroir horizontal ne touche pas aux hauteurs.
+static func decalage_vertical_des_pieds(sprite: Node2D) -> float:
+	return _mesure_du_corps(sprite).y
+
+
+## LA MESURE D'UN COMBATTANT, POUR LES DEUX AXES EN UNE FOIS — faite une seule fois par image de repos, et retenue (voir
+## `_corps_connus`) : deux combattants qui jouent la même planche partagent donc la même mesure.
+static func _mesure_du_corps(sprite: Node2D) -> Vector2:
 	if sprite == null:
-		return 0.0
+		return Vector2.ZERO
 	var image := _image_de_repos(sprite)
 	if image == null:
-		return 0.0
+		return Vector2.ZERO
 	var cle := image.get_instance_id()
+	# ⚠️⚠️ LA LIGNE DONNÉE SE REPOSE SUR LES DEUX CHEMINS, carnet ou pas (23 déc. 2026, pris par l'essai
+	# `test_la_ligne_de_sol_dune_serie_est_honoree`) : le carnet garde la mesure AUTOMATIQUE du dessin, et une première
+	# version la rendait telle quelle — donc la vignette honorait la donnée au premier calcul, puis toute relecture
+	# (l'affichage, un essai, un autre combattant jouant la même planche) retombait sur l'ancienne valeur sans rien dire.
 	if _corps_connus.has(cle):
-		return _corps_connus[cle]
+		return _avec_la_ligne_donnee(sprite, image, _corps_connus[cle])
 	var mesure := _mesurer_le_corps(image)
 	_corps_connus[cle] = mesure
-	return mesure
+	return _avec_la_ligne_donnee(sprite, image, mesure)
+
+
+## ⭐⭐⭐⭐⭐ LA LIGNE DES PIEDS PEUT ÊTRE *DONNÉE* PAR LA SÉRIE (23 déc. 2026, décision de l'auteur après sa mesure sous
+## Photoshop : « la ligne "rose" représente les pieds du warrior, la ligne jaune les pieds des chevaliers … j'ai un écart
+## de 18px avec le facteur 2.5x, il faudrait encore remonter les chevaliers de 7px »).
+##
+## ⚠️⚠️⚠️ POURQUOI ELLE NE PEUT PAS SE DEVINER : sous les semelles il reste des pixels GRIS SOMBRES, et ils sont de MÊME
+## NATURE dans les deux cas — la HACHE du Warrior qui pend devant ses pieds, les BOTTES DE FER d'un chevalier. Mesuré :
+## Warrior ligne 89, 9 pixels tous gris sombres, 0 coloré ; Chevalier épée lignes 82 à 85, 24, 20, 17 puis 14 pixels,
+## presque tous gris sombres. Aucune couleur, aucune largeur, aucune clarté ne les sépare : c'est une différence de SENS,
+## pas de teinte. ⇒ LA LIGNE SE DEMANDE À LA SÉRIE (voir `GameConstants.LIGNE_DES_PIEDS`), et la règle automatique ne sert
+## que de repli pour les séries qui ne la portent pas encore.
+##
+## ⚠️ ELLE SE COMPTE DEPUIS LE BAS DU DESSIN, qui n'est pas le bas de la fenêtre : c'est ce qui rend la mesure de l'auteur
+## directement transposable (6 px chez le Warrior, 1 px chez les chevaliers), et c'est aussi ce qui garde l'ancre de
+## référence intacte.
+static func _avec_la_ligne_donnee(sprite: Node2D, image: Texture2D, mesure: Vector2) -> Vector2:
+	var ligne := _ligne_donnee(sprite)
+	if ligne < 0.0:
+		return mesure
+	var dessin := image.get_image()
+	if dessin == null:
+		return mesure
+	var bas_du_dessin := float(dessin.get_used_rect().end.y)
+	return Vector2(mesure.x, image.get_size().y * 0.5 - (bas_du_dessin - ligne))
+
+
+## LA LIGNE DE SOL PORTÉE PAR LA SÉRIE, ou **-1 quand la série ne la porte pas** — et c'est une valeur à part entière, pas
+## un zéro : une ligne de 0 dit « les semelles touchent le bas du dessin », ce qui est le cas des chevaliers, dont les
+## bottes SONT ce qu'il y a de plus bas. Absente, la règle automatique décide (voir `_avec_la_ligne_donnee`).
+static func _ligne_donnee(sprite: Node2D) -> float:
+	if not (sprite is AnimatedSprite2D):
+		return -1.0
+	var series := (sprite as AnimatedSprite2D).sprite_frames
+	if series == null or not series.has_meta(GameConstants.LIGNE_DES_PIEDS):
+		return -1.0
+	return float(series.get_meta(GameConstants.LIGNE_DES_PIEDS))
 
 
 ## L'IMAGE SUR LAQUELLE SE MESURE UN COMBATTANT : le PREMIER dessin de son repos (voir `nom_de`, qui trouve le repos
@@ -240,17 +307,19 @@ static func _image_de_repos(sprite: Node2D) -> Texture2D:
 	return image_courante(sprite)
 
 
-## ⭐⭐⭐⭐⭐ LA MESURE ELLE-MÊME (voir `decalage_du_corps`) : le centre de la silhouette, ramené au centre de la fenêtre.
-## POSITIF veut dire « le corps est à gauche du centre » — donc « décaler l'image vers la droite pour le recentrer »,
-## ce que fait l'appelant avec son ÉCHELLE (le décalage se donne en pixels d'image, comme la fenêtre).
-static func _mesurer_le_corps(image: Texture2D) -> float:
+## ⭐⭐⭐⭐⭐ LA MESURE ELLE-MÊME (voir `decalage_du_corps`) : le CENTRE de la silhouette pour la largeur, et LA LIGNE DES
+## PIEDS pour la hauteur, chacune ramenée au centre de la fenêtre.
+## POSITIF en X veut dire « le corps est à gauche du centre » — donc « décaler l'image vers la droite pour le recentrer » ;
+## POSITIF en Y veut dire « les pieds sont AU-DESSUS du centre » — donc « descendre l'image pour les poser ». Ce que
+## l'appelant fait, avec son ÉCHELLE : la mesure se donne en pixels d'image, comme la fenêtre.
+static func _mesurer_le_corps(image: Texture2D) -> Vector2:
 	var img := image.get_image()
 	if img == null:
-		return 0.0
-	var fenetre := image.get_size().x
+		return Vector2.ZERO
+	var fenetre := image.get_size()
 	var boite := img.get_used_rect()
 	if boite.size.x <= 0 or boite.size.y <= 0:
-		return 0.0
+		return Vector2.ZERO
 	# 1. LA PLUS HAUTE COLONNE de la figure : ce que le corps a de plus haut — une arme tenue ne l'atteint pas.
 	var hauteurs := PackedInt32Array()
 	hauteurs.resize(boite.size.x)
@@ -265,7 +334,7 @@ static func _mesurer_le_corps(image: Texture2D) -> float:
 		hauteurs[x - boite.position.x] = meilleure
 		plus_haute = maxi(plus_haute, meilleure)
 	if plus_haute <= 0:
-		return 0.0
+		return Vector2.ZERO
 	# 2. LA SILHOUETTE : les colonnes qui atteignent la moitié de cette hauteur, de la première à la dernière.
 	var seuil := int(ceil(float(plus_haute) * PART_DU_CORPS))
 	var premiere := -1
@@ -276,13 +345,65 @@ static func _mesurer_le_corps(image: Texture2D) -> float:
 		premiere = i if premiere < 0 else premiere
 		derniere = i
 	if premiere < 0:
-		return 0.0
+		return Vector2.ZERO
 	# ⚠️⚠️ LA BANDE SE COMPTE ENTIÈRE, PAS PAR SES INDICES (22 déc. 2026) : `(premiere + derniere) / 2` donne 62,5 pour
 	# une figure qui remplit une fenêtre de 126 px (les indices vont de 0 à 125), là où son centre est 63. Ce demi-pixel
 	# suffisait à décaler de 0,6 px l'image d'un essai qui remplit sa place — c'est-à-dire à faire bouger une vignette
 	# qui, elle, n'avait rien à bouger. La colonne `derniere` fait un pixel de large : elle compte donc pour un.
 	var centre_du_corps := float(boite.position.x) + float(premiere + derniere + 1) * 0.5
-	return fenetre * 0.5 - centre_du_corps
+	# 3. LA LIGNE DES PIEDS : le BAS de cette silhouette, dans les colonnes du corps et elles seules.
+	# ⚠️⚠️ ON NE COMPTE JAMAIS TOUTE LA BOÎTE : une arme tenue (la lance du chevalier, large de 70 px pour 3 à 9 px de
+	# haut) descend parfois plus bas que les pieds, et elle donnerait alors un sol trop bas — différent selon l'arme
+	# tenue, ce qui est exactement ce qu'on veut éviter.
+	#
+	# ⚠️⚠️⚠️ ET LA DERNIÈRE LIGNE OPAQUE N'EST PAS LES PIEDS (23 déc. 2026, trouvaille de l'auteur : « les pieds du
+	# warrior sont "cachés" par sa hache (qui descend plus bas en "premier" plan) -> on le voit grâce au "cercle" d'ombre
+	# que le personnage dessine à ses pieds il est légèrement plus haut »). Sous les semelles il reste TOUJOURS quelques
+	# lignes qui ne sont pas le personnage : le trait noir du contour, l'ACIER de l'arme qui pend devant, et l'OMBRE au
+	# sol. Les compter posait le sol 4 à 5 px trop bas sur les quatre classes mesurées (épée 4, lance 5, hache 5,
+	# Warrior 5) — tout le monde était donc décalé, et un repère posé sur les vraies semelles le montre tout de suite.
+	#
+	# ⭐⭐⭐⭐⭐ CE QUI SÉPARE LES PIEDS DE CE QUI EST DESSOUS EST DÉJÀ DANS LE PROJET : LES PIEDS SONT EN COULEUR. Le tissu,
+	# le cuir et les bottes portent une teinte ; l'acier, le trait et l'ombre ont une saturation NULLE — c'est la
+	# distinction même de la palette.⭐ On garde donc la dernière ligne qui porte encore LA MOITIÉ de la largeur colorée
+	# des jambes. ⚠️ LA LARGEUR DE RÉFÉRENCE SE PREND DANS LE BAS DU DESSIN, jamais sur toute la figure : l'endroit le
+	# plus large d'un combattant est ses épaules ou sa cape, et il écraserait le seuil.
+	var bas_du_corps := -1
+	var haut_du_corps := -1
+	var largeurs_colorees := {}
+	for y in range(boite.position.y, boite.end.y):
+		var opaque := false
+		var colores := 0
+		for i in range(premiere, derniere + 1):
+			var couleur := img.get_pixel(boite.position.x + i, y)
+			if couleur.a > 0.5:
+				opaque = true
+				if couleur.s > GameConstants.SATURATION_MINIMALE_DU_CORPS:
+					colores += 1
+		if opaque:
+			haut_du_corps = y if haut_du_corps < 0 else haut_du_corps
+			bas_du_corps = y
+		if colores > 0:
+			largeurs_colorees[y] = colores
+	if bas_du_corps < 0:
+		return Vector2(fenetre.x * 0.5 - centre_du_corps, 0.0)
+	var ligne_des_pieds := bas_du_corps + 1
+	# LA LARGEUR DE RÉFÉRENCE : la plus large étendue colorée du QUART BAS de la silhouette (les jambes, les bottes).
+	var debut_du_bas := bas_du_corps - maxi(1, int(float(bas_du_corps - haut_du_corps) * 0.25))
+	var plus_large := 0
+	for y in largeurs_colorees:
+		if int(y) >= debut_du_bas:
+			plus_large = maxi(plus_large, int(largeurs_colorees[y]))
+	# LES PIEDS : la dernière ligne qui porte encore la moitié de cette largeur, en remontant depuis le bas.
+	if plus_large > 0:
+		var seuil_des_pieds := int(ceil(float(plus_large) * 0.5))
+		for y in range(bas_du_corps, debut_du_bas - 1, -1):
+			if int(largeurs_colorees.get(y, 0)) >= seuil_des_pieds:
+				ligne_des_pieds = y + 1
+				break
+	# ⚠️⚠️ LA LIGNE DES PIEDS EST LE BORD DU BAS DE CETTE DERNIÈRE LIGNE, `+ 1` : la dernière ligne compte ENTIÈRE, comme
+	# la dernière colonne (voir la bande en largeur) — et c'est ce BORD qui touche le sol, pas son premier pixel.
+	return Vector2(fenetre.x * 0.5 - centre_du_corps, fenetre.y * 0.5 - float(ligne_des_pieds))
 
 
 ## ⭐⭐⭐⭐ LA PART DE HAUTEUR QUI DÉFINIT LE CORPS (voir `_mesurer_le_corps`) : une colonne appartient au corps quand sa

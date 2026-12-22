@@ -48,13 +48,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -440.0
-offset_top = -235.0
-offset_right = 440.0
-offset_bottom = 235.0
+offset_left = -420.0
+offset_top = -280.0
+offset_right = 420.0
+offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+clip_contents = true
 theme_override_styles/panel = SubResource("StyleBoxFlat_cadre")
 
 [node name="Fond" type="TextureRect" parent="Cadre"]
@@ -83,7 +84,7 @@ layout_mode = 1
 offset_left = 26.0
 offset_top = 24.0
 offset_right = 286.0
-offset_bottom = 466.0
+offset_bottom = 556.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
@@ -112,7 +113,7 @@ anchor_right = 1.0
 offset_left = -286.0
 offset_top = 24.0
 offset_right = -26.0
-offset_bottom = 466.0
+offset_bottom = 556.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
@@ -141,16 +142,16 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -145.0
+offset_left = -130.0
 offset_top = -150.0
-offset_right = 145.0
+offset_right = 130.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="Resultat" type="RichTextLabel" parent="Cadre/ZoneResultat"]
-custom_minimum_size = Vector2(290, 0)
+custom_minimum_size = Vector2(260, 0)
 fit_content = true
 layout_mode = 2
 size_flags_vertical = 4

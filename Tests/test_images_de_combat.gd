@@ -92,10 +92,23 @@ func _image_de_taille(cote: int) -> ImageTexture:
 ## remplit sa place QUE si elle a cette taille-là. Les essais de géométrie — « l'image se pose juste au-dessus des
 ## barres » — ont donc besoin d'une image qui REMPLIT : avec un timbre-poste, ils mesureraient le vide et ne diraient
 ## plus rien de la règle qu'ils protègent.
+## ⚠️⚠️ ET ELLE POSE SES PIEDS À LA PLACE DE LA CLASSE DE RÉFÉRENCE (22 déc. 2026) : depuis que la vignette aligne
+## l'ANCRAGE du Warrior et non plus le centre de chaque fenêtre (voir `GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE`),
+## une image pleine serait décalée de 7 px en largeur et 39,5 en hauteur — elle n'a ni corps ni pieds à ces places-là.
+## L'essai est donc un bloc dont le CENTRE tombe là où tombe le corps du Warrior ET dont le BAS tombe sur sa ligne de
+## pieds : la mesure de cette image vaut alors EXACTEMENT la référence, et elle garde la place de tout le monde.
 func _image_de_reference(couleur: Color = Color(0.8, 0.3, 0.3, 1.0)) -> ImageTexture:
 	var taille: Vector2 = GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS
 	var image := Image.create_empty(int(taille.x), int(taille.y), false, Image.FORMAT_RGBA8)
-	image.fill(couleur)
+	image.fill(Color(0, 0, 0, 0))
+	var centre := taille.x * 0.5 - GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE.x
+	var ligne_des_pieds := taille.y * 0.5 - GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE.y
+	var demi := Vector2i(10, 20)
+	# ⚠️ LE BAS DU BLOC EST LA DERNIÈRE LIGNE OPAQUE (`ligne_des_pieds - 1`), parce que la porte de mesure compte le BORD
+	# de cette ligne : c'est ce bord qui touche le sol, pas son premier pixel.
+	for x in range(int(centre) - demi.x, int(centre) + demi.x):
+		for y in range(int(ligne_des_pieds) - demi.y * 2, int(ligne_des_pieds)):
+			image.set_pixel(x, y, couleur)
 	return ImageTexture.create_from_image(image)
 
 
@@ -552,6 +565,142 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 ## puis la multiplie. C'est ce qui fait qu'une image grossie DÉBORDE de sa vignette au lieu d'y être écrasée — et c'est
 ## ce mécanisme qu'on éprouve, pas la valeur : celle de l'écran est LUE dans `GameConstants` (jamais recopiée), et
 ## l'essai se contente de vérifier que le nombre demandé se retrouve dans l'échelle.
+## ==============================================================================
+## LE CORPS SE POSE AU CENTRE, SUR LES DEUX AXES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ L'ANCRAGE D'UN COMBATTANT SE POSE SUR LES DEUX AXES, ET LES PIEDS SUR LE MÊME SOL (22 déc. 2026). Le premier
+## correctif — la LARGEUR — est venu d'un retour de l'auteur : « le sprite en combat se retrouve beaucoup trop près de
+## l'adversaire ». Le second, le soir même, a changé la HAUTEUR : « il faut que tu alignes les pieds, pas le centre de la
+## frame. Tous les sprites sont "posés" sur le même "sol" plat donc ce sont les pieds qui doivent être alignés ».
+##
+## ⚠️⚠️ CE QU'ON ÉPROUVE, ET POURQUOI ON NE RELIT PAS LA FORMULE DE LA VIGNETTE : une planche de combat FE est une
+## FENÊTRE qui contient tout le champ d'action de l'arme — celle du chevalier à la lance fait 267 px de large pour un
+## corps de 25 —, donc centrer l'IMAGE ne pose ni le PERSONNAGE ni son SOL. L'essai fabrique deux images dont le corps
+## occupe UN COIN OPPOSÉ et vérifie deux choses : celle dont le corps est en haut à gauche se pose PLUS À DROITE et PLUS
+## BAS que l'autre, ET leurs DEUX LIGNES DE PIEDS tombent à la même hauteur d'écran — la demande de l'auteur, mot pour
+## mot. ⚠️ Aucune constante de la vignette n'est recopiée : les deux mesures viennent des portes du jeu, et le sol est
+## déduit de la même façon que la vignette le pose.
+func test_les_pieds_se_posent_sur_le_meme_sol() -> void:
+	var nom := "L'ancrage se pose sur les deux axes, et les deux pieds sur le même sol"
+	_debut(nom)
+
+	var carte_a: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	var carte_b: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	add_child(carte_a)
+	add_child(carte_b)
+	# ⚠️ DEUX VIGNETTES, ET PAS UNE RÉUTILISÉE : la place de l'image se calcule quand la taille des choses change, et
+	# les deux images de l'essai ont EXACTEMENT la même taille — une seule vignette ne se replacerait donc pas.
+	var heros_a := _creature("Coin haut-gauche")
+	heros_a.sprite = _image_avec_un_corps_dans_le_coin(true)
+	carte_a.actualiser(heros_a, 1, true)
+	var heros_b := _creature("Coin bas-droite")
+	heros_b.sprite = _image_avec_un_corps_dans_le_coin(false)
+	carte_b.actualiser(heros_b, 1, true)
+	# DEUX IMAGES, LE TEMPS QUE LES CONTENEURS DONNENT LEUR TAILLE AUX VIGNETTES (voir `_place_de_l_image`).
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var image_a := carte_a.find_child("ImagePerso", true, false) as Node2D
+	var image_b := carte_b.find_child("ImagePerso", true, false) as Node2D
+	_verifier(image_a != null and image_b != null, "Les deux vignettes ont leur image")
+	if image_a == null or image_b == null:
+		carte_a.queue_free()
+		carte_b.queue_free()
+		_fin(nom)
+		return
+
+	_verifier(
+		image_a.position.x - image_b.position.x > 1.0,
+		"⭐ La LARGEUR suit le corps : haut-gauche %.1f px contre bas-droite %.1f px" % [
+			image_a.position.x, image_b.position.x
+		]
+	)
+	_verifier(
+		image_a.position.y - image_b.position.y > 1.0,
+		"⭐ Et la HAUTEUR suit les PIEDS : haut-gauche %.1f px contre bas-droite %.1f px" % [
+			image_a.position.y, image_b.position.y
+		]
+	)
+	# ⭐⭐⭐⭐⭐ LE SOL, ET C'EST LA VÉRIFICATION QUI MANQUAIT (22 déc. 2026) : les deux images ont leurs pieds à des
+	# hauteurs très différentes DANS LEUR FENÊTRE, et la vignette doit les poser sur LA MÊME LIGNE. C'est ici que la
+	# première version serait tombée : elle alignait le CENTRE de la silhouette, donc deux figures de tailles différentes
+	# posaient leurs pieds à deux hauteurs — ce que l'auteur a vu d'un coup d'œil.
+	#
+	# ⚠️ LA MESURE DONNE LA DISTANCE DU CENTRE DE LA FENÊTRE AUX PIEDS : la hauteur des pieds à l'écran est donc la
+	# position de l'image MOINS cette mesure, multipliée par l'échelle. Aucune constante n'est recopiée.
+	var sol_a := image_a.position.y - AnimationsDeCreature.decalage_vertical_des_pieds(image_a) * image_a.scale.y
+	var sol_b := image_b.position.y - AnimationsDeCreature.decalage_vertical_des_pieds(image_b) * image_b.scale.y
+	_verifier(
+		absf(sol_a - sol_b) < 0.01,
+		"⭐⭐⭐⭐⭐ LES DEUX PIEDS SONT SUR LE MÊME SOL : %.2f px contre %.2f px" % [sol_a, sol_b]
+	)
+
+	carte_a.queue_free()
+	carte_b.queue_free()
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ⭐⭐⭐⭐⭐ LA LIGNE DE SOL QU'UNE SÉRIE PORTE (23 déc. 2026, décision de l'auteur). ⚠️⚠️ ELLE EXISTE PARCE QUE LA RÈGLE
+## AUTOMATIQUE NE PEUT PAS LA DEVINER : sous les jambes, les pixels sont GRIS SOMBRES dans les deux cas — la hache du
+## Warrior qui pend devant ses pieds, les bottes de fer d'un chevalier — et rien ne les sépare. La ligne vit donc avec la
+## série (`metadata/ligne_des_pieds`, sauf `GameConstants.LIGNE_DES_PIEDS`) et vaut le nombre de pixels entre les semelles
+## et le bas du dessin.
+##
+## ⚠️ CE QU'ON ÉPROUVE : que la donnée est CRUE quand elle est là, et qu'elle est IGNORÉE quand elle n'y est pas — un
+## zéro est une valeur (« les semelles touchent le bas »), pas une absence.
+func test_la_ligne_de_sol_dune_serie_est_honoree() -> void:
+	var nom := "Une série qui donne sa ligne de sol est crue sur parole"
+	_debut(nom)
+
+	var serie := SpriteFrames.new()
+	serie.add_animation(&"idle")
+	serie.add_frame(&"idle", _image_avec_un_corps_dans_le_coin(false))
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = serie
+	add_child(sprite)
+
+	var automatique := AnimationsDeCreature.decalage_vertical_des_pieds(sprite)
+	_verifier(
+		automatique < 0.0,
+		"Sans ligne donnée, la règle automatique mesure le dessin (%0.2f — les pieds sont sous le centre)" % automatique
+	)
+
+	# ⚠️ ET LA VALEUR SE RELIT PAR LA PORTE, JAMAIS EN RECOPIANT LA FORMULE : la donnée dit « 12 px entre les semelles et
+	# le bas du dessin », donc la mesure doit valoir ce que donne cette phrase.
+	serie.set_meta(GameConstants.LIGNE_DES_PIEDS, 12.0)
+	var donnee := AnimationsDeCreature.decalage_vertical_des_pieds(sprite)
+	var texture := serie.get_frame_texture(&"idle", 0)
+	var attendue := texture.get_size().y * 0.5 - (float(texture.get_image().get_used_rect().end.y) - 12.0)
+	_verifier(
+		absf(donnee - attendue) < 0.01,
+		"La ligne donnée (12 px au-dessus du bas du dessin) est honorée : %0.2f, attendu %0.2f" % [donnee, attendue]
+	)
+	_verifier(
+		donnee > automatique,
+		"Et elle REMONTE la figure : %0.2f contre %0.2f" % [donnee, automatique]
+	)
+
+	sprite.queue_free()
+	_fin(nom)
+
+
+## UNE IMAGE D'ESSAI DONT LE CORPS EST DANS UN COIN : un bloc de 12 x 30 px, et RIEN autour — c'est exactement ce que
+## fait une planche de combat, dont la fenêtre est le champ d'action de l'arme.
+## ⚠️ ELLE A LA TAILLE DE RÉFÉRENCE (voir `_image_de_reference`) : une image d'une autre taille ne remplirait pas sa
+## place, et l'essai mesurerait autre chose que la règle qu'il protège.
+func _image_avec_un_corps_dans_le_coin(en_haut_a_gauche: bool) -> ImageTexture:
+	var taille: Vector2 = GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS
+	var image := Image.create_empty(int(taille.x), int(taille.y), false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var depart := Vector2i(4, 4) if en_haut_a_gauche else Vector2i(int(taille.x) - 16, int(taille.y) - 34)
+	for x in range(depart.x, depart.x + 12):
+		for y in range(depart.y, depart.y + 30):
+			image.set_pixel(x, y, Color(0.9, 0.2, 0.2, 1.0))
+	return ImageTexture.create_from_image(image)
+
+
 func test_le_grossissement_et_le_ralenti_de_l_image() -> void:
 	var nom := "La vignette sait grossir son image et la ralentir, et revient à la normale"
 	_debut(nom)
@@ -771,6 +920,92 @@ func test_le_sprite_peut_se_montrer_seul() -> void:
 				is_zero_approx(controle.modulate.a),
 				"⭐ « %s » ne se voit plus sur le sprite" % chemin
 			)
+
+	carte.queue_free()
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ==============================================================================
+## ET LE SPRITE PEUT DESCENDRE DANS SA VIGNETTE (23 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ LA VIGNETTE SAIT DESCENDRE SON SPRITE (23 déc. 2026, demande de l'auteur, mesurée sur une capture de la fenêtre
+## d'un duel : « on peut baisser les herocard qui affichent l'animation du sprite de 24px »).
+##
+## ⚠️⚠️ CE QUI EST VERROUILLÉ ICI, C'EST LA NATURE DE LA VALEUR : elle se compte en PIXELS D'ÉCRAN et se pose APRÈS le
+## grossissement — donc elle vaut exactement ce que l'auteur a mesuré sur sa capture. Une descente multipliée par
+## l'échelle du duel (×2,5) vaudrait 60 px d'image pour 24 px demandés, et le réglage ne voudrait plus rien dire.
+##
+## ⚠️ L'ESSAI NE RECOPIE AUCUNE VALEUR DU JEU : il lit `GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL` là où elle vit
+## et vérifie que c'est bien elle qui décide — la règle du projet pour tout ce qui est « amené à évoluer ».
+func test_la_vignette_descend_son_image_sur_commande() -> void:
+	var nom := "La vignette sait descendre son sprite, et zéro le remet exactement en place"
+	_debut(nom)
+
+	var carte: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	add_child(carte)
+
+	var heros := _creature("Chaz")
+	heros.icon = _image(Color.BLUE)
+	heros.sprite = _image(Color.RED)
+	heros.animations = _une_serie([&"idle", &"attack"])
+	carte.actualiser(heros, 1, true)
+	# ⚠️ DANS L'ÉTAT OÙ LE DUEL LA MET : le grossissement d'abord, comme le fait `PopupDuCoup.ouvrir`. C'est là que la
+	# descente doit se compter en pixels d'écran, et non en pixels d'image.
+	carte.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var image := carte.find_child("ImagePerso", true, false) as Node2D
+	_verifier(image != null, "La vignette a son image")
+	if image == null:
+		carte.queue_free()
+		_fin(nom)
+		return
+	var pose := image.position
+	var echelle := image.scale
+
+	var descente: float = GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL
+	carte.descendre_l_image(descente)
+	_verifier(
+		is_equal_approx(image.position.y, pose.y + descente),
+		"⭐⭐ La descente descend l'image d'exactement la valeur demandée (%.1f px d'écran)" % descente
+	)
+	_verifier(is_equal_approx(image.position.x, pose.x), "…sans la décaler d'un pixel sur le côté")
+	_verifier(
+		image.scale.is_equal_approx(echelle),
+		"⭐⭐ …et sans toucher à sa taille : elle se pose après le grossissement, comme le décalage horizontal"
+	)
+
+	# ⭐⭐⭐ ET ELLE SURVIT À UNE RECRÉATION DE L'IMAGE — c'est le vrai piège d'un réglage posé sur le nœud au lieu d'être
+	# RETENU par la vignette : `_accorder_l_image` remplace le nœud dès que la fiche change de nature (une série
+	# disparaît, un portrait arrive), et une descente écrite à la main serait perdue sans rien dire.
+	carte.actualiser(heros, 1, false)
+	await get_tree().process_frame
+	var image_reposee := carte.find_child("ImagePerso", true, false) as Node2D
+	_verifier(image_reposee != null and image_reposee != image, "…et la vignette a bien recréé son image")
+	if image_reposee == null:
+		carte.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ MESURÉE CONTRE ZÉRO DANS LE MÊME ÉTAT DE MISE EN PAGE : c'est le seul moyen de l'isoler sans recopier la
+	# formule de placement de la vignette.
+	var pose_avec := image_reposee.position
+	carte.descendre_l_image(0.0)
+	var pose_sans := image_reposee.position
+	_verifier(
+		is_equal_approx(pose_avec.y - pose_sans.y, descente),
+		"⭐⭐ …et la descente RETENUE se repose sur cette nouvelle image : elle survit à la recréation"
+	)
+	_verifier(is_equal_approx(pose_avec.x, pose_sans.x), "…sans la décaler d'un pixel sur le côté")
+	# ⭐ ZÉRO REMET TOUT OÙ C'ÉTAIT, ET C'EST LA VALEUR DE TOUS LES AUTRES ÉCRANS : bandeau du donjon, taverne, combat.
+	# La redemander la redescend donc EXACTEMENT au même endroit, sans dérive d'un essai à l'autre.
+	carte.descendre_l_image(descente)
+	_verifier(
+		image_reposee.position.is_equal_approx(pose_avec),
+		"⭐ …et zéro la remettait exactement où elle était"
+	)
 
 	carte.queue_free()
 	await get_tree().process_frame

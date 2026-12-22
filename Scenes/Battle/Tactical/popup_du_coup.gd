@@ -45,6 +45,11 @@ signal le_coup_touche
 const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 
 @onready var fond: TextureRect = find_child("Fond", true, false)
+## ⭐⭐⭐⭐⭐ LE CADRE DE LA FENÊTRE, ET IL COUPE CE QUI DÉPASSE (23 déc. 2026, voir `calage_du_fond`) : le fond du décor est
+## plus haut que la fenêtre, exprès — c'est ce qui montre son sol ENTIER (la bande grise où les deux cartes
+## d'informations doivent rentrer). ⚠️ `clip_contents` est réglé dans la scène, et c'est la moitié du réglage : sans lui,
+## le décor déborderait par-dessus le reste de l'écran.
+@onready var cadre: Panel = find_child("Cadre", true, false)
 @onready var vignette_attaquant: CarteDeCombat = find_child("VignetteAttaquant", true, false)
 @onready var vignette_defenseur: CarteDeCombat = find_child("VignetteDefenseur", true, false)
 @onready var lignes_attaquant: VBoxContainer = find_child("LignesAttaquant", true, false)
@@ -161,7 +166,7 @@ const TAILLE_DE_LA_VALEUR_DE_RESERVE := 20
 ## corps ; la mettre à zéro remet le duel aux extrémités, exactement comme il était avant.
 ## ⚠️⚠️ ELLE A ÉTÉ RAPPROCHÉE UNE SECONDE FOIS (22 déc. 2026, capture de l'auteur à l'appui : « tu peux encore les
 ## rapprocher ») — ils se tenaient encore aux deux bords. C'est toujours un réglage, pas un calcul : à tourner à l'œil.
-const RESSERREMENT_DU_CORPS_A_CORPS: float = 170.0
+const RESSERREMENT_DU_CORPS_A_CORPS: float = 190.0
 
 ## ⭐ LA PORTÉE QUI SÉPARE LES DEUX FAÇONS DE SE BATTRE, telle que l'auteur l'a dite : « corps à corps (range = 1/2) »,
 ## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu
@@ -220,6 +225,7 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		pv_du_defenseur_avant_la_touche: int = -1) -> void:
 	if fond != null:
 		fond.texture = image
+		_caler_le_fond()
 	_defenseur = defenseur
 	_pv_avant_la_touche = pv_du_defenseur_avant_la_touche
 	# ⚠️ UN COUP = UN INSTANT : celui du coup d'avant ne vaut plus rien (voir `_instant_du_coup`, que `jouer_les_gestes`
@@ -259,6 +265,17 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		vignette_attaquant.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
 	if vignette_defenseur != null:
 		vignette_defenseur.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+	# ⭐⭐⭐ ET ON LES DESCEND DANS LEUR VIGNETTE (23 déc. 2026, demande de l'auteur, mesurée sur une capture de cette
+	# fenêtre : « on peut baisser les herocard qui affichent l'animation du sprite de 24px »). ⚠️⚠️ C'EST LE SPRITE QUI
+	# DESCEND, PAS LA VIGNETTE : la vignette garde sa place dans sa colonne (et la vignette ne montre de toute façon que
+	# son image ici, voir `cacher_les_infos`), donc les nombres de la bande du bas ne bougent pas. La valeur vit avec les
+	# autres réglages de cette fenêtre (`GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL`), et elle se pose APRÈS le
+	# grossissement, en pixels d'écran — comme le resserrement des armes de corps à corps.
+	# ⚠️ À CHAQUE OUVERTURE, comme l'échelle et la cadence : la vignette est réutilisée d'un duel à l'autre.
+	if vignette_attaquant != null:
+		vignette_attaquant.descendre_l_image(GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL)
+	if vignette_defenseur != null:
+		vignette_defenseur.descendre_l_image(GameConstants.DESCENTE_DES_SPRITES_DANS_LE_DUEL)
 	# ⭐⭐⭐ ET ON RÈGLE LEUR CADENCE (22 déc. 2026, retour de l'auteur : « en combat les animations sont très rapides, il
 	# faut qu'on les ralentisse un peu »). ⚠️⚠️ ELLE VAUT POUR LES DEUX, À CHAQUE OUVERTURE : la vignette est réutilisée
 	# d'un duel à l'autre et ne garde rien de ce que personne ne lui redemande (voir
@@ -271,13 +288,78 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 	visible = true
 
 
+## ⭐⭐⭐⭐⭐ LE FOND DU DÉCOR EST CALÉ SUR LE BAS DE LA FENÊTRE (23 déc. 2026, demande de l'auteur sur une capture de cette
+## fenêtre : « tu arriverais à faire en sorte que les infocards rentrent dans la bande grise du fond de combat où c'est
+## trop limite avec les infos affichées ? »).
+##
+## ⚠️⚠️ POURQUOI ELLE EXISTE — L'HISTORIQUE, MESURÉ LE 23 DÉC. 2026 SUR UNE FENÊTRE DE 880×470 : les décors de combat FE
+## font 240×160 (voir `GameConstants.FORMAT_DES_DECORS_DE_COMBAT`), donc COUVRIR une fenêtre d'un AUTRE rapport oblige à en
+## couper une bande. Répartie en haut ET en bas (le mode réglé dans la scène, `KEEP_ASPECT_COVERED`), cette coupe ramenait
+## le sol du décor — la bande grise où les deux cartes d'informations doivent rentrer — à 132 px, quand les cartes en font
+## 173 : elles dépassaient de 45 px AU-DESSUS du sol.
+##
+## ⭐⭐⭐⭐⭐ DEPUIS, LA FENÊTRE A EXACTEMENT LE RAPPORT DU DÉCOR : elle fait **840×560**, soit 3,5 fois le format des décors
+## (question de l'auteur : « s'ils font 240x160 pourquoi ne pas utiliser une fenêtre à x2 précisément plutôt que x1.87 ? »,
+## puis son choix : « fais le B »). Plus rien n'est coupé du décor, et LE DÉCALAGE CALCULÉ ICI VAUT DONC ZÉRO — c'est le
+## résultat attendu, pas une panne. La règle reste en place comme GARDE-FOU : pour un décor qui n'aurait pas ce format (une
+## mission qui apporte le sien), pour une fenêtre retouchée, et parce qu'elle dit en une ligne pourquoi le rapport compte.
+##
+## ⚠️⚠️ ELLE NE TOUCHE NI AUX CARTES NI À CE QU'ELLES DISENT, ET C'EST TOUT SON INTÉRÊT : quand elle s'applique, elle
+## demande au décor de montrer son BAS au lieu de son milieu — la coupe ne se fait plus des deux côtés mais AU-DESSUS de la
+## fenêtre, et c'est `Cadre.clip_contents` qui arrête ce qui dépasse. Le sol est alors ENTIER (mesuré : 584..775, soit
+## 191 px pour des cartes de 173, qui rentrent dedans avec 14 px de marge).
+##
+## ⚠️ LA RÈGLE EST UN CALCUL, PAS UN CHIFFRE RECOPIÉ : on lit l'échelle qui fait couvrir la fenêtre par cette image-là, et
+## on laisse dépasser au-dessus tout ce que cette échelle demande en plus de la hauteur de la fenêtre. Une fenêtre d'un
+## autre format, ou un décor d'une autre taille, tombent donc juste tout seuls.
+##
+## ⚠️ ON MESURE SUR LE CADRE, JAMAIS SUR LE NŒUD DU FOND : celui-ci porte déjà le décalage, et la règle se prendrait les
+## pieds dedans au second appel (mesuré : le second passage remettait le décalage à zéro).
+static func calage_du_fond(fenetre: Rect2, image: Texture2D) -> float:
+	if image == null:
+		return 0.0
+	var sienne := image.get_size()
+	if sienne.x <= 0.0 or sienne.y <= 0.0 or fenetre.size.x <= 0.0 or fenetre.size.y <= 0.0:
+		return 0.0
+	var echelle := maxf(fenetre.size.x / sienne.x, fenetre.size.y / sienne.y)
+	# ⚠️ UN DÉCOR QUI COUVRE DÉJÀ LA FENÊTRE PAR SA HAUTEUR N'EST PAS TOUCHÉ : le décalage est nul, et il se centre comme
+	# avant (c'est le cas d'une image très large et courte).
+	return -maxf(0.0, sienne.y * echelle - fenetre.size.y)
+
+
+## POSER LE CALAGE SUR LE FOND (voir `calage_du_fond`, qui dit tout) : le seul endroit où le décalage s'écrit.
+func _caler_le_fond() -> void:
+	if fond == null or cadre == null:
+		return
+	fond.offset_top = calage_du_fond(cadre.get_rect(), fond.texture)
+
+
 ## REFERMER : elle se cache et le dit. ⚠️ ELLE NE SE LIBÈRE PAS ELLE-MÊME — c'est l'écran qui la garde et qui décide
 ## s'il la réutilise au coup suivant (ce qu'il fera : une fenêtre par coup, c'est une fenêtre de trop).
 func fermer() -> void:
 	if not visible:
 		return
+	# ⭐⭐⭐ LA LIGNE DU COUP PART AVEC LA FENÊTRE (22 déc. 2026, retour de l'auteur : « quand la fenêtre popup d'animation
+	# présente un nouveau duel, la ligne de journal l'ancien est encore affichée, il faudrait l'effacer au clic du joueur
+	# qui ferme la fenêtre en attendant sa réouverture au duel suivant »).
+	# ⚠️⚠️ LA FENÊTRE EST RÉUTILISÉE d'un duel à l'autre — c'est l'écran qui la garde (voir juste au-dessus) : sans cet
+	# effacement, le verdict du coup d'avant reste à l'écran dès que la suivante s'ouvre, et jusqu'à ce que l'impact
+	# écrive le sien — c'est-à-dire pendant toute l'approche du nouveau coup, alors que rien ne s'est encore passé.
+	_oublier_le_verdict()
 	visible = false
 	ferme.emit()
+
+
+## ⭐⭐⭐ EFFACER LA LIGNE DU COUP (voir `fermer`) : la place reste prête, elle est simplement VIDE — c'est son état tant
+## que l'écran n'a rien à dire (voir `montrer_le_resultat`).
+##
+## ⚠️ LA CHAÎNE GARDÉE PART AVEC LE TEXTE : c'est elle qui attend l'instant du coup, et la garder ferait réapparaître
+## l'ancienne ligne si un appelant oubliait d'en poser une nouvelle. La couleur aussi, pour la même raison.
+func _oublier_le_verdict() -> void:
+	_verdict = ""
+	_couleur_du_verdict = Color(0, 0, 0, 0)
+	if resultat != null:
+		resultat.text = ""
 
 
 ## ⭐⭐⭐ LE RÉSULTAT DU COUP, ÉCRIT ENTRE LES DEUX CARTES (21 déc. 2026, demande de l'auteur : « texte affiché le
