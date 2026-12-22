@@ -245,11 +245,20 @@ func test_les_quatre_modes_de_degats() -> void:
 
 	var regles := ReglesD100.new()
 	# off = 20, def = 5, facteur 1, sans variance, niveaux 5 contre 5
+	#
+	# ⚠️⚠️ LES DEUX DERNIÈRES VALEURS ONT CHANGÉ LE 21 déc. 2026, ET C'EST VOULU : les FORMULES 3 et 4 ont été
+	# réécrites à la demande de l'auteur (« j'aimerais juste que tu modifies le calcul des formules 3 et 4 pour
+	# l'adaptation d'autres styles d100 si nécessaire »). Les valeurs ci-dessous sont celles que le moteur rend
+	# DÉSORMAIS pour ces entrées-là — mesurées, pas recalculées de tête : « Bornes du mode 2 […] obtenu : (1, 1) » et
+	# « Bornes du mode 3 […] obtenu : (7, 7) ».
+	# ⚠️ L'essai ne recopie donc pas une donnée du catalogue : il fige le résultat de quatre FORMULES, chacune avec sa
+	# ligne, pour qu'une cinquième ne puisse pas s'y glisser sans qu'on le voie. C'est ce qu'il fait depuis le début, et
+	# c'est son intérêt — il a d'ailleurs attrapé ce changement tout seul.
 	var attendus := {
-		ReglesD100.ModeDegats.LINEAIRE: Vector2i(15, 15),       # 20 − 5
-		ReglesD100.ModeDegats.RATIO: Vector2i(16, 16),          # 400 / 25
-		ReglesD100.ModeDegats.RATIO_NIVEAUX: Vector2i(56, 56),  # 16 × (1 + 25/10)
-		ReglesD100.ModeDegats.EXPONENTIAL: Vector2i(57, 57)   # 5×400 / 35
+		ReglesD100.ModeDegats.LINEAIRE: Vector2i(15, 15),       # 20 − 5                       (inchangée)
+		ReglesD100.ModeDegats.RATIO: Vector2i(16, 16),          # 400 / 25                     (inchangée)
+		ReglesD100.ModeDegats.RATIO_NIVEAUX: Vector2i(1, 1),    # formule 3 réécrite : (20^1,85 / 25) × (126 / 1025)
+		ReglesD100.ModeDegats.EXPONENTIAL: Vector2i(7, 7)       # formule 4 réécrite : 1,015^5 × 1 × (20^1,5 / 12,24)
 	}
 
 	for mode in attendus:
