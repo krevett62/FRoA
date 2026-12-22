@@ -42,6 +42,45 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de la taille d'un effet dans cet écran.
 const ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE: float = 3.0
 
+## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE LA FENÊTRE D'UN COUP (22 déc. 2026, demande de l'auteur : « c'est sûr que
+## maintenant c'est très petit, peut-on mettre une proportion x2.5 (comme on a fait pour les vfx dans les autres modes
+## entre x2/x3 en fonction) »).
+##
+## ⚠️⚠️ ELLE EXISTE PARCE QUE CETTE FENÊTRE N'A PAS DE CASES : le plateau grossit ses effets par la taille d'une case
+## (`ECHELLE_DES_EFFETS`, qui vaut 2) et le corridor par `ECHELLE_DES_ANIMATIONS_EN_CLASSIQUE` (3) — mais les vignettes
+## du duel, elles, ramènent simplement l'image à la place dont elles disposent. Or une PLANCHE DE COMBAT DU DÉPÔT FE
+## emplit tout son canevas (126×101 chez le Warrior) : le combattant n'y fait plus que 64 px de haut, deux fois moins
+## que sous une planche serrée à sa silhouette. Le grossissement rattrape cet écart SANS toucher au cadrage, qui est ce
+## qui garantit qu'un personnage ne change ni de taille ni de place d'un geste à l'autre.
+##
+## ⚠️ C'EST UN MULTIPLICATEUR, PAS UN RECADRAGE : l'image est d'abord ajustée à sa place, puis multipliée. Ce qui
+## dépasse sort de la vignette et se dessine par-dessus le cadre — c'est ce qu'un duel montre, et c'est voulu.
+##
+## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur taille dans cette fenêtre
+## (voir `PopupDuCoup.ouvrir`, qui le passe aux deux vignettes).
+const ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL: float = 2.5
+
+## ⭐⭐⭐ LA VITESSE DES ANIMATIONS DE LA FENÊTRE D'UN COUP (22 déc. 2026, retour de l'auteur : « en combat les
+## animations sont très rapides, il faut qu'on les ralentisse un peu »).
+##
+## ⚠️⚠️ LES DURÉES DES PLANCHES FE VIENNENT DU `.txt` DE LA SOURCE (un tick = 1/60 s), et jouées telles quelles elles
+## donnent la cadence d'origine d'un jeu de Game Boy Advance : un coup d'arme dure 0,95 s et une ESQUIVE 0,13 s (huit
+## images, à peine le temps de la voir). C'est la bonne vitesse pour la console, pas pour une fenêtre de duel qu'on
+## regarde en grand.
+##
+## ⭐⭐ ELLE VAUT CELLE DES EFFETS DES DEUX AUTRES ÉCRANS (0,65, voir plus bas) : un duel se regarde donc à la cadence
+## que l'auteur a déjà choisie pour le reste du jeu — c'est le même œil qui les juge.
+##
+## ⚠️ C'EST UNE ÉCHELLE DE VITESSE, PAS UN RALENTI : 1 vaut la cadence de la planche, moins vaut plus lent. Le ralenti
+## d'un mort S'AJOUTE à elle (voir `PopupDuCoup.RALENTI_DE_LA_MORT`).
+##
+## ⚠️ ELLE NE TOUCHE QUE CETTE FENÊTRE : le plateau et le couloir gardent la leur, et les leurs ne concernent que les
+## effets et les projectiles (voir `VITESSE_DES_ANIMATIONS_EN_TACTIQUE` / `EN_CLASSIQUE`, qui disent pourquoi).
+##
+## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence dans cette fenêtre
+## (voir `PopupDuCoup.ouvrir`, qui la passe aux deux vignettes).
+const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.65
+
 ## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (16 déc. 2026, demande de l'auteur : « j'aimerais en mode
 ## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts »).
 ##

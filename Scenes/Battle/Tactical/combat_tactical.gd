@@ -263,6 +263,16 @@ var etiquettes: Dictionary = {}
 ## décide si un clip PASSAGER doit retomber au repos quand il se termine (voir `_sur_animation_terminee`). Une
 ## créature sans série n'y figure pas — elle est dessinée par un `Sprite2D`, qui ne sait pas animer.
 var etats_animes: Dictionary = {}
+## ⭐⭐⭐ LE SENS DE LA DERNIÈRE ACTION DE CHAQUE CRÉATURE (22 déc. 2026, demande de l'auteur : « nos sprites devraient
+## avoir 3 idle orientés sur la map afin de diriger leur regard dans le sens de leur dernière action (sinon tout le
+## monde regarde dans la même direction, ennemis inclus) »).
+##
+## ⚠️⚠️ SANS CE CARNET, TOUT LE MONDE REGARDE DU MÊME CÔTÉ : la MARCHE et l'ATTAQUE demandent bien leur direction
+## (`_animer(…, &"walk", …)`), mais le RETOUR AU REPOS ne la demande pas — et une créature qui retombe au repos sans
+## direction prend le même clip que toutes les autres. C'est ce carnet qui s'en souvient (voir `_animer`).
+## ⚠️ `Direction.AUCUNE` n'y est JAMAIS écrit : demander un état sans direction ne dit rien du regard, ça ne l'efface
+## pas. Et un combat neuf repart d'un carnet vide — au premier geste, chacun se tourne.
+var directions_animees: Dictionary = {}
 ## LA CRÉATURE DONT L'IMAGE EST EN TRAIN DE MARCHER (voir `_deplacer_l_image`) : c'est elle qu'on remet au repos à
 ## la fin du trajet — les autres n'ont pas bougé et n'ont rien à y faire.
 var _creature_en_mouvement: FicheEntite = null
@@ -1663,7 +1673,17 @@ func _animer(
 	if not sprites.has(combattant) or not (sprites[combattant] is AnimatedSprite2D):
 		return
 	var anime := sprites[combattant] as AnimatedSprite2D
-	var changee := AnimationsDeCreature.jouer_sur(anime, etat, null, direction)
+	# ⭐⭐⭐ LE SENS DE LA DERNIÈRE ACTION SE RETIENT ICI (22 déc. 2026, voir `directions_animees`) : cette porte est la
+	# SEULE par laquelle une créature du plateau se tourne (la marche, l'attaque), et donc le seul endroit où le noter.
+	var sens := direction
+	if sens != AnimationsDeCreature.Direction.AUCUNE:
+		directions_animees[combattant] = sens
+	elif etat == AnimationsDeCreature.REPOS:
+		# ⚠️⚠️ ET LE REPOS SE DEMANDE AVEC CE SENS-LÀ : la marche finie et le geste achevé, la créature retombe au repos
+		# sans qu'on lui redise où elle regarde (voir `_sur_animation_terminee`, `_on_mouvement_termine`) — c'est donc à
+		# cette porte de s'en souvenir, sinon elle reprendrait la pose de tout le monde.
+		sens = directions_animees.get(combattant, AnimationsDeCreature.Direction.AUCUNE)
+	var changee := AnimationsDeCreature.jouer_sur(anime, etat, null, sens)
 	etats_animes[combattant] = etat
 	if changee:
 		_ajuster_l_echelle(combattant)
@@ -3953,6 +3973,8 @@ func _effacer_le_corps(monstre: FicheEntite) -> void:
 			etiquette.get_parent().remove_child(etiquette)
 		etiquette.queue_free()
 	etats_animes.erase(monstre)
+	# ⚠️ET SON SENS AVEC (22 déc. 2026) : le carnet ne garde pas la mémoire d'une créature qui a quitté le plateau.
+	directions_animees.erase(monstre)
 
 
 ## LE TOUR D'UN MONSTRE : ⭐⭐⭐ IL JOUE COMME UN HÉROS (16 déc. 2026, demande de l'auteur : « l'ia des ennemis
@@ -5023,7 +5045,8 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
 	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
 	# c'est elle qui dit qui tombe (`coup["tombe"]`), et un coup refusé ne joue rien du tout.
-	_animer(attaquant, &"attack")
+	_animer(attaquant, &"attack", AnimationsDeCreature.direction_du_pas(
+		plateau.origine_de(attaquant), plateau.origine_de(defenseur)))
 	_animer(defenseur, &"die" if bool(coup["tombe"]) else &"hurt")
 
 	# ⭐⭐⭐ LE COUP SE VOIT AVANT DE SE LIRE (16 déc. 2026, demande de l'auteur : « j'ai branché une animation sur
@@ -5068,8 +5091,9 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	#   1. la CARTE a déjà joué — le trajet (`mouvement_en_cours`, attendu en haut de cette fonction), le geste
 	#      d'attaque, la touche encaissée et l'effet du coup, juste au-dessus ;
 	#   2. la FENÊTRE se pose alors et montre ce que le combat a jugé (l'esquive d'en face et l'arme tenue compris,
-	#      calculés sur l'état d'AVANT le coup) ; le joueur la lit et clique ;
-	#   3. le duel se joue — l'attaquant son attaque, le défenseur sa RÉACTION (voir `jouer_les_gestes`) ;
+	#      calculés sur l'état d'AVANT le coup), ET LE DUEL SE JOUE DANS LA FOULÉE — l'attaquant son attaque, le
+	#      défenseur sa réaction (voir `jouer_les_gestes`) : c'est l'animation que le joueur regarde ;
+	#   3. le joueur lit, clique, et le tour reprend ;
 	#   4. et le JOURNAL raconte enfin, plus bas : c'est ce qui donnait à l'auteur l'impression que tout arrivait trop
 	#      tôt, la ligne partant avant qu'on ait rien vu.
 	#
@@ -5083,13 +5107,24 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		# cette fonction, et l'auteur l'a dit ainsi — « le résultat est déjà connu lorsqu'on joue la fenêtre
 		# d'animation vu que c'est le plateau qui résout le combat en arrière ». Elle n'a donc rien à attendre.
 		_fenetre_du_coup.montrer_le_resultat(ligne)
+		# ⭐⭐⭐⭐⭐ LE DUEL SE JOUE FENÊTRE OUVERTE (22 déc. 2026, défaut signalé par l'auteur : « je n'ai aucune
+		# animation dans la popup — la popup donne juste les personnages en idle »).
+		#
+		# ⚠️⚠️ LES DEUX GESTES ÉTAIENT JOUÉS APRÈS `await ferme`, DONC APRÈS LE CLIC : la fenêtre se refermait
+		# d'abord, et l'animation se déroulait ensuite devant personne — invisible, exactement comme un geste joué
+		# hors de l'écran. Le défaut ne se voyait QUE sur les coups des SIENS, puisque c'est le seul cas où l'on
+		# attend le clic : un monstre ne l'attend pas, et son duel se montrait donc très bien.
+		#
+		# ⚠️⚠️ SA PLACE N'EST PAS UN DÉTAIL, ET ELLE EST MESURÉE : il reste AVANT l'attente du clic, donc dans la
+		# même foulée que l'ouverture — c'est ce que la vue de mise au point (`Tests/vue_popup_du_coup`) reproduit,
+		# et c'est ce qui garde `_frapper` synchrone jusqu'à cette attente (les essais frappent sans fenêtre et
+		# lisent le journal juste après l'appel).
+		#
+		# ⚠️ Le verdict est passé EN ENTIER (`tombe` compris) : c'est le seul instant où la fenêtre sait ce qui
+		# vient d'être jugé, et le repli sur `idle` n'est pas écrit ici — il vit dans `AnimationsDeCreature`.
+		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]), bool(coup["tombe"]))
 		if _est_du_cote_des_heros(attaquant):
 			await _fenetre_du_coup.ferme
-		# ⭐⭐⭐ LES DEUX GESTES DU DUEL (22 déc. 2026) : l'attaquant joue SON attaque, et le défenseur sa RÉACTION —
-		# `die` s'il vient de tomber, `dodge` si le coup a raté, `hurt` s'il encaisse. ⚠️ Le verdict est passé EN
-		# ENTIER (`tombe` compris) : c'est le seul instant où la fenêtre sait ce qui vient d'être jugé, et le repli
-		# sur `idle` n'est pas écrit ici — il vit dans `AnimationsDeCreature`.
-		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]), bool(coup["tombe"]))
 
 	# ⭐⭐⭐ LA LIGNE DU COUP VA AU JOURNAL (voir plus haut, où elle est composée) : le DÉ, les étiquettes du système, le
 	# bilan coloré et la marque « (mort) » s'écrivent exactement comme dans le combat classique, et c'est ce qui donne au

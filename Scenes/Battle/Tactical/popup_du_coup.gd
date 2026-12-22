@@ -42,6 +42,13 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 ## — la même chaîne, avec son dé et ses couleurs. Un simple `Label` aurait affiché les balises en clair.
 @onready var resultat: RichTextLabel = find_child("Resultat", true, false)
 
+## ⭐⭐⭐ LE FLASH DU COUP (22 déc. 2026, voir `_flasher`) : un `ColorRect` blanc translucide posé sur TOUT l'écran, le
+## temps d'un éclair.
+## ⚠️⚠️ IL EST CRÉÉ À LA PREMIÈRE UTILISATION, PAS DANS LA SCÈNE : il ne sert qu'à cette fenêtre, une scène qui le
+## porterait le montrerait à l'éditeur, et il est ainsi le DERNIER enfant de la fenêtre — donc dessiné par-dessus tout
+## ce qu'elle montre.
+var _flash: ColorRect = null
+
 ## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste.
 ##
 ## ⚠️⚠️ ELLE NE LE DIT PLUS (22 déc. 2026, demande de l'auteur : « enlever le clic pour continuer dans le texte de la
@@ -64,6 +71,17 @@ const MOT_DE_DEGATS := "Dégâts"
 const COULEUR_D_UN_CHIFFRE := Color(0.94, 0.95, 1.0)
 const COULEUR_DE_L_ARME := Color(0.74, 0.76, 0.84)
 
+## ⭐⭐⭐ LES TROIS IMAGES D'UNE RÉSERVE (22 déc. 2026) : ce sont EXACTEMENT celles de la vignette du jeu (voir
+## `herobattlecard.tscn`) — une barre de vie se dessine partout avec ces images-là, et c'est ce qui fait qu'une réserve
+## lue dans la fenêtre d'un duel ressemble à celle du bandeau du donjon.
+const TEXTURE_DE_FOND_DE_BARRE := preload("res://Assets/Textures/Bars/empty.png")
+const TEXTURE_DE_VIE := preload("res://Assets/Textures/Bars/health.png")
+const TEXTURE_DE_MAGIE := preload("res://Assets/Textures/Bars/magic.png")
+## ⚠️ LA VALEUR SE LIT EN NOIR PAR-DESSUS LA BARRE (le réglage de la vignette) : c'est la seule couleur qui se lise
+## aussi bien sur le vert de la vie que sur le bleu de la magie.
+const COULEUR_DE_LA_VALEUR_DE_RESERVE := Color(0, 0, 0, 1)
+const TAILLE_DE_LA_VALEUR_DE_RESERVE := 20
+
 
 ## ⭐⭐⭐ COMBIEN LES DEUX COMBATTANTS SE RAPPROCHENT DU CENTRE QUAND LE COUP SE PORTE DE PRÈS (22 déc. 2026, demande de
 ## l'auteur : « resserrer les deux personnages vers le centre du popup quand ce sont des armes de corps à corps
@@ -80,6 +98,30 @@ const RESSERREMENT_DU_CORPS_A_CORPS: float = 200.0
 ## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu
 ## (`FicheItem.portee`, « 1 = Mêlée, >1 = Distance »).
 const PORTEE_DU_CORPS_A_CORPS: int = 2
+
+## ⭐⭐⭐ LE FLASH D'UN COUP (22 déc. 2026, demande de l'auteur : « sur un hurt on rajoutera un léger flash de l'écran
+## (léger) et sur un die, ralentir animation + flash »).
+##
+## ⚠️⚠️ IL SERT PARCE QU'UNE PLANCHE DE COMBAT NE CONTIENT AUCUNE IMAGE DE COUP SUBI : les codes `C04` et `C15` des
+## dossiers FE sont des ordres au MOTEUR, et un défenseur qui encaisse garde donc sa pose de repos (voir
+## `AnimationsDeCreature.ETATS_DE_REACTION`, qui ne joue rien plutôt qu'un faux geste). Le flash est alors TOUT ce que
+## le joueur peut voir de l'impact — d'où sa raison d'être, et sa discrétion.
+##
+## ⚠️ C'EST UN RÉGLAGE, PAS UN CALCUL : un blanc très transparent, qui éclaire l'écran d'un coup sans le voiler. Le
+## monter donne un coup de tonnerre, le baisser un simple clignement d'œil.
+const FLASH_DU_COUP := Color(1.0, 1.0, 1.0, 0.18)
+## Le temps que ce flash met à s'éteindre : à peine plus qu'un clignement, pour qu'il souligne le coup sans le cacher.
+const DUREE_DU_FLASH: float = 0.22
+## ⭐⭐⭐ CE QUE VAUT LE RALENTI D'UN MORT (22 déc. 2026, « sur un die, ralentir animation »).
+##
+## ⚠️⚠️ C'EST UN FACTEUR, PAS UNE VITESSE : il s'applique PAR-DESSUS la cadence du duel (voir
+## `GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL`) — un mort tombe donc encore plus lentement qu'un coup normal,
+## et régler l'une ne casse pas l'autre.
+##
+## ⚠️ SANS CLIP DE MORT, IL NE SE VOIT PAS (voir `AnimationsDeCreature.ETATS_DE_REACTION`) : il n'y a rien à ralentir
+## dans une planche qui ne sait pas tomber. Il porte donc sur ce que la créature JOUE — une planche qui a son `die` le
+## montre au ralenti, et c'est la seule chose que cette constante puisse promettre.
+const RALENTI_DE_LA_MORT: float = 0.45
 
 
 func _ready() -> void:
@@ -124,6 +166,26 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		vignette_attaquant.decaler_l_image(ecart)
 	if vignette_defenseur != null:
 		vignette_defenseur.decaler_l_image(-ecart)
+	# ⭐⭐⭐ ET ON LES GROSSIT (22 déc. 2026, demande de l'auteur : « c'est sûr que maintenant c'est très petit, peut-on
+	# mettre une proportion x2.5 »). ⚠️⚠️ LA TAILLE NE DÉPEND PAS DE LA DISTANCE : c'est la taille D'UN DUEL, et elle
+	# vaut aussi bien pour les deux corps rapprochés que pour le tireur et sa cible aux deux bouts de la fenêtre —
+	# seule la MISE EN PLACE change (voir juste au-dessus). La valeur vit avec les autres échelles du jeu
+	# (`GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`), c'est-à-dire là où l'auteur règle ces choses-là.
+	# ⚠️ Elle se pose à CHAQUE ouverture : la vignette est réutilisée d'un coup à l'autre, et elle ne garde rien de ce
+	# que personne ne lui redemande.
+	if vignette_attaquant != null:
+		vignette_attaquant.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+	if vignette_defenseur != null:
+		vignette_defenseur.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+	# ⭐⭐⭐ ET ON RÈGLE LEUR CADENCE (22 déc. 2026, retour de l'auteur : « en combat les animations sont très rapides, il
+	# faut qu'on les ralentisse un peu »). ⚠️⚠️ ELLE VAUT POUR LES DEUX, À CHAQUE OUVERTURE : la vignette est réutilisée
+	# d'un duel à l'autre et ne garde rien de ce que personne ne lui redemande (voir
+	# `HeroBattleCard.regler_la_vitesse_de_l_image`, qui repart de la vitesse d'origine avant d'appliquer celle-ci).
+	# ⚠️ C'est le RALENTI D'UN MORT qui s'y ajoutera, coup par coup — pas l'inverse (voir `jouer_les_gestes`).
+	if vignette_attaquant != null:
+		vignette_attaquant.regler_la_vitesse_de_l_image(GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL)
+	if vignette_defenseur != null:
+		vignette_defenseur.regler_la_vitesse_de_l_image(GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL)
 	visible = true
 
 
@@ -188,21 +250,62 @@ func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
 	if vignette_defenseur == null:
 		return
 	if tombe:
+		# ⭐⭐⭐ ET IL TOMBE AU RALENTI (22 déc. 2026, demande de l'auteur : « sur un die, ralentir animation + flash »).
+		# ⚠️⚠️ LE RALENTI SE POSE AVANT LE GESTE, ET C'EST TOUT L'INTÉRÊT : il doit valoir sur le clip que la règle va
+		# choisir (`die`, ou rien si la planche ne sait pas mourir) — posé après, il ne s'appliquerait qu'au suivant.
+		# ⚠️ ET IL S'AJOUTE À LA CADENCE DU DUEL, il ne la remplace pas : un mort tombe plus lentement qu'un coup normal.
+		vignette_defenseur.regler_la_vitesse_de_l_image(
+			GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL * RALENTI_DE_LA_MORT
+		)
 		vignette_defenseur.jouer_le_geste(&"die")
+		_flasher()
 	elif touche:
 		vignette_defenseur.jouer_le_geste(&"hurt")
+		_flasher()
 	else:
 		vignette_defenseur.jouer_le_geste(&"dodge")
 
 
-## Un côté : sa vignette (nom, image de combat, barres de PV et de MP) puis ses chiffres.
+## ⭐⭐⭐ LE FLASH DU COUP (22 déc. 2026, demande de l'auteur : « sur un hurt on rajoutera un léger flash de l'écran
+## (léger) et sur un die, ralentir animation + flash »).
 ##
-## ⭐⭐ LA VIGNETTE EST CELLE DU JEU (`HeroBattleCard`), donc les barres, les valeurs et l'image de combat sont
-## EXACTEMENT celles du bandeau et des portraits — il n'y a pas deux façons de montrer une réserve de PV. On lui dit
-## seulement deux choses : `en_combat` (elle montre alors l'image de combat, comme l'écran de combat) et
-## `montrer_le_rang = false` (un duel n'a pas de rang d'initiative).
+## ⚠️⚠️ IL COUVRE TOUTE LA FENÊTRE, QUI COUVRE ELLE-MÊME L'ÉCRAN (la scène la pose en plein cadre, `anchors_preset`
+## 15) : le flash est donc bien celui de l'écran, et pas seulement celui du cadre.
+##
+## ⚠️ IL SE CRÉE ICI, À LA PREMIÈRE FOIS, ET IL RESTE : refaire un nœud à chaque coup serait du travail pour rien —
+## c'est son alpha qu'on relance (voir `FLASH_DU_COUP`).
+##
+## ⚠️⚠️ IL NE PREND PAS LE CLIC (`MOUSE_FILTER_IGNORE`) : c'est le clic qui referme la fenêtre et qui fait avancer le
+## récit, et un flash qui l'avalerait ferait sauter un coup sur deux.
+func _flasher() -> void:
+	if _flash == null:
+		_flash = ColorRect.new()
+		_flash.name = "Flash"
+		_flash.color = FLASH_DU_COUP
+		_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(_flash)
+	_flash.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	var extinction := create_tween()
+	extinction.tween_property(_flash, "modulate:a", 0.0, DUREE_DU_FLASH)
+
+
+## Un côté : sa vignette (l'image de combat, SANS ses informations depuis le 22 déc. 2026) puis SA BANDE — son nom, ses
+## réserves, ses états en cours et ses chiffres.
+##
+## ⭐⭐⭐ LA FENÊTRE NE MONTRE QUE LES SPRITES (22 déc. 2026, demande de l'auteur : « dans cette fenêtre ce serait bien
+## d'avoir uniquement le sprite et d'afficher les infos ailleurs »). ⚠️⚠️ CE N'EST PAS LA VIGNETTE QU'ON JETTE : c'est
+## le seul objet du projet qui sache animer une créature (sa série d'images, sa bascule, son échelle, son geste, sa
+## cadence), et on lui demande simplement de CACHER SON HABILLAGE (`cacher_les_infos`). Les informations vivent donc
+## dans la bande du bas, avec les chiffres.
+##
+## ⚠️ RIEN N'EST RECOPIÉ ICI : le texte d'une réserve et le dessin d'un état en cours se DEMANDENT à la vignette
+## (`texte_des_pv`, `texte_des_mp`, `remplir_les_pastilles`) — deux écritures d'une même réserve finiraient par dire
+## deux choses différentes.
 func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: Dictionary,
 		fiche: FicheEntite, est_un_heros: bool, alignement: int) -> void:
+	var couleur := GameConstants.COULEUR_ETIQUETTE_HEROS if est_un_heros \
+		else GameConstants.COULEUR_ETIQUETTE_ENNEMI
 	if vignette != null and fiche != null:
 		vignette.actualiser(fiche, 0, true, 0, false)
 		vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -210,16 +313,91 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 		# flip_h (ils regardent tous les deux du même côté) »). ⚠️ LA QUESTION N'EST PAS « HÉROS OU ENNEMI », MAIS « DE
 		# QUEL CÔTÉ DE LA FENÊTRE » : c'est l'alignement qui le dit, et l'appelant le passe déjà — l'attaquant à gauche,
 		# le défenseur à droite, quelle que soit leur allégeance. Les deux se font donc face, toujours.
-		vignette.retourner_l_image(alignement == HORIZONTAL_ALIGNMENT_RIGHT)
-		vignette.teinter_le_nom(GameConstants.COULEUR_ETIQUETTE_HEROS if est_un_heros
-			else GameConstants.COULEUR_ETIQUETTE_ENNEMI)
+		#
+		# ⚠️⚠️ MAIS ON NE RETOURNE QUE CE QUI REGARDE DE PROFIL (22 déc. 2026, retour de l'auteur : « de nouveau les
+		# sprites sont inversés »). Une fiche SANS sprite de combat montre son PORTRAIT (`get_sprite_classique` : le
+		# sprite, et le portrait en dernier recours) — et un portrait se donne de FACE, cadré sur le visage : le mettre
+		# en miroir ne le fait pas regarder de l'autre côté, ça le rend simplement à l'envers. Le miroir ne vaut donc
+		# que pour une image de combat, celle qui a un côté où regarder (une série d'animation, ou un sprite).
+		var a_une_image_de_combat := fiche.get_animations_classiques() != null or fiche.sprite != null
+		vignette.retourner_l_image(a_une_image_de_combat and alignement == HORIZONTAL_ALIGNMENT_RIGHT)
+		vignette.teinter_le_nom(couleur)
+		# ⚠️ EN DERNIER, ET C'EST L'ORDRE QUI COMPTE : `actualiser` écrit les informations, on les cache juste après.
+		# Les repères cachés restent comptés pour la place de l'image (voir `HeroBattleCard.cacher_les_infos`) : le
+		# sprite garde donc exactement la taille et la place réglées par l'auteur.
+		vignette.cacher_les_infos()
+	_remplir_la_bande(lignes, vignette, panneau, fiche, couleur, alignement)
+
+
+## LA BANDE D'UN CÔTÉ : son nom, ses deux réserves, ses états en cours, puis ses chiffres.
+##
+## ⚠️ ELLE SE VIDE AVANT DE SE REMPLIR : la fenêtre est RÉUTILISÉE d'un coup à l'autre (voir `_ouvrir_la_fenetre_du_
+## coup`), et une bande qui s'ajouterait à elle-même montrerait le duel précédent sous le nouveau.
+func _remplir_la_bande(lignes: VBoxContainer, vignette: CarteDeCombat, panneau: Dictionary,
+		fiche: FicheEntite, couleur: Color, alignement: int) -> void:
 	if lignes == null:
 		return
 	for enfant in lignes.get_children():
 		lignes.remove_child(enfant)
 		enfant.queue_free()
+	if fiche == null:
+		return
+
+	# 1. LE NOM, dans la couleur de son camp — la même que celle de l'étiquette de la vignette (voir `_remplir_un_cote`).
+	lignes.add_child(_une_ligne(fiche.nom, couleur, alignement))
+	# 2. SES RÉSERVES : la barre de vie, puis celle de magie QUAND la créature en a une (une réserve absente ne
+	# s'écrit pas « 0/0 » : la ligne n'existe pas, sinon un guerrier aurait l'air de manquer de ce qu'il n'a jamais eu).
+	lignes.add_child(_une_reserve(fiche, true))
+	var magie := _une_reserve(fiche, false)
+	magie.visible = fiche.get_mp_max_totale() > 0
+	lignes.add_child(magie)
+	# 3. SES ÉTATS EN COURS, dessinés par la vignette (voir son `remplir_les_pastilles`) — ils se lisaient sur l'image,
+	# ils se lisent maintenant ici, à côté du nom et des réserves qu'ils modifient.
+	var pastilles := HBoxContainer.new()
+	pastilles.name = "Pastilles"
+	pastilles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pastilles.alignment = BoxContainer.ALIGNMENT_BEGIN if alignement == HORIZONTAL_ALIGNMENT_LEFT \
+		else BoxContainer.ALIGNMENT_END
+	lignes.add_child(pastilles)
+	if vignette != null:
+		vignette.remplir_les_pastilles(pastilles, fiche)
+	# 4. SES CHIFFRES, dans l'ordre où on les lit (ce qui touche, ce qui critique, ce que ça fait, avec quoi).
 	for ligne in _les_lignes_de_chiffres(panneau):
 		lignes.add_child(_une_ligne(str(ligne["texte"]), ligne["couleur"] as Color, alignement))
+
+
+## ⭐⭐ UNE BARRE DE RÉSERVE, AVEC SA VALEUR ÉCRITE DESSUS (22 déc. 2026) : la MÊME composition que les deux barres de la
+## vignette — mêmes images, même valeur noire centrée, même arrondi de barre (`nine_patch_stretch`) —, parce que c'est la
+## réserve telle que le jeu la montre partout.
+##
+## ⚠️⚠️ ELLE NE CALCULE RIEN ELLE-MÊME : le TEXTE vient de la règle de la vignette (`CarteDeCombat.texte_des_pv` /
+## `texte_des_mp`), et les valeurs des mêmes lectures qu'elle (le maximum, la réserve courante). Écrire ici « %d/%d »
+## donnerait une deuxième façon de dire une réserve, et c'est celle-là qui oublierait les PV empruntés.
+func _une_reserve(fiche: FicheEntite, est_la_vie: bool) -> TextureProgressBar:
+	var barre := TextureProgressBar.new()
+	barre.name = "ReservePV" if est_la_vie else "ReserveMP"
+	barre.custom_minimum_size = Vector2(0.0, 20.0)
+	barre.size_flags_horizontal = Control.SIZE_FILL
+	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	barre.nine_patch_stretch = true
+	barre.texture_under = TEXTURE_DE_FOND_DE_BARRE
+	barre.texture_progress = TEXTURE_DE_VIE if est_la_vie else TEXTURE_DE_MAGIE
+	# ⚠️ UN MAXIMUM JAMAIS NUL : une barre sans maximum n'a plus de sens à dessiner (même garde que la vignette).
+	barre.max_value = maxf(1.0, fiche.get_pv_max_totale() if est_la_vie else fiche.get_mp_max_totale())
+	barre.value = fiche.pv_actuels if est_la_vie else fiche.mp_actuels
+
+	var valeur := Label.new()
+	valeur.name = "Valeur"
+	valeur.text = CarteDeCombat.texte_des_pv(fiche) if est_la_vie else CarteDeCombat.texte_des_mp(fiche)
+	valeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	valeur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	valeur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	valeur.add_theme_color_override("font_color", COULEUR_DE_LA_VALEUR_DE_RESERVE)
+	valeur.add_theme_font_size_override("font_size", TAILLE_DE_LA_VALEUR_DE_RESERVE)
+	barre.add_child(valeur)
+	return barre
 
 
 ## LES CHIFFRES D'UN CÔTÉ, dans l'ordre où on les lit : ce qui touche, ce qui critique, ce que ça fait, et avec quoi.

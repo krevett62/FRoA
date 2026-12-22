@@ -1170,6 +1170,140 @@ func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
 
 
 ## ==============================================================================
+## 4 ter. LA FENÊTRE NE MONTRE QUE LES SPRITES, SES INFORMATIONS SONT DANS SA BANDE
+## ==============================================================================
+
+## ⭐⭐⭐ (22 déc. 2026, demande de l'auteur : « dans cette fenêtre ce serait bien d'avoir uniquement le sprite et
+## d'afficher les infos ailleurs »).
+##
+## ⚠️⚠️ CE QUI EST REGARDÉ ICI, C'EST LA SÉPARATION : la vignette ne montre plus que son image (son habillage est éteint,
+## voir `HeroBattleCard.cacher_les_infos`), et chaque côté porte une BANDE où l'on retrouve son nom, ses deux réserves et
+## ses chiffres — plus ses états en cours, qui se lisaient sur le sprite.
+##
+## ⚠️ LA GÉOMÉTRIE EST VERROUILLÉE DU MÊME COUP : cacher l'habillage ne doit ni déplacer ni redimensionner l'image (le
+## ×2,5 du duel et le resserrement des corps à corps se règlent dessus). ⭐ ET L'IMAGE DOIT RESTER VISIBLE : un Control
+## caché plutôt que rendu invisible sort de la mise en page, la place de l'image s'effondre, et le sprite DISPARAÎT —
+## c'est arrivé pendant l'écriture de cette fonction, et c'est pour cela que l'essai le regarde.
+##
+## ⚠️ L'ESSAI NE RECOPIE AUCUNE MISE EN FORME : le texte attendu d'une réserve est celui de la RÈGLE (`texte_des_pv` /
+## `texte_des_mp`, dans `hero_battle_card.gd`), et le nombre de pastilles attendu est celui que la fiche déclare
+## (`get_effets_actifs`). Une réserve écrite deux fois finirait par dire deux choses différentes.
+func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -> void:
+	var nom := "La fenêtre d'un duel ne montre que les sprites, et range ses informations dans sa bande"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR SURVIVRE AU COUP : on regarde la fenêtre, pas une chute derrière.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+
+	# ⭐ UN ÉTAT EN COURS, posé par la PORTE DU JEU (la même que le bouton « Défense » du plateau) : c'est ce qui se
+	# lisait sur le sprite, et qui doit maintenant se lire dans la bande.
+	ActionsDeCombat.poser_la_defense(monstre)
+	_au_tour_de(ecran, heros)
+	ecran.regles = ReglesStrategiques.new()
+	ecran.fenetre_du_coup = true
+	ecran._frapper(heros, monstre)
+
+	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
+	_verifier(fenetre != null, "L'écran se dote d'une fenêtre de coup")
+	if fenetre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ DEUX IMAGES, LE TEMPS QUE LES BANDES ET LES VIGNETTES AIENT LEUR TAILLE : c'est d'elle que se déduit la place
+	# de l'image (voir `HeroBattleCard._placer_l_image`).
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 1. LES DEUX SPRITES, ET RIEN D'AUTRE : l'habillage des vignettes est éteint, et leur image est toujours là.
+	for cote in [["attaquant", fenetre.vignette_attaquant], ["défenseur", fenetre.vignette_defenseur]]:
+		var vignette: Variant = cote[1]
+		_verifier(vignette != null, "La fenêtre a sa vignette de %s" % cote[0])
+		if vignette == null:
+			continue
+		_verifier(
+			vignette.a_les_infos_cachees(),
+			"⭐ La vignette de %s ne montre plus que son image" % cote[0]
+		)
+		var image := vignette.find_child("ImagePerso", true, false) as Node2D
+		_verifier(
+			image != null and image.is_visible_in_tree(),
+			"⭐⭐ …et son image reste VISIBLE (c'est le piège de cette séparation)"
+		)
+		var etiquette_nom := vignette.find_child("LabelNom", true, false) as Label
+		_verifier(
+			etiquette_nom != null and is_zero_approx(etiquette_nom.modulate.a),
+			"…et le nom de la vignette ne se dessine plus sur le sprite"
+		)
+
+	# 2. LES INFORMATIONS SONT DANS LA BANDE, des deux côtés : le nom, la barre de vie et celle de magie (avec la valeur
+	# de la règle écrite dessus), les états en cours, et les chiffres du coup.
+	var regle_de_la_vignette := load("res://Scenes/Hub/hero_battle_card.gd")
+	for cote in [["attaquant", fenetre.lignes_attaquant, heros], ["défenseur", fenetre.lignes_defenseur, monstre]]:
+		var bande: VBoxContainer = cote[1]
+		var fiche: FicheEntite = cote[2]
+		_verifier(bande != null, "La fenêtre a sa bande de %s" % cote[0])
+		if bande == null:
+			continue
+		_verifier(_la_bande_ecrit(bande, fiche.nom), "⭐⭐ La bande de %s porte son nom" % cote[0])
+		var vie := bande.find_child("ReservePV", true, false) as TextureProgressBar
+		_verifier(vie != null, "…sa barre de vie")
+		if vie != null:
+			_egal(
+				(vie.get_node("Valeur") as Label).text,
+				regle_de_la_vignette.texte_des_pv(fiche),
+				"⭐ …dont la valeur est écrite comme la règle l'écrit (les PV empruntés compris)"
+			)
+		var magie := bande.find_child("ReserveMP", true, false) as TextureProgressBar
+		_verifier(magie != null, "…sa barre de magie")
+		if magie != null:
+			_egal(
+				(magie.get_node("Valeur") as Label).text,
+				regle_de_la_vignette.texte_des_mp(fiche),
+				"…et celle de magie, écrite par la même règle"
+			)
+		_verifier(
+			_la_bande_ecrit(bande, PopupDuCoup.MOT_DE_DEGATS),
+			"…et les chiffres du coup (les dégâts au moins, quel que soit le système de règles)"
+		)
+
+	# 3. LES ÉTATS EN COURS ONT SUIVI : le défenseur se met en garde, sa pastille apparaît dans SA bande — c'est le
+	# défaut de l'auteur, qui les voyait se dessiner sur le sprite (« son animation n'est plus alignée »).
+	var a_une_pastille := false
+	var pastilles := fenetre.lignes_defenseur.find_child("Pastilles", true, false) as HBoxContainer
+	_verifier(pastilles != null, "La bande du défenseur a sa place pour les états en cours")
+	if pastilles != null:
+		a_une_pastille = pastilles.get_child_count() > 0
+		_egal(
+			pastilles.get_child_count(),
+			monstre.get_effets_actifs().size(),
+			"⭐ La bande montre une pastille par état en cours de la fiche"
+		)
+	_verifier(a_une_pastille, "⭐⭐ …et la garde du défenseur s'y voit (elle ne se dessine plus sur le sprite)")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## UNE BANDE ÉCRIT-ELLE CETTE LIGNE ? Un simple balayage de ses étiquettes — l'essai ne parie donc pas sur l'ordre des
+## lignes, ni sur leur nombre (le d20 n'a pas de pourcentages, le d100 en a deux).
+func _la_bande_ecrit(bande: VBoxContainer, texte: String) -> bool:
+	for enfant in bande.get_children():
+		var etiquette := enfant as Label
+		if etiquette != null and etiquette.text.contains(texte):
+			return true
+	return false
+
+
+## ==============================================================================
 ## 4 quater. L'INFO DE SURVOL
 ## ==============================================================================
 

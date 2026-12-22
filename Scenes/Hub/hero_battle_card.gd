@@ -34,7 +34,23 @@ var image_retournee: bool = false
 ## l'image quand la fiche change de nature, et un décalage posé à la main serait perdu au premier rafraîchissement.
 ## ⚠️ Zéro par défaut : partout ailleurs (bandeau, taverne, écran de combat, duel à distance), rien ne bouge.
 var _decalage_de_l_image: float = 0.0
+## ⭐⭐⭐ LE GROSSISSEMENT DE L'IMAGE AU-DELÀ DE SA PLACE (22 déc. 2026, voir `grossir_l_image`) : la fenêtre d'un duel
+## grossit ses deux combattants, qui y paraîtraient minuscules (leur planche contient tout le champ d'action de leur
+## arme, voir `GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`). ⚠️ Retenu ici comme la bascule et le décalage, et
+## pour la même raison : `_accorder_l_image` RECRÉE l'image quand la fiche change de nature.
+## ⚠️ UN par défaut, donc rien ne bouge ailleurs — bandeau, taverne, écran de combat.
+var _grossissement_de_l_image: float = 1.0
+## ⭐⭐⭐ LA VITESSE DE L'IMAGE (22 déc. 2026, voir `ralentir_l_image`) : un combattant qui tombe encaisse son sort au
+## RALENTI. ⚠️ Remis à 1 à chaque mise en place de l'image, parce que la vignette du duel est RÉUTILISÉE d'un coup à
+## l'autre : sans ce retour, un mort laisserait le duel suivant au ralenti.
+var _vitesse_de_l_image: float = 1.0
 var _etat: StringName = AnimationsDeCreature.REPOS
+## ⭐⭐⭐ LE SPRITE SANS SON HABILLAGE (22 déc. 2026, voir `cacher_les_infos`) : vrai quand la vignette ne montre QUE son
+## image — le cas de la fenêtre d'un duel, qui range ses informations dans sa propre bande (demande de l'auteur :
+## « dans cette fenêtre ce serait bien d'avoir uniquement le sprite et d'afficher les infos ailleurs »).
+## ⚠️⚠️ LES REPÈRES RESTENT COMPTÉS MALGRÉ TOUT (voir `_place_de_l_image`) : c'est ce qui garde à l'image la taille et
+## la place que l'auteur a réglées à l'œil (le ×2,5 du duel, le resserrement des armes de corps à corps).
+var _infos_cachees: bool = false
 
 
 ## ⭐⭐ SANS CADRE (17 déc. 2026, demande de l'auteur : « on peut masquer le cadre / le rendre transparent »).
@@ -105,6 +121,31 @@ const NB_EFFETS_MAX := 4
 ## ⭐⭐ `montrer_le_rang` = LA LIGNE « #2 » AU-DESSUS DU NOM, qu'un ÉCRAN DE COMBAT MONTRE (le rang du combattant dans
 ## l'ordre du tour) et qu'une FENÊTRE DE DUEL n'a pas à montrer : elle oppose deux créatures, pas une liste. C'est
 ## l'appelant qui le dit — la vignette ne devine pas dans quel écran elle se trouve.
+## ⭐⭐⭐ CE QU'UNE RÉSERVE ÉCRIT (22 déc. 2026, demande de l'auteur : « afficher les infos ailleurs ») : la vignette est
+## la SEULE à savoir comment s'écrit une réserve, et une fenêtre qui range ses informations dans sa propre bande n'a donc
+## pas à réinventer ce texte — elle le LUI DEMANDE. C'est ce qui évite les deux écritures d'une même réserve, dont l'une
+## finirait par oublier les PV empruntés.
+##
+## ⭐ LES PV EMPRUNTÉS SE VOIENT : « 27/20 (+15 temp.) ». Sans ce mot, une réserve au-dessus de son maximum passerait
+## pour un bug — et l'échéance qui la reprend, pour un vol.
+static func texte_des_pv(fiche: FicheEntite) -> String:
+	if fiche == null:
+		return ""
+	var emprunt := fiche.get_pv_temporaires()
+	return "%d/%d%s" % [
+		fiche.pv_actuels, fiche.get_pv_max_totale(),
+		"" if emprunt <= 0 else " (+%d temp.)" % emprunt,
+	]
+
+
+## ⚠️ LES DEUX RÉSERVES S'ÉCRIVENT PAREIL, à ceci près que la magie n'a pas d'emprunt : une créature sans magie écrit
+## « 0/0 », et c'est à qui l'affiche de décider s'il montre la ligne.
+static func texte_des_mp(fiche: FicheEntite) -> String:
+	if fiche == null:
+		return ""
+	return "%d/%d" % [fiche.mp_actuels, fiche.get_mp_max_totale()]
+
+
 func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif: int = 0,
 		montrer_le_rang: bool = true) -> void:
 	if label_nom != null:
@@ -121,15 +162,9 @@ func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif
 		bar_mp.modulate.a = 1.0 if fiche.get_mp_max_totale() > 0 else 0.0
 		#bar_mp.visible = (fiche.get_mp_max_totale() > 0)
 	if valeur_pv != null:
-		# ⭐ LES PV EMPRUNTÉS SE VOIENT : « 27/20 (+15 temp.) ». Sans ce mot, une réserve au-dessus du
-		# maximum passerait pour un bug — et l'échéance qui la reprend, pour un vol.
-		var emprunt := fiche.get_pv_temporaires()
-		valeur_pv.text = "%d/%d%s" % [
-			fiche.pv_actuels, fiche.get_pv_max_totale(),
-			"" if emprunt <= 0 else " (+%d temp.)" % emprunt,
-		]
+		valeur_pv.text = texte_des_pv(fiche)
 	if valeur_mp != null:
-		valeur_mp.text = str(fiche.mp_actuels) + "/" + str(fiche.get_mp_max_totale())
+		valeur_mp.text = texte_des_mp(fiche)
 		valeur_mp.modulate.a = 1.0 if fiche.get_mp_max_totale() > 0 else 0.0
 		#valeur_mp.visible = (fiche.get_mp_max_totale() > 0)
 	_rafraichir_effets(fiche)
@@ -162,8 +197,26 @@ func rappeler_la_teinte(fiche: FicheEntite) -> void:
 func _rafraichir_effets(fiche: FicheEntite) -> void:
 	if hbox_effets == null:
 		return
-	for enfant in hbox_effets.get_children():
-		hbox_effets.remove_child(enfant)
+	remplir_les_pastilles(hbox_effets, fiche)
+	if fiche == null:
+		return
+	# L'info-bulle de la vignette dit tout : les pastilles sont trop petites pour ça, et
+	# elles ne captent pas la souris (le clic doit ouvrir la fiche).
+	tooltip_text = _infobulle_effets(fiche, fiche.get_effets_actifs())
+
+
+## ⭐⭐⭐ LES PASTILLES D'ÉTAT, DESSINÉES ICI ET POSÉES OÙ L'ON VEUT (22 déc. 2026, demande de l'auteur sur la fenêtre
+## d'un duel : « afficher les infos ailleurs »). La vignette reste la SEULE à savoir dessiner un état en cours — son
+## sigle, sa couleur, ce qu'il cumule, ce que dit son survol — et une fenêtre qui range les états dans sa propre bande
+## les lui DEMANDE, au lieu d'en inventer une deuxième sorte.
+##
+## ⚠️ LE CONTENEUR EST VIDÉ AVANT : c'est une remise à zéro, jamais un ajout — une vignette réutilisée d'un coup à
+## l'autre ne doit pas garder les états du coup précédent.
+func remplir_les_pastilles(conteneur: HBoxContainer, fiche: FicheEntite) -> void:
+	if conteneur == null:
+		return
+	for enfant in conteneur.get_children():
+		conteneur.remove_child(enfant)
 		enfant.queue_free()
 
 	if fiche == null:
@@ -173,7 +226,7 @@ func _rafraichir_effets(fiche: FicheEntite) -> void:
 	for i in range(effets.size()):
 		if i == NB_EFFETS_MAX:
 			var reste := effets.size() - NB_EFFETS_MAX
-			hbox_effets.add_child(_creer_pastille("+%d" % reste, COULEUR_AUTRE,
+			conteneur.add_child(_creer_pastille("+%d" % reste, COULEUR_AUTRE,
 				"%d autre(s) état(s) — voir la fiche" % reste))
 			break
 		var entree: Dictionary = effets[i]
@@ -191,11 +244,7 @@ func _rafraichir_effets(fiche: FicheEntite) -> void:
 		var instances := int(entree.get("instances", 1))
 		if instances > 1:
 			sigle += "×%d" % instances
-		hbox_effets.add_child(_creer_pastille(sigle, couleur, _infobulle_effet(entree)))
-
-	# L'info-bulle de la vignette dit tout : les pastilles sont trop petites pour ça, et
-	# elles ne captent pas la souris (le clic doit ouvrir la fiche).
-	tooltip_text = _infobulle_effets(fiche, effets)
+		conteneur.add_child(_creer_pastille(sigle, couleur, _infobulle_effet(entree)))
 
 
 ## Le mot de la CHUTE : le nom de l'état que la fiche porte VRAIMENT et que le catalogue réserve aux morts
@@ -297,6 +346,86 @@ func decaler_l_image(decalage: float) -> void:
 	_placer_l_image()
 
 
+## ⭐⭐⭐ GROSSIR L'IMAGE AU-DELÀ DE SA PLACE (22 déc. 2026, demande de l'auteur : « c'est sûr que maintenant c'est très
+## petit, peut-on mettre une proportion x2.5 (comme on a fait pour les vfx dans les autres modes entre x2/x3 en
+## fonction) »).
+##
+## ⚠️⚠️ C'EST UN MULTIPLICATEUR POSÉ APRÈS LE CALCUL, PAS UN NOUVEAU CADRAGE : `_placer_l_image` calcule d'abord
+## l'échelle qui fait tenir l'image entre le nom et les barres, puis la multiplie par ce nombre. Une image grossie SORT
+## donc de sa vignette et se dessine par-dessus le cadre — c'est ce qu'un duel de près montre, et c'est voulu.
+##
+## ⚠️ LA VALEUR PAR DÉFAUT EST 1, ET C'EST CE QUI GARANTIT QUE RIEN D'AUTRE NE BOUGE : le bandeau du donjon, la
+## taverne et l'écran de combat passent par le même placement sans jamais demander de grossissement.
+func grossir_l_image(grossissement: float) -> void:
+	_grossissement_de_l_image = maxf(0.01, grossissement)
+	_placer_l_image()
+
+
+## ⭐⭐⭐ NE MONTRER QUE LE SPRITE, ET RIEN D'AUTRE (22 déc. 2026, demande de l'auteur sur la fenêtre d'un duel : « dans
+## cette fenêtre ce serait bien d'avoir uniquement le sprite et d'afficher les infos ailleurs »).
+##
+## Elle efface l'HABILLAGE de la vignette — le nom, la position, les barres, leurs valeurs et les pastilles d'état — et
+## ne laisse que l'image. C'est la fenêtre qui décide, et elle est SEULE à le faire : partout ailleurs (le bandeau du
+## donjon, la taverne, les portraits de l'écran classique) la vignette continue de tout montrer.
+##
+## ⚠️⚠️ ELLE NE CHANGE PAS LA TAILLE DE L'IMAGE, ET C'EST LE POINT DÉLICAT : les repères effacés restent comptés pour
+## calculer la place (`_place_de_l_image`), donc une image réglée — le ×2,5 du duel, le resserrement des corps à corps —
+## garde EXACTEMENT sa taille et sa position. Cacher les barres pour de bon ferait grandir l'image de moitié.
+##
+## ⚠️⚠️ ELLE LES REND INVISIBLES, ELLE NE LES CACHE PAS — ET C'EST TOUT LE PIÈGE : un Control CACHÉ sort de la mise en
+## page de son conteneur, sa position n'est plus calculée, et la place de l'image — qui se mesure sur ces repères — se
+## réduit alors à un pixel (l'image disparaît à l'écran). C'est la leçon que la vignette portait déjà pour sa texture
+## (« on retire sa texture, on ne la cache JAMAIS »), et une opacité nulle laisse la mise en page intacte. LES REPÈRES
+## RESTENT DONC COMPTÉS (voir `_place_de_l_image`), et l'image garde EXACTEMENT la taille et la place réglées par
+## l'auteur — le ×2,5 du duel, le resserrement des armes de corps à corps.
+##
+## ⚠️ CE QUI RESTE DE LA VIGNETTE EST DONC SON IMAGE, ses outils (le geste, la bascule, l'échelle, la cadence) et son
+## bouton — c'est le seul objet du projet qui sait animer un personnage dans une vignette, et c'est pour ça qu'une
+## fenêtre de duel s'en sert au lieu de réinventer une série d'images.
+func cacher_les_infos() -> void:
+	_infos_cachees = true
+	# ⚠️⚠️ LA LISTE NE CONTIENT QUE L'HABILLAGE : jamais `portrait`, qui est le PARENT de l'image — une opacité nulle
+	# dessus éteindrait le sprite avec les informations (et un `modulate` se multiplie vers le bas de l'arbre).
+	for noeud in [label_nom, label_pos, bar_pv, bar_mp, valeur_pv, valeur_mp, hbox_effets]:
+		var controle := noeud as Control
+		if controle != null:
+			controle.modulate.a = 0.0
+	_placer_l_image()
+
+
+## La vignette montre-t-elle seulement son image ? (voir `cacher_les_infos`)
+func a_les_infos_cachees() -> bool:
+	return _infos_cachees
+
+
+## ⭐⭐⭐ LA VITESSE DE L'IMAGE (22 déc. 2026, demandes de l'auteur : « sur un die, ralentir animation + flash » et
+## « en combat les animations sont très rapides, il faut qu'on les ralentisse un peu »).
+##
+## ⚠️⚠️ `speed_scale` EST CELUI DE LA SCÈNE, ET IL VAUT 1 PARTOUT AILLEURS : c'est exactement la porte que
+## `EffetsVisuels.jouer` emprunte pour ses effets (voir `Tests/test_vitesse_des_effets.gd`), donc une vitesse se règle
+## de la même façon dans tout le jeu. **1 vaut la cadence de la planche, moins vaut plus lent.**
+##
+## ⚠️ ELLE SERT DONC À DEUX CHOSES : la cadence du duel (voir `GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL`) et
+## le ralenti d'un mort, qui la divise encore. C'est pour ça qu'elle ne s'appelle pas « ralentir » : elle se règle,
+## elle ne ralentit pas.
+##
+## ⚠️ SANS SÉRIE (une vignette qui montre un portrait), il n'y a rien à régler et l'appel ne fait rien — comme
+## `jouer_le_geste`.
+func regler_la_vitesse_de_l_image(vitesse: float) -> void:
+	_vitesse_de_l_image = clampf(vitesse, 0.05, 4.0)
+	if not (_image is AnimatedSprite2D):
+		return
+	# ⭐⭐⭐ ON PASSE PAR LA RÈGLE PARTAGÉE DU JEU (`EffetsVisuels.regler_la_vitesse`), celle qu'empruntent déjà le
+	# plateau et l'écran classique : elle sait régler une animation d'images, un lecteur d'animations et les deux
+	# sortes de particules — la réécrire ici serait une deuxième règle à faire diverger.
+	#
+	# ⚠️⚠️ ELLE MULTIPLIE (`*=`), comme l'échelle : ON REPART DONC DE LA VITESSE D'ORIGINE AVANT DE POSER LA NÔTRE.
+	# Sans ce retour, chaque ouverture de la fenêtre remultiplierait la précédente — 0,65, puis 0,42, puis 0,27… et le
+	# duel finirait au ralenti sans que rien ne le dise.
+	(_image as AnimatedSprite2D).speed_scale = 1.0
+	EffetsVisuels.regler_la_vitesse(_image, _vitesse_de_l_image)
+
+
 ## ==============================================================================
 ## L'IMAGE DE LA VIGNETTE : CE QU'ELLE MONTRE, ET OÙ ELLE SE POSE (17 déc. 2026)
 ## ==============================================================================##
@@ -328,6 +457,11 @@ func jouer_le_geste(etat: StringName) -> void:
 func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 	if portrait == null or fiche == null:
 		return
+	# ⭐⭐⭐ LA VITESSE REPART À 1 À CHAQUE MISE EN PLACE (22 déc. 2026) : la vignette d'un duel est RÉUTILISÉE d'un coup
+	# à l'autre, et le ralenti d'un mort (voir `ralentir_l_image`) vaut pour le coup qu'on vient de voir — pas pour
+	# l'écran. ⚠️ Ce n'est pas la taille ni le décalage qu'on remet ici : eux appartiennent à l'appelant, qui les
+	# redemande à chaque ouverture ; la vitesse, elle, ne se demande pas, elle se subit.
+	_vitesse_de_l_image = 1.0
 	var image := fiche.get_sprite_classique() if en_combat else fiche.get_portrait()
 	var serie := AnimationsDeCreature.serie_de(fiche, false) if en_combat else null
 	var animee := serie != null
@@ -354,6 +488,9 @@ func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 		var sprites := _image as AnimatedSprite2D
 		sprites.sprite_frames = serie
 		sprites.visible = true
+		# ⭐ LA VITESSE RETENUE EST REPOSÉE SUR LE NŒUD (22 déc. 2026) : elle vient d'être remise à 1 plus haut, et
+		# l'écrire ici couvre les deux cas — le nœud qui vient de naître et celui qu'on réutilise.
+		sprites.speed_scale = _vitesse_de_l_image
 		_animer(AnimationsDeCreature.REPOS)
 	elif _image is Sprite2D:
 		(_image as Sprite2D).texture = image
@@ -379,11 +516,30 @@ func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 ## voyait « même avec les portraits ».
 ##
 ## ⚠️ ON LIT LEUR POSITION RÉELLE, en coordonnées d'écran : le conteneur seul sait où ils tombent.
-## ⚠️ Les pastilles ne comptent QUE si elles existent : sinon elles réserveraient une bande vide, et l'image
-## remonterait plus haut que « juste au-dessus des barres ».
+##
+## ⚠️⚠️⚠️ LA PLACE DE L'IMAGE NE DÉPEND QUE DES BARRES, JAMAIS DES PASTILLES D'ÉTAT (22 déc. 2026, défaut signalé
+## par l'auteur : « quand un personnage utilise l'action défense, son animation n'est plus alignée, elle part vers le
+## fond de la scène »).
+##
+## ⭐⭐ CE QUI SE PASSAIT, MESURÉ DANS LA FENÊTRE D'UN DUEL AVANT DE CORRIGER : le bas de la place était pris sur ce
+## qui est DESSINÉ le plus haut — les barres, ou les pastilles quand il y en avait une —, et la bande des pastilles
+## étant plus haute, une créature qui gagnait un état voyait sa place passer de 200x130 à 200x101. L'image, centrée
+## dans cette place, MONTRAIT donc de 14,5 px (90,0 -> 75,5) et, l'ajustement étant plus serré, RÉTRÉCISSAIT de
+## 22 pour cent (échelle 3,218 -> 2,500) : le personnage partait vers le fond de la scène au moment précis où il se
+## mettait en garde. Elle ne pouvait pas non plus se remettre en place toute seule — c'est l'existence de la
+## pastille qui décidait, et une pastille disparaît à la fin de son tour.
+##
+## ⚠️⚠️ LES PASTILLES SONT DES CALQUES, PAS DES REPÈRES : elles se dessinent PAR-DESSUS (leur conteneur porte
+## `z_index = 6`, et leur fond est translucide, comme celui des barres) — une image se pose donc contre les barres,
+## et une pastille qui apparaît ne la déplace pas d'un pixel. C'est la règle de l'auteur, mot pour mot, du 17 déc.
+## 2026 : « relever le sprite/cadre juste au-dessus des barres ». La version qui s'arrêtait aussi aux pastilles
+## était une finesse ajoutée après coup, et c'est elle qui faisait sauter l'image.
 func _place_de_l_image() -> Rect2:
 	var haut := portrait.global_position.y
 	# ⭐ LE NOM EST AU-DESSUS : l'image commence SOUS lui, et ne le traverse plus.
+	# ⚠️⚠️ IL COMPTE MÊME QUAND LA VIGNETTE NE MONTRE QUE SON IMAGE (`_infos_cachees`) : c'est ce qui garde à l'image la
+	# place qu'elle a quand on voit tout. C'est pour cela que `cacher_les_infos` rend invisible au lieu de cacher — un
+	# Control caché sort de la mise en page, et son rectangle ne veut plus rien dire.
 	var dessus := 0.0
 	if label_nom != null and label_nom.visible:
 		dessus = label_nom.global_position.y + label_nom.size.y - haut
@@ -392,8 +548,6 @@ func _place_de_l_image() -> Rect2:
 	for barre in barres:
 		if barre != null and barre.visible:
 			bas = minf(bas, barre.global_position.y - haut)
-	if hbox_effets != null and hbox_effets.get_child_count() > 0:
-		bas = minf(bas, hbox_effets.global_position.y - haut)
 	return Rect2(
 		Vector2(0.0, dessus),
 		Vector2(portrait.size.x, maxf(1.0, bas - dessus))
@@ -421,7 +575,10 @@ func _placer_l_image() -> void:
 	var sienne := image.get_size()
 	if sienne.x <= 0.0 or sienne.y <= 0.0:
 		return
-	_image.scale = Vector2.ONE * minf(place.size.x / sienne.x, place.size.y / sienne.y)
+	# ⭐⭐⭐ ET LE GROSSISSEMENT SE POSE ICI, EN DERNIER (22 déc. 2026) : l'échelle ci-dessus est celle qui FAIT TENIR
+	# l'image dans sa place, et celle-ci la multiplie — c'est ce qui fait qu'un combattant grossi déborde de sa
+	# vignette au lieu d'y être écrasé (voir `grossir_l_image`). ⚠️ Il vaut 1 partout sauf dans la fenêtre d'un duel.
+	_image.scale = Vector2.ONE * minf(place.size.x / sienne.x, place.size.y / sienne.y) * _grossissement_de_l_image
 
 
 ## ⭐⭐ METTRE LA VIGNETTE DANS UN ÉTAT : « attaque » quand le personnage frappe, « douleur » quand il encaisse —

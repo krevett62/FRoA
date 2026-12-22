@@ -242,19 +242,34 @@ static func orienter(sprite: AnimatedSprite2D, direction: int) -> void:
 
 
 ## ⭐⭐⭐ LA DIRECTION D'UN PAS SUR UNE GRILLE (21 déc. 2026) : `Vector2i` veut dire « +x = droite, +y = bas » sur le
-## plateau comme dans toute grille de ce projet, donc la traduction est directe. ⚠️ Un pas qui ne bouge pas, ou qui
-## part en diagonale, ne dit RIEN (`AUCUNE`) : mieux vaut la démarche de base qu'une direction inventée.
+## plateau comme dans toute grille de ce projet.
+##
+## ⭐⭐⭐ UN PAS EN DIAGONALE DIT SON AXE LE PLUS FRANC (22 déc. 2026), et c'est LA correction du défaut que l'auteur a
+## vu : « sur la map les sprites regardent toujours vers le bas, quel que soit leur mouvement ».
+##
+## ⚠️⚠️ CE QUI SE PASSAIT, MESURÉ AVANT DE CORRIGER : le chemin le plus court d'une grille commence TRÈS SOUVENT par
+## une diagonale (une diagonale vaut 1,5 case là où deux pas droits en coûtent 2), et l'ancienne règle rendait `AUCUNE`
+## pour tout pas diagonal — « mieux vaut la démarche de base qu'une direction inventée », disait-elle. Sur le plateau,
+## cela donnait deux choses, toutes deux vues à l'écran :
+##   • la MARCHE tombait dans le repli des VARIANTES, c'est-à-dire un tirage AU HASARD entre `walk_down`, `walk_up` et
+##     `walk_right` : deux fois sur trois, le personnage marchait du mauvais côté ;
+##   • le carnet du plateau (`combat_tactical.directions_animees`) ne recevait RIEN, donc la créature retombait au repos
+##     de BASE — celui de tout le monde, face à l'écran, quel que soit son trajet.
+##
+## ⚠️ L'HORIZONTAL PASSE AVANT, ET C'EST UN CHOIX : un dessin de profil montre la foulée, et c'est la vue qui lit le
+## mieux un déplacement qui a une part de côté. Une diagonale parfaitement équilibrée (autant en x qu'en y) prend donc
+## le côté, comme une grille isométrique qui n'aurait que trois dessins.
+## ⚠️ `AUCUNE` NE RESTE QUE POUR UN PAS SUR PLACE : une créature qui ne bouge pas ne dit rien de son regard, et la
+## règle garde alors ce qu'elle avait.
 static func direction_du_pas(depuis: Vector2i, vers: Vector2i) -> int:
 	var pas := vers - depuis
-	if pas == Vector2i.RIGHT:
-		return Direction.DROITE
-	if pas == Vector2i.LEFT:
-		return Direction.GAUCHE
-	if pas == Vector2i.UP:
-		return Direction.HAUT
-	if pas == Vector2i.DOWN:
-		return Direction.BAS
-	return Direction.AUCUNE
+	if pas == Vector2i.ZERO:
+		return Direction.AUCUNE
+	# ⚠️ LA COMPARAISON EST EN VALEUR ABSOLUE, donc elle vaut aussi pour un pas de plusieurs cases (un trajet qu'on
+	# résumerait d'un coup) : c'est le même axe qui gagne.
+	if absi(pas.x) >= absi(pas.y):
+		return Direction.DROITE if pas.x > 0 else Direction.GAUCHE
+	return Direction.BAS if pas.y > 0 else Direction.HAUT
 
 
 ## ⭐⭐ METTRE UN NŒUD DANS CET ÉTAT, et dire si on l'a fait. Rend `false` quand il n'y a rien à jouer (série absente,
@@ -286,7 +301,20 @@ static func jouer_sur(
 	# ⚠️⚠️ SANS CETTE IMMOBILISATION, le repli sur le premier clip BOUCLE un coup : le combattant au repos mimait une
 	# attaque en continu. Ici, il se tient tranquille sur une image — ce qui est exactement ce qu'un repos doit être.
 	sprite.play(nom)
-	if etat == REPOS and not FAMILLES[REPOS].has(nom):
+	# ⭐⭐⭐ ET LES REPOS ORIENTÉS SONT DE VRAIS REPOS (22 déc. 2026) : `idle_haut`, `idle_right`… sont exactement ce
+	# que la DIRECTION demande (voir `_souhaits_de`, qui les met en tête de liste), donc ce qu'une créature immobile
+	# joue sur le plateau — il n'y a aucune image de marche à figer là-dedans.
+	# ⚠️⚠️ SANS CETTE RECONNAISSANCE, une pose de repos dessinée sur PLUSIEURS images serait clouée sur la première :
+	# le test ci-dessous ne regardait que les mots EXACTS de la famille (`idle`, `repos`, `default`) et prenait donc
+	# `idle_right` pour un clip emprunté.
+	# ⚠️ Le test reste un PRÉFIXE, et c'est ce qui garde son sens au repli : un clip de marche ou d'attaque emprunté
+	# faute de repos, lui, ne commence par aucun de ces mots.
+	var vrai_repos := false
+	for mot in FAMILLES[REPOS]:
+		if String(nom).begins_with(String(mot)):
+			vrai_repos = true
+			break
+	if etat == REPOS and not vrai_repos:
 		sprite.pause()
 		sprite.frame = 0
 	return true

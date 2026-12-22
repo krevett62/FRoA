@@ -116,10 +116,11 @@ func _ready() -> void:
 	# la montre, sans jouer une partie : la ligne de résultat est écrite avec des COULEURS, donc elle prouve du même
 	# coup que le RichTextLabel les lit au lieu d'afficher les balises.
 	#
-	# ⚠️⚠️ LES GESTES, EUX, NE SE VOIENT PAS ICI, ET CE N'EST PAS UN DÉFAUT DE LA VUE : les deux combattants de cette
-	# vue sont FABRIQUÉS sur place, donc sans série d'animations (voir `_un_combattant`) — la porte `jouer_le_geste` est
-	# alors sans effet, exactement comme pour un portrait fixe. Ce qui se voit d'une animation se voit dans une partie,
-	# avec les vraies fiches du catalogue ; ce que la vue prouve, c'est que l'appel passe et que rien ne casse.
+	# ⚠️⚠️ LES GESTES SE VOIENT DEPUIS LE 22 DÉC. 2026, ET C'EST LE BUT DE LA VUE : les deux combattants sont FABRIQUÉS
+	# ici (pour tenir des chiffres lisibles), et ils EMPRUNTENT donc une vraie série du catalogue (voir
+	# `_une_fiche_animee`, quelques lignes plus haut) — la porte `jouer_le_geste` les anime pour de bon, avec le
+	# grossissement de la fenêtre et le resserrement des armes de corps à corps. C'est ce qui permet de VOIR un duel
+	# sans jouer une partie.
 	popup.montrer_le_resultat(
 		"%s frappe : [b]12 dégâts[/b] — %s" % [
 			"[color=#ff8866]Boyd[/color]",

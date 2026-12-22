@@ -506,6 +506,242 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 
 
 ## ==============================================================================
+## ET LE DUEL PEUT LA GROSSIR ET LA RALENTIR
+## ==============================================================================
+
+## ⭐⭐⭐ LES DEUX RÉGLAGES DE LA FENÊTRE D'UN DUEL (22 déc. 2026, demandes de l'auteur : « c'est sûr que maintenant
+## c'est très petit, peut-on mettre une proportion x2.5 » et « sur un die, ralentir animation + flash »).
+##
+## ⚠️⚠️ LE GROSSISSEMENT SE POSE APRÈS LE CALCUL, JAMAIS À SA PLACE : la vignette ajuste d'abord l'image à sa place,
+## puis la multiplie. C'est ce qui fait qu'une image grossie DÉBORDE de sa vignette au lieu d'y être écrasée — et c'est
+## ce mécanisme qu'on éprouve, pas la valeur : celle de l'écran est LUE dans `GameConstants` (jamais recopiée), et
+## l'essai se contente de vérifier que le nombre demandé se retrouve dans l'échelle.
+func test_le_grossissement_et_le_ralenti_de_l_image() -> void:
+	var nom := "La vignette sait grossir son image et la ralentir, et revient à la normale"
+	_debut(nom)
+
+	var carte: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	add_child(carte)
+
+	var heros := _creature("Chaz")
+	heros.icon = _image(Color.BLUE)
+	heros.sprite = _image(Color.RED)
+	heros.animations = _une_serie([&"idle", &"attack"])
+	carte.actualiser(heros, 1, true)
+	# ⚠️ UNE IMAGE, LE TEMPS QUE LA VIGNETTE AIT SA TAILLE : c'est d'elle que se déduit l'échelle ajustée.
+	await get_tree().process_frame
+
+	var anime := carte.find_child("ImagePerso", true, false) as AnimatedSprite2D
+	_verifier(anime != null, "La vignette a son animation")
+	if anime == null:
+		carte.queue_free()
+		_fin(nom)
+		return
+	var ajustee := anime.scale.x
+	_verifier(ajustee > 0.0, "Son image est ajustée à sa place (%.3f)" % ajustee)
+	# ⚠️ SANS DEMANDE, RIEN N'EST RALENTI : la vitesse est celle de la scène, comme partout ailleurs (même porte que
+	# les effets, voir Tests/test_vitesse_des_effets.gd).
+	_egal(anime.speed_scale, 1.0, "⚠️ Sans demande, la vitesse reste celle de la scène")
+
+	# ⭐ LE GROSSISSEMENT EST UN MULTIPLICATEUR, POSÉ SUR L'ÉCHELLE AJUSTÉE.
+	var facteur := GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL
+	carte.grossir_l_image(facteur)
+	_verifier(
+		is_equal_approx(anime.scale.x, ajustee * facteur),
+		"⭐ L'image est grossie au-delà de sa place (%.3f -> %.3f, attendu %.3f)" % [
+			ajustee, anime.scale.x, ajustee * facteur
+		]
+	)
+	# ⚠️ ET À 1, TOUT REVIENT : c'est la valeur de partout ailleurs — bandeau du donjon, taverne, écran classique.
+	carte.grossir_l_image(1.0)
+	_verifier(is_equal_approx(anime.scale.x, ajustee), "…et à 1, l'image reprend exactement sa place")
+
+	# ⭐⭐ LE RALENTI D'UN MORT, PUIS LE RETOUR À LA NORMALE : la vignette d'un duel est RÉUTILISÉE d'un coup à
+	# l'autre, donc une vitesse qui resterait posée ferait jouer le duel SUIVANT au ralenti.
+	carte.regler_la_vitesse_de_l_image(0.5)
+	_egal(anime.speed_scale, 0.5, "⭐⭐ Un mort se joue au ralenti")
+	# ⚠️⚠️ ET ELLE NE SE CUMULE PAS : c'est le piège de la règle partagée, qui MULTIPLIE (`EffetsVisuels.regler_la_vitesse`).
+	# Reposer la même vitesse doit donner la même chose — sans quoi chaque ouverture de la fenêtre remultiplierait la
+	# précédente (0,65 puis 0,42 puis 0,27…), et le duel finirait au ralenti sans que rien ne le dise.
+	for _i in range(3):
+		carte.regler_la_vitesse_de_l_image(GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL)
+	_verifier(
+		is_equal_approx(anime.speed_scale, GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL),
+		"⚠️⚠️ Reposer la même vitesse ne la cumule pas (obtenu : %f, attendu : %f)" % [
+			anime.speed_scale, GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL
+		]
+	)
+	carte.actualiser(heros, 1, true)
+	await get_tree().process_frame
+	_egal(
+		anime.speed_scale, 1.0,
+		"⚠️⚠️ …et la mise en place suivante repart à vitesse normale : la vignette ne garde pas le ralenti"
+	)
+
+	carte.queue_free()
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ==============================================================================
+## ET PAS UNE PASTILLE D'ÉTAT NE LA DÉPLACE (22 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ LE DÉFAUT SIGNALÉ PAR L'AUTEUR, MOT POUR MOT : « quand un personnage utilise l'action défense, son animation
+## n'est plus alignée, elle part vers le fond de la scène ».
+##
+## ⚠️⚠️ CE QUI SE PASSAIT, ET C'EST CE QUE CET ESSAI VERROUILLE : le bas de la place de l'image était pris sur ce qui
+## est DESSINÉ le plus haut — les barres, ou les PASTILLES quand le personnage portait un état. Mesuré dans la fenêtre
+## d'un duel : la place passait de 200x130 à 200x101, l'image MONTRAIT de 14,5 px (90,0 -> 75,5) et RÉTRÉCISSAIT de
+## 22 pour cent (échelle 3,218 -> 2,500). Une créature qui se mettait en garde partait donc vers le fond de la scène,
+## et elle ne pouvait pas se remettre en place : c'est l'existence de la pastille qui décidait.
+##
+## ⚠️⚠️ L'ESSAI N'ÉPROUVE PAS L'ÉTAT « DÉFENSE » MAIS LE MÉCANISME : il prend un état FAVORABLE du catalogue PAR SA
+## PROPRIÉTÉ (`Statuts.get_positifs` — jamais un identifiant, jamais un fichier : les états de l'auteur évoluent, et
+## un essai qui nomme le sien tomberait pour rien), l'applique, et vérifie que la vignette n'a pas bougé d'un pixel.
+func test_une_pastille_d_etat_ne_deplace_pas_l_image() -> void:
+	var nom := "Une pastille d'état ne déplace et ne rétrécit plus l'image de la vignette"
+	_debut(nom)
+
+	var carte: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	add_child(carte)
+
+	var heros := _creature("Chaz")
+	heros.icon = _image(Color.BLUE)
+	heros.sprite = _image(Color.RED)
+	carte.actualiser(heros, 1, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var image := carte.find_child("ImagePerso", true, false) as Node2D
+	var pastilles := carte.find_child("HBoxEffets", true, false) as HBoxContainer
+	var vignette := carte.find_child("Portrait", true, false) as TextureRect
+	var barre_pv := carte.find_child("BarPV", true, false) as TextureProgressBar
+	_verifier(
+		image != null and pastilles != null and vignette != null and barre_pv != null,
+		"La vignette a son image, sa bande de pastilles, sa place et ses barres"
+	)
+	if image == null or pastilles == null or vignette == null or barre_pv == null:
+		carte.queue_free()
+		_fin(nom)
+		return
+
+	_egal(pastilles.get_child_count(), 0, "Sans état, la bande de pastilles est vide")
+	var position_sans_etat := image.position
+	var echelle_sans_etat := image.scale
+
+	var favorables := Statuts.get_positifs()
+	_verifier(not favorables.is_empty(), "Le catalogue porte au moins un état favorable, pour éprouver la pastille")
+	if favorables.is_empty():
+		carte.queue_free()
+		_fin(nom)
+		return
+	heros.appliquer_statut(favorables[0].id)
+	carte.actualiser(heros, 1, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	_verifier(
+		pastilles.get_child_count() > 0,
+		"⭐ L'état en cours se voit sur la vignette : sa pastille existe bien"
+	)
+	_verifier(
+		image.position.is_equal_approx(position_sans_etat),
+		"⭐⭐ L'image ne bouge PAS : elle ne part plus vers le fond (%.1f px avant, %.1f px après)" % [
+			position_sans_etat.y, image.position.y
+		]
+	)
+	_verifier(
+		image.scale.is_equal_approx(echelle_sans_etat),
+		"⭐⭐ …et ne rétrécit pas non plus : la place de l'image n'a pas changé (%.3f avant, %.3f après)" % [
+			echelle_sans_etat.x, image.scale.x
+		]
+	)
+	# ⭐⭐⭐ ET LA RÈGLE DE L'AUTEUR RESTE VRAIE, pastille ou pas : « relever le sprite/cadre juste au-dessus des
+	# barres ». C'est contre les BARRES que l'image se pose — une pastille est un CALQUE, elle se dessine par-dessus.
+	var haut_des_barres := barre_pv.global_position.y - vignette.global_position.y
+	var bas_de_l_image := image.position.y + 2.0 * image.scale.y
+	_verifier(
+		bas_de_l_image <= haut_des_barres + 1.0,
+		"⭐⭐ L'image s'arrête toujours AU-DESSUS des barres, même avec un état (bas %.1f px, barres %.1f px)" % [
+			bas_de_l_image, haut_des_barres
+		]
+	)
+
+	carte.queue_free()
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ==============================================================================
+## ET LE SPRITE PEUT SE MONTRER SEUL (22 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐ LA FENÊTRE D'UN DUEL NE MONTRE QUE LES SPRITES ; SES INFORMATIONS VIVENT DANS SA BANDE (22 déc. 2026, demande
+## de l'auteur : « dans cette fenêtre ce serait bien d'avoir uniquement le sprite et d'afficher les infos ailleurs »).
+##
+## ⚠️⚠️ CE QUI COMPTE ICI, ET QUI EST LE PIÈGE DE CETTE FONCTION : cacher l'habillage NE DOIT PAS changer la taille ni la
+## place de l'image — le ×2,5 du duel et le resserrement des corps à corps sont réglés dessus. Deux façons de rater, et
+## l'essai les verrouille toutes les deux :
+##   • retirer les barres de la mise en page fait GRANDIR l'image (elles bornaient sa place) ;
+##   • un Control CACHÉ sort de la mise en page de son conteneur : sa position n'est plus calculée, la place de l'image
+##     s'effondre, et le sprite DISPARAÎT de l'écran (mesuré, vu à l'écran). C'est pourquoi la vignette rend invisible
+##     au lieu de cacher — et une opacité nulle posée sur le mauvais nœud (le parent `Portrait`) éteint le sprite avec
+##     les informations.
+func test_le_sprite_peut_se_montrer_seul() -> void:
+	var nom := "La vignette sait ne montrer que son sprite, sans bouger d'un pixel"
+	_debut(nom)
+
+	var carte: Variant = (load(CHEMIN_CARTE) as PackedScene).instantiate()
+	add_child(carte)
+
+	var heros := _creature("Chaz")
+	heros.icon = _image(Color.BLUE)
+	heros.sprite = _image(Color.RED)
+	heros.animations = _une_serie([&"idle", &"attack"])
+	carte.actualiser(heros, 1, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var image := carte.find_child("ImagePerso", true, false) as Node2D
+	_verifier(image != null, "La vignette a son image")
+	if image == null:
+		carte.queue_free()
+		_fin(nom)
+		return
+
+	var place_avec_infos: Rect2 = carte.call("_place_de_l_image")
+	var position_avec_infos := image.position
+	var echelle_avec_infos := image.scale
+
+	carte.cacher_les_infos()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	_verifier(carte.a_les_infos_cachees(), "La vignette se souvient qu'elle ne montre plus que son image")
+	_verifier(image.is_visible_in_tree(), "⭐⭐ LE SPRITE RESTE VISIBLE : c'est tout l'objet de la fonction")
+	_verifier(
+		(carte.call("_place_de_l_image") as Rect2).is_equal_approx(place_avec_infos),
+		"⭐⭐ La place de l'image ne change pas (le ×2,5 du duel et le resserrement s'y règlent)"
+	)
+	_verifier(image.position.is_equal_approx(position_avec_infos), "…donc l'image ne bouge pas")
+	_verifier(image.scale.is_equal_approx(echelle_avec_infos), "…et ne change pas de taille")
+	# ⚠️ ET LES INFORMATIONS ONT BIEN DISPARU, chacune : le nom, la position, les deux barres et leurs deux valeurs.
+	for chemin in ["LabelNom", "LabelPos", "BarPV", "BarMP", "ValeurPV", "ValeurMP"]:
+		var controle := carte.find_child(chemin, true, false) as Control
+		_verifier(controle != null, "La vignette a son nœud « %s »" % chemin)
+		if controle != null:
+			_verifier(
+				is_zero_approx(controle.modulate.a),
+				"⭐ « %s » ne se voit plus sur le sprite" % chemin
+			)
+
+	carte.queue_free()
+	await get_tree().process_frame
+	_fin(nom)
+
+
+## ==============================================================================
 ## OUTILS DE LA VIGNETTE
 ## ==============================================================================
 

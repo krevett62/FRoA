@@ -118,7 +118,94 @@ func test_la_marche_connait_sa_direction() -> void:
 		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(3, 3)), dir.AUCUNE,
 		"un pas sur place ne dit aucune direction"
 	)
+	# ⭐⭐⭐ ET UNE DIAGONALE DIT SON AXE LE PLUS FRANC (22 déc. 2026) : c'était LA CAUSE du défaut que l'auteur a vu
+	# (« sur la map les sprites regardent toujours vers le bas, quel que soit leur mouvement »). Le chemin le plus court
+	# d'une grille commence très souvent par une diagonale, et l'ancienne règle rendait `AUCUNE` : la marche tirait alors
+	# une direction AU HASARD, et le carnet du plateau ne recevait rien — la créature retombait donc au repos de base,
+	# face à l'écran, quel que soit son trajet.
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(4, 4)), dir.DROITE,
+		"⭐ Un pas en diagonale dit sa direction, l'horizontal d'abord"
+	)
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(2, 2)), dir.GAUCHE,
+		"…et de l'autre côté, la gauche"
+	)
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(2, 4)), dir.GAUCHE,
+		"…une diagonale gauche-bas reste un pas de côté"
+	)
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(3, 5)), dir.BAS,
+		"⚠️ …mais un pas plus grand en y qu'en x descend"
+	)
+	_egal(
+		AnimationsDeCreature.direction_du_pas(Vector2i(3, 3), Vector2i(5, 4)), dir.DROITE,
+		"⚠️ …et plus grand en x qu'en y va à droite"
+	)
 	_fin("la marche connaît sa direction, et la gauche est la droite retournée")
+
+
+## ⭐⭐⭐ LE REPOS AUSSI SE TOURNE (22 déc. 2026, demande de l'auteur : « nos sprites devraient avoir 3 idle orientés
+## sur la map afin de diriger leur regard dans le sens de leur dernière action (sinon tout le monde regarde dans la même
+## direction, ennemis inclus) »).
+##
+## ⚠️⚠️ LA DIRECTION PASSE AVANT LE NOM DE BASE, exactement comme pour la marche : `idle_haut` gagne sur `idle`, et une
+## série qui n'a que le repos sans direction répond quand même — un jeu sans planches directionnelles ne perd rien.
+## ⚠️⚠️ ET UN REPOS ORIENTÉ EST UN VRAI REPOS : il ne s'IMMOBILISE pas sur sa première image, contrairement au repli
+## sur un clip EMPRUNTÉ (une marche qui sert de pose d'attente, voir `jouer_sur`). Sans quoi une pose d'attente dessinée
+## sur plusieurs images serait clouée sur la première — et c'est le seul endroit où ces deux cas se distinguent.
+func test_le_repos_connait_sa_direction() -> void:
+	var nom := "Le repos se tourne aussi, et un repos orienté reste vivant"
+	_debut(nom)
+	var dir := AnimationsDeCreature.Direction
+	var quatre := _une_serie([&"idle", &"idle_droite", &"idle_haut", &"idle_bas"])
+
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"idle", null, dir.HAUT), &"idle_haut",
+		"Un repos tourné vers le haut joue le sien"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"idle", null, dir.GAUCHE), &"idle_droite",
+		"…et vers la gauche, le dessin de droite : c'est le miroir qui fait la différence"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"idle", null, dir.BAS), &"idle_bas",
+		"…et vers le bas, le sien"
+	)
+	# ⚠️ SANS DIRECTION, LE REPOS DE BASE : c'est la pose d'avant tout geste, celle d'une créature qui n'a rien fait —
+	# et c'est ce nom-là qui empêche la règle de TIRER UNE VARIANTE AU HASARD pour un repos.
+	_egal(
+		AnimationsDeCreature.nom_de(quatre, &"idle"), &"idle",
+		"Sans direction, c'est le repos de base qui répond"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"idle"]), &"idle", null, dir.HAUT), &"idle",
+		"⚠️ Une série sans repos directionnel se rabat sur son repos, sans rien perdre"
+	)
+
+	# ⭐⭐ LE REPOS ORIENTÉ SE JOUE SANS S'IMMOBILISER : c'est ce qui le distingue d'un clip emprunté.
+	var vivant := AnimatedSprite2D.new()
+	vivant.sprite_frames = _une_serie([&"idle_haut", &"attack"])
+	_verifier(AnimationsDeCreature.jouer_sur(vivant, &"idle", null, dir.HAUT), "Le repos orienté se pose")
+	_egal(vivant.animation, &"idle_haut", "…c'est bien lui qui joue")
+	_egal(vivant.is_playing(), true, "…et il ANIME : un vrai repos ne se fige pas")
+	# ⚠️ ET LE MIROIR SUIT LE CLIP, comme pour la marche : demander la gauche à une planche qui ne dessine que la droite,
+	# c'est demander le même dessin retourné.
+	AnimationsDeCreature.jouer_sur(vivant, &"idle", null, dir.GAUCHE)
+	_egal(vivant.flip_h, true, "…et regarder à gauche retourne son dessin")
+	vivant.free()
+
+	# ⚠️ LE REPLI, LUI, RESTE IMMOBILISÉ : c'est le contrôle qui prouve que la reconnaissance par préfixe n'a pas
+	# relâché ce qui existait. Un clip emprunté faute de repos (`walk` ici, qui n'est pas un mot de repos) se fige.
+	var emprunte := AnimatedSprite2D.new()
+	emprunte.sprite_frames = _une_serie([&"walk", &"attack"])
+	AnimationsDeCreature.jouer_sur(emprunte, &"idle")
+	_egal(emprunte.is_playing(), false, "⚠️ Un clip EMPRUNTÉ comme pose d'attente reste, lui, immobilisé")
+	_egal(emprunte.frame, 0, "…sur sa première image")
+	emprunte.free()
+
+	_fin(nom)
 
 
 func _une_serie(clips: Array[StringName], cote: int = 32) -> SpriteFrames:
@@ -492,6 +579,100 @@ func test_le_plateau_anime_ses_creatures() -> void:
 				not (ecran.sprites.get(sans_serie, null) is AnimatedSprite2D),
 				"⚠️ Lui demander un état ne la transforme pas"
 			)
+
+	ecran.queue_free()
+	await get_tree().process_frame
+
+	GameState.equipe_active = avant["equipe"]
+	GameState.etage_combat = avant["etage"]
+	GameState.rencontre_en_cours = avant["rencontre"]
+	GameState.fonds_combat_niveau = avant["fonds"]
+
+	_fin(nom)
+
+
+## ⭐⭐⭐ LE PLATEAU SE SOUVIENT DU SENS DE LA DERNIÈRE ACTION (22 déc. 2026, demande de l'auteur : « nos sprites
+## devraient avoir 3 idle orientés sur la map afin de diriger leur regard dans le sens de leur dernière action (sinon
+## tout le monde regarde dans la même direction, ennemis inclus) »).
+##
+## ⚠️⚠️ LA MARCHE ET L'ATTAQUE DEMANDENT LEUR DIRECTION, MAIS LE RETOUR AU REPOS NE LA DEMANDE PAS : c'est la FIN du
+## trajet (`_on_mouvement_termine`) et la FIN du geste (`_sur_animation_terminee`) qui y ramènent la créature, et ni
+## l'une ni l'autre ne sait dans quel sens elle était tournée. Sans carnet, tout le monde reprendrait la pose de base.
+## C'est donc ce carnet qu'on éprouve ici — en demandant un repos SANS DIRECTION après une marche dirigée : le clip
+## obtenu doit être celui du sens MARCHÉ.
+func test_le_plateau_se_souvient_du_sens_de_la_derniere_action() -> void:
+	var nom := "Le plateau repose la créature en regardant là où elle a marché"
+	_debut(nom)
+
+	# ⚠️ On rend à GameState ce qu'on lui a pris : ces essais montent une partie dans le processus du test.
+	var avant := {
+		"equipe": GameState.equipe_active,
+		"etage": GameState.etage_combat,
+		"rencontre": GameState.rencontre_en_cours,
+		"fonds": GameState.fonds_combat_niveau,
+	}
+
+	var animee := _une_creature("Quatre sens")
+	# ⚠️ LA SÉRIE EST FABRIQUÉE ICI, et la règle la cherche par NOMS : aucun clip du catalogue n'est recopié.
+	animee.animations_tactiques = _une_serie([&"idle", &"idle_bas", &"idle_haut", &"walk_bas", &"walk_haut"], 32)
+	animee.sprite = _une_image(16)
+
+	var equipe := PartyData.new()
+	equipe.nom_equipe = "Le sens de l'essai"
+	var membres: Array[FicheEntite] = [_une_creature("Alpha", 500), _une_creature("Beta", 500)]
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+
+	var etage := DonjonEtage.new()
+	etage.id_etage = "essai_sens_de_la_derniere_action"
+	GameState.etage_combat = etage
+	GameState.fonds_combat_niveau = [] as Array[Texture2D]
+	GameState.rencontre_en_cours = [
+		{ "fiche": animee, "quantite": 1, "distance": GameConstants.Distance.CLOSE },
+	]
+
+	var ecran: Variant = (load(COMBAT_TACTICAL) as PackedScene).instantiate()
+	# ⚠️ LA GRAINE AVANT `add_child` : le déploiement se fait dans le `_ready`.
+	ecran.graine_du_deploiement = GRAINE_DU_DEPLOIEMENT
+	add_child(ecran)
+
+	var posee: FicheEntite = null
+	for combattant in ecran._tous_les_combattants():
+		if ecran._est_un_heros(combattant):
+			continue
+		if combattant.animations_tactiques != null:
+			posee = combattant
+	_verifier(posee != null, "La créature qui apporte une série est sur le plateau")
+	if posee != null:
+		var image := ecran.sprites.get(posee, null) as AnimatedSprite2D
+		_verifier(image != null, "…et son image s'anime")
+		if image != null:
+			# ⚠️ AVANT TOUT GESTE, C'EST LE REPOS DE BASE : la pose d'une créature qui n'a encore rien fait.
+			_egal(image.animation, &"idle", "Elle commence au repos de base, sans direction")
+
+			# ⭐ ELLE MARCHE VERS LE BAS…
+			ecran._animer(posee, &"walk", AnimationsDeCreature.Direction.BAS)
+			_egal(image.animation, &"walk_bas", "Marcher vers le bas joue la marche du bas")
+
+			# ⭐⭐ …ET LE REPOS, DEMANDÉ SANS DIRECTION, GARDE CE SENS-LÀ : c'est tout l'objet de la demande.
+			ecran._animer(posee, AnimationsDeCreature.REPOS)
+			_egal(
+				image.animation, &"idle_bas",
+				"⭐⭐ La fin du trajet la repose EN REGARDANT OÙ ELLE A MARCHÉ (obtenu : %s)" % str(image.animation)
+			)
+			_verifier(not image.flip_h, "…et sans miroir : aller vers le bas ne retourne pas le dessin")
+
+			# ⭐ LE SENS SUIT LE GESTE : une autre marche, un autre repos.
+			ecran._animer(posee, &"walk", AnimationsDeCreature.Direction.HAUT)
+			ecran._animer(posee, AnimationsDeCreature.REPOS)
+			_egal(image.animation, &"idle_haut", "…et après une marche vers le haut, c'est le repos du haut")
+
+			# ⚠️⚠️ UNE DIRECTION SANS DESSIN NE DOIT RIEN CASSER : aucune planche FE ne dessine la gauche (c'est le
+			# MIROIR de la droite qui la fait, voir `orienter`), et la série de l'essai n'a même pas de droite. La
+			# règle retombe alors sur le repos de base — mais le dessin, lui, est bien retourné.
+			ecran._animer(posee, &"walk", AnimationsDeCreature.Direction.GAUCHE)
+			ecran._animer(posee, AnimationsDeCreature.REPOS)
+			_egal(image.flip_h, true, "⭐⭐ Aller à gauche retourne le dessin, même sans clip de gauche")
 
 	ecran.queue_free()
 	await get_tree().process_frame
