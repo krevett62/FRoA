@@ -7,8 +7,8 @@
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_pcvk7"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_lance.tres" id="8_gtlance"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_epee.tres" id="9_gtepee"]
-[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_hache.tres" id="11_gthache"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique.tres" id="10_gtmap"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_hache.tres" id="11_gthache"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique_epee.tres" id="12_gtmapepee"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique_hache.tres" id="13_gtmaphache"]
 
@@ -16,17 +16,18 @@
 script = ExtResource("6_5a8if")
 nom = "Gatorie"
 animations = ExtResource("8_gtlance")
-animations_par_categorie = {
-"lance": ExtResource("8_gtlance"),
-"épée": ExtResource("9_gtepee"),
-"hache": ExtResource("11_gthache")
-}
 animations_tactiques = ExtResource("10_gtmap")
-animations_tactiques_par_categorie = {
-"lance": ExtResource("10_gtmap"),
-"épée": ExtResource("12_gtmapepee"),
-"hache": ExtResource("13_gtmaphache")
+animations_par_categorie = {
+"hache": ExtResource("11_gthache"),
+"lance": ExtResource("8_gtlance"),
+"épée": ExtResource("9_gtepee")
 }
+animations_tactiques_par_categorie = {
+"hache": ExtResource("13_gtmaphache"),
+"lance": ExtResource("10_gtmap"),
+"épée": ExtResource("12_gtmapepee")
+}
+palette = 9
 classe = 67
 race = 22
 dexterite = 5

@@ -1270,9 +1270,12 @@ metadata/_custom_type_script = "uid://bekd0yqiqsrxd"
 
 [node name="Warrior1" parent="Ennemis" unique_id=1302125483 instance=ExtResource("2_guerrier")]
 position = Vector2(105, 107)
+palette = 1
 
 [node name="Warrior2" parent="Ennemis" unique_id=755112846 instance=ExtResource("2_guerrier")]
 position = Vector2(159, 138)
+palette = 1
 
 [node name="Warrior3" parent="Ennemis" unique_id=2116427807 instance=ExtResource("2_guerrier")]
 position = Vector2(203, 105)
+palette = 1

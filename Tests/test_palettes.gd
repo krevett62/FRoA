@@ -17,19 +17,25 @@ const SHADER_ATTENDU: String = "res://Assets/Shaders/teinte_du_tissu.gdshader"
 
 
 func test_le_vocabulaire_des_palettes_tient_ensemble() -> void:
-	_debut("Les palettes et le menu déroulant disent la même chose, et tiennent dans le shader")
+	_debut("Les palettes et chaque menu déroulant disent la même chose, et tiennent dans le shader")
 	var couleurs := GameConstants.PALETTES_DE_TISSU
 	_verifier(couleurs.size() >= 8, "⭐ Au moins huit variantes (%d)" % couleurs.size())
-	# ⚠️⚠️ LE NOMBRE DE NOMS DU MENU DÉROULANT DOIT ÊTRE CELUI DES COULEURS : l'annotation ne sait pas lire une constante,
-	# les deux listes sont donc écrites séparément, et rien d'autre ne dirait qu'elles ont divergé.
-	_egal(
-		_noms_proposes().size(), couleurs.size(),
-		"⭐⭐ Le menu déroulant propose autant de noms que la liste a de couleurs"
-	)
-	_egal(
-		str(_noms_proposes()[0]), "Aucune",
-		"⚠️ La première entrée est « Aucune », celle qui laisse le sprite tel quel"
-	)
+	# ⚠️⚠️ LE NOMBRE DE NOMS DE CHAQUE MENU DÉROULANT DOIT ÊTRE CELUI DES COULEURS : une annotation ne sait pas lire une
+	# constante, les listes sont donc écrites séparément, et rien d'autre ne dirait qu'elles ont divergé. ⭐⭐⭐ ET IL Y A
+	# MAINTENANT DEUX PORTEURS : la fiche d'une créature, et l'unité posée sur une carte stratégique (22 déc. 2026).
+	for porteur in [
+		{"objet": FicheEntite.new() as Object, "nom": "FicheEntite"},
+		{"objet": UniteStrategique.new() as Object, "nom": "UniteStrategique"},
+	]:
+		var noms := _noms_proposes(porteur["objet"])
+		var nom: String = porteur["nom"]
+		_egal(
+			noms.size(), couleurs.size(),
+			"⭐⭐ %s propose autant de noms que la liste a de couleurs" % nom
+		)
+		_egal(str(noms[0]), "Aucune", "⚠️ La première entrée de %s est « Aucune »" % nom)
+		if porteur["objet"] is Node:
+			(porteur["objet"] as Node).free()
 	# ⚠️⚠️ ET LE SHADER NE SAIT PAS TEINTER UN GRIS : il garde la saturation du pixel, donc une variante sans teinte ne
 	# ferait RIEN du tout (le tissu resterait bleu). Une couleur de palette doit donc être SATURÉE — et la première,
 	# « Aucune », est justement celle qui ne sert pas.
@@ -102,11 +108,56 @@ func test_la_palette_choisie_arrive_dans_le_materiau() -> void:
 	_fin("La variante choisie")
 
 
-## LES NOMS DU MENU DÉROULANT DE `FicheEntite.palette`, lus sur la fiche elle-même — c'est-à-dire ce que l'auteur voit
-## vraiment dans son inspecteur (voir la même lecture dans `Tests/test_triangle_des_armes.gd`).
-func _noms_proposes() -> Array[String]:
+## ⭐⭐⭐⭐⭐ UNE ENTRÉE EN SCÈNE COLORÉE (22 déc. 2026, demande de l'auteur : « les ennemis de certaines missions peuvent
+## changer de couleur en partant du même "monstre" en tres, comme ça sinon il me faut un tres par variante »).
+##
+## ⚠️⚠️ CE QUI EST VERROUILLÉ ICI N'EST PAS LA COULEUR, C'EST LA SÉPARATION : la palette d'un placement s'écrit SUR LA
+## COPIE, donc deux « Warrior » de couleurs différentes tiennent dans la même mission avec un seul `.tres`, et le modèle
+## du disque ne bouge pas d'un pouce. Si un jour quelqu'un la pose sur le modèle, tous les placements de ce monstre
+## changeraient de couleur d'un coup — et ce test le dira.
+func test_la_palette_d_un_placement_ne_touche_pas_son_modele() -> void:
+	_debut("Une entrée en scène colorée garde son modèle intact, et son pion prend la couleur")
+	var modele := FicheEntite.new()
+	var unite := UniteStrategique.new()
+	unite.modele = modele
+	unite.palette = 5
+	# ⚠️⚠️ LE PION EST POSÉ AVANT L'ENTRÉE DANS L'ARBRE : c'est `_ready` qui parcourt les images de l'unité, donc un
+	# sprite arrivé après ne serait pas peint. Le cas réel est exactement celui-ci : la scène d'unité porte son
+	# `AnimatedSprite2D` (« Sprite »), et le nœud entre en scène avec lui.
+	var pion := AnimatedSprite2D.new()
+	pion.name = "Sprite"
+	unite.add_child(pion)
+	# ⭐ C'EST L'ENTRÉE DANS L'ARBRE QUI FAIT NAÎTRE L'UNITÉ ET PEINDRE SON PION (le `_ready` du nœud) : on passe donc
+	# par le vrai chemin, pas par un appel de complaisance.
+	add_child(unite)
+	var batailleuse: FicheEntite = unite.unite()
+	_verifier(batailleuse != null, "⭐⭐ L'unité se monte à l'entrée en scène")
+	if batailleuse != null:
+		_egal(batailleuse.palette, 5, "⭐⭐⭐ La couleur choisie est portée par l'unité qui entre en scène")
+		_egal(
+			modele.palette, 0,
+			"⚠️⚠️⚠️ LE MODÈLE N'EST PAS TOUCHÉ : deux placements de couleurs différentes ne se volent pas leur couleur"
+		)
+		_verifier(batailleuse != modele, "…et l'unité est bien une COPIE du modèle, jamais lui")
+	_verifier(pion.material is ShaderMaterial, "⭐⭐ Le pion de la carte prend le matériau du tissu")
+	if pion.material is ShaderMaterial:
+		_egal(
+			(pion.material as ShaderMaterial).get_shader_parameter(&"teinte_voulue"),
+			GameConstants.PALETTES_DE_TISSU[5],
+			"…avec la couleur de la variante choisie"
+		)
+	# ⚠️ ON REND LE NŒUD (et son pion avec lui : ils sont dans l'arbre, donc c'est le test qui les libère).
+	unite.free()
+	_fin("Une entrée en scène colorée")
+
+
+## LES NOMS DU MENU DÉROULANT D'UN PORTEUR, lus sur lui-même — c'est-à-dire ce que l'auteur voit vraiment dans son
+## inspecteur (voir la même lecture dans `Tests/test_triangle_des_armes.gd`).
+func _noms_proposes(objet: Object) -> Array[String]:
 	var liste: Array[String] = []
-	for propriete in FicheEntite.new().get_property_list():
+	if objet == null:
+		return liste
+	for propriete in objet.get_property_list():
 		if str(propriete["name"]) != "palette":
 			continue
 		for nom in str(propriete["hint_string"]).split(",", false):

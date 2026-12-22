@@ -54,6 +54,25 @@ const GROUPE: StringName = &"unites_strategiques"
 ## (`FicheItem.emplacement`), donc l'ordre de la liste n'a pas d'importance.
 @export var equipement: Array[FicheItem] = []
 
+## ⭐⭐⭐⭐⭐ LA COULEUR DE CETTE ENTRÉE EN SCÈNE (22 déc. 2026, demande de l'auteur : « c'est possible de mettre également
+## le choix de palette sur l'unité stratégique (les ennemis de certaines missions peuvent changer de couleur en partant
+## du même "monstre" en tres comme ça sinon il me faut un tres par variante pour un ennemi) ? »).
+##
+## ⚠️⚠️ ELLE S'ÉCRIT SUR LA COPIE, JAMAIS SUR LE MODÈLE (voir `unite()`) : DEUX « Warrior » DE COULEURS DIFFÉRENTES
+## PEUVENT DONC SE TENIR DANS LA MÊME MISSION AVEC UN SEUL `.tres`. C'est exactement la règle du niveau et de
+## l'équipement — et sans elle, colorer un placement aurait coloré tous les autres, puis le modèle sur le disque.
+##
+## ⚠️ ELLE SUIT L'UNITÉ JUSQU'AU COMBAT : c'est la copie qui entre dans la bataille, donc le même ennemi a la même couleur
+## sur la carte stratégique ET dans la fenêtre du duel. Une seule couleur pour une seule unité, du début à la fin.
+##
+## ⚠️ AUCUNE (0, le défaut) : elle ne dit rien, et l'unité garde la couleur de son modèle — donc rien ne change pour les
+## unités d'aujourd'hui. Le jour où un modèle portera lui-même une palette, « Aucune » ici voudra dire « la sienne ».
+##
+## ⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE (comme celle de `FicheEntite`) :
+## c'est une annotation, elle ne sait pas lire une constante, et `Tests/test_palettes.gd` échoue si les deux dérivent.
+@export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
+	"Magenta", "Brun") var palette: int = 0
+
 ## L'unité construite, gardée pour qu'un même nœud ne la fabrique qu'UNE fois.
 var _unite: FicheEntite = null
 
@@ -63,6 +82,41 @@ func _ready() -> void:
 	# ⚠️ ON LA CONSTRUIT À L'ENTRÉE EN SCÈNE (le niveau est chargé), mais `unite()` sait la refaire si un appelant
 	# arrive avant que les définitions du jeu soient prêtes — voir plus bas.
 	unite()
+	# ⭐⭐⭐⭐⭐ ET ON DONNE SA COULEUR AU PION (22 déc. 2026) : les images du pion appartiennent à la SCÈNE de l'unité (un
+	# `AnimatedSprite2D` nommé « Sprite », voir `Scenes/Units/Enemy/warrior.tscn`), donc c'est ici qu'on les peint — APRÈS
+	# la construction, puisque c'est la copie qui porte la palette. ⚠️ On parcourt tout le sous-arbre : une unité peut un
+	# jour porter plusieurs images (un fanion, une ombre), et la porte du jeu ne fait rien d'un nœud qui n'en est pas une.
+	_appliquer_la_palette_aux_images(self)
+	# ⚠️⚠️ ET UNE SECONDE FOIS, PLUS TARD DANS LA FRAME (22 déc. 2026, après que l'auteur a signalé que la couleur d'un
+	# ennemi posé dans une scène ne se voyait pas) : une carte peut poser le MODÈLE, l'équipement ou les IMAGES juste
+	# après l'entrée en scène — un créateur de carte, un chargeur de niveau, une scène qui remplit un pion à la volée —,
+	# et le pion ne serait alors jamais peint, sans le moindre message. Le report laisse finir tout ce qui se pose
+	# pendant cette frame. ⚠️ C'est sans effet quand rien n'a bougé : la porte réécrit le même matériau. Et si l'unité est
+	# libérée entre-temps, l'appel reporté tombe simplement à l'eau (Godot l'oublie avec le nœud).
+	rafraichir_la_palette.call_deferred()
+
+
+## PEINDRE LES IMAGES DE CETTE UNITÉ avec la palette de son entrée en scène (voir `palette`).
+## ⚠️⚠️ UNE SEULE PORTE POUR TOUT LE PROJET : `AnimationsDeCreature.appliquer_la_palette`, la même que le pion du plateau
+## tactique et la vignette du duel — trois écrans, un seul matériau, donc aucune chance qu'ils divergent un jour.
+## ⚠️ Elle est MUETTE pour une unité sans palette : la porte retire alors le matériau, et l'image reste au pixel près.
+func _appliquer_la_palette_aux_images(noeud: Node) -> void:
+	var fiche: FicheEntite = unite()
+	for enfant in noeud.get_children():
+		if enfant is CanvasItem:
+			AnimationsDeCreature.appliquer_la_palette(enfant as CanvasItem, fiche)
+		_appliquer_la_palette_aux_images(enfant)
+
+
+## ⭐⭐⭐⭐⭐ REPEINDRE LES IMAGES DE CETTE UNITÉ — LA PORTE PUBLIQUE (22 déc. 2026). Elle existe pour deux cas qui ne
+## passent pas par `_ready` : un écran qui vient de CHANGER le modèle d'une unité déjà en scène (ou de lui poser une
+## image), et l'essai qui veut voir le résultat sans attendre une frame.
+##
+## ⚠️⚠️ ELLE NE FAIT QUE REPEINDRE : la couleur, elle, se règle sur le placement (`palette`) et vit sur la COPIE de
+## l'unité (voir `unite()`). Appeler cette porte avec `palette` à 0 ne fait donc rien de visible — elle retire seulement
+## un matériau s'il y en avait un.
+func rafraichir_la_palette() -> void:
+	_appliquer_la_palette_aux_images(self)
 
 
 ## L'UNITÉ PRÊTE À SE BATTRE : montée, équipée, et TOUJOURS une copie du modèle.
@@ -73,6 +127,11 @@ func _ready() -> void:
 func unite() -> FicheEntite:
 	if _unite == null:
 		_unite = fabriquer(modele, niveau, graine_du_moment(), equipement)
+		# ⭐⭐⭐⭐⭐ LA COULEUR DE CETTE ENTRÉE EN SCÈNE, POSÉE SUR LA COPIE (voir `palette`, plus haut). ⚠️⚠️ ELLE S'ÉCRIT
+		# ICI ET NULLE PART AILLEURS : c'est le seul endroit où l'unité de CE placement existe, donc le seul où la
+		# colorer ne touche ni le modèle du disque ni les autres placements du même monstre.
+		if _unite != null and palette > 0:
+			_unite.palette = palette
 	return _unite
 
 
