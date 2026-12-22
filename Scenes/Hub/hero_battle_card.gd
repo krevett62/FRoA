@@ -20,6 +20,14 @@ extends Button
 ## est TOUTE la vignette, barres comprises. Le nœud, lui, se pose où on veut (voir `_placer_l_image`) — c'est ce
 ## qui fait qu'une image ne disparaît plus derrière les barres de PV et de MP.
 var _image: Node2D = null
+## ⭐⭐⭐ DE QUEL CÔTÉ REGARDE CETTE IMAGE (21 déc. 2026, demande de l'auteur : « le sprite à droite en flip_h (ils
+## regardent tous les deux du même côté) »). La fenêtre d'un duel oppose deux combattants face à face : celui de droite
+## doit donc regarder vers la GAUCHE.
+##
+## ⚠️⚠️ LA BASCULE EST RETENUE ICI, ET PAS SEULEMENT POSÉE SUR LE NŒUD : `_accorder_l_image` RECRÉE l'image quand la
+## fiche change de nature (un `Sprite2D` devient `AnimatedSprite2D`, et l'inverse) — une bascule posée à la main serait
+## perdue au premier rafraîchissement, et le bonhomme se remettrait à regarder du mauvais côté sans rien dire.
+var image_retournee: bool = false
 var _etat: StringName = AnimationsDeCreature.REPOS
 
 
@@ -249,10 +257,27 @@ func _creer_pastille(texte: String, couleur: Color, infobulle: String) -> PanelC
 	return pastille
 
 
+## ⭐⭐⭐ FAIRE REGARDER L'IMAGE DANS L'AUTRE SENS (21 déc. 2026). C'est la SEULE porte de la bascule : l'appelant dit
+## dans quel sens, la vignette s'en souvient (voir `image_retournee`) et la repose à chaque fois que l'image est
+## reconstruite. ⚠️ Elle n'est donc jamais perdue par un simple `actualiser`.
+func retourner_l_image(retourner: bool) -> void:
+	image_retournee = retourner
+	_appliquer_la_bascule()
+
+
+## La bascule, sur le nœud qui la porte. ⚠️ `flip_h` existe sur les DEUX types d'image que cette vignette monte
+## (`Sprite2D` et `AnimatedSprite2D`) mais pas sur `Node2D` : il faut donc dire lequel, et c'est la seule raison de ces
+## deux branches.
+func _appliquer_la_bascule() -> void:
+	if _image is Sprite2D:
+		(_image as Sprite2D).flip_h = image_retournee
+	elif _image is AnimatedSprite2D:
+		(_image as AnimatedSprite2D).flip_h = image_retournee
+
+
 ## ==============================================================================
 ## L'IMAGE DE LA VIGNETTE : CE QU'ELLE MONTRE, ET OÙ ELLE SE POSE (17 déc. 2026)
-## ==============================================================================
-##
+## ==============================================================================##
 ## ⭐⭐ LA VIGNETTE EST L'IMAGE DE COMBAT D'UN HÉROS dans l'écran de combat — elle suit donc la même règle que les
 ## emplacements des monstres (voir `Combat._accorder_l_animation_du_slot`) : une image fixe se pose telle quelle, et
 ## une FICHE QUI APPORTE UNE SÉRIE fait naître un `AnimatedSprite2D` qui joue ses clips.
@@ -286,6 +311,7 @@ func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 			_image = Sprite2D.new()
 		_image.name = "ImagePerso"
 		portrait.add_child(_image)
+		_appliquer_la_bascule()
 	if animee:
 		var sprites := _image as AnimatedSprite2D
 		sprites.sprite_frames = serie

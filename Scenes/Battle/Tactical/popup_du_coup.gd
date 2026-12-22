@@ -34,6 +34,9 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 @onready var lignes_attaquant: VBoxContainer = find_child("LignesAttaquant", true, false)
 @onready var lignes_defenseur: VBoxContainer = find_child("LignesDefenseur", true, false)
 @onready var conseil: Label = find_child("Conseil", true, false)
+## ⭐⭐⭐ LE TEXTE DU RÉSULTAT, entre les deux cartes et dans la bande claire (21 déc. 2026, demande de l'auteur :
+## « texte affiché le résultat et effets du coup entre les deux infocards dans la zone blanche »).
+@onready var resultat: Label = find_child("Resultat", true, false)
 
 ## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste. Un seul endroit : l'écran n'a pas à
 ## écrire ce mot, et il changera ici s'il en veut un autre.
@@ -90,6 +93,22 @@ func fermer() -> void:
 	ferme.emit()
 
 
+## ⭐⭐⭐ LE RÉSULTAT DU COUP, ÉCRIT ENTRE LES DEUX CARTES (21 déc. 2026, demande de l'auteur : « texte affiché le
+## résultat et effets du coup entre les deux infocards dans la zone blanche »).
+##
+## ⚠️⚠️ LA FENÊTRE NE LE CALCULE PAS : c'est l'ÉCRAN qui a résolu le coup et qui sait ce qui est tombé — les dégâts, un
+## état posé, une résistance, un coup raté. Elle l'écrit, exactement comme elle écrit les chiffres de l'aperçu : une
+## fenêtre qui recomposerait le résultat finirait par annoncer autre chose que ce que le combat a jugé.
+##
+## ⚠️ VIDE = LA ZONE RESTE MUETTE, et c'est son état tant que l'écran n'a rien à dire : la place est prête, le texte
+## viendra quand le coup sera résolu.
+func montrer_le_resultat(texte: String, couleur: Color = COULEUR_D_UN_CHIFFRE) -> void:
+	if resultat == null:
+		return
+	resultat.text = texte
+	resultat.add_theme_color_override("font_color", couleur)
+
+
 ## Un côté : sa vignette (nom, image de combat, barres de PV et de MP) puis ses chiffres.
 ##
 ## ⭐⭐ LA VIGNETTE EST CELLE DU JEU (`HeroBattleCard`), donc les barres, les valeurs et l'image de combat sont
@@ -101,6 +120,11 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 	if vignette != null and fiche != null:
 		vignette.actualiser(fiche, 0, true, 0, false)
 		vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# ⭐⭐⭐ CELUI DE DROITE REGARDE VERS LA GAUCHE (21 déc. 2026, demande de l'auteur : « le sprite à droite en
+		# flip_h (ils regardent tous les deux du même côté) »). ⚠️ LA QUESTION N'EST PAS « HÉROS OU ENNEMI », MAIS « DE
+		# QUEL CÔTÉ DE LA FENÊTRE » : c'est l'alignement qui le dit, et l'appelant le passe déjà — l'attaquant à gauche,
+		# le défenseur à droite, quelle que soit leur allégeance. Les deux se font donc face, toujours.
+		vignette.retourner_l_image(alignement == HORIZONTAL_ALIGNMENT_RIGHT)
 		vignette.teinter_le_nom(GameConstants.COULEUR_ETIQUETTE_HEROS if est_un_heros
 			else GameConstants.COULEUR_ETIQUETTE_ENNEMI)
 	if lignes == null:
