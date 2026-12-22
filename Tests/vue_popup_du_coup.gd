@@ -19,6 +19,34 @@ extends Control
 @onready var popup: PopupDuCoup = find_child("PopupDuCoup", true, false)
 
 
+## ⭐⭐⭐ UNE FICHE DU CATALOGUE QUI PORTE UNE SÉRIE D'ANIMATIONS — la première trouvée, nulle quand il n'y en a
+## aucune. ⚠️ ELLE EST CHERCHÉE, PAS NOMMÉE : la vue ne recopie donc ni un chemin ni une donnée de l'auteur, et elle
+## continue de marcher quand le catalogue bouge.
+func _une_fiche_animee() -> FicheEntite:
+	for dossier in ["res://Resources/Characters", "res://Resources/Monsters"]:
+		var trouvee := _chercher_dans(dossier)
+		if trouvee != null:
+			return trouvee
+	return null
+
+
+func _chercher_dans(dossier: String) -> FicheEntite:
+	var d := DirAccess.open(dossier)
+	if d == null:
+		return null
+	for sous_dossier in d.get_directories():
+		var dedans := _chercher_dans(dossier.path_join(sous_dossier))
+		if dedans != null:
+			return dedans
+	for fichier in d.get_files():
+		if not fichier.ends_with(".tres"):
+			continue
+		var fiche: FicheEntite = load(dossier.path_join(fichier)) as FicheEntite
+		if fiche != null and fiche.get_animations_classiques() != null:
+			return fiche
+	return null
+
+
 ## ⚠️ UN COMBATTANT MONTÉ ICI : ses caractéristiques sont posées par la vue, et tout ce que les règles en tirent se
 ## lit ensuite sur elles.
 func _un_combattant(nom: String, force: int, dexterite: int, agilite: int, mental: int, chance: int,
@@ -67,6 +95,20 @@ func _ready() -> void:
 	_une_arme(heros, "Hache de fer", 5, 2, 28)
 	var adversaire := _un_combattant("Lashiec", 14, 6, 9, 7, 4, 40, 40, 0, 0)
 	_une_arme(adversaire, "Épée longue", 0, 0, 46)
+
+	# ⭐⭐⭐ LES DEUX COMBATTANTS PORTENT UNE VRAIE PLANCHE DU CATALOGUE (22 déc. 2026). La vue les fabrique elle-même
+	# pour tenir des chiffres lisibles, et ils n'avaient donc AUCUNE série d'animations : les gestes du duel et le
+	# resserrement des armes de corps à corps étaient invisibles ici, et c'est la vue qui le disait. On emprunte
+	# l'image et la série à une fiche RÉELLE (la même ressource, aucun chemin recopié), et la vue montre enfin ce
+	# qu'une partie montre.
+	#
+	# ⚠️ SI LE CATALOGUE N'EN A AUCUNE, la vue reste ce qu'elle était : deux combattants muets qui prouvent le reste
+	# (les chiffres, le verdict) sans jamais tomber.
+	var modele := _une_fiche_animee()
+	if modele != null:
+		for fiche in [heros, adversaire]:
+			fiche.sprite = modele.get_sprite_classique()
+			fiche.animations = modele.get_animations_classiques()
 	popup.ouvrir(regles, heros, adversaire, FondsDeCombat.de_reserve(), true, false)
 
 	# ⭐⭐⭐ LA VUE MONTRE AUSSI CE QUE LA FENÊTRE A DE PLUS NEUF (21 déc. 2026) : LE VERDICT entre les deux cartes, et

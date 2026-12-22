@@ -59,6 +59,21 @@ const COULEUR_D_UN_CHIFFRE := Color(0.94, 0.95, 1.0)
 const COULEUR_DE_L_ARME := Color(0.74, 0.76, 0.84)
 
 
+## ⭐⭐⭐ COMBIEN LES DEUX COMBATTANTS SE RAPPROCHENT DU CENTRE QUAND LE COUP SE PORTE DE PRÈS (22 déc. 2026, demande de
+## l'auteur : « resserrer les deux personnages vers le centre du popup quand ce sont des armes de corps à corps
+## (range = 1/2), les laisser aux extrémités de la fenêtre dans les autres cas (range > 2) »).
+##
+## ⚠️ C'EST UN RÉGLAGE, PAS UN CALCUL : le décalage se donne en PIXELS, se pose sur chaque vignette (l'une vers la
+## droite, l'autre vers la gauche) et se règle ici, à l'œil, entre deux essais. Grossir la valeur rapproche les deux
+## corps ; la mettre à zéro remet le duel aux extrémités, exactement comme il était avant.
+const RESSERREMENT_DU_CORPS_A_CORPS: float = 110.0
+
+## ⭐ LA PORTÉE QUI SÉPARE LES DEUX FAÇONS DE SE BATTRE, telle que l'auteur l'a dite : « corps à corps (range = 1/2) »,
+## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu
+## (`FicheItem.portee`, « 1 = Mêlée, >1 = Distance »).
+const PORTEE_DU_CORPS_A_CORPS: int = 2
+
+
 func _ready() -> void:
 	if conseil != null:
 		conseil.text = MOT_DE_SORTIE
@@ -85,6 +100,22 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		attaquant_est_un_heros, HORIZONTAL_ALIGNMENT_LEFT)
 	_remplir_un_cote(vignette_defenseur, lignes_defenseur, panneaux.get("defenseur", {}), defenseur,
 		defenseur_est_un_heros, HORIZONTAL_ALIGNMENT_RIGHT)
+	# ⭐⭐⭐ DE PRÈS OU DE LOIN (22 déc. 2026, demande de l'auteur) : quand le coup part d'une arme de CORPS À CORPS — sa
+	# portée vaut jusqu'à `PORTEE_DU_CORPS_A_CORPS`, c'est-à-dire 1 ou 2 — les deux combattants viennent vers le centre
+	# de la fenêtre : l'attaquant vers la droite, le défenseur vers la gauche, et c'est ce que montre un duel au
+	# contact. Au-delà, ils restent aux extrémités — le tir se lit alors d'un bout à l'autre du cadre.
+	#
+	# ⚠️⚠️ LA DÉCISION SE PREND ICI, ET NULLE PART AILLEURS : c'est la fenêtre qui reçoit les deux fiches, donc la seule
+	# qui sache avec quoi l'on frappe. L'ÉCRAN, lui, n'a rien à transmettre — il donne déjà l'attaquant.
+	# ⚠️ SANS ARME (un pouvoir, une attaque à mains nues), on ne rapproche RIEN : aucune donnée ne dit « de près », et
+	# le duel garde sa mise en place d'origine plutôt que d'en inventer une.
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	var ecart := RESSERREMENT_DU_CORPS_A_CORPS \
+		if arme != null and arme.portee <= PORTEE_DU_CORPS_A_CORPS else 0.0
+	if vignette_attaquant != null:
+		vignette_attaquant.decaler_l_image(ecart)
+	if vignette_defenseur != null:
+		vignette_defenseur.decaler_l_image(-ecart)
 	visible = true
 
 
@@ -131,12 +162,28 @@ func montrer_le_resultat(texte: String, couleur: Color = Color(0, 0, 0, 0)) -> v
 ## ⚠️⚠️ L'ESQUIVE EST DONC LA SEULE ANIMATION DU DÉFENSEUR ICI, et elle ne se joue QUE sur un raté : un défenseur qui
 ## bougerait sur un coup porté mentirait sur ce qu'il vient de prendre.
 ##
-## ⚠️ `dodge` EST UNE FAMILLE DE LA RÈGLE (voir `AnimationsDeCreature.FAMILLES`), pas un nom de clip : une créature
-## dont la planche n'en a pas garde simplement sa pose de repos, sans que rien ne casse.
-func jouer_les_gestes(touche: bool) -> void:
+## ⚠️ `dodge`, `hurt` ET `die` SONT DES FAMILLES DE LA RÈGLE (voir `AnimationsDeCreature.FAMILLES`), pas des noms de
+## clip : une créature dont la planche n'en a pas garde simplement sa pose de repos, sans que rien ne casse.
+##
+## ⭐⭐⭐ LE DÉFENSEUR JOUE SA RÉACTION, ET SEULEMENT ELLE (22 déc. 2026, demande de l'auteur : « seul l'attaquant doit
+## effectuer son animation d'attaque, le défenseur joue soit hit/dodge/dead avec repli sur idle ») :
+##   • `die`  — il vient de tomber, et c'est ce qui vient d'être résolu (`coup["tombe"]`) ;
+##   • `dodge`— le coup a raté, et c'est LA seule chose qu'un défenseur a à mimer d'un coup qui ne l'a pas touché ;
+##   • `hurt` — il encaisse. ⚠️ « hit » dans ses mots, et c'est la MÊME famille (voir `AnimationsDeCreature.FAMILLES` :
+##              `hurt`, `touche`, `blesse`).
+## ⚠️⚠️ IL NE JOUE DONC JAMAIS SON ATTAQUE, et c'est tout l'objet de cette correction : les deux combattants mimaient
+## le même geste. Le repli sur `idle` n'est pas écrit ici — il vit dans la RÈGLE (voir `AnimationsDeCreature._clip_pour`,
+## qui rend le repos avant la première animation), donc il vaut pour toutes les créatures du jeu à la fois.
+func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
 	if vignette_attaquant != null:
 		vignette_attaquant.jouer_le_geste(&"attack")
-	if not touche and vignette_defenseur != null:
+	if vignette_defenseur == null:
+		return
+	if tombe:
+		vignette_defenseur.jouer_le_geste(&"die")
+	elif touche:
+		vignette_defenseur.jouer_le_geste(&"hurt")
+	else:
 		vignette_defenseur.jouer_le_geste(&"dodge")
 
 

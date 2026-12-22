@@ -4999,35 +4999,26 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		params_du_classeur
 	)
 
-	# ⭐⭐⭐ LA FENÊTRE S'OUVRE AVANT QUE LE COUP SOIT JOUÉ, ET ELLE ATTEND SON CLIC (21 déc. 2026, décision de
-	# l'auteur : « (a) à chaque coup — l'animation démarre quand on confirme l'attaque/sort »).
-	# ⚠️⚠️ L'ORDRE EST TOUT LE SUJET, ET IL EST CELUI DE FE :
-	#   1. elle montre ce que le combat VA juger (l'esquive d'en face et l'arme tenue compris) — calculé sur l'état
-	#      d'AVANT le coup, sinon elle annoncerait des chances calculées sur une cible déjà amochée ;
-	#   2. le joueur la lit et clique ;
-	#   3. le coup se joue alors pour de bon — ses gestes, son texte, son journal — et l'écran est à nouveau visible.
+	# ⭐⭐⭐ ON ATTEND D'ABORD CE QUE LA CARTE MONTRE (22 déc. 2026, retour de l'auteur : « actuellement le popup
+	# apparaît alors que l'unité est encore en déplacement avant même d'atteindre l'ennemi » ; « attendre l'action /
+	# animation de déplacement sur la map (sans afficher le journal) »).
 	#
-	# ⚠️⚠️ ET L'ATTENTE NE VAUT QUE POUR LES COUPS DES SIENS (21 déc. 2026, BUG de l'auteur : « je n'ai pu jouer qu'un
-	# seul personnage et après avoir cliqué sur fin de tour, tous les boutons grisés et je ne peux plus rien faire »).
-	# ⚠️ LA PREMIÈRE VERSION ATTENDAIT LE CLIC POUR TOUT LE MONDE, monstres compris : pendant leur phase, le joueur
-	# n'a plus la main — s'il ne clique pas sur la fenêtre (ou ne la voit pas), le tour du monstre ne se termine JAMAIS,
-	# la phase d'en face reste en cours et tous ses boutons restent grisés. C'était exactement cela.
-	# ⭐ DÉSORMAIS : le coup d'un monstre MONTRE sa fenêtre et continue — c'est le clic qui suit (celui qui passe la
-	# main, `_attendre_le_clic`) qui la referme aussi. Il voit donc les mêmes chiffres, et aucun tour ne peut se
-	# bloquer.
-	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
-		# ⭐⭐⭐ LA FENÊTRE MONTRE LE VERDICT DÈS SON OUVERTURE (21 déc. 2026) : le coup est résolu depuis le début de
-		# cette fonction, et l'auteur l'a dit ainsi — « le résultat est déjà connu lorsqu'on joue la fenêtre
-		# d'animation vu que c'est le plateau qui résout le combat en arrière ». Elle n'a donc rien à attendre, et le
-		# joueur lit ce qui vient de se passer en même temps que l'aperçu.
-		_fenetre_du_coup.montrer_le_resultat(ligne)
-		if _est_du_cote_des_heros(attaquant):
-			await _fenetre_du_coup.ferme
-		# ⭐⭐⭐ PUIS LES GESTES SE JOUENT, AU MOMENT OÙ LE COUP EST PORTÉ — c'est-à-dire après le clic (21 déc. 2026,
-		# demande de l'auteur : « faire jouer l'animation uniquement l'attaquant (le défenseur joue son animation
-		# d'esquive si le coup rate) »). ⚠️ L'ATTAQUANT JOUE, LE DÉFENSEUR NE JOUE QUE S'IL A ESQUIVÉ : celui qui
-		# encaisse n'a rien à mimer ici, c'est son pion sur le plateau qui montre sa touche ou sa chute (plus bas).
-		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]))
+	# ⚠️⚠️ L'ORDRE EST CELUI DU JEU DONT CETTE FENÊTRE VIENT — et il se lit en deux temps, tous deux plus bas : la
+	# CARTE joue son action (le trajet, puis le coup), PUIS le duel s'ouvre, PUIS le journal raconte. La fenêtre ne
+	# peut donc pas se poser tant qu'une image marche : elle masquerait justement ce qu'on venait de lancer.
+	#
+	# ⚠️ ON ATTEND LE MOUVEMENT, PAS UNE DURÉE FIXE (voir `mouvement_en_cours`, que `_on_mouvement_termine` fait
+	# retomber) : un trajet de deux cases et un trajet de six ne se ressemblent pas, et une seconde en dur serait
+	# trop courte pour l'un, trop longue pour l'autre. Une créature dont l'image saute à sa case (aucun tween, voir
+	# `_deplacer_l_image`) ne fait rien attendre du tout : la boucle ne tourne pas une seule fois.
+	while mouvement_en_cours and is_instance_valid(self):
+		await get_tree().process_frame
+	if not is_instance_valid(self):
+		return
+
+	# ⚠️⚠️ LA FENÊTRE S'OUVRE PLUS BAS, APRÈS L'ACTION DE LA CARTE (22 déc. 2026) : la carte frappe d'abord — ses
+	# gestes et son effet sont juste en dessous —, et c'est SEULEMENT ENSUITE que le duel se pose, avant le journal.
+	# L'ordre demandé par l'auteur est exactement celui-là (voir le commentaire qui porte la fenêtre, plus bas).
 
 	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
 	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
@@ -5068,6 +5059,37 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 			true
 		)
 		delai += DECALAGE_ENTRE_LES_EFFETS
+
+	# ⭐⭐⭐ LA FENÊTRE S'OUVRE APRÈS L'ACTION DE LA CARTE, ET ELLE ATTEND SON CLIC (22 déc. 2026, ordre demandé par
+	# l'auteur : « attendre l'action/animation de déplacement sur la map (sans afficher le journal) → lancer le popup
+	# et jouer l'animation s'il y en a une → affichage du journal »).
+	#
+	# ⚠️⚠️ L'ORDRE EST CELUI DU JEU DONT CETTE FENÊTRE VIENT, et il ne se lit qu'ici, en entier :
+	#   1. la CARTE a déjà joué — le trajet (`mouvement_en_cours`, attendu en haut de cette fonction), le geste
+	#      d'attaque, la touche encaissée et l'effet du coup, juste au-dessus ;
+	#   2. la FENÊTRE se pose alors et montre ce que le combat a jugé (l'esquive d'en face et l'arme tenue compris,
+	#      calculés sur l'état d'AVANT le coup) ; le joueur la lit et clique ;
+	#   3. le duel se joue — l'attaquant son attaque, le défenseur sa RÉACTION (voir `jouer_les_gestes`) ;
+	#   4. et le JOURNAL raconte enfin, plus bas : c'est ce qui donnait à l'auteur l'impression que tout arrivait trop
+	#      tôt, la ligne partant avant qu'on ait rien vu.
+	#
+	# ⚠️⚠️ ET L'ATTENTE DU CLIC NE VAUT QUE POUR LES COUPS DES SIENS (21 déc. 2026, BUG de l'auteur : « je n'ai pu jouer
+	# qu'un seul personnage et après avoir cliqué sur fin de tour, tous les boutons grisés et je ne peux plus rien
+	# faire »). ⚠️ La première version attendait le clic pour TOUT LE MONDE, monstres compris : pendant leur phase, le
+	# joueur n'a plus la main — s'il ne clique pas sur la fenêtre, le tour du monstre ne se termine jamais. ⭐ Un coup
+	# de monstre MONTRE donc sa fenêtre et continue ; c'est le clic qui suit (`_attendre_le_clic`) qui la referme aussi.
+	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
+		# ⭐⭐⭐ LA FENÊTRE MONTRE LE VERDICT DÈS SON OUVERTURE (21 déc. 2026) : le coup est résolu depuis le début de
+		# cette fonction, et l'auteur l'a dit ainsi — « le résultat est déjà connu lorsqu'on joue la fenêtre
+		# d'animation vu que c'est le plateau qui résout le combat en arrière ». Elle n'a donc rien à attendre.
+		_fenetre_du_coup.montrer_le_resultat(ligne)
+		if _est_du_cote_des_heros(attaquant):
+			await _fenetre_du_coup.ferme
+		# ⭐⭐⭐ LES DEUX GESTES DU DUEL (22 déc. 2026) : l'attaquant joue SON attaque, et le défenseur sa RÉACTION —
+		# `die` s'il vient de tomber, `dodge` si le coup a raté, `hurt` s'il encaisse. ⚠️ Le verdict est passé EN
+		# ENTIER (`tombe` compris) : c'est le seul instant où la fenêtre sait ce qui vient d'être jugé, et le repli
+		# sur `idle` n'est pas écrit ici — il vit dans `AnimationsDeCreature`.
+		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]), bool(coup["tombe"]))
 
 	# ⭐⭐⭐ LA LIGNE DU COUP VA AU JOURNAL (voir plus haut, où elle est composée) : le DÉ, les étiquettes du système, le
 	# bilan coloré et la marque « (mort) » s'écrivent exactement comme dans le combat classique, et c'est ce qui donne au

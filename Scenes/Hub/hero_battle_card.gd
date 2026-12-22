@@ -28,6 +28,12 @@ var _image: Node2D = null
 ## fiche change de nature (un `Sprite2D` devient `AnimatedSprite2D`, et l'inverse) — une bascule posée à la main serait
 ## perdue au premier rafraîchissement, et le bonhomme se remettrait à regarder du mauvais côté sans rien dire.
 var image_retournee: bool = false
+## ⭐⭐⭐ LE DÉCALAGE HORIZONTAL DE L'IMAGE DANS SA PLACE (22 déc. 2026, voir `decaler_l_image`) : les deux combattants
+## d'un duel d'armes de corps à corps se rapprochent du centre de la fenêtre, et celle de droite vient vers la gauche
+## (décalage négatif). ⚠️ IL EST RETENU ICI, comme la bascule, et pour la même raison : `_accorder_l_image` RECRÉE
+## l'image quand la fiche change de nature, et un décalage posé à la main serait perdu au premier rafraîchissement.
+## ⚠️ Zéro par défaut : partout ailleurs (bandeau, taverne, écran de combat, duel à distance), rien ne bouge.
+var _decalage_de_l_image: float = 0.0
 var _etat: StringName = AnimationsDeCreature.REPOS
 
 
@@ -275,6 +281,22 @@ func _appliquer_la_bascule() -> void:
 		(_image as AnimatedSprite2D).flip_h = image_retournee
 
 
+## ⭐⭐⭐ DÉCALER L'IMAGE VERS LE CENTRE DE LA FENÊTRE (22 déc. 2026, demande de l'auteur sur le duel : « resserrer les
+## deux personnages vers le centre du popup quand ce sont des armes de corps à corps (range = 1/2), les laisser aux
+## extrémités de la fenêtre dans les autres cas (range > 2) »).
+##
+## ⚠️⚠️ CE N'EST PAS LA VIGNETTE QUI DÉCIDE : elle ne sait pas dans quel écran elle se trouve, ni de quel côté elle est
+## posée. L'appelant donne le décalage en pixels — POSITIF vers la droite, donc négatif pour celle de droite — et zéro
+## remet tout en place.
+##
+## ⭐ LA VALEUR PAR DÉFAUT EST ZÉRO, ET C'EST CE QUI GARANTIT QUE RIEN D'AUTRE NE BOUGE : le bandeau du donjon, la
+## taverne, l'écran de combat et le duel à distance passent tous par le même placement, sans jamais demander de
+## décalage.
+func decaler_l_image(decalage: float) -> void:
+	_decalage_de_l_image = decalage
+	_placer_l_image()
+
+
 ## ==============================================================================
 ## L'IMAGE DE LA VIGNETTE : CE QU'ELLE MONTRE, ET OÙ ELLE SE POSE (17 déc. 2026)
 ## ==============================================================================##
@@ -389,7 +411,10 @@ func _placer_l_image() -> void:
 	if _image == null or portrait == null or not _image.visible:
 		return
 	var place := _place_de_l_image()
-	_image.position = place.get_center()
+	# ⭐⭐⭐ LE DÉCALAGE VERS LE CENTRE (22 déc. 2026) : un duel d'armes de corps à corps se joue de près, les deux
+	# combattants se rapprochent donc du milieu de la fenêtre (voir `decaler_l_image`). ⚠️ Zéro partout ailleurs, et
+	# c'est sa valeur par défaut — le reste du jeu ne bouge pas d'un pixel.
+	_image.position = place.get_center() + Vector2(_decalage_de_l_image, 0.0)
 	var image := AnimationsDeCreature.image_courante(_image)
 	if image == null:
 		return
