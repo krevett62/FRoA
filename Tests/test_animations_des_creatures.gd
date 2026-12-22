@@ -230,9 +230,27 @@ func test_le_choix_du_clip_d_un_etat() -> void:
 	)
 	_egal(
 		AnimationsDeCreature.nom_de(_une_serie([&"dos", &"walk"]), &"idle"),
-		&"",
-		"…et au repos non plus : la figure garde sa pose plutôt que de mimer un coup"
+		&"dos",
+		"⭐⭐ Au repos, une planche sans pose d'attente emprunte le premier clip de la série"
 	)
+	# ⭐⭐⭐⭐⭐ ET LA PORTE L'IMMOBILISE (22 déc. 2026) : c'est la réponse COMPLÈTE au défaut que l'auteur a signalé
+	# quatre fois (« les deux personnages jouent une animation d'attaque »). ⚠️ Sans cette immobilisation, ce repli
+	# BOUCLE un coup — un combattant au repos mimait une attaque en continu. Mesuré sur la planche-contact de son
+	# Warrior, image par image : son image 0 (le premier clip de sa série, `attack`) le montre DEBOUT, hache au côté ;
+	# sa dernière image est un artefact, et c'est pour ça que ce n'est PAS elle qu'on emprunte.
+	var emprunte := AnimatedSprite2D.new()
+	emprunte.sprite_frames = _une_serie([&"dos", &"walk"])
+	_egal(AnimationsDeCreature.jouer_sur(emprunte, &"idle"), true,
+		"au repos, la porte doit avoir posé quelque chose")
+	_egal(emprunte.animation, &"dos", "…le premier clip de la série")
+	_egal(emprunte.is_playing(), false, "…et elle doit l'avoir IMMOBILISÉ, pas laissé tourner")
+	_egal(emprunte.frame, 0, "…sur sa première image, qui est la pose debout de la planche")
+	# ⚠️ ET UNE PLANCHE QUI A UNE POSE D'ATTENTE CONTINUE DE VIVRE : son repos s'anime, comme avant.
+	var vivante := AnimatedSprite2D.new()
+	vivante.sprite_frames = _une_serie([&"idle", &"attack"])
+	AnimationsDeCreature.jouer_sur(vivante, &"idle")
+	_egal(vivante.animation, &"idle", "une planche qui a un repos joue SON repos")
+	_egal(vivante.is_playing(), true, "…et son repos ANIME : il ne se fige pas")
 	# ⭐⭐⭐⭐⭐ LE REPOS DES PLANCHES FE, C'EST `default` (22 déc. 2026) : c'est le slot que l'auteur remplit pour la pose
 	# d'attente, et c'est son absence qui faisait attaquer ses deux combattants — le sien est vide, mesuré (0 image),
 	# donc la règle retombait sur `attack`. Une planche qui l'a rempli se tient tranquille.

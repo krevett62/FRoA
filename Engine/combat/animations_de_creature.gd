@@ -196,7 +196,10 @@ static func nom_de(
 	# sont ["attack", "critique", "default", "hurt"] : une esquive et une mort y jouaient donc une ATTAQUE, et le
 	# repos aussi (avant que `default` n'entre dans la famille `idle`). `&""` veut dire « il n'y a rien à jouer » :
 	# l'appelant laisse alors son image tranquille, dans la pose où elle est.
-	if ETATS_DE_REACTION.has(etat) or etat == REPOS:
+	# ⚠️⚠️ LE REPOS, LUI, N'EST PAS ABANDONNÉ : sans pose d'attente, il emprunte le premier clip de la série — mais
+	# `jouer_sur` l'IMMOBILISE sur sa première image (voir là-bas, et la planche-contact du Warrior de l'auteur, dont
+	# l'image 0 le montre debout, hache au côté). Une image fixe vaut mieux qu'un faux geste.
+	if ETATS_DE_REACTION.has(etat):
 		return &""
 	return StringName(noms[0])
 
@@ -274,7 +277,18 @@ static func jouer_sur(
 	orienter(sprite, direction)
 	if sprite.animation == nom and sprite.is_playing():
 		return false
+	# ⭐⭐⭐⭐⭐ AU REPOS, UNE PLANCHE SANS POSE D'ATTENTE EMPRUNTE UNE IMAGE, ET ON L'IMMOBILISE (22 déc. 2026).
+	#
+	# C'est la réponse complète au défaut que l'auteur a signalé quatre fois (« les deux personnages jouent une
+	# animation d'attaque ») : sa planche n'a ni `idle`, ni `repos`, ni même un `default` rempli — mais son image 0
+	# est le combattant DEBOUT, hache au côté (vérifié sur sa propre planche-contact, image par image).
+	#
+	# ⚠️⚠️ SANS CETTE IMMOBILISATION, le repli sur le premier clip BOUCLE un coup : le combattant au repos mimait une
+	# attaque en continu. Ici, il se tient tranquille sur une image — ce qui est exactement ce qu'un repos doit être.
 	sprite.play(nom)
+	if etat == REPOS and not FAMILLES[REPOS].has(nom):
+		sprite.pause()
+		sprite.frame = 0
 	return true
 
 
