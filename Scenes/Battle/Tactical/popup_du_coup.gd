@@ -36,7 +36,11 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 @onready var conseil: Label = find_child("Conseil", true, false)
 ## ⭐⭐⭐ LE TEXTE DU RÉSULTAT, entre les deux cartes et dans la bande claire (21 déc. 2026, demande de l'auteur :
 ## « texte affiché le résultat et effets du coup entre les deux infocards dans la zone blanche »).
-@onready var resultat: Label = find_child("Resultat", true, false)
+##
+## ⚠️⚠️ C'EST UN RichTextLabel, COMME PARTOUT AILLEURS (décision de l'auteur : « passe le en richtextlabel comme on
+## fait partout ailleurs »), ET PAS UN CHOIX DE CONFORT : la ligne que la fenêtre reçoit est CELLE DU JOURNAL DE COMBAT
+## — la même chaîne, avec son dé et ses couleurs. Un simple `Label` aurait affiché les balises en clair.
+@onready var resultat: RichTextLabel = find_child("Resultat", true, false)
 
 ## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste. Un seul endroit : l'écran n'a pas à
 ## écrire ce mot, et il changera ici s'il en veut un autre.
@@ -96,17 +100,44 @@ func fermer() -> void:
 ## ⭐⭐⭐ LE RÉSULTAT DU COUP, ÉCRIT ENTRE LES DEUX CARTES (21 déc. 2026, demande de l'auteur : « texte affiché le
 ## résultat et effets du coup entre les deux infocards dans la zone blanche »).
 ##
-## ⚠️⚠️ LA FENÊTRE NE LE CALCULE PAS : c'est l'ÉCRAN qui a résolu le coup et qui sait ce qui est tombé — les dégâts, un
-## état posé, une résistance, un coup raté. Elle l'écrit, exactement comme elle écrit les chiffres de l'aperçu : une
-## fenêtre qui recomposerait le résultat finirait par annoncer autre chose que ce que le combat a jugé.
+## ⚠️⚠️ LA FENÊTRE NE LE CALCULE PAS, ET ELLE N'A RIEN À ATTENDRE : le plateau résout le coup AVANT de l'ouvrir (mots
+## de l'auteur : « le résultat est déjà connu lorsqu'on joue la fenêtre d'animation vu que c'est le plateau qui résout
+## le combat en arrière »). Elle reçoit donc le verdict en même temps que l'aperçu, et elle l'écrit tel quel.
 ##
-## ⚠️ VIDE = LA ZONE RESTE MUETTE, et c'est son état tant que l'écran n'a rien à dire : la place est prête, le texte
-## viendra quand le coup sera résolu.
-func montrer_le_resultat(texte: String, couleur: Color = COULEUR_D_UN_CHIFFRE) -> void:
+## ⭐⭐ LE TEXTE EST CELUI DU JOURNAL, MOT POUR MOT : l'écran le compose UNE fois (voir `JournalDeCombat.ligne_attaque`)
+## et l'envoie aux deux endroits — ici et dans le récit. Le joueur lit donc exactement la même ligne colorée dans la
+## fenêtre et dans le journal, et une correction n'aura jamais à être faite deux fois.
+##
+## ⚠️ VIDE = LA ZONE RESTE MUETTE : la place est prête, et c'est son état tant que l'écran n'a rien à dire.
+## ⭐ `couleur` SANS ALPHA N'EST PAS UNE COULEUR : le texte garde alors les siennes (celles du journal).
+func montrer_le_resultat(texte: String, couleur: Color = Color(0, 0, 0, 0)) -> void:
 	if resultat == null:
 		return
-	resultat.text = texte
-	resultat.add_theme_color_override("font_color", couleur)
+	var corps := texte
+	if couleur.a > 0.0:
+		corps = "[color=#%s]%s[/color]" % [couleur.to_html(false), texte]
+	# ⚠️ LE CENTRAGE SE DEMANDE DANS LE TEXTE : un RichTextLabel n'a pas d'alignement propre, et c'est la même
+	# convention que le reste du projet (le BBCode dans les textes plutôt qu'un réglage de nœud).
+	resultat.text = "[center]%s[/center]" % corps
+
+
+## ⭐⭐⭐ LES GESTES DU DUEL (21 déc. 2026, demande de l'auteur : « faire jouer l'animation uniquement l'attaquant (le
+## défenseur joue son animation d'esquive si le coup rate) »).
+##
+## ⭐⭐ L'ATTAQUANT JOUE, LE DÉFENSEUR NON — ET C'EST VOULU : celui qui encaisse ne mime rien ici, c'est le plateau qui
+## montre déjà sa touche ou sa chute sur son pion. Ce que la fenêtre ajoute, c'est ce qu'un duel a de plus : un coup
+## RATÉ se voit sur celui qui l'esquive.
+##
+## ⚠️⚠️ L'ESQUIVE EST DONC LA SEULE ANIMATION DU DÉFENSEUR ICI, et elle ne se joue QUE sur un raté : un défenseur qui
+## bougerait sur un coup porté mentirait sur ce qu'il vient de prendre.
+##
+## ⚠️ `dodge` EST UNE FAMILLE DE LA RÈGLE (voir `AnimationsDeCreature.FAMILLES`), pas un nom de clip : une créature
+## dont la planche n'en a pas garde simplement sa pose de repos, sans que rien ne casse.
+func jouer_les_gestes(touche: bool) -> void:
+	if vignette_attaquant != null:
+		vignette_attaquant.jouer_le_geste(&"attack")
+	if not touche and vignette_defenseur != null:
+		vignette_defenseur.jouer_le_geste(&"dodge")
 
 
 ## Un côté : sa vignette (nom, image de combat, barres de PV et de MP) puis ses chiffres.

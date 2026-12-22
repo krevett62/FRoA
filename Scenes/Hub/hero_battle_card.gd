@@ -287,6 +287,22 @@ func _appliquer_la_bascule() -> void:
 ##
 ## ⚠️ HORS COMBAT, RIEN NE SE JOUE : le bandeau du donjon montre le portrait, et une série n'y a rien à faire
 ## (même règle que pour l'image, voir `actualiser`).
+## ⭐⭐⭐ FAIRE JOUER UN GESTE À CETTE VIGNETTE (21 déc. 2026, demande de l'auteur sur la fenêtre d'un duel : « faire
+## jouer l'animation uniquement l'attaquant (le défenseur joue son animation d'esquive si le coup rate) »).
+##
+## C'est la SEULE porte de l'animation : l'appelant dit l'ÉTAT voulu (`&"attack"`, `&"dodge"`, `&"die"`…), et la vignette
+## s'en remet à `AnimationsDeCreature` pour trouver le clip — les synonymes français, les variantes et le repli au repos
+## compris. ⚠️ Aucun écran n'a donc à connaître un nom de clip : c'est la RÈGLE qui les choisit (voir
+## `AnimationsDeCreature.FAMILLES`), et c'est ce qui fait qu'une créature s'anime de la même façon partout.
+##
+## ⚠️ SANS SÉRIE, IL N'Y A RIEN À JOUER : une vignette qui montre un portrait fixe encaisse l'appel sans rien faire et
+## sans se plaindre — c'est le cas normal du bandeau du donjon, pas une anomalie.
+func jouer_le_geste(etat: StringName) -> void:
+	if not (_image is AnimatedSprite2D):
+		return
+	_animer(etat)
+
+
 func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 	if portrait == null or fiche == null:
 		return

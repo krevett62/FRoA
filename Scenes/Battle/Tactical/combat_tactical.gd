@@ -4963,6 +4963,35 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
 
+	# ⭐⭐⭐ LA LIGNE DU COUP EST COMPOSÉE ICI, UNE SEULE FOIS, POUR DEUX DESTINATIONS (21 déc. 2026, décision de
+	# l'auteur : « le résultat est déjà connu lorsqu'on joue la fenêtre d'animation vu que c'est le plateau qui résout
+	# le combat en arrière »). La fenêtre l'affiche entre les deux infocards, le journal l'écrit à sa place — et c'est
+	# LA MÊME CHAÎNE, donc le joueur lit le même coup, avec son dé et ses couleurs, aux deux endroits.
+	#
+	# ⚠️⚠️ ELLE SE COMPOSE MAINTENANT, ET PAS PLUS BAS : la fenêtre s'ouvre AVANT que le coup soit joué, et elle a
+	# besoin du verdict dès ce moment-là. ⚠️ Rien n'est anticipé pour autant — `resoudre_un_coup` a déjà appliqué les
+	# dégâts, et `defenseur.est_vivant()` est donc relu APRÈS eux, sans quoi la marque « (mort) » n'arriverait jamais à
+	# temps dans la ligne.
+	#
+	# ⚠️ L'ÉCRAN NE LUI PASSE QUE CE QU'IL EST SEUL À SAVOIR (décision de l'auteur) : les noms DÉJÀ COLORÉS par cet
+	# écran (voir `_nom_colore`), et l'état de la cible. ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE
+	# COMBAT EST CELUI DU CLASSEUR (16 déc. 2026, retour de l'auteur : « Sur une attaque je n'ai pas le détail des
+	# dégâts (juste 91) »). ⚠️ Les valeurs par défaut du classeur : une attaque d'arme n'a pas de pouvoir à elle, sa
+	# formule EST celle du classeur.
+	var params_du_classeur: ParametresD100 = null
+	if regles is ReglesD100:
+		params_du_classeur = (regles as ReglesD100).parametres_de(null)
+	var ligne := JournalDeCombat.ligne_attaque(
+		_nom_colore(attaquant),
+		_nom_colore(defenseur),
+		resultat,
+		regles.texte_attaque(attaquant),
+		defenseur.est_vivant(),
+		false,
+		"",
+		params_du_classeur
+	)
+
 	# ⭐⭐⭐ LA FENÊTRE S'OUVRE AVANT QUE LE COUP SOIT JOUÉ, ET ELLE ATTEND SON CLIC (21 déc. 2026, décision de
 	# l'auteur : « (a) à chaque coup — l'animation démarre quand on confirme l'attaque/sort »).
 	# ⚠️⚠️ L'ORDRE EST TOUT LE SUJET, ET IL EST CELUI DE FE :
@@ -4980,8 +5009,18 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# main, `_attendre_le_clic`) qui la referme aussi. Il voit donc les mêmes chiffres, et aucun tour ne peut se
 	# bloquer.
 	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
+		# ⭐⭐⭐ LA FENÊTRE MONTRE LE VERDICT DÈS SON OUVERTURE (21 déc. 2026) : le coup est résolu depuis le début de
+		# cette fonction, et l'auteur l'a dit ainsi — « le résultat est déjà connu lorsqu'on joue la fenêtre
+		# d'animation vu que c'est le plateau qui résout le combat en arrière ». Elle n'a donc rien à attendre, et le
+		# joueur lit ce qui vient de se passer en même temps que l'aperçu.
+		_fenetre_du_coup.montrer_le_resultat(ligne)
 		if _est_du_cote_des_heros(attaquant):
 			await _fenetre_du_coup.ferme
+		# ⭐⭐⭐ PUIS LES GESTES SE JOUENT, AU MOMENT OÙ LE COUP EST PORTÉ — c'est-à-dire après le clic (21 déc. 2026,
+		# demande de l'auteur : « faire jouer l'animation uniquement l'attaquant (le défenseur joue son animation
+		# d'esquive si le coup rate) »). ⚠️ L'ATTAQUANT JOUE, LE DÉFENSEUR NE JOUE QUE S'IL A ESQUIVÉ : celui qui
+		# encaisse n'a rien à mimer ici, c'est son pion sur le plateau qui montre sa touche ou sa chute (plus bas).
+		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]))
 
 	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE (17 déc. 2026) : l'attaquant joue son clip d'attaque, la cible
 	# encaisse le sien — et si elle vient de tomber, c'est son clip de mort. ⚠️ APRÈS LA RÉSOLUTION, jamais avant :
@@ -5023,30 +5062,13 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		)
 		delai += DECALAGE_ENTRE_LES_EFFETS
 
-	# ⭐⭐⭐ LA LIGNE DU COUP EST CELLE DU JOURNAL PARTAGÉ (voir JournalDeCombat.ligne_attaque) : le DÉ, les
-	# étiquettes du système, le bilan coloré et la marque « (mort) » s'écrivent désormais ici exactement comme dans
-	# le combat classique. C'est ce qui donne au plateau ses JETS DE DÉS et ses COULEURS — et une seule correction
-	# vaudra pour les deux écrans, plus une phrase recopiée.
+	# ⭐⭐⭐ LA LIGNE DU COUP VA AU JOURNAL (voir plus haut, où elle est composée) : le DÉ, les étiquettes du système, le
+	# bilan coloré et la marque « (mort) » s'écrivent exactement comme dans le combat classique, et c'est ce qui donne au
+	# plateau ses JETS DE DÉS et ses COULEURS.
 	#
-	# ⚠️ L'ÉCRAN NE LUI PASSE QUE CE QU'IL EST SEUL À SAVOIR (décision de l'auteur) : les noms DÉJÀ COLORÉS par cet
-	# écran (voir `_nom_colore`), et l'état de la cible — relu APRÈS les dégâts, que `resoudre_un_coup` vient
-	# d'appliquer, sans quoi la marque « (mort) » n'arriverait jamais à temps.
-	var params_du_classeur: ParametresD100 = null
-	if regles is ReglesD100:
-		params_du_classeur = (regles as ReglesD100).parametres_de(null)
-	_dire(JournalDeCombat.ligne_attaque(
-		_nom_colore(attaquant),
-		_nom_colore(defenseur),
-		resultat,
-		regles.texte_attaque(attaquant),
-		defenseur.est_vivant(),
-		false,
-		"",
-		# ⭐⭐⭐ LE COUP PORTE AUSSI LE DÉTAIL DE SES DÉGÂTS QUAND LE COMBAT EST CELUI DU CLASSEUR (16 déc. 2026,
-		# retour de l'auteur : « Sur une attaque je n'ai pas le détail des dégâts (juste 91) »). ⚠️ Les valeurs par
-		# défaut du classeur : une attaque d'arme n'a pas de pouvoir à elle, sa formule EST celle du classeur.
-		params_du_classeur
-	))
+	# ⚠️⚠️ ELLE S'ÉCRIT ICI, APRÈS LES GESTES, ET PAS AVANT : la fenêtre l'a déjà montrée au joueur, et le journal suit
+	# le récit de ce qui vient de se voir. C'est la MÊME chaîne qu'elle — composée une seule fois, plus haut.
+	_dire(ligne)
 
 	if bool(coup["touche"]):
 		# ⭐⭐⭐ L'ÉTAT QU'UNE ARME INFLIGE — l'épée empoisonnée, les crocs venimeux, la morsure glaciale : la même
