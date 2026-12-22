@@ -68,3 +68,20 @@ func _ready() -> void:
 	var adversaire := _un_combattant("Lashiec", 14, 6, 9, 7, 4, 40, 40, 0, 0)
 	_une_arme(adversaire, "Épée longue", 0, 0, 46)
 	popup.ouvrir(regles, heros, adversaire, FondsDeCombat.de_reserve(), true, false)
+
+	# ⭐⭐⭐ LA VUE MONTRE AUSSI CE QUE LA FENÊTRE A DE PLUS NEUF (21 déc. 2026) : LE VERDICT entre les deux cartes, et
+	# les GESTES du duel. ⚠️ Ce n'est pas un essai de plus — c'est ce qui permet de VOIR la fenêtre telle qu'une partie
+	# la montre, sans jouer une partie : la ligne de résultat est écrite avec des COULEURS, donc elle prouve du même
+	# coup que le RichTextLabel les lit au lieu d'afficher les balises.
+	#
+	# ⚠️⚠️ LES GESTES, EUX, NE SE VOIENT PAS ICI, ET CE N'EST PAS UN DÉFAUT DE LA VUE : les deux combattants de cette
+	# vue sont FABRIQUÉS sur place, donc sans série d'animations (voir `_un_combattant`) — la porte `jouer_le_geste` est
+	# alors sans effet, exactement comme pour un portrait fixe. Ce qui se voit d'une animation se voit dans une partie,
+	# avec les vraies fiches du catalogue ; ce que la vue prouve, c'est que l'appel passe et que rien ne casse.
+	popup.montrer_le_resultat(
+		"%s frappe : [b]12 dégâts[/b] — %s" % [
+			"[color=#ff8866]Boyd[/color]",
+			"[color=#8fd3ff]touché[/color]",
+		]
+	)
+	popup.jouer_les_gestes(true)

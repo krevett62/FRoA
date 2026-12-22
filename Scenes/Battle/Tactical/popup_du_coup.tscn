@@ -151,6 +151,7 @@ mouse_filter = 2
 
 [node name="Resultat" type="RichTextLabel" parent="Cadre/ZoneResultat"]
 custom_minimum_size = Vector2(290, 0)
+fit_content = true
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
