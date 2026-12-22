@@ -1361,6 +1361,18 @@ func _sur_equipement_ferme() -> void:
 		return
 	_equipement_en_cours = false
 	if _equipement_modifie:
+		# ⭐⭐⭐⭐ L'ARME VIENT PEUT-ÊTRE DE CHANGER, ET LE PION DOIT SUIVRE (22 déc. 2026, demande de l'auteur : « sur
+		# l'animation de la carte il faudra ajouter une entrée qui peut "modifier" le sprite (l'animation en fait)
+		# utilisé quand on utilise le menu équipement et qu'on change d'arme »).
+		#
+		# ⚠️⚠️ C'EST ICI, ET PAS À CHAQUE FERMETURE DE FICHE : `_equipement_modifie` est le drapeau que la fiche lève
+		# elle-même quand quelque chose a changé, et c'est donc le seul moment où un autre dessin peut être nécessaire.
+		# Ouvrir sa fiche pour regarder ne redessine rien — et ne paie rien non plus (voir la règle du dessus).
+		#
+		# ⚠️ L'UNITÉ EST RELUE, ELLE N'EST PAS SUPPOSÉE VIVANTE : entre l'ouverture et la fermeture, un tour a pu
+		# passer. Changer d'arme ne ressuscite personne.
+		if unite_active != null:
+			_rafraichir_l_image_de(unite_active)
 		_depenser_l_action()
 
 
@@ -1535,7 +1547,13 @@ func _l_image_du_popup() -> Texture2D:
 ##
 ## ⚠️ ELLE SE CRÉE À LA PREMIÈRE FOIS et se réutilise ensuite : une fenêtre par coup, c'est une fenêtre de trop à
 ## chaque frappe.
-func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite) -> bool:
+##
+## ⭐⭐⭐ `pv_avant_la_touche` EST LA VIE DE LA CIBLE D'AVANT CE COUP (22 déc. 2026, demande de l'auteur : « on synchronise
+## également l'affichage du journal et de la barre de vie avec cet instant »). ⚠️⚠️ C'EST L'ÉCRAN QUI LA PHOTOGRAPHIE,
+## ET IL LE DOIT : les règles appliquent les dégâts AVANT que la fenêtre s'ouvre (voir `resoudre_un_coup`), donc plus
+## personne ne sait ce que la cible valait quand la fenêtre s'ouvre. La fenêtre la montre jusqu'à l'instant du coup, puis
+## relit la fiche — la barre tombe à ce moment-là, et pas à l'ouverture (voir `PopupDuCoup.ouvrir`).
+func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, pv_avant_la_touche: int = -1) -> bool:
 	var regles_du_d100 := regles as ReglesD100
 	if regles_du_d100 == null:
 		return false
@@ -1544,7 +1562,7 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite) 
 		_fenetre_du_coup = scene.instantiate() as PopupDuCoup
 		add_child(_fenetre_du_coup)
 	_fenetre_du_coup.ouvrir(regles_du_d100, attaquant, defenseur, _l_image_du_popup(),
-		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur))
+		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur), null, pv_avant_la_touche)
 	return true
 
 
@@ -1604,26 +1622,10 @@ func _creer_les_images() -> void:
 		# image ET une étiquette par-dessus les anciennes — les vieilles restant dans l'arbre, visibles, orphelines.
 		if sprites.has(combattant):
 			continue
-		var taille := plateau.taille_de(combattant)
-		var image := ReglesTactiques.image_de(combattant)
-
-		var sprite: Node2D = null
-		var serie := AnimationsDeCreature.serie_de(combattant, true)
-		if serie != null:
-			var anime := AnimatedSprite2D.new()
-			anime.sprite_frames = serie
-			# ⚠️ L'ÉTAT AVANT L'ÉCHELLE : c'est le clip en cours qui donne la taille de l'image à poser.
-			AnimationsDeCreature.jouer_sur(anime, AnimationsDeCreature.REPOS)
-			etats_animes[combattant] = AnimationsDeCreature.REPOS
-			anime.animation_finished.connect(_sur_animation_terminee.bind(combattant))
-			sprite = anime
-		else:
-			var fixe := Sprite2D.new()
-			fixe.texture = image
-			sprite = fixe
-
-		sprite.name = "Creature%s" % str(plateau.origine_de(combattant))
-		sprite.position = plateau.centre_du_corps_en_pixels(plateau.origine_de(combattant), taille)
+		# ⭐⭐⭐⭐ LE PION SE MONTE PAR LA FABRIQUE UNIQUE (`_monter_le_sprite_de`) : la création et le RAFRAÎCHISSEMENT
+		# après un changement d'arme passent par le même code — sans quoi les deux finiraient par diverger, et le défaut
+		# ne se verrait qu'après un changement d'arme (voir là-bas).
+		var sprite := _monter_le_sprite_de(combattant)
 		carte.add_child(sprite)
 		sprites[combattant] = sprite
 		_ajuster_l_echelle(combattant)
@@ -1652,6 +1654,80 @@ func _creer_les_images() -> void:
 		etiquettes[combattant] = etiquette
 
 	_rafraichir_les_etiquettes()
+
+
+## ⭐⭐⭐⭐ LE SPRITE D'UNE CRÉATURE, MONTÉ DEPUIS LA SÉRIE QUE LUI DONNE SON ARME (22 déc. 2026, demande de l'auteur :
+## « sur l'animation de la carte il faudra ajouter une entrée qui peut "modifier" le sprite (l'animation en fait)
+## utilisé quand on utilise le menu équipement et qu'on change d'arme »).
+##
+## ⚠️⚠️ C'EST LA SEULE FABRIQUE DE PION DU PLATEAU : la création des images l'appelle, et le changement d'arme la
+## rappelle (voir `_rafraichir_l_image_de`). Deux fabriques finiraient par donner deux dessins différents à la même
+## créature, et le défaut ne se verrait qu'après un changement d'arme — c'est-à-dire presque jamais en essai.
+##
+## ⚠️ ELLE NE POSE PAS LE NŒUD DANS L'ARBRE, et ne le range pas non plus dans `sprites` : c'est l'affaire de l'appelant.
+## C'est ce qui permet au rafraîchissement de JETER l'ancien pion avant de poser le nouveau, sans laisser un orphelin
+## visible sur le plateau.
+func _monter_le_sprite_de(combattant: FicheEntite) -> Node2D:
+	var serie := AnimationsDeCreature.serie_de(combattant, true)
+	var sprite: Node2D = null
+	if serie != null:
+		var anime := AnimatedSprite2D.new()
+		anime.sprite_frames = serie
+		# ⚠️ L'ÉTAT AVANT L'ÉCHELLE : c'est le clip en cours qui donne la taille de l'image à poser.
+		AnimationsDeCreature.jouer_sur(anime, AnimationsDeCreature.REPOS)
+		etats_animes[combattant] = AnimationsDeCreature.REPOS
+		anime.animation_finished.connect(_sur_animation_terminee.bind(combattant))
+		sprite = anime
+	else:
+		var fixe := Sprite2D.new()
+		fixe.texture = ReglesTactiques.image_de(combattant)
+		sprite = fixe
+	sprite.name = "Creature%s" % str(plateau.origine_de(combattant))
+	sprite.position = plateau.centre_du_corps_en_pixels(
+		plateau.origine_de(combattant), plateau.taille_de(combattant)
+	)
+	# ⭐⭐⭐⭐⭐ ET SA COULEUR DE TISSU (22 déc. 2026, demande de l'auteur : avoir de la variété dans les couleurs par
+	# unité). ⚠️⚠️ C'EST ICI, AU MONTAGE, ET PAS AILLEURS : c'est la FABRIQUE UNIQUE du pion, donc ce réglage couvre
+	# la naissance ET le changement d'arme (le rafraîchissement remonte par ici, voir `_rafraichir_l_image_de`). Un pion
+	# neuf repart SANS matériau : sans cet appel, une unité rouge redeviendrait bleue au premier rafraîchissement.
+	AnimationsDeCreature.appliquer_la_palette(sprite, combattant)
+	return sprite
+
+
+## ⭐⭐⭐⭐ REDONNER À UNE CRÉATURE LE DESSIN DE L'ARME QU'ELLE VIENT DE PRENDRE (22 déc. 2026, demande de l'auteur).
+##
+## ⚠️⚠️ LE NŒUD EST REFABRIQUÉ, ET PAS SEULEMENT RÉGLÉ : la série d'une arme peut faire passer une créature d'une image
+## FIXE à une série — ou l'inverse —, et un `sprite_frames` posé sur un `Sprite2D` ne lui dit rien. Un pion est un objet
+## de quelques lignes, et le refaire couvre les deux cas d'un coup.
+##
+## ⚠️ RIEN NE BOUGE QUAND RIEN NE CHANGE : la série est relue par la même porte que la création, et si c'est la même
+## (le cas courant — une armure, un objet sans catégorie), le pion garde son nœud, sa place et son état.
+##
+## ⚠️⚠️ ET LE SENS DE LA DERNIÈRE ACTION EST REPRIS (`directions_animees`) : un personnage qui regardait à droite avant
+## de changer d'arme continue de regarder à droite. Sans cela il se retournerait devant le joueur, et rien dans
+## l'équipement ne justifie ça.
+func _rafraichir_l_image_de(combattant: FicheEntite) -> void:
+	if not sprites.has(combattant) or not is_instance_valid(sprites[combattant]):
+		return
+	var ancien := sprites[combattant] as Node2D
+	if ancien is AnimatedSprite2D:
+		if (ancien as AnimatedSprite2D).sprite_frames == AnimationsDeCreature.serie_de(combattant, true):
+			return
+	var sens: int = directions_animees.get(combattant, AnimationsDeCreature.Direction.AUCUNE)
+	# ⚠️⚠️ L'ANCIEN QUITTE L'ARBRE TOUT DE SUITE (et pas seulement à la fin de la frame) : le nœud neuf porte le MÊME
+	# nom que lui, et Godot renommerait le nouveau (« @Creature…@2 ») tant que l'ancien est encore là — c'est le piège
+	# déjà payé par la vignette pour son image.
+	var parent := ancien.get_parent()
+	if parent != null:
+		parent.remove_child(ancien)
+	ancien.queue_free()
+	sprites.erase(combattant)
+	etats_animes.erase(combattant)
+	var neuf := _monter_le_sprite_de(combattant)
+	carte.add_child(neuf)
+	sprites[combattant] = neuf
+	_ajuster_l_echelle(combattant)
+	_animer(combattant, AnimationsDeCreature.REPOS, sens)
 
 
 ## ⭐⭐⭐ METTRE UNE CRÉATURE DANS UN ÉTAT D'ANIMATION (17 déc. 2026) : LA porte du plateau, et la seule — marcher,
@@ -4985,6 +5061,11 @@ func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite)
 
 
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	# ⭐⭐⭐ LA VIE DE LA CIBLE EST PHOTOGRAPHIÉE AVANT LE COUP, ET C'EST LE SEUL MOMENT OÙ ELLE EXISTE ENCORE (22 déc.
+	# 2026, demande de l'auteur : « on synchronise également l'affichage du journal et de la barre de vie avec cet
+	# instant »). ⚠️⚠️ `resoudre_un_coup` APPLIQUE les dégâts : la ligne suivante est donc la dernière occasion de savoir
+	# ce que la cible valait, et c'est cette valeur que la fenêtre montre jusqu'à l'instant de l'impact.
+	var pv_avant_la_touche := defenseur.pv_actuels
 	var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, defenseur)
 	var resultat: Variant = coup["resultat"]
 
@@ -5094,18 +5175,19 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	#      calculés sur l'état d'AVANT le coup), ET LE DUEL SE JOUE DANS LA FOULÉE — l'attaquant son attaque, le
 	#      défenseur sa réaction (voir `jouer_les_gestes`) : c'est l'animation que le joueur regarde ;
 	#   3. le joueur lit, clique, et le tour reprend ;
-	#   4. et le JOURNAL raconte enfin, plus bas : c'est ce qui donnait à l'auteur l'impression que tout arrivait trop
-	#      tôt, la ligne partant avant qu'on ait rien vu.
+	#   4. et le JOURNAL raconte À L'INSTANT DU COUP (22 déc. 2026) : le récit suit l'animation au lieu de la précéder,
+	#      et il part maintenant quand la hache descend — voir plus bas, où la ligne est écrite.
 	#
 	# ⚠️⚠️ ET L'ATTENTE DU CLIC NE VAUT QUE POUR LES COUPS DES SIENS (21 déc. 2026, BUG de l'auteur : « je n'ai pu jouer
 	# qu'un seul personnage et après avoir cliqué sur fin de tour, tous les boutons grisés et je ne peux plus rien
 	# faire »). ⚠️ La première version attendait le clic pour TOUT LE MONDE, monstres compris : pendant leur phase, le
 	# joueur n'a plus la main — s'il ne clique pas sur la fenêtre, le tour du monstre ne se termine jamais. ⭐ Un coup
 	# de monstre MONTRE donc sa fenêtre et continue ; c'est le clic qui suit (`_attendre_le_clic`) qui la referme aussi.
-	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur):
-		# ⭐⭐⭐ LA FENÊTRE MONTRE LE VERDICT DÈS SON OUVERTURE (21 déc. 2026) : le coup est résolu depuis le début de
-		# cette fonction, et l'auteur l'a dit ainsi — « le résultat est déjà connu lorsqu'on joue la fenêtre
-		# d'animation vu que c'est le plateau qui résout le combat en arrière ». Elle n'a donc rien à attendre.
+	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur, pv_avant_la_touche):
+		# ⭐⭐⭐ LA FENÊTRE REÇOIT LE VERDICT À SON OUVERTURE, MAIS NE L'ÉCRIT QU'À L'INSTANT DU COUP (22 déc. 2026) : le
+		# coup est résolu depuis le début de cette fonction — « le résultat est déjà connu lorsqu'on joue la fenêtre
+		# d'animation vu que c'est le plateau qui résout le combat en arrière », disait l'auteur —, mais il ne s'annonce
+		# pas avant d'avoir porté. Voir `PopupDuCoup.montrer_le_resultat`, qui le garde, et `_ecrire_le_verdict`.
 		_fenetre_du_coup.montrer_le_resultat(ligne)
 		# ⭐⭐⭐⭐⭐ LE DUEL SE JOUE FENÊTRE OUVERTE (22 déc. 2026, défaut signalé par l'auteur : « je n'ai aucune
 		# animation dans la popup — la popup donne juste les personnages en idle »).
@@ -5116,23 +5198,55 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		# attend le clic : un monstre ne l'attend pas, et son duel se montrait donc très bien.
 		#
 		# ⚠️⚠️ SA PLACE N'EST PAS UN DÉTAIL, ET ELLE EST MESURÉE : il reste AVANT l'attente du clic, donc dans la
-		# même foulée que l'ouverture — c'est ce que la vue de mise au point (`Tests/vue_popup_du_coup`) reproduit,
-		# et c'est ce qui garde `_frapper` synchrone jusqu'à cette attente (les essais frappent sans fenêtre et
-		# lisent le journal juste après l'appel).
+		# même foulée que l'ouverture — c'est ce que la vue de mise au point (`Tests/vue_popup_du_coup`) reproduit. Et
+		# c'est la FENÊTRE qui décide quand sa réaction tombe (voir `attendre_l_instant_du_coup`) : sans série à
+		# regarder, elle rend la main sans suspendre, et `_frapper` reste donc synchrone pour les essais.
 		#
-		# ⚠️ Le verdict est passé EN ENTIER (`tombe` compris) : c'est le seul instant où la fenêtre sait ce qui
-		# vient d'être jugé, et le repli sur `idle` n'est pas écrit ici — il vit dans `AnimationsDeCreature`.
-		_fenetre_du_coup.jouer_les_gestes(bool(coup["touche"]), bool(coup["tombe"]))
+		# ⚠️ Le verdict est passé EN ENTIER (`tombe` compris, et le CRITIQUE depuis le 22 déc. 2026) : c'est le seul
+		# instant où la fenêtre sait ce qui vient d'être jugé, et le repli sur `idle` n'est pas écrit ici — il vit dans
+		# `AnimationsDeCreature`.
+		#
+		# ⭐⭐⭐⭐ ET LE CRITIQUE A ENFIN SON GESTE (22 déc. 2026, demande de l'auteur : « Celle-ci il faut qu'on la branche
+		# sur un coup critique du coup ») : les règles le disent depuis toujours (`coup["critique"]`, cf.
+		# `ActionsDeCombat.resoudre_un_coup`), la fenêtre annonce son pourcentage, et la planche du dépôt FE décrit cette
+		# attaque à part entière (mode 3, 75 images) — mais personne ne la jouait. C'est donc l'écran, qui SEUL connaît le
+		# verdict, qui le transmet.
+		# ⭐⭐⭐⭐⭐ LA DISTANCE DU COUP DÉCIDE DU GESTE (22 déc. 2026, règle de l'auteur : « exactement dès qu'on est à
+		# plus d'une case ») : au contact l'arme frappe, au-delà elle est LANCÉE (voir GameConstants.CASES_DU_CONTACT).
+		#
+		# ⚠️⚠️ C'EST LA DISTANCE ENTRE LES DEUX CORPS, ET NON LA PORTÉE DE L'ARME : la même hache frappe à une case et
+		# se jette à deux, et c'est le plateau qui sait où sont les deux corps. Une portée d'arme, elle, dirait qu'une
+		# lance qui pique à deux cases est un jet — ce qu'elle n'est pas.
+		var distance_du_coup := plateau.distance_des_corps(
+			plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+			plateau.origine_de(defenseur), plateau.taille_de(defenseur)
+		)
+		_fenetre_du_coup.jouer_les_gestes(
+			bool(coup["touche"]), bool(coup["tombe"]), bool(coup["critique"]), distance_du_coup
+		)
+		# ⭐⭐⭐⭐ LE JOURNAL RACONTE LE COUP À L'INSTANT OÙ IL PORTE (22 déc. 2026, demande de l'auteur : « on synchronise
+		# également l'affichage du journal et de la barre de vie avec cet instant »).
+		#
+		# ⚠️⚠️ ELLE S'ÉCRIVAIT APRÈS LE CLIC — donc après tout : le joueur voyait la fenêtre se refermer, et le récit
+		# arrivait ensuite, à contretemps de ce qu'il venait de regarder. C'est le même défaut que celui des gestes,
+		# réglé de la même façon : ce qui raconte un coup se lit quand le coup porte.
+		#
+		# ⚠️ L'ATTENTE EST CELLE DE LA FENÊTRE (`attendre_l_instant_du_coup`) ET PAS UN SIGNAL : l'écran des héros
+		# attend AUSSI le clic juste après, et un joueur qui clique pendant l'animation rendrait le second signal
+		# impossible à attendre (l'attente ne s'abonne qu'une fois, par `await`). Un minuteur, lui, aboutit toujours.
+		# ⚠️ Sans geste à regarder, elle ne suspend rien : les essais qui frappent sans animation restent synchrones.
+		await _fenetre_du_coup.attendre_l_instant_du_coup()
+		_dire(ligne)
 		if _est_du_cote_des_heros(attaquant):
 			await _fenetre_du_coup.ferme
+	else:
+		# ⚠️ SANS FENÊTRE (un système de combat sans pourcentages, une fenêtre désactivée, un essai qui frappe à
+		# blanc), il n'y a aucun instant à attendre : la ligne part tout de suite, comme avant.
+		_dire(ligne)
 
-	# ⭐⭐⭐ LA LIGNE DU COUP VA AU JOURNAL (voir plus haut, où elle est composée) : le DÉ, les étiquettes du système, le
-	# bilan coloré et la marque « (mort) » s'écrivent exactement comme dans le combat classique, et c'est ce qui donne au
-	# plateau ses JETS DE DÉS et ses COULEURS.
-	#
-	# ⚠️⚠️ ELLE S'ÉCRIT ICI, APRÈS LES GESTES, ET PAS AVANT : la fenêtre l'a déjà montrée au joueur, et le journal suit
-	# le récit de ce qui vient de se voir. C'est la MÊME chaîne qu'elle — composée une seule fois, plus haut.
-	_dire(ligne)
+	# ⚠️⚠️ LA LIGNE DU COUP NE S'ÉCRIT PLUS ICI (22 déc. 2026) : elle est écrite PLUS HAUT, à l'instant où le coup porte —
+	# soit par l'attente de la fenêtre, soit par le repli qui vient de la dire. Elle était ici, après les gestes et après
+	# le clic, et c'est justement ce décalage que l'auteur a signalé.
 
 	if bool(coup["touche"]):
 		# ⭐⭐⭐ L'ÉTAT QU'UNE ARME INFLIGE — l'épée empoisonnée, les crocs venimeux, la morsure glaciale : la même

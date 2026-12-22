@@ -1152,7 +1152,19 @@ func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
 		_fin(nom)
 		return
 	_verifier(fenetre.visible, "…elle s'ouvre sur le coup")
-	_egal(ecran.label_journal.text, "", "Tant qu'elle est ouverte, le coup n'est pas joué")
+	# ⭐⭐⭐⭐ LE COUP S'ÉCRIT MAINTENANT À L'INSTANT OÙ IL PORTE, ET PLUS APRÈS LE CLIC (22 déc. 2026, demande de
+	# l'auteur : « on synchronise également l'affichage du journal et de la barre de vie avec cet instant ») : le récit
+	# suit l'animation au lieu d'arriver une fois la fenêtre refermée.
+	#
+	# ⚠️⚠️ ET SANS GESTE À REGARDER, CET INSTANT EST IMMÉDIAT : les créatures d'ici n'ont aucune série — c'est le cas de
+	# tout le catalogue aujourd'hui, deux fiches mises à part —, donc la fenêtre n'a rien à attendre et la ligne part
+	# avec l'ouverture. C'est l'essai du duel qui mesure l'attente quand il y a vraiment un geste (voir le 5. et le 6.).
+	#
+	# ⚠️ LA FENÊTRE N'EN RETIENT PAS MOINS LE TOUR : l'écran attend toujours son clic, et c'est ce que la suite éprouve.
+	_verifier(
+		not ecran.label_journal.text.is_empty(),
+		"⭐⭐ Le coup s'écrit à l'instant où il porte — sans geste à regarder, cet instant est immédiat"
+	)
 
 	# ⭐ LE CLIC DU JOUEUR — la seule chose qui libère le tour (voir PopupDuCoup.fermer).
 	fenetre.fermer()
@@ -1327,7 +1339,10 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 	# ⭐⭐⭐ ET LE RATÉ SE VOIT DES DEUX CÔTÉS : le défenseur joue son esquive, et l'ATTAQUANT joue le geste de son coup
 	# raté (le mode 12 de sa planche, `attack_missed`) — sans quoi un raté n'aurait AUCUN témoin quand la planche d'en
 	# face ne sait pas esquiver, ce qui est le cas de presque tout le catalogue aujourd'hui.
-	var gestes := _une_serie_de_gestes([&"idle", &"attack", &"attack_missed", &"dodge", &"hurt"])
+	var gestes := _une_serie_de_gestes([
+		&"idle", &"attack", &"attack_missed", &"attack_critical", &"attack_ranged", &"attack_critical_ranged",
+		&"dodge", &"hurt",
+	])
 	for pour in [heros, monstre]:
 		pour.animations = gestes
 	fenetre.ouvrir(ecran.regles, heros, monstre, null, true, false)
@@ -1339,9 +1354,20 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 		_le_clip_joue(fenetre.vignette_attaquant), &"attack_missed",
 		"⭐⭐ UN COUP RATÉ joue le geste du raté, du côté de celui qui frappe"
 	)
+	# ⭐⭐⭐⭐ MAIS LE DÉFENSEUR, LUI, N'A PAS ENCORE BOUGÉ (22 déc. 2026, demande de l'auteur : « comme ça se joue
+	# exactement en même temps c'est un peu bancal »).
+	#
+	# ⚠️⚠️ C'EST TOUT LE CORRECTIF, ET IL SE MESURE ICI : l'attaquant part TOUT DE SUITE (il lève sa hache), l'autre
+	# encaisse PLUS TARD — jamais les deux ensemble. Autrement dit l'animation du défenseur n'est pas déclenchée par
+	# `jouer_les_gestes` mais par l'INSTANT DU COUP, qui est le seul à savoir quand la hache descend (voir le 6.).
+	_egal(
+		_le_clip_joue(fenetre.vignette_defenseur), &"idle",
+		"⭐⭐⭐ À CET INSTANT, LE DÉFENSEUR TIENT ENCORE SON REPOS : il ne réagit pas en même temps que le coup part"
+	)
+	fenetre.jouer_la_reaction_du_defenseur(false)
 	_egal(
 		_le_clip_joue(fenetre.vignette_defenseur), &"dodge",
-		"⭐⭐ …et l'ESQUIVE, du côté de celui qui l'a évité"
+		"⭐⭐ …et c'est À L'INSTANT DU COUP qu'il ESQUIVE, du côté de celui qui l'a évité"
 	)
 
 	fenetre.jouer_les_gestes(true)
@@ -1349,9 +1375,59 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
 		"…et un coup PORTÉ joue l'attaque ordinaire, pas le geste du raté"
 	)
+	fenetre.jouer_la_reaction_du_defenseur(true)
 	_egal(
 		_le_clip_joue(fenetre.vignette_defenseur), &"hurt",
 		"…tandis que le défenseur joue ce qu'il a pour encaisser (`hurt` — « touche » dans les mots de l'auteur)"
+	)
+
+	# ⭐⭐⭐⭐⭐ UN COUP CRITIQUE A SON PROPRE GESTE (22 déc. 2026, demande de l'auteur : « Celle-ci il faut qu'on la
+	# branche sur un coup critique du coup »).
+	#
+	# ⚠️⚠️ LE GESTE EXISTAIT DEPUIS LE DÉBUT, ET RIEN NE LE JOUAIT : la planche de FE décrit son attaque critique à part
+	# entière (mode 3 du `.txt` — la hache tourne longuement avant de descendre, 75 images contre 22), l'extraction
+	# l'avait retenue sous le nom `attack_critical`, et un coup critique se racontait donc comme un coup ordinaire.
+	#
+	# ⚠️⚠️ ET LE COUP N'Y PORTE PAS AU MÊME ENDROIT DU GESTE (0,44 contre 0,37, deux parts mesurées sur le `.txt` de la
+	# planche) : c'est la seconde vérification, et elle seule dit si la part suit bien le CLIP joué.
+	fenetre.jouer_les_gestes(true, false, true)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack_critical",
+		"⭐⭐⭐ Un COUP CRITIQUE joue le geste critique de la planche, celui que rien ne jouait"
+	)
+	_egal(
+		fenetre.instant_de_l_impact(),
+		fenetre.vignette_attaquant.duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE_CRITIQUE,
+		"⭐⭐ …et l'instant du coup est celui du CRITIQUE : la part suit le clip joué, pas le verdict du coup"
+	)
+
+	# ⭐⭐⭐⭐⭐ ET UN COUP À PLUS D'UNE CASE JOUE LE GESTE LANCÉ (22 déc. 2026, règle de l'auteur : « exactement dès qu'on
+	# est à plus d'une case » ; noms validés par lui : « attack_ranged / attack_critical_ranged c'est parfait avec ces
+	# noms »).
+	#
+	# ⚠️⚠️ LA DISTANCE EST CELLE DU COUP, EN CASES, ET C'EST L'ÉCRAN QUI LA DONNE : au contact (le seuil vit dans
+	# `GameConstants.CASES_DU_CONTACT`, et l'essai le LIT au lieu de recopier « 1 ») l'arme frappe, au-delà elle est
+	# lancée. C'est la même hache qui frappe ou qui se jette — jamais une autre arme, et c'est bien pour ça que la
+	# portée de l'arme ne suffirait pas à décider.
+	fenetre.jouer_les_gestes(true, false, false, GameConstants.CASES_DU_CONTACT + 1)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack_ranged",
+		"⭐⭐⭐ Un coup à plus d'une case joue le geste LANCÉ de l'arme"
+	)
+	fenetre.jouer_les_gestes(true, false, true, GameConstants.CASES_DU_CONTACT + 1)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack_critical_ranged",
+		"⭐⭐ …et une critique lancée joue la sienne (le mode 6 de la planche FE)"
+	)
+	fenetre.jouer_les_gestes(true, false, false, GameConstants.CASES_DU_CONTACT)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
+		"⭐⭐ …tandis qu'AU CONTACT c'est le geste de contact, au seuil même"
+	)
+	fenetre.jouer_les_gestes(false, false, false, GameConstants.CASES_DU_CONTACT + 1)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack_ranged",
+		"⭐⭐⭐ UN JET QUI RATE RESTE UN JET : la planche n'a pas de geste de raté à distance, on garde le lancer"
 	)
 
 	# ⚠️ ET UNE PLANCHE QUI IGNORE LE RATÉ NE TOMBE PAS SUR SON REPOS : elle reçoit son attaque ordinaire (sans quoi un
@@ -1366,6 +1442,93 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 	_egal(
 		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
 		"⭐ Une planche sans geste de raté joue son attaque ordinaire, jamais son repos"
+	)
+	# ⭐⭐⭐⭐ ET ELLE FAIT DE MÊME SUR UN CRITIQUE : le geste critique se DEMANDE à la planche, et une planche qui ne l'a
+	# pas reçoit son attaque ordinaire — jamais son repos (le piège que `sait_jouer` évite), et l'instant du coup reste
+	# alors celui de l'attaque ordinaire. C'est la preuve que la part appartient au CLIP, et pas au verdict du coup.
+	fenetre.jouer_les_gestes(false, false, true)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
+		"⭐⭐⭐ Une planche SANS geste critique joue son attaque ordinaire, elle aussi"
+	)
+	fenetre.jouer_les_gestes(true, false, false, GameConstants.CASES_DU_CONTACT + 1)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
+		"⭐⭐⭐ …et une planche SANS geste lancé garde son geste de contact, même à distance"
+	)
+	_egal(
+		fenetre.instant_de_l_impact(),
+		fenetre.vignette_attaquant.duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE,
+		"⭐⭐ …et l'instant reste celui de l'attaque ordinaire : la part suit le clip qui part vraiment"
+	)
+
+	# 6. L'INSTANT DU COUP, ET LA BARRE DE VIE QUI TOMBE AVEC LUI (22 déc. 2026, demande de l'auteur : « pourrais-tu
+	# estimer en regardant l'animation de l'attaque l'instant où la hache est légèrement "coupée" […] et on synchronise
+	# également l'affichage du journal et de la barre de vie avec cet instant »).
+	#
+	# ⚠️⚠️ L'ESSAI NE RECOPIE PAS LA PART MESURÉE SUR LA PLANCHE FE : il la LIT où elle vit
+	# (`GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE`) et vérifie que c'est bien elle qui décide — la même règle que pour
+	# toutes les valeurs du catalogue, qui sont « amenées à être modifiées ». Il ne recopie pas davantage la durée du
+	# geste : il la demande à la vignette.
+	_egal(
+		fenetre.instant_de_l_impact(),
+		fenetre.vignette_attaquant.duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE,
+		"⭐⭐⭐ L'instant du coup se mesure SUR LE GESTE de l'attaquant, à la part que porte GameConstants"
+	)
+	_verifier(
+		fenetre.instant_de_l_impact() > 0.0,
+		"⭐⭐ …et il n'est pas nul : le coup ne porte pas au premier centième du geste"
+	)
+
+	# ⚠️⚠️ LA BLESSURE EST FABRIQUÉE À LA MAIN, ET C'EST VOULU : ce que l'essai éprouve n'est pas la règle des dégâts —
+	# elle a les siennes, et d'autres essais les couvrent —, mais l'AFFICHAGE : la bande montre la vie d'AVANT tant que
+	# la hache n'est pas descendue, puis relit la fiche. Il n'emprunte donc aucune donnée du catalogue.
+	var vie_d_avant := monstre.pv_actuels
+	monstre.pv_actuels = maxi(1, vie_d_avant - 5)
+	_verifier(
+		monstre.pv_actuels < vie_d_avant,
+		"L'essai a bien blessé le défenseur (sans quoi sa barre ne pourrait pas baisser)"
+	)
+	fenetre.ouvrir(ecran.regles, heros, monstre, null, true, false, null, vie_d_avant)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var barre_de_vie := fenetre.lignes_defenseur.find_child("ReservePV", true, false) as TextureProgressBar
+	_verifier(barre_de_vie != null, "La bande du défenseur porte bien sa barre de vie")
+	if barre_de_vie != null:
+		_egal(
+			int(barre_de_vie.value), vie_d_avant,
+			"⭐⭐ LA BANDE MONTRE D'ABORD LA VIE D'AVANT LE COUP, celle que l'écran lui a donnée en l'ouvrant"
+		)
+		fenetre.jouer_la_reaction_du_defenseur(true)
+		_egal(
+			int(barre_de_vie.value), monstre.pv_actuels,
+			"⭐⭐⭐ …ET ELLE TOMBE À L'INSTANT DU COUP, en relisant la fiche (les dégâts, eux, étaient appliqués depuis le début)"
+		)
+		var valeur := barre_de_vie.get_node_or_null("Valeur") as Label
+		_verifier(valeur != null, "…et le chiffre écrit sur la barre suit la même règle")
+		if valeur != null:
+			# ⚠️ LA RÈGLE EST CHARGÉE, PAS RECOPIÉE (même porte que la section 2) : c'est elle qui écrit une réserve,
+			# une seule fois dans tout le jeu, les PV empruntés compris.
+			var la_regle_de_la_vignette := load("res://Scenes/Hub/hero_battle_card.gd")
+			_egal(
+				valeur.text, la_regle_de_la_vignette.texte_des_pv(monstre),
+				"…il est écrit par la règle de la vignette, une seule fois dans tout le jeu"
+			)
+
+	# 7. LE VERDICT D'UN COUP DIT AUSSI S'IL EST CRITIQUE, ET C'EST TOUT CE QUE L'ÉCRAN LIT (22 déc. 2026).
+	#
+	# ⚠️⚠️ LA FENÊTRE NE DEVINE PAS UN CRITIQUE : elle le REÇOIT (voir `CombatTactique._frapper`, qui passe
+	# `coup["critique"]`). Encore faut-il que le verdict le porte — c'est ce que cette vérification tient, et c'est un
+	# CONTRAT entre la résolution des règles et l'affichage, pas une donnée du catalogue : elle frappe pour de vrai, avec
+	# les règles de la partie, et regarde ce que le rapport contient.
+	var rapport := ActionsDeCombat.resoudre_un_coup(ecran.regles, heros, monstre)
+	_verifier(
+		rapport.has("critique"),
+		"⭐⭐⭐ Le verdict d'un coup dit AUSSI s'il est critique — c'est la clé que la fenêtre lit"
+	)
+	_verifier(
+		not bool(rapport["critique"]) or bool(rapport["touche"]),
+		"⭐⭐ …et un critique est toujours un coup qui touche (les règles donnent les deux par la même issue)"
 	)
 
 	ecran.queue_free()

@@ -1,0 +1,582 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://6snys2d0ko4e" path="res://Assets/Sprites/Units/Knight/battle/hache/idle/Axe_000.png" id="t0"]
+[ext_resource type="Texture2D" uid="uid://cjrfe3qwfnbo6" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_000.png" id="t1"]
+[ext_resource type="Texture2D" uid="uid://0wl7jxrjhfmt" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_001.png" id="t2"]
+[ext_resource type="Texture2D" uid="uid://cbuaax2ehklrn" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_002.png" id="t3"]
+[ext_resource type="Texture2D" uid="uid://dko8ht03j0673" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_003.png" id="t4"]
+[ext_resource type="Texture2D" uid="uid://djci374n1fe3w" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_004.png" id="t5"]
+[ext_resource type="Texture2D" uid="uid://cu4kmsrnauamt" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_005.png" id="t6"]
+[ext_resource type="Texture2D" uid="uid://dr138ja7816cx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_006.png" id="t7"]
+[ext_resource type="Texture2D" uid="uid://ctwafwb7thqw5" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_007.png" id="t8"]
+[ext_resource type="Texture2D" uid="uid://c8nx7aoth7bey" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_008.png" id="t9"]
+[ext_resource type="Texture2D" uid="uid://ct5shp2f384w5" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_009.png" id="t10"]
+[ext_resource type="Texture2D" uid="uid://b7ytbc5l0ju8" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_010.png" id="t11"]
+[ext_resource type="Texture2D" uid="uid://c1ybaeu6agddg" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_011.png" id="t12"]
+[ext_resource type="Texture2D" uid="uid://dfbrlbtt4q0yx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_012.png" id="t13"]
+[ext_resource type="Texture2D" uid="uid://dqm13xdjogxbk" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_013.png" id="t14"]
+[ext_resource type="Texture2D" uid="uid://cg27epb3kv1dr" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_014.png" id="t15"]
+[ext_resource type="Texture2D" uid="uid://vhxteevdic27" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_015.png" id="t16"]
+[ext_resource type="Texture2D" uid="uid://danqd2haai2x0" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_016.png" id="t17"]
+[ext_resource type="Texture2D" uid="uid://c1c8tbvm0i4kg" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_017.png" id="t18"]
+[ext_resource type="Texture2D" uid="uid://b7ibtkfs2yakt" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_018.png" id="t19"]
+[ext_resource type="Texture2D" uid="uid://b4bjgtmyh6k8e" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_019.png" id="t20"]
+[ext_resource type="Texture2D" uid="uid://cnvmont1k5v8y" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_020.png" id="t21"]
+[ext_resource type="Texture2D" uid="uid://yn4v2t425xuq" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_021.png" id="t22"]
+[ext_resource type="Texture2D" uid="uid://bl76e1vs821jv" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_022.png" id="t23"]
+[ext_resource type="Texture2D" uid="uid://iynqy85ajjvq" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_023.png" id="t24"]
+[ext_resource type="Texture2D" uid="uid://cne1i77en30rv" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_024.png" id="t25"]
+[ext_resource type="Texture2D" uid="uid://bapiild6qqoiy" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_025.png" id="t26"]
+[ext_resource type="Texture2D" uid="uid://ctmi1q3fwuy6p" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_026.png" id="t27"]
+[ext_resource type="Texture2D" uid="uid://bf6f4324tumpu" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_027.png" id="t28"]
+[ext_resource type="Texture2D" uid="uid://c65mj1em1n6x4" path="res://Assets/Sprites/Units/Knight/battle/hache/attack/Axe_028.png" id="t29"]
+[ext_resource type="Texture2D" uid="uid://cd50rkeemhxrk" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_000.png" id="t30"]
+[ext_resource type="Texture2D" uid="uid://dcjy2i6gtvq5t" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_001.png" id="t31"]
+[ext_resource type="Texture2D" uid="uid://c8dic37nnedy2" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_048.png" id="t32"]
+[ext_resource type="Texture2D" uid="uid://b4nskcl4y6j6" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_049.png" id="t33"]
+[ext_resource type="Texture2D" uid="uid://b2a04dnolaikj" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_050.png" id="t34"]
+[ext_resource type="Texture2D" uid="uid://doskmle55ya6b" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_051.png" id="t35"]
+[ext_resource type="Texture2D" uid="uid://cpwh7b4ok2j3o" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_052.png" id="t36"]
+[ext_resource type="Texture2D" uid="uid://s1q6lrrb32lq" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_026.png" id="t37"]
+[ext_resource type="Texture2D" uid="uid://bhwn3vhcqdayw" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_027.png" id="t38"]
+[ext_resource type="Texture2D" uid="uid://bs5y1qceehq0d" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_ranged/Axe_028.png" id="t39"]
+[ext_resource type="Texture2D" uid="uid://b717oij35t4sc" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_000.png" id="t40"]
+[ext_resource type="Texture2D" uid="uid://c6uedidpxt8x7" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_001.png" id="t41"]
+[ext_resource type="Texture2D" uid="uid://gmpo6d1i4yk2" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_002.png" id="t42"]
+[ext_resource type="Texture2D" uid="uid://ce255t0uri7m4" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_003.png" id="t43"]
+[ext_resource type="Texture2D" uid="uid://dflrsbb1dkkju" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_004.png" id="t44"]
+[ext_resource type="Texture2D" uid="uid://ei0d6ocxf3ht" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_005.png" id="t45"]
+[ext_resource type="Texture2D" uid="uid://udkxe356sm2s" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_006.png" id="t46"]
+[ext_resource type="Texture2D" uid="uid://806y5noweck" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_007.png" id="t47"]
+[ext_resource type="Texture2D" uid="uid://duhw8y16mhgju" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_008.png" id="t48"]
+[ext_resource type="Texture2D" uid="uid://bowgsc2cba2ov" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_009.png" id="t49"]
+[ext_resource type="Texture2D" uid="uid://b0cur3feeqp4e" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_010.png" id="t50"]
+[ext_resource type="Texture2D" uid="uid://b1nuk3g6gfg3p" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_055.png" id="t51"]
+[ext_resource type="Texture2D" uid="uid://vvq21rm1nifd" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_056.png" id="t52"]
+[ext_resource type="Texture2D" uid="uid://b05hrcs1788hr" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_057.png" id="t53"]
+[ext_resource type="Texture2D" uid="uid://d13i7qn0u20nk" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_058.png" id="t54"]
+[ext_resource type="Texture2D" uid="uid://bx2atjsye00d4" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_059.png" id="t55"]
+[ext_resource type="Texture2D" uid="uid://dk7nuf52mtkfk" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_060.png" id="t56"]
+[ext_resource type="Texture2D" uid="uid://c50tcy3wbu6o5" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_061.png" id="t57"]
+[ext_resource type="Texture2D" uid="uid://c2doxr8mu20lm" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_047.png" id="t58"]
+[ext_resource type="Texture2D" uid="uid://cfvfd0cmjvgwu" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_019.png" id="t59"]
+[ext_resource type="Texture2D" uid="uid://iyjpr3pf1x8w" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_020.png" id="t60"]
+[ext_resource type="Texture2D" uid="uid://pv8gkpgyef4e" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_021.png" id="t61"]
+[ext_resource type="Texture2D" uid="uid://cigjfj28q8282" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_022.png" id="t62"]
+[ext_resource type="Texture2D" uid="uid://dl27y1miocl30" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_023.png" id="t63"]
+[ext_resource type="Texture2D" uid="uid://mnv1a3mcuycq" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_024.png" id="t64"]
+[ext_resource type="Texture2D" uid="uid://cksbipd431dtx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_025.png" id="t65"]
+[ext_resource type="Texture2D" uid="uid://itridd2akv5f" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_026.png" id="t66"]
+[ext_resource type="Texture2D" uid="uid://drp7ket7yl2n3" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_027.png" id="t67"]
+[ext_resource type="Texture2D" uid="uid://cggl3dsvoqxcl" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_missed/Axe_028.png" id="t68"]
+[ext_resource type="Texture2D" uid="uid://0khhhjbgfy1u" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_000.png" id="t69"]
+[ext_resource type="Texture2D" uid="uid://dnw08vd0qnp52" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_026.png" id="t70"]
+[ext_resource type="Texture2D" uid="uid://2ptbhfrdseyq" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_029.png" id="t71"]
+[ext_resource type="Texture2D" uid="uid://qjg2rd2oano4" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_030.png" id="t72"]
+[ext_resource type="Texture2D" uid="uid://djebeqk8wk8u3" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_031.png" id="t73"]
+[ext_resource type="Texture2D" uid="uid://cg1lyhc5wvixk" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_032.png" id="t74"]
+[ext_resource type="Texture2D" uid="uid://ch2uulnuxvtc1" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_033.png" id="t75"]
+[ext_resource type="Texture2D" uid="uid://chii6w81u4c8c" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_034.png" id="t76"]
+[ext_resource type="Texture2D" uid="uid://b4d7yv2fehho5" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_035.png" id="t77"]
+[ext_resource type="Texture2D" uid="uid://dwxclvkkj13fx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_036.png" id="t78"]
+[ext_resource type="Texture2D" uid="uid://00a3o6b2ypiv" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_037.png" id="t79"]
+[ext_resource type="Texture2D" uid="uid://baj4jee8f050r" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_038.png" id="t80"]
+[ext_resource type="Texture2D" uid="uid://5oub62dfrhdx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_039.png" id="t81"]
+[ext_resource type="Texture2D" uid="uid://cfwob3f2kqpx2" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_040.png" id="t82"]
+[ext_resource type="Texture2D" uid="uid://f15hwkklje4l" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_041.png" id="t83"]
+[ext_resource type="Texture2D" uid="uid://ddd52lg36ii8j" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_042.png" id="t84"]
+[ext_resource type="Texture2D" uid="uid://ds6wlma73c6ft" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_043.png" id="t85"]
+[ext_resource type="Texture2D" uid="uid://m8def361dp4k" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_044.png" id="t86"]
+[ext_resource type="Texture2D" uid="uid://cykbby3a3swka" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_045.png" id="t87"]
+[ext_resource type="Texture2D" uid="uid://dbcgl03l7ukgr" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_046.png" id="t88"]
+[ext_resource type="Texture2D" uid="uid://rhyowmbnoxre" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_011.png" id="t89"]
+[ext_resource type="Texture2D" uid="uid://bo3s2pdicfo6v" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_012.png" id="t90"]
+[ext_resource type="Texture2D" uid="uid://d1ekqam3d1qv5" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_013.png" id="t91"]
+[ext_resource type="Texture2D" uid="uid://c3w32jtl7mt5f" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_014.png" id="t92"]
+[ext_resource type="Texture2D" uid="uid://u7syhse0xlht" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_015.png" id="t93"]
+[ext_resource type="Texture2D" uid="uid://cunafk8pnaifc" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_016.png" id="t94"]
+[ext_resource type="Texture2D" uid="uid://d1dk8sdyfced0" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_017.png" id="t95"]
+[ext_resource type="Texture2D" uid="uid://ckoasn1md2va2" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_047.png" id="t96"]
+[ext_resource type="Texture2D" uid="uid://br7tvf6u61g81" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_019.png" id="t97"]
+[ext_resource type="Texture2D" uid="uid://c3hduqt2a7vu" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_020.png" id="t98"]
+[ext_resource type="Texture2D" uid="uid://100k8ibbm8ud" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_021.png" id="t99"]
+[ext_resource type="Texture2D" uid="uid://bjx1jpvd52jdx" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_022.png" id="t100"]
+[ext_resource type="Texture2D" uid="uid://b3b7s4jfffbha" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_023.png" id="t101"]
+[ext_resource type="Texture2D" uid="uid://c02ll61rir0ub" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_024.png" id="t102"]
+[ext_resource type="Texture2D" uid="uid://bwgsarjxdlyq4" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_025.png" id="t103"]
+[ext_resource type="Texture2D" uid="uid://cxqgv7h4x6eyu" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_027.png" id="t104"]
+[ext_resource type="Texture2D" uid="uid://du4han0173nga" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical/Axe_028.png" id="t105"]
+[ext_resource type="Texture2D" uid="uid://cpl2vvya630e1" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_000.png" id="t106"]
+[ext_resource type="Texture2D" uid="uid://b4coigardwa8a" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_001.png" id="t107"]
+[ext_resource type="Texture2D" uid="uid://bgtr4sq1cidc1" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_048.png" id="t108"]
+[ext_resource type="Texture2D" uid="uid://cdo2i81oigajw" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_049.png" id="t109"]
+[ext_resource type="Texture2D" uid="uid://cyq45iodldfwl" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_050.png" id="t110"]
+[ext_resource type="Texture2D" uid="uid://bdwgk5nixl0fv" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_051.png" id="t111"]
+[ext_resource type="Texture2D" uid="uid://bydw8uvewow43" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_052.png" id="t112"]
+[ext_resource type="Texture2D" uid="uid://b0g51k0ty7ghu" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_026.png" id="t113"]
+[ext_resource type="Texture2D" uid="uid://dmyc4bivd2urj" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_027.png" id="t114"]
+[ext_resource type="Texture2D" uid="uid://bnik1dv7tqbc" path="res://Assets/Sprites/Units/Knight/battle/hache/attack_critical_ranged/Axe_028.png" id="t115"]
+[ext_resource type="Texture2D" uid="uid://c1uuxv5vank0w" path="res://Assets/Sprites/Units/Knight/battle/hache/dodge/Axe_000.png" id="t116"]
+[ext_resource type="Texture2D" uid="uid://glpfxmujusyl" path="res://Assets/Sprites/Units/Knight/battle/hache/dodge/Axe_053.png" id="t117"]
+[ext_resource type="Texture2D" uid="uid://bymat8824ptx" path="res://Assets/Sprites/Units/Knight/battle/hache/dodge/Axe_054.png" id="t118"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.06666666666667,
+"texture": ExtResource("t1")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t2")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t3")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t4")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t5")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t6")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t7")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t8")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t9")
+}, {
+"duration": 0.25,
+"texture": ExtResource("t9")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t10")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t11")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t12")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t13")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t14")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t15")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t16")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t17")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t18")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t19")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t20")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t21")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t22")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t23")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t24")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t25")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t26")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t27")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t28")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t29")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t30")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t31")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t32")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t33")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t34")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t35")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t36")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t33")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t37")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t38")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t39")
+}],
+"loop": 0,
+"name": &"attack_ranged",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.06666666666667,
+"texture": ExtResource("t40")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t41")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t42")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t43")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t44")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t45")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t46")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t47")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t48")
+}, {
+"duration": 0.25,
+"texture": ExtResource("t48")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t49")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t50")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t51")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t52")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t53")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t54")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t55")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t56")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t57")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t58")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t59")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t60")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t61")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t62")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t63")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t64")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t65")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t66")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t67")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t68")
+}],
+"loop": 0,
+"name": &"attack_missed",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.06666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t71")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t74")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t75")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t74")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t75")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t74")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t75")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t76")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t77")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t78")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t80")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t83")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t84")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t83")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t84")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t85")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t85")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t86")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t87")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t88")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t89")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t90")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t91")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t92")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t93")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t94")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t95")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t96")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t97")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t98")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t99")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t100")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t101")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t102")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t103")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t104")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t105")
+}],
+"loop": 0,
+"name": &"attack_critical",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t106")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t107")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t108")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t109")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t110")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t111")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t112")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t109")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t113")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t114")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t115")
+}],
+"loop": 0,
+"name": &"attack_critical_ranged",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t116")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t117")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t118")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t116")
+}],
+"loop": 0,
+"name": &"dodge",
+"speed": 1.0
+}]
+metadata/part_du_coup = {
+"attack": 0.42957746478873,
+"attack_ranged": 0.5,
+"attack_critical": 0.5,
+"attack_critical_ranged": 0.5
+}

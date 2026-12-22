@@ -75,6 +75,18 @@ func raison_de_ne_pas_etre_jete() -> String:
 @export_group("Restrictions")
 @export var stats_requirements: Array[int] = [0,0,0,0,0,0,0] # Min STR,DEX,CON,INT,WIS,LUCK,LVL to use
 ## Laisser vide ou mettre [ALL] si toutes les classes peuvent l'utiliser
+## ⭐⭐⭐⭐⭐ ⚠️⚠️ CETTE LISTE EST FIXE, ET ELLE LE RESTERA (remarque de l'auteur, 22 déc. 2026 : « certaines classes
+## peuvent "débloquer" de nouvelles armes en progressant du coup la restriction actuelle sur les objets ne fonctionnera
+## pas pour ça (mais bon c'est secondaire pour le moment juste une remarque pour qu'on oublie pas) »).
+##
+## ⚠️⚠️ LE PROBLÈME EST QU'ICI ON DÉCRIT LA CLASSE, PAS LE NIVEAU : « un guerrier peut porter une hache » est vrai au
+## niveau 1 comme au niveau 20, alors que l'auteur veut dire « un guerrier de niveau 5 DÉBLOQUE la hache ». Une
+## restriction qui dépend de la progression ne peut donc pas vivre sur l'objet — le porteur seul connaît son niveau.
+##
+## ⭐ CE QUI RESTE VRAI, ET QUI NE CHANGERA PAS : cette liste garde les cas SIMPLES (une arme réservée aux lanceurs,
+## un objet de quête qu'une seule classe peut tenir). Le jour où une classe débloquera des armes, c'est `DefinitionClasse`
+## qui les portera par niveau, et les deux se liront ENSEMBLE. Rien à coder aujourd'hui : la remarque est ici pour que
+## personne n'essaie de faire tenir la progression dans cette case.
 @export var classes_autorisees: Array[GameConstants.Classes] = [GameConstants.Classes.ALL]
 ## Laisser vide ou mettre [ALL] si tous les alignements sont autorisés
 @export var alignements_autorises: Array[GameConstants.Alignements] = [GameConstants.Alignements.ALL]
@@ -128,6 +140,70 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## de ce qu'on touche. Rien à déclarer sur la FICHE pour les dégâts naturels d'un monstre : une
 ## attaque de base qui doit tomber sur un groupe se déclare par la `cible` de sa CAPACITÉ.
 @export var attaque_le_groupe: bool = false
+
+# --- TRIANGLE DES ARMES (SRPG) ---
+@export_group("Triangle des armes (SRPG)")
+## ⭐⭐⭐⭐ LA CATÉGORIE DE CETTE ARME (demande de l'auteur, 22 déc. 2026 : « on va avoir besoin de rajouter les fameuses
+## catégories sur les items et capacités pour le "triangle" des armes. Il nous faudra une variable srpg_categorie et deux
+## array srpg_effective_vs et srpg_weak_vs (des string dans lesquels je pourrais taper ce que je veux) »).
+##
+## ⚠️⚠️ C'EST UNE CHAÎNE, ET ELLE LE RESTE (22 déc. 2026). Un vrai `enum` (des entiers) se heurterait à la RÈGLE DES
+## ÉNUMÉRÉS DE CE PROJET (« on ajoute à la fin ») : un `.tres` garde la VALEUR de l'énuméré, donc insérer une catégorie
+## au MILIEU re-pointerait EN SILENCE tous les objets déjà réglés. Une chaîne, elle, s'élargit dans n'importe quel ordre —
+## exactement ce qu'un triangle demande quand il s'enrichit d'armes nouvelles.
+##
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège de ce vocabulaire —
+## une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS, en silence. ⚠️ La liste vit dans
+## `GameConstants.CATEGORIES_SRPG` (et elle est recopiée ici en clair, parce que l'annotation ne sait pas la lire) :
+## c'est là qu'on élargit, et `Tests/test_triangle_des_armes.gd` échoue si les deux OUBLIENT un mot.
+## ⚠️ La valeur enregistrée reste la CHAÎNE (rien à migrer), et une catégorie inattendue reste permise : l'annotation
+## n'est qu'une aide à la saisie.
+##
+## ⚠️⚠️ ELLE EST AUSSI CE QUI CHOISIT L'ANIMATION : une classe qui sait manier plusieurs armes porte plusieurs planches,
+## et c'est cette valeur qui dit laquelle jouer (voir `FicheEntite.serie_pour_l_arme`, et sa table
+## `animations_par_categorie`). C'est ce qui répond au Warrior et à sa hache de jet, ou à la prochaine classe qui maniera
+## épée, lance et hache.
+##
+## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT L'OBJET EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse, et aucune
+## influence sur le choix de l'animation. C'est le cas de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un
+## pouce.
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_categorie: String = ""
+## LES CATÉGORIES CONTRE LESQUELLES CETTE ARME EST EFFICACE — la même liste déroulante que ci-dessus.
+##
+## ⚠️⚠️ LA LECTURE SE FAIT ICI, ET NULLE PART AILLEURS (voir `est_efficace_contre`) : la donnée dit QUI est favori, et
+## jamais de combien. C'est la règle qui décidera, plus tard, ce que l'avantage VAUT (« +1 dégât », « ×1,5 », « +15 % de
+## toucher »…) — ce qui laisse l'équilibrage à l'auteur, pas au catalogue.
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_effective_vs: Array[String] = []
+## LES CATÉGORIES CONTRE LESQUELLES CETTE ARME EST FAIBLE — la réciproque de la liste ci-dessus : l'épée est faible
+## contre la hache, la hache contre la lance. Même écriture, même lecture (voir `est_faible_contre`).
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_weak_vs: Array[String] = []
+
+
+## ⭐⭐⭐ CETTE ARME EST-ELLE EFFICACE CONTRE CETTE CATÉGORIE ? Le seul endroit qui lit `srpg_effective_vs`.
+##
+## ⚠️⚠️ LA COMPARAISON EST TOLÉRANTE SUR LA FORME, JAMAIS SUR LE SENS : elle ignore la casse et les espaces autour
+## (« Hache », « hache » et «  hache  » sont la même catégorie, puisqu'on tape dans une case d'inspecteur), mais elle ne
+## DEVINE rien — « hache de jet » n'est pas « hache ». ⚠️ Les accents, eux, comptent : « épée » n'est pas « epee ».
+## C'est le seul piège de ce vocabulaire libre, et il vaut mieux l'écrire que de le laisser surprendre.
+func est_efficace_contre(categorie: String) -> bool:
+	return _la_categorie_est_dans(srpg_effective_vs, categorie)
+
+
+## ⭐⭐⭐ …ET FAIBLE CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
+func est_faible_contre(categorie: String) -> bool:
+	return _la_categorie_est_dans(srpg_weak_vs, categorie)
+
+
+## La comparaison d'un mot à une liste — écrite une seule fois pour les deux listes (voir `est_efficace_contre`).
+## ⚠️ Une catégorie VIDE ne se compare à rien : elle rend faux au lieu de tomber sur les lignes vides d'une liste.
+func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
+	var cherche := categorie.strip_edges()
+	if cherche.is_empty():
+		return false
+	for entree in liste:
+		if entree.strip_edges().nocasecmp_to(cherche) == 0:
+			return true
+	return false
 
 # --- MODIFICATEURS DE STATISTIQUES ---
 @export_group("Bonus passifs (Une fois équipé)")

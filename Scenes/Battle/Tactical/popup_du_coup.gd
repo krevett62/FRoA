@@ -23,6 +23,22 @@ extends Control
 ## attend pour reprendre son récit : la fenêtre ne sait pas ce qui vient après, et c'est voulu.
 signal ferme
 
+## ⭐⭐⭐ ÉMIS À L'INSTANT OÙ LE COUP PORTE (22 déc. 2026, demande de l'auteur : « on synchronise également l'affichage
+## du journal et de la barre de vie avec cet instant »).
+##
+## ⚠️⚠️ C'EST L'INSTANT QUE TOUT LE RESTE ATTEINT EN MÊME TEMPS : la réaction du défenseur, le verdict et la barre de
+## vie tombent juste avant, dans `jouer_la_reaction_du_defenseur`, et le journal suit de tout près.
+##
+## ⚠️⚠️ LE JOURNAL PASSE PAR UNE ATTENTE, PAS PAR CE SIGNAL, ET C'EST DÉLIBÉRÉ : l'écran des héros attend AUSSI le clic
+## juste après, et un joueur qui clique pendant l'animation rendrait le second signal impossible à attendre (un `await`
+## ne s'abonne qu'une fois, à l'endroit où on l'écrit). Un minuteur, lui, aboutit toujours — voir
+## `attendre_l_instant_du_coup`, qui est exactement ce minuteur. Le signal reste pour tout autre témoin : c'est la seule
+## porte où l'on peut se brancher sans rien connaître de la mécanique.
+##
+## ⚠️ Il est émis UNE fois par coup, même quand le défenseur n'a rien à jouer (une image fixe, une planche sans geste) :
+## c'est un INSTANT, pas une animation.
+signal le_coup_touche
+
 ## ⚠️ LA VIGNETTE SE CHARGE PAR SON CHEMIN, ET C'EST VOULU : elle n'a jamais eu de `class_name` (le projet la prend
 ## par sa scène), et la fenêtre a besoin de son TYPE pour lui parler. Une constante préchargée le donne sans inscrire
 ## un nom nouveau au catalogue global du jeu — et sans dépendre d'un balayage de l'éditeur.
@@ -49,6 +65,25 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 ## ce qu'elle montre.
 var _flash: ColorRect = null
 
+## ⭐⭐⭐ CE QUE LA FENÊTRE GARDE POUR L'INSTANT DU COUP (22 déc. 2026) :
+##   • `_verdict` — la ligne du coup, telle que le journal l'écrira. Elle est POSÉE à l'ouverture (l'écran la compose
+##     une seule fois) mais elle ne S'ÉCRIT qu'à l'impact (voir `montrer_le_resultat` et `_ecrire_le_verdict`) ;
+##   • `_defenseur` — la fiche qui encaisse, gardée pour relire sa vie À L'IMPACT (`_montrer_les_reserves_a_jour`) ;
+##   • `_pv_avant_la_touche` — sa vie d'AVANT ce coup, telle que sa bande la montre jusque-là.
+var _verdict: String = ""
+var _couleur_du_verdict := Color(0, 0, 0, 0)
+var _defenseur: FicheEntite = null
+var _pv_avant_la_touche: int = -1
+
+## ⭐⭐⭐ L'INSTANT DU COUP, MESURÉ UNE FOIS POUR TOUTES (22 déc. 2026) : il est pris au moment où le geste de l'attaquant
+## part, et il garde cette valeur jusqu'au coup suivant (`ouvrir` l'oublie).
+##
+## ⚠️⚠️ C'EST INDISPENSABLE, ET PAS UNE OPTIMISATION : `instant_de_l_impact` se demande DEUX fois par coup — une fois
+## pour faire réagir le défenseur, une fois par l'écran qui attend avant d'écrire son journal —, et entre les deux le
+## CLIP A PU CHANGER (une attaque qui se termine rend la main au repos). Mesurer deux fois, c'est laisser les deux
+## attentes diverger — et le journal arriver avant la réaction qu'il raconte.
+var _instant_du_coup: float = -1.0
+
 ## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste.
 ##
 ## ⚠️⚠️ ELLE NE LE DIT PLUS (22 déc. 2026, demande de l'auteur : « enlever le clic pour continuer dans le texte de la
@@ -64,6 +99,40 @@ const MOT_DE_SORTIE := ""
 const MOT_DE_TOUCHE := "Toucher"
 const MOT_DE_CRITIQUE := "Critique"
 const MOT_DE_DEGATS := "Dégâts"
+
+## ⭐⭐⭐⭐ LA PART DE CHAQUE GESTE OÙ LE COUP PORTE (22 déc. 2026) : une planche de Fire Emblem DIT l'instant de son coup
+## dans son `.txt`, et chaque geste a le sien.
+##
+## ⚠️⚠️ LA PART SE LIT D'ABORD DANS LA SÉRIE ELLE-MÊME (22 déc. 2026, voir `AnimationsDeCreature.part_du_coup_mesuree`) :
+## l'outil d'import lit ce `.txt` de toute façon, et il écrit donc la mesure dans la ressource de la classe. C'est ce qui
+## permet à PLUSIEURS classes de cohabiter — chacune a un clip nommé `attack`, et leurs coups n'y tombent pas au même
+## endroit (mesuré sur le Warrior : 0,368 en mêlée, 0,439 sur sa critique, 0,758 sur sa critique LANCÉE).
+##
+## ⚠️⚠️ LA TABLE CI-DESSOUS EST LE REPLI, ET ELLE SERT ENCORE : la série du Warrior n'a pas encore été réextraite, et une
+## planche faite à la main ne portera jamais cette mesure. Elle ne vaut donc que pour les séries qui ne disent rien —
+## et les deux constantes de `GameConstants` disent comment elles ont été mesurées.
+##
+## ⚠️ C'EST UNE TABLE, ET PAS UNE CONDITION, POUR UNE RAISON PRÉCISE : la part appartient au CLIP, pas au verdict du
+## coup. Une planche qui n'a pas de geste critique en joue un autre — le plus souvent son attaque —, et c'est alors la
+## part de CET AUTRE clip qui vaut. Une condition « le coup était-il critique ? » donnerait l'instant du critique à une
+## attaque ordinaire, et le défenseur réagirait à contretemps.
+##
+## ⚠️ LE DÉFAUT (tout ce qui n'est ni dans la série, ni dans la table) EST LA PART DE L'ATTAQUE ORDINAIRE, celle du mode 1.
+const PART_DE_L_IMPACT: Dictionary = {
+	&"attack_critical": GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE_CRITIQUE,
+}
+
+## ⭐⭐⭐⭐ LE SUFFIXE D'UN GESTE LANCÉ (22 déc. 2026, noms arrêtés par l'auteur : « attack_ranged /
+## attack_critical_ranged c'est parfait avec ces noms »).
+##
+## ⚠️⚠️ IL NE S'AJOUTE PAS AU HASARD : c'est la DISTANCE du coup qui le demande (voir `GameConstants.CASES_DU_CONTACT`
+## — au-delà d'une case, l'arme est lancée), et chaque geste le porte : `attack_ranged` pour le lancer,
+## `attack_critical_ranged` pour la critique lancée (le mode 6 de la planche FE), sans oublier l'instant du coup, qui
+## n'est pas au même endroit du geste (voir `PART_DE_L_IMPACT`).
+##
+## ⚠️ UNE PLANCHE QUI NE CONNAÎT PAS LE GESTE LANCÉ JOUE SES GESTES ORDINAIRES, jamais son repos : c'est
+## `_geste_de_l_attaquant` qui essaie les candidats dans l'ordre, un par un.
+const SUFFIXE_DE_LA_DISTANCE: String = "_ranged"
 
 ## Les couleurs des lignes de chiffres, par le vocabulaire du journal partagé : les DÉGÂTS prennent la couleur qui
 ## blesse (voir `GameConstants.COULEUR_DEGATS`), les deux pourcentages se lisent en clair, et le nom de l'arme est
@@ -138,18 +207,31 @@ func _ready() -> void:
 ##   • `attaquant_est_un_heros`, `defenseur_est_un_heros` — de quel côté chacun se bat. ⚠️ LA FENÊTRE NE LE DEVINE
 ##     PAS : seul l'écran sait qui il a mis d'un côté ou de l'autre (voir `CombatTactique._est_du_cote_des_heros`), et
 ##     c'est ce qui donne sa couleur au nom ;
-##   • `capacite` — le POUVOIR qui frappe, quand c'en est un (aucune = l'attaque de base, l'arme tenue).
+##   • `capacite` — le POUVOIR qui frappe, quand c'en est un (aucune = l'attaque de base, l'arme tenue) ;
+##   • `pv_du_defenseur_avant_la_touche` — ⭐⭐⭐ LA VIE DE LA CIBLE TELLE QU'ELLE ÉTAIT AVANT CE COUP (22 déc. 2026,
+##     demande de l'auteur : « on synchronise également l'affichage du journal et de la barre de vie avec cet
+##     instant »). ⚠️⚠️ ELLE EST FOURNIE PAR L'ÉCRAN, ET ELLE LE DOIT : les règles ont DÉJÀ appliqué les dégâts quand
+##     la fenêtre s'ouvre (voir `ActionsDeCombat.resoudre_un_coup`), donc la fiche ne se souvient plus de ce qu'elle
+##     valait — l'écran, lui, la photographie juste avant de résoudre. La bande du défenseur montre cette valeur-ci
+##     jusqu'à l'impact, puis relit la fiche : la barre tombe à l'instant où la hache descend, et pas avant.
+##     ⚠️ `-1` (le défaut) = « montre la vie du moment » : c'est le cas d'une fenêtre ouverte hors d'un coup.
 func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, image: Texture2D,
-		attaquant_est_un_heros: bool, defenseur_est_un_heros: bool, capacite: FicheCapacite = null) -> void:
+		attaquant_est_un_heros: bool, defenseur_est_un_heros: bool, capacite: FicheCapacite = null,
+		pv_du_defenseur_avant_la_touche: int = -1) -> void:
 	if fond != null:
 		fond.texture = image
+	_defenseur = defenseur
+	_pv_avant_la_touche = pv_du_defenseur_avant_la_touche
+	# ⚠️ UN COUP = UN INSTANT : celui du coup d'avant ne vaut plus rien (voir `_instant_du_coup`, que `jouer_les_gestes`
+	# mesure sur le geste qui part).
+	_instant_du_coup = -1.0
 	# ⭐⭐⭐ LES DEUX PANNEAUX, PAR LA PORTE UNIQUE DE L'APERÇU : ce sont exactement les nombres que le combat jugera,
 	# l'esquive adverse et l'équipement tenu compris (voir ApercuDuCoup).
 	var panneaux := ApercuDuCoup.des_deux_cotes(regles, attaquant, defenseur, capacite)
 	_remplir_un_cote(vignette_attaquant, lignes_attaquant, panneaux.get("attaquant", {}), attaquant,
 		attaquant_est_un_heros, HORIZONTAL_ALIGNMENT_LEFT)
 	_remplir_un_cote(vignette_defenseur, lignes_defenseur, panneaux.get("defenseur", {}), defenseur,
-		defenseur_est_un_heros, HORIZONTAL_ALIGNMENT_RIGHT)
+		defenseur_est_un_heros, HORIZONTAL_ALIGNMENT_RIGHT, _pv_avant_la_touche)
 	# ⭐⭐⭐ DE PRÈS OU DE LOIN (22 déc. 2026, demande de l'auteur) : quand le coup part d'une arme de CORPS À CORPS — sa
 	# portée vaut jusqu'à `PORTEE_DU_CORPS_A_CORPS`, c'est-à-dire 1 ou 2 — les deux combattants viennent vers le centre
 	# de la fenêtre : l'attaquant vers la droite, le défenseur vers la gauche, et c'est ce que montre un duel au
@@ -212,11 +294,25 @@ func fermer() -> void:
 ## ⚠️ VIDE = LA ZONE RESTE MUETTE : la place est prête, et c'est son état tant que l'écran n'a rien à dire.
 ## ⭐ `couleur` SANS ALPHA N'EST PAS UNE COULEUR : le texte garde alors les siennes (celles du journal).
 func montrer_le_resultat(texte: String, couleur: Color = Color(0, 0, 0, 0)) -> void:
-	if resultat == null:
+	_verdict = texte
+	_couleur_du_verdict = couleur
+	# ⚠️⚠️ RIEN NE S'ÉCRIT ICI (22 déc. 2026) : le verdict paraît à l'INSTANT DU COUP, comme la réaction du défenseur,
+	# la barre de vie et le journal (voir `jouer_les_gestes`). L'écran le pose à l'ouverture — le coup est déjà résolu
+	# quand la fenêtre s'ouvre — et la fenêtre le garde jusqu'à ce que la hache descende.
+	#
+	# ⚠️ SANS GESTE À REGARDER (une créature sans série, donc aucun instant à attendre), il s'écrit tout de suite :
+	# une fenêtre qui n'anime rien n'a aucune raison de faire attendre son verdict.
+	if instant_de_l_impact() <= 0.0:
+		_ecrire_le_verdict()
+
+
+## LE VERDICT PARAÎT — la seule écriture, appelée à l'instant du coup.
+func _ecrire_le_verdict() -> void:
+	if resultat == null or _verdict.is_empty():
 		return
-	var corps := texte
-	if couleur.a > 0.0:
-		corps = "[color=#%s]%s[/color]" % [couleur.to_html(false), texte]
+	var corps := _verdict
+	if _couleur_du_verdict.a > 0.0:
+		corps = "[color=#%s]%s[/color]" % [_couleur_du_verdict.to_html(false), _verdict]
 	# ⚠️ LE CENTRAGE SE DEMANDE DANS LE TEXTE : un RichTextLabel n'a pas d'alignement propre, et c'est la même
 	# convention que le reste du projet (le BBCode dans les textes plutôt qu'un réglage de nœud).
 	resultat.text = "[center]%s[/center]" % corps
@@ -244,7 +340,23 @@ func montrer_le_resultat(texte: String, couleur: Color = Color(0, 0, 0, 0)) -> v
 ## ⚠️⚠️ IL NE JOUE DONC JAMAIS SON ATTAQUE, et c'est tout l'objet de cette correction : les deux combattants mimaient
 ## le même geste. Le repli sur `idle` n'est pas écrit ici — il vit dans la RÈGLE (voir `AnimationsDeCreature._clip_pour`,
 ## qui rend le repos avant la première animation), donc il vaut pour toutes les créatures du jeu à la fois.
-func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
+## ⭐⭐⭐⭐ LE COUP SE JOUE EN DEUX TEMPS, ET L'INSTANT DU COUP LES SÉPARE (22 déc. 2026, demande de l'auteur :
+## « j'ai bien vu l'animation d'esquive et de coup raté en effet. Comme ça se joue exactement en même temps c'est un peu
+## bancal ») :
+##
+##   • TOUT DE SUITE — l'ATTAQUANT joue son geste : c'est lui qu'on regarde, et il commence par lever sa hache. ⭐ Il
+##     joue sa CRITIQUE quand le coup en est une, et son geste de raté quand il a manqué (voir `_geste_de_l_attaquant`) ;
+##   • À L'INSTANT DU COUP — le DÉFENSEUR réagit, l'écran s'éclaire, le verdict s'écrit, la barre de vie tombe, et
+##     `le_coup_touche` prévient l'écran, qui raconte alors le coup au journal.
+##
+## ⚠️⚠️ CET INSTANT N'EST PAS UNE DURÉE FIXE : il vient du geste lui-même (`HeroBattleCard.duree_du_geste_en_cours`),
+## donc il suit la planche de la classe et la cadence réglée — un duel ralenti attend son impact plus longtemps, comme
+## il faut. Une créature sans série n'attend RIEN : son coup porte tout de suite.
+func jouer_les_gestes(touche: bool, tombe: bool = false, critique: bool = false, distance: int = 1) -> void:
+	# ⭐⭐⭐ LA DISTANCE DU COUP EST CE QUI DEMANDE LE GESTE LANCÉ (22 déc. 2026, règle de l'auteur : « exactement dès
+	# qu'on est à plus d'une case »). ⚠️⚠️ ELLE EST EN CASES, et c'est l'écran qui la donne : lui seul sait où sont les
+	# deux corps (voir GameConstants.CASES_DU_CONTACT, qui dit pourquoi ce n'est PAS la portée de l'arme).
+	var a_distance := distance > GameConstants.CASES_DU_CONTACT
 	if vignette_attaquant != null:
 		# ⭐⭐⭐ UN COUP RATÉ A SON PROPRE GESTE, DU CÔTÉ DE CELUI QUI FRAPPE (22 déc. 2026, retour de l'auteur : « je ne
 		# vois toujours pas d'esquive quand il devrait y en avoir une »).
@@ -259,37 +371,168 @@ func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
 		# ⚠️ ET ON LE DEMANDE À LA RÈGLE AVANT DE LE JOUER : une série qui ne connaît pas `attack_missed` (une planche
 		# faite à la main, par exemple) reçoit son attaque ordinaire — sans quoi elle serait retombée sur son repos, et
 		# un raté aurait fait s'asseoir le combattant.
-		vignette_attaquant.jouer_le_geste(_geste_de_l_attaquant(touche))
-	if vignette_defenseur == null:
+		var geste := _geste_de_l_attaquant(touche, critique, a_distance)
+		vignette_attaquant.jouer_le_geste(geste)
+		# ⭐⭐ ET ON MESURE L'INSTANT TOUT DE SUITE, SUR LE GESTE QUI VIENT DE PARTIR (voir `_instant_du_coup`) : c'est
+		# la seule occasion de savoir QUEL clip on regarde, puisqu'après c'est le repos qui répondrait.
+		# ⚠️⚠️ ET LA PART SE DEMANDE AU GESTE, PAS AU VERDICT DU COUP (voir `PART_DE_L_IMPACT`) : un critique ne porte pas
+		# au même endroit de son geste (0,44 contre 0,37), et une planche qui n'a pas de geste critique en joue un autre —
+		# c'est la part de CELUI-LÀ qui vaut alors.
+		_instant_du_coup = vignette_attaquant.duree_du_geste_en_cours() * _part_de_l_impact(geste)
+	_jouer_la_reaction_a_l_instant_du_coup(touche, tombe)
+
+
+## ⭐⭐⭐ ATTENDRE QUE LE COUP PORTE, SANS RIEN JOUER (22 déc. 2026) : c'est ce que fait l'écran avant d'écrire sa ligne
+## au journal, pour que le récit suive l'animation au lieu de la précéder.
+##
+## ⚠️⚠️ ELLE EXISTE PARCE QUE LA FENÊTRE A DEUX MOMENTS À TENIR, ET QUE L'ÉCRAN DOIT POUVOIR ATTENDRE LE SIEN SANS
+## RISQUER D'ATTENDRE LE CLIC : s'abonner à `le_coup_touche` pour écrire la ligne obligerait l'écran des héros à
+## attendre deux signaux à la suite, et un joueur qui clique pendant l'animation empêcherait le second d'arriver.
+## Ici, l'attente est un simple minuteur : elle aboutit toujours, fenêtre refermée ou non.
+##
+## ⚠️ ELLE NE RETARDE RIEN QUAND IL N'Y A RIEN À VOIR (aucune série, donc aucun instant) : elle rend la main sans
+## suspendre, ce qui laisse les essais qui frappent sans animation rester synchrones.
+func attendre_l_instant_du_coup() -> void:
+	var attente := instant_de_l_impact()
+	if attente > 0.0:
+		await get_tree().create_timer(attente).timeout
+
+
+## ⭐⭐ COMBIEN DE SECONDES SÉPARENT LE DÉBUT DU GESTE DE L'INSTANT OÙ IL TOUCHE — zéro quand il n'y a rien à attendre
+## (une image fixe, une planche absente, une créature sans série).
+##
+## ⚠️ LA PART DU GESTE EST MESURÉE SUR LA PLANCHE FE, et elle vit dans `GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE`
+## (la ligne `C1A` de son `.txt`, « Normal hit ») : c'est le seul endroit à corriger pour une autre classe.
+## ⚠️ ELLE EST MESURÉE UNE SEULE FOIS PAR COUP (`_instant_du_coup`), au départ du geste : deux mesures pourraient tomber
+## sur deux clips différents, et les deux attentes qui s'en servent ne diraient alors plus la même chose.
+## ⚠️ C'EST LA SEULE PORTE DE CET INSTANT, et elle est publique pour être mesurable dans un essai.
+func instant_de_l_impact() -> float:
+	if _instant_du_coup >= 0.0:
+		return _instant_du_coup
+	if vignette_attaquant == null:
+		return 0.0
+	return vignette_attaquant.duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE
+
+
+## ⭐⭐⭐ L'ATTENTE DE L'INSTANT, PUIS LA SUITE DU COUP (voir `jouer_les_gestes`).
+##
+## ⚠️⚠️ ELLE SE LANCE SANS QU'ON L'ATTENDE : `jouer_les_gestes` n'est pas une coroutine, et l'écran reprend donc sa main
+## tout de suite — c'est LUI qui attend le clic du joueur, pas le coup. Sans cette séparation, un `await` dans
+## `jouer_les_gestes` ferait patienter tout le tour d'un monstre pendant le duel.
+func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool) -> void:
+	var attente := instant_de_l_impact()
+	if attente > 0.0:
+		await get_tree().create_timer(attente).timeout
+	# ⚠️ LA FENÊTRE PEUT AVOIR ÉTÉ FERMÉE PAR LE JOUEUR, OU LE COMBAT ÊTRE FINI : dans ce cas on ne joue plus rien —
+	# mais l'instant compte quand même, et c'est `is_instance_valid` qui le dit (une fenêtre refermée vit encore : elle
+	# est réutilisée au coup suivant).
+	if not is_instance_valid(self):
 		return
-	if tombe:
-		# ⭐⭐⭐ ET IL TOMBE AU RALENTI (22 déc. 2026, demande de l'auteur : « sur un die, ralentir animation + flash »).
-		# ⚠️⚠️ LE RALENTI SE POSE AVANT LE GESTE, ET C'EST TOUT L'INTÉRÊT : il doit valoir sur le clip que la règle va
-		# choisir (`die`, ou rien si la planche ne sait pas mourir) — posé après, il ne s'appliquerait qu'au suivant.
-		# ⚠️ ET IL S'AJOUTE À LA CADENCE DU DUEL, il ne la remplace pas : un mort tombe plus lentement qu'un coup normal.
-		vignette_defenseur.regler_la_vitesse_de_l_image(
-			GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL * RALENTI_DE_LA_MORT
-		)
-		vignette_defenseur.jouer_le_geste(&"die")
-		_flasher()
-	elif touche:
-		vignette_defenseur.jouer_le_geste(&"hurt")
-		_flasher()
-	else:
-		vignette_defenseur.jouer_le_geste(&"dodge")
+	jouer_la_reaction_du_defenseur(touche, tombe)
 
 
-## ⭐⭐ LE GESTE DE L'ATTAQUANT POUR CE COUP (voir `jouer_les_gestes`) : son attaque, ou SON COUP RATÉ quand le coup n'a
-## pas porté et que sa planche sait le mimer.
+## ⭐⭐⭐ CE QUE LE DÉFENSEUR FAIT À L'INSTANT DU COUP (22 déc. 2026) : sa réaction (`die` / `hurt` / `dodge`), le flash,
+## le verdict qui s'écrit, la barre de vie qui tombe, et l'avis donné à l'écran (`le_coup_touche`).
+##
+## ⚠️⚠️ ELLE EST PUBLIQUE, ET C'EST VOULU : c'est la moitié « impact » du duel, celle que l'écran et les essais doivent
+## pouvoir jouer SANS attendre un minuteur (voir `Tests/test_combat_tactical`). `jouer_les_gestes`, elle, ne fait que la
+## programmer (voir `_jouer_la_reaction_a_l_instant_du_coup`).
+##
+## ⚠️ ELLE NE CHOISIT RIEN : chaque geste est demandé à la règle (`jouer_le_geste` → `AnimationsDeCreature`), qui sait
+## ce que la planche possède et ce qui remplace quoi — un défenseur sans clip de mort ne tombe pas, il encaisse.
+func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false) -> void:
+	if vignette_defenseur != null:
+		if tombe:
+			# ⭐⭐⭐ ET IL TOMBE AU RALENTI (22 déc. 2026, demande de l'auteur : « sur un die, ralentir animation + flash »).
+			# ⚠️⚠️ LE RALENTI SE POSE AVANT LE GESTE, ET C'EST TOUT L'INTÉRÊT : il doit valoir sur le clip que la règle va
+			# choisir (`die`, ou rien si la planche ne sait pas mourir) — posé après, il ne s'appliquerait qu'au suivant.
+			# ⚠️ ET IL S'AJOUTE À LA CADENCE DU DUEL, il ne la remplace pas : un mort tombe plus lentement qu'un coup normal.
+			vignette_defenseur.regler_la_vitesse_de_l_image(
+				GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL * RALENTI_DE_LA_MORT
+			)
+			vignette_defenseur.jouer_le_geste(&"die")
+			_flasher()
+		elif touche:
+			vignette_defenseur.jouer_le_geste(&"hurt")
+			_flasher()
+		else:
+			vignette_defenseur.jouer_le_geste(&"dodge")
+	_ecrire_le_verdict()
+	_montrer_les_reserves_a_jour()
+	le_coup_touche.emit()
+
+
+## ⭐⭐ LA BARRE DE VIE DE LA CIBLE TOMBE À L'INSTANT DU COUP (22 déc. 2026, demande de l'auteur : « on synchronise
+## également l'affichage du journal et de la barre de vie avec cet instant »).
+##
+## ⚠️⚠️ ELLE MONTRAIT JUSQU'ICI LA VIE D'AVANT LE COUP (`_pv_avant_la_touche`, photographiée par l'écran juste avant de
+## le résoudre) ; on relit maintenant la fiche, et la barre tombe. ⚠️ Elle ne CALCULE rien : les dégâts sont appliqués
+## depuis longtemps — c'est l'AFFICHAGE qui attendait le bon moment —, et le texte se demande à la règle (`texte_des_pv`,
+## qui sait aussi écrire les PV empruntés).
+func _montrer_les_reserves_a_jour() -> void:
+	if _defenseur == null or lignes_defenseur == null:
+		return
+	var barre := lignes_defenseur.find_child("ReservePV", true, false) as TextureProgressBar
+	if barre == null:
+		return
+	barre.value = _defenseur.pv_actuels
+	var valeur := barre.get_node_or_null("Valeur") as Label
+	if valeur != null:
+		valeur.text = CarteDeCombat.texte_des_pv(_defenseur)
+
+
+## ⭐⭐⭐ LE GESTE DE L'ATTAQUANT POUR CE COUP (voir `jouer_les_gestes`) : sa CRITIQUE, son attaque, ou SON COUP RATÉ quand
+## le coup n'a pas porté et que sa planche sait le mimer.
+##
+## ⭐⭐⭐⭐⭐ ET LE CRITIQUE PASSE AVANT TOUT (22 déc. 2026, demande de l'auteur : « Celle-ci il faut qu'on la branche sur un
+## coup critique du coup »). Une planche de FE décrit une attaque critique à part entière — le mode 3, où la hache tourne
+## longuement avant de descendre, 75 images contre 22 —, elle était extraite depuis le début, et RIEN ne la jouait : un
+## coup critique se racontait donc comme un coup ordinaire, alors que les règles le disent (`Issue.CRITIQUE`), que la
+## fenêtre annonce fièrement son pourcentage, et que l'instant du coup n'est même pas au même endroit du geste.
+##
+## ⚠️ PAS DE « CRITIQUE RATÉ » : l'issue critique n'est donnée qu'à un coup qui touche (`est_critique` lit la même issue
+## que `a_touche`), donc l'ordre des deux questions n'est jamais ambigu.
 ##
 ## ⚠️ LA QUESTION SE POSE À LA VIGNETTE, PAS À LA FICHE : c'est elle qui tient la série que le duel joue. Et c'est la
-## règle (`AnimationsDeCreature.nom_de`) qui décide des clips, donc elle seule sait si `attack_missed` existe — au mot
-## près. Demander le geste à l'aveugle ferait retomber une planche qui l'ignore sur son REPOS, et un raté ferait alors
-## s'asseoir le combattant au lieu de le manquer.
-func _geste_de_l_attaquant(touche: bool) -> StringName:
-	if vignette_attaquant != null and not touche and vignette_attaquant.sait_jouer(&"attack_missed"):
-		return &"attack_missed"
+## règle (`AnimationsDeCreature.nom_de`) qui décide des clips, donc elle seule sait si `attack_critical` existe — au mot
+## près. Demander le geste à l'aveugle ferait retomber une planche qui l'ignore sur son REPOS, et un coup critique ferait
+## alors s'asseoir le combattant au lieu de le frapper.
+##
+## ⭐⭐⭐⭐ ET LE GESTE LANCÉ SE DEMANDE À LA DISTANCE (22 déc. 2026, règle de l'auteur : « exactement dès qu'on est à
+## plus d'une case »). ⚠️⚠️ ON ESSAIE LES CANDIDATS DANS L'ORDRE, ET LE PREMIER QUE LA PLANCHE SAIT JOUER GAGNE — c'est
+## la seule façon de rester juste sur une planche incomplète : un jet qui rate garde ainsi son LANCER (`attack_ranged`,
+## comme Fire Emblem, où le projectile part même quand la cible esquive) au lieu de retomber sur un coup de contact dans
+## le vide, et une planche sans aucune variante de distance retrouve ses gestes ordinaires.
+func _geste_de_l_attaquant(touche: bool, critique: bool = false, a_distance: bool = false) -> StringName:
+	var suffixe := SUFFIXE_DE_LA_DISTANCE if a_distance else ""
+	var candidats: Array[StringName] = []
+	if critique:
+		candidats.append(StringName("attack_critical" + suffixe))
+	elif not touche:
+		candidats.append(StringName("attack_missed" + suffixe))
+		if a_distance:
+			candidats.append(StringName("attack" + suffixe))
+	# ⚠️ LE DERNIER CANDIDAT EST TOUJOURS LE GESTE DE L'ARME (lancé ou non) : c'est lui qui reste quand tout le reste
+	# manque, et il existe sur toute planche qui sait frapper.
+	candidats.append(StringName("attack" + suffixe))
+	for candidat in candidats:
+		if vignette_attaquant != null and vignette_attaquant.sait_jouer(candidat):
+			return candidat
 	return &"attack"
+
+
+## LA PART DU CLIP QUI PART VRAIMENT : celle que la SÉRIE porte (mesurée sur sa planche par l'outil d'import), à défaut
+## sa ligne dans `PART_DE_L_IMPACT`, à défaut celle de l'attaque ordinaire.
+##
+## ⚠️⚠️ LA MESURE DE LA SÉRIE PASSE AVANT, ET C'EST LE POINT : sans série (une image fixe), ou pour une série qui n'en
+## porte pas, rien ne change — le repli garde exactement le comportement d'avant.
+## ⚠️ ELLE SE DEMANDE AU GESTE, jamais au verdict : c'est le clip joué qui décide quand il touche (voir la table).
+func _part_de_l_impact(geste: StringName) -> float:
+	if vignette_attaquant != null:
+		var mesuree := AnimationsDeCreature.part_du_coup_mesuree(vignette_attaquant.serie_en_cours(), geste)
+		if mesuree > 0.0:
+			return mesuree
+	return float(PART_DE_L_IMPACT.get(geste, GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE))
 
 
 ## ⭐⭐⭐ LE FLASH DU COUP (22 déc. 2026, demande de l'auteur : « sur un hurt on rajoutera un léger flash de l'écran
@@ -329,7 +572,7 @@ func _flasher() -> void:
 ## (`texte_des_pv`, `texte_des_mp`, `remplir_les_pastilles`) — deux écritures d'une même réserve finiraient par dire
 ## deux choses différentes.
 func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: Dictionary,
-		fiche: FicheEntite, est_un_heros: bool, alignement: int) -> void:
+		fiche: FicheEntite, est_un_heros: bool, alignement: int, pv_a_montrer: int = -1) -> void:
 	var couleur := GameConstants.COULEUR_ETIQUETTE_HEROS if est_un_heros \
 		else GameConstants.COULEUR_ETIQUETTE_ENNEMI
 	if vignette != null and fiche != null:
@@ -361,7 +604,7 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 		# Les repères cachés restent comptés pour la place de l'image (voir `HeroBattleCard.cacher_les_infos`) : le
 		# sprite garde donc exactement la taille et la place réglées par l'auteur.
 		vignette.cacher_les_infos()
-	_remplir_la_bande(lignes, vignette, panneau, fiche, couleur, alignement)
+	_remplir_la_bande(lignes, vignette, panneau, fiche, couleur, alignement, pv_a_montrer)
 
 
 ## LA BANDE D'UN CÔTÉ : son nom, ses deux réserves, ses états en cours, puis ses chiffres.
@@ -369,7 +612,7 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 ## ⚠️ ELLE SE VIDE AVANT DE SE REMPLIR : la fenêtre est RÉUTILISÉE d'un coup à l'autre (voir `_ouvrir_la_fenetre_du_
 ## coup`), et une bande qui s'ajouterait à elle-même montrerait le duel précédent sous le nouveau.
 func _remplir_la_bande(lignes: VBoxContainer, vignette: CarteDeCombat, panneau: Dictionary,
-		fiche: FicheEntite, couleur: Color, alignement: int) -> void:
+		fiche: FicheEntite, couleur: Color, alignement: int, pv_a_montrer: int = -1) -> void:
 	if lignes == null:
 		return
 	for enfant in lignes.get_children():
@@ -382,7 +625,7 @@ func _remplir_la_bande(lignes: VBoxContainer, vignette: CarteDeCombat, panneau: 
 	lignes.add_child(_une_ligne(fiche.nom, couleur, alignement))
 	# 2. SES RÉSERVES : la barre de vie, puis celle de magie QUAND la créature en a une (une réserve absente ne
 	# s'écrit pas « 0/0 » : la ligne n'existe pas, sinon un guerrier aurait l'air de manquer de ce qu'il n'a jamais eu).
-	lignes.add_child(_une_reserve(fiche, true))
+	lignes.add_child(_une_reserve(fiche, true, pv_a_montrer))
 	var magie := _une_reserve(fiche, false)
 	magie.visible = fiche.get_mp_max_totale() > 0
 	lignes.add_child(magie)
@@ -408,7 +651,9 @@ func _remplir_la_bande(lignes: VBoxContainer, vignette: CarteDeCombat, panneau: 
 ## ⚠️⚠️ ELLE NE CALCULE RIEN ELLE-MÊME : le TEXTE vient de la règle de la vignette (`CarteDeCombat.texte_des_pv` /
 ## `texte_des_mp`), et les valeurs des mêmes lectures qu'elle (le maximum, la réserve courante). Écrire ici « %d/%d »
 ## donnerait une deuxième façon de dire une réserve, et c'est celle-là qui oublierait les PV empruntés.
-func _une_reserve(fiche: FicheEntite, est_la_vie: bool) -> TextureProgressBar:
+## ⭐⭐ `pv_a_montrer` MONTRE UNE RÉSERVE D'AVANT LE COUP (22 déc. 2026) : la cible d'un duel affiche la vie qu'elle
+## avait avant que la hache descende, et la baisse tombera à l'instant de l'impact (voir `_montrer_les_reserves_a_jour`).
+func _une_reserve(fiche: FicheEntite, est_la_vie: bool, pv_a_montrer: int = -1) -> TextureProgressBar:
 	var barre := TextureProgressBar.new()
 	barre.name = "ReservePV" if est_la_vie else "ReserveMP"
 	barre.custom_minimum_size = Vector2(0.0, 20.0)
@@ -420,11 +665,12 @@ func _une_reserve(fiche: FicheEntite, est_la_vie: bool) -> TextureProgressBar:
 	barre.texture_progress = TEXTURE_DE_VIE if est_la_vie else TEXTURE_DE_MAGIE
 	# ⚠️ UN MAXIMUM JAMAIS NUL : une barre sans maximum n'a plus de sens à dessiner (même garde que la vignette).
 	barre.max_value = maxf(1.0, fiche.get_pv_max_totale() if est_la_vie else fiche.get_mp_max_totale())
-	barre.value = fiche.pv_actuels if est_la_vie else fiche.mp_actuels
+	barre.value = (fiche.pv_actuels if pv_a_montrer < 0 else pv_a_montrer) if est_la_vie else fiche.mp_actuels
 
 	var valeur := Label.new()
 	valeur.name = "Valeur"
-	valeur.text = CarteDeCombat.texte_des_pv(fiche) if est_la_vie else CarteDeCombat.texte_des_mp(fiche)
+	valeur.text = CarteDeCombat.texte_des_pv(fiche, pv_a_montrer) if est_la_vie \
+		else CarteDeCombat.texte_des_mp(fiche)
 	valeur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	valeur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

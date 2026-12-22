@@ -17,7 +17,10 @@ extends Control
 ## mort se voient ici tout de suite (la cellule reste vide, et l'écran écrit la raison).
 
 ## La série à examiner. Les classes suivantes n'auront qu'à écrire la leur ici.
-const SERIE: String = "res://Assets/Animations/Warrior/Warrior_tactique.tres"
+## ⚠️⚠️ C'EST LA SÉRIE DE COMBAT QUE LE DUEL JOUE (22 déc. 2026), et pas la tactique : c'est elle qui porte les gestes
+## du duel — `attack`, `attack_critical`, `attack_missed`, `dodge` —, donc c'est elle qu'on vient voir quand on doute
+## d'un clip joué dans la fenêtre d'un coup. (Le plateau, lui, se sert de `Warrior_tactique.tres`.)
+const SERIE: String = "res://Assets/Animations/Warrior/Warrior.tres"
 
 ## Le champ d'inspecteur, quand on veut essayer une autre série sans toucher au script. Vide = `SERIE`.
 @export_file("*.tres") var serie_a_examiner: String = ""

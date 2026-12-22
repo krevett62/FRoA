@@ -128,12 +128,17 @@ const NB_EFFETS_MAX := 4
 ##
 ## ⭐ LES PV EMPRUNTÉS SE VOIENT : « 27/20 (+15 temp.) ». Sans ce mot, une réserve au-dessus de son maximum passerait
 ## pour un bug — et l'échéance qui la reprend, pour un vol.
-static func texte_des_pv(fiche: FicheEntite) -> String:
+## ⭐⭐ LES PV D'AVANT LE COUP SE MONTRE AUSSI (`pv_a_montrer`, 22 déc. 2026) : la fenêtre d'un duel affiche la vie de sa
+## cible telle qu'elle était AVANT que le coup porte, pour que la baisse tombe à l'instant de l'impact — et c'est cette
+## porte qui l'écrit, parce que personne d'autre ne connaît les PV empruntés « (+15 temp.) ».
+## ⚠️ `-1` (le défaut) veut dire « la réserve du moment » : partout ailleurs, rien ne change.
+static func texte_des_pv(fiche: FicheEntite, pv_a_montrer: int = -1) -> String:
 	if fiche == null:
 		return ""
 	var emprunt := fiche.get_pv_temporaires()
+	var vie := fiche.pv_actuels if pv_a_montrer < 0 else pv_a_montrer
 	return "%d/%d%s" % [
-		fiche.pv_actuels, fiche.get_pv_max_totale(),
+		vie, fiche.get_pv_max_totale(),
 		"" if emprunt <= 0 else " (+%d temp.)" % emprunt,
 	]
 
@@ -454,6 +459,43 @@ func jouer_le_geste(etat: StringName) -> void:
 	_animer(etat)
 
 
+## ⭐⭐⭐ COMBIEN DE TEMPS DURE LE GESTE QUE CETTE VIGNETTE JOUE EN CE MOMENT (22 déc. 2026, pour l'instant où un coup
+## porte : la fenêtre d'un duel attend cet instant avant de faire réagir le défenseur, de baisser sa barre de vie et
+## d'écrire son journal).
+##
+## ⚠️⚠️ ELLE REND DES SECONDES RÉELLES, CADENCE COMPRISE : les durées des images sont celles de la planche, et
+## `speed_scale` les étire ou les resserre. Un duel ralenti attend donc PLUS LONGTEMPS son impact, exactement comme
+## l'animation qu'il regarde — sans quoi le défenseur réagirait avant que la hache soit descendue.
+##
+## Rend 0 quand il n'y a rien à mesurer (une image fixe, une série sans images, une cadence nulle) : l'appelant n'a
+## alors rien à attendre, et le coup porte tout de suite — c'est le cas de toutes les fiches sans série.
+func duree_du_geste_en_cours() -> float:
+	if not (_image is AnimatedSprite2D):
+		return 0.0
+	var animee := _image as AnimatedSprite2D
+	if animee.sprite_frames == null or not animee.sprite_frames.has_animation(animee.animation):
+		return 0.0
+	var total := 0.0
+	for i in range(animee.sprite_frames.get_frame_count(animee.animation)):
+		total += animee.sprite_frames.get_frame_duration(animee.animation, i)
+	var cadence := animee.speed_scale if animee.speed_scale > 0.0 else 1.0
+	return total / cadence
+
+
+## ⭐⭐⭐ LA SÉRIE QUE CETTE VIGNETTE JOUE EN CE MOMENT, ou `null` quand elle n'en a pas (un portrait, une image fixe).
+##
+## ⚠️⚠️ C'EST LA VIGNETTE QUI LA DONNE, ET PERSONNE D'AUTRE : la série est le seul objet qui sait OÙ le coup d'un geste
+## tombe (voir `AnimationsDeCreature.part_du_coup_mesuree` — la mesure est écrite dans la ressource par l'outil
+## d'import), et la vignette est la seule à la tenir. Un écran qui la chercherait ailleurs se tromperait de série.
+##
+## ⚠️ Comme `duree_du_geste_en_cours` et `sait_jouer`, elle rend `null` sur une image fixe : il n'y a alors rien à
+## mesurer, et l'appelant reste sur sa propre valeur.
+func serie_en_cours() -> SpriteFrames:
+	if not (_image is AnimatedSprite2D):
+		return null
+	return (_image as AnimatedSprite2D).sprite_frames
+
+
 ## ⭐⭐ CETTE VIGNETTE SAIT-ELLE JOUER CET ÉTAT, AU MOT PRÈS ? (22 déc. 2026, pour la fenêtre d'un duel : « je ne vois
 ## toujours pas d'esquive quand il devrait y en avoir une »).
 ##
@@ -514,6 +556,10 @@ func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 		_animer(AnimationsDeCreature.REPOS)
 	elif _image is Sprite2D:
 		(_image as Sprite2D).texture = image
+	# ⭐⭐⭐⭐⭐ ET SA COULEUR DE TISSU (22 déc. 2026) : une vignette est un sprite comme un autre, et c'est la MÊME porte
+	# qui décide — le duel montre donc un chevalier rouge si sa fiche le dit, exactement comme le plateau. ⚠️ APRÈS les
+	# deux branches ci-dessus : le matériau se pose sur le nœud, quel qu'il soit (animé ou image fixe).
+	AnimationsDeCreature.appliquer_la_palette(_image, fiche)
 	portrait.texture = null
 	_placer_l_image()
 

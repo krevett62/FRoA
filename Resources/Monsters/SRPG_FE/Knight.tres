@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://wvgo606m02nw"]
+
+[ext_resource type="Resource" uid="uid://c05b1g4h5o2il" path="res://Resources/Items/SRPG_FE/iron_spear.tres" id="2_pewy7"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_d3sp2"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_qriyc"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_sqevs"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_euthy"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_lance.tres" id="8_knlance"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_epee.tres" id="9_knepee"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_hache.tres" id="11_knhache"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique.tres" id="10_knmap"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique_epee.tres" id="12_knmapepee"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique_hache.tres" id="13_knmaphache"]
+
+[resource]
+script = ExtResource("6_sqevs")
+nom = "Knight"
+animations = ExtResource("8_knlance")
+animations_par_categorie = {
+"lance": ExtResource("8_knlance"),
+"épée": ExtResource("9_knepee"),
+"hache": ExtResource("11_knhache")
+}
+animations_tactiques = ExtResource("10_knmap")
+animations_tactiques_par_categorie = {
+"lance": ExtResource("10_knmap"),
+"épée": ExtResource("12_knmapepee"),
+"hache": ExtResource("13_knmaphache")
+}
+classe = 67
+race = 22
+force = 8
+dexterite = 5
+constitution = 9
+intelligence = 4
+chance = 4
+agilite = 4
+mental = 2
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d10+15"
+pv_actuels = 19
+pv_max = 19
+systeme = 2
+slot_main_d = ExtResource("2_pewy7")
+equipement = {
+1: ExtResource("2_pewy7"),
+2: null,
+4: null,
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

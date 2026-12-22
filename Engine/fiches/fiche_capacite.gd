@@ -116,6 +116,62 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## qui départage les tirages (la colonne « RandomVal » du classeur d'origine). 1 = neutre.
 @export var poids_ia: int = 1
 
+# --- TRIANGLE DES ARMES (SRPG) ---
+@export_group("Triangle des armes (SRPG)")
+## ⭐⭐⭐⭐ LA CATÉGORIE DE CE POUVOIR, POUR LE TRIANGLE (demande de l'auteur, 22 déc. 2026 : « on va avoir besoin de
+## rajouter les fameuses catégories sur les items et capacités pour le "triangle" des armes. Il nous faudra une variable
+## srpg_categorie et deux array srpg_effective_vs et srpg_weak_vs (des string dans lesquels je pourrais taper ce que je
+## veux) »).
+##
+## ⚠️⚠️ C'EST UNE CHAÎNE, COMME SUR LES OBJETS, ET ELLE LE RESTE (22 déc. 2026) : un vrai `enum` (des entiers) se
+## heurterait à la RÈGLE DES ÉNUMÉRÉS DE CE PROJET (« on ajoute à la fin »), parce qu'un `.tres` garde la VALEUR de
+## l'énuméré — insérer une catégorie au milieu re-pointerait en silence tout ce qui est déjà réglé. Une chaîne s'élargit
+## dans n'importe quel ordre.
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège du vocabulaire
+## libre — une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS, en silence. ⚠️ La liste vit
+## dans `GameConstants.CATEGORIES_SRPG` (recopiée ici en clair, l'annotation ne sachant pas la lire) :
+## `Tests/test_triangle_des_armes.gd` échoue si l'une des deux fiches oublie un mot de là-bas.
+##
+## ⚠️ ELLE EST LE PENDANT EXACT DE `FicheItem.srpg_categorie` : les deux se lisent ENSEMBLE, et c'est ce qui permet à un
+## même triangle de parler d'une épée comme d'une boule de feu (la règle qui les comparera — l'arme tenue en main droite
+## contre ce que la cible encaisse — n'est pas encore écrite, et c'est voulu : elle attend l'équilibrage de l'auteur).
+##
+## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT LE POUVOIR EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse. C'est le cas
+## de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un pouce.
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_categorie: String = ""
+## LES CATÉGORIES CONTRE LESQUELLES CE POUVOIR EST EFFICACE — la même liste déroulante que ci-dessus.
+## ⚠️ La donnée dit QUI est favori, jamais de combien : la valeur de l'avantage appartient à la règle (voir
+## `FicheItem.srpg_effective_vs`, mot pour mot la même lecture).
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_effective_vs: Array[String] = []
+## LES CATÉGORIES CONTRE LESQUELLES CE POUVOIR EST FAIBLE — la réciproque de la liste ci-dessus. Même écriture, même
+## lecture (`est_faible_contre`).
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_weak_vs: Array[String] = []
+
+
+## ⭐⭐⭐ CE POUVOIR EST-IL EFFICACE CONTRE CETTE CATÉGORIE ? Le seul endroit qui lit `srpg_effective_vs`.
+##
+## ⚠️⚠️ LA COMPARAISON EST TOLÉRANTE SUR LA FORME, JAMAIS SUR LE SENS : elle ignore la casse et les espaces autour, mais
+## elle ne DEVINE rien — « feu sacré » n'est pas « feu ». ⚠️ Les accents comptent (« épée » n'est pas « epee »).
+func est_efficace_contre(categorie: String) -> bool:
+	return _la_categorie_est_dans(srpg_effective_vs, categorie)
+
+
+## ⭐⭐⭐ …ET FAIBLE CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
+func est_faible_contre(categorie: String) -> bool:
+	return _la_categorie_est_dans(srpg_weak_vs, categorie)
+
+
+## La comparaison d'un mot à une liste — écrite une seule fois pour les deux listes (voir `est_efficace_contre`).
+## ⚠️ Une catégorie VIDE ne se compare à rien : elle rend faux au lieu de tomber sur les lignes vides d'une liste.
+func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
+	var cherche := categorie.strip_edges()
+	if cherche.is_empty():
+		return false
+	for entree in liste:
+		if entree.strip_edges().nocasecmp_to(cherche) == 0:
+			return true
+	return false
+
 @export_group("Liste des Effets")
 @export var effets: Array[EffetCapacite] = []
 ## Effets qui ne s'appliquent QUE si le coup a porté (le jet de touche a réussi). Une capacité

@@ -97,6 +97,84 @@ extends Resource
 ## sont donc PRÊTS, pas branchés — voir `get_animations_tactiques()`.
 @export var animations_tactiques: SpriteFrames = null
 
+## ⭐⭐⭐⭐ LA SÉRIE PAR CATÉGORIE D'ARME, SUR LE PLATEAU (22 déc. 2026, demande de l'auteur : « sur l'animation de la
+## carte il faudra ajouter une entrée qui peut "modifier" le sprite (l'animation en fait) utilisé quand on utilise le
+## menu équipement et qu'on change d'arme »).
+##
+## ⚠️⚠️ LA CLÉ EST LA CATÉGORIE DE L'ARME (`FicheItem.srpg_categorie`, une chaîne libre — « épée », « lance », « hache »…)
+## et la valeur la série à jouer : une classe qui sait manier trois armes range donc ici ses trois planches de plateau.
+## Sans entrée pour l'arme tenue, c'est `animations_tactiques` qui répond — c'est ce qui laisse tout le catalogue
+## d'aujourd'hui intact, et une fiche sans table ne change pas d'un pouce.
+##
+## ⚠️⚠️ LA COMPARAISON EST CELLE DU TRIANGLE (casse et espaces ignorés, accents respectés, voir `_serie_de_la_categorie`) :
+## la catégorie est tapée DEUX FOIS par l'auteur — sur l'objet, et en clé de cette table — et deux écritures du même mot
+## ne doivent pas se manquer.
+@export var animations_par_categorie: Dictionary = {}
+
+## LA MÊME TABLE, POUR L'ÉCRAN CLASSIQUE (vue de profil) — voir `animations_par_categorie`, mot pour mot.
+## ⚠️⚠️ LES DEUX TABLES NE SE REMPLACENT PAS, comme les deux séries ordinaires : une catégorie déclarée d'un seul côté
+## laisse l'autre écran sur sa série ordinaire (une vue de dessus posée de profil serait le même mensonge).
+@export var animations_tactiques_par_categorie: Dictionary = {}
+
+## ⭐⭐⭐⭐⭐ LA PALETTE DE CETTE UNITÉ (22 déc. 2026, question de l'auteur : « godot est-il capable de changer les
+## colorations d'un sprite si on lui donne je ne sais pas un paramètre sur l'unité/personnage afin d'avoir de la variété
+## dans les couleurs (un peu comme le réglage "hue" dans photoshop) ? »).
+##
+## ⭐⭐ C'EST LE PARAMÈTRE QU'IL DEMANDAIT, ET IL TIENT EN UN SEUL CHOIX : une variante de couleur de tissu, prise dans
+## `GameConstants.PALETTES_DE_TISSU` — le nombre est l'indice dans cette liste, 0 étant « aucune » (le sprite garde ses
+## couleurs, comme tout le catalogue d'aujourd'hui).
+##
+## ⚠️⚠️ CE QUE ÇA CHANGE RÉELLEMENT : le shader `Assets/Shaders/teinte_du_tissu.gdshader` ne touche QUE la famille de
+## teinte du tissu (le bleu de l'armure chez tous les sprites de Fire Emblem) et il garde la saturation et la luminosité
+## de chaque pixel — les ombres et les reflets survivent donc, et c'est ce qui distingue une vraie palette d'un aplat de
+## peinture. ⚠️ La peau, le trait et l'acier ne bougent pas d'un pixel.
+##
+## ⚠️ C'EST UNE COULEUR, PAS UNE RÈGLE : elle ne change ni les caractéristiques, ni les dégâts, ni l'équipement — rien
+## qu'un dessin. Deux chevaliers identiques peuvent donc se distinguer à l'œil dans la même rencontre.
+##
+## ⚠️⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE : l'annotation ne sait pas
+## lire une constante, c'est donc écrit deux fois, et `Tests/test_palettes.gd` échoue si les deux dérivent.
+@export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
+	"Magenta", "Brun") var palette: int = 0
+
+
+## ⭐⭐⭐⭐ LA SÉRIE DE CET ÉCRAN, POUR L'ARME QUE CETTE CRÉATURE TIENT EN MAIN DROITE (22 déc. 2026).
+##
+## ⚠️⚠️ C'EST LA SEULE PORTE DE CETTE RÈGLE, et les trois appelants passent par elle : la création d'un pion sur le
+## plateau, son rafraîchissement après un changement d'arme, et la fenêtre d'un duel. Deux chemins qui se séparent
+## finissent toujours par diverger, et le défaut ne se verrait qu'après un changement d'arme — c'est-à-dire presque
+## jamais en essai.
+##
+## ⚠️ LA CATÉGORIE SE LIT SUR L'ARME TENUE (`get_arme_equipee`, qui écarte déjà le bouclier et rend null sur une main
+## vide) : c'est la seule chose que le jeu demande à l'équipement pour choisir une planche.
+func serie_pour_l_arme(tactique: bool) -> SpriteFrames:
+	var table: Dictionary = animations_tactiques_par_categorie if tactique else animations_par_categorie
+	var serie := _serie_de_la_categorie(table)
+	if serie != null:
+		return serie
+	return get_animations_tactiques() if tactique else get_animations_classiques()
+
+
+## L'ENTRÉE DE LA CATÉGORIE DE L'ARME TENUE DANS UNE TABLE — null quand il n'y en a pas (main vide, catégorie non
+## écrite, ou aucune entrée pour elle).
+##
+## ⚠️⚠️ LA COMPARAISON IGNORE LA CASSE ET LES ESPACES AUTOUR, et rien de plus : c'est celle du triangle des armes
+## (`FicheItem.est_efficace_contre`), et les deux doivent rester d'accord — une table qui répondrait « oui » là où le
+## triangle répond « non » serait introuvable. ⚠️ Les accents, eux, comptent des deux côtés.
+func _serie_de_la_categorie(table: Dictionary) -> SpriteFrames:
+	var arme := get_arme_equipee()
+	if arme == null:
+		return null
+	var categorie := arme.srpg_categorie.strip_edges()
+	if categorie.is_empty():
+		return null
+	for cle in table:
+		if String(cle).strip_edges().nocasecmp_to(categorie) == 0:
+			var serie := table[cle] as SpriteFrames
+			if serie != null:
+				return serie
+	return null
+
 
 ## ⭐⭐ LE PORTRAIT À MONTRER (demande de l'auteur, 7 déc. 2026) : le chemin choisi EN JEU d'abord
 ## (`chemin_du_portrait`, celui que l'écran de choix range), l'icône écrite dans la fiche ensuite

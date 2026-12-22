@@ -1,0 +1,744 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://1btxkkwu6d54" path="res://Assets/Sprites/Units/Knight/battle/lance/idle/Lance_000.png" id="t0"]
+[ext_resource type="Texture2D" uid="uid://chhvhwlko7u6y" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_000.png" id="t1"]
+[ext_resource type="Texture2D" uid="uid://cyjrt7o4n1kh3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_001.png" id="t2"]
+[ext_resource type="Texture2D" uid="uid://btwo6381vtwwd" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_002.png" id="t3"]
+[ext_resource type="Texture2D" uid="uid://yeffvj466ckn" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_003.png" id="t4"]
+[ext_resource type="Texture2D" uid="uid://derfe1cfegrr2" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_004.png" id="t5"]
+[ext_resource type="Texture2D" uid="uid://wct8dex5oekj" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_005.png" id="t6"]
+[ext_resource type="Texture2D" uid="uid://bjc4f7xgyiljk" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_006.png" id="t7"]
+[ext_resource type="Texture2D" uid="uid://blrrcuuwqsktg" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_007.png" id="t8"]
+[ext_resource type="Texture2D" uid="uid://d7egtmhuw87p" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_008.png" id="t9"]
+[ext_resource type="Texture2D" uid="uid://b0gw8y60aehh" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_009.png" id="t10"]
+[ext_resource type="Texture2D" uid="uid://dlykrwke2c8l4" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_010.png" id="t11"]
+[ext_resource type="Texture2D" uid="uid://csqbcrxev2kh2" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_011.png" id="t12"]
+[ext_resource type="Texture2D" uid="uid://bsfa1h8v51sfk" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_012.png" id="t13"]
+[ext_resource type="Texture2D" uid="uid://dodcfh4ko6mpq" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_013.png" id="t14"]
+[ext_resource type="Texture2D" uid="uid://dxbyvppbm0at3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_014.png" id="t15"]
+[ext_resource type="Texture2D" uid="uid://b62nuoume1lvj" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_015.png" id="t16"]
+[ext_resource type="Texture2D" uid="uid://bommhybvffo5w" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_016.png" id="t17"]
+[ext_resource type="Texture2D" uid="uid://coew0nkeyjalq" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_017.png" id="t18"]
+[ext_resource type="Texture2D" uid="uid://bknxfwsb6vlla" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_018.png" id="t19"]
+[ext_resource type="Texture2D" uid="uid://ck3vrp2gxgjp1" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_019.png" id="t20"]
+[ext_resource type="Texture2D" uid="uid://61ocuw0ducba" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_020.png" id="t21"]
+[ext_resource type="Texture2D" uid="uid://eqan5rslqu0j" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_021.png" id="t22"]
+[ext_resource type="Texture2D" uid="uid://fba1emg4may7" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_022.png" id="t23"]
+[ext_resource type="Texture2D" uid="uid://68a6riy3gi8l" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_023.png" id="t24"]
+[ext_resource type="Texture2D" uid="uid://bik7mduydqq16" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_024.png" id="t25"]
+[ext_resource type="Texture2D" uid="uid://bco0614jar8w2" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_025.png" id="t26"]
+[ext_resource type="Texture2D" uid="uid://dnugs7ogtmt4v" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_026.png" id="t27"]
+[ext_resource type="Texture2D" uid="uid://dkmojdrl3p38e" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_027.png" id="t28"]
+[ext_resource type="Texture2D" uid="uid://2l4vlry7bwby" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_028.png" id="t29"]
+[ext_resource type="Texture2D" uid="uid://dhcyg0r4cswtr" path="res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_029.png" id="t30"]
+[ext_resource type="Texture2D" uid="uid://d28cy2fmtn2lp" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_000.png" id="t31"]
+[ext_resource type="Texture2D" uid="uid://cfbmj75jqsnll" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_001.png" id="t32"]
+[ext_resource type="Texture2D" uid="uid://f6jr52p6xgw6" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_002.png" id="t33"]
+[ext_resource type="Texture2D" uid="uid://6j6fv3bw0h3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_046.png" id="t34"]
+[ext_resource type="Texture2D" uid="uid://b6stdxun1niw5" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_047.png" id="t35"]
+[ext_resource type="Texture2D" uid="uid://rioufp6pqa82" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_048.png" id="t36"]
+[ext_resource type="Texture2D" uid="uid://ixsaa6jxeptm" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_049.png" id="t37"]
+[ext_resource type="Texture2D" uid="uid://bc1y4wuhbcvqn" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_050.png" id="t38"]
+[ext_resource type="Texture2D" uid="uid://b6sjg7s13awal" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_027.png" id="t39"]
+[ext_resource type="Texture2D" uid="uid://dehyffnfw5psn" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_028.png" id="t40"]
+[ext_resource type="Texture2D" uid="uid://chuj0i0e6ib86" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_ranged/Lance_029.png" id="t41"]
+[ext_resource type="Texture2D" uid="uid://bb036k8rtj1ws" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_000.png" id="t42"]
+[ext_resource type="Texture2D" uid="uid://brfr0ocq118ee" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_001.png" id="t43"]
+[ext_resource type="Texture2D" uid="uid://b37db5s11hgyk" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_002.png" id="t44"]
+[ext_resource type="Texture2D" uid="uid://ddq5lpjnj8osd" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_003.png" id="t45"]
+[ext_resource type="Texture2D" uid="uid://bsyar8jvui08q" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_004.png" id="t46"]
+[ext_resource type="Texture2D" uid="uid://jln2eebotabb" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_005.png" id="t47"]
+[ext_resource type="Texture2D" uid="uid://dan1txi4klkqw" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_006.png" id="t48"]
+[ext_resource type="Texture2D" uid="uid://cuj3orapro8px" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_007.png" id="t49"]
+[ext_resource type="Texture2D" uid="uid://lrc4k2kc2l0n" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_008.png" id="t50"]
+[ext_resource type="Texture2D" uid="uid://xe6ari286x1l" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_009.png" id="t51"]
+[ext_resource type="Texture2D" uid="uid://4vi7p4dj2mog" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_059.png" id="t52"]
+[ext_resource type="Texture2D" uid="uid://175m2ml8oxeg" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_060.png" id="t53"]
+[ext_resource type="Texture2D" uid="uid://boawr074ruai8" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_061.png" id="t54"]
+[ext_resource type="Texture2D" uid="uid://dgbfa3snheay7" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_062.png" id="t55"]
+[ext_resource type="Texture2D" uid="uid://nnjm8sndy45e" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_063.png" id="t56"]
+[ext_resource type="Texture2D" uid="uid://d4en2c8dvbdl4" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_064.png" id="t57"]
+[ext_resource type="Texture2D" uid="uid://byruk3xd3g6e7" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_023.png" id="t58"]
+[ext_resource type="Texture2D" uid="uid://csaf3bvs2mb7f" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_024.png" id="t59"]
+[ext_resource type="Texture2D" uid="uid://crg1qsv2k0efh" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_026.png" id="t60"]
+[ext_resource type="Texture2D" uid="uid://80xp7vx5hewy" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_027.png" id="t61"]
+[ext_resource type="Texture2D" uid="uid://tl0yx6q7tw1q" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_028.png" id="t62"]
+[ext_resource type="Texture2D" uid="uid://o02uka2ifqc4" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_missed/Lance_029.png" id="t63"]
+[ext_resource type="Texture2D" uid="uid://c8t20ruk2owe3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_000.png" id="t64"]
+[ext_resource type="Texture2D" uid="uid://drxtim6m4aiwh" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_001.png" id="t65"]
+[ext_resource type="Texture2D" uid="uid://comk1r0e14a7w" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_002.png" id="t66"]
+[ext_resource type="Texture2D" uid="uid://2sl3hy5ewcga" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_030.png" id="t67"]
+[ext_resource type="Texture2D" uid="uid://b7v4m42gkbaqj" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_031.png" id="t68"]
+[ext_resource type="Texture2D" uid="uid://h6g5twj10sax" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_032.png" id="t69"]
+[ext_resource type="Texture2D" uid="uid://b18j8qdnclj7a" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_033.png" id="t70"]
+[ext_resource type="Texture2D" uid="uid://bsu14o2t07tch" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_034.png" id="t71"]
+[ext_resource type="Texture2D" uid="uid://bbxsvoljnnejo" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_035.png" id="t72"]
+[ext_resource type="Texture2D" uid="uid://c81bcmv52sl18" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_036.png" id="t73"]
+[ext_resource type="Texture2D" uid="uid://btdjqabhfwb67" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_037.png" id="t74"]
+[ext_resource type="Texture2D" uid="uid://bh2we41lw8a1x" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_038.png" id="t75"]
+[ext_resource type="Texture2D" uid="uid://dugjey6mfbmp3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_039.png" id="t76"]
+[ext_resource type="Texture2D" uid="uid://cltxsa5b1cs6l" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_040.png" id="t77"]
+[ext_resource type="Texture2D" uid="uid://trl7eecm1bj4" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_041.png" id="t78"]
+[ext_resource type="Texture2D" uid="uid://cpwdqdem86st2" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_042.png" id="t79"]
+[ext_resource type="Texture2D" uid="uid://dbotbvf0x5rhm" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_043.png" id="t80"]
+[ext_resource type="Texture2D" uid="uid://da6axll4lngd3" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_044.png" id="t81"]
+[ext_resource type="Texture2D" uid="uid://cc2031eh8j5qh" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_045.png" id="t82"]
+[ext_resource type="Texture2D" uid="uid://bm3x3ctaso1y1" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_008.png" id="t83"]
+[ext_resource type="Texture2D" uid="uid://bjinaxnpts1lr" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_009.png" id="t84"]
+[ext_resource type="Texture2D" uid="uid://idd5v6xtnfbp" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_010.png" id="t85"]
+[ext_resource type="Texture2D" uid="uid://pn45iwuscg21" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_011.png" id="t86"]
+[ext_resource type="Texture2D" uid="uid://dlsl5ccstk76s" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_012.png" id="t87"]
+[ext_resource type="Texture2D" uid="uid://bfrhhre3svwof" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_013.png" id="t88"]
+[ext_resource type="Texture2D" uid="uid://nstx5yjope8m" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_014.png" id="t89"]
+[ext_resource type="Texture2D" uid="uid://dhjtvdjvj1ew0" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_015.png" id="t90"]
+[ext_resource type="Texture2D" uid="uid://ddjs3l4gyylul" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_016.png" id="t91"]
+[ext_resource type="Texture2D" uid="uid://dselqsdfpdrru" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_017.png" id="t92"]
+[ext_resource type="Texture2D" uid="uid://ccd3f7yg1pun5" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_018.png" id="t93"]
+[ext_resource type="Texture2D" uid="uid://3ecatobpwfgf" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_019.png" id="t94"]
+[ext_resource type="Texture2D" uid="uid://dejylr23ymq0g" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_020.png" id="t95"]
+[ext_resource type="Texture2D" uid="uid://mjwet7vcnpw5" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_021.png" id="t96"]
+[ext_resource type="Texture2D" uid="uid://daxmdalmand27" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_022.png" id="t97"]
+[ext_resource type="Texture2D" uid="uid://dmrjr0tyy6i6d" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_023.png" id="t98"]
+[ext_resource type="Texture2D" uid="uid://brqcbv3yb2ee8" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_024.png" id="t99"]
+[ext_resource type="Texture2D" uid="uid://dr4ppuuxrypu2" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_025.png" id="t100"]
+[ext_resource type="Texture2D" uid="uid://c5qxbghowjrus" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_026.png" id="t101"]
+[ext_resource type="Texture2D" uid="uid://m6bhwrbuxf8k" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_027.png" id="t102"]
+[ext_resource type="Texture2D" uid="uid://grfxynncscsa" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_028.png" id="t103"]
+[ext_resource type="Texture2D" uid="uid://ouxaiyo8nc7w" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical/Lance_029.png" id="t104"]
+[ext_resource type="Texture2D" uid="uid://bhoc7a7qpss7x" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_000.png" id="t105"]
+[ext_resource type="Texture2D" uid="uid://dd1dt5scjheei" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_001.png" id="t106"]
+[ext_resource type="Texture2D" uid="uid://ccya0mlwbkkg8" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_002.png" id="t107"]
+[ext_resource type="Texture2D" uid="uid://e3pqcvxrndnj" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_051.png" id="t108"]
+[ext_resource type="Texture2D" uid="uid://c3eon4004h58v" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_052.png" id="t109"]
+[ext_resource type="Texture2D" uid="uid://c863qxsiup83r" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_053.png" id="t110"]
+[ext_resource type="Texture2D" uid="uid://cbkgxudya8tir" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_054.png" id="t111"]
+[ext_resource type="Texture2D" uid="uid://24vutfqi37lj" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_055.png" id="t112"]
+[ext_resource type="Texture2D" uid="uid://d25nqgxa1huch" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_056.png" id="t113"]
+[ext_resource type="Texture2D" uid="uid://bnhm03teq7pxo" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_046.png" id="t114"]
+[ext_resource type="Texture2D" uid="uid://bggncjhekwonu" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_047.png" id="t115"]
+[ext_resource type="Texture2D" uid="uid://c8unjbxe3wsoa" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_048.png" id="t116"]
+[ext_resource type="Texture2D" uid="uid://dqck76y6iskcm" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_049.png" id="t117"]
+[ext_resource type="Texture2D" uid="uid://bfxnre52al4n1" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_050.png" id="t118"]
+[ext_resource type="Texture2D" uid="uid://cvxuhu5aij2k7" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_027.png" id="t119"]
+[ext_resource type="Texture2D" uid="uid://b175bwpho70wl" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_028.png" id="t120"]
+[ext_resource type="Texture2D" uid="uid://dfhqigehtv50i" path="res://Assets/Sprites/Units/Knight/battle/lance/attack_critical_ranged/Lance_029.png" id="t121"]
+[ext_resource type="Texture2D" uid="uid://b2t4uhwff3jy4" path="res://Assets/Sprites/Units/Knight/battle/lance/dodge/Lance_000.png" id="t122"]
+[ext_resource type="Texture2D" uid="uid://b8bv02e63yemd" path="res://Assets/Sprites/Units/Knight/battle/lance/dodge/Lance_057.png" id="t123"]
+[ext_resource type="Texture2D" uid="uid://bp2fog3u3i766" path="res://Assets/Sprites/Units/Knight/battle/lance/dodge/Lance_058.png" id="t124"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t1")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t2")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t3")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t4")
+}, {
+"duration": 0.11666666666667,
+"texture": ExtResource("t5")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t6")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t7")
+}, {
+"duration": 0.5,
+"texture": ExtResource("t8")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t9")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t10")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t11")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t12")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t13")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t14")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t15")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t16")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t17")
+}, {
+"duration": 0.33333333333333,
+"texture": ExtResource("t18")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t19")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t20")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t21")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t22")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t21")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t22")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t21")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t22")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t21")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t22")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t23")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t24")
+}, {
+"duration": 0.33333333333333,
+"texture": ExtResource("t25")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t26")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t27")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t28")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t29")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t30")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t31")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t32")
+}, {
+"duration": 0.2,
+"texture": ExtResource("t33")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t34")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t34")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t35")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t36")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t37")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t38")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t39")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t40")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t41")
+}],
+"loop": 0,
+"name": &"attack_ranged",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t42")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t43")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t44")
+}, {
+"duration": 0.08333333333333,
+"texture": ExtResource("t45")
+}, {
+"duration": 0.11666666666667,
+"texture": ExtResource("t46")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t47")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t48")
+}, {
+"duration": 0.26666666666667,
+"texture": ExtResource("t49")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t50")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t51")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t52")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t53")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t54")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t55")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t56")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t57")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t58")
+}, {
+"duration": 0.33333333333333,
+"texture": ExtResource("t59")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t60")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t61")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t62")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t63")
+}],
+"loop": 0,
+"name": &"attack_missed",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t64")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t65")
+}, {
+"duration": 0.26666666666667,
+"texture": ExtResource("t66")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t67")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t68")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t71")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t68")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t71")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t68")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t71")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t68")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t70")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t71")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t72")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t73")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t68")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t69")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t74")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t75")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t76")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t77")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t78")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t80")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t77")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t78")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t80")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t77")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t78")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t80")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t77")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t78")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t79")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t80")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t81")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t82")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t83")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t84")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t85")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t86")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t87")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t88")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t89")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t90")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t91")
+}, {
+"duration": 0.5,
+"texture": ExtResource("t92")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t93")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t94")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t95")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t96")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t95")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t96")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t95")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t96")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t95")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t96")
+}, {
+"duration": 0.1,
+"texture": ExtResource("t97")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t98")
+}, {
+"duration": 0.6,
+"texture": ExtResource("t99")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t100")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t101")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t102")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t103")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t104")
+}],
+"loop": 0,
+"name": &"attack_critical",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t105")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t106")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t107")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t108")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t109")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t110")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t111")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t112")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t113")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t108")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t109")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t110")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t111")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t112")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t113")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t108")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t109")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t110")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t111")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t112")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t113")
+}, {
+"duration": 0.26666666666667,
+"texture": ExtResource("t107")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t114")
+}, {
+"duration": 0.03333333333333,
+"texture": ExtResource("t114")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t115")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t116")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t117")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t118")
+}, {
+"duration": 0.16666666666667,
+"texture": ExtResource("t119")
+}, {
+"duration": 0.13333333333333,
+"texture": ExtResource("t120")
+}, {
+"duration": 0.06666666666667,
+"texture": ExtResource("t121")
+}],
+"loop": 0,
+"name": &"attack_critical_ranged",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.01666666666667,
+"texture": ExtResource("t122")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t123")
+}, {
+"duration": 0.01666666666667,
+"texture": ExtResource("t124")
+}, {
+"duration": 0.05,
+"texture": ExtResource("t123")
+}],
+"loop": 0,
+"name": &"dodge",
+"speed": 1.0
+}]
+metadata/part_du_coup = {
+"attack": 0.36714975845411,
+"attack_ranged": 0.32727272727273,
+"attack_critical": 0.3843137254902,
+"attack_critical_ranged": 0.56976744186047
+}

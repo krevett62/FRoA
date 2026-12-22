@@ -32,6 +32,78 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
+## ⭐⭐⭐⭐⭐ LE VOCABULAIRE DU TRIANGLE DES ARMES (SRPG) — ET IL EST FAIT DE CHAÎNES (22 déc. 2026, question de l'auteur :
+## « tu penses que je ferais mieux de faire un enum pour les propriétés des armes SRPG (le triangle). Quitte à l'élargir
+## plutôt que des strings ? »).
+##
+## ⚠️⚠️ RÉPONSE : DES CHAÎNES, MAIS AVEC UN MENU DÉROULANT — et c'est cette liste qui le remplit. Un vrai `enum` (des
+## entiers) se heurterait à la RÈGLE DES ÉNUMÉRÉS DE CE PROJET (« on ajoute à la fin », voir `ModeDeCombat` plus bas) :
+## un `.tres` garde la VALEUR de l'énuméré, donc insérer une catégorie au MILIEU re-pointerait EN SILENCE tous les objets
+## déjà réglés. Une CHAÎNE ne bouge pas : on élargit dans n'importe quel ordre, ce qui est exactement ce qu'un triangle
+## demande quand il s'enrichit d'armes nouvelles.
+## ⭐⭐ ET LE MENU DÉROULANT SUPPRIME LE SEUL PIÈGE DE CE VOCABULAIRE : une faute de frappe (« hache de jet » au lieu de
+## « hache », ou « epee » sans accent — la comparaison ne DEVINE rien et les accents comptent) ne casse rien, elle fait
+## que l'avantage ne se déclenche JAMAIS, en silence. C'est le genre de défaut qu'on ne voit qu'en jouant très longtemps.
+##
+## ⚠️⚠️ LES DEUX FICHES PORTENT CETTE LISTE EN CLAIR DANS LEUR `@export_enum` (`FicheItem` ET `FicheCapacite`) : cette
+## annotation ne sait pas lire une constante, et c'est donc cette constante qui est la SOURCE. `Tests/
+## test_triangle_des_armes.gd` lit les deux listes déroulantes sur les deux fiches et échoue si l'une dérive d'ici.
+##
+## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, puis dans le `@export_enum` des deux fiches (l'essai le dit si l'un des trois
+## est oublié). L'ordre n'a aucune importance, et rien de ce qui est déjà écrit dans un `.tres` ne change.
+##
+## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
+## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une catégorie nouvelle avant de l'ajouter ici).
+const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre"]
+
+## ⭐⭐⭐⭐⭐ LES PALETTES DE TISSU — LA VARIÉTÉ DE COULEUR D'UNE UNITÉ (22 déc. 2026, question de l'auteur : « godot
+## est-il capable de changer les colorations d'un sprite si on lui donne je ne sais pas un paramètre sur
+## l'unité/personnage afin d'avoir de la variété dans les couleurs (un peu comme le réglage "hue" dans photoshop) ? »,
+## puis « je t'avoue qu'en graphisme je n'y connais pas grand chose »).
+##
+## ⚠️⚠️ CE N'EST PAS UNE TEINTE APPLIQUÉE À TOUTE L'IMAGE : le shader `Assets/Shaders/teinte_du_tissu.gdshader` ne
+## touche QUE la famille de teinte du tissu (le bleu de l'armure — mesuré : 12 à 16 couleurs par planche, la peau est
+## orangée et l'acier est gris, ni l'une ni l'autre n'y entrent). ⭐⭐⭐ Il garde la saturation ET la luminosité de chaque
+## pixel, donc **les ombres et les reflets survivent** : c'est ce qui fait qu'un chevalier rouge a l'air d'un chevalier,
+## et pas d'un aplat de peinture.
+##
+## ⭐⭐⭐ ICI ON N'ÉCRIT QUE LA COULEUR VOULUE, une par variante : `FicheEntite.palette` en choisit une par son NUMÉRO
+## (le premier de cette liste = « aucune », qui ne change rien), et `AnimationsDeCreature.appliquer_la_palette` la pose.
+##
+## ⚠️⚠️ POURQUOI IL N'Y A PAS LA COULEUR D'ORIGINE DEDANS : les palettes DIFFÈRENT d'une classe à l'autre (mesuré : le
+## bleu du Warrior est `#3030C0`, celui du chevalier `#4058A0`), donc on vise une TEINTE, pas une couleur — voir
+## `TEINTE_DU_TISSU_D_ORIGINE`, juste en dessous.
+##
+## ⚠️ DES COULEURS SATURÉES SEULEMENT : un gris, un blanc ou un noir n'ont PAS de teinte, et le shader les refuserait
+## (il garde la saturation du pixel). Pour un tissu clair, prendre un pastel (rose, jaune pâle, bleu ciel).
+const PALETTES_DE_TISSU: Array[Color] = [
+	Color(0.0, 0.0, 0.0),      # 0 — AUCUNE : le sprite garde ses couleurs (le défaut, et tout le catalogue)
+	Color(0.75, 0.19, 0.16),   # 1 — Rouge
+	Color(0.48, 0.13, 0.19),   # 2 — Bordeaux
+	Color(0.82, 0.44, 0.13),   # 3 — Orange
+	Color(0.78, 0.63, 0.19),   # 4 — Or
+	Color(0.54, 0.54, 0.13),   # 5 — Olive
+	Color(0.18, 0.55, 0.24),   # 6 — Vert
+	Color(0.12, 0.62, 0.48),   # 7 — Émeraude
+	Color(0.13, 0.63, 0.69),   # 8 — Turquoise
+	Color(0.25, 0.41, 0.88),   # 8 — Royal blue
+	Color(0.42, 0.25, 0.69),   # 9 — Violet
+	Color(0.69, 0.19, 0.56),   # 10 — Magenta
+	Color(0.54, 0.35, 0.19),   # 11 — Brun
+]
+
+## LA TEINTE DU TISSU D'ORIGINE, celle que le shader va CHERCHER dans l'image — le bleu des armures de Fire Emblem (le
+## camp du joueur). ⚠️ Seule sa TEINTE compte, pas sa nuance : c'est ce qui lui permet de reconnaître le bleu de
+## n'importe quelle classe sans qu'on ait à décrire chaque palette du dépôt.
+## ⚠️⚠️ LE JOUR OÙ UNE CLASSE AURA UN TISSU D'UNE AUTRE FAMILLE (un vert, un rouge…), c'est ICI qu'on le dira — et il
+## faudra alors que ce choix se fasse par CLASSE et non par unité (voir la note de `AnimationsDeCreature`).
+const TEINTE_DU_TISSU_D_ORIGINE := Color(0.28, 0.4, 0.72)
+
+## LA LARGEUR DE LA FAMILLE DE TEINTE, sur le cercle des couleurs (0,12 ≈ 43°). ⚠️ MESURÉ sur le chevalier : ses cinq
+## nuances de tissu (du bleu clair au gris-bleu) tiennent dans cette bande, tandis que la peau (orangée) et l'acier (gris,
+## donc sans teinte) restent dehors. L'ÉLARGIR ferait rougir la peau ; LA RÉTRÉCIR laisserait les nuances pâles en bleu.
+const LARGEUR_DE_LA_TEINTE_DU_TISSU: float = 0.12
+
 ## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (16 déc. 2026, demande de l'auteur : « les
 ## animations en mode classique il faut les grossir … un facteur x3 me semble pertinent »).
 ##
@@ -80,6 +152,70 @@ const ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL: float = 2.5
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence dans cette fenêtre
 ## (voir `PopupDuCoup.ouvrir`, qui la passe aux deux vignettes).
 const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.35
+
+## ⭐⭐⭐ L'INSTANT OÙ UN COUP PORTE, DANS LE GESTE DE L'ATTAQUANT (22 déc. 2026, demande de l'auteur : « pourrais-tu
+## estimer en regardant l'animation de l'attaque l'instant où la hache est légèrement "coupée" c'est l'instant où le
+## coup touche. Si tu parviens à mesurer ce temps, on l'applique ensuite à toutes les actions du défenseur (die, dodge,
+## hurt) et on synchronise également l'affichage du journal et de la barre de vie avec cet instant »).
+##
+## ⚠️⚠️ CE N'EST PAS UNE ESTIMATION À L'ŒIL : le `.txt` de la planche FE DIT l'instant du coup, en toutes lettres. Sa
+## ligne `C1A` (« Normal hit ») est l'ordre donné au moteur de faire porter le coup, et elle est encadrée par `C15`
+## (« Slight vibration of screen ») et `C1F` (« Play hit SFE ») — trois ordres qui tombent au même endroit du geste,
+## juste après l'image du coup de hache. Sur le Warrior : 21 ticks sur les 57 de son attaque, soit 0,368 du clip.
+##
+## ⚠️⚠️ ET C'EST UNE PART DU GESTE, PAS UNE DURÉE : le geste joué dans un duel n'a pas toujours la même longueur (une
+## classe a son propre nombre d'images, et la cadence se règle), mais le coup porte toujours au même ENDROIT du geste.
+## C'est ce qui fait qu'une planche d'une autre classe tombe juste sans qu'on ait à la mesurer, et qu'un ralentissement
+## déplace l'impact AVEC le reste de l'animation au lieu de le laisser sur place.
+##
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 22 DÉC. 2026, CETTE MESURE N'EST PLUS À FAIRE À LA MAIN POUR UNE AUTRE CLASSE : l'outil
+## d'extraction (`Outils/animations_fe_vers_series.gd`, qui lit ce `.txt` de toute façon) écrit la part de chaque geste
+## DANS la série de la classe, et le jeu la lit là EN PREMIER (`AnimationsDeCreature.part_du_coup_mesuree`). Ajouter une
+## classe n'appelle donc plus aucune retouche ici.
+##
+## ⚠️⚠️ LA CONSTANTE CI-DESSOUS RESTE, ET ELLE SERT ENCORE : c'est le REPLI d'une série qui ne dit rien — la série du
+## Warrior n'a pas encore été réextraite, et une planche faite à la main ne portera jamais cette mesure. Elle dit le mode
+## 1 du Warrior, la seule classe extraite : 21 ticks sur ses 57 (voir `PopupDuCoup.instant_de_l_impact`, qui s'en sert, et
+## qui n'attend rien du tout sur une image fixe).
+const INSTANT_DU_COUP_DANS_L_ATTAQUE: float = 0.368
+
+## ⭐⭐⭐⭐ LE MÊME INSTANT, POUR UN COUP CRITIQUE (22 déc. 2026, demande de l'auteur, en parlant de la planche d'attaque
+## critique que rien ne jouait : « Celle-ci il faut qu'on la branche sur un coup critique du coup »).
+##
+## ⚠️⚠️ C'EST LA MÊME LECTURE, SUR LE MODE 3 DE LA PLANCHE (« Melee Critical Animation ») : sa ligne `C0A`
+## (« Critical hit ») est encadrée par `C15` et `C1F`, exactement comme le mode 1 — mais elle tombe BEAUCOUP plus tard,
+## après une longue prise d'élan où la hache tourne. Sur le Warrior : 58 ticks sur les 132 du geste, soit 0,4394.
+##
+## ⚠️⚠️ ET CES DEUX CHIFFRES DISENT CE QUE LE JEU JOUE VRAIMENT, VÉRIFIÉ SUR LA RESSOURCE : le mode 3 du `.txt` fait
+## 75 images et 2,200 s, et le clip extrait en fait exactement 75 pour 2,200 s (le mode 1 : 22 images et 0,950 s, tout
+## aussi juste). La lecture du `.txt` est donc bien celle du clip — c'est ce qui rend la part fiable.
+##
+## ⚠️ UNE CRITIQUE EST LONGUE : à la cadence du duel (0,35), ses 2,2 s durent 6,3 s à l'écran et le coup n'y porte qu'à
+## 2,8 s. C'est la durée d'origine d'une critique de Fire Emblem ; ⚠️ c'est `VITESSE_DES_ANIMATIONS_DANS_LE_DUEL` qu'on
+## relève pour la raccourcir, et elle vaut alors pour les deux gestes à la fois (voir `PART_DE_L_IMPACT`, dans
+## `PopupDuCoup`, qui choisit entre les deux parts).
+##
+## ⭐⭐⭐⭐ ET LES DEUX GESTES LANCÉS, MESURÉS LE 22 DÉC. 2026 (aucune constante ici : l'outil les écrit dans la série) :
+##   • le mode 5 du Warrior (`attack_ranged`) est une INCANTATION (`C05 #Call spell…`, la hache s'élève puis les images
+##     refluent) et son `.txt` NE MARQUE AUCUN COUP — le sort porte le coup dans sa propre planche. La mesure se lit
+##     alors sur le lancement du sort : 9 ticks sur 17, soit 0,529 ;
+##   • son mode 6 (`attack_critical_ranged`) marque, lui, une « Critical hit » à 25 ticks sur 33, soit 0,758 — TRÈS loin
+##     des 0,439 du contact, ce qui est normal : la critique lancée prend tout son temps de charge avant de frapper.
+const INSTANT_DU_COUP_DANS_L_ATTAQUE_CRITIQUE: float = 0.439
+
+## ⭐⭐⭐⭐ LA DISTANCE AU CONTACT, EN CASES (22 déc. 2026, règle donnée par l'auteur : « exactement dès qu'on est à plus
+## d'une case »).
+##
+## ⚠️⚠️ ELLE DÉCIDE QUEL GESTE JOUE UN COUP : à cette distance ou moins, l'arme frappe (le mode 1 de la planche FE) ;
+## au-delà, elle est LANCÉE (le mode 5, et le mode 6 pour la critique). C'est exactement la logique de Fire Emblem, où le
+## choix du dessin suit la PORTÉE de l'attaque et non l'arme elle-même : la même hache frappe au contact et se jette à
+## deux cases, et c'est ce qui fait qu'une seule créature a besoin de deux gestes.
+##
+## ⚠️⚠️ À NE PAS CONFONDRE AVEC LA PORTÉE D'UNE ARME (`FicheItem.portee`, et `PORTEE_DU_CORPS_A_CORPS` dans
+## `PopupDuCoup`) : celles-là disent jusqu'où une arme ATTEINT — une lance porte à deux cases sans cesser d'être une arme
+## de contact —, celle-ci dit à partir de quand le DESSIN change. Les deux notions coexistent, et les mélanger ferait
+## jouer un lancer à une lance qui pique.
+const CASES_DU_CONTACT: int = 1
 
 ## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (16 déc. 2026, demande de l'auteur : « j'aimerais en mode
 ## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts »).

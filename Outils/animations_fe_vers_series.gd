@@ -6,7 +6,7 @@
 ## une animation de COMBAT est une suite d'images accompagnée d'un `.txt` qui décrit ses gestes, et une
 ## animation de MAP est une BANDE de 15 rangées qui ne dit rien d'elle-même. Les trois pièges du combat et
 ## les deux de la map sont mesurés ici, une fois pour toutes (voir plus bas) : cet outil les traverse et
-## écrit ce que le jeu attend — les images dans `Assets/Sprites/Units/<Classe>/{battle,map}/<action>/`,
+## écrit ce que le jeu attend — les images dans `Assets/Sprites/Units/<Classe>/{battle,map}[/<arme>]/<action>/`,
 ## puis les DEUX SÉRIES (`SpriteFrames`) que les fiches portent.
 ##
 ## ⚠️⚠️⚠️ ON NE LE LANCE QUE SUR LA DEMANDE DE L'AUTEUR, JAMAIS DE SA PROPRE INITIATIVE : il ÉCRIT EN BLOC
@@ -37,10 +37,22 @@
 ##
 ## LES MODES, ET CE QU'ILS DONNENT (noms arrêtés par l'auteur, en anglais) :
 ##   • 1   → `attack`           — l'attaque de mêlée (celle qui touche) ;
+##   • 5   → `attack_ranged`    — LA MÊME, LANCÉE (le mode 5 s'appelle « Ranged Animation ») ;
 ##   • 12  → `attack_missed`    — le coup qui rate (le .txt l'appelle « Attack Missed ») ;
 ##   • 3   → `attack_critical`  — la critique (la hache lancée, qui tournoie et revient) ;
+##   • 6   → `attack_critical_ranged` — la critique LANCÉE (« Ranged Critical ») ;
 ##   • 7   → `dodge`            — l'esquive (le mode 8 est identique, mot pour mot) ;
 ##   • 10  → `idle`             — le repos (les modes 9 et 11 sont la MÊME image).
+##
+## ⭐⭐⭐⭐ LES DEUX MODES DE DISTANCE SONT LÀ DEPUIS LE 22 DÉC. 2026 (noms validés par l'auteur : « attack_ranged /
+## attack_critical_ranged c'est parfait avec ces noms »). ⚠️⚠️ ILS EXISTENT POUR UNE RAISON PRÉCISE : la même arme ne se
+## dessine pas pareil selon la DISTANCE du coup — la hache frappe au contact (mode 1) et se jette à deux cases (mode 5) —,
+## et c'est la distance entre les combattants, jamais la portée de l'arme, qui choisit (voir
+## `GameConstants.CASES_DU_CONTACT` et `PopupDuCoup._geste_de_l_attaquant`).
+## ⚠️ TOUTES LES PLANCHES N'ONT PAS CES MODES (le `.txt` d'une classe sans arme de jet n'en porte aucun) : les clips
+## correspondants sont alors simplement VIDES, ce qui ne gêne personne — la règle du jeu ignore une animation sans image
+## et retombe sur le geste ordinaire.
+##
 ## ⚠️ `hurt`, `cast` et `die` NE SE REMPLISSENT PAS : une planche FE ne contient aucune image de coup subi
 ## (c'est le moteur qui le joue, codes C04 et C15), aucune mort, et le Warrior n'incante pas. Ces dossiers
 ## restent donc vides et RÉSERVÉS.
@@ -101,8 +113,10 @@ const SERIES: String = "res://Assets/Animations"
 const MODES: Dictionary = {
 	10: "idle",
 	1: "attack",
+	5: "attack_ranged",
 	12: "attack_missed",
 	3: "attack_critical",
+	6: "attack_critical_ranged",
 	7: "dodge",
 }
 ## Quel clip BOUCLE (le repos) ; tous les autres sont des gestes, et c'est leur fin qui prévient l'écran.
@@ -137,6 +151,27 @@ const FENETRE_MAP_MAX := Rect2i(0, 0, 32, 32)
 ##   • `serie_combat` / `serie_map` — les deux `.tres` à remplacer (leur uid est CONSERVÉ, donc les fiches qui
 ##     les portent n'ont pas une ligne à changer).
 ##
+## ⭐⭐⭐⭐ UNE CLASSE À PLUSIEURS ARMES REMPLACE LA CLÉ `combat` PAR UNE LISTE `armes` (22 déc. 2026, pour la prochaine
+## classe de l'auteur : épée, lance, hache) : une entrée par arme, avec la CATÉGORIE que portera l'objet du catalogue
+## (`FicheItem.srpg_categorie` — c'est ELLE qui range les images et qui dit au jeu quelle série jouer), le dossier de sa
+## planche, et le `.tres` qu'elle remplace :
+##
+##     "Hero": {
+##         "armes": [
+##             {"categorie": "epee",  "combat": "…/1. Sword", "serie_combat": "Hero/Hero_epee.tres"},
+##             {"categorie": "lance", "combat": "…/2. Lance", "serie_combat": "Hero/Hero_lance.tres"},
+##             {"categorie": "hache", "combat": "…/3. Axe",   "serie_combat": "Hero/Hero_hache.tres"},
+##         ],
+##         "stand": "…-stand.png",
+##         "walk": "…-walk.png",
+##         "serie_map": "Hero/Hero_tactique.tres",
+##     }
+##
+## ⚠️ LA MAP RESTE UNE PAR CLASSE (`stand` / `walk` / `serie_map`) : c'est le pion, et il ne change pas d'arme. Si une
+## classe devait un jour changer d'allure selon ce qu'elle tient, la fiche sait déjà le dire
+## (`FicheEntite.animations_tactiques_par_categorie`) — mais l'outil n'écrit pas encore ces planches-là, et il faudra
+## le lui apprendre le jour où ce sera nécessaire.
+##
 ## ⚠️ UNE CLASSE PEUT AVOIR PLUSIEURS STYLES dans le dépôt (le seul dossier des haches propose 22 entrées
 ## « warrior »). Celui-ci est la planche VANILLA d'Intelligent Systems, qui est aussi celle du combattant du
 ## catalogue (`Resources/Monsters/SRPG_FE/Warrior.tres`, créditée « Original Warrior by IS ») : le dessus et le
@@ -149,6 +184,78 @@ const CLASSES: Dictionary = {
 		"serie_combat": "Warrior/Warrior.tres",
 		"serie_map": "Warrior/Warrior_tactique.tres",
 	},
+	# ⭐⭐⭐⭐⭐ LE CHEVALIER (22 déc. 2026, demande de l'auteur : « Pour une nouvelle classe, j'ai créé un tres ici :
+	# res://Resources/Classes/SRPG_FE/knight.tres … Tu peux commencer ici pour l'animation de la lance : …\[General-Base]
+	# Vanilla +Weapons [U]\2. Lance … je n'ai pas créé le dossier pour les animations on utilise le même genre
+	# d'arborescence que pour le Warrior »).
+	#
+	# ⚠️⚠️ IL PORTE LA FORME `armes` — une planche de combat par arme — PARCE QUE SON DOSSIER EN CONTIENT TROIS
+	# (`1. Sword`, `2. Lance`, `3. Axe`). La CATÉGORIE (« lance », « epee », « hache ») est celle que portera l'objet
+	# (`FicheItem.srpg_categorie`), et c'est elle qui choisit la série en jeu (voir `FicheEntite.serie_pour_l_arme`).
+	#
+	# ⚠️⚠️ ET LE RANGEMENT EST CELUI DE L'AUTEUR (22 déc. 2026, ses mots : « battle et map sont à la racine du dossier de
+	# l'unité et les armes forment un sous-dossier chacune, sinon on se retrouvait avec un dossier arme qui contenait seul
+	# un dossier battle qui contenait enfin les dossiers d'animation »). Donc `Units/Knight/battle/<arme>/<action>/` et
+	# `Units/Knight/map/<arme>/<action>/` — la classe d'abord, l'arme ensuite. L'outil écrivait l'inverse ; il a été
+	# corrigé le même jour, et les images déjà écrites ont suivi le déplacement de l'auteur sans rien perdre.
+	#
+	# ⚠️⚠️ SA LANCE MARQUE VRAIMENT SON COUP, ELLE : le mode 5 de son `.txt` n'est pas une incantation mais un vrai
+	# JAVELOT (`attack_ranged`, 12 images, 0,917 s, coup à 0,327) — mesuré le 22 déc. 2026, avec les 3 autres gestes :
+	# `attack` 0,367 (36 images), `attack_critical` 0,384 (85 images), `attack_critical_ranged` 0,570 (31 images).
+	# ⚠️ AUCUNE NE RESSEMBLE À CELLE DU WARRIOR (0,368 / 0,439 / 0,529 / 0,758) : c'est exactement pourquoi la mesure
+	# s'écrit dans la série de chaque classe au lieu de vivre dans une table au nom du clip.
+	#
+	# ⭐⭐⭐⭐⭐ CHAQUE ARME PORTE AUSSI SA BANDE DE CARTE (22 déc. 2026 : « pour le dossier map idem, il faut que tu
+	# extrait des animations de marche avec épée et hache, tu peux prendre celles-ci elles me semble très proche de celle
+	# avec la lance »). Les trois bandes sont donc déclarées DANS l'arme (`walk`/`stand`/`serie_map`), et non plus au
+	# niveau de la classe : c'est ce que lit `_les_bandes_de_map`, et le pion du plateau change ainsi de dessin avec
+	# l'arme tenue, comme la planche de combat.
+
+	"Knight": {
+		"armes": [
+			{
+				"categorie": "lance",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/2. Lance",
+				"serie_combat": "Knight/Knight_lance.tres",
+				# LA CARTE DE CETTE ARME : le chevalier VANILLA d'Intelligent Systems, la même main que le pion de son
+				# Warrior (`Warrior (M) Axe {IS}`), donc celui qui va avec sa planche de combat.
+				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Lance {IS}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Lance {IS}-walk.png",
+				"serie_map": "Knight/Knight_tactique.tres",
+			},
+			# ⭐⭐⭐⭐⭐ L'ÉPÉE (22 déc. 2026, « Tu pourras faire également le 1. Sword (c'est une épée simple) »).
+			# ⚠️⚠️ LA CATÉGORIE S'ÉCRIT « epee » ICI (SANS ACCENT) ET CE N'EST PAS UN OUBLI : ce mot-là ne sert qu'à
+			# NOMMER LE DOSSIER DES IMAGES (`Assets/Sprites/Units/Knight/battle/epee/…`), et un chemin sans accent passe
+			# partout. ⚠️ La clé de la table de la FICHE, elle, est la catégorie de l'OBJET — « épée », avec son accent,
+			# comme dans `GameConstants.CATEGORIES_SRPG` — parce que c'est la valeur de `FicheItem.srpg_categorie` que le
+			# jeu compare. Les deux n'ont pas à s'écrire pareil : l'une range des fichiers, l'autre décide en jeu.
+			{
+				"categorie": "epee",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/1. Sword",
+				"serie_combat": "Knight/Knight_epee.tres",
+				# LA CARTE DE L'ÉPÉE (22 déc. 2026, choix de l'auteur : « Knight (U) Sword {Agro} »).
+				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Sword {Agro}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Sword {Agro}-walk.png",
+				"serie_map": "Knight/Knight_tactique_epee.tres",
+			},
+			# ⭐⭐⭐⭐⭐ LA HACHE (22 déc. 2026 : « Pour la hache, prends "3. Axe (V2)" pour le moment une hache de base on
+			# verra les autres si c'est intéressant peut être plus tard ;) »). ⚠️ C'est la V2 du dossier — il en porte
+			# aussi une nue, une « (+Handaxe) » qui lance vraiment, une « (Armads) », une « (Chain) », une « (Swing) »…
+			# : celle-ci est sa HACHE DE BASE, et les autres resteront disponibles sans rien déplacer.
+			{
+				"categorie": "hache",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/3. Axe (V2)",
+				"serie_combat": "Knight/Knight_hache.tres",
+				# LA CARTE DE LA HACHE (22 déc. 2026, choix de l'auteur : « Knight (U) Axe {Agro} »).
+				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Axe {Agro}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Axe {Agro}-walk.png",
+				"serie_map": "Knight/Knight_tactique_hache.tres",
+			},
+		],
+		# ⚠️⚠️ LES TROIS BANDES DE CARTE (lance, épée, hache) SONT DÉCLARÉES DANS CHAQUE ARME, ci-dessus, et non plus ici :
+		# la classe n'en porte plus aucune. C'est `_les_bandes_de_map` qui les ramasse, et le pion du plateau change de
+		# dessin avec l'arme tenue.
+	},
 }
 
 
@@ -158,19 +265,71 @@ const CLASSES: Dictionary = {
 
 ## Écrire la série de COMBAT d'une classe (vue de profil, celle que la fenêtre d'un coup joue).
 ## ⚠️ `forcer` RÉÉCRIT TOUT, images comprises : sans lui, une image déjà présente est SAUTÉE (voir le rapport).
+##
+## ⭐⭐⭐⭐ UNE CLASSE PEUT PORTER PLUSIEURS PLANCHES, UNE PAR ARME (22 déc. 2026, pour la prochaine classe de l'auteur,
+## qui manie épée, lance ET hache). Voir `CLASSES` : la forme d'origine — une seule planche, clé `combat` — reste
+## servie telle quelle, et la forme nouvelle liste ses armes dans `armes`.
+##
+## ⚠️⚠️ CHAQUE PLANCHE ÉCRIT SA PROPRE SÉRIE, ET LES CLIPS GARDENT LEURS NOMS (`attack`, `attack_ranged`…) : c'est la
+## CATÉGORIE de l'arme, portée par l'objet du catalogue, qui dit au jeu laquelle jouer (voir
+## `FicheEntite.serie_pour_l_arme`). ⚠️ Rien ne s'appelle donc `attack_epee` : des clips nommés par arme auraient
+## réveillé le piège de `AnimationsDeCreature.nom_de`, qui tire une « variante » AU HASARD quand le nom de base manque.
+##
+## ⚠️⚠️ ET LES IMAGES SE RANGENT PAR ARME QUAND LA PLANCHE EN DÉCLARE UNE, APRÈS `battle` (`Hero/battle/epee/…`) :
+## sans ce cran, l'épée et la lance écriraient leurs images dans le MÊME dossier, et la seconde planche sauterait les
+## fichiers de la première (des images identiques de nom, un contenu différent). Une classe à UNE SEULE planche garde
+## son rangement d'origine (`Warrior/battle/attack/…`), donc rien ne bouge pour ce qui existe. La carte suit la même
+## règle, après `map` (voir `_les_bandes_de_map`).
 static func ecrire_le_combat(cle: String, forcer: bool = false) -> Dictionary:
-	var ecrits := PackedStringArray()
-	var erreurs := PackedStringArray()
-	var sautees := PackedStringArray()
+	# ⚠️⚠️ DES `Array[String]` ET NON DES `PackedStringArray` : un tableau compacté est une VALEUR, donc passé à une
+	# fonction il est RECOPIÉ — le rapport reviendrait vide. Un `Array` typé est une référence, et c'est ce qu'il faut
+	# pour que la planche écrive dans le rapport de son appelant.
+	var ecrits: Array[String] = []
+	var erreurs: Array[String] = []
+	var sautees: Array[String] = []
 	if not CLASSES.has(cle):
 		erreurs.append("Classe inconnue : « %s » (voir CLASSES)" % cle)
 		return _rapport(ecrits, erreurs, sautees)
 	var donnees: Dictionary = CLASSES[cle]
-	var source: String = DEPOT + "/Battle Animations/" + str(donnees["combat"])
+	for planche in _les_planches_de_combat(donnees):
+		_ecrire_une_planche_de_combat(cle, planche, forcer, ecrits, sautees, erreurs)
+	return _rapport(ecrits, erreurs, sautees)
+
+
+## LES PLANCHES DE COMBAT D'UNE CLASSE : la liste `armes` quand elle est déclarée, sinon la planche unique d'origine
+## (la clé `combat`). C'est le seul endroit qui connaît les deux formes — tout le reste ne voit qu'une liste.
+static func _les_planches_de_combat(donnees: Dictionary) -> Array:
+	if donnees.has("armes"):
+		return donnees["armes"]
+	return [{
+		"combat": donnees.get("combat", ""),
+		"serie_combat": donnees.get("serie_combat", ""),
+	}]
+
+
+## UNE PLANCHE DE COMBAT : ses images, puis sa série. Le rapport s'écrit dans les tableaux de l'appelant (voir là-haut).
+static func _ecrire_une_planche_de_combat(
+	cle: String, planche: Dictionary, forcer: bool,
+	ecrits: Array[String], sautees: Array[String], erreurs: Array[String]
+) -> void:
+	var source: String = DEPOT + "/Battle Animations/" + str(planche.get("combat", ""))
+	# ⚠️⚠️ LE CRAN DE L'ARME, QUAND LA PLANCHE EN DÉCLARE UNE : il range les images, et il n'apparaît NULLE PART dans les
+	# clips (ceux-ci gardent leurs noms). ⚠️⚠️ IL VIENT APRÈS `battle` (`Units/Knight/battle/epee/attack/…`) — LE RANGEMENT
+	# DE L'AUTEUR, qui a réorganisé les dossiers le 22 déc. 2026 : « battle et map sont à la racine du dossier de l'unité
+	# et les armes forment un sous-dossier chacune, sinon on se retrouvait avec un dossier arme qui contenait seul un
+	# dossier battle qui contenait enfin les dossiers d'animation ». Vide — une classe à une seule planche —, on retombe
+	# sur le rangement d'origine (`Units/Warrior/battle/attack/…`).
+	var cran := ""
+	var categorie := str(planche.get("categorie", "")).strip_edges()
+	if not categorie.is_empty():
+		cran = categorie + "/"
 	var sections := _sections_du_txt(source)
 	if sections.is_empty():
 		erreurs.append("Aucun geste lisible : %s" % source)
-		return _rapport(ecrits, erreurs, sautees)
+		return
+	# ⭐⭐⭐ LES LIGNES BRUTES AUSSI (22 déc. 2026) : `_sections_du_txt` ne garde que les images, justement pour bâtir les
+	# clips — mais l'instant du coup, lui, se lit dans une COMMANDE (`C1A #Normal hit`), donc dans une ligne qu'il jette.
+	var gestes_brutes := _lignes_du_txt(source)
 
 	# Le plan : action -> les images DANS L'ORDRE du .txt, répétitions comprises.
 	var plan: Dictionary = {}
@@ -185,17 +344,17 @@ static func ecrire_le_combat(cle: String, forcer: bool = false) -> Dictionary:
 				chemins.append(nom)
 	if chemins.is_empty():
 		erreurs.append("Le .txt ne porte aucune image : %s" % source)
-		return _rapport(ecrits, erreurs, sautees)
+		return
 	var fond := Color(0, 0, 0, 0)
 	var fenetre := _fenetre_commune(source, chemins, fond)
 	if fenetre.size.x <= 0:
 		erreurs.append("Fenêtre introuvable (images illisibles) : %s" % source)
-		return _rapport(ecrits, erreurs, sautees)
+		return
 
 	# Les images, découpées et détourées, dans le dossier de leur action.
 	var images: Array[String] = []
 	for action: String in plan:
-		var dossier := "%s/%s/battle/%s" % [DESTINATION, cle, action]
+		var dossier := "%s/%s/battle/%s%s" % [DESTINATION, cle, cran, action]
 		for entree: Array in plan[action]:
 			var cible := "%s/%s" % [dossier, str(entree[1])]
 			if not images.has(cible):
@@ -220,7 +379,7 @@ static func ecrire_le_combat(cle: String, forcer: bool = false) -> Dictionary:
 	# 21 de ses 75 images (mesuré) et le mouvement avec.
 	var clips: Array = []
 	for action: String in plan:
-		var dossier := "%s/%s/battle/%s" % [DESTINATION, cle, action]
+		var dossier := "%s/%s/battle/%s%s" % [DESTINATION, cle, cran, action]
 		var liste: Array = []
 		var durees: Array = []
 		for entree: Array in plan[action]:
@@ -232,10 +391,199 @@ static func ecrire_le_combat(cle: String, forcer: bool = false) -> Dictionary:
 			"durees": durees,
 			"boucle": action in CLIPS_QUI_BOUCLENT,
 		})
-	var chemin_serie := "%s/%s" % [SERIES, str(donnees["serie_combat"])]
-	if _ecrire_la_serie(chemin_serie, clips, erreurs):
+	# ⭐⭐⭐⭐⭐ ET LA MESURE QUI DIT OÙ CHAQUE COUP TOMBE, ÉCRITE DANS LA SÉRIE (22 déc. 2026) : c'est elle qui remplace la
+	# table rangée par nom de clip du jeu, laquelle ne pouvait servir qu'UNE classe (deux classes ont chacune un `attack`,
+	# et leurs coups n'y tombent pas au même endroit). ⚠️ Elle vient du `.txt`, qu'on lit de toute façon, et elle voyage
+	# DANS la ressource : ajouter une classe ne demandera donc aucune retouche au jeu.
+	#
+	# ⚠️⚠️ ET ELLE N'EST PAS UNE SAISIE : une valeur écrite à la main ici serait une donnée d'équilibrage déguisée en
+	# mécanique, et elle se périmerait au premier changement de planche. Ce qui s'écrit, c'est ce que le fichier DIT.
+	var parties: Dictionary = {}
+	for mode in MODES:
+		var brut: Array = gestes_brutes.get(mode, [])
+		if brut.is_empty():
+			continue
+		var part := _part_du_coup(brut)
+		# ⚠️ Un geste SANS coup (le repos, l'esquive, un raté) ne s'écrit pas : son absence EST l'information, et la
+		# relire comme un zéro ferait porter le coup à l'instant zéro du geste.
+		if part > 0.0:
+			parties[MODES[mode]] = part
+	var chemin_serie := "%s/%s" % [SERIES, str(planche.get("serie_combat", ""))]
+	if _ecrire_la_serie(chemin_serie, clips, erreurs, parties):
 		ecrits.append(chemin_serie)
-	return _rapport(ecrits, erreurs, sautees)
+
+
+## ⭐⭐⭐⭐ EXAMINER UNE CLASSE SANS RIEN ÉCRIRE, NI IMAGE NI SÉRIE (lecture seule, aucun fichier touché).
+##
+## À lancer AVANT d'écrire l'entrée d'une nouvelle classe : on voit d'un coup ce que chacune de ses planches SAIT FAIRE
+## (la mêlée, le LANCER des modes 5 et 6, la critique, l'esquive…), la longueur de chaque geste, et — le plus utile —
+## LA PART DU GESTE OÙ LE COUP PORTE, celle qui règle la fenêtre du duel (`PART_DE_IMPACT` côté jeu, et ses constantes
+## `INSTANT_DU_COUP_*`). ⚠️ C'est une MESURE, pas une supposition : elle vient du commentaire du `.txt`, seul endroit
+## où le dépôt dit où tombe le coup.
+static func examiner(cle: String) -> void:
+	if not CLASSES.has(cle):
+		print("Classe inconnue : « %s » (voir CLASSES)" % cle)
+		return
+	var donnees: Dictionary = CLASSES[cle]
+	for planche in _les_planches_de_combat(donnees):
+		var source: String = DEPOT + "/Battle Animations/" + str(planche.get("combat", ""))
+		var categorie := str(planche.get("categorie", "")).strip_edges()
+		print("── %s%s" % [cle, "" if categorie.is_empty() else "/" + categorie])
+		print("   %s" % source)
+		var gestes := _lignes_du_txt(source)
+		if gestes.is_empty():
+			print("   !! aucun geste lisible (dossier ou .txt introuvable)")
+			continue
+		for mode in MODES:
+			var nom: String = MODES[mode]
+			if not gestes.has(mode):
+				print("   %-24s — absent de ce .txt" % nom)
+				continue
+			var total := 0
+			var images := 0
+			for ligne in gestes[mode]:
+				var ticks := _ticks_de_la_ligne(ligne)
+				if ticks > 0:
+					total += ticks
+					images += 1
+			var part := _part_du_coup(gestes[mode])
+			print("   %-24s %3d images  %6.3f s%s" % [
+				nom, images, float(total) / TICKS_PAR_SECONDE,
+				"" if part < 0.0 else "   coup à %.3f" % part,
+			])
+
+
+## Les lignes de chaque geste, TELLES QUELLES (images ET commandes), dans l'ordre du fichier. C'est ce qu'il faut pour
+## lire un commentaire — là où `_sections_du_txt` ne garde que les images, justement pour bâtir les clips.
+static func _lignes_du_txt(source: String) -> Dictionary:
+	var gestes: Dictionary = {}
+	var chemin := _chemin_du_txt(source)
+	if chemin.is_empty():
+		return gestes
+	var mode := -1
+	for ligne in FileAccess.get_file_as_string(chemin).split("\n"):
+		var l: String = ligne.strip_edges()
+		if l.begins_with("/// - Mode"):
+			mode = int(l.replace("/// - Mode", "").strip_edges())
+			gestes[mode] = []
+			continue
+		if l.begins_with("/// - End"):
+			mode = -1
+			continue
+		if mode > 0:
+			gestes[mode].append(l)
+	return gestes
+
+
+## Les ticks portés par une ligne d'image (« 12 p-01.png »), ou 0 pour une ligne de commande.
+static func _ticks_de_la_ligne(ligne: String) -> int:
+	var morceaux: PackedStringArray = ligne.strip_edges().split("p-", false)
+	if morceaux.size() < 2:
+		return 0
+	var ticks: String = morceaux[0].strip_edges()
+	return int(ticks) if ticks.is_valid_int() else 0
+
+
+## LA PART DU GESTE OÙ TOMBE LE COUP, mesurée sur les commentaires du `.txt` : la ligne qui l'ordonne s'appelle
+## « Normal hit » ou « Critical hit » (⚠️ comparée au DÉBUT du commentaire : « Prepare HP depletion routine; needed to
+## animate return to standing frame after hit » parle du coup sans l'être, et se ferait prendre par une recherche naïve).
+## ⭐ À DÉFAUT, LE LANCEMENT DU SORT (voir `_commande_le_sort`).
+## Rend -1.0 quand le `.txt` ne dit rien — un geste sans coup (la garde, l'esquive) n'en a pas.
+static func _part_du_coup(lignes: Array) -> float:
+	var avant := 0
+	var total := 0
+	var coup := -1
+	var sort := -1
+	for ligne in lignes:
+		var l: String = str(ligne)
+		# ⚠️ LA LIGNE SE MARQUE AVANT D'AJOUTER SES PROPRES TICKS : une ligne de commande ne dure rien, mais c'est
+		# l'ordre du fichier qui dit à quel moment du geste on se trouve.
+		if coup < 0 and _commande_le_coup(l):
+			coup = avant
+		if sort < 0 and _commande_le_sort(l):
+			sort = avant
+		var ticks := _ticks_de_la_ligne(l)
+		total += ticks
+		avant += ticks
+	if total <= 0:
+		return -1.0
+	if coup >= 0:
+		return float(coup) / float(total)
+	if sort >= 0:
+		return float(sort) / float(total)
+	return -1.0
+
+
+## ⭐⭐⭐⭐⭐ LA LIGNE QUI ORDONNE LE COUP — ELLE SE RECONNAÎT DE TROIS FAÇONS (22 déc. 2026).
+##
+## ⚠️⚠️ LE DÉPÔT FE COMMENTE EN ANGLAIS **OU EN JAPONAIS, SELON LE DOSSIER** — mesuré sur le chevalier : la planche
+## `[General-Base] Vanilla +Weapons [U]/2. Lance` écrit `#Normal hit`, et son `3. Axe` voisin écrit
+## `#ノーマルヒットのエフェクト` (effet de coup normal) et `#クリティカルヒット` (coup critique). Une règle qui ne lit
+## que l'anglais fait donc TOMBER EN SILENCE toutes les planches japonaises : la part ne s'écrirait pas dans la série, et
+## le jeu retomberait sur les constantes du Warrior — il frapperait à contretemps sans que rien ne le dise.
+##
+## D'où trois lectures, dans cet ordre — et c'est la DERNIÈRE qui est la plus sûre :
+##   1. le commentaire anglais (« Normal hit » / « Critical hit ») ;
+##   2. le commentaire japonais (« ノーマルヒット » = coup normal, « クリティカルヒット » = coup critique) ;
+##   3. ⭐⭐⭐ LE CODE DE LA COMMANDE ELLE-MÊME — `C1A` (coup normal), `C0A` et `C08` (coup critique). C'est le LANGAGE DU
+##      MOTEUR de Fire Emblem : il ne dépend d'aucune langue, ne change pas d'un auteur à l'autre, et c'est donc lui qui
+##      rend la mesure vraie partout — commentaires absents compris.
+##
+## ⚠️⚠️ ET C'EST BIEN `C1A` QU'ON CHERCHE, PAS LE MOT « hit » : `C04` (« Prepare HP depletion routine; needed to animate
+## return to standing frame after hit », en japonais « 攻撃が命中した時に、HPを減らす準備をする ») est la PRÉPARATION de
+## la déplétion des PV, quelques images AVANT le coup, et elle n'entre dans aucun des trois cas ci-dessus.
+static func _commande_le_coup(ligne: String) -> bool:
+	var commentaire := _commentaire_de(ligne)
+	if commentaire.begins_with("normal hit") or commentaire.begins_with("critical hit"):
+		return true
+	if commentaire.contains("ノーマルヒット") or commentaire.contains("クリティカルヒット"):
+		return true
+	var code := _code_de_la_ligne(ligne)
+	return code == "C1A" or code == "C0A" or code == "C08"
+
+
+## ⭐⭐⭐ LE LANCEMENT DU SORT : LA MESURE DE REPLI D'UN GESTE MAGIQUE (22 déc. 2026).
+##
+## ⚠️⚠️ LE MODE 5 DU WARRIOR NE PORTE AUCUN commentaire de coup : c'est une INCANTATION (`C05 #Call spell associated
+## with equipped weapon` — la hache s'élève, puis les images refluent), et le `.txt` ne dit nulle part où le sort frappe :
+## c'est le SORT qui porte le coup, dans sa propre planche.
+##
+## ⚠️⚠️ MAIS CE REPLI N'EST PAS UNE DEVINETTE, ET C'EST LE FICHIER LUI-MÊME QUI LE PROUVE : dans la critique du même
+## Warrior (mode 6), le « Call spell » (C05) et la « Critical hit » (C08) tombent SUR LE MÊME TICK — 25 sur 33, soit
+## 0,758, exactement la valeur que le commentaire mesure. Pour cette famille de gestes, l'instant où la planche appelle
+## le sort EST donc celui où le coup part, et le mode 5 se lit ainsi : 9 ticks sur 17, soit 0,529.
+## ⚠️ COMME LE COUP, il se reconnaît en anglais (« call spell »), en japonais (« 魔法の呼び出し ») et — surtout — À SON
+## CODE `C05`, qui ne dépend d'aucune langue.
+static func _commande_le_sort(ligne: String) -> bool:
+	var commentaire := _commentaire_de(ligne)
+	if commentaire.begins_with("call spell") or commentaire.contains("魔法の呼び出し"):
+		return true
+	return _code_de_la_ligne(ligne) == "C05"
+
+
+## LE CODE D'UNE LIGNE DE COMMANDE : « C1A #Normal hit » -> « C1A ». Rend "" pour une ligne d'images (« 12 p- a.png »),
+## qui commence par un nombre et porte donc le nom d'une image, pas une commande du moteur.
+static func _code_de_la_ligne(ligne: String) -> String:
+	var morceaux: PackedStringArray = ligne.strip_edges().replace("\t", " ").split(" ", false)
+	if morceaux.is_empty():
+		return ""
+	return str(morceaux[0]).to_upper()
+
+
+## Le commentaire d'une ligne du `.txt` (« C1A #Normal hit » -> « normal hit »), en minuscules, ou "".
+static func _commentaire_de(ligne: String) -> String:
+	if not ligne.contains("#"):
+		return ""
+	return ligne.substr(ligne.find("#") + 1).strip_edges().to_lower()
+
+
+## Le chemin du `.txt` du dossier. ⚠️ LE FICHIER NE S'APPELLE PAS TOUJOURS « Axe.txt » (chaque dossier porte le nom de
+## son arme) : on prend donc le premier .txt venu plutôt qu'un nom recopié.
+static func _chemin_du_txt(source: String) -> String:
+	for f in DirAccess.get_files_at(source):
+		if f.to_lower().ends_with(".txt") and not f.to_lower().contains("without_comment"):
+			return "%s/%s" % [source, f]
+	return ""
 
 
 ## Le `.txt` du dossier, découpé en gestes : { mode: [[ticks, fichier], ...] }.
@@ -322,7 +670,14 @@ static func _detouree(source: String, nom: String, fenetre: Rect2i, fond: Color)
 ## LA MAP
 ## ==============================================================================
 
-## Écrire la série de la MAP d'une classe (vue de dessus, celle que le plateau joue).
+## Écrire les séries de MAP d'une classe (vue de dessus, celle que le plateau joue).
+##
+## ⭐⭐⭐⭐⭐ ELLE EN ÉCRIT AUTANT QUE DE BANDES DÉCLARÉES, ET CHAQUE ARME PEUT AVOIR LA SIENNE (22 déc. 2026, demande de
+## l'auteur : « pour le dossier map idem, il faut que tu extrait des animations de marche avec épée et hache »). Le pion
+## change donc de dessin avec l'arme qu'il tient, exactement comme la planche de combat — c'est
+## `FicheEntite.animations_tactiques_par_categorie` qui les sépare en jeu, et la série sans catégorie reste le repli de
+## tout le reste du bestiaire.
+##
 ## ⚠️ `forcer` RÉÉCRIT TOUT, images comprises : sans lui, une image déjà présente est SAUTÉE (voir le rapport), et
 ## une correction de découpage ne prendrait donc jamais. C'est ce qui a fallu le 22 déc. 2026 pour refaire les trois
 ## repos orientés.
@@ -333,7 +688,37 @@ static func ecrire_la_map(cle: String, forcer: bool = false) -> Dictionary:
 	if not CLASSES.has(cle):
 		erreurs.append("Classe inconnue : « %s » (voir CLASSES)" % cle)
 		return _rapport(ecrits, erreurs, sautees)
-	var donnees: Dictionary = CLASSES[cle]
+	var bandes := _les_bandes_de_map(CLASSES[cle])
+	if bandes.is_empty():
+		erreurs.append("Aucune bande de marche déclarée (clé « walk ») : « %s »" % cle)
+		return _rapport(ecrits, erreurs, sautees)
+	for bande in bandes:
+		var rapport := _ecrire_une_map(cle, bande, forcer)
+		ecrits.append_array(rapport["ecrits"])
+		erreurs.append_array(rapport["erreurs"])
+		sautees.append_array(rapport["sautees"])
+	return _rapport(ecrits, erreurs, sautees)
+
+
+## LES BANDES DE MARCHE D'UNE CLASSE — le seul endroit qui connaît les deux formes : la bande au niveau de la CLASSE
+## (`walk`), qui est celle du Warrior et de tout ce qui précède le 22 déc. 2026 (un seul pion pour toutes ses armes), et
+## les bandes portées PAR CHAQUE ARME (`armes[].walk`), où le pion suit l'arme tenue. Les deux peuvent coexister.
+static func _les_bandes_de_map(donnees: Dictionary) -> Array:
+	var bandes: Array = []
+	if donnees.has("walk"):
+		bandes.append(donnees)
+	for arme in donnees.get("armes", []):
+		if (arme as Dictionary).has("walk"):
+			bandes.append(arme)
+	return bandes
+
+
+## UNE BANDE DE MARCHE : ses images, puis sa série. `donnees` est l'entrée de `CLASSES` qui porte le `walk` — la classe
+## entière, ou une arme. Le rapport sort d'ici EN VALEUR (voir l'en-tête de `ecrire_le_combat` sur les tableaux recopiés).
+static func _ecrire_une_map(cle: String, donnees: Dictionary, forcer: bool = false) -> Dictionary:
+	var ecrits := PackedStringArray()
+	var erreurs := PackedStringArray()
+	var sautees := PackedStringArray()
 	# ⚠️⚠️ ON NE LIT PLUS LA BANDE DU REPOS (voir l'en-tête : elle ne contient pas les trois directions). La table
 	# `CLASSES` garde quand même son chemin : c'est la trace du fichier de la source, au cas où on en aurait besoin.
 	var bande_marche := _detouree_entiere("%s/Map Sprites/%s" % [DEPOT, donnees["walk"]], erreurs)
@@ -375,10 +760,19 @@ static func ecrire_la_map(cle: String, forcer: bool = false) -> Dictionary:
 
 	# Les images, retournées si la source regarde à gauche — et leur chemin retenu par (dossier, nom), parce que
 	# plusieurs clips PARTAGENT le dossier `idle` (voir les clips plus bas).
+	#
+	# ⭐⭐⭐⭐⭐ LE CRAN DE L'ARME, QUAND LA BANDE EN DÉCLARE UNE (22 déc. 2026 : l'auteur a rangé les cartes sur le même
+	# modèle que le combat — `battle` et `map` à la racine de la classe, l'arme en sous-dossier). ⚠️ Il vient de la BANDE
+	# et non de la classe : une classe à une seule bande garde donc son rangement d'origine
+	# (`Units/Warrior/map/idle/…`), et rien ne bouge pour ce qui existe.
+	var cran := ""
+	var categorie := str(donnees.get("categorie", "")).strip_edges()
+	if not categorie.is_empty():
+		cran = categorie + "/"
 	var chemins: Dictionary = {}
 	for entree: Dictionary in figures:
 		var action: String = entree["action"]
-		var cible := "%s/%s/map/%s/%s.png" % [DESTINATION, cle, action, str(entree["nom"])]
+		var cible := "%s/%s/map/%s%s/%s.png" % [DESTINATION, cle, cran, action, str(entree["nom"])]
 		chemins["%s/%s" % [action, str(entree["nom"])]] = cible
 		if FileAccess.file_exists(ProjectSettings.globalize_path(cible)) and not forcer:
 			sautees.append(cible)
@@ -466,7 +860,15 @@ static func _durees_identiques(combien: int, duree: float) -> Array:
 ##
 ## ⚠️ L'UID DE L'ANCIEN FICHIER EST GARDÉ quand il existe : les fiches, les scènes d'unité et les rencontres
 ## le référencent par ce couple (uid + chemin), et le garder leur évite toute retouche.
-static func _ecrire_la_serie(chemin: String, clips: Array, erreurs: PackedStringArray) -> bool:
+##
+## ⭐⭐⭐⭐⭐ `parties` EST LA MESURE DES COUPS, ET ELLE S'ÉCRIT DANS LA RESSOURCE (22 déc. 2026, voir `_part_du_coup`) :
+## un dictionnaire { nom de clip -> part du geste }, écrit en métadonnée sous la clé que le jeu lit
+## (`AnimationsDeCreature.CLE_DE_LA_PART`). ⚠️⚠️ C'est le SEUL endroit où cette mesure peut vivre sans toucher aux fiches
+## de l'auteur : un `SpriteFrames` porte ses métadonnées dans son `.tres` (vérifié : écrites, puis relues). Vide, la
+## ligne ne s'écrit pas du tout — une série qui n'a rien à dire (la carte, où rien ne frappe) ne dit rien.
+static func _ecrire_la_serie(
+	chemin: String, clips: Array, erreurs: PackedStringArray, parties: Dictionary = {}
+) -> bool:
 	var absolu := ProjectSettings.globalize_path(chemin)
 	var uid := ""
 	if FileAccess.file_exists(absolu):
@@ -510,6 +912,16 @@ static func _ecrire_la_serie(chemin: String, clips: Array, erreurs: PackedString
 			1 if bool(clip["boucle"]) else 0, str(clip["nom"]),
 		]
 	texte += "]\n"
+	# ⭐⭐⭐⭐⭐ LA MESURE DES COUPS, EN MÉTADONNÉE DE LA RESSOURCE (22 déc. 2026, voir `_part_du_coup` et `_ecrire_la_serie`).
+	if not parties.is_empty():
+		texte += "metadata/%s = {" % AnimationsDeCreature.CLE_DE_LA_PART
+		var premier_part := true
+		for clip in parties:
+			if not premier_part:
+				texte += ","
+			premier_part = false
+			texte += "\n\"%s\": %s" % [str(clip), str(parties[clip])]
+		texte += "\n}\n"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(chemin).get_base_dir())
 	var f := FileAccess.open(absolu, FileAccess.WRITE)
 	if f == null:

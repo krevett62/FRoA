@@ -23,8 +23,10 @@ extends RefCounted
 ## et c'est ici qu'elle vit désormais). Chaque famille accepte les synonymes français de l'auteur :
 ##   • `idle` — se tenir là : `idle` / `repos` / `default`  ⚠️⚠️ `default` EST LE REPOS DES PLANCHES FE, et c'est LA
 ##     correction du défaut signalé quatre fois par l'auteur (« les deux personnages jouent une animation d'attaque ») :
-##     mesuré sur son Warrior, dont les clips sont `attack` (23 images), `critique` (11), `hurt` (6) et `default`
-##     (0 image) — sans ce mot, la règle retombait sur `attack`, et un combattant au repos lançait donc un coup.
+##     sans ce mot, la règle retombait sur `attack`, et un combattant au repos lançait donc un coup.
+##     ⚠️⚠️ MESURÉ LE 22 DÉC. 2026 sur la série extraite du Warrior (celle que le catalogue porte aujourd'hui) :
+##     `idle`, `attack`, `attack_missed`, `attack_critical`, `dodge` — le repos y est `idle`, et `default` ne sert plus
+##     qu'aux planches qui l'emploient encore, dont la planche faite main de l'auteur à l'époque.
 ##   • `walk` — avancer : `walk` / `marche`
 ##   • `attack` — frapper : `attack` / `attaque`
 ##   • `hurt` — encaisser : `hurt` / `touche` / `blesse`
@@ -45,9 +47,11 @@ extends RefCounted
 ## comme `idle` et `repos`. L'auteur écrit en français ; l'écran, lui, passe les noms anglais.
 const FAMILLES: Dictionary = {
 	# ⭐⭐⭐⭐⭐ `default` EST LE REPOS DES PLANCHES FE (22 déc. 2026). C'est LA correction du défaut que l'auteur a
-	# signalé quatre fois (« les deux personnages jouent une animation d'attaque ») : mesuré sur le Warrior du
-	# catalogue, dont les clips sont ["attack", "critique", "default", "hurt"] — sans ce mot, la règle retombait sur
+	# signalé quatre fois (« les deux personnages jouent une animation d'attaque ») : sans ce mot, la règle retombait sur
 	# la PREMIÈRE animation de la série, c'est-à-dire `attack`, et les deux combattants attaquaient donc au repos.
+	# ⚠️⚠️ MESURÉ LE 22 DÉC. 2026 : la série extraite du Warrior porte ["attack", "attack_critical", "attack_missed",
+	# "dodge", "idle"] — plus de `default`, plus de `critique`, plus de `hurt`. Une planche qui emploie encore `default`
+	# comme repos reste servie par cette famille ; c'est le cas de la planche faite main de l'auteur.
 	&"idle": [&"idle", &"repos", &"default"],
 	&"walk": [&"walk", &"marche"],
 	&"attack": [&"attack", &"attaque"],
@@ -103,10 +107,19 @@ const ETATS_DE_REACTION: Array[StringName] = [&"hurt", &"dodge", &"die"]
 ## LA SÉRIE DE CETTE CRÉATURE POUR CET ÉCRAN-CI. `tactique` = vrai pour le plateau (vue de dessus), faux pour
 ## l'écran classique (vue de profil). Rend null quand la créature n'en a pas — et l'écran dessine alors une image
 ## fixe, comme avant.
+##
+## ⭐⭐⭐⭐ ELLE PASSE PAR LA FICHE, ET PAR LA RÈGLE DE L'ARME TENUE (22 déc. 2026, demande de l'auteur : lire « l'objet
+## équipé en main_D », et faire suivre le sprite de la carte « quand on utilise le menu équipement et qu'on change
+## d'arme »). C'est `FicheEntite.serie_pour_l_arme` qui décide : la série de la CATÉGORIE de l'arme en main droite si la
+## fiche en déclare une, la série ordinaire de l'écran sinon.
+##
+## ⚠️⚠️ ET TOUT LE MONDE PASSE PAR ICI : la création d'un pion, son rafraîchissement après un changement d'arme, et la
+## fenêtre d'un duel. Deux chemins séparés finiraient par montrer deux choses différentes pour la même créature, et le
+## défaut ne se verrait qu'après un changement d'arme — donc presque jamais en essai.
 static func serie_de(fiche: FicheEntite, tactique: bool) -> SpriteFrames:
 	if fiche == null:
 		return null
-	return fiche.get_animations_tactiques() if tactique else fiche.get_animations_classiques()
+	return fiche.serie_pour_l_arme(tactique)
 
 
 ## ⭐⭐ L'IMAGE QU'UN NŒUD MONTRE EN CE MOMENT, qu'il soit animé ou non : c'est elle qui donne la taille à laquelle
@@ -127,6 +140,51 @@ static func image_courante(sprite: Node2D) -> Texture2D:
 	if sprite is Sprite2D:
 		return (sprite as Sprite2D).texture
 	return null
+
+
+## ==============================================================================
+## OÙ LE COUP TOMBE DANS UN GESTE
+## ==============================================================================
+
+## LA CLÉ SOUS LAQUELLE CETTE MESURE VOYAGE DANS UNE SÉRIE (métadonnée de la ressource). ⚠️ L'outil d'import l'écrit,
+## les deux lignes ci-dessous la lisent : une seule écriture pour tout le jeu.
+const CLE_DE_LA_PART: String = "part_du_coup"
+
+
+## ⭐⭐⭐⭐⭐ LA PART DU GESTE OÙ LE COUP PORTE, QUAND LA SÉRIE LA PORTE (22 déc. 2026).
+##
+## Une planche de Fire Emblem DIT où son coup tombe : dans son `.txt`, une ligne de commande s'appelle « Normal hit »
+## (la `C1A`) ou « Critical hit », et sa position dans le geste EST l'instant du coup.
+##
+## ⚠️⚠️ CETTE PART APPARTIENT À LA CLASSE, PAS AU NOM DU CLIP : deux classes ont chacune un clip nommé `attack`, et leurs
+## coups n'y tombent pas au même endroit (mesuré sur le Warrior : 0,368 en mêlée, 0,439 sur sa critique, 0,758 sur sa
+## critique LANCÉE — trois valeurs pour une seule planche). Une table rangée par nom de clip ne pouvait donc servir
+## qu'UNE classe.
+##
+## ⚠️⚠️ ELLE EST ÉCRITE DANS LA SÉRIE ELLE-MÊME PAR L'OUTIL D'IMPORT (`Outils/animations_fe_vers_series.gd`), qui lit ce
+## `.txt` de toute façon : c'est une MESURE, pas une saisie, et une classe de plus ne demande donc aucune retouche au
+## jeu.
+##
+## Rend 0.0 quand la série ne dit rien (une planche faite à la main, une série extraite avant cette mesure) : l'appelant
+## garde alors sa propre valeur (voir `PopupDuCoup.PART_DE_L_IMPACT`).
+## ⚠️ UNE PART NULLE EST UNE ABSENCE, PAS UNE MESURE : le geste n'a pas de coup (un raté, une garde, une esquive), et
+## l'appelant doit pouvoir le distinguer d'un zéro qu'on lui imposerait.
+static func part_du_coup_mesuree(serie: SpriteFrames, clip: StringName) -> float:
+	if serie == null:
+		return 0.0
+	# ⚠️⚠️ `has_meta` AVANT `get_meta`, ET PAS UN DÉFAUT : `get_meta(clé, null)` ÉCRIT UNE ERREUR dans le journal quand la
+	# clé manque (mesuré), et c'est justement le cas de toutes les séries extraites avant cette mesure — le jeu crierait
+	# donc à chaque coup porté, pour rien.
+	if not serie.has_meta(CLE_DE_LA_PART):
+		return 0.0
+	var parties: Variant = serie.get_meta(CLE_DE_LA_PART)
+	if not (parties is Dictionary):
+		return 0.0
+	var table: Dictionary = parties
+	if not table.has(clip):
+		return 0.0
+	var part := float(table[clip])
+	return part if part > 0.0 else 0.0
 
 
 ## ==============================================================================
@@ -192,9 +250,10 @@ static func nom_de(
 			if noms.has(String(souhait)):
 				return StringName(souhait)
 	# ⭐⭐⭐⭐⭐ UNE RÉACTION QUE LA PLANCHE NE SAIT PAS JOUER NE SE JOUE PAS (22 déc. 2026, voir ETATS_DE_REACTION).
-	# ⚠️⚠️ LA PREMIÈRE ANIMATION DE LA SÉRIE SERAIT `attack` — mesuré sur le Warrior du catalogue, dont les clips
-	# sont ["attack", "critique", "default", "hurt"] : une esquive et une mort y jouaient donc une ATTAQUE, et le
-	# repos aussi (avant que `default` n'entre dans la famille `idle`). `&""` veut dire « il n'y a rien à jouer » :
+	# ⚠️⚠️ LA PREMIÈRE ANIMATION DE LA SÉRIE SERAIT `attack` — mesuré le 22 déc. 2026 sur la série extraite du Warrior,
+	# qui porte ["attack", "attack_critical", "attack_missed", "dodge", "idle"] : une esquive et une mort y jouaient donc
+	# une ATTAQUE, et le repos aussi (avant que `default` n'entre dans la famille `idle`). `&""` veut dire « il n'y a
+	# rien à jouer » :
 	# l'appelant laisse alors son image tranquille, dans la pose où elle est.
 	# ⚠️⚠️ LE REPOS, LUI, N'EST PAS ABANDONNÉ : sans pose d'attente, il emprunte le premier clip de la série — mais
 	# `jouer_sur` l'IMMOBILISE sur sa première image (voir là-bas, et la planche-contact du Warrior de l'auteur, dont
@@ -323,3 +382,48 @@ static func jouer_sur(
 ## CET ÉTAT RETOMBE-T-IL AU REPOS tout seul, une fois son clip fini ? (voir `ETATS_PASSAGERS`)
 static func est_passager(etat: StringName) -> bool:
 	return ETATS_PASSAGERS.has(etat)
+
+
+## ==============================================================================
+## LA COULEUR DE TISSU D'UNE UNITÉ
+## ==============================================================================
+
+## LE SHADER QUI RECOLORE LE TISSU, chargé une fois (voir `appliquer_la_palette`). ⚠️ Il ne touche qu'une FAMILLE de
+## teinte et garde la saturation et la luminosité de chaque pixel — c'est ce qui fait survivre les ombres et les reflets
+## (tout est expliqué dans le `.gdshader` lui-même).
+const SHADER_DE_LA_TEINTE: Shader = preload("res://Assets/Shaders/teinte_du_tissu.gdshader")
+
+
+## ⭐⭐⭐⭐⭐ DONNER À CE SPRITE LA COULEUR DE TISSU DE SA FICHE (22 déc. 2026, question de l'auteur : « godot est-il
+## capable de changer les colorations d'un sprite si on lui donne je ne sais pas un paramètre sur l'unité/personnage afin
+## d'avoir de la variété dans les couleurs (un peu comme le réglage "hue" dans photoshop) ? »).
+##
+## ⚠️⚠️ C'EST LE SEUL ENDROIT QUI POSE CE MATÉRIAU, ET C'EST VOULU : un écran ne doit connaître ni le shader, ni la liste
+## des palettes, ni même le fait qu'il y en ait une. Il monte un sprite, puis demande ici qu'il prenne sa couleur. Deux
+## écrans qui poseraient chacun leur matériau finiraient par en montrer deux différentes.
+##
+## ⚠️⚠️ ET ELLE SE RAPPELLE À CHAQUE (RE)MONTAGE : un pion reconstruit (un changement d'arme, une nouvelle rencontre)
+## repart SANS matériau — c'est le cas de toute image neuve — et l'unité perdrait donc sa couleur au premier
+## rafraîchissement. C'est la même règle que pour la série elle-même (voir `serie_de`).
+##
+## ⚠️ UN MATÉRIAU PAR SPRITE, JAMAIS UN MATÉRIAU PARTAGÉ : un `ShaderMaterial` est une RESSOURCE, donc partagée par
+## référence — deux unités de palettes différentes dans le même combat écriraient sinon leur couleur chez l'autre, et le
+## défaut serait invisible sur un combat à une seule couleur.
+##
+## ⚠️⚠️ PALETTE « AUCUNE » (0, le défaut) OU HORS LISTE : le matériau est RETIRÉ (`null`), donc l'image est exactement
+## celle du dépôt, au pixel près. C'est ce qui laisse tout le catalogue d'aujourd'hui inchangé.
+## ⚠️⚠️ ELLE PREND UN `CanvasItem`, ET PAS UN `Node2D` (22 déc. 2026) : un `Sprite2D` ET un `TextureRect` portent tous
+## deux un `material`, mais le premier n'est pas l'autre. Un écran d'essai qui range ses images dans un conteneur a
+## besoin du second, et la règle n'a aucune raison de lui refuser ce que le nœud sait faire.
+static func appliquer_la_palette(sprite: CanvasItem, fiche: FicheEntite) -> void:
+	if sprite == null:
+		return
+	if fiche == null or fiche.palette <= 0 or fiche.palette >= GameConstants.PALETTES_DE_TISSU.size():
+		sprite.material = null
+		return
+	var materiaux := ShaderMaterial.new()
+	materiaux.shader = SHADER_DE_LA_TEINTE
+	materiaux.set_shader_parameter(&"teinte_du_tissu", GameConstants.TEINTE_DU_TISSU_D_ORIGINE)
+	materiaux.set_shader_parameter(&"teinte_voulue", GameConstants.PALETTES_DE_TISSU[fiche.palette])
+	materiaux.set_shader_parameter(&"tolerance", GameConstants.LARGEUR_DE_LA_TEINTE_DU_TISSU)
+	sprite.material = materiaux

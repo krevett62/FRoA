@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://d2p2jg3ctts8f"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_7iw67"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_p05bj"]
+
+[resource]
+script = ExtResource("2_p05bj")
+id = "iron_axe"
+nom = "Hache de fer"
+emplacement = 1
+classes_autorisees = Array[int]([81, 64, 83, 84, 86, 87, 88])
+srpg_categorie = "épée"
+srpg_effective_vs = Array[String](["hache"])
+srpg_weak_vs = Array[String](["lance"])
+bonus_attaque = 2
+bonus_toucher = 10
+bonus_critique = 1
+metadata/_custom_type_script = "uid://dohakb26uyrrx"
