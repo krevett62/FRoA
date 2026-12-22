@@ -1587,6 +1587,19 @@ func _preter_la_carte() -> void:
 		_choisir_chemin(_choix_monstre[i], str(mission.ennemis[i].get("chemin", "")))
 		if i < _quantites.size():
 			_quantites[i].value = 1.0
+		# ⭐⭐⭐ LE NIVEAU DE LA CARTE ARRIVE AUSSI DANS LA RANGÉE (21 déc. 2026, règle de l'auteur : « la valeur de
+		# l'inspecteur doit être le DÉFAUT pour la map quand elle charge pour la première fois dans l'arène ou si on
+		# l'utilise en jeu normal »).
+		#
+		# ⚠️⚠️ ON NE RECOPIAIT QUE LE CHEMIN, donc toute carte s'ouvrait sur « Niv 1 » — ce n'était pas faux tant que
+		# les cartes portaient un niveau, mais ça rendait le défaut de la carte invisible, et c'est justement lui que
+		# l'auteur doit voir arriver pour pouvoir le surcharger.
+		# ⚠️ Le niveau se lit SUR LA FICHE de l'ennemi (`FicheEntite.level`), parce que c'est ce que le jeu monte ;
+		# une entrée sans fiche chargée ne dit rien, et la rangée garde alors son 1 — jamais d'erreur pour autant.
+		if i < _niveaux_monstre.size():
+			var fiche_de_la_carte: FicheEntite = mission.ennemis[i].get("fiche")
+			if fiche_de_la_carte != null:
+				_niveaux_monstre[i].value = maxi(1, fiche_de_la_carte.level)
 	for i in range(mini(_choix_joueur.size(), mission.unites.size())):
 		_choisir_chemin(_choix_joueur[i], str(mission.unites[i].get("chemin", "")))
 
@@ -1618,7 +1631,19 @@ func preparer_l_essai() -> bool:
 	# ⚠️ ET LES UNITÉS PRÊTÉES PAR LA CARTE S'EFFACENT : elles ont été pré-remplies dans les rangées du joueur (voir
 	# `_preter_la_carte`), elles sont donc de la troupe pour cet essai — les garder aussi en unités de mission les
 	# ferait naître deux fois.
-	if mission == null and _une_carte_est_choisie():
+	# ⭐⭐⭐ UNE CARTE CHOISIE COMMANDE, MÊME QUAND ELLE APPORTE SA MISSION (21 déc. 2026, bug de l'auteur : « changer
+	# le niveau d'un ennemi ne change plus rien […] le combat ignore la rangée »).
+	#
+	# ⚠️⚠️ LA CONDITION DISAIT `mission == null`, ET C'ÉTAIT TOUT LE BUG : une carte choisie fournit justement sa
+	# mission (voir `_la_mission_choisie`), donc cette branche ne s'exécutait JAMAIS — les ennemis de la CARTE
+	# partaient au combat, avec leurs niveaux, pendant que les rangées n'avaient aucun chemin jusqu'au plateau. Le
+	# commentaire juste au-dessus annonçait pourtant le contraire depuis le premier jour : c'est le code qui avait
+	# tort, pas l'intention.
+	#
+	# ⚠️ Le niveau de la rangée voyage DANS LA FICHE : `_rencontre_choisie` engage la fiche PRÉPARÉE, déjà montée au
+	# niveau demandé (voir `_fiche_preparee`). Remplacer `ennemis` par `rencontre` suffit donc à faire gagner la
+	# rangée — la fiche, la quantité et la case peinte comprises.
+	if _une_carte_est_choisie():
 		var de_la_carte := _la_mission_de_la_carte()
 		if de_la_carte != null:
 			mission = de_la_carte.duplicate(true) as FicheMission
