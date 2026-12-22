@@ -188,6 +188,116 @@ static func part_du_coup_mesuree(serie: SpriteFrames, clip: StringName) -> float
 
 
 ## ==============================================================================
+## OÙ SE TIENT LE CORPS DANS SA FENÊTRE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE DÉCALAGE DU CORPS DANS SA FENÊTRE, en pixels d'image (22 déc. 2026, défaut signalé par l'auteur :
+## « petit problème avec le chevalier, le sprite en combat se retrouve beaucoup trop près de l'adversaire »).
+##
+## ⚠️⚠️ POURQUOI CE DÉCALAGE EXISTE, ET C'EST MESURÉ : une planche de combat FE est une fenêtre qui contient TOUT le
+## champ d'action de l'arme. Celle du chevalier à la lance fait 267 px de large pour un corps qui en fait 25 — donc
+## CENTRER L'IMAGE dans une vignette ne pose pas le PERSONNAGE au centre. Mesuré sur sa planche : son corps est à 44 px
+## du centre de sa fenêtre (et 65 px pour sa hache, dans l'autre sens, tandis que l'épée le met 27 px de l'autre côté),
+## soit 140 px à l'écran dans le duel (×3,2) : le chevalier partait donc collé à son adversaire.
+##
+## ⭐⭐ CE QU'ON MESURE, ET POURQUOI CE N'EST PAS LA BOÎTE DES PIXELS : le CORPS est la partie HAUTE de la figure, et une
+## arme tenue est fine — mesuré sur la planche du chevalier à la lance, ses 70 px de large ne font que 3 à 9 px de haut
+## là où son corps en fait 43. On garde donc les colonnes dont la plus haute suite de pixels opaques atteint la moitié de
+## la plus haute (voir `PART_DU_CORPS`). ⚠️ La simple BOÎTE des pixels opaques ne suffirait pas : elle contient la lame,
+## qui est large, et son centre tombe déjà à 8 px du centre du corps (mesuré).
+##
+## ⚠️⚠️ LA MESURE EST FAITE UNE FOIS PAR IMAGE DE REPOS, ET RETENUE : les images d'un même geste n'ont pas la même boîte
+## (l'arme balaie tout le cadre), et mesurer l'image en cours ferait GLISSER le personnage pendant qu'il frappe. La clé
+## du carnet est l'image elle-même — deux combattants qui jouent la même planche partagent donc la même mesure.
+##
+## Rend 0.0 pour tout ce qui n'est pas mesurable (une image sans pixel, une série sans image) : l'appelant ne bouge rien.
+static func decalage_du_corps(sprite: Node2D) -> float:
+	if sprite == null:
+		return 0.0
+	var image := _image_de_repos(sprite)
+	if image == null:
+		return 0.0
+	var cle := image.get_instance_id()
+	if _corps_connus.has(cle):
+		return _corps_connus[cle]
+	var mesure := _mesurer_le_corps(image)
+	_corps_connus[cle] = mesure
+	return mesure
+
+
+## L'IMAGE SUR LAQUELLE SE MESURE UN COMBATTANT : le PREMIER dessin de son repos (voir `nom_de`, qui trouve le repos
+## d'une série, et se rabat sur le premier clip quand elle n'en a pas — une planche sans pose d'attente garde alors la
+## première image de ce qu'elle a). ⚠️ Une image fixe se mesure elle-même : elle n'a qu'un dessin.
+static func _image_de_repos(sprite: Node2D) -> Texture2D:
+	if sprite is AnimatedSprite2D:
+		var animee := sprite as AnimatedSprite2D
+		if animee.sprite_frames == null:
+			return null
+		var clip := nom_de(animee.sprite_frames, REPOS)
+		if clip == &"":
+			return null
+		return animee.sprite_frames.get_frame_texture(clip, 0)
+	return image_courante(sprite)
+
+
+## ⭐⭐⭐⭐⭐ LA MESURE ELLE-MÊME (voir `decalage_du_corps`) : le centre de la silhouette, ramené au centre de la fenêtre.
+## POSITIF veut dire « le corps est à gauche du centre » — donc « décaler l'image vers la droite pour le recentrer »,
+## ce que fait l'appelant avec son ÉCHELLE (le décalage se donne en pixels d'image, comme la fenêtre).
+static func _mesurer_le_corps(image: Texture2D) -> float:
+	var img := image.get_image()
+	if img == null:
+		return 0.0
+	var fenetre := image.get_size().x
+	var boite := img.get_used_rect()
+	if boite.size.x <= 0 or boite.size.y <= 0:
+		return 0.0
+	# 1. LA PLUS HAUTE COLONNE de la figure : ce que le corps a de plus haut — une arme tenue ne l'atteint pas.
+	var hauteurs := PackedInt32Array()
+	hauteurs.resize(boite.size.x)
+	hauteurs.fill(0)
+	var plus_haute := 0
+	for x in range(boite.position.x, boite.end.x):
+		var suite := 0
+		var meilleure := 0
+		for y in range(boite.position.y, boite.end.y):
+			suite = suite + 1 if img.get_pixel(x, y).a > 0.5 else 0
+			meilleure = maxi(meilleure, suite)
+		hauteurs[x - boite.position.x] = meilleure
+		plus_haute = maxi(plus_haute, meilleure)
+	if plus_haute <= 0:
+		return 0.0
+	# 2. LA SILHOUETTE : les colonnes qui atteignent la moitié de cette hauteur, de la première à la dernière.
+	var seuil := int(ceil(float(plus_haute) * PART_DU_CORPS))
+	var premiere := -1
+	var derniere := -1
+	for i in range(hauteurs.size()):
+		if hauteurs[i] < seuil:
+			continue
+		premiere = i if premiere < 0 else premiere
+		derniere = i
+	if premiere < 0:
+		return 0.0
+	# ⚠️⚠️ LA BANDE SE COMPTE ENTIÈRE, PAS PAR SES INDICES (22 déc. 2026) : `(premiere + derniere) / 2` donne 62,5 pour
+	# une figure qui remplit une fenêtre de 126 px (les indices vont de 0 à 125), là où son centre est 63. Ce demi-pixel
+	# suffisait à décaler de 0,6 px l'image d'un essai qui remplit sa place — c'est-à-dire à faire bouger une vignette
+	# qui, elle, n'avait rien à bouger. La colonne `derniere` fait un pixel de large : elle compte donc pour un.
+	var centre_du_corps := float(boite.position.x) + float(premiere + derniere + 1) * 0.5
+	return fenetre * 0.5 - centre_du_corps
+
+
+## ⭐⭐⭐⭐ LA PART DE HAUTEUR QUI DÉFINIT LE CORPS (voir `_mesurer_le_corps`) : une colonne appartient au corps quand sa
+## plus haute suite de pixels atteint la MOITIÉ de la plus haute de la figure. C'est ce qui sépare le corps d'une arme
+## tenue — mesuré sur la planche du chevalier à la lance, la lance fait 3 à 9 px de haut sur ses 70 px de large, le corps
+## en fait 43. ⚠️ LA BAISSER RÉTRÉCIRAIT LA SILHOUETTE AUX SEULES JAMBES (le casque et les épaules sont plus étroits que
+## le tronc) ; la monter laisserait entrer la lame.
+const PART_DU_CORPS: float = 0.5
+
+## LE CARNET DES MESURES, par image (voir `decalage_du_corps`) : une planche n'est mesurée qu'UNE fois par partie, et
+## deux combattants qui jouent la même planche partagent la mesure.
+static var _corps_connus: Dictionary = {}
+
+
+## ==============================================================================
 ## LE CHOIX DU CLIP
 ## ==============================================================================
 

@@ -127,7 +127,24 @@ func evenements_du_declencheur(declencheur: int) -> Array[String]:
 @export var unites: Array[Dictionary] = []
 
 ## LES GROUPES D'EN FACE, même forme, même clé `positions`.
+## ⭐⭐⭐ ET LA COULEUR D'UNE UNITÉ SE LIT PAR LA PORTE `palette_de_l_entree`, jamais à la main : une entrée peut la porter
+## elle-même (clé `palette`, c'est ce qu'écrit une carte — voir `CarteStrategique`), et une entrée plus ancienne ne la
+## porte que sur sa fiche. Les deux formes vivent, et la porte les connaît toutes les deux.
 @export var ennemis: Array[Dictionary] = []
+
+
+## ⭐⭐⭐⭐⭐ LA COULEUR D'UNE UNITÉ DE MISSION (22 déc. 2026). Elle se lit dans cet ordre : la CLÉ de l'entrée quand elle
+## est là, puis la FICHE — parce qu'une unité née d'une carte arrive DÉJÀ COLORÉE (`UniteStrategique.unite()` applique la
+## palette de son placement sur la copie qu'elle rend), tandis qu'une entrée écrite à la main dans un `.tres` de mission
+## peut la déclarer elle-même.
+##
+## ⚠️ AUCUNE (0) VEUT BIEN DIRE « RIEN À DIRE » : l'unité garde alors la couleur de son modèle, exactement comme une
+## créature sans palette. C'est la même échelle que `FicheEntite.palette` et `UniteStrategique.palette`.
+static func palette_de_l_entree(entree: Dictionary) -> int:
+	if entree.has("palette"):
+		return int(entree.get("palette", 0))
+	var fiche: FicheEntite = entree.get("fiche")
+	return fiche.palette if fiche != null else 0
 
 @export_group("L'objectif")
 ## ⭐ CE QU'IL FAUT FAIRE POUR GAGNER. ⚠️ AUJOURD'HUI LE MOTEUR N'EN SAIT JUGER QU'UN SEUL — balayer l'adversaire,

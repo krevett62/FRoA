@@ -45,15 +45,37 @@ func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(obtenu)])
 
 
-## UNE ARME D'ESSAI : sa catégorie, ce contre quoi elle est efficace, ce contre quoi elle est faible.
+## UNE ARME D'ESSAI : sa catégorie, ce contre quoi elle est favorisée, ce contre quoi elle est défavorisée.
 ## ⚠️ Tout est construit ici, rien n'est emprunté au catalogue.
+##
+## ⚠️⚠️ LA FORME A CHANGÉ LE 22 DÉC. 2026, ET C'EST L'AUTEUR QUI L'A DEMANDÉE : les deux tableaux de mots
+## (`srpg_effective_vs` / `srpg_weak_vs`) disaient QUI est favori, et leur VALEUR restait à écrire dans le code. Ils sont
+## remplacés par des ENTRÉES (`EffetConditionnel`), qui portent la condition ET les effets. L'essai garde ses deux mots
+## d'entrée (efficace / faible) et les traduit, parce que c'est ce que l'essai éprouve : la LECTURE, pas la valeur.
 func _un_objet(categorie: String, efficaces: Array[String], faibles: Array[String]) -> FicheItem:
 	var arme := FicheItem.new()
 	arme.nom = "Arme d'essai"
 	arme.srpg_categorie = categorie
-	arme.srpg_effective_vs = efficaces
-	arme.srpg_weak_vs = faibles
+	arme.effets_conditionnels = _les_entrees(efficaces, faibles)
 	return arme
+
+
+## LES DEUX ENTRÉES DE L'ANCIENNE PAIRE (fort / faible), montées ici. ⚠️ Elles ne portent AUCUN effet : ce fichier
+## n'éprouve pas la valeur de l'avantage (voir la note en tête), et une entrée peut très bien ne rien faire.
+func _les_entrees(efficaces: Array[String], faibles: Array[String]) -> Array[EffetConditionnel]:
+	var entrees: Array[EffetConditionnel] = []
+	if not efficaces.is_empty():
+		entrees.append(_une_entree(EffetConditionnel.Avantage.FORT, efficaces))
+	if not faibles.is_empty():
+		entrees.append(_une_entree(EffetConditionnel.Avantage.FAIBLE, faibles))
+	return entrees
+
+
+func _une_entree(avantage: EffetConditionnel.Avantage, mots: Array[String]) -> EffetConditionnel:
+	var entree := EffetConditionnel.new()
+	entree.avantage = avantage
+	entree.categories = mots
+	return entree
 
 
 ## UN POUVOIR D'ESSAI, monté comme l'arme ci-dessus : le triangle doit se lire pareil des deux côtés.
@@ -61,8 +83,7 @@ func _un_pouvoir(categorie: String, efficaces: Array[String], faibles: Array[Str
 	var pouvoir := FicheCapacite.new()
 	pouvoir.nom = "Pouvoir d'essai"
 	pouvoir.srpg_categorie = categorie
-	pouvoir.srpg_effective_vs = efficaces
-	pouvoir.srpg_weak_vs = faibles
+	pouvoir.effets_conditionnels = _les_entrees(efficaces, faibles)
 	return pouvoir
 
 
@@ -89,8 +110,7 @@ func test_un_objet_sans_categorie_n_entre_pas_dans_le_triangle() -> void:
 	_debut("Un objet neuf, et donc tout le catalogue d'aujourd'hui, reste en dehors du triangle")
 	var arme := FicheItem.new()
 	_egal(arme.srpg_categorie, "", "Une arme neuve n'a pas de catégorie")
-	_egal(arme.srpg_effective_vs.size(), 0, "…ni de liste d'efficacités")
-	_egal(arme.srpg_weak_vs.size(), 0, "…ni de liste de faiblesses")
+	_egal(arme.effets_conditionnels.size(), 0, "…ni d'effet conditionnel : elle n'entre donc dans RIEN")
 	_verifier(
 		not arme.est_efficace_contre("zzz-lance-essai"),
 		"⭐ Et elle n'est donc efficace contre RIEN — c'est ce qui protège tout le catalogue existant"
@@ -321,13 +341,24 @@ func test_le_vocabulaire_propose_est_le_meme_partout() -> void:
 		GameConstants.CATEGORIES_SRPG.size() >= 3,
 		"⭐ Le vocabulaire du triangle est là (%d mots)" % GameConstants.CATEGORIES_SRPG.size()
 	)
-	for fiche in [FicheItem.new(), FicheCapacite.new()]:
-		var nom := "L'objet" if fiche is FicheItem else "Le pouvoir"
-		for champ in ["srpg_categorie", "srpg_effective_vs", "srpg_weak_vs"]:
-			_egal(
-				_vocabulaire_propose(fiche, champ), GameConstants.CATEGORIES_SRPG,
-				"⭐⭐ %s propose exactement le vocabulaire du triangle sur « %s »" % [nom, champ]
-			)
+	# ⚠️⚠️ LA LISTE VIT MAINTENANT À TROIS ENDROITS, ET LEQUEL COMPTE : la CONSTANTE (`GameConstants.CATEGORIES_SRPG`),
+	# la CATÉGORIE PROPRE de chaque fiche (`srpg_categorie` — c'est elle qui choisit l'animation et qui dit au triangle
+	# ce que l'autre tient), et la CONDITION des entrées (`EffetConditionnel.categories`, la seule qui parle d'un
+	# adversaire). Depuis le 22 déc. 2026, les deux tableaux `srpg_effective_vs` / `srpg_weak_vs` n'existent plus : la
+	# valeur de l'avantage vit dans les effets portés par les entrées, et c'est l'auteur qui l'équilibre.
+	for fiche in [FicheItem.new(), FicheCapacite.new(), EffetConditionnel.new()]:
+		var nom := "L'entrée conditionnelle"
+		var champ := "categories"
+		if fiche is FicheItem:
+			nom = "L'objet"
+			champ = "srpg_categorie"
+		elif fiche is FicheCapacite:
+			nom = "Le pouvoir"
+			champ = "srpg_categorie"
+		_egal(
+			_vocabulaire_propose(fiche, champ), GameConstants.CATEGORIES_SRPG,
+			"⭐⭐ %s propose exactement le vocabulaire du triangle sur « %s »" % [nom, champ]
+		)
 	_fin("Le vocabulaire proposé par l'éditeur")
 
 

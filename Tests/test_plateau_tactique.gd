@@ -515,6 +515,121 @@ func test_on_traverse_un_allie_sans_s_y_arreter() -> void:
 
 
 ## ==============================================================================
+## 8 bis. UN CORPS GISANT NE FERME PLUS LE PASSAGE
+## ==============================================================================
+
+## ⭐⭐⭐⭐ DEMANDE DE L'AUTEUR (22 déc. 2026) : « peux tu vérifier qu'un ennemi grisé ne bloque pas le passage d'une autre
+## unité dans les modes tactique et strategique ? Sinon on devra trouver une solution (cela pourrait bloquer un passage
+## étroit), faire disparaître un ennemi mort n'est pas trop gênant, mais un allié mort qui disparaît pour "faire de la
+## place", on ne pourrait plus le ressuciter en combat… »
+##
+## ⚠️⚠️ L'ESSAI EST UN COULOIR D'UNE SEULE CASE, PARCE QUE C'EST LE CAS QU'IL DÉCRIT : une grille 5×3 dont la ligne du
+## milieu est murée sauf en (2,1) — tout passage d'un côté à l'autre emprunte donc cette case. C'est exactement ce que la
+## règle 1 (« on traverse un allié, pas un ennemi ») FERMAIT, et c'est mesuré : un corps ennemi y laissait 5 cases
+## atteignables au lieu de 10, et `chemin_vers` rendait un chemin VIDE.
+##
+## ⭐⭐ LA RÈGLE ÉPROUVÉE ICI : ON FRANCHIT UN GISANT, ON NE S'Y ARRÊTE PAS — quel que soit son camp. ⚠️ Et RIEN NE
+## DISPARAÎT : le corps reste posé, avec son camp, donc visable — c'est la contrainte que l'auteur a mise en une phrase,
+## et elle est aussi importante que la règle elle-même.
+func test_un_gisant_ne_ferme_plus_le_passage() -> void:
+	_debut("Un mort ne ferme plus un couloir, et rien ne quitte le plateau")
+
+	var plateau := PlateauTactique.new(5, 3)
+	for x in [0, 1, 3, 4]:
+		plateau.obstacles[Vector2i(x, 1)] = true
+	var moi := "le-meneur"
+	var corps := "le-corps"
+	var depart := Vector2i(2, 0)
+	var couloir := Vector2i(2, 1)
+	var derriere := Vector2i(2, 2)
+	plateau.poser(moi, depart, 0)
+	plateau.poser(corps, couloir, 1)
+
+	# ⚠️ LE TÉMOIN D'ABORD, ET IL EST INDISPENSABLE : debout, un ennemi ferme bel et bien le couloir. Sans ce constat,
+	# l'essai ne dirait pas que quelque chose a changé.
+	_verifier(
+		plateau.chemin_vers(depart, derriere, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], moi).is_empty(),
+		"Debout, l'ennemi ferme le couloir (le témoin de ce qui change)"
+	)
+	_verifier(not plateau.est_gisant(corps), "Un corps fraîchement posé n'est pas gisant : le silence vaut « debout »")
+
+	# ⭐ IL TOMBE.
+	plateau.laisser_le_corps(corps)
+	_verifier(plateau.est_gisant(corps), "Une fois couché, le corps est gisant")
+	_verifier(plateau.est_gisant_sur(couloir), "…et le plateau sait que c'est SA case qui le porte")
+
+	# ⚠️⚠️ RIEN N'A DISPARU — la contrainte de l'auteur, et elle se vérifie en quatre lectures.
+	_verifier(plateau.est_posee(corps), "⚠️ Le corps n'a pas quitté le plateau")
+	_verifier(plateau.est_occupee(couloir), "⚠️ Sa case reste occupée")
+	_verifier(plateau.unite_sur(couloir) == corps, "…et c'est bien LUI qu'on trouve dessus, donc il reste visable")
+	_egal(plateau.camp_sur(couloir), 1, "…avec son camp, donc une résurrection sait à qui elle a affaire")
+	_verifier(not plateau.est_libre_pour(couloir, Vector2i.ONE, moi), "⚠️ Mais on ne s'ARRÊTE pas sur un mort")
+
+	# ⭐ LE COULOIR SE ROUVRE, POUR LE CAMP D'EN FACE : c'est la demande, mot pour mot.
+	var atteintes := plateau.cases_accessibles(depart, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], moi)
+	_verifier(atteintes.has(derriere), "L'autre côté du couloir est de nouveau atteignable")
+	_verifier(not atteintes.has(couloir), "…et la case du mort n'est jamais une arrivée possible")
+	var chemin := plateau.chemin_vers(depart, derriere, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], moi)
+	_verifier(chemin.has(couloir), "Le chemin passe PAR la case du mort, sans s'y arrêter")
+
+	# ⭐⭐⭐ ET ELLE SE REFERME QUAND IL SE RELÈVE : un vivant tient sa case, quel que soit son camp.
+	plateau.reprendre_le_corps(corps)
+	_verifier(not plateau.est_gisant(corps), "Relevé, il n'est plus gisant")
+	_verifier(
+		plateau.chemin_vers(depart, derriere, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], moi).is_empty(),
+		"…et sa case referme le couloir : un ENNEMI vivant se contourne"
+	)
+
+	# ⚠️ ET LE GISANT ALLIÉ SE FRANCHIT AUSSI : la règle vaut pour les deux camps, même si celle de l'allié existait déjà.
+	plateau.retirer(corps)
+	plateau.poser(corps, couloir, 0)
+	plateau.laisser_le_corps(corps)
+	_verifier(
+		plateau.cases_accessibles(depart, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], moi).has(derriere),
+		"Un gisant de son propre camp se franchit aussi"
+	)
+
+	_fin("Un mort ne ferme plus un couloir, et rien ne quitte le plateau")
+
+
+## ⭐⭐⭐ UN GRAND CORPS PASSE SUR UN CADAVRE, LUI AUSSI (22 déc. 2026, même demande).
+##
+## ⚠️ LA RÈGLE 2 DE CE PLATEAU (« un corps de plusieurs cases ne se superpose à rien ») PARLE DES VIVANTS QUI TIENNENT
+## LEUR CASE : elle ne dit rien d'un mort, qui ne tient plus rien. Accorder aux créatures d'une case ce qu'on refuse aux
+## grandes serait une incohérence gratuite — et c'est justement dans un passage étroit qu'un 2×2 a le plus besoin de
+## passer.
+##
+## ⚠️ LA GÉOMÉTRIE EST CHOISIE POUR QUE LE PASSAGE SOIT OBLIGÉ : la grille 4×5 est murée en (0,2) et (3,2), donc le
+## 2×2 de la colonne 1 ne peut descendre QUE par une empreinte qui recouvre (1,2) — la case du mort.
+func test_un_grand_corps_traverse_un_gisant() -> void:
+	_debut("Un corps de 2×2 traverse lui aussi un gisant")
+
+	var plateau := PlateauTactique.new(4, 5)
+	plateau.obstacles[Vector2i(0, 2)] = true
+	plateau.obstacles[Vector2i(3, 2)] = true
+	var gros := "la-grande"
+	var corps := "le-corps"
+	plateau.poser(gros, Vector2i(1, 0), 0, Vector2i(2, 2))
+	plateau.poser(corps, Vector2i(1, 2), 1)
+
+	_verifier(
+		plateau.chemin_vers(Vector2i(1, 0), Vector2i(1, 3), PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], gros).is_empty(),
+		"Debout, l'ennemi barre la descente au 2×2 (le témoin)"
+	)
+
+	plateau.laisser_le_corps(corps)
+	var chemin := plateau.chemin_vers(Vector2i(1, 0), Vector2i(1, 3), PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], gros)
+	_verifier(not chemin.is_empty(), "Couché, il laisse passer le grand corps")
+	_verifier(chemin.has(Vector2i(1, 2)), "…et le chemin recouvre bien la case du mort au passage")
+	_verifier(
+		not plateau.est_libre_pour(Vector2i(1, 2), Vector2i(2, 2), gros),
+		"⚠️ Mais un grand corps ne s'arrête pas sur lui non plus"
+	)
+
+	_fin("Un corps de 2×2 traverse lui aussi un gisant")
+
+
+## ==============================================================================
 ## 9. LES CORPS DE PLUSIEURS CASES (LES GABARITS)
 ## ==============================================================================
 

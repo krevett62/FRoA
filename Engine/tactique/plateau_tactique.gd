@@ -188,10 +188,13 @@ func poser(
 ) -> bool:
 	if unite == null or not est_dans_la_carte_du_corps(origine, taille):
 		return false
+	# ⚠️ « GISANT » NAÎT À FAUX, ET C'EST L'ÉCRAN QUI LE POSERA (voir `laisser_le_corps`) : rien n'arrive mort sur un
+	# plateau, et le silence vaut « debout », comme partout dans ce projet.
 	var corps := {
 		"origine": origine,
 		"taille": Vector2i(maxi(1, taille.x), maxi(1, taille.y)),
 		"camp": camp,
+		"gisant": false,
 	}
 	_corps[unite] = corps
 	for cellule in cellules_du_corps(origine, corps["taille"]):
@@ -214,6 +217,65 @@ func liberer(case_visee: Vector2i) -> void:
 	var unite: Variant = unite_sur(case_visee)
 	if unite != null:
 		retirer(unite)
+
+
+## ==============================================================================
+## LES MORTS : UN CORPS GISANT NE FERME PLUS LE PASSAGE
+## ==============================================================================
+
+## LES MORTS SONT DES GENS COMME LES AUTRES : ils occupent leurs cases, ils ne bloquent plus la route.
+##
+## ⭐⭐⭐⭐ POURQUOI CE BLOC EXISTE (22 déc. 2026, question de l'auteur : « peux tu vérifier qu'un ennemi grisé ne bloque
+## pas le passage d'une autre unité dans les modes tactique et strategique ? Sinon on devra trouver une solution (cela
+## pourrait bloquer un passage étroit), faire disparaître un ennemi mort n'est pas trop gênant, mais un allié mort qui
+## disparaît pour "faire de la place", on ne pourrait plus le ressuciter en combat… »).
+##
+## ⚠️⚠️ ON A MESURÉ AVANT DE TOUCHER À QUOI QUE CE SOIT, et sa crainte était fondée : dans un couloir d'UNE case (une
+## grille 5×3 murée sauf en (2,1)), un corps ENNEMI FERMAIT LE PASSAGE — 5 cases atteignables au lieu de 10, et
+## `chemin_vers` rendait un chemin VIDE. La raison est la règle 1 de ce fichier : on ne franchit que la case d'un
+## ALLIÉ. Un corps allié, lui, se franchissait déjà (10 cases), simplement sans qu'on puisse s'y arrêter.
+##
+## ⭐⭐ LA RÈGLE, DONC, ET ELLE VAUT POUR LES DEUX CAMPS : **ON FRANCHIT UN GISANT, ON NE S'Y ARRÊTE PAS.** C'est
+## exactement la règle de l'allié, étendue au camp d'en face — et elle est ici parce qu'elle ne parle que de CASES.
+##
+## ⚠️⚠️ POURQUOI ON N'A PAS « FAIT DISPARAÎTRE LE MORT », alors que l'auteur l'aurait toléré pour un ennemi : sa
+## contrainte tient en une phrase — un allié mort doit RESTER pour qu'on puisse le ressusciter en combat. Le corps
+## reste donc POSÉ, lisible et ciblable (`unite_sur`, `camp_sur`, `cellules_de`), il cesse simplement d'être un mur.
+## ⭐ Et l'ennemi non plus ne disparaît : rien à rattraper le jour où un pouvoir relèvera un adversaire
+## (`cible_les_morts`), et rien à expliquer au joueur qui voit un pion s'évaporer.
+##
+## ⚠️ LA CASE RESTE INTERDITE À L'ARRÊT (`est_libre_pour` dit toujours faux) : deux corps ne se superposent pas —
+## règle 2 —, et c'est aussi ce qui garde une résurrection POSABLE sur son cadavre.
+##
+## ⚠️ LE FRANCHISSEMENT VAUT AUSSI POUR UN GRAND CORPS, ET C'EST LE SEUL ENDROIT OÙ LA RÈGLE 2 S'INCLINE : elle parle
+## des VIVANTS qui tiennent leur case, pas des morts. Un 2×2 qui traverse un cadavre ne se superpose pas davantage
+## qu'un 1×1, et refuser aux grands ce qu'on accorde aux petits serait une incohérence gratuite.
+##
+## ⚠️ C'EST UN ÉTAT DU PLATEAU, PAS DE LA FICHE : le plateau ne saura jamais si une unité a des PV (`est_vivant` ne
+## vit pas ici). « Gisant » est un fait de CASES, comme l'origine, la taille et le camp — c'est l'écran qui le pose à
+## l'instant où il grise le pion (`CombatTactique._laisser_le_corps`, dans les modes TACTIQUE et STRATEGIQUE) et qui le
+## retire en le relevant.
+func laisser_le_corps(unite: Variant) -> void:
+	if _corps.has(unite):
+		_corps[unite]["gisant"] = true
+
+
+## LE MORT SE RELÈVE : sa case redevient, pour les AUTRES, ce qu'elle était avant sa chute. ⚠️ Sans cet appel, un
+## revenant resterait franchissable par ses adversaires — les deux vont donc ensemble, et l'écran qui relève un corps
+## (`CombatTactique._reprendre_le_corps`) appelle les deux.
+func reprendre_le_corps(unite: Variant) -> void:
+	if _corps.has(unite):
+		_corps[unite]["gisant"] = false
+
+
+## Cette unité est-elle GISANTE (tombée sur sa case, voir `laisser_le_corps`) ? Faux pour qui n'est pas posé.
+func est_gisant(unite: Variant) -> bool:
+	return _corps.has(unite) and bool(_corps[unite]["gisant"])
+
+
+## Un corps gisant se tient-il sur cette case ? — la question que le parcours se pose, case par case.
+func est_gisant_sur(case_visee: Vector2i) -> bool:
+	return est_gisant(unite_sur(case_visee))
 
 
 ## Cette unité est-elle posée sur le plateau ?
@@ -614,6 +676,14 @@ func _peut_occuper(
 			continue
 		if not pour_passage:
 			return false
+		# ⭐⭐⭐⭐ UN CORPS GISANT NE FERME PLUS LE PASSAGE, ET C'EST ICI QUE ÇA SE DÉCIDE (22 déc. 2026) : on le franchit
+		# — quel que soit son CAMP, et quelle que soit la TAILLE de celui qui passe (voir le bloc « LES MORTS » plus
+		# haut, et la mesure du couloir qui a motivé la règle). ⚠️ La vérification vient AVANT les deux refus qui
+		# suivent, sinon le cadavre d'un ennemi resterait un mur et celui d'un allié refermerait le passage aux grands.
+		# ⚠️ ET ELLE NE VAUT QUE POUR LE PASSAGE (`pour_passage`) : s'arrêter sur un mort reste impossible, c'est la
+		# ligne du dessus qui le dit.
+		if est_gisant_sur(cellule):
+			continue
 		if taille != Vector2i.ONE:
 			return false
 		if mon_camp == CAMP_AUCUN or camp_sur(cellule) != mon_camp:

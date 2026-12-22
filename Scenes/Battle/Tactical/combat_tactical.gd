@@ -1885,8 +1885,13 @@ func _rafraichir_les_etiquettes() -> void:
 ## liste d'ordre le grise depuis toujours.
 ##
 ## ⚠️ CONSÉQUENCE VOULUE, ET À DIRE : un corps OCCUPE ses cases — on ne marche pas sur un mort. C'est le prix de le
-## pouvoir viser, et l'auteur tranchera s'il préfère l'inverse (il suffirait de rendre ses cases libres au
-## déplacement sans le retirer de la grille).
+## pouvoir viser.
+##
+## ⚠️⚠️ LA SUITE DE CETTE PHRASE A ÉTÉ TRANCHÉE PAR L'AUTEUR LE 22 DÉC. 2026 (« peux tu vérifier qu'un ennemi grisé ne
+## bloque pas le passage d'une autre unité dans les modes tactique et strategique ? Sinon on devra trouver une solution
+## (cela pourrait bloquer un passage étroit), faire disparaître un ennemi mort n'est pas trop gênant, mais un allié mort
+## qui disparaît pour "faire de la place", on ne pourrait plus le ressuciter en combat… »). Le corps occupe toujours sa
+## case, mais il ne la FERME plus : voir `PlateauTactique.laisser_le_corps`, appelé ci-dessous.
 func _laisser_le_corps(combattant: FicheEntite) -> void:
 	if sprites.has(combattant):
 		var sprite: Node2D = sprites[combattant]
@@ -1894,6 +1899,18 @@ func _laisser_le_corps(combattant: FicheEntite) -> void:
 	# ⭐⭐ ET SON CLIP DE MORT, QUAND ELLE EN A UN (17 déc. 2026) : le corps reste sur sa case, grisé, et s'arrête sur
 	# la dernière image de son clip — un mort ne remonte jamais au repos (voir `_sur_animation_terminee`).
 	_animer(combattant, &"die")
+	# ⭐⭐⭐⭐ ET LE PLATEAU L'APPREND (22 déc. 2026, question de l'auteur : « peux tu vérifier qu'un ennemi grisé ne
+	# bloque pas le passage d'une autre unité dans les modes tactique et strategique ? Sinon on devra trouver une
+	# solution (cela pourrait bloquer un passage étroit) »).
+	# ⚠️⚠️ MESURÉ AVANT DE TOUCHER À QUOI QUE CE SOIT, et sa crainte était fondée : dans un couloir d'UNE case, un corps
+	# ENNEMI FERMAIT le passage (chemin vers l'autre côté VIDE, 5 cases atteignables au lieu de 10), parce que la règle
+	# 1 du plateau ne fait franchir que la case d'un ALLIÉ ; un corps allié, lui, se franchissait déjà.
+	# ⭐⭐ LA RÈGLE EST MAINTENANT LA MÊME POUR LES DEUX CAMPS, et elle est écrite là où elle se décide
+	# (`PlateauTactique.laisser_le_corps`) : ON FRANCHIT UN GISANT, ON NE S'Y ARRÊTE PAS.
+	# ⚠️ LE CORPS NE DISPARAÎT PAS — c'est la contrainte de l'auteur (« un allié mort qui disparaît pour "faire de la
+	# place", on ne pourrait plus le ressusciter en combat ») : il reste posé, lisible et visable par un pouvoir qui
+	# relève les morts. On lui retire son mur, pas sa place.
+	plateau.laisser_le_corps(combattant)
 	_rafraichir_les_etiquettes()
 
 
@@ -1910,6 +1927,11 @@ func _reprendre_le_corps(combattant: FicheEntite) -> void:
 	if sprites.has(combattant):
 		(sprites[combattant] as Node2D).modulate = Color.WHITE
 	_animer(combattant, AnimationsDeCreature.REPOS)
+	# ⭐⭐⭐ ET SON CORPS SE RELÈVE AUSSI SUR LE PLATEAU (22 déc. 2026) : un revenant reprend sa place de VIVANT, donc sa
+	# case redevient un obstacle pour les autres — sinon un héros relevé resterait traversable par ses adversaires
+	# jusqu'à la fin du combat, ce que rien ne raconterait au joueur. Les deux moitiés de « gisant » vont ensemble, et
+	# c'est ici qu'on les tient : `_laisser_le_corps` le couche, celui-ci le relève.
+	plateau.reprendre_le_corps(combattant)
 	_rafraichir_les_etiquettes()
 
 
@@ -4618,7 +4640,25 @@ func _deplacer_l_image(combattant: FicheEntite) -> void:
 	# la donne, et la règle choisit alors `walk_haut`, `walk_bas` ou `walk_droite` — la gauche étant la droite
 	# retournée (voir `AnimationsDeCreature.orienter`). ⚠️ On ne recoupe PAS l'animation à chaque virage : un trajet en
 	# L garde sa démarche, ce qui est laid dans un jeu d'action et très bien sur une grille où l'on regarde la case.
-	_animer(combattant, &"walk", AnimationsDeCreature.direction_du_pas(dernier_chemin[0], dernier_chemin[1]))
+	var premier := AnimationsDeCreature.direction_du_pas(dernier_chemin[0], dernier_chemin[1])
+	_animer(combattant, &"walk", premier)
+	# ⭐⭐⭐⭐⭐ MAIS LE REGARD, LUI, SUIT LE DERNIER PAS (22 déc. 2026, demande de l'auteur : « pour la marche sur la map,
+	# il est possible d'afficher le idle dans l'orientation du dernier pas réalisé ou du dernier adversaire attaqué ? pour
+	# le moment j'ai l'impression qu'il garde le premier pas comme orientation »).
+	#
+	# ⚠️⚠️ LA DÉMARCHE ET LE REGARD SONT DEUX CHOSES, ET C'EST VOULU : le clip joué pendant le trajet reste celui du
+	# premier pas (le carnet du plateau ne se recoupe pas à chaque virage, voir juste au-dessus), tandis que le carnet
+	# garde le DERNIER — c'est lui que le retour au repos relit (voir `_animer`, et `_on_mouvement_termine` qui repose la
+	# créature sans redire de sens). Sans cette ligne, un trajet en L se terminait sur le profil du PREMIER pas : le
+	# personnage regardait d'où il venait.
+	#
+	# ⚠️ `AUCUNE` N'ENTRE JAMAIS DANS LE CARNET (il dit « je ne dis rien du regard », il ne l'efface pas) : un dernier pas
+	# sur place laisserait donc la valeur du premier pas, et non une direction inventée.
+	var dernier := AnimationsDeCreature.direction_du_pas(
+		dernier_chemin[dernier_chemin.size() - 2], dernier_chemin[dernier_chemin.size() - 1]
+	)
+	if dernier != AnimationsDeCreature.Direction.AUCUNE:
+		directions_animees[combattant] = dernier
 	var tween := create_tween()
 	for i in range(1, dernier_chemin.size()):
 		var etape: Vector2i = dernier_chemin[i]

@@ -2081,6 +2081,96 @@ func test_l_image_contourne_les_murs() -> void:
 
 
 ## ==============================================================================
+## 9 bis. LE REGARD DU REPOS SUIT LE DERNIER PAS
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE REGARD SUIT LE DERNIER PAS, PAS LE PREMIER (22 déc. 2026, demande de l'auteur : « pour la marche sur la
+## map, il est possible d'afficher le idle dans l'orientation du dernier pas réalisé ou du dernier adversaire attaqué ?
+## pour le moment j'ai l'impression qu'il garde le premier pas comme orientation »).
+##
+## ⚠️⚠️ LA DÉMARCHE ET LE REGARD SONT DEUX CHOSES, ET C'EST VOULU (voir `_deplacer_l_image`) : le CLIP joué pendant le
+## trajet reste celui du premier pas — on ne recoupe pas l'animation à chaque virage — tandis que le CARNET du plateau
+## retient le DERNIER, et c'est lui que le retour au repos relit. Les deux sont donc vérifiés ici.
+##
+## ⚠️ L'ESSAI REFUSE UN TRAJET DROIT, et le dit s'il n'en trouve pas d'autre : c'est un trajet qui TOURNE qui montre la
+## différence entre les deux regards. Un trajet droit rendrait les deux identiques et ne prouverait rien.
+func test_le_regard_du_repos_suit_le_dernier_pas() -> void:
+	var nom := "Le repos regarde où le dernier pas a mené, et non d'où il vient"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	# ⭐ UNE PLANCHE QUI CONNAÎT SES TROIS MARCHES ET SES TROIS REPOS ORIENTÉS : sans eux, il n'y a aucun regard à
+	# regarder, et l'essai ne pourrait rien dire du défaut signalé.
+	# ⚠️⚠️ C'EST LA SÉRIE TACTIQUE QU'IL FAUT DONNER, ET PAS `animations` : le plateau lit `animations_tactiques` (sa
+	# porte est `AnimationsDeCreature.serie_de(fiche, true)`, et les deux séries ne se remplacent jamais). Sans cela le
+	# pion resterait une image FIXE, et l'essai ne pourrait rien regarder du tout.
+	heros.animations_tactiques = _une_serie_de_gestes([
+		&"idle", &"idle_down", &"idle_up", &"idle_right",
+		&"walk_down", &"walk_up", &"walk_right",
+	])
+	ecran._rafraichir_l_image_de(heros)
+	_verifier(
+		ecran.sprites[heros] is AnimatedSprite2D,
+		"⚠️ Le héros de l'essai joue une série d'images (sinon il n'y a rien à orienter)"
+	)
+
+	# ⚠️ ON CHERCHE UN TRAJET QUI TOURNE, en demandant son chemin au plateau SANS bouger personne : le premier candidat
+	# libre dont le premier pas et le dernier pas ne vont pas du même côté.
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var arrivee := Vector2i(-1, -1)
+	for essai in [Vector2i(2, 3), Vector2i(2, 2), Vector2i(-2, 3), Vector2i(3, -2), Vector2i(-3, 2),
+			Vector2i(3, 3), Vector2i(-3, -3)]:
+		var cible: Vector2i = depart + essai
+		if not ecran.plateau.est_libre_pour(cible, Vector2i(1, 1), heros):
+			continue
+		var trajet: Array[Vector2i] = ecran.plateau.chemin_vers(
+			depart, cible, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], heros
+		)
+		if trajet.size() < 2:
+			continue
+		if AnimationsDeCreature.direction_du_pas(trajet[0], trajet[1]) \
+				== AnimationsDeCreature.direction_du_pas(trajet[trajet.size() - 2], trajet[trajet.size() - 1]):
+			continue
+		arrivee = cible
+		break
+	_verifier(arrivee.x >= 0, "⚠️ Un trajet de l'essai TOURNE (sinon il ne prouverait rien du défaut signalé)")
+	if arrivee.x < 0:
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	ecran._deplacer(heros, arrivee)
+	var chemin: Array = ecran.dernier_chemin
+	var premier: int = AnimationsDeCreature.direction_du_pas(chemin[0], chemin[1])
+	var dernier: int = AnimationsDeCreature.direction_du_pas(chemin[chemin.size() - 2], chemin[chemin.size() - 1])
+	var sprite: AnimatedSprite2D = ecran.sprites[heros]
+	# ⚠️ ON DEMANDE LE CLIP ATTENDU À LA RÈGLE (`nom_de`), on ne recopie pas un nom : c'est elle qui sait quel dessin
+	# sert une direction, et l'essai ne peut donc pas se tromper avec elle.
+	_egal(
+		sprite.animation,
+		AnimationsDeCreature.nom_de(sprite.sprite_frames, &"walk", null, premier),
+		"⭐ Pendant le trajet, la marche joue le clip du PREMIER pas (la démarche ne se recoupe pas en route)"
+	)
+
+	# ⭐⭐⭐ LE MOMENT DU DÉFAUT : la fin du trajet (c'est le signal du tween qui l'appelle en jeu, voir
+	# `_deplacer_l_image`), et la créature retombe au repos SANS qu'on lui redise où elle regarde.
+	ecran._on_mouvement_termine()
+	_egal(
+		sprite.animation,
+		AnimationsDeCreature.nom_de(sprite.sprite_frames, AnimationsDeCreature.REPOS, null, dernier),
+		"⭐⭐⭐ …et au repos elle regarde où le DERNIER pas a mené"
+	)
+	_verifier(
+		sprite.animation != AnimationsDeCreature.nom_de(sprite.sprite_frames, AnimationsDeCreature.REPOS, null, premier),
+		"⭐⭐ …donc PAS d'où elle vient : c'est exactement le défaut signalé"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
 ## 11. LES ACTIONS DU TOUR SE PAIENT
 ## ==============================================================================
 
@@ -5364,6 +5454,57 @@ func test_un_cadavre_releve_reprend_son_image() -> void:
 	_verifier(tombe.est_vivant(), "Le camarade est relevé (%d PV)" % tombe.pv_actuels)
 	_egal(pion.modulate, Color.WHITE, "…et son pion a repris ses couleurs")
 	_verifier(ecran._vivants().has(tombe), "…et il compte de nouveau parmi les vivants du plateau")
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐⭐ UN PION GRISÉ NE FERME PLUS LE PASSAGE, ET RIEN NE QUITTE LA GRILLE (22 déc. 2026, question de l'auteur :
+## « peux tu vérifier qu'un ennemi grisé ne bloque pas le passage d'une autre unité dans les modes tactique et
+## strategique ? Sinon on devra trouver une solution (cela pourrait bloquer un passage étroit), faire disparaître un
+## ennemi mort n'est pas trop gênant, mais un allié mort qui disparaît pour "faire de la place", on ne pourrait plus le
+## ressuciter en combat… »).
+##
+## ⚠️⚠️ LA GÉOMÉTRIE EST ÉPROUVÉE CHEZ ELLE — `test_plateau_tactique.gd::test_un_gisant_ne_ferme_plus_le_passage`, un
+## couloir d'UNE case, plus son grand corps. ICI ON ÉPROUVE LE CÂBLAGE, ET C'EST LUI QUI POURRAIT MANQUER : la meilleure
+## règle du monde ne sert à rien si le geste de l'écran ne l'apprend pas au plateau. Les deux portes sont donc exercées,
+## sur les VRAIS combattants de la partie.
+##
+## ⚠️ ET LES DEUX MODES SONT COUVERTS PAR CETTE MÊME SCÈNE : TACTIQUE et STRATEGIQUE jouent `combat_tactical.tscn` (voir
+## `Tests/sonde_mission.gd`, qui monte une mission stratégique dans cette scène) — donc la même grille et les mêmes
+## portes, la correction vaut pour les deux.
+func test_un_pion_grise_ne_ferme_plus_le_passage_et_reste_sur_sa_case() -> void:
+	var nom := "Un pion grisé ne ferme plus le passage, et son corps reste sur sa case"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var tombe: FicheEntite = ecran.equipe[1]
+	_au_tour_de(ecran, heros)
+
+	var sa_case: Vector2i = ecran.plateau.origine_de(tombe)
+	_verifier(not ecran.plateau.est_gisant(tombe), "Posée vivante, une unité n'est pas gisante")
+
+	tombe.pv_actuels = 0
+	ecran._laisser_le_corps(tombe)
+
+	_verifier(ecran.plateau.est_gisant(tombe), "Le geste qui grise le pion apprend la mort au plateau")
+	_verifier(ecran.plateau.est_gisant_sur(sa_case), "…et c'est bien SA case qui porte désormais un gisant")
+	_verifier(ecran.plateau.est_posee(tombe), "⚠️ Le corps n'a PAS quitté la grille : rien ne disparaît")
+	_egal(ecran.plateau.origine_de(tombe), sa_case, "…et il n'a pas bougé d'une case")
+	_verifier(
+		ecran.plateau.unite_sur(sa_case) == tombe,
+		"…si bien qu'un pouvoir qui relève les morts le trouve encore (voir l'essai du cadavre visé)"
+	)
+	_verifier(not ecran.plateau.est_libre_pour(sa_case, Vector2i.ONE, heros), "⚠️ Mais on ne s'arrête pas sur un mort")
+
+	# ⭐ ET SON RELEVEMENT DÉFAIT TOUT : un revenant retient sa case, sinon il resterait franchissable par ses adversaires
+	# jusqu'à la fin du combat — sans que rien ne le raconte.
+	tombe.pv_actuels = 1
+	ecran._reprendre_le_corps(tombe)
+	_verifier(not ecran.plateau.est_gisant(tombe), "Relevé, le corps n'est plus gisant")
+	_verifier(ecran.plateau.est_posee(tombe), "…et il est toujours posé")
+	_egal(ecran.plateau.origine_de(tombe), sa_case, "…à la même case")
 
 	ecran.queue_free()
 	_fin(nom)

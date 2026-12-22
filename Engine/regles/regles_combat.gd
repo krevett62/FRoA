@@ -15,6 +15,13 @@ extends RefCounted
 ## variable `regles` (voir la fabrique `pour_systeme`, qui suit le système de la partie).
 
 
+## ⚠️⚠️ LA TABLE DES PEUPLES A VÉCU ICI, ET ELLE A ÉTÉ RETIRÉE LE 22 DÉC. 2026, LE JOUR MÊME OÙ ELLE A ÉTÉ ÉCRITE :
+## l'auteur a tranché — « je ne comprends pas le principe d'avoir ce BONUS_CONTRE_PEUBLES qui liste une constante de
+## bonus dans le code (ça pollue les milliers de constantes qu'on a déjà) ». La donnée vit maintenant sur les FICHES
+## (`EffetConditionnel`, porté par les objets et les capacités) et `BonusConditionnels.du_coup` la lit au moment du
+## coup. Un ESSAI n'a donc plus rien à injecter : il monte son propre objet, comme partout ailleurs dans ce projet.
+
+
 ## Nom lisible du système, pour un journal détaillé ou un écran de règles.
 func nom_du_systeme() -> String:
 	return "système inconnu"

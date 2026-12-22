@@ -151,16 +151,25 @@ static func arme_de(attaquant: FicheEntite) -> FicheItem:
 ##
 ## ⚠️⚠️ CES DEUX CHAMPS N'EXISTENT QUE POUR CE MODE (`FicheItem.bonus_toucher`, `FicheCapacite.bonus_toucher`) :
 ## partout ailleurs ils valent 0, et une arme ou un pouvoir d'aujourd'hui n'a donc rien à changer.
-static func bonus_de_toucher(attaquant: FicheEntite, capacite: FicheCapacite = null) -> int:
+##
+## ⭐⭐⭐⭐ ET DEPUIS LE 22 DÉC. 2026, LES EFFETS CONDITIONNELS S'Y AJOUTENT (voir `BonusConditionnels`) : c'est ce qui
+## fait vivre le TRIANGLE DES ARMES — une épée « forte contre les haches » porte une entrée qui donne son
+## `BONUS_TOUCHER` quand l'adversaire tient une hache. ⚠️ IL FAUT DONC LE DÉFENSEUR pour la lire, et il est FACULTATIF :
+## un appelant qui ne le connaît pas (la fiche de personnage, qui n'a personne en face) obtient la part inconditionnelle,
+## exactement comme avant — rien ne change pour lui, et aucun dé ne s'y tire (voir BonusConditionnels).
+static func bonus_de_toucher(attaquant: FicheEntite, capacite: FicheCapacite = null,
+		defenseur: FicheEntite = null) -> int:
 	# ⭐⭐⭐ UN POUVOIR PORTE SON PROPRE BONUS, PLUS CELUI DE L'OBJET TENU (21 déc. 2026, demande de l'auteur : « il
 	# nous faudra ces variables pour bonus_power, la précision côté magie, sur les items »). Le bâton aide le sort,
 	# et le sort garde sa propre précision : les deux s'additionnent, comme bonus_attaque et bonus_toucher le font
 	# déjà pour une épée. ⚠️ La FICHE, elle, ne peut montrer que la part de l'objet (voir puissance_magique) : le
 	# bonus d'un pouvoir dépend du pouvoir, qu'elle ne connaît pas.
+	var conditionnels := BonusConditionnels.du_coup(attaquant, defenseur, capacite) if defenseur != null else {}
 	if capacite != null:
-		return capacite.bonus_toucher + bonus_de_puissance(attaquant)
+		return capacite.bonus_toucher + bonus_de_puissance(attaquant) \
+			+ int(conditionnels.get("bonus_puissance", 0))
 	var arme := arme_de(attaquant)
-	return arme.bonus_toucher if arme != null else 0
+	return (arme.bonus_toucher if arme != null else 0) + int(conditionnels.get("bonus_toucher", 0))
 
 
 ## ⭐⭐⭐ LE BONUS DE PRÉCISION MAGIQUE DE L'OBJET TENU (21 déc. 2026, demande de l'auteur) : le pendant magique de
@@ -175,11 +184,17 @@ static func bonus_de_puissance(attaquant: FicheEntite) -> int:
 
 ## …et le même, pour le CRITIQUE. Voir FicheCapacite.bonus_critique : sur un pouvoir SANS DÉGÂT, ce bonus ne
 ## change rien au résultat (le pourcentage est calculé, mais le coup reste une simple touche).
-static func bonus_de_critique(attaquant: FicheEntite, capacite: FicheCapacite = null) -> int:
+##
+## ⚠️ MÊME RÈGLE QUE `bonus_de_toucher` : le DÉFENSEUR est facultatif, et il faut le donner pour que les effets
+## conditionnels comptent — c'est ce qui rend le triangle lisible des deux côtés (« +5 au toucher » ET « +3 % de
+## critique » contre le même adversaire).
+static func bonus_de_critique(attaquant: FicheEntite, capacite: FicheCapacite = null,
+		defenseur: FicheEntite = null) -> int:
+	var conditionnels := BonusConditionnels.du_coup(attaquant, defenseur, capacite) if defenseur != null else {}
 	if capacite != null:
-		return capacite.bonus_critique
+		return capacite.bonus_critique + int(conditionnels.get("bonus_critique", 0))
 	var arme := arme_de(attaquant)
-	return arme.bonus_critique if arme != null else 0
+	return (arme.bonus_critique if arme != null else 0) + int(conditionnels.get("bonus_critique", 0))
 
 
 ## ⭐⭐⭐ CETTE CAPACITÉ SE JUGE-T-ELLE SUR LES CARACTÉRISTIQUES PHYSIQUES ? (21 déc. 2026, demande de l'auteur :
@@ -253,10 +268,13 @@ func _issue_de_touche(_val: int, _facteur_du_coup: float, jet: int, params: Para
 		defenseur: FicheEntite = null, attaquant: FicheEntite = null,
 		capacite: FicheCapacite = null) -> Dictionary:
 	var physique := profil_physique(capacite)
-	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)) if physique \
-		else chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite))
-	var pourcentage_critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)) if physique \
-		else chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite))
+	# ⚠️ LE DÉFENSEUR PASSE AUX DEUX BONUS (22 déc. 2026) : sans lui, les effets conditionnels du triangle
+	# (« +5 au toucher contre une hache ») seraient invisibles au dé alors qu'ils s'affichent à l'écran. C'est la
+	# MÊME porte que `pourcentages_du_coup`, donc le dé et l'affichage ne peuvent pas diverger.
+	var toucher := chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite, defenseur)) if physique \
+		else chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite, defenseur))
+	var pourcentage_critique := chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite, defenseur)) if physique \
+		else chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite, defenseur))
 
 	# ⭐⭐⭐ UN POUVOIR SANS DÉGÂT NE CRITIQUE PAS (l'auteur : « pour un pouvoir portant seulement un effet/état sans
 	# dégât, le critique n'aura aucune influence ») : le pourcentage est calculé — l'écran peut l'afficher —, mais un
@@ -299,12 +317,14 @@ func pourcentages_du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 	# épée, et l'écran doit annoncer exactement ce que le dé va juger.
 	if not profil_physique(capacite):
 		return {
-			"toucher": chances_de_toucher_du_pouvoir(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
-			"critique": chances_de_critique_du_pouvoir(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
+			"toucher": chances_de_toucher_du_pouvoir(attaquant, defenseur,
+				bonus_de_toucher(attaquant, capacite, defenseur)),
+			"critique": chances_de_critique_du_pouvoir(attaquant, defenseur,
+				bonus_de_critique(attaquant, capacite, defenseur)),
 		}
 	return {
-		"toucher": chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite)),
-		"critique": chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite)),
+		"toucher": chances_de_toucher(attaquant, defenseur, bonus_de_toucher(attaquant, capacite, defenseur)),
+		"critique": chances_de_critique(attaquant, defenseur, bonus_de_critique(attaquant, capacite, defenseur)),
 	}
 
 

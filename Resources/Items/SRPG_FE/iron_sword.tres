@@ -1,17 +1,59 @@
 [gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://d2p2jg3ctts8f"]
 
+; L'ÉPÉE DE FER — LE TRIANGLE DES ARMES (22 déc. 2026, demande de l'auteur).
+; FORTE contre la HACHE : +5 au bonus de toucher, +1 à l'attaque.
+; FAIBLE contre la LANCE : -5 au bonus de toucher, -1 à l'attaque.
+; Les catégories visées sont les `srpg_categorie` des fiches d'objet adverses (voir EffetConditionnel) ;
+; les deux lignes `srpg_effective_vs` / `srpg_weak_vs` d'autrefois ont été remplacées par ces entrées.
+
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_7iw67"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_p05bj"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_conditionnel.gd" id="3_cond"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="4_effet"]
+
+[sub_resource type="Resource" id="EffetCapacite_toucher_fort"]
+script = ExtResource("4_effet")
+cible_stat = 60
+formule = "5"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetCapacite_attaque_fort"]
+script = ExtResource("4_effet")
+cible_stat = 25
+formule = "1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetConditionnel_fort"]
+script = ExtResource("3_cond")
+categories = Array[String](["hache"])
+effets = Array[ExtResource("4_effet")]([SubResource("EffetCapacite_toucher_fort"), SubResource("EffetCapacite_attaque_fort")])
+
+[sub_resource type="Resource" id="EffetCapacite_toucher_faible"]
+script = ExtResource("4_effet")
+cible_stat = 60
+formule = "-5"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetCapacite_attaque_faible"]
+script = ExtResource("4_effet")
+cible_stat = 25
+formule = "-1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetConditionnel_faible"]
+script = ExtResource("3_cond")
+avantage = 1
+categories = Array[String](["lance"])
+effets = Array[ExtResource("4_effet")]([SubResource("EffetCapacite_toucher_faible"), SubResource("EffetCapacite_attaque_faible")])
 
 [resource]
 script = ExtResource("2_p05bj")
-id = "iron_axe"
-nom = "Hache de fer"
-emplacement = 1
-classes_autorisees = Array[int]([81, 64, 83, 84, 86, 87, 88])
+id = "iron_sword"
+nom = "Epée de fer"
+emplacement = 3
+classes_autorisees = Array[int]([70, 76, 83, 84, 86, 87, 88, 67, 63])
 srpg_categorie = "épée"
-srpg_effective_vs = Array[String](["hache"])
-srpg_weak_vs = Array[String](["lance"])
+effets_conditionnels = Array[ExtResource("3_cond")]([SubResource("EffetConditionnel_fort"), SubResource("EffetConditionnel_faible")])
 bonus_attaque = 2
 bonus_toucher = 10
 bonus_critique = 1

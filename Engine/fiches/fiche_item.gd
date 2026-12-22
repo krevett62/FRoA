@@ -168,30 +168,38 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## influence sur le choix de l'animation. C'est le cas de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un
 ## pouce.
 @export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_categorie: String = ""
-## LES CATÉGORIES CONTRE LESQUELLES CETTE ARME EST EFFICACE — la même liste déroulante que ci-dessus.
+## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CETTE ARME (22 déc. 2026) : ce qu'elle gagne ou perd selon CE QU'ELLE AFFRONTE
+## — une catégorie du triangle, une race, une classe. Voir `EffetConditionnel`, qui porte la donnée et son explication.
 ##
-## ⚠️⚠️ LA LECTURE SE FAIT ICI, ET NULLE PART AILLEURS (voir `est_efficace_contre`) : la donnée dit QUI est favori, et
-## jamais de combien. C'est la règle qui décidera, plus tard, ce que l'avantage VAUT (« +1 dégât », « ×1,5 », « +15 % de
-## toucher »…) — ce qui laisse l'équilibrage à l'auteur, pas au catalogue.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_effective_vs: Array[String] = []
-## LES CATÉGORIES CONTRE LESQUELLES CETTE ARME EST FAIBLE — la réciproque de la liste ci-dessus : l'épée est faible
-## contre la hache, la hache contre la lance. Même écriture, même lecture (voir `est_faible_contre`).
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_weak_vs: Array[String] = []
+## ⚠️⚠️ ILS REMPLACENT `srpg_effective_vs` / `srpg_weak_vs`, ET C'EST UNE DÉCISION DE L'AUTEUR (22 déc. 2026 : « s'il
+## faut les modifier (changer de type ou de façon de les écrire) c'est le moment afin que ce que je viens de lister
+## puisse être atteignable »). La raison est simple et il l'a dite : ces deux tableaux disaient QUI est favori, et leur
+## VALEUR restait à écrire dans le code — « ça pollue les milliers de constantes qu'on a déjà ». Ici, la condition ET
+## l'effet vivent sur la fiche, et rien n'est en dur.
+##
+## ⚠️ UNE ARME NEUVE, ET DONC TOUT LE CATALOGUE D'AUJOURD'HUI, N'A AUCUNE ENTRÉE : elle n'entre ni dans le triangle ni
+## dans quoi que ce soit d'autre, et rien ne change pour elle. C'est la garantie qui protège mille fiches.
+@export var effets_conditionnels: Array[EffetConditionnel] = []
 
 
-## ⭐⭐⭐ CETTE ARME EST-ELLE EFFICACE CONTRE CETTE CATÉGORIE ? Le seul endroit qui lit `srpg_effective_vs`.
-##
-## ⚠️⚠️ LA COMPARAISON EST TOLÉRANTE SUR LA FORME, JAMAIS SUR LE SENS : elle ignore la casse et les espaces autour
-## (« Hache », « hache » et «  hache  » sont la même catégorie, puisqu'on tape dans une case d'inspecteur), mais elle ne
-## DEVINE rien — « hache de jet » n'est pas « hache ». ⚠️ Les accents, eux, comptent : « épée » n'est pas « epee ».
-## C'est le seul piège de ce vocabulaire libre, et il vaut mieux l'écrire que de le laisser surprendre.
+## ⭐⭐⭐ CETTE ARME EST-ELLE FAVORISÉE CONTRE CETTE CATÉGORIE ? L'ancienne porte, gardée telle quelle : même question,
+## même nom, mais la réponse se lit maintenant dans les entrées conditionnelles de l'arme.
 func est_efficace_contre(categorie: String) -> bool:
-	return _la_categorie_est_dans(srpg_effective_vs, categorie)
+	return l_avantage_contre(EffetConditionnel.Avantage.FORT, categorie)
 
 
-## ⭐⭐⭐ …ET FAIBLE CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
+## ⭐⭐⭐ …ET DÉFAVORISÉE CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
 func est_faible_contre(categorie: String) -> bool:
-	return _la_categorie_est_dans(srpg_weak_vs, categorie)
+	return l_avantage_contre(EffetConditionnel.Avantage.FAIBLE, categorie)
+
+
+## CETTE ARME PARLE-T-ELLE DE CETTE CATÉGORIE, DE CE CÔTÉ-LÀ ? Une seule lecture pour les deux portes ci-dessus, et
+## elle interroge les entrées (`EffetConditionnel.parle_de_cette_categorie`) — donc les mêmes mots, comparés pareil.
+func l_avantage_contre(avantage_voulu: EffetConditionnel.Avantage, categorie: String) -> bool:
+	for entree in effets_conditionnels:
+		if entree != null and entree.parle_de_cette_categorie(avantage_voulu, categorie):
+			return true
+	return false
 
 
 ## La comparaison d'un mot à une liste — écrite une seule fois pour les deux listes (voir `est_efficace_contre`).

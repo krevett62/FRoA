@@ -139,26 +139,33 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT LE POUVOIR EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse. C'est le cas
 ## de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un pouce.
 @export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_categorie: String = ""
-## LES CATÉGORIES CONTRE LESQUELLES CE POUVOIR EST EFFICACE — la même liste déroulante que ci-dessus.
-## ⚠️ La donnée dit QUI est favori, jamais de combien : la valeur de l'avantage appartient à la règle (voir
-## `FicheItem.srpg_effective_vs`, mot pour mot la même lecture).
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_effective_vs: Array[String] = []
-## LES CATÉGORIES CONTRE LESQUELLES CE POUVOIR EST FAIBLE — la réciproque de la liste ci-dessus. Même écriture, même
-## lecture (`est_faible_contre`).
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_weak_vs: Array[String] = []
-
-
-## ⭐⭐⭐ CE POUVOIR EST-IL EFFICACE CONTRE CETTE CATÉGORIE ? Le seul endroit qui lit `srpg_effective_vs`.
+## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CE POUVOIR (22 déc. 2026) : ce qu'il gagne ou perd selon CE QU'IL AFFRONTE —
+## une catégorie du triangle, une race, une classe. C'est le pendant exact de `FicheItem.effets_conditionnels`, et le
+## même objet de données (`EffetConditionnel`) : le triangle doit se lire pareil des deux côtés.
 ##
-## ⚠️⚠️ LA COMPARAISON EST TOLÉRANTE SUR LA FORME, JAMAIS SUR LE SENS : elle ignore la casse et les espaces autour, mais
-## elle ne DEVINE rien — « feu sacré » n'est pas « feu ». ⚠️ Les accents comptent (« épée » n'est pas « epee »).
+## ⚠️⚠️ ILS REMPLACENT `srpg_effective_vs` / `srpg_weak_vs` (décision de l'auteur, 22 déc. 2026) : ces tableaux
+## disaient QUI est favori, la VALEUR restait dans le code, et c'est ce qu'il a refusé.
+@export var effets_conditionnels: Array[EffetConditionnel] = []
+
+
+## ⭐⭐⭐ CE POUVOIR EST-IL FAVORISÉ CONTRE CETTE CATÉGORIE ? L'ancienne porte, gardée telle quelle : même question,
+## même nom, mais la réponse se lit maintenant dans les entrées conditionnelles du pouvoir.
 func est_efficace_contre(categorie: String) -> bool:
-	return _la_categorie_est_dans(srpg_effective_vs, categorie)
+	return l_avantage_contre(EffetConditionnel.Avantage.FORT, categorie)
 
 
-## ⭐⭐⭐ …ET FAIBLE CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
+## ⭐⭐⭐ …ET DÉFAVORISÉ CONTRE CELLE-CI ? Le pendant exact, lu par la même règle.
 func est_faible_contre(categorie: String) -> bool:
-	return _la_categorie_est_dans(srpg_weak_vs, categorie)
+	return l_avantage_contre(EffetConditionnel.Avantage.FAIBLE, categorie)
+
+
+## CETTE CATÉGORIE PARLE-T-ELLE DE CE POUVOIR, DE CE CÔTÉ-LÀ ? Une seule lecture pour les deux portes ci-dessus, et
+## elle interroge les entrées — donc les mêmes mots, comparés pareil que sur les objets.
+func l_avantage_contre(avantage_voulu: EffetConditionnel.Avantage, categorie: String) -> bool:
+	for entree in effets_conditionnels:
+		if entree != null and entree.parle_de_cette_categorie(avantage_voulu, categorie):
+			return true
+	return false
 
 
 ## La comparaison d'un mot à une liste — écrite une seule fois pour les deux listes (voir `est_efficace_contre`).

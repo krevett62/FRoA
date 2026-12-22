@@ -97,8 +97,25 @@ vec3 vers_rvb(vec3 tsv) {
 }
 
 void fragment() {
-	vec4 couleur = texture(TEXTURE, UV);
-	COLOR = couleur;
+	// ⚠️⚠️⚠️ ON PART DU `COLOR` D'ENTRÉE, JAMAIS DE LA TEXTURE SEULE (corrigé le 22 déc. 2026, défaut signalé par
+	// l'auteur : « depuis qu'on a décalé le défenseur pour qu'il soit synchro, j'ai l'impression que l'effet mort ne
+	// s'applique plus — le personnage n'est pas grisé à 0 pv »).
+	//
+	// ⭐⭐⭐ LA DOCUMENTATION DE GODOT LE DIT EN TOUTES LETTRES : « in the `fragment()` function, the input value `COLOR`
+	// is that same value multiplied by the color from the default `TEXTURE` » — autrement dit, `COLOR` ARRIVE ICI EN
+	// PORTANT DÉJÀ **la texture multipliée par le `modulate` du nœud**. La première version faisait
+	// `COLOR = texture(TEXTURE, UV);`, c'est-à-dire exactement ce que la doc donne comme recette pour « lire la texture
+	// EN IGNORANT le `COLOR` du sommet » : elle JETAIT donc le modulate.
+	//
+	// ⚠️⚠️ ET C'EST TOUT LE DÉFAUT : le deuil d'un mort (`HeroBattleCard.rappeler_la_teinte`, le pion du plateau) et
+	// l'éclat du héros actif passent tous par `modulate` — une créature COLORÉE (une palette, donc un `ShaderMaterial`)
+	// restait donc VIVE à 0 pv, alors que sa vignette, elle, était bien grise. Le défaut ne pouvait pas se voir sur une
+	// créature sans palette : elle n'a aucun matériau, et le modulate y marche comme avant.
+	//
+	// ⭐ LA TEINTE ET LA LUMINOSITÉ DU PIXEL SONT PRÉSERVÉES PAR UN MODULATE GRIS (il multiplie les trois canaux à la
+	// fois), donc la règle de recoloration ci-dessous continue de reconnaître la famille du tissu — et le pixel sort
+	// RECOLORÉ **ET** ASSOMBRI, ce qui est exactement ce qu'un mort doit montrer.
+	vec4 couleur = COLOR;
 	if (couleur.a > 0.0 && melange > 0.0) {
 		vec3 tsv = vers_tsv(couleur.rgb);
 		vec3 origine = vers_tsv(teinte_du_tissu);

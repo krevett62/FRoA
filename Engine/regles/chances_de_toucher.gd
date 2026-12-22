@@ -96,9 +96,16 @@ static func _pour_le_d100(regles: ReglesD100, attaquant: FicheEntite, defenseur:
 ##
 ## ⚠️ LES DEUX VALEURS VIENNENT DES PORTES DU SYSTÈME (`bonus_attaque`, `valeur_defense`), jamais d'un calcul refait
 ## ici : c'est ce qui fait qu'une arme, un don ou un état comptent dans l'info-bulle comme ils comptent au combat.
+##
+## ⭐⭐⭐ DEPUIS LE 22 DÉC. 2026, ELLE DEMANDE LES PORTES QUI CONNAISSENT LA CIBLE — `bonus_de_touche_contre` et
+## `valeur_defense_contre`, celles-là MÊMES qu'appelle `resoudre_attaque_contre`. Deux conséquences, et les deux sont
+## voulues : les bonus conditionnels de la personne visée (« viser un humain : +1 au toucher », voir
+## `GameConstants.BONUS_CONTRE_PEUBLES`) apparaissent dans l'aperçu comme ils apparaissent au dé, et le POUVOIR est
+## passé à `_bonus_de_touche` — un sort à jet d'attaque suit donc SA caractéristique et ses propres bonus dans
+## l'info-bulle aussi, alors qu'elle lisait `bonus_attaque`, qui ne connaît que l'arme tenue.
 static func _pour_le_d20(regles: ReglesD20, attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite) -> int:
-	var bonus := regles.bonus_attaque(attaquant)
-	var defense := regles.valeur_defense(defenseur)
-	var a_atteindre := 21 - (defense - bonus)
+	var bonus: int = regles.bonus_de_touche_contre(attaquant, defenseur, false, capacite)
+	var defense: int = regles.valeur_defense_contre(defenseur, attaquant, capacite)
+	var a_atteindre: int = 21 - (defense - bonus)
 	return clampi(int(round(100.0 * float(a_atteindre) / 20.0)), 0, 100)

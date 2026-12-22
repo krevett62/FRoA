@@ -87,6 +87,33 @@ func _image_de_taille(cote: int) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
+## ⚠️⚠️ UNE IMAGE À LA TAILLE DE RÉFÉRENCE (22 déc. 2026) : depuis que l'échelle d'un combattant se calcule sur une
+## FENÊTRE DE RÉFÉRENCE (`GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS`) et non plus sur la sienne, une image ne
+## remplit sa place QUE si elle a cette taille-là. Les essais de géométrie — « l'image se pose juste au-dessus des
+## barres » — ont donc besoin d'une image qui REMPLIT : avec un timbre-poste, ils mesureraient le vide et ne diraient
+## plus rien de la règle qu'ils protègent.
+func _image_de_reference(couleur: Color = Color(0.8, 0.3, 0.3, 1.0)) -> ImageTexture:
+	var taille: Vector2 = GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS
+	var image := Image.create_empty(int(taille.x), int(taille.y), false, Image.FORMAT_RGBA8)
+	image.fill(couleur)
+	return ImageTexture.create_from_image(image)
+
+
+## LA DEMI-HAUTEUR DE CE QUE MONTRE UNE IMAGE DE VIGNETTE (22 déc. 2026) : celle de sa texture, qu'elle soit fixe ou
+## animée, et 2 px par défaut quand il n'y a rien à mesurer (une vignette vide : l'essai ne doit pas se taire pour ça).
+func _demi_hauteur_de_l_image(image: Node2D) -> float:
+	var texture: Texture2D = null
+	if image is Sprite2D:
+		texture = (image as Sprite2D).texture
+	elif image is AnimatedSprite2D:
+		var anime := image as AnimatedSprite2D
+		if anime.sprite_frames != null:
+			texture = anime.sprite_frames.get_frame_texture(anime.animation, anime.frame)
+	if texture == null:
+		return 2.0
+	return texture.get_size().y * 0.5
+
+
 ## ==============================================================================
 ## L'ÉCRAN CLASSIQUE : sprite, puis portrait — et jamais la vue de dessus
 ## ==============================================================================
@@ -446,7 +473,10 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 
 	var heros := _creature("Chaz")
 	heros.icon = _image(Color.BLUE)
-	heros.sprite = _image(Color.RED)
+	# ⚠️⚠️ À LA TAILLE DE RÉFÉRENCE, ET PAS 4 x 4 : c'est la seule façon qu'une image REMPLISSE sa place depuis que
+	# l'échelle d'un combattant se calcule sur la fenêtre de référence (voir `_image_de_reference`). Avec un
+	# timbre-poste, cet essai mesurerait le vide laissé au-dessus des barres au lieu de la règle qu'il protège.
+	heros.sprite = _image_de_reference(Color.RED)
 	carte.actualiser(heros, 1, true)
 	# ⚠️ DEUX IMAGES, LE TEMPS QUE LE CONTENEUR DONNE LEUR TAILLE À LA VIGNETTE ET À SES BARRES : c'est d'elles que
 	# se déduit la place de l'image (voir HeroBattleCard._place_de_l_image).
@@ -461,10 +491,16 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 		return
 
 	# ⚠️⚠️ LA VÉRIFICATION QUI COMPTE : le BAS de l'image ne descend pas sur la barre — c'est le défaut de toujours,
-	# que l'auteur voyait « même avec les portraits ». Les images de l'essai font 4 x 4 pixels : leur demi-hauteur
-	# vaut donc 2 x l'échelle.
+	# que l'auteur voyait « même avec les portraits ».
+	#
+	# ⚠️⚠️ ET LA DEMI-HAUTEUR SE LIT SUR L'IMAGE, ELLE NE SE SUPPOSE PLUS (22 déc. 2026) : cet essai écrivait « les
+	# images de l'essai font 4 x 4 pixels : leur demi-hauteur vaut donc 2 x l'échelle ». C'était vrai tant que l'échelle
+	# d'un combattant se calculait sur SA fenêtre — n'importe quelle image remplissait alors sa place. Depuis que la
+	# règle est « une fenêtre de RÉFÉRENCE tient dans la place » (voir `GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS`),
+	# seule une image à cette taille-là la remplit : la hauteur se mesure donc au lieu de s'écrire.
 	var haut_des_barres := barre_pv.global_position.y - vignette.global_position.y
-	var bas_de_l_image := image.position.y + 2.0 * image.scale.y
+	var demi_hauteur := _demi_hauteur_de_l_image(image)
+	var bas_de_l_image := image.position.y + demi_hauteur * image.scale.y
 	_verifier(
 		bas_de_l_image <= haut_des_barres + 1.0,
 		"⭐ L'image s'arrête AU-DESSUS des barres (bas %.1f px, haut des barres à %.1f px)" % [
@@ -492,7 +528,7 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 	_verifier(etiquette_nom != null, "La vignette a sa ligne de nom")
 	if etiquette_nom != null:
 		var bas_du_nom := etiquette_nom.global_position.y + etiquette_nom.size.y - vignette.global_position.y
-		var haut_de_l_image := image.position.y - 2.0 * image.scale.y
+		var haut_de_l_image := image.position.y - demi_hauteur * image.scale.y
 		_verifier(
 			haut_de_l_image >= bas_du_nom - 1.0,
 			"⭐⭐ Le nom reste AU-DESSUS de l'image (haut de l'image %.1f px, bas du nom %.1f px)" % [

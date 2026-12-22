@@ -158,6 +158,13 @@ var _distances: Array[OptionButton] = []
 var _niveaux_joueur: Array[SpinBox] = []
 var _niveaux_monstre: Array[SpinBox] = []
 var _message: Label
+## ⭐⭐⭐⭐⭐ LA COULEUR QUE LA CARTE DONNE À CHAQUE RANGÉE (22 déc. 2026, l'auteur : « quand je charge la mission dans
+## l'arène les ennemis sont de couleur origine »). ⚠️⚠️ L'arène remplit ses emplacements PAR CHEMIN DE MODÈLE
+## (`_preter_la_carte`), donc la palette portée par l'unité de la carte se perdait en route — c'était le seul endroit où
+## ça arrivait. On la retient donc ici, AVEC le chemin qui l'a portée, et `_fiche_preparee` l'écrit sur la copie que
+## l'essai engagera. ⚠️ Le chemin est gardé pour que la couleur ne suive pas quelqu'un d'autre le jour où l'auteur
+## remplace le combattant de cette rangée.
+var _palette_des_rangees: Dictionary = {}
 var _tables: Array[TableDonjon] = []
 ## ⭐ LES MODÈLES PRÉPARÉS, par emplacement (« j0 »…« j5 » pour l'équipe, « m0 »…« m4 » pour les
 ## monstres) : la COPIE d'une fiche que l'ATELIER règle — équipement, sac, capacités, dissimulation —
@@ -491,6 +498,14 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	# combattant préparé arrivait avec les PV écrits dans le .tres — mesuré : quatre points manquants, à tous les
 	# niveaux, et davantage dès que la Constitution montait.
 	fiche.arriver_plein()
+	# ⭐⭐⭐⭐⭐ LA COULEUR QUE LA CARTE DONNE À CETTE RANGÉE (22 déc. 2026 — voir `_preter_la_carte` et
+	# `_palette_des_rangees`) : on l'écrit sur la COPIE, et SEULEMENT si la rangée porte encore le modèle que la carte lui
+	# a donné. Dès que l'auteur choisit quelqu'un d'autre, la couleur de la carte n'a plus rien à dire et c'est celle du
+	# nouveau modèle qui compte — c'est la même prudence que `meme_fiche` pour le chemin.
+	var donnee_par_la_carte: Dictionary = _palette_des_rangees.get(cle, {})
+	if int(donnee_par_la_carte.get("palette", 0)) > 0 \
+			and str(donnee_par_la_carte.get("chemin", "")) == chemin:
+		fiche.palette = int(donnee_par_la_carte["palette"])
 	_prepares[cle] = { "fiche": fiche, "chemin": chemin, "niveau": niveau }
 	return fiche
 
@@ -1613,8 +1628,22 @@ func _preter_la_carte() -> void:
 			var fiche_de_la_carte: FicheEntite = mission.ennemis[i].get("fiche")
 			if fiche_de_la_carte != null:
 				_niveaux_monstre[i].value = maxi(1, fiche_de_la_carte.level)
+		# ⭐⭐⭐⭐⭐ ET LA COULEUR DE LA CARTE ARRIVE DANS LA RANGÉE (22 déc. 2026, même règle que le niveau juste
+		# au-dessus) : elle vit sur l'unité de la carte (`UniteStrategique.palette`), et l'arène ne recopiait que le CHEMIN
+		# de son modèle — la couleur se perdait donc là, et nulle part ailleurs. Voir `_fiche_preparee`, qui l'écrit sur
+		# la COPIE que l'essai engagera.
+		_palette_des_rangees[_cle_de_la_ligne(_choix_monstre[i])] = {
+			"chemin": str(mission.ennemis[i].get("chemin", "")),
+			"palette": FicheMission.palette_de_l_entree(mission.ennemis[i]),
+		}
 	for i in range(mini(_choix_joueur.size(), mission.unites.size())):
 		_choisir_chemin(_choix_joueur[i], str(mission.unites[i].get("chemin", "")))
+		# ⭐⭐⭐⭐⭐ LA COULEUR AUSSI, DU CÔTÉ DU JOUEUR (22 déc. 2026) : une carte peut prêter une troupe colorée, et la
+		# règle est exactement la même que pour les monstres (voir plus haut et `_fiche_preparee`).
+		_palette_des_rangees[_cle_de_la_ligne(_choix_joueur[i])] = {
+			"chemin": str(mission.unites[i].get("chemin", "")),
+			"palette": FicheMission.palette_de_l_entree(mission.unites[i]),
+		}
 
 
 ## ==============================================================================

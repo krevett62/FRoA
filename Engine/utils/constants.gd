@@ -32,6 +32,16 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## appuyée que celle de la main forte.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
+## ⚠️⚠️ LA TABLE « BONUS_CONTRE_PEUBLES » A VÉCU ICI, ET ELLE A ÉTÉ RETIRÉE LE 22 DÉC. 2026 (le jour même où elle a
+## été écrite) : l'auteur a dit non — « je t'avoue que je ne comprends pas le principe d'avoir ce BONUS_CONTRE_PEUBLES
+## qui liste une constante de bonus dans le code (ça pollue les milliers de constantes qu'on a déjà) ». Il avait raison
+## sur le fond : la DONNÉE n'a rien à faire dans le code, et la VALEUR d'un avantage n'a rien à faire dans une règle.
+##
+## ⭐⭐⭐ ELLE VIT MAINTENANT SUR LES FICHES, là où elle sert : `EffetConditionnel`, une entrée par (condition + effets),
+## portée par `FicheItem.effets_conditionnels` et `FicheCapacite.effets_conditionnels`, et lue une seule fois par coup
+## par `BonusConditionnels`. Le vocabulaire n'a pas bougé — race, classe, catégorie SRPG — et « fort / faible » est
+## devenu un champ de l'entrée au lieu de deux tableaux.
+
 ## ⭐⭐⭐⭐⭐ LE VOCABULAIRE DU TRIANGLE DES ARMES (SRPG) — ET IL EST FAIT DE CHAÎNES (22 déc. 2026, question de l'auteur :
 ## « tu penses que je ferais mieux de faire un enum pour les propriétés des armes SRPG (le triangle). Quitte à l'élargir
 ## plutôt que des strings ? »).
@@ -104,6 +114,28 @@ const TEINTE_DU_TISSU_D_ORIGINE := Color(0.28, 0.4, 0.72)
 ## donc sans teinte) restent dehors. L'ÉLARGIR ferait rougir la peau ; LA RÉTRÉCIR laisserait les nuances pâles en bleu.
 const LARGEUR_DE_LA_TEINTE_DU_TISSU: float = 0.12
 
+## ⭐⭐⭐⭐⭐ LA FENÊTRE DE RÉFÉRENCE DES COMBATTANTS (22 déc. 2026, décision de l'auteur : « je pense qu'on doit partir sur
+## 2. car les prochaines classes auront ce problème et ensuite mettre à l'échelle de notre affichage d'animation pour que
+## les tailles soient cohérentes pour toutes les unités »).
+##
+## ⚠️⚠️ POURQUOI ELLE EXISTE : la fenêtre qu'une planche de combat porte n'est pas la taille du personnage, c'est TOUT SON
+## CHAMP D'ACTION — le javelot du chevalier fait 267 px de large pour un corps d'environ 70. Mise à l'échelle pour tenir
+## ENTIÈRE dans sa place, la classe se retrouvait donc dessinée deux fois plus petite que le Warrior (mesuré : 42 px de
+## figure chez le chevalier contre 49 chez le Warrior, dans un cadre 2,1 fois plus large).
+##
+## ⭐⭐⭐⭐⭐ CE N'EST DONC PLUS LA FENÊTRE DE LA CLASSE QU'ON FAIT TENIR, MAIS TOUJOURS CELLE-CI : toutes les classes sont
+## dessinées à la MÊME échelle de dessin, et celle dont l'écran a été réglé (le Warrior) ne bouge pas d'un pixel.
+##
+## ⚠️⚠️ ET C'EST VOULU : une monture (un cheval, une wyverne) EST plus grande dans son dessin, elle restera donc plus
+## grande à l'écran. Ce qui devient cohérent, c'est le RATIO de chaque unité, pas sa taille — ses mots.
+##
+## ⚠️ LA CONTREPARTIE EST LE DÉBORDEMENT : une arme longue sort de sa vignette au lieu de rapetisser son porteur, comme
+## le faisaient déjà le grossissement du duel (`ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`) et son décalage vers le centre.
+##
+## ⚠️ ELLE NE SE CHANGE QUE POUR GROSSIR OU RAPETISSER **TOUTES** LES CLASSES D'UN COUP — c'est la taille de référence
+## des planches du dépôt, prise sur la classe déjà validée.
+const FENETRE_DE_REFERENCE_DES_COMBATTANTS := Vector2(126.0, 101.0)
+
 ## ⭐⭐⭐ L'ÉCHELLE DES ANIMATIONS DE L'ÉCRAN DE COMBAT CLASSIQUE (16 déc. 2026, demande de l'auteur : « les
 ## animations en mode classique il faut les grossir … un facteur x3 me semble pertinent »).
 ##
@@ -151,7 +183,7 @@ const ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL: float = 2.5
 ##
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence dans cette fenêtre
 ## (voir `PopupDuCoup.ouvrir`, qui la passe aux deux vignettes).
-const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.35
+const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.4
 
 ## ⭐⭐⭐ L'INSTANT OÙ UN COUP PORTE, DANS LE GESTE DE L'ATTAQUANT (22 déc. 2026, demande de l'auteur : « pourrais-tu
 ## estimer en regardant l'animation de l'attaque l'instant où la hache est légèrement "coupée" c'est l'instant où le
@@ -2619,7 +2651,29 @@ enum EffectTarget {
 	##
 	## ⚠️⚠️ AJOUTÉE APRÈS `PENALITE_MAIN_SECONDAIRE`, donc à la toute fin, comme toutes les précédentes : les
 	## .tres et les parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
-	SAUVEGARDES_CONTRE_TYPES
+	SAUVEGARDES_CONTRE_TYPES,
+	## ⭐⭐⭐⭐⭐ LE TRIANGLE DES ARMES DU MODE STRATÉGIQUE (22 déc. 2026 — demande de l'auteur : « je crois qu'il va
+	## falloir agrandir un poil la liste des boost/curse disponibles (les valeurs qu'on a ajoutées spécifiquement pour les
+	## objets du srpg : bonus toucher, bonus critique, bonus power) »).
+	##
+	## LES TROIS SONT LE MIROIR DES TROIS CHAMPS DE `FicheItem` DU MÊME NOM, et ils n'existaient jusqu'ici que par eux :
+	## un objet pouvait écrire « +10 au toucher de ce mode » dans son champ, mais AUCUN EFFET ne pouvait le viser — donc
+	## ni un don, ni un état, ni une entrée conditionnelle (`EffetConditionnel`) ne pouvaient dire la même chose.
+	##
+	##   • `BONUS_TOUCHER`  — le pourcentage de chances de TOUCHER de ce mode (`FicheItem.bonus_toucher`, lu par
+	##     `ReglesStrategiques.bonus_de_toucher`) ;
+	##   • `BONUS_CRITIQUE` — le pourcentage de chances de CRITIQUE (`FicheItem.bonus_critique`) ;
+	##   • `BONUS_PUISSANCE`— la précision MAGIQUE, le pendant du précédent pour un pouvoir qui demande un jet de
+	##     touche (`FicheItem.bonus_power`, lu par `ReglesStrategiques.bonus_de_puissance`).
+	##
+	## ⚠️⚠️ CES TROIS NOMS N'EXISTENT QUE POUR LE STADE STRATÉGIQUE : les autres systèmes les laissent à zéro, et une
+	## fiche qui ne les vise pas ne change donc rien (la règle du silence, comme partout).
+	##
+	## ⚠️ AJOUTÉES EN FIN D'ÉNUMÉRATION COMME TOUTES LES PRÉCÉDENTES, et pour la même raison : les .tres et les parties
+	## sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
+	BONUS_TOUCHER,
+	BONUS_CRITIQUE,
+	BONUS_PUISSANCE
 }
 
 ## ==============================================================================

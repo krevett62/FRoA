@@ -631,20 +631,53 @@ func _placer_l_image() -> void:
 	if _image == null or portrait == null or not _image.visible:
 		return
 	var place := _place_de_l_image()
-	# ⭐⭐⭐ LE DÉCALAGE VERS LE CENTRE (22 déc. 2026) : un duel d'armes de corps à corps se joue de près, les deux
-	# combattants se rapprochent donc du milieu de la fenêtre (voir `decaler_l_image`). ⚠️ Zéro partout ailleurs, et
-	# c'est sa valeur par défaut — le reste du jeu ne bouge pas d'un pixel.
-	_image.position = place.get_center() + Vector2(_decalage_de_l_image, 0.0)
 	var image := AnimationsDeCreature.image_courante(_image)
 	if image == null:
 		return
 	var sienne := image.get_size()
 	if sienne.x <= 0.0 or sienne.y <= 0.0:
 		return
-	# ⭐⭐⭐ ET LE GROSSISSEMENT SE POSE ICI, EN DERNIER (22 déc. 2026) : l'échelle ci-dessus est celle qui FAIT TENIR
+	# ⭐⭐⭐ ET LE GROSSISSEMENT SE POSE ICI (22 déc. 2026) : l'échelle ci-dessous est celle qui FAIT TENIR
 	# l'image dans sa place, et celle-ci la multiplie — c'est ce qui fait qu'un combattant grossi déborde de sa
 	# vignette au lieu d'y être écrasé (voir `grossir_l_image`). ⚠️ Il vaut 1 partout sauf dans la fenêtre d'un duel.
-	_image.scale = Vector2.ONE * minf(place.size.x / sienne.x, place.size.y / sienne.y) * _grossissement_de_l_image
+	#
+	# ⭐⭐⭐⭐⭐ ET CE N'EST PLUS LA FENÊTRE DE LA CLASSE QU'ON FAIT TENIR, MAIS UNE FENÊTRE DE RÉFÉRENCE (22 déc. 2026,
+	# décision de l'auteur : toutes les classes doivent être dessinées à la MÊME échelle de dessin, une monture restant
+	# plus grande parce que son dessin l'est). ⚠️⚠️ Sans cela, la classe dont l'arme a la plus longue portée était la
+	# plus petite : le cadre du chevalier fait 267 px de large (le javelot) pour un corps d'environ 70, donc mise à
+	# l'échelle pour tenir ENTIÈRE, sa figure sortait à 42 px là où celle du Warrior en fait 49. Le Warrior, lui, ne bouge
+	# pas d'un pixel : c'est SA fenêtre qui sert de référence (voir `GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS`).
+	# ⚠️ LA CONTREPARTIE EST LE DÉBORDEMENT : une arme longue sort de sa place au lieu de rapetisser son porteur —
+	# c'est déjà ce que font le grossissement du duel et son décalage vers le centre.
+	#
+	# ⚠️⚠️ ELLE SE POSE AVANT LA POSITION, ET C'EST NÉCESSAIRE DEPUIS LE 22 DÉC. 2026 : le recentrage du corps
+	# (juste en dessous) se donne en pixels d'IMAGE, donc il a besoin de l'échelle pour devenir des pixels d'écran.
+	_image.scale = (
+		Vector2.ONE
+		* minf(
+			place.size.x / GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS.x,
+			place.size.y / GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS.y
+		)
+		* _grossissement_de_l_image
+	)
+	# ⭐⭐⭐⭐⭐ C'EST LE CORPS QUI SE POSE SUR LA PLACE, PAS LE CADRE (22 déc. 2026, défaut signalé par l'auteur : « le
+	# sprite en combat se retrouve beaucoup trop près de l'adversaire »).
+	#
+	# ⚠️⚠️ LA FENÊTRE D'UNE PLANCHE FE CONTIENT TOUT LE CHAMP D'ACTION DE L'ARME : 267 px de large pour le chevalier à la
+	# lance, dont un corps de 25. Centrer l'IMAGE posait donc le PERSONNAGE jusqu'à 65 px d'image à côté de sa place
+	# (mesuré : 44 px pour la lance, 65 pour la hache, 27 dans l'autre sens pour l'épée) — soit 140 px à l'écran dans le
+	# duel, c'est-à-dire un chevalier collé à son adversaire. La mesure vit dans la RÈGLE, avec les animations
+	# (`AnimationsDeCreature.decalage_du_corps`), parce qu'elle ne dépend que de la planche, et la vignette n'a qu'à s'en
+	# servir — c'est aussi ce qui la fera servir partout où une planche se centre un jour.
+	#
+	# ⚠️⚠️ LE SIGNE SUIT LA BASCULE, ET C'EST TOUT LE PIÈGE : un cadre retourné est mis en miroir AUTOUR DE SON CENTRE,
+	# donc un corps qui se tenait à gauche du centre se retrouve à droite. Le décalage se compte donc dans le sens du
+	# dessin, et il change de signe avec lui (mesuré : le chevalier attaquant est retourné, le défenseur non).
+	var corps := AnimationsDeCreature.decalage_du_corps(_image)
+	_image.position = place.get_center() + Vector2(
+		_decalage_de_l_image + corps * _image.scale.x * (-1.0 if image_retournee else 1.0),
+		0.0
+	)
 
 
 ## ⭐⭐ METTRE LA VIGNETTE DANS UN ÉTAT : « attaque » quand le personnage frappe, « douleur » quand il encaisse —

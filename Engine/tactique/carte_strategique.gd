@@ -260,6 +260,10 @@ static func _les_unites_de_l_equipe(equipe: EquipeDeNiveau, decalage: Vector2i,
 			"quantite": 1,
 			"positions": une_case,
 			"chemin": _le_chemin_du_modele(slot),
+			# ⭐⭐⭐⭐⭐ LA COULEUR DE CETTE UNITÉ (22 déc. 2026) : elle vit sur la copie de la fiche (`UniteStrategique.unite()`
+			# a déjà appliqué la palette de son placement), et on la RECOPIE ici pour que la mission se lise sans avoir à
+			# fouiller sa fiche — c'est ce que fait un appelant qui remplit ses rangées par CHEMIN (voir l'arène).
+			"palette": fiche.palette,
 		})
 	return unites
 
@@ -298,6 +302,10 @@ static func _ramasser_les_ennemis(noeud: Node, equipe: EquipeDeNiveau, decalage:
 				"quantite": 1,
 				"positions": une_case,
 				"chemin": _le_chemin_du_modele(unite),
+				# ⭐⭐⭐⭐⭐ ET SA COULEUR (22 déc. 2026, demande de l'auteur : « les ennemis de certaines missions peuvent
+				# changer de couleur en partant du même "monstre" en tres ») : elle est écrite ICI en clair, parce que
+				# l'arène et tout appelant qui remplit ses rangées par chemin de modèle n'ont que cette entrée sous les yeux.
+				"palette": fiche.palette,
 			})
 		# ⚠️ ET ON NE DESCEND PAS DANS UNE UNITÉ : ses enfants sont son DESSIN (un AnimatedSprite2D), jamais une
 		# autre unité. Sans cette ligne, on ferait le tour du décor pour rien à chaque créature.

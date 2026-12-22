@@ -147,6 +147,26 @@ func bonus_attaque(attaquant: FicheEntite, main_secondaire: bool = false) -> int
 	return attaquant.get_bonus_attaque_arme(main_secondaire)
 
 
+## ⭐⭐⭐⭐ LE BONUS DE TOUCHE COMPLET — CIBLE COMPRISE (22 déc. 2026, demande de l'auteur : « je cible un humain […]
+## alors je bénéficie de +1 pour toucher »).
+##
+## ⚠️⚠️ CE QUI LA SÉPARE DE `bonus_attaque` : celle-là ne connaît que l'attaquant (son arme, ses objets, ses états),
+## tandis qu'un bonus de PEUPLE dépend de la personne VISÉE — il lui faut donc les deux. C'est la seule raison de son
+## existence, et c'est aussi pourquoi elle vit ici plutôt que dans la fiche, qui ne saura jamais qui elle va frapper.
+##
+## ⭐⭐⭐ ET C'EST LA PORTE DE L'APERÇU AUSSI (`ChancesDeToucher._pour_le_d20` l'appelle) : la promesse du projet est
+## qu'une info-bulle annonce exactement ce que le dé juge, donc l'aperçu et le combat doivent passer par les mêmes
+## fonctions — pas par deux calculs qui se ressemblent.
+##
+## ⚠️ `capacite` EST TRANSMISE, ET CE N'EST PAS UN DÉTAIL (22 déc. 2026) : `_bonus_de_touche` sait qu'un sort à jet
+## d'attaque suit SA caractéristique et ses propres bonus (`is_spell_attack`) là où `bonus_attaque` ne connaît que
+## l'arme. L'aperçu d'un sort annonçait donc, avant ce jour, un chiffre que le dé ne suivait pas.
+func bonus_de_touche_contre(attaquant: FicheEntite, defenseur: FicheEntite,
+		main_secondaire: bool = false, capacite: FicheCapacite = null) -> int:
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+	return _bonus_de_touche(attaquant, main_secondaire, capacite) + int(du_peuple.get("toucher", 0))
+
+
 ## ⭐ QUEL BONUS POUR CE JET — l'arme de l'attaquant, ou le SORT qu'il lance. C'est le seul endroit
 ## qui tranche, et c'est la capacité qui le dit (voir FicheCapacite.is_spell_attack) : un sort à jet
 ## d'attaque se calcule comme une arme, mais avec SA caractéristique et ses propres bonus — jamais
@@ -183,6 +203,21 @@ func valeur_defense(defenseur: FicheEntite) -> int:
 	if defenseur == null:
 		return 0
 	return defenseur.get_stat_totale("classe_armure")
+
+
+## ⭐⭐⭐⭐ LA DÉFENSE DE CETTE CIBLE DEVANT CET ATTAQUANT (22 déc. 2026) — la même table de peuples, LUE DE L'AUTRE
+## CÔTÉ : l'auteur l'a relevé lui-même (« cela permet à l'inverse d'avoir une armure qui protège mieux contre un type »),
+## et c'est ce que dit la clé `defense` d'une ligne. Sans elle, une seule table ne saurait parler que des attaquants.
+##
+## ⚠️ ELLE EXISTE POUR QUE L'APERÇU NE MENTE PAS : `ChancesDeToucher` a besoin d'une défense qui tienne compte de
+## l'attaquant en face, et `valeur_defense` seule ne peut pas la donner (elle ne le voit pas).
+##
+## ⚠️ ELLE NE LIT QUE LES ENTRÉES CONDITIONNELLES : les autres traits de la personne (équipement, états, classe) sont
+## déjà rassemblés par `get_stat_totale`, dans `valeur_defense` — celle-ci ne fait que s'y ajouter.
+func valeur_defense_contre(defenseur: FicheEntite, attaquant: FicheEntite,
+		capacite: FicheCapacite = null) -> int:
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+	return valeur_defense(defenseur) + int(du_peuple.get("defense", 0))
 
 
 ## Base commune des défenses. Les trois défenses de sauvegarde en dérivent : il n'y a PAS de
@@ -500,7 +535,21 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		resultat.issue = ResultatAttaque.Issue.RATE
 		return resultat
 
+	# ⭐⭐⭐⭐ CE QUE LA CIBLE DÉCLENCHE — UNE FOIS, POUR TOUT LE COUP (22 déc. 2026) : les trois étapes qui suivent
+	# l'attaque, la défense et les dégâts lisent ce même paquet, et AUCUNE autre ligne de ce fichier ne redemande la
+	# race, la classe ou l'arme de quiconque. C'est la réponse à la crainte de l'auteur — « ça veut dire qu'à chaque
+	# fois il faut checker classe/race de la cible… est-ce trop lourd ? » : non, une fois par coup, et une fois PAR
+	# CIBLE quand un pouvoir en touche plusieurs (voir BonusConditionnels.du_coup).
+	# ⚠️ AUCUN DÉ N'EST TIRÉ ICI (les formules sont lues à leur moyenne) : le jet qui suit est donc celui d'avant,
+	# dans le même ordre, et `Tests/test_bonus_conditionnels.gd` le prouve à graine égale.
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+
 	# ⭐⭐⭐ L'AVANTAGE DU COUP, EN UN SEUL TOTAL (17 déc. 2026) : la CACHETTE (voir Discretion), ce que
+	# L'ATTAQUANT porte (`Statut.avantage_attaque` — un aveugle frappe avec désavantage) et ce que la CIBLE
+	# offre à qui la vise (`Statut.avantage_adversaire` — une créature paralysée ou étourdie « offre l'avantage
+	# à ses attaquants », comme le disent les commentaires de GameConstants.States).
+	# ⚠️ `DiceUtils.random_roll` reçoit ce total RAMENÉ À ±1 et lance d'autant de dés qu'il en faut : 1 = deux
+	# dés en gardant le meilleur, -1 = deux dés en gardant le pire, 0 = un seul dé, le jet simple d'avant.
 	# L'ATTAQUANT porte (`Statut.avantage_attaque` — un aveugle frappe avec désavantage) et ce que la CIBLE
 	# offre à qui la vise (`Statut.avantage_adversaire` — une créature paralysée ou étourdie « offre l'avantage
 	# à ses attaquants », comme le disent les commentaires de GameConstants.States).
@@ -511,8 +560,15 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		DiceUtils.random_roll(1, DE_TOUCHE, 0, avantage) if avantage != 0
 		else DiceUtils.random_int(1, DE_TOUCHE)
 	)
-	resultat.attaque = resultat.jet + _bonus_de_touche(attaquant, main_secondaire, capacite)
-	resultat.defense = valeur_defense_de_sauvegarde(defenseur, nom_defense) if nom_defense in DEFENSES_DE_SAUVEGARDE else valeur_defense(defenseur)
+	# ⚠️ LES DEUX LECTURES DU PEUPLE VISÉ SONT ICI, ET NULLE PART AILLEURS : `toucher` du côté de qui frappe,
+	# `defense` du côté de qui encaisse. La même ligne de table peut donc dire les deux, et l'auteur décide.
+	resultat.attaque = (
+		resultat.jet + _bonus_de_touche(attaquant, main_secondaire, capacite) + int(du_peuple.get("toucher", 0))
+	)
+	resultat.defense = (
+		valeur_defense_de_sauvegarde(defenseur, nom_defense) if nom_defense in DEFENSES_DE_SAUVEGARDE
+		else valeur_defense(defenseur)
+	) + int(du_peuple.get("defense", 0))
 
 	# Le 1 naturel échoue même si le score dépassait la classe d'armure
 	if resultat.jet == ECHEC_AUTOMATIQUE:
@@ -533,7 +589,12 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 			return resultat
 
 		var info_arme: Dictionary = attaquant.attaquer_avec_arme(main_secondaire)
-		var degats_bruts: int = info_arme.degats
+		# ⭐⭐⭐ LA TROISIÈME LECTURE DU PEUPLE VISÉ, ET ELLE ARRIVE AU BON MOMENT (22 déc. 2026) : le bonus de dégâts
+		# s'ajoute AVANT `resoudre_defenses`, donc la résistance de la cible s'applique toujours par-dessus, et il
+		# est emporté par le ×1,5 du critique — exactement le chemin du `bonus_degats` d'un objet, qui vit au même
+		# endroit (voir FicheItem.bonus_degats). Un « +2 contre les humains » vaut donc +3 sur un critique, comme
+		# n'importe quel bonus de dégâts, et il n'y a pas deux règles à retenir.
+		var degats_bruts: int = info_arme.degats + int(du_peuple.get("degats", 0))
 		if resultat.jet == DE_TOUCHE and not le_critique_est_annule(defenseur):
 			resultat.issue = ResultatAttaque.Issue.CRITIQUE
 			degats_bruts = floori(degats_bruts * GameConstants.BASE_CRIT_MULTIPLIER)

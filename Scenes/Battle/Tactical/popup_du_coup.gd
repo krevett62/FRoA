@@ -161,7 +161,7 @@ const TAILLE_DE_LA_VALEUR_DE_RESERVE := 20
 ## corps ; la mettre à zéro remet le duel aux extrémités, exactement comme il était avant.
 ## ⚠️⚠️ ELLE A ÉTÉ RAPPROCHÉE UNE SECONDE FOIS (22 déc. 2026, capture de l'auteur à l'appui : « tu peux encore les
 ## rapprocher ») — ils se tenaient encore aux deux bords. C'est toujours un réglage, pas un calcul : à tourner à l'œil.
-const RESSERREMENT_DU_CORPS_A_CORPS: float = 200.0
+const RESSERREMENT_DU_CORPS_A_CORPS: float = 170.0
 
 ## ⭐ LA PORTÉE QUI SÉPARE LES DEUX FAÇONS DE SE BATTRE, telle que l'auteur l'a dite : « corps à corps (range = 1/2) »,
 ## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu
