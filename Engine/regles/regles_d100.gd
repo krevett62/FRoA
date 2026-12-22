@@ -265,8 +265,17 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	var element := element_effectif(attaquant, capacite)
 	var facteur := facteur_touche(cible, element_touche(attaquant, capacite), capacite)
 
-	resultat.attaque = attaquant.get_stat_totale(params.stat_attaque) + DiceUtils.get_value(params.modificateur_touche)
-	resultat.defense = cible.get_stat_totale(params.stat_defense)
+	# ⭐⭐⭐ LES QUATRE DÉRIVÉES DU d100 ONT AUSSI LEUR CIBLE CONDITIONNELLE (22 déc. 2026, demande de l'auteur :
+	# « les stats dérivées du d100/srpg (att, def, matt, mdef) »). Les quatre passent par ces DEUX lectures — c'est
+	# `params.stat_attaque` qui vaut « attaque » (la Force) ou « magie » (l'Intelligence), et `params.stat_defense`
+	# qui vaut « defense » (la Constitution) ou « mdf » (le Mental) : voir BonusConditionnels.cible_de_l_attaque_d100.
+	# ⚠️ UNE SEULE LECTURE PAR COUP (comme le d20), et elle se partage entre l'attaque et la défense.
+	var du_peuple := BonusConditionnels.du_coup(attaquant, cible, capacite)
+	resultat.attaque = attaquant.get_stat_totale(params.stat_attaque) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_attaque)) \
+		+ DiceUtils.get_value(params.modificateur_touche)
+	resultat.defense = cible.get_stat_totale(params.stat_defense) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_la_defense_d100(params.stat_defense))
 	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 	# Fix() du VBA : la troncature, pas l'arrondi
 	var val := int(float(resultat.attaque - resultat.defense + resultat.jet) * facteur)
@@ -274,13 +283,26 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⭐⭐⭐ LE SEUIL, ET TOUT CE QUI L'ABaisse (17 déc. 2026) : la cachette, ce que l'attaquant porte
 	# (`Statut.avantage_attaque`) et ce que la cible offre à qui la vise (`Statut.avantage_adversaire`) — un
 	# désavantage, lui, le remonte. Un seul total, le même que celui du d20 (voir Discretion.avantage_total).
-	var issue := _issue_de_touche(val, facteur, resultat.jet, params, Discretion.malus_de_seuil_d100(attaquant, cible), cible, attaquant, capacite)
+	# ⭐⭐⭐ « BONUS TOUCHER » RABAISSE LE SEUIL, COMME LA DISCRÉTION LE FAIT DÉJÀ (22 déc. 2026, symétrie demandée par
+	# l'auteur : « en d100/srpg c'est calculé différemment … ce qu'on pourrait implémenter comme symétrie, c'est le
+	# bonus touche du srpg en d100 qui pourrait réduire la valeur cible pour être équivalent »). Le seuil est la valeur
+	# à ATTEINDRE : le baisser produit exactement ce qu'un +N au jet de touche ferait en d20.
+	# ⚠️ LE CRITIQUE SUIT, PAR LA FORMULE DU SYSTÈME ELLE-MÊME (`crit = maxi(seuil_critique, seuil)`, voir
+	# _issue_de_touche) : c'est déjà ce que fait la discrétion, et c'est voulu — le seuil ne baisse que là où il est
+	# la contrainte (quand il est au-dessus du seuil de critique).
+	# ⚠️ LE MODE STRATÉGIQUE PASSE PAR LA MÊME LIGNE MAIS NE LE COMPTE PAS DEUX FOIS : son `_issue_de_touche` reçoit ce
+	# malus sous le nom `_malus_seuil` et ne le lit pas (son issue est un pourcentage, où le bonus s'ajoute déjà).
+	var malus_de_seuil := Discretion.malus_de_seuil_d100(attaquant, cible) \
+		+ BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.BONUS_TOUCHER)
+	var issue := _issue_de_touche(val, facteur, resultat.jet, params, malus_de_seuil, cible, attaquant, capacite)
 	resultat.issue = issue.issue
 
 	if resultat.issue == ResultatAttaque.Issue.RATE or resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
 		return resultat
 
-	var degats := valeurs_degats(attaquant, cible, capacite)
+	# ⚠️ LE PAQUET EST PASSÉ (et non relu) : il vient d'être lu par l'issue de touche, quelques lignes plus haut, et
+	# c'est le même pour tout le coup — un calcul par cible, comme le promet BonusConditionnels.
+	var degats := valeurs_degats(attaquant, cible, capacite, du_peuple)
 	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend)
 	# ⭐⭐⭐ LES MORCEAUX SUIVENT LE COUP jusqu'à la présentation : c'est par eux que le journal explique le chiffre
 	# qu'il affiche (« 91 dégâts », « 238 dégâts de feu ») — demande de l'auteur du 16 déc. 2026 : « Sur une attaque
@@ -528,18 +550,26 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 ## (`int(1 × 1,5)` = 1). Les dégâts du classeur valent Att − Déf, et c'est ce qui rend un monstre
 ## dangereux à son niveau. Un objet qui devrait ajouter des dés À PART devra le déclarer par un
 ## champ, jamais par ses dégâts.
-func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null) -> Dictionary:
+## `du_peuple` est FACULTATIF : la résolution le passe (elle vient de le lire), l'aperçu le laisse vide et il est lu
+## ici. ⚠️ Dans les deux cas le paquet est le MÊME, donc l'aperçu ne peut pas annoncer d'autres dégâts que le dé.
+func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null,
+		du_peuple: Dictionary = {}) -> Dictionary:
 	var params: ParametresD100 = parametres_de(capacite)
 	var nom_defense := params.stat_defense_degats if not params.stat_defense_degats.is_empty() else params.stat_defense
-	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, ET DANS L'ORDRE DE LA FORMULE D'ORIGINE (la stat de dégâts, les dés du
-	# pouvoir, la stat qui défend) : le total est le même, et les tirages aussi.
-	# ⭐⭐⭐ ET LES MORCEAUX SONT GARDÉS, pas seulement leur somme : c'est ce qui permet au journal d'écrire
-	# « [magie 96 | 136 | mdf 0] » — LA VALEUR DE CHAQUE STAT À CÔTÉ DE SON NOM. Demande de l'auteur (16 déc. 2026) :
-	# « Sur les dégâts de la capacité magie et mdf n'affichent pas leur valeurs à côté ». Sans ces deux nombres, le
-	# lecteur voit le nom d'une stat et un bonus, et ne peut pas savoir ce que la stat pesait.
-	var valeur_stat := attaquant.get_stat_totale(params.stat_degats)
+	# ⭐⭐⭐ LES DEUX STATISTIQUES DE CETTE FORMULE ONT ELLES AUSSI LEUR CIBLE CONDITIONNELLE (22 déc. 2026, demande de
+	# l'auteur : « tu peux câbler sur tous les systèmes, aucune raison qu'un des trois n'en bénéficie pas ») : celle
+	# qui frappe (`stat_degats`, la Force d'une arme ou l'Intelligence d'un sort) et celle qui encaisse, exactement
+	# comme dans `resoudre_capacite`. Les trois systèmes du jeu lisent donc le même paquet.
+	# ⚠️⚠️ ELLES ENTRENT DANS `valeur_stat` ET `valeur_defense`, ET PAS SEULEMENT DANS LA SOMME : le journal affiche
+	# ces deux nombres À CÔTÉ DE LEUR NOM (« [magie 96 | 136 | mdf 0] »), et un lecteur doit pouvoir recomposer le
+	# chiffre qu'il lit — c'est la demande à laquelle ces morceaux servent.
+	if du_peuple.is_empty():
+		du_peuple = BonusConditionnels.du_coup(attaquant, cible, capacite)
+	var valeur_stat := attaquant.get_stat_totale(params.stat_degats) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_degats))
 	var modificateur := DiceUtils.get_value(params.modificateur_degats)
-	var valeur_defense := cible.get_stat_totale(nom_defense)
+	var valeur_defense := cible.get_stat_totale(nom_defense) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_la_defense_d100(nom_defense))
 	return {
 		"valeur": valeur_stat + modificateur,
 		"element": element_effectif(attaquant, capacite),

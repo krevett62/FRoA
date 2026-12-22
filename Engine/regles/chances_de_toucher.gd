@@ -77,11 +77,22 @@ static func _pour_le_d100(regles: ReglesD100, attaquant: FicheEntite, defenseur:
 		return 0
 	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, DANS L'ORDRE DE LA RÉSOLUTION (voir ReglesD100.resoudre_capacite) : ce qui
 	# attaque, ce qui défend, puis le seuil — et le 1 rate toujours (CRITICAL_FAILURE).
+	# ⭐⭐⭐ L'APERÇU DU d100 PASSE PAR LES MÊMES DEUX LECTURES QUE LA RÉSOLUTION (22 déc. 2026), effets conditionnels
+	# compris : c'est la promesse du projet — un écran ne peut pas annoncer autre chose que ce que le dé jugera.
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, null)
 	var attaque := attaquant.get_stat_totale(params.stat_attaque) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_attaque)) \
 		+ DiceUtils.get_mean_value(params.modificateur_touche)
-	var defense := defenseur.get_stat_totale(params.stat_defense)
+	var defense := defenseur.get_stat_totale(params.stat_defense) \
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_la_defense_d100(params.stat_defense))
+	# ⭐⭐⭐ « BONUS TOUCHER » DU TRIANGLE, EN d100 : il RABAISSE LA VALEUR CIBLE (22 déc. 2026, symétrie demandée par
+	# l'auteur : « ce qu'on pourrait implémenter comme symétrie, c'est le bonus touche du srpg en d100 qui pourrait
+	# réduire la valeur cible pour être équivalent »). En d20 ce bonus monte le jet ; ici, où l'on touche quand
+	# `val >= seuil`, descendre la cible est le MÊME effet — écrit dans la langue de ce système, exactement comme la
+	# discrétion le fait (voir Discretion.malus_de_seuil_d100).
 	var seuil := DiceUtils.get_mean_value(params.seuil_touche) \
-		- Discretion.malus_de_seuil_d100(attaquant, defenseur)
+		- Discretion.malus_de_seuil_d100(attaquant, defenseur) \
+		- BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.BONUS_TOUCHER)
 	# Le plus petit jet qui passe : `(attaque − defense + jet) × facteur >= seuil`.
 	var jet_min := maxi(ReglesD100.CRITICAL_FAILURE + 1, ceili(float(seuil) / facteur - float(attaque - defense)))
 	if jet_min > ReglesD100.DICE_BASE:

@@ -164,7 +164,13 @@ func bonus_attaque(attaquant: FicheEntite, main_secondaire: bool = false) -> int
 func bonus_de_touche_contre(attaquant: FicheEntite, defenseur: FicheEntite,
 		main_secondaire: bool = false, capacite: FicheCapacite = null) -> int:
 	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
-	return _bonus_de_touche(attaquant, main_secondaire, capacite) + int(du_peuple.get("toucher", 0))
+	var conditionnel := BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ATTAQUE)
+	# ⭐⭐ UN SORT À JET D'ATTAQUE A SON PROPRE BONUS (22 déc. 2026) : « attaque des sorts » s'ajoute, comme
+	# `FicheCapacite.get_attaque_de_sort` additionne déjà la table de la classe et la caractéristique. L'aperçu d'un
+	# sort doit donc l'annoncer, sans quoi il annoncerait un chiffre que le dé ne suivrait pas.
+	if capacite != null and capacite.is_spell_attack:
+		conditionnel += BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ATTAQUE_SORT)
+	return _bonus_de_touche(attaquant, main_secondaire, capacite) + conditionnel
 
 
 ## ⭐ QUEL BONUS POUR CE JET — l'arme de l'attaquant, ou le SORT qu'il lance. C'est le seul endroit
@@ -217,7 +223,17 @@ func valeur_defense(defenseur: FicheEntite) -> int:
 func valeur_defense_contre(defenseur: FicheEntite, attaquant: FicheEntite,
 		capacite: FicheCapacite = null) -> int:
 	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
-	return valeur_defense(defenseur) + int(du_peuple.get("defense", 0))
+	return valeur_defense(defenseur) + BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.AC)
+
+
+## LA CIBLE D'EFFET D'UNE SAUVEGARDE, par son nom de fiche (voir DEFENSES_DE_SAUVEGARDE) : c'est ce qui permet à une
+## entrée conditionnelle de dire « +2 en réflexe contre les lances » ou « +2 à toutes mes sauvegardes ». Une sauvegarde
+## inconnue retombe sur la vigueur, comme partout ailleurs.
+func _cible_de_sauvegarde(nom: String) -> GameConstants.EffectTarget:
+	match nom:
+		"reflexe": return GameConstants.EffectTarget.REF
+		"volonte": return GameConstants.EffectTarget.VOL
+		_: return GameConstants.EffectTarget.VIG
 
 
 ## Base commune des défenses. Les trois défenses de sauvegarde en dérivent : il n'y a PAS de
@@ -562,13 +578,22 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 	)
 	# ⚠️ LES DEUX LECTURES DU PEUPLE VISÉ SONT ICI, ET NULLE PART AILLEURS : `toucher` du côté de qui frappe,
 	# `defense` du côté de qui encaisse. La même ligne de table peut donc dire les deux, et l'auteur décide.
-	resultat.attaque = (
-		resultat.jet + _bonus_de_touche(attaquant, main_secondaire, capacite) + int(du_peuple.get("toucher", 0))
-	)
-	resultat.defense = (
-		valeur_defense_de_sauvegarde(defenseur, nom_defense) if nom_defense in DEFENSES_DE_SAUVEGARDE
-		else valeur_defense(defenseur)
-	) + int(du_peuple.get("defense", 0))
+	resultat.attaque = resultat.jet + _bonus_de_touche(attaquant, main_secondaire, capacite) \
+		+ BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ATTAQUE)
+	if capacite != null and capacite.is_spell_attack:
+		resultat.attaque += BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ATTAQUE_SORT)
+	# ⭐⭐⭐ LA DÉFENSE AUSSI A SA CIBLE (22 déc. 2026, demande de l'auteur : « le minimum que ces bonus conditionnels
+	# doivent pouvoir affecter est l'ensemble des défenses (CA, jets de sauvegardes) ») : la CA prend la sienne, et une
+	# défense de SAUVEGARDE prend la sienne (« vigueur », « réflexe », « volonté »), plus « toutes les sauvegardes ».
+	# ⚠️ LES DEUX NE SE MÉLANGENT PAS : un bonus de CA ne protège pas d'un sort qui demande une sauvegarde, et c'est
+	# exactement ce que disent les deux branches.
+	resultat.defense = valeur_defense(defenseur) + BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.AC)
+	if nom_defense in DEFENSES_DE_SAUVEGARDE:
+		resultat.defense = (
+			valeur_defense_de_sauvegarde(defenseur, nom_defense)
+			+ BonusConditionnels.valeur(du_peuple, _cible_de_sauvegarde(nom_defense))
+			+ BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ALL_SAVES)
+		)
 
 	# Le 1 naturel échoue même si le score dépassait la classe d'armure
 	if resultat.jet == ECHEC_AUTOMATIQUE:
@@ -594,7 +619,7 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		# est emporté par le ×1,5 du critique — exactement le chemin du `bonus_degats` d'un objet, qui vit au même
 		# endroit (voir FicheItem.bonus_degats). Un « +2 contre les humains » vaut donc +3 sur un critique, comme
 		# n'importe quel bonus de dégâts, et il n'y a pas deux règles à retenir.
-		var degats_bruts: int = info_arme.degats + int(du_peuple.get("degats", 0))
+		var degats_bruts: int = info_arme.degats + BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.DEGATS)
 		if resultat.jet == DE_TOUCHE and not le_critique_est_annule(defenseur):
 			resultat.issue = ResultatAttaque.Issue.CRITIQUE
 			degats_bruts = floori(degats_bruts * GameConstants.BASE_CRIT_MULTIPLIER)

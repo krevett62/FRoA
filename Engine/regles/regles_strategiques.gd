@@ -167,9 +167,10 @@ static func bonus_de_toucher(attaquant: FicheEntite, capacite: FicheCapacite = n
 	var conditionnels := BonusConditionnels.du_coup(attaquant, defenseur, capacite) if defenseur != null else {}
 	if capacite != null:
 		return capacite.bonus_toucher + bonus_de_puissance(attaquant) \
-			+ int(conditionnels.get("bonus_puissance", 0))
+			+ BonusConditionnels.valeur(conditionnels, GameConstants.EffectTarget.BONUS_PUISSANCE)
 	var arme := arme_de(attaquant)
-	return (arme.bonus_toucher if arme != null else 0) + int(conditionnels.get("bonus_toucher", 0))
+	return (arme.bonus_toucher if arme != null else 0) \
+		+ BonusConditionnels.valeur(conditionnels, GameConstants.EffectTarget.BONUS_TOUCHER)
 
 
 ## ⭐⭐⭐ LE BONUS DE PRÉCISION MAGIQUE DE L'OBJET TENU (21 déc. 2026, demande de l'auteur) : le pendant magique de
@@ -191,10 +192,11 @@ static func bonus_de_puissance(attaquant: FicheEntite) -> int:
 static func bonus_de_critique(attaquant: FicheEntite, capacite: FicheCapacite = null,
 		defenseur: FicheEntite = null) -> int:
 	var conditionnels := BonusConditionnels.du_coup(attaquant, defenseur, capacite) if defenseur != null else {}
+	var du_campement := BonusConditionnels.valeur(conditionnels, GameConstants.EffectTarget.BONUS_CRITIQUE)
 	if capacite != null:
-		return capacite.bonus_critique + int(conditionnels.get("bonus_critique", 0))
+		return capacite.bonus_critique + du_campement
 	var arme := arme_de(attaquant)
-	return (arme.bonus_critique if arme != null else 0) + int(conditionnels.get("bonus_critique", 0))
+	return (arme.bonus_critique if arme != null else 0) + du_campement
 
 
 ## ⭐⭐⭐ CETTE CAPACITÉ SE JUGE-T-ELLE SUR LES CARACTÉRISTIQUES PHYSIQUES ? (21 déc. 2026, demande de l'auteur :

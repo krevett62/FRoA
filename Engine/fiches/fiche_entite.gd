@@ -2365,6 +2365,9 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 		"classe_armure", "defense": return item.bonus_classe_armure
 		"attaque": return item.bonus_attaque
 		"attaque_sort": return item.spell_attack_bonus
+		# ⭐ LE NOMBRE D'ATTAQUES D'UN OBJET (22 déc. 2026, demande de l'auteur — il manquait à la liste des bonus
+		# passifs) : il se lit comme les autres, c'est `get_stat_totale("nb_attaques")` qui l'additionne.
+		"nb_attaques": return item.bonus_nb_attaques
 		"degats": return item.bonus_degats
 		"magie": return item.bonus_magie
 		"mdf": return item.bonus_mdf

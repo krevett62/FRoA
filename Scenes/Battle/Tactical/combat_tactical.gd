@@ -5031,7 +5031,12 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 	# mot pour mot comme avant.
 	var coups: int = regles.nombre_de_coups(monstre, cible) if regles != null else 0
 	if coups <= 0:
-		coups = maxi(1, monstre.get_nb_attaques()) + monstre.get_attaques_de_la_main_secondaire()
+		# ⭐⭐ LE NOMBRE D'ATTAQUES AUSSI A SA CIBLE CONDITIONNELLE (22 déc. 2026, demande de l'auteur : « le nombre
+		# d'attaques ») : la porte du coup reçoit la créature qu'on frappe, donc un « +1 coup contre les lances »
+		# devient vrai ici et seulement ici. ⚠️ La FICHE, elle, ne peut pas le savoir — voir
+		# `BonusConditionnels.nb_attaques_de_coup`, qui le dit.
+		coups = BonusConditionnels.nb_attaques_de_coup(monstre, cible) \
+			+ monstre.get_attaques_de_la_main_secondaire()
 	for coup in range(coups):
 		if combat_fini or not is_instance_valid(self) or not monstre.est_vivant() or not cible.est_vivant():
 			return

@@ -263,6 +263,15 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## le grimoire ou le focaliseur qui rend un sort plus sûr. Un objet des autres modes le laisse à 0 et n'en souffre
 ## pas — aucun autre mode ne le lit.
 @export var bonus_power: int = 0
+
+
+## ⭐⭐⭐ LE NOMBRE D'ATTAQUES PAR ACTION (22 déc. 2026, demande de l'auteur : « le nombre d'attaques (je viens de voir
+## qu'il n'était pas dans la liste des bonus passifs donnés par les items d'ailleurs) »).
+##
+## ⚠️ IL SE LIT COMME UNE CARACTÉRISTIQUE (`FicheEntite.get_nb_attaques`, sous le nom « nb_attaques ») : le champ de la
+## fiche est la base, et un objet, un don ou un état s'y ajoutent — c'est la même mécanique que
+## `modificateur_deplacement`. Une arme rapide, une paire de gantelets, une potion de hâte : l'objet donne son écart.
+@export var bonus_nb_attaques: int = 0
 ## ⭐⭐⭐ LE DÉPLACEMENT QUE CETTE PIÈCE APPORTE, EN CASES — **POUR TOUS LES SYSTÈMES** (21 déc. 2026, demande de
 ## l'auteur : « la même variable aux ficheItem pour leur bonus (celle là pourra être utile dans tous les systèmes) »).
 ##

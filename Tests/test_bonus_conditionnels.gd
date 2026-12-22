@@ -200,7 +200,8 @@ func test_les_trois_sujets_parlent() -> void:
 		_une_entree(EffetConditionnel.Avantage.FORT, "", peuples[0], null,
 			[_un_effet(GameConstants.EffectTarget.ATTAQUE, "2")] as Array[EffetCapacite])
 	])
-	_egal(int(BonusConditionnels.du_coup(par_race, cible)["toucher"]), 2, "La RACE de la cible déclenche l'entrée")
+	_egal(int(BonusConditionnels.valeur(BonusConditionnels.du_coup(par_race, cible),
+		GameConstants.EffectTarget.ATTAQUE)), 2, "La RACE de la cible déclenche l'entrée")
 
 	# 2. PAR LA CLASSE.
 	var par_classe := _un_combattant("Le frappeur par classe", peuples[2], peuples[3])
@@ -208,7 +209,8 @@ func test_les_trois_sujets_parlent() -> void:
 		_une_entree(EffetConditionnel.Avantage.FORT, "", null, peuples[1],
 			[_un_effet(GameConstants.EffectTarget.DEGATS, "3")] as Array[EffetCapacite])
 	])
-	_egal(int(BonusConditionnels.du_coup(par_classe, cible)["degats"]), 3, "…et la CLASSE aussi")
+	_egal(int(BonusConditionnels.valeur(BonusConditionnels.du_coup(par_classe, cible),
+		GameConstants.EffectTarget.DEGATS)), 3, "…et la CLASSE aussi")
 
 	# 3. PAR LA CATÉGORIE DE CE QUE LA CIBLE TIENT.
 	_un_objet(cible, "Une lance", "lance", [] as Array[EffetConditionnel])
@@ -217,16 +219,19 @@ func test_les_trois_sujets_parlent() -> void:
 		_une_entree(EffetConditionnel.Avantage.FORT, "lance", null, null,
 			[_un_effet(GameConstants.EffectTarget.ATTAQUE, "4")] as Array[EffetCapacite])
 	])
-	_egal(int(BonusConditionnels.du_coup(par_categorie, cible)["toucher"]), 4,
+	_egal(int(BonusConditionnels.valeur(BonusConditionnels.du_coup(par_categorie, cible),
+		GameConstants.EffectTarget.ATTAQUE)), 4,
 		"⭐ La CATÉGORIE de l'arme d'en face (« lance ») déclenche l'entrée du triangle")
 	_verifier(arme_du_triangle.est_efficace_contre("LANCE"), "…et l'ancienne porte le dit, sans la casse")
 	_verifier(not arme_du_triangle.est_faible_contre("lance"), "…et elle n'est pas des deux côtés à la fois")
 
 	# ⚠️ ET UN AUTRE PEUPLE, SANS ARME DU BON TYPE, NE DÉCLENCHE RIEN.
 	var autre := _un_combattant("L'autre de l'essai", peuples[2], peuples[3])
-	_egal(int(BonusConditionnels.du_coup(par_categorie, autre)["toucher"]), 0,
+	_egal(int(BonusConditionnels.valeur(BonusConditionnels.du_coup(par_categorie, autre),
+		GameConstants.EffectTarget.ATTAQUE)), 0,
 		"Aucune catégorie en face (personne n'a d'arme de ce genre) : rien ne se déclenche")
-	_egal(int(BonusConditionnels.du_coup(par_race, autre)["toucher"]), 0, "Un autre peuple non plus")
+	_egal(int(BonusConditionnels.valeur(BonusConditionnels.du_coup(par_race, autre),
+		GameConstants.EffectTarget.ATTAQUE)), 0, "Un autre peuple non plus")
 
 	_fin("Une race, une classe, une catégorie : les trois sujets parlent, et un autre ne dit rien")
 
@@ -398,11 +403,15 @@ func test_les_valeurs_du_mode_strategique() -> void:
 
 	# 1. LE PAQUET : les valeurs du campement FORT, et le SIGNE du campement FAIBLE.
 	var fort: Dictionary = BonusConditionnels.du_coup(equipe, piquier)
-	_egal(int(fort["bonus_toucher"]), vaillant, "⭐ Le « bonus toucher » du mode stratégique se remplit")
-	_egal(int(fort["bonus_critique"]), chanceux, "…et son « bonus critique » aussi")
+	_egal(BonusConditionnels.valeur(fort, GameConstants.EffectTarget.BONUS_TOUCHER), vaillant,
+		"⭐ Le « bonus toucher » du mode stratégique se remplit")
+	_egal(BonusConditionnels.valeur(fort, GameConstants.EffectTarget.BONUS_CRITIQUE), chanceux,
+		"…et son « bonus critique » aussi")
 	var faible: Dictionary = BonusConditionnels.du_coup(equipe, hacheur)
-	_egal(int(faible["bonus_toucher"]), -vaillant, "⭐ Un campement FAIBLE donne la valeur NÉGATIVE")
-	_egal(int(faible["bonus_critique"]), 0, "…et il ne prête rien à l'autre catégorie")
+	_egal(BonusConditionnels.valeur(faible, GameConstants.EffectTarget.BONUS_TOUCHER), -vaillant,
+		"⭐ Un campement FAIBLE donne la valeur NÉGATIVE")
+	_egal(BonusConditionnels.valeur(faible, GameConstants.EffectTarget.BONUS_CRITIQUE), 0,
+		"…et il ne prête rien à l'autre catégorie")
 
 	# 2. LE POURCENTAGE ANNONCÉ — c'est ce que l'écran montre, donc c'est lui qui doit bouger.
 	var regles := ReglesStrategiques.new()
@@ -438,3 +447,139 @@ func test_les_valeurs_du_mode_strategique() -> void:
 	_egal(coup_equipe.jet, coup_nu.jet, "⭐ Aucun dé n'est ajouté : le tirage est identique avec et sans l'entrée")
 
 	_fin("Les valeurs du triangle entrent dans le pourcentage ET dans le dé")
+
+
+## ==============================================================================
+## 7. LA LISTE DES CIBLES QUE L'AUTEUR A DEMANDÉES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ « LE MINIMUM QUE CES BONUS CONDITIONNELS DOIVENT POUVOIR AFFECTER » (22 déc. 2026, ses mots) : « l'ensemble
+## des défenses (CA, jets de sauvegardes), les stats dérivées du d100/srpg (att, def, matt, mdef), les trois stats
+## listées ci-dessus (bonus touche, bonus critique, bonus power), les stats utiles au d20 (bonus degats, spell attack
+## bonus) et le nombre d'attaques ».
+##
+## CE QU'IL PROUVE, ET POURQUOI CHAQUE BLOC EST LÀ :
+##   • les DÉFENSES vont à QUI ENCAISSE, et chacune a SA cible — la CA, la sauvegarde visée, et « toutes les
+##     sauvegardes » qui s'ajoute à toutes (c'est cette séparation qu'un seul compteur ne saurait pas dire) ;
+##   • l'ATTAQUE DES SORTS ne compte que sur un pouvoir qui demande un jet de touche ;
+##   • le NOMBRE D'ATTAQUES a DEUX chemins et c'est voulu : le champ d'un objet (qui manquait à la liste des bonus
+##     passifs) se lit sur la FICHE, l'entrée conditionnelle se lit sur le COUP — parce que la fiche ne sait pas qui
+##     elle frappe. Les deux sont éprouvés ici.
+## ⚠️ LES VALEURS SONT CELLES DE L'ESSAI, jamais celles du catalogue du joueur : on éprouve la plomberie.
+func test_les_cibles_de_la_liste() -> void:
+	_debut("La liste des cibles : chaque famille traverse le système où elle vit")
+
+	var peuples := _un_peuple()
+	var regles := ReglesD20.new()
+
+	# ── 1. LES DÉFENSES : elles appartiennent à QUI ENCAISSE.
+	var bretteur := _un_combattant("Le bretteur de l'essai", peuples[2], peuples[3])
+	_un_objet(bretteur, "Une épée", "épée", [] as Array[EffetConditionnel])
+	var piquier := _un_combattant("Le piquier de l'essai", peuples[0], peuples[1])
+	_un_objet(piquier, "Une lance", "lance", [
+		_une_entree(EffetConditionnel.Avantage.FORT, "épée", null, null, [
+			_un_effet(GameConstants.EffectTarget.AC, "4"),
+			_un_effet(GameConstants.EffectTarget.VIG, "5"),
+			_un_effet(GameConstants.EffectTarget.REF, "3"),
+			_un_effet(GameConstants.EffectTarget.ALL_SAVES, "2"),
+		] as Array[EffetCapacite])
+	])
+
+	var ca_nue: int = regles.valeur_defense(piquier)
+	_egal(regles.valeur_defense_contre(piquier, bretteur) - ca_nue, 4,
+		"⭐ La CA gagne ses 4 points contre l'épée")
+	seed(GRAINE)
+	_egal(regles.resoudre_attaque_contre(bretteur, piquier).defense - ca_nue, 4, "…et le coup la vise avec")
+	_egal(regles.valeur_defense_de_sauvegarde(piquier, "vigueur"), 10,
+		"⚠️ La porte SANS adversaire (la fiche seule) ne peut pas lire l'entrée : la vigueur nue reste 10")
+	seed(GRAINE)
+	_egal(regles.resoudre_attaque_contre(bretteur, piquier, "vigueur").defense - (10 + 5), 2,
+		"⭐ …où « toutes les sauvegardes » s'ajoute aussi")
+	seed(GRAINE)
+	_egal(regles.resoudre_attaque_contre(bretteur, piquier, "reflexe").defense - 10, 3 + 2,
+		"…et la sauvegarde visée y ajoute la sienne")
+	seed(GRAINE)
+	_egal(regles.resoudre_attaque_contre(bretteur, piquier, "volonte").defense - 10, 2,
+		"…tandis qu'une sauvegarde que l'entrée ne vise pas ne reçoit que « toutes les sauvegardes »")
+
+	# ── 2. L'ATTAQUE DES SORTS : elle ne compte que sur un pouvoir qui demande un jet de touche.
+	var mage := _un_combattant("Le mage de l'essai", peuples[2], peuples[3])
+	_un_objet(mage, "Un bâton", "", [
+		_une_entree(EffetConditionnel.Avantage.FORT, "lance", null, null,
+			[_un_effet(GameConstants.EffectTarget.ATTAQUE_SORT, "5")] as Array[EffetCapacite])
+	])
+	var sort := FicheCapacite.new()
+	sort.nom = "Trait de feu d'essai"
+	sort.is_spell_attack = true
+	var sans_le_sort: int = regles.bonus_de_touche_contre(mage, piquier, false, null)
+	_egal(regles.bonus_de_touche_contre(mage, piquier, false, sort) - sans_le_sort, 5,
+		"⭐ L'« attaque des sorts » compte quand le pouvoir en est un")
+	_egal(regles.bonus_de_touche_contre(mage, bretteur, false, sort) - sans_le_sort, 0,
+		"…et pas contre une autre catégorie")
+
+	# ── 3. LE NOMBRE D'ATTAQUES : le champ d'objet (sur la FICHE), puis l'entrée conditionnelle (sur le COUP).
+	var gantelets := _un_combattant("Le porteur de gantelets", peuples[2], peuples[3])
+	var arme_rapide := _un_objet(gantelets, "Gantelets d'essai", "", [] as Array[EffetConditionnel])
+	_egal(gantelets.get_nb_attaques(), 1, "Un combattant de niveau 1 frappe une fois")
+	arme_rapide.bonus_nb_attaques = 1
+	_egal(gantelets.get_nb_attaques(), 2,
+		"⭐ Le champ d'objet ajoute un coup — il manquait à la liste des bonus passifs")
+	arme_rapide.effets_conditionnels = ([
+		_une_entree(EffetConditionnel.Avantage.FORT, "lance", null, null,
+			[_un_effet(GameConstants.EffectTarget.NB_ATTAQUES, "1")] as Array[EffetCapacite])
+	] as Array[EffetConditionnel])
+	_egal(gantelets.get_nb_attaques(), 2,
+		"⚠️ La FICHE seule ne peut pas savoir qui elle frappe : son compte ne bouge pas")
+	_egal(BonusConditionnels.nb_attaques_de_coup(gantelets, piquier), 3,
+		"⭐ …mais la porte du COUP, qui connaît l'adversaire, ajoute le sien")
+	_egal(BonusConditionnels.nb_attaques_de_coup(gantelets, bretteur), 2,
+		"…et rien contre une autre catégorie")
+
+	# ── 4. LE d100/STRATÉGIQUE : la même cible, dans les DÉGÂTS cette fois (sa demande : « tu peux câbler sur tous
+	# les systèmes, aucune raison qu'un des trois n'en bénéficie pas »).
+	var piquier_du_d100 := _un_combattant("Le piquier du d100", peuples[0], peuples[1])
+	_un_objet(piquier_du_d100, "Une lance", "lance", [] as Array[EffetConditionnel])
+	var hacheur_du_d100 := _un_combattant("Le hacheur du d100", peuples[2], peuples[3])
+	_un_objet(hacheur_du_d100, "Une hache", "hache", [] as Array[EffetConditionnel])
+	var regles_d100 := ReglesD100.new()
+	# ⚠️ L'ENTRÉE EST SUR CE QUI FRAPPE : c'est le campement du frappeur, et c'est la « lance » que tient l'adversaire
+	# qui le déclenche (comme partout : la condition regarde l'AUTRE).
+	var frappeur_du_d100 := _un_combattant("Le frappeur du d100", peuples[2], peuples[3])
+	_un_objet(frappeur_du_d100, "Une hache", "hache", [
+		_une_entree(EffetConditionnel.Avantage.FORT, "lance", null, null,
+			[_un_effet(GameConstants.EffectTarget.ATTAQUE, "2")] as Array[EffetCapacite])
+	])
+	# ⚠️ DEUX APPELS À GRAINE ÉGALE : la formule tire le modificateur de dégâts, et comparer deux tirages différents
+	# ne prouverait rien — le même dé des deux côtés laisse l'effet conditionnel seul en cause.
+	seed(GRAINE)
+	var degats_contre_lance: Dictionary = regles_d100.valeurs_degats(frappeur_du_d100, piquier_du_d100)
+	seed(GRAINE)
+	var degats_contre_hache: Dictionary = regles_d100.valeurs_degats(frappeur_du_d100, hacheur_du_d100)
+	_egal(int(degats_contre_lance["valeur_stat"]) - int(degats_contre_hache["valeur_stat"]), 2,
+		"⭐ Le d100 aussi : la stat qui frappe gagne les 2 points du campement FORT")
+	_egal(int(degats_contre_lance["valeur"]) - int(degats_contre_hache["valeur"]), 2,
+		"…et sa valeur de dégâts suit (le journal recompose donc ce qu'il affiche)")
+
+	# ── 5. LA SYMÉTRIE DU d100 : « bonus toucher » y RABAISSE LA VALEUR CIBLE, au lieu de monter le jet.
+	# Sa demande : « ce qu'on pourrait implémenter en revanche comme symétrie, c'est le bonus touche du srpg en d100
+	# qui pourrait réduire la valeur cible pour être équivalent ».
+	# ⚠️ ON COMPARE DEUX FRAPPEURS SUR LA MÊME CIBLE : une autre cible (une autre race, une autre classe) changerait
+	# aussi sa Défense, et l'écart ne prouverait plus rien de l'effet.
+	var nu_du_d100 := _un_combattant("Le frappeur nu du d100", peuples[2], peuples[3])
+	_un_objet(nu_du_d100, "Une lame", "", [] as Array[EffetConditionnel])
+	var fin_limier := _un_combattant("Le frappeur précis du d100", peuples[2], peuples[3])
+	_un_objet(fin_limier, "Une lame", "", [
+		_une_entree(EffetConditionnel.Avantage.FORT, "lance", null, null,
+			[_un_effet(GameConstants.EffectTarget.BONUS_TOUCHER, "20")] as Array[EffetCapacite])
+	])
+	var toucher_nu: int = ChancesDeToucher.pour(regles_d100, nu_du_d100, piquier_du_d100)
+	var toucher_precis: int = ChancesDeToucher.pour(regles_d100, fin_limier, piquier_du_d100)
+	_verifier(toucher_nu >= 0 and toucher_precis > toucher_nu,
+		"⭐ Le « bonus toucher » rabaisse la cible du d100 : %d %% → %d %%" % [toucher_nu, toucher_precis])
+	_egal(
+		ChancesDeToucher.pour(regles_d100, fin_limier, hacheur_du_d100),
+		ChancesDeToucher.pour(regles_d100, nu_du_d100, hacheur_du_d100),
+		"…et contre une catégorie que l'entrée ne vise pas, les deux frappeurs sont identiques"
+	)
+
+	_fin("La liste des cibles : chaque famille traverse le système où elle vit")
