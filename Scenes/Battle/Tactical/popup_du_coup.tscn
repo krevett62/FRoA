@@ -83,7 +83,7 @@ layout_mode = 1
 offset_left = 26.0
 offset_top = 24.0
 offset_right = 286.0
-offset_bottom = -14.0
+offset_bottom = 456.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
@@ -112,7 +112,7 @@ anchor_right = 1.0
 offset_left = -286.0
 offset_top = 24.0
 offset_right = -26.0
-offset_bottom = -14.0
+offset_bottom = 456.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
