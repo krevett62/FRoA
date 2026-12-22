@@ -25,8 +25,15 @@ extends RefCounted
 ##   • `walk` — avancer : `walk` / `marche`
 ##   • `attack` — frapper : `attack` / `attaque`
 ##   • `hurt` — encaisser : `hurt` / `touche` / `blesse`
+##   • `dodge` — esquiver : `dodge` / `esquive` / `evite`
 ##   • `cast` — lancer un pouvoir : `cast` / `incantation` / `sort`
 ##   • `die` — tomber : `die` / `mort` / `dead`
+##
+## ⭐⭐⭐ `dodge` EST NÉE LE 21 DÉC. 2026, d'une demande de l'auteur sur la fenêtre d'un duel : « le défenseur joue son
+## animation d'esquive si le coup rate ». ⚠️ IL MANQUAIT UNE FAMILLE, PAS UN BRANCHEMENT : un écran qui aurait joué
+## `hurt` sur un coup raté aurait montré une créature qui encaisse ce qu'elle vient d'éviter. Une créature dont la
+## planche n'a pas d'esquive ne joue simplement RIEN dans cette famille — c'est le comportement voulu (voir `serie_de`
+## et l'absence de repli entre les séries), et non un trou à combler par un clip de fortune.
 ##
 ## ⚠️ LE PREMIER SYNONYME EST LE NOM DE BASE, celui qui passe avant tout : un clip nommé exactement `hurt` gagne
 ## sur `blesse`, et `idle` sur `repos`.
@@ -38,6 +45,7 @@ const FAMILLES: Dictionary = {
 	&"walk": [&"walk", &"marche"],
 	&"attack": [&"attack", &"attaque"],
 	&"hurt": [&"hurt", &"touche", &"blesse"],
+	&"dodge": [&"dodge", &"esquive", &"evite"],
 	&"cast": [&"cast", &"incantation", &"sort"],
 	&"die": [&"die", &"mort", &"dead"],
 }
@@ -68,7 +76,7 @@ const MOTS_DE_DIRECTION: Dictionary = {
 ## LES ÉTATS QUI RETOMBENT AU REPOS une fois leur clip fini — un coup porté, un coup encaissé, un sort lancé : la
 ## créature ne reste pas figée dans sa posture. ⭐ `die` n'en est PAS (un mort reste tombé), et `walk` non plus (c'est
 ## la fin du trajet qui le ramène au repos, pas la fin du clip).
-const ETATS_PASSAGERS: Array[StringName] = [&"attack", &"hurt", &"cast"]
+const ETATS_PASSAGERS: Array[StringName] = [&"attack", &"hurt", &"dodge", &"cast"]
 
 
 ## ==============================================================================
