@@ -181,6 +181,12 @@ func _ready() -> void:
 	# la partie (voir _remplir_systemes). C'est _essai_en_cours qui le dit, jamais l'équipe mise de
 	# côté, qui peut être nulle sans qu'aucun essai n'ait été lancé.
 	if _essai_en_cours:
+		# ⭐⭐⭐⭐⭐ ET ON DIT QU'UNE REPRISE EST EN COURS (22 déc. 2026, LA cause du bug des rangées vides) :
+		# la reprise REBÂTIT l'écran, et chaque rebâtiment touche les sélecteurs, ce qui appelle leurs
+		# gestionnaires — lesquels ÉCRIVENT la mémoire. La reprise effaçait donc, avant de les lire, les
+		# choix qu'elle était venue reprendre : d'où « carte vide, rangées vides, qté 1, Niv 1, sauf la
+		# configuration ». Le drapeau ferme cette fenêtre (voir memoriser_les_choix).
+		_reprise_a_faire = true
 		_restituer()
 	else:
 		# On ENTRE dans l'arène : on met le système de la partie de côté avant que le sélecteur
@@ -193,6 +199,9 @@ func _ready() -> void:
 	_nb_joueurs = int(_memoire.get("nb_joueurs", 0))
 	_nb_monstres = int(_memoire.get("nb_monstres", 0))
 	_remplir_l_ecran()
+	# ⭐⭐⭐⭐⭐ LA REPRISE EST FINIE : les choix sont reposés, la mémoire peut de nouveau s'écrire (voir
+	# _reprise_a_faire). C'est le SEUL instant où elle doit se taire, et il ne dure qu'un _ready.
+	_reprise_a_faire = false
 
 
 ## ==============================================================================
@@ -200,10 +209,14 @@ func _ready() -> void:
 ## ==============================================================================
 
 func _exit_tree() -> void:
-	# ⭐ On retient les choix de l'essai en cours avant de quitter l'écran : c'est par ici que passent
-	# les deux sorties (partir LANCER un essai, ou rentrer au hub), et au retour du combat l'arène
-	# repartira de là (voir restaurer_les_choix).
-	memoriser_les_choix()
+	# ⭐⭐⭐⭐⭐ ON N'ÉCRIT PAS LA MÉMOIRE EN PARTANT LANCER UN ESSAI (22 déc. 2026). Les deux sorties de cet
+	# écran ne se ressemblent pas : rentrer au hub laisse l'écran tel que l'auteur l'a réglé, mais PARTIR
+	# LANCER le rebâtit, et la sortie tombait alors sur un écran vide — elle écrasait les choix fraîchement
+	# retenus par `preparer_l_essai` avec `carte = ""` et des rangées vides. Le retour ne retrouvait plus rien.
+	# C'est `_essai_en_cours` qui dit laquelle des deux sorties c'est, exactement comme il le fait deux lignes
+	# plus bas pour le système — et c'est lui qui a déjà dit la vérité au lancement.
+	if not _essai_en_cours:
+		memoriser_les_choix()
 	# On quitte l'arène pour de bon (retour au hub) : on rend son système à la partie. SAUF quand on
 	# part LANCER un essai — _essai_en_cours dit lequel des deux, et c'est _restituer, au retour du
 	# combat, qui rendra le sien à la partie.
@@ -1611,6 +1624,17 @@ func _preter_la_carte() -> void:
 ## La moitié vérifiable du lancement : elle prépare l'équipe d'essai et le système de règles,
 ## sans changer de scène (c'est GameState.lancer_combat qui s'en charge, juste après).
 func preparer_l_essai() -> bool:
+	# ⭐⭐⭐⭐⭐ LA MÉMOIRE S'ÉCRIT ICI, ET AVANT TOUT LE RESTE (22 déc. 2026). L'écran se rebâtit pendant le
+	# lancement — c'est même tout son travail — et la sortie qui suit (`_exit_tree`) le voyait alors VIDE :
+	# elle retenait `carte = ""` et des rangées vides, donc le retour ne pouvait plus rien reposer.
+	# ⚠️⚠️ MESURÉ, et c'est ce qui a mis sur la piste : quand la carte vient du WIDGET (le geste de l'auteur),
+	# la mémoire portait `monstres = ["", "", "", "", "", ""]` alors que l'écran affichait un `Warrior.tres` —
+	# et le retour rendait « carte vide, rangées vides, qté 1, Niv 1, sauf la configuration », mot pour mot le
+	# symptôme signalé. Par la porte silencieuse (`_poser_la_carte`), la sortie tombait sur un écran plein et
+	# tout allait bien : d'où un défaut qui ne se voyait QUE sur le chemin de l'auteur.
+	# Ici, l'écran est encore exactement ce que l'auteur vient de régler : c'est le seul instant où la
+	# mémoire peut dire la vérité.
+	memoriser_les_choix()
 	var mission := _la_mission_choisie()
 	var joueurs := _joueurs_choisis()
 	if joueurs.is_empty():
@@ -1923,9 +1947,22 @@ func _chemin_de_la_configuration(index: int) -> String:
 	return _configurations[index]
 
 
+## ⭐⭐⭐⭐⭐ LA FENÊTRE DE LA REPRISE (22 déc. 2026). Pendant qu'un écran rejoue les choix d'un essai, les
+## rebâtiments passent par les sélecteurs et leurs gestionnaires, qui ÉCRIVENT la mémoire : la reprise
+## écrasait donc ses propres choix juste avant de les lire. Ce drapeau la fait taire le temps d'un `_ready`.
+## ⚠️ Il n'existe QUE pour ça, et il est remis à faux dès que l'écran est rebâti.
+static var _reprise_a_faire: bool = false
+
+
 ## Ce que l'arène retient en quittant l'écran (voir _exit_tree : on part lancer un essai, ou on rentre
 ## au hub — les deux passent par là).
+##
+## ⚠️⚠️ ELLE SE TAIT PENDANT UNE REPRISE : c'est la règle qui répare le bug du 22 déc. 2026 (voir
+## `_reprise_a_faire`). Sans elle, le rebâtiment qui accompagne la reprise réécrivait une mémoire VIDE
+## avant que la reprise n'y lise quoi que ce soit.
 func memoriser_les_choix() -> void:
+	if _reprise_a_faire:
+		return
 	var table := ""
 	var index_table: int = _choix_table.selected
 	if index_table >= 0 and index_table < _tables.size():

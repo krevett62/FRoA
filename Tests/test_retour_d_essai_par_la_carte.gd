@@ -89,8 +89,18 @@ func test_les_rangees_reviennent_apres_un_essai_de_carte() -> void:
 	GameState.equipe_active = null
 
 	# ---------- 1. ON RÈGLE, COMME L'AUTEUR ----------
+	# ⚠️⚠️ LA CARTE SE CHOISIT PAR LE WIDGET, PAS PAR `_poser_la_carte` (22 déc. 2026) : c'est CE chemin qui
+	# perdait les rangées. La porte silencieuse, elle, n'a jamais échoué — et une suite qui la prend reste
+	# donc aveugle. Ici, la reprise rebâtit l'écran, ce qui touche les sélecteurs et ÉCRIT la mémoire :
+	# c'est ce croisement-là qui vidait les choix (voir combat_debug._reprise_a_faire).
 	var avant: Control = _arene(true)
-	avant.call("_poser_la_carte", CHEMIN_CARTE)
+	var indice := -1
+	for i in range(avant._choix_carte.item_count):
+		if str(avant._choix_carte.get_item_metadata(i)) == CHEMIN_CARTE:
+			indice = i
+	_verifier(indice >= 0, "la carte %s devrait être dans la liste du sélecteur" % CHEMIN_CARTE)
+	avant._choix_carte.selected = indice
+	avant.call("_sur_carte_change", indice)
 	avant._carte_a_preter = true
 	avant.call("_preter_la_carte")
 	_verifier(not avant._carte_choisie.is_empty(), "la carte aurait dû se poser dans le sélecteur")
@@ -108,6 +118,13 @@ func test_les_rangees_reviennent_apres_un_essai_de_carte() -> void:
 	# ---------- 2. ON LANCE (c'est ce qui met la partie de côté et arme le retour) ----------
 	var parti: bool = avant.call("preparer_l_essai")
 	_verifier(parti, "l'essai aurait dû partir : un héros et une carte sont choisis")
+	# ⭐⭐⭐ LA VÉRIFICATION QUI MANQUAIT, ET QUI VAUDRAIT À ELLE SEULE LE BUG DU 22 DÉC. : au moment du
+	# lancement, la mémoire doit DÉJÀ porter ce que l'écran montre. Elle portait `["", "", ""]` — et le
+	# retour n'avait alors plus rien à reposer, quelle que soit la qualité du reste.
+	var script := load("res://Scenes/Debug/combat_debug.gd") as GDScript
+	var memorise_au_lancement: Array = (script._memoire as Dictionary).get("monstres", [])
+	_verifier(not memorise_au_lancement.is_empty() and not str(memorise_au_lancement[0]).is_empty(),
+		"au lancement, la mémoire doit déjà porter la fiche de la rangée 0 (elle disait \"\")")
 	_egal(GameState.slot_actuel, GameState.SLOT_AUCUN,
 		"un essai met la partie de côté : plus aucun slot à écrire")
 
