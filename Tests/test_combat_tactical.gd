@@ -1204,6 +1204,13 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 	monstre.pv_max = 9999
 	monstre.pv_actuels = 9999
 
+	# ⚠️ LES DEUX COMBATTANTS DOIVENT AVOIR UNE IMAGE DE COMBAT : le miroir du duel ne s'applique qu'à elle (un portrait
+	# se donne de face et n'est jamais retourné, voir `PopupDuCoup._remplir_un_cote`) — sans quoi l'essai regarderait un
+	# cas qui ne se produit pas en jeu. L'image elle-même n'a aucune importance : c'est le SENS qui est éprouvé.
+	for pour in [heros, monstre]:
+		if pour.sprite == null:
+			pour.sprite = load("res://Assets/Icons/icon.svg") as Texture2D
+
 	# ⭐ UN ÉTAT EN COURS, posé par la PORTE DU JEU (la même que le bouton « Défense » du plateau) : c'est ce qui se
 	# lisait sur le sprite, et qui doit maintenant se lire dans la bande.
 	ActionsDeCombat.poser_la_defense(monstre)
@@ -1289,8 +1296,116 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 		)
 	_verifier(a_une_pastille, "⭐⭐ …et la garde du défenseur s'y voit (elle ne se dessine plus sur le sprite)")
 
+	# 4. LE SENS DU DUEL : LES DEUX SE FONT FACE (22 déc. 2026, retour de l'auteur : « l'animation d'attaque se fait du
+	# mauvais côté (et l'idle aussi en fait tout semble inversé) »).
+	#
+	# ⚠️⚠️ LE DESSIN DE COMBAT REGARDE À GAUCHE — mesuré sur une planche-contact agrandie des images extraites (la hache
+	# part vers la gauche, la convention de Fire Emblem où l'arme pointe vers l'adversaire), et c'est le MÊME sens que le
+	# profil des bandes de map que l'auteur a validé en jeu. C'est donc l'ATTAQUANT — celui de gauche — qu'on retourne :
+	# sans ce miroir il tournerait le dos à sa cible, et son animation d'attaque partirait du mauvais côté. Le défenseur
+	# garde le dessin tel quel, et il regarde vers l'attaquant.
+	var image_attaquant := fenetre.vignette_attaquant.find_child("ImagePerso", true, false) as Node2D
+	var image_defenseur := fenetre.vignette_defenseur.find_child("ImagePerso", true, false) as Node2D
+	_verifier(image_attaquant != null and image_defenseur != null, "Les deux vignettes ont leur image")
+	if image_attaquant != null and image_defenseur != null:
+		_verifier(
+			_est_retournee(image_attaquant),
+			"⭐⭐ L'attaquant, à gauche, est retourné : il regarde vers sa cible"
+		)
+		_verifier(
+			not _est_retournee(image_defenseur),
+			"⭐⭐ …et le défenseur, à droite, garde son dessin : il regarde vers l'attaquant"
+		)
+
+	# 5. UN COUP RATÉ, PUIS UN COUP PORTÉ (22 déc. 2026, retour de l'auteur : « je ne vois toujours pas d'esquive quand
+	# il devrait y en avoir une »).
+	#
+	# ⚠️⚠️ L'ESSAI FABRIQUE LA SÉRIE QU'IL ÉPROUVE : les clips du raté et de l'esquive ne doivent exister que pour lui,
+	# et une planche du catalogue changerait sous ses pieds (l'auteur réimporte ses classes une par une). C'est aussi ce
+	# qui rend l'essai déterministe — il ne parie sur aucun dé.
+	#
+	# ⭐⭐⭐ ET LE RATÉ SE VOIT DES DEUX CÔTÉS : le défenseur joue son esquive, et l'ATTAQUANT joue le geste de son coup
+	# raté (le mode 12 de sa planche, `attack_missed`) — sans quoi un raté n'aurait AUCUN témoin quand la planche d'en
+	# face ne sait pas esquiver, ce qui est le cas de presque tout le catalogue aujourd'hui.
+	var gestes := _une_serie_de_gestes([&"idle", &"attack", &"attack_missed", &"dodge", &"hurt"])
+	for pour in [heros, monstre]:
+		pour.animations = gestes
+	fenetre.ouvrir(ecran.regles, heros, monstre, null, true, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	fenetre.jouer_les_gestes(false)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack_missed",
+		"⭐⭐ UN COUP RATÉ joue le geste du raté, du côté de celui qui frappe"
+	)
+	_egal(
+		_le_clip_joue(fenetre.vignette_defenseur), &"dodge",
+		"⭐⭐ …et l'ESQUIVE, du côté de celui qui l'a évité"
+	)
+
+	fenetre.jouer_les_gestes(true)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
+		"…et un coup PORTÉ joue l'attaque ordinaire, pas le geste du raté"
+	)
+	_egal(
+		_le_clip_joue(fenetre.vignette_defenseur), &"hurt",
+		"…tandis que le défenseur joue ce qu'il a pour encaisser (`hurt` — « touche » dans les mots de l'auteur)"
+	)
+
+	# ⚠️ ET UNE PLANCHE QUI IGNORE LE RATÉ NE TOMBE PAS SUR SON REPOS : elle reçoit son attaque ordinaire (sans quoi un
+	# raté ferait s'asseoir le combattant, voir `PopupDuCoup._geste_de_l_attaquant`).
+	var sans_rate := _une_serie_de_gestes([&"idle", &"attack"])
+	for pour in [heros, monstre]:
+		pour.animations = sans_rate
+	fenetre.ouvrir(ecran.regles, heros, monstre, null, true, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	fenetre.jouer_les_gestes(false)
+	_egal(
+		_le_clip_joue(fenetre.vignette_attaquant), &"attack",
+		"⭐ Une planche sans geste de raté joue son attaque ordinaire, jamais son repos"
+	)
+
 	ecran.queue_free()
 	_fin(nom)
+
+
+## LE CLIP QUE LA VIGNETTE JOUE EN CE MOMENT — `&""` quand elle ne montre qu'une image fixe (ou rien du tout), ce qui est
+## justement la réponse attendue d'un défenseur dont la planche ne sait pas encaisser.
+func _le_clip_joue(vignette: Node) -> StringName:
+	if vignette == null:
+		return &""
+	var image := vignette.find_child("ImagePerso", true, false)
+	if image is AnimatedSprite2D:
+		return (image as AnimatedSprite2D).animation
+	return &""
+
+
+## UNE SÉRIE DE L'ESSAI : les clips demandés, une image unie de 8 pixels chacun, la même pour tous.
+## ⚠️ Un `SpriteFrames` neuf porte déjà une animation « default » VIDE : on la retire, sinon « la première animation de
+## la série » serait la sienne (voir Tests/test_animations_des_creatures.gd).
+func _une_serie_de_gestes(clips: Array[StringName]) -> SpriteFrames:
+	var serie := SpriteFrames.new()
+	serie.remove_animation(&"default")
+	var image := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.8, 0.3, 0.3, 1.0))
+	var texture := ImageTexture.create_from_image(image)
+	for clip in clips:
+		serie.add_animation(clip)
+		serie.add_frame(clip, texture)
+	return serie
+
+
+## L'IMAGE EST-ELLE RETOURNÉE ? `flip_h` existe sur les deux sortes d'image qu'une vignette monte (un `Sprite2D`, et un
+## `AnimatedSprite2D` quand la fiche apporte une série) : c'est la seule raison de ces deux branches.
+func _est_retournee(image: Node2D) -> bool:
+	if image is AnimatedSprite2D:
+		return (image as AnimatedSprite2D).flip_h
+	if image is Sprite2D:
+		return (image as Sprite2D).flip_h
+	return false
 
 
 ## UNE BANDE ÉCRIT-ELLE CETTE LIGNE ? Un simple balayage de ses étiquettes — l'essai ne parie donc pas sur l'ordre des

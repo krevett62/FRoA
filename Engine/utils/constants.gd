@@ -79,7 +79,7 @@ const ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL: float = 2.5
 ##
 ## C'EST ICI QU'ON LE RÈGLE, et c'est la seule chose qui décide de leur cadence dans cette fenêtre
 ## (voir `PopupDuCoup.ouvrir`, qui la passe aux deux vignettes).
-const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.65
+const VITESSE_DES_ANIMATIONS_DANS_LE_DUEL: float = 0.35
 
 ## ⭐⭐⭐ LE DÉLAI ENTRE DEUX IMPACTS D'UN MÊME SORT (16 déc. 2026, demande de l'auteur : « j'aimerais en mode
 ## classique on puisse afficher plusieurs impacts avec un court délai entre eux sur certains sorts »).

@@ -246,7 +246,20 @@ func montrer_le_resultat(texte: String, couleur: Color = Color(0, 0, 0, 0)) -> v
 ## qui rend le repos avant la première animation), donc il vaut pour toutes les créatures du jeu à la fois.
 func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
 	if vignette_attaquant != null:
-		vignette_attaquant.jouer_le_geste(&"attack")
+		# ⭐⭐⭐ UN COUP RATÉ A SON PROPRE GESTE, DU CÔTÉ DE CELUI QUI FRAPPE (22 déc. 2026, retour de l'auteur : « je ne
+		# vois toujours pas d'esquive quand il devrait y en avoir une »).
+		#
+		# ⚠️⚠️ UNE PLANCHE DE FE DÉCRIT CETTE IMAGE-LÀ EN TOUTES LETTRES (le mode 12 du classeur, extrait sous le nom
+		# `attack_missed` : 22 images, la même longueur que l'attaque), et RIEN NE LA JOUAIT : l'attaquant balançait son
+		# coup comme s'il avait porté, et le seul témoin du raté était l'esquive d'en face. Or celle-ci n'existe pas
+		# toujours — une planche peut n'avoir aucune image d'esquive, et la règle ne joue alors RIEN plutôt qu'un faux
+		# geste (voir `AnimationsDeCreature.ETATS_DE_REACTION`). Le geste du raté, lui, ne s'invente pas : il vient de
+		# la MÊME planche que l'attaque, et il est donc le seul à pouvoir dire au joueur que le coup n'a pas porté.
+		#
+		# ⚠️ ET ON LE DEMANDE À LA RÈGLE AVANT DE LE JOUER : une série qui ne connaît pas `attack_missed` (une planche
+		# faite à la main, par exemple) reçoit son attaque ordinaire — sans quoi elle serait retombée sur son repos, et
+		# un raté aurait fait s'asseoir le combattant.
+		vignette_attaquant.jouer_le_geste(_geste_de_l_attaquant(touche))
 	if vignette_defenseur == null:
 		return
 	if tombe:
@@ -264,6 +277,19 @@ func jouer_les_gestes(touche: bool, tombe: bool = false) -> void:
 		_flasher()
 	else:
 		vignette_defenseur.jouer_le_geste(&"dodge")
+
+
+## ⭐⭐ LE GESTE DE L'ATTAQUANT POUR CE COUP (voir `jouer_les_gestes`) : son attaque, ou SON COUP RATÉ quand le coup n'a
+## pas porté et que sa planche sait le mimer.
+##
+## ⚠️ LA QUESTION SE POSE À LA VIGNETTE, PAS À LA FICHE : c'est elle qui tient la série que le duel joue. Et c'est la
+## règle (`AnimationsDeCreature.nom_de`) qui décide des clips, donc elle seule sait si `attack_missed` existe — au mot
+## près. Demander le geste à l'aveugle ferait retomber une planche qui l'ignore sur son REPOS, et un raté ferait alors
+## s'asseoir le combattant au lieu de le manquer.
+func _geste_de_l_attaquant(touche: bool) -> StringName:
+	if vignette_attaquant != null and not touche and vignette_attaquant.sait_jouer(&"attack_missed"):
+		return &"attack_missed"
+	return &"attack"
 
 
 ## ⭐⭐⭐ LE FLASH DU COUP (22 déc. 2026, demande de l'auteur : « sur un hurt on rajoutera un léger flash de l'écran
@@ -309,18 +335,27 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 	if vignette != null and fiche != null:
 		vignette.actualiser(fiche, 0, true, 0, false)
 		vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# ⭐⭐⭐ CELUI DE DROITE REGARDE VERS LA GAUCHE (21 déc. 2026, demande de l'auteur : « le sprite à droite en
-		# flip_h (ils regardent tous les deux du même côté) »). ⚠️ LA QUESTION N'EST PAS « HÉROS OU ENNEMI », MAIS « DE
-		# QUEL CÔTÉ DE LA FENÊTRE » : c'est l'alignement qui le dit, et l'appelant le passe déjà — l'attaquant à gauche,
-		# le défenseur à droite, quelle que soit leur allégeance. Les deux se font donc face, toujours.
+		# ⭐⭐⭐ CELUI DE GAUCHE REGARDE VERS LA DROITE (22 déc. 2026, retour de l'auteur : « l'animation d'attaque se
+		# fait du mauvais côté (et l'idle aussi en fait tout semble inversé) »).
 		#
-		# ⚠️⚠️ MAIS ON NE RETOURNE QUE CE QUI REGARDE DE PROFIL (22 déc. 2026, retour de l'auteur : « de nouveau les
+		# ⚠️⚠️ LE DESSIN DE COMBAT REGARDE À GAUCHE, ET C'EST MESURÉ (planche-contact agrandie des images extraites) :
+		# la hache part vers la gauche et se tient devant — la convention de Fire Emblem, où l'arme pointe vers
+		# l'adversaire —, exactement comme le profil des bandes de MAP, que l'auteur a validé en jeu. Un combattant qui
+		# n'est PAS retourné regarde donc à gauche.
+		#   • l'ATTAQUANT est à gauche : sans miroir il tourne le dos au défenseur — d'où « l'attaque se fait du mauvais
+		#     côté ». C'est LUI qu'on retourne, et il regarde alors vers sa cible ;
+		#   • le DÉFENSEUR est à droite : il garde le dessin tel quel, et il regarde vers la gauche, donc vers
+		#     l'attaquant.
+		# ⚠️⚠️ LA VERSION D'AVANT FAISAIT L'INVERSE (elle retournait celui de droite), et les deux combattants se
+		# tournaient alors le DOS — « tout semble inversé », mot pour mot.
+		#
+		# ⚠️ MAIS ON NE RETOURNE QUE CE QUI REGARDE DE PROFIL (22 déc. 2026, retour de l'auteur : « de nouveau les
 		# sprites sont inversés »). Une fiche SANS sprite de combat montre son PORTRAIT (`get_sprite_classique` : le
 		# sprite, et le portrait en dernier recours) — et un portrait se donne de FACE, cadré sur le visage : le mettre
 		# en miroir ne le fait pas regarder de l'autre côté, ça le rend simplement à l'envers. Le miroir ne vaut donc
 		# que pour une image de combat, celle qui a un côté où regarder (une série d'animation, ou un sprite).
 		var a_une_image_de_combat := fiche.get_animations_classiques() != null or fiche.sprite != null
-		vignette.retourner_l_image(a_une_image_de_combat and alignement == HORIZONTAL_ALIGNMENT_RIGHT)
+		vignette.retourner_l_image(a_une_image_de_combat and alignement == HORIZONTAL_ALIGNMENT_LEFT)
 		vignette.teinter_le_nom(couleur)
 		# ⚠️ EN DERNIER, ET C'EST L'ORDRE QUI COMPTE : `actualiser` écrit les informations, on les cache juste après.
 		# Les repères cachés restent comptés pour la place de l'image (voir `HeroBattleCard.cacher_les_infos`) : le

@@ -454,6 +454,26 @@ func jouer_le_geste(etat: StringName) -> void:
 	_animer(etat)
 
 
+## ⭐⭐ CETTE VIGNETTE SAIT-ELLE JOUER CET ÉTAT, AU MOT PRÈS ? (22 déc. 2026, pour la fenêtre d'un duel : « je ne vois
+## toujours pas d'esquive quand il devrait y en avoir une »).
+##
+## ⚠️⚠️ C'EST LA QUESTION QUE PERSONNE NE POUVAIT POSER AVANT : la vignette est la seule à tenir la série, et un écran
+## qui veut jouer un geste PRÉCIS — le raté d'un coup, par exemple — doit savoir s'il existe, au lieu de le demander à
+## l'aveugle et de voir la règle retomber sur le repos (un raté qui fait s'asseoir le combattant).
+##
+## Rend FAUX sans série (une image fixe ne joue rien), et faux pour un état que la série ne porte pas — y compris les
+## états de réaction, qu'une planche peut parfaitement ignorer (voir `AnimationsDeCreature.ETATS_DE_REACTION`).
+## ⚠️ LE MOT DOIT ÊTRE EXACT : une VARIANTE ne compte pas. `sait_jouer(&"attack")` est faux sur une série qui n'aurait
+## qu'`attack_critical`, exactement comme la règle l'entend.
+func sait_jouer(etat: StringName) -> bool:
+	if not (_image is AnimatedSprite2D):
+		return false
+	var animee := _image as AnimatedSprite2D
+	if animee.sprite_frames == null:
+		return false
+	return AnimationsDeCreature.nom_de(animee.sprite_frames, etat) == etat
+
+
 func _accorder_l_image(fiche: FicheEntite, en_combat: bool) -> void:
 	if portrait == null or fiche == null:
 		return
