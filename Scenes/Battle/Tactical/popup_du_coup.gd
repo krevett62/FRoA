@@ -42,9 +42,15 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 ## — la même chaîne, avec son dé et ses couleurs. Un simple `Label` aurait affiché les balises en clair.
 @onready var resultat: RichTextLabel = find_child("Resultat", true, false)
 
-## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste. Un seul endroit : l'écran n'a pas à
-## écrire ce mot, et il changera ici s'il en veut un autre.
-const MOT_DE_SORTIE := "Clic pour continuer"
+## Ce que la fenêtre dit au joueur pour qu'il sache qu'elle attend un geste.
+##
+## ⚠️⚠️ ELLE NE LE DIT PLUS (22 déc. 2026, demande de l'auteur : « enlever le clic pour continuer dans le texte de la
+## fenêtre (il cache le journal) »). Le mot vivait dans la bande du bas, juste sous le verdict, et il le recouvrait —
+## la fenêtre se ferme de toute façon au premier clic, et le joueur le sait depuis le premier coup.
+##
+## ⚠️ LA PLACE ET LA PORTE RESTENT, VIDES : le jour où l'auteur veut un autre mot à cet endroit, il n'y a qu'à
+## l'écrire ici — rien d'autre à rebrancher.
+const MOT_DE_SORTIE := ""
 
 ## ⚠️ LES CHIFFRES SONT ÉCRITS AVEC LES MOTS DU JOURNAL (« Toucher », « Critique », « dégâts ») : le lecteur lit le
 ## même coup dans les deux, et il n'y a donc qu'un vocabulaire à changer le jour où il en veut un autre.
@@ -66,7 +72,9 @@ const COULEUR_DE_L_ARME := Color(0.74, 0.76, 0.84)
 ## ⚠️ C'EST UN RÉGLAGE, PAS UN CALCUL : le décalage se donne en PIXELS, se pose sur chaque vignette (l'une vers la
 ## droite, l'autre vers la gauche) et se règle ici, à l'œil, entre deux essais. Grossir la valeur rapproche les deux
 ## corps ; la mettre à zéro remet le duel aux extrémités, exactement comme il était avant.
-const RESSERREMENT_DU_CORPS_A_CORPS: float = 110.0
+## ⚠️⚠️ ELLE A ÉTÉ RAPPROCHÉE UNE SECONDE FOIS (22 déc. 2026, capture de l'auteur à l'appui : « tu peux encore les
+## rapprocher ») — ils se tenaient encore aux deux bords. C'est toujours un réglage, pas un calcul : à tourner à l'œil.
+const RESSERREMENT_DU_CORPS_A_CORPS: float = 200.0
 
 ## ⭐ LA PORTÉE QUI SÉPARE LES DEUX FAÇONS DE SE BATTRE, telle que l'auteur l'a dite : « corps à corps (range = 1/2) »,
 ## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu

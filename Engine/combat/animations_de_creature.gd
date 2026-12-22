@@ -21,7 +21,10 @@ extends RefCounted
 
 ## ⭐⭐ LES ÉTATS SE CHERCHENT PAR LEUR NOM, avec tolérance (la règle écrite sur `FicheEntite.animations_tactiques`,
 ## et c'est ici qu'elle vit désormais). Chaque famille accepte les synonymes français de l'auteur :
-##   • `idle` — se tenir là : `idle` / `repos`
+##   • `idle` — se tenir là : `idle` / `repos` / `default`  ⚠️⚠️ `default` EST LE REPOS DES PLANCHES FE, et c'est LA
+##     correction du défaut signalé quatre fois par l'auteur (« les deux personnages jouent une animation d'attaque ») :
+##     mesuré sur son Warrior, dont les clips sont `attack` (23 images), `critique` (11), `hurt` (6) et `default`
+##     (0 image) — sans ce mot, la règle retombait sur `attack`, et un combattant au repos lançait donc un coup.
 ##   • `walk` — avancer : `walk` / `marche`
 ##   • `attack` — frapper : `attack` / `attaque`
 ##   • `hurt` — encaisser : `hurt` / `touche` / `blesse`
@@ -41,7 +44,11 @@ extends RefCounted
 ## ⭐⭐ ET L'ÉTAT SE DIT DANS LES DEUX LANGUES : demander `walk` ou `marche` cherche la MÊME famille (`_souhaits_de`),
 ## comme `idle` et `repos`. L'auteur écrit en français ; l'écran, lui, passe les noms anglais.
 const FAMILLES: Dictionary = {
-	&"idle": [&"idle", &"repos"],
+	# ⭐⭐⭐⭐⭐ `default` EST LE REPOS DES PLANCHES FE (22 déc. 2026). C'est LA correction du défaut que l'auteur a
+	# signalé quatre fois (« les deux personnages jouent une animation d'attaque ») : mesuré sur le Warrior du
+	# catalogue, dont les clips sont ["attack", "critique", "default", "hurt"] — sans ce mot, la règle retombait sur
+	# la PREMIÈRE animation de la série, c'est-à-dire `attack`, et les deux combattants attaquaient donc au repos.
+	&"idle": [&"idle", &"repos", &"default"],
 	&"walk": [&"walk", &"marche"],
 	&"attack": [&"attack", &"attaque"],
 	&"hurt": [&"hurt", &"touche", &"blesse"],
@@ -77,6 +84,16 @@ const MOTS_DE_DIRECTION: Dictionary = {
 ## créature ne reste pas figée dans sa posture. ⭐ `die` n'en est PAS (un mort reste tombé), et `walk` non plus (c'est
 ## la fin du trajet qui le ramène au repos, pas la fin du clip).
 const ETATS_PASSAGERS: Array[StringName] = [&"attack", &"hurt", &"dodge", &"cast"]
+
+## ⭐⭐⭐⭐⭐ LES ÉTATS DE RÉACTION : CEUX QU'ON N'INVENTE JAMAIS (22 déc. 2026, le défaut signalé QUATRE fois par
+## l'auteur : « les deux personnages jouent une animation d'attaque, ce n'est pas normal »).
+##
+## ⚠️⚠️ UNE RÉACTION QU'UNE PLANCHE NE SAIT PAS JOUER NE SE REMPLACE PAS PAR UNE AUTRE ANIMATION : elle ne se joue
+## pas du tout, et la créature garde la pose où elle est. La dernière marche de la règle — « la première animation de
+## la série », que l'auteur a demandée pour qu'une créature à un seul clip s'anime quand même — est bonne pour un
+## GESTE ACTIF (frapper, incanter, marcher) et fausse pour une réaction : elle donnait un coup pour une esquive et
+## pour une mort. C'est mesuré, pas supposé (voir le Warrior du catalogue).
+const ETATS_DE_REACTION: Array[StringName] = [&"hurt", &"dodge", &"die"]
 
 
 ## ==============================================================================
@@ -174,6 +191,13 @@ static func nom_de(
 		for souhait in FAMILLES[REPOS]:
 			if noms.has(String(souhait)):
 				return StringName(souhait)
+	# ⭐⭐⭐⭐⭐ UNE RÉACTION QUE LA PLANCHE NE SAIT PAS JOUER NE SE JOUE PAS (22 déc. 2026, voir ETATS_DE_REACTION).
+	# ⚠️⚠️ LA PREMIÈRE ANIMATION DE LA SÉRIE SERAIT `attack` — mesuré sur le Warrior du catalogue, dont les clips
+	# sont ["attack", "critique", "default", "hurt"] : une esquive et une mort y jouaient donc une ATTAQUE, et le
+	# repos aussi (avant que `default` n'entre dans la famille `idle`). `&""` veut dire « il n'y a rien à jouer » :
+	# l'appelant laisse alors son image tranquille, dans la pose où elle est.
+	if ETATS_DE_REACTION.has(etat) or etat == REPOS:
+		return &""
 	return StringName(noms[0])
 
 

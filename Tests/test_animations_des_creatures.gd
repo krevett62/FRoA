@@ -217,10 +217,29 @@ func test_le_choix_du_clip_d_un_etat() -> void:
 		&"idle",
 		"⭐⭐ Sans la famille demandée, c'est le REPOS de la série qui se joue"
 	)
+	# ⭐⭐⭐⭐⭐ ET QUAND LA SÉRIE N'A NI LA FAMILLE NI DE REPOS, UNE RÉACTION NE SE JOUE PAS — elle ne se remplace plus
+	# par une autre animation (22 déc. 2026, le défaut que l'auteur a signalé QUATRE FOIS : « les deux personnages
+	# jouent une animation d'attaque, ce n'est pas normal »). ⚠️ C'est ICI que la règle a changé, et la raison est
+	# mesurée : sur son Warrior du catalogue, les seuls clips utilisables sont `attack` (23 images), `critique` (11) et
+	# `hurt` (6) — « la première de la série » y donnait donc une ATTAQUE pour une esquive, pour une mort, ET pour le
+	# repos lui-même. Une figure qui ne sait pas mimer une réaction garde sa pose : elle ne ment pas à sa place.
 	_egal(
 		AnimationsDeCreature.nom_de(_une_serie([&"dos", &"walk"]), &"die"),
-		&"dos",
-		"…et quand la série n'en a pas, la première animation, comme avant"
+		&"",
+		"⭐⭐ Une réaction que la planche ne sait pas jouer ne se joue pas du tout"
+	)
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"dos", &"walk"]), &"idle"),
+		&"",
+		"…et au repos non plus : la figure garde sa pose plutôt que de mimer un coup"
+	)
+	# ⭐⭐⭐⭐⭐ LE REPOS DES PLANCHES FE, C'EST `default` (22 déc. 2026) : c'est le slot que l'auteur remplit pour la pose
+	# d'attente, et c'est son absence qui faisait attaquer ses deux combattants — le sien est vide, mesuré (0 image),
+	# donc la règle retombait sur `attack`. Une planche qui l'a rempli se tient tranquille.
+	_egal(
+		AnimationsDeCreature.nom_de(_une_serie([&"default", &"attack"]), &"idle"),
+		&"default",
+		"⭐⭐⭐ `default` EST le repos d'une planche FE, et il passe avant tout le reste"
 	)
 
 	# ⭐⭐⭐ L'ÉTAT SE DIT AUSSI EN FRANÇAIS (17 déc. 2026) : `FAMILLES` est rangé par famille anglaise, et l'auteur
