@@ -39,10 +39,21 @@ const FICHIERS: Dictionary = {
 	## l'icône pour la catégorie du coup, en renommant l'icône de façon appropriée ») : c'est l'ancienne image de la
 	## cachette, renommée — la catégorie EST ce que la cachette est devenue dans le menu. ⚠️ « Se cacher » lui-même
 	## n'a donc plus d'icône à lui : dans le sous-menu il s'affiche comme les sorts et les capacités, sans image.
-	"aptitudes": "icon-aptitudes.png",
+	##
+	## ⭐⭐⭐ ELLE S'APPELLE `skills` DEPUIS LE 21 DÉC. 2026 (demande de l'auteur : « peux tu renommer le bouton qui
+	## demande icon-aptitudes en icon-skills (pour aller avec le reste) ») : le NOM DE L'ACTION suit donc le NOM DU
+	## FICHIER, comme il le fait déjà pour les autres. ⚠️ C'est `icon-skills.png` que l'auteur a déposé ; l'ancien
+	## `icon-aptitudes.png` n'est plus lu par personne.
+	"skills": "icon-skills.png",
 	"pouvoirs": "icon-powers.png",
 	"objet": "icon-item.png",
 	"equiper": "icon-equip.png",
+	## ⭐⭐⭐ LES DEUX DERNIÈRES IMAGES ARRIVÉES (21 déc. 2026, demande de l'auteur : « ajouter icon-move au déplacement
+	## et icon-flee à la fuite »). ⚠️ CHAQUE ACTION VA LÀ OÙ ELLE SE TROUVE, et c'est tout l'intérêt de la table : le
+	## déplacement n'existe que sur le plateau tactique, la fuite que sur l'écran classique — et les deux se servent du
+	## MÊME mécanisme, sans une ligne de plus dans aucun des deux écrans.
+	"deplacement": "icon-move.png",
+	"fuite": "icon-flee.png",
 }
 
 

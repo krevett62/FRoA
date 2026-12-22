@@ -1183,6 +1183,13 @@ func _construire_le_panneau_de_droite() -> void:
 	ligne_actions.add_theme_constant_override("separation", 8)
 	colonne.add_child(ligne_actions)
 
+	# ⭐⭐⭐ « SE DÉPLACER » EST LE PREMIER BOUTON DE LA COLONNE (21 déc. 2026, demande de l'auteur : « déplacer le
+	# bouton de déplacement en premier (là il est juste après "défense" et un clic de travers fait perdre le tour !) »).
+	# ⚠️⚠️ CE N'EST PAS UNE QUESTION DE GOÛT : « Défense » engage l'action du tour, et un bouton qui coûte cher juste à
+	# côté d'un bouton qu'on presse souvent finit par se payer d'un clic de travers. Le geste le plus fréquent passe donc
+	# en tête — et il ouvre la colonne, là où le regard arrive.
+	bouton_se_deplacer = _ajouter_un_bouton_d_action(ligne_actions, "Se déplacer", _on_se_deplacer)
+
 	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaque", _on_attaquer)
 	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Sorts & Capacités", _on_pouvoirs)
 	# ⭐⭐⭐ « COMPÉTENCES & APTITUDES » SE POSE ICI (demande de l'auteur, 18 déc. 2026), ENTRE les sorts et les objets :
@@ -1203,10 +1210,6 @@ func _construire_le_panneau_de_droite() -> void:
 	# enfant invisible est ignoré par le conteneur : la colonne ne bouge pas d'un pixel pour autant.
 	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, LIBELLE_CACHER, _on_cacher)
 	bouton_cacher.visible = false
-
-	# ⭐⭐⭐ « SE DÉPLACER » SE POSE JUSTE AVANT ELLE (21 déc. 2026), et c'est sa seule place possible : la zone bleue
-	# ne s'allume plus toute seule, donc le bouton qui l'allume est la dernière chose à lire avant « Fin du tour ».
-	bouton_se_deplacer = _ajouter_un_bouton_d_action(ligne_actions, "Se déplacer", _on_se_deplacer)
 
 	# ⭐⭐ « FIN DU TOUR » GARDE SON TEXTE : l'auteur n'a fourni que QUATRE icônes (voir
 	# `_poser_les_icones_des_actions`), il n'y en a pas pour cette action-là — on n'en invente pas une, et on ne
@@ -1358,9 +1361,13 @@ func _poser_les_icones_des_actions() -> void:
 	_habiller_une_action(bouton_equiper, "equiper", "Équiper")
 	_habiller_une_action(bouton_defense, "defense", "Défense")
 	# ⭐⭐⭐ LA CATÉGORIE PORTE L'ICÔNE, PAS L'ACTION (18 déc. 2026, décision de l'auteur) : l'image de la cachette,
-	# renommée `icon-aptitudes.png`, habille le bouton qui ouvre le menu — c'est lui la porte de « Se cacher », et le
+	# renommée `icon-skills.png`, habille le bouton qui ouvre le menu — c'est lui la porte de « Se cacher », et le
 	# pendant exact du combat classique. ⚠️ Le bouton caché de la cachette, lui, garde seulement son mot (en infobulle).
-	_habiller_une_action(bouton_aptitudes, "aptitudes", "Compétences & Aptitudes")
+	_habiller_une_action(bouton_aptitudes, "skills", "Compétences & Aptitudes")
+	# ⭐⭐ LE DÉPLACEMENT A SON IMAGE, LUI AUSSI (21 déc. 2026, demande de l'auteur : « ajouter icon-move au
+	# déplacement »). ⚠️ Elle se demande par le NOM DE L'ACTION — `deplacement` — et jamais par un chemin de fichier :
+	# la table des icônes reste le seul endroit du projet qui sait où sont les images (voir IconesDesActionsDeCombat).
+	_habiller_une_action(bouton_se_deplacer, "deplacement", "Se déplacer")
 	_habiller_une_action(bouton_cacher, "cacher", LIBELLE_CACHER)
 
 

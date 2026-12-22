@@ -323,9 +323,13 @@ func _poser_les_icones_des_actions() -> void:
 	IconesDesActionsDeCombat.poser_sur(btn_defense, "defense")
 	# ⭐⭐⭐ LA CATÉGORIE PORTE L'ICÔNE, PAS L'ACTION (18 déc. 2026, décision de l'auteur : « utilise l'icône pour la
 	# catégorie du coup, en renommant l'icône de façon appropriée »). C'est l'image de la cachette — renommée
-	# `icon-aptitudes.png` —, posée sur le bouton qui ouvre le menu : c'est lui, désormais, la porte de « Se cacher ».
-	IconesDesActionsDeCombat.poser_sur(btn_aptitudes, "aptitudes")
+	# `icon-skills.png` —, posée sur le bouton qui ouvre le menu : c'est lui, désormais, la porte de « Se cacher ».
+	IconesDesActionsDeCombat.poser_sur(btn_aptitudes, "skills")
 	IconesDesActionsDeCombat.poser_sur(btn_magie, "pouvoirs")
+	# ⭐⭐ LA FUITE A SON IMAGE, ELLE AUSSI (21 déc. 2026, demande de l'auteur : « ajouter […] icon-flee à la fuite »).
+	# ⭐ Le bouton de fuite n'était pas muet pour autant : il portait son mot jusque-là, et `poser_sur` ne le lui retire
+	# que si l'image existe vraiment. C'est ce que défend l'essai du combat standard (une icône, ou à défaut son mot).
+	IconesDesActionsDeCombat.poser_sur(btn_fuir, "fuite")
 	# ⭐⭐⭐ LES OBJETS, COMME LE PLATEAU TACTIQUE (16 déc. 2026 : « l'image sera pour les deux boutons »).
 	# ⚠️ Tant que l'auteur n'a pas posé icon-item.png, `poser_sur` ne trouve rien et laisse le bouton tel quel :
 	# il garde donc son mot « Objet », et l'écran ne devient jamais muet. Le jour où le fichier arrive, l'icône
