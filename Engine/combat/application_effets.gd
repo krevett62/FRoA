@@ -3,11 +3,12 @@ class_name ApplicationEffets
 ## ⭐ APPLIQUER UN EFFET À QUELQU'UN : la règle écrite UNE FOIS, pour tout ce qui n'est pas un pouvoir.
 ##
 ## Un `EffetCapacite` décrit ce qu'une chose FAIT (des dégâts, des soins, une exécution) ; c'est le
-## vocabulaire des POUVOIRS, et trois sources s'en servent déjà :
-##   • un pouvoir lancé en combat (voir `Scenes/Battle/combat.gd`) ;
+## vocabulaire des POUVOIRS, et quatre sources s'en servent déjà :
+##   • un pouvoir lancé en combat (voir `ActionsDeCombat.lancer_une_capacite`) ;
 ##   • le PIÈGE d'une case — sa `FichePiege` (`Piege.appliquer_les_effets`) ;
-##   • l'USAGE d'un placeable — un autel qui bénit, une statue qui maudit (`Usage.utiliser`).
-## Les deux derniers appliquent donc leurs effets ICI, et non chacun dans son coin : la sauvegarde,
+##   • l'USAGE d'un placeable — un autel qui bénit, une statue qui maudit (`Usage.utiliser`) ;
+##   • l'effet d'une CASE DE TERRAIN — ce que le sol fait à qui s'y tient (`EffetsDuTerrain`).
+## Les autres appliquent donc leurs effets ICI, et non chacun dans son coin : la sauvegarde,
 ## la mitigation et la façon de poser un état ne se recopient pas.
 ##
 ## ⚠️ LA SAUVEGARDE APPARTIENT AU SYSTÈME : c'est `ReglesCombat.jet_de_sauvegarde_d_effet` qui juge,

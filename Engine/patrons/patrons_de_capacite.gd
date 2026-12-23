@@ -11,7 +11,7 @@ extends RefCounted
 ## (IA classique, effets génériques, etc.) ».
 ##
 ## ⚠️⚠️ CE CONTRAT N'EST PAS INVENTÉ ICI : IL EST CELUI DU CLASSEUR, ET LE MOTEUR L'APPLIQUE DÉJÀ POUR LES MONSTRES.
-## Voir `Engine/combat/ia_specifiques.gd`, qui cite la ligne d'ArenaCombat.frm :
+## Voir `Engine/patrons/ia_specifiques.gd`, qui cite la ligne d'ArenaCombat.frm :
 ##
 ##     If Len(script) <> 0 Then If Application.Run(script, actor, Target, wksheet) Then GoTo NextActor
 ##     pow = GetDefaultAI(actor)

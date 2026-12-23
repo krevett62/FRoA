@@ -7,8 +7,11 @@ enum Status {
 	EXPLORATION   # Partie en expédition (indisponible pour l'instant)
 }
 
+## Le nom de l'équipe, tel qu'il se lit dans les listes.
 @export var nom_equipe: String = "Nouvelle Équipe"
+## Où en est l'équipe : à l'auberge, ACTIVE (celle que le joueur contrôle), ou en expédition (voir `Status`).
 @export var statut: Status = Status.AUBERGE
+## Les fiches des personnages qui composent l'équipe.
 @export var membres: Array[FicheEntite] = []
 ## Le LIEU où se trouve l'équipe (identifiant d'un FicheSite, voir GameState.get_site_equipe).
 ## C'est ce qui permet de gérer plusieurs équipes : l'une campe au donjon, l'autre est en
@@ -49,7 +52,9 @@ enum Status {
 @export var map: String = "" # Utile pour savoir où elle est si elle est en exploration
 ## Vrai quand l'équipe est À L'INTÉRIEUR d'un donjon (sinon elle campe devant l'entrée).
 @export var dans_donjon: bool = false
+## La case de l'étage où l'équipe se tient, quand elle est DANS un donjon (voir `dans_donjon` ci-dessus).
 @export var position_donjon: Vector2i = Vector2i(0, 0)
+## Le sens dans lequel elle regarde là-bas (0 = Nord, 1 = Est, 2 = Sud, 3 = Ouest).
 @export var direction_donjon: int = 0 # 0=Nord, 1=Est, 2=Sud, 3=Ouest
 
 ## ==============================================================================
@@ -68,8 +73,11 @@ enum Status {
 ## (aucun drapeau à tenir, voir est_en_chemin). Le quatuor se pose au DÉPART et s'efface à l'ARRIVÉE ;
 ## un combat de route ne l'efface pas — c'est tout l'intérêt.
 @export var voyage_depart: String = ""
+## Le LIEU que vise le trajet en cours (identifiant d'un `FicheSite`). Vide = pas de trajet vers un lieu (voir `voyage_porte_id`).
 @export var voyage_arrivee: String = ""
+## La longueur du trajet, en PIXELS de carte — c'est la distance qui fait le temps, jamais l'inverse (voir le commentaire du groupe).
 @export var voyage_distance_totale: float = 0.0
+## Ce qui en a déjà été fait, en pixels : ce qui reste donne les heures qui restent.
 @export var voyage_distance_parcourue: float = 0.0
 
 ## ⭐⭐⭐ LE TRAJET QUI MÈNE À UNE PORTE (et non à un lieu) : la porte est citée par son IDENTIFIANT

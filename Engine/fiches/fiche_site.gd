@@ -16,10 +16,13 @@ extends Resource
 @export_group("Identité")
 ## Identifiant stable : il sert aux sauvegardes et aux voyages entre sites
 @export var id: String = ""
+## Le nom du lieu, tel qu'il se lit dans la liste des destinations et dans le journal.
 @export var nom: String = ""
 ## Nom affiché quand on est sur place (écran du donjon, par exemple). Vide : on utilise `nom`
 @export var nom_affiche: String = ""
+## Une phrase pour l'auteur et pour la fiche du lieu : ce qu'on y trouve. Aucune règle ne la lit.
 @export_multiline var description: String = ""
+## Le type du lieu : une ville, un donjon… (`GameConstants.TYPE_SITE`).
 @export var type: GameConstants.TYPE_SITE = GameConstants.TYPE_SITE.TOWN
 ## Image de fond de l'écran du lieu
 @export var background: Texture2D
@@ -30,10 +33,15 @@ extends Resource
 @export var position_carte: Vector2 = Vector2.ZERO
 
 @export_group("Ce qu'on trouve sur place")
+## Y a-t-il une GUILDE ici ? C'est elle qui propose ses contrats, et son niveau est ce que les quêtes exigent.
 @export var has_guild: bool = false
+## Y a-t-il une AUBERGE ici ? C'est elle qui ouvre le repos (voir le groupe « Auberge » plus bas).
 @export var has_inn: bool = false
+## Y a-t-il un MARCHAND ici ? Les boutiques du lieu se déclarent dans le groupe un peu plus bas.
 @export var has_merchant: bool = false
+## Y a-t-il un ENTRAÎNEMENT ici (la montée de niveau au centre) ?
 @export var has_training: bool = false
+## Y a-t-il un TEMPLE ici (les sacrements, les bénédictions payantes) ?
 @export var has_temple: bool = false
 
 @export_group("Boutiques")
@@ -216,6 +224,7 @@ extends Resource
 ## ⚠️ L'ÉTAT N'EST PAS ICI (une fiche est une donnée) : la partie retient l'heure du dernier usage dans
 ## `GameState.usages_sites`, exactement comme `usages_placeables` le fait pour les placeables.
 @export var usage_unique: bool = false
+## Le délai pour y revenir, en minutes de JEU (0 = à volonté) — voir le commentaire du groupe ci-dessus.
 @export var usage_delai_minutes: float = 0.0
 
 @export_group("Monde")

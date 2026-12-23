@@ -130,9 +130,11 @@ extends Resource
 ## script passe d'abord. Une case qui n'a QU'un script (aucun effet) se déclenche donc quand même.
 ##
 ## ⭐⭐ C'EST LA CASE DE L'EXPLORATION D'UN PLATEAU : un trésor, un piège unique, une trappe, un message — ce
-## qu'un scénario poserait à la main sur trois cases. ⚠️ Un événement SCRIPTÉ (qui appellerait un script plutôt
-## que des effets) reste à faire : il lui faut une porte (que reçoit le script ? comment parle-t-il au combat ?),
-## et ce sera une décision, pas une ligne.
+## qu'un scénario poserait à la main sur trois cases.
+##
+## ⚠️⚠️ CE COMMENTAIRE DISAIT QUE L'ÉVÉNEMENT SCRIPTÉ « RESTE À FAIRE » : C'EST FAUX — la porte existe (le champ
+## `script_d_evenement` juste au-dessus de `evenement`, et `EffetsDuTerrain.script_de`, que l'écran tactique appelle
+## à l'arrivée d'une unité). Il datait d'avant la pose de cette porte et ne l'a pas suivie : corrigé le 24 déc. 2026.
 @export var evenement: Array[EffetCapacite] = []
 
 

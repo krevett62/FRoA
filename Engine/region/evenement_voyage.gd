@@ -13,7 +13,9 @@ extends Resource
 ## La fréquence se règle par `poids`, exactement comme les tables de rencontres du donjon.
 
 @export_group("Identité")
+## L'identifiant de l'événement (le slug).
 @export var id: String = ""
+## Le nom de l'événement, tel qu'un journal ou une infobulle peut le montrer — le récit que le joueur lit, lui, est `texte`.
 @export var nom: String = "Marchands ambulants"
 ## Ce que le joueur lit quand l'événement survient
 @export_multiline var texte: String = ""

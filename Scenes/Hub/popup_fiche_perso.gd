@@ -357,7 +357,7 @@ func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bo
 
 ## ⭐⭐⭐ LA FICHE PASSE DEVANT — ET C'EST L'ORDRE DES ENFANTS QUI LE DÉCIDE, PAS LE z_index.
 ##
-## ⚠️ MESURÉ (harnais `Tests/vue_fiche_sur_gestion`, clic RÉEL sur « Fermer ») : la fiche ouverte depuis la
+## ⚠️ MESURÉ (harnais `Tests/vue_fiche.gd`, clic RÉEL sur « Fermer ») : la fiche ouverte depuis la
 ## gestion d'équipe était DESSINÉE devant (z_index 100 contre 20 — la capture le confirme, elle couvre tout)
 ## mais le clic était ramassé par la gestion d'équipe : `GestionEquipe.new()` est ajoutée par son hôte APRÈS
 ## la scène (voir Worldmap et Dungeon), elle est donc la DERNIÈRE enfant, et c'est cet ordre qui décide qui

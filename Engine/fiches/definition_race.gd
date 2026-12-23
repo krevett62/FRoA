@@ -5,10 +5,11 @@ extends Resource
 ## talents raciaux (par identifiant, le data les résoudra), immunités, et — si elle le veut — les
 ## classes qu'elle accepte d'embrasser et son plafond de niveau.
 ##
-## ⭐ Les valeurs sont construites en code (Engine/definitions_personnage.gd), et un fichier de
+## ⭐ Les valeurs sont construites en code (Engine/fiches/definitions_personnage.gd), et un fichier de
 ## Resources/Races REMPLACE cette construction : ce que le .tres écrit est ce que le jeu lit.
 
 @export var id: GameConstants.Races = GameConstants.Races.ALL
+## Le nom de la race, tel que le joueur le lit (création de personnage, fiche).
 @export var nom: String = "Inconnue"
 ## Le système de règles avec lequel cette race se joue : c'est celui du JEU
 ## (GameConstants.SYSTEME_DE_REGLES), et une définition d'un autre système ne doit pas être

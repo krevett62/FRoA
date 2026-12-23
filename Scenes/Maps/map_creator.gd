@@ -3,27 +3,29 @@ extends TileMapLayer
 
 # --- CONFIGURATION ---
 
-# Associe Vector3i(source_id, atlas_x, atlas_y) à votre caractère ASCII
-# (L'ID de la source est visible à gauche de l'image dans l'onglet TileSet)
+## Associe Vector3i(source_id, atlas_x, atlas_y) à votre caractère ASCII
+## (L'ID de la source est visible à gauche de l'image dans l'onglet TileSet)
 @export var tile_to_char: Dictionary = {
 	Vector3i(0, 0, 0): ".  ",  # Source 0, tuile (1,0) -> Sol   (CodesDonjon.SOL)
 	Vector3i(1, 0, 0): "#  ", # Source 0, tuile (0,0) -> Mur   (CodesDonjon.MUR)
 	Vector3i(2, 0, 0): "P  " # Source 1, tuile (0,0) -> Porte  (CodesDonjon.PORTE)
 }
 
-# Caractère utilisé pour les cases laissées vides à l'intérieur du plan
+## Caractère utilisé pour les cases laissées vides à l'intérieur du plan
 @export var empty_char: String = "   "
 
-# Si coché, entoure la carte avec 'const DUNGEON_MAP = [ ... ]'
+## Si coché, entoure la carte avec 'const DUNGEON_MAP = [ ... ]'
 @export var format_gdscript: bool = true
 
-# Chemin de destination si vous acceptez la sauvegarde en .txt
+## Chemin de destination si vous acceptez la sauvegarde en .txt
 @export_file("*.txt") var save_path: String = "res://dungeon_map.txt"
 
 # Bouton d'action dans l'inspecteur (Godot 4.4+)
 # Note : Si vous êtes sur Godot 4.3 ou antérieur, commentez la ligne ci-dessous
 # et décommentez le bloc '@export var exporter' juste après.
+## Bouton de l'inspecteur qui EXPORTE la carte en ASCII, dans le format et vers le fichier choisis ci-dessus.
 @export_tool_button("Exporter vers ASCII", "Copy") var export_btn = _on_export_pressed
+## Bouton de l'inspecteur qui EFFACE la carte (pratique pour repartir d'une planche vide).
 @export_tool_button("Effacer la carte", "Clear") var clear_btn = func(): clear()
 
 #@export var exporter_maintenant: bool = false:

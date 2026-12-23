@@ -10,16 +10,25 @@ const VERSION_ACTUELLE: int = 3
 # ==============================================================================
 
 @export_group("Métadonnées")
+## La version du FORMAT de cette sauvegarde (`VERSION_ACTUELLE`) : elle dit comment relire le fichier.
 @export var version: int = VERSION_ACTUELLE
+## Le nom que le joueur a donné à cette sauvegarde (modifiable depuis la liste des slots).
 @export var nom_sauvegarde: String = "" # Nom donné par le joueur (modifiable)
+## La date de la sauvegarde, en millisecondes Unix — c'est elle qui TRIE les slots.
 @export var horodatage_ms: int = 0 # Millisecondes Unix : sert à trier les slots
+## La même date, déjà mise en forme pour l'affichage (date locale).
 @export var date_texte: String = "" # Date locale déjà formatée pour l'affichage
+## Le chemin de la scène qui était jouée au moment de la sauvegarde : c'est là qu'on reprend.
 @export var scene_courante: String = "" # Scène jouée lors de la sauvegarde (reprise)
 
 @export_group("Résumé")
+## Le nom de l'équipe active, en clair, pour la ligne de la liste des sauvegardes.
 @export var resume_equipe: String = ""
+## Le nombre de personnages de la partie, pour la liste.
 @export var resume_personnages: int = 0
+## Le niveau à montrer dans la liste des sauvegardes.
 @export var resume_niveau: int = 0
+## L'or de la partie, montré dans la liste des sauvegardes.
 @export var resume_or: int = 0
 
 # ==============================================================================
@@ -27,9 +36,13 @@ const VERSION_ACTUELLE: int = 3
 # ==============================================================================
 
 @export_group("Données de partie")
+## LES PERSONNAGES DE LA GUILDE : toutes les fiches créées, engagées dans une équipe ou non.
 @export var guilde_personnages: Array[FicheEntite] = []
+## LES ÉQUIPES de la partie, chacune avec son état (statut, position, voyage en cours).
 @export var equipes: Array[PartyData] = []
+## L'index, dans `equipes`, de l'équipe ACTIVE — celle que le joueur contrôle. -1 = aucune.
 @export var index_equipe_active: int = -1 # -1 signifie qu'aucune équipe n'est active
+## L'or de la partie.
 @export var gold: int = 0
 ## ⭐⭐⭐ LES TROIS RESSOURCES DE LA PARTIE (camp, bricolage, composantes de sort) — demande de l'auteur :
 ## elles se comptent comme l'or et se sauvegardent comme lui. Un dictionnaire clé → quantité, dont les
@@ -44,14 +57,19 @@ const VERSION_ACTUELLE: int = 3
 ## joueur peuvent avoir le leur. ⚠️ Une sauvegarde d'avant ce champ n'en porte aucun et retombe donc sur
 ## HARDCORE — le comportement qu'elle avait.
 @export var mode_sauvegarde: GameConstants.ModeSauvegarde = GameConstants.ModeSauvegarde.HARDCORE
+## L'INVENTAIRE DE LA GUILDE : les objets que personne ne porte.
 @export var inventaire_guilde: Array[FicheItem] = []
 ## ⭐ LES BOUTIQUES DE LA PARTIE : l'ÉTAT de chacune (rayons entamés, ce qu'on lui a vendu), par
 ## identifiant de définition (voir Boutique et GameState.get_boutique). Une sauvegarde d'avant ce
 ## champ n'en a aucun : la première visite les recrée depuis leur définition.
 @export var boutiques: Array[Boutique] = []
+## Les coffres DÉJÀ OUVERTS, par clé de case (« id_etage:x,y ») : un coffre vidé le reste.
 @export var coffres_ouverts: Array[String] = []
+## Les BOSS déjà vaincus, par identifiant : un boss ne se relève pas.
 @export var boss_vaincus: Array[String] = []
+## Les cases déjà EXPLORÉES, par clé de case (« id_etage:x,y »).
 @export var cases_explorees: Array[String] = [] # Format "id_etage:x,y"
+## Les PIÈGES déjà déclenchés, par clé de case (même format) : un piège ne repique pas.
 @export var pieges_declenches: Array[String] = [] # Même format : un piège ne repique pas
 ## ⭐⭐⭐ CE QUE LA PARTIE SAIT DES CRÉATURES (demande de l'auteur, 8 déc. 2026 : « il faudra mémoriser au
 ## niveau de la partie »). Un dictionnaire `identifiant de la créature → rang de connaissance atteint`
@@ -80,6 +98,7 @@ const VERSION_ACTUELLE: int = 3
 ## ⚠️ SANS CE CHAMP, LE DÉLAI S'OUBLIAIT AU CHARGEMENT : on rechargeait sa partie et l'on retentait
 ## aussitôt — le délai ne valait que pour la session en cours. C'est ce que l'auteur a tranché (« 4 ok »).
 @export var tentatives_identification: Dictionary = {}
+## Ce qu'une FOUILLE a révélé, par clé de case : un piège, un passage secret.
 @export var cases_revelees: Array[String] = [] # Choses révélées par une fouille (piège, passage)
 ## Pièges DÉSAMORCÉS (même format) : le mécanisme est mort, la case est sûre pour de bon.
 @export var pieges_desamorces: Array[String] = []
@@ -112,6 +131,7 @@ const VERSION_ACTUELLE: int = 3
 ## ⚠️ Sauvegardés, parce que le joueur peut sauvegarder depuis l'écran de victoire, avant même d'être revenu
 ## sur la carte : sans eux, le butin serait perdu.
 @export var butin_en_attente: String = ""
+## Le résultat du dernier combat : c'est lui qui dit si le butin de `butin_en_attente` se ramasse.
 @export var dernier_combat_gagne: bool = false
 ## ⭐⭐⭐ LES ENTRÉES DE DONJON DÉJÀ TROUVÉES (« les points E ») : une donnée de PARTIE, jamais d'équipe —
 ## les découvrir avec une équipe les rend connues pour toutes les suivantes, et elles survivent au disband.

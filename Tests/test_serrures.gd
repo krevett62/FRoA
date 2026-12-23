@@ -1,6 +1,6 @@
 extends Node
 
-## LES SERRURES ET LE DÉSAMORÇAGE (Engine/serrure.gd, Engine/piege.gd) : les deux gestes qui
+## LES SERRURES ET LE DÉSAMORÇAGE (Engine/combat/serrure.gd, Engine/combat/piege.gd) : les deux gestes qui
 ## suivent la fouille.
 ##
 ##   - DÉSAMORCER un piège DÉJÀ REPÉRÉ : un test de désamorçage, plus dur que de le repérer

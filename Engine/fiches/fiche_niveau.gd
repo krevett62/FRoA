@@ -2,9 +2,13 @@ class_name DonjonEtage
 extends Resource
 
 @export_group("Identité de l'étage")
+## L'identifiant de l'étage (le slug) : celui que les connexions entre étages et les sauvegardes citent.
 @export var id_etage: String = "donjon_niv_1"
+## Le nom que le joueur lit (« Niveau 1 »).
 @export var nom_affiche: String = "Niveau 1"
+## Le type de ZONE de cet étage (`GameConstants.TYPE_ZONE` : donjon, extérieur…).
 @export var type: int = GameConstants.TYPE_ZONE.DONJON
+## Les fonds de combat possibles dans cet étage : un est tiré au hasard à chaque rencontre.
 @export var battle_backgrounds: Array[Texture2D]
 ## ⭐⭐⭐ LE TERRAIN DU COMBAT TACTIQUE DE CET ÉTAGE (13 déc. 2026) : l'identifiant d'une
 ## `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`), qui porte à la fois le fond du
@@ -25,6 +29,7 @@ extends Resource
 # '#' mur | '#T' mur à torche | '.' sol | 'E' sortie vers le Hub
 # 'P' porte | 'PV' porte verrouillée | 'C' coffre ('C1', 'C2'… variantes)
 # 'S' escalier qui descend | 'M' escalier qui remonte | 'B' boss | 'T' téléporteur
+## LA GRILLE DE L'ÉTAGE : une ligne de texte par rangée, chaque case portant un CODE de `CodesDonjon` ('#' mur, '.' sol, 'P' porte, 'C' coffre, 'S'/'M' escaliers, 'E' sortie vers le Hub, 'B' boss, 'T' téléporteur).
 @export var carte_grille: Array[String] = [
 	"#  #  #  #  #  #  #  #  #",
 	"#  E  .  .  #T .  .  .  #",
@@ -36,18 +41,26 @@ extends Resource
 	"#  C  .  .  #  .  .  S  #",
 	"#  #  #  #  #  #  #  #  #"
 ]
+## La case où l'on arrive dans cet étage quand rien d'autre ne le dit (voir les connexions ci-dessous).
 @export var position_arrivee_defaut: Vector2i = Vector2i(1, 1)
+## Le sens dans lequel on regarde en arrivant (0 = Nord, 1 = Est, 2 = Sud, 3 = Ouest).
 @export var direction_arrivee_defaut: int = 1 # 0=Nord, 1=Est, 2=Sud, 3=Ouest
 
 @export_group("Connexions (Escaliers)")
+## Le `.tres` de l'étage SUIVANT, celui que l'escalier montant mène. Vide = il n'existe pas.
 @export_file("*.tres") var chemin_etage_superieur: String = ""
+## La case où l'on arrive dans cet étage-là.
 @export var pos_arrivee_superieur: Vector2i = Vector2i(1, 1)
 
+## Le `.tres` de l'étage PRÉCÉDENT, celui que l'escalier descendant mène. Vide = il n'existe pas.
 @export_file("*.tres") var chemin_etage_inferieur: String = ""
+## La case où l'on arrive dans cet étage-là.
 @export var pos_arrivee_inferieur: Vector2i = Vector2i(1, 1)
 
 @export_group("Rencontres, Butin & Événements")
+## La table des rencontres ET des trésors de l'étage (voir `TableDonjon`).
 @export var table_donjon: TableDonjon
+## La chance de rencontre gagnée à CHAQUE pas, en pour cent (2 = +2 % par pas, comme le dit le commentaire ci-dessus).
 @export var taux_rencontre_par_pas: int = 2 # +2% de chance par pas
 # Rencontres fixes : { Vector2i(x, y): [ {"fiche": boss, "quantite": 1, "distance": 1} ] }
 #
@@ -60,6 +73,7 @@ extends Resource
 #        - « distance » : où ils se placent — l'énuméré `GameConstants.Distance`
 #                         (CLOSE, MOYENNE, LOINTAINE…), pas un nombre de cases.
 #    • Exemple : `{ Vector2i(4, 4): [ { "fiche": <FicheEntite>, "quantite": 1, "distance": GameConstants.Distance.CLOSE } ] }`
+## LES RENCONTRES FIXES de l'étage : par case (`Vector2i`), la liste des créatures qui s'y tiennent — chacune { « fiche » : FicheEntite, « quantite » : int, « distance » : GameConstants.Distance } (voir le commentaire juste au-dessus).
 @export var rencontres_fixes: Dictionary = {}
 # Événements riches par coordonnée : { Vector2i: Dictionary }.
 # ⭐ FORME : la CLÉ est un Vector2i (la case) ; la VALEUR est un Dictionary, dont le sens dépend de
@@ -101,6 +115,7 @@ extends Resource
 #     INDICE, et l'inspection (bouton Fouiller) la RÉVÈLE. Un passage secret se déclare sur une
 #     case de MUR et mène à "vers" une fois révélé. Voir Engine/fouille.gd.
 # Ex: { Vector2i(5, 2): { "type": "PLACEABLE", "placeable": preload("res://Resources/Placeables/cryptes/coffre_de_pierre.tres") } }
+## LES ÉVÉNEMENTS DE CASE de l'étage : { Vector2i : Dictionary }, dont le sens dépend de la clé « type » — texte, téléporteur, porte verrouillée, piège, passage secret, placeable, coffre verrouillé… Tout se relit par `CaseDonjon`.
 @export var evenements_cases: Dictionary = {}
 ## ⭐ LA PALETTE DE L'ÉTAGE : les placeables que CET étage peut porter (voir `FichePlaceable`). Elle
 ## sert à l'éditeur de cartes — on y choisit un objet, on lit son `code`, on l'écrit dans la grille —
@@ -114,13 +129,19 @@ extends Resource
 ## distance 0 vaut 1920×1080) : d'où des images de 512×512, et un filtre LINÉAIRE sur l'écran de
 ## donjon (le filtre Nearest du projet est ce qui rend l'étirement visible).
 @export var tex_mur_defaut: Texture2D
+## Le mur À TORCHE : une image dédiée si l'étage en a une, sinon la torche se dessine par-dessus `tex_mur_defaut`.
 @export var tex_mur_torche: Texture2D # Optionnel : texture dédiée ou torche dessinée par-dessus
+## La PORTE fermée (ces images remplissent la face — voir la taille attendue sur `tex_mur_defaut`).
 @export var tex_porte: Texture2D
+## La porte VERROUILLÉE, celle qui demande une clé ou un crochetage.
 @export var tex_porte_verrouillee: Texture2D
+## L'escalier qui DESCEND (l'image du code « S »).
 @export var tex_escalier_bas: Texture2D
+## L'escalier qui REMONTE (l'image du code « M »).
 @export var tex_escalier_haut: Texture2D
 ## Le sol et le plafond sont RÉPÉTÉS (deux grands rectangles) : leurs images doivent RACCORDER.
 @export var tex_sol: Texture2D
+## Le PLAFOND : une grande surface RÉPÉTÉE, dont l'image doit raccorder (même règle que `tex_sol`).
 @export var tex_plafond: Texture2D
 
 ## Renvoie le code complet de la case (ex: "#", "#T", "P", "C1", ".")

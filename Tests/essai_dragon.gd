@@ -10,7 +10,7 @@ extends Node
 ## tout ce qu'on voit à l'écran vient de la donnée qu'on vient d'écrire.
 ##
 ## ⭐ Le cas qui l'a fait naître : la présence terrifiante des dragons adultes et anciens (voir
-## Engine/combat/ia_specifiques.gd, patron `SC_FrightfulPresence`) part au PREMIER tour EN PLUS de
+## Engine/patrons/ia_specifiques.gd, patron `SC_FrightfulPresence`) part au PREMIER tour EN PLUS de
 ## l'attaque ou du souffle. C'est exactement ce qu'un journal doit montrer, et ça ne se lit pas dans un
 ## test : il faut une manche entière.
 ##

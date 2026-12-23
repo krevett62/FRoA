@@ -19,13 +19,18 @@ extends RefCounted
 ## écrit une ligne et pose une étiquette. Une règle ne rédige pas — elle rend ce qui s'est passé, et chacun le
 ## raconte à sa façon.
 ##
-## ⚠️ CE QUI RESTE À DESCENDRE, dit franchement (voir le rapport à l'auteur) :
-##   • LE CLASSEUR d100 (`ReglesD100`) : sa valeur de pouvoir vit dans SES colonnes, et son second jet
-##     d'effet n'a pas encore sa place ici — `lancer_une_capacite` le REFUSE franchement plutôt que de
-##     faire semblant (le d20, lui, est entièrement servi) ;
+## ⭐⭐ LE CLASSEUR d100 EST SERVI ICI : ses colonnes (`ReglesD100.parametres_de`), son ÉLÉMENT (porté par
+## l'arme à défaut, `element_effectif`) et son SECOND JET D'EFFET (`ReglesD100.resoudre_effet_secondaire`, dont le
+## verdict pose `etat_refuse`) se lisent tous dans `lancer_une_capacite`. Les deux systèmes passent donc bien par
+## la même porte — ce commentaire annonçait encore le contraire (« le d100 est refusé franchement ») et ne parlait
+## que du d20 comme « entièrement servi » : corrigé le 24 déc. 2026.
+##
+## ⚠️ CE QUI RESTE À DESCENDRE, dit franchement :
 ##   • LA SAUVEGARDE DU JUGE (l'effet qui porte la sauvegarde d'un ÉTAT) : l'écran d'origine la partage
 ##     entre l'état et l'effet — un seul jet pour les deux — et cette finesse reste chez lui ;
-##   • l'écran d'origine, qui garde son propre `match eff.type` : les deux chemins coexistent, et les
+##   • L'APPLICATION DES EFFETS par l'écran d'origine : il ne passe PAS par `ApplicationEffets` (mesuré : aucune
+##     de ses lignes ne l'appelle) et garde sa propre lecture (`match effet_du_rendu.type`, l. 1541). Les deux
+##     chemins coexistent donc toujours — le nom cité ici était `match eff.type`, qui n'existe plus — et les
 ##     réunir demande l'accord de l'auteur (son journal en dépend).
 
 ## ==============================================================================

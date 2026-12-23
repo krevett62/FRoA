@@ -1,5 +1,5 @@
 extends Node
-## LES IA SPÉCIFIQUES — les BASES (voir Engine/ia_specifiques.gd et Combat._resoudre_action_monstre).
+## LES IA SPÉCIFIQUES — les BASES (voir Engine/patrons/ia_specifiques.gd et Combat._resoudre_action_monstre).
 ##
 ## ⚠️ CE QU'ON NE PEUT PAS ÉPROUVER ICI, et il faut le savoir : tout ce qui passe par le journal, donc
 ## `dire()`, et donc `lancer_pouvoir()` dès qu'une ligne s'écrit. La raison est dans le code —

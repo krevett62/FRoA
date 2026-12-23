@@ -11,6 +11,7 @@ const NOMS_DIRECTIONS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 # Rayon du radar autour du joueur (4 -> grille de 9x9 cases affichées)
 const RAYON_RADAR: int = 4
 
+## L'ÉTAGE que cette scène ouvre (un `DonjonEtage`, à assigner dans l'inspecteur — ex. `etage_1.tres`).
 @export var etage_par_defaut: DonjonEtage # À assigner dans l'inspecteur (ex: etage_1.tres)
 
 @onready var label_lieu: Label = find_child("LabelLieu", true, false)
@@ -438,7 +439,7 @@ func _sauvegarder_position_equipe() -> void:
 ## ÉVÉNEMENTS DE CASES (Escaliers, Coffres, Boss, Combats aléatoires)
 ## ==============================================================================
 
-## Un piège de case (voir Engine/piege.gd) ne se déclenche qu'UNE fois : une fois la
+## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois : une fois la
 ## première victime piquée, il ne repique plus. La mémoire vit dans GameState (donc dans la
 ## sauvegarde), jamais dans la ressource de l'étage, qui reste intacte.
 func _declencher_piege(evt: Dictionary) -> void:
@@ -547,7 +548,7 @@ func _tenter_rencontre() -> void:
 
 
 ## ==============================================================================
-## FOUILLE : LE CHECK PASSIF ET L'INSPECTION (voir Engine/fouille.gd)
+## FOUILLE : LE CHECK PASSIF ET L'INSPECTION (voir Engine/combat/fouille.gd)
 ## ==============================================================================
 ## Deux vitesses, comme demandé :
 ##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (affiché dans LabelIndice, à part

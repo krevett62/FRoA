@@ -6,7 +6,7 @@ extends Resource
 ##
 ## ⭐ C'EST ELLE QUI DÉCIDE DE CE QU'ELLE FAIT : son style de magie (mana, emplacements, mixte), sa
 ## mémorisation, ses réserves et son plafond de niveau. Les tables sont construites EN CODE
-## (Engine/definitions_personnage.gd) comme DÉFAUT, et un fichier de `Resources/Classes` REMPLACE
+## (Engine/fiches/definitions_personnage.gd) comme DÉFAUT, et un fichier de `Resources/Classes` REMPLACE
 ## cette construction pour le même identifiant : c'est donc le .tres qui fait foi dès qu'il existe.
 ##
 ## Convention des tables : index 0 = niveau 1 du personnage. Les tableaux courts sont
@@ -18,12 +18,14 @@ const NIVEAUX_SORTS: int = 9
 
 ## --- Identité ---
 @export var id: GameConstants.Classes = GameConstants.Classes.ALL
+## Le nom de la classe, tel que le joueur le lit (création de personnage, fiche, écrans).
 @export var nom: String = "Aventurier"
 ## ⭐ L'ABRÉVIATION DU NOM (trois lettres), pour les tableaux d'écran où la place est comptée :
 ## « Gue N1 » plutôt que « Guerrier · niveau 1 ». VIDE = c'est le code qui décide (voir
 ## GameConstants.get_abrege_classe) : une classe qui ne dit rien s'affiche quand même, donc les
 ## classes déjà écrites n'ont rien à changer.
 @export var abrege: String = ""
+## Le dé de vie de la classe (« 1d8 ») : ce qu'un niveau lui rapporte de PV.
 @export var de_vie: String = "1d8"
 ## ⭐⭐⭐ LES VALEURS DE DÉPART DES CARACTÉRISTIQUES (21 déc. 2026, demande de l'auteur : « j'aurais besoin de définir
 ## une valeur de départ pour les stats sous forme 1dX+Y qu'on sait déjà lire grâce à nos DiceUtils »).
@@ -56,6 +58,7 @@ const NIVEAUX_SORTS: int = 9
 ## identifiants d'états du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid »)
 ## et les mots libres (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
 @export var bonus_sauvegarde_contre: int = 0
+## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — les mêmes mots que les effets : états du catalogue, types de dégâts, mots libres. ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
 @export var types_sauvegarde: Array[String] = []
 
 ## --- Déplacement ---
@@ -147,6 +150,7 @@ const NIVEAUX_SORTS: int = 9
 ##      et par la croissance, et elle n'existe pas au niveau 1.
 ##    • Exemple : `[0, 4, 9, 15]` ou `"niveau*niveau+3"`
 @export var mana: Variant = []
+## La table des SP (l'endurance) par niveau de personnage — les mêmes DEUX formes que `mana` juste au-dessus.
 @export var sp: Variant = []
 ## Emplacements de sorts. DEUX FORMES s'écrivent dans ce même champ, et c'est la PREMIÈRE ENTRÉE qui
 ## les sépare (voir get_emplacements) :
@@ -357,6 +361,7 @@ const NIVEAUX_SORTS: int = 9
 ## 0 = pas de valeur fixe : les PV viennent du dé de vie maximisé (+ Constitution si la classe
 ## le prévoit, `pv_bonus_constitution`) et les TP de la table `mana`.
 @export var pv_depart: int = 0
+## Les TP DE DÉPART : la valeur fixe de niveau 1 de la réserve magique, comme `pv_depart` pour les PV. 0 = pas de valeur fixe (les TP viennent alors de la table `mana`).
 @export var tp_depart: int = 0
 ## Le DÉ d'une réserve, gagné à CHAQUE niveau et écrit comme le dé de vie : « 1d4 » fait gagner
 ## 1 à 4 points de magie par montée. Le d100 appelle cette réserve des TP — c'est la même, seul
@@ -696,7 +701,9 @@ func get_points_de_caracteristiques(niveau: int) -> int:
 ## comportement — mais une classe SANS plafond (`niveau_max = 0`) qui s'arrête dans sa table
 ## reste bloquée sur son dernier palier : c'est à la courbe de prendre le relais.
 @export var xp_courbe_d2: int = 52
+## L'exposant `D3` de la courbe d'XP (voir la formule juste au-dessus) : il règle la VITESSE à laquelle la montée en régime s'installe.
 @export var xp_courbe_d3: float = 0.225
+## Le décalage `D4` de la courbe d'XP, qui ne joue qu'au niveau 3 (voir la formule juste au-dessus). 0 = aucun décalage.
 @export var xp_courbe_d4: float = 0.0
 ## Or demandé pour passer du niveau précédent à ce niveau (style entraînement)
 @export var cout_entrainement: Array[int] = []

@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## L'auteur a dit ce qui manquait à son IA pour jouer sur un plateau : « le seul point manquant de notre IA
 ## sera la gestion du déplacement ». Notre IA sait DÉJÀ tout le reste — qui viser, avec quel pouvoir, dans
-## quel ordre (`Scenes/Battle/combat.gd::calculer_action_ia`, `Engine/combat/ia_specifiques.gd`) — mais elle
+## quel ordre (`Scenes/Battle/combat.gd::calculer_action_ia`, `Engine/patrons/ia_specifiques.gd`) — mais elle
 ## raisonne en BANDES de distance (CLOSE, MEDIUM, LONG) et en emplacements, jamais en positions.
 ##
 ## Ce fichier répond à la seule question qui manquait : « je veux frapper celui-là, où dois-je me mettre ? »

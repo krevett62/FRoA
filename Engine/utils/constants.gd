@@ -789,9 +789,11 @@ const TIRAGES_MAX_POUR_UNE_CLASSE: int = 200
 ## est un crawler au tour par tour, et ces deux-là servent une ÉVENTUALITÉ — un action-RPG bâti sur le même
 ## moteur (voir `FicheEntite.vitesse_cases`, `FicheItem.range_squares`, `FicheCapacite.range_squares`).
 ##
-## ⚠️ RIEN NE LES LIT AUJOURD'HUI, et c'est voulu : le tour par tour n'a ni pixels ni secondes. Ils existent
-## pour que les unités « en cases » des fiches aient UN SEUL endroit où devenir des pixels, le jour où un
-## écran en temps réel en aura besoin — c'est `pixels_de_cases` qui fait la conversion.
+## ⚠️⚠️ CE COMMENTAIRE DISAIT « RIEN NE LES LIT AUJOURD'HUI » — C'EST FAUX : `PIXELS_PAR_CASE` est lu à chaque
+## conversion case ↔ pixel par le plateau tactique (`Engine/tactique/plateau_tactique.gd`) et par
+## `combat_tactical.gd`, et `pixels_de_cases` sert à la vitesse des fiches ; `SECONDES_PAR_ROUND` est lu par cette
+## même conversion (`FicheEntite`). ⭐ L'éventualité, elle, tient toujours : ces deux constantes ne font pas un
+## temps réel — c'est la GRILLE EN PIXELS qui existe aujourd'hui, pas une horloge.
 ##
 ## ⭐ COMBIEN DE PIXELS FAIT UNE CASE : le côté d'une case des grilles (rencontres, donjons). À RÉGLER le
 ## jour où la grille du mode temps réel existera.
@@ -2913,7 +2915,7 @@ enum EffectDuration {
 ## d'un système à l'autre, ce sont les MÉCANIQUES, jamais le nom — c'est pourquoi il n'y a pas
 ## deux listes à tenir en parallèle.
 ##
-## Le catalogue jouable est `Engine/statuts.gd` (`Statuts`) : chaque `Statut` déclare son `etat`
+## Le catalogue jouable est `Engine/fiches/statuts.gd` (`Statuts`) : chaque `Statut` déclare son `etat`
 ## (une entrée d'ici) et porte ses effets et ses drapeaux. Les identifiants du catalogue sont ces
 ## noms-là, en minuscules (« sleep », « paralysis », « sealed »…) : un test le vérifie, pour
 ## qu'aucune entrée ne puisse exister sans son état, ni l'inverse.

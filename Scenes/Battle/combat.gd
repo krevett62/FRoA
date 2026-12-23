@@ -455,7 +455,7 @@ func remettre_les_usages_a_neuf() -> void:
 
 
 ## ⭐ LES DEUX BITS DE MÉMOIRE D'UN PATRON D'IA (`script_1` / `script_2`, les `STATE_SCRIPT_1/2` du
-## classeur — voir Engine/ia_specifiques.gd) repartent à zéro. C'est la même règle que les capacités
+## classeur — voir Engine/patrons/ia_specifiques.gd) repartent à zéro. C'est la même règle que les capacités
 ## « par rencontre » juste au-dessus, et le classeur fait pareil dans la routine qui nettoie les état
 ## d'un combattant.
 func _oublier_les_patrons(fiche: FicheEntite) -> void:
@@ -467,7 +467,7 @@ func _oublier_les_patrons(fiche: FicheEntite) -> void:
 ## 1bis. LES PORTES DES IA SPÉCIFIQUES
 ## ==============================================================================
 ##
-## Ce que les patrons de `Engine/ia_specifiques.gd` ont le droit d'appeler sur le combat : ces trois
+## Ce que les patrons de `Engine/patrons/ia_specifiques.gd` ont le droit d'appeler sur le combat : ces trois
 ## portes, et rien d'autre. Le classeur leur donnait la feuille de calcul entière ; ici, une surface
 ## étroite veut dire que l'écran de combat peut changer sans casser les patrons.
 
@@ -2175,7 +2175,7 @@ func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameC
 
 ## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS D'IA — CE QUE CET ÉCRAN SAIT DE SON TERRAIN (17 déc. 2026)
 ##
-## Les patrons de `Engine/combat/ia_specifiques.gd` invoquent, fusionnent et transforment des créatures : il leur faut
+## Les patrons de `Engine/patrons/ia_specifiques.gd` invoquent, fusionnent et transforment des créatures : il leur faut
 ## un endroit où poser le nouveau venu, et une distance à respecter entre deux pendants. Le COULOIR répond comme le
 ## classeur : « la place 1 ou 2 DERRIÈRE l'invocateur », une LIGNE de cinq emplacements. ⭐ La GRILLE du plateau a la
 ## sienne (voir `CombatTactique`), et c'est l'auteur qui l'a dictée : une case LIBRE à 2-3 cases de l'invocateur, et

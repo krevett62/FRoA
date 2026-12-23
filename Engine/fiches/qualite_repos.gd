@@ -18,8 +18,11 @@ extends Resource
 ## la résurrection. Le repos, lui, ne rend que des RESSOURCES.
 
 @export_group("Identité")
+## L'identifiant de la qualité (le slug) : c'est lui qu'un lieu écrit dans ses qualités d'auberge.
 @export var id: String = ""
+## Le nom que le joueur lit (« Dortoir », « Chambre », « Suite »…).
 @export var nom: String = "Chambre"
+## Une phrase pour le joueur : ce que la nuit donne ici. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 
 @export_group("Prix")

@@ -26,12 +26,14 @@ const DOSSIER: String = "res://Assets/Icons/UI/Battle/"
 ## Fuite du combat classique — n'en reçoit aucune, et on ne va pas en chercher ailleurs. ⭐ La table ne s'allonge
 ## QUE sur sa décision, une action à la fois.
 ##
-## ⭐⭐⭐ « OBJET » ET « ÉQUIPER » SONT INSCRITS D'AVANCE (16 déc. 2026, « objet, equiper, fuir à ajouter côté
-## tactique », puis « un bouton Objet à part ») : l'auteur a annoncé les images, elles ne sont pas encore posées.
-## ⚠️ LES INSCRIRE MAINTENANT NE CASSE RIEN, et c'est tout l'intérêt : `charger` VÉRIFIE l'existence du fichier
+## ⭐⭐⭐ « OBJET », « ÉQUIPER » ET « FUITE » SONT INSCRITS D'AVANCE (16 déc. 2026, « objet, equiper, fuir à ajouter
+## côté tactique », puis « un bouton Objet à part ») : ⚠️ ce commentaire annonçait alors que leurs images n'étaient
+## pas encore posées — elles le sont (mesuré le 24 déc. 2026 : `icon-item.png`, `icon-equip.png` et `icon-flee.png`
+## sont dans `DOSSIER`, importées, donc les boutons portent leur icône et non leur mot).
+## ⚠️ LES INSCRIRE D'AVANCE NE CASSAIT RIEN, et c'était tout l'intérêt : `charger` VÉRIFIE l'existence du fichier
 ## avant de charger, donc un fichier absent laisse simplement le bouton sans image — et `_habiller_une_action` lui
-## rend alors son TEXTE, si bien que « Objet » et « Équiper » restent lisibles en attendant. Le jour où l'auteur
-## dépose les fichiers, il n'y aura donc RIEN à changer : l'icône prendra la place du mot d'elle-même.
+## rend alors son TEXTE, si bien que « Objet » et « Équiper » restaient lisibles en attendant. Le jour où l'auteur
+## dépose une image de plus, il n'y a donc RIEN à changer : l'icône prend la place du mot d'elle-même.
 const FICHIERS: Dictionary = {
 	"attaquer": "icon-attack.png",
 	"defense": "icon-defense.png",

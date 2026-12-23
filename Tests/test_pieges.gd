@@ -1,6 +1,6 @@
 extends Node
 
-## LES PIÈGES DE CASE (Engine/piege.gd) : les dégâts (mitigés comme partout ailleurs),
+## LES PIÈGES DE CASE (Engine/combat/piege.gd) : les dégâts (mitigés comme partout ailleurs),
 ## l'état infligé, et le choix des victimes. Le « une seule fois » vit dans l'écran de
 ## donjon (GameState.pieges_declenches), qui est vérifié ici aussi.
 

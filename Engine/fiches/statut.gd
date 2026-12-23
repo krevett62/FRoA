@@ -9,11 +9,14 @@ extends Resource
 ## résistance, absorption) marche sans une ligne de code de plus. C'est ce qui rend un état
 ## purement déclaratif, exactement comme un palier de fatigue.
 
+## L'identifiant de l'état (le slug) : celui que les données écrivent (« poison », « sleep »…).
 @export var id: String = ""
+## Le nom que le joueur lit.
 @export var nom: String = "État"
 ## Sigle de 2 à 3 lettres pour les pastilles des cartes de héros (« POI », « BEN ») :
 ## c'est tout ce qui tient sur une vignette de 200 px.
 @export var sigle: String = "???"
+## Une phrase pour l'auteur et pour la fiche du personnage : ce que l'état fait. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## Vrai pour un état favorable (pastille verte), faux pour un état subi (rouge).
 @export var positif: bool = false
@@ -58,6 +61,7 @@ extends Resource
 ## une pétrification). En d20, c'est la difficulté de l'effet qui sert, et seule la 5e édition
 ## honore ce jet — la 3e et la 4e ne connaissent que la durée.
 @export var jet_stat: String = ""
+## Le seuil à atteindre : un DEGRÉ DE DIFFICULTÉ en d20, un POURCENTAGE en d100 (voir le couple ci-dessus).
 @export var jet_seuil: int = 0
 ## Le pendant du couple ci-dessus pour le d20 : le TYPE de sauvegarde que la victime rejoue
 ## (Vigueur, Réflexe, Volonté). Le moteur garde un vocabulaire par système — « Constitution » pour
@@ -110,6 +114,8 @@ extends Resource
 ## désavantage annule un avantage au lieu de composer avec lui. Voir FicheEntite.get_avantage_attaque et
 ## Discretion.avantage_total, le point unique que lisent les deux systèmes.
 @export var avantage_attaque: int = 0
+## Le même chiffre, mais du point de vue de LA CIBLE : c'est ce qu'elle OFFRE à qui la vise (la paralysie
+## offre l'avantage, donc `1`). Positif = avantage aux attaquants, négatif = désavantage, 0 = muet.
 @export var avantage_adversaire: int = 0
 ## ⭐⭐ PLUSIEURS EXEMPLAIRES DE CET ÉTAT PEUVENT COEXISTER (demande de l'auteur, 7 déc. 2026).
 ##

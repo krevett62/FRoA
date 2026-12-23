@@ -22,7 +22,9 @@ extends Resource
 @export var groupes_monstres: String = "1d3" # Nombre de tirages dans rencontres_possibles
 
 @export_group("Tables de Trésors")
+## Le minimum de la fourchette d'or, lue SEULEMENT quand `or_des` est vide (voir ci-dessous).
 @export var or_min: int = 10
+## Le maximum de cette fourchette, même règle.
 @export var or_max: int = 50
 ## ⭐ L'OR EN DÉS (18 déc. 2026, demande de l'auteur : « essaye de mettre des tirages variables pour
 ## l'or en dés ») : une FORMULE (« 3d6*10 »), et elle a la PRIORITÉ sur la fourchette `or_min`/`or_max`.
@@ -40,6 +42,7 @@ extends Resource
 ## c'est la façon d'écrire une récompense fixe, ou de mêler deux objets annoncés à un tirage pour le
 ## reste (voir Butin et TableDonjon.get_entrees_fixes).
 @export var objets_possibles: Array[Dictionary] = []
+## Combien d'objets sont tirés dans `objets_possibles` : une FORMULE de dés (« 1d2 »).
 @export var nombre_items: String = "1d2" # Nombre d'objets à tirer dans la table
 
 

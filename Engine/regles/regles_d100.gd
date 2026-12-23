@@ -2,8 +2,9 @@ class_name ReglesD100
 extends ReglesCombat
 
 ## Système d100 (« J-RPG »), porté du moteur VBA d'origine (res://Docs/VBA) : les mêmes
-## formules, sans les cellules Excel. C'est le pendant de ReglesD20, et il ne partage
-## avec lui que ResultatAttaque.
+## formules, sans les cellules Excel. C'est le pendant de ReglesD20 : les deux ÉTENDENT
+## `ReglesCombat` et partagent donc toute son interface (`bonus_attaque`, `valeur_defense`,
+## `genre_de_pouvoir`, `pour_systeme`…) — ce commentaire n'y voyait que `ResultatAttaque`.
 ##
 ## JET DE TOUCHE (VBA : DoAttack, SpecificFunctions.bas:322)
 ##   facteur    = (1 − résistance de la cible à l'élément) × facteur_touche   [0 = intouchable]

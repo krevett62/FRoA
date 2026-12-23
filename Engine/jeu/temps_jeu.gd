@@ -14,7 +14,9 @@ const AUBE: float = 6.0
 const CREPUSCULE: float = 21.0
 const HEURES_PAR_JOUR: float = 24.0
 
+## Le numéro du jour, à partir de 1.
 @export var jour: int = 1
+## L'heure DÉCIMALE du jour courant (8.5 = 8 h 30) — la conversion en « 8 h 30 » ne se fait qu'à l'affichage.
 @export var heure: float = 8.0 # 0 = minuit. On part le premier jour, à 8 h du matin.
 
 func _init(debut_jour: int = 1, debut_heure: float = 8.0) -> void:

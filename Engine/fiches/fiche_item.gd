@@ -3,10 +3,15 @@ extends Resource
 
 # --- INFORMATIONS GÉNÉRALES ---
 @export_group("Identité")
+## L'identifiant de l'objet (le slug) — c'est LUI qui compte ailleurs, pas le nom du fichier.
 @export var id: String = ""
+## L'icône de l'objet : listes, sac, fiche.
 @export var icon: Texture2D
+## Le nom de l'objet tel que le joueur le lit une fois l'objet reconnu — sinon, c'est `nom_non_identifie`.
 @export var nom: String = "Nouvel Objet"
+## Le nom qu'on lit AVANT d'avoir reconnu l'objet (voir `dd_identification` et `est_identifie`).
 @export var nom_non_identifie: String = "Objet inconnu"
+## L'état de CET exemplaire : faux tant qu'on ne l'a pas reconnu (le parchemin qu'on a déchiffré, la potion qu'on a goûtée). ⚠️ Le DD, lui, est une propriété du MODÈLE : deux épées identiques le portent, mais l'une peut être reconnue et l'autre pas.
 @export var est_identifie: bool = true
 ## ⭐⭐⭐ LE DD POUR RECONNAÎTRE L'OBJET (demande de l'auteur, 8 déc. 2026 : « pour la même raison on aura
 ## besoin d'une variable DD d'identification sur les items »). C'est le seuil qu'un jet de compétence —
@@ -30,6 +35,7 @@ extends Resource
 ## seul endroit qui décide qu'un jet a lieu, et l'appelant n'a donc pas à se souvenir de la convention.
 func doit_etre_identifie() -> bool:
 	return dd_identification > 0 and not est_identifie
+## Ce que le joueur lit de l'objet une fois reconnu — sinon, c'est `description_non_identifiee`.
 @export_multiline var description: String = ""
 ## ⭐⭐ CE QU'ON LIT DE L'OBJET QUAND ON NE L'A PAS ENCORE RECONNU (demande de l'auteur, 10 déc. 2026) :
 ## la description d'attente — celle qui décrit ce qu'on a sous les yeux sans dire ce que c'est. C'est le
@@ -37,10 +43,15 @@ func doit_etre_identifie() -> bool:
 ## ⚠️ Vide, on retombe sur la description complète (voir get_description_affichee) : une donnée muette ne
 ## change rien, comme partout.
 @export_multiline var description_non_identifiee: String = ""
+## Le TYPE d'objet (`GameConstants.TypeItem` : arme, armure, potion…).
 @export var type: GameConstants.TypeItem = GameConstants.TypeItem.ARME
+## Le prix de base de l'objet, en pièces d'or.
 @export var valeur_or: int = 10
+## L'objet peut-il SORTIR de l'inventaire ? ⚠️ C'est CE champ qui décide (voir `peut_etre_jete`) : faux = objet de quête, ni jetable, ni vendable, ni lâché par un monstre.
 @export var droppable: bool = true
+## Peut-on le VENDRE ? Faux = ni vendable ni jetable (voir le commentaire de `peut_etre_jete`) — la dotation d'une classe, elle, est non-vendable mais reste JETABLE.
 @export var sellable: bool = true
+## Le poids unitaire, pour l'encombrement.
 @export var poids: float = 1.0 # Utile pour l'encombrement
 
 
@@ -66,13 +77,18 @@ func raison_de_ne_pas_etre_jete() -> String:
 
 # --- INVENTAIRE & ÉQUIPEMENT ---
 @export_group("Inventaire et Équipement")
+## Peut-on en porter plusieurs dans une même case du sac ?
 @export var empilable: bool = false
+## Combien tiennent dans une pile, quand `empilable` est coché.
 @export var max_pile: int = 1
+## L'emplacement où l'objet s'équipe (`GameConstants.SlotType` : main droite, torse, anneau…). AUCUN = un objet qu'on ne porte pas, comme une potion.
 @export var emplacement: GameConstants.SlotType = GameConstants.SlotType.AUCUN
+## Objet MAUDIT : on ne peut plus s'en défaire sans un sort qui lève la malédiction.
 @export var est_maudit: bool = false # Impossible à retirer sans sort
 
 # --- RESTRICTIONS (Style Old School) ---
 @export_group("Restrictions")
+## Les prérequis pour pouvoir l'utiliser, dans l'ordre : Force, Dextérité, Constitution, Intelligence, Sagesse, Chance, puis le NIVEAU. 0 = aucune exigence.
 @export var stats_requirements: Array[int] = [0,0,0,0,0,0,0] # Min STR,DEX,CON,INT,WIS,LUCK,LVL to use
 ## Laisser vide ou mettre [ALL] si toutes les classes peuvent l'utiliser
 ## ⭐⭐⭐⭐⭐ ⚠️⚠️ CETTE LISTE EST FIXE, ET ELLE LE RESTERA (remarque de l'auteur, 22 déc. 2026 : « certaines classes
@@ -102,11 +118,17 @@ func raison_de_ne_pas_etre_jete() -> String:
 
 # --- COMBAT & EFFETS (Dés style D&D : ex 1d8 + 2) ---
 @export_group("Combat et Effets")
+## Le TYPE de dégâts de l'objet (`GameConstants.TypeDegats` : tranchant, feu…).
 @export var effet_type: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+## Les DÉGÂTS de l'objet, en dés (« 1d8+2 »), lus par DiceUtils.
 @export var effet_value: String = "1d6"
+## La caractéristique dont le modificateur s'ajoute aux dégâts (Force par défaut).
 @export var effet_ability: GameConstants.Abilities = GameConstants.Abilities.STRENGTH
+## La DURÉE de l'effet que l'objet applique (`GameConstants.EffectDuration` : instantané, par tour…).
 @export var duration_type: GameConstants.EffectDuration = GameConstants.EffectDuration.INSTANT
+## Combien de temps dure cet effet (« 1 » par défaut), en unités de `duration_type`.
 @export var duration_value: String = "1"
+## La PORTÉE de l'objet, en cases : 1 = mêlée, plus de 1 = arme de jet ou à distance.
 @export var portee: int = 1 # 1 = Mêlée, >1 = Distance/Ligne arrière
 ## État infligé à la cible par une attaque RÉUSSIE avec cet objet (identifiant du catalogue
 ## Statuts) : épée empoisonnée, morsure venimeuse d'une araignée, coup qui fait saigner.
@@ -215,6 +237,7 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 
 # --- MODIFICATEURS DE STATISTIQUES ---
 @export_group("Bonus passifs (Une fois équipé)")
+## Le bonus de CLASSE D'ARMURE apporté par la pièce (positif ou négatif selon le système — au d100, c'est aussi la Défense de l'objet).
 @export var bonus_classe_armure: int = 0 # CA (Positif ou négatif selon ton système)
 ## ⭐⭐⭐ LA PÉNALITÉ D'ARMURE (demande de l'auteur, 7 déc. 2026) : « cette valeur se retranche aux tests de
 ## compétence utilisant la dextérité (acrobaties, discrétion, crochetage/désamorçage) ». C'est un MALUS que
@@ -295,20 +318,32 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## qu'il n'est lu qu'au moment où les dégâts partent (voir FicheEntite.bonus_degats). « +2 » sur une
 ## dague vaut donc aussi pour la boule de feu du même personnage.
 @export var bonus_degats: int = 0
+## Le bonus de FORCE tant que la pièce est portée.
 @export var bonus_force: int = 0
+## Le bonus de DEXTÉRITÉ tant que la pièce est portée.
 @export var bonus_dexterite: int = 0
+## Le bonus de CONSTITUTION tant que la pièce est portée.
 @export var bonus_constitution: int = 0
+## Le bonus d'INTELLIGENCE tant que la pièce est portée.
 @export var bonus_intelligence: int = 0
+## Le bonus de SAGESSE tant que la pièce est portée.
 @export var bonus_sagesse: int = 0
+## Le bonus de CHANCE tant que la pièce est portée (une caractéristique du d20).
 @export var bonus_chance: int = 0
 ## Le d100 lit l'Agilité (toucher, esquive) et le Mental (défense magique) ; les deux
 ## dernières sont des réserves, comme sur les fiches.
 @export var bonus_agilite: int = 0
+## Le bonus de MENTAL (d100) : la défense du porteur contre la magie.
 @export var bonus_mental: int = 0
+## Le bonus à la 9ᵉ caractéristique du système — un emplacement neutre, pour les systèmes qui dépassent les sept habituelles.
 @export var bonus_stat_9: int = 0
+## Le bonus à la 10ᵉ caractéristique du système, comme `bonus_stat_9`.
 @export var bonus_stat_10: int = 0
+## Le bonus au jet de SAUVEGARDE de Vigueur, comme les trois sauvegardes de la fiche.
 @export var bonus_vigueur: int = 0
+## Le bonus au jet de SAUVEGARDE de Réflexes.
 @export var bonus_reflexe: int = 0
+## Le bonus au jet de SAUVEGARDE de Volonté.
 @export var bonus_volonte: int = 0
 ## ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES (21 déc. 2026 — demande de l'auteur : « un champ dans les
 ## classes/objets et effets pour permettre d'octroyer des bonus spécifiques »). C'est le pendant « objet » du
@@ -320,6 +355,7 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid ») et les mots libres
 ## (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
 @export var bonus_sauvegarde_contre: int = 0
+## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — lus en minuscules, et une LISTE VIDE vaut « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
 @export var types_sauvegarde: Array[String] = []
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
@@ -330,6 +366,7 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## ⚠️ 0 = rien, et c'est le défaut de TOUT l'existant : dans ce cas AUCUN dé n'est tiré (voir
 ## `FicheEntite.get_resistance_au_critique`), donc l'ordre des dés d'un combat ne bouge pas.
 @export_range(0, 100) var resistance_critique: int = 0
+## La « MagicResist % » de la pièce : la résistance de la PERSONNE à la magie, en pourcentage (voir le commentaire de `bonus_statuts_resistance` juste en dessous).
 @export var bonus_mr: int = 0
 ## ⭐⭐⭐ LA RÉSISTANCE AUX ÉTATS apportée par la pièce : le second chiffre « MagicResist% » de Wizardry,
 ## en pourcentage (voir FicheEntite.statuts_resistance). C'est la même famille que `bonus_mr` — la
@@ -350,6 +387,7 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## son « E-For »). E-Def s'écrit dans `bonus_classe_armure` — c'est le même genre de bonus, et
 ## son libellé le dit déjà (« CA (positif ou négatif selon ton système) »).
 @export var bonus_magie: int = 0
+## Le bonus de MDF (d100) : l'une des quatre statistiques dérivées du système (voir le commentaire juste au-dessus).
 @export var bonus_mdf: int = 0
 ## ⭐⭐ L'INITIATIVE (d20) : ce que la pièce ajoute à l'ordre du combat. Elle se lit par
 ## `FicheEntite.get_stat_totale("initiative")`, le même chemin que n'importe quelle statistique —
@@ -363,15 +401,25 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## ⚠️ Tout passe par FicheEntite.get_bonus_competence — seul point de lecture, celui qui retranche
 ## aussi la pénalité d'armure — donc la fouille, les serrures, les pièges et l'IA les voient aussi.
 @export var bonus_crochetage: int = 0
+## Le bonus à la compétence DÉSAMORÇAGE tant que la pièce est portée (tout passe par `FicheEntite.get_bonus_competence`).
 @export var bonus_desamorcage: int = 0
+## Le bonus à la compétence PERCEPTION tant que la pièce est portée.
 @export var bonus_perception: int = 0
+## Le bonus à la compétence ATHLÉTISME tant que la pièce est portée.
 @export var bonus_athletisme: int = 0
+## Le bonus à la compétence ACROBATIES tant que la pièce est portée.
 @export var bonus_acrobaties: int = 0
+## Le bonus à la compétence DISCRÉTION tant que la pièce est portée.
 @export var bonus_discretion: int = 0
+## Le bonus à la compétence INVESTIGATION tant que la pièce est portée.
 @export var bonus_investigation: int = 0
+## Le bonus à la compétence CONNAISSANCES tant que la pièce est portée.
 @export var bonus_connaissances: int = 0
+## Le bonus à la compétence MÉDECINE tant que la pièce est portée.
 @export var bonus_medecine: int = 0
+## Le bonus à la compétence SURVIE tant que la pièce est portée.
 @export var bonus_survie: int = 0
+## Le bonus à la compétence PERSONNALITÉ tant que la pièce est portée.
 @export var bonus_personnalite: int = 0
 ## ⭐ FORME DES DEUX (`bonus_resistances` ET `bonus_reductions`) : `{ GameConstants.TypeDegats: int }`
 ##    • CLÉ — un type de dégâts de l'énuméré, écrit par son NOM dans l'inspecteur (FEU, FROID,
@@ -500,6 +548,7 @@ func difficulte_de_parchemin() -> int:
 ## DE LA CAPACITÉ elle-même (FicheCapacite.cost : ATWILL / ENCOUNTER / DAILY), celle que tu édites déjà dans
 ## cet objet. Le verrou est le même que pour un sort qu'on choisit : FicheEntite.peut_lancer / payer_cout.
 @export var capacites_quand_touche: Array[FicheCapacite] = []
+## Les capacités qui partent quand le porteur est CIBLÉ par la capacité d'un ennemi (voir le commentaire ci-dessus : c'est le fait d'être visé qui compte, pas ce qu'on subit).
 @export var capacites_quand_cible: Array[FicheCapacite] = []
 
 # --- L'ÉTAT DE CET EXEMPLAIRE ---
@@ -571,7 +620,9 @@ func difficulte_de_parchemin() -> int:
 
 ## Variables implémentées pour plus tard (pas d'utilisation pour le moment)
 @export var durabilite_actuelle: float = 0.0
+## L'endurance maximale de la pièce — ⚠️ aucun système de durabilité ne la lit aujourd'hui (voir le commentaire juste au-dessus).
 @export var durabilite_max: float = 0.0
+## La pièce ne peut pas être détruite — même remarque que `durabilite_max` : rien ne la lit aujourd'hui.
 @export var indestructible: bool = true
 
 ## ==============================================================================

@@ -11,7 +11,7 @@ extends Node
 ##   - les statistiques nommées sont du vocabulaire du moteur (caractéristique, dérivée du
 ##     d100, ou vide pour « aucun apport ») ;
 ##   - les éléments appartiennent à la liste du d100 ;
-##   - les états visés (infligé ou soigné) existent au catalogue de `Engine/statuts.gd`.
+##   - les états visés (infligé ou soigné) existent au catalogue de `Engine/fiches/statuts.gd`.
 
 var echecs: Array[String] = []
 

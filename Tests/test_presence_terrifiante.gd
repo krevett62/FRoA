@@ -1,5 +1,5 @@
 extends Node
-## LA PRÉSENCE TERRIBLE DES DRAGONS — le patron `SC_FrightfulPresence` (voir Engine/combat/ia_specifiques.gd).
+## LA PRÉSENCE TERRIBLE DES DRAGONS — le patron `SC_FrightfulPresence` (voir Engine/patrons/ia_specifiques.gd).
 ##
 ## ⚠️ CE QUE L'AUTEUR A DEMANDÉ, ET QUE CE FICHIER ÉPROUVE (21 déc. 2026) : « utilise sa frightful presence
 ## en supplément de soit une attaque / soit un souffle et mets state_script 1 sur true (à ne faire qu'au

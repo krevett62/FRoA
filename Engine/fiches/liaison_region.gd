@@ -23,8 +23,11 @@ extends Resource
 ## ⚠️ La numérotation (les raccourcis clavier) reste celle des LIEUX : insérer des portes dedans décalerait
 ## les touches de tout ce qui existe (voir worldmap._creer_marqueurs).
 @export var id: String = ""
+## Le nom de la porte, tel qu'il se lit quand on la franchit.
 @export var nom: String = "Passe"
+## Une phrase pour l'auteur : où mène cette porte. Aucune règle ne la lit.
 @export_multiline var description: String = ""
+## L'icône de la porte sur la carte (facultative).
 @export var icone: Texture2D
 
 @export_group("Par où l'on passe")

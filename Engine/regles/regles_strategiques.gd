@@ -38,9 +38,12 @@ func plancher_des_degats() -> int:
 ##   • Résistance  = `mental`         (le Mental)
 ##   • Luck        = `chance`         (la Chance du d20, septième caractéristique de ce mode)
 ##
-## ⚠️⚠️ L'ATTAQUE ET LA DÉFENSE DU d100 (`att`/`def`, soit Force et Constitution) NE SERVENT PLUS À TOUCHER ici :
-## elles restent les valeurs des DÉGÂTS (inchangées), et c'est TOUT — le d100 les comparait pour toucher, ce mode
-## ne le fait plus.
+## ⚠️⚠️ L'ATTAQUE ET LA DÉFENSE DU d100 (`att`/`def`, soit Force et Constitution + équipement) NE SERVENT PAS À
+## TOUCHER ICI — et depuis le 24 déc. 2026, elles ne servent plus à toucher dans le d100 non plus : là-bas, la
+## touche se juge sur la paire que DÉCLARE chaque capacité (l'« Attack » du classeur compare Dextérité contre
+## Agilité, et `ReglesD100.parametres_de_l_attaque_de_base()` fait de même pour une attaque qui n'en déclare
+## aucune — voir les constantes `ATTAQUE_DE_BASE_*` en tête de `regles_d100.gd`). `att`/`def` restent, dans les
+## DEUX systèmes, les valeurs des DÉGÂTS, et elles n'ont pas bougé.
 ##
 ## ⚠️ TOUT PASSE PAR `get_stat_totale` (demande de l'auteur) : un objet, un don, un état ou une montée de niveau
 ## qui donne « +2 en Dextérité » compte donc dans le toucher sans que rien n'ait à le savoir.

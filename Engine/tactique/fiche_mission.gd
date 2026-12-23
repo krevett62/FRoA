@@ -17,7 +17,9 @@ extends Resource
 ## L'identifiant de la mission, celui qu'une région, un donjon ou un bouton de ville citeront.
 ## ⚠️ C'est LUI qui compte, pas le nom du fichier (même si les nommer pareil aide à s'y retrouver).
 @export var id: String = ""
+## Le nom de la mission, tel que l'écran tactique et le journal le montrent.
 @export var nom: String = ""
+## Une phrase pour l'auteur : le scénario de la mission. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 
 @export_group("Le champ de bataille")
@@ -50,7 +52,7 @@ extends Resource
 ##
 ## ⚠️⚠️ C'EST UN NOM, PAS UN FICHIER, ET C'EST LA FORME DE TOUT LE PROJET : `FicheEntite.script_ia` porte « SC_Zio », et
 ## une capacité porte le nom de son PATRON. Une mission portera donc le nom de son script, et un carrefour — à écrire,
-## sur le modèle de `Engine/combat/patrons_de_capacite.gd` — dira ce que chaque nom produit. ⚠️ Un `.tres` ne référence
+## sur le modèle de `Engine/patrons/patrons_de_capacite.gd` — dira ce que chaque nom produit. ⚠️ Un `.tres` ne référence
 ## jamais un `.gd` directement : un script renommé ou déplacé ne casse ainsi aucune donnée.
 ##
 ## ⚠️ VIDE = MISSION MUETTE, et c'est le cas de toutes celles d'aujourd'hui : rien ne change pour elles.

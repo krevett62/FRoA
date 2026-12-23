@@ -4,8 +4,13 @@ extends RefCounted
 ## INTERFACE de résolution d'un combat : le moteur (la boucle de tours, l'IA, l'écran)
 ## ne fait que demander « que se passe-t-il ? » et appliquer la réponse. Chaque système
 ## de jeu fournit son implémentation :
-##   - ReglesD20  : 1d20 + bonus contre la classe d'armure (D&D / Wizardry) — actif
-##   - ReglesD100 : à venir (seuils portés par les capacités, facteurs multiplicatifs)
+##   - ReglesD20  : 1d20 + bonus contre la classe d'armure (D&D / Wizardry) ;
+##   - ReglesD100 : la touche se juge sur un SEUIL porté par la capacité, contre la Défense de la cible ; les
+##     dégâts passent par des facteurs multiplicatifs (le « J-RPG » du classeur, res://Docs/VBA).
+##
+## ⚠️ LES DEUX SONT ÉCRITES ET EN SERVICE : c'est `pour_systeme` (plus bas dans ce fichier) qui choisit laquelle
+## sert, selon le système de la partie. Ce commentaire annonçait encore le d100 « à venir » — corrigé le
+## 24 déc. 2026, alors que `ReglesD100` est appelée en dur par le moteur (voir `actions_de_combat.gd`).
 ##
 ## CONTRAT : ces méthodes ne modifient RIEN. Elles calculent et renvoient un
 ## ResultatAttaque ; c'est l'appelant qui applique les dégâts. Un système de règles se

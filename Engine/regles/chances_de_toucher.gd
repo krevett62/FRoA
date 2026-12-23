@@ -14,9 +14,13 @@ extends RefCounted
 ##        70 + (2·Skill + Luck) − (2·Speed + Luck) + bonus de l'arme, borné 0..100.
 ##     On les lui demande, tout simplement (`pourcentages_du_coup`, la porte du journal et de la fenêtre d'un coup).
 ##
-##   • LE d100 (`ReglesD100`) touche quand `val = (Att − Déf + jet) × facteur >= seuil`, avec `jet` de 1 à 100 et un 1
-##     qui rate toujours. ⭐ Comme `jet` est UNIFORME, la bande de jets qui touchent se traduit en pourcentage sans
-##     approximation : c'est le nombre de jets gagnants sur `DICE_BASE` — et non une simulation.
+##   • LE d100 (`ReglesD100`) touche quand `val = (stat attaquante − stat défensive + jet) × facteur >= seuil`, avec
+##     `jet` de 1 à 100 et un 1 qui rate toujours. ⚠️⚠️ LES DEUX STATISTIQUES SONT CELLES QUE LA CAPACITÉ DÉCLARE
+##     (`ParametresD100.stat_attaque` et `.stat_defense`) — Dextérité contre Agilité pour l'« Attack » du classeur
+##     comme pour une attaque QUI N'EN DÉCLARE AUCUNE (24 déc. 2026 : voir les constantes `ATTAQUE_DE_BASE_*` en tête
+##     de `regles_d100.gd`). ⭐ Les valeurs `att`/`def` du classeur, elles, ne servent qu'aux DÉGÂTS. Comme `jet` est
+##     UNIFORME, la bande de jets qui touchent se traduit en pourcentage sans approximation : c'est le nombre de jets
+##     gagnants sur `DICE_BASE` — et non une simulation.
 ##
 ##   • LE d20 (`ReglesD20`) touche quand `1d20 + bonus >= classe d'armure` : il gagne donc sur `21 − (CA − bonus)`
 ##     valeurs du dé, sur 20.
@@ -110,10 +114,12 @@ static func _pour_le_d100(regles: ReglesD100, attaquant: FicheEntite, defenseur:
 ##
 ## ⭐⭐⭐ DEPUIS LE 22 DÉC. 2026, ELLE DEMANDE LES PORTES QUI CONNAISSENT LA CIBLE — `bonus_de_touche_contre` et
 ## `valeur_defense_contre`, celles-là MÊMES qu'appelle `resoudre_attaque_contre`. Deux conséquences, et les deux sont
-## voulues : les bonus conditionnels de la personne visée (« viser un humain : +1 au toucher », voir
-## `GameConstants.BONUS_CONTRE_PEUBLES`) apparaissent dans l'aperçu comme ils apparaissent au dé, et le POUVOIR est
-## passé à `_bonus_de_touche` — un sort à jet d'attaque suit donc SA caractéristique et ses propres bonus dans
-## l'info-bulle aussi, alors qu'elle lisait `bonus_attaque`, qui ne connaît que l'arme tenue.
+## voulues : les bonus conditionnels de la personne visée (« viser un humain : +1 au toucher ») apparaissent dans
+## l'aperçu comme ils apparaissent au dé — ⚠️ ils viennent des entrées `EffetConditionnel` portées par les FICHES, et
+## d'AUCUNE table de `GameConstants` (celle-ci a existé, et l'auteur l'a fait retirer le 22 déc. 2026 : voir
+## `BonusConditionnels`) — et le POUVOIR est passé à `_bonus_de_touche` : un sort à jet d'attaque suit donc SA
+## caractéristique et ses propres bonus dans l'info-bulle aussi, alors qu'elle lisait `bonus_attaque`, qui ne connaît
+## que l'arme tenue.
 static func _pour_le_d20(regles: ReglesD20, attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite) -> int:
 	var bonus: int = regles.bonus_de_touche_contre(attaquant, defenseur, false, capacite)

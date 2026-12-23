@@ -1,6 +1,6 @@
 extends Node
 
-## LA FOUILLE (Engine/fouille.gd) : le CHECK PASSIF, qui ne donne qu'un indice, et
+## LA FOUILLE (Engine/combat/fouille.gd) : le CHECK PASSIF, qui ne donne qu'un indice, et
 ## l'INSPECTION, qui révèle — et le TEST DE COMPÉTENCE lui-même, qui appartient au système de
 ## règles (ici le d20 : 1d20 + caractéristique + bonus contre une difficulté cible).
 ##

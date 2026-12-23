@@ -138,10 +138,10 @@ var tentatives_identification: Dictionary = {}
 ## traverse (voir Fouille et dungeon.gd).
 var cases_revelees: Array[String] = []
 ## Pièges DÉSAMORCÉS (même format) : le mécanisme est mort, la case est sûre pour de bon et la
-## carte peut le dire. Voir Engine/piege.gd (desamorcer) et dungeon.gd (l'action).
+## carte peut le dire. Voir Engine/combat/piege.gd (desamorcer) et dungeon.gd (l'action).
 var pieges_desamorces: Array[String] = []
 ## Serrures OUVERTES (même format) : portes crochetées, coffres forcés. Une porte crochetée ne
-## se reverrouille pas — c'est ce qui rend le crochetage utile. Voir Engine/serrure.gd.
+## se reverrouille pas — c'est ce qui rend le crochetage utile. Voir Engine/combat/serrure.gd.
 var serrures_ouvertes: Array[String] = []
 ## Butins CACHÉS déjà trouvés (même format) : le double fond d'un coffre, la bourse sous l'autel —
 ## une cache ne se trouve qu'une fois. Voir FichePlaceable.dd_fouille et Fouille.chercher_butin_cache.

@@ -27,10 +27,18 @@ extends Resource
 ## gagne », « ce que ça me coûte »), et c'est TA formule qui porte le signe (« 2 » ou « -2 »). Le jour où une règle
 ## voudra donner un prix global à l'avantage du triangle, c'est ce champ qu'elle lira.
 ##
-## ⚠️ CE QUI N'EST PAS ENCORE LU PAR LE COMBAT, ET QUI SE VOIT ICI : les effets CONDITIONNELS d'un arbre de combat
-## (états, ripostes, invocations) n'ont pas tous une place dans un coup. Aujourd'hui, `BonusConditionnels` ne lit que
-## trois statistiques — `ATTAQUE` (le bonus au dé, le « +1 to hit »), `DEGATS` (le « +2 dégâts ») et `AC` (la défense
-## de qui est visé) — et il laisse le reste de côté en silence plutôt que d'inventer un effet.
+## ⭐⭐ CE QU'UN COUP SAIT LIRE DE TOI, ET CE QUI RESTE DE CÔTÉ : `BonusConditionnels` ouvre DEUX listes de cibles
+## d'effet — ce que celui qui FRAPPE se donne (l'attaque, la magie, les dégâts, l'attaque de sort, le nombre
+## d'attaques, et les bonus au toucher, au critique et à la puissance) et ce que celui qui ENCAISSE se donne (la CA,
+## la Défense et la MDF du d100, et les trois sauvegardes) — voir `CIBLES_DU_FRAPPEUR` et `CIBLES_DE_LA_CIBLE`, qui
+## sont tout ce qu'il y a à toucher pour en ouvrir une de plus. ⚠️ Un effet qui vise des PV, un état ou une résistance
+## est ignoré en silence, plutôt que d'inventer une mécanique — c'est voulu.
+##
+## ⚠️⚠️ CE COMMENTAIRE N'ANNONÇAIT QUE TROIS STATISTIQUES (`ATTAQUE`, `DEGATS` et `AC`) : c'était l'état d'avant la
+## seconde demande de l'auteur du 22 déc. 2026, celle qui a ouvert « l'ensemble des défenses (CA, jets de
+## sauvegardes) » et les stats dérivées du d100. Corrigé le 24 déc. 2026.
+##
+## ⚠️ ET CE QUI N'EST TOUJOURS PAS LU : les entrées portées par les ÉTATS (`etats_actifs`) et par la main secondaire.
 
 ## DE QUEL CÔTÉ RANGER CETTE ENTRÉE : ce que le PORTEUR y gagne (`FORT`), ou ce que ça lui coûte (`FAIBLE`).
 enum Avantage {
@@ -50,6 +58,7 @@ enum Avantage {
 ## ⚠️ LES RACES ET LES CLASSES SONT DÉSIGNÉES PAR LEURS ÉNUMÉRÉS DU JEU (`GameConstants.Races` / `Classes`), donc
 ## impossibles à mal orthographier — contrairement aux catégories, qui sont des mots libres.
 @export var races: Array[GameConstants.Races] = []
+## Les CLASSES visées par cette entrée (vide = aucune classe n'est visée) — les mêmes listes que `races` et `categories`.
 @export var classes: Array[GameConstants.Classes] = []
 
 @export_group("Ce que cela me fait")

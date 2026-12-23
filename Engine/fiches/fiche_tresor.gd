@@ -22,7 +22,9 @@ extends Resource
 @export_group("Identité")
 ## Le NOM du catalogue : il reste à la fiche, pour qu'on la retrouve sans savoir qui la cite.
 @export var id: String = ""
+## Le nom de la table de trésor.
 @export var nom: String = ""
+## Une phrase pour l'auteur : d'où vient ce trésor, ou qui le portait. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 
 @export_group("Ce qu'elle donne")

@@ -40,6 +40,7 @@ extends Resource
 ## toucher à une seule donnée. ⚠️ Ajouter une statistique ici ne demande qu'un mot de plus.
 const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intelligence,mental,attaque,magie,defense,mdf"
 
+## Statistique qui ATTAQUE, choisie dans la liste ci-dessus (« aucun » = nul apport, le « Nul » du classeur).
 @export_custom(PROPERTY_HINT_ENUM, NOMS_DES_STATISTIQUES) var stat_attaque: String = "attaque"
 ## Expression de dés ajoutée à la statistique d'attaque (« 1d6 », « 2 », vide pour rien)
 @export var modificateur_touche: String = ""
@@ -161,7 +162,10 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 ## reproduit donc exactement. INSTANT vaut pour ce qui agit sur-le-champ (dégâts, soins, délivrance) ; la
 ## VALEUR ne sert qu'à ROUNDS (des tours) et HOURS (des heures).
 @export var duree_type: GameConstants.EffectDuration = GameConstants.EffectDuration.PERMANENT
+## La valeur qui accompagne `duree_type` : des TOURS pour ROUNDS, des HEURES pour HOURS (voir le groupe ci-dessus).
 @export var duree_valeur: int = 0
+## Repris tel quel dans l'effet posé (`EffetCapacite.temporaire`) ; c'est `FicheEntite.horloges_d_une_duree` qui
+## décide seul de ce qu'une durée tient ou non.
 @export var temporaire: bool = false
 
 @export_group("Effet secondaire (les colonnes « Eff* » du classeur)")

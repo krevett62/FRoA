@@ -26,7 +26,10 @@ extends Resource
 @export_group("Identité")
 ## L'identifiant du catalogue (slug). Il sert au partage et aux sauvegardes, jamais à l'affichage.
 @export var id: String = ""
+## Le nom que le joueur lira (le journal, la fiche d'une case à piège).
 @export var nom: String = ""
+## Une phrase pour l'auteur et pour le survol : ce que le piège est, où il se cache, ce qu'il fait. Aucune
+## règle ne la lit.
 @export_multiline var description: String = ""
 ## Le texte lu quand le piège PART. Vide = celui des règles.
 @export_multiline var text_message: String = ""
@@ -61,6 +64,7 @@ extends Resource
 ## quel que soit ce que ses effets racontent — et le jet se joue alors sur une COPIE de l'effet, la
 ## fiche partagée n'étant jamais modifiée.
 @export var save_type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
+## Le pendant d100 du champ ci-dessus : `NONE` = « je ne dis rien » et l'effet décide (voir le groupe).
 @export var save_ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE
 
 @export_group("État infligé")

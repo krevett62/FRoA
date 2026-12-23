@@ -8,7 +8,9 @@ extends Resource
 ## moteur de combat n'a rien à connaître de la fatigue**, et un palier reste une donnée.
 
 @export var seuil: int = 0
+## Le nom du palier (« Épuisé », « Éreinté »…), tel que la fiche du personnage le montre.
 @export var nom: String = "Frais"
+## Une phrase pour le joueur : ce que ce palier fait subir. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## Malus appliqués tant qu'on est dans ce palier (voir Fatigue.get_paliers())
 @export var effets: Array[EffetCapacite] = []

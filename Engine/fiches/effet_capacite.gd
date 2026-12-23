@@ -2,9 +2,13 @@ class_name EffetCapacite
 extends Resource
 
 @export_group("Nature de l'effet")
+## Ce que l'effet FAIT : des dégâts, un soin, un renfort, un affaiblissement, un drainage, un état posé, une délivrance…
 @export var type: GameConstants.Effect = GameConstants.Effect.DAMAGE
+## Ce que l'effet TOUCHE : les PV, une caractéristique, une défense, une sauvegarde… (`GameConstants.EffectTarget`).
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+## L'élément des dégâts — celui dont la cible peut être résistante ou faible, et ce que lit l'immunité `IMMUNITE_TYPE_DEGATS`.
 @export var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+## La valeur de l'effet, en dés ou en nombre (« 2d6+4 », « -2 » pour un malus de statistique).
 @export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
 ## ⭐⭐⭐ CE QUE LISENT LES IMMUNITÉS (demande de l'auteur, 21 déc. 2026) — « immunité_type_dégâts (prends en
 ## compte type_degats juste en dessous), immunite_statuts (prends en compte type_statuts à ajouter en dessous),
@@ -104,11 +108,17 @@ extends Resource
 ##
 ## ⚠️ `formule` est alors IGNORÉE : laisser « 0 ».
 @export var stat_source: GameConstants.Abilities = GameConstants.Abilities.NONE
+## Tous les combien de NIVEAUX la valeur grandit (0 = aucune croissance de niveau).
 @export var level_scaling: int = 0 # 0 = No scaling, >0 = adds scaling_strength every level_scaling levels
+## Ce qu'un palier de `level_scaling` ajoute à la valeur (une formule de dés).
 @export var scaling_strength: String = "1d6"
+## Le niveau du PREMIER palier, quand la croissance ne commence pas au niveau 1 (0 = aucun décalage).
 @export var level_scaling_offset: int = 0 # Niveau du PREMIER palier ; 0 = aucun décalage
+## Le nombre MAXIMUM de paliers de niveau comptés (0 = aucun plafond).
 @export var level_scaling_cap: int = 0 # Nombre MAXIMUM de paliers de niveau ; 0 = aucun plafond
+## Tous les combien de NIVEAUX D'EMPLACEMENT au-dessus du minimum la valeur grandit (0 = aucune croissance).
 @export var slot_scaling: int = 0 # 0 = aucun ; >0 = ajoute slot_strength tous les slot_scaling niveaux de slot AU-DESSUS du minimum
+## Ce qu'un palier de `slot_scaling` ajoute à la valeur (une formule de dés).
 @export var slot_strength: String = "1d6"
 ## ⭐⭐⭐ LE NIVEAU DE CET EFFET — ET LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL (demande de l'auteur, 16 déc.
 ## 2026 : « il faut l'ajouter par effet, c'est important […] s'il y a un niveau sur l'effet on ignore la
@@ -186,6 +196,7 @@ extends Resource
 @export var dispellable: bool = true
 
 @export_group("Jet de sauvegarde (Style D&D)")
+## Le jet de sauvegarde qui peut éviter cet effet (`AUCUNE` = aucun jet, l'effet s'applique) — voir `si_reussite`, juste en dessous.
 @export var sauvegarde: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
 ## Ce que devient l'effet quand la sauvegarde RÉUSSIT : AUCUN = aucune règle (l'effet s'applique),
 ## ANNULE = rien du tout, DEMI_DEGATS = la moitié. Laisser AUCUN tant que l'effet n'a pas de
@@ -353,7 +364,9 @@ func pourcentage_de_degats_d_arme() -> int:
 	return valeur if valeur > 0 else 100
 
 @export_group("Durée & Persistance")
+## Comment la durée se lit : INSTANT (rien ne tient), ROUNDS (voir `duree_tours`), HOURS, PERMANENT (jusqu'à ce qu'une délivrance l'enlève).
 @export var duree_type: GameConstants.EffectDuration = GameConstants.EffectDuration.INSTANT
+## Le nombre de TOURS (ou d'heures, selon `duree_type`) que l'effet tient — 0 = instantané.
 @export var duree_tours: int = 0 # 0 = Instantané, >0 = Reste actif sur l'entité
 ## ⭐⭐⭐ LA DURÉE QUI GRANDIT AVEC LE LANCEUR (17 déc. 2026 — demande de l'auteur : « pour la durée ok avec ces
 ## deux champs, et cela ne doit s'appliquer que si la durée s'exprime en ROUNDS ou HOURS. INSTANT prend effet
@@ -370,7 +383,9 @@ func pourcentage_de_degats_d_arme() -> int:
 ## ⚠️ ET ELLE IGNORE INSTANT ET PERMANENT (voir `duree_effective`) : le premier ne dure rien, le second tient
 ## jusqu'à ce qu'on le dissipe — ni l'un ni l'autre n'a de tours à faire grandir.
 @export var duree_scaling: int = 0
+## Ce qu'un palier de `duree_scaling` ajoute à la durée, PAR-DESSUS celle de départ (voir le commentaire du groupe).
 @export var duree_scaling_strength: int = 1
+## Vrai = l'effet se rejoue à CHAQUE tour (dégâts sur la durée, régénération) ; faux = il tient sans se rejouer (renfort, affaiblissement).
 @export var declencher_chaque_tour: bool = false # True = Poison/Régénération (DoT/HoT), False = Buff/Debuff passif
 ## ⭐⭐⭐ L'UNIQUE EXCEPTION À LA DOCTRINE DES DURÉES (règle de l'auteur, 21 déc. 2026) : un effet marqué
 ## `temporaire` est LEVÉ À LA FIN DU COMBAT, quelle que soit la durée qu'il annonce par ailleurs. C'est le

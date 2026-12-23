@@ -26,6 +26,7 @@ extends Resource
 ## ⭐⭐⭐ DE QUEL CÔTÉ DU NOM IL SE POSE (voir GameConstants.TypeAffixe) : un PREFIXE passe devant, un SUFFIXE
 ## derrière. C'est la seule chose que ce champ décide — et c'est `nommer()` qui l'applique.
 @export var type: GameConstants.TypeAffixe = GameConstants.TypeAffixe.PREFIXE
+## Une phrase pour le joueur : ce que l'affixe apporte. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 
 

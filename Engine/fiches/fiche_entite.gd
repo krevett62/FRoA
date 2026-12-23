@@ -3,6 +3,7 @@ class_name FicheEntite
 extends Resource
 
 @export_group("Identité")
+## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
 @export var nom: String = "Gobelin"
 ## ⭐⭐⭐ LE NOM QU'ON LUI DONNE FAUTE DE LE CONNAÎTRE (demande de l'auteur, 8 déc. 2026) : « une variable
 ## nom_inconnu qu'on affiche à la place du vrai nom de la créature quand elle n'est pas encore au seuil 1
@@ -32,6 +33,7 @@ extends Resource
 ## C'est `GroupeEnnemis` qui remplit ce champ, à l'instant où une créature entre en scène ; un modèle du
 ## catalogue le laisse vide, et une créature montée en code (un test, une invocation) n'a que son nom.
 @export var modele_source: String = ""
+## L'icône de la créature : la voie des fiches écrites À LA MAIN (le portrait choisi en jeu, lui, voyage par son chemin — voir le commentaire juste en dessous).
 @export var icon: Texture2D
 ## ⭐⭐ LE CHEMIN DU PORTRAIT CHOISI EN JEU (demande de l'auteur, 7 déc. 2026). C'est LUI qui traverse la
 ## sauvegarde, et non la texture : une image déposée dans `user://portraits` n'est pas importée par
@@ -91,10 +93,10 @@ extends Resource
 ## ⚠️⚠️ VIDE, ELLE NE CHANGE RIEN : le plateau dessine exactement le `Sprite2D` d'avant. Aucun `.tres` existant
 ## n'a à être touché, et une créature sans animations ne perd rien.
 ##
-## ⚠️⚠️ MESURÉ (17 déc. 2026) : RIEN NE LA LIT ENCORE. Le plateau fabrique toujours un `Sprite2D` nu
-## (`combat_tactical.gd::_creer_les_images`) et l'écran classique pose une texture dans un `TextureRect` sans
-## jamais l'animer : la phrase ci-dessus décrit l'intention, pas l'état du code. Les deux champs d'animations
-## sont donc PRÊTS, pas branchés — voir `get_animations_tactiques()`.
+## ⭐⭐ ELLE EST LUE DEPUIS — ce commentaire (mesuré le 17 déc. 2026) est périmé : `_creer_les_images` ne pose
+## plus un `Sprite2D` nu, mais un `AnimatedSprite2D` dès que la créature a une série (`combat_tactical.gd`, l. 1740 :
+## `sprite_frames = AnimationsDeCreature.serie_de(…, true)`) — c'est ce que l'auteur attendait de ce champ depuis
+## le 16 déc. 2026. Voir aussi `get_animations_tactiques()`, la porte de lecture.
 @export var animations_tactiques: SpriteFrames = null
 
 ## ⭐⭐⭐⭐ LA SÉRIE PAR CATÉGORIE D'ARME, SUR LE PLATEAU (22 déc. 2026, demande de l'auteur : « sur l'animation de la
@@ -244,31 +246,47 @@ func get_animations_tactiques() -> SpriteFrames:
 ## le compendium 5e, lui, en donne une — puis reste modifiable à la main. Un humain est « Moyenne » :
 ## c'est le défaut du champ, il ne change donc rien à ce que les fiches qui l'ignorent faisaient.
 @export var gabarit: GameConstants.Gabarit = GameConstants.Gabarit.MOYENNE
+## La CLASSE de la créature (`GameConstants.Classes` — MONSTRE, pour un monstre).
 @export var classe: GameConstants.Classes = GameConstants.Classes.MONSTRE
+## La RACE de la créature (`GameConstants.Races` — MONSTRE, pour un monstre).
 @export var race: GameConstants.Races = GameConstants.Races.MONSTRE
+## L'ALIGNEMENT de la créature (`GameConstants.Alignements`).
 @export var alignement: GameConstants.Alignements = GameConstants.Alignements.NEUTRAL
 
 @export_group("Caractéristiques")
+## La FORCE de la créature — une BASE : les objets équipés, les états et les dons s'y ajoutent à la lecture (voir `get_stat_totale`).
 @export var force: int = 10
+## La DEXTÉRITÉ de la créature (elle s'ajoute à la Classe d'armure à la lecture, comme la Constitution aux PV).
 @export var dexterite: int = 10
+## La CONSTITUTION de la créature (elle s'ajoute aux PV à la lecture : voir `pv_max`).
 @export var constitution: int = 10
+## L'INTELLIGENCE de la créature.
 @export var intelligence: int = 10
+## La SAGESSE de la créature.
 @export var sagesse: int = 10
+## La CHANCE de la créature.
 @export var chance: int = 10
 ## Le d100 se sert de l'Agilité (toucher, esquive, compétences) et du Mental (défense
 ## magique) ; le d20 ne les lit pas. Voir GameConstants.STATS_SYSTEME_D20 / _D100.
 @export var agilite: int = 10
+## Le MENTAL de la créature : la défense contre la magie, l'une des deux caractéristiques du d100 (voir le commentaire juste au-dessus).
 @export var mental: int = 10
 ## Réserves : deux caractéristiques encore sans règle, là pour que les fiches n'aient pas à
 ## changer de forme le jour où elles serviront (elles occupent déjà leur place sauvegardée).
 @export var stat_9: int = 10
+## La 10ᵉ caractéristique de la créature, réservée comme `stat_9` : aucune règle ne la lit encore (voir le commentaire juste au-dessus).
 @export var stat_10: int = 10
 
 @export_group("Défenses")
+## La CLASSE D'ARMURE de la créature — une BASE : la Dextérité s'y ajoute à la lecture (voir `BASE_DE_LA_CA`).
 @export var classe_armure: int = 10
+## Le bonus de jet de SAUVEGARDE de Vigueur.
 @export var vigueur: int = 0
+## Le bonus de jet de SAUVEGARDE de Réflexes.
 @export var reflexe: int = 0
+## Le bonus de jet de SAUVEGARDE de Volonté.
 @export var volonte: int = 0
+## La résistance MAGIQUE de la créature : la RM des sorts qui FRAPPENT, ceux qui enlèvent des PV — l'autre RM, celle des états subis, est décrite juste en dessous.
 @export var mr: int = 0
 ## ⭐⭐⭐ LA RÉSISTANCE MAGIQUE AUX ÉTATS — le SECOND des deux chiffres « MagicResist% » du bestiaire de
 ## Wizardry V (correction de l'auteur, 17 déc. 2026 : « les valeurs que nous avons associées à MR/DIS
@@ -316,9 +334,13 @@ func get_animations_tactiques() -> SpriteFrames:
 ## `EffectTarget.DISSIMULATION`) et les dons passifs s'y ajoutent. C'est ce TOTAL que lit
 ## `ReglesCombat.dissimule` — jamais ce champ seul.
 @export var dissimulation: int = 0
+## Une défense d'import (« SR »), comme `dr` juste en dessous. ⚠️ MESURÉ : aucun script du projet ne la lit aujourd'hui.
 @export var sr: int = 0
+## La RÉDUCTION DE DÉGÂTS (« DR n ») d'un import de d20, avec sa contrepartie `drlevel` juste en dessous. ⚠️ MESURÉ : rien dans le jeu ne la lit — seul un test l'écrit.
 @export var dr: int = 0
+## Le niveau à partir duquel la « DR n » du dessus est franchie (sa colonne du classeur). ⚠️ MESURÉ : le champ attend encore d'être lu, et le code le dit lui-même.
 @export var drlevel: int = 0
+## Une défense d'import, comme `sr` et `dr` ci-dessus. ⚠️ MESURÉ : aucun script du projet ne la lit aujourd'hui.
 @export var er: int = 0
 ## Ce que la fiche ENCAISSE, par type de dégâts : une résistance en POURCENTAGE (voir
 ## get_resistance_totale). Les deux dictionnaires partent VIDES, et c'est voulu : les types qui
@@ -341,6 +363,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##      RÉDUCTION FIXE, en POINTS retirés à chaque coup (5 = on encaisse 5 de moins).
 ##    • Exemple : `{ GameConstants.TypeDegats.FEU: 50, GameConstants.TypeDegats.CONTONDANT: 100 }`
 @export var resistances: Dictionary = {}
+## La RÉDUCTION FIXE par type de dégâts : `{ GameConstants.TypeDegats: int }`, des POINTS retirés à chaque coup (5 = on encaisse 5 de moins). C'est le pendant chiffré de `resistances`, qui est un pourcentage.
 @export var reduction: Dictionary = {}
 ## Les ÉTATS auxquels cette fiche est INSENSIBLE, écrits en toutes lettres : les identifiants du
 ## catalogue `Statuts` (« sleep », « poison », « paralysis », « charmed »…). C'est ici qu'on
@@ -371,9 +394,13 @@ func get_animations_tactiques() -> SpriteFrames:
 ## résistance au feu.
 
 @export_group("Combat")
+## Le NIVEAU de la créature.
 @export var level: int = 1
+## Le bonus d'INITIATIVE de la créature : il décide de son ordre dans le tour.
 @export var initiative: int = 0
+## Les DÉS DE VIE de la créature (« 1d10 ») : le dé dont on tire ses PV.
 @export var hd: String = "1d10"
+## Les PV ACTUELS de la créature : ce qui lui reste (son maximum, lui, est `pv_max`, décrit juste en dessous).
 @export var pv_actuels: int = 10
 ## ⭐⭐⭐ LES PV MAXIMUM SONT UNE **BASE**, PAS UN TOTAL (règle de l'auteur, 9 déc. 2026 : « il nous faut
 ## calculer uniquement le total des dés pour la BASE des pv max. Ensuite viennent s'ajouter
@@ -390,10 +417,15 @@ func get_animations_tactiques() -> SpriteFrames:
 ## ⚠️⚠️ NE JAMAIS LIRE CE CHAMP SEUL : `get_pv_max_totale()` est le point de lecture. Il l'était déjà,
 ## il devient le seul juste.
 @export var pv_max: int = 10
+## Les points de MAGIE actuels — le d100 appelle cette réserve des TP, c'est la même (`GameConstants.get_nom_reserve_magie`).
 @export var mp_actuels: int = 0
+## Le maximum de points de magie de la créature.
 @export var mp_max: int = 0
+## Les points de VIGUEUR (l'endurance) actuels.
 @export var sp_actuels: int = 0
+## Le maximum de points de vigueur.
 @export var sp_max: int = 0
+## Le bonus d'ATTAQUE de la créature — ⚠️ DEUX MÉTIERS selon le système : au d20 il s'ajoute au jet de TOUCHE, au d100 (et en mode stratégique) il s'ajoute aux DÉGÂTS.
 @export var bonus_attaque: int = 0
 ## ⭐ LE BONUS AUX DÉGÂTS (d20) : ce que cette créature ajoute à TOUT ce qu'elle inflige — le coup
 ## d'épée comme le sort. C'est une statistique comme les autres (le champ est la base, et les
@@ -417,7 +449,9 @@ func get_animations_tactiques() -> SpriteFrames:
 ## « B-Mag », « B-Def » et « B-Mdf » (« Def 11 = Con 6 + E-Def 5 »). Un personnage les reçoit de
 ## son équipement (les colonnes E-*) ; un monstre, qui n'a pas d'équipement, les porte ici.
 @export var bonus_magie: int = 0
+## Le bonus de DÉFENSE pour le d100 (le « B-Def » du classeur) — voir le commentaire du groupe juste au-dessus.
 @export var bonus_classe_armure: int = 0 # Le bonus défense pour le d100
+## Le bonus de MDF pour le d100 (le « B-Mdf » du classeur), le dernier des trois décrits juste au-dessus.
 @export var bonus_mdf: int = 0
 ## Combien de coups porte une action « attaquer avec une arme ». Vient de la table de la
 ## CLASSE (voir DefinitionClasse.get_attaques) et monte avec le niveau ; un monstre peut le
@@ -466,8 +500,11 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var degres_competences: Dictionary = {}
 
 @export_group("Attaque naturelle")
+## Les DÉGÂTS de l'attaque NATURELLE de la créature (« 1d2 »), celle qui frappe quand aucune arme n'est tenue.
 @export var degats: String = "1d2"
+## Le TYPE de ces dégâts (`GameConstants.TypeDegats` — contondant par défaut, comme une morsure ou un coup de poing).
 @export var type_effet: GameConstants.TypeDegats = GameConstants.TypeDegats.CONTONDANT
+## La PORTÉE de cette attaque naturelle, en cases : 1 = mêlée, plus de 1 = à distance.
 @export var portee: int = 1 # 1 = Mêlée, >1 = Distance/Ligne arrière
 ## État infligé par l'attaque NATURELLE de la fiche (voir degats/type_effet), quand elle n'a
 ## pas d'arme : le venin d'un rat malade, une morsure qui saigne. Avec une arme, c'est
@@ -494,15 +531,20 @@ func get_animations_tactiques() -> SpriteFrames:
 ## lecture de `portee` juste au-dessus — l'arme décide, la créature parle à défaut — et celle de `_portee_de` dans
 ## l'écran tactique. Une seule règle, deux endroits qui la lisent.
 ##
-## ⚠️ RIEN NE LES LIT ENCORE, et c'est voulu : un champ vide ne joue rien, et c'est le cas de tout ce qui existe
-## aujourd'hui. Le branchement viendra avec les scènes : l'écran classique (Scenes/Battle/combat.gd) et l'écran
-## tactique (Scenes/Battle/Tactical/combat_tactical.gd, dont _frapper porte le coup).
+## ⭐⭐ ELLES SONT LUES DEPUIS — ce commentaire annonçait le contraire (« rien ne les lit encore »), et c'est faux
+## aujourd'hui : l'écran tactique les lit À CHAQUE COUP (`combat_tactical.gd`, `_l_animation_d_un_coup` —
+## l'arme tenue d'abord, `anim_tactical` de la créature à défaut), et `FicheItem.anim_tactical` suit le même
+## chemin. ⚠️ Un champ vide ne joue rien : c'est ce qui rend le branchement sans risque pour tout l'existant.
 @export var anim_standard: PackedScene = null
+## L'animation de l'attaque par défaut POUR L'ÉCRAN TACTIQUE — l'autre écran a la sienne (`anim_standard`), parce qu'un sprite de grille ne se pose pas comme un portrait de couloir (voir le commentaire ci-dessus).
 @export var anim_tactical: PackedScene = null
 
 @export_group("Magie & Capacités")
+## Le nombre d'EMPLACEMENTS DE SORTS, un par niveau de sort (index 0 = niveau 1) : le maximum, l'autre tableau dit ce qu'il en reste.
 @export var spell_slots_max: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+## Les emplacements de sorts QUI RESTENT, un par niveau de sort (voir `spell_slots_max` juste au-dessus).
 @export var spell_slots_actuels: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+## LES CAPACITÉS INNÉES de la créature : celles qu'elle peut lancer sans grimoire ni préparation (les pouvoirs d'un monstre). ⚠️ Leur régime — à volonté, par rencontre, par jour — vient du COÛT de chaque capacité (`FicheCapacite.cost`), jamais d'un champ ici.
 @export var capacites_innées: Array[FicheCapacite] = []
 ## LES CHOIX QUE LA MONTÉE DE NIVEAU A OUVERTS et que le joueur n'a pas encore faits, une entrée
 ## par choix : { "type": "don" | "sort", "nombre": 2, "niveau": 4, "candidats": ["id", …] }.
@@ -516,6 +558,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ## doit pas changer une liste déjà ouverte sous les yeux du joueur. C'est une donnée de la fiche,
 ## donc elle voyage dans la sauvegarde (voir SaveData.guilde_personnages).
 @export var choix_en_attente: Array = []
+## LE GRIMOIRE du personnage : les sorts qu'il a appris et écrits — à ne pas confondre avec sa préparation du jour (`sorts_a_preparer`).
 @export var grimoire_sorts: Array[FicheCapacite] = []
 ## ⭐⭐⭐ QUAND CE PERSONNAGE POURRA RÉESSAYER UN SORT QU'IL A RATÉ (voir Parchemins, et
 ## `GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES`) : quand le réglage « un parchemin raté survit » est actif,
@@ -593,10 +636,15 @@ func get_animations_tactiques() -> SpriteFrames:
 ## liste a bien le droit de ne plus rien préparer. C'est la seule raison d'être du booléen : sans lui, les deux
 ## cas seraient indiscernables.
 @export var sorts_a_preparer: Array[FicheCapacite] = []
+## Y a-t-il une PRÉPARATION à appliquer ? ⚠️ C'est la seule raison d'être de ce booléen : sans lui, « rien à préparer » et « le joueur a vidé sa liste » seraient indiscernables (voir le commentaire juste au-dessus).
 @export var preparation_en_attente: bool = false
+## LES TALENTS venus de la CLASSE — des capacités, comme partout.
 @export var talents_classe: Array[FicheCapacite] = []
+## LES TALENTS venus de la RACE (vision dans le noir, résistances…), même forme que ceux de la classe.
 @export var talents_race: Array[FicheCapacite] = []
+## LES DONS du personnage (le catalogue des dons du système).
 @export var dons: Array[FicheCapacite] = []
+## Les capacités de type COMPÉTENCE que la créature possède — à ne pas confondre avec les bonus chiffrés du groupe « Compétences » juste en dessous.
 @export var competences: Array[FicheCapacite] = []
 
 @export_group("Compétences")
@@ -605,7 +653,9 @@ func get_animations_tactiques() -> SpriteFrames:
 ## qui décide quelle caractéristique va avec quelle compétence, et ReglesD100 qui convertit ces
 ## mêmes bonus en seuil de pourcentage. Un bonus peut être négatif.
 @export var crochetage: int = 0       # Pour ouvrir les coffres et les serrures
+## Le bonus de la compétence DÉSAMORÇAGE (repérer et désamorcer les pièges) — un bonus chiffré, qui peut être négatif.
 @export var desamorcage: int = 0      # Pour repérer et désamorcer les pièges
+## Le bonus de la compétence PERCEPTION (les passages secrets, et ce qui se cache en général).
 @export var perception: int = 0       # Pour les passages secrets, et ce qui se cache en général
 ## ⭐ LES HUIT AUTRES compétences de la liste commune (GameConstants.COMPETENCES). Mêmes règles
 ## que les trois du dessus : la classe et la race y versent des bonus FIXES, et la progression
@@ -616,12 +666,19 @@ func get_animations_tactiques() -> SpriteFrames:
 ## donne au nain une main plus sûre sur les pièges qu'un halfelin — mais leur progression est
 ## commune : qui apprend à crocheter apprend à désamorcer.
 @export var athletisme: int = 0
+## Le bonus de la compétence ACROBATIES (voir le commentaire du groupe juste au-dessus).
 @export var acrobaties: int = 0
+## Le bonus de la compétence DISCRÉTION.
 @export var discretion: int = 0
+## Le bonus de la compétence INVESTIGATION.
 @export var investigation: int = 0
+## Le bonus de la compétence CONNAISSANCES.
 @export var connaissances: int = 0
+## Le bonus de la compétence MÉDECINE.
 @export var medecine: int = 0
+## Le bonus de la compétence SURVIE.
 @export var survie: int = 0
+## Le bonus de la compétence PERSONNALITÉ.
 @export var personnalite: int = 0
 
 ## ⭐ LES POINTS investis dans chaque compétence — c'est la progression de la 3e édition
@@ -1203,9 +1260,10 @@ func _modificateur_de_deplacement_de_la_classe() -> int:
 ## celui des butins), et si AUCUN poids n'est écrit, c'est `fiche_tresor` qui répond : une donnée muette ne
 ## change rien.
 ##
-## ⭐ RIEN NE LES LIT AUJOURD'HUI : le crawler passe par `fiche_tresor` et `table_de_tresor`, juste au-dessus,
-## et ces deux listes ne les remplacent pas. Elles serviront le jour où un butin se tirera par RARETÉ — c'est
-## `choisir_une_table_de_tresor()` qui les lira.
+## ⭐⭐ LES DEUX LISTES NE SONT LUES QUE PAR `choisir_une_table_de_tresor()` — et c'est justement là que le
+## branchement manque : le tirage de butin (`Butin.tirer_butin`) passe par `fiche_tresor` et `table_de_tresor`,
+## juste au-dessus, et n'appelle PAS cette fonction. Elles serviront le jour où un butin se tirera par RARETÉ ;
+## ce jour-là, c'est `tirer_butin` qu'il faudra brancher, pas ces deux champs.
 @export var tables_de_tresor: Array[FicheTresor] = []
 ## Les poids, UN DE PLUS que les tables : le premier est le poids de n'avoir aucune table (voir ci-dessus).
 @export var poids_des_tables: Array[int] = []
@@ -1306,12 +1364,13 @@ func get_entrees_tirables() -> Array[Dictionary]:
 ##
 ## ⚠️ Ce n'est PAS une règle de système : en d20 comme en d100, une créature est bavarde ou pas.
 @export var ai_bit: int = 50
+## Le BAVARDAGE de l'IA, en second : une liste de couples [nom du pouvoir, poids] — la même intention que `ai_bit` (décrit juste au-dessus), pour un pouvoir nommé.
 @export var ai_block: Array[Array] = [["",0]] ## Array of ["powername",weight]
 
 ## ⭐ L'IA SPÉCIFIQUE DE CETTE CRÉATURE : le nom du patron que le classeur appelle à son tour, tel
 ## quel — « SC_Zio », « SC_Juza »… (colonne « Script » de sa table des monstres). Vide = IA normale,
 ## et c'est le cas de TOUS les monstres du projet sauf ceux qui portent un patron (19 dans le
-## classeur). Voir Engine/ia_specifiques.gd : le carrefour, les patrons, et ce qu'ils ont le droit de
+## classeur). Voir Engine/patrons/ia_specifiques.gd : le carrefour, les patrons, et ce qu'ils ont le droit de
 ## faire sur le combat.
 @export var script_ia: String = ""
 
@@ -1322,63 +1381,78 @@ func get_entrees_tirables() -> Array[Dictionary]:
 ## libérer. Et le combat les remet à zéro au début de chaque rencontre (voir
 ## Combat.remettre_les_usages_a_neuf), comme la routine qui nettoie les états dans le classeur.
 @export var script_1: bool = false
+## La seconde MÉMOIRE d'un patron (le bit `STATE_SCRIPT_2`) — voir le commentaire juste au-dessus ; `script_1` est l'autre.
 @export var script_2: bool = false
 
 @export_group("Inventaire")
+## Le SAC de la créature : ce qu'elle porte sans l'avoir équipé.
 @export var inventaire: Array[FicheItem] = []
 ## L'or PORTÉ (un personnage, un marchand), distinct du butin d'un monstre (`goldvalue`).
 @export var gold: int = 0
 
 
 @export_group("Équipement de départ")
+## L'objet équipé à la MAIN DROITE — ces champs et le dictionnaire `equipement` (juste en dessous) sont le miroir l'un de l'autre : c'est le setter qui tient l'autre à jour.
 @export var slot_main_d: FicheItem:
 	set(val):
 		slot_main_d = val
 		_maj_slot(GameConstants.SlotType.MAIN_D, val)
+## L'objet équipé à la MAIN GAUCHE.
 @export var slot_main_g: FicheItem:
 	set(val):
 		slot_main_g = val
 		_maj_slot(GameConstants.SlotType.MAIN_G, val)
+## L'objet équipé au TORSE.
 @export var slot_torse: FicheItem:
 	set(val):
 		slot_torse = val
 		_maj_slot(GameConstants.SlotType.TORSE, val)
+## L'objet équipé à la TÊTE.
 @export var slot_tete: FicheItem:
 	set(val):
 		slot_tete = val
 		_maj_slot(GameConstants.SlotType.TETE, val)
+## L'objet équipé aux ÉPAULES.
 @export var slot_epaules: FicheItem:
 	set(val):
 		slot_epaules = val
 		_maj_slot(GameConstants.SlotType.EPAULES, val)
+## L'objet équipé aux BRAS.
 @export var slot_bras: FicheItem:
 	set(val):
 		slot_bras = val
 		_maj_slot(GameConstants.SlotType.BRAS, val)
+## L'objet équipé aux MAINS.
 @export var slot_mains: FicheItem:
 	set(val):
 		slot_mains = val
 		_maj_slot(GameConstants.SlotType.MAINS, val)
+## L'objet équipé à la TAILLE.
 @export var slot_taille: FicheItem:
 	set(val):
 		slot_taille = val
 		_maj_slot(GameConstants.SlotType.TAILLE, val)
+## L'objet équipé aux JAMBES.
 @export var slot_jambes: FicheItem:
 	set(val):
 		slot_jambes = val
 		_maj_slot(GameConstants.SlotType.JAMBES, val)
+## L'objet équipé aux PIEDS.
 @export var slot_pieds: FicheItem:
 	set(val):
 		slot_pieds = val
 		_maj_slot(GameConstants.SlotType.PIEDS, val)
+## L'anneau équipé à la main GAUCHE.
 @export var slot_anneau_g: FicheItem:
 	set(val):
 		slot_anneau_g = val
 		_maj_slot(GameConstants.SlotType.ANNEAU_G, val)
+## L'anneau équipé à la main DROITE.
 @export var slot_anneau_d: FicheItem:
 	set(val):
 		slot_anneau_d = val
 		_maj_slot(GameConstants.SlotType.ANNEAU_D, val)
+## L'AMULETTE équipée.
 @export var slot_amulette: FicheItem:
 	set(val):
 		slot_amulette = val
@@ -1448,6 +1522,7 @@ var usages_jour: Dictionary = {}
 # Ses malus ne sont pas écrits ici : ce sont des états actifs posés par Fatigue.rafraichir().
 # ⭐ C'EST UNE VALEUR FINE, jamais arrondie par le calcul : un pas de donjon vaut 0,17 point, et
 # c'est leur SOMME qui compte (trente pas = une heure = 5). Seul l'affichage arrondit.
+## La FATIGUE accumulée (voir `Fatigue`) : elle monte avec les heures marchées et redescend au repos. ⚠️ C'est une VALEUR FINE, jamais arrondie par le calcul — seul l'affichage arrondit.
 @export var fatigue: float = 0.0
 
 

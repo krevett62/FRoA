@@ -17,9 +17,17 @@ extends Control
 ## de l'IA (`IaTactique`). Rien ici ne calcule un dé ; c'est la seule façon d'être sûr que les deux écrans
 ## jouent le même jeu.
 ##
-## ⚠️ CE QUE CETTE PREMIÈRE VERSION NE FAIT PAS ENCORE, ET QU'IL NE FAUT PAS LUI PRÊTER : ni capacités, ni
-## objets, ni états, ni butin, ni fuite, ni surprise, ni transition vers le donjon ou la carte. Elle se bat,
-## elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
+## ⚠️ CE QUE CET ÉCRAN NE FAIT TOUJOURS PAS, ET QU'IL NE FAUT PAS LUI PRÊTER : ni butin (voir la fin du fichier —
+## il annonce qui a gagné, et rien de plus), ni fuite, ni surprise, ni retour au donjon ou à la carte. Il ne nomme
+## pas non plus un seul ÉTAT : ce qui s'en pose y passe par le chemin commun (`ApplicationEffets`), jamais par une
+## règle écrite ici.
+##
+## ⭐⭐ CE QUI A BOUGÉ DEPUIS LA PREMIÈRE VERSION DE CE COMMENTAIRE (13 déc. 2026) : LES CAPACITÉS S'Y JOUENT —
+## sorts, pouvoirs, listes d'IA, « Compétences & Aptitudes », formes de zone, projectiles et telegraphs (16 déc.
+## 2026) — ainsi que l'ÉQUIPEMENT (le bouton « Équiper » et la fiche du personnage) et le JET D'UN OBJET. De la
+## première liste, il ne reste donc que ce qui appartient à l'APRÈS-combat.
+##
+## Elle se bat, elle annonce ses coups, et elle s'arrête là où les autres règles de l'écran actuel commencent.
 
 ## ==============================================================================
 ## LE CLIC QUI SÉPARE LES ACTIONS D'UN MONSTRE (16 déc. 2026, demande de l'auteur)
@@ -3799,7 +3807,7 @@ func plateaux_occupants() -> Array[FicheEntite]:
 ## LES PORTES DES IA SPÉCIFIQUES (17 déc. 2026)
 ## ==============================================================================
 ##
-## Ce que les patrons de `Engine/ia_specifiques.gd` ont le droit d'appeler sur CET écran : les trois mêmes portes que
+## Ce que les patrons de `Engine/patrons/ia_specifiques.gd` ont le droit d'appeler sur CET écran : les trois mêmes portes que
 ## le couloir (`dire`, `lancer_et_annoncer`, `rafraichir_l_affichage`), les deux yeux qu'un patron lit, et le tir de
 ## cible au poids. C'est le pendant de la section « 1bis » de `Scenes/Battle/combat.gd` : deux écrans, deux tables
 ## de portes, et une seule liste de patrons.

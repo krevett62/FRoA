@@ -1,6 +1,6 @@
 extends Node
 
-## CE QUE LES KITS DONNENT AUX PERSONNAGES (Engine/definitions_personnage.gd) :
+## CE QUE LES KITS DONNENT AUX PERSONNAGES (Engine/fiches/definitions_personnage.gd) :
 ##   - les BONUS DE COMPÉTENCE de la classe (son archétype + ses retouches) et de la race ;
 ##   - comment ils s'appliquent (PAR ÉCART, donc rappeler la répartition ne double jamais) ;
 ##   - le SYSTÈME DE RÈGLES que chaque classe déclare, et qui doit vraiment savoir juger un jet.

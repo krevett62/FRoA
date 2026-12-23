@@ -20,6 +20,7 @@ extends Resource
 ## L'identifiant du terrain, celui qu'un étage de donjon ou une région cite dans son `terrain_combat`.
 ## ⚠️ C'est LUI qui compte, pas le nom du fichier (même si les nommer pareil aide à s'y retrouver).
 @export var id: String = ""
+## Le nom du terrain, tel qu'il se lit dans la liste de l'inspecteur.
 @export var nom: String = ""
 
 @export_group("Le décor")
@@ -31,6 +32,7 @@ extends Resource
 @export_group("Le plateau")
 ## La taille du plateau, en cases. ⚠️ 0 = la taille d'arène par défaut du jeu (voir en tête de ce fichier).
 @export var largeur: int = 0
+## La HAUTEUR du plateau, en cases. ⚠️ 0 = la taille d'arène par défaut du jeu (voir `largeur` juste au-dessus).
 @export var hauteur: int = 0
 ## ⭐ LES MURS : les cases infranchissables du plateau — un pilier, un rocher, un fossé. C'est ce qui donne
 ## sa forme au combat : un couloir, une salle à piliers, une clairière ouverte.

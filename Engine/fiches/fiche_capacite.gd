@@ -2,8 +2,11 @@ class_name FicheCapacite
 extends Resource
 
 @export_group("Général")
+## L'identifiant de la capacité (le slug) : c'est lui que les fiches, les dons, les objets, les patrons et les sauvegardes citent.
 @export var id: String = ""
+## Le nom que le joueur lit (menu des sorts ou des aptitudes, journal, info-bulle).
 @export var nom: String = "Boule de feu"
+## Ce que le joueur lit sur la fiche de la capacité.
 @export_multiline var description: String = "Inflige des dégâts de feu à un groupe d'ennemis."
 ## ⭐⭐⭐ LES APTITUDES (décision de l'auteur, 18 déc. 2026 : « oui on peut essayer comme ça, mais je pense que
 ## certaines capacités devront être codées en dur, peut-être en utilisant le champ de script comme pour les IA
@@ -28,9 +31,9 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 @export_enum("Sort", "Compétence", "Don", "Aptitude", "Objet") var categorie: String = "Sort"
 ## ⭐⭐⭐ LE PATRON D'UNE CAPACITÉ CODÉE EN DUR (18 déc. 2026) : le NOM du comportement que le moteur connaît,
 ## exactement comme `FicheEntite.script_ia` porte « SC_Zio » pour l'IA d'un monstre. Le carrefour est
-## `Engine/patrons_de_capacite.gd` — c'est lui qui dit ce que chaque patron produit, et les deux écrans l'interrogent.
+## `Engine/patrons/patrons_de_capacite.gd` — c'est lui qui dit ce que chaque patron produit, et les deux écrans l'interrogent.
 ##
-## ⭐⭐⭐ SON CONTRAT EST CELUI DU CLASSEUR, mot pour mot (voir `Engine/combat/ia_specifiques.gd`, qui le cite) :
+## ⭐⭐⭐ SON CONTRAT EST CELUI DU CLASSEUR, mot pour mot (voir `Engine/patrons/ia_specifiques.gd`, qui le cite) :
 ##     • VRAI  = le patron a TOUT fait — l'exécution s'arrête là (le coût, les résistances et les effets génériques
 ##       ne s'ajoutent pas) ;
 ##     • FAUX  = le patron a fait SA part — ou rien —, et le générique continue EN PLUS (les effets de la fiche, une
@@ -46,6 +49,7 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## FACULTATIVE ET VIDE PARTOUT AUJOURD'HUI : une capacité sans image s'affiche comme avant, avec son seul mot.
 ## Le pendant exact est `FicheItem.icon`, et les deux sont lus au même endroit — les entrées du menu des pouvoirs.
 @export var icon: Texture2D
+## ACTIF (on la lance) ou PASSIVE (elle s'applique tant qu'on la porte) — voir `GameConstants.TypeCapacite`.
 @export var type: GameConstants.TypeCapacite = GameConstants.TypeCapacite.ACTIF
 ## Système de coût de la capacité. C'est LUI qui choisit la mécanique :
 ## MP (mana), SP (stamina), SLOT (emplacement de sort, à la D&D/Wizardry),
@@ -53,13 +57,16 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## RECHARGE (usages puis regagnée au fil des tours), NONE (aucun coût).
 ## Aucune de ces règles n'est codée ailleurs : voir FicheEntite.peut_lancer / payer_cout.
 @export var cost: GameConstants.AbilityCost = GameConstants.AbilityCost.SLOT
+## Le niveau minimum pour se la voir proposer (1 = accessible tout de suite).
 @export var niveau_requis: int = 1
+## La classe de cette capacité, en UNE seule (`ALL` = toutes) : la forme simple, à côté de la liste `classes` — les deux se lisent ensemble (voir `get_classes`).
 @export var classe: GameConstants.Classes = GameConstants.Classes.ALL
 ## ⭐⭐ LES CLASSES DONT CE SORT FAIT PARTIE, EN PLUS (demande de l'auteur, 9 déc. 2026 : « il faudrait
 ## élargir le champ "classe" des capacités à un Array car un même sort peut faire partie de plusieurs
 ## listes »). `classe` reste la forme SIMPLE — une seule classe, celle qu'écrivent les fichiers déjà
 ## importés — et les deux se lisent ENSEMBLE : voir get_classes.
 @export var classes: Array[GameConstants.Classes] = []
+## La race concernée par cette capacité (`ALL` = toutes, le défaut du catalogue).
 @export var race: GameConstants.Races = GameConstants.Races.ALL
 ## À quel SYSTÈME DE RÈGLES ce pouvoir appartient (d20 ou d100). Les deux ne se mélangent pas
 ## dans une partie, mais un catalogue se construit pour les deux et se range par système :
@@ -82,7 +89,9 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 @export var unused_placeholder: bool = false
 
 @export_group("Coût & Ciblage")
+## Le mana dépensé au lancement, quand le coût de la capacité est MP (voir `cost`).
 @export var cout_mana: int = 5
+## L'endurance dépensée au lancement, quand le coût de la capacité est SP (voir `cost`).
 @export var cout_stamina: int = 0
 ## ⭐⭐⭐ COMPOSANTES DE SORT consommées au lancement (demande de l'auteur, 6 déc. 2026) : « pour lancer un
 ## sort qui coûterait des composantes on doit avoir au moins X composantes en réserve (et le sort les
@@ -103,6 +112,7 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## C'est la mécanique des souffles et des pouvoirs de monstre « recharge 5-6 » : sur un d6, 5 ou 6
 ## font 2 chances sur 6, soit 33 %. Ignoré pour tous les autres coûts.
 @export_range(0, 100) var recharge_rate: int = 0
+## QUI la capacité vise dans l'écran de choix : un ennemi, un groupe d'ennemis, un allié, soi-même, tout le camp… (`GameConstants.Target`). Voir `cible_plateau`, qui dit ce que le PLATEAU prend case par case.
 @export var cible: GameConstants.Target = GameConstants.Target.ENEMY_GROUP
 ## PORTÉE de la capacité, en LIGNES de combat (voir GameConstants.Distance, dont les commentaires
 ## donnent exactement cette lecture) : CLOSE n'atteint que le contact, MEDIUM va jusqu'à la seconde
@@ -180,6 +190,7 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 	return false
 
 @export_group("Liste des Effets")
+## Les effets de la capacité — la liste que lit le moteur quand elle porte (voir `get_effets_pour`, qui choisit selon l'issue du coup).
 @export var effets: Array[EffetCapacite] = []
 ## Effets qui ne s'appliquent QUE si le coup a porté (le jet de touche a réussi). Une capacité
 ## qui ne fait aucun jet les applique comme les autres : voir get_effets_pour().
@@ -494,6 +505,7 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## « area burst 2 within 10 » — dix de portée, deux de forme (donc un carré de 5 × 5). Et « 0 » de portée veut
 ## dire « la zone se pose SUR LE LANCEUR », ce que l'auteur a écrit lui-même : « pour la portée 0 = self ».
 @export var forme_de_zone: GameConstants.FormeDeZone = GameConstants.FormeDeZone.SINGLE
+## La TAILLE de la forme ci-dessus : 0 = « je ne dis rien » et la forme retombe sur SINGLE (une créature). ⚠️ La portée de lancement, elle, est `range_squares`.
 @export var taille_de_zone: int = 0
 
 ## ⭐⭐⭐ QUI CE POUVOIR PEUT TOUCHER **SUR LE PLATEAU**, ET C'EST UN CHAMP À PART (15 déc. 2026, décision de

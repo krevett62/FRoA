@@ -4,7 +4,7 @@ extends Resource
 ## UNE BOUTIQUE — sa DÉFINITION : ce qu'elle vend, à quel prix, et si elle rachète.
 ##
 ## ⚠️ LA DÉFINITION EST UNE DONNÉE (un `.tres` de `res://Resources/Shops`), et ce qui VIT est un
-## ÉTAT À PART (`Engine/boutique.gd`) : les quantités qui baissent, ce qu'on lui a vendu. Deux
+## ÉTAT À PART (`Engine/region/boutique.gd`) : les quantités qui baissent, ce qu'on lui a vendu. Deux
 ## villes peuvent donc partager la même définition sans partager leurs rayons — et une retouche de
 ## prix profite à toutes les parties déjà sauvegardées, ce que recopier la définition dans l'état
 ## interdirait.
@@ -20,7 +20,9 @@ extends Resource
 ## Identifiant STABLE : c'est lui qui relie une définition à son état gardé (voir
 ## GameState.get_boutique). Le renommer, c'est perdre les rayons entamés d'une partie en cours.
 @export var id: String = ""
+## Le nom du marchand, tel que le joueur le lit dans la liste des boutiques du lieu.
 @export var nom: String = "Marchandises"
+## Une phrase pour le joueur : ce que ce marchand vend. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## La ville où l'on trouve cette boutique (l'identifiant d'une FicheSite). Vide = on la trouve
 ## partout où son site la cite — c'est le cas normal : c'est le SITE qui porte la liste.

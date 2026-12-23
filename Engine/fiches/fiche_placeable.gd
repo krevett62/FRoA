@@ -21,7 +21,9 @@ extends Resource
 @export_group("Identité")
 ## L'identifiant du catalogue (slug). Il sert au partage et aux sauvegardes.
 @export var id: String = ""
+## Le nom que le joueur lit (journal, fiche de la case).
 @export var nom: String = ""
+## Ce que le joueur lit sur la fiche du placeable. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## ⭐ LE CODE DE CASE de ce placeable (« A », « AUTEL », « COFFRE », « C », « C1 »…) : c'est lui que
 ## l'auteur écrit dans la grille, et c'est par lui qu'un niveau et son éditeur de cartes se
@@ -93,11 +95,15 @@ extends Resource
 ## on peut vouloir un piège à dards plus dur ICI précisément, sans en faire une fiche de plus.
 ## ⚠️ 0 (et AUCUNE / NONE) veut dire « JE NE DIS RIEN » : c'est la fiche qui décide.
 @export var trap_detection: int = 0
+## La difficulté de DÉSAMORÇAGE propre à CE placeable (0 = celle de la fiche du piège).
 @export var trap_desamorcage: int = 0
 ## Le placeable peut AUSSI accorder une sauvegarde que sa fiche de piège n'accordait pas.
 @export var trap_sauvegarde: bool = false
+## La difficulté du jet de sauvegarde du piège, ici (0 = celle de la fiche).
 @export var trap_dd_sauvegarde: int = 0
+## Le type de sauvegarde du d20 pour le piège, ici (`AUCUNE` = celui de la fiche).
 @export var trap_save_type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
+## Le pendant d100 du champ ci-dessus (`NONE` = celui de la fiche).
 @export var trap_save_ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE
 
 @export_group("Usage")
@@ -121,8 +127,11 @@ extends Resource
 ## l'effet décider, et `0` / `AUCUNE` / `NONE` veut dire « je ne dis rien ». Un autel qui bénit
 ## n'autorise aucun jet ; une statue maudite, si.
 @export var autorise_sauvegarde_utilisation: bool = false
+## La difficulté du jet de sauvegarde de l'USAGE (0 = « je ne dis rien », l'effet décide).
 @export var dd_sauvegarde_utilisation: int = 0
+## Le type de sauvegarde du d20 pour l'usage (`AUCUNE` = l'effet décide).
 @export var save_type_d20_utilisation: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
+## Le pendant d100 des deux champs ci-dessus (`NONE` = l'effet décide).
 @export var save_ability_d100_utilisation: GameConstants.Abilities = GameConstants.Abilities.NONE
 ## ⭐⭐⭐ LE NIVEAU D'EFFET DE L'USAGE (14 déc. 2026) : le pendant de celui du piège (voir FichePiege.niveau_effet).
 ## Un autel dont la bénédiction est plus forte, une statue dont la malédiction pèse double — le même état du
@@ -142,6 +151,7 @@ extends Resource
 ## l'écran qui inscrit l'heure du dernier usage dans `GameState.usages_placeables`. C'est cette heure
 ## qui rend un délai ou un usage unique effectif — et qui voyage avec la sauvegarde.
 @export var usage_unique: bool = false
+## Le délai entre deux usages, en minutes de JEU (0 = à volonté, autant de fois qu'on veut).
 @export var usage_delai_minutes: float = 0.0
 
 @export_group("Butin")
@@ -155,9 +165,13 @@ extends Resource
 ##    • « qte » — une expression de dés en String (« 1 », « 1d3 ») ; absente = un exemplaire ;
 ##    • « toujours » — un bool : `true` = donnée à CHAQUE fois, sans tirage (la récompense fixe).
 @export var goldvalue: String = ""
+## La table de trésor PARTAGÉE que ce placeable peut citer, à la place d'une table à lui.
 @export var fiche_tresor: FicheTresor = null
+## La chance, sur 100, que le butin soit tiré — voir `Butin`, qui décide du bloc qui commande.
 @export_range(0, 100, 1) var chance_de_tresor: int = 100
+## Combien de tirages dans la table : une FORMULE de dés (« 1d1 » = un seul).
 @export var tirages_de_tresor: String = "1d1"
+## Sa PROPRE table de butin, dont la forme exacte est donnée dans le commentaire du groupe « Butin ».
 @export var table_de_tresor: Array[Dictionary] = []
 
 @export_group("Butin caché")
@@ -172,10 +186,15 @@ extends Resource
 ## ⭐ `table_de_tresor_cache` a EXACTEMENT la forme de `table_de_tresor` (voir le groupe « Butin »
 ## ci-dessus) : `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`.
 @export var dd_fouille: int = 0
+## L'or du butin CACHÉ, celui qu'une fouille peut encore trouver (voir le groupe ci-dessus).
 @export var goldvalue_cache: String = ""
+## La table de trésor partagée du butin caché.
 @export var fiche_tresor_cache: FicheTresor = null
+## La chance du butin caché, sur 100.
 @export_range(0, 100, 1) var chance_de_tresor_cache: int = 100
+## Les tirages du butin caché (une formule de dés).
 @export var tirages_de_tresor_cache: String = "1d1"
+## La table du butin caché — EXACTEMENT la forme de `table_de_tresor` (voir le groupe « Butin »).
 @export var table_de_tresor_cache: Array[Dictionary] = []
 
 

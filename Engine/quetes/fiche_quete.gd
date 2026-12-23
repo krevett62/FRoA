@@ -27,7 +27,9 @@ extends Resource
 ## pour les événements de route (voir `Voyage.appliquer_evenement`).
 
 @export_group("Identité")
+## L'identifiant unique de la quête (le slug) : c'est lui que le journal, le tableau et les sauvegardes citent.
 @export var id: String = ""
+## Le titre que le joueur lit sur le tableau des contrats.
 @export var nom: String = ""
 ## La phrase du tableau des contrats : ce qu'on lit avant de s'engager.
 @export_multiline var resume: String = ""
@@ -51,12 +53,15 @@ extends Resource
 @export var abandonnable: bool = true
 
 @export_group("Objectifs")
+## Les objectifs de la quête, DANS L'ORDRE où le journal les lit (voir `ObjectifQuete`).
 @export var objectifs: Array[ObjectifQuete] = []
 
 @export_group("Récompenses")
 ## Une FORMULE de dés, comme « 3d6 » (voir DiceUtils). Vide : rien.
 @export var or_gain: String = ""
+## Les points d'expérience donnés à la remise (0 : rien).
 @export var xp: int = 0
+## Les objets donnés à la remise, tirés du catalogue (`FicheItem`). Vide : rien.
 @export var objets: Array[FicheItem] = []
 ## Des ressources du camp (voir `GameConstants.RESSOURCES`) : `{ "alchimie": 2 }`.
 @export var ressources: Dictionary = {}
