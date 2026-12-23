@@ -406,6 +406,45 @@ static func _mesurer_le_corps(image: Texture2D) -> Vector2:
 	return Vector2(fenetre.x * 0.5 - centre_du_corps, fenetre.y * 0.5 - float(ligne_des_pieds))
 
 
+## ⭐⭐⭐⭐⭐ LA BOÎTE DU DESSIN, EN PIXELS D'IMAGE (24 déc. 2026, demande de l'auteur : « le mode classique on a un cadre
+## (la battle hero card) → le sprite la remplit/s'adapte ; le mode popup/animation, on a dû changer le rapport car les
+## sprites ont une fenêtre plus large que le sprite lui-même »).
+##
+## ⚠️⚠️ CE QU'ELLE AJOUTE AUX ANIMATIONS DU PROJET, ET C'EST TOUT LE DÉFAUT QU'ELLE RÉPARE : une planche de combat du
+## dépôt FE est une FENÊTRE bien plus large que le dessin qu'elle porte — 267×120 chez le chevalier à la lance pour une
+## figure qui en fait une trentaine. La vignette tenait jusqu'ici la FENÊTRE dans sa place (le canevas de l'image) : elle
+## réservait donc à la figure la part des marges transparentes, et le combattant apparaissait minuscule dans sa carte —
+## c'est le défaut que l'auteur a vu en jouant en mode classique. Tenir LE DESSIN à la place rend à la figure toute la
+## place qu'on lui donne, sans jamais la faire déborder : ses marges n'existent plus.
+##
+## ⚠️ C'EST LA MÊME IMAGE DE REPOS que celle des décalages du corps (voir `_mesure_du_corps`), et elle se retient de même :
+## une planche n'est mesurée qu'une fois, et deux combattants qui jouent la même planche partagent la mesure.
+##
+## Rend `Vector2.ZERO` pour tout ce qui n'est pas mesurable (une image sans pixel, une série sans image) : l'appelant se
+## rabat alors sur la fenêtre de l'image, comme avant.
+static func boite_du_dessin(sprite: Node2D) -> Vector2:
+	if sprite == null:
+		return Vector2.ZERO
+	var image := _image_de_repos(sprite)
+	if image == null:
+		return Vector2.ZERO
+	var cle := image.get_instance_id()
+	if _dessins_connus.has(cle):
+		return _dessins_connus[cle]
+	var boite := Vector2.ZERO
+	var img := image.get_image()
+	if img != null:
+		var utilisee := img.get_used_rect()
+		if utilisee.size.x > 0 and utilisee.size.y > 0:
+			boite = Vector2(utilisee.size)
+	_dessins_connus[cle] = boite
+	return boite
+
+
+## LE CARNET DES BOÎTES DE DESSIN, par image (voir `boite_du_dessin`) : même règle que `_corps_connus`.
+static var _dessins_connus: Dictionary = {}
+
+
 ## ⭐⭐⭐⭐ LA PART DE HAUTEUR QUI DÉFINIT LE CORPS (voir `_mesurer_le_corps`) : une colonne appartient au corps quand sa
 ## plus haute suite de pixels atteint la MOITIÉ de la plus haute de la figure. C'est ce qui sépare le corps d'une arme
 ## tenue — mesuré sur la planche du chevalier à la lance, la lance fait 3 à 9 px de haut sur ses 70 px de large, le corps

@@ -48,6 +48,11 @@ var _decalage_de_l_image: float = 0.0
 ## ⚠️ Zéro par défaut : le bandeau du donjon, la taverne et l'écran de combat passent par le même placement sans jamais
 ## demander de descente.
 var _descente_de_l_image: float = 0.0
+## ⭐⭐⭐⭐⭐ LA MISE EN SCÈNE DE CETTE VIGNETTE (24 déc. 2026, voir `MiseEnScene`) : elle décide de la RÈGLE D'ÉCHELLE,
+## pas seulement du grossissement — la figure remplit sa place sur le terrain, une fenêtre de référence tient dans un duel.
+## ⚠️ Retenue ici comme la bascule, le décalage et la descente, et pour la même raison : `_accorder_l_image` RECRÉE
+## l'image quand la fiche change de nature, et l'échelle se recalcule à chaque placement.
+var _mise_en_scene: MiseEnScene = MiseEnScene.SUR_LE_TERRAIN
 ## ⭐⭐⭐ LE GROSSISSEMENT DE L'IMAGE AU-DELÀ DE SA PLACE (22 déc. 2026, voir `grossir_l_image`) : la fenêtre d'un duel
 ## grossit ses deux combattants, qui y paraîtraient minuscules (leur planche contient tout le champ d'action de leur
 ## arme, voir `GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`). ⚠️ Retenu ici comme la bascule et le décalage, et
@@ -398,6 +403,46 @@ func grossir_l_image(grossissement: float) -> void:
 	_placer_l_image()
 
 
+## ⭐⭐⭐⭐⭐ LA VIGNETTE SAIT DANS QUELLE MISE EN SCÈNE ELLE SERT, ET C'EST ELLE QUI CHOISIT L'ÉCHELLE (24 déc. 2026,
+## décision de l'auteur : « les deux affichages utilisent la herobattlecard … en revanche en fonction du mode elle doit
+## s'adapter les sprites ne sont pas les mêmes »).
+##
+## ⚠️⚠️ LA MÊME VIGNETTE MONTRE DEUX CHOSES DIFFÉRENTES, ET LA MÊME IMAGE N'Y A PAS LA MÊME TAILLE :
+##   • SUR LE TERRAIN — l'écran de combat classique, le bandeau du donjon, la taverne, la gestion d'équipe : l'image
+##     S'ADAPTE À SA PLACE, et rien de plus. C'est la règle du dessin, et l'auteur l'a gardée telle quelle ;
+##   • DANS UN DUEL — la fenêtre d'un coup : les planches de combat du dépôt FE empaient tout leur canevas (267 px de
+##     large chez le chevalier à la lance, dont un corps de 25), donc une image simplement ajustée à sa place n'y montre
+##     qu'une petite figure au milieu de sa vignette. Elle est multipliée
+##     (`GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`), et son débordement est voulu : une arme longue doit se
+##     voir, pas rapetisser son porteur.
+##
+## ⚠️⚠️ LA RÈGLE VIT ICI, ET PLUS CHEZ LES APPELANTS, ET C'EST TOUT L'INTÉRÊT : le grossissement était une demande que
+## chaque écran devait penser à formuler, et c'est précisément ce qui a laissé le combat classique avec des figures
+## minuscules pendant que le duel les grossissait (défaut signalé par l'auteur le 24 déc. 2026 : « en mode classique
+## désormais les sprites sont tous petits dans les herobattle cards »). Une vignette de duel le DIT maintenant, et la
+## vignette s'en charge — les deux affichages partagent le même dessin sans partager le même réglage.
+enum MiseEnScene {
+	SUR_LE_TERRAIN,   ## L'image s'adapte à sa place : la valeur de tous les écrans, le duel excepté.
+	DANS_UN_DUEL,     ## La figure est grossie comme dans la fenêtre d'un coup, et peut déborder de sa vignette.
+}
+
+
+## ⭐⭐⭐ CHOISIR LA MISE EN SCÈNE DE CETTE VIGNETTE (voir `MiseEnScene`, qui dit tout) : c'est la SEULE porte pour la
+## taille d'un combattant, et elle n'est pas réservée au duel — une vignette de terrain peut la redemander pour revenir
+## à la normale après avoir servi dans un duel, car la vignette du duel est RÉUTILISÉE d'un coup à l'autre.
+##
+## ⚠️ ELLE NE FAIT QUE L'ÉCHELLE : le décalage vers le centre (`decaler_l_image`) et la descente dans la vignette
+## (`descendre_l_image`) restent des demandes de l'appelant, parce qu'ils dépendent de la composition de SON écran — pas
+## de la nature du combattant qu'on montre.
+func regler_la_mise_en_scene(mise_en_scene: MiseEnScene) -> void:
+	# ⚠️ ELLE EST RETENUE, comme le grossissement qu'elle porte : c'est elle qui choisit la RÈGLE D'ÉCHELLE dans
+	# `_placer_l_image`, et elle doit survivre aux rafraîchissements — l'image d'une vignette est recréée dès que la
+	# fiche change de nature, et une vignette de duel est RÉUTILISÉE d'un coup à l'autre.
+	_mise_en_scene = mise_en_scene
+	grossir_l_image(1.0 if mise_en_scene == MiseEnScene.SUR_LE_TERRAIN \
+		else GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+
+
 ## ⭐⭐⭐ NE MONTRER QUE LE SPRITE, ET RIEN D'AUTRE (22 déc. 2026, demande de l'auteur sur la fenêtre d'un duel : « dans
 ## cette fenêtre ce serait bien d'avoir uniquement le sprite et d'afficher les infos ailleurs »).
 ##
@@ -684,14 +729,37 @@ func _placer_l_image() -> void:
 	#
 	# ⚠️⚠️ ELLE SE POSE AVANT LA POSITION, ET C'EST NÉCESSAIRE DEPUIS LE 22 DÉC. 2026 : le recentrage du corps
 	# (juste en dessous) se donne en pixels d'IMAGE, donc il a besoin de l'échelle pour devenir des pixels d'écran.
-	_image.scale = (
-		Vector2.ONE
-		* minf(
+	# ⭐⭐⭐⭐⭐ LES DEUX MODES D'AFFICHAGE DE LA VIGNETTE, ET CHACUN SA RÈGLE (24 déc. 2026, décision de l'auteur : « tu
+	# fais deux modes d'affichage dans l'appel de la battleherocard … tu ne peux pas simplement utiliser un mode ? si mode
+	# X : affiche ainsi, si mode Y : affiche ainsi »).
+	#
+	# • SUR LE TERRAIN (standard/classique — l'écran de combat, le bandeau du donjon, la taverne, la gestion d'équipe) :
+	#   LE DESSIN REMPLIT TOUT CE QU'IL RESTE, POSÉ SUR LES BARRES DE RÉSERVE. C'est la règle d'avant la fenêtre du duel,
+	#   et l'auteur a demandé qu'elle revienne : la place va du bas du nom au haut des barres (voir `_place_de_l_image`),
+	#   et l'image s'y tient entièrement, sans jamais les recouvrir. ⚠️ ON TIENT LE DESSIN, PAS LA FENÊTRE DE LA PLANCHE
+	#   (`AnimationsDeCreature.boite_du_dessin`) : une planche FE fait 267×120 pour une figure d'une trentaine de pixels,
+	#   donc tenir sa fenêtre réservait à la figure la part de ses marges transparentes — c'est le défaut vu en jouant.
+	# • DANS UN DUEL (la fenêtre d'un coup : `PopupDuCoup`) : la vignette ne sert QUE d'animation — le nom, les barres et
+	#   les pastilles sont cachés (`cacher_les_infos`) et redessinés sur la scène mère. C'est la fenêtre de RÉFÉRENCE
+	#   (126×101, la planche du Warrior) qui tient dans la place, avec le grossissement de l'auteur : c'est ce rapport-là
+	#   que le duel doit garder, et c'est lui qui a été réglé le 22 déc. (voir `MiseEnScene`).
+	#
+	# ⚠️ LE GROSSISSEMENT RESTE UN MULTIPLICATEUR POSÉ APRÈS, dans les deux cas : il vaut 1 partout sauf dans un duel.
+	# Et l'échelle se pose AVANT la position, parce que l'ancrage du duel se donne en pixels d'image.
+	var ajustement: float
+	if _mise_en_scene == MiseEnScene.DANS_UN_DUEL:
+		ajustement = minf(
 			place.size.x / GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS.x,
 			place.size.y / GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS.y
 		)
-		* _grossissement_de_l_image
-	)
+	else:
+		var dessin := AnimationsDeCreature.boite_du_dessin(_image)
+		# ⚠️ UN DESSIN QU'ON NE SAIT PAS MESURER (une image sans pixel, une série sans image) RETOMBE SUR SA PROPRE
+		# FENÊTRE : la vignette se place alors exactement comme avant que la boîte du dessin existe.
+		ajustement = minf(place.size.x / dessin.x, place.size.y / dessin.y) \
+			if dessin.x > 0.0 and dessin.y > 0.0 \
+			else minf(place.size.x / sienne.x, place.size.y / sienne.y)
+	_image.scale = Vector2.ONE * ajustement * _grossissement_de_l_image
 	# ⭐⭐⭐⭐⭐ C'EST LE CORPS QUI SE POSE SUR LA PLACE, PAS LE CADRE (22 déc. 2026, défaut signalé par l'auteur : « le
 	# sprite en combat se retrouve beaucoup trop près de l'adversaire »).
 	#
@@ -727,10 +795,19 @@ func _placer_l_image() -> void:
 	# ⭐⭐⭐⭐⭐ ET LA DESCENTE DEMANDÉE SE POSE ICI, EN PIXELS D'ÉCRAN (23 déc. 2026, voir `descendre_l_image`) : elle est
 	# ajoutée APRÈS la multiplication par l'échelle, exactement comme le décalage horizontal juste au-dessus — une
 	# descente qui se mesurerait sur une capture de la fenêtre doit valoir ce qu'on y a mesuré, et rien de plus.
-	_image.position = place.get_center() + Vector2(
-		_decalage_de_l_image + corps * _image.scale.x * (-1.0 if image_retournee else 1.0),
-		_descente_de_l_image + pieds * _image.scale.y
-	)
+	# ⭐⭐⭐⭐⭐ ET LA MISE EN SCÈNE DÉCIDE AUSSI DE LA POSITION, POUR LA MÊME RAISON QUE L'ÉCHELLE : l'ancrage du corps et
+	# des pieds (voir `decalage_du_corps` et `decalage_vertical_des_pieds`) est né du duel, où deux combattants de classes
+	# différentes se font face et doivent se tenir sur le même sol et à la bonne distance l'un de l'autre. ⚠️⚠️ SUR LE
+	# TERRAIN, RIEN DE TOUT CELA : la figure se pose simplement au centre de la place qui lui reste, comme le faisaient le
+	# bandeau du donjon et l'écran de combat avant la fenêtre du duel. C'est ce que l'auteur a demandé le 24 déc. 2026 :
+	# « mode standard/classique : tout doit être comme avant dans CE mode ».
+	if _mise_en_scene == MiseEnScene.DANS_UN_DUEL:
+		_image.position = place.get_center() + Vector2(
+			_decalage_de_l_image + corps * _image.scale.x * (-1.0 if image_retournee else 1.0),
+			_descente_de_l_image + pieds * _image.scale.y
+		)
+	else:
+		_image.position = place.get_center() + Vector2(_decalage_de_l_image, _descente_de_l_image)
 
 
 ## ⭐⭐ METTRE LA VIGNETTE DANS UN ÉTAT : « attaque » quand le personnage frappe, « douleur » quand il encaisse —

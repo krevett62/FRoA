@@ -156,12 +156,24 @@ const COULEUR_DE_L_ARME := Color(0.74, 0.76, 0.84)
 ## ⭐⭐⭐ LES TROIS IMAGES D'UNE RÉSERVE (22 déc. 2026) : ce sont EXACTEMENT celles de la vignette du jeu (voir
 ## `herobattlecard.tscn`) — une barre de vie se dessine partout avec ces images-là, et c'est ce qui fait qu'une réserve
 ## lue dans la fenêtre d'un duel ressemble à celle du bandeau du donjon.
-const TEXTURE_DE_FOND_DE_BARRE := preload("res://Assets/Textures/Bars/empty.png")
+##
+## ⚠️⚠️ LA BARRE VIDE A ÉTÉ CHANGÉE ICI AUSSI LE 24 déc. 2026 : `empty.png` fait 200×40 pour une barre de 20, et son
+## dessin n'occupe qu'une bande en haut — étirée, elle tombait à ~5 px et la partie vide n'était plus qu'un trait
+## (signalé par l'auteur sur une capture de cette fenêtre, entouré en rouge). `barre_vide.png` est la MÊME image taillée
+## à 200×20 et assombrie vers l'ardoise. ⭐ C'est CETTE constante qui tient l'invariant du commentaire ci-dessus : la
+## vignette et la fenêtre doivent montrer la même barre vide, sans quoi le duel contredirait le bandeau du donjon.
+const TEXTURE_DE_FOND_DE_BARRE := preload("res://Assets/Textures/Bars/barre_vide.png")
 const TEXTURE_DE_VIE := preload("res://Assets/Textures/Bars/health.png")
 const TEXTURE_DE_MAGIE := preload("res://Assets/Textures/Bars/magic.png")
-## ⚠️ LA VALEUR SE LIT EN NOIR PAR-DESSUS LA BARRE (le réglage de la vignette) : c'est la seule couleur qui se lise
-## aussi bien sur le vert de la vie que sur le bleu de la magie.
-const COULEUR_DE_LA_VALEUR_DE_RESERVE := Color(0, 0, 0, 1)
+## ⚠️⚠️ LA VALEUR SE LIT SUR LA BARRE ENTIÈRE, PLEINE COMME VIDE — et c'est là qu'était le défaut (24 déc. 2026,
+## signalé par l'auteur : « les chiffres sont écrits en noir, lisibles barre pleine, illisibles dès qu'elle baisse »).
+## Le noir se lisait bien sur le vert de la vie et le bleu de la magie, mais le fond d'une barre entamée est sombre
+## (`barre_vide.png`) : le chiffre y disparaissait. ⭐ On prend donc la convention du projet pour une étiquette posée sur
+## une image — lettre claire et CONTOUR sombre (voir `GameConstants.CONTOUR_DES_ETIQUETTES` pour l'épaisseur) — la même
+## que les lignes de chiffres de cette fenêtre et que les valeurs de la vignette.
+const COULEUR_DE_LA_VALEUR_DE_RESERVE := Color(1, 1, 1, 1)
+## La couleur du contour, celle de la vignette (elle n'a pas de constante partagée : la scène de la carte la porte).
+const CONTOUR_DE_LA_VALEUR_DE_RESERVE := Color(0.05, 0.05, 0.08, 0.95)
 const TAILLE_DE_LA_VALEUR_DE_RESERVE := 20
 
 
@@ -174,7 +186,7 @@ const TAILLE_DE_LA_VALEUR_DE_RESERVE := 20
 ## corps ; la mettre à zéro remet le duel aux extrémités, exactement comme il était avant.
 ## ⚠️⚠️ ELLE A ÉTÉ RAPPROCHÉE UNE SECONDE FOIS (22 déc. 2026, capture de l'auteur à l'appui : « tu peux encore les
 ## rapprocher ») — ils se tenaient encore aux deux bords. C'est toujours un réglage, pas un calcul : à tourner à l'œil.
-const RESSERREMENT_DU_CORPS_A_CORPS: float = 190.0
+const RESSERREMENT_DU_CORPS_A_CORPS: float = 200.0
 
 ## ⭐ LA PORTÉE QUI SÉPARE LES DEUX FAÇONS DE SE BATTRE, telle que l'auteur l'a dite : « corps à corps (range = 1/2) »,
 ## « les autres cas (range > 2) ». C'est la seule frontière de cette règle, et elle se lit sur la donnée du jeu
@@ -287,9 +299,9 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 	# ⚠️ Elle se pose à CHAQUE ouverture : la vignette est réutilisée d'un coup à l'autre, et elle ne garde rien de ce
 	# que personne ne lui redemande.
 	if vignette_attaquant != null:
-		vignette_attaquant.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+		vignette_attaquant.regler_la_mise_en_scene(CarteDeCombat.MiseEnScene.DANS_UN_DUEL)
 	if vignette_defenseur != null:
-		vignette_defenseur.grossir_l_image(GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL)
+		vignette_defenseur.regler_la_mise_en_scene(CarteDeCombat.MiseEnScene.DANS_UN_DUEL)
 	# ⭐⭐⭐ ET ON LES DESCEND DANS LEUR VIGNETTE (23 déc. 2026, demande de l'auteur, mesurée sur une capture de cette
 	# fenêtre : « on peut baisser les herocard qui affichent l'animation du sprite de 24px »). ⚠️⚠️ C'EST LE SPRITE QUI
 	# DESCEND, PAS LA VIGNETTE : la vignette garde sa place dans sa colonne (et la vignette ne montre de toute façon que
@@ -833,6 +845,10 @@ func _une_reserve(fiche: FicheEntite, est_la_vie: bool, pv_a_montrer: int = -1) 
 	valeur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	valeur.add_theme_color_override("font_color", COULEUR_DE_LA_VALEUR_DE_RESERVE)
 	valeur.add_theme_font_size_override("font_size", TAILLE_DE_LA_VALEUR_DE_RESERVE)
+	# ⚠️ LE CONTOUR N'EST PAS UN DÉCOR : c'est lui qui rend le chiffre lisible AUSSI sur la partie vide de la barre
+	# (voir `COULEUR_DE_LA_VALEUR_DE_RESERVE`) — la même convention que les lignes de chiffres, juste en dessous.
+	valeur.add_theme_color_override("font_outline_color", CONTOUR_DE_LA_VALEUR_DE_RESERVE)
+	valeur.add_theme_constant_override("outline_size", GameConstants.CONTOUR_DES_ETIQUETTES)
 	barre.add_child(valeur)
 	return barre
 

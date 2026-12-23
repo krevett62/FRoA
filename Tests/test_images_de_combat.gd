@@ -124,6 +124,17 @@ func _demi_hauteur_de_l_image(image: Node2D) -> float:
 			texture = anime.sprite_frames.get_frame_texture(anime.animation, anime.frame)
 	if texture == null:
 		return 2.0
+	# ⭐⭐⭐⭐⭐ ON MESURE LE DESSIN, PAS LE CANEVAS (24 déc. 2026, décision de l'auteur : « tu fais deux modes d'affichage
+	# dans l'appel de la battleherocard … tu mets à jour tes tests »). Depuis que le mode STANDARD tient le DESSIN du sprite
+	# dans sa place — et non la fenêtre de sa planche, qui est plus large que lui (voir
+	# `AnimationsDeCreature.boite_du_dessin`) —, un essai qui mesurerait la fenêtre mesurerait les MARGES TRANSPARENTES,
+	# c'est-à-dire le vide laissé autour du personnage. ⚠️ Un dessin qui remplit sa fenêtre donne exactement la même
+	# valeur qu'avant : cette mesure ne change rien pour les images serrées, elle répare les autres.
+	var dessin := texture.get_image()
+	if dessin != null:
+		var utilisee := dessin.get_used_rect()
+		if utilisee.size.y > 0:
+			return float(utilisee.size.y) * 0.5
 	return texture.get_size().y * 0.5
 
 
@@ -508,8 +519,11 @@ func test_l_image_de_la_vignette_se_pose_au_dessus_des_barres() -> void:
 	#
 	# ⚠️⚠️ ET LA DEMI-HAUTEUR SE LIT SUR L'IMAGE, ELLE NE SE SUPPOSE PLUS (22 déc. 2026) : cet essai écrivait « les
 	# images de l'essai font 4 x 4 pixels : leur demi-hauteur vaut donc 2 x l'échelle ». C'était vrai tant que l'échelle
-	# d'un combattant se calculait sur SA fenêtre — n'importe quelle image remplissait alors sa place. Depuis que la
-	# règle est « une fenêtre de RÉFÉRENCE tient dans la place » (voir `GameConstants.FENETRE_DE_REFERENCE_DES_COMBATTANTS`),
+	# d'un combattant se calculait sur SA fenêtre — n'importe quelle image remplissait alors sa place. ⭐⭐⭐⭐⭐ DEPUIS LE
+	# 24 DÉC. 2026, LA RÈGLE DÉPEND DU MODE (voir `HeroBattleCard.MiseEnScene`), et c'est le mode STANDARD que cet essai
+	# éprouve : le DESSIN du sprite remplit tout ce qu'il reste entre le nom et les barres, et il se pose dessus
+	# (voir `AnimationsDeCreature.boite_du_dessin`). ⚠️ La FENÊTRE DE RÉFÉRENCE n'appartient qu'au mode DUEL — c'est
+	# l'autre essai (`test_les_pieds_se_posent_sur_le_meme_sol`) qui se place dans ce mode-là.
 	# seule une image à cette taille-là la remplit : la hauteur se mesure donc au lieu de s'écrire.
 	var haut_des_barres := barre_pv.global_position.y - vignette.global_position.y
 	var demi_hauteur := _demi_hauteur_de_l_image(image)
@@ -597,6 +611,17 @@ func test_les_pieds_se_posent_sur_le_meme_sol() -> void:
 	var heros_b := _creature("Coin bas-droite")
 	heros_b.sprite = _image_avec_un_corps_dans_le_coin(false)
 	carte_b.actualiser(heros_b, 1, true)
+	# ⚠️⚠️ L'ESSAI SE PLACE DANS LE MODE QUI PORTE CETTE RÈGLE (24 déc. 2026, décision de l'auteur : « tu fais deux modes
+	# d'affichage dans l'appel de la battleherocard … tu mets à jour tes tests »). L'ancrage du corps et des pieds est né
+	# de la fenêtre d'un DUEL, où deux combattants de classes différentes se font face : c'est là qu'il doit être éprouvé,
+	# et c'est là qu'il s'applique. ⭐ Sur le terrain (mode standard), la figure se pose simplement au centre de la place
+	# qui lui reste, posée sur les barres — c'est l'autre essai qui verrouille ce mode-là
+	# (`test_l_image_de_la_vignette_se_pose_au_dessus_des_barres`).
+	# ⚠️ L'ÉNUMÉRATION SE LIT DANS LE SCRIPT DE LA VIGNETTE : ce fichier d'essai ne voit pas le nom de classe de la
+	# carte, et une valeur recopiée en dur (0 ou 1) mentirait à la première réorganisation des modes.
+	var duel: Variant = carte_a.get_script().get_script_constant_map()["MiseEnScene"]["DANS_UN_DUEL"]
+	carte_a.regler_la_mise_en_scene(duel)
+	carte_b.regler_la_mise_en_scene(duel)
 	# DEUX IMAGES, LE TEMPS QUE LES CONTENEURS DONNENT LEUR TAILLE AUX VIGNETTES (voir `_place_de_l_image`).
 	await get_tree().process_frame
 	await get_tree().process_frame
