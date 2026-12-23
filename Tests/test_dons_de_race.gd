@@ -165,3 +165,103 @@ func test_sans_definition_rien_ne_casse() -> void:
 	_egal(perso.talents_race.size(), 0, "…et la fiche reste intacte")
 
 	_fin("Sans définition de race, la fonction ne fait rien et ne casse rien")
+
+
+## ==============================================================================
+## 5. LE POUVOIR QUI SE DÉCLARE D'UNE RACE (l'image de `classe` / `classes`)
+## ==============================================================================
+
+## ⭐⭐⭐ DEUX VALEURS DE L'ÉNUMÉRÉ, PRISES À LA SOURCE — jamais écrites en dur : le catalogue des races est une
+## DONNÉE, et un test qui recopie « NAIN » tombe le jour où l'entrée est renommée.
+func _deux_valeurs(enumeration: Dictionary) -> Array:
+	var liste: Array = []
+	for cle in enumeration.keys():
+		if str(cle) == "ALL":
+			continue
+		liste.append(enumeration[cle])
+	return liste
+
+
+## ⭐⭐⭐ LES DEUX PORTES SE LISENT PAREIL (décision de l'auteur, 24 déc. 2026 : « fait de la même façon que pour
+## classe/classes si on veut être uniforme ») — forme SIMPLE + LISTE, cumulées, sans doublon, et `ALL` EXCLU
+## des deux côtés : « aucune en particulier » n'est pas « toutes ».
+func test_la_race_se_lit_comme_la_classe() -> void:
+	_debut("Un pouvoir se déclare d'une race comme d'une classe : simple + liste, ALL exclu des deux")
+
+	var classes := _deux_valeurs(GameConstants.Classes)
+	var races := _deux_valeurs(GameConstants.Races)
+	if classes.size() < 2 or races.size() < 2:
+		print("SKIP : moins de deux races ou de deux classes dans l'énuméré")
+		return
+	var classe_a: GameConstants.Classes = classes[0]
+	var classe_b: GameConstants.Classes = classes[1]
+	var race_a: GameConstants.Races = races[0]
+	var race_b: GameConstants.Races = races[1]
+
+	# LA FORME SIMPLE, des deux côtés.
+	var simple := FicheCapacite.new()
+	simple.classe = classe_a
+	simple.race = race_a
+	_egal(simple.get_classes().size(), 1, "La classe simple se lit")
+	_egal(simple.get_races().size(), 1, "La race simple aussi")
+	_verifier(simple.appartient_a_la_classe(classe_a) and simple.appartient_a_la_race(race_a),
+		"…et le pouvoir appartient à cette classe et à cette race")
+	_verifier(not simple.appartient_a_la_classe(classe_b) and not simple.appartient_a_la_race(race_b),
+		"…pas aux autres")
+
+	# ⚠️⚠️ ALL SEUL NE DÉCLARE RIEN — la règle STRICTE, identique pour les deux : sinon chaque pouvoir sans
+	# étiquette entrerait dans la liste de tout le monde.
+	var neutre := FicheCapacite.new()
+	_egal(neutre.get_classes().size(), 0, "ALL ne remplit pas la liste des classes")
+	_egal(neutre.get_races().size(), 0, "ALL ne remplit pas celle des races")
+	_verifier(not neutre.appartient_a_la_classe(classe_a), "ALL ne veut pas dire « toutes les classes »")
+	_verifier(not neutre.appartient_a_la_race(race_a), "…ni « toutes les races »")
+
+	# LES DEUX FORMES SE CUMULENT, sans doublon, et l'ALL glissé dans une liste est jeté lui aussi.
+	var cumul := FicheCapacite.new()
+	var classes_voulues: Array[GameConstants.Classes] = [classe_a, classe_b, GameConstants.Classes.ALL]
+	var races_voulues: Array[GameConstants.Races] = [race_a, race_b, GameConstants.Races.ALL]
+	cumul.classe = classe_a
+	cumul.classes = classes_voulues
+	cumul.race = race_a
+	cumul.races = races_voulues
+	_egal(cumul.get_classes().size(), 2, "Forme simple + liste = les deux classes, sans doublon ni ALL")
+	_egal(cumul.get_races().size(), 2, "…et les deux races de même")
+
+	_fin("Un pouvoir se déclare d'une race comme d'une classe : simple + liste, ALL exclu des deux")
+
+
+## ⭐⭐⭐ LE SECOND CHEMIN DE LA RACE : un pouvoir du CATALOGUE qui se déclare d'elle entre dans `talents_race`
+## sans être recopié dans la définition de la race — c'est l'image du couple
+## `appartient_a_la_classe` / `DefinitionClasse.sorts_disponibles`.
+##
+## ⚠️ CE TEST NE RECOPIE AUCUNE DONNÉE : il ne se sert que du don qu'il fabrique (comme les autres du fichier),
+## et il vérifie le MÉCANISME — ce qui entre, et ce qui n'entre pas deux fois — jamais le contenu du catalogue.
+func test_la_race_des_pouvoirs_ne_double_pas() -> void:
+	_debut("Un pouvoir qui se déclare d'une race entre chez elle, et ne se double pas")
+
+	var race := _race([] as Array[FicheCapacite])
+	var perso := _fiche("Bilbo")
+	perso.appliquer_capacites_de_race(race)
+	var apres_premier := perso.talents_race.size()
+	perso.appliquer_capacites_de_race(race)
+	_egal(perso.talents_race.size(), apres_premier,
+		"Un second passage n'ajoute rien, catalogue compris")
+
+	# ⭐ ET LE MÉCANISME SE VOIT SUR UN POUVOIR QUI SE DÉCLARE : il répond oui sur SA race, non sur une autre.
+	# ⚠️ La race se prend à la SOURCE, jamais en dur — et surtout pas `race.id`, qui peut valoir ALL (la race
+	# d'essai du fichier prend GNOME s'il existe, sinon ALL) : un pouvoir qui se déclare d'ALL n'appartient à
+	# personne, donc l'assertion tomberait pour rien.
+	var disponibles := _deux_valeurs(GameConstants.Races)
+	if disponibles.is_empty():
+		print("SKIP : aucune race nommée dans l'énuméré")
+		_fin("Un pouvoir qui se déclare d'une race entre chez elle, et ne se double pas")
+		return
+	var sienne: GameConstants.Races = disponibles[0]
+	var taggue := _don_passif()
+	taggue.race = sienne
+	_verifier(taggue.appartient_a_la_race(sienne), "Le pouvoir se déclare de sa race")
+	if disponibles.size() >= 2:
+		_verifier(not taggue.appartient_a_la_race(disponibles[1]), "…et pas d'une autre")
+
+	_fin("Un pouvoir qui se déclare d'une race entre chez elle, et ne se double pas")

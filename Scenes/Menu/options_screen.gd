@@ -4,8 +4,11 @@ extends Control
 ## des options — il n'y en aura qu'une pour le moment mais au moins la base sera là si on veut rajouter des
 ## options par la suite »).
 ##
-## Il ne porte donc QU'UN RÉGLAGE : le mode de sauvegarde des parties à venir. En ajouter un, c'est une clé
-## dans Engine/jeu/options.gd et un contrôle de plus ici — pas un nouveau système.
+## Il porte donc les RÉGLAGES DE PARTIE : le mode de sauvegarde, les PV au niveau 1 et à la montée, la
+## recopie infaillible des parchemins et leur survie à l'échec, les signes de chance, et la méthode de
+## création (répartition ou jets, avec sa puissance). ⚠️⚠️ CE COMMENTAIRE ANNONÇAIT « QU'UN SEUL RÉGLAGE » :
+## c'était vrai au premier jour de cet écran, et plus depuis — chaque clé ajoutée à `Engine/jeu/options.gd` a
+## reçu son contrôle ici, ce qui reste la règle (une clé, un contrôle, pas un nouveau système).
 ##
 ## ⚠️⚠️ CE QU'ON CHOISIT ICI NE TOUCHE AUCUNE PARTIE EXISTANTE. Le mode d'une partie vit dans SA sauvegarde
 ## et ne change plus une fois la partie commencée (voir GameConstants.ModeSauvegarde). L'écran le dit deux

@@ -17,8 +17,10 @@ extends Control
 ## `remplir_menu` et `appliquer` construisent et exécutent les gestes ; `poser_le_bouton` pose le bouton
 ## qui ouvre cet écran à côté d'un autre. Un écran qui ajoute un geste n'a rien à réécrire ici.
 ##
-## L'écran prend rang **entre** le camp (10) et la fiche de personnage (100) : la fiche reste lisible
-## par-dessus tout, comme partout ailleurs.
+## ⭐⭐⭐ OÙ IL SE DESSINE, ET C'EST MESURÉ (ce commentaire annonçait « entre le camp (10) et la fiche (100) »,
+## et c'était faux deux fois) : **`z_index = 20`** — donc SOUS le camp, qui est à 60 (il doit passer devant les
+## marqueurs de la carte, à 50 et 40), et sous la fiche de personnage (100), qui reste lisible par-dessus tout
+## comme partout ailleurs. La fiche le dit elle-même : « 100 contre 20 ».
 
 ## Émis après un geste qui change les équipes : l'écran qui nous a ouverts se rafraîchit
 ## (les vignettes du donjon, la liste de la taverne).

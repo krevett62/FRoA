@@ -66,8 +66,14 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## listes »). `classe` reste la forme SIMPLE — une seule classe, celle qu'écrivent les fichiers déjà
 ## importés — et les deux se lisent ENSEMBLE : voir get_classes.
 @export var classes: Array[GameConstants.Classes] = []
-## La race concernée par cette capacité (`ALL` = toutes, le défaut du catalogue).
+## ⭐⭐ LA RACE DONT CE POUVOIR EST LE TRAIT, EN UNE SEULE (`ALL` = aucune en particulier, le défaut du
+## catalogue) : la forme SIMPLE, à côté de la liste `races` — les deux se lisent ENSEMBLE (voir `get_races`),
+## exactement comme `classe` et `classes`.
 @export var race: GameConstants.Races = GameConstants.Races.ALL
+## ⭐⭐ LES RACES DONT CE POUVOIR EST LE TRAIT, EN PLUS : le pendant de `classes` pour l'ESPÈCE, un même trait
+## pouvant appartenir à plusieurs peuples. ⚠️ `ALL` n'y entre pas non plus — « aucune race en particulier »,
+## et non « toutes » — c'est la même règle que pour les classes (voir `appartient_a_la_race`).
+@export var races: Array[GameConstants.Races] = []
 ## À quel SYSTÈME DE RÈGLES ce pouvoir appartient (d20 ou d100). Les deux ne se mélangent pas
 ## dans une partie, mais un catalogue se construit pour les deux et se range par système :
 ## c'est ce champ qui les distingue. En d100, les paramètres du groupe « Second système »
@@ -566,6 +572,30 @@ func get_classes() -> Array[GameConstants.Classes]:
 ## C'est la CLASSE qui inscrit ses sorts chez elle (voir DefinitionClasse.sorts_disponibles).
 func appartient_a_la_classe(id_classe: GameConstants.Classes) -> bool:
 	return get_classes().has(id_classe)
+
+
+## ⭐⭐⭐ TOUTES LES RACES DONT CE POUVOIR EST LE TRAIT : la forme SIMPLE (`race`) et la LISTE (`races`) réunies,
+## sans doublon — le pendant EXACT de `get_classes()` pour l'espèce. ⚠️ `ALL` — le défaut — n'y entre pas :
+## c'est « aucune race en particulier », et non « toutes les races » (voir `appartient_a_la_race`).
+func get_races() -> Array[GameConstants.Races]:
+	var liste: Array[GameConstants.Races] = []
+	if race != GameConstants.Races.ALL:
+		liste.append(race)
+	for id_race in races:
+		if id_race != GameConstants.Races.ALL and not liste.has(id_race):
+			liste.append(id_race)
+	return liste
+
+
+## Ce pouvoir est-il le trait de CETTE race — au sens STRICT : elle est écrite dans le champ `race` du pouvoir,
+## ou dans sa liste `races`.
+##
+## ⚠️ ET `ALL` NE VEUT PAS DIRE « TOUT LE MONDE », exactement comme pour les classes : un pouvoir sans race
+## écrite n'appartient à aucune, sinon chaque trait sans étiquette deviendrait le trait de toutes les espèces.
+## Une race désigne donc SES traits (`DefinitionRace.capacites` / `.talents`) — et
+## `FicheEntite.appliquer_capacites_de_race` va en plus chercher ceux qui se DÉCLARENT d'elle, par ici.
+func appartient_a_la_race(id_race: GameConstants.Races) -> bool:
+	return get_races().has(id_race)
 
 
 ## Les états que la capacité LÈVE, dans le vocabulaire du catalogue : `statuts_soignes`, augmentée de

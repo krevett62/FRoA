@@ -7121,20 +7121,34 @@ func appliquer_talents_de_race(def_race: DefinitionRace) -> Array[String]:
 	return logs
 
 
-## ⭐ LES CAPACITÉS QUE LA RACE DONNE EN DIRECT (voir DefinitionRace.capacites) : un don, un sort
-## mineur, un trait — « un gnome connaît Illusion mineure, quelle que soit sa classe ». Elles
-## rejoignent `talents_race`, le conteneur des capacités qui viennent de l'ESPÈCE, exactement comme
-## celles résolues par identifiant : un don PASSIF y agit en permanence, un don ACTIF s'y lance.
+## ⭐⭐⭐ LES CAPACITÉS QU'UNE RACE DONNE — DEUX CHEMINS, comme la liste d'une classe en a deux
+## (`FicheCapacite.appartient_a_la_classe` d'un côté, `DefinitionClasse.sorts_disponibles` de l'autre) :
+##   • `DefinitionRace.capacites` — de VRAIES ressources, données en direct : c'est le seul chemin par lequel
+##     une race peut donner une capacité rangée HORS de Resources/Powers (un sort de 5e, par exemple),
+##     puisque CatalogueCapacites ne fouille que ce dossier-là (voir CatalogueCapacites.DOSSIER_RACINE) ;
+##   • les POUVOIRS DU CATALOGUE QUI SE DÉCLARENT DE CETTE RACE (`FicheCapacite.race` / `.races`, lus par
+##     `appartient_a_la_race`) : un trait n'a alors pas à être recopié dans la fiche de la race.
 ##
-## ⚠️ C'est le seul chemin par lequel une race peut donner une capacité rangée HORS de
-## Resources/Powers — un sort de 5e, par exemple — puisque CatalogueCapacites ne fouille que ce
-## dossier-là (voir CatalogueCapacites.DOSSIER_RACINE). Rappeler cette fonction ne double rien.
+## ⭐ Les deux arrivent au même endroit, `talents_race` — le conteneur des capacités qui viennent de l'ESPÈCE,
+## comme celles résolues par identifiant : un don PASSIF y agit en permanence, un don ACTIF s'y lance.
+## Rappeler cette fonction ne double rien (le test de présence garde les deux boucles).
 func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
 	var logs: Array[String] = []
 	if def_race == null:
 		return logs
 	for capacite in def_race.capacites:
 		if capacite == null or talents_race.has(capacite):
+			continue
+		talents_race.append(capacite)
+		logs.append("Don racial : %s" % capacite.nom)
+	# ⭐⭐⭐ PUIS LES POUVOIRS QUI SE DÉCLARENT DE CETTE RACE, dans le catalogue — même discipline que
+	# `appliquer_sorts_de_liste` : la CATÉGORIE est vide, donc TOUTES passent (un trait racial est le plus
+	# souvent un don PASSIF, pas un sort), et c'est le SYSTÈME de la race qui filtre, pour ne pas mêler d20
+	# et d100. ⚠️ Un pouvoir déjà connu de la fiche n'est pas réajouté : la même garde que juste au-dessus.
+	for capacite in CatalogueCapacites.get_par_categorie("", def_race.systeme):
+		if capacite == null or talents_race.has(capacite):
+			continue
+		if not capacite.appartient_a_la_race(def_race.id):
 			continue
 		talents_race.append(capacite)
 		logs.append("Don racial : %s" % capacite.nom)
