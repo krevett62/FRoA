@@ -110,19 +110,36 @@ static func rouler(observateur: FicheEntite, adversaire: FicheEntite) -> Diction
 ##
 ## ⭐ EN d20, la règle est celle que l'auteur a donnée : 1d20 + Compétence contre le DD.
 ##
-## ⭐⭐⭐ EN d100, LA CONNAISSANCE EST ACQUISE D'OFFICE (instruction de l'auteur, 8 déc. 2026 : « pour le
-## moment retourne vrai comme tu as fait »). La mécanique qu'il a écrite est en d20 (« DD = 10 + niveau »),
-## et un d100 se compte en pourcentages : tant qu'il n'a pas tranché, on ne fait donc échouer personne — le
-## rang va jusqu'au bout de ce que la table compte, et la fiche entière se découvre au premier regard.
+## ⭐⭐⭐⭐ EN d100 **ET EN SRPG**, LA CONNAISSANCE EST ACQUISE D'OFFICE. Deux demandes de l'auteur, à
+## dix jours d'écart et dans les mêmes mots : d100, le 8 déc. 2026 — « pour le moment retourne vrai comme tu
+## as fait » ; SRPG, le 24 déc. 2026 — « dans le système SRPG il faudrait que ce soit comme le d100 stp (pour
+## le moment je n'ai que des ??? quand je regarde la fiche d'un ennemi) ». La mécanique qu'il a écrite est en
+## d20 (« DD = 10 + niveau »), et un d100 se compte en pourcentages : tant qu'il n'a pas tranché, on ne fait
+## donc échouer personne — le rang va jusqu'au bout de ce que la table compte, et la fiche entière se découvre
+## au premier regard.
 ##
 ## ⚠️ CORRECTION À NOTER : mon code ne retournait PAS vrai — il jetait 1d100 et réussissait SOUS le total de
 ## compétence (une lecture de mon cru, qui n'était pas ce qu'il croyait avoir lu). C'est donc bien sa
 ## consigne qui est appliquée ici, et elle est ISOLÉE dans cette seule fonction : le jour où il tranche, la
 ## vraie règle du d100 tient en deux lignes, ici et nulle part ailleurs.
 static func est_reussi(jet: int, total_competence: int, dd: int) -> bool:
-	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+	if est_automatique():
 		return true
 	return jet + total_competence >= dd
+
+
+## ⭐⭐⭐⭐ L'IDENTIFICATION EST-ELLE ACQUISE D'OFFICE DANS LE SYSTÈME DE LA PARTIE ? Deux systèmes sur trois
+## répondent oui : le d100 et le SRPG (voir `est_reussi`, qui leur rend toujours « réussi »).
+##
+## ⚠️⚠️ C'EST LA SEULE PORTE QUI EN DÉCIDE, ET ELLE A DEUX LECTEURS : le verdict du jet (`est_reussi`) et la
+## PHRASE DU JOURNAL (voir `identifier_pour_le_combat`). Quand le savoir est acquis d'office, il n'y a aucune
+## tentative à raconter : annoncer « Sylvia identifie Gnoll de la fosse ! » serait raconter un jet qui n'a pas
+## eu lieu (demande de l'auteur, 24 déc. 2026 : « comme c'est automatique dans ces modes là tu peux retirer la
+## phrase XXX identifie YYY (seulement quand l'identification est auto) du journal »).
+static func est_automatique() -> bool:
+	var systeme := GameState.systeme_de_regles
+	return systeme == GameConstants.SystemeRegles.D100 \
+		or systeme == GameConstants.SystemeRegles.SRPG
 
 
 ## Le nombre de seuils franchis : c'est le RANG, et il vaut 0 quand même le premier est manqué.
@@ -134,10 +151,15 @@ static func get_rang_depuis_jet(jet: int, total_competence: int, dds: Array) -> 
 	return rang
 
 
+## ⭐ LE DÉ EST CELUI DU SYSTÈME : 1d20 en d20, 1d100 PARTOUT AILLEURS — le d100 et le SRPG comptent en
+## pourcentages (le SRPG a les six caractéristiques du d100, voir `GameConstants.get_stats_du_systeme`) : c'est
+## donc le d20 qui est l'exception, et non l'inverse.
+## ⚠️ Dans les deux systèmes automatiques, ce dé ne décide de rien (voir `est_reussi`) : il ne sert qu'à remplir
+## le rapport du jet, pour qui voudrait le montrer.
 static func _jeter_le_de() -> int:
-	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
-		return DiceUtils.get_value("1d100")
-	return DiceUtils.get_value("1d20")
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		return DiceUtils.get_value("1d20")
+	return DiceUtils.get_value("1d100")
 
 
 ## ==============================================================================
@@ -245,7 +267,11 @@ static func identifier_pour_le_combat(adversaires: Array, membres: Array) -> Dic
 		if jet.is_empty():
 			continue
 		jet["rang"] = noter_la_connaissance(adversaire, int(jet["rang"]))
-		jet["texte"] = get_texte_de_log(observateur, adversaire, int(jet["rang"]))
+		# ⭐⭐⭐⭐ QUAND LE SYSTÈME IDENTIFIE D'OFFICE, IL N'Y A AUCUNE TENTATIVE À RACONTER (demande de l'auteur,
+		# 24 déc. 2026) : la phrase reste VIDE, et l'appelant n'écrit donc rien au journal. ⚠️ ELLE EST POSÉE
+		# QUAND MÊME — vide, jamais absente : les appelants lisent cette clé, et une clé manquante les ferait
+		# tomber. ⭐ Le SAVOIR, lui, est acquis dans tous les systèmes : c'est le rang qui monte, pas la phrase.
+		jet["texte"] = "" if est_automatique() else get_texte_de_log(observateur, adversaire, int(jet["rang"]))
 		resultats[cle] = jet
 	return resultats
 

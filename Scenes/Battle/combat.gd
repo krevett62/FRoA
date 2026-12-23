@@ -395,9 +395,15 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	# créature »), et la phrase part au journal — « Sylvia identifie Gnoll de la fosse ! ».
 	# ⚠️ Le savoir est mémorisé pour la PARTIE (GameState.bestiaire) : un adversaire déjà reconnu lors d'un
 	# combat précédent ne redescend jamais, et le jet ne lui apprend rien de neuf.
+	# ⭐⭐⭐⭐ ET DANS LES SYSTÈMES OÙ L'IDENTIFICATION EST AUTOMATIQUE (d100, SRPG — voir
+	# `Identification.est_automatique`), LA PHRASE EST VIDE : aucune tentative n'a eu lieu, il n'y a donc rien à
+	# raconter. ⚠️ On la lit quand même et c'est son VIDE qui décide — jamais l'absence de la clé. Le savoir,
+	# lui, s'acquiert partout : c'est le journal qui se tait, pas la connaissance.
 	var connaissances := Identification.identifier_pour_le_combat(_get_tous_monstres_vivants(), equipe_joueurs)
 	for cle in connaissances:
-		await _log_et_attendre(str(connaissances[cle]["texte"]))
+		var phrase := str(connaissances[cle]["texte"])
+		if not phrase.is_empty():
+			await _log_et_attendre(phrase)
 	# ⭐⭐ LES ÉTIQUETTES DISENT CE QU'ON VIENT D'APPRENDRE (voir GroupeEnnemis.get_texte_affichage) : elles
 	# ont été posées AVANT le jet (voir _mettre_a_jour_affichage_monstres, plus haut) et resteraient sinon sur
 	# « ??? (2) » pendant toute la première manche, alors que le nom est justement ce que le seuil 1 ouvre.

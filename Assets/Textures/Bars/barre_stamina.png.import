@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8nv6vjmpnmlx"
-path="res://.godot/imported/empty.png-45cfdca0ae289247b18f0df563800982.ctex"
+uid="uid://djat42rl6eqjx"
+path="res://.godot/imported/barre_stamina.png-872d2f96918fbea5d163de5e983b6a03.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/Bars/empty.png"
-dest_files=["res://.godot/imported/empty.png-45cfdca0ae289247b18f0df563800982.ctex"]
+source_file="res://Assets/Textures/Bars/barre_stamina.png"
+dest_files=["res://.godot/imported/barre_stamina.png-872d2f96918fbea5d163de5e983b6a03.ctex"]
 
 [params]
 

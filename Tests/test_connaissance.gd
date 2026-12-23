@@ -438,6 +438,56 @@ func test_en_d100_la_connaissance_est_acquise() -> void:
 
 
 ## ==============================================================================
+## 8 bis. LE SRPG — COMME LE d100, ET LE JOURNAL SE TAIT (demande de l'auteur, 24 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐ « dans le système SRPG il faudrait que ce soit comme le d100 stp (pour le moment je n'ai que des ???
+## quand je regarde la fiche d'un ennemi) ». Le SRPG est donc un système AUTOMATIQUE comme le d100 : personne
+## n'échoue et toute la fiche s'ouvre au premier regard — et, comme il n'y a pas eu de tentative, la phrase du
+## journal est VIDE (c'est la seconde moitié de sa demande : « tu peux retirer la phrase XXX identifie YYY …
+## seulement quand l'identification est auto »).
+##
+## ⚠️⚠️ L'ESSAI ÉPROUVE LE MÉCANISME, JAMAIS LES DONNÉES : il ne dit à aucun moment ce qu'une créature DOIT
+## révéler — les seuils et l'équilibrage appartiennent à l'auteur et bougent sans prévenir. Il dit que le
+## verdict ne dépend plus du dé, et que le rang va jusqu'au bout de ce que la table compte, quel que soit ce
+## nombre (`get_nombre_de_seuils`, jamais un « 4 » écrit à la main).
+func test_en_srpg_la_connaissance_est_acquise_comme_en_d100() -> void:
+	_debut("En SRPG, la connaissance est acquise d'office comme en d100, et le journal se tait")
+
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
+	_verifier(Identification.est_automatique(), "Le SRPG identifie d'office")
+	var dds := Identification.get_dds(3)
+	_verifier(Identification.est_reussi(0, 0, 999), "Aucun jet ne fait échouer personne")
+	_egal(Identification.get_rang_depuis_jet(0, 0, dds), dds.size(),
+		"Même un jet nul ouvre toutes les sections de la table")
+
+	# ⭐⭐ LA PHRASE DU JOURNAL EST VIDE PARCE QU'AUCUNE TENTATIVE N'A EU LIEU — et la fiche, elle, est bel et
+	# bien ouverte : c'est la seconde moitié de la demande de l'auteur. ⚠️ Le meilleur membre est indispensable
+	# (sans lui, `identifier_pour_le_combat` ne rend rien du tout, et l'essai ne prouverait rien).
+	var modele := _creer_adversaire()
+	modele.nom = "Squelette"
+	modele.nom_inconnu = "Silhouette osseuse"
+	var groupe := GroupeEnnemis.new(0, modele, 1, GameConstants.Distance.CLOSE)
+	var observateur := _creer_adversaire()
+	observateur.nom = "Mage1"
+	observateur.rangs_competences["connaissances"] = 1
+	observateur.degres_competences["connaissances"] = 1.0
+	var membres: Array[FicheEntite] = [observateur]
+	var resultats := Identification.identifier_pour_le_combat(groupe.membres, membres)
+	_egal(resultats.size(), 1, "L'espèce est passée en revue")
+	for cle in resultats:
+		_egal(str(resultats[cle]["texte"]), "", "…sans une seule phrase pour le journal")
+	_egal(Identification.get_rang_connu(groupe.membres[0]), Identification.get_nombre_de_seuils(),
+		"…et la fiche est ouverte jusqu'au bout de la table")
+
+	# ⚠️ ON REND LE SYSTÈME DE LA PARTIE : les suites s'exécutent dans le même processus, et un SRPG laissé
+	# derrière cet essai ferait tomber tous ceux qui suivent (le journal, lui, doit reparler en d20).
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	_verifier(not Identification.est_automatique(), "En d20, le jet décide de nouveau")
+	_fin("En SRPG, la connaissance est acquise d'office comme en d100, et le journal se tait")
+
+
+## ==============================================================================
 ## 9. LA LIGNE DU COMBAT NE NOMME PAS CE QU'ON N'A PAS RECONNU
 ## ==============================================================================
 

@@ -463,6 +463,35 @@ func _ready() -> void:
 	_poser_le_decor()
 	_creer_les_images()
 
+	# ⭐⭐⭐⭐ CE QUE LA TROUPE SAIT DES CRÉATURES EN FACE (24 déc. 2026, demande de l'auteur : « dans le système
+	# SRPG il faudrait que ce soit comme le d100 stp (pour le moment je n'ai que des ??? quand je regarde la fiche
+	# d'un ennemi) »).
+	# ⚠️⚠️ CE N'EST PAS SEULEMENT LA RÈGLE DU JET QUI MANQUAIT, C'EST L'IDENTIFICATION ELLE-MÊME : cet écran
+	# n'hérite PAS de `combat.gd` (il étend `Control`), il ne passait donc jamais par
+	# `Identification.identifier_pour_le_combat` et la mémoire de la partie restait vide — d'où des fiches
+	# couvertes de « ??? » quelle que soit la connaissance de l'équipe.
+	# ⭐ Le savoir est celui de la PARTIE (GameState.bestiaire) : identifié ici, un ennemi reste connu du couloir
+	# comme de la carte, et un adversaire déjà reconnu ne redescend jamais.
+	# ⚠️ ET ON NE PASSE QUE LES GROUPES D'EN FACE : `allies` (les invocations de la troupe) n'est pas une bande à
+	# identifier — il ne ferait qu'inscrire au bestiaire le nom d'un ami.
+	# ⚠️ Les membres d'un groupe sont LES MÊMES OBJETS que ceux posés sur le plateau (voir `_tous_les_combattants`) :
+	# identifier le groupe identifie bien ce que le joueur a sous la souris.
+	# ⭐⭐⭐ ON L'IDENTIFIE ICI ET NON PLUS HAUT PARCE QUE SA PHRASE VA AU JOURNAL : `_dire` écrit dans un libellé
+	# que `_construire_l_ecran` vient de bâtir, et la première version de ce chantier parlait avant que l'écran
+	# n'existe.
+	var en_face: Array[FicheEntite] = []
+	for groupe in groupes:
+		en_face.append_array(groupe.membres)
+	var connaissances := Identification.identifier_pour_le_combat(en_face, equipe)
+	# ⭐⭐⭐⭐ LA PHRASE DU JOURNAL SUIT LA MÊME RÈGLE QUE L'ÉCRAN CLASSIQUE (demande de l'auteur, 24 déc. 2026 :
+	# « comme c'est automatique dans ces modes là tu peux retirer la phrase XXX identifie YYY (seulement quand
+	# l'identification est auto) du journal ») : en SRPG et en d100 elle est VIDE et il n'y a rien à écrire ; en
+	# d20, où la troupe tente vraiment sa chance, elle parle comme dans le couloir.
+	for cle in connaissances:
+		var phrase := str(connaissances[cle]["texte"])
+		if not phrase.is_empty():
+			_dire(phrase)
+
 	if restes.size() > 0:
 		_dire("%d créature(s) n'ont pas pu être posées : le plateau est trop petit." % restes.size())
 	if ordre.is_empty():
