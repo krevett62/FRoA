@@ -25,6 +25,42 @@ extends RefCounted
 ##   • LE d20 (`ReglesD20`) touche quand `1d20 + bonus >= classe d'armure` : il gagne donc sur `21 − (CA − bonus)`
 ##     valeurs du dé, sur 20.
 ##
+## ⭐⭐⭐⭐⭐ CE QUI SE RESSEMBLE ET CE QUI DIVERGE — À LIRE AVANT DE « SIMPLIFIER » QUOI QUE CE SOIT ICI (24 déc. 2026,
+## écrit après une vraie casse ; l'auteur : « toute précision est importante à noter pour ne pas refaire l'erreur »).
+##
+## ⚠️⚠️ POUR UNE ARME, LE STRATÉGIQUE ET LE d100 COMPARENT EXACTEMENT LES DEUX MÊMES CARACTÉRISTIQUES — la Dextérité et
+## l'Agilité — MAIS PAR DEUX CHEMINS QUI NE SE TOUCHENT JAMAIS. Le stratégique les nomme chez lui : ses
+## `CARACTERISTIQUES_DE_L_ATTAQUE` valent `dexterite` et `agilite`, et c'est de là que sortent `skill` et `speed` ; le
+## d100, lui, les DEMANDE À LA DONNÉE (`ParametresD100`), dont le repli d'attaque de base porte la même paire.
+## ⭐ La coïncidence est VOULUE — c'est la même main qui frappe — et c'est un piège à elle toute seule : un seul grep
+## le montre, `regles_strategiques.gd` ne contient AUCUNE occurrence de `stat_attaque`, `stat_defense`, `seuil_touche`
+## ni `seuil_critique`. Faire lire à ce mode la paire du d100 « pour unifier » laisserait donc l'arme à peu près juste
+## et casserait TOUS SES POUVOIRS en silence.
+##
+## ⭐⭐⭐ ET LES POUVOIRS DIVERGENT FRANCHEMENT : le stratégique juge les siens sur SES caractéristiques
+## (`CARACTERISTIQUES_D_UN_POUVOIR` = intelligence contre mental, soit `70 + (2·INT + Luck) − (Res + Luck)`), tandis
+## que le d100 lit ce que CHAQUE pouvoir déclare — un DeathSpell se juge « Int contre Men, seuil 45 », un autre sur
+## « magie contre mdf ». Il n'y a rien à unifier là : ce sont deux règles de deux modes.
+##
+## ⭐⭐⭐ LE CRITIQUE DIVERGE ENCORE PLUS, ET PAR NATURE : le stratégique le CALCULE (`0,5·SKL + LCK − (0,5·SPD + LCK)`,
+## demi-valeurs arrondies vers le bas — voir `ReglesStrategiques._moitie` —, et `0,5·INT` contre `0,5·Res` pour un
+## pouvoir) tandis que le d100 le LIT dans la colonne du pouvoir (`seuil_critique`). Une formule d'un côté, une valeur
+## déclarée de l'autre : c'est le même mot, ce n'est pas la même chose.
+##
+## ⭐⭐ EN REVANCHE LES DÉGÂTS, EUX, SONT BIEN COMMUNS AUX DEUX — et c'est là qu'est tombée la casse du 24 déc. 2026.
+## Une attaque qui ne déclare aucune capacité passe par LE MÊME repli des deux côtés
+## (`ReglesD100.parametres_de_l_attaque_de_base()`), donc par un même jeu de quatre colonnes : la TOUCHE d'un côté
+## (dextérité contre agilité), les DÉGÂTS de l'autre (attaque contre constitution).
+##
+## ⚠️⚠️⚠️ ET LE PIÈGE EST LÀ, MESURÉ PAR L'AUTEUR EN PLEINE PARTIE : « les dégâts sont complètement faussés, ils
+## utilisent attaque vs agilité ». UN `stat_defense_degats` VIDE NE VAUT PAS « defense », IL VAUT « LA MÊME QUE LA
+## TOUCHE » — la règle du vide est appliquée par `ReglesD100.valeurs_degats` ET par `ApercuDuCoup`. Régler la touche sur
+## l'agilité en laissant ce champ par défaut a donc entraîné la défense des DÉGÂTS avec elle, pour tous les personnages
+## d'un coup. Les quatre constantes du repli sont désormais écrites en toutes lettres, et un essai vérifie que la
+## défense des dégâts NE SUIT PAS celle de la touche (voir `Tests/test_regles_d100.gd`) : c'est un MÉCANISME qu'il faut
+## éprouver, jamais la valeur d'un défaut de champ — c'est exactement ce que l'essai d'alors certifiait, en croyant le
+## contraire.
+##
 ## ⚠️⚠️ AUCUN DÉ N'EST LANCÉ ICI, ET C'EST LA MÊME RÈGLE QUE L'APERÇU D'UN COUP (voir `ApercuDuCoup`) : un affichage
 ## qui tire des dés décale tous les jets qui suivent, et le joueur rejouerait sa partie autrement. Les seuils et les
 ## formules qui peuvent porter des dés se lisent donc à leur MOYENNE (`DiceUtils.get_mean_value`).

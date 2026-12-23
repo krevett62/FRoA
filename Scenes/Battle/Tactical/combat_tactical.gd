@@ -109,6 +109,16 @@ const CROISSANCE_DE_L_IMPACT_PAR_CASE: float = 0.5
 ## ensemble, comme avant ce réglage.
 const DECALAGE_ENTRE_LES_EFFETS: float = 0.15
 
+## ⭐⭐⭐⭐⭐ LE SOUFFLE ENTRE UN COUP ET LA CONTRE-ATTAQUE QU'IL OUVRE (24 déc. 2026, règle du mode stratégique).
+##
+## ⚠️⚠️ C'EST LE SEUL RÉGLAGE DE CETTE RÈGLE, ET IL EST LÀ POUR ÊTRE TOURNÉ À L'ŒIL : sans lui, la riposte part dans la
+## foulée du coup reçu et les deux se lisent comme un seul échange confus ; trop long, le duel s'endort.
+##
+## ⚠️ ET CE N'EST PAS `PAUSE_ENTRE_LES_ACTIONS`, qui a un tout autre métier : celle-là REMPLACE un clic quand les clics
+## sont éteints (voir `_attendre_le_clic`). Ici il n'y a AUCUN clic à remplacer — la contre-attaque se joue dans la même
+## passe que le coup qu'elle répond, et le joueur ne clique qu'une fois, à la fin de l'échange.
+const SOUFFLE_AVANT_LA_CONTRE_ATTAQUE: float = 1.0
+
 ## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (16 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
 ## six créatures en demanderait dix-huit d'un seul coup : l'écran clignoterait. Au-delà de ce nombre, les effets
 ## suivants ne sont plus POSÉS.
@@ -783,6 +793,30 @@ func _portee_en_cours() -> int:
 	return _portee_de(unite_active)
 
 
+## ⭐⭐⭐ LA MÊME QUESTION, POUR LE BAS DE L'INTERVALLE (24 déc. 2026, règle du mode stratégique) : à quelle distance la
+## plus COURTE l'attaque en cours passe-t-elle ? C'est la jumelle de `_portee_en_cours`, et elle existe pour la même
+## raison qu'elle : la nappe des cases et le rouge des cibles doivent dire LA MÊME CHOSE (voir `_cases_a_portee`, qui
+## l'écrit en toutes lettres). ⚠️ Sans elle, un arc afficherait en jaune la case de son voisin — que `_cibles_a_portee`
+## refuse désormais —, et l'aide visuelle mentirait exactement là où le joueur la croit.
+##
+## ⚠️ POUR UN POUVOIR, LE MINIMUM VIENT DE L'OBJET QUI LE SERT quand celui-ci en écrit un, de la capacité sinon : c'est
+## la même règle du zéro que `_portee_du_pouvoir_choisi`, une donnée muette ne disant rien.
+func _portee_minimale_en_cours() -> int:
+	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
+	if cap == null:
+		return 1 if unite_active == null else ReglesStrategiques.portee_minimale_de(unite_active)
+	return _le_minimum_du_pouvoir(cap, pouvoir_choisi.get("objet", null))
+
+
+## Le minimum d'un pouvoir — et celui de l'OBJET qui le sert quand il en écrit un. Voir `_portee_minimale_en_cours`.
+func _le_minimum_du_pouvoir(cap: FicheCapacite, objet: FicheItem = null) -> int:
+	if objet != null and objet.range_squares_min > 0:
+		return objet.range_squares_min
+	if cap == null:
+		return 1
+	return maxi(1, cap.range_squares_min)
+
+
 ## ⭐⭐ LES CASES À PORTÉE DE L'UNITÉ, pour la nappe jaune/orangé (demande de l'auteur : « afficher les cases à
 ## portée (couleur claire jaune/orangée) »).
 ##
@@ -791,26 +825,28 @@ func _portee_en_cours() -> int:
 ## chose — et c'est ce qu'on veut d'une aide visuelle : si l'un se trompait, l'autre se tromperait pareil, et le
 ## joueur ne pourrait pas se fier à l'un plutôt qu'à l'autre.
 ## ⚠️ Les murs sont écartés : ils occupent une case, mais on ne les vise pas.
+## ⭐⭐ LE BAS DE L'INTERVALLE COMPTE AUTANT QUE LE HAUT (24 déc. 2026, mode stratégique) : un arc ne frappe pas au
+## contact, donc sa couronne ne doit pas couvrir la case de son voisin — voir `_portee_minimale_en_cours`.
 func _cases_a_portee() -> Array[Vector2i]:
-	return _cases_a_portee_de(unite_active, _portee_en_cours())
+	return _cases_a_portee_de(unite_active, _portee_en_cours(), _portee_minimale_en_cours())
 
 
 ## ⭐⭐⭐ LA NAPPE DES CASES À PORTÉE, POUR N'IMPORTE QUI (16 déc. 2026). Elle est extraite de _cases_a_portee le jour
 ## où une SECONDE unité a eu besoin de la même couronne : la zone de menace d'un adversaire qu'on survole allume la
 ## même, à la même distance. Deux formules auraient fini par diverger, et une aide visuelle qui se trompe d'un côté
 ## et pas de l'autre est pire que pas d'aide du tout.
-func _cases_a_portee_de(combattant: FicheEntite, portee: int) -> Array[Vector2i]:
+func _cases_a_portee_de(combattant: FicheEntite, portee: int, minimum: int = 1) -> Array[Vector2i]:
 	if combattant == null or plateau == null or not plateau.est_posee(combattant):
 		return [] as Array[Vector2i]
 	return _cases_a_portee_depuis(
-		plateau.origine_de(combattant), plateau.taille_de(combattant), portee
+		plateau.origine_de(combattant), plateau.taille_de(combattant), portee, minimum
 	)
 
 
 ## ⭐⭐⭐ LA MÊME COURONNE, DEPUIS N'IMPORTE QUELLE CASE (17 déc. 2026) : la zone de menace d'un adversaire survolé
 ## n'est pas sa portée DEPUIS SA CASE, c'est celle qu'il peut atteindre APRÈS AVOIR MARCHÉ — il faut donc tracer la
 ## couronne autour de chacune des cases où il peut s'arrêter (voir `_la_menace_survolee`).
-func _cases_a_portee_depuis(ou: Vector2i, taille: Vector2i, portee: int) -> Array[Vector2i]:
+func _cases_a_portee_depuis(ou: Vector2i, taille: Vector2i, portee: int, minimum: int = 1) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
 	if plateau == null or portee <= 0:
 		return cases
@@ -820,7 +856,7 @@ func _cases_a_portee_depuis(ou: Vector2i, taille: Vector2i, portee: int) -> Arra
 			if plateau.obstacles.has(case_visee):
 				continue
 			var ecart := plateau.distance_des_corps(ou, taille, case_visee, Vector2i(1, 1))
-			if ecart >= 1 and ecart <= portee:
+			if ecart >= maxi(1, minimum) and ecart <= portee:
 				cases.append(case_visee)
 	return cases
 
@@ -972,6 +1008,10 @@ func _la_zone_de_menace_depuis(qui: FicheEntite, arrets: Array) -> Array[Vector2
 	if qui == null or plateau == null or arrets.is_empty():
 		return jaune
 	var portee := _la_plus_grande_portee_de(qui)
+	# ⭐⭐⭐ SA CASE LA PLUS PROCHE COMPTE AUSSI (24 déc. 2026, mode stratégique) : la menace répond à « où peut-il me
+	# toucher », et un archer ne me touche pas collé à lui. ⚠️ Le minimum se lit UNE FOIS, hors des deux boucles : il ne
+	# dépend que de la créature, et le relire à chaque case balaierait ses données des milliers de fois par dessin.
+	var minimum := ReglesStrategiques.portee_minimale_de(qui)
 	var taille := plateau.taille_de(qui)
 	var marge := portee + maxi(0, taille.x - 1)
 	var marge_y := portee + maxi(0, taille.y - 1)
@@ -986,7 +1026,7 @@ func _la_zone_de_menace_depuis(qui: FicheEntite, arrets: Array) -> Array[Vector2
 				if vu.has(case_visee) or plateau.obstacles.has(case_visee):
 					continue
 				var ecart := plateau.distance_des_corps(arret, taille, case_visee, Vector2i(1, 1))
-				if ecart >= 1 and ecart <= portee:
+				if ecart >= minimum and ecart <= portee:
 					vu[case_visee] = true
 					jaune.append(case_visee)
 	return jaune
@@ -2783,6 +2823,16 @@ func _montrer_ce_qu_il_peut_faire() -> void:
 	cibles_possibles = _cibles_a_portee(unite_active)
 
 
+## ⭐⭐⭐⭐⭐ QUI CETTE CRÉATURE PEUT-ELLE FRAPPER — la SEULE décision de « cible valide » du plateau, et c'est pour ça
+## qu'elle est ici : le rouge du survol, la liste des cibles du tour, le clic du joueur ET l'IA la lisent tous, donc une
+## règle écrite ici vaut partout du même coup (les pouvoirs ont la leur : `_cibles_a_portee_par_le_pouvoir`).
+##
+## ⭐⭐⭐ ELLE PORTE LES DEUX BOUTS DE L'INTERVALLE (24 déc. 2026, règle du mode STRATÉGIQUE : la portée minimale d'une
+## arme). ⚠️⚠️ LE MINIMUM COMPTE AUTANT QUE LE MAXIMUM, et il se lit par la même porte que lui : un arc qui frappe
+## jusqu'à trois cases mais PAS au contact ne doit donc voir personne à une case — ni en rouge sous la souris, ni dans
+## la liste de l'IA, qui viendrait sinon coller un archer à sa cible pour ne plus rien pouvoir lui faire du tout.
+## ⚠️ ET ÇA NE CHANGE RIEN POUR PERSONNE AUJOURD'HUI : `range_squares_min` vaut 0 partout (0 = muet = contact permis),
+## donc cette seconde condition est vraie pour toutes les armes du projet (voir ReglesStrategiques).
 func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
 	var cibles: Array[FicheEntite] = []
 	var portee := _portee_de(attaquant)
@@ -2796,7 +2846,7 @@ func _cibles_a_portee(attaquant: FicheEntite) -> Array[FicheEntite]:
 			plateau.origine_de(attaquant), plateau.taille_de(attaquant),
 			plateau.origine_de(combattant), plateau.taille_de(combattant)
 		)
-		if ecart >= 1 and ecart <= portee:
+		if ecart >= 1 and ecart <= portee and ReglesStrategiques.peut_frapper_a_distance(attaquant, ecart):
 			cibles.append(combattant)
 	return cibles
 
@@ -4428,7 +4478,10 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 		var ecart := plateau.distance_des_corps(
 			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
 		)
-		if ecart < 1 or ecart > portee:
+		# ⭐⭐ UN POUVOIR A SON MINIMUM AUSSI (24 déc. 2026, mode stratégique) : une capacité peut déclarer
+		# `range_squares_min` comme une arme, et l'IA ne doit alors pas la viser de trop près — même porte que pour
+		# l'arme (`_le_minimum_du_pouvoir`), donc une seule lecture pour les deux.
+		if ecart < _le_minimum_du_pouvoir(cap) or ecart > portee:
 			continue
 		# ⭐⭐⭐ ON N'Y MET PAS CE QUI NE RÉPOND PAS AU POUVOIR (16 déc. 2026, bug de ciblage signalé par l'auteur :
 		# « il a tenté un deathspell sur un personnage immunisé »). ⚠️ LA RÈGLE EST CELLE DU CLASSEUR, et elle se
@@ -5372,6 +5425,122 @@ func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite)
 		await _frapper(attaquant, defenseur)
 
 
+## LA DONNÉE QUI A PORTÉ CE COUP — l'arme tenue, ou l'attaque de base sinon. C'est ELLE qui peut annoncer une
+## contre-attaque (voir `ReglesStrategiques.la_source_ouvre_une_riposte`), et l'écran ne la cherche donc qu'ici.
+##
+## ⚠️⚠️ L'ARME PASSE EN PREMIER, ET C'EST L'ORDRE DU COUP LUI-MÊME : `ActionsDeCombat.resoudre_un_coup` frappe avec
+## l'arme équipée dès qu'il y en a une, et ne retombe sur une attaque de base que sans arme. Chercher le drapeau dans
+## l'autre sens ferait répondre « riposte » à une créature dont le coup, lui, ne l'a jamais ouverte.
+func _la_source_du_coup(attaquant: FicheEntite) -> Variant:
+	if attaquant == null:
+		return null
+	var arme: FicheItem = attaquant.get_arme_equipee()
+	if arme != null:
+		return arme
+	for attaque in attaquant.get_attaques_de_base():
+		if ReglesStrategiques.la_source_ouvre_une_riposte(attaque):
+			return attaque
+	return null
+
+
+## ⭐⭐⭐⭐⭐ LA CONTRE-ATTAQUE (24 déc. 2026, règle du mode stratégique — voir `ReglesStrategiques.ouvre_une_contre_attaque`
+## pour ce qui la déclenche, et `FicheItem.riposte_active` / `FicheCapacite.riposte_active` pour le drapeau qui la demande).
+##
+## ELLE SE JOUE DANS LA PASSE DU COUP REÇU, ET C'EST TOUT SON INTÉRÊT : la fenêtre du duel est encore ouverte, le
+## défenseur devient l'attaquant, il frappe À SON TOUR avec son geste et son verdict, sa ligne de journal s'ajoute SOUS
+## celle du coup qu'il vient de recevoir — et le joueur ne clique QU'UNE FOIS, à la fin de l'échange.
+##
+## L'ORDRE EST CELUI DE TOUT COUP DANS CE FICHIER, à la lettre (voir `_frapper`) : le souffle, la vérification que les
+## deux sont encore vivants, la RÉSOLUTION (rôles inversés — `resoudre_un_coup(regles, defenseur, attaquant)`), les
+## gestes sur la carte, l'impact, la fenêtre qui joue le geste INVERSÉ (`jouer_les_gestes(..., true)`), et la ligne au
+## journal À L'INSTANT OÙ LE COUP PORTE — ni avant, ni après le clic.
+##
+## ⚠️⚠️ ELLE N'OUVRE AUCUNE SECONDE CONTRE-ATTAQUE, ET CE N'EST PAS UNE PRÉCAUTION : elle appelle `resoudre_un_coup`
+## DIRECTEMENT, jamais `_frapper`. Une contre-attaque sur une contre-attaque n'a donc aucun chemin pour exister, ce qui
+## est exactement la règle de la riposte des effets — « une réaction répond à une ACTION, jamais à une autre réaction ».
+##
+## ⚠️ ELLE NE DIT RIEN QUAND ELLE N'A PAS LIEU D'ÊTRE, et son silence est le bon : c'est la règle qui juge (règle du
+## mode éteinte, donnée muette, riposteur mort, attaquant hors de son intervalle), et un refus ne coûte alors ni délai,
+## ni ligne de journal, ni animation.
+func _jouer_la_contre_attaque(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	var distance := plateau.distance_des_corps(
+		plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+		plateau.origine_de(defenseur), plateau.taille_de(defenseur)
+	)
+	if not ReglesStrategiques.ouvre_une_contre_attaque(
+			attaquant, defenseur, _la_source_du_coup(attaquant), distance, false):
+		return
+
+	# ⭐ LE SOUFFLE (voir SOUFFLE_AVANT_LA_CONTRE_ATTAQUE) : c'est lui qui sépare les deux coups à l'œil.
+	if SOUFFLE_AVANT_LA_CONTRE_ATTAQUE > 0.0:
+		await get_tree().create_timer(SOUFFLE_AVANT_LA_CONTRE_ATTAQUE).timeout
+	# ⚠️ ET ON REVÉRIFIE APRÈS LE SOUFFLE, comme les salves le font : le premier coup a pu tuer l'un des deux, ou le
+	# combat s'arrêter pendant l'attente (voir `_porter_ses_coups`, qui teste exactement les quatre mêmes choses).
+	if combat_fini or not is_instance_valid(self) or not attaquant.est_vivant() or not defenseur.est_vivant():
+		return
+
+	# ⭐⭐⭐ LE SECOND JET, RÔLES INVERSÉS. ⚠️ `resoudre_un_coup` APPLIQUE les dégâts : cette ligne est donc la dernière
+	# occasion de savoir ce que l'attaquant valait, et c'est cette valeur que la fenêtre montre jusqu'à l'impact.
+	var riposte := ActionsDeCombat.resoudre_un_coup(regles, defenseur, attaquant)
+	var resultat: Variant = riposte["resultat"]
+	if not bool(riposte["valide"]):
+		return
+
+	# ⭐ ET LA LIGNE SE COMPOSE COMME TOUT COUP, AVEC LES DEUX NOMS ÉCHANGÉS : c'est le défenseur qui attaque. Le
+	# lecteur du journal voit donc la RÉPONSE du camp d'en face, au lieu de croire à un second assaut du même.
+	var params_du_classeur: ParametresD100 = null
+	if regles is ReglesD100:
+		params_du_classeur = (regles as ReglesD100).parametres_de(null)
+	var ligne := JournalDeCombat.ligne_attaque(
+		_nom_colore(defenseur),
+		_nom_colore(attaquant),
+		resultat,
+		regles.texte_attaque(defenseur),
+		attaquant.est_vivant(),
+		false,
+		"",
+		params_du_classeur
+	)
+
+	# ⭐⭐ LES DEUX GESTES SE VOIENT AVANT DE SE LIRE, comme au coup ordinaire : le défenseur joue son attaque, l'attaquant
+	# encaisse — et s'il vient de tomber, c'est son clip de mort (`riposte["tombe"]`, relu APRÈS la résolution).
+	_animer(defenseur, &"attack", AnimationsDeCreature.direction_du_pas(
+		plateau.origine_de(defenseur), plateau.origine_de(attaquant)))
+	_animer(attaquant, &"die" if bool(riposte["tombe"]) else &"hurt")
+	# ⭐ ET LE PROJECTILE PART DE L'ARME DU DÉFENSEUR, vers l'attaquant : un archer qui riposte tire, il ne touche pas.
+	var arme: FicheItem = defenseur.get_arme_equipee()
+	var projectile: PackedScene = null if arme == null else arme.effet_de_projectile
+	var par_coup := 1 if arme == null else maxi(arme.projectiles_par_cible, 1)
+	var repetitions := par_coup if projectile != null else 1
+	var delai := 0.0
+	for _i in range(mini(repetitions, EFFETS_SIMULTANES_MAX)):
+		_poser_un_effet(
+			_centre_en_pixels(defenseur),
+			_centre_en_pixels(attaquant),
+			projectile,
+			_l_animation_d_un_coup(defenseur),
+			ECHELLE_DES_EFFETS,
+			_vitesse_des_effets(),
+			delai,
+			true
+		)
+		delai += DECALAGE_ENTRE_LES_EFFETS
+
+	# ⭐⭐⭐⭐⭐ ET LE DUEL MONTRE LA RIPOSTE, PAS LE COUP REÇU : la fenêtre reçoit le verdict de la contre-attaque et joue
+	# les gestes RÔLES INVERSÉS (le booléen de `jouer_les_gestes`, voir PopupDuCoup). ⚠️ Le verdict précédent n'est pas
+	# perdu pour autant : il est DÉJÀ écrit au journal, juste au-dessus de celui-ci.
+	# ⚠️⚠️ `fenetre_du_coup` EST LE RÉGLAGE ET `_fenetre_du_coup` EST LA FENÊTRE (l'écran les lit d'affilée au coup
+	# ordinaire) : la contre-attaque ne se MONTRE donc que si l'écran se sert du duel. ⭐ Et la ligne de journal, elle,
+	# part dans TOUS les cas : sans fenêtre, c'est le récit seul qui raconte la riposte.
+	if fenetre_du_coup and _fenetre_du_coup != null:
+		_fenetre_du_coup.montrer_le_resultat(ligne)
+		_fenetre_du_coup.jouer_les_gestes(
+			bool(riposte["touche"]), bool(riposte["tombe"]), bool(riposte["critique"]), distance, true
+		)
+		await _fenetre_du_coup.attendre_l_instant_du_coup()
+	_dire(ligne)
+
+
 func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# ⭐⭐⭐ LA VIE DE LA CIBLE EST PHOTOGRAPHIÉE AVANT LE COUP, ET C'EST LE SEUL MOMENT OÙ ELLE EXISTE ENCORE (22 déc.
 	# 2026, demande de l'auteur : « on synchronise également l'affichage du journal et de la barre de vie avec cet
@@ -5549,12 +5718,20 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		# ⚠️ Sans geste à regarder, elle ne suspend rien : les essais qui frappent sans animation restent synchrones.
 		await _fenetre_du_coup.attendre_l_instant_du_coup()
 		_dire(ligne)
+		# ⭐⭐⭐⭐⭐ ET LE DÉFENSEUR RÉPOND, FENÊTRE ENCORE OUVERTE (24 déc. 2026, règle du mode stratégique) : c'est ICI,
+		# et nulle part ailleurs, que la contre-attaque se joue — après le récit du coup reçu, AVANT l'attente du clic,
+		# donc dans la même passe et sous les yeux du joueur. ⚠️⚠️ ET IL N'Y A TOUJOURS QU'UN SEUL CLIC : celui du bas,
+		# qui referme la fenêtre (voir la ligne suivante) une fois l'échange entier raconté.
+		await _jouer_la_contre_attaque(attaquant, defenseur)
 		if _est_du_cote_des_heros(attaquant):
 			await _fenetre_du_coup.ferme
 	else:
 		# ⚠️ SANS FENÊTRE (un système de combat sans pourcentages, une fenêtre désactivée, un essai qui frappe à
 		# blanc), il n'y a aucun instant à attendre : la ligne part tout de suite, comme avant.
 		_dire(ligne)
+		# ⚠️ ET LA CONTRE-ATTAQUE A LIEU MÊME ICI : elle ne doit RIEN à la fenêtre — c'est une règle du mode, et un
+		# écran sans duel n'a aucune raison de l'éteindre (elle n'y perd que ses gestes, faute de vignettes à jouer).
+		await _jouer_la_contre_attaque(attaquant, defenseur)
 
 	# ⚠️⚠️ LA LIGNE DU COUP NE S'ÉCRIT PLUS ICI (22 déc. 2026) : elle est écrite PLUS HAUT, à l'instant où le coup porte —
 	# soit par l'attente de la fenêtre, soit par le repli qui vient de la dire. Elle était ici, après les gestes et après
@@ -5597,6 +5774,16 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 		plateau.origine_de(unite_active), plateau.taille_de(unite_active),
 		plateau.origine_de(vise), plateau.taille_de(vise)
 	)
+	# ⭐⭐⭐ TROP PRÈS SE DIT AUSSI (24 déc. 2026, mode stratégique) : depuis que l'intervalle a un BAS, cliquer un voisin
+	# de trop ne peut plus répondre « approchez-vous » — la phrase enverrait le joueur dans le mur. ⚠️⚠️ Le silence
+	# serait pire encore : le joueur clique une cible que rien n'explique, et croit à un bug.
+	var minimum := ReglesStrategiques.portee_minimale_de(unite_active)
+	if ecart < minimum:
+		_dire(
+			"%s est à %d case(s) et votre allonge ne frappe qu'à partir de %d : écartez-vous d'une case bleue, puis frappez."
+			% [_nom_colore(vise), ecart, minimum]
+		)
+		return
 	_dire(
 		"%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez."
 		% [_nom_colore(vise), ecart, portee]

@@ -78,6 +78,14 @@ var _flash: ColorRect = null
 var _verdict: String = ""
 var _couleur_du_verdict := Color(0, 0, 0, 0)
 var _defenseur: FicheEntite = null
+## ⭐⭐ L'AUTRE COMBATTANT, RETENU DEPUIS LE 24 déc. 2026 PARCE QU'UNE CONTRE-ATTAQUE INVERSE LES RÔLES (règle du mode
+## stratégique) : c'est alors LUI qui encaisse, et la fenêtre doit pouvoir relire sa barre de vie. Jusque-là seule la
+## fiche du défenseur était gardée — c'était assez tant que le défenseur était toujours celui qui prenait le coup.
+var _attaquant: FicheEntite = null
+## ⭐⭐⭐ QUI FRAPPE DANS CETTE PASSE-LÀ (24 déc. 2026) : faux pour le coup ordinaire, VRAI le temps de la contre-attaque,
+## où les rôles sont inversés. ⚠️⚠️ IL EST REMIS À FAUX À CHAQUE OUVERTURE (voir `ouvrir`) : un duel resté dans l'état
+## inversé ferait jouer le duel suivant à l'envers, et ça ne se verrait pas au premier regard.
+var _en_contre_attaque: bool = false
 var _pv_avant_la_touche: int = -1
 
 ## ⭐⭐⭐ L'INSTANT DU COUP, MESURÉ UNE FOIS POUR TOUTES (22 déc. 2026) : il est pris au moment où le geste de l'attaquant
@@ -227,7 +235,9 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		fond.texture = image
 		_caler_le_fond()
 	_defenseur = defenseur
+	_attaquant = attaquant
 	_pv_avant_la_touche = pv_du_defenseur_avant_la_touche
+	_en_contre_attaque = false
 	# ⚠️ UN COUP = UN INSTANT : celui du coup d'avant ne vaut plus rien (voir `_instant_du_coup`, que `jouer_les_gestes`
 	# mesure sur le geste qui part).
 	_instant_du_coup = -1.0
@@ -434,12 +444,18 @@ func _ecrire_le_verdict() -> void:
 ## ⚠️⚠️ CET INSTANT N'EST PAS UNE DURÉE FIXE : il vient du geste lui-même (`HeroBattleCard.duree_du_geste_en_cours`),
 ## donc il suit la planche de la classe et la cadence réglée — un duel ralenti attend son impact plus longtemps, comme
 ## il faut. Une créature sans série n'attend RIEN : son coup porte tout de suite.
-func jouer_les_gestes(touche: bool, tombe: bool = false, critique: bool = false, distance: int = 1) -> void:
+func jouer_les_gestes(touche: bool, tombe: bool = false, critique: bool = false, distance: int = 1,
+		en_contre_attaque: bool = false) -> void:
+	# ⭐⭐⭐⭐⭐ QUI JOUE CE COUP-LÀ (24 déc. 2026, règle du mode stratégique) : `en_contre_attaque` est LA SEULE chose que
+	# la contre-attaque ajoute à un duel — les rôles sont INVERSÉS, donc c'est la vignette du défenseur qui frappe et
+	# celle de l'attaquant qui encaisse. ⚠️⚠️ TOUT LE RESTE DE LA FENÊTRE EN DÉCOULE (voir `_vignette_qui_frappe`) :
+	# l'écran n'a rien d'autre à transmettre, il connaît le verdict, il sait qui riposte, et il le dit ici.
+	_en_contre_attaque = en_contre_attaque
 	# ⭐⭐⭐ LA DISTANCE DU COUP EST CE QUI DEMANDE LE GESTE LANCÉ (22 déc. 2026, règle de l'auteur : « exactement dès
 	# qu'on est à plus d'une case »). ⚠️⚠️ ELLE EST EN CASES, et c'est l'écran qui la donne : lui seul sait où sont les
 	# deux corps (voir GameConstants.CASES_DU_CONTACT, qui dit pourquoi ce n'est PAS la portée de l'arme).
 	var a_distance := distance > GameConstants.CASES_DU_CONTACT
-	if vignette_attaquant != null:
+	if _vignette_qui_frappe() != null:
 		# ⭐⭐⭐ UN COUP RATÉ A SON PROPRE GESTE, DU CÔTÉ DE CELUI QUI FRAPPE (22 déc. 2026, retour de l'auteur : « je ne
 		# vois toujours pas d'esquive quand il devrait y en avoir une »).
 		#
@@ -454,13 +470,13 @@ func jouer_les_gestes(touche: bool, tombe: bool = false, critique: bool = false,
 		# faite à la main, par exemple) reçoit son attaque ordinaire — sans quoi elle serait retombée sur son repos, et
 		# un raté aurait fait s'asseoir le combattant.
 		var geste := _geste_de_l_attaquant(touche, critique, a_distance)
-		vignette_attaquant.jouer_le_geste(geste)
+		_vignette_qui_frappe().jouer_le_geste(geste)
 		# ⭐⭐ ET ON MESURE L'INSTANT TOUT DE SUITE, SUR LE GESTE QUI VIENT DE PARTIR (voir `_instant_du_coup`) : c'est
 		# la seule occasion de savoir QUEL clip on regarde, puisqu'après c'est le repos qui répondrait.
 		# ⚠️⚠️ ET LA PART SE DEMANDE AU GESTE, PAS AU VERDICT DU COUP (voir `PART_DE_L_IMPACT`) : un critique ne porte pas
 		# au même endroit de son geste (0,44 contre 0,37), et une planche qui n'a pas de geste critique en joue un autre —
 		# c'est la part de CELUI-LÀ qui vaut alors.
-		_instant_du_coup = vignette_attaquant.duree_du_geste_en_cours() * _part_de_l_impact(geste)
+		_instant_du_coup = _vignette_qui_frappe().duree_du_geste_en_cours() * _part_de_l_impact(geste)
 	_jouer_la_reaction_a_l_instant_du_coup(touche, tombe)
 
 
@@ -491,9 +507,34 @@ func attendre_l_instant_du_coup() -> void:
 func instant_de_l_impact() -> float:
 	if _instant_du_coup >= 0.0:
 		return _instant_du_coup
-	if vignette_attaquant == null:
+	if _vignette_qui_frappe() == null:
 		return 0.0
-	return vignette_attaquant.duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE
+	return _vignette_qui_frappe().duree_du_geste_en_cours() * GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE
+
+
+## ⭐⭐⭐ QUI FRAPPE, QUI ENCAISSE, QUI PERD DES PV, ET OÙ SE LIT SA BARRE (24 déc. 2026, mode stratégique).
+##
+## ⚠️⚠️ LES QUATRE QUESTIONS SE POSENT DANS LA MÊME PASSE, ET C'EST POUR ÇA QU'ELLES SONT ICI : une contre-attaque
+## inversant les rôles, la vignette qui geste n'est plus forcément celle de gauche, la réaction n'est plus forcément à
+## droite, et celui qui tombe n'est plus `_defenseur`. Quatre lectures éparpillées auraient fini par en oublier une —
+## exactement le genre d'oubli qui fait qu'une contre-attaque fait bouger la barre de vie du mauvais côté.
+func _vignette_qui_frappe() -> CarteDeCombat:
+	return vignette_defenseur if _en_contre_attaque else vignette_attaquant
+
+
+## La vignette de celui qui reçoit le coup — l'autre, forcément (voir `_vignette_qui_frappe`).
+func _vignette_qui_encaisse() -> CarteDeCombat:
+	return vignette_attaquant if _en_contre_attaque else vignette_defenseur
+
+
+## La fiche de celui qui perd des PV dans cette passe (voir `_montrer_les_reserves_a_jour`).
+func _fiche_qui_encaisse() -> FicheEntite:
+	return _attaquant if _en_contre_attaque else _defenseur
+
+
+## La colonne d'infocards de celui qui encaisse — c'est là qu'est sa barre de vie.
+func _lignes_qui_encaissent() -> VBoxContainer:
+	return lignes_attaquant if _en_contre_attaque else lignes_defenseur
 
 
 ## ⭐⭐⭐ L'ATTENTE DE L'INSTANT, PUIS LA SUITE DU COUP (voir `jouer_les_gestes`).
@@ -523,22 +564,25 @@ func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool) -> void:
 ## ⚠️ ELLE NE CHOISIT RIEN : chaque geste est demandé à la règle (`jouer_le_geste` → `AnimationsDeCreature`), qui sait
 ## ce que la planche possède et ce qui remplace quoi — un défenseur sans clip de mort ne tombe pas, il encaisse.
 func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false) -> void:
-	if vignette_defenseur != null:
+	# ⚠️ « LE DÉFENSEUR » VEUT DIRE CELUI QUI ENCAISSE (voir `_vignette_qui_encaisse`) : au coup ordinaire c'est la
+	# vignette de droite, en contre-attaque c'est celle de gauche — ce nom est celui du RÔLE, pas celui d'un côté.
+	var encaisse := _vignette_qui_encaisse()
+	if encaisse != null:
 		if tombe:
 			# ⭐⭐⭐ ET IL TOMBE AU RALENTI (22 déc. 2026, demande de l'auteur : « sur un die, ralentir animation + flash »).
 			# ⚠️⚠️ LE RALENTI SE POSE AVANT LE GESTE, ET C'EST TOUT L'INTÉRÊT : il doit valoir sur le clip que la règle va
 			# choisir (`die`, ou rien si la planche ne sait pas mourir) — posé après, il ne s'appliquerait qu'au suivant.
 			# ⚠️ ET IL S'AJOUTE À LA CADENCE DU DUEL, il ne la remplace pas : un mort tombe plus lentement qu'un coup normal.
-			vignette_defenseur.regler_la_vitesse_de_l_image(
+			encaisse.regler_la_vitesse_de_l_image(
 				GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL * RALENTI_DE_LA_MORT
 			)
-			vignette_defenseur.jouer_le_geste(&"die")
+			encaisse.jouer_le_geste(&"die")
 			_flasher()
 		elif touche:
-			vignette_defenseur.jouer_le_geste(&"hurt")
+			encaisse.jouer_le_geste(&"hurt")
 			_flasher()
 		else:
-			vignette_defenseur.jouer_le_geste(&"dodge")
+			encaisse.jouer_le_geste(&"dodge")
 	_ecrire_le_verdict()
 	_montrer_les_reserves_a_jour()
 	le_coup_touche.emit()
@@ -552,15 +596,19 @@ func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false) -> void:
 ## depuis longtemps — c'est l'AFFICHAGE qui attendait le bon moment —, et le texte se demande à la règle (`texte_des_pv`,
 ## qui sait aussi écrire les PV empruntés).
 func _montrer_les_reserves_a_jour() -> void:
-	if _defenseur == null or lignes_defenseur == null:
+	# ⚠️ LE CÔTÉ N'EST PLUS ÉCRIT ICI : en contre-attaque c'est l'AUTRE qui perd des PV, et c'est `_fiche_qui_encaisse`
+	# qui le dit — la barre et la fiche vont donc toujours ensemble, quel que soit le sens du coup.
+	var encaisse := _fiche_qui_encaisse()
+	var lignes := _lignes_qui_encaissent()
+	if encaisse == null or lignes == null:
 		return
-	var barre := lignes_defenseur.find_child("ReservePV", true, false) as TextureProgressBar
+	var barre := lignes.find_child("ReservePV", true, false) as TextureProgressBar
 	if barre == null:
 		return
-	barre.value = _defenseur.pv_actuels
+	barre.value = encaisse.pv_actuels
 	var valeur := barre.get_node_or_null("Valeur") as Label
 	if valeur != null:
-		valeur.text = CarteDeCombat.texte_des_pv(_defenseur)
+		valeur.text = CarteDeCombat.texte_des_pv(encaisse)
 
 
 ## ⭐⭐⭐ LE GESTE DE L'ATTAQUANT POUR CE COUP (voir `jouer_les_gestes`) : sa CRITIQUE, son attaque, ou SON COUP RATÉ quand
@@ -597,8 +645,9 @@ func _geste_de_l_attaquant(touche: bool, critique: bool = false, a_distance: boo
 	# ⚠️ LE DERNIER CANDIDAT EST TOUJOURS LE GESTE DE L'ARME (lancé ou non) : c'est lui qui reste quand tout le reste
 	# manque, et il existe sur toute planche qui sait frapper.
 	candidats.append(StringName("attack" + suffixe))
+	var qui := _vignette_qui_frappe()
 	for candidat in candidats:
-		if vignette_attaquant != null and vignette_attaquant.sait_jouer(candidat):
+		if qui != null and qui.sait_jouer(candidat):
 			return candidat
 	return &"attack"
 
@@ -610,8 +659,9 @@ func _geste_de_l_attaquant(touche: bool, critique: bool = false, a_distance: boo
 ## porte pas, rien ne change — le repli garde exactement le comportement d'avant.
 ## ⚠️ ELLE SE DEMANDE AU GESTE, jamais au verdict : c'est le clip joué qui décide quand il touche (voir la table).
 func _part_de_l_impact(geste: StringName) -> float:
-	if vignette_attaquant != null:
-		var mesuree := AnimationsDeCreature.part_du_coup_mesuree(vignette_attaquant.serie_en_cours(), geste)
+	var qui := _vignette_qui_frappe()
+	if qui != null:
+		var mesuree := AnimationsDeCreature.part_du_coup_mesuree(qui.serie_en_cours(), geste)
 		if mesuree > 0.0:
 			return mesuree
 	return float(PART_DE_L_IMPACT.get(geste, GameConstants.INSTANT_DU_COUP_DANS_L_ATTAQUE))

@@ -438,19 +438,35 @@ func nom_du_systeme() -> String:
 ## (`range_squares_min` de l'arme tenue, ou d'une attaque de base), et **1** quand rien ne dit rien — « 0 » étant
 ## « je ne dis rien » (la convention du projet), une arme muette frappe au contact.
 ##
-## ⚠️ C'EST LA RÉCIPROQUE DE LA PORTÉE MAXIMALE, dont la lecture vit dans l'écran du plateau (`_portee_de`) :
+## ⚠️ C'EST LA RÉCIPROQUE DE LA PORTÉE MAXIMALE (`portee_maximale_de`, dont la lecture vit dans l'écran du plateau) :
 ## ici on ne lit QUE le minimum, et l'intervalle des deux se vérifie en un seul appel (`peut_frapper_a_distance`).
+##
+## ⭐⭐⭐ ELLE PREND LA PLUS PETITE DES OPTIONS, ET C'EST TOUT L'INTÉRÊT (24 déc. 2026, en câblant la visée) : la question
+## posée est « à quelle distance la PLUS COURTE cette créature peut-elle encore frapper ? ». Une seule option qui
+## descend au contact — ou qui ne dit rien du tout (0 = muet, la convention du projet) — répond donc 1, et une créature
+## qui porte un arc ET des griffes frappe au contact avec ses griffes. ⚠️⚠️ C'EST L'INVERSE DU MAXIMUM, qui prend la plus
+## GRANDE : là-haut on cherche ce qu'elle sait faire de mieux, ici ce dont elle reste capable de plus court, et les deux
+## se lisent sur la même liste d'options.
 static func portee_minimale_de(creature: FicheEntite) -> int:
 	if creature == null:
 		return 1
 	var minimum := 0
 	var arme := creature.get_arme_equipee()
 	if arme != null:
-		minimum = maxi(minimum, arme.range_squares_min)
+		minimum = _le_plus_petit(minimum, arme.range_squares_min)
 	for attaque in creature.get_attaques_de_base():
 		if attaque != null:
-			minimum = maxi(minimum, attaque.range_squares_min)
+			minimum = _le_plus_petit(minimum, attaque.range_squares_min)
 	return maxi(1, minimum)
+
+
+## Le plus petit des deux minima, en gardant la convention du projet : une donnée MUETTE (0) vaut le contact (1), et un
+## minimum encore inconnu (0) se laisse remplacer par le premier lu. Voir `portee_minimale_de`, seule à s'en servir.
+static func _le_plus_petit(minimum: int, lu: int) -> int:
+	var candidat := maxi(1, lu)
+	if minimum <= 0:
+		return candidat
+	return mini(minimum, candidat)
 
 
 ## La plus GRANDE distance à laquelle cette créature peut frapper : son arme — `range_squares` EN CASES, sinon sa
@@ -474,8 +490,9 @@ static func portee_maximale_de(creature: FicheEntite) -> int:
 ##
 ## ⚠️ La distance se mesure entre les CORPS (`PlateauTactique.distance_des_corps`, comme partout sur le plateau) —
 ## ce n'est pas à cette fonction de la calculer, c'est à l'appelant, qui seul connaît les cases.
-## ⭐ Le minimum vient de la DONNÉE de l'arme (`range_squares_min`, 0 = muet = contact permis) : un arc ne frappe
-## donc pas au corps à corps, sans qu'aucune règle du d20 ou du mode tactique n'ait à le savoir.
+## ⭐ Le minimum vient de la DONNÉE (`range_squares_min` de l'arme ou de la capacité, 0 = muet = contact permis) : un
+## arc ne frappe donc pas au corps à corps, sans qu'aucune règle du d20 ou du mode tactique n'ait à le savoir. ⚠️ Et il
+## se lit sur LES OPTIONS de la créature (`portee_minimale_de`) : qui garde de quoi frapper de court garde le contact.
 static func peut_frapper_a_distance(creature: FicheEntite, distance: int) -> bool:
 	return distance >= portee_minimale_de(creature) and distance <= portee_maximale_de(creature)
 

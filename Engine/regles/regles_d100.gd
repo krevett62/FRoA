@@ -73,10 +73,22 @@ const STAT_AGILITE: String = "agilite"
 ## par défaut (voir `ParametresD100.seuil_touche`). Le changer est une décision d'équilibrage, pas une
 ## correction — d'où cette constante, à portée de main.
 ##
-## ⚠️⚠️ ET LA PAIRE DES DÉGÂTS NE BOUGE PAS : `stat_degats` et `stat_defense_degats` gardent « attaque » et
-## « defense ». C'est la TOUCHE qui change, pas les dégâts.
+## ⚠️⚠️ ET LA PAIRE DES DÉGÂTS NE DOIT PAS BOUGER — MAIS IL FAUT L'ÉCRIRE, ELLE A BOUGÉ QUAND MÊME (24 déc. 2026,
+## retour de l'auteur en pleine partie : « les dégâts sont complètement faussés, ils utilisent attaque vs agilité »).
+##
+## ⭐⭐⭐ LA CAUSE, ET ELLE SE LIT EN UNE LIGNE : `stat_defense_degats` VIDE NE VEUT PAS DIRE « defense », IL VEUT DIRE
+## « la même que la TOUCHE » (voir ReglesD100.valeurs_degats et ApercuDuCoup, qui appliquent tous deux la règle du
+## vide). En réglant la touche sur agilité en laissant ce champ par défaut, les dégâts d'une attaque de base se sont
+## donc mis à comparer attaque contre AGILITÉ au lieu de contre constitution — et c'était un VRAI changement de règle,
+## pas un défaut d'affichage : le journal disait la vérité de ce que la règle calculait.
+##
+## ⚠️⚠️ LES DEUX PAIRES S'ÉCRIVENT DONC EXPLICITEMENT, touche comprise : personne n'a plus à savoir laquelle suit
+## l'autre. Toute la paire de touche tient dans les deux constantes du haut, toute la paire des dégâts dans les deux
+## du bas — quatre noms, et c'est tout.
 const ATTAQUE_DE_BASE_STAT_ATTAQUE: String = "dexterite"
 const ATTAQUE_DE_BASE_STAT_DEFENSE: String = "agilite"
+const ATTAQUE_DE_BASE_STAT_DEGATS: String = "attaque"
+const ATTAQUE_DE_BASE_STAT_DEFENSE_DEGATS: String = "defense"
 const ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE: String = "30"
 
 ## Formule de dégâts utilisée (DAMAGE_CALCULATION valait 1 dans le VBA)
@@ -189,8 +201,15 @@ func parametres_de(capacite: FicheCapacite) -> ParametresD100:
 ## le premier qui écrirait dedans.
 static func parametres_de_l_attaque_de_base() -> ParametresD100:
 	var params := ParametresD100.new()
+	# ⚠️⚠️ LA PAIRE DE TOUCHE.
 	params.stat_attaque = ATTAQUE_DE_BASE_STAT_ATTAQUE
 	params.stat_defense = ATTAQUE_DE_BASE_STAT_DEFENSE
+	# ⚠️⚠️⚠️ ET LA PAIRE DES DÉGÂTS, ÉCRITE ELLE AUSSI, JAMAIS LAISSÉE AU DÉFAUT : un `stat_defense_degats` VIDE ne
+	# vaut pas « defense », il vaut « la même que la TOUCHE » (voir la règle du vide dans ReglesD100.valeurs_degats).
+	# C'est exactement l'erreur du 24 déc. 2026 : la laisser par défaut faisait calculer les dégâts d'une attaque de
+	# base — donc de TOUS LES PERSONNAGES — attaque contre agilité, au lieu d'attaque contre constitution.
+	params.stat_degats = ATTAQUE_DE_BASE_STAT_DEGATS
+	params.stat_defense_degats = ATTAQUE_DE_BASE_STAT_DEFENSE_DEGATS
 	params.seuil_touche = ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE
 	return params
 

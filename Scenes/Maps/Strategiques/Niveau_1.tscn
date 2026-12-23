@@ -1241,41 +1241,43 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAAAAAABAAAAAAABAAAAAAACAAAAAAABAAA
 tile_set = SubResource("TileSet_pe2uw")
 
 [node name="Equipe" type="Node2D" parent="." unique_id=579166743]
+position = Vector2(113, 197)
 script = ExtResource("3_equipe")
 
 [node name="Zone de déploiement" type="Node2D" parent="Equipe" unique_id=687159810]
-position = Vector2(119, 291)
+position = Vector2(13, 14)
 script = ExtResource("4_zone")
 
 [node name="Unite1" type="Node2D" parent="Equipe" unique_id=1058154255]
-position = Vector2(168, 313)
+position = Vector2(62, 36)
 script = ExtResource("5_unite")
 
 [node name="Unite2" type="Node2D" parent="Equipe" unique_id=100812562]
-position = Vector2(183, 329)
+position = Vector2(77, 52)
 script = ExtResource("5_unite")
 
 [node name="Unite3" type="Node2D" parent="Equipe" unique_id=1362497497]
-position = Vector2(152, 328)
+position = Vector2(46, 51)
 script = ExtResource("5_unite")
 
 [node name="Ennemis" type="Node2D" parent="." unique_id=1218686494]
+position = Vector2(33, 40)
 
 [node name="ZoneDeDeploiement" type="Node2D" parent="Ennemis" unique_id=253898519]
-position = Vector2(45, 53)
+position = Vector2(14, 10)
 script = ExtResource("4_zone")
 taille_en_cases = Vector2i(12, 8)
 couleur = Color(0.8433136, 0.43886182, 0, 0.34901962)
 metadata/_custom_type_script = "uid://bekd0yqiqsrxd"
 
 [node name="Warrior1" parent="Ennemis" unique_id=1302125483 instance=ExtResource("2_guerrier")]
-position = Vector2(105, 107)
+position = Vector2(74, 64)
 palette = 1
 
 [node name="Warrior2" parent="Ennemis" unique_id=755112846 instance=ExtResource("2_guerrier")]
-position = Vector2(159, 138)
+position = Vector2(128, 95)
 palette = 1
 
 [node name="Warrior3" parent="Ennemis" unique_id=2116427807 instance=ExtResource("2_guerrier")]
-position = Vector2(203, 105)
+position = Vector2(172, 62)
 palette = 1

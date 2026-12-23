@@ -1026,10 +1026,25 @@ func test_l_attaque_de_base_suit_les_constantes_du_haut_du_fichier() -> void:
 	_egal(sans_capacite.stat_attaque, ReglesD100.ATTAQUE_DE_BASE_STAT_ATTAQUE, "La statistique d'attaque de l'attaque de base")
 	_egal(sans_capacite.stat_defense, ReglesD100.ATTAQUE_DE_BASE_STAT_DEFENSE, "Sa statistique de défense")
 	_egal(sans_capacite.seuil_touche, ReglesD100.ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE, "Son seuil de touche")
-	# ⚠️ La TOUCHE change, les DÉGÂTS non : att/def restent la paire des dégâts.
-	var defauts := ParametresD100.new()
-	_egal(sans_capacite.stat_degats, defauts.stat_degats, "La statistique de dégâts ne bouge pas")
-	_egal(sans_capacite.stat_defense_degats, defauts.stat_defense_degats, "…ni celle qui défend les dégâts")
+	# ⭐⭐⭐⭐ ET VOICI LE PIÈGE DU 24 DÉC. 2026, CELUI QUE CET ESSAI A LAISSÉ PASSER — retour de l'auteur en pleine
+	# partie : « les dégâts sont complètement faussés, ils utilisent attaque vs agilité ».
+	#
+	# ⚠️⚠️ UN `stat_defense_degats` VIDE NE VAUT PAS « defense », IL VAUT « LA MÊME QUE LA TOUCHE » (voir la règle du
+	# vide, appliquée par ReglesD100.valeurs_degats et ApercuDuCoup). Cet essai comparait donc la valeur à CELLE DES
+	# DÉFAUTS — c'est-à-dire au vide — et certifiait ainsi précisément ce qui cassait : les dégâts de TOUS LES
+	# PERSONNAGES se sont mis à se calculer contre l'agilité sans qu'un seul essai rougisse.
+	#
+	# ⭐⭐ CE QUI SE VÉRIFIE ICI N'EST DONC PAS UNE VALEUR MAIS LE MÉCANISME : la paire des dégâts d'une attaque de base
+	# ne doit pas dépendre de sa paire de touche. Un essai qui lit une constante reste juste si l'auteur la déplace ;
+	# un essai qui compare à un défaut ne dit rien du tout.
+	var suit_la_touche := sans_capacite.stat_defense_degats.strip_edges().is_empty() \
+		or sans_capacite.stat_defense_degats == sans_capacite.stat_defense
+	_verifier(not suit_la_touche, "La défense des DÉGÂTS ne suit pas la défense de la TOUCHE")
+	_egal(sans_capacite.stat_degats, ReglesD100.ATTAQUE_DE_BASE_STAT_DEGATS, "La statistique de dégâts du repli")
+	_egal(
+		sans_capacite.stat_defense_degats, ReglesD100.ATTAQUE_DE_BASE_STAT_DEFENSE_DEGATS,
+		"…et celle qui défend les dégâts"
+	)
 
 	# Une capacité garde SES colonnes : le repli ne les écrase pas.
 	var capacite := _creer_capacite("100", "200")

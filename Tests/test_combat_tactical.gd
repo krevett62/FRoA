@@ -582,6 +582,88 @@ func test_le_conseil_du_tour_ne_promet_pas_ce_qui_est_impossible() -> void:
 	_fin("Le conseil du tour ne promet pas ce qui est impossible")
 
 
+## ==============================================================================
+## 4 quater. LA CONTRE-ATTAQUE DU MODE STRATÉGIQUE (24 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA RIPOSTE D'ARME ÉPROUVÉE SUR LE PLATEAU : une attaque portée par une donnée qui l'annonce (le drapeau
+## `riposte_active`, voir FicheItem) fait écrire UNE LIGNE DE PLUS au journal — celle de la réponse, rôles inversés,
+## sous celle du coup reçu et dans la même passe (le joueur ne clique qu'à la fin de l'échange).
+##
+## ⚠️⚠️ ELLE NE PARIE SUR AUCUN DÉ, et c'est la règle de cette suite (voir `test_on_ne_frappe_qu_une_fois_par_tour`) :
+## le second coup peut porter comme rater, donc une assertion sur les points de vie serait verte une fois sur deux pour
+## la mauvaise raison. La mesure est le NOMBRE DE LIGNES ÉCRITES : il ne dépend ni du jet, ni des dégâts, ni du texte —
+## une riposte qui se déclenche écrit sa ligne, qu'elle touche ou non.
+##
+## ⭐⭐ ET L'AUTRE MOITIÉ DE L'ESSAI COMPTE AUTANT : la MÊME situation, drapeau éteint, n'écrit qu'une ligne. C'est la
+## comparaison des deux qui dit que c'est bien le drapeau qui ouvre la riposte, et non l'attaque ordinaire.
+##
+## ⚠️ C'EST UN MONSTRE QUI FRAPPE, ET PAS UN HÉROS : un coup des siens attend le clic du joueur (voir `_frapper`),
+## qu'un essai n'a personne pour donner. Un coup d'adversaire se déroule entièrement, riposte comprise — c'est donc
+## bien la même règle qui est éprouvée ici, sur le seul chemin qu'un essai peut parcourir jusqu'au bout.
+func test_une_arme_qui_ouvre_une_riposte_ecrit_une_ligne_de_plus() -> void:
+	var titre := "Une arme qui ouvre une riposte écrit une ligne de plus, rôles inversés"
+	_debut(titre)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran.groupes[0].membres[0]
+
+	var voisine := _case_libre_voisine(ecran, heros)
+	_verifier(voisine != Vector2i(-1, -1), "Il y a une case libre à côté du héros")
+	if voisine == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(titre)
+		return
+	ecran._deplacer(monstre, voisine)
+	ecran._on_mouvement_termine()
+
+	# ⭐ L'ARME DE L'ESSAI EST MONTÉE À LA MAIN : aucun fichier de l'auteur n'est ouvert, et le drapeau est la SEULE
+	# chose qui distingue les deux moitiés de cet essai. ⚠️ SANS `emplacement`, `equiper_item` la REFUSE (« Cet objet ne
+	# peut pas être équipé. ») : la main droite la rend équipable, comme n'importe quelle arme du jeu.
+	var arme := FicheItem.new()
+	arme.nom = "Arme de l'essai"
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	var equipee: Dictionary = monstre.equiper_item(arme, GameConstants.SlotType.MAIN_D)
+	_verifier(
+		bool(equipee.get("succes", false)),
+		"L'arme de l'essai s'équipe (sinon l'essai ne dit rien) : %s" % str(equipee.get("message", ""))
+	)
+	_egal(monstre.get_arme_equipee(), arme, "…et c'est bien elle que la créature tient")
+
+	# ⚠️⚠️ LE HÉROS REÇOIT UN RÉSERVOIR LARGE POUR TOUT L'ESSAI : c'est LUI qui doit riposter, et un premier coup qui le
+	# tuerait éteindrait la règle qu'on vient mesurer (un mort ne riposte pas) — l'essai tomberait alors pour un jet
+	# malheureux, c'est-à-dire pour une donnée. On écarte la question au lieu de l'espérer.
+	heros.pv_max = 500
+	heros.pv_actuels = 500
+
+	# Drapeau ÉTEINT : le monstre frappe, et personne ne lui répond.
+	ecran.label_journal.text = ""
+	await ecran._frapper(monstre, heros)
+	_verifier(
+		not _le_journal_donne_la_parole_a(ecran, heros, monstre),
+		"Sans le drapeau, personne ne riposte : aucune ligne ne fait parler le héros (journal : <<%s>>)"
+		% ecran.label_journal.text
+	)
+
+	# Drapeau ALLUMÉ : le défenseur riposte, et sa ligne s'ajoute SOUS la première.
+	arme.riposte_active = true
+	# ⚠️ ON REMET LES DEUX DEBOUT AVANT LE SECOND ESSAI, réservoir compris (voir plus haut) : c'est la SEULE chose qui
+	# change entre les deux moitiés de cet essai — plus le drapeau, bien sûr, et c'est lui qu'on mesure.
+	heros.pv_actuels = heros.pv_max
+	monstre.pv_actuels = monstre.pv_max
+	ecran.label_journal.text = ""
+	await ecran._frapper(monstre, heros)
+	_verifier(
+		_le_journal_donne_la_parole_a(ecran, heros, monstre),
+		"Avec le drapeau, le héros riposte : une ligne le nomme AVANT le monstre, rôles inversés (journal : <<%s>>)"
+		% ecran.label_journal.text
+	)
+
+	ecran.queue_free()
+	_fin(titre)
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom
@@ -598,6 +680,25 @@ func _un_monstre(nom: String) -> FicheEntite:
 	monstre.pv_actuels = 12
 	monstre.portee = 1
 	return monstre
+
+
+## LE JOURNAL DONNE-T-IL LA PAROLE À CETTE CRÉATURE — une ligne où SON nom vient AVANT celui de l'autre ? C'EST LA
+## MESURE DE LA CONTRE-ATTAQUE, et la plus sûre qui soit (24 déc. 2026).
+##
+## ⚠️⚠️ LA LIGNE PARTAGÉE NOMME TOUJOURS L'ATTAQUANT EN PREMIER (`JournalDeCombat.ligne_attaque`), et la riposte l'écrit
+## RÔLES INVERSÉS : voir le héros nommé avant le monstre ne peut donc vouloir dire qu'une chose — c'est LUI qui a
+## frappé, à un moment de l'échange.
+##
+## ⚠️ ET CE N'EST PAS UN DÉTAIL DE MÉTHODE : COMPTER LES LIGNES MARCHERAIT PRESQUE TOUJOURS, mais un mort, un état
+## infligé ou un critique en écrivent une de plus — un essai sain rougirait alors pour un jet malheureux, c'est-à-dire
+## pour une donnée, jamais pour la règle éprouvée. C'est la leçon déjà écrite dans `test_on_ne_frappe_qu_une_fois_par_tour`.
+func _le_journal_donne_la_parole_a(ecran: Variant, qui: FicheEntite, autre: FicheEntite) -> bool:
+	for ligne in (ecran.label_journal.text as String).split("\n"):
+		var sienne := ligne.find(qui.nom)
+		var celle_de_l_autre := ligne.find(autre.nom)
+		if sienne >= 0 and (celle_de_l_autre < 0 or sienne < celle_de_l_autre):
+			return true
+	return false
 
 
 ## ⭐ ON FORCE LE TOUR D'UN HÉROS : l'initiative est un vrai jet, donc le test ne parie pas sur un ordre — il
