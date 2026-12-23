@@ -4,12 +4,14 @@
 [ext_resource type="Resource" uid="uid://c05b1g4h5o2il" path="res://Resources/Items/SRPG_FE/iron_spear.tres" id="2_lsot5"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_qj0g0"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_plk0c"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="5_263rt"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_lance.tres" id="6_gtlance"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_epee.tres" id="7_gtepee"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hache.tres" id="8_gthache"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hachette.tres" id="9_gthachette"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique.tres" id="10_gtmap"]
-[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="5_263rt"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique_epee.tres" id="11_gtepeemap"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique_hache.tres" id="12_gthachemap"]
 
 [resource]
 script = ExtResource("4_plk0c")
@@ -22,14 +24,20 @@ animations_par_categorie = {
 "lance": ExtResource("6_gtlance"),
 "épée": ExtResource("7_gtepee")
 }
+animations_tactiques_par_categorie = {
+"hache": ExtResource("12_gthachemap"),
+"hachette": ExtResource("12_gthachemap"),
+"lance": ExtResource("10_gtmap"),
+"épée": ExtResource("11_gtepeemap")
+}
 palette = 6
 classe = 83
 race = 22
-force = 8
+force = 7
 dexterite = 7
 constitution = 6
 intelligence = 5
-chance = 5
+chance = 4
 agilite = 7
 mental = 4
 statuts_immunises = PackedStringArray()

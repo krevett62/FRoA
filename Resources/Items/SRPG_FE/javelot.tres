@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FicheItem" format=3 uid="uid://bltut5xamuohi"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_27srm"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_xcq8m"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="3_nn6nh"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_64jrx"]
+
+[sub_resource type="Resource" id="EffetCapacite_toucher_fort"]
+script = ExtResource("3_nn6nh")
+cible_stat = 60
+formule = "5"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetCapacite_attaque_fort"]
+script = ExtResource("3_nn6nh")
+cible_stat = 25
+formule = "1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetConditionnel_fort"]
+script = ExtResource("2_xcq8m")
+categories = Array[String](["épée"])
+effets = Array[ExtResource("3_nn6nh")]([SubResource("EffetCapacite_toucher_fort"), SubResource("EffetCapacite_attaque_fort")])
+
+[sub_resource type="Resource" id="EffetCapacite_toucher_faible"]
+script = ExtResource("3_nn6nh")
+cible_stat = 60
+formule = "-5"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetCapacite_attaque_faible"]
+script = ExtResource("3_nn6nh")
+cible_stat = 25
+formule = "-1"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="EffetConditionnel_faible"]
+script = ExtResource("2_xcq8m")
+avantage = 1
+categories = Array[String](["hache", "hachette"])
+effets = Array[ExtResource("3_nn6nh")]([SubResource("EffetCapacite_toucher_faible"), SubResource("EffetCapacite_attaque_faible")])
+
+[resource]
+script = ExtResource("4_64jrx")
+id = "iron_spear"
+nom = "Lance de fer"
+emplacement = 3
+classes_autorisees = Array[int]([66, 76, 83, 84, 86, 87, 88, 67, 63])
+srpg_categorie = "lance"
+effets_conditionnels = Array[ExtResource("2_xcq8m")]([SubResource("EffetConditionnel_fort"), SubResource("EffetConditionnel_faible")])
+bonus_attaque = 2
+range_squares = 2
+riposte_active = true
+metadata/_custom_type_script = "uid://dohakb26uyrrx"

@@ -207,6 +207,15 @@ const CLASSES: Dictionary = {
 				# ses pieds, donc sous ses jambes les pixels gris sont ELLE, et la règle automatique s'y trompe. C'est
 				# aussi lui qui définit `ANCRAGE_DE_LA_CLASSE_DE_REFERENCE` — la ligne que toutes les autres visent.
 				"ligne_des_pieds": 8.0,
+				# ⭐⭐⭐⭐⭐ LA BANDE DE CARTE EST MONTÉE DANS L'ARME (24 déc. 2026, demande de l'auteur : « d'ailleurs le
+				# warrior aussi je pense dans maps il manque le dossier d'arme tout est à la racine »). Ses images ont été
+				# DÉPLACÉES, pas recopiées (`map/<action>/` → `map/hache/<action>/`, comme la lance du Chevalier l'avait
+				# été vers `battle/lance_chain`), et son `.tres` est réécrit SUR PLACE : il garde son uid, donc les fiches
+				# de `Boyd` et du monstre n'ont pas une ligne à changer. ⚠️ Le dossier s'appelle « hache », comme celui des
+				# images de combat : c'est la catégorie de l'objet, la seule chose que la règle compare.
+				"stand": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-stand.png",
+				"walk": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-walk.png",
+				"serie_map": "Warrior/Warrior_tactique.tres",
 			},
 			{
 				"categorie": "hachette",
@@ -226,9 +235,11 @@ const CLASSES: Dictionary = {
 				"ligne_des_pieds": 1.0,
 			},
 		],
-		"stand": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-stand.png",
-		"walk": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-walk.png",
-		"serie_map": "Warrior/Warrior_tactique.tres",
+		# ⚠️⚠️ LA BANDE DE CARTE N'EST PLUS ICI, ELLE EST MONTÉE DANS L'ARME « hache » CI-DESSUS (24 déc. 2026). ⭐ Et le
+		# Warrior n'a PAS de table tactique dans ses fiches, à la différence du Chevalier : le dépôt ne lui propose qu'UNE
+		# bande d'homme (`Warrior (M) Axe {IS}`, les autres sont des variantes de style ou de sexe), donc sa hachette
+		# porterait le même pion que sa hache. Une table qui dirait deux fois la même série ne dirait rien de plus que le
+		# repli : c'est `animations_tactiques` qui répond, et c'est la bonne.
 	},
 	# ⭐⭐⭐⭐⭐ LE CHEVALIER (22 déc. 2026, demande de l'auteur : « Pour une nouvelle classe, j'ai créé un tres ici :
 	# res://Resources/Classes/SRPG_FE/knight.tres … Tu peux commencer ici pour l'animation de la lance : …\[General-Base]
@@ -362,6 +373,13 @@ const CLASSES: Dictionary = {
 				"categorie": "epee",
 				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/1. Sword",
 				"serie_combat": "Cavalier/Cavalier_epee.tres",
+				# ⭐⭐⭐⭐⭐ SON PION, LE BRIN {Agro} DE L'ÉPÉE (24 déc. 2026, demande de l'auteur : « pour les autres armes
+				# tu peux prendre les versions {Agro} comme on a fait pour le knight »). ⚠️ Le dépôt en propose DEUX —
+				# `Cavalier (M) Sword {Agro}` et `Cavalier (M) Sword (closer to vanilla) {Agro,ToGY}` : c'est le premier
+				# qui entre, exactement comme pour son Chevalier (`Knight (U) Sword {Agro}`).
+				"stand": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Sword {Agro}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Sword {Agro}-walk.png",
+				"serie_map": "Cavalier/Cavalier_tactique_epee.tres",
 				# ⚠️ ZÉRO COMME LES CHEVALIERS, en attendant la valeur de l'œil de l'auteur : sous un cheval ce sont les
 				# SABOTS qui touchent le sol, et l'ombre qui les entoure est justement ce que la règle automatique prend
 				# pour le bas du dessin (voir `GameConstants.LIGNE_DES_PIEDS`).
@@ -371,24 +389,48 @@ const CLASSES: Dictionary = {
 				"categorie": "lance",
 				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/2. Lance",
 				"serie_combat": "Cavalier/Cavalier_lance.tres",
+				# ⭐⭐⭐⭐⭐ SON PION : `Cavalier (M) Lance {IS}`, le vanille d'Intelligent Systems — la même main que
+				# `Warrior (M) Axe {IS}` et `Knight (U) Lance {IS}`, et l'arme que porte le monstre (`iron_spear`). ⚠️ Ses
+				# images ont été DÉPLACÉES, pas recopiées (`map/<action>/` → `map/lance/<action>/`, 24 déc. 2026, « il faut
+				# harmoniser avec le knight ») : ce sont les MÊMES fichiers, et sa série se réécrit sur place en gardant
+				# son uid — les deux fiches qui la citent n'ont donc rien à changer.
+				"stand": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-walk.png",
+				"serie_map": "Cavalier/Cavalier_tactique.tres",
 				"ligne_des_pieds": 0.0,
 			},
 			{
 				"categorie": "hache",
 				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/3. Axe (Alt1)",
 				"serie_combat": "Cavalier/Cavalier_hache.tres",
+				# ⭐⭐⭐⭐⭐ SON PION : ⚠️⚠️ IL N'Y A **AUCUN {Agro} POUR LA HACHE** (vérifié le 24 déc. 2026 : les bandes
+				# d'homme du cavalier sont {SALVAGED}, {Siuloir}, {Leo_Link} et « Bird Axe {Dutch Introvert} »). C'est
+				# **{Siuloir}** qui est retenu, et c'est un choix QUI SE VOIT : à l'œil, c'est le seul dont le CAVALIER ET
+				# LE CHEVAL sont ceux du vanille — même armure bleue, même robe brune, même casque — là où {SALVAGED}
+				# redessine la monture et {Leo_Link} coiffe le cavalier d'un panache blanc. C'est le critère de l'auteur
+				# (« comme on a fait pour le knight » : un brin au plus près du vanille). ⚠️ Changer d'avis ne coûte qu'une
+				# ligne ici et un relancement : une série de carte ne porte ni mesure de coup ni ligne des pieds.
+				"stand": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Axe {Siuloir}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Axe {Siuloir}-walk.png",
+				"serie_map": "Cavalier/Cavalier_tactique_hache.tres",
 				"ligne_des_pieds": 0.0,
 			},
 			{
 				"categorie": "hachette",
 				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/4. Handaxe (Alt1)",
 				"serie_combat": "Cavalier/Cavalier_hachette.tres",
+				# ⚠️⚠️ AUCUNE BANDE DE CARTE À ELLE, ET CE N'EST PAS UN OUBLI : une hachette se dessine sur la MÊME monture
+				# qu'une hache — le dépôt ne propose aucun pion « hachette » pour un cavalier, et Fire Emblem n'en a jamais
+				# dessiné, parce que le pion du plateau ne montre pas l'arme de jet. La fiche du cavalier pointe donc
+				# « hachette » sur la série de la HACHE, et l'outil n'écrit aucun dossier `map/hachette/` (la table de la
+				# fiche, elle, les distingue — c'est là que ça se règle, pas dans des fichiers jumeaux).
 				"ligne_des_pieds": 0.0,
 			},
 		],
-		"stand": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-stand.png",
-		"walk": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-walk.png",
-		"serie_map": "Cavalier/Cavalier_tactique.tres",
+		# ⚠️⚠️ LES BANDES DE CARTE SONT MONTÉES DANS CHAQUE ARME, CI-DESSUS (24 déc. 2026, demande de l'auteur : « les
+		# animations de la map tu n'as pas créé de dossier avec le nom de l'arme correspondante il faut harmoniser avec le
+		# knight »). Le pion du cavalier change donc de dessin avec l'arme tenue, exactement comme celui du Chevalier, et
+		# les images vivent sous `Units/Cavalier/map/<arme>/<action>/`.
 	},
 }
 

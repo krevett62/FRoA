@@ -4,16 +4,18 @@
 [ext_resource type="Resource" uid="uid://c05b1g4h5o2il" path="res://Resources/Items/SRPG_FE/iron_spear.tres" id="8_40ud0"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="9_v24lk"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="10_wvglc"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_al4op"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_lance.tres" id="12_cavlance"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_epee.tres" id="13_cavepee"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hache.tres" id="14_cavhache"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hachette.tres" id="15_cavhachette"]
 [ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique.tres" id="16_cavmap"]
-[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_al4op"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique_epee.tres" id="17_cavepeemap"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique_hache.tres" id="18_cavhachemap"]
 
 [resource]
 script = ExtResource("10_wvglc")
-nom = "Cavalier"
+nom = "Arthur"
 animations = ExtResource("12_cavlance")
 animations_tactiques = ExtResource("16_cavmap")
 animations_par_categorie = {
@@ -22,14 +24,20 @@ animations_par_categorie = {
 "lance": ExtResource("12_cavlance"),
 "épée": ExtResource("13_cavepee")
 }
+animations_tactiques_par_categorie = {
+"hache": ExtResource("18_cavhachemap"),
+"hachette": ExtResource("18_cavhachemap"),
+"lance": ExtResource("16_cavmap"),
+"épée": ExtResource("17_cavepeemap")
+}
 classe = 83
 race = 22
-force = 7
-dexterite = 7
-constitution = 5
+force = 8
+dexterite = 8
+constitution = 6
 intelligence = 5
 chance = 5
-agilite = 7
+agilite = 8
 mental = 4
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
