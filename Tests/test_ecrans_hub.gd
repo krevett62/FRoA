@@ -182,6 +182,82 @@ func test_ecrans_branches() -> void:
 
 
 ## ==============================================================================
+## 2 bis. LE MARCHAND NE DÉBORDE PAS DE L'ÉCRAN, MÊME AVEC DES NOMS DE BOUTIQUES LONGS
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA RANGÉE DU SÉLECTEUR DE VITRINE SE REPLIE (demande de l'auteur, 25 déc. 2026 : « la fenêtre du
+## marchand n'est pas figée et déborde en dehors de l'écran tu peux regarder? »).
+##
+## MESURÉ, à quatre boutiques : quatre `Button` posés sur une seule ligne demandaient **1085 px** pour une
+## colonne de 608 px, et comme le `ScrollContainer` de la vitrine a son défilement horizontal DÉSACTIVÉ, ce
+## minimum remontait toute la chaîne — colonne de gauche 536 → 1121, **ligne des colonnes 2065 px** pour une
+## largeur de conception de 1920 ⇒ l'écran sortait de la fenêtre de 145 px, des deux côtés. Une
+## `HFlowContainer` replie au lieu d'élargir : sa largeur minimale est celle de son PLUS LARGE bouton (302 px
+## dans le même cas), et la ligne des colonnes retombe à 1284 px.
+##
+## ⚠️⚠️ LES NOMS DE BOUTIQUES VIENNENT DES DONNÉES : la scène ne peut donc pas compter sur leur longueur. Ce
+## contrôle-ci monte ses propres boutiques, longues exprès, et **ne recopie aucun nom du catalogue** — il
+## vérifie le MÉCANISME, comme il se doit.
+func test_les_colonnes_du_marche_tiennent_dans_l_ecran() -> void:
+	_debut("Les colonnes du marchand tiennent dans l'écran")
+	_isoler_sauvegardes()
+
+	# ⚠️ LE LIEU EST RENDU COMME ON L'A TROUVÉ : les essais partagent la même partie en mémoire, et le marché
+	# de l'essai suivant doit pouvoir choisir SA ville.
+	var ville_precedente := GameState.site_actuel
+	var ville := FicheSite.new()
+	ville.nom = "Cité d'essai"
+	var marchandise := FicheItem.new()
+	marchandise.nom = "Marchandise d'essai"
+	var boutiques: Array[FicheBoutique] = []
+	for suffixe in ["des marchands de passage", "de la guilde des forgerons", "des herbes et des onguents",
+			"de l'orfèvre et du prêteur"]:
+		var boutique := FicheBoutique.new()
+		# ⚠️ UN IDENTIFIANT À ELLE : c'est lui qui relie une définition à son état gardé (GameState.get_boutique),
+		# et quatre boutiques sans identifiant se partageraient le même rayon.
+		boutique.id = "boutique_d_essai_%d" % boutiques.size()
+		boutique.nom = "Bazar %s" % suffixe
+		boutique.stock_initial = [{"item": marchandise, "quantite": -1}]
+		boutiques.append(boutique)
+	ville.boutiques = boutiques
+	GameState.site_actuel = ville
+
+	var marche := (load(GameConstants.MARKET_HUB) as PackedScene).instantiate()
+	add_child(marche)
+
+	# ⚠️⚠️ ON VÉRIFIE D'ABORD QU'IL Y A DE QUOI REGARDER, et pas seulement que ça tient : la mesure qui suit
+	# passerait à vide sur une ligne sans sélecteur (une seule boutique n'en crée aucun) — c'est l'erreur que
+	# le test de la taverne raconte, et elle se répète si facilement qu'elle mérite d'être redite ici.
+	var rangee := marche.find_child("Boutiques", true, false) as Control
+	_verifier(rangee != null, "Le sélecteur de boutiques est là")
+	if rangee != null:
+		_egal(rangee.get_child_count(), 4, "…avec ses quatre boutiques")
+
+	# ⭐⭐⭐ ET LA LIGNE DES COLONNES ENTIÈRE, lue dans le PROJET et jamais recopiée (voir le test de la taverne).
+	# ⚠️⚠️ C'EST ELLE, LA MESURE QUI COMPTE, ET ELLE SEULE : comparer la rangée à sa colonne ne voudrait rien
+	# dire — la colonne n'a pas encore été mise en page (aucune image n'est passée) et son
+	# `custom_minimum_size` (340 px) n'est pas sa largeur réelle (608 px, répartie par cette ligne même).
+	# C'est la ligne qui a attrapé le défaut : 2065 px mesurés avant le correctif, pour 1920 de conception.
+	var largeur_conception := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1920))
+	var ligne_des_colonnes := marche.find_child("Corps", true, false) as Control
+	_verifier(ligne_des_colonnes != null, "Le marchand a sa ligne de colonnes")
+	if ligne_des_colonnes != null:
+		var minimum_ecran: float = ligne_des_colonnes.get_combined_minimum_size().x
+		_verifier(
+			minimum_ecran <= largeur_conception,
+			"Les colonnes du marchand tiennent dans l'écran (%d px de minimum pour %d px de large)" % [
+				roundi(minimum_ecran), roundi(largeur_conception)
+			]
+		)
+
+	remove_child(marche)
+	marche.free()
+	GameState.site_actuel = ville_precedente
+	_rendre_les_sauvegardes()
+	_fin("Les colonnes du marchand tiennent dans l'écran")
+
+
+## ==============================================================================
 ## 3. L'AUBERGE OUVRE LA FICHE D'UN MEMBRE
 ## ==============================================================================
 

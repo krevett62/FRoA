@@ -96,13 +96,28 @@ func _texte_de_l_or() -> String:
 
 ## ⭐ LE CHOIX DE LA BOUTIQUE, quand le lieu en a plusieurs (un forgeron, un apothicaire). Avec une
 ## seule, il n'y a rien à choisir : son nom dans le titre suffit.
+##
+## ⚠️⚠️⚠️ LA RANGÉE SE REPLIE, ELLE S'ALIGNE (25 déc. 2026, retour de l'auteur : « la fenêtre du marchand
+## n'est pas figée et déborde en dehors de l'écran »). Une `HBoxContainer` pose ses boutons SUR UNE SEULE
+## LIGNE : sa largeur minimale est la SOMME des leurs. Mesuré à Cendregarde, quatre boutiques :
+## « Marché de Cendregarde », « L'Épicerie de Cendregarde », « L'Apothicaire », « Le Bazar de
+## Cendregarde » ⇒ **1085 px demandés** pour une colonne de 608. Et comme `ScrollBoutique` a son
+## défilement horizontal DÉSACTIVÉ, ce minimum remonte toute la chaîne (`ColBoutique` 536 → 1121,
+## la ligne des colonnes **2065 px** pour une largeur de conception de 1920) : l'écran débordait de
+## **145 px** et sortait de la fenêtre, à gauche comme à droite.
+##
+## ⭐⭐⭐⭐ UNE `HFlowContainer` REPLIE AU LIEU D'ÉLARGIR : sa largeur minimale est celle de son PLUS LARGE
+## bouton, pas de leur somme. Les boutons passent donc à la ligne quand la colonne est étroite (deux par
+## ligne ici) et l'écran tient dans la largeur de conception, quelle que soit la longueur des noms de
+## boutiques — ce que la scène ne peut pas garantir, les noms venant des données.
 func _rafraichir_selecteur() -> void:
 	var choix := _get_boutiques()
 	if choix.size() < 2:
 		return
-	var rangee := HBoxContainer.new()
+	var rangee := HFlowContainer.new()
 	rangee.name = "Boutiques"
-	rangee.add_theme_constant_override("separation", 6)
+	rangee.add_theme_constant_override("h_separation", 6)
+	rangee.add_theme_constant_override("v_separation", 6)
 	for index in range(choix.size()):
 		var btn := Button.new()
 		btn.name = "Boutique_%d" % index
