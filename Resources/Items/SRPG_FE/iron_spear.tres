@@ -37,7 +37,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="EffetConditionnel_faible"]
 script = ExtResource("3_cond")
 avantage = 1
-categories = Array[String](["hache"])
+categories = Array[String](["hache", "hachette"])
 effets = Array[ExtResource("4_effet")]([SubResource("EffetCapacite_toucher_faible"), SubResource("EffetCapacite_attaque_faible")])
 
 [resource]

@@ -178,10 +178,56 @@ const FENETRE_MAP_MAX := Rect2i(0, 0, 32, 32)
 ## profil se ressemblent donc, et c'est ce que l'auteur veut par défaut.
 const CLASSES: Dictionary = {
 	"Warrior": {
-		"combat": "Infantry - (Axe) Fighters and Warriors/[Warrior-Base] Vanilla +Magic [M]/3. Axe",
+		# ⭐⭐⭐⭐⭐ LA HACHE, ENFIN RANGÉE COMME LES AUTRES ARMES (24 déc. 2026, décision de l'auteur : « ce qu'on avait
+		# fait au départ pour le guerrier n'est pas "propre" on n'a pas créé de dossier nommé selon l'arme (hache) on a
+		# mis les dossiers directs dans battle il faut corriger »). Elle passe donc à `battle/hache/<action>/`, comme
+		# l'épée et la hache du chevalier.
+		# ⚠️⚠️ ET ELLE GARDE SES GESTES DE LANCER (correction de l'auteur, 24 déc. 2026, après avoir vu la mesure :
+		# « s'il y a un clip de lancer pour la hache alors tu peux l'intégrer aussi pour le warrior je n'étais pas sûr
+		# qu'il y en avait un »). Sa planche les porte bel et bien — mode 5 « Ranged Animation », 12 images, et mode 6,
+		# 20 images, MESURÉ — et ils entrent donc dans la série sous `attack_ranged` et `attack_critical_ranged`, comme
+		# pour la hache du chevalier. ⭐ Les DEUX classes ont maintenant la même hache, ce qui était le but.
+		# ⭐ SA SÉRIE RESTE `Warrior.tres` : réécrite sur place, elle garde son UID (donc les fiches qui la citent n'ont
+		# rien à changer) et gagne les parts du coup mesurées par la planche — 0,368 au contact, 0,439 en critique, 0,529
+		# et 0,758 lancées — qu'elle n'avait pas (sa métadonnée était vide).
+		# ⚠️ LA CLÉ `clips` EXISTE TOUJOURS, elle n'est simplement plus utilisée ici : elle sert à restreindre les gestes
+		# d'une planche (voir plus bas, quand une arme ne doit PAS garder ce que sa planche contient).
+		#
+		# ⭐⭐⭐⭐⭐ LA HACHETTE, ARME À PART ENTIÈRE (24 déc. 2026 : « pour le warrior il y a encore l'animation hachette à
+		# extraire également en tant qu'arme à distance à mettre dans son propre dossier également »). C'est bien une
+		# AUTRE ARME — un petit axe qui se jette —, et non le lancer de la hache : c'est la raison pour laquelle elle a
+		# sa catégorie, son dossier et sa série, et qu'elle garde ses DEUX distances (contact 0,597, lancer 0,597,
+		# critiques 0,671).
+		"armes": [
+			{
+				"categorie": "hache",
+				"combat": "Infantry - (Axe) Fighters and Warriors/[Warrior-Base] Vanilla +Magic [M]/3. Axe",
+				"serie_combat": "Warrior/Warrior.tres",
+				# ⚠️⚠️ 8,0 EST LA LIGNE DU WARRIOR, MESURÉE À L'ŒIL PAR L'AUTEUR (23 déc. 2026) : sa hache pend devant
+				# ses pieds, donc sous ses jambes les pixels gris sont ELLE, et la règle automatique s'y trompe. C'est
+				# aussi lui qui définit `ANCRAGE_DE_LA_CLASSE_DE_REFERENCE` — la ligne que toutes les autres visent.
+				"ligne_des_pieds": 8.0,
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Infantry - (Axe) Fighters and Warriors/[Warrior-Base] Vanilla +Magic [M]/4. Handaxe",
+				"serie_combat": "Warrior/Warrior_hachette.tres",
+				# ⭐⭐⭐⭐⭐ 1,0 — LA VALEUR DE L'ŒIL DE L'AUTEUR (24 déc. 2026), après CINQ passes dans la sonde : 8,0 (la
+				# valeur de la hache, reprise à tort) → 6,0 → 4,0 → 2,0 → 1,0 (« tu peux consigner 1 pour la hachette »).
+				# ⚠️⚠️ LA LEÇON VAUT POUR TOUTE AUTRE CLASSE : SOUS LES PIEDS, LA BOTTINE ET L'OMBRE DU SOL SE MÉLANGENT,
+				# ET MON COMPTE AUTOMATIQUE S'Y EST TROMPÉ DE QUATRE RANGÉES. Sur cette planche il s'arrêtait au dernier
+				# pixel largement coloré — la rangée 43 —, mais les rangées 44 à 48 portent ELLES AUSSI la bottine, au
+				# milieu de l'ombre : l'auteur pose les pieds plus bas encore, et c'est SA valeur qui vaut.
+				# ⇒ C'est TOUT le sens de `GameConstants.LIGNE_DES_PIEDS` : cette ligne se DEMANDE, elle ne se devine pas.
+				# ⚠️ Une valeur plus GRANDE DESCEND le dessin, une plus petite le remonte (1 px d'image ≈ 3,2 px d'écran
+				# dans un duel) : c'est ainsi qu'on l'ajuste, de 1 ou 2 en 1 ou 2, sur ce que l'auteur voit.
+				# ⚠️ Ce qui reste vrai, et sert de repère : la hache du même Warrior est à 8,0 (sa hache pend devant ses
+				# pieds) et les chevaliers à 0,0 (leurs bottes sont le bas du dessin).
+				"ligne_des_pieds": 1.0,
+			},
+		],
 		"stand": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-stand.png",
 		"walk": "Infantry - (Axe) Fighters and Warriors/Warrior (M) Axe {IS}-walk.png",
-		"serie_combat": "Warrior/Warrior.tres",
 		"serie_map": "Warrior/Warrior_tactique.tres",
 	},
 	# ⭐⭐⭐⭐⭐ LE CHEVALIER (22 déc. 2026, demande de l'auteur : « Pour une nouvelle classe, j'ai créé un tres ici :
@@ -213,15 +259,42 @@ const CLASSES: Dictionary = {
 
 	"Knight": {
 		"armes": [
+			# ⭐⭐⭐⭐⭐ LA LANCE DÉSORMAIS SANS CHAÎNE, LE JAVELOT AVEC ELLE (24 déc. 2026, demande de l'auteur :
+			# « j'aimerais pour le knight que tu associes la lance à celle-ci …\2. Lance (No Chain) (Alt Range) -> elle
+			# contient également le javelot en tant qu'arme à distance. L'animation de lance déjà extraite tu peux
+			# renommer son dossier en "Lance (chain)" »).
+			# ⚠️⚠️ CE DOSSIER PORTE LES DEUX DISTANCES, ET C'EST TOUT SON INTÉRÊT : son `.txt` a le mode 1 et le mode 3
+			# (le coup au contact, dont les commentaires sont en JAPONAIS) ET les modes 5 et 6 (le JAVELOT lancé,
+			# « 間接攻撃 » = attaque indirecte). Ils entrent dans la MÊME série sous leurs noms de toujours — `attack` et
+			# `attack_ranged` — et c'est la DISTANCE entre les combattants qui choisit, jamais la portée de l'arme (voir
+			# l'en-tête, modes 5 et 6). ⭐ IL N'Y A DONC PAS DE DOSSIER « javelot » À ÉCRIRE : le javelot EST le
+			# `attack_ranged` de la lance, exactement comme la hachette EST l'`attack_ranged` du Warrior.
 			{
 				"categorie": "lance",
-				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/2. Lance",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/2. Lance (No Chain) (Alt Range)",
 				"serie_combat": "Knight/Knight_lance.tres",
+				# ⚠️⚠️ LA LIGNE DES PIEDS DE CETTE CLASSE (mesurée à l'œil par l'auteur, 23 déc. 2026) : ZÉRO, parce que
+				# les bottes de fer d'un chevalier SONT ce qu'il a de plus bas — sous elles, les pixels gris de l'ombre ne
+				# se distinguent pas, et la règle automatique remonterait donc la figurine. Voir `GameConstants.LIGNE_DES_PIEDS`.
+				"ligne_des_pieds": 0.0,
 				# LA CARTE DE CETTE ARME : le chevalier VANILLA d'Intelligent Systems, la même main que le pion de son
 				# Warrior (`Warrior (M) Axe {IS}`), donc celui qui va avec sa planche de combat.
 				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Lance {IS}-stand.png",
 				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Lance {IS}-walk.png",
 				"serie_map": "Knight/Knight_tactique.tres",
+			},
+			# ⭐⭐⭐⭐⭐ LA LANCE À CHAÎNE, GARDÉE SOUS SON PROPRE NOM (24 déc. 2026, même demande). C'était la lance du
+			# chevalier jusqu'à ce jour (`…/2. Lance`, celle dont le fer traîne une chaîne) : l'auteur la range à part
+			# pour pouvoir la reprendre quand une arme du catalogue la demandera.
+			# ⚠️⚠️ SON DOSSIER D'IMAGES A ÉTÉ DÉPLACÉ, PAS RECOPIÉ (`battle/lance` → `battle/lance_chain`) : ce sont les
+			# MÊMES fichiers, et sa série se réécrit ici avec ses nouveaux chemins. ⚠️ Et la lance neuve n'a rien à
+			# rebrancher : les fiches d'unité citent `Knight_lance.tres` PAR SON CHEMIN, et ce fichier est réécrit sur
+			# place (son uid est conservé, comme à chaque réécriture).
+			{
+				"categorie": "lance_chain",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/2. Lance",
+				"serie_combat": "Knight/Knight_lance_chain.tres",
+				"ligne_des_pieds": 0.0,
 			},
 			# ⭐⭐⭐⭐⭐ L'ÉPÉE (22 déc. 2026, « Tu pourras faire également le 1. Sword (c'est une épée simple) »).
 			# ⚠️⚠️ LA CATÉGORIE S'ÉCRIT « epee » ICI (SANS ACCENT) ET CE N'EST PAS UN OUBLI : ce mot-là ne sert qu'à
@@ -233,6 +306,7 @@ const CLASSES: Dictionary = {
 				"categorie": "epee",
 				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/1. Sword",
 				"serie_combat": "Knight/Knight_epee.tres",
+				"ligne_des_pieds": 0.0,
 				# LA CARTE DE L'ÉPÉE (22 déc. 2026, choix de l'auteur : « Knight (U) Sword {Agro} »).
 				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Sword {Agro}-stand.png",
 				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Sword {Agro}-walk.png",
@@ -246,6 +320,7 @@ const CLASSES: Dictionary = {
 				"categorie": "hache",
 				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/3. Axe (V2)",
 				"serie_combat": "Knight/Knight_hache.tres",
+				"ligne_des_pieds": 0.0,
 				# LA CARTE DE LA HACHE (22 déc. 2026, choix de l'auteur : « Knight (U) Axe {Agro} »).
 				"stand": "Infantry - Knights, Generals, Armors/Knight (U) Axe {Agro}-stand.png",
 				"walk": "Infantry - Knights, Generals, Armors/Knight (U) Axe {Agro}-walk.png",
@@ -351,6 +426,24 @@ static func _ecrire_une_planche_de_combat(
 		erreurs.append("Fenêtre introuvable (images illisibles) : %s" % source)
 		return
 
+	# ⭐⭐⭐⭐ LE DÉCOUPAGE PAR CLIPS, QUAND LA PLANCHE EN DEMANDE (24 déc. 2026, décision de l'auteur : « il n'y a pas
+	# d'animation à distance avec la hache je pense »). Une planche FE porte TOUS ses gestes — la mêlée au contact
+	# (modes 1, 3, 12) ET le lancer (modes 5, 6) — mais tout n'a pas à entrer dans la série : l'auteur veut une hache de
+	# mêlée SANS lancer, la lance AVEC sa javeline, et la hachette à part. La clé `clips` dit lesquels garder ;
+	# ⚠️ SANS ELLE, RIEN NE CHANGE : tous les gestes entrent, comme avant.
+	# ⚠️⚠️ ELLE AGIT APRÈS LA FENÊTRE, ET C'EST ESSENTIEL (voir `chemins`, juste au-dessus) : la fenêtre commune est
+	# mesurée sur TOUTES les images de la planche, celles qu'on écarte comprises. Sans cela, deux séries tirées de la même
+	# planche — la mêlée d'un côté, le lancer de l'autre — auraient deux fenêtres différentes, et le combattant SAUTERAIT
+	# de quelques pixels en passant de l'une à l'autre.
+	var gardes: Array = planche.get("clips", [])
+	if not gardes.is_empty():
+		for action: String in plan.keys():
+			if not gardes.has(action):
+				plan.erase(action)
+		if plan.is_empty():
+			erreurs.append("Aucun des clips demandés n'existe dans cette planche : %s" % source)
+			return
+
 	# Les images, découpées et détourées, dans le dossier de leur action.
 	var images: Array[String] = []
 	for action: String in plan:
@@ -406,10 +499,12 @@ static func _ecrire_une_planche_de_combat(
 		var part := _part_du_coup(brut)
 		# ⚠️ Un geste SANS coup (le repos, l'esquive, un raté) ne s'écrit pas : son absence EST l'information, et la
 		# relire comme un zéro ferait porter le coup à l'instant zéro du geste.
-		if part > 0.0:
+		# ⚠️ ET ON N'ÉCRIT QUE LES CLIPS GARDÉS : une mesure qui parle d'un clip absent de la série serait une donnée
+		# orpheline. C'est la même liste `gardes` qui décide, jamais une seconde.
+		if part > 0.0 and (gardes.is_empty() or gardes.has(MODES[mode])):
 			parties[MODES[mode]] = part
 	var chemin_serie := "%s/%s" % [SERIES, str(planche.get("serie_combat", ""))]
-	if _ecrire_la_serie(chemin_serie, clips, erreurs, parties):
+	if _ecrire_la_serie(chemin_serie, clips, erreurs, parties, float(planche.get("ligne_des_pieds", -1.0))):
 		ecrits.append(chemin_serie)
 
 
@@ -867,15 +962,33 @@ static func _durees_identiques(combien: int, duree: float) -> Array:
 ## de l'auteur : un `SpriteFrames` porte ses métadonnées dans son `.tres` (vérifié : écrites, puis relues). Vide, la
 ## ligne ne s'écrit pas du tout — une série qui n'a rien à dire (la carte, où rien ne frappe) ne dit rien.
 static func _ecrire_la_serie(
-	chemin: String, clips: Array, erreurs: PackedStringArray, parties: Dictionary = {}
+	chemin: String, clips: Array, erreurs: PackedStringArray, parties: Dictionary = {},
+	ligne_des_pieds: float = -1.0
 ) -> bool:
 	var absolu := ProjectSettings.globalize_path(chemin)
 	var uid := ""
+	# ⭐⭐⭐⭐⭐ ET LA LIGNE DES PIEDS SE PRÉSERVE COMME L'UID (24 déc. 2026). ⚠️⚠️ ELLE EST MESURÉE À L'ŒIL PAR L'AUTEUR
+	# (voir `GameConstants.LIGNE_DES_PIEDS` et la mémoire du cadrage) : une extraction qui la perd fait retomber la règle
+	# sur la « dernière ligne colorée », qui passe À CÔTÉ des bottes de fer d'un chevalier et de la hache qui pend devant
+	# les pieds du Warrior — c'est-à-dire un décalage vertical visible, et c'est arrivé le 24 déc. 2026 (les quatre séries
+	# de la lance et de la hache, réécrites dans la journée, avaient toutes perdu la leur).
+	# ⚠️ `-1` VEUT DIRE « RIEN DE DÉCLARÉ » (une valeur de 0 est une valeur : « les semelles touchent le bas du dessin »).
+	# On la reprend donc du fichier, et c'est ce qui rend une réécriture INOFFENSIVE pour un réglage fait à la main.
+	var ligne_gardee := -1.0
 	if FileAccess.file_exists(absolu):
-		var en_tete := FileAccess.get_file_as_string(absolu).split("\n")[0]
+		var ancien := FileAccess.get_file_as_string(absolu)
+		var en_tete := ancien.split("\n")[0]
 		var debut := en_tete.find("uid=\"")
 		if debut >= 0:
 			uid = en_tete.substr(debut + 5, en_tete.find("\"", debut + 5) - debut - 5)
+		var marque := ancien.find("metadata/%s" % GameConstants.LIGNE_DES_PIEDS)
+		if marque >= 0:
+			var apres := ancien.substr(marque)
+			var egal := apres.find("=")
+			if egal >= 0:
+				ligne_gardee = float(apres.substr(egal + 1).split("\n")[0].strip_edges())
+	if ligne_des_pieds < 0.0:
+		ligne_des_pieds = ligne_gardee
 	var images: Array[String] = []
 	for clip: Dictionary in clips:
 		for c in clip["images"]:
@@ -922,6 +1035,11 @@ static func _ecrire_la_serie(
 			premier_part = false
 			texte += "\n\"%s\": %s" % [str(clip), str(parties[clip])]
 		texte += "\n}\n"
+	# ⭐⭐⭐⭐⭐ LA LIGNE DES PIEDS, EN MÉTADONNÉE DE LA SÉRIE (voir `GameConstants.LIGNE_DES_PIEDS`) : c'est ici qu'elle
+	# s'écrit, et elle est LUE par `AnimationsDeCreature._ligne_donnee`. ⚠️ Elle ne s'écrit que si elle a une valeur — ni
+	# déclarée par la planche, ni reprise de l'ancien fichier —, une ligne à zéro dirait « les semelles touchent le bas ».
+	if ligne_des_pieds >= 0.0:
+		texte += "metadata/%s = %s\n" % [GameConstants.LIGNE_DES_PIEDS, str(ligne_des_pieds)]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(chemin).get_base_dir())
 	var f := FileAccess.open(absolu, FileAccess.WRITE)
 	if f == null:

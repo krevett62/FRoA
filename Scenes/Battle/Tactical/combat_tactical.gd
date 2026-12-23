@@ -1686,7 +1686,12 @@ func _la_case_du_combat(attaquant: FicheEntite, defenseur: FicheEntite) -> Vecto
 ## ET IL LE DOIT : les règles appliquent les dégâts AVANT que la fenêtre s'ouvre (voir `resoudre_un_coup`), donc plus
 ## personne ne sait ce que la cible valait quand la fenêtre s'ouvre. La fenêtre la montre jusqu'à l'instant du coup, puis
 ## relit la fiche — la barre tombe à ce moment-là, et pas à l'ouverture (voir `PopupDuCoup.ouvrir`).
-func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, pv_avant_la_touche: int = -1) -> bool:
+## ⭐⭐ `distance` = LA DISTANCE ENTRE LES DEUX CORPS, EN CASES (24 déc. 2026) : c'est elle qui dit à la fenêtre si ses deux
+## combattants se rapprochent ou se tiennent aux extrémités (voir `PopupDuCoup.ouvrir`). ⚠️⚠️ ELLE VIENT DE L'ÉCRAN POUR
+## LA MÊME RAISON QUE LE VERDICT : la fenêtre ne voit pas le plateau, et une fenêtre qui l'ignorerait se resserrerait sur
+## la portée de l'arme pendant que le geste part en lancer. ⚠️ `-1` = non transmise (la fenêtre retombe sur la portée).
+func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, pv_avant_la_touche: int = -1,
+		distance: int = -1) -> bool:
 	var regles_du_d100 := regles as ReglesD100
 	if regles_du_d100 == null:
 		return false
@@ -1696,7 +1701,8 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, 
 		add_child(_fenetre_du_coup)
 	_fenetre_du_coup.ouvrir(
 		regles_du_d100, attaquant, defenseur, _l_image_du_popup(_la_case_du_combat(attaquant, defenseur)),
-		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur), null, pv_avant_la_touche
+		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur), null, pv_avant_la_touche,
+		distance
 	)
 	return true
 
@@ -5704,7 +5710,20 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# faire »). ⚠️ La première version attendait le clic pour TOUT LE MONDE, monstres compris : pendant leur phase, le
 	# joueur n'a plus la main — s'il ne clique pas sur la fenêtre, le tour du monstre ne se termine jamais. ⭐ Un coup
 	# de monstre MONTRE donc sa fenêtre et continue ; c'est le clic qui suit (`_attendre_le_clic`) qui la referme aussi.
-	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur, pv_avant_la_touche):
+	# ⭐⭐⭐⭐⭐ LA DISTANCE DU COUP SE MESURE ICI, AVANT D'OUVRIR (24 déc. 2026) : elle sert DEUX FOIS — elle dit à la
+	# fenêtre si les deux corps se rapprochent (`PopupDuCoup.ouvrir`) ET quel geste se joue (`jouer_les_gestes`, voir
+	# GameConstants.CASES_DU_CONTACT). ⚠️⚠️ MESURÉE APRÈS L'OUVERTURE, elle arrivait trop tard pour la première des deux,
+	# qui retombait alors sur la PORTÉE de l'arme : une hachette (portée 2) était resserrée comme un coup de contact
+	# pendant que son geste partait en lancer, et les deux combattants se retrouvaient l'un sur l'autre.
+	#
+	# ⚠️⚠️ C'EST LA DISTANCE ENTRE LES DEUX CORPS, ET NON LA PORTÉE DE L'ARME : la même hache frappe à une case et
+	# se jette à deux, et c'est le plateau qui sait où sont les deux corps. Une portée d'arme, elle, dirait qu'une
+	# lance qui pique à deux cases est un jet — ce qu'elle n'est pas.
+	var distance_du_coup := plateau.distance_des_corps(
+		plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+		plateau.origine_de(defenseur), plateau.taille_de(defenseur)
+	)
+	if fenetre_du_coup and _ouvrir_la_fenetre_du_coup(attaquant, defenseur, pv_avant_la_touche, distance_du_coup):
 		# ⭐⭐⭐ LA FENÊTRE REÇOIT LE VERDICT À SON OUVERTURE, MAIS NE L'ÉCRIT QU'À L'INSTANT DU COUP (22 déc. 2026) : le
 		# coup est résolu depuis le début de cette fonction — « le résultat est déjà connu lorsqu'on joue la fenêtre
 		# d'animation vu que c'est le plateau qui résout le combat en arrière », disait l'auteur —, mais il ne s'annonce
@@ -5732,16 +5751,11 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 		# `ActionsDeCombat.resoudre_un_coup`), la fenêtre annonce son pourcentage, et la planche du dépôt FE décrit cette
 		# attaque à part entière (mode 3, 75 images) — mais personne ne la jouait. C'est donc l'écran, qui SEUL connaît le
 		# verdict, qui le transmet.
-		# ⭐⭐⭐⭐⭐ LA DISTANCE DU COUP DÉCIDE DU GESTE (22 déc. 2026, règle de l'auteur : « exactement dès qu'on est à
+		# ⭐⭐⭐⭐⭐ ET LA MÊME DISTANCE DÉCIDE DU GESTE (22 déc. 2026, règle de l'auteur : « exactement dès qu'on est à
 		# plus d'une case ») : au contact l'arme frappe, au-delà elle est LANCÉE (voir GameConstants.CASES_DU_CONTACT).
-		#
-		# ⚠️⚠️ C'EST LA DISTANCE ENTRE LES DEUX CORPS, ET NON LA PORTÉE DE L'ARME : la même hache frappe à une case et
-		# se jette à deux, et c'est le plateau qui sait où sont les deux corps. Une portée d'arme, elle, dirait qu'une
-		# lance qui pique à deux cases est un jet — ce qu'elle n'est pas.
-		var distance_du_coup := plateau.distance_des_corps(
-			plateau.origine_de(attaquant), plateau.taille_de(attaquant),
-			plateau.origine_de(defenseur), plateau.taille_de(defenseur)
-		)
+		# ⚠️ ELLE EST MESURÉE PLUS HAUT, AVANT L'OUVERTURE, parce que la fenêtre s'en sert aussi pour sa mise en place —
+		# et surtout parce que DEUX mesures pourraient ne pas dire la même chose le jour où le plateau bouge entre les
+		# deux. Une seule valeur, une seule règle.
 		_fenetre_du_coup.jouer_les_gestes(
 			bool(coup["touche"]), bool(coup["tombe"]), bool(coup["critique"]), distance_du_coup
 		)

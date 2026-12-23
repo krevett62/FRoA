@@ -64,7 +64,7 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ##
 ## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
 ## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une catégorie nouvelle avant de l'ajouter ici).
-const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre"]
+const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette"]
 
 ## ⭐⭐⭐⭐⭐ LES PALETTES DE TISSU — LA VARIÉTÉ DE COULEUR D'UNE UNITÉ (22 déc. 2026, question de l'auteur : « godot
 ## est-il capable de changer les colorations d'un sprite si on lui donne je ne sais pas un paramètre sur
@@ -166,8 +166,10 @@ const SATURATION_MINIMALE_DU_CORPS: float = 0.15
 ## largeur, aucune clarté, aucune couleur ne les sépare : c'est une différence de SENS, pas de teinte.
 ##
 ## ⚠️ ELLE VIT DONC AVEC LE DESSIN, en UNE LIGNE à la fin du `.tres` de la série — `metadata/ligne_des_pieds = 6.0` —
-## et sa valeur est le nombre de pixels entre les semelles et LE BAS DU DESSIN (pas le bas de la fenêtre). Absente, ou 0,
-## elle laisse la règle automatique décider (la dernière ligne colorée de la silhouette).
+## et sa valeur est le nombre de pixels entre les semelles et LE BAS DU DESSIN (pas le bas de la fenêtre). ⚠️⚠️ SEULE
+## L'ABSENCE laisse la règle automatique décider (la dernière ligne colorée de la silhouette) : un 0 EST UNE VALEUR, et il
+## dit « les semelles touchent le bas du dessin » — c'est le cas des chevaliers, dont les bottes SONT ce qu'il y a de plus
+## bas (voir `AnimationsDeCreature._ligne_donnee`, qui ne rend −1 que si la série ne la porte pas du tout).
 const LIGNE_DES_PIEDS: StringName = &"ligne_des_pieds"
 
 ## ⭐⭐⭐⭐⭐ L'ANCRAGE DE LA CLASSE DE RÉFÉRENCE, DANS SA PROPRE FENÊTRE (22 déc. 2026). C'est ce qui doit tomber au même

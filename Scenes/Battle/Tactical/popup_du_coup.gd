@@ -87,6 +87,13 @@ var _attaquant: FicheEntite = null
 ## inversé ferait jouer le duel suivant à l'envers, et ça ne se verrait pas au premier regard.
 var _en_contre_attaque: bool = false
 var _pv_avant_la_touche: int = -1
+## ⭐⭐⭐⭐⭐ LA DISTANCE DU COUP, EN CASES (24 déc. 2026) : ce que l'ÉCRAN sait et que la fenêtre ne peut pas deviner — lui
+## seul voit le plateau. ⚠️⚠️ C'EST ELLE QUI DÉCIDE SI LES DEUX CORPS SE RAPPROCHENT (voir `_le_coup_part_de_pres`), et
+## c'est la MÊME règle que celle du geste joué (`jouer_les_gestes`), prise dans la même constante
+## (`GameConstants.CASES_DU_CONTACT`). Les deux ont divergé une journée : la fenêtre se resserrait sur la **portée** de
+## l'arme pendant que le duel jouait un **lancer**, et une hachette (portée 2) mettait donc les deux combattants l'un sur
+## l'autre au milieu du cadre. ⚠️ `-1` = « l'écran ne l'a pas dite » : la fenêtre retombe alors sur l'ancienne règle.
+var _distance_du_coup: int = -1
 
 ## ⭐⭐⭐ L'INSTANT DU COUP, MESURÉ UNE FOIS POUR TOUTES (22 déc. 2026) : il est pris au moment où le geste de l'attaquant
 ## part, et il garde cette valeur jusqu'au coup suivant (`ouvrir` l'oublie).
@@ -255,9 +262,12 @@ func _ready() -> void:
 ##     valait — l'écran, lui, la photographie juste avant de résoudre. La bande du défenseur montre cette valeur-ci
 ##     jusqu'à l'impact, puis relit la fiche : la barre tombe à l'instant où la hache descend, et pas avant.
 ##     ⚠️ `-1` (le défaut) = « montre la vie du moment » : c'est le cas d'une fenêtre ouverte hors d'un coup.
+##   • `distance` — ⭐⭐⭐⭐⭐ LA DISTANCE DU COUP, EN CASES (24 déc. 2026, voir `_distance_du_coup`), telle que seul
+##     l'écran peut la connaître. ⚠️ ELLE EST FACULTATIVE, ET `-1` VEUT DIRE « PAS TRANSMISE » : la fenêtre retombe
+##     alors sur la portée de l'arme tenue, qui est ce qu'elle faisait avant ce paramètre.
 func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, image: Texture2D,
 		attaquant_est_un_heros: bool, defenseur_est_un_heros: bool, capacite: FicheCapacite = null,
-		pv_du_defenseur_avant_la_touche: int = -1) -> void:
+		pv_du_defenseur_avant_la_touche: int = -1, distance: int = -1) -> void:
 	if fond != null:
 		fond.texture = image
 		_caler_le_fond()
@@ -268,6 +278,10 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 	# ⚠️ UN COUP = UN INSTANT : celui du coup d'avant ne vaut plus rien (voir `_instant_du_coup`, que `jouer_les_gestes`
 	# mesure sur le geste qui part).
 	_instant_du_coup = -1.0
+	# ⭐⭐⭐⭐⭐ ET LA DISTANCE DU COUP ARRIVE AVEC L'OUVERTURE (24 déc. 2026, voir `_distance_du_coup`) : c'est le seul
+	# moment où l'écran la donne, et il la donne justement parce que le duel la demande DEUX FOIS — pour la mise en place
+	# (juste en dessous) et pour le geste (voir `jouer_les_gestes`), qui ne doit surtout pas en décider une autre.
+	_distance_du_coup = distance
 	# ⭐⭐⭐ LES DEUX PANNEAUX, PAR LA PORTE UNIQUE DE L'APERÇU : ce sont exactement les nombres que le combat jugera,
 	# l'esquive adverse et l'équipement tenu compris (voir ApercuDuCoup).
 	var panneaux := ApercuDuCoup.des_deux_cotes(regles, attaquant, defenseur, capacite)
@@ -275,18 +289,17 @@ func ouvrir(regles: ReglesD100, attaquant: FicheEntite, defenseur: FicheEntite, 
 		attaquant_est_un_heros, HORIZONTAL_ALIGNMENT_LEFT)
 	_remplir_un_cote(vignette_defenseur, lignes_defenseur, panneaux.get("defenseur", {}), defenseur,
 		defenseur_est_un_heros, HORIZONTAL_ALIGNMENT_RIGHT, _pv_avant_la_touche)
-	# ⭐⭐⭐ DE PRÈS OU DE LOIN (22 déc. 2026, demande de l'auteur) : quand le coup part d'une arme de CORPS À CORPS — sa
-	# portée vaut jusqu'à `PORTEE_DU_CORPS_A_CORPS`, c'est-à-dire 1 ou 2 — les deux combattants viennent vers le centre
-	# de la fenêtre : l'attaquant vers la droite, le défenseur vers la gauche, et c'est ce que montre un duel au
-	# contact. Au-delà, ils restent aux extrémités — le tir se lit alors d'un bout à l'autre du cadre.
+	# ⭐⭐⭐⭐⭐ DE PRÈS OU DE LOIN (22 déc. 2026, demande de l'auteur ; reposé sur la DISTANCE le 24 déc.) : quand le coup se
+	# porte d'UNE case ou moins, les deux combattants viennent vers le centre de la fenêtre — l'attaquant vers la droite,
+	# le défenseur vers la gauche —, et c'est ce que montre un duel au contact. Au-delà, ils restent aux extrémités : le
+	# tir se lit alors d'un bout à l'autre du cadre.
 	#
-	# ⚠️⚠️ LA DÉCISION SE PREND ICI, ET NULLE PART AILLEURS : c'est la fenêtre qui reçoit les deux fiches, donc la seule
-	# qui sache avec quoi l'on frappe. L'ÉCRAN, lui, n'a rien à transmettre — il donne déjà l'attaquant.
-	# ⚠️ SANS ARME (un pouvoir, une attaque à mains nues), on ne rapproche RIEN : aucune donnée ne dit « de près », et
-	# le duel garde sa mise en place d'origine plutôt que d'en inventer une.
+	# ⚠️⚠️⚠️ C'EST LA MÊME QUESTION QUE CELLE DU GESTE, ET ELLE SE TRANCHE PAR LA MÊME RÈGLE (voir `_le_coup_part_de_pres`
+	# et `GameConstants.CASES_DU_CONTACT`) : un combattant dont le dessin part en lancer ne peut pas se tenir à toucher
+	# son adversaire. Une PORTÉE d'arme ne répond pas à cette question-là — elle dit jusqu'où l'on atteint, pas d'où
+	# l'on frappe —, et c'est ce qui mettait les deux figures l'une sur l'autre.
 	var arme: FicheItem = attaquant.get_arme_equipee()
-	var ecart := RESSERREMENT_DU_CORPS_A_CORPS \
-		if arme != null and arme.portee <= PORTEE_DU_CORPS_A_CORPS else 0.0
+	var ecart := RESSERREMENT_DU_CORPS_A_CORPS if _le_coup_part_de_pres() else 0.0
 	if vignette_attaquant != null:
 		vignette_attaquant.decaler_l_image(ecart)
 	if vignette_defenseur != null:
@@ -365,6 +378,25 @@ static func calage_du_fond(fenetre: Rect2, image: Texture2D) -> float:
 
 
 ## POSER LE CALAGE SUR LE FOND (voir `calage_du_fond`, qui dit tout) : le seul endroit où le décalage s'écrit.
+## ⭐⭐⭐⭐⭐ LE COUP SE PORTE-T-IL DE PRÈS ? (24 déc. 2026) — c'est la question du resserrement des deux corps, et elle se
+## tranche EXACTEMENT comme celle du geste joué (voir `jouer_les_gestes`) : une case ou moins, on frappe ; au-delà, on
+## lance (voir `GameConstants.CASES_DU_CONTACT`).
+##
+## ⚠️⚠️ ELLE LIT D'ABORD LA DISTANCE QUE L'ÉCRAN A DONNÉE, et ce n'est pas un détail : la fenêtre ne voit pas le plateau,
+## et sans cette valeur elle ne saurait pas qu'une hachette de PORTÉE 2 vient d'être jetée depuis deux cases. C'est la
+## seule façon d'être d'accord avec le geste, et donc avec ce que le joueur regarde.
+##
+## ⚠️ SANS DISTANCE TRANSMISE, ELLE RETOMBE SUR LA PORTÉE DE L'ARME (`PORTEE_DU_CORPS_A_CORPS`), qui est l'ancienne règle
+## et celle des fenêtres ouvertes hors d'un vrai coup. ⚠️ SANS ARME (un pouvoir, une attaque à mains nues), on ne
+## rapproche RIEN : aucune donnée ne dit « de près », et le duel garde sa mise en place d'origine plutôt que d'en inventer
+## une.
+func _le_coup_part_de_pres() -> bool:
+	if _distance_du_coup >= 0:
+		return _distance_du_coup <= GameConstants.CASES_DU_CONTACT
+	var arme: FicheItem = null if _attaquant == null else _attaquant.get_arme_equipee()
+	return arme != null and arme.portee <= PORTEE_DU_CORPS_A_CORPS
+
+
 func _caler_le_fond() -> void:
 	if fond == null or cadre == null:
 		return
@@ -383,6 +415,12 @@ func fermer() -> void:
 	# effacement, le verdict du coup d'avant reste à l'écran dès que la suivante s'ouvre, et jusqu'à ce que l'impact
 	# écrive le sien — c'est-à-dire pendant toute l'approche du nouveau coup, alors que rien ne s'est encore passé.
 	_oublier_le_verdict()
+	# ⭐⭐⭐ ET LE DEUIL DIFFÉRÉ PART AVEC ELLE (voir `differer_le_deuil`) : la fenêtre est réutilisée au coup suivant, qui
+	# rouvrira ses deux côtés et reposera la question — mais rien ne doit rester en attente derrière elle.
+	if vignette_attaquant != null:
+		vignette_attaquant.differer_le_deuil(false)
+	if vignette_defenseur != null:
+		vignette_defenseur.differer_le_deuil(false)
 	visible = false
 	ferme.emit()
 
@@ -616,6 +654,11 @@ func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false, critique:
 			_flasher(FLASH_DU_CRITIQUE) if critique else _flasher()
 		else:
 			encaisse.jouer_le_geste(&"dodge")
+		# ⭐⭐⭐⭐⭐ LE DEUIL TOMBE AVEC LE COUP (24 déc. 2026, voir `_remplir_un_cote`) : c'est ICI, et nulle part
+		# ailleurs, que le duel montre ce que la fiche est devenue — grise si elle vient de tomber, blanche sinon.
+		# ⚠️ ON NE DÉCIDE RIEN : on redemande à la vignette la teinte que la fiche MÉRITE, à l'instant où le coup porte.
+		encaisse.differer_le_deuil(false)
+		encaisse.rappeler_la_teinte(_fiche_qui_encaisse())
 	_ecrire_le_verdict()
 	_montrer_les_reserves_a_jour()
 	le_coup_touche.emit()
@@ -744,6 +787,13 @@ func _remplir_un_cote(vignette: CarteDeCombat, lignes: VBoxContainer, panneau: D
 	var couleur := GameConstants.COULEUR_ETIQUETTE_HEROS if est_un_heros \
 		else GameConstants.COULEUR_ETIQUETTE_ENNEMI
 	if vignette != null and fiche != null:
+		# ⭐⭐⭐⭐⭐ LE DEUIL ATTEND L'IMPACT (24 déc. 2026, défaut signalé par l'auteur : « un personnage qui meurt sur une
+		# attaque est grisé dès le DÉBUT de l'action, avant d'avoir reçu le coup fatal »). ⚠️⚠️ LA FICHE EST DÉJÀ MORTE
+		# ICI — le plateau a résolu le coup avant d'ouvrir la fenêtre (voir `ActionsDeCombat.resoudre_un_coup`) —, et
+		# `actualiser` relit donc son `est_vivant()` : sans cette ligne, le duel annoncerait la chute dès sa première
+		# image. ⭐ ELLE EST POSÉE AVANT `actualiser`, ET C'EST L'ORDRE QUI COMPTE : c'est lui qui applique la teinte (voir
+		# `HeroBattleCard.rappeler_la_teinte`), et la poser après serait la poser une seconde fois, trop tard.
+		vignette.differer_le_deuil()
 		vignette.actualiser(fiche, 0, true, 0, false)
 		vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		# ⭐⭐⭐ CELUI DE GAUCHE REGARDE VERS LA DROITE (22 déc. 2026, retour de l'auteur : « l'animation d'attaque se

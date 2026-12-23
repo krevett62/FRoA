@@ -1,9 +1,23 @@
-## ⭐⭐⭐⭐⭐ LA SONDE DE L'ALIGNEMENT DES CORPS (22 déc. 2026) — elle existe pour UNE raison : l'auteur doit pouvoir VOIR
-## que les corps des différentes classes se posent sur la même ligne, comme il a vu le « fort décalage » sur sa capture.
+## ⭐⭐⭐⭐⭐ LA SONDE DE L'ALIGNEMENT DES CORPS (22 déc. 2026, RÉÉCRITE le 24 déc.) — elle existe pour UNE raison : l'auteur
+## doit pouvoir VOIR que les pieds des différentes classes se posent sur la même ligne, comme il a vu le « petit décalage
+## au niveau des pieds » sur sa capture.
 ##
-## ⚠️⚠️ ELLE MONTRE LES VRAIES SÉRIES DU JEU DANS DE VRAIES VIGNETTES (`herobattlecard.tscn`), pas un dessin à part : ce
-## que la vignette du duel fait, cette sonde le fait. ⚠️ ELLE NE COMPENSE RIEN ELLE-MÊME — elle lit simplement où chaque
-## image se pose, comme une capture d'écran, et trace le trait que les quatre corps doivent toucher.
+## ⚠️⚠️ ELLE MONTRE LES VRAIES SÉRIES DU JEU DANS DE VRAIES VIGNETTES (`herobattlecard.tscn`), à l'échelle ET dans la mise
+## en scène du DUEL (`regler_la_mise_en_scene`) : c'est le duel qui empile deux classes différentes, et c'est donc le seul
+## endroit qui ait une ligne de sol commune. Une vignette de terrain, elle, centre chaque figure dans sa place — elle n'a
+## rien à aligner, et une sonde qui la montrerait chercherait un défaut là où il n'y a pas de règle.
+##
+## ⚠️⚠️⚠️ POURQUOI QUATRE VUES COUPÉES, ET PLUS QUATRE VIGNETTES CÔTE À CÔTE (24 déc. 2026, retour de l'auteur sur la
+## version d'avant : « il y a un petit décalage au niveau des pieds sur ce que je vois (le reste est hors écran) ») :
+## grossie ×2,5 comme le fait le duel, une planche de combat fait plus de TROIS CENTS pixels de large, et quatre corps ne
+## peuvent pas tenir côte à côte sur l'écran — l'ancienne sonde les faisait déborder les uns sur les autres, et l'on ne
+## voyait qu'un enchevêtrement dont seul le bas était jugeable. Chaque vue coupe donc son dessin AUTOUR DE LA LIGNE DES
+## PIEDS, et les quatre se lisent d'un coup d'œil, avec leur écart écrit dessous.
+##
+## ⚠️ ELLE NE COMPENSE RIEN ELLE-MÊME : elle lit où chaque image se pose (la même porte de mesure que la vignette) et trace
+## le trait que les quatre doivent toucher. ⭐⭐ LE TRAIT EST LE MÊME POUR LES QUATRE VUES, ET C'EST TOUT L'INTÉRÊT : posé
+## sur la ligne du Warrior, un pixel plus bas que ses pieds pour ne rien recouvrir. Si l'on recalait chaque vue sur sa
+## propre ligne, chacune serait juste par construction et la sonde ne montrerait plus rien.
 ##
 ## ⚠️ LES QUATRE SOCLES SONT ALTERNÉS (le premier regarde à droite, le suivant à gauche) parce que c'est ce que fait le
 ## duel, et que la bascule change le SIGNE du décalage en largeur : c'est donc le seul moyen de voir que la hauteur, elle,
@@ -11,26 +25,56 @@
 extends Control
 
 const CARTE := preload("res://Scenes/Hub/herobattlecard.tscn")
-
-## L'ÉCART ENTRE DEUX VIGNETTES : assez large pour que ni une lance ni une hache ne débordent sur la voisine.
-const ECART_ENTRE_LES_VIGNETTES := 310.0
-
-## ⭐⭐⭐⭐⭐ LE GROSSISSEMENT DE LA DÉMONSTRATION (23 déc. 2026) : à l'échelle des vignettes, un pied fait sept pixels et
-## l'œil ne peut pas juger. On grossit donc comme le fait le DUEL lui-même (`grossir_l_image`, la même porte, ×2,5), ce
-## qui donne des pieds de quinze à vingt pixels : c'est là qu'un décalage de deux pixels se voit.
-const GROSSISSEMENT_DE_LA_DEMONSTRATION := 2.5
+## ⚠️ LA VIGNETTE SE PRÉCHARGE PAR SON CHEMIN, COMME LE FAIT LA FENÊTRE DU DUEL : elle n'a jamais eu de `class_name` (le
+## projet la prend par sa scène), et la sonde a besoin de son TYPE pour lui parler — de son énumération de mise en scène,
+## exactement comme la fenêtre. Une constante préchargée le donne sans inscrire un nom nouveau au catalogue du jeu.
+const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 
 ## LES SÉRIES MONTRÉES, dans l'ordre, avec le nom que porte la vignette.
+## ⚠️⚠️ LE WARRIOR EST LE DERNIER, ET IL DOIT LE RESTER : c'est lui la classe de référence (voir
+## `GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE`), et c'est donc SA ligne que porte le trait de contrôle.
+## ⭐⭐ LES DEUX SÉRIES DU 24 DÉC. 2026 Y SONT EXPRÈS (la lance à chaîne et la hachette) : leurs lignes de pieds ont été
+## reposées APRÈS coup, par analogie avec celles de leur classe — c'est la seule mesure que l'auteur n'a pas faite lui-même,
+## et c'est donc ici qu'il doit les juger à l'œil.
 const SERIES := [
 	["Chevalier à l'épée", "res://Assets/Animations/Knight/Knight_epee.tres"],
 	["Chevalier à la lance", "res://Assets/Animations/Knight/Knight_lance.tres"],
 	["Chevalier à la hache", "res://Assets/Animations/Knight/Knight_hache.tres"],
+	["Chevalier (lance à chaîne)", "res://Assets/Animations/Knight/Knight_lance_chain.tres"],
+	["Warrior (hachette)", "res://Assets/Animations/Warrior/Warrior_hachette.tres"],
 	["Warrior", "res://Assets/Animations/Warrior/Warrior.tres"],
 ]
 
+## LA FENÊTRE DE CHAQUE VUE — assez large pour un corps sans que quatre voisines se touchent, assez haute pour voir le sol
+## sous les pieds, et assez étroite pour que SIX d'entre elles tiennent sur une fenêtre de 1152 pixels de large.
+const TAILLE_D_UNE_VUE := Vector2(370.0, 200.0)
+## COMBIEN DE VUES PAR RANGÉE : six classes en tiennent ainsi en trois colonnes et deux rangées.
+const VUES_PAR_RANGEE := 3
+## L'ÉCART ENTRE DEUX VUES, la marge des bords, et la place réservée sous chaque vue pour sa mesure écrite.
+const ECART_ENTRE_LES_VUES := 8.0
+const MARGE := 8.0
+const HAUTEUR_DU_TEXTE := 24.0
+
+## OÙ TOMBE LE TRAIT DANS CHAQUE VUE : c'est la hauteur que les six vues visent, et le dessin se décale (du MÊME écart
+## pour toutes) de ce qu'il faut pour que la ligne du Warrior y arrive.
+const HAUTEUR_DU_TRAIT := 128.0
+## ⚠️ LE TRAIT EST TANGENT : il commence UN PIXEL SOUS la ligne des pieds, et ne recouvre donc jamais les semelles — ni la
+## hache qui pend devant celles du Warrior. Il est posé SUR la dernière ligne du dessin, il recouvrait les pieds au lieu
+## de passer dessous, ce qui se voit d'autant plus que les bottes des chevaliers sont larges là où le pied du Warrior est
+## fin (c'est le défaut que la version d'avant avait corrigé, et il est ici tenu par construction).
+const EPAISSEUR_DU_TRAIT := 1.0
+
+## LA PLACE DE LA VIGNETTE : celle qu'un duel lui donne. La vignette y calcule son échelle de référence, et le
+## grossissement du duel (`GameConstants.ECHELLE_DES_ANIMATIONS_DANS_LE_DUEL`) s'y applique par-dessus — c'est ce
+## débordement qui rend les pieds jugeables à l'œil, et c'est la vignette qui le pose (voir `regler_la_mise_en_scene`).
+const TAILLE_DE_LA_VIGNETTE := Vector2(200.0, 140.0)
+
 ## Le fond sombre de la sonde, pour que les traits et les dessins ressortent comme dans un duel.
 const COULEUR_DU_FOND := Color(0.07, 0.08, 0.1, 1.0)
+const COULEUR_DU_TRAIT := Color(1.0, 0.35, 0.35, 0.85)
 
+var _vues: Array[Control] = []
+var _cartes: Array[Variant] = []
 var _lignes: Array[float] = []
 var _noms: Array[String] = []
 
@@ -39,139 +83,159 @@ func _ready() -> void:
 	var fond := ColorRect.new()
 	fond.color = COULEUR_DU_FOND
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fond)
+	_ecrire_le_titre()
 	for indice in SERIES.size():
-		_poser_une_vignette(indice)
+		_poser_une_vue(indice)
+	# ⚠️ DEUX IMAGES, LE TEMPS QUE LES VIGNETTES AIENT LEUR TAILLE : c'est d'elle que se déduit la place de l'image.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_lire_les_lignes()
-	_tracer_le_trait_commun()
+	_lire_les_pieds()
+	_caler_les_vues()
+	_tracer_les_traits()
+	_ecrire_les_mesures()
 
 
-func _poser_une_vignette(indice: int) -> void:
+func _ecrire_le_titre() -> void:
+	var titre := Label.new()
+	titre.name = "Titre"
+	titre.position = Vector2(MARGE, MARGE)
+	titre.text = (
+		"Les pieds des quatre classes, à l'échelle et dans la mise en scène du duel — " +
+		"le trait rouge suit la ligne du Warrior (0 = sa ligne, + = plus bas)."
+	)
+	titre.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
+	add_child(titre)
+
+
+## UNE VUE : un cadre qui COUPE son contenu, et la vignette dedans, à la place qu'un duel lui donne.
+## ⚠️ C'est le découpage qui rend la sonde lisible (voir l'en-tête) : le corps dépasse vers le haut, et c'est voulu — on
+## ne regarde que ce qui touche le sol.
+func _poser_une_vue(indice: int) -> void:
+	var vue := Control.new()
+	vue.name = "Vue%d" % indice
+	vue.clip_contents = true
+	vue.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vue.position = Vector2(
+		MARGE + (indice % VUES_PAR_RANGEE) * (TAILLE_D_UNE_VUE.x + ECART_ENTRE_LES_VUES),
+		MARGE + HAUTEUR_DU_TEXTE + int(indice / float(VUES_PAR_RANGEE)) \
+			* (TAILLE_D_UNE_VUE.y + HAUTEUR_DU_TEXTE + ECART_ENTRE_LES_VUES)
+	)
+	vue.size = TAILLE_D_UNE_VUE
+	add_child(vue)
+
 	var carte := CARTE.instantiate()
-	add_child(carte)
-	carte.position = Vector2(20.0 + indice * ECART_ENTRE_LES_VIGNETTES, 120.0)
-	carte.size = Vector2(200.0, 130.0)
+	vue.add_child(carte)
+	# ⚠️⚠️ ON LUI DONNE UNE TAILLE FIXE, ET POUR ÇA IL FAUT D'ABORD LUI RETIRER SES ANCRAGES (24 déc. 2026) : la vignette
+	# est livrée en pleine page (ses ancres couvrent tout son parent), donc `size` serait ROUILLÉ au premier passage de la
+	# mise en page et la vignette prendrait la taille de la vue — l'échelle du duel, elle, se calcule SUR cette place-là et
+	# ne vaudrait plus rien. C'est aussi ce que fait la fenêtre du duel, dont les deux vignettes ont des ancres d'angle et
+	# une taille écrite dans sa scène.
+	carte.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	carte.position = Vector2((TAILLE_D_UNE_VUE.x - TAILLE_DE_LA_VIGNETTE.x) * 0.5, 0.0)
+	carte.size = TAILLE_DE_LA_VIGNETTE
 	var fiche := FicheEntite.new()
 	fiche.nom = SERIES[indice][0]
 	fiche.animations = load(SERIES[indice][1])
 	carte.actualiser(fiche, 1, true)
-	# ⚠️ LE GROSSISSEMENT SE DEMANDE APRÈS L'ACTUALISATION, COMME LE FAIT LE DUEL : c'est lui qui rend les pieds
-	# jugeables à l'œil (et il déborde volontairement du cadre, comme dans la fenêtre d'un duel).
-	carte.grossir_l_image(GROSSISSEMENT_DE_LA_DEMONSTRATION)
+	# ⭐⭐⭐ LA MISE EN SCÈNE DU DUEL, PAR LA PORTE UNIQUE DE LA VIGNETTE : c'est elle qui porte l'échelle du duel, et
+	# l'auteur l'a demandée exprès (« en fonction du mode elle doit s'adapter »).
+	carte.regler_la_mise_en_scene(CarteDeCombat.MiseEnScene.DANS_UN_DUEL)
 	# ⚠️ COMME DANS LE DUEL : un combattant sur deux est retourné, et les infos sont cachées.
 	carte.retourner_l_image(indice % 2 == 0)
 	carte.cacher_les_infos()
 
+	_vues.append(vue)
+	_cartes.append(carte)
 
-## OÙ TOMBENT LES PIEDS DE CHAQUE IMAGE, EN PIXELS DE L'ÉCRAN DE LA SONDE. Même calcul que la vignette, par la même porte
-## de mesure : position de l'image + (les pieds, mesurés sur son cadre) × l'échelle posée.
-func _lire_les_lignes() -> void:
-	for enfant in get_children():
-		if not (enfant is Button):
-			continue
-		var carte := enfant as Button
-		var image := carte.find_child("ImagePerso", true, false) as Node2D
+
+## OÙ TOMBE LA LIGNE DES PIEDS DE CHAQUE CLASSE, DANS LE REPÈRE DE SA VIGNETTE.
+##
+## ⚠️⚠️ LA MESURE SE PREND EN REPÈRE DE LA VIGNETTE (globale moins globale), et JAMAIS par une formule recopiée : la place
+## de l'image et sa position ne vivent pas forcément dans le même espace, et l'écart entre les deux est exactement ce qui
+## m'avait fait croire à un décalage qui n'existait pas. La même porte que la vignette (`decalage_vertical_des_pieds`), et
+## une soustraction de positions : il ne reste alors aucun endroit où un écart peut se cacher.
+func _lire_les_pieds() -> void:
+	print("--- LA LIGNE DES PIEDS DE CHAQUE CLASSE (repère de sa vignette) ---")
+	for indice in _cartes.size():
+		var carte: Variant = _cartes[indice]
+		var image := carte.find_child("ImagePerso", true, false) as AnimatedSprite2D
 		if image == null:
+			_verifier_une_mesure(indice, "PAS D'IMAGE", 0.0)
 			continue
+		# ⚠️⚠️ ON FIGE LE DESSIN SUR SON IMAGE DE REPOS, ET C'EST INDISPENSABLE À CE QUE LA SONDE MONTRE (24 déc. 2026) :
+		# la vignette fait TOURNER son `idle`, et le dessin d'une autre image n'a pas la même boîte — la sonde montrerait
+		# alors un jour sous les semelles qui n'existe pas, celui-là même qu'on cherche. Or la mesure lit l'IMAGE DE REPOS
+		# (voir `AnimationsDeCreature._image_de_repos`) : les deux regardent donc la même image, et ce qu'on voit est
+		# exactement ce qui est mesuré.
+		image.frame = 0
+		image.pause()
 		var pieds := -AnimationsDeCreature.decalage_vertical_des_pieds(image)
-		_lignes.append(image.global_position.y + pieds * image.scale.y)
-		_noms.append(carte.label_nom.text if carte.label_nom != null else "?")
-		# ⚠️⚠️⚠️ TOUT EN COORDONNÉES GLOBALES (23 déc. 2026) : `position` est RELATIVE À LA VIGNETTE, donc une somme de
-		# positions locales ne prouve rien si la vignette elle-même n'est pas au même endroit — et deux vignettes peuvent
-		# avoir la même PLACE en taille et pas au même endroit, si leur étiquette de nom ne fait pas la même hauteur.
-		# On lit donc la place et la position GLOBALE : il ne reste alors aucun endroit où un écart peut se cacher.
-		var animee := image as AnimatedSprite2D
-		var dessinee: Texture2D = null
-		if animee != null and animee.sprite_frames != null:
-			dessinee = animee.sprite_frames.get_frame_texture(animee.animation, animee.frame)
-		var repos := AnimationsDeCreature.nom_de(animee.sprite_frames, AnimationsDeCreature.REPOS)
-		var mesuree := animee.sprite_frames.get_frame_texture(repos, 0)
-		print("  %-24s clip « %s » image %d | DESSINÉE %s (bas %d) | MESURÉE (repos) %s (bas %d)" % [
-			_noms[-1], animee.animation, animee.frame,
-			str(dessinee.get_size()), dessinee.get_image().get_used_rect().end.y if dessinee != null else -1,
-			str(mesuree.get_size()), mesuree.get_image().get_used_rect().end.y if mesuree != null else -1
+		var ligne: float = image.global_position.y + pieds * image.scale.y - carte.global_position.y
+		_lignes.append(ligne)
+		_noms.append(SERIES[indice][0])
+		var serie := (image as AnimatedSprite2D).sprite_frames
+		var repos := AnimationsDeCreature.nom_de(serie, AnimationsDeCreature.REPOS)
+		var mesuree := serie.get_frame_texture(repos, 0)
+		print("  %-22s ligne %+0.2f (échelle %0.3f, image %d) | repos « %s » %s, dessin bas %d | ligne donnée %s" % [
+			_noms[-1], ligne, image.scale.y, image.frame, repos, str(mesuree.get_size()),
+			mesuree.get_image().get_used_rect().end.y,
+			str(serie.get_meta(GameConstants.LIGNE_DES_PIEDS, "aucune")),
 		])
-		print("      vignette y = %0.1f | place %s | image GLOBALE y = %0.1f | étiquette %s (y %0.1f, h %0.1f)" % [
-			carte.global_position.y, str(carte.call("_place_de_l_image")), image.global_position.y,
-			str(carte.label_nom.text), carte.label_nom.global_position.y if carte.label_nom != null else -1.0,
-			carte.label_nom.size.y if carte.label_nom != null else -1.0
-		])
-		# ⚠️⚠️⚠️ LA VIGNETTE A-T-ELLE POSÉ L'IMAGE LÀ OÙ SA PROPRE FORMULE LE DIT ? On recalcule ici, à la main, ce que
-		# `_placer_l_image` promet — `place_center + (pieds − référence) × échelle` — et on le compare à ce qu'elle a
-		# réellement posé. Si les deux diffèrent, l'écart est dans la vignette et non dans la mesure.
-		var mesure := AnimationsDeCreature.decalage_vertical_des_pieds(image)
-		var reference: float = GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE.y
-		var place_du_noeud := carte.call("_place_de_l_image") as Rect2
-		var attendu := place_du_noeud.get_center().y + (mesure - reference) * image.scale.y
-		print("      mesure %+0.2f | référence %+0.2f | pieds posés %+0.2f px d'image | ATTENDU local %0.2f | RÉEL local %0.2f | écart %+0.2f" % [
-			mesure, reference, mesure - reference, attendu, image.position.y, image.position.y - attendu
-		])
-	print("--- OÙ TOMBENT LES PIEDS (écart entre le plus haut et le plus bas) ---")
-	for indice in _lignes.size():
-		print("  %-24s calculé y = %0.1f" % [_noms[indice], _lignes[indice]])
 	if _lignes.size() > 1:
-		print("  ⇒ écart des lignes CALCULÉES : %0.2f px" % (absf(_lignes.max() - _lignes.min())))
-	await get_tree().process_frame
-	_enregistrer_les_pieds()
+		var reference := _lignes[-1]
+		for indice in _lignes.size():
+			print("  %-22s %+0.2f px par rapport au Warrior" % [_noms[indice], _lignes[indice] - reference])
+		print("  ⇒ écart entre la plus haute et la plus basse : %+0.2f px" % (absf(_lignes.max() - _lignes.min())))
 
 
-## ⭐⭐⭐⭐⭐ LA COUPURE DES PIEDS, ENREGISTRÉE EN IMAGE (23 déc. 2026) : à l'échelle de la fenêtre, un pied fait sept pixels
-## et une capture réduite ne dit rien. On découpe donc les PIXELS RÉELS autour du trait, agrandis ×4, dans un fichier —
-## c'est la seule façon de juger un écart de deux pixels entre le pied du Warrior et celui d'un chevalier.
-##
-## ⚠️ ON DÉCOUPE AUTOUR DE LA LIGNE CALCULÉE, pas d'un relevé : c'est le trait tracé par la sonde qu'on veut voir par
-## rapport aux pieds, et les deux se lisent alors directement.
-func _enregistrer_les_pieds() -> void:
+## ⚠️ Un dernier filet : une classe qui n'a pas d'image n'a pas de ligne, et l'écart se mesurerait alors sur un trou. On le
+## dit à l'endroit où on le lit, avec le nom de la classe — la sonde est faite pour montrer, pas pour se taire.
+func _verifier_une_mesure(indice: int, quoi: String, ligne: float) -> void:
+	push_warning("%s : %s" % [SERIES[indice][0], quoi])
+	_lignes.append(ligne)
+	_noms.append(SERIES[indice][0])
+
+
+## LE MÊME DÉCALAGE POUR LES QUATRE VUES (voir l'en-tête) : on amène la ligne du Warrior sur le trait, et les trois autres
+## suivent — leurs écarts restent donc VISIBLES, exactement comme dans un duel.
+func _caler_les_vues() -> void:
 	if _lignes.is_empty():
 		return
-	var rendu := get_viewport().get_texture().get_image()
-	var facteur := Vector2(rendu.get_size()) / get_viewport_rect().size
-	var demi_largeur := 130
-	var demi_hauteur := 30
-	var centres: Array[float] = []
-	for enfant in get_children():
-		if not (enfant is Button):
-			continue
-		var carte := enfant as Button
-		var image := carte.find_child("ImagePerso", true, false) as Node2D
-		if image != null:
-			# ⚠️⚠️ ON DÉCOUPE AUTOUR DU **CORPS**, PAS DU CADRE (23 déc. 2026) : c'est le corps qui est posé au centre de
-			# la place, pas le cadre — l'écart entre les deux vaut des dizaines de pixels chez une arme longue, et mon
-			# premier découpage centré sur le cadre montrait donc l'arme d'un chevalier et le pied d'un autre.
-			var place := carte.call("_place_de_l_image") as Rect2
-			centres.append(carte.global_position.x + place.get_center().x)
-	var bande := Image.create_empty(demi_largeur * 2 * centres.size(), demi_hauteur * 2, false, Image.FORMAT_RGBA8)
-	bande.fill(Color(0.1, 0.1, 0.12, 1))
-	for indice in centres.size():
-		var ligne_du_cadre := int(_lignes[indice] * facteur.y)
-		for y in range(demi_hauteur * 2):
-			var ligne_source := ligne_du_cadre - demi_hauteur + y
-			if ligne_source < 0 or ligne_source >= rendu.get_height():
-				continue
-			for x in range(demi_largeur * 2):
-				var colonne_source := int(centres[indice] * facteur.x) - demi_largeur + x
-				if colonne_source < 0 or colonne_source >= rendu.get_width():
-					continue
-				bande.set_pixel(indice * demi_largeur * 2 + x, y, rendu.get_pixel(colonne_source, ligne_source))
-	bande.save_png("res://Tests/vue_du_bas_des_pieds.png")
-	print("  ⇒ coupure écrite : res://Tests/vue_du_bas_des_pieds.png (une bande de 260x60 par classe, autour du trait)")
+	var reference := _lignes[-1]
+	for indice in _cartes.size():
+		var carte: Variant = _cartes[indice]
+		carte.position.y += HAUTEUR_DU_TRAIT - reference
 
 
-## LE TRAIT QUE TOUS LES PIEDS DOIVENT TOUCHER : il suit LE WARRIOR, la classe de référence.
+## LE TRAIT DE CONTRÔLE, DANS CHAQUE VUE, À LA MÊME HAUTEUR — un pixel sous les pieds du Warrior (voir EPAISSEUR_DU_TRAIT).
+func _tracer_les_traits() -> void:
+	for vue in _vues:
+		var trait_commun := ColorRect.new()
+		trait_commun.name = "TraitCommun"
+		trait_commun.color = COULEUR_DU_TRAIT
+		trait_commun.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		trait_commun.position = Vector2(0.0, HAUTEUR_DU_TRAIT + 1.0)
+		trait_commun.size = Vector2(TAILLE_D_UNE_VUE.x, EPAISSEUR_DU_TRAIT)
+		trait_commun.z_index = 10
+		vue.add_child(trait_commun)
+
+
+## SOUS CHAQUE VUE, CE QU'ELLE VAUT — le chiffre seul, pour qu'il tienne dans la largeur de sa vue. ⚠️ Le sens du nombre
+## est écrit une seule fois, dans le titre : répété quatre fois il débordait de sa vue et passait par-dessus celui de la
+## voisine, ce qui rendait la sonde illisible au moment même où elle servait.
 ##
-## ⚠️⚠️⚠️ IL SE POSE SUR LA VALEUR **CALCULÉE**, ET JUSTE SOUS LES PIEDS (23 déc. 2026, correction de ma propre sonde).
-## Deux erreurs m'avaient fait croire à un décalage qui n'existait pas : le trait suivait un relevé de pixels *pollué par
-## le fond de la vignette*, et il était posé SUR la dernière ligne du dessin — il recouvrait donc les pieds au lieu de
-## passer dessous, ce qui se voit d'autant plus que les bottes des chevaliers sont larges là où le pied du Warrior est
-## fin. Le trait est maintenant TANGENT : il commence à la ligne des pieds, un pixel plus bas, et ne cache rien.
-func _tracer_le_trait_commun() -> void:
+## ⚠️ « 0 » VEUT DIRE « SUR LA LIGNE DU WARRIOR », et un positif veut dire « plus bas » : c'est la convention de l'axe des
+## écrans.
+func _ecrire_les_mesures() -> void:
 	if _lignes.is_empty():
 		return
-	var ligne_du_warrior := ColorRect.new()
-	ligne_du_warrior.color = Color(1.0, 0.35, 0.35, 0.7)
-	ligne_du_warrior.position = Vector2(0.0, _lignes[-1])
-	ligne_du_warrior.size = Vector2(size.x, 2.0)
-	ligne_du_warrior.z_index = 10
-	add_child(ligne_du_warrior)
+	var reference := _lignes[-1]
+	for indice in _lignes.size():
+		var texte := Label.new()
+		texte.name = "Mesure%d" % indice
+		texte.position = _vues[indice].position + Vector2(4.0, TAILLE_D_UNE_VUE.y + 2.0)
+		texte.text = "%s : %+0.2f px" % [_noms[indice], _lignes[indice] - reference]
+		texte.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
+		add_child(texte)

@@ -7,12 +7,16 @@
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="4_kqes5"]
 [ext_resource type="SpriteFrames" uid="uid://b16dppv77kq1p" path="res://Assets/Animations/Warrior/Warrior.tres" id="6_profil"]
 [ext_resource type="SpriteFrames" uid="uid://ddj5i51fxoqvk" path="res://Assets/Animations/Warrior/Warrior_tactique.tres" id="7_tactique"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Warrior/Warrior_hachette.tres" id="8_hachette"]
 
 [resource]
 script = ExtResource("3_hpycn")
 nom = "Boyd"
 animations = ExtResource("6_profil")
 animations_tactiques = ExtResource("7_tactique")
+animations_par_categorie = {
+"hachette": ExtResource("8_hachette")
+}
 palette = 6
 classe = 81
 race = 22

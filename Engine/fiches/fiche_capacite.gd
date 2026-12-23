@@ -154,7 +154,7 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ##
 ## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT LE POUVOIR EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse. C'est le cas
 ## de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un pouce.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre") var srpg_categorie: String = ""
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette") var srpg_categorie: String = ""
 ## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CE POUVOIR (22 déc. 2026) : ce qu'il gagne ou perd selon CE QU'IL AFFRONTE —
 ## une catégorie du triangle, une race, une classe. C'est le pendant exact de `FicheItem.effets_conditionnels`, et le
 ## même objet de données (`EffetConditionnel`) : le triangle doit se lire pareil des deux côtés.

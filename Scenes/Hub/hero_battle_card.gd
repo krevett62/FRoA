@@ -207,8 +207,34 @@ func actualiser(fiche: FicheEntite, rang: int, en_combat: bool = false, effectif
 ## portrait de Thief1 même mort est redevenu en surbrillance comme les autres portraits »).
 ## ⚠️ `modulate` et `self_modulate` sont deux choses : le deuil passe par `modulate`, l'éclat du héros
 ## actif par `self_modulate` (voir combat.gd) — ils ne se marchent donc plus sur les pieds.
+##
+## ⭐⭐⭐⭐⭐ ET LE DEUIL PEUT ATTENDRE L'IMPACT (24 déc. 2026, défaut signalé par l'auteur : « un personnage qui meurt
+## sur une attaque est grisé dès le DÉBUT de l'action, avant d'avoir reçu le coup fatal »).
+##
+## ⚠️⚠️ DANS UN DUEL, LE GRIS NE PEUT PAS SE DÉCIDER TOUT SEUL : les règles ont DÉJÀ appliqué les dégâts quand la fenêtre
+## s'ouvre (voir `ActionsDeCombat.resoudre_un_coup`), donc la fiche est morte dès la PREMIÈRE image du duel — et cette
+## porte, qui relit `est_vivant()`, annonçait la chute avant même que la hache descende.
+## ⇒ L'appelant qui sait QUAND elle doit se voir (voir `PopupDuCoup.jouer_la_reaction_du_defenseur`) fait patienter la
+## vignette : elle reste blanche, et l'ordre de montrer le deuil lui est donné à l'instant du coup.
+##
+## ⚠️ FAUX PAR DÉFAUT, ET REMIS À FAUX À CHAQUE OUVERTURE DU DUEL : c'est ce qui garantit que rien d'autre ne change —
+## le bandeau du donjon, la taverne et l'écran de combat n'attendent rien, et un mort y est gris tout de suite.
+var _deuil_differe: bool = false
+
+
 func rappeler_la_teinte(fiche: FicheEntite) -> void:
-	modulate = Color(0.4, 0.4, 0.4) if fiche != null and not fiche.est_vivant() else Color.WHITE
+	var tombe := fiche != null and not fiche.est_vivant() and not _deuil_differe
+	modulate = Color(0.4, 0.4, 0.4) if tombe else Color.WHITE
+
+
+## ⭐⭐⭐⭐⭐ FAIRE ATTENDRE LE DEUIL À CETTE VIGNETTE (24 déc. 2026, voir `_deuil_differe`) : tant qu'il est différé, un
+## personnage tombé garde sa teinte ordinaire au lieu d'être grisé d'avance.
+##
+## ⚠️⚠️ C'EST UNE PORTE, PAS UN RÉGLAGE : elle ne décide RIEN de la mort — elle dit seulement que ce n'est pas encore
+## l'heure de la montrer. Qui la referme doit redemander la teinte (`rappeler_la_teinte`), puisque c'est LUI qui a la
+## fiche, et c'est alors la vraie réponse qui s'affiche : blanche pour un vivant, grise pour un mort.
+func differer_le_deuil(differe: bool = true) -> void:
+	_deuil_differe = differe
 
 
 ## ==============================================================================

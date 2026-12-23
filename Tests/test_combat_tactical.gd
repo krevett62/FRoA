@@ -1217,6 +1217,51 @@ func _une_case_libre_hors_de(ecran: Variant, unite: FicheEntite, reference: Fich
 	return Vector2i(-1, -1)
 
 
+## ⭐⭐⭐ UNE CASE LIBRE À UNE DISTANCE EXACTE DU CORPS DE `reference` (24 déc. 2026), ou `Vector2i(-1, -1)`.
+##
+## ⚠️⚠️ « AU MOINS » NE SUFFIRAIT PAS, ET C'EST TOUT L'INTÉRÊT : les essais du duel à distance ont besoin d'une distance
+## CHOISIE, parce que c'est la SEULE qui sépare deux règles — une arme de portée 2 qui frappe à deux cases. ⚠️ La carte est
+## balayée dans un ordre FIXE (donc deux essais identiques trouvent la même case), et c'est à l'appelant de dire quand il
+## n'y en a pas.
+func _une_case_libre_a_distance(ecran: Variant, unite: FicheEntite, reference: FicheEntite, voulue: int) -> Vector2i:
+	var plateau: Variant = ecran.plateau
+	var taille: Vector2i = plateau.taille_de(unite)
+	var sienne: Vector2i = plateau.taille_de(reference)
+	for y in range(plateau.hauteur):
+		for x in range(plateau.largeur):
+			var case := Vector2i(x, y)
+			if not plateau.est_libre_pour(case, taille, null, [] as Array[Vector2i]):
+				continue
+			if plateau.distance_des_corps(plateau.origine_de(reference), sienne, case, taille) == voulue:
+				return case
+	return Vector2i(-1, -1)
+
+
+## ⭐ L'ARME TENUE, MONTÉE ICI : un objet se porte par son TYPE et son EMPLACEMENT (`equiper_item` refuse un objet sans
+## emplacement), et il doit être au sac avant d'être pris en main.
+##
+## ⚠️⚠️ AUCUNE ARME DU CATALOGUE N'EST CITÉE : c'est sa PORTÉE qui compte, et c'est l'essai qui la demande — la portée 2
+## étant celle qui distingue une arme de contact d'une arme de jet (voir les essais du duel à distance).
+func _une_arme_de_l_essai(fiche: FicheEntite, portee: int) -> FicheItem:
+	var arme := FicheItem.new()
+	arme.nom = "L'arme de l'essai"
+	arme.type = GameConstants.TypeItem.ARME
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	arme.portee = portee
+	fiche.inventaire.append(arme)
+	fiche.equiper_item(arme)
+	return arme
+
+
+## LES DEUX COMBATTANTS DOIVENT AVOIR UNE IMAGE DE COMBAT : la fenêtre d'un duel ne montre rien d'autre, et c'est sur eux
+## que se posent ses réglages (l'échelle, la descente, le resserrement). ⚠️ L'image elle-même n'a aucune importance — c'est
+## sa PLACE qui est mesurée, et un portrait sans série ferait disparaître ce qu'on regarde.
+func _ses_images_du_duel(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	for pour in [attaquant, defenseur]:
+		if pour.sprite == null:
+			pour.sprite = load("res://Assets/Icons/icon.svg") as Texture2D
+
+
 ## ==============================================================================
 ## 3. UN CLIC HORS DES CASES BLEUES NE FAIT RIEN
 ## ==============================================================================
@@ -1827,6 +1872,234 @@ func test_le_duel_descend_ses_deux_sprites() -> void:
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ==============================================================================
+## 4 quinquies. LA PLACE DES DEUX CORPS DANS LE DUEL (24 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE DUEL NE RAPPROCHE SES DEUX CORPS QUE QUAND LE COUP SE PORTE DE PRÈS (24 déc. 2026, défaut signalé par
+## l'auteur : « attaques à distance : les distances des sprites sont fausses, les deux combattants sont l'un sur l'autre »,
+## capture d'un duel « hachette contre hache de fer » à l'appui).
+##
+## ⚠️⚠️ LA CAUSE ÉTAIT UNE CONFUSION ENTRE DEUX NOTIONS QUE LE PROJET SÉPARE PARTOUT AILLEURS : la fenêtre se resserrait
+## sur la **PORTÉE DE L'ARME** (le « range = 1/2 » de la demande du 22 déc.) pendant que le geste, lui, se choisissait par
+## la **DISTANCE EN CASES** (voir `GameConstants.CASES_DU_CONTACT`). Une hachette — portée 2, donc resserrée — jetée
+## depuis deux cases mettait donc les deux figures au même endroit.
+##
+## ⚠️ LA PORTÉE DE L'ARME DE L'ESSAI EST 2, ET C'EST LA SEULE QUI DISTINGUE LES DEUX RÈGLES : à 1, les deux resserrent ;
+## à 3 et plus, aucune ne resserre. Un essai qui prendrait une arme de portée 5 passerait avec l'ancien code comme avec le
+## nouveau — il ne prouverait rien.
+##
+## ⚠️ LA MESURE SE FAIT CONTRE ZÉRO, DANS LE MÊME ÉTAT DE MISE EN PAGE : c'est le seul moyen d'isoler l'écart sans
+## recopier la formule de placement de la vignette (place, grossissement, cadrage du corps et des pieds).
+func test_le_duel_ne_resserre_que_les_coups_portes_de_pres() -> void:
+	var nom := "Le duel ne rapproche ses deux corps que quand le coup se porte de près"
+	_debut(nom)
+
+	var regles := ReglesStrategiques.new()
+	var attaquant := _un_heros("L'attaquant de l'essai")
+	var defenseur := _un_monstre("Le défenseur de l'essai")
+	_ses_images_du_duel(attaquant, defenseur)
+	var arme := _une_arme_de_l_essai(attaquant, 2)
+	_verifier(
+		arme != null and attaquant.get_arme_equipee() == arme,
+		"L'attaquant tient une arme de portée 2 (le cas de la hachette de l'auteur)"
+	)
+
+	var fenetre := (load(POPUP_DU_COUP) as PackedScene).instantiate() as PopupDuCoup
+	_verifier(fenetre != null, "La fenêtre du duel se charge")
+	if fenetre == null:
+		_fin(nom)
+		return
+	add_child(fenetre)
+	var decor := _une_image_du_combat(
+		int(GameConstants.FORMAT_DES_DECORS_DE_COMBAT.x), int(GameConstants.FORMAT_DES_DECORS_DE_COMBAT.y)
+	)
+
+	# 1. AU CONTACT : les deux corps viennent vers le centre, chacun de son côté.
+	fenetre.ouvrir(regles, attaquant, defenseur, decor, true, false, null, -1, GameConstants.CASES_DU_CONTACT)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_le_duel_ecarte(fenetre, PopupDuCoup.RESSERREMENT_DU_CORPS_A_CORPS, "au contact")
+
+	# 2. AU-DELÀ, PLUS RIEN — le cas de la hachette jetée, et celui du javelot.
+	for distance in [GameConstants.CASES_DU_CONTACT + 1, GameConstants.CASES_DU_CONTACT + 4]:
+		fenetre.ouvrir(regles, attaquant, defenseur, decor, true, false, null, -1, distance)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_le_duel_ecarte(fenetre, 0.0, "un coup à %d case(s), avec une arme de portée %d" % [distance, arme.portee])
+
+	remove_child(fenetre)
+	fenetre.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐⭐⭐ ET C'EST L'ÉCRAN QUI LUI DIT DE QUELLE DISTANCE LE COUP PART (24 déc. 2026) : la fenêtre ne voit pas le
+## plateau, donc une distance qu'on oublierait de lui transmettre la ferait retomber sur la portée de l'arme — le défaut
+## ci-dessus, pris par l'autre bout.
+##
+## ⚠️⚠️ L'ESSAI PASSE PAR `_frapper`, LA VRAIE PORTE D'UN COUP : c'est le BRANCHEMENT qu'il éprouve (l'écran mesure, la
+## fenêtre reçoit), pas la règle — celle-ci est tenue par l'essai précédent, qui monte la fenêtre seul.
+func test_l_ecran_donne_la_distance_du_coup_a_la_fenetre() -> void:
+	var nom := "L'écran donne la distance du coup à la fenêtre du duel"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+	_verifier(monstre != null, "Un adversaire est posé sur le plateau")
+	if monstre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	# ⚠️ ASSEZ DE POINTS DE VIE POUR ENCAISSER LE COUP : on regarde la place des deux corps, pas une chute derrière.
+	monstre.pv_max = 9999
+	monstre.pv_actuels = 9999
+	_ses_images_du_duel(heros, monstre)
+
+	# ⭐⭐⭐ ON L'ÉLOIGNE À LA DISTANCE QUI SÉPARE LES DEUX RÈGLES, et on la LIT ensuite sur le plateau : l'essai ne parie
+	# sur aucune case du déploiement, il en CHERCHE une libre à la bonne distance. ⚠️ On écarte les autres occupants
+	# d'abord — un corps large posé à l'aveugle recouvrirait la case d'un voisin.
+	var voulue := GameConstants.CASES_DU_CONTACT + 1
+	var camp: int = ecran.plateau.camp_de(monstre)
+	var taille: Vector2i = ecran.plateau.taille_de(monstre)
+	for autre in ecran.plateaux_occupants():
+		if autre != heros and autre != monstre:
+			ecran.plateau.retirer(autre)
+	var ailleurs := _une_case_libre_a_distance(ecran, monstre, heros, voulue)
+	_verifier(ailleurs != Vector2i(-1, -1), "Le plateau a une case libre à %d cases du héros" % voulue)
+	if ailleurs == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(nom)
+		return
+	ecran.plateau.retirer(monstre)
+	_verifier(ecran.plateau.poser(monstre, ailleurs, camp, taille), "L'adversaire s'y tient")
+	var distance: int = ecran.plateau.distance_des_corps(
+		ecran.plateau.origine_de(heros), ecran.plateau.taille_de(heros),
+		ecran.plateau.origine_de(monstre), taille
+	)
+	_egal(distance, voulue, "…et les deux corps sont bien à cette distance")
+
+	_au_tour_de(ecran, heros)
+	ecran.regles = ReglesStrategiques.new()
+	ecran.fenetre_du_coup = true
+	# ⚠️ UNE ARME DE PORTÉE 2 À LA MAIN : à portée 1 le coup serait hors d'allonge, et à 3 et plus les deux règles
+	# s'accorderaient — on ne regarderait alors rien du tout.
+	_une_arme_de_l_essai(heros, 2)
+	ecran._frapper(heros, monstre)
+
+	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
+	_verifier(fenetre != null, "L'écran se dote d'une fenêtre de coup")
+	if fenetre == null:
+		ecran.queue_free()
+		_fin(nom)
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	_egal(
+		fenetre._distance_du_coup, distance,
+		"⭐⭐⭐ La fenêtre a reçu la distance du coup, telle que le plateau la voit"
+	)
+	_le_duel_ecarte(fenetre, 0.0, "un coup porté à %d case(s) avec une arme de portée 2" % distance)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐⭐⭐ LA FENÊTRE D'UN DUEL NE GRISE UN MORT QU'À L'INSTANT DU COUP (24 déc. 2026, défaut signalé par l'auteur :
+## « un personnage qui meurt sur une attaque est grisé dès le DÉBUT de l'action, avant d'avoir reçu le coup fatal »).
+##
+## ⚠️⚠️ LA FICHE EST DÉJÀ MORTE QUAND LA FENÊTRE S'OUVRE — les règles ont résolu le coup avant (voir
+## `ActionsDeCombat.resoudre_un_coup`) —, et la vignette, qui relit `est_vivant()` à chaque rafraîchissement, annonçait
+## donc la chute avant même que la hache descende. L'essai regarde les DEUX moments, et il ne recopie pas la couleur du
+## deuil : il vérifie qu'elle N'EST PAS là à l'ouverture, et qu'elle EST là à l'impact.
+func test_le_duel_ne_grise_un_mort_qu_a_l_instant_du_coup() -> void:
+	var nom := "La fenêtre d'un duel ne grise un mort qu'à l'instant du coup"
+	_debut(nom)
+
+	var regles := ReglesStrategiques.new()
+	var attaquant := _un_heros("L'attaquant de l'essai")
+	var defenseur := _un_monstre("Le défenseur de l'essai")
+	_ses_images_du_duel(attaquant, defenseur)
+	# ⚠️ LA CIBLE EST MORTE, ET DÉJÀ : c'est exactement l'état dans lequel la fenêtre la reçoit en jeu, puisque le coup
+	# est jugé avant qu'elle s'ouvre.
+	defenseur.pv_actuels = 0
+	_verifier(not defenseur.est_vivant(), "La cible est morte avant l'ouverture")
+
+	var fenetre := (load(POPUP_DU_COUP) as PackedScene).instantiate() as PopupDuCoup
+	_verifier(fenetre != null, "La fenêtre du duel se charge")
+	if fenetre == null:
+		_fin(nom)
+		return
+	add_child(fenetre)
+	var decor := _une_image_du_combat(
+		int(GameConstants.FORMAT_DES_DECORS_DE_COMBAT.x), int(GameConstants.FORMAT_DES_DECORS_DE_COMBAT.y)
+	)
+	fenetre.ouvrir(
+		regles, attaquant, defenseur, decor, true, false, null, -1, GameConstants.CASES_DU_CONTACT
+	)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	_verifier(
+		fenetre.vignette_defenseur != null and fenetre.vignette_defenseur.modulate.is_equal_approx(Color.WHITE),
+		"⭐⭐⭐ À l'ouverture, le mort garde sa teinte ordinaire : sa chute n'est pas encore annoncée"
+	)
+	_verifier(
+		fenetre.vignette_attaquant != null and fenetre.vignette_attaquant.modulate.is_equal_approx(Color.WHITE),
+		"…et le vivant d'en face est blanc, comme partout ailleurs"
+	)
+
+	# ⭐ L'IMPACT — la seule porte qui ait le droit de le griser (voir `jouer_la_reaction_du_defenseur`).
+	fenetre.jouer_la_reaction_du_defenseur(true, true)
+	_verifier(
+		fenetre.vignette_defenseur != null and not fenetre.vignette_defenseur.modulate.is_equal_approx(Color.WHITE),
+		"⭐⭐⭐ C'est l'impact qui le grise, et pas l'ouverture"
+	)
+	_verifier(
+		fenetre.vignette_attaquant != null and fenetre.vignette_attaquant.modulate.is_equal_approx(Color.WHITE),
+		"…et le vivant d'en face reste blanc après le coup"
+	)
+
+	remove_child(fenetre)
+	fenetre.queue_free()
+	_fin(nom)
+
+
+## OÙ SONT LES DEUX CORPS, MESURÉ (voir les trois essais du duel) : chaque vignette est remise à zéro pour lire sa place,
+## puis reçoit l'écart qu'on attend — l'essai ne recopie donc AUCUNE formule de placement.
+##
+## ⚠️⚠️ LE SENS COMPTE AUTANT QUE LA VALEUR : l'attaquant va vers la DROITE, le défenseur vers la GAUCHE. Et l'écart ne
+## doit JAMAIS bouger la hauteur, sans quoi les deux personnages ne seraient plus sur le même sol.
+func _le_duel_ecarte(fenetre: PopupDuCoup, ecart: float, quand: String) -> void:
+	for cote in [["attaquant", 1.0], ["défenseur", -1.0]]:
+		var nom_du_cote: String = cote[0]
+		var sens: float = cote[1]
+		var vignette: Variant = fenetre.vignette_attaquant if sens > 0.0 else fenetre.vignette_defenseur
+		_verifier(vignette != null, "La fenêtre a sa vignette de %s" % nom_du_cote)
+		if vignette == null:
+			continue
+		var image := vignette.find_child("ImagePerso", true, false) as Node2D
+		_verifier(image != null, "…et son image")
+		if image == null:
+			continue
+		var pose := image.position
+		vignette.decaler_l_image(0.0)
+		var sans_ecart := image.position
+		vignette.decaler_l_image(sens * ecart)
+		_verifier(
+			is_equal_approx(pose.x - sans_ecart.x, sens * ecart),
+			"⭐⭐⭐ %s : l'écart du %s vaut %.1f px, vers %s" % [
+				nom_du_cote, quand, ecart,
+				"la droite" if sens > 0.0 else "la gauche",
+			]
+		)
+		_verifier(
+			is_equal_approx(pose.y, sans_ecart.y),
+			"…et il ne l'a pas bougé d'un pixel en hauteur (les deux corps restent sur le même sol)"
+		)
 
 
 ## ==============================================================================
