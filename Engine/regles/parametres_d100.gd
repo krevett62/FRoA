@@ -242,7 +242,12 @@ const NOMS_DES_STATISTIQUES := "aucun,force,constitution,dexterite,agilite,intel
 @export var bits_options: int = 0
 
 
-## Un jeu de paramètres « normaux », pour une attaque qui n'en déclare aucun
+## Un jeu de paramètres « normaux » : les valeurs par défaut de cette classe, telles quelles.
+##
+## ⚠️⚠️ CE N'EST PLUS CE QUE COMPARE UNE ATTAQUE DE BASE (24 déc. 2026) : l'attaque qui ne déclare aucune
+## capacité se juge sur DEXTÉRITÉ contre AGILITÉ (seuil 30), et ses paramètres viennent de
+## `ReglesD100.parametres_de_l_attaque_de_base()`. Les défauts d'ici — « attaque » contre « defense » — restent
+## ceux d'un pouvoir qui n'écrit pas ses colonnes de touche.
 static func normaux() -> ParametresD100:
 	return ParametresD100.new()
 

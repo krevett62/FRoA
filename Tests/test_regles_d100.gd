@@ -1011,6 +1011,48 @@ func test_le_critique_ne_vaut_qu_une_fois() -> void:
 	_fin("Le facteur de critique n'est écrit qu'une seule fois")
 
 
+## ⭐⭐⭐⭐⭐ L'ATTAQUE DE BASE — celle qui ne déclare AUCUNE capacité (49 monstres du d100, ET TOUS LES
+## PERSONNAGES) : elle se juge sur la paire écrite en tête de ReglesD100, et sur son seuil. Ces valeurs sont
+## LUES, jamais recopiées : l'auteur les déplace quand il veut.
+##
+## ⚠️ CE TEST NE DIT RIEN DES DONNÉES DU CATALOGUE — ni ce que porte `attack.tres`, ni ce que valent les
+## constantes. Il vérifie le MÉCANISME : l'attaque sans capacité suit ces constantes, et une capacité garde
+## les siennes.
+func test_l_attaque_de_base_suit_les_constantes_du_haut_du_fichier() -> void:
+	_debut("L'attaque de base se juge sur la paire déclarée en tête de ReglesD100")
+
+	var regles := ReglesD100.new()
+	var sans_capacite := regles.parametres_de(null)
+	_egal(sans_capacite.stat_attaque, ReglesD100.ATTAQUE_DE_BASE_STAT_ATTAQUE, "La statistique d'attaque de l'attaque de base")
+	_egal(sans_capacite.stat_defense, ReglesD100.ATTAQUE_DE_BASE_STAT_DEFENSE, "Sa statistique de défense")
+	_egal(sans_capacite.seuil_touche, ReglesD100.ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE, "Son seuil de touche")
+	# ⚠️ La TOUCHE change, les DÉGÂTS non : att/def restent la paire des dégâts.
+	var defauts := ParametresD100.new()
+	_egal(sans_capacite.stat_degats, defauts.stat_degats, "La statistique de dégâts ne bouge pas")
+	_egal(sans_capacite.stat_defense_degats, defauts.stat_defense_degats, "…ni celle qui défend les dégâts")
+
+	# Une capacité garde SES colonnes : le repli ne les écrase pas.
+	var capacite := _creer_capacite("100", "200")
+	capacite.parametres_d100.stat_attaque = "force"
+	_egal(regles.parametres_de(capacite).stat_attaque, "force", "Une capacité garde la statistique qu'elle déclare")
+	_egal(regles.parametres_de(capacite).seuil_touche, "100", "…et son propre seuil de touche")
+
+	# Et le MÉCANISME jusqu'au bout : c'est bien la caractéristique déclarée qui entre dans le coup. On met une
+	# valeur dans la statistique des constantes, et une autre (différente) dans l'ancienne paire : le coup doit
+	# lire la première.
+	var jauge := 40
+	var attaquant := _creer_combattant("Ragnar", jauge + 7, 0)
+	attaquant.set(ReglesD100.ATTAQUE_DE_BASE_STAT_ATTAQUE, jauge)
+	_egal(regles.bonus_attaque(attaquant), jauge, "Le coup lit la statistique déclarée, pas l'ancienne paire")
+	_egal(
+		regles.resoudre_attaque(attaquant, _creer_combattant("Gobelin", 0, 0)).attaque,
+		jauge,
+		"…et c'est cette valeur qui entre dans le jet"
+	)
+
+	_fin("L'attaque de base se juge sur la paire déclarée en tête de ReglesD100")
+
+
 ## Un pouvoir du classeur tel que l'import l'écrit : ses paramètres portent tout ce qu'il fait.
 func _pouvoir(type_effet: GameConstants.Effect, cible: GameConstants.EffectTarget, nom: String) -> FicheCapacite:
 	var cap := FicheCapacite.new()

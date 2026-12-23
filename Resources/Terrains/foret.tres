@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheTypeDeTerrain" format=3 uid="uid://crj1dbwp1wje3"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_prp2l"]
+[ext_resource type="Texture2D" uid="uid://cyc4aij4eq30f" path="res://Assets/Backgrounds/Battle/FE/FE Plains Remake.png" id="2_1g87p"]
+[ext_resource type="Script" uid="uid://ck0ggud2msgn0" path="res://Engine/tactique/fiche_type_de_terrain.gd" id="3_pkd48"]
+
+[resource]
+script = ExtResource("3_pkd48")
+id = "plaine"
+nom = "Plaine"
+couleur = Color(0.20321727, 0.39629498, 0, 0.4509804)
+fond = ExtResource("2_1g87p")
+prix_d_entree = 1.0
+metadata/_custom_type_script = "uid://ck0ggud2msgn0"

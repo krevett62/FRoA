@@ -51,6 +51,33 @@ const SURPRISE_MONSTRES: int = 90
 ## porte désormais la vraie caractéristique (voir GameConstants.CARACTERISTIQUES).
 const STAT_AGILITE: String = "agilite"
 
+## ⭐⭐⭐⭐⭐ CE QUE COMPARE UNE ATTAQUE DE BASE, ET SON SEUIL — décision de l'auteur (24 déc. 2026) :
+## « tu alignes sur dex/agi le repli par défaut et le seuil laisse-le à 30 dans une constante en haut de
+## regles_d100, comme tu as fait pour le % de base en stratégique avec BASE_DE_TOUCHE ».
+##
+## ⚠️⚠️ IL Y A DEUX SORTES D'ATTAQUE DANS CE SYSTÈME, ET ELLES NE SE JUGENT PAS SUR LA MÊME CHOSE :
+##   • celle d'une créature qui DÉCLARE son attaque de base (l'« Attack » du classeur, `attack.tres`, que 57 des
+##     monstres du dossier d100 portent, ou un pouvoir d'attaque que la fiche nomme dans ses attaques de base)
+##     frappe avec SES propres colonnes : c'est la donnée qui parle, et ces constantes ne la touchent pas ;
+##   • celle qui n'en déclare AUCUNE — 49 de ces monstres, et TOUS LES PERSONNAGES (aucun des 1419 objets du
+##     catalogue ne porte de paramètres d100) — n'a que cette porte-ci : `ReglesD100.resoudre_attaque` →
+##     `parametres_de_l_attaque_de_base()`. Ce sont ces trois constantes qui la règlent.
+##
+## ⭐⭐⭐ AVANT LE 24 DÉC. 2026, ce repli comparait « attaque » contre « defense » — c'est-à-dire la paire des
+## DÉGÂTS (Att = Force + équipement, Def = Constitution + équipement), qu'aucune donnée du catalogue ne demandait
+## pour toucher (mesuré : 0 pouvoir sur 183, 0 objet sur 1419). Un personnage frappait donc autrement que les
+## monstres du même classeur. L'auteur a tranché : DEXTÉRITÉ contre AGILITÉ, comme l'« Attack » du classeur.
+##
+## ⚠️ LE SEUIL, LUI, RESTE 30 : c'est celui de la ligne « Melee attack », dont ces paramètres sont les valeurs
+## par défaut (voir `ParametresD100.seuil_touche`). Le changer est une décision d'équilibrage, pas une
+## correction — d'où cette constante, à portée de main.
+##
+## ⚠️⚠️ ET LA PAIRE DES DÉGÂTS NE BOUGE PAS : `stat_degats` et `stat_defense_degats` gardent « attaque » et
+## « defense ». C'est la TOUCHE qui change, pas les dégâts.
+const ATTAQUE_DE_BASE_STAT_ATTAQUE: String = "dexterite"
+const ATTAQUE_DE_BASE_STAT_DEFENSE: String = "agilite"
+const ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE: String = "30"
+
 ## Formule de dégâts utilisée (DAMAGE_CALCULATION valait 1 dans le VBA)
 var mode_degats: ModeDegats = ModeDegats.LINEAIRE
 ## Le VBA calcule le seuil d'échec critique sur le seuil de CRITIQUE (Fix(crit / 10)).
@@ -146,7 +173,25 @@ func _selon_le_classeur(cap: FicheCapacite, type_recherche: GameConstants.Effect
 func parametres_de(capacite: FicheCapacite) -> ParametresD100:
 	if capacite != null and capacite.parametres_d100 != null:
 		return capacite.parametres_d100
-	return ParametresD100.normaux()
+	return parametres_de_l_attaque_de_base()
+
+
+## ⭐⭐⭐⭐⭐ LES PARAMÈTRES D'UNE ATTAQUE DE BASE — celle qui ne déclare AUCUNE capacité : voir les trois
+## constantes en tête de ce fichier, qui disent ce qu'elle compare et son seuil.
+##
+## ⚠️ On part des valeurs par défaut de `ParametresD100` et on ne change QUE la paire de touche et le seuil :
+## les dégâts, l'élément, la variance et le critique restent ce qu'ils étaient — l'arme apporte ensuite son
+## élément et son effet de bord comme toujours (voir `element_effectif`).
+##
+## ⚠️⚠️ UN JEU NEUF À CHAQUE APPEL, JAMAIS UN PARTAGÉ : plusieurs lecteurs s'en servent (la résolution, la
+## valeur d'attaque affichée au journal, la défense lue sur la cible) et un cache partagé se ferait modifier par
+## le premier qui écrirait dedans.
+static func parametres_de_l_attaque_de_base() -> ParametresD100:
+	var params := ParametresD100.new()
+	params.stat_attaque = ATTAQUE_DE_BASE_STAT_ATTAQUE
+	params.stat_defense = ATTAQUE_DE_BASE_STAT_DEFENSE
+	params.seuil_touche = ATTAQUE_DE_BASE_SEUIL_DE_TOUCHE
+	return params
 
 
 ## ⭐ LES EFFETS D'UN POUVOIR DU CLASSEUR, HORS COMBAT : le d100 n'écrit pas ses effets dans sa
@@ -205,8 +250,14 @@ func texte_attaque(attaquant: FicheEntite) -> String:
 	return str(bonus_attaque(attaquant))
 
 
-## Attaque de base (l'interface commune) : une capacité sans seuils propres, résolue avec
-## les données de l'arme. En VBA, l'attaque de base est elle aussi un pouvoir (« Attack »).
+## Attaque de base (l'interface commune) — LA route d'une attaque qui ne déclare aucune capacité : ses
+## paramètres viennent de `parametres_de_l_attaque_de_base()` (dextérité contre agilité, seuil 30 : voir les
+## constantes en tête de ce fichier), complétés des données de l'arme.
+##
+## ⚠️⚠️ ET EN VBA, ELLE EST POURTANT UN POUVOIR : le classeur ne connaît pas d'attaque sans pouvoir — c'est
+## l'« Attack » (dextérité contre agilité, seuil 20) que 57 monstres du dossier d100 portent vraiment. Les
+## créatures qui ne le portent pas — 49 monstres, et tous les personnages — n'ont que ce repli, qu'on fait donc
+## frapper sur la même paire que lui (décision de l'auteur, 24 déc. 2026).
 ##
 ## ⚠️ `_main_secondaire` n'est JAMAIS lu ici : le d100 ne connaît pas d'attaque de la main gauche
 ## (deux armes y ajoutent à l'ATTAQUE, donc aux dégâts, mais ne donnent pas un coup de plus — voir

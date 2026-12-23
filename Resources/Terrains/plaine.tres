@@ -11,5 +11,4 @@ nom = "Plaine"
 couleur = Color(0.20321727, 0.39629498, 0, 0.4509804)
 fond = ExtResource("2_wvihk")
 prix_d_entree = 1.0
-repete = false
 metadata/_custom_type_script = "uid://ck0ggud2msgn0"
