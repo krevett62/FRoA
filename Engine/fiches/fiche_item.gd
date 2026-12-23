@@ -646,6 +646,31 @@ func difficulte_de_parchemin() -> int:
 ##
 ## ⚠️ « 0 » veut dire « je ne dis rien » : l'objet n'impose rien, et c'est ce que font tous ceux du projet.
 @export var range_squares: int = 0
+## ⭐⭐⭐ LA PORTÉE MINIMALE DE L'OBJET, EN CASES — une règle du mode STRATÉGIQUE (24 déc. 2026, demande de
+## l'auteur : « il faudra également qu'on puisse définir une portée "minimum" pour certaines armes où on ne peut
+## pas les utiliser ; dans ce mode un arc par exemple ne tire pas au corps à corps »).
+##
+## ⚠️ « 0 » veut dire « je ne dis rien » (la convention du projet) : l'objet reste utilisable au contact, et c'est
+## ce que font TOUS ceux du projet — aucune arme existante ne change donc de comportement.
+## ⭐ Un arc écrit `range_squares_min = 2` : il tire de deux cases et plus, et refuse le corps à corps.
+##
+## ⚠️⚠️ C'EST UNE RÈGLE DE **MODE**, PAS DE SYSTÈME : les trois SYSTÈMES sont d20, d100 et srpg ; les trois MODES
+## sont classique, tactique et stratégique. Seul le mode STRATÉGIQUE lit ce champ (voir
+## `ReglesStrategiques.peut_frapper_a_distance`) — le couloir du classique ne le connaît pas, et le mode tactique
+## non plus.
+@export var range_squares_min: int = 0
+## ⭐⭐⭐ L'OBJET OFFRE-T-IL UNE RIPOSTE ? (mode STRATÉGIQUE) : vrai veut dire qu'une attaque portée AVEC cet objet
+## ouvre une CONTRE-ATTAQUE à qui la reçoit — « la plupart des attaques en stratégique offrent une riposte à
+## l'adversaire », dit l'auteur.
+##
+## ⚠️ FAUX PAR DÉFAUT, DONC RIEN NE CHANGE : l'auteur l'allume objet par objet, et une donnée muette n'ouvre rien.
+##
+## ⚠️⚠️ NE PAS CONFONDRE AVEC LA RIPOSTE D'UN EFFET (`ApplicationEffets`, « Riposte de X ! ») : celle-là inflige
+## ses dégâts et ses états SANS jet, automatiquement, sur une attaque au corps à corps. Ici, c'est un NOUVEAU JET
+## D'ATTAQUE avec sa propre animation et sa propre ligne de journal, juste après la première — c'est la
+## distinction de l'auteur, et c'est elle qui justifie deux noms : la riposte d'un côté, la contre-attaque de
+## l'autre (voir `ReglesStrategiques.ouvre_une_contre_attaque`).
+@export var riposte_active: bool = false
 
 
 ## ==============================================================================

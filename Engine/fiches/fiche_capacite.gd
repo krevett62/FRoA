@@ -498,6 +498,16 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ##
 ## ⚠️ « 0 » veut dire « je ne dis rien » : la bande de `portee` reste alors la seule à parler.
 @export var range_squares: int = 0
+## ⭐⭐⭐ LA PORTÉE MINIMALE, EN CASES — une règle du mode STRATÉGIQUE (le pendant de `FicheItem.range_squares_min`,
+## où le pourquoi est écrit en entier) : un pouvoir de tir qui ne se lance pas au contact.
+## ⚠️ « 0 » = « je ne dis rien », et seul le mode stratégique la lit (`ReglesStrategiques.peut_frapper_a_distance`).
+@export var range_squares_min: int = 0
+## ⭐⭐⭐ CE POUVOIR OFFRE-T-IL UNE RIPOSTE ? (mode STRATÉGIQUE) : vrai veut dire qu'une attaque menée AVEC ce
+## pouvoir ouvre une CONTRE-ATTAQUE à celui qui la reçoit — le pendant exact du champ d'objet, et l'auteur a
+## demandé les deux (« tout item ou capacité qui a le bool `riposte_active` sur vrai »).
+## ⚠️ FAUX PAR DÉFAUT : rien ne change tant qu'il n'est pas allumé, donnée par donnée (voir
+## `FicheItem.riposte_active`, qui dit aussi en quoi la contre-attaque diffère de la riposte d'un effet).
+@export var riposte_active: bool = false
 
 ## ⭐⭐⭐ LA FORME DE LA ZONE, ET SON CÔTÉ EN CASES (demande de l'auteur, 14 déc. 2026). `forme_de_zone` dit ce
 ## que le pouvoir couvre, et `taille_de_zone` son côté — voir GameConstants.FormeDeZone, où les quatre formes

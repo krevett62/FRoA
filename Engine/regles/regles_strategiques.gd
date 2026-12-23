@@ -53,6 +53,25 @@ const BASE_DE_TOUCHE: int = 70
 ## Ce qu'un point de Vitesse (l'Agilité) change au nombre de coups d'un attaquant plus rapide que sa cible.
 const COUPS_PAR_POINT_DE_VITESSE: float = 0.2
 
+## ⭐⭐⭐⭐⭐ LA CONTRE-ATTAQUE EST OUVERTE, ET C'EST LE POINT DU MODE (24 déc. 2026, demande de l'auteur : « une
+## nouvelle règle pour le combat SRPG : la riposte »).
+##
+## ⚠️⚠️ C'EST UNE RÈGLE DE **MODE**, PAS DE SYSTÈME — et la distinction est celle de l'auteur : les trois SYSTÈMES
+## sont **d20**, **d100** et **srpg** ; les trois MODES sont **classique**, **tactique** et **stratégique**. Tactique
+## et stratégique partagent la base mais divergent sur des points nets — celui-ci en est un. La contre-attaque
+## appartient au **STRATÉGIQUE SEUL** : le mode tactique et le couloir du classique ne la connaissent pas.
+##
+## ⭐⭐ ACTIVE PAR DÉFAUT — « c'est le point du mode stratégique » (l'auteur). ⚠️ Ce que cette constante ouvre est
+## une POSSIBILITÉ : chaque attaque décide ensuite si elle la donne, par sa donnée
+## (`FicheItem.riposte_active` / `FicheCapacite.riposte_active`, tous deux FAUX par défaut), donc une donnée muette
+## n'ouvre rien et rien n'a changé tant que l'auteur n'allume pas.
+##
+## ⚠️⚠️ LA RIPOSTE D'UN EFFET (`ApplicationEffets`, « Riposte de X ! ») EST AUTRE CHOSE : elle inflige ses dégâts
+## et ses états SANS jet, tout de suite, sur une attaque au corps à corps. Ici, c'est un NOUVEAU JET D'ATTAQUE,
+## avec son animation et sa ligne de journal, APRÈS la première attaque — la règle est dans
+## `ouvre_une_contre_attaque`, juste en bas.
+const CONTRE_ATTAQUE_ACTIVE: bool = true
+
 ## ⭐⭐⭐ LES DEUX PROFILS DE CARACTÉRISTIQUES (21 déc. 2026, demande de l'auteur) — les clés du code, jamais les
 ## mots affichés :
 ##   • L'ATTAQUE DE BASE — l'arme tenue — se juge sur Skill contre Speed ;
@@ -409,3 +428,94 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 ## LE SYSTÈME, EN UNE PHRASE (journal, écran de règles).
 func nom_du_systeme() -> String:
 	return "stratégique (d100, sans initiative)"
+
+
+## ==============================================================================
+## LA CONTRE-ATTAQUE ET LA PORTÉE MINIMALE (règles du MODE STRATÉGIQUE, 24 déc. 2026)
+## ==============================================================================
+
+## La plus COURTE distance à laquelle cette créature peut frapper, en cases : ce que sa DONNÉE déclare
+## (`range_squares_min` de l'arme tenue, ou d'une attaque de base), et **1** quand rien ne dit rien — « 0 » étant
+## « je ne dis rien » (la convention du projet), une arme muette frappe au contact.
+##
+## ⚠️ C'EST LA RÉCIPROQUE DE LA PORTÉE MAXIMALE, dont la lecture vit dans l'écran du plateau (`_portee_de`) :
+## ici on ne lit QUE le minimum, et l'intervalle des deux se vérifie en un seul appel (`peut_frapper_a_distance`).
+static func portee_minimale_de(creature: FicheEntite) -> int:
+	if creature == null:
+		return 1
+	var minimum := 0
+	var arme := creature.get_arme_equipee()
+	if arme != null:
+		minimum = maxi(minimum, arme.range_squares_min)
+	for attaque in creature.get_attaques_de_base():
+		if attaque != null:
+			minimum = maxi(minimum, attaque.range_squares_min)
+	return maxi(1, minimum)
+
+
+## La plus GRANDE distance à laquelle cette créature peut frapper : son arme — `range_squares` EN CASES, sinon sa
+## bande `portee` — **ET** ses attaques de base, dont la portée se lit par la règle des zones (un cône porte à sa
+## taille). C'est mot pour mot la lecture de `_portee_de`, l'écran du plateau, et la règle des zones est partagée
+## avec lui (`ReglesTactiques.portee_effective_d_une_capacite`, la base des deux modes).
+static func portee_maximale_de(creature: FicheEntite) -> int:
+	if creature == null:
+		return 1
+	var portee: int = creature.portee
+	var arme := creature.get_arme_equipee()
+	if arme != null:
+		portee = arme.range_squares if arme.range_squares > 0 else arme.portee
+	for attaque in creature.get_attaques_de_base():
+		if attaque != null:
+			portee = maxi(portee, ReglesTactiques.portee_effective_d_une_capacite(attaque))
+	return maxi(1, portee)
+
+
+## ⭐⭐⭐ CETTE CRÉATURE PEUT-ELLE FRAPPER À CETTE DISTANCE ? L'INTERVALLE DES DEUX PORTÉES, ET RIEN D'AUTRE.
+##
+## ⚠️ La distance se mesure entre les CORPS (`PlateauTactique.distance_des_corps`, comme partout sur le plateau) —
+## ce n'est pas à cette fonction de la calculer, c'est à l'appelant, qui seul connaît les cases.
+## ⭐ Le minimum vient de la DONNÉE de l'arme (`range_squares_min`, 0 = muet = contact permis) : un arc ne frappe
+## donc pas au corps à corps, sans qu'aucune règle du d20 ou du mode tactique n'ait à le savoir.
+static func peut_frapper_a_distance(creature: FicheEntite, distance: int) -> bool:
+	return distance >= portee_minimale_de(creature) and distance <= portee_maximale_de(creature)
+
+
+## La DONNÉE qui a porté le coup annonce-t-elle une riposte ? L'ARME tenue, ou la CAPACITÉ lancée — les deux
+## portent le même drapeau (`riposte_active`), faux par défaut, et l'auteur a demandé les deux.
+static func la_source_ouvre_une_riposte(source: Variant) -> bool:
+	if source is FicheItem:
+		return (source as FicheItem).riposte_active
+	if source is FicheCapacite:
+		return (source as FicheCapacite).riposte_active
+	return false
+
+
+## ⭐⭐⭐⭐⭐ QUI A DROIT À UNE CONTRE-ATTAQUE — la règle du mode, écrite UNE fois (24 déc. 2026).
+##
+## CE QU'ELLE EXIGE, dans l'ordre, et c'est tout :
+##   • la règle est OUVERTE (`CONTRE_ATTAQUE_ACTIVE`) et le coup n'a pas DÉJÀ donné lieu à une riposte
+##     (`deja_riposte`) : une attaque ouvre UNE contre-attaque, et jamais une contre-attaque sur une
+##     contre-attaque — même principe que la riposte des effets, « une réaction répond à une ACTION, jamais à une
+##     autre réaction » (voir `Combat._riposte_en_cours`) ;
+##   • l'ATTAQUANT et le DÉFENSEUR sont là, et tous les deux VIVANTS : on ne riposte pas sur un cadavre, et un mort
+##     ne riposte pas ;
+##   • l'attaque REÇUE ouvre la riposte : elle est portée par une donnée qui l'annonce (`source`, l'arme tenue ou
+##     la capacité — voir `la_source_ouvre_une_riposte`) ;
+##   • l'attaquant est DANS L'INTERVALLE du défenseur (`peut_frapper_a_distance`) — « l'adversaire riposte si son
+##     attaquant se trouve dans une case à sa portée », dit l'auteur : c'est ce qui fait qu'un archer riposte à un
+##     archer, et qu'un bretteur ne riposte PAS à qui lui tire de trois cases.
+##
+## ⚠️⚠️ ELLE NE LANCE AUCUN DÉ ET NE MODIFIE RIEN : elle juge, et c'est l'appelant qui résout le second coup
+## (`ActionsDeCombat.resoudre_un_coup`, RÔLES INVERSÉS — le défenseur devient l'attaquant) puis le met en scène :
+## un délai, la seconde animation, et la ligne de journal SOUS la première. Un seul clic, à la fin.
+static func ouvre_une_contre_attaque(attaquant: FicheEntite, defenseur: FicheEntite, source: Variant,
+		distance: int, deja_riposte: bool) -> bool:
+	if not CONTRE_ATTAQUE_ACTIVE or deja_riposte:
+		return false
+	if attaquant == null or defenseur == null:
+		return false
+	if not attaquant.est_vivant() or not defenseur.est_vivant():
+		return false
+	if not la_source_ouvre_une_riposte(source):
+		return false
+	return peut_frapper_a_distance(defenseur, distance)
