@@ -7,21 +7,21 @@
 ## endroit qui ait une ligne de sol commune. Une vignette de terrain, elle, centre chaque figure dans sa place — elle n'a
 ## rien à aligner, et une sonde qui la montrerait chercherait un défaut là où il n'y a pas de règle.
 ##
-## ⚠️⚠️⚠️ POURQUOI QUATRE VUES COUPÉES, ET PLUS QUATRE VIGNETTES CÔTE À CÔTE (24 déc. 2026, retour de l'auteur sur la
-## version d'avant : « il y a un petit décalage au niveau des pieds sur ce que je vois (le reste est hors écran) ») :
-## grossie ×2,5 comme le fait le duel, une planche de combat fait plus de TROIS CENTS pixels de large, et quatre corps ne
-## peuvent pas tenir côte à côte sur l'écran — l'ancienne sonde les faisait déborder les uns sur les autres, et l'on ne
-## voyait qu'un enchevêtrement dont seul le bas était jugeable. Chaque vue coupe donc son dessin AUTOUR DE LA LIGNE DES
-## PIEDS, et les quatre se lisent d'un coup d'œil, avec leur écart écrit dessous.
+## ⚠️⚠️⚠️ POURQUOI DES VUES COUPÉES, ET PLUS DES VIGNETTES CÔTE À CÔTE (24 déc. 2026, retour de l'auteur sur la version
+## d'avant : « il y a un petit décalage au niveau des pieds sur ce que je vois (le reste est hors écran) ») : grossie ×2,5
+## comme le fait le duel, une planche de combat fait plus de TROIS CENTS pixels de large, et les corps ne peuvent pas tenir
+## côte à côte sur l'écran — l'ancienne sonde les faisait déborder les uns sur les autres, et l'on ne voyait qu'un
+## enchevêtrement dont seul le bas était jugeable. Chaque vue coupe donc son dessin AUTOUR DE LA LIGNE DES PIEDS, et TOUTES
+## se lisent d'un coup d'œil, avec leur écart écrit dessous.
 ##
 ## ⚠️ ELLE NE COMPENSE RIEN ELLE-MÊME : elle lit où chaque image se pose (la même porte de mesure que la vignette) et trace
-## le trait que les quatre doivent toucher. ⭐⭐ LE TRAIT EST LE MÊME POUR LES QUATRE VUES, ET C'EST TOUT L'INTÉRÊT : posé
-## sur la ligne du Warrior, un pixel plus bas que ses pieds pour ne rien recouvrir. Si l'on recalait chaque vue sur sa
-## propre ligne, chacune serait juste par construction et la sonde ne montrerait plus rien.
+## le trait que toutes doivent toucher. ⭐⭐ LE TRAIT EST LE MÊME POUR TOUTES LES VUES, ET C'EST TOUT L'INTÉRÊT : posé sur la
+## ligne du Warrior, un pixel plus bas que ses pieds pour ne rien recouvrir. Si l'on recalait chaque vue sur sa propre
+## ligne, chacune serait juste par construction et la sonde ne montrerait plus rien.
 ##
-## ⚠️ LES QUATRE SOCLES SONT ALTERNÉS (le premier regarde à droite, le suivant à gauche) parce que c'est ce que fait le
-## duel, et que la bascule change le SIGNE du décalage en largeur : c'est donc le seul moyen de voir que la hauteur, elle,
-## n'en change pas.
+## ⚠️ LES SOCLES SONT ALTERNÉS (le premier regarde à droite, le suivant à gauche) parce que c'est ce que fait le duel, et
+## que la bascule change le SIGNE du décalage en largeur : c'est donc le seul moyen de voir que la hauteur, elle, n'en
+## change pas.
 extends Control
 
 const CARTE := preload("res://Scenes/Hub/herobattlecard.tscn")
@@ -36,28 +36,44 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 ## ⭐⭐ LES DEUX SÉRIES DU 24 DÉC. 2026 Y SONT EXPRÈS (la lance à chaîne et la hachette) : leurs lignes de pieds ont été
 ## reposées APRÈS coup, par analogie avec celles de leur classe — c'est la seule mesure que l'auteur n'a pas faite lui-même,
 ## et c'est donc ici qu'il doit les juger à l'œil.
+## ⭐⭐⭐⭐⭐ ET LES QUATRE DU CAVALIER Y ENTRENT LE MÊME JOUR, POUR LA MÊME RAISON : c'est une classe NEUVE, MONTÉE, dont la
+## ligne des pieds n'a encore été réglée par personne (l'extraction a posé `ligne_des_pieds = 0,0`, une valeur d'attente) —
+## c'est ici que l'auteur la jugera, et c'est SA valeur qui repartira dans `CLASSES`. ⚠️ Ses quatre armes sont montrées
+## parce qu'elles viennent de quatre planches différentes (épée, lance, hache, hachette) : un cavalier et son cheval
+## peuvent ne pas se poser pareil selon le geste.
 const SERIES := [
 	["Chevalier à l'épée", "res://Assets/Animations/Knight/Knight_epee.tres"],
 	["Chevalier à la lance", "res://Assets/Animations/Knight/Knight_lance.tres"],
 	["Chevalier à la hache", "res://Assets/Animations/Knight/Knight_hache.tres"],
 	["Chevalier (lance à chaîne)", "res://Assets/Animations/Knight/Knight_lance_chain.tres"],
 	["Warrior (hachette)", "res://Assets/Animations/Warrior/Warrior_hachette.tres"],
+	["Cavalier à l'épée", "res://Assets/Animations/Cavalier/Cavalier_epee.tres"],
+	["Cavalier à la lance", "res://Assets/Animations/Cavalier/Cavalier_lance.tres"],
+	["Cavalier à la hache", "res://Assets/Animations/Cavalier/Cavalier_hache.tres"],
+	["Cavalier (hachette)", "res://Assets/Animations/Cavalier/Cavalier_hachette.tres"],
 	["Warrior", "res://Assets/Animations/Warrior/Warrior.tres"],
 ]
 
-## LA FENÊTRE DE CHAQUE VUE — assez large pour un corps sans que quatre voisines se touchent, assez haute pour voir le sol
-## sous les pieds, et assez étroite pour que SIX d'entre elles tiennent sur une fenêtre de 1152 pixels de large.
-const TAILLE_D_UNE_VUE := Vector2(370.0, 200.0)
-## COMBIEN DE VUES PAR RANGÉE : six classes en tiennent ainsi en trois colonnes et deux rangées.
-const VUES_PAR_RANGEE := 3
+## LA GRILLE SE CALCULE AU DÉMARRAGE (24 déc. 2026, quand le Cavalier a porté la sonde à DIX séries) : DEUX RANGÉES, et
+## autant de colonnes qu'il en faut pour que tout tienne DANS la fenêtre du jeu. L'ancienne version figeait la place d'une
+## vue et trois colonnes, ce qui débordait dès la septième — et c'est à l'écran que l'auteur juge, pas dans un fichier.
+##
+## ⚠️ CE QU'UNE VUE DOIT GARDER : être assez large pour un corps (la vignette fait 200 px, elle, et ne bouge pas), assez
+## haute pour voir le sol SOUS le trait, et assez étroite pour que les voisines ne se touchent pas.
+const RANGEES := 2
 ## L'ÉCART ENTRE DEUX VUES, la marge des bords, et la place réservée sous chaque vue pour sa mesure écrite.
-const ECART_ENTRE_LES_VUES := 8.0
+const ECART_ENTRE_LES_VUES := 6.0
 const MARGE := 8.0
-const HAUTEUR_DU_TEXTE := 24.0
+const HAUTEUR_DU_TEXTE := 34.0
+## LE SOL LAISSÉ SOUS LE TRAIT : ce qu'on juge est ce qui touche le sol, et une vue qui s'arrêterait au trait ne montrerait
+## pas où les pieds se posent.
+const SOL_SOUS_LE_TRAIT := 30.0
 
-## OÙ TOMBE LE TRAIT DANS CHAQUE VUE : c'est la hauteur que les six vues visent, et le dessin se décale (du MÊME écart
-## pour toutes) de ce qu'il faut pour que la ligne du Warrior y arrive.
-const HAUTEUR_DU_TRAIT := 128.0
+## La grille, remplie par `_calculer_la_grille` avant que la première vue soit posée : le nombre de colonnes, la place
+## d'une vue, et la hauteur du trait dans cette place. ⚠️ Ce sont les seules valeurs qui bougent quand une classe s'ajoute.
+var _colonnes := 1
+var _taille_d_une_vue := Vector2.ZERO
+var _hauteur_du_trait := 0.0
 ## ⚠️ LE TRAIT EST TANGENT : il commence UN PIXEL SOUS la ligne des pieds, et ne recouvre donc jamais les semelles — ni la
 ## hache qui pend devant celles du Warrior. Il est posé SUR la dernière ligne du dessin, il recouvrait les pieds au lieu
 ## de passer dessous, ce qui se voit d'autant plus que les bottes des chevaliers sont larges là où le pied du Warrior est
@@ -85,6 +101,7 @@ func _ready() -> void:
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fond)
+	_calculer_la_grille()
 	_ecrire_le_titre()
 	for indice in SERIES.size():
 		_poser_une_vue(indice)
@@ -102,11 +119,29 @@ func _ecrire_le_titre() -> void:
 	titre.name = "Titre"
 	titre.position = Vector2(MARGE, MARGE)
 	titre.text = (
-		"Les pieds des quatre classes, à l'échelle et dans la mise en scène du duel — " +
-		"le trait rouge suit la ligne du Warrior (0 = sa ligne, + = plus bas)."
+		"Les pieds de toutes les classes, à l'échelle et dans la mise en scène du duel — " +
+		"le trait rouge suit la ligne du Warrior, LE DERNIER de la liste (0 = sa ligne, + = plus bas)."
 	)
 	titre.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	add_child(titre)
+
+
+## LA GRILLE, CALCULÉE AVANT DE POSER LA PREMIÈRE VUE : deux rangées, les colonnes qu'il faut, et la place qui reste à
+## chacune dans la fenêtre du jeu.
+##
+## ⚠️⚠️ LES DIMENSIONS DE LA FENÊTRE SE LISENT DANS LES RÉGLAGES DU PROJET, elles ne se recopient pas : la sonde est un
+## outil d'auteur, et elle doit continuer de cadrer juste si la fenêtre du jeu change un jour.
+func _calculer_la_grille() -> void:
+	var largeur := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1152))
+	var hauteur := float(ProjectSettings.get_setting("display/window/size/viewport_height", 648))
+	_colonnes = maxi(1, ceili(SERIES.size() / float(RANGEES)))
+	# Ce que la grille prend EN DEHORS des vues : les marges, les écarts, le titre, et la mesure écrite sous chaque vue.
+	var place_des_vues := Vector2(
+		largeur - 2.0 * MARGE - (_colonnes - 1) * ECART_ENTRE_LES_VUES,
+		hauteur - MARGE - HAUTEUR_DU_TEXTE - RANGEES * HAUTEUR_DU_TEXTE - (RANGEES - 1) * ECART_ENTRE_LES_VUES
+	)
+	_taille_d_une_vue = Vector2(floorf(place_des_vues.x / _colonnes), floorf(place_des_vues.y / RANGEES))
+	_hauteur_du_trait = _taille_d_une_vue.y - SOL_SOUS_LE_TRAIT
 
 
 ## UNE VUE : un cadre qui COUPE son contenu, et la vignette dedans, à la place qu'un duel lui donne.
@@ -118,11 +153,11 @@ func _poser_une_vue(indice: int) -> void:
 	vue.clip_contents = true
 	vue.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vue.position = Vector2(
-		MARGE + (indice % VUES_PAR_RANGEE) * (TAILLE_D_UNE_VUE.x + ECART_ENTRE_LES_VUES),
-		MARGE + HAUTEUR_DU_TEXTE + int(indice / float(VUES_PAR_RANGEE)) \
-			* (TAILLE_D_UNE_VUE.y + HAUTEUR_DU_TEXTE + ECART_ENTRE_LES_VUES)
+		MARGE + (indice % _colonnes) * (_taille_d_une_vue.x + ECART_ENTRE_LES_VUES),
+		MARGE + HAUTEUR_DU_TEXTE + int(indice / float(_colonnes)) \
+			* (_taille_d_une_vue.y + HAUTEUR_DU_TEXTE + ECART_ENTRE_LES_VUES)
 	)
-	vue.size = TAILLE_D_UNE_VUE
+	vue.size = _taille_d_une_vue
 	add_child(vue)
 
 	var carte := CARTE.instantiate()
@@ -133,7 +168,7 @@ func _poser_une_vue(indice: int) -> void:
 	# ne vaudrait plus rien. C'est aussi ce que fait la fenêtre du duel, dont les deux vignettes ont des ancres d'angle et
 	# une taille écrite dans sa scène.
 	carte.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	carte.position = Vector2((TAILLE_D_UNE_VUE.x - TAILLE_DE_LA_VIGNETTE.x) * 0.5, 0.0)
+	carte.position = Vector2((_taille_d_une_vue.x - TAILLE_DE_LA_VIGNETTE.x) * 0.5, 0.0)
 	carte.size = TAILLE_DE_LA_VIGNETTE
 	var fiche := FicheEntite.new()
 	fiche.nom = SERIES[indice][0]
@@ -206,7 +241,7 @@ func _caler_les_vues() -> void:
 	var reference := _lignes[-1]
 	for indice in _cartes.size():
 		var carte: Variant = _cartes[indice]
-		carte.position.y += HAUTEUR_DU_TRAIT - reference
+		carte.position.y += _hauteur_du_trait - reference
 
 
 ## LE TRAIT DE CONTRÔLE, DANS CHAQUE VUE, À LA MÊME HAUTEUR — un pixel sous les pieds du Warrior (voir EPAISSEUR_DU_TRAIT).
@@ -216,8 +251,8 @@ func _tracer_les_traits() -> void:
 		trait_commun.name = "TraitCommun"
 		trait_commun.color = COULEUR_DU_TRAIT
 		trait_commun.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		trait_commun.position = Vector2(0.0, HAUTEUR_DU_TRAIT + 1.0)
-		trait_commun.size = Vector2(TAILLE_D_UNE_VUE.x, EPAISSEUR_DU_TRAIT)
+		trait_commun.position = Vector2(0.0, _hauteur_du_trait + 1.0)
+		trait_commun.size = Vector2(_taille_d_une_vue.x, EPAISSEUR_DU_TRAIT)
 		trait_commun.z_index = 10
 		vue.add_child(trait_commun)
 
@@ -235,7 +270,12 @@ func _ecrire_les_mesures() -> void:
 	for indice in _lignes.size():
 		var texte := Label.new()
 		texte.name = "Mesure%d" % indice
-		texte.position = _vues[indice].position + Vector2(4.0, TAILLE_D_UNE_VUE.y + 2.0)
+		texte.position = _vues[indice].position + Vector2(4.0, _taille_d_une_vue.y + 2.0)
+		# ⚠️ UNE MESURE ÉCRITE NE DOIT JAMAIS PASSER SUR SA VOISINE : la police descend à 12 px et le texte se replie
+		# dans la largeur de SA vue (une classe au nom long, comme « Chevalier (lance à chaîne) », débordait au-delà).
+		texte.size = Vector2(_taille_d_une_vue.x - 8.0, HAUTEUR_DU_TEXTE - 4.0)
+		texte.add_theme_font_size_override("font_size", 12)
+		texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		texte.text = "%s : %+0.2f px" % [_noms[indice], _lignes[indice] - reference]
 		texte.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 		add_child(texte)

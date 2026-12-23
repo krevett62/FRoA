@@ -331,6 +331,65 @@ const CLASSES: Dictionary = {
 		# la classe n'en porte plus aucune. C'est `_les_bandes_de_map` qui les ramasse, et le pion du plateau change de
 		# dessin avec l'arme tenue.
 	},
+	# ⭐⭐⭐⭐⭐ LE CAVALIER (24 déc. 2026, demande de l'auteur : « Tu peux maintenant extraire les animations pour une
+	# nouvelle classe Cavalier (j'ai créé classe + perso + monstre) …\[Cavalier-Base] [M] Vanilla +Weapons — à mettre à
+	# l'échelle et aligner avec les autres puis je te donnerai les ajustements avec la scène d'alignement »).
+	# C'est la PREMIÈRE CLASSE MONTÉE du jeu, et sa planche est celle du cavalier VANILLA d'Intelligent Systems, comme le
+	# Warrior et le Chevalier (« Vanilla Cavalier by IS » dit son CREDITS ; les autres armes du pack sont des ajouts).
+	#
+	# ⚠️⚠️ SES QUATRE ARMES SONT CELLES DU CATALOGUE, VÉRIFIÉES SUR LES OBJETS ET NON SUPPOSÉES : `iron_sword` (« épée »),
+	# `iron_spear` (« lance »), `iron_axe` (« hache ») et `hand_axe` (« hachette ») listent tous les quatre `83` dans leur
+	# `classes_autorisees` — 83 est l'identifiant de cette classe (`Resources/Classes/SRPG_FE/cavalier.tres`) et c'est LUI
+	# qui décide de ce qu'elle peut porter. ⚠️ Le catalogue n'a NI ARC NI MAGIE : les planches `5. Bow` et `6. Magic` du
+	# dépôt ne servent donc à rien ici, et `2. Lance (Ranged Magic)` (une javeline MAGIQUE, de Seliost1) non plus — la
+	# lance de mêlée porte déjà la sienne, son mode 5 est un vrai javelot, comme celle du Chevalier.
+	#
+	# ⚠️⚠️ UNE SEULE VARIANTE DE CHAQUE ARME ENTRE EN JEU, ET LE CHOIX SE VOIT : le pack ne propose la hache et la hachette
+	# qu'en DEUX DESSINS CONCURRENTS — `3. Axe (Alt1)` / `(Alt2)` et `4. Handaxe (Alt1)` / `(Alt2)`, « Axe Alt1 by
+	# Primefusion, Axe Alt2 by Skitty » (CREDITS du pack). C'est Alt1 qui est déclaré ici (le premier nommé). Passer à
+	# Alt2 = une ligne à changer ci-dessous et l'outil relancé, mais ⚠️ la réécriture reprend la ligne des pieds DÉCLARÉE
+	# ICI : si l'auteur l'a réglée à l'œil entre-temps, la reporter dans `ligne_des_pieds` AVANT de relancer.
+	#
+	# ⭐⭐⭐⭐⭐ SA BANDE DE MAP EST MONTÉE ET PASSE POURTANT DANS LA FENÊTRE 32x32 : mesuré le 24 déc. 2026, TOUTES les
+	# bandes de cavalier du dépôt font 32x480, exactement comme celles des classes à pied — la monture est dessinée DANS la
+	# cellule. Celle qui est retenue est `Cavalier (M) Lance {IS}` : le vanille d'Intelligent Systems, la même main que
+	# `Warrior (M) Axe {IS}` et `Knight (U) Lance {IS}`, et l'arme que porte le monstre (`iron_spear`). ⚠️ Elle est
+	# déclarée AU NIVEAU DE LA CLASSE (un seul pion, comme le Warrior) : le cavalier change de dessin de combat avec son
+	# arme, mais pas de pion.
+	"Cavalier": {
+		"armes": [
+			{
+				"categorie": "epee",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/1. Sword",
+				"serie_combat": "Cavalier/Cavalier_epee.tres",
+				# ⚠️ ZÉRO COMME LES CHEVALIERS, en attendant la valeur de l'œil de l'auteur : sous un cheval ce sont les
+				# SABOTS qui touchent le sol, et l'ombre qui les entoure est justement ce que la règle automatique prend
+				# pour le bas du dessin (voir `GameConstants.LIGNE_DES_PIEDS`).
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "lance",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/2. Lance",
+				"serie_combat": "Cavalier/Cavalier_lance.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "hache",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/3. Axe (Alt1)",
+				"serie_combat": "Cavalier/Cavalier_hache.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Cavalier-Base] [M] Vanilla +Weapons/4. Handaxe (Alt1)",
+				"serie_combat": "Cavalier/Cavalier_hachette.tres",
+				"ligne_des_pieds": 0.0,
+			},
+		],
+		"stand": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-stand.png",
+		"walk": "Mounted - Cavs, Paladins, Rangers/Cavalier (M) Lance {IS}-walk.png",
+		"serie_map": "Cavalier/Cavalier_tactique.tres",
+	},
 }
 
 

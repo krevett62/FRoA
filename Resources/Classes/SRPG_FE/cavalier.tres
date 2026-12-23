@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DefinitionClasse" format=3 uid="uid://bn3c54dgn1ii2"]
+
+[ext_resource type="Script" uid="uid://cs37vt6kbb87h" path="res://Engine/fiches/croissance_d100.gd" id="1_p5xp0"]
+[ext_resource type="Script" uid="uid://7gvmj4cl6wsq" path="res://Engine/fiches/definition_classe.gd" id="2_rurn2"]
+
+[sub_resource type="Resource" id="Resource_tswne"]
+script = ExtResource("1_p5xp0")
+stats = {
+"agilite": Array[int]([70, 0]),
+"chance": [50, 0],
+"constitution": Array[int]([70, 5]),
+"dexterite": Array[int]([80, 0]),
+"force": Array[int]([75, 10]),
+"intelligence": Array[int]([50, 0]),
+"mental": Array[int]([60, 0])
+}
+reserves = {
+"pv": [80, 15]
+}
+
+[resource]
+script = ExtResource("2_rurn2")
+id = 83
+nom = "Cavalier"
+abrege = "Cav"
+de_vie = "1d10+15"
+points_de_depart = {
+"agilite": "1d6+5",
+"chance": "1d8",
+"constitution": "1d6+2",
+"dexterite": "1d6+7",
+"force": "1d6+7",
+"intelligence": "1d4",
+"mental": "1d4+1"
+}
+modificateur_deplacement = 2
+attaque = []
+attaques = []
+systeme = 2
+croissance = SubResource("Resource_tswne")
+xp_par_niveau = Array[int]([0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900])
+metadata/_custom_type_script = "uid://7gvmj4cl6wsq"

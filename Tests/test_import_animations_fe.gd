@@ -150,19 +150,37 @@ func _geste(bouts: Array) -> Array:
 
 
 ## UNE IMAGE RÉELLE DU PROJET, écrite par l'extraction : une série témoin ne se CHARGE pas si sa texture n'existe pas.
+##
+## ⚠️⚠️ ELLE SE CHERCHE À TOUTES LES PROFONDEURS, ET C'EST UNE CORRECTION DU 24 DÉC. 2026. Les images d'une classe à
+## PLUSIEURS ARMES sont rangées UN CRAN PLUS BAS — `Units/Knight/battle/lance/attack/…`, le rangement voulu par l'auteur —
+## là où celles d'une classe à une seule planche sont à `Units/<Classe>/battle/<action>/`. Ce chercheur ne descendait qu'un
+## cran et ne trouvait donc plus RIEN : l'essai tombait pour une raison qui n'a rien à voir avec ce qu'il éprouve (écrire la
+## mesure dans une série, puis la relire). ⚠️ Le rangement des images ne le regarde pas — il lui faut UNE image.
+##
+## ⚠️ CE N'EST PAS UNE DONNÉE DU CATALOGUE RECOPIÉE : c'est la FORME du rangement de l'outil, et l'essai la traverse au
+## lieu de la citer, si bien qu'une classe neuve ne le fait pas tomber.
+const PROFONDEUR_DES_IMAGES := 4
+
+
 func _une_image_extraite() -> String:
-	var classes := DirAccess.open(IMAGES_EXTRAITES)
-	if classes == null:
+	return _une_image_sous(IMAGES_EXTRAITES, 0)
+
+
+## Une image `.png` sous ce dossier, en descendant jusqu'à `PROFONDEUR_DES_IMAGES` crans — largement assez pour les deux
+## rangements connus (`battle/<action>/` et `battle/<arme>/<action>/`).
+func _une_image_sous(dossier: String, profondeur: int) -> String:
+	var ici := DirAccess.open(dossier)
+	if ici == null:
 		return ""
-	for classe in classes.get_directories():
-		var batailles := "%s/%s/battle" % [IMAGES_EXTRAITES, classe]
-		var sous := DirAccess.open(batailles)
-		if sous == null:
-			continue
-		for action in sous.get_directories():
-			for fichier in DirAccess.get_files_at("%s/%s" % [batailles, action]):
-				if str(fichier).ends_with(".png"):
-					return "%s/%s/%s" % [batailles, action, fichier]
+	for fichier in ici.get_files():
+		if str(fichier).ends_with(".png"):
+			return "%s/%s" % [dossier, fichier]
+	if profondeur >= PROFONDEUR_DES_IMAGES:
+		return ""
+	for classe in ici.get_directories():
+		var trouve := _une_image_sous("%s/%s" % [dossier, classe], profondeur + 1)
+		if not trouve.is_empty():
+			return trouve
 	return ""
 
 

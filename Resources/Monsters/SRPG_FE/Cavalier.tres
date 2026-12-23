@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://m0ev0gbes50l"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_3rg3c"]
+[ext_resource type="Resource" uid="uid://c05b1g4h5o2il" path="res://Resources/Items/SRPG_FE/iron_spear.tres" id="2_lsot5"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="3_qj0g0"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="4_plk0c"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_lance.tres" id="6_gtlance"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_epee.tres" id="7_gtepee"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hache.tres" id="8_gthache"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_hachette.tres" id="9_gthachette"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique.tres" id="10_gtmap"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="5_263rt"]
+
+[resource]
+script = ExtResource("4_plk0c")
+nom = "Arthur"
+animations = ExtResource("6_gtlance")
+animations_tactiques = ExtResource("10_gtmap")
+animations_par_categorie = {
+"hache": ExtResource("8_gthache"),
+"hachette": ExtResource("9_gthachette"),
+"lance": ExtResource("6_gtlance"),
+"épée": ExtResource("7_gtepee")
+}
+palette = 6
+classe = 83
+race = 22
+force = 8
+dexterite = 7
+constitution = 6
+intelligence = 5
+chance = 5
+agilite = 7
+mental = 4
+statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
+hd = "1d10+15"
+pv_actuels = 21
+pv_max = 21
+systeme = 2
+slot_main_d = ExtResource("2_lsot5")
+equipement = {
+1: ExtResource("2_lsot5"),
+2: null,
+4: null,
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+}
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

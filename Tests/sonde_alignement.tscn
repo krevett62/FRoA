@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ccwraqd1a3185"]
 
-[ext_resource type="Script" path="res://Tests/sonde_alignement.gd" id="1_sonde"]
+[ext_resource type="Script" uid="uid://bfwd5kedrf7fu" path="res://Tests/sonde_alignement.gd" id="1_sonde"]
 
-[node name="SondeAlignement" type="Control"]
+[node name="SondeAlignement" type="Control" unique_id=523758452]
 custom_minimum_size = Vector2(1152, 640)
 layout_mode = 3
 anchors_preset = 15
