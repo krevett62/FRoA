@@ -189,7 +189,8 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT L'OBJET EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse, et aucune
 ## influence sur le choix de l'animation. C'est le cas de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un
 ## pouce.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette") var srpg_categorie: String = ""
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie",
+	"couteau", "bâton") var srpg_categorie: String = ""
 ## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CETTE ARME (22 déc. 2026) : ce qu'elle gagne ou perd selon CE QU'ELLE AFFRONTE
 ## — une catégorie du triangle, une race, une classe. Voir `EffetConditionnel`, qui porte la donnée et son explication.
 ##

@@ -54,7 +54,8 @@ enum Avantage {
 ## ⭐ LA MÊME LISTE DÉROULANTE QUE `srpg_categorie` (voir `GameConstants.CATEGORIES_SRPG`, où l'on élargit) : une
 ## catégorie de ce qui me frappe. ⚠️ Les accents comptent (« épée » n'est pas « epee »), c'est le seul piège de ce
 ## vocabulaire libre — et le menu déroulant supprime la faute de frappe, pas l'oubli.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette") var categories: Array[String] = []
+@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie",
+	"couteau", "bâton") var categories: Array[String] = []
 ## ⚠️ LES RACES ET LES CLASSES SONT DÉSIGNÉES PAR LEURS ÉNUMÉRÉS DU JEU (`GameConstants.Races` / `Classes`), donc
 ## impossibles à mal orthographier — contrairement aux catégories, qui sont des mots libres.
 @export var races: Array[GameConstants.Races] = []

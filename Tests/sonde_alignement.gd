@@ -32,35 +32,65 @@ const CarteDeCombat := preload("res://Scenes/Hub/hero_battle_card.gd")
 
 ## LES SÉRIES MONTRÉES, dans l'ordre, avec le nom que porte la vignette.
 ## ⚠️⚠️ LE WARRIOR EST LE DERNIER, ET IL DOIT LE RESTER : c'est lui la classe de référence (voir
-## `GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE`), et c'est donc SA ligne que porte le trait de contrôle.
-## ⭐⭐ LES DEUX SÉRIES DU 24 DÉC. 2026 Y SONT EXPRÈS (la lance à chaîne et la hachette) : leurs lignes de pieds ont été
-## reposées APRÈS coup, par analogie avec celles de leur classe — c'est la seule mesure que l'auteur n'a pas faite lui-même,
-## et c'est donc ici qu'il doit les juger à l'œil.
-## ⭐⭐⭐⭐⭐ ET LES QUATRE DU CAVALIER Y ENTRENT LE MÊME JOUR, POUR LA MÊME RAISON : c'est une classe NEUVE, MONTÉE, dont la
-## ligne des pieds n'a encore été réglée par personne (l'extraction a posé `ligne_des_pieds = 0,0`, une valeur d'attente) —
-## c'est ici que l'auteur la jugera, et c'est SA valeur qui repartira dans `CLASSES`. ⚠️ Ses quatre armes sont montrées
-## parce qu'elles viennent de quatre planches différentes (épée, lance, hache, hachette) : un cavalier et son cheval
-## peuvent ne pas se poser pareil selon le geste.
+## `GameConstants.ANCRAGE_DE_LA_CLASSE_DE_REFERENCE`), et c'est donc SA ligne que porte le trait de contrôle. Il est en
+## outre le SEUL à porter une valeur déjà réglée par l'auteur : c'est le repère qui reste quand tout le reste est à juger.
+##
+## ⭐⭐⭐⭐⭐ LES TREIZE CLASSES EXTRAITES LE 24 DÉC. 2026 ONT PRIS LA PLACE DES ANCIENNES (demande de l'auteur : « oui tu
+## pourras me placer les sprites sur la scene d'alignement je te dirais ce que ça donne (tu peux en retirer d'anciens pour
+## faire de la place tu laises un ancien en référence qui lui est déjà calibré) »). Le Chevalier et le Cavalier, dont les
+## lignes sont réglées et validées, sont donc SORTIS ; le Warrior reste.
+##
+## ⚠️⚠️⚠️ UNE LIGNE PAR PLANCHE, ET NON UNE PAR CLASSE : la ligne des pieds se mesure sur la planche de combat, et les
+## armes d'une même classe viennent de planches SÉPARÉES (quatre pour le Paladin, quatre pour le Général, trois pour le
+## Wyvern) — rien ne dit qu'elles se posent pareil, et c'est justement ce qu'on vient voir. Les treize arrivent toutes à
+## `ligne_des_pieds = 0,0`, la valeur d'attente de l'extraction : c'est ici que l'auteur la remplace par la sienne.
+##
+## ⚠️ Le Thief s'appelle « Voleur » à l'écran, le Priest « Prêtre » : les noms montrés sont ceux que l'auteur lit, les
+## fichiers restent ceux des dossiers d'`Assets`.
 const SERIES := [
-	["Chevalier à l'épée", "res://Assets/Animations/Knight/Knight_epee.tres"],
-	["Chevalier à la lance", "res://Assets/Animations/Knight/Knight_lance.tres"],
-	["Chevalier à la hache", "res://Assets/Animations/Knight/Knight_hache.tres"],
-	["Chevalier (lance à chaîne)", "res://Assets/Animations/Knight/Knight_lance_chain.tres"],
-	["Warrior (hachette)", "res://Assets/Animations/Warrior/Warrior_hachette.tres"],
-	["Cavalier à l'épée", "res://Assets/Animations/Cavalier/Cavalier_epee.tres"],
-	["Cavalier à la lance", "res://Assets/Animations/Cavalier/Cavalier_lance.tres"],
-	["Cavalier à la hache", "res://Assets/Animations/Cavalier/Cavalier_hache.tres"],
-	["Cavalier (hachette)", "res://Assets/Animations/Cavalier/Cavalier_hachette.tres"],
+	["Berserker (hache)", "res://Assets/Animations/Berserker/Berserker_hache.tres"],
+	["Berserker (hachette)", "res://Assets/Animations/Berserker/Berserker_hachette.tres"],
+	["Brigand (hache)", "res://Assets/Animations/Brigand/Brigand_hache.tres"],
+	["Brigand (hachette)", "res://Assets/Animations/Brigand/Brigand_hachette.tres"],
+	["Pirate (hache)", "res://Assets/Animations/Pirate/Pirate_hache.tres"],
+	["Pirate (hachette)", "res://Assets/Animations/Pirate/Pirate_hachette.tres"],
+	["Archer (arc)", "res://Assets/Animations/Archer/Archer_arc.tres"],
+	["Sniper (arc)", "res://Assets/Animations/Sniper/Sniper_arc.tres"],
+	["Soldier (lance)", "res://Assets/Animations/Soldier/Soldier_lance.tres"],
+	["Voleur (épée)", "res://Assets/Animations/Thief/Thief_epee.tres"],
+	["Voleur (couteau)", "res://Assets/Animations/Thief/Thief_couteau.tres"],
+	["Prêtre (magie)", "res://Assets/Animations/Priest/Priest_magie.tres"],
+	["Prêtre (bâton)", "res://Assets/Animations/Priest/Priest_baton.tres"],
+	["Mage (magie)", "res://Assets/Animations/Mage/Mage_magie.tres"],
+	["Paladin (épée)", "res://Assets/Animations/Paladin/Paladin_epee.tres"],
+	["Paladin (lance)", "res://Assets/Animations/Paladin/Paladin_lance.tres"],
+	["Paladin (hache)", "res://Assets/Animations/Paladin/Paladin_hache.tres"],
+	["Paladin (hachette)", "res://Assets/Animations/Paladin/Paladin_hachette.tres"],
+	["Pégase (épée)", "res://Assets/Animations/PegasusKnight/PegasusKnight_epee.tres"],
+	["Pégase (lance)", "res://Assets/Animations/PegasusKnight/PegasusKnight_lance.tres"],
+	["Wyvern (lance)", "res://Assets/Animations/WyvernKnight/WyvernKnight_lance.tres"],
+	["Wyvern (hache)", "res://Assets/Animations/WyvernKnight/WyvernKnight_hache.tres"],
+	["Wyvern (hachette)", "res://Assets/Animations/WyvernKnight/WyvernKnight_hachette.tres"],
+	["Général (épée)", "res://Assets/Animations/General/General_epee.tres"],
+	["Général (lance)", "res://Assets/Animations/General/General_lance.tres"],
+	["Général (hache)", "res://Assets/Animations/General/General_hache.tres"],
+	["Général (hachette)", "res://Assets/Animations/General/General_hachette.tres"],
 	["Warrior", "res://Assets/Animations/Warrior/Warrior.tres"],
 ]
 
-## LA GRILLE SE CALCULE AU DÉMARRAGE (24 déc. 2026, quand le Cavalier a porté la sonde à DIX séries) : DEUX RANGÉES, et
-## autant de colonnes qu'il en faut pour que tout tienne DANS la fenêtre du jeu. L'ancienne version figeait la place d'une
-## vue et trois colonnes, ce qui débordait dès la septième — et c'est à l'écran que l'auteur juge, pas dans un fichier.
+## LA GRILLE SE CALCULE AU DÉMARRAGE (24 déc. 2026 : le Cavalier l'a portée à dix séries, les treize classes neuves à
+## VINGT-HUIT) : autant de colonnes que la largeur de la fenêtre en accepte, puis autant de rangées qu'il en faut pour le
+## reste. L'ancienne version figeait la place d'une vue et trois colonnes, ce qui débordait dès la septième — et c'est à
+## l'écran que l'auteur juge, pas dans un fichier.
 ##
-## ⚠️ CE QU'UNE VUE DOIT GARDER : être assez large pour un corps (la vignette fait 200 px, elle, et ne bouge pas), assez
-## haute pour voir le sol SOUS le trait, et assez étroite pour que les voisines ne se touchent pas.
-const RANGEES := 2
+## ⚠️⚠️ POURQUOI UNE LARGEUR MINIMALE PLUTÔT QU'UN NOMBRE DE RANGÉES FIGÉ : à deux rangées, vingt-huit séries donnent
+## QUATORZE colonnes de 130 px — des corps illisibles et des noms qui se chevauchent, au moment même où la sonde doit
+## servir. En dessous de 190 px on ne voit plus le corps ; au-dessus, on gaspille de la hauteur, et c'est la hauteur qui
+## manque le moins (la vignette fait 200 px de large, elle, et ne bouge pas).
+##
+## ⚠️ CE QU'UNE VUE DOIT GARDER : être assez large pour un corps, assez haute pour voir le sol SOUS le trait, et assez
+## étroite pour que les voisines ne se touchent pas.
+const LARGEUR_MINI_D_UNE_VUE := 190.0
 ## L'ÉCART ENTRE DEUX VUES, la marge des bords, et la place réservée sous chaque vue pour sa mesure écrite.
 const ECART_ENTRE_LES_VUES := 6.0
 const MARGE := 8.0
@@ -71,9 +101,10 @@ const SOL_SOUS_LE_TRAIT := 30.0
 
 ## La grille, remplie par `_calculer_la_grille` avant que la première vue soit posée : le nombre de colonnes, la place
 ## d'une vue, et la hauteur du trait dans cette place. ⚠️ Ce sont les seules valeurs qui bougent quand une classe s'ajoute.
-var _colonnes := 1
-var _taille_d_une_vue := Vector2.ZERO
-var _hauteur_du_trait := 0.0
+var _colonnes: int = 1
+var _rangees: int = 1
+var _taille_d_une_vue: Vector2 = Vector2.ZERO
+var _hauteur_du_trait: float = 0.0
 ## ⚠️ LE TRAIT EST TANGENT : il commence UN PIXEL SOUS la ligne des pieds, et ne recouvre donc jamais les semelles — ni la
 ## hache qui pend devant celles du Warrior. Il est posé SUR la dernière ligne du dessin, il recouvrait les pieds au lieu
 ## de passer dessous, ce qui se voit d'autant plus que les bottes des chevaliers sont larges là où le pied du Warrior est
@@ -126,22 +157,30 @@ func _ecrire_le_titre() -> void:
 	add_child(titre)
 
 
-## LA GRILLE, CALCULÉE AVANT DE POSER LA PREMIÈRE VUE : deux rangées, les colonnes qu'il faut, et la place qui reste à
-## chacune dans la fenêtre du jeu.
+## LA GRILLE, CALCULÉE AVANT DE POSER LA PREMIÈRE VUE : les colonnes que la largeur accepte (chacune au moins
+## `LARGEUR_MINI_D_UNE_VUE`), les rangées qu'il faut pour le reste, et la place qui revient à chacune.
 ##
 ## ⚠️⚠️ LES DIMENSIONS DE LA FENÊTRE SE LISENT DANS LES RÉGLAGES DU PROJET, elles ne se recopient pas : la sonde est un
 ## outil d'auteur, et elle doit continuer de cadrer juste si la fenêtre du jeu change un jour.
 func _calculer_la_grille() -> void:
 	var largeur := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1152))
 	var hauteur := float(ProjectSettings.get_setting("display/window/size/viewport_height", 648))
-	_colonnes = maxi(1, ceili(SERIES.size() / float(RANGEES)))
+	# ⚠️ LE `+ ECART` DES DEUX CÔTÉS : diviser par la seule largeur minimale compterait un écart de trop, et la dernière
+	# colonne sortirait de la fenêtre d'un demi-écart — c'est le genre de dépassement qui ne se voit qu'à l'écran.
+	var colonnes_qui_tiennent := maxi(1, floori(
+		(largeur - 2.0 * MARGE + ECART_ENTRE_LES_VUES) / (LARGEUR_MINI_D_UNE_VUE + ECART_ENTRE_LES_VUES)
+	))
+	_colonnes = maxi(1, mini(SERIES.size(), colonnes_qui_tiennent))
+	_rangees = maxi(1, ceili(SERIES.size() / float(_colonnes)))
 	# Ce que la grille prend EN DEHORS des vues : les marges, les écarts, le titre, et la mesure écrite sous chaque vue.
 	var place_des_vues := Vector2(
 		largeur - 2.0 * MARGE - (_colonnes - 1) * ECART_ENTRE_LES_VUES,
-		hauteur - MARGE - HAUTEUR_DU_TEXTE - RANGEES * HAUTEUR_DU_TEXTE - (RANGEES - 1) * ECART_ENTRE_LES_VUES
+		hauteur - MARGE - HAUTEUR_DU_TEXTE - _rangees * HAUTEUR_DU_TEXTE - (_rangees - 1) * ECART_ENTRE_LES_VUES
 	)
-	_taille_d_une_vue = Vector2(floorf(place_des_vues.x / _colonnes), floorf(place_des_vues.y / RANGEES))
+	_taille_d_une_vue = Vector2(floorf(place_des_vues.x / _colonnes), floorf(place_des_vues.y / _rangees))
 	_hauteur_du_trait = _taille_d_une_vue.y - SOL_SOUS_LE_TRAIT
+	print("--- GRILLE : %d séries → %d colonnes × %d rangées, une vue de %d x %d, trait à %d" % [
+		SERIES.size(), _colonnes, _rangees, int(_taille_d_une_vue.x), int(_taille_d_une_vue.y), int(_hauteur_du_trait)])
 
 
 ## UNE VUE : un cadre qui COUPE son contenu, et la vignette dedans, à la place qu'un duel lui donne.

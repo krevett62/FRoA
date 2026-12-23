@@ -135,6 +135,25 @@ const TICKS_PAR_SECONDE: float = 60.0
 ## deux tailles de personnage, et la créature grandirait en se tournant.
 const IMAGE_DE_REPOS: int = 0
 
+## ⭐⭐⭐⭐⭐ LA CELLULE D'UNE IMAGE DE COMBAT, ET LE PIÈGE DES IMAGES EN DOUBLE (24 déc. 2026).
+##
+## MESURÉ sur les planches qui posaient problème (l'archer, le sniper, la hachette du Général) : certaines images portent
+## **DEUX FOIS le même dessin**, à **240 pixels pile** l'un de l'autre, et un **trait de repère de 8 pixels** ferme chaque
+## cellule (mesuré à x 240..245 puis 480..487, ligne 0, sur chaque image). D'où les deux largeurs que le dépôt emploie :
+## **248** (= 240 + 8, une seule cellule) et **488** (= 2 × 240 + 8, la même cellule recopiée).
+##
+## ⚠️⚠️⚠️ CE QUE ÇA CASSAIT : l'outil prenait l'image entière pour UNE image de combat. La fenêtre commune s'élargissait
+## donc jusqu'à la copie — et surtout, la ligne des pieds et le centre du corps se mesurant SUR LE DESSIN, la vignette
+## posait le combattant **au milieu des deux bonshommes**, à 240 px du vrai. À l'écran la case sortait VIDE, parce que le
+## bonhomme se retrouvait hors de la fenêtre du duel. L'auteur l'a vu le 24 déc. 2026 sur sa sonde : « archer, sniper et
+## general (hachette) je n'ai rien d'affiché, tous les autres sont bien là et alignés ». ⚠️ Le Warrior, lui, n'a qu'une
+## cellule — c'est ce qui a fait croire d'abord à un défaut de la sonde.
+##
+## ⇒ On ne garde qu'UNE cellule, et **seulement quand la seconde est la COPIE EXACTE de la première** (comparaison des
+## octets, voir `_sans_la_cellule_recopiee`) : une image dont la seconde cellule porte autre chose garde tout, et l'on ne
+## perd ainsi jamais un geste.
+const LARGEUR_D_UNE_CELLULE_DE_COMBAT: int = 240
+
 ## Les durées de la MAP, en secondes par image — un RÉGLAGE (voir l'en-tête).
 const DUREE_DU_PAS: float = 0.12
 const DUREE_DU_GESTE: float = 0.13
@@ -431,6 +450,389 @@ const CLASSES: Dictionary = {
 		# animations de la map tu n'as pas créé de dossier avec le nom de l'arme correspondante il faut harmoniser avec le
 		# knight »). Le pion du cavalier change donc de dessin avec l'arme tenue, exactement comme celui du Chevalier, et
 		# les images vivent sous `Units/Cavalier/map/<arme>/<action>/`.
+	},
+	# ⭐⭐⭐⭐⭐ TREIZE CLASSES D'UN COUP (24 déc. 2026, demande de l'auteur : il donne le dossier d'`Assets` ET le chemin du
+	# dépôt, « selon les mêmes méthodes »). ⚠️⚠️ AUCUNE N'EST ENCORE UNE CLASSE DU JEU (`Resources/Classes/SRPG_FE` n'a que
+	# Warrior 81, Mercenary 70, Infantry 66, Knight 67 et Cavalier 83) : leurs identifiants restent donc à créer, et leurs
+	# CATÉGORIES ne se lisent PAS sur les objets comme pour le Cavalier — elles viennent des réponses de l'auteur, ce jour-là.
+	#
+	# ⚠️⚠️ LA RÈGLE DES PLANCHES, donnée pour le Chevalier et confirmée ici : « Pour commencer les bases c'est déjà pas mal ;)
+	# si on veut vraiment des variantes ce sera au coup par coup ». On prend donc la planche NUMÉROTÉE DE BASE de chaque arme
+	# (`1. Sword`, `2. Lance`, `3. Axe`, `4. Handaxe`, `5. Bow`, `6. Magic`, `7. Staff`, `1. Knife`) et les variantes nommées
+	# restent dans le dépôt, disponibles au coup par coup (`(Durandal)`, `(Armads)`, `(V2)`, `(Alt Range)`, `(Crossbow)`,
+	# `(+Handaxe)`, `(Fixed)`, `{Yerek}`…).
+	#
+	# ⭐⭐⭐⭐⭐ TROIS CATÉGORIES NEUVES, NOMMÉES PAR LUI (24 déc. 2026) : **« magie »**, **« couteau »** et **« bâton »**,
+	# ajoutées à `GameConstants.CATEGORIES_SRPG` et aux trois `@export_enum` qui la recopient. ⚠️⚠️ ET LES ÉLÉMENTS (feu,
+	# eau, vent, terre, sacré, sombre) N'EN SONT PAS DES CATÉGORIES D'ANIMATION — ses mots : « les catégories que j'ai
+	# ajoutées ne sont pas pour les armes/animations mais pour le triangle à mettre dans les capacités ». Un prêtre et un
+	# mage se dessinent donc tous deux en « magie », et c'est le bâton qui soigne qui a la sienne.
+	#
+	# ⚠️⚠️ UNE SEULE BANDE DE CARTE PAR CLASSE, ET ELLE EST MONTÉE DANS L'ARME QU'ELLE MONTRE : `map/<arme>/<action>/`, la
+	# règle posée avec le Cavalier. ⚠️ AUCUNE DE CES TREIZE N'A DE BRIN {Agro} DANS LE DÉPÔT (vérifié le 24 déc. 2026) :
+	# leur pion ne peut donc pas suivre l'arme comme celui du Chevalier, et leurs fiches n'auront pas besoin de table
+	# tactique — le repli sur `animations_tactiques` donne la bonne série.
+	#
+	# ⚠️ `ligne_des_pieds` EST POSÉE À 0,0 PARTOUT : une valeur d'ATTENTE, à corriger à l'œil dans la sonde d'alignement
+	# (voir `GameConstants.LIGNE_DES_PIEDS`) — elle a été juste pour le Cavalier, monté lui aussi.
+	"Berserker": {
+		"armes": [
+			{
+				"categorie": "hache",
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Berserker-Base] Vanilla +Magic [M]/3. Axe",
+				"serie_combat": "Berserker/Berserker_hache.tres",
+				# ⚠️⚠️ SA PLANCHE DÉCLARE UN LANCER QUI N'EN EST PAS UN (mesuré le 24 déc. 2026) : ses modes 5 et 6 ne
+				# portent QU'UNE SEULE image, là où la hache du Warrior en a douze. C'est un gabarit vide de l'auteur du
+				# pack, pas un geste — ⭐ les deux clips ne sont donc PAS écrits, et le jeu retombe sur le geste ordinaire
+				# (`attack`) : un lancer d'une image ne montrerait qu'un sursaut d'une image. ⚠️ La HACHETTE, elle, garde
+				# les siens (cinq images, une vraie arme de jet), et c'est elle qui porte le lancer de cette famille.
+				"clips": ["idle", "attack", "attack_missed", "attack_critical", "dodge"],
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Axe) Brigs, Pirates, Zerkers/Berserker (M) Axe {IS}-stand.png",
+				"walk": "Infantry - (Axe) Brigs, Pirates, Zerkers/Berserker (M) Axe {IS}-walk.png",
+				"serie_map": "Berserker/Berserker_tactique.tres",
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Berserker-Base] Vanilla +Magic [M]/4. Handaxe",
+				"serie_combat": "Berserker/Berserker_hachette.tres",
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"Brigand": {
+		"armes": [
+			{
+				"categorie": "hache",
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Brigand-Base] Vanilla +Magic Anims [M]/3. Axe",
+				"serie_combat": "Brigand/Brigand_hache.tres",
+				# Même gabarit vide que le Berserker : le lancer de la hache tient en UNE image, il n'est pas écrit (la
+				# hachette porte le vrai lancer de la famille).
+				"clips": ["idle", "attack", "attack_missed", "attack_critical", "dodge"],
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Axe) Brigs, Pirates, Zerkers/Brigand (M) Axe {IS}-stand.png",
+				"walk": "Infantry - (Axe) Brigs, Pirates, Zerkers/Brigand (M) Axe {IS}-walk.png",
+				"serie_map": "Brigand/Brigand_tactique.tres",
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Brigand-Base] Vanilla +Magic Anims [M]/4. Handaxe",
+				"serie_combat": "Brigand/Brigand_hachette.tres",
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"Pirate": {
+		"armes": [
+			{
+				"categorie": "hache",
+				# ⚠️ Le pack du Pirate s'appelle « +Sword » : il porte une épée, mais l'auteur n'a demandé que hache et
+				# hachette pour cette classe (réponse du 24 déc. 2026 : « Oui, c'est bon »).
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Pirate-Base] Vanilla +Sword [M] by Pimpstick/3. Axe",
+				"serie_combat": "Pirate/Pirate_hache.tres",
+				# Même gabarit vide que le Berserker : le lancer de la hache tient en UNE image, il n'est pas écrit (la
+				# hachette porte le vrai lancer de la famille).
+				"clips": ["idle", "attack", "attack_missed", "attack_critical", "dodge"],
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Axe) Brigs, Pirates, Zerkers/Pirate (M) Axe {IS}-stand.png",
+				"walk": "Infantry - (Axe) Brigs, Pirates, Zerkers/Pirate (M) Axe {IS}-walk.png",
+				"serie_map": "Pirate/Pirate_tactique.tres",
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Infantry - (Axe) Brigs, Pirates, Zerkers/[Pirate-Base] Vanilla +Sword [M] by Pimpstick/4. Handaxe",
+				"serie_combat": "Pirate/Pirate_hachette.tres",
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"Archer": {
+		"armes": [
+			{
+				"categorie": "arc",
+				"combat": "Infantry - (Bow) Archers and Hunters/[Archer-Base] Vanilla FE7 + Magic [M] by Merpin/5. Bow",
+				"serie_combat": "Archer/Archer_arc.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Bow) Archers and Hunters/Archer (M) {IS}-stand.png",
+				"walk": "Infantry - (Bow) Archers and Hunters/Archer (M) {IS}-walk.png",
+				"serie_map": "Archer/Archer_tactique.tres",
+			},
+		],
+	},
+	"Sniper": {
+		"armes": [
+			{
+				"categorie": "arc",
+				# ⚠️ Le pack porte aussi une ARBALÈTE (`5. Bow (Crossbow)`) : elle reste dans le dépôt (règle des bases).
+				"combat": "Infantry - (Bow) Snipers and Ballistae/[Sniper-Base] Vanilla FE7 + magic [M] by Merpin/5. Bow",
+				"serie_combat": "Sniper/Sniper_arc.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Bow) Snipers and Ballistae/Sniper (M) {IS}-stand.png",
+				"walk": "Infantry - (Bow) Snipers and Ballistae/Sniper (M) {IS}-walk.png",
+				"serie_map": "Sniper/Sniper_tactique.tres",
+			},
+		],
+	},
+	"Soldier": {
+		"armes": [
+			{
+				"categorie": "lance",
+				# ⚠️ Le pack porte aussi une épée et un bâton (`1. Sword`, `7. Staff`) : non demandés pour cette classe.
+				"combat": "Infantry - (Lnc) Soldiers, Halberdiers/[Soldier-Base] Vanilla +Weapons [M]/2. Lance",
+				"serie_combat": "Soldier/Soldier_lance.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Lnc) Soldiers, Halberdiers/Soldier (M) Lance {IS}-stand.png",
+				"walk": "Infantry - (Lnc) Soldiers, Halberdiers/Soldier (M) Lance {IS}-walk.png",
+				"serie_map": "Soldier/Soldier_tactique.tres",
+			},
+		],
+	},
+	"Thief": {
+		"armes": [
+			{
+				"categorie": "epee",
+				"combat": "Infantry - (Swd) Thieves, Rogues, Assassins/[Thief-Base] Vanilla FE7 Legault Repal +Knife [M]/1. Sword",
+				"serie_combat": "Thief/Thief_epee.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Infantry - (Swd) Thieves, Rogues, Assassins/Thief (M) {IS}-stand.png",
+				"walk": "Infantry - (Swd) Thieves, Rogues, Assassins/Thief (M) {IS}-walk.png",
+				"serie_map": "Thief/Thief_tactique.tres",
+			},
+			{
+				# ⭐⭐⭐⭐⭐ LA PREMIÈRE ARME DE LA CATÉGORIE « couteau » (24 déc. 2026 : « Nouvelle catégorie "couteau" »).
+				"categorie": "couteau",
+				"combat": "Infantry - (Swd) Thieves, Rogues, Assassins/[Thief-Base] Vanilla FE7 Legault Repal +Knife [M]/1. Knife",
+				"serie_combat": "Thief/Thief_couteau.tres",
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"Priest": {
+		"armes": [
+			{
+				# ⭐⭐⭐⭐⭐ PREMIÈRE CATÉGORIE « magie » (24 déc. 2026) : l'incantation, pour le prêtre COMME pour le mage.
+				"categorie": "magie",
+				"combat": "Magi - Holy-Type/[T1 Priest-Base] Vanilla Priest +Magic [M]/6. Magic",
+				"serie_combat": "Priest/Priest_magie.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				# ⭐⭐⭐⭐⭐ ET LA PREMIÈRE « bâton » : le soin, qui a sa propre planche. ⚠️ C'est CELLE-CI que le pion du
+				# prêtre montre (la bande vanille le dessine un bâton en main), et elle porte donc la carte de la classe.
+				"categorie": "baton",
+				"combat": "Magi - Holy-Type/[T1 Priest-Base] Vanilla Priest +Magic [M]/7. Staff",
+				"serie_combat": "Priest/Priest_baton.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Magi - Holy-Type/Priest (M) Staff {IS}-stand.png",
+				"walk": "Magi - Holy-Type/Priest (M) Staff {IS}-walk.png",
+				"serie_map": "Priest/Priest_tactique.tres",
+			},
+		],
+	},
+	"Mage": {
+		"armes": [
+			{
+				"categorie": "magie",
+				"combat": "Magi - Nature-Type/[Mage-Base] Vanilla FE7-8 +Fix [M] by Shin19/6. Magic",
+				"serie_combat": "Mage/Mage_magie.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Magi - Nature-Type/Mage (M) {IS}-stand.png",
+				"walk": "Magi - Nature-Type/Mage (M) {IS}-walk.png",
+				"serie_map": "Mage/Mage_tactique.tres",
+			},
+		],
+	},
+	"Paladin": {
+		"armes": [
+			{
+				"categorie": "epee",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Paladin-Base] [M] Vanilla +Weapons/1. Sword",
+				"serie_combat": "Paladin/Paladin_epee.tres",
+				# ⭐⭐⭐⭐⭐ SON PION, L'ÉPÉE (24 déc. 2026, demande de l'auteur : « pour les variantes map regarde dans celles
+				# qui ont des armes alternatives si tu peux en trouver une assez proche »). ⚠️⚠️ LE PALADIN MÂLE N'A QUE
+				# DEUX BANDES À L'ÉPÉE DANS TOUT LE DÉPÔT : `(F) Sword {RobertFPY}` — une femme, écartée — et
+				# `(M) v2 Sword {RobertFPY}`. C'est la seconde qui entre, et la HACHE vient du même auteur et du même jeu
+				# « v2 » (`(M) v2 Axe {RobertFPY}`) : les deux armes neuves du paladin partagent donc une seule main, ce que
+				# l'œil préfère au mélange. La lance reste le vanille `{IS}`.
+				"stand": "Mounted - Cavs, Paladins, Rangers/Paladin (M) v2 Sword {RobertFPY}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Paladin (M) v2 Sword {RobertFPY}-walk.png",
+				"serie_map": "Paladin/Paladin_tactique_epee.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "lance",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Paladin-Base] [M] Vanilla +Weapons/2. Lance",
+				"serie_combat": "Paladin/Paladin_lance.tres",
+				"ligne_des_pieds": 0.0,
+				"stand": "Mounted - Cavs, Paladins, Rangers/Paladin (M) Lance {IS}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Paladin (M) Lance {IS}-walk.png",
+				"serie_map": "Paladin/Paladin_tactique.tres",
+			},
+			{
+				"categorie": "hache",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Paladin-Base] [M] Vanilla +Weapons/3. Axe",
+				"serie_combat": "Paladin/Paladin_hache.tres",
+				# ⭐⭐⭐⭐⭐ SON PION, LA HACHE : le même auteur et le même jeu que son épée (voir plus haut), seul couple de
+				# bandes à la hache pour un paladin homme. Les bandes à la hache d'un paladin se comptent sur les doigts
+				# d'une main : deux femmes (`(F) Axe {L95}`, `(U) Gendarme Axe`) et celle-ci.
+				"stand": "Mounted - Cavs, Paladins, Rangers/Paladin (M) v2 Axe {RobertFPY}-stand.png",
+				"walk": "Mounted - Cavs, Paladins, Rangers/Paladin (M) v2 Axe {RobertFPY}-walk.png",
+				"serie_map": "Paladin/Paladin_tactique_hache.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Mounted - Cavs, Paladins, Rangers/[Paladin-Base] [M] Vanilla +Weapons/4. Handaxe",
+				"serie_combat": "Paladin/Paladin_hachette.tres",
+				# ⚠️⚠️ AUCUNE BANDE DE CARTE À ELLE, comme la hachette du Cavalier : le pion du plateau ne montre pas l'arme
+				# de jet, et le dépôt n'a jamais dessiné un paladin à la hachette. C'est la TABLE DE LA FICHE qui règle ça —
+				# « hachette » y pointe sur la série de la HACHE, et l'outil n'écrit donc aucun dossier `map/hachette/`.
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"PegasusKnight": {
+		"armes": [
+			{
+				"categorie": "epee",
+				"combat": "Mounted - Pegs, Wyverns, Griffons/[Peg T1 Base] [F] Vanilla +Weapons/1. Sword",
+				"serie_combat": "PegasusKnight/PegasusKnight_epee.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "lance",
+				"combat": "Mounted - Pegs, Wyverns, Griffons/[Peg T1 Base] [F] Vanilla +Weapons/2. Lance",
+				"serie_combat": "PegasusKnight/PegasusKnight_lance.tres",
+				"ligne_des_pieds": 0.0,
+				# ⚠️⚠️ LE PÉGASE N'A AUCUNE BANDE SIGNÉE {IS} NI {Agro} (vérifié : les trois du dépôt sont des reprises
+				# FE4/FE5 de {Stephano, Zane} et {Stephano, Zane, Norikins}, quasi identiques à l'œil). Celle-ci est
+				# retenue — un brin à deux auteurs, la plus « de base » des trois — comme {Siuloir} l'a été pour la hache
+				# du Cavalier. ⚠️ Les deux autres restent dans le dépôt si l'œil de l'auteur en préfère une.
+				"stand": "[AB] FE5 Map Sprites/Pegasus Knight (F) {Stephano, Zane}-stand.png",
+				"walk": "[AB] FE5 Map Sprites/Pegasus Knight (F) {Stephano, Zane}-walk.png",
+				"serie_map": "PegasusKnight/PegasusKnight_tactique.tres",
+			},
+		],
+	},
+	# ⭐⭐⭐⭐⭐ LE PÉGASE « B » — LA SEULE VARIANTE DE PION DEMANDÉE PAR L'AUTEUR (24 déc. 2026). Sa décision exacte : « Extrait
+	# Flasuban dans un dossier "PegasusKnightB" et garde le premier, maintenant qu'il est extrait ça fait toujours des
+	# variantes possibles pour des personnages particuliers, on utilisera le B pour les personnages génériques ;) ».
+	#
+	# ⇒ Le PÉGASE NE CHANGE PAS (voir plus haut : son pion reste le FE4/FE5 bleu foncé, pour ses DEUX armes), et la famille
+	# de Flasuban — la SEULE qui porte une épée — vit ici, dans une classe à part. ⚠️⚠️ LES DEUX BANDES VONT ENSEMBLE : c'est
+	# la lance de Flasuban qui va avec l'épée de Flasuban (même main, même époque, même cheval blanc), et non la bleue — une
+	# classe, un cheval. ⚠️ Elle est plus pratique que la bleue pour la carte : les DEUX armes y ont leur pion, là où la
+	# bleue n'a que la lance et sert le même dessin à l'épée.
+	#
+	# ⚠️⚠️ CETTE ENTRÉE N'A PAS DE PLANCHE DE COMBAT, ET C'EST VOULU : c'est une VARIANTE DE PION, pas une classe de plus —
+	# elle joue les mêmes planches de combat que `PegasusKnight` (ses fiches les pointeront), et n'écrit donc aucun
+	# `battle/`. ⇒ On ne l'appelle QU'AVEC `ecrire_la_map` : `ecrire_le_combat("PegasusKnightB")` partirait chercher un
+	# dossier de planche vide (aucune clé `combat`). ⚠️ Et pas de `ligne_des_pieds` non plus : elle n'appartient qu'aux
+	# séries de COMBAT, et une série de carte ne la porte pas (voir la hachette du Cavalier).
+	"PegasusKnightB": {
+		"armes": [
+			{
+				"categorie": "lance",
+				"stand": "Mounted - Pegs, Wyverns, Griffons/Pegasi (F) T1 Lance (Flasuban)-stand.png",
+				"walk": "Mounted - Pegs, Wyverns, Griffons/Pegasi (F) T1 Lance (Flasuban)-walk.png",
+				"serie_map": "PegasusKnightB/PegasusKnightB_tactique.tres",
+			},
+			{
+				"categorie": "epee",
+				"stand": "Mounted - Pegs, Wyverns, Griffons/Pegasi (F) T1 Sword (Flasuban)-stand.png",
+				"walk": "Mounted - Pegs, Wyverns, Griffons/Pegasi (F) T1 Sword (Flasuban)-walk.png",
+				"serie_map": "PegasusKnightB/PegasusKnightB_tactique_epee.tres",
+			},
+		],
+	},
+	"WyvernKnight": {
+		"armes": [
+			{
+				"categorie": "lance",
+				"combat": "Mounted - Pegs, Wyverns, Griffons/[WK Base] [U] Repal +Weapons/2. Lance",
+				"serie_combat": "WyvernKnight/WyvernKnight_lance.tres",
+				"ligne_des_pieds": 0.0,
+				# ⚠️⚠️ SA BANDE FAIT 32 x 488, PAS 32 x 480 (24 déc. 2026). Mesuré : ce sont BIEN des cellules de 32
+				# rangées, le dessin occupe le bas de chacune, et les 8 rangées de trop sont à la fin — les quinze
+				# cellules tiennent donc dans les 480 premières, et la fenêtre de l'outil (32x32) reste juste.
+				"stand": "Mounted - Pegs, Wyverns, Griffons/Wyvern Knight (U) Lance {IS}-stand.png",
+				"walk": "Mounted - Pegs, Wyverns, Griffons/Wyvern Knight (U) Lance {IS}-walk.png",
+				"serie_map": "WyvernKnight/WyvernKnight_tactique.tres",
+			},
+			{
+				"categorie": "hache",
+				"combat": "Mounted - Pegs, Wyverns, Griffons/[WK Base] [U] Repal +Weapons/3. Axe",
+				"serie_combat": "WyvernKnight/WyvernKnight_hache.tres",
+				# Même gabarit vide que le Berserker : le lancer de la hache tient en UNE image, il n'est pas écrit (la
+				# hachette porte le vrai lancer de la famille).
+				"clips": ["idle", "attack", "attack_missed", "attack_critical", "dodge"],
+				# ⭐⭐⭐⭐⭐ SON PION, LA HACHE (24 déc. 2026) : `(U) Axe {ArcaneEli}` — la SEULE bande à la hache d'un wyvern
+				# knight non promu qui ne soit pas une femme, et, à l'œil, la même monture bleue que `(U) Lance {IS}` :
+				# même corps, même aile, même selle, seule l'arme change. ⚠️ Les deux autres sont `(F) Axe {ArcaneEli,
+				# Blood, Yikes!}` (une femme) et des bandes de wyvern LORD (une promotion, pas cette classe).
+				"stand": "Mounted - Pegs, Wyverns, Griffons/Wyvern Knight (U) Axe {ArcaneEli}-stand.png",
+				"walk": "Mounted - Pegs, Wyverns, Griffons/Wyvern Knight (U) Axe {ArcaneEli}-walk.png",
+				"serie_map": "WyvernKnight/WyvernKnight_tactique_hache.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Mounted - Pegs, Wyverns, Griffons/[WK Base] [U] Repal +Weapons/4. Handaxe",
+				"serie_combat": "WyvernKnight/WyvernKnight_hachette.tres",
+				# ⚠️⚠️ Aucune bande à elle (voir la hachette du Cavalier) : la fiche pointe « hachette » sur la série de la
+				# hache, l'outil n'écrit aucun dossier `map/hachette/`.
+				"ligne_des_pieds": 0.0,
+			},
+		],
+	},
+	"General": {
+		"armes": [
+			{
+				"categorie": "epee",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/1. Sword",
+				"serie_combat": "General/General_epee.tres",
+				# ⭐⭐⭐⭐⭐ SON PION, L'ÉPÉE (24 déc. 2026). ⚠️⚠️ AUCUNE BANDE D'ÉPÉE SIGNÉE {IS} N'EXISTE POUR UN GÉNÉRAL :
+				# le dépôt n'en a que six, et l'œil les a toutes vues côte à côte. C'est `(U) Shield Sword {Shinkuma,
+				# Nuramon}` qui est retenue : le MÊME grand bouclier que le vanille `(U) Lance {IS}` et le même bleu — les
+				# autres changent de casque (`{Norikins}`), de silhouette (cape) ou d'armure (Gendarme). Une bande à l'épée
+				# d'une FEMME (`(F) Sword {Norikins, Stormblight}`) a été regardée aussi : sous une armure complète la
+				# différence ne se voit pas, mais rien ne justifie de la préférer.
+				"stand": "Infantry - Knights, Generals, Armors/General (U) Shield Sword {Shinkuma, Nuramon}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/General (U) Shield Sword {Shinkuma, Nuramon}-walk.png",
+				"serie_map": "General/General_tactique_epee.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "lance",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/2. Lance",
+				"serie_combat": "General/General_lance.tres",
+				"ligne_des_pieds": 0.0,
+				# Même cas que le Wyvern : bande de 32 x 488, cellules de 32 rangées comme les autres.
+				"stand": "Infantry - Knights, Generals, Armors/General (U) Lance {IS}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/General (U) Lance {IS}-walk.png",
+				"serie_map": "General/General_tactique.tres",
+			},
+			{
+				"categorie": "hache",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/3. Axe",
+				"serie_combat": "General/General_hache.tres",
+				# ⭐⭐⭐⭐⭐ SON PION, LA HACHE : `(U) Axe {IS, Blademaster}` — la SEULE bande à la hache signée {IS} pour un
+				# général, donc celle de la même main que la lance déjà en service. À l'œil, c'est la même armure bleue,
+				# le même bouclier, la même pose, l'arme seule change : le cas le plus net des treize.
+				"stand": "Infantry - Knights, Generals, Armors/General (U) Axe {IS, Blademaster}-stand.png",
+				"walk": "Infantry - Knights, Generals, Armors/General (U) Axe {IS, Blademaster}-walk.png",
+				"serie_map": "General/General_tactique_hache.tres",
+				"ligne_des_pieds": 0.0,
+			},
+			{
+				"categorie": "hachette",
+				"combat": "Infantry - Knights, Generals, Armors/[General-Base] Vanilla +Weapons [U]/4. Handaxe",
+				"serie_combat": "General/General_hachette.tres",
+				# ⚠️⚠️ Aucune bande à elle (voir la hachette du Cavalier) : la fiche pointe « hachette » sur la série de la
+				# hache, l'outil n'écrit aucun dossier `map/hachette/`.
+				"ligne_des_pieds": 0.0,
+			},
+		],
 	},
 }
 
@@ -773,26 +1175,42 @@ static func _commentaire_de(ligne: String) -> String:
 	return ligne.substr(ligne.find("#") + 1).strip_edges().to_lower()
 
 
-## Le chemin du `.txt` du dossier. ⚠️ LE FICHIER NE S'APPELLE PAS TOUJOURS « Axe.txt » (chaque dossier porte le nom de
-## son arme) : on prend donc le premier .txt venu plutôt qu'un nom recopié.
-static func _chemin_du_txt(source: String) -> String:
+## LES .txt D'UN DOSSIER, DANS L'ORDRE OÙ IL FAUT LES ESSAYER (24 déc. 2026) : le `.txt` bavard d'abord — c'est LUI qui
+## porte la mesure du coup (`#Normal hit`) —, les « without_comment » ensuite. ⚠️ AUCUN N'EST ÉCARTÉ D'OFFICE : c'est
+## `_chemin_du_txt` qui tranche, sur ce qu'ils CONTIENNENT, jamais sur leur nom (voir là-bas).
+static func _txt_du_dossier(source: String) -> Array[String]:
+	var bavards: Array[String] = []
+	var nus: Array[String] = []
 	for f in DirAccess.get_files_at(source):
-		if f.to_lower().ends_with(".txt") and not f.to_lower().contains("without_comment"):
-			return "%s/%s" % [source, f]
+		var nom := str(f)
+		if not nom.to_lower().ends_with(".txt"):
+			continue
+		if nom.to_lower().contains("without_comment"):
+			nus.append("%s/%s" % [source, nom])
+		else:
+			bavards.append("%s/%s" % [source, nom])
+	bavards.append_array(nus)
+	return bavards
+
+
+## LE `.txt` QU'ON LIT VRAIMENT : LE PREMIER CANDIDAT QUI PORTE DES GESTES, et non plus le premier venu.
+##
+## ⚠️⚠️ POURQUOI CE N'EST PAS UN DÉTAIL (24 déc. 2026, BLOCAGE RÉEL ET MESURÉ) : le dossier `[Peg T1 Base] [F] Vanilla
+## +Weapons/1. Sword` du dépôt porte un `Sword.txt` DE SOIXANTE ET UN OCTETS — son en-tête et « #CE », rien de plus — et le
+## script complet est dans `Sword_without_comment.txt`, précisément celui que l'ancienne règle écartait PAR SON NOM. La
+## planche de l'épée du Pégase tombait donc sur « aucun geste lisible » et l'extraction s'arrêtait là, alors que RIEN
+## n'était faux dans le chemin. ⚠️ L'ordre reste une PRÉFÉRENCE (le bavard d'abord, pour sa mesure du coup) ; c'est le
+## CONTENU qui décide, et c'est ce qui rend une classe neuve sûre à extraire sans inspection préalable.
+static func _chemin_du_txt(source: String) -> String:
+	for chemin in _txt_du_dossier(source):
+		if not _sections_du_fichier(chemin).is_empty():
+			return chemin
 	return ""
 
 
-## Le `.txt` du dossier, découpé en gestes : { mode: [[ticks, fichier], ...] }.
-static func _sections_du_txt(source: String) -> Dictionary:
+## UN FICHIER `.txt`, découpé en gestes : { mode: [[ticks, fichier], ...] }.
+static func _sections_du_fichier(chemin: String) -> Dictionary:
 	var sections: Dictionary = {}
-	var chemin := "%s/Axe.txt" % source
-	# ⚠️ LE FICHIER NE S'APPELLE PAS TOUJOURS « Axe.txt » (chaque dossier porte le nom de son arme) : on prend
-	# donc le premier .txt venu plutôt qu'un nom recopié.
-	var liste := DirAccess.get_files_at(source)
-	for f in liste:
-		if f.to_lower().ends_with(".txt") and not f.to_lower().contains("without_comment"):
-			chemin = "%s/%s" % [source, f]
-			break
 	if not FileAccess.file_exists(chemin):
 		return sections
 	var mode := -1
@@ -816,6 +1234,32 @@ static func _sections_du_txt(source: String) -> Dictionary:
 	return sections
 
 
+## Le `.txt` du dossier, découpé en gestes. ⚠️⚠️ LE FICHIER LU EST CELUI QUE `_chemin_du_txt` A RECONNU — le premier
+## candidat qui porte des gestes —, et c'est LE MÊME que celui dont `_lignes_du_txt` tire les commentaires : deux fichiers
+## différents donneraient une mesure du coup qui parle d'un geste que les images ne jouent pas.
+static func _sections_du_txt(source: String) -> Dictionary:
+	var chemin := _chemin_du_txt(source)
+	if chemin.is_empty():
+		return {}
+	return _sections_du_fichier(chemin)
+
+
+## ⚠️⚠️ L'IMAGE RAMENÉE À UNE SEULE CELLULE QUAND LA SECONDE LA RECOPIE (voir `LARGEUR_D_UNE_CELLULE_DE_COMBAT` pour la
+## mesure, le symptôme et la règle). ⚠️⚠️ ELLE S'APPLIQUE AUX **DEUX** CHEMINS — la mesure de la fenêtre commune ET
+## l'écriture de chaque image —, et c'est indispensable : une fenêtre mesurée sur l'image large puis découpée dans l'image
+## courte (ou l'inverse) décalerait le combattant d'un clip à l'autre.
+static func _sans_la_cellule_recopiee(img: Image) -> Image:
+	if img.get_width() < 2 * LARGEUR_D_UNE_CELLULE_DE_COMBAT:
+		return img
+	var hauteur := img.get_height()
+	var premiere := img.get_region(Rect2i(0, 0, LARGEUR_D_UNE_CELLULE_DE_COMBAT, hauteur))
+	var seconde := img.get_region(Rect2i(LARGEUR_D_UNE_CELLULE_DE_COMBAT, 0, LARGEUR_D_UNE_CELLULE_DE_COMBAT, hauteur))
+	# ⚠️ ON COMPARE LES OCTETS, PAS LES OBJETS : deux `Image` ne sont jamais égales, deux `PackedByteArray` si.
+	if premiere.get_data() != seconde.get_data():
+		return img
+	return premiere
+
+
 ## L'union des dessins de toutes ces images, plus une marge d'un pixel — la fenêtre qui vaut pour la CLASSE.
 static func _fenetre_commune(source: String, noms: Array[String], fond: Color) -> Rect2i:
 	var union := Rect2i()
@@ -825,6 +1269,7 @@ static func _fenetre_commune(source: String, noms: Array[String], fond: Color) -
 		if img == null:
 			continue
 		img.convert(Image.FORMAT_RGBA8)
+		img = _sans_la_cellule_recopiee(img)
 		if fond.a == 0.0:
 			fond = img.get_pixelv(Vector2i(0, 0))
 		var boite := _boite_du_dessin(img, fond)
@@ -854,6 +1299,8 @@ static func _detouree(source: String, nom: String, fenetre: Rect2i, fond: Color)
 	if img == null:
 		return null
 	img.convert(Image.FORMAT_RGBA8)
+	# ⚠️ AVANT LA CLÉ DU FOND ET AVANT LA FENÊTRE, comme dans `_fenetre_commune` (voir `_sans_la_cellule_recopiee`).
+	img = _sans_la_cellule_recopiee(img)
 	var cle := img.get_pixelv(Vector2i(0, 0))
 	for y in range(img.get_height()):
 		for x in range(img.get_width()):

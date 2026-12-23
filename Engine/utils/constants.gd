@@ -55,16 +55,25 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## « hache », ou « epee » sans accent — la comparaison ne DEVINE rien et les accents comptent) ne casse rien, elle fait
 ## que l'avantage ne se déclenche JAMAIS, en silence. C'est le genre de défaut qu'on ne voit qu'en jouant très longtemps.
 ##
-## ⚠️⚠️ LES DEUX FICHES PORTENT CETTE LISTE EN CLAIR DANS LEUR `@export_enum` (`FicheItem` ET `FicheCapacite`) : cette
-## annotation ne sait pas lire une constante, et c'est donc cette constante qui est la SOURCE. `Tests/
-## test_triangle_des_armes.gd` lit les deux listes déroulantes sur les deux fiches et échoue si l'une dérive d'ici.
+## ⚠️⚠️ LA LISTE EST RECOPIÉE EN CLAIR DANS TROIS `@export_enum` QUE RIEN NE LIE À ELLE : `FicheItem` ET `FicheCapacite`
+## (les deux fiches, celles que surveille `Tests/test_triangle_des_armes.gd`) ET `EffetConditionnel` (la liste d'un effet
+## conditionnel, complétée le 24 déc. 2026 en même temps que « magie », « couteau » et « bâton »). L'annotation ne sait pas
+## lire une constante, et c'est donc cette constante qui est la SOURCE : l'essai lit les deux listes des fiches et échoue si
+## l'une d'elles dérive d'ici.
 ##
 ## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, puis dans le `@export_enum` des deux fiches (l'essai le dit si l'un des trois
 ## est oublié). L'ordre n'a aucune importance, et rien de ce qui est déjà écrit dans un `.tres` ne change.
 ##
 ## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
 ## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une catégorie nouvelle avant de l'ajouter ici).
-const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette"]
+## ⭐⭐⭐⭐⭐ TROIS MOTS DE PLUS (24 déc. 2026) : « magie », « couteau » et « bâton » — la magie d'incantation d'un prêtre ou
+## d'un mage, le couteau d'un voleur et le bâton qui soigne n'étaient nulle part, et les planches de Fire Emblem les
+## dessinent pourtant (voir `Outils/animations_fe_vers_series.gd`).
+## ⚠️⚠️ ET LES ÉLÉMENTS (feu, eau, vent, terre, sacré, sombre) NE SONT PAS DES CATÉGORIES D'ANIMATION — l'auteur l'a dit le
+## même jour : « les catégories que j'ai ajoutées ne sont pas pour les armes/animations mais pour le triangle à mettre dans
+## les capacités ». Une incantation se dessine donc en « magie », pour le prêtre COMME pour le mage, et les éléments restent
+## au triangle des capacités : deux vocabulaires voisins, jamais confondus.
+const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie", "couteau", "bâton"]
 
 ## ⭐⭐⭐⭐⭐ LES PALETTES DE TISSU — LA VARIÉTÉ DE COULEUR D'UNE UNITÉ (22 déc. 2026, question de l'auteur : « godot
 ## est-il capable de changer les colorations d'un sprite si on lui donne je ne sais pas un paramètre sur
