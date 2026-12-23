@@ -623,8 +623,14 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 ## champ, jamais par ses dégâts.
 ## `du_peuple` est FACULTATIF : la résolution le passe (elle vient de le lire), l'aperçu le laisse vide et il est lu
 ## ici. ⚠️ Dans les deux cas le paquet est le MÊME, donc l'aperçu ne peut pas annoncer d'autres dégâts que le dé.
+##
+## ⚠️⚠️⚠️ ET LE DÉ, LUI, SE DEMANDE (24 déc. 2026) : `lancer_le_de` vaut VRAI pour la RÉSOLUTION — c'est elle qui tire
+## les dés du pouvoir, une fois pour toutes — et FAUX pour l'APERÇU, qui doit lire la MOYENNE. ⭐ Sans ce drapeau,
+## l'aperçu qui appelle cette porte LANCE un dé : mesuré en le branchant, `test_apercu_du_coup` a rougi aussitôt
+## (« l'aperçu ne lance aucun dé ») — et c'est précisément ce que cet essai existe pour empêcher : un affichage qui
+## tire des dés décale tous les jets suivants, et le joueur rejouerait sa partie autrement.
 func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheCapacite = null,
-		du_peuple: Dictionary = {}) -> Dictionary:
+		du_peuple: Dictionary = {}, lancer_le_de: bool = true) -> Dictionary:
 	var params: ParametresD100 = parametres_de(capacite)
 	var nom_defense := params.stat_defense_degats if not params.stat_defense_degats.is_empty() else params.stat_defense
 	# ⭐⭐⭐ LES DEUX STATISTIQUES DE CETTE FORMULE ONT ELLES AUSSI LEUR CIBLE CONDITIONNELLE (22 déc. 2026, demande de
@@ -638,12 +644,19 @@ func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheC
 		du_peuple = BonusConditionnels.du_coup(attaquant, cible, capacite)
 	var valeur_stat := attaquant.get_stat_totale(params.stat_degats) \
 		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_degats))
-	var modificateur := DiceUtils.get_value(params.modificateur_degats)
+	var modificateur := DiceUtils.get_value(params.modificateur_degats) if lancer_le_de \
+		else int(round(DiceUtils.get_mean_value(params.modificateur_degats)))
 	var valeur_defense := cible.get_stat_totale(nom_defense) \
 		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_la_defense_d100(nom_defense))
 	return {
 		"valeur": valeur_stat + modificateur,
-		"element": element_effectif(attaquant, capacite),
+		# ⚠️⚠️⚠️ L'ÉLÉMENT SE DEMANDE SANS LANCER QUAND L'APPELANT NE VEUT AUCUN DÉ (24 déc. 2026, mesuré) : la porte
+		# existe depuis toujours — `element_effectif` a son `sans_lancer` —, et c'est bien pour ça que l'ancien aperçu
+		# l'appelait avec `true`. ⭐ Par DÉFAUT, cette porte passe par `attaquant.attaquer_avec_arme()`, qui TIRE UN DÉ :
+		# c'est légitime pour la résolution (elle résout un coup), et interdit à un affichage (il décalerait tous les
+		# jets suivants). Le drapeau de cette fonction descend donc jusqu'ici, et le piège est nommé : le dé ne venait
+		# pas du modificateur de dégâts, mais d'une lecture d'élément qui avait l'air innocente.
+		"element": element_effectif(attaquant, capacite, not lancer_le_de),
 		"defense": valeur_defense,
 		"stat_degats": params.stat_degats,
 		"valeur_stat": valeur_stat,

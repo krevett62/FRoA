@@ -194,6 +194,21 @@ const PORTEE_DU_CORPS_A_CORPS: int = 2
 const FLASH_DU_COUP := Color(1.0, 1.0, 1.0, 0.18)
 ## Le temps que ce flash met à s'éteindre : à peine plus qu'un clignement, pour qu'il souligne le coup sans le cacher.
 const DUREE_DU_FLASH: float = 0.22
+## ⭐⭐⭐⭐ LA MORT FRAPPE PLUS FORT QUE L'ORDINAIRE (24 déc. 2026, demande de l'auteur : « lors de la mort d'un
+## personnage dans l'écran popup tu peux accentuer légèrement le flash du coup ? »).
+##
+## ⚠️⚠️ UN DIE EST DÉJÀ RALENTI (voir `RALENTI_DE_LA_MORT`), et le flash devait suivre : un peu plus opaque, un peu
+## plus chaud (le blanc pur se confondait avec un coup ordinaire) et un peu plus long à s'éteindre — sans jamais voiler
+## l'image, puisqu'on regarde justement tomber celui qu'on vient d'abattre.
+const FLASH_DE_LA_MORT := Color(1.0, 0.9, 0.82, 0.3)
+## Le temps d'extinction du flash d'une mort : plus long que celui d'un coup, à peine plus court qu'un souffle.
+const DUREE_DE_LA_MORT: float = 0.34
+## ⭐⭐⭐⭐ ET LE CRITIQUE A LE SIEN (même retour : « pareil sur un coup critique qu'on puisse bien les distinguer »).
+##
+## ⚠️⚠️ IL SE DISTINGUE PAR SA COULEUR, PAS SEULEMENT PAR SA FORCE : un ambre chaud, là où un coup ordinaire est blanc.
+## Un critique ne se raconte pas comme les autres — le geste est différent (`attack_critical`), le dé multiplicateur
+## l'est aussi, et le VERDICT mérite donc d'être vu du coin de l'œil, sans lire la ligne de journal.
+const FLASH_DU_CRITIQUE := Color(1.0, 0.78, 0.35, 0.28)
 ## ⭐⭐⭐ CE QUE VAUT LE RALENTI D'UN MORT (22 déc. 2026, « sur un die, ralentir animation »).
 ##
 ## ⚠️⚠️ C'EST UN FACTEUR, PAS UNE VITESSE : il s'applique PAR-DESSUS la cadence du duel (voir
@@ -477,7 +492,7 @@ func jouer_les_gestes(touche: bool, tombe: bool = false, critique: bool = false,
 		# au même endroit de son geste (0,44 contre 0,37), et une planche qui n'a pas de geste critique en joue un autre —
 		# c'est la part de CELUI-LÀ qui vaut alors.
 		_instant_du_coup = _vignette_qui_frappe().duree_du_geste_en_cours() * _part_de_l_impact(geste)
-	_jouer_la_reaction_a_l_instant_du_coup(touche, tombe)
+	_jouer_la_reaction_a_l_instant_du_coup(touche, tombe, critique)
 
 
 ## ⭐⭐⭐ ATTENDRE QUE LE COUP PORTE, SANS RIEN JOUER (22 déc. 2026) : c'est ce que fait l'écran avant d'écrire sa ligne
@@ -542,7 +557,7 @@ func _lignes_qui_encaissent() -> VBoxContainer:
 ## ⚠️⚠️ ELLE SE LANCE SANS QU'ON L'ATTENDE : `jouer_les_gestes` n'est pas une coroutine, et l'écran reprend donc sa main
 ## tout de suite — c'est LUI qui attend le clic du joueur, pas le coup. Sans cette séparation, un `await` dans
 ## `jouer_les_gestes` ferait patienter tout le tour d'un monstre pendant le duel.
-func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool) -> void:
+func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool, critique: bool = false) -> void:
 	var attente := instant_de_l_impact()
 	if attente > 0.0:
 		await get_tree().create_timer(attente).timeout
@@ -551,7 +566,7 @@ func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool) -> void:
 	# est réutilisée au coup suivant).
 	if not is_instance_valid(self):
 		return
-	jouer_la_reaction_du_defenseur(touche, tombe)
+	jouer_la_reaction_du_defenseur(touche, tombe, critique)
 
 
 ## ⭐⭐⭐ CE QUE LE DÉFENSEUR FAIT À L'INSTANT DU COUP (22 déc. 2026) : sa réaction (`die` / `hurt` / `dodge`), le flash,
@@ -563,9 +578,11 @@ func _jouer_la_reaction_a_l_instant_du_coup(touche: bool, tombe: bool) -> void:
 ##
 ## ⚠️ ELLE NE CHOISIT RIEN : chaque geste est demandé à la règle (`jouer_le_geste` → `AnimationsDeCreature`), qui sait
 ## ce que la planche possède et ce qui remplace quoi — un défenseur sans clip de mort ne tombe pas, il encaisse.
-func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false) -> void:
+func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false, critique: bool = false) -> void:
 	# ⚠️ « LE DÉFENSEUR » VEUT DIRE CELUI QUI ENCAISSE (voir `_vignette_qui_encaisse`) : au coup ordinaire c'est la
 	# vignette de droite, en contre-attaque c'est celle de gauche — ce nom est celui du RÔLE, pas celui d'un côté.
+	# ⭐⭐ ET LE CRITIQUE ARRIVE ICI DEPUIS LE 24 DÉC. 2026 : c'est le seul endroit où l'on sait QUEL coup vient d'être
+	# jugé (voir `jouer_les_gestes`), donc le seul qui puisse choisir le flash de l'impact.
 	var encaisse := _vignette_qui_encaisse()
 	if encaisse != null:
 		if tombe:
@@ -577,10 +594,14 @@ func jouer_la_reaction_du_defenseur(touche: bool, tombe: bool = false) -> void:
 				GameConstants.VITESSE_DES_ANIMATIONS_DANS_LE_DUEL * RALENTI_DE_LA_MORT
 			)
 			encaisse.jouer_le_geste(&"die")
-			_flasher()
+			_flasher(FLASH_DE_LA_MORT, DUREE_DE_LA_MORT)
 		elif touche:
 			encaisse.jouer_le_geste(&"hurt")
-			_flasher()
+			# ⭐⭐⭐ TROIS FLASHS, TROIS COUPS QU'ON DISTINGUE SANS LIRE (24 déc. 2026) : blanc pour un coup ordinaire,
+			# ambre pour un critique, blanc chaud et plus long pour une mort. Le critique passe AVANT, parce que le
+			# geste qui vient d'être joué est le sien (`attack_critical`) : un critique qui tue reste une mort, et
+			# c'est la mort qui se voit (voir la branche du dessus).
+			_flasher(FLASH_DU_CRITIQUE) if critique else _flasher()
 		else:
 			encaisse.jouer_le_geste(&"dodge")
 	_ecrire_le_verdict()
@@ -678,17 +699,20 @@ func _part_de_l_impact(geste: StringName) -> float:
 ##
 ## ⚠️⚠️ IL NE PREND PAS LE CLIC (`MOUSE_FILTER_IGNORE`) : c'est le clic qui referme la fenêtre et qui fait avancer le
 ## récit, et un flash qui l'avalerait ferait sauter un coup sur deux.
-func _flasher() -> void:
+func _flasher(couleur: Color = FLASH_DU_COUP, duree: float = DUREE_DU_FLASH) -> void:
 	if _flash == null:
 		_flash = ColorRect.new()
 		_flash.name = "Flash"
-		_flash.color = FLASH_DU_COUP
 		_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_flash)
+	# ⭐⭐⭐ LA COULEUR SE POSE À CHAQUE FOIS, ET PAS SEULEMENT À LA CRÉATION (24 déc. 2026) : le même nœud sert tous
+	# les coups de la partie — un critique après une mort garderait sinon l'ambre de la mort, ou l'inverse. C'est
+	# l'appelant qui dit de quel coup il s'agit (voir `jouer_la_reaction_du_defenseur`).
+	_flash.color = couleur
 	_flash.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	var extinction := create_tween()
-	extinction.tween_property(_flash, "modulate:a", 0.0, DUREE_DU_FLASH)
+	extinction.tween_property(_flash, "modulate:a", 0.0, duree)
 
 
 ## Un côté : sa vignette (l'image de combat, SANS ses informations depuis le 22 déc. 2026) puis SA BANDE — son nom, ses

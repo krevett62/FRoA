@@ -664,6 +664,48 @@ func test_une_arme_qui_ouvre_une_riposte_ecrit_une_ligne_de_plus() -> void:
 	_fin(titre)
 
 
+## ⭐⭐⭐⭐ LES DEUX FLASHS NEUFS (24 déc. 2026, demande de l'auteur : « lors de la mort d'un personnage dans l'écran
+## popup tu peux accentuer légèrement le flash du coup ? Pareil sur un coup critique qu'on puisse bien les distinguer »).
+##
+## ⚠️⚠️ LA MESURE EST LA COULEUR DU NŒUD, et c'est la seule chose que le joueur voit d'un flash : aucune planche FE ne
+## contient l'image d'un coup subi, donc l'impact se lit là et nulle part ailleurs.
+## ⚠️ ELLE SE LIT SUR LES CONSTANTES DE LA FENÊTRE, JAMAIS RECOPIÉE : l'auteur les règle à l'œil, et un essai qui
+## figerait un blanc un peu plus chaud rougirait pour rien. Ce qui est éprouvé ici, c'est le MÉCANISME — trois coups,
+## trois flashes, et le critique comme la mort se distinguent.
+func test_les_flashs_d_un_critique_et_d_une_mort_se_distinguent() -> void:
+	var titre := "Un critique et une mort ont chacun leur flash, distinct du coup ordinaire"
+	_debut(titre)
+
+	var fenetre: Variant = (load(POPUP_DU_COUP) as PackedScene).instantiate()
+	add_child(fenetre)
+
+	fenetre.jouer_la_reaction_du_defenseur(true)
+	var ordinaire := _la_couleur_du_flash(fenetre)
+	_egal(ordinaire, PopupDuCoup.FLASH_DU_COUP, "Un coup ordinaire a le flash ordinaire")
+
+	fenetre.jouer_la_reaction_du_defenseur(true, false, true)
+	var critique := _la_couleur_du_flash(fenetre)
+	_egal(critique, PopupDuCoup.FLASH_DU_CRITIQUE, "Un critique a le sien")
+	_verifier(critique != ordinaire, "…et il se distingue à l'œil d'un coup ordinaire")
+
+	fenetre.jouer_la_reaction_du_defenseur(true, true)
+	var mort := _la_couleur_du_flash(fenetre)
+	_egal(mort, PopupDuCoup.FLASH_DE_LA_MORT, "Une mort a le sien aussi")
+	_verifier(mort != ordinaire and mort != critique, "…et elle se distingue des deux autres")
+
+	remove_child(fenetre)
+	fenetre.free()
+	_fin(titre)
+
+
+## La couleur du flash en cours — le seul témoin visuel d'un impact. ⚠️ Le nœud se crée au PREMIER coup (voir
+## `PopupDuCoup._flasher`) : avant lui, il n'y a rien à lire, et c'est normal.
+func _la_couleur_du_flash(fenetre: Variant) -> Color:
+	var flash := fenetre.find_child("Flash", true, false) as ColorRect
+	_verifier(flash != null, "Le flash existe après la réaction")
+	return Color.BLACK if flash == null else flash.color
+
+
 func _un_heros(nom: String) -> FicheEntite:
 	var heros := FicheEntite.new()
 	heros.nom = nom

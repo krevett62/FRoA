@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://2q3fdgbigrw0"]
 
-[ext_resource type="Script" path="res://Scenes/Battle/Tactical/popup_du_coup.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Scenes/Hub/herobattlecard.tscn" id="2_vignette"]
+[ext_resource type="Script" uid="uid://j4kjljfetmww" path="res://Scenes/Battle/Tactical/popup_du_coup.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cmqwqlr1074e0" path="res://Scenes/Hub/herobattlecard.tscn" id="2_vignette"]
+[ext_resource type="Script" uid="uid://dym5b5xhbcamk" path="res://Scenes/Hub/hero_battle_card.gd" id="3_xbjvr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cadre"]
 bg_color = Color(0.05, 0.06, 0.09, 0.94)
@@ -31,7 +32,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="PopupDuCoup" type="Control"]
+[node name="PopupDuCoup" type="Control" unique_id=1270312031]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -41,7 +42,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Cadre" type="Panel" parent="."]
+[node name="Cadre" type="Panel" parent="." unique_id=802166568]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -55,10 +57,9 @@ offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-clip_contents = true
 theme_override_styles/panel = SubResource("StyleBoxFlat_cadre")
 
-[node name="Fond" type="TextureRect" parent="Cadre"]
+[node name="Fond" type="TextureRect" parent="Cadre" unique_id=937608240]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -69,7 +70,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Voile" type="ColorRect" parent="Cadre"]
+[node name="Voile" type="ColorRect" parent="Cadre" unique_id=843450424]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -79,96 +80,108 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.34)
 
-[node name="Attaquant" type="VBoxContainer" parent="Cadre"]
+[node name="Attaquant" type="VBoxContainer" parent="." unique_id=2015434479]
 layout_mode = 1
-offset_left = 26.0
-offset_top = 24.0
-offset_right = 286.0
-offset_bottom = 556.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -256.0
+offset_right = 276.0
+offset_bottom = 276.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="VignetteAttaquant" parent="Cadre/Attaquant" instance=ExtResource("2_vignette")]
+[node name="VignetteAttaquant" type="Button" parent="Attaquant" unique_id=466150399 instance=ExtResource("2_vignette")]
+custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+script = ExtResource("3_xbjvr")
 
-[node name="EspaceAttaquant" type="Control" parent="Cadre/Attaquant"]
+[node name="EspaceAttaquant" type="Control" parent="Attaquant" unique_id=183819273]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="ChiffresAttaquant" type="PanelContainer" parent="Cadre/Attaquant"]
+[node name="ChiffresAttaquant" type="PanelContainer" parent="Attaquant" unique_id=1875701295]
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_duel")
 
-[node name="LignesAttaquant" type="VBoxContainer" parent="Cadre/Attaquant/ChiffresAttaquant"]
+[node name="LignesAttaquant" type="VBoxContainer" parent="Attaquant/ChiffresAttaquant" unique_id=389635519]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Defenseur" type="VBoxContainer" parent="Cadre"]
+[node name="Defenseur" type="VBoxContainer" parent="." unique_id=653313506]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
+anchor_top = 0.5
 anchor_right = 1.0
-offset_left = -286.0
-offset_top = 24.0
-offset_right = -26.0
-offset_bottom = 556.0
+anchor_bottom = 0.5
+offset_left = -276.0
+offset_top = -256.0
+offset_right = -16.0
+offset_bottom = 276.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="VignetteDefenseur" parent="Cadre/Defenseur" instance=ExtResource("2_vignette")]
+[node name="VignetteDefenseur" type="Button" parent="Defenseur" unique_id=405695447 instance=ExtResource("2_vignette")]
+custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+script = ExtResource("3_xbjvr")
 
-[node name="EspaceDefenseur" type="Control" parent="Cadre/Defenseur"]
+[node name="EspaceDefenseur" type="Control" parent="Defenseur" unique_id=1858319524]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="ChiffresDefenseur" type="PanelContainer" parent="Cadre/Defenseur"]
+[node name="ChiffresDefenseur" type="PanelContainer" parent="Defenseur" unique_id=305292663]
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_duel")
 
-[node name="LignesDefenseur" type="VBoxContainer" parent="Cadre/Defenseur/ChiffresDefenseur"]
+[node name="LignesDefenseur" type="VBoxContainer" parent="Defenseur/ChiffresDefenseur" unique_id=1700656980]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="ZoneResultat" type="CenterContainer" parent="Cadre"]
+[node name="ZoneResultat" type="CenterContainer" parent="." unique_id=1535285488]
 layout_mode = 1
+anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -130.0
-offset_top = -150.0
-offset_right = 130.0
-offset_bottom = -4.0
+offset_left = -420.0
+offset_top = -410.0
+offset_right = 420.0
+offset_bottom = -264.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Resultat" type="RichTextLabel" parent="Cadre/ZoneResultat"]
-custom_minimum_size = Vector2(260, 0)
-fit_content = true
+[node name="Resultat" type="RichTextLabel" parent="ZoneResultat" unique_id=1564363535]
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 bbcode_enabled = true
+fit_content = true
 scroll_active = false
 autowrap_mode = 2
 
-[node name="Conseil" type="Label" parent="Cadre"]
+[node name="Conseil" type="Label" parent="." unique_id=24594123]
 layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -18.0
+offset_left = 0.0
+offset_top = -312.0
+offset_right = 0.0
+offset_bottom = -278.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -97,25 +97,40 @@ static func _pourcentages(regles: ReglesD100, qui: FicheEntite, contre: FicheEnt
 ##   3. le facteur des dégâts : les résistances de la cible, et sa POSTURE de défense ;
 ##   4. les bornes, avec la variance du système.
 ##
-## ⚠️⚠️ À SUIVRE EN MÊME TEMPS QUE `ReglesD100.resoudre_capacite`, qui écrit ces quatre lignes-là : c'est la SEULE
-## duplication assumée de ce fichier, et elle est signalée ici ET là-bas. Les refondre en une fonction commune
-## demanderait de toucher `resoudre_capacite`, le cœur du combat, pour un affichage — le risque n'en vaut pas le prix.
+## ⭐⭐⭐⭐⭐ PLUS AUCUNE DUPLICATION DEPUIS LE 24 DÉC. 2026 : la règle a sa porte (`ReglesD100.valeurs_degats`, que
+## `resoudre_capacite` appelle AUSSI) et ce fichier la lui demande, `du_peuple` compris — la règle le construit
+## elle-même quand il est vide, donc l'aperçu reçoit exactement le paquet du dé.
+##
+## ⚠️⚠️ C'EST CE QUI MANQUAIT POUR QUE LES BONUS CONDITIONNELS DU TRIANGLE COMPTENT ICI (retour de l'auteur : « les
+## effets bonus/malus qu'on a introduits avec les variables du triangle fonctionnent bien pour la précision, mais pas
+## pour l'estimation des dégâts ») : recopier la seule statistique les laissait tous de côté, et un « +2 contre les
+## lances » s'affichait dans la fenêtre sans y compter.
 static func _degats(regles: ReglesD100, qui: FicheEntite, contre: FicheEntite,
 		capacite: FicheCapacite) -> Vector2i:
 	if regles == null:
 		return Vector2i.ZERO
 	var params: ParametresD100 = regles.parametres_de(capacite)
-	var nom_defense := params.stat_defense_degats if not params.stat_defense_degats.is_empty() else params.stat_defense
+	# ⭐⭐⭐⭐⭐ LE PAQUET DES DÉGÂTS SE DEMANDE À LA RÈGLE, IL NE SE RECOMPOSE PAS (24 déc. 2026, retour de l'auteur :
+	# « les effets bonus/malus qu'on a introduits avec les variables du triangle fonctionnent bien pour la précision,
+	# mais pas pour l'estimation des dégâts »).
+	#
+	# ⚠️⚠️ CE FICHIER RECOPIAIT `get_stat_totale(stat_degats)` SANS LES BONUS CONDITIONNELS, alors que
+	# `ReglesD100.valeurs_degats` les ajoute DES DEUX CÔTÉS (la statistique qui frappe ET celle qui encaisse) : l'aperçu
+	# annonçait donc une fourchette sans le triangle, et le dé en tenait compte. La porte de la règle rend le même
+	# paquet, `du_peuple` compris puisqu'elle le construit elle-même quand il est vide (voir sa doc).
+	# ⚠️⚠️ ET SANS LANCER LE DÉ (`false`, et un paquet vide que la règle construit elle-même) : c'est la règle de ce
+	# fichier, et `test_apercu_du_coup` la garde — un aperçu qui tire décale tous les jets qui suivent.
+	var valeurs := regles.valeurs_degats(qui, contre, capacite, {}, false)
 	# ⚠️ LA POSTURE DÉFENSIVE SE LIT SUR LA CIBLE, ET SEULEMENT POUR DES DÉGÂTS DE PV — la règle du classeur, mot
 	# pour mot (voir ReglesD100.resoudre_capacite).
 	var se_defend := params.type_effet == GameConstants.Effect.DAMAGE \
 		and params.cible_effet == GameConstants.EffectTarget.HP \
 		and contre.a_le_statut("defense")
-	var valeur := qui.get_stat_totale(params.stat_degats) + DiceUtils.get_mean_value(params.modificateur_degats)
-	var defense := contre.get_stat_totale(nom_defense)
 	var facteur: float = regles.facteur_des_degats(contre, regles.element_effectif(qui, capacite, true),
 		capacite, se_defend)
-	return regles.bornes_degats(valeur, defense, facteur, params.variance_degats, qui.level, contre.level)
+	return regles.bornes_degats(
+		valeurs.valeur, valeurs.defense, facteur, params.variance_degats, qui.level, contre.level
+	)
 
 
 ## L'ARME QUI FRAPPE — celle de la MAIN PRINCIPALE, la même main que lit le mode stratégique (voir

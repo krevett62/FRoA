@@ -146,7 +146,16 @@ func test_le_coup_joue_tombe_dans_la_fourchette_annoncee() -> void:
 	var minimum := int(annonce["degats_min"])
 	var maximum := int(annonce["degats_max"])
 	_verifier(minimum <= maximum, "La fourchette est bien ordonnée (%d-%d)" % [minimum, maximum])
-	_verifier(minimum >= 1, "Un coup annonce au moins un point de dégât (%d)" % minimum)
+	# ⚠️⚠️ LE PLANCHER SE LIT SUR LA RÈGLE, JAMAIS EN DUR (24 déc. 2026) : cet essai exigeait « au moins 1 point »,
+	# mais il éprouve le MODE STRATÉGIQUE, dont le plancher vaut 0 par décision de l'auteur (« en SRPG, les dégâts mini
+	# sont bornés à 0, en d100 à 1 » — ses attaques frappent 1 à 3 fois, et trois coups faibles ne doivent pas valoir
+	# trois points garantis). L'essai rougissait donc sur une règle juste, en réclamant celle de l'autre système.
+	# ⭐ C'est la même leçon que partout ailleurs dans ce projet : le test DEMANDE la valeur, il ne la recopie pas.
+	var plancher: int = regles.plancher_des_degats()
+	_verifier(
+		minimum >= plancher,
+		"Un coup annonce au moins le plancher de son système (%d, plancher %d)" % [minimum, plancher]
+	)
 
 	# ⚠️ GRAINE FIXE : l'essai est reproductible, et une régression se voit au lieu de dépendre du hasard.
 	seed(20261221)
@@ -259,8 +268,12 @@ func test_la_fenetre_se_remplit_et_se_ferme() -> void:
 	# dégâts — les deux choses que l'auteur veut lire.
 	var lignes := popup.find_child("LignesDefenseur", true, false) as VBoxContainer
 	var textes := PackedStringArray()
-	for ligne in lignes.get_children():
-		textes.append((ligne as Label).text)
+	# ⚠️⚠️ LA BANDE N'EST PLUS UNE LISTE DE LABELS DEPUIS LE 22 DÉC. 2026 : elle range ses chiffres dans des rangées
+	# (la barre de vie, la ligne des pastilles, des couplets), et le `as Label` rendait donc NUL sur le premier d'entre
+	# eux — l'essai tombait sur « Invalid access to property or key 'text' on a base object of type 'Nil' », et il le
+	# fait depuis ce jour-là. On ramasse donc TOUT ce qui écrit, où que ce soit dans la bande.
+	for ligne in _tous_les_textes(lignes):
+		textes.append(ligne)
 	var tout_ecrit := " | ".join(textes)
 	_verifier(tout_ecrit.contains(PopupDuCoup.MOT_DE_DEGATS),
 		"Les dégâts s'écrivent dans la fenêtre (%s)" % tout_ecrit)
@@ -277,3 +290,17 @@ func test_la_fenetre_se_remplit_et_se_ferme() -> void:
 	popup.free()
 
 	_fin("La fenêtre se remplit, chacun a la couleur de son camp, et elle se ferme")
+
+
+## TOUT CE QUI S'ÉCRIT DANS UNE BANDE D'INFOCARDS, dans l'ordre où on le lit — les libellés, où qu'ils soient.
+##
+## ⚠️ LA DESCENTE EST NÉCESSAIRE (24 déc. 2026) : depuis que la bande range ses chiffres dans des rangées, ses enfants
+## ne sont plus des labels, et un `as Label` sur le premier venu rend NUL — c'est exactement ce qui faisait rougir
+## cette suite, sur un code qui, lui, allait bien.
+func _tous_les_textes(racine: Node) -> PackedStringArray:
+	var trouves := PackedStringArray()
+	for enfant in racine.get_children():
+		if enfant is Label:
+			trouves.append((enfant as Label).text)
+		trouves.append_array(_tous_les_textes(enfant))
+	return trouves

@@ -117,7 +117,7 @@ const DECALAGE_ENTRE_LES_EFFETS: float = 0.15
 ## ⚠️ ET CE N'EST PAS `PAUSE_ENTRE_LES_ACTIONS`, qui a un tout autre métier : celle-là REMPLACE un clic quand les clics
 ## sont éteints (voir `_attendre_le_clic`). Ici il n'y a AUCUN clic à remplacer — la contre-attaque se joue dans la même
 ## passe que le coup qu'elle répond, et le joueur ne clique qu'une fois, à la fin de l'échange.
-const SOUFFLE_AVANT_LA_CONTRE_ATTAQUE: float = 1.0
+const SOUFFLE_AVANT_LA_CONTRE_ATTAQUE: float = 2.0
 
 ## ⭐⭐⭐ LE PLAFOND D'EFFETS D'UN MÊME LANCER (16 déc. 2026). Un pouvoir de zone à trois projectiles par cible sur
 ## six créatures en demanderait dix-huit d'un seul coup : l'écran clignoterait. Au-delà de ce nombre, les effets
@@ -5506,7 +5506,18 @@ func _jouer_la_contre_attaque(attaquant: FicheEntite, defenseur: FicheEntite) ->
 	# encaisse — et s'il vient de tomber, c'est son clip de mort (`riposte["tombe"]`, relu APRÈS la résolution).
 	_animer(defenseur, &"attack", AnimationsDeCreature.direction_du_pas(
 		plateau.origine_de(defenseur), plateau.origine_de(attaquant)))
-	_animer(attaquant, &"die" if bool(riposte["tombe"]) else &"hurt")
+	# ⭐⭐⭐⭐⭐ UN MORT PAR CONTRE-ATTAQUE PASSE PAR LA MÊME PORTE QUE TOUS LES AUTRES (24 déc. 2026, retour de
+	# l'auteur : « lors d'une contre-attaque si l'attaquant est tué, il n'est pas grisé »).
+	#
+	# ⚠️⚠️ `_laisser_le_corps` FAIT TROIS CHOSES, ET C'EST POUR ÇA QUE JE NE LES REFAIS PAS ICI : elle grise l'image
+	# (le mort reste sur sa case en témoignage), elle joue son clip de mort, et elle l'APPREND au plateau — un gisant se
+	# franchit mais ne se ferme plus (`PlateauTactique.laisser_le_corps`). Le coup ordinaire l'appelle à sa fin, et la
+	# contre-attaque doit donc l'appeler aussi : sans elle, le tué par riposte restait en couleurs, debout, et bloquait
+	# son passage comme un vivant.
+	if bool(riposte["tombe"]):
+		_laisser_le_corps(attaquant)
+	else:
+		_animer(attaquant, &"hurt")
 	# ⭐ ET LE PROJECTILE PART DE L'ARME DU DÉFENSEUR, vers l'attaquant : un archer qui riposte tire, il ne touche pas.
 	var arme: FicheItem = defenseur.get_arme_equipee()
 	var projectile: PackedScene = null if arme == null else arme.effet_de_projectile
