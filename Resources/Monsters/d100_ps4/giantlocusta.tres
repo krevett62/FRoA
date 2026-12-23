@@ -10,10 +10,10 @@
 
 [resource]
 script = ExtResource("5_yc8uo")
-classe = 26
 nom = "GiantLocusta"
 sprite = ExtResource("6_ti045")
 gabarit = 3
+classe = 26
 force = 20
 dexterite = 14
 constitution = 15
@@ -46,6 +46,7 @@ resistances = {
 24: 0
 }
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 pv_actuels = 350
 pv_max = 350
 bonus_attaque = 12
@@ -53,8 +54,11 @@ bonus_classe_armure = 3
 bonus_mdf = 6
 systeme = 1
 "capacites_innées" = Array[ExtResource("1_8k8t2")]([ExtResource("2_510eg")])
+cout_capacites = {
+"multi_attack": 4
+}
 attaque_de_base_capacites = {
-"attack": true
+"multi_attack": true
 }
 xp_donnee = 245
 goldvalue = "95"
