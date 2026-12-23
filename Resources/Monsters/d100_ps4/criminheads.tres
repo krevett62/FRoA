@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_xgx1a"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/ray_breath.tres" id="2_4dhhs"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_e2gth"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_vbh44"]
@@ -51,12 +52,16 @@ bonus_attaque = 147
 bonus_classe_armure = 10
 bonus_mdf = 6
 systeme = 1
-"capacites_innées" = Array[ExtResource("1_xgx1a")]([ExtResource("2_4dhhs")])
+"capacites_innées" = Array[ExtResource("1_xgx1a")]([ExtResource("2_4dhhs"), ExtResource("attack")])
 usages_max_capacites = {
 "ray_breath": 3
 }
 cout_capacites = {
-"ray_breath": 6
+"ray_breath": 6,
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
 }
 xp_donnee = 3585
 goldvalue = "310"

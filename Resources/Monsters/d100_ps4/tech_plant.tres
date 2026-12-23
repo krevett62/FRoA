@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_age6x"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_fygfr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_36t4p"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Tech plant.png" id="4_slmly"]
@@ -49,6 +50,13 @@ bonus_attaque = 122
 bonus_classe_armure = 6
 bonus_mdf = 15
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_age6x")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 2156
 goldvalue = "306"
 chance_de_tresor = 0

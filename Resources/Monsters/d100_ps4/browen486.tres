@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_4lda3"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/flareshot.tres" id="2_ep6um"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/barrier.tres" id="3_l4jwq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7dlgt"]
@@ -51,14 +52,18 @@ bonus_attaque = 119
 bonus_classe_armure = 14
 bonus_mdf = 3
 systeme = 1
-"capacites_innées" = Array[ExtResource("1_4lda3")]([ExtResource("2_ep6um"), ExtResource("3_l4jwq")])
+"capacites_innées" = Array[ExtResource("1_4lda3")]([ExtResource("2_ep6um"), ExtResource("3_l4jwq"), ExtResource("attack")])
 usages_max_capacites = {
 "barrier": 1,
 "flareshot": 3
 }
 cout_capacites = {
 "barrier": 6,
-"flareshot": 6
+"flareshot": 6,
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
 }
 xp_donnee = 3854
 goldvalue = "750"

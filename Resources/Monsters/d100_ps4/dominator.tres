@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_60u4n"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_tdo0y"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_c511b"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Dominator.png" id="4_mg4v4"]
@@ -51,6 +52,13 @@ bonus_attaque = 126
 bonus_classe_armure = 24
 bonus_mdf = 24
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_60u4n")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 4800
 goldvalue = "500"
 chance_de_tresor = 2

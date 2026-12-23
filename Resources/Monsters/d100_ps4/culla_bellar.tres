@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_diryj"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/lightning_breath.tres" id="2_b3j6p"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="3_e05ln"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="4_u7mjp"]
@@ -50,12 +51,16 @@ pv_max = 999
 bonus_attaque = 115
 bonus_classe_armure = 20
 systeme = 1
-"capacites_innées" = Array[ExtResource("1_diryj")]([ExtResource("2_b3j6p")])
+"capacites_innées" = Array[ExtResource("1_diryj")]([ExtResource("2_b3j6p"), ExtResource("attack")])
 usages_max_capacites = {
 "lightning_breath": 5
 }
 cout_capacites = {
-"lightning_breath": 6
+"lightning_breath": 6,
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
 }
 xp_donnee = 4363
 goldvalue = "1"

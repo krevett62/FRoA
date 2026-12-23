@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qtxea"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_i64ep"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_06mn3"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Ghoul.png" id="4_n6i18"]
@@ -48,6 +49,13 @@ pv_actuels = 124
 pv_max = 124
 bonus_attaque = 116
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_qtxea")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 2146
 goldvalue = "341"
 chance_de_tresor = 0

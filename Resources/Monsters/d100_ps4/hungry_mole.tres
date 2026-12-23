@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_x5166"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_3hdjw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_jtch2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Hungry Mole.png" id="4_w0ure"]
@@ -50,6 +51,13 @@ bonus_attaque = 90
 bonus_classe_armure = 8
 bonus_mdf = 3
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_x5166")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 2205
 goldvalue = "311"
 chance_de_tresor = 0

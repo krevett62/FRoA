@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_f8s48"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_bb20c"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_hngbg"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Radhin.png" id="4_1g5u4"]
@@ -51,6 +52,13 @@ bonus_attaque = 158
 bonus_classe_armure = 2
 bonus_mdf = 5
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_f8s48")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 2962
 goldvalue = "222"
 chance_de_tresor = 0

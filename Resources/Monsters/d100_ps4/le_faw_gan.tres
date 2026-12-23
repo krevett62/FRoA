@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_7p03n"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_4b1ee"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_r712w"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Le-Faw-Gan.png" id="4_uo6sk"]
@@ -51,6 +52,13 @@ mp_max = 200
 bonus_attaque = 138
 bonus_mdf = 40
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_7p03n")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 4992
 goldvalue = "1500"
 chance_de_tresor = 0

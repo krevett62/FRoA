@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_ugc4j"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_f5cw7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_lmi3c"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Phantom.png" id="4_5oeyv"]
@@ -47,6 +48,13 @@ pv_actuels = 180
 pv_max = 180
 bonus_attaque = 224
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_ugc4j")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 1000
 goldvalue = "1"
 chance_de_tresor = 0

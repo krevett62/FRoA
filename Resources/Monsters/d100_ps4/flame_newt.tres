@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheEntite" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_kgixp"]
+[ext_resource type="Resource" path="res://Resources/Powers/d100_ps4/attack.tres" id="attack"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="2_6fdhc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="3_nb2qd"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Flame Newt.png" id="4_3ptan"]
@@ -49,6 +50,13 @@ bonus_attaque = 113
 bonus_classe_armure = 44
 bonus_mdf = 22
 systeme = 1
+"capacites_innées" = Array[ExtResource("1_kgixp")]([ExtResource("attack")])
+cout_capacites = {
+"attack": 4
+}
+attaque_de_base_capacites = {
+"attack": true
+}
 xp_donnee = 3015
 goldvalue = "327"
 chance_de_tresor = 0
