@@ -447,6 +447,18 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 const DELAI_IDENTIFICATION_HEURES: float = 24.0
 const INVENTORY_SLOTS: int = 30
 
+## ⭐⭐⭐⭐⭐ LA TEINTE DES CASES QUI COÛTENT PLUS CHER QU'UN SOL ORDINAIRE (23 déc. 2026).
+##
+## ⚠️⚠️ ELLE EXISTAIT DÉJÀ, MAIS EN DUR DANS LE DESSIN DE L'ÉCRAN TACTIQUE (`combat_tactical.gd`, le brun des
+## terrains difficiles). Elle devient une constante réglable le jour où les terrains se mettent à porter LEUR
+## PROPRE couleur (`FicheTypeDeTerrain.couleur`) : il fallait bien que la couleur d'hier ait un nom pour rester
+## celle d'aujourd'hui.
+##
+## ⭐ ELLE SERT DONC DEUX FOIS, ET C'EST VOULU : c'est le défaut d'un type de terrain NEUF (celui que l'auteur
+## crée dans l'inspecteur et n'a pas encore colorié), et c'est la couleur d'une case chère SANS type — un prix
+## écrit à la main dans `FicheTerrainCombat.couts`. Un marais qui annonce sa couleur n'y touche pas.
+const COULEUR_DU_TERRAIN_DIFFICILE := Color(0.45, 0.3, 0.15, 0.45)
+
 ## ⭐⭐⭐ LA LIMITE D'OBJETS DU SAC EN SRPG (demande de l'auteur, 21 déc. 2026 : « pas de système de fatigue ni de
 ## charge, juste une limite d'objets dans l'inventaire », six au maximum). C'est la SEULE règle de sac de ce jeu :
 ## le d20 PÈSE, le d100 s'ENCOMBRE au-delà de huit objets (voir CHARGE_D100_ENCOMBRE), le SRPG COMPTE — et ne compte
@@ -2511,6 +2523,31 @@ enum Effect {
 	##
 	## ⚠️ AJOUTÉE EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
 	INVOCATION,
+	## ⭐⭐⭐⭐⭐ UN OBJET SE DONNE (23 déc. 2026 — demande de l'auteur : « un effet pourrait-il faire "gagner" ou
+	## "prendre" un objet (FicheItem) ? ça ouvre beaucoup de possibilités en stratégiques comme en exploration
+	## carte du monde en mode classique »).
+	##
+	## CE QUE L'EFFET FAIT : il lit `EffetCapacite.objet` (une `FicheItem`) et le met DANS LE SAC de la cible —
+	## ⚠️ JAMAIS ÉQUIPÉ, c'est sa décision mot pour mot : « l'objet va dans le sac (jamais équipé
+	## automatiquement) ». C'est une COPIE qui entre dans le sac, pas la ressource du catalogue.
+	##
+	## ⚠️⚠️ LA PLACE SE DEMANDE À LA CHARGE (`Charge.peut_recevoir`) : le sac plein du SRPG, la surcharge du d20
+	## et du d100 — une règle par système, et c'est le seul module qui sache ce que chacun compte. Sans la place,
+	## l'objet N'EST PAS pris et le journal le DIT (le projet ne perd jamais un objet en silence).
+	## ⭐ Et l'écran, lui, peut demander AVANT : c'est la seule façon de proposer de jeter quelque chose, un choix
+	## appartenant à un écran (voir `CombatTactique._faire_de_la_place_pour`).
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	OBJET,
+	## ⭐⭐⭐ LE PENDANT : UN OBJET S'EN VA (le « prendre » de la même demande). Il lit le même champ `objet` et le
+	## RETIRE du sac de la cible — par IDENTITÉ, ou à défaut par IDENTIFIANT, comme toutes les comparaisons de
+	## ressources du projet : l'objet du catalogue n'est pas la COPIE qui dort dans un sac.
+	##
+	## ⚠️ UN OBJET ÉQUIPÉ N'EST PAS DANS LE SAC (`equiper_item` l'en sort) : pour le lui prendre, il faut d'abord
+	## le lui faire déséquiper. C'est voulu — ce qu'on tient à la main est plus dur à voler.
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	OBJET_RETIRE,
 }
 
 enum EffectTarget {

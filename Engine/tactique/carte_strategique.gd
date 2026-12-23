@@ -159,6 +159,17 @@ static func _lire(carte: Node) -> FicheMission:
 		cote = _la_taille_de_case(couche)
 		mission.terrain = _le_terrain(couche, rect)
 
+	# ⭐⭐⭐⭐⭐ LES ZONES DE TERRAIN PEINTES, VERSÉES DANS LE TERRAIN DE LA MISSION (23 déc. 2026). ⚠️⚠️ C'EST ICI
+	# QUE LA PEINTURE DEVIENT UNE DONNÉE DE JEU, ET NULLE PART AILLEURS : la zone ne connaît que ses cases et son
+	# type, le terrain ne connaît que des cases, et cette ligne est le seul endroit qui les regarde ensemble.
+	#
+	# ⚠️ ET ELLE NE FABRIQUE UN TERRAIN QUE SI QUELQUE CHOSE LE REMPLIT : une carte sans tuiles ET sans zone reste
+	# SANS terrain, exactement comme avant cette ouverture (le silence d'aujourd'hui, mesuré par `test_missions`).
+	var terrain_a_peindre := mission.terrain if mission.terrain != null else FicheTerrainCombat.new()
+	_peindre_les_types_de_terrain(carte, terrain_a_peindre, decalage, cote)
+	if not terrain_a_peindre.cases.is_empty():
+		mission.terrain = terrain_a_peindre
+
 	var equipe := _l_equipe(carte)
 	if equipe != null:
 		mission.unites = _les_unites_de_l_equipe(equipe, decalage, cote)
@@ -347,6 +358,44 @@ static func _ramasser_les_zones(noeud: Node, equipe: EquipeDeNiveau, decalage: V
 		return
 	for enfant in noeud.get_children():
 		_ramasser_les_zones(enfant, equipe, decalage, cote, cases)
+
+
+## ==============================================================================
+## LES ZONES DE TERRAIN PEINTES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LES `ZoneDeTerrain` DE LA CARTE, VERSÉES DANS LE TERRAIN DE LA MISSION (23 déc. 2026) — la forme RICHE
+## que l'auteur peint : « ces six cases sont un marais, ces quatre-ci une eau ».
+##
+## ⚠️⚠️ ON CHERCHE DANS TOUTE LA CARTE, par le TYPE et JAMAIS par un nom : une zone de terrain n'appartient à aucun
+## camp, elle se pose où l'auteur la voit. C'est la seule différence avec `ZoneDeDeploiement`, qui dit aussi À QUI
+## elle est par l'endroit où on la range (sous l'équipe, ou ailleurs).
+##
+## ⚠️ DEUX ZONES QUI SE RECOUVRENT : la DERNIÈRE RENCONTRÉE DANS L'ARBRE GAGNE, case par case. C'est la règle la
+## plus lisible dans l'éditeur (ce qui est dessiné par-dessus est ce qu'on voit), et elle évite de faire échouer le
+## chargement d'une carte où l'auteur a simplement superposé deux rectangles.
+##
+## ⚠️ UNE ZONE SANS TYPE NE PEINT RIEN : elle ne dit pas « enlève le terrain d'en dessous », elle ne dit rien. C'est
+## la règle du zéro du projet, et c'est aussi ce qui évite qu'un nœud à peine posé efface une zone terminée.
+static func _peindre_les_types_de_terrain(carte: Node, terrain: FicheTerrainCombat, decalage: Vector2i,
+		cote: Vector2i) -> void:
+	_ramasser_les_zones_de_terrain(carte, terrain, decalage, cote)
+
+
+static func _ramasser_les_zones_de_terrain(noeud: Node, terrain: FicheTerrainCombat, decalage: Vector2i,
+		cote: Vector2i) -> void:
+	if noeud is ZoneDeTerrain:
+		var zone := noeud as ZoneDeTerrain
+		# ⚠️⚠️ LE COIN SE CALCULE SANS `global_position`, comme celui d'une zone de déploiement : cette lecture se
+		# fait HORS DE L'ARBRE, où une position globale n'existe pas (voir `_la_case_de` et `cases_depuis`).
+		var coin := _la_case_de(zone, decalage, cote)
+		if zone.type_de_terrain != null:
+			for case in zone.cases_depuis(coin):
+				terrain.cases[case] = zone.type_de_terrain
+		# ⚠️ Et on ne descend pas DANS une zone : ses enfants sont son dessin, jamais une autre zone.
+		return
+	for enfant in noeud.get_children():
+		_ramasser_les_zones_de_terrain(enfant, terrain, decalage, cote)
 
 
 ## ==============================================================================

@@ -797,6 +797,71 @@ func test_un_clic_sur_une_case_bleue_deplace_le_heros() -> void:
 	_fin("Un clic sur une case bleue déplace le héros, et son image suit")
 
 
+## ⭐⭐⭐⭐⭐ LE DÉCOR D'UN DUEL VIENT DU TERRAIN DE LA CASE (23 déc. 2026, idée de l'auteur, mot pour mot : « sur la
+## fiche terrain c'est là qu'il faut spécifier le fond d'écran spécifique qu'on veut jouer pour l'animation (1 carte
+## peut ainsi avoir plusieurs fonds ^^) »).
+##
+## ⚠️⚠️ ON ÉPROUVE LA CHAÎNE TELLE QUE L'ÉCRAN L'EMPLOIE, avec des `PlaceholderTexture2D` : ce qui se vérifie ici est
+## QUELLE image est choisie, jamais son dessin — un essai n'a pas de rendu, et une image ne se juge pas sur son nom.
+## ⭐ Et on lui passe une RÉSERVE explicite, parce que la dernière marche du jeu est un TIRAGE AU SORT parmi ses
+## captures : un essai qui la laisserait faire comparerait deux tirages différents.
+func test_le_decor_du_duel_suit_le_terrain_de_la_case() -> void:
+	_debut("Le décor de la fenêtre d'un coup vient du terrain de la case")
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var sa_case: Vector2i = ecran.plateau.origine_de(heros)
+	var reserve := PlaceholderTexture2D.new()
+
+	# ⚠️ LE TYPE EST ÉCRIT, ET PAS SEULEMENT INFÉRÉ : cet écran est tenu dans un `Variant` par cette suite, donc le
+	# retour d'une de ses fonctions n'a aucun type à déduire — et ce projet refuse cet avertissement.
+	var sans_terrain: Texture2D = ecran._la_chaine_des_fonds(reserve, sa_case)
+	var le_fond_de_l_eau := PlaceholderTexture2D.new()
+	var eau := FicheTypeDeTerrain.new()
+	eau.id = "eau"
+	eau.nom = "Eau"
+	eau.fond = le_fond_de_l_eau
+	ecran.plateau.types[sa_case] = eau
+
+	_egal(
+		ecran._la_chaine_des_fonds(reserve, sa_case), le_fond_de_l_eau,
+		"Un terrain qui déclare un fond le montre, et il passe AVANT tout le reste"
+	)
+	_verifier(
+		ecran._la_chaine_des_fonds(reserve, sa_case) != sans_terrain,
+		"…poser ce terrain a donc bien changé le décor de cette case"
+	)
+	_egal(
+		ecran._l_image_du_popup(sa_case), le_fond_de_l_eau,
+		"…et c'est lui que la fenêtre du duel affiche"
+	)
+	_verifier(
+		ecran._l_image_du_decor() != le_fond_de_l_eau,
+		"…sans toucher au fond du PLATEAU, qui n'a aucune case à interroger"
+	)
+
+	# ⚠️ UN TERRAIN QUI NE DÉCLARE AUCUN DÉCOR NE CHANGE RIEN — le silence, et c'est ce qui rend cette ouverture
+	# ADDITIVE : aucun terrain du jeu n'en déclare un aujourd'hui.
+	var colline := FicheTypeDeTerrain.new()
+	colline.id = "colline"
+	ecran.plateau.types[sa_case] = colline
+	_egal(
+		ecran._la_chaine_des_fonds(reserve, sa_case), sans_terrain,
+		"Un terrain sans décor laisse la chaîne d'hier intacte"
+	)
+
+	# ⭐ LA CASE DU COUP EST CELLE DE LA CIBLE : c'est là que le coup tombe, donc là que se joue l'animation.
+	_egal(ecran._la_case_du_combat(heros, heros), sa_case, "Le duel se joue sur la case de la cible")
+	_egal(
+		ecran._la_case_du_combat(heros, null), sa_case,
+		"…et quand la cible n'est pas sur le plateau, le repli est la case de qui frappe"
+	)
+
+	ecran.queue_free()
+	_fin("Le décor de la fenêtre d'un coup vient du terrain de la case")
+
+
 ## ⭐⭐⭐ UNE CRÉATURE DE PLUSIEURS CASES SE PEINT ET SE CLIQUE PAR SA CARCASSE (17 déc. 2026, retour de l'auteur :
 ## « de même sa zone de déplacement est buggée (mais ça à mon avis toutes les créatures qui font plus d'une case
 ## doivent être dans le même cas) … on dirait qu'elle ne part pas bien de sa base (normalement les cases sous ses
@@ -5982,3 +6047,288 @@ func test_l_attaque_d_une_arme_a_cone_se_vise_en_zone() -> void:
 
 	ecran.queue_free()
 	_fin(nom)
+
+
+## ==============================================================================
+## 40. LES EFFETS DE LA CASE OÙ L'ON S'ARRÊTE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE SOL PORTE SES EFFETS, ET LES REPREND (23 déc. 2026, ses mots : un « effet statique : effet appliqué
+## à l'unité qui se tient sur la case », « à chaque tour : dégâts, soins », et « evenement pour un effet unique
+## (première unité arrivée) »).
+##
+## ⚠️⚠️ CE QUE CET ESSAI ÉPROUVE EST LE PASSAGE COMPLET, DU PAS AU RETRAIT : le type de terrain est posé sur une
+## case du plateau, le héros y MARCHE par la porte de la souris, et on regarde ce que le sol lui a fait — puis ce
+## qu'il lui REPREND quand il s'en va, et ce qu'il refuse de refaire la deuxième fois.
+## ⚠️ Le premier pas passe par le VRAI guichet (le bouton, puis le clic) ; les suivants appellent `_deplacer`
+## directement, parce que la présentation (une image qui marche) n'est pas ce qu'on éprouve ici.
+##
+## ⚠️ LES TROIS EFFETS SONT MONTÉS ICI : aucun type du catalogue de l'auteur n'est ouvert, aucune formule
+## d'équilibrage n'est recopiée. C'est la MÉCANIQUE qui est en jeu — poser, reprendre, une seule fois.
+func test_le_sol_dune_case_donne_son_effet_et_le_reprend() -> void:
+	var nom := "Le sol d'une case pose son effet, le reprend quand on part, et son événement ne sert qu'une fois"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+	var classe_posee: int = ecran.plateau.classe_de(heros)
+
+	# 1. UNE CASE DE LA ZONE BLEUE DU HÉROS, autre que la sienne : c'est là que le marais sera peint, donc celle où
+	#    il marchera.
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var marais := Vector2i(-1, -1)
+	for cle: Vector2i in ecran.positions_atteignables.keys():
+		if cle != depart:
+			marais = cle
+			break
+	_verifier(marais != Vector2i(-1, -1), "Le héros a une case bleue où aller, autre que la sienne")
+	if marais == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	# 2. LE TYPE EST PEINT SUR CETTE CASE : un effet qui DURE, un événement qui mord, et un effet de tour.
+	#    ⚠️ Le statique s'écrit PERMANENT — sa fin, c'est la CASE, pas une durée (voir `FicheTypeDeTerrain`).
+	var type_du_sol := FicheTypeDeTerrain.new()
+	type_du_sol.id = "marais_de_l_essai"
+	type_du_sol.nom = "Marais de l'essai"
+	type_du_sol.effet_statique = [
+		_un_effet_du_sol(GameConstants.Effect.BOOST, GameConstants.EffectDuration.PERMANENT, "2", GameConstants.EffectTarget.AC)
+	] as Array[EffetCapacite]
+	type_du_sol.a_chaque_tour = [
+		_un_effet_du_sol(GameConstants.Effect.DAMAGE, GameConstants.EffectDuration.INSTANT, "1")
+	] as Array[EffetCapacite]
+	type_du_sol.evenement = [
+		_un_effet_du_sol(GameConstants.Effect.DAMAGE, GameConstants.EffectDuration.INSTANT, "3")
+	] as Array[EffetCapacite]
+	ecran.plateau.types[marais] = type_du_sol
+
+	var source := EffetsDuTerrain.source_de(ecran.plateau, marais)
+	_verifier(not source.is_empty(), "La case de l'essai a un nom de source — sans lui, rien ne pourrait être repris")
+
+	# 3. LE PREMIER PAS, PAR LE VRAI GUICHET : le bouton, puis le clic.
+	var pv_avant: int = heros.pv_actuels
+	ecran._on_se_deplacer()
+	_clic(ecran, marais)
+
+	_egal(ecran.plateau.origine_de(heros), marais, "Le héros est arrivé sur la case peinte")
+	_verifier(
+		_porte_un_etat_de(heros, source),
+		"L'effet STATIQUE de la case est posé, et il porte le nom de sa source"
+	)
+	_verifier(
+		heros.pv_actuels < pv_avant,
+		"L'ÉVÉNEMENT a eu lieu à la PREMIÈRE unité arrivée (%d PV avant, %d après)" % [pv_avant, heros.pv_actuels]
+	)
+	var pv_apres_l_evenement: int = heros.pv_actuels
+
+	# 4. ON REPART, ET LE SOL REPREND CE QU'IL AVAIT DONNÉ. ⚠️ C'est LA vérification qui compte le plus : sans elle,
+	#    s'éloigner d'une colline garderait son bonus pour toujours.
+	var ailleurs: Vector2i = _case_libre_voisine(ecran, heros)
+	_verifier(ailleurs != Vector2i(-1, -1), "Le héros a une case libre à côté, pour repartir")
+	if ailleurs == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(nom)
+		return
+	ecran._deplacer(heros, ailleurs)
+	_egal(ecran.plateau.origine_de(heros), ailleurs, "Le héros a quitté la case peinte")
+	_verifier(
+		not _porte_un_etat_de(heros, source),
+		"…et le sol a REPRIS ce qu'il avait posé : plus rien ne le suit"
+	)
+
+	# 5. ⭐⭐⭐⭐⭐ ET L'ÉVÉNEMENT NE SE REJOUE PAS : on revient sur la case, elle repose son effet statique, et son
+	#    événement — celui de la PREMIÈRE unité — reste muet.
+	ecran._deplacer(heros, marais)
+	_egal(ecran.plateau.origine_de(heros), marais, "Le héros est revenu sur la case peinte")
+	_egal(
+		heros.pv_actuels, pv_apres_l_evenement,
+		"Revenir sur la case ne rejoue PAS son événement : il est unique"
+	)
+	_verifier(_porte_un_etat_de(heros, source), "…mais son effet statique, lui, se repose à l'arrivée")
+
+	# ⭐⭐⭐ ET LE DÉBUT DU TOUR FAIT PARLER LA CASE (des dégâts, des soins, ses mots). ⚠️ On appelle la RÈGLE
+	# directement : le passage de l'écran attend chaque phrase (c'est une présentation), et c'est la règle qu'on
+	# mesure ici.
+	var avant_le_tour: int = heros.pv_actuels
+	ecran.effets_du_terrain.effets_du_tour(heros, ecran.plateau, ecran.regles)
+	_verifier(
+		heros.pv_actuels < avant_le_tour,
+		"Au début d'un tour passé là, la case fait ce qu'elle a à faire (%d PV avant, %d après)" % [
+			avant_le_tour, heros.pv_actuels
+		]
+	)
+
+	# 6. ⚠️⚠️ ET LA CLASSE DU COMBATTANT SURVIT AUX PAS : le plateau ne la connaît que parce qu'on la lui repose avec
+	#    le corps, donc un pas qui l'oublierait ferait d'un elfe un monstre anonyme dès son premier déplacement — et
+	#    une case réservée aux elfes se refermerait derrière lui.
+	_egal(
+		ecran.plateau.classe_de(heros), classe_posee,
+		"Après avoir marché, le combattant porte toujours la classe qu'on lui avait posée"
+	)
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ==============================================================================
+## 41. UN OBJET TROUVÉ SUR UNE CASE — ET LA PLACE QU'IL FAUT LUI FAIRE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ L'OBJET D'UNE CASE (23 déc. 2026, sa demande : « un effet pourrait-il faire "gagner" ou "prendre" un
+## objet (FicheItem) ? » → oui, et voici le chemin entier).
+##
+## ⚠️⚠️ TROIS CHOSES SONT ÉPROUVÉES ICI, ET CE SONT CELLES QUI COMPTENT : l'objet entre DANS LE SAC et jamais
+## équipé (« l'objet va dans le sac (jamais équipé automatiquement) », ses mots) ; il en entre une COPIE, jamais
+## la ressource du catalogue ; et quand il n'y a plus de place, la règle le DIT au lieu de faire disparaître
+## l'objet — c'est ce « dit » qui permet ensuite de proposer de jeter quelque chose.
+##
+## ⚠️ L'OBJET DE L'ESSAI EST MONTÉ ICI : aucun objet du catalogue de l'auteur n'est ouvert.
+func test_un_objet_de_case_entre_dans_le_sac_et_la_place_se_demande() -> void:
+	var nom := "Un objet trouvé entre dans le sac — et quand il n'y a plus de place, la question se pose"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	var heros: FicheEntite = ecran.equipe[0]
+	_au_tour_de(ecran, heros)
+
+	var depart: Vector2i = ecran.plateau.origine_de(heros)
+	var la_case := Vector2i(-1, -1)
+	for cle: Vector2i in ecran.positions_atteignables.keys():
+		if cle != depart:
+			la_case = cle
+			break
+	_verifier(la_case != Vector2i(-1, -1), "Le héros a une case bleue où aller, autre que la sienne")
+	if la_case == Vector2i(-1, -1):
+		ecran.queue_free()
+		_fin(nom)
+		return
+
+	var tresor := FicheItem.new()
+	tresor.id = "tresor_de_l_essai"
+	tresor.nom = "Le trésor de l'essai"
+	var l_effet := _un_effet_du_sol(GameConstants.Effect.OBJET, GameConstants.EffectDuration.INSTANT, "0")
+	l_effet.objet = tresor
+	var type_du_sol := FicheTypeDeTerrain.new()
+	type_du_sol.id = "cache_de_l_essai"
+	type_du_sol.nom = "Cache de l'essai"
+	type_du_sol.evenement = [l_effet] as Array[EffetCapacite]
+	# ⭐⭐⭐⭐ ET UN SCRIPT D'ÉVÉNEMENT SUR LA MÊME CASE, POUR PROUVER L'ORDRE (sa consigne : « on joue toujours le
+	# script avant les eventuels "effets" de la case »). ⚠️ Le moteur ne connaît encore aucun patron (c'est la
+	# vérité du projet) : l'écran l'annonce donc au journal, et c'est CETTE phrase qui doit précéder celle de l'objet.
+	type_du_sol.script_d_evenement = "SC_essai_introuvable"
+	ecran.plateau.types[la_case] = type_du_sol
+
+	# 1. LE SAC EST VIDE : il n'y a pas de place à faire, donc aucune fenêtre ne s'ouvre — et tout reste synchrone.
+	_verifier(Charge.peut_recevoir(heros, tresor), "Le héros a la place de prendre l'objet")
+	var sac_avant: int = heros.inventaire.size()
+	ecran._on_se_deplacer()
+	_clic(ecran, la_case)
+
+	_egal(ecran.plateau.origine_de(heros), la_case, "Le héros est arrivé sur la case")
+	_egal(heros.inventaire.size(), sac_avant + 1, "L'objet de la case est entré dans le sac")
+	if heros.inventaire.size() == sac_avant + 1:
+		var trouve: FicheItem = heros.inventaire[sac_avant]
+		_egal(trouve.id, tresor.id, "…et c'est bien l'objet de la case")
+		_verifier(trouve != tresor, "…mais une COPIE : la fiche du catalogue n'est pas dans le sac")
+		_verifier(not heros.est_equipe(trouve), "…et il n'est PAS équipé (la règle de l'auteur)")
+
+	# ⭐⭐⭐⭐⭐ L'ORDRE, MESURÉ AU JOURNAL : la phrase du SCRIPT vient avant celle de l'objet. C'est la seule façon
+	# d'éprouver « le script d'abord » sans écrire un patron pour l'essai.
+	var journal: String = str(ecran.label_journal.text)
+	var rang_du_script: int = journal.find("ne connaît pas encore")
+	var rang_de_l_objet: int = journal.find(tresor.nom)
+	_verifier(rang_du_script >= 0, "L'écran annonce le script inconnu de la case : journal = « %s »" % journal)
+	_verifier(rang_de_l_objet >= 0, "…et il annonce l'objet trouvé : journal = « %s »" % journal)
+	if rang_du_script >= 0 and rang_de_l_objet >= 0:
+		_verifier(
+			rang_du_script < rang_de_l_objet,
+			"LE SCRIPT PASSE AVANT LES EFFETS (script à %d, objet à %d)" % [rang_du_script, rang_de_l_objet]
+		)
+
+	# 2. LE SAC PLEIN — la vraie question de l'auteur. ⚠️ On passe au système SRPG le temps de la mesure : c'est le
+	#    seul dont la limite est un NOMBRE d'objets (INVENTAIRE_MAX_SRPG) — les deux autres pèsent au kilo et ne
+	#    refusent rien tant qu'on n'est pas surchargé. La constante se LIT, elle ne s'écrit pas ici. On rétablit
+	#    aussitôt : c'est le système de la partie qui joue, pas celui de l'essai.
+	var systeme_du_jeu: int = GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
+	while Charge.a_de_la_place_pour(heros):
+		var bouchon := FicheItem.new()
+		bouchon.id = "bouchon_de_l_essai"
+		bouchon.nom = "Bouchon"
+		heros.recevoir_item(bouchon)
+	_verifier(
+		not Charge.peut_recevoir(heros, tresor),
+		"Le sac plein refuse l'objet : c'est là que la question peut se poser"
+	)
+
+	# ⭐⭐⭐⭐⭐ ET LA RÈGLE LE DIT, ELLE, SANS FENÊTRE : c'est la phrase qui reste quand personne n'a demandé au
+	# joueur (un sort, un autel, un événement de route) — l'objet est laissé sur la case, jamais perdu en silence.
+	var phrases: Array[String] = ecran.effets_du_terrain.appliquer_l_evenement(heros, ecran.plateau, ecran.regles)
+	_verifier(
+		"".join(phrases).contains("plus de place"),
+		"La règle annonce honnêtement qu'il n'y a plus de place : %s" % str(phrases)
+	)
+
+	# ⭐⭐ CE QUE LA FENÊTRE PROPOSERAIT, ET LA RÉPONSE DU JOUEUR. ⚠️ On éprouve la LISTE et la CONSÉQUENCE, pas
+	# l'affichage : un menu ne s'ouvre pas dans un essai sans écran, et c'est le choix qui compte.
+	var cle := FicheItem.new()
+	cle.id = "cle_de_l_essai"
+	cle.nom = "Clé de l'essai"
+	cle.droppable = false
+	heros.recevoir_item(cle)
+	var jetables: Array[FicheItem] = ecran._les_objets_jetables(heros)
+	_verifier(not jetables.has(cle), "Un objet qui ne se jette pas n'est jamais proposé")
+	_egal(
+		jetables.size(), heros.inventaire.size() - 1,
+		"…et tout le reste du sac l'est (chaque objet jetable est proposé)"
+	)
+	# ⚠️ ET LA VRAIE QUESTION PASSE PAR `_proposer_de_jeter` : c'est ELLE qui dresse la liste et retient à qui
+	# l'on demande. On l'appelle donc vraiment (elle s'arrête sur l'attente de la fenêtre, qui ne s'ouvre pas dans
+	# un essai), puis on répond comme le ferait le menu.
+	var sac_plein: int = heros.inventaire.size()
+	ecran._proposer_de_jeter(heros, tresor)
+	ecran._on_objet_a_jeter(-1)
+	_egal(heros.inventaire.size(), sac_plein, "« Renoncer » ne jette rien : l'objet restera où il est")
+	ecran._on_objet_a_jeter(0)
+	_egal(heros.inventaire.size(), sac_plein - 1, "Choisir un objet le sort du sac — et un seul")
+	# ⚠️ UNE FOIS NE SUFFIT PAS ICI : le sac était rempli JUSQU'À LA LIMITE, et l'essai y a ajouté un objet non
+	# jetable pour éprouver le filtre. Il faut donc une SECONDE question pour repasser vraiment sous la limite —
+	# et c'est la question qui redresse la liste, exactement comme le fait le menu rouvert.
+	ecran._proposer_de_jeter(heros, tresor)
+	ecran._on_objet_a_jeter(0)
+	_verifier(
+		Charge.peut_recevoir(heros, tresor),
+		"…et l'objet trouvé a désormais sa place : c'est tout l'intérêt de la question"
+	)
+	GameState.systeme_de_regles = systeme_du_jeu
+
+	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐ L'UNITÉ PORTE-T-ELLE un état venu de cette source ? C'est très exactement la question que
+## `retirer_etats_de_source` pose au nom (voir `FicheEntite`), et on la pose sur les entrées BRUTES — donc sans
+## passer par la mécanique qu'on éprouve.
+func _porte_un_etat_de(unite: FicheEntite, source: String) -> bool:
+	for etat in unite.etats_actifs:
+		if str(etat.get("nom", "")) == source:
+			return true
+	return false
+
+
+## UN EFFET MONTÉ ICI : son type, sa durée, sa formule et sa cible. ⚠️ Aucune valeur d'équilibrage du jeu n'est
+## recopiée : l'essai mesure un mécanisme, pas un barème.
+func _un_effet_du_sol(
+	type_effet: GameConstants.Effect,
+	duree: int,
+	formule: String,
+	cible: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = type_effet
+	effet.cible_stat = cible
+	effet.formule = formule
+	effet.duree_type = duree
+	return effet

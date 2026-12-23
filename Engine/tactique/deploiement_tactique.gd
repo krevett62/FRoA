@@ -136,9 +136,46 @@ static func poser_aux_points(
 		# case libre si ses voisines sont prises (voir `PlateauTactique.est_libre_pour`). On demande donc les deux :
 		# la place ET la pose — la seconde rejoue le contrôle des bords, et un plan qui déborde ne passe pas.
 		var taille := GameConstants.cases_du_gabarit(membre.gabarit)
-		if not plateau.est_libre_pour(point, taille) or not plateau.poser(membre, point, camp, taille):
+		# ⚠️ DEUX QUESTIONS, DANS CET ORDRE : la place est-elle libre (murs, corps — la seule que le plateau puisse
+		# répondre d'un corps qu'il ne connaît pas encore), puis la pose, qui juge le TERRAIN avec la classe et la
+		# race de la créature. Voir `_poser_sur`.
+		if not plateau.est_place_libre(point, taille) or not _poser_sur(plateau, membre, point, camp, taille):
 			restes.append(membre)
 	return restes
+
+
+## ⭐⭐⭐⭐⭐ POSER UNE CRÉATURE, AVEC TOUT CE QUE LE PLATEAU A BESOIN DE SAVOIR D'ELLE (23 déc. 2026) : sa place, son
+## camp, sa taille, sa CLASSE et sa RACE. C'est le seul endroit de ce fichier qui appelle `poser`, et c'est voulu :
+## une classe oubliée à un seul des appels rendrait un héros incapable d'entrer là où il a le droit d'aller.
+##
+## ⚠️⚠️ LA TRADUCTION VIT DANS `ReglesTactiques`, comme pour la taille : le plateau ne lit aucune fiche, il range
+## ce qu'on lui dit (voir sa doctrine en tête de `PlateauTactique`).
+##
+## ⭐⭐⭐⭐⭐ ET C'EST ICI QUE LE TERRAIN EST JUGÉ, APRÈS LA POSE ET NON AVANT (23 déc. 2026, réponse de l'auteur : « on
+## peut imaginer une unité "volante" au dessus de l'eau d'une montagne inaccessible aux autres ») : le plateau ne
+## connaît la classe et la race d'un corps qu'au moment où on le lui pose, donc une question posée AVANT la pose ne
+## peut pas dire si un terrain lui est ouvert — elle refuserait le bois sacré à l'elfe comme au gobelin. On pose
+## donc, PUIS on demande la vraie question ; et si la réponse est non, on retire le corps.
+##
+## ⚠️⚠️ LA POSE INTERMÉDIAIRE EST SANS DANGER, ET ELLE A UNE CONDITION : la place doit avoir été reconnue LIBRE
+## juste avant (`est_place_libre`), sans quoi poser écraserait l'occupant de la case — et le retrait qui suit
+## l'effacerait pour de bon. Les deux appels de ce fichier font donc exactement ça, dans cet ordre.
+## ⭐ Rien d'autre ne regarde le plateau entre les deux : ce fichier n'a ni attente ni signal.
+static func _poser_sur(
+	plateau: PlateauTactique,
+	creature: FicheEntite,
+	place: Vector2i,
+	camp: int,
+	taille: Vector2i
+) -> bool:
+	if not plateau.poser(
+		creature, place, camp, taille, ReglesTactiques.classe(creature), ReglesTactiques.race(creature)
+	):
+		return false
+	if plateau.est_libre_pour(place, taille, creature):
+		return true
+	plateau.retirer(creature)
+	return false
 
 
 ## ⭐⭐⭐ LE PLACEMENT D'UN CAMP DE MISSION : LES POINTS D'ABORD, LA ZONE POUR CEUX QUI N'ONT PAS PU — les DEUX
@@ -210,17 +247,22 @@ static func _poser_dans(
 ) -> bool:
 	var taille := GameConstants.cases_du_gabarit(creature.gabarit)
 
+	# ⚠️⚠️ LA QUESTION DE PLACE, ET ELLE SEULE, ICI (23 déc. 2026) : `est_place_libre` dit « personne, et pas de
+	# mur » — c'est tout ce qu'un corps PAS ENCORE POSÉ peut obtenir du plateau, puisque sa classe et sa race ne
+	# lui seront dites qu'à la pose. ⭐ Le terrain, lui, se juge DANS la pose (`_poser_sur`), avec la vraie créature :
+	# c'est ce qui permet à une unité volante de se poser sur une eau que les autres contournent, sans qu'aucune
+	# règle soit écrite deux fois.
 	var dans_la_bande := _places_de_la_bande(plateau, bande, taille)
 	_melanger(dans_la_bande, hasard)
 	for place in dans_la_bande:
-		if plateau.est_libre_pour(place, taille):
-			return plateau.poser(creature, place, camp, taille)
+		if plateau.est_place_libre(place, taille):
+			return _poser_sur(plateau, creature, place, camp, taille)
 
 	var partout := _places_de_la_bande(plateau, Vector2i(0, plateau.largeur - 1), taille)
 	_melanger(partout, hasard)
 	for place in partout:
-		if plateau.est_libre_pour(place, taille):
-			return plateau.poser(creature, place, camp, taille)
+		if plateau.est_place_libre(place, taille):
+			return _poser_sur(plateau, creature, place, camp, taille)
 
 	return false
 

@@ -31,7 +31,10 @@ static func case_pour_attaquer(
 	cible: Variant,
 	portee_max: int,
 	portee_min: int = 1,
-	points_de_mouvement: int = PlateauTactique.SANS_LIMITE
+	# ⚠️ FLOTTANT, COMME LA QUESTION QU'IL POSE (23 déc. 2026) : `cases_accessibles` accepte une demi-case depuis que
+	# les terrains coûtent ce qu'ils veulent (1,5), et `SANS_LIMITE` est un flottant lui aussi — un `int` ici
+	# l'aurait tronqué en silence, ce que le compilateur a signalé avant moi.
+	points_de_mouvement: float = PlateauTactique.SANS_LIMITE
 ) -> Vector2i:
 	var depart := plateau.origine_de(meneur)
 	if depart == Vector2i(-1, -1) or not plateau.est_posee(cible):

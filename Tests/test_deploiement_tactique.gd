@@ -349,3 +349,74 @@ func test_une_creature_de_trop_est_rendue() -> void:
 	_verifier(minuscule.est_posee(solitaire), "La troupe se pose la première")
 
 	_fin("Quand le plateau est plein, la créature de trop est rendue à l'appelant")
+
+
+## ==============================================================================
+## 5. QUI A LE DROIT DE SE POSER OÙ (23 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ UNE UNITÉ QUI A LE DROIT SE POSE LÀ OÙ LES AUTRES NE PASSENT PAS (23 déc. 2026, réponse de l'auteur :
+## « oui, on peut imaginer une unité "volante" au dessus de l'eau d'une montagne inaccessible aux autres »).
+##
+## ⚠️⚠️ C'EST LE PRÉ-CONTRÔLE DU DÉPLOIEMENT QUI A CHANGÉ DE QUESTION, et c'est tout le sujet de cet essai : il
+## demandait « ce corps peut-il se tenir ici ? » à propos d'un corps que le plateau NE CONNAÎT PAS ENCORE — donc un
+## inconnu, à qui tout terrain réservé se refuse, même s'il y a droit. Il demande maintenant « cette place est-elle
+## LIBRE ? » (`PlateauTactique.est_place_libre` — les murs et les corps, la seule réponse possible à cet instant), et
+## c'est la POSE qui juge l'ayant droit, avec la classe et la race de la créature (voir `_poser_sur`).
+##
+## ⚠️ AUCUN TYPE DU JEU N'EST LU ICI : la montagne est montée dans l'essai, et la classe qui y a droit est une des
+## classes du projet (une unité volante, celle de l'auteur). Rien n'est recopié du catalogue.
+func test_une_unite_volante_se_pose_la_ou_les_autres_ne_passent_pas() -> void:
+	_debut("Une unité volante se pose sur une montagne que les autres ne franchissent pas")
+
+	var plateau := _arene()
+	var montagne := Vector2i(1, 1)
+	var ferme := Vector2i(3, 1)
+
+	var le_terrain := FicheTypeDeTerrain.new()
+	le_terrain.id = "montagne"
+	le_terrain.nom = "Montagne"
+	le_terrain.prix_d_entree = 2.0
+	le_terrain.classes_autorisees = [
+		GameConstants.Classes.FE_WYVERN_KNIGHT
+	] as Array[GameConstants.Classes]
+	plateau.types[montagne] = le_terrain
+
+	var volante := _creature("la volante")
+	volante.classe = GameConstants.Classes.FE_WYVERN_KNIGHT
+	var pietonne := _creature("la piétonne")
+	pietonne.classe = GameConstants.Classes.GUERRIER
+
+	# ⚠️⚠️ LA VOLANTE DEMANDE LA MONTAGNE ET LA PIÉTONNE LA TERRE FERME : sans le changement de question, la
+	# montagne aurait été refusée À TOUT LE MONDE par le pré-contrôle — la volante aurait été repoussée sur une case
+	# ordinaire, et l'auteur aurait cru son terrain infranchissable.
+	var restes := DeploiementTactique.poser_aux_points(
+		plateau,
+		[volante, pietonne] as Array[FicheEntite],
+		[montagne, ferme] as Array[Vector2i],
+		GameConstants.CampTactique.HEROS
+	)
+
+	_verifier(restes.is_empty(), "Les deux créatures se sont posées — chacune sur SA case")
+	_egal(plateau.origine_de(volante), montagne, "La volante se pose SUR la montagne")
+	_egal(plateau.origine_de(pietonne), ferme, "…et la piétonne sur la terre ferme")
+	_verifier(plateau.terrain_laisse_passer(montagne, volante), "La montagne lui est ouverte")
+	_verifier(not plateau.terrain_laisse_passer(montagne, pietonne), "…et fermée à la piétonne")
+
+	# ⚠️⚠️ ET LE DÉPLACEMENT SUIT LA MÊME RÈGLE, PARCE QUE C'EST LA MÊME PORTE DU PLATEAU : ce que la pose accepte,
+	# la marche le traverse. Sans cela, la volante se poserait sur la montagne pour ne plus pouvoir en ressortir.
+	var chez_la_pietonne := plateau.cases_accessibles(
+		ferme, 2, [] as Array[Vector2i], pietonne
+	)
+	_verifier(
+		not chez_la_pietonne.has(montagne),
+		"La piétonne ne peut pas entrer dans la montagne, même à deux cases de là"
+	)
+	_verifier(
+		not plateau.chemin_vers(
+			montagne, Vector2i(6, 6), PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], volante
+		).is_empty(),
+		"…et la volante, elle, peut repartir de sa montagne"
+	)
+
+	_fin("Une unité volante se pose sur une montagne que les autres ne franchissent pas")

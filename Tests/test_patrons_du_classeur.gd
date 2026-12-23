@@ -1,5 +1,5 @@
 extends Node
-## LES DIX-NEUF PATRONS DU CLASSEUR, ÉPROUVÉS VIVANTS (voir Engine/combat/ia_specifiques.gd).
+## LES DIX-NEUF PATRONS DU CLASSEUR, ÉPROUVÉS VIVANTS (voir Engine/patrons/ia_specifiques.gd).
 ##
 ## ⚠️ POURQUOI UNE SUITE À PART, ET PAS test_ia_specifiques.gd : là-bas, tout ce qui passe par le journal
 ## est hors de portée — le vrai `Combat` attend que le JOUEUR valide la ligne, et un test n'a pas de
@@ -19,7 +19,10 @@ extends Node
 ## où l'auteur ajoute une fusion ou change une forme, cette suite suit toute seule — et le jour où il
 ## touche à un équilibrage, elle ne dit rien, parce qu'elle ne juge aucun chiffre.
 
-const CHEMIN_DES_PATRONS := "res://Engine/combat/ia_specifiques.gd"
+## ⚠️ LE FICHIER A DÉMÉNAGÉ LE 23 DÉC. 2026 : les patrons spécifiques (IA, événements, capacités) vivent
+## désormais tous ENSEMBLE dans `Engine/patrons/` — c'est là qu'on écrit un comportement particulier (demande de
+## l'auteur : « au moins je sais où aller si je dois écrire un truc spécifique »).
+const CHEMIN_DES_PATRONS := "res://Engine/patrons/ia_specifiques.gd"
 const DOSSIER_D100 := "res://Resources/Monsters/d100_ps4"
 
 var echecs: Array[String] = []

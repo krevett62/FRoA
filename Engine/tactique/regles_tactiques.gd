@@ -37,6 +37,28 @@ static func taille(creature: FicheEntite) -> Vector2i:
 	return GameConstants.cases_du_gabarit(creature.gabarit)
 
 
+## ⭐⭐⭐⭐⭐ LA CLASSE ET LA RACE QU'UNE FICHE DONNE AU PLATEAU (23 déc. 2026). Demandées par l'auteur pour les
+## terrains qui ne se franchissent pas par tout le monde : « les classes/races autorisées à le franchir ».
+##
+## ⚠️⚠️ C'EST EXACTEMENT LE RÔLE DE `taille()` JUSTE AU-DESSUS : le plateau ne connaît AUCUNE fiche (sa doctrine,
+## écrite en tête de `PlateauTactique` — il range des camps, des tailles et des énumérés, pas des créatures), donc
+## c'est ici qu'une fiche se traduit en ce qu'il sait comparer. Un appelant qui pose un corps passe donc les trois
+## ensemble (`taille`, `classe`, `race`) et n'a rien à décider lui-même.
+##
+## ⚠️ LE SILENCE VAUT LE MONSTRE ANONYME, comme sur `FicheEntite` : un corps qu'on ne peut pas décrire ne
+## franchit pas un bois réservé aux elfes. Ne rien dire n'est pas une permission.
+static func classe(creature: FicheEntite) -> GameConstants.Classes:
+	if creature == null:
+		return GameConstants.Classes.MONSTRE
+	return creature.classe
+
+
+static func race(creature: FicheEntite) -> GameConstants.Races:
+	if creature == null:
+		return GameConstants.Races.MONSTRE
+	return creature.race
+
+
 ## ⭐⭐⭐ LES CASES QU'UNE FORME COUVRE, à partir de son ORIGINE (la case visée) et de son CÔTÉ en cases.
 ##
 ## C'est la lecture que ce projet fait des quatre formes de D&D 4e, à la demande de l'auteur (14 déc. 2026 :

@@ -52,10 +52,16 @@ const DIRECTIONS: Array[Vector2i] = [
 ]
 
 ## Le prix d'une case que rien ne déclare : on la traverse normalement.
-const COUT_PAR_DEFAUT: int = 1
+## ⭐⭐⭐⭐⭐ ET C'EST UN FLOTTANT DEPUIS LE 23 DÉC. 2026 (demande de l'auteur : « juste le coût en float pas en int
+## (ex cout de 1.5 cases) »). ⚠️⚠️ LA DEMI-CASE N'EST PAS UNE NOUVEAUTÉ ICI, C'ÉTAIT SEULEMENT IMPOSSIBLE À
+## ÉCRIRE : une diagonale vaut 1,5 depuis le 15 déc. (« compter les cases en diagonale comme 1.5 case en
+## déplacement »), et le prix d'un pas se compte déjà en demi-cases. Un terrain qui annonce 1,5 se paie donc
+## exactement comme deux pas en coin, sans qu'aucune règle nouvelle n'ait à l'apprendre.
+## ⚠️ La valeur reste entière quand personne ne demande rien, donc rien ne bouge pour tout l'existant.
+const COUT_PAR_DEFAUT: float = 1.0
 
 ## Un mouvement sans limite de points (« va où tu veux »), pour les questions qui ne parlent pas de tours.
-const SANS_LIMITE: int = -1
+const SANS_LIMITE: float = -1.0
 
 ## Le camp de qui n'en a pas : il ne traverse personne, et personne ne le traverse.
 const CAMP_AUCUN: int = -1
@@ -65,9 +71,22 @@ const CAMP_AUCUN: int = -1
 var largeur: int = 0
 ## La hauteur du plateau, en cases.
 var hauteur: int = 0
-## Le prix d'ENTRER dans une case, pour les terrains difficiles : `Vector2i` → int. Une case absente (ou
-## écrite à 0) vaut COUT_PAR_DEFAUT — la règle du zéro du projet : 0 veut dire « je ne dis rien ».
+## Le prix d'ENTRER dans une case, pour les terrains difficiles : `Vector2i` → float (des demi-cases sont donc
+## permises : 1.5). Une case absente (ou écrite à 0) vaut COUT_PAR_DEFAUT — la règle du zéro du projet : 0 veut
+## dire « je ne dis rien ».
+## ⚠️ UNE CASE QUI PORTE UN TYPE DE TERRAIN N'A PAS BESOIN D'ÊTRE ICI : c'est son type qui annonce son prix, et
+## `cout_de` le lui demande (voir `types`, juste en dessous). Ce dictionnaire reste pour un prix écrit À LA MAIN,
+## sans type — ce que fait la salle aux piliers.
 var couts: Dictionary = {}
+## ⭐⭐⭐⭐⭐ LES TYPES DE TERRAIN POSÉS SUR LE PLATEAU (23 déc. 2026) : `Vector2i` → `FicheTypeDeTerrain` — « cette
+## case est un marais », avec tout ce que le type porte (son nom, son prix, ses interdits, sa couleur, ses effets).
+## Une case sans type n'a pas d'entrée, et c'est le cas ordinaire.
+##
+## ⚠️⚠️ C'EST LA SEULE CHOSE QUE LE PLATEAU AJOUTE POUR EUX, ET ELLE SUFFIT : `cout_de` y lit le prix,
+## `terrain_laisse_passer` y lit les interdits, `cases_de_terrain` y lit ce qu'un dessin doit montrer, et le
+## survol y lira le nom. Un appelant qui PEINT une carte n'a donc qu'UNE écriture à faire par case — la sienne —
+## au lieu de tenir trois dictionnaires d'accord entre eux.
+var types: Dictionary = {}
 ## Les cases infranchissables — un mur, un rocher, un gouffre : `Vector2i` → true.
 var obstacles: Dictionary = {}
 ## Quelle unité occupe quelle case : `Vector2i` → l'unité que `poser()` a reçue. ⚠️ Le plateau ne la regarde
@@ -106,9 +125,53 @@ func est_dans_la_carte_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.O
 
 
 ## Le prix d'ENTRER dans cette case. Une case que rien ne déclare se traverse normalement, et un prix écrit
-## à 0 ou en négatif n'a pas de sens (on ne gagne pas de mouvement en marchant) : il vaut 1.
-func cout_de(case_visee: Vector2i) -> int:
-	return maxi(COUT_PAR_DEFAUT, int(couts.get(case_visee, COUT_PAR_DEFAUT)))
+## à 0 ou en négatif n'a pas de sens (on ne gagne pas de mouvement en marchant) : il vaut COUT_PAR_DEFAUT.
+##
+## ⭐⭐⭐⭐⭐ LE TYPE DE TERRAIN PASSE AVANT LE PRIX ÉCRIT À LA MAIN (23 déc. 2026) : c'est ce qui permet à un
+## appelant qui PEINT une carte de ne remplir QUE `types` — une case peinte coûte ce que son type annonce, sans
+## qu'aucun des deux dictionnaires n'ait à recopier l'autre. Un type qui ne dit rien de son prix (0) laisse la
+## case au prix normal, comme s'il n'y était pas.
+func cout_de(case_visee: Vector2i) -> float:
+	var type_du_sol := terrain_de(case_visee)
+	var prix: float = (
+		type_du_sol.prix() if type_du_sol != null else float(couts.get(case_visee, COUT_PAR_DEFAUT))
+	)
+	return maxf(COUT_PAR_DEFAUT, prix)
+
+
+## LE TYPE DE TERRAIN DE CETTE CASE, ou null quand elle n'en porte aucun — la question qu'un dessin, un survol
+## et un effet de case poseront tous les trois, et qui n'a donc qu'un endroit pour être répondue.
+func terrain_de(case_visee: Vector2i) -> FicheTypeDeTerrain:
+	return types.get(case_visee, null)
+
+
+## CE TYPE LAISSE-T-IL PASSER CE CORPS ? Vrai pour une case sans type — une case qui ne dit rien n'interdit rien.
+##
+## ⚠️⚠️ IL LIT LA CLASSE ET LA RACE RANGÉES SUR LE CORPS PAR `poser()`, JAMAIS LA FICHE ELLE-MÊME : le plateau ne
+## connaît toujours ni fiche ni créature, c'est sa doctrine écrite en tête de ce fichier — il compare des
+## énumérés qu'on lui a donnés, comme il compare des camps. Un corps dont on n'a rien déclaré est un monstre
+## anonyme, exactement comme sur `FicheEntite`.
+func terrain_laisse_passer(case_visee: Vector2i, unite: Variant = null) -> bool:
+	var type_du_sol := terrain_de(case_visee)
+	if type_du_sol == null:
+		return true
+	return type_du_sol.laisse_passer(classe_de(unite), race_de(unite))
+
+
+## ⭐⭐⭐ LES CASES QU'UN DESSIN DOIT MONTRER : celles qui portent un TYPE de terrain, et celles dont le prix écrit
+## à la main dépasse le prix normal. Rendues dans l'ordre de lecture (de haut en bas, de gauche à droite), pour
+## qu'un même plateau se dessine toujours pareil.
+##
+## ⚠️⚠️ ELLE EXISTE POUR QUE L'ÉCRAN N'AIT PAS À CONNAÎTRE LES DEUX DICTIONNAIRES : il parcourait `couts`, et une
+## case peinte par son TYPE lui aurait échappé — le marais serait resté invisible, alors que le joueur y paie.
+func cases_de_terrain() -> Array[Vector2i]:
+	var marquees: Array[Vector2i] = []
+	for y in range(hauteur):
+		for x in range(largeur):
+			var case_visee := Vector2i(x, y)
+			if types.has(case_visee) or cout_de(case_visee) > COUT_PAR_DEFAUT:
+				marquees.append(case_visee)
+	return marquees
 
 
 ## Cette case est-elle un mur, un gouffre ?
@@ -160,6 +223,29 @@ func est_libre_pour(
 	return _peut_occuper(origine, taille, meneur, bloquees_en_plus, false)
 
 
+## ⭐⭐⭐⭐⭐ CETTE PLACE EST-ELLE LIBRE, POUR UN CORPS DE CETTE TAILLE (23 déc. 2026) ? Toutes ses cases sur le
+## plateau, hors des murs, hors de `bloquees_en_plus`, et sans personne dessus — ET C'EST TOUT.
+##
+## ⚠️⚠️ ELLE NE PARLE PAS DU TERRAIN, ET C'EST TOUT SON INTÉRÊT : « cette place est-elle libre » est une question de
+## PLACE, pas d'ayant droit. Un appelant qui n'a pas encore posé son corps (un déploiement) ne peut PAS obtenir la
+## réponse du terrain — le plateau ne connaît la classe et la race d'un corps qu'à sa POSE —, donc il demande ici ce
+## qu'on peut lui répondre, et c'est la pose qui jugera le reste.
+## ⭐ La différence avec `est_libre_pour`, qui répond à la question COMPLÈTE, tient en un mot : le terrain. Un
+## appelant qui a un corps DÉJÀ POSÉ sous la main (l'écran de placement, une IA, une zone de déplacement) appelle
+## `est_libre_pour` et n'a rien à savoir de cette nuance.
+func est_place_libre(
+	origine: Vector2i,
+	taille: Vector2i = Vector2i.ONE,
+	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
+) -> bool:
+	if not est_dans_la_carte_du_corps(origine, taille):
+		return false
+	for cellule in cellules_du_corps(origine, taille):
+		if est_bloquee(cellule, bloquees_en_plus):
+			return false
+	return true
+
+
 ## LES CASES D'UN CORPS posé à cette origine : le rectangle `taille` à partir de `origine`, qui est son coin
 ## haut-gauche. C'est la seule définition d'un corps sur ce plateau — tout le reste s'en déduit.
 func cellules_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Array[Vector2i]:
@@ -180,11 +266,21 @@ func cellules_du_corps(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Ar
 ##
 ## Rend faux quand le corps ne tient pas sur le plateau : l'unité n'est alors PAS posée. ⚠️ Le plateau ne
 ## crie pas, il refuse — c'est à l'appelant de dire que quelque chose ne va pas (et de le dire une fois).
+##
+## ⭐⭐⭐⭐⭐ `classe` ET `race` SONT ARRIVÉES LE 23 DÉC. 2026, POUR LES TERRAINS QUI NE SE FRANCHISSENT PAS PAR
+## TOUT LE MONDE (« les classes/races autorisées à le franchir », demande de l'auteur). ⚠️ ELLES SE RANGENT SUR
+## LE CORPS COMME LE CAMP ET LA TAILLE, ET POUR LA MÊME RAISON : le plateau refuse de connaître les fiches — il
+## garde ce qu'on lui dit d'un corps, et c'est à l'appelant de le lui dire (`ReglesTactiques`, qui traduit déjà
+## une fiche en cases et en points de mouvement).
+## ⚠️ LE DÉFAUT EST LE MONSTRE ANONYME, celui de `FicheEntite` : un corps qu'on n'a pas décrit ne franchit donc
+## pas un bois réservé aux elfes. Le silence ne vaut pas permission — il vaut « je ne sais pas qui tu es ».
 func poser(
 	unite: Variant,
 	origine: Vector2i,
 	camp: int = CAMP_AUCUN,
-	taille: Vector2i = Vector2i.ONE
+	taille: Vector2i = Vector2i.ONE,
+	classe: GameConstants.Classes = GameConstants.Classes.MONSTRE,
+	race: GameConstants.Races = GameConstants.Races.MONSTRE
 ) -> bool:
 	if unite == null or not est_dans_la_carte_du_corps(origine, taille):
 		return false
@@ -195,6 +291,9 @@ func poser(
 		"taille": Vector2i(maxi(1, taille.x), maxi(1, taille.y)),
 		"camp": camp,
 		"gisant": false,
+		# ⚠️ Qui peut passer par là : les deux énumérés du projet, tels que l'appelant les a lus sur sa fiche.
+		"classe": classe,
+		"race": race,
 	}
 	_corps[unite] = corps
 	for cellule in cellules_du_corps(origine, corps["taille"]):
@@ -305,6 +404,23 @@ func camp_de(unite: Variant) -> int:
 	return _corps[unite]["camp"]
 
 
+## ⭐⭐⭐ LA CLASSE DE CE CORPS, telle qu'on l'a POSÉE (voir `poser`) : c'est elle que lit un terrain qui n'ouvre
+## ses cases qu'à certaines classes. ⚠️ Un corps qui n'est pas posé — ou dont l'appelant n'a rien déclaré — vaut
+## le monstre anonyme, et ne franchit donc rien de réservé (la même règle que le camp : le silence ne vaut pas
+## permission).
+func classe_de(unite: Variant) -> int:
+	if not _corps.has(unite):
+		return GameConstants.Classes.MONSTRE
+	return _corps[unite]["classe"]
+
+
+## LA RACE DE CE CORPS, même règle et même silence que la classe.
+func race_de(unite: Variant) -> int:
+	if not _corps.has(unite):
+		return GameConstants.Races.MONSTRE
+	return _corps[unite]["race"]
+
+
 ## Toutes les cases que cette unité occupe (vide si elle n'est pas posée).
 func cellules_de(unite: Variant) -> Array[Vector2i]:
 	if not _corps.has(unite):
@@ -410,9 +526,11 @@ func cellules_a_portee(unite: Variant, portee_min: int = 1, portee_max: int = 1)
 ## LES POSITIONS ATTEIGNABLES depuis `depart` avec `points_de_mouvement` à dépenser, et ce que chacune
 ## COÛTE.
 ##
-## Rend un dictionnaire `Vector2i` → int (le coût DÉPENSÉ pour y arriver : 0 pour la position de départ, qui
+## Rend un dictionnaire `Vector2i` → float (le coût DÉPENSÉ pour y arriver : 0 pour la position de départ, qui
 ## est toujours du résultat). ⚠️ Ce sont des positions d'ORIGINE : pour un corps de 2×2, la clé est la case
 ## de son coin haut-gauche, et le résultat ne contient que celles où le corps tient ENTIER.
+## ⚠️⚠️ ET LE PRIX RENDU EST ARRONDI VERS LE BAS, COMME LE BUDGET (23 déc. 2026) : ce sont des POINTS DE
+## MOUVEMENT DÉPENSÉS, pas des demi-cases — la division par deux est celle du budget, un seul endroit.
 ##
 ## `meneur` est l'unité qui se déplace, telle qu'elle est POSÉE sur le plateau (son origine, sa taille et son
 ## camp se lisent là) : le plateau s'en sert pour deux choses — traverser ses alliés (règle 1) et se
@@ -430,9 +548,13 @@ func cellules_a_portee(unite: Variant, portee_min: int = 1, portee_max: int = 1)
 ##   • 0 — on ne bouge pas : seule la position de départ est rendue ;
 ##   • SANS_LIMITE (ou tout nombre négatif) — aucune limite : on rend tout ce qui est accessible ;
 ##   • n — on ne dépense pas plus de n points.
+## ⭐⭐ ET n PEUT ÊTRE UNE DEMI-CASE DEPUIS LE 23 DÉC. 2026 : après avoir payé un bourbier à 1,5, il reste un
+## budget qui finit en « ,5 », et le passer en entier volerait cette demi-case à chaque pas — exactement le bug
+## que l'auteur avait signalé deux fois sur les diagonales. Le budget, le prix d'un pas et cette fonction
+## parlent donc tous la même langue.
 func cases_accessibles(
 	depart: Vector2i,
-	points_de_mouvement: int = SANS_LIMITE,
+	points_de_mouvement: float = SANS_LIMITE,
 	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i],
 	meneur: Variant = null
 ) -> Dictionary:
@@ -447,7 +569,7 @@ func cases_accessibles(
 			# publique, et personne n'a à connaître la façon dont le chemin compte ses diagonales. Les appelants
 			# d'aujourd'hui ne lisent que les CLÉS (la zone bleue, l'IA), mais un prix faux qui traîne finit par
 			# être lu un jour.
-			arrets[position] = int(passage[position]) / 2
+			arrets[position] = floor(float(passage[position]) / 2.0)
 	return arrets
 
 
@@ -463,12 +585,12 @@ func cases_accessibles(
 func arrivee_pour_case(case_visee: Vector2i, arrets: Dictionary, meneur: Variant = null) -> Vector2i:
 	var taille := taille_de(meneur)
 	var meilleure := Vector2i(-1, -1)
-	var meilleur_prix: int = -1
+	var meilleur_prix: float = -1.0
 	for arret: Vector2i in arrets:
 		if not cellules_du_corps(arret, taille).has(case_visee):
 			continue
-		var prix := int(arrets[arret])
-		if meilleur_prix < 0 or prix < meilleur_prix:
+		var prix := float(arrets[arret])
+		if meilleur_prix < 0.0 or prix < meilleur_prix:
 			meilleur_prix = prix
 			meilleure = arret
 	return meilleure
@@ -482,7 +604,7 @@ func arrivee_pour_case(case_visee: Vector2i, arrets: Dictionary, meneur: Variant
 ## arrêter. C'est `chemin_vers` qui s'en sert — et il vérifie l'arrivée lui-même.
 func _explorer(
 	depart: Vector2i,
-	points_de_mouvement: int,
+	points_de_mouvement: float,
 	bloquees_en_plus: Array[Vector2i],
 	meneur: Variant
 ) -> Dictionary:
@@ -500,7 +622,7 @@ func _explorer(
 		# On sort la position la MOINS chère : c'est le cœur du Dijkstra.
 		var meilleure: int = 0
 		for i in range(1, a_explorer.size()):
-			if int(atteintes[a_explorer[i]]) < int(atteintes[a_explorer[meilleure]]):
+			if float(atteintes[a_explorer[i]]) < float(atteintes[a_explorer[meilleure]]):
 				meilleure = i
 		var courante: Vector2i = a_explorer[meilleure]
 		a_explorer.remove_at(meilleure)
@@ -515,7 +637,7 @@ func _explorer(
 			# est `direction` — la remontée, elle, le passe à l'envers.
 			if not _le_coin_est_libre(courante, direction, taille, meneur, bloquees_en_plus):
 				continue
-			var cout: int = int(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
+			var cout: float = float(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
 			# ⚠️ LE BUDGET AUSSI EST DOUBLÉ : les coûts circulent en unités doublées (voir _cout_d_un_pas), donc
 			# les points de mouvement se comparent au double de ce que le joueur a. Zéro reste zéro, et
 			# SANS_LIMITE (-1) reste négatif — le test `sans_limite` plus haut n'a pas bougé.
@@ -528,7 +650,7 @@ func _explorer(
 			# l'essai des points de mouvement qui l'a montré (les cases à écart impair, une par une).
 			if not sans_limite and cout > points_de_mouvement * 2 + 1:
 				continue
-			if atteintes.has(voisine) and int(atteintes[voisine]) <= cout:
+			if atteintes.has(voisine) and float(atteintes[voisine]) <= cout:
 				continue
 			atteintes[voisine] = cout
 			a_explorer.append(voisine)
@@ -544,7 +666,7 @@ func _explorer(
 func chemin_vers(
 	depart: Vector2i,
 	arrivee: Vector2i,
-	points_de_mouvement: int = SANS_LIMITE,
+	points_de_mouvement: float = SANS_LIMITE,
 	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i],
 	meneur: Variant = null
 ) -> Array[Vector2i]:
@@ -564,7 +686,7 @@ func chemin_vers(
 	var chemin: Array[Vector2i] = [arrivee]
 	var courante: Vector2i = arrivee
 	while courante != depart:
-		var precedente := _position_precedente(courante, int(atteintes[courante]), atteintes, taille, meneur, bloquees_en_plus)
+		var precedente := _position_precedente(courante, float(atteintes[courante]), atteintes, taille, meneur, bloquees_en_plus)
 		if precedente == courante:
 			return vide
 		courante = precedente
@@ -575,13 +697,16 @@ func chemin_vers(
 ## Ce que coûte un chemin : la somme du prix des cases ENTRÉES. La position de départ, elle, ne coûte rien —
 ## on y était déjà. `taille` est celle du corps qui marche : un corps de 2×2 paie les cases qu'il gagne, pas
 ## celles qu'il occupait déjà.
-func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) -> int:
-	var total: int = 0
+func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) -> float:
+	var total: float = 0.0
 	for i in range(1, chemin.size()):
 		total += _cout_d_un_pas(chemin[i - 1], chemin[i], taille)
 	# ⚠️ ET ON REDEVIENT DES POINTS DE MOUVEMENT : le total est en unités doublées (voir _cout_d_un_pas), et c'est
 	# ici que se fait l'arrondi vers le bas — pas à chaque pas, ce qui aurait compté 1 puis 1 au lieu de 1 puis 2.
-	return total / 2
+	# ⚠️ ET L'ARRONDI EST ÉCRIT (`floor`) DEPUIS QUE LES PRIX SONT FLOTTANTS : `total / 2.0` seul rendrait 1,5 pour
+	# un chemin d'une diagonale, alors que le budget, lui, n'accordera jamais qu'un point — les deux doivent dire
+	# la même chose, et c'est cette division qui les tient d'accord.
+	return floor(total / 2.0)
 
 
 ## ==============================================================================
@@ -672,6 +797,13 @@ func _peut_occuper(
 	for cellule in cellules_du_corps(origine, taille):
 		if est_obstacle(cellule) or bloquees_en_plus.has(cellule):
 			return false
+		# ⭐⭐⭐⭐⭐ ET LE TERRAIN PEUT REFUSER AUSSI (23 déc. 2026) : deux métiers, un seul endroit. ⚠️⚠️ LA
+		# VÉRIFICATION EST ICI, AVEC CELLE DES MURS, ET PAS AILLEURS, parce que c'est ici que se décide TOUT
+		# franchissement — le corps entier, case par case —, que l'on passe (règle 1) ou que l'on s'arrête. Un
+		# bois interdit aux gobelins se contourne donc, et le chemin ne le traverse pas plus que la zone bleue
+		# ne l'inclut : c'est la demande de l'auteur (« autorisées à le FRANCHIR »), et un seul test la tient.
+		if not terrain_laisse_passer(cellule, meneur):
+			return false
 		if mes_cases.has(cellule) or not est_occupee(cellule):
 			continue
 		if not pour_passage:
@@ -707,15 +839,15 @@ func _peut_occuper(
 ## prix payé et la zone atteignable parlent enfin la même langue — c'était tout le problème.
 ## ⚠️ ON PART DE L'INDICE 1 : le premier élément d'un chemin est la case de DÉPART. La boucle qui anime le
 ## déplacement fait exactement pareil, et les deux lisent maintenant le même chemin de la même façon.
-func prix_du_chemin(chemin: Array[Vector2i], meneur: Variant = null) -> int:
+func prix_du_chemin(chemin: Array[Vector2i], meneur: Variant = null) -> float:
 	var taille := taille_de(meneur)
-	var total := 0
+	var total := 0.0
 	for i in range(1, chemin.size()):
 		total += _cout_d_un_pas(chemin[i - 1], chemin[i], taille)
 	return total
 
 
-func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) -> int:
+func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) -> float:
 	var deja_occupées := cellules_du_corps(ancienne, taille)
 	# ⭐⭐⭐ LE TERRAIN LE PLUS CHER QUE LE CORPS AJOUTE DÉCIDE, ET NON LA SOMME DE CE QU'IL AJOUTE (17 déc. 2026,
 	# retour de l'auteur : « lashiec (taille 3x3) recouvre une zone étrange et apparemment ne se déplace que de 2
@@ -726,10 +858,13 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 	# ⚠️ C'est la règle de la 4e édition, et elle rend son sens à `vitesse_cases` : six cases veulent dire six cases.
 	# Le corps recouvre toujours sa propre place en marchant (voir _peut_occuper) ; il ne la paie simplement plus
 	# plusieurs fois parce qu'il est large.
-	var pire_du_terrain: int = COUT_PAR_DEFAUT
+	# ⭐⭐⭐⭐⭐ ET LE PRIX DU SOL EST UN FLOTTANT DEPUIS LE 23 DÉC. 2026 (demande de l'auteur : « juste le coût en
+	# float ») : un bourbier peut valoir une case et demie, et le pas se paie alors 3 demi-cases — soit exactement
+	# une diagonale sur sol ordinaire. Rien à décider, donc : le même doublement les met sur la même échelle.
+	var pire_du_terrain: float = COUT_PAR_DEFAUT
 	for cellule in cellules_du_corps(nouvelle, taille):
 		if not deja_occupées.has(cellule):
-			pire_du_terrain = maxi(pire_du_terrain, cout_de(cellule))
+			pire_du_terrain = maxf(pire_du_terrain, cout_de(cellule))
 	# ⭐⭐⭐ UNE DIAGONALE COÛTE UNE CASE ET DEMIE, ET C'EST ICI QUE ÇA SE PAIE (15 déc. 2026, demande de l'auteur :
 	# « compter les cases en diagonale comme 1.5 case en DÉPLACEMENT/range »). Le déplacement comptait chaque
 	# diagonale comme un pas, alors que les portées la comptaient 1,5 : la zone bleue et les portées ne parlaient
@@ -742,9 +877,9 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 	# ni un arrondi de machine dans une boucle de chemin. Et `floor(total / 2)` redonne EXACTEMENT l'alternance
 	# 1-2-1-2 demandée : pour k diagonales, il vaut (2·k + k) / 2 = k + k/2, arrondi vers le bas.
 	# ⭐ Elle vaut pour TOUT, détours compris, parce que l'identité tient quels que soient les nombres de pas.
-	var double_du_terrain := pire_du_terrain * 2
+	var double_du_terrain := pire_du_terrain * 2.0
 	if ancienne.x != nouvelle.x and ancienne.y != nouvelle.y:
-		return double_du_terrain + 1
+		return double_du_terrain + 1.0
 	return double_du_terrain
 
 
@@ -752,7 +887,7 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 ## en a aucune : c'est impossible sur un résultat de Dijkstra, et l'appelant s'en sert comme d'un aveu.
 func _position_precedente(
 	courante: Vector2i,
-	cout_atteint: int,
+	cout_atteint: float,
 	atteintes: Dictionary,
 	taille: Vector2i,
 	meneur: Variant = null,
@@ -768,6 +903,6 @@ func _position_precedente(
 		# qui VIDait le chemin au lieu de le dessiner. C'est l'unique raison de mon premier échec.
 		if not _le_coin_est_libre(voisine, -direction, taille, meneur, bloquees_en_plus):
 			continue
-		if int(atteintes[voisine]) + _cout_d_un_pas(voisine, courante, taille) == cout_atteint:
+		if float(atteintes[voisine]) + _cout_d_un_pas(voisine, courante, taille) == cout_atteint:
 			return voisine
 	return courante

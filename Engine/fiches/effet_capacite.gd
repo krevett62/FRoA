@@ -229,6 +229,17 @@ extends Resource
 ## ⚠️ UN DICTIONNAIRE VIDE NE FAIT RIEN ET NE TIRE AUCUN DÉ : l'effet existe et le tour se joue comme avant, ce qui
 ## permet de régler une invocation dans une fiche avant de savoir ce qu'elle invoque.
 @export var invocations: Dictionary = {}
+## ⭐⭐⭐⭐⭐ L'OBJET QUE CET EFFET DONNE OU PREND (23 déc. 2026) — lu par les deux types `Effect.OBJET` et
+## `Effect.OBJET_RETIRE`, et par eux seuls.
+##
+## ⚠️⚠️ C'EST UNE RÉFÉRENCE À LA FICHE DU CATALOGUE, JAMAIS L'OBJET QUI ENTRERA DANS UN SAC : donner, c'est
+## `creer_copie()` (deux parties qui trouvent le même trésor doivent avoir deux objets), et prendre, c'est
+## retirer du sac la copie — trouvée par IDENTITÉ, ou à défaut par IDENTIFIANT (la convention du projet : un
+## objet copié est un AUTRE objet en mémoire).
+##
+## ⭐ Un effet OBJET dont ce champ est nul ne fait rien et le DIT : un effet écrit avant qu'on ait choisi son
+## objet doit pouvoir être réglé plus tard sans se comporter comme un piège muet.
+@export var objet: FicheItem = null
 ## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
 ## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
 ## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.

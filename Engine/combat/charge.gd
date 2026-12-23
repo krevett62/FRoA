@@ -190,6 +190,32 @@ static func a_de_la_place_pour(perso: FicheEntite, nombre: int = 1) -> bool:
 	return perso.inventaire.size() + nombre <= GameConstants.INVENTAIRE_MAX_SRPG
 
 
+## ⭐⭐⭐⭐⭐ CET OBJET PEUT-IL ENTRER DANS CE SAC ? (23 déc. 2026, demande de l'auteur : « si le sac est plein (ou
+## personnage en surcharge en d20) peut-on proposer de jeter au choix un des objets du sac (ou l'objet offert) ? »)
+##
+## ⚠️⚠️ C'EST LA QUESTION DE `a_de_la_place_pour`, PLUS CELLE DU POIDS, et les deux comptent : un sac encore
+## aéré du SRPG peut être plein, et un sac du d20 qui n'a AUCUNE limite d'objets peut être déjà trop lourd pour
+## un pas de plus.
+##
+## La règle est celle du SECOND palier, le seul qui immobilise : on accepte tant que la charge, l'objet compris,
+## reste SOUS le seuil de surcharge. ⚠️ Un système sans seuil (le SRPG, dont les deux seuils valent zéro) n'a
+## donc rien à refuser de ce côté-là : c'est son nombre d'objets qui décide, et c'est la ligne du dessus.
+##
+## ⭐⭐ ELLE NE DÉCIDE PAS SEULE : l'écran qui donne l'objet peut, LUI, demander au joueur de se délester — c'est
+## la seule façon de ne rien perdre (voir `CombatTactique._faire_de_la_place_pour`). Ici, on ne fait que
+## répondre à la question ; un « non » honnête vaut mieux qu'un objet qui disparaît.
+static func peut_recevoir(perso: FicheEntite, item: FicheItem = null) -> bool:
+	if perso == null:
+		return false
+	if not a_de_la_place_pour(perso, 1):
+		return false
+	var seuil := get_seuil_surcharge(perso)
+	if seuil <= 0.0:
+		return true
+	var poids_en_plus := item.poids if item != null else 0.0
+	return get_charge(perso) + poids_en_plus < seuil
+
+
 ## ⭐ LE RATIO DU SECOND PALIER, vu du premier : les deux seuils de GameConstants suffisent à le dire
 ## (5 / 2,5 = 2.0 en d20 ; 15 / 8 = 1,875 en d100). C'est lui que porte le palier « Surchargé ».
 static func get_ratio_surcharge() -> float:

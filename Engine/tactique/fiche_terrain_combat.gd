@@ -45,6 +45,24 @@ extends Resource
 ##    • Exemple : `{ Vector2i(3, 4): 2, Vector2i(3, 5): 2 }`
 @export var couts: Dictionary = {}
 
+## ⭐⭐⭐⭐⭐ LES TYPES DE TERRAIN POSÉS SUR CE PLATEAU (23 déc. 2026) : quelle case porte quel type — « ces six
+## cases sont un marais, ces quatre-ci une forêt ». C'est la forme RICHE, celle qui donne à une case un nom, un
+## prix, des interdits de passage et (à venir) des effets, alors que `murs` et `couts` n'en disent que deux mots.
+##
+## ⭐⭐ FORME : `{ Vector2i: FicheTypeDeTerrain }`
+##    • CLÉ — la case du plateau ;
+##    • VALEUR — la fiche du TYPE, déposée dans `res://Resources/Terrains` (voir `TypesDeTerrain`).
+##    • Exemple : `{ Vector2i(3, 4): <le marais>, Vector2i(3, 5): <le marais>, Vector2i(8, 2): <la forêt> }`
+##
+## ⚠️⚠️ C'EST LA RESSOURCE ELLE-MÊME QUI EST RANGÉE ICI, ET NON SON IDENTIFIANT : deux cases du même type
+## partagent la même fiche, et déplacer ou renommer un `.tres` du dossier n'a donc rien à corriger ailleurs. Le
+## catalogue (`TypesDeTerrain`) sert à les écrire et à les retrouver, pas à les relire à chaque case.
+##
+## ⭐ LES DEUX DICTIONNAIRES AU-DESSUS RESTENT, ET C'EST VOULU : ils décrivent un terrain en deux mots — « ici
+## c'est un mur », « ici ça coûte deux » — ce qui est tout ce dont une salle à piliers a besoin. Une case déclarée
+## DANS LES DEUX prend le prix de son TYPE : c'est l'énoncé le plus complet des deux, et l'inspecteur le montre.
+@export var cases: Dictionary = {}
+
 
 ## LE PLATEAU DE CE TERRAIN : une grille neuve, à ses dimensions, avec ses murs et ses prix.
 ##
@@ -57,6 +75,24 @@ func creer_plateau() -> PlateauTactique:
 	)
 	for mur in murs:
 		plateau.obstacles[mur] = true
+	# ⚠️ LE PRIX EST UN FLOTTANT DEPUIS LE 23 DÉC. 2026 (demande de l'auteur : « juste le coût en float pas en
+	# int (ex cout de 1.5 cases) ») : un terrain qui annonce 2 reste entier, un bourbier qui annonce 1,5 se paie
+	# une case et demie. ⚠️⚠️ ET LE `float(...)` N'EST PAS DÉCORATIF : un `Dictionary` écrit à la main dans
+	# l'inspecteur peut ranger un ENTIER (Godot lit « 2 » comme un int), et `var x: int = 0` qui reçoit 1,5 vaut
+	# 3 en silence — c'est mesuré, et c'est exactement le genre de perte qu'on ne voit qu'en jouant.
 	for case_couteuse in couts:
-		plateau.couts[case_couteuse] = int(couts[case_couteuse])
+		plateau.couts[case_couteuse] = float(couts[case_couteuse])
+	# ⭐⭐⭐⭐⭐ LES TYPES DE TERRAIN, POSÉS UN PAR UN (23 déc. 2026) : c'est LÀ qu'une case peinte devient une case
+	# qui A UN NOM, un prix, un interdit et bientôt des effets. ⚠️ Un type manquant (une valeur nulle, un `.tres`
+	# effacé du dossier) laisse simplement la case telle qu'elle était : la boucle passe et la case garde le prix
+	# des `couts`, ou le prix normal. C'est le silence du projet — un terrain mal écrit ne casse pas un combat.
+	for case_peinte in cases:
+		var type_du_sol: FicheTypeDeTerrain = cases[case_peinte]
+		if type_du_sol == null:
+			continue
+		plateau.types[case_peinte] = type_du_sol
+		# ⚠️ UN TYPE INFRAANCHISSABLE EST UN MUR, ET IL SE POSE EXACTEMENT COMME TEL : le plateau n'a pas deux
+		# sortes d'obstacles, il n'en aura pas deux, et une falaise se contourne donc comme un pilier.
+		if type_du_sol.infranchissable:
+			plateau.obstacles[case_peinte] = true
 	return plateau

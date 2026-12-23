@@ -188,6 +188,18 @@ var terrain: FicheTerrainCombat = null
 var mission: FicheMission = null
 var plateau: PlateauTactique = null
 var equipe: Array[FicheEntite] = []
+## ⭐⭐⭐⭐⭐ LA MÉMOIRE DU COMBAT POUR LES EFFETS DE TERRAIN (23 déc. 2026) : quelles cases ont déjà déclenché leur
+## ÉVÉNEMENT, et quelle source chaque unité porte. ⚠️ ELLE VIT ICI, À CÔTÉ DU PLATEAU, PARCE QUE C'EST UN FAIT DU
+## COMBAT ET NON DU TERRAIN : la même case jouée deux fois doit pouvoir déclencher deux fois. Voir `EffetsDuTerrain`.
+var effets_du_terrain := EffetsDuTerrain.new()
+## ⭐⭐⭐⭐⭐ LA QUESTION DE LA PLACE (23 déc. 2026) : les objets qu'on peut jeter quand il n'y a plus de place
+## pour un objet trouvé, et celui que le joueur vient de choisir. ⚠️ Deux membres plutôt qu'un dictionnaire : la
+## fenêtre écrit son choix ici, et c'est ce que lit la fonction qui attend (voir `_proposer_de_jeter`).
+var _objets_jetables: Array[FicheItem] = []
+var _objet_a_jeter: FicheItem = null
+## ⚠️ L'unité À QUI LA QUESTION EST POSÉE, et non `unite_active` : ce n'est pas forcément la même (un monstre
+## peut marcher sur une case pendant son tour, et c'est LUI qu'on délesterait). La réponse se lit ici.
+var _unite_qui_prend: FicheEntite = null
 var groupes: Array[GroupeEnnemis] = []
 ## ⭐⭐⭐ LES ALLIÉS INVOQUÉS PAR LA TROUPE (21 déc. 2026) : une créature appelée par un HÉROS ne peut pas entrer
 ## dans `equipe` — ce tableau EST la troupe de la partie, et l'invoqué y serait soigné, identifié, et reparti dans
@@ -293,7 +305,10 @@ var attaque_armee := false
 ## réduire la zone bleue au fur et à mesure »). Il se remet à zéro à chaque tour neuf, et s'ajoute à chaque pas.
 ## ⚠️⚠️ LE COÛT EST CELUI DU TERRAIN : le plateau facture plus cher une case difficile (voir PlateauTactique,
 ## cout_de), et c'est ce prix-là qu'on additionne — jamais un simple nombre de cases.
-var deplacement_depense := 0
+## ⭐⭐⭐⭐⭐ ET C'EST UN FLOTTANT DEPUIS LE 23 DÉC. 2026 (demande de l'auteur : un terrain peut coûter 1,5 case).
+## ⚠️⚠️ LE TYPE COMPTE AUTANT QUE LA VALEUR, ET C'EST MESURÉ : `var x: int = 0` qui reçoit `x += 1.5` vaut 3 et
+## n'échoue pas — la demi-case disparaîtrait EN SILENCE, à chaque pas, sans qu'aucune erreur ne le dise.
+var deplacement_depense := 0.0
 ## ⭐⭐ LA CASE QUE LA SOURIS SURVOLE, pour montrer la FORME d'un pouvoir de zone (14 déc. 2026, quatrième
 ## demande de l'auteur : « quand on sélectionne attaquer ou une capacité, afficher sa zone d'action/effet en
 ## surbrillance »). Hors du plateau, elle vaut une case impossible : ainsi l'aperçu disparaît tout seul quand la
@@ -1508,9 +1523,18 @@ func _poser_le_decor() -> void:
 ## ⭐⭐ LES DEUX ÉCRANS PARTAGENT LES DÉCISIONS DE L'AUTEUR, PAS LEURS DÉFAUTS : un fond déclaré habille le plateau ET la
 ## fenêtre, parce que c'est le champ de bataille. En revanche, quand rien n'est déclaré, chacun a sa réserve — c'est ce
 ## que l'auteur a demandé le 21 déc. 2026 (« une autre liste par défaut uniquement pour le popup d'animation »).
-func _la_chaine_des_fonds(reserve: Texture2D) -> Texture2D:
-	var image: Texture2D = null
-	if mission != null:
+func _la_chaine_des_fonds(reserve: Texture2D, case_du_combat: Vector2i = Vector2i(-1, -1)) -> Texture2D:
+	# ⭐⭐⭐⭐⭐ LE TERRAIN DE LA CASE PASSE EN PREMIER (23 déc. 2026, idée de l'auteur : « 1 carte peut ainsi avoir
+	# plusieurs fonds ^^ ») : un type de terrain peut déclarer le décor de l'ANIMATION qui s'y joue, et c'est ce qui
+	# donne plusieurs fonds à une même carte — un marais montre son marais, une eau son eau, et le reste du champ de
+	# bataille garde le fond général.
+	#
+	# ⚠️⚠️ IL EST LE PLUS PRÉCIS DES CINQ, DONC LE PREMIER : une mission qui déclare UN fond ne dit pas mieux qu'un
+	# type qui déclare le sien, c'est le contraire. ⭐ Et une case inconnue (`Vector2i(-1, -1)`, le défaut de ce
+	# paramètre) ne dit rien : la chaîne d'hier reste intacte, dans le même ordre, pour tout ce qui n'est pas un
+	# duel — le fond du PLATEAU, par exemple, qui est un décor pour tout le champ de bataille et non pour une case.
+	var image := _le_fond_de_la_case(case_du_combat)
+	if image == null and mission != null:
 		image = mission.fond
 	if image == null:
 		image = terrain.fond
@@ -1533,8 +1557,40 @@ func _l_image_du_decor() -> Texture2D:
 ##
 ## ⚠️ ELLE PASSE APRÈS LES DÉCISIONS DE L'AUTEUR, PAS AVANT : une mission qui déclare son `fond` le montre dans la
 ## fenêtre comme sur le plateau ; c'est seulement quand personne n'a rien dit que la fenêtre prend son propre défaut.
-func _l_image_du_popup() -> Texture2D:
-	return _la_chaine_des_fonds(FondsDeCombat.de_reserve_du_popup())
+## ⚠️⚠️ LA CASE DU COMBAT SE PASSE ICI, ET C'EST CE QUI PERMET À UN TYPE DE TERRAIN DE CHOISIR LE DÉCOR (23 déc.
+## 2026) : sans elle, la chaîne ne saurait pas sur quoi le coup tombe, et tous les duels d'une carte se
+## ressembleraient. Une case impossible ne dit rien — le duel prend alors le fond général, comme avant.
+func _l_image_du_popup(case_du_combat: Vector2i = Vector2i(-1, -1)) -> Texture2D:
+	return _la_chaine_des_fonds(FondsDeCombat.de_reserve_du_popup(), case_du_combat)
+
+
+## LE DÉCOR QU'UNE CASE DE TERRAIN DÉCLARE, ou nul quand elle n'en déclare aucun — ou quand elle n'est pas sur le
+## plateau (une case impossible n'est pas une erreur, c'est le silence).
+##
+## ⚠️⚠️ ET CE FOND-LÀ N'HABILLE QUE LA FENÊTRE D'ANIMATION, jamais le plateau : voir `_l_image_du_decor`, qui est un
+## décor pour TOUT le champ de bataille et n'a donc aucune case à interroger.
+func _le_fond_de_la_case(case_du_combat: Vector2i) -> Texture2D:
+	if plateau == null or not plateau.est_dans_la_carte(case_du_combat):
+		return null
+	var type_du_sol := plateau.terrain_de(case_du_combat)
+	if type_du_sol == null:
+		return null
+	return type_du_sol.fond
+
+
+## ⭐⭐⭐ LA CASE OÙ LE COUP SE JOUE : celle de la CIBLE — c'est là que le coup tombe, donc là que se joue
+## l'animation —, et à défaut celle de qui frappe.
+##
+## ⚠️ L'ORDRE EST UNE DÉCISION, ET ELLE SE CHANGE ICI : c'est la seule ligne du projet qui dise « le décor d'un
+## duel, c'est le terrain de la victime ». L'attaquant est un repli, pour le jour où la cible n'est pas sur le
+## plateau (une invocation, une cible hors carte) — et deux cases impossibles rendent (-1, -1), qui ne dit rien.
+func _la_case_du_combat(attaquant: FicheEntite, defenseur: FicheEntite) -> Vector2i:
+	if plateau == null:
+		return Vector2i(-1, -1)
+	var chez_la_cible := plateau.origine_de(defenseur)
+	if chez_la_cible != Vector2i(-1, -1):
+		return chez_la_cible
+	return plateau.origine_de(attaquant)
 
 
 ## OUVRIR LA FENÊTRE SUR CE COUP : les deux fiches, le fond du champ de bataille, et de quel côté chacune se bat —
@@ -1561,8 +1617,10 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, 
 		var scene: PackedScene = load("res://Scenes/Battle/Tactical/popup_du_coup.tscn") as PackedScene
 		_fenetre_du_coup = scene.instantiate() as PopupDuCoup
 		add_child(_fenetre_du_coup)
-	_fenetre_du_coup.ouvrir(regles_du_d100, attaquant, defenseur, _l_image_du_popup(),
-		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur), null, pv_avant_la_touche)
+	_fenetre_du_coup.ouvrir(
+		regles_du_d100, attaquant, defenseur, _l_image_du_popup(_la_case_du_combat(attaquant, defenseur)),
+		_est_du_cote_des_heros(attaquant), _est_du_cote_des_heros(defenseur), null, pv_avant_la_touche
+	)
 	return true
 
 
@@ -2135,8 +2193,16 @@ func _echanger_deux_heros(premier: FicheEntite, second: FicheEntite) -> void:
 	plateau.retirer(premier)
 	plateau.retirer(second)
 	dernier_chemin = [] as Array[Vector2i]
-	if plateau.poser(premier, ou_second, camp, Vector2i.ONE) \
-			and plateau.poser(second, ou_premier, camp, Vector2i.ONE):
+	# ⭐⭐⭐ ON REPOSE LES DEUX AVEC LEUR CLASSE ET LEUR RACE (23 déc. 2026) : `poser` les range sur le corps, et
+	# c'est ce qu'un terrain regarde pour décider qui passe. Un échange qui les perdrait rendrait à ses héros un
+	# accès qu'ils venaient de perdre — ou l'inverse, selon le terrain.
+	if plateau.poser(
+			premier, ou_second, camp, Vector2i.ONE,
+			ReglesTactiques.classe(premier), ReglesTactiques.race(premier)
+		) and plateau.poser(
+			second, ou_premier, camp, Vector2i.ONE,
+			ReglesTactiques.classe(second), ReglesTactiques.race(second)
+		):
 		_deplacer_l_image(premier)
 		_deplacer_l_image(second)
 		return
@@ -2144,8 +2210,14 @@ func _echanger_deux_heros(premier: FicheEntite, second: FicheEntite) -> void:
 	# pires qu'un clic sans effet.
 	plateau.retirer(premier)
 	plateau.retirer(second)
-	plateau.poser(premier, ou_premier, camp, Vector2i.ONE)
-	plateau.poser(second, ou_second, camp, Vector2i.ONE)
+	plateau.poser(
+		premier, ou_premier, camp, Vector2i.ONE,
+		ReglesTactiques.classe(premier), ReglesTactiques.race(premier)
+	)
+	plateau.poser(
+		second, ou_second, camp, Vector2i.ONE,
+		ReglesTactiques.classe(second), ReglesTactiques.race(second)
+	)
 	_deplacer_l_image(premier)
 	_deplacer_l_image(second)
 
@@ -2365,6 +2437,22 @@ func _ouvrir_le_tour() -> void:
 		_tour_suivant()
 		return
 
+	# 1 bis. ⭐⭐⭐⭐⭐ PUIS LE SOL DE LA CASE OÙ IL SE TIENT (23 déc. 2026, ses mots : « à chaque tour : effet qui
+	# prend effet au début de chaque tour (dégâts, soins) »). L'effet STATIQUE de la case est d'abord REMIS EN
+	# PLACE — c'est ce passage qui rattrape le DÉPLOIEMENT, où personne n'a « marché » sur sa case d'origine —,
+	# puis la case fait ce qu'elle a à faire à qui y commence son tour.
+	# ⚠️ Les deux peuvent tuer : le garde-fou du point 1 est donc recopié juste après, mot pour mot.
+	_rafraichir_le_sol(unite_active)
+	for phrase in effets_du_terrain.effets_du_tour(unite_active, plateau, regles):
+		_dire(phrase)
+		await _attendre_le_repos()
+	if combat_fini or not is_instance_valid(self):
+		return
+	if not unite_active.est_vivant():
+		_verifier_la_fin()
+		_tour_suivant()
+		return
+
 	# 2. LES RECHARGES : une capacité qui s'use se regagne au fil des tours — le souffle du dragon ne sort pas deux
 	#    tours de suite, et le joueur doit le savoir quand il revient.
 	for capacite: FicheCapacite in unite_active.tenter_recharges():
@@ -2423,7 +2511,7 @@ func _ouvrir_la_main() -> void:
 	# ⚠️ Le déplacement aussi repart de zéro : c'est ici, et nulle part ailleurs, qu'un héros retrouve ses points.
 	# ⭐⭐ ET SON ARMEMENT AUSSI (21 déc. 2026) : le déplacement ne s'ouvre plus de lui-même, donc un tour neuf repart
 	# forcément la zone ÉTEINTE — sinon le premier clic venu ferait encore avancer le personnage.
-	deplacement_depense = 0
+	deplacement_depense = 0.0
 	deplacement_arme = false
 	# ⚠️⚠️ LA FENÊTRE DE CHOIX SURVIT À L'OUVERTURE DU TOUR (21 déc. 2026) : c'est ce qui permet de CHANGER D'AVIS tant
 	# que rien n'est fait — elle ne se ferme que sur une action ou un pas (voir `_un_allie_a_qui_passer_la_main`).
@@ -4594,6 +4682,167 @@ func _cible_la_plus_proche(attaquant: FicheEntite) -> FicheEntite:
 	return meilleure
 
 
+## ==============================================================================
+## LES EFFETS DE LA CASE OÙ L'ON SE TIENT (23 déc. 2026)
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ LE SOL PORTE SES EFFETS, ET LES REPREND (ses mots : « une ressource où je peux mettre un effet
+## statique : effet appliqué à l'unité qui se tient sur la case »). ⚠️⚠️ C'EST ICI QUE SE JOUE TOUT LE BRANCHEMENT,
+## ET IL TIENT EN DEUX APPELS : ce que la case déclare est lu par `EffetsDuTerrain` (qui ne connaît ni écran ni
+## combattant), les effets sont jugés par `ApplicationEffets` (le chemin du piège, du sort et de l'autel), et
+## l'écran ne fait que dire les phrases.
+##
+## ⚠️ APPELÉ À CHAQUE PAS **ET** AU DÉBUT DE CHAQUE TOUR : c'est idempotent (voir `EffetsDuTerrain.rafraichir_le_sol`),
+## et c'est le début de tour qui rattrape le DÉPLOIEMENT — là, personne ne « marche » sur sa case.
+func _rafraichir_le_sol(unite: FicheEntite) -> void:
+	if unite == null or plateau == null:
+		return
+	for phrase in effets_du_terrain.rafraichir_le_sol(unite, plateau, regles):
+		_dire(phrase)
+
+
+## ⭐⭐⭐⭐⭐ L'ÉVÉNEMENT D'UNE CASE, UNE SEULE FOIS PAR COMBAT (ses mots : « un effet unique (première unité
+## arrivée) ») — ET DANS CET ORDRE : **LE SCRIPT D'ABORD, LES EFFETS ENSUITE** (sa consigne, mot pour mot).
+##
+## ⚠️⚠️ C'EST L'ÉCRAN QUI TIENT L'ORDRE **ET** LA MÉMOIRE, et c'est voulu : lui seul peut jouer un script (il
+## attend des phrases, il fait naître des unités, il parle au joueur) et poser une QUESTION au joueur. La règle,
+## elle, ne sait que ce que la case déclare — le partage est le même que partout dans ce projet.
+##
+## ⚠️ LA CASE EST MARQUÉE AVANT QUE QUOI QUE CE SOIT SOIT JOUÉ : un événement qui fait arriver des renforts ne
+## doit pas se rejouer parce qu'un effet a échoué derrière, et une dalle qui tue sa victime ne tue pas la suivante.
+## C'est exactement ce que « une seule fois » veut dire.
+func _declencher_l_evenement_du_sol(unite: FicheEntite) -> void:
+	if unite == null or plateau == null:
+		return
+	var case_visee := plateau.origine_de(unite)
+	if not EffetsDuTerrain.a_quelque_chose_a_declencher(plateau, case_visee):
+		return
+	if effets_du_terrain.a_deja_declenche(case_visee):
+		return
+	effets_du_terrain.marquer_declenchee(case_visee)
+
+	# 1. LE SCRIPT — un texte, des renforts, une porte qui s'ouvre : c'est le patron que la fiche de la case nomme.
+	await _jouer_le_script_du_sol(unite, case_visee)
+
+	# 2. PUIS LES EFFETS DE LA CASE. ⭐⭐ Et pour un OBJET, on demande AVANT : c'est la seule façon de proposer au
+	#    joueur de jeter quelque chose plutôt que de lui laisser découvrir un objet resté par terre.
+	await _faire_de_la_place_pour_les_objets(unite, case_visee)
+	for phrase in effets_du_terrain.appliquer_l_evenement(unite, plateau, regles):
+		_dire(phrase)
+
+
+## ⭐⭐⭐⭐⭐ LE SCRIPT D'ÉVÉNEMENT D'UNE CASE (23 déc. 2026) : son NOM est écrit sur la fiche du TYPE DE TERRAIN,
+## et c'est le carrefour des patrons qui le joue — `Engine/patrons/patrons_de_mission.gd`, le même que les
+## événements d'une mission, avec le déclencheur `UNE_CREATURE_ARRIVE` (« une créature arrive sur une case »,
+## le libellé de GameConstants).
+##
+## ⚠️⚠️ ON L'ATTEND (`await`), comme tout patron de ce projet : ce sont des COROUTINES — un script écrit au
+## journal, attend le clic du joueur, ou fait naître des unités (voir `IaSpecifiques`, dont c'est le contrat).
+## C'est aussi pour cela que l'écran s'en occupe et non la règle des effets, qui n'a aucun écran sous la main.
+##
+## ⚠️ UN NOM QUE LE MOTEUR NE CONNAÎT PAS NE FAIT RIEN, MAIS LE DIT : un événement qu'on croit armé et qui ne se
+## joue pas est exactement le silence que ce projet refuse depuis le 13 déc. 2026.
+##
+## ⭐⭐ LE CONTEXTE EST UN DICTIONNAIRE, ET C'EST TOUT CE QU'UN PATRON REÇOIT (sa doctrine : « chaque déclencheur
+## y met ce qu'il sait ») : l'unité, la case, le plateau, l'écran — par qui un patron écrit au journal et fait
+## naître ce qu'il veut — et le type de terrain, qui porte le décor et la couleur de la case.
+func _jouer_le_script_du_sol(unite: FicheEntite, case_visee: Vector2i) -> void:
+	var nom_du_script := EffetsDuTerrain.script_de(plateau, case_visee)
+	if nom_du_script.is_empty():
+		return
+	if not PatronsDeMission.est_connu(nom_du_script):
+		_dire("La case %s déclenche « %s », un événement que le moteur ne connaît pas encore." % [
+			str(case_visee), nom_du_script])
+		return
+	var contexte := {
+		"unite": unite,
+		"case": case_visee,
+		"plateau": plateau,
+		"ecran": self,
+		"type_de_terrain": EffetsDuTerrain.type_de(plateau, case_visee),
+		"declencheur": GameConstants.DeclencheurDeMission.UNE_CREATURE_ARRIVE,
+	}
+	await PatronsDeMission.jouer(GameConstants.DeclencheurDeMission.UNE_CREATURE_ARRIVE, nom_du_script, contexte)
+
+
+## ==============================================================================
+## LA QUESTION DE LA PLACE — « QUE JETTE-T-ON ? »
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ ELLE VIENT DE L'AUTEUR, MOT POUR MOT (23 déc. 2026) : « si le sac est plein (ou personnage en surcharge
+## en d20) peut-on proposer de jeter au choix un des objets du sac (ou l'objet offert) ? ». OUI — et c'est la
+## fenêtre ci-dessous.
+##
+## ⚠️⚠️ LA QUESTION SE POSE AVANT QUE L'OBJET SOIT DONNÉ, ET C'EST TOUT L'INTÉRÊT : jeter un objet APRÈS serait un
+## remords. La règle (`Charge.peut_recevoir`) ne fait ensuite que constater la place libérée.
+##
+## ⭐⭐ CE QU'ON PEUT JETER : les objets du sac qui l'acceptent (`FicheItem.droppable` — un objet de quête ne se
+## jette pas), et **l'objet offert lui-même**, qui est la réponse « non merci ». ⚠️ Un objet ÉQUIPÉ n'est pas dans
+## le sac et n'est jamais proposé : on ne se déshabille pas pour ramasser un caillou.
+##
+## ⚠️ ELLE RESTE SYNCHRONE QUAND ELLE N'A RIEN À DEMANDER — ce qui garde les essais du tour synchrones, comme
+## `_ouvrir_le_tour` (le même contrat, et pour la même raison).
+
+## Les objets qu'on peut jeter dans ce sac, dans l'ordre où le sac les porte. Pure : c'est ce que la fenêtre
+## affiche, et c'est aussi ce qu'un essai peut lire sans ouvrir quoi que ce soit.
+func _les_objets_jetables(unite: FicheEntite) -> Array[FicheItem]:
+	var jetables: Array[FicheItem] = []
+	if unite == null:
+		return jetables
+	for objet_du_sac in unite.inventaire:
+		var item: FicheItem = objet_du_sac
+		if item != null and item.droppable:
+			jetables.append(item)
+	return jetables
+
+
+## LA QUESTION ELLE-MÊME, POUR CHAQUE OBJET QUE LA CASE OFFRE : on ne demande que s'il n'y a pas la place, et on
+## laisse tomber sans un mot dans le cas contraire (le cas ordinaire, et celui de tout le jeu d'aujourd'hui).
+func _faire_de_la_place_pour_les_objets(unite: FicheEntite, case_visee: Vector2i) -> void:
+	for element in EffetsDuTerrain.evenement_de(plateau, case_visee):
+		var effet: EffetCapacite = element
+		if effet == null or effet.objet == null:
+			continue
+		if effet.type != GameConstants.Effect.OBJET:
+			continue
+		if Charge.peut_recevoir(unite, effet.objet):
+			continue
+		await _proposer_de_jeter(unite, effet.objet)
+
+
+## Ouvre la fenêtre, et rend la main quand le joueur a répondu — OU quand il l'a refermée : renoncer est une
+## réponse, et une partie ne se bloque jamais sur une question.
+##
+## ⚠️ ON ATTEND LA FERMETURE ET NON LE CHOIX : la fenêtre se referme aussi quand on clique à côté, et c'est ce
+## « non merci » qu'on veut entendre. Le choix, lui, s'écrit dans `_objet_a_jeter` avant que la fenêtre se referme.
+func _proposer_de_jeter(unite: FicheEntite, objet_offert: FicheItem) -> void:
+	_objets_jetables = _les_objets_jetables(unite)
+	_objet_a_jeter = null
+	_unite_qui_prend = unite
+	var fenetre := PopupMenu.new()
+	fenetre.name = "QueJetteTOn"
+	for i in _objets_jetables.size():
+		fenetre.add_item("Jeter %s" % _objets_jetables[i].get_nom_affiche(), i)
+	# ⭐ L'OBJET OFFERT EST LA DERNIÈRE RÉPONSE : la refuser, c'est laisser la case telle quelle (l'effet le dira
+	# lui-même, honnêtement, au journal).
+	fenetre.add_separator()
+	fenetre.add_item("Renoncer à %s" % objet_offert.get_nom_affiche(), -1)
+	fenetre.id_pressed.connect(_on_objet_a_jeter)
+	add_child(fenetre)
+	fenetre.popup_centered()
+	await fenetre.popup_hide
+
+
+## LA RÉPONSE DU JOUEUR : l'identifiant est l'indice dans `_objets_jetables`, et -1 veut dire « je renonce ». Ici
+## on ne fait QUE jeter : le don de l'objet suit son cours, et c'est `ApplicationEffets` qui constatera la place.
+func _on_objet_a_jeter(identifiant: int) -> void:
+	if identifiant < 0 or identifiant >= _objets_jetables.size():
+		_objet_a_jeter = null
+		return
+	var item: FicheItem = _objets_jetables[identifiant]
+	_objet_a_jeter = item
+	if _unite_qui_prend != null and item != null and _unite_qui_prend.retirer_item(item):
+		_dire("%s abandonne %s." % [_nom_colore(_unite_qui_prend), item.get_nom_affiche()])
+
+
 func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 	var camp := plateau.camp_de(combattant)
 	var taille := plateau.taille_de(combattant)
@@ -4604,12 +4853,22 @@ func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
 	dernier_chemin = plateau.chemin_vers(
 		avant, ou, PlateauTactique.SANS_LIMITE, [] as Array[Vector2i], combattant
 	)
+	# ⚠️⚠️ LA CLASSE ET LA RACE SUIVENT LE CORPS (23 déc. 2026) : sans elles, la créature redevenait un monstre
+	# anonyme dès son premier pas, et l'elfe n'aurait plus eu le droit de rentrer dans les bois qu'il venait de
+	# quitter. Le plateau ne les connaît que parce qu'on les lui REPOSE avec le corps — elles se lisent sur la
+	# fiche, et c'est `ReglesTactiques` qui traduit.
+	var classe := ReglesTactiques.classe(combattant)
+	var race := ReglesTactiques.race(combattant)
 	plateau.retirer(combattant)
-	if not plateau.poser(combattant, ou, camp, taille):
+	if not plateau.poser(combattant, ou, camp, taille, classe, race):
 		# Un corps qui ne tient pas là où on le croyait : on le remet d'où il vient plutôt que de le perdre.
-		plateau.poser(combattant, avant, camp, taille)
+		plateau.poser(combattant, avant, camp, taille, classe, race)
 		return
 	_deplacer_l_image(combattant)
+	# ⭐⭐⭐⭐⭐ ET LE SOL L'ACCUEILLE (23 déc. 2026) : la case d'arrivée pose son effet STATIQUE — après avoir
+	# REPRIS celui de la case d'où l'on vient —, puis son ÉVÉNEMENT se déclenche s'il n'a jamais eu lieu.
+	_rafraichir_le_sol(combattant)
+	_declencher_l_evenement_du_sol(combattant)
 
 
 ## ⭐⭐⭐ LES RÈGLES D'ABORD, L'IMAGE ENSUITE : le plateau est déjà à jour quand le premier pas part — deux
@@ -5684,13 +5943,20 @@ func _dessiner_la_carte() -> void:
 	var cote := GameConstants.PIXELS_PAR_CASE
 	var limite := Vector2(plateau.largeur, plateau.hauteur) * cote
 
-	# Les cases difficiles, puis les murs : les deux se lisent sous les créatures.
-	for case_couteuse in plateau.couts:
-		if plateau.cout_de(case_couteuse) > PlateauTactique.COUT_PAR_DEFAUT:
-			carte.draw_rect(
-				Rect2(Vector2(case_couteuse) * cote, Vector2(cote, cote)),
-				Color(0.45, 0.3, 0.15, 0.45)
-			)
+	# ⭐⭐⭐⭐⭐ LES CASES DE TERRAIN, PEINTES PAR LEUR PROPRE TYPE (23 déc. 2026) : une case qui porte un type de
+	# terrain se dessine de SA couleur — celle que l'auteur a réglée sur la fiche —, et une case qui coûte cher
+	# SANS type garde le brun d'hier, devenu une constante du projet (`COULEUR_DU_TERRAIN_DIFFICILE`).
+	#
+	# ⚠️⚠️ ON NE PARCOURT PLUS `plateau.couts`, ET C'EST LE CŒUR DU CHANGEMENT : une case peinte par son TYPE n'y
+	# est pas — le marais serait donc resté INVISIBLE pendant que le joueur y paie son déplacement. C'est le
+	# plateau qui dit quelles cases montrer (`cases_de_terrain`, qui lit les deux dictionnaires), et l'écran ne
+	# connaît plus qu'une liste. Les murs, eux, se lisent toujours sous les créatures, juste après.
+	for case_du_terrain in plateau.cases_de_terrain():
+		var type_du_sol := plateau.terrain_de(case_du_terrain)
+		var teinte: Color = (
+			type_du_sol.couleur if type_du_sol != null else GameConstants.COULEUR_DU_TERRAIN_DIFFICILE
+		)
+		carte.draw_rect(Rect2(Vector2(case_du_terrain) * cote, Vector2(cote, cote)), teinte)
 	# ⭐⭐⭐ ET LES MURS NE SE PEIGNENT PLUS QUAND LA CARTE LES MONTRE DÉJÀ (21 déc. 2026, retour de l'auteur avec sa
 	# capture : « les zones avec un calque physique apparaissent sombre sur la carte »).
 	#
@@ -6149,9 +6415,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		# seul pas lui en laissait 2, et le second plus aucune.
 		# ⭐⭐ ET C'EST LA MÊME DIVISION ENTIÈRE QUE LE CALCUL DE LA ZONE qui ramène en cases — sinon les deux
 		# redivergent, et l'invariant « parcourues + atteignables = disponibles » retombe.
-		var reste := maxi(
-			0, ReglesTactiques.points_de_mouvement(unite_active) * 2 - deplacement_depense
-		) / 2
+		# ⚠️⚠️ EN FLOTTANT DEPUIS LE 23 DÉC. 2026, ET L'ARRONDI EST CONSERVÉ : depuis qu'un terrain peut coûter
+		# une case et demie, `deplacement_depense` n'est plus toujours pair et une division entière écrirait un
+		# reste faux. ⭐ L'arrondi vers le bas, lui, était déjà là — la division entière le faisait sans le dire —
+		# et il compte : le budget est une affaire de CASES ENTIÈRES. La demi-case qu'on vient de payer, un chemin
+		# qui vaut 1,5 la retrouve à la tolérance du demi-pas, dans `_explorer` : les deux règles se répondent.
+		# ⚠️⚠️ LE TYPE EST ÉCRIT, ET PAS SEULEMENT INFÉRÉ : `floor()` est une fonction GÉNÉRIQUE de Godot — elle
+		# prend et rend un Variant —, donc un `:=` devant elle déclarerait un Variant, et ce projet refuse cet
+		# avertissement. C'est le seul endroit de ce fichier où la chose se présente.
+		var reste: float = floor(maxf(
+			0.0, ReglesTactiques.points_de_mouvement(unite_active) * 2.0 - deplacement_depense
+		) / 2.0)
 		positions_atteignables = plateau.cases_accessibles(
 			plateau.origine_de(unite_active), reste, [] as Array[Vector2i], unite_active
 		)

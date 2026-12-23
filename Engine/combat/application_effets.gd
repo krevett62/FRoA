@@ -583,6 +583,54 @@ static func _appliquer_un_effet(
 			if levees > 0:
 				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
 
+		GameConstants.Effect.OBJET:
+			# ⭐⭐⭐⭐⭐ UN OBJET SE DONNE (23 déc. 2026) — et c'est ici que se tient la SEULE règle de ce que
+			# « gagner un objet » veut dire, pour un trésor de case, un autel, un événement de route ou un sort.
+			# ⚠️ IL VA DANS LE SAC, JAMAIS ÉQUIPÉ (sa décision, mot pour mot : « l'objet va dans le sac (jamais
+			# équipé automatiquement) ») : ce qu'on en fait ensuite appartient au joueur.
+			# ⚠️⚠️ UNE COPIE, PAS LA RESSOURCE DU CATALOGUE : deux parties qui trouvent le même trésor doivent
+			# avoir deux objets, et c'est `creer_copie` qui le garantit (celui de la guilde du camp).
+			# ⚠️ ET QUAND IL N'Y A PAS LA PLACE, ON LE DIT : l'objet reste où il est, il ne s'évapore pas en
+			# silence. ⭐ L'ÉCRAN, lui, a pu demander AVANT (voir `CombatTactique._faire_de_la_place_pour`) : la
+			# règle répond, le choix appartient au joueur.
+			var objet_donne: FicheItem = effet.objet
+			if objet_donne == null:
+				logs.append("  %s ne trouve rien (%s)" % [_le_nom(membre, les_heros), nom_source])
+			elif not Charge.peut_recevoir(membre, objet_donne):
+				logs.append("  %s ne peut pas emporter %s : il n'a plus de place" % [
+					_le_nom(membre, les_heros), objet_donne.get_nom_affiche()])
+			else:
+				var copie: FicheItem = objet_donne.creer_copie()
+				membre.recevoir_item(copie)
+				logs.append("  %s trouve %s" % [_le_nom(membre, les_heros), copie.get_nom_affiche()])
+
+		GameConstants.Effect.OBJET_RETIRE:
+			# ⭐⭐⭐ LE PENDANT : UN OBJET S'EN VA (le « prendre » de la même demande). ⚠️ C'EST BIEN SON OBJET,
+			# pas une copie : celui du sac est retiré tel quel (voir FicheEntite.retirer_item).
+			# ⭐⭐ ET ON LE CHERCHE PAR IDENTITÉ **OU PAR IDENTIFIANT** : la fiche du catalogue et la copie qui dort
+			# dans un sac sont DEUX objets en mémoire — c'est la convention du projet pour comparer des ressources
+			# (voir EffetCapacite.type_capacite), et sans elle l'effet ne trouverait jamais rien.
+			# ⚠️ Un objet ÉQUIPÉ n'est pas dans le sac : on ne le prend pas. C'est voulu — ce qu'on tient à la
+			# main est plus dur à voler, et le journal le dit.
+			var objet_vise: FicheItem = effet.objet
+			if objet_vise == null:
+				logs.append("  %s n'a rien à perdre (%s)" % [_le_nom(membre, les_heros), nom_source])
+			else:
+				var dans_le_sac: FicheItem = null
+				for objet_du_sac in membre.inventaire:
+					var candidat: FicheItem = objet_du_sac
+					if candidat == null:
+						continue
+					if candidat == objet_vise or (
+							not objet_vise.id.is_empty() and candidat.id == objet_vise.id):
+						dans_le_sac = candidat
+						break
+				if dans_le_sac == null:
+					logs.append("  %s n'a pas %s dans son sac" % [
+						_le_nom(membre, les_heros), objet_vise.get_nom_affiche()])
+				elif membre.retirer_item(dans_le_sac):
+					logs.append("  %s perd %s" % [_le_nom(membre, les_heros), dans_le_sac.get_nom_affiche()])
+
 	# 3. ⭐⭐⭐ L'ÉTAT QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige) : c'est LÀ que
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
 	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
