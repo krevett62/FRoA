@@ -32,6 +32,11 @@ extends CanvasLayer
 ##   • et le TÉLÉPORT de l'équipe active.
 
 const CHEMIN_ATELIER := "res://Scenes/Debug/editeur_combattant.tscn"
+## ⭐⭐⭐⭐ L'ÉDITEUR DE DONNÉES (24 déc. 2026, demande de l'auteur : « une scène que je peux ouvrir par F6 ici ou le
+## fameux F10 en jeu (sur un bouton de la fenêtre peut-être) »). ⚠️⚠️ C'est un outil DU JEU (`Scenes/Editor/`), pas un
+## harnais : il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'a rien à faire dans un jeu exporté — et il
+## n'est justement proposé QUE quand `DEBUG_ENABLED` est vrai, comme tout ce menu.
+const CHEMIN_EDITEUR := "res://Scenes/Editor/editeur_de_donnees.tscn"
 const TOUCHE := KEY_F10
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320
@@ -47,6 +52,7 @@ var montrer_les_coordonnees: bool = false
 var _panneau: PanelContainer = null
 var _colonnes: VBoxContainer = null
 var _atelier_ouvert: EditeurCombattant = null
+var _editeur_ouvert: EditeurDeDonnees = null
 
 
 func _ready() -> void:
@@ -120,6 +126,13 @@ func _rafraichir() -> void:
 		+ "l'alchimie). C'est l'outil pour éprouver le crafting.")
 	for cle in GameConstants.RESSOURCES:
 		_placer_une_ressource(str(cle))
+
+	# ⭐⭐⭐⭐ L'ÉDITEUR DE DONNÉES — les RESSOURCES du jeu, pas un combattant. Il se pose donc AVANT le retour « aucune
+	# équipe » : on corrige un objet ou une boutique sans avoir à sortir une troupe.
+	_titre("DONNÉES DU JEU")
+	_texte("Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un "
+		+ "écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais.")
+	_bouton("Éditeur de données", _ouvrir_l_editeur)
 
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
@@ -325,6 +338,20 @@ func _ouvrir_l_atelier(perso: FicheEntite) -> void:
 	# ⭐ Au-dessus de tout, comme la fiche (z_index 100) : en combat, l'atelier doit être devant.
 	_atelier_ouvert.z_index = 100
 	_atelier_ouvert.ouvrir(perso, "Atelier — %s (debug)" % perso.nom)
+	_basculer(false)
+
+
+## ⭐⭐⭐⭐ OUVRIR L'ÉDITEUR DE DONNÉES PAR-DESSUS TOUT (24 déc. 2026). ⚠️ Il prend TOUT l'écran et arrête la souris
+## (le `Control` racine est en `MOUSE_FILTER_STOP` par défaut) : sans cela, un clic dans l'éditeur tomberait sur les
+## boutons du jeu posés derrière, et l'on réglerait une fiche à coups de « Entrer » involontaires.
+func _ouvrir_l_editeur() -> void:
+	if _editeur_ouvert != null:
+		_editeur_ouvert.queue_free()
+		_editeur_ouvert = null
+	_editeur_ouvert = (load(CHEMIN_EDITEUR) as PackedScene).instantiate() as EditeurDeDonnees
+	add_child(_editeur_ouvert)
+	_editeur_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_editeur_ouvert.z_index = 100
 	_basculer(false)
 
 
