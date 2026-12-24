@@ -75,9 +75,15 @@ func test_les_derivations_du_classeur() -> void:
 			"« %s » part bien d'une caractéristique du moteur" % cle
 		)
 
-	# Les noms affichés
-	_egal(GameConstants.get_nom_stat_derivee("mdf"), "Défense magique", "Le Mdf s'affiche en clair")
-	_egal(GameConstants.get_nom_stat_derivee("magie"), "Magie", "La Magie aussi")
+	# Les noms affichés. ⚠️ ILS SUIVENT LE SYSTÈME EN PLACE, comme tout ce fichier : en SRPG le Mdf s'écrit
+	# « Résistance », ailleurs « Défense magique ». On demande donc à la table du système ce qu'elle dit,
+	# au lieu d'écrire un libellé en dur — les mots appartiennent à l'auteur et changeront sans que ce
+	# fichier bronche. (C'est Tests/test_stats_derivees_par_systeme.gd qui vérifie le mécanisme des deux.)
+	var mots_du_moment: Dictionary = GameConstants.NOMS_STATS_DERIVEES_SRPG \
+			if GameState.systeme_de_regles == GameConstants.SystemeRegles.SRPG \
+			else GameConstants.NOMS_STATS_DERIVEES_D100
+	_egal(GameConstants.get_nom_stat_derivee("mdf"), mots_du_moment["mdf"], "Le Mdf s'affiche en clair")
+	_egal(GameConstants.get_nom_stat_derivee("magie"), mots_du_moment["magie"], "La Magie aussi")
 	_egal(GameConstants.get_nom_stat_derivee("inconnu"), "inconnu", "Un nom inconnu se rend tel quel")
 
 	# Sur une fiche : une dérivée vaut exactement la caractéristique dont elle part

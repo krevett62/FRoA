@@ -749,11 +749,17 @@ func _texte_onglet_caracteristiques() -> String:
 	# classe d'armure. C'est exactement la feuille SRPG demandée par l'auteur : « les 4 valeurs dérivées comme elles
 	# sont écrites déjà pour le d100 ».
 	if not est_le_d20():
-		lignes.append("Att : %d      Mag : %d" % [
-			p.get_stat_totale("attaque"), p.get_stat_totale("magie")
+		# ⚠️ LES QUATRE ABRÉGÉS SE LISENT DANS LE CATALOGUE (25 déc. 2026, demande de l'auteur : « les abrégés de stats
+		# secondaires du d100 et du srpg, j'aimerais les modifier ») : ils étaient écrits ICI, en dur, et les mêmes
+		# pour les deux systèmes — les changer demandait de toucher à l'affichage, et jamais pour un seul des deux.
+		# Ils vivent maintenant dans GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG.
+		lignes.append("%s : %d      %s : %d" % [
+			GameConstants.get_abrege_stat_derivee("attaque"), p.get_stat_totale("attaque"),
+			GameConstants.get_abrege_stat_derivee("magie"), p.get_stat_totale("magie")
 		])
-		lignes.append("Déf : %d      Mdf : %d" % [
-			p.get_stat_totale("defense"), p.get_stat_totale("mdf")
+		lignes.append("%s : %d      %s : %d" % [
+			GameConstants.get_abrege_stat_derivee("defense"), p.get_stat_totale("defense"),
+			GameConstants.get_abrege_stat_derivee("mdf"), p.get_stat_totale("mdf")
 		])
 	else:
 		lignes.append("CA : %d" % p.get_stat_totale("classe_armure"))
@@ -826,14 +832,21 @@ func _texte_onglet_caracteristiques() -> String:
 	# ⚠️ ELLES REMPLACENT LA RM ET LA DIS (voir plus bas) : ce système ne juge pas la magie sur un pourcentage de
 	# résistance, mais sur la Résistance elle-même — les six disent donc tout ce qu'on peut dire d'un coup.
 	if est_le_srpg():
-		lignes.append("PRE : %d   ESQ : %d" % [
-			ReglesStrategiques.precision(p), ReglesStrategiques.esquive(p)
+		# ⚠️ LES SIX SIGLES SE LISENT DANS LE CATALOGUE (25 déc. 2026, demande de l'auteur : « les 6 valeurs (PRE,
+		# CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ») : ils étaient écrits
+		# ICI, en dur, et l'essai les recopiait. Ils vivent maintenant dans
+		# GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG — les VALEURS, elles, se calculent toujours dans les règles.
+		lignes.append("%s : %d   %s : %d" % [
+			GameConstants.get_sigle_valeur_de_combat("precision"), ReglesStrategiques.precision(p),
+			GameConstants.get_sigle_valeur_de_combat("esquive"), ReglesStrategiques.esquive(p)
 		])
-		lignes.append("CRT : %d   EVI : %d" % [
-			ReglesStrategiques.critique(p), ReglesStrategiques.evitement(p)
+		lignes.append("%s : %d   %s : %d" % [
+			GameConstants.get_sigle_valeur_de_combat("critique"), ReglesStrategiques.critique(p),
+			GameConstants.get_sigle_valeur_de_combat("evitement"), ReglesStrategiques.evitement(p)
 		])
-		lignes.append("PWR : %d   RFL : %d" % [
-			ReglesStrategiques.puissance_magique(p), ReglesStrategiques.reflet_magique(p)
+		lignes.append("%s : %d   %s : %d" % [
+			GameConstants.get_sigle_valeur_de_combat("puissance_magique"), ReglesStrategiques.puissance_magique(p),
+			GameConstants.get_sigle_valeur_de_combat("reflet_magique"), ReglesStrategiques.reflet_magique(p)
 		])
 	# ⚠️⚠️ MASQUÉE EN SRPG (demande de l'auteur, 21 déc. 2026 : « RM et DIS tu peux les masquer ») : ce système
 	# ne résiste pas à la magie par un pourcentage, il l'esquive par sa Résistance (voir RFL, et les six valeurs

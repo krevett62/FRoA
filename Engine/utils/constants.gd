@@ -3744,9 +3744,9 @@ const STATS_SYSTEME_D20: Array[String] = [
 ]
 
 ## Les six du d100 (le moteur d'origine). La Sagesse y devient le MENTAL (il donne la défense
-## magique) et la Chance y devient l'AGILITÉ, qui sert à toucher, à esquiver et aux
-## compétences — le d100 n'a pas de classe d'armure. FOR/CON/INT/MEN nourrissent les quatre
-## statistiques dérivées (attaque, défense, attaque magique, défense magique).
+## magique) et la Chance y devient l'AGILITÉ, qui sert à esquiver et aux
+## compétences — le d100 n'a pas de classe d'armure, la DEXTERITE sert à toucher sur les attaques de base.
+## FOR/CON/INT/MEN nourrissent les quatre statistiques dérivées (attaque, défense, attaque magique, défense magique).
 const STATS_SYSTEME_D100: Array[String] = [
 	"force", "constitution", "agilite", "dexterite", "intelligence", "mental"
 ]
@@ -3828,16 +3828,102 @@ const STATS_DERIVEES_D100: Dictionary = {
 	"mdf": "mental"            ## Mdf : encaisser le magique
 }
 
-const NOMS_STATS_DERIVEES: Dictionary = {
+## ⭐⭐⭐ LES MÊMES QUATRE DÉRIVÉES, DITES PAR CHAQUE SYSTÈME (demande de l'auteur, 25 déc. 2026 : « tu peux les
+## séparer pour le d100 et le SRPG ? »). Elles DIFFÈRENT, et c'est tout l'intérêt : les deux systèmes nomment la
+## même dérivée autrement, exactement comme les caractéristiques (voir NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME).
+##
+##   • LE d100 (et le d20, qui n'a pas de dérivées à lui — les quatre sont celles du d100, voir plus haut) ;
+##   • LE SRPG : « Résistance » plutôt que « Défense magique », et « Defense » pour ce qui vient de la
+##     Constitution. Ce sont les mots que l'auteur a écrits le 21 déc. 2026 : « dans le jeu SRPG, les mêmes
+##     caractéristiques se lisent avec les mots de son jeu — Skill, Speed, Defense, Magie, Résistance ».
+##
+## ⚠️⚠️ C'EST DE L'AFFICHAGE PUR : les CLÉS du code ne changent pas — « mdf » reste `mdf` dans les fiches, les
+## formules et les sauvegardes. Seule la LECTURE change.
+const NOMS_STATS_DERIVEES_D100: Dictionary = {
 	"attaque": "Attaque",
 	"magie": "Magie",
 	"defense": "Défense",
 	"mdf": "Défense magique"
 }
 
-## Nom affiché d'une statistique dérivée ("Défense magique"), ou la clé elle-même.
+const NOMS_STATS_DERIVEES_SRPG: Dictionary = {
+	"attaque": "Attaque",
+	"magie": "Puissance",
+	"defense": "Protection",
+	"mdf": "Rempart"
+}
+
+## Nom affiché d'une statistique dérivée DANS LE SYSTÈME DE LA PARTIE (« Résistance » en SRPG, « Défense
+## magique » en d100), ou la clé elle-même quand on ne la connaît pas.
+##
+## ⚠️ L'APPELANT NE PASSE RIEN, comme pour `get_nom_defense` : c'est la partie qui décide, et un écran ne peut
+## donc pas l'oublier. (Un jour, un écran qui montrerait un AUTRE système aura besoin du système en paramètre,
+## comme `get_nom_de_caracteristique` — on le lui ajoutera ce jour-là.)
+##
+## ⚠️ UN `match` EXPLICITE, et pas un ternaire « d100 sinon d20 » : à trois systèmes, un système ajouté demain se
+## glisserait dans la branche du d20 sans que personne ne le voie (la leçon de `get_stats_du_systeme`).
 static func get_nom_stat_derivee(cle: String) -> String:
-	return NOMS_STATS_DERIVEES.get(cle, cle)
+	match GameState.systeme_de_regles:
+		SystemeRegles.SRPG:
+			return NOMS_STATS_DERIVEES_SRPG.get(cle, cle)
+		_:
+			## Le d100 a ses mots ; le d20 n'a aucune statistique dérivée à lui, il garde donc les mêmes
+			## libellés qu'avant — et tout système qui ne se prononce pas retombe ici, jamais ailleurs.
+			return NOMS_STATS_DERIVEES_D100.get(cle, cle)
+
+## ⭐⭐⭐ LES ABRÉGÉS DE CES MÊMES QUATRE DÉRIVÉES (demande de l'auteur, 25 déc. 2026 : « les abrégés de stats
+## secondaires du d100 et du SRPG, j'aimerais les modifier »). Ils vivaient EN DUR dans la feuille de personnage
+## (`Scenes/Hub/popup_fiche_perso.gd`), et les MÊMES pour les deux systèmes : on ne pouvait donc les changer qu'en
+## touchant l'affichage, et jamais pour un seul des deux. Les voici, à côté des noms, chacun dans sa colonne.
+##
+## ⚠️ POUR L'INSTANT LES DEUX TABLES DISENT LA MÊME CHOSE : c'est un RANGEMENT, pas un choix de vocabulaire — rien
+## n'a bougé à l'écran. Changer une ligne d'ici suffit désormais, et c'est ici que ça se fait.
+const ABREVIATIONS_STATS_DERIVEES_D100: Dictionary = {
+	"attaque": "Att",
+	"magie": "Mag",
+	"defense": "Déf",
+	"mdf": "Mdf"
+}
+
+const ABREVIATIONS_STATS_DERIVEES_SRPG: Dictionary = {
+	"attaque": "ATT",
+	"magie": "PUI",
+	"defense": "PRT",
+	"mdf": "RMP"
+}
+
+## L'abrégé d'une statistique dérivée DANS LE SYSTÈME DE LA PARTIE, ou la clé elle-même si on ne la connaît pas.
+## Même lecture que `get_nom_stat_derivee` : c'est la partie qui décide, l'appelant ne passe donc rien.
+static func get_abrege_stat_derivee(cle: String) -> String:
+	match GameState.systeme_de_regles:
+		SystemeRegles.SRPG:
+			return ABREVIATIONS_STATS_DERIVEES_SRPG.get(cle, cle)
+		_:
+			return ABREVIATIONS_STATS_DERIVEES_D100.get(cle, cle)
+
+## ⭐⭐⭐ LES SIGLES DES SIX VALEURS DE COMBAT DU SRPG (demande de l'auteur, 25 déc. 2026 : « peux-tu me passer les
+## 6 valeurs (PRE, CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ? »).
+##
+## Ces six-là sont les DEUX MOITIÉS des formules de toucher de ce système : PRE et ESQ pour l'arme, PWR et RFL pour
+## un pouvoir, CRT et EVI pour le critique (voir `ReglesStrategiques`, qui les calcule — la fiche ne fait que les
+## écrire). Elles n'existent QUE dans ce jeu : le d100 et le d20 n'en ont aucune, il n'y a donc pas de table « par
+## système » ici, une seule suffit, et elle n'a pas à connaître la partie en cours.
+##
+## ⚠️⚠️ C'EST DE L'AFFICHAGE PUR : les CLÉS sont les noms des RÈGLES (les fonctions de `ReglesStrategiques`), elles
+## ne changent jamais — seul le SIGLE écrit à l'écran se change ici. La fiche lit cette table, les essais aussi
+## (`Tests/test_fiche_srpg.gd`), donc un sigle modifié suit partout.
+const SIGLES_VALEURS_DE_COMBAT_SRPG: Dictionary = {
+	"precision": "PRE",
+	"esquive": "ESQ",
+	"critique": "CRT",
+	"evitement": "EVI",
+	"puissance_magique": "FOC",
+	"reflet_magique": "EGD"
+}
+
+## Le sigle affiché d'une valeur de combat du SRPG, ou la clé elle-même si on ne la connaît pas.
+static func get_sigle_valeur_de_combat(cle: String) -> String:
+	return SIGLES_VALEURS_DE_COMBAT_SRPG.get(cle, cle)
 
 ## La caractéristique d'où part une dérivée ("force" pour « attaque »). Vide si inconnue.
 static func get_source_stat_derivee(cle: String) -> String:

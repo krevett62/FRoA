@@ -9,7 +9,10 @@ extends Node
 ## SPD, MAG, RES.
 ##
 ## ⚠️⚠️ AUCUNE DONNÉE N'EST RECOPIÉE ICI : la limite du sac se lit dans GameConstants.INVENTAIRE_MAX_SRPG,
-## les sigles dans GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME, les caractéristiques dans
+## les sigles dans GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME, ceux des quatre dérivées dans
+## GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG et ceux des six valeurs de combat dans
+## GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG (25 déc. 2026 : ces deux-là sont nées pour que l'auteur puisse
+## changer ses sigles sans toucher ni l'affichage ni ce fichier), les caractéristiques dans
 ## get_stats_du_systeme. Ce fichier vérifie le MÉCANISME — le SRPG prend la branche du d100, sauf là où
 ## l'auteur a dit non — jamais les valeurs : elles sont amenées à changer.
 ##
@@ -209,8 +212,21 @@ func test_la_feuille_srpg() -> void:
 	# ⚠️…ET LA RM, LA DIS ET LES SIX VALEURS DU SRPG N'Y SONT PAS : le d100 ne les a pas plus que l'inverse.
 	_verifier(texte_d100.contains("RM :"), "En d100, la RM est là (témoin)")
 	_verifier(texte_d100.contains("DIS :"), "En d100, la DIS est là (témoin)")
-	_verifier(not texte_d100.contains("PRE :"), "En d100, pas de PRE")
-	_verifier(not texte_d100.contains("LCK :"), "En d100, pas de LCK (il n'a pas de Chance)")
+	# ⚠️⚠️ LES SIGLES SE LISENT DANS LE CATALOGUE, ils ne se recopient pas ici : c'est le MÉCANISME qu'on garde,
+	# jamais les mots (l'en-tête de ce fichier le dit depuis sa première ligne). Changer un sigle dans
+	# GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG suit donc ici, et inversement pour les caractéristiques.
+	_verifier(
+		not texte_d100.contains(
+			"%s :" % GameConstants.get_sigle_valeur_de_combat("precision")
+		),
+		"En d100, pas de PRE"
+	)
+	_verifier(
+		not texte_d100.contains(
+			"%s :" % GameConstants.get_abrege_stat("chance", GameConstants.SystemeRegles.SRPG)
+		),
+		"En d100, pas de LCK (il n'a pas de Chance)"
+	)
 	_lacher(en_d100)
 
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
@@ -221,8 +237,17 @@ func test_la_feuille_srpg() -> void:
 	_verifier(not texte.contains("Attaques :"), "Le nombre d'attaques a disparu")
 	# ⚠️ LA DISPARITION NE DOIT PAS EMPORTER CE QUI TOUCHE : « Att : 9 » — les quatre valeurs dérivées —
 	# reste là, comme en d100, puisque l'auteur demande les deux dans la même phrase.
-	_verifier(texte.contains("Att :"), "Mais les quatre valeurs dérivées restent (Att…)")
-	_verifier(texte.contains("Mdf :"), "…jusqu'à Mdf")
+	# ⚠️⚠️ ET LEURS SIGLES SE LISENT DANS LE CATALOGUE, comme les six valeurs plus bas : le SRPG a les SIENS
+	# (l'auteur les a changés — ATT, PUI, PRT, RMP, voir ABREVIATIONS_STATS_DERIVEES_SRPG), et c'est la table qui
+	# les dit, jamais ce fichier.
+	_verifier(
+		texte.contains("%s :" % GameConstants.get_abrege_stat_derivee("attaque")),
+		"Mais les quatre valeurs dérivées restent (Att…)"
+	)
+	_verifier(
+		texte.contains("%s :" % GameConstants.get_abrege_stat_derivee("mdf")),
+		"…jusqu'à Mdf"
+	)
 
 	# 2. « renommer charge en "inventaire" et mettre une valeur maxi d'inventaire à 6 »
 	_verifier(not texte.contains("Charge :"), "Plus de charge en SRPG")
@@ -249,10 +274,17 @@ func test_la_feuille_srpg() -> void:
 		_verifier(texte.contains("%s :" % entree[0]), "La ligne « %s » est là" % entree[0])
 	# ⚠️ LA CHANCE EST LÀ, SOUS « LCK » (sa liste : FOR, DEF, SKL, SPD, MAG, RES, LCK) — et c'est le SYSTÈME qui
 	# donne la liste et les sigles (voir GameConstants.STATS_SYSTEME_SRPG), pas cet écran.
-	_verifier(texte.contains("LCK :"), "La Chance est là, sous LCK")
+	# ⚠️ ET SOUS SON SIGLE, qui se lit dans la table du système (ABREVIATIONS_STATS_PAR_SYSTEME), jamais recopié.
+	_verifier(
+		texte.contains("%s :" % GameConstants.get_abrege_stat("chance", GameConstants.SystemeRegles.SRPG)),
+		"La Chance est là, sous son sigle SRPG"
+	)
 
 	# 6. Les six valeurs de combat, juste sous les caractéristiques (elles remplacent la RM et la DIS).
-	for sigle in ["PRE :", "ESQ :", "CRT :", "EVI :", "PWR :", "RFL :"]:
+	# ⚠️⚠️ LEURS SIGLES SE LISENT DANS LE CATALOGUE, jamais recopiés ici : c'est le mécanisme qu'on garde, et
+	# changer un sigle dans GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG doit suivre ici sans que ce fichier bouge.
+	for cle in GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG:
+		var sigle: String = "%s :" % GameConstants.get_sigle_valeur_de_combat(cle)
 		_verifier(texte.contains(sigle), "La ligne « %s » est là" % sigle)
 
 	# 7. ⚠️ LA RM, LA RM ÉTATS ET LA DIS SONT MASQUÉES (demande de l'auteur) : ce système juge la magie sur la
