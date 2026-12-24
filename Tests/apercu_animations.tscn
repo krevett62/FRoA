@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://Scenes/Debug/apercu_animations.gd" id="1_apercu"]
+[ext_resource type="Script" path="res://Tests/apercu_animations.gd" id="1_apercu"]
 
 [node name="ApercuAnimations" type="Control"]
 layout_mode = 3

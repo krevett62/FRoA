@@ -15,6 +15,16 @@ extends Control
 ##
 ## ⚠️ C'EST LUI QUI DONNE LA PREUVE QU'UNE SÉRIE SE CHARGE : une image absente, un clip vide ou un chemin
 ## mort se voient ici tout de suite (la cellule reste vide, et l'écran écrit la raison).
+##
+## ⭐⭐⭐⭐⭐ IL A DÉMÉNAGÉ DE `Scenes/Debug/` VERS `Tests/` LE 24 DÉC. 2026, et c'est sa juste place (question de
+## l'auteur : « à quoi sert la vue apercu_animations.tscn ? C'est plutôt quelque chose qui devrait faire partie du
+## dossier Test que du dossier Scenes du jeu. Les menus debug et éditeurs oui ça fait partie du jeu mais l'aperçu des
+## animations ?? »). ⚠️⚠️ LE CRITÈRE EST « QUI L'OUVRE », ET IL EST VÉRIFIABLE : aucun écran du jeu ne le connaît (ni le
+## menu F10, ni l'arène, ni une constante de `GameConstants`) — le seul fichier qui le citait est
+## `Tests/vue_carte_du_chevalier.gd`, un harnais. Les trois autres habitants de `Scenes/Debug/` sont des outils DU JEU,
+## eux : `menu_debug.gd` (l'autoload F10), `editeur_combattant.tscn` (ouvert par ce menu ET par l'arène) et
+## `combat_debug.tscn` (`GameConstants.DEBUG_COMBAT`). ⚠️ Le même critère vaut pour tout écran nouveau : ce qu'un joueur
+## peut atteindre vit dans `Scenes/`, ce qui n'existe que pour éprouver vit dans `Tests/`.
 
 ## La série à examiner. Les classes suivantes n'auront qu'à écrire la leur ici.
 ## ⚠️⚠️ C'EST LA SÉRIE DE COMBAT QUE LE DUEL JOUE (22 déc. 2026), et pas la tactique : c'est elle qui porte les gestes
