@@ -893,39 +893,48 @@ func test_la_gestion_d_equipe_partout() -> void:
 	remove_child(taverne)
 	taverne.free()
 
-	# 4. LE BOUTON EST BIEN SUR LA VUE DONJON, à côté du camp — et l'écran est là, caché en attendant.
+	# 4. LE DONJON AUSSI N'A PLUS QU'UN MENU (24 déc. 2026). L'auteur, devant le bouton du donjon :
+	# « Dans le donjon pareil, "camp" et "gérer l'équipe" peuvent former un seul bouton (c'est vrai que je
+	# n'avais pas pensé à celui là). Tout ce qui est en rapport avec l'ancien bouton "Gestion d'équipe" et qui
+	# ne sert plus peut être supprimé ». ⚠️ L'écran de gestion d'équipe du donjon ET son bouton ont donc
+	# disparu : c'est LE CAMP qui porte le geste, sur chaque ligne de son ordre — le même menu, mot pour mot,
+	# que la taverne et la route.
 	var vue_donjon := (load(GameConstants.DUNGEON_SCENE) as PackedScene).instantiate()
 	add_child(vue_donjon)
-	var bouton: Button = vue_donjon.find_child("BtnGererEquipe", true, false)
-	_verifier(bouton != null, "Le donjon a son bouton de gestion d'équipe")
-	if bouton != null:
-		_egal(bouton.text, GestionEquipe.TEXTE_BOUTON, "…au libellé partagé par les trois écrans")
+	_verifier(
+		vue_donjon.find_child("BtnGererEquipe", true, false) == null,
+		"Le donjon n'a plus de bouton « Gérer l'équipe… » : c'est le camp qui porte le geste"
+	)
+	_verifier(vue_donjon.get("gestion_equipe") == null, "…et plus d'écran de gestion d'équipe à ouvrir")
+	var camp_donjon: MenuCamp = vue_donjon.find_child("MenuCamp", true, false)
+	_verifier(camp_donjon != null, "Le donjon a son camp")
+	var menu_du_donjon: PopupMenu = null
+	var bouton_gerer_donjon: Button = null
+	var ligne_nom: Button = null
+	if camp_donjon != null:
+		# ⚠️ IL FAUT L'OUVRIR POUR QU'IL BÂTISSE SES LIGNES : elles n'existent qu'avec une équipe à ordonner,
+		# et c'est `ouvrir` qui rafraîchit l'écran (la même porte que la carte utilise).
+		camp_donjon.ouvrir("Essai de la fusion des deux menus.")
+		var liste_ordre_donjon: VBoxContainer = camp_donjon.find_child("ListeOrdre", true, false)
 		_verifier(
-			bouton.get_index() == vue_donjon.find_child("BtnCamp", true, false).get_index() + 1,
-			"…posé juste après le camp, dans la colonne des boutons"
+			liste_ordre_donjon != null and liste_ordre_donjon.get_child_count() > 1,
+			"Le camp du donjon a bâti son ordre (son en-tête et ses membres)"
 		)
-		bouton.pressed.emit()
-	var gestion: GestionEquipe = vue_donjon.get("gestion_equipe")
-	_verifier(gestion != null, "Le donjon a instancié l'écran de gestion")
-	if gestion != null:
-		_verifier(gestion.visible, "Le bouton l'ouvre")
-		_egal(gestion.equipe, GameState.equipe_active, "…sur l'équipe que l'on joue")
-		var liste: VBoxContainer = gestion.find_child("ListeMembresGestion", true, false)
-		_verifier(
-			liste != null and liste.get_child_count() == GameState.equipe_active.membres.size(),
-			"…et il énumère ses membres"
-		)
-		# ⭐⭐⭐ ET LE NOM D'UN MEMBRE OUVRE SA FICHE (demande de l'auteur : « Est-il possible d'afficher la
-		# fiche de personnage en cliquant sur le nom de celui-ci dans la page de gestion d'équipe? »). On
-		# vérifie le BRANCHEMENT RÉEL : l'écran ne connaît aucune fiche, il DEMANDE, et c'est l'hôte qui
-		# ouvre la sienne (voir GestionEquipe.fiche_demandee).
+		if liste_ordre_donjon != null:
+			bouton_gerer_donjon = liste_ordre_donjon.find_child("Gerer_0", true, false)
+			ligne_nom = liste_ordre_donjon.find_child("Membre_0", true, false)
+		_verifier(bouton_gerer_donjon != null, "…et chaque ligne porte « Gérer… »")
+		if bouton_gerer_donjon != null:
+			_egal(bouton_gerer_donjon.text, "Gérer…", "…au libellé des autres écrans")
+			menu_du_donjon = camp_donjon.find_child("MenuGestion", true, false)
+			_verifier(menu_du_donjon != null, "Le camp du donjon a le menu des gestes")
+			bouton_gerer_donjon.pressed.emit()
+		# ⭐⭐⭐ ET LE NOM D'UN MEMBRE OUVRE SA FICHE — le geste que l'ancien écran rendait (demande de
+		# l'auteur : « Est-il possible d'afficher la fiche de personnage en cliquant sur le nom de celui-ci
+		# dans la page de gestion d'équipe? ») : c'est le CAMP qui le rend désormais, par le même signal
+		# `fiche_demandee`, et c'est le donjon qui ouvre SA fiche (voir dungeon.gd::_on_fiche_demandee).
 		var fiche_donjon: Control = vue_donjon.find_child("PopupFichePerso", true, false)
 		_verifier(fiche_donjon != null, "Le donjon a sa fiche de personnage")
-		# ⚠️ LE NŒUD S'APPELLE « Membre_0 », PAS « NomMembre1 » : la ligne de la gestion d'équipe est
-		# devenue le TABLEAU PARTAGÉ (TableauPersonnages, le même qu'à l'auberge, la taverne et le temple),
-		# où la première colonne — le bouton du nom — porte le nom de son rang. Le geste, lui, n'a pas
-		# bougé : premier enfant de la ligne, cliquable, et il ouvre la fiche.
-		var ligne_nom: Button = gestion.find_child("Membre_0", true, false)
 		_verifier(ligne_nom != null, "Le nom du premier membre est cliquable")
 		if ligne_nom != null:
 			_verifier(
@@ -935,11 +944,22 @@ func test_la_gestion_d_equipe_partout() -> void:
 			ligne_nom.pressed.emit()
 			_verifier(
 				fiche_donjon != null and fiche_donjon.visible,
-				"…et cliquer dessus ouvre la fiche du donjon (l'hôte, pas l'écran de gestion)"
+				"…et cliquer dessus ouvre la fiche du donjon (l'hôte, pas un écran de gestion)"
 			)
 			if fiche_donjon != null:
 				fiche_donjon.hide()
-		gestion.fermer()
+		camp_donjon.fermer()
+	# ET CE MENU EST CELUI DE `GestionEquipe`, MOT POUR MOT : c'est le geste partagé qui décide de son contenu.
+	if menu_du_donjon != null and GameState.equipe_active != null:
+		var attendu_donjon := PopupMenu.new()
+		add_child(attendu_donjon)
+		GestionEquipe.remplir_menu(attendu_donjon, GameState.equipe_active, GameState.equipe_active.membres[0])
+		_egal(
+			_textes_du_menu(menu_du_donjon), _textes_du_menu(attendu_donjon),
+			"Le menu du camp du donjon est celui de GestionEquipe, mot pour mot"
+		)
+		remove_child(attendu_donjon)
+		attendu_donjon.free()
 	remove_child(vue_donjon)
 	vue_donjon.free()
 
@@ -947,8 +967,8 @@ func test_la_gestion_d_equipe_partout() -> void:
 	# « le menu camp et gestion d'équipe peuvent être combinés dans le même menu (Camp) — le menu gestion
 	# d'équipe n'apporte que le bouton Gérer qui pourrait être transféré sur le menu camp (en élargissant un peu
 	# la fenêtre) ». Ce n'est donc plus l'écran de gestion qui se pose à côté du camp : c'est LE CAMP qui porte
-	# le geste, sur chaque ligne de son ordre. ⚠️ Le DONJON, lui, garde son bouton — vérifié juste au-dessus :
-	# l'auteur n'a parlé que de la route.
+	# le geste, sur chaque ligne de son ordre. ⚠️ LE DONJON AUSSI, depuis la même demande du 24 déc. 2026
+	# (« Dans le donjon pareil ») — c'est vérifié juste au-dessus.
 	var carte := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
 	add_child(carte)
 	_verifier(

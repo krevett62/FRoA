@@ -137,7 +137,8 @@ extends Resource
 ## ⚠️⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE : l'annotation ne sait pas
 ## lire une constante, c'est donc écrit deux fois, et `Tests/test_palettes.gd` échoue si les deux dérivent.
 @export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
-	"Magenta", "Brun") var palette: int = 0
+	"Magenta", "Brun", "Vert pomme", "Vert tendre", "Menthe", "Bleu ciel", "Indigo", "Pourpre",
+	"Rose") var palette: int = 0
 
 
 ## ⭐⭐⭐⭐ LA SÉRIE DE CET ÉCRAN, POUR L'ARME QUE CETTE CRÉATURE TIENT EN MAIN DROITE (22 déc. 2026).

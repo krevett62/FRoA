@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://kfj65br7lhvt" path="res://Engine/tactique/equipe_de_niveau.gd" id="3_equipe"]
 [ext_resource type="Script" uid="uid://bekd0yqiqsrxd" path="res://Engine/tactique/zone_de_deploiement.gd" id="4_zone"]
 [ext_resource type="Script" uid="uid://dkipmen16e75a" path="res://Engine/tactique/unite_strategique.gd" id="5_unite"]
+[ext_resource type="PackedScene" uid="uid://dnpbjexsnw8f8" path="res://Scenes/Units/Enemy/knight.tscn" id="6_v6qr4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0yu03"]
 texture = ExtResource("1_o6brv")
@@ -1260,6 +1261,10 @@ script = ExtResource("5_unite")
 position = Vector2(46, 51)
 script = ExtResource("5_unite")
 
+[node name="Unite4" type="Node2D" parent="Equipe" unique_id=896015490]
+position = Vector2(61, 51)
+script = ExtResource("5_unite")
+
 [node name="Ennemis" type="Node2D" parent="." unique_id=1218686494]
 position = Vector2(33, 40)
 
@@ -1280,4 +1285,8 @@ palette = 1
 
 [node name="Warrior3" parent="Ennemis" unique_id=2116427807 instance=ExtResource("2_guerrier")]
 position = Vector2(172, 62)
+palette = 1
+
+[node name="Knight" parent="Ennemis" unique_id=1756658845 instance=ExtResource("6_v6qr4")]
+position = Vector2(134, 24)
 palette = 1

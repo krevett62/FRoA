@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dnpbjexsnw8f8"]
+
+[ext_resource type="Script" uid="uid://dkipmen16e75a" path="res://Engine/tactique/unite_strategique.gd" id="1_unite"]
+[ext_resource type="Resource" uid="uid://wvgo606m02nw" path="res://Resources/Monsters/SRPG_FE/Knight.tres" id="2_vp0w4"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Knight/Knight_tactique.tres" id="3_vp0w4"]
+
+[node name="Knight" type="Node2D" unique_id=1756658845]
+script = ExtResource("1_unite")
+modele = ExtResource("2_vp0w4")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1555251]
+position = Vector2(0, -2)
+sprite_frames = ExtResource("3_vp0w4")
+animation = &"idle"
+autoplay = "idle"

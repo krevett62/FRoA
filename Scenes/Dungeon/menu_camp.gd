@@ -661,8 +661,7 @@ func _rafraichir_ordre() -> void:
 		liste_ordre.add_child(ligne)
 
 
-## Un des deux boutons d'ordre de ce camp. ⚠️⚠️ C'EST LE MÊME DESSIN QUE `GestionEquipe._bouton_d_ordre`,
-## À DESSEIN : 34 pixels de large, désactivé aux extrémités plutôt qu'absent (la ligne garde sa forme), et
+## Un des deux boutons d'ordre de ce camp. ⚠️⚠️ C'EST LE MÊME DESSIN QUE LES FLÈCHES DE LA TAVERNE, À DESSEIN : 34 pixels de large, désactivé aux extrémités plutôt qu'absent (la ligne garde sa forme), et
 ## une info-bulle qui dit POURQUOI il n'y a rien à faire de ce côté-là. Le dessin ne se partage pas — mais
 ## les gestes, si : ici c'est `_on_deplacer`, le déplacement du camp.
 func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, possible: bool) -> Button:

@@ -151,6 +151,47 @@ func test_la_palette_d_un_placement_ne_touche_pas_son_modele() -> void:
 	_fin("Une entrée en scène colorée")
 
 
+## ⭐⭐⭐⭐⭐ LA PALETTE S'ÉTALE SUR TOUT LE CERCLE DES TEINTES (24 déc. 2026, en ajoutant sept teintes à la demande de
+## l'auteur : « tu pourrais m'introduire de nouvelles nuances pour la palette de couleur des unités ? »).
+##
+## ⚠️⚠️ CE QUI COMPTE N'EST PAS LE NOMBRE DE VARIANTES, C'EST OÙ ELLES SE TROUVENT : le shader ne retient que la TEINTE de
+## la couleur voulue, donc dix variantes serrées dans le bleu n'offrent pas dix choix — elles en offrent deux ou trois, et
+## les autres sont des doublons. L'essai regarde donc la RÉPARTITION, pas la liste.
+##
+## ⭐⭐⭐ ET LA BORNE N'EST PAS INVENTÉE ICI : chaque QUART du cercle doit porter au moins une variante. C'est la règle qui
+## tient pour n'importe quelle palette que l'auteur voudra : elle peut ajouter, retirer, renommer ce qu'elle veut, tant
+## qu'un quart entier ne reste pas sans couleur. ⚠️ Avant l'ajout du 24 déc. 2026, le désert entre l'olive (0,17) et le
+## vert (0,36) faisait 0,19 de large — plus large que la famille de tissu que le shader sait reconnaître (0,12).
+##
+## ⚠️⚠️ ET DEUX VARIANTES DE MÊME TEINTE SONT UN DOUBLON, PAS UNE VARIANTE (le shader leur donne le même tissu). L'essai
+## le DIT sans échouer : la palette est une donnée que l'auteur règle, et retirer son brun n'est pas à l'essai d'en
+## décider. Mesuré le 24 déc. 2026 : l'orange et le brun sont tous deux à 0,075.
+func test_la_palette_s_etale_sur_le_cercle_des_teintes() -> void:
+	_debut("Chaque quart du cercle des teintes porte au moins une variante")
+	var couleurs := GameConstants.PALETTES_DE_TISSU
+	var quarts: Array[int] = [0, 0, 0, 0]
+	for i in range(1, couleurs.size()):
+		var teinte: float = (couleurs[i] as Color).h
+		quarts[mini(int(teinte * 4.0), 3)] += 1
+	for q in range(quarts.size()):
+		_verifier(
+			quarts[q] > 0,
+			"⚠️⚠️ Aucune variante dans le quart %.2f → %.2f du cercle : une couleur y serait introuvable" % [
+				q * 0.25, (q + 1) * 0.25
+			]
+		)
+	for i in range(1, couleurs.size()):
+		for j in range(i + 1, couleurs.size()):
+			var ecart: float = abs((couleurs[i] as Color).h - (couleurs[j] as Color).h)
+			ecart = min(ecart, 1.0 - ecart)
+			if ecart < 0.02:
+				print(
+					"  ⚠️ Les variantes %d et %d ont la même teinte (écart %.3f) : le shader leur donnera le même tissu"
+					% [i, j, ecart]
+				)
+	_fin("Chaque quart du cercle des teintes porte au moins une variante")
+
+
 ## LES NOMS DU MENU DÉROULANT D'UN PORTEUR, lus sur lui-même — c'est-à-dire ce que l'auteur voit vraiment dans son
 ## inspecteur (voir la même lecture dans `Tests/test_triangle_des_armes.gd`).
 func _noms_proposes(objet: Object) -> Array[String]:

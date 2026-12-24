@@ -30,20 +30,19 @@ const RAYON_RADAR: int = 4
 @onready var btn_crocheter: Button = find_child("BtnCrocheter", true, false)
 @onready var btn_activer: Button = find_child("BtnActiver", true, false)
 @onready var btn_enfoncer: Button = find_child("BtnEnfoncer", true, false)
-
-## ⭐⭐ LA GESTION DE L'ÉQUIPE, SUR PLACE (voir Scenes/Commun/gestion_equipe.gd). Elle est créée ici, en
-## code, parce que le donjon n'a pas de liste d'équipes — mais on réorganise très bien deux équipes qui
-## campent dans le même couloir, et l'auteur l'a demandé : « mes deux équipes sont au même endroit dans
-## le donjon, je n'ai pas de bouton "gérer l'équipe" ». C'est le MÊME écran et le MÊME menu que la
-## taverne, donc les gestes ne peuvent pas diverger d'un lieu à l'autre.
-var gestion_equipe: GestionEquipe = null
+## ⭐⭐⭐ LE PANNEAU DE LA PARTIE (voir Scenes/Commun/panneau_de_la_partie.tscn) : le MÊME bandeau que le hub et
+## que la carte du monde, dans la colonne de droite. Demande de l'auteur, 24 déc. 2026 : « ce serait bien de pouvoir
+## aussi consulter les ressources quelque part quand on est dans un donjon ».
+## ⚠️ IL SE RAFRAÎCHIT AVEC LE RESTE (voir _actualiser_bandeau_equipe) : l'or ramassé, les vivres consommés et
+## l'équipe active s'y lisent donc à jour, sans qu'un second chemin ait à y penser.
+@onready var panneau_ressources: PanneauDeLaPartie = find_child("PanneauRessources", true, false)
 
 ## ⭐⭐⭐ LE JOURNAL DES QUÊTES, DANS LE PANNEAU DU DONJON (demande de l'auteur : un bouton dans l'UI « en
 ## jeu ») : une quête se termine parfois au fond d'une salle, et on la relit sans remonter en ville.
+## ⚠️ IL N'Y A PLUS D'ÉCRAN DE GESTION D'ÉQUIPE ICI (24 déc. 2026) : l'auteur a demandé que « camp » et « gérer
+## l'équipe » forment un seul bouton, comme sur la route — c'est donc le CAMP qui porte le geste, sur chaque ligne
+## de son ordre (voir MenuCamp), et `BtnGererEquipe` n'existe plus (voir _installer_le_journal).
 var journal_quetes: JournalDesQuetes = null
-## Le bouton « Gérer l'équipe… » posé par GestionEquipe : on le garde pour poser le journal APRÈS lui,
-## comme le fait la carte du monde (voir worldmap.gd : `bouton_gerer`).
-var bouton_gerer_equipe: Button = null
 
 var cartes_equipe: Array[Control] = []
 var etage_actuel: DonjonEtage = null
@@ -104,7 +103,10 @@ func _ready() -> void:
 	if btn_enfoncer != null:
 		btn_enfoncer.pressed.connect(_on_bouton_enfoncer_pressed)
 
-	_installer_la_gestion_d_equipe()
+	# ⭐⭐⭐ LE CAMP PORTE LES GESTES SUR L'ÉQUIPE (demande de l'auteur, 24 déc. 2026 : « Dans le donjon pareil,
+	# "camp" et "gérer l'équipe" peuvent former un seul bouton »). L'écran de gestion d'équipe du donjon et son
+	# bouton `BtnGererEquipe` ont donc été supprimés : chaque ligne de l'ordre du camp porte « Gérer… », avec le
+	# menu de la taverne et de la route (voir Scenes/Commun/gestion_equipe.gd, qui ne garde que le menu).
 	_installer_le_journal()
 
 	# Le système de règles de l'équipe (d20 ou d100) : un seul endroit à changer pour en
@@ -113,6 +115,9 @@ func _ready() -> void:
 	if menu_camp != null:
 		menu_camp.camp_termine.connect(_on_camp_termine)
 		menu_camp.fiche_demandee.connect(_on_fiche_demandee)
+		# ⭐⭐ UN GESTE FAIT DANS LE CAMP CHANGE QUI EST DANS L'ÉQUIPE JOUÉE (transférer, séparer, retirer) : les
+		# vignettes du bas doivent suivre, exactement comme sur la carte du monde.
+		menu_camp.equipe_modifiee.connect(_actualiser_bandeau_equipe)
 
 	_actualiser_bandeau_equipe()
 	_actualiser_horloge()
@@ -238,52 +243,19 @@ func _annoncer_les_equipes_ici() -> void:
 
 
 ## ==============================================================================
-## LA GESTION DE L'ÉQUIPE, SUR PLACE
+## LE JOURNAL DES QUÊTES, SUR PLACE
 ## ==============================================================================
 
-## ⭐⭐ LE BOUTON « Gérer l'équipe… », POSÉ À CÔTÉ DU CAMP : c'est le geste de la taverne, au même mot et
-## avec le même menu — mais là où l'on est. Il sert exactement au cas de l'auteur : deux équipes dans le
-## même couloir, qu'on veut réunir (ou séparer) sans remonter en ville.
-##
-## On ne touche pas à la scène : le bouton et l'écran sont construits ici, comme le bouton de combat de
-## la carte du monde (voir GestionEquipe.poser_le_bouton).
-func _installer_la_gestion_d_equipe() -> void:
-	gestion_equipe = GestionEquipe.new()
-	add_child(gestion_equipe)
-	# Un transfert change qui est dans l'équipe jouée : les vignettes du bas doivent suivre.
-	gestion_equipe.equipe_modifiee.connect(_on_equipe_modifiee)
-	# ⭐⭐⭐ ET LE NOM D'UN MEMBRE OUVRE SA FICHE (voir GestionEquipe.fiche_demandee) : c'est le MÊME
-	# gestionnaire que celui du camp — une seule façon d'ouvrir une fiche dans le donjon.
-	gestion_equipe.fiche_demandee.connect(_on_fiche_demandee)
-	if btn_camp != null:
-		# ⚠️ ON GARDE le bouton : le journal se posera À SA SUITE (voir _installer_le_journal) pour que la
-		# colonne se lise dans l'ordre — camp, gérer l'équipe, journal.
-		bouton_gerer_equipe = GestionEquipe.poser_le_bouton(btn_camp, _ouvrir_la_gestion_d_equipe)
-
-
-## Ouvre l'écran sur l'équipe que l'on JOUE — c'est elle qu'on réorganise — et c'est GameState qui dit
-## qui se trouve sur la même case (equipes_au_meme_endroit).
-func _ouvrir_la_gestion_d_equipe() -> void:
-	if gestion_equipe == null:
-		return
-	if menu_camp != null and menu_camp.visible:
-		return
-	gestion_equipe.ouvrir(GameState.equipe_active)
-
-
 ## ⭐⭐⭐ LE JOURNAL DES QUÊTES, POSÉ À CÔTÉ DU CAMP : le couloir est long, et ce qui vient de s'y passer
-## (une salle explorée, une créature abattue, un piège désamorcé) s'y lit sur place. Comme la gestion
-## d'équipe, le bouton et l'écran sont construits ici : la scène n'a pas à les connaître.
+## (une salle explorée, une créature abattue, un piège désamorcé) s'y lit sur place. Comme le camp, le bouton
+## et l'écran sont construits ici : la scène n'a pas à les connaître.
 func _installer_le_journal() -> void:
 	journal_quetes = JournalDesQuetes.new()
 	add_child(journal_quetes)
-	# ⚠️ Après « Gérer l'équipe… » s'il est là : il s'est posé à la suite du camp avant nous, et l'ordre
-	# des boutons d'une colonne est un ordre, pas un sac.
-	var voisin: Button = btn_camp
-	if bouton_gerer_equipe != null:
-		voisin = bouton_gerer_equipe
-	if voisin != null:
-		JournalDesQuetes.poser_le_bouton(voisin, _ouvrir_le_journal)
+	# ⚠️ JUSTE APRÈS LE CAMP : l'ordre des boutons d'une colonne est un ordre, pas un sac (camp, journal,
+	# retour au hub).
+	if btn_camp != null:
+		JournalDesQuetes.poser_le_bouton(btn_camp, _ouvrir_le_journal)
 
 
 func _ouvrir_le_journal() -> void:
@@ -295,8 +267,6 @@ func _ouvrir_le_journal() -> void:
 	journal_quetes.ouvrir()
 
 
-func _on_equipe_modifiee() -> void:
-	_actualiser_bandeau_equipe()
 
 
 ## ==============================================================================
@@ -305,11 +275,6 @@ func _on_equipe_modifiee() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if etage_actuel == null:
-		return
-	# ⭐ L'ÉCRAN DE GESTION D'ÉQUIPE EST MODAL, exactement comme le camp : tant qu'il est ouvert, ni les
-	# raccourcis (C, F, D, R, A, E) ni les flèches ne doivent passer derrière lui. (Échap le referme,
-	# c'est lui qui s'en charge.)
-	if gestion_equipe != null and gestion_equipe.visible:
 		return
 	# Raccourcis du camp : C l'ouvre, Échap le referme (et il se referme au besoin).
 	# Utile sans souris, et c'est aussi ainsi que les tests ouvrent le camp.
@@ -1475,6 +1440,12 @@ func _actualiser_bandeau_equipe() -> void:
 				card.actualiser(membres[i], i + 1)
 		else:
 			card.visible = false
+
+	# ⭐⭐⭐ LE BANDEAU DE LA PARTIE SE RAFRAÎCHIT ICI, AVEC LES VIGNETTES : c'est le seul endroit par lequel
+	# passe tout ce qui change l'état de l'équipe (une fiche modifiée, un objet ramassé, un camp, un geste du
+	# camp). L'or, les ressources et le nom de l'équipe active sont donc à jour dans le donjon comme ailleurs.
+	if panneau_ressources != null:
+		panneau_ressources.rafraichir()
 
 
 func _on_carte_equipe_pressed(index_hero: int) -> void:

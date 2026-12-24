@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_h3fct"]
 [ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="5_camp"]
 [ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_N1.tres" id="6_niveau"]
+[ext_resource type="PackedScene" path="res://Scenes/Commun/panneau_de_la_partie.tscn" id="7_bandeau"]
 
 [node name="Dungeon" type="Control" unique_id=5240120]
 layout_mode = 3
@@ -79,6 +80,16 @@ layout_mode = 2
 [node name="LabelTemps" type="Label" parent="HBoxContainer/PanneauLateral" unique_id=1165077828]
 layout_mode = 2
 text = "Jour 1 — 8 h (matin)"
+
+[node name="PanneauRessources" parent="HBoxContainer/PanneauLateral" instance=ExtResource("7_bandeau")]
+layout_mode = 2
+montrer_le_lieu = false
+montrer_le_temps = false
+montrer_la_sauvegarde = false
+texte_sans_equipe = ""
+bourse_retour_a_la_ligne = true
+taille_de_la_bourse = 18
+taille_de_l_equipe = 16
 
 [node name="MiniCarte" type="GridContainer" parent="HBoxContainer/PanneauLateral" unique_id=1829670068]
 layout_mode = 2

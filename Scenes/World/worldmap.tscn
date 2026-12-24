@@ -102,6 +102,8 @@ montrer_le_temps = false
 montrer_la_sauvegarde = false
 texte_sans_equipe = ""
 bourse_retour_a_la_ligne = true
+taille_de_la_bourse = 20
+taille_de_l_equipe = 17
 
 [node name="Separateur" type="HSeparator" parent="Panneau/Marge/Colonne"]
 layout_mode = 2

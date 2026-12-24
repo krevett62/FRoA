@@ -37,6 +37,12 @@ extends PanelContainer
 ## le menu du hub — voir Tests/test_ecrans_hub.gd::test_le_menu_ne_mord_pas_l_encart). C'est une question de
 ## LOGEMENT, pas de contenu : les mots, eux, ne changent pas d'un écran à l'autre.
 @export var bourse_retour_a_la_ligne: bool = false
+## ⭐⭐ LA TAILLE DES DEUX LIGNES QUI SE PARTAGENT, par hôte : le hub a toute la largeur et lit grand (26 et 22,
+## ses tailles d'origine) ; dans une colonne — celle de la carte, celle du donjon — on baisse d'un cran. Demande de
+## l'auteur, 24 déc. 2026 : « pour le panneau de ressources réduis un peu la police quand on est en exploration ».
+## ⚠️ Les lignes CACHÉES (lieu, temps, sauvegarde) gardent les tailles de la scène : rien à régler pour elles.
+@export var taille_de_la_bourse: int = 26
+@export var taille_de_l_equipe: int = 22
 
 @onready var label_lieu: Label = find_child("LabelLieu", true, false)
 @onready var label_gold: Label = find_child("LabelGold", true, false)
@@ -60,10 +66,12 @@ func _ready() -> void:
 		# sauvegarder (taverne, camp) ») : elles reviennent à la ligne partout.
 		label_sauvegarde.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if label_gold != null:
+		label_gold.add_theme_font_size_override("font_size", taille_de_la_bourse)
 		label_gold.autowrap_mode = (
 			TextServer.AUTOWRAP_WORD_SMART if bourse_retour_a_la_ligne else TextServer.AUTOWRAP_OFF
 		)
 	if label_equipe_active != null:
+		label_equipe_active.add_theme_font_size_override("font_size", taille_de_l_equipe)
 		label_equipe_active.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rafraichir()
 

@@ -30,6 +30,7 @@ animations_tactiques_par_categorie = {
 "lance": ExtResource("16_cavmap"),
 "épée": ExtResource("17_cavepeemap")
 }
+palette = 6
 classe = 83
 race = 22
 force = 8

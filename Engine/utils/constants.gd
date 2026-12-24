@@ -93,22 +93,47 @@ const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu"
 ## bleu du Warrior est `#3030C0`, celui du chevalier `#4058A0`), donc on vise une TEINTE, pas une couleur — voir
 ## `TEINTE_DU_TISSU_D_ORIGINE`, juste en dessous.
 ##
-## ⚠️ DES COULEURS SATURÉES SEULEMENT : un gris, un blanc ou un noir n'ont PAS de teinte, et le shader les refuserait
-## (il garde la saturation du pixel). Pour un tissu clair, prendre un pastel (rose, jaune pâle, bleu ciel).
+## ⚠️⚠️⚠️ ET C'EST LA TEINTE, RIEN QUE LA TEINTE : le shader ne lit de la couleur voulue que son CANAL DE TEINTE (il
+## écrit `vec3(vise.x, tsv.y, tsv.z)` — la teinte visée, la saturation et la luminosité DU PIXEL). Deux couleurs de même
+## teinte — un rouge vif et un rouge pastel — rendent donc **exactement le même tissu** : une « variante plus claire »
+## n'ajouterait rien. Ce qu'on écrit ici, ce sont des TEINTES NOUVELLES, jamais des nuances d'une teinte déjà prise.
+##
+## ⚠️ DES COULEURS SATURÉES SEULEMENT : un gris, un blanc ou un noir n'ont PAS de teinte du tout, et le shader ne saurait
+## pas quelle famille reconnaître — ces teintes-là sont donc hors de portée du réglage (et ce n'est pas une question de
+## clarté : écrire le bleu ciel très pâle ne marcherait pas plus qu'écrire le bleu vif).
+##
+## ⚠️⚠️ ON AJOUTE TOUJOURS À LA FIN, JAMAIS AU MILIEU : le NUMÉRO d'une variante est écrit dans les `.tres` (les fiches
+## du catalogue et chaque placement de monstre sur une carte). Insérer une couleur au milieu recolorerait en silence
+## toutes les unités déjà réglées, sans que rien ne le dise.
+##
+## ⭐⭐⭐⭐⭐ SEPT TEINTES DE PLUS (24 déc. 2026, demande de l'auteur : « tu pourrais m'introduire de nouvelles nuances
+## pour la palette de couleur des unités stp ? »). Le cercle des teintes a été MESURÉ avant de choisir, et les sept
+## comblent les zones vides : 0,17 → 0,36 (le plus grand désert, 0,19 de large — aucun vert clair entre l'olive et le
+## vert), 0,73 → 0,88 (le pourpre), 0,52 → 0,62 (le bleu ciel), 0,62 → 0,73 (l'indigo) et 0,88 → 0,97 (le rose). Le plus
+## grand trou de la palette est passé de 0,194 à 0,081 — c'est-à-dire SOUS la largeur de famille du shader (0,12), donc
+## il n'y a plus aucun endroit du cercle où une couleur manquerait. ⚠️ Et rien n'a bougé pour l'existant : les treize
+## premières lignes gardent leur numéro, comme les `.tres` qui les portent.
 const PALETTES_DE_TISSU: Array[Color] = [
-	Color(0.0, 0.0, 0.0),      # 0 — AUCUNE : le sprite garde ses couleurs (le défaut, et tout le catalogue)
-	Color(0.75, 0.19, 0.16),   # 1 — Rouge
-	Color(0.48, 0.13, 0.19),   # 2 — Bordeaux
-	Color(0.82, 0.44, 0.13),   # 3 — Orange
-	Color(0.78, 0.63, 0.19),   # 4 — Or
-	Color(0.54, 0.54, 0.13),   # 5 — Olive
-	Color(0.18, 0.55, 0.24),   # 6 — Vert
-	Color(0.12, 0.62, 0.48),   # 7 — Émeraude
-	Color(0.13, 0.63, 0.69),   # 8 — Turquoise
-	Color(0.25, 0.41, 0.88),   # 8 — Royal blue
-	Color(0.42, 0.25, 0.69),   # 9 — Violet
-	Color(0.69, 0.19, 0.56),   # 10 — Magenta
-	Color(0.54, 0.35, 0.19),   # 11 — Brun
+	Color(0.0, 0.0, 0.0),      # 0  — AUCUNE : le sprite garde ses couleurs (le défaut, et tout le catalogue)
+	Color(0.75, 0.19, 0.16),   # 1  — Rouge       (teinte 0,008)
+	Color(0.48, 0.13, 0.19),   # 2  — Bordeaux    (teinte 0,971)
+	Color(0.82, 0.44, 0.13),   # 3  — Orange      (teinte 0,075)
+	Color(0.78, 0.63, 0.19),   # 4  — Or          (teinte 0,124)
+	Color(0.54, 0.54, 0.13),   # 5  — Olive       (teinte 0,167)
+	Color(0.18, 0.55, 0.24),   # 6  — Vert        (teinte 0,360)
+	Color(0.12, 0.62, 0.48),   # 7  — Émeraude    (teinte 0,453)
+	Color(0.13, 0.63, 0.69),   # 8  — Turquoise   (teinte 0,518)
+	Color(0.25, 0.41, 0.88),   # 9  — Bleu        (teinte 0,624)
+	Color(0.42, 0.25, 0.69),   # 10 — Violet      (teinte 0,731)
+	Color(0.69, 0.19, 0.56),   # 11 — Magenta     (teinte 0,877)
+	Color(0.54, 0.35, 0.19),   # 12 — Brun        (teinte 0,076 — ⚠️ la même que l'orange : voir la note de l'essai)
+	Color(0.55, 0.85, 0.20),   # 13 — Vert pomme  (teinte 0,244)
+	Color(0.30, 0.85, 0.19),   # 14 — Vert tendre (teinte 0,306)
+	Color(0.18, 0.85, 0.49),   # 15 — Menthe      (teinte 0,410)
+	Color(0.25, 0.65, 0.92),   # 16 — Bleu ciel   (teinte 0,567)
+	Color(0.33, 0.28, 0.88),   # 17 — Indigo      (teinte 0,681)
+	Color(0.65, 0.18, 0.72),   # 18 — Pourpre     (teinte 0,812)
+	Color(0.90, 0.35, 0.55),   # 19 — Rose        (teinte 0,939)
 ]
 
 ## LA TEINTE DU TISSU D'ORIGINE, celle que le shader va CHERCHER dans l'image — le bleu des armures de Fire Emblem (le

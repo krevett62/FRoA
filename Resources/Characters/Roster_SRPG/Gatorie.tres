@@ -27,7 +27,7 @@ animations_tactiques_par_categorie = {
 "lance": ExtResource("10_gtmap"),
 "épée": ExtResource("12_gtmapepee")
 }
-palette = 9
+palette = 16
 classe = 67
 race = 22
 dexterite = 5

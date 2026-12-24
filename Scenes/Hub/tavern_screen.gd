@@ -423,7 +423,7 @@ func _message(texte: String) -> void:
 ## ⭐⭐⭐ LE MENU DES GESTES D'UN MEMBRE — et il vit maintenant dans `GestionEquipe`, avec l'écran qui
 ## les propose partout ailleurs (le donjon, la carte). La taverne n'en garde que l'ouverture : une
 ## seconde copie du menu finissait toujours par diverger de la première.
-## ⭐⭐ UNE FLÈCHE D'ORDRE, DESSINÉE COMME CELLE DE LA GESTION D'ÉQUIPE (voir GestionEquipe._bouton_d_ordre) :
+## ⭐⭐ UNE FLÈCHE D'ORDRE, DESSINÉE COMME CELLE DU CAMP (voir MenuCamp._bouton_d_ordre) :
 ## même largeur, même refus de prendre le focus, et surtout la même façon de dire POURQUOI un côté est grisé.
 ## ⚠️ C'est la règle déjà écrite dans ce fichier pour le bouton « Supprimer » : « un bouton grisé ne dit pas
 ## pourquoi : la raison est au survol ». Une flèche morte sans explication laisse le joueur croire à un bug.

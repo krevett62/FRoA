@@ -71,7 +71,8 @@ const GROUPE: StringName = &"unites_strategiques"
 ## ⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE (comme celle de `FicheEntite`) :
 ## c'est une annotation, elle ne sait pas lire une constante, et `Tests/test_palettes.gd` échoue si les deux dérivent.
 @export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
-	"Magenta", "Brun") var palette: int = 0
+	"Magenta", "Brun", "Vert pomme", "Vert tendre", "Menthe", "Bleu ciel", "Indigo", "Pourpre",
+	"Rose") var palette: int = 0
 
 ## L'unité construite, gardée pour qu'un même nœud ne la fabrique qu'UNE fois.
 var _unite: FicheEntite = null

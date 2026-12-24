@@ -12,7 +12,11 @@ extends Control
 ## ⚠️ L'ÉCHELLE EST UN CONFORT DE LECTURE : les planches FE font environ 250 x 120, minuscules sur un écran de bureau.
 
 ## L'image montrée : ici une image de l'attaque du chevalier, prise en pleine frappe (la plus colorée de sa planche).
-const IMAGE: String = "res://Assets/Sprites/Units/Knight/lance/battle/attack/Lance_008.png"
+## ⚠️⚠️ LE CHEMIN A ÉTÉ RÉPARÉ LE 24 DÉC. 2026 : il désignait « Knight/lance/battle/… », un dossier que l'import n'a jamais
+## produit — l'arbre réel est « <Classe>/battle/<arme>/<animation>/<Image>.png » (l'arme en français, comme la catégorie
+## du catalogue : « epee », « lance », « hache »). L'essai visuel affichait donc « IMAGE ILLISIBLE » depuis un moment,
+## c'est-à-dire qu'il ne montrait plus rien du tout — et un essai visuel qui ne montre rien ne prouve rien.
+const IMAGE: String = "res://Assets/Sprites/Units/Knight/battle/lance/attack/Lance_008.png"
 ## ⚠️⚠️ L'ÉCHELLE ET LE NOMBRE PAR LIGNE VONT ENSEMBLE : une planche FE fait environ 267 x 120, mais le bonhomme n'en
 ## occupe que le tiers central (la fenêtre est la réunion de toutes les images de l'attaque). Six vignettes par ligne
 ## poussaient la sixième hors de l'écran — et une variante qu'on ne voit pas ne sert à rien.
@@ -38,8 +42,12 @@ func _ready() -> void:
 		return
 
 	_etiquette(IMAGE, 0, 16, COULEUR_SOURDUE)
+	# ⚠️ LE NOMBRE EST LU, JAMAIS ÉCRIT : ce titre a dit « Douze variantes » alors que la palette en comptait treize puis
+	# vingt (24 déc. 2026) — un essai visuel qui annonce un chiffre faux fait douter de ce qu'il montre.
 	_etiquette(
-		"Douze variantes, la même image — la porte du jeu les pose une par une.", 24, 20, COULEUR_TITRE
+		"%d variantes, la même image — la porte du jeu les pose une par une."
+		% GameConstants.PALETTES_DE_TISSU.size(),
+		24, 20, COULEUR_TITRE
 	)
 
 	var grille := GridContainer.new()

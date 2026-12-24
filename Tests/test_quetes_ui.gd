@@ -286,18 +286,16 @@ func test_le_journal_est_dans_les_ecrans_en_jeu() -> void:
 			_le_clic_ouvre_le_journal(donjon, bouton_donjon),
 			"…et le clic ouvre le journal"
 		)
-		# ⭐ ET IL SE POSE APRÈS LES DEUX BOUTONS QUI ÉTAIENT DÉJÀ LÀ (camp, gérer l'équipe), pour que la
-		# colonne reste lisible : c'est l'ordre qu'un ajout de bouton casse sans qu'on le voie.
+		# ⭐ ET IL SE POSE APRÈS LE BOUTON DU CAMP (qui est le premier de la colonne), pour que la colonne reste
+		# lisible : c'est l'ordre qu'un ajout de bouton casse sans qu'on le voie.
+		# ⚠️ DEPUIS LE 24 DÉC. 2026 IL N'Y A PLUS DE BOUTON « GÉRER L'ÉQUIPE… » DANS LE DONJON : l'auteur a
+		# demandé que « camp » et « gérer l'équipe » forment un seul menu, et le camp porte le geste sur chaque
+		# ligne de son ordre (voir MenuCamp). Le journal se pose donc JUSTE APRÈS LE CAMP.
 		var btn_camp: Button = donjon.find_child("BtnCamp", true, false)
-		var btn_gerer: Button = donjon.find_child("BtnGererEquipe", true, false)
-		if bouton_donjon != null and btn_camp != null and btn_gerer != null:
+		if bouton_donjon != null and btn_camp != null:
 			_egal(
-				bouton_donjon.get_index(), btn_gerer.get_index() + 1,
-				"Le journal est posé juste après « Gérer l'équipe »"
-			)
-			_egal(
-				btn_gerer.get_index(), btn_camp.get_index() + 1,
-				"…lui-même juste après le camp"
+				bouton_donjon.get_index(), btn_camp.get_index() + 1,
+				"Le journal est posé juste après le camp"
 			)
 		_liberer(donjon)
 

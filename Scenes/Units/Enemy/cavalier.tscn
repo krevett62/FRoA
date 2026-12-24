@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://b70lpchb4kds3"]
+
+[ext_resource type="Script" uid="uid://dkipmen16e75a" path="res://Engine/tactique/unite_strategique.gd" id="1_unite"]
+[ext_resource type="Resource" uid="uid://m0ev0gbes50l" path="res://Resources/Monsters/SRPG_FE/Cavalier.tres" id="2_r38pj"]
+[ext_resource type="SpriteFrames" path="res://Assets/Animations/Cavalier/Cavalier_tactique.tres" id="3_r38pj"]
+
+[node name="Cavalier" type="Node2D" unique_id=446014595]
+script = ExtResource("1_unite")
+modele = ExtResource("2_r38pj")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=403484987]
+position = Vector2(0, -2)
+sprite_frames = ExtResource("3_r38pj")
+animation = &"idle"
+autoplay = "idle"

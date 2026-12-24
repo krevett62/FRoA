@@ -17,7 +17,7 @@ animations_tactiques = ExtResource("7_tactique")
 animations_par_categorie = {
 "hachette": ExtResource("8_hachette")
 }
-palette = 5
+palette = 14
 classe = 81
 race = 22
 force = 9
