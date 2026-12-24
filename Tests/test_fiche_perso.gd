@@ -15,6 +15,11 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite). Ce n'est pas un masque : un essai
+	# qui veut un autre système le pose APRÈS cette ligne, et les valeurs figées tombent toujours.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -1092,7 +1097,15 @@ func test_sorts_et_dons() -> void:
 	var ranges := popup._texte_onglet_sorts()
 	_verifier(ranges.contains("[b]NIVEAU 3[/b]"), "Le sort à emplacement est rangé sous son niveau : %s" % ranges)
 	_verifier(ranges.contains("Lumière") and ranges.contains("slot n3"), "…avec son coût")
-	_verifier(ranges.contains("[b]AUTRES[/b]"), "…et ceux qui n'ont pas d'emplacement suivent, à part")
+	# ⚠️⚠️ LE TITRE « AUTRES » N'EXISTE PLUS (demande de l'auteur, 16 déc. 2026 : « ordonner la liste des
+	# sorts & capacités en séparant dans la liste ceux de différentes catégories ») : un sort sans
+	# emplacement se range désormais SOUS LE TITRE DE SA CATÉGORIE, et cet essai réclamait un mot disparu.
+	# Il vérifie donc le RANGEMENT : le sort y est, APRÈS les niveaux d'emplacement.
+	var position_du_niveau := ranges.find("[b]NIVEAU 3[/b]")
+	_verifier(
+		position_du_niveau >= 0 and ranges.find(sort.nom) > position_du_niveau,
+		"…et ceux qui n'ont pas d'emplacement suivent, à part : %s" % ranges
+	)
 	_verifier(
 		not ranges.contains("Le coût, tel qu'il sera payé"),
 		"Aucune phrase d'introduction : le coût se lit, il ne s'explique pas"

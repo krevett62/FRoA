@@ -226,6 +226,9 @@ func _egal(obtenu: Variant, attendu: Variant, message: String) -> void:
 
 
 func _debut(titre: String) -> void:
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("  ", titre)
 
 

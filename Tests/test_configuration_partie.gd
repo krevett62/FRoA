@@ -76,10 +76,16 @@ func _sans_configuration() -> void:
 	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
 
 
-## Range la partie telle qu'on l'a trouvée : plus de configuration active (le MODE DE MONTÉE repart
-## donc avec celle par défaut, l'XP), le système d'avant, et les définitions relues.
+## Range la partie telle qu'on l'a trouvée : la CONFIGURATION DU PROJET (celle que le jeu charge au
+## démarrage — voir Tests/socle_du_projet.gd), le système d'avant, et les définitions relues.
+##
+## ⚠️⚠️ CE N'ÉTAIT PAS LE CAS AVANT LE 24 déc. 2026, ET C'ÉTAIT UNE FUITE : ce fichier rendait
+## `active = null` et des dossiers VIDES. Or la suite entière tourne dans UN SEUL processus, fichier par
+## fichier : tout ce qui venait après héritait d'une partie sans configuration — catalogue retombé sur
+## les classes du moteur, races disparues, rosters d'un autre système. Les essais voisins portent
+## maintenant la cicatrice de ce qu'ils mesuraient (voir socle_du_projet.gd).
 func _restituer(systeme: GameConstants.SystemeRegles) -> void:
-	_sans_configuration()
+	SocleDuProjet.rendre()
 	GameState.systeme_de_regles = systeme
 	DefinitionsPersonnage.recharger()
 	GameState.reinitialiser_partie()
@@ -91,6 +97,11 @@ func _restituer(systeme: GameConstants.SystemeRegles) -> void:
 
 func test_le_defaut() -> void:
 	_debut("Sans configuration, le jeu reste celui d'aujourd'hui")
+
+	# ⚠️ LE SUJET DE L'ESSAI SE POSE PAR L'ESSAI (24 déc. 2026) : c'est le cas « aucune configuration »
+	# qu'on éprouve ici, pas celui que la suite laisse derrière elle — il faut donc l'ÉTABLIR, sinon
+	# l'essai dépendait de ce qu'un fichier précédent avait laissé (il passait par accident).
+	_sans_configuration()
 
 	var defaut := ConfigurationPartie.defaut()
 	_egal(

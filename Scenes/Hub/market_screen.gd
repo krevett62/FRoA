@@ -97,7 +97,7 @@ func _texte_de_l_or() -> String:
 ## ⭐ LE CHOIX DE LA BOUTIQUE, quand le lieu en a plusieurs (un forgeron, un apothicaire). Avec une
 ## seule, il n'y a rien à choisir : son nom dans le titre suffit.
 ##
-## ⚠️⚠️⚠️ LA RANGÉE SE REPLIE, ELLE S'ALIGNE (25 déc. 2026, retour de l'auteur : « la fenêtre du marchand
+## ⚠️⚠️⚠️ LA RANGÉE SE REPLIE, ELLE S'ALIGNE (24 déc. 2026, retour de l'auteur : « la fenêtre du marchand
 ## n'est pas figée et déborde en dehors de l'écran »). Une `HBoxContainer` pose ses boutons SUR UNE SEULE
 ## LIGNE : sa largeur minimale est la SOMME des leurs. Mesuré à Cendregarde, quatre boutiques :
 ## « Marché de Cendregarde », « L'Épicerie de Cendregarde », « L'Apothicaire », « Le Bazar de

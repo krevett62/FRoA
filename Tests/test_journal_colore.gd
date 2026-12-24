@@ -15,6 +15,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -143,9 +146,17 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 		avec.begins_with(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
 		"« %s » ouvre la parenthèse : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, avec]
 	)
+	# ⚠️⚠️ L'ESSAI CHERCHAIT LE NOMBRE DU JET DANS TOUTE LA LIGNE (24 déc. 2026), et il tombait pour une
+	# raison bête : le code couleur du feu est « #dc143c », qui contient « 43 ». On vérifie donc ce que la
+	# règle dit vraiment — le BLOC DU JET a disparu (ni mot, ni seuil, ni attaque de l'attaque), remplacé
+	# par le mot du toucher automatique.
 	_verifier(
-		not avec.contains(str(coup.jet)),
-		"…et LE DÉ N'Y EST PLUS : il ne décidait rien, le pouvoir touche de toute façon"
+		not avec.contains("Jet"),
+		"…et le mot du JET n'y est plus : il ne décidait rien, le pouvoir touche de toute façon"
+	)
+	_verifier(
+		not avec.contains(str(coup.attaque)) and not avec.contains("seuil"),
+		"…ni l'attaque ni le seuil : le bloc du jet est REMPLACÉ, pas raccourci — « %s »" % avec
 	)
 	_verifier(avec.contains("dégâts"), "…mais les dégâts restent, avec leur élément")
 	# ⭐⭐⭐ LE NOM DE LA STAT **ET SA VALEUR** (demande de l'auteur du 16 déc. 2026 : « Sur les dégâts de la capacité

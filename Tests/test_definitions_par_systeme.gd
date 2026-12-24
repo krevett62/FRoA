@@ -22,6 +22,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	# ⚠️ LE DOSSIER DE LA PARTIE SE FERME POUR TOUT LE FICHIER : ces tests comptent le catalogue d'un
 	# SYSTÈME entier, or la partie enregistrée nomme son dossier de classes et un seul dossier est
 	# lu à la fois. Sans cette ligne on ne compte plus que ses quatre classes, et deux tests
@@ -71,15 +74,20 @@ func test_les_definitions_annoncent_leur_systeme() -> void:
 
 	# Le catalogue porte les DEUX systèmes (le moteur prépare le d100) : ce qui compte, c'est
 	# qu'aucune définition ne se trompe, et que les listes proposées soient bien celles du jeu.
+	# ⚠️⚠️ « CONNU » SE LIT DANS L'ÉNUMÉRÉ, IL NE SE LISTE PAS (24 déc. 2026) : cet essai n'acceptait que
+	# le d20 et le d100, et il est tombé le jour où l'auteur a ouvert le TROISIÈME — le système SRPG, dont
+	# les cinq classes (Cavalier, Infantry, Knight, Mercenary, Warrior) vivent dans `Classes/SRPG_FE`.
+	# Ce qui doit être vrai, c'est qu'aucune définition n'annonce un système que le moteur ne connaît pas.
+	var systemes_connus: Array = GameConstants.SystemeRegles.values()
 	for def_classe in classes:
 		_verifier(
-			def_classe.systeme in [GameConstants.SystemeRegles.D20, GameConstants.SystemeRegles.D100],
-			"%s annonce un système connu" % def_classe.nom
+			systemes_connus.has(def_classe.systeme),
+			"%s annonce un système connu (%d)" % [def_classe.nom, def_classe.systeme]
 		)
 	for def_race in races:
 		_verifier(
-			def_race.systeme in [GameConstants.SystemeRegles.D20, GameConstants.SystemeRegles.D100],
-			"%s aussi" % def_race.nom
+			systemes_connus.has(def_race.systeme),
+			"%s aussi (%d)" % [def_race.nom, def_race.systeme]
 		)
 	for def_classe in DefinitionsPersonnage.get_classes_du_systeme(systeme):
 		_egal(def_classe.systeme, systeme, "%s est proposé par la partie en cours" % def_classe.nom)
@@ -124,24 +132,31 @@ func test_le_tri_par_systeme() -> void:
 	# catalogues réunis et ce que ces dossiers contiennent réellement — plus avec toutes les définitions que le code
 	# sait fabriquer, dont personne ne veut plus.
 	# ⚠️ SON SENS N'A PAS CHANGÉ : il s'agit toujours de vérifier que la séparation par système NE PERD RIEN.
+	# ⚠️⚠️ LA SOMME SE FAIT SUR TOUS LES SYSTÈMES DE L'ÉNUMÉRÉ (24 déc. 2026) : l'essai additionnait le
+	# d20 et le d100, et il tombait depuis l'ouverture du TROISIÈME (le SRPG) — cinq classes et une race
+	# n'étaient comptées nulle part. Ce qui doit rester vrai : chaque définition proposée est dans UN
+	# catalogue, et un seul.
 	var ids_du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
 	var proposees := 0
 	for def_classe in DefinitionsPersonnage.get_toutes_classes():
 		if def_classe.disponible and ids_du_dossier.has(def_classe.id):
 			proposees += 1
+	var par_systeme := 0
+	for systeme in GameConstants.SystemeRegles.values():
+		par_systeme += DefinitionsPersonnage.get_classes_du_systeme(systeme).size()
 	_egal(
-		classes_d20.size() + classes_d100.size(), proposees,
-		"Les deux catalogues réunis font bien toutes les classes PROPOSÉES (des dossiers déclarés)"
+		par_systeme, proposees,
+		"Les catalogues réunis font bien toutes les classes PROPOSÉES (des dossiers déclarés)"
 	)
 	var ids_des_races: Array = DefinitionsPersonnage.les_ids_de_races_venus_du_dossier()
 	var races_du_dossier := 0
 	for def_race in DefinitionsPersonnage.get_toutes_races():
 		if ids_des_races.has(def_race.id):
 			races_du_dossier += 1
-	_egal(
-		races_d20.size() + races_d100.size(), races_du_dossier,
-		"Idem pour les races"
-	)
+	var races_par_systeme := 0
+	for systeme in GameConstants.SystemeRegles.values():
+		races_par_systeme += DefinitionsPersonnage.get_races_du_systeme(systeme).size()
+	_egal(races_par_systeme, races_du_dossier, "Idem pour les races")
 
 	# Le défaut du paramètre est le système de la partie
 	_egal(
@@ -274,10 +289,10 @@ func test_une_definition_de_l_autre_systeme() -> void:
 	for def_classe in DefinitionsPersonnage.get_toutes_classes():
 		if def_classe.disponible and ids_du_dossier.has(def_classe.id):
 			proposees += 1
-	var somme_ok := (
-		DefinitionsPersonnage.get_classes_du_systeme(d20).size() + en_d100.size()
-		== proposees
-	)
+	var somme := 0
+	for systeme in GameConstants.SystemeRegles.values():
+		somme += DefinitionsPersonnage.get_classes_du_systeme(systeme).size()
+	var somme_ok := somme == proposees
 
 	# On range AVANT de conclure (et on remet les définitions d'aplomb)
 	DefinitionsPersonnage.SYSTEMES_PAR_CLASSE.erase(classe)

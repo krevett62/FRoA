@@ -17,6 +17,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	# ⚠️ LE DOSSIER DU JEU SE FERME POUR TOUT LE FICHIER : ces tests comptent les 15 classes du
 	# d100 (et une classe du d20 mise indisponible), or la partie enregistrée nomme son dossier de
 	# classes et un seul dossier est lu à la fois — sans cette ligne, les classes du d100 ne sont

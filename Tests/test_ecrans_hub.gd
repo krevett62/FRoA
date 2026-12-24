@@ -20,6 +20,10 @@ const TITRES_ATTENDUS_D20: Array = ["Nom", "Classe", "att", "dmg", "CA", "PV", "
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite).
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -185,7 +189,7 @@ func test_ecrans_branches() -> void:
 ## 2 bis. LE MARCHAND NE DÉBORDE PAS DE L'ÉCRAN, MÊME AVEC DES NOMS DE BOUTIQUES LONGS
 ## ==============================================================================
 
-## ⭐⭐⭐⭐⭐ LA RANGÉE DU SÉLECTEUR DE VITRINE SE REPLIE (demande de l'auteur, 25 déc. 2026 : « la fenêtre du
+## ⭐⭐⭐⭐⭐ LA RANGÉE DU SÉLECTEUR DE VITRINE SE REPLIE (demande de l'auteur, 24 déc. 2026 : « la fenêtre du
 ## marchand n'est pas figée et déborde en dehors de l'écran tu peux regarder? »).
 ##
 ## MESURÉ, à quatre boutiques : quatre `Button` posés sur une seule ligne demandaient **1085 px** pour une
@@ -618,13 +622,16 @@ func test_le_marche_vit_sur_sa_boutique() -> void:
 	modeste.valeur_or = 40
 
 	var fiche := FicheBoutique.new()
-	fiche.id = "bourgade_forgeron"
+	# ⚠️ L'IDENTITÉ D'UNE BOUTIQUE EST LE COUPLE (LIEU, DÉFINITION) (voir Boutique.cle) : un essai qui
+	# compte son rayon prend donc des identifiants qui n'appartiennent qu'à lui — ceux d'un voisin lui
+	# rendraient LEUR état, avec leur rayon à eux.
+	fiche.id = "boutique_du_marche_d_essai"
 	fiche.nom = "Le forgeron"
 	fiche.or_boutique = 20
 	fiche.stock_initial = [{ "item": epee, "quantite": 2 }]
 
 	var ville := FicheSite.new()
-	ville.id = "bourgade_essai"
+	ville.id = "bourgade_du_marche_d_essai"
 	ville.nom = "Bourgade d'essai"
 	ville.has_merchant = true
 	ville.boutiques = [fiche]
@@ -637,10 +644,29 @@ func test_le_marche_vit_sur_sa_boutique() -> void:
 	add_child(marche)
 
 	# 1. LA VITRINE EST CELLE DE L'ÉTAT : la marchandise, et ce qu'il en reste.
+	#
+	# ⭐⭐⭐ ON CHERCHE LA MARCHANDISE, ON NE COMPTE PAS LES RANGÉES (24 déc. 2026, retour de l'auteur : « le
+	# marché qui attend 1 ligne, c'est quoi ce bordel, et si je veux éditer le magasin et ajouter des objets à
+	# vendre ? »). La vitrine porte EN TÊTE les ressources que TOUS les marchands vendent — une rangée par
+	# entrée de `GameConstants.RESSOURCES`, derrière leur titre (voir `_ajouter_les_ressources`) : le NOMBRE de
+	# rangées n'est donc pas un fait du jeu, et un essai qui le fige tombe dès qu'une marchandise ou une
+	# ressource de plus arrive — sans qu'aucun code soit en tort. Ce qu'on lit, c'est le RAYON DE LA
+	# BOUTIQUE, sa donnée, et on prend la rangée de L'OBJET (nommée « Acheter_0 », voir `_creer_ligne_objet`).
 	var vitrine: VBoxContainer = marche.find_child("ListeBoutique", true, false)
-	_egal(vitrine.get_child_count(), 1, "Une marchandise en rayon")
-	var ligne_objet: Button = vitrine.get_child(0).find_child("Objet", true, false)
-	_verifier(ligne_objet != null and ligne_objet.text.contains("×2"),
+	var etat := GameState.get_boutique(fiche)
+	var rayon: Array[Dictionary] = etat.lignes(fiche)
+	var rangees := vitrine.find_children("Acheter_*", "Button", true, false)
+	_egal(rangees.size(), rayon.size(), "La vitrine porte le rayon de la boutique (%d marchandise(s))" % rayon.size())
+	_verifier(not rayon.is_empty(), "…et il y a de quoi l'éprouver")
+	_egal(
+		vitrine.find_children("AcheterRessource_*", "Button", true, false).size(),
+		GameConstants.RESSOURCES.size(),
+		"…avec, en tête, la rangée de chacune des ressources vendues par tous les marchands"
+	)
+	var acheter: Button = rangees[0] if not rangees.is_empty() else null
+	var declaree := int(rayon[0]["quantite"]) if not rayon.is_empty() else 0
+	var ligne_objet: Button = acheter.get_parent().find_child("Objet", true, false) if acheter != null else null
+	_verifier(ligne_objet != null and ligne_objet.text.contains("×%d" % declaree),
 		"…et la ligne dit ce qu'il en reste : %s" % (ligne_objet.text if ligne_objet != null else ""))
 
 	# 2. L'OR DU MARCHAND EST AFFICHÉ : sans lui, un refus de rachat serait incompréhensible.
@@ -649,28 +675,43 @@ func test_le_marche_vit_sur_sa_boutique() -> void:
 		"Son or est affiché à côté du nôtre : %s" % (label_or.text if label_or != null else ""))
 
 	# 3. ACHETER décrémente le RAYON, et le marchand ENCAISSE.
-	var acheter: Button = vitrine.get_child(0).find_child("Acheter_0", true, false)
-	_verifier(acheter != null, "La marchandise a son bouton d'achat")
-	if acheter != null:
+	#
+	# ⚠️⚠️ ON MESURE LA RELATION, JAMAIS LES PRIX : le marchand gagne EXACTEMENT ce que la guilde a payé, et
+	# le rayon perd exactement une pièce. Les prix eux-mêmes sont de la DONNÉE — celle de l'objet que cet
+	# essai monte, comme les taux du marchand — et ils bougent (l'auteur les règle).
+	_verifier(acheter != null and not acheter.disabled, "La marchandise a son bouton d'achat")
+	var or_avant: int = GameState.gold
+	var bourse_avant: int = etat.or_restant
+	var bourse_de_guilde_avant: int = GameState.inventaire_guilde.size()
+	if acheter != null and not acheter.disabled:
 		acheter.pressed.emit()
-	var etat := GameState.get_boutique(fiche)
-	_egal(etat.quantite_restante(epee), 1, "Acheter décrémente le rayon")
-	_egal(etat.or_restant, 50, "…et le marchand encaisse (20 + 30)")
-	_egal(GameState.gold, 970, "…ce que la guilde a payé")
-	_egal(GameState.inventaire_guilde.size(), 2, "L'objet acheté entre dans sa bourse")
+	_egal(etat.quantite_restante(epee), declaree - 1, "Acheter décrémente le rayon")
+	_egal(
+		etat.or_restant, bourse_avant + (or_avant - GameState.gold),
+		"…et le marchand encaisse exactement ce que la guilde a payé"
+	)
+	_egal(
+		GameState.inventaire_guilde.size(), bourse_de_guilde_avant + 1,
+		"L'objet acheté entre dans sa bourse"
+	)
 
 	# 4. VENDRE : il paie avec SA bourse (le taux du MARCHAND, pas celui du marchand anonyme), et
 	# l'objet entre dans son rayon — c'est ainsi qu'on lui prend son or et qu'on le lui reprend.
+	# ⚠️ Là encore la RELATION : sa bourse baisse exactement de ce que la guilde a encaissé.
 	var bourse: VBoxContainer = marche.find_child("ListeBourse", true, false)
-	var ligne_dague: Button = bourse.get_child(0).find_child("Vendre_0", true, false)
+	var ligne_dague: Button = bourse.find_child("Vendre_0", true, false)
 	_verifier(ligne_dague != null, "La bourse de la guilde a son bouton de vente")
 
-	if ligne_dague != null:
+	var or_avant_vente: int = GameState.gold
+	var bourse_avant_vente: int = etat.or_restant
+	if ligne_dague != null and not ligne_dague.disabled:
 		ligne_dague.pressed.emit()
 	_verifier(etat.rachetes.size() == 1, "Le marchand garde l'objet en mémoire")
 	_verifier(etat.a_en_rayon(modeste), "…et le remet en rayon")
-	_egal(etat.or_restant, 50 - 16, "…et sa bourse baisse de ce qu'il a payé (40 × 40 %)")
-	_egal(GameState.gold, 970 + 16, "…ce que la guilde a encaissé")
+	_egal(
+		etat.or_restant, bourse_avant_vente - (GameState.gold - or_avant_vente),
+		"…et sa bourse baisse exactement de ce qu'il a payé"
+	)
 
 	# 5. UN LIEU QUI NE DÉCLARE AUCUNE BOUTIQUE reçoit un ÉTAL : son rayon est VIDE (il ne vend rien),
 	# et c'est là qu'on peut tout de même vendre son butin.

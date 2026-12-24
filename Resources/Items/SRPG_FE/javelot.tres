@@ -42,13 +42,13 @@ effets = Array[ExtResource("3_nn6nh")]([SubResource("EffetCapacite_toucher_faibl
 
 [resource]
 script = ExtResource("4_64jrx")
-id = "iron_spear"
-nom = "Lance de fer"
+id = "javelot"
+nom = "Javelot"
 emplacement = 3
 classes_autorisees = Array[int]([66, 76, 83, 84, 86, 87, 88, 67, 63])
 srpg_categorie = "lance"
 effets_conditionnels = Array[ExtResource("2_xcq8m")]([SubResource("EffetConditionnel_fort"), SubResource("EffetConditionnel_faible")])
-bonus_attaque = 2
+bonus_attaque = 5
 range_squares = 2
 riposte_active = true
 metadata/_custom_type_script = "uid://dohakb26uyrrx"

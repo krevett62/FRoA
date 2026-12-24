@@ -25,6 +25,11 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite). Ce n'est pas un masque : un essai
+	# qui veut un autre système le pose APRÈS cette ligne, et les valeurs figées tombent toujours.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -76,6 +81,13 @@ func _anneau(bonus: int, cumulable: bool = true) -> FicheItem:
 ## 1. LES OBJETS SE CUMULENT — « en général les objets », sauf décision contraire
 ## ==============================================================================
 
+## ⭐ LE MALUS DU PALIER « ÉPUIÉ », LU AU CATALOGUE — jamais recopié (24 déc. 2026 : cet essai écrivait
+## « −5 » en dur dans ses trois attentes, et il est tombé le jour où les paliers de fatigue ont changé de
+## valeur ; Fatigue.gd les pose depuis FATIGUE_EFFET_SEUIL_1/2/3, voir `get_paliers`).
+func _malus_epuise() -> float:
+	return float(GameConstants.FATIGUE_EFFET_SEUIL_2)
+
+
 func test_les_objets_se_cumulent() -> void:
 	_debut("Deux objets s'additionnent : deux anneaux +1 donnent +2")
 
@@ -103,10 +115,13 @@ func test_l_anneau_reste_et_le_malus_s_applique_apres() -> void:
 	var porte := _perso()
 	porte.equipement[GameConstants.SlotType.MAIN_D] = _anneau(1)
 	_egal(porte.get_stat_totale("attaque"), 3, "L'anneau +1 s'ajoute à la table (+3)")
-	porte.ajouter_fatigue(Fatigue.SEUIL_EPUISE)  # Épuisé : −5 à tous ses jets
+	porte.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
+	# ⚠️⚠️ LE MALUS N'EST PAS RECOPIÉ, ET C'EST LA LEÇON DE CET ESSAI (24 déc. 2026) : il écrivait
+	# « −5 » et « = −2 », et il est tombé le jour où le palier a changé de valeur. C'est la RÈGLE du
+	# palier qui parle — l'anneau, lui, RESTE, et le malus s'applique après.
 	_egal(
-		porte.get_stat_totale("attaque"), -2,
-		"Épuisé : 2 + 1 − 5 = −2 — l'anneau RESTE, et le malus s'applique après"
+		porte.get_stat_totale("attaque"), 2.0 + 1.0 - _malus_epuise(),
+		"Épuisé : la table + l'anneau − le malus du palier — l'anneau RESTE, et le malus s'applique après"
 	)
 
 	# 2. La même chose avec une BÉNÉDICTION au lieu de l'anneau : le malus, posé après, la remplace.
@@ -115,8 +130,8 @@ func test_l_anneau_reste_et_le_malus_s_applique_apres() -> void:
 	_egal(beni.get_stat_totale("attaque"), 3, "Une bénédiction +1 donne le même +3")
 	beni.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
 	_egal(
-		beni.get_stat_totale("attaque"), -3,
-		"…mais le malus la REMPLACE : 2 − 5 = −3, la bénédiction tombe"
+		beni.get_stat_totale("attaque"), 2.0 - _malus_epuise(),
+		"…mais le malus la REMPLACE : la table moins le malus du palier, la bénédiction tombe"
 	)
 
 	_fin("Un objet se cumule, un état prend la place")
@@ -193,8 +208,8 @@ func test_un_objet_qui_ne_se_cumule_pas() -> void:
 	# ⭐ Le malus vient APRÈS, et il est opposé : c'est donc lui qui occupe la place.
 	perso.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
 	_egal(
-		perso.get_stat_totale("attaque"), -2,
-		"Épuisé : le +1 reste, la fatigue remplace le +2 de l'anneau non cumulable (2 + 1 − 5)"
+		perso.get_stat_totale("attaque"), 2.0 + 1.0 - _malus_epuise(),
+		"Épuisé : le +1 reste, la fatigue remplace le +2 de l'anneau non cumulable"
 	)
 
 	_fin("Un objet non cumulable prend la place, il ne s'y ajoute pas")

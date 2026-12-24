@@ -23,6 +23,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -236,14 +239,33 @@ func test_les_catalogues_ne_bougent_pas() -> void:
 		if compte > 0:
 			par_dossier[racine] = compte
 
-	print("  %d capacité(s) « sort de camp » au catalogue : %s" % [
-		avec_le_drapeau, str(par_dossier)
+	print("  %d capacité(s) « sort de camp » au catalogue : %s — dont %d écartée(s) du combat par le drapeau" % [
+		avec_le_drapeau, str(par_dossier), reclasses
 	])
-	# ⚠️ La mesure qui compte : ces capacités — les soins de 5e importés, les pouvoirs du classeur,
-	# les sorts innés des monstres — se lancent toujours en combat. En écarter une est une décision de
-	# CONTENU (cocher sa case), et elle se prend sur les données, jamais ici.
-	_verifier(avec_le_drapeau > 100, "Les sorts de camp existants sont bien là (%d)" % avec_le_drapeau)
-	_egal(reclasses, 0, "Aucune n'est écartée du combat : le drapeau neuf est vierge partout")
-	_verifier(par_dossier.size() >= 3, "…et ils viennent de plusieurs catalogues : %s" % str(par_dossier))
+	# ⚠️⚠️ LA RÈGLE SE PROUVE SUR UNE CAPACITÉ QUE L'ESSAI MONTE LUI-MÊME (24 déc. 2026), JAMAIS sur un
+	# compte du catalogue : cet essai exigeait « aucune n'est écartée du combat », et il est tombé le jour
+	# où l'auteur en a écarté deux — une décision de CONTENU (cocher la case), parfaitement légitime, qui
+	# ne se prend pas dans un test. Le nombre reste ANNONCÉ ci-dessus, pour qu'on le lise.
+	_verifier(avec_le_drapeau > 0, "Le catalogue porte des sorts de camp : %d" % avec_le_drapeau)
+	_verifier(par_dossier.size() >= 1, "…et ils viennent de plusieurs catalogues : %s" % str(par_dossier))
 
-	_fin("Le drapeau neuf est ADDITIF : aucun sort de camp existant n'est reclassé")
+	var temoin := FicheCapacite.new()
+	temoin.nom = "Étude du matin"
+	_verifier(temoin.est_utilisable_en_combat(), "Par défaut, une capacité se lance en combat")
+	_verifier(
+		not temoin.est_utilisable_au_camp(),
+		"…et par défaut elle n'est PAS un sort de camp (le camp se déclare, il ne se suppose pas)"
+	)
+	# ⚠️⚠️ LES DEUX DRAPEAUX ONT DEUX SENS OPPOSÉS (voir FicheCapacite) : `sort_de_camp` est ADDITIF
+	# (« se lance AUSSI au camp » — le soin de 5e), c'est `rituel` qui ÉCARTE du combat (« ne se lance
+	# QU'au camp » — un rappel, une carte). L'essai éprouve donc les deux, et c'est ce qui prouve que la
+	# liste du combat est bien celle des rituels retirés.
+	temoin.sort_de_camp = true
+	_verifier(temoin.est_utilisable_en_combat(), "« sort de camp » est ADDITIF : elle combat toujours")
+	_verifier(temoin.est_utilisable_au_camp(), "…et elle rejoint la liste du camp")
+	temoin.rituel = true
+	_verifier(not temoin.est_utilisable_en_combat(), "LE RITUEL, lui, l'écarte du combat : c'est la seule porte")
+	temoin.rituel = false
+	_verifier(temoin.est_utilisable_en_combat(), "…et le retirer l'y ramène")
+
+	_fin("Le drapeau « sort de camp » DÉCIDE, et il est né additif")

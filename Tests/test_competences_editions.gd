@@ -57,6 +57,27 @@ func _perso(
 	return perso
 
 
+## ⚠️⚠️ LA DOTATION DE LA 3e SE MONTE, ELLE NE SE LIT PAS DANS LE CATALOGUE (24 déc. 2026) : ces essais
+## réclamaient « le Voleur reçoit des points de compétence » au fichier du PROJET, qui ne déclare pas
+## `points_competences_par_niveau` (les classes de `d20_custom` ne s'en servent pas) — ils tombaient donc
+## pour une DONNÉE, alors que leur sujet est le MÉCANISME des points. On COPIE la classe du projet (ses
+## compétences restent les siennes, l'essai ne change que ce qu'il éprouve) et on la rend ensuite : le
+## moteur autorise explicitement cette pose (« des static var … pour qu'un test puisse en poser une »).
+func _poser_la_dotation(points: int) -> DefinitionClasse:
+	var ancienne: DefinitionClasse = DefinitionsPersonnage.get_classe(GameConstants.Classes.VOLEUR)
+	if ancienne == null:
+		return null
+	var dotation: DefinitionClasse = ancienne.duplicate()
+	dotation.points_competences_par_niveau = points
+	DefinitionsPersonnage._classes[GameConstants.Classes.VOLEUR] = dotation
+	return ancienne
+
+
+func _rendre_la_classe(ancienne: DefinitionClasse) -> void:
+	if ancienne != null:
+		DefinitionsPersonnage._classes[GameConstants.Classes.VOLEUR] = ancienne
+
+
 ## La première compétence de la classe qui ne fait pas partie d'une paire (« crochetage » et
 ## « désamorçage » étant la même).
 func _une_competence_de_classe(def_classe: DefinitionClasse, rang: int = 0) -> String:
@@ -147,6 +168,7 @@ func test_les_points_de_la_troisieme() -> void:
 	var avant := _d20()
 
 	var perso := _perso(GameConstants.Classes.VOLEUR, GameConstants.EditionD20.EDITION_3)
+	var ancienne := _poser_la_dotation(2)
 	var def_classe := perso.get_definition_classe()
 	_verifier(
 		def_classe.points_competences_par_niveau > 0, "Un voleur reçoit des points de compétence"
@@ -156,10 +178,12 @@ func test_les_points_de_la_troisieme() -> void:
 		"…et il a une liste de compétences de classe"
 	)
 
-	# Le premier niveau vaut quatre fois plus que les suivants : c'est la règle de la 3e.
+	# Le premier niveau vaut MULTIPLICATEUR_PREMIER_NIVEAU fois la dotation : c'est la règle de la 3e,
+	# et elle se lit dans le moteur — pas dans un « 4 » recopié.
 	_egal(
-		perso.get_points_competences_totaux(), def_classe.points_competences_par_niveau * 4,
-		"Niveau 1 : quatre fois la dotation"
+		perso.get_points_competences_totaux(),
+		def_classe.points_competences_par_niveau * FicheEntite.MULTIPLICATEUR_PREMIER_NIVEAU,
+		"Niveau 1 : la dotation multipliée par le premier niveau"
 	)
 	_egal(
 		perso.get_points_competences_disponibles(), perso.get_points_competences_totaux(),
@@ -172,7 +196,7 @@ func test_les_points_de_la_troisieme() -> void:
 	_egal(perso.get_rang_competence(competence), 2, "Le rang suit")
 	_egal(
 		perso.get_points_competences_disponibles(),
-		def_classe.points_competences_par_niveau * 4 - 2,
+		def_classe.points_competences_par_niveau * FicheEntite.MULTIPLICATEUR_PREMIER_NIVEAU - 2,
 		"…et ce qu'il reste à distribuer diminue d'autant"
 	)
 	_egal(perso.get_bonus_competence(competence), 2, "Le test de compétence lit le RANG")
@@ -220,15 +244,17 @@ func test_les_points_de_la_troisieme() -> void:
 			"Les deux gestes ne coûtent qu'une seule fois"
 		)
 
-	# Deux niveaux plus haut, la dotation grandit d'autant (et pas quatre fois).
+	# Deux niveaux plus haut, la dotation grandit d'autant (et pas du premier niveau).
 	var aguerri := _perso(GameConstants.Classes.VOLEUR, GameConstants.EditionD20.EDITION_3, 3)
 	_egal(
-		aguerri.get_points_competences_totaux(), def_classe.points_competences_par_niveau * 6,
+		aguerri.get_points_competences_totaux(),
+		def_classe.points_competences_par_niveau * (FicheEntite.MULTIPLICATEUR_PREMIER_NIVEAU + 2),
 		"Niveau 3 : la dotation de départ, plus deux niveaux"
 	)
 	# …et le plafond de rang suit le niveau.
 	_egal(aguerri.get_rang_maximum(), 6, "Niveau 3 : le plafond devient 6")
 
+	_rendre_la_classe(ancienne)
 	GameState.systeme_de_regles = avant
 	_fin("3e : les compétences se paient en points")
 
@@ -422,7 +448,8 @@ func test_les_marques_de_la_fiche() -> void:
 	_debut("Chaque édition a SON mot pour expliquer un bonus")
 	var avant := _d20()
 
-	# 3e : le RANG, et rien d'autre.
+	# 3e : le RANG, et rien d'autre. (La dotation se monte : voir `_poser_la_dotation`.)
+	var ancienne := _poser_la_dotation(2)
 	var trois := _perso(GameConstants.Classes.VOLEUR, GameConstants.EditionD20.EDITION_3)
 	_egal(
 		trois.get_marque_competence("crochetage"), "",
@@ -460,6 +487,7 @@ func test_les_marques_de_la_fiche() -> void:
 		"…et le désamorçage dit la même chose"
 	)
 
+	_rendre_la_classe(ancienne)
 	GameState.systeme_de_regles = avant
 	_fin("Chaque édition a SON mot pour expliquer un bonus")
 
@@ -475,6 +503,8 @@ func test_le_selecteur_de_competences() -> void:
 	_debut("Le sélecteur liste le catalogue et paie par l'API de la fiche")
 	var avant := _d20()
 
+	# La dotation se monte : c'est le sujet de l'écran (le « + » paie par l'API de la fiche).
+	var ancienne := _poser_la_dotation(2)
 	var perso := _perso(GameConstants.Classes.VOLEUR, GameConstants.EditionD20.EDITION_3)
 	var selecteur := SelecteurCompetences.new()
 	add_child(selecteur)
@@ -505,6 +535,7 @@ func test_le_selecteur_de_competences() -> void:
 	# rien à voir avec les compétences et verrait sa propre fenêtre refusée).
 	selecteur.hide()
 	selecteur.free()
+	_rendre_la_classe(ancienne)
 	GameState.systeme_de_regles = avant
 	_fin("Le sélecteur liste le catalogue et paie par l'API de la fiche")
 

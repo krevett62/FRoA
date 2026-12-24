@@ -3828,7 +3828,7 @@ const STATS_DERIVEES_D100: Dictionary = {
 	"mdf": "mental"            ## Mdf : encaisser le magique
 }
 
-## ⭐⭐⭐ LES MÊMES QUATRE DÉRIVÉES, DITES PAR CHAQUE SYSTÈME (demande de l'auteur, 25 déc. 2026 : « tu peux les
+## ⭐⭐⭐ LES MÊMES QUATRE DÉRIVÉES, DITES PAR CHAQUE SYSTÈME (demande de l'auteur, 24 déc. 2026 : « tu peux les
 ## séparer pour le d100 et le SRPG ? »). Elles DIFFÈRENT, et c'est tout l'intérêt : les deux systèmes nomment la
 ## même dérivée autrement, exactement comme les caractéristiques (voir NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME).
 ##
@@ -3871,7 +3871,7 @@ static func get_nom_stat_derivee(cle: String) -> String:
 			## libellés qu'avant — et tout système qui ne se prononce pas retombe ici, jamais ailleurs.
 			return NOMS_STATS_DERIVEES_D100.get(cle, cle)
 
-## ⭐⭐⭐ LES ABRÉGÉS DE CES MÊMES QUATRE DÉRIVÉES (demande de l'auteur, 25 déc. 2026 : « les abrégés de stats
+## ⭐⭐⭐ LES ABRÉGÉS DE CES MÊMES QUATRE DÉRIVÉES (demande de l'auteur, 24 déc. 2026 : « les abrégés de stats
 ## secondaires du d100 et du SRPG, j'aimerais les modifier »). Ils vivaient EN DUR dans la feuille de personnage
 ## (`Scenes/Hub/popup_fiche_perso.gd`), et les MÊMES pour les deux systèmes : on ne pouvait donc les changer qu'en
 ## touchant l'affichage, et jamais pour un seul des deux. Les voici, à côté des noms, chacun dans sa colonne.
@@ -3901,7 +3901,7 @@ static func get_abrege_stat_derivee(cle: String) -> String:
 		_:
 			return ABREVIATIONS_STATS_DERIVEES_D100.get(cle, cle)
 
-## ⭐⭐⭐ LES SIGLES DES SIX VALEURS DE COMBAT DU SRPG (demande de l'auteur, 25 déc. 2026 : « peux-tu me passer les
+## ⭐⭐⭐ LES SIGLES DES SIX VALEURS DE COMBAT DU SRPG (demande de l'auteur, 24 déc. 2026 : « peux-tu me passer les
 ## 6 valeurs (PRE, CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ? »).
 ##
 ## Ces six-là sont les DEUX MOITIÉS des formules de toucher de ce système : PRE et ESQ pour l'arme, PWR et RFL pour

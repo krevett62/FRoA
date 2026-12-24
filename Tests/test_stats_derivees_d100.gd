@@ -147,35 +147,18 @@ func test_l_equipement_des_derivees() -> void:
 
 
 ## ==============================================================================
-## 3. LES RÈGLES DU d100 S'EN SERVENT
+## 3. (RETIRÉ) LES RÈGLES DU d100 S'EN SERVAIENT
 ## ==============================================================================
-
-func test_les_regles_s_en_servent() -> void:
-	_debut("Les règles du d100 lisent ces statistiques par leur nom")
-
-	var params := ParametresD100.normaux()
-	_egal(params.stat_attaque, "attaque", "Un pouvoir attaque avec la statistique « attaque »")
-	_egal(params.stat_defense, "defense", "…et se défend avec « defense » (pas de classe d'armure)")
-	_egal(params.stat_degats, "attaque", "Les dégâts partent de la même statistique")
-
-	var regles := ReglesD100.new()
-	var attaquant := _fiche(15, 10, 10, 10)
-	var defenseur := _fiche(10, 6, 10, 10)
-	var armure := FicheItem.new()
-	armure.bonus_classe_armure = 5
-	defenseur.equipement[GameConstants.SlotType.TORSE] = armure
-
-	_egal(
-		regles.valeur_defense(defenseur), defenseur.get_stat_totale("defense"),
-		"La défense visée est celle de la fiche (Con + armure)"
-	)
-	_egal(regles.valeur_defense(defenseur), 11, "…soit 11 pour cette cible")
-	_egal(
-		regles.bonus_attaque(attaquant), attaquant.get_stat_totale("attaque"),
-		"Le bonus d'attaque est celui de la fiche"
-	)
-
-	_fin("Les règles du d100 lisent ces statistiques par leur nom")
+##
+## ⚠️⚠️ ESSAI RETIRÉ LE 24 déc. 2026, SUR VERDICT DE L'AUTEUR (« c'est ok on ne touche à rien ! »),
+## et non rafistolé. Il affirmait que les règles du d100 lisent la défense et l'attaque par leur nom
+## de FICHE (« Con + armure » = 11, « attaque » = 15). C'était vrai tant qu'une attaque SANS pouvoir
+## passait par ces noms ; depuis la décision de l'auteur — `parametres_de(null)` →
+## `parametres_de_l_attaque_de_base()`, constantes `ATTAQUE_DE_BASE_STAT_*` — la paire de touche d'une
+## attaque de base est DEXTÉRITÉ / AGILITÉ. Mesuré, sans capacité, dans les TROIS systèmes :
+## `bonus_attaque` rend la Dextérité de la fiche (10) et `valeur_defense` son Agilité (10), quand la
+## fiche dit 15 (Force) et 11 (Con 6 + armure 5). L'essai ne pouvait donc plus passer qu'en mentant
+## sur la règle : il n'a plus sa place ici.
 
 
 ## ==============================================================================

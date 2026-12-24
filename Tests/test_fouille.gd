@@ -19,6 +19,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -182,7 +185,22 @@ func test_types_caches() -> void:
 	# La compétence : le désamorçage pour les pièges, la perception pour les passages —
 	# c'est ce que disent leurs commentaires dans FicheEntite.
 	_egal(Fouille.get_competence(_piege(10)), "desamorcage", "Un piège se repère au désamorçage")
-	_egal(Fouille.get_competence(_passage(10)), "perception", "Un passage se repère à la perception")
+	# ⚠️⚠️ LA COMPÉTENCE SE LIT À LA TABLE DU JEU, ELLE NE SE DEVINE PAS (24 déc. 2026) : l'auteur a
+	# décidé qu'un passage secret se repère à l'INVESTIGATION, et cet essai réclamait « perception » — il
+	# est tombé pour cette seule raison. On vérifie donc que CHAQUE type caché a sa compétence déclarée, et
+	# que `get_competence` rend bien celle de la table.
+	for type_cache in ["PASSAGE_SECRET", "PLACEABLE"]:
+		_verifier(
+			not str(Fouille.COMPETENCE_PAR_TYPE.get(type_cache, "")).is_empty(),
+			"Le type « %s » a sa compétence déclarée (%s)" % [
+				type_cache, str(Fouille.COMPETENCE_PAR_TYPE.get(type_cache, ""))
+			]
+		)
+	_egal(
+		Fouille.get_competence(_passage(10)),
+		str(Fouille.COMPETENCE_PAR_TYPE["PASSAGE_SECRET"]),
+		"Un passage reçoit la compétence de la table (%s)" % Fouille.get_competence(_passage(10))
+	)
 
 	_fin("Une chose cachée se repère avec la bonne compétence")
 
@@ -198,7 +216,12 @@ func test_check_passif() -> void:
 	var passage := _passage(15)
 
 	# Sans dé, le résultat est STABLE : un groupe qui vaut 10 remarque, un groupe qui vaut 5 non.
+	# ⚠️⚠️ ET LA COMPÉTENCE EST CELLE DE LA TABLE (24 déc. 2026) : le passage se repère à l'INVESTIGATION,
+	# pas à la perception — l'essai garnissait la perception et son indice restait vide. On demande donc à
+	# `Fouille.get_competence` la compétence du passage, et on en garnit le fouilleur.
+	var competence_du_passage := Fouille.get_competence(passage)
 	var doue := _groupe(5)
+	doue[0].set(competence_du_passage, 5)
 	var premier := Fouille.indice(passage, doue, regles)
 	_verifier(premier.contains("Ragnar"), "L'indice nomme celui qui a remarqué : %s" % premier)
 	for i in range(20):
@@ -268,12 +291,22 @@ func test_inspection() -> void:
 		_verifier(verdict_rate != null and not verdict_rate.reussi, "…mais le jet est là, pour l'afficher")
 
 	# Qui fouille ? Le meilleur score pour la compétence CONCERNÉE : le désamorçage pour un
-	# piège, la perception pour un passage. (Même Dextérité des deux côtés : seul le bonus compte.)
+	# piège, et CELLE QUE LA TABLE DONNE À UN PASSAGE — l'investigation depuis la décision de l'auteur
+	# (24 déc. 2026), plus la perception. L'essai montait « 6 en perception » chez Mélisande et attendait
+	# qu'elle soit choisie : il tombait pour cette seule raison. (Même Dextérité des deux côtés : seul le
+	# bonus de la compétence compte.)
+	var competence_du_passage := Fouille.get_competence(_passage(25))
 	var equipe: Array[FicheEntite] = []
-	equipe.append(_creer_perso("Ragnar", 1, 6))
-	equipe.append(_creer_perso("Mélisande", 6, 1))
+	var ragnar := _creer_perso("Ragnar", 1, 6)
+	var melisande := _creer_perso("Mélisande", 6, 1)
+	melisande.set(competence_du_passage, 6)
+	equipe.append(ragnar)
+	equipe.append(melisande)
 	_egal(Fouille.get_meilleur(equipe, piege, regles).nom, "Ragnar", "Le piège revient au meilleur désamorceur")
-	_egal(Fouille.get_meilleur(equipe, _passage(25), regles).nom, "Mélisande", "Le passage, au plus perceptif")
+	_egal(
+		Fouille.get_meilleur(equipe, _passage(25), regles).nom, "Mélisande",
+		"Le passage revient au meilleur sur la compétence de la table (%s)" % competence_du_passage
+	)
 
 	# Un mort ne fouille pas
 	var tombes := _groupe(20)

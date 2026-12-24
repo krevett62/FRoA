@@ -20,6 +20,13 @@ const CHEMIN_OPTIONS_DU_TEST: String = "user://sauvegardes_test/options_creation
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	# ⚠️ ET LE MÊME REMÈDE POUR TOUT LE RESTE (24 déc. 2026) : les DOSSIERS de définitions (classes, races),
+	# la CONFIGURATION active et le DOSSIER DES RÉGIONS souffrent du même sort — une suite voisine les
+	# remplace et, interrompue par une assertion, ne les rend jamais. Mesuré : plus de monde du tout, et un
+	# catalogue retombé sur les classes du moteur. Voir Tests/socle_du_projet.gd, qui rend le projet entier.
+	SocleDuProjet.rendre()
 	# ⭐ LE MODE DE MONTÉE est une règle de PARTIE (ConfigurationPartie.mode_montee) : ce fichier part
 	# toujours de REPOS (celui du d20), et les tests qui la changent le disent.
 	ConfigurationPartie.get_active().mode_montee = GameConstants.ModeMontee.REPOS

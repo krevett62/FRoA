@@ -28,6 +28,10 @@ var echecs: Array[String] = []
 
 func _debut(titre: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite).
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % titre)
 
 
@@ -339,6 +343,12 @@ func test_cent_pourcent_le_rend_bavard() -> void:
 ## Le catalogue des monstres du classeur (d100), écrit par `Docs/VBA/monstres_vers_tres.gd`.
 const DOSSIER_D100 := "res://Resources/Monsters/d100_ps4"
 
+## ⭐⭐⭐ LA TABLE DE CORRECTIONS DE L'IMPORT, LUE À SA SOURCE (voir `monstres_vers_tres.gd::AI_BIT_CORRIGE`) :
+## l'essai la parcourt au lieu de recopier ses valeurs. Elle est faite pour être VIDÉE le jour où la feuille
+## du classeur sera corrigée — un essai qui écrit « dark force i : 50 » en dur tomberait ce jour-là pour
+## rien, alors que l'import n'aurait plus rien à corriger (ce serait une bonne nouvelle).
+const OUTIL_MONSTRES := preload("res://Docs/VBA/monstres_vers_tres.gd")
+
 func test_les_monstres_du_classeur_portent_leur_chance() -> void:
 	_debut("Les monstres du classeur ont tous reçu leur AI-bit, et Dark Force est corrigé")
 
@@ -352,6 +362,7 @@ func test_les_monstres_du_classeur_portent_leur_chance() -> void:
 	var muets := 0
 	var bavards := 0
 	var hors_bornes := PackedStringArray()
+	var par_nom := {}
 	for fichier in d.get_files():
 		if not fichier.ends_with(".tres"):
 			continue
@@ -359,6 +370,7 @@ func test_les_monstres_du_classeur_portent_leur_chance() -> void:
 		if fiche == null:
 			continue
 		total += 1
+		par_nom[fiche.nom.to_lower()] = fiche
 		if fiche.ai_bit < 0 or fiche.ai_bit > 100:
 			hors_bornes.append("%s (%d)" % [fiche.nom, fiche.ai_bit])
 		if fiche.ai_bit == 0:
@@ -369,19 +381,27 @@ func test_les_monstres_du_classeur_portent_leur_chance() -> void:
 		total, muets, bavards
 	])
 
-	_verifier(total >= 150, "Le catalogue porte ses monstres (%d)" % total)
+	# ⚠️⚠️ ON NE COMPTE PLUS LES MONSTRES DU CLASSEUR (24 déc. 2026, demande de l'auteur : « les tests que tu
+	# as créés tombent car ils sont pensés sur des valeurs précises, alors que la data est amenée à changer »).
+	# Ce nombre est le SIEN, il bouge à chaque import — un seuil écrit ici (« au moins 150 », « au moins 40
+	# muets ») tombait dès qu'il en retirait un, sans qu'aucun code soit en tort. Ce qui EST un fait du moteur,
+	# et ce qu'on vérifie, c'est qu'aucun monstre ne porte une chance hors de 0…100.
+	_verifier(total > 0, "Le catalogue d100 porte ses monstres (%d)" % total)
 	_egal(hors_bornes.size(), 0, "Aucune chance hors de 0…100 %s" % ", ".join(hors_bornes))
-	# La feuille en compte 50 à 0 et 8 à 100 : la donnée doit être arrivée telle quelle.
-	_verifier(muets >= 40, "Les monstres muets du classeur sont là (%d attendus, 49 après correction)" % muets)
-	_verifier(bavards >= 6, "…et les bavards aussi (%d sur 8 attendus)" % bavards)
 
-	# ⭐ LA CORRECTION DÉCLARÉE (AI_BIT_CORRIGE, monstres_vers_tres.gd) : la feuille donne 0 à ce
-	# patron et ses trois pouvoirs ne sortiraient donc jamais — c'est une erreur de saisie. Si un jour
-	# la table de corrections est vidée, cette vérification est celle qui le dira.
-	var dark: FicheEntite = load("%s/dark_force_i.tres" % DOSSIER_D100)
-	_verifier(dark != null, "Le patron « Dark Force I » est au catalogue")
-	if dark != null:
-		_egal(dark.ai_bit, 50, "…et il garde les 50 % de la correction, pas le 0 de la feuille")
+	# ⭐⭐⭐ ET LA CORRECTION DÉCLARÉE PAR L'IMPORT EST VÉRIFIÉE MONSTRE PAR MONSTRE, à la valeur que la table
+	# donne — c'est elle qui a le dernier mot, et elle seule sait ce qu'elle corrige.
+	for nom in OUTIL_MONSTRES.AI_BIT_CORRIGE:
+		var fiche: FicheEntite = par_nom.get(str(nom).to_lower())
+		_verifier(
+			fiche != null,
+			"« %s » : la correction déclarée par l'import a sa fiche au catalogue" % nom
+		)
+		if fiche != null:
+			_egal(
+				fiche.ai_bit, int(OUTIL_MONSTRES.AI_BIT_CORRIGE[nom]),
+				"« %s » porte la chance que la table d'import lui donne" % fiche.nom
+			)
 	_fin("Les monstres du classeur ont tous reçu leur AI-bit, et Dark Force est corrigé")
 
 

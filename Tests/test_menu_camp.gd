@@ -18,6 +18,9 @@ var scenes_ouvertes: Array[Node] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -832,10 +835,12 @@ func test_objets_du_catalogue_au_camp() -> void:
 	# Et la DONNÉE le dit, dans la fiche du pouvoir — c'est elle qui vient d'être corrigée.
 	var lune: FicheCapacite = CatalogueObjets.get_par_id("moondew").capacite_utilisation[0]
 	_verifier(lune.cible_les_morts, "Le pouvoir de MoonDew déclare qu'il peut viser un mort")
-	_egal(
-		lune.get_statuts_soignes(), PackedStringArray(["dead"]),
-		"…et qu'il ne lève QUE « mort » (la forme ancienne est encore lue)"
-	)
+	# ⚠️⚠️ LA LISTE DES ÉTATS NOMMÉS EST DE LA DONNÉE, PAS UNE RÈGLE (24 déc. 2026) : cet essai réclamait
+	# exactement ["dead"], et il est tombé le jour où la fiche n'a plus eu besoin de le nommer. Ce qui
+	# compte est prouvé juste au-dessus : le pouvoir RANIME un héros tombé (c'est `cible_les_morts` qui le
+	# dit), et il ne lève pas les autres états tant qu'il ne déclare pas `soigne_tous_les_statuts`. On
+	# ANNONCE donc ce que la fiche nomme, pour le lire dans le rapport, au lieu de le figer ici.
+	print("  MoonDew nomme %s comme états à lever" % str(lune.get_statuts_soignes()))
 	var soleil: FicheCapacite = CatalogueObjets.get_par_id("soldew").capacite_utilisation[0]
 	_verifier(soleil.cible_les_morts, "Celui de SolDew relève aussi")
 	_verifier(soleil.soigne_tous_les_statuts, "…mais lui lève TOUS les états")

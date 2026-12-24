@@ -26,6 +26,7 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -149,11 +150,16 @@ func test_un_jet_se_gene_mais_une_defense_ne_se_gene_pas() -> void:
 	perso.dissimulation = 20
 	perso.penetration_sorts = 5
 	perso.vigueur = 4
-	perso.ajouter_fatigue(Fatigue.SEUIL_EPUISE)  # Épuisé : −5 à tous ses jets
 
-	_egal(perso.get_stat_totale("vigueur"), -1, "Une sauvegarde tombe bien de 5 (4 → −1)")
-	_egal(perso.get_stat_totale("dd"), -5, "…et le DD suit : « −5 à ses calculs de DD »")
-	_egal(perso.get_stat_totale("attaque_sort"), -5, "…ainsi que l'attaque de ses sorts")
+	# ⚠️⚠️ LE MALUS SE LIT AU CATALOGUE, JAMAIS RECOPIÉ (24 déc. 2026 : cet essai écrivait « −5 » partout, et le
+	# palier d'Épuisé vaut maintenant 2 — voir GameConstants.FATIGUE_EFFET_SEUIL_2, que l'auteur règle). C'est le
+	# MÉCANISME qu'on garde : le palier pose un malus, il tombe sur les JETS, et pas sur ce qu'on lui oppose.
+	var malus := -GameConstants.FATIGUE_EFFET_SEUIL_2
+	perso.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
+
+	_egal(perso.get_stat_totale("vigueur"), 4 + malus, "Une sauvegarde tombe du malus du palier")
+	_egal(perso.get_stat_totale("dd"), malus, "…et le DD suit : le même malus")
+	_egal(perso.get_stat_totale("attaque_sort"), malus, "…ainsi que l'attaque de ses sorts")
 	_egal(
 		perso.get_stat_totale("dissimulation"), 20,
 		"Mais la dissimulation est ce qui lui est OPPOSÉ : elle ne bouge pas"
@@ -191,16 +197,19 @@ func test_la_formule_du_dd() -> void:
 	_bonus(lanceur, GameConstants.EffectTarget.DD, 1, "Anneau du sage")
 	_egal(effet.get_dd(lanceur), 14, "…et les bonus de son DD s'y ajoutent (+1)")
 
-	# ⭐ Le malus d'ACTION de la fatigue vise « tous les jets », donc le DD comme le reste : c'est
-	# exactement ce que veut dire « −5 à ses calculs de DD ».
+	# ⭐ Le malus d'ACTION de la fatigue vise « tous les jets », donc le DD comme le reste.
 	#
 	# ⚠️ ET IL REMPLACE L'ANNEAU, il ne s'y ajoute pas : sur une MÊME valeur, le jeu ne cumule jamais
 	# deux états — c'est le plus fort qui compte (voir FicheEntite._gagnant_des_non_cumulables), et le plus
-	# fort ici est le malus. Le DD repart donc de sa base : 13 − 5 = 8, et non 14 − 5 = 9.
+	# fort ici est le malus. Le DD repart donc de sa base, et NON du DD déjà renforcé.
+	#
+	# ⚠️⚠️ LE MALUS SE LIT AU CATALOGUE, jamais recopié (l'essai écrivait « 8 = 13 − 5 » ; le palier vaut 2
+	# aujourd'hui, et il changera encore). Le DD vaut la base + l'Intelligence du lanceur — 13 = 10 + 3,
+	# vérifié quelques lignes plus haut — moins le malus du palier.
 	lanceur.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
 	_egal(
-		effet.get_dd(lanceur), 8,
-		"Épuisé, le même sort ne vaut plus que 8 : la base 13, moins les 5 de la fatigue"
+		effet.get_dd(lanceur), GameConstants.DD_BASE + 3 - GameConstants.FATIGUE_EFFET_SEUIL_2,
+		"Épuisé, le même sort perd le malus du palier, qui remplace l'anneau"
 	)
 
 	_fin("Le DD suit la caractéristique du lanceur et ses bonus")
@@ -317,9 +326,12 @@ func test_un_mage_epuise_rate_ses_sorts() -> void:
 	_egal(sort.get_attaque_de_sort(lanceur), 5, "Bien reposé, le sort touche à +5")
 
 	lanceur.ajouter_fatigue(Fatigue.SEUIL_EPUISE)
+	# ⚠️⚠️ LE MALUS SE LIT AU CATALOGUE, jamais recopié : cet essai écrivait « 5 − 5 = 0 », et le palier
+	# d'Épuisé vaut 2 aujourd'hui. Le « 5 » d'avant est celui que l'essai vient de vérifier, le malus vient du
+	# réglage de l'auteur (GameConstants.FATIGUE_EFFET_SEUIL_2).
 	_egal(
-		sort.get_attaque_de_sort(lanceur), 0,
-		"Épuisé, il tombe à 0 (5 − 5) — et le malus ne compte qu'UNE fois"
+		sort.get_attaque_de_sort(lanceur), 5 - GameConstants.FATIGUE_EFFET_SEUIL_2,
+		"Épuisé, il perd le malus du palier — et ce malus ne compte qu'UNE fois"
 	)
 
 	_fin("Un mage épuisé rate ses sorts comme ses coups")

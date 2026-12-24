@@ -28,6 +28,13 @@ var echecs: Array[String] = []
 
 func _debut(titre: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	# ⚠️ ET LE MÊME REMÈDE POUR TOUT LE RESTE (24 déc. 2026) : les DOSSIERS de définitions (classes, races),
+	# la CONFIGURATION active et le DOSSIER DES RÉGIONS souffrent du même sort — une suite voisine les
+	# remplace et, interrompue par une assertion, ne les rend jamais. Mesuré : plus de monde du tout, et un
+	# catalogue retombé sur les classes du moteur. Voir Tests/socle_du_projet.gd, qui rend le projet entier.
+	SocleDuProjet.rendre()
 	print("--- %s ---" % titre)
 
 
@@ -111,7 +118,13 @@ func test_un_essai_lance_ne_s_enregistre_pas() -> void:
 		arene._choix_joueur[0].selected = 1
 
 	var parti: bool = arene.call("preparer_l_essai")
-	_verifier(parti, "l'essai aurait dû partir (un héros et une carte sont choisis)")
+	# ⭐⭐ ET ELLE DIT POURQUOI (24 déc. 2026) : « l'essai n'est pas parti » a plusieurs causes possibles, et
+	# l'arène les annonce elle-même dans `_message` (« choisissez au moins un personnage », « trop d'équipes »…).
+	# Sans cette phrase, un rouge en suite ne dit rien de plus que « non », et il faut tout remonter à la main.
+	var raison := ""
+	if not parti:
+		raison = " — l'arène n'a rien dit" if arene._message == null else " — l'arène dit : « %s »" % arene._message.text
+	_verifier(parti, "l'essai aurait dû partir (un héros et une carte sont choisis)%s" % raison)
 
 	# Ce que le lancement a posé : c'est la seule chose que les boutons de retour regardent.
 	_egal(GameState.slot_actuel, GameState.SLOT_AUCUN,

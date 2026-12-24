@@ -21,6 +21,10 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite).
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -133,10 +137,20 @@ func test_le_strategique_debloque_les_plafonds_et_rien_d_autre() -> void:
 	_egal(GameConstants.ecran_de_combat(strategique), GameConstants.ecran_de_combat(tactique),
 		"…donc les deux ouvrent le MÊME écran : celui du plateau")
 
-	# 2. ⭐⭐⭐ LES PLAFONDS : un seul les lève, et c'est le stratégique.
+	# 2. ⭐⭐⭐ LES PLAFONDS : LES DEUX MODES À PLATEAU LES LÈVENT (règle de l'auteur, 21 déc. 2026 : « mode
+	# tactique : défaut à 6/6 […] réglage possible (pas de maxi) ; mode stratégique : idem » — et c'est
+	# `GameConstants.les_plafonds_tombent` qui la porte, avec `joue_sur_le_plateau`).
+	#
+	# ⚠️⚠️ L'ESSAI DIT LA RELATION, IL N'ÉCRIT PAS LES VALEURS (24 déc. 2026) : il affirmait « seul le
+	# stratégique les lève » et il est tombé le jour où la tactique les a levés aussi. Ce qui doit être
+	# vrai, c'est que les plafonds tombent EXACTEMENT pour les modes qui se jouent sur le plateau.
 	_egal(GameConstants.les_plafonds_tombent(classique), false, "le classique garde les plafonds du jeu")
-	_egal(GameConstants.les_plafonds_tombent(tactique), false, "…la tactique aussi")
-	_egal(GameConstants.les_plafonds_tombent(strategique), true, "…et le stratégique les lève")
+	for mode in [tactique, strategique]:
+		_egal(
+			GameConstants.les_plafonds_tombent(mode), GameConstants.joue_sur_le_plateau(mode),
+			"les plafonds tombent pour le mode « %s », comme pour tout mode à plateau"
+			% GameConstants.nom_du_mode(mode)
+		)
 
 	# 3. ⭐ LES NOMS, POUR L'ÉCRAN : trois mots distincts, et un mode inconnu qui ne fait pas tomber l'affichage.
 	var noms: Array[String] = [

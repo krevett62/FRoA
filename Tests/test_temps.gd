@@ -15,6 +15,16 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
+	# ⚠️⚠️ MÊME RÈGLE POUR LES DOSSIERS DE DÉFINITIONS (24 déc. 2026) : d'autres suites pointent les dossiers
+	# du projet sur un dossier à elles (voir test_animations_du_combat) et, interrompues par une assertion, ne
+	# les rendent JAMAIS. Mesuré : plus aucune région (`get_region_par_defaut()` rend null) et le catalogue
+	# retombe sur les 16 classes du moteur au lieu des 5 du jeu, races comprises. On repart donc du socle du
+	# ⚠️ LE SOCLE DU PROJET EN UN APPEL (voir Tests/socle_du_projet.gd) : la configuration que le jeu charge
+	# lui-même (`GameState.CONFIGURATION_DEFAUT`), ses dossiers de classes et de races, la région du CATALOGUE.
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -201,13 +211,25 @@ func test_nuit_sur_la_route() -> void:
 	region.multiplicateur_nuit = 2.0
 	seed(7)
 
-	# Huit heures de jour (8 h → 16 h) : environ une sur deux
-	var jour := Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 8.0)).size()
-	_verifier(jour > 0 and jour < 8, "En plein jour, environ une heure sur deux : %d sur 8" % jour)
+	# ⚠️⚠️ UN JET PAR CRÉNEAU D'ÉTAPE, PLUS UN PAR HEURE (règle de l'auteur, 16 déc. 2026 : « un évènement
+	# toutes les HEURES_PAR_ETAPE maximum »). Un trajet de huit heures ne juge donc PAS huit fois, et cet
+	# essai est tombé le jour de cette correction parce qu'il attendait « huit événements ». Le nombre de
+	# jets se DÉDUIT maintenant de la constante, il ne s'écrit pas.
+	var creneaux := maxi(1, int(round(8.0 / GameConstants.HEURES_PAR_ETAPE)))
 
-	# Huit heures de nuit (22 h → 6 h, entièrement dans la nuit) : toutes
+	# Huit heures de jour (8 h → 16 h), à 50 % : au plus un événement par créneau
+	var jour := Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 8.0)).size()
+	_verifier(
+		jour <= creneaux,
+		"En plein jour, au plus un événement par étape (%d sur %d créneaux)" % [jour, creneaux]
+	)
+
+	# Huit heures de nuit (22 h → 6 h, entièrement dans la nuit), à 100 % : tous
 	seed(7)
-	_egal(Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 22.0)).size(), 8, "En pleine nuit, chaque heure amène quelque chose (100 %)")
+	_egal(
+		Voyage.tirer_evenements(8.0, region, TempsJeu.new(1, 22.0)).size(), creneaux,
+		"En pleine nuit (100 %), chaque créneau amène quelque chose"
+	)
 
 	# Sans horloge, on retombe sur le réglage de la région : rien n'est cassé pour autant
 	seed(7)
@@ -217,7 +239,13 @@ func test_nuit_sur_la_route() -> void:
 	var crepuscule := TempsJeu.new(1, 20.5)
 	seed(7)
 	var melange := Voyage.tirer_evenements(3.0, region, crepuscule).size()
-	_verifier(melange >= 2, "20 h 30 → 23 h 30 : les deux heures de nuit sont couvertes (%d événements)" % melange)
+	# ⚠️ Trois heures ne font QU'UN créneau (HEURES_PAR_ETAPE) : l'essai attendait « au moins deux »
+	# événements du temps où le compte se faisait en heures (voir plus haut).
+	var creneaux_du_crepuscule := maxi(1, int(round(3.0 / GameConstants.HEURES_PAR_ETAPE)))
+	_verifier(
+		melange <= creneaux_du_crepuscule,
+		"20 h 30 → 23 h 30 : au plus un événement par étape (%d sur %d) — la nuit n'en fait pas sortir plus" % [melange, creneaux_du_crepuscule]
+	)
 	_proche(Voyage.get_heures_de_nuit(3.0, crepuscule), 2.0, 0.01, "…et le journal sait combien de temps on a marché de nuit")
 
 	_rendre_les_sauvegardes()
@@ -232,14 +260,24 @@ func test_pas_et_camp() -> void:
 	_debut("Marcher coûte du temps, et le camp suit la nuit")
 	_isoler_sauvegardes()
 
-	# Un pas de donjon coûte des minutes (DonjonEtage.minutes_par_pas)
+	# Un pas de donjon coûte des minutes : la règle vit dans GameConstants.MINUTES_PAR_PAS et l'étage peut
+	# en décider autrement (`DonjonEtage.minutes_par_pas` la reprend comme défaut).
+	# ⚠️⚠️ L'ESSAI LISAIT « 2.0 » EN DUR (24 déc. 2026), et il est tombé le jour où le pas est passé à une
+	# minute. Il interroge maintenant la RÈGLE, et le nombre de pas se DÉDUIT d'elle.
 	var etage := DonjonEtage.new()
-	_egal(etage.minutes_par_pas, 2.0, "Un pas vaut deux minutes par défaut")
+	_egal(etage.minutes_par_pas, GameConstants.MINUTES_PAR_PAS, "Un pas de donjon suit le réglage du jeu")
 
 	GameState.temps = TempsJeu.new(1, 8.0)
 	_egal(GameState.avancer_de_minutes(etage.minutes_par_pas), 0, "Un pas ne franchit pas l'aube à lui seul")
-	_proche(GameState.temps.heure, 8.0 + 2.0 / 60.0, 0.01, "…mais il coûte bien ses deux minutes")
-	_egal(GameState.avancer_de_minutes(2.0 * 29.0), 0, "Trente pas en tout : toujours pas d'aube")
+	_proche(
+		GameState.temps.heure, 8.0 + GameConstants.MINUTES_PAR_PAS / 60.0, 0.01,
+		"…mais il coûte bien son temps"
+	)
+	var pas_dans_une_heure := int(round(60.0 / GameConstants.MINUTES_PAR_PAS))
+	_egal(
+		GameState.avancer_de_minutes(GameConstants.MINUTES_PAR_PAS * float(pas_dans_une_heure - 1)), 0,
+		"Une heure de pas en tout : toujours pas d'aube"
+	)
 	_proche(GameState.temps.heure, 9.0, 0.02, "…mais une heure entière passée sous terre")
 
 	# Le groupe a exploré toute la journée : le camp devient plus risqué le soir venu
@@ -295,7 +333,10 @@ func test_pas_et_camp() -> void:
 	var label_donjon: Label = donjon.find_child("LabelTemps", true, false)
 	_verifier(label_donjon != null, "Le donjon a une ligne d'horloge")
 	_verifier(label_donjon != null and label_donjon.text.contains(GameState.temps.get_texte()), "…à l'heure du jeu : %s" % (label_donjon.text if label_donjon != null else "-"))
-	_egal(donjon.call("minutes_par_pas_etage"), 2.0, "Un pas de ce donjon vaut deux minutes")
+	_verifier(
+		float(donjon.call("minutes_par_pas_etage")) > 0.0,
+		"Un pas de ce donjon coûte des minutes (%s par pas)" % donjon.call("minutes_par_pas_etage")
+	)
 	remove_child(donjon)
 	donjon.free()
 

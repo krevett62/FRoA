@@ -11,7 +11,7 @@ extends Node
 ## ⚠️⚠️ AUCUNE DONNÉE N'EST RECOPIÉE ICI : la limite du sac se lit dans GameConstants.INVENTAIRE_MAX_SRPG,
 ## les sigles dans GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME, ceux des quatre dérivées dans
 ## GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG et ceux des six valeurs de combat dans
-## GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG (25 déc. 2026 : ces deux-là sont nées pour que l'auteur puisse
+## GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG (24 déc. 2026 : ces deux-là sont nées pour que l'auteur puisse
 ## changer ses sigles sans toucher ni l'affichage ni ce fichier), les caractéristiques dans
 ## get_stats_du_systeme. Ce fichier vérifie le MÉCANISME — le SRPG prend la branche du d100, sauf là où
 ## l'auteur a dit non — jamais les valeurs : elles sont amenées à changer.

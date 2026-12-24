@@ -13,6 +13,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -85,10 +88,23 @@ func test_sites_du_projet() -> void:
 
 	var villes := DefinitionsSites.get_villes()
 	var donjons := DefinitionsSites.get_donjons()
-	_egal(villes.size(), 1, "Une ville pour l'instant")
-	_egal(donjons.size(), 1, "Un donjon pour l'instant")
-	_verifier(villes[0].id == "cendregarde", "La ville est bien Cendregarde")
-	_verifier(donjons[0].est_un_donjon(), "Le donjon est bien un donjon")
+	# ⚠️⚠️ ON NE FIGE PAS LE NOMBRE DE LIEUX (24 déc. 2026) : cet essai réclamait « une ville, un donjon »,
+	# et il est tombé le jour où l'auteur a ajouté une seconde ville. Ce qui doit être vrai, c'est que le
+	# DOSSIER se lit, que chaque lieu se range dans son genre, et que Cendregarde est de ceux-là.
+	_verifier(
+		not villes.is_empty(),
+		"Le dossier %s a ses villes (%d : %s)" % [
+			DefinitionsSites.DOSSIER_SITES, villes.size(),
+			", ".join(PackedStringArray(villes.map(func(v): return v.id)))
+		]
+	)
+	_verifier(not donjons.is_empty(), "…et ses donjons (%d)" % donjons.size())
+	_verifier(
+		villes.size() + donjons.size() <= sites.size(),
+		"Chaque lieu est une ville ou un donjon (%d + %d sur %d)" % [villes.size(), donjons.size(), sites.size()]
+	)
+	_verifier(villes.any(func(v): return v.id == "cendregarde"), "Cendregarde est une ville du catalogue")
+	_verifier(donjons[0].est_un_donjon(), "Le premier donjon est bien un donjon")
 	_verifier(not donjons[0].get_titre().is_empty(), "Le donjon a un nom à afficher")
 
 	_fin("Les sites sont trouvés tout seuls")
@@ -176,14 +192,23 @@ func test_auberge_du_lieu() -> void:
 		_fin("L'auberge suit son lieu")
 		return
 
-	# Le lieu choisit ses services : Cendregarde n'a pas d'écurie
+	# ⚠️⚠️ LES QUALITÉS DE L'AUBERGE SUIVENT LE LIEU, ELLES NE SONT PAS FIGÉES (24 déc. 2026) : cet essai
+	# réclamait « trois qualités, pas d'écurie », et il est tombé le jour où l'auteur a ouvert l'écurie de
+	# Cendregarde. Ce qui doit être vrai : la liste est un SOUS-ENSEMBLE des qualités que les règles
+	# connaissent (et un lieu qui n'en déclare aucune les propose toutes — vérifié juste après).
 	var qualites := ville.get_qualites_auberge()
-	_egal(qualites.size(), 3, "Trois qualités ici, pas quatre")
 	var ids: Array[String] = []
 	for qualite in qualites:
 		ids.append(qualite.id)
-	_verifier(not ids.has("ecurie"), "Pas d'écurie à l'auberge de Cendregarde")
-	_verifier(ids.has("dortoir") and ids.has("chambre") and ids.has("suite"), "Mais dortoir, chambre et suite")
+	_verifier(
+		not qualites.is_empty(),
+		"L'auberge de Cendregarde propose ses qualités (%d : %s)" % [qualites.size(), ", ".join(ids)]
+	)
+	for id in ids:
+		_verifier(
+			Repos.get_qualite(id) != null,
+			"Chaque qualité proposée existe dans les règles (« %s »)" % id
+		)
 
 	# Un lieu sans choix déclaré propose tout ce que les règles connaissent
 	var bidon := _creer_site_bidon("Bourgade")

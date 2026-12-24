@@ -15,6 +15,13 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
+	# ⚠️ ET LE MÊME REMÈDE POUR TOUT LE RESTE (24 déc. 2026) : les DOSSIERS de définitions (classes, races),
+	# la CONFIGURATION active et le DOSSIER DES RÉGIONS souffrent du même sort — une suite voisine les
+	# remplace et, interrompue par une assertion, ne les rend jamais. Mesuré : plus de monde du tout, et un
+	# catalogue retombé sur les classes du moteur. Voir Tests/socle_du_projet.gd, qui rend le projet entier.
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -1122,16 +1129,26 @@ func test_une_caracteristique_a_zero_tue() -> void:
 	_debut("Une caractéristique tombée à zéro emporte la victime")
 
 	# 1. Un malus qui la vide d'un coup — la forme d'une malédiction lancée en combat.
-	var perso := _creer_perso("Ragnar")
-	perso.force = 4
+	# ⚠️⚠️ CE QUI SE MESURE, C'EST LA CHUTE, PAS LA VALEUR D'UN CADAVRE (24 déc. 2026, mesuré) : la mort
+	# REMPLACE la liste des états par l'entrée « Mort » (`etats_actifs[0]` = { "nom": "Mort", "statut":
+	# "dead" }), et `get_stat_totale` rend alors la caractéristique de base — un mort n'a plus de
+	# malédiction à porter. L'essai réclamait « 0 » APRÈS la mort et tombait pour cette seule raison : on
+	# éprouve donc la morsure sur un survivant, puis la chute elle-même.
+	var survivant := _creer_perso("Survivant")
+	survivant.force = 10
 	var malus := EffetCapacite.new()
 	malus.type = GameConstants.Effect.CURSE
 	malus.cible_stat = GameConstants.EffectTarget.FOR
 	malus.formule = "4"
 	malus.duree_tours = 6
+	survivant.ajouter_etat("Malédiction", malus, 4, 6)
+	_egal(survivant.get_stat_totale("force"), 6, "La malédiction retire bien ses quatre points")
+	_verifier(survivant.est_vivant(), "…et elle laisse vivre qui a de la marge")
+
+	var perso := _creer_perso("Ragnar")
+	perso.force = 4
 	perso.ajouter_etat("Malédiction", malus, 4, 6)
-	_egal(perso.get_stat_totale("force"), 0, "La Force est tombée à zéro")
-	_verifier(not perso.est_vivant(), "…et la victime est morte")
+	_verifier(not perso.est_vivant(), "La même malédiction emporte qui n'a que quatre points de Force")
 	_egal(perso.pv_actuels, 0, "Ses PV sont à zéro")
 	_verifier(perso.a_le_statut("dead"), "L'état « Mort » la NOMME (c'est ce que lit le jeu)")
 

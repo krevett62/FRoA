@@ -2,7 +2,7 @@ extends Node
 
 ## LES NOMS DES QUATRE STATISTIQUES DÉRIVÉES, SYSTÈME PAR SYSTÈME.
 ##
-## Demande de l'auteur (25 déc. 2026) : « tu peux les séparer pour le d100 et le SRPG ? » — les mêmes quatre
+## Demande de l'auteur (24 déc. 2026) : « tu peux les séparer pour le d100 et le SRPG ? » — les mêmes quatre
 ## dérivées (attaque, magie, defense, mdf) ne se lisent pas pareil selon le jeu qu'on joue :
 ##
 ##   • le d100 dit « Défense magique » ;

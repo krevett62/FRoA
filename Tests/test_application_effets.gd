@@ -18,6 +18,11 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ LES ÉTATS MONTÉS PAR CE FICHIER NE RESTENT PAS DANS LE CATALOGUE (24 déc. 2026, mesuré) : il en
+	# pose (« Statuts._ajouter », parce que la règle éprouvée passe par le catalogue) et la suite voisine
+	# (`test_statuts::test_catalogue`) les visitait ensuite — trois noms sont tombés pour cette seule raison.
+	# On purge donc ceux du fichier précédent avant de commencer (voir SocleDuProjet.purger_les_etats_d_essai).
+	SocleDuProjet.purger_les_etats_d_essai()
 	print("--- %s ---" % nom_test)
 
 
@@ -876,6 +881,14 @@ func test_la_riposte_d_un_etat_tombe_sur_l_attaquant() -> void:
 		"…et le soin, lui, a bien été appliqué (plafonné par les PV maximum, comme partout)"
 	)
 
+	# ⚠️⚠️ ON REND LE CATALOGUE COMME ON L'A TROUVÉ (24 déc. 2026) : les DEUX états montés ci-dessus y
+	# RESTAIENT, et la suite voisine (`test_statuts::test_catalogue`) les visitait ensuite — ils n'ont pas
+	# de description (ce sont des états d'ESSAI), elle tombait donc à cause de nous. On les retire comme on
+	# les a posés : `Statuts` n'a pas d'autre porte, ses deux tables sont `_statuts` et `_par_id`.
+	for monte: Statut in [etat, embrase]:
+		Statuts._statuts.erase(monte)
+		Statuts._par_id.erase(monte.id)
+
 	_fin("Un état peut riposter, et un état qui en pose un autre en est une riposte légitime")
 
 
@@ -1025,5 +1038,12 @@ func test_la_duree_d_un_effet_grandit_avec_le_lanceur() -> void:
 		posant.duree_effective(0, etat.duree_tours), -1,
 		"…et sans niveau de lanceur, il n'y a aucun palier à compter"
 	)
+
+	# ⚠️⚠️ ON REND LE CATALOGUE COMME ON L'A TROUVÉ (24 déc. 2026) : cet état monté RESTAIT dans le
+	# catalogue, et la suite voisine (`test_statuts::test_catalogue`) le visitait ensuite — il n'a pas de
+	# description (c'est un état d'ESSAI), elle tombait donc à cause de nous. On le retire, exactement comme
+	# on l'a posé : `Statuts` n'a pas de porte pour le faire, ses deux tables sont `_statuts` et `_par_id`.
+	Statuts._statuts.erase(etat)
+	Statuts._par_id.erase(etat.id)
 
 	_fin("Un effet peut durer plus longtemps avec le niveau — sauf en instantané ou en permanent")

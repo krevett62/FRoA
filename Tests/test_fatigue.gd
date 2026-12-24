@@ -16,6 +16,10 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : c'est CE fichier qui l'a révélé — il passe
+	# 8/8 tout seul et tombait 7 fois dans la suite, parce qu'un fichier précédent avait laissé la partie en d100.
+	# Ce n'est pas un masque : les essais qui veulent un autre système le posent APRÈS cette ligne.
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 

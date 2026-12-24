@@ -26,6 +26,11 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ LES ÉTATS MONTÉS PAR CE FICHIER NE RESTENT PAS DANS LE CATALOGUE (24 déc. 2026, mesuré) : il en
+	# pose (« Statuts._ajouter », parce que la règle éprouvée passe par le catalogue) et la suite voisine
+	# (`test_statuts::test_catalogue`) les visitait ensuite — trois noms sont tombés pour cette seule raison.
+	# On purge donc ceux du fichier précédent avant de commencer (voir SocleDuProjet.purger_les_etats_d_essai).
+	SocleDuProjet.purger_les_etats_d_essai()
 	print("--- %s ---" % nom_test)
 
 

@@ -25,6 +25,10 @@ const OUTIL_POUVOIRS := preload("res://Docs/VBA/pouvoirs_vers_tres.gd")
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
+	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien
+	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite).
+	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	print("--- %s ---" % nom_test)
 
 
@@ -121,6 +125,8 @@ func test_le_catalogue_se_charge() -> void:
 	)
 
 	var identifiants := {}
+	var avec_bloc := 0
+	var sans_bloc := 0
 	for chemin in fichiers:
 		var pouvoir: FicheCapacite = load(chemin)
 		_verifier(pouvoir != null, "%s se charge" % chemin)
@@ -138,9 +144,28 @@ func test_le_catalogue_se_charge() -> void:
 		)
 		_verifier(not identifiants.has(pouvoir.id), "L'identifiant « %s » est unique" % pouvoir.id)
 		identifiants[pouvoir.id] = true
-		_verifier(pouvoir.parametres_d100 != null, "%s porte ses paramètres du second système" % pouvoir.nom)
 
-	print("  %d pouvoir(s) chargé(s)" % identifiants.size())
+		# ⭐⭐⭐ LE BLOC D100 EST **FACULTATIF**, ET C'EST LE MOTEUR QUI LE DIT (24 déc. 2026, réponse de
+		# l'auteur : « les 3 pouvoirs “Pulse” n'ont pas de paramètre d100 et c'est NORMAL, ce sont des attaques
+		# de base d'arme, juste présentes pour donner une zone “cône” à l'attaque »).
+		#
+		# ⚠️⚠️ L'ESSAI DEMANDAIT AUPARAVANT QUE *CHAQUE* POUVOIR PORTE SON BLOC : c'était une photo de plus,
+		# et fausse. Toutes les lectures du moteur sont GARDÉES (`cap.parametres_d100 != null` — voir
+		# ActionsDeCombat, ReglesD100), donc un pouvoir sans bloc est simplement un pouvoir dont les champs
+		# suffisent. Ce qu'un essai doit vérifier, c'est que le moteur SAIT lire les DEUX cas.
+		if pouvoir.parametres_d100 != null:
+			avec_bloc += 1
+		else:
+			sans_bloc += 1
+			# La porte de secours du moteur : sans bloc, l'état se lit dans le pouvoir lui-même.
+			_egal(
+				ActionsDeCombat._statut_pose_par(pouvoir), pouvoir.statut_inflige,
+				"%s : sans bloc d100, le moteur lit l'état du pouvoir lui-même" % pouvoir.nom
+			)
+
+	print("  %d pouvoir(s) chargé(s) : %d avec leur bloc d100, %d sans (attaques d'arme à zone)" % [
+		identifiants.size(), avec_bloc, sans_bloc
+	])
 	_fin("Tout le catalogue des pouvoirs se charge")
 
 

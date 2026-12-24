@@ -58,11 +58,15 @@ class ReglesEspionnes extends ReglesD100:
 		appels.append("resoudre_effet_secondaire")
 		return super(attaquant, cible, capacite)
 
+	## ⚠️⚠️ LA SIGNATURE DOIT SUIVRE CELLE DE LA RÈGLE (24 déc. 2026) : `element_effectif` a gagné un troisième
+	## paramètre — `sans_lancer` — avec la règle du 24 déc. (« l'élément, lui, ne se demande pas en tirant un dé »,
+	## voir ReglesD100.valeurs_degats). Un espion qui garderait l'ancienne signature ne compile plus, et ce fichier
+	## entier disparaissait de la suite : c'est ce qui est arrivé.
 	func element_effectif(
-		attaquant: FicheEntite, capacite: FicheCapacite = null
+		attaquant: FicheEntite, capacite: FicheCapacite = null, sans_lancer: bool = false
 	) -> GameConstants.TypeDegats:
 		appels.append("element_effectif")
-		return super(attaquant, capacite)
+		return super(attaquant, capacite, sans_lancer)
 
 	func le_jet_de_valeur() -> int:
 		return appels.count("resoudre_capacite")

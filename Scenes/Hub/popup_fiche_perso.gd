@@ -749,7 +749,7 @@ func _texte_onglet_caracteristiques() -> String:
 	# classe d'armure. C'est exactement la feuille SRPG demandée par l'auteur : « les 4 valeurs dérivées comme elles
 	# sont écrites déjà pour le d100 ».
 	if not est_le_d20():
-		# ⚠️ LES QUATRE ABRÉGÉS SE LISENT DANS LE CATALOGUE (25 déc. 2026, demande de l'auteur : « les abrégés de stats
+		# ⚠️ LES QUATRE ABRÉGÉS SE LISENT DANS LE CATALOGUE (24 déc. 2026, demande de l'auteur : « les abrégés de stats
 		# secondaires du d100 et du srpg, j'aimerais les modifier ») : ils étaient écrits ICI, en dur, et les mêmes
 		# pour les deux systèmes — les changer demandait de toucher à l'affichage, et jamais pour un seul des deux.
 		# Ils vivent maintenant dans GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG.
@@ -832,7 +832,7 @@ func _texte_onglet_caracteristiques() -> String:
 	# ⚠️ ELLES REMPLACENT LA RM ET LA DIS (voir plus bas) : ce système ne juge pas la magie sur un pourcentage de
 	# résistance, mais sur la Résistance elle-même — les six disent donc tout ce qu'on peut dire d'un coup.
 	if est_le_srpg():
-		# ⚠️ LES SIX SIGLES SE LISENT DANS LE CATALOGUE (25 déc. 2026, demande de l'auteur : « les 6 valeurs (PRE,
+		# ⚠️ LES SIX SIGLES SE LISENT DANS LE CATALOGUE (24 déc. 2026, demande de l'auteur : « les 6 valeurs (PRE,
 		# CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ») : ils étaient écrits
 		# ICI, en dur, et l'essai les recopiait. Ils vivent maintenant dans
 		# GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG — les VALEURS, elles, se calculent toujours dans les règles.
