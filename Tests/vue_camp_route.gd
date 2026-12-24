@@ -17,6 +17,11 @@ const ROSTER := "res://Resources/Characters/Roster_d20/fighter1.tres"
 ## FAUX montre le camp SEUL — ce qu'il faut pour vérifier qu'il tient dans la fenêtre, sans être recouvert.
 var avec_fiche := true
 
+## ⭐⭐ OUVRIR LE CAMP ? (24 déc. 2026) Le camp (940 × 1032, centré) recouvre la CARTE entière, et la fiche
+## recouvre le reste : pour regarder le PANNEAU DE LA PARTIE tel qu'il est en exploration — le lieu, l'heure, la
+## bourse de l'équipe (`PanneauRessources`, demande de l'auteur) — il faut les mettre TOUS LES DEUX à FAUX.
+var avec_camp := true
+
 
 func _ready() -> void:
 	GameState.reinitialiser_partie()
@@ -41,7 +46,20 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	carte.call("commencer_le_voyage", DefinitionsSites.get_site("cryptes_cendregarde"))
-	carte.call("_on_bouton_camper_presse")
+	if avec_camp:
+		carte.call("_on_bouton_camper_presse")
+	else:
+		# ⚠️ SANS LE CAMP, ON MONTRE LE PANNEAU DE LA PARTIE : c'est là que vivent la bourse et l'équipe active —
+		# le MÊME panneau que celui du hub (demande de l'auteur, 24 déc. 2026), avec le lieu et l'heure au-dessus.
+		var panneau := carte.find_child("PanneauRessources", true, false) as PanelContainer
+		if panneau == null:
+			push_error("Harnais carte : le panneau de la partie est introuvable sur la carte.")
+		else:
+			var ligne_or := panneau.find_child("LabelGold", true, false) as Label
+			var ligne_equipe := panneau.find_child("LabelEquipeActive", true, false) as Label
+			print("PanneauRessources : visible=%s, taille=%s" % [panneau.visible, panneau.size])
+			print("  LabelGold : « %s »" % ("ABSENT" if ligne_or == null else ligne_or.text))
+			print("  LabelEquipeActive : « %s »" % ("ABSENT" if ligne_equipe == null else ligne_equipe.text))
 	# ⚠️ ON LAISSE LA MISE EN PAGE SE POSER AVANT DE MESURER : ouverte dans la même image, elle porte encore
 	# la taille de son passage de construction (mesuré 6000 px, alors que le rendu était déjà juste).
 	await get_tree().process_frame

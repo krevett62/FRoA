@@ -793,7 +793,7 @@ func _texte_onglet_caracteristiques() -> String:
 		# Les trois défenses de sauvegarde SONT des défenses, au même titre que la CA : elles
 		# viennent donc juste après, sous la forme « le modificateur, puis la valeur » — VIG +3
 		# (13) se lit « 10 + 3 », exactement comme la CA se lit « 10 + l'armure ».
-		for entree in DEFENSES_DE_SAUVEGARDE:
+		for entree in get_defenses_de_sauvegarde():
 			lignes.append("%s %s (%d)" % [
 				entree[0],
 				GameConstants.formater_modificateur(p.get_stat_totale(entree[1])),
@@ -1636,11 +1636,17 @@ static func get_caracteristiques_affichees() -> Array:
 
 ## Les trois défenses de sauvegarde du d20 : [abrégé, nom pour get_stat_totale()]. Ce sont des
 ## DÉFENSES : elles valent 10 + la sauvegarde, et s'affichent donc avec la classe d'armure.
-const DEFENSES_DE_SAUVEGARDE: Array = [
-	["VIG", "vigueur"],
-	["REF", "reflexe"],
-	["VOL", "volonte"]
-]
+##
+## ⭐⭐⭐ LES MOTS ET L'ORDRE SONT LUS, PAS ÉCRITS ICI (24 déc. 2026) : l'ordre vient des RÈGLES
+## (`ReglesD20.DEFENSES_DE_SAUVEGARDE`, « dans l'ordre où elles se déclarent partout ailleurs ») et les
+## abréviations du CATALOGUE (`GameConstants.get_abrege_defense_de_sauvegarde`), parce que la fiche
+## d'ADVERSAIRE écrit ces trois mêmes lignes depuis ce jour-là — et un fichier du moteur ne peut pas lire une
+## constante d'écran. C'est ce qui leur vaut d'être ici toutes les deux, et non recopiées.
+static func get_defenses_de_sauvegarde() -> Array:
+	var lignes: Array = []
+	for cle in ReglesD20.DEFENSES_DE_SAUVEGARDE:
+		lignes.append([GameConstants.get_abrege_defense_de_sauvegarde(cle), cle])
+	return lignes
 
 
 ## ==============================================================================

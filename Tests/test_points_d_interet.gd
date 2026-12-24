@@ -94,8 +94,11 @@ func _carte() -> Node:
 	return carte
 
 
+## ⭐⭐⭐ LE BOUTON D'ACTION DE LA CARTE — UN SEUL BOUTON POUR LES DEUX GESTES (voir
+## worldmap._etat_du_bouton_d_action) : il dit « Explorer » ou le verbe du lieu, « Entrer dans … » quand l'équipe
+## est dessus, et « Voyager vers … » quand la cible est ailleurs.
 func _bouton_entrer(carte: Node) -> Button:
-	return carte.find_child("BtnEntrer", true, false) as Button
+	return carte.find_child("BtnAction", true, false) as Button
 
 
 ## ==============================================================================

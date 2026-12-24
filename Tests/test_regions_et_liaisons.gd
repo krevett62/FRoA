@@ -253,8 +253,12 @@ func test_la_carte_fait_ses_boutons_depuis_la_fiche() -> void:
 		_verifier(lieu != null, "Le lieu de la région est cliquable après un refus")
 		if lieu != null:
 			lieu.pressed.emit()
-			var bouton := carte.find_child("BtnVoyager", true, false) as Button
-			_verifier(bouton != null and bouton.text == "Voyager", "Après un refus, « Voyager » a retrouvé son sens")
+			var bouton := carte.find_child("BtnAction", true, false) as Button
+			_verifier(
+				bouton != null and bouton.text.begins_with("Voyager vers"),
+				"Après un refus, le bouton d'action dit de nouveau où l'on va (« %s »)"
+					% (bouton.text if bouton != null else "-")
+			)
 			_verifier(bouton != null and not bouton.disabled, "…et il est de nouveau actif (on est sur la porte, on peut repartir)")
 		# ⭐ PUIS ON FRANCHIT, sur un oui (voir _demander_le_passage et _on_passage_confirme).
 		carte.call("_on_passage_confirme")

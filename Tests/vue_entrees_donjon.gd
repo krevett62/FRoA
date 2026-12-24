@@ -55,7 +55,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	carte.call("_rafraichir")
 
-	var bouton: Button = carte.find_child("BtnEntrer", true, false)
+	var bouton: Button = carte.find_child("BtnAction", true, false)
 	print("Bouton « Entrer » : « %s »" % (bouton.text if bouton != null else "-"))
 	print("Info-bulle : « %s »" % (bouton.tooltip_text if bouton != null else "-"))
 	var entrees := GameState.get_entrees_du_donjon(donjon)

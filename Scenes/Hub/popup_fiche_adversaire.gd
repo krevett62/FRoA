@@ -38,8 +38,13 @@ func _init() -> void:
 	# ⭐ LA TAILLE : « un peu moins grand » que la fiche de personnage (qui, elle, prend tout l'écran, 1080
 	# de haut). ⚠️ MESURÉ À L'ÉCRAN : à 480, la quatrième section était coupée par le bouton Fermer — les
 	# quatre titres, leurs « ??? » et l'air entre les sections demandent une soixantaine de pixels de plus.
-	# 580 laisse tout tenir, et reste la moitié d'un écran.
-	custom_minimum_size = Vector2(560, 580)
+	#
+	# ⚠️⚠️ ET ELLE A GRANDI ENCORE LE 24 DÉC. 2026, quand la section des caractéristiques s'est ÉTOFFÉE (déplacement,
+	# quatre dérivées, les six valeurs de toucher du SRPG, l'arme tenue) : elle est passée d'UNE ligne à sept, et
+	# MESURÉ à l'écran, « ATTAQUES & CAPACITÉS » se faisait couper et les RÉSISTANCES sortaient du cadre. 660 × 700
+	# fait tenir les quatre sections entières — et reste les deux tiers d'un écran 1080, donc « un peu moins
+	# grand » que la fiche de personnage, comme demandé.
+	custom_minimum_size = Vector2(660, 700)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 	var marge := MarginContainer.new()
@@ -69,14 +74,14 @@ func _init() -> void:
 	_label_etats.scroll_active = false
 	# ⚠️ SANS LARGEUR MINIMALE, un RichTextLabel qui se replie réclame sa hauteur en milliers de pixels (on
 	# a payé ce piège sur le sélecteur de portrait) : on la lui donne.
-	_label_etats.custom_minimum_size = Vector2(520, 0)
+	_label_etats.custom_minimum_size = Vector2(620, 0)
 	colonne.add_child(_label_etats)
 
 	var separateur := HSeparator.new()
 	colonne.add_child(separateur)
 
 	var defilement := ScrollContainer.new()
-	defilement.custom_minimum_size = Vector2(520, 300)
+	defilement.custom_minimum_size = Vector2(620, 430)
 	defilement.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	colonne.add_child(defilement)
@@ -87,7 +92,7 @@ func _init() -> void:
 	_label_corps.fit_content = true
 	_label_corps.scroll_active = false
 	_label_corps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_label_corps.custom_minimum_size = Vector2(520, 0)
+	_label_corps.custom_minimum_size = Vector2(620, 0)
 	defilement.add_child(_label_corps)
 
 	var bouton := Button.new()

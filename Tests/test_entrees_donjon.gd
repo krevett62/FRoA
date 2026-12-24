@@ -282,7 +282,7 @@ func test_le_bouton_propose_les_entrees() -> void:
 
 	var carte: Control = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
 	add_child(carte)
-	var bouton: Button = carte.find_child("BtnEntrer", true, false)
+	var bouton: Button = carte.find_child("BtnAction", true, false)
 	carte.call("_rafraichir")
 
 	var entrees := GameState.get_entrees_du_donjon(donjon)

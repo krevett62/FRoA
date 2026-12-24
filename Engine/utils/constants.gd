@@ -3925,6 +3925,28 @@ const SIGLES_VALEURS_DE_COMBAT_SRPG: Dictionary = {
 static func get_sigle_valeur_de_combat(cle: String) -> String:
 	return SIGLES_VALEURS_DE_COMBAT_SRPG.get(cle, cle)
 
+
+## ⭐⭐⭐ LES ABRÉVIATIONS DES TROIS DÉFENSES DE SAUVEGARDE DU d20 — « VIG », « REF », « VOL » —, par leur nom de
+## FICHE (`ReglesD20.DEFENSES_DE_SAUVEGARDE` : « vigueur », « reflexe », « volonte »).
+##
+## ⚠️ ELLES VIVAIENT DANS L'ÉCRAN DE LA FICHE DE PERSONNAGE, dans une table locale. La fiche d'ADVERSAIRE les
+## écrit désormais aussi, à côté de la CA (demande de l'auteur, 24 déc. 2026 : « sur la fiche d20, tu peux
+## également afficher CA et jets de sauvegardes avec les stats de la créature ») — et un fichier du MOTEUR ne
+## peut pas lire une constante d'écran. Elles sont ici, comme les abrégés de caractéristiques et les sigles du
+## SRPG : deux écrans qui parlent du même jet l'appellent du même mot, et l'auteur les change à un seul endroit.
+##
+## ⚠️ L'ORDRE, LUI, N'EST PAS ICI : il vient des RÈGLES (ReglesD20.DEFENSES_DE_SAUVEGARDE). Cette table ne fait
+## que NOMMER ce que le moteur sauvegarde.
+const ABREVIATIONS_DEFENSES_DE_SAUVEGARDE: Dictionary = {
+	"vigueur": "VIG",
+	"reflexe": "REF",
+	"volonte": "VOL"
+}
+
+## L'abréviation d'une défense de sauvegarde, ou son nom de fiche si on ne la connaît pas.
+static func get_abrege_defense_de_sauvegarde(cle: String) -> String:
+	return ABREVIATIONS_DEFENSES_DE_SAUVEGARDE.get(cle, cle)
+
 ## La caractéristique d'où part une dérivée ("force" pour « attaque »). Vide si inconnue.
 static func get_source_stat_derivee(cle: String) -> String:
 	return STATS_DERIVEES_D100.get(cle, "")

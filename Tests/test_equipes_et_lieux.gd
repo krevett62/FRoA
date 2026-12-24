@@ -339,11 +339,12 @@ func test_carte_suit_l_equipe() -> void:
 	_egal(GameState.site_actuel.id, donjon.id, "La carte suit le voyage")
 	_egal(loups.site_id, donjon.id, "C'est l'équipe qui a bougé")
 
-	# Devant un donjon, on peut y descendre
-	var bouton_entrer: Button = carte.find_child("BtnEntrer", true, false)
-	_verifier(bouton_entrer != null, "La carte propose d'entrer dans le donjon")
+	# Devant un donjon, on peut y descendre — c'est le MÊME bouton qui propose d'entrer (voir
+	# worldmap._etat_du_bouton_d_action : rien de choisi, donc la cible est le lieu sous les pieds).
+	var bouton_action: Button = carte.find_child("BtnAction", true, false)
+	_verifier(bouton_action != null, "La carte propose d'entrer dans le donjon")
 	carte.call("_rafraichir")
-	_verifier(bouton_entrer != null and not bouton_entrer.disabled, "L'entrée est ouverte devant un donjon")
+	_verifier(bouton_action != null and not bouton_action.disabled, "L'entrée est ouverte devant un donjon")
 	_verifier(carte.call("entrer_dans_le_donjon"), "On entre dans le donjon")
 	_verifier(loups.dans_donjon, "L'équipe est maintenant à l'intérieur")
 

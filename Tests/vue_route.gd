@@ -4,7 +4,7 @@ extends Control
 ##
 ## ⭐⭐ C'est l'écran que l'auteur a signalé, et le correctif se regarde : l'équipe est mise EN CHEMIN
 ## (deux étapes faites sur les quatre que compte le trajet jusqu'aux cryptes), donc le journal raconte
-## les étapes, le bouton de départ s'appelle « Continuer la route », « Camper » est à côté pour
+## les étapes, le bouton d'action dit « Voyager vers … », « Camper » est à côté pour
 ## s'arrêter sans finir le trajet — et un combat de route attend d'être déclenché (« Combattre »).
 ##
 ## ⚠️ Rien n'est écrit dans les fiches du projet : le roster est dupliqué, et les sauvegardes vont dans
@@ -32,7 +32,9 @@ func _ready() -> void:
 	GameState.region = DefinitionsRegions.get_region_par_defaut()
 	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")
 
-	var equipe := GameState.creer_equipe("Les Routiers")
+	# ⚠️ LE TYPE EST ÉCRIT : `creer_equipe` ne le laisse pas déduire, et un harnais qui ne compile pas ne montre
+	# rien du tout (celui-ci est resté muet jusqu'à ce qu'on le regarde).
+	var equipe: PartyData = GameState.creer_equipe("Les Routiers")
 	for i in range(3):
 		var fiche: FicheEntite = (load(ROSTER) as FicheEntite).duplicate()
 		fiche.nom = "Routier %d" % (i + 1)

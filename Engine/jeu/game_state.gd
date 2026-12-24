@@ -74,6 +74,20 @@ func get_texte_bourse() -> String:
 	return "Or de l'équipe : %d po    •    %s" % [gold, get_texte_ressources()]
 
 
+## ⭐⭐⭐ LA LIGNE DE L'ÉQUIPE ACTIVE — « Équipe active : Les Routiers (4 membres) ». Une seule façon de le dire
+## dans ce jeu : le hub (son panneau d'informations) et la CARTE DU MONDE la lisent (24 déc. 2026, demande de
+## l'auteur : « je veux le même panneau qui est déjà affiché au townhub »). Deux formulations écrites chacune
+## de son côté finissent toujours par diverger — celle-ci est la même pour les deux écrans, comme la bourse.
+##
+## ⚠️ VIDE QUAND IL N'Y A PAS D'ÉQUIPE — et c'est voulu : le hub, qui est le poste de commandement, écrit alors
+## sa propre phrase (« Aucune équipe active sélectionnée ») ; la carte du monde, elle, cache son panneau. Un
+## lecteur qui rendrait son propre cas « personne » obligerait chaque écran à en découdre avec lui.
+func get_texte_equipe_active() -> String:
+	if equipe_active == null or equipe_active.membres.is_empty():
+		return ""
+	return "Équipe active : %s (%d membres)" % [equipe_active.nom_equipe, equipe_active.membres.size()]
+
+
 ## ---- LES COMPOSANTES DE SORT : le verrou des sorts trop puissants (demande de l'auteur) -------------
 ## ⭐⭐⭐ UN SORT PEUT EXIGER DES COMPOSANTES (`FicheCapacite.cout_composantes`) : il faut en avoir autant
 ## en réserve pour le lancer, et elles sont consommées au lancement. La vérification ET la dépense passent

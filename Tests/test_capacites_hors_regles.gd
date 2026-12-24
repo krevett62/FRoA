@@ -279,7 +279,17 @@ func test_les_sorts_muets_du_catalogue() -> void:
 		# ⭐ LA RÈGLE EST UNE ÉQUIVALENCE : hors règles ⟺ aucune mécanique lisible (ni effet, ni
 		# état, ni délivrance, ni voyage). Un sort marqué hors règles qui porterait un effet serait
 		# une perte — on le mesure plutôt que de le supposer.
-		var sans_mecanique: bool = sort.effets.is_empty() and sort.statut_inflige.is_empty() \
+		#
+		# ⭐⭐⚠️ RÉPARÉ LE 24 DÉC. 2026 — L'ESSAI REGARDAIT AU MAUVAIS ENDROIT. Il ne lisait que `effets`, les
+		# effets de BASE. Or une capacité déclare aussi ce qui s'ensuit quand elle TOUCHE et quand elle RATE
+		# (`effets_hit` / `effets_miss`), et c'est `FicheCapacite.get_effets_pour(a_touche)` — le point de
+		# lecture unique du moteur — qui les réunit. « Flèche acide de Melf » n'a aucun effet de base : l'essai
+		# la déclarait donc muette alors qu'elle porte DEUX effets en cas de touche et UN en cas de raté, et que
+		# le moteur la joue très bien. L'auteur avait raison de dire « elle a bien des effets » : ce n'était pas
+		# la donnée qui était fausse, c'était l'essai qui ne lisait pas la bonne source.
+		var sans_mecanique: bool = sort.get_effets_pour(true).is_empty() \
+			and sort.get_effets_pour(false).is_empty() \
+			and sort.statut_inflige.is_empty() \
 			and sort.get_statuts_soignes().is_empty() \
 			and sort.teleportation == GameConstants.Teleportation.AUCUNE
 		if sort.unused_placeholder:

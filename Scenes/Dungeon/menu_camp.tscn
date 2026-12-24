@@ -47,7 +47,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panneau" type="PanelContainer" parent="Centre"]
-custom_minimum_size = Vector2(940, 0)
+custom_minimum_size = Vector2(1040, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panneau")
 

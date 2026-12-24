@@ -9,6 +9,11 @@ extends Control
 
 signal camp_termine(rencontre: bool)
 signal fiche_demandee(perso: FicheEntite)
+## ⭐⭐⭐ ÉMIS APRÈS UN GESTE DE GESTION (transférer, séparer, retirer un membre) : l'écran qui nous a ouverts
+## se rafraîchit — sa liste, ses marqueurs, son panneau de la partie. C'est le MÊME signal, au même mot, que
+## `GestionEquipe.equipe_modifiee` : depuis le 24 déc. 2026 le camp fait le geste lui-même (voir _on_gerer),
+## et il doit donc le dire comme le fait l'écran de gestion.
+signal equipe_modifiee
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
@@ -56,6 +61,14 @@ var _compteur_lignes: int = 0
 ## rafraîchissement, qui rebâtit tout : c'est ce qui permet de boire deux fois de suite.
 var _objet_deroule: String = ""
 
+## ⭐⭐⭐ LE MENU DES GESTES, DANS LE CAMP (24 déc. 2026). Demande de l'auteur, devant les deux menus de la
+## carte du monde : « le menu camp et gestion d'équipe peuvent être combinés dans le même menu (Camp) — le
+## menu gestion d'équipe n'apporte que le bouton Gérer qui pourrait être transféré sur le menu camp (en
+## élargissant un peu la fenêtre) ». C'est donc LE MÊME MENU que la taverne, le donjon et la gestion d'équipe :
+## `GestionEquipe.remplir_menu` le remplit, `GestionEquipe.appliquer` l'exécute. Le camp n'ajoute AUCUNE règle
+## — il apporte la place, et le geste se lit au même mot partout.
+var _menu_gestion: PopupMenu = null
+
 
 func _ready() -> void:
 	# ⭐ Le camp est un PANNEAU PAR-DESSUS le donjon (ou la carte) : il prend rang au-dessus de l'écran
@@ -75,6 +88,14 @@ func _ready() -> void:
 		# ⚠️ Ce n'est PAS la même chose que le cacher : tant qu'on n'a pas campé, c'est par là qu'on campe
 		# (voir `_montrer_le_bloc_de_campement`, qui le fait disparaître APRÈS le camp).
 		btn_camper.size_flags_horizontal = Control.SIZE_SHRINK_END
+
+	# ⭐⭐⭐ LE MENU DES GESTES D'ÉQUIPE (voir _on_gerer et _menu_gestion) : il vit DANS le camp, et c'est ce
+	# qui permet à la carte du monde de n'avoir qu'un seul menu au lieu de deux.
+	_menu_gestion = PopupMenu.new()
+	_menu_gestion.name = "MenuGestion"
+	add_child(_menu_gestion)
+	_menu_gestion.id_pressed.connect(_sur_choix_de_gestion)
+
 	if btn_fermer != null:
 		btn_fermer.pressed.connect(fermer)
 	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » : il n'existe qu'en mode manuel, où c'est LE geste qui écrit dans le slot
@@ -625,6 +646,18 @@ func _rafraichir_ordre() -> void:
 		ligne.add_child(_bouton_d_ordre("▲", perso, i, -1, i > 0))
 		ligne.add_child(_bouton_d_ordre("▼", perso, i, 1, i < membres.size() - 1))
 
+		# ⭐⭐⭐ ET « GÉRER… », LE GESTE DE LA GESTION D'ÉQUIPE (demande de l'auteur, 24 déc. 2026) : transférer
+		# un membre vers une équipe du même endroit, le séparer, ou le rendre à la guilde. ⚠️ Le libellé et le
+		# menu sont CEUX DE `GestionEquipe` — le camp ne réécrit ni les mots ni les règles, il pose le bouton
+		# au bout de sa ligne, après les flèches d'ordre (nom, chiffres, gestes : la même lecture partout).
+		var gerer := Button.new()
+		gerer.name = "Gerer_%d" % i
+		gerer.text = "Gérer…"
+		gerer.focus_mode = Control.FOCUS_NONE
+		gerer.tooltip_text = "Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde." % perso.nom
+		gerer.pressed.connect(_on_gerer.bind(perso))
+		ligne.add_child(gerer)
+
 		liste_ordre.add_child(ligne)
 
 
@@ -882,6 +915,41 @@ func _libelle_objet(perso: FicheEntite, objet: FicheItem) -> String:
 ## Un rang écrit comme on le dit : « 1er », « 2e », « 3e »...
 func _rang(index: int) -> String:
 	return "1er" if index == 0 else "%de" % (index + 1)
+
+
+## ⭐⭐⭐ OUVRIR LE MENU DES GESTES D'UN MEMBRE (voir `_menu_gestion`) : c'est le menu de la taverne, du donjon
+## et de la gestion d'équipe — le même appel, donc les mêmes mots. Il s'ouvre SOUS LE CURSEUR, comme partout
+## ailleurs (une liste qui s'ouvre au coin de l'écran oblige à chercher où elle est).
+func _on_gerer(perso: FicheEntite) -> void:
+	if _menu_gestion == null or GameState.equipe_active == null:
+		return
+	GestionEquipe.remplir_menu(_menu_gestion, GameState.equipe_active, perso)
+	_menu_gestion.position = Vector2i(get_viewport().get_mouse_position())
+	_menu_gestion.popup()
+
+
+## ⭐⭐⭐ LE GESTE CHOISI. ⚠️ IL PASSE TOUJOURS PAR `GestionEquipe.appliquer` — donc par `GameState`, qui redit
+## la règle avant d'agir (voir sa documentation, et Tests/test_morts_et_retrait.gd) : le camp ne décide rien, et
+## c'est ce qui l'autorise à proposer le même menu qu'un autre écran.
+##
+## Le camp fait ensuite ce qu'il fait de TOUT changement d'équipe : il le DIT, il SAUVEGARDE (c'est une décision
+## de joueur, et le camp est l'endroit des décisions — comme pour l'ordre des rangs, voir _on_deplacer), il se
+## redessine, et il PRÉVIENT son hôte (voir le signal `equipe_modifiee`).
+##
+## ⚠️⚠️ « GÉRER » PEUT EMPORTER L'ÉQUIPE ENTIÈRE : le dernier membre parti, elle n'existe plus
+## (`GameState.supprimer_equipe_si_vide`). Le camp ne s'en plaint pas — ses listes se vident d'elles-mêmes au
+## rafraîchissement —, et le geste est annoncé en clair.
+func _sur_choix_de_gestion(id: int) -> void:
+	if _menu_gestion == null or GameState.equipe_active == null:
+		return
+	var perso: FicheEntite = _menu_gestion.get_meta("perso", null)
+	var phrase := GestionEquipe.appliquer(_menu_gestion.get_item_metadata(id), GameState.equipe_active, perso)
+	if phrase.is_empty():
+		return
+	_ecrire_message(phrase, true)
+	GameState.sauvegarder_partie()
+	_rafraichir()
+	equipe_modifiee.emit()
 
 
 func _get_membres() -> Array[FicheEntite]:

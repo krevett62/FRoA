@@ -46,17 +46,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_mesurer(carte, "1. EN ROUTE — le trajet est en cours")
 	_verifier(
-		_bouton(carte, "bouton_entrer").disabled,
-		"En chemin, on n'entre nulle part : « Entrer » doit être désactivé"
+		_bouton(carte, "bouton_action").disabled,
+		"En chemin, on n'entre nulle part : le bouton d'action doit être désactivé (il propose de marcher)"
 	)
 	_verifier(
-		not _bouton(carte, "bouton_entrer").text.contains("Entrer dans"),
-		"…et il ne doit plus annoncer une ville : « %s »" % _bouton(carte, "bouton_entrer").text
+		not _bouton(carte, "bouton_action").text.contains("Entrer dans"),
+		"…et il ne doit plus annoncer une ville : « %s »" % _bouton(carte, "bouton_action").text
 	)
 
 	# Un lieu cliqué pendant le voyage : c'est LE geste qui réécrit la route. Le bouton « Changer de
 	# destination » n'existe plus (voir worldmap._reviser_la_route_si_l_on_marche) — cliquer une destination la
-	# mémorise, et « Continuer la route » repart vers elle.
+	# mémorise, et le bouton d'action repart vers elle.
 	carte.call("_on_marqueur_presse", DefinitionsSites.get_site("cendregarde"))
 	await get_tree().process_frame
 	_mesurer(carte, "2. EN ROUTE — le joueur a cliqué une autre destination")
@@ -65,8 +65,8 @@ func _ready() -> void:
 	if vise != null:
 		_verifier(vise.id == "cendregarde", "…et c'est bien le lieu cliqué (lu : « %s »)" % vise.nom)
 	_verifier(
-		not _bouton(carte, "bouton_voyager").disabled,
-		"« Continuer la route » reste actif : on repart vers la nouvelle destination"
+		not _bouton(carte, "bouton_action").disabled,
+		"Le bouton d'action reste actif : on repart vers la nouvelle destination"
 	)
 
 	# ⭐⭐ L'EMBUSCADE : le message est au journal, et le combat ATTEND qu'on le lance.
@@ -76,10 +76,8 @@ func _ready() -> void:
 	_mesurer(carte, "3. PENDANT L'ÉVÈNEMENT — seule « Combattre » doit rester")
 
 	_verifier(_bouton(carte, "bouton_combattre").visible, "« Combattre » est là, et c'est le seul geste")
-	_verifier(_bouton(carte, "bouton_voyager").disabled, "On ne repart pas sur la route avant d'avoir lu")
+	_verifier(_bouton(carte, "bouton_action").disabled, "On ne repart pas sur la route avant d'avoir lu")
 	_verifier(_bouton(carte, "bouton_camper").disabled, "On ne campe pas EN PLEINE EMBUSCADE")
-	_verifier(_bouton(carte, "bouton_gerer").disabled, "On ne réorganise pas l'équipe non plus")
-	_verifier(_bouton(carte, "bouton_entrer").disabled, "« Entrer dans Cendregarde » reste fermé")
 	var retour := carte.get_node_or_null("Panneau/Marge/Colonne/BtnRetour") as Button
 	if retour == null:
 		push_error("Harnais évènement : le bouton de retour est introuvable sur la carte.")
@@ -95,9 +93,7 @@ func _ready() -> void:
 ## DIRE ce qu'il a trouvé plutôt que de rester muet.
 func _mesurer(carte: Control, titre: String) -> void:
 	print("═══ %s" % titre)
-	for nom in [
-		"bouton_voyager", "bouton_entrer", "bouton_camper", "bouton_gerer", "bouton_combattre"
-	]:
+	for nom in ["bouton_action", "bouton_camper", "bouton_combattre"]:
 		var bouton: Button = carte.get(nom)
 		if bouton == null:
 			print("    %-18s ABSENT" % nom)

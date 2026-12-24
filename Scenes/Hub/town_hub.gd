@@ -1,9 +1,9 @@
 extends Control
-@onready var label_equipe_active: Label = find_child("LabelEquipeActive", true, false)
-@onready var label_lieu: Label = find_child("LabelLieu", true, false)
-@onready var label_gold: Label = find_child("LabelGold", true, false)
-@onready var label_temps: Label = find_child("LabelTemps", true, false)
-@onready var label_sauvegarde: Label = find_child("LabelSauvegarde", true, false)
+
+## ⭐⭐⭐ LE BANDEAU DE LA PARTIE (voir Scenes/Commun/panneau_de_la_partie.tscn) : une seule scène, instanciée par
+## le hub ET par la carte du monde. Le nœud garde ici son nom (« PanneauInfo »), et c'est LUI qui écrit ses cinq
+## lignes — le hub n'a plus une seule phrase de bandeau à tenir.
+@onready var panneau_de_la_partie: PanneauDeLaPartie = find_child("PanneauInfo", true, false) as PanneauDeLaPartie
 @onready var btn_explorer: Button = find_child("BtnExploreStart", true, false)
 @onready var btn_equipe_out: Button = find_child("BtnExploreResume", true, false)
 ## ⭐⭐⭐ LE BOUTON DE SORTIE (voir _appliquer_le_mode_de_sauvegarde) : il change de nom ET de geste selon le
@@ -108,42 +108,19 @@ func _actualiser_etat_hub() -> void:
 	#for eq in GameState.equipes:
 	#	print(" -> ", eq.nom_equipe, " | Statut: ", eq.statut, " | Membres: ", eq.membres.size())
 		
-	if label_gold != null:
-		# ⭐⭐⭐ LE BANDEAU DE LA PARTIE : l'or ET les trois ressources (camp, bricolage, composantes de
-		# sort) — demande de l'auteur : « un décompte de ressources en bandeau pour la partie, un peu comme
-		# l'or ». Le texte vient de GameState, donc tous les écrans disent la même chose.
-		label_gold.text = GameState.get_texte_bourse()
+	# ⭐⭐⭐ LE BANDEAU DE LA PARTIE EST UNE SCÈNE À PART (voir Scenes/Commun/panneau_de_la_partie.tscn) : son cadre,
+	# sa police et ses cinq lignes — le LIEU, la BOURSE (l'or ET les trois ressources : camp, bricolage, composantes
+	# de sort), l'HORLOGE, l'ÉQUIPE ACTIVE et le RAPPEL DE SAUVEGARDE. Demande de l'auteur : « le bandeau affiché
+	# sur la carte du monde, on ne pourrait pas lui créer sa propre scène et l'instancier ? Comme ça tu ne dois pas
+	# refaire deux fois le travail entre la vue du donjon et la vue de la world map, ils appellent tous les deux le
+	# même bandeau avec les mêmes infos. » Le hub le montre EN ENTIER — c'est le poste de commandement —, la carte
+	# n'en garde que la bourse et l'équipe. Aucune phrase n'est écrite ici : la scène lit GameState elle-même.
+	if panneau_de_la_partie != null:
+		panneau_de_la_partie.rafraichir()
 
-	# L'horloge : le hub est le poste de commandement de la guilde, c'est là qu'on la lit
-	if label_temps != null and GameState.temps != null:
-		label_temps.text = GameState.temps.get_texte()
-
-	# Rappel du slot sur lequel la partie en cours est sauvegardée automatiquement
-	if label_sauvegarde != null:
-		if GameState.slot_actuel > 0:
-			var nom := GameState.nom_sauvegarde_actuelle
-			if nom.is_empty():
-				nom = "Partie %d" % GameState.slot_actuel
-			label_sauvegarde.text = "Sauvegarde : %s (slot %d)" % [nom, GameState.slot_actuel]
-			# ⭐⭐⭐ ET LE MODE, ICI AUSSI (voir GameConstants.get_nom_mode) : en manuel, le joueur doit savoir
-			# que le jeu n'écrit plus tout seul, et par où il peut le faire. C'est le seul écran par lequel il
-			# repasse à chaque retour en ville.
-			if GameState.sauvegarde_manuelle():
-				label_sauvegarde.text += "  ·  MANUEL — pense à sauvegarder (taverne, camp)"
-		else:
-			label_sauvegarde.text = "Aucune partie en cours"
-		
 	var a_equipe_valide := (GameState.equipe_active != null and not GameState.equipe_active.membres.is_empty())
-	
-	if label_equipe_active != null:
-		if a_equipe_valide:
-			label_equipe_active.text = "Équipe active : %s (%d membres)" % [
-				GameState.equipe_active.nom_equipe,
-				GameState.equipe_active.membres.size()
-			]
-		else:
-			label_equipe_active.text = "Aucune équipe active sélectionnée"
-			
+
+
 	# ⭐ UNE SEULE PORTE POUR PARTIR — « Commencer l'exploration ». Le bouton « Carte du monde » a été
 	# RETIRÉ de l'écran : il faisait exactement la même chose (l'auteur : « inutile d'en avoir deux »),
 	# et deux portes pour un seul geste finissent toujours par diverger. L'endroit où l'on part se
@@ -185,11 +162,8 @@ func _appliquer_services_du_site() -> void:
 	# ⭐ LE FOND D'ABORD : c'est lui qui dit où l'on est avant même qu'on ait lu un mot.
 	_appliquer_le_fond_du_site()
 
-	if label_lieu != null:
-		if site == null:
-			label_lieu.text = "Aucun lieu (voir %s)" % DefinitionsSites.DOSSIER_SITES
-		else:
-			label_lieu.text = "%s — %s" % [site.nom, "ville" if site.est_une_ville() else "donjon"]
+	# ⭐ LE LIEU (« Cendregarde — ville ») EST UNE LIGNE DU BANDEAU, donc il est écrit par le bandeau lui-même (voir
+	# Scenes/Commun/panneau_de_la_partie.gd) : ce qu'on règle ici, c'est ce que le lieu OFFRE, juste en dessous.
 
 	if site == null:
 		return

@@ -33,10 +33,27 @@ var pion: TextureRect = null
 @onready var marqueurs: Control = $ZoneCarte/Marqueurs
 @onready var label_lieu: Label = $Panneau/Marge/Colonne/LabelLieu
 @onready var label_temps: Label = $Panneau/Marge/Colonne/LabelTemps
+## ⭐⭐⭐ LE PANNEAU DE LA PARTIE SUR LA ROUTE (demande de l'auteur, 24 déc. 2026 : « ajouter le panneau des
+## ressources du groupe sur la worldmap quand l'équipe est en exploration », puis, une fois vu : « je veux le
+## même panneau qui est déjà affiché au townhub »). C'EST DONC LE MÊME : un cadre aux mêmes couleurs et aux mêmes
+## mots que le panneau d'informations du hub (`Scenes/Hub/town_hub.tscn`, son `PanneauInfo`) — la bourse de
+## l'équipe (`GameState.get_texte_bourse()`) et l'équipe active (`GameState.get_texte_equipe_active()`), deux
+## phrases PARTAGÉES : aucun des deux écrans n'écrit la sienne.
+## ⭐⭐⭐ LE BANDEAU DE LA PARTIE EST UNE SCÈNE À PART (voir Scenes/Commun/panneau_de_la_partie.tscn), instanciée ici
+## exactement comme au hub : même cadre, même police, mêmes phrases — demande de l'auteur : « le bandeau affiché sur
+## la carte du monde, on ne pourrait pas lui créer sa propre scène et l'instancier ? Comme ça tu ne dois pas refaire
+## deux fois le travail entre la vue du donjon et la vue de la world map, ils appellent tous les deux le même bandeau
+## avec les mêmes infos. » La carte n'en montre que DEUX lignes (la bourse et l'équipe active) : son lieu et son
+## horloge vivent déjà dans sa colonne, et un écran de voyage n'a pas à parler de sauvegarde — les trois autres lignes
+## sont cachées dans la scène elle-même (voir ses réglages `montrer_...`).
+@onready var panneau_ressources: PanneauDeLaPartie = $Panneau/Marge/Colonne/PanneauRessources as PanneauDeLaPartie
 @onready var label_selection: Label = $Panneau/Marge/Colonne/LabelSelection
 @onready var label_trajet: Label = $Panneau/Marge/Colonne/LabelTrajet
-@onready var bouton_voyager: Button = $Panneau/Marge/Colonne/BtnVoyager
-@onready var bouton_entrer: Button = $Panneau/Marge/Colonne/BtnEntrer
+## ⭐⭐⭐ LE BOUTON D'ACTION — UN SEUL BOUTON POUR DEUX GESTES (demande de l'auteur, 24 déc. 2026) : « Voyager
+## vers … » quand la cible est ailleurs, « Entrer dans … » quand l'équipe est dessus, grisé « Aucun lieu
+## sélectionné » quand il n'y a rien à faire. Son ÉTAT se lit dans `_etat_du_bouton_d_action`, son GESTE dans
+## `_on_bouton_action_presse` — et les deux familles de mots ne se mélangent plus.
+@onready var bouton_action: Button = $Panneau/Marge/Colonne/BtnAction
 @onready var bouton_camper: Button = $Panneau/Marge/Colonne/BtnCamper
 @onready var menu_camp: MenuCamp = $MenuCamp
 @onready var popup_fiche: PopupFichePerso = $PopupFichePerso
@@ -95,19 +112,18 @@ var bouton_combattre: Button = null
 ## moins ». Retiré, jamais remplacé — et cela répare au passage l'impossibilité de viser une PORTE en cours de
 ## route (le bouton ne travaillait que sur un lieu choisi).
 
-## Le bouton « Gérer l'équipe… » posé par GestionEquipe : on le garde pour pouvoir le BLOQUER tant qu'un
-## combat en attente n'est pas lancé (voir _rafraichir).
-var bouton_gerer: Button = null
+## ⭐⭐⭐ LA GESTION DE L'ÉQUIPE N'EST PLUS UN ÉCRAN À PART SUR LA CARTE (24 déc. 2026). L'auteur, devant les
+## deux menus de la route : « le menu camp et gestion d'équipe peuvent être combinés dans le même menu (Camp) —
+## le menu gestion d'équipe n'apporte que le bouton Gérer qui pourrait être transféré sur le menu camp ».
+## C'est donc LE CAMP qui le porte, sur chaque ligne de l'ordre (`MenuCamp._on_gerer`), et le menu est celui de
+## `Scenes/Commun/gestion_equipe.gd` — le même que la taverne. Un seul bouton, un seul menu, un seul geste.
+## ⚠️ Le donjon, lui, garde le sien : l'auteur n'a parlé que de la route, et sa demande ne se retourne pas
+## contre ce qu'il a déjà validé (« le bouton peut toujours servir [...] en exploration »).
 
 ## ⭐⭐⭐ L'ÉTAT QU'UNE EMBUSCADE POSERA À L'ENTRÉE EN COMBAT (voir Voyage.appliquer_evenement) : il est mis
 ## de côté pendant l'événement, et posé à l'instant où la bagarre part — jamais avant. C'est la réponse à
 ## « mes personnages se retrouvent tous avec des dégâts continus appliqués avant même le début du combat ».
 var _statut_du_combat: String = ""
-
-## ⭐⭐ LA GESTION DE L'ÉQUIPE, SUR LA ROUTE (voir Scenes/Commun/gestion_equipe.gd). L'auteur l'a
-## demandé pour le donjon « ou même en exploration » : le geste est le même partout, et une équipe qui
-## campe au bord du chemin se réorganise comme une équipe en ville.
-var gestion_equipe: GestionEquipe = null
 
 ## ⭐⭐⭐ LE JOURNAL DES QUÊTES, SUR LA ROUTE AUSSI (demande de l'auteur : un bouton dans l'UI « en jeu ») :
 ## ⚠️ Il s'appelle `journal_quetes` parce que `journal`, ici, est déjà le LABEL du journal de voyage.
@@ -145,13 +161,15 @@ func _ready() -> void:
 		# aucun lieu n'en a donc aucun, et l'écran le dit (plutôt que d'en inventer un ailleurs).
 		GameState.site_actuel = region.get_site_de_depart() if region != null else null
 	_appliquer_la_region()
-	bouton_voyager.pressed.connect(_on_bouton_voyager_presse)
-	bouton_entrer.pressed.connect(_on_bouton_entrer_presse)
+	bouton_action.pressed.connect(_on_bouton_action_presse)
 	bouton_camper.pressed.connect(_on_bouton_camper_presse)
 	if menu_camp != null:
 		menu_camp.camp_termine.connect(_on_camp_termine)
 		menu_camp.fiche_demandee.connect(_on_fiche_demandee)
-	_installer_la_gestion_d_equipe()
+		# ⭐⭐⭐ ET LE GESTE D'ÉQUIPE FAIT DANS LE CAMP PRÉVIENT LA CARTE (24 déc. 2026) : depuis que le camp
+		# porte lui-même « Gérer… » (un membre transféré, séparé, rendu à la guilde), ce que la carte affiche
+		# change aussi — son panneau de la partie, ses marqueurs, ses boutons.
+		menu_camp.equipe_modifiee.connect(_rafraichir)
 	_installer_le_journal()
 	_installer_le_menu_des_entrees()
 	_reprendre_le_trajet_en_cours()
@@ -163,7 +181,7 @@ func _ready() -> void:
 	bouton_combattre.text = "Combattre"
 	bouton_combattre.visible = false
 	bouton_combattre.pressed.connect(_on_bouton_combattre_presse)
-	bouton_voyager.get_parent().add_child(bouton_combattre)
+	bouton_action.get_parent().add_child(bouton_combattre)
 	# ⭐⭐⭐ LE BOUTON « CHANGER DE DESTINATION » A ÉTÉ RETIRÉ, ET C'EST LE CLIC QUI LE REMPLACE (demande de
 	# l'auteur : « c'est plus instinctif et ça fait un bouton de moins ») : cliquer une destination la
 	# mémorise — la route est réécrite sur-le-champ, voir _reviser_la_route_si_l_on_marche — et « Continuer la
@@ -603,7 +621,7 @@ func _rafraichir() -> void:
 	# validé dans le log […] le bouton "retour" devrait être bloqué aussi au moment de l'évènement ».
 	# ⚠️ C'est ce qui manquait : on entrait dans la ville ou on campait EN PLEINE EMBUSCADE, parce que
 	# l'écran oubliait le trajet au moment où le combat était proposé (voir continuer_la_route).
-	var boutons: Array[Button] = [bouton_voyager, bouton_entrer, bouton_camper, bouton_gerer]
+	var boutons: Array[Button] = [bouton_action, bouton_camper]
 	for bouton in boutons:
 		if bouton == null:
 			continue
@@ -615,6 +633,116 @@ func _rafraichir() -> void:
 		retour.tooltip_text = "Le journal doit être lu : lancez le combat."
 	if bouton_combattre != null:
 		bouton_combattre.visible = true
+
+
+## ⭐⭐⭐ L'ÉTAT DU BOUTON D'ACTION — UN SEUL BOUTON, DEUX FAMILLES DE MOTS (demande de l'auteur, 24 déc. 2026) :
+## « lieu cliqué et l'équipe est sur ce lieu "entrer dans…", lieu cliqué et l'équipe n'y est pas "voyager vers…" et
+## voilà (ça épure et ça fait encore gagner un bouton). Rien de cliqué/sélectionné, bouton grisé "aucun lieu
+## sélectionné" ? »
+##
+## ⚠️ LE GESTE NE CHANGE PAS : c'est `_on_bouton_action_presse` qui aiguille vers les mêmes chemins qu'avant. Ici, on
+## ne choisit que le MOT — et on le choisit AVANT tous les `return` de `_rafraichir_les_commandes` : l'état du bouton
+## ne dépend que de la situation (où l'on est, ce qui est choisi, ce qui attend), jamais du chemin par lequel on l'a
+## lue.
+##
+## ⚠️⚠️ « RIEN DE SÉLECTIONNÉ » VAUT LE LIEU SOUS LES PIEDS : debout dans une ville, il y a quelque chose à faire
+## (« Entrer dans Cendregarde ») — c'est le geste de tous les jours, et le griser pour exiger un clic sur le lieu où
+## l'on se tient déjà serait une régression. Le bouton n'est donc gris que lorsqu'il n'y a VRAIMENT rien à faire :
+## personne sous les pieds, rien de choisi.
+func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route: bool) -> void:
+	if bouton_action == null:
+		return
+	var combat := _combat_en_attente != null
+
+	# ── 1. EN CHEMIN : le bouton fait l'étape suivante, et on entre en arrivant (c'est dit au survol). ──
+	if en_route:
+		bouton_action.text = "Voyager vers %s" % _nom_de_la_destination()
+		bouton_action.disabled = combat
+		bouton_action.tooltip_text = (
+			"Un combat attend : la route reprend après."
+			if combat
+			else "Une étape de plus vers %s — on entre en arrivant." % _nom_de_la_destination()
+		)
+		return
+
+	# ── 2. UNE PORTE : la choisie passe avant celle où l'on se tient (voir _on_bouton_voyager_presse). ──
+	if porte_selectionnee != null:
+		bouton_action.text = "Voyager vers %s" % _nom_de_region(porte_selectionnee.region_cible)
+		bouton_action.disabled = combat
+		bouton_action.tooltip_text = (
+			"Franchir « %s »." % porte_selectionnee.nom
+			if porte_ici != null and porte_selectionnee.id == porte_ici.id
+			else "Marcher jusqu'à la porte, puis la franchir (une étape à la fois)."
+		)
+		return
+	if porte_ici != null and site_selectionne == null:
+		bouton_action.text = "Voyager vers %s" % _nom_de_region(porte_ici.region_cible)
+		bouton_action.disabled = combat
+		bouton_action.tooltip_text = "Franchir « %s »." % porte_ici.nom
+		return
+
+	# ── 3. LA CIBLE : ce qui est choisi, sinon le lieu SOUS LES PIEDS (voir la note plus haut). ──
+	var cible: FicheSite = site_selectionne if site_selectionne != null else ici
+	if cible == null:
+		bouton_action.text = "Aucun lieu sélectionné"
+		bouton_action.disabled = true
+		bouton_action.tooltip_text = "Cliquez un lieu sur la carte : le bouton dira ce qu'on peut y faire."
+		return
+
+	# ── 4. LA CIBLE EST SOUS LES PIEDS : ON ENTRE (et le verbe vient de la fiche du lieu). ──
+	if cible == ici:
+		var entrable := lieu_entrable()
+		if entrable == null:
+			bouton_action.text = "Entrer"
+			bouton_action.disabled = true
+			bouton_action.tooltip_text = "Aucune équipe à faire entrer."
+			return
+		bouton_action.disabled = combat
+		if entrable.est_un_point_d_interet():
+			# ⭐⭐⭐ UN POINT D'INTÉRÊT NE S'« ENTRE » PAS : il s'UTILISE. Le verbe vient de sa fiche —
+			# « Puiser », « Fouiller », « Prier » (voir FicheSite.verbe) — et, à défaut, « Explorer ».
+			# ⚠️ ET QUAND IL EST ÉPUISÉ, ON LE DIT ICI : c'est la carte qui porte cette information (voir
+			# PointInteret.get_texte_indisponible), et non un écran qu'on n'ouvrira pas. Le bouton reste donc
+			# VISIBLE mais fermé — le lieu n'est pas effacé, il est terminé.
+			var disponible := PointInteret.est_disponible(entrable)
+			bouton_action.disabled = combat or not disponible
+			var verbe := entrable.verbe.strip_edges()
+			bouton_action.text = verbe if not verbe.is_empty() else "Explorer"
+			bouton_action.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
+			if not disponible:
+				bouton_action.tooltip_text += "\n" + PointInteret.get_texte_indisponible(entrable)
+			return
+		bouton_action.text = "Entrer dans %s" % entrable.nom
+		bouton_action.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
+		# ⭐⭐⭐ ON DIT QU'IL Y AURA UNE QUESTION : plusieurs entrées connues de ce donjon, et le survol en donne le
+		# compte (voir _demander_l_entree). Un lieu qui n'est pas un donjon n'a jamais d'entrée connue.
+		var entrees := GameState.get_entrees_du_donjon(entrable)
+		if entrees.size() > 1:
+			bouton_action.tooltip_text += (
+				" · %d entrées connues : le bouton les proposera." % entrees.size()
+			)
+		return
+
+	# ── 5. LA CIBLE EST AILLEURS : ON Y VA. ──
+	bouton_action.text = "Voyager vers %s" % cible.nom
+	bouton_action.tooltip_text = "Marcher jusqu'à %s, une étape à la fois." % cible.nom
+	# ⭐⭐⭐ DEPUIS UNE PORTE, ON REJOINT N'IMPORTE QUEL LIEU DE LA RÉGION : le graphe des routes relie des LIEUX
+	# entre eux (DefinitionsSites.peut_aller), et une porte n'en est pas un — elle est sur la route, entre deux
+	# cartes. La marche se compte alors depuis la porte (voir _rafraichir_les_commandes).
+	var joignable := (
+		(porte_ici != null and ici == null) or (ici != null and DefinitionsSites.peut_aller(ici, cible))
+	)
+	if not joignable:
+		bouton_action.disabled = true
+		bouton_action.tooltip_text = "Aucune route ne mène là d'ici."
+		return
+	bouton_action.disabled = combat
+
+
+## ⭐⭐ UN TRAJET EST EN COURS (vers un LIEU ou vers une PORTE — voir _voyage_porte) : les deux comptent comme
+## « en route », sinon le panneau offrirait « Voyager » au milieu d'une marche vers une porte.
+func _en_route() -> bool:
+	return _voyage_destination != null or _voyage_porte != null
 
 
 func _rafraichir_les_commandes() -> void:
@@ -634,6 +762,22 @@ func _rafraichir_les_commandes() -> void:
 
 	if label_temps != null and GameState.temps != null:
 		label_temps.text = GameState.temps.get_texte()
+
+	# ⭐⭐⭐ LE PANNEAU DE LA PARTIE, LE MÊME QUE CELUI DU HUB (demande de l'auteur, 24 déc. 2026) : la bourse et
+	# l'équipe active, dans un cadre. ⚠️ IL NE S'AFFICHE QUE S'IL Y A UNE ÉQUIPE À NOURRIR : sans équipe active,
+	# la carte ne prête personne et n'a aucune bourse à montrer — la même garde que les boutons de voyage (voir
+	# plus bas, `bouton_action`).
+	# ⚠️⚠️ IL SE RAFRAÎCHIT ICI, AVEC LE RESTE : `_rafraichir` passe par cette fonction après chaque étape de
+	# route, chaque camp et chaque retour de combat — l'or gagné ou les vivres consommés se voient donc tout de
+	# suite, sans qu'un second chemin ait à y penser.
+	if panneau_ressources != null:
+		var il_y_a_une_equipe := GameState.equipe_active != null \
+			and not GameState.equipe_active.membres.is_empty()
+		panneau_ressources.visible = il_y_a_une_equipe
+		if il_y_a_une_equipe:
+			# Le bandeau lit GameState lui-même (bourse et équipe active) : la carte n'a aucune phrase à écrire,
+			# exactement comme le hub — c'est le partage demandé par l'auteur.
+			panneau_ressources.rafraichir()
 
 	for enfant in marqueurs.get_children():
 		if not enfant is Button:
@@ -673,40 +817,17 @@ func _rafraichir_les_commandes() -> void:
 	else:
 		label_lieu.text = "Vous n'êtes nulle part."
 
-	# ⭐⭐ LE BOUTON D'ENTRÉE VAUT POUR N'IMPORTE QUEL LIEU, pas seulement les donjons : une ville
-	# s'ouvre par la même porte — c'est « rentrer en ville », et cela remet l'équipe à l'auberge — et
-	# un point d'intérêt s'y campe. Seuls l'absence de FicheSite et celle d'une équipe à faire entrer
-	# la ferment.
-	if bouton_entrer != null:
-		var entrable := lieu_entrable()
-		bouton_entrer.disabled = entrable == null
-		if entrable == null:
-			bouton_entrer.text = "Entrer"
-			bouton_entrer.tooltip_text = "Aucune équipe à faire entrer."
-		elif entrable.est_un_point_d_interet():
-			# ⭐⭐⭐ UN POINT D'INTÉRÊT NE S'« ENTRE » PAS : il s'UTILISE. Le verbe vient de sa fiche —
-			# « Puiser », « Fouiller », « Prier » (voir FicheSite.verbe) — et, à défaut, « Explorer ».
-			# ⚠️ ET QUAND IL EST ÉPUISÉ, ON LE DIT ICI : c'est la carte qui porte cette information (voir
-			# PointInteret.get_texte_indisponible), et non un écran qu'on n'ouvrira pas. Le bouton reste
-			# donc VISIBLE mais fermé — le lieu n'est pas effacé, il est terminé.
-			var disponible := PointInteret.est_disponible(entrable)
-			bouton_entrer.disabled = not disponible
-			var verbe := entrable.verbe.strip_edges()
-			bouton_entrer.text = verbe if not verbe.is_empty() else "Explorer"
-			bouton_entrer.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
-			if not disponible:
-				bouton_entrer.tooltip_text += "\n" + PointInteret.get_texte_indisponible(entrable)
-		else:
-			bouton_entrer.text = "Entrer dans %s" % entrable.nom
-			bouton_entrer.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
-			# ⭐⭐⭐ ON DIT QU'IL Y AURA UNE QUESTION : plusieurs entrées connues de ce donjon, et le survol
-			# en donne le compte (voir _demander_l_entree). Un lieu qui n'est pas un donjon n'a jamais
-			# d'entrée connue, donc rien à annoncer.
-			var entrees := GameState.get_entrees_du_donjon(entrable)
-			if entrees.size() > 1:
-				bouton_entrer.tooltip_text += (
-					" · %d entrées connues : le bouton les proposera." % entrees.size()
-				)
+	# ⭐⭐⭐ UN SEUL BOUTON POUR DEUX GESTES (demande de l'auteur, 24 déc. 2026) : « les boutons "voyager/continuer la
+	# route" et "entrer dans…" pourraient être un seul et même bouton : lieu cliqué et l'équipe est sur ce lieu
+	# "entrer dans…", lieu cliqué et l'équipe n'y est pas "voyager vers…" et voilà (ça épure et ça fait encore
+	# gagner un bouton). Rien de cliqué/sélectionné, bouton grisé "aucun lieu sélectionné" ? »
+	# ⚠️ LE GESTE NE BOUGE PAS : `_on_bouton_action_presse` aiguille vers les mêmes chemins qu'avant (continuer la
+	# route, franchir une porte, entrer, marcher). Ce qui suit ne s'occupe plus que des LIBELLÉS du panneau ; l'état
+	# du bouton, lui, est décidé AVANT tous leurs `return` — il ne dépend que de la situation.
+	# ⚠️⚠️ UN TRAJET PEUT MENER À UNE PORTE (voir _voyage_porte) : les deux comptent comme « en route », sinon le
+	# panneau offrirait « Voyager » au milieu d'une marche vers une porte.
+	var en_route := _en_route()
+	_etat_du_bouton_d_action(ici, porte_ici, en_route)
 
 	# On ne campe qu'avec une équipe jouée : c'est elle que le camp soigne
 	if bouton_camper != null:
@@ -714,18 +835,12 @@ func _rafraichir_les_commandes() -> void:
 		bouton_camper.disabled = not peut_camper
 		bouton_camper.tooltip_text = "" if peut_camper else "Aucune équipe active."
 
-	# ⭐⭐ PENDANT UN VOYAGE, LE BOUTON « VOYAGER » CHANGE DE SENS : il fait l'étape suivante, et l'on ne
-	# peut plus entrer dans un lieu (on est en chemin). « Camper », juste à côté, reste ouvert : c'est
-	# ainsi qu'on s'arrête au milieu du trajet (demande de l'auteur).
-	# ⚠️⚠️ UN TRAJET PEUT MENER À UNE PORTE (voir _voyage_porte) : les deux comptent comme « en route »,
-	# sinon le panneau offrirait « Voyager » au milieu d'une marche vers une porte.
-	var en_route := _voyage_destination != null or _voyage_porte != null
+	# ⭐⭐ PENDANT UN VOYAGE, LE BOUTON D'ACTION FAIT L'ÉTAPE SUIVANTE (« Voyager vers … », voir
+	# _etat_du_bouton_d_action) : on ne peut plus entrer dans un lieu, on est en chemin — et on y entrera en
+	# arrivant. « Camper », juste à côté, reste ouvert : c'est ainsi qu'on s'arrête au milieu du trajet (demande
+	# de l'auteur).
 	if bouton_combattre != null:
 		bouton_combattre.visible = _combat_en_attente != null
-	if bouton_entrer != null and en_route:
-		bouton_entrer.text = "Entrer"
-		bouton_entrer.disabled = true
-		bouton_entrer.tooltip_text = "On est en chemin : on entre en arrivant."
 
 	if en_route:
 		var vers_texte := _nom_de_la_destination()
@@ -734,19 +849,10 @@ func _rafraichir_les_commandes() -> void:
 			Voyage.get_texte_duree(_voyage_heures_restantes),
 			Voyage.get_texte_duree(GameConstants.HEURES_PAR_ETAPE)
 		]
-		bouton_voyager.text = "Continuer la route"
-		bouton_voyager.disabled = _combat_en_attente != null
-		bouton_voyager.tooltip_text = (
-			"Un combat attend : la route reprend après."
-			if _combat_en_attente != null
-			else "Une étape de plus vers %s." % vers_texte
-		)
 		# ⭐⭐⭐ ON CHANGE DE DESTINATION EN CLIQUANT LA NOUVELLE (voir _reviser_la_route_si_l_on_marche) : la
-		# route est réécrite à l'instant du clic, donc tout ce qui précède dit déjà où l'on va, et
-		# « Continuer la route » reprend vers elle. Plus de bouton : deux commandes pour un seul but.
+		# route est réécrite à l'instant du clic, donc tout ce qui précède dit déjà où l'on va, et le bouton
+		# reprend vers elle. Plus de bouton : deux commandes pour un seul but.
 		return
-	if bouton_voyager != null:
-		bouton_voyager.text = "Voyager"
 
 	# ⭐⭐⭐ SE TENIR SUR UNE PORTE (voir GameState.est_sur_une_porte) : l'équipe est arrivée de l'autre côté,
 	# sur la route et à AUCUN lieu. « Voyager », ici, c'est FRANCHIR la porte — et c'est la même question qui
@@ -760,8 +866,6 @@ func _rafraichir_les_commandes() -> void:
 			Voyage.get_texte_duree(porte_ici.heures),
 			_nom_de_region(porte_ici.region_cible)
 		]
-		bouton_voyager.disabled = _combat_en_attente != null
-		bouton_voyager.tooltip_text = "Franchir « %s »." % porte_ici.nom
 		return
 
 	# ⭐⭐⭐ UNE PORTE SÉLECTIONNÉE : ce qu'elle promet — la région où elle mène, la marche pour y arriver, et
@@ -781,8 +885,6 @@ func _rafraichir_les_commandes() -> void:
 			label_trajet.text = "Vous êtes déjà à cette porte : « Voyager » la franchit — %s de route vers %s." % [
 				Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 			]
-			bouton_voyager.disabled = _combat_en_attente != null
-			bouton_voyager.tooltip_text = "Franchir « %s »." % porte_selectionnee.nom
 			return
 		var marche := _position_de_l_equipe().distance_to(porte_selectionnee.depart)
 		var heures_marche := region.get_heures(marche) if region != null else 0.0
@@ -793,8 +895,6 @@ func _rafraichir_les_commandes() -> void:
 		label_trajet.text = "%s de marche jusqu'à la porte, puis %s de traversée vers %s." % [
 			Voyage.get_texte_duree(heures_marche), Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 		]
-		bouton_voyager.disabled = _combat_en_attente != null
-		bouton_voyager.tooltip_text = "Marcher jusqu'à la porte, puis la franchir (une étape à la fois)."
 		return
 
 	# ⭐⭐⭐ DEPUIS UNE PORTE, ON REJOINT N'IMPORTE QUEL LIEU DE LA RÉGION : le graphe des routes relie des
@@ -810,14 +910,14 @@ func _rafraichir_les_commandes() -> void:
 		var heures := region.get_heures(pixels) if region != null else 0.0
 		# ⚠️ La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut : demande de l'auteur).
 		label_trajet.text = "%s de marche." % Voyage.get_texte_duree(heures)
-		bouton_voyager.disabled = _combat_en_attente != null
-		bouton_voyager.tooltip_text = "Rejoindre %s depuis la porte." % site_selectionne.nom
 		return
 
 	if site_selectionne == null:
-		label_selection.text = "Cliquez un lieu sur la carte (ou tapez son numéro), puis « Voyager » (V) — « Camper » (C), retour (Échap)."
+		# ⚠️ L'INVITE NE PROMET PLUS DE BOUTON PAR SON NOM : il n'y en a plus qu'un, et c'est LUI qui dit ce qu'il
+		# fera — « Entrer dans … », « Voyager vers … », ou grisé « Aucun lieu sélectionné » (voir
+		# _etat_du_bouton_d_action).
+		label_selection.text = "Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap)."
 		label_trajet.text = ""
-		bouton_voyager.disabled = true
 		return
 
 	label_selection.text = "%s — %s\n%s" % [
@@ -828,19 +928,16 @@ func _rafraichir_les_commandes() -> void:
 
 	if ici == null or site_selectionne == ici:
 		label_trajet.text = "Vous y êtes déjà."
-		bouton_voyager.disabled = true
 		return
 
 	if not DefinitionsSites.peut_aller(ici, site_selectionne):
 		label_trajet.text = "Aucune route ne relie %s à %s." % [ici.nom, site_selectionne.nom]
-		bouton_voyager.disabled = true
 		return
 
 	var pixels := Voyage.distance(ici, site_selectionne)
 	var heures := Voyage.duree_heures(ici, site_selectionne, region)
 	# ⚠️ La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut : demande de l'auteur).
 	label_trajet.text = "%s de marche." % Voyage.get_texte_duree(heures)
-	bouton_voyager.disabled = false
 
 
 func _afficher_journal(lignes: Array[String]) -> void:
@@ -889,9 +986,25 @@ func _on_porte_pressee(liaison: LiaisonRegion) -> void:
 	_rafraichir()
 
 
+## ⭐⭐⭐ LE GESTE DU BOUTON D'ACTION — DEUX FAMILLES DE MOTS, LES MÊMES CHEMINS QU'AVANT (demande de l'auteur,
+## 24 déc. 2026 : un seul bouton au lieu de « Voyager » + « Entrer »).
+##
+## « Entrer dans … » : la cible (ce qui est choisi, ou le lieu sous les pieds — voir `_etat_du_bouton_d_action`) est
+## le lieu où l'équipe se tient. On ouvre alors le lieu exactement comme le faisait son bouton.
+## ⚠️ NI PORTE CHOISIE NI TRAJET EN COURS : une porte choisie et une route qui marche ont leurs propres chemins,
+## juste en dessous, et ce sont eux qui doivent gagner.
+func _on_bouton_action_presse() -> void:
+	var ici := GameState.site_actuel
+	var cible: FicheSite = site_selectionne if site_selectionne != null else ici
+	if not _en_route() and porte_selectionnee == null and cible != null and cible == ici:
+		_on_bouton_entrer_presse()
+		return
+	_on_bouton_voyager_presse()
+
+
 ## ⭐⭐ UN SEUL BOUTON, DEUX SENS : « Voyager » commence le trajet (première étape), et pendant un
-## voyage il s'appelle « Continuer la route » et fait l'étape suivante. C'est ainsi qu'on peut
-## s'arrêter en chemin — « Camper » est juste à côté, et le voyage attend là où il en est.
+## voyage il fait l'étape suivante. C'est ainsi qu'on peut s'arrêter en chemin — « Camper » est juste à
+## côté, et le voyage attend là où il en est.
 func _on_bouton_voyager_presse() -> void:
 	if _voyage_destination != null or _voyage_porte != null:
 		continuer_la_route()
@@ -1451,12 +1564,10 @@ func _unhandled_input(evenement: InputEvent) -> void:
 	# doit être lu et le combat lancé (« Combattre »). C'est le pendant clavier de _rafraichir.
 	if _combat_en_attente != null:
 		return
-	# Le camp est modal : tant qu'il est ouvert, il a la main (comme dans le donjon)
+	# Le camp est modal : tant qu'il est ouvert, il a la main (comme dans le donjon) — et c'est lui qui porte
+	# désormais le geste d'équipe (voir `_installer_le_journal` et MenuCamp._on_gerer), donc un seul écran à
+	# connaître pour les deux.
 	if menu_camp != null and menu_camp.visible:
-		return
-	# ⭐ L'écran de GESTION D'ÉQUIPE l'est aussi : ni les chiffres, ni V, ni Échap ne doivent passer
-	# derrière lui (il se referme lui-même sur Échap).
-	if gestion_equipe != null and gestion_equipe.visible:
 		return
 	if not evenement is InputEventKey or not evenement.is_pressed() or evenement.is_echo():
 		return
@@ -1477,7 +1588,9 @@ func _unhandled_input(evenement: InputEvent) -> void:
 		# ⚠️ LA TOUCHE SUIT LE BOUTON, et non `voyager_vers` : le raccourci fait donc UNE ÉTAPE, et le
 		# combat de route est PROPOSÉ comme avec la souris (au lieu d'être lancé dans la foulée).
 		# `voyager_vers` garde son contrat — le trajet d'une traite — pour les appels directs et les tests.
-		_on_bouton_voyager_presse()
+		# ⭐⭐ ELLE SUIT LE BOUTON D'ACTION, donc elle ENTRE aussi quand on se tient sur le lieu visé : une seule
+		# touche pour un seul bouton (voir _on_bouton_action_presse).
+		_on_bouton_action_presse()
 	elif touche == KEY_ESCAPE:
 		_on_bouton_retour_presse()
 	else:
@@ -1873,44 +1986,13 @@ func _on_bouton_camper_presse() -> void:
 	menu_camp.ouvrir("Sur la route, à %s — %s." % [lieu, heure])
 
 
-## ==============================================================================
-## LA GESTION DE L'ÉQUIPE, SUR LA ROUTE
-## ==============================================================================
-
-## ⭐⭐ LE MÊME BOUTON ET LE MÊME MENU QUE PARTOUT (Scenes/Commun/gestion_equipe.gd), posé à côté de
-## « Camper » : une équipe de route se réorganise exactement comme une équipe de ville — deux équipes
-## qui campent au même endroit n'ont pas à rentrer au hub pour se réunir.
-func _installer_la_gestion_d_equipe() -> void:
-	gestion_equipe = GestionEquipe.new()
-	add_child(gestion_equipe)
-	gestion_equipe.equipe_modifiee.connect(_rafraichir)
-	# ⭐⭐⭐ ET LE NOM D'UN MEMBRE OUVRE SA FICHE (voir GestionEquipe.fiche_demandee) : le même
-	# gestionnaire que celui du camp, donc la même fiche, au même endroit.
-	gestion_equipe.fiche_demandee.connect(_on_fiche_demandee)
-	if bouton_camper != null:
-		bouton_gerer = GestionEquipe.poser_le_bouton(bouton_camper, _ouvrir_la_gestion_d_equipe)
-
-
-func _ouvrir_la_gestion_d_equipe() -> void:
-	if gestion_equipe == null:
-		return
-	if menu_camp != null and menu_camp.visible:
-		return
-	gestion_equipe.ouvrir(GameState.equipe_active)
-
-
 ## ⭐⭐⭐ LE JOURNAL DES QUÊTES, POSÉ À CÔTÉ DE « CAMPER » : sur la route, ce qui vient de se passer se relit
 ## sur place — une embuscade, un lieu découvert, une nuit passée. Aucun besoin de rentrer au hub.
 func _installer_le_journal() -> void:
 	journal_quetes = JournalDesQuetes.new()
 	add_child(journal_quetes)
-	# ⚠️ Après « Gérer l'équipe… » s'il est là, parce qu'il s'est posé à la suite de « Camper » avant nous :
-	# l'ordre des boutons d'une colonne est un ordre, pas un sac.
-	var voisin: Button = bouton_camper
-	if bouton_gerer != null:
-		voisin = bouton_gerer
-	if voisin != null:
-		JournalDesQuetes.poser_le_bouton(voisin, _ouvrir_le_journal)
+	if bouton_camper != null:
+		JournalDesQuetes.poser_le_bouton(bouton_camper, _ouvrir_le_journal)
 
 
 func _ouvrir_le_journal() -> void:

@@ -202,9 +202,17 @@ func test_les_ecrans_listent_les_bonnes() -> void:
 	# ⚠️ Les défenses ne SONT PLUS dans cette liste, et c'est volontaire : elles ne se lisent pas
 	# comme un nombre nu. Les sauvegardes du d20 s'écrivent « +3 (13) » et la RM est un
 	# pourcentage — c'est la fiche qui les écrit, chacune à sa place.
-	_egal(PopupFichePerso.DEFENSES_DE_SAUVEGARDE.size(), 3, "Les trois défenses de sauvegarde du d20")
-	_egal(PopupFichePerso.DEFENSES_DE_SAUVEGARDE[0][1], "vigueur", "…dont la Vigueur")
-	_egal(PopupFichePerso.DEFENSES_DE_SAUVEGARDE[2][1], "volonte", "…et la Volonté")
+	# ⭐⭐⭐ ET ELLES SE LISENT AUX DEUX SOURCES QUI LES DÉTIENNENT, au lieu d'être recopiées ici
+	# (24 déc. 2026) : l'ORDRE est celui des RÈGLES (`ReglesD20.DEFENSES_DE_SAUVEGARDE`) et les MOTS ceux du
+	# CATALOGUE (`GameConstants.get_abrege_defense_de_sauvegarde`) — c'est exactement ce qui permet à la fiche
+	# d'ADVERSAIRE d'écrire les trois mêmes lignes sans reprendre ceux de cet écran.
+	var defenses: Array = PopupFichePerso.get_defenses_de_sauvegarde()
+	_egal(defenses.size(), ReglesD20.DEFENSES_DE_SAUVEGARDE.size(), "Les trois défenses de sauvegarde du d20")
+	_egal(defenses[0][1], ReglesD20.DEFENSES_DE_SAUVEGARDE[0], "…la première est celle que les règles nomment en premier")
+	_egal(
+		defenses[0][0], GameConstants.get_abrege_defense_de_sauvegarde(defenses[0][1]),
+		"…et elle porte l'abréviation du catalogue"
+	)
 
 	_fin("La fiche affiche les caractéristiques du système de la partie")
 

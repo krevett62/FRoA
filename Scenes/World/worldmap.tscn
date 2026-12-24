@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cgj32ax5hhpwr" path="res://Assets/Backgrounds/Regions/royaume_oublie.png" id="2_fond"]
 [ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="3_camp"]
 [ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_fiche"]
+[ext_resource type="PackedScene" path="res://Scenes/Commun/panneau_de_la_partie.tscn" id="6_bandeau"]
 
 [node name="WorldMap" type="Control"]
 layout_mode = 3
@@ -94,13 +95,21 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Jour 1 — 8 h (matin)"
 
+[node name="PanneauRessources" parent="Panneau/Marge/Colonne" instance=ExtResource("6_bandeau")]
+layout_mode = 2
+montrer_le_lieu = false
+montrer_le_temps = false
+montrer_la_sauvegarde = false
+texte_sans_equipe = ""
+bourse_retour_a_la_ligne = true
+
 [node name="Separateur" type="HSeparator" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 
 [node name="LabelSelection" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Cliquez un lieu sur la carte (ou tapez son numéro), puis « Voyager » (V) — « Camper » (C), retour (Échap)."
+text = "Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap)."
 autowrap_mode = 3
 
 [node name="LabelTrajet" type="Label" parent="Panneau/Marge/Colonne"]
@@ -108,17 +117,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="BtnVoyager" type="Button" parent="Panneau/Marge/Colonne"]
+[node name="BtnAction" type="Button" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 disabled = true
-text = "Voyager"
-
-[node name="BtnEntrer" type="Button" parent="Panneau/Marge/Colonne"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-disabled = true
-text = "Entrer dans le donjon"
+text = "Aucun lieu sélectionné"
 
 [node name="BtnCamper" type="Button" parent="Panneau/Marge/Colonne"]
 layout_mode = 2

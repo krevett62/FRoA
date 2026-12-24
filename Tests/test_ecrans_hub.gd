@@ -943,13 +943,50 @@ func test_la_gestion_d_equipe_partout() -> void:
 	remove_child(vue_donjon)
 	vue_donjon.free()
 
-	# 5. LA CARTE AUSSI, à côté de « Camper » : c'est le « ou même en exploration » de l'auteur.
+	# 5. LA CARTE, ELLE, N'A PLUS QU'UN SEUL MENU (24 déc. 2026). L'auteur, devant les deux menus de la route :
+	# « le menu camp et gestion d'équipe peuvent être combinés dans le même menu (Camp) — le menu gestion
+	# d'équipe n'apporte que le bouton Gérer qui pourrait être transféré sur le menu camp (en élargissant un peu
+	# la fenêtre) ». Ce n'est donc plus l'écran de gestion qui se pose à côté du camp : c'est LE CAMP qui porte
+	# le geste, sur chaque ligne de son ordre. ⚠️ Le DONJON, lui, garde son bouton — vérifié juste au-dessus :
+	# l'auteur n'a parlé que de la route.
 	var carte := (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
 	add_child(carte)
 	_verifier(
-		carte.find_child("BtnGererEquipe", true, false) != null,
-		"La carte du monde a le même bouton"
+		carte.find_child("BtnGererEquipe", true, false) == null,
+		"La carte du monde n'a plus de bouton « Gérer l'équipe… » : c'est le camp qui porte le geste"
 	)
+	var camp_carte: MenuCamp = carte.find_child("MenuCamp", true, false)
+	_verifier(camp_carte != null, "La carte a son camp")
+	var menu_du_camp: PopupMenu = null
+	var bouton_gerer: Button = null
+	if camp_carte != null:
+		# ⚠️ IL FAUT L'OUVRIR POUR QU'IL BÂTISSE SES LIGNES : elles n'existent qu'avec une équipe à ordonner,
+		# et c'est `ouvrir` qui rafraîchit l'écran (la même porte que la carte utilise).
+		camp_carte.ouvrir("Essai de la fusion des deux menus.")
+		var liste_ordre: VBoxContainer = camp_carte.find_child("ListeOrdre", true, false)
+		_verifier(
+			liste_ordre != null and liste_ordre.get_child_count() > 1,
+			"Le camp a bâti son ordre (son en-tête et ses membres)"
+		)
+		if liste_ordre != null:
+			bouton_gerer = liste_ordre.find_child("Gerer_0", true, false)
+		_verifier(bouton_gerer != null, "…et chaque ligne porte « Gérer… »")
+		if bouton_gerer != null:
+			_egal(bouton_gerer.text, "Gérer…", "…au libellé des autres écrans")
+			menu_du_camp = camp_carte.find_child("MenuGestion", true, false)
+			_verifier(menu_du_camp != null, "Le camp a le menu des gestes")
+			bouton_gerer.pressed.emit()
+	# ET CE MENU EST CELUI DE `GestionEquipe`, MOT POUR MOT : c'est le geste partagé qui décide de son contenu.
+	if menu_du_camp != null and GameState.equipe_active != null:
+		var attendu := PopupMenu.new()
+		add_child(attendu)
+		GestionEquipe.remplir_menu(attendu, GameState.equipe_active, GameState.equipe_active.membres[0])
+		_egal(
+			_textes_du_menu(menu_du_camp), _textes_du_menu(attendu),
+			"Le menu du camp est celui de GestionEquipe, mot pour mot"
+		)
+		remove_child(attendu)
+		attendu.free()
 	remove_child(carte)
 	carte.free()
 

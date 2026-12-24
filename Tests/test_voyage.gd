@@ -564,9 +564,11 @@ func test_carte_du_region() -> void:
 
 	# On sélectionne le donjon : les distances s'affichent et le voyage devient possible
 	var marqueur: Button = carte.find_child("Marqueur_cryptes_cendregarde", true, false)
-	var bouton_voyager: Button = carte.find_child("BtnVoyager", true, false)
-	_verifier(marqueur != null and bouton_voyager != null, "Le marqueur et le bouton de voyage sont là")
-	if marqueur == null or bouton_voyager == null:
+	# ⭐⭐ UN SEUL BOUTON POUR DEUX GESTES (voir worldmap._etat_du_bouton_d_action) : il remplace « Voyager » ET
+	# « Entrer dans … », et c'est lui que cet essai regarde — son libellé dit lequel des deux gestes il porte.
+	var bouton_action: Button = carte.find_child("BtnAction", true, false)
+	_verifier(marqueur != null and bouton_action != null, "Le marqueur et le bouton d'action sont là")
+	if marqueur == null or bouton_action == null:
 		remove_child(carte)
 		carte.free()
 		_rendre_les_sauvegardes()
@@ -576,7 +578,7 @@ func test_carte_du_region() -> void:
 	marqueur.pressed.emit()
 	var trajet: Label = carte.find_child("LabelTrajet", true, false)
 	_verifier(trajet != null and trajet.text.contains("16 h"), "Le trajet annonce sa durée : %s" % (trajet.text if trajet != null else "-"))
-	_verifier(not bouton_voyager.disabled, "On peut partir vers un lieu relié")
+	_verifier(not bouton_action.disabled, "On peut partir vers un lieu relié")
 
 	# Le numéro affiché sur le marqueur sélectionne le même lieu au clavier
 	var lieux: Array[FicheSite] = GameState.region.get_sites()
@@ -592,7 +594,7 @@ func test_carte_du_region() -> void:
 			if lieux[i].id == donjon.id:
 				rang = i
 		carte.call("selectionner_par_numero", rang + 1)
-		_verifier(not bouton_voyager.disabled, "Taper le numéro d'un lieu relié arme le bouton Voyager")
+		_verifier(not bouton_action.disabled, "Taper le numéro d'un lieu relié arme le bouton d'action")
 
 	# Et l'on voyage pour de vrai (sans événement : la région du test est calme)
 	var or_avant := GameState.gold
@@ -605,8 +607,14 @@ func test_carte_du_region() -> void:
 	var journal: Label = carte.find_child("JournalVoyage", true, false)
 	_verifier(journal != null and journal.text.contains("arrivez"), "Le journal du voyage est affiché : %s" % (journal.text if journal != null else "-"))
 
-	# Après le voyage, plus aucune destination n'est sélectionnée : le bouton se désactive
-	_verifier(bouton_voyager.disabled, "Après le voyage, plus aucune destination n'est sélectionnée")
+	# Après le voyage, plus aucune destination n'est visée : le bouton ne propose plus de partir.
+	# ⚠️ IL N'EST PLUS GRIS POUR AUTANT : l'équipe est ARRIVÉE, et le bouton propose donc d'ENTRER dans le lieu
+	# qu'elle a sous les pieds (voir worldmap._etat_du_bouton_d_action) — c'est le cas « la cible est sous les
+	# pieds », celui que l'auteur connaît de son hub.
+	_verifier(
+		not bouton_action.text.begins_with("Voyager vers"),
+		"Après le voyage, plus aucune destination n'est visée : « %s »" % bouton_action.text
+	)
 
 	var retour: Dictionary = carte.call("voyager_vers", ville)
 	_egal(GameState.site_actuel.id, "cendregarde", "Le retour à Cendregarde fonctionne aussi")
@@ -680,7 +688,7 @@ func test_le_voyage_par_etapes() -> void:
 
 	# Le journal raconte l'étape — et « rien ne se passe » est une réponse en soi.
 	var journal: Label = carte.find_child("JournalVoyage", true, false)
-	var bouton_voyager: Button = carte.find_child("BtnVoyager", true, false)
+	var bouton_action: Button = carte.find_child("BtnAction", true, false)
 	_verifier(
 		journal != null and journal.text.contains("marche"),
 		"Le journal raconte l'étape : %s" % (journal.text if journal != null else "-")
@@ -689,10 +697,9 @@ func test_le_voyage_par_etapes() -> void:
 		journal != null and journal.text.contains("calme"),
 		"…et dit quand la route est calme (pouvoir lire, c'est le but)"
 	)
-	_egal(
-		bouton_voyager.text if bouton_voyager != null else "",
-		"Continuer la route",
-		"Le bouton de départ devient « Continuer la route »"
+	_verifier(
+		bouton_action != null and bouton_action.text.begins_with("Voyager vers"),
+		"En route, le bouton d'action dit où l'on va : « %s »" % (bouton_action.text if bouton_action != null else "-")
 	)
 
 	# ⭐⭐ ON PEUT S'ARRÊTER LÀ POUR CAMPER : le voyage ATTEND, il ne se termine pas tout seul.
@@ -721,7 +728,12 @@ func test_le_voyage_par_etapes() -> void:
 		journal != null and journal.text.contains("arrivez"),
 		"Le journal dit l'arrivée : %s" % (journal.text if journal != null else "-")
 	)
-	_egal(bouton_voyager.text, "Voyager", "…et le bouton reprend son sens de départ")
+	# ⭐⭐ ON EST ARRIVÉ : le bouton ne propose plus de marcher, il propose d'ENTRER dans le lieu sous les pieds
+	# (voir worldmap._etat_du_bouton_d_action).
+	_verifier(
+		bouton_action.text.contains("Entrer dans"),
+		"…et le bouton propose maintenant d'entrer dans le lieu où l'on vient d'arriver : « %s »" % bouton_action.text
+	)
 
 	# --- 3. LE COMBAT DE ROUTE EST PROPOSÉ, JAMAIS IMPOSÉ. ---
 	var table := GameState.region.get_table_de_rencontre()
@@ -819,11 +831,10 @@ func test_on_reprend_la_route_ou_on_l_a_laissee() -> void:
 		journal != null and journal.text.contains(Voyage.get_texte_duree(restantes)),
 		"…avec le temps qui restait vraiment (%s)" % Voyage.get_texte_duree(restantes)
 	)
-	var bouton_voyager: Button = reprise.find_child("BtnVoyager", true, false)
-	_egal(
-		bouton_voyager.text if bouton_voyager != null else "",
-		"Continuer la route",
-		"…et le bouton reprend son sens de marche"
+	var bouton_action: Button = reprise.find_child("BtnAction", true, false)
+	_verifier(
+		bouton_action != null and bouton_action.text.begins_with("Voyager vers"),
+		"…et le bouton redit où l'on va (« %s »)" % (bouton_action.text if bouton_action != null else "-")
 	)
 
 	# 5. ON VA JUSQU'AU BOUT : l'arrivée efface le trajet, et la distance ne dépasse jamais la totale.
