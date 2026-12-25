@@ -101,7 +101,12 @@ func _porteur(bonus_d_armure: int) -> FicheEntite:
 		var armure := FicheItem.new()
 		armure.nom = "Cotte de mailles"
 		armure.bonus_classe_armure = bonus_d_armure
-		perso.equipement["torse"] = armure
+		# ⚠️⚠️ LA CLÉ EST UN SLOT, PAS UN MOT (25 déc. 2026) : cet essai rangeait son armure sous « torse », et ça
+		# MARCHAIT, parce que le jeu additionne toutes les valeurs de l'équipement sans jamais regarder les clés — une
+		# faute de frappe y était donc invisible. Le typage de `FicheEntite.equipement` (`Dictionary[int, FicheItem]`) la
+		# refuse désormais à la COMPILATION (« Invalid index type "String" for a base of type "Dictionary[int, FicheItem]" »),
+		# qui est précisément le service qu'on lui demandait.
+		perso.equipement[GameConstants.SlotType.TORSE] = armure
 	return perso
 
 

@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("3_53rip")
+type_effet = 13
 classe = 26
 nom = "Servant"
 sprite = ExtResource("4_dm1m3")

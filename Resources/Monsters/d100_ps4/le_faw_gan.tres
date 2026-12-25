@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("3_r712w")
+type_effet = 13
 classe = 26
 nom = "Le-Faw-Gan"
 sprite = ExtResource("4_uo6sk")

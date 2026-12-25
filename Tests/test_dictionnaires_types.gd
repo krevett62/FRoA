@@ -240,15 +240,16 @@ func test_le_menu_suit_les_capacites_de_la_fiche() -> void:
 func test_les_dictionnaires_imbriques_restent_libres() -> void:
 	var titre := "Un dictionnaire de collections imbriquées reste libre — et le dit"
 	_debut(titre)
-	# ⚠️⚠️ CE QUI RESTE VRAIMENT LIBRE, ET POURQUOI (mesuré le 25 déc. 2026) : GDScript REFUSE les collections typées
-	# imbriquées (« Nested typed collections are not supported »), et les valeurs de ceux-ci sont des tables ou des
-	# dictionnaires. Ils n'annoncent donc AUCUN type, et l'éditeur de données le DIT au lieu d'écraser leurs valeurs.
-	# ⭐ Les dictionnaires qui ne portaient qu'une formule dans leurs VALEURS ne sont plus dans cette liste : ils sont
-	# DEMI-TYPÉS (`Dictionary[String, Variant]`), leurs clés sont connues et ont leur menu — voir l'essai suivant.
-	var monstre := FicheEntite.new()
+	# ⚠️⚠️ CE QU'IL EN RESTE, ET POURQUOI (mesuré le 25 déc. 2026) : GDScript REFUSE les collections typées imbriquées
+	# (« Nested typed collections are not supported »), et les valeurs de ceux-ci sont des tables ou des dictionnaires.
+	# Ils n'annoncent donc AUCUN type, et l'éditeur de données le DIT au lieu d'écraser leurs valeurs.
+	# ⭐⭐ LA LISTE SE RÉDUIT, ET C'EST LE BUT DE CES SÉANCES : ne restent que les deux tables de `FicheNiveau`, qui
+	# portent des rencontres et des événements écrits en toutes lettres. ⚠️ `FicheEntite.equipement` (des slots vers des
+	# `FicheItem`) et ses deux tables de séries par catégorie d'arme (`[String, SpriteFrames]`) sont TYPÉS depuis ce
+	# jour-là : leurs deux moitiés sont annoncées, donc plus rien à deviner — et leurs clés se nomment (voir les essais
+	# suivants, qui éprouvent ce que ce typage apporte).
 	var niveau: Resource = load("res://Engine/fiches/fiche_niveau.gd").new()
-	for cas: Array in [[monstre, "equipement"], [monstre, "animations_par_categorie"],
-			[monstre, "animations_tactiques_par_categorie"], [niveau, "rencontres_fixes"], [niveau, "evenements_cases"]]:
+	for cas: Array in [[niveau, "rencontres_fixes"], [niveau, "evenements_cases"]]:
 		var indices := _indices_de(cas[0], str(cas[1]))
 		_verifier(
 			indices.is_empty(),
@@ -433,17 +434,20 @@ func test_une_cle_qui_n_est_pas_du_texte_ne_s_invente_pas() -> void:
 ## ⭐⭐⭐⭐⭐ UN DICTIONNAIRE NON TYPÉ N'EST PAS ÉDITABLE, ET L'ÉDITEUR LE DIT : c'est la règle d'origine, et elle vaut encore.
 ## L'essai la garde pour qu'un futur « il suffirait d'éditer ça aussi » ne fasse pas écrire des valeurs au hasard dans un
 ## champ dont personne ne connaît le type.
+## ⚠️ IL SE PREND SUR `FicheNiveau.rencontres_fixes` DEPUIS LE 25 déc. 2026, parce que `FicheEntite.equipement` — qui
+## servait d'exemple — est TYPÉ maintenant (`[int, FicheItem]`) : ce qui reste vraiment nu, ce sont les tables de niveau,
+## qui portent des rencontres écrites en toutes lettres.
 func test_un_dictionnaire_sans_type_reste_a_l_inspecteur() -> void:
 	var titre := "Un dictionnaire dont on ne connaît pas les types n'est pas éditable dans F10"
 	_debut(titre)
-	var monstre := FicheEntite.new()
+	var niveau: Resource = load("res://Engine/fiches/fiche_niveau.gd").new()
 	var formulaire := FormulaireDeRessource.new()
 	add_child(formulaire)
-	formulaire.poser(monstre)
-	var boite: Variant = formulaire.controles().get("equipement", null)
+	formulaire.poser(niveau)
+	var boite: Variant = formulaire.controles().get("rencontres_fixes", null)
 	_verifier(boite is VBoxContainer, "⭐ Le champ est montré (on ne cache jamais ce qu'on n'édite pas)")
 	_verifier(
-		not _lisible_par_l_editeur(_indices_de(monstre, "equipement")),
+		not _lisible_par_l_editeur(_indices_de(niveau, "rencontres_fixes")),
 		"⭐⭐⭐ F10 annonce qu'il ne sait pas l'éditer, au lieu de deviner ses types"
 	)
 	if boite is VBoxContainer:
@@ -460,8 +464,135 @@ func test_un_dictionnaire_sans_type_reste_a_l_inspecteur() -> void:
 
 
 ## ==============================================================================
+## 7. L'ÉQUIPEMENT : DES SLOTS NOMMÉS, ET RIEN D'AUTRE QU'UN OBJET
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ CE QUE LE TYPAGE DE L'ÉQUIPEMENT APPORTE (25 déc. 2026).
+##
+## ⚠️⚠️ SES CLÉS S'ÉCRIVENT EN CHIFFRES dans les fiches — `equipement = { 1: ExtResource(...), 2: null }` — et « 5 » pose
+## la pièce sur la TÊTE. Un chiffre faux habillait donc le mauvais membre, en silence, et un mot pouvait entrer à la
+## place d'un objet. Maintenant les DEUX moitiés sont annoncées : l'inspecteur refuse ce qui n'est pas un `FicheItem`
+## (mesuré : « Unable to convert value at key "7" from "String" to "Object" »), et le champ des clés propose les slots
+## NOMMÉS.
+##
+## ⭐ AUCUN NOM N'EST ÉCRIT EN DUR ICI : le témoin est la table que le jeu utilise vraiment (`GameConstants.NOMS_SLOTS`),
+## et l'essai exige le nom ET le rang — les slots commencent à 1 (AUCUN n'en est un), et l'ordre d'écriture de la table
+## n'est pas celui des valeurs (« Torse » vaut 4, « Tête » 5, « Deux mains » 3).
+func test_l_equipement_nomme_ses_emplacements() -> void:
+	var titre := "L'équipement annonce ses deux moitiés et nomme ses emplacements"
+	_debut(titre)
+	var monstre := FicheEntite.new()
+	var indices := _indices_de(monstre, "equipement")
+	_verifier(
+		_est_un_dictionnaire_type(indices),
+		"⭐⭐⭐ L'équipement annonce ses DEUX moitiés (« %s ») : l'inspecteur sait ce qu'il accepte" % indices
+	)
+	_egal(
+		MenusDeLInspecteur.type_annonce(MenusDeLInspecteur._cles_du_hint_string(indices)), TYPE_INT,
+		"⭐ …une clé ENTIÈRE (un slot de l'énuméré), et non un mot"
+	)
+	_egal(
+		MenusDeLInspecteur.type_annonce(MenusDeLInspecteur._type_des_valeurs(indices)), TYPE_OBJECT,
+		"⭐⭐⭐ …et une valeur OBJET : un mot ne se range plus dans l'équipement d'un pion"
+	)
+	# LE MENU, MOT POUR MOT CELUI DU JEU : le nom ET le rang, pris sur `NOMS_SLOTS` et sur ses clés.
+	var attendus: Array = []
+	for slot: int in GameConstants.NOMS_SLOTS:
+		attendus.append([GameConstants.NOMS_SLOTS[slot], slot])
+	_egal(
+		_mots_et_rangs(monstre, "equipement"), attendus,
+		"⭐⭐⭐⭐ Le menu propose chaque emplacement NOMMÉ avec SON RANG (« Tête:5 ») — la table du jeu, jamais une recopie"
+	)
+	_verifier(
+		not _lisible_par_l_editeur(indices),
+		"⭐ F10 laisse ce champ à l'inspecteur (un objet n'a pas d'éditeur simple) et le DIT, au lieu de deviner"
+	)
+	_fin(titre)
+
+
+## ==============================================================================
+## 8. LES TABLES DE SÉRIES PAR CATÉGORIE D'ARME
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LES DEUX TABLES QUI CHANGENT LE DESSIN DU PION SELON L'ARME TENUE (25 déc. 2026).
+##
+## ⚠️⚠️ LEUR VALEUR EST LA SÉRIE À JOUER, pas son nom : le pion change de dessin quand le personnage change d'arme, et
+## `serie_pour_l_arme` la lit pour le plateau comme pour le combat. Ranger un mot (un nom de clip, une faute de frappe)
+## y faisait tomber le pion À L'ÉCRAN, loin de la fiche — désormais les deux moitiés sont annoncées et l'écriture est
+## refusée sur-le-champ (« Unable to convert value at key "hache" from "String" to "Object" », mesuré).
+##
+## ⭐ LEURS CLÉS, ELLES, N'ONT PAS DE MENU, ET C'EST VOULU : il n'existe AUCUNE liste des catégories d'ANIMATION dans le
+## projet — celle des armes mêle les armes et les six éléments, dont l'auteur a dit qu'ils ne sont pas des catégories
+## d'animation. L'essai garde donc l'absence de menu, pour qu'un futur « il suffirait de proposer `CATEGORIES_SRPG` » ne
+## fasse pas écrire des mots qui n'en sont pas.
+##
+## ⭐⭐ ET LE PLUS IMPORTANT EST AILLEURS : LES FICHES DÉJÀ ÉCRITES SE RECHARGENT. Un personnage du catalogue porte
+## « { "hache": ExtResource(...) } » depuis le 22 déc. ; l'essai en ouvre un vrai, trouvé PAR SA PROPRIÉTÉ et jamais par
+## son nom — un personnage renommé ou rangé ailleurs ne le fait pas tomber.
+func test_les_tables_de_series_ne_prennent_que_des_series() -> void:
+	var titre := "Les tables de séries par catégorie n'acceptent qu'une série, et se rechargent"
+	_debut(titre)
+	var monstre := FicheEntite.new()
+	for champ: String in ["animations_par_categorie", "animations_tactiques_par_categorie"]:
+		var indices := _indices_de(monstre, champ)
+		_verifier(
+			_est_un_dictionnaire_type(indices),
+			"⭐⭐⭐ « %s » annonce ses DEUX moitiés (« %s ») : l'inspecteur sait ce qu'il accepte" % [champ, indices]
+		)
+		_egal(
+			MenusDeLInspecteur.type_annonce(MenusDeLInspecteur._cles_du_hint_string(indices)), TYPE_STRING,
+			"⭐ Sa clé est la catégorie de l'arme, donc du TEXTE"
+		)
+		_egal(
+			MenusDeLInspecteur.type_annonce(MenusDeLInspecteur._type_des_valeurs(indices)), TYPE_OBJECT,
+			"⭐⭐⭐ Et sa valeur un OBJET (la série elle-même), jamais le nom d'un clip"
+		)
+		_verifier(
+			_cles_proposees(monstre, champ).is_empty(),
+			"⭐⭐ …et AUCUN menu de clés : cette liste n'existe pas dans le projet, on n'en invente donc pas une"
+		)
+	var chemin := _un_personnage_avec_une_table()
+	if chemin.is_empty():
+		print("  (aucun personnage du catalogue ne porte de table de séries : rien à recharger)")
+	else:
+		var fiche: Resource = load(chemin)
+		_verifier(fiche != null, "⭐⭐⭐ Une fiche déjà écrite (%s) se recharge" % chemin.get_file())
+		if fiche != null:
+			_verifier(
+				not fiche.animations_par_categorie.is_empty(),
+				"⭐⭐⭐ …sa table par catégorie est bien là, entière"
+			)
+			_verifier(
+				fiche.animations_par_categorie.values()[0] is SpriteFrames,
+				"⭐⭐⭐ …et chaque entrée reste une SÉRIE"
+			)
+	_fin(titre)
+
+
+## ==============================================================================
 ## LES OUTILS DES ESSAIS
 ## ==============================================================================
+
+## UN PERSONNAGE DU CATALOGUE QUI PORTE UNE TABLE DE SÉRIES — trouvé PAR SA PROPRIÉTÉ, jamais par son nom ni par son
+## fichier : un personnage renommé ou rangé dans un autre dossier ne fait pas tomber l'essai, et une fiche neuve qui
+## apporte la première table est trouvée toute seule. Rend "" quand le catalogue n'en porte aucune.
+func _un_personnage_avec_une_table() -> String:
+	var a_visiter: Array[String] = ["res://Resources/Characters"]
+	while not a_visiter.is_empty():
+		var dossier: String = a_visiter.pop_back()
+		var ouvreur := DirAccess.open(dossier)
+		if ouvreur == null:
+			continue
+		for nom in ouvreur.get_files():
+			if not nom.ends_with(".tres"):
+				continue
+			var fiche: Resource = load("%s/%s" % [dossier, nom])
+			if fiche != null and not fiche.animations_par_categorie.is_empty():
+				return "%s/%s" % [dossier, nom]
+		for sous_dossier in ouvreur.get_directories():
+			a_visiter.append("%s/%s" % [dossier, sous_dossier])
+	return ""
+
 
 func _capacite(identifiant: String, nom: String) -> FicheCapacite:
 	var capacite: FicheCapacite = load("res://Engine/fiches/fiche_capacite.gd").new()

@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("3_ww1v0")
+type_effet = 13
 classe = 26
 nom = "Elmelew"
 sprite = ExtResource("4_vjnib")

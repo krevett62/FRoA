@@ -16,6 +16,7 @@
 
 [resource]
 script = ExtResource("3_ub1ux")
+type_effet = 13
 nom = "Hahn"
 icon = ExtResource("9_rqhwi")
 sprite = ExtResource("12_rqhwi")

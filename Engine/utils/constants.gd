@@ -3630,6 +3630,18 @@ const NOMS_SLOTS: Dictionary = {
 	SlotType.AMULETTE: "Amulette"
 }
 
+## ⭐⭐⭐⭐⭐ LES SLOTS NOMMÉS, AVEC LEUR RANG — ce qu'il faut pour le menu des clés d'un équipement (25 déc. 2026).
+##
+## ⚠️⚠️ UNE CLÉ ENTIÈRE A BESOIN DES DEUX : `NOMS_SLOTS` donne le NOM, la clé de cette table donne le RANG (« Main
+## droite:1 »), et c'est ce que `MenusDeLInspecteur` attend d'un mot qui ne tombe pas à sa place dans sa liste. L'appelant
+## ne peut donc PAS se contenter de `NOMS_SLOTS.values()` : les slots commencent à 1 (AUCUN n'est un slot) et l'ordre
+## d'écriture de la table est celui du corps, pas celui des valeurs (Torse = 4, Tête = 5, Deux mains = 3).
+static func get_noms_des_slots() -> Array[String]:
+	var noms: Array[String] = []
+	for slot: int in NOMS_SLOTS:
+		noms.append("%s:%d" % [NOMS_SLOTS[slot], slot])
+	return noms
+
 # Fonctions pratiques pour récupérer le nom en toute sécurité
 ## ⭐⭐⭐ LES CLASSES D'UN GROUPE. Pour un groupe SIMPLE, c'est la liste écrite dans GROUPES_DE_CLASSES, telle
 ## quelle. Pour un groupe CROISÉ (MARTIAL_ARCANE…), c'est la RÉUNION des deux groupes qu'il croise — « les

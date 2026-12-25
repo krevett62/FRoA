@@ -1431,7 +1431,10 @@ func _type_des_valeurs_du_dictionnaire(indices: String) -> int:
 ## une formule rangée là de devenir du texte.
 ##
 ## ⚠️ Un `Dictionary` NU (aucune moitié annoncée, « ») rend FAUX : personne ne sait quels types il porte, et les deviner
-## serait pire que de le laisser à l'inspecteur — qui, lui, sait le faire. C'est le cas de `FicheEntite.equipement` et des
+## serait pire que de le laisser à l'inspecteur — qui, lui, sait le faire. ⚠️ ET UN DICTIONNAIRE DONT LES VALEURS SONT DES
+## RESSOURCES REND FAUX AUSSI (25 déc. 2026) : c'est le cas de `FicheEntite.equipement` (`[int, FicheItem]`) et de ses
+## deux tables de séries (`[String, SpriteFrames]`), désormais TYPÉS — leurs clés se nomment dans l'inspecteur, et
+## l'infobulle dit ici où aller plutôt que d'inventer un moyen de choisir une ressource. Restent vraiment nus les
 ## dictionnaires imbriqués de `FicheNiveau`.
 func _type_du_dictionnaire_est_simple(indices: String) -> bool:
 	if indices.split(";", false).size() != 2:

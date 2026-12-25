@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("3_pokal")
+type_effet = 13
 classe = 26
 nom = "Jarafaduel"
 sprite = ExtResource("4_xpj1w")

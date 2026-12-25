@@ -15,6 +15,7 @@
 
 [resource]
 script = ExtResource("3_spljm")
+type_effet = 13
 nom = "Alys"
 icon = ExtResource("9_gix3j")
 sprite = ExtResource("11_geumk")

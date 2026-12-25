@@ -43,6 +43,11 @@ func _validate_property(propriete: Dictionary) -> void:
 		# (« 3 » est Feu) : un chiffre faux donnait une résistance au mauvais élément, en silence. Le menu les nomme.
 		"resistances", "reduction":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_types_de_degats())
+		# ⭐⭐⭐⭐⭐ L'ÉQUIPEMENT NOMME SES EMPLACEMENTS (25 déc. 2026) : ses clés s'écrivent en CHIFFRES dans les fiches
+		# (« 5 » pose la pièce sur la TÊTE), et un chiffre faux habillait le mauvais membre en silence. Le menu propose
+		# les slots nommés AVEC LEUR RANG, lu sur la clé de `NOMS_SLOTS` — pas sur la place du mot dans sa table.
+		"equipement":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_slots())
 
 @export_group("Identité")
 ## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
@@ -153,12 +158,20 @@ func _validate_property(propriete: Dictionary) -> void:
 ## ⚠️⚠️ LA COMPARAISON EST CELLE DU TRIANGLE (casse et espaces ignorés, accents respectés, voir `_serie_de_la_categorie`) :
 ## la catégorie est tapée DEUX FOIS par l'auteur — sur l'objet, et en clé de cette table — et deux écritures du même mot
 ## ne doivent pas se manquer.
-@export var animations_par_categorie: Dictionary = {}
+##
+## ⭐⭐⭐⭐⭐ TYPÉE (25 déc. 2026) : `Dictionary[String, SpriteFrames]` — y ranger autre chose qu'une SÉRIE (le nom d'un
+## clip, un simple mot) se voit refuser À L'ÉCRITURE, au lieu de faire tomber le pion à l'écran une fois la fiche livrée.
+## ⚠️⚠️ SES CLÉS N'ONT PAS DE MENU, ET C'EST VOULU : il n'existe AUCUNE liste des catégories d'ANIMATION dans le projet.
+## Celle des armes (`GameConstants.CATEGORIES_SRPG`) mêle les armes et les six éléments, dont l'auteur a dit qu'ils ne
+## sont PAS des catégories d'animation — un menu proposerait donc des mots qui n'en sont pas. Le jour où cette liste
+## existera quelque part, le menu suivra tout seul.
+@export var animations_par_categorie: Dictionary[String, SpriteFrames] = {}
 
 ## LA MÊME TABLE, POUR L'ÉCRAN CLASSIQUE (vue de profil) — voir `animations_par_categorie`, mot pour mot.
 ## ⚠️⚠️ LES DEUX TABLES NE SE REMPLACENT PAS, comme les deux séries ordinaires : une catégorie déclarée d'un seul côté
 ## laisse l'autre écran sur sa série ordinaire (une vue de dessus posée de profil serait le même mensonge).
-@export var animations_tactiques_par_categorie: Dictionary = {}
+## ⚠️ TYPÉE ELLE AUSSI, ET SANS MENU DE CLÉS : voir `animations_par_categorie`, mot pour mot.
+@export var animations_tactiques_par_categorie: Dictionary[String, SpriteFrames] = {}
 
 ## ⭐⭐⭐⭐⭐ LA PALETTE DE CETTE UNITÉ (22 déc. 2026, question de l'auteur : « godot est-il capable de changer les
 ## colorations d'un sprite si on lui donne je ne sais pas un paramètre sur l'unité/personnage afin d'avoir de la variété
@@ -1517,7 +1530,13 @@ func get_entrees_tirables() -> Array[Dictionary]:
 ##    ⚠️ C'est le MIROIR des champs `slot_*` ci-dessus : on écrit normalement les `slot_*`, et ce
 ##    dictionnaire suit tout seul (`_maj_slot`). Le donner en entier à l'inspecteur est ce qui
 ##    remplit d'un coup la tenue de départ d'un monstre monté à la main.
-@export var equipement: Dictionary = {
+##
+## ⭐⭐⭐⭐⭐ TYPÉ, ET SES CLÉS SE NOMMENT DANS L'INSPECTEUR (25 déc. 2026) : `Dictionary[int, FicheItem]` annonce ses deux
+## moitiés, ce qui fait deux choses d'un coup — une valeur qui n'est pas un `FicheItem` est REFUSÉE au moment où on
+## l'écrit (avant, un mot y entrait sans rien dire), et le champ des clés propose les QUATORZE slots NOMMÉS (« Tête »,
+## « Anneau gauche »…) au lieu de faire taper un chiffre. ⚠️ C'est le RANG de `GameConstants.NOMS_SLOTS` qui est proposé,
+## jamais la place du mot dans sa table : un chiffre faux posait une pièce d'armure au mauvais endroit, en silence.
+@export var equipement: Dictionary[int, FicheItem] = {
 	GameConstants.SlotType.MAIN_D: null,
 	GameConstants.SlotType.MAIN_G: null,
 	GameConstants.SlotType.TORSE: null,
