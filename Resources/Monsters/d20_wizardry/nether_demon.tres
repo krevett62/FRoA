@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="Resource_gfsho"]
 script = ExtResource("2_3odc1")
-type_degats = 2
+type_degats = 0
 formule = "2d12+12"
 categories_dispel = PackedStringArray()
 
@@ -44,8 +44,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_vrhiu"]
 script = ExtResource("1_r40cn")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +11, 2d12+12, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)
+description = "Attaque de mêlée (bonus d'attaque +11, 2d12+12, tranchant).
 (import Wizardry : Drain (Agilité), cumulable, levable par les remèdes)"
 categorie = "Compétence"
 cost = 4
@@ -59,15 +58,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_2gxwv"]
 script = ExtResource("2_3odc1")
-type_degats = 2
+type_degats = 1
 formule = "1d8+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_mvnws"]
 script = ExtResource("1_r40cn")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +11, 1d8+8, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +11, 1d8+8, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -122,5 +120,6 @@ pv_max = 222
 bonus_attaque = 11
 nb_attaques = 4
 degats = "2d12+12"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_r40cn")]([SubResource("Resource_vrhiu"), SubResource("Resource_mvnws"), SubResource("Resource_batnm")])
 xp_donnee = 518193

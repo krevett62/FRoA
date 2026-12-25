@@ -24,15 +24,14 @@
 
 [sub_resource type="Resource" id="Resource_xebjj"]
 script = ExtResource("2_op4sp")
-type_degats = 2
+type_degats = 3
 formule = "1d8+12"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_pk3ts"]
 script = ExtResource("1_14d30")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +9, 1d8+12, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d8+12, feu)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -45,15 +44,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_a6i7a"]
 script = ExtResource("2_op4sp")
-type_degats = 2
+type_degats = 3
 formule = "1d8+4"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_nemu4"]
 script = ExtResource("1_14d30")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +9, 1d8+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d8+4, feu)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -109,6 +107,7 @@ pv_max = 121
 bonus_attaque = 9
 nb_attaques = 2
 degats = "1d8+12"
+type_effet = 3
 "capacites_innées" = Array[ExtResource("1_14d30")]([SubResource("Resource_pk3ts"), SubResource("Resource_nemu4"), ExtResource("3_4em11"), ExtResource("4_qxebf"), SubResource("Resource_n0a1e"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_bane"), ExtResource("103_bless"), ExtResource("104_burning_hands"), ExtResource("105_flame_blade"), ExtResource("106_flaming_sphere"), ExtResource("107_heat_metal"), ExtResource("108_haste"), ExtResource("109_hunger_of_hadar"), ExtResource("110_hypnotic_pattern"), ExtResource("111_evard_s_black_tentacles")])
 usages_max_capacites = {
 "blight": 1,

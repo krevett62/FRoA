@@ -21,15 +21,14 @@
 
 [sub_resource type="Resource" id="Resource_kcyk4"]
 script = ExtResource("2_1jhim")
-type_degats = 2
+type_degats = 0
 formule = "1d8+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_qdint"]
 script = ExtResource("1_rb8a5")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d8+0, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -42,15 +41,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_jwev4"]
 script = ExtResource("2_1jhim")
-type_degats = 2
+type_degats = 0
 formule = "1d6+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_1wl0v"]
 script = ExtResource("1_rb8a5")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d6+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d6+0, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -63,15 +61,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_7hbf3"]
 script = ExtResource("2_1jhim")
-type_degats = 2
+type_degats = 1
 formule = "1d4+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_8byxg"]
 script = ExtResource("1_rb8a5")
 nom = "Attack 3"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d4+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d4+0, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -126,6 +123,7 @@ pv_max = 32
 bonus_attaque = 4
 nb_attaques = 3
 degats = "1d8+0"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_rb8a5")]([SubResource("Resource_qdint"), SubResource("Resource_1wl0v"), SubResource("Resource_8byxg"), ExtResource("3_u8ucy"), ExtResource("4_egkam"), SubResource("Resource_p2d65"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_magic_missile"), ExtResource("103_ray_of_sickness"), ExtResource("104_searing_smite"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_meld_into_stone")])
 usages_max_capacites = {
 "aura_of_vitality": 1,

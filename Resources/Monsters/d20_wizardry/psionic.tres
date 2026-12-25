@@ -27,7 +27,7 @@
 
 [sub_resource type="Resource" id="Resource_ahcq1"]
 script = ExtResource("2_aqbn1")
-type_degats = 2
+type_degats = 20
 formule = "2d7+0"
 categories_dispel = PackedStringArray()
 
@@ -45,8 +45,7 @@ duree_type = 3
 [sub_resource type="Resource" id="Resource_uglje"]
 script = ExtResource("1_rflt1")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +8, 2d7+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)
+description = "Attaque de mêlée (bonus d'attaque +8, 2d7+0, psychique).
 (import Wizardry : Drain (Intelligence), cumulable, levable par les remèdes)"
 categorie = "Compétence"
 cost = 4
@@ -103,6 +102,7 @@ pv_max = 71
 bonus_attaque = 8
 nb_attaques = 2
 degats = "2d7+0"
+type_effet = 20
 "capacites_innées" = Array[ExtResource("1_rflt1")]([SubResource("Resource_uglje"), ExtResource("3_jm6fb"), ExtResource("4_eh535"), SubResource("Resource_18qp1"), ExtResource("100_sword_burst"), ExtResource("101_thorn_whip"), ExtResource("102_inflict_wounds"), ExtResource("103_mage_armor"), ExtResource("104_magic_missile"), ExtResource("105_phantasmal_force"), ExtResource("106_prayer_of_healing"), ExtResource("107_protection_from_poison"), ExtResource("108_hypnotic_pattern"), ExtResource("109_lightning_arrow"), ExtResource("110_lightning_bolt"), ExtResource("111_greater_invisibility"), ExtResource("112_ice_storm"), ExtResource("113_mordenkainen_s_faithful_hound"), ExtResource("114_mass_cure_wounds")])
 usages_max_capacites = {
 "banishing_smite": 1,

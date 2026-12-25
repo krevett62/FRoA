@@ -33,7 +33,7 @@
 
 [sub_resource type="Resource" id="Resource_qa1bw"]
 script = ExtResource("2_jpw2w")
-type_degats = 2
+type_degats = 0
 formule = "2d8+2"
 categories_dispel = PackedStringArray()
 
@@ -56,8 +56,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_4om5y"]
 script = ExtResource("1_lwr2r")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +17, 2d8+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +17, 2d8+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -70,15 +69,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_lr2g7"]
 script = ExtResource("2_jpw2w")
-type_degats = 2
+type_degats = 1
 formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4i81i"]
 script = ExtResource("1_lwr2r")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +17, 1d8+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +17, 1d8+2, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -135,6 +133,7 @@ pv_max = 363
 bonus_attaque = 17
 nb_attaques = 5
 degats = "2d8+2"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_lwr2r")]([SubResource("Resource_4om5y"), SubResource("Resource_4i81i"), ExtResource("3_j7lsv"), ExtResource("4_ajf20"), SubResource("Resource_dhbmy"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_ice_knife"), ExtResource("103_inflict_wounds"), ExtResource("104_mage_armor"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_crusader_s_mantle"), ExtResource("109_dispel_magic"), ExtResource("110_erupting_earth"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom"), ExtResource("115_mass_cure_wounds"), ExtResource("116_transmute_rock"), ExtResource("117_disintegrate"), ExtResource("118_flesh_to_stone"), ExtResource("119_forbiddance"), ExtResource("120_fire_storm")])
 usages_max_capacites = {
 "delayed_blast_fireball": 1,

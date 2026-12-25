@@ -17,8 +17,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_g325f"]
 script = ExtResource("1_5i6yb")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +7, 1d64+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d64+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -38,8 +37,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_krci4"]
 script = ExtResource("1_5i6yb")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +7, 1d4+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d4+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -82,5 +80,6 @@ pv_max = 78
 bonus_attaque = 7
 nb_attaques = 3
 degats = "1d64+0"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_5i6yb")]([SubResource("Resource_g325f"), SubResource("Resource_krci4"), SubResource("Resource_dy1bs")])
 xp_donnee = 3544

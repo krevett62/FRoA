@@ -22,8 +22,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_upapl"]
 script = ExtResource("1_xhibr")
 nom = "Attack"
-description = "Attaque de mêlée (bonus d'attaque +2, 1d4+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +2, 1d4+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -52,6 +51,7 @@ pv_actuels = 9
 pv_max = 9
 bonus_attaque = 2
 degats = "1d4+0"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_xhibr")]([SubResource("Resource_upapl"), ExtResource("3_13ehm"), ExtResource("4_7l37y"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_thunderwave")])
 usages_max_capacites = {
 "arms_of_hadar": 2,

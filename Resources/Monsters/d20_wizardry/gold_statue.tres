@@ -17,8 +17,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_ckos6"]
 script = ExtResource("1_jwnog")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +5, 2d10+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d10+2, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -38,8 +37,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_068o0"]
 script = ExtResource("1_jwnog")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d10+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d10+2, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -71,5 +69,6 @@ pv_max = 92
 bonus_attaque = 5
 nb_attaques = 3
 degats = "2d10+2"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_jwnog")]([SubResource("Resource_ckos6"), SubResource("Resource_068o0")])
 xp_donnee = 9424

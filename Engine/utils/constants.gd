@@ -1084,6 +1084,31 @@ const CATEGORIE_DAMAGE: String = "damage"
 const CATEGORIE_HEAL: String = "heal"
 
 
+## ⭐⭐⭐⭐⭐ COMMENT UNE LEVÉE D'ÉTATS DÉCIDE DE CE QU'ELLE PREND — le choix de l'auteur, PAR DISPEL, et sa
+## demande du 25 déc. 2026 : « laisser le choix par dispel on est obligé de séparer ».
+##
+## ⚠️⚠️ C'EST UNE DONNÉE, ET LE DÉFAUT NE CHANGE RIEN DU TOUT : les 83 effets DISPEL du catalogue ne portent pas
+## ce champ, donc ils prennent ce qu'ils savent prendre SANS JET, exactement comme leur classeur le faisait —
+## « tous les dispel ne sont pas forcément concernés, certains ont une chance de 100 % … rien ne changerait
+## pour eux ».
+##
+## ⭐⭐⭐ LES DEUX MÉTHODES QUI JETTENT UN DÉ LISENT LES MARQUES DU LANCEMENT : tout état posé par un sort porte
+## le NIVEAU de qui l'a posé et l'EMPLACEMENT qu'il a coûté (voir `FicheEntite.ajouter_etat`), et toute levée
+## est elle-même un lancement, donc elle porte les mêmes. Les deux règles ne comparent donc que des nombres
+## DÉJÀ connus : rien à faire porter à une valeur d'effet.
+enum MethodeDispel {
+	## AUCUN JET : la levée prend tout ce qu'elle sait prendre. LE DÉFAUT — le comportement d'hier, et celui de
+	## tout ce qui existe aujourd'hui.
+	AUCUNE,
+	## L'ÉDITION 3 : `le dé + le niveau de QUI LANCE` contre `DD_BASE + le niveau de QUI A POSÉ l'état`.
+	NIVEAU_DU_LANCEUR,
+	## L'ÉDITION 5 : AUTOMATIQUE tant que l'état a coûté un emplacement inférieur ou égal à celui que la levée
+	## dépense, et un JET au-delà. ⭐ C'est ici que le SURCLASSEMENT agit : dépenser un emplacement au-dessus
+	## relève le seuil d'autant, sans qu'aucune donnée ait à porter un « niveau d'emplacement ».
+	EMPLACEMENT,
+}
+
+
 ## ⭐⭐⭐⭐ LE MOT QUI VEUT DIRE « TOUS LES TYPES » DANS UN BONUS DE SAUVEGARDE (25 déc. 2026) : l'ancienne forme d'un
 ## bonus conditionnel — un montant SEUL et une liste de types VIDE — voulait dire « contre tout » (« +2 à toutes mes
 ## sauvegardes »). Depuis que ce bonus est un dictionnaire { type : montant }, il faut une CLÉ pour le dire, et c'est
@@ -1714,6 +1739,16 @@ const REGION_PIXELS_PAR_HEURE: float = 60.0
 ## clair dans combat.gd n'y est plus.
 const DD_BASE: int = 10
 
+## ⭐⭐⭐⭐ LA DIFFICULTÉ DE LA LEVÉE D'ÉTATS DE L'ÉDITION 3 : « c'est 11 + le niveau du lanceur » (correction
+## de l'auteur, 25 déc. 2026 — le vrai « caster level check » du 3.5, dont le DD vaut 11 + le niveau de
+## lanceur de l'effet qu'on dissipe).
+##
+## ⚠️ ELLE EST SÉPARÉE DE `DD_BASE`, ET CE N'EST PAS UN DOUBLON : les deux valent 10 et 11, mais elles ne
+## règlent pas la même chose — l'une la magie qu'on lance, l'autre la magie qu'on DÉFAIT. C'est ici qu'on
+## règle celle-ci, et nulle part ailleurs (voir FicheEntite._levee_par_le_niveau_du_lanceur).
+## ⚠️ L'ÉDITION 5, ELLE, UTILISE `DD_BASE` : sa règle est celle de tout le jeu — 10 + le niveau du sort visé.
+const DD_DE_LA_LEVEE_3E: int = 11
+
 ## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU : certaines éditions font monter la difficulté des sorts avec
 ## celui qui les lance — et c'est la seule façon de donner un DD à un pouvoir qui n'en a pas d'écrit
 ## et que rien ne caractéristique (un monstre du compendium, un souffle).
@@ -1781,6 +1816,30 @@ const PV_MAX_AU_NIVEAU_1: bool = false
 ## ⚠️ Comme lui, ce n'est que le DÉPART : c'est le RÉGLAGE du joueur qui tranche (`Options.get_pv_max_a_la_montee`),
 ## et cette constante est le défaut d'une installation neuve.
 const PV_MAX_A_LA_MONTEE: bool = false
+
+## ⭐⭐⭐ LES PV DES ENNEMIS (demande de l'auteur, 25 déc. 2026 : « je voudrais implémenter les pv tirés au
+## lancement de chaque rencontre ... uniquement sur une option activée ou non », et « si aucune valeur de hd,
+## repli sur la valeur de pv écrite »).
+##
+## true = au début de chaque rencontre, les points de vie d'une créature ENNEMIE sont TIRÉS de ses dés de vie
+## (`FicheEntite.hd`) au lieu d'être lus dans sa fiche : cinq gobelins de « 3d8 » n'ont donc plus tous 13 PV.
+##
+## ⚠️⚠️ LE REPLI EST AUTOMATIQUE, ET C'EST LUI QUI REND LA RÈGLE UNIVERSELLE : une fiche qui n'ÉCRIT PAS de
+## dés de vie garde les PV de sa fiche. C'est le cas de tout le bestiaire du d100, qui n'en écrit jamais — et
+## c'est pourquoi l'auteur peut dire la même chose des autres systèmes : le jour où leurs fiches porteront un
+## `hd`, la règle les concernera sans qu'une ligne ne change. Voir `FicheEntite.hd`, dont le défaut est VIDE
+## pour cette raison : un défaut « 1d10 » aurait fait jeter tout le bestiaire du d100 à 1-10 PV.
+##
+## ⭐⭐ ELLE VAUT POUR TOUT CE QUI ENTRE EN SCÈNE, ALLIÉS INVOQUÉS COMPRIS (demande de l'auteur, 25 déc. 2026 :
+## « les créatures invoquées alliées comme ennemis devraient avoir le même traitement à partir du moment où
+## l'option est activée ») : les bandes d'une rencontre, un renfort d'IA en cours de combat, un allié invoqué par
+## la troupe, et la nouvelle forme d'une métamorphose.
+## ⚠️ UN HÉROS GARDE LES SIENS (ils sont gagnés niveau après niveau, voir appliquer_definition_classe) : sa fiche
+## EST la partie, elle ne passe jamais par la porte qui tire.
+##
+## ⚠️ Comme les deux réglages de PV qui précèdent, cette constante n'est que le DÉPART : c'est le RÉGLAGE du
+## joueur qui tranche (`Options.get_pv_des_ennemis_tires`).
+const PV_DES_ENNEMIS_TIRES: bool = false
 
 ## LE SYSTÈME DE RÈGLES D'UNE PARTIE. Le d20 (D&D / Wizardry) et le d100 (le moteur d'origine,
 ## celui de l'Excel) ne se mélangent JAMAIS dans la même partie : c'est une option FIXE, choisie
@@ -2860,10 +2919,14 @@ enum EffectTarget {
 	PV_MAX,
 	MP_MAX,
 	SP_MAX,
-	## Les EMPLACEMENTS DE SORTS : un don ou un état qui en ajoute. Le NIVEAU visé se lit dans
-	## `FicheCapacite.niveau_slot` de la capacité qui porte l'effet (« +1 emplacement de
-	## niveau 3 » = effet sur cette cible + `niveau_slot = 3`), jamais dans une formule :
-	## voir FicheEntite.get_slots_max(niveau).
+	## Les EMPLACEMENTS DE SORTS : un don ou un état qui en ajoute — « +2 emplacements de niveau 3 ».
+	## ⭐⭐⭐ LA VALEUR EST LE NOMBRE (`formule` = « 2 », un CURSE le retire), ET LE NIVEAU VIENT DE L'EFFET
+	## LUI-MÊME (`EffetCapacite.niveau_effet` = 3 ; correctif du 25 déc. 2026, l'auteur ayant trouvé la forme
+	## ancienne illisible : « pourquoi la valeur doit être 1 si on veut augmenter les slots de niveau 3 et
+	## pourquoi l'effet qui porte ce boost lit son niveau en tant que valeur ? »). Le niveau lu dans le
+	## `niveau_slot` de la CAPACITÉ ne survit donc que comme REPLI de lecture pour les dons déjà écrits.
+	## ⭐ C'est ce qui permet à une même capacité de porter DEUX effets — un emplacement de niveau 1 et un de
+	## niveau 2 — ce que l'ancienne forme interdisait. Voir FicheEntite.get_slots_max(niveau).
 	EMPLACEMENTS_SORTS,
 	## ⭐ LES HUIT AUTRES COMPÉTENCES de la liste commune (voir COMPETENCES, juste en dessous).
 	## Un don ou un état peut les viser comme une caractéristique : « Athlétisme +2 » pour un
@@ -3080,7 +3143,41 @@ enum EffectTarget {
 	## parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
 	MAITRISE_CATEGORIE_ARME,
 	ATTAQUE_CATEGORIE_ARME,
-	DEGATS_CATEGORIE_ARME
+	DEGATS_CATEGORIE_ARME,
+	## ⭐⭐⭐⭐⭐ LE « DISPEL CHECK » (décision de l'auteur, 25 déc. 2026 : « on pourrait avoir "dispel check"
+	## qui permettrait d'y attribuer des bonus via don/item »). C'est ce qu'un don, un objet ou un état ajoute
+	## au DÉ de la levée d'états, dans les DEUX éditions (voir FicheEntite.bonus_de_levee). Il est aussi dans
+	## CIBLES_DE_JET, parce que c'est un GESTE : un mage épuisé dissipe moins bien.
+	##
+	## ⚠️⚠️ À NE PAS CONFONDRE AVEC DEUX VOISINES, et l'auteur les a nommées lui-même (25 déc. 2026) :
+	##   • **PLUS D'EMPLACEMENTS** — « un objet/don avec boost, valeur 1, confère à son porteur 1 slot de
+	##     niveau 1 supplémentaire » : c'est `EMPLACEMENTS_SORTS` (voir plus bas), qui ajoute des emplacements
+	##     AU NIVEAU que la capacité qui porte l'effet annonce. Rien à ajouter ici, c'est déjà là ;
+	##   • **UN NIVEAU DE LANCEUR RELEVÉ** — « un bonus au niveau du lanceur, ce qui fait que les sorts qui
+	##     scalent avec le niveau deviennent plus puissants » (3e) / un « slot scaling bonus » (5e) : ce serait
+	##     une AUTRE cible que celle-ci, et elle n'existe pas encore.
+	##
+	## ⚠️ AJOUTÉES EN FIN D'ÉNUMÉRATION COMME TOUTES LES PRÉCÉDENTES, et pour la même raison : les .tres et les
+	## parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
+	JET_DE_LEVEE,
+	## ⭐⭐⭐⭐⭐ LE « CASTER LEVEL BONUS » (3e) — décision de l'auteur, 25 déc. 2026 : ce qu'un don, un objet ou un
+	## état ajoute au NIVEAU DU LANCEUR, « ce qui fait que les sorts qui scalent avec le niveau deviennent plus
+	## puissants ». C'est une STATISTIQUE comme le DD (base 0 : elle ne porte que des bonus), et elle a UN SEUL
+	## lecteur : `FicheEntite.niveau_de_lanceur()`, que TOUT ce qui parle du niveau du lanceur nomme désormais —
+	## les formules qui scalent, le DD, la durée, et le niveau que porte un état posé (donc la levée du 3e, qui
+	## oppose deux niveaux de lanceur).
+	## ⚠️⚠️ C'EST LE PLUS LARGE DES TROIS : un anneau « +1 niveau de lanceur » rend TOUS les sorts de son porteur
+	## un cran plus forts. À ne poser qu'en connaissance de cause.
+	NIVEAU_DE_LANCEUR,
+	## ⭐⭐⭐⭐⭐ LE « SLOT SCALING BONUS » (5e) — décision de l'auteur, 25 déc. 2026. Ce qu'un effet ajoute aux
+	## PALIERS D'EMPLACEMENT d'un sort, c'est-à-dire au niveau de puissance que lit `EffetCapacite.slot_scaling`
+	## (« un sort de niveau 3 dans un emplacement de 5 frappe deux paliers de plus » : l'anneau en fait un de
+	## plus, sans qu'aucun emplacement supplémentaire n'existe).
+	## ⚠️⚠️ IL NE CHANGE PAS L'EMPLACEMENT PAYÉ, ET C'EST LA DISTINCTION QUI COMPTE : `niveau_d_emplacement_depense`
+	## reste « ce que le lanceur a dépensé » (donc la marque que porte l'état, donc le seuil automatique de la
+	## levée du 5e). Ce bonus-ci ne touche que la PUISSANCE de l'effet.
+	## ⚠️ Son seul lecteur est `FicheEntite.slots_de_scaling(slots_en_plus)`.
+	BONUS_DE_SCALING
 }
 
 ## ==============================================================================

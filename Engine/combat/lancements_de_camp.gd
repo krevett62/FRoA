@@ -176,7 +176,16 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 			regles.effets_hors_combat(perso, cible, cap) if regles != null else cap.effets
 		)
 		for effet in effets:
-			var phrase: String = cible.appliquer_effet_hors_combat(effet, cap.nom)
+			# ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT SUIVENT L'EFFET (voir FicheEntite.ajouter_etat) : le niveau du
+			# PERSONNAGE qui lance, et l'emplacement qu'il dépense — le camp ne surclasse pas, c'est donc
+			# `niveau_d_emplacement_depense(cap)` sans surplus. Un renfort lancé ici porte donc son lanceur, et
+			# la levée le retrouvera même après une sauvegarde.
+			# ⭐⭐⭐⭐⭐ LE NIVEAU DU LANCEUR PASSE PAR SA PORTE (25 déc. 2026) : un « caster level bonus » fait donc
+			# aussi grandir les sorts lancés au camp, comme en combat — et la marque que l'état emporte le dit.
+			var phrase: String = cible.appliquer_effet_hors_combat(
+					effet, cap.nom, perso.niveau_de_lanceur(), perso.niveau_d_emplacement_depense(cap),
+					perso.bonus_de_levee(effet.methode_dispel), cap.niveau_slot)
+
 			if not phrase.is_empty():
 				phrases.append(phrase)
 

@@ -27,15 +27,14 @@
 
 [sub_resource type="Resource" id="Resource_uslt0"]
 script = ExtResource("2_o4cxj")
-type_degats = 2
+type_degats = 0
 formule = "2d24+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_t7hvp"]
 script = ExtResource("1_7aw7u")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +9, 2d24+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 2d24+0, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -48,15 +47,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_roymi"]
 script = ExtResource("2_o4cxj")
-type_degats = 2
+type_degats = 1
 formule = "1d24+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_f30hm"]
 script = ExtResource("1_7aw7u")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +9, 1d24+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d24+0, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -111,6 +109,7 @@ pv_max = 216
 bonus_attaque = 9
 nb_attaques = 3
 degats = "2d24+0"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_7aw7u")]([SubResource("Resource_t7hvp"), SubResource("Resource_f30hm"), ExtResource("3_505wh"), ExtResource("4_1hr01"), SubResource("Resource_lyea4"), ExtResource("100_green_flame_blade"), ExtResource("101_lightning_lure"), ExtResource("102_healing_word"), ExtResource("103_hellish_rebuke"), ExtResource("104_heroism"), ExtResource("105_dust_devil"), ExtResource("106_enthrall"), ExtResource("107_flame_blade"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_control_water"), ExtResource("112_dimension_door"), ExtResource("113_dominate_beast"), ExtResource("114_geas")])
 usages_max_capacites = {
 "banishing_smite": 1,

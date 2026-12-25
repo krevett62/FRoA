@@ -37,8 +37,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_lncqk"]
 script = ExtResource("1_s1pcf")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +7, 1d6+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d6+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -68,6 +67,7 @@ pv_max = 48
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+0"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_s1pcf")]([SubResource("Resource_lncqk"), ExtResource("3_osp4f"), ExtResource("4_h8eiw"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_heroism"), ExtResource("103_hex"), ExtResource("104_ice_knife"), ExtResource("105_alter_self"), ExtResource("106_blindness_deafness"), ExtResource("107_blur"), ExtResource("108_haste"), ExtResource("109_hunger_of_hadar"), ExtResource("110_hypnotic_pattern"), ExtResource("111_dominate_beast"), ExtResource("112_evard_s_black_tentacles"), ExtResource("113_fire_shield"), ExtResource("114_immolation"), ExtResource("115_insect_plague"), ExtResource("116_maelstrom"), ExtResource("117_sunbeam")])
 usages_max_capacites = {
 "blade_barrier": 1,

@@ -24,15 +24,14 @@
 
 [sub_resource type="Resource" id="Resource_cybdc"]
 script = ExtResource("2_sjfh3")
-type_degats = 2
+type_degats = 6
 formule = "1d4+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6tyc8"]
 script = ExtResource("1_5cw7y")
 nom = "Attack"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d4+1, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d4+1, électricité)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -65,6 +64,7 @@ pv_actuels = 39
 pv_max = 39
 bonus_attaque = 6
 degats = "1d4+1"
+type_effet = 6
 "capacites_innées" = Array[ExtResource("1_5cw7y")]([SubResource("Resource_6tyc8"), ExtResource("3_bggge"), ExtResource("4_txgg2"), ExtResource("100_acid_splash"), ExtResource("101_booming_blade"), ExtResource("102_healing_word"), ExtResource("103_hellish_rebuke"), ExtResource("104_heroism"), ExtResource("105_heat_metal"), ExtResource("106_hold_person"), ExtResource("107_invisibility"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_dimension_door")])
 usages_max_capacites = {
 "blight": 1,

@@ -51,8 +51,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_xo2bh"]
 script = ExtResource("1_d1f4m")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d8+4, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -109,6 +108,7 @@ pv_max = 84
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d8+4"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_7eswl"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_ray_of_sickness"), ExtResource("103_searing_smite"), ExtResource("104_shield"), ExtResource("105_prayer_of_healing"), ExtResource("106_protection_from_poison"), ExtResource("107_ray_of_enfeeblement"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_phantasmal_killer"), ExtResource("112_staggering_smite"), ExtResource("113_stoneskin"), ExtResource("114_bigby_s_hand"), ExtResource("115_cloudkill"), ExtResource("116_cone_of_cold"), ExtResource("117_chain_lightning"), ExtResource("118_circle_of_death"), ExtResource("119_disintegrate"), ExtResource("120_delayed_blast_fireball"), ExtResource("121_finger_of_death"), ExtResource("122_fire_storm"), ExtResource("123_tsunami")])
 usages_max_capacites = {
 "abi_dalzim_s_horrid_wilting": 1,

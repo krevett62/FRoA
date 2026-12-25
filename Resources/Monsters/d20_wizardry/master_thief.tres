@@ -15,15 +15,14 @@
 
 [sub_resource type="Resource" id="Resource_unaht"]
 script = ExtResource("2_gv2t5")
-type_degats = 2
+type_degats = 1
 formule = "1d6+1"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3ki40"]
 script = ExtResource("1_40sn2")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +7, 1d6+1, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +7, 1d6+1, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -55,6 +54,7 @@ pv_max = 44
 bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+1"
+type_effet = 1
 "capacites_innées" = Array[ExtResource("1_40sn2")]([SubResource("Resource_3ki40"), ExtResource("3_1i50u"), ExtResource("4_qp1c2"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_wrathful_smite")])
 usages_max_capacites = {
 "arms_of_hadar": 1,

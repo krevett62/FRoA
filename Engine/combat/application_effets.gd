@@ -109,9 +109,8 @@ static func appliquer_et_rendre(
 	# dépense a annoncé — un tour de magie vaut 0, un sort de niveau 3 dépensé dans un emplacement de 5 vaut 5.
 	# ⚠️ ET LE JOURNAL LE DIT, sans quoi un sort qui ne fait rien ressemble à un défaut du moteur.
 	var niveau_depense := -1
-	if capacite != null and lanceur != null \
-			and lanceur.get_cout_effectif(capacite) == GameConstants.AbilityCost.SLOT:
-		niveau_depense = maxi(0, capacite.niveau_slot) + slots_en_plus
+	if capacite != null and lanceur != null:
+		niveau_depense = lanceur.niveau_d_emplacement_depense(capacite, slots_en_plus)
 	var cibles_ecartees: Array[FicheEntite] = []
 	if capacite != null:
 		for membre in cibles:
@@ -147,7 +146,8 @@ static func appliquer_et_rendre(
 		# son ancien champ tout en ayant l'état dans ses effets) sans que l'état tombe deux fois.
 		if portes_par_les_effets.has(identifiant):
 			continue
-		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, lanceur):
+		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, lanceur,
+				lanceur.level if lanceur != null else 0, niveau_depense):
 			resultat.phrases.append(phrase)
 
 	# ⭐⭐⭐ LA RIPOSTE — CE QU'UNE PASSIVE REND QUAND SON PORTEUR EST TOUCHÉ (décision de l'auteur, 17 déc. 2026 :
@@ -193,7 +193,8 @@ static func appliquer_et_rendre(
 						if not effet_de_riposte.statut_inflige.strip_edges().is_empty():
 							resultat.phrases.append_array(lanceur.appliquer_statut(
 									effet_de_riposte.statut_inflige, 1, nom_de_riposte,
-									effet_de_riposte, false, effet_de_riposte.niveau_effet, true))
+									effet_de_riposte, false, effet_de_riposte.niveau_effet, true,
+									lanceur.level, niveau_depense))
 
 	# ⭐⭐⭐ L'INSCRIPTION DES RIPOSTES VIENT EN DERNIER, ET C'EST VOULU (17 déc. 2026) : une protection posée par
 	# CE coup ne protège que des coups SUIVANTS. Le bloc ci-dessus lit ce que la cible portait déjà ; s'il lisait
@@ -202,10 +203,14 @@ static func appliquer_et_rendre(
 		for riposte in ripostes_a_inscrire:
 			if membre == null or not membre.est_vivant():
 				continue
+			# ⭐⭐⭐ LES DEUX PORTES DU LANCEUR (25 déc. 2026) : une riposte grandit avec le niveau de celui qui
+			# l'a posée, et avec un « slot scaling bonus » — les mêmes règles que le sort dont elle vient.
+			var niveau_de_la_riposte := lanceur.niveau_de_lanceur() if lanceur != null else 0
+			var paliers_de_la_riposte := lanceur.slots_de_scaling(slots_en_plus) if lanceur != null else slots_en_plus
 			var phrase: String = membre.ajouter_riposte(
 					riposte,
 					nom_source if not nom_source.strip_edges().is_empty() else "une protection",
-					lanceur.level if lanceur != null else 0, slots_en_plus, niveau_effet)
+					niveau_de_la_riposte, paliers_de_la_riposte, niveau_effet)
 			if not phrase.is_empty():
 				resultat.phrases.append(phrase)
 	return resultat
@@ -362,6 +367,27 @@ static func _appliquer_un_effet(
 	if effet.niveau_effet > 0:
 		niveau_effectif = effet.niveau_effet
 
+	# ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT (demande de l'auteur, 25 déc. 2026 — voir FicheEntite.ajouter_etat) :
+	# le NIVEAU DU LANCEUR et l'EMPLACEMENT QU'IL A DÉPENSÉ. Elles ne décident de rien ici : elles voyagent
+	# avec chaque entrée d'état posée par cet effet, pour que la levée puisse un jour comparer les deux
+	# niveaux (« en 3e ... le niveau du lanceur de dispel vs 10 + le niveau du lanceur de l'effet »).
+	# ⚠️ SANS LANCEUR — un piège, un autel, une dalle, une potion — c'est 0 et -1 : « personne » et « aucun
+	# emplacement ». Le monde n'a donc aucun lanceur à opposer, et la règle le lira comme tel.
+	# ⭐⭐⭐⭐⭐ LE NIVEAU DU LANCEUR PASSE PAR SA PORTE (25 déc. 2026) : c'est ce nombre que lisent les formules
+	# qui scalent, le DD du sort, et la MARQUE que l'état emporte — donc la levée de l'édition 3, qui oppose
+	# deux niveaux de lanceur. Un « caster level bonus » (`EffectTarget.NIVEAU_DE_LANCEUR`) compte donc partout
+	# d'un coup, sans qu'aucune formule n'ait été recopiée.
+	var niveau_du_lanceur := lanceur.niveau_de_lanceur() if lanceur != null else 0
+	var niveau_du_slot := -1
+	if lanceur != null:
+		niveau_du_slot = lanceur.niveau_d_emplacement_depense(capacite, slots_en_plus)
+	# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT (25 déc. 2026) : c'est CELUI-CI que la levée de l'édition 5 compare à
+	# l'emplacement qu'elle dépense — et non l'emplacement que le lanceur a payé (correction de l'auteur :
+	# « oui pour tous les sorts possédant un niveau… même si ce sort n'est pas lancé depuis un slot »).
+	# ⚠️ 0 = « ceci n'est pas un sort » : un piège, une dalle, un autel, une morsure n'en ont pas, et c'est la
+	# DONNÉE qui le dit (voir FicheCapacite.niveau_slot, dont le défaut est 1).
+	var niveau_du_sort := capacite.niveau_slot if capacite != null else 0
+
 	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
 	#    — ou celui que la source lui impose. `si_reussite` dit ce qu'un succès change.
 	# ⭐⭐⭐ LE DÉTAIL DE LA SAUVEGARDE EST MESURÉ ICI, ET LU PARTOUT (16 déc. 2026) : la règle lance le dé UNE
@@ -431,10 +457,15 @@ static func _appliquer_un_effet(
 	# lisent `valeur` et `formule` exactement comme avant — cette garde ne déplace aucun dé.
 	if effet.type != GameConstants.Effect.STATUT:
 		if lanceur != null:
-			valeur = maxi(0, lanceur.valeur_d_un_effet(effet, lanceur.level, slots_en_plus, niveau_effectif))
+			# ⭐⭐⭐ LES DEUX PORTES (25 déc. 2026) : le niveau de lanceur (bonus compris) et les paliers
+			# d'emplacement gonflés par le « slot scaling bonus ». ⚠️ Le `slots_en_plus` BRUT reste, juste en
+			# dessous, pour ce qui parle de l'emplacement PAYÉ (la marque, le seuil automatique de la levée) :
+			# un sort qui porte plus haut ne coûte pas plus cher.
+			var paliers := lanceur.slots_de_scaling(slots_en_plus)
+			valeur = maxi(0, lanceur.valeur_d_un_effet(effet, niveau_du_lanceur, paliers, niveau_effectif))
 			# ⚠️ La formule MONTRÉE dans le journal (les phrases ci-dessous) doit être celle qui a servi : sans
 			# cela, un sort lancé dans un emplacement supérieur s'annoncerait avec sa formule de base.
-			formule = effet.formule_effective(lanceur.level, slots_en_plus, niveau_effectif)
+			formule = effet.formule_effective(niveau_du_lanceur, paliers, niveau_effectif)
 		else:
 			valeur = maxi(0, DiceUtils.get_value(formule))
 	match effet.type:
@@ -543,7 +574,8 @@ static func _appliquer_un_effet(
 			var nom_pose := nom_source if not nom_source.is_empty() else "Renfort"
 			var horloges := FicheEntite.horloges_d_une_duree(effet.duree_type, effet.duree_tours)
 			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
-				membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif)
+				membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif, false,
+						niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
 				logs.append("  %s bénéficie de %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(valeur)])
 
@@ -556,7 +588,8 @@ static func _appliquer_un_effet(
 			var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
 			var horloges := FicheEntite.horloges_d_une_duree(effet.duree_type, effet.duree_tours)
 			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
-				var mort := membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif)
+				var mort := membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif, false,
+						niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
 				logs.append("  %s subit %s (%s)" % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():
@@ -574,15 +607,30 @@ static func _appliquer_un_effet(
 			# c'est une capacité PASSIVE : elle est lue en permanence, sans rien poser (voir
 			# FicheEntite._les_effets_qui_me_protegent).
 			var nom_pose := nom_source if not nom_source.is_empty() else "Protection"
-			membre.poser_un_effet_durable(nom_pose, effet, 0, niveau_effectif)
+			membre.poser_un_effet_durable(nom_pose, effet, 0, niveau_effectif, false,
+					niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
 			logs.append("  %s est protégé par %s" % [_le_nom(membre, les_heros), nom_pose])
 
 		GameConstants.Effect.DISPEL:
 			# ⭐⭐ UNE LEVÉE DE PLACEABLE (un autel qui purifie) suit la MÊME règle que partout : c'est
 			# l'EFFET qui annonce ce qu'il sait prendre (voir FicheEntite.dissiper_les_etats).
-			var levees := membre.dissiper_les_etats(effet.categories_dispel)
+			# ⭐⭐⭐⭐⭐ ET C'EST L'EFFET QUI DIT COMMENT ELLE DÉCIDE (25 déc. 2026) : `methode_dispel` sépare
+			# les deux éditions, et son défaut — AUCUNE — ne jette aucun dé, donc tout ce qui existe garde
+			# son comportement d'hier.
+			# ⭐⭐⭐ ELLE PASSE LES DEUX MARQUES QUE CE LANCEMENT VIENT DE CALCULER, pour la raison même
+			# qu'elles existent : une levée EST un lancement. Son niveau (édition 3), l'emplacement qu'elle
+			# dépense (édition 5) et le modificateur de la caractéristique de son lanceur (le jet de la 5e).
+			# ⚠️ SANS LANCEUR — un autel qui purifie — c'est 0 et -1 : le monde n'a ni niveau ni emplacement,
+			# exactement comme pour les états qu'il pose.
+			var refus: Array[String] = []
+			var levees := membre.dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
+					niveau_du_lanceur, niveau_du_slot,
+					lanceur.bonus_de_levee(effet.methode_dispel) if lanceur != null else 0, refus)
 			if levees > 0:
 				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
+			# ⭐ CE QUI A RÉSISTÉ SE DIT AUSSI : sans cela, un état qui reste n'aurait aucune explication.
+			for ligne in refus:
+				logs.append("  " + ligne)
 
 		GameConstants.Effect.OBJET:
 			# ⭐⭐⭐⭐⭐ UN OBJET SE DONNE (23 déc. 2026) — et c'est ici que se tient la SEULE règle de ce que
@@ -636,7 +684,8 @@ static func _appliquer_un_effet(
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
 	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
 	logs.append_array(_poser_l_etat_de_l_effet(
-		effet, membre, nom_source, niveau_effectif, les_heros, verdict, lanceur))
+		effet, membre, nom_source, niveau_effectif, les_heros, verdict, lanceur,
+		niveau_du_lanceur, niveau_du_slot, niveau_du_sort))
 	return logs
 
 
@@ -654,7 +703,8 @@ static func _appliquer_un_effet(
 ## par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée que si
 ## l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
-		membre: FicheEntite, niveau: int = 0, lanceur: FicheEntite = null) -> Array[String]:
+		membre: FicheEntite, niveau: int = 0, lanceur: FicheEntite = null,
+		niveau_du_lanceur: int = 0, niveau_du_slot: int = -1, niveau_du_sort: int = 0) -> Array[String]:
 	var logs: Array[String] = []
 	if membre == null or not membre.est_vivant():
 		return logs
@@ -683,7 +733,12 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 		if base <= 0 and statut_pose != null:
 			base = statut_pose.duree_tours
 		tours = source.duree_effective(lanceur.level if lanceur != null else 0, base)
-	for phrase in membre.appliquer_statut(identifiant, tours, nom_source, source, false, niveau, true):
+	# ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT DESCENDENT JUSQU'À L'ÉTAT (voir FicheEntite.ajouter_etat) : c'est
+	# l'état POSÉ qui les porte ensuite, et la sauvegarde les emporte avec lui.
+	# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT DESCEND AVEC ELLES (25 déc. 2026) : c'est lui que la levée du 5e compare à
+	# l'emplacement qu'elle dépense.
+	for phrase in membre.appliquer_statut(identifiant, tours, nom_source, source, false, niveau, true,
+			niveau_du_lanceur, niveau_du_slot, niveau_du_sort):
 		logs.append("  " + phrase)
 	return logs
 
@@ -701,7 +756,8 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 ## l'immunité d'abord, la résistance aux états ensuite, et ses phrases au journal. Rien de particulier
 ## n'est fait pour un état porté par un effet — c'est un état comme les autres.
 static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, nom_source: String,
-		niveau: int, les_heros: Array, verdict: Dictionary, lanceur: FicheEntite = null) -> Array[String]:
+		niveau: int, les_heros: Array, verdict: Dictionary, lanceur: FicheEntite = null,
+		niveau_du_lanceur: int = 0, niveau_du_slot: int = -1, niveau_du_sort: int = 0) -> Array[String]:
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
 		return logs
@@ -710,7 +766,8 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
 	# chaque tour, sa force et son élément (voir FicheEntite._effet_par_tour).
 	var porteurs: Array[EffetCapacite] = [effet]
-	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, lanceur)
+	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, lanceur,
+			niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
 
 
 ## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).

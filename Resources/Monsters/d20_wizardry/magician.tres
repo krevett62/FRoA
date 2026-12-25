@@ -22,8 +22,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_nqvlc"]
 script = ExtResource("1_idy70")
 nom = "Attack"
-description = "Attaque de mêlée (bonus d'attaque +2, 1d3+1, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +2, 1d3+1, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -53,6 +52,7 @@ pv_actuels = 5
 pv_max = 5
 bonus_attaque = 2
 degats = "1d3+1"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_idy70")]([SubResource("Resource_nqvlc"), ExtResource("3_sfkt2"), ExtResource("4_1l6bk"), ExtResource("100_sword_burst"), ExtResource("101_thorn_whip"), ExtResource("102_wrathful_smite")])
 cout_capacites = {
 "arms_of_hadar": 6,

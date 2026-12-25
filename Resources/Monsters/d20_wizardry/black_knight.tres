@@ -27,15 +27,14 @@
 
 [sub_resource type="Resource" id="Resource_n2a0c"]
 script = ExtResource("2_36tla")
-type_degats = 2
+type_degats = 0
 formule = "2d8+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_v5i5p"]
 script = ExtResource("1_umk7q")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +8, 2d8+8, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +8, 2d8+8, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -55,8 +54,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_j5ko8"]
 script = ExtResource("1_umk7q")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +8, 1d6+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +8, 1d6+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -112,6 +110,7 @@ pv_max = 92
 bonus_attaque = 8
 nb_attaques = 3
 degats = "2d8+8"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_umk7q")]([SubResource("Resource_v5i5p"), SubResource("Resource_j5ko8"), ExtResource("3_kwhjg"), ExtResource("4_7feah"), SubResource("Resource_r3imk"), ExtResource("100_create_bonfire"), ExtResource("101_eldritch_blast"), ExtResource("102_thunderwave"), ExtResource("103_witch_bolt"), ExtResource("104_wrathful_smite"), ExtResource("105_aganazzar_s_scorcher"), ExtResource("106_alter_self"), ExtResource("107_blindness_deafness"), ExtResource("108_fear"), ExtResource("109_fireball"), ExtResource("110_flame_arrows"), ExtResource("111_compulsion"), ExtResource("112_confusion"), ExtResource("113_control_water"), ExtResource("114_dream")])
 usages_max_capacites = {
 "banishing_smite": 1,

@@ -456,8 +456,14 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var level: int = 1
 ## Le bonus d'INITIATIVE de la créature : il décide de son ordre dans le tour.
 @export var initiative: int = 0
-## Les DÉS DE VIE de la créature (« 1d10 ») : le dé dont on tire ses PV.
-@export var hd: String = "1d10"
+## Les DÉS DE VIE de la créature (« 3d8 », « 18d10+36 ») : la formule dont on tire ses PV.
+##
+## ⚠️⚠️ VIDE EST UNE RÉPONSE, PAS UN TROU (défaut changé le 25 déc. 2026, en même temps que les PV tirés des
+## ennemis) : une fiche qui n'écrit RIEN ici annonce qu'elle ne donne pas de dés de vie, et ses PV écrits font
+## alors foi (voir `tirer_les_pv_de_ses_des_de_vie`). C'est le cas de tout le bestiaire du d100, qui n'en écrit
+## jamais — et avec l'ancien défaut « 1d10 », ces créatures héritaient d'un dé qu'aucune d'elles n'avait écrit,
+## donc un réglage de PV tirés les aurait fait tomber de 70 à 1-10 PV.
+@export var hd: String = ""
 ## Les PV ACTUELS de la créature : ce qui lui reste (son maximum, lui, est `pv_max`, décrit juste en dessous).
 @export var pv_actuels: int = 10
 ## ⭐⭐⭐ LES PV MAXIMUM SONT UNE **BASE**, PAS UN TOTAL (règle de l'auteur, 9 déc. 2026 : « il nous faut
@@ -2223,18 +2229,92 @@ func get_dd_de_base(
 	var dd := GameConstants.DD_BASE
 	dd += get_modificateur(nom_stat_pour_ability(stat))
 	dd += get_stat_totale("dd")
+	# ⭐⭐⭐⭐⭐ LA CROISSANCE SUIT LE NIVEAU DE LANCEUR, BONUS COMPRIS (25 déc. 2026) : c'est `niveau_de_lanceur()`
+	# qui est lu, et non le champ `level` — un « caster level bonus » rend donc aussi le DD de son porteur plus
+	# dur, sans qu'aucune formule n'ait été recopiée.
+	var niveau_du_lanceur := niveau_de_lanceur()
 	match croissance:
 		GameConstants.ScalingDD.DEMI_NIVEAU:
-			dd += int(float(level) / 2.0)
+			dd += int(float(niveau_du_lanceur) / 2.0)
 		GameConstants.ScalingDD.NIVEAU:
-			dd += level
+			dd += niveau_du_lanceur
 		GameConstants.ScalingDD.BONUS_DE_MAITRISE:
 			# ⭐⭐⭐ LE BONUS DE MAÎTRISE DE LA 5e (18 déc. 2026, demande de l'auteur) : c'est LUI que la 5e
 			# ajoute au DD d'un sort, et non le niveau entier — « +2, puis +1 tous les quatre niveaux ».
 			# La formule est une CONSTANTE (voir GameConstants.DD_BONUS_DE_MAITRISE) : on la règle là-bas,
 			# et c'est ici, et nulle part ailleurs, qu'on la lit.
-			dd += Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, level, false)
+			dd += Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_lanceur, false)
 	return dd
+
+
+## ⭐⭐⭐⭐⭐ LE NIVEAU DE LANCEUR — LE SEUL NOMBRE QUE TOUT CE QUI « SCALE » DOIT LIRE (25 déc. 2026, décision
+## de l'auteur : « un bonus au niveau du lanceur, ce qui fait que les sorts qui scalent avec le niveau
+## deviennent plus puissants »).
+##
+##     le niveau du personnage, plus ce qu'un don, un objet ou un état y ajoute
+##     (`EffectTarget.NIVEAU_DE_LANCEUR`, le « caster level bonus »)
+##
+## Elle existe pour que ce bonus n'ait QU'UN SEUL chemin : les appelants qui parlent de la PUISSANCE de
+## lanceur — les formules qui scalent (`valeur_d_un_effet`, `formule_effective`), le DD (`get_dd_de_base`), et
+## le niveau qu'un état posé emporte (donc la levée de l'édition 3, qui oppose deux niveaux de lanceur) —
+## nomment ce getter, et jamais le champ.
+##
+## ⚠️⚠️ LE CHAMP `level` N'EST PAS REMPLACÉ : il reste le NIVEAU DU PERSONNAGE, et tout ce qui compte des
+## niveaux de personnage — l'expérience, la montée de niveau, les PV, la table des sorts préparables — continue
+## de le lire. Un anneau « +1 niveau de lanceur » ne fait donc pas gagner un niveau : il rend les sorts plus
+## forts.
+##
+## ⚠️ Un bonus NÉGATIF (une malédiction qui baisse votre niveau de lanceur) est accepté, mais jamais sous 0.
+func niveau_de_lanceur() -> int:
+	return maxi(0, level + get_stat_totale("niveau_de_lanceur"))
+
+
+## ⭐⭐⭐⭐⭐ LA PUISSANCE D'UN SORT, EN PALIERS D'EMPLACEMENT — la porte du « slot scaling bonus » (5e), décision
+## de l'auteur du 25 déc. 2026.
+##
+## `slots_en_plus` est le nombre de NIVEAUX D'EMPLACEMENT au-dessus du minimum du sort, calculé par l'appelant
+## (voir `ActionsDeCombat` : « c'est ce nombre que lit valeur_d_un_effet, il ne se recalcule nulle part
+## ailleurs »). Ce getter y ajoute ce que le porteur a en `EffectTarget.BONUS_DE_SCALING` — l'anneau « vos sorts
+## portent un cran plus haut » —, et c'est ce que lit `EffetCapacite.slot_scaling`.
+##
+## ⚠️⚠️ IL NE CHANGE PAS L'EMPLACEMENT PAYÉ, ET C'EST TOUTE LA DISTINCTION : `niveau_d_emplacement_depense(
+## capacite, slots_en_plus)` reçoit le nombre BRUT, donc la marque que l'état emporte — et le seuil automatique
+## de la levée du 5e, qui lit cette marque — ne bougent pas. Un sort lancé « un cran plus haut » frappe plus
+## fort, il ne coûte pas plus cher et ne se dissipe pas plus difficilement.
+func slots_de_scaling(slots_en_plus: int) -> int:
+	return maxi(0, slots_en_plus + get_stat_totale("bonus_de_scaling"))
+
+
+## ⭐⭐⭐⭐⭐ TOUT CE QUE CE PERSONNAGE AJOUTE AU DÉ DE SA LEVÉE D'ÉTATS — le « dispel check » (décision de
+## l'auteur, 25 déc. 2026 : « on pourrait avoir "dispel check" qui permettrait d'y attribuer des bonus via
+## don/item »).
+##
+##     le « dispel check » de ses dons, de ses objets et de ses états (get_stat_totale, partie commune)
+##     + SON MODIFICATEUR D'INCANTATION — pour l'édition 5 SEULEMENT
+##
+## ⚠️⚠️ LA CARACTÉRISTIQUE N'ENTRE QUE DANS LA 5e, ET C'EST LA RÈGLE DES DEUX ÉDITIONS, PAS UN OUBLI : la 3e
+## oppose deux NIVEAUX de lanceur (le « caster level check » du 3.5) et n'y met donc jamais de
+## caractéristique, quand la 5e demande un « ability check using your spellcasting ability ». C'est pourquoi
+## la méthode est un PARAMÈTRE : c'est la seule chose que l'appelant ait à en dire, et la composition reste
+## ici, en un seul endroit, pour les deux portes qui jettent ce dé (le combat et le camp).
+##
+## ⚠️ « DISPEL CHECK » ET 5e NE SE CONFONDENT PAS : le premier est un BONUS comme un autre — un anneau, un
+## don, un état — et il compte dans les DEUX éditions ; la caractéristique, elle, n'est là que pour la 5e.
+## ⚠️ NI LA MAÎTRISE, NI LA BASE D'ATTAQUE, NI LE BONUS DE DD N'Y ENTRENT : un jet de caractéristique n'est
+## pas un jet d'attaque — c'est la distinction que la fiche fait déjà entre son attaque magique
+## (get_attaque_magique, qui y ajoute la base) et le modificateur brut d'une caractéristique.
+## ⚠️ Une classe qui n'annonce aucune caractéristique d'incantation n'ajoute rien, et c'est exact : la levée
+## jette alors son dé nu, plus son « dispel check ».
+## ⚠️ MÉTHODE `AUCUNE` (le défaut de toute la donnée) : la valeur rendue n'a AUCUN usage, puisqu'aucun dé
+## n'est jeté — elle est rendue quand même, pour que l'appelant n'ait jamais à s'en soucier.
+func bonus_de_levee(methode: GameConstants.MethodeDispel = GameConstants.MethodeDispel.AUCUNE) -> int:
+	var total := get_stat_totale("jet_de_levee")
+	if methode != GameConstants.MethodeDispel.EMPLACEMENT:
+		return total
+	var nom_stat := nom_stat_pour_ability(get_caracteristique_incantation())
+	if nom_stat.is_empty():
+		return total
+	return total + get_modificateur(nom_stat)
 
 
 ## Statistiques touchées par l'équipement : [clé de libellé, stat pour get_stat_totale(), champ de
@@ -2420,9 +2500,11 @@ func _modificateurs() -> Array[Dictionary]:
 			"effet": eff,
 			"valeur": etat.valeur if eff.type == GameConstants.Effect.BOOST else -etat.valeur,
 			"source": str(etat.get("nom", "")),
-			# Le NIVEAU d'emplacement visé, lu par les seuls effets EMPLACEMENTS_SORTS : un état
-			# ne le porte pas encore (il faudrait le passer à ajouter_etat), il vaut donc 1.
-			"niveau": 1,
+			# ⭐⭐⭐ LE NIVEAU D'EMPLACEMENT VISÉ, lu par les seuls effets EMPLACEMENTS_SORTS : c'est le
+			# NIVEAU DE L'EFFET LUI-MÊME (« +2 emplacements de niveau 2 » = `niveau_effet = 2`), donc deux
+			# effets d'un même porteur peuvent viser DEUX niveaux différents. Un effet qui n'annonce aucun
+			# niveau donne l'emplacement de BASE (1), comme partout ailleurs.
+			"niveau": maxi(1, eff.niveau_effet),
 			# ⭐ D'OÙ VIENT L'ENTRÉE — et c'est ce drapeau qui décide du CUMUL PAR DÉFAUT : un ÉTAT
 			# est temporaire, il concourt pour la place unique de sa valeur ; un DON est permanent,
 			# il s'ajoute. Voir _se_cumule et GameConstants.Cumul.
@@ -2443,10 +2525,11 @@ func _modificateurs() -> Array[Dictionary]:
 			"effet": eff,
 			"valeur": _valeur_de_don(eff, cap),
 			"source": cap.nom,
-			# Le niveau d'emplacement visé par un don « +1 emplacement de niveau 3 » : c'est le
-			# `niveau_slot` de la capacité qui le porte, un champ qui existe déjà (les effets
-			# d'un même don peuvent viser des niveaux différents).
-			"niveau": maxi(1, cap.niveau_slot),
+			# ⭐⭐⭐ LE MÊME NIVEAU QUE POUR UN ÉTAT (celui de l'EFFET), avec en plus le REPLI de la forme
+			# ancienne : le `niveau_slot` de la capacité qui porte l'effet. C'est ainsi que les dons déjà
+			# écrits continuent de se lire, sans qu'aucune donnée n'ait à bouger — et un don neuf écrit le
+			# niveau sur chaque effet, ce qui lui permet d'en viser plusieurs.
+			"niveau": maxi(1, eff.niveau_effet) if eff.niveau_effet > 0 else maxi(1, cap.niveau_slot),
 			"est_un_etat": false,
 		})
 	return liste
@@ -3026,6 +3109,19 @@ func get_stat_totale(nom_stat: String) -> int:
 		# compterait la base deux fois.
 		"dd": total = 0
 		"attaque_sort": total = 0
+		# ⭐⭐⭐⭐⭐ LA STATISTIQUE DE LA LEVÉE D'ÉTATS, pour la MÊME raison que les deux du dessus (décision de
+		# l'auteur, 25 déc. 2026 : « on pourrait avoir "dispel check" qui permettrait d'y attribuer des bonus
+		# via don/item »). Elle ne porte QUE des bonus, et elle a UN SEUL lecteur (`bonus_de_levee`) : la
+		# confondre avec une valeur finale compterait la base deux fois.
+		# ⚠️ LES EMPLACEMENTS SUPPLÉMENTAIRES, EUX, NE SONT PAS ICI : « +1 emplacement de niveau 3 » est
+		# `EMPLACEMENTS_SORTS`, lu par `get_slots_max(niveau)` — deux choses différentes, deux mécaniques.
+		"jet_de_levee": total = 0
+		# ⭐⭐⭐⭐⭐ LES DEUX GRANDEURS DE L'ÉDITION (25 déc. 2026), même raison que celles du dessus : elles ne
+		# portent QUE des bonus, et chacune a UN SEUL lecteur — `niveau_de_lanceur()` pour la première (le
+		# « caster level bonus » du 3e : le niveau du lanceur), `slots_de_scaling(slots_en_plus)` pour la
+		# seconde (le « slot scaling bonus » du 5e : la puissance d'un sort, JAMAIS l'emplacement payé).
+		"niveau_de_lanceur": total = 0
+		"bonus_de_scaling": total = 0
 		"sr": total = sr
 		"dr": total = dr
 		"er": total = er
@@ -3180,6 +3276,34 @@ func get_bonus_de_stat(nom_stat: String) -> int:
 ## PV maximum.
 func get_pv_max_totale() -> int:
 	return maxi(0, get_stat_totale("pv_max"))
+
+
+## ⭐⭐⭐ TIRER LES PV D'UN ENNEMI QUI ENTRE EN SCÈNE (demande de l'auteur, 25 déc. 2026 : « les tirer au
+## lancement de chaque rencontre ... uniquement sur une option activée ou non », et « si aucune valeur de hd,
+## repli sur la valeur de pv écrite »).
+##
+## C'est la SEULE porte de cette règle : elle lit le RÉGLAGE (`Options.get_pv_des_ennemis_tires`), LANCE les
+## dés de vie de la créature — un jet, jamais un maximum, sans quoi cinq gobelins auraient encore les mêmes
+## PV —, et remplit la créature au maximum de ce qu'elle vient de tirer.
+##
+## ⚠️⚠️ LE REPLI EST DANS LA GARDE, et c'est lui qui rend la règle universelle : sans dés de vie ÉCRITS (voir
+## `hd`, dont le défaut est vide), la fiche n'est PAS touchée et ses PV font foi. Tout le bestiaire du d100 est
+## dans ce cas ; le jour où il portera un `hd`, il entrera dans la danse sans qu'une ligne ne change ici.
+##
+## ⚠️⚠️ ELLE EST APPELÉE POUR TOUTE CRÉATURE QUI ENTRE EN SCÈNE, et à un seul endroit : `GroupeEnnemis.instance_de`,
+## la porte par laquelle passent les bandes d'une rencontre, un renfort d'IA, un ALLIÉ INVOQUÉ par la troupe et la
+## nouvelle forme d'une métamorphose (demande de l'auteur, 25 déc. 2026 : « les créatures invoquées alliées comme
+## ennemis devraient avoir le même traitement à partir du moment où l'option est activée »).
+## ⚠️ JAMAIS POUR UN HÉROS : sa fiche EST la partie, elle ne passe pas par cette porte, et ses PV sont gagnés
+## niveau après niveau.
+func tirer_les_pv_de_ses_des_de_vie() -> void:
+	if not Options.get_pv_des_ennemis_tires():
+		return
+	var formule := hd.strip_edges()
+	if DiceUtils.get_nombre_de_des(formule) <= 0:
+		return
+	pv_max = maxi(1, DiceUtils.get_value(formule, false))
+	pv_actuels = pv_max
 
 
 ## ⭐⭐⭐ CE QUE LA CONSTITUTION AJOUTE AUX PV : « niveau × modificateur » (règle de l'auteur, 9 déc. 2026 :
@@ -3497,6 +3621,15 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# et au malus d'action de la fatigue de les baisser (FicheEntite.CIBLES_DE_JET).
 		"dd": return GameConstants.EffectTarget.DD
 		"attaque_sort": return GameConstants.EffectTarget.ATTAQUE_SORT
+		# ⭐⭐⭐⭐⭐ LE « DISPEL CHECK » DE LA LEVÉE D'ÉTATS (25 déc. 2026) : par ce nom qu'un don, un objet ou un
+		# état l'atteint — même patron que le DD et l'attaque des sorts, juste au-dessus.
+		"jet_de_levee": return GameConstants.EffectTarget.JET_DE_LEVEE
+		# ⭐⭐⭐⭐⭐ LES DEUX GRANDEURS DE L'ÉDITION (25 déc. 2026) : le « caster level bonus » du 3e (le NIVEAU du
+		# lanceur, ce qui fait grandir tout ce qui scale) et le « slot scaling bonus » du 5e (la PUISSANCE d'un
+		# sort — pas l'emplacement payé). Elles se lisent comme des statistiques, donc un don, un objet ou un
+		# état les porte aussi simplement qu'un bonus de Force.
+		"niveau_de_lanceur": return GameConstants.EffectTarget.NIVEAU_DE_LANCEUR
+		"bonus_de_scaling": return GameConstants.EffectTarget.BONUS_DE_SCALING
 		# La pénétration des sorts : c'est par ce nom que `get_stat_totale` la trouve, et par
 		# cette cible qu'un effet BOOST/CURSE peut la modifier.
 		"penetration_sorts": return GameConstants.EffectTarget.PEN
@@ -3596,6 +3729,10 @@ const CIBLES_DE_JET := {
 	GameConstants.EffectTarget.DEGATS: true,
 	GameConstants.EffectTarget.DD: true,
 	GameConstants.EffectTarget.ATTAQUE_SORT: true,
+	# ⭐⭐⭐ LE JET DE LA LEVÉE D'ÉTATS EST UN GESTE, comme les autres (25 déc. 2026) : le « dispel check »
+	# subit donc le malus d'ACTION de la fatigue — un mage épuisé dissipe moins bien, exactement comme il
+	# frappe moins bien. ⚠️ Le « slot level », lui, n'en est PAS : il ne se jette pas, il se compte.
+	GameConstants.EffectTarget.JET_DE_LEVEE: true,
 	GameConstants.EffectTarget.CROCHETAGE: true,
 	GameConstants.EffectTarget.DESAMORCAGE: true,
 	GameConstants.EffectTarget.PERCEPTION: true,
@@ -4575,10 +4712,17 @@ func get_slots_libres(niveau: int) -> int:
 ## Emplacements MAXIMUM à un niveau donné (remplis par la progression de classe), plus ce qu'un
 ## don ou un état y ajoute.
 ##
-## Un bonus s'écrit avec la cible `EMPLACEMENTS_SORTS` et le NIVEAU se lit dans le
-## `niveau_slot` de la capacité qui porte l'effet : un don « +1 emplacement de niveau 3 » a donc
-## `cible_stat = EMPLACEMENTS_SORTS`, `formule = "1"` et `niveau_slot = 3` sur le don lui-même.
-## C'est ce que lit aussi le menu de camp (la préparation des sorts), donc un don augmente
+## ⭐⭐⭐ « +2 emplacements de niveau 3 » s'écrit `cible_stat = EMPLACEMENTS_SORTS`, `formule = "2"`
+## (le NOMBRE) et **`niveau_effet = 3`** sur l'effet lui-même (le NIVEAU). Les deux effets d'une
+## même capacité peuvent donc viser deux niveaux différents — c'est le correctif du 25 déc. 2026,
+## l'auteur ayant refusé la forme ancienne, où le niveau se lisait dans la capacité :
+##
+##     un don « +2 emplacements de niveau 3 » : formule « 2 », niveau_effet 3
+##     et pour deux niveaux différents : deux effets, l'un à 1, l'autre à 2.
+##
+## ⚠️ Le `niveau_slot` de la CAPACITÉ ne survit que comme REPLI de lecture (les dons déjà écrits,
+## qui n'ont pas de `niveau_effet`) : un effet neuf n'a jamais à s'en servir.
+## ⭐ C'est ce que lit aussi le menu de camp (la préparation des sorts), donc un don augmente
 ## vraiment le nombre de sorts préparables.
 func get_slots_max(niveau: int) -> int:
 	var total: int = 0
@@ -4956,6 +5100,46 @@ func nb_etats_maudits() -> int:
 	return nb
 
 
+## ⭐⭐⭐ LES MARQUES DU LANCEMENT DÉJÀ POSÉES pour un état du catalogue : le plus fort `niveau_lanceur` et
+## le plus fort `niveau_slot` parmi ses entrées (voir `ajouter_etat`). Elles servent au cas où une
+## réapplication n'est PAS la plus forte : c'est l'ancienne entrée qui reste (voir `appliquer_statut`), donc
+## c'est SON lanceur qui doit rester avec elle.
+func _marques_du_statut(id_statut: String) -> Dictionary:
+	var marques := {"niveau_lanceur": 0, "niveau_slot": -1, "niveau_sort": 0}
+	for etat in etats_actifs:
+		if str(etat.get("statut", "")) != id_statut:
+			continue
+		marques["niveau_lanceur"] = maxi(int(marques["niveau_lanceur"]), int(etat.get("niveau_lanceur", 0)))
+		marques["niveau_slot"] = maxi(int(marques["niveau_slot"]), int(etat.get("niveau_slot", -1)))
+		# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT SUIT LA MÊME RÈGLE (25 déc. 2026) : une réapplication plus faible ne
+		# doit pas changer le niveau du sort qui pèse.
+		marques["niveau_sort"] = maxi(int(marques["niveau_sort"]), int(etat.get("niveau_sort", 0)))
+	return marques
+
+
+## ⭐⭐⭐ LE NIVEAU D'EMPLACEMENT QU'UN LANCEMENT DÉPENSE : celui de la capacité, plus ceux qu'on a mis
+## au-dessus (`slots_en_plus`) — ou -1 quand le lancement n'en dépense AUCUN, la sentinelle du projet pour
+## « aucun » (voir `FicheEntite.appliquer_effet_hors_combat` et `ApplicationEffets`, ses deux lecteurs).
+##
+## ⚠️⚠️ UN TOUR DE MAGIE VAUT 0, ET CE N'EST PAS « AUCUN » : il n'occupe pas d'emplacement, mais c'est bel et
+## bien un lancement de sort — c'est exactement la distinction dont la levée aura besoin le jour où elle
+## comparera les niveaux (l'édition 5 compare l'emplacement du dispel à celui de l'effet).
+## ⚠️ C'est la DONNÉE qui tranche (le coût déclaré par la capacité), jamais une condition sur le système : un
+## pouvoir à usage journalier du d100 n'a pas d'emplacement, et il rend donc -1.
+func niveau_d_emplacement_depense(capacite: FicheCapacite, slots_en_plus: int = 0) -> int:
+	if capacite == null or get_cout_effectif(capacite) != GameConstants.AbilityCost.SLOT:
+		return -1
+	# ⚠️⚠️ AUCUN BONUS N'ENTRE ICI, ET C'EST UNE CORRECTION DE L'AUTEUR (25 déc. 2026) : « par bonus je pensais à
+	# un ajout de la quantité de slots maxi au niveau correspondant pour le personnage… un objet/don avec boost,
+	# valeur 1, confère à son porteur 1 slot de niveau 1 supplémentaire ». C'est-à-dire une RÉSERVE, et elle
+	# existe déjà (`EMPLACEMENTS_SORTS`, lue par `get_slots_max(niveau)`) : elle donne des emplacements à
+	# REMPLIR, elle ne change pas le niveau avec lequel on lance.
+	# ⚠️ Ce que ce nombre-ci mesure, c'est ce qu'un lancement DÉPENSE — le seul seuil de la levée du 5e. Un
+	# « bonus au niveau du lanceur » (3e) ou un « slot scaling bonus » (5e) seraient d'AUTRES valeurs : elles
+	# n'existent pas encore, et elles ne doivent pas se glisser ici tant qu'elles ne sont pas nommées.
+	return maxi(0, capacite.niveau_slot) + maxi(0, slots_en_plus)
+
+
 ## ⭐⭐⭐ LA LEVÉE D'ÉTATS, EN UN SEUL ENDROIT (demande de l'auteur, 7 déc. 2026 : « regarde ce qui est
 ## déjà en place et ce qui est faisable »). Le combat et la fiche l'appellent tous les deux, et une
 ## seule règle décide de ce qui tombe.
@@ -4966,8 +5150,24 @@ func nb_etats_maudits() -> int:
 ##     du catalogue marqué de même, ou un état que le catalogue réserve aux morts) ;
 ##   • SINON ⇒ seules les entrées dont UNE catégorie est annoncée (voir _categories_de_l_etat).
 ##
+## ⭐⭐⭐⭐ `methode` dit COMMENT elle décide, et c'est le choix de l'auteur (25 déc. 2026 : « laisser le choix
+## par dispel on est obligé de séparer ») — voir `GameConstants.MethodeDispel` et `_la_levee_passe`. AUCUNE,
+## le défaut de TOUTE la donnée existante, ne jette aucun dé et prend tout ce qu'elle sait prendre : c'est le
+## comportement d'hier, et rien de ce qui existe ne change.
+##
+## ⭐⭐⭐ `niveau_lanceur`, `niveau_slot` et `bonus_du_jet` décrivent LA LEVÉE ELLE-MÊME : c'est un lancement
+## comme un autre, et elle a donc les mêmes informations que le sort qu'elle vient lever — le niveau de qui la
+## lance, l'emplacement qu'il dépense, et ce que sa caractéristique d'incantation ajoute à son jet. L'appelant
+## les tient de la même source que les marques qu'il pose (voir `ajouter_etat`).
+##
+## `journal` recueille les phrases de ce qui a RÉSISTÉ : une levée partielle doit se dire, sinon le joueur voit
+## un état rester sans savoir pourquoi.
+##
 ## Rend le nombre d'entrées levées — l'appelant en fait sa phrase de journal.
-func dissiper_les_etats(categories: PackedStringArray = PackedStringArray()) -> int:
+func dissiper_les_etats(categories: PackedStringArray = PackedStringArray(),
+		methode: GameConstants.MethodeDispel = GameConstants.MethodeDispel.AUCUNE,
+		niveau_lanceur: int = 0, niveau_slot: int = -1, bonus_du_jet: int = 0,
+		journal: Array[String] = []) -> int:
 	var universel := categories.is_empty()
 	var levees := 0
 	for i in range(etats_actifs.size() - 1, -1, -1):
@@ -4982,9 +5182,103 @@ func dissiper_les_etats(categories: PackedStringArray = PackedStringArray()) -> 
 					break
 			if not prise:
 				continue
+		# ⭐⭐⭐ TOUT CE QUI PASSE LES FILTRES N'EST PAS FORCÉMENT PRIS : c'est ici que les deux éditions
+		# séparent leurs règles, et que la méthode AUCUNE — le défaut — laisse tout tomber comme avant.
+		if not _la_levee_passe(etat, methode, niveau_lanceur, niveau_slot, bonus_du_jet, journal):
+			continue
 		etats_actifs.remove_at(i)
 		levees += 1
 	return levees
+
+
+## ⭐⭐⭐⭐⭐ LA QUESTION POSÉE UNE SEULE FOIS : cet état précis tombe-t-il ? Les deux éditions sont DEUX RÈGLES
+## SÉPARÉES, chacune dans sa fonction et rien que pour elle (demande de l'auteur : « on est obligé de séparer »)
+## — celle-ci n'est que l'aiguillage, et c'est ce qui laisse chaque dispel choisir la sienne sans que ni l'une
+## ni l'autre n'ait à connaître la donnée de sa voisine.
+##
+## ⚠️ `AUCUNE` RÉPOND TOUJOURS OUI ET NE JETTE AUCUN DÉ : c'est le défaut de toute la donnée du catalogue, donc
+## les 83 effets DISPEL du jeu continuent de prendre ce qu'ils savent prendre, comme leur classeur le faisait.
+func _la_levee_passe(etat: Dictionary, methode: GameConstants.MethodeDispel, niveau_lanceur: int,
+		niveau_slot: int, bonus_du_jet: int, journal: Array[String]) -> bool:
+	match methode:
+		GameConstants.MethodeDispel.NIVEAU_DU_LANCEUR:
+			return _levee_par_le_niveau_du_lanceur(etat, niveau_lanceur, bonus_du_jet, journal)
+		GameConstants.MethodeDispel.EMPLACEMENT:
+			return _levee_par_l_emplacement(etat, niveau_slot, bonus_du_jet, journal)
+	return true
+
+
+## ⭐⭐⭐⭐ L'ÉDITION 3 : le jet de NIVEAU DE LANCEUR — le « caster level check » du 3.5.
+##
+##     le dé + le niveau de QUI LANCE la levée   contre   `DD_BASE` + le niveau de QUI A POSÉ l'état
+##
+## ⚠️ LA CARACTÉRISTIQUE DU LANCEUR N'ENTRE PAS DANS CE JET, et c'est la règle de cette édition : on y oppose
+## deux NIVEAUX de lanceur, jamais deux modificateurs d'Incantation. C'est ce qui la distingue de la 5e — et
+## c'est pourquoi le bonus qu'elle reçoit est le SEUL « dispel check » (voir FicheEntite.bonus_de_levee, qui
+## ne lui donne que cela), jamais le modificateur d'incantation.
+## ⚠️ LA DIFFICULTÉ PART DE `GameConstants.DD_DE_LA_LEVEE_3E` (« c'est 11 + le niveau du lanceur » — la
+## correction de l'auteur), et non de `DD_BASE` : c'est le « caster level check » du 3.5, et c'est un autre
+## nombre que celui de la magie qu'on LANCE.
+## ⚠️ UN ÉTAT QUE LE MONDE A POSÉ (un piège, une dalle, un autel : `niveau_lanceur` = 0, « personne ») n'a aucun
+## lanceur à opposer : sa difficulté est donc celle de base, et rien d'autre.
+func _levee_par_le_niveau_du_lanceur(etat: Dictionary, niveau_lanceur: int, bonus_du_jet: int,
+		journal: Array[String]) -> bool:
+	var niveau_de_l_etat := maxi(0, int(etat.get("niveau_lanceur", 0)))
+	var dd := GameConstants.DD_DE_LA_LEVEE_3E + niveau_de_l_etat
+	var de := DiceUtils.random_int(1, 20)
+	var total := de + maxi(0, niveau_lanceur) + bonus_du_jet
+	if total >= dd:
+		return true
+	journal.append(_refus_de_la_levee(etat, total, dd))
+	return false
+
+
+## ⭐⭐⭐⭐⭐ L'ÉDITION 5 — et c'est ICI que se règle ce que l'auteur craignait de ne pas pouvoir exprimer (« le
+## upscale pour un dispel affecte une valeur "slot", chose qu'on n'exprime pas dans les valeurs d'effets »).
+##
+##   • l'état ne vient PAS d'un sort (« niveau_sort » = 0) ⇒ il tombe : il n'y a aucun niveau de sort à lui
+##     opposer. C'est le cas d'un piège, d'une dalle, d'un autel, d'un objet — ce que le monde a posé ;
+##   • le NOMBRE du sort est INFÉRIEUR OU ÉGAL à l'emplacement que la levée dépense ⇒ il tombe
+##     AUTOMATIQUEMENT ;
+##   • au-delà ⇒ un jet : le dé + le modificateur d'incantation du lanceur contre `DD_BASE` + ce niveau (c'est
+##     exactement le DD qu'un sort de ce niveau impose — voir EffetCapacite.get_dd).
+##
+## ⭐⭐⭐⭐⭐ LA COMPARAISON PORTE SUR LE NIVEAU DU SORT, ET NON SUR L'EMPLACEMENT QUE SON LANCEUR A PAYÉ
+## (correction de l'auteur, 25 déc. 2026 : « oui pour tous les sorts possédant un niveau… même si ce sort n'est
+## pas lancé depuis un slot, tant qu'il est référencé comme ayant un niveau de slot »). Les deux nombres
+## voyagent pourtant tous les deux avec l'état : `niveau_sort` est celui que la règle lit, `niveau_slot` reste
+## la TRACE de ce que le lanceur a dépensé (un sort surclassé se reconnaît là, et rien ne le lit encore).
+## ⚠️ UN SORT QUI N'A PAS DE NIVEAU S'ÉCRIT 0 SUR SA CAPACITÉ : c'est la seule façon de dire « ceci n'est pas
+## un sort », et c'est nécessaire parce que le défaut du champ est 1 (un sort de niveau 1 ne l'écrit donc
+## jamais, et une capacité qui ne dit rien vaut 1 — voir FicheCapacite.niveau_slot).
+##
+## ⭐⭐⭐⭐⭐ LE SEUIL AUTOMATIQUE N'EST PAS UNE VALEUR D'EFFET, C'EST L'EMPLACEMENT PAYÉ. C'est pour cela que le
+## SURCLASSEMENT le déplace tout seul : `niveau_d_emplacement_depense` est la seule règle de ce qui est payé
+## (et c'est elle qui y ajoute le « slot level » d'un objet), et la comparaison ne met donc en regard que deux
+## nombres DÉJÀ connus.
+## ⚠️ LE JET EST UNE CARACTÉRISTIQUE, PAS UNE ATTAQUE : la 5e demande un « ability check using your spellcasting
+## ability », donc `bonus_du_jet` est le modificateur SEUL, plus le « dispel check » (voir
+## FicheEntite.bonus_de_levee).
+func _levee_par_l_emplacement(etat: Dictionary, niveau_slot: int, bonus_du_jet: int,
+		journal: Array[String]) -> bool:
+	var niveau_du_sort := int(etat.get("niveau_sort", 0))
+	if niveau_du_sort <= 0:
+		return true
+	if niveau_du_sort <= maxi(0, niveau_slot):
+		return true
+	var dd := GameConstants.DD_BASE + niveau_du_sort
+	var de := DiceUtils.random_int(1, 20)
+	var total := de + bonus_du_jet
+	if total >= dd:
+		return true
+	journal.append(_refus_de_la_levee(etat, total, dd))
+	return false
+
+
+## La phrase d'un état qui RÉSISTE. Elle dit le jet ET la difficulté, et c'est tout ce que le joueur peut
+## vérifier : sans elle, une levée qui échoue en partie resterait muette, et il croirait à un oubli du jeu.
+func _refus_de_la_levee(etat: Dictionary, total: int, dd: int) -> String:
+	return "%s résiste à la levée (%d contre %d)" % [str(etat.get("nom", "Un état")), total, dd]
 
 
 ## Les catégories d'une entrée d'état : celle de son ÉTAT au catalogue (`Statut.categorie`, écrite par
@@ -5909,7 +6203,8 @@ static func horloges_d_une_duree(duree_type: int, valeur: int, hors_combat: bool
 ## Rend la phrase de la MORT PAR LES CARACTÉRISTIQUES, comme `ajouter_etat` (une malédiction qui met une
 ## Force à zéro emporte sa victime sur-le-champ), ou "" s'il n'y a rien à dire.
 func poser_un_effet_durable(nom_source: String, effet: EffetCapacite, valeur: int, niveau: int = 0,
-		hors_combat: bool = false) -> String:
+		hors_combat: bool = false, niveau_lanceur: int = 0, niveau_slot: int = -1,
+		niveau_sort: int = 0) -> String:
 	if effet == null:
 		return ""
 	var horloges := horloges_d_une_duree(effet.duree_type, effet.duree_tours, hors_combat)
@@ -5926,7 +6221,8 @@ func poser_un_effet_durable(nom_source: String, effet: EffetCapacite, valeur: in
 			return ""
 		tours = DUREE_LONGUE_HORS_COMBAT
 	var debut := etats_actifs.size()
-	var mort := ajouter_etat(nom_source, effet, valeur, -1, "", tours == PERMANENT, niveau)
+	var mort := ajouter_etat(nom_source, effet, valeur, -1, "", tours == PERMANENT, niveau,
+			niveau_lanceur, niveau_slot, niveau_sort)
 	for i in range(debut, etats_actifs.size()):
 		etats_actifs[i]["tours_restants"] = tours
 		if heures > 0.0:
@@ -5965,7 +6261,17 @@ func convertir_les_rounds_restants_en_minutes() -> void:
 ## ⭐ `niveau` est le NIVEAU D'EFFET porté par cette entrée (voir EffetCapacite.formule_effective) : il
 ## ne change RIEN ici — la valeur arrive déjà calculée — mais il voyage avec l'entrée, ce qui permet à
 ## un effet qui ronge de le relire à chaque tic. 0 = aucun niveau, le cas de tout ce qui existe.
-func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int, tours_restants: int = -1, statut: String = "", permanent: bool = false, niveau: int = 0) -> String:
+##
+## ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT (demande de l'auteur, 25 déc. 2026) : `niveau_lanceur` est le NIVEAU
+## du personnage qui a lancé l'effet, et `niveau_slot` l'EMPLACEMENT qu'il a dépensé. Elles ne servent à
+## RIEN pour l'instant — elles voyagent avec l'entrée pour que la levée d'états puisse un jour comparer
+## les deux niveaux, comme les éditions le demandent (« en 3e on est sur un jet comparant le niveau du
+## lanceur de dispel vs 10 + le niveau du lanceur de l'effet »).
+## ⚠️ LES SENTINELLES SONT DIFFÉRENTES, ET C'EST VOULU : `niveau_lanceur = 0` veut dire « personne » (un
+## piège, un autel, une potion, une dalle n'ont pas de lanceur), et `niveau_slot = -1` veut dire « aucun
+## emplacement dépensé » — un pouvoir à usage journalier n'en dépense pas, tandis qu'un TOUR DE MAGIE en
+## dépense un de niveau 0. Les confondre ferait passer un sortilège mineur pour un pouvoir sans lanceur.
+func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int, tours_restants: int = -1, statut: String = "", permanent: bool = false, niveau: int = 0, niveau_lanceur: int = 0, niveau_slot: int = -1, niveau_sort: int = 0) -> String:
 	var duree := tours_restants
 	if permanent:
 		duree = PERMANENT
@@ -5985,7 +6291,20 @@ func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int
 		"statut": statut,
 		# ⭐ LE NIVEAU D'EFFET voyage avec l'entrée (voir ajouter_etat) : c'est lui qui permet à un
 		# poison de niveau 3 de ronger trois fois sa formule, et à deux doses du même état de coexister.
-		"niveau": niveau
+		"niveau": niveau,
+		# ⭐⭐⭐ ET LES DEUX MARQUES DU LANCEMENT (voir ajouter_etat) : elles attendent la règle de la levée
+		# sélective, et la sauvegarde les emporte avec l'entrée.
+		"niveau_lanceur": niveau_lanceur,
+		"niveau_slot": niveau_slot,
+		# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT (25 déc. 2026, demande de l'auteur : « oui pour tous les sorts possédant
+		# un niveau… même si ce sort n'est pas lancé depuis un slot, tant qu'il est référencé comme ayant un
+		# niveau de slot ») : c'est LUI que la levée de l'édition 5 compare à l'emplacement qu'elle dépense.
+		# ⚠️ 0 veut dire « ceci n'est pas un sort » — un piège, une dalle, une morsure. C'est la seule façon de
+		# le dire, puisque le défaut du champ est 1 (voir FicheCapacite.niveau_slot) : une capacité qui ne
+		# déclare rien vaut un sort de niveau 1, et c'est à la donnée de trancher.
+		# ⚠️ `niveau_slot`, au-dessus, reste la TRACE de ce que le lanceur a PAYÉ (surclassement compris) : les
+		# deux nombres voyagent ensemble, et ce n'est pas le même (un sort de niveau 3 lancé en emplacement 5).
+		"niveau_sort": niveau_sort
 	})
 	return verifier_mort_par_les_caracteristiques(portrait)
 
@@ -6206,7 +6525,8 @@ func _niveau_le_plus_fort(id_statut: String) -> int:
 ##     niveau le plus fort qui reste, et la durée est relancée (c'est ce que veut une deuxième morsure
 ##     d'araignée : le poison ne redevient pas plus faible parce qu'il a remordu).
 func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", source: EffetCapacite = null,
-		force_permanent: bool = false, niveau: int = 0, resistible: bool = false) -> Array[String]:
+		force_permanent: bool = false, niveau: int = 0, resistible: bool = false,
+		niveau_lanceur: int = 0, niveau_slot: int = -1, niveau_sort: int = 0) -> Array[String]:
 	var logs: Array[String] = []
 	var statut := Statuts.get_statut(id)
 	if statut == null:
@@ -6261,10 +6581,22 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 	#     l'affaiblit jamais. Tout ce qui suit utilise donc `niveau_retenu`, et non `niveau` : une
 	#     deuxième morsure d'araignée relance la durée du poison sans le rendre plus faible.
 	var niveau_retenu := niveau
+	# ⭐⭐⭐ ET LES MARQUES SUIVENT LA MÊME RÈGLE QUE LA FORCE (voir ajouter_etat) : quand l'application
+	# précédente était la plus forte, c'est ELLE qui reste — et c'est donc le lanceur le plus fort qu'il
+	# faut garder, sinon un état vieilli changerait de lanceur sans raison. On les relit AVANT de retirer.
+	var lanceur_retenu := niveau_lanceur
+	var slot_retenu := niveau_slot
+	# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT, pour la même raison que les deux autres : c'est lui que la levée du 5e
+	# compare, donc il doit être celui de l'instance QUI RESTE.
+	var sort_retenu := niveau_sort
 	if statut.cumulable:
 		pass
 	else:
+		var marques_posees := _marques_du_statut(id)
 		niveau_retenu = maxi(niveau, _niveau_le_plus_fort(id))
+		lanceur_retenu = maxi(niveau_lanceur, int(marques_posees.get("niveau_lanceur", 0)))
+		slot_retenu = maxi(niveau_slot, int(marques_posees.get("niveau_slot", -1)))
+		sort_retenu = maxi(niveau_sort, int(marques_posees.get("niveau_sort", 0)))
 		retirer_statut(id)
 
 	var permanent := force_permanent or statut.duree == GameConstants.EffectDuration.PERMANENT
@@ -6310,7 +6642,8 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 		# donne quand on lui dit son niveau — et non de la formule nue. Un poison de niveau 3 applique
 		# donc trois fois son « 1d3 » sans qu'aucune entrée du catalogue ait été dupliquée.
 		var depart := 0 if _ronge_a_chaque_tic(retenu) else DiceUtils.get_value(retenu.formule_effective(0, 0, niveau_retenu))
-		var phrase := ajouter_etat(nom_etat, retenu, depart, duree, id, permanent, niveau_retenu)
+		var phrase := ajouter_etat(nom_etat, retenu, depart, duree, id, permanent, niveau_retenu,
+				lanceur_retenu, slot_retenu, sort_retenu)
 		if mort.is_empty():
 			mort = phrase
 
@@ -6318,7 +6651,8 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 	# tout de même son entrée, sans quoi il n'existerait pas — a_le_statut() ne le verrait pas,
 	# l'affichage l'ignorerait et la sauvegarde le perdrait.
 	if statut.effets.is_empty():
-		var phrase := ajouter_etat(nom_etat, null, 0, duree, id, permanent, niveau_retenu)
+		var phrase := ajouter_etat(nom_etat, null, 0, duree, id, permanent, niveau_retenu,
+				lanceur_retenu, slot_retenu, sort_retenu)
 		if mort.is_empty():
 			mort = phrase
 
@@ -6777,7 +7111,16 @@ func synchroniser_etats() -> int:
 				# écoulé depuis son dernier tic — sans quoi une maladie rechargée repartirait pour
 				# trois jours pleins, et rongerait à contretemps.
 				"heures": maxf(float(deja.get("heures", 0.0)), float(etat.get("heures_restantes", 0.0))),
-				"tic": maxf(float(deja.get("tic", 0.0)), float(etat.get("heures_depuis_le_tic", 0.0)))
+				"tic": maxf(float(deja.get("tic", 0.0)), float(etat.get("heures_depuis_le_tic", 0.0))),
+				# ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT VOYAGENT AVEC L'ÉTAT (voir ajouter_etat) : sans elles,
+				# un renfort lancé au camp perdrait son lanceur en traversant une sauvegarde, et la levée
+				# n'aurait plus rien à comparer au retour. On garde la plus forte, comme la force et la durée.
+				"niveau_lanceur": maxi(int(deja.get("niveau_lanceur", 0)), int(etat.get("niveau_lanceur", 0))),
+				"niveau_slot": maxi(int(deja.get("niveau_slot", -1)), int(etat.get("niveau_slot", -1))),
+				# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT (25 déc. 2026) : la levée du 5e le compare à l'emplacement
+				# qu'elle dépense, donc il doit traverser la sauvegarde comme les deux autres. Plus fort, lui
+				# aussi : c'est la règle des marques (voir _marques_du_statut).
+				"niveau_sort": maxi(int(deja.get("niveau_sort", 0)), int(etat.get("niveau_sort", 0)))
 			}
 			continue
 
@@ -6788,7 +7131,12 @@ func synchroniser_etats() -> int:
 			"nom": str(etat.get("nom", "")),
 			"effet": effet,
 			"valeur": int(etat.get("valeur", 0)),
-			"tours": int(etat.get("tours_restants", 0))
+			"tours": int(etat.get("tours_restants", 0)),
+			# ⭐⭐⭐ ET LES DEUX MARQUES DU LANCEMENT, comme pour un état du catalogue (voir ajouter_etat).
+			"niveau_lanceur": int(etat.get("niveau_lanceur", 0)),
+			"niveau_slot": int(etat.get("niveau_slot", -1)),
+			# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT, comme pour un état du catalogue.
+			"niveau_sort": int(etat.get("niveau_sort", 0))
 		})
 
 	# Les états du catalogue à la suite des autres, dans leur ordre d'application
@@ -6808,7 +7156,11 @@ func restaurer_etats() -> int:
 		var tours := int(entree.get("tours", 0))
 		if not id.is_empty() and Statuts.existe(id):
 			var premier_effet := etats_actifs.size()
-			appliquer_statut(id, tours)
+			# ⭐⭐⭐ LES MARQUES DU LANCEMENT SE REPOSENT AVEC L'ÉTAT (voir ajouter_etat) : le catalogue
+			# redonne l'état, la sauvegarde lui rend SON lanceur et SON emplacement.
+			appliquer_statut(id, tours, "", null, false, 0, false,
+					int(entree.get("niveau_lanceur", 0)), int(entree.get("niveau_slot", -1)),
+					int(entree.get("niveau_sort", 0)))
 			# ⭐ CE QUI S'ÉTAIT ACCUMULÉ SE REPOSE TEL QUEL : le catalogue redonne l'état et sa
 			# formule (il ne sait rien du passé), et c'est la valeur sauvegardée qui rend à la
 			# maladie les points qu'elle avait déjà rongés.
@@ -6830,7 +7182,9 @@ func restaurer_etats() -> int:
 		# par un monstre) est reposé tel quel, avec son effet et sa valeur d'origine.
 		var effet: EffetCapacite = entree.get("effet")
 		if effet != null:
-			ajouter_etat(str(entree.get("nom", "")), effet, int(entree.get("valeur", 0)), tours, id)
+			ajouter_etat(str(entree.get("nom", "")), effet, int(entree.get("valeur", 0)), tours, id,
+					false, 0, int(entree.get("niveau_lanceur", 0)), int(entree.get("niveau_slot", -1)),
+					int(entree.get("niveau_sort", 0)))
 			restaures += 1
 	return restaures
 
@@ -7128,11 +7482,26 @@ const DUREE_LONGUE_HORS_COMBAT: int = 999
 ## Applique un effet de capacité hors combat (au camp) : soins, restauration de
 ## mana/vigueur, bénédiction, malédiction, délivrance. Renvoie une phrase pour le
 ## journal, ou "" si l'effet n'a pas de sens hors combat (les dégâts, par exemple).
-func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> String:
+##
+## ⭐⭐⭐ LES MARQUES DU LANCEMENT (voir `ajouter_etat`) : le niveau de qui lance et l'emplacement qu'il dépense.
+## C'est la MÊME information que la levée lira pour décider (`dissiper_les_etats`), parce que c'est le même
+## lancement — que la cible reçoive un état ou qu'on la délivre.
+## ⚠️ `bonus_du_jet` est le modificateur d'incantation du lanceur, pour le jet de la levée de l'édition 5 :
+## celui qui tient le personnage le donne (voir LancementsDeCamp). Un service du monde, qui n'est le lancement
+## de personne, le laisse à 0 — exactement comme il laisse les deux marques à leurs sentinelles.
+func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
+		niveau_lanceur: int = 0, niveau_slot: int = -1, bonus_du_jet: int = 0,
+		niveau_sort: int = 0) -> String:
 	if effet == null:
 		return ""
 
-	var valeur := DiceUtils.get_value(effet.formule)
+	# ⭐⭐⭐⭐⭐ LA FORMULE EFFECTIVE, ET NON LA FORMULE NUE (25 déc. 2026) : hors combat comme en combat, une valeur
+	# de sort suit le NIVEAU DE SON LANCEUR, donc un « caster level bonus » — un soin de camp lancé par un
+	# personnage de haut niveau rend plus. ⚠️ Ce niveau ARRIVE PAR L'APPELANT (voir LancementsDeCamp, qui passe
+	# `niveau_de_lanceur()`), et tous les appelants qui n'ont pas de lanceur — la fatigue, la charge, un piège,
+	# un événement de voyage, un service du temple — passent 0 : leur valeur ne bouge pas d'un point.
+	# ⚠️ Aucun palier d'emplacement ici : le camp ne surclasse pas, il n'y a donc aucun « slots_en_plus » à lire.
+	var valeur := DiceUtils.get_value(effet.formule_effective(niveau_lanceur, 0, 0))
 
 	match effet.type:
 		GameConstants.Effect.HEAL:
@@ -7182,7 +7551,8 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> St
 			# posé pour UN tour (`maxi(duree, 1)`), et PERMANENT ne se décomptait pas du tout. La correction du
 			# 20 déc. 2026 pour la FATIGUE tient toujours — `Fatigue._malus` pose son palier en PERMANENT et
 			# non dissipable — et une condition qui doit survivre à une rencontre se pose de la même façon.
-			poser_un_effet_durable(nom_source, effet, valeur, 0, true)
+			poser_un_effet_durable(nom_source, effet, valeur, 0, true, niveau_lanceur, niveau_slot,
+					niveau_sort)
 			var signe := GameConstants.formater_modificateur(valeur)
 			if effet.type == GameConstants.Effect.CURSE:
 				signe = GameConstants.formater_modificateur(-valeur)
@@ -7193,16 +7563,27 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String) -> St
 			# ⭐⭐⭐ LA MÊME RÈGLE QU'AILLEURS (voir dissiper_les_etats) : c'est l'EFFET qui dit ce que sa
 			# levée sait prendre. Liste vide = universelle ; sinon ses catégories. ⚠️ La liste des
 			# dispels EXISTANTS vaut `[curse]`, donc leur sens ne change pas d'un pouce.
-			var nb_levees := dissiper_les_etats(effet.categories_dispel)
+			# ⭐⭐⭐⭐⭐ ET ELLE PASSE SES PROPRES MARQUES (25 déc. 2026) : une levée est elle aussi un
+			# LANCEMENT, donc elle a un niveau de lanceur, un emplacement dépensé et le modificateur de sa
+			# caractéristique — les mêmes nombres qu'elle pose sur les états qu'elle lance, aux mêmes
+			# endroits. Sans eux, les deux règles de levée n'auraient rien à comparer.
+			var refus: Array[String] = []
+			var nb_levees := dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
+					niveau_lanceur, niveau_slot, bonus_du_jet, refus)
 			# ⭐ RIEN À DIRE QUAND RIEN N'EST LEVÉ : un remède qui nomme l'état qu'il guérit
 			# (`FicheCapacite.statut_soigne`) n'a aucune malédiction à retirer, et « délivré
 			# (0 malédiction levée) » serait une phrase absurde dans le journal. C'est l'ÉTAT qui
 			# parlera, juste après (voir LancementsDeCamp.lancer).
 			# ⭐ ON COMPTE DES ÉTATS, PAS SEULEMENT DES MALÉDICTIONS (demande de l'auteur) : une levée
 			# peut désormais prendre une maladie ou tout autre état selon ce qu'elle annonce.
-			if nb_levees == 0:
-				return ""
-			return "%s est délivré (%d état(s) levé(s))" % [nom, nb_levees]
+			# ⭐⭐⭐ SAUF SI QUELQUE CHOSE A RÉSISTÉ : là, il y a bien une phrase à dire, et c'est même la
+			# seule qui explique pourquoi l'état est toujours là. Le silence ne vaut que pour une levée
+			# qui n'avait rien à prendre.
+			var phrases: Array[String] = []
+			if nb_levees > 0:
+				phrases.append("%s est délivré (%d état(s) levé(s))" % [nom, nb_levees])
+			phrases.append_array(refus)
+			return " ".join(phrases)
 
 	# Les dégâts ne s'appliquent pas au camp : il n'y a personne à frapper
 	return ""

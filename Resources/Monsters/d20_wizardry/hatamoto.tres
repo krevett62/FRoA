@@ -21,7 +21,7 @@
 
 [sub_resource type="Resource" id="Resource_fpmyi"]
 script = ExtResource("2_uw0km")
-type_degats = 2
+type_degats = 0
 formule = "1d7+1"
 categories_dispel = PackedStringArray()
 
@@ -36,8 +36,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_x7y3s"]
 script = ExtResource("1_u6ssf")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d7+1, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d7+1, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -70,6 +69,7 @@ pv_max = 44
 bonus_attaque = 6
 nb_attaques = 3
 degats = "1d7+1"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq"), ExtResource("100_shocking_grasp"), ExtResource("101_sword_burst"), ExtResource("102_thunderwave"), ExtResource("103_witch_bolt"), ExtResource("104_wrathful_smite"), ExtResource("105_spike_growth"), ExtResource("106_spiritual_weapon"), ExtResource("107_suggestion"), ExtResource("108_crusader_s_mantle")])
 usages_max_capacites = {
 "aura_of_vitality": 1,

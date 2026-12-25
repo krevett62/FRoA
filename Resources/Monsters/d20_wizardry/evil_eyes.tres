@@ -31,15 +31,14 @@
 
 [sub_resource type="Resource" id="Resource_0s7wy"]
 script = ExtResource("2_nchda")
-type_degats = 2
+type_degats = 10
 formule = "1d6+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_dk7ec"]
 script = ExtResource("1_4rjxq")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d6+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d6+2, nécrotique)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -104,6 +103,7 @@ pv_max = 60
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d6+2"
+type_effet = 10
 "capacites_innées" = Array[ExtResource("1_4rjxq")]([SubResource("Resource_dk7ec"), ExtResource("3_byi2a"), ExtResource("4_eqd6t"), ExtResource("5_s7vo5"), ExtResource("6_ftjkw"), SubResource("Resource_t16d8"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_magic_missile"), ExtResource("103_ray_of_sickness"), ExtResource("104_searing_smite"), ExtResource("105_branding_smite"), ExtResource("106_calm_emotions"), ExtResource("107_cloud_of_daggers"), ExtResource("108_hunger_of_hadar"), ExtResource("109_hypnotic_pattern"), ExtResource("110_lightning_arrow"), ExtResource("111_mordenkainen_s_faithful_hound"), ExtResource("112_phantasmal_killer"), ExtResource("113_staggering_smite"), ExtResource("114_banishing_smite"), ExtResource("115_bigby_s_hand"), ExtResource("116_cloudkill")])
 usages_max_capacites = {
 "blade_barrier": 1,

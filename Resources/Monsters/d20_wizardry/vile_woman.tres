@@ -24,7 +24,7 @@
 
 [sub_resource type="Resource" id="Resource_p8c8j"]
 script = ExtResource("2_3hcsw")
-type_degats = 2
+type_degats = 0
 formule = "1d3+0"
 categories_dispel = PackedStringArray()
 
@@ -39,8 +39,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_sragb"]
 script = ExtResource("1_jlg4u")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d3+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)
+description = "Attaque de mêlée (bonus d'attaque +4, 1d3+0, tranchant).
 (import Wizardry : drain de niveau, réparable au temple seulement)"
 categorie = "Compétence"
 cost = 4
@@ -97,6 +96,7 @@ pv_max = 39
 bonus_attaque = 4
 nb_attaques = 2
 degats = "1d3+0"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_jlg4u")]([SubResource("Resource_sragb"), ExtResource("3_gkm7d"), ExtResource("4_soa7t"), SubResource("Resource_uyln6"), ExtResource("100_fire_bolt"), ExtResource("101_frostbite"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_mass_healing_word"), ExtResource("109_meld_into_stone"), ExtResource("110_melf_s_minute_meteors"), ExtResource("111_ice_storm")])
 usages_max_capacites = {
 "blight": 1,

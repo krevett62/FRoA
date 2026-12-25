@@ -399,11 +399,12 @@ static func appliquer_l_etat_de_l_attaque(
 	var arme := attaquant.get_arme_equipee()
 	if arme != null:
 		return appliquer_un_etat(
-			cible, arme.statut_inflige, arme.nom, effet_de_l_etat_de_l_arme(arme), arme.niveau_effet
+			cible, arme.statut_inflige, arme.nom, effet_de_l_etat_de_l_arme(arme), arme.niveau_effet,
+			attaquant.level
 		)
 	return appliquer_un_etat(
 		cible, attaquant.statut_inflige, attaquant.nom, effet_de_l_etat_naturel(attaquant),
-		attaquant.niveau_effet
+		attaquant.niveau_effet, attaquant.level
 	)
 
 
@@ -412,13 +413,18 @@ static func appliquer_l_etat_de_l_attaque(
 ## n'est posé.
 static func appliquer_un_etat(
 	cible: FicheEntite, statut_inflige: String, nom_source: String,
-	source: EffetCapacite = null, niveau: int = 0
+	source: EffetCapacite = null, niveau: int = 0,
+	niveau_lanceur: int = 0, niveau_slot: int = -1
 ) -> String:
 	if cible == null or statut_inflige.is_empty() or not cible.est_vivant():
 		return ""
 	if not Statuts.existe(statut_inflige):
 		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
-	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau, true))
+	# ⭐⭐⭐ LES DEUX MARQUES DU LANCEMENT DESCENDENT AVEC L'ÉTAT (voir FicheEntite.ajouter_etat) : une morsure
+	# empoisonnée porte donc le niveau de son auteur, et la levée pourra le comparer au sien. Un état porté par
+	# une ARME ou une attaque naturelle ne dépense aucun emplacement : c'est la sentinelle -1 qui l'annonce.
+	return "  ".join(cible.appliquer_statut(statut_inflige, -1, nom_source, source, false, niveau, true,
+			niveau_lanceur, niveau_slot))
 
 
 ## Ce que l'ARME annonce de l'état qu'elle inflige : sa formule, son élément et sa durée. Un effet INSTANT ne

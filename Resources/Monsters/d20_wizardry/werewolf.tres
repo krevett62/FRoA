@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="Resource_b3b4d"]
 script = ExtResource("2_0qaeh")
-type_degats = 2
+type_degats = 0
 formule = "2d7+4"
 categories_dispel = PackedStringArray()
 
@@ -33,8 +33,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_hq5wa"]
 script = ExtResource("1_ydpe0")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +5, 2d7+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 2d7+4, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -47,15 +46,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_cemmx"]
 script = ExtResource("2_0qaeh")
-type_degats = 2
+type_degats = 1
 formule = "1d7+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ovh2v"]
 script = ExtResource("1_ydpe0")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d7+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d7+0, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -68,15 +66,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_qunj1"]
 script = ExtResource("2_0qaeh")
-type_degats = 2
+type_degats = 1
 formule = "1d12+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_kewsv"]
 script = ExtResource("1_ydpe0")
 nom = "Attack 3"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d12+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d12+0, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -107,5 +104,6 @@ pv_max = 40
 bonus_attaque = 5
 nb_attaques = 3
 degats = "2d7+4"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_ydpe0")]([SubResource("Resource_hq5wa"), SubResource("Resource_ovh2v"), SubResource("Resource_kewsv")])
 xp_donnee = 2788

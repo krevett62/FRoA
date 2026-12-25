@@ -38,8 +38,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_lc0mt"]
 script = ExtResource("1_ljrbt")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +13, 2d4+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +13, 2d4+4, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -95,6 +94,7 @@ pv_max = 464
 bonus_attaque = 13
 nb_attaques = 5
 degats = "2d4+4"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_ljrbt")]([SubResource("Resource_lc0mt"), ExtResource("3_anxnm"), ExtResource("4_mkrkj"), ExtResource("5_xd2ho"), ExtResource("6_oy5fu"), SubResource("Resource_17t1i"), ExtResource("100_poison_spray"), ExtResource("101_produce_flame"), ExtResource("102_hellish_rebuke"), ExtResource("103_heroism"), ExtResource("104_hex"), ExtResource("105_spike_growth"), ExtResource("106_spiritual_weapon"), ExtResource("107_suggestion"), ExtResource("108_crusader_s_mantle"), ExtResource("109_dispel_magic"), ExtResource("110_erupting_earth"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster"), ExtResource("115_immolation"), ExtResource("116_insect_plague")])
 usages_max_capacites = {
 "blade_barrier": 1,

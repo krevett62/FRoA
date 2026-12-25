@@ -27,15 +27,14 @@
 
 [sub_resource type="Resource" id="Resource_65pxu"]
 script = ExtResource("2_6r5oa")
-type_degats = 2
+type_degats = 0
 formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_fmloi"]
 script = ExtResource("1_u0qrn")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -67,6 +66,7 @@ pv_max = 36
 bonus_attaque = 6
 nb_attaques = 2
 degats = "1d8+2"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_u0qrn")]([SubResource("Resource_fmloi"), ExtResource("3_k82nq"), ExtResource("4_b1tfe"), ExtResource("100_thunderclap"), ExtResource("101_vicious_mockery"), ExtResource("102_bless"), ExtResource("103_burning_hands"), ExtResource("104_catapult"), ExtResource("105_protection_from_poison"), ExtResource("106_ray_of_enfeeblement"), ExtResource("107_scorching_ray"), ExtResource("108_call_lightning"), ExtResource("109_crusader_s_mantle"), ExtResource("110_dispel_magic"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom")])
 usages_max_capacites = {
 "banishing_smite": 1,

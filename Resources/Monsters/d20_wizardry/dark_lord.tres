@@ -36,7 +36,7 @@
 
 [sub_resource type="Resource" id="Resource_a7rr2"]
 script = ExtResource("2_jp3nx")
-type_degats = 2
+type_degats = 0
 formule = "1d24+4"
 categories_dispel = PackedStringArray()
 
@@ -68,8 +68,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_rkkug"]
 script = ExtResource("1_5uesk")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +17, 1d24+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)
+description = "Attaque de mêlée (bonus d'attaque +17, 1d24+4, tranchant).
 (import Wizardry : drain de niveau, réparable au temple seulement)"
 categorie = "Compétence"
 cost = 4
@@ -123,6 +122,7 @@ pv_max = 472
 bonus_attaque = 17
 nb_attaques = 4
 degats = "1d24+4"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_5uesk")]([SubResource("Resource_rkkug"), ExtResource("3_q2nyl"), ExtResource("4_xy277"), SubResource("Resource_hjp22"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_shield"), ExtResource("103_shield_of_faith"), ExtResource("104_sleep"), ExtResource("105_melf_s_acid_arrow"), ExtResource("106_mirror_image"), ExtResource("107_moonbeam"), ExtResource("108_lightning_arrow"), ExtResource("109_lightning_bolt"), ExtResource("110_mass_healing_word"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold"), ExtResource("115_contact_other_plane"), ExtResource("116_contagion"), ExtResource("117_sunbeam"), ExtResource("118_wall_of_ice"), ExtResource("119_wall_of_thorns"), ExtResource("120_prismatic_spray"), ExtResource("121_regenerate"), ExtResource("122_symbol"), ExtResource("123_feeblemind")])
 usages_max_capacites = {
 "abi_dalzim_s_horrid_wilting": 1,

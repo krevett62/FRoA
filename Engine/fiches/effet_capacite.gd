@@ -195,6 +195,18 @@ extends Resource
 ## (`Statut.categorie`). C'est `Statuts.get_categories_de_levee()` qui les réunit, et la fiche le lui demande dans son
 ## `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Un état NEUF avec une catégorie neuve apparaît donc ici tout seul.
 @export var categories_dispel: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐⭐⭐ COMMENT CETTE LEVÉE DÉCIDE (voir `GameConstants.MethodeDispel`) — le champ qui SÉPARE les deux
+## éditions, et qui laisse chaque dispel choisir la sienne.
+##
+## ⚠️ AUCUNE (le défaut) = AUCUN JET : ce que la levée sait prendre, juste au-dessus, elle le prend, et c'est le
+## comportement de TOUS les dispels du catalogue aujourd'hui. Un sort qui doit affronter la magie qu'il lève
+## l'écrit ici — et lui seul change.
+##
+## ⚠️⚠️ LES DEUX AUTRES LISENT LES MARQUES DU LANCEMENT : un état posé par un sort porte le NIVEAU de son
+## lanceur et l'EMPLACEMENT qu'il a coûté (voir `FicheEntite.ajouter_etat`). Un état que le MONDE a posé — un
+## piège, une dalle, un autel — n'a pas de lanceur : les deux règles le lisent comme tel (niveau 0 =
+## « personne », emplacement -1 = « aucun »), et aucune donnée n'a à le dire.
+@export var methode_dispel: GameConstants.MethodeDispel = GameConstants.MethodeDispel.AUCUNE
 ## ⭐⭐⭐ CET EFFET SE LÈVE-T-IL ? (demande de l'auteur, 8 déc. 2026 : « il faudrait un bool dispellable
 ## car la fatigue crée un effet CURSE qui pourrait être dissipé avec un sort ».)
 ##

@@ -28,6 +28,12 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## chaque montée), l'autre ne concerne que les personnages créés ensuite.
 @onready var choix_pv_montee: CheckButton = find_child("ChoixPvMontee", true, false)
 @onready var label_detail_pv_montee: Label = find_child("LabelDetailPvMontee", true, false)
+## ⭐⭐⭐ ET CELLE DES PV DES ENNEMIS (demande de l'auteur, 25 déc. 2026 : « les tirer au lancement de chaque
+## rencontre ... uniquement sur une option activée ou non ») : au début d'une rencontre, les créatures d'en face
+## TIRENT leurs points de vie de leurs dés de vie, avec REPLI sur ceux de leur fiche quand elles n'en écrivent
+## aucun (tout le bestiaire du d100). ⚠️ Elle ne concerne QUE les ennemis, et seulement au début du combat.
+@onready var choix_ennemis_pv_tires: CheckButton = find_child("ChoixEnnemisPvTires", true, false)
+@onready var label_detail_ennemis_pv_tires: Label = find_child("LabelDetailEnnemisPvTires", true, false)
 ## ⭐⭐ ET LA RECOPIE DES PARCHEMINS (demande de l'auteur, 9 déc. 2026 : « il faudra une option dans le menu
 ## "la recopie des parchemins n'échoue jamais" »). ⚠️ SEULE LA RECOPIE est concernée : lancer depuis un
 ## parchemin un sort qu'on ne maîtrise pas demande toujours son jet (voir Parchemins).
@@ -85,6 +91,12 @@ func _ready() -> void:
 		choix_pv_montee.button_pressed = Options.get_pv_max_a_la_montee()
 		choix_pv_montee.toggled.connect(_on_pv_montee_toggled)
 		_ecrire_le_detail_pv_montee()
+
+	# ⭐⭐⭐ ET CELLE DES PV DES ENNEMIS (25 déc. 2026), toujours le même geste : remplir, PUIS brancher.
+	if choix_ennemis_pv_tires != null:
+		choix_ennemis_pv_tires.button_pressed = Options.get_pv_des_ennemis_tires()
+		choix_ennemis_pv_tires.toggled.connect(_on_ennemis_pv_tires_toggled)
+		_ecrire_le_detail_ennemis_pv_tires()
 
 	# ⭐ Et celle de la RECOPIE DES PARCHEMINS, toujours pareil : remplir, PUIS brancher.
 	if choix_recopie_infaillible != null:
@@ -279,6 +291,34 @@ func _ecrire_le_detail_pv_montee() -> void:
 			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.")
 	label_detail_pv_montee.text = texte
 	label_detail_pv_montee.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## ⭐⭐⭐ LES PV DES ENNEMIS : le réglage s'écrit, puis son détail se réécrit — comme tous les autres.
+func _on_ennemis_pv_tires_toggled(actif: bool) -> void:
+	Options.set_pv_des_ennemis_tires(actif)
+	_ecrire_le_detail_ennemis_pv_tires()
+
+
+## ⭐⭐⭐ CE QUE CE RÉGLAGE CHANGE, ET CE QU'IL NE CHANGE PAS : il ne touche QUE les créatures d'en face, et
+## seulement celles qui annoncent des dés de vie. Le dire ici évite au joueur de croire que son équipe bouge —
+## ses PV sont à elle, gagnés niveau après niveau (voir FicheEntite.tirer_les_pv_de_ses_des_de_vie).
+func _ecrire_le_detail_ennemis_pv_tires() -> void:
+	if label_detail_ennemis_pv_tires == null:
+		return
+	var texte := ""
+	if Options.get_pv_des_ennemis_tires():
+		texte = ("Au début de chaque rencontre, les créatures TIRENT leurs points de vie de leurs dés de vie : "
+			+ "cinq gobelins de « 3d8 » n'ont plus tous 13 PV, et une bande devient imprévisible d'une rencontre "
+			+ "à l'autre. C'est vrai des créatures d'en face comme de celles qu'on INVOQUE — les deux camps.")
+	else:
+		texte = ("Les créatures gardent les points de vie de leur fiche : tous les gobelins d'une même bande "
+			+ "ont donc exactement les mêmes.")
+	texte += ("\n\n⚠️ Seulement celles qui annoncent des dés de vie : une créature qui n'en écrit aucun — tout le "
+		+ "bestiaire du d100 — garde les points de vie de sa fiche. ⚠️ Les HÉROS ne sont jamais concernés : leurs "
+		+ "points de vie sont les leurs, gagnés niveau après niveau. ⚠️ Un renfort et un allié invoqué tirent "
+		+ "aussi, au moment où ils entrent en scène.")
+	label_detail_ennemis_pv_tires.text = texte
+	label_detail_ennemis_pv_tires.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 ## ⭐⭐⭐ LES SIGNES PORTE-BONHEUR : le réglage s'écrit, puis son détail se réécrit — comme tous les autres.

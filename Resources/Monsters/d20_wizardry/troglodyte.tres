@@ -10,15 +10,14 @@
 
 [sub_resource type="Resource" id="Resource_mxf82"]
 script = ExtResource("2_4kxnm")
-type_degats = 2
+type_degats = 0
 formule = "1d4+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3u8a1"]
 script = ExtResource("1_2tme8")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d4+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d4+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -49,5 +48,6 @@ pv_max = 44
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+2"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_2tme8")]([SubResource("Resource_3u8a1")])
 xp_donnee = 1204

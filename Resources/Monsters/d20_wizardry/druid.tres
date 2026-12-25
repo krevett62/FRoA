@@ -34,8 +34,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_o42i7"]
 script = ExtResource("1_ict05")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +5, 1d4+1, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +5, 1d4+1, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -67,6 +66,7 @@ pv_max = 30
 bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+1"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_ict05")]([SubResource("Resource_o42i7"), ExtResource("3_lfd0n"), ExtResource("4_gml4n"), ExtResource("100_lightning_lure"), ExtResource("101_magic_stone"), ExtResource("102_sleep"), ExtResource("103_cure_wounds"), ExtResource("104_thunderous_smite"), ExtResource("105_ray_of_enfeeblement"), ExtResource("106_scorching_ray"), ExtResource("107_shatter"), ExtResource("108_flame_arrows"), ExtResource("109_glyph_of_warding"), ExtResource("110_haste"), ExtResource("111_vitriolic_sphere"), ExtResource("112_wall_of_fire"), ExtResource("113_blight"), ExtResource("114_contagion")])
 usages_max_capacites = {
 "banishing_smite": 1,

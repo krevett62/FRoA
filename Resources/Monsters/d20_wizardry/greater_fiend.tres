@@ -36,15 +36,14 @@
 
 [sub_resource type="Resource" id="Resource_ddk0t"]
 script = ExtResource("2_54mtv")
-type_degats = 2
+type_degats = 0
 formule = "3d18+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_2gl3d"]
 script = ExtResource("1_2ur0g")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +9, 3d18+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 3d18+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -55,15 +54,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_2ngnx"]
 script = ExtResource("2_54mtv")
-type_degats = 2
+type_degats = 0
 formule = "2d18+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_iblk0"]
 script = ExtResource("1_2ur0g")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +9, 2d18+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 2d18+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -74,15 +72,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_esrc7"]
 script = ExtResource("2_54mtv")
-type_degats = 2
+type_degats = 1
 formule = "1d18+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_hgkfb"]
 script = ExtResource("1_2ur0g")
 nom = "Attack 3"
-description = "Attaque de mêlée (bonus d'attaque +9, 1d18+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +9, 1d18+2, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -113,6 +110,7 @@ pv_max = 192
 bonus_attaque = 9
 nb_attaques = 5
 degats = "3d18+2"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_2ur0g")]([SubResource("Resource_2gl3d"), SubResource("Resource_iblk0"), SubResource("Resource_hgkfb"), ExtResource("3_14vje"), ExtResource("4_ygxy0"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_hold_person"), ExtResource("106_invisibility"), ExtResource("107_maximilian_s_earthen_grasp"), ExtResource("108_meld_into_stone"), ExtResource("109_melf_s_minute_meteors"), ExtResource("110_slow"), ExtResource("111_ice_storm"), ExtResource("112_mordenkainen_s_faithful_hound"), ExtResource("113_phantasmal_killer"), ExtResource("114_transmute_rock"), ExtResource("115_banishing_smite"), ExtResource("116_bigby_s_hand"), ExtResource("117_investiture_of_wind"), ExtResource("118_mass_suggestion"), ExtResource("119_otiluke_s_freezing_sphere"), ExtResource("120_finger_of_death"), ExtResource("121_fire_storm"), ExtResource("122_mordenkainen_s_sword"), ExtResource("123_dominate_monster")])
 usages_max_capacites = {
 "abi_dalzim_s_horrid_wilting": 1,

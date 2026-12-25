@@ -70,6 +70,19 @@ static func instance_de(modele: FicheEntite) -> FicheEntite:
 	# retenait « Skeleton A » et « Skeleton B » comme deux créatures à connaître — deux jets, deux savoirs,
 	# pour une seule espèce.
 	instance.modele_source = Identification.get_cle(modele)
+	# ⭐⭐⭐ ET SES PV SONT TIRÉS DE SES DÉS DE VIE, SI LE JOUEUR L'A DEMANDÉ (demande de l'auteur, 25 déc. 2026) :
+	# c'est ICI que la règle passe, et nulle part ailleurs — « la règle d'un monstre qui entre en jeu » est déjà
+	# cette porte, un seul endroit. ⭐⭐ ELLE VAUT POUR TOUT CE QUI ENTRE EN SCÈNE : les bandes d'une rencontre
+	# (`_init` → `accueillir`, les trois façons de monter un combat), un RENFORT qu'une IA fait naître en cours de
+	# combat, un ALLIÉ INVOQUÉ par la troupe (par `accueillir` dans l'emplacement d'allié, ou par cette porte
+	# directement — voir CombatTactical._faire_naitre_d_une_invocation), et la nouvelle forme d'une métamorphose
+	# (`remplacer`). C'est la demande de l'auteur : « les créatures invoquées alliées comme ennemis devraient avoir
+	# le même traitement à partir du moment où l'option est activée ».
+	# ⚠️⚠️ JAMAIS POUR UN HÉROS : la troupe ne passe pas par ici (sa fiche EST la partie, voir equipe_joueurs), et
+	# ses PV sont gagnés niveau après niveau.
+	# ⚠️ Une fiche SANS dés de vie écrits n'est pas touchée : elle garde ses PV (voir la règle, et le bestiaire du
+	# d100, qui n'en écrit aucun).
+	instance.tirer_les_pv_de_ses_des_de_vie()
 	return instance
 
 

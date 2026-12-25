@@ -31,8 +31,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_6l0j1"]
 script = ExtResource("1_bkplg")
 nom = "Attack"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d4+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d4+2, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -63,6 +62,7 @@ pv_actuels = 24
 pv_max = 24
 bonus_attaque = 4
 degats = "1d4+2"
+type_effet = 2
 "capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("3_s62a2"), ExtResource("4_layy0"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_hex"), ExtResource("103_ice_knife"), ExtResource("104_inflict_wounds"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_evard_s_black_tentacles")])
 usages_max_capacites = {
 "blight": 1,

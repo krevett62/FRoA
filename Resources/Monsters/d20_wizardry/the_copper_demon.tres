@@ -27,15 +27,14 @@
 
 [sub_resource type="Resource" id="Resource_uoj0v"]
 script = ExtResource("2_yid6c")
-type_degats = 2
+type_degats = 0
 formule = "2d12+8"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_u3qiy"]
 script = ExtResource("1_20cvq")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +6, 2d12+8, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d12+8, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -48,15 +47,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_rtuq2"]
 script = ExtResource("2_yid6c")
-type_degats = 2
+type_degats = 1
 formule = "1d8+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3wgmt"]
 script = ExtResource("1_20cvq")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d8+2, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -112,6 +110,7 @@ pv_max = 101
 bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+8"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_20cvq")]([SubResource("Resource_u3qiy"), SubResource("Resource_3wgmt"), ExtResource("3_swnx8"), ExtResource("4_eds6x"), SubResource("Resource_rjko3"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_cure_wounds"), ExtResource("103_dissonant_whispers"), ExtResource("104_earth_tremor"), ExtResource("105_silence"), ExtResource("106_snilloc_s_snowball_swarm"), ExtResource("107_spike_growth"), ExtResource("108_bestow_curse"), ExtResource("109_blinding_smite"), ExtResource("110_call_lightning"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold")])
 usages_max_capacites = {
 "banishing_smite": 1,

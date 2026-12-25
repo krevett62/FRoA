@@ -18,15 +18,14 @@
 
 [sub_resource type="Resource" id="Resource_0ntlm"]
 script = ExtResource("2_f7s41")
-type_degats = 2
+type_degats = 0
 formule = "1d6+2"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_j5qso"]
 script = ExtResource("1_mjos6")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +4, 1d6+2, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +4, 1d6+2, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -58,6 +57,7 @@ pv_max = 24
 bonus_attaque = 4
 nb_attaques = 2
 degats = "1d6+2"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_mjos6")]([SubResource("Resource_j5qso"), ExtResource("3_4idds"), ExtResource("4_8ypmd"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_dissonant_whispers"), ExtResource("103_earth_tremor"), ExtResource("104_ensnaring_strike"), ExtResource("105_melf_s_acid_arrow")])
 usages_max_capacites = {
 "aganazzar_s_scorcher": 1,

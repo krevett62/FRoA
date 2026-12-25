@@ -34,7 +34,7 @@
 
 [sub_resource type="Resource" id="Resource_1p0ws"]
 script = ExtResource("2_0wmqh")
-type_degats = 2
+type_degats = 8
 formule = "1d36+4"
 categories_dispel = PackedStringArray()
 
@@ -76,8 +76,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_h4551"]
 script = ExtResource("1_qu25m")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +13, 1d36+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)
+description = "Attaque de mêlée (bonus d'attaque +13, 1d36+4, magique).
 (import Wizardry : drain de niveau, réparable au temple seulement)
 (import Wizardry : Drain (Chance), cumulable, levable par les remèdes)"
 categorie = "Compétence"
@@ -92,15 +91,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_ta2p8"]
 script = ExtResource("2_0wmqh")
-type_degats = 2
+type_degats = 8
 formule = "1d12+4"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_y11xo"]
 script = ExtResource("1_qu25m")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +13, 1d12+4, magique)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -157,6 +155,7 @@ pv_max = 98
 bonus_attaque = 13
 nb_attaques = 2
 degats = "1d36+4"
+type_effet = 8
 "capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_aryea"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_bless"), ExtResource("103_burning_hands"), ExtResource("104_catapult"), ExtResource("105_suggestion"), ExtResource("106_web"), ExtResource("107_aganazzar_s_scorcher"), ExtResource("108_meld_into_stone"), ExtResource("109_melf_s_minute_meteors"), ExtResource("110_slow"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom"), ExtResource("115_mass_cure_wounds"), ExtResource("116_transmute_rock"), ExtResource("117_investiture_of_wind"), ExtResource("118_mass_suggestion"), ExtResource("119_otiluke_s_freezing_sphere")])
 usages_max_capacites = {
 "delayed_blast_fireball": 1,

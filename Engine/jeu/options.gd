@@ -31,6 +31,17 @@ const CLE_PV_MAX_NIVEAU_1: String = "pv_max_niveau_1"
 ## COURS, contrairement à `pv_max_niveau_1` qui ne concerne que les personnages à venir. C'est ce qui
 ## distingue les deux réglages, et l'écran d'options le dit au joueur.
 const CLE_PV_MAX_A_LA_MONTEE: String = "pv_max_a_la_montee"
+## ⭐⭐⭐ LES PV DES ENNEMIS (demande de l'auteur, 25 déc. 2026 : « les tirer au lancement de chaque rencontre
+## ... uniquement sur une option activée ou non »). Activé, chaque créature ENNEMIE TIRE ses points de vie de
+## ses dés de vie au début d'une rencontre : cinq gobelins de « 3d8 » n'ont plus tous 13 points de vie.
+## ⚠️⚠️ LE REPLI EST DANS LA RÈGLE, pas ici : une fiche sans dés de vie écrits (tout le bestiaire du d100)
+## garde ses PV — c'est ce qui permet à ce réglage de valoir un jour pour les autres systèmes.
+## ⭐⭐ ELLE VAUT POUR TOUT CE QUI ENTRE EN SCÈNE, alliés invoqués compris (demande de l'auteur, 25 déc. 2026) :
+## les bandes d'une rencontre, un renfort d'IA, un allié invoqué par la troupe, la nouvelle forme d'une
+## métamorphose. ⚠️ JAMAIS un héros (voir `FicheEntite.tirer_les_pv_de_ses_des_de_vie`, le seul lecteur).
+## ⚠️ Sans fichier d'options, on retombe sur `GameConstants.PV_DES_ENNEMIS_TIRES` : c'est la valeur de départ
+## d'une installation neuve, le contrat de ce fichier depuis le premier réglage.
+const CLE_PV_DES_ENNEMIS_TIRES: String = "pv_des_ennemis_tires"
 ## ⭐⭐ LA RECOPIE DES PARCHEMINS N'ÉCHOUE JAMAIS (demande de l'auteur, 9 déc. 2026 : « il faudra une option
 ## dans le menu "la recopie des parchemins n'échoue jamais" »). Le jet de recopie existe (voir
 ## `Parchemins.recopier`) ; ce réglage le neutralise pour qui ne veut pas rater un parchemin.
@@ -133,6 +144,20 @@ static func get_pv_max_a_la_montee() -> bool:
 static func set_pv_max_a_la_montee(valeur: bool) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_PV_MAX_A_LA_MONTEE, valeur)
+	_ecrire(config)
+
+
+## ⭐⭐⭐ LES PV DES ENNEMIS : les points de vie d'une créature ennemie sont TIRÉS de ses dés de vie au début
+## de chaque rencontre, au lieu d'être lus dans sa fiche (voir `FicheEntite.tirer_les_pv_de_ses_des_de_vie`).
+## ⚠️ Sans fichier d'options, on retombe sur la constante, exactement comme les deux réglages de PV qui
+## précèdent — et comme eux, il ne touche aucune sauvegarde : il est lu au moment où une bande se forme.
+static func get_pv_des_ennemis_tires() -> bool:
+	return bool(_lire().get_value(SECTION, CLE_PV_DES_ENNEMIS_TIRES, GameConstants.PV_DES_ENNEMIS_TIRES))
+
+
+static func set_pv_des_ennemis_tires(actif: bool) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_PV_DES_ENNEMIS_TIRES, actif)
 	_ecrire(config)
 
 

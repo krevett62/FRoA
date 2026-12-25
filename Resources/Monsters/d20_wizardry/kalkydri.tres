@@ -21,15 +21,14 @@
 
 [sub_resource type="Resource" id="Resource_5l2fe"]
 script = ExtResource("2_40f1g")
-type_degats = 2
+type_degats = 0
 formule = "2d12+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_2xg7i"]
 script = ExtResource("1_5lfmm")
 nom = "Attack 1"
-description = "Attaque de mêlée (bonus d'attaque +6, 2d12+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 2d12+0, tranchant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -42,15 +41,14 @@ basic_attack = true
 
 [sub_resource type="Resource" id="Resource_ifdk6"]
 script = ExtResource("2_40f1g")
-type_degats = 2
+type_degats = 1
 formule = "1d12+0"
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_qr0n2"]
 script = ExtResource("1_5lfmm")
 nom = "Attack 2"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d12+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d12+0, perforant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -70,8 +68,7 @@ categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_2aop0"]
 script = ExtResource("1_5lfmm")
 nom = "Attack 3"
-description = "Attaque de mêlée (bonus d'attaque +6, 1d6+0, contondant).
-(import Wizardry : le type de dégâts n'est pas dans le fichier)"
+description = "Attaque de mêlée (bonus d'attaque +6, 1d6+0, contondant)."
 categorie = "Compétence"
 cost = 4
 cible = 2
@@ -126,6 +123,7 @@ pv_max = 38
 bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+0"
+type_effet = 0
 "capacites_innées" = Array[ExtResource("1_5lfmm")]([SubResource("Resource_2xg7i"), SubResource("Resource_qr0n2"), SubResource("Resource_2aop0"), ExtResource("3_vu0w5"), ExtResource("4_yn2ef"), SubResource("Resource_1bwgc"), ExtResource("100_green_flame_blade"), ExtResource("101_lightning_lure"), ExtResource("102_catapult"), ExtResource("103_charm_person"), ExtResource("104_chromatic_orb"), ExtResource("105_silence"), ExtResource("106_snilloc_s_snowball_swarm"), ExtResource("107_spike_growth"), ExtResource("108_glyph_of_warding")])
 usages_max_capacites = {
 "aura_of_vitality": 1,
