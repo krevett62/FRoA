@@ -345,6 +345,211 @@ func test_un_mot_hors_menu_ne_disparait_pas_de_l_ecran() -> void:
 
 
 ## ==============================================================================
+## LES DEUX CHAMPS QUE L'ÉDITEUR NE SAVAIT PAS OUVRIR (25 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ C'EST LA DEMANDE DE L'AUTEUR, MOT POUR MOT : « Pour l'éditeur oui le but c'est de le rendre plus attractif et
+## pratique pour l'édition (pour le moment j'utilise encore l'inspecteur plus rapide) ». Or deux FORMES de champs n'étaient
+## pas éditables du tout, et c'est pour elles qu'il retournait à l'inspecteur :
+##   • un TABLEAU COMPACTÉ — `statuts_immunises`, `statuts_soignes`, `categories_dispel` sont des `PackedStringArray`, que
+##     le formulaire ne reconnaissait pas comme une liste : ces champs s'affichaient « — » ;
+##   • un DICTIONNAIRE SIMPLE — le bonus de sauvegarde par type, avec sa phrase « à régler dans l'inspecteur de Godot ».
+## Les deux essais ci-dessous verrouillent les deux, sur une fiche RÉELLE qui porte LES DEUX CHAMPS (`DefinitionRace`), et
+## par les GESTES de l'auteur : cocher, tourner un montant, renommer une clé, ajouter une entrée, la retirer.
+##
+## ⚠️ AUCUN MOT DU CATALOGUE N'EST RECOPIÉ : le menu se lit sur la classe, et rien n'est enregistré — la fiche reste en
+## mémoire, `res://Resources/` n'est pas touché (règle du haut de ce fichier).
+func test_une_liste_compactee_se_coche_et_reste_compactee() -> void:
+	var titre := "Un PackedStringArray à menu se coche dans l'éditeur, et reste compacté"
+	_debut(titre)
+	var race := DefinitionRace.new()
+	var mots := _mots_proposes(race, "statuts_immunises")
+	_verifier(mots.size() >= 2, "⭐⭐ La race propose les identifiants d'états du catalogue (%d)" % mots.size())
+	if mots.size() < 2:
+		_fin(titre)
+		return
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(race)
+	var controle: Variant = formulaire.controles().get("statuts_immunises", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ La liste compactée se monte en cases à cocher (et non en « — »)")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var cases: Array[CheckBox] = []
+	for enfant in (controle as VBoxContainer).get_children():
+		if enfant is CheckBox:
+			cases.append(enfant as CheckBox)
+	_egal(cases.size(), mots.size(), "Une case par état proposé")
+	var premiere := _case_au_texte(cases, mots[0])
+	_verifier(premiere != null, "L'état « %s » a bien sa case" % mots[0])
+	if premiere == null:
+		formulaire.free()
+		_fin(titre)
+		return
+	# ⭐⭐⭐⭐ LE GESTE DE L'AUTEUR, ET LA FORME QU'IL DOIT LAISSER DERRIÈRE : cocher range le mot dans la liste, qui RESTE un
+	# `PackedStringArray` — sinon la fiche changerait de type à l'enregistrement, et le jeu la relirait autrement.
+	premiere.button_pressed = true
+	_egal(typeof(race.statuts_immunises), TYPE_PACKED_STRING_ARRAY, "⭐⭐⭐ Cocher laisse la fiche en PackedStringArray")
+	_egal(race.statuts_immunises.size(), 1, "…et range le mot, une seule fois")
+	if race.statuts_immunises.size() == 1:
+		_egal(str(race.statuts_immunises[0]), mots[0], "…c'est bien le mot de la case cochée")
+	premiere.button_pressed = false
+	_egal(race.statuts_immunises.size(), 0, "Décocher la retire de la fiche")
+	_egal(typeof(race.statuts_immunises), TYPE_PACKED_STRING_ARRAY, "…et la forme compactée tient jusqu'au bout")
+	formulaire.free()
+	_fin(titre)
+
+
+func test_un_bonus_de_sauvegarde_se_regle_en_lignes() -> void:
+	var titre := "Un dictionnaire à menu se règle en lignes, et chaque geste s'écrit dans la fiche"
+	_debut(titre)
+	var race := DefinitionRace.new()
+	var cles := _cles_proposees(race, "bonus_sauvegarde_contre")
+	_verifier(cles.size() >= 4, "⭐⭐ Le dictionnaire propose ses clés en menu (%d)" % cles.size())
+	if cles.size() < 4:
+		_fin(titre)
+		return
+	# ⚠️ LA FICHE DE L'ESSAI PORTE UN BONUS ET UN MALUS : c'est la forme réelle d'un bonus de sauvegarde (« +2 contre le
+	# feu, -1 contre le froid »), et c'est elle qui prouve qu'un montant NÉGATIF se règle ici.
+	race.bonus_sauvegarde_contre = { cles[0]: 2, cles[1]: -1 }
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(race)
+	var controle: Variant = formulaire.controles().get("bonus_sauvegarde_contre", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ Le dictionnaire se monte en lignes (et non en « 2 entrées »)")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var boite := controle as VBoxContainer
+	var menus: Array[OptionButton] = []
+	var montants: Array[SpinBox] = []
+	for ligne in boite.get_children():
+		for champ in ligne.get_children():
+			if champ is OptionButton:
+				menus.append(champ as OptionButton)
+			elif champ is SpinBox:
+				montants.append(champ as SpinBox)
+	_egal(menus.size(), 2, "Une ligne par entrée, avec son menu de clés")
+	_egal(montants.size(), 2, "…et son champ de montant")
+	if menus.size() != 2 or montants.size() != 2:
+		formulaire.free()
+		_fin(titre)
+		return
+	_egal(menus[0].get_item_text(menus[0].selected), cles[0], "La première ligne montre la première clé")
+	_egal(montants[1].value, -1.0, "…et la seconde son montant, signe compris")
+	# ⭐⭐⭐ RÉGLER UN MONTANT — le geste le plus courant, et il n'a pas besoin de rebâtir la liste.
+	montants[1].value = -3
+	_egal(race.bonus_sauvegarde_contre.get(cles[1], null), -3, "⭐⭐⭐ Tourner le montant l'écrit dans la fiche")
+	# ⭐⭐⭐⭐ RENOMMER UNE CLÉ GARDE SA PLACE : le dictionnaire se relit entrée par entrée, dans le même ordre, et l'on
+	# vérifie donc que le mot neuf est À L'INDEX de l'ancien (et non simplement présent).
+	var libre := _premier_mot_libre(cles, [cles[0], cles[1]])
+	var avant: Array = race.bonus_sauvegarde_contre.keys()
+	formulaire.renommer_dans("bonus_sauvegarde_contre", cles[1], libre)
+	_egal(race.bonus_sauvegarde_contre.size(), avant.size(), "⭐⭐⭐ Renommer ne change pas le nombre d'entrées")
+	_egal(
+		str(race.bonus_sauvegarde_contre.keys()[avant.find(cles[1])]), libre,
+		"⭐⭐⭐ …et le mot neuf (« %s ») se retrouve à la place exacte de l'ancien" % libre
+	)
+	_verifier(not race.bonus_sauvegarde_contre.has(cles[1]), "…l'ancienne clé a bien disparu")
+	_egal(race.bonus_sauvegarde_contre.get(libre, null), -3, "…en gardant son montant")
+	# ⭐⭐⭐⭐⭐ AJOUTER UNE ENTRÉE : le premier mot libre du menu, à zéro — et la liste se rebâtit TOUTE SEULE (c'est ce
+	# rebâtissage qui doit survivre à un ajout suivi d'un retrait).
+	var ajouter := _trouver_un_bouton(boite, "＋ Ajouter une entrée")
+	_verifier(ajouter != null, "La liste propose d'ajouter une entrée")
+	if ajouter == null:
+		formulaire.free()
+		_fin(titre)
+		return
+	var attendues: Array = [cles[0], libre]
+	attendues.append(_premier_mot_libre(cles, attendues))
+	ajouter.pressed.emit()
+	_egal(race.bonus_sauvegarde_contre.size(), 3, "Ajouter pose une entrée de plus")
+	_egal(race.bonus_sauvegarde_contre.keys(), attendues, "…sur le premier mot libre du menu, montant à zéro")
+	# ⭐⭐⭐⭐⭐ ET L'ON RETIRE UNE ENTRÉE PAR LE ✕ DE SA LIGNE : c'est le second rebâtissage d'affilée, celui qui parle à la
+	# case du formulaire remise en place (voir `_rebatir_la_liste`).
+	var retirer := _trouver_un_bouton(boite, "✕")
+	_verifier(retirer != null, "Chaque ligne porte son bouton de retrait")
+	if retirer != null:
+		retirer.pressed.emit()
+	_egal(race.bonus_sauvegarde_contre.size(), 2, "Le ✕ retire l'entrée de sa ligne")
+	_verifier(not race.bonus_sauvegarde_contre.has(cles[0]), "…et c'est bien la première qui est partie")
+	formulaire.free()
+	_fin(titre)
+
+
+## ⭐⭐⭐⭐⭐ UNE LISTE LONGUE SE FILTRE (25 déc. 2026) — et le filtre CACHE sans jamais RETIRER.
+##
+## ⚠️⚠️ CE QUI REND CET ESSAI DÉLICAT, ET QUI EST MESURÉ : une `LineEdit` n'émet PAS `text_changed` quand on lui POSE son
+## texte par code (seuls la frappe et `clear()` le font — mesuré le 25 déc. 2026). Un essai qui se contenterait de poser le
+## texte passerait donc sans rien prouver. On vérifie donc DEUX choses, et dans cet ordre : que le champ est BRANCHÉ sur sa
+## liste, puis que la fonction appelée cache les mots qui ne contiennent pas le texte. ⚠️ Et qu'aucune case n'est retirée au
+## passage : un formulaire ne cache jamais ce qu'il enregistre.
+func test_le_filtre_cache_les_mots_sans_en_retirer() -> void:
+	var titre := "Le filtre d'une longue liste cache les mots sans en retirer aucun"
+	_debut(titre)
+	var race := DefinitionRace.new()
+	var mots := _mots_proposes(race, "statuts_immunises")
+	if mots.size() < FormulaireDeRessource.MENU_LONG:
+		print("  (la liste ne fait que %d mots : pas de filtre, rien à éprouver ici)" % mots.size())
+		_fin(titre)
+		return
+	# ⚠️ UN MOT EST COCHÉ AVANT DE FILTRER : c'est ce qui prouve que le filtre ne touche pas aux coches.
+	race.statuts_immunises = PackedStringArray([mots[0]])
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(race)
+	var controle: Variant = formulaire.controles().get("statuts_immunises", null)
+	if not (controle is VBoxContainer):
+		_fin(titre)
+		return
+	var boite := controle as VBoxContainer
+	var cases: Array[CheckBox] = []
+	var filtre: LineEdit = null
+	for enfant in boite.get_children():
+		if enfant is CheckBox:
+			cases.append(enfant as CheckBox)
+		elif enfant is LineEdit:
+			filtre = enfant as LineEdit
+	_verifier(filtre != null, "⭐⭐⭐ Une liste de %d mots reçoit un champ de filtre" % cases.size())
+	if filtre == null or cases.is_empty():
+		formulaire.free()
+		_fin(titre)
+		return
+	_verifier(
+		filtre.text_changed.get_connections().size() > 0,
+		"⭐⭐⭐ Le champ de filtre est BRANCHÉ sur sa liste (voir la mesure en tête d'essai)"
+	)
+	# LE GESTE : les premières lettres d'un mot du catalogue, telles quelles.
+	var debut := mots[0].substr(0, mini(3, mots[0].length()))
+	filtre.text_changed.emit(debut)
+	var visibles := 0
+	var coche_visible := false
+	for case in cases:
+		if case.visible:
+			visibles += 1
+		if case.text == mots[0]:
+			coche_visible = case.visible
+			_verifier(case.button_pressed, "⭐⭐⭐ Le mot coché reste coché pendant le filtre")
+	_verifier(visibles > 0, "…les mots qui contiennent « %s » restent visibles (%d)" % [debut, visibles])
+	_verifier(visibles < cases.size(), "⭐⭐⭐ …et les autres sont CACHÉS (%d sur %d)" % [visibles, cases.size()])
+	_verifier(coche_visible, "…dont le mot coché, puisqu'il contient le texte cherché")
+	_egal(cases.size(), mots.size(), "⚠️ Le filtre ne RETIRE aucune case : le formulaire garde les siennes")
+	_egal(race.statuts_immunises.size(), 1, "…et la fiche n'a pas bougé d'un mot")
+	# ⚠️ ET EFFACER LE FILTRE REMONTRE TOUT : sans cela, une case cachée le resterait jusqu'au prochain rebâtissage.
+	filtre.text_changed.emit("")
+	var revenus := 0
+	for case in cases:
+		if case.visible:
+			revenus += 1
+	_egal(revenus, cases.size(), "Effacer le filtre remontre toutes les cases")
+	formulaire.free()
+	_fin(titre)
+
+
+## ==============================================================================
 ## L'ENREGISTREMENT — et la preuve qu'un fichier du catalogue n'est jamais touché
 ## ==============================================================================
 func test_on_enregistre_une_copie_sans_toucher_a_l_original() -> void:
@@ -545,6 +750,45 @@ func _mots_proposes(fiche: Object, champ: String) -> Array[String]:
 			mots.append(mot)
 		return mots
 	return mots
+
+
+## LES MOTS QU'UN DICTIONNAIRE PROPOSE COMME CLÉS, lus sur la classe : son `hint_string` porte « 4/2:feu,froid;2: » — les
+## clés, PUIS le type des valeurs, séparés par un point-virgule (voir `MenusDeLInspecteur`). ⚠️ Rien n'est recopié du
+## catalogue : un vocabulaire élargi passe ici tout seul.
+func _cles_proposees(fiche: Object, champ: String) -> Array[String]:
+	var mots: Array[String] = []
+	for propriete in fiche.get_property_list():
+		if str(propriete["name"]) != champ:
+			continue
+		var indice := str(propriete["hint_string"])
+		# ⚠️ ON COUPE D'ABORD AU POINT-VIRGULE : ce qui suit décrit les VALEURS, et sans cette coupe le dernier mot de la
+		# liste s'appellerait « froid;2: ».
+		indice = indice.split(";", false)[0]
+		var deux_points := indice.find(":")
+		if deux_points >= 0:
+			indice = indice.substr(deux_points + 1)
+		for mot in indice.split(",", false):
+			mots.append(mot)
+		return mots
+	return mots
+
+
+## LA CASE QUI PORTE UN TEXTE DONNÉ — ou rien. C'est ainsi qu'un essai clique la case qu'il veut sans se poser sur son rang,
+## qui dépend de l'ordre du catalogue.
+func _case_au_texte(cases: Array[CheckBox], texte: String) -> CheckBox:
+	for case in cases:
+		if case.text == texte:
+			return case
+	return null
+
+
+## LE PREMIER MOT DU MENU QUI N'EST PAS DÉJÀ PRIS — le MÊME calcul que l'éditeur fait quand il ajoute une entrée : l'essai
+## sait donc ce qui doit apparaître sans le recopier.
+func _premier_mot_libre(cles: Array[String], pris: Array) -> String:
+	for mot in cles:
+		if not pris.has(mot):
+			return mot
+	return ""
 
 
 ## ⚠️ TOUT CE QU'UN CONTRÔLE MONTRE À L'ÉCRAN, ramassé récursivement : c'est ainsi qu'on attrape un texte fautif sans se

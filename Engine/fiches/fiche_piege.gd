@@ -1,5 +1,14 @@
+@tool
 class_name FichePiege
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE SON ÉTAT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cette fiche est `@tool` pour que
+## l'inspecteur construise son instance et appelle cette fonction — sans quoi `statut_inflige` resterait une case de
+## texte où une faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "statut_inflige":
+		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 ## UN PIÈGE, EN DONNÉE.
 ##
@@ -74,6 +83,10 @@ extends Resource
 ## ⚠️ Il porte la durée, la sauvegarde et la force de son PREMIER effet : c'est ce qui permet à un
 ## piège à dards et à une trappe paralysante de ne pas se conduire pareil sans que le catalogue d'états
 ## ait à connaître ses clientes.
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ POUR ÇA (25 déc. 2026) : cet identifiant est le SEUL endroit qui dise quel
+## état ce piège pose, et le champ le demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir
+## `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : des dards enduits d'un
 ## venin concentré en posent un plus fort, avec le même état du catalogue. 0 = aucun niveau.

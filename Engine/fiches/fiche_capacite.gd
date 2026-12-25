@@ -19,6 +19,17 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
 		"srpg_categorie":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
+		# ⚠️⚠️ ET LES QUATRE CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES (25 déc. 2026) : des
+		# identifiants de `Statuts` (« poison », « sleep »), jamais un type de dégâts. ⚠️ Les deux couples se
+		# ressemblent — c'est justement pourquoi l'un propose les 62 mots des `types` et l'autre les 34 ÉTATS.
+		"statut_inflige":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statut_soigne":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statuts_soignes":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statuts_immunises":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 @export_group("Général")
 ## L'identifiant de la capacité (le slug) : c'est lui que les fiches, les dons, les objets, les patrons et les sauvegardes citent.

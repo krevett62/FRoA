@@ -35,15 +35,39 @@ const PREFIXE_D_UN_TABLEAU_DE_CHAINES: String = "4/2:"
 ## un menu, sans quoi l'auteur se retrouverait devant un champ nu sans savoir pourquoi.
 ##
 ## ⚠️ ELLE DÉCIDE DE LA FORME SELON LE TYPE DE LA PROPRIÉTÉ, et c'est la seule subtilité de tout ce fichier :
-##   • un TABLEAU de chaînes → on garde son type et l'on écrit « 4/2:mot1,mot2 » (des cases à cocher) ;
+##   • un TABLEAU de chaînes (`Array[String]`) ou un `PackedStringArray` → on garde son type et l'on écrit
+##     « 4/2:mot1,mot2 » (des cases à cocher, et c'est le MÊME texte pour les deux : mesuré, l'annotation d'un
+##     `PackedStringArray` écrit « 4/2:… » comme celle d'un tableau) ;
 ##   • une CHAÎNE ou un ENTIER → c'est une énumération ordinaire, donc `hint` = `PROPERTY_HINT_ENUM` (un menu déroulant).
-##     ⚠️ C'est exactement ce qu'une annotation `@export_enum` aurait fait, et l'oublier laisserait un champ de texte nu.
+##     ⚠️ C'est exactement ce qu'une annotation `@export_enum` aurait fait, et l'oublier laisserait un champ de texte nu ;
+##   • un DICTIONNAIRE (25 déc. 2026) → la liste est celle de ses CLÉS, et c'est `PROPERTY_HINT_DICTIONARY_TYPE` qui le
+##     dit : le `hint_string` d'un dictionnaire est « <type des clés>;<type des valeurs> », donc le nôtre devient
+##     « 4/2:mot1,mot2;2: » — les mots en menu, les valeurs restant des entiers.
 static func completer_le_menu(propriete: Dictionary, mots: Array) -> void:
 	if mots.is_empty():
 		return
 	var liste := ",".join(mots)
-	if int(propriete.get("type", TYPE_NIL)) == TYPE_ARRAY:
-		propriete["hint_string"] = PREFIXE_D_UN_TABLEAU_DE_CHAINES + liste
-		return
-	propriete["hint"] = PROPERTY_HINT_ENUM
-	propriete["hint_string"] = liste
+	match int(propriete.get("type", TYPE_NIL)):
+		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY:
+			propriete["hint_string"] = PREFIXE_D_UN_TABLEAU_DE_CHAINES + liste
+		TYPE_DICTIONARY:
+			propriete["hint"] = PROPERTY_HINT_DICTIONARY_TYPE
+			propriete["hint_string"] = PREFIXE_D_UN_TABLEAU_DE_CHAINES + liste + ";" \
+				+ _type_des_valeurs(str(propriete.get("hint_string", "")))
+		_:
+			propriete["hint"] = PROPERTY_HINT_ENUM
+			propriete["hint_string"] = liste
+
+
+## LE TYPE DES VALEURS D'UN DICTIONNAIRE, tel que l'éditeur l'écrit déjà dans « 4:;2: » — on GARDE ce qu'il dit pour ne
+## rien lui imposer : un dictionnaire de nombres resterait un dictionnaire de nombres. « 2: » (des entiers) est le cas
+## courant, celui d'un bonus par type.
+static func _type_des_valeurs(hint_string: String) -> String:
+	var morceaux := hint_string.split(";", false)
+	if morceaux.size() == 2 and not morceaux[1].is_empty():
+		return morceaux[1]
+	return TYPE_DES_VALEURS_PAR_DEFAUT
+
+
+## CE QU'UN DICTIONNAIRE SANS TYPE ÉCRIT CONTIENT : des entiers — le montant d'un bonus, jamais un mot.
+const TYPE_DES_VALEURS_PAR_DEFAUT: String = "2:"

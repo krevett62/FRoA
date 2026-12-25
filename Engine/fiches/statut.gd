@@ -1,5 +1,16 @@
+@tool
 class_name Statut
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE SA CATÉGORIE DE LEVÉE, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cette fiche est `@tool` pour
+## que l'inspecteur construise son instance et appelle cette fonction — sans quoi `categorie` resterait une case de texte,
+## alors que c'est un mot que les levées COMPARENT (`EffetCapacite.categories_dispel`). ⚠️ Le vocabulaire proposé est
+## celui des catégories de levée (`Statuts.get_categories_de_levee`), et il contient donc déjà ce que les autres états
+## portent : c'est ainsi qu'un mot neuf se choisit au lieu de se retaper (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "categorie":
+		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())
 
 ## Un ÉTAT nommé : Poison, Paralysie, Bénédiction, Rage... C'est une DÉFINITION, pas une
 ## instance — ce qu'un personnage a *en ce moment* vit dans `FicheEntite.etats_actifs`.
@@ -140,6 +151,11 @@ extends Resource
 ## réservé, lui, échappe même à l'universelle : c'est ce que veut « un mort ne se dissipe pas ».
 ## ⚠️ À ne pas confondre avec le GENRE de l'effet qui le pose : un état posé par un effet CURSE est
 ## déjà lisible comme `GameConstants.CATEGORIE_CURSE`, sans rien écrire ici.
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DE CETTE CATÉGORIE VIENT DU CATALOGUE (25 déc. 2026) : les mots que le code connaît déjà
+## (« boost », « curse »…) PUIS ceux que les autres états portent — c'est `Statuts.get_categories_de_levee()`, celui-là
+## même que proposent les levées (`EffetCapacite.categories_dispel`). ⚠️ Les DEUX champs lisent la même porte, donc un
+## mot neuf posé ici apparaît tout seul dans le menu d'une levée.
 @export var categorie: String = ""
 ## ⭐⭐ CET ÉTAT SE LÈVE-T-IL ? Faux = il échappe à TOUTE levée, même une levée universelle (demande de
 ## l'auteur, 8 déc. 2026). C'est la marque des contraintes qui ne se soignent pas à la magie : un sort

@@ -4,35 +4,36 @@ extends Node
 ## des types pour les jets de sauvegardes/effets en liste "fixée" pour éviter les erreurs de frappe ? On peut voir la
 ## liste à deux si tu veux ;) »).
 ##
-## CE QU'IL FAUT GARDER, ET RIEN D'AUTRE : la CONSTANTE (`GameConstants.TYPES_D_EFFET`) et les CINQ menus qui la
+## CE QU'IL FAUT GARDER, ET RIEN D'AUTRE : la CONSTANTE (`GameConstants.TYPES_D_EFFET`) et les SIX menus qui la
 ## proposent s'accordent — et la part qui vient du CODE doit rester alignée sur `GameConstants.TypeDegats`,
 ## parce que c'est le moteur qui écrit ces mots-là tout seul : un « +2 contre le feu » ne trouverait plus un sort de feu
 ## si les deux listes se désalignaient.
 ##
-## ⭐⭐⭐⭐⭐ LES CINQ CHAMPS QUI PARLENT CETTE LANGUE (le cinquième arrivé le 25 déc. 2026 — remarque de l'auteur : « on
-## avait aussi ce champ type dans la définition de classe (de paire avec "bonus sauvegarde contre"), mais pas dans la
-## définition de race ») :
-##   • `FicheCapacite.types` — les types d'une capacité, dont héritent ses effets ;
-##   • `EffetCapacite.types` — ceux d'un effet précis ;
-##   • `DefinitionClasse.types_sauvegarde` — contre quoi la CLASSE donne son bonus de sauvegarde ;
-##   • `DefinitionRace.types_sauvegarde` — idem, du côté de l'ESPÈCE (le couple est nouveau) ;
-##   • `FicheItem.types_sauvegarde` — idem, du côté d'une pièce d'ÉQUIPEMENT.
+## ⭐⭐⭐⭐⭐ LES SIX CHAMPS QUI PARLENT CETTE LANGUE, EN DEUX FAMILLES (état au 25 déc. 2026, le jour où le couple
+## « un montant + une liste de types » est devenu UN DICTIONNAIRE { type : montant } — demande de l'auteur : « on peut
+## très bien avoir un bonus sur un type et un malus sur un autre ») :
+##   • LES TROIS « types », qui demandent le vocabulaire TEL QUEL (`Statuts.get_vocabulaire_des_types_d_effet`) :
+##     `FicheCapacite.types` (les types d'une capacité, dont héritent ses effets), `EffetCapacite.types` (CE QUE
+##     l'effet EST) et `EffetCapacite.types_vises` (CE QU'IL VISE — les deux se ressemblent, et ne se confondent pas) ;
+##   • LES TROIS DICTIONNAIRES DE BONUS DE SAUVEGARDE, dont les CLÉS demandent ce vocabulaire PLUS le mot « tout »
+##     (`Statuts.get_vocabulaire_du_bonus_de_sauvegarde`) : `DefinitionClasse`, `DefinitionRace` et `FicheItem`
+##     `.bonus_sauvegarde_contre`.
 ##
 ## ⚠️⚠️ LES IDENTIFIANTS D'ÉTATS DU CATALOGUE NE SONT PAS DANS CETTE CONSTANTE, ET CE N'EST PAS UNE PERTE : ils vivent
 ## dans les DONNÉES (34 aujourd'hui), donc une liste figée serait périmée dès que l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT
-## POURTANT PROPOSÉS, ET C'EST LE SENS DE CET ESSAI : les cinq champs demandent les DEUX moitiés à
-## `Statuts.get_vocabulaire_des_types_d_effet()` dans leur `_validate_property` (voir `MenusDeLInspecteur`), et
-## l'inspecteur de Godot les reçoit parce que CHACUNE de ces cinq fiches est `@tool`.
+## POURTANT PROPOSÉS, ET C'EST LE SENS DE CET ESSAI : les six champs les demandent au catalogue dans leur
+## `_validate_property` (voir `MenusDeLInspecteur`), et l'inspecteur de Godot les reçoit parce que CHACUNE de ces fiches
+## est `@tool`.
 ##
 ## ⚠️⚠️ ON A D'ABORD CRU QUE C'ÉTAIT IMPOSSIBLE, ET C'EST CET ESSAI QUI A TRANCHÉ : sans `@tool`, l'inspecteur ne
-## construit pas d'instance, `_validate_property` n'est jamais appelé, et le menu reste VIDE — les cinq champs
-## recopiaient donc la liste à la main. ⭐ L'auteur a mesuré l'inverse le 25 déc. 2026 (« Le @tool fonctionne! ») : la
-## recopie a disparu partout, et cet essai éprouve depuis le MÉCANISME — la fiche est-elle encore `@tool`, et
-## propose-t-elle bien ce que le catalogue lui donne ?
+## construit pas d'instance, `_validate_property` n'est jamais appelé, et le menu reste VIDE — les champs recopiaient donc
+## la liste à la main. ⭐ L'auteur a mesuré l'inverse le 25 déc. 2026 (« Le @tool fonctionne! ») : la recopie a disparu
+## partout, et cet essai éprouve depuis le MÉCANISME — la fiche est-elle encore `@tool`, et propose-t-elle bien ce que le
+## catalogue lui donne ?
 ##
 ## ⚠️⚠️ QUAND IL PASSE AU ROUGE, C'EST DONC LA FICHE QU'ON RÉPARE, JAMAIS LA DONNÉE : un état ajouté au catalogue
-## apparaît tout seul dans les cinq menus, donc un menu incomplet veut dire qu'un `_validate_property` a été cassé ou
-## qu'un `@tool` a été oublié. Le message de `_reclamer_les_mots_manquants` dit lequel des cinq champs regarder.
+## apparaît tout seul dans les six menus, donc un menu incomplet veut dire qu'un `_validate_property` a été cassé ou
+## qu'un `@tool` a été oublié. Le message de `_reclamer_les_mots_manquants` dit lequel des six champs regarder.
 ##
 ## ⚠️⚠️ ET IL NE JUGE JAMAIS « LE CATALOGUE VIVANT » : d'autres essais du projet FABRIQUENT des états (`fabrique_ronge`,
 ## `fabrique_resiste`…) qui restent dans le catalogue du processus sans qu'aucun `.tres` ne les porte (voir
@@ -82,14 +83,14 @@ func test_la_liste_dit_ce_que_le_moteur_produit() -> void:
 
 
 ## ==============================================================================
-## 2. LES CINQ CHAMPS QUI PORTENT CE VOCABULAIRE — CE QUE LIT L'INSPECTEUR
+## 2. LES SIX CHAMPS QUI PORTENT CE VOCABULAIRE — CE QUE LIT L'INSPECTEUR
 ## ==============================================================================
 
-## ⭐⭐⭐⭐⭐ L'ACCORD À TENIR EST CELUI-LÀ : les cinq champs annoncent le MÊME menu, dans le MÊME ordre, à l'inspecteur de
-## Godot — c'est-à-dire la liste du moteur PUIS celle du catalogue. ⚠️ C'est ce que l'auteur voit dans son menu
-## déroulant, et c'est donc ce que cet essai éprouve, champ par champ.
-func test_les_cinq_menus_proposent_le_meme_vocabulaire() -> void:
-	_debut("Les cinq champs qui parlent cette langue proposent le vocabulaire du catalogue")
+## ⭐⭐⭐⭐⭐ L'ACCORD À TENIR EST CELUI-LÀ : les six champs annoncent le MÊME menu, dans le MÊME ordre, à l'inspecteur de
+## Godot — c'est-à-dire la liste du moteur PUIS celle du catalogue. ⚠️ C'est ce que l'auteur voit dans son menu, et c'est
+## donc ce que cet essai éprouve, champ par champ.
+func test_les_six_menus_proposent_le_meme_vocabulaire() -> void:
+	_debut("Les six champs qui parlent cette langue proposent le vocabulaire du catalogue")
 	var attendu := Statuts.get_vocabulaire_des_types_d_effet()
 	for champ in _champs_a_menu():
 		var fiche: Resource = champ[0]
@@ -101,13 +102,31 @@ func test_les_cinq_menus_proposent_le_meme_vocabulaire() -> void:
 			"⭐⭐⭐ %s propose les mots du moteur PUIS ceux des états du catalogue" % ou
 		)
 		_reclamer_les_mots_manquants(ou, propose, attendu)
+	# ⭐⭐⭐⭐⭐ ET LES TROIS DICTIONNAIRES DE BONUS : ce sont leurs CLÉS qui portent le vocabulaire, PLUS le mot « tout » —
+	# la façon d'écrire « +2 à toutes mes sauvegardes » depuis que le couple « un montant + une liste » n'existe plus.
+	var attendu_des_cles: Array[String] = attendu.duplicate()
+	attendu_des_cles.append(GameConstants.MOT_DE_TOUS_LES_TYPES)
+	_egal(
+		Statuts.get_vocabulaire_du_bonus_de_sauvegarde(), attendu_des_cles,
+		"⭐⭐⭐ Le vocabulaire d'un dictionnaire de bonus, c'est celui des types PUIS « tout »"
+	)
+	for champ in _dictionnaires_a_menu():
+		var fiche: Resource = champ[0]
+		var nom: String = champ[1]
+		var ou := _nom_du_champ(fiche, nom)
+		var propose := _vocabulaire_propose(fiche, nom)
+		_egal(
+			propose, attendu_des_cles,
+			"⭐⭐⭐ Les CLÉS de %s proposent le vocabulaire des types, puis « tout »" % ou
+		)
+		_reclamer_les_mots_manquants(ou, propose, attendu_des_cles)
 	# ⚠️ DEUX VOCABULAIRES VOISINS, JAMAIS CONFONDUS : un effet porte aussi ses familles d'ARMES, et ce sont celles de
 	# `CATEGORIES_D20` — pas la même liste, et pas la même question.
 	_egal(
 		_vocabulaire_propose(EffetCapacite.new(), "categories"), GameConstants.CATEGORIES_D20,
 		"…et ses familles d'armes restent celles de CATEGORIES_D20"
 	)
-	_fin("Les cinq champs qui parlent cette langue proposent le vocabulaire du catalogue")
+	_fin("Les six champs qui parlent cette langue proposent le vocabulaire du catalogue")
 
 
 ## ==============================================================================
@@ -167,9 +186,9 @@ func test_l_editeur_separe_les_deux_moities_et_seulement_elles() -> void:
 	var titre := "L'éditeur pose le titre entre les deux moitiés, et seulement là"
 	_debut(titre)
 
-	# 1. UN CHAMP DE CHAQUE FAMILLE DE NOM (`types`, `types_sauvegarde`) : les cases à cocher, dans l'ordre, et le titre
-	#    posé juste après les mots du moteur.
-	for champ in [[EffetCapacite.new(), "types"], [DefinitionRace.new(), "types_sauvegarde"]]:
+	# 1. UN CHAMP DE CHAQUE FAMILLE DE NOM (`types` ce qu'un effet EST, `types_vises` ce qu'il VISE) : les cases à
+	#    cocher, dans l'ordre, et le titre posé juste après les mots du moteur.
+	for champ in [[EffetCapacite.new(), "types"], [EffetCapacite.new(), "types_vises"]]:
 		var fiche: Resource = champ[0]
 		var nom: String = champ[1]
 		var ou := _nom_du_champ(fiche, nom)
@@ -205,15 +224,23 @@ func test_l_editeur_separe_les_deux_moities_et_seulement_elles() -> void:
 ## LES OUTILS DE CET ESSAI
 ## ==============================================================================
 
-## LES CINQ CHAMPS QUI PORTENT LE VOCABULAIRE, avec la fiche qui les porte. ⭐ C'est la SEULE liste que cet essai tienne :
-## un sixième champ s'ajoute ici, et il est éprouvé comme les autres (menu complet, ordre, titre à l'écran).
+## LES TROIS CHAMPS `types` QUI PORTENT LE VOCABULAIRE, avec la fiche qui les porte. ⭐ C'est la SEULE liste que cet
+## essai tienne : un quatrième champ s'ajoute ici, et il est éprouvé comme les autres (menu complet, ordre, titre à
+## l'écran).
 func _champs_a_menu() -> Array:
 	return [
 		[FicheCapacite.new(), "types"],
 		[EffetCapacite.new(), "types"],
-		[DefinitionClasse.new(), "types_sauvegarde"],
-		[DefinitionRace.new(), "types_sauvegarde"],
-		[FicheItem.new(), "types_sauvegarde"],
+		[EffetCapacite.new(), "types_vises"],
+	]
+
+
+## LES TROIS DICTIONNAIRES DE BONUS DE SAUVEGARDE, dont ce sont les CLÉS qui portent le vocabulaire — plus « tout ».
+func _dictionnaires_a_menu() -> Array:
+	return [
+		[DefinitionClasse.new(), "bonus_sauvegarde_contre"],
+		[DefinitionRace.new(), "bonus_sauvegarde_contre"],
+		[FicheItem.new(), "bonus_sauvegarde_contre"],
 	]
 
 
@@ -229,7 +256,9 @@ func _nom_du_champ(fiche: Resource, champ: String) -> String:
 
 
 ## LES MOTS QU'UN CHAMP À MENU PROPOSE, lus sur la fiche elle-même : son `hint_string` porte « 4/2:tranchant,feu » — le
-## type des éléments, puis les mots. ⚠️ C'est ce que l'auteur voit dans son menu déroulant, donc ce que l'essai éprouve.
+## type des éléments, puis les mots. ⚠️ C'est ce que l'auteur voit dans son menu, donc ce que l'essai éprouve.
+## ⚠️ ET UN DICTIONNAIRE ÉCRIT « 4/2:mot1,mot2;2: » : on coupe AUSSI au point-virgule, sans quoi le dernier mot porterait
+## le type de ses valeurs (« rose;2: »).
 func _vocabulaire_propose(fiche: Object, champ: String) -> Array[String]:
 	var mots: Array[String] = []
 	for propriete in fiche.get_property_list():
@@ -239,6 +268,9 @@ func _vocabulaire_propose(fiche: Object, champ: String) -> Array[String]:
 		var deux_points := indice.find(":")
 		if deux_points >= 0:
 			indice = indice.substr(deux_points + 1)
+		var point_virgule := indice.find(";")
+		if point_virgule >= 0:
+			indice = indice.substr(0, point_virgule)
 		for mot in indice.split(",", false):
 			mots.append(mot)
 		return mots

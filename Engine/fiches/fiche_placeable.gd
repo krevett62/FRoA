@@ -1,5 +1,14 @@
+@tool
 class_name FichePlaceable
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE SON ÉTAT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cette fiche est `@tool` pour que
+## l'inspecteur construise son instance et appelle cette fonction — sans quoi `statut_utilisation` resterait une case de
+## texte où une faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "statut_utilisation":
+		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 ## UN PLACEABLE : tout ce qui peut SE TROUVER sur une case du donjon — un coffre, un autel, une
 ## statue, un levier, une dalle, une porte. C'est la version RESSOURCE des « objets divers » que les
@@ -122,6 +131,9 @@ extends Resource
 @export var cible_utilisation: GameConstants.Target = GameConstants.Target.ALL
 ## L'état que l'usage inflige (un identifiant du catalogue `Statuts` : « benediction », « poison »…).
 ## Vide = aucun. Il porte la durée et la force de son PREMIER effet, comme l'état d'un piège.
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ (25 déc. 2026) : l'état se CHOISIT dans la liste du catalogue, que cette
+## fiche demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_utilisation: String = ""
 ## ⭐ CES QUATRE CHAMPS SONT CEUX DU PIÈGE, pour la même raison : une SOURCE qui ne dit rien laisse
 ## l'effet décider, et `0` / `AUCUNE` / `NONE` veut dire « je ne dis rien ». Un autel qui bénit

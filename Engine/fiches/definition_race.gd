@@ -15,10 +15,14 @@ extends Resource
 ## (`GameConstants.CATEGORIES_D20`). Voir `MenusDeLInspecteur`.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
-		"types_sauvegarde":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"bonus_sauvegarde_contre":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_du_bonus_de_sauvegarde())
 		"armes_maitrisees":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
+		# ⚠️⚠️ L'IMMUNITÉ D'UNE ESPÈCE PARLE LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES (25 déc. 2026) : « sleep »
+		# pour un elfe, « poison » pour un mort-vivant — des identifiants de `Statuts`, jamais un type de dégâts.
+		"statuts_immunises":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 ## Définition d'une race, côté MOTEUR : modificateurs de caractéristiques, résistances de base,
 ## talents raciaux (par identifiant, le data les résoudra), immunités, et — si elle le veut — les
@@ -116,19 +120,19 @@ func _validate_property(propriete: Dictionary) -> void:
 ## au moment du jet (`FicheEntite.get_bonus_de_sauvegarde_contre`), avec la même comparaison de types. Un elfe guerrier
 ## dont la classe protège aussi des charmes reçoit donc les DEUX — comme un anneau s'ajoute à une classe.
 ##
-## ⚠️ « 0 » VEUT DIRE « LA RACE NE DIT RIEN », comme partout dans ce projet : une race qui n'écrit pas ce champ ne
-## change rien du tout, et aucune des races d'aujourd'hui ne le déclare.
-@export var bonus_sauvegarde_contre: int = 0
-## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — les mêmes mots que les effets, la classe et les
-## objets : identifiants d'ÉTATS du catalogue (« sleep », « poison »), types de dégâts (« feu », « froid ») et mots
-## libres (« spell », « psychique »…). ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout »
-## (voir `ReglesD20.les_types_se_recoupent`).
+## ⚠️ UN DICTIONNAIRE VIDE VEUT DIRE « LA RACE NE DIT RIEN » (l'ancien montant à 0), comme partout dans ce projet :
+## une race qui n'écrit pas ce champ ne change rien du tout, et aucune des races d'aujourd'hui ne le déclare.
 ##
-## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les 29 mots du moteur (`GameConstants.TYPES_D_EFFET`),
-## puis les identifiants d'ÉTATS écrits — `Statuts.get_vocabulaire_des_types_d_effet()` dit lequel, et cette définition
-## le lui demande dans son `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Plus aucune recopie : un ÉTAT NOUVEAU
-## apparaît dans les cinq menus tout seul, et c'est le même vocabulaire que la CLASSE (`DefinitionClasse`) et les OBJETS.
-@export var types_sauvegarde: Array[String] = []
+## FORME : `{ String: int }` — la clé est le type VISÉ, la valeur son MONTANT, SIGNE COMPRIS (« on peut très bien avoir
+## un bonus sur un type et un malus sur un autre »). Les clés sont les mêmes mots que ceux des effets, de la classe et
+## des objets : identifiants d'ÉTATS du catalogue (« sleep », « poison »), types de dégâts (« feu », « froid ») et mots
+## libres (« spell », « psychique »…), plus la clé `tout` (`GameConstants.MOT_DE_TOUS_LES_TYPES`) qui veut dire « contre
+## TOUTES les sauvegardes ». Comparés en MINUSCULES, sans espaces autour, par `ReglesD20.le_bonus_contre_types`.
+##
+## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les clés que l'éditeur propose sont celles de
+## `Statuts.get_vocabulaire_du_bonus_de_sauvegarde()`, que cette définition demande dans son `_validate_property` (voir
+## `MenusDeLInspecteur`). ⚠️ Plus aucune recopie : un ÉTAT NOUVEAU apparaît dans les menus tout seul.
+@export var bonus_sauvegarde_contre: Dictionary[String, int] = {}
 ## Identifiants des capacités raciales (« Resources/Powers/<système>/<id>.tres »), résolus à la
 ## création par FicheEntite.appliquer_race() : c'est par elles qu'une espèce porte un don, une
 ## résistance ou une immunité — un elfe qui ne dort pas, un nain qui résiste au poison.
@@ -270,9 +274,9 @@ func get_resume() -> String:
 		morceaux.append("insensible à " + ", ".join(immunos))
 	# ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONDITIONNEL (25 déc. 2026 — demande de l'auteur : « oui c'est toujours intéressant
 	# de l'avoir dans le résumé ») : « sauvegarde +2 contre Peur ». ⚠️ La phrase est écrite par le CATALOGUE
-	# (`Statuts.formater_le_bonus_contre`) parce que c'est lui qui sait nommer un type, et une race qui n'écrit rien
-	# n'ajoute AUCUNE ligne (le formateur rend une chaîne vide).
-	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre, types_sauvegarde)
+	# (`Statuts.formater_le_bonus_contre`) parce que c'est lui qui sait nommer un type, et une race dont le dictionnaire
+	# est VIDE n'ajoute AUCUNE ligne (le formateur rend une chaîne vide).
+	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre)
 	if not bonus_conditionnel.is_empty():
 		morceaux.append("sauvegarde " + bonus_conditionnel)
 	# ⭐ ET LES FAMILLES D'ARMES QU'ELLE ENSEIGNE (25 déc. 2026) : elles s'ajoutent à celles de la classe, donc elles

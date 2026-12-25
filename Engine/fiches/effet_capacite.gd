@@ -25,6 +25,11 @@ extends Resource
 ## ⚠️ `type_statuts` n'est PAS un `GameConstants.States` : c'est le MÊME vocabulaire que `statut_inflige` et
 ## que `statuts_immunises` (les identifiants de `Statuts`), pour qu'une immunité et une pose parlent enfin la
 ## même langue.
+##
+## ⭐⭐⭐⭐⭐ ET L'INSPECTEUR EN FAIT UN MENU DES ÉTATS ÉCRITS (25 déc. 2026) : la fiche demande le catalogue dans son
+## `_validate_property` (voir `MenusDeLInspecteur`), donc « poison », « sleep », « fear »… se CHOISISSENT au lieu de
+## s'écrire — c'est ce qu'un identifiant d'état demande. ⚠️ C'est le vocabulaire des ÉTATS SEULS
+## (`Statuts.get_ids_des_fichiers`), et non celui des `types` : ici on ne nomme pas un type de dégâts.
 @export var type_statuts: String = ""
 ## ⚠️ `type_capacite` est une RÉFÉRENCE de ressource : comparer deux capacités se fait donc par IDENTITÉ, et à
 ## défaut par IDENTIFIANT (`FicheCapacite.id`), parce qu'un objet ou un pouvoir copié est un AUTRE objet en
@@ -64,6 +69,10 @@ extends Resource
 ## aucune valeur n'est alors calculée (donc aucun dé tiré pour rien), et l'état suit son CATALOGUE —
 ## sa durée, sa force et ses dégâts par tour. Pour dire « Brûlure 2d4 », il faut en plus la formule et
 ## `declencher_chaque_tour` : c'est _effet_par_tour qui lit l'un et l'autre (voir FicheEntite).
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ POUR ÇA (25 déc. 2026) : cet identifiant est le SEUL endroit qui dise
+## QUEL état l'effet pose — une faute de frappe ne casse rien, elle fait qu'aucun état n'est posé, en silence. Le champ
+## le demande donc à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
@@ -180,6 +189,11 @@ extends Resource
 ## levée de malédictions seule (c'est ce que fait le temple), `["boost", "curse"]` pour la levée des
 ## renforts ET des malédictions d'un coup, ou un mot de son cru posé sur un état
 ## (`Statut.categorie = "maladie"`).
+##
+## ⭐⭐⭐⭐⭐ ET CE MENU-LÀ NE VIENT PAS DU CATALOGUE DES ÉTATS MAIS DE LEUR VOCABULAIRE DE LEVÉE (25 déc. 2026) : les
+## catégories que le code connaît déjà (« boost », « curse »…) PUIS celles que l'auteur a posées sur ses états
+## (`Statut.categorie`). C'est `Statuts.get_categories_de_levee()` qui les réunit, et la fiche le lui demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Un état NEUF avec une catégorie neuve apparaît donc ici tout seul.
 @export var categories_dispel: PackedStringArray = PackedStringArray()
 ## ⭐⭐⭐ CET EFFET SE LÈVE-T-IL ? (demande de l'auteur, 8 déc. 2026 : « il faudrait un bool dispellable
 ## car la fatigue crée un effet CURSE qui pourrait être dissipé avec un sort ».)
@@ -240,6 +254,28 @@ extends Resource
 ## — pas plus que le vocabulaire lui-même. C'est `Tests/test_types_d_effet.gd` qui veille à ce qu'un mot ne figure pas
 ## deux fois (deux entrées identiques dans un menu se contrediraient à l'écran).
 @export var types: Array[String] = []
+
+## ⭐⭐⭐⭐⭐ CE QUE CET EFFET **VISE**, ET NON CE QU'IL EST (25 déc. 2026 — question de l'auteur : « il est listé dans jet
+## de sauvegarde, mais du coup il représente son type ou le type visé quand on utilise boost->jet de sauvegarde contre
+## type??? Il faut bien séparer ce sont les mêmes listes utilisées mais pas pour la même chose! »).
+##
+## ⚠️⚠️ DEUX CHAMPS, DEUX QUESTIONS, LE MÊME VOCABULAIRE : `types` (juste au-dessus) dit CE QUE L'EFFET EST — ce qu'il
+## lance, ce qu'il pose, ce qu'un bonus peut contrer — c'est ce que lit `ReglesCombat.types_de_l_effet`, qui y ajoute le
+## type de dégâts, l'état posé, sa famille et « spell ». CE champ-ci dit CONTRE QUOI il protège ou sévit, et il n'est lu
+## QUE par un effet qui vise `EffectTarget.SAUVEGARDES_CONTRE_TYPES` : « +2 contre le feu » s'écrit donc ICI, et nulle
+## part ailleurs (`ReglesD20.bonus_de_sauvegarde_contre`).
+##
+## ⭐⭐⭐⭐⭐ ILS SE COMPLÈTENT SANS JAMAIS SE MÉLANGER, ET C'EST TOUT L'INTÉRÊT DE LA SÉPARATION : l'effet qui INFLIGE du
+## feu nomme son type dans `types` ; celui qui DONNE +2 contre le feu nomme « feu » ici. Un effet qui ferait les deux
+## remplit les deux champs, et chacun ne parle qu'à sa porte — sans quoi un « +2 contre le feu » se ferait passer pour un
+## effet de feu dans le relevé des types de l'effet subi.
+##
+## ⚠️ ET C'EST LA MÊME QUESTION QUE POUR UNE CLASSE, UNE RACE OU UN OBJET, avec une nuance : leur bonus est un
+## DICTIONNAIRE ({ type : montant }, parce qu'ils peuvent donner +2 sur l'un et -1 sur l'autre), tandis qu'un EFFET n'a
+## qu'UN montant — sa `formule`, signe compris — donc une liste de types lui suffit. C'est la convention de l'auteur :
+## un effet par catégorie visée dans une même capacité.
+@export var types_vises: Array[String] = []
+
 ## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CET EFFET CONCERNE (25 déc. 2026 — demande de l'auteur : « Tu peux du coup
 ## ajouter les effets spécifiques pour la maitrise des catégories d'armes et les bonus liés également stp ;) »).
 ##
@@ -609,5 +645,17 @@ func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		"types":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"types_vises":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
 		"categories":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
+		# ⚠️⚠️ LES TROIS CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES : un identifiant de
+		# `Statuts` (« poison », « sleep »), jamais un type de dégâts. Le menu ne propose donc que `get_ids_des_fichiers`,
+		# alors que celui des types porte les DEUX moitiés — c'est la séparation que l'auteur a demandée.
+		"type_statuts":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statut_inflige":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⚠️ ET CELUI DES LEVÉES N'EST NI L'UN NI L'AUTRE : les catégories du code PUIS celles des états écrits.
+		"categories_dispel":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())

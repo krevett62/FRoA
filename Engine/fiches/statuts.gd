@@ -433,13 +433,15 @@ static func get_ids_des_fichiers() -> PackedStringArray:
 ##
 ## ⭐⭐⭐⭐⭐ ET C'EST MESURÉ, DANS LES DEUX SENS, LE 25 DÉC. 2026 : sans `@tool`, la tentative donnait bien les soixante-deux
 ## mots HORS ÉDITEUR, mais l'inspecteur ne les voyait jamais (le moteur ne construit pas d'instance d'un script sans
-## `@tool`) — les cinq champs recopiaient donc la liste à la main. ⭐ L'essai fait ensuite sur `EffetCapacite` a tranché
-## l'inverse (l'auteur : « Le @tool fonctionne! ») : les CINQ champs demandent maintenant ce vocabulaire, et plus rien
-## n'est recopié nulle part. ⚠️ `Tests/test_types_d_effet.gd` éprouve depuis le MÉCANISME — chaque fiche est-elle
-## encore `@tool` et branchée sur cette fonction ?
+## `@tool`) — les champs recopiaient donc la liste à la main. ⭐ L'essai fait ensuite sur `EffetCapacite` a tranché
+## l'inverse (l'auteur : « Le @tool fonctionne! ») : les SIX champs qui portent ce vocabulaire (les trois `types` —
+## `FicheCapacite`, `EffetCapacite.types`, `EffetCapacite.types_vises` — et les trois dictionnaires de bonus d'une classe,
+## d'une race et d'un objet) demandent maintenant ce que rend cette fonction, et plus rien n'est recopié nulle part.
+## ⚠️ `Tests/test_types_d_effet.gd` éprouve depuis le MÉCANISME — chaque fiche est-elle encore `@tool` et branchée sur
+## cette fonction ?
 ##
 ## ⚠️ L'ORDRE : les mots du moteur d'abord (dans l'ordre de la constante), puis les identifiants du catalogue dans SON
-## ordre — c'est celui des cinq menus, et l'éditeur de données s'en sert pour poser son titre séparateur. ⚠️ Et SANS
+## ordre — c'est celui des six menus, et l'éditeur de données s'en sert pour poser son titre séparateur. ⚠️ Et SANS
 ## DOUBLON : « poison » est un type de dégâts ET un état, il ne compte qu'une fois.
 static func get_vocabulaire_des_types_d_effet() -> Array[String]:
 	var mots: Array[String] = []
@@ -463,21 +465,60 @@ static func get_noms_des_types(types: Array[String]) -> String:
 	return ", ".join(noms)
 
 
-## ⭐⭐⭐ LA PHRASE D'UN BONUS DE SAUVEGARDE CONDITIONNEL (25 déc. 2026) : « +2 contre Peur, spell », ou « +3 contre
-## tout » quand sa liste de types est vide — c'est la MÊME règle qu'au moment du jet (`ReglesD20.les_types_se_recoupent`
-## : une liste vide vaut « contre tout »). Vide quand le montant est nul : c'est ainsi qu'une classe ou une race qui ne
-## dit rien n'ajoute AUCUNE ligne à son résumé.
+## ⭐⭐⭐ LA PHRASE D'UN BONUS DE SAUVEGARDE CONDITIONNEL (25 déc. 2026) : « +2 contre Peur », ou « +2 contre poison ·
+## -1 contre feu » quand il vise PLUSIEURS types — c'est le même vocabulaire qu'au moment du jet, chaque montant portant
+## son propre SIGNE (un nombre négatif est un malus, et c'est ce qui permet d'avoir un bonus sur un type et un malus sur
+## un autre). Vide quand le dictionnaire est vide : c'est ainsi qu'une classe ou une race qui ne dit rien n'ajoute AUCUNE
+## ligne à son résumé.
 ##
-## ⚠️ ELLE EST ICI, ET PAS DANS LES DEUX FICHES, PARCE QUE C'EST LE VOCABULAIRE DES TYPES QUI EST EN JEU : la CLASSE et
-## la RACE portent le même couple de champs (`bonus_sauvegarde_contre` + `types_sauvegarde`) et doivent donc écrire la
-## MÊME phrase — un seul endroit à corriger si l'auteur veut la lire autrement.
-static func formater_le_bonus_contre(montant: int, types: Array[String]) -> String:
-	if montant == 0:
-		return ""
-	var contre := get_noms_des_types(types)
-	if contre.is_empty():
-		contre = "tout"
-	return "%s contre %s" % [GameConstants.formater_modificateur(montant), contre]
+## ⚠️ ELLE EST ICI, ET PAS DANS LES TROIS FICHES, PARCE QUE C'EST LE VOCABULAIRE DES TYPES QUI EST EN JEU : la CLASSE, la
+## RACE et l'OBJET portent le MÊME champ (`bonus_sauvegarde_contre`, un dictionnaire { type : montant }) et doivent donc
+## écrire la MÊME phrase — un seul endroit à corriger si l'auteur veut la lire autrement.
+static func formater_le_bonus_contre(bonus: Dictionary) -> String:
+	var morceaux := PackedStringArray()
+	for cle in bonus.keys():
+		var montant := int(bonus[cle])
+		if montant == 0:
+			continue
+		morceaux.append(
+			"%s contre %s" % [GameConstants.formater_modificateur(montant), get_nom(str(cle))]
+		)
+	return " · ".join(morceaux)
+
+
+## ⭐⭐⭐⭐ LES MOTS QU'UN BONUS DE SAUVEGARDE PEUT VISER, ET CE SONT LES CLÉS DE SON DICTIONNAIRE : tout le vocabulaire
+## des types (les mots du moteur PUIS les états écrits), ET LE MOT QUI VEUT DIRE « TOUS LES TYPES ».
+##
+## ⚠️ IL EXISTE PARCE QUE L'ANCIENNE FORME — un montant seul et une liste de types — SAVAIT DIRE « +2 contre tout » (une
+## liste VIDE), et qu'un dictionnaire ne le sait plus : c'est donc une CLÉ, `{ "tout": 2 }`, et elle doit se proposer
+## comme les autres, sans quoi l'auteur devrait la taper de mémoire.
+static func get_vocabulaire_du_bonus_de_sauvegarde() -> Array[String]:
+	var mots := get_vocabulaire_des_types_d_effet()
+	mots.append(GameConstants.MOT_DE_TOUS_LES_TYPES)
+	return mots
+
+
+## ⭐⭐⭐⭐ LE VOCABULAIRE DES LEVÉES D'ÉTATS : les catégories que le CODE connaît déjà (`GameConstants.CATEGORIE_BOOST`,
+## `CATEGORIE_CURSE`…) PUIS celles que l'auteur a posées sur ses états (`Statut.categorie` — « maladie », « type_a »…),
+## dans l'ordre du catalogue.
+##
+## C'est ce que proposent les DEUX champs qui parlent cette langue : `EffetCapacite.categories_dispel` (ce qu'une levée
+## sait viser) et `Statut.categorie` (ce qu'un état EST). ⚠️ Un mot nouveau s'écrit donc sur les ÉTATS d'abord, et il
+## apparaît ensuite dans les deux menus — c'est `Tests/test_menus_des_etats.gd` qui le dit si l'un des deux dérive.
+static func get_categories_de_levee() -> Array[String]:
+	var mots: Array[String] = []
+	for mot in GameConstants.get_categories_connues():
+		mots.append(str(mot))
+	# ⚠️ LES ÉTATS ÉCRITS, PAS TOUT LE CATALOGUE DU MOMENT : un état fabriqué par un essai n'a rien à faire dans un menu
+	# (voir `get_ids_des_fichiers`) — la règle est la même que pour le vocabulaire des types.
+	for id in get_ids_des_fichiers():
+		var statut: Statut = get_statut(str(id))
+		if statut == null:
+			continue
+		var categorie: String = statut.categorie.strip_edges()
+		if not categorie.is_empty() and not mots.has(categorie):
+			mots.append(categorie)
+	return mots
 
 
 ## Ceux qui empêchent d'agir (Paralysie, Sommeil, Étourdissement, Pétrifié).

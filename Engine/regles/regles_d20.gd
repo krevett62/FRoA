@@ -389,10 +389,15 @@ func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficu
 ## ⭐⭐⭐ LE BONUS CONDITIONNEL D'UNE SAUVEGARDE (18 déc. 2026 — demande de l'auteur : « un système de bonus
 ## spécifique aux jets de sauvegarde, quels qu'ils soient, contre certains types »).
 ##
-## LA RÈGLE : on additionne, sur la CIBLE, les effets qui visent `SAUVEGARDES_CONTRE_TYPES` et dont la liste de
-## types recoupe celle de l'effet SUBI (voir `ReglesCombat.types_de_l_effet`). Leur formule EST leur valeur —
+## LA RÈGLE : on additionne, sur la CIBLE, les effets qui visent `SAUVEGARDES_CONTRE_TYPES` et dont la liste de types
+## VISÉS recoupe celle de l'effet SUBI (voir `ReglesCombat.types_de_l_effet`). Leur formule EST leur valeur —
 ## « 2 » pour +2, « -2 » pour un malus : c'est la convention du projet, un effet n'écrit jamais son signe
 ## autrement.
+##
+## ⚠️⚠️ CE SONT LES `types_vises` DE L'EFFET QUI PARLENT, JAMAIS SES `types` (25 déc. 2026 — l'auteur : « il faut bien
+## séparer ce sont les mêmes listes utilisées mais pas pour la même chose! ») : `types` dit ce que l'effet EST, et c'est
+## l'autre champ qui dit CONTRE QUOI il protège. Un effet de feu qui ne vise rien ne donne donc aucun bonus, même s'il
+## porte le mot « feu » — c'est exactement le piège que la séparation ferme.
 ##
 ## ⚠️⚠️ UNE LISTE VIDE VAUT « TOUS LES TYPES » : c'est l'ancien `ALL_SAVES` écrit avec la cible conditionnelle,
 ## et il n'y a donc qu'une seule façon d'écrire un bonus à toutes les sauvegardes.
@@ -418,7 +423,7 @@ func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
 		var porte: EffetCapacite = entree.get("effet")
 		if porte == null or porte.cible_stat != GameConstants.EffectTarget.SAUVEGARDES_CONTRE_TYPES:
 			continue
-		var communs := _types_communs(porte.types, subis)
+		var communs := _types_communs(porte.types_vises, subis)
 		if communs.is_empty():
 			continue
 		total += DiceUtils.get_value(porte.formule)
@@ -437,6 +442,29 @@ func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
 	resultat["valeur"] = total
 	resultat["types"] = declencheurs
 	return resultat
+
+
+## ⭐⭐⭐⭐ LE BONUS D'UN DICTIONNAIRE « type : montant », POUR CES TYPES SUBIS (25 déc. 2026 — c'est la forme qu'ont
+## prise `DefinitionClasse.bonus_sauvegarde_contre`, celle de la RACE et celle d'un OBJET).
+##
+## ⚠️⚠️ C'EST LA MÊME COMPARAISON QUE `les_types_se_recoupent`, ET ELLE EST APPLIQUÉE CLÉ PAR CLÉ : chaque type du
+## dictionnaire porte SON montant, ce qui permet un bonus sur l'un et un malus sur l'autre — c'est la raison du
+## changement de forme.
+##
+## ⚠️ LA CLÉ `tout` (`GameConstants.MOT_DE_TOUS_LES_TYPES`) VAUT « tous les types » : c'est l'héritière de l'ancienne
+## liste VIDE, et elle est traitée en passant une liste vide à la comparaison — la règle du vide reste donc écrite UNE
+## fois, juste en dessous.
+##
+## ⚠️ AUCUN DÉ : ce sont des entiers de fiche (voir `FicheEntite.get_bonus_de_sauvegarde_contre`).
+static func le_bonus_contre_types(bonus: Dictionary, types_subis: Array[String]) -> int:
+	var total := 0
+	for cle in bonus.keys():
+		var liste: Array[String] = []
+		if str(cle) != GameConstants.MOT_DE_TOUS_LES_TYPES:
+			liste.append(str(cle))
+		if les_types_se_recoupent(liste, types_subis):
+			total += int(bonus[cle])
+	return total
 
 
 ## ⭐⭐⭐ CE BONUS-LÀ PORTE-T-IL SUR CES TYPES ? (21 déc. 2026) — la règle de comparaison des types, exposée

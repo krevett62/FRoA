@@ -10,8 +10,18 @@ extends Resource
 ## le `@export_enum` de `palette` ; ils vivent maintenant dans `GameConstants.NOMS_DES_PALETTES`, à côté des couleurs, et
 ## `Tests/test_palettes.gd` vérifie que le menu proposé est bien cette liste-là (voir `MenusDeLInspecteur`).
 func _validate_property(propriete: Dictionary) -> void:
-	if str(propriete.get("name", "")) == "palette":
-		MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.NOMS_DES_PALETTES)
+	match str(propriete.get("name", "")):
+		"palette":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.NOMS_DES_PALETTES)
+		# ⚠️⚠️ LES TROIS CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES (25 déc. 2026) : des
+		# identifiants de `Statuts` (« poison », « sleep »), jamais un type de dégâts. ⭐ La fiche D'UNE CRÉATURE est
+		# celle qu'on règle le plus souvent dans l'inspecteur : immunités, états du début, et l'état qu'elle inflige.
+		"statuts_immunises":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statuts_au_depart":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statut_inflige":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 @export_group("Identité")
 ## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
@@ -765,35 +775,33 @@ func get_resistance_au_critique() -> int:
 	return clampi(total, 0, 100)
 
 
-## ⭐⭐⭐ LE BONUS DE SAUVEGARDE QUE CETTE FICHE TIRE DE SES OBJETS ET DE SA CLASSE, CONTRE CES TYPES-LÀ
-## (21 déc. 2026 — demande de l'auteur : « un champ dans les classes/objets et effets »). C'est le pendant
-## « fiche » du bonus conditionnel des effets : la règle du jet additionne les deux (voir
+## ⭐⭐⭐ LE BONUS DE SAUVEGARDE QUE CETTE FICHE TIRE DE SES OBJETS, DE SA CLASSE ET DE SA RACE, CONTRE CES TYPES-LÀ
+## (21 déc. 2026 — demande de l'auteur : « un champ dans les classes/objets et effets » ; forme en DICTIONNAIRE le
+## 25 déc. 2026). C'est le pendant « fiche » du bonus conditionnel des effets : la règle du jet additionne les deux (voir
 ## `ReglesD20.bonus_de_sauvegarde_contre`).
 ##
-## ⚠️ LA LISTE DES TYPES SE LIT EN MINUSCULES, SANS ESPACES AUTOUR, ET UNE LISTE VIDE VAUT « CONTRE TOUT » —
-## c'est la même règle que pour les effets (`ReglesD20.les_types_se_recoupent`).
+## ⚠️⚠️ LES TROIS PARLENT LA MÊME LANGUE, ET C'EST `ReglesD20.le_bonus_contre_types` QUI LA JUGE : chaque clé d'un
+## dictionnaire porte SON montant, et elle est comparée aux types subis en minuscules, sans espaces autour. Chacun peut
+## donc donner +2 sur un type et -1 sur un autre.
 ##
 ## ⚠️ UNE SEULE CLASSE PAR PERSONNAGE aujourd'hui (`get_definition_classe`) et une seule race (`get_definition_race`),
 ## donc rien à empiler de ce côté-là ; et un objet rangé au sac ne compte pas, seul l'équipement parle.
 func get_bonus_de_sauvegarde_contre(types: Array[String]) -> int:
 	var total := 0
 	for objet: FicheItem in equipement.values():
-		if objet == null or objet.bonus_sauvegarde_contre == 0:
+		if objet == null:
 			continue
-		if ReglesD20.les_types_se_recoupent(objet.types_sauvegarde, types):
-			total += objet.bonus_sauvegarde_contre
+		total += ReglesD20.le_bonus_contre_types(objet.bonus_sauvegarde_contre, types)
+	# ⭐⭐⭐⭐⭐ ET LA CLASSE PARLE COMME LES OBJETS, PUIS LA RACE PARLE COMME LA CLASSE (25 déc. 2026 — le couple
+	# « bonus sauvegarde contre » + ses types manquait à la définition de race) : les TROIS dictionnaires s'ADDITIONNENT,
+	# donc un elfe dont la classe protège aussi des charmes reçoit les deux — comme un anneau s'ajoute à une classe.
+	# ⚠️ Aucun dé : ce sont des entiers de fiche, et un dictionnaire vide rend 0 sans rien dire.
 	var def_classe := get_definition_classe()
-	if def_classe != null and def_classe.bonus_sauvegarde_contre != 0 \
-			and ReglesD20.les_types_se_recoupent(def_classe.types_sauvegarde, types):
-		total += def_classe.bonus_sauvegarde_contre
-	# ⭐⭐⭐⭐⭐ ET LA RACE PARLE COMME LA CLASSE (25 déc. 2026 — demande de l'auteur : le couple « bonus sauvegarde contre »
-	# + ses types manquait à la définition de race). Le trait d'une espèce se compte donc ici, avec la même comparaison
-	# de types, et il S'ADDITIONNE aux deux autres : un elfe dont la classe protège aussi des charmes reçoit les deux.
-	# ⚠️ Aucun dé non plus, et « 0 » veut dire « la race ne dit rien » — aucune race du catalogue ne change d'un point.
+	if def_classe != null:
+		total += ReglesD20.le_bonus_contre_types(def_classe.bonus_sauvegarde_contre, types)
 	var def_race := get_definition_race()
-	if def_race != null and def_race.bonus_sauvegarde_contre != 0 \
-			and ReglesD20.les_types_se_recoupent(def_race.types_sauvegarde, types):
-		total += def_race.bonus_sauvegarde_contre
+	if def_race != null:
+		total += ReglesD20.le_bonus_contre_types(def_race.bonus_sauvegarde_contre, types)
 	return total
 
 

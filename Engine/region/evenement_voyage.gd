@@ -1,5 +1,14 @@
+@tool
 class_name EvenementVoyage
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE SON ÉTAT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cet événement est `@tool` pour que
+## l'inspecteur construise son instance et appelle cette fonction — sans quoi `statut_inflige` resterait une case de
+## texte où une faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "statut_inflige":
+		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 ## Ce qui peut arriver sur la route : une rencontre heureuse, une mauvaise surprise, un
 ## combat, un objet trouvé. C'est une **donnée pure** — le moteur des voyages (Voyage)
@@ -32,6 +41,10 @@ extends Resource
 ## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent,
 ## une chute fait saigner. Même vocabulaire que FicheItem.statut_inflige et
 ## FicheCapacite.statut_inflige.
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ (25 déc. 2026) : l'état que cet événement pose se CHOISIT dans la liste du
+## catalogue, que cette fiche demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir
+## `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : une nuée de guêpes plus
 ## nombreuse empoisonne plus fort, avec le même état du catalogue. 0 = aucun niveau.

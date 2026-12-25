@@ -13,9 +13,14 @@ extends VBoxContainer
 ## vocabulaire vit en DONNÉES). L'essai de l'auteur peut ajouter dix champs à `FicheEntite` demain : ils apparaîtront
 ## dans l'écran sans qu'une ligne de ce fichier change. C'est exactement l'inverse d'un écran par famille.
 ##
-## ⚠️ ET SI UN TYPE EST TROP RICHE POUR UN CHAMP, ON LE DIT AU LIEU DE LE CASSER : un `Dictionary` (les cartes de donjon,
-## les tables de butin) s'affiche en lecture seule avec son nombre d'entrées, et un tableau de dictionnaires aussi. On ne
-## propose pas de le saisir à moitié — l'inspecteur de Godot, lui, sait le faire.
+## ⭐⭐⭐⭐⭐ UN DICTIONNAIRE SIMPLE SE SAISIT ICI DEPUIS LE 25 DÉC. 2026 : des lignes « clé : valeur », la clé pris dans le
+## menu que la fiche calcule quand elle en a un (`bonus_sauvegarde_contre` d'une classe, d'une race ou d'un objet), et la
+## valeur dans un champ numérique où le SIGNE est permis. C'est ce qui a sorti le bonus de sauvegarde de l'inspecteur.
+##
+## ⚠️ ET SI UN TYPE EST TROP RICHE POUR UN CHAMP, ON LE DIT AU LIEU DE LE CASSER : un dictionnaire dont les types ne sont
+## pas simples — une carte de donjon, une table de butin, un `Dictionary` NU dont personne ne connaît les types — ou dont
+## les valeurs sont des ressources ou des tableaux, s'affiche en lecture seule avec son nombre d'entrées. On ne propose
+## jamais de le saisir à moitié — l'inspecteur de Godot, lui, sait le faire, et l'infobulle le dit.
 ##
 ## ⚠️⚠️ ON N'ÉCRIT JAMAIS TOUT SEUL : `ecrire()` (et ses amies pour les tableaux) sont les SEULES portes, elles signalent
 ## `champ_modifie`, et c'est l'écran qui décide d'enregistrer. Le formulaire ne touche à aucun fichier.
@@ -43,12 +48,13 @@ const PROPRIETES_ECARTEES: Array[String] = [
 ## dégâts de `GameConstants.TYPES_D_EFFET`, recopiés dans l'annotation de la fiche) et des DONNÉES (les identifiants
 ## d'états de `Resources/Statuts`).
 ##
-## ⚠️⚠️ LES MOTS NE SONT PAS RECOPIÉS ICI, ET LES CHAMPS NON PLUS : ils sont écrits dans l'ANNOTATION de la fiche
-## (`FicheCapacite.types`, `EffetCapacite.types`, `DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`,
-## `FicheItem.types_sauvegarde`), la SEULE chose que l'inspecteur de Godot sache lire — une fiche ne peut pas calculer son
-## menu, le moteur ne construisant pas d'instance d'un script sans `@tool` (voir la doc de ces champs). Cet écran lit le
-## même `hint_string`, donc les deux surfaces montrent la même liste, et c'est `_separer_les_deux_moities` qui reconnaît
-## un menu à deux moitiés SUR CE QU'IL PROPOSE — aucune liste de noms de champs n'est tenue ici.
+## ⚠️⚠️ LES MOTS NE SONT PAS RECOPIÉS ICI, ET LES CHAMPS NON PLUS : chaque fiche CALCULE son menu dans son
+## `_validate_property` depuis son catalogue (`FicheCapacite.types`, `EffetCapacite.types` et `.types_vises`,
+## `DefinitionClasse.bonus_sauvegarde_contre`…), et cet écran lit le `hint_string` que la fiche lui rend — la même chose
+## que l'inspecteur de Godot, sur les mêmes mots et dans le même ordre (voir `MenusDeLInspecteur`). ⭐ Depuis le 25 déc.
+## 2026, plus rien n'est recopié nulle part : c'était le prix des annotations, que le `@tool` a fait disparaître. C'est
+## `_separer_les_deux_moities` qui reconnaît un menu à deux moitiés SUR CE QU'IL PROPOSE — aucune liste de noms de champs
+## n'est tenue ici.
 
 ## LE TITRE QUI SÉPARE LES DEUX MOITIÉS DU MENU : soixante cases d'affilée ne se lisent pas, et l'auteur doit voir d'un
 ## coup d'œil où finissent les mots du moteur et où commencent ceux du catalogue.
@@ -63,6 +69,18 @@ const FLECHE_OUVERTE: String = "▾"
 const FLECHE_REPLIEE: String = "▸"
 ## Le décalage des champs sous leur titre : c'est lui qui fait lire une arborescence plutôt qu'une suite de sections.
 const INDENTATION: int = 18
+
+## À PARTIR DE COMBIEN DE MOTS UNE LISTE DE CASES REÇOIT SON CHAMP DE FILTRE (25 déc. 2026). Douze : en dessous, on voit
+## les cases d'un coup d'œil et le champ serait du bruit ; au-dessus (les familles d'armes, les types d'effet, les
+## soixante-deux mots du vocabulaire), il fait gagner le temps qu'on perd à chercher.
+const MENU_LONG: int = 12
+
+## LES LARGEURS D'UNE LIGNE DE DICTIONNAIRE : la clé (un menu ou un mot), le montant, un texte. ⚠️ Un champ de montant
+## ÉTIRÉ sur toute la largeur de l'écran ne se lit pas — on ne retrouve pas le nombre qu'on vient de taper — et un ✕ collé
+## au bord droit se détache de sa ligne. Un ressort prend donc le reste de la place, et le bloc reste à gauche.
+const LARGEUR_D_UNE_CLE: int = 160
+const LARGEUR_D_UN_MONTANT: int = 120
+const LARGEUR_D_UN_TEXTE: int = 240
 
 var _ressource: Resource = null
 ## nom de propriété → le contrôle de sa ligne (l'essai s'en sert pour vérifier la couverture).
@@ -177,13 +195,18 @@ func ecrire(propriete: String, valeur: Variant) -> void:
 
 ## ⚠️⚠️ UN TABLEAU TYPÉ SE MODIFIE PUIS SE REPOSE : `get` rend une référence, et un tableau partagé se COPIE au premier
 ## `append` (comportement « copie à l'écriture » de Godot) — sans le `set` qui suit, la ressource garderait l'ancien
-## tableau et le clic n'aurait servi à rien. C'est la seule raison d'être de ces trois fonctions.
+## tableau et le clic n'aurait servi à rien. C'est la seule raison d'être de ces fonctions.
+##
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 25 DÉC. 2026 ELLES SERVENT AUSSI LES TABLEAUX COMPACTÉS (25 déc. 2026). Les listes d'états d'une
+## fiche — `statuts_immunises`, `statuts_soignes`, `categories_dispel` — sont des `PackedStringArray`, et le formulaire ne
+## les voyait pas : il ne connaissait qu'`Array`, affichait « — » et refusait d'y cocher quoi que ce soit. Les portes
+## passent maintenant par `_reposer_la_liste`, qui REND LE TYPE DE LA RESSOURCE (voir là-bas).
 func ajouter_dans(propriete: String, element: Variant) -> void:
 	var tableau: Array = _tableau_de(propriete)
-	if tableau.is_empty() and _ressource != null and not (_ressource.get(propriete) is Array):
+	if tableau.is_empty() and not _est_une_liste(_valeur_de(propriete)):
 		return
 	tableau.append(element)
-	ecrire(propriete, tableau)
+	_reposer_la_liste(propriete, tableau)
 	_rebatir_la_liste(propriete)
 
 
@@ -192,7 +215,7 @@ func retirer_de(propriete: String, index: int) -> void:
 	if index < 0 or index >= tableau.size():
 		return
 	tableau.remove_at(index)
-	ecrire(propriete, tableau)
+	_reposer_la_liste(propriete, tableau)
 	_rebatir_la_liste(propriete)
 
 
@@ -201,21 +224,72 @@ func remplacer_dans(propriete: String, index: int, element: Variant) -> void:
 	if index < 0 or index >= tableau.size():
 		return
 	tableau[index] = element
-	ecrire(propriete, tableau)
+	_reposer_la_liste(propriete, tableau)
 	_rebatir_la_liste(propriete)
 
 
 ## ⚠️ POUR LES LISTES DE CHOIX (des tableaux de valeurs d'énumération) : cocher range la valeur, décocher la retire.
+## ⚠️ On ne rebâtit PAS la liste après une coche : la case qu'on vient de cliquer doit garder le curseur, et l'ordre du
+## menu n'a pas changé.
 func cocher_dans(propriete: String, valeur: Variant, actif: bool) -> void:
 	var tableau: Array = _tableau_de(propriete)
-	if tableau.is_empty() and _ressource != null and not (_ressource.get(propriete) is Array):
+	if tableau.is_empty() and not _est_une_liste(_valeur_de(propriete)):
 		return
 	var rang: int = tableau.find(valeur)
 	if actif and rang < 0:
 		tableau.append(valeur)
 	elif not actif and rang >= 0:
 		tableau.remove_at(rang)
-	ecrire(propriete, tableau)
+	_reposer_la_liste(propriete, tableau)
+
+
+## ⭐⭐⭐⭐⭐ LES PORTES D'ÉCRITURE D'UN DICTIONNAIRE (25 déc. 2026) : les trois gestes d'une entrée — la POSER, la RENOMMER,
+## la RETIRER. C'est par elles que le bonus de sauvegarde (« +2 contre le feu, -1 contre le froid ») se règle ici.
+
+## ⚠️ UN DICTIONNAIRE SE COPIE PUIS SE REPOSE, et c'est plus grave que pour un tableau : `get` rend une RÉFÉRENCE, la
+## modifier en place changerait donc la ressource SANS passer par `ecrire()` — et l'écran n'aurait jamais su qu'il y avait
+## quelque chose à enregistrer. D'où `_dictionnaire_de`, qui rend toujours une copie.
+func poser_dans(propriete: String, cle: Variant, valeur: Variant) -> void:
+	var dico := _dictionnaire_de(propriete)
+	if dico.is_empty() and not (_valeur_de(propriete) is Dictionary):
+		return
+	dico[cle] = valeur
+	ecrire(propriete, dico)
+
+
+## ⭐⭐⭐⭐ RENOMMER UNE CLÉ GARDE L'ORDRE : on rebâtit le dictionnaire entrée par entrée, en remplaçant celle qu'on renomme.
+## ⚠️ Un nom DÉJÀ PRIS ne remplace rien — on rend la main sans rien écrire, sinon deux entrées se seraient écrasées sans
+## que l'auteur l'ait demandé, et l'une des deux aurait disparu de sa fiche.
+##
+## ⚠️ ET C'EST LE SEUL DES TROIS GESTES QUI REBÂTIT LES LIGNES : changer un montant ne touche pas au curseur du champ
+## qu'on est en train de tourner (le `SpinBox` se suffit à lui-même), mais renommer change les libellés et parfois l'ordre.
+##
+## ⚠️⚠️ ON REPART D'UNE COPIE TYPÉE DE LA FICHE, VIDÉE PUIS REMPLIE, ET NON D'UN `{}` NEUF : mesuré le 25 déc. 2026, un
+## dictionnaire TYPÉ (`Dictionary[String, int]`, ce qu'écrit une fiche) REFUSE une `Dictionary` nue — `set()` n'écrit rien,
+## sans un mot d'erreur. `_dictionnaire_de` rend un `duplicate()`, qui garde le type de la fiche, et `clear()` le garde
+## aussi : le dictionnaire rebâti est donc du même type que celui qu'il remplace.
+func renommer_dans(propriete: String, ancienne: Variant, nouvelle: Variant) -> void:
+	var dico := _dictionnaire_de(propriete)
+	if not dico.has(ancienne) or _memes(ancienne, nouvelle) or dico.has(nouvelle):
+		return
+	var refait := _dictionnaire_de(propriete)
+	refait.clear()
+	for cle in dico.keys():
+		if _memes(cle, ancienne):
+			refait[nouvelle] = dico[cle]
+		else:
+			refait[cle] = dico[cle]
+	ecrire(propriete, refait)
+	_rebatir_la_liste(propriete)
+
+
+func retirer_du_dictionnaire(propriete: String, cle: Variant) -> void:
+	var dico := _dictionnaire_de(propriete)
+	if not dico.has(cle):
+		return
+	dico.erase(cle)
+	ecrire(propriete, dico)
+	_rebatir_la_liste(propriete)
 
 
 ## ==============================================================================
@@ -359,6 +433,8 @@ func _contrainte(propriete: Dictionary) -> String:
 			return "Une ressource de type %s" % classe
 		PROPERTY_HINT_FILE:
 			return "Un fichier du projet (filtre : %s)" % indices
+		PROPERTY_HINT_DICTIONARY_TYPE:
+			return _contrainte_du_dictionnaire(indices)
 		PROPERTY_HINT_ARRAY_TYPE, PROPERTY_HINT_TYPE_STRING:
 			var sous_type: int = _sous_type(indices)
 			if sous_type == TYPE_OBJECT:
@@ -367,8 +443,21 @@ func _contrainte(propriete: Dictionary) -> String:
 		_:
 			pass
 	if propriete["type"] == TYPE_DICTIONARY:
-		return "Un dictionnaire : à régler dans l'inspecteur de Godot"
+		return _contrainte_du_dictionnaire(indices)
 	return ""
+
+
+## CE QU'UN DICTIONNAIRE ACCEPTE, DIT À L'AUTEUR (25 déc. 2026) : d'où viennent ses clés (un menu, ou sa propre écriture)
+## et de quel genre sont ses montants. ⚠️ Quand on ne sait pas l'éditer, on le DIT — sinon l'auteur chercherait pourquoi
+## ce champ ne répond pas, alors que c'est le formulaire qui refuse d'inventer les types.
+func _contrainte_du_dictionnaire(indices: String) -> String:
+	if not _type_du_dictionnaire_est_simple(indices):
+		return "Un dictionnaire : à régler dans l'inspecteur de Godot"
+	var ou := "une clé libre"
+	if not _cles_du_dictionnaire(indices).is_empty():
+		ou = "un mot du menu"
+	var genre := type_string(_type_des_valeurs_du_dictionnaire(indices))
+	return "Un dictionnaire — %s, et une valeur de type %s (un nombre négatif est un malus)" % [ou, genre]
 
 
 ## ==============================================================================
@@ -391,6 +480,8 @@ func _champ_pour(nom: String, propriete: Dictionary, valeur: Variant) -> Control
 			return _chemin_de_fichier(nom, str(valeur), str(propriete["hint_string"]))
 		PROPERTY_HINT_RESOURCE_TYPE:
 			return _bouton_reference(nom, valeur, str(propriete["class_name"]))
+		PROPERTY_HINT_DICTIONARY_TYPE:
+			return _dictionnaire(nom, valeur, str(propriete["hint_string"]))
 		PROPERTY_HINT_ARRAY_TYPE, PROPERTY_HINT_TYPE_STRING:
 			return _tableau(nom, valeur, str(propriete["hint_string"]))
 		_:
@@ -415,7 +506,7 @@ func _champ_pour(nom: String, propriete: Dictionary, valeur: Variant) -> Control
 		TYPE_ARRAY:
 			return _tableau(nom, valeur, "")
 		TYPE_DICTIONARY:
-			return _lecture_seule("%d entrées" % (valeur as Dictionary).size() if valeur is Dictionary else "—")
+			return _dictionnaire(nom, valeur, "")
 		_:
 			return _lecture_seule(type_string(type))
 
@@ -608,7 +699,12 @@ func _choix(indices: String, en_texte: bool = false) -> Array[Dictionary]:
 			if valeur_txt.is_valid_int():
 				liste.append({"libelle": partie.substr(0, rang), "valeur": valeur_txt.to_int()})
 				continue
-		var rangee: Variant = partie if en_texte else i
+		# ⚠️ ÉCRIT EN DEUX TEMPS, ET NON EN TERNAIRE : les deux branches n'ont pas le même type (le MOT d'une liste de
+		# chaînes, le RANG d'une énumération d'entiers), et ce projet traite en avertissement un ternaire dont les deux
+		# branches ne s'accordent pas — l'avertissement apparaissait à chaque chargement de l'écran.
+		var rangee: Variant = i
+		if en_texte:
+			rangee = partie
 		liste.append({"libelle": partie, "valeur": rangee})
 	return liste
 
@@ -705,9 +801,9 @@ func _candidats_pour(classe: String) -> Array[String]:
 ## d'objets, contraints à une ressource de classe FicheBoutique ; « 2/2:Arme:0,… » = une liste d'entiers, avec les
 ## libellés d'une énumération). Le type du PREMIER nombre décide de tout.
 func _tableau(nom: String, valeur: Variant, indices: String) -> Control:
-	if valeur == null or not (valeur is Array):
+	if not _est_une_liste(valeur):
 		return _lecture_seule("—")
-	var tableau := valeur as Array
+	var tableau := _tableau_de(nom)
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 2)
 	_listes[nom] = boite
@@ -778,8 +874,10 @@ func _remplir_les_references(boite: VBoxContainer, tableau: Array, nom: String) 
 ## ⭐⭐⭐⭐⭐ ET LE CHAMP SE RECONNAÎT TOUT SEUL, SUR CE QU'IL PROPOSE (25 déc. 2026 — remarque de l'auteur, devant le
 ## nombre de recopies à tenir : « ça ferait deux listes de plus à maintenir et éprouver dans le test »). Un menu a deux
 ## moitiés QUAND IL COMMENCE PAR LES MOTS DU MOTEUR, dans l'ordre de `GameConstants.TYPES_D_EFFET` : c'est le cas des
-## CINQ champs qui parlent cette langue (les `types` d'une capacité et d'un effet, les `types_sauvegarde` d'une classe,
-## d'une race et d'un objet), et d'aucun autre — les familles d'armes, elles, commencent par « épée ».
+## TROIS champs `types` (ceux d'une capacité et d'un effet, et les `types_vises` de ce dernier) ET des clés des TROIS
+## dictionnaires de `bonus_sauvegarde_contre` (classe, race, objet), et d'aucun autre — les familles d'armes, elles,
+## commencent par « épée ». ⚠️ La clé `tout`, elle, atterrit à la fin de la seconde moitié (le catalogue la porte après
+## les états) : le titre tombe donc juste après les mots du moteur, ce qui est bien là où l'auteur le veut.
 ##
 ## ⚠️⚠️ ON NE TIENT DONC AUCUNE LISTE DE NOMS DE CHAMPS : un champ de plus qui parlera cette langue aura son titre tout
 ## seul, et RENOMMER un champ ne le fera pas disparaître de l'écran.
@@ -797,8 +895,19 @@ func _separer_les_deux_moities(choix: Array[Dictionary]) -> void:
 	choix[du_code]["bloc"] = TITRE_DES_MOTS_DU_CATALOGUE
 
 
+## ⭐⭐⭐⭐⭐ UN MENU LONG SE FILTRE (25 déc. 2026). Le vocabulaire des `types` fait une soixantaine de cases et les chercher
+## à l'œil à chaque fois décourage : c'est même une des raisons pour lesquelles l'auteur éditait encore dans l'inspecteur.
+## Le champ apparaît donc au-dessus des LONGUES listes (constante `MENU_LONG`), et il ne RETIRE rien : il CACHE les cases
+## qui ne contiennent pas le texte (voir `_filtrer_les_cases`).
 func _remplir_les_choix(boite: VBoxContainer, tableau: Array, nom: String, choix: Array[Dictionary]) -> void:
-	# ⚠️ LES CHOIX PEUVENT VENIR DE DEUX MOITIÉS (le moteur, puis le catalogue) : un dictionnaire qui porte un `bloc`
+	if choix.size() >= MENU_LONG:
+		var filtre := LineEdit.new()
+		filtre.placeholder_text = "filtrer ces %d mots…" % choix.size()
+		filtre.tooltip_text = "Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, "
+		filtre.tooltip_text += "et les cases déjà cochées gardent leur coche."
+		filtre.text_changed.connect(_filtrer_les_cases.bind(boite))
+		boite.add_child(filtre)
+	# ⚠️ LES CHOIX PEUENT VENIR DE DEUX MOITIÉS (le moteur, puis le catalogue) : un dictionnaire qui porte un `bloc`
 	# annonce le titre à poser AVANT ses cases, et le titre n'apparaît qu'une fois, au premier d'entre eux.
 	var bloc_courant := ""
 	for i in range(choix.size()):
@@ -874,7 +983,9 @@ func _ecrire_les_valeurs(nom: String, sous_type: int, champ: TextEdit) -> void:
 			valeurs.append(texte.to_float())
 		else:
 			valeurs.append(texte)
-	ecrire(nom, valeurs)
+	# ⚠️ PAR LA PORTE DES LISTES, et non par `ecrire` : un champ `PackedStringArray` réglé dans ce champ de texte doit
+	# RESTER un `PackedStringArray` (voir `_reposer_la_liste`).
+	_reposer_la_liste(nom, valeurs)
 
 
 func _ajouter_depuis_un_choix(nom: String) -> void:
@@ -924,14 +1035,55 @@ func _classe_du_champ(nom: String) -> String:
 
 
 func _tableau_de(propriete: String) -> Array:
-	if _ressource == null:
-		return []
-	var valeur: Variant = _ressource.get(propriete)
-	return valeur as Array if valeur is Array else []
+	var valeur: Variant = _valeur_de(propriete)
+	if valeur is Array:
+		return valeur as Array
+	if _est_une_liste(valeur):
+		return Array(valeur)
+	return []
+
+
+## LA VALEUR BRUTE D'UN CHAMP DANS LA RESSOURCE — `null` quand il n'y a pas de ressource, jamais une exception : toutes les
+## portes d'écriture commencent par là, et aucune ne doit tomber sur une fiche fermée.
+func _valeur_de(propriete: String) -> Variant:
+	return null if _ressource == null else _ressource.get(propriete)
+
+
+## ⭐⭐⭐⭐⭐ TOUT CE QUI SE CONDUIT COMME UNE LISTE, ET IL Y EN A DEUX FAMILLES (25 déc. 2026) : le `Array` ordinaire, et
+## les tableaux COMPACTÉS de Godot (`PackedStringArray`, `PackedInt32Array`, `PackedVector2Array`…) que les fiches
+## utilisent AUSSI — les listes d'états du bestiaire et des capacités en sont pleines. ⚠️ Sans ce test, une fiche qui
+## portait `statuts_immunises` affichait « — » dans deux champs différents, et l'auteur n'y pouvait rien cocher.
+##
+## ⚠️⚠️ LES TYPES COMPACTÉS SE SUIVENT DANS L'ÉNUMÉRATION DE GODOT (`TYPE_PACKED_BYTE_ARRAY` … `TYPE_PACKED_COLOR_ARRAY`,
+## sans trou entre eux) : c'est ce que dit ce test, et non une liste de neuf noms à tenir à jour.
+func _est_une_liste(valeur: Variant) -> bool:
+	var type := typeof(valeur)
+	if type == TYPE_ARRAY:
+		return true
+	return type >= TYPE_PACKED_BYTE_ARRAY and type <= TYPE_PACKED_COLOR_ARRAY
+
+
+## ⭐⭐⭐⭐⭐ REPOSER UNE LISTE **DANS LE TYPE OÙ ON L'A PRISE** (25 déc. 2026). C'est la règle qui protège le jeu : une fiche
+## qui déclare `PackedStringArray` et recevrait un `Array` ne planterait pas, mais le champ changerait de type à
+## l'enregistrement — et le prochain `@export` de la fiche, ou une comparaison avec une autre liste, se comporterait
+## autrement. Le tableau se relit donc sur la valeur ACTUELLE de la ressource, et se rend sous la même forme.
+##
+## ⚠️⚠️ UN TABLEAU ORDINAIRE SE REPOSE TEL QUEL, sans passer par `type_convert` : celui-ci lui ferait perdre le type de
+## ses ÉLÉMENTS (`Array[String]` deviendrait une `Array` nue), et c'est justement ce type que les fiches attendent.
+func _reposer_la_liste(propriete: String, valeurs: Array) -> void:
+	var actuel: Variant = _valeur_de(propriete)
+	var type: int = typeof(actuel)
+	if actuel == null or type == TYPE_ARRAY:
+		ecrire(propriete, valeurs)
+		return
+	ecrire(propriete, type_convert(valeurs, type))
 
 
 ## LA LISTE D'UN TABLEAU SE REBÂTIT APRÈS CHAQUE CHANGEMENT : c'est le prix pour que la ligne ajoutée apparaisse tout de
-## suite, et pour que le retrait ne laisse pas une ligne morte à l'écran.
+## suite, et pour que le retrait ne laisse pas une ligne morte à l'écran. ⭐ Depuis le 25 déc. 2026 elle sert AUSSI les
+## dictionnaires (ajouter une entrée, renommer sa clé, la retirer), par le même chemin : on refabrique le bloc par son
+## constructeur (`_tableau` ou `_dictionnaire`) et l'on transplante ses enfants. Une seule règle décide donc, une fois,
+## comment un champ se montre — celle qui vient de lire la ressource.
 func _rebatir_la_liste(propriete: String) -> void:
 	var boite: Variant = _listes.get(propriete, null)
 	if boite == null or not (boite is VBoxContainer):
@@ -940,14 +1092,254 @@ func _rebatir_la_liste(propriete: String) -> void:
 	for enfant in conteneur.get_children():
 		conteneur.remove_child(enfant)
 		enfant.queue_free()
-	var valeur: Variant = _ressource.get(propriete)
-	if valeur is Array:
-		# On repasse par le constructeur de tableaux : la même règle décide, une seule fois, comment montrer ce tableau.
-		var neuf := _tableau(propriete, valeur, _indices_de(propriete))
-		for enfant in neuf.get_children():
-			neuf.remove_child(enfant)
-			conteneur.add_child(enfant)
-		neuf.queue_free()
+	var valeur: Variant = _valeur_de(propriete)
+	var neuf: Control = null
+	if _est_une_liste(valeur):
+		neuf = _tableau(propriete, valeur, _indices_de(propriete))
+	elif valeur is Dictionary:
+		neuf = _dictionnaire(propriete, valeur, _indices_de(propriete))
+	if neuf == null:
+		return
+	for enfant in neuf.get_children():
+		neuf.remove_child(enfant)
+		conteneur.add_child(enfant)
+	# ⚠️⚠️ ON REMET LA CASE DU FORMULAIRE EN PLACE APRÈS AVOIR TRANSPLANTÉ : le constructeur (`_tableau`, `_dictionnaire`)
+	# vient d'inscrire son bloc NEUF dans `_listes`, et ce bloc va être libéré dans la foulée. Sans cette ligne, le
+	# prochain rebâtissage parlerait à un nœud déjà mort — et c'est le cas d'un AJOUT SUIVI D'UN RETRAIT, le geste le plus
+	# naturel qui soit. (Les enfants, eux, ont été reparentés dans `conteneur`, qui vit, lui, aussi longtemps que l'écran.)
+	_listes[propriete] = conteneur
+	neuf.queue_free()
+
+
+## CACHER CE QUI NE CONTIENT PAS LE TEXTE — la seule action du filtre, et elle ne RETIRE rien : une case cachée garde sa
+## coche et reste dans le formulaire, donc ce que l'écran montre est toujours ce qu'il enregistre.
+## ⚠️ Le titre des deux moitiés se cache aussi pendant qu'on filtre : la liste n'est plus celle du catalogue, et un titre
+## planté au milieu d'un filtré mentirait sur ce qui suit.
+func _filtrer_les_cases(texte: String, boite: VBoxContainer) -> void:
+	var cherche := texte.strip_edges().to_lower()
+	for enfant in boite.get_children():
+		if enfant is CheckBox:
+			var case := enfant as CheckBox
+			case.visible = cherche.is_empty() or case.text.to_lower().contains(cherche)
+		elif enfant is Label:
+			(enfant as Label).visible = cherche.is_empty()
+
+
+## ==============================================================================
+## LES DICTIONNAIRES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ UN DICTIONNAIRE SE SAISIT ICI EN LIGNES « clé : valeur » (25 déc. 2026 — demande de l'auteur : « Pour l'éditeur
+## oui le but c'est de le rendre plus attractif et pratique pour l'édition (pour le moment j'utilise encore l'inspecteur
+## plus rapide) »). C'est ce qui rend le bonus de sauvegarde réglable DANS l'éditeur : `bonus_sauvegarde_contre` est un
+## `Dictionary[String, int]` — « +2 contre le feu, -1 contre le froid » — et ce couple ne se lisait que dans l'inspecteur.
+##
+## ⚠️⚠️ LA RÈGLE EST CELLE DES TYPES DE GODOT, PAS UNE LISTE DE NOMS DE CHAMPS : un dictionnaire s'édite quand son `hint`
+## annonce ses types (`PROPERTY_HINT_DICTIONARY_TYPE`, ce qu'un `@export var d: Dictionary[String, int]` écrit TOUT SEUL)
+## ET que ces types sont SIMPLES — une clé de texte, une valeur nombre, texte ou booléen. ⚠️ Tout le reste reste en
+## LECTURE SEULE avec son compte d'entrées, et l'infobulle dit où aller : on ne propose jamais de saisir à moitié ce qu'on
+## ne saurait pas relire.
+func _dictionnaire(nom: String, valeur: Variant, indices: String) -> Control:
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 2)
+	_listes[nom] = boite
+	if _type_du_dictionnaire_est_simple(indices) and valeur is Dictionary:
+		_remplir_le_dictionnaire(boite, nom)
+	else:
+		var compte: int = (valeur as Dictionary).size() if valeur is Dictionary else 0
+		boite.add_child(_lecture_seule("%d entrées — à régler dans l'inspecteur de Godot" % compte))
+	return boite
+
+
+## LES LIGNES D'UN DICTIONNAIRE, RELUES SUR LA RESSOURCE : c'est ce qui fait apparaître une entrée ajoutée tout de suite,
+## et disparaître celle qu'on vient de retirer (même mécanique que les tableaux, voir `_rebatir_la_liste`).
+func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
+	var dico := _dictionnaire_de(nom)
+	var choix := _choix(_cles_du_dictionnaire(_indices_de(nom)), true)
+	if dico.is_empty():
+		boite.add_child(_lecture_seule("— aucune entrée —"))
+	for cle in dico.keys():
+		boite.add_child(_ligne_du_dictionnaire(nom, cle, dico[cle], choix))
+	var ajouter := Button.new()
+	ajouter.text = "＋ Ajouter une entrée"
+	ajouter.tooltip_text = "Ajoute une entrée, à zéro (le montant peut être négatif)"
+	# ⚠️ QUAND LE MENU DES CLÉS EST ÉPUISÉ, IL N'Y A PLUS RIEN À PROPOSER : le bouton se grise au lieu de créer une entrée
+	# au hasard, qui écraserait une clé existante.
+	ajouter.disabled = not choix.is_empty() and _cle_libre(choix, dico).is_empty()
+	ajouter.pressed.connect(_ajouter_une_entree.bind(nom))
+	boite.add_child(ajouter)
+
+
+func _ligne_du_dictionnaire(nom: String, cle: Variant, valeur: Variant, choix: Array[Dictionary]) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	ligne.add_child(_cle_du_dictionnaire(nom, cle, choix))
+	ligne.add_child(_valeur_d_une_entree(nom, cle, valeur))
+	var retirer := Button.new()
+	retirer.text = "✕"
+	retirer.tooltip_text = "Retirer cette entrée du dictionnaire"
+	retirer.pressed.connect(func() -> void: retirer_du_dictionnaire(nom, cle))
+	ligne.add_child(retirer)
+	# Le reste de la largeur : une ligne « clé : valeur » se lit à gauche, sous la colonne des noms de champs (voir les
+	# largeurs du haut, et pourquoi).
+	var ressort := Control.new()
+	ressort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ressort.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(ressort)
+	return ligne
+
+
+## LA CLÉ : UN MENU QUAND LA FICHE EN CALCULE UN (le vocabulaire des types, pour un bonus de sauvegarde), UN CHAMP DE TEXTE
+## SINON. ⚠️ Une clé qui n'est pas au menu RESTE VISIBLE ET SE GARDE, marquée « hors menu » : ouvrir une fiche ne réécrit
+## jamais une donnée — la même règle que pour une case hors menu (voir `_remplir_les_choix`).
+func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -> Control:
+	if choix.is_empty():
+		var champ := LineEdit.new()
+		champ.text = str(cle)
+		champ.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
+		champ.tooltip_text = "La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme."
+		champ.text_submitted.connect(func(texte: String) -> void: renommer_dans(nom, cle, texte))
+		# ⚠️ ET LE RENOMMAGE SE FAIT AUSSI EN QUITTANT LE CHAMP : un auteur qui tape puis clique ailleurs n'appuierait
+		# jamais sur Entrée, et sa clé serait perdue sans un mot — c'est le geste le plus courant des deux.
+		champ.focus_exited.connect(func() -> void:
+			if champ.text != str(cle):
+				renommer_dans(nom, cle, champ.text)
+		)
+		return champ
+	var menu := OptionButton.new()
+	menu.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
+	var rang := -1
+	for i in range(choix.size()):
+		menu.add_item(str(choix[i]["libelle"]))
+		menu.set_item_metadata(i, choix[i]["valeur"])
+		if _memes(choix[i]["valeur"], cle):
+			rang = i
+	if rang < 0:
+		menu.add_item("(hors menu : %s)" % str(cle))
+		menu.set_item_metadata(menu.item_count - 1, cle)
+		rang = menu.item_count - 1
+	menu.selected = rang
+	menu.tooltip_text = "Le mot de cette entrée"
+	menu.item_selected.connect(func(index: int) -> void: renommer_dans(nom, cle, menu.get_item_metadata(index)))
+	return menu
+
+
+## LA VALEUR : UN NOMBRE, UN TEXTE, UN BOOLÉEN — et c'est le TYPE DE LA VALEUR ACTUELLE qui décide, pas le `hint` : une
+## entrée écrite depuis l'inspecteur avec un texte se règle en texte, sans que rien ne se convertisse en douce.
+func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control:
+	match typeof(valeur):
+		TYPE_INT, TYPE_FLOAT:
+			var nombre := SpinBox.new()
+			# ⚠️ UNE PLAGE LARGE ET SYMÉTRIQUE : un bonus de sauvegarde peut être un MALUS, et c'est même son intérêt
+			# (« +2 contre le feu, -1 contre le froid »). Une plage positive interdirait la moitié de la règle.
+			nombre.min_value = -1000
+			nombre.max_value = 1000
+			# ⚠️ `1.0` ET NON `1` : un ternaire dont les deux branches ne sont pas du même type fait un avertissement dans
+			# ce projet (les avertissements y sont traités en erreurs), et « entier ou flottant » n'a pas de sens ici.
+			nombre.step = 1.0 if typeof(valeur) == TYPE_INT else 0.1
+			nombre.custom_minimum_size = Vector2(LARGEUR_D_UN_MONTANT, 0)
+			nombre.value = float(valeur)
+			nombre.tooltip_text = "Le montant — un nombre négatif est un malus"
+			nombre.value_changed.connect(
+				func(nouvelle: float) -> void:
+					# ⚠️ LE TYPE DE L'ENTRÉE EST RELU ICI, jamais deviné : ranger un flottant dans un entier de la fiche
+					# ferait basculer le type du dictionnaire tout entier. On écrit donc par un `if`, et non par un
+					# ternaire dont les deux branches seraient de types différents.
+					if typeof(valeur) == TYPE_INT:
+						poser_dans(nom, cle, int(nouvelle))
+					else:
+						poser_dans(nom, cle, nouvelle)
+			)
+			return nombre
+		TYPE_BOOL:
+			var case := CheckBox.new()
+			case.button_pressed = bool(valeur)
+			case.toggled.connect(func(actif: bool) -> void: poser_dans(nom, cle, actif))
+			return case
+		_:
+			var champ := LineEdit.new()
+			champ.text = str(valeur)
+			champ.custom_minimum_size = Vector2(LARGEUR_D_UN_TEXTE, 0)
+			champ.text_changed.connect(func(texte: String) -> void: poser_dans(nom, cle, texte))
+			return champ
+
+
+## AJOUTER UNE ENTRÉE — le quatrième geste, celui qui n'existe pas encore : on prend le premier mot LIBRE du menu, on pose
+## la valeur neutre de son type, et les lignes se rebâtissent (l'entrée neuve apparaît en bas, prête à régler).
+func _ajouter_une_entree(nom: String) -> void:
+	var indices := _indices_de(nom)
+	var choix := _choix(_cles_du_dictionnaire(indices), true)
+	var dico := _dictionnaire_de(nom)
+	var cle := _cle_libre(choix, dico)
+	if not choix.is_empty() and cle.is_empty():
+		return
+	dico[cle] = _valeur_neutre(_type_des_valeurs_du_dictionnaire(indices))
+	ecrire(nom, dico)
+	_rebatir_la_liste(nom)
+
+
+## LA PREMIÈRE CLÉ DU MENU QUI N'EST PAS DÉJÀ PRISE — vide quand il n'y en a plus (ou quand il n'y a pas de menu : c'est
+## alors l'auteur qui écrit la sienne dans le champ de texte).
+func _cle_libre(choix: Array[Dictionary], dico: Dictionary) -> String:
+	for i in range(choix.size()):
+		var mot := str(choix[i]["valeur"])
+		if not dico.has(mot):
+			return mot
+	return ""
+
+
+## CE QU'UNE ENTREE NEUVE PORTE, selon le type que la fiche annonce : zéro pour un nombre, vide pour un texte, faux pour un
+## booléen. ⚠️ C'est la SEULE valeur qu'on écrit sans que l'auteur l'ait demandée — et c'est du « rien », pas un réglage.
+func _valeur_neutre(type: int) -> Variant:
+	match type:
+		TYPE_INT:
+			return 0
+		TYPE_FLOAT:
+			return 0.0
+		TYPE_BOOL:
+			return false
+		_:
+			return ""
+
+
+## LE DICTIONNAIRE DE LA RESSOURCE, TOUJOURS RENDU EN COPIE : `get` rend une référence, et la modifier en place changerait
+## la fiche sans prévenir l'écran (voir `poser_dans`).
+func _dictionnaire_de(propriete: String) -> Dictionary:
+	var valeur: Variant = _valeur_de(propriete)
+	if not (valeur is Dictionary):
+		return {}
+	return (valeur as Dictionary).duplicate()
+
+
+## LA MOITIÉ « CLÉS » DU `hint_string` D'UN DICTIONNAIRE : « 4/2:feu,froid;2: » → « feu,froid ». ⚠️ C'est la PREMIÈRE des
+## deux moitiés que `PROPERTY_HINT_DICTIONARY_TYPE` sépare d'un point-virgule (mesuré le 24 déc. 2026).
+func _cles_du_dictionnaire(indices: String) -> String:
+	var parties := indices.split(";", false)
+	if parties.is_empty():
+		return ""
+	return _noms_du_sous_type(parties[0])
+
+
+## LE TYPE DES VALEURS — la SECONDE moitié : « 4/2:feu,froid;2: » → 2 (un entier). C'est lui qui décide si l'on sait éditer
+## le dictionnaire, et quelle valeur neutre une entrée neuve reçoit.
+func _type_des_valeurs_du_dictionnaire(indices: String) -> int:
+	var parties := indices.split(";", false)
+	if parties.size() < 2:
+		return TYPE_NIL
+	return _sous_type(parties[1])
+
+
+## SAIT-ON ÉDITER CE DICTIONNAIRE ? Sa clé doit être du TEXTE et sa valeur un nombre, un texte ou un booléen — ce qu'on
+## sait montrer sur une ligne. ⚠️ Un `Dictionary` NU (sans `hint_string`) rend FAUX : personne ne sait quels types il
+## porte, et les deviner serait pire que de le laisser à l'inspecteur — qui, lui, sait le faire.
+func _type_du_dictionnaire_est_simple(indices: String) -> bool:
+	if _sous_type(indices) != TYPE_STRING:
+		return false
+	return _valeur_est_simple(_type_des_valeurs_du_dictionnaire(indices))
+
+
+func _valeur_est_simple(type: int) -> bool:
+	return type == TYPE_INT or type == TYPE_FLOAT or type == TYPE_STRING or type == TYPE_BOOL
 
 
 func _indices_de(propriete: String) -> String:

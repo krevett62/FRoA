@@ -15,12 +15,21 @@ extends Resource
 ## CATÉGORIE DU TRIANGLE SRPG (`CATEGORIES_SRPG`). Voir `MenusDeLInspecteur`.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
-		"types_sauvegarde":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		# ⚠️⚠️ LE BONUS CONDITIONNEL EST UN DICTIONNAIRE, DONC SON MENU EST CELUI DE SES CLÉS (25 déc. 2026) : c'est
+		# `MenusDeLInspecteur` qui écrit le `hint_string` d'un dictionnaire (« 4/2:mots;2: »), et la clé `tout` en fait
+		# partie comme les autres mots.
+		"bonus_sauvegarde_contre":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_du_bonus_de_sauvegarde())
 		"d20_categories":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
 		"srpg_categorie":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
+		# ⚠️⚠️ LES DEUX CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES (25 déc. 2026) : des
+		# identifiants de `Statuts` (« poison », « sleep »), jamais un type de dégâts.
+		"statut_inflige":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		"statut_porte":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
 # --- INFORMATIONS GÉNÉRALES ---
 @export_group("Identité")
@@ -433,25 +442,28 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 @export var bonus_reflexe: int = 0
 ## Le bonus au jet de SAUVEGARDE de Volonté.
 @export var bonus_volonte: int = 0
-## ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES (21 déc. 2026 — demande de l'auteur : « un champ dans les
-## classes/objets et effets pour permettre d'octroyer des bonus spécifiques »). C'est le pendant « objet » du
-## bonus conditionnel des effets (voir `ReglesD20.bonus_de_sauvegarde_contre`) : la fiche n'a donc plus besoin
-## d'un ÉTAT intermédiaire pour écrire « +2 contre le feu », et le bonus se lit au moment du jet, comme tous
-## les autres bonus de l'objet.
+## ⭐⭐⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES, EN UN SEUL DICTIONNAIRE (21 déc. 2026 pour le champ, 25 déc.
+## 2026 pour sa FORME — demande de l'auteur : « on est actuellement sur 2 variables dans les races/classes et il faut
+## passer ça sur une seule en dictionnaire (on peut très bien avoir un bonus sur un type et un malus sur un autre) »).
+## C'est le pendant « objet » du bonus conditionnel des effets (voir `ReglesD20.bonus_de_sauvegarde_contre`) : la fiche
+## n'a donc plus besoin d'un ÉTAT intermédiaire pour écrire « +2 contre le feu », et le bonus se lit au moment du jet,
+## comme tous les autres bonus de l'objet.
 ##
-## ⚠️ LA LISTE PARLE LA MÊME LANGUE QUE CELLE DES EFFETS (voir `EffetCapacite.types`) : les identifiants d'états
-## du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid ») et les mots libres
-## (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
-@export var bonus_sauvegarde_contre: int = 0
-## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — lus en minuscules, et une LISTE VIDE vaut
-## « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
+## FORME : `{ String: int }` — la clé est le type VISÉ, la valeur son MONTANT, SIGNE COMPRIS. Les clés sont les mêmes
+## mots que ceux de la CLASSE, de la RACE et des effets (`DefinitionClasse.bonus_sauvegarde_contre`,
+## `DefinitionRace.bonus_sauvegarde_contre`, `EffetCapacite.types_vises`) : identifiants d'ÉTATS du catalogue
+## (« poison », « fear »), types de dégâts (« feu », « froid ») et mots libres (« spell », « objet »…), plus la clé
+## `tout` (`GameConstants.MOT_DE_TOUS_LES_TYPES`) qui veut dire « contre TOUTES les sauvegardes ».
 ##
-## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les 29 mots du moteur (`GameConstants.TYPES_D_EFFET`),
-## puis les identifiants d'ÉTATS écrits — `Statuts.get_vocabulaire_des_types_d_effet()` dit lequel, et la fiche le lui
-## demande dans son `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ C'est le même vocabulaire que la CLASSE et la
-## RACE (`DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`) : les trois savent dire « +2 contre le
-## feu », et l'anneau ne doit pas se saisir plus mal que le trait d'une classe.
-@export var types_sauvegarde: Array[String] = []
+## ⚠️⚠️ LE MENU DES CLÉS SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) :
+## `Statuts.get_vocabulaire_du_bonus_de_sauvegarde()` dit lesquelles, et la fiche le lui demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`). Plus aucune recopie : un ÉTAT NOUVEAU apparaît tout seul, et
+## l'anneau ne se saisit pas plus mal que le trait d'une classe.
+##
+## ⚠️ UN DICTIONNAIRE VIDE VEUT DIRE « L'OBJET NE DIT RIEN » (l'ancien montant à 0), et aucun objet du catalogue ne le
+## remplit aujourd'hui : rien ne change d'un point en jeu. Lu par `FicheEntite.get_bonus_de_sauvegarde_contre`, jugé par
+## `ReglesD20.le_bonus_contre_types`, et S'ADDITIONNE à ceux de la classe et de la race.
+@export var bonus_sauvegarde_contre: Dictionary[String, int] = {}
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).

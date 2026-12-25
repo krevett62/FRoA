@@ -116,17 +116,18 @@ const CATEGORIES_D20: Array[String] = ["épée", "hache", "masse", "marteau", "d
 ##
 ## ⚠️⚠️ ET LES IDENTIFIANTS D'ÉTATS (« poison », « fear », « petrified »…) N'Y SONT PAS, VOLONTAIREMENT : ils
 ## appartiennent au CATALOGUE (34 aujourd'hui, dans `Resources/Statuts`), donc une liste figée ici serait périmée dès que
-## l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT POURTANT PROPOSÉS À LA SAISIE — ET DEPUIS LE 25 DÉC. 2026 TOUT SEUL :
-## `Statuts.get_vocabulaire_des_types_d_effet()` réunit les mots de cette constante ET les états ÉCRITS du catalogue, et
-## les CINQ champs qui portent ce vocabulaire (`FicheCapacite.types`, `EffetCapacite.types`,
-## `DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`, `FicheItem.types_sauvegarde`) le demandent
-## dans leur `_validate_property` (voir `MenusDeLInspecteur`).
+## l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT POURTANT PROPOSÉS À LA SAISIE — ET DEPUIS LE 25 DÉC. 2026 TOUT SEUL : SIX
+## champs portent ce vocabulaire, et AUCUN ne le recopie. TROIS le demandent tel quel à
+## `Statuts.get_vocabulaire_des_types_d_effet()` (`FicheCapacite.types`, `EffetCapacite.types` — ce que l'effet EST — et
+## `EffetCapacite.types_vises` — ce qu'il VISE), et TROIS autres demandent la même liste PLUS le mot « tout »
+## (`Statuts.get_vocabulaire_du_bonus_de_sauvegarde`) : ce sont les clés du dictionnaire `bonus_sauvegarde_contre` d'une
+## CLASSE, d'une RACE et d'un OBJET. Tous le font dans leur `_validate_property` (voir `MenusDeLInspecteur`).
 ##
 ## ⚠️⚠️ ON A D'ABORD CRU QUE C'ÉTAIT IMPOSSIBLE, ET C'ÉTAIT VRAI SANS `@tool` : l'inspecteur de Godot ne construit pas
-## d'instance d'un script qui n'est pas `@tool`, donc un `_validate_property` y restait SANS EFFET — les cinq menus
-## portaient alors la liste RECOPIÉE à la main, et un état nouveau devait s'y écrire cinq fois. ⭐ L'essai du 25 déc.
+## d'instance d'un script qui n'est pas `@tool`, donc un `_validate_property` y restait SANS EFFET — les six menus
+## portaient alors la liste RECOPIÉE à la main, et un état nouveau devait s'y écrire six fois. ⭐ L'essai du 25 déc.
 ## 2026 sur `EffetCapacite` a tranché l'inverse : avec `@tool`, ça marche (l'auteur : « Le @tool fonctionne! »). Un état
-## déposé dans `Resources/Statuts` apparaît donc maintenant dans les cinq menus sans qu'on recopie rien.
+## déposé dans `Resources/Statuts` apparaît donc maintenant dans les six menus sans qu'on recopie rien.
 ##
 ## ⚠️ C'EST UNE AIDE À LA SAISIE, PAS UN VERROU : une chaîne inattendue reste permise, comme pour les catégories
 ## d'armes du d20 et du SRPG.
@@ -1083,7 +1084,16 @@ const CATEGORIE_DAMAGE: String = "damage"
 const CATEGORIE_HEAL: String = "heal"
 
 
-## La catégorie d'un GENRE d'effet — le mot à écrire dans `EffetCapacite.categories_dispel` pour lever
+## ⭐⭐⭐⭐ LE MOT QUI VEUT DIRE « TOUS LES TYPES » DANS UN BONUS DE SAUVEGARDE (25 déc. 2026) : l'ancienne forme d'un
+## bonus conditionnel — un montant SEUL et une liste de types VIDE — voulait dire « contre tout » (« +2 à toutes mes
+## sauvegardes »). Depuis que ce bonus est un dictionnaire { type : montant }, il faut une CLÉ pour le dire, et c'est
+## celle-ci : `{ "tout": 2 }`.
+##
+## ⚠️ IL EST PROPOSÉ DANS LES TROIS MENUS (classe, race, objet) comme les autres mots — voir
+## `Statuts.get_vocabulaire_du_bonus_de_sauvegarde` — et il ne veut RIEN dire ailleurs : ce n'est pas un type.
+const MOT_DE_TOUS_LES_TYPES: String = "tout"
+
+## Les catégories d'un GENRE d'effet — le mot à écrire dans `EffetCapacite.categories_dispel` pour lever
 ## ce genre d'état. Rend une chaîne vide pour les genres qui ne sont pas des états (voir ci-dessus).
 static func get_categorie_du_genre(genre: GameConstants.Effect) -> String:
 	match genre:
