@@ -1,5 +1,26 @@
+@tool
 class_name FicheItem
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE FICHE PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les trois champs ci-dessous n'auraient AUCUN
+## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
+## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
+##
+## ⭐ TROIS CHAMPS, TROIS CATALOGUES ICI : les TYPES d'un bonus de sauvegarde (les mots du moteur PLUS les états écrits,
+## réunis par `Statuts.get_vocabulaire_des_types_d_effet`), les FAMILLES D'ARMES du d20 (`CATEGORIES_D20`) et la
+## CATÉGORIE DU TRIANGLE SRPG (`CATEGORIES_SRPG`). Voir `MenusDeLInspecteur`.
+func _validate_property(propriete: Dictionary) -> void:
+	match str(propriete.get("name", "")):
+		"types_sauvegarde":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"d20_categories":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
+		"srpg_categorie":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
 
 # --- INFORMATIONS GÉNÉRALES ---
 @export_group("Identité")
@@ -177,10 +198,11 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## à la RÈGLE DES ÉNUMÉRÉS de ce projet (« on ajoute à la fin ») — un `.tres` garde la VALEUR de l'énuméré, donc une
 ## famille insérée au MILIEU re-pointerait en silence toutes les armes déjà réglées. Une chaîne, elle, s'élargit dans
 ## n'importe quel ordre.
-## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège de ce vocabulaire,
-## une faute de frappe qui ne casse rien mais fait qu'une arme n'est JAMAIS maîtrisée, en silence. ⚠️ La liste vit dans
-## `GameConstants.CATEGORIES_D20` (et elle est recopiée ici en clair, parce que l'annotation ne sait pas la lire) :
-## c'est là qu'on élargit, et `Tests/test_categories_d_arme.gd` échoue si les deux oublient un mot.
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : c'est ce qui supprime le
+## seul piège de ce vocabulaire, une faute de frappe qui ne casse rien mais fait qu'une arme n'est JAMAIS maîtrisée, en
+## silence. ⚠️ La liste vit dans `GameConstants.CATEGORIES_D20` et NULLE PART AILLEURS : la fiche la demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`), et `Tests/test_categories_d_arme.gd` vérifie que les quatre champs
+## qui la proposent s'accordent bien avec elle.
 ## ⚠️ La valeur enregistrée reste la CHAÎNE (rien à migrer), et une famille inattendue reste permise : l'annotation
 ## n'est qu'une aide à la saisie.
 ##
@@ -201,17 +223,15 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## Une arme « épée » + « martiale » est donc maniée par qui connaît l'UNE OU L'AUTRE, et c'est tout l'intérêt : un don
 ## « armes martiales » couvre la hache, l'épée et la masse d'un coup, chacune continuant de porter sa famille précise.
 ## ⚠️ Un GROUPEMENT (« martiale », « simple », « de guerre »…) s'écrit ici comme n'importe quelle famille et n'a rien de
-## spécial : pour le proposer dans le menu, on élargit `GameConstants.CATEGORIES_D20`, et les trois autres recopies
-## suivent (l'essai des catégories dit laquelle on a oubliée).
+## spécial : pour le proposer dans le menu, on élargit `GameConstants.CATEGORIES_D20`, et les TROIS autres champs qui la
+## proposent (la classe, la race, les effets) suivent TOUT SEULS — leurs menus se calculent depuis elle.
 ##
 ## ⭐⭐⭐ LUE DEPUIS LE 25 DÉC. 2026 : `FicheEntite.get_ajustement_de_maitrise_de_l_arme` compare ces familles à celles
 ## que la CLASSE sait manier (`DefinitionClasse.armes_maitrisees`) et en tire le seul ajustement de l'attaque d'arme —
 ## la 5e retire son bonus de maîtrise à l'arme inconnue, la 4e ajoute celui de l'arme connue, la 3e donne −4 à
 ## l'inconnue. Et un BONUS d'effet (`ATTAQUE_CATEGORIE_ARME`, `DEGATS_CATEGORIE_ARME`) se pose dès qu'UNE famille de
 ## l'arme est dans la sienne (voir `FicheEntite.get_bonus_par_categorie_d_arme`).
-@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
-	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
-	"exotique") var d20_categories: Array[String] = []
+@export var d20_categories: Array[String] = []
 ## ⭐⭐⭐⭐ LE BONUS DE MAÎTRISE DE CETTE ARME EN 4e ÉDITION (règle de l'auteur, 25 déc. 2026 : « 4e — l'arme porte son
 ## propre bonus de maîtrise (+2 ou +3, un champ à créer sur FicheItem) »).
 ##
@@ -241,10 +261,11 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## au MILIEU re-pointerait EN SILENCE tous les objets déjà réglés. Une chaîne, elle, s'élargit dans n'importe quel ordre —
 ## exactement ce qu'un triangle demande quand il s'enrichit d'armes nouvelles.
 ##
-## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège de ce vocabulaire —
-## une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS, en silence. ⚠️ La liste vit dans
-## `GameConstants.CATEGORIES_SRPG` (et elle est recopiée ici en clair, parce que l'annotation ne sait pas la lire) :
-## c'est là qu'on élargit, et `Tests/test_triangle_des_armes.gd` échoue si les deux OUBLIENT un mot.
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : c'est ce qui supprime le
+## seul piège de ce vocabulaire — une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS, en
+## silence. ⚠️ La liste vit dans `GameConstants.CATEGORIES_SRPG` et NULLE PART AILLEURS : la fiche la demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`), et `Tests/test_triangle_des_armes.gd` vérifie que les trois champs
+## qui la proposent s'accordent bien avec elle.
 ## ⚠️ La valeur enregistrée reste la CHAÎNE (rien à migrer), et une catégorie inattendue reste permise : l'annotation
 ## n'est qu'une aide à la saisie.
 ##
@@ -256,8 +277,7 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT L'OBJET EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse, et aucune
 ## influence sur le choix de l'animation. C'est le cas de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un
 ## pouce.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie",
-	"couteau", "bâton") var srpg_categorie: String = ""
+@export var srpg_categorie: String = ""
 ## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CETTE ARME (22 déc. 2026) : ce qu'elle gagne ou perd selon CE QU'ELLE AFFRONTE
 ## — une catégorie du triangle, une race, une classe. Voir `EffetConditionnel`, qui porte la donnée et son explication.
 ##
@@ -426,22 +446,12 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — lus en minuscules, et une LISTE VIDE vaut
 ## « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
 ##
-## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER (25 déc. 2026) : les 29 mots du moteur
-## (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui. C'est
-## le même vocabulaire que la CLASSE et la RACE (`DefinitionClasse.types_sauvegarde`,
-## `DefinitionRace.types_sauvegarde`) : les trois savent dire « +2 contre le feu », et l'anneau ne doit pas se saisir
-## plus mal que le trait d'une classe.
-##
-## ⚠️⚠️ UNE RECOPIE, ET NON UN MENU CALCULÉ : l'inspecteur de Godot ne lit que l'annotation (voir la longue explication
-## de `FicheCapacite.types`). Un ÉTAT NOUVEAU demande donc d'écrire son identifiant dans les cinq menus, et c'est
-## `Tests/test_types_d_effet.gd` qui le réclame.
-@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
-	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
-	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
-	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
-	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
-	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
-	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
+## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les 29 mots du moteur (`GameConstants.TYPES_D_EFFET`),
+## puis les identifiants d'ÉTATS écrits — `Statuts.get_vocabulaire_des_types_d_effet()` dit lequel, et la fiche le lui
+## demande dans son `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ C'est le même vocabulaire que la CLASSE et la
+## RACE (`DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`) : les trois savent dire « +2 contre le
+## feu », et l'anneau ne doit pas se saisir plus mal que le trait d'une classe.
+@export var types_sauvegarde: Array[String] = []
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).

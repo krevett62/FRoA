@@ -2,6 +2,17 @@
 class_name FicheEntite
 extends Resource
 
+
+## ⭐⭐⭐⭐⭐ LE MENU DE LA PALETTE, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026).
+##
+## ⚠️ LA FICHE ÉTAIT DÉJÀ `@tool` (elle s'exécute dans l'éditeur), donc rien d'autre à faire : l'inspecteur CONSTRUIT son
+## instance et appelle cette fonction avant d'afficher la propriété. Les noms des vingt variantes étaient recopiés dans
+## le `@export_enum` de `palette` ; ils vivent maintenant dans `GameConstants.NOMS_DES_PALETTES`, à côté des couleurs, et
+## `Tests/test_palettes.gd` vérifie que le menu proposé est bien cette liste-là (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "palette":
+		MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.NOMS_DES_PALETTES)
+
 @export_group("Identité")
 ## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
 @export var nom: String = "Gobelin"
@@ -134,11 +145,10 @@ extends Resource
 ## ⚠️ C'EST UNE COULEUR, PAS UNE RÈGLE : elle ne change ni les caractéristiques, ni les dégâts, ni l'équipement — rien
 ## qu'un dessin. Deux chevaliers identiques peuvent donc se distinguer à l'œil dans la même rencontre.
 ##
-## ⚠️⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE : l'annotation ne sait pas
-## lire une constante, c'est donc écrit deux fois, et `Tests/test_palettes.gd` échoue si les deux dérivent.
-@export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
-	"Magenta", "Brun", "Vert pomme", "Vert tendre", "Menthe", "Bleu ciel", "Indigo", "Pourpre",
-	"Rose") var palette: int = 0
+## ⚠️ LA LISTE DES NOMS VIENT DE `GameConstants.NOMS_DES_PALETTES`, DANS LE MÊME ORDRE QUE LES COULEURS, ET LE MENU SE
+## CALCULE : plus rien n'est recopié ici (voir `_validate_property` en tête de fichier), et `Tests/test_palettes.gd`
+## vérifie que l'éditeur propose bien cette liste-là. ⚠️ 0 = aucune teinte, et donc aucun matériau posé sur les images.
+@export var palette: int = 0
 
 
 ## ⭐⭐⭐⭐ LA SÉRIE DE CET ÉCRAN, POUR L'ARME QUE CETTE CRÉATURE TIENT EN MAIN DROITE (22 déc. 2026).
@@ -5332,12 +5342,13 @@ func get_ajustement_de_maitrise_de_l_arme(main_secondaire: bool = false) -> int:
 	return 0
 
 
-## ⭐⭐ LES FAMILLES D'ARMES QUE LA CLASSE DE CE PERSONNAGE SAIT MANIER — la liste FIGÉE de
+## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE LA CLASSE DE CE PERSONNAGE SAIT MANIER — la liste FIGÉE de
 ## `DefinitionClasse.armes_maitrisees` (décision de l'auteur, 25 déc. 2026 : « sur la classe oui »), et rien d'autre.
 ##
-## ⚠️⚠️ C'EST CE VIDE QUI VEUT DIRE « TOUTES » (voir maitrise_la_famille_d_arme) : cette liste-là seule décide si le
-## personnage a une LIMITE. Ce que ses effets lui enseignent vient PAR-DESSUS (voir juste en dessous) et n'y change
-## rien — une classe qui ne dit rien sait déjà tout manier.
+## ⚠️⚠️ ELLE N'EST PLUS LA SEULE QUI DÉCIDE (25 déc. 2026) : depuis que la règle est « ce qu'un personnage sait manier,
+## c'est l'UNION de sa RACE, de sa CLASSE et de ses DONS » (voir `maitrise_la_famille_d_arme`), une liste vide ne veut
+## plus dire « toutes » mais « elle n'enseigne RIEN » — c'est l'union ENTIÈRE qui est vide qui veut dire « aucune arme ».
+## ⭐ Et ce que ses effets lui enseignent vient par-dessus (voir juste en dessous).
 func get_familles_d_armes_de_la_classe() -> Array[String]:
 	var def_classe := get_definition_classe()
 	if def_classe == null:
@@ -5366,10 +5377,31 @@ func get_familles_d_armes_enseignees_par_les_effets() -> Array[String]:
 	return familles
 
 
+## ⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE LA RACE DE CE PERSONNAGE SAIT MANIER (25 déc. 2026 — demande de l'auteur : « une
+## race enseigne aussi des familles d'armes (un elfe qui sait l'arc, un nain qui sait la hache) ? »).
+##
+## ⚠️ ELLE AJOUTE, ELLE NE LIMITE JAMAIS : la seule liste qui puisse RESTREINDRE est celle de la CLASSE (voir
+## `maitrise_la_famille_d_arme`), et c'est pour ça que cette fonction n'a pas à connaître les garde-fous de l'autre.
+func get_familles_d_armes_de_la_race() -> Array[String]:
+	var def_race := get_definition_race()
+	if def_race == null:
+		return []
+	return def_race.armes_maitrisees.duplicate()
+
+
 ## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CE PERSONNAGE SAIT MANIER — LA question, posée une seule fois pour les trois
-## éditions : ce que sa CLASSE déclare, PLUS ce que ses effets lui ont enseigné (les deux sources, et rien d'autre).
+## éditions : ce que sa CLASSE déclare, PLUS ce que sa RACE lui a appris, PLUS ce que ses effets lui ont enseigné (les
+## trois sources, et rien d'autre). ⚠️ La RACE est arrivée le 25 déc. 2026 (« c'est la même mécanique que la classe,
+## avec l'union des deux ») : un elfe qui sait l'arc le sait quelle que soit sa classe, et cela ne retire rien.
+##
+## ⚠️⚠️ L'UNION, ET ELLE SEULE, DÉCIDE (règle de l'auteur, 25 déc. 2026 : « armes qu'un personnage sait manier = union
+## (armes.race, armes.classe, armes.dons) : si l'union est vide, il ne sait manier aucune arme ») : les trois sources
+## s'ADDITIONNENT, aucune ne retire rien, et c'est cette liste-là que lisent les écrans.
 func get_familles_d_armes_maitrisees() -> Array[String]:
 	var familles := get_familles_d_armes_de_la_classe()
+	for famille in get_familles_d_armes_de_la_race():
+		if not familles.has(famille):
+			familles.append(famille)
 	for famille in get_familles_d_armes_enseignees_par_les_effets():
 		if not familles.has(famille):
 			familles.append(famille)
@@ -5378,19 +5410,30 @@ func get_familles_d_armes_maitrisees() -> Array[String]:
 
 ## Ce personnage sait-il manier cette FAMILLE d'armes — les mots de `FicheItem.d20_categories` ?
 ##
-## ⚠️⚠️ DEUX RÉPONSES « OUI » SONT LES GARDE-FOUS DE CETTE RÈGLE, et ce ne sont pas des oublis :
-##   • une famille VIDE — une arme hors catégorie, l'état de TOUT le catalogue aujourd'hui — n'est jamais reprochée :
-##     on ne peut pas ne pas connaître une famille que l'arme ne déclare pas ;
-##   • une CLASSE QUI NE DÉCLARE RIEN sait tout manier — c'est ce qui fait que ce chantier ne change aucun
-##     personnage existant, ni les classes du jeu, ni les monstres. ⚠️ Un don qui enseigne une famille à un tel
-##     personnage ne lui apprend donc rien, et c'est normal : il n'avait rien à apprendre.
+## ⭐⭐⭐⭐⭐ LA RÈGLE DE L'AUTEUR (25 déc. 2026) : « armes qu'un personnage sait manier = union (armes.race, armes.classe,
+## armes.dons) : si l'union est vide, il ne sait manier aucune arme ».
+##
+## ⚠️⚠️ LES DEUX SEULES RÉPONSES « OUI », et ce ne sont pas des oublis :
+##   • une famille VIDE — une arme hors catégorie, l'état de TOUT le catalogue aujourd'hui — n'est jamais reprochée : on
+##     ne peut pas ne pas connaître une famille que l'arme ne déclare pas. ⭐ C'est ce qui fait que la nouvelle
+##     convention NE CHANGE RIEN tant que les objets ne portent pas de famille, même avec des classes et des races
+##     muettes : elles ne savent rien manier, mais leurs armes ne déclarent rien non plus (l'auteur : « avant de mettre
+##     des types dans les objets il faut donner les maitrises aux classes et races dans un premier temps ») ;
+##   • une famille que l'UNION des trois sources nomme (voir `get_familles_d_armes_maitrisees`).
+##
+## ⚠️ ON NE PASSE PAS PAR LE « vide veut dire toutes » DE `_la_liste_couvre_la_famille`, qui sert aux BONUS d'un effet
+## (`get_bonus_par_categorie_d_arme`, où une liste vide vaut « toutes les armes ») : ici, une union vide veut dire
+## « AUCUNE arme ». C'est la seule différence entre les deux lectures, et elle est voulue.
 ## ⚠️ La comparaison ignore la casse et les espaces autour, comme partout dans le projet pour des mots libres.
 func maitrise_la_famille_d_arme(famille: String) -> bool:
 	if famille.strip_edges().is_empty():
 		return true
-	if get_familles_d_armes_de_la_classe().is_empty():
-		return true
-	return _la_liste_couvre_la_famille(get_familles_d_armes_maitrisees(), famille)
+	# ⚠️⚠️ L'UNION VIDE EST UNE RÉPONSE, ET C'EST « NON » : ce n'est PAS le vide de `_la_liste_couvre_la_famille`, où il
+	# veut dire « toutes ». On tranche donc AVANT de l'appeler, sans toucher à sa convention.
+	var maitrisees := get_familles_d_armes_maitrisees()
+	if maitrisees.is_empty():
+		return false
+	return _la_liste_couvre_la_famille(maitrisees, famille)
 
 
 ## ⭐⭐⭐⭐ LES FAMILLES D'UNE ARME SONT-ELLES MANIÉES ? — LE TEST EN « OU » DE L'AUTEUR (25 déc. 2026 : « on pourrait

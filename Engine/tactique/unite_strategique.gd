@@ -1,5 +1,20 @@
+@tool
 class_name UniteStrategique
 extends Node2D
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE LA PALETTE, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ CE NŒUD EST `@tool` POUR CETTE SEULE RAISON : l'inspecteur de Godot ne construit pas d'instance d'un script qui
+## ne l'est pas, donc il n'appellerait jamais cette fonction et le champ `palette` n'aurait AUCUN menu — les noms des
+## vingt variantes étaient recopiés ici, ils vivent maintenant dans `GameConstants.NOMS_DES_PALETTES`, à côté des
+## couleurs (voir `MenusDeLInspecteur`).
+##
+## ⚠️⚠️ ET C'EST POURQUOI `_ready` NE FAIT RIEN DANS L'ÉDITEUR (voir plus bas) : un nœud `@tool` VOIT son code tourner
+## dans l'éditeur, et construire une unité — ou peindre ses images — n'y a aucun sens.
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "palette":
+		MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.NOMS_DES_PALETTES)
 
 ## ⭐⭐⭐ UNE UNITÉ DU MODE STRATÉGIQUE (21 déc. 2026, demande de l'auteur) : son MODÈLE, son NIVEAU, sa GRAINE et son
 ## ÉQUIPEMENT — et rien d'autre.
@@ -68,17 +83,21 @@ const GROUPE: StringName = &"unites_strategiques"
 ## ⚠️ AUCUNE (0, le défaut) : elle ne dit rien, et l'unité garde la couleur de son modèle — donc rien ne change pour les
 ## unités d'aujourd'hui. Le jour où un modèle portera lui-même une palette, « Aucune » ici voudra dire « la sienne ».
 ##
-## ⚠️ LA LISTE DES NOMS DOIT SUIVRE `GameConstants.PALETTES_DE_TISSU`, DANS LE MÊME ORDRE (comme celle de `FicheEntite`) :
-## c'est une annotation, elle ne sait pas lire une constante, et `Tests/test_palettes.gd` échoue si les deux dérivent.
-@export_enum("Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu", "Violet",
-	"Magenta", "Brun", "Vert pomme", "Vert tendre", "Menthe", "Bleu ciel", "Indigo", "Pourpre",
-	"Rose") var palette: int = 0
+## ⚠️ LA LISTE DES NOMS VIENT DE `GameConstants.NOMS_DES_PALETTES`, DANS LE MÊME ORDRE QUE LES COULEURS, ET LE MENU SE
+## CALCULE : plus rien n'est recopié ici (voir `_validate_property` en tête de fichier), et `Tests/test_palettes.gd`
+## vérifie que ce que l'éditeur propose est bien cette liste-là.
+@export var palette: int = 0
 
 ## L'unité construite, gardée pour qu'un même nœud ne la fabrique qu'UNE fois.
 var _unite: FicheEntite = null
 
 
 func _ready() -> void:
+	# ⚠️⚠️ RIEN DANS L'ÉDITEUR (25 déc. 2026) : ce nœud est `@tool` pour que l'inspecteur propose son menu de palette
+	# (voir `_validate_property` en tête de fichier), et non pour que son code tourne dans l'éditeur — construire une
+	# unité et peindre ses images n'y a aucun sens, et le catalogue y serait interrogé sans raison.
+	if Engine.is_editor_hint():
+		return
 	add_to_group(GROUPE)
 	# ⚠️ ON LA CONSTRUIT À L'ENTRÉE EN SCÈNE (le niveau est chargé), mais `unite()` sait la refaire si un appelant
 	# arrive avant que les définitions du jeu soient prêtes — voir plus bas.

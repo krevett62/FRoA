@@ -5,7 +5,7 @@ extends Node
 ## liste à deux si tu veux ;) »).
 ##
 ## CE QU'IL FAUT GARDER, ET RIEN D'AUTRE : la CONSTANTE (`GameConstants.TYPES_D_EFFET`) et les CINQ menus qui la
-## recopient disent la même chose — et la part qui vient du CODE doit rester alignée sur `GameConstants.TypeDegats`,
+## proposent s'accordent — et la part qui vient du CODE doit rester alignée sur `GameConstants.TypeDegats`,
 ## parce que c'est le moteur qui écrit ces mots-là tout seul : un « +2 contre le feu » ne trouverait plus un sort de feu
 ## si les deux listes se désalignaient.
 ##
@@ -20,14 +20,19 @@ extends Node
 ##
 ## ⚠️⚠️ LES IDENTIFIANTS D'ÉTATS DU CATALOGUE NE SONT PAS DANS CETTE CONSTANTE, ET CE N'EST PAS UNE PERTE : ils vivent
 ## dans les DONNÉES (34 aujourd'hui), donc une liste figée serait périmée dès que l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT
-## POURTANT PROPOSÉS, ET C'EST LE SENS DE CET ESSAI : les cinq `@export_enum` les portent RECOPIÉS, parce que
-## l'INSPECTEUR DE GODOT ne lit QUE l'annotation — un menu calculé par la fiche (`_validate_property`) y reste invisible,
-## le moteur ne construisant pas d'instance d'un script sans `@tool` (mesuré et documenté le 25 déc. 2026, après le
-## signalement de l'auteur : « ils n'apparaissent pas dans l'inspecteur »).
+## POURTANT PROPOSÉS, ET C'EST LE SENS DE CET ESSAI : les cinq champs demandent les DEUX moitiés à
+## `Statuts.get_vocabulaire_des_types_d_effet()` dans leur `_validate_property` (voir `MenusDeLInspecteur`), et
+## l'inspecteur de Godot les reçoit parce que CHACUNE de ces cinq fiches est `@tool`.
 ##
-## ⚠️⚠️ QUAND CET ESSAI PASSE AU ROUGE APRÈS L'AJOUT D'UN ÉTAT, IL N'Y A RIEN À RÉPARER DEDANS : il faut écrire
-## l'identifiant manquant dans les CINQ menus, et c'est tout — l'essai le dit en clair, prêt à coller (voir
-## `_reclamer_les_mots_manquants`). C'est le prix de l'inspecteur, et l'auteur l'a accepté.
+## ⚠️⚠️ ON A D'ABORD CRU QUE C'ÉTAIT IMPOSSIBLE, ET C'EST CET ESSAI QUI A TRANCHÉ : sans `@tool`, l'inspecteur ne
+## construit pas d'instance, `_validate_property` n'est jamais appelé, et le menu reste VIDE — les cinq champs
+## recopiaient donc la liste à la main. ⭐ L'auteur a mesuré l'inverse le 25 déc. 2026 (« Le @tool fonctionne! ») : la
+## recopie a disparu partout, et cet essai éprouve depuis le MÉCANISME — la fiche est-elle encore `@tool`, et
+## propose-t-elle bien ce que le catalogue lui donne ?
+##
+## ⚠️⚠️ QUAND IL PASSE AU ROUGE, C'EST DONC LA FICHE QU'ON RÉPARE, JAMAIS LA DONNÉE : un état ajouté au catalogue
+## apparaît tout seul dans les cinq menus, donc un menu incomplet veut dire qu'un `_validate_property` a été cassé ou
+## qu'un `@tool` a été oublié. Le message de `_reclamer_les_mots_manquants` dit lequel des cinq champs regarder.
 ##
 ## ⚠️⚠️ ET IL NE JUGE JAMAIS « LE CATALOGUE VIVANT » : d'autres essais du projet FABRIQUENT des états (`fabrique_ronge`,
 ## `fabrique_resiste`…) qui restent dans le catalogue du processus sans qu'aucun `.tres` ne les porte (voir
@@ -109,10 +114,10 @@ func test_les_cinq_menus_proposent_le_meme_vocabulaire() -> void:
 ## 3. LES MOTS QUI VIENNENT DES DONNÉES : PROPOSÉS, ET LUS
 ## ==============================================================================
 
-## ⚠️⚠️ C'EST LA RAISON D'ÊTRE DE LA RECOPIE (question de l'auteur, 25 déc. 2026 : « on ne peut pas faire ça comme les
-## types d'armes? […] l'édition dans l'inspecteur est impossible pour certains types du coup (pas de statuts) »). Un
-## identifiant d'état est une DONNÉE : l'annotation ne peut pas la lire, et l'inspecteur ne lit QU'ELLE — alors on
-## l'écrit dans le menu, à la main, et l'état du catalogue se propose comme les autres mots.
+## ⚠️⚠️ C'EST LA RAISON D'ÊTRE DU MENU CALCULÉ (question de l'auteur, 25 déc. 2026 : « on ne peut pas faire ça comme
+## les types d'armes? […] l'édition dans l'inspecteur est impossible pour certains types du coup (pas de statuts) »). Un
+## identifiant d'état est une DONNÉE : aucune annotation ne peut la lire, et c'est exactement ce qu'un menu CALCULÉ sait
+## faire — la fiche demande le vocabulaire au catalogue au moment de l'afficher.
 ##
 ## ⭐ On éprouve donc les DEUX MOITIÉS d'un même mot : il est PROPOSÉ par le menu, puis le moteur le LIT quand il est
 ## rangé sur un effet. ⚠️ Aucun identifiant n'est écrit en dur : on prend le premier ÉTAT ÉCRIT du catalogue (jamais un
@@ -128,7 +133,7 @@ func test_un_identifiant_d_etat_est_propose_et_se_range() -> void:
 	var statut := str(identifiants[0])
 	_verifier(
 		_vocabulaire_propose(EffetCapacite.new(), "types").has(statut),
-		"⭐⭐⭐ L'inspecteur propose « %s » : c'est ce que l'annotation seule ne savait pas faire" % statut
+		"⭐⭐⭐ L'inspecteur propose « %s » : c'est ce qu'aucune annotation ne saurait faire" % statut
 	)
 	var effet := EffetCapacite.new()
 	effet.types = [statut] as Array[String]
@@ -150,9 +155,9 @@ func test_un_identifiant_d_etat_est_propose_et_se_range() -> void:
 ## en l'état actuel, l'édition dans l'inspecteur est impossible pour certains types du coup (pas de statuts) ».
 ##
 ## ⚠️⚠️ LES DEUX SURFACES, ET L'ACCORD QU'IL FAUT TENIR : l'INSPECTEUR DE GODOT et l'ÉDITEUR DE DONNÉES lisent le
-## MÊME `hint_string` — celui de l'annotation, où les deux moitiés sont recopiées —, donc les deux montrent la même
-## liste, dans le même ordre (ce que l'essai nº 2 vérifie). Reste à l'ÉCRAN une chose que l'inspecteur ne sait pas faire
-## pour soixante cases : poser un TITRE entre les deux moitiés. C'est ce qui est mesuré ici.
+## MÊME `hint_string` — celui que la fiche CALCULE pour l'occasion —, donc les deux montrent la même liste, dans le même
+## ordre (ce que l'essai nº 2 vérifie). Reste à l'ÉCRAN une chose que l'inspecteur ne sait pas faire pour soixante cases :
+## poser un TITRE entre les deux moitiés. C'est ce qui est mesuré ici.
 ##
 ## ⭐⭐⭐⭐⭐ ET LE TITRE N'EST PAS PILOTÉ PAR UNE LISTE DE CHAMPS (25 déc. 2026, devant la remarque de l'auteur : « ça
 ## ferait deux listes de plus à maintenir et éprouver dans le test ») : l'éditeur reconnaît un menu à deux moitiés SUR CE
@@ -240,9 +245,10 @@ func _vocabulaire_propose(fiche: Object, champ: String) -> Array[String]:
 	return mots
 
 
-## ⚠️⚠️ QUAND UN MENU NE PORTE PAS TOUT LE VOCABULAIRE, L'ESSAI DIT QUOI ÉCRIRE : le seul renseignement utile est le mot
-## manquant, et il n'y a rien à réparer dans cet essai (voir l'en-tête). On rend donc les mots PRÊTS À COLLER dans
-## l'annotation du champ, guillemets et virgule compris.
+## ⚠️⚠️ QUAND UN MENU NE PORTE PAS TOUT LE VOCABULAIRE, L'ESSAI DIT OÙ REGARDER : depuis le 25 déc. 2026 ce n'est plus
+## une annotation à compléter (il n'y en a plus nulle part) — c'est la FICHE qui a cessé de calculer son menu. On nomme
+## donc les mots manquants, pour mesurer l'ampleur, et l'on envoie sur le seul remède : son `@tool` et son
+## `_validate_property`.
 func _reclamer_les_mots_manquants(ou: String, obtenu: Array[String], attendu: Array[String]) -> void:
 	var manquants := PackedStringArray()
 	for mot in attendu:
@@ -251,8 +257,8 @@ func _reclamer_les_mots_manquants(ou: String, obtenu: Array[String], attendu: Ar
 	if manquants.is_empty():
 		return
 	push_error(
-		"⭐⭐ À COLLER DANS L'ANNOTATION DU CHAMP %s : %s — l'inspecteur ne lit que l'annotation, et il manque %d mot(s)"
-			% [ou, " ".join(manquants), manquants.size()]
+		"⭐⭐ LE MENU DE %s EST INCOMPLET (%d mot(s) : %s). ⚠️ Le CATALOGUE n'est pas en cause — il se lit tout seul : c'est la FICHE qu'il faut regarder, son @tool (sans lui, l'inspecteur n'appelle jamais _validate_property) et le champ qu'elle complète (voir MenusDeLInspecteur)."
+			% [ou, manquants.size(), " ".join(manquants)]
 	)
 
 

@@ -20,9 +20,11 @@ func test_le_vocabulaire_des_palettes_tient_ensemble() -> void:
 	_debut("Les palettes et chaque menu déroulant disent la même chose, et tiennent dans le shader")
 	var couleurs := GameConstants.PALETTES_DE_TISSU
 	_verifier(couleurs.size() >= 8, "⭐ Au moins huit variantes (%d)" % couleurs.size())
-	# ⚠️⚠️ LE NOMBRE DE NOMS DE CHAQUE MENU DÉROULANT DOIT ÊTRE CELUI DES COULEURS : une annotation ne sait pas lire une
-	# constante, les listes sont donc écrites séparément, et rien d'autre ne dirait qu'elles ont divergé. ⭐⭐⭐ ET IL Y A
-	# MAINTENANT DEUX PORTEURS : la fiche d'une créature, et l'unité posée sur une carte stratégique (22 déc. 2026).
+	# ⚠️⚠️ LE NOMBRE DE NOMS DE CHAQUE MENU DÉROULANT DOIT ÊTRE CELUI DES COULEURS, ET DANS LE MÊME ORDRE : les noms
+	# vivent dans `GameConstants.NOMS_DES_PALETTES`, juste à côté des couleurs, et les deux menus SE CALCULENT depuis eux
+	# depuis le 25 déc. 2026 (voir la fiche de chaque porteur, et `MenusDeLInspecteur`). ⚠️ Ce qui peut encore se casser
+	# est le MÉCANISME : un `_validate_property` retiré laisserait un porteur sans menu, et c'est ici que ça se verrait.
+	# ⭐⭐⭐ ET IL Y A DEUX PORTEURS : la fiche d'une créature, et l'unité posée sur une carte stratégique (22 déc. 2026).
 	for porteur in [
 		{"objet": FicheEntite.new() as Object, "nom": "FicheEntite"},
 		{"objet": UniteStrategique.new() as Object, "nom": "UniteStrategique"},
@@ -32,6 +34,13 @@ func test_le_vocabulaire_des_palettes_tient_ensemble() -> void:
 		_egal(
 			noms.size(), couleurs.size(),
 			"⭐⭐ %s propose autant de noms que la liste a de couleurs" % nom
+		)
+		# ⭐⭐⭐⭐⭐ ET DANS LE MÊME ORDRE, MOT POUR MOT : c'est ce qui empêche le menu de proposer « Violet » pour un rose.
+		# Les noms vivent dans `GameConstants.NOMS_DES_PALETTES`, juste à côté des couleurs, et c'est CETTE liste que le
+		# menu doit rendre — pas un texte voisin qui aurait dérivé.
+		_egal(
+			noms, GameConstants.NOMS_DES_PALETTES,
+			"⭐⭐ %s propose exactement les noms de GameConstants.NOMS_DES_PALETTES, dans l'ordre" % nom
 		)
 		_egal(str(noms[0]), "Aucune", "⚠️ La première entrée de %s est « Aucune »" % nom)
 		if porteur["objet"] is Node:

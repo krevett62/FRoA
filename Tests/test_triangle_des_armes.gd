@@ -332,20 +332,22 @@ func test_la_categorie_choisit_la_planche_de_l_arme() -> void:
 ## libre : une faute de frappe (« hache de jet » au lieu de « hache », « epee » sans accent) ne casse rien, elle fait que
 ## l'avantage ne se déclenche JAMAIS, en silence.
 ##
-## ⚠️⚠️ CE TEST EST LE GARDE-FOU DE LA RECOPIE, ET C'EST TOUT SON INTÉRÊT : l'annotation `@export_enum` ne sait pas lire
-## une constante, donc la liste vit à TROIS endroits (la constante, l'objet, le pouvoir) et rien d'autre ne dirait qu'elles
-## ont divergé. ⚠️ Il ne recopie AUCUNE donnée : il lit `GameConstants` (le catalogue du CODE) et la fiche elle-même.
+## ⚠️⚠️ CE TEST EST LE GARDE-FOU DU MENU CALCULÉ, ET C'EST TOUT SON INTÉRÊT : les trois champs qui parlent ce vocabulaire
+## le DEMANDENT à `GameConstants.CATEGORIES_SRPG` (25 déc. 2026, voir `MenusDeLInspecteur`), donc rien ne peut plus
+## diverger — mais un `_validate_property` cassé ou un `@tool` oublié laisserait un champ SANS menu, en silence, et c'est
+## ce que cet essai dit. ⚠️ Il ne recopie AUCUNE donnée : il lit `GameConstants` (le catalogue du CODE) et la fiche.
 func test_le_vocabulaire_propose_est_le_meme_partout() -> void:
 	_debut("Le vocabulaire proposé dans l'éditeur est celui de la constante, sur les deux fiches")
 	_verifier(
 		GameConstants.CATEGORIES_SRPG.size() >= 3,
 		"⭐ Le vocabulaire du triangle est là (%d mots)" % GameConstants.CATEGORIES_SRPG.size()
 	)
-	# ⚠️⚠️ LA LISTE VIT MAINTENANT À TROIS ENDROITS, ET LEQUEL COMPTE : la CONSTANTE (`GameConstants.CATEGORIES_SRPG`),
-	# la CATÉGORIE PROPRE de chaque fiche (`srpg_categorie` — c'est elle qui choisit l'animation et qui dit au triangle
-	# ce que l'autre tient), et la CONDITION des entrées (`EffetConditionnel.categories`, la seule qui parle d'un
-	# adversaire). Depuis le 22 déc. 2026, les deux tableaux `srpg_effective_vs` / `srpg_weak_vs` n'existent plus : la
-	# valeur de l'avantage vit dans les effets portés par les entrées, et c'est l'auteur qui l'équilibre.
+	# ⚠️⚠️ TROIS CHAMPS, UNE SEULE LISTE : la CONSTANTE (`GameConstants.CATEGORIES_SRPG`) est la source, et les trois
+	# champs qui la proposent sont la CATÉGORIE PROPRE de chaque fiche (`srpg_categorie` — c'est elle qui choisit
+	# l'animation et qui dit au triangle ce que l'autre tient) et la CONDITION des entrées
+	# (`EffetConditionnel.categories`, la seule qui parle d'un adversaire). Depuis le 22 déc. 2026, les deux tableaux
+	# `srpg_effective_vs` / `srpg_weak_vs` n'existent plus : la valeur de l'avantage vit dans les effets portés par les
+	# entrées, et c'est l'auteur qui l'équilibre.
 	for fiche in [FicheItem.new(), FicheCapacite.new(), EffetConditionnel.new()]:
 		var nom := "L'entrée conditionnelle"
 		var champ := "categories"
@@ -362,7 +364,8 @@ func test_le_vocabulaire_propose_est_le_meme_partout() -> void:
 	_fin("Le vocabulaire proposé par l'éditeur")
 
 
-## LE VOCABULAIRE QUE L'ÉDITEUR PROPOSE SUR CE CHAMP, lu sur la fiche elle-même (`@export_enum`).
+## LE VOCABULAIRE QUE L'ÉDITEUR PROPOSE SUR CE CHAMP, lu sur la fiche elle-même (son menu, d'où qu'il vienne : une
+## annotation, ou le calcul de la fiche).
 ##
 ## ⚠️⚠️ ON PASSE PAR `hint_string`, C'EST-À-DIRE PAR CE QUE L'AUTEUR VOIT RÉELLEMENT dans son menu déroulant : c'est la
 ## proposition de l'éditeur qu'on éprouve, pas une constante recopiée à côté (qui pourrait être juste pendant que le

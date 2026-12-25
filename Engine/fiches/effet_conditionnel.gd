@@ -1,5 +1,17 @@
+@tool
 class_name EffetConditionnel
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LE MENU DE CE QUI EST REGARDÉ EN FACE, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ CETTE FICHE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un
+## script qui ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, `categories` n'aurait aucun menu,
+## sa liste n'étant plus recopiée (elle vit dans `GameConstants.CATEGORIES_SRPG` et nulle part ailleurs). Voir
+## `MenusDeLInspecteur`.
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "categories":
+		MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
 
 ## ⭐⭐⭐⭐⭐ UN EFFET QUI NE S'APPLIQUE QUE CONTRE CERTAINS ADVERSAIRES (22 déc. 2026).
 ##
@@ -51,11 +63,12 @@ enum Avantage {
 ## le `strong_vs` / `weak_vs` de l'auteur, et c'est la seule chose que ce champ fait — il ne change pas le signe de tes
 ## formules (voir le commentaire du haut).
 @export var avantage: Avantage = Avantage.FORT
-## ⭐ LA MÊME LISTE DÉROULANTE QUE `srpg_categorie` (voir `GameConstants.CATEGORIES_SRPG`, où l'on élargit) : une
-## catégorie de ce qui me frappe. ⚠️ Les accents comptent (« épée » n'est pas « epee »), c'est le seul piège de ce
-## vocabulaire libre — et le menu déroulant supprime la faute de frappe, pas l'oubli.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie",
-	"couteau", "bâton") var categories: Array[String] = []
+## ⭐ LA MÊME LISTE DÉROULANTE QUE `srpg_categorie`, CALCULÉE DEPUIS LE CATALOGUE (25 déc. 2026) : une catégorie de ce
+## qui me frappe, dont les mots vivent dans `GameConstants.CATEGORIES_SRPG` et nulle part ailleurs — cette fiche la
+## demande dans son `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Les accents comptent (« épée » n'est pas
+## « epee »), c'est le seul piège de ce vocabulaire libre — et le menu déroulant supprime la faute de frappe, pas
+## l'oubli. ⚠️ Un mot hors menu reste permis et se range tel quel.
+@export var categories: Array[String] = []
 ## ⚠️ LES RACES ET LES CLASSES SONT DÉSIGNÉES PAR LEURS ÉNUMÉRÉS DU JEU (`GameConstants.Races` / `Classes`), donc
 ## impossibles à mal orthographier — contrairement aux catégories, qui sont des mots libres.
 @export var races: Array[GameConstants.Races] = []

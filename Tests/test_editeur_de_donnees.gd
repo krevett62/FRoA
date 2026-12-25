@@ -288,7 +288,7 @@ func test_une_liste_de_familles_se_coche_et_range_le_mot() -> void:
 ##
 ## ⚠️⚠️ C'EST LA RÈGLE QUI REND LES LISTES À MENU UTILISABLES. Depuis le 25 déc. 2026 le menu du champ `types` propose
 ## les DEUX moitiés du vocabulaire — les mots du MOTEUR (les types de dégâts, « spell », « objet ») PUIS les identifiants
-## d'ÉTATS du catalogue, tous RECOPIÉS dans l'annotation de la fiche, parce que l'inspecteur de Godot ne lit qu'elle. ⭐ Il
+## d'ÉTATS du catalogue, que la fiche calcule et lui donne au moment de l'afficher (voir `MenusDeLInspecteur`). ⭐ Il
 ## reste pourtant des mots que ni l'une ni l'autre ne connaît : un état RENOMMÉ ou RETIRÉ du catalogue, dont une fiche
 ## garde la trace. Sans cette règle, ouvrir cette fiche CACHERAIT ce mot : l'auteur croirait l'avoir perdu — et un
 ## formulaire qui ne montre pas ce qu'il enregistre est pire qu'un champ libre.

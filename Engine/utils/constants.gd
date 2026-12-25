@@ -55,14 +55,16 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## « hache », ou « epee » sans accent — la comparaison ne DEVINE rien et les accents comptent) ne casse rien, elle fait
 ## que l'avantage ne se déclenche JAMAIS, en silence. C'est le genre de défaut qu'on ne voit qu'en jouant très longtemps.
 ##
-## ⚠️⚠️ LA LISTE EST RECOPIÉE EN CLAIR DANS TROIS `@export_enum` QUE RIEN NE LIE À ELLE : `FicheItem` ET `FicheCapacite`
-## (les deux fiches, celles que surveille `Tests/test_triangle_des_armes.gd`) ET `EffetConditionnel` (la liste d'un effet
-## conditionnel, complétée le 24 déc. 2026 en même temps que « magie », « couteau » et « bâton »). L'annotation ne sait pas
-## lire une constante, et c'est donc cette constante qui est la SOURCE : l'essai lit les deux listes des fiches et échoue si
-## l'une d'elles dérive d'ici.
+## ⭐⭐⭐⭐⭐ PLUS AUCUNE RECOPIE : LES TROIS CHAMPS LISENT CETTE LISTE (25 déc. 2026). L'auteur a demandé de généraliser
+## le menu calculé après l'essai concluant sur `EffetCapacite` (« Le @tool fonctionne! Tu peux généraliser et également
+## l'appliquer aux autres fonctions qui utilisent des listes recopiées (types d'armes, etc...) ;) ») : `FicheItem` ET
+## `FicheCapacite` (les deux fiches, celles que surveille `Tests/test_triangle_des_armes.gd`) ET `EffetConditionnel` (la
+## liste d'un effet conditionnel, complétée le 24 déc. 2026 en même temps que « magie », « couteau » et « bâton »)
+## complètent maintenant leur menu AVEC CETTE CONSTANTE, par leur `_validate_property` (voir `MenusDeLInspecteur`).
 ##
-## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, puis dans le `@export_enum` des deux fiches (l'essai le dit si l'un des trois
-## est oublié). L'ordre n'a aucune importance, et rien de ce qui est déjà écrit dans un `.tres` ne change.
+## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, et RIEN D'AUTRE — les trois menus suivent tout seuls. L'essai du triangle, lui,
+## n'éprouve plus une recopie (elle n'existe plus) mais le MÉCANISME : il vérifie que les trois champs proposent bien
+## cette liste-là. L'ordre n'a aucune importance, et rien de ce qui est déjà écrit dans un `.tres` ne change.
 ##
 ## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
 ## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une catégorie nouvelle avant de l'ajouter ici).
@@ -85,10 +87,11 @@ const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu"
 ## simples, un objet, une catégorie — et les deux NE SE MÉLANGENT PAS : celle du SRPG décide du triangle et de
 ## l'animation, celle-ci décide de ce qu'une classe SAIT manier. Un objet peut donc porter les deux.
 ##
-## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, puis dans les DEUX `@export_enum` qui le recopient — celui de
-## `FicheItem.d20_categories` (les familles que porte une arme) et celui de `DefinitionClasse.armes_maitrisees` (celles
-## qu'une classe SAIT manier) — l'essai le dit si l'un des trois est oublié. L'ordre n'a aucune importance, et rien de
-## ce qui est déjà écrit dans un `.tres` ne change.
+## ⭐⭐⭐⭐⭐ PLUS AUCUNE RECOPIE, EUX NON PLUS (25 déc. 2026) : les QUATRE champs qui proposaient ces familles
+## (`FicheItem.d20_categories`, `DefinitionClasse.armes_maitrisees`, `DefinitionRace.armes_maitrisees`,
+## `EffetCapacite.categories`) complètent leur menu AVEC CETTE CONSTANTE, par leur `_validate_property` (voir
+## `MenusDeLInspecteur`). ⚠️ `Tests/test_categories_d_arme.gd` les éprouve tous les quatre — il n'éprouve plus une
+## recopie, mais le fait que chacun propose bien cette liste. ⚠️ Il n'y a donc plus QU'UN endroit à élargir : ici.
 ## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
 ## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une famille nouvelle avant de l'ajouter ici).
 ## ⚠️ La liste est un RÉGLAGE : le moteur ne connaît que des comparaisons de mots, jamais ces mots-là. Et une case VIDE
@@ -113,17 +116,20 @@ const CATEGORIES_D20: Array[String] = ["épée", "hache", "masse", "marteau", "d
 ##
 ## ⚠️⚠️ ET LES IDENTIFIANTS D'ÉTATS (« poison », « fear », « petrified »…) N'Y SONT PAS, VOLONTAIREMENT : ils
 ## appartiennent au CATALOGUE (34 aujourd'hui, dans `Resources/Statuts`), donc une liste figée ici serait périmée dès que
-## l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT POURTANT PROPOSÉS À LA SAISIE : les deux `@export_enum` qui recopient cette
-## liste (`FicheCapacite.types` et `EffetCapacite.types`) portent AUSSI les identifiants d'états, recopiés à la main.
-## ⚠️⚠️ C'EST LA SEULE FAÇON, ET ELLE EST MESURÉE (25 déc. 2026) : tenter de compléter le menu par le code
-## (`_validate_property` sur les fiches) MARCHE HORS ÉDITEUR mais reste INVISIBLE dans l'inspecteur de Godot, qui ne
-## construit pas d'instance d'un script sans `@tool` — la doc du moteur le dit noir sur blanc. L'inspecteur ne lit donc
-## QUE l'annotation. Le prix, et l'auteur l'a accepté : un ÉTAT NOUVEAU se recopie dans ces DEUX menus
-## (`Statuts.get_vocabulaire_des_types_d_effet` dit lequel, et `Tests/test_types_d_effet.gd` le réclame).
+## l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT POURTANT PROPOSÉS À LA SAISIE — ET DEPUIS LE 25 DÉC. 2026 TOUT SEUL :
+## `Statuts.get_vocabulaire_des_types_d_effet()` réunit les mots de cette constante ET les états ÉCRITS du catalogue, et
+## les CINQ champs qui portent ce vocabulaire (`FicheCapacite.types`, `EffetCapacite.types`,
+## `DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`, `FicheItem.types_sauvegarde`) le demandent
+## dans leur `_validate_property` (voir `MenusDeLInspecteur`).
+##
+## ⚠️⚠️ ON A D'ABORD CRU QUE C'ÉTAIT IMPOSSIBLE, ET C'ÉTAIT VRAI SANS `@tool` : l'inspecteur de Godot ne construit pas
+## d'instance d'un script qui n'est pas `@tool`, donc un `_validate_property` y restait SANS EFFET — les cinq menus
+## portaient alors la liste RECOPIÉE à la main, et un état nouveau devait s'y écrire cinq fois. ⭐ L'essai du 25 déc.
+## 2026 sur `EffetCapacite` a tranché l'inverse : avec `@tool`, ça marche (l'auteur : « Le @tool fonctionne! »). Un état
+## déposé dans `Resources/Statuts` apparaît donc maintenant dans les cinq menus sans qu'on recopie rien.
 ##
 ## ⚠️ C'EST UNE AIDE À LA SAISIE, PAS UN VERROU : une chaîne inattendue reste permise, comme pour les catégories
-## d'armes du d20 et du SRPG. Les mots de CETTE constante vivent aussi dans les deux `@export_enum` qui les recopient
-## (`FicheCapacite.types` et `EffetCapacite.types`) — l'essai des types dit si l'un des trois en oublie un.
+## d'armes du d20 et du SRPG.
 const TYPES_D_EFFET: Array[String] = [
 	"tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
 	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite",
@@ -190,6 +196,20 @@ const PALETTES_DE_TISSU: Array[Color] = [
 	Color(0.33, 0.28, 0.88),   # 17 — Indigo      (teinte 0,681)
 	Color(0.65, 0.18, 0.72),   # 18 — Pourpre     (teinte 0,812)
 	Color(0.90, 0.35, 0.55),   # 19 — Rose        (teinte 0,939)
+]
+
+## ⭐⭐⭐⭐⭐ LES NOMS DES VARIANTES, DANS LE MÊME ORDRE QUE LES COULEURS (25 déc. 2026) — c'est ce que l'inspecteur
+## propose dans le menu « palette », et c'est donc une DONNÉE, pas une décoration : ces vingt noms vivaient RECOPIÉS dans
+## les deux fiches qui portent une palette (`FicheEntite.palette` et `UniteStrategique.palette`), et les deux les lisent
+## maintenant ICI (voir `MenusDeLInspecteur`).
+##
+## ⚠️⚠️ AUTANT DE NOMS QUE DE COULEURS, DANS LE MÊME ORDRE : c'est ce que `Tests/test_palettes.gd` vérifie, et c'est la
+## seule chose qui empêche le menu de proposer « Violet » pour un rose.
+## ⚠️ ON AJOUTE À LA FIN, jamais au milieu (même règle que les couleurs ci-dessus) : un nom inséré décalerait le menu de
+## toutes les fiches déjà réglées.
+const NOMS_DES_PALETTES: Array[String] = [
+	"Aucune", "Rouge", "Bordeaux", "Orange", "Or", "Olive", "Vert", "Émeraude", "Turquoise", "Bleu",
+	"Violet", "Magenta", "Brun", "Vert pomme", "Vert tendre", "Menthe", "Bleu ciel", "Indigo", "Pourpre", "Rose",
 ]
 
 ## LA TEINTE DU TISSU D'ORIGINE, celle que le shader va CHERCHER dans l'image — le bleu des armures de Fire Emblem (le

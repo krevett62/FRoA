@@ -1,5 +1,24 @@
+@tool
 class_name DefinitionClasse
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE DÉFINITION PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les deux champs ci-dessous n'auraient AUCUN
+## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
+## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
+##
+## ⭐ DEUX CHAMPS, DEUX CATALOGUES : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les états écrits,
+## réunis par `Statuts.get_vocabulaire_des_types_d_effet`) et les FAMILLES D'ARMES qu'elle sait manier
+## (`GameConstants.CATEGORIES_D20`). Voir `MenusDeLInspecteur`.
+func _validate_property(propriete: Dictionary) -> void:
+	match str(propriete.get("name", "")):
+		"types_sauvegarde":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"armes_maitrisees":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
 
 ## Définition d'une classe, côté MOTEUR : dé de vie, progressions (attaque, sauvegardes,
 ## mana, SP, emplacements de sorts), capacités apprises et règles de montée de niveau.
@@ -62,29 +81,12 @@ const NIVEAUX_SORTS: int = 9
 ## types de dégâts, mots libres. ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout »
 ## (voir `ReglesD20.les_types_se_recoupent`).
 ##
-## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER (25 déc. 2026 — demande de l'auteur : « on avait aussi ce champ
-## type dans la définition de classe (de paire avec "bonus sauvegarde contre") […] pour le moment sur la classe c'est
-## encore une liste "libre" du coup on peut écrire n'importe quoi dedans »). Les deux moitiés y sont : les 29 mots du
-## moteur (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui.
-##
-## ⚠️ TOUS LES CHAMPS QUI PARLENT CETTE LANGUE PORTENT LA MÊME RECOPIE, DANS LE MÊME ORDRE (`FicheCapacite.types`,
-## `EffetCapacite.types`, `DefinitionRace.types_sauvegarde`, `FicheItem.types_sauvegarde`, et celui-ci) : c'est ce qui
-## permet à `Tests/test_types_d_effet.gd` de les éprouver d'un coup, et à l'éditeur de données de poser son titre de
-## séparation sur chacun. ⭐ Le JEU, lui, ne lit jamais ce menu : c'est une aide à la saisie.
-##
-## ⚠️⚠️ POURQUOI UNE RECOPIE ET NON UN MENU CALCULÉ, ET CE QU'ELLE COÛTE : voir la longue explication de
-## `FicheCapacite.types` (l'inspecteur de Godot ne lit QUE l'annotation). Le prix est le même ici — un ÉTAT NOUVEAU ne
-## s'ajoute pas tout seul, il faut écrire son identifiant dans les cinq menus, et c'est l'essai qui le réclame.
-##
-## ⚠️ UNE AIDE À LA SAISIE, PAS UN VERROU : un mot absent du menu reste permis et se range tel quel — le cas d'un état
-## renommé ou retiré du catalogue, dont une classe garde la trace.
-@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
-	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
-	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
-	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
-	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
-	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
-	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
+## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les 29 mots du moteur
+## (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS écrits du catalogue —
+## `Statuts.get_vocabulaire_des_types_d_effet()` dit lequel, et cette définition le lui demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Plus aucune recopie nulle part : un ÉTAT NOUVEAU apparaît dans
+## les cinq menus tout seul.
+@export var types_sauvegarde: Array[String] = []
 
 ## --- Déplacement ---
 ## ⭐⭐⭐ CE QUE CETTE CLASSE AJOUTE AU PAS DE SES MEMBRES (21 déc. 2026, demande de l'auteur : « aux définitions de
@@ -298,14 +300,16 @@ const NIVEAUX_SORTS: int = 9
 ## famille, un bonus d'attaque ou de dégâts sur une famille).
 ##
 ## ⭐ LES FAMILLES SONT CELLES DE `GameConstants.CATEGORIES_D20` (« épée », « hache », « bâton »…), écrites avec les
-## MÊMES MOTS que `FicheItem.d20_categories` — le menu déroulant ci-dessous est recopié du catalogue, parce que
-## l'annotation ne sait pas lire une constante (même patron que les catégories du SRPG), et l'essai
-## `Tests/test_categories_d_arme.gd` échoue si l'un des trois oublie un mot.
+## MÊMES MOTS que `FicheItem.d20_categories`. ⚠️ Le menu déroulant SE CALCULE depuis cette constante (25 déc. 2026 —
+## voir `_validate_property` en tête de fichier et `MenusDeLInspecteur`) : plus rien n'est recopié, et
+## `Tests/test_categories_d_arme.gd` vérifie que les quatre champs proposent bien cette liste-là.
 ##
-## ⚠️⚠️ UNE LISTE VIDE VEUT DIRE « TOUTES » : c'est l'état de tout le catalogue aujourd'hui, et c'est ce qui garantit
-## qu'ouvrir cette porte ne change RIEN tant que l'auteur n'a rien rempli — ni ses classes de `d20_custom`, ni les
-## classes de monstres (qui n'ont aucun fichier). Pour qu'une classe ne sache RIEN manier, il faut un cas à part : le
-## jour où l'auteur le demande, ce sera un drapeau à côté de cette liste, et non une exception à la lecture.
+## ⚠️⚠️ UNE LISTE VIDE VEUT DIRE « ELLE N'ENSEIGNE RIEN » (25 déc. 2026 — la convention a CHANGÉ) : ce qu'un personnage
+## sait manier est l'UNION de sa race, de sa classe et de ses dons, et c'est l'union ENTIÈRE qui est vide qui veut dire
+## « aucune arme » (voir `FicheEntite.maitrise_la_famille_d_arme`). ⭐ RIEN NE BOUGE POUR AUTANT tant que les OBJETS ne
+## déclarent pas de famille : une arme sans famille n'est JAMAIS reprochée (le garde-fou juste en dessous). ⚠️ Et l'ordre
+## du chantier compte, comme l'auteur l'a dit : « avant de mettre des types dans les objets il faut donner les maitrises
+## aux classes et races dans un premier temps ».
 ## ⚠️ ET UNE ARME SANS FAMILLE (une liste VIDE sur l'arme) n'est JAMAIS pénalisée : on ne peut pas reprocher à un
 ## personnage de ne pas connaître une famille que son arme ne déclare pas. C'est le second garde-fou de cette règle.
 ## ⚠️ Une arme qui en porte PLUSIEURS (une épée « épée » + « martiale ») est maniée dès qu'UNE d'elles est ici : le
@@ -314,9 +318,9 @@ const NIVEAUX_SORTS: int = 9
 ## ⚠️ ELLE EST LUE PAR LES TROIS ÉDITIONS, chacune à sa façon (voir `FicheEntite.get_ajustement_de_maitrise_de_l_arme`,
 ## le seul endroit qui en fasse quelque chose) : la 5e retire son bonus de maîtrise à l'arme inconnue, la 4e ajoute le
 ## bonus de l'arme connue, la 3e donne −4 à l'inconnue.
-@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
-	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
-	"exotique") var armes_maitrisees: Array[String] = []
+## ⭐ ET SON MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : `GameConstants.CATEGORIES_D20` en est la seule source,
+## la définition le lui demande dans son `_validate_property` (voir `MenusDeLInspecteur`), et rien n'est recopié ici.
+@export var armes_maitrisees: Array[String] = []
 
 ## --- Création ---
 ## Statistiques minimum pour embrasser la classe : { "force": 9, ... }
@@ -926,6 +930,13 @@ func get_resume() -> String:
 				comps.append("%s %s" % [nom_competence, GameConstants.formater_modificateur(bonus)])
 		if not comps.is_empty():
 			morceaux.append("compétences " + ", ".join(comps))
+	# ⭐⭐⭐ LE TRAIT DE SAUVEGARDE CONDITIONNEL (25 déc. 2026 — demande de l'auteur : « oui c'est toujours intéressant
+	# de l'avoir dans le résumé ») : « sauvegarde +2 contre Peur ». ⚠️ La phrase est écrite par le CATALOGUE
+	# (`Statuts.formater_le_bonus_contre`, qui sait nommer un type) et une classe qui n'écrit rien n'ajoute AUCUNE
+	# ligne — même règle que pour la race, qui a le même champ.
+	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre, types_sauvegarde)
+	if not bonus_conditionnel.is_empty():
+		morceaux.append("sauvegarde " + bonus_conditionnel)
 	if systeme != GameConstants.SystemeRegles.D20:
 		morceaux.append("règles " + GameConstants.get_nom_systeme(systeme))
 	if not exigences.is_empty():

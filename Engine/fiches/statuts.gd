@@ -427,16 +427,20 @@ static func get_ids_des_fichiers() -> PackedStringArray:
 ## et les deux mots de catégorie que le moteur pose lui-même) et celle des DONNÉES (les identifiants d'états de
 ## `Resources/Statuts`). C'est le catalogue qui sait ce qu'il porte, donc c'est lui qui rend l'union.
 ##
-## ⚠️⚠️ ELLE NE COMPLÈTE AUCUN MENU TOUTE SEULE, ET C'EST MESURÉ : la tentative du 25 déc. 2026 (`_validate_property`
-## sur les deux fiches) donnait bien les soixante-deux mots HORS ÉDITEUR, mais l'inspecteur de Godot ne l'appelle jamais
-## — le moteur ne construit pas d'instance d'un script sans `@tool`, et ces fichiers sont du code de jeu. Les deux
-## `@export_enum` portent donc la liste ENTIÈRE, recopiée, et c'est CE tableau-ci qui dit ce qu'elles doivent contenir :
-## `Tests/test_types_d_effet.gd` compare les deux. ⚠️ Un état ajouté au dossier apparaît donc comme un mot à recopier
-## (dans `FicheCapacite.types` ET `EffetCapacite.types`), jamais tout seul dans le menu.
+## ⚠️⚠️ ELLE NE COMPLÈTE AUCUN MENU TOUTE SEULE, MAIS C'EST ELLE QUE LES MENUS DEMANDENT : c'est chaque fiche qui
+## appelle, dans son `_validate_property` (voir `MenusDeLInspecteur`) — et pour que l'inspecteur l'appelle, la fiche doit
+## être `@tool`.
+##
+## ⭐⭐⭐⭐⭐ ET C'EST MESURÉ, DANS LES DEUX SENS, LE 25 DÉC. 2026 : sans `@tool`, la tentative donnait bien les soixante-deux
+## mots HORS ÉDITEUR, mais l'inspecteur ne les voyait jamais (le moteur ne construit pas d'instance d'un script sans
+## `@tool`) — les cinq champs recopiaient donc la liste à la main. ⭐ L'essai fait ensuite sur `EffetCapacite` a tranché
+## l'inverse (l'auteur : « Le @tool fonctionne! ») : les CINQ champs demandent maintenant ce vocabulaire, et plus rien
+## n'est recopié nulle part. ⚠️ `Tests/test_types_d_effet.gd` éprouve depuis le MÉCANISME — chaque fiche est-elle
+## encore `@tool` et branchée sur cette fonction ?
 ##
 ## ⚠️ L'ORDRE : les mots du moteur d'abord (dans l'ordre de la constante), puis les identifiants du catalogue dans SON
-## ordre — c'est celui des deux annotations, et l'éditeur de données s'en sert pour poser son titre séparateur. ⚠️ Et
-## SANS DOUBLON : « poison » est un type de dégâts ET un état, il ne compte qu'une fois.
+## ordre — c'est celui des cinq menus, et l'éditeur de données s'en sert pour poser son titre séparateur. ⚠️ Et SANS
+## DOUBLON : « poison » est un type de dégâts ET un état, il ne compte qu'une fois.
 static func get_vocabulaire_des_types_d_effet() -> Array[String]:
 	var mots: Array[String] = []
 	for mot in GameConstants.TYPES_D_EFFET:
@@ -447,6 +451,33 @@ static func get_vocabulaire_des_types_d_effet() -> Array[String]:
 		if not mots.has(str(id)):
 			mots.append(str(id))
 	return mots
+
+
+## ⭐⭐⭐ UNE LISTE DE TYPES, ÉCRITE POUR UNE PHRASE : chaque mot par son NOM quand le catalogue le connaît
+## (« fear » → « Peur »), TEL QUEL sinon (un type de dégâts — « feu » —, un mot libre — « spell »). C'est la règle
+## déjà employée pour les immunités d'une race (`get_nom`).
+static func get_noms_des_types(types: Array[String]) -> String:
+	var noms := PackedStringArray()
+	for mot in types:
+		noms.append(get_nom(str(mot)))
+	return ", ".join(noms)
+
+
+## ⭐⭐⭐ LA PHRASE D'UN BONUS DE SAUVEGARDE CONDITIONNEL (25 déc. 2026) : « +2 contre Peur, spell », ou « +3 contre
+## tout » quand sa liste de types est vide — c'est la MÊME règle qu'au moment du jet (`ReglesD20.les_types_se_recoupent`
+## : une liste vide vaut « contre tout »). Vide quand le montant est nul : c'est ainsi qu'une classe ou une race qui ne
+## dit rien n'ajoute AUCUNE ligne à son résumé.
+##
+## ⚠️ ELLE EST ICI, ET PAS DANS LES DEUX FICHES, PARCE QUE C'EST LE VOCABULAIRE DES TYPES QUI EST EN JEU : la CLASSE et
+## la RACE portent le même couple de champs (`bonus_sauvegarde_contre` + `types_sauvegarde`) et doivent donc écrire la
+## MÊME phrase — un seul endroit à corriger si l'auteur veut la lire autrement.
+static func formater_le_bonus_contre(montant: int, types: Array[String]) -> String:
+	if montant == 0:
+		return ""
+	var contre := get_noms_des_types(types)
+	if contre.is_empty():
+		contre = "tout"
+	return "%s contre %s" % [GameConstants.formater_modificateur(montant), contre]
 
 
 ## Ceux qui empêchent d'agir (Paralysie, Sommeil, Étourdissement, Pétrifié).

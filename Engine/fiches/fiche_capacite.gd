@@ -1,5 +1,24 @@
+@tool
 class_name FicheCapacite
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE FICHE PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les deux champs ci-dessous n'auraient AUCUN
+## menu, leur liste n'étant plus recopiée dans une annotation. ⭐ L'auteur a mesuré que ça marche (« Le @tool
+## fonctionne! »), après l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
+##
+## ⭐ DEUX CHAMPS ICI, DEUX CATALOGUES : les TYPES (les mots du moteur PLUS les états écrits, réunis par
+## `Statuts.get_vocabulaire_des_types_d_effet`) et la CATÉGORIE DU TRIANGLE SRPG (`GameConstants.CATEGORIES_SRPG`).
+## Voir `MenusDeLInspecteur` pour l'écriture du `hint_string`.
+func _validate_property(propriete: Dictionary) -> void:
+	match str(propriete.get("name", "")):
+		"types":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"srpg_categorie":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
 
 @export_group("Général")
 ## L'identifiant de la capacité (le slug) : c'est lui que les fiches, les dons, les objets, les patrons et les sauvegardes citent.
@@ -143,10 +162,11 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## heurterait à la RÈGLE DES ÉNUMÉRÉS DE CE PROJET (« on ajoute à la fin »), parce qu'un `.tres` garde la VALEUR de
 ## l'énuméré — insérer une catégorie au milieu re-pointerait en silence tout ce qui est déjà réglé. Une chaîne s'élargit
 ## dans n'importe quel ordre.
-## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège du vocabulaire
-## libre — une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS, en silence. ⚠️ La liste vit
-## dans `GameConstants.CATEGORIES_SRPG` (recopiée ici en clair, l'annotation ne sachant pas la lire) :
-## `Tests/test_triangle_des_armes.gd` échoue si l'une des deux fiches oublie un mot de là-bas.
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : c'est ce qui supprime le
+## seul piège du vocabulaire libre — une faute de frappe ne casse rien, elle fait que l'avantage ne se déclenche JAMAIS,
+## en silence. ⚠️ La liste vit dans `GameConstants.CATEGORIES_SRPG` et NULLE PART AILLEURS : la fiche la demande dans son
+## `_validate_property` (voir `MenusDeLInspecteur`), et `Tests/test_triangle_des_armes.gd` vérifie que les trois champs
+## qui la proposent s'accordent bien avec elle.
 ##
 ## ⚠️ ELLE EST LE PENDANT EXACT DE `FicheItem.srpg_categorie` : les deux se lisent ENSEMBLE, et c'est ce qui permet à un
 ## même triangle de parler d'une épée comme d'une boule de feu (la règle qui les comparera — l'arme tenue en main droite
@@ -154,8 +174,7 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ##
 ## ⚠️ LAISSER LA CASE VIDE (le défaut) TIENT LE POUVOIR EN DEHORS DU TRIANGLE : ni avantage, ni faiblesse. C'est le cas
 ## de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un pouce.
-@export_enum("épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie",
-	"couteau", "bâton") var srpg_categorie: String = ""
+@export var srpg_categorie: String = ""
 ## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS DE CE POUVOIR (22 déc. 2026) : ce qu'il gagne ou perd selon CE QU'IL AFFRONTE —
 ## une catégorie du triangle, une race, une classe. C'est le pendant exact de `FicheItem.effets_conditionnels`, et le
 ## même objet de données (`EffetConditionnel`) : le triangle doit se lire pareil des deux côtés.
@@ -309,35 +328,22 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⭐⭐⭐⭐⭐ CE QUE LE MOTEUR EN DÉDUIT : `ReglesCombat.types_de_l_effet` — c'est ainsi qu'un « +2 contre le feu » ou
 ## une immunité trouve sa cible.
 ##
-## ⭐⭐⭐⭐⭐ ET DEPUIS LE 25 DÉC. 2026, LE MENU EST ÉCRIT ICI EN ENTIER, LES DEUX MOITIÉS À LA SUITE (demandes de
-## l'auteur : « tu pourrais passer la liste des types pour les jets de sauvegardes/effets en liste "fixée" pour éviter
-## les erreurs de frappe ? », puis « on ne peut pas faire ça comme les types d'armes? Certes c'est plus chiant […]
-## mais en l'état actuel, l'édition dans l'inspecteur est impossible pour certains types du coup (pas de statuts).
-## Actuellement l'éditeur est encore un prototype et les éditions de ressources passent par l'inspecteur… ») :
-##   • les mots du CODE — `GameConstants.TYPES_D_EFFET`, les types de dégâts et les deux mots de catégorie que le
-##     moteur pose lui-même — recopiés ci-dessous comme toutes les recopies du projet ;
-##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`), recopiés DANS L'ORDRE de `Statuts.get_ids()`.
+## ⭐⭐⭐⭐⭐ ET LE MENU SE CALCULE DEPUIS LE CATALOGUE, LES DEUX MOITIÉS À LA SUITE (25 déc. 2026 — demandes de l'auteur :
+## « tu pourrais passer la liste des types pour les jets de sauvegardes/effets en liste "fixée" pour éviter les erreurs
+## de frappe ? », puis, l'édition dans l'inspecteur étant impossible pour les états : « on ne peut pas faire ça comme les
+## types d'armes? ») :
+##   • les mots du CODE — `GameConstants.TYPES_D_EFFET` — d'abord ;
+##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`) ensuite, dans l'ordre de `Statuts.get_ids()`.
 ##
-## ⚠️⚠️ POURQUOI CE N'EST PAS CALCULÉ, ALORS QUE LA TECHNIQUE EXISTE (`_validate_property`) : elle ne sert À RIEN à
-## l'inspecteur de Godot, qui ne construit pas d'instance d'un script sans `@tool` — c'est écrit dans la doc du moteur
-## (« The editor is not able to construct instances from GDScript files without @tool »). Or ces fichiers sont du code
-## de JEU, et les rendre `@tool` entraînerait toute la chaîne (`Statuts`, `Statut`…). L'inspecteur ne lit donc QUE
-## l'annotation ci-dessous : elle doit porter tout le vocabulaire.
-##
-## ⚠️ CE QUE LA RECOPIE COÛTE, ET L'AUTEUR L'A ACCEPTÉ : un ÉTAT NOUVEAU n'apparaît pas ici tout seul — il faut écrire
-## son identifiant ICI **ET** dans `EffetCapacite.types` (deux endroits, ce sont deux `Resource` indépendantes), et
-## c'est `Tests/test_types_d_effet.gd` qui le réclame. ⭐ Le JEU ne s'en porte pas plus mal : ce menu n'est qu'une aide
-## à la saisie.
+## ⚠️⚠️ IL A D'ABORD FALLU LES RECOPIER ICI, ET C'EST CE QU'ON A CRU DÉFINITIF : sans `@tool`, l'inspecteur de Godot ne
+## construit pas d'instance de cette fiche, donc n'appelle jamais `_validate_property`, et ne lit QUE l'annotation. ⭐
+## L'essai du 25 déc. 2026 sur `EffetCapacite` a montré qu'AVEC `@tool` ça marche (l'auteur : « Le @tool fonctionne! ») :
+## la recopie a donc disparu PARTOUT, et le catalogue est la SEULE source — `Statuts.get_vocabulaire_des_types_d_effet()`
+## dit ce que le menu doit porter, et cette fiche le lui demande en tête de fichier.
 ##
 ## ⚠️ C'est une aide à la saisie, PAS UN VERROU : un mot absent du menu reste permis et se range tel quel — c'est le
 ## cas d'un état renommé ou retiré du catalogue, dont une fiche garde la trace.
-@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
-	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
-	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
-	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
-	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
-	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
-	"state_script_1", "state_script_2", "stun", "weaken") var types: Array[String] = []
+@export var types: Array[String] = []
 
 
 ## ⭐⭐⭐ CETTE CAPACITÉ SE BAT-ELLE COMME UNE ARME ? — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).

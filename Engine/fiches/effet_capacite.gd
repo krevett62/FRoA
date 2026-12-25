@@ -1,3 +1,4 @@
+@tool
 class_name EffetCapacite
 extends Resource
 
@@ -223,29 +224,22 @@ extends Resource
 ## peut pas faire ça comme les types d'armes? Certes c'est plus chiant […] mais en l'état actuel, l'édition dans
 ## l'inspecteur est impossible pour certains types du coup (pas de statuts). Actuellement l'éditeur est encore un
 ## prototype et les éditions de ressources passent par l'inspecteur… ») :
-##   • les mots du CODE — `GameConstants.TYPES_D_EFFET` — recopiés comme partout dans le projet ;
-##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`), recopiés DANS L'ORDRE de `Statuts.get_ids()`.
+##   • les mots du CODE — `GameConstants.TYPES_D_EFFET` — d'abord ;
+##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`) ensuite, dans l'ordre de `Statuts.get_ids()`.
 ##
-## ⚠️⚠️ POURQUOI CE N'EST PAS CALCULÉ, ALORS QUE LA TECHNIQUE EXISTE (`_validate_property`) : elle ne sert À RIEN à
-## l'inspecteur de Godot, qui ne construit pas d'instance d'un script sans `@tool` — c'est écrit dans la doc du moteur
-## (« The editor is not able to construct instances from GDScript files without @tool »). Or ces fichiers sont du code
-## de JEU, et les rendre `@tool` entraînerait toute la chaîne (`Statuts`, `Statut`…). L'inspecteur ne lit donc QUE
-## l'annotation ci-dessous : elle doit porter tout le vocabulaire.
+## ⭐⭐⭐⭐⭐ ET LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : il a d'abord fallu recopier les 62 mots ici, faute
+## de savoir que l'inspecteur appellerait `_validate_property` — c'est l'ESSAI fait sur CETTE fiche qui l'a montré, et
+## l'auteur a tranché (« Le @tool fonctionne! »). ⚠️ La recopie a donc disparu, et
+## `Statuts.get_vocabulaire_des_types_d_effet()` est maintenant la SEULE source : un ÉTAT NOUVEAU apparaît ici, et dans
+## les quatre autres menus, sans que rien ne soit recopié nulle part.
 ##
-## ⚠️ CE QUE LA RECOPIE COÛTE, ET L'AUTEUR L'A ACCEPTÉ : un ÉTAT NOUVEAU n'apparaît pas ici tout seul — il faut écrire
-## son identifiant ICI **ET** dans `FicheCapacite.types` (deux endroits, ce sont deux `Resource` indépendantes), et
-## c'est `Tests/test_types_d_effet.gd` qui le réclame. ⭐ Le JEU ne s'en porte pas plus mal : ce menu n'est qu'une aide
-## à la saisie, un mot absent reste permis et se range tel quel.
+## ⚠️ C'est une aide à la saisie, PAS UN VERROU : un mot absent du menu reste permis et se range tel quel — le cas d'un
+## état renommé ou retiré du catalogue, dont une fiche garde la trace.
 ##
-## ⚠️ « poison » N'EST PAS RÉPÉTÉ plus bas : c'est déjà un type de dégâts, et l'essai interdit qu'un mot figure deux
-## fois (deux entrées identiques dans un menu se contrediraient à l'écran).
-@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
-	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
-	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
-	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
-	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
-	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
-	"state_script_1", "state_script_2", "stun", "weaken") var types: Array[String] = []
+## ⚠️ « poison » n'est jamais écrit deux fois : c'est déjà un type de dégâts, et `MenusDeLInspecteur` ne dédoublonne rien
+## — pas plus que le vocabulaire lui-même. C'est `Tests/test_types_d_effet.gd` qui veille à ce qu'un mot ne figure pas
+## deux fois (deux entrées identiques dans un menu se contrediraient à l'écran).
+@export var types: Array[String] = []
 ## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CET EFFET CONCERNE (25 déc. 2026 — demande de l'auteur : « Tu peux du coup
 ## ajouter les effets spécifiques pour la maitrise des catégories d'armes et les bonus liés également stp ;) »).
 ##
@@ -256,17 +250,16 @@ extends Resource
 ##   • sur les deux autres, le bonus de l'effet ne compte QUE si l'arme tenue est d'une de ces familles.
 ##
 ## ⭐ LE VOCABULAIRE EST CELUI DU CATALOGUE : les mots de `GameConstants.CATEGORIES_D20`, les mêmes que
-## `FicheItem.d20_categories` et `DefinitionClasse.armes_maitrisees`. Le menu déroulant ci-dessous est RECOPIÉ de la
-## constante (l'annotation ne sait pas la lire, c'est le patron de tout le projet), et l'essai
-## `Tests/test_categories_d_arme.gd` échoue si l'une des recopies oublie un mot.
+## `FicheItem.d20_categories`, `DefinitionClasse.armes_maitrisees` et `DefinitionRace.armes_maitrisees`. ⚠️ Le menu
+## déroulant SE CALCULE depuis cette constante (25 déc. 2026 — voir `_validate_property` en fin de fichier, et
+## `MenusDeLInspecteur`) : plus rien n'est recopié, et `Tests/test_categories_d_arme.gd` vérifie que les quatre champs
+## proposent bien cette liste-là.
 ##
 ## ⚠️⚠️ UNE LISTE VIDE VAUT « TOUTES LES FAMILLES » — la convention de `SAUVEGARDES_CONTRE_TYPES`, et c'est aussi
 ## ce qui fait qu'un effet de ce genre écrit avant que l'auteur n'ait rempli ses familles ne pénalise personne.
 ## ⚠️ La comparaison ignore la casse et les espaces autour, et elle se fait contre CHACUNE des familles de l'arme
 ## (`FicheItem.d20_categories`, qui peut en porter plusieurs) : il suffit donc qu'une seule soit nommée ici.
-@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
-	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
-	"exotique") var categories: Array[String] = []
+@export var categories: Array[String] = []
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).
@@ -590,3 +583,31 @@ func duree_effective(niveau_lanceur: int = 0, base: int = 0) -> int:
 	if level_scaling_cap > 0:
 		paliers = mini(paliers, level_scaling_cap)
 	return maxi(0, base + paliers * duree_scaling_strength)
+
+
+## ==============================================================================
+## LES MENUS DE CETTE FICHE, CALCULÉS DEPUIS LE CATALOGUE (voir `MenusDeLInspecteur`)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ GODOT APPELLE CETTE FONCTION AVANT DE MONTRER UNE PROPRIÉTÉ, et l'on y réécrit son `hint_string` : c'est
+## ainsi qu'un menu peut lire une DONNÉE — chose que l'annotation seule ne sait pas faire.
+##
+## ⚠️⚠️ ELLE N'A D'EFFET QUE PARCE QUE CETTE FICHE EST `@tool` (première ligne du fichier) : sans cela, l'éditeur ne
+## construit pas d'instance, la fonction n'est jamais appelée, et l'inspecteur ne lit que l'annotation. ⭐ C'EST L'ESSAI
+## QUE L'AUTEUR A DEMANDÉ LE 25 DÉC. 2026 (« essaye sur les effets je te dis si ça fonctionne dans l'inspecteur »), ET IL
+## EST CONCLUANT : l'auteur a répondu « Le @tool fonctionne! », et la généralisation a suivi. Cette fiche n'est donc plus
+## un essai — c'est le PREMIER cas d'une mécanique que treize champs emploient maintenant.
+##
+## ⚠️⚠️ LE GARDE D'ÉDITEUR A DISPARU AVEC L'ESSAI (25 déc. 2026) : il servait à laisser l'ANNOTATION parler hors éditeur,
+## puisqu'elle était le secours si le calcul ne marchait pas. Il n'y a plus d'annotation à protéger, et le jeu gagne à
+## lire la même chose que l'éditeur — `_validate_property` sert AUSSI l'éditeur de données du jeu (F10), qui lit le même
+## `get_property_list()`.
+##
+## ⚠️ ET UN CATALOGUE MUET N'EFFACE RIEN : `MenusDeLInspecteur.completer_le_menu` rend la main sans rien changer quand la
+## liste est vide — un dossier absent ou une erreur au chargement laisse donc le champ tel quel.
+func _validate_property(propriete: Dictionary) -> void:
+	match str(propriete.get("name", "")):
+		"types":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"categories":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)

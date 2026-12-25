@@ -1,5 +1,24 @@
+@tool
 class_name DefinitionRace
 extends Resource
+
+
+## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE DÉFINITION PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
+##
+## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les deux champs ci-dessous n'auraient AUCUN
+## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
+## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
+##
+## ⭐ DEUX CHAMPS, DEUX CATALOGUES : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les états écrits,
+## réunis par `Statuts.get_vocabulaire_des_types_d_effet`) et les FAMILLES D'ARMES qu'elle enseigne
+## (`GameConstants.CATEGORIES_D20`). Voir `MenusDeLInspecteur`.
+func _validate_property(propriete: Dictionary) -> void:
+	match str(propriete.get("name", "")):
+		"types_sauvegarde":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
+		"armes_maitrisees":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
 
 ## Définition d'une race, côté MOTEUR : modificateurs de caractéristiques, résistances de base,
 ## talents raciaux (par identifiant, le data les résoudra), immunités, et — si elle le veut — les
@@ -58,6 +77,28 @@ extends Resource
 ##    • VALEUR — le bonus, un int (peut être négatif).
 ##    • Exemple : `{ "perception": 1, "desamorcage": 2 }`
 @export var competences: Dictionary = {}
+## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CETTE RACE SAIT MANIER (25 déc. 2026 — demande de l'auteur : « une race enseigne
+## aussi des familles d'armes (un elfe qui sait l'arc, un nain qui sait la hache) ? C'est la même mécanique que la
+## classe, avec l'union des deux »). Les mots sont ceux de `GameConstants.CATEGORIES_D20` — les mêmes qu'une ARME
+## (`FicheItem.d20_categories`) et qu'un EFFET qui enseigne (`EffetCapacite.categories`).
+##
+## ⭐ ELLE S'AJOUTE À CELLE DE LA CLASSE, ELLE NE LA REMPLACE JAMAIS : `FicheEntite.get_familles_d_armes_maitrisees`
+## fait l'UNION des TROIS sources — la classe, la race, les effets — et c'est cet ensemble que lisent les écrans et
+## `get_ajustement_de_maitrise_de_l_arme`.
+##
+## ⚠️⚠️ CE QU'ELLE FAIT EXACTEMENT, DEPUIS LE 25 DÉC. 2026 : elle ENSEIGNE, sans jamais restreindre — l'UNION des trois
+## sources (race, classe, dons) est ce que le personnage sait manier, et c'est seulement quand CETTE UNION est vide qu'il
+## ne sait rien manier (`FicheEntite.maitrise_la_famille_d_arme`). ⚠️ La convention a changé ce jour-là : avant, une
+## classe muette voulait dire « elle sait tout manier » ; c'est l'union ENTIÈRE qui parle maintenant. ⭐ C'est la même
+## promesse que pour les dons : « un don qui enseigne une famille à un tel personnage ne lui apprend rien, et c'est
+## normal : il n'avait rien à apprendre ».
+##
+## ⚠️ RIEN NE BOUGE POUR AUTANT tant que les OBJETS ne déclarent pas de famille : une arme sans famille est TOUJOURS
+## maniée (l'état de tout le catalogue aujourd'hui). ⚠️ Et l'ordre du chantier vient de l'auteur : « avant de mettre des
+## types dans les objets il faut donner les maitrises aux classes et races dans un premier temps ».
+##
+## ⚠️ UNE LISTE VIDE VEUT DIRE « CETTE RACE N'ENSEIGNE RIEN » : c'est le défaut, et aucune race du catalogue ne la remplit.
+@export var armes_maitrisees: Array[String] = []
 ## Les ÉTATS auxquels cette race est INSENSIBLE : l'immunité au sommeil d'un elfe, celle au poison
 ## d'un mort-vivant. Ce sont les identifiants du catalogue `Statuts` (« sleep », « poison »,
 ## « paralysis », « charmed »…), le MÊME vocabulaire que FicheCapacite.statuts_immunises et
@@ -83,17 +124,11 @@ extends Resource
 ## libres (« spell », « psychique »…). ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout »
 ## (voir `ReglesD20.les_types_se_recoupent`).
 ##
-## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER, LES DEUX MOITIÉS À LA SUITE (25 déc. 2026) : les 29 mots du
-## moteur (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui.
-## ⚠️⚠️ UNE RECOPIE, ET NON UN MENU CALCULÉ : l'inspecteur de Godot ne lit que l'annotation (voir la longue explication
-## de `FicheCapacite.types`), et `Tests/test_types_d_effet.gd` réclame l'identifiant manquant dans les cinq menus.
-@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
-	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
-	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
-	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
-	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
-	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
-	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
+## ⭐⭐⭐⭐⭐ LE MENU SE CALCULE DEPUIS LE CATALOGUE (25 déc. 2026) : les 29 mots du moteur (`GameConstants.TYPES_D_EFFET`),
+## puis les identifiants d'ÉTATS écrits — `Statuts.get_vocabulaire_des_types_d_effet()` dit lequel, et cette définition
+## le lui demande dans son `_validate_property` (voir `MenusDeLInspecteur`). ⚠️ Plus aucune recopie : un ÉTAT NOUVEAU
+## apparaît dans les cinq menus tout seul, et c'est le même vocabulaire que la CLASSE (`DefinitionClasse`) et les OBJETS.
+@export var types_sauvegarde: Array[String] = []
 ## Identifiants des capacités raciales (« Resources/Powers/<système>/<id>.tres »), résolus à la
 ## création par FicheEntite.appliquer_race() : c'est par elles qu'une espèce porte un don, une
 ## résistance ou une immunité — un elfe qui ne dort pas, un nain qui résiste au poison.
@@ -233,6 +268,17 @@ func get_resume() -> String:
 		for identifiant: String in statuts_immunises:
 			immunos.append(Statuts.get_nom(identifiant))
 		morceaux.append("insensible à " + ", ".join(immunos))
+	# ⭐⭐⭐ LE BONUS DE SAUVEGARDE CONDITIONNEL (25 déc. 2026 — demande de l'auteur : « oui c'est toujours intéressant
+	# de l'avoir dans le résumé ») : « sauvegarde +2 contre Peur ». ⚠️ La phrase est écrite par le CATALOGUE
+	# (`Statuts.formater_le_bonus_contre`) parce que c'est lui qui sait nommer un type, et une race qui n'écrit rien
+	# n'ajoute AUCUNE ligne (le formateur rend une chaîne vide).
+	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre, types_sauvegarde)
+	if not bonus_conditionnel.is_empty():
+		morceaux.append("sauvegarde " + bonus_conditionnel)
+	# ⭐ ET LES FAMILLES D'ARMES QU'ELLE ENSEIGNE (25 déc. 2026) : elles s'ajoutent à celles de la classe, donc elles
+	# se lisent — une race qui dit « arc » le dit à l'écran aussi.
+	if not armes_maitrisees.is_empty():
+		morceaux.append("armes : " + ", ".join(armes_maitrisees))
 	if not capacites.is_empty():
 		# Les capacités données en direct (voir `capacites`) : elles se lisent par leur NOM, c'est
 		# tout ce que la fiche a besoin de dire d'elles.

@@ -390,3 +390,61 @@ func test_la_classe_et_la_race_donnent_leur_bonus() -> void:
 	_egal(int(sans_rien.get("bonus", 0)), 0, "Sans classe ni race, il n'y a rien à compter")
 
 	_fin(titre)
+
+
+## ==============================================================================
+## 10. LE TRAIT SE LIT DANS LES DEUX RÉSUMÉS
+## ==============================================================================
+
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR, 25 déc. 2026 : « oui c'est toujours intéressant de l'avoir dans le résumé ». La CLASSE et
+## la RACE portent le même couple de champs, donc elles doivent écrire la MÊME phrase — et c'est le CATALOGUE qui la
+## compose (`Statuts.formater_le_bonus_contre`, qui seul sait nommer un état).
+##
+## ⚠️ AUCUN MOT N'EST ÉCRIT EN CLAIR ICI : la phrase attendue se demande à la même porte que celle qui l'écrit. Ce qui
+## est éprouvé, c'est le MÉCANISME : le résumé ne dit rien sans trait, il porte la phrase quand le trait existe, et un
+## identifiant d'état du catalogue y arrive sous son NOM (« fear » → « Peur ») tandis qu'un type de dégâts reste tel
+## quel — parce que le catalogue ne le connaît pas comme état, et que c'est la bonne réponse.
+func test_le_trait_se_lit_dans_les_deux_resumes() -> void:
+	var titre := "Le bonus conditionnel se lit dans le résumé de la classe ET dans celui de la race"
+	_debut(titre)
+	var subi := _degats_de(GameConstants.TypeDegats.FEU)
+	var mots := _mots_de_l_effet(subi)
+	var rien := ""
+
+	# 1. RIEN D'ÉCRIT : un montant nul ne compose aucune phrase, donc aucun des deux résumés ne s'allonge.
+	var muettes := _avec_traits(mots)
+	muettes.def_classe.bonus_sauvegarde_contre = 0
+	muettes.def_race.bonus_sauvegarde_contre = 0
+	_egal(
+		Statuts.formater_le_bonus_contre(0, mots), rien,
+		"Un montant nul ne compose AUCUNE phrase (c'est ainsi qu'une fiche muette n'ajoute pas de ligne vide)"
+	)
+	var resume_muet := muettes.def_race.get_resume()
+
+	# 2. LE TRAIT ÉCRIT (la classe +2, la race +1 — le montage de `_avec_traits`) : la phrase arrive dans les deux.
+	var avec := _avec_traits(mots)
+	_verifier(
+		avec.def_classe.get_resume().contains(Statuts.formater_le_bonus_contre(2, mots)),
+		"⭐ Le résumé de la CLASSE porte « %s »" % Statuts.formater_le_bonus_contre(2, mots)
+	)
+	_verifier(
+		avec.def_race.get_resume().contains(Statuts.formater_le_bonus_contre(1, mots)),
+		"⭐ Le résumé de la RACE porte « %s »" % Statuts.formater_le_bonus_contre(1, mots)
+	)
+	_verifier(
+		avec.def_race.get_resume().length() > resume_muet.length(),
+		"…et le résumé s'ALLONGE de ce trait : c'est bien lui qu'on lit"
+	)
+
+	# 3. LE NOM D'UN ÉTAT DU CATALOGUE arrive sous sa forme longue (premier ÉTAT ÉCRIT, jamais un état fabriqué par un
+	# autre essai — voir l'en-tête de `test_types_d_effet.gd`).
+	var identifiants := Statuts.get_ids_des_fichiers()
+	if not identifiants.is_empty():
+		var etat := str(identifiants[0])
+		var une_liste: Array[String] = [etat]
+		var phrase := Statuts.formater_le_bonus_contre(1, une_liste)
+		_verifier(
+			phrase.contains(Statuts.get_nom(etat)),
+			"Le trait nomme un état du catalogue par son NOM : « %s »" % phrase
+		)
+	_fin(titre)

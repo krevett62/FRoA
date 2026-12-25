@@ -6,10 +6,11 @@ extends Node
 ## catégorie d'arme, crée une liste comme pour le SRPG (en la nommant "d20" de la même façon, des string mais
 ## provenant d'un array pour éviter les erreurs de frappe possibles) »).
 ##
-## CE QUE CE FICHIER GARDE, ET C'EST TOUT SON INTÉRÊT : la liste vit à QUATRE endroits — la CONSTANTE
-## (`GameConstants.CATEGORIES_D20`) et les TROIS menus qui la recopient À LA MAIN (l'arme, la classe, l'effet), parce
-## que l'annotation ne sait pas lire une constante — et rien d'autre ne dirait qu'ils ont divergé. C'est le garde-fou
-## du triangle SRPG (voir `test_triangle_des_armes.gd`, même mécanique) appliqué au vocabulaire d'à côté.
+## CE QUE CE FICHIER GARDE, ET C'EST TOUT SON INTÉRÊT : les QUATRE champs qui portent ce vocabulaire (l'arme, la classe,
+## la race, l'effet) proposent EXACTEMENT la CONSTANTE (`GameConstants.CATEGORIES_D20`), et rien d'autre ne le dirait.
+## ⭐ Depuis le 25 déc. 2026, leurs menus se CALCULENT depuis elle (voir `MenusDeLInspecteur`) : cet essai éprouve donc
+## le MÉCANISME — chacune des quatre fiches est-elle `@tool`, et branchée sur le bon catalogue ? C'est le garde-fou du
+## triangle SRPG (voir `test_triangle_des_armes.gd`, même mécanique) appliqué au vocabulaire d'à côté.
 ##
 ## ⚠️ AUCUNE DONNÉE N'EST RECOPIÉE ICI : on lit le catalogue du code, la fiche elle-même, et les armes telles
 ## qu'elles sont écrites — l'auteur peut donc compléter ses armes sans casser un essai.
@@ -46,18 +47,25 @@ func test_le_menu_propose_exactement_la_liste_du_catalogue() -> void:
 	)
 	# ⭐⭐⭐⭐ ET LA CLASSE AUSSI (25 déc. 2026) : c'est la liste des familles qu'elle SAIT MANIER, et c'est la même que
 	# celle que porte une arme — la comparaison des deux est une égalité de mots, donc les deux menus doivent dire les
-	# mêmes. ⚠️ Les deux listes sont recopiées séparément (l'annotation ne lit pas une constante) : c'est exactement le
-	# genre de recopie qui s'oublie, et c'est cet essai qui le dit.
+	# mêmes. ⚠️ Un menu qui se calcule peut se CASSER (un `_validate_property` retiré, un `@tool` oublié) : c'est
+	# exactement ce que cet essai attrape, en ramenant les quatre au même catalogue.
 	_egal(
 		_vocabulaire_propose(DefinitionClasse.new(), "armes_maitrisees"), GameConstants.CATEGORIES_D20,
 		"⭐⭐ La CLASSE propose exactement les mêmes familles, pour les armes qu'elle maîtrise"
 	)
 	# ⭐⭐⭐⭐ ET UN EFFET AUSSI (25 déc. 2026) : c'est la liste des familles qu'il ENSEIGNE (un don qui donne la
-	# maîtrise) ou sur lesquelles porte son bonus (`ATTAQUE_CATEGORIE_ARME`, `DEGATS_CATEGORIE_ARME`). Troisième
-	# recopie, troisième occasion d'oublier un mot — et c'est celle qui sert à ÉCRIRE les dons.
+	# maîtrise) ou sur lesquelles porte son bonus (`ATTAQUE_CATEGORIE_ARME`, `DEGATS_CATEGORIE_ARME`). Un champ de plus,
+	# un menu de plus à surveiller — et c'est celui qui sert à ÉCRIRE les dons.
 	_egal(
 		_vocabulaire_propose(EffetCapacite.new(), "categories"), GameConstants.CATEGORIES_D20,
 		"⭐⭐ Un EFFET propose exactement les mêmes familles, pour ce qu'il enseigne et pour ses bonus"
+	)
+	# ⭐⭐⭐⭐ ET LA RACE AUSSI (25 déc. 2026 — « une race enseigne aussi des familles d'armes (un elfe qui sait l'arc,
+	# un nain qui sait la hache) ? ») : quatrième recopie, et c'est la même liste, puisqu'une race AJOUTE ses familles
+	# à celles de la classe (`FicheEntite.get_familles_d_armes_maitrisees`).
+	_egal(
+		_vocabulaire_propose(DefinitionRace.new(), "armes_maitrisees"), GameConstants.CATEGORIES_D20,
+		"⭐⭐ Une RACE propose exactement les mêmes familles, pour celles qu'elle apprend"
 	)
 	# ⚠️ ET LES DEUX VOCABULAIRES VOISINS NE SE CONFONDENT PAS : celui du triangle SRPG porte des ÉLÉMENTS (feu,
 	# eau, sacré…), celui-ci des FAMILLES d'armes. Un même objet peut porter l'une et l'autre, donc les deux listes
@@ -74,7 +82,7 @@ func test_le_menu_propose_exactement_la_liste_du_catalogue() -> void:
 ## ==============================================================================
 
 ## C'est la règle écrite pour `srpg_categorie`, et la même vaut ici : la valeur RANGÉE reste une chaîne, et rien ne
-## refuse une famille inattendue — l'annotation n'est qu'un menu déroulant. On le mesure sur la fiche elle-même,
+## refuse une famille inattendue — un menu n'est qu'une aide à la saisie. On le mesure sur la fiche elle-même,
 ## parce que c'est ce qui permet à l'auteur de TAPER une famille nouvelle avant de l'ajouter au catalogue du code.
 func test_une_famille_inattendue_reste_permise() -> void:
 	_debut("Le champ reste une liste de chaînes : le menu propose, il n'interdit pas")
@@ -141,7 +149,8 @@ func _les_armes() -> Array[String]:
 	return chemins
 
 
-## LE VOCABULAIRE QUE L'ÉDITEUR PROPOSE SUR CE CHAMP, lu sur la fiche elle-même (`@export_enum`).
+## LE VOCABULAIRE QUE L'ÉDITEUR PROPOSE SUR CE CHAMP, lu sur la fiche elle-même (son menu, d'où qu'il vienne : une
+## annotation, ou le calcul de la fiche — c'est ce que l'essai nº 1 de `test_types_d_effet.gd` distingue).
 ##
 ## ⚠️⚠️ ON PASSE PAR `hint_string`, C'EST-À-DIRE PAR CE QUE L'AUTEUR VOIT RÉELLEMENT dans son menu déroulant — et
 ## par ce que l'éditeur de données du jeu lit lui aussi (`FormulaireDeRessource` prend la liste des propriétés de la

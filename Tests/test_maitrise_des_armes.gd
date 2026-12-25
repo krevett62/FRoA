@@ -1,10 +1,12 @@
 extends Node
 
-## LA MAÎTRISE DES ARMES PAR LA CLASSE — LES TROIS RÈGLES DE L'AUTEUR (25 déc. 2026).
+## LA MAÎTRISE DES ARMES — LES RÈGLES DE L'AUTEUR (25 déc. 2026).
 ##
-## La question est UNIQUE : la CLASSE de ce personnage connaît-elle la FAMILLE de l'arme qu'il tient ?
-## (`DefinitionClasse.armes_maitrisees` contre `FicheItem.d20_categories` — une arme peut porter PLUSIEURS familles, et
-## il suffit d'en connaître une : c'est le test en « OU » de l'auteur). Ce qu'elle change dépend de l'édition :
+## ⭐⭐⭐⭐⭐ LA QUESTION EST UNE UNION (règle du 25 déc. 2026 : « armes qu'un personnage sait manier = union (armes.race,
+## armes.classe, armes.dons) : si l'union est vide, il ne sait manier aucune arme ») : les trois sources s'ADDITIONNENT,
+## et c'est la FAMILLE de l'arme tenue (`FicheItem.d20_categories` — une arme peut en porter PLUSIEURS, et il suffit
+## d'en connaître une : c'est le test en « OU » de l'auteur) qui est comparée à cet ensemble. Ce qu'elle change dépend de
+## l'édition :
 ##
 ##   • 5e — le bonus de maîtrise est la RÉCOMPENSE de la maîtrise : une arme inconnue n'a pas le terme d'édition de
 ##     l'attaque ;
@@ -39,26 +41,41 @@ var _inconnue: String = GameConstants.CATEGORIES_D20[1]
 ## 1. LE DÉFAUT : RIEN NE BOUGE
 ## ==============================================================================
 
-## C'est la promesse du chantier, et elle se mesure : aucune classe du catalogue ne déclare de famille, aucune arme
-## n'est classée, et les monstres n'ont même pas de fichier de classe. Rien de tout cela ne doit coûter un point.
+## ⭐⭐⭐⭐⭐ LA CONVENTION DE L'AUTEUR (25 déc. 2026) : « armes qu'un personnage sait manier = union (armes.race,
+## armes.classe, armes.dons) : si l'union est vide, il ne sait manier aucune arme ». ⚠️⚠️ ET LA PROMESSE « RIEN NE
+## BOUGE » TIENT QUAND MÊME, MAIS ELLE A CHANGÉ DE PORTE : ce n'est plus « une classe muette sait tout manier », c'est
+## « AUCUNE ARME DU CATALOGUE NE DÉCLARE DE FAMILLE » — et une arme sans famille n'est jamais reprochée. C'est la
+## lecture de l'auteur : « comme aucune n'en a actuellement ça ne change rien à nos classes personnages ».
+##
+## ⚠️⚠️ ET LA CONSÉQUENCE EST ÉPROUVÉE ICI POUR QU'ELLE NE SURPRENNE PERSONNE : le jour où une arme PORTERA une
+## famille, une fiche dont l'union est vide la paiera. D'où l'ordre du chantier, dit par l'auteur : « avant de mettre
+## des types dans les objets il faut donner les maitrises aux classes et races dans un premier temps ».
 func test_le_defaut_ne_change_rien() -> void:
-	_debut("Une classe qui ne dit rien, une arme hors catégorie, un monstre : aucun ajustement")
+	_debut("Une arme hors catégorie, un monstre, des mains nues : aucun ajustement — même sans aucune maîtrise")
 	_verifier(GameConstants.CATEGORIES_D20.size() >= 2, "Le catalogue propose au moins deux familles d'armes")
 
+	# 1. LA CLASSE MUETTE ET L'ARME SANS FAMILLE : le cas de TOUT le catalogue d'aujourd'hui (les 357 armes ont leur
+	# liste vide). L'union des maîtrises est vide, mais l'arme ne déclare rien non plus — donc rien n'est reproché.
 	var muette: Array[String] = []
-	for famille in [_connue, _inconnue, ""]:
-		var fiche := _fiche(GameConstants.EditionD20.EDITION_5, muette, famille)
+	for edition in [
+		GameConstants.EditionD20.EDITION_3,
+		GameConstants.EditionD20.EDITION_4,
+		GameConstants.EditionD20.EDITION_5,
+	]:
+		var nue := _fiche(edition, muette, "")
 		_egal(
-			fiche.get_ajustement_de_maitrise_de_l_arme(), 0,
-			"Une classe qui ne déclare rien ne pénalise personne (« %s »)" % famille
+			nue.get_ajustement_de_maitrise_de_l_arme(), 0,
+			"Une arme sans famille n'est jamais reprochée, même à une fiche qui ne maîtrise RIEN (%s)"
+				% GameConstants.get_nom_edition(edition)
 		)
 
 	# ⚠️ LE CAS DU MONSTRE : sa classe n'a pas de définition (elle est construite en code, ou absente), donc
-	# `get_definition_classe()` rend null — et la fiche ne doit pas s'en trouver pénalisée pour autant.
-	var monstre := _fiche(GameConstants.EditionD20.EDITION_3, muette, _inconnue, 0, false)
+	# `get_definition_classe()` rend null — donc aucune maîtrise non plus. Son arme ne déclare pas de famille : rien à
+	# payer, et l'attaque naturelle d'un monstre reste intacte.
+	var monstre := _fiche(GameConstants.EditionD20.EDITION_3, muette, "", 0, false)
 	_egal(
 		monstre.get_ajustement_de_maitrise_de_l_arme(), 0,
-		"Une classe sans définition ne pénalise pas non plus : l'attaque naturelle d'un monstre est intacte"
+		"Une fiche sans aucune maîtrise ne paie rien sur une arme hors catégorie"
 	)
 
 	# ⚠️ ET UNE FICHE SANS ARME EN MAIN — les poings — n'a rien à se reprocher non plus.
@@ -68,7 +85,16 @@ func test_le_defaut_ne_change_rien() -> void:
 		mains_nues.get_ajustement_de_maitrise_de_l_arme(), 0,
 		"Sans arme, aucun ajustement : on ne reproche rien à une attaque naturelle"
 	)
-	_fin("Une classe qui ne dit rien, une arme hors catégorie, un monstre : aucun ajustement")
+
+	# ⭐⭐⭐⭐⭐ LE CHANGEMENT DE CONVENTION, MESURÉ : une arme CLASSÉE tenue par une fiche qui ne maîtrise rien paie son
+	# terme. C'est exactement ce que la nouvelle règle veut dire, et ce qui n'arrivera à personne tant que les objets
+	# ne déclarent pas de famille.
+	var classee := _fiche(GameConstants.EditionD20.EDITION_5, muette, _inconnue)
+	_egal(
+		classee.get_ajustement_de_maitrise_de_l_arme(), -classee.get_terme_edition("attaque"),
+		"⭐ Une arme CLASSÉE tenue sans aucune maîtrise perd son terme (5e) : la règle est bien vivante"
+	)
+	_fin("Une arme hors catégorie, un monstre, des mains nues : aucun ajustement")
 
 
 ## ==============================================================================
@@ -244,9 +270,13 @@ func test_la_maitrise_ne_touche_pas_les_sorts() -> void:
 ## la classe, comme `test_editions_d20.gd` le fait pour la progression d'attaque. Rien n'est écrit dans un `.tres`.
 class FicheAvecMaitrise extends FicheEntite:
 	var def_classe: DefinitionClasse = null
+	var def_race: DefinitionRace = null
 
 	func get_definition_classe() -> DefinitionClasse:
 		return def_classe
+
+	func get_definition_race() -> DefinitionRace:
+		return def_race
 
 
 ## LA FICHE DE CET ESSAI : une édition, les familles que sa classe déclare, et une arme en main de la famille voulue.
@@ -535,6 +565,80 @@ func test_une_arme_a_plusieurs_familles_se_maitrise_par_une_seule() -> void:
 		"Un bonus qui nomme UNE des familles de l'arme se pose"
 	)
 	_fin(titre)
+
+
+## ==============================================================================
+## LA RACE ENSEIGNE AUSSI DES FAMILLES — L'UNION DES TROIS SOURCES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ DEMANDE DE L'AUTEUR, 25 déc. 2026 : « une race enseigne aussi des familles d'armes (un elfe qui sait l'arc,
+## un nain qui sait la hache) ? C'est la même mécanique que la classe, avec l'union des deux ». La RACE ajoute donc ses
+## familles à celles de la classe (et à celles qu'un don enseigne), sans jamais en retirer une.
+##
+## ⚠️⚠️ ET LA LIMITE RESTE CELLE DE LA CLASSE : une classe qui ne déclare RIEN sait tout manier (l'état de tout le
+## catalogue aujourd'hui), donc une race qui déclare « arc » ne lui retire rien. On éprouve aussi CE garde-fou, pour
+## que la règle soit écrite noir sur blanc — c'est le jour où les classes parleront que les listes de race compteront.
+func test_la_race_enseigne_ses_familles_a_la_classe() -> void:
+	var titre := "Les familles de la race s'ajoutent à celles de la classe, et ne retirent rien"
+	_debut(titre)
+	var epee := _famille(0)
+	var arc := _famille(1)
+	var hache := _famille(2)
+
+	# 1. LA CLASSE SEULE : elle ne connaît que la première, donc la troisième paiera son malus.
+	var seule := _fiche(GameConstants.EditionD20.EDITION_5, _familles(0), hache)
+	_verifier(seule.maitrise_la_famille_d_arme(epee), "La classe connaît sa famille")
+	_verifier(
+		not seule.maitrise_la_famille_d_arme(hache),
+		"…et pas l'autre, qui paiera son malus (le témoin qui prouve que la porte est bien fermée)"
+	)
+
+	# 2. LA RACE EN PLUS : elle apprend la deuxième, et la fiche sait maintenant les deux.
+	seule.def_race = _la_race(_familles(1))
+	_verifier(
+		seule.maitrise_la_famille_d_arme(arc),
+		"⭐⭐ La race enseigne sa famille : la fiche la maîtrise, sans que la classe en sache rien"
+	)
+	_verifier(seule.maitrise_la_famille_d_arme(epee), "…et celle de la classe est toujours là")
+	_verifier(not seule.maitrise_la_famille_d_arme(hache), "…celle qui n'est nulle part paie toujours")
+
+	# 3. ⭐⭐⭐⭐⭐ L'UNION VIDE VEUT DIRE « AUCUNE ARME » (convention de l'auteur, 25 déc. 2026) : une fiche sans
+	# classe, sans race et sans don ne sait RIEN manier — et l'on ne lui reproche rien tant que son arme ne déclare
+	# aucune famille (le cas de tout le catalogue, voir la section 1).
+	var nue := _fiche(GameConstants.EditionD20.EDITION_5, [] as Array[String], hache)
+	_verifier(
+		not nue.maitrise_la_famille_d_arme(hache),
+		"⭐⭐ Une fiche sans aucune maîtrise ne sait manier AUCUNE famille"
+	)
+	nue.def_race = _la_race(_familles(1))
+	_verifier(
+		nue.maitrise_la_famille_d_arme(arc),
+		"⭐⭐⭐ …et la RACE seule suffit à lui en apprendre une : l'union des sources, exactement"
+	)
+	_verifier(not nue.maitrise_la_famille_d_arme(hache), "…les autres restent hors de sa portée")
+	_fin(titre)
+
+
+## LE MOT D'UNE FAMILLE DU CATALOGUE, par son rang — ⚠️ jamais écrit en clair : l'auteur peut renommer ses familles,
+## et cet essai suit tout seul. Il n'a besoin que de TROIS mots différents, la liste en porte dix-neuf.
+func _famille(rang: int) -> String:
+	return GameConstants.CATEGORIES_D20[rang]
+
+
+## CE MÊME MOT, EN LISTE : c'est la forme que portent une classe, une race et une arme — trois listes, un seul mot
+## chacune dans cet essai.
+func _familles(rang: int) -> Array[String]:
+	var liste: Array[String] = [_famille(rang)]
+	return liste
+
+
+## LA RACE DE CET ESSAI : une définition montée ici, qui n'enseigne que les familles qu'on lui donne. Rien n'est écrit
+## dans un `.tres`, et elle n'existe que parce que `FicheAvecMaitrise` surcharge sa lecture.
+func _la_race(familles: Array[String]) -> DefinitionRace:
+	var def_race := DefinitionRace.new()
+	def_race.nom = "Race de l'essai"
+	def_race.armes_maitrisees = familles
+	return def_race
 
 
 ## ==============================================================================
