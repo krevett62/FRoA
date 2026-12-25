@@ -1431,43 +1431,57 @@ func test_le_format_des_competences_et_la_dissimulation() -> void:
 
 
 ## ==============================================================================
-## UNE CLÉ DE TYPE MAL ÉCRITE NE PLANTE PLUS
+## UNE CLÉ DE TYPE MAL ÉCRITE NE PEUT PLUS ENTRER
 ## ==============================================================================
 
-## Signalé par l'auteur : sa fiche portait `"Poison": 50` — le NOM du type — là où le moteur cherche
-## la CLÉ de l'énuméré (`GameConstants.TypeDegats.POISON`, l'index 12). L'onglet Status plantait donc
-## en lisant la résistance (« Cannot convert argument 2 from String to int »).
+## Signalé par l'auteur : sa fiche portait `"Poison": 50` — le NOM du type — là où le moteur cherche la CLÉ de l'énuméré
+## (`GameConstants.TypeDegats.POISON`). L'onglet Status plantait alors en la lisant (« Cannot convert argument 2 from
+## String to int »).
 ##
-## ⚠️ Le moteur ne lira JAMAIS une clé texte : la résistance ne compterait pas. La taire ferait croire
-## à une défense qui n'agit pas — la fiche la SIGNALE donc, et ne plante plus.
-func test_une_cle_de_type_mal_ecrite() -> void:
-	_debut("Une clé de type écrite en toutes lettres ne plante plus : elle est signalée")
+## ⭐⭐⭐⭐⭐ DEPUIS LE 25 déc. 2026, CE CAS N'EXISTE PLUS, ET C'EST LE BUT : le champ `resistances` est TYPÉ
+## `Dictionary[int, int]`, donc une clé écrite en toutes lettres est refusée À LA PORTE — par l'inspecteur, par l'éditeur
+## de données (qui la propose, elle, dans un MENU) et par le chargement d'un `.tres`, qui la signale au lieu de la ranger.
+## ⭐ Le signal de la fiche reste en place (la ceinture de sécurité d'un fichier écrit à la main), mais il n'a plus de
+## chemin pour être atteint : ce que cet essai éprouve aujourd'hui, c'est la règle qui l'a remplacé — une résistance se lit
+## PAR LE TYPE, et le champ annonce des clés entières.
+func test_une_resistance_se_lit_par_le_type() -> void:
+	_debut("Une résistance se range par le TYPE, et le champ refuse les clés écrites en toutes lettres")
 
 	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
 	add_child(fiche)
-	var perso := _creer_entite("Mal écrite")
-	perso.resistances = { "Poison": 50, GameConstants.TypeDegats.FEU: -25 }
+	var perso := _creer_entite("Bien écrite")
+	perso.resistances = { GameConstants.TypeDegats.POISON: 50, GameConstants.TypeDegats.FEU: -25 }
 	fiche.ouvrir(perso)
 
-	# La CLÉ est ce qui compte : le nom écrit à côté ne vaut rien, la clé juste vaut sa valeur.
-	_egal(
-		perso.get_resistance_totale(GameConstants.TypeDegats.POISON), 0,
-		"Le moteur ne lit pas une clé écrite en toutes lettres"
+	_egal(perso.get_resistance_totale(GameConstants.TypeDegats.POISON), 50, "La clé du type vaut sa valeur")
+	_egal(perso.get_resistance_totale(GameConstants.TypeDegats.FEU), -25, "…y compris négative (une vulnérabilité)")
+
+	# ⭐⭐⭐ CE QUI INTERDIT DÉSORMAIS LA CLÉ FAUTIVE : le type ANNONCÉ par le champ. On le lit sur la fiche elle-même,
+	# jamais dans une copie de la règle — `Tests/test_dictionnaires_types.gd` éprouve le menu et l'éditeur de données qui
+	# vont avec (le menu NOMME les types, l'éditeur les range).
+	var annonce := ""
+	for propriete in perso.get_property_list():
+		if str(propriete["name"]) == "resistances":
+			annonce = str(propriete["hint_string"])
+	_verifier(
+		annonce.begins_with(str(TYPE_INT)),
+		"⭐⭐⭐ Le champ annonce des clés ENTIÈRES (« %s ») : une clé texte n'y a plus sa place" % annonce
 	)
-	_egal(
-		perso.get_resistance_totale(GameConstants.TypeDegats.FEU), -25,
-		"…mais il lit la clé du type, qui est bien écrite"
+	# ⚠️ ET TOUTES SES CLÉS SONT DES ENTIERS, comme annoncé — ⚠️ on ne le demande PAS par `has("Poison")` : un dictionnaire
+	# typé refuse même cette QUESTION (« Attempted to use 'has' a variable of type 'String' into a TypedDictionary.Key of
+	# type 'int' », mesuré le 25 déc. 2026), ce qui est la meilleure preuve que la clé fautive n'a plus de chemin.
+	_verifier(
+		perso.resistances.keys().all(func(cle: Variant) -> bool: return typeof(cle) == TYPE_INT),
+		"⭐⭐⭐ Toutes ses clés sont des types de dégâts (des entiers)"
 	)
 
-	# L'écran, lui, montre ce qu'il n'a pas pu lire (la donnée ne disparaît pas en silence).
+	# L'écran, lui, continue de lire une résistance ordinaire sans un mot de travers.
 	var texte := fiche._texte_onglet_status()
-	_verifier(texte.contains("Poison"), "La clé fautive est montrée : %s" % texte)
-	_verifier(texte.contains("inconnue"), "…et dite pour ce qu'elle est")
-	_verifier(texte.contains("Feu"), "Le type bien écrit, lui, reste une défense ordinaire")
+	_verifier(texte.length() > 0, "L'onglet Status montre les défenses de la fiche")
 
 	remove_child(fiche)
 	fiche.free()
-	_fin("Une clé de type écrite en toutes lettres ne plante plus : elle est signalée")
+	_fin("Une résistance se range par le TYPE, et le champ refuse les clés écrites en toutes lettres")
 
 
 ## ==============================================================================

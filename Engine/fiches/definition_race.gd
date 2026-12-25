@@ -6,13 +6,14 @@ extends Resource
 ## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE DÉFINITION PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
 ##
 ## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
-## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les deux champs ci-dessous n'auraient AUCUN
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les champs ci-dessous n'auraient AUCUN
 ## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
 ## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
 ##
-## ⭐ DEUX CHAMPS, DEUX CATALOGUES : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les états écrits,
-## réunis par `Statuts.get_vocabulaire_des_types_d_effet`) et les FAMILLES D'ARMES qu'elle enseigne
-## (`GameConstants.CATEGORIES_D20`). Voir `MenusDeLInspecteur`.
+## ⭐ TROIS CHAMPS, TROIS CATALOGUES : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les états écrits,
+## réunis par `Statuts.get_vocabulaire_du_bonus_de_sauvegarde`), les FAMILLES D'ARMES qu'elle enseigne
+## (`GameConstants.CATEGORIES_D20`), et les CARACTÉRISTIQUES qu'elle n'a pas (`sans_caracteristiques`).
+## Voir `MenusDeLInspecteur`.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		"bonus_sauvegarde_contre":
@@ -23,6 +24,21 @@ func _validate_property(propriete: Dictionary) -> void:
 		# pour un elfe, « poison » pour un mort-vivant — des identifiants de `Statuts`, jamais un type de dégâts.
 		"statuts_immunises":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐ LES CARACTÉRISTIQUES QU'ELLE N'A PAS (25 déc. 2026) : le menu vient du SYSTÈME de la race, exactement
+		# comme les points à répartir d'une montée de niveau (`FicheEntite._ouvrir_un_choix` demande la même liste). Un
+		# cyborg du d100 n'a donc que les six du d100 sous les yeux, jamais un mot du d20.
+		"sans_caracteristiques":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_stats_du_systeme(int(systeme)))
+		# ⭐⭐⭐⭐⭐ LES CLÉS DES DICTIONNAIRES D'UNE RACE, NOMMÉES PAR LEUR CATALOGUE (25 déc. 2026) : ses modificateurs et
+		# ses compétences parlent les mots du catalogue, et ses résistances parlent les TYPES DE DÉGÂTS — dont les clés
+		# s'écrivent en CHIFFRES dans les fiches (« 3 » est Feu) : un chiffre faux donnait une résistance au mauvais
+		# élément sans que rien ne le dise. Le menu les nomme (« feu », « poison »).
+		"modificateurs":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_stats_du_systeme(int(systeme)))
+		"competences":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+		"resistances":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_types_de_degats())
 
 ## Définition d'une race, côté MOTEUR : modificateurs de caractéristiques, résistances de base,
 ## talents raciaux (par identifiant, le data les résoudra), immunités, et — si elle le veut — les
@@ -46,7 +62,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ##      « dexterite », « constitution », « intelligence », « sagesse », « charisme »…).
 ##    • VALEUR — le modificateur, un int (peut être négatif).
 ##    • Exemple : `{ "force": 1, "constitution": -1 }`
-@export var modificateurs: Dictionary = {}
+@export var modificateurs: Dictionary[String, int] = {}
 ## ⭐⭐⭐ COMBIEN DE CASES CETTE RACE PARCOURT DANS SON TOUR (21 déc. 2026, demande de l'auteur : « ajoute aux
 ## définitions de race la variable deplacement_base avec une valeur de 6 par defaut (c'est elle en théorie qui règle le
 ## déplacement de l'entité en mode tactique et strategique) »).
@@ -71,7 +87,8 @@ func _validate_property(propriete: Dictionary) -> void:
 ##    • VALEUR — la résistance, un int EN POUR CENT : 50 = la moitié encaissée, 100 = immunité,
 ##      **150 = la race SE NOURRIT de l'élément** (voir le paragraphe du dessus).
 ##    • Exemple : `{ GameConstants.TypeDegats.FEU: 150, GameConstants.TypeDegats.POISON: 100 }`
-@export var resistances: Dictionary = {}
+## ⚠️ CLÉS = UN TYPE DE DÉGÂTS (`GameConstants.TypeDegats` : « 3 » est Feu), VALEUR = un pourcentage. Le menu les nomme.
+@export var resistances: Dictionary[int, int] = {}
 ## Bonus de compétence que la race apporte : { "perception": 1, "desamorcage": 2, ... }.
 ## Ils s'AJOUTENT à ceux de la classe (voir FicheEntite.appliquer_competences_de_naissance).
 ##
@@ -80,7 +97,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ##      « desamorcage », « discretion »…).
 ##    • VALEUR — le bonus, un int (peut être négatif).
 ##    • Exemple : `{ "perception": 1, "desamorcage": 2 }`
-@export var competences: Dictionary = {}
+@export var competences: Dictionary[String, int] = {}
 ## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CETTE RACE SAIT MANIER (25 déc. 2026 — demande de l'auteur : « une race enseigne
 ## aussi des familles d'armes (un elfe qui sait l'arc, un nain qui sait la hache) ? C'est la même mécanique que la
 ## classe, avec l'union des deux »). Les mots sont ceux de `GameConstants.CATEGORIES_D20` — les mêmes qu'une ARME

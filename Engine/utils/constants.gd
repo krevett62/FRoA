@@ -1864,6 +1864,19 @@ enum EditionD20 {
 	EDITION_5   ## + bonus de maîtrise (attaque, compétences et sauvegardes maîtrisées)
 }
 
+## ⭐⭐⭐⭐⭐ LES TROIS JETS DE SAUVEGARDE DU d20, PAR LEUR NOM (25 déc. 2026 — demande de l'auteur : « regardes avec @tool si
+## on peut avoir une liste qui découlerait de la liste des capacités connues de la ressource pour alimenter les
+## dictionnaires qui les demandent »).
+##
+## ⚠️⚠️ CE NOM EST CELUI QUE LES FICHES ÉCRIVENT, ET IL N'ÉTAIT TENU EN CLAIR NULLE PART avant ce jour : il vit dans les
+## trois champs de `FicheEntite` (`vigueur`, `reflexe`, `volonte`), dans la liste `sauvegardes_maitrisees` — lue par
+## « `nom_stat in sauvegardes_maitrisees` » — et dans les CLÉS du dictionnaire `sauvegardes` d'une classe. ⭐ Une faute de
+## frappe y est SILENCIEUSE : « viguer » ne maîtrise rien, « volontee » ne reçoit aucun bonus, et rien ne le dit. C'est ce
+## catalogue qui donne son menu au champ comme à la clé du dictionnaire (voir `MenusDeLInspecteur`).
+##
+## ⚠️ Ces trois mots sont AUSSI les noms des champs de `FicheEntite` : on ne les renomme donc pas.
+const SAUVEGARDES: Array[String] = ["vigueur", "reflexe", "volonte"]
+
 ## ⭐⭐⭐ LES DEUX FORMULES DU TERME DE LA 3e ÉDITION POUR LES SAUVEGARDES (demande de l'auteur, 24 déc. 2026 :
 ## « en 3ème tu peux faire un truc similaire à la 5ème et mettre un terme d'édition tel que :
 ## maîtrisée: 2 + niveau/2, non maîtrisée: niveau/3 — arrondi à l'inférieur comme d'habitude »).
@@ -2250,6 +2263,23 @@ enum TypeDegats {
 	## garde ses 24 types de la feuille et ne s'en sert pas.
 	SONIQUE #27
 }
+
+## ⭐⭐⭐⭐ LE NOM DES TYPES DE DÉGÂTS, EN MINUSCULES ET DANS L'ORDRE DE L'ÉNUMÉRÉ (25 déc. 2026).
+##
+## ⚠️⚠️ C'EST LA SEULE FAÇON DE NOMMER UN TYPE DE DÉGÂTS, et elle est écrite ici parce que trois endroits en avaient
+## besoin : le journal de combat (`ReglesCombat`), le menu de l'inspecteur — les clés d'une résistance s'écrivent en
+## CHIFFRES dans les fiches, « 3 », et un chiffre faux donne une résistance au mauvais élément, en silence — et l'essai
+## qui vérifie que chaque type est proposé. L'énuméré, lui, s'écrit en MAJUSCULES (la convention de Godot pour un membre)
+## et les mots du jeu s'écrivent en minuscules comme le reste (« feu », jamais « Feu »), exactement comme le
+## `TypeDegats.keys()[i].to_lower()` que les appelants faisaient à la main.
+##
+## ⚠️ L'ORDRE EST CELUI DE L'ÉNUMÉRÉ, DONC LE RANG EST LA VALEUR : `get_noms_des_types_de_degats()[3]` est « feu » et
+## `TypeDegats.FEU` vaut 3. C'est ce qui permet de nommer la clé d'un dictionnaire écrite « 3 ».
+static func get_noms_des_types_de_degats() -> Array[String]:
+	var noms: Array[String] = []
+	for nom in TypeDegats.keys():
+		noms.append(str(nom).to_lower())
+	return noms
 
 ## Les types du d20 (D&D / Wizardry) : ceux que ses règles attaquent et que sa fiche affiche.
 ##
@@ -3847,6 +3877,20 @@ static func get_entree_competence(id_competence: String) -> Dictionary:
 		if str(entree["id"]) == principale:
 			return entree
 	return {}
+
+
+## ⭐⭐⭐⭐⭐ LES IDENTIFIANTS DE COMPÉTENCE, DANS L'ORDRE DU CATALOGUE (25 déc. 2026). L'identifiant PRINCIPAL de chaque
+## entrée, celui qui porte la progression — « desamorcage » est le même savoir que « crochetage » (voir
+## `competence_principale`), il n'a donc pas à figurer deux fois.
+##
+## ⭐ C'EST CE QU'UN MENU DOIT PROPOSER, ET RIEN D'AUTRE : ce sont exactement les mots que les fiches de CLASSE écrivent
+## dans `competences_de_classe` (mesuré : les quatorze fiches du projet n'emploient que ceux-là, aucun inconnu). Un menu
+## qui proposerait aussi les alias écrirait un mot que le catalogue range ailleurs.
+static func get_ids_des_competences() -> Array[String]:
+	var ids: Array[String] = []
+	for entree in COMPETENCES:
+		ids.append(str(entree["id"]))
+	return ids
 
 
 ## Le nom LISIBLE d'une compétence : « Crochetage / Désamorçage », « Personnalité »…

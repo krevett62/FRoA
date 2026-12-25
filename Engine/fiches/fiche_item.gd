@@ -30,6 +30,11 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"statut_porte":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ LES TYPES DE DÉGÂTS D'UN OBJET, NOMMÉS (25 déc. 2026) : les clés d'une résistance s'écrivent en CHIFFRES
+		# dans les fiches (« 3 » est Feu, « 5 » est Acide) et un chiffre faux donne un bonus au mauvais élément, en
+		# silence. Le menu lit `GameConstants.get_noms_des_types_de_degats()`, donc l'énuméré lui-même.
+		"bonus_resistances", "bonus_reductions":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_types_de_degats())
 
 # --- INFORMATIONS GÉNÉRALES ---
 @export_group("Identité")
@@ -535,10 +540,11 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ##      la fiche (100 = immunité, au-delà = absorption) ; pour `bonus_reductions` une RÉDUCTION
 ##      FIXE, en points retirés à chaque coup.
 ##    • Exemple : `{ GameConstants.TypeDegats.FEU: 20 }`
-@export var bonus_resistances: Dictionary = {}
+## ⚠️ CLÉS = UN TYPE DE DÉGÂTS (`GameConstants.TypeDegats` : « 3 » est Feu), VALEUR = un pourcentage. Le menu les nomme.
+@export var bonus_resistances: Dictionary[int, int] = {}
 ## Il n'y a pas de « bonus d'absorption » : un objet qui absorbe un élément porte une
 ## RÉSISTANCE supérieure à 100 % (absorber la moitié du feu, c'est 150 % de résistance).
-@export var bonus_reductions: Dictionary = {}
+@export var bonus_reductions: Dictionary[int, int] = {}
 
 ## ⭐⭐ CE QUE CETTE PIÈCE FAIT QUAND UNE AUTRE SOURCE TOUCHE LA MÊME VALEUR (décision de l'auteur).
 ##

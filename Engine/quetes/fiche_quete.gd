@@ -64,7 +64,7 @@ extends Resource
 ## Les objets donnés à la remise, tirés du catalogue (`FicheItem`). Vide : rien.
 @export var objets: Array[FicheItem] = []
 ## Des ressources du camp (voir `GameConstants.RESSOURCES`) : `{ "alchimie": 2 }`.
-@export var ressources: Dictionary = {}
+@export var ressources: Dictionary[String, int] = {}
 
 @export_group("Scénarisé (facultatif)")
 ## Joué au moment où l'on ACCEPTE la quête. Vide : rien de particulier.

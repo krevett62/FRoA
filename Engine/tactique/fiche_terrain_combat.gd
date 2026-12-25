@@ -45,7 +45,9 @@ extends Resource
 ##    • CLÉ — la case du plateau ;
 ##    • VALEUR — le prix d'y entrer, un int (0 = rien de spécial, comme partout).
 ##    • Exemple : `{ Vector2i(3, 4): 2, Vector2i(3, 5): 2 }`
-@export var couts: Dictionary = {}
+## ⚠️ CLÉS = UNE CASE (`Vector2i`), VALEUR = ce qu'elle coûte. ⭐ Un couple case → prix ne s'écrit pas dans un champ de
+## texte : l'éditeur de données (F10) montre donc la case en LECTURE SEULE et ne laisse régler que le prix.
+@export var couts: Dictionary[Vector2i, int] = {}
 
 ## ⭐⭐⭐⭐⭐ LES TYPES DE TERRAIN POSÉS SUR CE PLATEAU (23 déc. 2026) : quelle case porte quel type — « ces six
 ## cases sont un marais, ces quatre-ci une forêt ». C'est la forme RICHE, celle qui donne à une case un nom, un

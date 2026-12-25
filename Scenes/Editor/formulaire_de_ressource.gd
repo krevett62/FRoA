@@ -456,8 +456,13 @@ func _contrainte_du_dictionnaire(indices: String) -> String:
 	var ou := "une clé libre"
 	if not _cles_du_dictionnaire(indices).is_empty():
 		ou = "un mot du menu"
-	var genre := type_string(_type_des_valeurs_du_dictionnaire(indices))
-	return "Un dictionnaire — %s, et une valeur de type %s (un nombre négatif est un malus)" % [ou, genre]
+	elif _type_des_cles_du_dictionnaire(indices) != TYPE_STRING:
+		ou = "une clé qui ne se change pas ici"
+	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
+	var genre := "libre (un nombre, une formule, une table…)"
+	if not _valeur_est_libre(type_des_valeurs):
+		genre = "de type %s (un nombre négatif est un malus)" % type_string(type_des_valeurs)
+	return "Un dictionnaire — %s, et une valeur %s" % [ou, genre]
 
 
 ## ==============================================================================
@@ -733,15 +738,60 @@ func _bouton_reference(nom: String, valeur: Variant, classe: String) -> Button:
 
 ## ⚠️⚠️ ON MONTRE LE CHEMIN COURT, COMME L'ÉCRAN LE FAIT DANS SA LISTE (« Shops/cendregarde_marchand », et non
 ## « res://Resources/Shops/cendregarde_marchand.tres ») : une liste de dix boutiques doit se lire d'un coup d'œil.
+## LE LIBELLÉ D'UNE RESSOURCE : son chemin dans le catalogue quand elle vient d'un FICHIER…
+##
+## ⭐⭐⭐⭐⭐ …ET SON NOM QUAND ELLE EST INTÉGRÉE À LA FICHE (25 déc. 2026, demande de l'auteur : « ce sont soit une ressource
+## que l'on crée directement à l'intérieur de la ressource mère (comme les capacités des monstres par exemple) ou un lien
+## direct vers fiche capacité/sort »). Une `sub_resource` écrite DANS la fiche mère n'a aucun chemin : le formulaire
+## annonçait donc « FicheCapacite (sans fichier) » — vingt fois de suite pour un monstre, sans qu'on sache laquelle on
+## regarde ni laquelle on remplace. ⚠️ Or c'est le cas ORDINAIRE du bestiaire : 911 monstres sur 1058 en portent (mesuré
+## le 25 déc. 2026). On nomme donc la ressource par ce qu'elle DIT d'elle-même : son NOM, et son IDENTIFIANT quand il
+## diffère (« Aura de protection (abjurer_aura) ») — c'est lui qui distingue deux homonymes.
 func _libelle_de(valeur: Variant) -> String:
 	if valeur == null:
 		return "— aucun —"
 	if valeur is Resource:
-		var chemin: String = (valeur as Resource).resource_path
+		# ⚠️ LA VARIABLE NE S'APPELLE PAS `ressource` : c'est le nom de la fonction du formulaire (`ressource()`), et le
+		# masquer fait un avertissement — ce projet les traite en erreurs.
+		var fiche := valeur as Resource
+		var chemin: String = fiche.resource_path
 		if not chemin.is_empty():
 			return chemin.trim_prefix("res://Resources/").trim_prefix("res://").trim_suffix(".tres")
-		return "%s (sans fichier)" % (valeur as Resource).get_class()
+		return _libelle_d_une_ressource_integree(fiche)
 	return str(valeur)
+
+
+## ⚠️ ON NE DEVINE RIEN : `nom` et `id` se lisent S'ILS EXISTENT (toutes les fiches du projet les portent, mais l'`id`
+## d'une `DefinitionClasse` est un ÉNUMÉRÉ : on ne le garde donc que s'il est du texte). Et l'on dit « intégrée », parce que
+## c'est l'information qui compte au moment d'éditer : celle-ci n'a pas de fichier à elle, et la remplacer par une du
+## catalogue la détacherait de la fiche. Quand la ressource ne dit rien d'elle-même, on retombe sur sa classe, comme avant.
+func _libelle_d_une_ressource_integree(fiche: Resource) -> String:
+	var nom := ""
+	var valeur_nom: Variant = fiche.get("nom")
+	if valeur_nom != null:
+		nom = str(valeur_nom)
+	var identifiant := ""
+	var valeur_id: Variant = fiche.get("id")
+	if typeof(valeur_id) == TYPE_STRING:
+		identifiant = str(valeur_id)
+	var libelle := nom
+	if not identifiant.is_empty() and identifiant != nom:
+		libelle = identifiant if libelle.is_empty() else "%s (%s)" % [libelle, identifiant]
+	if libelle.is_empty():
+		libelle = fiche.get_class()
+	return "%s — intégrée" % libelle
+
+
+## L'INFOBULLE D'UNE LIGNE DE RÉFÉRENCE : le geste du bouton, et — pour une ressource INTÉGRÉE — ce que ce geste change.
+## ⚠️ Une ressource intégrée remplacée par une du catalogue QUITTE la fiche : c'est exactement ce qu'il faut dire AVANT le
+## clic, et c'est pourquoi les deux infobulles diffèrent.
+func _infobulle_d_une_reference(valeur: Variant) -> String:
+	if valeur is Resource and (valeur as Resource).resource_path.is_empty():
+		return (
+			"Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du "
+			+ "catalogue la remplace, et celle-ci quitte la fiche."
+		)
+	return "Choisir une autre ressource de ce type"
 
 
 func _ouvrir_le_choix(nom: String, classe: String, bouton: Button) -> void:
@@ -848,7 +898,7 @@ func _remplir_les_references(boite: VBoxContainer, tableau: Array, nom: String) 
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.text = _libelle_de(tableau[i])
 		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bouton.tooltip_text = "Choisir une autre ressource de ce type"
+		bouton.tooltip_text = _infobulle_d_une_reference(tableau[i])
 		bouton.pressed.connect(_remplacer_depuis_un_choix.bind(nom, i))
 		ligne.add_child(bouton)
 		var retirer := Button.new()
@@ -1155,7 +1205,8 @@ func _dictionnaire(nom: String, valeur: Variant, indices: String) -> Control:
 ## et disparaître celle qu'on vient de retirer (même mécanique que les tableaux, voir `_rebatir_la_liste`).
 func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 	var dico := _dictionnaire_de(nom)
-	var choix := _choix(_cles_du_dictionnaire(_indices_de(nom)), true)
+	var indices := _indices_de(nom)
+	var choix := _choix(_cles_du_dictionnaire(indices), _type_des_cles_du_dictionnaire(indices) != TYPE_INT)
 	if dico.is_empty():
 		boite.add_child(_lecture_seule("— aucune entrée —"))
 	for cle in dico.keys():
@@ -1163,9 +1214,18 @@ func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 	var ajouter := Button.new()
 	ajouter.text = "＋ Ajouter une entrée"
 	ajouter.tooltip_text = "Ajoute une entrée, à zéro (le montant peut être négatif)"
+	var type_de_la_cle := _type_des_cles_du_dictionnaire(indices)
 	# ⚠️ QUAND LE MENU DES CLÉS EST ÉPUISÉ, IL N'Y A PLUS RIEN À PROPOSER : le bouton se grise au lieu de créer une entrée
 	# au hasard, qui écraserait une clé existante.
-	ajouter.disabled = not choix.is_empty() and _cle_libre(choix, dico).is_empty()
+	# ⚠️⚠️ ET ON N'AJOUTE QUE CE DONT ON SAIT ÉCRIRE LA CLÉ (25 déc. 2026) : un mot du menu, ou un mot TAPÉ (une clé de
+	# texte). Le NIVEAU d'une expertise (un entier) et la CASE d'un terrain de combat (`(3, 4)`) ne s'inventent pas, et une
+	# entrée ajoutée sans clé serait refusée par la fiche, sans un mot : le bouton se grise et l'infobulle dit où aller.
+	ajouter.disabled = (
+		(not choix.is_empty() and _cle_libre(choix, dico) == null)
+		or (choix.is_empty() and type_de_la_cle != TYPE_STRING)
+	)
+	if ajouter.disabled:
+		ajouter.tooltip_text = "Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot."
 	ajouter.pressed.connect(_ajouter_une_entree.bind(nom))
 	boite.add_child(ajouter)
 
@@ -1192,8 +1252,17 @@ func _ligne_du_dictionnaire(nom: String, cle: Variant, valeur: Variant, choix: A
 ## LA CLÉ : UN MENU QUAND LA FICHE EN CALCULE UN (le vocabulaire des types, pour un bonus de sauvegarde), UN CHAMP DE TEXTE
 ## SINON. ⚠️ Une clé qui n'est pas au menu RESTE VISIBLE ET SE GARDE, marquée « hors menu » : ouvrir une fiche ne réécrit
 ## jamais une donnée — la même règle que pour une case hors menu (voir `_remplir_les_choix`).
+## ⚠️⚠️ ON NE RENOMME QUE DES CLÉS DE TEXTE (25 déc. 2026) : la case d'un terrain de combat s'écrit `(3, 4)` et les types
+## de dégâts sont des ENTIERS — aucun des deux ne s'écrit dans un champ de texte, et l'y convertir écrirait une clé que la
+## fiche refuserait. On montre donc la clé telle quelle, et seul son montant se règle.
 func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -> Control:
 	if choix.is_empty():
+		if typeof(cle) != TYPE_STRING:
+			var fixe := Label.new()
+			fixe.text = str(cle)
+			fixe.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
+			fixe.tooltip_text = "Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle."
+			return fixe
 		var champ := LineEdit.new()
 		champ.text = str(cle)
 		champ.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
@@ -1226,7 +1295,16 @@ func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -
 
 ## LA VALEUR : UN NOMBRE, UN TEXTE, UN BOOLÉEN — et c'est le TYPE DE LA VALEUR ACTUELLE qui décide, pas le `hint` : une
 ## entrée écrite depuis l'inspecteur avec un texte se règle en texte, sans que rien ne se convertisse en douce.
+## ⚠️⚠️ UNE VALEUR QUI N'EST NI NOMBRE, NI TEXTE, NI BOOLÉEN RESTE EN LECTURE SEULE (25 déc. 2026) : une TABLE — les
+## sauvegardes d'une classe rangent « un montant par niveau », `(3, 4)` — ne s'écrit pas dans un champ, et l'éditer
+## REMPLACERAIT la table par du texte. On montre la valeur, on n'y touche pas : c'est le genre de dégât qu'on ne voit
+## qu'à la relecture, quand la règle ne s'applique plus.
 func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control:
+	if not _valeur_est_simple(typeof(valeur)):
+		var fixe := _lecture_seule(str(valeur))
+		fixe.custom_minimum_size = Vector2(LARGEUR_D_UN_TEXTE, 0)
+		fixe.tooltip_text = "Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot."
+		return fixe
 	match typeof(valeur):
 		TYPE_INT, TYPE_FLOAT:
 			var nombre := SpinBox.new()
@@ -1268,28 +1346,32 @@ func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control
 ## la valeur neutre de son type, et les lignes se rebâtissent (l'entrée neuve apparaît en bas, prête à régler).
 func _ajouter_une_entree(nom: String) -> void:
 	var indices := _indices_de(nom)
-	var choix := _choix(_cles_du_dictionnaire(indices), true)
+	var choix := _choix(_cles_du_dictionnaire(indices), _type_des_cles_du_dictionnaire(indices) != TYPE_INT)
 	var dico := _dictionnaire_de(nom)
-	var cle := _cle_libre(choix, dico)
-	if not choix.is_empty() and cle.is_empty():
+	var cle: Variant = _cle_libre(choix, dico)
+	if not choix.is_empty() and cle == null:
 		return
 	dico[cle] = _valeur_neutre(_type_des_valeurs_du_dictionnaire(indices))
 	ecrire(nom, dico)
 	_rebatir_la_liste(nom)
 
 
-## LA PREMIÈRE CLÉ DU MENU QUI N'EST PAS DÉJÀ PRISE — vide quand il n'y en a plus (ou quand il n'y a pas de menu : c'est
+## LA PREMIÈRE CLÉ DU MENU QUI N'EST PAS DÉJÀ PRISE — `null` quand il n'y en a plus (ou quand il n'y a pas de menu : c'est
 ## alors l'auteur qui écrit la sienne dans le champ de texte).
-func _cle_libre(choix: Array[Dictionary], dico: Dictionary) -> String:
+## ⚠️⚠️ ELLE REND LA VALEUR DU MENU TELLE QUELLE, ET NON SON TEXTE (25 déc. 2026) : les clés d'un dictionnaire de types de
+## dégâts sont des ENTIERS (« 3 » est Feu). Rendre « 3 » — la chaîne — ferait écrire une clé que la fiche refuse, sans un
+## mot : le bouton d'ajout semblerait ne rien faire.
+func _cle_libre(choix: Array[Dictionary], dico: Dictionary) -> Variant:
 	for i in range(choix.size()):
-		var mot := str(choix[i]["valeur"])
-		if not dico.has(mot):
-			return mot
-	return ""
+		if not dico.has(choix[i]["valeur"]):
+			return choix[i]["valeur"]
+	return null
 
 
 ## CE QU'UNE ENTREE NEUVE PORTE, selon le type que la fiche annonce : zéro pour un nombre, vide pour un texte, faux pour un
 ## booléen. ⚠️ C'est la SEULE valeur qu'on écrit sans que l'auteur l'ait demandée — et c'est du « rien », pas un réglage.
+## ⭐⭐ UNE VALEUR LIBRE REÇOIT LE TEXTE VIDE (25 déc. 2026) : dans un dictionnaire à valeurs libres, l'écriture vide est
+## celle qui ne dit rien — une formule vide vaut 0 (`Formules.valeur`), et l'auteur la remplit aussitôt.
 func _valeur_neutre(type: int) -> Variant:
 	match type:
 		TYPE_INT:
@@ -1320,6 +1402,15 @@ func _cles_du_dictionnaire(indices: String) -> String:
 	return _noms_du_sous_type(parties[0])
 
 
+## LE TYPE DES CLÉS — la PREMIÈRE moitié : « 4/2:feu,froid;2: » → 4 (du texte), « 2/2:Tranchant:0,…;2: » → 2 (des entiers).
+## ⭐ C'est lui qui décide si une entrée neuve reçoit un mot ou un rang, et sous quelle forme se lit le menu des clés.
+func _type_des_cles_du_dictionnaire(indices: String) -> int:
+	var parties := indices.split(";", false)
+	if parties.is_empty():
+		return TYPE_NIL
+	return _sous_type(parties[0])
+
+
 ## LE TYPE DES VALEURS — la SECONDE moitié : « 4/2:feu,froid;2: » → 2 (un entier). C'est lui qui décide si l'on sait éditer
 ## le dictionnaire, et quelle valeur neutre une entrée neuve reçoit.
 func _type_des_valeurs_du_dictionnaire(indices: String) -> int:
@@ -1329,13 +1420,31 @@ func _type_des_valeurs_du_dictionnaire(indices: String) -> int:
 	return _sous_type(parties[1])
 
 
-## SAIT-ON ÉDITER CE DICTIONNAIRE ? Sa clé doit être du TEXTE et sa valeur un nombre, un texte ou un booléen — ce qu'on
-## sait montrer sur une ligne. ⚠️ Un `Dictionary` NU (sans `hint_string`) rend FAUX : personne ne sait quels types il
-## porte, et les deviner serait pire que de le laisser à l'inspecteur — qui, lui, sait le faire.
+## SAIT-ON ÉDITER CE DICTIONNAIRE ? Il faut que la fiche ANNONCE ses types — les DEUX moitiés du `hint_string` — et que
+## ses valeurs soient simples (un nombre, un texte, un booléen) OU LIBRES.
+##
+## ⭐⭐⭐⭐⭐ LES VALEURS LIBRES SONT ACCEPTÉES DEPUIS LE 25 déc. 2026, et c'est une demande de l'auteur (« peut-on avoir des
+## dictionnaires avec uniquement un type sur la clé ou la valeur et l'autre en libre ? ») : `Dictionary[String, Variant]`
+## annonce « String;Variant », donc ses CLÉS sont connues — elles ont leur menu — et ses VALEURS peuvent être un nombre, une
+## formule, une table… ⚠️ Pour autant, rien ne se range au hasard : chaque entrée est éditée PAR SON TYPE RÉEL (voir
+## `_valeur_d_une_entree`) et ce qui n'est ni nombre, ni texte, ni booléen reste en LECTURE SEULE — c'est ce qui empêche
+## une formule rangée là de devenir du texte.
+##
+## ⚠️ Un `Dictionary` NU (aucune moitié annoncée, « ») rend FAUX : personne ne sait quels types il porte, et les deviner
+## serait pire que de le laisser à l'inspecteur — qui, lui, sait le faire. C'est le cas de `FicheEntite.equipement` et des
+## dictionnaires imbriqués de `FicheNiveau`.
 func _type_du_dictionnaire_est_simple(indices: String) -> bool:
-	if _sous_type(indices) != TYPE_STRING:
+	if indices.split(";", false).size() != 2:
 		return false
-	return _valeur_est_simple(_type_des_valeurs_du_dictionnaire(indices))
+	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
+	return _valeur_est_simple(type_des_valeurs) or _valeur_est_libre(type_des_valeurs)
+
+
+## UNE VALEUR « LIBRE » : la fiche n'en annonce aucun type. Godot l'écrit « Variant » dans son `hint_string`, ce que
+## `_type_des_valeurs_du_dictionnaire` rend 0 — le même 0 qu'un type inconnu, et c'est voulu : dans les deux cas, on ne
+## sait rien de la valeur, donc on la montre sans y toucher dès qu'elle n'est pas un simple nombre.
+func _valeur_est_libre(type: int) -> bool:
+	return type == TYPE_NIL
 
 
 func _valeur_est_simple(type: int) -> bool:
@@ -1356,13 +1465,11 @@ func _indices_de(propriete: String) -> String:
 ## Le type des éléments d'un tableau : « 24/17:FicheBoutique » → 24 (un objet), « 2/2:Arme:0,… » → 2 (un entier),
 ## « 4: » → 4 (une chaîne). ⚠️ Le nombre qui suit la barre oblique n'est pas le type des éléments mais celui de la
 ## CONTRAINTE (une ressource) — ce qui compte ici, c'est celui d'AVANT.
+## ⭐⭐ LA LECTURE VIT DANS `MenusDeLInspecteur` DEPUIS LE 25 déc. 2026, ET ELLE N'EST PLUS ÉCRITE DEUX FOIS : l'aide à la
+## saisie a besoin de la même réponse pour savoir si les clés d'un dictionnaire sont des entiers — elle ne peut pas poser
+## le même menu sur des mots et sur des rangs. Une seule lecture, donc, et une correction n'aura qu'un endroit où passer.
 func _sous_type(indices: String) -> int:
-	if indices.is_empty():
-		return TYPE_NIL
-	var avant := indices.split(":")[0]
-	var morceaux := avant.split("/")
-	var premier := morceaux[0]
-	return premier.to_int() if premier.is_valid_int() else TYPE_NIL
+	return MenusDeLInspecteur.type_annonce(indices)
 
 
 ## Ce qui suit les deux-points : le nom d'une classe pour un objet, les libellés d'une énumération pour un entier.

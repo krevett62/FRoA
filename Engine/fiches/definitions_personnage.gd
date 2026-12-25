@@ -1221,19 +1221,28 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 	def_classe.attaques = _copier_ints(
 		ATTAQUES_PAR_CLASSE.get(id_classe, ATTAQUES_PAR_ARCHETYPE.get(archetype, [1]))
 	)
-	def_classe.sauvegardes = _copier_sauvegardes(table.get("sauvegardes", {}))
+	# ⚠️ `assign()` ICI AUSSI : `_copier_sauvegardes` rend une `Dictionary` NUE, et le champ est typé depuis le
+	# 25 déc. 2026 (`Dictionary[String, Variant]` : des clés de sauvegarde, des valeurs libres — une table par niveau ou
+	# une formule). Une assignation directe n'écrirait RIEN, en silence.
+	def_classe.sauvegardes.assign(_copier_sauvegardes(table.get("sauvegardes", {})))
 	def_classe.mana = _copier_ints(table.get("mana", []))
 	def_classe.sp = _copier_ints(table.get("sp", []))
 	def_classe.emplacements = _copier_emplacements(table.get("emplacements", []))
 	def_classe.style_magie = table.get("style_magie", GameConstants.StyleMagie.MANA)
 	def_classe.memorisation_requise = bool(table.get("memorisation", false))
 	def_classe.pv_bonus_constitution = bool(table.get("pv_bonus_constitution", false))
-	def_classe.exigences = EXIGENCES_PAR_CLASSE.get(id_classe, {}).duplicate()
+	# ⚠️⚠️ `assign()` ET NON `=`, PARCE QUE LES CHAMPS DE LA FICHE SONT TYPÉS DEPUIS LE 25 déc. 2026 : un dictionnaire
+	# TYPÉ refuse qu'on lui assigne une `Dictionary` venue d'une VARIABLE (« Invalid assignment of property … with value of
+	# type 'Dictionary' ») — et les tables du code sont justement des `Dictionary` nues. `assign()` CONVERTIT chaque
+	# entrée : un entier rangé dans un champ de flottants devient un flottant, et une valeur vraiment incompatible
+	# s'annonce dans le journal au lieu de se ranger en silence. ⭐ Un littéral écrit sur place (`= { "force": 2 }`), lui,
+	# se convertit tout seul : seuls les passages par une variable demandent `assign()`.
+	def_classe.exigences.assign(EXIGENCES_PAR_CLASSE.get(id_classe, {}).duplicate())
 	# Ce que la classe et son archétype apportent comme compétences.
-	def_classe.competences = _fusionner_competences(
+	def_classe.competences.assign(_fusionner_competences(
 		COMPETENCES_PAR_ARCHETYPE.get(archetype, {}),
 		COMPETENCES_PAR_CLASSE.get(id_classe, {})
-	)
+	))
 	# ⭐ La LISTE des compétences de la classe et la façon dont elle les transmet : des POINTS à
 	# chaque niveau (3e) ou un nombre de compétences à CHOISIR (4e et 5e). C'est une retouche par
 	# classe ou, à défaut, ce que dit son archétype — et une liste vide est un état normal.
@@ -1247,7 +1256,7 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 	# jamais pouvoir être modifiée par la fiche qui la lit.
 	var traits: Dictionary = TRAITS_COMPETENCES_PAR_CLASSE.get(id_classe, {})
 	def_classe.demi_maitrise = bool(traits.get("demi_maitrise", false))
-	def_classe.expertises = (traits.get("expertises", {}) as Dictionary).duplicate()
+	def_classe.expertises.assign((traits.get("expertises", {}) as Dictionary).duplicate())
 	# Le système avec lequel elle se joue : celui du jeu, sauf dérogation déclarée plus haut.
 	var systeme: GameConstants.SystemeRegles = SYSTEMES_PAR_CLASSE.get(
 		id_classe, GameState.systeme_de_regles
@@ -1309,7 +1318,7 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 		def_classe.xp_courbe_d4 = float(feuille.get("coef_b", 0.0))
 
 		var profil: Dictionary = MODIFICATEURS_D100_PAR_CLASSE.get(id_classe, {})
-		def_classe.modificateurs_stats = profil.duplicate()
+		def_classe.modificateurs_stats.assign(profil.duplicate())
 		var depart: Dictionary = DEPART_D100_PAR_CLASSE.get(id_classe, {})
 		def_classe.pv_depart = int(depart.get("pv", 0))
 		def_classe.tp_depart = int(depart.get("tp", 0))
@@ -1320,9 +1329,11 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 		var pouvoirs: Dictionary = POUVOIRS_D100_PAR_CLASSE.get(id_classe, {})
 		var usages: Dictionary = USAGES_DEPART_D100_PAR_CLASSE.get(id_classe, {})
 		var parts: Dictionary = pouvoirs.get("part", {})
-		def_classe.capacites = _fabriquer_capacites_d100(id_classe)
-		def_classe.usages_depart = usages.duplicate()
-		def_classe.croissance_usages = parts.duplicate()
+		# ⚠️ `assign()` ICI AUSSI : `_fabriquer_capacites_d100` rend une `Dictionary` NUE, et le champ est typé depuis le
+		# 25 déc. 2026 (des niveaux entiers → des tableaux d'identifiants). Une assignation directe n'écrirait RIEN.
+		def_classe.capacites.assign(_fabriquer_capacites_d100(id_classe))
+		def_classe.usages_depart.assign(usages.duplicate())
+		def_classe.croissance_usages.assign(parts.duplicate())
 
 	return def_classe
 
@@ -1335,8 +1346,8 @@ static func _fabriquer_race(id_race: GameConstants.Races) -> DefinitionRace:
 	# ⚠️ Même règle que pour les classes (voir _fabriquer_classe) : la table en dur ne sert qu'à ce défaut-ci, les
 	# écrans lisent la définition par `nom_de_race`.
 	def_race.nom = str(GameConstants.NOMS_RACES.get(id_race, ""))
-	def_race.modificateurs = details.get("modificateurs", {}).duplicate()
-	def_race.competences = details.get("competences", {}).duplicate()
+	def_race.modificateurs.assign(details.get("modificateurs", {}).duplicate())
+	def_race.competences.assign(details.get("competences", {}).duplicate())
 	# Le système avec lequel cette race se joue : celui du jeu, sauf dérogation déclarée plus haut.
 	var systeme: GameConstants.SystemeRegles = SYSTEMES_PAR_RACE.get(
 		id_race, GameState.systeme_de_regles

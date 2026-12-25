@@ -22,6 +22,27 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"statut_inflige":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ LES DICTIONNAIRES QUI PARLENT DES POUVOIRS DE CETTE FICHE (25 déc. 2026 — demande de l'auteur) : leur
+		# menu découle de SES CAPACITÉS CONNUES (innées, grimoire, objets portés, talents, dons, compétences — voir
+		# `get_capacites_connues`), et non des 219 du catalogue. ⭐ Il se recalcule donc quand on lui ajoute un pouvoir :
+		# une créature réglée d'abord, ses usages ensuite — dans l'ordre où on écrit vraiment une fiche.
+		# ⚠️ Une fiche sans capacité ne produit AUCUN menu (`completer_le_menu` ne touche à rien quand la liste est vide) :
+		# le champ reste libre plutôt que de proposer une liste inventée.
+		"usages_max_capacites", "cout_capacites", "attaque_de_base_capacites", "reessais_de_parchemin":
+			MenusDeLInspecteur.completer_le_menu(
+				propriete, MenusDeLInspecteur.identifiants_des_capacites(get_capacites_connues())
+			)
+		# ⚠️ LES COMPÉTENCES, ELLES, VIENNENT DU CATALOGUE : une fiche règle parfois une compétence qu'elle n'a pas encore
+		# choisie (le degré d'un personnage créé à la main), et la liste de ses propres compétences serait alors vide.
+		"degres_competences", "rangs_competences", "bonus_competences_kits":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+		# LES TROIS JETS DE SAUVEGARDE : le vocabulaire vit dans `GameConstants.SAUVEGARDES` (« viguer » ne maîtrisait rien).
+		"sauvegardes_maitrisees":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.SAUVEGARDES)
+		# ⚠️⚠️ LES RÉSISTANCES PARLENT LE VOCABULAIRE DES TYPES DE DÉGÂTS, ET LEURS CLÉS SONT DES CHIFFRES dans les fiches
+		# (« 3 » est Feu) : un chiffre faux donnait une résistance au mauvais élément, en silence. Le menu les nomme.
+		"resistances", "reduction":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_types_de_degats())
 
 @export_group("Identité")
 ## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
@@ -383,9 +404,12 @@ func get_animations_tactiques() -> SpriteFrames:
 ##      100 = immunité, **150 = absorption** (voir la note ci-dessous). Pour `reduction`, c'est une
 ##      RÉDUCTION FIXE, en POINTS retirés à chaque coup (5 = on encaisse 5 de moins).
 ##    • Exemple : `{ GameConstants.TypeDegats.FEU: 50, GameConstants.TypeDegats.CONTONDANT: 100 }`
-@export var resistances: Dictionary = {}
+## ⚠️ CLÉS = UN TYPE DE DÉGÂTS (`GameConstants.TypeDegats`, un énuméré : « 3 » est Feu), VALEUR = un pourcentage. Le
+## menu de l'inspecteur les NOMME (voir `MenusDeLInspecteur` et `get_noms_des_types_de_degats`) : un chiffre faux donne
+## une résistance au mauvais élément, et rien ne le dit.
+@export var resistances: Dictionary[int, int] = {}
 ## La RÉDUCTION FIXE par type de dégâts : `{ GameConstants.TypeDegats: int }`, des POINTS retirés à chaque coup (5 = on encaisse 5 de moins). C'est le pendant chiffré de `resistances`, qui est un pourcentage.
-@export var reduction: Dictionary = {}
+@export var reduction: Dictionary[int, int] = {}
 ## Les ÉTATS auxquels cette fiche est INSENSIBLE, écrits en toutes lettres : les identifiants du
 ## catalogue `Statuts` (« sleep », « poison », « paralysis », « charmed »…). C'est ici qu'on
 ## immunise un monstre monté à la main — sans avoir à lui inventer une capacité pour ça.
@@ -518,7 +542,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##      (« perception », « crochetage », « investigation »…).
 ##    • VALEUR — le degré, un float : `0.0` aucune, `0.5` à demi, `1.0` maîtrise, `2.0` expertise.
 ##    • Exemple : `{ "perception": 1.0, "discretion": 2.0 }`
-@export var degres_competences: Dictionary = {}
+@export var degres_competences: Dictionary[String, float] = {}
 
 @export_group("Attaque naturelle")
 ## Les DÉGÂTS de l'attaque NATURELLE de la créature (« 1d2 »), celle qui frappe quand aucune arme n'est tenue.
@@ -592,7 +616,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ## ⭐ FORME : `{ String: float }`
 ##    • CLÉ — l'identifiant du sort (comme `usages_max_capacites`, ex. « fireball ») ;
 ##    • VALEUR — les minutes totales (`TempsJeu.get_minutes_totales()`) à partir desquelles on peut retenter.
-@export var reessais_de_parchemin: Dictionary = {}
+@export var reessais_de_parchemin: Dictionary[String, float] = {}
 ## Nombre d'usages propre à CETTE fiche pour une capacité limitée (identifiant → nombre).
 ## Le classeur d'origine donne ce nombre par MONSTRE, pour des pouvoirs partagés : il ne peut
 ## donc pas vivre sur la capacité. Vide, c'est `FicheCapacite.usages_max` qui décide.
@@ -601,7 +625,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##    • CLÉ — l'identifiant de la capacité (celui du catalogue, ex. « fireball »).
 ##    • VALEUR — le nombre d'usages, un int (au moins 1).
 ##    • Exemple : `{ "fireball": 3, "heal": 1 }`
-@export var usages_max_capacites: Dictionary = {}
+@export var usages_max_capacites: Dictionary[String, int] = {}
 ## Le SYSTÈME DE COÛT que cette fiche impose à une capacité PARTAGÉE (identifiant → AbilityCost).
 ##
 ## Le MÊME « boule de feu » se paie en emplacement pour un magicien, se lance à volonté pour un pit
@@ -618,7 +642,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##      de sort), `ENCOUNTER` (N usages par rencontre) ou `DAILY` (N usages par jour) — c'est
 ##      l'énuméré `GameConstants.AbilityCost`.
 ##    • Exemple : `{ "fireball": GameConstants.AbilityCost.SLOTS }`
-@export var cout_capacites: Dictionary = {}
+@export var cout_capacites: Dictionary[String, int] = {}
 ## Les capacités que CETTE fiche compte comme une ATTAQUE DE BASE (identifiant → true/false), quand le
 ## drapeau de la capacité ne suffit pas.
 ##
@@ -634,7 +658,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##    • CLÉ — l'identifiant de la capacité.
 ##    • VALEUR — `true` (c'est une attaque de base pour CETTE fiche) ou `false` (ce n'en est pas une).
 ##    • Exemple : `{ "bite": true, "fire_breath": false }`
-@export var attaque_de_base_capacites: Dictionary = {}
+@export var attaque_de_base_capacites: Dictionary[String, bool] = {}
 ## Vrai pour un lanceur qui doit PRÉPARER ses sorts (magicien, prêtre à l'ancienne) :
 ## un sort du grimoire ne peut être lancé que s'il a été mémorisé au camp. Faux
 ## (sorcier, ensorceleur), tous les sorts connus sont lançables tant qu'il reste
@@ -710,7 +734,7 @@ func get_animations_tactiques() -> SpriteFrames:
 ##    • CLÉ — l'identifiant de la compétence (voir `GameConstants.COMPETENCES`).
 ##    • VALEUR — le nombre de POINTS investis, un int (le « rang » de la 3e édition).
 ##    • Exemple : `{ "perception": 4, "crochetage": 2 }`
-@export var rangs_competences: Dictionary = {}
+@export var rangs_competences: Dictionary[String, int] = {}
 
 ## Les compétences que le moteur sait lire (l'ordre est celui de l'affichage).
 ## ⚠️ Elle doit correspondre EXACTEMENT au catalogue GameConstants.COMPETENCES (un test le
@@ -733,7 +757,7 @@ const COMPETENCES_CONNUES: Array[String] = [
 ##    qui permet à `appliquer_competences_de_naissance()` de ne jamais compter deux fois le même apport.
 ##    ⚠️ Son NOM garde le mot « kits » de l'époque où un réglage de partie décidait : ce nom est écrit
 ##    dans les sauvegardes, on ne le renomme donc pas.
-@export var bonus_competences_kits: Dictionary = {}
+@export var bonus_competences_kits: Dictionary[String, int] = {}
 
 ## ⭐⭐⭐ LA PÉNALITÉ D'ARMURE QUE LE PERSONNAGE PORTE (demande de l'auteur, 7 déc. 2026) : la somme des
 ## `penalite_armure` des objets ÉQUIPÉS — une armure encombrante gêne, ce qu'on a dans le sac non.

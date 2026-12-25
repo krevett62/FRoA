@@ -550,6 +550,71 @@ func test_le_filtre_cache_les_mots_sans_en_retirer() -> void:
 
 
 ## ==============================================================================
+## LES RESSOURCES INTÉGRÉES (25 déc. 2026)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ UNE RESSOURCE INTÉGRÉE SE NOMME (25 déc. 2026, demande de l'auteur : « ce sont soit une ressource que l'on crée
+## directement à l'intérieur de la ressource mère (comme les capacités des monstres par exemple) ou un lien direct vers
+## fiche capacité/sort »).
+##
+## ⚠️⚠️ UNE `sub_resource` N'A PAS DE FICHIER : le formulaire l'annonçait donc « FicheCapacite (sans fichier) », vingt fois
+## de suite pour un monstre, sans qu'on sache laquelle on regardait ni laquelle on remplaçait. ⭐ Or c'est le cas ORDINAIRE
+## du bestiaire — 911 monstres sur 1058 en portent (mesuré le 25 déc. 2026) — donc ce libellé-là était la règle, pas
+## l'exception.
+##
+## ⚠️ LA FICHE RESTE EN MÉMOIRE : rien n'est écrit, aucun `.tres` n'est ouvert — c'est exactement ce qu'est une
+## sous-ressource, et c'est ce que l'essai doit reproduire.
+func test_une_ressource_integree_se_nomme() -> void:
+	var titre := "Une ressource intégrée se montre par son nom, et non par « sans fichier »"
+	_debut(titre)
+	var integree := FicheCapacite.new()
+	integree.id = "aura_d_essai"
+	integree.nom = "Aura d'essai"
+	var race := DefinitionRace.new()
+	race.capacites = [integree] as Array[FicheCapacite]
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(race)
+	var controle: Variant = formulaire.controles().get("capacites", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ Le champ des capacités se monte en lignes")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	# ⚠️ ON RAMASSE LE BOUTON DE LA LIGNE (celui qui porte le libellé et le choix) : le ✕ de retrait n'en est pas un.
+	var libelle := ""
+	var infobulle := ""
+	for ligne in (controle as VBoxContainer).get_children():
+		for champ in ligne.get_children():
+			if champ is Button and (champ as Button).text != "✕":
+				libelle = (champ as Button).text
+				infobulle = (champ as Button).tooltip_text
+	_verifier(
+		libelle.contains(integree.nom),
+		"⭐⭐⭐ La ligne montre le NOM de la ressource intégrée (%s)" % libelle
+	)
+	_verifier(
+		libelle.contains(integree.id),
+		"…et son IDENTIFIANT, qui distingue deux homonymes (%s)" % libelle
+	)
+	_verifier(libelle.contains("intégrée"), "…en disant qu'elle est INTÉGRÉE à cette fiche (%s)" % libelle)
+	_verifier(not libelle.contains("sans fichier"), "⚠️ Et plus jamais « sans fichier » (%s)" % libelle)
+	# ⭐⭐ L'INFOBULLE DIT LA CONSÉQUENCE DU GESTE : remplacer une ressource intégrée par une du catalogue la DÉTACHE.
+	_verifier(
+		infobulle.contains("INTÉGRÉE"),
+		"⭐⭐ L'infobulle prévient que la remplacer la fera quitter la fiche"
+	)
+	# ⚠️ ET ELLE PASSE TOUJOURS PAR LA PORTE D'UN CHOIX : le bouton reste cliquable (l'essai des références éprouve le
+	# choix lui-même, sur une ressource du catalogue).
+	_verifier(
+		_trouver_un_bouton(controle as Node, libelle) != null,
+		"…et la ligne garde son bouton, qui ouvre le choix d'une ressource"
+	)
+	formulaire.free()
+	_fin(titre)
+
+
+## ==============================================================================
 ## L'ENREGISTREMENT — et la preuve qu'un fichier du catalogue n'est jamais touché
 ## ==============================================================================
 func test_on_enregistre_une_copie_sans_toucher_a_l_original() -> void:

@@ -6,19 +6,71 @@ extends Resource
 ## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE DÉFINITION PROPOSE À L'ÉDITEUR, CALCULÉS DEPUIS LEUR CATALOGUE (25 déc. 2026).
 ##
 ## ⚠️⚠️ ELLE EST `@tool` POUR CELA, ET RIEN D'AUTRE : l'inspecteur de Godot ne construit pas d'instance d'un script qui
-## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les deux champs ci-dessous n'auraient AUCUN
+## ne l'est pas, donc il n'appellerait jamais cette fonction — et sans elle, les champs ci-dessous n'auraient AUCUN
 ## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
 ## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
 ##
-## ⭐ DEUX CHAMPS, DEUX CATALOGUES : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les états écrits,
-## réunis par `Statuts.get_vocabulaire_des_types_d_effet`) et les FAMILLES D'ARMES qu'elle sait manier
-## (`GameConstants.CATEGORIES_D20`). Voir `MenusDeLInspecteur`.
+## ⭐ QUATRE CHAMPS, QUATRE CATALOGUES (25 déc. 2026) : les TYPES de son bonus de sauvegarde (les mots du moteur PLUS les
+## états écrits, réunis par `Statuts.get_vocabulaire_du_bonus_de_sauvegarde`), les FAMILLES D'ARMES qu'elle sait manier
+## (`GameConstants.CATEGORIES_D20`), les COMPÉTENCES qu'elle enseigne (`GameConstants.get_ids_des_competences`) et les DONS
+## qu'elle propose.
+##
+## ⚠️⚠️ LE MENU DES DONS SE LIT SUR `CatalogueCapacites`, QUI EST CE QUE LE JEU LIT LUI-MÊME quand `dons_disponibles` est
+## vide (voir `FicheEntite.get_candidats_choix`). Proposer autre chose écrirait des identifiants que la montée de niveau ne
+## saurait pas résoudre : ⚠️ les « signes de chance » de d20, rangés dans `Resources/Feats`, ne sont PAS dans ce catalogue
+## (mesuré le 25 déc. 2026 : il ne fouille que `Resources/Powers`, et il n'y a aujourd'hui AUCUN don dedans).
+## ⚠️ Ce catalogue se charge en entier la première fois qu'on demande ses dons (219 fiches, 261 ms mesurés) — une fois par
+## processus, puis il est gardé.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		"bonus_sauvegarde_contre":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_du_bonus_de_sauvegarde())
 		"armes_maitrisees":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
+		"competences", "competences_de_classe":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+		"dons_disponibles":
+			MenusDeLInspecteur.completer_le_menu(propriete, _les_identifiants_des_dons())
+		# ⭐⭐⭐⭐⭐ LES CLÉS D'UN DICTIONNAIRE, NOMMÉES PAR LEUR CATALOGUE (25 déc. 2026) : les caractéristiques viennent du
+		# SYSTÈME de la classe — la même liste que celle de ses points à répartir —, et les trois jets de sauvegarde de
+		# `GameConstants.SAUVEGARDES`. ⚠️ Une clé fausse y était SILENCIEUSE : « viguer » ne maîtrisait rien et « volontee »
+		# ne recevait aucun bonus, sans un mot nulle part.
+		"points_de_depart", "exigences", "modificateurs_stats":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_stats_du_systeme(int(systeme)))
+		"sauvegardes", "sauvegardes_maitrisees":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.SAUVEGARDES)
+		# ⭐ LES DEUX DICTIONNAIRES D'USAGES parlent des capacités QUE CETTE CLASSE ACCORDE (`capacites`), pas des 219 du
+		# catalogue : c'est la même idée que pour une créature (voir `FicheEntite`).
+		"usages_depart", "croissance_usages":
+			MenusDeLInspecteur.completer_le_menu(propriete, _mes_capacites())
+		# ⭐⭐⭐⭐⭐ `modificateurs_stats`, `competences` ET `sauvegardes` ONT MAINTENANT UN MENU DE CLÉS (25 déc. 2026), et
+		# c'est POSSIBLE parce qu'ils sont DEMI-TYPÉS : `Dictionary[String, Variant]` annonce ses clés — donc une faute y
+		# est impossible — et laisse ses VALEURS libres, donc l'inspecteur accepte toujours une formule ou une table.
+		# ⭐ C'est la demande de l'auteur (« peut-on avoir des dictionnaires avec uniquement un type sur la clé ou la valeur
+		# et l'autre en libre ? ») : oui — et c'est même la seule façon d'avoir le menu SANS interdire les formules.
+
+
+## LES IDENTIFIANTS DES DONS DU SYSTÈME DE CETTE CLASSE, tels que le catalogue des capacités les connaît — le pool exact
+## dans lequel la montée de niveau puise quand `dons_disponibles` est vide. Vide aujourd'hui (aucun don dans ce catalogue) :
+## `MenusDeLInspecteur` ne touche alors à RIEN, et la liste de choix d'une classe reste celle qu'elle écrit.
+func _les_identifiants_des_dons() -> Array[String]:
+	var ids: Array[String] = []
+	for capacite in CatalogueCapacites.get_par_categorie("Don", int(systeme)):
+		ids.append(capacite.id)
+	return ids
+
+
+## LES IDENTIFIANTS DES CAPACITÉS QUE CETTE CLASSE ACCORDE, quel que soit le niveau où elle les donne : `capacites` est un
+## `{ niveau: [identifiants] }`, et le menu d'un usage ou d'une croissance d'usages n'a pas à savoir à quel niveau le
+## pouvoir arrive — il veut la liste des siens. ⚠️ ON APLATIT D'ABORD, ON DÉDOUBLONNE ENSUITE : un pouvoir accordé au
+## niveau 1 ET au niveau 3 était proposé deux fois (mesuré le 25 déc. 2026), ce qui laisserait croire à deux pouvoirs.
+func _mes_capacites() -> Array[String]:
+	var toutes: Array = []
+	for niveau in capacites:
+		var liste: Variant = capacites[niveau]
+		if liste is Array:
+			toutes.append_array(liste)
+	return MenusDeLInspecteur.identifiants_des_capacites(toutes)
 
 ## Définition d'une classe, côté MOTEUR : dé de vie, progressions (attaque, sauvegardes,
 ## mana, SP, emplacements de sorts), capacités apprises et règles de montée de niveau.
@@ -63,7 +115,7 @@ const NIVEAUX_SORTS: int = 9
 ## ⚠️⚠️ UN DÉ SE RELANCE À CHAQUE LECTURE (la règle est écrite plus bas, pour les formules de progression) : ces
 ## formules doivent donc être tirées UNE FOIS, à la naissance du personnage — c'est `rouler_les_points_de_depart`
 ## qui s'en charge, et qui dit aussi ce qu'on fait d'une clé mal écrite.
-@export var points_de_depart: Dictionary = {}
+@export var points_de_depart: Dictionary[String, String] = {}
 ## 0 = pas de plafond. ⚠️ C'est CE champ qui décide : une race peut écrire le sien
 ## (DefinitionRace.niveau_max), et quand les deux existent c'est le plus bas qui s'applique — mais
 ## aucun réglage de partie n'en impose.
@@ -163,7 +215,11 @@ const NIVEAUX_SORTS: int = 9
 ##      `niveau` (« 2+niveau/4 »). Les deux voisinent sans problème : une sauvegarde peut passer en
 ##      formule et ses deux voisines rester des tables.
 ##    • Exemple : `{ "vigueur": [2, 3, 4], "reflexe": "niveau/4", "volonte": [0, 0, 0] }`
-@export var sauvegardes: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES (25 déc. 2026, demande de l'auteur) : `get_sauvegarde` lit chaque valeur par
+## `_valeur(...)` — une TABLE par niveau ou une FORMULE —, donc les VALEURS restent libres ; mais les CLÉS sont les trois
+## jets de sauvegarde, et une faute y était SILENCIEUSE (« viguer » ne maîtrisait rien, « volontee » ne recevait aucun
+## bonus, sans un mot nulle part). Elles ont leur menu, et `GameConstants.SAUVEGARDES` est le seul endroit qui les nomme.
+@export var sauvegardes: Dictionary[String, Variant] = {}
 ## Réserves utilisées quand les capacités coûtent MP / SP : `mana` porte la MAGIE (les MP) et `sp`
 ## l'ENDURANCE (les SP, que les écrans appellent « stamina »).
 ##
@@ -235,7 +291,10 @@ const NIVEAUX_SORTS: int = 9
 ## CHAQUE MONTÉE (voir FicheEntite.appliquer_competences_de_naissance, qui travaille par écart et se
 ## rejoue sans rien doubler). Un bonus écrit en nombre ne bouge donc jamais — l'écart est nul — et un
 ## bonus en formule suit le niveau, exactement comme les progressions.
-@export var competences: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES, POUR LA MÊME RAISON QUE `modificateurs_stats` (25 déc. 2026) : `get_competence` lit
+## chaque valeur par `_valeur(...)`, donc un nombre OU une formule citant `niveau` — « niveau/2 » est une progression de
+## compétence aussi légitime qu'un « 2 » écrit en clair. ⭐ Les CLÉS sont des compétences du catalogue : elles ont leur menu.
+@export var competences: Dictionary[String, Variant] = {}
 ## ⭐ LA LISTE DES COMPÉTENCES DE LA CLASSE, par leur identifiant (voir GameConstants.COMPETENCES).
 ## C'est dedans que le joueur CHOISIT (4e et 5e) et c'est ce que la classe a le droit de monter
 ## (3e). Vide = la classe n'enseigne rien : elle ne touche alors qu'aux compétences que son
@@ -263,7 +322,8 @@ const NIVEAUX_SORTS: int = 9
 ##    • CLÉ — un NIVEAU de personnage (int).
 ##    • VALEUR — combien d'expertises ce niveau accorde (int).
 ##    • Exemple : `{ 1: 1, 6: 1 }` (le voleur : une à la création, une seconde au niveau 6)
-@export var expertises: Dictionary = {}
+## ⚠️ CLÉS ENTIÈRES : ce sont les NIVEAUX où la classe accorde une expertise (« au niveau 6, une de plus »), pas un nom.
+@export var expertises: Dictionary[int, int] = {}
 ## Le système de règles avec lequel cette classe se joue : c'est celui du JEU
 ## (GameConstants.SYSTEME_DE_REGLES), et une définition d'un autre système ne doit pas être
 ## utilisée. Le champ est là pour que la ressource dise d'elle-même à quel jeu elle appartient.
@@ -334,7 +394,7 @@ const NIVEAUX_SORTS: int = 9
 ##      « intelligence »…).
 ##    • VALEUR — le MINIMUM exigé, un int.
 ##    • Exemple : `{ "force": 9, "constitution": 8 }`
-@export var exigences: Dictionary = {}
+@export var exigences: Dictionary[String, int] = {}
 
 
 ## ⭐ LA DOTATION DE LA CLASSE : ce qu'elle remet à l'aventurier qui l'embrasse — l'épée du
@@ -367,7 +427,13 @@ const NIVEAUX_SORTS: int = 9
 ## ⭐⭐ DEPUIS LE 8 DÉCEMBRE 2026, UNE FORMULE PROGRESSE POUR DE VRAI : la fiche relit ce champ À
 ## CHAQUE MONTÉE, par ÉCART entre les deux niveaux (voir FicheEntite._appliquer_profil_de_classe) —
 ## rien n'est jamais écrasé, et un profil écrit en nombres ne bouge pas du tout (l'écart est nul).
-@export var modificateurs_stats: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES (`Dictionary[String, Variant]`, 25 déc. 2026, demande de l'auteur : « peut-on avoir
+## des dictionnaires avec uniquement un type sur la clé ou la valeur et l'autre en libre ? ») : `get_modificateur` lit
+## chaque valeur par `_valeur(...)`, qui accepte un NOMBRE comme une FORMULE citant `niveau` (« 2+niveau ») — demande
+## explicite de l'auteur du 8 déc. 2026. Typer les VALEURS en `int` refuserait une progression légitime : l'essai
+## `test_montee_niveau.gd::test_le_profil_de_classe_suit_le_niveau` l'a démasqué le jour même où je l'avais fait, en ne
+## compilant plus. ⭐ Les CLÉS, elles, sont des caractéristiques — elles ont leur menu, et une faute y était silencieuse.
+@export var modificateurs_stats: Dictionary[String, Variant] = {}
 ## Capacités gagnées par niveau : { 2: ["id_capacite", ...], ... } (résolues par le data)
 ##
 ## ⭐ FORME : `{ int: Array[String] }`
@@ -375,7 +441,10 @@ const NIVEAUX_SORTS: int = 9
 ##    • VALEUR — la LISTE des identifiants de capacités gagnées à ce niveau (`Array[String]`, les
 ##      identifiants du catalogue de pouvoirs).
 ##    • Exemple : `{ 2: ["sneak_attack"], 5: ["second_wind", "action_surge"] }`
-@export var capacites: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES (25 déc. 2026) : les clés sont des NIVEAUX, donc des ENTIERS — « quatre » ou « niv. 4 » n'ont plus
+## leur place —, et les valeurs restent des tableaux : `Dictionary[int, Array]` est la seule forme que GDScript accepte pour
+## un dictionnaire de listes (une collection typée IMBRIQUÉE, elle, est refusée par le moteur).
+@export var capacites: Dictionary[int, Array] = {}
 ## LES USAGES JOURNALIERS DE NAISSANCE : { "id_capacite": nombre, ... }. Le pouvoir-SIGNATURE d'une
 ## classe du classeur (le « Earth » de Chaz, le « Recover » des androïdes) est connu dès le niveau 1
 ## avec ce nombre d'utilisations — les colonnes « Daily » / « DailyMax » de party_data.tsv. Un
@@ -385,7 +454,7 @@ const NIVEAUX_SORTS: int = 9
 ##    • CLÉ — l'identifiant de la capacité (celui du catalogue).
 ##    • VALEUR — le nombre d'utilisations par jour à la NAISSANCE, un int.
 ##    • Exemple : `{ "earth": 3, "recover": 1 }`
-@export var usages_depart: Dictionary = {}
+@export var usages_depart: Dictionary[String, int] = {}
 ## CROISSANCE DES USAGES JOURNALIERS (« DailyGrowth » de la feuille) : { "id_capacite": pourcentage }.
 ## À chaque niveau SUIVANT celui où le pouvoir a été appris, il a ce pourcentage de chances de
 ## gagner une utilisation journalière de plus. Chaz apprend Crosscut au niveau 6 avec une seule
@@ -400,7 +469,7 @@ const NIVEAUX_SORTS: int = 9
 ##    • VALEUR — la CHANCE, en pour cent, de gagner une utilisation de plus à chaque niveau suivant
 ##      l'apprentissage (un int de 0 à 100).
 ##    • Exemple : `{ "crosscut": 65 }`
-@export var croissance_usages: Dictionary = {}
+@export var croissance_usages: Dictionary[String, int] = {}
 ## Le modificateur de Constitution s'ajoute-t-il aux PV gagnés à la montée ?
 @export var pv_bonus_constitution: bool = false
 
@@ -415,7 +484,10 @@ const NIVEAUX_SORTS: int = 9
 ##      get_nb_choix_dons : `{ "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }`).
 ##    • VALEUR — combien de dons le joueur y choisit : un int, ou une FORMULE citant `niveau`.
 ##    • Exemple : `{ 4: 1, 8: 1, 12: 1 }`
-@export var choix_dons: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES (25 déc. 2026) : les clés sont des NIVEAUX (des entiers), les valeurs — un nombre de dons à choisir,
+## ou une formule — restent libres. ⚠️ Un don ÉCRIT EN CHAIR (une sous-ressource) se pose sur le DON lui-même, pas ici : ce
+## champ dit seulement COMBIEN la classe en laisse choisir, et à quel niveau.
+@export var choix_dons: Dictionary[int, Variant] = {}
 ## Combien de SORTS le joueur APPREND à ce niveau : { 1: 2, 3: 2, ... }. C'est le pendant de
 ## `choix_dons` pour un lanceur qui puise dans son grimoire, et le complément de `capacites` (les
 ## sorts que la classe donne sans rien demander).
@@ -425,7 +497,8 @@ const NIVEAUX_SORTS: int = 9
 ##      `choix_dons`, et dans le même vocabulaire qu'`emplacements_formule`).
 ##    • VALEUR — combien de sorts le joueur y APPREND : un int, ou une FORMULE citant `niveau`.
 ##    • Exemple : `{ 1: 2, 3: 2, 5: 1 }`
-@export var choix_sorts: Dictionary = {}
+## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, POUR LA MÊME RAISON QUE `choix_dons` (25 déc. 2026) : des niveaux, puis un nombre ou une formule.
+@export var choix_sorts: Dictionary[int, Variant] = {}
 ## Les dons que cette classe propose (identifiants du catalogue). Vide = tout le catalogue des
 ## dons du système.
 @export var dons_disponibles: Array[String] = []

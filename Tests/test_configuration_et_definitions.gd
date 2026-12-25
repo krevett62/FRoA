@@ -153,7 +153,11 @@ func _preparer_le_dossier_d_essai() -> void:
 	if classe == null:
 		push_error("ECHEC : la classe témoin ne se charge pas (%s)" % source)
 		return
-	classe.capacites = { 7: ["du_fichier"] }
+	# ⚠️⚠️ PAR `assign()`, ET NON PAR `=`, PARCE QUE `classe` EST SANS TYPE ICI (`ResourceLoader.load` rend un Variant) :
+	# un littéral écrit sur place ne se convertit que si Godot CONNAÎT le type du champ (« classe.capacites = {…} » marche
+	# quand la variable est déclarée `DefinitionClasse`), et un dictionnaire TYPÉ refuse alors une `Dictionary` nue sans un
+	# mot — mesuré le 25 déc. 2026, le jour où `capacites` est devenu `Dictionary[int, Array]`.
+	classe.capacites.assign({ 7: ["du_fichier"] })
 	var sortie := "%s/alys_classe.tres" % DOSSIER_ESSAI
 	# ⚠️ Une COPIE : l'essai écrit sa propre classe, jamais celle de l'auteur.
 	if ResourceSaver.save(classe, sortie) != OK:
