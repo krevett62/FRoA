@@ -1763,17 +1763,35 @@ static func get_nom_mode(mode: ModeSauvegarde) -> String:
 ## provenances différentes sans que le niveau de puissance de l'une écrase l'autre.
 ##
 ## Les trois se distinguent par ce qu'elles ajoutent au NIVEAU (voir FicheEntite.get_terme_edition) :
-##   • 3e : RIEN par niveau — la table d'attaque de la classe EST le bonus, et les compétences se
-##     paient en POINTS répartis à chaque montée de niveau ;
+##   • 3e : la table d'attaque de la classe EST le bonus et les compétences se paient en POINTS répartis
+##     à chaque montée de niveau — et, depuis le 24 déc. 2026, un terme sur les SAUVEGARDES SEULES :
+##     « 2 + niveau/2 » pour celles que la classe MAÎTRISE, « niveau/3 » pour les autres (les deux
+##     formules sont juste en dessous) ;
 ##   • 4e : la moitié du niveau, arrondie vers le bas, sur TOUT ce qui se compare — attaque, CA,
 ##     défenses, compétences, initiative ;
 ##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
 ##     sauvegardes MAÎTRISÉES seulement.
 enum EditionD20 {
-	EDITION_3,  ## tables de classe et points de compétence
+	EDITION_3,  ## tables de classe, points de compétence, et le terme de ses sauvegardes
 	EDITION_4,  ## + niveau/2 partout
 	EDITION_5   ## + bonus de maîtrise (attaque, compétences et sauvegardes maîtrisées)
 }
+
+## ⭐⭐⭐ LES DEUX FORMULES DU TERME DE LA 3e ÉDITION POUR LES SAUVEGARDES (demande de l'auteur, 24 déc. 2026 :
+## « en 3ème tu peux faire un truc similaire à la 5ème et mettre un terme d'édition tel que :
+## maîtrisée: 2 + niveau/2, non maîtrisée: niveau/3 — arrondi à l'inférieur comme d'habitude »).
+##
+## LA RÈGLE : c'est la MÊME paire que pose la 5e — la sauvegarde que la classe MAÎTRISE
+## (`FicheEntite.sauvegardes_maitrisees`) contre les autres —, avec d'autres nombres : la maîtrisée suit
+## le niveau de près, l'ordinaire le suit de loin. La 3e n'a donc plus de terme NUL sur une sauvegarde.
+##
+## ⚠️ LA DIVISION EST ENTIÈRE, celle de tout le projet (le Fix() du classeur VBA, voir Formules) :
+## « niveau/2 » vaut 0 au niveau 1 et « niveau/3 » vaut 0 jusqu'au niveau 3. L'arrondi vers le bas n'est
+## donc PAS écrit ici — il est dans la lecture de la formule, et nulle part ailleurs.
+## ⚠️⚠️ ELLES VIVENT ICI ET NULLE PART AILLEURS : c'est `FicheEntite.get_terme_edition` qui les LIT, et
+## personne ne recopie « 2 + niveau/2 » en clair.
+const TERME_SAUVEGARDE_MAITRISEE_EDITION_3: String = "2 + niveau / 2"
+const TERME_SAUVEGARDE_ORDINAIRE_EDITION_3: String = "niveau / 3"
 
 ## ⭐⭐⭐ COMMENT LE REPOS REND LES PV ET LES MP — un RÉGLAGE DE LA PARTIE, offert en choix dans le
 ## fichier de configuration (voir ConfigurationPartie.repos_type) :

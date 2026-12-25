@@ -5,8 +5,9 @@ extends Node
 ## Le moteur fait tourner trois variantes de « d20 ascendant » (voir GameConstants.EditionD20). Ce
 ## qui les SÉPARE tient dans une seule question : **qu'ajoute le NIVEAU aux nombres ?**
 ##
-##   • 3e : rien — la table d'attaque de la classe EST le bonus, et les compétences se paient en
-##     points répartis à chaque montée ;
+##   • 3e : la table d'attaque de la classe EST le bonus, les compétences se paient en points répartis à
+##     chaque montée, et les SAUVEGARDES reçoivent un terme de niveau : « 2 + niveau/2 » pour celles que
+##     la classe maîtrise, « niveau/3 » pour les autres (voir GameConstants.TERME_SAUVEGARDE_*) ;
 ##   • 4e : la moitié du niveau (arrondie vers le bas) sur TOUT ce qui se compare — attaque, CA,
 ##     défenses, compétences, initiative ;
 ##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
@@ -101,10 +102,42 @@ func test_ce_que_chaque_edition_touche() -> void:
 	expert.degres_competences = { "perception": 2.0 }
 	_egal(expert.get_stat_totale("perception"), 2 + NIVEAU_5E * 2, "5e : expertise (2.0), le double")
 
-	# --- LES SAUVEGARDES : la 4e les touche toutes, la 5e seulement celles maîtrisées.
+	# --- LES SAUVEGARDES : LES TROIS ÉDITIONS en ajoutent un, et la même question leur est posée — la
+	# fiche maîtrise la VOLONTÉ (voir _temoin), donc sa Vigueur suit la règle ORDINAIRE.
+	# ⚠️⚠️ LES NOMBRES SE LISENT SUR LES FORMULES DU CATALOGUE, jamais recopiés : ce que ce passage
+	# vérifie, c'est la RÈGLE (quelle formule pour quelle sauvegarde, et quelle édition touche quoi), pas
+	# un barème — les deux valeurs de la 3e sont faites pour être réglées (voir GameConstants).
+	var trois_maitrisee := Formules.valeur(
+		GameConstants.TERME_SAUVEGARDE_MAITRISEE_EDITION_3, NIVEAU, false
+	)
+	var trois_ordinaire := Formules.valeur(
+		GameConstants.TERME_SAUVEGARDE_ORDINAIRE_EDITION_3, NIVEAU, false
+	)
+	_verifier(
+		trois_maitrisee > trois_ordinaire,
+		"3e : la sauvegarde maîtrisée passe devant l'ordinaire (%d contre %d)" % [
+			trois_maitrisee, trois_ordinaire
+		]
+	)
+	_egal(trois.get_stat_totale("volonte"), 3 + trois_maitrisee, "3e : maîtrisée, la formule de sa classe")
+	_egal(trois.get_stat_totale("vigueur"), 1 + trois_ordinaire, "3e : non maîtrisée, la seconde formule")
 	_egal(quatre.get_stat_totale("volonte"), 3 + NIVEAU_4E, "4e : toutes les sauvegardes")
 	_egal(five_save(cinq, "volonte"), 3 + NIVEAU_5E, "5e : maîtrisée")
 	_egal(cinq.get_stat_totale("vigueur"), 1, "5e : non maîtrisée, aucun bonus")
+
+	# ⚠️⚠️ ET CE QUE LE TERME DE LA 3e NE DOIT ATTEINDRE SOUS AUCUN PRÉTEXTE : son ATTAQUE (sa table de
+	# classe porte tout) et ses COMPÉTENCES (payées en points, donc le RANG). C'est le vrai risque de ce
+	# changement, et il se mesure sur les TROIS sauvegardes ET sur les deux autres grandeurs.
+	for sauvegarde in GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE:
+		_verifier(
+			trois.get_terme_edition(sauvegarde) > 0,
+			"3e : la sauvegarde « %s » reçoit bien son terme" % sauvegarde
+		)
+	_egal(trois.get_terme_edition("attaque"), 0, "3e : l'attaque reste à la table de sa classe")
+	_egal(
+		trois.get_terme_edition("perception"), trois.get_rang_competence("perception"),
+		"3e : une compétence garde son RANG, et ne prend pas le terme des sauvegardes"
+	)
 
 	# --- CE QUI N'EST JAMAIS TOUCHÉ : les points de vie, les réserves, les dégâts.
 	_egal(quatre.get_stat_totale("pv_max"), 40, "Les PV ne suivent pas le niveau (ni 4e ni 5e)")

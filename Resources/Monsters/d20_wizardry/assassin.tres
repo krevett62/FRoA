@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pluds"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_mfp6k"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_mfp6k"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="3_nwk8x"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_m0iqn"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_12yrp"]
@@ -47,9 +48,9 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 portee = 1
-range_squares = 1
 effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_x6oq0"), SubResource("Resource_ony4v"), SubResource("Resource_ntq1h"), SubResource("Resource_tmgxd")])
 basic_attack = true
+range_squares = 1
 
 [sub_resource type="Resource" id="Resource_2vfn4"]
 script = ExtResource("2_mfp6k")
@@ -66,9 +67,9 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 portee = 1
-range_squares = 1
 effets_hit = Array[ExtResource("2_mfp6k")]([SubResource("Resource_2vfn4")])
 basic_attack = true
+range_squares = 1
 
 [resource]
 script = ExtResource("5_12yrp")

@@ -2623,6 +2623,10 @@ const STATS_DE_L_EDITION_4: Array[String] = [
 ##   • 4e : niveau / 2, arrondi vers le bas ;
 ##   • 5e : le bonus de maîtrise, 2 + (niveau-1)/4 — exactement la table d'attaque par défaut de
 ##     DefinitionClasse, et c'est ce que la 5e ajoute aux compétences et sauvegardes MAÎTRISÉES.
+##
+## ⚠️ C'EST LE TERME GÉNÉRAL, ET LE TERME DE LA 3e N'Y PASSE PAS (24 déc. 2026) : celui de la 3e ne vaut
+## que pour ses trois SAUVEGARDES, il est donc lu par `get_terme_edition` seule (voir les deux formules de
+## GameConstants). Ici la 3e vaut 0, et c'est voulu : sa table d'attaque porte déjà tout.
 func get_bonus_edition() -> int:
 	match edition:
 		GameConstants.EditionD20.EDITION_4:
@@ -2636,17 +2640,31 @@ func get_bonus_edition() -> int:
 ## touche quoi :
 ##   • la CA et l'initiative : la 4e seulement (la 5e n'y touche pas) ;
 ##   • l'attaque : les trois, mais la 3e y vaut 0 puisque sa table porte déjà tout ;
-##   • les trois sauvegardes : la 4e les touche toutes, la 5e seulement celles MAÎTRISÉES ;
-##   • les compétences : la 4e les touche toutes, la 5e celles dont le degré n'est pas nul — et au
-##     prorata du degré (à demi = la moitié du bonus, expertise = le double).
+##   • les trois sauvegardes : la 3e (maîtrisée « 2+niveau/2 », ordinaire « niveau/3 »), la 4e (niveau/2
+##     pour les trois) et la 5e (le seul maître-mot) ;
+##   • les compétences : la 3e les paie en POINTS — c'est donc le RANG qui compte —, la 4e les touche
+##     toutes, la 5e celles dont le degré n'est pas nul, et au prorata du degré (à demi = la moitié du
+##     bonus, expertise = le double).
 ## Tout le reste — PV, réserves, dégâts d'arme, résistances — n'y touche jamais.
 func get_terme_edition(nom_stat: String) -> int:
 	var est_competence := nom_stat in COMPETENCES_CONNUES
 	match edition:
 		GameConstants.EditionD20.EDITION_3:
-			# La 3e ne compte pas les niveaux : sa table d'attaque porte déjà tout, et ses
-			# compétences se paient en POINTS. Ce qu'elle ajoute à une compétence, c'est donc
-			# le RANG que le joueur y a investi — et rien d'autre.
+			# ⭐⭐⭐ LA 3e DONNE UN TERME À SES SAUVEGARDES, ET À ELLES SEULES (demande de l'auteur,
+			# 24 déc. 2026 : « maitrisée: 2 + niveau/2, non maitrisée: niveau/3 »). C'est la MÊME paire
+			# que la 5e — la sauvegarde MAÎTRISÉE par la classe contre les autres —, seuls les nombres
+			# changent : la maîtrisée suit le niveau de près, l'ordinaire de loin.
+			# ⚠️ LES DEUX FORMULES SE LISENT, ELLES NE S'ÉCRIVENT PAS ICI : elles vivent dans
+			# GameConstants, à côté des autres réglages d'édition, et c'est là-bas qu'on les règle.
+			if nom_stat in GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE:
+				var formule := GameConstants.TERME_SAUVEGARDE_ORDINAIRE_EDITION_3
+				if nom_stat in sauvegardes_maitrisees:
+					formule = GameConstants.TERME_SAUVEGARDE_MAITRISEE_EDITION_3
+				return Formules.valeur(formule, level, false)
+			# ⚠️⚠️ LE RESTE DE LA 3e EST INCHANGÉ, et c'est justement ce que le nouveau terme ne doit pas
+			# atteindre : sa table d'attaque porte déjà tout (son terme vaut 0, juste au-dessus du match),
+			# et une COMPÉTENCE se paie en POINTS — ce que le niveau y ajoute, c'est donc le RANG que le
+			# joueur y a investi, et rien d'autre.
 			return get_rang_competence(nom_stat) if est_competence else 0
 		GameConstants.EditionD20.EDITION_4:
 			# La 4e ajoute la moitié du niveau à tout ce qui se compare… compétences comprises.
