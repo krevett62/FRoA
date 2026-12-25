@@ -5,9 +5,9 @@ extends Node
 ## Le moteur fait tourner trois variantes de « d20 ascendant » (voir GameConstants.EditionD20). Ce
 ## qui les SÉPARE tient dans une seule question : **qu'ajoute le NIVEAU aux nombres ?**
 ##
-##   • 3e : la table d'attaque de la classe EST le bonus, les compétences se paient en points répartis à
-##     chaque montée, et les SAUVEGARDES reçoivent un terme de niveau : « 2 + niveau/2 » pour celles que
-##     la classe maîtrise, « niveau/3 » pour les autres (voir GameConstants.TERME_SAUVEGARDE_*) ;
+##   • 3e : la progression d'ATTAQUE de la classe (voir GameConstants.ProgressionAttaque3e), les
+##     compétences payées en points répartis à chaque montée, et un terme de niveau sur les SAUVEGARDES
+##     (« 2 + niveau/2 » pour celles que la classe maîtrise, « niveau/3 » pour les autres) ;
 ##   • 4e : la moitié du niveau (arrondie vers le bas) sur TOUT ce qui se compare — attaque, CA,
 ##     défenses, compétences, initiative ;
 ##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
@@ -215,6 +215,104 @@ func test_les_monstres_ont_leur_classe() -> void:
 
 
 ## ==============================================================================
+
+## ==============================================================================
+## 5. LA PROGRESSION D'ATTAQUE DE LA 3e (demande de l'auteur, 25 déc. 2026)
+## ==============================================================================
+
+func test_la_progression_d_attaque_de_la_troisieme() -> void:
+	_debut("3e : l'attaque suit la progression de sa CLASSE, et le défaut ne change rien")
+
+	# 1. LE DÉFAUT, D'ABORD — c'est la promesse de l'auteur (« le défaut sur none assure qu'on ne modifie
+	#    aucune classe actuelle ») : une classe qui ne déclare RIEN laisse le terme à 0, donc la fiche
+	#    garde exactement son `bonus_attaque`.
+	var sans := _fiche_avec_progression(GameConstants.ProgressionAttaque3e.AUCUNE, NIVEAU)
+	sans.bonus_attaque = 10
+	_egal(sans.get_terme_edition("attaque"), 0, "AUCUNE : aucun terme, exactement comme avant")
+	_egal(sans.get_stat_totale("attaque"), 10, "…et la fiche garde son attaque telle quelle")
+
+	# 2. LES TROIS PROGRESSIONS, lues par la même porte que le combat. ⚠️ AUCUN nombre n'est recopié : on
+	#    lit la FORMULE de la table du catalogue, et on vérifie en plus que les trois s'ORDONNENT comme
+	#    l'auteur les a décrites — c'est ça, la règle ; leurs valeurs, elles, se règlent au catalogue.
+	var terme := {}
+	for progression in [
+		GameConstants.ProgressionAttaque3e.GUERRIER,
+		GameConstants.ProgressionAttaque3e.CLERC,
+		GameConstants.ProgressionAttaque3e.MAGE,
+	]:
+		var fiche := _fiche_avec_progression(progression, NIVEAU)
+		terme[progression] = fiche.get_terme_edition("attaque")
+		_egal(
+			terme[progression],
+			Formules.valeur(GameConstants.TERMES_ATTAQUE_EDITION_3[progression], NIVEAU, false),
+			"Le terme de la progression « %s » est la formule de sa table" % str(progression)
+		)
+	_verifier(
+		terme[GameConstants.ProgressionAttaque3e.GUERRIER]
+			> terme[GameConstants.ProgressionAttaque3e.CLERC]
+		and terme[GameConstants.ProgressionAttaque3e.CLERC]
+			> terme[GameConstants.ProgressionAttaque3e.MAGE],
+		"Le combattant progresse plus vite que le clerc, qui progresse plus vite que le magicien (%s)"
+			% str(terme)
+	)
+
+	# 3. ET ELLE ARRIVE DANS L'ATTAQUE : le total est le champ de la fiche PLUS ce terme.
+	var combattant := _fiche_avec_progression(GameConstants.ProgressionAttaque3e.GUERRIER, NIVEAU)
+	combattant.bonus_attaque = 10
+	_egal(
+		combattant.get_stat_totale("attaque"),
+		10 + terme[GameConstants.ProgressionAttaque3e.GUERRIER],
+		"Le total de l'attaque ajoute la progression de la classe à ce que porte la fiche"
+	)
+
+	# 4. ⚠️⚠️ CE QU'ELLE NE TOUCHE PAS : la 4e et la 5e ont chacune leur terme, et ce n'est pas ce champ
+	#    qui les change ; une compétence de 3e, elle, reste son RANG. C'est le vrai risque de ce
+	#    changement, et il se mesure ici.
+	for edition in [GameConstants.EditionD20.EDITION_4, GameConstants.EditionD20.EDITION_5]:
+		var autre := _fiche_avec_progression(
+			GameConstants.ProgressionAttaque3e.GUERRIER, NIVEAU, edition
+		)
+		autre.bonus_attaque = 10
+		_egal(
+			autre.get_terme_edition("attaque"), autre.get_bonus_edition(),
+			"La 4e et la 5e gardent LEUR terme d'attaque : la progression de 3e ne les touche pas"
+		)
+	_egal(
+		combattant.get_terme_edition("perception"), combattant.get_rang_competence("perception"),
+		"3e : une compétence garde son RANG"
+	)
+	_fin("3e : l'attaque suit la progression de sa CLASSE, et le défaut ne change rien")
+
+
+## ⚠️⚠️ POURQUOI UNE FICHE À CLASSE INJECTÉE : aucune classe du projet ne déclare encore de progression
+## d'attaque de 3e (le défaut, AUCUNE, est justement ce qui garantit qu'aucune ne bouge). Éprouver la règle
+## demande donc une définition montée à la main — et la voie normale (`DefinitionsPersonnage`) est un
+## catalogue statique, sans porte d'écriture. On surcharge la LECTURE de la classe, comme les espions de
+## `test_application_effets.gd` surchargent leurs règles. Rien n'est écrit dans les .tres du projet.
+class FicheAvecProgression extends FicheEntite:
+	var def_classe: DefinitionClasse = null
+
+	func get_definition_classe() -> DefinitionClasse:
+		return def_classe
+
+
+## La fiche de cet essai : un niveau, une édition, et la progression que sa classe déclare.
+func _fiche_avec_progression(
+	progression: GameConstants.ProgressionAttaque3e,
+	niveau: int,
+	edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_3
+) -> FicheEntite:
+	var fiche := FicheAvecProgression.new()
+	fiche.nom = "Témoin de progression"
+	fiche.edition = edition
+	fiche.level = niveau
+	var def_classe := DefinitionClasse.new()
+	def_classe.nom = "Classe de l'essai"
+	def_classe.edition = edition
+	def_classe.progression_attaque_3e = progression
+	fiche.def_classe = def_classe
+	return fiche
+
 
 ## Un témoin : trois fiches IDENTIQUES (mêmes caractéristiques, mêmes champs, même niveau), dont
 ## seule l'édition change. Tout écart mesuré vient donc de l'édition.

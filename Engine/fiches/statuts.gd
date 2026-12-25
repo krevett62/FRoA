@@ -401,6 +401,54 @@ static func get_ids() -> PackedStringArray:
 	return ids
 
 
+## ⭐⭐⭐⭐⭐ LES IDENTIFIANTS QUI VIENNENT DE FICHIERS — ceux que `Resources/Statuts` porte, dans l'ordre du catalogue.
+##
+## ⚠️⚠️ POURQUOI CE N'EST PAS `get_ids()` : LE CATALOGUE PEUT GRANDIR EN COURS DE ROUTE. Les essais du projet fabriquent
+## des états sur mesure en passant par `_ajouter` (voir `Tests/test_statuts.gd`, « un état de fabrique… il ne vit que dans
+## le processus de test »), et ces états-là sont alors DANS le catalogue, sans qu'aucun `.tres` ne les porte.
+##
+## ⭐ Or ce qu'un MENU doit proposer, c'est ce qui est ÉCRIT — le catalogue que l'auteur édite —, et eux seuls portent
+## leur chemin (`Statut.resource_path`, vide pour un état fabriqué en code). C'est cette liste-là que compare
+## `get_vocabulaire_des_types_d_effet`, donc l'essai du vocabulaire ne tombe pas parce qu'un autre essai a fabriqué un
+## état au passage.
+static func get_ids_des_fichiers() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for statut in get_tous():
+		if statut != null and not statut.resource_path.is_empty():
+			ids.append(statut.id)
+	return ids
+
+
+## ⭐⭐⭐⭐⭐ LE VOCABULAIRE QUE DOIVENT PORTER LES CHAMPS `types` (25 déc. 2026 — question de l'auteur : « on ne peut pas
+## faire ça comme les types d'armes? Certes c'est plus chiant […] mais en l'état actuel, l'édition dans l'inspecteur est
+## impossible pour certains types du coup (pas de statuts) »).
+##
+## C'EST LE SEUL ENDROIT QUI RÉUNIT LES DEUX MOITIÉS : celle du CODE (`GameConstants.TYPES_D_EFFET`, les types de dégâts
+## et les deux mots de catégorie que le moteur pose lui-même) et celle des DONNÉES (les identifiants d'états de
+## `Resources/Statuts`). C'est le catalogue qui sait ce qu'il porte, donc c'est lui qui rend l'union.
+##
+## ⚠️⚠️ ELLE NE COMPLÈTE AUCUN MENU TOUTE SEULE, ET C'EST MESURÉ : la tentative du 25 déc. 2026 (`_validate_property`
+## sur les deux fiches) donnait bien les soixante-deux mots HORS ÉDITEUR, mais l'inspecteur de Godot ne l'appelle jamais
+## — le moteur ne construit pas d'instance d'un script sans `@tool`, et ces fichiers sont du code de jeu. Les deux
+## `@export_enum` portent donc la liste ENTIÈRE, recopiée, et c'est CE tableau-ci qui dit ce qu'elles doivent contenir :
+## `Tests/test_types_d_effet.gd` compare les deux. ⚠️ Un état ajouté au dossier apparaît donc comme un mot à recopier
+## (dans `FicheCapacite.types` ET `EffetCapacite.types`), jamais tout seul dans le menu.
+##
+## ⚠️ L'ORDRE : les mots du moteur d'abord (dans l'ordre de la constante), puis les identifiants du catalogue dans SON
+## ordre — c'est celui des deux annotations, et l'éditeur de données s'en sert pour poser son titre séparateur. ⚠️ Et
+## SANS DOUBLON : « poison » est un type de dégâts ET un état, il ne compte qu'une fois.
+static func get_vocabulaire_des_types_d_effet() -> Array[String]:
+	var mots: Array[String] = []
+	for mot in GameConstants.TYPES_D_EFFET:
+		mots.append(mot)
+	# ⚠️ LES ÉTATS ÉCRITS, PAS TOUT LE CATALOGUE DU MOMENT : un état fabriqué par un essai n'a rien à faire dans un menu
+	# (voir `get_ids_des_fichiers`, qui dit comment les deux se distinguent).
+	for id in get_ids_des_fichiers():
+		if not mots.has(str(id)):
+			mots.append(str(id))
+	return mots
+
+
 ## Ceux qui empêchent d'agir (Paralysie, Sommeil, Étourdissement, Pétrifié).
 static func get_bloquants() -> Array[Statut]:
 	var liste: Array[Statut] = []

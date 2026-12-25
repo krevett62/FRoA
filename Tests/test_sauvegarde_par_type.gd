@@ -292,3 +292,101 @@ func test_un_objet_equipe_donne_son_bonus_sans_etat() -> void:
 	_egal(int(contre_le_froid.get("bonus", 0)), 0, "…et rien du tout contre le froid")
 
 	_fin("Un objet équipé donne son bonus conditionnel, sans passer par un état")
+
+
+## ==============================================================================
+## 9. LA CLASSE ET LA RACE DONNENT LEUR BONUS, ET ILS S'ADDITIONNENT
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LES TRAITS DE FICHE (25 déc. 2026 — demande de l'auteur : « on avait aussi ce champ type dans la définition de
+## classe (de paire avec "bonus sauvegarde contre"), mais pas dans la définition de race »). TROIS fiches savent donner
+## ce bonus : un OBJET ÉQUIPÉ, la CLASSE, et désormais la RACE. Les trois se comptent au même endroit, avec la même
+## comparaison de types, et ils s'ADDITIONNENT — c'est le même jet de sauvegarde.
+##
+## ⚠️⚠️ NI CETTE CLASSE NI CETTE RACE NE SONT DES DONNÉES : elles sont montées ici, et leur lecture passe par une fiche
+## qui la surcharge (`FicheAvecTraits`) — `DefinitionsPersonnage` est un catalogue statique, sans porte d'écriture, et
+## rien n'est écrit dans un `.tres`. ⚠️ Les mots des types se LISENT sur `GameConstants.TypeDegats` : aucune valeur du
+## catalogue n'est recopiée, et le jour où un type de dégâts change de nom, cet essai suit tout seul.
+class FicheAvecTraits extends FicheEntite:
+	var def_classe: DefinitionClasse = null
+	var def_race: DefinitionRace = null
+
+	func get_definition_classe() -> DefinitionClasse:
+		return def_classe
+
+	func get_definition_race() -> DefinitionRace:
+		return def_race
+
+
+## ⚠️⚠️ LES MOTS DES TYPES SE DÉDUISENT, ILS NE S'ÉCRIVENT PAS ICI : `GameConstants.TypeDegats` est un ÉNUMÉRÉ, donc
+## `str(TypeDegats.FEU)` rend « 3 » et non « feu » (mesuré — c'est ce qui a fait tomber la première version de cet
+## essai). Le mot que le MOTEUR écrit se demande donc à SA porte, `ReglesCombat.types_de_l_effet`, sur l'effet subi
+## lui-même : c'est exactement la liste que le bonus devra recouper, et le jour où le vocabulaire des types change,
+## l'essai suit tout seul.
+func _mots_de_l_effet(effet: EffetCapacite) -> Array[String]:
+	return ReglesCombat.types_de_l_effet(effet)
+
+
+## LA FICHE TÉMOIN : une classe et une race montées à la main, chacune avec son bonus et sa liste de types.
+func _avec_traits(mots: Array[String]) -> FicheAvecTraits:
+	var cible := FicheAvecTraits.new()
+	cible.nom = "Cible d'essai"
+	var def_classe := DefinitionClasse.new()
+	def_classe.bonus_sauvegarde_contre = 2
+	def_classe.types_sauvegarde = _copie(mots)
+	cible.def_classe = def_classe
+	var def_race := DefinitionRace.new()
+	def_race.bonus_sauvegarde_contre = 1
+	def_race.types_sauvegarde = _copie(mots)
+	cible.def_race = def_race
+	return cible
+
+
+## ⚠️ CHAQUE FICHE REÇOIT SA PROPRE LISTE : deux ressources qui partageraient le même tableau se modifieraient
+## ensemble, et l'essai nº 3 vide justement celle de la race.
+func _copie(mots: Array[String]) -> Array[String]:
+	var copie: Array[String] = []
+	copie.assign(mots)
+	return copie
+
+
+func test_la_classe_et_la_race_donnent_leur_bonus() -> void:
+	var titre := "Un bonus de la classe et un de la race s'ajoutent au jet — et rien ne se pose à côté"
+	_debut(titre)
+	var regles := ReglesD20.new()
+
+	# L'EFFET SUBI, ET LES MOTS QUE LE MOTEUR LUI DONNE : ce sont eux que les deux traits devront recouper.
+	var subi := _degats_de(GameConstants.TypeDegats.FEU)
+	var mots := _mots_de_l_effet(subi)
+	_verifier(not mots.is_empty(), "⭐ Le moteur donne bien un mot au type de cet effet")
+	var cible := _avec_traits(mots)
+
+	# 1. LE TYPE DÉCLARÉ : les deux traits se comptent, et ils s'ADDITIONNENT — rien n'écrase rien.
+	var contre_son_type: Dictionary = regles.details_jet_de_sauvegarde(cible, subi, 20)
+	_egal(int(contre_son_type.get("bonus", 0)), 3, "La classe (+2) et la race (+1) s'ajoutent contre leur type")
+
+	# 2. UN AUTRE TYPE : la comparaison des types vaut pour les deux traits. ⚠️ On vérifie D'ABORD que l'effet témoin
+	# parle vraiment d'un autre type — sans cela, ce qui suit serait vrai pour la mauvaise raison.
+	var autre := _degats_de(GameConstants.TypeDegats.FROID)
+	var mots_de_l_autre := _mots_de_l_effet(autre)
+	_verifier(
+		not mots_de_l_autre.is_empty() and mots_de_l_autre != mots,
+		"⭐ L'effet témoin parle d'un AUTRE type (%s contre %s)" % [str(mots_de_l_autre), str(mots)]
+	)
+	var contre_l_autre: Dictionary = regles.details_jet_de_sauvegarde(cible, autre, 20)
+	_egal(int(contre_l_autre.get("bonus", 0)), 0, "…et aucun des deux traits ne le concerne")
+
+	# 3. ⚠️ LA MÊME RÈGLE DES DEUX CÔTÉS : une liste VIDE veut dire « contre tout » — c'est la règle que la fiche confie
+	# à `ReglesD20.les_types_se_recoupent`, pour une classe comme pour une race.
+	var vide: Array[String] = []
+	cible.def_race.types_sauvegarde = vide
+	var partout: Dictionary = regles.details_jet_de_sauvegarde(cible, autre, 20)
+	_egal(int(partout.get("bonus", 0)), 1, "Une race sans liste de types vaut « contre tout » : seul son montant reste")
+
+	# 4. ET SANS AUCUN DES DEUX : la voie ordinaire ne change pas d'un point, c'est la promesse des deux champs.
+	var nue := FicheAvecTraits.new()
+	nue.nom = "Sans classe ni race"
+	var sans_rien: Dictionary = regles.details_jet_de_sauvegarde(nue, subi, 20)
+	_egal(int(sans_rien.get("bonus", 0)), 0, "Sans classe ni race, il n'y a rien à compter")
+
+	_fin(titre)

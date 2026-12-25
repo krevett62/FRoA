@@ -233,10 +233,120 @@ func test_une_liste_de_references_se_choisit_par_son_nom() -> void:
 	_fin("Un champ qui porte une liste de ressources offre des boutons, jamais une adresse mémoire")
 
 
+## ⭐⭐⭐⭐ UNE LISTE DE FAMILLES SE COCHE, ET RANGE LE MOT (25 déc. 2026).
+##
+## ⚠️⚠️ CE QUI EST VERROUILLÉ ICI EST LE PLUS SILENCIEUX DES DÉFAUTS : `DefinitionClasse.armes_maitrisees` est une liste de
+## MOTS (`Array[String]`, avec le menu des familles recopié du catalogue), et un formulaire qui rangerait le RANG d'un mot
+## au lieu du mot — ce qu'il fait pour les énumérés d'entiers — écrirait un entier dans une liste de chaînes. Rien ne
+## planterait : la classe ne maîtriserait simplement plus jamais rien, et la faute ne se verrait qu'en combat, des mois
+## plus tard. On coche donc pour de vrai, et on relit ce qui est rangé.
+func test_une_liste_de_familles_se_coche_et_range_le_mot() -> void:
+	var titre := "Une liste de mots à menu se coche, et range le mot lui-même"
+	_debut(titre)
+	# ⚠️ LES MOTS SE LISENT SUR LA CLASSE (son `hint_string`), ils ne sont pas recopiés : si l'auteur élargit le
+	# vocabulaire des familles, cet essai suit tout seul.
+	var familles := _mots_proposes(DefinitionClasse.new(), "armes_maitrisees")
+	_verifier(familles.size() >= 2, "⭐⭐ La classe propose les familles d'armes (%d)" % familles.size())
+	if familles.size() < 2:
+		_fin(titre)
+		return
+
+	var classe := DefinitionClasse.new()
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(classe)
+	var controle: Variant = formulaire.controles().get("armes_maitrisees", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ La liste se monte en une case par famille, pas en texte libre")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var cases: Array[CheckBox] = []
+	for enfant in (controle as VBoxContainer).get_children():
+		if enfant is CheckBox:
+			cases.append(enfant as CheckBox)
+	_egal(cases.size(), familles.size(), "Une case par mot proposé, dans l'ordre du catalogue")
+	if cases.is_empty():
+		formulaire.free()
+		_fin(titre)
+		return
+
+	# ⭐⭐⭐ LE GESTE DE L'AUTEUR, ET CE QU'IL RANGE : le MOT, jamais son rang.
+	cases[0].button_pressed = true
+	_egal(
+		classe.armes_maitrisees, [familles[0]] as Array[String],
+		"⭐⭐⭐ Cocher range le MOT de la famille dans la liste de la classe"
+	)
+	# ⚠️ ET DÉCOCHER L'EN RETIRE : sans cela, une famille cochée par erreur ne pourrait plus jamais l'être.
+	cases[0].button_pressed = false
+	_verifier(classe.armes_maitrisees.is_empty(), "Décocher retire la famille de la liste")
+	formulaire.free()
+	_fin(titre)
+
+
+## ⭐⭐⭐⭐⭐ UN MOT HORS MENU NE DISPARAÎT JAMAIS DE L'ÉCRAN (25 déc. 2026).
+##
+## ⚠️⚠️ C'EST LA RÈGLE QUI REND LES LISTES À MENU UTILISABLES. Depuis le 25 déc. 2026 le menu du champ `types` propose
+## les DEUX moitiés du vocabulaire — les mots du MOTEUR (les types de dégâts, « spell », « objet ») PUIS les identifiants
+## d'ÉTATS du catalogue, tous RECOPIÉS dans l'annotation de la fiche, parce que l'inspecteur de Godot ne lit qu'elle. ⭐ Il
+## reste pourtant des mots que ni l'une ni l'autre ne connaît : un état RENOMMÉ ou RETIRÉ du catalogue, dont une fiche
+## garde la trace. Sans cette règle, ouvrir cette fiche CACHERAIT ce mot : l'auteur croirait l'avoir perdu — et un
+## formulaire qui ne montre pas ce qu'il enregistre est pire qu'un champ libre.
+##
+## ⭐ Le mot hors menu se montre COCHÉ, et le décocher le retire vraiment (c'est le même geste que les autres).
+func test_un_mot_hors_menu_ne_disparait_pas_de_l_ecran() -> void:
+	var titre := "Un mot que le menu ne propose pas se montre quand même, et se retire"
+	_debut(titre)
+	var effet := EffetCapacite.new()
+	# ⚠️ AUCUN MOT DU PROJET N'EST RECOPIÉ ICI : le témoin est FABRIQUÉ, et on le rallonge tant qu'il tombe sur un mot que
+	# le menu connaîtrait (un type de dégâts, ou un état du catalogue).
+	var identifiants := Statuts.get_ids()
+	var hors_menu := "un_mot_que_le_menu_ne_connait_pas"
+	while GameConstants.TYPES_D_EFFET.has(hors_menu) or identifiants.has(hors_menu):
+		hors_menu += "_"
+	effet.types = [GameConstants.TYPES_D_EFFET[0], hors_menu] as Array[String]
+
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(effet)
+	var controle: Variant = formulaire.controles().get("types", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ Le champ des types se monte en cases à cocher")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var cases: Array[CheckBox] = []
+	for enfant in (controle as VBoxContainer).get_children():
+		if enfant is CheckBox:
+			cases.append(enfant as CheckBox)
+	# ⚠️ LE MENU EST L'UNION DES DEUX LISTES : « poison » est À LA FOIS un type de dégâts et un état, il ne compte donc
+	# qu'une fois. L'attendu se recalcule ici plutôt que de s'écrire en dur.
+	var attendus := GameConstants.TYPES_D_EFFET.duplicate()
+	for identifiant in identifiants:
+		if not attendus.has(str(identifiant)):
+			attendus.append(str(identifiant))
+	_egal(
+		cases.size(), attendus.size() + 1,
+		"Une case par mot du menu (moteur + catalogue, sans doublon), PLUS une pour le mot hors menu"
+	)
+	var trouvee := false
+	for case in cases:
+		if case.text == hors_menu:
+			trouvee = true
+			_verifier(case.button_pressed, "⭐⭐⭐ Le mot hors menu se montre COCHÉ (%s)" % hors_menu)
+	_verifier(trouvee, "⭐⭐⭐ « %s » figure bien à l'écran, à côté des mots du menu" % hors_menu)
+	# ⚠️ ET IL SE RETIRE COMME LES AUTRES : c'est ce qui prouve qu'il n'est pas qu'un décor.
+	for case in cases:
+		if case.text == hors_menu:
+			case.button_pressed = false
+	_verifier(not effet.types.has(hors_menu), "…et le décocher le retire vraiment de la fiche")
+	formulaire.free()
+	_fin(titre)
+
+
 ## ==============================================================================
 ## L'ENREGISTREMENT — et la preuve qu'un fichier du catalogue n'est jamais touché
 ## ==============================================================================
-
 func test_on_enregistre_une_copie_sans_toucher_a_l_original() -> void:
 	_debut("« Enregistrer » écrit la fiche ouverte, et rien d'autre sur le disque")
 	var famille := _famille_de_la_classe("FicheBoutique")
@@ -417,6 +527,24 @@ func _trouver_un_bouton(noeud: Node, texte: String) -> Button:
 		if trouve != null:
 			return trouve
 	return null
+
+
+## LES MOTS QU'UN CHAMP À MENU PROPOSE, lus sur la classe elle-même : son `hint_string` porte « 4/2:épée,hache,masse » —
+## le type des éléments, puis les mots. ⚠️ C'est exactement ce que l'auteur voit dans son menu déroulant, et rien n'est
+## recopié du catalogue : un vocabulaire élargi passe ici tout seul.
+func _mots_proposes(fiche: Object, champ: String) -> Array[String]:
+	var mots: Array[String] = []
+	for propriete in fiche.get_property_list():
+		if str(propriete["name"]) != champ:
+			continue
+		var indice := str(propriete["hint_string"])
+		var deux_points := indice.find(":")
+		if deux_points >= 0:
+			indice = indice.substr(deux_points + 1)
+		for mot in indice.split(",", false):
+			mots.append(mot)
+		return mots
+	return mots
 
 
 ## ⚠️ TOUT CE QU'UN CONTRÔLE MONTRE À L'ÉCRAN, ramassé récursivement : c'est ainsi qu'on attrape un texte fautif sans se

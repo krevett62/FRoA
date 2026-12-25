@@ -763,8 +763,8 @@ func get_resistance_au_critique() -> int:
 ## ⚠️ LA LISTE DES TYPES SE LIT EN MINUSCULES, SANS ESPACES AUTOUR, ET UNE LISTE VIDE VAUT « CONTRE TOUT » —
 ## c'est la même règle que pour les effets (`ReglesD20.les_types_se_recoupent`).
 ##
-## ⚠️ UNE SEULE CLASSE PAR PERSONNAGE aujourd'hui (`get_definition_classe`), donc rien à empiler ; et un objet
-## rangé au sac ne compte pas, seul l'équipement parle.
+## ⚠️ UNE SEULE CLASSE PAR PERSONNAGE aujourd'hui (`get_definition_classe`) et une seule race (`get_definition_race`),
+## donc rien à empiler de ce côté-là ; et un objet rangé au sac ne compte pas, seul l'équipement parle.
 func get_bonus_de_sauvegarde_contre(types: Array[String]) -> int:
 	var total := 0
 	for objet: FicheItem in equipement.values():
@@ -776,6 +776,14 @@ func get_bonus_de_sauvegarde_contre(types: Array[String]) -> int:
 	if def_classe != null and def_classe.bonus_sauvegarde_contre != 0 \
 			and ReglesD20.les_types_se_recoupent(def_classe.types_sauvegarde, types):
 		total += def_classe.bonus_sauvegarde_contre
+	# ⭐⭐⭐⭐⭐ ET LA RACE PARLE COMME LA CLASSE (25 déc. 2026 — demande de l'auteur : le couple « bonus sauvegarde contre »
+	# + ses types manquait à la définition de race). Le trait d'une espèce se compte donc ici, avec la même comparaison
+	# de types, et il S'ADDITIONNE aux deux autres : un elfe dont la classe protège aussi des charmes reçoit les deux.
+	# ⚠️ Aucun dé non plus, et « 0 » veut dire « la race ne dit rien » — aucune race du catalogue ne change d'un point.
+	var def_race := get_definition_race()
+	if def_race != null and def_race.bonus_sauvegarde_contre != 0 \
+			and ReglesD20.les_types_se_recoupent(def_race.types_sauvegarde, types):
+		total += def_race.bonus_sauvegarde_contre
 	return total
 
 
@@ -2639,7 +2647,9 @@ func get_bonus_edition() -> int:
 ## ⭐ CE QUE L'ÉDITION AJOUTE À UNE GRANDEUR DONNÉE. C'est le SEUL endroit qui sache quelle édition
 ## touche quoi :
 ##   • la CA et l'initiative : la 4e seulement (la 5e n'y touche pas) ;
-##   • l'attaque : les trois, mais la 3e y vaut 0 puisque sa table porte déjà tout ;
+##   • l'attaque : les trois, et chacune à sa façon — la 3e par la PROGRESSION DE SA CLASSE (+1/niveau,
+##     trois niveaux sur quatre, ou un sur deux ; rien du tout si elle n'en déclare pas — voir
+##     GameConstants.ProgressionAttaque3e), la 4e par la moitié du niveau, la 5e par la maîtrise ;
 ##   • les trois sauvegardes : la 3e (maîtrisée « 2+niveau/2 », ordinaire « niveau/3 »), la 4e (niveau/2
 ##     pour les trois) et la 5e (le seul maître-mot) ;
 ##   • les compétences : la 3e les paie en POINTS — c'est donc le RANG qui compte —, la 4e les touche
@@ -2650,21 +2660,37 @@ func get_terme_edition(nom_stat: String) -> int:
 	var est_competence := nom_stat in COMPETENCES_CONNUES
 	match edition:
 		GameConstants.EditionD20.EDITION_3:
-			# ⭐⭐⭐ LA 3e DONNE UN TERME À SES SAUVEGARDES, ET À ELLES SEULES (demande de l'auteur,
+			# ⭐⭐⭐⭐ L'ATTAQUE DE LA 3e, C'EST LA PROGRESSION DE SA CLASSE (demande de l'auteur, 25 déc.
+			# 2026 : « un enum avec 4 paramètres dans la définition de classe […] none: 0, fighter:
+			# +1/niveau, cleric: +2/3 niveau, wizard: +1/2 niveau »). C'est elle qui REMPLACE la table
+			# `attaque` des deux autres éditions, et AUCUNE est le défaut : une classe qui ne dit rien
+			# garde le terme nul d'avant, donc rien ne bouge dans le catalogue.
+			# ⚠️ LA FICHE DÉCIDE DE L'ÉDITION, LA CLASSE DÉCIDE DE LA PROGRESSION : une fiche basculée en 3e
+			# dont la classe ne déclare rien ne gagne donc rien — c'est le défaut promis, pas un oubli.
+			# ⚠️ Les trois formules vivent dans GameConstants (TERMES_ATTAQUE_EDITION_3) et une formule
+			# VIDE y rend 0 : il n'y a donc aucun cas particulier à traiter.
+			if nom_stat == "attaque":
+				var def_classe := get_definition_classe()
+				if def_classe == null:
+					return 0
+				var progression: String = GameConstants.TERMES_ATTAQUE_EDITION_3.get(
+					def_classe.progression_attaque_3e, ""
+				)
+				return Formules.valeur(progression, level, false)
+			# ⭐⭐⭐ LA 3e DONNE AUSSI UN TERME À SES SAUVEGARDES, ET À ELLES SEULES (demande de l'auteur,
 			# 24 déc. 2026 : « maitrisée: 2 + niveau/2, non maitrisée: niveau/3 »). C'est la MÊME paire
 			# que la 5e — la sauvegarde MAÎTRISÉE par la classe contre les autres —, seuls les nombres
 			# changent : la maîtrisée suit le niveau de près, l'ordinaire de loin.
-			# ⚠️ LES DEUX FORMULES SE LISENT, ELLES NE S'ÉCRIVENT PAS ICI : elles vivent dans
-			# GameConstants, à côté des autres réglages d'édition, et c'est là-bas qu'on les règle.
+			# ⚠️ LES FORMULES SE LISENT, ELLES NE S'ÉCRIVENT PAS ICI : elles vivent dans GameConstants,
+			# à côté des autres réglages d'édition, et c'est là-bas qu'on les règle.
 			if nom_stat in GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE:
 				var formule := GameConstants.TERME_SAUVEGARDE_ORDINAIRE_EDITION_3
 				if nom_stat in sauvegardes_maitrisees:
 					formule = GameConstants.TERME_SAUVEGARDE_MAITRISEE_EDITION_3
 				return Formules.valeur(formule, level, false)
-			# ⚠️⚠️ LE RESTE DE LA 3e EST INCHANGÉ, et c'est justement ce que le nouveau terme ne doit pas
-			# atteindre : sa table d'attaque porte déjà tout (son terme vaut 0, juste au-dessus du match),
-			# et une COMPÉTENCE se paie en POINTS — ce que le niveau y ajoute, c'est donc le RANG que le
-			# joueur y a investi, et rien d'autre.
+			# ⚠️⚠️ ET RIEN D'AUTRE : une COMPÉTENCE, en 3e, se paie en POINTS — ce que le niveau y ajoute,
+			# c'est donc le RANG que le joueur y a investi, et rien d'autre. Tout le reste (CA, initiative,
+			# PV, réserves, dégâts) garde son terme nul.
 			return get_rang_competence(nom_stat) if est_competence else 0
 		GameConstants.EditionD20.EDITION_4:
 			# La 4e ajoute la moitié du niveau à tout ce qui se compare… compétences comprises.
@@ -5258,6 +5284,213 @@ func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
 		modificateur = maxi(modificateur, majore)
 	return modificateur
 
+## LA MAÎTRISE DES ARMES — LES TROIS RÈGLES DE L'AUTEUR (25 déc. 2026), ET LE SEUL ENDROIT OÙ ELLES SE BRANCHENT.
+##
+## La question est toujours la même : **la classe de ce personnage connaît-elle une des FAMILLES de l'arme qu'il
+## tient ?** (`FicheItem.d20_categories` — c'est l'auteur qui a tranché pour la famille : « par famille je pense que
+## c'est le plus logique », et qui a voulu qu'une arme en porte PLUSIEURS avec un test en « OU » : « épée » + « martiale »
+## se manie dès qu'on connaît l'une des deux). La réponse, elle, ne sert pas la même chose selon l'édition :
+##
+##   • 3e — la maîtrise n'est PAS une condition pour frapper, elle décide seulement de la MALADRESSE : l'arme inconnue
+##     se manie à −4 (`GameConstants.MALUS_ARME_NON_MAITRISEE_EDITION_3`) ;
+##   • 4e — l'arme CONNUE ajoute son PROPRE bonus de maîtrise (`FicheItem.bonus_maitrise_4e`, +2 ou +3, une donnée du
+##     catalogue) ; une famille inconnue n'ajoute rien, et la 4e ne dit pas encore de malus (non tranché) ;
+##   • 5e — la maîtrise est la CONDITION de son bonus : l'arme inconnue n'a pas le terme d'édition, et on le lui retire
+##     ici même.
+##
+## ⚠️⚠️ CETTE PORTE EST ICI, ET PAS DANS `get_stat_totale("attaque")` — c'est la remarque de l'auteur, et elle est
+## juste : ce total nourrit AUSSI l'attaque des SORTS (voir get_base_d_attaque et FicheCapacite.get_attaque_de_sort), et
+## une boule de feu n'a que faire de la maîtrise des armes. La question ne se pose donc que sur une ATTAQUE D'ARME, et
+## c'est bien le seul endroit où la règle pouvait vivre.
+##
+## ⚠️ SANS ARME, RIEN À REPROCHER : un héros aux mains nues frappe des poings, un monstre griffe — l'attaque NATURELLE
+## n'est jamais pénalisée (et `maitrise_la_famille_d_arme` protège en plus une arme hors catégorie).
+## ⚠️ ET LES MALUS SE CUMULENT : cet ajustement s'AJOUTE au jet, la pénalité de la main secondaire s'en RETIRE
+## séparément (voir get_bonus_attaque_arme) — frapper de la gauche avec une arme inconnue paie les deux, comme l'auteur
+## l'a demandé : « en 3e les malus sont cumulables ».
+func get_ajustement_de_maitrise_de_l_arme(main_secondaire: bool = false) -> int:
+	# Hors du d20, ni maîtrise ni terme d'édition : une fiche du d100 n'a rien à faire de cette règle.
+	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
+		return 0
+	# ⚠️ `main_secondaire` LIT L'AUTRE MAIN, exactement comme la caractéristique de l'arme (voir
+	# get_caracteristique_arme) : chacune des deux attaques est jugée sur l'arme qu'elle emploie.
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	if arme == null:
+		return 0
+	if maitrise_les_familles_d_une_arme(arme.d20_categories):
+		# ⭐ La 4e est la seule édition où une arme CONNUE ajoute quelque chose ici (son propre bonus de maîtrise) :
+		# la 3e et la 5e ne donnent rien à une arme connue — elles la laissent simplement tranquille.
+		return arme.bonus_maitrise_4e if edition == GameConstants.EditionD20.EDITION_4 else 0
+	match edition:
+		GameConstants.EditionD20.EDITION_5:
+			# ⭐⭐ LE BONUS DE MAÎTRISE SE RETIRE, ET RIEN D'AUTRE : le terme de l'édition est DÉJÀ compté dans
+			# get_stat_totale("attaque") (voir get_terme_edition), donc on rend son opposé. On lit le terme au lieu
+			# d'écrire « -bonus_de_maîtrise » en clair : c'est le total qui décide, pas une seconde formule.
+			return -get_terme_edition("attaque")
+		GameConstants.EditionD20.EDITION_3:
+			return GameConstants.MALUS_ARME_NON_MAITRISEE_EDITION_3
+	return 0
+
+
+## ⭐⭐ LES FAMILLES D'ARMES QUE LA CLASSE DE CE PERSONNAGE SAIT MANIER — la liste FIGÉE de
+## `DefinitionClasse.armes_maitrisees` (décision de l'auteur, 25 déc. 2026 : « sur la classe oui »), et rien d'autre.
+##
+## ⚠️⚠️ C'EST CE VIDE QUI VEUT DIRE « TOUTES » (voir maitrise_la_famille_d_arme) : cette liste-là seule décide si le
+## personnage a une LIMITE. Ce que ses effets lui enseignent vient PAR-DESSUS (voir juste en dessous) et n'y change
+## rien — une classe qui ne dit rien sait déjà tout manier.
+func get_familles_d_armes_de_la_classe() -> Array[String]:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return []
+	return def_classe.armes_maitrisees.duplicate()
+
+
+## ⭐⭐⭐⭐ LES FAMILLES QU'UN EFFET ENSEIGNE (demande de l'auteur, 25 déc. 2026 : « on passera par les capacités
+## (dons) » pour ajouter une maîtrise — sa liste de classe étant, elle, figée).
+##
+## Ce que porte un DON, une capacité passive ou un ÉTAT dont l'effet vise `EffectTarget.MAITRISE_CATEGORIE_ARME` :
+## les familles s'écrivent dans `EffetCapacite.categories`, avec les mots du catalogue.
+##
+## ⚠️ C'est le point d'accroche promis : un don qui enseigne « les armes d'hast » n'a besoin d'AUCUNE ligne de code
+## de plus, et les trois éditions en profitent d'un coup (la 5e y gagne son bonus de maîtrise, la 3e perd son −4, la
+## 4e touche le bonus de son arme).
+func get_familles_d_armes_enseignees_par_les_effets() -> Array[String]:
+	var familles: Array[String] = []
+	for modif in _modificateurs():
+		var eff: EffetCapacite = modif.get("effet")
+		if eff == null or eff.cible_stat != GameConstants.EffectTarget.MAITRISE_CATEGORIE_ARME:
+			continue
+		for famille in eff.categories:
+			if not familles.has(famille):
+				familles.append(famille)
+	return familles
+
+
+## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CE PERSONNAGE SAIT MANIER — LA question, posée une seule fois pour les trois
+## éditions : ce que sa CLASSE déclare, PLUS ce que ses effets lui ont enseigné (les deux sources, et rien d'autre).
+func get_familles_d_armes_maitrisees() -> Array[String]:
+	var familles := get_familles_d_armes_de_la_classe()
+	for famille in get_familles_d_armes_enseignees_par_les_effets():
+		if not familles.has(famille):
+			familles.append(famille)
+	return familles
+
+
+## Ce personnage sait-il manier cette FAMILLE d'armes — les mots de `FicheItem.d20_categories` ?
+##
+## ⚠️⚠️ DEUX RÉPONSES « OUI » SONT LES GARDE-FOUS DE CETTE RÈGLE, et ce ne sont pas des oublis :
+##   • une famille VIDE — une arme hors catégorie, l'état de TOUT le catalogue aujourd'hui — n'est jamais reprochée :
+##     on ne peut pas ne pas connaître une famille que l'arme ne déclare pas ;
+##   • une CLASSE QUI NE DÉCLARE RIEN sait tout manier — c'est ce qui fait que ce chantier ne change aucun
+##     personnage existant, ni les classes du jeu, ni les monstres. ⚠️ Un don qui enseigne une famille à un tel
+##     personnage ne lui apprend donc rien, et c'est normal : il n'avait rien à apprendre.
+## ⚠️ La comparaison ignore la casse et les espaces autour, comme partout dans le projet pour des mots libres.
+func maitrise_la_famille_d_arme(famille: String) -> bool:
+	if famille.strip_edges().is_empty():
+		return true
+	if get_familles_d_armes_de_la_classe().is_empty():
+		return true
+	return _la_liste_couvre_la_famille(get_familles_d_armes_maitrisees(), famille)
+
+
+## ⭐⭐⭐⭐ LES FAMILLES D'UNE ARME SONT-ELLES MANIÉES ? — LE TEST EN « OU » DE L'AUTEUR (25 déc. 2026 : « on pourrait
+## très bien en avoir plusieurs (ex "épée", "martiale") avec un test en "or" si tu maitrise l'une des catégories à
+## laquelle appartient l'arme : ça permet de créer des groupements génériques »).
+##
+## Une arme peut donc porter PLUSIEURS familles (une épée « épée » + « martiale »), et il suffit d'en connaître UNE :
+## c'est ce qui fait qu'un don « armes martiales » couvre la hache, l'épée et la masse d'un coup.
+##
+## ⚠️ UNE LISTE VIDE — une arme hors de toute famille, l'état des 357 armes du catalogue — RÉPOND « OUI » : on ne
+## reproche jamais à un personnage de ne pas connaître une famille que son arme ne déclare pas. Et une liste où ne
+## figurent que des mots vides est traitée comme vide, pour la même raison.
+func maitrise_les_familles_d_une_arme(familles: Array[String]) -> bool:
+	var ecrites: Array[String] = []
+	for famille in familles:
+		if not famille.strip_edges().is_empty():
+			ecrites.append(famille)
+	if ecrites.is_empty():
+		return true
+	for famille in ecrites:
+		if maitrise_la_famille_d_arme(famille):
+			return true
+	return false
+
+
+## ⭐⭐⭐⭐⭐ LES BONUS LIÉS À UNE FAMILLE D'ARMES (demande de l'auteur, 25 déc. 2026 : « les bonus liés également »).
+##
+## L'effet NOMME ses familles (`EffetCapacite.categories`) et porte sa VALEUR ; le bonus ne compte que si l'arme
+## tenue est de l'une d'elles — une liste VIDE vaut « toutes les armes ». C'est le patron de
+## `ReglesD20.bonus_de_sauvegarde_contre` : la CIBLE de l'effet dit ce qu'on additionne, sa liste de mots dit QUAND.
+##
+## ⚠️⚠️ AUCUN DE CES BONUS N'ENTRE DANS `get_stat_totale` : leur valeur dépend de l'arme qu'on tient, donc un total
+## ne peut pas la porter — l'attaque des SORTS en profiterait d'un bonus d'épée. Les deux appelants sont l'attaque
+## d'arme (`get_bonus_attaque_arme`) et les dégâts d'arme (`attaquer_avec_arme`), et il n'y en aura pas d'autre.
+##
+## ⚠️ SANS ARME EN MAIN, RIEN : ni les poings d'un héros ni la griffe d'un monstre n'ont de famille — ce qu'on veut
+## dire alors s'écrit avec la cible `DEGATS`, qui existe déjà.
+## ⚠️ Le cumul suit la règle de tout le projet (un don s'ajoute, un état prend la place) — voir _se_cumule.
+func get_bonus_par_categorie_d_arme(cible: GameConstants.EffectTarget, main_secondaire: bool = false) -> int:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	if arme == null:
+		return 0
+	var cumulables := 0
+	var concurrents: Array[Dictionary] = []
+	for modif in _modificateurs():
+		var eff: EffetCapacite = modif.get("effet")
+		if eff == null or eff.cible_stat != cible:
+			continue
+		if not _les_listes_se_croisent(eff.categories, arme.d20_categories):
+			continue
+		var valeur := int(modif.get("valeur", 0))
+		if _se_cumule(modif):
+			cumulables += valeur
+		else:
+			concurrents.append({"valeur": valeur})
+	return cumulables + _gagnant_des_non_cumulables(concurrents)
+
+
+## ⭐ LE BONUS À L'ATTAQUE DES ARMES D'UNE FAMILLE : « +1 aux jets d'attaque avec une épée ». Il s'AJOUTE au jet de
+## l'arme, et à lui seul (voir get_bonus_par_categorie_d_arme).
+func get_bonus_d_attaque_par_categorie_d_arme(main_secondaire: bool = false) -> int:
+	return get_bonus_par_categorie_d_arme(GameConstants.EffectTarget.ATTAQUE_CATEGORIE_ARME, main_secondaire)
+
+
+## ⭐ LE BONUS AUX DÉGÂTS DES ARMES D'UNE FAMILLE : le pendant du précédent, lu par `attaquer_avec_arme` — les sorts
+## et les attaques naturelles ne le voient jamais.
+func get_bonus_de_degats_par_categorie_d_arme(main_secondaire: bool = false) -> int:
+	return get_bonus_par_categorie_d_arme(GameConstants.EffectTarget.DEGATS_CATEGORIE_ARME, main_secondaire)
+
+
+## CETTE LISTE DE FAMILLES COUVRE-T-ELLE CELLE DE L'ARME ? Une liste VIDE vaut « toutes » (la convention de
+## `SAUVEGARDES_CONTRE_TYPES`), et la comparaison ignore la casse et les espaces autour — comme `_types_communs` le
+## fait pour les types, et comme le veut tout le projet pour des mots libres.
+static func _la_liste_couvre_la_famille(familles: Array[String], famille: String) -> bool:
+	if familles.is_empty():
+		return true
+	var cherchee := famille.strip_edges().to_lower()
+	for mot in familles:
+		if str(mot).strip_edges().to_lower() == cherchee:
+			return true
+	return false
+
+
+## LES DEUX LISTES ONT-ELLES UNE FAMILLE EN COMMUN ? — la question des BONUS (« cette arme est-elle de la famille
+## que l'effet nomme ? »), et la même mécanique que partout ailleurs pour des mots libres.
+##
+##   • une liste d'EFFET VIDE veut dire « toutes les armes » (la convention de `SAUVEGARDES_CONTRE_TYPES`) → vrai, quelle
+##     que soit l'arme ;
+##   • une liste d'ARME VIDE (aucune famille déclarée) n'a rien à croiser : l'effet ne s'applique pas — à moins qu'il ne
+##     nomme rien, et c'est le cas du dessus ;
+##   • sinon, UNE seule famille commune suffit, et la comparaison ignore la casse et les espaces autour.
+static func _les_listes_se_croisent(familles_de_l_effet: Array[String], familles_de_l_arme: Array[String]) -> bool:
+	if familles_de_l_effet.is_empty():
+		return true
+	for famille in familles_de_l_arme:
+		if _la_liste_couvre_la_famille(familles_de_l_effet, famille):
+			return true
+	return false
+
+
 ## Bonus total pour toucher : bonus d'attaque (fiche + équipement + états) + caractéristique de
 ## l'arme. `main_secondaire` lit l'arme de la GAUCHE : le jet de la main secondaire suit la
 ## caractéristique de SON arme, à sa valeur pleine — c'est aux DÉGÂTS que la moitié s'applique (voir
@@ -5267,10 +5500,23 @@ func get_modificateur_degats_arme(main_secondaire: bool = false) -> int:
 ## C'est une statistique comme les autres, si bien qu'un don peut la RÉDUIRE (une valeur négative l'inverse en
 ## bonus) : c'est ainsi qu'on améliore ce style de combat, sans une ligne de code de plus.
 ##
+## ⭐⭐⭐⭐ ET LA MAÎTRISE DES ARMES ENTRE ICI AUSSI (25 déc. 2026) : c'est le SEUL ajout de cette fonction, et il est
+## séparé des deux autres termes parce que c'est une troisième raison de toucher moins bien — l'arme que la classe
+## ne connaît pas (voir get_ajustement_de_maitrise_de_l_arme). ⚠️ Les deux malus s'ADDITIONNENT, ils ne se
+## remplacent pas.
+##
+## ⭐⭐⭐⭐⭐ ET LES BONUS LIÉS À UNE FAMILLE, EUX AUSSI (25 déc. 2026, demande de l'auteur) : un don ou un état qui
+## vise `ATTAQUE_CATEGORIE_ARME` ajoute sa valeur quand l'arme tenue est d'une des familles qu'il nomme — « +1 aux
+## jets d'attaque avec une épée » (voir get_bonus_par_categorie_d_arme). ⚠️ IL EST ICI, ET PAS DANS LA STATISTIQUE
+## « attaque » : c'est ce qui garantit qu'un bonus d'épée ne profite pas à une boule de feu.
+##
 ## ⚠️ Les DÉGÂTS ont leur propre règle (voir get_modificateur_degats_arme, et BONUS_DEGATS_MAIN_SECONDAIRE) :
-## c'est bien la TOUCHE que celle-ci corrige, pas l'appui du coup.
+## c'est bien la TOUCHE que celle-ci corrige, pas l'appui du coup. Les deux bonus de famille, eux, se répondent :
+## `DEGATS_CATEGORIE_ARME` est lu par attaquer_avec_arme.
 func get_bonus_attaque_arme(main_secondaire: bool = false) -> int:
 	var bonus := get_stat_totale("attaque") + get_modificateur_attaque(main_secondaire)
+	bonus += get_ajustement_de_maitrise_de_l_arme(main_secondaire)
+	bonus += get_bonus_d_attaque_par_categorie_d_arme(main_secondaire)
 	if main_secondaire:
 		bonus -= get_stat_totale("penalite_main_secondaire")
 	return bonus
@@ -5439,8 +5685,13 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 		# (effet_ability, finesse, prise à deux mains et main secondaire comprises)
 		# ⭐ + LE BONUS AUX DÉGÂTS de la créature — un état (« Bénédiction »), un don, une arme
 		# magique — appliqué par degats_augmentes, le même point de passage que les sorts.
+		# ⭐⭐⭐⭐ + LE BONUS DE LA FAMILLE DE CETTE ARME (25 déc. 2026, demande de l'auteur : « les bonus liés
+		# également ») : « +2 aux dégâts avec une hache » ne compte QUE sur une hache, et il se lit ici — donc
+		# JAMAIS sur une attaque naturelle (voir get_bonus_par_categorie_d_arme). Le bonus aux dégâts général, lui,
+		# reste dans degats_augmentes, à sa place.
 		var damage := degats_augmentes(
 			arme.lancer_effet() + get_modificateur_degats_arme(main_secondaire)
+				+ get_bonus_de_degats_par_categorie_d_arme(main_secondaire)
 		)
 		return {
 			# ⭐⭐⭐ UN COUP PORTÉ DEPUIS LA CACHETTE EST DOUBLÉ (voir Discretion) : la fonction rend les

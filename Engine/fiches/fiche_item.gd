@@ -163,6 +163,73 @@ func raison_de_ne_pas_etre_jete() -> String:
 ## attaque de base qui doit tomber sur un groupe se déclare par la `cible` de sa CAPACITÉ.
 @export var attaque_le_groupe: bool = false
 
+# --- CATÉGORIE D'ARME (d20) ---
+@export_group("Catégorie d'arme (d20)")
+## ⭐⭐⭐⭐ LA FAMILLE DE CETTE ARME POUR LE d20 (demande de l'auteur, 25 déc. 2026 : « Pour la catégorie d'arme, crée
+## une liste comme pour le SRPG (en la nommant "d20" de la même façon, des string mais provenant d'un array pour éviter
+## les erreurs de frappe possibles) »).
+##
+## C'EST ELLE QU'UNE CLASSE CITERA dans la liste des armes qu'elle MAÎTRISE, et c'est de cette comparaison que viendront
+## les trois règles de maîtrise du d20 : en 5e le terme d'édition ne s'ajoute qu'aux armes connues, en 4e l'arme donne
+## son bonus de maîtrise à qui la connaît, et en 3e une arme inconnue se manie à −4.
+##
+## ⚠️ C'EST UNE CHAÎNE, ET ELLE LE RESTE, exactement comme `srpg_categorie` : un vrai `enum` (des entiers) se heurterait
+## à la RÈGLE DES ÉNUMÉRÉS de ce projet (« on ajoute à la fin ») — un `.tres` garde la VALEUR de l'énuméré, donc une
+## famille insérée au MILIEU re-pointerait en silence toutes les armes déjà réglées. Une chaîne, elle, s'élargit dans
+## n'importe quel ordre.
+## ⭐⭐ ET L'ÉDITEUR EN FAIT UN MENU DÉROULANT (`@export_enum`) : c'est ce qui supprime le seul piège de ce vocabulaire,
+## une faute de frappe qui ne casse rien mais fait qu'une arme n'est JAMAIS maîtrisée, en silence. ⚠️ La liste vit dans
+## `GameConstants.CATEGORIES_D20` (et elle est recopiée ici en clair, parce que l'annotation ne sait pas la lire) :
+## c'est là qu'on élargit, et `Tests/test_categories_d_arme.gd` échoue si les deux oublient un mot.
+## ⚠️ La valeur enregistrée reste la CHAÎNE (rien à migrer), et une famille inattendue reste permise : l'annotation
+## n'est qu'une aide à la saisie.
+##
+## ⚠️⚠️ ELLE N'A RIEN À VOIR AVEC `srpg_categorie` CI-DESSOUS : celle du SRPG décide du triangle des armes et de
+## l'ANIMATION jouée, celle-ci de ce qu'une CLASSE SAIT MANIER. Un objet peut légitimement porter les deux, et l'une
+## peut être remplie sans l'autre.
+##
+## ⚠️ LAISSER LA LISTE VIDE (le défaut) TIENT L'ARME HORS DE TOUTE FAMILLE : et c'est un état parfaitement légitime —
+## aucune classe ne peut reprocher à un personnage de ne pas connaître une famille que l'arme ne déclare pas, donc une
+## arme hors catégorie n'est JAMAIS pénalisée (voir `FicheEntite.maitrise_les_familles_d_une_arme`). C'est ce qui fait
+## que le catalogue d'aujourd'hui, où les 357 armes ont la liste vide, ne bouge pas d'un pouce.
+##
+## ⭐⭐⭐⭐ PLUSIEURS FAMILLES POUR UNE MÊME ARME, ET LE TEST EST UN « OU » (demande de l'auteur, 25 déc. 2026 : « j'ai vu
+## que la catégorie dans l'objet ne peut contenir qu'un seul "type" (pas un Array comme sur les classes/effets), mais on
+## pourrait très bien en avoir plusieurs (ex "épée", "martiale") avec un test en "or" si tu maitrise l'une des catégories
+## à laquelle appartient l'arme : ça permet de créer des groupements génériques »).
+##
+## Une arme « épée » + « martiale » est donc maniée par qui connaît l'UNE OU L'AUTRE, et c'est tout l'intérêt : un don
+## « armes martiales » couvre la hache, l'épée et la masse d'un coup, chacune continuant de porter sa famille précise.
+## ⚠️ Un GROUPEMENT (« martiale », « simple », « de guerre »…) s'écrit ici comme n'importe quelle famille et n'a rien de
+## spécial : pour le proposer dans le menu, on élargit `GameConstants.CATEGORIES_D20`, et les trois autres recopies
+## suivent (l'essai des catégories dit laquelle on a oubliée).
+##
+## ⭐⭐⭐ LUE DEPUIS LE 25 DÉC. 2026 : `FicheEntite.get_ajustement_de_maitrise_de_l_arme` compare ces familles à celles
+## que la CLASSE sait manier (`DefinitionClasse.armes_maitrisees`) et en tire le seul ajustement de l'attaque d'arme —
+## la 5e retire son bonus de maîtrise à l'arme inconnue, la 4e ajoute celui de l'arme connue, la 3e donne −4 à
+## l'inconnue. Et un BONUS d'effet (`ATTAQUE_CATEGORIE_ARME`, `DEGATS_CATEGORIE_ARME`) se pose dès qu'UNE famille de
+## l'arme est dans la sienne (voir `FicheEntite.get_bonus_par_categorie_d_arme`).
+@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
+	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
+	"exotique") var d20_categories: Array[String] = []
+## ⭐⭐⭐⭐ LE BONUS DE MAÎTRISE DE CETTE ARME EN 4e ÉDITION (règle de l'auteur, 25 déc. 2026 : « 4e — l'arme porte son
+## propre bonus de maîtrise (+2 ou +3, un champ à créer sur FicheItem) »).
+##
+## LA RÈGLE : en 4e, c'est l'ARME qui porte le bonus, pas la classe — certaines armes sont plus faciles à manier que
+## leurs cousines, et la « qualité » d'une arme se dit ainsi (+2 pour une arme simple, +3 pour une arme de guerre). Un
+## personnage dont la CLASSE connaît la famille de cette arme ajoute ce nombre à son jet d'attaque
+## (`FicheEntite.get_ajustement_de_maitrise_de_l_arme`) ; celui qui ne la connaît pas n'en profite pas.
+##
+## ⚠️ C'EST DE LA DONNÉE, ET RIEN D'AUTRE : zéro partout aujourd'hui (le défaut), donc rien ne bouge tant que l'auteur
+## n'écrit pas ses nombres. Et il prévient que les armes de 4e ne sont pas celles des autres éditions — « elles n'ont
+## pas forcément les mêmes dégâts de base et existent en diverses qualités » : elles auront donc leur propre dossier de
+## ressources, et ce champ est l'un des endroits où cette différence se rangera.
+##
+## ⚠️ IL NE VAUT QU'EN 4e (voir la lecture) : une arme qui le porte et se retrouve aux mains d'un personnage de 3e ou de
+## 5e ne le touche pas — c'est le bonus de MAÎTRISE de la 4e, pas un bonus d'arme universel (celui-là serait un
+## `bonus_attaque` comme les autres).
+@export var bonus_maitrise_4e: int = 0
+
 # --- TRIANGLE DES ARMES (SRPG) ---
 @export_group("Triangle des armes (SRPG)")
 ## ⭐⭐⭐⭐ LA CATÉGORIE DE CETTE ARME (demande de l'auteur, 22 déc. 2026 : « on va avoir besoin de rajouter les fameuses
@@ -356,8 +423,25 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid ») et les mots libres
 ## (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
 @export var bonus_sauvegarde_contre: int = 0
-## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — lus en minuscules, et une LISTE VIDE vaut « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
-@export var types_sauvegarde: Array[String] = []
+## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — lus en minuscules, et une LISTE VIDE vaut
+## « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
+##
+## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER (25 déc. 2026) : les 29 mots du moteur
+## (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui. C'est
+## le même vocabulaire que la CLASSE et la RACE (`DefinitionClasse.types_sauvegarde`,
+## `DefinitionRace.types_sauvegarde`) : les trois savent dire « +2 contre le feu », et l'anneau ne doit pas se saisir
+## plus mal que le trait d'une classe.
+##
+## ⚠️⚠️ UNE RECOPIE, ET NON UN MENU CALCULÉ : l'inspecteur de Godot ne lit que l'annotation (voir la longue explication
+## de `FicheCapacite.types`). Un ÉTAT NOUVEAU demande donc d'écrire son identifiant dans les cinq menus, et c'est
+## `Tests/test_types_d_effet.gd` qui le réclame.
+@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
+	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
+	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
+	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
+	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
+	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).

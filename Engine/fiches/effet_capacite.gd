@@ -218,7 +218,55 @@ extends Resource
 ## catégorie « Sort ». Un sort de feu est donc « feu » ET « spell » sans que rien ne soit écrit ici.
 ##
 ## ⚠️ LA LISTE DE L'EFFET L'EMPORTE SUR CELLE DE SA CAPACITÉ (décision de l'auteur) : voir FicheCapacite.types.
-@export var types: Array[String] = []
+##
+## ⭐⭐⭐⭐⭐ LE MENU EST ÉCRIT ICI EN ENTIER, LES DEUX MOITIÉS À LA SUITE (25 déc. 2026 — demande de l'auteur : « on ne
+## peut pas faire ça comme les types d'armes? Certes c'est plus chiant […] mais en l'état actuel, l'édition dans
+## l'inspecteur est impossible pour certains types du coup (pas de statuts). Actuellement l'éditeur est encore un
+## prototype et les éditions de ressources passent par l'inspecteur… ») :
+##   • les mots du CODE — `GameConstants.TYPES_D_EFFET` — recopiés comme partout dans le projet ;
+##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`), recopiés DANS L'ORDRE de `Statuts.get_ids()`.
+##
+## ⚠️⚠️ POURQUOI CE N'EST PAS CALCULÉ, ALORS QUE LA TECHNIQUE EXISTE (`_validate_property`) : elle ne sert À RIEN à
+## l'inspecteur de Godot, qui ne construit pas d'instance d'un script sans `@tool` — c'est écrit dans la doc du moteur
+## (« The editor is not able to construct instances from GDScript files without @tool »). Or ces fichiers sont du code
+## de JEU, et les rendre `@tool` entraînerait toute la chaîne (`Statuts`, `Statut`…). L'inspecteur ne lit donc QUE
+## l'annotation ci-dessous : elle doit porter tout le vocabulaire.
+##
+## ⚠️ CE QUE LA RECOPIE COÛTE, ET L'AUTEUR L'A ACCEPTÉ : un ÉTAT NOUVEAU n'apparaît pas ici tout seul — il faut écrire
+## son identifiant ICI **ET** dans `FicheCapacite.types` (deux endroits, ce sont deux `Resource` indépendantes), et
+## c'est `Tests/test_types_d_effet.gd` qui le réclame. ⭐ Le JEU ne s'en porte pas plus mal : ce menu n'est qu'une aide
+## à la saisie, un mot absent reste permis et se range tel quel.
+##
+## ⚠️ « poison » N'EST PAS RÉPÉTÉ plus bas : c'est déjà un type de dégâts, et l'essai interdit qu'un mot figure deux
+## fois (deux entrées identiques dans un menu se contrediraient à l'écran).
+@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
+	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
+	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
+	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
+	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
+	"state_script_1", "state_script_2", "stun", "weaken") var types: Array[String] = []
+## ⭐⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CET EFFET CONCERNE (25 déc. 2026 — demande de l'auteur : « Tu peux du coup
+## ajouter les effets spécifiques pour la maitrise des catégories d'armes et les bonus liés également stp ;) »).
+##
+## ELLE SERT LES TROIS CIBLES DE LA MAÎTRISE DES ARMES (`EffectTarget.MAITRISE_CATEGORIE_ARME`,
+## `ATTAQUE_CATEGORIE_ARME`, `DEGATS_CATEGORIE_ARME`), et à elles seules :
+##   • sur la première, ces familles sont ENSEIGNÉES — c'est ainsi qu'un don donne « la maîtrise des armes d'hast »
+##     à qui sa classe ne l'accordait pas (`FicheEntite.get_familles_d_armes_maitrisees`) ;
+##   • sur les deux autres, le bonus de l'effet ne compte QUE si l'arme tenue est d'une de ces familles.
+##
+## ⭐ LE VOCABULAIRE EST CELUI DU CATALOGUE : les mots de `GameConstants.CATEGORIES_D20`, les mêmes que
+## `FicheItem.d20_categories` et `DefinitionClasse.armes_maitrisees`. Le menu déroulant ci-dessous est RECOPIÉ de la
+## constante (l'annotation ne sait pas la lire, c'est le patron de tout le projet), et l'essai
+## `Tests/test_categories_d_arme.gd` échoue si l'une des recopies oublie un mot.
+##
+## ⚠️⚠️ UNE LISTE VIDE VAUT « TOUTES LES FAMILLES » — la convention de `SAUVEGARDES_CONTRE_TYPES`, et c'est aussi
+## ce qui fait qu'un effet de ce genre écrit avant que l'auteur n'ait rempli ses familles ne pénalise personne.
+## ⚠️ La comparaison ignore la casse et les espaces autour, et elle se fait contre CHACUNE des familles de l'arme
+## (`FicheItem.d20_categories`, qui peut en porter plusieurs) : il suffit donc qu'une seule soit nommée ici.
+@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
+	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
+	"exotique") var categories: Array[String] = []
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).

@@ -58,8 +58,33 @@ const NIVEAUX_SORTS: int = 9
 ## identifiants d'états du catalogue (« poison », « fear »), les mots des types de dégâts (« feu », « froid »)
 ## et les mots libres (« spell », « objet », « psychique »…). Une liste VIDE vaut « contre tout ».
 @export var bonus_sauvegarde_contre: int = 0
-## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — les mêmes mots que les effets : états du catalogue, types de dégâts, mots libres. ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout » (voir `ReglesD20.les_types_se_recoupent`).
-@export var types_sauvegarde: Array[String] = []
+## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — les mêmes mots que les effets : états du catalogue,
+## types de dégâts, mots libres. ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout »
+## (voir `ReglesD20.les_types_se_recoupent`).
+##
+## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER (25 déc. 2026 — demande de l'auteur : « on avait aussi ce champ
+## type dans la définition de classe (de paire avec "bonus sauvegarde contre") […] pour le moment sur la classe c'est
+## encore une liste "libre" du coup on peut écrire n'importe quoi dedans »). Les deux moitiés y sont : les 29 mots du
+## moteur (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui.
+##
+## ⚠️ TOUS LES CHAMPS QUI PARLENT CETTE LANGUE PORTENT LA MÊME RECOPIE, DANS LE MÊME ORDRE (`FicheCapacite.types`,
+## `EffetCapacite.types`, `DefinitionRace.types_sauvegarde`, `FicheItem.types_sauvegarde`, et celui-ci) : c'est ce qui
+## permet à `Tests/test_types_d_effet.gd` de les éprouver d'un coup, et à l'éditeur de données de poser son titre de
+## séparation sur chacun. ⭐ Le JEU, lui, ne lit jamais ce menu : c'est une aide à la saisie.
+##
+## ⚠️⚠️ POURQUOI UNE RECOPIE ET NON UN MENU CALCULÉ, ET CE QU'ELLE COÛTE : voir la longue explication de
+## `FicheCapacite.types` (l'inspecteur de Godot ne lit QUE l'annotation). Le prix est le même ici — un ÉTAT NOUVEAU ne
+## s'ajoute pas tout seul, il faut écrire son identifiant dans les cinq menus, et c'est l'essai qui le réclame.
+##
+## ⚠️ UNE AIDE À LA SAISIE, PAS UN VERROU : un mot absent du menu reste permis et se range tel quel — le cas d'un état
+## renommé ou retiré du catalogue, dont une classe garde la trace.
+@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
+	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
+	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
+	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
+	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
+	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
 
 ## --- Déplacement ---
 ## ⭐⭐⭐ CE QUE CETTE CLASSE AJOUTE AU PAS DE SES MEMBRES (21 déc. 2026, demande de l'auteur : « aux définitions de
@@ -238,15 +263,60 @@ const NIVEAUX_SORTS: int = 9
 ## utilisée. Le champ est là pour que la ressource dise d'elle-même à quel jeu elle appartient.
 @export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
 ## ⭐ L'ÉDITION du d20 avec laquelle cette classe se joue (voir GameConstants.EditionD20). Elle
-## décide de ce que le NIVEAU ajoute aux nombres — la 3e ne reçoit rien par niveau (sa table
-## d'attaque porte tout), la 4e ajoute la moitié du niveau partout, la 5e n'ajoute le bonus de
-## maîtrise qu'à l'attaque et à ce qui est maîtrisé.
+## décide de ce que le NIVEAU ajoute aux nombres : la 4e ajoute la moitié du niveau partout, la 5e
+## n'ajoute le bonus de maîtrise qu'à l'attaque et à ce qui est maîtrisé, et la 3e ajoute les termes
+## de ses sauvegardes et de son attaque (voir `progression_attaque_3e` juste en dessous).
 ## ⚠️ Elle est RECOPIÉE sur la fiche à la création : c'est la fiche qui fait foi en jeu, pour
 ## qu'un personnage de 3e et un de 5e puissent se battre dans le même combat.
 @export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
+## ⭐⭐⭐⭐ LA PROGRESSION D'ATTAQUE DE CETTE CLASSE EN 3e ÉDITION (demande de l'auteur, 25 déc. 2026).
+##
+## En 3e, une classe n'écrit PAS de table `attaque` : c'est cette progression qui EST sa base d'attaque,
+## et le niveau la fait grandir (voir GameConstants.TERMES_ATTAQUE_EDITION_3, où vivent les formules, et
+## `FicheEntite.get_terme_edition`, qui les lit).
+##
+##   • AUCUNE (le défaut) — aucun terme : c'est le comportement d'avant, donc aucune classe existante ne
+##     bouge tant que son auteur ne choisit pas autre chose ;
+##   • GUERRIER — +1 par niveau ; CLERC — trois niveaux sur quatre ; MAGE — un niveau sur deux.
+##
+## ⚠️ Elle ne sert QUE si la fiche est en 3e (c'est l'ÉDITION qui décide, et elle seule) : une classe de
+## 5e peut la laisser vide sans conséquence. ⚠️ Et c'est bien la classe de la FICHE qui est lue, pas une
+## copie portée par elle : poser l'édition en 3e sur une fiche dont la classe dit AUCUNE ne donne donc
+## aucune base d'attaque, ce qui est voulu (le défaut ne promet rien).
+@export var progression_attaque_3e: GameConstants.ProgressionAttaque3e = GameConstants.ProgressionAttaque3e.AUCUNE
 ## ⭐ Les sauvegardes MAÎTRISÉES de la classe : deux sauvegardes en 5e édition, et c'est le seul
 ## endroit d'où vient ce maître-mot. Les autres éditions ont la table `sauvegardes` qui porte tout.
 @export var sauvegardes_maitrisees: Array[String] = []
+
+## ⭐⭐⭐⭐ LES FAMILLES D'ARMES QUE CETTE CLASSE SAIT MANIER (règle de l'auteur, 25 déc. 2026 : « 1. sur la classe
+## oui, je pense qu'on peut la figer si on veut en ajouter spécifiquement, on passera par les capacités (dons) »).
+##
+## ⭐ LA LISTE VIT ICI, SUR LA CLASSE, ET ELLE EST FIGÉE : c'est sa décision. Une arme qu'une classe doit manier
+## SEULE — ou au contraire qui lui est interdite — se règle donc sur l'OBJET (`FicheItem.classes_autorisees`, ses
+## restrictions et sa raison de ne pas porter) ; et c'est par une CAPACITÉ qu'un personnage apprendra un jour une
+## famille de plus (le chantier annoncé : les effets qui touchent les armes — un don donnant la maîtrise d'une
+## famille, un bonus d'attaque ou de dégâts sur une famille).
+##
+## ⭐ LES FAMILLES SONT CELLES DE `GameConstants.CATEGORIES_D20` (« épée », « hache », « bâton »…), écrites avec les
+## MÊMES MOTS que `FicheItem.d20_categories` — le menu déroulant ci-dessous est recopié du catalogue, parce que
+## l'annotation ne sait pas lire une constante (même patron que les catégories du SRPG), et l'essai
+## `Tests/test_categories_d_arme.gd` échoue si l'un des trois oublie un mot.
+##
+## ⚠️⚠️ UNE LISTE VIDE VEUT DIRE « TOUTES » : c'est l'état de tout le catalogue aujourd'hui, et c'est ce qui garantit
+## qu'ouvrir cette porte ne change RIEN tant que l'auteur n'a rien rempli — ni ses classes de `d20_custom`, ni les
+## classes de monstres (qui n'ont aucun fichier). Pour qu'une classe ne sache RIEN manier, il faut un cas à part : le
+## jour où l'auteur le demande, ce sera un drapeau à côté de cette liste, et non une exception à la lecture.
+## ⚠️ ET UNE ARME SANS FAMILLE (une liste VIDE sur l'arme) n'est JAMAIS pénalisée : on ne peut pas reprocher à un
+## personnage de ne pas connaître une famille que son arme ne déclare pas. C'est le second garde-fou de cette règle.
+## ⚠️ Une arme qui en porte PLUSIEURS (une épée « épée » + « martiale ») est maniée dès qu'UNE d'elles est ici : le
+## test est un « OU », c'est ce qui fait marcher les groupements génériques.
+##
+## ⚠️ ELLE EST LUE PAR LES TROIS ÉDITIONS, chacune à sa façon (voir `FicheEntite.get_ajustement_de_maitrise_de_l_arme`,
+## le seul endroit qui en fasse quelque chose) : la 5e retire son bonus de maîtrise à l'arme inconnue, la 4e ajoute le
+## bonus de l'arme connue, la 3e donne −4 à l'inconnue.
+@export_enum("épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète",
+	"fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet",
+	"exotique") var armes_maitrisees: Array[String] = []
 
 ## --- Création ---
 ## Statistiques minimum pour embrasser la classe : { "force": 9, ... }

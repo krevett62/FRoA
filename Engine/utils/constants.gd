@@ -75,6 +75,62 @@ const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 ## au triangle des capacités : deux vocabulaires voisins, jamais confondus.
 const CATEGORIES_SRPG: Array[String] = ["épée", "lance", "hache", "arc", "feu", "eau", "vent", "terre", "sacré", "sombre", "hachette", "magie", "couteau", "bâton"]
 
+## ⭐⭐⭐⭐ LES CATÉGORIES D'ARME DU d20 (demande de l'auteur, 25 déc. 2026 : « Pour la catégorie d'arme, crée une liste
+## comme pour le SRPG (en la nommant "d20" de la même façon, des string mais provenant d'un array pour éviter les erreurs
+## de frappe possibles) »).
+##
+## C'EST LA LISTE DES FAMILLES D'ARMES : celle que porte une arme (`FicheItem.d20_categories`, une liste — une arme
+## peut en porter plusieurs, « épée » + « martiale », et c'est un « OU ») et celle dans laquelle une
+## CLASSE puisera les armes qu'elle MAÎTRISE. C'est le pendant d20 de `CATEGORIES_SRPG` juste au-dessus — mêmes mots
+## simples, un objet, une catégorie — et les deux NE SE MÉLANGENT PAS : celle du SRPG décide du triangle et de
+## l'animation, celle-ci décide de ce qu'une classe SAIT manier. Un objet peut donc porter les deux.
+##
+## ⚠️ POUR ÉLARGIR : ajouter le mot ICI, puis dans les DEUX `@export_enum` qui le recopient — celui de
+## `FicheItem.d20_categories` (les familles que porte une arme) et celui de `DefinitionClasse.armes_maitrisees` (celles
+## qu'une classe SAIT manier) — l'essai le dit si l'un des trois est oublié. L'ordre n'a aucune importance, et rien de
+## ce qui est déjà écrit dans un `.tres` ne change.
+## ⚠️ ET UNE CHAÎNE INATTENDUE RESTE PERMISE : l'annotation n'est qu'une aide à la SAISIE — la valeur rangée reste une
+## chaîne, et le jeu ne refuse rien (l'auteur peut donc taper une famille nouvelle avant de l'ajouter ici).
+## ⚠️ La liste est un RÉGLAGE : le moteur ne connaît que des comparaisons de mots, jamais ces mots-là. Et une case VIDE
+## n'appartient à aucune famille — c'est l'état de TOUT le catalogue d'aujourd'hui, qui ne change donc pas d'un pouce.
+const CATEGORIES_D20: Array[String] = ["épée", "hache", "masse", "marteau", "dague", "lance", "arme d'hast", "bâton", "arc", "arbalète", "fronde", "sarbacane", "fléau", "fouet", "faucille", "pic", "dard", "filet", "exotique"]
+
+## ⭐⭐⭐⭐⭐ LE VOCABULAIRE DES TYPES D'UN EFFET (demande de l'auteur, 25 déc. 2026 : « De la même façon tu pourrais
+## passer la liste des types pour les jets de sauvegardes/effets en liste "fixée" pour éviter les erreurs de frappe ?
+## On peut voir la liste à deux si tu veux ;) »).
+##
+## CE QUE CES MOTS SONT : ce contre quoi un bonus de sauvegarde compte (« +2 contre le feu », « +2 contre les sorts »),
+## et l'étiquette qu'un effet se donne (`EffetCapacite.types` / `FicheCapacite.types`, lus par
+## `ReglesCombat.types_de_l_effet`). ⚠️ Le moteur en DÉDUIT déjà la moitié : le type de dégâts de l'effet, l'état qu'il
+## pose et sa famille, et « spell » ou « objet » selon la catégorie de sa capacité. Ce que la liste ci-dessous offre,
+## ce sont donc les mots qu'on ÉCRIT À LA MAIN — les autres se déduisent, et les recopier ne sert à rien.
+##
+##   • LES TYPES DE DÉGÂTS, en minuscules — les mêmes mots que `TypeDegats` (« FEU » → « feu »), et l'essai
+##     `Tests/test_types_d_effet.gd` échoue si l'un des deux oublie l'autre. `AUCUN` n'y est PAS : le moteur ne
+##     l'ajoute jamais à un effet (sinon tous les sorts sans élément se ressembleraient) ;
+##   • LES DEUX MOTS DE CATÉGORIE que le moteur pose lui-même : « spell » (une capacité rangée en « Sort ») et
+##     « objet » (rangée en « Objet »).
+##
+## ⚠️⚠️ ET LES IDENTIFIANTS D'ÉTATS (« poison », « fear », « petrified »…) N'Y SONT PAS, VOLONTAIREMENT : ils
+## appartiennent au CATALOGUE (34 aujourd'hui, dans `Resources/Statuts`), donc une liste figée ici serait périmée dès que
+## l'auteur en ajoute un. ⭐⭐⭐⭐⭐ ILS SONT POURTANT PROPOSÉS À LA SAISIE : les deux `@export_enum` qui recopient cette
+## liste (`FicheCapacite.types` et `EffetCapacite.types`) portent AUSSI les identifiants d'états, recopiés à la main.
+## ⚠️⚠️ C'EST LA SEULE FAÇON, ET ELLE EST MESURÉE (25 déc. 2026) : tenter de compléter le menu par le code
+## (`_validate_property` sur les fiches) MARCHE HORS ÉDITEUR mais reste INVISIBLE dans l'inspecteur de Godot, qui ne
+## construit pas d'instance d'un script sans `@tool` — la doc du moteur le dit noir sur blanc. L'inspecteur ne lit donc
+## QUE l'annotation. Le prix, et l'auteur l'a accepté : un ÉTAT NOUVEAU se recopie dans ces DEUX menus
+## (`Statuts.get_vocabulaire_des_types_d_effet` dit lequel, et `Tests/test_types_d_effet.gd` le réclame).
+##
+## ⚠️ C'EST UNE AIDE À LA SAISIE, PAS UN VERROU : une chaîne inattendue reste permise, comme pour les catégories
+## d'armes du d20 et du SRPG. Les mots de CETTE constante vivent aussi dans les deux `@export_enum` qui les recopient
+## (`FicheCapacite.types` et `EffetCapacite.types`) — l'essai des types dit si l'un des trois en oublie un.
+const TYPES_D_EFFET: Array[String] = [
+	"tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite",
+	"lumiere", "psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique",
+	"spell", "objet",
+]
+
 ## ⭐⭐⭐⭐⭐ LES PALETTES DE TISSU — LA VARIÉTÉ DE COULEUR D'UNE UNITÉ (22 déc. 2026, question de l'auteur : « godot
 ## est-il capable de changer les colorations d'un sprite si on lui donne je ne sais pas un paramètre sur
 ## l'unité/personnage afin d'avoir de la variété dans les couleurs (un peu comme le réglage "hue" dans photoshop) ? »,
@@ -1763,16 +1819,17 @@ static func get_nom_mode(mode: ModeSauvegarde) -> String:
 ## provenances différentes sans que le niveau de puissance de l'une écrase l'autre.
 ##
 ## Les trois se distinguent par ce qu'elles ajoutent au NIVEAU (voir FicheEntite.get_terme_edition) :
-##   • 3e : la table d'attaque de la classe EST le bonus et les compétences se paient en POINTS répartis
-##     à chaque montée de niveau — et, depuis le 24 déc. 2026, un terme sur les SAUVEGARDES SEULES :
-##     « 2 + niveau/2 » pour celles que la classe MAÎTRISE, « niveau/3 » pour les autres (les deux
-##     formules sont juste en dessous) ;
+##   • 3e : les compétences se paient en POINTS répartis à chaque montée, et DEUX termes de niveau
+##     (demandes de l'auteur, 24 et 25 déc. 2026) : un pour les SAUVEGARDES seules (« 2 + niveau/2 »
+##     pour celles que la classe MAÎTRISE, « niveau/3 » pour les autres) et un pour l'ATTAQUE, dont la
+##     PROGRESSION est déclarée par la classe (AUCUNE par défaut — voir ProgressionAttaque3e). Les
+##     formules des deux vivent juste en dessous ;
 ##   • 4e : la moitié du niveau, arrondie vers le bas, sur TOUT ce qui se compare — attaque, CA,
 ##     défenses, compétences, initiative ;
 ##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
 ##     sauvegardes MAÎTRISÉES seulement.
 enum EditionD20 {
-	EDITION_3,  ## tables de classe, points de compétence, et le terme de ses sauvegardes
+	EDITION_3,  ## points de compétence, plus les termes de ses sauvegardes et de son attaque
 	EDITION_4,  ## + niveau/2 partout
 	EDITION_5   ## + bonus de maîtrise (attaque, compétences et sauvegardes maîtrisées)
 }
@@ -1792,6 +1849,58 @@ enum EditionD20 {
 ## personne ne recopie « 2 + niveau/2 » en clair.
 const TERME_SAUVEGARDE_MAITRISEE_EDITION_3: String = "2 + niveau / 2"
 const TERME_SAUVEGARDE_ORDINAIRE_EDITION_3: String = "niveau / 3"
+
+## ⭐⭐⭐⭐ LA PROGRESSION D'ATTAQUE DE LA 3e ÉDITION (demande de l'auteur, 25 déc. 2026 : « un enum avec
+## 4 paramètres dans la définition de classe : none (défaut, comme actuellement), fighter, clercic,
+## wizard […] none: 0, fighter: +1/niveau, cleric: +3/4 niveau, wizard: +1/2 niveau — toujours arrondi à
+## l'inférieur. Le défaut sur none assure qu'on ne modifie aucune classe actuelle »).
+## ⚠️ LE CLERC EST À 3/4, ET C'EST L'AUTEUR QUI S'EST CORRIGÉ (25 déc. 2026 : « Arf je me suis planté pour
+## le clerc c'est 3/4 * niveau et pas 2/3 ») : sa première demande disait 2/3, la valeur juste est celle-ci
+## — et c'est bien la progression du prêtre du livre (+0, +1, +2, +3, +3, +4…).
+##
+## LA RÈGLE : en 3e, la base d'attaque d'une classe EST sa progression — c'est elle qui remplace la table
+## `attaque` que portent les deux autres éditions (une classe de 3e n'écrit donc pas de table). Elle se
+## déclare dans `DefinitionClasse.progression_attaque_3e`, et AUCUNE est le défaut : une classe qui ne dit
+## rien garde exactement le comportement d'avant (terme nul), donc RIEN ne bouge dans le catalogue.
+##
+## ⚠️ LES TROIS PROGRESSIONS SONT CELLES DU LIVRE : +1 par niveau (« le combattant »), trois niveaux sur
+## quatre (« le clerc ») et un sur deux (« le magicien »).
+enum ProgressionAttaque3e {
+	AUCUNE,     ## Aucune progression : le terme vaut 0 — le défaut, donc l'état d'avant
+	GUERRIER,   ## +1 par niveau : la meilleure progression du d20
+	CLERC,      ## trois niveaux sur quatre
+	MAGE        ## un niveau sur deux
+}
+
+## LES FORMULES DE CES QUATRE PROGRESSIONS, par le nom de leur membre : c'est `FicheEntite.get_terme_edition`
+## qui LIT ce tableau, au moment du jet, et personne ne recopie « niveau * 3 / 4 » ailleurs.
+## ⚠️ La division est entière, comme pour les deux sauvegardes ci-dessus : l'arrondi vers le bas est
+## automatique. Et une formule VIDE rend 0, ce qui fait de AUCUNE le défaut sans un mot de plus
+## (voir Formules.valeur).
+const TERMES_ATTAQUE_EDITION_3: Dictionary = {
+	ProgressionAttaque3e.AUCUNE: "",
+	ProgressionAttaque3e.GUERRIER: "niveau",
+	ProgressionAttaque3e.CLERC: "niveau * 3 / 4",
+	ProgressionAttaque3e.MAGE: "niveau / 2",
+}
+
+## ⭐⭐⭐⭐ LE MALUS DE LA 3e ÉDITION SUR UNE ARME QUE LA CLASSE NE MAÎTRISE PAS (règle de l'auteur, 25 déc. 2026 :
+## « en 3e les malus sont cumulables » — c'est la règle qui accompagnait celle du −4 sur une arme inconnue).
+##
+## LA RÈGLE : en 3e, la maîtrise d'une arme n'est pas une CONDITION pour frapper — tout le monde frappe avec tout —,
+## mais une arme dont la classe ne connaît pas la famille se manie MAL : −4 au jet d'attaque. C'est le pendant exact
+## du choix de la 5e (là, l'arme inconnue ne reçoit pas le bonus de maîtrise) et le contraste avec la 4e (là, l'arme
+## CONNUE ajoute son propre bonus, voir `FicheItem.bonus_maitrise_4e`).
+##
+## ⚠️⚠️ C'EST UN MALUS COMME UN AUTRE, ET IL SE CUMULE : rien n'écrase rien. Un personnage qui frappe de la MAIN
+## SECONDAIRE avec une arme inconnue paie les DEUX — ce −4 et la pénalité de sa main gauche
+## (`penalite_main_secondaire`) — parce que ce sont deux raisons différentes : la famille qu'il ne connaît pas, et la
+## main qui n'est pas la bonne. Le jour où une capacité lui enseignera la famille, c'est ce −4 SEUL qui disparaît.
+##
+## ⚠️ NÉGATIF, ET ÉCRIT TEL QUEL : la valeur S'AJOUTE au jet d'attaque. La porter à 0 éteint la règle sans toucher une
+## ligne de code. Le seul endroit qui la lit est `FicheEntite.get_ajustement_de_maitrise_de_l_arme`, et personne ne
+## recopie « -4 » ailleurs.
+const MALUS_ARME_NON_MAITRISEE_EDITION_3: int = -4
 
 ## ⭐⭐⭐ COMMENT LE REPOS REND LES PV ET LES MP — un RÉGLAGE DE LA PARTIE, offert en choix dans le
 ## fichier de configuration (voir ConfigurationPartie.repos_type) :
@@ -2884,7 +2993,34 @@ enum EffectTarget {
 	## sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
 	BONUS_TOUCHER,
 	BONUS_CRITIQUE,
-	BONUS_PUISSANCE
+	BONUS_PUISSANCE,
+	## ⭐⭐⭐⭐⭐ LA MAÎTRISE DES ARMES PAR LES CATÉGORIES (25 déc. 2026 — demande de l'auteur : « Tu peux du coup
+	## ajouter les effets spécifiques pour la maitrise des catégories d'armes et les bonus liés également stp ;) »).
+	##
+	## TROIS CIBLES, UNE SEULE QUESTION : **l'arme tenue appartient-elle à une des familles que cet effet
+	## nomme ?** Les familles se lisent dans `EffetCapacite.categories` (les mots de `GameConstants.CATEGORIES_D20`).
+	##
+	##   • `MAITRISE_CATEGORIE_ARME` — l'effet ENSEIGNE ces familles (« maîtrise des armes d'hast »), et c'est ce
+	##     que lit `FicheEntite.get_familles_d_armes_enseignees_par_les_effets`, aux côtés de la liste de la CLASSE ;
+	##   • `ATTAQUE_CATEGORIE_ARME` — un bonus (ou un malus) au JET D'ATTAQUE, quand l'arme est de ces familles ;
+	##   • `DEGATS_CATEGORIE_ARME` — un bonus aux DÉGÂTS, dans les mêmes conditions.
+	##
+	## ⚠️⚠️ AUCUNE DES TROIS N'EST UNE STATISTIQUE ORDINAIRE, ET AUCUNE N'ENTRE DANS `get_stat_totale` : elles ne
+	## valent que pour une ATTAQUE D'ARME, et leur valeur dépend de l'arme qu'on tient — un total ne peut donc pas
+	## les porter, sinon l'attaque des SORTS profiterait d'un bonus d'épée. Elles sont lues par
+	## `FicheEntite.get_bonus_par_categorie_d_arme`, exactement comme `SAUVEGARDES_CONTRE_TYPES` l'est par le jet de
+	## sauvegarde : même patron, même raison.
+	##
+	## ⚠️ UNE LISTE DE FAMILLES VIDE VAUT « TOUTES LES ARMES » (la convention de `SAUVEGARDES_CONTRE_TYPES`) : il n'y
+	## a donc qu'une façon d'écrire « +1 à l'attaque de toutes les armes ».
+	## ⚠️ ET SANS ARME EN MAIN — les poings d'un héros, la griffe d'un monstre — LES TROIS SE TAISENT : il n'y a
+	## aucune famille à reconnaître. Ce qu'on veut dire alors, c'est « +2 aux dégâts », qui existe déjà (`DEGATS`).
+	##
+	## ⚠️ AJOUTÉES EN FIN D'ÉNUMÉRATION COMME TOUTES LES PRÉCÉDENTES, et pour la même raison : les .tres et les
+	## parties sauvegardent cet index, un ajout au milieu rebrancherait tous les effets existants.
+	MAITRISE_CATEGORIE_ARME,
+	ATTAQUE_CATEGORIE_ARME,
+	DEGATS_CATEGORIE_ARME
 }
 
 ## ==============================================================================
@@ -4068,6 +4204,12 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.DISSIMULATION: return "dissimulation"
 		# Les dégâts, en toutes lettres : c'est ce que lit le résumé d'un état (« dégâts +2 »).
 		EffectTarget.DEGATS: return "dégâts"
+		# ⭐⭐⭐⭐⭐ LES TROIS CIBLES DE LA MAÎTRISE DES ARMES (25 déc. 2026) : un don, un état ou une arme peut
+		# ENSEIGNER une famille, ou donner un bonus qui ne vaut que pour elle. Le nom dit lequel des trois, et le
+		# résumé d'un effet se lit donc sans se tromper — « attaque (épée) +1 » se distingue de « dégâts (épée) +2 ».
+		EffectTarget.MAITRISE_CATEGORIE_ARME: return "maîtrise d'armes"
+		EffectTarget.ATTAQUE_CATEGORIE_ARME: return "attaque (par famille d'arme)"
+		EffectTarget.DEGATS_CATEGORIE_ARME: return "dégâts (par famille d'arme)"
 		_: return "?"
 
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"

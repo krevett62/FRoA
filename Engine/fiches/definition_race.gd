@@ -66,6 +66,34 @@ extends Resource
 ## ⚠️ Elle est lue EN DIRECT par FicheEntite.get_immunites() : il n'y a donc rien à appliquer à la
 ## création, et une retouche de ce fichier profite AUSSI aux personnages déjà créés.
 @export var statuts_immunises: PackedStringArray = []
+## ⭐⭐⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE CERTAINS TYPES, DU CÔTÉ DE LA RACE (25 déc. 2026 — demande de l'auteur : « on
+## avait aussi ce champ type dans la définition de classe (de paire avec "bonus sauvegarde contre"), mais pas dans la
+## définition de race »). Un elfe « +2 contre les charmes », un nain « +2 contre le poison » : c'est un trait d'ESPÈCE,
+## écrit ici et nulle part ailleurs.
+##
+## ⭐ C'EST LE MÊME BONUS QUE CELUI DE LA CLASSE ET DES OBJETS, ET IL S'ADDITIONNE À EUX : la fiche les compte ensemble
+## au moment du jet (`FicheEntite.get_bonus_de_sauvegarde_contre`), avec la même comparaison de types. Un elfe guerrier
+## dont la classe protège aussi des charmes reçoit donc les DEUX — comme un anneau s'ajoute à une classe.
+##
+## ⚠️ « 0 » VEUT DIRE « LA RACE NE DIT RIEN », comme partout dans ce projet : une race qui n'écrit pas ce champ ne
+## change rien du tout, et aucune des races d'aujourd'hui ne le déclare.
+@export var bonus_sauvegarde_contre: int = 0
+## LES TYPES que `bonus_sauvegarde_contre` (juste au-dessus) vise — les mêmes mots que les effets, la classe et les
+## objets : identifiants d'ÉTATS du catalogue (« sleep », « poison »), types de dégâts (« feu », « froid ») et mots
+## libres (« spell », « psychique »…). ⚠️ Lus en MINUSCULES, sans espaces autour, et une LISTE VIDE vaut « contre tout »
+## (voir `ReglesD20.les_types_se_recoupent`).
+##
+## ⭐⭐⭐⭐⭐ LE MENU EST CELUI DES EFFETS, RECOPIÉ EN ENTIER, LES DEUX MOITIÉS À LA SUITE (25 déc. 2026) : les 29 mots du
+## moteur (`GameConstants.TYPES_D_EFFET`), puis les identifiants d'ÉTATS du catalogue — l'union faisant 62 aujourd'hui.
+## ⚠️⚠️ UNE RECOPIE, ET NON UN MENU CALCULÉ : l'inspecteur de Godot ne lit que l'annotation (voir la longue explication
+## de `FicheCapacite.types`), et `Tests/test_types_d_effet.gd` réclame l'identifiant manquant dans les cinq menus.
+@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
+	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
+	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
+	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
+	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
+	"state_script_1", "state_script_2", "stun", "weaken") var types_sauvegarde: Array[String] = []
 ## Identifiants des capacités raciales (« Resources/Powers/<système>/<id>.tres »), résolus à la
 ## création par FicheEntite.appliquer_race() : c'est par elles qu'une espèce porte un don, une
 ## résistance ou une immunité — un elfe qui ne dort pas, un nain qui résiste au poison.

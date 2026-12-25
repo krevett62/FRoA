@@ -8,8 +8,10 @@ extends VBoxContainer
 ## `get_property_list()` — les groupes, les types, les plages, les listes de choix et les références.
 ##
 ## ⚠️⚠️ CE QUI REND CECI UTILE MÊME EN AJOUTANT DES CHAMPS : il n'y a ICI aucune liste de champs, aucun nom de propriété
-## (sauf celles qu'on écarte, plus bas). L'essai de l'auteur peut ajouter dix champs à `FicheEntite` demain : ils
-## apparaîtront dans l'écran sans qu'une ligne de ce fichier change. C'est exactement l'inverse d'un écran par famille.
+## — SAUF DEUX CHOSES, ET LES DEUX SONT DITES PLUS BAS : celles qu'on ÉCARTE (`PROPRIETES_ECARTEES`, les propriétés de
+## `Resource` lui-même) et les LEXIQUES que le CATALOGUE complète (`LEXIQUES_DU_CATALOGUE`, les champs dont la moitié du
+## vocabulaire vit en DONNÉES). L'essai de l'auteur peut ajouter dix champs à `FicheEntite` demain : ils apparaîtront
+## dans l'écran sans qu'une ligne de ce fichier change. C'est exactement l'inverse d'un écran par famille.
 ##
 ## ⚠️ ET SI UN TYPE EST TROP RICHE POUR UN CHAMP, ON LE DIT AU LIEU DE LE CASSER : un `Dictionary` (les cartes de donjon,
 ## les tables de butin) s'affiche en lecture seule avec son nombre d'entrées, et un tableau de dictionnaires aussi. On ne
@@ -36,6 +38,21 @@ const PROPRIETES_ECARTEES: Array[String] = [
 	"resource_local_to_scene",
 	"resource_scene_unique_id",
 ]
+
+## ⭐⭐⭐⭐⭐ LES MENUS QUI RÉUNISSENT DEUX MOITIÉS (25 déc. 2026) : leur vocabulaire vient à la fois du CODE (les types de
+## dégâts de `GameConstants.TYPES_D_EFFET`, recopiés dans l'annotation de la fiche) et des DONNÉES (les identifiants
+## d'états de `Resources/Statuts`).
+##
+## ⚠️⚠️ LES MOTS NE SONT PAS RECOPIÉS ICI, ET LES CHAMPS NON PLUS : ils sont écrits dans l'ANNOTATION de la fiche
+## (`FicheCapacite.types`, `EffetCapacite.types`, `DefinitionClasse.types_sauvegarde`, `DefinitionRace.types_sauvegarde`,
+## `FicheItem.types_sauvegarde`), la SEULE chose que l'inspecteur de Godot sache lire — une fiche ne peut pas calculer son
+## menu, le moteur ne construisant pas d'instance d'un script sans `@tool` (voir la doc de ces champs). Cet écran lit le
+## même `hint_string`, donc les deux surfaces montrent la même liste, et c'est `_separer_les_deux_moities` qui reconnaît
+## un menu à deux moitiés SUR CE QU'IL PROPOSE — aucune liste de noms de champs n'est tenue ici.
+
+## LE TITRE QUI SÉPARE LES DEUX MOITIÉS DU MENU : soixante cases d'affilée ne se lisent pas, et l'auteur doit voir d'un
+## coup d'œil où finissent les mots du moteur et où commencent ceux du catalogue.
+const TITRE_DES_MOTS_DU_CATALOGUE: String = "— identifiants d'états du catalogue —"
 
 ## La largeur de la colonne des noms de champ : étroite à dessein, la valeur doit avoir la place.
 const LARGEUR_DU_NOM: int = 260
@@ -574,7 +591,11 @@ func _liste_de_choix(nom: String, propriete: Dictionary, valeur: Variant) -> Opt
 
 
 ## Les choix d'une énumération, dans l'ordre, avec leur libellé et la valeur qu'ils rangent.
-func _choix(indices: String) -> Array[Dictionary]:
+##
+## ⚠️ `en_texte` DÉCIDE DE CE QUI SE RANGE, et c'est toute la différence entre les deux familles de listes : un
+## énuméré d'ENTIERS range le RANG de chaque mot (sa valeur), tandis qu'une liste de MOTS (`Array[String]` avec un
+## `@export_enum`) range le mot lui-même — c'est elle que le jeu relit (`DefinitionClasse.armes_maitrisees`).
+func _choix(indices: String, en_texte: bool = false) -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
 	var parties := indices.split(",", false)
 	for i in range(parties.size()):
@@ -587,7 +608,8 @@ func _choix(indices: String) -> Array[Dictionary]:
 			if valeur_txt.is_valid_int():
 				liste.append({"libelle": partie.substr(0, rang), "valeur": valeur_txt.to_int()})
 				continue
-		liste.append({"libelle": partie, "valeur": i})
+		var rangee: Variant = partie if en_texte else i
+		liste.append({"libelle": partie, "valeur": rangee})
 	return liste
 
 
@@ -694,7 +716,20 @@ func _tableau(nom: String, valeur: Variant, indices: String) -> Control:
 	# type de la PREMIÈRE branche (`Array[Dictionary]`) et la seconde (`[]`, une `Array` nue) le fait échouer à
 	# l'exécution — la fabrication du formulaire s'arrêtait là, et tous les champs suivants manquaient à l'appel.
 	var choix: Array[Dictionary] = []
-	if sous_type == TYPE_INT and not _noms_du_sous_type(indices).is_empty():
+	# ⭐⭐⭐⭐ UNE ÉNUMÉRATION SE PROPOSE AUSSI SUR UNE CHAÎNE (25 déc. 2026). `@export_enum` posé sur un `Array[String]`
+	# annonce ses mots dans le `hint_string` du tableau — « 4/2:épée,hache,masse,… » —, et la valeur à ranger est alors LE
+	# MOT, pas son rang. C'est le cas de `DefinitionClasse.armes_maitrisees` (les familles d'armes qu'une classe sait
+	# manier), que l'auteur cochait jusqu'ici dans un champ de texte libre alors qu'un menu peut les proposer.
+	# ⚠️⚠️ LE RISQUE DE SE TROMPER DE VALEUR EST RÉEL : `_choix` rend le RANG pour les énumérés d'entiers, et le ranger
+	# dans une liste de chaînes ne planterait pas — la classe ne maîtriserait simplement plus jamais rien. D'où le second
+	# paramètre, et l'essai qui coche pour de vrai.
+	if sous_type == TYPE_STRING and not _noms_du_sous_type(indices).is_empty():
+		choix = _choix(_noms_du_sous_type(indices), true)
+		# ⭐⭐⭐⭐⭐ LES DEUX MOITIÉS DU MENU (25 déc. 2026) : les mots sont DÉJÀ tous là — c'est la FICHE qui complète son
+		# `hint_string` avec les états du catalogue, et l'inspecteur de Godot lit le même. Il ne reste donc à l'écran
+		# qu'à SÉPARER ce qui vient du code de ce qui vient des données.
+		_separer_les_deux_moities(choix)
+	elif sous_type == TYPE_INT and not _noms_du_sous_type(indices).is_empty():
 		choix = _choix(_noms_du_sous_type(indices))
 	if sous_type == TYPE_OBJECT:
 		_remplir_les_references(boite, tableau, nom)
@@ -732,15 +767,86 @@ func _remplir_les_references(boite: VBoxContainer, tableau: Array, nom: String) 
 	boite.add_child(ajouter)
 
 
+## ⭐⭐⭐⭐⭐ LE TITRE QUI SÉPARE LES DEUX MOITIÉS D'UN MENU (25 déc. 2026). Soixante cases d'affilée ne se lisent pas : le
+## titre se pose donc devant le premier mot qui NE VIENT PAS DU CODE — c'est-à-dire juste après `GameConstants.
+## TYPES_D_EFFET`, dont le compte est connu.
+##
+## ⚠️⚠️ CE QUI REND CECI POSSIBLE EST L'ORDRE DE `Statuts.get_vocabulaire_des_types_d_effet` : les mots du moteur
+## d'abord (dans l'ordre de la constante), puis ceux du catalogue. `Tests/test_types_d_effet.gd` le vérifie — sans quoi
+## le titre se poserait au mauvais endroit, au milieu des types de dégâts.
+##
+## ⭐⭐⭐⭐⭐ ET LE CHAMP SE RECONNAÎT TOUT SEUL, SUR CE QU'IL PROPOSE (25 déc. 2026 — remarque de l'auteur, devant le
+## nombre de recopies à tenir : « ça ferait deux listes de plus à maintenir et éprouver dans le test »). Un menu a deux
+## moitiés QUAND IL COMMENCE PAR LES MOTS DU MOTEUR, dans l'ordre de `GameConstants.TYPES_D_EFFET` : c'est le cas des
+## CINQ champs qui parlent cette langue (les `types` d'une capacité et d'un effet, les `types_sauvegarde` d'une classe,
+## d'une race et d'un objet), et d'aucun autre — les familles d'armes, elles, commencent par « épée ».
+##
+## ⚠️⚠️ ON NE TIENT DONC AUCUNE LISTE DE NOMS DE CHAMPS : un champ de plus qui parlera cette langue aura son titre tout
+## seul, et RENOMMER un champ ne le fera pas disparaître de l'écran.
+##
+## ⭐ Et un mot HORS MENU, ajouté après par `_remplir_les_choix` (une fiche qui cite un état disparu), n'est pas marqué :
+## le titre ne bouge pas de place.
+func _separer_les_deux_moities(choix: Array[Dictionary]) -> void:
+	# ⚠️ LE COMPTE SE LIT SUR LA CONSTANTE, jamais écrit en clair : c'est elle qui décide où finit le code.
+	var du_code := GameConstants.TYPES_D_EFFET.size()
+	if choix.size() <= du_code:
+		return
+	for i in range(du_code):
+		if not _memes(choix[i]["valeur"], GameConstants.TYPES_D_EFFET[i]):
+			return
+	choix[du_code]["bloc"] = TITRE_DES_MOTS_DU_CATALOGUE
+
+
 func _remplir_les_choix(boite: VBoxContainer, tableau: Array, nom: String, choix: Array[Dictionary]) -> void:
+	# ⚠️ LES CHOIX PEUVENT VENIR DE DEUX MOITIÉS (le moteur, puis le catalogue) : un dictionnaire qui porte un `bloc`
+	# annonce le titre à poser AVANT ses cases, et le titre n'apparaît qu'une fois, au premier d'entre eux.
+	var bloc_courant := ""
 	for i in range(choix.size()):
-		var case := CheckBox.new()
-		case.text = str(choix[i]["libelle"])
-		case.button_pressed = tableau.has(choix[i]["valeur"])
-		case.toggled.connect(
-			func(actif: bool) -> void: cocher_dans(nom, choix[i]["valeur"], actif)
-		)
-		boite.add_child(case)
+		var bloc := str(choix[i].get("bloc", ""))
+		if bloc != bloc_courant:
+			bloc_courant = bloc
+			if not bloc.is_empty():
+				boite.add_child(_titre_du_bloc(bloc))
+		_ajouter_une_case(boite, nom, str(choix[i]["libelle"]), choix[i]["valeur"], tableau.has(choix[i]["valeur"]))
+	# ⚠️⚠️ ET TOUT CE QUE LA LISTE NE CONNAÎT PAS SE MONTRE AUSSI, COCHÉ (25 déc. 2026). C'est la règle déjà écrite pour
+	# les choix d'une valeur simple (« si la valeur actuelle n'est pas dans la liste, on l'AJOUTE au menu plutôt que de la
+	# remplacer »), et ici elle est vitale : AUCUNE liste n'est fermée. Depuis que le catalogue complète le menu des
+	# `types`, ce qui reste dehors est un mot qu'une fiche PORTE ENCORE alors qu'il a quitté le catalogue (un état
+	# renommé ou retiré, une valeur d'une autre version) — et c'est justement celui que l'auteur doit voir : sans cette
+	# ligne, ouvrir la fiche CACHERAIT ce mot, l'auteur croirait l'avoir perdu, et un formulaire qui ne montre pas ce
+	# qu'il enregistre est pire qu'un champ libre.
+	for valeur in tableau:
+		var connue := false
+		for i in range(choix.size()):
+			if _memes(choix[i]["valeur"], valeur):
+				connue = true
+				break
+		if not connue:
+			_ajouter_une_case(boite, nom, str(valeur), valeur, true)
+
+
+## UNE CASE À COCHER, avec ce qu'elle écrit : c'est le seul geste de ces listes, et il est ici pour les deux familles
+## de cases (celles du menu, et celles des mots hors menu).
+func _ajouter_une_case(boite: VBoxContainer, nom: String, libelle: String, valeur: Variant, cochee: bool) -> void:
+	var case := CheckBox.new()
+	case.text = libelle
+	case.button_pressed = cochee
+	case.toggled.connect(
+		func(actif: bool) -> void: cocher_dans(nom, valeur, actif)
+	)
+	boite.add_child(case)
+
+
+## LE TITRE D'UNE MOITIÉ DU MENU (les mots qui viennent des DONNÉES). ⚠️ Il est grisé pour se lire comme une SÉPARATION et
+## non comme un mot à cocher, et son infobulle dit d'où il vient : sans cela, l'auteur verrait deux fois « poison » dans
+## un menu déroulant de soixante cases sans comprendre pourquoi.
+func _titre_du_bloc(texte: String) -> Label:
+	var titre := Label.new()
+	titre.text = texte
+	titre.modulate = Color(1, 1, 1, 0.65)
+	titre.tooltip_text = "Ces mots viennent des DONNÉES du catalogue (Resources/Statuts) : ils s'écrivent dans le même "
+	titre.tooltip_text += "champ, et un état nouveau apparaît ici tout seul."
+	return titre
 
 
 func _remplir_les_valeurs(boite: VBoxContainer, tableau: Array, nom: String, sous_type: int) -> void:

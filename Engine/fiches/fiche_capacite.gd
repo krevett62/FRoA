@@ -306,9 +306,40 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ UN EFFET QUI A SA PROPRE LISTE L'EMPORTE ENTIÈREMENT (voir `EffetCapacite.types`) : on ne FUSIONNE pas les
 ## deux, sinon un effet ne pourrait plus jamais RETIRER un mot donné par sa capacité.
 ##
-## Voir `EffetCapacite.types` pour le vocabulaire (états du catalogue, mots des types de dégâts, mots libres), et
-## `ReglesCombat.types_de_l_effet` pour ce que le moteur en déduit tout seul.
-@export var types: Array[String] = []
+## ⭐⭐⭐⭐⭐ CE QUE LE MOTEUR EN DÉDUIT : `ReglesCombat.types_de_l_effet` — c'est ainsi qu'un « +2 contre le feu » ou
+## une immunité trouve sa cible.
+##
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 25 DÉC. 2026, LE MENU EST ÉCRIT ICI EN ENTIER, LES DEUX MOITIÉS À LA SUITE (demandes de
+## l'auteur : « tu pourrais passer la liste des types pour les jets de sauvegardes/effets en liste "fixée" pour éviter
+## les erreurs de frappe ? », puis « on ne peut pas faire ça comme les types d'armes? Certes c'est plus chiant […]
+## mais en l'état actuel, l'édition dans l'inspecteur est impossible pour certains types du coup (pas de statuts).
+## Actuellement l'éditeur est encore un prototype et les éditions de ressources passent par l'inspecteur… ») :
+##   • les mots du CODE — `GameConstants.TYPES_D_EFFET`, les types de dégâts et les deux mots de catégorie que le
+##     moteur pose lui-même — recopiés ci-dessous comme toutes les recopies du projet ;
+##   • les identifiants d'ÉTATS du catalogue (`Resources/Statuts`), recopiés DANS L'ORDRE de `Statuts.get_ids()`.
+##
+## ⚠️⚠️ POURQUOI CE N'EST PAS CALCULÉ, ALORS QUE LA TECHNIQUE EXISTE (`_validate_property`) : elle ne sert À RIEN à
+## l'inspecteur de Godot, qui ne construit pas d'instance d'un script sans `@tool` — c'est écrit dans la doc du moteur
+## (« The editor is not able to construct instances from GDScript files without @tool »). Or ces fichiers sont du code
+## de JEU, et les rendre `@tool` entraînerait toute la chaîne (`Statuts`, `Statut`…). L'inspecteur ne lit donc QUE
+## l'annotation ci-dessous : elle doit porter tout le vocabulaire.
+##
+## ⚠️ CE QUE LA RECOPIE COÛTE, ET L'AUTEUR L'A ACCEPTÉ : un ÉTAT NOUVEAU n'apparaît pas ici tout seul — il faut écrire
+## son identifiant ICI **ET** dans `EffetCapacite.types` (deux endroits, ce sont deux `Resource` indépendantes), et
+## c'est `Tests/test_types_d_effet.gd` qui le réclame. ⭐ Le JEU ne s'en porte pas plus mal : ce menu n'est qu'une aide
+## à la saisie.
+##
+## ⚠️ C'est une aide à la saisie, PAS UN VERROU : un mot absent du menu reste permis et se range tel quel — c'est le
+## cas d'un état renommé ou retiré du catalogue, dont une fiche garde la trace.
+@export_enum("tranchant", "perforant", "contondant", "feu", "froid", "acide", "electricite", "force", "magique",
+	"sacre", "necrotique", "soin", "poison", "physique", "energie", "eau", "terre", "air", "gravite", "lumiere",
+	"psychique", "bio", "mechanique", "mort_vivant", "destruction", "arme", "sonique", "spell", "objet",
+	"blessing", "blur", "concealed", "defense", "flameskin", "haste", "hidden", "plot", "rage", "regeneration",
+	"reinforced", "shield", "stoneskin", "ashes", "blind", "charmed", "confused", "curse", "dead", "disease",
+	"disease_con", "fear", "level_drained", "ongoing", "paralysis", "petrified", "sealed", "sleep", "slow",
+	"state_script_1", "state_script_2", "stun", "weaken") var types: Array[String] = []
+
+
 ## ⭐⭐⭐ CETTE CAPACITÉ SE BAT-ELLE COMME UNE ARME ? — **MODE STRATÉGIQUE UNIQUEMENT** (21 déc. 2026).
 ##
 ## Le mode stratégique juge un POUVOIR sur la Magie et la Résistance (voir
@@ -341,6 +372,28 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ C'est le pendant de `no_attack`, et les deux ne se contredisent pas : celui-là dit « aucun jet
 ## d'attaque », celui-ci dit « et quand il y en a un, il est magique ».
 @export var is_spell_attack: bool = false
+## ⭐⭐⭐⭐ CETTE CAPACITÉ FRAPPE-T-ELLE AVEC L'ARME EN MAIN ? (demande de l'auteur, 25 déc. 2026 : « tout ce qui
+## utilise l'arme (les capacités incluse on devrait peut être ajouter un bool la dessus "utilise l'arme"). On a déjà
+## sur les effets "dégâts de l'arme", mais la capacité en elle même je pense que rien n'indique si c'est une capacité
+## utilisant l'arme en main »).
+##
+## LA QUESTION, ET RIEN D'AUTRE : le coup part-il de l'ARME équipée ? Une botte secrète, un « coup brutal » qui prend
+## l'arme et y ajoute ses propres dégâts, un assaut monté — oui. Une boule de feu, un souffle, un soin — non.
+##
+## ⚠️⚠️ C'EST CE DRAPEAU QUI DIRA AUX RÈGLES DE MAÎTRISE SI L'ARME COMPTE POUR CETTE CAPACITÉ : en 5e le terme
+## d'édition ne s'ajoute qu'aux armes connues, en 4e l'arme donne son bonus de maîtrise à qui la connaît, en 3e une
+## arme inconnue se manie à −4 (voir `FicheItem.d20_categories` pour les familles, et `FicheEntite.get_bonus_attaque_arme`
+## pour le seul endroit où ces règles se brancheront). Un sort qui ne frappe pas avec l'épée ne doit RIEN payer de tout
+## cela — c'est toute la raison de ce champ.
+##
+## ⚠️ À NE PAS CONFONDRE AVEC `Effect.WEAPON_DAMAGE`, qui dit « tant de pour cent des dégâts d'ARME » : celui-là est
+## un EFFET, celui-ci est la CAPACITÉ. Une capacité peut porter l'un, l'autre, ou les deux : elle peut manger l'arme
+## sans être un coup d'arme (un sort qui prend les dégâts de l'épée pour les jeter en zone) et être un coup d'arme sans
+## en tirer les dégâts (une botte qui ne fait que renverser).
+##
+## ⚠️ FAUX PARTOUT AUJOURD'HUI, ET RIEN NE LE LIT ENCORE : le champ est posé pour que l'auteur le règle dès maintenant
+## sur ses capacités, et les trois règles ci-dessus l'allumeront le jour où elles arriveront.
+@export var utilise_l_arme: bool = false
 ## ⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CETTE CAPACITÉ — l'Intelligence d'un mage, la Sagesse d'un
 ## prêtre, le Charisme d'un ensorceleur. Elle porte DEUX choses, et c'est la même question :
 ##   • le JET D'ATTAQUE du sort — son modificateur s'ajoute à la base de la classe, exactement comme
