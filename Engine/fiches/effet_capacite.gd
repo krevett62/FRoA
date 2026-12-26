@@ -74,6 +74,19 @@ extends Resource
 ## QUEL état l'effet pose — une faute de frappe ne casse rien, elle fait qu'aucun état n'est posé, en silence. Le champ
 ## le demande donc à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
+## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE — le PLURIEL du champ du dessus, et l'exact pendant de `statuts_leves`
+## (26 déc. 2026 — demande de l'auteur : « du coup passes aussi le statut inflige en packedstringarray ;) si on veut
+## que ce soit symétrique dans les deux sens non ? »).
+##
+## ⚠️⚠️ LE CHAMP SINGULIER RESTE, ET CE N'EST PAS UN DOUBLON MORT : Godot JETTE EN SILENCE une valeur d'un autre type
+## — un `.tres` qui porte `« poison »` dans un champ devenu `PackedStringArray` se charge SANS ERREUR et rend une liste
+## VIDE (mesuré le 26 déc. 2026 : l'état est perdu et rien ne le dit). Convertir le champ aurait donc effacé l'état de
+## tout ce qui existe déjà — les pouvoirs importés, les fiches de Wizardry, les monstres — sans que personne ne le
+## voie. C'est la convention du projet pour une forme ancienne : **LA LISTE GAGNE, LE SINGULIER RESTE LU**.
+##
+## ⭐⭐⭐⭐⭐ ET LA PORTE UNIQUE EST `les_etats_infliges`, juste plus bas : aucun appelant n'a à connaître les deux
+## champs. Le MENU est celui de `statut_inflige` — les identifiants des états ÉCRITS du catalogue.
+@export var statuts_infliges: PackedStringArray = PackedStringArray()
 ## ⭐⭐⭐⭐⭐ L'ÉTAT QUE CET EFFET **LÈVE** — l'opposé du champ du dessus, et le pendant exact de ce que la fiche d100
 ## porte depuis toujours (`FicheCapacite.statut_leve` / `statuts_soignes`). Les mots de l'auteur, 26 déc. 2026 :
 ## « dans les capaciteD100, on a statut inflige et statut leve son opposé ; dans les effets du d20 on a statut inflige
@@ -242,6 +255,20 @@ extends Resource
 ## ⚠️ À ne pas confondre avec `categories_dispel` : celle-ci dit ce qu'une LEVÉE sait prendre, celle-là
 ## dit ce qu'un ÉTAT accepte qu'on lui fasse.
 @export var dispellable: bool = true
+
+## ⭐⭐⭐⭐⭐ LE TYPE DE LA PROTECTION ANTI-MAGIE (26 déc. 2026) — le premier des trois paramètres de l'effet
+## `PROTECTION_MAGIQUE` (voir `GameConstants.ProtectionMagique` : protéger, renvoyer, absorber).
+##
+## ⚠️ AUCUNE (le défaut) = l'effet n'est pas une protection : il ne fera rien de plus qu'une immunité ordinaire.
+## Il n'y a donc rien à écrire de spécial pour l'ignorer — c'est une donnée qu'on n'écrit QUE volontairement.
+@export var protection_magique: GameConstants.ProtectionMagique = GameConstants.ProtectionMagique.AUCUNE
+## ⭐⭐⭐⭐⭐ LE NIVEAU MAXIMUM DES SORTS QUE CETTE PROTECTION ARRÊTE (le troisième paramètre de la demande). Au-delà,
+## les sorts TRAVERSENT sans que la protection leur coûte quoi que ce soit.
+##
+## ⚠️ 0 = LES TOURS DE MAGIE SEULS, et c'est le défaut : une protection qui n'annonce aucun niveau ne protège que
+## du plus petit, jamais de tout. C'est la même convention que l'immunité aux sorts d'un niveau (`formule`, où 0
+## existe vraiment — voir `GameConstants.Effect.IMMUNITE_SORT_NIVEAU`).
+@export var niveau_max_du_sort: int = 0
 
 @export_group("Jet de sauvegarde (Style D&D)")
 ## Le jet de sauvegarde qui peut éviter cet effet (`AUCUNE` = aucun jet, l'effet s'applique) — voir `si_reussite`, juste en dessous.
@@ -654,6 +681,30 @@ func duree_effective(niveau_lanceur: int = 0, base: int = 0) -> int:
 	return maxi(0, base + paliers * duree_scaling_strength)
 
 
+## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE — LA SEULE PORTE, et c'est elle qui fait GAGNER LA LISTE sur l'ancien champ
+## singulier : `statuts_infliges` quand il est rempli, `statut_inflige` sinon (la forme d'avant, encore lue).
+##
+## ⚠️ Elle rend des identifiants NETTOYÉS et SANS DOUBLON, et écarte les vides : une case cochée par erreur, un espace
+## autour, ne font pas poser deux fois le même état. Un effet qui n'annonce rien rend une liste vide — ce que les
+## appelants lisent comme « je ne pose aucun état ».
+##
+## ⭐⭐⭐ ELLE EXISTE POUR QU'AUCUN APPELANT N'AIT À CONNAÎTRE LES DEUX CHAMPS : `ApplicationEffets` la lit pour POSER
+## les états (un par état, chacun avec ses chances, sa sauvegarde et sa source) et pour savoir quels états un coup
+## porte déjà (`etats_portes_par_les_effets`, qui fait taire l'ancien champ d'une capacité).
+func les_etats_infliges() -> PackedStringArray:
+	var poses := PackedStringArray()
+	if statuts_infliges.is_empty():
+		var seul := statut_inflige.strip_edges()
+		if not seul.is_empty():
+			poses.append(seul)
+		return poses
+	for identifiant in statuts_infliges:
+		var propre := identifiant.strip_edges()
+		if not propre.is_empty() and not poses.has(propre):
+			poses.append(propre)
+	return poses
+
+
 ## ==============================================================================
 ## LES MENUS DE CETTE FICHE, CALCULÉS DEPUIS LE CATALOGUE (voir `MenusDeLInspecteur`)
 ## ==============================================================================
@@ -689,6 +740,16 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"statut_inflige":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ ET SON PLURIEL PARLE LE MÊME VOCABULAIRE (26 déc. 2026) : les états que cet effet POSE, par leur
+		# identifiant. Le champ singulier du dessus reste lu en secours, et c'est `les_etats_infliges` qui les réunit.
+		"statuts_infliges":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ ET LA PROTECTION ANTI-MAGIE PARLE SON PROPRE VOCABULAIRE (26 déc. 2026) : les trois mots de
+		# `GameConstants.ProtectionMagique`, dans l'ordre de l'énumération — protéger, renvoyer, absorber. La
+		# première entrée est « aucune » : un effet qui n'est pas une protection reste ce qu'il était.
+		"protection_magique":
+			MenusDeLInspecteur.completer_le_menu(
+					propriete, GameConstants.LES_PROTECTIONS_MAGIQUES, false)
 		# ⭐⭐⭐⭐⭐ ET L'OPPOSÉ PARLE LE MÊME VOCABULAIRE (26 déc. 2026) : les états que cet effet LÈVE, par leur
 		# identifiant — les mêmes cases à cocher que `statut_inflige`, puisqu'il s'agit des mêmes états.
 		"statuts_leves":

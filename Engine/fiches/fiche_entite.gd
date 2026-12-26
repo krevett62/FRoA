@@ -6446,15 +6446,22 @@ func _les_effets_qui_me_protegent() -> Array[EffetCapacite]:
 	return liste
 
 
-## Vrai si ce type d'effet est une IMMUNITÉ — les quatre, et rien d'autre. Un seul endroit, pour que le jour
-## où il s'en ajoute une, tout ce qui les lit (`_modificateurs`, `ApplicationEffets`, ici) la voie.
+## Vrai si ce type d'effet est une PROTECTION — celles-ci, et rien d'autre. Un seul endroit, pour que le jour
+## où il s'en ajoute une, tout ce qui les lit (`_modificateurs`, `ApplicationEffets`, ici) la voie sans qu'on ait
+## à retoucher quoi que ce soit.
+##
+## ⚠️ ELLE SERT AUSSI DE FILTRE : être de cette famille, c'est ne compter dans AUCUN total (voir `_modificateurs`,
+## qui les écarte) — une protection n'est pas un bonus, et c'est la raison pour laquelle la protection anti-magie
+## du 26 déc. 2026 rejoint cette liste plutôt que d'avoir la sienne.
+##
 ## ⚠️ Le paramètre ne s'appelle PAS `type_effet` : la fiche a déjà un champ de ce nom (le type de dégâts de son
 ## attaque naturelle), et le masquer ferait perdre au lecteur ce qu'il a sous les yeux.
 static func _est_une_immunite(type_d_effet: int) -> bool:
 	return type_d_effet == GameConstants.Effect.IMMUNITE_TYPE_DEGATS \
 		or type_d_effet == GameConstants.Effect.IMMUNITE_STATUTS \
 		or type_d_effet == GameConstants.Effect.IMMUNITE_CAPACITE \
-		or type_d_effet == GameConstants.Effect.IMMUNITE_SORT_NIVEAU
+		or type_d_effet == GameConstants.Effect.IMMUNITE_SORT_NIVEAU \
+		or type_d_effet == GameConstants.Effect.PROTECTION_MAGIQUE
 
 
 ## Vrai si une immunité portée par cette fiche protège de ce TYPE DE DÉGÂTS. C'est ce que lit
@@ -6482,7 +6489,57 @@ func ecarte_la_capacite(capacite: FicheCapacite, niveau_depense: int = -1) -> bo
 		elif effet.type == GameConstants.Effect.IMMUNITE_SORT_NIVEAU and niveau_depense >= 0:
 			if _niveau_vise(effet.formule) == niveau_depense:
 				return true
+	# ⚠️⚠️ ET ELLE NE DIT RIEN DE LA PROTECTION ANTI-MAGIE, VOLONTAIREMENT (26 déc. 2026). C'est une QUESTION
+	# GRATUITE, posée pour savoir si un effort servirait à quelque chose — et l'IA la pose à chaque cible. Or une
+	# protection, elle, SE DÉPENSE : la faire répondre ici l'aurait vidée pour rien, et l'appelant n'aurait plus
+	# jamais su qu'il devait la consommer (mesuré : le journal disait « insensible » et la valeur ne bougeait pas).
+	# ⭐ Les deux questions vivent donc séparément, et c'est le seul moyen d'avoir les deux :
+	#   • ici — « ce sort me fait-il quelque chose ? » (les immunités), sans conséquence ;
+	#   • `protection_magique_contre`, juste en dessous — « j'arrête ce sort, et voilà ce que ça me coûte ».
 	return false
+
+
+## ⭐⭐⭐⭐⭐ CE QUE LA PROTECTION ANTI-MAGIE FAIT DE CE SORT — PROTEGE, RENVOIE, ABSORBE —, OU `AUCUNE` quand rien
+## ne s'y oppose. C'est le pendant CONSOMMANT de `ecarte_la_capacite`, et c'est `ApplicationEffets` qui l'appelle,
+## une fois, au moment où le sort tombe (26 déc. 2026).
+##
+## ⚠️⚠️ APPELER CETTE FONCTION, C'EST DÉPENSER LA PROTECTION : elle retire du sort son niveau de la valeur qui lui
+## reste, et la DISSIPE quand il n'en reste plus. L'appelant ne doit donc pas la poser « pour voir » — pour cela,
+## il y a `ecarte_la_capacite`, qui répond sans rien coûter.
+##
+## ⭐⭐⭐ OÙ VIT CETTE VALEUR, ET POURQUOI C'EST LÀ : sur l'ENTRÉE DE L'ÉTAT (`etat["valeur"]`) et nulle part
+## ailleurs. C'est ce qui la rend INDIVIDUELLE — l'effet, lui, est une donnée PARTAGÉE par tout le jeu : deux
+## personnages qui portent la même protection doivent pouvoir en avoir usé différemment. C'est aussi ce qui la fait
+## voyager avec la sauvegarde, qui emporte déjà la valeur de chaque état (voir `synchroniser_etats`).
+##
+## ⚠️ ELLE NE COÛTE RIEN À UN SORT D'UN NIVEAU AU-DESSUS DE SON MAXIMUM : celui-là PASSE, sans entamer quoi que ce
+## soit — c'est le « les autres traversent sans problème » de la demande.
+##
+## `niveau_depense` : l'emplacement réellement payé, comme partout ailleurs (voir `niveau_d_emplacement_depense`,
+## et la même convention dans `ecarte_la_capacite`). Une valeur négative — un pouvoir, une arme, un piège : rien
+## n'est dépensé — ne rencontre jamais de protection, exactement comme pour l'immunité aux sorts d'un niveau.
+func protection_magique_contre(niveau_depense: int) -> GameConstants.ProtectionMagique:
+	if niveau_depense < 0:
+		return GameConstants.ProtectionMagique.AUCUNE
+	# On parcourt DU DERNIER AU PREMIER : une entrée peut disparaître (la protection se dissipe), et c'est le seul
+	# sens de parcours qui reste juste quand on retire en marchant.
+	for i in range(etats_actifs.size() - 1, -1, -1):
+		var etat: Dictionary = etats_actifs[i]
+		var effet: EffetCapacite = etat.get("effet")
+		if effet == null or effet.type != GameConstants.Effect.PROTECTION_MAGIQUE:
+			continue
+		if niveau_depense > maxi(0, effet.niveau_max_du_sort):
+			continue
+		# ⭐ LA VALEUR DIMINUE DU NIVEAU DU SORT. ⚠️ Une protection à 0 (le défaut) ne protège de RIEN : elle
+		# s'épuise au premier sort, et c'est ce qui distingue une protection d'une immunité — une donnée qui
+		# oublie sa valeur ne devient pas invincible par accident.
+		var restant: int = int(etat.get("valeur", 0)) - niveau_depense
+		etat["valeur"] = restant
+		var quoi: GameConstants.ProtectionMagique = effet.protection_magique
+		if restant <= 0:
+			etats_actifs.remove_at(i)
+		return quoi
+	return GameConstants.ProtectionMagique.AUCUNE
 
 
 ## Deux capacités sont-elles LA MÊME ? Par identité d'abord — le cas d'une donnée partagée —, et à défaut par

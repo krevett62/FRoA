@@ -60,7 +60,15 @@ const PREFIXE_D_UN_TABLEAU_D_ENTIERS: String = "2/2:"
 static func completer_le_menu(propriete: Dictionary, mots: Array, ouverte: bool = true) -> void:
 	if mots.is_empty():
 		return
-	var en_entiers := type_annonce(_cles_du_hint_string(str(propriete.get("hint_string", "")))) == TYPE_INT
+	# ⚠️⚠️ UNE PROPRIÉTÉ DÉJÀ ENTIÈRE NUMÉROTE SES MOTS ELLE-MÊME (mesuré le 26 déc. 2026) : comme le ferait une
+	# annotation `@export_enum` posée sur un entier — « Feu:3 », jamais « Feu ». On ne lit donc PAS son `hint_string`
+	# pour le savoir : sur un export de type énuméré, Godot y écrit les NOMS de ses membres (« AUCUNE,PROTEGE,… »), que
+	# `type_annonce` n'a rien à y trouver. ⭐ C'est ce qui a fait tomber 42 suites le 26 déc. 2026, sur le premier champ
+	# énuméré du projet à demander un menu (`EffetCapacite.protection_magique`) : la lecture du `hint_string` levait une
+	# erreur de moteur, et une erreur de processus suffit à faire échouer le test qui la traverse.
+	var en_entiers := true
+	if int(propriete.get("type", TYPE_NIL)) != TYPE_INT:
+		en_entiers = type_annonce(_cles_du_hint_string(str(propriete.get("hint_string", "")))) == TYPE_INT
 	var liste := ",".join(_mots_du_menu(mots, en_entiers))
 	match int(propriete.get("type", TYPE_NIL)):
 		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY:
@@ -155,7 +163,11 @@ static func type_annonce(indices: String) -> int:
 	var premier := morceaux[0]
 	if premier.is_valid_int():
 		return premier.to_int()
-	for code in range(TYPE_MAX + 1):
+	# ⚠️⚠️ JUSQU'À `TYPE_MAX` EXCLU, ET C'EST MESURÉ (26 déc. 2026) : `type_string(TYPE_MAX)` LÈVE une erreur de
+	# moteur (« Invalid type argument to type_string(), use the TYPE_* constants ») alors que les codes 0 à 38 se
+	# lisent tous sans broncher. ⚠️⚠️ Une erreur de processus suffit à faire ÉCHOUER un essai qui la traverse : c'est
+	# ainsi que 42 suites sont tombées ce jour-là, sur la simple lecture d'un `hint_string` d'énuméré.
+	for code in range(TYPE_MAX):
 		if type_string(code) == premier:
 			return code
 	return TYPE_NIL

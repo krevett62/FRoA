@@ -58,6 +58,14 @@ static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite])
 ## ici que vit le travail ; `appliquer`, juste au-dessus, n'en est plus qu'un emballage qui rend les phrases, et
 ## c'est lui que les pièges, les autels, les statues et l'écran de combat appellent depuis toujours.
 ##
+## ⭐⭐⭐⭐⭐ COMBIEN DE RENVOIS SONT EN COURS, ET C'EST LE GARDE-FOU DU RENVOI (26 déc. 2026) : une protection qui
+## renvoie un sort le fait repasser par cette même porte, et si le lanceur en porte une aussi, elle pourrait le
+## renvoyer à son tour — sans fin. Un sort ne se renvoie donc qu'UNE FOIS : au-delà, la protection protège, mais ne
+## renvoie plus. C'est un COMPTEUR (et non un booléen) pour que deux renvois légitimes d'un même tour — deux sorts,
+## deux cibles — ne se bloquent pas l'un l'autre.
+static var _renvois_en_cours: int = 0
+
+
 ## ⚠️⚠️ LES CHIFFRES SONT MESURÉS, PAS RECOPIÉS : on photographie l'état de la cible avant et après son effet, et
 ## la différence EST le montant (voir ResultatEffets.ajouter). C'est ce qui empêche un mot flottant de dire autre
 ## chose que ce que la fiche a subi.
@@ -112,13 +120,69 @@ static func appliquer_et_rendre(
 	if capacite != null and lanceur != null:
 		niveau_depense = lanceur.niveau_d_emplacement_depense(capacite, slots_en_plus)
 	var cibles_ecartees: Array[FicheEntite] = []
+	# ⭐⭐⭐⭐⭐ LA PROTECTION ANTI-MAGIE, ELLE, NE SE DEMANDE PAS : ELLE SE DÉPENSE (26 déc. 2026 — « protect =
+	# annule le sort sur le personnage, reflect = renvoie l'effet sur le lanceur, absorb = protect + nourrit les
+	# slots du personnage du niveau de sort absorbé (sans dépasser son maximum évidemment) »).
+	# Une immunité répond toujours oui sans rien perdre ; une protection a une VALEUR qui fond du niveau de chaque
+	# sort qu'elle arrête, et qui la dissipe à zéro. D'où DEUX questions, dans cet ordre, et jamais l'inverse :
+	# `ecarte_la_capacite` (gratuite) d'abord, `protection_magique_contre` (qui consomme) SEULEMENT si rien d'autre
+	# n'a déjà écarté le sort — on ne vide pas une protection pour un sort qu'une immunité arrêtait de toute façon.
+	var protections: Dictionary = {}
 	if capacite != null:
 		for membre in cibles:
-			if membre == null or not membre.ecarte_la_capacite(capacite, niveau_depense):
+			if membre == null:
+				continue
+			var ecarte := membre.ecarte_la_capacite(capacite, niveau_depense)
+			var protection := GameConstants.ProtectionMagique.AUCUNE
+			if not ecarte:
+				protection = membre.protection_magique_contre(niveau_depense)
+			if not ecarte and protection == GameConstants.ProtectionMagique.AUCUNE:
 				continue
 			cibles_ecartees.append(membre)
-			resultat.phrases.append("  %s est insensible à %s" % [
-				_le_nom(membre, les_heros), nom_source if not nom_source.is_empty() else capacite.nom])
+			protections[membre] = protection
+			var nom_du_sort := nom_source if not nom_source.is_empty() else capacite.nom
+			# ⚠️ LE JOURNAL DIT LEQUEL DES QUATRE CAS. Sans cela, un sort qui ne fait rien ressemble à un défaut
+			# du moteur — et les quatre se ressemblent de l'extérieur : la cible n'encaisse rien.
+			match protection:
+				GameConstants.ProtectionMagique.RENVOIE:
+					resultat.phrases.append("  %s renvoie %s à son lanceur" % [
+						_le_nom(membre, les_heros), nom_du_sort])
+				GameConstants.ProtectionMagique.ABSORBE:
+					resultat.phrases.append("  %s absorbe %s" % [_le_nom(membre, les_heros), nom_du_sort])
+				GameConstants.ProtectionMagique.PROTEGE:
+					resultat.phrases.append("  %s est protégé de %s" % [_le_nom(membre, les_heros), nom_du_sort])
+				_:
+					resultat.phrases.append("  %s est insensible à %s" % [_le_nom(membre, les_heros), nom_du_sort])
+
+	# ⭐⭐⭐⭐⭐ CE QUE LA PROTECTION FAIT DE PLUS QU'ÉCARTER LE SORT (26 déc. 2026) :
+	#   • ABSORBE — elle NOURRIT un emplacement DU NIVEAU ABSORBÉ, et jamais au-delà de ce que la fiche peut avoir
+	#     à ce niveau (`get_slots_max`, qui compte les dons) : elle remplit un emplacement DÉPENSÉ, elle n'en
+	#     invente pas. ⚠️ Un niveau 0 (un tour de magie) n'en rend aucun : il n'y a pas d'emplacement à rendre.
+	#   • RENVOIE — l'effet repart vers SON LANCEUR et repasse par la porte ordinaire : sa sauvegarde y est jouée
+	#     pour lui, ses résistances s'appliquent, et ses phrases suivent celles du sort.
+	#     ⚠️ UN SEUL RENVOI PAR SORT (voir `_renvois_en_cours`) : deux protections qui se renvoient l'une à l'autre
+	#     se le renverraient sans fin.
+	for membre in cibles_ecartees:
+		var protection: GameConstants.ProtectionMagique = protections.get(
+				membre, GameConstants.ProtectionMagique.AUCUNE)
+		if protection == GameConstants.ProtectionMagique.ABSORBE:
+			var niveau_absorbe := maxi(0, niveau_depense)
+			if niveau_absorbe >= 1 and not membre.spell_slots_actuels.is_empty():
+				var index := clampi(niveau_absorbe - 1, 0, membre.spell_slots_actuels.size() - 1)
+				if membre.spell_slots_actuels[index] < membre.get_slots_max(niveau_absorbe):
+					membre.spell_slots_actuels[index] += 1
+					resultat.phrases.append("  %s récupère un emplacement de niveau %d" % [
+						_le_nom(membre, les_heros), niveau_absorbe])
+		elif protection == GameConstants.ProtectionMagique.RENVOIE:
+			if lanceur == null or lanceur == membre or _renvois_en_cours > 0:
+				continue
+			_renvois_en_cours += 1
+			var cible_du_renvoi: Array[FicheEntite] = [lanceur]
+			var renvoye := appliquer_et_rendre(
+					effets, cible_du_renvoi, regles, autorise_sauvegarde, dd_sauvegarde, statut, nom_source,
+					type_d20, ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite)
+			_renvois_en_cours -= 1
+			resultat.phrases.append_array(renvoye.phrases)
 
 	for membre in cibles:
 		if cibles_ecartees.has(membre):
@@ -302,6 +366,90 @@ static func appliquer(
 	).phrases
 
 
+## ⭐⭐⭐⭐⭐ LE DRAIN N'EST PAS APPLIQUÉ : IL EST DÉCOMPOSÉ (26 déc. 2026, voir `GameConstants.Effect.DRAIN`).
+## On en fait DEUX effets ordinaires — ce qu'il prend, ce qu'il rend — et chacun repasse par la porte commune des
+## effets, avec les règles qui existent déjà pour lui : la mitigation et la sauvegarde des dégâts, la cible d'effet
+## des réserves, l'état qu'un renfort pose, ses phrases de journal.
+##
+##   • la moitié qui PREND vise LA CIBLE, et c'est elle qui porte le verdict de sauvegarde de l'appelant ;
+##   • la moitié qui REND vise LE LANCEUR, et lui ne jette pas de sauvegarde contre son propre soin
+##     (`autorise_sauvegarde = false`) : la difficulté d'un sort se mesure à qui le reçoit, pas à qui le jette ;
+##   • ⚠️ elle a un verdict À ELLE : ce qui arrive au porteur du sort ne doit pas dépendre de ce qui arrive au
+##     lanceur, sans quoi le soin du vampire déciderait de l'état laissé sur sa victime.
+##
+## ⚠️⚠️ SANS LANCEUR (un piège, une dalle, un autel), il n'y a personne à qui rendre : seule la perte a lieu, et
+## elle a lieu normalement — la donnée n'a rien à dire de plus.
+##
+## ⚠️⚠️ LE DÉ DE CHANCE EST TIRÉ UNE SEULE FOIS, ICI : c'est UN effet, qui a lieu ou pas, et les deux moitiés vont
+## ensemble — d'où les copies à `chance = 100`, qui ne retirent plus rien. L'ordre des dés reste donc celui de tout
+## le jeu (voir Tests/test_ordre_des_des.gd) : un tirage pour le drain, puis celui de sa perte, puis celui de son gain.
+##
+## ⚠️ ET AUCUNE COPIE NE POSE D'ÉTAT : elles sont vidées de leurs champs d'état, sans quoi l'état du drain tomberait
+## deux fois — une fois sur la cible, une fois sur son lanceur. C'est l'effet DRAIN lui-même qui le pose, une fois.
+static func _appliquer_un_drain(
+		effet: EffetCapacite, membre: FicheEntite, regles: ReglesCombat, autorise_sauvegarde: bool,
+		dd_sauvegarde: int, type_d20: GameConstants.TypeSauvegarde, ability_d100: GameConstants.Abilities,
+		nom_source: String, niveau_de_l_effet: int, lanceur: FicheEntite, slots_en_plus: int,
+		les_heros: Array, capacite: FicheCapacite, verdict: Dictionary) -> Array[String]:
+	var logs: Array[String] = []
+	if effet.chance <= 0:
+		return logs
+	if effet.chance < 100 and DiceUtils.random_int(1, 100) > effet.chance:
+		return logs
+	var perte := _la_moitie_du_drain(effet, _le_type_de_la_moitie_qui_prend(effet.cible_stat))
+	logs.append_array(_appliquer_un_effet(perte, membre, regles, autorise_sauvegarde, dd_sauvegarde,
+			type_d20, ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
+			capacite, verdict))
+	if lanceur == null or lanceur == membre:
+		return logs
+	var gain := _la_moitie_du_drain(effet, _le_type_de_la_moitie_qui_rend(effet.cible_stat))
+	logs.append_array(_appliquer_un_effet(gain, lanceur, regles, false, dd_sauvegarde, type_d20,
+			ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
+			capacite, {}))
+	return logs
+
+
+## Une moitié du drain : la COPIE de l'effet, avec le type qu'elle joue et RIEN À POSER. La copie est obligatoire —
+## l'effet du catalogue est partagé par tout le jeu, on n'écrit pas dedans (aucune donnée n'est modifiée nulle part).
+static func _la_moitie_du_drain(effet: EffetCapacite, type: GameConstants.Effect) -> EffetCapacite:
+	var moitie := effet.duplicate() as EffetCapacite
+	moitie.type = type
+	moitie.chance = 100
+	moitie.statut_inflige = ""
+	moitie.statuts_infliges = PackedStringArray()
+	moitie.statuts_leves = PackedStringArray()
+	return moitie
+
+
+## La moitié qui PREND d'un drain : les DÉGÂTS quand il vise une RÉSERVE (des points de vie, de magie, d'endurance
+## ou des PV temporaires), une MALÉDICTION quand il vise une statistique — et c'est alors un état qui se pose, avec
+## la durée de l'effet, exactement comme la branche CURSE.
+static func _le_type_de_la_moitie_qui_prend(cible: GameConstants.EffectTarget) -> GameConstants.Effect:
+	return (
+		GameConstants.Effect.DAMAGE if vise_une_reserve(cible) else GameConstants.Effect.CURSE
+	)
+
+
+## La moitié qui REND, et c'est la même question retournée : un SOIN sur une réserve, un RENFORT sur une
+## statistique (un état, avec la durée de l'effet, comme la branche BOOST).
+static func _le_type_de_la_moitie_qui_rend(cible: GameConstants.EffectTarget) -> GameConstants.Effect:
+	return (
+		GameConstants.Effect.HEAL if vise_une_reserve(cible) else GameConstants.Effect.BOOST
+	)
+
+
+## Les valeurs de `EffectTarget` qui sont des RÉSERVES — ce que l'on vide et que l'on remplit —, par opposition aux
+## STATISTIQUES et aux totaux, qui ne se posent jamais qu'en état. ⚠️ Aujourd'hui, c'est le DRAIN et lui seul qui pose
+## la question (voir `GameConstants.Effect.DRAIN`) : c'est ce qui décide si sa moitié est un soin ou un renfort.
+static func vise_une_reserve(cible: GameConstants.EffectTarget) -> bool:
+	return (
+		cible == GameConstants.EffectTarget.HP
+		or cible == GameConstants.EffectTarget.MP
+		or cible == GameConstants.EffectTarget.SP
+		or cible == GameConstants.EffectTarget.PV_TEMPORAIRES
+	)
+
+
 ## Un effet, sur une victime : sa sauvegarde d'abord, puis ce qu'il fait.
 static func _appliquer_un_effet(
 		effet: EffetCapacite,
@@ -339,6 +487,14 @@ static func _appliquer_un_effet(
 	# renforce pas : le classeur ne fait qu'une chose d'un mort, et ses six pouvoirs sont tous des soins.
 	if effet == null or membre == null:
 		return logs
+	# ⭐⭐⭐⭐⭐ LE DRAIN SE DÉCOMPOSE AVANT TOUT LE RESTE (26 déc. 2026) : il n'a pas de branche à lui dans le `match`
+	# qui suit, et c'est volontaire — il n'est que la COMBINAISON de deux effets ordinaires, qui repassent chacun par
+	# cette fonction (voir `_appliquer_un_drain`, juste au-dessus). Les moitiés ne sont donc ni des dégâts ni un soin
+	# « du drain » : ce sont des dégâts et un soin, avec tout ce que le moteur en sait déjà.
+	if effet.type == GameConstants.Effect.DRAIN:
+		return _appliquer_un_drain(effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20,
+				ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
+				capacite, verdict)
 	if not membre.est_vivant():
 		var releve: bool = (
 			effet.type == GameConstants.Effect.HEAL and LancementsDeCamp.peut_viser_un_mort(capacite)
@@ -552,6 +708,33 @@ static func _appliquer_un_effet(
 				var emprunt := membre.ajouter_pv_temporaires(valeur, nom_source, effet.duree_tours)
 				if not emprunt.is_empty():
 					logs.append("  %s" % emprunt)
+			elif (
+				effet.cible_stat == GameConstants.EffectTarget.MP
+				or effet.cible_stat == GameConstants.EffectTarget.SP
+			):
+				# ⭐⭐⭐⭐⭐ UN SOIN VISE SA RÉSERVE, COMME LES DÉGÂTS (26 déc. 2026) : un effet qui nomme MP ou SP
+				# remplit CETTE réserve — c'est le pendant exact de la branche DAMAGE, qui sait déjà retirer du mana
+				# ou de l'endurance. Sans elle, la moitié qui rend d'un drain de mana soignait les POINTS DE VIE du
+				# lanceur : deux réserves pour une seule règle, et c'était faux.
+				# ⭐⭐ LE CAMP AVAIT DÉJÀ LA BONNE RÈGLE (`FicheEntite.appliquer_effet_hors_combat`, le même `match`
+				# sur `cible_stat`) : les deux lisent les mêmes maximums (`get_mp_max_totale`, `get_sp_max_totale`)
+				# et le même catalogue de noms, chacun avec les mots de son journal — c'est l'écart qui a été comblé.
+				# ⚠️ AUCUNE DONNÉE EXISTANTE N'EMPRUNTE CE CHEMIN : mesuré le 26 déc. 2026, aucun `.tres` du projet
+				# ne porte `cible_stat` sur MP ou SP. Cette branche ne change donc rien de ce qui existe — elle ouvre
+				# une porte que le drain est le premier à franchir.
+				var sur_mp := effet.cible_stat == GameConstants.EffectTarget.MP
+				var reserve: int = membre.mp_actuels if sur_mp else membre.sp_actuels
+				var plafond: int = membre.get_mp_max_totale() if sur_mp else membre.get_sp_max_totale()
+				var rendu: int = mini(maxi(0, valeur), maxi(0, plafond - reserve))
+				if sur_mp:
+					membre.mp_actuels += rendu
+				else:
+					membre.sp_actuels += rendu
+				if rendu > 0:
+					logs.append("  %s récupère %d %s" % [
+						_le_nom(membre, les_heros), rendu,
+						GameConstants.get_nom_reserve_magie() if sur_mp else GameConstants.get_nom_reserve_sp(),
+					])
 			else:
 				var rendus := membre.rendre_pv(valeur)
 				if rendus > 0:
@@ -596,7 +779,8 @@ static func _appliquer_un_effet(
 					logs.append("  " + mort)
 
 		GameConstants.Effect.IMMUNITE_TYPE_DEGATS, GameConstants.Effect.IMMUNITE_STATUTS, \
-		GameConstants.Effect.IMMUNITE_CAPACITE, GameConstants.Effect.IMMUNITE_SORT_NIVEAU:
+		GameConstants.Effect.IMMUNITE_CAPACITE, GameConstants.Effect.IMMUNITE_SORT_NIVEAU, \
+		GameConstants.Effect.PROTECTION_MAGIQUE:
 			# ⭐⭐⭐ UNE IMMUNITÉ SE POSE COMME UN RENFORT (21 déc. 2026) : c'est une protection qui DURE, et
 			# c'est la doctrine des durées qui lui donne la sienne (voir FicheEntite.horloges_d_une_duree) — un
 			# PERMANENT tient jusqu'à une délivrance, un ROUNDS se compte en tours puis en minutes d'horloge.
@@ -607,9 +791,20 @@ static func _appliquer_un_effet(
 			# c'est une capacité PASSIVE : elle est lue en permanence, sans rien poser (voir
 			# FicheEntite._les_effets_qui_me_protegent).
 			var nom_pose := nom_source if not nom_source.is_empty() else "Protection"
-			membre.poser_un_effet_durable(nom_pose, effet, 0, niveau_effectif, false,
+			# ⭐⭐⭐⭐⭐ LA PROTECTION ANTI-MAGIE, ELLE, A UNE VALEUR, ET C'EST SA FORMULE (26 déc. 2026) : le nombre
+			# de « niveaux de sorts » qu'elle peut supporter, celui que l'auteur appelle « la valeur totale ».
+			# C'est ce montant qui part dans l'entrée de l'état, et c'est de là que la protection se dépense
+			# (`FicheEntite.protection_magique_contre` lit `etat["valeur"]`).
+			# ⚠️ Les quatre IMMUNITÉS passent 0, et ce n'est pas un oubli : leur formule ne dit pas un montant
+			# mais le NIVEAU visé (IMMUNITE_SORT_NIVEAU), et rien n'est tiré pour elles.
+			var reserve: int = valeur if effet.type == GameConstants.Effect.PROTECTION_MAGIQUE else 0
+			membre.poser_un_effet_durable(nom_pose, effet, reserve, niveau_effectif, false,
 					niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
-			logs.append("  %s est protégé par %s" % [_le_nom(membre, les_heros), nom_pose])
+			if effet.type == GameConstants.Effect.PROTECTION_MAGIQUE:
+				logs.append("  %s est protégé par %s (%d niveaux de sorts)" % [
+					_le_nom(membre, les_heros), nom_pose, reserve])
+			else:
+				logs.append("  %s est protégé par %s" % [_le_nom(membre, les_heros), nom_pose])
 
 		GameConstants.Effect.DISPEL:
 			# ⭐⭐ UNE LEVÉE DE PLACEABLE (un autel qui purifie) suit la MÊME règle que partout : c'est
@@ -765,13 +960,18 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
 		return logs
-	if effet.statut_inflige.strip_edges().is_empty() or bool(verdict.get("resiste", false)):
+	# ⚠️⚠️ ET UN EFFET EN POSE AUTANT QU'IL VEUT (26 déc. 2026) : `statuts_infliges` d'abord, l'ancien champ
+	# singulier `statut_inflige` sinon — c'est `les_etats_infliges` qui en décide, la même porte que partout
+	# ailleurs. Un effet qui n'annonce aucun état ne pose rien, comme avant.
+	if bool(verdict.get("resiste", false)):
 		return logs
 	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
 	# chaque tour, sa force et son élément (voir FicheEntite._effet_par_tour).
 	var porteurs: Array[EffetCapacite] = [effet]
-	return _appliquer_l_etat(effet.statut_inflige, nom_source, porteurs, membre, niveau, lanceur,
-			niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
+	for identifiant in effet.les_etats_infliges():
+		logs.append_array(_appliquer_l_etat(identifiant, nom_source, porteurs, membre, niveau, lanceur,
+				niveau_du_lanceur, niveau_du_slot, niveau_du_sort))
+	return logs
 
 
 ## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).
@@ -792,9 +992,12 @@ static func etats_portes_par_les_effets(effets: Array[EffetCapacite]) -> PackedS
 		# cible, qui est la seule chose que cette fonction raconte (voir le « pas de double pose »).
 		if effet.type == GameConstants.Effect.RIPOSTE:
 			continue
-		var identifiant := effet.statut_inflige.strip_edges()
-		if not identifiant.is_empty() and not portes.has(identifiant):
-			portes.append(identifiant)
+		# ⭐⭐⭐ ET ILS PEUVENT ÊTRE PLUSIEURS PAR EFFET (26 déc. 2026) : la porte de la fiche réunit l'ancien champ
+		# singulier et la liste neuve (`EffetCapacite.statuts_infliges`). L'ancienne forme de la capacité se tait
+		# donc exactement comme avant — et elle se tait aussi pour CHACUN des états d'une liste, sans en oublier.
+		for identifiant in effet.les_etats_infliges():
+			if not portes.has(identifiant):
+				portes.append(identifiant)
 	return portes
 
 

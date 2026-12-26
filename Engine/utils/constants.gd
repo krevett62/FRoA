@@ -2734,6 +2734,40 @@ enum EffetDuClasseur {
 	SOIGNER_TOUT,   ## « Cure status » : le masque d'états de la cible RETOMBE À ZÉRO, tout d'un coup.
 }
 
+## ⭐⭐⭐⭐⭐ CE QU'UNE PROTECTION ANTI-MAGIE FAIT DU SORT QU'ELLE ARRÊTE (26 déc. 2026, demande de l'auteur :
+## « le type de protection : protect/reflect/absorp (protect = annule le sort sur le personnage, reflect = renvoie
+## l'effet sur le lanceur, absorb = protect + nourrit les slots du personnage du niveau de sort absorbé (sans
+## dépasser son maximum évidemment). La protection reste individuelle, les autres personnages eux sont atteints
+## normalement. »).
+##
+## ⚠️ LES TROIS ANNULENT LE SORT SUR LEUR PORTEUR : c'est leur point commun, et c'est ce qui les distingue d'une
+## immunité, qui n'a ni valeur ni choix. Ce qui change, c'est ce qu'elles font EN PLUS.
+##
+## ⭐ Le vocabulaire est celui de l'auteur, traduit une fois : `PROTEGE` est son « protect », `RENVOIE` son
+## « reflect », `ABSORBE` son « absorb ».
+enum ProtectionMagique {
+	## AUCUNE (le défaut) = ce n'est pas une protection : rien ne s'y oppose.
+	AUCUNE,
+	## Le sort s'arrête là, simplement. C'est la protection la plus discrète, et c'est le défaut d'un effet qui
+	## se déclare « protection magique » sans rien dire de plus.
+	PROTEGE,
+	## Le sort s'arrête ici ET REPART VERS SON LANCEUR, qui le subit à son tour — sa sauvegarde est jouée pour
+	## lui, et ses résistances s'appliquent. ⚠️ Un sort ne se renvoie qu'UNE FOIS (voir
+	## `ApplicationEffets._renvois_en_cours`) : deux protections qui se renvoient l'une à l'autre s'arrêteraient
+	## au premier renvoi, sans quoi elles se les renverraient sans fin.
+	RENVOIE,
+	## Le sort s'arrête, et la fiche RÉCUPÈRE UN EMPLACEMENT DU NIVEAU ABSORBÉ — un emplacement dépensé qu'elle
+	## remplit, jamais au-delà de ce qu'elle peut avoir à ce niveau (voir `FicheEntite.get_slots_max`, qui compte
+	## les dons). Un tour de magie (niveau 0) n'en rend aucun : il n'y a pas d'emplacement à rendre.
+	ABSORBE,
+}
+
+## ⭐⭐⭐⭐⭐ LES MOTS DES TROIS PROTECTIONS, DANS L'ORDRE DE L'ÉNUMÉRATION CI-DESSUS — le menu les lit ici, et il
+## n'y a donc qu'un endroit à corriger le jour où l'une d'elles change de nom (voir
+## `EffetCapacite._validate_property`, et `MenusDeLInspecteur`). ⚠️ Le premier mot est « aucune » : c'est le défaut
+## de l'énumération, celui d'un effet qui n'est pas une protection du tout.
+const LES_PROTECTIONS_MAGIQUES: Array[String] = ["aucune", "protège", "renvoie", "absorbe"]
+
 ## Ce que fait un effet. ⚠️ WEAPON_DAMAGE est AJOUTÉ EN FIN : ces valeurs sont des indices, on
 ## n'insère jamais au milieu.
 enum Effect {
@@ -2854,6 +2888,53 @@ enum Effect {
 	##
 	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
 	OBJET_RETIRE,
+	## ⭐⭐⭐⭐⭐ LE DRAIN — UNE COMBINAISON, PAS UN EFFET DE PLUS (26 déc. 2026, demande de l'auteur : « un type
+	## "drain" qui serait combinaison de damage/curse + heal/boost (facile à faire du coup celui-ci on a déjà tout,
+	## là il s'agit juste de la combinaison des deux effets : ex inflige 1d4 dégâts à l'adversaire et soigne le
+	## lanceur de 1d4 pv) »).
+	##
+	## CE QU'IL FAIT : il PREND d'un côté et REND de l'autre, avec SA formule et SA cible d'effet.
+	##   • la moitié qui prend vise la CIBLE et suit les règles des DÉGÂTS quand `cible_stat` est une réserve
+	##     (HP, MP, SP, PV temporaires), celles d'une MALÉDICTION quand c'est une statistique — c'est le
+	##     « damage/curse » de la demande ;
+	##   • la moitié qui rend vise LE LANCEUR et suit les règles du SOIN (une réserve) ou du RENFORT (une
+	##     statistique, posé comme un état, avec la durée de l'effet) — c'est le « heal/boost », et comme c'est le
+	##     même `cible_stat`, un drain de mana rend du mana et un drain de Force rend de la Force.
+	##
+	## ⚠️⚠️ LE LANCEUR N'EST PAS SA CIBLE : c'est la SEULE chose que le drain ajoute au moteur, et c'est pour cela
+	## qu'il vit ici plutôt que dans une donnée. Sans LANCEUR (un piège, une dalle, un autel), la moitié qui rend
+	## ne rend à personne : seule la perte a lieu, et elle a lieu normalement.
+	##
+	## ⭐⭐ IL N'EST PAS RÉSOLU ICI, ET C'EST LE POINT : `ApplicationEffets._appliquer_un_drain` en fait DEUX effets
+	## ordinaires, qui passent chacun par la porte commune des effets. Il hérite donc d'un coup de tout ce qui est
+	## déjà écrit — mitigation, résistances, absorption, sauvegarde, cible de réserve, journal — au lieu d'en
+	## dupliquer la moindre ligne.
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	DRAIN,
+	## ⭐⭐⭐⭐⭐ LA PROTECTION ANTI-MAGIE (26 déc. 2026) — le second effet demandé, et le seul du projet qui
+	## CONSOMME quelque chose en protégeant. Les mots de l'auteur :
+	## « un style de protection particulier contre la magie qui fonctionnerait selon 3 paramètres : le type de
+	## protection (protect/reflect/absorp), la "valeur" totale que cette protection est capable de "supporter", ce
+	## qu'elle affecte (niveau max des sort affecté par la protection, les autres traversent sans problème) ».
+	##
+	## SES TROIS PARAMÈTRES, ET OÙ ILS VIVENT :
+	##   • le TYPE — `EffetCapacite.protection_magique` (voir `GameConstants.ProtectionMagique`) ;
+	##   • la VALEUR TOTALE — la `formule` de l'effet (`« 20 »`), parce que c'est elle que la pose écrit dans
+	##     l'entrée de l'état (`etat["valeur"]`) : c'est de LÀ que la protection se dépense, et c'est ce qui la
+	##     rend INDIVIDUELLE — chaque porteur a la sienne, et elle voyage avec sa sauvegarde ;
+	##   • le NIVEAU MAXIMUM — `EffetCapacite.niveau_max_du_sort` (un nombre ; 0 = les tours de magie seuls).
+	##
+	## ⭐⭐⭐⭐⭐ À CHAQUE SORT QU'ELLE ARRÊTE, SA VALEUR DIMINUE DU NIVEAU DU SORT (l'emplacement payé, comme
+	## partout ailleurs : un sort surclassé coûte ce qu'il a coûté). Tant qu'il lui en reste, elle protège encore ;
+	## à zéro, elle se DISSIPE — et sa durée, elle, est celle de tout effet qui dure. Un sort d'un niveau au-dessus
+	## de son maximum ne lui coûte RIEN : il passe, tout simplement, comme le veut la demande.
+	##
+	## ⚠️ ELLE NE CONCERNE QUE CE QUI COÛTE UN EMPLACEMENT, exactement comme IMMUNITE_SORT_NIVEAU : un pouvoir du
+	## classeur, une arme ou un piège n'en dépensent aucun et ne sont donc jamais arrêtés par elle.
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	PROTECTION_MAGIQUE,
 }
 
 enum EffectTarget {
