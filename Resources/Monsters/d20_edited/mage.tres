@@ -39,6 +39,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_1qscm")]([SubResource("Resource_njkof")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_8ma7t"]
 script = ExtResource("1_bybee")
@@ -70,7 +71,6 @@ level = 6
 hd = "9d8"
 pv_actuels = 40
 pv_max = 40
-bonus_attaque = 3
 sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 degats = "1d4+2"
 type_effet = 1

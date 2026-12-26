@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_iibu7")]([SubResource("Resource_okspf")])
 basic_attack = true
+stat_attaque = 5
 
 [sub_resource type="Resource" id="Resource_ntoea"]
 script = ExtResource("2_iibu7")
@@ -39,6 +40,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_iibu7")]([SubResource("Resource_ntoea")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_6bg4b"]
 script = ExtResource("1_80i66")
@@ -116,7 +118,6 @@ level = 7
 hd = "17d8+34"
 pv_actuels = 110
 pv_max = 110
-bonus_attaque = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "1d6+3+3d6"
 type_effet = 1

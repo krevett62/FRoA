@@ -36,6 +36,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_jpn2u")])
 basic_attack = true
+stat_attaque = 5
 
 [sub_resource type="Resource" id="Resource_ut4e8"]
 script = ExtResource("2_824nq")
@@ -53,6 +54,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_ut4e8")])
 basic_attack = true
+stat_attaque = 3
 
 [sub_resource type="Resource" id="Resource_xkdfr"]
 script = ExtResource("2_824nq")
@@ -70,6 +72,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_824nq")]([SubResource("Resource_xkdfr")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_r6dky"]
 script = ExtResource("1_4fv8i")
@@ -141,7 +144,6 @@ level = 8
 hd = "11d8+33"
 pv_actuels = 82
 pv_max = 82
-bonus_attaque = 3
 nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "1d8+5"

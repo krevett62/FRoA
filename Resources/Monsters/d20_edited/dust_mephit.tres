@@ -24,6 +24,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ardie")]([SubResource("Resource_b3syr")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_lx2pv"]
 script = ExtResource("2_ardie")
@@ -119,7 +120,6 @@ statuts_immunises = PackedStringArray("poison")
 hd = "5d6"
 pv_actuels = 17
 pv_max = 17
-bonus_attaque = 5
 degats = "1d4+2"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_xa2de")]([SubResource("Resource_bttv6"), SubResource("Resource_kh7uj"), ExtResource("3_0jjmp"), SubResource("Resource_3m6vv"), SubResource("Resource_w6aqa"), SubResource("Resource_juo0k"), SubResource("Resource_fnvr7"), SubResource("Resource_3l8p5")])

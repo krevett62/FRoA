@@ -42,6 +42,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_dfo0k")]([SubResource("Resource_1oaos")])
 basic_attack = true
+stat_attaque = 3
 
 [sub_resource type="Resource" id="Resource_4bt36"]
 script = ExtResource("1_mw7hh")
@@ -146,7 +147,6 @@ level = 4
 hd = "9d6+18"
 pv_actuels = 49
 pv_max = 49
-bonus_attaque = 1
 sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 degats = "1d8"
 type_effet = 1

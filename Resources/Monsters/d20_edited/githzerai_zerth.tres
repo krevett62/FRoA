@@ -35,6 +35,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_7u026")]([SubResource("Resource_k44cb"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_bpsxe"]
 script = ExtResource("1_g3edq")
@@ -86,7 +87,6 @@ level = 6
 hd = "13d8+26"
 pv_actuels = 84
 pv_max = 84
-bonus_attaque = 3
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "2d6+4+3d8"

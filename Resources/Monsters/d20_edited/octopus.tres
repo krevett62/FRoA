@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_hewey")]([SubResource("Resource_qntbp")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_x3alf"]
 script = ExtResource("1_nw77l")
@@ -82,7 +83,6 @@ statuts_immunises = PackedStringArray()
 hd = "1d6"
 pv_actuels = 3
 pv_max = 3
-bonus_attaque = 5
 degats = "1"
 "capacites_innées" = Array[ExtResource("1_nw77l")]([SubResource("Resource_prhg5"), SubResource("Resource_x3alf"), SubResource("Resource_lhk2e"), SubResource("Resource_1xgx6"), SubResource("Resource_6kmb6")])
 goldvalue = "0"

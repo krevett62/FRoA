@@ -37,6 +37,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_6rs1s")]([SubResource("Resource_n03gd"), SubResource("Resource_kpacl")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 5
 
 [sub_resource type="Resource" id="Resource_saiua"]
 script = ExtResource("2_6rs1s")
@@ -107,7 +108,6 @@ level = 2
 hd = "6d10+18"
 pv_actuels = 51
 pv_max = 51
-bonus_attaque = 4
 nb_attaques = 2
 degats = "1d4+2"
 type_effet = 12

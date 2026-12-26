@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_8gt7w")]([SubResource("Resource_rogve")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_v4f0n"]
 script = ExtResource("2_8gt7w")
@@ -114,7 +115,6 @@ statuts_immunises = PackedStringArray("poison")
 hd = "2d6+4"
 pv_actuels = 11
 pv_max = 11
-bonus_attaque = 4
 sauvegardes_maitrisees = Array[String](["reflexe"])
 degats = "1d4+2"
 type_effet = 1

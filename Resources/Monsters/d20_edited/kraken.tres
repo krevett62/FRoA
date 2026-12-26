@@ -35,6 +35,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_xsb33")]([SubResource("Resource_to4gn"), SubResource("Resource_k780r")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_r8o2x"]
 script = ExtResource("2_xsb33")
@@ -52,6 +53,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_xsb33")]([SubResource("Resource_r8o2x")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_whldf"]
 script = ExtResource("2_xsb33")
@@ -211,7 +213,6 @@ level = 23
 hd = "27d20+189"
 pv_actuels = 472
 pv_max = 472
-bonus_attaque = -10
 nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "3d8+10"

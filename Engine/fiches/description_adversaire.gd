@@ -317,7 +317,12 @@ static func _ligne_d_attaque(adversaire: FicheEntite, capacite: FicheCapacite) -
 ## un (les mots de « ReglesD20._bonus_de_touche », la règle unique), celui de l'attaquant sinon — écrit par le
 ## système lui-même, jamais reformaté ici.
 static func _bonus_de_touche(adversaire: FicheEntite, capacite: FicheCapacite) -> String:
-	if capacite.is_spell_attack:
+	# ⚠️⚠️ LA MÊME CONDITION QUE `ReglesD20._bonus_de_touche`, ET POUR LA MÊME RAISON (5 janv. 2027) : une
+	# capacité qui DÉCLARE sa caractéristique se joue sur elle, même sans le drapeau `is_spell_attack` — c'est
+	# le cas de toute attaque de base d'un monstre (le Cimeterre d'un gobelin se joue à la Dextérité, le Contact
+	# paralysant d'une liche à l'Intelligence). Tant que cette porte-ci ne lisait que le drapeau, l'info-bulle
+	# annonçait le toucher de la FORCE (+1 pour un gobelin) quand le dé en jugeait un autre (+4).
+	if capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE:
 		return GameConstants.formater_modificateur(capacite.get_attaque_de_sort(adversaire))
 	var regles := GameState.get_regles()
 	if regles == null:

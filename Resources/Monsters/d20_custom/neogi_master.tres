@@ -57,6 +57,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_5uu6u")]([SubResource("Resource_d2bjm"), SubResource("Resource_f8ocv"), SubResource("Resource_ziva_element")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_vlgcp"]
 script = ExtResource("2_5uu6u")
@@ -74,6 +75,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_5uu6u")]([SubResource("Resource_vlgcp")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_qugjb"]
 script = ExtResource("2_5uu6u")
@@ -160,7 +162,6 @@ level = 4
 hd = "13d6+26"
 pv_actuels = 71
 pv_max = 71
-bonus_attaque = 5
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "1d6+3+4d6"

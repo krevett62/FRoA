@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_ldi40")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_5nlsc"]
 script = ExtResource("2_mpyse")
@@ -39,6 +40,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_5nlsc")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_vwviw"]
 script = ExtResource("2_mpyse")
@@ -56,6 +58,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_vwviw")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_bt8uv"]
 script = ExtResource("2_mpyse")
@@ -73,6 +76,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_bt8uv")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_r8o1y"]
 script = ExtResource("2_mpyse")
@@ -90,6 +94,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_r8o1y")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_wu3xo"]
 script = ExtResource("2_mpyse")
@@ -107,6 +112,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mpyse")]([SubResource("Resource_wu3xo")])
 basic_attack = true
+stat_attaque = 1
 
 [resource]
 script = ExtResource("5_yn7lk")
@@ -129,7 +135,6 @@ statuts_immunises = PackedStringArray()
 hd = "3d6+3"
 pv_actuels = 13
 pv_max = 13
-bonus_attaque = 4
 degats = "1d4+2"
 type_effet = 1
 portee = 2

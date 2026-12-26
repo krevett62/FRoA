@@ -378,22 +378,26 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## ⚠️ FAUX PARTOUT AUJOURD'HUI, ET RIEN NE LE LIT ENCORE : le champ est posé pour que l'auteur le règle dès maintenant
 ## sur ses capacités, et les trois règles ci-dessus l'allumeront le jour où elles arriveront.
 @export var utilise_l_arme: bool = false
-## ⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CETTE CAPACITÉ — l'Intelligence d'un mage, la Sagesse d'un
-## prêtre, le Charisme d'un ensorceleur. Elle porte DEUX choses, et c'est la même question :
-##   • le JET D'ATTAQUE du sort — son modificateur s'ajoute à la base de la classe, exactement comme
-##     la Force d'une épée (voir get_attaque_de_sort) ;
-##   • le DD de ses effets (voir EffetCapacite.get_dd), à défaut de celle que l'effet déclare.
+## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE AVEC LAQUELLE CETTE CAPACITÉ ATTAQUE (5 janv. 2027, décision de l'auteur :
+## « on a caracteristique incantation sur la capacité qui au final ne sert pas […] si c'est le cas : renommer
+## la variable en "stat_attaque" et modifier son commentaire en conséquence »). Un nom qui dit ce qu'elle
+## fait, parce qu'elle ne sert PAS qu'à la magie : la Dextérité du gobelin et de sa dague, la Force du
+## hobgoblin et de sa lame, l'Intelligence de la liche et de son contact paralysant.
 ##
-## ⭐⭐ `NONE` (le défaut) VEUT DIRE « COMME MA CLASSE » : c'est le cas NORMAL, celui qu'il faut
-## laisser. Une classe sait déjà quelle caractéristique la nourrit (`DefinitionClasse.
-## caracteristique_incantation`), et l'immense majorité des sorts d'un personnage la suivent — un
-## magicien lance à l'Intelligence sans avoir à l'écrire sur chacun de ses sorts.
+## C'est ELLE que lit le JET D'ATTAQUE de la capacité (voir get_attaque_de_sort) : la base vient de la fiche
+## ou de la classe, et son modificateur d'ici — exactement comme la Force d'une épée pour un coup d'arme.
 ##
-## ⚠️ La remplir est le CAS PARTICULIER, et c'est le SPÉCIFIQUE qui l'emporte sur le général : un
-## pouvoir conféré par la race, un objet ou une capacité hors classe, qui n'obéit donc pas à la
-## classe de son porteur (« ce souffle se calcule sur la Constitution »).
-## Pour le DD d'un effet l'ordre est : `EffetCapacite.stat_dd`, puis celle-ci, puis la classe.
-@export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
+## ⭐ `NONE` (le défaut) = « comme d'habitude » : la capacité ne dit rien, et l'attaque suit le chemin
+## ordinaire — l'arme équipée, ou la Force à défaut d'arme (voir FicheEntite.get_caracteristique_arme).
+##
+## ⚠️ La remplir est le CAS PARTICULIER, et c'est le SPÉCIFIQUE qui l'emporte sur le général : une attaque
+## naturelle qui ne suit pas la Force, une attaque de sort qui obéit à la magie de son porteur, un pouvoir
+## conféré par la race ou par un objet.
+##
+## ⚠️⚠️ LE DD D'UN EFFET NE LA LIT PLUS (5 janv. 2027) : sa chaîne est `EffetCapacite.stat_dd`, puis la
+## caractéristique de la FICHE du lanceur, puis celle de sa CLASSE (voir EffetCapacite.get_dd). Une capacité
+## qui n'a pas d'effet, comme la Fiole d'acide, n'a donc aucun DD à déclarer ici.
+@export var stat_attaque: GameConstants.Abilities = GameConstants.Abilities.NONE
 ## La capacité est une ATTAQUE DE BASE : le coup que la créature porte elle-même — ses griffes, ses
 ## crocs, la masse qu'elle tient — et non un pouvoir qu'elle lance. Le pit fiend du compendium en
 ## déclare trois (« Bite », « Claw », « Mace ») : ce sont elles qui font sa multiattaque.
@@ -590,7 +594,7 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 func get_attaque_de_sort(lanceur: FicheEntite) -> int:
 	if lanceur == null:
 		return 0
-	return lanceur.get_attaque_magique(caracteristique_incantation)
+	return lanceur.get_attaque_magique(stat_attaque)
 
 
 ## Clé stable pour compter les usages (ENCOUNTER / DAILY) : l'id si renseigné, sinon le nom.

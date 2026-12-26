@@ -38,6 +38,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_xlv62")]([SubResource("Resource_w4uyq"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_82jbk"]
 script = ExtResource("1_vk884")
@@ -82,7 +83,6 @@ level = 4
 hd = "9d10+9"
 pv_actuels = 58
 pv_max = 58
-bonus_attaque = 1
 degats = "2d6+3+3d6"
 type_effet = 1
 spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])

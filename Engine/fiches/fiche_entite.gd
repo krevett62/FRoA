@@ -541,8 +541,8 @@ func get_animations_tactiques() -> SpriteFrames:
 ## classe que les autres, alors que le compendium donne à chacun la sienne (« the spellcasting ability is
 ## Charisma »). `NONE` (le défaut) = la classe parle : rien ne change pour les personnages ni pour les
 ## fiches déjà écrites.
-## ⚠️ C'est le GÉNÉRAL, et le spécifique l'emporte : un EFFET (`stat_dd`) puis une CAPACITÉ
-## (`FicheCapacite.caracteristique_incantation`) qui déclarent la leur la gardent (voir `EffetCapacite.get_dd`).
+## ⚠️ C'est le GÉNÉRAL, et le spécifique l'emporte : un EFFET qui déclare la sienne (`stat_dd`) la garde
+## (voir `EffetCapacite.get_dd`, dont la chaîne est l'effet, puis cette fiche, puis la classe).
 @export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
 ## ⭐⭐⭐⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CRÉATURE (5 janv. 2027, voir GameConstants.ScalingDD) : même
 ## raison que la caractéristique ci-dessus — un monstre n'a pas de classe à lui, et sans ce réglage ses sorts
@@ -2176,8 +2176,8 @@ func get_base_d_attaque() -> int:
 ## répéter). C'est le dernier recours de tout calcul magique, le jet d'attaque d'un sort comme son DD.
 ##
 ## ⚠️ LA FICHE NE PARLE QUE SI ELLE NOMME (`NONE`, le défaut, laisse la classe décider) : un personnage se
-## conduit donc exactement comme avant, et le SPÉCIFIQUE d'une capacité ou d'un effet l'emporte sur les deux
-## (voir FicheCapacite.caracteristique_incantation et EffetCapacite.stat_dd).
+## conduit donc exactement comme avant, et le SPÉCIFIQUE d'un EFFET l'emporte sur les deux
+## (voir EffetCapacite.stat_dd : la chaîne du DD est l'effet, puis cette fiche, puis la classe).
 func get_caracteristique_incantation() -> GameConstants.Abilities:
 	if caracteristique_incantation != GameConstants.Abilities.NONE:
 		return caracteristique_incantation

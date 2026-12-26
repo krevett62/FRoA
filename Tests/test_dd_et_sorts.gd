@@ -83,7 +83,7 @@ func _sort_a_jet_d_attaque() -> FicheCapacite:
 	var sort := FicheCapacite.new()
 	sort.nom = "Trait de feu"
 	sort.is_spell_attack = true
-	sort.caracteristique_incantation = CARACTERISTIQUE_DU_SORT
+	sort.stat_attaque = CARACTERISTIQUE_DU_SORT
 	return sort
 
 
@@ -331,8 +331,9 @@ func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
 	)
 	monstre.level = niveau_du_monstre
 
-	# ⚠️ LE SPÉCIFIQUE L'EMPORTE, dans l'ordre : l'EFFET d'abord, puis la CAPACITÉ, puis la FICHE.
-	# C'est la règle du projet, et c'est elle que ce réglage ne doit pas renverser.
+	# ⚠️ LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL, dans l'ordre : l'EFFET d'abord, puis la FICHE.
+	# ⚠️⚠️ LA CAPACITÉ N'Y FIGURE PLUS (décision de l'auteur, 5 janv. 2027) : son `stat_attaque` dit avec
+	# quoi elle TOUCHE, jamais ce qui calcule un DD. C'est la règle que ce réglage doit tenir.
 	monstre.sagesse = 8
 	effet.stat_dd = GameConstants.Abilities.WISDOM
 	_egal(
@@ -344,18 +345,16 @@ func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
 	monstre.force = 8
 	var sort := FicheCapacite.new()
 	sort.nom = "Sort du monstre"
-	sort.caracteristique_incantation = GameConstants.Abilities.STRENGTH
+	sort.stat_attaque = GameConstants.Abilities.STRENGTH
 	effet.stat_dd = GameConstants.Abilities.NONE
 	_egal(
-		effet.get_dd(monstre, slot, sort),
-		GameConstants.DD_BASE + monstre.get_modificateur(FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.STRENGTH))
-			+ slot + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre, false),
-		"…et une capacité qui nomme la sienne passe avant la fiche"
+		effet.get_dd(monstre, slot, sort), regle,
+		"Une capacité qui nomme sa caractéristique ne change PLUS le DD : la fiche de la créature parle"
 	)
-	# ⭐ Et quand la capacité se tait, LA FICHE PARLE À NOUVEAU : c'est elle, le général d'un monstre.
+	# ⭐ Et rien ne bouge quand on ne lui passe aucune capacité : la fiche reste le général d'un monstre.
 	_egal(
 		effet.get_dd(monstre, slot), regle,
-		"Une capacité muette rend la main à la fiche de la créature"
+		"…et le DD est le même qu'on passe la capacité ou non"
 	)
 
 	_fin("Un monstre porte sa magie sur sa fiche, et le spécifique garde la priorité")
@@ -478,10 +477,10 @@ func test_une_baguette_n_aide_que_les_sorts() -> void:
 
 ## ⭐⭐ LA CLASSE DONNE LA CARACTÉRISTIQUE, ET LE SPÉCIFIQUE L'EMPORTE. C'est la règle de l'auteur :
 ## « un magicien utilise l'Intelligence » — sa classe le dit une fois pour toutes, et ses sorts n'ont
-## pas à le répéter. Une capacité conférée par une race ou par un objet, qui n'obéit donc pas à la
-## classe de son porteur, peut déclarer la sienne ; et un effet peut encore passer avant sa capacité.
+## pas à le répéter. Une capacité conférée par une race ou par un objet peut déclarer la sienne, mais
+## **pour son ATTAQUE seulement** (5 janv. 2027) ; le DD, lui, suit l'effet puis la fiche.
 func test_la_classe_donne_la_caracteristique() -> void:
-	_debut("La classe donne la caractéristique, la capacité et l'effet la remplacent")
+	_debut("La classe donne la caractéristique, l'effet la remplace et la capacité ne dit que l'attaque")
 
 	var mage := _lanceur(16)
 	# ⚠️ C'est la définition que LA FICHE lit qu'il faut prêter, pas celle du catalogue
@@ -516,21 +515,27 @@ func test_la_classe_donne_la_caracteristique() -> void:
 	_egal(dd_avec_slot, 15, "…plus le niveau d'emplacement de la capacité (2)")
 	_egal(dd_qui_monte, 17, "La croissance de la CLASSE : demi-niveau au niveau 9 (+4)")
 
-	# 3. LE SPÉCIFIQUE : une capacité qui impose la Constitution — un souffle, un pouvoir de race.
-	# ⚠️ On redescend au niveau 1 : le terme de l'ÉDITION s'ajoute à la base d'attaque et monte avec
-	# le niveau (mesuré : +4 au niveau 9), et l'attaque magique le suit comme celle d'une arme.
+	# 3. LE SPÉCIFIQUE DE L'ATTAQUE : une capacité qui impose la Constitution — une attaque naturelle,
+	# un pouvoir de race. ⚠️ On redescend au niveau 1 : le terme de l'ÉDITION s'ajoute à la base d'attaque
+	# et monte avec le niveau (mesuré : +4 au niveau 9), et l'attaque magique le suit comme celle d'une arme.
 	mage.level = 1
 	var souffle := FicheCapacite.new()
 	souffle.nom = "Souffle"
-	souffle.caracteristique_incantation = GameConstants.Abilities.CONSTITUTION
+	souffle.stat_attaque = GameConstants.Abilities.CONSTITUTION
 	mage.constitution = 18
 	_egal(
 		souffle.get_attaque_de_sort(mage), 6,
 		"Une capacité qui déclare la sienne l'emporte (Constitution 18 → +4)"
 	)
-	_egal(effet.get_dd(mage, 0, souffle), 14, "…et elle vaut aussi pour le DD de ses effets")
+	# ⚠️⚠️ MAIS ELLE NE VAUT QUE POUR L'ATTAQUE (5 janv. 2027) : le DD ne la lit plus — sa chaîne est
+	# `stat_dd`, puis la fiche, puis la classe. On l'affirme SANS figer de valeur : c'est le même DD qu'on
+	# lui passe la capacité ou non, ce qui est exactement la règle.
+	_egal(
+		effet.get_dd(mage, 0, souffle), effet.get_dd(mage, 0),
+		"…et elle ne dit rien du DD, qui suit l'effet puis la fiche"
+	)
 
-	# 4. Et l'EFFET passe avant sa capacité : c'est le niveau le plus spécifique des trois.
+	# 4. Et l'EFFET passe avant tout : c'est le niveau le plus spécifique.
 	var sur_mesure := _effet_a_sauvegarde()
 	sur_mesure.stat_dd = GameConstants.Abilities.WISDOM
 	mage.sagesse = 20
@@ -539,7 +544,7 @@ func test_la_classe_donne_la_caracteristique() -> void:
 		"Un effet qui déclare la sienne passe avant sa capacité (Sagesse 20 → +5)"
 	)
 
-	_fin("La classe donne le général, la capacité et l'effet le surclassent")
+	_fin("La classe donne le général, l'effet passe avant tout et la capacité ne dit que l'attaque")
 
 
 ## ⭐ L'EN-TÊTE de l'onglet « Sorts & Pouvoirs » : ce qui est COMMUN à tous les sorts du personnage —
@@ -717,3 +722,60 @@ func test_le_sort_fait_ou_non_un_jet_de_touche() -> void:
 	_egal(coup.degats, 0, "Le résultat d'un sort ne porte pas les dégâts de l'arme du lanceur")
 
 	_fin("Le drapeau décide, et le dé est celui de la capacité")
+
+
+## ⭐⭐⭐ UNE ATTAQUE DE BASE DIT AVEC QUOI ELLE TOUCHE (décision de l'auteur, 5 janv. 2027) : c'est la porte
+## `FicheCapacite.stat_attaque`, que `ReglesD20._bonus_de_touche` lit MÊME SANS le drapeau `is_spell_attack`.
+## Sans elle, toute attaque de monstre retombait sur la Force — aucune fiche de monstre n'équipe d'arme.
+##
+## ⚠️⚠️ L'ESSAI NE FIGE AUCUNE VALEUR DE DONNÉE : il compare le bonus que le dé utilise à celui que la fiche
+## publie elle-même (`get_attaque_magique`), et il exige que l'INFO-BULLE annonce exactement le même chiffre —
+## deux écritures de la même règle qui doivent dire la même chose (elles ont divergé, le 5 janvier 2027).
+func test_une_attaque_de_base_touche_avec_la_caracteristique_qu_elle_declare() -> void:
+	_debut("Une attaque de base se joue sur la caractéristique qu'elle déclare")
+
+	var regles := ReglesD20.new()
+	var monstre := FicheEntite.new()
+	monstre.nom = "Gobelin d'essai"
+	monstre.level = 5
+	monstre.force = 20
+	monstre.dexterite = 8
+	var attaque := FicheCapacite.new()
+	attaque.nom = "Cimeterre"
+	attaque.basic_attack = true
+	monstre.capacites_innées = [attaque]
+	_verifier(monstre.est_attaque_de_base(attaque), "La capacité compte comme attaque de base de cette fiche")
+
+	var cible := FicheEntite.new()
+	cible.nom = "Cible d'essai"
+	cible.pv_max = 50
+	cible.pv_actuels = 50
+
+	# 1. Sans rien déclarer, c'est la FORCE qui parle : le défaut du moteur, faute d'arme équipée.
+	var sans_declaration := regles.resoudre_touche_de_capacite(monstre, cible, attaque)
+	_verifier(sans_declaration.valide, "L'attaque se résout sans caractéristique déclarée")
+	_egal(
+		sans_declaration.attaque - sans_declaration.jet, regles.bonus_attaque(monstre, false),
+		"…et elle se joue alors sur la Force, comme n'importe quelle arme"
+	)
+
+	# 2. ⭐ Avec la Dextérité déclarée, le dé suit la CARACTÉRISTIQUE DÉCLARÉE.
+	attaque.stat_attaque = GameConstants.Abilities.DEXTERITY
+	var avec_declaration := regles.resoudre_touche_de_capacite(monstre, cible, attaque)
+	var attendu: int = monstre.get_attaque_magique(GameConstants.Abilities.DEXTERITY)
+	_egal(
+		avec_declaration.attaque - avec_declaration.jet, attendu,
+		"Une attaque qui déclare sa caractéristique touche avec elle"
+	)
+	_verifier(
+		avec_declaration.attaque - avec_declaration.jet != sans_declaration.attaque - sans_declaration.jet,
+		"…et le toucher change bel et bien (la Force et la Dextérité ne disent pas la même chose)"
+	)
+
+	# 3. ⚠️ L'info-bulle annonce LE MÊME chiffre que le dé : c'est la même règle, écrite deux fois.
+	_egal(
+		DescriptionAdversaire._bonus_de_touche(monstre, attaque), GameConstants.formater_modificateur(attendu),
+		"L'info-bulle annonce exactement le chiffre que le dé juge"
+	)
+
+	_fin("Une attaque de base touche avec la caractéristique qu'elle déclare, et l'aperçu le dit")

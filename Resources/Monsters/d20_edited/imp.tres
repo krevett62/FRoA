@@ -34,6 +34,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_1u38q")]([SubResource("Resource_np7ce"), SubResource("Resource_ou16c")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_xalw5"]
 script = ExtResource("1_7rfda")
@@ -120,7 +121,6 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("poison")
 hd = "3d4+3"
-bonus_attaque = 5
 degats = "1d4+3"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_7rfda")]([SubResource("Resource_k8eq7"), SubResource("Resource_xalw5"), SubResource("Resource_1k70n"), SubResource("Resource_3eg4l"), SubResource("Resource_wyhns"), SubResource("Resource_okdgp"), SubResource("Resource_ly254")])

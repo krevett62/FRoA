@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_qf6gy")]([SubResource("Resource_ufteg")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_4p3cc"]
 script = ExtResource("2_qf6gy")
@@ -40,6 +41,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_qf6gy")]([SubResource("Resource_4p3cc")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_vjju8"]
 script = ExtResource("1_k2eap")
@@ -121,7 +123,6 @@ level = 3
 hd = "8d8+16"
 pv_actuels = 52
 pv_max = 52
-bonus_attaque = 3
 nb_attaques = 2
 degats = "3d6+3"
 type_effet = 0

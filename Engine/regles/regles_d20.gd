@@ -178,10 +178,18 @@ func bonus_de_touche_contre(attaquant: FicheEntite, defenseur: FicheEntite,
 ## d'attaque se calcule comme une arme, mais avec SA caractéristique et ses propres bonus — jamais
 ## avec l'épée qu'on tient dans l'autre main.
 ##
-## Une capacité ordinaire (`is_spell_attack` faux) et un coup d'arme passent donc par le même
-## chemin, exactement comme avant : rien ne change pour ce qui existait déjà.
+## Une capacité ordinaire (`is_spell_attack` faux et pas de caractéristique déclarée) et un coup d'arme
+## passent donc par le même chemin, exactement comme avant : rien ne change pour ce qui existait déjà.
+##
+## ⭐⭐⭐⭐ UNE CAPACITÉ QUI DÉCLARE SA CARACTÉRISTIQUE TIRE SON ATTAQUE D'ELLE (5 janv. 2027, décision de
+## l'auteur) — que ce soit un sort à jet d'attaque (le « trait de feu » d'un mage) ou l'ATTAQUE DE BASE d'un
+## monstre : le Cimeterre d'un gobelin se joue à la Dextérité, le Contact paralysant d'une liche à
+## l'Intelligence. Sans cette lecture, ces attaques retombaient sur la Force, faute d'arme équipée sur une
+## fiche de monstre (mesuré : 100 fiches de `d20_edited` attendent la Dextérité, et leurs attaques ne l'ont
+## jamais eue). `FicheCapacite.stat_attaque` le dit une fois pour toutes, et `get_attaque_de_sort` le lit.
 func _bonus_de_touche(attaquant: FicheEntite, main_secondaire: bool, capacite: FicheCapacite = null) -> int:
-	if capacite != null and capacite.is_spell_attack:
+	if capacite != null \
+			and (capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE):
 		return capacite.get_attaque_de_sort(attaquant)
 	return bonus_attaque(attaquant, main_secondaire)
 

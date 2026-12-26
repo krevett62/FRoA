@@ -48,6 +48,8 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_1xqtl")]([SubResource("Resource_ljgm4")])
 basic_attack = true
+stat_attaque = 3
+is_spell_attack = true
 
 [sub_resource type="Resource" id="Resource_tyif7"]
 script = ExtResource("2_1xqtl")
@@ -150,7 +152,6 @@ level = 10
 hd = "16d8+48"
 pv_actuels = 120
 pv_max = 120
-bonus_attaque = 4
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "3d6"
 type_effet = 4

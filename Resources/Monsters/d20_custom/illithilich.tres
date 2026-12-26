@@ -63,6 +63,8 @@ cible = 2
 effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_30cgn"), SubResource("Resource_yrbsj")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 3
+is_spell_attack = true
 
 [sub_resource type="Resource" id="Resource_l7oyr"]
 script = ExtResource("2_glhpe")
@@ -92,6 +94,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_l7oyr"), SubResource("Resource_0dfl8")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 3
 
 [sub_resource type="Resource" id="Resource_arcg6"]
 script = ExtResource("2_glhpe")
@@ -109,6 +112,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_glhpe")]([SubResource("Resource_arcg6")])
 basic_attack = true
+stat_attaque = 3
 
 [sub_resource type="Resource" id="Resource_3pyg6"]
 script = ExtResource("2_glhpe")
@@ -281,7 +285,6 @@ level = 22
 hd = "18d8+54"
 pv_actuels = 135
 pv_max = 135
-bonus_attaque = 5
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "3d6"
 type_effet = 4

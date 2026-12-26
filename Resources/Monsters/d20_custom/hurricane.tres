@@ -30,6 +30,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_7p673")]([SubResource("Resource_w8cqw")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_5rwa0"]
 script = ExtResource("1_77ifb")
@@ -100,7 +101,6 @@ level = 2
 hd = "6d8+6"
 pv_actuels = 33
 pv_max = 33
-bonus_attaque = 2
 nb_attaques = 2
 degats = "1d6+3"
 spell_slots_max = Array[int]([4, 2, 0, 0, 0, 0, 0, 0, 0, 0])

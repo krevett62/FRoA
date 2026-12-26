@@ -30,6 +30,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_s4c4l")]([SubResource("Resource_cneuq"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_gemax"]
 script = ExtResource("1_p8dr3")
@@ -61,7 +62,6 @@ statuts_immunises = PackedStringArray()
 hd = "2d4"
 pv_actuels = 5
 pv_max = 5
-bonus_attaque = 7
 degats = "1+3d4"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_p8dr3")]([SubResource("Resource_22r4u"), SubResource("Resource_gemax")])

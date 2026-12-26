@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_awixp")]([SubResource("Resource_8r2ij")])
 basic_attack = true
+stat_attaque = 1
 
 [resource]
 script = ExtResource("5_u0b5o")
@@ -42,7 +43,6 @@ statuts_immunises = PackedStringArray()
 hd = "2d6"
 pv_actuels = 7
 pv_max = 7
-bonus_attaque = 4
 degats = "1d4+2"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_xa58h")]([SubResource("Resource_xeoi5")])

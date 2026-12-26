@@ -30,6 +30,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_4wlc0"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_t8xy3"]
 script = ExtResource("2_420xj")
@@ -47,6 +48,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_t8xy3")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_1xjxv"]
 script = ExtResource("2_420xj")
@@ -71,6 +73,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_420xj")]([SubResource("Resource_1xjxv"), SubResource("Resource_ziva_element2")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_rgmsw"]
 script = ExtResource("1_nw01w")
@@ -112,7 +115,6 @@ level = 6
 hd = "17d8+51"
 pv_actuels = 127
 pv_max = 127
-bonus_attaque = 2
 nb_attaques = 3
 degats = "1d4+2+4d6"
 type_effet = 1

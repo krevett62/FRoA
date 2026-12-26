@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lnpwa")]([SubResource("Resource_rb1kw")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_4pyax"]
 script = ExtResource("2_lnpwa")
@@ -39,6 +40,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lnpwa")]([SubResource("Resource_4pyax")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_oowjx"]
 script = ExtResource("1_167fu")
@@ -80,7 +82,6 @@ level = 3
 hd = "10d8+30"
 pv_actuels = 75
 pv_max = 75
-bonus_attaque = 4
 nb_attaques = 2
 degats = "1d6+4"
 type_effet = 1

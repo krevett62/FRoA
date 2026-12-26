@@ -34,6 +34,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_rtf0e")]([SubResource("Resource_o4j0v"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 8
 
 [sub_resource type="Resource" id="Resource_0yl3n"]
 script = ExtResource("2_rtf0e")
@@ -51,6 +52,8 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_rtf0e")]([SubResource("Resource_0yl3n")])
 basic_attack = true
+stat_attaque = 8
+is_spell_attack = true
 
 [sub_resource type="Resource" id="Resource_h3gmn"]
 script = ExtResource("1_vnvcv")
@@ -209,7 +212,6 @@ level = 19
 hd = "26d12+156"
 pv_actuels = 325
 pv_max = 325
-bonus_attaque = 2
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "2d10+7+5d6"

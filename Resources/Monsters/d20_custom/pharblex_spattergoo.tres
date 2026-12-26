@@ -34,6 +34,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_dyuko")])
 basic_attack = true
+stat_attaque = 4
 
 [sub_resource type="Resource" id="Resource_1ltxn"]
 script = ExtResource("2_dol0t")
@@ -51,6 +52,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_1ltxn")])
 basic_attack = true
+stat_attaque = 4
 
 [sub_resource type="Resource" id="Resource_t8qa2"]
 script = ExtResource("2_dol0t")
@@ -68,6 +70,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_dol0t")]([SubResource("Resource_t8qa2")])
 basic_attack = true
+stat_attaque = 4
 
 [sub_resource type="Resource" id="Resource_hwqa4"]
 script = ExtResource("1_iwqle")
@@ -150,7 +153,6 @@ level = 3
 hd = "7d8+28"
 pv_actuels = 59
 pv_max = 59
-bonus_attaque = 1
 sauvegardes_maitrisees = Array[String](["vigueur"])
 degats = "1d4+2"
 type_effet = 1

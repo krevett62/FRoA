@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_qlxic")]([SubResource("Resource_j11ki")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_hbruo"]
 script = ExtResource("1_a20s5")
@@ -103,7 +104,6 @@ level = 3
 hd = "8d8+16"
 pv_actuels = 52
 pv_max = 52
-bonus_attaque = 4
 nb_attaques = 2
 degats = "1d6+4"
 "capacites_innées" = Array[ExtResource("1_a20s5")]([SubResource("Resource_yw0v8"), SubResource("Resource_hbruo"), SubResource("Resource_x62eg"), SubResource("Resource_2abgh"), SubResource("Resource_4t1wh"), SubResource("Resource_n2dgt"), SubResource("Resource_j1kry")])

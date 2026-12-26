@@ -45,6 +45,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mei25")]([SubResource("Resource_3dykd")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_kv81i"]
 script = ExtResource("1_2npep")
@@ -104,7 +105,6 @@ level = 4
 hd = "11d8"
 pv_actuels = 49
 pv_max = 49
-bonus_attaque = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "1d4+2"
 type_effet = 1

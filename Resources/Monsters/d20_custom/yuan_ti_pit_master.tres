@@ -44,6 +44,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_cw4dp")]([SubResource("Resource_nxadb"), SubResource("Resource_ziva_element")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_insge"]
 script = ExtResource("1_tlneb")
@@ -167,7 +168,6 @@ level = 5
 hd = "16d8+16"
 pv_actuels = 88
 pv_max = 88
-bonus_attaque = -1
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "1d4+3+2d6"
 type_effet = 1

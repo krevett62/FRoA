@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_us8wn")]([SubResource("Resource_lsmea")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_auuda"]
 script = ExtResource("1_mw7v3")
@@ -84,7 +85,6 @@ level = 3
 hd = "6d8+18"
 pv_actuels = 45
 pv_max = 45
-bonus_attaque = 5
 degats = "3d8+3"
 type_effet = 10
 "capacites_innées" = Array[ExtResource("1_mw7v3")]([SubResource("Resource_rlan1"), SubResource("Resource_auuda"), SubResource("Resource_7t8l8"), SubResource("Resource_xa24t")])

@@ -123,7 +123,6 @@ level = 7
 hd = "11d12+55"
 pv_actuels = 126
 pv_max = 126
-bonus_attaque = -9
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 degats = "3d10+6"

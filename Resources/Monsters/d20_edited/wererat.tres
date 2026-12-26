@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_6npme")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_6m4e5"]
 script = ExtResource("2_62avb")
@@ -40,6 +41,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_6m4e5")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_ur7kp"]
 script = ExtResource("2_62avb")
@@ -57,6 +59,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_62avb")]([SubResource("Resource_ur7kp")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_em20i"]
 script = ExtResource("1_tkns0")
@@ -111,7 +114,6 @@ level = 2
 hd = "6d8+6"
 pv_actuels = 33
 pv_max = 33
-bonus_attaque = 2
 degats = "1d4+2"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_tkns0")]([SubResource("Resource_a5mjw"), SubResource("Resource_qn1un"), SubResource("Resource_dx2n4"), SubResource("Resource_em20i"), SubResource("Resource_x80f4"), SubResource("Resource_qhfm5")])

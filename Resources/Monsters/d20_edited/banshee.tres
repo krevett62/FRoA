@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tmq8b")]([SubResource("Resource_ebjmp")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_6ywwe"]
 script = ExtResource("2_tmq8b")
@@ -129,7 +130,6 @@ level = 4
 hd = "13d8"
 pv_actuels = 58
 pv_max = 58
-bonus_attaque = 7
 sauvegardes_maitrisees = Array[String](["volonte"])
 degats = "3d6+2"
 type_effet = 10

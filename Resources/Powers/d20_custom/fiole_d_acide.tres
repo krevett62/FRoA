@@ -17,4 +17,4 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("1_effet")]([SubResource("effet_acide")])
 is_spell_attack = true
-caracteristique_incantation = 1
+stat_attaque = 1

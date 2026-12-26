@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_vj78k")]([SubResource("Resource_d6x7q")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_t4gfe"]
 script = ExtResource("1_tf78c")
@@ -58,7 +59,6 @@ statuts_immunises = PackedStringArray()
 hd = "2d8"
 pv_actuels = 9
 pv_max = 9
-bonus_attaque = 2
 degats = "1d4+2"
 type_effet = 1
 portee = 2

@@ -57,6 +57,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_uhp25")]([SubResource("Resource_cvqix")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_fc83j"]
 script = ExtResource("1_4fa6r")

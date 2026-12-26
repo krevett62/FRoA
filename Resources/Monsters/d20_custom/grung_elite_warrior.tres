@@ -22,6 +22,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tenqo")]([SubResource("Resource_jvyeq")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_1yt1k"]
 script = ExtResource("2_tenqo")
@@ -61,6 +62,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tenqo")]([SubResource("Resource_4eqhw")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_384i1"]
 script = ExtResource("2_tenqo")
@@ -190,7 +192,6 @@ level = 2
 hd = "9d6+18"
 pv_actuels = 49
 pv_max = 49
-bonus_attaque = 5
 sauvegardes_maitrisees = Array[String](["reflexe"])
 degats = "1d4+3"
 type_effet = 1

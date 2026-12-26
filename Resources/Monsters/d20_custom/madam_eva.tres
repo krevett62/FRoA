@@ -46,6 +46,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tgmit")]([SubResource("Resource_3h188")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_820i4"]
 script = ExtResource("2_tgmit")
@@ -118,7 +119,6 @@ level = 10
 hd = "16d8+16"
 pv_actuels = 88
 pv_max = 88
-bonus_attaque = 1
 sauvegardes_maitrisees = Array[String](["vigueur"])
 degats = "1d4"
 type_effet = 1

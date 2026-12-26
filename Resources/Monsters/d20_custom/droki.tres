@@ -37,6 +37,7 @@ cible = 2
 effets_hit = Array[ExtResource("2_gpabp")]([SubResource("Resource_tfr7k"), SubResource("Resource_o74dx")])
 basic_attack = true
 niveau_slot = 0
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_jo7k2"]
 script = ExtResource("2_gpabp")
@@ -161,7 +162,6 @@ level = 2
 hd = "7d6+7"
 pv_actuels = 31
 pv_max = 31
-bonus_attaque = 3
 nb_attaques = 2
 degats = "1d6+3"
 type_effet = 1

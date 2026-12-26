@@ -422,10 +422,11 @@ extends Resource
 ## ⭐ Un effet OBJET dont ce champ est nul ne fait rien et le DIT : un effet écrit avant qu'on ait choisi son
 ## objet doit pouvoir être réglé plus tard sans se comporter comme un piège muet.
 @export var objet: FicheItem = null
-## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma CAPACITÉ,
-## puis comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien
-## écrire ici — voir FicheCapacite.caracteristique_incantation et DefinitionClasse.
-## caracteristique_incantation.
+## ⭐⭐ LA CARACTÉRISTIQUE QUI CALCULE LE DD DE CET EFFET. `NONE` (le défaut) = « comme ma FICHE, puis
+## comme ma CLASSE » : le SPÉCIFIQUE l'emporte sur le général, et le cas normal est de ne rien écrire
+## ici — voir FicheEntite.caracteristique_incantation (un monstre) et DefinitionClasse.caracteristique_incantation.
+## ⚠️ LA CAPACITÉ NE COMPTE PLUS DANS CETTE CHAÎNE (5 janv. 2027) : son `stat_attaque` dit avec quoi elle
+## ATTAQUE, pas ce qui calcule un DD, et rien au catalogue ne s'en servait (mesuré).
 ##
 ## ⚠️ Ne la remplir que pour un effet qui n'obéit PAS à la classe de celui qui le lance : le souffle
 ## d'un dragon qui se calcule sur sa Constitution, le pouvoir d'un objet, qui n'a pas de classe.
@@ -484,8 +485,10 @@ extends Resource
 ## compendium, une difficulté qui ne suit pas le lanceur) ne se calcule pas ; et un jeu en d100 n'a
 ## pas cette formule du tout — son seuil de sauvegarde vient du classeur, ou du défaut de ses règles.
 ##
-## ⭐⭐ `capacite` : la capacité qui lance l'effet, quand elle est connue. C'est elle qui porte la
-## caractéristique d'incantation de SES sorts, et c'est le SPÉCIFIQUE qui l'emporte sur le général.
+## ⚠️ `_capacite` N'EST PLUS LUE (5 janv. 2027) : elle servait au repli « la caractéristique d'incantation de
+## ma capacité », retiré parce qu'aucune donnée ne l'alimentait. Le paramètre reste pour ne pas changer la
+## signature des appelants (le plateau et les essais passent trois arguments), et le préfixe dit qu'il ne sert
+## plus. La chaîne du DD est donc : `stat_dd`, puis la FICHE du lanceur, puis sa CLASSE.
 ## Le calcul entier vit dans `FicheEntite.get_dd_de_base`, dont celle-ci n'est que le cas « avec
 ## niveau d'emplacement » : une seule formule, donc un seul endroit à corriger.
 ##
@@ -494,7 +497,7 @@ extends Resource
 ## l'appelant — un simple réglage de la capacité, et il compte même quand elle ne consomme pas
 ## d'emplacement du tout (un sort payé en mana garde son niveau). C'est ce qui fait qu'un sort de
 ## niveau 3 a un DD de 3 points plus haut que le même sort écrit au niveau 0.
-func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, capacite: FicheCapacite = null) -> int:
+func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, _capacite: FicheCapacite = null) -> int:
 	if dd_fixe > 0:
 		return dd_fixe
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
@@ -503,11 +506,12 @@ func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, capacite: FicheCapacite 
 	if lanceur == null:
 		return GameConstants.DD_BASE + slot
 	# ⭐⭐ LE SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL, dans cet ordre : la caractéristique de l'EFFET, puis
-	# celle de sa CAPACITÉ, puis celle de la CLASSE du lanceur — le cas normal, où rien n'est écrit et
-	# où un magicien lance donc à l'Intelligence sans qu'aucun de ses sorts ait à le répéter.
+	# celle de la FICHE du lanceur, puis celle de sa CLASSE — le cas normal, où rien n'est écrit et où
+	# un magicien lance donc à l'Intelligence sans qu'aucun de ses sorts ait à le répéter.
+	# ⚠️ LA CAPACITÉ N'Y FIGURE PLUS (5 janv. 2027) : son `stat_attaque` dit avec quoi elle TOUCHE. Le
+	# relire ici ne servait à rien — la seule capacité qui portait une caractéristique (la Fiole d'acide)
+	# n'a pas d'effet à sauvegarde, donc aucun DD à calculer (mesuré le 5 janv. 2027).
 	var caracteristique := stat_dd
-	if caracteristique == GameConstants.Abilities.NONE and capacite != null:
-		caracteristique = capacite.caracteristique_incantation
 	# La croissance suit la même règle : celle de l'effet, sinon celle de sa classe.
 	var echelle := scaling_dd
 	if echelle == GameConstants.ScalingDD.AUCUNE:

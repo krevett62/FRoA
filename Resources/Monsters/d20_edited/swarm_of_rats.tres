@@ -23,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_p8pw3")]([SubResource("Resource_38v0v")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_mlfpu"]
 script = ExtResource("2_p8pw3")
@@ -39,6 +40,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_p8pw3")]([SubResource("Resource_mlfpu")])
 basic_attack = true
+stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_1ovv6"]
 script = ExtResource("1_gm310")
@@ -89,7 +91,6 @@ statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified
 hd = "7d8-7"
 pv_actuels = 24
 pv_max = 24
-bonus_attaque = 1
 degats = "2d6"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_gm310")]([SubResource("Resource_pn2b7"), SubResource("Resource_roa2v"), SubResource("Resource_1ovv6"), SubResource("Resource_r835p"), SubResource("Resource_vf3mo")])
