@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Ironose."
 icon = ExtResource("3_bdqfe")
 sprite = ExtResource("6_yo80n")
-classe = 0
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

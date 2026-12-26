@@ -222,19 +222,16 @@ const ETATS_DES_SOUFFLES: Dictionary = {
 	"Earth/Stone": "petrified",
 }
 
-## Le type de créature vers la CLASSE du moteur, quand elle en est une — et pas par son nom :
-## `GameConstants.Classes` est un ÉNUMÉRÉ, donc un nom écrit ici ne se résoudrait pas (la table
-## rendait MONSTRE, ce qui était juste par accident). Les types qui ne sont pas des classes
-## (Animal, Spirit, Shape Shifter, Legend, Giant...) restent MONSTRE, on ne les invente pas.
-const CLASSES_DU_FICHIER: Dictionary = {
-	"fighter": GameConstants.Classes.GUERRIER,
-	"thief": GameConstants.Classes.VOLEUR,
-	"mage": GameConstants.Classes.MAGE,
-	"cleric": GameConstants.Classes.CLERC,
-	"ninja": GameConstants.Classes.NINJA,
-	"samurai": GameConstants.Classes.SAMURAI,
-	"bishop": GameConstants.Classes.BISHOP,
-}
+## ⚠️⚠️ LE TYPE D'UNE CRÉATURE N'EST PAS SA CLASSE (corrigé le 5 janv. 2027, signalé par l'auteur : « les
+## classes du dossier d20_wizardry qui ne sont pas monstre ce n'est pas normal c'est toi qui as dû les fixer lors
+## de l'import »). Cette table faisait d'un « Ninja » du classeur une fiche de classe NINJA, d'un « Fighter » un
+## GUERRIER… ⇒ 58 fiches du bestiaire se lisaient comme des HÉROS, et un héros n'a pas la même lecture qu'une
+## créature du compendium : sa CA se CALCULE (10 + Dextérité) au lieu de garder celle du fichier — mesuré, elles
+## affichaient 10 au lieu de 11 à 18 — et la part de caractéristique s'AJOUTE à des sauvegardes qui portent
+## déjà leur total. C'était un double compte silencieux, pas une horreur d'affichage.
+## ⭐ LE TYPE RESTE RECENSÉ (voir `recenses`, plus bas) : il informe le compte rendu de l'import sans rien poser.
+## Le bestiaire écrit ses nombres, et c'est la classe MONSTRE qui le dit au moteur.
+const CLASSES_DU_FICHIER: Dictionary = {}
 
 
 ## Importe le fichier de Wizardry. Renvoie un compte rendu :
@@ -404,7 +401,9 @@ static func _fabriquer(c: Dictionary, identifiants: PackedStringArray,
 	monstre.nom = nom
 	monstre.nom_inconnu = c["inconnu"]
 	monstre.systeme = GameConstants.SystemeRegles.D20
-	monstre.edition = GameConstants.EditionD20.EDITION_5
+	# ⚠️⚠️ L'ÉDITION N'EST PLUS ÉCRITE SUR LA FICHE (5 janv. 2027) : une fiche MUETTE suit l'édition de sa CLASSE
+	# (voir FicheEntite.get_edition et EDITION_SELON_LA_CLASSE). ⭐ C'est ce qu'il faut ici : le classeur ne dit
+	# rien des éditions, et l'écrire aurait figé toutes ces fiches en 5e le jour même de l'import.
 	monstre.sprite = _sprite(nom)
 	monstre.icon = _icone()
 
@@ -413,10 +412,11 @@ static func _fabriquer(c: Dictionary, identifiants: PackedStringArray,
 	var type: String = c["type"]
 	monstre.classe = GameConstants.Classes.MONSTRE
 	monstre.race = GameConstants.Races.MONSTRE
-	if CLASSES_DU_FICHIER.has(type.to_lower()):
-		monstre.classe = CLASSES_DU_FICHIER[type.to_lower()]
-		recenses["types reconnus comme une classe"] = \
-			int(recenses.get("types reconnus comme une classe", 0)) + 1
+	# ⭐ LE TYPE D'UNE CRÉATURE PARLE DU CLASSEUR, PAS DU MOTEUR : il est RECENSÉ (le compte rendu de l'import
+	# dit ce qu'il a vu), et il ne touche à AUCUNE fiche — voir CLASSES_DU_FICHIER, corrigée le 5 janv. 2027.
+	var types: Dictionary = recenses.get("types de créature", {})
+	types[type] = int(types.get(type, 0)) + 1
+	recenses["types de créature"] = types
 	if IMMUNITES_PAR_TYPE.has(type):
 		for etat in IMMUNITES_PAR_TYPE[type]:
 			if not monstre.statuts_immunises.has(etat):

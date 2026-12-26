@@ -63,7 +63,7 @@ constitution = 11
 intelligence = 1
 sagesse = 11
 chance = 3
-classe_armure = 7
+classe_armure = 10
 reflexe = -3
 resistances = {
 3: 100,

@@ -200,8 +200,11 @@ func test_les_monstres_ont_leur_classe() -> void:
 		var monstre := FicheEntite.new()
 		monstre.classe = id_classe
 		monstre.appliquer_definition_classe()
+		# ⭐⭐⭐⭐⭐ LA RÈGLE DEPUIS LE 5 JANV. 2027 (décision de l'auteur : « laisse la fiche en prioritaire si elle
+		# l'écrit ») : la fiche MUETTE (`EDITION_SELON_LA_CLASSE`) joue l'édition de sa classe — c'est `get_edition()`
+		# qui le dit, jamais le champ, qui peut porter -1.
 		_egal(
-			monstre.edition, def_classe.edition,
+			monstre.get_edition(), def_classe.edition,
 			"%s : la fiche d'un monstre prend l'édition de sa classe" % def_classe.nom
 		)
 		# ⚠️ LE BESTIAIRE ÉCRIT SES NOMBRES : une classe de monstre ne porte pas de table d'attaque. Le d100

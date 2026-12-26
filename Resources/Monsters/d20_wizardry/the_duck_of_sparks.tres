@@ -50,7 +50,6 @@ Nom d'origine non identifié : The Duck of Sparks.
 Spells(90%):M4"
 icon = ExtResource("5_p0apy")
 sprite = ExtResource("8_iahss")
-classe = 2
 classe_armure = 13
 mr = 25
 statuts_resistance = 25

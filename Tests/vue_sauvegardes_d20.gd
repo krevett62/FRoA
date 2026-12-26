@@ -60,7 +60,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	# ⭐ ET CE QUE LA FICHE AFFICHE VRAIMENT — la ligne exacte qu'on lit dans « Défenses ».
-	print("— FEUILLE AFFICHÉE : %s —" % GameConstants.get_nom_edition(fiche_montree.edition))
+	print("— FEUILLE AFFICHÉE : %s —" % GameConstants.get_nom_edition(fiche_montree.get_edition()))
 	for entree in [["VIG", "vigueur"], ["REF", "reflexe"], ["VOL", "volonte"]]:
 		print("ligne affichée : %s %s (%d)" % [
 			entree[0],

@@ -376,7 +376,9 @@ static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 	# ⚠️ ÉCRIT, et pas laissé au défaut de FicheEntite : tout le calcul de cet outil est celui de la
 	# 5e (la maîtrise qu'on retranche, le terme que le moteur ajoutera). Le jour où le défaut
 	# changerait, une fiche qui ne le déclare pas changerait de règle toute seule.
-	monstre.edition = GameConstants.EditionD20.EDITION_5
+	# ⚠️⚠️ L'ÉDITION N'EST PLUS ÉCRITE SUR LA FICHE (5 janv. 2027) : une fiche MUETTE suit l'édition de sa CLASSE
+	# (voir FicheEntite.get_edition et EDITION_SELON_LA_CLASSE). L'écrire ici la figeait en 5e, et régler la classe
+	# en 3e ou en 4e n'aurait plus rien changé pour elle.
 	# ⭐ Le sprite de l'auteur s'il existe (voir DOSSIER_SPRITES), l'icône de remplacement sinon : une
 	# créature qui n'a pas encore son image reste servie comme avant, et celle qui l'a ne la perd plus
 	# au prochain import.
@@ -393,7 +395,14 @@ static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 	monstre.chance = _entier(_champ(bloc, "cha"))
 
 	# La défense et les réserves.
-	monstre.classe_armure = _entier(_champ(bloc, "ac"))
+	#
+	# ⚠️⚠️ LA CA S'ÉCRIT **NETTE** DEPUIS LE 5 JANV. 2027 (décision de l'auteur : « l'erreur au départ c'est d'être
+	# parti lors de l'import sur valeur = CA totale alors qu'elle aurait dû déduire le modificateur de dextérité »).
+	# Le moteur ajoute la Dextérité à la lecture, pour TOUT LE MONDE : écrire l'AC brut du compendium la compterait
+	# deux fois (mesuré : jusqu'à +9 par fiche). On retire donc la part que le jeu rajoutera — la Dextérité, dont le
+	# modificateur suit le plafond d'armure — et la créature joue exactement l'AC de son fichier.
+	# ⚠️ Les caractéristiques sont écrites JUSTE AU-DESSUS : c'est ce qui rend ce calcul possible ici.
+	monstre.classe_armure = _entier(_champ(bloc, "ac")) - monstre.get_modificateur_dexterite_pour_la_ca()
 	var pv := _champ(bloc, "hp")
 	monstre.pv_max = maxi(1, _entier(pv))
 	monstre.pv_actuels = monstre.pv_max

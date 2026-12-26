@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : CLONE."
 icon = ExtResource("3_y6i8s")
 sprite = ExtResource("6_goouw")
-classe = 0
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
 level = 18

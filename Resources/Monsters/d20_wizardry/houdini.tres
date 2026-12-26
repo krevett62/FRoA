@@ -85,7 +85,6 @@ Spells(5%):M6 Can steal(85%)
 Regen 1hp per round"
 icon = ExtResource("5_uahiw")
 sprite = ExtResource("8_6ijbk")
-classe = 1
 classe_armure = 26
 mr = 45
 statuts_resistance = 65

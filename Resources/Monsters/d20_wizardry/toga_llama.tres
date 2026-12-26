@@ -50,7 +50,6 @@ Nom d'origine non identifié : Animal in Robes.
 Spells(100%):C4"
 icon = ExtResource("5_cl0s7")
 sprite = ExtResource("8_wukpi")
-classe = 3
 classe_armure = 13
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

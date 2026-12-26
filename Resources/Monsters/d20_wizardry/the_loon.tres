@@ -114,7 +114,6 @@ Spells(75%):M7
 Regen 4hp per round"
 icon = ExtResource("5_gqiki")
 sprite = ExtResource("8_pq1ph")
-classe = 9
 classe_armure = 32
 mr = 100
 statuts_resistance = 100

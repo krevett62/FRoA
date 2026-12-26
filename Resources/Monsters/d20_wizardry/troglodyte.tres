@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Caveman."
 icon = ExtResource("3_5mrqq")
 sprite = ExtResource("6_30ifh")
-classe = 0
 classe_armure = 11
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

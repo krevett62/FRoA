@@ -53,7 +53,6 @@ Nom d'origine non identifié : Regal Figure.
 Spells(70%):C5"
 icon = ExtResource("5_m1rb5")
 sprite = ExtResource("8_3550a")
-classe = 3
 classe_armure = 18
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

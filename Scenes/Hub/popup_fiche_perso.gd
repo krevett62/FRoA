@@ -1102,7 +1102,7 @@ func _texte_onglet_status() -> String:
 ##
 ## Rend { "nombre": int, "points": bool } — vide quand il n'y a rien à distribuer du tout.
 func _reste_a_distribuer(p: FicheEntite) -> Dictionary:
-	if p.edition == GameConstants.EditionD20.EDITION_3:
+	if p.get_edition() == GameConstants.EditionD20.EDITION_3:
 		var points := p.get_points_competences_disponibles()
 		return {"nombre": points, "points": true} if points > 0 else {}
 	var choix := p.get_competences_maitrisables_restantes()

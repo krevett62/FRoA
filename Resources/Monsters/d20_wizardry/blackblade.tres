@@ -70,7 +70,6 @@ Nom d'origine non identifié : Swordsman.
 On hit, chance for:sleep, poison"
 icon = ExtResource("3_x1q8q")
 sprite = ExtResource("6_62bmb")
-classe = 0
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Fierce Warrior."
 icon = ExtResource("3_28g7t")
 sprite = ExtResource("6_buq2d")
-classe = 0
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

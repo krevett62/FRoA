@@ -300,4 +300,173 @@ func test_ce_que_le_bouclier_donne() -> void:
 	_fin("Ce que le Bouclier donne (mesuré sur l'état réel)")
 
 
+## ==============================================================================
+## 5. LE SOCLE DE LA CA, ET L'ARMURE NATURELLE DE LA RACE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA RÈGLE DU 5 JANV. 2027 (décision de l'auteur : « oui tu peux faire valeur = socle et donner une valeur
+## sur la race, en effet c'est un oubli de notre part »).
+##
+## ⚠️⚠️ CE QUE CE TEST ÉPROUVE, ET POURQUOI IL N'ÉCRIT AUCUN CHIFFRE EN DUR : la formule partait de la CONSTANTE
+## `BASE_DE_LA_CA` et ignorait donc le champ `classe_armure` — une armure naturelle écrite sur une fiche ne comptait
+## pas (10, 12, 15 et 18 donnaient tous la même CA). On prend donc la valeur par défaut du champ comme référence et
+## on vérifie que **tout ce qu'on y écrit de plus** se retrouve dans la CA : le test ne peut pas mentir le jour où
+## la base change.
+func test_le_champ_de_la_ca_est_le_socle() -> void:
+	_debut("Le champ de la CA est le SOCLE de la formule, et non une constante ignorée")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var perso := _clerc()
+	perso.appliquer_race()
+	perso.appliquer_definition_classe()
+	var socle: int = FicheEntite.BASE_DE_LA_CA
+	perso.classe_armure = socle
+	var ca_au_defaut := perso.get_stat_totale("classe_armure")
+
+	# ⚠️ LE CHAMP EST LU : deux points écrits dessus se retrouvent dans la CA, sans aucun objet.
+	perso.classe_armure = socle + 2
+	_egal(perso.get_stat_totale("classe_armure"), ca_au_defaut + 2,
+		"Deux points de socle donnent deux points de CA")
+
+	# ⚠️ ET IL SE LIT À CHAQUE FOIS : c'est la Dextérité du moment qui bouge la CA, pas le champ.
+	var dexterite_avant := perso.dexterite
+	perso.dexterite = dexterite_avant + 4
+	_egal(perso.get_stat_totale("classe_armure"), ca_au_defaut + 2 + 2,
+		"Une Dextérité qui monte de 4 (Dex 15 : +2) donne deux points de CA de plus")
+	perso.dexterite = dexterite_avant
+
+	# ⭐⭐ ET UNE CRÉATURE SE CALCULE COMME TOUT LE MONDE (unification du 5 janv. 2027) : sa fiche porte la valeur
+	# NETTE de son compendium — c'est la passe des 563 fiches qui l'a écrite — et le moteur y ajoute sa Dextérité.
+	var bete := FicheEntite.new()
+	bete.nom = "Une bête"
+	bete.classe = GameConstants.Classes.MONSTRE
+	bete.dexterite = 18
+	var part_de_la_bete := bete.get_modificateur_dexterite_pour_la_ca()
+	bete.classe_armure = socle + 5 - part_de_la_bete
+	_egal(bete.get_stat_totale("classe_armure"), socle + 5,
+		"Une créature joue son socle net plus sa Dextérité, comme un héros")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Le champ de la CA est le SOCLE de la formule, et non une constante ignorée")
+
+
+## ⭐⭐⭐⭐⭐ L'ARMURE NATURELLE D'UNE RACE, LUE EN DIRECT — les écailles d'un dragon, la peau de pierre d'un golem.
+##
+## ⚠️ RIEN N'EST ÉCRIT SUR LE DISQUE : c'est la définition CHARGÉE qu'on retouche, puis on la REMET exactement dans
+## l'état où on l'a trouvée (le catalogue est partagé par toute la suite — un test qui le laisserait modifié
+## changerait le sens des suivants). C'est ce va-et-vient qui éprouve le « lu en direct » : une valeur qui ne
+## reviendrait pas dirait que la CA a gravé la part de race au lieu de la relire.
+func test_l_armure_naturelle_de_la_race() -> void:
+	_debut("Une race donne une armure naturelle, et la CA la suit dans les deux sens")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var def_race: DefinitionRace = DefinitionsPersonnage.get_race(GameConstants.Races.HUMAIN)
+	if def_race == null:
+		_verifier(false, "Le catalogue doit porter une définition pour HUMAIN")
+		GameState.systeme_de_regles = systeme_avant
+		_fin("Une race donne une armure naturelle, et la CA la suit dans les deux sens")
+		return
+	var valeur_du_catalogue: int = def_race.classe_armure_naturelle
+
+	var perso := _clerc()
+	perso.classe_armure = FicheEntite.BASE_DE_LA_CA
+	def_race.classe_armure_naturelle = 0
+	var ca_sans_race := perso.get_stat_totale("classe_armure")
+	_egal(perso.get_classe_armure_de_la_race(), 0, "Une race qui ne dit rien ne donne rien")
+
+	def_race.classe_armure_naturelle = 3
+	_egal(perso.get_classe_armure_de_la_race(), 3, "La race dit maintenant 3")
+	_egal(perso.get_stat_totale("classe_armure"), ca_sans_race + 3, "…et la CA gagne ses trois points")
+
+	# ⚠️ LE SOCLE DE LA FICHE ET L'ARMURE DE LA RACE SE CUMULENT : une carapace et une armure naturelle sont deux
+	# choses, et la fiche parle avant sa race sans l'effacer.
+	perso.classe_armure = FicheEntite.BASE_DE_LA_CA + 2
+	_egal(perso.get_stat_totale("classe_armure"), ca_sans_race + 5, "Le socle de la fiche s'y ajoute")
+
+	# ⭐⭐ UNE CRÉATURE AUSSI REÇOIT L'ARMURE NATURELLE DE SA RACE (unification du 5 janv. 2027 : plus personne
+	# n'est hors jeu). C'est un trait d'ESPÈCE — les écailles d'un dragon valent pour un dragon, héros ou non.
+	var bete := FicheEntite.new()
+	bete.nom = "Une bête"
+	bete.classe = GameConstants.Classes.MONSTRE
+	bete.race = GameConstants.Races.HUMAIN
+	bete.classe_armure = 18
+	_egal(bete.get_stat_totale("classe_armure"), 18 + 3,
+		"Une créature reçoit l'armure naturelle de sa race")
+
+	def_race.classe_armure_naturelle = valeur_du_catalogue
+	_egal(perso.get_classe_armure_de_la_race(), valeur_du_catalogue,
+		"La définition est remise dans l'état où on l'a trouvée")
+	_egal(perso.get_stat_totale("classe_armure"), ca_sans_race + 2 + valeur_du_catalogue,
+		"…et la CA suit son retour")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Une race donne une armure naturelle, et la CA la suit dans les deux sens")
+
+
+## ⭐⭐⭐⭐⭐ PLUS AUCUNE CLASSE N'ÉCHAPPE AU CALCUL DE LA CA — unification du 5 janv. 2027 (décision de l'auteur :
+## « ok on va unifier tout le monde dans la façon d'écrire la CA… l'erreur au départ c'est d'être parti lors de
+## l'import sur valeur = CA totale alors qu'elle aurait dû déduire le modificateur de dextérité »).
+##
+## ⚠️ CE TEST REMPLACE CELUI QUI FIGEAIT LA RÈGLE PRÉCÉDENTE (une créature d'une autre classe se calculait comme un
+## héros, mais la classe MONSTRE gardait sa CA finale). Il n'y a plus qu'un calcul : le socle de la fiche + la
+## Dextérité du moment + l'armure naturelle de la race, puis le terme de l'édition.
+##
+## ⭐ CE QUI COMPTE ICI : la MÊME valeur écrite donne la MÊME CA quelle que soit la classe — et une créature du
+## bestiaire joue la CA de son compendium parce que sa fiche porte la valeur NETTE (la passe des 563 fiches, voir
+## `Outils/ca_nette_des_monstres.gd`).
+func test_toutes_les_classes_calculent_la_ca_de_la_meme_facon() -> void:
+	_debut("La CA se calcule de la même façon pour toutes les classes")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var socle := 12
+	var resultats := {}
+	# ⚠️ LES ÉTIQUETTES SONT ÉCRITES ICI, VOLONTAIREMENT : on ne passe PAS par `DefinitionsPersonnage.nom_de_classe()`,
+	# qui exige qu'une FICHE existe pour la classe et pousserait une erreur de DONNÉES pour les classes de créature
+	# que le dossier de classes ne contient pas (BRUTE_4ED, FE_KNIGHT). Ce test porte sur le calcul, pas sur les noms.
+	var classes := {
+		"un héros (Guerrier)": GameConstants.Classes.GUERRIER,
+		"une créature (Monstre)": GameConstants.Classes.MONSTRE,
+		"une brute 4e (une classe de créature, autre que Monstre)": GameConstants.Classes.BRUTE_4ED,
+		"un chevalier du SRPG": GameConstants.Classes.FE_KNIGHT,
+	}
+	for etiquette in classes:
+		var perso := FicheEntite.new()
+		perso.nom = "Une créature"
+		perso.classe = classes[etiquette]
+		perso.race = GameConstants.Races.MONSTRE   # aucune armure naturelle : on isole le socle et la Dextérité
+		perso.edition = GameConstants.EditionD20.EDITION_3
+		perso.level = 10
+		perso.dexterite = 14
+		perso.classe_armure = socle
+		var ca := perso.get_stat_totale("classe_armure")
+		resultats[etiquette] = ca
+		_egal(ca, socle + perso.get_modificateur_dexterite_pour_la_ca(),
+			"%s : le socle de la fiche plus sa Dextérité" % etiquette)
+	_egal(resultats.values().count(resultats.values()[0]), resultats.size(),
+		"…et TOUTES les classes donnent la même CA : aucune n'est hors jeu")
+
+	# ⚠️ LE TERME DE L'ÉDITION CONTINUE DE S'APPLIQUER, à tout le monde également — c'est le « 0.5 x niveau » de
+	# l'auteur. On lit le terme au lieu de l'écrire, pour que le test suive la règle le jour où elle change.
+	var temoin := FicheEntite.new()
+	temoin.nom = "Un témoin"
+	temoin.classe = GameConstants.Classes.BRUTE_4ED
+	temoin.race = GameConstants.Races.MONSTRE
+	temoin.level = 10
+	temoin.dexterite = 14
+	temoin.classe_armure = socle
+	temoin.edition = GameConstants.EditionD20.EDITION_3
+	var en_3e := temoin.get_stat_totale("classe_armure")
+	temoin.edition = GameConstants.EditionD20.EDITION_4
+	var terme_4e := temoin.get_terme_edition("classe_armure")
+	_verifier(terme_4e > 0, "En 4e, la CA reçoit un terme de niveau (%d)" % terme_4e)
+	_egal(temoin.get_stat_totale("classe_armure"), en_3e + terme_4e,
+		"En 4e : la même CA, plus le terme de l'édition")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("La CA se calcule de la même façon pour toutes les classes")
+
+
 

@@ -92,7 +92,6 @@ On hit, chance for:instant death
 Spells(50%):M3"
 icon = ExtResource("5_gxdbg")
 sprite = ExtResource("8_qoqkm")
-classe = 0
 classe_armure = 20
 mr = 50
 statuts_resistance = 75

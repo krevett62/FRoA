@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Ugly Humanoid."
 icon = ExtResource("3_uk7bv")
 sprite = ExtResource("6_h5pjt")
-classe = 0
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
 level = 2

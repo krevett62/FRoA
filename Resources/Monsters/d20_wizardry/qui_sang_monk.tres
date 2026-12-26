@@ -53,7 +53,6 @@ On hit, chance for:instant death
 Spells(50%):C2"
 icon = ExtResource("5_ydooj")
 sprite = ExtResource("8_rnt7n")
-classe = 9
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

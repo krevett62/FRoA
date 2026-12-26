@@ -67,7 +67,7 @@ alignement = 0
 force = 1
 dexterite = 1
 intelligence = 14
-classe_armure = 5
+classe_armure = 10
 reflexe = 2
 resistances = {
 12: 100

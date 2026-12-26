@@ -44,7 +44,6 @@ Nom d'origine non identifié : Man in Robes.
 Spells(100%):M2"
 icon = ExtResource("5_qogce")
 sprite = ExtResource("8_41ymq")
-classe = 2
 classe_armure = 11
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

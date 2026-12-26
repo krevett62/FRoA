@@ -116,7 +116,7 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 	var etat_ligne := {"total": total, "marque": marque, "de_classe": de_classe}
 	# ⚠️ La façon de payer dépend de l'ÉDITION DE LA FICHE, jamais de la partie : c'est elle qui dit
 	# si les compétences se paient en points (3e) ou se choisissent (4e et 5e).
-	match fiche.edition:
+	match fiche.get_edition():
 		GameConstants.EditionD20.EDITION_3:
 			etat_ligne["moins"] = _creer_bouton_de_signe(ligne, id, -1)
 			etat_ligne["plus"] = _creer_bouton_de_signe(ligne, id, 1)
@@ -282,7 +282,7 @@ func _ecrire_etat() -> void:
 	# même liste de classe porte les DEUX façons de payer (les points de la 3e et le nombre de
 	# choix de la 4e/5e, voir COMPETENCES_DE_CLASSE_PAR_ARCHETYPE), et c'est le personnage qui est
 	# en 3e ou en 5e. Lire les champs de la classe annoncerait des points à un personnage de 5e.
-	if fiche.edition == GameConstants.EditionD20.EDITION_3:
+	if fiche.get_edition() == GameConstants.EditionD20.EDITION_3:
 		if def_classe.points_competences_par_niveau <= 0:
 			_etat.text = "%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance." % def_classe.nom
 			return

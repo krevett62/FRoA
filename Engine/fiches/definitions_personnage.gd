@@ -1268,6 +1268,17 @@ static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionCla
 		id_classe, GameConstants.EditionD20.EDITION_5
 	)
 	def_classe.edition = edition
+	# ⭐⭐⭐⭐⭐ LE TERME D'ATTAQUE DU DÉFAUT D'UNE CLASSE DU d20 (5 janv. 2027 — RÉPARATION D'UNE RÉGRESSION
+	# MESURÉE). Le terme d'attaque est une DONNÉE (`DefinitionClasse.terme_attaque`), et les classes qui ont un
+	# .tres l'écrivent. Une classe SANS ressource — celles du bestiaire, voir plus haut : « les classes de
+	# monstre … devraient avoir un repli » — n'en aurait donc aucun, et PERDRAIT la maîtrise que le terme
+	# d'ÉDITION lui donnait avant : mesuré, les 9 fiches de `Resources/Monsters/d20_wizardry/` qui portent la
+	# classe Ninja (absente du dossier du jeu, donc lue ici) passaient de 4 à 0 à l'attaque.
+	# ⚠️ RIEN POUR LE d100 NI LE SRPG : le terme ne s'applique JAMAIS hors du d20 (voir FicheEntite.get_stat_totale,
+	# qui ne le lit que là) — le poser n'aurait aucun effet et mentirait sur ce que la classe vaut. Les monstres du
+	# classeur (MINION, BOSS, …) sont déclarés d100 : leur terme reste vide, comme avant.
+	if systeme == GameConstants.SystemeRegles.D20:
+		def_classe.terme_attaque = GameConstants.DD_BONUS_DE_MAITRISE
 	def_classe.disponible = not CLASSES_INDISPONIBLES.has(id_classe)
 	# NOTE : la croissance du d100 et sa courbe d'XP sont posées à la FIN de cette fonction,
 	# après les tables du d20 — sinon _progression_xp() écraserait la courbe.

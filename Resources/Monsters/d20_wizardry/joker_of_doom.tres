@@ -52,7 +52,6 @@ Nom d'origine non identifié : Strange Clown.
 On hit, chance for:poison, instant death"
 icon = ExtResource("3_6fbuj")
 sprite = ExtResource("6_dc67e")
-classe = 9
 classe_armure = 18
 mr = 30
 statuts_resistance = 40

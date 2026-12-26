@@ -204,6 +204,19 @@ func _validate_property(propriete: Dictionary) -> void:
 ## ⚠️ ELLE DONNE DE LA PLACE, PAS DES SOINS : le maximum monte, et les PV actuels ne suivent qu'à la
 ## montée de niveau (voir FicheEntite.augmenter_niveau).
 @export var pv_bonus: String = ""
+## ⭐⭐⭐⭐⭐ L'ARMURE NATURELLE DE LA RACE (5 janv. 2027 — décision de l'auteur : « donner une valeur sur la race, en
+## effet c'est un oubli de notre part »). Les écailles d'un dragon, la peau de pierre d'un golem : une défense qui vient
+## de l'ESPÈCE, pas d'une pièce d'équipement.
+##
+## ⭐ ELLE EST RELUE À CHAQUE FOIS, comme les immunités de la race et son déplacement : rien n'est gravé à la création,
+## donc une retouche de ce fichier profite AUSSI aux personnages déjà créés — et un monstre importé, qui n'appelle
+## jamais `appliquer_race()`, en profite pareil.
+##
+## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN », comme partout dans ce projet : une race qui ne dit rien ne change rien.
+## ⚠️ ELLE N'ENTRE QUE DANS LA CA DU d20 (`FicheEntite.get_stat_totale`, à côté de la Dextérité) : le d100 a sa propre
+## défense (`bonus_classe_armure`, qui part de la Constitution) et un MONSTRE écrit sa CA finale dans sa fiche — ni
+## l'un ni l'autre n'a besoin d'une part de race.
+@export var classe_armure_naturelle: int = 0
 ## Les classes que CETTE race accepte d'embrasser. Vide = toutes. ⚠️ C'est SA règle, écrite ici et
 ## nulle part ailleurs : aucune configuration de partie ne restreint ni ne libère une race.
 @export var classes_autorisees: Array[GameConstants.Classes] = []

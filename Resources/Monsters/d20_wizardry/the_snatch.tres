@@ -45,7 +45,6 @@ Nom d'origine non identifié : The Snatch.
 Can steal(80%)"
 icon = ExtResource("3_w3x4c")
 sprite = ExtResource("6_kkqp7")
-classe = 1
 classe_armure = 23
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

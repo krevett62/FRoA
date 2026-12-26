@@ -63,7 +63,6 @@ Nom d'origine non identifié : Quasimodo.
 Can steal(35%)"
 icon = ExtResource("3_lf243")
 sprite = ExtResource("6_t61j2")
-classe = 9
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

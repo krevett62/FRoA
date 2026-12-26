@@ -44,7 +44,6 @@ Nom d'origine non identifié : Sub-Mariner.
 On hit, chance for:poison"
 icon = ExtResource("3_dad82")
 sprite = ExtResource("6_wby3m")
-classe = 0
 classe_armure = 17
 mr = 15
 statuts_resistance = 35

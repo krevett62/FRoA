@@ -74,7 +74,6 @@ Spells(50%):C5
 Breath attack(60%, Fire) Regen 4hp per round"
 icon = ExtResource("5_s54yg")
 sprite = ExtResource("8_b6qlc")
-classe = 3
 classe_armure = 14
 mr = 25
 statuts_resistance = 35

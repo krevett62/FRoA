@@ -45,7 +45,6 @@ Nom d'origine non identifié : Scuffle.
 Can steal(50%)"
 icon = ExtResource("3_1te5o")
 sprite = ExtResource("6_fkucm")
-classe = 1
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

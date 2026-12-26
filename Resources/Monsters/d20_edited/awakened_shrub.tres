@@ -46,7 +46,7 @@ force = 3
 dexterite = 8
 constitution = 11
 chance = 6
-classe_armure = 9
+classe_armure = 10
 resistances = {
 1: 50,
 3: -25

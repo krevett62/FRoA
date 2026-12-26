@@ -53,6 +53,21 @@ func _validate_property(propriete: Dictionary) -> void:
 		# les slots nommés AVEC LEUR RANG, lu sur la clé de `NOMS_SLOTS` — pas sur la place du mot dans sa table.
 		"equipement":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_noms_des_slots())
+		# ⭐⭐⭐⭐⭐ L'ÉDITION SE CHOISIT AVEC SES MOTS, Y COMPRIS « CELLE DE MA CLASSE » (5 janv. 2027) : le champ
+		# est un ENTIER dont -1 veut dire « je n'écris rien » (voir EDITION_SELON_LA_CLASSE), donc un menu
+		# automatique afficherait « -1 » sans rien expliquer. ⚠️ LE MENU PORTE SES VALEURS EN CLAIR (mot:nombre) :
+		# l'inspecteur écrit alors -1, 0, 1 ou 2 — jamais la PLACE du mot dans la liste, qui se serait décalée
+		# au premier ajout. Les trois libellés viennent du catalogue (`get_nom_edition`).
+		"edition":
+			propriete.hint = PROPERTY_HINT_ENUM
+			var editions := PackedStringArray(["selon la classe:%d" % EDITION_SELON_LA_CLASSE])
+			for valeur in [
+				GameConstants.EditionD20.EDITION_3,
+				GameConstants.EditionD20.EDITION_4,
+				GameConstants.EditionD20.EDITION_5,
+			]:
+				editions.append("%s:%d" % [GameConstants.get_nom_edition(valeur), valeur])
+			propriete.hint_string = ",".join(editions)
 
 @export_group("Identité")
 ## Le nom de la créature, tel qu'il s'affiche dans les combats, le journal et sa fiche.
@@ -338,7 +353,24 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var stat_10: int = 10
 
 @export_group("Défenses")
-## La CLASSE D'ARMURE de la créature — une BASE : la Dextérité s'y ajoute à la lecture (voir `BASE_DE_LA_CA`).
+## La CLASSE D'ARMURE de la créature.
+##
+## ⭐⭐⭐⭐⭐ C'EST LE **SOCLE** DE LA FORMULE, ET ELLE VAUT POUR TOUT LE MONDE (5 janv. 2027 — décision de l'auteur :
+## « ok on va unifier tout le monde dans la façon d'écrire la CA… l'erreur au départ c'est d'être parti lors de
+## l'import sur valeur = CA totale alors qu'elle aurait dû déduire le modificateur de dextérité »).
+##
+## La CA jouée vaut : CE CHAMP + la Dextérité du moment + l'armure naturelle de la race, puis le terme de l'édition,
+## les objets, les états et les dons (voir get_stat_totale). Sa valeur par défaut, 10, est la base du d20.
+##
+## ⚠️⚠️ CE QU'ELLE CORRIGE, EN DEUX TEMPS : la formule partait de la CONSTANTE `BASE_DE_LA_CA` (10) et **IGNORAIT ce
+## champ** — écrire 12 ne servait à rien (mesuré : 10, 12, 15 et 18 donnaient tous 12). Une fois le champ lu, il
+## restait la branche `classe == MONSTRE`, qui prenait le champ pour un TOTAL : il **fallait** alors y écrire la CA du
+## compendium. C'est cette écriture-là qui était l'erreur — elle ne se combinera jamais avec la Dextérité.
+##
+## ⭐⭐ DONC UNE CRÉATURE ÉCRIT SA CA **NETTE** : la valeur du compendium MOINS sa Dextérité (moins l'armure
+## naturelle de sa race). Le moteur rajoute ces deux parts à la lecture, et la créature joue exactement la CA de son
+## compendium. La passe du 5 janv. 2027 a réécrit les 563 fiches du bestiaire d20 ainsi (voir
+## `Outils/ca_nette_des_monstres.gd`) : leur CA jouée n'a pas bougé d'un point.
 @export var classe_armure: int = 10
 ## Le bonus de jet de SAUVEGARDE de Vigueur.
 @export var vigueur: int = 0
@@ -476,8 +508,8 @@ func get_animations_tactiques() -> SpriteFrames:
 ## niveau * modificateur de constitution »).
 ##
 ## Le champ ne porte donc QUE la somme des dés de vie gagnés. La Constitution (niveau × modificateur)
-## s'ajoute À LA LECTURE, dans `get_stat_totale` — exactement comme la Dextérité s'ajoute à la CA (voir
-## `BASE_DE_LA_CA`, même correction, même motif).
+## s'ajoute À LA LECTURE, dans `get_stat_totale` — exactement comme la Dextérité s'ajoute à la CA (voir la branche
+## « classe_armure », même correction, même motif).
 ##
 ## ⚠️ C'est ce qui fait qu'un changement de Constitution déplace les PV de tout le monde, à n'importe quel
 ## niveau (« un changement de constitution doit se refléter sur les pv quel que soit le niveau ! ») : un
@@ -568,11 +600,20 @@ func get_animations_tactiques() -> SpriteFrames:
 ## les deux : ce champ dit lequel, pour pouvoir trier et retrouver les ressources d'un système
 ## quand on en prépare deux. Il ne sert pas au code — il sert à l'ÉDITEUR.
 @export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
-## ⭐ L'ÉDITION du d20 de cette créature (voir GameConstants.EditionD20) : recopiée de sa classe à
-## la création, et SAUVEGARDÉE. C'est elle — et pas un réglage de la partie — qui décide de ce que
-## le niveau ajoute aux nombres : un monstre de 3e et un héros de 5e se battent donc dans le même
-## combat, chacun avec sa règle. Sans effet hors du d20.
-@export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
+## LA VALEUR DE `edition` QUI VEUT DIRE « CETTE FICHE N'ÉCRIT RIEN : elle suit CELLE DE SA CLASSE » (voir
+## `get_edition`). ⚠️ C'est ce qui permet à une classe réglée en 4e d'entraîner TOUTES ses fiches muettes sans
+## qu'aucune ne soit réécrite — et à une fiche de dire le contraire de sa classe quand elle le veut.
+const EDITION_SELON_LA_CLASSE: int = -1
+## ⭐⭐⭐⭐⭐ L'ÉDITION DU d20 DE CETTE FICHE, ET C'EST ELLE QUI L'EMPORTE QUAND ELLE L'ÉCRIT (décision de l'auteur,
+## 5 janv. 2027 : « laisse la fiche en prioritaire si elle l'écrit »). C'est elle — et pas un réglage de la
+## partie — qui décide de ce que le niveau ajoute aux nombres : un monstre de 3e et un héros de 5e se battent
+## donc dans le même combat, chacun avec sa règle. Sans effet hors du d20, et SAUVEGARDÉE.
+## ⚠️⚠️« JE N'ÉCRIS RIEN » EST UNE VALEUR À PART ENTIÈRE (`EDITION_SELON_LA_CLASSE`, le défaut) : la fiche suit
+## alors l'édition de sa CLASSE. Sans elle, on ne saurait pas distinguer « 5e » de « pas d'avis » — et une fiche
+## muette serait figée en 5e au lieu de suivre une classe passée en 4e.
+## ⚠️ NE JAMAIS LIRE CE CHAMP DIRECTEMENT : passer par `get_edition()`, sans quoi la sentinelle voyage dans les
+## calculs. Les deux fiches du bestiaire Wizardry qui déclarent leur édition (3e et 4e) montrent l'usage.
+@export var edition: int = EDITION_SELON_LA_CLASSE
 ## ⭐⭐⭐⭐⭐ CE QUE CETTE FICHE AJOUTE À SON ATTAQUE, EN PLUS DE LA TABLE DE SA CLASSE (5 janv. 2027).
 ## Même contrat que `scaling_dd` : la FICHE parle si elle NOMME, et c'est sa CLASSE qui parle sinon — le vide
 ## (le défaut) ne dit donc rien de plus. Une créature d'une autre édition que sa classe, ou un monstre qui suit
@@ -2813,6 +2854,22 @@ func get_terme_attaque() -> String:
 	return String(def_classe.terme_attaque)
 
 
+## L'ÉDITION QUE CETTE FICHE JOUE VRAIMENT — LA SIENNE QUAND ELLE L'ÉCRIT, CELLE DE SA CLASSE SINON (décision de
+## l'auteur, 5 janv. 2027 : « laisse la fiche en prioritaire si elle l'écrit »).
+## ⭐⭐⭐⭐⭐ MÊME CONTRAT QUE `get_terme_attaque` ET `get_scaling_dd` : le SPÉCIFIQUE l'emporte, et « rien d'écrit »
+## renvoie au GÉNÉRAL. Une classe réglée en 4e entraîne donc avec elle toutes ses fiches muettes, et une fiche qui
+## déclare autre chose (les deux assassins du bestiaire Wizardry, l'un en 3e et l'autre en 4e) garde la sienne.
+## ⚠️⚠️ C'EST LA SEULE PORTE DE LECTURE DE L'ÉDITION : le champ peut porter `EDITION_SELON_LA_CLASSE` (-1), une
+## valeur qui n'a de sens nulle part ailleurs — ni dans un `match`, ni dans un calcul, ni à l'écran.
+func get_edition() -> GameConstants.EditionD20:
+	if edition >= 0:
+		return edition
+	var def_classe := get_definition_classe()
+	if def_classe != null:
+		return def_classe.edition
+	return GameConstants.EditionD20.EDITION_5
+
+
 ## LA TABLE D'ATTAQUE DE LA CLASSE DE CETTE FICHE, lue au niveau du personnage. 0 quand elle n'en déclare
 ## aucune — c'est le DÉFAUT de `DefinitionClasse.attaque`, et ce que portent les classes de 4e et de 5e, où
 ## c'est le TERME qui parle.
@@ -2843,7 +2900,7 @@ func _progression_d_attaque_de_la_classe() -> int:
 ## pour ses trois SAUVEGARDES — son ATTAQUE se lit par `get_terme_edition`, avec la table que la CLASSE déclare.
 ## Ici la 3e vaut 0, et c'est voulu : une compétence de 3e se paie en points.
 func get_bonus_edition() -> int:
-	match edition:
+	match get_edition():
 		GameConstants.EditionD20.EDITION_4:
 			return Formules.valeur(GameConstants.TERME_DEMI_NIVEAU, level, false)
 		GameConstants.EditionD20.EDITION_5:
@@ -2878,7 +2935,8 @@ func get_terme_edition(nom_stat: String) -> int:
 	if nom_stat == "attaque":
 		return Formules.valeur(get_terme_attaque(), level, false) + _progression_d_attaque_de_la_classe()
 	var est_competence := nom_stat in COMPETENCES_CONNUES
-	match edition:
+	# ⚠️ PAR `get_edition()`, JAMAIS PAR LE CHAMP : une fiche muette (le défaut) joue l'édition de sa CLASSE.
+	match get_edition():
 		GameConstants.EditionD20.EDITION_3:
 			# ⭐⭐⭐ LA 3e DONNE AUSSI UN TERME À SES SAUVEGARDES, ET À ELLES SEULES (demande de l'auteur,
 			# 24 déc. 2026 : « maitrisée: 2 + niveau/2, non maitrisée: niveau/3 »). C'est la MÊME paire
@@ -2949,7 +3007,7 @@ func get_degre_competence(competence: String) -> float:
 	if (
 		def_classe != null
 		and def_classe.demi_maitrise
-		and edition == GameConstants.EditionD20.EDITION_5
+		and get_edition() == GameConstants.EditionD20.EDITION_5
 	):
 		return DEMI_MAITRISE
 	return 0.0
@@ -2975,10 +3033,10 @@ func competence_est_expertisee(competence: String) -> bool:
 ## « maîtrisée » ne veut rien dire en 3e. Les écrans ne font que poser le sigle — c'est pour ça qu'il
 ## est ici, avec les nombres qu'il décrit, et pas dans un écran.
 func get_marque_competence(competence: String) -> String:
-	if edition == GameConstants.EditionD20.EDITION_3:
+	if get_edition() == GameConstants.EditionD20.EDITION_3:
 		var rang := get_rang_competence(competence)
 		return "R%d" % rang if rang > 0 else ""
-	if edition == GameConstants.EditionD20.EDITION_4:
+	if get_edition() == GameConstants.EditionD20.EDITION_4:
 		return "M" if get_degre_competence(competence) > 0.0 else ""
 	var degre := get_degre_competence(competence)
 	if degre >= EXPERTISE:
@@ -3013,8 +3071,14 @@ func get_modificateur_dexterite_pour_la_ca() -> int:
 	return modificateur if plafond < 0 else mini(modificateur, plafond)
 
 
-## ⭐ LA BASE DE LA CA DU d20 : 10, plus la Dextérité du personnage (voir get_stat_totale). Le champ
-## `classe_armure` d'un HÉROS ne porte donc QUE cette base — un MONSTRE, lui, y met sa CA finale.
+## ⭐⭐⭐ LA VALEUR PAR DÉFAUT DU SOCLE DE LA CA (10) : celle que toute fiche neuve porte et que la création de
+## personnage écrit (`creation_personnage.creer`).
+##
+## ⚠️⚠️ ELLE N'EST PLUS UNE PARTIE DE LA FORMULE (5 janv. 2027, décision de l'auteur : « oui tu peux faire
+## valeur = socle »). La CA d'un héros vaut désormais **le champ `classe_armure`** + la Dextérité du moment + l'armure
+## naturelle de sa race (voir la branche « classe_armure » de get_stat_totale). Cette constante était autrefois
+## ajoutée À LA PLACE du champ — ce qui rendait inopérante toute armure naturelle écrite sur une fiche (mesuré : 10,
+## 12, 15 et 18 donnaient tous 12). Elle reste donc ce qu'elle doit être : le défaut du champ, et rien d'autre.
 const BASE_DE_LA_CA: int = 10
 
 
@@ -3094,28 +3158,36 @@ func get_stat_totale(nom_stat: String) -> int:
 	# de Magie) s'ajoutent ensuite, une seule fois.
 	match nom_stat:
 		"classe_armure":
-			# ⭐⭐ LA CA DU d20 SE CALCULE, ELLE NE SE STOCKE PAS. Trois cas, et le champ
-			# `classe_armure` n'a pas le même sens dans les trois :
-			#   • le d100 ne le lit pas du tout (sa défense est « Constitution + bonus ») ;
-			#   • un MONSTRE y porte sa CA FINALE (celle du compendium : « dragon 19 », « zombie 9 »),
-			#     Dextérité déjà comprise — on n'y touche pas ;
-			#   • un HÉROS la CALCULE : 10 + sa Dextérité DU MOMENT, plafonnée par ses armures.
+			# ⭐⭐⭐⭐⭐ UN SEUL CALCUL POUR TOUT LE MONDE (5 janv. 2027 — décision de l'auteur : « ok on va unifier
+			# tout le monde dans la façon d'écrire la CA… l'erreur au départ c'est d'être parti lors de l'import sur
+			# valeur = CA totale alors qu'elle aurait dû déduire le modificateur de dextérité »).
 			#
-			# ⚠️ Le discriminant est `classe == MONSTRE`, et c'est AUSSI la valeur par défaut du champ
-			# (voir l'export plus haut) : une fiche à qui l'on n'a pas donné de classe est donc lue
-			# comme un monstre et garde son champ tel quel. C'est voulu — tout ce qui sort du
-			# compendium est un monstre —, mais une fiche de héros DOIT porter sa classe (ce que fait
-			# creation_personnage.creer et ce que portent les fiches du roster).
+			#   • le d100 ne lit pas ce champ (sa défense est « Constitution + bonus ») ;
+			#   • PARTOUT AILLEURS — un héros, une créature du bestiaire, une créature d'une autre classe de
+			#     créature — la CA vaut : le champ (le SOCLE), plus la Dextérité du moment (plafonnée par les
+			#     armures), plus l'armure NATURELLE de la race. Le terme de l'édition, les objets, les états et les
+			#     dons s'ajoutent ensuite, comme pour toute statistique.
 			#
-			# ⚠️⚠️ LE CHAMP PORTE LA BASE, et la Dextérité se lit ICI : la CA suit donc toute
-			# Dextérité qui bouge (un niveau, un objet, une race). Autrefois le champ portait la CA
-			# entière (« 10 + la Dextérité »), figée à la création — plus rien ne la faisait suivre.
+			# ⚠️⚠️ CE QU'IL A FALLU POUR Y ARRIVER, ET DANS CET ORDRE : la formule partait de la CONSTANTE
+			# `BASE_DE_LA_CA` (10) et ignorait donc le champ (10, 12, 15 et 18 donnaient tous 12). Une fois le champ
+			# lu, il restait la branche `classe == MONSTRE`, qui prenait le champ pour un TOTAL : le bestiaire y
+			# écrivait la CA de son compendium, et la Dextérité ne pouvait plus s'y ajouter sans la doubler. C'est
+			# CETTE ÉCRITURE-LÀ qui était l'erreur, pas la lecture.
+			#
+			# ⭐⭐ D'OÙ LA PASSE DU 5 JANV. 2027 (`Outils/ca_nette_des_monstres.gd`) : 563 fiches du bestiaire d20
+			# ont été réécrites, non pas en changeant leur CA, mais en y retirant ce que le moteur ajoute —
+			# `champ − (Dextérité + armure de race)`. La CA jouée n'a pas bougé d'un point (mesuré sur les 913
+			# fiches : 913 identiques), et c'est désormais leur fiche qui porte la valeur NETTE de leur compendium.
+			# ⚠️ Un import doit donc écrire la CA NETTE lui aussi (voir les deux outils d'import).
+			#
+			# ⚠️ LA VALEUR PAR DÉFAUT DU CHAMP EST 10, ET ELLE EST LA BASE DU d20 : une fiche dont la Dextérité vaut
+			# 10 (modificateur 0) et dont la race ne dit rien joue donc exactement son champ — c'est le cas des 350
+			# fiches que la passe n'a pas touchées.
 			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
 				total = classe_armure
-			elif classe == GameConstants.Classes.MONSTRE:
-				total = classe_armure
 			else:
-				total = BASE_DE_LA_CA + get_modificateur_dexterite_pour_la_ca()
+				total = classe_armure + get_modificateur_dexterite_pour_la_ca() \
+					+ get_classe_armure_de_la_race()
 		"attaque":
 			# ⚠️⚠️ LE SRPG SE LIT COMME LE d100 (défaut signalé par l'auteur, 21 déc. 2026 : « dans la feuille la
 			# dérivée attaque ne compte que l'arme on dirait » — sa fiche annonçait « Att : 2 », soit le SEUL bonus
@@ -3375,8 +3447,14 @@ func tirer_les_pv_de_ses_des_de_vie() -> void:
 ## absent du classeur du d100, qui donne ses PV d'un bloc) : c'est la DONNÉE qui tranche, jamais une
 ## condition sur le système de règles.
 ##
-## ⚠️⚠️ UN MONSTRE EST HORS JEU, comme pour la CA : sa fiche porte ses PV FINAUX, venus du catalogue —
-## y ajouter la Constitution d'un « monstre » qui n'en a pas les gonflerait.
+## ⭐⭐⭐⭐⭐ C'EST LA DONNÉE QUI TRANCHE, ET RIEN D'AUTRE (unification du 5 janv. 2027). Une classe qui verse le bonus
+## de Constitution (`DefinitionClasse.pv_bonus_constitution`) le verse à TOUTES ses fiches ; celle qui ne le verse pas
+## n'en verse aucun — et c'est le cas de la classe MONSTRE, dont le bestiaire écrit ses PV finaux (le compendium les
+## donne d'un bloc : « 135 (18d10+36) », la Constitution comprise).
+##
+## ⚠️⚠️ IL Y AVAIT ICI UNE BRANCHE `classe == MONSTRE` QUI RENDAIT 0, ET ELLE ÉTAIT DÉJÀ REDONDANTE : mesurée, elle
+## rendait 0 dans les deux cas (les 913 fiches du bestiaire : 0 fiche recevait quoi que ce soit). Elle a été retirée
+## pour qu'une SEULE règle décide — celle de la donnée de la classe —, et non une condition sur la classe en plus.
 ##
 ## ⭐⭐⭐ ET LES DÉS DE VIE DE LA RACE COMPTENT COMME DES NIVEAUX (demande de l'auteur, 9 déc. 2026 :
 ## « cette race en guerrier niveau 1 aurait 4d8 (race) + 1d10 pvmax de base + 5x modificateur de
@@ -3392,8 +3470,6 @@ func get_pv_de_constitution() -> int:
 func get_pv_de_constitution_par_niveau() -> int:
 	var def_classe := get_definition_classe()
 	if def_classe == null or not def_classe.pv_bonus_constitution:
-		return 0
-	if classe == GameConstants.Classes.MONSTRE:
 		return 0
 	return get_modificateur("constitution")
 
@@ -3498,6 +3574,21 @@ func get_pv_bonus_de_race(niveau_demande: int = -1) -> int:
 		return 0
 	var pour_niveau := niveau_demande if niveau_demande >= 0 else level
 	return Formules.valeur(def_race.pv_bonus, pour_niveau)
+
+
+## ⭐⭐⭐⭐⭐ L'ARMURE NATURELLE DE LA RACE (`DefinitionRace.classe_armure_naturelle`), relue À CHAQUE FOIS comme son
+## bonus de PV : les écailles d'un dragon, la peau de pierre d'un golem. Une valeur retouchée dans le fichier de la
+## race se voit donc aussitôt, même sur un personnage déjà créé — et un monstre importé, qui n'appelle jamais
+## `appliquer_race()`, en profite pareil.
+##
+## ⚠️ ELLE N'ENTRE QUE DANS LA CA DU d20 (voir la branche « classe_armure » de get_stat_totale) : le d100 a sa
+## propre défense, et un MONSTRE écrit sa CA finale dans sa fiche — ni l'un ni l'autre n'a besoin d'une part de race.
+## ⚠️ « 0 » veut dire que la race ne dit rien : c'est le défaut, et aucune race du catalogue ne la remplit aujourd'hui.
+func get_classe_armure_de_la_race() -> int:
+	var def_race := get_definition_race()
+	if def_race == null:
+		return 0
+	return def_race.classe_armure_naturelle
 
 
 ## Réserve de MAGIE maximum. Le classeur du d100 l'appelle TP, le d20 MP : c'est le même
@@ -5763,8 +5854,8 @@ func get_ajustement_de_maitrise_de_l_arme(main_secondaire: bool = false) -> int:
 	if maitrise_les_familles_d_une_arme(arme.d20_categories):
 		# ⭐ La 4e est la seule édition où une arme CONNUE ajoute quelque chose ici (son propre bonus de maîtrise) :
 		# la 3e et la 5e ne donnent rien à une arme connue — elles la laissent simplement tranquille.
-		return arme.bonus_maitrise_4e if edition == GameConstants.EditionD20.EDITION_4 else 0
-	match edition:
+		return arme.bonus_maitrise_4e if get_edition() == GameConstants.EditionD20.EDITION_4 else 0
+	match get_edition():
 		GameConstants.EditionD20.EDITION_5:
 			# ⭐⭐ LE BONUS DE MAÎTRISE SE RETIRE, ET RIEN D'AUTRE : le terme de l'édition est DÉJÀ compté dans
 			# get_stat_totale("attaque") (voir get_terme_edition), donc on rend son opposé. On lit le terme au lieu
@@ -7984,10 +8075,13 @@ func appliquer_definition_classe() -> Array[String]:
 	for appris in appliquer_sorts_de_liste():
 		logs.append("Sort connu : %s" % appris.nom)
 
-	# ⭐ L'ÉDITION et les MAÎTRISES de la classe, recopiées sur la FICHE : c'est elle qui fait foi en
-	# jeu (elle est sauvegardée), et c'est ce qui permet à deux créatures d'éditions différentes de
-	# se battre dans le même combat avec chacune sa propre règle.
-	edition = def_classe.edition
+	# ⭐ LES MAÎTRISES de la classe, recopiées sur la FICHE : c'est elle qui fait foi en jeu (elle est
+	# sauvegardée), et c'est ce qui permet à deux créatures d'éditions différentes de se battre dans le même
+	# combat avec chacune sa propre règle.
+	# ⚠️⚠️ L'ÉDITION N'EST PLUS RECOPIÉE ICI (5 janv. 2027, décision de l'auteur : « laisse la fiche en
+	# prioritaire si elle l'écrit ») : la fiche reste MUETTE (`EDITION_SELON_LA_CLASSE`) tant qu'elle ne dit rien,
+	# et c'est sa CLASSE qui parle — régler une classe en 4e entraîne donc toutes ses fiches, sans les réécrire.
+	# Recopier l'édition ici la FIGERAIT au jour de la création, comme l'attaque avant elle.
 	sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
 	logs.append("%s : %s, niveau 1" % [nom, def_classe.nom])
 	logs.append(def_classe.get_resume())

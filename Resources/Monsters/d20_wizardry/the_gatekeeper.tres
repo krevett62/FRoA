@@ -77,7 +77,6 @@ Spells(100%):M6/C6
 Regen 8hp per round"
 icon = ExtResource("7_4usfl")
 sprite = ExtResource("10_7icto")
-classe = 3
 classe_armure = 32
 mr = 100
 statuts_resistance = 100

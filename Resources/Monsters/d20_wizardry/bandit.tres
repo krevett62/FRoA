@@ -45,7 +45,6 @@ Nom d'origine non identifié : Masked Man.
 Can steal(50%)"
 icon = ExtResource("3_6ciq7")
 sprite = ExtResource("6_drap2")
-classe = 1
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

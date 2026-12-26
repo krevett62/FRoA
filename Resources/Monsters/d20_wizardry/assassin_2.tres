@@ -78,7 +78,6 @@ Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"
 icon = ExtResource("3_wgok3")
 sprite = ExtResource("6_oy8kf")
-classe = 9
 classe_armure = 18
 mr = 20
 statuts_resistance = 30

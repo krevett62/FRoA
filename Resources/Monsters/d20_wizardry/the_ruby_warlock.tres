@@ -50,7 +50,6 @@ Nom d'origine non identifié : The Ruby Warlock.
 Spells(100%):M4"
 icon = ExtResource("5_xovst")
 sprite = ExtResource("8_hjvoc")
-classe = 2
 classe_armure = 16
 mr = 25
 statuts_resistance = 35

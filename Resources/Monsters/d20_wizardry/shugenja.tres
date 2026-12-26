@@ -47,7 +47,6 @@ Nom d'origine non identifié : Mystic.
 Spells(100%):M3"
 icon = ExtResource("5_l8epp")
 sprite = ExtResource("8_kwx1v")
-classe = 2
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

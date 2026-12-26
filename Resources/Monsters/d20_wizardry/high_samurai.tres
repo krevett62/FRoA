@@ -47,7 +47,6 @@ Nom d'origine non identifié : Man of Swords.
 Spells(35%):M3"
 icon = ExtResource("5_cbini")
 sprite = ExtResource("8_74qd3")
-classe = 0
 classe_armure = 17
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

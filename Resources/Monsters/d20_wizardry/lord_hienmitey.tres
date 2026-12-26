@@ -50,7 +50,6 @@ Nom d'origine non identifié : Lord Hienmitey.
 Spells(100%):C4"
 icon = ExtResource("5_6ck2r")
 sprite = ExtResource("8_01h1u")
-classe = 3
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

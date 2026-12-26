@@ -45,7 +45,6 @@ Nom d'origine non identifié : Man of Arms.
 Can call for help(35%)"
 icon = ExtResource("3_orhl3")
 sprite = ExtResource("6_bxs0l")
-classe = 0
 classe_armure = 16
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

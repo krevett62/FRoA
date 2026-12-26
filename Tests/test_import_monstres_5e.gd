@@ -594,7 +594,13 @@ func test_les_fiches_ecrites() -> void:
 	_egal(singe.xp_donnee, 100, "CR 1/2 : 100 XP")
 	_egal(singe.pv_max, 19, "19 points de vie (3d8+6)")
 	_egal(singe.hd, "3d8+6", "Les dés de vie sont gardés")
-	_egal(singe.classe_armure, 12, "CA 12")
+	# ⭐⭐ LA CA JOUÉE, PAS LE CHAMP (unification du 5 janv. 2027) : la fiche porte la CA NETTE de son compendium
+	# — le 12 du compendium MOINS la Dextérité de la créature — et le moteur y ajoute cette Dextérité. On vérifie
+	# donc les deux moitiés, et on les DÉDUIT au lieu de les écrire : le jour où le singe change de Dextérité,
+	# ces deux lignes restent justes.
+	_egal(singe.classe_armure, 12 - singe.get_modificateur_dexterite_pour_la_ca(),
+		"Son champ porte la CA du compendium MOINS sa Dextérité (le socle net)")
+	_egal(singe.get_stat_totale("classe_armure"), 12, "…et la CA jouée est celle du compendium (12)")
 	_egal(singe.force, 16, "Force 16")
 	_egal(singe.dexterite, 14, "Dextérité 14")
 	_egal(singe.constitution, 14, "Constitution 14")
@@ -632,7 +638,10 @@ func test_les_fiches_ecrites() -> void:
 	_egal(dracolich.xp_donnee, 18000, "…et rapporte 18 000 XP")
 	_egal(dracolich.pv_max, 225, "225 points de vie")
 	_egal(dracolich.hd, "18d12+108", "Ses dés de vie sont ceux du compendium")
-	_egal(dracolich.classe_armure, 19, "CA 19")
+	# ⭐⭐ Même règle qu'au singe : le champ est le socle NET, la CA jouée est celle du compendium.
+	_egal(dracolich.classe_armure, 19 - dracolich.get_modificateur_dexterite_pour_la_ca(),
+		"Son champ porte la CA du compendium MOINS sa Dextérité (le socle net)")
+	_egal(dracolich.get_stat_totale("classe_armure"), 19, "…et la CA jouée est celle du compendium (19)")
 	_egal(dracolich.nb_attaques, 3, "Trois attaques (morsure et deux griffes)")
 	_egal(dracolich.chance, 19, "Charisme 19 → Chance 19")
 	# Ses résistances, dans la convention du classeur : immunité 100, résistance 50.
@@ -748,9 +757,20 @@ func test_tout_le_manifeste_est_sain() -> void:
 		if monstre == null:
 			continue
 		lus += 1
-		# ⚠️ L'édition est ÉCRITE, jamais laissée au défaut : tout le calcul de l'import est celui de
-		# la 5e — la maîtrise qu'il retranche est exactement celle que le moteur rajoutera.
-		_egal(monstre.edition, GameConstants.EditionD20.EDITION_5, "%s : édition écrite" % identifiant)
+		# ⚠️⚠️ L'ÉDITION N'EST PLUS ÉCRITE SUR LA FICHE (5 janv. 2027, décision de l'auteur : « laisse la fiche en
+		# prioritaire si elle l'écrit ») — et c'est mieux ainsi : une fiche MUETTE suit l'édition de sa CLASSE (voir
+		# FicheEntite.get_edition), donc elle suivra la classe Monstre le jour où celle-ci changera, au lieu de
+		# rester figée en 5e. ⭐ CE QUE CET ESSAI DOIT GARDER, c'est l'ÉQUILIBRE du calcul d'import : il retranche
+		# la maîtrise de l'attaque du compendium (`bonus_attaque = bonus - Force - get_bonus_edition`) parce que le
+		# moteur la rajoute ensuite par le terme de l'édition — l'édition JOUÉE doit donc valoir la 5e.
+		_egal(
+			monstre.edition, FicheEntite.EDITION_SELON_LA_CLASSE,
+			"%s : édition laissée à sa classe, pas figée sur la fiche" % identifiant
+		)
+		_egal(
+			monstre.get_edition(), GameConstants.EditionD20.EDITION_5,
+			"%s : édition JOUÉE (celle de sa classe Monstre)" % identifiant
+		)
 		for capacite in monstre.capacites_innées:
 			if capacite == null:
 				continue
@@ -811,10 +831,11 @@ func test_tout_le_manifeste_est_sain() -> void:
 		else:
 			_verifier(monstre.xp_donnee > 0, "%s : de l'XP à donner" % identifiant)
 		_verifier(monstre.pv_max >= 1, "%s : des points de vie" % identifiant)
-		# ⚠️ La CA peut descendre SOUS 10 : le compendium donne la CA définitive, Dextérité
-		# comprise, et un arbuste éveillé (Dextérité 8) en a légitimement 9. C'est la même formule
-		# que la création du personnage, qui écrit « 10 + le modificateur de Dextérité ».
-		_verifier(monstre.classe_armure >= 5, "%s : une CA plausible" % identifiant)
+		# ⚠️ La CA peut descendre SOUS 10 : le compendium donne la CA de son BESTIAIRE (un arbuste éveillé,
+		# Dextérité 8, en a légitimement 9), et la fiche en porte depuis le 5 janv. 2027 la valeur NETTE
+		# (ce total MOINS la Dextérité), donc moins encore. Ce plancher ne juge donc que le SOCLE : la CA
+		# JOUÉE est comparée au compendium plus haut, sur les trois monstres relevés un à un.
+		_verifier(monstre.classe_armure >= 5, "%s : un socle de CA plausible" % identifiant)
 		for caracteristique in ["force", "dexterite", "constitution", "intelligence", "sagesse", "chance"]:
 			var valeur: int = monstre.get(caracteristique)
 			_verifier(valeur >= 1, "%s : %s renseignée" % [identifiant, caracteristique])

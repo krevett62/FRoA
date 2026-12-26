@@ -172,8 +172,9 @@ func test_le_plafond_de_dexterite_des_armures() -> void:
 
 	var heros := FicheEntite.new()
 	heros.nom = "Hahn"
-	# ⚠️ La classe compte : la CA ne se calcule que pour un HÉROS, et le défaut du champ est MONSTRE
-	# (un monstre porte sa CA finale, il ne la calcule pas).
+	# ⭐⭐ DEPUIS L'UNIFICATION DU 5 JANV. 2027, LA CLASSE NE CHANGE PLUS RIEN AU CALCUL DE LA CA : tout le monde
+	# part de son socle (le champ `classe_armure`, 10 par défaut) et y ajoute sa Dextérité du moment. On lui donne
+	# quand même une classe, parce que c'est ce que porte la fiche d'un héros.
 	heros.classe = GameConstants.Classes.GUERRIER
 	heros.dexterite = 18 # modificateur +4
 	heros.classe_armure = FicheEntite.BASE_DE_LA_CA # le champ ne porte QUE la base ; la Dextérité est lue
@@ -228,8 +229,11 @@ func test_le_plafond_de_dexterite_des_armures() -> void:
 
 
 ## ⭐⭐ LA CA DU d20 SE CALCULE (bug de l'auteur : « il ne prend que l'équipement en compte et oublie
-## la dextérité »). Le héros part de 10 et y ajoute sa Dextérité DU MOMENT, plafonnée par ses armures ;
-## un MONSTRE porte sa CA finale dans le même champ et n'y touche pas.
+## la dextérité »). Tout le monde part de son SOCLE — le champ `classe_armure`, 10 par défaut — et y ajoute sa
+## Dextérité DU MOMENT, plafonnée par ses armures.
+## ⚠️⚠️ UNE CRÉATURE FAISAIT EXCEPTION jusqu'au 5 janv. 2027 (elle portait sa CA finale et n'y touchait pas) :
+## l'exception est retirée. Sa fiche porte désormais la valeur NETTE de son compendium — la passe des 563 fiches
+## du bestiaire a retiré la Dextérité de leur champ, sans changer une seule CA jouée (913 fiches mesurées).
 func test_la_ca_se_calcule_et_se_repare() -> void:
 	_debut("La CA du d20 se calcule — et les fiches d'avant la règle se réparent")
 	var systeme_avant := GameState.systeme_de_regles
@@ -248,15 +252,19 @@ func test_la_ca_se_calcule_et_se_repare() -> void:
 	heros.dexterite = 8
 	_egal(heros.get_stat_totale("classe_armure"), 9, "Dextérité 8 (−1) : elle descend à 9")
 
-	# 2. Un MONSTRE garde sa CA FINALE (celle du compendium), Dextérité comprise.
+	# 2. ⭐⭐ UNE CRÉATURE AUSSI CALCULE — c'est l'unification du 5 janv. 2027. Sa fiche porte la valeur NETTE de
+	# son compendium (le total MOINS la Dextérité), et le moteur y ajoute sa Dextérité : elle joue donc exactement
+	# la CA de son compendium, comme avant, mais c'est l'ÉCRITURE de la fiche qui a changé, pas le résultat.
 	var bete := FicheEntite.new()
 	bete.nom = "Dragon"
 	bete.classe = GameConstants.Classes.MONSTRE
 	bete.dexterite = 16
-	bete.classe_armure = 19
-	_egal(bete.get_stat_totale("classe_armure"), 19, "Un monstre garde sa CA finale (19)")
+	var part := bete.get_modificateur_dexterite_pour_la_ca()
+	bete.classe_armure = 19 - part
+	_egal(bete.get_stat_totale("classe_armure"), 19, "Une créature joue la CA de son compendium (écrite nette)")
 	bete.dexterite = 10
-	_egal(bete.get_stat_totale("classe_armure"), 19, "…même si sa Dextérité change")
+	_egal(bete.get_stat_totale("classe_armure"), 19 - part,
+		"…et sa Dextérité du moment s'y ajoute, comme à tout le monde")
 
 	# 3. LE CAS DE L'AUTEUR, tel que sa fiche est écrite : Dextérité 13, champ au défaut (10) — sa CA
 	# ignorait la Dextérité. Elle vaut maintenant 10 + 1, plus son armure.

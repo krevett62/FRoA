@@ -13,6 +13,9 @@
 script = ExtResource("2_mfp6k")
 type_degats = 0
 formule = "2d4+2"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ony4v"]
@@ -21,6 +24,8 @@ type = 7
 formule = "0"
 chance = 30
 statuts_infliges = PackedStringArray("sleep")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ntq1h"]
@@ -29,6 +34,8 @@ type = 7
 formule = "0"
 chance = 40
 statuts_infliges = PackedStringArray("poison")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_tmgxd"]
@@ -37,6 +44,8 @@ type = 7
 formule = "0"
 chance = 1
 statuts_infliges = PackedStringArray("dead")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vw705"]
@@ -55,6 +64,9 @@ range_squares = 1
 script = ExtResource("2_mfp6k")
 type_degats = 1
 formule = "1d4+0"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jfy1n"]
@@ -79,7 +91,6 @@ Nom d'origine non identifié : Shadow.
 On hit, chance for:sleep, poison, instant death"
 icon = ExtResource("3_nwk8x")
 sprite = ExtResource("6_pluds")
-classe = 9
 classe_armure = 18
 mr = 20
 statuts_resistance = 30

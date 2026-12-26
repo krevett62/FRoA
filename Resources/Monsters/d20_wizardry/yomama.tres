@@ -54,7 +54,6 @@ Nom d'origine non identifié : Ornate Man.
 Spells(100%):M5/C5"
 icon = ExtResource("7_ekqhi")
 sprite = ExtResource("10_warh2")
-classe = 3
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

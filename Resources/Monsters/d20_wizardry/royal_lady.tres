@@ -50,7 +50,6 @@ Nom d'origine non identifié : Royal Lady.
 Spells(100%):M4"
 icon = ExtResource("5_rmac2")
 sprite = ExtResource("8_5avrd")
-classe = 2
 classe_armure = 13
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

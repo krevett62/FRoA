@@ -42,7 +42,6 @@ Nom d'origine non identifié : Woman in Robes.
 Spells(75%):M1/C1 Can call for help(15%)"
 icon = ExtResource("7_j1350")
 sprite = ExtResource("10_17pce")
-classe = 2
 classe_armure = 11
 mr = 20
 statuts_resistance = 20

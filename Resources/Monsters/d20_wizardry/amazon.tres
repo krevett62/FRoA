@@ -44,7 +44,6 @@ Nom d'origine non identifié : Wild Woman.
 Spells(50%):C2"
 icon = ExtResource("5_6ijd1")
 sprite = ExtResource("8_uk66i")
-classe = 0
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

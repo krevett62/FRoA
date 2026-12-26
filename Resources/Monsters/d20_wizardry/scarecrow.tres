@@ -35,7 +35,6 @@ MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résist
 Nom d'origine non identifié : Man of Straw."
 icon = ExtResource("3_myobf")
 sprite = ExtResource("6_8kl8x")
-classe = 0
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

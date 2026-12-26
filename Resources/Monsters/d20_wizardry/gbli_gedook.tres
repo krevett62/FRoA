@@ -91,7 +91,6 @@ Spells(50%):C8
 Regen 8hp per round"
 icon = ExtResource("5_10bqr")
 sprite = ExtResource("8_uf4tb")
-classe = 3
 classe_armure = 22
 mr = 25
 statuts_resistance = 45

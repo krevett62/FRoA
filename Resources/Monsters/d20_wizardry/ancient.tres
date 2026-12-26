@@ -56,7 +56,6 @@ Nom d'origine non identifié : Old Man.
 Spells(100%):C6"
 icon = ExtResource("5_w1mck")
 sprite = ExtResource("8_22gl4")
-classe = 3
 classe_armure = 14
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

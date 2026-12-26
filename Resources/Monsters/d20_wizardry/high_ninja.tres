@@ -88,7 +88,6 @@ On hit, chance for:sleep, poison, paralyze, instant death
 Regen 4hp per round"
 icon = ExtResource("3_tkps0")
 sprite = ExtResource("6_i0dg2")
-classe = 9
 classe_armure = 22
 mr = 25
 statuts_resistance = 45

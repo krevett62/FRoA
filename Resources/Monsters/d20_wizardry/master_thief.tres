@@ -41,7 +41,6 @@ Nom d'origine non identifié : Footstep.
 Spells(15%):M1 Can steal(60%)"
 icon = ExtResource("5_l1hqq")
 sprite = ExtResource("8_5ir1j")
-classe = 1
 classe_armure = 24
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

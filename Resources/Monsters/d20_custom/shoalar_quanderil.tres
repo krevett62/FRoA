@@ -78,6 +78,7 @@ dexterite = 12
 constitution = 16
 intelligence = 14
 chance = 17
+classe_armure = 9
 vigueur = 3
 reflexe = 2
 volonte = 3

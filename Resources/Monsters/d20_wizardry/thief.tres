@@ -45,7 +45,6 @@ Nom d'origine non identifié : Thief.
 Can steal(70%)"
 icon = ExtResource("3_7872l")
 sprite = ExtResource("6_otqtm")
-classe = 1
 classe_armure = 15
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

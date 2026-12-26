@@ -44,7 +44,6 @@ Nom d'origine non identifié : Big Max.
 On hit, chance for:instant death"
 icon = ExtResource("3_1llul")
 sprite = ExtResource("6_8h1xr")
-classe = 0
 classe_armure = 22
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()

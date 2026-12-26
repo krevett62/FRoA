@@ -53,7 +53,6 @@ Nom d'origine non identifié : Duck in Robes.
 Spells(80%):M5 Can steal(50%)"
 icon = ExtResource("5_5r6fn")
 sprite = ExtResource("8_g3bkl")
-classe = 2
 classe_armure = 12
 statuts_immunises = PackedStringArray()
 statuts_au_depart = PackedStringArray()
