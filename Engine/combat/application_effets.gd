@@ -622,10 +622,14 @@ static func _appliquer_un_effet(
 			# dépense (édition 5) et le modificateur de la caractéristique de son lanceur (le jet de la 5e).
 			# ⚠️ SANS LANCEUR — un autel qui purifie — c'est 0 et -1 : le monde n'a ni niveau ni emplacement,
 			# exactement comme pour les états qu'il pose.
+			# ⭐⭐⭐⭐⭐ ELLE PASSE AUSSI LES ÉTATS QU'ELLE NOMME (26 déc. 2026) : c'est la visée la plus précise, et
+			# le pendant d20 de ce que la fiche d100 porte depuis toujours (`FicheCapacite.statut_leve`). VIDE, elle
+			# ne change RIEN — les 83 effets DISPEL du catalogue n'ont pas ce champ.
 			var refus: Array[String] = []
 			var levees := membre.dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
 					niveau_du_lanceur, niveau_du_slot,
-					lanceur.bonus_de_levee(effet.methode_dispel) if lanceur != null else 0, refus)
+					lanceur.bonus_de_levee(effet.methode_dispel) if lanceur != null else 0,
+					effet.statuts_leves, refus)
 			if levees > 0:
 				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
 			# ⭐ CE QUI A RÉSISTÉ SE DIT AUSSI : sans cela, un état qui reste n'aurait aucune explication.

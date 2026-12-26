@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="Statut" format=3]
+[gd_resource type="Resource" script_class="Statut" format=3 uid="uid://bl4mk3ykakq0u"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wck2h"]
-[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_fm7gl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_wck2h"]
+[ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_fm7gl"]
 
 [sub_resource type="Resource" id="Resource_8wmhn"]
 script = ExtResource("1_wck2h")
 type_degats = 2
 formule = "1d3"
+categories_dispel = PackedStringArray()
 declencher_chaque_tour = true
 
 [resource]

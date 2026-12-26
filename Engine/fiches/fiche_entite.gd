@@ -5160,6 +5160,13 @@ func niveau_d_emplacement_depense(capacite: FicheCapacite, slots_en_plus: int = 
 ## lance, l'emplacement qu'il dépense, et ce que sa caractéristique d'incantation ajoute à son jet. L'appelant
 ## les tient de la même source que les marques qu'il pose (voir `ajouter_etat`).
 ##
+## ⭐⭐⭐⭐⭐ `statuts_nommes` EST LA VISÉE LA PLUS PRÉCISE (26 déc. 2026) : les identifiants d'états que la levée NOMME
+## elle-même (`EffetCapacite.statuts_leves`), et c'est le pendant d20 de ce que la fiche d100 porte depuis toujours
+## (`FicheCapacite.statut_leve` / `statuts_soignes`). Un état ainsi nommé est pris QUELLES QUE SOIENT ses catégories —
+## c'est ce qui permet à un « Anti-poison » de lever exactement le poison — et il satisfait
+## `Statut.dispellable_seulement_si_nomme`, qui ne demandait que d'être nommé. ⚠️ Il n'écrase pas un refus : un
+## `dispellable = false` (les paliers de fatigue) et un état réservé aux morts échappent encore.
+##
 ## `journal` recueille les phrases de ce qui a RÉSISTÉ : une levée partielle doit se dire, sinon le joueur voit
 ## un état rester sans savoir pourquoi.
 ##
@@ -5167,19 +5174,23 @@ func niveau_d_emplacement_depense(capacite: FicheCapacite, slots_en_plus: int = 
 func dissiper_les_etats(categories: PackedStringArray = PackedStringArray(),
 		methode: GameConstants.MethodeDispel = GameConstants.MethodeDispel.AUCUNE,
 		niveau_lanceur: int = 0, niveau_slot: int = -1, bonus_du_jet: int = 0,
+		statuts_nommes: PackedStringArray = PackedStringArray(),
 		journal: Array[String] = []) -> int:
 	var universel := categories.is_empty()
 	var levees := 0
 	for i in range(etats_actifs.size() - 1, -1, -1):
 		var etat: Dictionary = etats_actifs[i]
-		if _etat_echappe_a_la_levee(etat, categories):
+		if _etat_echappe_a_la_levee(etat, categories, statuts_nommes):
 			continue
 		if not universel:
-			var prise := false
-			for categorie in _categories_de_l_etat(etat):
-				if categories.has(categorie):
-					prise = true
-					break
+			# ⚠️ NOMMER L'ÉTAT L'EMPORTE SUR LES CATÉGORIES : c'est la visée la plus précise, et c'est elle qui
+			# fait qu'une levée restrictive peut encore prendre ce qu'elle annonce explicitement.
+			var prise := statuts_nommes.has(str(etat.get("statut", "")))
+			if not prise:
+				for categorie in _categories_de_l_etat(etat):
+					if categories.has(categorie):
+						prise = true
+						break
 			if not prise:
 				continue
 		# ⭐⭐⭐ TOUT CE QUI PASSE LES FILTRES N'EST PAS FORCÉMENT PRIS : c'est ici que les deux éditions
@@ -5313,7 +5324,13 @@ func _categories_de_l_etat(etat: Dictionary) -> PackedStringArray:
 ##
 ## `categories` est ce que la levée SAIT PRENDRE, vide pour une universelle : c'est exactement le
 ## paramètre que `dissiper_les_etats` reçoit, et il est transmis tel quel.
-func _etat_echappe_a_la_levee(etat: Dictionary, categories: PackedStringArray) -> bool:
+##
+## ⭐⭐⭐⭐⭐ `statuts_nommes` EST LA SECONDE FAÇON DE NOMMER, ET LA PLUS PRÉCISE (26 déc. 2026) : les identifiants d'états
+## que la levée annonce elle-même. Un état nommé ne peut plus exiger qu'on le nomme — c'est déjà fait — donc
+## `dispellable_seulement_si_nomme` cède devant lui. ⚠️ Mais « ne me lève JAMAIS » reste un refus, et il passe AVANT :
+## un `dispellable = false` et un état réservé aux morts échappent même à une levée qui les nomme.
+func _etat_echappe_a_la_levee(etat: Dictionary, categories: PackedStringArray,
+		statuts_nommes: PackedStringArray = PackedStringArray()) -> bool:
 	var effet: EffetCapacite = etat.get("effet")
 	if effet != null and not effet.dispellable:
 		return true
@@ -5325,6 +5342,8 @@ func _etat_echappe_a_la_levee(etat: Dictionary, categories: PackedStringArray) -
 	if not statut.dispellable or statut.reserve_aux_morts:
 		return true
 	if statut.dispellable_seulement_si_nomme:
+		if statuts_nommes.has(str(etat.get("statut", ""))):
+			return false
 		for categorie in _categories_de_l_etat(etat):
 			if categories.has(categorie):
 				return false
@@ -7569,7 +7588,7 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 			# endroits. Sans eux, les deux règles de levée n'auraient rien à comparer.
 			var refus: Array[String] = []
 			var nb_levees := dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
-					niveau_lanceur, niveau_slot, bonus_du_jet, refus)
+					niveau_lanceur, niveau_slot, bonus_du_jet, effet.statuts_leves, refus)
 			# ⭐ RIEN À DIRE QUAND RIEN N'EST LEVÉ : un remède qui nomme l'état qu'il guérit
 			# (`FicheCapacite.statut_soigne`) n'a aucune malédiction à retirer, et « délivré
 			# (0 malédiction levée) » serait une phrase absurde dans le journal. C'est l'ÉTAT qui

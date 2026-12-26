@@ -7,6 +7,7 @@
 script = ExtResource("1_dc5tb")
 type_degats = 12
 formule = "1d3"
+categories_dispel = PackedStringArray()
 declencher_chaque_tour = true
 
 [resource]

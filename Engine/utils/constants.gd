@@ -1138,6 +1138,28 @@ static func get_categorie_du_genre(genre: GameConstants.Effect) -> String:
 static func get_categories_connues() -> PackedStringArray:
 	return PackedStringArray([CATEGORIE_BOOST, CATEGORIE_CURSE, CATEGORIE_DAMAGE, CATEGORIE_HEAL])
 
+
+## ⭐⭐⭐⭐⭐ LES FAMILLES DE LEVÉE QUE LE JEU CONNAÎT D'AVANCE (26 déc. 2026 — demande de l'auteur : « comment je rajoute
+## des éléments dans la liste désormais, vu qu'avant c'était des string libres ? … il faudrait que tu ajoutes la liste
+## des possibles ici même s'ils ne sont pas encore utilisés »).
+##
+## C'est LA liste des possibles, et elle sert à ça : écrire un mot ICI le fait proposer aux DEUX champs qui parlent
+## cette langue (`Statut.categorie` et `EffetCapacite.categories_dispel`), même si AUCUN état ne le porte encore.
+## Elle s'ajoute donc à `get_categories_connues()` (les quatre genres, qui viennent du CODE) et aux mots que les états
+## du catalogue portent déjà (`Statuts.get_categories_de_levee` réunit les trois sources, sans doublon).
+##
+## ⚠️⚠️ CE N'EST PAS UN VERROU, ET ÇA NE LE SERA PAS : les deux champs sont des CHAÎNES à menu OUVERT
+## (`PROPERTY_HINT_ENUM_SUGGESTION`, voir MenusDeLInspecteur) — un mot écrit dans un état sans passer par ici reste
+## permis, et se met simplement à être proposé lui aussi. ⭐ Il y a donc DEUX façons d'ajouter un mot : l'écrire sur un
+## état (il apparaît tout seul), ou l'écrire ici (il apparaît avant même d'être utilisé).
+##
+## ⚠️ Un mot est comparé tel quel par les levées : « maladie » ici et « Maladie » sur un état sont deux familles.
+const CATEGORIES_DE_LEVEE: Array[String] = [
+	"level_drain", "stat_drain", "maladie", "malédiction", "poison", "peur", "charme", "sommeil",
+	"blindness", "deafness", "silence", "stat_boost", "stat_malus",
+	"protection_phy", "protection_mag"
+]
+
 # ⭐⭐⭐ LE MODE DE SAUVEGARDE DE LA PARTIE (demande de l'auteur, 7 déc. 2026).
 #
 #   • `false` — LE MODE HARDCORE, celui du jeu aujourd'hui : la partie s'écrit TOUTE SEULE à chaque
@@ -4051,6 +4073,20 @@ static func get_abrege_caracteristique(ability: Abilities) -> String:
 const CARACTERISTIQUES: Array[String] = [
 	"force", "dexterite", "constitution", "intelligence", "sagesse", "chance",
 	"agilite", "mental", "stat_9", "stat_10"
+]
+
+## ⭐⭐⭐⭐ LES CARACTÉRISTIQUES SUR LESQUELLES UN JET DE SAUVEGARDE PEUT PORTER (26 déc. 2026 — question de l'auteur :
+## « le "jet stat" d'un statut est une string, y a-t-il une raison pour que ce ne soit pas une liste ? »).
+##
+## Ce sont les HUIT NOMMÉES, réunies des deux systèmes (les six du d20 et les six du d100, qui en partagent quatre) :
+## `FicheEntite.get_stat_totale` lit exactement ces mots-là, et c'est ce que le classeur écrivait en dur sur ses états
+## (« DoSavingThrow(Con, 80) », « DoSavingThrow(Men, 70) »).
+##
+## ⚠️ LES DEUX RÉSERVES (`stat_9`, `stat_10`) N'Y SONT PAS : elles n'ont pas de nom et ne servent à aucun jet.
+## ⚠️ C'est une PROPOSITION, pas une contrainte : `Statut.jet_stat` reste une chaîne à menu ouvert, donc une
+## caractéristique dérivée ou un mot du catalogue peut s'y écrire quand même.
+const CARACTERISTIQUES_DE_JET: Array[String] = [
+	"force", "dexterite", "constitution", "intelligence", "sagesse", "chance", "agilite", "mental"
 ]
 
 ## Abréviation de chaque caractéristique, pour les colonnes et le journal ("FOR +3").

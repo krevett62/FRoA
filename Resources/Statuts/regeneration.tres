@@ -8,6 +8,7 @@ script = ExtResource("1_4yrkg")
 type = 1
 type_degats = 2
 formule = "1d3"
+categories_dispel = PackedStringArray()
 declencher_chaque_tour = true
 
 [resource]

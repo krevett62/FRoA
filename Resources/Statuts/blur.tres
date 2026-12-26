@@ -9,6 +9,7 @@ type = 2
 cible_stat = 47
 type_degats = 2
 formule = "20"
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_oxm5n")

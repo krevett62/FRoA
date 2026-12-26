@@ -429,6 +429,10 @@ func _contrainte(propriete: Dictionary) -> String:
 			return "Valeurs permises : %s" % indices
 		PROPERTY_HINT_ENUM:
 			return "Un choix parmi : %s" % indices
+		PROPERTY_HINT_ENUM_SUGGESTION:
+			# ⭐⭐⭐⭐⭐ LE MENU OUVERT (26 déc. 2026) : la liste PROPOSE, et le champ accepte le mot qu'on écrit à côté
+			# d'elle — voir `_menu_ouvert`. Le dire ici évite que l'auteur croie à une liste fermée.
+			return "Un mot de cette liste, ou le vôtre : %s" % indices
 		PROPERTY_HINT_RESOURCE_TYPE:
 			return "Une ressource de type %s" % classe
 		PROPERTY_HINT_FILE:
@@ -477,6 +481,8 @@ func _champ_pour(nom: String, propriete: Dictionary, valeur: Variant) -> Control
 	match hint:
 		PROPERTY_HINT_ENUM:
 			return _liste_de_choix(nom, propriete, valeur)
+		PROPERTY_HINT_ENUM_SUGGESTION:
+			return _menu_ouvert(nom, propriete, valeur)
 		PROPERTY_HINT_RANGE:
 			return _nombre(nom, type, valeur, str(propriete["hint_string"]))
 		PROPERTY_HINT_MULTILINE_TEXT:
@@ -659,6 +665,26 @@ func _lecture_seule(texte: String) -> Label:
 ## LES LISTES DE CHOIX (les énumérations)
 ## ==============================================================================
 
+## ⭐⭐⭐⭐⭐ LE MENU OUVERT (26 déc. 2026) : une LISTE qui propose, et un CHAMP LIBRE qui accepte tout le reste, côte à côte.
+## C'est ce que demande `PROPERTY_HINT_ENUM_SUGGESTION` — la forme que prennent désormais les champs de TEXTE à menu (les
+## catégories de levée, la caractéristique d'un jet de sauvegarde, un identifiant d'état…). ⚠️⚠️ SANS LUI, L'ÉDITEUR DU JEU
+## SERAIT PLUS STRICT QUE L'INSPECTEUR DE GODOT : la liste se choisit ici, mais le mot qu'on invente ne s'écrirait plus nulle
+## part — exactement ce que l'auteur a signalé le 26 déc. 2026 (« avant c'était des string libres »).
+##
+## ⚠️ Les deux contrôles ÉCRIVENT la même propriété : la liste à la sélection, le champ à la frappe — le dernier geste
+## gagne, comme dans l'inspecteur de Godot.
+func _menu_ouvert(nom: String, propriete: Dictionary, valeur: Variant) -> HBoxContainer:
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 6)
+	var proposition := _liste_de_choix(nom, propriete, valeur)
+	proposition.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rangee.add_child(proposition)
+	var libre := _texte(nom, str(valeur))
+	libre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	libre.tooltip_text = "Un mot de la liste, ou le vôtre"
+	rangee.add_child(libre)
+	return rangee
+
 ## UNE ÉNUMÉRATION SE LIT DANS SON `hint_string`, ET ELLE A DEUX FORMES :
 ##   • « Aucune,Rouge,Brun » — des noms seuls ; la valeur rangée est alors soit l'INDEX (un entier), soit le NOM (une
 ##     chaîne, quand le champ est un String — c'est le cas des catégories d'arme du SRPG) ;
@@ -668,12 +694,20 @@ func _lecture_seule(texte: String) -> Label:
 func _liste_de_choix(nom: String, propriete: Dictionary, valeur: Variant) -> OptionButton:
 	var menu := OptionButton.new()
 	var choix := _choix(str(propriete["hint_string"]))
+	# ⭐⭐⭐⭐⭐ CE QU'UN CHOIX RANGE DÉPEND DU TYPE DU CHAMP (26 déc. 2026). Le `hint_string` d'un menu de MOTS n'annonce
+	# que des libellés (« boost,curse,drain »), et `_choix` leur donne donc des RANGS — ce qui est juste pour un `int`,
+	# et FAUX pour une CHAÎNE, qui doit recevoir le mot lui-même. C'est la promesse que ce fichier fait plus haut (« soit
+	# l'INDEX, soit le NOM, quand le champ est un String »), et elle n'était PAS tenue : choisir « boost » dans la liste
+	# d'une catégorie écrivait 0, et le champ restait vide. ⚠️ Ça vaut pour tous les menus de texte du jeu — les
+	# catégories de levée, la caractéristique d'un jet, les statistiques du classeur d100, les palettes.
+	var en_chaine: bool = int(propriete["type"]) in [TYPE_STRING, TYPE_STRING_NAME]
 	var rang_actuel: int = -1
 	for i in range(choix.size()):
+		var range: Variant = str(choix[i]["libelle"]) if en_chaine else choix[i]["valeur"]
 		menu.add_item(str(choix[i]["libelle"]))
-		menu.set_item_metadata(i, choix[i]["valeur"])
+		menu.set_item_metadata(i, range)
 		menu.set_item_tooltip(i, str(choix[i]["libelle"]))
-		if _memes(choix[i]["valeur"], valeur):
+		if _memes(range, valeur):
 			rang_actuel = i
 	if rang_actuel < 0:
 		menu.add_item("(valeur actuelle : %s)" % str(valeur))

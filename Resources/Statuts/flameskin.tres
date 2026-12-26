@@ -9,14 +9,12 @@ type = 2
 cible_stat = 20
 type_degats = 3
 formule = "50"
-categories_dispel = null
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_brulure"]
 script = ExtResource("1_mmms0")
-type = 0
-cible_stat = 0
 type_degats = 3
-formule = "1d6"
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_ke5jt")

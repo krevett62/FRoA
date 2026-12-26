@@ -9,12 +9,14 @@ type = 2
 cible_stat = 5
 type_degats = 2
 formule = "4"
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6h5rt"]
 script = ExtResource("1_dfm4k")
 type = 2
 cible_stat = 18
 formule = "2"
+categories_dispel = PackedStringArray()
 metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
 
 [resource]

@@ -41,8 +41,12 @@ const PREFIXE_D_UN_TABLEAU_D_ENTIERS: String = "2/2:"
 ##   • un TABLEAU de chaînes (`Array[String]`) ou un `PackedStringArray` → on garde son type et l'on écrit
 ##     « 4/2:mot1,mot2 » (des cases à cocher, et c'est le MÊME texte pour les deux : mesuré, l'annotation d'un
 ##     `PackedStringArray` écrit « 4/2:… » comme celle d'un tableau) ;
-##   • une CHAÎNE ou un ENTIER → c'est une énumération ordinaire, donc `hint` = `PROPERTY_HINT_ENUM` (un menu déroulant).
-##     ⚠️ C'est exactement ce qu'une annotation `@export_enum` aurait fait, et l'oublier laisserait un champ de texte nu ;
+##   • une CHAÎNE (25 déc. 2026, revu le 26) → `PROPERTY_HINT_ENUM_SUGGESTION` par défaut : le menu PROPOSE ses mots, et
+##     le champ accepte encore le sien. ⚠️ `PROPERTY_HINT_ENUM` enfermerait la chaîne dans sa liste, ce qui contredisait
+##     la ligne 21 de ce fichier (« une aide à la saisie, jamais un verrou ») — c'est la question que l'auteur a posée
+##     le 26 déc. 2026 devant `Statut.categorie` : « comment je rajoute des éléments dans la liste désormais, vu
+##     qu'avant c'était des string libres ? ». `ouverte = false` rend l'ancienne forme fermée ;
+##   • un ENTIER → une énumération ordinaire (`PROPERTY_HINT_ENUM`) : un nombre n'a pas de mot libre à recevoir ;
 ##   • un DICTIONNAIRE (25 déc. 2026) → la liste est celle de ses CLÉS, et c'est `PROPERTY_HINT_DICTIONARY_TYPE` qui le
 ##     dit : le `hint_string` d'un dictionnaire est « <type des clés>;<type des valeurs> », donc le nôtre devient
 ##     « 4/2:mot1,mot2;2: » — les mots en menu, les valeurs restant des entiers.
@@ -53,7 +57,7 @@ const PREFIXE_D_UN_TABLEAU_D_ENTIERS: String = "2/2:"
 ##   • clé ENTIÈRE → « 2/2:tranchant:0,perforant:1,…;<valeurs> », chaque mot portant SON RANG, exactement ce qu'une
 ##     annotation `@export_enum` écrit sur un tableau d'entiers.
 ## ⚠️ La forme se déduit de la propriété ELLE-MÊME (le type de ses clés), jamais du nom du champ : rien à tenir à jour.
-static func completer_le_menu(propriete: Dictionary, mots: Array) -> void:
+static func completer_le_menu(propriete: Dictionary, mots: Array, ouverte: bool = true) -> void:
 	if mots.is_empty():
 		return
 	var en_entiers := type_annonce(_cles_du_hint_string(str(propriete.get("hint_string", "")))) == TYPE_INT
@@ -76,8 +80,12 @@ static func completer_le_menu(propriete: Dictionary, mots: Array) -> void:
 			var prefixe: String = PREFIXE_D_UN_TABLEAU_D_ENTIERS if en_entiers else PREFIXE_D_UN_TABLEAU_DE_CHAINES
 			propriete["hint_string"] = prefixe + liste + ";" \
 				+ _type_des_valeurs(str(propriete.get("hint_string", "")))
-		_:
+		TYPE_INT:
+			# ⚠️ UN ENTIER NE S'ÉCRIT PAS LIBREMENT — un mot n'a pas de place dans un nombre, donc son menu reste fermé.
 			propriete["hint"] = PROPERTY_HINT_ENUM
+			propriete["hint_string"] = liste
+		_:
+			propriete["hint"] = PROPERTY_HINT_ENUM_SUGGESTION if ouverte else PROPERTY_HINT_ENUM
 			propriete["hint_string"] = liste
 
 

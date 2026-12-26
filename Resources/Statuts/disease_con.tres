@@ -9,6 +9,7 @@ type = 3
 cible_stat = 10
 type_degats = 2
 formule = "1d2"
+categories_dispel = PackedStringArray()
 declencher_chaque_tour = true
 
 [resource]
@@ -24,4 +25,5 @@ etat = 19
 jet_seuil = 16
 jet_sauvegarde = 1
 resiste_au_tic = true
+categorie = "maladie"
 effets = Array[ExtResource("1_4v3ql")]([SubResource("Resource_ssnfe")])

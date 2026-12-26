@@ -509,6 +509,12 @@ static func get_categories_de_levee() -> Array[String]:
 	var mots: Array[String] = []
 	for mot in GameConstants.get_categories_connues():
 		mots.append(str(mot))
+	# ⭐⭐⭐⭐ TROISIÈME SOURCE : LES FAMILLES QUE LE JEU CONNAÎT D'AVANCE (26 déc. 2026) — la liste que l'auteur remplit
+	# pour ajouter des catégories SANS qu'aucun état ne les porte encore (voir `GameConstants.CATEGORIES_DE_LEVEE`).
+	# ⚠️ C'est ce qui répond à « comment je rajoute des éléments dans la liste ? » : ici, ou sur un état.
+	for mot in GameConstants.CATEGORIES_DE_LEVEE:
+		if not mots.has(mot):
+			mots.append(mot)
 	# ⚠️ LES ÉTATS ÉCRITS, PAS TOUT LE CATALOGUE DU MOMENT : un état fabriqué par un essai n'a rien à faire dans un menu
 	# (voir `get_ids_des_fichiers`) — la règle est la même que pour le vocabulaire des types.
 	for id in get_ids_des_fichiers():

@@ -31,6 +31,6 @@ etat = 35
 temporaire = true
 duree = 3
 cumulable = true
-categorie = "drain"
+categorie = "level_drain"
 dispellable_seulement_si_nomme = true
 effets = Array[ExtResource("1_eivay")]([SubResource("Resource_38uvm"), SubResource("Resource_el8m4")])

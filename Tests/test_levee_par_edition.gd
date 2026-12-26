@@ -101,9 +101,28 @@ func _poser(fiche: FicheEntite, niveau_lanceur: int = 0, niveau_slot: int = -1,
 ## La levée, par sa porte réelle — universelle (aucune catégorie annoncée), avec sa méthode, ses propres
 ## marques et son « dispel check ». `journal` recueille ce qui a résisté.
 func _lever(fiche: FicheEntite, methode: GameConstants.MethodeDispel, niveau_lanceur: int = 0,
-		niveau_slot: int = -1, bonus_du_jet: int = 0, journal: Array[String] = []) -> int:
-	return fiche.dissiper_les_etats(PackedStringArray(), methode, niveau_lanceur, niveau_slot,
-			bonus_du_jet, journal)
+		niveau_slot: int = -1, bonus_du_jet: int = 0, journal: Array[String] = [],
+		categories: PackedStringArray = PackedStringArray(),
+		statuts_nommes: PackedStringArray = PackedStringArray()) -> int:
+	return fiche.dissiper_les_etats(categories, methode, niveau_lanceur, niveau_slot,
+			bonus_du_jet, statuts_nommes, journal)
+
+
+## LES ÉTATS DU CATALOGUE QUI SE LAISSENT LEVER, trouvés PAR LEURS PROPRIÉTÉS et jamais par leur nom : les data
+## bougent (« les constantes sont amenées à être modifiées »), et un essai qui citerait « poison » tomberait le jour où
+## l'auteur le réserve aux morts. `nombre` en demande plusieurs, le premier convient souvent.
+func _etats_qui_se_levent(nombre: int) -> Array[Statut]:
+	var trouves: Array[Statut] = []
+	for id in Statuts.get_ids_des_fichiers():
+		var statut: Statut = Statuts.get_statut(str(id))
+		if statut == null or not statut.dispellable or statut.reserve_aux_morts:
+			continue
+		if statut.dispellable_seulement_si_nomme:
+			continue
+		trouves.append(statut)
+		if trouves.size() >= nombre:
+			break
+	return trouves
 
 
 ## Un « dispel check » permanent sur cette fiche : c'est la porte d'un DON, d'un ÉTAT ou d'un OBJET, et elle
@@ -318,6 +337,98 @@ func test_un_don_donne_des_emplacements_et_pas_un_niveau_de_lancement() -> void:
 	_egal(perso.get_slots_max(2), 1, "…et le second au niveau 2, DANS LA MÊME CAPACITÉ")
 	_egal(perso.get_slots_max(3), 0, "…et aucun des deux ne déborde sur un troisième niveau")
 	_fin("Un don qui donne « +2 emplacements de niveau 3 » : des emplacements, pas un niveau de lancement")
+
+
+## ==============================================================================
+## 5. L'ÉTAT QU'UNE LEVÉE NOMME — LE PENDANT d20 DE « statut leve »
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA DEMANDE DE L'AUTEUR (26 déc. 2026) : « dans les capaciteD100, on a statut inflige et statut leve son
+## opposé ; dans les effets du d20 on a statut inflige mais on n'a pas son opposé ». C'est `EffetCapacite.statuts_leves`,
+## et ces deux essais éprouvent ce qu'il apporte : une levée peut viser UN état, quelles que soient ses catégories — et
+## cette visée satisfait l'état qui exigeait d'être nommé.
+func test_une_levee_qui_nomme_un_etat_ne_prend_que_lui() -> void:
+	_debut("Une levée qui NOMME un état ne prend que lui, même si ses catégories ne le prennent pas")
+	var deux := _etats_qui_se_levent(2)
+	if deux.size() < 2:
+		# ⚠️ Sans deux états levables au catalogue, il n'y a rien à mesurer — et ce N'EST PAS un échec : cet essai
+		# éprouve un MÉCANISME, pas la donnée de l'auteur.
+		print("  (le catalogue ne porte pas deux états levables : rien à mesurer)")
+		_fin("Une levée qui NOMME un état ne prend que lui, même si ses catégories ne le prennent pas")
+		return
+
+	var cible := _une_cible()
+	cible.appliquer_statut(deux[0].id, 5, "essai")
+	cible.appliquer_statut(deux[1].id, 5, "essai")
+
+	# ⚠️ La levée est RESTRICTIVE, et sur une catégorie qui n'existe pas : seule la visée par le NOM peut la faire
+	# passer. Si elle passait par accident, cet essai ne prouverait rien — c'est pour cela qu'elle n'annonce rien de vrai.
+	var levees := _lever(cible, GameConstants.MethodeDispel.AUCUNE, 0, -1, 0, [],
+			PackedStringArray(["cette_categorie_n_existe_pas"]),
+			PackedStringArray([deux[0].id]))
+	_verifier(levees > 0, "⭐ L'état NOMMÉ est levé, malgré les catégories annoncées")
+	_egal(cible.a_le_statut(deux[0].id), false, "…il n'est plus porté")
+	_egal(cible.a_le_statut(deux[1].id), true, "…et l'autre, non nommé, est intact")
+
+	# ⚠️ ET SANS LE NOM, LA MÊME LEVÉE NE PREND RIEN : c'est ce qui distingue ce champ d'une catégorie.
+	_egal(_lever(cible, GameConstants.MethodeDispel.AUCUNE, 0, -1, 0, [],
+			PackedStringArray(["cette_categorie_n_existe_pas"])), 0,
+		"…et la même levée SANS le nom ne prend rien du tout")
+	_egal(cible.a_le_statut(deux[1].id), true, "…l'autre état est toujours là")
+	_fin("Une levée qui NOMME un état ne prend que lui, même si ses catégories ne le prennent pas")
+
+
+## ⭐⭐⭐⭐⭐ « NOMME-MOI » ET « NE ME LÈVE JAMAIS » SONT DEUX PHRASES DIFFÉRENTES, et ce champ ne les confond pas : un
+## état qui exige d'être nommé (`dispellable_seulement_si_nomme`) cède devant une levée qui le nomme LUI — c'est la
+## visée la plus précise qui soit — alors qu'un état qui refuse par nature résiste encore.
+func test_nommer_l_etat_satisfait_le_cran_du_milieu_mais_pas_le_refus() -> void:
+	_debut("Nommer l'état satisfait « seulement si nommé », jamais un « ne me lève pas »")
+	# ⚠️ ON TROUVE L'ÉTAT PAR SA PROPRIÉTÉ, jamais par son nom (voir _etats_qui_se_levent).
+	var protege: Statut = null
+	for id in Statuts.get_ids_des_fichiers():
+		var statut: Statut = Statuts.get_statut(str(id))
+		if statut == null or not statut.dispellable or statut.reserve_aux_morts:
+			continue
+		if statut.dispellable_seulement_si_nomme:
+			protege = statut
+			break
+	if protege == null:
+		print("  (aucun état « seulement si nommé » au catalogue : rien à mesurer)")
+		_fin("Nommer l'état satisfait « seulement si nommé », jamais un « ne me lève pas »")
+		return
+
+	var cible := _une_cible()
+	cible.appliquer_statut(protege.id, 5, "essai")
+	_egal(_lever(cible, GameConstants.MethodeDispel.AUCUNE), 0,
+		"Une levée UNIVERSALLE ne le prend pas : il demandait qu'on le nomme")
+	_egal(cible.a_le_statut(protege.id), true, "…il est toujours là")
+
+	_verifier(
+		_lever(cible, GameConstants.MethodeDispel.AUCUNE, 0, -1, 0, [], PackedStringArray(),
+				PackedStringArray([protege.id])) > 0,
+		"⭐⭐ …mais une levée qui le NOMME le prend : le cran du milieu est satisfait"
+	)
+	_egal(cible.a_le_statut(protege.id), false, "…et il s'en va")
+
+	# ⚠️ LE REFUS, LUI, RESTE UN REFUS : un état marqué « ne se lève pas » (`Statut.dispellable = false`, comme les
+	# paliers de fatigue) résiste même à une levée qui le NOMME — c'est ce qui fait qu'un sort ne rend pas le repos.
+	var refusant: Statut = null
+	for id in Statuts.get_ids_des_fichiers():
+		var statut: Statut = Statuts.get_statut(str(id))
+		if statut == null or statut.dispellable or statut.reserve_aux_morts:
+			continue
+		refusant = statut
+		break
+	if refusant == null:
+		print("  (aucun état « ne se lève pas » au catalogue : ce dernier point n'est pas mesurable)")
+	else:
+		var autre := _une_cible()
+		autre.appliquer_statut(refusant.id, 5, "essai")
+		_egal(_lever(autre, GameConstants.MethodeDispel.AUCUNE, 0, -1, 0, [], PackedStringArray(),
+				PackedStringArray([refusant.id])), 0,
+			"Un état qui ne se lève pas résiste même à une levée qui le nomme")
+		_egal(autre.a_le_statut(refusant.id), true, "…il est toujours porté")
+	_fin("Nommer l'état satisfait « seulement si nommé », jamais un « ne me lève pas »")
 
 
 ## ⭐⭐⭐⭐⭐ LE « DISPEL CHECK » (sa demande : « on pourrait avoir "dispel check" qui permettrait d'y attribuer

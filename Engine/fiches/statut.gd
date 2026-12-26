@@ -8,9 +8,18 @@ extends Resource
 ## alors que c'est un mot que les levées COMPARENT (`EffetCapacite.categories_dispel`). ⚠️ Le vocabulaire proposé est
 ## celui des catégories de levée (`Statuts.get_categories_de_levee`), et il contient donc déjà ce que les autres états
 ## portent : c'est ainsi qu'un mot neuf se choisit au lieu de se retaper (voir `MenusDeLInspecteur`).
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU DU JET QUI LIBÈRE, POUR LA MÊME RAISON (26 déc. 2026 — question de l'auteur : « le "jet stat" d'un
+## statut est une string, y a-t-il une raison pour que ce ne soit pas une liste ? »). Il n'y en avait aucune : ce champ
+## demande une CARACTÉRISTIQUE, et le catalogue sait lesquelles (`GameConstants.CARACTERISTIQUES_DE_JET`, les huit
+## nommées des deux systèmes). ⚠️ Les deux menus sont OUVERTS (`PROPERTY_HINT_ENUM_SUGGESTION`) : le catalogue propose,
+## et un mot hors liste s'écrit quand même — c'est la réponse à « comment je rajoute des éléments ? ».
 func _validate_property(propriete: Dictionary) -> void:
-	if str(propriete.get("name", "")) == "categorie":
-		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())
+	match str(propriete.get("name", "")):
+		"categorie":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())
+		"jet_stat":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CARACTERISTIQUES_DE_JET)
 
 ## Un ÉTAT nommé : Poison, Paralysie, Bénédiction, Rage... C'est une DÉFINITION, pas une
 ## instance — ce qu'un personnage a *en ce moment* vit dans `FicheEntite.etats_actifs`.

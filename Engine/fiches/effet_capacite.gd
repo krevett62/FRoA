@@ -74,6 +74,27 @@ extends Resource
 ## QUEL état l'effet pose — une faute de frappe ne casse rien, elle fait qu'aucun état n'est posé, en silence. Le champ
 ## le demande donc à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
+## ⭐⭐⭐⭐⭐ L'ÉTAT QUE CET EFFET **LÈVE** — l'opposé du champ du dessus, et le pendant exact de ce que la fiche d100
+## porte depuis toujours (`FicheCapacite.statut_leve` / `statuts_soignes`). Les mots de l'auteur, 26 déc. 2026 :
+## « dans les capaciteD100, on a statut inflige et statut leve son opposé ; dans les effets du d20 on a statut inflige
+## mais on n'a pas son opposé ».
+##
+## ⚠️ SANS LUI, UNE LEVÉE DU d20 NE SAIT PRENDRE QUE PAR CATÉGORIE (`categories_dispel`) : un « Anti-poison » qui doit
+## lever EXACTEMENT le poison n'avait aucun moyen de le nommer. Une levée qui NOMME un état est la visée la plus précise
+## qui soit, et c'est elle qui l'emporte sur tout le reste :
+##   • elle prend cet état-LÀ, quelles que soient ses CATÉGORIES — même une levée par ailleurs restrictive ;
+##   • elle satisfait `Statut.dispellable_seulement_si_nomme` (l'état demandait qu'on le nomme : il est nommé) ;
+##   • ⚠️ elle NE FORCE PAS ce qui refuse par nature : un effet ou un état à `dispellable = false` (les paliers de
+##     fatigue) et un état `reserve_aux_morts` échappent encore. « Nomme-moi » et « ne me lève jamais » ne sont pas
+##     la même phrase (voir FicheEntite._etat_echappe_a_la_levee).
+##
+## ⚠️ C'est une LISTE, comme `FicheCapacite.statuts_soignes` : un remède peut en soigner plusieurs. VIDE (le défaut) ne
+## change rien du tout — les 83 effets DISPEL du catalogue ne portent pas ce champ et gardent leur sémantique d'hier,
+## celle des catégories.
+##
+## ⭐⭐⭐⭐⭐ ET LE MENU VIENT DU CATALOGUE, comme `statut_inflige` : les identifiants des états ÉCRITS
+## (`Statuts.get_ids_des_fichiers`, des cases à cocher). Une faute de frappe, ici, ferait qu'aucun état ne serait levé.
+@export var statuts_leves: PackedStringArray = PackedStringArray()
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
 ##
@@ -667,6 +688,10 @@ func _validate_property(propriete: Dictionary) -> void:
 		"type_statuts":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"statut_inflige":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ ET L'OPPOSÉ PARLE LE MÊME VOCABULAIRE (26 déc. 2026) : les états que cet effet LÈVE, par leur
+		# identifiant — les mêmes cases à cocher que `statut_inflige`, puisqu'il s'agit des mêmes états.
+		"statuts_leves":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		# ⚠️ ET CELUI DES LEVÉES N'EST NI L'UN NI L'AUTRE : les catégories du code PUIS celles des états écrits.
 		"categories_dispel":
