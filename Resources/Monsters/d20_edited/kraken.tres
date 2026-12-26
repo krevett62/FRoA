@@ -22,7 +22,7 @@ sauvegarde = 1
 si_reussite = 1
 stat_dd = 0
 statuts_infliges = PackedStringArray("blind")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_i8i6q"]
 script = ExtResource("1_btlqf")

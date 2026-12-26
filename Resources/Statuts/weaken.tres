@@ -9,6 +9,9 @@ type = 3
 cible_stat = 17
 type_degats = 2
 formule = "2"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [resource]

@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://c3n36uxbsnw1d"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_daffd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_djx7y"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_daffd"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_djx7y"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_ufeoh"]
 
 [sub_resource type="Resource" id="Resource_3flby"]
 script = ExtResource("1_daffd")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 4
 formule = "10d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 100
 
@@ -18,8 +22,11 @@ duree_tours = 100
 script = ExtResource("1_daffd")
 type_degats = 4
 formule = "5d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 100
 
@@ -39,5 +46,4 @@ At Higher Levels: When you cast this spell using a spell slot of 7th level or hi
 niveau_slot = 6
 effets = Array[ExtResource("1_daffd")]([SubResource("Resource_3flby"), SubResource("Resource_wuv1y")])
 no_attack = true
-
 range_squares = 12

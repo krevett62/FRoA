@@ -32,7 +32,7 @@ sauvegarde = 2
 si_reussite = 1
 stat_dd = 0
 sauvegarde_par_tour = true
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ufl6i"]
 script = ExtResource("1_u50m5")

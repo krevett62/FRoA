@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dxf0e6sid3b1w"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_effpy"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_y4t6b"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_j10ak"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_effpy"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_j10ak"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_y4t6b"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_j10ak"]
 
 [sub_resource type="Resource" id="Resource_wqox8"]
 script = ExtResource("1_effpy")
 type = 6
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 secondaire = true
 
 [sub_resource type="Resource" id="Resource_pop2k"]
@@ -16,7 +21,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 modificateur_degats = "64"
 stat_defense_degats = "mdf"
 element = 13
@@ -25,11 +29,11 @@ modificateur_effet = "0"
 stat_defense_effet = "constitution"
 seuil_effet = "30"
 element_effet = 24
+type_effet_secondaire = 1
 autorise_critique = false
 touche_toujours = true
 secondaire = true
 bits_options = 12417
-type_effet_secondaire = 1
 
 [resource]
 script = ExtResource("3_j10ak")

@@ -21,6 +21,7 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_ucy55")
 id = 1
 nom = "Voleur"
+terme_attaque = "2 + (niveau - 1) / 4"
 style_magie = 1
 attaque_sournoise = "1d6+(niveau-1)*1d6"
 attaque = []

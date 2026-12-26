@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://Assets/VFX/status/power-up-aura-venom/power-up-aura-venom.tscn" id="2_73xw8"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_jtmir"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_0whof"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_73xw8"]
 
 [sub_resource type="Resource" id="Resource_73xw8"]
 script = ExtResource("2_jtmir")

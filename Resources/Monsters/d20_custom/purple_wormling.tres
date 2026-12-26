@@ -21,7 +21,7 @@ sauvegarde = 2
 si_reussite = 1
 stat_dd = 0
 statuts_infliges = PackedStringArray("blind")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_krnas"]
 script = ExtResource("1_lv6e7")
@@ -49,7 +49,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_aq61w"]
 script = ExtResource("1_lv6e7")

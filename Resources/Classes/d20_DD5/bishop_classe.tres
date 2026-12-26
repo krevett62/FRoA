@@ -6,6 +6,7 @@
 script = ExtResource("1_3uaqw")
 id = 10
 nom = "Bishop"
+terme_attaque = "2 + (niveau - 1) / 4"
 attaque = Array[int]([])
 attaques = Array[int]([1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
 mana = Array[int]([3, 7, 11, 15, 19, 23, 27, 31, 35, 39])

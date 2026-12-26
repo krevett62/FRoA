@@ -9,6 +9,9 @@ type = 2
 cible_stat = 5
 type_degats = 2
 formule = "2"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_261hk"]
@@ -17,6 +20,9 @@ type = 2
 cible_stat = 18
 type_degats = 2
 formule = "2"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [resource]

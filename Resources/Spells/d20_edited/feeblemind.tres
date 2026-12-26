@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dxcl3cq8a7lf8"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ngxl1"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_1mvpc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ngxl1"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_1mvpc"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_dr658"]
 
 [sub_resource type="Resource" id="Resource_51imt"]
 script = ExtResource("1_ngxl1")
-sauvegarde = 2
-si_reussite = 1
 type_degats = 20
 formule = "4d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 1
 
 [resource]
 script = ExtResource("2_1mvpc")
@@ -27,5 +31,4 @@ The spell can also be ended by greater restoration, heal or wish."
 niveau_slot = 8
 effets = Array[ExtResource("1_ngxl1")]([SubResource("Resource_51imt")])
 no_attack = true
-
 range_squares = 15

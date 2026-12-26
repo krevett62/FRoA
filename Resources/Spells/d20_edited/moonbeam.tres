@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dnio3c6px7ytb"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_xdhrh"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_13o6u"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xdhrh"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_13o6u"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_fntai"]
 
 [sub_resource type="Resource" id="Resource_vqsml"]
 script = ExtResource("1_xdhrh")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 9
 formule = "2d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d10"
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -30,10 +34,9 @@ A shapechanger makes its saving throw with disadvantage. If it fails, it also in
 On each of your turns after you cast this spell, you can use an action to move the beam 60 feet in any direction.
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d10 for each slot level above 2nd."
-forme_de_zone = 5
-taille_de_zone = 1
 niveau_slot = 2
 effets = Array[ExtResource("1_xdhrh")]([SubResource("Resource_vqsml")])
 no_attack = true
-
 range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 1

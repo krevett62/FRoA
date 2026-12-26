@@ -56,7 +56,7 @@ sauvegarde = 3
 si_reussite = 1
 stat_dd = 8
 statuts_infliges = PackedStringArray("charmed")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_3dnov"]
 script = ExtResource("1_2eals")

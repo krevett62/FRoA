@@ -21,21 +21,21 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_i0tl2")
 id = 3
 nom = "Clerc"
+terme_attaque = "2 + (niveau - 1) / 4"
 style_magie = 1
 memorisation_requise = true
 connait_toute_sa_liste = true
-attaque = []
 attaques = [1, 1, 1, 1, 1, 1, 1, 2, 2, 2]
 emplacements = ["min(5, max(0, 2+niveau))", "min(5, max(0, (niveau-1)/2))", "min(4, max(0, (niveau-3)/2))", "min(4, max(0, (niveau-5)/2))", "min(3, max(0, (niveau-7)/2))", "min(3, max(0, (niveau-9)/2))", "min(2, max(0, (niveau-11)/2))", "min(2, max(0, (niveau-13)/2))", "min(1, max(0, (niveau-15)/2))"]
-competences = {
+competences = Dictionary[String, Variant]({
 "medecine": 2
-}
+})
 competences_de_classe = Array[String](["connaissances", "medecine", "perception", "personnalite", "survie"])
 competences_maitrisables = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
-exigences = {
+exigences = Dictionary[String, int]({
 "sagesse": 13
-}
+})
 equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("2_b8nai"),
 "quantite": 1
@@ -44,10 +44,10 @@ equipement_de_depart = Array[Dictionary]([{
 "quantite": 1
 }])
 pv_bonus_constitution = true
-choix_sorts = {
+choix_sorts = Dictionary[int, Variant]({
 1: 2,
 2: 1
-}
+})
 croissance = SubResource("Resource_1qsot")
 caracteristique_incantation = 4
-scaling_dd = 3
+scaling_dd = "2 + (niveau - 1) / 4"

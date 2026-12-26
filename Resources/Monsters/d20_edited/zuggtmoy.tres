@@ -49,7 +49,7 @@ si_reussite = 1
 stat_dd = 4
 duree_tours = 10
 statuts_infliges = PackedStringArray("charmed")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_nwodp"]
 script = ExtResource("1_gjrkp")
@@ -219,4 +219,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 50000
 caracteristique_incantation = 8
-scaling_dd = 3
+scaling_dd = ""

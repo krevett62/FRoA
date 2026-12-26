@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cvn34y78yh8bx"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6qx1b"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_7flg2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_6qx1b"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_6qaqu"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_7flg2"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_6qx1b")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("disease")
-duree_type = 2
-duree_tours = 168
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 1
 si_reussite = 1
-
+duree_type = 2
+duree_tours = 168
 
 [resource]
 script = ExtResource("2_7flg2")
@@ -39,11 +41,8 @@ Seizure: The creature is overcome with shaking. The creature has disadvantage on
 
 Slimy Doom: The creature begins to bleed uncontrollably. The creature has disadvantage on Constitution checks and Constitution saving throws. In addition, whenever the creature takes damage, it is stunned until the end of its next turn."
 niveau_slot = 5
-no_attack = true
-
 cible = 2
-no_attack = true
-effets = Array[ExtResource("1_6qx1b")]([SubResource("Resource_ziva_etat")])
-
 portee = 1
+effets = Array[ExtResource("1_6qx1b")]([SubResource("Resource_ziva_etat")])
+no_attack = true
 range_squares = 1

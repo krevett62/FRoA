@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://vkjs58rmpnci"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ww27y"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_uclnv"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ww27y"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_1knii"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_uclnv"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_ww27y")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("shield")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 1
-
 
 [resource]
 script = ExtResource("2_uclnv")
@@ -19,9 +22,7 @@ nom = "Shield"
 description = "École : Abjuration   —   Incantation : 1 reaction   —   Portée : Self   —   Durée : 1 round   —   Composantes : V, S
 
 An invisible barrier of magical force appears and protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from magic missile."
-
 cible = 6
-effets = Array[ExtResource("1_ww27y")]([SubResource("Resource_ziva_etat")])
-
 portee = 1
+effets = Array[ExtResource("1_ww27y")]([SubResource("Resource_ziva_etat")])
 cible_plateau = 6

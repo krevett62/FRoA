@@ -1,12 +1,17 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dpjeysnclvs6b"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_effet"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_4uusm"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
 
 [sub_resource type="Resource" id="effet_pointes"]
 script = ExtResource("1_effet")
 type_degats = 1
 formule = "1d3"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_cap")

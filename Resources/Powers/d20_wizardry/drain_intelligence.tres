@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://spxccb87l4a7"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_wyds3"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_8efne"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_wyds3"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_6jgcj"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_8efne"]
 
 [sub_resource type="Resource" id="Resource_6jgcj"]
 script = ExtResource("1_wyds3")
 type = 3
 cible_stat = 11
 formule = "1"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -17,6 +21,9 @@ script = ExtResource("1_wyds3")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("curse")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_8efne")

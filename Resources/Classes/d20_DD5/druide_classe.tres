@@ -6,6 +6,7 @@
 script = ExtResource("1_3ul2d")
 id = 12
 nom = "Druide"
+terme_attaque = "2 + (niveau - 1) / 4"
 attaque = Array[int]([])
 attaques = Array[int]([1])
 mana = Array[int]([5, 10, 15, 20, 25, 30, 35, 40, 45, 50])

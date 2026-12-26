@@ -32,7 +32,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ekycr"]
 script = ExtResource("1_ypb62")

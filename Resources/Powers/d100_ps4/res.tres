@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_o0mme"]
 [ext_resource type="PackedScene" path="res://Assets/VFX/holy/holy-heal/holy-heal.tscn" id="1_vek06"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_vek06"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_tgf5w"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_uofr4"]
 
 [sub_resource type="Resource" id="Resource_tgf5w"]

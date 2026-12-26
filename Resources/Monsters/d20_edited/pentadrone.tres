@@ -34,7 +34,7 @@ stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("paralysis")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_2pt7u"]
 script = ExtResource("1_dotv7")

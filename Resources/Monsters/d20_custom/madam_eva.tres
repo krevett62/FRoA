@@ -56,7 +56,7 @@ sauvegarde = 3
 si_reussite = 1
 stat_dd = 4
 statuts_infliges = PackedStringArray("blind")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_d3hlq"]
 script = ExtResource("1_c5q0r")
@@ -128,4 +128,4 @@ spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 1, 1, 0, 0])
 goldvalue = "0"
 xp_donnee = 5900
 caracteristique_incantation = 4
-scaling_dd = 3
+scaling_dd = ""

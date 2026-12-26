@@ -2,42 +2,46 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_5uesk"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_jp3nx"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="3_q2nyl"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earthquake.tres" id="4_xy277"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_cxjvq"]
+[ext_resource type="Resource" uid="uid://dx32gtaqlglod" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="3_q2nyl"]
+[ext_resource type="Resource" uid="uid://iarrcehgbaal" path="res://Resources/Spells/d20_edited/earthquake.tres" id="4_xy277"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_t62hs"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_lfau8"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_mh614"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Dark_Lord.png" id="8_54ey2"]
+[ext_resource type="Texture2D" uid="uid://2xrqjmslbwsg" path="res://Assets/Sprites/Monsters/Wizardry/Dark_Lord.png" id="8_54ey2"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_jgp58"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="102_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="103_shield_of_faith"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="104_sleep"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="105_melf_s_acid_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="106_mirror_image"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="107_moonbeam"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="109_lightning_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="110_mass_healing_word"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contact_other_plane.tres" id="115_contact_other_plane"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="116_contagion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sunbeam.tres" id="117_sunbeam"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_ice.tres" id="118_wall_of_ice"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_thorns.tres" id="119_wall_of_thorns"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prismatic_spray.tres" id="120_prismatic_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/regenerate.tres" id="121_regenerate"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/symbol.tres" id="122_symbol"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/feeblemind.tres" id="123_feeblemind"]
+[ext_resource type="Resource" uid="uid://d2e1mfk4wai4u" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
+[ext_resource type="Resource" uid="uid://cjmf56k20dgb7" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
+[ext_resource type="Resource" uid="uid://vkjs58rmpnci" path="res://Resources/Spells/d20_edited/shield.tres" id="102_shield"]
+[ext_resource type="Resource" uid="uid://ecwjc05mdjol" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="103_shield_of_faith"]
+[ext_resource type="Resource" uid="uid://c023atay65lo8" path="res://Resources/Spells/d20_edited/sleep.tres" id="104_sleep"]
+[ext_resource type="Resource" uid="uid://djtt8cbwtbh8t" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="105_melf_s_acid_arrow"]
+[ext_resource type="Resource" uid="uid://dgt0m2l327qb4" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="106_mirror_image"]
+[ext_resource type="Resource" uid="uid://dnio3c6px7ytb" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="107_moonbeam"]
+[ext_resource type="Resource" uid="uid://gqjaxqd7kkm0" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
+[ext_resource type="Resource" uid="uid://g5xxqkatfg22" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="109_lightning_bolt"]
+[ext_resource type="Resource" uid="uid://lnc63qtmpava" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="110_mass_healing_word"]
+[ext_resource type="Resource" uid="uid://cmhxen2vmxxj7" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
+[ext_resource type="Resource" uid="uid://bxfqre8hus2tt" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
+[ext_resource type="Resource" uid="uid://d3a2j48fnfchc" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
+[ext_resource type="Resource" uid="uid://cto6c1lqvy6c0" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
+[ext_resource type="Resource" uid="uid://525n1kwm0me8" path="res://Resources/Spells/d20_edited/contact_other_plane.tres" id="115_contact_other_plane"]
+[ext_resource type="Resource" uid="uid://cvn34y78yh8bx" path="res://Resources/Spells/d20_edited/contagion.tres" id="116_contagion"]
+[ext_resource type="Resource" uid="uid://duvniy7dql31v" path="res://Resources/Spells/d20_edited/sunbeam.tres" id="117_sunbeam"]
+[ext_resource type="Resource" uid="uid://c3n36uxbsnw1d" path="res://Resources/Spells/d20_edited/wall_of_ice.tres" id="118_wall_of_ice"]
+[ext_resource type="Resource" uid="uid://cmp1fvsvh4tj4" path="res://Resources/Spells/d20_edited/wall_of_thorns.tres" id="119_wall_of_thorns"]
+[ext_resource type="Resource" uid="uid://cvxetjubf5kmn" path="res://Resources/Spells/d20_edited/prismatic_spray.tres" id="120_prismatic_spray"]
+[ext_resource type="Resource" uid="uid://bs0cv7o5r4omq" path="res://Resources/Spells/d20_edited/regenerate.tres" id="121_regenerate"]
+[ext_resource type="Resource" uid="uid://bxglbcgohquyj" path="res://Resources/Spells/d20_edited/symbol.tres" id="122_symbol"]
+[ext_resource type="Resource" uid="uid://dxcl3cq8a7lf8" path="res://Resources/Spells/d20_edited/feeblemind.tres" id="123_feeblemind"]
 
 [sub_resource type="Resource" id="Resource_a7rr2"]
 script = ExtResource("2_jp3nx")
 type_degats = 0
 formule = "1d24+4"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_n4a4n"]
@@ -46,6 +50,8 @@ type = 7
 formule = "0"
 chance = 15
 statuts_infliges = PackedStringArray("level_drained")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 niveau_effet = 3
 categories_dispel = PackedStringArray()
 
@@ -55,6 +61,8 @@ type = 7
 formule = "0"
 chance = 30
 statuts_infliges = PackedStringArray("paralysis")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gfc02"]
@@ -63,6 +71,8 @@ type = 7
 formule = "0"
 chance = 1
 statuts_infliges = PackedStringArray("dead")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_rkkug"]
@@ -74,15 +84,17 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 portee = 1
-range_squares = 1
 effets_hit = Array[ExtResource("2_jp3nx")]([SubResource("Resource_a7rr2"), SubResource("Resource_n4a4n"), SubResource("Resource_etdl0"), SubResource("Resource_gfc02")])
 basic_attack = true
+range_squares = 1
 
 [sub_resource type="Resource" id="Resource_dy283"]
 script = ExtResource("2_jp3nx")
 type = 1
 formule = "10"
 statuts_infliges = PackedStringArray("regeneration")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 dispellable = false
 duree_type = 3
@@ -124,59 +136,59 @@ nb_attaques = 4
 degats = "1d24+4"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_5uesk")]([SubResource("Resource_rkkug"), ExtResource("3_q2nyl"), ExtResource("4_xy277"), SubResource("Resource_hjp22"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_shield"), ExtResource("103_shield_of_faith"), ExtResource("104_sleep"), ExtResource("105_melf_s_acid_arrow"), ExtResource("106_mirror_image"), ExtResource("107_moonbeam"), ExtResource("108_lightning_arrow"), ExtResource("109_lightning_bolt"), ExtResource("110_mass_healing_word"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold"), ExtResource("115_contact_other_plane"), ExtResource("116_contagion"), ExtResource("117_sunbeam"), ExtResource("118_wall_of_ice"), ExtResource("119_wall_of_thorns"), ExtResource("120_prismatic_spray"), ExtResource("121_regenerate"), ExtResource("122_symbol"), ExtResource("123_feeblemind")])
-usages_max_capacites = {
+usages_max_capacites = Dictionary[String, int]({
 "abi_dalzim_s_horrid_wilting": 1,
-"earthquake": 1,
-"shield": 1,
-"shield_of_faith": 1,
-"sleep": 1,
-"melf_s_acid_arrow": 1,
-"mirror_image": 1,
-"moonbeam": 1,
-"lightning_arrow": 1,
-"lightning_bolt": 1,
-"mass_healing_word": 1,
-"stoneskin": 1,
-"storm_sphere": 1,
-"vitriolic_sphere": 1,
 "cone_of_cold": 1,
 "contact_other_plane": 1,
 "contagion": 1,
-"sunbeam": 1,
-"wall_of_ice": 1,
-"wall_of_thorns": 1,
+"earthquake": 1,
+"feeblemind": 1,
+"lightning_arrow": 1,
+"lightning_bolt": 1,
+"mass_healing_word": 1,
+"melf_s_acid_arrow": 1,
+"mirror_image": 1,
+"moonbeam": 1,
 "prismatic_spray": 1,
 "regenerate": 1,
+"shield": 1,
+"shield_of_faith": 1,
+"sleep": 1,
+"stoneskin": 1,
+"storm_sphere": 1,
+"sunbeam": 1,
 "symbol": 1,
-"feeblemind": 1
-}
-cout_capacites = {
+"vitriolic_sphere": 1,
+"wall_of_ice": 1,
+"wall_of_thorns": 1
+})
+cout_capacites = Dictionary[String, int]({
 "abi_dalzim_s_horrid_wilting": 6,
-"earthquake": 6,
 "booming_blade": 4,
 "chill_touch": 4,
-"shield": 6,
-"shield_of_faith": 6,
-"sleep": 6,
-"melf_s_acid_arrow": 6,
-"mirror_image": 6,
-"moonbeam": 6,
-"lightning_arrow": 6,
-"lightning_bolt": 6,
-"mass_healing_word": 6,
-"stoneskin": 6,
-"storm_sphere": 6,
-"vitriolic_sphere": 6,
 "cone_of_cold": 6,
 "contact_other_plane": 6,
 "contagion": 6,
-"sunbeam": 6,
-"wall_of_ice": 6,
-"wall_of_thorns": 6,
+"earthquake": 6,
+"feeblemind": 6,
+"lightning_arrow": 6,
+"lightning_bolt": 6,
+"mass_healing_word": 6,
+"melf_s_acid_arrow": 6,
+"mirror_image": 6,
+"moonbeam": 6,
 "prismatic_spray": 6,
 "regenerate": 6,
+"shield": 6,
+"shield_of_faith": 6,
+"sleep": 6,
+"stoneskin": 6,
+"storm_sphere": 6,
+"sunbeam": 6,
 "symbol": 6,
-"feeblemind": 6
-}
+"vitriolic_sphere": 6,
+"wall_of_ice": 6,
+"wall_of_thorns": 6
+})
 xp_donnee = 620620
 ai_bit = 75

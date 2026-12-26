@@ -17,7 +17,7 @@ stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("poison")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_4afka"]
 script = ExtResource("1_0p5ko")

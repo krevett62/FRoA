@@ -25,7 +25,7 @@ sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
 statuts_infliges = PackedStringArray("blind")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ziva_element"]
 script = ExtResource("2_87pme")
@@ -54,7 +54,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_wgssp"]
 script = ExtResource("1_sflfg")
@@ -76,7 +76,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
 stat_dd = 2
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_77xmp"]
 script = ExtResource("1_sflfg")
@@ -160,4 +160,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 10000
 caracteristique_incantation = 4
-scaling_dd = 3
+scaling_dd = ""

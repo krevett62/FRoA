@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cmhxen2vmxxj7"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jisna"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ptbyj"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_jisna"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_5glsu"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ptbyj"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_jisna")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("stoneskin")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1
-
 
 [resource]
 script = ExtResource("2_ptbyj")
@@ -20,10 +23,8 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 
 This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."
 niveau_slot = 4
-
 cible = 1
-effets = Array[ExtResource("1_jisna")]([SubResource("Resource_ziva_etat")])
-
 portee = 1
+effets = Array[ExtResource("1_jisna")]([SubResource("Resource_ziva_etat")])
 range_squares = 1
 cible_plateau = 1

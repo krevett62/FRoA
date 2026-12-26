@@ -73,7 +73,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
 stat_dd = 2
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_0flt5"]
 script = ExtResource("1_goywl")
@@ -98,7 +98,7 @@ stat_dd = 8
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_7l0y8"]
 script = ExtResource("1_goywl")
@@ -123,7 +123,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
 stat_dd = 0
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_4avrn"]
 script = ExtResource("1_goywl")

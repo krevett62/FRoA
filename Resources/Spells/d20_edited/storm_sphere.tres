@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bxfqre8hus2tt"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_nmp25"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_retxn"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_nmp25"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_retxn"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_sh1vf"]
 
 [sub_resource type="Resource" id="Resource_2pwjp"]
 script = ExtResource("1_nmp25")
-sauvegarde = 1
-si_reussite = 1
 type_degats = 2
 formule = "2d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 1
 duree_type = 1
 duree_tours = 10
 
@@ -17,7 +21,10 @@ duree_tours = 10
 script = ExtResource("1_nmp25")
 type_degats = 2
 formule = "4d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -36,11 +43,10 @@ Creatures within 30 feet of the sphere have disadvantage on Wisdom (Perception) 
 At Higher Levels: When you cast this spell using a spell slot of 5th level or higher, the damage increases for each of its effects by 1d6 for each slot level above 4th
 
 This spell can be found in the Elemental Evil Player's Companion"
-is_spell_attack = true
-forme_de_zone = 5
-taille_de_zone = 4
 niveau_slot = 4
 effets = Array[ExtResource("1_nmp25")]([SubResource("Resource_2pwjp"), SubResource("Resource_8cldg")])
 no_attack = true
-
+is_spell_attack = true
 range_squares = 15
+forme_de_zone = 5
+taille_de_zone = 4

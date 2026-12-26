@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_gnjxy"]
 [ext_resource type="PackedScene" path="res://Assets/VFX/status/power-up-aura/power-up-aura.tscn" id="1_xhoar"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_xhoar"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_1p73y"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_mau48"]
 
 [sub_resource type="Resource" id="Resource_1p73y"]

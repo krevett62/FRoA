@@ -74,7 +74,7 @@ stat_dd = 8
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_x0dps"]
 script = ExtResource("1_nwbb4")
@@ -257,4 +257,4 @@ xp_donnee = 50000
 script_ia = "SC_FrightfulPresence"
 ai_block = [["Frightful Presence", 0]]
 caracteristique_incantation = 8
-scaling_dd = 3
+scaling_dd = ""

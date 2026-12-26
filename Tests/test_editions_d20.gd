@@ -5,8 +5,9 @@ extends Node
 ## Le moteur fait tourner trois variantes de « d20 ascendant » (voir GameConstants.EditionD20). Ce
 ## qui les SÉPARE tient dans une seule question : **qu'ajoute le NIVEAU aux nombres ?**
 ##
-##   • 3e : la progression d'ATTAQUE de la classe (voir GameConstants.ProgressionAttaque3e), les
-##     compétences payées en points répartis à chaque montée, et un terme de niveau sur les SAUVEGARDES
+##   • 3e : la progression d'ATTAQUE de la classe — une FORMULE écrite dans son champ `attaque` (voir
+##     GameConstants.PROGRESSIONS_D_ATTAQUE_3E), les compétences payées en points répartis à chaque montée,
+##     et un terme de niveau sur les SAUVEGARDES
 ##     (« 2 + niveau/2 » pour celles que la classe maîtrise, « niveau/3 » pour les autres) ;
 ##   • 4e : la moitié du niveau (arrondie vers le bas) sur TOUT ce qui se compare — attaque, CA,
 ##     défenses, compétences, initiative ;
@@ -223,59 +224,65 @@ func test_les_monstres_ont_leur_classe() -> void:
 func test_la_progression_d_attaque_de_la_troisieme() -> void:
 	_debut("3e : l'attaque suit la progression de sa CLASSE, et le défaut ne change rien")
 
-	# 1. LE DÉFAUT, D'ABORD — c'est la promesse de l'auteur (« le défaut sur none assure qu'on ne modifie
-	#    aucune classe actuelle ») : une classe qui ne déclare RIEN laisse le terme à 0, donc la fiche
-	#    garde exactement son `bonus_attaque`.
-	var sans := _fiche_avec_progression(GameConstants.ProgressionAttaque3e.AUCUNE, NIVEAU)
+	# 1. LE DÉFAUT, D'ABORD — c'est la promesse qui accompagne ce réglage : une classe qui ne déclare RIEN
+	#    (une formule VIDE) laisse le terme à 0, donc la fiche garde exactement son `bonus_attaque`.
+	var sans := _fiche_avec_progression("", NIVEAU)
 	sans.bonus_attaque = 10
-	_egal(sans.get_terme_edition("attaque"), 0, "AUCUNE : aucun terme, exactement comme avant")
+	_egal(sans.get_terme_edition("attaque"), 0, "Formule vide : aucun terme, exactement comme avant")
 	_egal(sans.get_stat_totale("attaque"), 10, "…et la fiche garde son attaque telle quelle")
 
-	# 2. LES TROIS PROGRESSIONS, lues par la même porte que le combat. ⚠️ AUCUN nombre n'est recopié : on
-	#    lit la FORMULE de la table du catalogue, et on vérifie en plus que les trois s'ORDONNENT comme
-	#    l'auteur les a décrites — c'est ça, la règle ; leurs valeurs, elles, se règlent au catalogue.
+	# 2. LES TROIS PROGRESSIONS, lues par la même porte que le combat. ⚠️ AUCUNE VALEUR N'EST RECOPIÉE :
+	#    les formules viennent du CATALOGUE (`GameConstants.PROGRESSIONS_D_ATTAQUE_3E`, où vivent les trois
+	#    progressions du livre), et l'essai vérifie en plus qu'elles s'ORDONNENT comme l'auteur les a
+	#    décrites — c'est ça, la règle ; leurs valeurs, elles, se règlent au catalogue.
+	var progressions: Array[String] = []
+	for formule in GameConstants.PROGRESSIONS_D_ATTAQUE_3E:
+		if not formule.is_empty():
+			progressions.append(formule)
+	_egal(progressions.size(), 3, "Le catalogue propose les trois progressions du livre")
+
 	var terme := {}
-	for progression in [
-		GameConstants.ProgressionAttaque3e.GUERRIER,
-		GameConstants.ProgressionAttaque3e.CLERC,
-		GameConstants.ProgressionAttaque3e.MAGE,
-	]:
-		var fiche := _fiche_avec_progression(progression, NIVEAU)
-		terme[progression] = fiche.get_terme_edition("attaque")
+	for formule in progressions:
+		var fiche := _fiche_avec_progression(formule, NIVEAU)
+		terme[formule] = fiche.get_terme_edition("attaque")
 		_egal(
-			terme[progression],
-			Formules.valeur(GameConstants.TERMES_ATTAQUE_EDITION_3[progression], NIVEAU, false),
-			"Le terme de la progression « %s » est la formule de sa table" % str(progression)
+			terme[formule], Formules.valeur(formule, NIVEAU, false),
+			"Le terme de « %s » est bien la formule que la classe déclare" % formule
 		)
 	_verifier(
-		terme[GameConstants.ProgressionAttaque3e.GUERRIER]
-			> terme[GameConstants.ProgressionAttaque3e.CLERC]
-		and terme[GameConstants.ProgressionAttaque3e.CLERC]
-			> terme[GameConstants.ProgressionAttaque3e.MAGE],
+		terme[progressions[0]] > terme[progressions[1]]
+			and terme[progressions[1]] > terme[progressions[2]],
 		"Le combattant progresse plus vite que le clerc, qui progresse plus vite que le magicien (%s)"
 			% str(terme)
 	)
 
 	# 3. ET ELLE ARRIVE DANS L'ATTAQUE : le total est le champ de la fiche PLUS ce terme.
-	var combattant := _fiche_avec_progression(GameConstants.ProgressionAttaque3e.GUERRIER, NIVEAU)
+	var combattant := _fiche_avec_progression(progressions[0], NIVEAU)
 	combattant.bonus_attaque = 10
 	_egal(
 		combattant.get_stat_totale("attaque"),
-		10 + terme[GameConstants.ProgressionAttaque3e.GUERRIER],
+		10 + terme[progressions[0]],
 		"Le total de l'attaque ajoute la progression de la classe à ce que porte la fiche"
 	)
 
-	# 4. ⚠️⚠️ CE QU'ELLE NE TOUCHE PAS : la 4e et la 5e ont chacune leur terme, et ce n'est pas ce champ
-	#    qui les change ; une compétence de 3e, elle, reste son RANG. C'est le vrai risque de ce
-	#    changement, et il se mesure ici.
+	# 4. ⭐⭐⭐⭐⭐ CE QU'ELLE DEVIENT, DEPUIS LE 5 JANV. 2027 : le terme d'attaque et la table d'attaque sont des
+	#    DONNÉES, lues sur la fiche puis sur sa CLASSE, et « terme + table » s'applique aux TROIS éditions
+	#    (c'est la demande de l'auteur : « on lit l'attaque quelle que soit l'édition : terme + table »). Une
+	#    fiche de 4e ou de 5e dont la CLASSE porte une progression de 3e reçoit donc cette progression :
+	#    l'édition de la fiche ne l'annule plus, c'est la donnée qui parle. Ce qu'un catalogue fait de
+	#    différent d'une édition à l'autre, c'est écrire « 0 » (3e), « niveau / 2 » (4e) ou la maîtrise (5e)
+	#    sur la classe — et la fiche, si elle veut autre chose que sa classe.
+	# ⚠️ LA COMMUTATION PAR ÉDITION N'EXISTE PLUS POUR L'ATTAQUE. `get_bonus_edition()` demeure — il sert
+	#    encore la CA, l'initiative, les sauvegardes et les compétences — mais il n'est plus ce qui décide
+	#    de l'attaque.
 	for edition in [GameConstants.EditionD20.EDITION_4, GameConstants.EditionD20.EDITION_5]:
 		var autre := _fiche_avec_progression(
-			GameConstants.ProgressionAttaque3e.GUERRIER, NIVEAU, edition
+			progressions[0], NIVEAU, edition
 		)
 		autre.bonus_attaque = 10
 		_egal(
-			autre.get_terme_edition("attaque"), autre.get_bonus_edition(),
-			"La 4e et la 5e gardent LEUR terme d'attaque : la progression de 3e ne les touche pas"
+			autre.get_terme_edition("attaque"), Formules.valeur(progressions[0], NIVEAU, false),
+			"Le terme + la table de la CLASSE s'appliquent quelle que soit l'édition de la fiche"
 		)
 	_egal(
 		combattant.get_terme_edition("perception"), combattant.get_rang_competence("perception"),
@@ -296,9 +303,9 @@ class FicheAvecProgression extends FicheEntite:
 		return def_classe
 
 
-## La fiche de cet essai : un niveau, une édition, et la progression que sa classe déclare.
+## La fiche de cet essai : un niveau, une édition, et la FORMULE de progression que sa classe déclare.
 func _fiche_avec_progression(
-	progression: GameConstants.ProgressionAttaque3e,
+	progression: String,
 	niveau: int,
 	edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_3
 ) -> FicheEntite:
@@ -309,7 +316,7 @@ func _fiche_avec_progression(
 	var def_classe := DefinitionClasse.new()
 	def_classe.nom = "Classe de l'essai"
 	def_classe.edition = edition
-	def_classe.progression_attaque_3e = progression
+	def_classe.attaque = progression
 	fiche.def_classe = def_classe
 	return fiche
 
@@ -322,6 +329,11 @@ func _temoin(edition: GameConstants.EditionD20) -> FicheEntite:
 	fiche.edition = edition
 	fiche.level = NIVEAU
 	fiche.bonus_attaque = 10
+	# ⭐⭐⭐⭐⭐ LE TERME D'ATTAQUE EST UNE DONNÉE (5 janv. 2027) : il ne se calcule plus d'après l'édition de la
+	# fiche, il se LIT sur la fiche puis sur sa classe. Le témoin doit donc l'écrire, comme le fait la classe
+	# de chaque édition — sans quoi, muet et SANS CLASSE, il suivrait celle du catalogue par défaut (MONSTRE),
+	# qui porte la maîtrise, et les trois éditions se confondraient.
+	fiche.terme_attaque = terme_de_l_edition(edition)
 	# ⚠️ Les degrés se rangent sous l'identifiant CANONIQUE de la compétence : « Crochetage » et
 	# « Désamorçage » ne sont qu'un seul savoir (GameConstants.COMPETENCES), donc une seule entrée.
 	# Le crochetage, lui, n'est maîtrisé par personne : il reste à 0 dans les trois éditions.
@@ -335,6 +347,19 @@ func _temoin(edition: GameConstants.EditionD20) -> FicheEntite:
 	fiche.degres_competences = { "perception": 1.0, "discretion": 0.5 }
 	fiche.sauvegardes_maitrisees = ["volonte"] as Array[String]
 	return fiche
+
+
+## Ce qu'une CLASSE déclare comme terme d'attaque dans chaque édition — les formules du catalogue, LISES
+## ici et jamais recopiées (voir GameConstants.TERME_DEMI_NIVEAU et DD_BONUS_DE_MAITRISE). C'est le « terme »
+## de la règle « terme + table, quelle que soit l'édition » : la 3e n'en veut aucun, la 4e prend la moitié du
+## niveau, la 5e la maîtrise.
+func terme_de_l_edition(edition: GameConstants.EditionD20) -> String:
+	match edition:
+		GameConstants.EditionD20.EDITION_4:
+			return GameConstants.TERME_DEMI_NIVEAU
+		GameConstants.EditionD20.EDITION_5:
+			return GameConstants.DD_BONUS_DE_MAITRISE
+	return "0"
 
 
 ## Le total d'une sauvegarde, lu comme le fait le moteur (par get_stat_totale), mais en nommant

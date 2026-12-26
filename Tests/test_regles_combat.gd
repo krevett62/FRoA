@@ -430,7 +430,11 @@ func _creer_attaquant() -> FicheEntite:
 	# ⚠️ Ce fichier vérifie les RÈGLES, pas les ÉDITIONS : la 3e est celle qui n'ajoute aucun terme
 	# de niveau, donc les totaux attendus sont ceux du livre. Les trois éditions ont leur fichier
 	# (Tests/test_editions_d20.gd).
+	# ⭐⭐⭐⭐⭐ ET LA FICHE LE DIT (`terme_attaque = "0"`) : depuis le 5 janv. 2027 le terme d'attaque est une
+	# DONNÉE, portée par la classe et la fiche — une fiche muette suit sa CLASSE, et celle-ci n'en déclarant
+	# aucune, elle est lue comme un MONSTRE, dont la classe porte la maîtrise.
 	entite.edition = GameConstants.EditionD20.EDITION_3
+	entite.terme_attaque = "0"
 	entite.force = 16
 	entite.pv_max = 40
 	entite.pv_actuels = 40
@@ -499,11 +503,15 @@ func test_systeme_actif() -> void:
 
 	# Sans arme, l'attaque naturelle se fait de Force — plus le TERME DE L'ÉDITION : une fiche neuve
 	# est en 5e, donc elle porte la maîtrise de son niveau, une fiche de 3e la Force seule.
+	# ⭐⭐⭐⭐⭐ DEPUIS LE 5 JANV. 2027, LE TERME SE LIT (fiche, sinon classe) ET NE SE CALCULE PLUS de l'édition :
+	# la fiche de 3e ci-dessous doit donc DIRE qu'elle n'en veut aucun, sinon elle suivrait encore la classe
+	# par défaut (MONSTRE) et sa maîtrise.
 	var nu := FicheEntite.new()
 	nu.nom = "Nu"
 	nu.force = 10
 	_egal(regles.texte_attaque(nu), "+2", "Fiche de 5e : maîtrise de niveau 1 (+2), Force +0")
 	nu.edition = GameConstants.EditionD20.EDITION_3
+	nu.terme_attaque = "0"
 	_egal(regles.texte_attaque(nu), "+0", "Fiche de 3e : Force +0, aucun terme de niveau")
 
 	# ⭐ La maîtrise et l'arme magique comptent AUTANT que la caractéristique : le journal montre
@@ -517,6 +525,7 @@ func test_systeme_actif() -> void:
 	var arbaletrier := FicheEntite.new()
 	arbaletrier.nom = "Arbalétrier"
 	arbaletrier.edition = GameConstants.EditionD20.EDITION_3
+	arbaletrier.terme_attaque = "0"
 	arbaletrier.force = 16
 	arbaletrier.bonus_attaque = 2
 	var arbalete := _creer_arme()

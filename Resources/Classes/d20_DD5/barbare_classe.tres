@@ -6,6 +6,7 @@
 script = ExtResource("1_d7jqw")
 id = 4
 nom = "Barbare"
+terme_attaque = "2 + (niveau - 1) / 4"
 de_vie = "1d10"
 attaque = Array[int]([])
 attaques = Array[int]([1, 1, 1, 1, 2, 2, 2, 2, 3, 3])

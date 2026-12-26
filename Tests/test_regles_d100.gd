@@ -44,9 +44,11 @@ func _creer_combattant(nom: String, attaque: int, defense: int) -> FicheEntite:
 	var entite := FicheEntite.new()
 	entite.nom = nom
 	# ⚠️ Une fiche du d100 porte elle aussi une édition (à sa valeur par défaut, la 5e) : le terme
-	# de niveau ne s'applique PAS hors du d20 (voir FicheEntite.get_stat_totale), et la 3e le rend
-	# nul de toute façon. C'est le filet le plus sûr pour ces fiches du moteur d'origine.
+	# de niveau ne s'applique PAS hors du d20 (voir FicheEntite.get_stat_totale). C'était suffisant tant que
+	# le terme de la 3e se calculait dans le moteur ; depuis le 5 janv. 2027 il se LIT sur la classe, et la
+	# fiche doit donc dire qu'elle n'en veut aucun — `terme_attaque = "0"` (une formule qui vaut zéro).
 	entite.edition = GameConstants.EditionD20.EDITION_3
+	entite.terme_attaque = "0"
 	entite.pv_max = 100
 	entite.pv_actuels = 100
 	entite.bonus_attaque = attaque

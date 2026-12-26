@@ -9,6 +9,9 @@ type = 3
 cible_stat = 8
 type_degats = 2
 formule = "1d3"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 declencher_chaque_tour = true
 

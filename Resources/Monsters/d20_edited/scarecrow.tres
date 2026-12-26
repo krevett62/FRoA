@@ -23,7 +23,7 @@ si_reussite = 1
 stat_dd = 1
 duree_tours = 1
 statuts_infliges = PackedStringArray("fear")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ovk0c"]
 script = ExtResource("1_44k6c")
@@ -47,7 +47,7 @@ si_reussite = 1
 stat_dd = 1
 duree_tours = 1
 statuts_infliges = PackedStringArray("fear")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_mo24v"]
 script = ExtResource("1_44k6c")

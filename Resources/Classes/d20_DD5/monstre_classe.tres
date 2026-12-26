@@ -6,6 +6,7 @@
 script = ExtResource("1_1b8yt")
 id = 14
 nom = "Monstre"
+terme_attaque = "2 + (niveau - 1) / 4"
 attaque = Array[int]([])
 attaques = Array[int]([1])
 pv_bonus_constitution = true

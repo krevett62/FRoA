@@ -23,7 +23,7 @@ si_reussite = 1
 stat_dd = 2
 sauvegarde_par_tour = true
 statuts_infliges = PackedStringArray("poison")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_36fyj"]
 script = ExtResource("1_l1xlj")
@@ -71,7 +71,7 @@ si_reussite = 1
 stat_dd = 0
 duree_tours = 1
 statuts_infliges = PackedStringArray("stun")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_841vi"]
 script = ExtResource("1_l1xlj")

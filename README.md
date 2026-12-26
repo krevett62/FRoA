@@ -918,13 +918,21 @@ cite `niveau` sans qu'on le lui passe ne vaut rien.
 
 ### Les progressions s'écrivent en table OU en formule
 
-Les **progressions des classes** — `attaque`, `attaques`, `mana`, `sp`, chaque valeur de `sauvegardes`,
-et chaque niveau d'`emplacements_formule` — acceptent **trois écritures**, lues par un lecteur unique
-(`Formules.valeur_de_progression`, appelé par `DefinitionClasse._valeur`) :
+Les **progressions des classes** — `attaque`, `attaques`, `mana`, `sp`, chaque valeur de `sauvegardes`
+— acceptent **trois écritures**, lues par un lecteur unique (`Formules.valeur_de_progression`, appelé
+par `DefinitionClasse._valeur`) :
 
 - un **`Array`** (l'index 0 est le niveau 1 ; le niveau est borné à la table),
 - une **`String`** citant `niveau` (« 2+niveau/4 », « niveau\*2 »),
 - un **nombre** (la même valeur à tous les niveaux).
+
+⚠️ **Les emplacements de sorts** ont leur propre champ (`emplacements`) et leur propre lecteur
+(`DefinitionClasse.get_emplacements`), mais la même idée : sa **forme par niveau de sort** — une entrée
+par niveau de sort, du niveau 1 au niveau 9 — prend un **entier** (autant à tous les niveaux), le
+**motif** `{debut, depart, tous_les, max}`, ou une **formule** citant `niveau` (« min(3, max(0, (niveau-3)/2)) »).
+⭐ La table par niveau de personnage reste possible, et elle gagne toujours quand elle est écrite. Il n'y a
+**plus de champ à part** pour la formule (5 janv. 2027) : elle s'écrit dans `emplacements`, comme le mage
+et le clerc le font déjà.
 
 **Rien n'est converti de force** : une classe garde ses tableaux et n'en convertit une que le jour où elle
 en a envie. ⚠️ **Un dé dans une formule se relance à chaque lecture** : parfait pour ce qui se **gagne**

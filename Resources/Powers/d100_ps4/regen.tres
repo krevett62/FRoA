@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_m7q7a"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_s17id"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_u6s2c"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_u6s2c"]
 
 [sub_resource type="Resource" id="Resource_0u5k1"]
 script = ExtResource("1_m7q7a")
 type = 4
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 secondaire = true
 
 [sub_resource type="Resource" id="Resource_h6f4f"]

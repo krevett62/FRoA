@@ -138,8 +138,7 @@ func test_une_progression_se_lit_dans_les_deux_formes() -> void:
 	classe.attaque = [2, 2, 3, 3]
 	classe.mana = "niveau*3"
 	classe.sauvegardes = {"vigueur": [1, 2], "reflexe": "niveau/2"}
-	classe.emplacements = []
-	classe.emplacements_formule = ["2+niveau/4"]
+	classe.emplacements = ["2+niveau/4"]
 	classe.niveau_max = 4
 	var table_attaque := [2, 2, 3, 3]
 	for niveau in range(1, 5):

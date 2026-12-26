@@ -17,14 +17,14 @@ extends RefCounted
 ##      `Resources/Spells/`, donc partagée par des centaines de fiches) reçoivent sur leur FICHE la
 ##      caractéristique d'incantation que le COMPENDIUM leur donne (« the abjurer's spell casting ability is
 ##      Intelligence », « the fanatic … uses Wisdom as his spellcasting ability ») et
-##      `scaling_dd = Bonus De Maitrise`. ⚠️ On n'écrit JAMAIS dans le sort partagé : c'est justement ce que
+##      `scaling_dd = <la formule du bonus de maîtrise>`. ⚠️ On n'écrit JAMAIS dans le sort partagé : c'est justement ce que
 ##      les deux champs de `FicheEntite` permettent (voir `FicheEntite.caracteristique_incantation`).
 ##
 ##   2. LES CAPACITÉS ÉCRITES DANS LA FICHE (les `[sub_resource]`, jamais un sort du catalogue) qui portent
 ##      un `dd_fixe` : le DD ÉCRIT s'efface et se recalcule. On cherche la caractéristique dont le
 ##      modificateur reproduit le DD d'origine avec LA FORMULE DE L'AUTEUR — `8 + bonus de maîtrise + mod` —
 ##      on la pose sur l'EFFET (`EffetCapacite.stat_dd`, le champ que le moteur lit en premier), et
-##      `scaling_dd = Bonus De Maitrise` avec.
+##      `scaling_dd = <la formule du bonus de maîtrise>` avec.
 ##
 ##      ⚠️⚠️ ELLE REMPLACE LA CARACTÉRISTIQUE QUE L'IMPORT Y AVAIT MISE quand elle diffère : les 295 effets
 ##      à DD fixé en portent déjà un `stat_dd` pour 279 d'entre eux, mais c'est celle de la SAUVEGARDE du
@@ -53,8 +53,9 @@ const DOSSIERS := ["res://Resources/Monsters/d20_edited/", "res://Resources/Mons
 const FICHIER_XML := "res://Docs/XML/DD5_Monster.xml"
 const DOSSIER_BACKUP := "user://test_tmp/avant_incantation_des_monstres/"
 const DOSSIER_SPELLS := "res://Resources/Spells/"
-## La croissance voulue par l'auteur pour ces deux volets — et l'index que le `.tres` écrit.
-const MAITRISE := GameConstants.ScalingDD.BONUS_DE_MAITRISE
+## La croissance voulue par l'auteur pour ces deux volets — LA FORMULE elle-même, celle que le `.tres` écrit
+## désormais entre guillemets (elle s'écrivait par son INDEX d'énuméré jusqu'au 5 janv. 2027).
+const MAITRISE: String = GameConstants.DD_BONUS_DE_MAITRISE
 ## Les six caractéristiques d'un monstre, dans l'ordre où on les essaie quand plusieurs conviennent.
 const NOMS_DE_STAT := ["force", "dexterite", "constitution", "intelligence", "sagesse", "chance"]
 ## Le vocabulaire du compendium → le nôtre. ⚠️ Son « Charisma » est notre `CHANCE` (le nom de la fiche).
@@ -141,7 +142,7 @@ static func _transformer(chemin: String, texte: String, compendium: Dictionary,
 				remplaces.erase("caracteristique_incantation")
 				ajouts.append("caracteristique_incantation = %d" % index)
 			if not (monstre["champs"] as Dictionary).has("scaling_dd"):
-				ajouts.append("scaling_dd = %d" % MAITRISE)
+				ajouts.append("scaling_dd = \"%s\"" % MAITRISE)
 			travaux.append({"debut": int(monstre["debut"]), "fin": int(monstre["fin"]),
 				"remplacement": ChampsDEtatVersLesEffets._bloc_reecrit(
 					monstre, lignes, [], remplaces, ajouts)})
@@ -210,7 +211,7 @@ static func _transformer(chemin: String, texte: String, compendium: Dictionary,
 				remplaces_effet.erase("stat_dd")
 				ajouts_effet.append("stat_dd = %d" % index_carac)
 			if not (bloc_effet["champs"] as Dictionary).has("scaling_dd"):
-				ajouts_effet.append("scaling_dd = %d" % MAITRISE)
+				ajouts_effet.append("scaling_dd = \"%s\"" % MAITRISE)
 			travaux.append({"debut": int(bloc_effet["debut"]), "fin": int(bloc_effet["fin"]),
 				"remplacement": ChampsDEtatVersLesEffets._bloc_reecrit(
 					bloc_effet, lignes, ["dd_fixe"], remplaces_effet, ajouts_effet)})
@@ -390,7 +391,7 @@ static func _caracteristiques_du_compendium() -> Dictionary:
 ##
 ## ⚠️ IL NE TOUCHE QUE LES CAPACITÉS QUE LA PASSE A MARQUÉES : une capacité ÉCRITE DANS UNE FICHE (jamais
 ## un sort du catalogue, qui appartient à des centaines de fiches) dont un effet porte
-## `scaling_dd = Bonus De Maitrise`, et dont le niveau d'emplacement vaut exactement 1. Un niveau plus
+## `scaling_dd = <la formule du bonus de maîtrise>`, et dont le niveau d'emplacement vaut exactement 1. Un niveau plus
 ## élevé est laissé tel quel : il a peut-être été voulu.
 static func regler_le_niveau_d_emplacement(a_blanc: bool = true) -> Dictionary:
 	var rapport := {
@@ -563,7 +564,7 @@ static func convertir_les_choisies(choix: Dictionary, a_blanc: bool = true) -> D
 					remplaces_e.erase("stat_dd")
 					ajouts_e.append("stat_dd = %d" % index)
 				if not (bloc_effet["champs"] as Dictionary).has("scaling_dd"):
-					ajouts_e.append("scaling_dd = %d" % MAITRISE)
+					ajouts_e.append("scaling_dd = \"%s\"" % MAITRISE)
 				travaux.append({"debut": int(bloc_effet["debut"]), "fin": int(bloc_effet["fin"]),
 					"remplacement": ChampsDEtatVersLesEffets._bloc_reecrit(
 						bloc_effet, lignes, ["dd_fixe"], remplaces_e, ajouts_e)})

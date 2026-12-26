@@ -45,7 +45,7 @@ stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("poison")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_j0d72"]
 script = ExtResource("1_sj1pg")
@@ -125,4 +125,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 100
 caracteristique_incantation = 3
-scaling_dd = 3
+scaling_dd = ""

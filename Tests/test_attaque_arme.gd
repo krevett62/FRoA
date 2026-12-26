@@ -44,7 +44,13 @@ func _creer_entite(force: int, dexterite: int) -> FicheEntite:
 	# ⚠️ Ces tests vérifient les RÈGLES du d20, pas les ÉDITIONS : la 3e édition est celle qui
 	# n'ajoute AUCUN terme de niveau, donc les totaux attendus restent ceux du livre. Les trois
 	# éditions ont leur propre fichier (Tests/test_editions_d20.gd).
+	# ⭐⭐⭐⭐⭐ ET LA FICHE LE DIT ELLE-MÊME DEPUIS LE 5 JANV. 2027 (`terme_attaque = "0"`) : le terme d'attaque
+	# n'est plus un calcul rangé dans `GameConstants`, c'est une DONNÉE portée par la classe et la fiche — et
+	# une fiche muette suit sa CLASSE. Or celle-ci n'en déclare aucune, donc elle est lue comme un MONSTRE, et
+	# la classe `Monstre` porte la maîtrise (« 2 + (niveau - 1) / 4 »). Sans le « 0 » ci-dessous, ces fiches
+	# gagneraient +2 à l'attaque et tous les totaux du livre seraient faux de 2.
 	entite.edition = GameConstants.EditionD20.EDITION_3
+	entite.terme_attaque = "0"
 	entite.force = force
 	entite.dexterite = dexterite
 	entite.bonus_attaque = 3

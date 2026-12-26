@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://525n1kwm0me8"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_giael"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_spjxw"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_giael"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_6j430"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_spjxw"]
 
 [sub_resource type="Resource" id="Resource_pvrb6"]
 script = ExtResource("1_giael")
 type_degats = 20
 formule = "6d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -21,7 +25,6 @@ You mentally contact a demigod, the spirit of a long-dead sage, or some other my
 
 On a successful save, you can ask the entity up to five questions. You must ask your questions before the spell ends. The DM answers each question with one word, such as yes, no, maybe, never, irrelevant, unclear (if the entity doesn't know the answer to the question). If a one-word answer would be misleading, the DM might instead offer a short phrase as an answer."
 niveau_slot = 5
+portee = 1
 effets = Array[ExtResource("1_giael")]([SubResource("Resource_pvrb6")])
 no_attack = true
-
-portee = 1

@@ -101,4 +101,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 3900
 caracteristique_incantation = 2
-scaling_dd = 3
+scaling_dd = ""

@@ -2,14 +2,18 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_g7jlg"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ah5ox"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_eij66"]
 
 [sub_resource type="Resource" id="Resource_6jhhn"]
 script = ExtResource("1_g7jlg")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 10
 formule = "10d8"
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 
 [resource]
 script = ExtResource("2_ah5ox")
@@ -20,10 +24,9 @@ description = "École : Necromancy   —   Incantation : 1 action   —   Porté
 You draw the moisture from every creature in a 30-foot cube centered on a point you choose within range. Each creature in that area must make a Constitution saving throw. Constructs and undead aren't affected, and plants and water elementals make this saving throw with disadvantage. A creature takes 10d8 necrotic damage on a failed save, or half as much damage on a successful one.
 
 This spell can be found in the Elemental Evil Player's Companion"
-forme_de_zone = 2
-taille_de_zone = 6
 niveau_slot = 8
 effets = Array[ExtResource("1_g7jlg")]([SubResource("Resource_6jhhn")])
 no_attack = true
-
 range_squares = 15
+forme_de_zone = 2
+taille_de_zone = 6

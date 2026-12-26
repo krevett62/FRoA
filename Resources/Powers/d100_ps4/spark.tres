@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://djhja3ua6d541"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_cnqli"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_7s28e"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_0aa8g"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_cnqli"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_0aa8g"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_7s28e"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_0aa8g"]
 
 [sub_resource type="Resource" id="Resource_3sadc"]
 script = ExtResource("1_cnqli")
 type = 6
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ef3rf"]
 script = ExtResource("2_7s28e")

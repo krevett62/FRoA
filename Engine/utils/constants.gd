@@ -1755,7 +1755,8 @@ const REGION_PIXELS_PAR_HEURE: float = 60.0
 ##     DD = la BASE ci-dessous
 ##          + le modificateur de la caractéristique du lanceur (celle que l'effet déclare, stat_dd)
 ##          + les bonus de son DD (objets, dons, états, et le malus d'action de la fatigue)
-##          + la croissance de niveau (voir ScalingDD)
+##          + la croissance de niveau (une FORMULE, réglée sur l'effet ou sur la fiche — le champ est
+##            ouvert : voir CROISSANCES_DE_DD pour celles que le menu propose)
 ##
 ## ⚠️ C'est ici qu'on règle la difficulté de toute la magie du jeu : le « 10 » qui était écrit en
 ## clair dans combat.gd n'y est plus.
@@ -1771,36 +1772,57 @@ const DD_BASE: int = 10
 ## ⚠️ L'ÉDITION 5, ELLE, UTILISE `DD_BASE` : sa règle est celle de tout le jeu — 10 + le niveau du sort visé.
 const DD_DE_LA_LEVEE_3E: int = 11
 
-## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU : certaines éditions font monter la difficulté des sorts avec
-## celui qui les lance — et c'est la seule façon de donner un DD à un pouvoir qui n'en a pas d'écrit
-## et que rien ne caractéristique (un monstre du compendium, un souffle).
-##   • AUCUNE             — la difficulté ne suit pas le niveau : le cas par défaut, et celui de la 3e ;
-##   • DEMI_NIVEAU        — la moitié du niveau, arrondie vers le bas (la 4e édition) ;
-##   • NIVEAU             — le niveau entier ;
-##   • BONUS_DE_MAITRISE  — le bonus de maîtrise de la 5e édition : +2, puis +1 tous les quatre niveaux.
-##                          C'est LUI que la 5e ajoute au DD d'un sort, et non le niveau entier.
+## ⭐⭐⭐ LA CROISSANCE DU DD PAR LE NIVEAU — UNE FORMULE, ET RIEN D'AUTRE (revu le 5 janv. 2027). Certaines
+## éditions font monter la difficulté des sorts avec celui qui les lance — et c'est la seule façon de donner
+## un DD à un pouvoir qui n'en a pas d'écrit et que rien ne caractéristique (un monstre du compendium, un
+## souffle).
+##
+## ⚠️⚠️ ELLE S'ÉCRIT EN FORMULE, JAMAIS EN ÉNUMÉRÉ (décision de l'auteur : « on a utilisé un enum pour le
+## DD_scaling un peu partout (classe, entite, effet) alors qu'on aurait pu simplement utiliser une formule
+## comme on le faisait déjà ailleurs »). L'énuméré enfermait quatre cas, et il fallait ne JAMAIS insérer au
+## milieu (les .tres stockaient son INDEX, qu'un décalage aurait fait mentir en silence). Une formule dit la
+## même chose, s'écrit dans la fiche, et accepte une règle neuve sans qu'on touche au moteur.
+## `niveau` y est le NIVEAU DU LANCEUR (bonus de niveau de lanceur compris), et une formule VIDE vaut 0 —
+## c'est le défaut, et le cas de la 3e édition.
+##
+##   • ""                    — la difficulté ne suit pas le niveau (le défaut) ;
+##   • "niveau / 2"          — la moitié du niveau, arrondie vers le bas (la 4e édition) ;
+##   • "niveau"              — le niveau entier ;
+##   • DD_BONUS_DE_MAITRISE  — le bonus de maîtrise de la 5e : c'est LUI que la 5e ajoute, pas le niveau ;
+##   • et toute autre formule — le champ est ouvert, voir CROISSANCES_DE_DD pour celles que le menu propose.
 ##
 ## ⚠️ Un `dd_fixe` écrit sur l'effet (« DC 18 » du compendium) l'emporte sur tout cela : une
 ## difficulté ÉCRITE ne se calcule pas.
 ##
-## ⚠️⚠️ L'OPTION S'AJOUTE EN FIN D'ÉNUMÉRATION, JAMAIS AU MILIEU : `scaling_dd` est écrit dans les .tres et
-## dans les parties par son INDEX. Une classe ou un effet qui déclarait DEMI_NIVEAU doit continuer de le lire
-## — un décalage mettrait « niveau entier » là où l'auteur a écrit « demi-niveau ».
-enum ScalingDD {
-	AUCUNE,
-	DEMI_NIVEAU,
-	NIVEAU,
-	BONUS_DE_MAITRISE
-}
+## ⚠️ ELLE N'EST LUE QU'À UN ENDROIT : `FicheEntite.get_dd_de_base`, qui l'évalue par `Formules.valeur`.
 
 ## ⭐⭐⭐ LA FORMULE DU BONUS DE MAÎTRISE (5e édition), ÉCRITE EN FORMULE COMME LE RESTE : c'est ici qu'on la
 ## règle entre deux essais, sans toucher au code, et `niveau` est celui du LANCEUR. La progression de la 5e :
 ## +2 du niveau 1 au 4, puis +1 tous les quatre niveaux (+3 au 5, +4 au 9, +5 au 13, +6 au 17) — et au-delà
 ## elle continue de monter, parce qu'un plafond de campagne n'a rien à faire dans une formule.
 ##
-## ⚠️ ELLE VIT ICI ET NULLE PART AILLEURS : `FicheEntite.get_dd_de_base` la LIT (comme IDENTIFICATION_SEUILS
-## l'est par son propre lecteur), et personne ne recopie « 2 + niveau / 4 » en clair.
+## ⚠️⚠️ ELLE SERT LE DD DES SORTS (`get_dd_de_base`) ET, DEPUIS LE 5 JANV. 2027, LE TERME GÉNÉRAL DE LA 5e
+## (`FicheEntite.get_bonus_edition`) — celui de ses sauvegardes maîtrisées, de ses compétences et de sa CA,
+## qui l'écrivait en clair de son côté : si bien que régler l'un ne réglait pas l'autre. ⚠️ L'ATTAQUE, ELLE,
+## A SON PROPRE TERME, sur les données (voir TERMES_D_ATTAQUE).
 const DD_BONUS_DE_MAITRISE: String = "2 + (niveau - 1) / 4"
+
+## ⭐⭐⭐ LA MOITIÉ DU NIVEAU, ARRONDIE VERS LE BAS — la formule de la 4e édition, elle aussi PARTAGÉE : la
+## croissance « demi-niveau » du DD et le terme général de la 4e (`FicheEntite.get_bonus_edition`, qui sert sa
+## CA, son initiative et ses sauvegardes).
+## ⚠️ C'EST UNE FORMULE, jamais un énuméré : voir la croissance du DD juste au-dessus.
+const TERME_DEMI_NIVEAU: String = "niveau / 2"
+
+## ⭐⭐⭐ LES CROISSANCES DE DD QUE LE MENU PROPOSE (voir MenusDeLInspecteur) : d'abord le défaut (vide), puis
+## les trois règles connues. ⚠️ C'EST UNE AIDE À LA SAISIE, JAMAIS UN VERROU : le champ reste une chaîne, et
+## une formule que ce catalogue ne connaît pas s'écrit quand même — c'est ainsi qu'une cinquième règle
+## s'ajoute sans qu'on touche au moteur.
+const CROISSANCES_DE_DD: Array[String] = [
+	"",
+	TERME_DEMI_NIVEAU,
+	"niveau",
+	DD_BONUS_DE_MAITRISE,
+]
 
 # ⭐⭐ LA CUMULABILITÉ D'UN MODIFICATEUR — quand DEUX sources touchent la MÊME valeur, s'ajoutent-elles,
 ## ou une seule compte-t-elle ? C'est la question que pose chaque lecture de statistique (voir
@@ -1925,24 +1947,22 @@ static func get_nom_mode(mode: ModeSauvegarde) -> String:
 ##
 ## ⚠️ Ce n'est PAS un système de règles : la partie reste en d20 (voir SystemeRegles), et c'est
 ## l'édition qui dit COMMENT les nombres se construisent au fil des niveaux. Elle se porte sur
-## l'ENTITÉ, pas sur la partie : un barbare de 3e et un mage de 5e peuvent donc cohabiter dans la
-## même équipe, chacun suivant sa propre règle — c'est ce qui permet de mélanger des créatures de
-## provenances différentes sans que le niveau de puissance de l'une écrase l'autre.
+## l'ENTITÉ, pas sur la partie.
 ##
 ## Les trois se distinguent par ce qu'elles ajoutent au NIVEAU (voir FicheEntite.get_terme_edition) :
-##   • 3e : les compétences se paient en POINTS répartis à chaque montée, et DEUX termes de niveau
-##     (demandes de l'auteur, 24 et 25 déc. 2026) : un pour les SAUVEGARDES seules (« 2 + niveau/2 »
-##     pour celles que la classe MAÎTRISE, « niveau/3 » pour les autres) et un pour l'ATTAQUE, dont la
-##     PROGRESSION est déclarée par la classe (AUCUNE par défaut — voir ProgressionAttaque3e). Les
-##     formules des deux vivent juste en dessous ;
-##   • 4e : la moitié du niveau, arrondie vers le bas, sur TOUT ce qui se compare — attaque, CA,
+##   • 3e : les compétences se paient en POINTS répartis à chaque montée, et un terme de niveau
+##     pour les SAUVEGARDES seules (« 2 + niveau/2 » pour celles que la classe MAÎTRISE, « niveau/3 »
+##     pour les autres);
+##   • 4e : la moitié du niveau, arrondie vers le bas, sur TOUT ce qui se compare — CA,
 ##     défenses, compétences, initiative ;
-##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur l'attaque, et sur les compétences et les
+##   • 5e : le bonus de maîtrise (2 + (niveau-1)/4) sur les compétences et les
 ##     sauvegardes MAÎTRISÉES seulement.
+## Les termes affectant les jets d'attaque et le DD des sorts sont séparés dans terme_attaque
+## et scaling_dd (pour les 3 éditions)
 enum EditionD20 {
-	EDITION_3,  ## points de compétence, plus les termes de ses sauvegardes et de son attaque
-	EDITION_4,  ## + niveau/2 partout
-	EDITION_5   ## + bonus de maîtrise (attaque, compétences et sauvegardes maîtrisées)
+	EDITION_3,  ## points de compétence, plus les termes de ses sauvegardes (attaque et DD réglés à part)
+	EDITION_4,  ## + niveau/2 partout (sauf attaque à régler ailleurs)
+	EDITION_5   ## + bonus de maîtrise (compétences et sauvegardes maîtrisées, attaque et DD réglés à part)
 }
 
 ## ⭐⭐⭐⭐⭐ LES TROIS JETS DE SAUVEGARDE DU d20, PAR LEUR NOM (25 déc. 2026 — demande de l'auteur : « regardes avec @tool si
@@ -1974,39 +1994,46 @@ const SAUVEGARDES: Array[String] = ["vigueur", "reflexe", "volonte"]
 const TERME_SAUVEGARDE_MAITRISEE_EDITION_3: String = "2 + niveau / 2"
 const TERME_SAUVEGARDE_ORDINAIRE_EDITION_3: String = "niveau / 3"
 
-## ⭐⭐⭐⭐ LA PROGRESSION D'ATTAQUE DE LA 3e ÉDITION (demande de l'auteur, 25 déc. 2026 : « un enum avec
-## 4 paramètres dans la définition de classe : none (défaut, comme actuellement), fighter, clercic,
-## wizard […] none: 0, fighter: +1/niveau, cleric: +3/4 niveau, wizard: +1/2 niveau — toujours arrondi à
-## l'inférieur. Le défaut sur none assure qu'on ne modifie aucune classe actuelle »).
+## ⭐⭐⭐⭐⭐ LE LEXIQUE DU TERME D'ATTAQUE — POUR LE MENU DU CHAMP `terme_attaque` (5 janv. 2027).
+##
+## ⚠️⚠️ CE N'EST PLUS LA RÈGLE, ET C'EST TOUT LE CHANGEMENT. La décision de l'auteur : « j'aurais plutôt posé
+## le terme_attaque_edition comme on a fait pour le scaling_DD (sur la definition de classe ET la ficheEntite)
+## avec un défaut à "". On lit ensuite l'attaque quelle que soit l'édition (3e/4e/5e) : terme + table […]
+## plutôt que d'avoir les termes enregistrés dans constant.gd avec des calculs compliqués, faire comme le DD ».
+##
+## LA RÈGLE VIT DONC DANS LES DONNÉES, sur le champ `terme_attaque` de la CLASSE et de la FICHE — exactement
+## comme la croissance du DD, qui a quitté son énuméré le même jour. Ce que chaque édition y écrit :
+##
+##   • 3e : RIEN (le vide vaut 0) — c'est la TABLE de la classe qui parle, elle seule ;
+##   • 4e : « niveau / 2 » ;
+##   • 5e : le bonus de maîtrise.
+##
+## ⚠️ C'est une AIDE À LA SAISIE, jamais un verrou : le champ reste une chaîne, et une formule que ce
+## catalogue ne connaît pas s'y écrit quand même — c'est ainsi qu'une quatrième règle s'ajoute sans qu'on
+## touche au moteur.
+const TERMES_D_ATTAQUE: Array[String] = [
+	"",
+	TERME_DEMI_NIVEAU,
+	"niveau",
+	DD_BONUS_DE_MAITRISE,
+]
+
+## ⭐⭐⭐ LES TROIS PROGRESSIONS D'ATTAQUE DE LA 3e, PROPOSÉES PAR LE MENU (voir MenusDeLInspecteur) : elles
+## s'écrivent dans le champ `attaque` de la classe, comme n'importe quelle progression.
+##
 ## ⚠️ LE CLERC EST À 3/4, ET C'EST L'AUTEUR QUI S'EST CORRIGÉ (25 déc. 2026 : « Arf je me suis planté pour
 ## le clerc c'est 3/4 * niveau et pas 2/3 ») : sa première demande disait 2/3, la valeur juste est celle-ci
 ## — et c'est bien la progression du prêtre du livre (+0, +1, +2, +3, +3, +4…).
 ##
-## LA RÈGLE : en 3e, la base d'attaque d'une classe EST sa progression — c'est elle qui remplace la table
-## `attaque` que portent les deux autres éditions (une classe de 3e n'écrit donc pas de table). Elle se
-## déclare dans `DefinitionClasse.progression_attaque_3e`, et AUCUNE est le défaut : une classe qui ne dit
-## rien garde exactement le comportement d'avant (terme nul), donc RIEN ne bouge dans le catalogue.
-##
-## ⚠️ LES TROIS PROGRESSIONS SONT CELLES DU LIVRE : +1 par niveau (« le combattant »), trois niveaux sur
-## quatre (« le clerc ») et un sur deux (« le magicien »).
-enum ProgressionAttaque3e {
-	AUCUNE,     ## Aucune progression : le terme vaut 0 — le défaut, donc l'état d'avant
-	GUERRIER,   ## +1 par niveau : la meilleure progression du d20
-	CLERC,      ## trois niveaux sur quatre
-	MAGE        ## un niveau sur deux
-}
-
-## LES FORMULES DE CES QUATRE PROGRESSIONS, par le nom de leur membre : c'est `FicheEntite.get_terme_edition`
-## qui LIT ce tableau, au moment du jet, et personne ne recopie « niveau * 3 / 4 » ailleurs.
-## ⚠️ La division est entière, comme pour les deux sauvegardes ci-dessus : l'arrondi vers le bas est
-## automatique. Et une formule VIDE rend 0, ce qui fait de AUCUNE le défaut sans un mot de plus
-## (voir Formules.valeur).
-const TERMES_ATTAQUE_EDITION_3: Dictionary = {
-	ProgressionAttaque3e.AUCUNE: "",
-	ProgressionAttaque3e.GUERRIER: "niveau",
-	ProgressionAttaque3e.CLERC: "niveau * 3 / 4",
-	ProgressionAttaque3e.MAGE: "niveau / 2",
-}
+## ⚠️⚠️ CE SONT DES SUGGESTIONS, JAMAIS UN VERROU, et l'énuméré qui les nommait a disparu : il n'a JAMAIS
+## servi (aucune classe du projet ne déclarait de progression, mesuré le 5 janv. 2027), et il obligeait le
+## moteur à tenir la correspondance « nom → formule » que la classe peut écrire elle-même.
+const PROGRESSIONS_D_ATTAQUE_3E: Array[String] = [
+	"",
+	"niveau",
+	"niveau * 3 / 4",
+	"niveau / 2",
+]
 
 ## ⭐⭐⭐⭐ LE MALUS DE LA 3e ÉDITION SUR UNE ARME QUE LA CLASSE NE MAÎTRISE PAS (règle de l'auteur, 25 déc. 2026 :
 ## « en 3e les malus sont cumulables » — c'est la règle qui accompagnait celle du −4 sur une arme inconnue).

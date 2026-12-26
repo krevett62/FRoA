@@ -28,7 +28,7 @@ stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("poison")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ougn0"]
 script = ExtResource("1_lnkac")
@@ -181,4 +181,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 200
 caracteristique_incantation = 4
-scaling_dd = 3
+scaling_dd = ""

@@ -52,10 +52,15 @@ func _fin(nom_test: String) -> void:
 	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
 
 
+## ⭐⭐⭐⭐⭐ LA FICHE PORTE SON TERME D'ATTAQUE (5 janv. 2027) : il ne se calcule plus d'après son ÉDITION, il se
+## LIT sur la fiche puis sur sa classe. L'écrire ICI est ce que fait le jeu pour une classe de 5e, et c'est ce
+## que cet essai attendait déjà (« la fiche nue part de la table de sa classe » : +2 au niveau 1) — ⚠️ mais sans
+## dépendre du CATALOGUE, qui n'est pas forcément chargé quand cette suite tourne.
 func _perso() -> FicheEntite:
 	var perso := FicheEntite.new()
 	perso.nom = "Cobaye"
 	perso.classe = GameConstants.Classes.GUERRIER
+	perso.terme_attaque = GameConstants.DD_BONUS_DE_MAITRISE
 	return perso
 
 

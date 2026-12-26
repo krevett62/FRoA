@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Assets/VFX/scifi/plasma-bolt-flight-venom/plasma-bolt-flight-venom.tscn" id="2_il36m"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_ivikq"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_5gc2k"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="4_il36m"]
 
 [sub_resource type="Resource" id="Resource_il36m"]
 script = ExtResource("2_ivikq")

@@ -22,6 +22,11 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"statut_inflige":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐ LA CROISSANCE DU DD DE CETTE CRÉATURE EST UNE FORMULE, DONC LE MENU PROPOSE LES RÈGLES CONNUES
+		# (5 janv. 2027) : le catalogue propose, le champ reste OUVERT — une règle qu'il ne connaît pas s'écrit
+		# quand même (voir MenusDeLInspecteur). C'est le champ qu'on règle sur une fiche de monstre.
+		"scaling_dd":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CROISSANCES_DE_DD)
 		# ⭐⭐⭐⭐⭐ LES DICTIONNAIRES QUI PARLENT DES POUVOIRS DE CETTE FICHE (25 déc. 2026 — demande de l'auteur) : leur
 		# menu découle de SES CAPACITÉS CONNUES (innées, grimoire, objets portés, talents, dons, compétences — voir
 		# `get_capacites_connues`), et non des 219 du catalogue. ⭐ Il se recalcule donc quand on lui ajoute un pouvoir :
@@ -544,11 +549,17 @@ func get_animations_tactiques() -> SpriteFrames:
 ## ⚠️ C'est le GÉNÉRAL, et le spécifique l'emporte : un EFFET qui déclare la sienne (`stat_dd`) la garde
 ## (voir `EffetCapacite.get_dd`, dont la chaîne est l'effet, puis cette fiche, puis la classe).
 @export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
-## ⭐⭐⭐⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CRÉATURE (5 janv. 2027, voir GameConstants.ScalingDD) : même
-## raison que la caractéristique ci-dessus — un monstre n'a pas de classe à lui, et sans ce réglage ses sorts
-## gardaient un DD de 10 + le niveau du sort, du niveau 1 à 20. `AUCUNE` (le défaut) = la classe parle.
+## ⭐⭐⭐⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CRÉATURE — UNE FORMULE (5 janv. 2027) : même raison que la
+## caractéristique ci-dessus — un monstre n'a pas de classe à lui, et sans ce réglage ses sorts gardaient un
+## DD de 10 + le niveau du sort, du niveau 1 à 20.
+##
+## ⚠️⚠️ ELLE S'ÉCRIT EN FORMULE, PLUS EN ÉNUMÉRÉ (décision de l'auteur : « on a utilisé un enum pour le
+## DD_scaling un peu partout alors qu'on aurait pu simplement utiliser une formule comme on le faisait déjà
+## ailleurs ») : la formule VIDE (le défaut) laisse la classe parler, « niveau / 2 », « niveau » ou
+## DD_BONUS_DE_MAITRISE disent la règle, et une règle NEUVE s'écrit sans qu'on touche au moteur. `niveau` y
+## est le NIVEAU DU LANCEUR — voir GameConstants.CROISSANCES_DE_DD pour celles que le menu propose.
 ## ⚠️ Là encore le spécifique l'emporte : l'effet qui déclare la sienne la garde.
-@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+@export var scaling_dd: String = ""
 
 @export_group("Système")
 ## À quel SYSTÈME DE RÈGLES cette fiche appartient : les PV, les dégâts et les caractéristiques
@@ -562,6 +573,11 @@ func get_animations_tactiques() -> SpriteFrames:
 ## le niveau ajoute aux nombres : un monstre de 3e et un héros de 5e se battent donc dans le même
 ## combat, chacun avec sa règle. Sans effet hors du d20.
 @export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
+## ⭐⭐⭐⭐⭐ CE QUE CETTE FICHE AJOUTE À SON ATTAQUE, EN PLUS DE LA TABLE DE SA CLASSE (5 janv. 2027).
+## Même contrat que `scaling_dd` : la FICHE parle si elle NOMME, et c'est sa CLASSE qui parle sinon — le vide
+## (le défaut) ne dit donc rien de plus. Une créature d'une autre édition que sa classe, ou un monstre qui suit
+## une règle à lui, l'écrit ICI. Voir `get_terme_attaque` et `get_terme_edition`.
+@export var terme_attaque: String = ""
 ## Les sauvegardes MAÎTRISÉES de la créature (5e : deux seulement, celles de sa classe). Elles
 ## reçoivent le bonus de maîtrise de l'édition ; les autres n'ont que la table `sauvegardes`.
 @export var sauvegardes_maitrisees: Array[String] = []
@@ -2186,13 +2202,14 @@ func get_caracteristique_incantation() -> GameConstants.Abilities:
 
 
 ## La CROISSANCE DU DD de cette créature (voir DefinitionClasse.scaling_dd) : celle de sa FICHE d'abord —
-## un monstre n'a pas de classe à lui —, celle de sa CLASSE ensuite, et `AUCUNE` quand ni l'une ni l'autre
-## n'en déclare. ⚠️ L'effet qui déclare la sienne l'emporte sur les deux (voir EffetCapacite.scaling_dd).
-func get_scaling_dd() -> GameConstants.ScalingDD:
-	if scaling_dd != GameConstants.ScalingDD.AUCUNE:
+## un monstre n'a pas de classe à lui —, celle de sa CLASSE ensuite, et la formule VIDE quand ni l'une ni
+## l'autre n'en déclare (elle vaut 0 : c'est le défaut, et le cas de la 3e édition).
+## ⚠️ L'effet qui déclare la sienne l'emporte sur les deux (voir EffetCapacite.scaling_dd).
+func get_scaling_dd() -> String:
+	if not scaling_dd.strip_edges().is_empty():
 		return scaling_dd
 	var def_classe := get_definition_classe()
-	return def_classe.scaling_dd if def_classe != null else GameConstants.ScalingDD.AUCUNE
+	return def_classe.scaling_dd if def_classe != null else ""
 
 
 ## ⭐⭐ L'ATTAQUE MAGIQUE DE CE PERSONNAGE — le jet d'attaque de ses sorts, et la ligne que sa fiche
@@ -2233,17 +2250,17 @@ func get_attaque_magique(ability: GameConstants.Abilities = GameConstants.Abilit
 ## donc un seul endroit à corriger.
 ##
 ## `caracteristique` et `echelle` sont les valeurs DÉJÀ RÉSOLUES par l'appelant (le spécifique
-## l'emportant sur le général). `NONE` et `AUCUNE` — les valeurs par défaut, et le cas normal —
+## l'emportant sur le général). `NONE` et la formule VIDE — les valeurs par défaut, et le cas normal —
 ## prennent celles de la CLASSE.
 func get_dd_de_base(
 	caracteristique: GameConstants.Abilities = GameConstants.Abilities.NONE,
-	echelle: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+	echelle: String = ""
 ) -> int:
 	var stat := caracteristique
 	if stat == GameConstants.Abilities.NONE:
 		stat = get_caracteristique_incantation()
 	var croissance := echelle
-	if croissance == GameConstants.ScalingDD.AUCUNE:
+	if croissance.strip_edges().is_empty():
 		croissance = get_scaling_dd()
 	var dd := GameConstants.DD_BASE
 	dd += get_modificateur(nom_stat_pour_ability(stat))
@@ -2251,18 +2268,11 @@ func get_dd_de_base(
 	# ⭐⭐⭐⭐⭐ LA CROISSANCE SUIT LE NIVEAU DE LANCEUR, BONUS COMPRIS (25 déc. 2026) : c'est `niveau_de_lanceur()`
 	# qui est lu, et non le champ `level` — un « caster level bonus » rend donc aussi le DD de son porteur plus
 	# dur, sans qu'aucune formule n'ait été recopiée.
-	var niveau_du_lanceur := niveau_de_lanceur()
-	match croissance:
-		GameConstants.ScalingDD.DEMI_NIVEAU:
-			dd += int(float(niveau_du_lanceur) / 2.0)
-		GameConstants.ScalingDD.NIVEAU:
-			dd += niveau_du_lanceur
-		GameConstants.ScalingDD.BONUS_DE_MAITRISE:
-			# ⭐⭐⭐ LE BONUS DE MAÎTRISE DE LA 5e (18 déc. 2026, demande de l'auteur) : c'est LUI que la 5e
-			# ajoute au DD d'un sort, et non le niveau entier — « +2, puis +1 tous les quatre niveaux ».
-			# La formule est une CONSTANTE (voir GameConstants.DD_BONUS_DE_MAITRISE) : on la règle là-bas,
-			# et c'est ici, et nulle part ailleurs, qu'on la lit.
-			dd += Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_lanceur, false)
+	# ⭐⭐⭐ ET ELLE EST UNE FORMULE, LUE ICI ET NULLE PART AILLEURS (5 janv. 2027) : `Formules.valeur` rend 0
+	# pour une formule vide, donc le défaut « aucune croissance » ne demande aucun cas particulier, et une
+	# règle neuve s'écrit dans la fiche sans qu'on touche à ce fichier. C'est la raison d'avoir quitté
+	# l'énuméré : il fallait alors un `match` ici, et ne JAMAIS insérer d'option au milieu.
+	dd += Formules.valeur(croissance, niveau_de_lanceur(), false)
 	return dd
 
 
@@ -2789,30 +2799,64 @@ const STATS_DE_L_EDITION_4: Array[String] = [
 ]
 
 
-## ⭐ LE TERME QUE L'ÉDITION AJOUTE, calculé sur le NIVEAU de cette fiche :
-##   • 3e : 0 — la table d'attaque de la classe EST le bonus, et les compétences se paient en points ;
-##   • 4e : niveau / 2, arrondi vers le bas ;
-##   • 5e : le bonus de maîtrise, 2 + (niveau-1)/4 — exactement la table d'attaque par défaut de
-##     DefinitionClasse, et c'est ce que la 5e ajoute aux compétences et sauvegardes MAÎTRISÉES.
+## LE TERME D'ATTAQUE DE CETTE FICHE — celui de la FICHE d'abord (le spécifique : une créature d'une autre
+## édition que sa classe, un monstre qui suit une règle à lui), celui de sa CLASSE ensuite (le cas normal).
+## ⭐⭐⭐⭐⭐ MÊME CONTRAT QUE `get_scaling_dd` POUR LA CROISSANCE DU DD (5 janv. 2027) : une donnée sur la fiche,
+## une donnée sur la classe, et le vide qui renvoie de l'une à l'autre.
+func get_terme_attaque() -> String:
+	var propre := terme_attaque.strip_edges()
+	if not propre.is_empty():
+		return propre
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return ""
+	return String(def_classe.terme_attaque)
+
+
+## LA TABLE D'ATTAQUE DE LA CLASSE DE CETTE FICHE, lue au niveau du personnage. 0 quand elle n'en déclare
+## aucune — c'est le DÉFAUT de `DefinitionClasse.attaque`, et ce que portent les classes de 4e et de 5e, où
+## c'est le TERME qui parle.
 ##
-## ⚠️ C'EST LE TERME GÉNÉRAL, ET LE TERME DE LA 3e N'Y PASSE PAS (24 déc. 2026) : celui de la 3e ne vaut
-## que pour ses trois SAUVEGARDES, il est donc lu par `get_terme_edition` seule (voir les deux formules de
-## GameConstants). Ici la 3e vaut 0, et c'est voulu : sa table d'attaque porte déjà tout.
+## ⚠️⚠️ ELLE EST LUE, JAMAIS GRAVÉE (5 janv. 2027) : la graver EN PLUS la comptait deux fois, puisque le terme
+## la relit — mesuré, une classe déclarant « niveau / 2 » donnait 4 au niveau 5 au lieu de 2.
+func _progression_d_attaque_de_la_classe() -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return 0
+	return def_classe.get_attaque(level)
+
+
+## ⭐⭐⭐⭐ LE TERME GÉNÉRAL DE L'ÉDITION, calculé sur le NIVEAU de cette fiche — L'ATTAQUE EXCEPTÉE, qui a le sien
+## (voir `get_terme_attaque` et `get_terme_edition`).
+##
+##   • 3e : 0 — la table d'attaque de la classe EST le bonus, et les compétences se paient en points ;
+##   • 4e : niveau / 2, arrondi vers le bas — ce que la 4e ajoute à sa CA, son initiative et ses sauvegardes ;
+##   • 5e : le bonus de maîtrise — ce que la 5e ajoute à ses sauvegardes MAÎTRISÉES et à ses compétences.
+##
+## ⚠️⚠️ L'ATTAQUE N'Y PASSE PLUS (5 janv. 2027) : elle se lit par `get_terme_edition`, qui rend le terme de la
+## FICHE (ou de sa CLASSE) PLUS la table de la classe, quelle que soit l'édition. L'auteur : « le reste comme vu
+## précédemment (CA, sauvegardes, initiative, compétences) pour le moment ça reste comme c'est actuellement » —
+## c'est donc ICI, et nulle part ailleurs, que ces trois-là trouvent leur terme.
+## ⚠️ Les deux formules restent des CONSTANTES PARTAGÉES (la 4e avec la croissance « demi-niveau » du DD, la 5e
+## avec celle du DD), donc aucun nombre n'est recopié.
+## ⚠️ C'EST LE TERME GÉNÉRAL, ET LE TERME DE LA 3e N'Y PASSE PAS (24 déc. 2026) : celui de la 3e ne vaut que
+## pour ses trois SAUVEGARDES — son ATTAQUE se lit par `get_terme_edition`, avec la table que la CLASSE déclare.
+## Ici la 3e vaut 0, et c'est voulu : une compétence de 3e se paie en points.
 func get_bonus_edition() -> int:
 	match edition:
 		GameConstants.EditionD20.EDITION_4:
-			return int(float(level) / 2.0)
+			return Formules.valeur(GameConstants.TERME_DEMI_NIVEAU, level, false)
 		GameConstants.EditionD20.EDITION_5:
-			return 2 + int(float(maxi(0, level - 1)) / 4.0)
+			return Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, level, false)
 	return 0
 
 
 ## ⭐ CE QUE L'ÉDITION AJOUTE À UNE GRANDEUR DONNÉE. C'est le SEUL endroit qui sache quelle édition
 ## touche quoi :
 ##   • la CA et l'initiative : la 4e seulement (la 5e n'y touche pas) ;
-##   • l'attaque : les trois, et chacune à sa façon — la 3e par la PROGRESSION DE SA CLASSE (+1/niveau,
-##     trois niveaux sur quatre, ou un sur deux ; rien du tout si elle n'en déclare pas — voir
-##     GameConstants.ProgressionAttaque3e), la 4e par la moitié du niveau, la 5e par la maîtrise ;
+##   • l'attaque : les TROIS, et par la MÊME lecture — le TERME de la fiche ou de sa classe PLUS la TABLE de la
+##     classe (voir `get_terme_attaque`, `terme_attaque` et `DefinitionClasse.terme_attaque`), lue AVANT le match
+##     ci-dessous puisqu'elle ne dépend plus de l'édition ;
 ##   • les trois sauvegardes : la 3e (maîtrisée « 2+niveau/2 », ordinaire « niveau/3 »), la 4e (niveau/2
 ##     pour les trois) et la 5e (le seul maître-mot) ;
 ##   • les compétences : la 3e les paie en POINTS — c'est donc le RANG qui compte —, la 4e les touche
@@ -2820,26 +2864,22 @@ func get_bonus_edition() -> int:
 ##     bonus, expertise = le double).
 ## Tout le reste — PV, réserves, dégâts d'arme, résistances — n'y touche jamais.
 func get_terme_edition(nom_stat: String) -> int:
+	# ⭐⭐⭐⭐⭐ L'ATTAQUE SE LIT PARTOUT DE LA MÊME FAÇON, AVANT TOUT MATCH (5 janv. 2027, décision de l'auteur :
+	# « on lit ensuite l'attaque quelle que soit l'édition (3e/4e/5e) : terme + table ») :
+	#
+	#     le TERME de l'édition — écrit sur cette FICHE, sinon sur sa CLASSE, comme la croissance du DD —
+	#     PLUS la TABLE de la classe (`DefinitionClasse.attaque`).
+	#
+	# C'est ce qui donne, EN DONNÉES : la 3e n'écrit aucun terme et laisse parler sa table ; la 4e écrit
+	# « niveau / 2 » et la 5e la maîtrise, toutes deux avec une table vide. Le moteur ne sait donc plus quelle
+	# édition ajoute quoi — il lit ce qu'on lui donne, et une classe qui veut « +1 de plus que les autres »
+	# l'écrit sans qu'un seul fichier de code ne bouge.
+	# ⚠️ LES DEUX MOITIÉS SONT VIDES PAR DÉFAUT : rien ne change pour qui n'écrit rien (mesuré le 5 janv. 2027).
+	if nom_stat == "attaque":
+		return Formules.valeur(get_terme_attaque(), level, false) + _progression_d_attaque_de_la_classe()
 	var est_competence := nom_stat in COMPETENCES_CONNUES
 	match edition:
 		GameConstants.EditionD20.EDITION_3:
-			# ⭐⭐⭐⭐ L'ATTAQUE DE LA 3e, C'EST LA PROGRESSION DE SA CLASSE (demande de l'auteur, 25 déc.
-			# 2026 : « un enum avec 4 paramètres dans la définition de classe […] none: 0, fighter:
-			# +1/niveau, cleric: +2/3 niveau, wizard: +1/2 niveau »). C'est elle qui REMPLACE la table
-			# `attaque` des deux autres éditions, et AUCUNE est le défaut : une classe qui ne dit rien
-			# garde le terme nul d'avant, donc rien ne bouge dans le catalogue.
-			# ⚠️ LA FICHE DÉCIDE DE L'ÉDITION, LA CLASSE DÉCIDE DE LA PROGRESSION : une fiche basculée en 3e
-			# dont la classe ne déclare rien ne gagne donc rien — c'est le défaut promis, pas un oubli.
-			# ⚠️ Les trois formules vivent dans GameConstants (TERMES_ATTAQUE_EDITION_3) et une formule
-			# VIDE y rend 0 : il n'y a donc aucun cas particulier à traiter.
-			if nom_stat == "attaque":
-				var def_classe := get_definition_classe()
-				if def_classe == null:
-					return 0
-				var progression: String = GameConstants.TERMES_ATTAQUE_EDITION_3.get(
-					def_classe.progression_attaque_3e, ""
-				)
-				return Formules.valeur(progression, level, false)
 			# ⭐⭐⭐ LA 3e DONNE AUSSI UN TERME À SES SAUVEGARDES, ET À ELLES SEULES (demande de l'auteur,
 			# 24 déc. 2026 : « maitrisée: 2 + niveau/2, non maitrisée: niveau/3 »). C'est la MÊME paire
 			# que la 5e — la sauvegarde MAÎTRISÉE par la classe contre les autres —, seuls les nombres
@@ -2867,7 +2907,7 @@ func get_terme_edition(nom_stat: String) -> int:
 				total += BONUS_ENTRAINEMENT_EDITION_4
 			return total
 		GameConstants.EditionD20.EDITION_5:
-			if nom_stat == "attaque" or nom_stat in sauvegardes_maitrisees:
+			if nom_stat in sauvegardes_maitrisees:
 				return get_bonus_edition()
 			if est_competence:
 				return int(float(get_bonus_edition()) * get_degre_competence(nom_stat))
@@ -7850,7 +7890,15 @@ func appliquer_definition_classe() -> Array[String]:
 	if not changes.is_empty():
 		logs.append("Caractéristiques de la classe : %s" % ", ".join(changes))
 
-	bonus_attaque = def_classe.get_attaque(1)
+	# ⭐⭐⭐⭐⭐ LA TABLE D'ATTAQUE NE SE GRAVE PLUS EN d20 (5 janv. 2027) : elle est LUE, par le terme
+	# (`get_terme_edition("attaque")` rend le terme de la fiche ou de sa classe PLUS cette table — voir
+	# `terme_attaque`). La graver ici EN PLUS la comptait deux fois, puisque le terme la relit : mesuré le
+	# 5 janv. 2027, une classe déclarant « niveau / 2 » donnait 4 au niveau 5 au lieu de 2, et « 1 » donnait 2.
+	# ⚠️⚠️ LES AUTRES SYSTÈMES LA GARDENT : le d100 et le SRPG ne passent PAS par le terme d'édition (leur
+	# attaque part de la Force et de ce champ — voir get_stat_totale), et leurs classes ne déclarent aucune
+	# table aujourd'hui (mesuré) : rien ne change pour eux.
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		bonus_attaque = def_classe.get_attaque(1)
 	# Les attaques par action, par ÉCART autour d'une base de 1 : une fiche qui en porte déjà
 	# davantage (un monstre à trois griffes, un objet qui en donne une) garde son avance.
 	nb_attaques = maxi(1, nb_attaques + def_classe.get_attaques(1) - 1)
@@ -8353,7 +8401,10 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 		# 3. Les TABLES de la classe, en ÉCART entre les deux niveaux : attaque, attaques par
 		# action et jets de sauvegarde. Un d100 n'en lit AUCUNE — son attaque se DÉDUIT de sa
 		# Force (Att = For, Def = Con) et il n'a pas de sauvegardes.
-		bonus_attaque += def_classe.get_attaque(level) - def_classe.get_attaque(niveau_precedent)
+		# ⚠️⚠️ L'ATTAQUE N'EST PLUS GRAVÉE EN d20 (5 janv. 2027) : le terme la relit (voir
+		# `get_terme_edition`), donc l'écrire ici la comptait deux fois. Les autres systèmes la gardent.
+		if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+			bonus_attaque += def_classe.get_attaque(level) - def_classe.get_attaque(niveau_precedent)
 		# Les attaques par action montent par le même écart : au niveau où la table en donne
 		# une deuxième, le personnage la gagne — sans écraser ce qu'un objet lui a donné.
 		nb_attaques = maxi(1, nb_attaques + def_classe.get_attaques(level) - def_classe.get_attaques(niveau_precedent))

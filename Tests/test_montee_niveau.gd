@@ -71,7 +71,6 @@ func _emprunter(id_classe: GameConstants.Classes = GameConstants.Classes.GUERRIE
 		"croissance": def_classe.croissance,
 		"caracteristique_incantation": def_classe.caracteristique_incantation,
 		"emplacements": _copie(def_classe.emplacements),
-		"emplacements_formule": _copie(def_classe.emplacements_formule),
 		"mana": _copie(def_classe.mana),
 		"sp": _copie(def_classe.sp),
 		"de_vie": def_classe.de_vie,
@@ -100,7 +99,6 @@ func _rendre() -> void:
 	_classe.croissance = _sauvegarde["croissance"]
 	_classe.caracteristique_incantation = _sauvegarde["caracteristique_incantation"]
 	_classe.emplacements = _sauvegarde["emplacements"]
-	_classe.emplacements_formule = _sauvegarde["emplacements_formule"]
 	_classe.mana = _sauvegarde["mana"]
 	_classe.sp = _sauvegarde["sp"]
 	_classe.de_vie = _sauvegarde["de_vie"]
@@ -395,8 +393,7 @@ func test_les_emplacements_par_formule() -> void:
 	_debut("Les emplacements se décrivent par une formule (début, rythme, maximum)")
 
 	var def_classe := _emprunter(GameConstants.Classes.MAGE)
-	def_classe.emplacements = []
-	def_classe.emplacements_formule = [
+	def_classe.emplacements = [
 		{ "debut": 1, "depart": 2, "tous_les": 1, "max": 4 },
 		{ "debut": 3, "depart": 1, "tous_les": 2, "max": 3 },
 	]
@@ -420,10 +417,10 @@ func test_les_emplacements_par_formule() -> void:
 	_egal(perso.get_slots_max(1), 3, "Le personnage reçoit les emplacements de son nouveau niveau")
 	_egal(perso.get_slots_libres(1), 3, "…et ils arrivent pleins")
 
-	# La TABLE écrite gagne toujours sur la formule.
+	# LA FORME A (une ligne par niveau de personnage) gagne toujours sur LA FORME B.
 	def_classe.emplacements = [[1, 0, 0, 0, 0, 0, 0, 0, 0]]
-	_egal(def_classe.get_emplacements(5)[0], 1, "La table écrite gagne sur la formule")
-	_egal(def_classe.get_emplacements(5)[1], 0, "…et masque tout ce que la formule donnait")
+	_egal(def_classe.get_emplacements(5)[0], 1, "La forme par niveau de personnage gagne")
+	_egal(def_classe.get_emplacements(5)[1], 0, "…et masque tout ce que la forme par niveau de sort donnait")
 
 	_fin("Les emplacements se décrivent par une formule (début, rythme, maximum)")
 

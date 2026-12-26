@@ -26,7 +26,7 @@ sauvegarde = 2
 si_reussite = 1
 statuts_infliges = PackedStringArray("stun")
 stat_dd = 3
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_74t5h"]
 script = ExtResource("1_0xc07")
@@ -67,7 +67,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
 stat_dd = 3
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_srxlx"]
 script = ExtResource("1_0xc07")
@@ -140,4 +140,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 2900
 caracteristique_incantation = 3
-scaling_dd = 3
+scaling_dd = ""

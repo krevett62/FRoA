@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://duvniy7dql31v"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_8po1i"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_snw2n"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_8po1i"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_nx0kl"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_snw2n"]
 
 [sub_resource type="Resource" id="Resource_hq4uq"]
 script = ExtResource("1_8po1i")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 9
 formule = "6d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -24,10 +28,9 @@ A beam of brilliant light flashes out from your hand in a 5-foot-wide, 60-foot-l
 You can create a new line of radiance as your action on any turn until the spell ends.
 
 For the duration, a mote of brilliant radiance shines in your hand. It sheds bright light in a 30-foot radius and dim light for an additional 30 feet. The light is sunlight."
-forme_de_zone = 6
-taille_de_zone = 12
 niveau_slot = 6
+portee = 1
 effets = Array[ExtResource("1_8po1i")]([SubResource("Resource_hq4uq")])
 no_attack = true
-
-portee = 1
+forme_de_zone = 6
+taille_de_zone = 12

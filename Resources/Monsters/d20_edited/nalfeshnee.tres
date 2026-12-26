@@ -51,7 +51,7 @@ stat_dd = 8
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_i0jh6"]
 script = ExtResource("1_u3kid")

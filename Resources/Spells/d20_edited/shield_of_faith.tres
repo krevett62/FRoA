@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://ecwjc05mdjol"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fus3w"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_15oa6"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_fus3w"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_3h2bd"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_15oa6"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_fus3w")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("defense")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
-
 
 [resource]
 script = ExtResource("2_15oa6")
@@ -19,9 +22,7 @@ nom = "Shield of Faith"
 description = "École : Abjuration   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a small parchment with a bit of holy text written on it)
 
 A shimmering field appears and surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
-
 cible = 1
 effets = Array[ExtResource("1_fus3w")]([SubResource("Resource_ziva_etat")])
-
 range_squares = 6
 cible_plateau = 1

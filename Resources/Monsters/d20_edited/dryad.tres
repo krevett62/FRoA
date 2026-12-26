@@ -56,7 +56,7 @@ sauvegarde = 3
 si_reussite = 1
 stat_dd = 8
 statuts_infliges = PackedStringArray("charmed")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_y1fcj"]
 script = ExtResource("1_y3shb")
@@ -147,4 +147,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 200
 caracteristique_incantation = 8
-scaling_dd = 3
+scaling_dd = ""

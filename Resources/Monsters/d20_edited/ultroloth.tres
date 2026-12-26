@@ -63,7 +63,7 @@ si_reussite = 1
 stat_dd = 2
 duree_tours = 1
 statuts_infliges = PackedStringArray("charmed")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_q2irm"]
 script = ExtResource("1_jltec")
@@ -205,4 +205,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 10000
 caracteristique_incantation = 8
-scaling_dd = 3
+scaling_dd = ""

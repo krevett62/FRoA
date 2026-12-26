@@ -99,7 +99,11 @@ func test_les_derivations_du_classeur() -> void:
 		# ⚠️ La fiche est mise en 3e édition : c'est celle qui n'ajoute AUCUN terme de niveau, donc
 		# l'Attaque y vaut exactement le champ écrit par la classe (0 ici). Les trois éditions ont
 		# leur propre fichier (Tests/test_editions_d20.gd).
+		# ⭐⭐⭐⭐⭐ ET ELLE LE DIT (`terme_attaque = "0"`) : depuis le 5 janv. 2027 le terme est une DONNÉE,
+		# portée par la classe et la fiche — et une fiche muette suit sa CLASSE, qui est ici celle de la
+		# fiche nue (MONSTRE, celle par défaut), laquelle porte la maîtrise.
 		perso.edition = GameConstants.EditionD20.EDITION_3
+		perso.terme_attaque = "0"
 		_egal(perso.get_stat_totale("attaque"), 0, "En d20, l'Attaque vient de la table de la classe")
 	_egal(perso.get_stat_totale("classe_armure"), 10, "La classe d'armure reste celle du d20")
 

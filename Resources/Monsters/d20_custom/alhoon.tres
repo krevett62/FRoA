@@ -59,7 +59,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
 stat_dd = 3
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_r32fp"]
 script = ExtResource("1_kbsb2")
@@ -171,4 +171,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 5900
 caracteristique_incantation = 3
-scaling_dd = 3
+scaling_dd = ""

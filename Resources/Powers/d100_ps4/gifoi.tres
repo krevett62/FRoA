@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://Assets/VFX/fire/fire-cast/fire-cast.tscn" id="2_4ycwt"]
 [ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_yi7n5"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_78tij"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="4_4ycwt"]
 
 [sub_resource type="Resource" id="Resource_4ycwt"]
 script = ExtResource("2_yi7n5")

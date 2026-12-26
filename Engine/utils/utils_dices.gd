@@ -232,7 +232,7 @@ static func _decouper(text: String) -> PackedStringArray:
 			# ⭐⭐⭐ min / max : LES FONCTIONS du moteur de formules (ajout du 8 déc. 2026, à la demande de
 			# l'auteur : « j'aime bien ta suggestion pour min/max, ça nous ajoute des possibilités sur les
 			# autres champs »). C'est le PLANCHER et le PLAFOND qui manquaient pour écrire en formule ce
-			# que le motif d'emplacements_formule disait : « 1 au niveau 5, +1 tous les 2 niveaux, jamais
+			# que le motif des emplacements de sorts disait : « 1 au niveau 5, +1 tous les 2 niveaux, jamais
 			# plus de 3 » s'écrit maintenant « min(3, max(0, 1 + (niveau-5)/2)) ».
 			# ⚠️ Le nom est reconnu AUSSI quand il suit un chiffre (« 2min(…) ») : c'est une formule mal
 			# formée, et elle sera refusée comme telle par _facteur, pas devinée.
@@ -313,8 +313,8 @@ static func _facteur(maximize: bool) -> int:
 
 
 ## min(a, b) et max(a, b) : le PLANCHER et le PLAFOND d'une formule (ajout du 8 déc. 2026, à la demande de
-## l'auteur). C'est ce qui manquait pour écrire une progression en formule là où le motif
-## `emplacements_formule` disait « arrive au niveau 5, +1 tous les deux niveaux, sans jamais dépasser 3 » :
+## l'auteur). C'est ce qui manquait pour écrire une progression en formule là où le motif des
+## emplacements de sorts disait « arrive au niveau 5, +1 tous les deux niveaux, sans jamais dépasser 3 » :
 ## `min(3, max(0, 1 + (niveau-5)/2))` dit exactement la même chose.
 ## ⚠️ Les DEUX arguments sont des SOMMES complètes : un dé, une parenthèse, un autre appel — tout est
 ## permis (« max(1d6+2, niveau) »). Et une division tronquée peut donner un NÉGATIF (niveau 1 : 1+(1-5)/2

@@ -24,7 +24,7 @@ stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 14400
 statuts_infliges = PackedStringArray("petrified")
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_stq41"]
 script = ExtResource("1_polvo")

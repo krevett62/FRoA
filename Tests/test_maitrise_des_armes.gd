@@ -294,6 +294,10 @@ func _fiche(
 	var fiche := FicheAvecMaitrise.new()
 	fiche.nom = "Témoin de maîtrise"
 	fiche.edition = edition
+	# ⭐⭐⭐⭐⭐ LE TERME D'ATTAQUE EST UNE DONNÉE (5 janv. 2027) : il ne se calcule plus d'après l'édition de la
+	# fiche, il se LIT sur la fiche puis sur sa classe. Le témoin l'écrit donc comme le ferait sa classe —
+	# sans quoi, muet, il suivrait la classe du catalogue par défaut (MONSTRE), qui porte la maîtrise.
+	fiche.terme_attaque = terme_de_l_edition(edition)
 	fiche.level = NIVEAU
 	fiche.force = 16
 	fiche.bonus_attaque = 3
@@ -642,6 +646,19 @@ func _la_race(familles: Array[String]) -> DefinitionRace:
 
 
 ## ==============================================================================
+
+
+## Ce qu'une CLASSE déclare comme terme d'attaque dans chaque édition — les formules du catalogue, LISES ici et
+## jamais recopiées (voir GameConstants.TERME_DEMI_NIVEAU et DD_BONUS_DE_MAITRISE). C'est le « terme » de la
+## règle « terme + table, quelle que soit l'édition » : la 3e n'en veut aucun, la 4e prend la moitié du niveau,
+## la 5e la maîtrise.
+func terme_de_l_edition(edition: GameConstants.EditionD20) -> String:
+	match edition:
+		GameConstants.EditionD20.EDITION_4:
+			return GameConstants.TERME_DEMI_NIVEAU
+		GameConstants.EditionD20.EDITION_5:
+			return GameConstants.DD_BONUS_DE_MAITRISE
+	return "0"
 
 
 func _verifier(condition: bool, message: String) -> void:

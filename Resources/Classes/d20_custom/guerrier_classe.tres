@@ -21,6 +21,7 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_m2rif")
 id = 0
 nom = "Guerrier"
+terme_attaque = "2 + (niveau - 1) / 4"
 de_vie = "1d10"
 style_magie = 1
 attaque = []

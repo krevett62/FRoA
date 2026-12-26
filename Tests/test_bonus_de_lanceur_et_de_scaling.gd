@@ -99,8 +99,9 @@ func test_le_dd_d_un_sort_suit_le_niveau_de_lanceur() -> void:
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 
 	var effet := _un_effet()
-	# La croissance de DD qui lit le niveau du lanceur (voir GameConstants.ScalingDD) : c'est celle du 3e.
-	effet.scaling_dd = GameConstants.ScalingDD.NIVEAU
+	# La croissance de DD qui lit le niveau du lanceur (voir GameConstants.CROISSANCES_DE_DD) : la plus
+	# simple, le niveau entier. ⚠️ C'est une FORMULE, pas un énuméré depuis le 5 janv. 2027.
+	effet.scaling_dd = "niveau"
 
 	var lanceur := _un_lanceur(5)
 	var sans_bonus := effet.get_dd(lanceur)

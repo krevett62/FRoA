@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://byxo75raxqx4p"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_je5it"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_wl61e"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_mtphw"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_je5it"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_mtphw"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_wl61e"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_mtphw"]
 
 [sub_resource type="Resource" id="Resource_k7rge"]
 script = ExtResource("2_wl61e")
@@ -15,10 +16,10 @@ stat_degats = ""
 modificateur_degats = "0"
 element = 25
 porte_une_valeur = false
+statut_principal = 5
 modificateur_effet = "0"
 autorise_critique = false
 bits_options = 136
-statut_principal = 5
 
 [resource]
 script = ExtResource("3_mtphw")

@@ -442,15 +442,20 @@ extends Resource
 ## ⚠️ Une valeur écrite ici est ABSOLUE : elle ne suit ni le niveau de la capacité, ni la
 ## caractéristique du lanceur.
 @export var dd_fixe: int = 0
-## ⭐ LA CROISSANCE DU DD PAR LE NIVEAU DU LANCEUR (voir GameConstants.ScalingDD) : AUCUNE par
-## défaut — la difficulté d'un sort ne monte pas toute seule, c'est la règle de la 3e édition.
-## DEMI_NIVEAU et NIVEAU donnent la difficulté qui suit celui qui la lance, et c'est ce qui permet
-## à un pouvoir SANS caractéristique — un souffle, un monstre du compendium — d'avoir un DD qui
-## vaille quelque chose à haut niveau.
+## ⭐⭐⭐ LA CROISSANCE DU DD PAR LE NIVEAU DU LANCEUR — UNE FORMULE (voir GameConstants.CROISSANCES_DE_DD) :
+## VIDE par défaut — la difficulté d'un sort ne monte pas toute seule, c'est la règle de la 3e édition.
+## « niveau / 2 » et « niveau » donnent la difficulté qui suit celui qui la lance, et c'est ce qui permet
+## à un pouvoir SANS caractéristique — un souffle, un monstre du compendium — d'avoir un DD qui vaille
+## quelque chose à haut niveau ; DD_BONUS_DE_MAITRISE est la règle de la 5e.
+##
+## ⚠️⚠️ ELLE S'ÉCRIT EN FORMULE, PLUS EN ÉNUMÉRÉ (décision de l'auteur, 5 janv. 2027 : « on a utilisé un
+## enum pour le DD_scaling un peu partout alors qu'on aurait pu simplement utiliser une formule ») : le
+## champ reste OUVERT, donc une règle neuve s'écrit sans qu'on touche au moteur. Le menu propose celles que
+## le catalogue connaît, et accepte les autres (voir MenusDeLInspecteur).
 ##
 ## ⚠️ Sans objet quand `dd_fixe` est écrit (une difficulté écrite ne se calcule pas), et sans objet
 ## en d100 : le classeur a son propre seuil.
-@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+@export var scaling_dd: String = ""
 ## LE JET QUI SE RÉPÈTE : la sauvegarde ci-dessus n'est pas jouée qu'une fois — la cible la rejoue
 ## au début de chacun de ses tours, jusqu'à ce qu'elle réussisse. C'est la formulation de 5e,
 ## écrite en toutes lettres dans le compendium : « the target can repeat the saving throw at the
@@ -512,9 +517,10 @@ func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, _capacite: FicheCapacite
 	# relire ici ne servait à rien — la seule capacité qui portait une caractéristique (la Fiole d'acide)
 	# n'a pas d'effet à sauvegarde, donc aucun DD à calculer (mesuré le 5 janv. 2027).
 	var caracteristique := stat_dd
-	# La croissance suit la même règle : celle de l'effet, sinon celle de sa classe.
+	# La croissance suit la même règle : celle de l'effet, sinon celle de sa classe. Les deux sont des
+	# FORMULES, et la VIDE laisse parler l'autre (voir GameConstants.CROISSANCES_DE_DD).
 	var echelle := scaling_dd
-	if echelle == GameConstants.ScalingDD.AUCUNE:
+	if echelle.strip_edges().is_empty():
 		echelle = lanceur.get_scaling_dd()
 	return lanceur.get_dd_de_base(caracteristique, echelle) + slot
 
@@ -819,6 +825,11 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
 		"categories":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
+		# ⭐⭐⭐ LA CROISSANCE DU DD EST UNE FORMULE, DONC LE MENU PROPOSE LES RÈGLES CONNUES (5 janv. 2027) : le
+		# catalogue propose, le champ reste OUVERT (voir MenusDeLInspecteur) — une règle qu'il ne connaît pas
+		# s'écrit quand même, ce qui est exactement ce qu'on attend d'un champ qui a quitté son énuméré.
+		"scaling_dd":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CROISSANCES_DE_DD)
 		# ⚠️⚠️ LES TROIS CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES : un identifiant de
 		# `Statuts` (« poison », « sleep »), jamais un type de dégâts. Le menu ne propose donc que `get_ids_des_fichiers`,
 		# alors que celui des types porte les DEUX moitiés — c'est la séparation que l'auteur a demandée.

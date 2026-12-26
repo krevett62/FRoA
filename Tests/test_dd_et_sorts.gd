@@ -222,11 +222,22 @@ func test_la_croissance_du_dd() -> void:
 	var effet := _effet_a_sauvegarde()
 	lanceur.level = 9
 
-	_egal(effet.get_dd(lanceur), 13, "Par défaut (AUCUNE), le DD ne bouge pas avec le niveau")
-	effet.scaling_dd = GameConstants.ScalingDD.DEMI_NIVEAU
-	_egal(effet.get_dd(lanceur), 17, "Demi-niveau : +4 au niveau 9 (13 + 4)")
-	effet.scaling_dd = GameConstants.ScalingDD.NIVEAU
-	_egal(effet.get_dd(lanceur), 22, "Niveau entier : +9 (13 + 9)")
+	# ⚠️⚠️ LA CROISSANCE EST UNE FORMULE, PLUS UN ÉNUMÉRÉ (5 janv. 2027) : l'essai éprouve le MÉCANISME —
+	# une formule vide ne bouge pas, une formule s'ajoute —, et l'attendu se LIT (les constantes du
+	# catalogue, ou le mot « niveau » du moteur, qui n'est pas une donnée mais un mot de `Formules`).
+	var base := GameConstants.DD_BASE + 3
+	_egal(effet.get_dd(lanceur), base, "Par défaut (formule VIDE), le DD ne bouge pas avec le niveau")
+	effet.scaling_dd = GameConstants.TERME_DEMI_NIVEAU
+	_egal(
+		effet.get_dd(lanceur),
+		base + Formules.valeur(GameConstants.TERME_DEMI_NIVEAU, lanceur.level, false),
+		"Demi-niveau : le DD gagne ce que la formule annonce au niveau %d" % lanceur.level
+	)
+	effet.scaling_dd = "niveau"
+	_egal(
+		effet.get_dd(lanceur), base + lanceur.level,
+		"Niveau entier : le DD gagne le niveau du lanceur (%d)" % lanceur.level
+	)
 
 	# ⭐⭐⭐ LE BONUS DE MAÎTRISE (5e édition, ajouté le 18 déc. 2026 — demande de l'auteur : « il faut rajouter
 	# l'option “proficiency bonus” … et rajouter cette option dans le calcul »). C'est LUI que la 5e ajoute au
@@ -234,9 +245,9 @@ func test_la_croissance_du_dd() -> void:
 	# ⚠️⚠️ L'ATTENDU N'EST PAS RECOPIÉ : il vient de la MÊME FORMULE que le moteur lit (la constante
 	# `DD_BONUS_DE_MAITRISE`), sinon cet essai deviendrait faux le jour où l'auteur retouche la progression —
 	# et c'est justement lui qui la règle entre deux essais.
-	effet.scaling_dd = GameConstants.ScalingDD.AUCUNE
+	effet.scaling_dd = ""
 	var sans_croissance := effet.get_dd(lanceur)
-	effet.scaling_dd = GameConstants.ScalingDD.BONUS_DE_MAITRISE
+	effet.scaling_dd = GameConstants.DD_BONUS_DE_MAITRISE
 	_egal(
 		effet.get_dd(lanceur),
 		sans_croissance + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, lanceur.level, false),
@@ -265,15 +276,16 @@ func test_la_croissance_du_dd() -> void:
 ## « les monstres importés n'ont aucun réglage de caractéristique d'incantation ni de scaling de DD : quel que
 ## soit leur stat et leur niveau, le DD de leurs sorts reste 10 + niveau du sort, sans évolution ».
 ##
-## ⚠️ LA CLASSE NE PEUT PAS PARLER POUR EUX : « les monstres portent tous la même classe », alors que le
-## compendium donne à chacun la sienne (« the spellcasting ability is Charisma, spell save DC 15 »). Ces deux
-## réglages vivent donc aussi sur LEUR FICHE, et c'est elle qui parle quand elle les nomme — sans classe,
-## une fiche qui se tait laisse le DD à la seule base, ce que cet essai mesure d'abord.
+## ⚠️ LA CLASSE PARLE POUR EUX DEPUIS LE MÊME JOUR : les monstres du d20 portent tous la classe `Monstre`, et
+## c'est ELLE qui porte désormais la croissance (« pour les entites du d20_custom/d20_edited tu enleves la valeur
+## de scalingDD et tu passe cette constante dans la classe monstre ») — un seul champ règle donc les 352 fiches,
+## et une créature qui doit dire AUTRE CHOSE l'écrit sur la sienne. Les DEUX chemins sont éprouvés ici : la classe
+## quand la fiche se tait, la fiche quand elle nomme.
 ##
-## ⚠️⚠️ AUCUNE VALEUR N'EST ÉCRITE ICI : l'attendu se LIT au catalogue (`DD_BASE`, la formule
-## `DD_BONUS_DE_MAITRISE`) ou se MESURE (le modificateur du monstre, la valeur d'avant réglage).
+## ⚠️⚠️ AUCUNE VALEUR N'EST ÉCRITE ICI : l'attendu se LIT au catalogue (`DD_BASE`, la croissance que la CLASSE
+## déclare) ou se MESURE (le modificateur du monstre, la valeur d'avant réglage).
 func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
-	_debut("Un monstre règle sa caractéristique d'incantation et sa croissance sur sa fiche")
+	_debut("Un monstre règle sa magie sur sa fiche, et à défaut c'est sa CLASSE qui parle")
 
 	# Un monstre tel que le bestiaire le porte : aucune classe à lui, une Intelligence de 16, et un sort à
 	# sauvegarde qui ne nomme NI caractéristique NI croissance — le cas de la grande majorité des effets.
@@ -285,29 +297,49 @@ func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
 	effet.stat_dd = GameConstants.Abilities.NONE
 	var slot := 3
 
+	var def_classe := monstre.get_definition_classe()
 	_egal(
-		monstre.get_caracteristique_incantation(), GameConstants.Abilities.NONE,
-		"Une fiche qui ne nomme rien ne dit rien — et sa classe non plus"
+		monstre.get_caracteristique_incantation(),
+		GameConstants.Abilities.NONE if def_classe == null else def_classe.caracteristique_incantation,
+		"La caractéristique d'une fiche qui se tait est celle de sa CLASSE (lue au catalogue)"
 	)
+	# ⭐⭐⭐⭐⭐ LA CROISSANCE VIENT DE LA CLASSE DES MONSTRES (5 janv. 2027) : une fiche MUETTE n'est pas une
+	# fiche sans croissance, c'est une fiche qui RENVOIE à la sienne. L'essai ne dit pas ce que la classe vaut —
+	# il dit que c'est ELLE qui parle.
+	var croissance_de_la_classe: String = "" if def_classe == null else String(def_classe.scaling_dd)
 	_egal(
-		monstre.get_scaling_dd(), GameConstants.ScalingDD.AUCUNE,
-		"…ni sur la croissance de son DD"
+		monstre.get_scaling_dd(), croissance_de_la_classe,
+		"…et sa croissance est celle de sa classe (« %s »)" % croissance_de_la_classe
 	)
+
+	# LE DD SANS RIEN ÉCRIRE : la base, le modificateur de la caractéristique du lanceur, le niveau du sort et
+	# la croissance de sa classe — tout LU, jamais recopié.
+	var caracteristique := monstre.get_caracteristique_incantation()
+	var modificateur_du_lanceur := 0
+	if caracteristique != GameConstants.Abilities.NONE:
+		modificateur_du_lanceur = monstre.get_modificateur(FicheEntite.nom_stat_pour_ability(caracteristique))
 	var sans_reglage := effet.get_dd(monstre, slot)
 	_egal(
-		sans_reglage, GameConstants.DD_BASE + slot,
-		"Sans réglage, le DD vaut la base + le niveau du sort : c'est le corps du problème"
+		sans_reglage,
+		GameConstants.DD_BASE + modificateur_du_lanceur + slot
+			+ Formules.valeur(croissance_de_la_classe, monstre.niveau_de_lanceur(), false),
+		"Sans réglage sur la fiche, le DD suit la base, sa classe et le niveau du sort"
 	)
-	# ⚠️ ET LE NIVEAU N'Y CHANGE RIEN tant que rien ne nomme de croissance : voilà pourquoi un monstre de
-	# niveau 21 lançait ses sorts avec la difficulté d'un niveau 1.
+	# ⭐⭐ ET LE NIVEAU COMPTE EXACTEMENT AUTANT QUE LA CLASSE LE DIT : c'est tout ce que les monstres du d20 y
+	# ont gagné — un monstre de niveau 21 ne lance plus ses sorts avec la difficulté d'un niveau 1.
 	var niveau_du_monstre := monstre.level
+	var croissance_ici := Formules.valeur(croissance_de_la_classe, monstre.niveau_de_lanceur(), false)
 	monstre.level = niveau_du_monstre + 10
-	_egal(effet.get_dd(monstre, slot), sans_reglage, "…et il ne bouge pas d'un niveau à l'autre")
+	var croissance_plus_haut := Formules.valeur(croissance_de_la_classe, monstre.niveau_de_lanceur(), false)
+	_egal(
+		effet.get_dd(monstre, slot), sans_reglage + croissance_plus_haut - croissance_ici,
+		"…et il gagne exactement ce que la croissance de sa classe donne en plus"
+	)
 	monstre.level = niveau_du_monstre
 
 	# LE RÉGLAGE — écrit là où l'auteur l'écrira : sur la fiche de la créature.
 	monstre.caracteristique_incantation = CARACTERISTIQUE_DU_SORT
-	monstre.scaling_dd = GameConstants.ScalingDD.BONUS_DE_MAITRISE
+	monstre.scaling_dd = GameConstants.DD_BONUS_DE_MAITRISE
 	var modificateur := monstre.get_modificateur(
 		FicheEntite.nom_stat_pour_ability(CARACTERISTIQUE_DU_SORT)
 	)
@@ -357,7 +389,7 @@ func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
 		"…et le DD est le même qu'on passe la capacité ou non"
 	)
 
-	_fin("Un monstre porte sa magie sur sa fiche, et le spécifique garde la priorité")
+	_fin("Un monstre porte sa magie sur sa fiche, et sa classe parle à sa place")
 
 
 func test_le_dd_du_d100() -> void:
@@ -488,7 +520,7 @@ func test_la_classe_donne_la_caracteristique() -> void:
 	# change rien à l'autre — mesuré.
 	var def_classe := mage.get_definition_classe()
 	var incantation_avant: GameConstants.Abilities = def_classe.caracteristique_incantation
-	var scaling_avant: GameConstants.ScalingDD = def_classe.scaling_dd
+	var scaling_avant: String = def_classe.scaling_dd
 
 	# 1. LE GÉNÉRAL : la classe déclare l'Intelligence, le sort et l'effet ne disent rien.
 	def_classe.caracteristique_incantation = GameConstants.Abilities.INTELLIGENCE
@@ -501,7 +533,7 @@ func test_la_classe_donne_la_caracteristique() -> void:
 	var dd_avec_slot := effet.get_dd(mage, 2, sort)
 
 	# 2. La CROISSANCE de la classe, elle aussi générale.
-	def_classe.scaling_dd = GameConstants.ScalingDD.DEMI_NIVEAU
+	def_classe.scaling_dd = GameConstants.TERME_DEMI_NIVEAU
 	mage.level = 9
 	var dd_qui_monte := effet.get_dd(mage)
 
@@ -510,10 +542,13 @@ func test_la_classe_donne_la_caracteristique() -> void:
 	def_classe.caracteristique_incantation = incantation_avant
 	def_classe.scaling_dd = scaling_avant
 
-	_egal(attaque, 5, "Sans rien écrire : la table (+2) et l'Intelligence de la CLASSE (+3)")
-	_egal(dd, 13, "Le DD suit la même règle : 10 + 3")
-	_egal(dd_avec_slot, 15, "…plus le niveau d'emplacement de la capacité (2)")
-	_egal(dd_qui_monte, 17, "La croissance de la CLASSE : demi-niveau au niveau 9 (+4)")
+	_egal(attaque, 5, "Sans rien écrire : le TERME D'ÉDITION de la classe (+2 au niveau 1) et son Intelligence (+3)")
+	_egal(dd, GameConstants.DD_BASE + 3, "Le DD suit la même règle : 10 + 3")
+	_egal(dd_avec_slot, GameConstants.DD_BASE + 3 + 2, "…plus le niveau d'emplacement de la capacité (2)")
+	_egal(
+		dd_qui_monte, dd + Formules.valeur(GameConstants.TERME_DEMI_NIVEAU, 9, false),
+		"La croissance de la CLASSE : la formule qu'elle déclare, au niveau 9"
+	)
 
 	# 3. LE SPÉCIFIQUE DE L'ATTAQUE : une capacité qui impose la Constitution — une attaque naturelle,
 	# un pouvoir de race. ⚠️ On redescend au niveau 1 : le terme de l'ÉDITION s'ajoute à la base d'attaque

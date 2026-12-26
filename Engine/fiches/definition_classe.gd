@@ -23,6 +23,13 @@ extends Resource
 ## processus, puis il est gardé.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
+		# ⭐⭐⭐ LA CROISSANCE DU DD DE CETTE CLASSE EST UNE FORMULE (5 janv. 2027) : le menu propose les règles
+		# connues, et le champ reste OUVERT — la règle d'une édition qui n'existe pas encore s'y écrit quand
+		# même (voir MenusDeLInspecteur).
+		"scaling_dd":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CROISSANCES_DE_DD)
+		"terme_attaque":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.TERMES_D_ATTAQUE)
 		"bonus_sauvegarde_contre":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_du_bonus_de_sauvegarde())
 		"armes_maitrisees":
@@ -199,8 +206,40 @@ const NIVEAUX_SORTS: int = 9
 ## ⚠️ Un DÉ dans une formule se relance à CHAQUE lecture : parfait pour ce qui se GAGNE (« +1d4 par
 ## niveau », voir get_gain_mp), faux pour un TOTAL qu'on relit dix fois dans le même écran.
 ## ⚠️ Les quatre progressions d'un coup : `attaque`, `attaques`, `mana`, `sp` — plus chaque valeur de
-## `sauvegardes` et chaque niveau d'`emplacements_formule`.
-@export var attaque: Variant = [2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6]
+## `sauvegardes`. ⚠️ `emplacements` a son propre lecteur (`_motif_du_niveau`, voir `get_emplacements`),
+## mais c'est le même moteur de formules qui l'évalue.
+##
+## ⭐⭐⭐⭐⭐ `attaque` EST LA PROGRESSION D'ATTAQUE DE LA CLASSE, ET ELLE EST VIDE PAR DÉFAUT (5 janv. 2027).
+## C'est elle que lit la 3e ÉDITION (`FicheEntite.get_terme_edition`), et elle accepte une TABLE comme une
+## FORMULE — « niveau » pour le combattant, « niveau * 3 / 4 » pour le clerc, « niveau / 2 » pour le magicien
+## (voir GameConstants.PROGRESSIONS_D_ATTAQUE_3E, dont le menu propose les trois).
+##
+## ⚠️⚠️ VIDE, ET NON LA TABLE DU BONUS DE MAÎTRISE : ce défaut était `[2, 2, 2, 2, 3, …]`, la table de la 5e.
+## Elle ne servait à personne — les cinq classes du projet portent `[]` (mesuré le 5 janv. 2027) —, mais depuis
+## que ce champ est LU par le terme d'attaque (voir `terme_attaque` juste après), une classe qui ne déclarait
+## rien gagnait +2 dès le niveau 1 : la règle promet exactement le contraire (« une classe qui ne déclare rien
+## ne gagne rien »). ⭐ Le défaut vide dit cela, sans un mot.
+@export var attaque: Variant = []
+
+## ⭐⭐⭐⭐⭐ CE QUE L'ÉDITION AJOUTE À L'ATTAQUE — LE TERME, EN DONNÉE, COMME LA CROISSANCE DU DD (5 janv. 2027,
+## décision de l'auteur : « j'aurais plutôt posé le terme_attaque_edition comme on a fait pour le scaling_DD
+## (sur la definition de classe ET la ficheEntite) avec un défaut à "" […] plutôt que d'avoir les termes
+## enregistrés dans constant.gd avec des calculs compliqués, faire comme le DD »).
+##
+## L'ATTAQUE SE LIT PARTOUT DE LA MÊME FAÇON : le TERME (ce champ, ou celui de la FICHE, qui l'emporte) PLUS la
+## TABLE de la classe (`attaque` ci-dessus). Ce que chaque édition y écrit :
+##
+##   • 3e : RIEN — le vide vaut 0, et c'est la TABLE qui parle, elle seule ;
+##   • 4e : « niveau / 2 » ;
+##   • 5e : le bonus de maîtrise (« 2 + (niveau - 1) / 4 », la constante du DD).
+##
+## ⚠️ AUCUNE DES DEUX MOITIÉS N'EST UN CALCUL DU MOTEUR : le code ne sait plus quelle édition ajoute quoi, il lit
+## ce qu'on lui donne. C'est ce qui permet à une classe de dire « +1 de plus que les autres » sans qu'un seul
+## fichier de moteur ne bouge.
+## ⚠️ VIDE PAR DÉFAUT, donc rien ne change pour qui n'écrit rien — et c'est LE cas de toutes les classes de 3e,
+## où seule la table doit parler. Le menu propose les formules connues (`GameConstants.TERMES_D_ATTAQUE`) sans
+## jamais enfermer le champ.
+@export var terme_attaque: String = ""
 ## Combien de coups porte une action « attaquer avec une arme », index 0 = niveau 1.
 ## Un combattant en gagne une deuxième en cours de carrière, un lanceur jamais : voir
 ## combat.gd (executer_et_annoncer_salve) et FicheEntite.get_nb_attaques().
@@ -253,29 +292,20 @@ const NIVEAUX_SORTS: int = 9
 ##    • Exemple : `[ "min(5, max(0, 2+niveau))", "min(5, max(0, (niveau-1)/2))" ]` = « les
 ##      emplacements de niveau 1 suivent 2+niveau, plafonnés à 5 ; ceux de niveau 2 arrivent un
 ##      niveau plus tard, à un tous les deux niveaux, plafonnés à 5 ».
-##    ⚠️ C'est le MÊME vocabulaire que `emplacements_formule`, qui reste le repli quand ce champ est
-##    vide — les deux ne doivent donc pas être remplis en même temps.
+##    ⭐⭐⭐⭐⭐ IL N'Y A PLUS DE SECOND CHAMP POUR LA FORMULE (5 janv. 2027, demande de l'auteur :
+##    « emplacements_formule dans la definition de classe peut aussi disparaître, on peut utiliser
+##    des formules déjà dans emplacements ») : LA FORME B EST la façon d'écrire une formule, et elle
+##    tient dans CE champ. L'ancien `emplacements_formule` est supprimé — aucune donnée ne s'en
+##    servait (mesuré), et son repli lisait déjà le même `_motif_du_niveau`.
+##    ⚠️ LE MOTIF tient en quatre clés : `{ "debut": 5, "depart": 1, "tous_les": 2, "max": 3 }` = « les
+##    emplacements de ce niveau de sort arrivent au niveau 5, on en a 1 tout de suite, puis un de plus
+##    tous les deux niveaux, sans jamais dépasser 3 ». Et un motif s'écrit AUSSI en formule maintenant
+##    que le moteur a le PLANCHER et le PLAFOND : `"min(3, max(0, (niveau-3)/2))"` dit la même chose
+##    (la division tronque vers zéro, d'où le 3 et non le 5).
 ##
 ## ⚠️ La division TRONQUE VERS ZÉRO (comme le `Fix()` du classeur) : `(5-5)/2` vaut 0, et
 ## `(4-5)/2` vaut 0 lui aussi — d'où les décalages des formules ci-dessus.
 @export var emplacements: Array = []
-## LA FORMULE DES EMPLACEMENTS, pour ne pas écrire vingt lignes de neuf nombres. Un réglage par
-## NIVEAU DE SORT (n1 en tête, n9 à la fin), chacun tenant dans quatre nombres :
-##
-##   { "debut": 5, "depart": 1, "tous_les": 2, "max": 3 }
-##   = « les emplacements du niveau 3 arrivent au niveau 5, on en a 1 tout de suite, puis un de
-##      plus tous les deux niveaux, sans jamais dépasser 3 ».
-##
-## Elle sert quand `emplacements` est VIDE — la table écrite gagne toujours (même règle que la
-## courbe d'XP : on écrit ce qu'on veut verrouiller, on formule le reste).
-##
-## ⭐⭐⭐ UN RÉGLAGE PEUT PRENDRE TROIS FORMES (8 déc. 2026) : le MOTIF ci-dessus, un simple ENTIER
-## (autant à tous les niveaux), ou une FORMULE citant `niveau` — le moteur de formules sait
-## maintenant le PLANCHER et le PLAFOND, donc le motif s'écrit aussi en formule :
-##   `"min(3, max(0, (niveau-3)/2))"` = « 1 au niveau 5, +1 tous les deux niveaux, jamais plus de 3 ».
-## ⚠️ La division TRONQUE VERS ZÉRO (`(4-5)/2` vaut 0) : le décalage de 3 en tient compte.
-@export var emplacements_formule: Array = []
-
 ## --- Compétences et système de règles ---
 ## Bonus de compétence que la classe apporte : { "perception": 1, "crochetage": 3, ... }.
 ## Ce sont les bonus lus par FicheEntite.get_bonus_competence() — le moteur ne connaît pas
@@ -331,25 +361,26 @@ const NIVEAUX_SORTS: int = 9
 ## ⭐ L'ÉDITION du d20 avec laquelle cette classe se joue (voir GameConstants.EditionD20). Elle
 ## décide de ce que le NIVEAU ajoute aux nombres : la 4e ajoute la moitié du niveau partout, la 5e
 ## n'ajoute le bonus de maîtrise qu'à l'attaque et à ce qui est maîtrisé, et la 3e ajoute les termes
-## de ses sauvegardes et de son attaque (voir `progression_attaque_3e` juste en dessous).
+## de ses sauvegardes et de son attaque — ce dernier s'écrit dans le champ `attaque` ci-dessous.
 ## ⚠️ Elle est RECOPIÉE sur la fiche à la création : c'est la fiche qui fait foi en jeu, pour
 ## qu'un personnage de 3e et un de 5e puissent se battre dans le même combat.
 @export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
-## ⭐⭐⭐⭐ LA PROGRESSION D'ATTAQUE DE CETTE CLASSE EN 3e ÉDITION (demande de l'auteur, 25 déc. 2026).
+## ⭐⭐⭐⭐ LA PROGRESSION D'ATTAQUE DE LA 3e ÉDITION SE LIT DANS LE CHAMP `attaque` DE LA CLASSE (5 janv.
+## 2027, décision de l'auteur : « progression_attaque_3e n'a même plus besoin d'exister »).
 ##
-## En 3e, une classe n'écrit PAS de table `attaque` : c'est cette progression qui EST sa base d'attaque,
-## et le niveau la fait grandir (voir GameConstants.TERMES_ATTAQUE_EDITION_3, où vivent les formules, et
-## `FicheEntite.get_terme_edition`, qui les lit).
+## Il n'y a donc PLUS de champ dédié ni d'énuméré : la classe écrit sa progression comme toutes les
+## autres — « niveau » (+1 par niveau, le combattant), « niveau * 3 / 4 » (trois niveaux sur quatre, le
+## clerc), « niveau / 2 » (un niveau sur deux, le magicien), ou toute autre formule —, et une formule VIDE
+## vaut 0, ce qui est le défaut (comportement d'avant, donc aucune classe ne bouge).
+## ⭐⭐⭐ ELLE SERT LES TROIS ÉDITIONS, ET SANS INTERMÉDIAIRE (5 janv. 2027) : `FicheEntite.get_terme_edition`
+## rend `terme_attaque` PLUS cette table, quelle que soit l'édition — c'est l'auteur qui l'a voulu ainsi
+## (« on lit ensuite l'attaque quelle que soit l'édition (3e/4e/5e) : terme + table »). En 3e le terme est vide
+## et la table fait tout ; en 4e et 5e la table est vide et c'est le terme qui parle.
 ##
-##   • AUCUNE (le défaut) — aucun terme : c'est le comportement d'avant, donc aucune classe existante ne
-##     bouge tant que son auteur ne choisit pas autre chose ;
-##   • GUERRIER — +1 par niveau ; CLERC — trois niveaux sur quatre ; MAGE — un niveau sur deux.
-##
-## ⚠️ Elle ne sert QUE si la fiche est en 3e (c'est l'ÉDITION qui décide, et elle seule) : une classe de
-## 5e peut la laisser vide sans conséquence. ⚠️ Et c'est bien la classe de la FICHE qui est lue, pas une
-## copie portée par elle : poser l'édition en 3e sur une fiche dont la classe dit AUCUNE ne donne donc
-## aucune base d'attaque, ce qui est voulu (le défaut ne promet rien).
-@export var progression_attaque_3e: GameConstants.ProgressionAttaque3e = GameConstants.ProgressionAttaque3e.AUCUNE
+## ⚠️⚠️ LA TABLE N'EST DONC PLUS GRAVÉE NULLE PART : elle est LUE, une seule fois, au même endroit que le terme.
+## Ce qui a disparu avec cela : la gravure dans `FicheEntite.bonus_attaque` à la création (et par écarts aux
+## montées), qui la comptait DEUX fois — mesuré le 5 janv. 2027, une classe déclarant « niveau / 2 » donnait
+## 4 au niveau 5 au lieu de 2, et « 1 » donnait 2 au lieu de 1.
 ## ⭐ Les sauvegardes MAÎTRISÉES de la classe : deux sauvegardes en 5e édition, et c'est le seul
 ## endroit d'où vient ce maître-mot. Les autres éditions ont la table `sauvegardes` qui porte tout.
 @export var sauvegardes_maitrisees: Array[String] = []
@@ -494,7 +525,7 @@ const NIVEAUX_SORTS: int = 9
 ##
 ## ⭐ FORME : `{ int|String: int|String }`
 ##    • CLÉ — un NIVEAU de personnage (int), ou le mot `"tous_les"` pour un RYTHME (comme
-##      `choix_dons`, et dans le même vocabulaire qu'`emplacements_formule`).
+##      `choix_dons`, et dans le même vocabulaire que le motif `{debut, depart, tous_les, max}`).
 ##    • VALEUR — combien de sorts le joueur y APPREND : un int, ou une FORMULE citant `niveau`.
 ##    • Exemple : `{ 1: 2, 3: 2, 5: 1 }`
 ## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, POUR LA MÊME RAISON QUE `choix_dons` (25 déc. 2026) : des niveaux, puis un nombre ou une formule.
@@ -555,15 +586,18 @@ const NIVEAUX_SORTS: int = 9
 ## bonus, exactement l'équivalent de `pv_bonus_constitution` pour les points de vie.
 @export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
 
-## ⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CLASSE (voir GameConstants.ScalingDD) : la règle
-## GÉNÉRALE de tous ses lanceurs — `AUCUNE` par défaut, comme la 3e édition. C'est elle qui décide si
+## ⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CLASSE — UNE FORMULE (voir GameConstants.CROISSANCES_DE_DD),
+## la règle GÉNÉRALE de tous ses lanceurs. VIDE par défaut, comme la 3e édition : c'est elle qui décide si
 ## la difficulté des sorts d'un magicien monte avec son niveau, ou reste la même du niveau 1 à 20.
+##
+## ⚠️⚠️ ELLE S'ÉCRIT EN FORMULE, plus en énuméré (décision de l'auteur, 5 janv. 2027) : « niveau / 2 »,
+## « niveau », DD_BONUS_DE_MAITRISE — et n'importe quelle autre règle, le champ est ouvert.
 ##
 ## ⚠️ C'est le GÉNÉRAL, et le SPÉCIFIQUE l'emporte : une capacité ou un effet qui déclare la sienne la
 ## garde (voir EffetCapacite.scaling_dd).
 ## ⚠️ `dd_fixe` n'existe PAS ici, et c'est voulu : une difficulté ÉCRITE (« DC 18 ») appartient à une
 ## capacité de monstre ou d'objet, jamais à une classe dont les sorts suivent leur lanceur.
-@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
+@export var scaling_dd: String = ""
 
 ## --- Disponibilité ---
 ## ⚠️ Pour RETIRER une classe du jeu, ne commente JAMAIS son entrée dans l'énuméré : les
@@ -689,16 +723,15 @@ func get_gain_sp(niveau_precedent: int, niveau: int) -> int:
 
 ## Emplacements de sorts à un niveau de personnage : [n1, n2, ... n9].
 ##
-## La TABLE écrite gagne toujours ; la FORMULE prend le relais quand il n'y a pas de table (voir
-## emplacements_formule). C'est le même contrat que la courbe d'XP : on écrit ce qu'on veut
-## verrouiller, on formule le reste.
+## LES DEUX FORMES VIVENT DANS LE MÊME CHAMP `emplacements`, décrites sur lui : une LIGNE par niveau
+## de personnage, ou une RÈGLE par niveau de sort. Il n'y a plus de champ séparé pour la seconde
+## depuis le 5 janv. 2027 — une formule s'écrit là où sont les emplacements, point.
 func get_emplacements(niveau: int) -> Array[int]:
 	var ligne: Array[int] = []
 	for i in range(NIVEAUX_SORTS):
 		ligne.append(0)
+	# ⚠️ LA GARDE RESTE : une classe sans emplacements n'a rien à lire, et la suite lirait `emplacements[0]`.
 	if emplacements.is_empty():
-		for i in range(mini(emplacements_formule.size(), NIVEAUX_SORTS)):
-			ligne[i] = _motif_du_niveau(emplacements_formule[i], niveau)
 		return ligne
 	# ⭐⭐⭐ DEUX FORMES COHABITENT, ET C'EST LA PREMIÈRE ENTRÉE QUI LES SÉPARE (8 déc. 2026) :
 	#
@@ -789,7 +822,7 @@ func get_ids_capacites_entre(debut: int, fin: int) -> Array[String]:
 ##
 ## ⭐⭐ LES CLÉS PEUVENT ÊTRE CALCULÉES (8 déc. 2026, demande de l'auteur « ajoute aussi des clés
 ## calculées »). En plus des paliers exacts, une entrée dont la CLÉ est le mot `tous_les` porte un
-## RYTHME, dans le même vocabulaire que `emplacements_formule` :
+## RYTHME, dans le même vocabulaire que le motif `{debut, depart, tous_les, max}` :
 ##
 ##   { 4: 1, "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }
 ##     = un don au niveau 4, puis un tous les 4 niveaux à partir du 12.
@@ -929,7 +962,7 @@ func a_des_sp() -> bool:
 
 ## …et des emplacements de sorts (une table ou une formule) ?
 func a_des_emplacements() -> bool:
-	return not emplacements.is_empty() or not emplacements_formule.is_empty()
+	return not emplacements.is_empty()
 
 
 ## Cette classe a-t-elle une réserve de magie (mana ou emplacements) ?

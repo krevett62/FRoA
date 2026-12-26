@@ -39,7 +39,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
 stat_dd = 0
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_ajxw6"]
 script = ExtResource("1_k3de4")

@@ -41,7 +41,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
 stat_dd = 1
-scaling_dd = 3
+scaling_dd = ""
 
 [sub_resource type="Resource" id="Resource_6svna"]
 script = ExtResource("1_5ft7k")
@@ -149,4 +149,4 @@ cout_capacites = {
 goldvalue = "0"
 xp_donnee = 100
 caracteristique_incantation = 8
-scaling_dd = 3
+scaling_dd = ""

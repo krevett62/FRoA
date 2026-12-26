@@ -118,4 +118,4 @@ spell_slots_actuels = Array[int]([3, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 goldvalue = "0"
 xp_donnee = 200
 caracteristique_incantation = 3
-scaling_dd = 3
+scaling_dd = ""

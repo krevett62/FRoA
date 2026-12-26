@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://ma0t8rn2gs6x"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fgyrr"]
-[ext_resource type="Script" path="res://Engine/regles/parametres_d100.gd" id="2_abbyy"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="3_uh5ul"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_fgyrr"]
+[ext_resource type="Script" uid="uid://iowoplyu8k2j" path="res://Engine/regles/parametres_d100.gd" id="2_abbyy"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_uh5ul"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_uh5ul"]
 
 [sub_resource type="Resource" id="Resource_fnk3h"]
 script = ExtResource("2_abbyy")
@@ -11,7 +12,6 @@ modificateur_touche = "0"
 stat_defense = ""
 seuil_touche = "0"
 seuil_critique = "0"
-element_touche = 25
 stat_degats = "magie"
 modificateur_degats = "72"
 stat_defense_degats = "mdf"
