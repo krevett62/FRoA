@@ -24,8 +24,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_6qmlh")]([SubResource("Resource_fyva1")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

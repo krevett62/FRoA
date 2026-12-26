@@ -95,8 +95,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_aoofe"), SubResource("Resource_oylao"), SubResource("Resource_e4vpt"), SubResource("Resource_kg83q"), SubResource("Resource_pv00q"), SubResource("Resource_ihj3p"), SubResource("Resource_b6vt5")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_o7sc7"]
@@ -122,8 +120,6 @@ Inflige l'état : Pétrifié."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_alpt5")]([SubResource("Resource_o7sc7"), SubResource("Resource_etat_souffle")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

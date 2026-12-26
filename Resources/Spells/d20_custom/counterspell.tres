@@ -14,6 +14,5 @@ You attempt to interrupt a creature in the process of casting a spell. If the cr
 At Higher Level. When you cast this spell using a spell slot of 4th level or higher, the interrupted spell has no effect if its level is less than or equal to the level of the spell slot you used."
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
 range_squares = 6

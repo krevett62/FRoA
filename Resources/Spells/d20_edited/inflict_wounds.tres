@@ -22,7 +22,6 @@ Make a melee spell attack against a creature you can reach. On a hit, the target
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
 is_spell_attack = true
 effets = Array[ExtResource("1_f6d7k")]([SubResource("Resource_4g643")])
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

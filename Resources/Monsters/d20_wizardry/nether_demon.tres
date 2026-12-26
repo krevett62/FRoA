@@ -52,8 +52,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_gfsho"), SubResource("Resource_lhb8j"), SubResource("Resource_m5y2f"), SubResource("Resource_d6bsk")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_2gxwv"]
@@ -72,8 +70,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_2gxwv")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_g4ln1"]
@@ -89,8 +85,6 @@ description = "Souffle de air et mort.
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_3odc1")]([SubResource("Resource_g4ln1")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

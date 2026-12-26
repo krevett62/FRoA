@@ -22,7 +22,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_06f3p")]([SubResource("Resource_ntq3w")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_vjlfj"]
@@ -40,7 +39,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_06f3p")]([SubResource("Resource_vjlfj")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_w3m62"]
@@ -58,7 +56,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_06f3p")]([SubResource("Resource_w3m62")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_6va7h"]
@@ -81,7 +78,6 @@ cost = 7
 recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_06f3p")]([SubResource("Resource_6va7h")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_hugm4"]
@@ -94,6 +90,7 @@ stat_dd = 4
 dd_fixe = 21
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("fear")
 
 [sub_resource type="Resource" id="Resource_qgrtp"]
 script = ExtResource("1_w057h")
@@ -104,8 +101,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_06f3p")]([SubResource("Resource_hugm4")])
-statut_inflige = "fear"
-statuts_immunises = PackedStringArray()
 no_attack = true
 forme_de_zone = 5
 taille_de_zone = 24
@@ -130,7 +125,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_06f3p")]([SubResource("Resource_6h1c2")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_frj8x"]
@@ -142,7 +136,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_pqgh4"]
 script = ExtResource("1_w057h")
@@ -153,7 +146,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_w0lku"]
 script = ExtResource("1_w057h")
@@ -164,7 +156,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_mt5ry"]
 script = ExtResource("1_w057h")
@@ -175,7 +166,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_i8xny"]
 script = ExtResource("1_w057h")
@@ -186,7 +176,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_v5lpw")

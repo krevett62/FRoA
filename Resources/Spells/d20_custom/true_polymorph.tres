@@ -28,7 +28,6 @@ If the spell becomes permanent, you no longer control the creature. It might rem
 Creature into Object: If you turn a creature into an object, it transforms along with whatever it is wearing and carrying into that form. The creature's statistics become those of the object, and the creature has no memory of time spent in this form, after the spell ends and it returns to its normal form."
 unused_placeholder = true
 niveau_slot = 9
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 3

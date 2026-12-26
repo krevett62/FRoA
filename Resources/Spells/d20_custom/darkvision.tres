@@ -12,7 +12,6 @@ description = "École : Transmutation   —   Incantation : 1 action   —   Por
 You touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

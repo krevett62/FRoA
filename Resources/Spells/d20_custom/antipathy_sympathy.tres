@@ -20,7 +20,6 @@ Ending the Effect: If an affected creature ends its turn while not within 60 fee
 A creature that successfully saves against this effect is immune to it for 1 minute, after which time it can be affected again."
 unused_placeholder = true
 niveau_slot = 8
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 6

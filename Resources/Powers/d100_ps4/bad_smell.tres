@@ -22,7 +22,7 @@ autorise_critique = false
 secondaire = true
 bits_options = 8324
 type_effet_secondaire = 5
-
+statut_principal = 5
 [resource]
 script = ExtResource("3_4yfwn")
 id = "bad_smell"
@@ -33,7 +33,6 @@ cost = 6
 systeme = 1
 cout_mana = 0
 cible = 5
-statut_inflige = "sleep"
 parametres_d100 = SubResource("Resource_x6o1m")
 range_squares = 5
 forme_de_zone = 5

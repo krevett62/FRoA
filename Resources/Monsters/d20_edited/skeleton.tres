@@ -45,7 +45,6 @@ basic_attack = true
 script = ExtResource("1_pni5n")
 nom = "Immunités"
 description = "Insensible à ces états : Poison."
-statuts_immunises = PackedStringArray("poison")
 categorie = "Compétence"
 type = 1
 cost = 0
@@ -68,7 +67,7 @@ volonte = -1
 resistances = {
 2: -25
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("poison")
 hd = "2d8+4"
 pv_actuels = 13
 pv_max = 13

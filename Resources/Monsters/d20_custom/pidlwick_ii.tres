@@ -21,7 +21,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_jbiv5")]([SubResource("Resource_clv80")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_p11a7"]
@@ -39,7 +38,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_jbiv5")]([SubResource("Resource_p11a7")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_olw3k"]
@@ -51,7 +49,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ww0wl"]
 script = ExtResource("1_ceo3t")
@@ -60,7 +57,6 @@ description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 
 [resource]
 script = ExtResource("5_p2jlv")
@@ -79,7 +75,7 @@ volonte = 1
 resistances = {
 12: 100
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 hd = "3d6"
 degats = "1d4"
 "capacites_innées" = Array[ExtResource("1_ceo3t")]([SubResource("Resource_2wol0"), SubResource("Resource_xwldl"), SubResource("Resource_olw3k"), SubResource("Resource_ww0wl")])

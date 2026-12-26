@@ -25,7 +25,6 @@ This spell can be found in the Elemental Evil Player's Companion"
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 6
 forme_de_zone = 2

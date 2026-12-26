@@ -2935,6 +2935,18 @@ enum Effect {
 	##
 	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
 	PROTECTION_MAGIQUE,
+	## ⭐⭐⭐⭐⭐ LA LEVÉE QUI NE PREND QUE CE QU'ELLE NOMME (5 janv. 2027 — demande de l'auteur : « ça ou alors on
+	## doit différencier "Dispel" et "Cure_statut" (dispel reste un effet plus "universel" ou par catégories à part,
+	## "cure_statut" ne soigne que les statut) »). C'est la forme que prend ce que la FICHE d'une capacité portait
+	## depuis les débuts du moteur (`statuts_soignes` / `statut_soigne` / `soigne_tous_les_statuts`) : un Antidote
+	## qui nomme le poison ne lève QUE lui, et la SolDew écrit « * » pour tout.
+	##
+	## ⚠️⚠️ UN DISPEL N'EST PAS UN CURE_STATUT, ET L'INVERSE AUSSI : un Dispel prend par CATÉGORIES — et tout, quand
+	## il n'en annonce aucune —, un Cure_statut ne prend QUE les états de sa liste `statuts_leves`, ses deux
+	## sentinelles (« * », « all-status_alive ») étant les seules à élargir sa portée. ⭐ C'EST CE QUI A FAIT CHOISIR
+	## CETTE VOIE : les 83 effets DISPEL du catalogue ne changent pas d'un iota, alors qu'apprendre à un Dispel à
+	## « ne prendre que ce qu'il nomme » aurait silencieusement rétréci ceux qui nomment déjà un état.
+	CURE_STATUT,
 }
 
 enum EffectTarget {

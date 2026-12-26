@@ -24,7 +24,6 @@ The flames provide you with a warm shield or a chill shield, as you choose. The 
 In addition, whenever a creature within 5 feet of you hits you with a melee attack, the shield erupts with flame. The attacker takes 2d8 fire damage from a warm shield, or 2d8 cold damage from a cold shield."
 niveau_slot = 4
 effets = Array[ExtResource("1_uiojs")]([SubResource("Resource_h0p0h")])
-statuts_immunises = PackedStringArray()
 
 portee = 1
 forme_de_zone = 5

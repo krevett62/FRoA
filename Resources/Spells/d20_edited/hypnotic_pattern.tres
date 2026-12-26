@@ -25,7 +25,6 @@ You create a twisting pattern of colors that weaves through the air inside a 30-
 
 The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 5

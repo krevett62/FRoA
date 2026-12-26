@@ -15,7 +15,6 @@ If you target an object held or worn by a hostile creature, that creature must s
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

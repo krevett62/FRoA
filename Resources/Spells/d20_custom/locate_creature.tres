@@ -16,6 +16,5 @@ The spell can locate a specific creature known to you, or the nearest creature o
 This spell can't locate a creature if running water at least 10 feet wide blocks a direct path between you and the creature."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
 portee = 1

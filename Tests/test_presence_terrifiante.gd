@@ -132,9 +132,29 @@ func _nom_du_patron() -> String:
 func _nom_du_pouvoir() -> String:
 	for fiche in _fiches():
 		for capacite in fiche.get_capacites_connues():
-			if capacite != null and capacite.no_attack and capacite.statut_inflige.strip_edges() == "fear":
+			if capacite != null and capacite.no_attack and _etats_poses(capacite).has("fear"):
 				return capacite.nom.strip_edges()
 	return ""
+
+
+## ⭐⭐⭐ LES ÉTATS QU'UNE CAPACITÉ POSE, OÙ QU'ILS VIVENT, LUS PAR LEURS DEUX PORTES : la RÈGLE
+## (`FicheCapacite.get_etat_pose` — le groupe du classeur, sinon le premier effet qui en porte un), PUIS les
+## EFFETS (`EffetCapacite.les_etats_infliges`). ⚠️ Le champ singulier `statut_inflige` a été RETIRÉ le
+## 5 janv. 2027 : l'essai ne lit donc plus jamais un endroit, il interroge les deux portes qui existent encore.
+func _etats_poses(capacite: FicheCapacite) -> PackedStringArray:
+	var poses := PackedStringArray()
+	if capacite == null:
+		return poses
+	var seul := capacite.get_etat_pose()
+	if not seul.is_empty():
+		poses.append(seul)
+	for effet: EffetCapacite in capacite.get_effets_pour(true):
+		if effet == null:
+			continue
+		for identifiant in effet.les_etats_infliges():
+			if not poses.has(identifiant):
+				poses.append(identifiant)
+	return poses
 
 
 ## ⭐⭐⭐ UN DRAGON DE LABORATOIRE, MONTÉ ICI : la fiche, son pouvoir et son patron. ⚠️ Le pouvoir est

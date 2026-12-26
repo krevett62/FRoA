@@ -25,7 +25,6 @@ Creatures of your choice that you can see within range and that can hear you mus
 
 A target isn't compelled to move into an obviously deadly hazard, such as a fire pit, but it will provoke opportunity attacks to move in the designated direction."
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 5

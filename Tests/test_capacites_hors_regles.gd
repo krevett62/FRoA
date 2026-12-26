@@ -287,9 +287,10 @@ func test_les_sorts_muets_du_catalogue() -> void:
 		# la déclarait donc muette alors qu'elle porte DEUX effets en cas de touche et UN en cas de raté, et que
 		# le moteur la joue très bien. L'auteur avait raison de dire « elle a bien des effets » : ce n'était pas
 		# la donnée qui était fausse, c'était l'essai qui ne lisait pas la bonne source.
+		# ⚠️ LA LIGNE QUI LISAIT LE CHAMP D'ÉTAT DE LA FICHE A ÉTÉ RETIRÉE LE 5 janv. 2027 : ce champ n'existe plus,
+		# et un état vit désormais DANS L'EFFET qui le porte — les deux lectures ci-dessus le voient donc.
 		var sans_mecanique: bool = sort.get_effets_pour(true).is_empty() \
 			and sort.get_effets_pour(false).is_empty() \
-			and sort.statut_inflige.is_empty() \
 			and sort.get_statuts_soignes().is_empty() \
 			and sort.teleportation == GameConstants.Teleportation.AUCUNE
 		if sort.unused_placeholder:

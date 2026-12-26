@@ -383,13 +383,22 @@ func test_un_coup_qui_touche_pose_l_etat_de_l_attaque() -> void:
 
 ## Une capacité d'essai : elle ne coûte rien, et ses effets sont ceux qu'on lui donne. ⚠️ AUCUN FICHIER DU
 ## CATALOGUE N'EST OUVERT — l'auteur réorganise ses sorts comme il veut, cette suite ne bouge pas.
-func _une_capacite(effets: Array[EffetCapacite], statut: String = "") -> FicheCapacite:
+func _une_capacite(effets: Array[EffetCapacite]) -> FicheCapacite:
 	var cap := FicheCapacite.new()
 	cap.nom = "Le pouvoir de l'essai"
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.effets = effets
-	cap.statut_inflige = statut
 	return cap
+
+
+## ⭐⭐⭐⭐⭐ UN EFFET QUI NE FAIT QUE POSER UN ÉTAT (5 janv. 2027) : c'est la forme qui a remplacé le champ
+## `FicheCapacite.statut_inflige`, retiré depuis. Il se range dans `effets_hit`, exactement ce que l'ancien champ
+## valait — un état qui ne tombe QUE si le coup touche (voir `FicheCapacite.get_effets_pour`).
+func _un_effet_d_etat(identifiant: String) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.statuts_infliges = PackedStringArray([identifiant])
+	return effet
 
 
 ## Un effet de dégâts sur les PV, sans sauvegarde : ce qui se vérifie alors ne dépend d'aucun jet de
@@ -772,7 +781,9 @@ func test_un_etat_ne_se_pose_pas_sur_un_coup_rate() -> void:
 	# sans colonnes ne vit que de ses effets et ne tire aucun dé de touche (voir le test des effets écrits à la main
 	# plus haut) — il n'y aurait donc aucun raté à observer, et l'essai ne prouverait rien.
 	cap.basic_attack = true
-	cap.statut_inflige = statut.id
+	# ⭐⭐⭐ L'ÉTAT VIT DANS UN EFFET DE `effets_hit` (5 janv. 2027) : c'est LUI qui doit se taire quand le coup
+	# rate, et c'est la seule forme qui reste depuis le retrait du champ d'état de la fiche.
+	cap.effets_hit.append(_un_effet_d_etat(statut.id))
 
 	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cible])
 
@@ -1001,38 +1012,52 @@ func test_le_second_effet_qui_cure_leve_tous_les_etats() -> void:
 ## séparée du d20 comme ça aucune confusion ». C'est sa colonne 16 (« Target », quand son « Type » vaut
 ## « Effect », « Dispel » ou « Death ») : un souffle empoisonné empoisonne, un regard endort.
 ##
-## ⚠️⚠️ LA CONTRE-ÉPREUVE EST DANS LE MÊME ESSAI, et elle compte : vingt-deux pouvoirs DÉJÀ IMPORTÉS
-## portent encore leur état dans le champ du d20 (`FicheCapacite.statut_inflige`) — douze paralysie, six
-## sommeil, trois poison, un sceaux. Leur état ne doit pas disparaître parce que le champ a déménagé :
-## `_statut_pose_par` lit donc SON groupe d'abord, puis l'ancien champ, et l'essai vérifie LES DEUX.
+## ⚠️⚠️ LA CONTRE-ÉPREUVE EST DANS LE MÊME ESSAI, et elle compte : les vingt-deux pouvoirs qui portaient leur
+## état dans le champ du d20 (`FicheCapacite.statut_inflige` — douze paralysie, six sommeil, trois poison, un
+## sceaux) y ont été portés le 5 janv. 2027, puis ce champ a été RETIRÉ. Leur état ne doit donc pas disparaître :
+## `_statut_pose_par` lit SON groupe d'abord, puis les EFFETS qui le portent, et l'essai éprouve les deux chemins.
+##
+## ⚠️ AUCUN IDENTIFIANT D'ÉTAT N'EST ÉCRIT ICI : la table dit ce que vaut un membre de l'énuméré, et l'essai s'en
+## sert. Un état cherché pour l'autre chemin vient du CATALOGUE — jamais d'un mot recopié.
 func test_l_etat_principal_du_d100_vit_dans_ses_parametres() -> void:
-	_debut("L'état principal d'un pouvoir d100 : son propre groupe d'abord, l'ancien champ du d20 en secours")
+	_debut("L'état principal d'un pouvoir d100 : son propre groupe d'abord, les effets du d20 en secours")
 	var cap := _un_pouvoir_du_classeur(GameConstants.Effect.CURSE, "0")
 	cap.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.PARALYSIE
 	_egal(
-		ActionsDeCombat._statut_pose_par(cap), "paralysis",
+		ActionsDeCombat._statut_pose_par(cap),
+		Statuts.id_de_l_effet_du_classeur(GameConstants.EffetDuClasseur.PARALYSIE),
 		"Un pouvoir d100 pose l'état de SON groupe (`statut_principal`)"
 	)
 
+	# ⚠️ L'AUTRE CHEMIN, ET SON ÉTAT : l'essai éprouve le MÉCANISME (« sans groupe, l'effet répond »), pas le nom
+	# d'un état que l'auteur peut renommer demain.
+	var sommeil := Statuts.id_de_l_effet_du_classeur(GameConstants.EffetDuClasseur.SOMMEIL)
+	var autre := ""
+	for candidat in Statuts.get_ids():
+		if candidat != sommeil:
+			autre = candidat
+			break
+	_verifier(not autre.is_empty(), "Le catalogue porte au moins un état qui n'est pas le sommeil")
+
 	cap.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.AUCUN
-	cap.statut_inflige = "sleep"
+	cap.effets_hit.append(_un_effet_d_etat(autre))
 	_egal(
-		ActionsDeCombat._statut_pose_par(cap), "sleep",
-		"…et tant qu'il n'y est pas reposé, l'ancien champ du d20 est encore lu"
+		ActionsDeCombat._statut_pose_par(cap), autre,
+		"…et sans groupe, c'est l'EFFET qui le porte qui répond"
 	)
 
 	var net := _un_pouvoir_du_classeur(GameConstants.Effect.CURSE, "0")
 	net.parametres_d100.statut_principal = GameConstants.EffetDuClasseur.SOMMEIL
-	net.statut_inflige = "poison"
+	net.effets_hit.append(_un_effet_d_etat(autre))
 	_egal(
-		ActionsDeCombat._statut_pose_par(net), "sleep",
+		ActionsDeCombat._statut_pose_par(net), sommeil,
 		"Quand les deux parlent, c'est le GROUPE DU d100 qui gagne"
 	)
 
 	var nu := _un_pouvoir_du_classeur(GameConstants.Effect.DAMAGE, "10")
 	_egal(ActionsDeCombat._statut_pose_par(nu), "", "Un pouvoir sans aucun des deux ne pose rien")
 
-	_fin("L'état principal d'un pouvoir d100 : son propre groupe d'abord, l'ancien champ du d20 en secours")
+	_fin("L'état principal d'un pouvoir d100 : son propre groupe d'abord, les effets du d20 en secours")
 
 
 ## ⭐⭐⭐ LES NOMS DES SIX COLONNES DE STATISTIQUES SE CHOISISSENT DANS UNE LISTE — la réponse à l'auteur

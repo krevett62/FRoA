@@ -29,7 +29,6 @@ Until the spell ends, ice rimes your body, and you gain the following benefits.
 
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 5

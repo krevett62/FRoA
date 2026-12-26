@@ -31,7 +31,6 @@ cost = 6
 systeme = 1
 cout_mana = 0
 poids_ia = 2
-statut_inflige = "paralysis"
 parametres_d100 = SubResource("Resource_x4072")
 range_squares = 8
 forme_de_zone = 2

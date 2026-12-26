@@ -24,8 +24,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_r5joa")]([SubResource("Resource_h34ys")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_34ybd"]
@@ -44,8 +42,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_r5joa")]([SubResource("Resource_34ybd")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_dy1bs"]
@@ -56,8 +52,6 @@ description = "Le fichier d'origine dit : Can steal(35%)
 categorie = "Compétence"
 cost = 0
 unused_placeholder = true
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_hsqcg")

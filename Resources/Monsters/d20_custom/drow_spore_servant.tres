@@ -21,7 +21,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_uawj0")]([SubResource("Resource_u360w")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_oaik2"]
@@ -31,7 +30,6 @@ description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
 
 [resource]
 script = ExtResource("5_4dmdy")
@@ -46,7 +44,7 @@ chance = 1
 classe_armure = 15
 reflexe = 2
 volonte = -2
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
 hd = "3d8"
 pv_actuels = 13
 pv_max = 13

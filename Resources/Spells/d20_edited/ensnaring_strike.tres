@@ -25,7 +25,6 @@ While restrained by this spell, the target takes 1d6 piercing damage at the star
 
 At Higher Levels: If you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
 effets = Array[ExtResource("1_sm4q4")]([SubResource("Resource_l7beb")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

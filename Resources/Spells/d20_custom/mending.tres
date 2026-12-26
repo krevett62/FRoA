@@ -15,7 +15,6 @@ This spell can physically repair a magic item or construct, but the spell can't 
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

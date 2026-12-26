@@ -25,7 +25,6 @@ taille_de_zone = 6
 niveau_slot = 5
 cible = 1
 effets = Array[ExtResource("1_wstfm")]([SubResource("Resource_jt2pa")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 range_squares = 6

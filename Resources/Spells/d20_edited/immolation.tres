@@ -34,7 +34,6 @@ If damage from this spell reduces a target to 0 hit points, the target is turned
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 5
 effets = Array[ExtResource("1_w6jlh")]([SubResource("Resource_42qgj"), SubResource("Resource_x813i")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 9

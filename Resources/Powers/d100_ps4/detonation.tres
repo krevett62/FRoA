@@ -30,7 +30,6 @@ cost = 6
 systeme = 1
 cout_mana = 0
 poids_ia = 2
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_q70bt")
 range_squares = 8
 forme_de_zone = 5

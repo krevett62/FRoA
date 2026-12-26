@@ -32,7 +32,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_aul8d")]([SubResource("Resource_2akvo"), SubResource("Resource_3p0ip")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

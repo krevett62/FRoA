@@ -14,7 +14,6 @@ You touch a willing creature. The target gains a flying speed of 60 feet for the
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, you can target one additional creature for each slot level above 3rd."
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

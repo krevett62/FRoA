@@ -26,7 +26,6 @@ At the end of every 30 days, the creature can repeat its saving throw against th
 The spell can also be ended by greater restoration, heal or wish."
 niveau_slot = 8
 effets = Array[ExtResource("1_ngxl1")]([SubResource("Resource_51imt")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 15

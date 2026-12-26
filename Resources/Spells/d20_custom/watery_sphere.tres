@@ -22,7 +22,6 @@ When the spell ends, the sphere falls to the ground and extinguishes all normal 
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 9

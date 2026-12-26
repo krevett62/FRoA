@@ -79,7 +79,15 @@ func _sort_de_regeneration(formule: String) -> FicheCapacite:
 	var cap := FicheCapacite.new()
 	cap.nom = "Régénération"
 	cap.type = GameConstants.TypeCapacite.ACTIF
-	cap.statut_inflige = "regeneration"
+	# ⭐⭐⭐⭐⭐ L'ÉTAT QUE LA CAPACITÉ POSE SE RANGE DANS UN EFFET (5 janv. 2027) : le champ
+	# `FicheCapacite.statut_inflige` a été RETIRÉ, et un état de capacité vit désormais dans l'effet qui le
+	# porte — rangé dans `effets_hit`, exactement ce que valait le champ : un état qui ne tombe que si le coup
+	# touche (voir `FicheCapacite.get_effets_pour`). Ici l'effet ne fait QUE poser l'état, le soin par tour
+	# reste à l'effet de la liste `effets` juste en dessous.
+	var pose_l_etat := EffetCapacite.new()
+	pose_l_etat.type = GameConstants.Effect.STATUT
+	pose_l_etat.statuts_infliges = PackedStringArray(["regeneration"])
+	cap.effets_hit.append(pose_l_etat)
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.HEAL
 	effet.cible_stat = GameConstants.EffectTarget.HP

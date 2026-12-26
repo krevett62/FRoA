@@ -244,7 +244,7 @@ func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
 	else:
 		var hatee := _pouvoir("Hâte d'essai", GameConstants.Effect.STATUT)
 		hatee.cible = GameConstants.Target.SELF
-		hatee.effets[0].statut_inflige = aidee.id
+		hatee.effets[0].statuts_infliges = PackedStringArray([aidee.id])
 		_verifier(combat.regles.est_renfort(hatee), "un pouvoir qui pose un état favorable est un renfort")
 		_verifier(not combat.regles.est_hostile(hatee), "…et il n'est pas hostile")
 
@@ -254,7 +254,7 @@ func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
 		if nuisible != null:
 			var poisse := _pouvoir("Maléfice d'essai", GameConstants.Effect.STATUT)
 			poisse.cible = GameConstants.Target.SELF
-			poisse.effets[0].statut_inflige = nuisible.id
+			poisse.effets[0].statuts_infliges = PackedStringArray([nuisible.id])
 			_verifier(not combat.regles.est_renfort(poisse), "…un état qui nuit, non")
 	var protegee := _monstre(0, [garde, _pouvoir("Coup de tête", GameConstants.Effect.DAMAGE)])
 	protegee.capacites_innées[1].basic_attack = true

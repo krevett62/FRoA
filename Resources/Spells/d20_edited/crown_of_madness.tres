@@ -27,7 +27,6 @@ The charmed target must use its action before moving on each of its turns to mak
 
 On your subsequent turns, you must use your action to maintain control over the target, or the spell ends. Also, the target can make a Wisdom saving throw at the end of each of its turns. On a success, the spell ends."
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 2

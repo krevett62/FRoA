@@ -14,7 +14,6 @@ You touch a nonmagical weapon. Until the spell ends, that weapon becomes a magic
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the bonus increases to +2. When you use a spell slot of 6th level or higher, the bonus increases to +3."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

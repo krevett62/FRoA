@@ -36,7 +36,6 @@ A restrained creature can use an action to make a Strength or Dexterity check ag
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 7
 effets = Array[ExtResource("1_3f78f")]([SubResource("Resource_qnqrx"), SubResource("Resource_hchcy")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 30

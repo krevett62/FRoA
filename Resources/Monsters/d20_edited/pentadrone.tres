@@ -22,7 +22,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_pf1ob")]([SubResource("Resource_lnvro")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_qs37n"]
@@ -35,6 +34,7 @@ stat_dd = 2
 dd_fixe = 11
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("paralysis")
 
 [sub_resource type="Resource" id="Resource_2pt7u"]
 script = ExtResource("1_dotv7")
@@ -46,8 +46,6 @@ cost = 7
 recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_pf1ob")]([SubResource("Resource_qs37n")])
-statut_inflige = "paralysis"
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_qm7eu"]
@@ -59,7 +57,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gtu6w"]
 script = ExtResource("1_dotv7")
@@ -70,7 +67,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jm8dd"]
 script = ExtResource("1_dotv7")
@@ -81,7 +77,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_i42t1"]
 script = ExtResource("1_dotv7")
@@ -92,7 +87,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_f584k")

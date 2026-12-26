@@ -252,10 +252,17 @@ func est_renfort(cap: FicheCapacite) -> bool:
 ## ⚠️ UN ÉTAT QUE LE CATALOGUE NE CONNAÎT PAS NE COMPTE PAS : une règle d'essai sans fichier rend null, et
 ## « inconnu » n'est pas « favorable ».
 func pose_un_etat_favorable(effet: EffetCapacite) -> bool:
-	if effet == null or effet.statut_inflige.is_empty():
+	if effet == null:
 		return false
-	var statut := Statuts.get_statut(effet.statut_inflige)
-	return statut != null and statut.positif
+	# ⚠️⚠️ LA LISTE, JAMAIS L'ANCIEN SINGULIER (5 janv. 2027) : `statut_inflige` d'un effet a été migré
+	# dans `statuts_infliges`, et cette lecture seule le rendait toujours faux — donc un pouvoir qui pose
+	# un état favorable n'était plus un renfort pour l'IA. On passe par la porte de la fiche, qui réunit
+	# les deux, et qui voit donc aussi un effet qui en pose PLUSIEURS.
+	for identifiant in effet.les_etats_infliges():
+		var statut := Statuts.get_statut(identifiant)
+		if statut != null and statut.positif:
+			return true
+	return false
 
 
 ## ⭐⭐⭐ LES TYPES D'UN EFFET, TOUS ENSEMBLE (18 déc. 2026 — la pièce qui fait marcher les bonus de sauvegarde
@@ -296,8 +303,10 @@ static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null)
 		var index := int(effet.type_degats)
 		if index >= 0 and index < noms.size():
 			_ajouter_un_type(mots, str(noms[index]))
-	# L'ÉTAT QU'IL POSE, ET SA FAMILLE (les deux sont déjà des mots du catalogue).
-	_ajouter_un_type(mots, effet.statut_inflige)
+	# L'ÉTAT QU'IL POSE, ET SA FAMILLE (les deux sont déjà des mots du catalogue). ⚠️ UN PAR ÉTAT (5 janv. 2027) :
+	# un effet en porte autant qu'il veut, et les mots d'immunité d'une cible couvrent donc chacun d'eux.
+	for etat_de_l_effet in effet.les_etats_infliges():
+		_ajouter_un_type(mots, etat_de_l_effet)
 	_ajouter_un_type(mots, effet.type_statuts)
 	# « SPELL » : la catégorie de la capacité d'origine. Le mot est celui de l'auteur, et il s'écrit tel quel
 	# dans une liste de types. (Rien ne déduit « objet » : les bonus d'un objet vivent dans ses effets, et c'est
@@ -370,11 +379,12 @@ func est_bienveillant(cap: FicheCapacite) -> bool:
 				continue
 			if effet.type == GameConstants.Effect.EXECUTION:
 				return false
-			if effet.statut_inflige.is_empty():
-				continue
-			var statut := Statuts.get_statut(effet.statut_inflige)
-			if statut != null and not statut.positif:
-				return false
+			# ⚠️ UN EFFET PEUT EN PORTER PLUSIEURS (5 janv. 2027) : le moindre état nuisible suffit à dire que le
+			# pouvoir n'est pas un renfort. C'est la porte de l'effet qui les rend, jamais le champ d'une fiche.
+			for etat_de_l_effet in effet.les_etats_infliges():
+				var statut := Statuts.get_statut(etat_de_l_effet)
+				if statut != null and not statut.positif:
+					return false
 	return true
 
 
@@ -409,7 +419,9 @@ func est_hostile(cap: FicheCapacite) -> bool:
 func _fait_quelque_chose(cap: FicheCapacite) -> bool:
 	if cap == null:
 		return false
-	return not cap.effets.is_empty() or not cap.statut_inflige.is_empty()
+	# ⚠️ « ELLE POSE UN ÉTAT » PASSE PAR LA PORTE (5 janv. 2027) : le champ de la fiche n'existe plus, et un état
+	# peut aussi bien vivre dans le groupe d100 d'un pouvoir du classeur que dans l'effet qui le porte.
+	return not cap.effets.is_empty() or not cap.get_etat_pose().is_empty()
 
 
 ## La capacité porte-t-elle un effet de ce type ? C'est la lecture du d20, et le socle dont le d100

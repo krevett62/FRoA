@@ -20,7 +20,6 @@ The creature is limited in the actions it can perform by the nature of its new f
 The target's gear melds into the new form. The creature can't activate, use, wield, or otherwise benefit from any of its equipment."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 6

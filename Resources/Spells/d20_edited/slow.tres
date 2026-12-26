@@ -29,7 +29,6 @@ If the creature attempts to cast a spell with a casting time of 1 action, roll a
 
 A creature affected by this spell makes another Wisdom saving throw at the end of its turn. On a successful save, the effect ends for it."
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 5

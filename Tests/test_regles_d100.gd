@@ -924,12 +924,13 @@ func test_l_ia_peut_lancer_un_pouvoir_qui_ne_frappe_pas() -> void:
 
 	var regles := ReglesD100.new()
 
-	# UN SOMMEIL, monté comme « Possession » du classeur : « Effect » → Sleep, aucune valeur.
+	# UN SOMMEIL, monté comme « Possession » du classeur : « Effect » → Sleep, aucune valeur. ⭐⭐⭐⭐⭐ L'ÉTAT
+	# D'UN POUVOIR DU CLASSEUR VIT DANS SON GROUPE (5 janv. 2027) : le champ `FicheCapacite.statut_inflige` a
+	# été RETIRÉ, et c'est `ParametresD100.statut_principal` — quelques lignes plus bas — qui le porte.
 	var sommeil := FicheCapacite.new()
 	sommeil.nom = "Possession"
 	sommeil.cible = GameConstants.Target.ENEMY
 	sommeil.cost = GameConstants.AbilityCost.ATWILL
-	sommeil.statut_inflige = "sleep"
 	var params_sommeil := ParametresD100.normaux()
 	params_sommeil.porte_une_valeur = false
 	params_sommeil.statut_principal = GameConstants.EffetDuClasseur.SOMMEIL

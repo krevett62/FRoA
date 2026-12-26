@@ -39,8 +39,8 @@ func _validate_property(propriete: Dictionary) -> void:
 ## combat : un effet créé pour une capacité marche ici sans rien coder de plus.
 @export var effets: Array[EffetCapacite] = []
 ## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent,
-## une chute fait saigner. Même vocabulaire que FicheItem.statut_inflige et
-## FicheCapacite.statut_inflige.
+## une chute fait saigner. Même vocabulaire que FicheItem.statut_inflige et que les états
+## qu'un effet de capacité pose.
 ##
 ## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ (25 déc. 2026) : l'état que cet événement pose se CHOISIT dans la liste du
 ## catalogue, que cette fiche demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir

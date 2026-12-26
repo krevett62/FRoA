@@ -14,6 +14,5 @@ You conjure up a wall of swirling sand on the ground at a point you can see with
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
 range_squares = 9

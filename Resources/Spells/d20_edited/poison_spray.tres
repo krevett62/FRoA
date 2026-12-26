@@ -26,7 +26,6 @@ This spell's damage increases by 1d12 when you reach 5th level (2d12), 11th leve
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_i3ol1")]([SubResource("Resource_ggeh7")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 2

@@ -19,5 +19,4 @@ description = "Pouvoir d'usage de « Potion of Heroism » (importé du compendiu
 cost = 4
 cible = 1
 effets = Array[ExtResource("1_847rm")]([SubResource("Resource_ms6kg")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true

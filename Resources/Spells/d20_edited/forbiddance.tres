@@ -24,7 +24,6 @@ When you cast this spell, you can designate a password. A creature that speaks t
 The spell's area can't overlap with the area of another forbiddance spell. If you cast forbiddance every day for 30 days in the same location, the spell lasts until it is dispelled, and the material components are consumed on the last casting."
 niveau_slot = 6
 effets = Array[ExtResource("1_dc4ud")]([SubResource("Resource_np7yq")])
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

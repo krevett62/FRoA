@@ -16,6 +16,5 @@ The celestial is friendly to you and your companions for the duration. Roll init
 When you cast this spell using a 9th-level spell slot, you summon a celestial of challenge rating 5 or lower."
 unused_placeholder = true
 niveau_slot = 7
-statuts_immunises = PackedStringArray()
 
 range_squares = 9

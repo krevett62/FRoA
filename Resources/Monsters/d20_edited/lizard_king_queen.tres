@@ -22,7 +22,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_q5q7g")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_e3q8e"]
@@ -40,7 +39,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_e3q8e")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_csb16"]
@@ -58,7 +56,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_csb16")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_i2vnf"]
@@ -76,7 +73,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_tc3gp")]([SubResource("Resource_i2vnf")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_6f80c"]
@@ -88,7 +84,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_6bghj"]
 script = ExtResource("1_34ssv")
@@ -99,7 +94,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_kxqa8"]
 script = ExtResource("1_34ssv")
@@ -110,7 +104,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_fdqtn"]
 script = ExtResource("1_34ssv")
@@ -119,7 +112,6 @@ description = "Insensible à ces états : Peur."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("fear")
 
 [resource]
 script = ExtResource("5_1nf75")
@@ -136,7 +128,7 @@ chance = 15
 classe_armure = 15
 vigueur = 2
 reflexe = 1
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("fear")
 level = 4
 hd = "12d8+24"
 pv_actuels = 78

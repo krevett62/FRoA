@@ -45,15 +45,13 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_4tcff")]([SubResource("Resource_vhelq")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_e16ab"]
 script = ExtResource("2_4tcff")
 type = 1
 formule = "8"
-statut_inflige = "regeneration"
+statuts_infliges = PackedStringArray("regeneration")
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
@@ -67,8 +65,6 @@ categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_4tcff")]([SubResource("Resource_e16ab")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("9_agix1")

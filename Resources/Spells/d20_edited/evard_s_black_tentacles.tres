@@ -26,7 +26,6 @@ When a creature enters the affected area for the first time on a turn or starts 
 A creature restrained by the tentacles can use its action to make a Strength or Dexterity check (its choice) against your spell save DC. On a success, it frees itself."
 niveau_slot = 4
 effets = Array[ExtResource("1_38pg3")]([SubResource("Resource_bii5s")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 9

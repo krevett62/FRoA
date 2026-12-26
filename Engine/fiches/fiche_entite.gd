@@ -428,9 +428,9 @@ func get_animations_tactiques() -> SpriteFrames:
 ## immunise un monstre monté à la main — sans avoir à lui inventer une capacité pour ça.
 ##
 ## ⚠️ Ce n'est qu'UNE des trois sources : `get_immunites()` y ajoute celles de la RACE (lue en
-## direct sur sa définition) et celles des capacités PASSIVES (le don « Sang elfique », la capacité
-## « Immunités » que l'import de D&D 5e pose sur un monstre). Toutes aboutissent au même endroit, et
-## c'est `appliquer_statut()` — le passage unique des états — qui les fait respecter.
+## direct sur sa définition) et celles des EFFETS des capacités PASSIVES (le don « Sang elfique », un
+## pouvoir qui protège celui qu'il touche). Toutes aboutissent au même endroit, et c'est
+## `appliquer_statut()` — le passage unique des états — qui les fait respecter.
 @export var statuts_immunises: PackedStringArray = []
 ## ⭐⭐⭐ LES ÉTATS QU'ELLE PORTE EN ENTRANT EN COMBAT : les identifiants du catalogue `Statuts`
 ## (« plot », « hidden »…). C'est le pendant du `statuts_immunises` ci-dessus, et c'est ce qui remplace le
@@ -536,6 +536,19 @@ func get_animations_tactiques() -> SpriteFrames:
 ## d20 de la 5e ne connaît pas de pénalité à deux armes, donc RIEN ne change pour les fiches existantes. La 3e
 ## frappait à −4 (sa variante à −2) : c'est une classe ou une édition qui l'écrira, jamais le moteur.
 @export var penalite_main_secondaire: int = 0
+## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CETTE CRÉATURE (5 janv. 2027) : ce que la CLASSE dit pour
+## un personnage, la fiche peut le dire elle-même — et pour un MONSTRE c'est nécessaire : il porte la même
+## classe que les autres, alors que le compendium donne à chacun la sienne (« the spellcasting ability is
+## Charisma »). `NONE` (le défaut) = la classe parle : rien ne change pour les personnages ni pour les
+## fiches déjà écrites.
+## ⚠️ C'est le GÉNÉRAL, et le spécifique l'emporte : un EFFET (`stat_dd`) puis une CAPACITÉ
+## (`FicheCapacite.caracteristique_incantation`) qui déclarent la leur la gardent (voir `EffetCapacite.get_dd`).
+@export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
+## ⭐⭐⭐⭐⭐ LA CROISSANCE DU DD DES SORTS DE CETTE CRÉATURE (5 janv. 2027, voir GameConstants.ScalingDD) : même
+## raison que la caractéristique ci-dessus — un monstre n'a pas de classe à lui, et sans ce réglage ses sorts
+## gardaient un DD de 10 + le niveau du sort, du niveau 1 à 20. `AUCUNE` (le défaut) = la classe parle.
+## ⚠️ Là encore le spécifique l'emporte : l'effet qui déclare la sienne la garde.
+@export var scaling_dd: GameConstants.ScalingDD = GameConstants.ScalingDD.AUCUNE
 
 @export_group("Système")
 ## À quel SYSTÈME DE RÈGLES cette fiche appartient : les PV, les dégâts et les caractéristiques
@@ -572,7 +585,7 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var portee: int = 1 # 1 = Mêlée, >1 = Distance/Ligne arrière
 ## État infligé par l'attaque NATURELLE de la fiche (voir degats/type_effet), quand elle n'a
 ## pas d'arme : le venin d'un rat malade, une morsure qui saigne. Avec une arme, c'est
-## FicheItem.statut_inflige qui parle. Même vocabulaire que FicheCapacite.statut_inflige.
+## FicheItem.statut_inflige qui parle. Même vocabulaire que `EffetCapacite.statuts_infliges`.
 @export var statut_inflige: String = ""
 ## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : le venin d'un rat n'est
 ## pas celui d'un serpent, même catalogue d'état. 0 = aucun niveau, comme partout.
@@ -2157,21 +2170,27 @@ func get_base_d_attaque() -> int:
 	return bonus_attaque + get_terme_edition("attaque")
 
 
-## ⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CE PERSONNAGE — celle de sa CLASSE, et rien d'autre : le
-## GÉNÉRAL. C'est le dernier recours de tout calcul magique, le jet d'attaque d'un sort comme son DD,
-## et c'est ce qui fait qu'un magicien lance à l'Intelligence sans que ses sorts aient à le répéter.
+## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION DE CETTE CRÉATURE — celle de sa FICHE d'abord (le spécifique :
+## un monstre la porte LÀ, sans quoi deux lanceurs de sorts ne pourraient pas différer), celle de sa CLASSE
+## ensuite (le général, le cas normal : un magicien lance à l'Intelligence sans que ses sorts aient à le
+## répéter). C'est le dernier recours de tout calcul magique, le jet d'attaque d'un sort comme son DD.
 ##
-## ⚠️ Le SPÉCIFIQUE l'emporte : une capacité ou un effet qui déclare la sienne la garde (voir
-## FicheCapacite.caracteristique_incantation et EffetCapacite.stat_dd).
-## `NONE` quand la classe n'en déclare pas — le calcul n'ajoute alors aucun modificateur.
+## ⚠️ LA FICHE NE PARLE QUE SI ELLE NOMME (`NONE`, le défaut, laisse la classe décider) : un personnage se
+## conduit donc exactement comme avant, et le SPÉCIFIQUE d'une capacité ou d'un effet l'emporte sur les deux
+## (voir FicheCapacite.caracteristique_incantation et EffetCapacite.stat_dd).
 func get_caracteristique_incantation() -> GameConstants.Abilities:
+	if caracteristique_incantation != GameConstants.Abilities.NONE:
+		return caracteristique_incantation
 	var def_classe := get_definition_classe()
 	return def_classe.caracteristique_incantation if def_classe != null else GameConstants.Abilities.NONE
 
 
-## La CROISSANCE DU DD de la CLASSE de ce personnage (voir DefinitionClasse.scaling_dd) : le général,
-## que l'effet qui déclare la sienne remplace. `AUCUNE` quand il n'y a pas de classe.
+## La CROISSANCE DU DD de cette créature (voir DefinitionClasse.scaling_dd) : celle de sa FICHE d'abord —
+## un monstre n'a pas de classe à lui —, celle de sa CLASSE ensuite, et `AUCUNE` quand ni l'une ni l'autre
+## n'en déclare. ⚠️ L'effet qui déclare la sienne l'emporte sur les deux (voir EffetCapacite.scaling_dd).
 func get_scaling_dd() -> GameConstants.ScalingDD:
+	if scaling_dd != GameConstants.ScalingDD.AUCUNE:
+		return scaling_dd
 	var def_classe := get_definition_classe()
 	return def_classe.scaling_dd if def_classe != null else GameConstants.ScalingDD.AUCUNE
 
@@ -6163,8 +6182,10 @@ func ajouter_riposte(
 	rendu.cible_stat = effet.cible_stat
 	rendu.type_degats = effet.type_degats
 	rendu.formule = effet.formule_effective(niveau_lanceur, slots_en_plus, niveau_effet)
-	# ⚠️ L'état que la riposte inflige part avec elle : c'est ce qui permettra d'embraser qui frappe.
-	rendu.statut_inflige = effet.statut_inflige
+	# ⚠️ LES ÉTATS QUE LA RIPOSTE INFLIGE PARTENT AVEC ELLE (5 janv. 2027) : c'est ce qui permettra d'embraser
+	# qui frappe. ⚠️ On passe par la porte de l'effet — l'ancien champ singulier n'existe plus, et un effet en
+	# porte autant qu'il veut.
+	rendu.statuts_infliges = effet.les_etats_infliges()
 	# ⚠️ INSTANT NE DURE RIEN (décision de l'auteur, 17 déc. 2026 : « INSTANT prend effet immédiatement quels que
 	# soient ses réglages — du coup une riposte ou un effet de boost en instant ne feraient rien, et c'est
 	# logique ») : une riposte instantanée ne s'inscrit donc nulle part. PERMANENT, lui, tient toute la rencontre.
@@ -6388,21 +6409,37 @@ func _ronge_a_chaque_tic(eff: EffetCapacite) -> bool:
 ## sources.
 ##
 ## TROIS SOURCES, un seul endroit :
-##   • le champ `statuts_immunises` de la fiche — un monstre monté à la main, un héros ;
+##   • le champ `statuts_immunises` de la fiche — un monstre monté à la main, un héros, ET, DEPUIS LE 5 JANV. 2027,
+##     les créatures du bestiaire : leurs « Immunités » sont redevenues un champ à elles plutôt qu'une capacité ;
 ##   • celui de sa RACE, lu EN DIRECT sur sa définition : une retouche du .tres vaut donc aussi
 ##     pour un personnage déjà créé, alors qu'une copie faite à la création ne bougerait plus ;
-##   • les capacités PASSIVES qu'elle connaît (dons, talents de classe et de race, objets portés).
+##   • les capacités PASSIVES qu'elle connaît (dons, talents de classe et de race, objets portés) — leurs EFFETS.
 ##
 ## ⚠️ Seules les capacités PASSIVES comptent : une immunité est permanente, elle ne se lance pas
 ## et ne s'achète pas avec des TP. Un don ACTIF n'en donne donc jamais.
+##
+## ⭐⭐⭐⭐⭐ ET LA CAPACITÉ N'A PLUS DE CHAMP À ELLE (5 janv. 2027) : ce qu'elle protège est ce que ses EFFETS
+## protègent, comme ce qu'elle pose et ce qu'elle lève — le bloc du dessous lisait déjà `type_statuts`, il lit
+## maintenant aussi `statuts_immunises`. Une seule forme par règle, et aucun appelant à mettre à jour.
 func get_immunites() -> Array[String]:
 	var liste: Array[String] = []
 	_ajouter_immunites(liste, statuts_immunises)
 	var def_race := get_definition_race()
 	if def_race != null:
 		_ajouter_immunites(liste, def_race.statuts_immunises)
+	# ⭐⭐⭐⭐⭐ LES IMMUNITÉS SE LISENT SUR LES EFFETS DE LA CAPACITÉ (5 janv. 2027) : la fiche n'a plus de
+	# liste à elle, et `_les_effets_qui_me_protegent` NE SUFFIT PAS ICI — il ne retient que les effets dont
+	# le TYPE est une immunité, alors que ce qu'une capacité protège n'a pas à être lui-même une « immunité »
+	# (un don qui rend insensible au sommeil reste un don, et un objet porté aussi). On lit donc la liste des
+	# effets des capacités PASSIVES, dans leurs trois paquets, quel que soit leur type.
 	for cap in get_capacites_passives():
-		_ajouter_immunites(liste, cap.statuts_immunises)
+		if cap == null:
+			continue
+		for paquet in [cap.effets, cap.effets_hit, cap.effets_miss]:
+			for element in paquet:
+				var effet_passif: EffetCapacite = element
+				if effet_passif != null:
+					_ajouter_immunites(liste, effet_passif.statuts_immunises)
 	# ⭐⭐⭐ ET LES IMMUNITÉS ÉCRITES COMME EFFETS (21 déc. 2026) : un don qui porte IMMUNITE_STATUTS, une
 	# protection lancée qui tient sur la cible, un état du catalogue qui protège — les trois rejoignent la MÊME
 	# liste que le champ `statuts_immunises`. C'est ce qui fait de `est_immunise_contre` — et donc de
@@ -6413,6 +6450,12 @@ func get_immunites() -> Array[String]:
 			var paquet := PackedStringArray()
 			paquet.append(effet.type_statuts)
 			_ajouter_immunites(liste, paquet)
+		# ⭐⭐⭐⭐⭐ ET LA LISTE DE L'EFFET (5 janv. 2027) : c'est la forme que portait la FICHE d'une capacité (le
+		# « Immunités » d'un monstre, un pouvoir qui protège celui qu'il touche), et elle est lue ICI parce que
+		# cette fonction est le seul juge — voir `est_immunise_contre`, que `appliquer_statut` consulte.
+		# ⚠️ ELLE EST LUE QUEL QUE SOIT LE TYPE de l'effet : ce qu'un pouvoir protège n'a pas à être lui-même une
+		# « immunité » — un don qui rend insensible au sommeil reste un don, et une protection lancée aussi.
+		_ajouter_immunites(liste, effet.statuts_immunises)
 	return liste
 
 
@@ -7309,13 +7352,16 @@ func traiter_debut_tour() -> Array[String]:
 		for liste in [passive.effets, passive.effets_hit, passive.effets_miss]:
 			for element in liste:
 				var effet: EffetCapacite = element
-				if effet == null or effet.statut_inflige.strip_edges().is_empty():
+				if effet == null:
 					continue
-				if a_le_statut(effet.statut_inflige):
-					continue
-				logs.append_array(appliquer_statut(
-					effet.statut_inflige, -1, passive.nom, effet, true, effet.niveau_effet, false
-				))
+				# ⭐⭐⭐⭐ UN EFFET PEUT PORTER PLUSIEURS ÉTATS (5 janv. 2027) : l'ancien champ singulier de la
+				# fiche n'existe plus, et c'est la porte de l'effet qui les rend — un par état, sans doublon.
+				for etat_de_la_passive in effet.les_etats_infliges():
+					if a_le_statut(etat_de_la_passive):
+						continue
+					logs.append_array(appliquer_statut(
+						etat_de_la_passive, -1, passive.nom, effet, true, effet.niveau_effet, false
+					))
 
 	# ⭐⭐⭐ LES RIPOSTES INSCRITES PAR UN EFFET SE DÉCOMPTENT COMME LES ÉTATS (17 déc. 2026) : une protection
 	# « durée X rounds » doit tomber au bout de X tours, sans quoi elle tiendrait toute la partie. PERMANENT ne
@@ -7645,6 +7691,16 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 				return "%s subit %s (%s)" % [nom, nom_source, signe]
 			return "%s bénéficie de %s (%s)" % [nom, nom_source, signe]
 
+		GameConstants.Effect.CURE_STATUT:
+			# ⭐⭐⭐⭐⭐ LA LEVÉE QUI NE PREND QUE CE QU'ELLE NOMME (5 janv. 2027, voir GameConstants.Effect) : c'est
+			# la forme que la FICHE d'une capacité portait depuis toujours.
+			# ⚠️⚠️ ELLE NE LÈVE RIEN ICI, ET C'EST VOULU : au camp, c'est `LancementsDeCamp.lancer` qui retire les
+			# états et qui le DIT, état par état (« X n'a plus « poison » ») — c'est son journal, et une levée faite
+			# ici lui laisserait les mains vides : elle ne trouverait plus rien à annoncer, et le joueur ne lirait
+			# plus qu'« est délivré (4 états levés) » là où il lisait quatre lignes. La levée EN COMBAT, elle, est
+			# faite par ApplicationEffets et par la porte de la capacité.
+			return ""
+
 		GameConstants.Effect.DISPEL:
 			# ⭐⭐⭐ LA MÊME RÈGLE QU'AILLEURS (voir dissiper_les_etats) : c'est l'EFFET qui dit ce que sa
 			# levée sait prendre. Liste vide = universelle ; sinon ses catégories. ⚠️ La liste des
@@ -7657,7 +7713,8 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 			var nb_levees := dissiper_les_etats(effet.categories_dispel, effet.methode_dispel,
 					niveau_lanceur, niveau_slot, bonus_du_jet, effet.statuts_leves, refus)
 			# ⭐ RIEN À DIRE QUAND RIEN N'EST LEVÉ : un remède qui nomme l'état qu'il guérit
-			# (`FicheCapacite.statut_soigne`) n'a aucune malédiction à retirer, et « délivré
+			# (voir `EffetCapacite.statuts_leves`, la forme qui a remplacé le champ d'une fiche) n'a aucune
+			# malédiction à retirer, et « délivré
 			# (0 malédiction levée) » serait une phrase absurde dans le journal. C'est l'ÉTAT qui
 			# parlera, juste après (voir LancementsDeCamp.lancer).
 			# ⭐ ON COMPTE DES ÉTATS, PAS SEULEMENT DES MALÉDICTIONS (demande de l'auteur) : une levée
@@ -8417,14 +8474,21 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 ## MONTÉE DE NIVEAU : CAPACITÉS APPRISES ET CHOIX OUVERTS
 ## ==============================================================================
 
-## Le modificateur de la caractéristique de lancement de la classe : c'est lui qui s'ajoute, à
-## chaque niveau, aux réserves que la classe possède vraiment. 0 sans caractéristique de lancement
-## (NONE) — et 0 vaut aussi pour une caractéristique que le moteur ne sait pas nommer.
+## Le modificateur de la caractéristique de lancement de cette créature : celui de sa FICHE si elle en
+## nomme une (un monstre, dont la classe ne dit rien), sinon celui de sa classe. C'est lui qui s'ajoute, à
+## chaque niveau, aux réserves que la classe possède vraiment. 0 sans caractéristique de lancement (NONE) —
+## et 0 vaut aussi pour une caractéristique que le moteur ne sait pas nommer.
+##
+## ⚠️ `definition` reste utile quand la classe n'est pas encore posée sur la fiche (la création d'un
+## personnage) : la FICHE parle d'abord, puis la définition reçue, puis celle de la fiche.
 func get_bonus_incantation(definition: DefinitionClasse = null) -> int:
-	var def_classe: DefinitionClasse = definition if definition != null else get_definition_classe()
-	if def_classe == null:
-		return 0
-	return get_modificateur(nom_stat_pour_ability(def_classe.caracteristique_incantation))
+	var stat := caracteristique_incantation
+	if stat == GameConstants.Abilities.NONE:
+		var def_classe: DefinitionClasse = definition if definition != null else get_definition_classe()
+		if def_classe == null:
+			return 0
+		stat = def_classe.caracteristique_incantation
+	return get_modificateur(nom_stat_pour_ability(stat))
 
 
 ## Fait ENTRER une capacité dans le personnage depuis son identifiant (« black_wave ») : le

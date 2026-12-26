@@ -14,7 +14,6 @@ You conjure a vine that sprouts from the ground in an unoccupied space of your c
 Until the spell ends, you can direct the vine to lash out at the same creature or another one as a bonus action on each of your turns."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 3

@@ -7,8 +7,9 @@
 
 [sub_resource type="Resource" id="Resource_fhkyo"]
 script = ExtResource("1_cjlrw")
-type = 4
+type = 18
 categories_dispel = null
+statuts_leves = PackedStringArray("poison")
 
 [sub_resource type="Resource" id="Resource_d6j4o"]
 script = ExtResource("2_6ryir")
@@ -39,7 +40,6 @@ systeme = 1
 cout_mana = 2
 cible = 1
 effets = Array[ExtResource("1_cjlrw")]([SubResource("Resource_fhkyo")])
-statut_soigne = "poison"
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_d6j4o")
 effet_visuel = ExtResource("1_6ryir")

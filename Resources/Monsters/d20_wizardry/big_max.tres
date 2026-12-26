@@ -32,8 +32,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_knfsr")]([SubResource("Resource_4ju21"), SubResource("Resource_fk1wg")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

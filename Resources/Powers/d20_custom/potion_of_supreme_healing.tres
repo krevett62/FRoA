@@ -17,5 +17,4 @@ description = "Pouvoir d'usage de « Potion of Supreme Healing » (importé du c
 cost = 4
 cible = 1
 effets = Array[ExtResource("1_jbf3p")]([SubResource("Resource_rvcre")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true

@@ -30,7 +30,6 @@ This spell automatically disintegrates a Large or smaller nonmagical object or a
 At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, the damage increases by 3d6 for each slot level above 6th."
 niveau_slot = 6
 effets = Array[ExtResource("1_ijrgn")]([SubResource("Resource_cn1eg")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 6

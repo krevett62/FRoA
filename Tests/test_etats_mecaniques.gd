@@ -12,11 +12,11 @@ extends Node
 ##     classeur) ; sans ce drapeau, les règles refusent la cible morte.
 ##  4. TOMBER — la chute EFFACE les états (ce que fait le VBA : « Remove status effects if character
 ##     is dead! », ArenaCombat.frm:484-486) et POSE l'état « Mort » (FicheEntite.tomber_si_mort).
-##  5. LE REMÈDE QUI EN LÈVE PLUSIEURS — `FicheCapacite.statuts_soignes` est une LISTE (l'Elixir of
-##     Health de 5e en délivre quatre d'un coup, ou le sentinel), et l'ancienne forme à un seul nom
-##     reste lue.
-##  6. LE SENTINEL DU VIVANT — `all-status_alive` dans la liste lève tout SAUF ce que le catalogue
-##     réserve aux morts (« Mort », « Cendres ») : purifier un corps ne le ranime pas.
+##  5. LE REMÈDE QUI EN LÈVE PLUSIEURS — ce qu'un remède lève est ce que ses EFFETS annoncent
+##     (`EffetCapacite.statuts_leves` : depuis le 5 janv. 2027 la fiche d'une capacité n'a plus de
+##     liste à elle), et l'Elixir of Health de 5e en délivre quatre d'un coup.
+##  6. LE SENTINEL DU VIVANT — `all-status_alive` dans cette liste lève tout SAUF ce que le
+##     catalogue réserve aux morts (« Mort », « Cendres ») : purifier un corps ne le ranime pas.
 ##
 ## Les vérifications sont MESURÉES : les jets qui doivent réussir le font par une
 ## caractéristique énorme (+100), ceux qui doivent rater par une caractéristique absurde (−100).
@@ -130,6 +130,9 @@ func test_tomber_pose_la_mort() -> void:
 ## ==============================================================================
 
 ## Un remède hors combat, GRATUIT (le coût ne doit pas gêner la mesure) et visant un allié.
+## ⭐⭐⭐⭐⭐ CE QU'IL LÈVE EST CE QUE SON EFFET ANNONCE (5 janv. 2027) : la fiche d'une capacité n'a plus de
+## liste d'états à elle, comme elle n'en a plus pour ce qu'elle pose, et c'est `EffetCapacite.statuts_leves`
+## qui porte la sienne — sentinelles (`*`, `all-status_alive`) comprises.
 func _remede(nom_remede: String, etats: Array) -> FicheCapacite:
 	var cap := FicheCapacite.new()
 	cap.nom = nom_remede
@@ -137,7 +140,10 @@ func _remede(nom_remede: String, etats: Array) -> FicheCapacite:
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.cible = GameConstants.Target.ALLY
 	cap.sort_de_camp = true
-	cap.statuts_soignes = PackedStringArray(etats)
+	var leveur := EffetCapacite.new()
+	leveur.type = GameConstants.Effect.CURE_STATUT
+	leveur.statuts_leves = PackedStringArray(etats)
+	cap.effets.append(leveur)
 	return cap
 
 
@@ -166,22 +172,21 @@ func test_un_remede_en_leve_plusieurs() -> void:
 	_verifier(not malade.a_le_statut("sleep"), "Le sommeil aussi")
 	_egal(bu["phrases"].size(), 3, "Trois phrases : une par état réellement levé")
 
-	# ⚠️ LA FORME ANCIENNE EST TOUJOURS LUE : c'est elle que portent les pouvoirs du classeur déjà
-	# importés. Sans cette lecture, il faudrait tout réimporter pour rien.
+	# ⚠️⚠️ LA FORME ANCIENNE A DISPARU AVEC LE CHAMP (5 janv. 2027) : ni le `statut_soigne` singulier ni le
+	# drapeau `soigne_tous_les_statuts` n'existent plus. L'essai garde donc ce qui compte — un remède à UN
+	# SEUL état nommé lève celui-là et rien d'autre —, monté par la porte d'aujourd'hui.
 	var poisonne := _sujet("Rechuté", 10, 10)
 	poisonne.pv_max = 30
 	poisonne.pv_actuels = 30
 	poisonne.appliquer_statut("poison", 5, "Araignée")
-	var ancien := _remede("Antidote", [])
-	ancien.statut_soigne = "poison"
-	_egal(ancien.get_statuts_soignes().size(), 1, "Un remède à l'ancienne nomme un état")
-	var antidote := LancementsDeCamp.lancer(poisonne, ancien, [poisonne])
+	var remede_du_poison := _remede("Antidote", ["poison"])
+	var antidote := LancementsDeCamp.lancer(poisonne, remede_du_poison, [poisonne])
 	_verifier(antidote["succes"], "L'antidote se lance")
 	_verifier(not poisonne.a_le_statut("poison"), "…et lève son état")
 
-	# Les deux formes se CUMULENT sur une même fiche, sans doubler un état nommé des deux côtés.
-	var mixte := _remede("Remède mixte", ["poison"])
-	mixte.statut_soigne = "poison"
+	# ⚠️ UN ÉTAT NOMMÉ DEUX FOIS NE COMPTE QU'UNE FOIS : la règle unit ce que les effets annoncent, sans
+	# jamais doubler un nom — le même dédoublonnage que pour un état POSÉ.
+	var mixte := _remede("Remède mixte", ["poison", "poison"])
 	_egal(mixte.get_statuts_soignes().size(), 1, "Un état nommé deux fois ne compte qu'une fois")
 
 	_fin("Un remède nomme plusieurs états, et l'ancien nom reste lu")
@@ -236,8 +241,9 @@ func test_le_tout_sauf_les_morts() -> void:
 	_verifier(corps.a_le_statut("ashes"), "…et les cendres aussi")
 	_egal(bu["phrases"].size(), 1, "Une seule phrase : un seul état levé")
 
-	# Le PENDANT : « * » (ou le drapeau `soigne_tous_les_statuts`) lève TOUT, mort comprise — c'est
-	# ce que fait la SolDew, et c'est elle qui ressuscite.
+	# Le PENDANT : « * » lève TOUT, mort comprise — c'est ce que fait la SolDew, et c'est elle qui
+	# ressuscite. (Le drapeau `soigne_tous_les_statuts` qui disait la même chose a disparu le 5 janv. 2027 ;
+	# la sentinelle est restée, et c'est elle que la donnée du classeur porte.)
 	var tout := _remede("Tout", [FicheCapacite.TOUS_LES_STATUTS])
 	_egal(
 		tout.get_statuts_a_lever(corps.get_statuts_actifs()), PackedStringArray(["dead", "ashes"]),
@@ -725,7 +731,9 @@ func test_une_capacite_passive_pose_son_etat_en_permanence() -> void:
 	poseur.cible_stat = GameConstants.EffectTarget.HP
 	poseur.formule = "5"
 	poseur.declencher_chaque_tour = true
-	poseur.statut_inflige = "regeneration"
+	# ⭐⭐⭐⭐⭐ L'ÉTAT SE RANGE DANS LA LISTE DE L'EFFET (5 janv. 2027) : le champ singulier
+	# `EffetCapacite.statut_inflige` a été RETIRÉ — c'est `statuts_infliges` que `les_etats_infliges` relit.
+	poseur.statuts_infliges = PackedStringArray(["regeneration"])
 	passif.effets.append(poseur)
 
 	var bete := FicheEntite.new()

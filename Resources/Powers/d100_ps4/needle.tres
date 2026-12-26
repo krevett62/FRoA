@@ -19,7 +19,7 @@ autorise_critique = false
 touche_toujours = true
 bits_options = 4225
 type_effet_secondaire = 2
-
+statut_principal = 2
 [resource]
 script = ExtResource("3_hqxeu")
 id = "needle"
@@ -30,7 +30,5 @@ cost = 6
 systeme = 1
 cout_mana = 0
 cible = 2
-statut_inflige = "poison"
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_muhe4")
 range_squares = 6

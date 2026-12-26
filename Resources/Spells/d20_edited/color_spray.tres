@@ -26,7 +26,6 @@ forme_de_zone = 4
 taille_de_zone = 3
 cible = 1
 effets = Array[ExtResource("1_st3mn")]([SubResource("Resource_wvu62")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 portee = 1

@@ -16,7 +16,6 @@ If some solid object (such as a ceiling) is encountered in this fall, falling ob
 At the end of the duration, affected objects and creatures fall back down."
 unused_placeholder = true
 niveau_slot = 7
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 10

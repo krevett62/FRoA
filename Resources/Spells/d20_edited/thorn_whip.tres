@@ -24,6 +24,5 @@ is_spell_attack = true
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_sicbx")]([SubResource("Resource_b1gh4")])
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

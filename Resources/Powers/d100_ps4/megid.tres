@@ -30,7 +30,6 @@ cost = 1
 systeme = 1
 cout_mana = 30
 poids_ia = 6
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_djmk4")
 range_squares = 10
 forme_de_zone = 5

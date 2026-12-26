@@ -32,6 +32,5 @@ systeme = 1
 cout_mana = 0
 cible = 2
 poids_ia = 2
-statut_inflige = "sleep"
 parametres_d100 = SubResource("Resource_u1fy2")
 range_squares = 12

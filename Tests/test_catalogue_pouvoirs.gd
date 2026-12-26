@@ -157,10 +157,17 @@ func test_le_catalogue_se_charge() -> void:
 			avec_bloc += 1
 		else:
 			sans_bloc += 1
-			# La porte de secours du moteur : sans bloc, l'état se lit dans le pouvoir lui-même.
-			_egal(
-				ActionsDeCombat._statut_pose_par(pouvoir), pouvoir.statut_inflige,
-				"%s : sans bloc d100, le moteur lit l'état du pouvoir lui-même" % pouvoir.nom
+			# ⭐⭐⭐⭐ SANS BLOC D100, L'ÉTAT NE PEUT VENIR QUE DES EFFETS (5 janv. 2027) : le champ d'état de la
+			# fiche, qui servait de secours, a été retiré. On interroge donc la DONNÉE du pouvoir — les états que
+			# ses effets portent — et l'on vérifie que le moteur n'en invente aucun.
+			var portes := PackedStringArray()
+			for effet in pouvoir.get_effets_pour(true):
+				if effet != null:
+					portes.append_array(effet.les_etats_infliges())
+			var reponse := ActionsDeCombat._statut_pose_par(pouvoir)
+			_verifier(
+				reponse.is_empty() or portes.has(reponse),
+				"%s : sans bloc d100, l'état posé doit venir d'un effet du pouvoir (« %s »)" % [pouvoir.nom, reponse]
 			)
 
 	print("  %d pouvoir(s) chargé(s) : %d avec leur bloc d100, %d sans (attaques d'arme à zone)" % [
@@ -209,13 +216,24 @@ func test_les_valeurs_sont_connues() -> void:
 			"%s : facteurs et variance sont des nombres" % pouvoir.nom
 		)
 
-		# Les états : ceux qu'on inflige comme ceux qu'on soigne viennent du catalogue.
-		if not pouvoir.statut_inflige.is_empty():
+		# Les états : ceux qu'on inflige comme ceux qu'on soigne viennent du catalogue. ⭐⭐⭐ L'ÉTAT D'UN POUVOIR DU
+		# CLASSEUR VIT DANS SON GROUPE (`statut_principal`) depuis le 5 janv. 2027 — le champ d'état de la fiche,
+		# qui le doublait, a été retiré.
+		var principal := Statuts.id_de_l_effet_du_classeur(params.statut_principal)
+		if not principal.is_empty():
 			_verifier(
-				pouvoir.statut_inflige in etats,
-				"%s inflige « %s », qui n'est pas au catalogue" % [pouvoir.nom, pouvoir.statut_inflige]
+				principal in etats,
+				"%s inflige « %s », qui n'est pas au catalogue" % [pouvoir.nom, principal]
 			)
+		# ⭐⭐⭐⭐⭐ LES SENTINELLES NE SONT PAS DES ÉTATS (5 janv. 2027) : ce qu'un remède lève s'écrit maintenant
+		# dans `statuts_leves` sur son EFFET, et « * » ou « all-status_alive » y disent « tout » — c'est le
+		# vocabulaire du MOTEUR (voir FicheCapacite.TOUS_LES_STATUTS), pas des identifiants du catalogue
+		# d'états. On les écarte donc de ce contrôle, comme les mots du moteur sont écartés des champs d'état
+		# (voir TestMenusDesEtats).
 		for soigne in pouvoir.get_statuts_soignes():
+			if soigne == FicheCapacite.TOUS_LES_STATUTS \
+					or soigne == FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS:
+				continue
 			_verifier(
 				soigne in etats,
 				"%s soigne « %s », qui n'est pas au catalogue" % [pouvoir.nom, soigne]
@@ -304,7 +322,7 @@ func test_les_options_du_classeur_sont_decodees() -> void:
 	# « Seals » ferme la magie : l'état qu'il pose est celui-là, et il sait le faire.
 	var seals: FicheCapacite = _charger("seals")
 	if seals != null:
-		_egal(seals.statut_inflige, "sealed", "Seals pose le sceau")
+		_egal(seals.get_etat_pose(), "sealed", "Seals pose le sceau")
 		var sceau := Statuts.get_statut("sealed")
 		_verifier(sceau != null, "Le sceau est au catalogue des états")
 		if sceau != null:
@@ -499,15 +517,27 @@ func test_la_colonne_efftype_du_classeur_devient_un_membre_d_enum() -> void:
 	for mot: String in attendus:
 		_egal(table.get(mot, -1), attendus[mot], "« %s » a son membre d'enum" % mot)
 
+	# ⭐⭐⭐⭐⭐ LA LEVÉE VIT SUR L'EFFET DEPUIS LE 5 JANV. 2027 : la fiche n'a plus de liste ni de drapeau à
+	# elle. On la lit donc par la même porte que le moteur (`get_statuts_soignes`), et l'état des deux
+	# réveils se demande au classeur — jamais recopié ici.
+	var reveils: Dictionary = (load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript).STATUTS_DES_REVEILS
 	var lune := _une_ligne_du_classeur("moondew", "Cure status")
-	_verifier(not lune.soigne_tous_les_statuts, "MoonDew, lui, ne lève PAS tout")
-	_egal(lune.statuts_soignes, PackedStringArray(["dead"]), "…il ne lève que « dead »")
+	_verifier(not lune.get_statuts_soignes().has(FicheCapacite.TOUS_LES_STATUTS),
+		"MoonDew, lui, ne lève PAS tout")
+	_egal(
+		lune.get_statuts_soignes(), PackedStringArray([str(reveils.get("moondew", ""))]),
+		"…il ne lève que l'état que le classeur lui prête"
+	)
 
 	var soleil := _une_ligne_du_classeur("soldew", "Cure status")
-	_verifier(soleil.soigne_tous_les_statuts, "SolDew lève tout, comme le classeur le dit de lui")
+	_verifier(soleil.get_statuts_soignes().has(FicheCapacite.TOUS_LES_STATUTS),
+		"SolDew lève tout, comme le classeur le dit de lui")
 
 	var araignee := _une_ligne_du_classeur("araignee", "Poison")
-	_egal(araignee.statut_inflige, "poison", "Un EffType qui NOMME un état l'inflige, comme avant")
+	_egal(
+		araignee.get_etat_pose(), "poison",
+		"Un EffType qui NOMME un état le fait poser par le GROUPE du d100, là où le moteur le lit"
+	)
 
 	_fin("La colonne « EffType » : chaque mot du VBA a son membre d'enum, et les deux réveils gardent leur règle")
 
@@ -525,6 +555,11 @@ func _une_ligne_du_classeur(identifiant: String, efftype: String) -> FicheCapaci
 		"SecElem": "Healing",
 		"HitElem": "None",
 	}
+	# ⚠️⚠️ TOUT POUVOIR DU CLASSEUR PORTE SON GROUPE d100, ET LA LIGNE D'ESSAI DOIT FAIRE PAREIL (5 janv. 2027) :
+	# c'est là que `_enrichir_effets` range désormais l'état d'un EffType, puisque le champ d'état de la fiche a
+	# été retiré. Une VRAIE ligne en a toujours un — `_creer_pouvoir` le pose juste avant d'appeler — et sans lui
+	# l'essai mesurerait un pouvoir qui n'existe pas.
+	fiche.parametres_d100 = ParametresD100.new()
 	(load("res://Docs/VBA/pouvoirs_vers_tres.gd") as GDScript)._enrichir_effets(
 		fiche, ligne, GameConstants.TypeDegats.SOIN, PackedStringArray(), {}
 	)

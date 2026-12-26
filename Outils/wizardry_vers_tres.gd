@@ -595,7 +595,9 @@ static func _curse(monstre: FicheEntite, attaque: FicheCapacite, nom: String,
 		# levable par les remèdes ordinaires et qui la fait peser sur les totaux. L'état vit DANS
 		# l'effet depuis le 18 déc. 2026 — c'est ce qui lui donne sa chance et sa place dans la liste.
 		if i == 0:
-			effet.statut_inflige = "curse"
+			# ⭐⭐⭐⭐⭐ L'ÉTAT VIT DANS LA LISTE DE L'EFFET (5 janv. 2027) : le champ singulier de la fiche a été
+			# retiré, et un effet en porte autant qu'il veut.
+			effet.statuts_infliges = PackedStringArray(["curse"])
 		effets.append(effet)
 	attaque.effets_hit = effets
 	attaque.description = "%s\n(import Wizardry : « %s », cumulable, levable par les remèdes)" % [
@@ -627,7 +629,7 @@ static func _poser_l_etat_sur_touche(capacite: FicheCapacite, identifiant: Strin
 	# empêche le moteur de tirer des dés pour rien (il le sait, voir ApplicationEffets).
 	effet.type = GameConstants.Effect.STATUT
 	effet.formule = "0"
-	effet.statut_inflige = identifiant
+	effet.statuts_infliges = PackedStringArray([identifiant])
 	effet.chance = int(CHANCES_DES_ETATS.get(identifiant, 100))
 	var effets: Array = capacite.effets_hit.duplicate()
 	effets.append(effet)
@@ -659,9 +661,18 @@ static func _drainer(attaque: FicheCapacite, identifiant: String, notes: PackedS
 		var copie: EffetCapacite = effet.duplicate()
 		copie.chance = CHANCE_D_UN_DRAIN
 		effets.append(copie)
-	if not drain.statut_inflige.is_empty() and effets.size() > premier:
-		var porteur: EffetCapacite = effets[premier]
-		porteur.statut_inflige = drain.statut_inflige
+	# ⭐⭐⭐ LES ÉTATS DU DRAIN PARTAGÉ SONT CEUX DE SES EFFETS (5 janv. 2027) : la fiche d'une capacité n'a plus de
+	# champ d'état, il n'y a donc rien à recopier depuis elle. On s'assure en revanche que les états que le drain
+	# PORTE — où qu'ils vivent dans ses listes — se retrouvent sur le PREMIER effet copié : c'est ce que l'ancien
+	# champ du drain faisait, et c'est ce que le fichier de Wizardry attend de lui.
+	if effets.size() > premier:
+		var portes := PackedStringArray()
+		for effet_du_drain in drain.get_effets_pour(true):
+			if effet_du_drain != null:
+				portes.append_array(effet_du_drain.les_etats_infliges())
+		if not portes.is_empty():
+			var porteur: EffetCapacite = effets[premier]
+			porteur.statuts_infliges = portes
 	attaque.effets_hit = effets
 	attaque.description = "%s\n(import Wizardry : %s, cumulable, levable par les remèdes)" % [
 		attaque.description, drain.nom]
@@ -878,7 +889,7 @@ static func _regeneration(texte: String, monstre: FicheEntite) -> void:
 	# (« 10 PV par tour »), donc c'est lui qui porte l'état — exactement ce que l'ancien champ faisait en
 	# prenant le PREMIER effet comme source. ⚠️ Sa chance reste 100 % : une créature régénère à chaque tour,
 	# ce n'est pas une infliction qu'on tente.
-	effet.statut_inflige = "regeneration"
+	effet.statuts_infliges = PackedStringArray(["regeneration"])
 	capacite.effets_hit = [effet]
 	monstre.capacites_innées.append(capacite)
 

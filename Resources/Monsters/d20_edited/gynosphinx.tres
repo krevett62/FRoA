@@ -37,7 +37,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_hsyu3")]([SubResource("Resource_bkrbr")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_s03n4"]
@@ -49,7 +48,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_hkns7"]
 script = ExtResource("1_3oswe")
@@ -60,7 +58,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_h2ojt"]
 script = ExtResource("1_3oswe")
@@ -71,7 +68,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3vcvx"]
 script = ExtResource("1_3oswe")
@@ -82,7 +78,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_oy4ye"]
 script = ExtResource("1_3oswe")
@@ -93,7 +88,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4ddkj"]
 script = ExtResource("1_3oswe")
@@ -104,7 +98,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_j5tt3"]
 script = ExtResource("1_3oswe")
@@ -115,7 +108,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_mymui"]
 script = ExtResource("1_3oswe")
@@ -124,7 +116,6 @@ description = "Insensible à ces états : Charme, Peur."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("charmed", "fear")
 
 [resource]
 script = ExtResource("20_daggs")
@@ -148,7 +139,7 @@ resistances = {
 2: 50,
 20: 100
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("charmed", "fear")
 level = 11
 hd = "16d10+48"
 pv_actuels = 136

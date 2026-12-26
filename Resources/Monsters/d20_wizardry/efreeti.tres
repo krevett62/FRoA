@@ -38,8 +38,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_5piok")]([SubResource("Resource_asnws")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_if367"]
@@ -58,8 +56,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_5piok")]([SubResource("Resource_if367")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_jeqbu"]
@@ -76,8 +72,6 @@ description = "Souffle de feu.
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_5piok")]([SubResource("Resource_jeqbu")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

@@ -261,6 +261,106 @@ func test_la_croissance_du_dd() -> void:
 	_fin("Le DD suit le niveau quand on le lui demande, jamais une difficulté écrite")
 
 
+## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE ET LA CROISSANCE SUR LA FICHE (5 janv. 2027) — la demande de l'auteur :
+## « les monstres importés n'ont aucun réglage de caractéristique d'incantation ni de scaling de DD : quel que
+## soit leur stat et leur niveau, le DD de leurs sorts reste 10 + niveau du sort, sans évolution ».
+##
+## ⚠️ LA CLASSE NE PEUT PAS PARLER POUR EUX : « les monstres portent tous la même classe », alors que le
+## compendium donne à chacun la sienne (« the spellcasting ability is Charisma, spell save DC 15 »). Ces deux
+## réglages vivent donc aussi sur LEUR FICHE, et c'est elle qui parle quand elle les nomme — sans classe,
+## une fiche qui se tait laisse le DD à la seule base, ce que cet essai mesure d'abord.
+##
+## ⚠️⚠️ AUCUNE VALEUR N'EST ÉCRITE ICI : l'attendu se LIT au catalogue (`DD_BASE`, la formule
+## `DD_BONUS_DE_MAITRISE`) ou se MESURE (le modificateur du monstre, la valeur d'avant réglage).
+func test_la_magie_du_monstre_se_regle_sur_sa_fiche() -> void:
+	_debut("Un monstre règle sa caractéristique d'incantation et sa croissance sur sa fiche")
+
+	# Un monstre tel que le bestiaire le porte : aucune classe à lui, une Intelligence de 16, et un sort à
+	# sauvegarde qui ne nomme NI caractéristique NI croissance — le cas de la grande majorité des effets.
+	var monstre := FicheEntite.new()
+	monstre.nom = "Créature"
+	monstre.level = 1
+	monstre.intelligence = 16
+	var effet := _effet_a_sauvegarde()
+	effet.stat_dd = GameConstants.Abilities.NONE
+	var slot := 3
+
+	_egal(
+		monstre.get_caracteristique_incantation(), GameConstants.Abilities.NONE,
+		"Une fiche qui ne nomme rien ne dit rien — et sa classe non plus"
+	)
+	_egal(
+		monstre.get_scaling_dd(), GameConstants.ScalingDD.AUCUNE,
+		"…ni sur la croissance de son DD"
+	)
+	var sans_reglage := effet.get_dd(monstre, slot)
+	_egal(
+		sans_reglage, GameConstants.DD_BASE + slot,
+		"Sans réglage, le DD vaut la base + le niveau du sort : c'est le corps du problème"
+	)
+	# ⚠️ ET LE NIVEAU N'Y CHANGE RIEN tant que rien ne nomme de croissance : voilà pourquoi un monstre de
+	# niveau 21 lançait ses sorts avec la difficulté d'un niveau 1.
+	var niveau_du_monstre := monstre.level
+	monstre.level = niveau_du_monstre + 10
+	_egal(effet.get_dd(monstre, slot), sans_reglage, "…et il ne bouge pas d'un niveau à l'autre")
+	monstre.level = niveau_du_monstre
+
+	# LE RÉGLAGE — écrit là où l'auteur l'écrira : sur la fiche de la créature.
+	monstre.caracteristique_incantation = CARACTERISTIQUE_DU_SORT
+	monstre.scaling_dd = GameConstants.ScalingDD.BONUS_DE_MAITRISE
+	var modificateur := monstre.get_modificateur(
+		FicheEntite.nom_stat_pour_ability(CARACTERISTIQUE_DU_SORT)
+	)
+	var regle := effet.get_dd(monstre, slot)
+	_egal(
+		regle,
+		GameConstants.DD_BASE + modificateur + slot
+			+ Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre, false),
+		"Réglé, le DD part de la base, ajoute la caractéristique nommée et la maîtrise de son niveau"
+	)
+	_verifier(regle > sans_reglage, "Le réglage change donc vraiment le DD (%d -> %d)" % [sans_reglage, regle])
+
+	# ⭐⭐⭐ IL SUIT LE NIVEAU — le symptôme exact de l'auteur, « sans évolution » : la différence entre les
+	# deux niveaux vaut précisément ce que la formule de maîtrise annonce en plus, rien de moins.
+	monstre.level = niveau_du_monstre + 10
+	_egal(
+		effet.get_dd(monstre, slot),
+		regle + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre + 10, false)
+			- Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre, false),
+		"…et il grandit avec le niveau, exactement comme la maîtrise le dit"
+	)
+	monstre.level = niveau_du_monstre
+
+	# ⚠️ LE SPÉCIFIQUE L'EMPORTE, dans l'ordre : l'EFFET d'abord, puis la CAPACITÉ, puis la FICHE.
+	# C'est la règle du projet, et c'est elle que ce réglage ne doit pas renverser.
+	monstre.sagesse = 8
+	effet.stat_dd = GameConstants.Abilities.WISDOM
+	_egal(
+		effet.get_dd(monstre, slot),
+		GameConstants.DD_BASE + monstre.get_modificateur(FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.WISDOM))
+			+ slot + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre, false),
+		"Un effet qui nomme la sienne la garde (la fiche est ignorée)"
+	)
+	monstre.force = 8
+	var sort := FicheCapacite.new()
+	sort.nom = "Sort du monstre"
+	sort.caracteristique_incantation = GameConstants.Abilities.STRENGTH
+	effet.stat_dd = GameConstants.Abilities.NONE
+	_egal(
+		effet.get_dd(monstre, slot, sort),
+		GameConstants.DD_BASE + monstre.get_modificateur(FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.STRENGTH))
+			+ slot + Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, niveau_du_monstre, false),
+		"…et une capacité qui nomme la sienne passe avant la fiche"
+	)
+	# ⭐ Et quand la capacité se tait, LA FICHE PARLE À NOUVEAU : c'est elle, le général d'un monstre.
+	_egal(
+		effet.get_dd(monstre, slot), regle,
+		"Une capacité muette rend la main à la fiche de la créature"
+	)
+
+	_fin("Un monstre porte sa magie sur sa fiche, et le spécifique garde la priorité")
+
+
 func test_le_dd_du_d100() -> void:
 	_debut("En d100, la difficulté vient du classeur, pas de cette formule")
 

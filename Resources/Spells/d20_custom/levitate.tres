@@ -16,7 +16,6 @@ The target can move only by pushing or pulling against a fixed object or surface
 When the spell ends, the target floats gently to the ground if it is still aloft."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 6

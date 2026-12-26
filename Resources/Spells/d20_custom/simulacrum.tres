@@ -18,7 +18,6 @@ If the simulacrum is damaged, you can repair it in an alchemical laboratory, usi
 If you cast this spell again, any currently active duplicates you created with this spell are instantly destroyed."
 unused_placeholder = true
 niveau_slot = 7
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

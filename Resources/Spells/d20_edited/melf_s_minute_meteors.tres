@@ -26,7 +26,6 @@ At Higher Levels: When you cast this spell using a spell slot of 4th level or hi
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 3
 effets = Array[ExtResource("1_g7hey")]([SubResource("Resource_cm3te")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

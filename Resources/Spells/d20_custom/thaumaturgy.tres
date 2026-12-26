@@ -27,6 +27,5 @@ If you cast this spell multiple times, you can have up to three of its 1-minute 
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

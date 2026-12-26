@@ -25,7 +25,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_vhspd")]([SubResource("Resource_7iatq")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_2kgb4"]
@@ -44,6 +43,7 @@ si_reussite = 1
 stat_dd = 2
 dd_fixe = 13
 duree_tours = 600
+statuts_infliges = PackedStringArray("poison")
 
 [sub_resource type="Resource" id="Resource_qlx4u"]
 script = ExtResource("1_io5ft")
@@ -54,8 +54,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_vhspd")]([SubResource("Resource_2kgb4"), SubResource("Resource_mtmdf")])
-statut_inflige = "poison"
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_pqst2"]
@@ -67,7 +65,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_81pu4"]
 script = ExtResource("1_io5ft")
@@ -78,7 +75,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_w5oe5"]
 script = ExtResource("1_io5ft")
@@ -89,7 +85,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("8_8dfjj")

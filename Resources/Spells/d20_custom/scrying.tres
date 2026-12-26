@@ -34,7 +34,6 @@ On a failed save, the spell creates an invisible sensor within 10 feet of the ta
 Instead of targeting a creature, you can choose a location you have seen before as the target of this spell. When you do, the sensor appears at that location and doesn't move."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

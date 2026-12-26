@@ -97,35 +97,38 @@ func _un_etat_reserve_aux_morts() -> Statut:
 	return reserves[0] if not reserves.is_empty() else null
 
 
-## Les six REMÈDES possibles, tels que `FicheCapacite` les décrit — chacun avec son nom, pour que l'échec
-## dise lequel a laissé passer un état d'IA.
+## ⭐⭐⭐⭐⭐ UN REMÈDE SE MONTE SUR UN EFFET `CURE_STATUT` (5 janv. 2027) : la fiche d'une capacité n'a plus
+## de liste d'états à elle — ce qu'elle lève est ce que ses EFFETS lèvent, comme ce qu'elle pose. C'est aussi
+## la forme que porte désormais la donnée du projet (les remèdes du catalogue ont été migrés le même jour).
+func _le_remede(etats: PackedStringArray) -> FicheCapacite:
+	var cap := FicheCapacite.new()
+	var leveur := EffetCapacite.new()
+	leveur.type = GameConstants.Effect.CURE_STATUT
+	leveur.statuts_leves = etats
+	cap.effets.append(leveur)
+	return cap
+
+
+## Les remèdes possibles, tels que le moteur les décrit — chacun avec son nom, pour que l'échec dise lequel a
+## laissé passer un état d'IA. ⚠️ les DEUX formes que l'essai éprouvait en plus — le `statut_soigne` singulier
+## et le drapeau `soigne_tous_les_statuts` — ont disparu avec les champs : leurs sentinelles (`*`,
+## `all-status_alive`) les remplacent, et ce sont elles qu'on éprouve ici.
 func _les_remedes(etat: Statut) -> Array:
 	var remèdes: Array = []
 
-	var par_nom := FicheCapacite.new()
-	par_nom.statuts_soignes = PackedStringArray([etat.id])
-	remèdes.append(["l'état NOMMÉ dans statuts_soignes", par_nom])
-
-	var par_forme_ancienne := FicheCapacite.new()
-	par_forme_ancienne.statut_soigne = etat.id
-	remèdes.append(["l'état nommé dans sa FORME ANCIENNE (statut_soigne)", par_forme_ancienne])
+	remèdes.append(["l'état NOMMÉ par l'effet (statuts_leves)",
+		_le_remede(PackedStringArray([etat.id]))])
 
 	var par_le_groupe := FicheCapacite.new()
 	par_le_groupe.parametres_d100 = ParametresD100.new()
 	par_le_groupe.parametres_d100.statut_leve = etat.etat
 	remèdes.append(["le statut_leve du GROUPE d100", par_le_groupe])
 
-	var des_vivants := FicheCapacite.new()
-	des_vivants.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
-	remèdes.append(["la sentinelle all-status_alive", des_vivants])
+	remèdes.append(["la sentinelle all-status_alive",
+		_le_remede(PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS]))])
 
-	var tout := FicheCapacite.new()
-	tout.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS])
-	remèdes.append(["la sentinelle « * » (la SolDew)", tout])
-
-	var drapeau := FicheCapacite.new()
-	drapeau.soigne_tous_les_statuts = true
-	remèdes.append(["le drapeau soigne_tous_les_statuts", drapeau])
+	remèdes.append(["la sentinelle « * » (la SolDew)",
+		_le_remede(PackedStringArray([FicheCapacite.TOUS_LES_STATUTS]))])
 
 	var second := FicheCapacite.new()
 	second.parametres_d100 = ParametresD100.new()
@@ -250,14 +253,12 @@ func test_la_mort_reste_relevable_par_la_soldew() -> void:
 
 	# ⚠️ « * » (la SolDew) DOIT la lever : c'est tout son objet, et un filtre trop large aurait cassé la
 	# résurrection sans que personne ne s'en aperçoive avant une partie perdue.
-	var soldew := FicheCapacite.new()
-	soldew.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS])
+	var soldew := _le_remede(PackedStringArray([FicheCapacite.TOUS_LES_STATUTS]))
 	_verifier(soldew.get_statuts_a_lever(bete.get_statuts_actifs()).has(mort.id),
 		"« * » lève bien « %s » (la résurrection garde son chemin)" % mort.id)
 
 	# ⚠️ Mais `all-status_alive` s'arrête devant, et un Dispel ne la touche pas : c'est la règle d'origine.
-	var des_vivants := FicheCapacite.new()
-	des_vivants.statuts_soignes = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
+	var des_vivants := _le_remede(PackedStringArray([FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS]))
 	_verifier(not des_vivants.get_statuts_a_lever(bete.get_statuts_actifs()).has(mort.id),
 		"« all-status_alive » la laisse en place")
 	_egal(bete.dissiper_les_etats(), 0, "un Dispel ne relève personne")
@@ -530,12 +531,10 @@ func test_un_etat_qui_exige_un_ciblage_ne_tombe_que_sur_son_nom() -> void:
 	# ⭐ ET LES REMÈDES, QUI SONT L'AUTRE PORTE : la même promesse, vérifiée au même endroit.
 	var bete2 := _bete()
 	bete2.appliquer_statut(cobaye.id)
-	var nomme := FicheCapacite.new()
-	nomme.statuts_soignes = PackedStringArray([cobaye.id])
+	var nomme := _le_remede(PackedStringArray([cobaye.id]))
 	_verifier(nomme.get_statuts_a_lever(bete2.get_statuts_actifs()).has(cobaye.id),
 		"un remède qui NOMME l'état le lève")
-	var tout := FicheCapacite.new()
-	tout.soigne_tous_les_statuts = true
+	var tout := _le_remede(PackedStringArray([FicheCapacite.TOUS_LES_STATUTS]))
 	_egal(tout.get_statuts_a_lever(bete2.get_statuts_actifs()).size(), 0,
 		"…et un remède qui guérit TOUT ne le touche pas")
 	_fin("Un état qui exige un ciblage ne tombe que sur son propre nom")

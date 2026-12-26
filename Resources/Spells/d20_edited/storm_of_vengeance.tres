@@ -47,7 +47,6 @@ Round 4: Hailstones rain down from the cloud. Each creature under the cloud take
 Round 5-10: Gusts and freezing rain assail the area under the cloud. the area becomes difficult terrain and is heavily obscured. Each creature there takes 1d6 cold damage. Ranged weapon attacks in the area are impossible. The wind and rain count as a severe distraction for the purposes of maintaining concentration on spells. Finally, gusts of strong wind (ranging from 20 to 50 miles per hour) automatically disperse fog, mists, and similar phenomena in the area whether mundane or magical."
 niveau_slot = 9
 effets = Array[ExtResource("1_yeqi3")]([SubResource("Resource_t5vkb"), SubResource("Resource_8jc0d"), SubResource("Resource_vhdc8")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 99

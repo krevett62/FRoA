@@ -261,8 +261,12 @@ func test_un_don_peut_immuniser() -> void:
 	var perso := _perso()
 	_verifier(not perso.est_immunise_contre("sleep"), "Sans don, le sommeil prend")
 
-	var elfique := _don("Sang elfique", [] as Array[EffetCapacite])
-	elfique.statuts_immunises = PackedStringArray(["sleep"])
+	# ⭐⭐⭐⭐⭐ C'EST UN EFFET DU DON QUI PORTE L'IMMUNITÉ (5 janv. 2027) : la fiche d'une capacité n'a plus
+	# de liste d'immunités à elle — ce qu'elle protège est ce que ses effets protègent (voir
+	# FicheEntite.get_immunites, qui lit `EffetCapacite.statuts_immunises`).
+	var sang := EffetCapacite.new()
+	sang.statuts_immunises = PackedStringArray(["sleep"])
+	var elfique := _don("Sang elfique", [sang] as Array[EffetCapacite])
 	perso.talents_race = [elfique] as Array[FicheCapacite]
 
 	_egal(perso.get_immunites().size(), 1, "Le don annonce une immunité")
@@ -283,8 +287,9 @@ func test_un_don_peut_immuniser() -> void:
 
 	# Une immunité est PERMANENTE : elle vient d'une capacité passive. Une capacité active devrait
 	# sinon être lancée pour agir, ce qu'une immunité ne fait jamais.
-	var actif := _don("Souffle", [] as Array[EffetCapacite], false)
-	actif.statuts_immunises = PackedStringArray(["fear"])
+	var peur := EffetCapacite.new()
+	peur.statuts_immunises = PackedStringArray(["fear"])
+	var actif := _don("Souffle", [peur] as Array[EffetCapacite], false)
 	perso.talents_race = [elfique, actif] as Array[FicheCapacite]
 	_egal(perso.get_immunites().size(), 1, "Un don ACTIF ne donne AUCUNE immunité")
 	_verifier(not perso.est_immunise_contre("fear"), "…la peur prend donc encore")

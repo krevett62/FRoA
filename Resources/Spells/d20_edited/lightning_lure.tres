@@ -26,7 +26,6 @@ The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_ln5jk")]([SubResource("Resource_bvb3e")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 1

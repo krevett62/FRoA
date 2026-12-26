@@ -23,7 +23,6 @@ The target's severed body members (fingers, legs, tails, and so on), if any, are
 niveau_slot = 7
 cible = 1
 effets = Array[ExtResource("1_obiun")]([SubResource("Resource_jv4ur")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 portee = 1

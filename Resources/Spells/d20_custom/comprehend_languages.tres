@@ -13,6 +13,5 @@ For the duration, you understand the literal meaning of any spoken language that
 
 This spell doesn't decode secret messages in a text or glyph, such as an arcane sigil, that isn't part of a written language."
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 portee = 1

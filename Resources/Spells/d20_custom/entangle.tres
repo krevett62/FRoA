@@ -15,7 +15,6 @@ A creature in the area when you cast the spell must succeed on a Strength saving
 
 When the spell ends, the conjured plants wilt away."
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 9

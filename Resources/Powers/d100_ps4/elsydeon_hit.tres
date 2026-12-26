@@ -39,6 +39,5 @@ systeme = 1
 cout_mana = 0
 cible = 2
 effets = Array[ExtResource("1_pgn8r")]([SubResource("Resource_xwte5")])
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_yye08")
 range_squares = 1

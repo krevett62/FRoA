@@ -139,7 +139,9 @@ func _degats(formule: String) -> EffetCapacite:
 func _effet_d_etat(etat: Statut, chance: int) -> EffetCapacite:
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.STATUT
-	effet.statut_inflige = etat.id
+	# ⭐⭐⭐⭐⭐ L'ÉTAT SE RANGE DANS LA LISTE DE L'EFFET (5 janv. 2027) : le champ singulier
+	# `EffetCapacite.statut_inflige` a été RETIRÉ — c'est `statuts_infliges` que `les_etats_infliges` relit.
+	effet.statuts_infliges = PackedStringArray([etat.id])
 	effet.chance = chance
 	return effet
 

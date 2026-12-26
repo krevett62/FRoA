@@ -18,7 +18,6 @@ Attacks and spells can't cross through the entrance into or out of the extradime
 Anything inside the extradimensional space drops out when the spell ends."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

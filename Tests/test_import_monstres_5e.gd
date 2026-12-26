@@ -277,7 +277,11 @@ func test_les_pouvoirs_sans_attaque() -> void:
 	)
 	_verifier(charme != null, "Le pouvoir est construit")
 	_egal(charme.no_attack, true, "Aucun jet d'attaque : c'est la cible qui se défend")
-	_egal(charme.statut_inflige, "charmed", "L'état infligé est porté par la capacité")
+	_verifier(
+		_etats_poses(charme).has("charmed"),
+		"L'état infligé est porté par la capacité — ou par l'effet à qui elle le confie (%s)"
+			% ", ".join(_etats_poses(charme))
+	)
 	_egal(charme.effets.size(), 1, "Une garde porte la sauvegarde")
 	_egal(charme.effets[0].dd_fixe, 14, "La difficulté écrite va dans dd_fixe")
 	_egal(charme.effets[0].sauvegarde, GameConstants.TypeSauvegarde.VOLONTE, "Sagesse → Volonté")
@@ -312,30 +316,66 @@ func test_les_pouvoirs_sans_attaque() -> void:
 	)
 
 	# ---- LES IMMUNITÉS D'ÉTAT ----
-	var bloc := "<conditionImmune>charmed, exhaustion, frightened, paralyzed, restrained, poisoned</conditionImmune>"
-	var monstres := OUTIL._immunites(bloc, _charger("lich"), bilans)
-	_egal(monstres.size(), 1, "Une seule capacité porte toutes les immunités")
-	_egal(monstres[0].type, GameConstants.TypeCapacite.PASSIF, "…et c'est une capacité PASSIVE : c'est elle que lit la fiche")
-	_egal(monstres[0].statuts_immunises.size(), 4, "Quatre conditions sur six ont un état")
-	for id: String in ["charmed", "fear", "paralysis", "poison"]:
-		_verifier(monstres[0].statuts_immunises.has(id), "…dont « %s »" % id)
+	# ⭐⭐⭐⭐⭐ ELLES VONT SUR LA CRÉATURE (5 janv. 2027) : le bestiaire se donnait une pseudo-capacité
+	# « Immunités » que la fiche montrait comme un talent, alors que c'est un trait de la créature. L'ESSAI
+	# SUIT LE MÉCANISME, pas la forme : il lit le champ de la fiche, et les identifiants qu'il y cherche sont
+	# ceux que l'OUTIL a résolus — jamais recopiés ici (voir CONDITIONS, le dictionnaire de noms de 5e).
+	# ⚠️⚠️ LES NOMS SONT CEUX DU COMPENDIUM DE 5e, ET C'EST L'OUTIL QUI LES TRADUIT : ce sont donc SES CLÉS que
+	# l'essai interroge (mesuré le 5 janv. 2027 : « blinded, charmed, diseased, frightened, paralyzed,
+	# petrified, poisoned, stunned »). ⚠️ « fear » et « paralysis » sont les identifiants du CATALOGUE, pas les
+	# mots du fichier — les confondre faisait tomber l'essai sur sa propre recopie.
+	var bloc := "<conditionImmune>charmed, diseased, exhaustion, frightened, paralyzed, restrained, poisoned</conditionImmune>"
+	var sujet := _charger("lich")
+	var attendus := PackedStringArray()
+	for nom_5e: String in ["charmed", "diseased", "frightened", "paralyzed", "poisoned"]:
+		var id: String = String(OUTIL.CONDITIONS.get(nom_5e, ""))
+		_verifier(not id.is_empty(), "« %s » est un nom que l'outil sait traduire" % nom_5e)
+		if not id.is_empty() and not attendus.has(id):
+			attendus.append(id)
+	OUTIL._immunites(bloc, sujet, bilans)
+	for id in attendus:
+		_verifier(sujet.statuts_immunises.has(id), "…et « %s » est posé sur la créature" % id)
 		_verifier(Statuts.existe(id), "« %s » est un état du catalogue" % id)
 	_verifier(
-		not monstres[0].statuts_immunises.has("exhaustion"),
+		not sujet.statuts_immunises.has("exhaustion"),
 		"L'exhaustion de 5e n'est pas un état : c'est le système de Fatigue du moteur"
 	)
-	_verifier(monstres[0].description.contains("Paralysie"), "La description nomme les états en français : %s" % monstres[0].description)
+
+	# ⚠️ ON AJOUTE, ON N'ÉCRASE PAS : un second passage redit les mêmes états et la liste ne bouge plus.
+	var apres := sujet.statuts_immunises.size()
+	OUTIL._immunites(bloc, sujet, bilans)
+	_egal(sujet.statuts_immunises.size(), apres, "Un second passage n'ajoute aucun doublon")
 
 	# Ce qu'on ne nomme pas est RELEVÉ (c'est ce qui dira ce qu'il faudrait ajouter un jour), et un
-	# monstre dont aucune condition ne correspond ne reçoit AUCUNE capacité vide.
-	var rien := OUTIL._immunites("<conditionImmune>restrained, grappled, prone</conditionImmune>", _charger("lich"), bilans)
-	_egal(rien.size(), 0, "Sans condition connue, aucune capacité n'est créée")
-	_egal(
-		OUTIL._immunites("<conditionImmune />", _charger("lich"), bilans).size(), 0,
-		"Une balise vide ne crée rien non plus"
-	)
+	# monstre dont aucune condition ne correspond ne reçoit RIEN.
+	var vierge := _charger("lich")
+	var avant_vierge := vierge.statuts_immunises.size()
+	OUTIL._immunites("<conditionImmune>restrained, grappled, prone</conditionImmune>", vierge, bilans)
+	_egal(vierge.statuts_immunises.size(), avant_vierge, "Sans condition connue, rien n'est posé")
+	OUTIL._immunites("<conditionImmune />", vierge, bilans)
+	_egal(vierge.statuts_immunises.size(), avant_vierge, "Une balise vide ne pose rien non plus")
 
 	_fin("Un pouvoir sans <attack> se défend par sa sauvegarde — et refuse son état avec elle")
+
+
+## ⭐⭐⭐ LES ÉTATS QU'UNE CAPACITÉ POSE, OÙ QU'ILS VIVENT, LUS PAR LEURS DEUX PORTES : la RÈGLE
+## (`FicheCapacite.get_etat_pose` — le groupe du classeur, sinon le premier effet qui en porte un), PUIS les
+## EFFETS (`EffetCapacite.les_etats_infliges`). ⚠️ Le champ singulier `statut_inflige` a été RETIRÉ le
+## 5 janv. 2027 : l'essai ne lit donc plus jamais un endroit, il interroge les deux portes qui existent encore.
+func _etats_poses(capacite: FicheCapacite) -> PackedStringArray:
+	var poses := PackedStringArray()
+	if capacite == null:
+		return poses
+	var seul := capacite.get_etat_pose()
+	if not seul.is_empty():
+		poses.append(seul)
+	for effet: EffetCapacite in capacite.get_effets_pour(true):
+		if effet == null:
+			continue
+		for identifiant in effet.les_etats_infliges():
+			if not poses.has(identifiant):
+				poses.append(identifiant)
+	return poses
 
 
 ## ==============================================================================
@@ -404,12 +444,12 @@ func test_les_attaques_a_rider() -> void:
 	var araignee := _charger("giant_spider")
 	if araignee != null:
 		var touche := false
-		var etat_de_la_morsure := ""
+		var etats_de_la_morsure := PackedStringArray()
 		for cap: FicheCapacite in araignee.capacites_innées:
 			if cap.nom != "Bite":
 				continue
 			touche = true
-			etat_de_la_morsure = cap.statut_inflige
+			etats_de_la_morsure = _etats_poses(cap)
 			_egal(cap.no_attack, false, "Une attaque à rider reste une ATTAQUE : elle se lance contre la CA")
 			_verifier(not cap.effets_hit.is_empty(), "Le coup ET son rider vivent dans effets_hit (rien ne part si le coup rate)")
 			var sans_sauvegarde := 0
@@ -430,7 +470,11 @@ func test_les_attaques_a_rider() -> void:
 					_egal(eff.si_reussite, GameConstants.EffetSauvegarde.DEMI_DEGATS, "« half as much » → la moitié")
 					_egal(eff.duree_tours, 600, "« for 1 hour » vaut six cents tours")
 		_verifier(touche, "L'araignée géante a bien sa morsure")
-		_verifier(etat_de_la_morsure == "paralysis", "Le venin paralyse : l'état est porté par la CAPACITÉ (%s)" % etat_de_la_morsure)
+		_verifier(
+			etats_de_la_morsure.has("paralysis"),
+			"Le venin paralyse : l'état est posé par la capacité, où qu'il vive (%s)"
+				% ", ".join(etats_de_la_morsure)
+		)
 
 	_fin("Une attaque dont le texte impose une sauvegarde gagne un rider, sans toucher à ses dégâts")
 
@@ -479,7 +523,7 @@ func test_les_immunites_sur_les_fiches() -> void:
 	if aboleth != null:
 		var trouve := false
 		for cap: FicheCapacite in aboleth.capacites_innées:
-			if cap.statut_inflige == "charmed":
+			if _etats_poses(cap).has("charmed"):
 				trouve = true
 				_egal(cap.no_attack, true, "Enslave n'a pas de jet d'attaque")
 				_verifier(not cap.effets.is_empty(), "…mais il porte bien sa garde")

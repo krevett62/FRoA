@@ -794,15 +794,14 @@ static func lancer_une_capacite(
 			effets_qui_partent, la_cible, regles,
 			true, 0, "", cap.nom,
 			GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
-			# ⭐⭐⭐ LE NIVEAU D'EFFET DE LA CAPACITÉ DESCEND JUSQU'ICI (16 déc. 2026 — signalement de
-			# l'auteur : « dans les effets statut infligé on ne peut pas infliger un niveau de statut ? »).
-			# C'est lui qui multiplie la formule de chaque effet ET qui devient le NIVEAU de l'état qu'un
-			# effet porte (voir EffetCapacite.statut_inflige).
-			# ⚠️⚠️ IL ÉTAIT ÉCRIT « 0 » EN DUR : le « Niveau Effet » d'une capacité ne servait donc à RIEN
-			# — ni sur ses formules, ni sur l'état d'un effet, qui arrivait toujours au niveau 0. Les
-			# pièges, les placeables et les événements de voyage, eux, le passaient déjà (voir piege.gd,
-			# usage.gd, voyage.gd) : la même donnée se conduit enfin pareil partout.
-			cap.niveau_effet,
+			# ⭐⭐⭐⭐⭐ LE NIVEAU D'EFFET VIT DANS L'EFFET, ET NULLE PART AILLEURS (5 janv. 2027) : le champ de la
+			# fiche a été retiré, et c'est `EffetCapacite.niveau_effet` qui multiplie la formule d'un effet ET qui
+			# devient le niveau de l'état qu'il porte — il GAGNAIT DÉJÀ sur celui d'ici (voir ApplicationEffets,
+			# « if effet.niveau_effet > 0 »). ⚠️ La règle est celle de la fiche (`get_niveau_de_l_etat`, le juge de
+			# la sauvegarde ou à défaut la source de l'état) : 0 quand aucun effet n'en annonce, ce que le champ
+			# valait dans TOUT le catalogue (mesuré le 5 janv. 2027 : ZÉRO fiche s'en servait). Les pièges, les
+			# placeables et les événements de voyage gardent le leur — ils ne sont pas des capacités.
+			cap.get_niveau_de_l_etat(),
 			lanceur, slots_en_plus, les_heros, cap
 		)
 		var etat_refuse := false
@@ -836,18 +835,18 @@ static func lancer_une_capacite(
 		# ⚠️ Un pouvoir SANS jet de touche garde `touche` à vrai : rien ne change pour lui.
 		if touche and cible.est_vivant() and not etat_refuse and secondaire_reussi:
 			# ⭐⭐⭐ QUEL ÉTAT LA CAPACITÉ POSE — et LA question n'est posée qu'une fois (`_statut_pose_par`) :
-			# le d100 répond par SON groupe (`ParametresD100.statut_principal`), le d20 par sa fiche
-			# (`statut_inflige`). L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les
+			# le d100 répond par SON groupe (`ParametresD100.statut_principal`), le d20 par les EFFETS de sa
+			# fiche. L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les
 			# capacités on le retrouve dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
 			var statut := _statut_pose_par(cap)
 			# ⚠️⚠️ ET PAS DE DOUBLE POSE (18 déc. 2026) : dès qu'un EFFET du coup porte lui-même cet état
-			# (voir EffetCapacite.statut_inflige), c'est LUI qui le pose — avec ses chances — et l'ancien
-			# champ de la capacité se tait. Un coup en porte désormais autant qu'il veut, un par effet ;
-			# les deux lignes ci-dessous ne servent donc plus qu'aux capacités restées à l'ancienne forme.
+			# (voir EffetCapacite.statuts_infliges), c'est LUI qui le pose — avec ses chances — et le groupe
+			# d100 de la capacité se tait. Un coup en porte autant qu'il veut, un par effet ; les deux lignes
+			# ci-dessous ne servent donc plus qu'aux pouvoirs du CLASSEUR.
 			if not statut.is_empty() \
 				and not ApplicationEffets.etats_portes_par_les_effets(effets).has(statut):
 				var phrase_etat := appliquer_un_etat(
-					cible, statut, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
+					cible, statut, cap.nom, cap.get_source_de_l_etat(), 0
 				)
 				if not phrase_etat.is_empty():
 					detail["phrases"].append(phrase_etat)
@@ -872,7 +871,7 @@ static func lancer_une_capacite(
 		# `ParametresD100.type_effet_secondaire`, en ENUM, et aucun import n'est nécessaire) : poser un
 		# état, ou retirer tout ce que la cible a. C'est le PENDANT du « les lever tous », qui vit dans
 		# la FICHE (`get_statuts_a_lever`) pour que le camp en fasse exactement autant.
-		# ⚠️ IL NE DÉPEND PAS de l'état principal de la capacité (`statut_inflige`, ci-dessus) : ce sont
+		# ⚠️ IL NE DÉPEND PAS de l'état principal que la capacité POSE (voir `get_etat_pose`, ci-dessus) : ce sont
 		# deux colonnes différentes du classeur, et son VBA les applique l'une après l'autre.
 		if touche and cible.est_vivant() and secondaire_reussi:
 			for phrase_secondaire: String in appliquer_le_second_effet_du_classeur(cap, cible):
@@ -887,28 +886,16 @@ static func lancer_une_capacite(
 
 ## ⭐⭐⭐ L'ÉTAT QU'UNE CAPACITÉ POSE — sa SEULE question, et chaque système y répond chez soi : le d100
 ## par SON groupe (`ParametresD100.statut_principal` : la colonne « Target » du classeur quand son
-## « Type » vaut « Effect », « Dispel » ou « Death »), le d20 par sa fiche (`statut_inflige`).
+## « Type » vaut « Effect », « Dispel » ou « Death »), le d20 par les effets de sa fiche (voir `get_etat_pose`).
 ## L'auteur l'a demandé ainsi (16 déc. 2026) : « tout ce qui est d100 pour les capacités on le retrouve
 ## dans la capacité d100, bien séparée du d20 comme ça aucune confusion ».
 ##
-## ⚠️⚠️ C'EST LA FORME ANCIENNE, CELLE D'UN ÉTAT UNIQUE : depuis le 18 déc. 2026, un état vit aussi
-## DANS l'effet qui le porte (`EffetCapacite.statut_inflige`), avec ses chances — c'est ce qui permet à
-## un coup d'en poser plusieurs, et c'est ce que l'import de Wizardry écrit désormais. Cette fonction
-## reste lue pour les capacités qui n'ont pas encore bougé (les colonnes du classeur, les 182 pouvoirs
-## du d20 écrits à la main), et l'appelant se tait dès qu'un effet porte le même état.
-##
-## ⚠️⚠️ LE CHAMP DU d20 EST ENCORE LU EN SECOND, ET C'EST VOLONTAIRE : vingt-deux pouvoirs déjà importés
-## le portent (douze paralysie, six sommeil, trois poison, un sceaux) et leur état ne doit pas
-## disparaître parce que le champ a déménagé. Le jour où l'auteur les aura tous reposés à la main dans
-## leur « Paramètres d100 », cette relecture ne trouvera plus rien — et tombera d'elle-même.
+## ⚠️⚠️ C'EST LA FORME ANCIENNE, CELLE D'UN ÉTAT UNIQUE, ET ELLE EST MAINTENANT UNE SIMPLE TRANSMISSION :
+## la RÈGLE vit sur la FICHE (`FicheCapacite.get_etat_pose`, une seule réponse pour le d20 comme pour le
+## d100) parce que l'écran de combat a besoin de la même — il dit le SIGLE de l'état. Deux copies auraient
+## fini par diverger, et c'est ce qui est arrivé le 5 janv. 2027.
 static func _statut_pose_par(cap: FicheCapacite) -> String:
-	if cap == null:
-		return ""
-	if cap.parametres_d100 != null:
-		var principal: String = Statuts.id_de_l_effet_du_classeur(cap.parametres_d100.statut_principal)
-		if not principal.is_empty():
-			return principal
-	return cap.statut_inflige
+	return cap.get_etat_pose() if cap != null else ""
 
 
 ## ⭐⭐⭐ CE QUE LE SECOND JET DU CLASSEUR FAIT, quand il réussit : sa colonne 22 (« EffType »), que
@@ -943,7 +930,7 @@ static func appliquer_le_second_effet_du_classeur(
 	if identifiant.is_empty():
 		return phrases
 	var phrase := appliquer_un_etat(
-		cible, identifiant, cap.nom, cap.get_source_de_l_etat(), cap.niveau_effet
+		cible, identifiant, cap.nom, cap.get_source_de_l_etat(), cap.get_niveau_de_l_etat()
 	)
 	if not phrase.is_empty():
 		phrases.append(phrase)

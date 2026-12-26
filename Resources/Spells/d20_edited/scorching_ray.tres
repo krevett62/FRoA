@@ -23,6 +23,5 @@ At Higher Levels: When you cast this spell using a spell slot of 3rd level or hi
 is_spell_attack = true
 niveau_slot = 2
 effets = Array[ExtResource("1_m5fva")]([SubResource("Resource_p4is3")])
-statuts_immunises = PackedStringArray()
 
 range_squares = 12

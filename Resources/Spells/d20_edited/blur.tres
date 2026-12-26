@@ -20,7 +20,6 @@ description = "École : Illusion   —   Incantation : 1 action   —   Portée 
 
 Your body becomes blurred, shifting and wavering to all who can see you. For the duration, any creature has disadvantage on attack rolls against you. An attacker is immune to this effect if it doesn't rely on sight, as with blindsight, or can see through illusions, as with truesight."
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 cible = 6
 effets = Array[ExtResource("1_j8luk")]([SubResource("Resource_ziva_etat")])

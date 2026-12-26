@@ -37,6 +37,5 @@ systeme = 1
 cout_mana = 0
 cible = 2
 effets = Array[ExtResource("1_ts4lc")]([SubResource("Resource_oj4ms")])
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_1tbmi")
 range_squares = 1

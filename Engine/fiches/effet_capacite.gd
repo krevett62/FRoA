@@ -73,19 +73,15 @@ extends Resource
 ## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ POUR ÇA (25 déc. 2026) : cet identifiant est le SEUL endroit qui dise
 ## QUEL état l'effet pose — une faute de frappe ne casse rien, elle fait qu'aucun état n'est posé, en silence. Le champ
 ## le demande donc à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
-@export var statut_inflige: String = ""
-## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE — le PLURIEL du champ du dessus, et l'exact pendant de `statuts_leves`
-## (26 déc. 2026 — demande de l'auteur : « du coup passes aussi le statut inflige en packedstringarray ;) si on veut
-## que ce soit symétrique dans les deux sens non ? »).
+## ⭐⭐⭐⭐⭐ C'ÉTAIT UN COUPLE `statut_inflige` / `statuts_infliges`, ET IL N'EN RESTE QU'UN (5 janv. 2027) : le
+## singulier a été RETIRÉ après les deux passes qui ont vidé les 166 effets du catalogue — plus une seule donnée du
+## projet ne s'en servait. ⚠️ La convention « la liste gagne, le singulier reste lu » n'avait été écrite que pour ne
+## pas PERDRE les valeurs déjà écrites quand le champ a changé de forme ; il n'y en a plus, et un lecteur de plus est
+## un endroit de plus où deux règles peuvent diverger.
 ##
-## ⚠️⚠️ LE CHAMP SINGULIER RESTE, ET CE N'EST PAS UN DOUBLON MORT : Godot JETTE EN SILENCE une valeur d'un autre type
-## — un `.tres` qui porte `« poison »` dans un champ devenu `PackedStringArray` se charge SANS ERREUR et rend une liste
-## VIDE (mesuré le 26 déc. 2026 : l'état est perdu et rien ne le dit). Convertir le champ aurait donc effacé l'état de
-## tout ce qui existe déjà — les pouvoirs importés, les fiches de Wizardry, les monstres — sans que personne ne le
-## voie. C'est la convention du projet pour une forme ancienne : **LA LISTE GAGNE, LE SINGULIER RESTE LU**.
-##
-## ⭐⭐⭐⭐⭐ ET LA PORTE UNIQUE EST `les_etats_infliges`, juste plus bas : aucun appelant n'a à connaître les deux
-## champs. Le MENU est celui de `statut_inflige` — les identifiants des états ÉCRITS du catalogue.
+## ⭐⭐⭐⭐⭐ LA PORTE UNIQUE EST `les_etats_infliges`, juste plus bas : aucun appelant n'a à savoir comment la liste
+## est écrite — ni même COMBIEN d'états un effet en porte, ce dont l'écran de combat se sert pour montrer un sigle
+## PAR ÉTAT POSÉ.
 @export var statuts_infliges: PackedStringArray = PackedStringArray()
 ## ⭐⭐⭐⭐⭐ L'ÉTAT QUE CET EFFET **LÈVE** — l'opposé du champ du dessus, et le pendant exact de ce que la fiche d100
 ## porte depuis toujours (`FicheCapacite.statut_leve` / `statuts_soignes`). Les mots de l'auteur, 26 déc. 2026 :
@@ -101,13 +97,25 @@ extends Resource
 ##     fatigue) et un état `reserve_aux_morts` échappent encore. « Nomme-moi » et « ne me lève jamais » ne sont pas
 ##     la même phrase (voir FicheEntite._etat_echappe_a_la_levee).
 ##
-## ⚠️ C'est une LISTE, comme `FicheCapacite.statuts_soignes` : un remède peut en soigner plusieurs. VIDE (le défaut) ne
+## ⚠️ C'est une LISTE, comme `statuts_infliges` : un remède peut en soigner plusieurs. VIDE (le défaut) ne
 ## change rien du tout — les 83 effets DISPEL du catalogue ne portent pas ce champ et gardent leur sémantique d'hier,
 ## celle des catégories.
 ##
 ## ⭐⭐⭐⭐⭐ ET LE MENU VIENT DU CATALOGUE, comme `statut_inflige` : les identifiants des états ÉCRITS
 ## (`Statuts.get_ids_des_fichiers`, des cases à cocher). Une faute de frappe, ici, ferait qu'aucun état ne serait levé.
 @export var statuts_leves: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐⭐⭐ LES ÉTATS DU CATALOGUE AUXQUELS CET EFFET REND INSENSIBLE (5 janv. 2027 — l'auteur, sur les
+## immunités d'une capacité : « sur la deuxième remarque d'ailleurs ça aussi on le migrera en champ ça semble
+## logique »). C'est la liste que la FICHE d'une capacité portait (`FicheCapacite.statuts_immunises`), et son
+## exact pendant — la même que `statuts_infliges`, dans l'autre sens.
+##
+## ⚠️⚠️ DEUX FORMES, ET LES DEUX SONT LUES (voir FicheEntite.get_immunites) : `type_statuts` nomme l'état d'un
+## effet `IMMUNITE_STATUTS` — la forme d'autorité, celle où le TYPE de l'effet dit ce qu'il fait —, et cette
+## liste-ci porte ce qu'un effet de n'importe quel type protège, sans exiger qu'il soit une immunité (les
+## « Immunités » d'une créature, un pouvoir qui protège celui qu'il touche).
+## ⚠️ UNE IMMUNITÉ N'EST PAS UNE LEVÉE : ici on empêche d'ATTRAPER l'état (voir FicheEntite.est_immunise_contre,
+## l'unique juge, que `appliquer_statut` consulte) ; `statuts_leves`, juste au-dessus, le RETIRE.
+@export var statuts_immunises: PackedStringArray = PackedStringArray()
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
 ##
@@ -707,28 +715,76 @@ func duree_effective(niveau_lanceur: int = 0, base: int = 0) -> int:
 	return maxi(0, base + paliers * duree_scaling_strength)
 
 
-## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE — LA SEULE PORTE, et c'est elle qui fait GAGNER LA LISTE sur l'ancien champ
-## singulier : `statuts_infliges` quand il est rempli, `statut_inflige` sinon (la forme d'avant, encore lue).
+## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE — LA SEULE PORTE, et le SEUL endroit qui lit `statuts_infliges` (5 janv.
+## 2027 : elle lisait aussi l'ancien champ singulier, retiré depuis).
 ##
 ## ⚠️ Elle rend des identifiants NETTOYÉS et SANS DOUBLON, et écarte les vides : une case cochée par erreur, un espace
 ## autour, ne font pas poser deux fois le même état. Un effet qui n'annonce rien rend une liste vide — ce que les
 ## appelants lisent comme « je ne pose aucun état ».
 ##
-## ⭐⭐⭐ ELLE EXISTE POUR QU'AUCUN APPELANT N'AIT À CONNAÎTRE LES DEUX CHAMPS : `ApplicationEffets` la lit pour POSER
-## les états (un par état, chacun avec ses chances, sa sauvegarde et sa source) et pour savoir quels états un coup
-## porte déjà (`etats_portes_par_les_effets`, qui fait taire l'ancien champ d'une capacité).
+## ⭐⭐⭐ ELLE EXISTE POUR QU'AUCUN APPELANT N'AIT À CONNAÎTRE LA FORME DU CHAMP : `ApplicationEffets` la lit pour
+## POSER les états (un par état, chacun avec ses chances, sa sauvegarde et sa source), et l'écran de combat pour
+## montrer un SIGLE PAR ÉTAT RÉELLEMENT POSÉ.
 func les_etats_infliges() -> PackedStringArray:
 	var poses := PackedStringArray()
-	if statuts_infliges.is_empty():
-		var seul := statut_inflige.strip_edges()
-		if not seul.is_empty():
-			poses.append(seul)
-		return poses
 	for identifiant in statuts_infliges:
 		var propre := identifiant.strip_edges()
 		if not propre.is_empty() and not poses.has(propre):
 			poses.append(propre)
 	return poses
+
+
+## ==============================================================================
+## LA LEVÉE PAR LISTE — LA RÈGLE, ET UN SEUL ENDROIT OÙ ELLE VIT
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LES ÉTATS DE `portes` QUE CET EFFET LÈVE, dans leur ordre (5 janv. 2027) : c'est LA règle de la levée
+## par liste, et la seule copie qui existe. La fiche d'une capacité la lui délègue (voir `get_statuts_a_lever`) et
+## l'application d'un effet `CURE_STATUT` s'en sert telle quelle — les deux clients du jeu lisent donc la même.
+##
+## Elle ne rend QUE ce que la cible PORTE VRAIMENT : un état nommé mais absent ne se dit pas, et un état inconnu du
+## catalogue ne lève rien.
+##
+## ⚠️⚠️ LES DEUX SENTINELLES ÉLARGISSENT SA PORTÉE, et elles viennent du vocabulaire du classeur :
+##   • `"*"` (`FicheCapacite.TOUS_LES_STATUTS`) : tout — c'est la SolDew, qui relève un mort — SAUF ce qui exige
+##     d'être nommé (voir `Statuts.exige_un_ciblage`) : une potion universelle ne répare pas un Drain de niveau ;
+##   • `"all-status_alive"` : tout SAUF ce que le catalogue réserve aux morts (« Mort », « Cendres ») : la
+##     délivrance complète d'un vivant, qui ne ranime ni ne ressuscite.
+## ⚠️ ET « NE ME LÈVE JAMAIS » PASSE AVANT TOUT (voir `Statuts.est_dissipable`) : un état à `dispellable = false`
+## — les paliers de fatigue — échappe même à « * », parce qu'un garde-fou sans exception n'en est pas un.
+func etats_a_lever(portes: PackedStringArray) -> PackedStringArray:
+	return etats_leves_par(statuts_leves, portes)
+
+
+## La MÊME règle, sur une liste d'états nommés qu'on lui donne : elle est `static` parce que la fiche d'une
+## capacité, elle, réunit les listes de TOUS ses effets (et le groupe d100) avant de poser la question une fois.
+## ⚠️ Deux façons d'écrire la levée d'une capacité en feraient deux vérités : c'est celle-ci, et rien d'autre.
+static func etats_leves_par(statuts_leves: PackedStringArray, portes: PackedStringArray) -> PackedStringArray:
+	var nommes := PackedStringArray()
+	for identifiant in statuts_leves:
+		var propre := identifiant.strip_edges()
+		if not propre.is_empty() and not nommes.has(propre):
+			nommes.append(propre)
+	if nommes.is_empty():
+		return PackedStringArray()
+	var a_lever := PackedStringArray()
+	if nommes.has(FicheCapacite.TOUS_LES_STATUTS):
+		for statut in portes:
+			if Statuts.est_dissipable(statut) and not Statuts.exige_un_ciblage(statut):
+				a_lever.append(statut)
+		return a_lever
+	var des_vivants := nommes.has(FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS)
+	for statut in portes:
+		if not Statuts.est_dissipable(statut):
+			continue
+		if des_vivants:
+			# ⭐⭐⭐ « TOUT SAUF LES MORTS » N'EST PAS « TOUT » : la sentinelle ne prend pas ce qui exige d'être
+			# nommé — ce serait exactement le Dispel universel que ces états refusent (voir Statut).
+			if not Statuts.est_reserve_aux_morts(statut) and not Statuts.exige_un_ciblage(statut):
+				a_lever.append(statut)
+		elif nommes.has(statut):
+			a_lever.append(statut)
+	return a_lever
 
 
 ## ==============================================================================
@@ -764,10 +820,8 @@ func _validate_property(propriete: Dictionary) -> void:
 		# alors que celui des types porte les DEUX moitiés — c'est la séparation que l'auteur a demandée.
 		"type_statuts":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
-		"statut_inflige":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
-		# ⭐⭐⭐⭐⭐ ET SON PLURIEL PARLE LE MÊME VOCABULAIRE (26 déc. 2026) : les états que cet effet POSE, par leur
-		# identifiant. Le champ singulier du dessus reste lu en secours, et c'est `les_etats_infliges` qui les réunit.
+		# ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE PARLENT LE MÊME VOCABULAIRE (26 déc. 2026) : le champ singulier qui
+		# les doublait a été retiré le 5 janv. 2027, et c'est `les_etats_infliges` qui les rend, nettoyés.
 		"statuts_infliges":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		# ⭐⭐⭐⭐⭐ ET LA PROTECTION ANTI-MAGIE PARLE SON PROPRE VOCABULAIRE (26 déc. 2026) : les trois mots de
@@ -779,6 +833,11 @@ func _validate_property(propriete: Dictionary) -> void:
 		# ⭐⭐⭐⭐⭐ ET L'OPPOSÉ PARLE LE MÊME VOCABULAIRE (26 déc. 2026) : les états que cet effet LÈVE, par leur
 		# identifiant — les mêmes cases à cocher que `statut_inflige`, puisqu'il s'agit des mêmes états.
 		"statuts_leves":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ ET LES IMMUNITÉS PARLENT LE MÊME VOCABULAIRE QUE LES ÉTATS (5 janv. 2027) : les identifiants des
+		# états ÉCRITS, en cases à cocher, exactement comme `statuts_infliges` et `statuts_leves` — c'est le même
+		# catalogue, et une faute de frappe ici ferait qu'un pouvoir ne protège de rien, en silence.
+		"statuts_immunises":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		# ⚠️ ET CELUI DES LEVÉES N'EST NI L'UN NI L'AUTRE : les catégories du code PUIS celles des états écrits.
 		"categories_dispel":

@@ -18,6 +18,5 @@ If you choose a target that is held shut with arcane lock, that spell is suppres
 When you cast the spell, a loud knock, audible from as far away as 300 feet, emanates from the target object."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 range_squares = 6

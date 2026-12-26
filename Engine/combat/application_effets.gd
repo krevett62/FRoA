@@ -205,9 +205,9 @@ static func appliquer_et_rendre(
 		if cibles_ecartees.has(membre):
 			continue
 		# ⚠️⚠️ PAS DE DOUBLE POSE : dès qu'un EFFET de la liste porte lui-même cet état (voir
-		# EffetCapacite.statut_inflige), c'est LUI qui le pose — avec ses chances — et le champ `statut`
-		# de la source se tait. C'est ce qui permet aux DEUX FORMES de cohabiter (une capacité qui garde
-		# son ancien champ tout en ayant l'état dans ses effets) sans que l'état tombe deux fois.
+		# EffetCapacite.les_etats_infliges), c'est LUI qui le pose — avec ses chances — et le `statut` de la
+		# source se tait. C'est ce qui permet aux DEUX FORMES de cohabiter (le groupe d100 d'un pouvoir, qui
+		# annonce l'état à côté de ses effets) sans que l'état tombe deux fois.
 		if portes_par_les_effets.has(identifiant):
 			continue
 		for phrase in _appliquer_l_etat(statut, nom_source, effets, membre, niveau_effet, lanceur,
@@ -251,12 +251,14 @@ static func appliquer_et_rendre(
 						resultat.ajouter(
 								lanceur, effet_de_riposte, ici_riposte, avant_riposte,
 								resultat._instantane(lanceur), false)
-						# ⭐ L'ÉTAT QUE LA RIPOSTE INFLIGE, S'IL Y EN A UN : il tombe sur L'ATTAQUANT, comme les
+						# ⭐ LES ÉTATS QUE LA RIPOSTE INFLIGE, S'IL Y EN A : ils tombent sur L'ATTAQUANT, comme les
 						# dégâts (un bouclier de feu qui embrase qui le frappe). `resistible` est vrai — c'est un
 						# état SUBI, et la résistance magique aux états de l'attaquant doit pouvoir le refuser.
-						if not effet_de_riposte.statut_inflige.strip_edges().is_empty():
+						# ⚠️ UN PAR ÉTAT (5 janv. 2027) : c'est la porte de l'effet qui les rend, comme partout
+						# ailleurs — un effet qui en porte deux les pose tous les deux, chacun avec sa sauvegarde.
+						for etat_de_riposte in effet_de_riposte.les_etats_infliges():
 							resultat.phrases.append_array(lanceur.appliquer_statut(
-									effet_de_riposte.statut_inflige, 1, nom_de_riposte,
+									etat_de_riposte, 1, nom_de_riposte,
 									effet_de_riposte, false, effet_de_riposte.niveau_effet, true,
 									lanceur.level, niveau_depense))
 
@@ -319,7 +321,7 @@ static func _les_ripostes_de(porteur: FicheEntite) -> Array[Dictionary]:
 		var effets: Array[EffetCapacite] = []
 		for element in passive.effets_hit:
 			var effet: EffetCapacite = element
-			if effet != null and effet.statut_inflige.strip_edges().is_empty():
+			if effet != null and effet.les_etats_infliges().is_empty():
 				effets.append(effet)
 		if not effets.is_empty():
 			liste.append({ "nom": passive.nom, "effets": effets, "fois": 1 })
@@ -415,7 +417,6 @@ static func _la_moitie_du_drain(effet: EffetCapacite, type: GameConstants.Effect
 	var moitie := effet.duplicate() as EffetCapacite
 	moitie.type = type
 	moitie.chance = 100
-	moitie.statut_inflige = ""
 	moitie.statuts_infliges = PackedStringArray()
 	moitie.statuts_leves = PackedStringArray()
 	return moitie
@@ -831,6 +832,20 @@ static func _appliquer_un_effet(
 			for ligne in refus:
 				logs.append("  " + ligne)
 
+		GameConstants.Effect.CURE_STATUT:
+			# ⭐⭐⭐⭐⭐ LA LEVÉE QUI NE PREND QUE CE QU'ELLE NOMME (5 janv. 2027, voir GameConstants.Effect) : c'est
+			# la forme que la FICHE d'une capacité portait depuis toujours, et son application est la même partout.
+			# ⚠️⚠️ LA RÈGLE N'EST PAS ICI : `etats_a_lever` rend les états de la cible que CET effet lève, dans
+			# leur ordre — un seul exemplaire de cette règle, partagé avec la porte de la fiche.
+			# ⚠️ AUCUN DÉ N'EST TIRÉ ET AUCUNE MÉTHODE N'EST LUE : une levée qui se joue appartient au Dispel et à
+			# ses deux éditions (`methode_dispel`) ; un cure_statut guérit ce qu'il annonce, un point.
+			var etats_gueris := effet.etats_a_lever(membre.get_statuts_actifs())
+			for statut_gueri in etats_gueris:
+				membre.retirer_statut(statut_gueri)
+			if not etats_gueris.is_empty():
+				logs.append("  %s est délivré (%d état(s) levé(s))" % [
+					_le_nom(membre, les_heros), etats_gueris.size()])
+
 		GameConstants.Effect.OBJET:
 			# ⭐⭐⭐⭐⭐ UN OBJET SE DONNE (23 déc. 2026) — et c'est ici que se tient la SEULE règle de ce que
 			# « gagner un objet » veut dire, pour un trésor de case, un autel, un événement de route ou un sort.
@@ -879,7 +894,7 @@ static func _appliquer_un_effet(
 				elif membre.retirer_item(dans_le_sac):
 					logs.append("  %s perd %s" % [_le_nom(membre, les_heros), dans_le_sac.get_nom_affiche()])
 
-	# 3. ⭐⭐⭐ L'ÉTAT QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige) : c'est LÀ que
+	# 3. ⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE LUI-MÊME (voir EffetCapacite.les_etats_infliges) : c'est LÀ que
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Il
 	#    vient APRÈS la valeur de l'effet, jamais avant, et jamais sur un mort.
 	logs.append_array(_poser_l_etat_de_l_effet(
@@ -896,11 +911,11 @@ static func _appliquer_un_effet(
 ## part avec l'état et multiplie ses effets de base — un piège à dards « niveau 3 » empoisonne trois
 ## fois plus fort, avec le même « poison » du catalogue.
 ##
-## ⚠️⚠️ C'EST LA FORME ANCIENNE — un état ANNONCÉ À CÔTÉ DES EFFETS (FicheCapacite.statut_inflige, le
-## `statut` d'un piège, d'un autel, d'un événement). Depuis le 18 déc. 2026, un effet peut porter le
-## sien (`EffetCapacite.statut_inflige`), et c'est `_poser_l_etat_de_l_effet` qui s'en charge, un état
-## par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée que si
-## l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
+## ⚠️⚠️ C'EST L'ÉTAT ANNONCÉ À CÔTÉ DES EFFETS — le `statut` d'un piège, d'un autel, d'un événement, ou le
+## groupe d100 d'un pouvoir du classeur : la fiche d'une CAPACITÉ n'en porte plus, depuis le 5 janv. 2027. Un
+## effet, lui, porte les siens (`EffetCapacite.statuts_infliges`), et c'est `_poser_l_etat_de_l_effet` qui s'en
+## charge, un état par effet, chacun avec ses chances. Les deux formes vivent ensemble : celle-ci n'est appelée
+## que si l'état n'est porté par AUCUN effet de la liste (voir `etats_portes_par_les_effets`).
 static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[EffetCapacite],
 		membre: FicheEntite, niveau: int = 0, lanceur: FicheEntite = null,
 		niveau_du_lanceur: int = 0, niveau_du_slot: int = -1, niveau_du_sort: int = 0) -> Array[String]:
@@ -942,7 +957,7 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 	return logs
 
 
-## ⭐⭐⭐ L'ÉTAT QU'UN EFFET POSE LUI-MÊME (voir EffetCapacite.statut_inflige), appelé à la fin de
+## ⭐⭐⭐ LES ÉTATS QU'UN EFFET POSE LUI-MÊME (voir EffetCapacite.les_etats_infliges), appelés à la fin de
 ## l'application de CET effet — jamais avant : ses chances ont été tirées, sa sauvegarde a été jouée, et
 ## un effet annulé n'a même pas atteint ce point.
 ##
@@ -960,9 +975,9 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	var logs: Array[String] = []
 	if effet == null or membre == null or not membre.est_vivant():
 		return logs
-	# ⚠️⚠️ ET UN EFFET EN POSE AUTANT QU'IL VEUT (26 déc. 2026) : `statuts_infliges` d'abord, l'ancien champ
-	# singulier `statut_inflige` sinon — c'est `les_etats_infliges` qui en décide, la même porte que partout
-	# ailleurs. Un effet qui n'annonce aucun état ne pose rien, comme avant.
+	# ⚠️⚠️ ET UN EFFET EN POSE AUTANT QU'IL VEUT (26 déc. 2026) : tous ses états sont posés, chacun avec ses
+	# chances — c'est `les_etats_infliges` qui les rend, la même porte que partout ailleurs, et l'ancien champ
+	# singulier qu'elle lisait en secours a été retiré le 5 janv. 2027. Un effet sans état ne pose rien.
 	if bool(verdict.get("resiste", false)):
 		return logs
 	# ⚠️ La source de l'état EST cet effet : c'est lui qui donne à l'état sa durée et, s'il se déclenche
@@ -974,7 +989,7 @@ static func _poser_l_etat_de_l_effet(effet: EffetCapacite, membre: FicheEntite, 
 	return logs
 
 
-## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.statut_inflige).
+## ⭐⭐⭐ LES ÉTATS QUE LES EFFETS D'UNE LISTE PORTENT EUX-MÊMES (voir EffetCapacite.les_etats_infliges).
 ##
 ## C'est ce qui permet à l'ANCIENNE forme de ne pas poser deux fois le même état : dès qu'un effet du
 ## coup porte l'état, le champ `statut_inflige` de la capacité se tait. Le cas se produit dès qu'une
@@ -987,7 +1002,7 @@ static func etats_portes_par_les_effets(effets: Array[EffetCapacite]) -> PackedS
 	for effet in effets:
 		if effet == null:
 			continue
-		# ⚠️ UNE RIPOSTE N'EST PAS UNE POSE (17 déc. 2026) : son `statut_inflige` tombera sur L'ATTAQUANT plus
+		# ⚠️ UNE RIPOSTE N'EST PAS UNE POSE (17 déc. 2026) : ses états tomberont sur L'ATTAQUANT plus
 		# tard, quand son porteur sera frappé — il ne compte donc pas parmi les états que la SOURCE pose sur sa
 		# cible, qui est la seule chose que cette fonction raconte (voir le « pas de double pose »).
 		if effet.type == GameConstants.Effect.RIPOSTE:

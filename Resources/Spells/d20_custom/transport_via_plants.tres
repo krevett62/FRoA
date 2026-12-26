@@ -12,7 +12,6 @@ description = "École : Conjuration   —   Incantation : 1 action   —   Port�
 This spell creates a magical link between a Large or larger inanimate plant within range and another plant, at any distance, on the same plane of existence. You must have seen or touched the destination plant at least once before. For the duration, any creature can step into the target plant and exit from the destination plant by using 5 feet of movement."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 portee = 2
 range_squares = 1

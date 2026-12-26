@@ -18,7 +18,6 @@ This spell closes all mortal wounds, but it doesn't restore missing body parts. 
 Coming back from the dead is an ordeal. The target takes a -4 penalty to all attack rolls, saving throws, and ability checks. Every time the target finishes a long rest, the penalty is reduced by 1 until it disappears."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

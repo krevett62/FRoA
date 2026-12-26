@@ -22,7 +22,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_aa6b7")]([SubResource("Resource_g4iso")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_a32sp"]
@@ -40,7 +39,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_aa6b7")]([SubResource("Resource_a32sp")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_0apoa"]
@@ -50,7 +48,6 @@ description = "Insensible à ces états : Aveuglement."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind")
 
 [resource]
 script = ExtResource("5_oftt3")
@@ -68,7 +65,7 @@ classe_armure = 12
 vigueur = 1
 reflexe = 1
 volonte = -1
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind")
 hd = "2d8+2"
 pv_actuels = 11
 pv_max = 11

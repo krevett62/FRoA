@@ -29,7 +29,6 @@ If the creature is physically broken while petrified, it suffers from similar de
 
 If you maintain your concentration on this spell for the entire possible duration, the creature is turned to stone until the effect is removed."
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 2

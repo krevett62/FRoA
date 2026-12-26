@@ -14,7 +14,6 @@ Choose one creature you can see within range. Yellow strips of magical energy lo
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 30

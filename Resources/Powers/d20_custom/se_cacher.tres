@@ -11,5 +11,3 @@ description = "Se dérober aux regards : un jet d'adresse contre la perception d
 categorie = "Aptitude"
 patron = "se_cacher"
 cost = 4
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()

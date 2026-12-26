@@ -20,7 +20,6 @@ Until the spell ends, bits of rock spread across your body, and you gain the fol
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

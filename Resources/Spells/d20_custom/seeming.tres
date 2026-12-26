@@ -18,7 +18,6 @@ The changes wrought by this spell fail to hold up to physical inspections. For e
 A creature can use its action to inspect a target and make an Intelligence (Investigation) check against your spell save DC. If it succeeds, it becomes aware that the target is disguised."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 3

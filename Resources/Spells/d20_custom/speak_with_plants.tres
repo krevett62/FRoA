@@ -20,7 +20,6 @@ If a plant creature is in the area, you can communicate with it as if you shared
 This spell can cause the plants created by the entangle spell to release a restrained creature."
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
 portee = 1
 forme_de_zone = 5

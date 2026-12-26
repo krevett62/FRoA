@@ -24,7 +24,6 @@ The next time you hit a creature with a melee weapon attack during this spell's 
 A creature blinded by this spell makes another Constitution saving throw at the end of each of its turns. On a successful save, it is no longer blinded."
 niveau_slot = 3
 effets = Array[ExtResource("1_luocm")]([SubResource("Resource_wxsmb")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

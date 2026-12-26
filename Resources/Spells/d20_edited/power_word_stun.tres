@@ -25,7 +25,6 @@ You speak a word of power that can overwhelm the mind of one creature you can se
 
 The stunned target must make a Constitution saving throw at the end of each of its turns. On a successful save, this stunning effect ends."
 niveau_slot = 8
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 2

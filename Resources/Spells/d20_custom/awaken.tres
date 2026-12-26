@@ -14,7 +14,6 @@ After spending the casting time tracing magical pathways within a precious gemst
 The awakened beast or plant is charmed by you for 30 days or until you and your companions do anything harmful to it. When the charmed condition ends, the awakened creature chooses whether to remain friendly to you, based on how you treated it while it was charmed."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

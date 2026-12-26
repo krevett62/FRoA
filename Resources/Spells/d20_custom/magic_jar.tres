@@ -24,7 +24,6 @@ If the container is destroyed or the spell ends, your soul immediately returns t
 When the spell ends, the container is destroyed."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

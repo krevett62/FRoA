@@ -14,6 +14,5 @@ A Large quasi-real, horse-like creature appears on the ground in an unoccupied s
 For the duration, you or a creature you choose can ride the steed. The creature uses the statistics for a riding horse, except it has a speed of 100 feet and can travel 10 miles in an hour, or 13 miles at a fast pace. When the spell ends, the steed gradually fades, giving the rider 1 minute to dismount. The spell ends if you use an action to dismiss it or if the steed takes any damage."
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

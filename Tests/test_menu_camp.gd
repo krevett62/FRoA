@@ -843,8 +843,17 @@ func test_objets_du_catalogue_au_camp() -> void:
 	print("  MoonDew nomme %s comme états à lever" % str(lune.get_statuts_soignes()))
 	var soleil: FicheCapacite = CatalogueObjets.get_par_id("soldew").capacite_utilisation[0]
 	_verifier(soleil.cible_les_morts, "Celui de SolDew relève aussi")
-	_verifier(soleil.soigne_tous_les_statuts, "…mais lui lève TOUS les états")
-	_egal(soleil.get_statuts_soignes().size(), 0, "…et n'en nomme donc aucun en particulier")
+	# ⚠️⚠️ LA FORME DE LA LEVÉE A CHANGÉ (5 janv. 2027) : la fiche d'une capacité n'a plus de drapeau ni de
+	# liste à elle — ce qu'un remède lève est ce que ses EFFETS annoncent (`EffetCapacite.statuts_leves`), où
+	# « tout » s'écrit par la sentinelle que la règle connaît. On la cherche donc sur les effets, et pas sur
+	# une fiche qui ne la porte plus.
+	var ce_que_soldew_leve := PackedStringArray()
+	for effet in soleil.effets:
+		for leve in effet.statuts_leves:
+			if not ce_que_soldew_leve.has(leve):
+				ce_que_soldew_leve.append(leve)
+	_verifier(ce_que_soldew_leve.has(FicheCapacite.TOUS_LES_STATUTS), "…mais lui lève TOUS les états")
+	_egal(ce_que_soldew_leve.size(), 1, "…et n'en nomme donc aucun en particulier")
 
 	# ⚠️ On rend la partie au d20 : le système est une donnée de partie, partagée entre les tests.
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20

@@ -32,7 +32,6 @@ forme_de_zone = 2
 taille_de_zone = 8
 niveau_slot = 5
 effets = Array[ExtResource("1_do4as")]([SubResource("Resource_c4ibd")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 12

@@ -32,9 +32,11 @@ extends RefCounted
 ##                       Le discriminant est la difficulté ÉCRITE : sans elle, ce n'est pas un
 ##                       pouvoir mais un trait qui PARLE de sauvegardes (Résistance légendaire) —
 ##                       il reste une description.
-##   <conditionImmune> → une capacité PASSIVE « Immunités » qui porte `statuts_immunises` : c'est
-##                       elle que lit `FicheEntite.get_immunites()`, et `appliquer_statut` teste
-##                       l'immunité AVANT de poser l'état (comme le ApplyStatus du classeur). Les
+##   <conditionImmune> → le champ `statuts_immunises` DE LA CRÉATURE : c'est lui que lit
+##                       `FicheEntite.get_immunites()`, et `appliquer_statut` teste l'immunité
+##                       AVANT de poser l'état (comme le ApplyStatus du classeur). ⚠️ Ce n'est plus
+##                       la capacité « Immunités » : depuis le 5 janv. 2027 la fiche d'une capacité
+##                       n'a plus de liste à elle, et un trait du corps n'est pas un talent. Les
 ##                       conditions que le moteur ne nomme pas — restrained, grappled, prone,
 ##                       deafened, unconscious, incapacitated, invisible — sont RELEVÉES au rapport
 ##                       et laissées de côté, et « exhaustion » est déjà le système de Fatigue du
@@ -424,7 +426,7 @@ static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 		vus[pouvoir.nom.to_lower()] = true
 		monstre.capacites_innées.append(pouvoir)
 	monstre.capacites_innées.append_array(_descriptions(bloc, monstre, notes, vus, recenses))
-	monstre.capacites_innées.append_array(_immunites(bloc, monstre, recenses))
+	_immunites(bloc, monstre, recenses)
 
 	# L'attaque de BASE de la fiche : la première attaque du monstre. Elle sert quand l'IA n'a pas de
 	# capacité à jouer, et l'arène s'en sert aussi. ⚠️ ÉCART : le bonus du fichier comprend déjà la
@@ -884,7 +886,6 @@ static func _attaques(bloc: String, monstre: FicheEntite, notes: PackedStringArr
 			# l'intention de la rejouer. C'est LUI que la fiche prendra pour source de l'état
 			# (voir FicheCapacite.get_effet_de_l_etat), et c'est sa sauvegarde qui le refuse.
 			if not rider.is_empty():
-				capacite.statut_inflige = str(rider["etat"])
 				var effet_rider := EffetCapacite.new()
 				effet_rider.type = GameConstants.Effect.DAMAGE
 				effet_rider.cible_stat = GameConstants.EffectTarget.HP
@@ -894,6 +895,10 @@ static func _attaques(bloc: String, monstre: FicheEntite, notes: PackedStringArr
 				effet_rider.formule = degats_rider if not degats_rider.is_empty() else "0"
 				effet_rider.type_degats = rider["type_degats"] as GameConstants.TypeDegats
 				effet_rider.stat_effet = GameConstants.Abilities.NONE
+				# ⭐⭐⭐⭐⭐ L'ÉTAT VIT DANS L'EFFET QUI LE PORTE (5 janv. 2027) : la fiche d'une capacité n'a plus de
+				# champ d'état. C'est cet effet — celui du rider, qui porte sa sauvegarde — que la fiche prendra pour
+				# source de l'état (voir FicheCapacite.get_effet_de_l_etat), et c'est sa sauvegarde qui le refuse.
+				effet_rider.statuts_infliges = PackedStringArray([str(rider["etat"])])
 				effet_rider.sauvegarde = rider["sauvegarde"] as GameConstants.TypeSauvegarde
 				effet_rider.stat_dd = rider["stat"] as GameConstants.Abilities
 				effet_rider.dd_fixe = int(rider["dd"])
@@ -949,7 +954,8 @@ static func _actions_a_sauvegarde(bloc: String, monstre: FicheEntite, notes: Pac
 					continue
 				liste.append(capacite)
 				notes.append("%s : pouvoir à sauvegarde « %s » (%s, %s)" % [
-					monstre.nom, capacite.nom, capacite.statut_inflige if not capacite.statut_inflige.is_empty() else "sans état",
+					monstre.nom, capacite.nom,
+					capacite.get_etat_pose() if not capacite.get_etat_pose().is_empty() else "sans état",
 					capacite.effets[0].formule if not capacite.effets.is_empty() else "sans dégâts"
 				])
 	return liste
@@ -981,7 +987,8 @@ static func _pouvoir_a_sauvegarde(nom: String, texte: String, recenses: Dictiona
 	capacite.defense_ciblee = "classe_armure"
 	# AUCUN jet d'attaque : c'est la CIBLE qui se défend, et chaque effet porte sa sauvegarde.
 	capacite.no_attack = true
-	capacite.statut_inflige = etat
+	# ⭐⭐⭐ L'ÉTAT N'EST PLUS ÉCRIT ICI (5 janv. 2027) : le champ de la fiche a été retiré, et l'état se pose par
+	# l'effet qui porte la sauvegarde — voir la fin de cette fonction.
 
 	# Ce que la fiche annonce, en clair : la sauvegarde, la difficulté écrite, et ce que le pouvoir
 	# fait de plus qu'un état (des dégâts).
@@ -1030,6 +1037,14 @@ static func _pouvoir_a_sauvegarde(nom: String, texte: String, recenses: Dictiona
 		garde.si_reussite = GameConstants.EffetSauvegarde.ANNULE
 		capacite.effets.append(garde)
 
+	# ⭐⭐⭐⭐⭐ L'ÉTAT SE POSE PAR L'EFFET QUI PORTE LA SAUVEGARDE (5 janv. 2027) : la fiche d'une capacité n'a plus de
+	# champ d'état, et c'est cet effet — les dégâts du coup, ou la « garde » à zéro dégât — qui juge l'état et que la
+	# fiche prendra pour source (voir FicheCapacite.get_effet_de_l_etat), tout comme la durée juste en dessous. C'est
+	# donc LUI qui le porte, un état par effet, comme partout ailleurs dans le moteur.
+	if not etat.is_empty() and not capacite.effets.is_empty():
+		var porteur_de_l_etat: EffetCapacite = capacite.effets[0]
+		porteur_de_l_etat.statuts_infliges = PackedStringArray([etat])
+
 	# ⭐ LA DURÉE ET LA RÉPÉTITION DU JET se posent sur l'effet qui PORTE la sauvegarde : quand
 	# l'état tombe, c'est lui que le combat transmet à la fiche (FicheCapacite.get_effet_de_l_etat),
 	# et l'état emporte alors « for 1 minute » et « à rejouer à chaque tour » — le catalogue, lui,
@@ -1042,20 +1057,22 @@ static func _pouvoir_a_sauvegarde(nom: String, texte: String, recenses: Dictiona
 	return capacite
 
 
-## ⭐ LES IMMUNITÉS D'ÉTAT : `<conditionImmune>` nomme les conditions auxquelles la créature est
+## ⭐⭐ LES IMMUNITÉS D'ÉTAT : `<conditionImmune>` nomme les conditions auxquelles la créature est
 ## insensible (« charmed, exhaustion, frightened, paralyzed, poisoned »). C'est exactement ce que
-## porte `FicheCapacite.statuts_immunises`, sur une capacité PASSIVE — `FicheEntite.get_immunites()`
-## les lit pour `est_immunise_contre`, et `appliquer_statut` teste l'immunité **AVANT** de poser
-## l'état, comme le `ApplyStatus` du classeur d'origine.
+## porte `FicheEntite.statuts_immunises` — LE CHAMP DE LA CRÉATURE, et non plus une capacité à elle :
+## depuis le 5 janv. 2027 la fiche d'une capacité n'a plus de liste d'immunités (ce qu'une capacité
+## protège est ce que ses EFFETS protègent), et une créature n'a pas à se donner un talent
+## « Immunités » pour un trait de son corps. `FicheEntite.get_immunites()` le lit pour
+## `est_immunise_contre`, et `appliquer_statut` teste l'immunité **AVANT** de poser l'état, comme le
+## `ApplyStatus` du classeur d'origine.
 ##
-## Une SEULE capacité les porte toutes : c'est ainsi que le compendium les écrit (une liste), et la
-## fiche les montre d'un bloc. Rien n'est créé quand aucune condition ne correspond — une capacité
-## vide s'afficherait pour ne rien dire.
-static func _immunites(bloc: String, monstre: FicheEntite, recenses: Dictionary) -> Array[FicheCapacite]:
-	var liste: Array[FicheCapacite] = []
+## ⚠️ ELLE N'EST PLUS UNE CAPACITÉ : elle ne rend donc RIEN (`void`) et n'existe que pour la ligne de
+## son appelant. C'est le champ de la créature qui porte les états, et il ne montre rien quand il est
+## vide — là où l'ancienne capacité vide s'affichait pour ne rien dire.
+static func _immunites(bloc: String, monstre: FicheEntite, recenses: Dictionary) -> void:
 	var brutes := _champ(bloc, "conditionImmune")
 	if brutes.strip_edges().is_empty():
-		return liste
+		return
 
 	var ids := PackedStringArray()
 	for brute in brutes.split(","):
@@ -1073,21 +1090,16 @@ static func _immunites(bloc: String, monstre: FicheEntite, recenses: Dictionary)
 			# la liste de ce qu'il faudrait un jour, sans rien inventer aujourd'hui.
 			_recenser(recenses, "conditions immunisées sans état au catalogue", nom)
 	if ids.is_empty():
-		return liste
+		return
 
-	var lisible := PackedStringArray()
+	# ⭐⭐⭐⭐⭐ ELLE VA SUR LA CRÉATURE (5 janv. 2027) : le bestiaire se fabriquait une pseudo-capacité
+	# « Immunités » que la fiche montrait comme un talent, alors que c'est un trait de la créature. Le champ
+	# le dit tout seul, et il n'y a plus rien à créer.
+	# ⚠️ ON AJOUTE, ON N'ÉCRASE PAS : le champ de la créature peut déjà porter quelque chose, et l'import ne
+	# doit jamais lui retirer une immunité.
 	for id in ids:
-		lisible.append(Statuts.get_nom(id))
-	var capacite := FicheCapacite.new()
-	capacite.nom = "Immunités"
-	capacite.categorie = "Compétence"
-	capacite.type = GameConstants.TypeCapacite.PASSIF
-	capacite.cost = GameConstants.AbilityCost.NONE
-	capacite.systeme = GameConstants.SystemeRegles.D20
-	capacite.statuts_immunises = ids
-	capacite.description = "Insensible à ces états : %s." % ", ".join(lisible)
-	liste.append(capacite)
-	return liste
+		if not monstre.statuts_immunises.has(id):
+			monstre.statuts_immunises.append(id)
 
 
 ## Les traits, réactions, actions légendaires et sorts, en capacités PASSIVES qui ne portent que

@@ -21,7 +21,6 @@ Whispering to the spirits of nature, you create one of the following effects wit
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 3
 forme_de_zone = 2

@@ -43,8 +43,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_4ltrh"), SubResource("Resource_2vpjc")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_a0ii5"]
@@ -65,8 +63,6 @@ categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_wcvu1")]([SubResource("Resource_a0ii5")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("7_rvqu8")

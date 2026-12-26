@@ -24,6 +24,5 @@ At Higher Levels: When you cast this spell using a spell slot of 4th level or hi
 is_spell_attack = true
 niveau_slot = 3
 effets = Array[ExtResource("1_geun2")]([SubResource("Resource_av4de")])
-statuts_immunises = PackedStringArray()
 
 portee = 1

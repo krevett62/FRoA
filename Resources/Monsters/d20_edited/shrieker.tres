@@ -16,7 +16,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_tk41v"]
 script = ExtResource("1_hy6h8")
@@ -27,7 +26,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vxp75"]
 script = ExtResource("1_hy6h8")
@@ -36,7 +34,6 @@ description = "Insensible à ces états : Aveuglement, Peur."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind", "fear")
 
 [resource]
 script = ExtResource("5_iopp8")
@@ -52,7 +49,7 @@ chance = 1
 classe_armure = 5
 reflexe = -5
 volonte = -4
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind", "fear")
 hd = "3d8"
 pv_actuels = 13
 pv_max = 13

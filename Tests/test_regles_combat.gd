@@ -1381,7 +1381,7 @@ func test_les_renforts_et_les_soins_du_classeur() -> void:
 	_verifier(brume != null, "« Poison mist » est au catalogue")
 	_verifier(not brume.parametres_d100.porte_une_valeur, "Un pouvoir d'ÉTAT n'a aucune valeur")
 	_verifier(not brume.parametres_d100.agit_autrement_que_des_degats(), "…donc il ne frappe pas")
-	_egal(brume.statut_inflige, "poison", "…il empoisonne, et c'est tout ce qu'il fait")
+	_egal(brume.get_etat_pose(), "poison", "…il empoisonne, et c'est tout ce qu'il fait")
 
 	GameState.systeme_de_regles = systeme_avant
 	ecran.free()

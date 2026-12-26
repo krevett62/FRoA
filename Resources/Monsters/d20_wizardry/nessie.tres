@@ -40,8 +40,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_babxc"), SubResource("Resource_x4cth"), SubResource("Resource_8ffbl")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_rge8d"]
@@ -60,8 +58,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_q7bb1")]([SubResource("Resource_rge8d")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [resource]

@@ -28,7 +28,6 @@ Creatures and Objects: A creature or object summoned or created by magic tempora
 Dispel Magic: Spells and magical effects such as dispel magic have no effect on the sphere. Likewise, the spheres created by different antimagic field spells don't nullify each other."
 unused_placeholder = true
 niveau_slot = 8
-statuts_immunises = PackedStringArray()
 
 portee = 1
 forme_de_zone = 5

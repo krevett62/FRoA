@@ -19,17 +19,12 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
 		"srpg_categorie":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_SRPG)
-		# ⚠️⚠️ ET LES QUATRE CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES (25 déc. 2026) : des
-		# identifiants de `Statuts` (« poison », « sleep »), jamais un type de dégâts. ⚠️ Les deux couples se
-		# ressemblent — c'est justement pourquoi l'un propose les 62 mots des `types` et l'autre les 34 ÉTATS.
-		"statut_inflige":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
-		"statut_soigne":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
-		"statuts_soignes":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
-		"statuts_immunises":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ CETTE FICHE N'A PLUS AUCUN MENU D'ÉTAT, ET C'EST VOULU (5 janv. 2027) : `statut_inflige` a fermé le
+		# ban, puis `statut_soigne`, `statuts_soignes` et `statuts_immunises` le même jour. Un état vit DÉSORMAIS
+		# DANS L'EFFET qui le porte (voir EffetCapacite, qui porte leurs trois menus), et la fiche ne décrit plus que
+		# la capacité elle-même : son nom, ses coûts, son ciblage, sa catégorie. Les deux menus ci-dessus sont donc
+		# les seuls qui lui restent, parce qu'ils parlent de la CAPACITÉ et non de ses effets.
+		_: pass
 
 @export_group("Général")
 ## L'identifiant de la capacité (le slug) : c'est lui que les fiches, les dons, les objets, les patrons et les sauvegardes citent.
@@ -235,71 +230,43 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## Effets qui ne s'appliquent QUE si le coup a raté : la traînée de feu d'un sort manqué, le
 ## poison qui gicle d'une lame qui mord à côté. Vide = un coup raté ne fait rien de plus.
 @export var effets_miss: Array[EffetCapacite] = []
-## État du catalogue infligé à la cible quand la capacité porte (Statuts.get_ids()).
-## Ex. : une morsure d'araignée inflige « poison », un sort de givre « etourdissement ».
-## Vide = aucun état.
+## ⭐⭐⭐⭐⭐ OÙ VIT L'ÉTAT QU'UNE CAPACITÉ POSE (5 janv. 2027) : il n'y a PLUS de champ d'état sur cette fiche —
+## l'ancien `statut_inflige` a été RETIRÉ après la passe qui a porté les états des 22 pouvoirs du classeur dans leur
+## groupe d100, puis celle qui a vidé les 166 effets du d20. Un état vit donc dans L'EFFET qui le porte
+## (`EffetCapacite.statuts_infliges`, qui lui donne sa chance, sa sauvegarde et sa vie propres, et qui permet à un
+## même coup d'en poser plusieurs — « paralysie 30 %, mort 5 % »), ou, pour un pouvoir du CLASSEUR, dans le groupe de
+## ses paramètres d100 (`ParametresD100.statut_principal`).
 ##
-## ⚠️⚠️ C'EST LA FORME ANCIENNE, CELLE DE L'ÉTAT UNIQUE — et elle est TOUJOURS LUE (les colonnes du
-## classeur, les pouvoirs écrits à la main). Depuis le 18 déc. 2026, un état vit AUSSI dans l'effet qui
-## le porte (`EffetCapacite.statut_inflige`) : c'est ce qui donne à chaque état SA chance, sa sauvegarde
-## et sa vie propres, et ce qui permet à un même coup d'en poser plusieurs (« paralysie 30 %, mort
-## 5 % »). ⭐ Le même état dans les deux endroits n'est posé qu'UNE fois : dès qu'un effet le porte, ce
-## champ se tait (voir ApplicationEffets.etats_portes_par_les_effets).
+## ⚠️ LA SEULE QUESTION QU'UN APPELANT SE POSE EST « QUEL ÉTAT CETTE CAPACITÉ POSE-T-ELLE ? », et la réponse est
+## `get_etat_pose()`, plus bas : personne n'a à connaître les deux systèmes, ni la forme d'aucun champ.
 ##
-## ⚠️ Un pouvoir neuf écrit son état DANS SON EFFET, pas ici.
-@export var statut_inflige: String = ""
-## ⭐⭐ LE NIVEAU D'EFFET QUE LA CAPACITÉ DONNE À CET ÉTAT (voir EffetCapacite.formule_effective) :
-## « je pose un poison de niveau 3 » ⇒ ses effets de base comptent trois fois. 0 = aucun niveau, le cas
-## de tout ce qui existe — un état qui ne s'en sert pas ne change donc pas d'un pouce.
+## ⭐⭐⭐⭐⭐ LES CHAMPS D'ÉTAT DE CETTE FICHE ONT FERMÉ LE BAN, L'UN APRÈS L'AUTRE (5 janv. 2027) : `statut_inflige`
+## d'abord, puis `niveau_effet`, `statuts_soignes` / `statut_soigne`, `statuts_immunises` et
+## `soigne_tous_les_statuts`. L'auteur, mot pour mot : « Toutes ces variables peuvent en théorie s'exprimer dans un
+## EffetCapacite aucune raison de l'avoir à la racine (la Capacité se décrit: nom, couts, utilisation, ciblage,
+## categorie triangle, etc..) les EffetCapacite eux représentent ce que fait une capacité. »
 ##
-## ⚠️ C'est le CATALOGUE DE L'ÉTAT qui dit ce que ce nombre multiplie : le « 1d3 par tour » d'un poison
-## vit dans les effets du statut, pas ici. La capacité ne fait que prêter sa force à l'instant où elle
-## le pose — c'est ce qui permet à deux doses du même état de coexister, chacune avec la sienne.
-@export var niveau_effet: int = 0
-## LES ÉTATS DU CATALOGUE QUE LA CAPACITÉ SOIGNE (le pendant de `statut_inflige`) : l'Antidote qui
-## lève un poison, le sort de « Anti » du classeur d'origine.
+## OÙ ILS SONT MAINTENANT — et chacun derrière SA porte, parce qu'aucun appelant n'a à connaître la forme d'un champ :
+##   • POSER un état       → `EffetCapacite.statuts_infliges` (porte : `les_etats_infliges`), ou le groupe d100 d'un
+##                           pouvoir du classeur (`ParametresD100.statut_principal`) — porte : `get_etat_pose` ;
+##   • LEVER un état       → `EffetCapacite.statuts_leves`, porté par un effet `CURE_STATUT` (qui ne prend que ce
+##                           qu'il nomme) — la fiche délègue la règle à `EffetCapacite.etats_leves_par` ;
+##   • ÊTRE INSENSIBLE à   → `EffetCapacite.statuts_immunises`, ou le `type_statuts` d'un effet `IMMUNITE_STATUTS`
+##   • LE NIVEAU d'un état → `EffetCapacite.niveau_effet`, qui gagnait DÉJÀ sur celui d'ici.
 ##
-## ⭐ C'est une LISTE, et c'est le cas GÉNÉRAL — un remède qui n'en lève qu'un est une liste d'un
-## seul. Aucun remède n'a donc besoin d'un effet à lui pour dire « je lève ceci ET cela » :
-## l'Elixir of Health de 5e, qui délivre du poison, de la maladie, de la paralysie et de la
-## pétrification, écrit ses quatre identifiants ici. Le vocabulaire est celui du catalogue
-## (`Statuts.get_ids()`), le même que `statut_inflige` et `statuts_immunises`.
-##
-## ⭐ DEUX VALEURS PARTICULIÈRES, à côté des identifiants, disent « tout » en deux PORTÉES :
-##   • `TOUS_LES_STATUTS`             = « * » — tout, SANS exception (la SolDew, qui relève un mort) ;
-##   • `TOUS_LES_STATUTS_DES_VIVANTS`  = « all-status_alive » — tout SAUF ce qui appartient aux morts,
-##     c'est-à-dire « Mort » et « Cendres », que le catalogue marque `reserve_aux_morts`. C'est la
-##     délivrance complète d'un vivant : un remède qui purifie sans jamais ranimer ni ressusciter.
-## Le drapeau `soigne_tous_les_statuts` ci-dessous reste la forme la plus large, et vaut « * ».
-const TOUS_LES_STATUTS := "*"
-const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
+## ⚠️ DEUX SENTINELLES RESTENT ICI, ET CE SONT DES MOTS, PAS DES DONNÉES : `TOUS_LES_STATUTS` (« tout ») et
+## `TOUS_LES_STATUTS_DES_VIVANTS` (« tout sauf ce qui appartient aux morts ») s'écrivent dans une LISTE d'états —
+## celle d'un effet comme celle que la fiche réunit. Leur règle vit dans `EffetCapacite.etats_leves_par`.
 ##
 ## ⚠️ La fiche ne VÉRIFIE pas ces identifiants (un état inconnu ne lève simplement rien) : c'est
 ## `Tests/test_catalogue_pouvoirs.gd` qui les confronte au catalogue, sur tout le catalogue.
-@export var statuts_soignes: PackedStringArray = []
-## ⚠️ LA FORME ANCIENNE, gardée pour ce qui est DÉJÀ ÉCRIT : un seul identifiant, celui que portent
-## les pouvoirs du classeur importés (le « dead » du MoonDew). Elle est TOUJOURS LUE — voir
-## get_statuts_soignes — mais une capacité neuve remplit la liste ci-dessus.
-@export var statut_soigne: String = ""
+const TOUS_LES_STATUTS := "*"
+const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## La capacité peut VISER UN MORT (le P_DEAD du classeur, le `target_dead` des listes d'états) :
 ## un sort qui relève, une parole qui interroge un cadavre, une résurrection. Sans ce drapeau, une
 ## cible à 0 PV est simplement refusée par les règles (« valide = false ») — c'est le cas de toutes
 ## les attaques ordinaires, qui n'ont rien à faire sur un corps.
 @export var cible_les_morts: bool = false
-## États du catalogue auxquels cette capacité rend INSENSIBLE (Statuts.get_ids()) : l'immunité au
-## sommeil d'un elfe, celle au poison d'un mort-vivant. C'est le pendant de `statut_inflige` et de
-## `statuts_soignes`, et le MÊME vocabulaire.
-##
-## ⚠️ Une immunité vient d'une capacité PASSIVE : elle est permanente, donc c'est la fiche qui la
-## porte (voir FicheEntite.get_immunites et est_immunise_contre). Laisser vide pour tout le reste.
-@export var statuts_immunises: PackedStringArray = []
-
-## ⭐ LÈVE TOUS LES ÉTATS de la cible — le « tout statut » du classeur (la SolDew de PS4, qui ranime
-## ET GUÉRIT tout). C'est la forme la plus LARGE, celle qui n'a pas de liste :
-##   • `statuts_soignes` = l'Antidote, qui NOMME ce qu'il lève (un état, ou plusieurs) ;
-##   • `soigne_tous_les_statuts` = la SolDew, qui ne laisse rien derrière elle.
-## La fiche les lit dans cet ordre (voir LancementsDeCamp.lancer) : le plus large gagne.
-@export var soigne_tous_les_statuts: bool = false
 
 @export_group("Résistance magique & méthode de touche")
 ## La cible peut RÉSISTER ENTIÈREMENT, avant même qu'on lance l'attaque : un tirage de
@@ -679,16 +646,25 @@ func appartient_a_la_race(id_race: GameConstants.Races) -> bool:
 	return get_races().has(id_race)
 
 
-## Les états que la capacité LÈVE, dans le vocabulaire du catalogue : `statuts_soignes`, augmentée de
-## la forme ancienne `statut_soigne` quand elle est renseignée. C'est ce qu'il faut LIRE — jamais les
-## champs — pour qu'un pouvoir importé avant la liste se conduise comme tous les autres.
+## ⭐⭐⭐⭐⭐ LES ÉTATS QUE CETTE CAPACITÉ LÈVE, NOMMÉS — la réunion des listes `statuts_leves` de tous ses effets
+## (5 janv. 2027 : la fiche n'a plus de liste à elle, elle les réunit). C'est la seule porte qui réponde à « quels
+## états cette capacité annonce-t-elle lever ? ».
 ##
-## ⚠️ Elle ne dit rien du « les lever TOUS » (`soigne_tous_les_statuts`, la SolDew) : celui-là n'a
-## aucune liste, il balaie tout ce que la cible porte. Voir LancementsDeCamp.lancer.
+## ⚠️ ELLE NE FILTRE RIEN : ni ce que la cible porte (c'est `get_statuts_a_lever`), ni les sentinelles — « * » et
+## « all-status_alive » sont rendues TELLES QUELLES, comme les mots qu'elles sont. C'est la règle de l'effet qui
+## les interprète (voir `EffetCapacite.etats_leves_par`, l'unique copie).
+##
+## ⚠️ ELLE NE DIT PAS LE « TOUT » DU CLASSEUR (le `SOIGNER_TOUT` du second effet, la SolDew) : celui-là n'est pas
+## une liste, il vient du groupe d100, et c'est `get_statuts_a_lever` qui le rejoint aux autres.
 func get_statuts_soignes() -> PackedStringArray:
-	var liste := statuts_soignes.duplicate()
-	if not statut_soigne.is_empty() and not liste.has(statut_soigne):
-		liste.append(statut_soigne)
+	var liste := PackedStringArray()
+	for effet in get_effets_pour(true):
+		if effet == null:
+			continue
+		for identifiant in effet.statuts_leves:
+			var propre := identifiant.strip_edges()
+			if not propre.is_empty() and not liste.has(propre):
+				liste.append(propre)
 	return liste
 
 
@@ -705,65 +681,30 @@ func _le_second_effet_leve_tout() -> bool:
 		and parametres_d100.type_effet_secondaire == GameConstants.EffetDuClasseur.SOIGNER_TOUT
 
 
-## ⭐ CE QUE LA CAPACITÉ LÈVE, sur les états qu'une cible PORTE (`FicheEntite.get_statuts_actifs`) —
-## la règle complète, en un seul endroit : la liste `statuts_soignes`, sa forme ancienne
-## `statut_soigne`, ses deux sentinelles (« tout », « tout sauf ce qui appartient aux morts ») et le
-## drapeau le plus large `soigne_tous_les_statuts`, qui gagne sur tout.
+## ⭐⭐⭐⭐⭐ CE QUE LA CAPACITÉ LÈVE, sur les états qu'une cible PORTE (`FicheEntite.get_statuts_actifs`) — et
+## c'est le SEUL endroit où le combat et le camp l'apprennent (défaut mesuré le 16 déc. 2026 : le camp levait les
+## états, le combat non).
 ##
-## Elle rend les identifiants dans l'ORDRE où la cible les porte, et **seulement ceux qu'elle porte
-## vraiment** : un état nommé mais absent ne se dit pas, et un état inconnu du catalogue ne lève rien.
+## ⚠️⚠️ LA RÈGLE N'EST PAS ICI, ELLE EST SUR L'EFFET (5 janv. 2027) : cette fonction réunit la liste, puis la
+## confie à `EffetCapacite.etats_leves_par`, qui rend **les identifiants dans l'ORDRE où la cible les porte, et
+## seulement ceux qu'elle porte vraiment** — un état nommé mais absent ne se dit pas, un état inconnu du catalogue
+## ne lève rien, et « ne me lève jamais » passe avant tout. Une seule copie de cette règle, donc : celle de l'effet.
+##
+## ELLE RÉUNIT TROIS SOURCES, et rien d'autre :
+##   • les `statuts_leves` de ses EFFETS — un effet `CURE_STATUT` nomme ce qu'il soigne ;
+##   • le statut de son GROUPE d100 (`ParametresD100.statut_leve`, la colonne « Target » d'un pouvoir « Dispel ») ;
+##   • le « tout » du CLASSEUR (`SOIGNER_TOUT` du second effet), qui devient la sentinelle « * ».
 func get_statuts_a_lever(portes: PackedStringArray) -> PackedStringArray:
 	var nommes := get_statuts_soignes()
-	# ⭐⭐⭐ ET LE STATUT QUE LE POUVOIR LÈVE, DANS SON GROUPE d100 (`ParametresD100.statut_leve`) : c'est
-	# la colonne « Target » d'un pouvoir de Type « Dispel » (« Antidote » : Dispel → Poison). Il rejoint
-	# la même liste que celle de la fiche, ce qui fait de cette fonction le SEUL endroit où le combat et
-	# le camp apprennent ce qu'une capacité lève — sans quoi un pouvoir sauvage dans un écran serait
-	# muet dans l'autre (défaut mesuré le 16 déc. 2026 : le camp levait les états, le combat non).
 	if parametres_d100 != null:
 		var leve := Statuts.id_du_statut(parametres_d100.statut_leve)
 		if not leve.is_empty() and not nommes.has(leve):
 			nommes.append(leve)
-	# Le plus large gagne : tout, sans exception (la SolDew, qui relève un mort, comme « Cure status »).
-	if soigne_tous_les_statuts or nommes.has(TOUS_LES_STATUTS) or _le_second_effet_leve_tout():
-		return _les_dissipables(portes)
-	var des_vivants := nommes.has(TOUS_LES_STATUTS_DES_VIVANTS)
-	var a_lever := PackedStringArray()
-	for statut in portes:
-		# ⭐⭐⭐ RIEN NE LÈVE UN ÉTAT QUI DIT NON (voir Statut.dispellable) : c'est la MÊME promesse que
-		# celle des Dispel (`FicheEntite._etat_echappe_a_la_levee`), et elle manquait ici. Sans ce filtre,
-		# « Cure status » et la SolDew vidaient la fiche de sa mémoire d'IA : le patron de Zio croyait sa
-		# barrière encore debout, Xe-A-Thoul oubliait sa marque de manche, et une bête que le scénario doit
-		# protéger jusqu'à sa forme suivante mourait sur un coup qu'un remède avait « soigné ».
-		# ⚠️ IL S'APPLIQUE AUX TROIS BRANCHES, y compris à un état NOMMÉ par la capacité : « non dissipable »
-		# n'a pas d'exception, sinon ce n'est pas un garde-fou mais une préférence.
-		if not Statuts.est_dissipable(statut):
-			continue
-		if des_vivants:
-			# ⭐⭐⭐ « TOUT SAUF LES MORTS » N'EST PAS « TOUT » : un état qui EXIGE qu'on le nomme
-			# (voir Statut.dispellable_seulement_si_nomme) accepte d'être levé, mais pas par une
-			# sentinelle qui balaie l'ensemble — ce serait exactement le Dispel universel qu'il refuse.
-			# Seule la branche d'en dessous, celle qui NOMME, l'emporte.
-			if not Statuts.est_reserve_aux_morts(statut) and not Statuts.exige_un_ciblage(statut):
-				a_lever.append(statut)
-		elif nommes.has(statut):
-			a_lever.append(statut)
-	return a_lever
-
-
-## Les identifiants d'une liste qui acceptent d'être levés, dans leur ordre.
-##
-## ⚠️ ON NE FILTRE PAS `reserve_aux_morts` ICI, et c'est ce qui distingue un REMÈDE d'un DISPEL : « * » lève
-## bien la Mort — c'est la SolDew, et c'est son métier — quand `all-status_alive` s'arrête déjà devant (voir
-## plus bas), et qu'un `dissiper_les_etats` ne la touche jamais.
-static func _les_dissipables(portes: PackedStringArray) -> PackedStringArray:
-	var gardes := PackedStringArray()
-	for statut in portes:
-		# ⭐⭐⭐ LA SENTINELLE « TOUT » S'ARRÊTE DEVANT UN ÉTAT QUI EXIGE D'ÊTRE NOMMÉ, exactement
-		# comme devant la Mort pour `all-status_alive` : c'est la même promesse que celle des Dispel,
-		# et c'est ce qui empêche une potion universelle de réparer un Drain de niveau par accident.
-		if Statuts.est_dissipable(statut) and not Statuts.exige_un_ciblage(statut):
-			gardes.append(statut)
-	return gardes
+	# ⭐⭐⭐⭐ LE PLUS LARGE GAGNE : « Cure status » du classeur lève tout — la SolDew relève même un mort — et il
+	# s'écrit ici comme la sentinelle que la règle de l'effet connaît déjà, plutôt que comme un cas à part.
+	if _le_second_effet_leve_tout():
+		nommes.append(TOUS_LES_STATUTS)
+	return EffetCapacite.etats_leves_par(nommes, portes)
 
 
 ## La capacité atteint-elle un groupe qui se tient à cette distance ? La ligne du CONTACT est à la
@@ -842,7 +783,32 @@ func get_element_declare(porteur: FicheEntite = null) -> GameConstants.TypeDegat
 	return GameConstants.TypeDegats.AUCUN
 
 
-## L'EFFET QUI JUGE L'ÉTAT : celui qui porte la sauvegarde décidant du sort de `statut_inflige`.
+## ⭐⭐⭐⭐⭐ L'ÉTAT QUE CETTE CAPACITÉ POSE, QUEL QUE SOIT LE SYSTÈME — sa SEULE question, et une seule
+## réponse pour tous ses appelants : le CLASSEUR répond par son groupe (`ParametresD100.statut_principal`),
+## le d20 par le premier effet qui en porte un (`EffetCapacite.statuts_infliges`).
+##
+## ⚠️⚠️ ELLE EXISTE POUR QU'AUCUN APPELANT N'AIT À CHOISIR ENTRE LES DEUX SYSTÈMES : `ActionsDeCombat` s'en
+## sert pour déposer l'état d'un pouvoir du classeur (voir son « pas de double pose »), et les deux journaux
+## pour dire « X résiste ». Deux copies de cette règle auraient fini par diverger — c'est exactement ce qui
+## est arrivé le 5 janv. 2027, quand les 22 pouvoirs du classeur ont quitté le champ de leur fiche pour leur
+## groupe et que l'un des deux journaux a continué de lire le champ devenu vide.
+##
+## ⚠️ ELLE NE REND QUE LE PREMIER ÉTAT, parce qu'elle répond à « y a-t-il un état ? » : la POSE et les
+## SIGLES, eux, passent par les effets, un état à la fois (voir `ApplicationEffets` et l'écran de combat).
+func get_etat_pose() -> String:
+	if parametres_d100 != null:
+		var principal := Statuts.id_de_l_effet_du_classeur(parametres_d100.statut_principal)
+		if not principal.is_empty():
+			return principal
+	for effet in get_effets_pour(true):
+		if effet == null:
+			continue
+		for identifiant in effet.les_etats_infliges():
+			return identifiant
+	return ""
+
+
+## L'EFFET QUI JUGE L'ÉTAT : celui qui porte la sauvegarde décidant du sort de l'état posé.
 ## C'est lui que le combat transmet à la fiche au moment où l'état tombe, pour que l'entrée d'état
 ## garde la DIFFICULTÉ ÉCRITE du compendium (« DC 14 »), la caractéristique, la DURÉE annoncée
 ## (« for 1 minute ») et l'intention de rejouer le jet à chaque tour.
@@ -897,3 +863,21 @@ func get_source_de_l_etat() -> EffetCapacite:
 		venant_du_pouvoir.temporaire = parametres_d100.temporaire
 		return venant_du_pouvoir
 	return null
+
+
+## ⭐⭐⭐⭐⭐ LE NIVEAU QUE L'ÉTAT D'UNE CAPACITÉ REÇOIT (5 janv. 2027) : celui de l'EFFET QUI PORTE CET ÉTAT —
+## le premier, dans `effets` puis `effets_hit`, qui le nomme dans ses `statuts_infliges` ET qui annonce un
+## niveau. ⚠️ À défaut, c'est le juge de la sauvegarde (ou la source de l'état) qui dit le sien, comme le
+## module le fait (`ApplicationEffets` : « if effet.niveau_effet > 0 ») : un état du classeur ne nomme pas
+## toujours l'effet qui le pose. Et 0 quand personne n'annonce rien — exactement ce que le champ de la fiche
+## valait dans TOUT le catalogue (mesuré le 5 janv. 2027 : ZÉRO fiche s'en servait).
+func get_niveau_de_l_etat() -> int:
+	var pose := get_etat_pose()
+	if not pose.is_empty():
+		for paquet in [effets, effets_hit]:
+			for element in paquet:
+				var effet: EffetCapacite = element
+				if effet != null and effet.niveau_effet > 0 and effet.statuts_infliges.has(pose):
+					return effet.niveau_effet
+	var source := get_source_de_l_etat()
+	return source.niveau_effet if source != null else 0

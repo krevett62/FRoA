@@ -28,7 +28,6 @@ A creature can move through the wall, albeit slowly and painfully. For every 1 f
 At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, both types of damage increase by 1d8 for each slot level above 6th."
 niveau_slot = 6
 effets = Array[ExtResource("1_hr77f")]([SubResource("Resource_jy6m3")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 12

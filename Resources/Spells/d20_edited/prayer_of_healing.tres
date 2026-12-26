@@ -23,7 +23,6 @@ At Higher Levels: When you cast this spell using a spell slot of 3rd level or hi
 niveau_slot = 2
 cible = 1
 effets = Array[ExtResource("1_t7w8c")]([SubResource("Resource_mnbbu")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 range_squares = 3

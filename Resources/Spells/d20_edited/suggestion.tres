@@ -29,7 +29,6 @@ You can also specify conditions that will trigger a special activity during the 
 
 If you or any of your companions damage the target, the spell ends."
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 2

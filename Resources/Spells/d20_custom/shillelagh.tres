@@ -13,7 +13,6 @@ The wood of a club or quarterstaff you are holding is imbued with nature's power
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

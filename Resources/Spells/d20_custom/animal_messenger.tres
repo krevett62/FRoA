@@ -16,6 +16,5 @@ When the messenger arrives, it delivers your message to the creature that you de
 At Higher Levels: If you cast this spell using a spell slot of 3rd level or higher, the duration of the spell increases by 48 hours for each slot level above 2nd."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

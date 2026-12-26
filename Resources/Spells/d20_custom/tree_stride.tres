@@ -14,6 +14,5 @@ You gain the ability to enter a tree and move from inside it to inside another t
 You can use this transportation ability once per round for the duration. You must end each turn outside a tree."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 
 portee = 1

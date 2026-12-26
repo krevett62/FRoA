@@ -296,8 +296,8 @@ func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
 ##
 ## ⚠️⚠️ AVANT LE 18 DÉC. 2026, LE MOTEUR NE POSAIT QU'UN ÉTAT PAR ATTAQUE : l'outil gardait donc le plus
 ## grave (sa table de gravité) et signalait les autres. L'état vit maintenant DANS l'effet qui le porte
-## (`EffetCapacite.statut_inflige`), donc la ligne du fichier est suivie à la lettre — le Laughing Kettle
-## en annonce six, et la fiche les porte toutes.
+## (`EffetCapacite.statuts_infliges`, dont le singulier `statut_inflige` a été RETIRÉ le 5 janv. 2027),
+## donc la ligne du fichier est suivie à la lettre — le Laughing Kettle en annonce six, et la fiche les porte toutes.
 func test_toutes_les_attaques_speciales_sont_gardees() -> void:
 	_debut("Toutes les attaques spéciales d'une ligne sont importées, chacune avec ses chances")
 
@@ -328,14 +328,18 @@ func test_toutes_les_attaques_speciales_sont_gardees() -> void:
 			if not portes.has(identifiant):
 				fautives.append("%s : « %s » annoncé par le fichier, absent de la fiche" % [
 					monstre.nom, identifiant])
+		# ⭐⭐⭐⭐⭐ UN EFFET PORTE AUTANT D'ÉTATS QU'IL VEUT (5 janv. 2027) : on relit sa liste par sa porte
+		# unique (`les_etats_infliges`) et on confronte la chance de l'effet à la table de l'outil, pour
+		# chacun. Le champ singulier qui les portait a été RETIRÉ.
 		for effet in _effets_porteurs(monstre):
-			if not OUTIL.CHANCES_DES_ETATS.has(effet.statut_inflige):
-				continue
-			chances_verifiees += 1
-			var attendue: int = int(OUTIL.CHANCES_DES_ETATS[effet.statut_inflige])
-			if effet.chance != attendue:
-				fautives.append("%s : « %s » à %d %% au lieu de %d %% (la chance de l'outil)" % [
-					monstre.nom, effet.statut_inflige, effet.chance, attendue])
+			for identifiant in effet.les_etats_infliges():
+				if not OUTIL.CHANCES_DES_ETATS.has(identifiant):
+					continue
+				chances_verifiees += 1
+				var attendue: int = int(OUTIL.CHANCES_DES_ETATS[identifiant])
+				if effet.chance != attendue:
+					fautives.append("%s : « %s » à %d %% au lieu de %d %% (la chance de l'outil)" % [
+						monstre.nom, identifiant, effet.chance, attendue])
 
 	_verifier(
 		creatures_a_verifier > 0,
@@ -349,18 +353,16 @@ func test_toutes_les_attaques_speciales_sont_gardees() -> void:
 	_fin("Toutes les attaques spéciales d'une ligne sont importées, chacune avec ses chances")
 
 
-## ⭐⭐⭐ AUCUN ÉTAT DANS L'ANCIEN CHAMP, ET CELUI D'UN SOUFFLE EST DANS UN EFFET LUI AUSSI — les deux
-## formes anciennes que le fichier employait encore après la refonte du 18 déc. 2026, et qui posaient
-## l'état à 100 % :
-##   • la CAPACITÉ portait un état unique à côté de ses effets (« Attack 1 » avec « dead », la faute que
-##     l'auteur a vue dans l'inspecteur) ;
-##   • le SOUFFLE endormeur portait le sien de la même façon (« Breath (Sleep) » avec « sleep »), alors
-##     que le pourcentage du fichier dit seulement quand la créature choisit de souffler (l'AI-bit).
+## ⭐⭐⭐ CHAQUE ÉTAT VIT DANS UN EFFET DE SA FICHE (5 janv. 2027) : l'état d'un souffle endormeur
+## (« Breath (Sleep) » avec « sleep ») est porté par un effet de la fiche, et non plus par un champ de la
+## capacité. ⚠️ Le champ singulier `FicheCapacite.statut_inflige` que le fichier employait après la refonte du
+## 18 déc. 2026 a été RETIRÉ du moteur — la migration est donc structurelle, et ce qui reste à éprouver, c'est
+## que l'état de souffle annoncé par les Notes soit bien dans un effet, et pas perdu.
 ##
-## ⚠️ L'ancien champ n'est PAS mort pour autant : c'est celui des pouvoirs écrits à la main, du classeur
-## d100 et des armes, que cet import ne touche pas. Ce test ne parle que des fiches de d20_wizardry.
+## ⚠️ Le champ d'une ARME, d'un PIÈGE, d'un ÉVÉNEMENT ou d'un pouvoir du CLASSEUR n'est pas concerné : cet
+## import ne produit que des fiches de d20_wizardry.
 func test_aucun_etat_ne_reste_dans_l_ancien_champ() -> void:
-	_debut("Aucune fiche de l'import ne porte plus d'état dans l'ancien champ")
+	_debut("Aucun état de souffle de l'import n'est perdu : chacun vit dans un effet")
 	var fautives := PackedStringArray()
 	var souffles_verifies := 0
 	for index in _creatures.size():
@@ -370,12 +372,7 @@ func test_aucun_etat_ne_reste_dans_l_ancien_champ() -> void:
 		var monstre: FicheEntite = load(chemin)
 		if monstre == null:
 			continue
-		for capacite in monstre.capacites_innées:
-			if capacite == null or capacite.statut_inflige.strip_edges().is_empty():
-				continue
-			fautives.append("%s : « %s » porte encore « %s » dans l'ancien champ" % [
-				monstre.nom, capacite.nom, capacite.statut_inflige])
-		# FACE 2 — l'état d'un souffle annoncé par les Notes est porté par un effet de sa fiche.
+		# L'ÉTAT D'UN SOUFFLE annoncé par les Notes est porté par un effet de sa fiche.
 		var portes := _etats_portes_par_les_effets(monstre)
 		for identifiant in _etats_des_souffles(_creatures[index]):
 			souffles_verifies += 1
@@ -387,7 +384,7 @@ func test_aucun_etat_ne_reste_dans_l_ancien_champ() -> void:
 		fautives.size(), 0,
 		"chaque état vit dans un effet, souffles compris — fautives : %s" % str(fautives)
 	)
-	_fin("Aucune fiche de l'import ne porte plus d'état dans l'ancien champ")
+	_fin("Aucun état de souffle de l'import n'est perdu : chacun vit dans un effet")
 
 
 ## Les états DU CATALOGUE qu'un SOUFFLE annonce — « Breath attack(50%, Sleep) » : l'élément est un état du
@@ -437,15 +434,16 @@ func _etats_annonces(creature: Dictionary) -> PackedStringArray:
 	return trouves
 
 
-## Les effets d'attaque qui PORTENT un état (`EffetCapacite.statut_inflige`) — c'est là que les attaques
-## spéciales vivent depuis le 18 déc. 2026.
+## Les effets d'attaque qui PORTENT un état — c'est là que les attaques spéciales vivent depuis le
+## 18 déc. 2026. ⭐⭐⭐⭐⭐ L'ÉTAT SE LIT PAR SA PORTE UNIQUE (5 janv. 2027) : `les_etats_infliges` réunit la
+## liste `statuts_infliges` (le champ singulier `statut_inflige` a été RETIRÉ) et la nettoie des vides.
 func _effets_porteurs(monstre: FicheEntite) -> Array[EffetCapacite]:
 	var porteurs: Array[EffetCapacite] = []
 	for capacite in monstre.capacites_innées:
 		if capacite == null:
 			continue
 		for effet in capacite.effets_hit:
-			if effet != null and not effet.statut_inflige.strip_edges().is_empty():
+			if effet != null and not effet.les_etats_infliges().is_empty():
 				porteurs.append(effet)
 	return porteurs
 
@@ -454,8 +452,9 @@ func _effets_porteurs(monstre: FicheEntite) -> Array[EffetCapacite]:
 func _etats_portes_par_les_effets(monstre: FicheEntite) -> PackedStringArray:
 	var portes := PackedStringArray()
 	for effet in _effets_porteurs(monstre):
-		if not portes.has(effet.statut_inflige):
-			portes.append(effet.statut_inflige)
+		for identifiant in effet.les_etats_infliges():
+			if not portes.has(identifiant):
+				portes.append(identifiant)
 	return portes
 
 
@@ -531,15 +530,19 @@ func test_les_etats_infliges_sont_au_catalogue() -> void:
 		for capacite in monstre.capacites_innées:
 			if capacite == null:
 				continue
-			# ⚠️ LES DEUX FORMES SONT RELUES : l'état porté par un EFFET (les attaques spéciales « on hit »
-			# depuis le 18 déc. 2026) et celui de l'ancien champ de la capacité (les souffles, la
-			# régénération). Un état écrit dans l'une ou l'autre doit être au catalogue.
+			# ⚠️ LES DEUX PORTES SONT RELUES (5 janv. 2027) : l'état que la CAPACITÉ pose, par sa règle
+			# (`get_etat_pose` — le groupe du classeur, sinon le premier effet), et ceux que ses EFFETS
+			# portent (`les_etats_infliges`). Le champ singulier `statut_inflige` des deux a été RETIRÉ ; un
+			# état lu par l'une ou l'autre porte doit être au catalogue.
 			var infliges := PackedStringArray()
-			if not capacite.statut_inflige.strip_edges().is_empty():
-				infliges.append(capacite.statut_inflige)
-			for effet in capacite.effets_hit:
-				if effet != null and not effet.statut_inflige.strip_edges().is_empty():
-					infliges.append(effet.statut_inflige)
+			var pose := capacite.get_etat_pose()
+			if not pose.is_empty():
+				infliges.append(pose)
+			for effet in capacite.get_effets_pour(true):
+				if effet == null:
+					continue
+				for identifiant in effet.les_etats_infliges():
+					infliges.append(identifiant)
 			for identifiant in infliges:
 				etats_vus[identifiant] = true
 				if not connus.has(identifiant):

@@ -21,7 +21,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_6f8bx")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_hbra4"]
@@ -40,7 +39,6 @@ cost = 7
 recharge_rate = 17
 cible = 2
 effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_hbra4")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_mcc6m"]
@@ -52,7 +50,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_eub3f"]
 script = ExtResource("1_go7ra")
@@ -63,7 +60,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_5gabp"]
 script = ExtResource("1_go7ra")
@@ -72,7 +68,6 @@ description = "Insensible à ces états : Paralysie, Pétrifié, Poison."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 
 [resource]
 script = ExtResource("5_xbmre")
@@ -90,7 +85,7 @@ resistances = {
 2: 50,
 12: 100
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 level = 7
 hd = "17d8+51"
 pv_actuels = 127

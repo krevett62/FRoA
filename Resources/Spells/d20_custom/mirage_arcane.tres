@@ -18,6 +18,5 @@ The illusion includes audible, visual, tactile, and olfactory elements, so it ca
 Creatures with truesight can see through the illusion to the terrain's true form, however, all other elements of the illusion remain, so while the creature is aware of the illusion's presence, the creature can still physically interact with the illusion."
 unused_placeholder = true
 niveau_slot = 7
-statuts_immunises = PackedStringArray()
 
 range_squares = 99

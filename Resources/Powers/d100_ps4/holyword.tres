@@ -38,7 +38,6 @@ systeme = 1
 cout_mana = 0
 cible = 2
 effets = Array[ExtResource("1_q4ct4")]([SubResource("Resource_nfo4d")])
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_pu5ck")
 range_squares = 10
 forme_de_zone = 5

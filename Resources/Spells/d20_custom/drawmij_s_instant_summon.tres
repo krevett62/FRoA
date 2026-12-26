@@ -18,7 +18,6 @@ If another creature is holding or carrying the item, crushing the sapphire doesn
 Dispel magic or a similar effect successfully applied to the sapphire ends this spell's effect."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

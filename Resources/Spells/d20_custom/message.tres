@@ -15,6 +15,5 @@ You can cast this spell through solid objects if you are familiar with the targe
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 12

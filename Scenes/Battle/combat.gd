@@ -1303,7 +1303,7 @@ func _appliquer_absorption(cible: FicheEntite, soins: int) -> int:
 	return rendu
 
 
-## Applique à la cible l'état que la capacité inflige (voir FicheCapacite.statut_inflige),
+## Applique à la cible l'état que la capacité inflige (voir FicheCapacite.get_etat_pose),
 ## et renvoie la phrase de journal — vide s'il n'y a rien à faire. Séparé de la boucle de
 ## résolution pour être vérifiable sans la scène, comme _formater_log_attaque().
 func appliquer_statut_de_capacite(cible: FicheEntite, cap: FicheCapacite) -> String:
@@ -1314,8 +1314,8 @@ func appliquer_statut_de_capacite(cible: FicheEntite, cap: FicheCapacite) -> Str
 	# FORCE de ce qu'il fait à chaque tour (« Régénération 1d6 »). C'est ce qui permet à un charme
 	# d'une minute et à une paralysie du catalogue de ne pas se conduire pareil, sans que le catalogue
 	# ait à le savoir. Voir FicheCapacite.get_source_de_l_etat.
-	return appliquer_statut_inflige(cible, cap.statut_inflige, cap.nom, cap.get_source_de_l_etat(),
-		cap.niveau_effet)
+	return appliquer_statut_inflige(cible, cap.get_etat_pose(), cap.nom, cap.get_source_de_l_etat(),
+		cap.get_niveau_de_l_etat())
 
 
 ## Applique l'état que l'attaque de l'attaquant inflige quand le coup a porté : celui de son
@@ -1531,6 +1531,9 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 
 		# LES EFFETS, un par un : leurs phrases viennent des LIGNES que le module a mesurées (champ `lignes`), et
 		# leurs mots flottants se déduisent du TYPE de l'effet ou des chiffres qu'il a mesurés.
+		# ⭐ `etat_montre` retient qu'un ÉTAT a déjà reçu son sigle sur cette cible : il empêche la ligne « résiste »
+		# de la couche de capacités (plus bas) de contredire un effet qui, lui, a bien posé le sien.
+		var etat_montre := false
 		for ligne in (detail["lignes"] as Array):
 			var concernee: FicheEntite = ligne["cible"]
 			if concernee == null:
@@ -1553,6 +1556,16 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 						afficher_texte_flottant(concernee, "Dissipé", COULEUR_BUFF)
 					_:
 						pass
+			# ⭐⭐⭐⭐⭐ UN SIGLE PAR ÉTAT RÉELLEMENT POSÉ (5 janv. 2027) : c'est la règle de l'auteur — « un coup en
+			# porte autant qu'il veut, un par effet » — et le module la dit mieux que personne : chaque LIGNE est un
+			# effet, avec son verdict. Un effet qui a RÉSISTÉ n'a rien posé, et ne montre donc rien.
+			# ⚠️ L'ÉCRAN LIT, IL NE REPOSE PAS : la phrase de l'état est écrite par la couche, et elle suit son cours.
+			# ⚠️ `resiste` SE LIT AVEC SON DÉFAUT : une ligne montée à la main n'a pas forcément cette clé, et une
+			# ligne qui ne dit rien de sa résistance est une ligne dont l'effet est passé.
+			if effet_du_rendu != null and not bool(ligne.get("resiste", false)):
+				for etat_pose in effet_du_rendu.les_etats_infliges():
+					afficher_texte_flottant(concernee, Statuts.get_sigle(etat_pose), COULEUR_DEBUFF)
+					etat_montre = true
 			# ⭐ ET LES AUTRES, DÉDUITS DES CHIFFRES QUE LE MODULE A MESURÉS : c'est ce qu'un écran doit faire —
 			# lire ce qui s'est passé, et le montrer à sa façon.
 			var degats_mesures := int(ligne["degats"])
@@ -1578,9 +1591,9 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		#    appliqué ? ». Quand il est vrai, la phrase de l'état est la DERNIÈRE que la couche a écrite : on la
 		#    relit. Sinon, l'état a été REFUSÉ — par la sauvegarde qui le juge, ou par le second jet du classeur
 		#    qui a échoué — et c'est ce que la phrase « résiste » dit. Plus aucun comptage de phrases.
-		if bool(detail["etat_pose"]):
+		if bool(detail["etat_pose"]) and not etat_montre:
 			var phrases_du_module: Array = detail["phrases"]
-			afficher_texte_flottant(cible, Statuts.get_sigle(cap.statut_inflige), COULEUR_DEBUFF)
+			afficher_texte_flottant(cible, Statuts.get_sigle(cap.get_etat_pose()), COULEUR_DEBUFF)
 			# ⭐⭐⭐ LA PHRASE DE L'ÉTAT ENTRE DANS LA LIGNE, APRÈS LE JET (16 déc. 2026, retour de l'auteur :
 			# « sur une attaque qui inflige un statut le log retourne le statut avant même les jets de l'attaque
 			# du coup ça porte à confusion »). Elle était ÉCRITE ICI, tout de suite — donc AVANT la ligne que
@@ -1593,7 +1606,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			# Les deux journaux doivent dire les mêmes choses dans le même ordre ; celui-ci était le seul à
 			# annoncer l'état à part.
 			_noter_bilan(bilans, cible, str(phrases_du_module[phrases_du_module.size() - 1]).strip_edges())
-		elif cible.est_vivant() and not cap.statut_inflige.is_empty():
+		elif cible.est_vivant() and not etat_montre and not cap.get_etat_pose().is_empty():
 			_noter_bilan(bilans, cible, "%s résiste à l'état de %s." % [
 				_nom_colore(cible), _capacite_coloree(cap)
 			])

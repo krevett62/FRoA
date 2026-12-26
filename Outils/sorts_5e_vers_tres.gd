@@ -217,8 +217,8 @@ static func _fabriquer(corps: String, nom: String, identifiant: String,
 	# éléments…), et de tous les sorts qui ne font rien de chiffrable — « Prestidigitation »,
 	# « Light », « Mage Armor ». Ils restent au catalogue, la fiche d'un monstre peut les MONTRER,
 	# mais ils ne se lancent pas et l'IA ne les voit pas : un moteur ne fait pas semblant.
-	if sort.effets.is_empty() and sort.statut_inflige.is_empty() \
-			and sort.statut_soigne.is_empty() \
+	if sort.effets.is_empty() and sort.get_etat_pose().is_empty() \
+			and sort.get_statuts_soignes().is_empty() \
 			and sort.teleportation == GameConstants.Teleportation.AUCUNE:
 		sort.unused_placeholder = true
 		_recenser(recenses, "sort hors règles (aucune mécanique traduisible)", nom)

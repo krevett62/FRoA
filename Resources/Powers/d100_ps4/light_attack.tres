@@ -26,6 +26,5 @@ cost = 4
 systeme = 1
 cout_mana = 0
 cible = 2
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_5yb7y")
 range_squares = 1

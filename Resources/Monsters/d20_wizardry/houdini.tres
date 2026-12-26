@@ -39,7 +39,7 @@ script = ExtResource("2_0ffe5")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "sleep"
+statuts_infliges = PackedStringArray("sleep")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_b57cm"]
@@ -52,15 +52,13 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_coh12"), SubResource("Resource_e344j")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_ba42s"]
 script = ExtResource("2_0ffe5")
 type = 1
 formule = "1"
-statut_inflige = "regeneration"
+statuts_infliges = PackedStringArray("regeneration")
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true
@@ -74,8 +72,6 @@ categorie = "Compétence"
 cost = 4
 cible = 6
 effets_hit = Array[ExtResource("2_0ffe5")]([SubResource("Resource_ba42s")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("7_itdsx")

@@ -16,6 +16,5 @@ The spell can locate a specific object known to you, as long as you have seen it
 This spell can't locate an object if any thickness of lead, even a thin sheet, blocks a direct path between you and the object."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1

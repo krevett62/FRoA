@@ -68,7 +68,6 @@ At the start of each of your turns after the wall appears, the wall, along with 
 A creature caught in the wall can move by swimming. Because of the force of the wave, though, the creature must make a successful Strength (Athletics) check against your spell save DC in order to move at all. If it fails the check, it can't move. A creature that moves out of the area falls to the ground."
 niveau_slot = 8
 effets = Array[ExtResource("1_j1ffd")]([SubResource("Resource_tr6u8"), SubResource("Resource_fu0hx"), SubResource("Resource_p8hpx"), SubResource("Resource_v2dhw"), SubResource("Resource_x2ide"), SubResource("Resource_holre")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 99

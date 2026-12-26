@@ -22,6 +22,5 @@ You can bring along objects as long as their weight doesn't exceed what you can 
 If you would arrive in a place already occupied by an object or a creature, you and any creature traveling with you each take 4d6 force damage, and the spell fails to teleport you."
 niveau_slot = 4
 effets = Array[ExtResource("1_rltv0")]([SubResource("Resource_xxxt5")])
-statuts_immunises = PackedStringArray()
 
 range_squares = 50

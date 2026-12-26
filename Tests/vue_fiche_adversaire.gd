@@ -119,7 +119,9 @@ func _attaque(nom: String, des: String, element: GameConstants.TypeDegats, etat:
 	if not etat.is_empty():
 		var pose := EffetCapacite.new()
 		pose.type = GameConstants.Effect.STATUT
-		pose.statut_inflige = etat
+		# ⭐⭐⭐⭐⭐ L'ÉTAT SE RANGE DANS LA LISTE DE L'EFFET (5 janv. 2027) : le champ singulier
+		# `EffetCapacite.statut_inflige` a été RETIRÉ — c'est `statuts_infliges` que `les_etats_infliges` relit.
+		pose.statuts_infliges = PackedStringArray([etat])
 		pose.chance = chance
 		effets.append(pose)
 

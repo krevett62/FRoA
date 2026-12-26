@@ -26,7 +26,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_x2biy")]([SubResource("Resource_fk6wx")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_dbvpf"]
@@ -49,7 +48,6 @@ cost = 7
 recharge_rate = 17
 cible = 2
 effets = Array[ExtResource("2_x2biy")]([SubResource("Resource_dbvpf")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_825dk"]
@@ -61,7 +59,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_xsotk"]
 script = ExtResource("1_ayttk")
@@ -72,7 +69,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_j8uqt"]
 script = ExtResource("1_ayttk")
@@ -83,7 +79,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ccsvj"]
 script = ExtResource("1_ayttk")
@@ -94,7 +89,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_yf1ul"]
 script = ExtResource("1_ayttk")
@@ -105,7 +99,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_udbsj"]
 script = ExtResource("1_ayttk")
@@ -116,7 +109,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_rw13b"]
 script = ExtResource("1_ayttk")
@@ -127,7 +119,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_qus08"]
 script = ExtResource("1_ayttk")
@@ -138,7 +129,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_so7bu"]
 script = ExtResource("1_ayttk")
@@ -149,7 +139,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_cj38f"]
 script = ExtResource("1_ayttk")
@@ -160,7 +149,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_qjdpm"]
 script = ExtResource("1_ayttk")
@@ -171,7 +159,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_i5nsu"]
 script = ExtResource("1_ayttk")
@@ -180,7 +167,6 @@ description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie, 
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison", "stun")
 
 [resource]
 script = ExtResource("10_vfkp1")
@@ -206,7 +192,7 @@ resistances = {
 6: 50,
 12: 100
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis", "petrified", "poison", "stun")
 level = 23
 hd = "28d12+168"
 pv_actuels = 350

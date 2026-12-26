@@ -755,7 +755,7 @@ func test_la_riposte_d_une_passive_tombe_sur_l_attaquant() -> void:
 
 	# --- 2. UN EFFET D'ÉTAT N'EST PAS UNE RIPOSTE --------------------------------------------------------
 	var regeneration := _un_effet(GameConstants.Effect.HEAL, GameConstants.EffectTarget.HP, "10")
-	regeneration.statut_inflige = "un_etat_d_essai"
+	regeneration.statuts_infliges = PackedStringArray(["un_etat_d_essai"])
 	var passive := FicheCapacite.new()
 	passive.nom = "Régénération d'essai"
 	passive.type = GameConstants.TypeCapacite.PASSIF
@@ -840,7 +840,7 @@ func test_la_riposte_d_un_etat_tombe_sur_l_attaquant() -> void:
 	# ⚠️⚠️ L'EFFET QUI POSE UN ÉTAT : ACCEPTÉ ICI, IGNORÉ DANS LES effets_hit D'UNE PASSIVE. C'est la différence
 	# entre les deux sources, et elle est mesurable : le même effet, mis sur une passive, ne toucherait personne.
 	var brulure := _un_effet(GameConstants.Effect.DAMAGE, GameConstants.EffectTarget.HP, "3")
-	brulure.statut_inflige = "un_etat_d_essai"
+	brulure.statuts_infliges = PackedStringArray(["un_etat_d_essai"])
 	var embrase := Statut.new()
 	embrase.id = "essai_embrasement"
 	embrase.nom = "Embrasement d'essai"
@@ -1001,7 +1001,7 @@ func test_la_duree_d_un_effet_grandit_avec_le_lanceur() -> void:
 	# --- 1. LES PALIERS S'AJOUTENT À LA DURÉE DE L'ÉTAT (l'effet n'en annonce aucune) ----------------------
 	var posant := EffetCapacite.new()
 	posant.type = GameConstants.Effect.STATUT
-	posant.statut_inflige = etat.id
+	posant.statuts_infliges = PackedStringArray([etat.id])
 	posant.duree_type = GameConstants.EffectDuration.ROUNDS
 	posant.duree_scaling = 5
 	posant.duree_scaling_strength = 1

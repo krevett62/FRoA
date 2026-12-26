@@ -13,6 +13,5 @@ You extend your hand and point a finger at a target in range. Your magic grants 
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

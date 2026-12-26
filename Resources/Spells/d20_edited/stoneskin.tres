@@ -20,7 +20,6 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 
 This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
 cible = 1
 effets = Array[ExtResource("1_jisna")]([SubResource("Resource_ziva_etat")])

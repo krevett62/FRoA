@@ -21,7 +21,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_us8wn")]([SubResource("Resource_lsmea")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_auuda"]
@@ -33,7 +32,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_7t8l8"]
 script = ExtResource("1_mw7v3")
@@ -44,7 +42,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_xa24t"]
 script = ExtResource("1_mw7v3")
@@ -53,7 +50,6 @@ description = "Insensible à ces états : Charme, Paralysie, Pétrifié, Poison.
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
 
 [resource]
 script = ExtResource("5_1mbcn")
@@ -83,7 +79,7 @@ resistances = {
 12: 100,
 27: 50
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("charmed", "paralysis", "petrified", "poison")
 level = 3
 hd = "6d8+18"
 pv_actuels = 45

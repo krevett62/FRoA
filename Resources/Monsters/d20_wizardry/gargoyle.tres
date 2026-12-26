@@ -24,8 +24,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_ppe6c")]([SubResource("Resource_d156c")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_7qoii"]
@@ -36,8 +34,6 @@ description = "Le fichier d'origine dit : Can call for help(30%)
 categorie = "Compétence"
 cost = 0
 unused_placeholder = true
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_li5y2")

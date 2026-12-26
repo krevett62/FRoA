@@ -12,7 +12,6 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 Life-preserving energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. Each non-hostile creature in the aura (including you) has resistance to necrotic damage, and its hit point maximum can't be reduced. In addition, a non-hostile, living creature regains 1 hit point when it starts its turn in the aura with 0 hit points."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
 portee = 1
 forme_de_zone = 5

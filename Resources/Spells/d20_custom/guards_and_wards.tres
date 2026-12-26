@@ -36,7 +36,6 @@ The whole warded area radiates magic. A dispel magic cast on a specific effect, 
 You can create a permanently guarded and warded structure by casting this spell there every day for one year."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

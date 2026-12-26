@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ipx8d"]
 
 
+[sub_resource type="Resource" id="Resource_levee_1"]
+script = ExtResource("1_vi5xd")
+type = 18
+statuts_leves = PackedStringArray("curse")
+
 [resource]
 script = ExtResource("2_ipx8d")
 id = "remove_curse"
@@ -12,11 +17,9 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 
 At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 
-effets = Array[ExtResource("1_vi5xd")]([])
+effets = Array[ExtResource("1_vi5xd")]([SubResource("Resource_levee_1")])
 cible = 1
-statuts_soignes = PackedStringArray("curse")
 portee = 1
 range_squares = 1
 cible_plateau = 1

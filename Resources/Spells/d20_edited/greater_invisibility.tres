@@ -20,7 +20,6 @@ description = "École : Illusion   —   Incantation : 1 action   —   Portée 
 
 You or a creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person."
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
 cible = 1
 effets = Array[ExtResource("1_gpjxb")]([SubResource("Resource_ziva_etat")])

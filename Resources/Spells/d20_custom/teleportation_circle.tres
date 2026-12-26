@@ -16,7 +16,6 @@ Many major temples, guilds, and other important places have permanent teleportat
 You can create a permanent teleportation circle by casting this spell in the same location every day for one year. You need not use the circle to teleport when you cast the spell in this way."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 
 portee = 2
 range_squares = 1

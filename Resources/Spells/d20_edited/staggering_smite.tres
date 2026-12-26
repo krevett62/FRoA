@@ -22,7 +22,6 @@ description = "École : Evocation   —   Incantation : 1 bonus action   —   P
 The next time you hit a creature with a melee weapon attack during this spell's duration, your weapon pierces both body and mind, and the attack deals an extra 4d6 psychic damage to the target. The target must make a Wisdom saving throw. On a failed save, it has disadvantage on attack rolls and ability checks, and can't take reactions, until the end of its next turn."
 niveau_slot = 4
 effets = Array[ExtResource("1_n0fw7")]([SubResource("Resource_0pwl0")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

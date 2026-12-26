@@ -97,6 +97,7 @@ stat_dd = 4
 dd_fixe = 16
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("fear")
 
 [sub_resource type="Resource" id="Resource_fg8sb"]
 script = ExtResource("1_qyl11")
@@ -107,7 +108,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_vgfrq")]([SubResource("Resource_ov68c")])
-statut_inflige = "fear"
 no_attack = true
 forme_de_zone = 5
 taille_de_zone = 24

@@ -24,8 +24,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_eec80")]([SubResource("Resource_hgl2j")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_qbs5s"]
@@ -51,8 +49,6 @@ Inflige l'état : Pétrifié."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_eec80")]([SubResource("Resource_qbs5s"), SubResource("Resource_etat_souffle")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

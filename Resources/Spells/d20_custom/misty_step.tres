@@ -12,6 +12,5 @@ description = "École : Conjuration   —   Incantation : 1 bonus action   —  
 Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space that you can see."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1

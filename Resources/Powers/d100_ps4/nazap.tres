@@ -31,7 +31,6 @@ systeme = 1
 cout_mana = 12
 cible = 2
 poids_ia = 5
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_gqogi")
 range_squares = 8
 forme_de_zone = 5

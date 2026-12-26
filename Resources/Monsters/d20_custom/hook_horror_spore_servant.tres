@@ -21,7 +21,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ljcrg")]([SubResource("Resource_rsbpq")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_a72nt"]
@@ -33,7 +32,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ufxmq"]
 script = ExtResource("1_27ssx")
@@ -42,7 +40,6 @@ description = "Insensible à ces états : Aveuglement, Charme, Peur, Paralysie."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
 
 [resource]
 script = ExtResource("5_0tnks")
@@ -61,7 +58,7 @@ volonte = -2
 resistances = {
 12: 50
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind", "charmed", "fear", "paralysis")
 level = 3
 hd = "10d10+10"
 pv_actuels = 75

@@ -21,7 +21,6 @@ A creature that partakes of the feast gains several benefits. The creature is cu
 niveau_slot = 6
 cible = 1
 effets = Array[ExtResource("1_j57b7")]([SubResource("Resource_yark0")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 sort_de_camp = true
 

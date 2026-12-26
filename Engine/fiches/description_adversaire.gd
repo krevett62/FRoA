@@ -361,16 +361,21 @@ static func _degats_de_l_attaque(adversaire: FicheEntite, capacite: FicheCapacit
 ## l'identifiant brut quand il ne le connaît pas), et la chance est celle de L'EFFET qui le porte — un état
 ## toujours posé (100 %) ne s'annonce pas, comme partout ailleurs dans le jeu.
 ##
-## ⚠️ LA FORME ANCIENNE (l'état unique de la capacité) SE TAIT dès qu'un effet le porte : c'est la règle du
-## moteur (voir ApplicationEffets.etats_portes_par_les_effets) — sans elle, le même poison s'écrirait deux fois.
+## ⭐⭐⭐⭐ UN PAR ÉTAT, ET PAR EFFET (5 janv. 2027) : un effet en porte autant qu'il veut, et c'est la porte de
+## l'effet qui les rend. Le champ d'état de la CAPACITÉ, qui doublait ce qu'un effet disait déjà, a été RETIRÉ ;
+## un pouvoir du CLASSEUR, lui, garde le sien dans son groupe d100 — c'est `get_etat_pose` qui répond, et il n'y a
+## pas de chance à annoncer (le classeur pose son état d'un bloc).
 static func _etats_de_l_attaque(capacite: FicheCapacite) -> PackedStringArray:
 	var morceaux := PackedStringArray()
 	for effet in capacite.get_effets_pour(true):
-		if effet == null or effet.statut_inflige.is_empty():
+		if effet == null:
 			continue
-		morceaux.append(_etat_en_clair(effet.statut_inflige, effet.chance))
-	if morceaux.is_empty() and not capacite.statut_inflige.is_empty():
-		morceaux.append(_etat_en_clair(capacite.statut_inflige, 100))
+		for etat_de_l_effet in effet.les_etats_infliges():
+			morceaux.append(_etat_en_clair(etat_de_l_effet, effet.chance))
+	if morceaux.is_empty():
+		var pose := capacite.get_etat_pose()
+		if not pose.is_empty():
+			morceaux.append(_etat_en_clair(pose, 100))
 	return morceaux
 
 

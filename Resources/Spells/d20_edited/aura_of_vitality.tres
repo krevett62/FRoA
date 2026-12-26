@@ -23,7 +23,6 @@ taille_de_zone = 6
 niveau_slot = 3
 cible = 1
 effets = Array[ExtResource("1_w40t2")]([SubResource("Resource_s2owk")])
-statuts_immunises = PackedStringArray()
 sort_de_camp = true
 
 portee = 1

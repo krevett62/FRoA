@@ -44,6 +44,27 @@ func _exemple() -> FicheCapacite:
 	return load(CHEMIN)
 
 
+## ⭐⭐⭐ LES ÉTATS QU'UNE CAPACITÉ POSE, OÙ QU'ILS VIVENT, LUS PAR LEURS DEUX PORTES : d'abord la RÈGLE
+## (`FicheCapacite.get_etat_pose` — le groupe du classeur, sinon le premier effet qui en porte un), puis les
+## EFFETS eux-mêmes (`EffetCapacite.les_etats_infliges`, qui en portent autant qu'ils veulent). ⚠️ Le champ
+## singulier `statut_inflige` a été RETIRÉ le 5 janv. 2027 : l'essai ne lit donc plus jamais un endroit, il
+## interroge les deux portes qui existent encore.
+func _etats_poses(capacite: FicheCapacite) -> PackedStringArray:
+	var poses := PackedStringArray()
+	if capacite == null:
+		return poses
+	var seul := capacite.get_etat_pose()
+	if not seul.is_empty():
+		poses.append(seul)
+	for effet: EffetCapacite in capacite.get_effets_pour(true):
+		if effet == null:
+			continue
+		for identifiant in effet.les_etats_infliges():
+			if not poses.has(identifiant):
+				poses.append(identifiant)
+	return poses
+
+
 ## ==============================================================================
 ## 1. LE FICHIER LUI-MÊME
 ## ==============================================================================
@@ -60,7 +81,11 @@ func test_l_exemple_se_charge() -> void:
 	_egal(cap.systeme, GameConstants.SystemeRegles.D20, "Elle appartient au système d20")
 	_egal(cap.cible, GameConstants.Target.ENEMY, "Elle vise un ennemi")
 	_egal(cap.portee, GameConstants.Distance.CLOSE, "…au contact")
-	_egal(cap.statut_inflige, ETAT, "…et elle NOMME l'état qu'elle inflige")
+	_verifier(
+		_etats_poses(cap).has(ETAT),
+		"…et elle NOMME l'état qu'elle inflige (porté par son effet de garde) : %s"
+			% ", ".join(_etats_poses(cap))
+	)
 	_verifier(
 		Statuts.existe(ETAT),
 		"…qui existe au catalogue — sinon le journal dirait « État inconnu »"

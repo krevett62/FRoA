@@ -21,7 +21,7 @@ element_effet = 21
 secondaire = true
 bits_options = 8737
 type_effet_secondaire = 2
-
+statut_principal = 2
 [resource]
 script = ExtResource("3_ehsuq")
 id = "poison_attack"
@@ -32,7 +32,5 @@ cost = 4
 systeme = 1
 cout_mana = 0
 cible = 2
-statut_inflige = "poison"
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_x7vjv")
 range_squares = 1

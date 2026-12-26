@@ -12,7 +12,6 @@ description = "École : Transmutation   —   Incantation : 1 action   —   Por
 You touch a willing creature. Until the spell ends, the target's skin has a rough, bark-like appearance, and the target's AC can't be less than 16, regardless of what kind of armor it is wearing."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

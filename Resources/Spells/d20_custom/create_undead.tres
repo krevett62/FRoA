@@ -18,7 +18,6 @@ The creature is under your control for 24 hours, after which it stops obeying an
 At Higher Levels: When you cast this spell using a 7th-level spell slot, you can animate or reassert control over four ghouls. When you cast this spell using an 8th-level spell slot, you can animate or reassert control over five ghouls or two ghasts or wights. When you cast this spell using a 9th-level spell slot, you can animate or reassert control over six ghouls, three ghasts or wights, or two mummies"
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 portee = 2
 range_squares = 1

@@ -713,20 +713,31 @@ static func bilans_du_rapport(
 			_noter(bilans, cible, detail_de_l_effet_secondaire(secondaire))
 
 		# LES EFFETS, un par un, avec les phrases que la couche a mesurées pour chacun.
+		# ⭐⭐⭐ `etat_montre` DIT QU'UN EFFET A POSÉ UN ÉTAT (5 janv. 2027) : il empêche la ligne « résiste »
+		# ci-dessous de contredire un effet qui, lui, n'a pas résisté. Le plateau et l'écran de combat doivent dire
+		# les mêmes choses, et l'écran se garde exactement de la même façon.
+		var etat_montre := false
 		for ligne in (detail.get("lignes", []) as Array):
 			var concernee: FicheEntite = ligne["cible"]
 			if concernee == null:
 				concernee = cible
 			for phrase in (ligne["phrases"] as Array):
 				_noter(bilans, concernee, str(phrase).strip_edges())
+			# ⚠️ `resiste` ET `effet` SE LISENT AVEC LEUR DÉFAUT (5 janv. 2027) : une ligne montée à la main — un
+			# essai, un rapport ancien — n'a pas forcément ces clés. Une ligne qui ne dit rien de sa résistance est
+			# une ligne dont l'effet est passé, et une ligne sans effet n'en porte aucun état.
+			if not bool(ligne.get("resiste", false)):
+				var effet_de_ligne: EffetCapacite = ligne.get("effet", null)
+				if effet_de_ligne != null and not effet_de_ligne.les_etats_infliges().is_empty():
+					etat_montre = true
 
 		# L'ÉTAT ENFIN : posé, sa phrase est la DERNIÈRE que la couche a écrite ; refusé, on le DIT — c'est ce qui
 		# manquait le plus au plateau, où un sommeil raté ne laissait aucune trace.
-		if bool(detail.get("etat_pose", false)):
+		if bool(detail.get("etat_pose", false)) and not etat_montre:
 			var phrases: Array = detail.get("phrases", [])
 			if not phrases.is_empty():
 				_noter(bilans, cible, str(phrases[phrases.size() - 1]).strip_edges())
-		elif cible.est_vivant() and cap != null and not cap.statut_inflige.is_empty():
+		elif cible.est_vivant() and not etat_montre and cap != null and not cap.get_etat_pose().is_empty():
 			_noter(bilans, cible, "%s résiste à l'état de %s." % [
 				nom_colore.call(cible), nom_de_capacite(cap.nom)
 			])

@@ -26,7 +26,6 @@ forme_de_zone = 5
 taille_de_zone = 12
 niveau_slot = 8
 effets = Array[ExtResource("1_6ajvn")]([SubResource("Resource_fb7wj")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 15

@@ -30,7 +30,6 @@ cost = 1
 systeme = 1
 cout_mana = 10
 poids_ia = 3
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_p4pxo")
 range_squares = 8
 forme_de_zone = 2

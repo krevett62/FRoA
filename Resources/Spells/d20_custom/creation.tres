@@ -30,7 +30,6 @@ Using any material created by this spell as another spell's material component c
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the cube increases by 5 feet for each slot level above 5th."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 
 range_squares = 3
 forme_de_zone = 2

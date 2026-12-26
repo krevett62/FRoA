@@ -22,7 +22,6 @@ You mentally contact a demigod, the spirit of a long-dead sage, or some other my
 On a successful save, you can ask the entity up to five questions. You must ask your questions before the spell ends. The DM answers each question with one word, such as yes, no, maybe, never, irrelevant, unclear (if the entity doesn't know the answer to the question). If a one-word answer would be misleading, the DM might instead offer a short phrase as an answer."
 niveau_slot = 5
 effets = Array[ExtResource("1_giael")]([SubResource("Resource_pvrb6")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

@@ -31,6 +31,5 @@ cost = 6
 systeme = 1
 cout_mana = 0
 cible = 2
-statut_inflige = "paralysis"
 parametres_d100 = SubResource("Resource_t0ejx")
 range_squares = 8

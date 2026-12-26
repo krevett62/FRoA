@@ -6,9 +6,10 @@
 
 [sub_resource type="Resource" id="Resource_5msdq"]
 script = ExtResource("1_h3v8a")
-type = 4
+type = 18
 categories_dispel = null
 secondaire = true
+statuts_leves = PackedStringArray("*")
 
 [sub_resource type="Resource" id="Resource_50oi2"]
 script = ExtResource("2_xfes6")
@@ -42,7 +43,6 @@ cout_mana = 0
 cible = 1
 effets = Array[ExtResource("1_h3v8a")]([SubResource("Resource_5msdq")])
 cible_les_morts = true
-soigne_tous_les_statuts = true
 sort_de_camp = true
 parametres_d100 = SubResource("Resource_50oi2")
 range_squares = 8

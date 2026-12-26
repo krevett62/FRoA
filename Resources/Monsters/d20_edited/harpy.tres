@@ -22,7 +22,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_xvfwr")]([SubResource("Resource_h2bpr")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_hturj"]
@@ -40,7 +39,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_xvfwr")]([SubResource("Resource_hturj")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_4mmp1"]
@@ -51,6 +49,7 @@ sauvegarde = 3
 si_reussite = 1
 stat_dd = 4
 dd_fixe = 11
+statuts_infliges = PackedStringArray("charmed")
 
 [sub_resource type="Resource" id="Resource_dwn7x"]
 script = ExtResource("1_thvot")
@@ -61,8 +60,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_xvfwr")]([SubResource("Resource_4mmp1")])
-statut_inflige = "charmed"
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_o8i6w"]
@@ -74,7 +71,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_xjl0l")

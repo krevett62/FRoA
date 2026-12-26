@@ -14,6 +14,7 @@ formule = "0"
 sauvegarde = 1
 si_reussite = 1
 dd_fixe = 16
+statuts_infliges = PackedStringArray("disease_con")
 
 [resource]
 script = ExtResource("2_x4pwv")
@@ -25,6 +26,3 @@ cost = 4
 cible = 2
 portee = 1
 effets_hit = Array[ExtResource("1_7bbho")]([SubResource("Resource_nketo"), SubResource("Resource_y4b3r")])
-statut_inflige = "disease_con"
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()

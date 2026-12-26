@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_iypcq"]
 
 
+[sub_resource type="Resource" id="Resource_levee_1"]
+script = ExtResource("1_2xqes")
+type = 18
+statuts_leves = PackedStringArray("blind", "disease", "poison", "paralysis")
+
 [resource]
 script = ExtResource("2_iypcq")
 id = "lesser_restoration"
@@ -12,11 +17,9 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 
 You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned."
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
-effets = Array[ExtResource("1_2xqes")]([])
+effets = Array[ExtResource("1_2xqes")]([SubResource("Resource_levee_1")])
 cible = 1
-statuts_soignes = PackedStringArray("blind", "disease", "poison", "paralysis")
 portee = 1
 range_squares = 1
 cible_plateau = 1

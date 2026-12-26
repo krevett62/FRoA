@@ -33,7 +33,6 @@ cost = 4
 systeme = 1
 cout_mana = 0
 cible = 1
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_3udmc")
 range_squares = 6
 cible_plateau = 1

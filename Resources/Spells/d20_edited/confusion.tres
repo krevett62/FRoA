@@ -37,7 +37,6 @@ At the end of its turns, an affected target can make a Wisdom saving throw. If i
 
 At Higher Levels: When you cast this spell using a spell slot of 5th level or higher, the radius of the sphere increases by 5 feet for each slot above 4th."
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 5

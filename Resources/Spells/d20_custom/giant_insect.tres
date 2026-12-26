@@ -18,6 +18,5 @@ A creature remains in its giant size for the duration, until it drops to 0 hit p
 The DM might allow you to choose different targets. For example, if you transform a bee, its giant version might have the same statistics as a giant wasp."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
 range_squares = 3

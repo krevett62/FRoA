@@ -18,7 +18,6 @@ If your concentration is broken, the elemental doesn't disappear. Instead, you l
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the challenge rating increases by 1 for each slot level above 5th."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 
 range_squares = 9
 forme_de_zone = 2

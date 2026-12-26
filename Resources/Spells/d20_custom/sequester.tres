@@ -16,7 +16,6 @@ If the target is a creature, it falls into a state of suspended animation. Time 
 You can set a condition for the spell to end early. The condition can be anything you choose, but it must occur or be visible within 1 mile of the target. Examples include after 1,000 years or when the tarrasque awakes. This spells also ends if the target takes any damage."
 unused_placeholder = true
 niveau_slot = 7
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

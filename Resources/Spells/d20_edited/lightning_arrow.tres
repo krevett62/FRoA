@@ -30,7 +30,6 @@ The piece of ammunition or weapon then returns to its normal form.
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage for both effects of the spell increases by 1d8 for each slot level above 3rd."
 niveau_slot = 3
 effets = Array[ExtResource("1_q6t8x")]([SubResource("Resource_0g58i")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

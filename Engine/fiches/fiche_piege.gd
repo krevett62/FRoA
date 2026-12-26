@@ -78,7 +78,7 @@ func _validate_property(propriete: Dictionary) -> void:
 
 @export_group("État infligé")
 ## ⭐ L'ÉTAT QUE LE PIÈGE INFLIGE, par son identifiant de catalogue (« poison », « saignement »,
-## « paralysie »…), exactement comme une capacité (`FicheCapacite.statut_inflige`) ou une arme
+## « paralysie »…), exactement comme les effets d'une capacité (`EffetCapacite.statuts_infliges`) ou une arme
 ## (`FicheItem.statut_inflige`). Vide = le piège ne fait que ce que ses effets font.
 ## ⚠️ Il porte la durée, la sauvegarde et la force de son PREMIER effet : c'est ce qui permet à un
 ## piège à dards et à une trappe paralysante de ne pas se conduire pareil sans que le catalogue d'états

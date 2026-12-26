@@ -32,8 +32,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_n55dp"), SubResource("Resource_ncjn8")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_40ixq"]
@@ -52,8 +50,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_40ixq")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_4t7g6"]
@@ -79,8 +75,6 @@ Inflige l'état : Poison."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_414ri")]([SubResource("Resource_4t7g6"), SubResource("Resource_etat_souffle")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

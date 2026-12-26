@@ -16,6 +16,5 @@ When you take damage of one of those types, you can use your reaction to gain im
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 portee = 1

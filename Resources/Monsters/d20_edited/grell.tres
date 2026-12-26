@@ -24,6 +24,7 @@ stat_dd = 2
 dd_fixe = 11
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("poison")
 
 [sub_resource type="Resource" id="Resource_kdns6"]
 script = ExtResource("1_cag2w")
@@ -34,8 +35,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lp313")]([SubResource("Resource_4a3mg"), SubResource("Resource_dl6b7")])
-statut_inflige = "poison"
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_ik7xr"]
@@ -53,7 +52,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lp313")]([SubResource("Resource_ik7xr")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_7ehrd"]
@@ -65,7 +63,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_sraoj"]
 script = ExtResource("1_cag2w")
@@ -74,7 +71,6 @@ description = "Insensible à ces états : Aveuglement."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("blind")
 
 [resource]
 script = ExtResource("5_x0uxo")
@@ -94,7 +90,7 @@ reflexe = 2
 resistances = {
 6: 100
 }
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("blind")
 level = 3
 hd = "10d8+10"
 pv_actuels = 55

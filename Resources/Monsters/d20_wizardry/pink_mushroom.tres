@@ -24,8 +24,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_u82g0")]([SubResource("Resource_1v5j1")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_vpn8a"]
@@ -51,8 +49,6 @@ Inflige l'état : Sommeil."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_u82g0")]([SubResource("Resource_vpn8a"), SubResource("Resource_0g7k5")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

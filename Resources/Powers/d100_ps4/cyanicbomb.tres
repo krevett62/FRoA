@@ -43,7 +43,6 @@ cout_mana = 0
 cible = 2
 poids_ia = 2
 effets = Array[ExtResource("1_effpy")]([SubResource("Resource_wqox8")])
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_pop2k")
 range_squares = 6
 forme_de_zone = 5

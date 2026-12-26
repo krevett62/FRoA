@@ -18,7 +18,6 @@ Panicked: The target is frightened of you. On each of its turns, the frightened 
 Sickened: The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Wisdom saving throw. If it succeeds, the effect ends."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

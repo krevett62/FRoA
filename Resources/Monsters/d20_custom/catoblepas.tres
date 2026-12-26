@@ -22,6 +22,7 @@ si_reussite = 1
 stat_dd = 2
 dd_fixe = 16
 duree_tours = 1
+statuts_infliges = PackedStringArray("stun")
 
 [sub_resource type="Resource" id="Resource_oj6tm"]
 script = ExtResource("1_v64ql")
@@ -32,8 +33,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_u76jy")]([SubResource("Resource_tc58v"), SubResource("Resource_ju00g")])
-statut_inflige = "stun"
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_udnik"]
@@ -56,7 +55,6 @@ cost = 7
 recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_u76jy")]([SubResource("Resource_udnik")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_byxbi"]
@@ -68,7 +66,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4oa0r"]
 script = ExtResource("1_v64ql")
@@ -79,7 +76,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_sqyf1")

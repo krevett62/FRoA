@@ -23,6 +23,7 @@ stat_dd = 2
 dd_fixe = 11
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("paralysis")
 
 [sub_resource type="Resource" id="Resource_avko5"]
 script = ExtResource("1_joacx")
@@ -33,8 +34,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_pca4l")]([SubResource("Resource_wwbqv"), SubResource("Resource_gefgx")])
-statut_inflige = "paralysis"
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_lqtln"]
@@ -46,7 +45,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_uhv5a"]
 script = ExtResource("1_joacx")
@@ -57,7 +55,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_wnnhm"]
 script = ExtResource("1_joacx")
@@ -68,7 +65,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_e0koa"]
 script = ExtResource("1_joacx")
@@ -77,7 +73,6 @@ description = "Insensible à ces états : Peur."
 categorie = "Compétence"
 type = 1
 cost = 0
-statuts_immunises = PackedStringArray("fear")
 
 [resource]
 script = ExtResource("5_lpr5x")
@@ -94,7 +89,7 @@ chance = 8
 classe_armure = 15
 vigueur = 1
 reflexe = 2
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("fear")
 level = 2
 hd = "7d6+7"
 pv_actuels = 31

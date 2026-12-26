@@ -460,7 +460,12 @@ func test_capacite_qui_inflige_un_etat() -> void:
 
 	var morsure := FicheCapacite.new()
 	morsure.nom = "Morsure venimeuse"
-	morsure.statut_inflige = "poison"
+	# ⭐⭐⭐⭐⭐ L'ÉTAT DE LA CAPACITÉ SE RANGE DANS UN EFFET (5 janv. 2027) : le champ `statut_inflige` a été
+	# RETIRÉ — c'est un effet de type STATUT, rangé dans `effets_hit`, que `FicheCapacite.get_etat_pose` relit.
+	var pose_du_venin := EffetCapacite.new()
+	pose_du_venin.type = GameConstants.Effect.STATUT
+	pose_du_venin.statuts_infliges = PackedStringArray(["poison"])
+	morsure.effets_hit.append(pose_du_venin)
 	var phrase: String = ecran.appliquer_statut_de_capacite(cible, morsure)
 	_verifier(cible.a_le_statut("poison"), "La cible est empoisonnée")
 	_verifier(phrase.contains("Poison"), "Le journal l'annonce : %s" % phrase)
@@ -475,7 +480,10 @@ func test_capacite_qui_inflige_un_etat() -> void:
 	# Un identifiant absent du catalogue est une erreur de données : on le dit, sans planter
 	var douteux := FicheCapacite.new()
 	douteux.nom = "Sortilège douteux"
-	douteux.statut_inflige = "pas_au_catalogue"
+	var pose_douteuse := EffetCapacite.new()
+	pose_douteuse.type = GameConstants.Effect.STATUT
+	pose_douteuse.statuts_infliges = PackedStringArray(["pas_au_catalogue"])
+	douteux.effets_hit.append(pose_douteuse)
 	var message: String = ecran.appliquer_statut_de_capacite(cible, douteux)
 	_verifier(message.contains("inconnu"), "Un état inconnu est signalé : %s" % message)
 	_verifier(not cible.a_le_statut("pas_au_catalogue"), "…et rien n'est posé")

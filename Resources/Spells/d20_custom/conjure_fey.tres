@@ -18,6 +18,5 @@ If your concentration is broken, the fey creature doesn't disappear. Instead, yo
 At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, the challenge rating increases by 1 for each slot level above 6th."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 range_squares = 9

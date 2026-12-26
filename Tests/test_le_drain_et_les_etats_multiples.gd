@@ -220,42 +220,32 @@ func test_un_drain_de_statistique_maudit_la_cible_et_renforce_le_lanceur() -> vo
 ## 5. UN EFFET POSE TOUS LES ÉTATS QU'IL ANNONCE
 ## ==============================================================================
 
-## ⭐⭐⭐⭐⭐ LA LISTE L'EMPORTE, L'ANCIEN CHAMP RESTE LU — c'est la convention du projet pour une forme ancienne, et
-## c'est ce qui a permis d'ajouter le pluriel SANS rien effacer : Godot jette en silence une valeur d'un autre type
-## dans un champ changé de type (mesuré le 26 déc. 2026), donc convertir `statut_inflige` aurait vidé l'état de tout
-## ce qui existe déjà.
+## ⭐⭐⭐⭐⭐ LA LISTE EST LA SEULE FORME, ET ELLE PORTE AUTANT D'ÉTATS QU'ON VEUT (5 janv. 2027) : le champ
+## singulier `statut_inflige` d'un effet a été RETIRÉ, donc la vieille convention « la liste l'emporte, l'ancien
+## champ reste lu » n'a plus d'objet — il n'y a plus qu'une liste, et c'est `les_etats_infliges` qui la rend,
+## nettoyée des vides.
 func test_les_etats_d_un_effet_sont_tous_poses() -> void:
-	_debut("Un effet pose tous les états qu'il annonce, et la liste l'emporte sur l'ancien champ")
+	_debut("Un effet pose tous les états qu'il annonce par sa liste")
 
 	var etats := _etats_posables(3)
 	_verifier(etats.size() >= 3, "le catalogue porte au moins trois états posables sur un vivant")
 	if etats.size() < 3:
-		_fin("Un effet pose tous les états qu'il annonce, et la liste l'emporte sur l'ancien champ")
+		_fin("Un effet pose tous les états qu'il annonce par sa liste")
 		return
 
 	var cible := _fiche("La victime", 40)
 	var lanceur := _fiche("Le lanceur", 40)
 
-	# ⚠️ LES DEUX CHAMPS SONT REMPLIS, ET C'EST VOULU : c'est exactement la donnée mixte que la convention du projet
-	# décrit — une fiche qui a gagné sa liste sans perdre son ancien champ.
+	# LA SEULE FORME QUI EXISTE : une liste, où chaque état a sa place — tous tombent dans la même action.
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.STATUT
-	effet.statut_inflige = etats[0]
-	effet.statuts_infliges = PackedStringArray([etats[1], etats[2]])
+	effet.statuts_infliges = PackedStringArray([etats[0], etats[1], etats[2]])
 
 	_appliquer(effet, cible, lanceur)
 
-	_verifier(cible.a_le_statut(etats[1]), "Le premier état de la liste est posé")
-	_verifier(cible.a_le_statut(etats[2]), "…et le second aussi, dans la même action")
-	_verifier(not cible.a_le_statut(etats[0]), "…et l'ancien champ singulier se tait : la liste gagne")
-
-	# ⭐ ET LE MÊME EFFET SANS LISTE POSE SON SINGULIER : l'ancienne forme n'est pas morte, elle est SECONDE.
-	var ancien := EffetCapacite.new()
-	ancien.type = GameConstants.Effect.STATUT
-	ancien.statut_inflige = etats[0]
-	var autre := _fiche("L'autre victime", 40)
-	_appliquer(ancien, autre, lanceur)
-	_verifier(autre.a_le_statut(etats[0]), "Sans liste, l'ancien champ singulier pose toujours son état")
+	_verifier(cible.a_le_statut(etats[0]), "Le premier état de la liste est posé")
+	_verifier(cible.a_le_statut(etats[1]), "…et le second aussi, dans la même action")
+	_verifier(cible.a_le_statut(etats[2]), "…et le troisième avec eux")
 
 	# ⭐⭐ ET LA LISTE D'UN EFFET VIDE N'EST PAS UNE LISTE DE VIDE : une case laissée blanche ne pose rien.
 	var vide := EffetCapacite.new()
@@ -263,4 +253,4 @@ func test_les_etats_d_un_effet_sont_tous_poses() -> void:
 	vide.statuts_infliges = PackedStringArray(["", "   "])
 	_egal(vide.les_etats_infliges().size(), 0, "Des identifiants vides ne comptent pas comme des états")
 
-	_fin("Un effet pose tous les états qu'il annonce, et la liste l'emporte sur l'ancien champ")
+	_fin("Un effet pose tous les états qu'il annonce par sa liste")

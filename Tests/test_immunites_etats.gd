@@ -5,9 +5,11 @@ extends Node
 ## Une immunité se lit à TROIS endroits, et les trois aboutissent au même : FicheEntite
 ## .get_immunites(), consulté par appliquer_statut() — le passage unique des états, quelle que soit
 ## leur source (capacité, arme, attaque naturelle, événement ou piège).
-##   • le champ `statuts_immunises` de la FICHE — un monstre monté à la main, un héros ;
+##   • le champ `statuts_immunises` de la FICHE — un monstre monté à la main, un héros, et, depuis le
+##     5 janv. 2027, les créatures du bestiaire (l'import leur en faisait une pseudo-capacité) ;
 ##   • celui de sa RACE, lu en direct sur sa définition ;
-##   • les capacités PASSIVES qu'elle connaît (dons, talents de classe et de race, objets portés).
+##   • les EFFETS des capacités PASSIVES qu'elle connaît (dons, talents de classe et de race, objets
+##     portés) — la fiche d'une capacité n'a plus de liste à elle depuis le 5 janv. 2027.
 ##
 ## ⚠️ Un `push_error` fait échouer un test ; un `push_warning`, non — d'où le talent inconnu, qui
 ## est signalé sans interrompre la création.
@@ -52,13 +54,17 @@ func _perso(nom_perso: String = "Témoin") -> FicheEntite:
 	return perso
 
 
-## Le seul véhicule d'une immunité en dehors de la fiche et de la race : une capacité PASSIVE.
+## Le seul véhicule d'une immunité en dehors de la fiche et de la race : une capacité PASSIVE. ⭐⭐⭐⭐⭐ et
+## c'est un de ses EFFETS qui la porte (5 janv. 2027) : ce qu'une capacité protège est ce que ses effets
+## protègent, comme ce qu'elle pose et ce qu'elle lève.
 func _capacite_immunisee(nom_capacite: String, ids: PackedStringArray,
 		passif: bool = true) -> FicheCapacite:
 	var cap := FicheCapacite.new()
 	cap.nom = nom_capacite
 	cap.type = GameConstants.TypeCapacite.PASSIF if passif else GameConstants.TypeCapacite.ACTIF
-	cap.statuts_immunises = ids
+	var garde := EffetCapacite.new()
+	garde.statuts_immunises = ids
+	cap.effets.append(garde)
 	return cap
 
 

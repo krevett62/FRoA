@@ -18,7 +18,6 @@ The sphere is weightless and just large enough to contain the creature or object
 A disintegrate spell targeting the globe destroys it without harming anything inside it."
 unused_placeholder = true
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 3

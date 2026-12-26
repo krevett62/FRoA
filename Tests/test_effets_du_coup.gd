@@ -16,7 +16,7 @@ extends Node
 ##   4. DEUX états tombent sur le même coup — c'était impossible avant cette date ;
 ##   5. chaque état a SES chances : le plus probable tombe plus souvent, l'autre existe quand même ;
 ##   6. l'état d'un effet passe les portes ordinaires : l'IMMUNITÉ d'abord, la RÉSISTANCE AUX ÉTATS ensuite ;
-##   7. l'ancien champ `statut_inflige` ne DOUBLE PAS l'état qu'un effet porte déjà — et ne le perd pas ;
+##   7. un état porté par un effet tombe UNE fois — le combat ne le pose jamais deux ;
 ##   8. le CHEMIN RÉEL d'une capacité (ActionsDeCombat.lancer_une_capacite) fait tout cela.
 
 ## Une graine fixe : deux tirages à graine égale sont EXACTEMENT les mêmes, ce qui permet de mesurer qu'un
@@ -82,7 +82,7 @@ func _degats(formule: String) -> EffetCapacite:
 func _effet_d_etat(etat: Statut, chance: int) -> EffetCapacite:
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.STATUT
-	effet.statut_inflige = etat.id
+	effet.statuts_infliges = PackedStringArray([etat.id])
 	effet.chance = chance
 	return effet
 
@@ -138,14 +138,13 @@ func _poses(phrases: Array[String], etat: Statut) -> int:
 	return compte
 
 
-## Une capacité d'essai : son état, ses effets de coup. `effets_hit` est la liste que l'auteur remplit —
-## « le premier (les dégâts), les suivants (les états) » — donc celle qui nous intéresse ici.
-func _une_capacite(effets: Array[EffetCapacite], statut_ancien: String = "") -> FicheCapacite:
+## Une capacité d'essai : tous ses effets dans `effets_hit` — la liste que l'auteur remplit, « le premier (les
+## dégâts), les suivants (les états) » — donc celle qui nous intéresse ici.
+func _une_capacite(effets: Array[EffetCapacite]) -> FicheCapacite:
 	var cap := FicheCapacite.new()
 	cap.nom = "L'attaque de l'essai"
 	cap.cost = GameConstants.AbilityCost.ATWILL
 	cap.effets_hit = effets
-	cap.statut_inflige = statut_ancien
 	return cap
 
 
@@ -423,16 +422,16 @@ func test_l_ancien_champ_ne_double_pas_l_etat_d_un_effet() -> void:
 ## ==============================================================================
 
 func test_le_chemin_reel_d_une_capacite() -> void:
-	_debut("Une capacité de combat pose l'état de ses effets — une seule fois, ancien champ compris")
+	_debut("Une capacité de combat pose l'état de ses effets — une fois, et une seule")
 
 	var etats := _etats_qui_ne_tuent_pas(1)
 	_egal(etats.size(), 1, "le catalogue a bien un état subi qui ne tue pas sa cible")
 	if etats.is_empty():
-		_fin("Une capacité de combat pose l'état de ses effets — une seule fois, ancien champ compris")
+		_fin("Une capacité de combat pose l'état de ses effets — une fois, et une seule")
 		return
 	var etat: Statut = etats[0]
 
-	# FACE 1 — l'état porté par l'EFFET, par le chemin que l'écran de combat emprunte.
+	# LE CHEMIN QUE L'ÉCRAN DE COMBAT EMPRUNTE : une capacité dont un effet porte l'état.
 	seed(GRAINE)
 	var cible := _combattant("La victime")
 	var rapport := ActionsDeCombat.lancer_une_capacite(
@@ -444,33 +443,13 @@ func test_le_chemin_reel_d_une_capacite() -> void:
 	_verifier(cible.pv_actuels < cible.pv_max, "…son effet de dégâts passe (les dés sont tombés)")
 	_verifier(cible.get_statuts_actifs().has(etat.id), "…et l'état de son effet aussi, par le combat")
 
-	# FACE 2 — l'ANCIEN champ seul, et FACE 3 — les deux à la fois : autant de poses dans les trois cas.
-	seed(GRAINE)
-	var cible_ancienne := _combattant("La victime de l'ancien champ")
-	var rapport_ancien := ActionsDeCombat.lancer_une_capacite(
-		ReglesD20.new(), _combattant("Le frappeur"),
-		_une_capacite([_degats("2d6")] as Array[EffetCapacite], etat.id),
-		[cible_ancienne] as Array[FicheEntite]
-	)
-	seed(GRAINE)
-	var cible_double := _combattant("La victime des deux")
-	var rapport_double := ActionsDeCombat.lancer_une_capacite(
-		ReglesD20.new(), _combattant("Le frappeur"),
-		_une_capacite([_degats("2d6"), _effet_d_etat(etat, 100)] as Array[EffetCapacite], etat.id),
-		[cible_double] as Array[FicheEntite]
-	)
-
+	# ⭐⭐⭐⭐⭐ ET IL TOMBE UNE FOIS, PAS DEUX (5 janv. 2027) : la forme qui le doublait — le champ d'état de la
+	# fiche, retiré depuis — a quitté le moteur, et c'est le COMPTE des phrases qui le dit, jamais le fait qu'une
+	# seule soit écrite. Deux poses donneraient deux phrases, et c'est ce que l'essai mesure.
 	var textes: Array[String] = []
-	for phrase in rapport_ancien["phrases"]:
+	for phrase in rapport["phrases"]:
 		textes.append(str(phrase))
-	_egal(_poses(textes, etat), 1, "l'ancien champ seul pose l'état UNE fois par le combat")
+	_egal(_poses(textes, etat), 1, "l'état de l'effet est posé UNE fois par le combat")
+	_verifier(cible.get_statuts_actifs().has(etat.id), "…et il est bien tombé, une seule fois")
 
-	var textes_doubles: Array[String] = []
-	for phrase in rapport_double["phrases"]:
-		textes_doubles.append(str(phrase))
-	_egal(
-		_poses(textes_doubles, etat), 1,
-		"les deux formes ensemble ne le posent qu'UNE fois, elles aussi"
-	)
-	_verifier(cible_double.get_statuts_actifs().has(etat.id), "…et l'état est bien tombé")
-	_fin("Une capacité de combat pose l'état de ses effets — une seule fois, ancien champ compris")
+	_fin("Une capacité de combat pose l'état de ses effets — une fois, et une seule")

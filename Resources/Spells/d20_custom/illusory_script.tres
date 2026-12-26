@@ -17,7 +17,6 @@ Should the spell be dispelled, the original script and the illusion both disappe
 
 A creature with truesight can read the hidden message."
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 portee = 1
 range_squares = 1

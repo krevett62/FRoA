@@ -20,7 +20,6 @@ You can also use this spell to detect the presence of thinking creatures you can
 Once you detect the presence of a creature in this way, you can read its thoughts for the rest of the duration as described above, even if you can't see it, but it must still be within range."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

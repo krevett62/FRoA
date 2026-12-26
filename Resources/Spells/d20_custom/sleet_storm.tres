@@ -16,7 +16,6 @@ The ground in the area is covered with slick ice, making it difficult terrain. W
 If a creature is concentrating in the spell's area, the creature must make a successful Constitution saving throw against your spell save DC or lose concentration."
 unused_placeholder = true
 niveau_slot = 3
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 15

@@ -14,6 +14,5 @@ You cause up to ten words to form in a part of the sky you can see. The words ap
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 range_squares = 99

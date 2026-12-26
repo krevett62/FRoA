@@ -23,7 +23,6 @@ At Higher Levels: When you cast this spell using a spell slot of 2nd level or hi
 
 This spell can be found in the Elemental Evil Player's Companion"
 effets = Array[ExtResource("1_qb8g6")]([SubResource("Resource_tlfac")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 15

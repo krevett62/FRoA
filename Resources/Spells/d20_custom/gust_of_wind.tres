@@ -18,7 +18,6 @@ The gust disperses gas or vapor, and it extinguishes candles, torches, and simil
 As a bonus action on each of your turns before the spell ends, you can change the direction in which the line blasts from you."
 unused_placeholder = true
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 1

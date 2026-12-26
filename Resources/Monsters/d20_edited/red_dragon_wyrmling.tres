@@ -29,7 +29,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_7ljqa")]([SubResource("Resource_x2n8o"), SubResource("Resource_ziva_element")])
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_pqvah"]
@@ -52,7 +51,6 @@ cost = 7
 recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_7ljqa")]([SubResource("Resource_pqvah")])
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [resource]

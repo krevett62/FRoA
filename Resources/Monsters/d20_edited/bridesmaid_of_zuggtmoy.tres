@@ -17,6 +17,7 @@ stat_dd = 2
 dd_fixe = 10
 sauvegarde_par_tour = true
 duree_tours = 10
+statuts_infliges = PackedStringArray("poison")
 
 [sub_resource type="Resource" id="Resource_4afka"]
 script = ExtResource("1_0p5ko")
@@ -27,8 +28,6 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_3otxi")]([SubResource("Resource_gad5t")])
-statut_inflige = "poison"
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 [sub_resource type="Resource" id="Resource_j36f6"]
@@ -40,7 +39,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_5asfx"]
 script = ExtResource("1_0p5ko")
@@ -51,7 +49,6 @@ categorie = "Compétence"
 type = 1
 cost = 0
 unused_placeholder = true
-statuts_immunises = PackedStringArray()
 
 [resource]
 script = ExtResource("5_4tqm3")

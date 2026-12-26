@@ -20,7 +20,6 @@ This spell can't manipulate natural stone or stone construction. Rocks and struc
 Similarly, this spell doesn't directly affect plant growth. The moved earth carries any plants along with it."
 unused_placeholder = true
 niveau_slot = 6
-statuts_immunises = PackedStringArray()
 
 range_squares = 12
 forme_de_zone = 2

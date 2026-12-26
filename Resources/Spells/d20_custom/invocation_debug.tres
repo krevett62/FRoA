@@ -22,7 +22,5 @@ description = "Sort d'essai : tire au hasard entre 1d3+1 KOBOLDS et 1d2+1 GOBELI
 cost = 4
 cible = 6
 effets = Array[ExtResource("1_citm6")]([SubResource("Resource_le15v")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 range_squares = 6
 cible_plateau = 6

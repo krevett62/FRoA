@@ -15,7 +15,6 @@ As a bonus action on your turn, you can move the lights up to 60 feet to a new s
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 range_squares = 12
 forme_de_zone = 5

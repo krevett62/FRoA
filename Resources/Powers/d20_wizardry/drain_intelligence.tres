@@ -12,6 +12,12 @@ cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
 
+[sub_resource type="Resource" id="Resource_etat_1"]
+script = ExtResource("1_wyds3")
+type = 7
+formule = "0"
+statuts_infliges = PackedStringArray("curse")
+
 [resource]
 script = ExtResource("2_8efne")
 id = "drain_intelligence"
@@ -22,6 +28,4 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets = Array[ExtResource("1_wyds3")]([SubResource("Resource_6jgcj")])
-statut_inflige = "curse"
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
+effets_hit = Array[ExtResource("1_wyds3")]([SubResource("Resource_etat_1")])

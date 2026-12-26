@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wbpfm"]
 
 
+[sub_resource type="Resource" id="Resource_levee_1"]
+script = ExtResource("1_0ppmf")
+type = 18
+statuts_leves = PackedStringArray("paralysis")
+
 [resource]
 script = ExtResource("2_wbpfm")
 id = "freedom_of_movement"
@@ -14,11 +19,9 @@ You touch a willing creature. For the duration, the target's movement is unaffec
 
 The target can also spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature that has it grappled. Finally, being underwater imposes no penalties on the target's movement or attacks."
 niveau_slot = 4
-statuts_immunises = PackedStringArray()
 
-effets = Array[ExtResource("1_0ppmf")]([])
+effets = Array[ExtResource("1_0ppmf")]([SubResource("Resource_levee_1")])
 cible = 1
-statuts_soignes = PackedStringArray("paralysis")
 portee = 1
 range_squares = 1
 cible_plateau = 1

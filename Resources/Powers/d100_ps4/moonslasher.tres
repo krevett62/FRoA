@@ -31,7 +31,5 @@ cost = 4
 systeme = 1
 cout_mana = 0
 cible = 2
-statut_inflige = "paralysis"
-statuts_immunises = PackedStringArray()
 parametres_d100 = SubResource("Resource_cf4xx")
 range_squares = 1

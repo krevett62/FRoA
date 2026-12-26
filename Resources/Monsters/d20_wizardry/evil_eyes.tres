@@ -45,8 +45,6 @@ cible = 2
 portee = 1
 range_squares = 1
 effets_hit = Array[ExtResource("2_nchda")]([SubResource("Resource_0s7wy")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 basic_attack = true
 
 [sub_resource type="Resource" id="Resource_ov8hy"]
@@ -61,7 +59,7 @@ script = ExtResource("2_nchda")
 type = 7
 formule = "0"
 chance = 1
-statut_inflige = "petrified"
+statuts_infliges = PackedStringArray("petrified")
 categories_dispel = PackedStringArray()
 [sub_resource type="Resource" id="Resource_t16d8"]
 script = ExtResource("1_4rjxq")
@@ -72,8 +70,6 @@ Inflige l'état : Pétrifié."
 categorie = "Compétence"
 cost = 4
 effets_hit = Array[ExtResource("2_nchda")]([SubResource("Resource_ov8hy"), SubResource("Resource_etat_souffle")])
-statuts_soignes = PackedStringArray()
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 portee = 3

@@ -13,6 +13,5 @@ For the duration, you have advantage on all Charisma checks directed at one crea
 cost = 4
 unused_placeholder = true
 niveau_slot = 0
-statuts_immunises = PackedStringArray()
 
 portee = 1

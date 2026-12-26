@@ -22,7 +22,6 @@ The wall is an object made of stone that can be damaged and thus breached. Each 
 If you maintain your concentration on this spell for its whole duration, the wall becomes permanent and can't be dispelled. Otherwise, the wall disappears when the spell ends."
 unused_placeholder = true
 niveau_slot = 5
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 range_squares = 12

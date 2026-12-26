@@ -23,7 +23,6 @@ The next time you hit a creature with a weapon attack before this spell ends, th
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the extra damage increases by 1d6 for each slot level above 2nd."
 niveau_slot = 2
 effets = Array[ExtResource("1_jg5sl")]([SubResource("Resource_dei2t")])
-statuts_immunises = PackedStringArray()
 
 portee = 1
 forme_de_zone = 5

@@ -19,6 +19,11 @@ formule = "0"
 duree_type = 2
 duree_tours = 1
 
+[sub_resource type="Resource" id="Resource_levee_1"]
+script = ExtResource("1_na15k")
+type = 18
+statuts_leves = PackedStringArray("poison")
+
 [resource]
 script = ExtResource("2_2yym6")
 id = "protection_from_poison"
@@ -31,8 +36,7 @@ For the duration, the target has advantage on saving throws against being poison
 niveau_slot = 2
 no_attack = true
 cible = 1
-statuts_soignes = PackedStringArray("poison")
-effets = Array[ExtResource("1_na15k")]([SubResource("Resource_ziva_immunite_poison"), SubResource("Resource_ziva_immunite_degats")])
+effets = Array[ExtResource("1_na15k")]([SubResource("Resource_ziva_immunite_poison"), SubResource("Resource_ziva_immunite_degats"), SubResource("Resource_levee_1")])
 portee = 1
 range_squares = 1
 cible_plateau = 1

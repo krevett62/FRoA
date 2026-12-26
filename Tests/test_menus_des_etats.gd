@@ -4,7 +4,7 @@ extends Node
 ## y a encore plusieurs listes qui peuvent passer en @tool je pense, tu devrais les examiner en particulier et vérifier
 ## comment le type agit »).
 ##
-## CE QU'IL FAUT GARDER : QUINZE CHAMPS portent un IDENTIFIANT D'ÉTAT du catalogue (« poison », « sleep », « fear »…), et
+## CE QU'IL FAUT GARDER : QUATORZE CHAMPS portent un IDENTIFIANT D'ÉTAT du catalogue (« poison », « sleep », « fear »…), et
 ## AUCUN ne le fait plus à la main. Ils se répartissent en DEUX familles, et c'est la distinction qui compte :
 ##   • LES IDENTIFIANTS D'ÉTATS, qui proposent `Statuts.get_ids_des_fichiers()` — les états ÉCRITS, et RIEN QUE les états
 ##     (jamais un type de dégâts : c'est le vocabulaire des `types` qui porte les deux moitiés, et il ne doit pas être
@@ -31,7 +31,7 @@ var echecs: Array[String] = []
 ## 1. LES CHAMPS D'IDENTIFIANT D'ÉTAT — CE QUE L'INSPECTEUR PROPOSE
 ## ==============================================================================
 
-## ⭐⭐⭐⭐⭐ L'ACCORD À TENIR : les quinze champs annoncent LA MÊME LISTE, celle des états ÉCRITS du catalogue. ⚠️ C'est ce
+## ⭐⭐⭐⭐⭐ L'ACCORD À TENIR : les quatorze champs annoncent LA MÊME LISTE, celle des états ÉCRITS du catalogue. ⚠️ C'est ce
 ## que l'auteur voit dans son menu, et donc ce que cet essai éprouve, champ par champ — un champ qui oublie un état veut
 ## dire qu'une fiche a perdu son `_validate_property` ou son `@tool`.
 func test_les_champs_d_etat_proposent_le_catalogue() -> void:
@@ -104,8 +104,14 @@ func test_un_mot_hors_menu_reste_permis() -> void:
 	_debut(titre)
 	var fiche := EffetCapacite.new()
 	var inconnu := "etat_qui_n_existe_pas"
-	fiche.statut_inflige = inconnu
-	_egal(fiche.statut_inflige, inconnu, "⭐⭐ Un état hors catalogue se range tel quel")
+	# ⭐⭐⭐⭐⭐ LE CHAMP D'ÉTAT D'UN EFFET EST UNE LISTE (5 janv. 2027) : son ancien singulier `statut_inflige`
+	# a été RETIRÉ, et la valeur hors catalogue se range dans `statuts_infliges` — relue par sa porte unique,
+	# `les_etats_infliges`, qui la rend telle quelle (nettoyée, sans la juger).
+	fiche.statuts_infliges = PackedStringArray([inconnu])
+	_egal(
+		fiche.les_etats_infliges(), PackedStringArray([inconnu]),
+		"⭐⭐ Un état hors catalogue se range tel quel"
+	)
 	_verifier(
 		not Statuts.get_ids_des_fichiers().has(inconnu),
 		"…et il n'est PAS dans le catalogue : le menu ne l'aurait donc pas proposé"
@@ -123,7 +129,7 @@ func test_un_mot_hors_menu_reste_permis() -> void:
 		if etats.has(mot):
 			continue
 		_verifier(
-			not _vocabulaire_propose(EffetCapacite.new(), "statut_inflige").has(mot),
+			not _vocabulaire_propose(EffetCapacite.new(), "statuts_infliges").has(mot),
 			"⚠️ Le mot de moteur « %s » n'est PAS proposé par un champ d'état" % mot
 		)
 	_fin(titre)
@@ -135,13 +141,14 @@ func test_un_mot_hors_menu_reste_permis() -> void:
 
 ## LES CHAMPS QUI PORTENT UN IDENTIFIANT D'ÉTAT, avec la fiche qui les porte. ⭐ C'est la SEULE liste que cet essai tienne :
 ## un champ s'ajoute ici, et il est éprouvé comme les autres (même catalogue, même ordre, fiche `@tool`).
+## ⭐⭐⭐⭐⭐ ET LES TROIS CHAMPS D'ÉTAT DE LA CAPACITÉ ONT DISPARU (5 janv. 2027) au profit de ses EFFETS : ce qu'une
+## capacité pose (`statuts_infliges`), lève (`statuts_leves`) ou protège (`statuts_immunises`) se lit désormais sur
+## ses effets, et c'est eux que cet essai éprouve.
 func _champs_d_etat() -> Array:
 	return [
-		[FicheCapacite.new(), "statut_inflige"],
-		[FicheCapacite.new(), "statut_soigne"],
-		[FicheCapacite.new(), "statuts_soignes"],
-		[FicheCapacite.new(), "statuts_immunises"],
-		[EffetCapacite.new(), "statut_inflige"],
+		[EffetCapacite.new(), "statuts_infliges"],
+		[EffetCapacite.new(), "statuts_leves"],
+		[EffetCapacite.new(), "statuts_immunises"],
 		[EffetCapacite.new(), "type_statuts"],
 		[FicheItem.new(), "statut_inflige"],
 		[FicheItem.new(), "statut_porte"],
@@ -165,7 +172,7 @@ func _est_outil(fiche: Object) -> bool:
 	return str(script.source_code).begins_with("@tool")
 
 
-## Le nom lisible d'un champ d'essai (« fiche_capacite.gd.statut_inflige ») : dans un rapport, c'est ce qui dit OÙ
+## Le nom lisible d'un champ d'essai (« effet_capacite.gd.statuts_infliges ») : dans un rapport, c'est ce qui dit OÙ
 ## regarder.
 func _nom_du_champ(fiche: Object, champ: String) -> String:
 	# ⚠️ `get_script()` REND UN Variant : le type s'écrit donc à la main, sans quoi l'avertissement d'inférence

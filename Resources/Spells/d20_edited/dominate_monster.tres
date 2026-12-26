@@ -31,7 +31,6 @@ Each time the target takes damage, it makes a new Wisdom saving throw against th
 
 At Higher Levels: When you cast this spell with a 9th-level spell slot, the duration is concentration, up to 8 hours."
 niveau_slot = 8
-statuts_immunises = PackedStringArray()
 no_attack = true
 
 cible = 2

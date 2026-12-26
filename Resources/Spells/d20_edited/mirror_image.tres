@@ -28,7 +28,6 @@ A duplicate's AC equals 10 + your Dexterity modifier. If an attack hits a duplic
 
 A creature is unaffected by this spell if it can't see, if it relies on senses other than sight, such as blindsight, or if it can perceive illusions as false, as with truesight."
 niveau_slot = 2
-statuts_immunises = PackedStringArray()
 
 cible = 6
 effets = Array[ExtResource("1_prb5c")]([SubResource("Resource_ziva_etat")])
