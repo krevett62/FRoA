@@ -7,7 +7,7 @@
 script = ExtResource("1_jisna")
 type = 7
 formule = "0"
-statut_inflige = "stoneskin"
+statuts_infliges = PackedStringArray("stoneskin")
 duree_type = 2
 duree_tours = 1
 

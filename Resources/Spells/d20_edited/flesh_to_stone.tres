@@ -7,7 +7,7 @@
 script = ExtResource("1_nt0li")
 type = 7
 formule = "0"
-statut_inflige = "petrified"
+statuts_infliges = PackedStringArray("petrified")
 duree_type = 1
 duree_tours = 10
 

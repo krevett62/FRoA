@@ -270,6 +270,32 @@ extends Resource
 ## existe vraiment — voir `GameConstants.Effect.IMMUNITE_SORT_NIVEAU`).
 @export var niveau_max_du_sort: int = 0
 
+## ⭐⭐⭐⭐⭐ LA FAMILLE DE LEVÉE QUE CET EFFET NOMME POUR L'ÉTAT QU'IL POSE — la réponse à la question de l'auteur
+## (26 déc. 2026 : « un effet qui n'applique pas un statut mais applique juste un effet comme "protection_magique",
+## "immunité", etc… Comment lui attribuer une catégorie de dispel ? »).
+##
+## ⚠️⚠️ LE PROBLÈME QU'ELLE RÈGLE : les catégories d'un état posé viennent de DEUX sources, et aucune ne suffit pour
+## une protection ou une immunité :
+##   • la `Statut.categorie` de son ÉTAT AU CATALOGUE — un sort qui pose « Bouclier » lit la fiche « shield » ; mais une
+##     protection posée directement par un EFFET n'a AUCUN état du catalogue (son `statut` est vide), donc rien à lire ;
+##   • le GENRE de l'effet (`GameConstants.get_categorie_du_genre`) — il dit « c'est un renfort », « c'est une
+##     malédiction »… et il ne SAIT PAS dire « c'est de la protection magique » (il rend une chaîne vide).
+## ⇒ L'effet écrit donc la sienne, et la levée la lit comme celle d'un état du catalogue (voir
+## `FicheEntite._categories_de_l_etat`, la seule porte des catégories d'une entrée).
+##
+## ⚠️ VIDE (le défaut) NE CHANGE RIEN : l'état garde exactement les catégories qu'il avait (celles de son état du
+## catalogue et celles de son genre), et une levée UNIVERSELLE le prend. Un effet sans genre — une immunité, une
+## riposte — reste donc universellement levable tant que ce champ n'est pas rempli.
+##
+## ⭐⭐⭐⭐⭐ ELLE PARLE LE MÊME VOCABULAIRE QUE `Statut.categorie` ET QUE `categories_dispel` : les mots du catalogue
+## réunis par `Statuts.get_categories_de_levee()` — dont « protection_phy » et « protection_mag » font partie depuis
+## toujours. ⭐ C'est le MÊME MENU que `Statut.categorie`, et un mot absent du catalogue se range quand même : le
+## champ propose, il ne verrouille pas.
+##
+## ⚠️ À NE PAS CONFONDRE avec `categories_dispel`, qui dit l'inverse : celle-là dit ce qu'une LEVÉE (un effet de type
+## DISPEL) sait prendre ; celle-ci dit à quelle famille appartient L'ÉTAT que cet effet pose.
+@export var categorie_de_levee: String = ""
+
 @export_group("Jet de sauvegarde (Style D&D)")
 ## Le jet de sauvegarde qui peut éviter cet effet (`AUCUNE` = aucun jet, l'effet s'applique) — voir `si_reussite`, juste en dessous.
 @export var sauvegarde: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
@@ -756,4 +782,10 @@ func _validate_property(propriete: Dictionary) -> void:
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		# ⚠️ ET CELUI DES LEVÉES N'EST NI L'UN NI L'AUTRE : les catégories du code PUIS celles des états écrits.
 		"categories_dispel":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())
+		# ⭐⭐⭐⭐⭐ ET LA FAMILLE QUE L'EFFET NOMME POUR L'ÉTAT QU'IL POSE PARLE LE MÊME VOCABULAIRE (26 déc. 2026) :
+		# c'est le MENU de `Statut.categorie`, mot pour mot — une protection écrit « protection_mag », une immunité
+		# physique « protection_phy ». ⚠️ C'est un champ de TEXTE, donc le menu PROPOSE et le champ accepte encore
+		# le mot de son cru (voir `MenusDeLInspecteur`, `ouverte = vrai`).
+		"categorie_de_levee":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())

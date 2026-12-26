@@ -7,7 +7,7 @@
 script = ExtResource("1_6qx1b")
 type = 7
 formule = "0"
-statut_inflige = "disease"
+statuts_infliges = PackedStringArray("disease")
 duree_type = 2
 duree_tours = 168
 

@@ -5302,6 +5302,16 @@ func _categories_de_l_etat(etat: Dictionary) -> PackedStringArray:
 		categories.append(statut.categorie)
 	var effet: EffetCapacite = etat.get("effet")
 	if effet != null:
+		# ⭐⭐⭐⭐⭐ LA CATÉGORIE QUE L'EFFET NOMME LUI-MÊME (26 déc. 2026 — question de l'auteur : « un effet qui
+		# n'applique pas un statut mais applique juste un effet comme "protection_magique", "immunité", etc…
+		# Comment lui attribuer une catégorie de dispel ? »). C'est la réponse, et voici pourquoi elle est là :
+		# une protection ou une immunité POSÉE PAR UN SORT n'a aucun état du catalogue (`statut` est vide), donc
+		# aucune `Statut.categorie` à lire ; et son GENRE, juste en dessous, dit seulement « renfort », « malédiction »…
+		# — jamais « protection magique ». L'effet écrit donc la sienne, et elle se lit ICI, à la même place que
+		# celle d'un état du catalogue : c'est la même question (« à quelle famille appartiens-tu ? »).
+		var nommee := effet.categorie_de_levee.strip_edges()
+		if not nommee.is_empty():
+			categories.append(nommee)
 		var categorie := GameConstants.get_categorie_du_genre(effet.type)
 		if not categorie.is_empty():
 			categories.append(categorie)

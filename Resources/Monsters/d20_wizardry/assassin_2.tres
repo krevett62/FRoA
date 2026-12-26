@@ -19,7 +19,7 @@ script = ExtResource("2_vnjhb")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "sleep"
+statuts_infliges = PackedStringArray("sleep")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_yw5bg"]
@@ -27,7 +27,7 @@ script = ExtResource("2_vnjhb")
 type = 7
 formule = "0"
 chance = 40
-statut_inflige = "poison"
+statuts_infliges = PackedStringArray("poison")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vi06b"]
@@ -35,7 +35,7 @@ script = ExtResource("2_vnjhb")
 type = 7
 formule = "0"
 chance = 1
-statut_inflige = "dead"
+statuts_infliges = PackedStringArray("dead")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_83yyu"]

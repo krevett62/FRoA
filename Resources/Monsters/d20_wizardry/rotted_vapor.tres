@@ -19,7 +19,7 @@ script = ExtResource("2_xhqat")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "sleep"
+statuts_infliges = PackedStringArray("sleep")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_qqc5g"]
@@ -27,7 +27,7 @@ script = ExtResource("2_xhqat")
 type = 7
 formule = "0"
 chance = 40
-statut_inflige = "poison"
+statuts_infliges = PackedStringArray("poison")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_eccff"]
@@ -48,7 +48,7 @@ basic_attack = true
 script = ExtResource("2_xhqat")
 type = 1
 formule = "3"
-statut_inflige = "regeneration"
+statuts_infliges = PackedStringArray("regeneration")
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true

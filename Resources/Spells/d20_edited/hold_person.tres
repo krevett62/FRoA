@@ -7,7 +7,7 @@
 script = ExtResource("1_iutqp")
 type = 7
 formule = "0"
-statut_inflige = "paralysis"
+statuts_infliges = PackedStringArray("paralysis")
 duree_type = 1
 duree_tours = 10
 

@@ -7,7 +7,7 @@
 script = ExtResource("1_gpjxb")
 type = 7
 formule = "0"
-statut_inflige = "concealed"
+statuts_infliges = PackedStringArray("concealed")
 duree_type = 1
 duree_tours = 10
 

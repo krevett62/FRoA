@@ -30,7 +30,7 @@ script = ExtResource("2_vq0fw")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "sleep"
+statuts_infliges = PackedStringArray("sleep")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jlqmp"]
@@ -51,7 +51,7 @@ basic_attack = true
 script = ExtResource("2_vq0fw")
 type = 1
 formule = "4"
-statut_inflige = "regeneration"
+statuts_infliges = PackedStringArray("regeneration")
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true

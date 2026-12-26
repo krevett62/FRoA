@@ -20,7 +20,7 @@ type = 3
 cible_stat = 21
 formule = "1"
 chance = 20
-statut_inflige = "curse"
+statuts_infliges = PackedStringArray("curse")
 cumul = 1
 categories_dispel = PackedStringArray()
 duree_type = 3
@@ -30,7 +30,7 @@ script = ExtResource("2_3odc1")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "paralysis"
+statuts_infliges = PackedStringArray("paralysis")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_d6bsk"]
@@ -38,7 +38,7 @@ script = ExtResource("2_3odc1")
 type = 7
 formule = "0"
 chance = 1
-statut_inflige = "dead"
+statuts_infliges = PackedStringArray("dead")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_vrhiu"]

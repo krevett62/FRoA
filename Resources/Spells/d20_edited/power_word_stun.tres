@@ -7,7 +7,7 @@
 script = ExtResource("1_p8dei")
 type = 7
 formule = "0"
-statut_inflige = "stun"
+statuts_infliges = PackedStringArray("stun")
 duree_type = 1
 duree_tours = 1
 

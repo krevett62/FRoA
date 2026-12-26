@@ -7,7 +7,7 @@
 script = ExtResource("1_54kcd")
 type = 7
 formule = "0"
-statut_inflige = "weaken"
+statuts_infliges = PackedStringArray("weaken")
 duree_type = 1
 duree_tours = 10
 

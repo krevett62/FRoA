@@ -7,7 +7,7 @@
 script = ExtResource("1_xks27")
 type = 7
 formule = "0"
-statut_inflige = "charmed"
+statuts_infliges = PackedStringArray("charmed")
 duree_type = 2
 duree_tours = 8
 

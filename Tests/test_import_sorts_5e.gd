@@ -185,8 +185,11 @@ func test_les_sorts_releves() -> void:
 		if effet == null:
 			continue
 		_verifier(effet.type != GameConstants.Effect.DAMAGE, "Aucun de ses effets ne fait de dégâts")
-		if not effet.statut_inflige.is_empty():
-			etats.append(effet.statut_inflige)
+		# ⭐ LA PORTE DE LA FICHE, PAS LE CHAMP D'HIER (26 déc. 2026) : `les_etats_infliges` réunit la liste neuve
+		# (`statuts_infliges`) et l'ancien champ singulier — c'est ELLE que le moteur lit, et un essai qui lit le
+		# champ seul se périme au premier import qui écrit la liste (c'est arrivé le jour de la migration).
+		for identifiant in effet.les_etats_infliges():
+			etats.append(identifiant)
 	_egal(etats.size(), 1, "Elle pose UN état, et un seul")
 	if etats.size() == 1:
 		_verifier(Statuts.existe(etats[0]), "« %s » est un état du catalogue" % etats[0])

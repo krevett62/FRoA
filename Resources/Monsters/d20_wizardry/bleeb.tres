@@ -19,7 +19,7 @@ script = ExtResource("2_qv2h3")
 type = 7
 formule = "0"
 chance = 40
-statut_inflige = "poison"
+statuts_infliges = PackedStringArray("poison")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4yxhn"]

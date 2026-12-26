@@ -12,7 +12,7 @@ formule = "1d6"
 script = ExtResource("1_arude")
 type = 7
 formule = "0"
-statut_inflige = "curse"
+statuts_infliges = PackedStringArray("curse")
 duree_type = 1
 duree_tours = 10
 

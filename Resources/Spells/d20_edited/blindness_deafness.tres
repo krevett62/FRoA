@@ -7,7 +7,7 @@
 script = ExtResource("1_k8sfe")
 type = 7
 formule = "0"
-statut_inflige = "blind"
+statuts_infliges = PackedStringArray("blind")
 duree_type = 1
 duree_tours = 10
 

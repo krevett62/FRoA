@@ -42,7 +42,7 @@ script = ExtResource("2_jpw2w")
 type = 7
 formule = "0"
 chance = 30
-statut_inflige = "paralysis"
+statuts_infliges = PackedStringArray("paralysis")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_somma"]
@@ -50,7 +50,7 @@ script = ExtResource("2_jpw2w")
 type = 7
 formule = "0"
 chance = 1
-statut_inflige = "dead"
+statuts_infliges = PackedStringArray("dead")
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_4om5y"]
@@ -91,7 +91,7 @@ basic_attack = true
 script = ExtResource("2_jpw2w")
 type = 1
 formule = "4"
-statut_inflige = "regeneration"
+statuts_infliges = PackedStringArray("regeneration")
 categories_dispel = PackedStringArray()
 duree_type = 3
 declencher_chaque_tour = true

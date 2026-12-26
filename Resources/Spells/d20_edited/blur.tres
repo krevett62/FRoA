@@ -7,7 +7,7 @@
 script = ExtResource("1_j8luk")
 type = 7
 formule = "0"
-statut_inflige = "blur"
+statuts_infliges = PackedStringArray("blur")
 duree_type = 1
 duree_tours = 10
 
