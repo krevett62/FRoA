@@ -40,7 +40,7 @@ stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
 stat_dd = 1
-dd_fixe = 10
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_6p0kg"]
 script = ExtResource("1_tstx5")
@@ -53,6 +53,7 @@ recharge_rate = 17
 cible = 2
 effets = Array[ExtResource("2_eiyui")]([SubResource("Resource_urv02")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_7hhqp"]
 script = ExtResource("1_tstx5")
@@ -134,3 +135,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 50
+caracteristique_incantation = 8
+scaling_dd = 3

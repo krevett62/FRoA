@@ -107,3 +107,5 @@ spell_slots_actuels = Array[int]([4, 3, 3, 1, 0, 0, 0, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_oxp05")]([SubResource("Resource_wa7r8"), ExtResource("3_y4pfb"), ExtResource("4_4ynfx"), ExtResource("5_8fxm4"), ExtResource("6_2v1gw"), ExtResource("7_8dmhp"), ExtResource("8_8blrn"), ExtResource("9_gvxce"), ExtResource("10_bxmef"), ExtResource("11_11cd6"), ExtResource("12_opbud"), ExtResource("13_tflnv"), ExtResource("14_oyptf"), ExtResource("15_k3p0q"), ExtResource("16_eo0ia"), ExtResource("17_tqlqv"), SubResource("Resource_ymcbo"), SubResource("Resource_6kw5c"), SubResource("Resource_ci733"), SubResource("Resource_qcs07")])
 goldvalue = "0"
 xp_donnee = 1100
+caracteristique_incantation = 4
+scaling_dd = 3

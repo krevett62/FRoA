@@ -24,8 +24,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-dd_fixe = 15
 statuts_infliges = PackedStringArray("stun")
+stat_dd = 3
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_74t5h"]
 script = ExtResource("1_0xc07")
@@ -37,6 +38,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_wrsi6")]([SubResource("Resource_mouwg"), SubResource("Resource_fb88i")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_rpk4b"]
 script = ExtResource("2_wrsi6")
@@ -62,7 +64,8 @@ formule = "4d8+4"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-dd_fixe = 15
+stat_dd = 3
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_srxlx"]
 script = ExtResource("1_0xc07")
@@ -75,6 +78,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_wrsi6")]([SubResource("Resource_y30oc")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_jko7q"]
 script = ExtResource("1_0xc07")
@@ -134,3 +138,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 2900
+caracteristique_incantation = 3
+scaling_dd = 3

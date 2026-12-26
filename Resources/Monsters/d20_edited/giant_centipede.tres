@@ -21,9 +21,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 11
 duree_tours = 600
 statuts_infliges = PackedStringArray("paralysis")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_lepcp"]
 script = ExtResource("1_84cxu")
@@ -35,6 +35,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_jict8")]([SubResource("Resource_s7lvu"), SubResource("Resource_gky0r")])
 basic_attack = true
+niveau_slot = 0
 
 [resource]
 script = ExtResource("5_5md86")

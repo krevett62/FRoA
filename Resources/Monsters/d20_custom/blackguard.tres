@@ -54,10 +54,10 @@ stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
 stat_dd = 4
-dd_fixe = 13
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_cwjf4"]
 script = ExtResource("1_rgdd0")
@@ -69,6 +69,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_mbcq8")]([SubResource("Resource_0qg8l")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_hoe7r"]
 script = ExtResource("1_rgdd0")
@@ -119,3 +120,5 @@ spell_slots_actuels = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_rgdd0")]([SubResource("Resource_j0ckq"), SubResource("Resource_4s1rd"), SubResource("Resource_cwjf4"), ExtResource("3_c1mfa"), ExtResource("4_gwhis"), ExtResource("5_838b6"), ExtResource("6_2q3f8"), ExtResource("7_uipyb"), ExtResource("8_xk66y"), ExtResource("9_6cjlo"), SubResource("Resource_hoe7r"), SubResource("Resource_hh7mw")])
 goldvalue = "0"
 xp_donnee = 3900
+caracteristique_incantation = 8
+scaling_dd = 3

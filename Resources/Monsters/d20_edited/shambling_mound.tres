@@ -32,8 +32,8 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 14
 statuts_infliges = PackedStringArray("blind")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_spwgm"]
 script = ExtResource("1_si4hg")
@@ -45,6 +45,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_wdrg0")]([SubResource("Resource_cqdmn")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_6n6jo"]
 script = ExtResource("1_si4hg")

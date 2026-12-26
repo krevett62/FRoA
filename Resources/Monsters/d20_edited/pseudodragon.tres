@@ -38,9 +38,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 11
 duree_tours = 600
 statuts_infliges = PackedStringArray("poison")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_0vx7i"]
 script = ExtResource("1_gj247")
@@ -52,6 +52,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_nkflk")]([SubResource("Resource_joo1x"), SubResource("Resource_dgav0")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_cttxe"]
 script = ExtResource("1_gj247")

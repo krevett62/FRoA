@@ -39,7 +39,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 12
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_bsrvl"]
 script = ExtResource("1_ifq4u")
@@ -52,6 +52,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_fxiyh")]([SubResource("Resource_2s26u")])
 no_attack = true
+niveau_slot = 0
 
 [resource]
 script = ExtResource("5_i504p")

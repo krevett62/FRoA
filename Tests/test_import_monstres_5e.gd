@@ -18,6 +18,26 @@ extends Node
 var echecs: Array[String] = []
 
 const OUTIL := preload("res://Outils/monstres_5e_vers_tres.gd")
+## ⭐⭐⭐⭐⭐ LE DD D'UN EFFET SE CALCULE DEPUIS LE 5 JANV. 2027, IL NE S'ÉCRIT PLUS.
+##
+## L'import posait un `dd_fixe` (« DC 11 » du compendium) ; la passe d'incantation des monstres
+## (`Outils/incantation_des_monstres_d20.gd`) l'a remplacé par la caractéristique dont le modificateur
+## reproduit ce DD, avec `scaling_dd = BONUS_DE_MAITRISE`. Le DD rendu vaut donc
+## **`DD_BASE` + le modificateur de cette caractéristique + la maîtrise du niveau**, et il ne diffère du
+## compendium que par la base du jeu : 10 ici, 8 en 5e.
+##
+## ⚠️⚠️ C'EST LA VALEUR DU COMPENDIUM QU'ON GARDE (11, 14, 20), PAS UN NOMBRE CALCULÉ À SA PLACE : les
+## essais ci-dessous écrivent donc `DD du compendium + ECART_DE_LA_BASE`, et c'est la CONSTANTE du jeu
+## qui donne l'écart — le jour où l'auteur change sa base, ces lignes restent justes.
+const ECART_DE_LA_BASE := GameConstants.DD_BASE - 8
+
+
+## Le DD qu'un effet DOIT rendre, calculé avec les constantes du jeu — jamais un nombre écrit ici.
+func _dd_attendu(lanceur: FicheEntite, capacite: FicheCapacite, effet: EffetCapacite) -> int:
+	return GameConstants.DD_BASE \
+			+ lanceur.get_modificateur(FicheEntite.nom_stat_pour_ability(effet.stat_dd)) \
+			+ int(Formules.valeur(GameConstants.DD_BONUS_DE_MAITRISE, lanceur.level, false)) \
+			+ capacite.niveau_slot
 ## ⚠️⚠️ L'AUTEUR DÉPLACE SES FICHES, ET C'EST VOULU : l'import écrit dans `d20_custom`, puis toute
 ## fiche retouchée à la main (un sprite câblé, par exemple) part dans `d20_edited` pour survivre à un
 ## ré-import. Les fiches relevées ci-dessous sont donc cherchées dans LES DEUX dossiers — n'en lire
@@ -464,7 +484,16 @@ func test_les_attaques_a_rider() -> void:
 			_egal(cap.get_effet_de_l_etat(), cap.effets_hit[1], "C'est le RIDER qui juge l'état du coup")
 			for eff: EffetCapacite in cap.effets_hit:
 				if eff.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
-					_egal(eff.dd_fixe, 11, "DD 11, écrit dans le compendium")
+					# ⚠️ Le DD se CALCULE depuis le 5 janv. 2027 (voir `_dd_attendu`) : le compendium
+					# écrit 11, et le jeu rend 11 + l'écart de sa base.
+					_egal(
+						eff.get_dd(araignee, cap.niveau_slot, cap), 11 + ECART_DE_LA_BASE,
+						"DD 11, écrit dans le compendium"
+					)
+					_egal(
+						eff.get_dd(araignee, cap.niveau_slot, cap), _dd_attendu(araignee, cap, eff),
+						"…et il vient bien des constantes du jeu"
+					)
 					_egal(eff.formule, "2d8", "Les dégâts de venin du texte")
 					_egal(eff.type_degats, GameConstants.TypeDegats.POISON, "…du poison")
 					_egal(eff.si_reussite, GameConstants.EffetSauvegarde.DEMI_DEGATS, "« half as much » → la moitié")
@@ -528,7 +557,11 @@ func test_les_immunites_sur_les_fiches() -> void:
 				_egal(cap.no_attack, true, "Enslave n'a pas de jet d'attaque")
 				_verifier(not cap.effets.is_empty(), "…mais il porte bien sa garde")
 				if not cap.effets.is_empty():
-					_egal(cap.effets[0].dd_fixe, 14, "DD 14, écrit dans le compendium")
+					# ⚠️ Le DD se CALCULE (voir `_dd_attendu`) : 14 est celui du compendium.
+					_egal(
+						cap.effets[0].get_dd(aboleth, cap.niveau_slot, cap), 14 + ECART_DE_LA_BASE,
+						"DD 14, écrit dans le compendium"
+					)
 					_egal(cap.effets[0].formule, "0", "La garde ne blesse pas")
 		_verifier(trouve, "L'aboleth a bien son Enslave, porteur de l'état Charme")
 
@@ -628,8 +661,24 @@ func test_les_fiches_ecrites() -> void:
 		if souffle.effets.size() == 1:
 			var souffle_effet: EffetCapacite = souffle.effets[0]
 			_egal(souffle_effet.sauvegarde, GameConstants.TypeSauvegarde.REFLEXE, "Dextérité → les Réflexes")
-			_egal(souffle_effet.stat_dd, GameConstants.Abilities.DEXTERITY, "La caractéristique du jet")
-			_egal(souffle_effet.dd_fixe, 20, "Le « DC 20 » du compendium est écrit tel quel")
+			# ⭐⭐ LA CARACTÉRISTIQUE EST CELLE QUI REPRODUIT LE DD (5 janv. 2027) : elle remplace celle
+			# de la SAUVEGARDE que l'import y mettait (« Dexterity »), parce que c'est elle que le moteur
+			# lit pour calculer la difficulté. Ce que l'essai garde, c'est la VALEUR du compendium.
+			_verifier(
+				souffle_effet.stat_dd != GameConstants.Abilities.NONE,
+				"Le jet nomme sa caractéristique (%s)"
+					% FicheEntite.nom_stat_pour_ability(souffle_effet.stat_dd)
+			)
+			_egal(souffle_effet.dd_fixe, 0, "Le « DC 20 » du compendium n'est plus écrit : il se calcule")
+			_egal(
+				souffle_effet.get_dd(dracolich, souffle.niveau_slot, souffle), 20 + ECART_DE_LA_BASE,
+				"…et le moteur rend le DD du compendium (20), plus l'écart de la base du jeu"
+			)
+			_egal(
+				souffle_effet.get_dd(dracolich, souffle.niveau_slot, souffle),
+				_dd_attendu(dracolich, souffle, souffle_effet),
+				"…calculé avec les constantes du jeu"
+			)
 			_egal(
 				souffle_effet.si_reussite, GameConstants.EffetSauvegarde.DEMI_DEGATS,
 				"…et une sauvegarde réussie divise les dégâts par deux"

@@ -23,9 +23,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
-stat_dd = 0
-dd_fixe = 18
+stat_dd = 2
 statuts_infliges = PackedStringArray("blind")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_ziva_element"]
 script = ExtResource("2_87pme")
@@ -44,6 +44,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_87pme")]([SubResource("Resource_qlvj3"), SubResource("Resource_ziva_element"), SubResource("Resource_vksdf")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_oq7k5"]
 script = ExtResource("2_87pme")
@@ -52,8 +53,8 @@ formule = "10d6"
 stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
-stat_dd = 0
-dd_fixe = 18
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_wgssp"]
 script = ExtResource("1_sflfg")
@@ -65,6 +66,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_87pme")]([SubResource("Resource_oq7k5")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_xjckj"]
 script = ExtResource("2_87pme")
@@ -73,8 +75,8 @@ formule = "10d6"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 18
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_77xmp"]
 script = ExtResource("1_sflfg")
@@ -87,6 +89,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_87pme")]([SubResource("Resource_xjckj")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_5v6tq"]
 script = ExtResource("1_sflfg")
@@ -156,3 +159,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 10000
+caracteristique_incantation = 4
+scaling_dd = 3

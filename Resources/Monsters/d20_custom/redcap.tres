@@ -30,8 +30,8 @@ formule = "3d10+4"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-stat_dd = 1
-dd_fixe = 14
+stat_dd = 0
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_2m6sg"]
 script = ExtResource("1_i43ke")
@@ -43,6 +43,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_bp80s")]([SubResource("Resource_gwy31")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_hpc50"]
 script = ExtResource("1_i43ke")

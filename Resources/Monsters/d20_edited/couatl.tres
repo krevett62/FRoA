@@ -34,9 +34,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 13
 duree_tours = 14400
 statuts_infliges = PackedStringArray("poison")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_sbq11"]
 script = ExtResource("1_6vskf")
@@ -48,6 +48,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_wj3ds")]([SubResource("Resource_bfcve"), SubResource("Resource_kxgcl")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_tin8l"]
 script = ExtResource("2_wj3ds")
@@ -168,3 +169,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 1100
+caracteristique_incantation = 8
+scaling_dd = 3

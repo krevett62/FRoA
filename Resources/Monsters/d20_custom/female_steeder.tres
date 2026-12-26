@@ -20,7 +20,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 12
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_j6boo"]
 script = ExtResource("1_fv77j")
@@ -32,6 +32,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_81w07")]([SubResource("Resource_rmihh"), SubResource("Resource_ru8kd")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_yju4j"]
 script = ExtResource("2_81w07")
@@ -41,7 +42,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 12
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_644r8"]
 script = ExtResource("1_fv77j")
@@ -53,6 +54,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_81w07")]([SubResource("Resource_yju4j")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_bryfd"]
 script = ExtResource("2_81w07")

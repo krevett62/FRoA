@@ -20,9 +20,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 16
 duree_tours = 1
 statuts_infliges = PackedStringArray("stun")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_oj6tm"]
 script = ExtResource("1_v64ql")
@@ -34,6 +34,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_u76jy")]([SubResource("Resource_tc58v"), SubResource("Resource_ju00g")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_udnik"]
 script = ExtResource("2_u76jy")
@@ -43,7 +44,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 16
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_muoch"]
 script = ExtResource("1_v64ql")
@@ -56,6 +57,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_u76jy")]([SubResource("Resource_udnik")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_byxbi"]
 script = ExtResource("1_v64ql")

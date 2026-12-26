@@ -54,8 +54,8 @@ formule = "7d6"
 stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
-stat_dd = 2
-dd_fixe = 15
+stat_dd = 0
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_vlsji"]
 script = ExtResource("1_p643n")
@@ -67,6 +67,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_6isj2")]([SubResource("Resource_cme52"), SubResource("Resource_fqd7d")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_qwofw"]
 script = ExtResource("1_p643n")

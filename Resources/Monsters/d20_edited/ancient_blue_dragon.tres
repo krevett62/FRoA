@@ -72,8 +72,8 @@ formule = "16d10"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 23
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_bv2t4"]
 script = ExtResource("1_4duso")
@@ -86,6 +86,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_qiiww")]([SubResource("Resource_haglb")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_8sp2r"]
 script = ExtResource("2_qiiww")
@@ -93,11 +94,11 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 20
+stat_dd = 8
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_uq2k3"]
 script = ExtResource("1_4duso")
@@ -112,6 +113,7 @@ no_attack = true
 forme_de_zone = 5
 taille_de_zone = 24
 range_squares = 0
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_c068u"]
 script = ExtResource("2_qiiww")
@@ -120,8 +122,8 @@ formule = "2d6 + 9"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-stat_dd = 1
-dd_fixe = 24
+stat_dd = 0
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_rc25l"]
 script = ExtResource("1_4duso")
@@ -133,6 +135,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_qiiww")]([SubResource("Resource_c068u")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_n2s1p"]
 script = ExtResource("1_4duso")

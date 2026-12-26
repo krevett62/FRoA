@@ -34,7 +34,8 @@ formule = "5d10+5"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-dd_fixe = 18
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_elvtc"]
 script = ExtResource("1_f0oky")
@@ -47,6 +48,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_0byxo")]([SubResource("Resource_2gopc")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_vo1hn"]
 script = ExtResource("2_0byxo")
@@ -55,8 +57,8 @@ formule = "3d6"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 7
-dd_fixe = 18
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_334pe"]
 script = ExtResource("1_f0oky")
@@ -68,6 +70,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_0byxo")]([SubResource("Resource_vo1hn")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_g7hrn"]
 script = ExtResource("1_f0oky")
@@ -214,3 +217,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 11500
+caracteristique_incantation = 3
+scaling_dd = 3

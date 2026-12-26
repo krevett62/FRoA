@@ -48,7 +48,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 14
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_oeed6"]
 script = ExtResource("1_2ppj5")
@@ -60,6 +60,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_7bjut")]([SubResource("Resource_jugdw"), SubResource("Resource_h3mau")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_07hyj"]
 script = ExtResource("1_2ppj5")
@@ -175,3 +176,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 8400
+caracteristique_incantation = 8
+scaling_dd = 3

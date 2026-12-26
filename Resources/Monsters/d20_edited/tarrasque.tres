@@ -82,10 +82,10 @@ stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
 stat_dd = 4
-dd_fixe = 17
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_770y3"]
 script = ExtResource("1_s3xv3")
@@ -100,6 +100,7 @@ no_attack = true
 forme_de_zone = 5
 taille_de_zone = 24
 range_squares = 0
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_s3i1o"]
 script = ExtResource("1_s3xv3")

@@ -29,10 +29,10 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 15
+stat_dd = 2
 duree_tours = 1
 statuts_infliges = PackedStringArray("stun")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_0ncv7"]
 script = ExtResource("1_xtiv0")
@@ -44,6 +44,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_u6k3i")]([SubResource("Resource_qaoki")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_dssvl"]
 script = ExtResource("1_xtiv0")

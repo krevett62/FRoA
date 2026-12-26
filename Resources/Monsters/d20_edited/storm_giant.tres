@@ -54,8 +54,8 @@ formule = "12d8"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 17
+stat_dd = 4
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_s3ptl"]
 script = ExtResource("1_xy51q")
@@ -68,6 +68,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_ormoe")]([SubResource("Resource_g0raa")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_jn38e"]
 script = ExtResource("1_xy51q")
@@ -145,3 +146,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 10000
+caracteristique_incantation = 8
+scaling_dd = 3

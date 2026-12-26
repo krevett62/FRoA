@@ -47,9 +47,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 11
+stat_dd = 0
 statuts_infliges = PackedStringArray("charmed")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_dwn7x"]
 script = ExtResource("1_thvot")
@@ -61,6 +61,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_xvfwr")]([SubResource("Resource_4mmp1")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_o8i6w"]
 script = ExtResource("1_thvot")

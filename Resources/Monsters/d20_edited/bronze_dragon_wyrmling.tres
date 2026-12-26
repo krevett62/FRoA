@@ -31,8 +31,8 @@ formule = "3d10"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 12
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_73kl6"]
 script = ExtResource("1_h12cl")
@@ -45,6 +45,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_wtrrh")]([SubResource("Resource_g71oi")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_xsk6w"]
 script = ExtResource("1_h12cl")

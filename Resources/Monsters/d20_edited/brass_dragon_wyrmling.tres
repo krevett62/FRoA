@@ -31,8 +31,8 @@ formule = "4d6"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 11
+stat_dd = 2
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_p3in1"]
 script = ExtResource("1_j37hr")
@@ -45,6 +45,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_r340h")]([SubResource("Resource_6todq")])
 no_attack = true
+niveau_slot = 0
 
 [resource]
 script = ExtResource("5_3swxc")

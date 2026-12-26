@@ -19,9 +19,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-stat_dd = 1
-dd_fixe = 13
+stat_dd = 0
 statuts_infliges = PackedStringArray("blind")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_krnas"]
 script = ExtResource("1_lv6e7")
@@ -33,6 +33,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_llnjx")]([SubResource("Resource_f4raf"), SubResource("Resource_vehgq")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_cg10m"]
 script = ExtResource("2_llnjx")
@@ -48,7 +49,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 2
 stat_dd = 2
-dd_fixe = 13
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_aq61w"]
 script = ExtResource("1_lv6e7")
@@ -60,6 +61,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_llnjx")]([SubResource("Resource_cg10m"), SubResource("Resource_tg3g7")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_2pqn2"]
 script = ExtResource("1_lv6e7")

@@ -37,8 +37,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-dd_fixe = 15
 statuts_infliges = PackedStringArray("stun")
+stat_dd = 3
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_eh5y8"]
 script = ExtResource("1_quwwy")
@@ -50,6 +51,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_r0sql")]([SubResource("Resource_3n7rr"), SubResource("Resource_ssd1m")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_pyodx"]
 script = ExtResource("2_r0sql")
@@ -75,7 +77,8 @@ formule = "4d8+4"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-dd_fixe = 15
+stat_dd = 3
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_b5eog"]
 script = ExtResource("1_quwwy")
@@ -88,6 +91,7 @@ recharge_rate = 33
 cible = 2
 effets = Array[ExtResource("2_r0sql")]([SubResource("Resource_odc53")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_3eqdb"]
 script = ExtResource("1_quwwy")
@@ -139,3 +143,5 @@ spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 0, 0, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_quwwy")]([SubResource("Resource_eh5y8"), SubResource("Resource_syyv7"), SubResource("Resource_b5eog"), ExtResource("3_t5myg"), ExtResource("4_ec8pb"), ExtResource("5_dsv3s"), ExtResource("6_siwxg"), ExtResource("7_r06tx"), ExtResource("8_c18q0"), ExtResource("9_o7s22"), ExtResource("10_xowq1"), ExtResource("11_41lb8"), ExtResource("12_lt8wb"), ExtResource("13_5o45w"), ExtResource("14_nvs7x"), ExtResource("15_1tplp"), ExtResource("16_p20yp"), ExtResource("17_spyvh"), ExtResource("18_o8nw8"), ExtResource("19_flf4w"), ExtResource("20_n215k"), SubResource("Resource_3eqdb"), SubResource("Resource_r5jk5")])
 goldvalue = "0"
 xp_donnee = 3900
+caracteristique_incantation = 3
+scaling_dd = 3

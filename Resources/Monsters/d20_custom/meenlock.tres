@@ -20,10 +20,10 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 11
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("paralysis")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_avko5"]
 script = ExtResource("1_joacx")
@@ -35,6 +35,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_pca4l")]([SubResource("Resource_wwbqv"), SubResource("Resource_gefgx")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_lqtln"]
 script = ExtResource("1_joacx")

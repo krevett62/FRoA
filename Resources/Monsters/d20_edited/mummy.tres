@@ -37,10 +37,10 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 11
+stat_dd = 8
 duree_tours = 1
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_5eq7f"]
 script = ExtResource("1_3qwq7")
@@ -52,6 +52,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_bu2h8")]([SubResource("Resource_38h5f")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_ssraq"]
 script = ExtResource("1_3qwq7")

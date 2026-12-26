@@ -69,8 +69,8 @@ formule = "4d6"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 2
-stat_dd = 1
-dd_fixe = 23
+stat_dd = 0
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_4blqm"]
 script = ExtResource("1_5fsd6")
@@ -82,6 +82,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_ainj0")]([SubResource("Resource_0gujs")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_vanlt"]
 script = ExtResource("2_ainj0")
@@ -245,3 +246,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 33000
+caracteristique_incantation = 8
+scaling_dd = 3

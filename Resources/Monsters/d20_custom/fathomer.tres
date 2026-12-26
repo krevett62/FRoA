@@ -101,3 +101,5 @@ degats = "2d6+2"
 "capacites_innées" = Array[ExtResource("1_t5n13")]([SubResource("Resource_tshes"), SubResource("Resource_io8e5"), ExtResource("3_xdg4x"), ExtResource("4_phhro"), ExtResource("5_an4yn"), ExtResource("6_w25kn"), ExtResource("7_cmlsa"), ExtResource("8_gx75s"), ExtResource("9_cnyk8"), ExtResource("10_oyii1"), SubResource("Resource_ayuwc"), SubResource("Resource_0spm8"), SubResource("Resource_o1dvw")])
 goldvalue = "0"
 xp_donnee = 450
+caracteristique_incantation = 8
+scaling_dd = 3

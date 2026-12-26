@@ -77,9 +77,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 17
+stat_dd = 8
 statuts_infliges = PackedStringArray("charmed")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_onq0w"]
 script = ExtResource("1_ot1yb")
@@ -91,6 +91,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_1rneo")]([SubResource("Resource_4p8y3")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_iubla"]
 script = ExtResource("1_ot1yb")
@@ -246,3 +247,5 @@ spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_ot1yb")]([SubResource("Resource_ynppg"), SubResource("Resource_7tfla"), SubResource("Resource_onq0w"), ExtResource("3_e23ec"), ExtResource("4_ul4oo"), ExtResource("5_uk2uh"), ExtResource("6_bbj7a"), ExtResource("7_5aa2j"), ExtResource("8_s316o"), ExtResource("9_xtka1"), ExtResource("10_ckqv8"), ExtResource("11_jt25p"), ExtResource("12_ox6pb"), ExtResource("13_al7lu"), ExtResource("14_yrwqf"), ExtResource("15_y1x3t"), ExtResource("16_ow0is"), ExtResource("17_makby"), ExtResource("18_cd5qw"), ExtResource("19_6l3gn"), SubResource("Resource_iubla"), SubResource("Resource_xlcj1"), SubResource("Resource_e084k"), SubResource("Resource_10fyb"), SubResource("Resource_8ryy3"), SubResource("Resource_04eys"), SubResource("Resource_v1j0w"), SubResource("Resource_reuue"), SubResource("Resource_impeb"), SubResource("Resource_8sm8o"), SubResource("Resource_5ae2e"), SubResource("Resource_yya7y")])
 goldvalue = "0"
 xp_donnee = 13000
+caracteristique_incantation = 3
+scaling_dd = 3

@@ -53,9 +53,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 14
+stat_dd = 8
 statuts_infliges = PackedStringArray("charmed")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_y1fcj"]
 script = ExtResource("1_y3shb")
@@ -67,6 +67,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_ylxrg")]([SubResource("Resource_14qhy")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_dcdjv"]
 script = ExtResource("1_y3shb")
@@ -144,3 +145,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 200
+caracteristique_incantation = 8
+scaling_dd = 3

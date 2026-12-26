@@ -31,7 +31,7 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 16
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_ekycr"]
 script = ExtResource("1_ypb62")
@@ -43,6 +43,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_k8ity")]([SubResource("Resource_81ho4")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_dx457"]
 script = ExtResource("1_ypb62")

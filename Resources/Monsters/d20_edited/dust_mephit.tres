@@ -31,11 +31,11 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-stat_dd = 1
-dd_fixe = 10
+stat_dd = 2
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("blind")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_kh7uj"]
 script = ExtResource("1_xa2de")
@@ -48,6 +48,7 @@ recharge_rate = 17
 cible = 2
 effets = Array[ExtResource("2_ardie")]([SubResource("Resource_lx2pv")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_3m6vv"]
 script = ExtResource("1_xa2de")
@@ -127,3 +128,5 @@ cout_capacites = {
 }
 goldvalue = "0"
 xp_donnee = 100
+caracteristique_incantation = 8
+scaling_dd = 3

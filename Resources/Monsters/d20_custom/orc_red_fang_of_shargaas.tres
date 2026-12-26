@@ -128,3 +128,5 @@ type_effet = 0
 "capacites_innées" = Array[ExtResource("1_k2eap")]([SubResource("Resource_qgrja"), SubResource("Resource_teir1"), ExtResource("3_mst3t"), SubResource("Resource_vjju8"), SubResource("Resource_4i21x"), SubResource("Resource_io5ua"), SubResource("Resource_gwtx6"), SubResource("Resource_xr3m6"), SubResource("Resource_krkkt")])
 goldvalue = "0"
 xp_donnee = 700
+caracteristique_incantation = 4
+scaling_dd = 3

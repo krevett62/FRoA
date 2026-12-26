@@ -38,10 +38,10 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 11
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("stun")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_rtn7x"]
 script = ExtResource("1_cdgja")
@@ -53,6 +53,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_wynv1")]([SubResource("Resource_tm0ur")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_dvxlj"]
 script = ExtResource("1_cdgja")

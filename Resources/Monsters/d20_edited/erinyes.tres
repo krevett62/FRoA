@@ -54,9 +54,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
-stat_dd = 2
-dd_fixe = 14
+stat_dd = 3
 statuts_infliges = PackedStringArray("poison")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_ziva_element"]
 script = ExtResource("2_ep7u0")
@@ -75,6 +75,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ep7u0")]([SubResource("Resource_50j38"), SubResource("Resource_ziva_element"), SubResource("Resource_gtkq5")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_kolhn"]
 script = ExtResource("1_08hms")

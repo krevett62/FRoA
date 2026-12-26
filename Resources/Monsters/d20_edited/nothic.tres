@@ -31,8 +31,8 @@ formule = "3d6"
 stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
-stat_dd = 2
-dd_fixe = 12
+stat_dd = 0
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_wl52h"]
 script = ExtResource("1_t03e4")
@@ -44,6 +44,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_hg5ma")]([SubResource("Resource_jm74o")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_n0vlw"]
 script = ExtResource("1_t03e4")

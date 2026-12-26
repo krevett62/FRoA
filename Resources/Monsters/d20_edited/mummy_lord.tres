@@ -52,10 +52,10 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 16
+stat_dd = 2
 duree_tours = 1
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_yycg6"]
 script = ExtResource("1_bc33u")
@@ -67,6 +67,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_en33s")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_fsis8"]
 script = ExtResource("2_23xmy")
@@ -75,9 +76,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 16
 duree_tours = 1
 statuts_infliges = PackedStringArray("blind")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_srp5j"]
 script = ExtResource("1_bc33u")
@@ -89,6 +90,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_fsis8")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_ypowy"]
 script = ExtResource("2_23xmy")
@@ -97,9 +99,9 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 16
 duree_tours = 1
 statuts_infliges = PackedStringArray("stun")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_63je2"]
 script = ExtResource("1_bc33u")
@@ -111,6 +113,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_23xmy")]([SubResource("Resource_ypowy")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_m8rgx"]
 script = ExtResource("1_bc33u")
@@ -223,3 +226,5 @@ spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_bc33u")]([SubResource("Resource_587fm"), SubResource("Resource_yycg6"), SubResource("Resource_srp5j"), SubResource("Resource_63je2"), ExtResource("3_wd3lq"), ExtResource("4_uadkc"), ExtResource("5_ird0x"), ExtResource("6_jjdh5"), ExtResource("7_dhgvl"), ExtResource("8_ey26t"), ExtResource("9_wty56"), ExtResource("10_t4ti7"), ExtResource("11_px68m"), ExtResource("12_286bd"), ExtResource("13_gwf1b"), ExtResource("14_cku4f"), ExtResource("15_btcql"), ExtResource("16_5yx1b"), ExtResource("17_iwlts"), SubResource("Resource_m8rgx"), SubResource("Resource_vmoab"), SubResource("Resource_6h36t"), SubResource("Resource_85dmu"), SubResource("Resource_ci7i5"), SubResource("Resource_rncru"), SubResource("Resource_e0god"), SubResource("Resource_orkct")])
 goldvalue = "0"
 xp_donnee = 13000
+caracteristique_incantation = 4
+scaling_dd = 3

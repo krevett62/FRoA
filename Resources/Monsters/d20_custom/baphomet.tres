@@ -70,11 +70,11 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 18
+stat_dd = 8
 sauvegarde_par_tour = true
 duree_tours = 10
 statuts_infliges = PackedStringArray("fear")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_x0dps"]
 script = ExtResource("1_nwbb4")
@@ -89,6 +89,7 @@ no_attack = true
 forme_de_zone = 5
 taille_de_zone = 24
 range_squares = 0
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_anh5x"]
 script = ExtResource("1_nwbb4")
@@ -255,3 +256,5 @@ goldvalue = "0"
 xp_donnee = 50000
 script_ia = "SC_FrightfulPresence"
 ai_block = [["Frightful Presence", 0]]
+caracteristique_incantation = 8
+scaling_dd = 3

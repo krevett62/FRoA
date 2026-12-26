@@ -21,8 +21,8 @@ stat_effet = 5
 sauvegarde = 1
 si_reussite = 1
 stat_dd = 2
-dd_fixe = 10
 sauvegarde_par_tour = true
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_wfdkf"]
 script = ExtResource("1_mlu6f")
@@ -34,6 +34,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_20y86")]([SubResource("Resource_p36k6"), SubResource("Resource_wqkc6")])
 basic_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_sf8pf"]
 script = ExtResource("2_20y86")
@@ -41,9 +42,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 2
 si_reussite = 1
-stat_dd = 1
-dd_fixe = 10
+stat_dd = 2
 statuts_infliges = PackedStringArray("poison")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_sr7bu"]
 script = ExtResource("1_mlu6f")
@@ -55,6 +56,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_20y86")]([SubResource("Resource_sf8pf")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_abc4b"]
 script = ExtResource("1_mlu6f")

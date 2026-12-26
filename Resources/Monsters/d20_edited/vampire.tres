@@ -54,9 +54,9 @@ formule = "0"
 stat_effet = 5
 sauvegarde = 3
 si_reussite = 1
-stat_dd = 4
-dd_fixe = 17
+stat_dd = 8
 statuts_infliges = PackedStringArray("charmed")
+scaling_dd = 3
 
 [sub_resource type="Resource" id="Resource_3dnov"]
 script = ExtResource("1_2eals")
@@ -68,6 +68,7 @@ cost = 4
 cible = 2
 effets = Array[ExtResource("2_11b1b")]([SubResource("Resource_f10w3")])
 no_attack = true
+niveau_slot = 0
 
 [sub_resource type="Resource" id="Resource_oiwde"]
 script = ExtResource("1_2eals")
