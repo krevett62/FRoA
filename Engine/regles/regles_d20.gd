@@ -318,14 +318,18 @@ func resoudre_touche_de_capacite(attaquant: FicheEntite, defenseur: FicheEntite,
 		# Une cible morte : la voie ordinaire la refuse (un coup sur un cadavre n'a pas de sens),
 		# sauf si la capacité DÉCLARE qu'elle vise les morts — et alors elle ne lance même pas le
 		# dé : elle le touche. C'est le `cible_les_morts` de la fiche, le P_DEAD du classeur.
-		if not defenseur.est_vivant() and capacite.cible_les_morts:
+		# ⭐⭐ ET LA CIBLE DOIT S'Y PRÊTER (7 janv. 2027) : `cible_les_morts` ne fait pas viser « n'importe quel »
+		# mort — « Cendres » n'est atteignable que par un pouvoir qui les lève (voir FicheEntite.est_atteignable_par).
+		if not defenseur.est_vivant() and capacite.cible_les_morts and defenseur.est_atteignable_par(capacite):
 			var resultat_du_mort := ResultatAttaque.new()
 			resultat_du_mort.issue = ResultatAttaque.Issue.TOUCHE
 			return resultat_du_mort
 		return resoudre_attaque_contre(attaquant, defenseur, capacite.defense_ciblee, false, capacite)
 
 	var resultat := ResultatAttaque.new()
-	if attaquant == null or defenseur == null or (not defenseur.est_vivant() and not capacite.cible_les_morts):
+	if attaquant == null or defenseur == null \
+			or (not defenseur.est_vivant()
+				and not (capacite.cible_les_morts and defenseur.est_atteignable_par(capacite))):
 		resultat.valide = false
 		return resultat
 	# Aucun jet d'attaque : la capacité porte, et c'est chaque effet qui décidera de son sort.
@@ -662,7 +666,10 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		else:
 			resultat.issue = ResultatAttaque.Issue.TOUCHE
 
-		var defenses := resoudre_defenses(degats_bruts, info_arme.type, defenseur)
+		# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE L'ARME DESCEND AVEC LE COUP (7 janv. 2027) : un coup d'arme n'a pas de capacité, donc
+		# c'est l'ARME qui se prononce, et elle traverse une protection d'un type de dégâts inférieur au sien (voir
+		# GameConstants.rarete_perce). `info_arme.rarete` vient d'`attaquer_avec_arme`, la même porte que son type.
+		var defenses := resoudre_defenses(degats_bruts, info_arme.type, defenseur, info_arme.rarete)
 		resultat.degats = defenses.degats
 		resultat.soins = defenses.soins
 		return resultat

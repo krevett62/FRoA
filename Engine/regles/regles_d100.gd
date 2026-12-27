@@ -306,11 +306,25 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⚠️ `capacite` peut être VIDE (l'attaque de base, voir resoudre_attaque) : le test doit donc
 	# survivre à un null, sans quoi l'attaque d'une arme sur une cible DÉJÀ morte lèverait une
 	# erreur au lieu de rendre « action annulée ».
-	if not cible.est_vivant() \
-			and not (capacite != null and capacite.cible_les_morts) \
-			and not params.affecte_les_morts:
+	#
+	# ⭐⭐⭐⭐⭐ ET LE CORPS A SON MOT À DIRE (7 janv. 2027 — l'auteur : « attention target dead ok pour destroyed et
+	# dead mais pas ashes ») : viser les morts ne suffit pas, la CIBLE doit s'y prêter encore. C'est la seconde
+	# moitié de la même règle que celle du ciblage — `FicheEntite.est_atteignable_par`, écrite une seule fois — donc
+	# une porte qui refuserait « Cendres » quand le clic les laisse cliquer n'existe pas ici.
+	# ⚠️ Elle reçoit la CAPACITÉ (et non la fiche seule) parce qu'un pouvoir qui LÈVE les cendres — la SolDew, dont
+	# le « * » les nomme — doit continuer de les relever.
+	var le_pouvoir_declare: bool = (capacite != null and capacite.cible_les_morts) or params.affecte_les_morts
+	if not cible.est_vivant() and not (le_pouvoir_declare and cible.est_atteignable_par(capacite)):
 		resultat.valide = false
 		return resultat
+
+	# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CE QUI FRAPPE (7 janv. 2027 — voir GameConstants.Rarete) : celle du SORT quand il y en a
+	# un, celle de son ARME sinon (un coup d'arme n'a pas de capacité), et « AUCUN » quand les deux se taisent. Elle
+	# descend jusqu'aux protections de la cible, qui seules savent si elle les traverse (voir
+	# FicheEntite.get_resistance_totale, est_immunise_au_type_de_degats et GameConstants.rarete_perce).
+	# ⚠️⚠️ LUE SANS RIEN LANCER : `categorie_de_l_attaque` passe par `get_categorie_de_l_attaque_de_base`, qui lit
+	# l'arme SANS jeter ses dés — contrairement à `attaquer_avec_arme`. C'est la prudence du type d'attaque, au-dessus.
+	var categorie_source := attaquant.categorie_de_l_attaque(capacite)
 
 	# ⭐ LA DISSIMULATION, AVANT LE DÉ (voir ReglesCombat.dissimule) : elle ne vaut que pour une
 	# ATTAQUE, et c'est le SYSTÈME qui répond à cette question — l'attaque de base en est une, un
@@ -334,7 +348,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# Deux éléments distincts, comme dans le VBA : celui du JET DE TOUCHE (« HitElem »,
 	# presque toujours sans résistance) et celui des DÉGÂTS (« DamElem »)
 	var element := element_effectif(attaquant, capacite)
-	var facteur := facteur_touche(cible, element_touche(attaquant, capacite), capacite)
+	var facteur := facteur_touche(cible, element_touche(attaquant, capacite), capacite, categorie_source)
 
 	# ⭐⭐⭐ LES QUATRE DÉRIVÉES DU d100 ONT AUSSI LEUR CIBLE CONDITIONNELLE (22 déc. 2026, demande de l'auteur :
 	# « les stats dérivées du d100/srpg (att, def, matt, mdef) »). Les quatre passent par ces DEUX lectures — c'est
@@ -382,7 +396,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# ⚠️ LE PAQUET EST PASSÉ (et non relu) : il vient d'être lu par l'issue de touche, quelques lignes plus haut, et
 	# c'est le même pour tout le coup — un calcul par cible, comme le promet BonusConditionnels.
 	var degats := valeurs_degats(attaquant, cible, capacite, du_peuple)
-	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend)
+	var facteur_degats := facteur_des_degats(cible, element, capacite, se_defend, categorie_source)
 	# ⭐⭐⭐ LES MORCEAUX SUIVENT LE COUP jusqu'à la présentation : c'est par eux que le journal explique le chiffre
 	# qu'il affiche (« 91 dégâts », « 238 dégâts de feu ») — demande de l'auteur du 16 déc. 2026 : « Sur une attaque
 	# je n'ai pas le détail des dégâts (juste 91) ». ⚠️ Ils sont DÉJÀ calculés ici : les relire ailleurs (pour
@@ -402,7 +416,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 	# comptent sur un second jeu de bornes calculé SANS ce facteur : c'est le « brut » de
 	# ReglesCombat.mitiger, celui que l'ancienne absorption se partageait. Un seul tirage a
 	# lieu, puisque ce chemin rend la main avant de toucher aux dégâts.
-	var resistance := cible.get_resistance_totale(element)
+	var resistance := cible.get_resistance_totale(element, categorie_source)
 	if resistance > 100:
 		var facteur_brut := params.facteur_degats
 		if se_defend:
@@ -478,7 +492,10 @@ func details_effet_secondaire(
 		details["reussi"] = true
 		return details
 
-	var facteur := _facteur(cible, params.element_effet, params.facteur_effet)
+	# ⭐⭐ Le SECOND effet du classeur frappe lui aussi : sa catégorie descend de la même source (le sort, sinon
+	# l'arme), et une protection inférieure ne l'arrête pas davantage (voir GameConstants.rarete_perce).
+	var facteur := _facteur(
+		cible, params.element_effet, params.facteur_effet, attaquant.categorie_de_l_attaque(capacite))
 	var jet := DiceUtils.random_int(1, DICE_BASE)
 	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, ET DANS L'ORDRE DE LA FORMULE D'ORIGINE (la stat d'attaque, le
 	# modificateur, la stat de défense, le dé) : le total est le même, et les tirages aussi.
@@ -675,14 +692,25 @@ func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheC
 
 ## Facteur du jet de touche : la résistance de la cible (multiplicative) × celui de la capacité.
 ## Une résistance de 100 % rend la cible intouchable ; au-delà, le facteur est ramené à 0.
-func facteur_touche(cible: FicheEntite, element: GameConstants.TypeDegats, capacite: FicheCapacite = null) -> float:
-	return _facteur(cible, element, parametres_de(capacite).facteur_touche)
+func facteur_touche(
+	cible: FicheEntite,
+	element: GameConstants.TypeDegats,
+	capacite: FicheCapacite = null,
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> float:
+	return _facteur(cible, element, parametres_de(capacite).facteur_touche, categorie_source)
 
 
 ## Facteur des dégâts : idem, avec le facteur de la capacité, et la réduction de 25 % quand
 ## la cible se défendait (le VBA n'applique cette réduction QU'aux dégâts de PV).
-func facteur_des_degats(cible: FicheEntite, element: GameConstants.TypeDegats, capacite: FicheCapacite = null, defense_active: bool = false) -> float:
-	var facteur := _facteur(cible, element, parametres_de(capacite).facteur_degats)
+func facteur_des_degats(
+	cible: FicheEntite,
+	element: GameConstants.TypeDegats,
+	capacite: FicheCapacite = null,
+	defense_active: bool = false,
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> float:
+	var facteur := _facteur(cible, element, parametres_de(capacite).facteur_degats, categorie_source)
 	if defense_active:
 		facteur *= DEFENSE_FACTOR
 	return facteur
@@ -951,8 +979,13 @@ func _issue_de_touche(val: int, facteur: float, jet: int, params: ParametresD100
 	return { "issue": issue, "multiplicateur": multiplicateur }
 
 
-func _facteur(cible: FicheEntite, element: GameConstants.TypeDegats, facteur: float) -> float:
-	var resistance := cible.get_resistance_totale(element)
+func _facteur(
+	cible: FicheEntite,
+	element: GameConstants.TypeDegats,
+	facteur: float,
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> float:
+	var resistance := cible.get_resistance_totale(element, categorie_source)
 	# La résistance du moteur est un pourcentage ; le VBA la multiplie. 100 % ⇒ intouchable,
 	# une valeur négative (faiblesse) augmente les dégâts, comme un facteur > 1.
 	return maxf(0.0, (1.0 - float(resistance) / 100.0) * facteur)

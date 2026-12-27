@@ -100,10 +100,21 @@ func test_insensible_a_un_type_de_degats() -> void:
 	_egal(nu.degats, degats, "Sans protection, le feu frappe")
 	_verifier(not nu.immunise, "…et ce n'est pas une immunité")
 
+	# ⭐⭐⭐⭐⭐ LA LISTE, ET ELLE EN PORTE DEUX (7 janv. 2027) : c'est elle — et non plus `type_degats` — qui dit de quoi
+	# on ne subit rien. Un ÉLÉMENT et un TYPE D'ATTAQUE dans la même immunité, et un troisième type qui doit passer.
+	var tranchant: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+	var acide: GameConstants.TypeDegats = GameConstants.TypeDegats.ACIDE
 	var garde := _proteger(cible, GameConstants.Effect.IMMUNITE_TYPE_DEGATS, GameConstants.EffectDuration.PERMANENT)
-	garde.type_degats = feu
+	var deux_types: Array[GameConstants.TypeDegats] = [feu, tranchant]
+	garde.types_degats_proteges = deux_types
 	_verifier(cible.est_immunise_au_type_de_degats(feu), "La fiche se dit insensible au feu")
+	_verifier(cible.est_immunise_au_type_de_degats(tranchant), "…et au tranchant, sans un second effet")
 	_verifier(not cible.est_immunise_au_type_de_degats(froid), "…et à rien d'autre")
+	_verifier(not cible.est_immunise_au_type_de_degats(acide), "…ni à l'acide, qui n'est pas nommé")
+
+	var tranche := ReglesCombat.mitiger(degats, tranchant, cible)
+	_egal(tranche.degats, 0, "Une arme qui tranche ne passe pas davantage")
+	_verifier(tranche.immunise, "…et le journal peut le dire, comme pour le feu")
 
 	var protege := ReglesCombat.mitiger(degats, feu, cible)
 	_egal(protege.degats, 0, "Le feu ne passe plus du tout")
@@ -111,10 +122,14 @@ func test_insensible_a_un_type_de_degats() -> void:
 
 	# ⚠️⚠️ L'ABSORPTION NE LA PERCE PAS : +50 d'absorption au feu vaudrait 150 % de résistance, donc des PV
 	# rendus — c'est exactement ce que l'auteur appelle « l'immunité est absolue ».
+	# ⚠️⚠️ ET ELLE NOMME SES TYPES DANS LA LISTE (7 janv. 2027) : `type_degats` n'est PLUS lu par une absorption —
+	# c'est `types_degats_proteges` qui porte les types dont elle protège, la même liste que pour une résistance et
+	# pour une immunité (la face 6 en nomme deux d'un coup).
 	var absorbante := EffetCapacite.new()
 	absorbante.type = GameConstants.Effect.BOOST
 	absorbante.cible_stat = GameConstants.EffectTarget.ABSORPTION
-	absorbante.type_degats = feu
+	var du_feu: Array[GameConstants.TypeDegats] = [feu]
+	absorbante.types_degats_proteges = du_feu
 	absorbante.formule = "50"
 	absorbante.duree_type = GameConstants.EffectDuration.PERMANENT
 	cible.poser_un_effet_durable("Peau de flammes", absorbante, 50)
@@ -259,7 +274,8 @@ func test_une_immunite_posee_tient_sa_duree() -> void:
 	var tours := 2
 	var garde := EffetCapacite.new()
 	garde.type = GameConstants.Effect.IMMUNITE_TYPE_DEGATS
-	garde.type_degats = GameConstants.TypeDegats.FROID
+	var du_froid: Array[GameConstants.TypeDegats] = [GameConstants.TypeDegats.FROID]
+	garde.types_degats_proteges = du_froid
 	garde.duree_type = GameConstants.EffectDuration.ROUNDS
 	garde.duree_tours = tours
 	var protec: Array[EffetCapacite] = [garde]
@@ -281,3 +297,132 @@ func test_une_immunite_posee_tient_sa_duree() -> void:
 	)
 
 	_fin("Une immunité posée tient sa durée, comme un renfort")
+
+
+## ==============================================================================
+## 6. UNE PROTECTION QUI NOMME PLUSIEURS TYPES
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ Demande de l'auteur (7 janv. 2027) : après l'immunité passée en liste, « pour ton idée sur les
+## résistances ok ça paraît bien aussi ». ⚠️ C'EST LE MÊME CHAMP QUI SERT AUX TROIS PROTECTIONS
+## (`types_degats_proteges`) : le TYPE de l'effet et sa `cible_stat` disent ce que la liste vaut — ici une
+## RÉSISTANCE et une ABSORPTION qui protègent chacune de DEUX types, et un troisième qui doit passer intact.
+func test_une_protection_qui_nomme_plusieurs_types() -> void:
+	_debut("Une résistance et une absorption qui nomment deux types protègent des deux")
+
+	var cible := _fiche("Le protégé", 60)
+	var feu: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+	var froid: GameConstants.TypeDegats = GameConstants.TypeDegats.FROID
+	var acide: GameConstants.TypeDegats = GameConstants.TypeDegats.ACIDE
+	var degats := 20
+	var les_deux: Array[GameConstants.TypeDegats] = [feu, froid]
+
+	# ① LA RÉSISTANCE : la moitié des dégâts sur les DEUX types nommés, rien du tout sur le troisième.
+	var abri := EffetCapacite.new()
+	abri.type = GameConstants.Effect.BOOST
+	abri.cible_stat = GameConstants.EffectTarget.RESISTANCE
+	abri.formule = "50"
+	abri.types_degats_proteges = les_deux
+	abri.duree_type = GameConstants.EffectDuration.PERMANENT
+	# ⚠️ LA VALEUR SE PASSE À LA POSE (c'est elle que lit la branche RESISTANCE), comme pour l'absorption en face 1 :
+	# la formule de l'effet n'est qu'une trace écrite, la fiche porte le nombre.
+	cible.poser_un_effet_durable("Manteau d'essai", abri, 50)
+	_egal(cible.get_resistance_totale(feu), 50, "Le feu est résisté par UN SEUL effet (50 %)")
+	_egal(cible.get_resistance_totale(froid), 50, "…et le froid l'est aussi, par le même")
+	_egal(cible.get_resistance_totale(acide), 0, "…et l'acide, non nommé, n'est pas protégé")
+	_egal(ReglesCombat.mitiger(degats, feu, cible).degats, 10, "…ce que la mitigation confirme (20 → 10)")
+
+	# ② L'ABSORPTION : au-delà de 100 sur les deux, et RIEN sur le troisième.
+	var absorbe := EffetCapacite.new()
+	absorbe.type = GameConstants.Effect.BOOST
+	absorbe.cible_stat = GameConstants.EffectTarget.ABSORPTION
+	absorbe.formule = "50"
+	absorbe.types_degats_proteges = les_deux
+	absorbe.duree_type = GameConstants.EffectDuration.PERMANENT
+	cible.poser_un_effet_durable("Peau double", absorbe, 50)
+	_verifier(
+		cible.get_resistance_totale(froid) > 100,
+		"Le froid passe au-delà de 100 %% (%d)" % cible.get_resistance_totale(froid)
+	)
+	_egal(cible.get_resistance_totale(acide), 0, "…et l'acide reste sans absorption, à côté d'elle")
+	_egal(ReglesCombat.mitiger(degats, froid, cible).soins, degats, "…et une cible qui s'en nourrit le dit")
+
+	# ③ LA MÊME LISTE VAUT POUR UNE IMMUNITÉ : le type de l'effet décide de ce qu'elle vaut, rien d'autre.
+	var garde := EffetCapacite.new()
+	garde.type = GameConstants.Effect.IMMUNITE_TYPE_DEGATS
+	garde.types_degats_proteges = les_deux
+	garde.duree_type = GameConstants.EffectDuration.PERMANENT
+	cible.poser_un_effet_durable("Insensible aux deux", garde, 0)
+	_verifier(cible.est_immunise_au_type_de_degats(feu), "Le feu ne passe plus du tout")
+	_verifier(cible.est_immunise_au_type_de_degats(froid), "…le froid non plus")
+	_verifier(not cible.est_immunise_au_type_de_degats(acide), "…et l'acide, toujours pas nommé, frappe")
+	_egal(ReglesCombat.mitiger(degats, feu, cible).degats, 0, "Une immunité est absolue, même sur 100 %")
+	_egal(ReglesCombat.mitiger(degats, acide, cible).degats, degats, "…et le type non nommé encaisse tout")
+
+	_fin("Une résistance et une absorption qui nomment deux types protègent des deux")
+
+
+## ==============================================================================
+## 7. INSONSIBLE À UN TYPE D'ATTAQUE (LES MOTS D'UN EFFET)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ La SECONDE MOITIÉ de la phrase de l'auteur — « des immunités à un type de dégâts **ou d'attaque** » —,
+## qu'il a validée quand on lui a proposé d'être insensible non plus à un ÉLÉMENT mais à la NATURE de ce qui arrive :
+## « Alors je ne pensais pas aux types d'attaque mais c'est une bonne idée tu peux l'ajouter ».
+##
+## ⚠️⚠️ CE QUI LA SÉPARE DES AUTRES IMMUNITÉS : elle arrête l'effet ENTIER — ni dégâts, ni état, ni renfort ne
+## passent —, et elle se demande EFFET PAR EFFET. Les mots qu'elle compare sont ceux de `ReglesCombat.types_de_l_effet`.
+func test_insensible_a_un_type_d_attaque() -> void:
+	_debut("Insensible à un type d'attaque — l'effet entier est refusé, effet par effet")
+
+	var cible := _fiche("La protégée", 40)
+	var garde := _proteger(cible, GameConstants.Effect.IMMUNITE_TYPES, GameConstants.EffectDuration.PERMANENT)
+	garde.types_immunises = PackedStringArray(["psychique"])
+	var mots: Array[String] = ["psychique"]
+
+	var psy := EffetCapacite.new()
+	psy.type = GameConstants.Effect.DAMAGE
+	psy.cible_stat = GameConstants.EffectTarget.HP
+	psy.formule = "10"
+	psy.types = mots
+	_egal(
+		cible.mot_immunise_parmi(ReglesCombat.types_de_l_effet(psy)), "psychique",
+		"⭐⭐⭐ Le mot de l'effet réveille l'immunité, et c'est LUI que le juge rend"
+	)
+	# ⚠️ ET UN MOT QUE PERSONNE NE NOMME NE PROTÈGE DE RIEN : l'immunité est celle de son porteur, mot pour mot.
+	var muet := EffetCapacite.new()
+	muet.type = GameConstants.Effect.DAMAGE
+	_egal(cible.mot_immunise_parmi(ReglesCombat.types_de_l_effet(muet)), "", "…et aucun autre mot ne la réveille")
+
+	var cibles: Array[FicheEntite] = [cible]
+	var effets: Array[EffetCapacite] = [psy]
+	var lanceur := _fiche("Le lanceur", 40)
+	var rendu := ApplicationEffets.appliquer_et_rendre(
+		effets, cibles, GameState.get_regles(), false, 0, "", "Assaut psychique",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, lanceur
+	)
+	_egal(cible.pv_actuels, 40, "Les points de vie ne bougent pas")
+	_verifier(_dit(rendu.phrases, "insensible"), "…et le journal le dit : %s" % str(rendu.phrases))
+
+	# ② LE MÊME EFFET, SUR UNE CIBLE SANS L'IMMUNITÉ, PASSE : c'est le MOT qui protège, pas l'effet.
+	var temoin := _fiche("Le témoin", 40)
+	var rendu_temoin := ApplicationEffets.appliquer_et_rendre(
+		effets, [temoin] as Array[FicheEntite], GameState.get_regles(), false, 0, "", "Assaut psychique",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, lanceur
+	)
+	_egal(temoin.pv_actuels, 30, "Sans l'immunité, le même effet frappe (10 dégâts)")
+	_verifier(not _dit(rendu_temoin.phrases, "insensible"), "…et le journal ne dit pas qu'elle y est insensible")
+
+	# ③ ET LE REFUS VAUT POUR L'EFFET ENTIER, MÊME CELUI QUI NE FAIT AUCUN DÉGÂT : l'état qu'il pose ne se pose pas.
+	var murmure := EffetCapacite.new()
+	murmure.type = GameConstants.Effect.STATUT
+	murmure.statuts_infliges = PackedStringArray(["sleep"])
+	murmure.types = mots
+	var rendu_murmure := ApplicationEffets.appliquer_et_rendre(
+		[murmure] as Array[EffetCapacite], cibles, GameState.get_regles(), false, 0, "", "Murmure",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, lanceur
+	)
+	_verifier(not cible.a_le_statut("sleep"), "Un effet psychique qui endort est refusé lui aussi")
+	_verifier(_dit(rendu_murmure.phrases, "insensible"), "…et le journal le dit encore")
+
+	_fin("Insensible à un type d'attaque — l'effet entier est refusé, effet par effet")

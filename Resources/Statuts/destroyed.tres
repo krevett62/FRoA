@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Statut" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_destroyed_a"]
+[ext_resource type="Script" path="res://Engine/fiches/statut.gd" id="2_destroyed_b"]
+
+[resource]
+script = ExtResource("2_destroyed_b")
+id = "destroyed"
+nom = "Détruit"
+sigle = "DET"
+description = "Réduit à néant : il ne reste rien à tuer. C'est la mort de ce qui refuse la mort — un mort-vivant que « Mort » ne prend pas tombe ici."
+duree_tours = 1
+etat = 40
+duree = 3
+reserve_aux_morts = true

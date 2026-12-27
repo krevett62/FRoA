@@ -44,6 +44,9 @@ static func cible_ponderee_dans(
 		var perso := equipe[i]
 		if perso == null or not perso.est_vivant():
 			continue
+		# ⚠️⚠️ ELLE LIT LA RÉSISTANCE SANS CATÉGORIE DE SOURCE (7 janv. 2027, voir GameConstants.Rarete) : c'est une
+		# PRÉFÉRENCE, pas un jugement — l'IA écarte donc aussi les cibles qu'un pouvoir d'une catégorie supérieure
+		# percerait. Elle vise plus bas que son dû, jamais à côté, et le combat continue de toute façon (voir plus bas).
 		if perso.get_resistance_totale(type_degat) >= 100:
 			continue
 		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)

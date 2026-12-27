@@ -82,6 +82,20 @@ func doit_etre_identifie() -> bool:
 @export var type: GameConstants.TypeItem = GameConstants.TypeItem.ARME
 ## Le prix de base de l'objet, en pièces d'or.
 @export var valeur_or: int = 10
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CET OBJET (7 janv. 2027 — voir `GameConstants.Rarete`) : la rareté de l'arme, de
+## l'armure, de la potion — ce que l'objet EST, indépendamment de qui le porte.
+##
+## ⚠️⚠️ ELLE SE LIT À DEUX ENDROITS, les deux où l'objet agit EN SON NOM :
+##   • LE COUP D'ARME — une arme frappe SANS produire d'effet, et c'est donc elle qui répond de sa catégorie
+##     (voir FicheEntite.categorie_de_l_attaque) : une épée d'artefact traverse la résistance au tranchant d'une
+##     protection commune ;
+##   • SES RÉSISTANCES FIXES (`bonus_resistances`) — c'est SA protection, et c'est sa catégorie qui décide de qui la
+##     perce (voir FicheEntite.get_resistance_totale).
+## ⚠️ Un pouvoir OCTROYÉ par l'objet (une potion, un bâton) ne la lit pas : ce pouvoir a sa propre capacité, et
+## c'est elle qui se prononce (`FicheCapacite.rarete`).
+## ⚠️ « AUCUN » (le défaut) veut dire « cette donnée ne se prononce pas » : la rareté n'est PAS obligatoire, et un
+## objet qui se tait ne perce rien et n'est percé par rien.
+@export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
 ## L'objet peut-il SORTIR de l'inventaire ? ⚠️ C'est CE champ qui décide (voir `peut_etre_jete`) : faux = objet de quête, ni jetable, ni vendable, ni lâché par un monstre.
 @export var droppable: bool = true
 ## Peut-on le VENDRE ? Faux = ni vendable ni jetable (voir le commentaire de `peut_etre_jete`) — la dotation d'une classe, elle, est non-vendable mais reste JETABLE.

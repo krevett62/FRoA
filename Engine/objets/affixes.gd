@@ -70,7 +70,7 @@ static func _de_type(type: GameConstants.TypeAffixe) -> Array[FicheAffixe]:
 static func get_candidats(
 	item: FicheItem,
 	niveau: int = 0,
-	rarete_max: GameConstants.RareteAffixe = GameConstants.RareteAffixe.LEGENDAIRE
+	rarete_max: GameConstants.Rarete = GameConstants.Rarete.LEGENDAIRE
 ) -> Array[FicheAffixe]:
 	var candidats: Array[FicheAffixe] = []
 	for affixe in get_tous():
@@ -98,7 +98,7 @@ static func get_candidats(
 static func enrichir(
 	item: FicheItem,
 	niveau: int = 0,
-	rarete_max: GameConstants.RareteAffixe = GameConstants.RareteAffixe.LEGENDAIRE,
+	rarete_max: GameConstants.Rarete = GameConstants.Rarete.LEGENDAIRE,
 	combien: String = "1d1"
 ) -> FicheItem:
 	return enrichir_avec_journal(item, niveau, rarete_max, combien).get("item", null) as FicheItem
@@ -112,7 +112,7 @@ static func enrichir(
 static func enrichir_avec_journal(
 	item: FicheItem,
 	niveau: int = 0,
-	rarete_max: GameConstants.RareteAffixe = GameConstants.RareteAffixe.LEGENDAIRE,
+	rarete_max: GameConstants.Rarete = GameConstants.Rarete.LEGENDAIRE,
 	combien: String = "1d1"
 ) -> Dictionary:
 	if item == null:
@@ -156,7 +156,7 @@ static func enrichir_avec_journal(
 static func _candidats_libres(
 	item: FicheItem,
 	niveau: int,
-	rarete_max: GameConstants.RareteAffixe,
+	rarete_max: GameConstants.Rarete,
 	poses: Array[FicheAffixe]
 ) -> Array[FicheAffixe]:
 	var libres: Array[FicheAffixe] = []

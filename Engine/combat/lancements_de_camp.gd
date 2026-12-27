@@ -169,7 +169,7 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 		# dans ses paramètres d100). Sans ce drapeau, la potion de soin ordinaire ne fait rien pour
 		# lui — et surtout ne le ranime pas.
 		var etait_mort: bool = not cible.est_vivant()
-		if etait_mort and not peut_viser_un_mort(cap):
+		if etait_mort and not peut_viser_un_mort(cap, cible):
 			continue
 
 		var effets: Array[EffetCapacite] = (
@@ -213,8 +213,20 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 ## le drapeau de la FICHE (FicheCapacite.cible_les_morts, le P_DEAD du classeur) — que le d20 lit
 ## aussi (ReglesD20) — ou, pour un pouvoir du d100, celui de ses paramètres
 ## (ParametresD100.affecte_les_morts, que ReglesD100 consulte en plus).
-static func peut_viser_un_mort(cap: FicheCapacite) -> bool:
+##
+## ⭐⭐⭐⭐⭐ ELLE RÉPOND POUR UN CORPS PRÉCIS QUAND ON LE LUI DONNE (7 janv. 2027 — l'auteur : « attention target
+## dead ok pour destroyed et dead mais pas ashes ») : viser les morts ne veut pas dire viser N'IMPORTE QUEL mort.
+## Les deux questions se posent donc ENSEMBLE, et c'est cette fonction qui les tient toutes les deux — le clic, la
+## surbrillance, le plateau et le camp n'en écrivent aucune :
+##   • la CAPACITÉ le déclare-t-elle ? (`cible_les_morts`, ou le bit P_DEAD du classeur) ;
+##   • ce CORPS-là s'y prête-t-il encore ? (`FicheEntite.est_atteignable_par` : « Cendres » non, sauf pour qui les
+##     lève — « * » de la SolDew, ou l'état nommé).
+## ⚠️ Sans cible — l'appel d'un essai, ou une question générale sur la capacité — la seconde réponse est « oui » :
+## c'est volontaire, sinon un écran qui n'a pas encore de cible ne saurait rien de la première question.
+static func peut_viser_un_mort(cap: FicheCapacite, cible: FicheEntite = null) -> bool:
 	if cap == null:
+		return false
+	if cible != null and not cible.est_atteignable_par(cap):
 		return false
 	if cap.cible_les_morts:
 		return true

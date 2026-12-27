@@ -196,29 +196,42 @@ func test_un_remede_en_leve_plusieurs() -> void:
 ## délivrance complète d'un vivant — un remède qui purifie un corps ne le ranime ni ne le ressuscite.
 ## Et QUI est réservé aux morts se lit dans le catalogue (`Statut.reserve_aux_morts`), pas ici en dur.
 func test_le_tout_sauf_les_morts() -> void:
-	_debut("« all-status_alive » lève tout sauf la mort et les cendres")
+	_debut("« all-status_alive » lève tout sauf ce qui appartient aux morts")
 
-	# Le catalogue d'abord : c'est lui qui dit quels états n'appartiennent qu'aux morts.
-	var reserves := PackedStringArray()
-	for statut in Statuts.get_reserves_aux_morts():
-		reserves.append(statut.id)
-	# ⚠️ EN ENSEMBLE, PAS EN ORDRE : ce qui compte est QUI est réservé aux morts, jamais la place
-	# qu'il occupe dans le catalogue. Depuis que les états vivent en `.tres`, l'ordre est celui du tri
-	# de `Statuts` (favorables d'abord, puis par famille) : une assertion sur l'ordre y serait fragile
-	# pour rien.
-	reserves.sort()
-	_egal(
-		reserves, PackedStringArray(["ashes", "dead"]),
-		"Seuls la mort et les cendres sont réservés aux morts"
+	# ⚠️⚠️ AUCUN NOM D'ÉTAT N'EST RECOPIÉ ICI (7 janv. 2027) : l'essai affirmait « ["ashes", "dead"] » et il est
+	# tombé pour rien le jour où « Détruit » est venu rejoindre le catalogue — c'est la DONNÉE qui a changé, pas la
+	# règle (voir la demande de l'auteur sur les essais qui se croient figés). Ce qui compte est le MÉCANISME : la
+	# levée des vivants rend tout SAUF ce que le catalogue réserve, quel qu'en soit le nombre, et dans l'ordre où la
+	# cible les porte.
+	var reserves := Statuts.get_reserves_aux_morts()
+	_verifier(
+		reserves.size() >= 2,
+		"Le catalogue réserve au moins deux états aux morts (%d)" % reserves.size()
 	)
 
-	# Un corps : mort, en cendres, et empoisonné (l'état qui, lui, se lève).
+	# ⭐⭐⭐⭐⭐ ET LE CORPS QU'ON VISE EST UN CORPS QU'UN POUVOIR ATTEINT ENCORE (7 janv. 2027) : porter un état hors de
+	# portée — « Cendres » — met à l'abri d'une délivrance qui ne les NOMME pas, et celle-ci ne les nomme pas (elle
+	# écrit « tout sauf les morts »). C'est la DONNÉE qui décide (`Statut.relevable_par_un_pouvoir`), donc l'essai
+	# SÉPARE les états réservés au lieu d'en recopier un : le corps ci-dessous porte ceux qu'un pouvoir atteint.
+	var atteignables: Array[Statut] = []
+	for statut in reserves:
+		if statut.relevable_par_un_pouvoir:
+			atteignables.append(statut)
+	_verifier(not atteignables.is_empty(), "Le catalogue porte des morts qu'un pouvoir atteint")
+
+	# Un corps : porteur des états réservés qu'un pouvoir atteint, et empoisonné (l'état qui, lui, se lève).
 	var corps := _sujet("Corps", 10, 10)
-	corps.pv_max = 20
 	corps.pv_actuels = 0
-	corps.appliquer_statut("dead")
-	corps.appliquer_statut("ashes")
+	for statut in atteignables:
+		corps.appliquer_statut(statut.id)
 	corps.appliquer_statut("poison", 5, "Araignée")
+
+	# ⚠️ Le corps COMPLET — tous les réservés, « Cendres » comprises — ne sert plus qu'aux questions PURES (la levée
+	# par liste, qui ne regarde aucune cible) : aucun pouvoir ne le VISE, et l'essai des actes de combat le prouve.
+	var incinere := _sujet("Incinéré", 10, 10)
+	incinere.pv_actuels = 0
+	for statut in reserves:
+		incinere.appliquer_statut(statut.id)
 
 	var delivrance := _remede("Délivrance", [FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS])
 	delivrance.cible_les_morts = true
@@ -237,20 +250,90 @@ func test_le_tout_sauf_les_morts() -> void:
 	var bu := LancementsDeCamp.lancer(porteur, delivrance, [corps])
 	_verifier(bu["succes"], "La délivrance se lance")
 	_verifier(not corps.a_le_statut("poison"), "Le poison est levé")
-	_verifier(corps.a_le_statut("dead"), "…mais la mort reste")
-	_verifier(corps.a_le_statut("ashes"), "…et les cendres aussi")
+	for statut in atteignables:
+		_verifier(corps.a_le_statut(statut.id), "…mais « %s » reste" % statut.nom)
 	_egal(bu["phrases"].size(), 1, "Une seule phrase : un seul état levé")
 
 	# Le PENDANT : « * » lève TOUT, mort comprise — c'est ce que fait la SolDew, et c'est elle qui
 	# ressuscite. (Le drapeau `soigne_tous_les_statuts` qui disait la même chose a disparu le 5 janv. 2027 ;
 	# la sentinelle est restée, et c'est elle que la donnée du classeur porte.)
 	var tout := _remede("Tout", [FicheCapacite.TOUS_LES_STATUTS])
+	var levees := tout.get_statuts_a_lever(incinere.get_statuts_actifs())
 	_egal(
-		tout.get_statuts_a_lever(corps.get_statuts_actifs()), PackedStringArray(["dead", "ashes"]),
-		"« * » lève tout, dans l'ordre où la cible les porte"
+		levees.size(), incinere.get_statuts_actifs().size(),
+		"« * » lève TOUT ce que la cible porte, mort comprise"
+	)
+	for statut in reserves:
+		_verifier(levees.has(statut.id), "…« %s » compris" % statut.nom)
+
+	_fin("« all-status_alive » lève tout sauf ce qui appartient aux morts")
+
+
+## ⭐⭐⭐⭐⭐ UN ÉTAT RÉSERVÉ AUX MORTS TUE QUI LE PORTE — MÊME UNE CRÉATURE IMMUNITÉ À LA MORT (7 janv. 2027).
+##
+## Demande de l'auteur : « j'aimerais que tu ajoutes l'état Destroyed dans la liste alors les trois états dead,
+## destroyed et ashes tuent tous les 3 — pourquoi cet état : cela permet des sorts par exemple qui pourraient "tuer"
+## une créature immunisée aux effets de mort (dead) standard (ex : sort anti-mort-vivant qui lui servait immunisé à
+## un sort de doigt de mort) ».
+##
+## ⚠️⚠️ RIEN N'EST NOMMÉ EN DUR : la règle est celle du CATALOGUE (`Statut.reserve_aux_morts`, lue par
+## `FicheEntite.appliquer_statut`, qui met les PV à zéro et laisse `tomber_si_mort` faire le reste), donc l'essai
+## PARCOURT les états réservés — en ajouter un le fait juger tout seul — et il le fait DEUX FOIS : sur une créature
+## nue, puis sur une créature qui REFUSE l'un d'eux. C'est tout l'intérêt de la demande : l'immunité est PAR ÉTAT,
+## donc ce qui refuse la mort tombe à un autre nom.
+func test_un_etat_reserve_aux_morts_fait_tomber_qui_le_porte() -> void:
+	_debut("Poser un état réservé aux morts fait tomber, même sous immunité à la mort")
+	var reserves := Statuts.get_reserves_aux_morts()
+	_verifier(
+		reserves.size() >= 2,
+		"Le catalogue porte plusieurs états réservés aux morts (%d)" % reserves.size()
+	)
+	if reserves.size() < 2:
+		_fin("Poser un état réservé aux morts fait tomber, même sous immunité à la mort")
+		return
+
+	# ① NUE : chacun fait tomber une créature à PV pleins, et c'est la FICHE qui le dit par ses PV — pas un badge.
+	for statut in reserves:
+		var vivant := _sujet("Vivant", 10, 10)
+		_verifier(vivant.est_vivant(), "La créature part debout")
+		vivant.appliquer_statut(statut.id)
+		_verifier(
+			not vivant.est_vivant(),
+			"« %s » fait tomber une créature à PV pleins" % statut.nom
+		)
+		_egal(vivant.pv_actuels, 0, "…et ses PV tombent à zéro")
+
+	# ② LE CAS DE L'AUTEUR : insensible à l'un, elle tombe à l'autre.
+	var refusee: Statut = reserves[0]
+	var autre: Statut = reserves[1]
+	var bete := _sujet("La bête", 10, 10)
+	bete.statuts_immunises = PackedStringArray([refusee.id])
+	var pose := bete.appliquer_statut(refusee.id)
+	_verifier(bete.est_vivant(), "Insensible à « %s », elle reste debout" % refusee.nom)
+	_verifier(not bete.a_le_statut(refusee.id), "…et l'état ne se pose pas")
+	_verifier(_dit(pose, "insensible"), "…ce que le journal dit")
+	bete.appliquer_statut(autre.id)
+	_verifier(
+		not bete.est_vivant(),
+		"Mais « %s », qu'elle ne refuse pas, la fait tomber" % autre.nom
 	)
 
-	_fin("« all-status_alive » lève tout sauf la mort et les cendres")
+	# ③ ET RELEVER LES EFFACE TOUS : un corps qui repasse au-dessus de zéro ne garde AUCUNE pastille de mort.
+	# ⚠️ C'est le pendant de la chute, et il passait par un « dead » écrit en dur — l'état ajouté au catalogue
+	# serait donc resté sur un personnage debout (voir FicheEntite.revenir_si_releve).
+	var corps := _sujet("Corps", 10, 10)
+	corps.pv_actuels = 0
+	for statut in reserves:
+		corps.appliquer_statut(statut.id)
+	corps.rendre_pv(5)
+	_verifier(corps.est_vivant(), "Le corps est relevé")
+	for statut in reserves:
+		_verifier(
+			not corps.a_le_statut(statut.id),
+			"…et « %s » s'efface : un vivant ne porte pas un état des morts" % statut.nom
+		)
+
+	_fin("Poser un état réservé aux morts fait tomber, même sous immunité à la mort")
 
 
 ## Un combattant simple dont on règle la Constitution et le Mental : ce sont eux qui décident du

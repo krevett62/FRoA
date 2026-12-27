@@ -282,6 +282,57 @@ func test_une_immunite_a_plusieurs_capacites_se_regle_a_l_ecran() -> void:
 	_fin("Un effet qui protège de plusieurs capacités se règle par des boutons")
 
 
+## ⭐⭐⭐⭐⭐ UN TABLEAU DE TYPES DE DÉGÂTS SE COCHE, ET RANGE LE RANG (7 janv. 2027) : `EffetCapacite.types_degats_proteges`
+## remplace le `type_degats` DE TOUTES LES PROTECTIONS — demande de l'auteur : « pour ce qui est des immunités à un type
+## de dégâts ou d'attaque on pourrait passer par un array aussi comme les statuts/capacités ? », puis, l'idée étendue
+## aux résistances : « ok ça paraît bien aussi ». ⚠️ C'est le cas SYMÉTRIQUE de `armes_maitrisees` : un tableau
+## d'ENTIERS à menu, donc on verrouille les deux choses qui se perdraient en silence — l'écran en fait des CASES À
+## COCHER (une par type, lues sur l'énuméré lui-même), et cocher range le RANG du type.
+func test_une_immunite_a_plusieurs_types_de_degats_se_coche_a_l_ecran() -> void:
+	var titre := "Un effet qui protège de plusieurs types de dégâts se coche, et range leurs rangs"
+	_debut(titre)
+	# ⚠️ LES TYPES SE LISENT SUR L'ÉNUMÉRÉ DU MOTEUR : rien n'est recopié du catalogue, et un type ajouté demain se
+	# trouvera dans la liste sans qu'on touche à cet essai.
+	var types: Array = GameConstants.TypeDegats.keys()
+	_verifier(types.size() > 2, "⭐⭐ Les types de dégâts du moteur se lisent (%d)" % types.size())
+	if types.size() < 3:
+		_fin(titre)
+		return
+	var feu := int(types.find("FEU"))
+	var poison := int(types.find("POISON"))
+
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.IMMUNITE_TYPE_DEGATS
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(effet)
+	var controle: Variant = formulaire.controles().get("types_degats_proteges", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ La liste se monte en une case par type, jamais en nombres à saisir")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var cases: Array[CheckBox] = []
+	for enfant in (controle as VBoxContainer).get_children():
+		if enfant is CheckBox:
+			cases.append(enfant as CheckBox)
+	_egal(cases.size(), types.size(), "Une case par type de dégâts du moteur")
+
+	# ⭐⭐⭐⭐ LE GESTE DE L'AUTEUR : il en coche DEUX — c'est tout l'objet du tableau.
+	cases[feu].button_pressed = true
+	cases[poison].button_pressed = true
+	_egal(
+		effet.types_degats_proteges, [feu, poison] as Array[int],
+		"⭐⭐⭐ Cocher range le RANG des deux types (feu et poison) dans un seul tableau"
+	)
+	_egal(effet.types_degats_proteges.get_typed_builtin(), TYPE_INT, "…et la liste RESTE typée")
+	# ⚠️ ET DÉCOCHER L'EN RETIRE : sans cela, un type coché par erreur rendrait la créature insensible pour de bon.
+	cases[feu].button_pressed = false
+	_egal(effet.types_degats_proteges, [poison] as Array[int], "Décocher retire ce type-là, et laisse l'autre")
+	formulaire.free()
+	_fin(titre)
+
+
 ## ⭐⭐⭐⭐ UNE LISTE DE FAMILLES SE COCHE, ET RANGE LE MOT (25 déc. 2026).
 ##
 ## ⚠️⚠️ CE QUI EST VERROUILLÉ ICI EST LE PLUS SILENCIEUX DES DÉFAUTS : `DefinitionClasse.armes_maitrisees` est une liste de

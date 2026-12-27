@@ -493,7 +493,11 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 				# passant par la mitigation, comme tout le reste : une pluie glaciale ne
 				# mord pas un personnage protégé du froid, et qui absorbe s'en nourrit.
 				var montant := maxi(0, DiceUtils.get_value(effet.formule))
-				var defenses := ReglesCombat.mitiger(montant, effet.type_degats, cible)
+				# ⭐⭐ LA CATÉGORIE DE L'ÉVÉNEMENT DESCEND AVEC SES DÉGÂTS (7 janv. 2027) : une mésaventure de route
+				# peut se prononcer — un maléfice d'un dieu n'est pas une pluie ordinaire — et elle traverse alors
+				# une protection inférieure (voir GameConstants.rarete_perce). Le défaut ne se prononce pas.
+				var defenses := ReglesCombat.mitiger(
+					montant, effet.type_degats, cible, effet.categorie_de_la_source())
 				if defenses.degats > 0:
 					cible.subir_degats(defenses.degats)
 					lignes.append("%s subit %d dégâts (%s)" % [cible.nom, defenses.degats, effet.formule])

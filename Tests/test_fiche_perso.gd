@@ -405,13 +405,16 @@ func test_absorption_de_la_fiche() -> void:
 	var textes := _texte_des_lignes(entite.get_apercu_equipement(autre))
 	_verifier("Résistance Feu : +30 → +10" in textes, "L'aperçu compare les résistances : %s" % str(textes))
 
-	# ⭐⭐ L'ABSORPTION PORTE SON TYPE, ET IL EST OBLIGATOIRE (auteur, 17 déc. 2026 : « absorption doit
-	# spécifier un type_degats obligatoirement ») : elle ne touche donc QUE son élément — c'est ce qui rend
+	# ⭐⭐ L'ABSORPTION PORTE SES TYPES, ET ILS SONT OBLIGATOIRES (auteur, 17 déc. 2026 : « absorption doit
+	# spécifier un type_degats obligatoirement ») : elle ne touche donc QUE ceux qu'elle nomme — c'est ce qui rend
 	# « Peau de flammes » au feu. La règle du moteur ne bouge pas pour autant : 100 + la valeur.
+	# ⚠️⚠️ ET DEPUIS LE 7 JANV. 2027 ELLE LES NOMME DANS UNE LISTE (`types_degats_proteges`), plus dans `type_degats` :
+	# c'est la même liste que pour une RÉSISTANCE et une IMMUNITÉ_TYPE_DEGATS, et elle peut en porter plusieurs.
 	var feu_avant := entite.get_resistance_totale(GameConstants.TypeDegats.FEU)
 	var froid_avant := entite.get_resistance_totale(GameConstants.TypeDegats.FROID)
+	var du_feu: Array[GameConstants.TypeDegats] = [GameConstants.TypeDegats.FEU]
 	var peau := _creer_effet(GameConstants.Effect.BOOST, GameConstants.EffectTarget.ABSORPTION, "15")
-	peau.type_degats = GameConstants.TypeDegats.FEU
+	peau.types_degats_proteges = du_feu
 	peau.duree_type = GameConstants.EffectDuration.HOURS
 	entite.appliquer_effet_hors_combat(peau, "Peau de flammes")
 	_egal(
@@ -425,7 +428,7 @@ func test_absorption_de_la_fiche() -> void:
 
 	# Une malédiction la retire, avec la même bascule (100 + 10, en négatif)
 	var malediction := _creer_effet(GameConstants.Effect.CURSE, GameConstants.EffectTarget.ABSORPTION, "10")
-	malediction.type_degats = GameConstants.TypeDegats.FEU
+	malediction.types_degats_proteges = du_feu
 	malediction.duree_type = GameConstants.EffectDuration.HOURS
 	entite.appliquer_effet_hors_combat(malediction, "Gel des veines")
 	_egal(
@@ -468,8 +471,9 @@ func test_absorption_de_la_fiche() -> void:
 	# « bouclier de givre : +50 % de résistance au froid » dans un sort.
 	var froid_avant_res := entite.get_resistance_totale(GameConstants.TypeDegats.FROID)
 	var feu_avant_res := entite.get_resistance_totale(GameConstants.TypeDegats.FEU)
+	var du_froid: Array[GameConstants.TypeDegats] = [GameConstants.TypeDegats.FROID]
 	var givre := _creer_effet(GameConstants.Effect.BOOST, GameConstants.EffectTarget.RESISTANCE, "50")
-	givre.type_degats = GameConstants.TypeDegats.FROID
+	givre.types_degats_proteges = du_froid
 	givre.duree_type = GameConstants.EffectDuration.HOURS
 	entite.appliquer_effet_hors_combat(givre, "Bouclier de givre")
 	_egal(

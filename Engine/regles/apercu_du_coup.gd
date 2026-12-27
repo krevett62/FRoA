@@ -126,8 +126,11 @@ static func _degats(regles: ReglesD100, qui: FicheEntite, contre: FicheEntite,
 	var se_defend := params.type_effet == GameConstants.Effect.DAMAGE \
 		and params.cible_effet == GameConstants.EffectTarget.HP \
 		and contre.a_le_statut("defense")
+	# ⭐⭐⭐⭐⭐ ET LA CATÉGORIE DE LA SOURCE AVEC (7 janv. 2027) : l'aperçu annonce la fourchette que la résolution
+	# donnera, donc il lit les protections comme elle — une source qui perce une résistance ne s'y heurte pas
+	# (voir GameConstants.rarete_perce et ReglesD100.resoudre_capacite, la même paire de lectures).
 	var facteur: float = regles.facteur_des_degats(contre, regles.element_effectif(qui, capacite, true),
-		capacite, se_defend)
+		capacite, se_defend, qui.categorie_de_l_attaque(capacite))
 	return regles.bornes_degats(
 		valeurs.valeur, valeurs.defense, facteur, params.variance_degats, qui.level, contre.level
 	)

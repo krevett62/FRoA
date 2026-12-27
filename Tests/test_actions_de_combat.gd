@@ -983,6 +983,82 @@ func test_un_pouvoir_qui_releve_ramene_un_mort() -> void:
 	_fin("Un pouvoir marqué P_DEAD ramène un mort, un autre est refusé sur un cadavre")
 
 
+## ⭐⭐⭐⭐⭐ TOUS LES MORTS NE SE RELÈVENT PAS DE LA MÊME FAÇON (7 janv. 2027 — l'auteur : « attention target dead ok
+## pour destroyed et dead mais pas ashes »). Un pouvoir qui DÉCLARE viser les morts atteint encore la Mort et la
+## Destruction, mais s'arrête devant les Cendres : au-delà de la tombe, seul le miracle du temple ramène.
+##
+## ⚠️⚠️ L'ESSAI NE NOMME AUCUN ÉTAT : il PARCOURT ceux que le catalogue réserve aux morts et les sépare par la
+## propriété qui décide (`Statut.relevable_par_un_pouvoir`). Un état ajouté demain est donc jugé tout seul, et si
+## l'auteur bascule le drapeau de l'un d'eux, c'est la DONNÉE qui a changé — jamais la règle.
+func test_un_corps_hors_de_portee_ne_se_cible_pas() -> void:
+	_debut("Un pouvoir qui vise les morts n'atteint pas un corps hors de portée")
+	var regles := ReglesD100.new()
+	var lanceur := _un_combattant("Raja", 100)
+	var releve := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "50")
+	releve.parametres_d100.affecte_les_morts = true # le bit P_DEAD du masque
+	releve.cible_les_morts = true # …et son reflet sur la fiche
+
+	var reserves := Statuts.get_reserves_aux_morts()
+	_verifier(reserves.size() >= 2, "Le catalogue réserve des états aux morts (%d)" % reserves.size())
+	var atteignables := 0
+	var hors_de_portee := 0
+	for statut in reserves:
+		var corps := _un_combattant("Corps", 100)
+		corps.pv_actuels = 0
+		corps.appliquer_statut(statut.id)
+
+		# ① LA QUESTION DE CIBLAGE, telle que la posent le camp, le plateau, les deux écrans et les règles.
+		_egal(
+			LancementsDeCamp.peut_viser_un_mort(releve, corps), statut.relevable_par_un_pouvoir,
+			"« %s » %s" % [statut.nom,
+				"reste une cible" if statut.relevable_par_un_pouvoir else "n'est JAMAIS une cible"]
+		)
+
+		# ② ET LE GESTE RÉEL : le pouvoir part sur l'un, et il est ANNULÉ sur l'autre.
+		var rapport := ActionsDeCombat.frapper_par_le_classeur(regles, lanceur, releve, corps)
+		if statut.relevable_par_un_pouvoir:
+			atteignables += 1
+			_verifier(rapport["valide"], "…et le pouvoir part sur « %s »" % statut.nom)
+			_verifier(corps.est_vivant(), "…le corps est relevé")
+		else:
+			hors_de_portee += 1
+			_verifier(not rapport["valide"], "…et il est ANNULÉ sur « %s »" % statut.nom)
+			_egal(corps.pv_actuels, 0, "…et le corps ne bouge pas d'un point")
+
+	# ⚠️ LES DEUX FAMILLES EXISTENT VRAIMENT : un essai qui n'en trouverait qu'une ne prouverait rien.
+	_verifier(atteignables > 0, "Le catalogue porte des morts qu'un pouvoir relève (%d)" % atteignables)
+	_verifier(hors_de_portee > 0, "…et au moins un qu'aucun pouvoir n'atteint (%d)" % hors_de_portee)
+
+	# ⭐⭐⭐⭐⭐ ET LA FRONTIÈRE SE NOMME : un pouvoir qui LÈVE ce qui éloigne la cible la traverse — c'est la SolDew du
+	# classeur, dont le « * » (« Cure status ») relève tout, cendres comprises. Sans cette moitié, le refus
+	# ci-dessus ne prouverait rien : il dirait « impossible » là où la règle dit « pas par ce pouvoir-là ».
+	# ⚠️ L'essai ne recopie toujours AUCUN nom d'état : il prend ceux du catalogue, et n'interroge que ceux qui sont
+	# hors de portée.
+	var traverses := 0
+	for statut in reserves:
+		if statut.relevable_par_un_pouvoir:
+			continue
+		var incinere := _un_combattant("Incinéré", 100)
+		incinere.pv_actuels = 0
+		incinere.appliquer_statut(statut.id)
+
+		var universel := _un_pouvoir_du_classeur(GameConstants.Effect.HEAL, "0")
+		universel.cible_les_morts = true # il DÉCLARE viser les morts (le P_DEAD de la SolDew)…
+		var leve := EffetCapacite.new() # …et il lève TOUT, cendres comprises
+		leve.statuts_leves = PackedStringArray([FicheCapacite.TOUS_LES_STATUTS])
+		var ses_effets: Array[EffetCapacite] = [leve]
+		universel.effets = ses_effets
+
+		_verifier(
+			LancementsDeCamp.peut_viser_un_mort(universel, incinere),
+			"« * » la traverse : il lève « %s », donc il l'atteint" % statut.nom
+		)
+		traverses += 1
+	_verifier(traverses > 0, "…et ce pouvoir-là existe bien dans le catalogue")
+
+	_fin("Un pouvoir qui vise les morts n'atteint pas un corps hors de portée")
+
+
 ## Le pouvoir d'essai : les colonnes du classeur montées à la main, tout le reste neutralisé.
 ## `valeur` va dans la colonne « DamVal » (ce que le classeur appelle la valeur du pouvoir), et
 ## `type_effet` dans « Type » — la SEULE colonne qui décide du SENS du nombre (voir ParametresD100).

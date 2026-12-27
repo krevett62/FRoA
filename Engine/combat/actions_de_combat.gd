@@ -580,7 +580,7 @@ static func lancer_une_capacite(
 		# ⚠️ LA RÈGLE EST CELLE DE PARTOUT — le ciblage, `ReglesD100.resoudre_capacite`, `ApplicationEffets` : un
 		# mort n'entre que si la capacité DÉCLARE le viser. Le même `peut_viser_un_mort`, jamais une seconde
 		# version écrite ici.
-		if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap):
+		if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap, cible):
 			continue
 		var detail := {
 			"cible": cible,

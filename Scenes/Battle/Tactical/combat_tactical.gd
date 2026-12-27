@@ -3004,7 +3004,7 @@ func _cibles_du_pouvoir(cap: FicheCapacite) -> Array[FicheEntite]:
 	# aucune cible possible, même avec un cadavre sous la souris (voir `_laisser_le_corps`).
 	# ⭐ ET LE CORPS EST TOUJOURS SUR SA CASE : c'est ce qui rend la chose cliquable du tout.
 	for combattant in plateaux_occupants():
-		if not combattant.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap):
+		if not combattant.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(cap, combattant):
 			continue
 		if not _le_pouvoir_peut_viser(cap, unite_active, combattant):
 			continue

@@ -7,8 +7,32 @@ extends Resource
 @export var type: GameConstants.Effect = GameConstants.Effect.DAMAGE
 ## Ce que l'effet TOUCHE : les PV, une caractéristique, une défense, une sauvegarde… (`GameConstants.EffectTarget`).
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
-## L'élément des dégâts — celui dont la cible peut être résistante ou faible, et ce que lit l'immunité `IMMUNITE_TYPE_DEGATS`.
+## L'élément des dégâts — celui dont la cible peut être résistante ou faible, celui que cet effet INFLIGE, celui qu'une
+## absorption, une réduction ou une riposte se choisissent.
+## ⚠️⚠️ CE N'EST PLUS LUI QUE LISENT LES PROTECTIONS (7 janv. 2027) — ni l'immunité `IMMUNITE_TYPE_DEGATS`, ni une
+## RÉSISTANCE, ni une ABSORPTION : c'est `types_degats_proteges`, plus bas, qui porte la LISTE des types dont on ne
+## subit rien ou moins. L'auteur, sur ce partage : « Après le type_degats en enum simple lui reste utile pour les
+## résistances ou simplement les types de dégâts infligés par l'effet. » — et c'est bien ce qu'il fait ici : il reste
+## l'ÉLÉMENT des dégâts, là où la protection est devenue une LISTE de types.
 @export var type_degats: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CET EFFET (7 janv. 2027 — voir `GameConstants.Rarete`) : elle dit DEUX choses selon le
+## RÔLE de l'effet, et c'est la même échelle qui les porte.
+##
+##   • QUAND IL FRAPPE — un effet de dégâts, une riposte, un état qui ronge chaque tour : c'est sa CATÉGORIE DE
+##     SOURCE. Une source de catégorie supérieure à celle d'une résistance ou d'une immunité à son type de dégâts
+##     l'IGNORE (voir `GameConstants.rarete_perce`, l'unique règle) : un sort divin traverse donc la résistance au
+##     feu d'une potion commune.
+##   • QUAND IL PROTÈGE — `IMMUNITE_TYPE_DEGATS`, `RESISTANCE`, `ABSORPTION` : c'est la CATÉGORIE DE LA PROTECTION.
+##     Seule une source STRICTEMENT supérieure la traverse — une protection haute n'est pas invulnérable, elle est
+##     seulement au-dessus de ce qui existe en dessous d'elle.
+##
+## ⚠️⚠️ LE DÉFAUT « AUCUN » VEUT DIRE « CETTE DONNÉE NE SE PRONONCE PAS », ET IL VAUT DES DEUX CÔTÉS : ni une
+## source ni une protection qui se taisent ne percent quoi que ce soit (décision de l'auteur : « il faut une
+## catégorie des DEUX côtés »). Tout ce que le projet porte aujourd'hui ne se prononce donc pas, et rien ne change
+## tant que l'auteur ne remplit pas ce champ.
+## ⚠️ CE QUI FRAPPE N'EST PAS SON PORTEUR : ce champ décrit CET effet-ci. La catégorie du SORT vit sur sa fiche
+## (`FicheCapacite.rarete`) et celle de l'ARME sur la sienne (`FicheItem.rarete`).
+@export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
 ## La valeur de l'effet, en dés ou en nombre (« 2d6+4 », « -2 » pour un malus de statistique).
 @export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
 ## ⭐⭐⭐ CE QUE LISENT LES IMMUNITÉS (demande de l'auteur, 21 déc. 2026) — « immunité_type_dégâts (prends en
@@ -17,15 +41,22 @@ extends Resource
 ## (prends en compte le champ existant formule pour la valeur) ». Un seul champ par immunité, et c'est celui de
 ## l'immunité qui parle :
 ##
-##   • IMMUNITE_TYPE_DEGATS  -> `type_degats` (juste au-dessus) : l'élément dont on ne subit rien ;
+##   • IMMUNITE_TYPE_DEGATS  -> `types_degats_proteges`, plus bas : les types de dégâts dont on ne subit rien (LISTE,
+##     la même que lisent une RÉSISTANCE et une ABSORPTION — voir ce champ) ;
 ##   • IMMUNITE_STATUTS      -> `statuts_immunises`, plus bas : les identifiants du catalogue Statuts (« poison »…) ;
 ##   • IMMUNITE_CAPACITE     -> `types_capacites`, plus bas : les capacités contre lesquelles on est protégé ;
-##   • IMMUNITE_SORT_NIVEAU  -> `formule` : le NIVEAU d'emplacement, un nombre (0 = un tour de magie).
+##   • IMMUNITE_SORT_NIVEAU  -> `formule` : le NIVEAU d'emplacement, un nombre (0 = un tour de magie) ;
+##   • IMMUNITE_TYPES        -> `types_immunises`, plus bas : les TYPES D'ATTAQUE dont on ne subit RIEN (les mots de
+##     `types` : « psychique », « spell », « objet »…) — la seule qui refuse l'effet ENTIER.
 ##
-## ⭐⭐⭐⭐⭐ LES DEUX CHAMPS SINGULIERS DES IMMUNITÉS ONT ÉTÉ RETIRÉS (7 janv. 2027) : `type_statuts` (une chaîne) et
-## `type_capacite` (une référence de `FicheCapacite`) avaient chacun leur LISTE en face, et c'est la LISTE qui reste.
-## L'auteur, sur les deux : « si les deux servent le même but et que typeStatut ne sert nulle part on n'en a plus
-## besoin » et « si tu peux passer typeCapacite en array plutot qu'en simple valeur comme le reste des immunites ».
+## ⭐⭐⭐⭐⭐ LES TROIS CHAMPS SINGULIERS DES IMMUNITÉS ONT ÉTÉ RETIRÉS (7 janv. 2027) : `type_statuts` (une chaîne),
+## `type_capacite` (une référence de `FicheCapacite`) et le `type_degats` DE L'IMMUNITÉ avaient chacun leur LISTE en
+## face, et c'est la LISTE qui reste. L'auteur, sur les trois : « si les deux servent le même but et que typeStatut ne
+## sert nulle part on n'en a plus besoin », « si tu peux passer typeCapacite en array plutot qu'en simple valeur comme
+## le reste des immunites » et « pour ce qui est des immunités à un type de dégâts ou d'attaque on pourrait passer par
+## un array aussi comme les statuts/capacités ? Après le type_degats en enum simple lui reste utile pour les résistances
+## ou simplement les types de dégâts infligés par l'effet ». ⚠️ Le champ `type_degats`, LUI, RESTE — pour autre chose :
+## l'élément des dégâts qu'un effet INFLIGE, celui d'une absorption, d'une résistance ou d'une riposte.
 ## ⚠️ C'est le TYPE de l'effet qui dit QUELLE liste est lue : il n'y a donc plus deux façons d'écrire la même protection,
 ## et une donnée d'hier s'est convertie mot pour mot (voir `statuts_immunises`).
 ##
@@ -115,6 +146,30 @@ extends Resource
 ## ⚠️ UNE IMMUNITÉ N'EST PAS UNE LEVÉE : ici on empêche d'ATTRAPER l'état (voir FicheEntite.est_immunise_contre,
 ## l'unique juge, que `appliquer_statut` consulte) ; `statuts_leves`, juste au-dessus, le RETIRE.
 @export var statuts_immunises: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐⭐⭐ LES TYPES D'ATTAQUE AUXQUELS CET EFFET REND INSENSIBLE — la réponse de l'auteur (7 janv. 2027) à la
+## seconde moitié de sa propre phrase : « pour ce qui est des immunités à un type de dégâts ou d'attaque on pourrait
+## passer par un array aussi comme les statuts/capacités ? ». Les DÉGÂTS ont eu `types_degats_proteges` ; ceci est
+## l'AUTRE moitié — être insensible non pas à un ÉLÉMENT, mais à la NATURE de ce qui arrive. L'auteur l'a validée
+## telle quelle : « je ne pensais pas aux types d'attaque mais c'est une bonne idée tu peux l'ajouter ».
+##
+## ⭐ LE VOCABULAIRE EST CELUI DE `types` (`Statuts.get_vocabulaire_des_types_d_effet`) : les mots du MOTEUR (« feu »,
+## « tranchant », « psychique », « spell », « objet »…) ET les identifiants d'ÉTATS du catalogue. On écrit donc
+## « insensible aux sorts » (`spell`), « insensible aux effets psychiques » (`psychique`), « insensible aux objets »
+## (`objet`) — et le MENU les propose en cases à cocher, exactement comme le champ `types`.
+##
+## ⭐⭐⭐ CE QU'ELLE COMPARE, ET CE QUI LA SÉPARE DES AUTRES IMMUNITÉS : les mots d'un effet ARRIVANT, tels que
+## `ReglesCombat.types_de_l_effet` les rassemble — ses `types` écrits, son ÉLÉMENT, les ÉTATS qu'il pose, et la
+## CATÉGORIE de la capacité qui le porte (« spell » pour un sort, « objet » pour un pouvoir d'objet).
+##   • `IMMUNITE_STATUTS` arrête un ÉTAT : le reste de l'effet passe (une épée qui empoisonne blesse quand même) ;
+##   • `IMMUNITE_TYPE_DEGATS` arrête les DÉGÂTS d'un élément, et rien d'autre ;
+##   • CELLE-CI arrête L'EFFET ENTIER, quelle que soit sa nature — c'est la plus large des trois, et c'est ce que
+##     veut dire « insensible à ce type d'attaque ».
+##
+## ⚠️ ELLE SE DEMANDE EFFET PAR EFFET, pas par capacité (voir `ApplicationEffets`) : un sort qui frappe l'esprit ET
+## brûle le corps est refusé sur son effet psychique et passe sur l'autre. C'est la différence avec
+## `IMMUNITE_CAPACITE`, qui écarte la capacité ENTIÈRE avant même ses effets.
+## ⚠️ VIDE (le défaut) NE PROTÈGE DE RIEN : une immunité sans mot nommé est une donnée qu'on n'a pas fini d'écrire.
+@export var types_immunises: PackedStringArray = PackedStringArray()
 ## ⭐⭐⭐⭐⭐ LES CAPACITÉS CONTRE LESQUELLES CET EFFET PROTÈGE — le pendant du champ du dessus pour le type
 ## `IMMUNITE_CAPACITE`, et la réponse de l'auteur du 7 janvier 2027 : « si tu peux passer typeCapacite en array plutot
 ## qu'en simple valeur comme le reste des immunites ». ⚠️ ELLE REMPLACE le champ singulier `type_capacite`, qui ne
@@ -130,6 +185,43 @@ extends Resource
 ## ⚠️ VIDE (le défaut) NE PROTÈGE DE RIEN et ne change aucun combat : une immunité sans capacité nommée est une donnée
 ## qu'on n'a pas fini d'écrire, pas une invincibilité.
 @export var types_capacites: Array[FicheCapacite] = []
+## ⭐⭐⭐⭐⭐ LES TYPES DE DÉGÂTS CONTRE LESQUELS CET EFFET PROTÈGE SON PORTEUR — la réponse de l'auteur du
+## 7 janvier 2027, en deux temps : « pour ce qui est des immunités à un type de dégâts ou d'attaque on pourrait
+## passer par un array aussi comme les statuts/capacités ? », puis, devant l'idée d'étendre le même geste aux
+## résistances : « ok ça paraît bien aussi ».
+##
+## ⚠️⚠️ C'EST LE TYPE DE L'EFFET — et sa `cible_stat` — QUI DIT CE QUE LA LISTE VAUT, exactement comme pour les
+## autres listes d'immunité : une seule forme à remplir, trois protections à lire.
+##   • `IMMUNITE_TYPE_DEGATS`            → ABSOLU : rien ne passe, ni réduction, ni résistance, ni absorption ;
+##   • BOOST/CURSE `RESISTANCE`          → des POUR CENTS (« Potion of Fire Resistance » : +50) ;
+##   • BOOST/CURSE `ABSORPTION`          → des pour cents AU-DELÀ de 100 (+50 = +150, la moitié des dégâts rendue
+##     en PV).
+## ⚠️ `type_degats` N'EST PLUS LU PAR CES TROIS-LÀ : il garde son emploi propre — l'élément des dégâts qu'un effet
+## INFLIGE, celui d'une RIPOSTE, et le mot que `ReglesCombat.types_de_l_effet` ajoute à ses types. Les données qui
+## nommaient leur protection dans `type_degats` se sont converties mot pour mot (voir `flameskin`, les dix potions de
+## résistance et `protection_from_poison`).
+##
+## ⭐ ELLE COUVRE LES DEUX FAMILLES DE `GameConstants.TypeDegats` : les ÉLÉMENTS (feu, froid, poison, sacré…) et les
+## TYPES D'ATTAQUE des armes (tranchant, perforant, contondant). Une créature insensible au tranchant s'écrit donc ici,
+## exactement comme une créature insensible au feu — et un même effet peut protéger des deux à la fois.
+##
+## ⭐ LE MENU VIENT DE L'ÉNUMÉRÉ LUI-MÊME : l'annotation suffit, l'inspecteur reçoit les noms français des 28 types
+## (comme `classes` sur une fiche de capacité), et l'éditeur de données du jeu en fait des cases à cocher.
+## ⚠️ VIDE (le défaut) NE PROTÈGE DE RIEN : une protection sans type nommé est une donnée qu'on n'a pas fini d'écrire,
+## pas une invincibilité. ⚠️ Le défaut d'une ABSORPTION change donc de sens : elle valait « magie » tant que le champ
+## était un type unique resté à sa valeur par défaut — mesuré avant de changer, aucune donnée du projet ne s'y fiait.
+##
+## ⚠️ ELLE NE VAUT PAS POUR `DR` (`EffectTarget.DR`) : DR est une RÉDUCTION PLATE, et elle couvre déjà les TROIS types
+## physiques sans regarder son `type_degats` (voir `get_reduction_totale`) — un type écrit sur un effet de DR y est
+## donc inerte, et l'y convertir n'aurait rien changé. `ER` et `ALL_RESISTANCES` sont des CATÉGORIES, pour la même
+## raison.
+## ⭐⭐⭐⭐⭐ ET SA CATÉGORIE DÉCIDE DE QUI LA PERCE (7 janv. 2027) : le champ `rarete`, tout en haut de cette fiche,
+## dit à quel niveau se situe CETTE protection, et une source STRICTEMENT au-dessus d'elle la traverse — les trois
+## formes s'ouvrent alors ensemble, l'immunité comprise, elle qui est absolue à catégorie égale. Voir
+## `GameConstants.rarete_perce`, l'unique règle, et `FicheEntite.get_resistance_totale`.
+## ⚠️⚠️ « AUCUN » — le défaut de tout ce qui existe — ne se perce jamais, et une source qui ne se prononce pas ne perce
+## rien : il faut une catégorie DES DEUX CÔTÉS (décision de l'auteur, même jour).
+@export var types_degats_proteges: Array[GameConstants.TypeDegats] = []
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
 ##
@@ -812,6 +904,27 @@ static func etats_leves_par(statuts_leves: PackedStringArray, portes: PackedStri
 
 
 ## ==============================================================================
+## LA CATÉGORIE DE CE QUI FRAPPE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CE QUI FRAPPE PAR CET EFFET : la plus haute de la sienne (`rarete`, plus haut) et de
+## celle de la CAPACITÉ qui l'a lancé — un sort légendaire qui produit un effet muet frappe donc en légendaire, sans
+## qu'on ait à cocher la catégorie sur chacun de ses effets (7 janv. 2027, demande de l'auteur : « une catégorie de
+## niveau aux effets et armes »).
+##
+## ⚠️ L'OBJET n'entre PAS ici : une arme n'est pas une capacité, et c'est `FicheEntite.categorie_de_l_attaque` qui la
+## lit — là où le coup d'arme se résout, et nulle part ailleurs. Un effet qui vient d'un objet (une potion) porte
+## donc sa catégorie LUI-MÊME, ou celle de la capacité qui l'a décrit.
+## ⚠️ Elle ne sert qu'à PERCER une protection (voir GameConstants.rarete_perce) : aucune autre mécanique ne la lit,
+## et « AUCUN » veut dire « rien ne se prononce ».
+func categorie_de_la_source(capacite: FicheCapacite = null) -> GameConstants.Rarete:
+	var categorie := rarete
+	if capacite != null and int(capacite.rarete) > int(categorie):
+		categorie = capacite.rarete
+	return categorie
+
+
+## ==============================================================================
 ## LES MENUS DE CETTE FICHE, CALCULÉS DEPUIS LE CATALOGUE (voir `MenusDeLInspecteur`)
 ## ==============================================================================
 
@@ -863,6 +976,11 @@ func _validate_property(propriete: Dictionary) -> void:
 		# catalogue, et une faute de frappe ici ferait qu'un pouvoir ne protège de rien, en silence.
 		"statuts_immunises":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
+		# ⭐⭐⭐⭐⭐ ET L'IMMUNITÉ AUX TYPES D'ATTAQUE PARLE LE VOCABULAIRE DE `types` (7 janv. 2027) : les MÊMES mots
+		# que ceux qu'elle compare — les types du moteur (« psychique », « spell », « objet »…), puis les états
+		# écrits. C'est la liste que `types_de_l_effet` rassemble, donc les deux menus ne peuvent pas diverger.
+		"types_immunises":
+			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_des_types_d_effet())
 		# ⚠️ ET CELUI DES LEVÉES N'EST NI L'UN NI L'AUTRE : les catégories du code PUIS celles des états écrits.
 		"categories_dispel":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_categories_de_levee())

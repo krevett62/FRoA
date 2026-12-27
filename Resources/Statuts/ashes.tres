@@ -13,3 +13,4 @@ duree_tours = 1
 etat = 11
 duree = 3
 reserve_aux_morts = true
+relevable_par_un_pouvoir = false

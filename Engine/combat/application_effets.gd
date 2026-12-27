@@ -188,6 +188,17 @@ static func appliquer_et_rendre(
 		if cibles_ecartees.has(membre):
 			continue
 		for effet in effets_a_appliquer:
+			# ⭐⭐⭐⭐⭐ UNE CIBLE INSONSIBLE AUX TYPES DE CET EFFET N'EN REÇOIT RIEN (7 janv. 2027) : c'est la porte
+			# de `IMMUNITE_TYPES` — « insensible aux sorts », « insensible aux effets psychiques » —, et elle se
+			# demande EFFET PAR EFFET, là où `IMMUNITE_CAPACITE` écarte la capacité ENTIÈRE plus haut. Un sort qui
+			# frappe l'esprit ET brûle le corps est donc refusé sur l'un et passe sur l'autre.
+			# ⚠️ LE JOURNAL LE DIT, sans quoi un sort qui ne fait rien ressemble à un défaut du moteur.
+			var mot_refuse := membre.mot_immunise_parmi(
+					ReglesCombat.types_de_l_effet(effet, capacite))
+			if not mot_refuse.is_empty():
+				resultat.phrases.append("  %s est insensible à « %s »" % [
+					_le_nom(membre, les_heros), mot_refuse])
+				continue
 			# ⭐ LA PHOTOGRAPHIE AVANT, puis l'effet, puis celle d'APRÈS : c'est là, et nulle part ailleurs, que
 			# le module apprend ce qui vient de se passer. Une seule paire par couple (effet, cible).
 			var avant := resultat._instantane(membre)
@@ -498,7 +509,7 @@ static func _appliquer_un_effet(
 				capacite, verdict)
 	if not membre.est_vivant():
 		var releve: bool = (
-			effet.type == GameConstants.Effect.HEAL and LancementsDeCamp.peut_viser_un_mort(capacite)
+			effet.type == GameConstants.Effect.HEAL and LancementsDeCamp.peut_viser_un_mort(capacite, membre)
 		)
 		if not releve:
 			return logs
@@ -642,7 +653,12 @@ static func _appliquer_un_effet(
 				var degats_arme := floori(float(int(arme.degats)) * float(pourcentage) / 100.0 * part)
 				# L'ÉLÉMENT SUIT LA SOURCE DES DÉGÂTS : des dégâts pris à l'arme portent l'élément de l'arme.
 				var element_arme: GameConstants.TypeDegats = arme.type as GameConstants.TypeDegats
-				var defenses_arme := regles.resoudre_defenses(degats_arme, element_arme, membre)
+				# ⭐⭐⭐⭐⭐ ET LA CATÉGORIE DE L'ARME AVEC LUI (7 janv. 2027) : un coup d'arme n'a pas de capacité, donc
+				# c'est l'ARME qui se prononce — elle traverse une protection d'un type de dégâts inférieur au sien
+				# (voir GameConstants.rarete_perce). `arme.rarete` vient d'`attaquer_avec_arme`, la même porte que son
+				# type, juste au-dessus.
+				var defenses_arme := regles.resoudre_defenses(
+					degats_arme, element_arme, membre, arme.rarete)
 				if defenses_arme.degats > 0:
 					membre.subir_degats(defenses_arme.degats)
 					logs.append("  %s subit %d dégâts (%s)" % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
@@ -678,7 +694,12 @@ static func _appliquer_un_effet(
 				else:
 					logs.append("  %s n'avait rien à perdre (%s)" % [_le_nom(membre, les_heros), formule])
 			else:
-				var defenses := ReglesCombat.mitiger(brut, effet.type_degats, membre)
+				# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE LA SOURCE DESCEND AVEC LES DÉGÂTS (7 janv. 2027) : celle de l'effet et,
+				# à défaut, celle de la capacité qui l'a lancé (voir EffetCapacite.categorie_de_la_source). C'est
+				# elle qui traverse une résistance ou une immunité de catégorie inférieure — et « AUCUN », le
+				# défaut, ne traverse rien.
+				var defenses := ReglesCombat.mitiger(
+					brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite))
 				# ⭐⭐⭐ LES DÉGÂTS D'UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE SONT DOUBLÉS (décision de
 				# l'auteur : « seulement un sort à jet d'attaque ») : c'est la règle de combat.gd, mot pour mot.
 				# ⚠️⚠️ ELLE SE GARDE ELLE-MÊME : sans CAPACITÉ, avec un lanceur absent, ou pour une capacité qui
@@ -785,7 +806,7 @@ static func _appliquer_un_effet(
 
 		GameConstants.Effect.IMMUNITE_TYPE_DEGATS, GameConstants.Effect.IMMUNITE_STATUTS, \
 		GameConstants.Effect.IMMUNITE_CAPACITE, GameConstants.Effect.IMMUNITE_SORT_NIVEAU, \
-		GameConstants.Effect.PROTECTION_MAGIQUE:
+		GameConstants.Effect.IMMUNITE_TYPES, GameConstants.Effect.PROTECTION_MAGIQUE:
 			# ⭐⭐⭐ UNE IMMUNITÉ SE POSE COMME UN RENFORT (21 déc. 2026) : c'est une protection qui DURE, et
 			# c'est la doctrine des durées qui lui donne la sienne (voir FicheEntite.horloges_d_une_duree) — un
 			# PERMANENT tient jusqu'à une délivrance, un ROUNDS se compte en tours puis en minutes d'horloge.

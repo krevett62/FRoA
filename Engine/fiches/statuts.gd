@@ -573,6 +573,20 @@ static func get_reserves_aux_morts() -> Array[Statut]:
 	return liste
 
 
+## ⭐⭐⭐⭐⭐ CEUX QU'UN POUVOIR NE PEUT PLUS ATTEINDRE (7 janv. 2027 — demande de l'auteur : « attention target dead
+## ok pour destroyed et dead mais pas ashes ») : la Mort et la Destruction n'attendent qu'un soin ou un réveil, les
+## Cendres n'attendent que le temple.
+##
+## ⚠️ Le catalogue le dit (`Statut.relevable_par_un_pouvoir`), donc en basculer un se fait dans son `.tres`, et nulle
+## part ailleurs — et c'est cette liste que lit `FicheEntite.est_relevable_par_un_pouvoir`, au ciblage.
+static func get_etats_hors_de_portee_des_pouvoirs() -> Array[Statut]:
+	var liste: Array[Statut] = []
+	for statut in get_tous():
+		if not statut.relevable_par_un_pouvoir:
+			liste.append(statut)
+	return liste
+
+
 ## Le pendant à un seul identifiant, pour juger un état au passage (un état inconnu du catalogue
 ## n'est jamais « réservé aux morts »).
 static func est_reserve_aux_morts(id: String) -> bool:

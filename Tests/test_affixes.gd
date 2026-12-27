@@ -76,32 +76,32 @@ func _ecrire_le_catalogue() -> void:
 
 	_ecrire({
 		"id": "tranchante", "nom": "Tranchante", "type": GameConstants.TypeAffixe.PREFIXE,
-		"rarete": GameConstants.RareteAffixe.COMMUN, "poids": 10, "cibles": arme,
+		"rarete": GameConstants.Rarete.COMMUN, "poids": 10, "cibles": arme,
 		"mods": [{ "champ": "bonus_degats", "valeur": "1d3" }],
 	})
 	_ecrire({
 		"id": "des_anciens", "nom": "des Anciens", "type": GameConstants.TypeAffixe.SUFFIXE,
-		"rarete": GameConstants.RareteAffixe.COMMUN, "poids": 10, "cibles": arme,
+		"rarete": GameConstants.Rarete.COMMUN, "poids": 10, "cibles": arme,
 		"mods": [{ "champ": "bonus_chance", "valeur": "1d2" }],
 	})
 	_ecrire({
 		"id": "du_vent", "nom": "du Vent", "type": GameConstants.TypeAffixe.SUFFIXE,
-		"rarete": GameConstants.RareteAffixe.RARE, "poids": 10, "niveau": NIVEAU_DU_VENT, "cibles": arme,
+		"rarete": GameConstants.Rarete.RARE, "poids": 10, "niveau": NIVEAU_DU_VENT, "cibles": arme,
 		"mods": [{ "champ": "speed_factor", "valeur": "2" }],
 	})
 	_ecrire({
 		"id": "lourde", "nom": "Lourde", "type": GameConstants.TypeAffixe.PREFIXE,
-		"rarete": GameConstants.RareteAffixe.COMMUN, "poids": 0, "cibles": arme,
+		"rarete": GameConstants.Rarete.COMMUN, "poids": 0, "cibles": arme,
 		"mods": [{ "champ": "bonus_degats", "valeur": "1d6" }],
 	})
 	_ecrire({
 		"id": "de_garde", "nom": "de Garde", "type": GameConstants.TypeAffixe.PREFIXE,
-		"rarete": GameConstants.RareteAffixe.RARE, "poids": 10, "cibles": armure,
+		"rarete": GameConstants.Rarete.RARE, "poids": 10, "cibles": armure,
 		"mods": [{ "champ": "bonus_classe_armure", "valeur": "1d2" }],
 	})
 	_ecrire({
 		"id": "rafraichissante", "nom": "Rafraîchissante", "type": GameConstants.TypeAffixe.PREFIXE,
-		"rarete": GameConstants.RareteAffixe.COMMUN, "poids": 10, "cibles": consommable,
+		"rarete": GameConstants.Rarete.COMMUN, "poids": 10, "cibles": consommable,
 		"mods": [{ "champ": "valeur_or", "valeur": "1d10" }],
 	})
 
@@ -111,7 +111,7 @@ func _ecrire(exemple: Dictionary) -> void:
 	affixe.id = exemple["id"]
 	affixe.nom = exemple["nom"]
 	affixe.type = exemple["type"]
-	affixe.rarete = exemple.get("rarete", GameConstants.RareteAffixe.COMMUN)
+	affixe.rarete = exemple.get("rarete", GameConstants.Rarete.COMMUN)
 	affixe.poids = int(exemple.get("poids", 10))
 	affixe.niveau_minimum = int(exemple.get("niveau", 0))
 	for cible in exemple.get("cibles", []):
@@ -169,23 +169,23 @@ func test_les_filtres_d_un_affixe() -> void:
 
 	# ⭐ LA RARETÉ EST UN PLAFOND — c'est elle qui relie les affixes aux tables de butin de l'auteur.
 	_verifier(
-		not _ids(Affixes.get_candidats(epee, 0, GameConstants.RareteAffixe.COMMUN)).has("du_vent"),
+		not _ids(Affixes.get_candidats(epee, 0, GameConstants.Rarete.COMMUN)).has("du_vent"),
 		"Un objet commun ne reçoit pas d'affixe rare"
 	)
 	# ⭐ ET LE NIVEAU FILTRE AUSSI : le même affixe, à la bonne rareté, demande encore son niveau.
 	_verifier(
-		not _ids(Affixes.get_candidats(epee, 0, GameConstants.RareteAffixe.RARE)).has("du_vent"),
+		not _ids(Affixes.get_candidats(epee, 0, GameConstants.Rarete.RARE)).has("du_vent"),
 		"…ni un affixe qui demande un niveau supérieur"
 	)
 	_verifier(
-		_ids(Affixes.get_candidats(epee, NIVEAU_DU_VENT, GameConstants.RareteAffixe.RARE)).has("du_vent"),
+		_ids(Affixes.get_candidats(epee, NIVEAU_DU_VENT, GameConstants.Rarete.RARE)).has("du_vent"),
 		"À son niveau, et à sa rareté, il tombe"
 	)
 
 	# ⭐ LE TYPE : l'affixe d'armure tombe sur une armure, quand la rareté le permet — et un commun ne suffit pas.
 	_verifier(_ids(Affixes.get_candidats(cotte)).has("de_garde"), "L'affixe d'armure tombe sur une armure")
 	_verifier(
-		Affixes.get_candidats(cotte, 0, GameConstants.RareteAffixe.COMMUN).is_empty(),
+		Affixes.get_candidats(cotte, 0, GameConstants.Rarete.COMMUN).is_empty(),
 		"…et aucun affixe commun ne lui convient"
 	)
 
@@ -225,11 +225,11 @@ func test_la_generation_et_le_nom() -> void:
 	# jamais deux fois le même affixe, et jamais deux du même bord. On l'éprouve cinquante fois.
 	var epee := _objet("Épée longue", GameConstants.TypeItem.ARME)
 	# ⭐ « COMBIEN » EST RESPECTÉ : à 1, un seul affixe est posé, même quand plusieurs lui conviennent.
-	var une_seule := Affixes.enrichir_avec_journal(epee, NIVEAU_DU_VENT, GameConstants.RareteAffixe.RARE, "1")
+	var une_seule := Affixes.enrichir_avec_journal(epee, NIVEAU_DU_VENT, GameConstants.Rarete.RARE, "1")
 	_egal(une_seule["affixes"].size(), 1, "Avec « combien » à 1, un seul affixe est posé")
 	var deja_deux := false
 	for _essai in range(50):
-		var essence := Affixes.enrichir_avec_journal(epee, NIVEAU_DU_VENT, GameConstants.RareteAffixe.RARE, "5")
+		var essence := Affixes.enrichir_avec_journal(epee, NIVEAU_DU_VENT, GameConstants.Rarete.RARE, "5")
 		var exemplaire: FicheItem = essence["item"]
 		var poses: Array = essence["affixes"]
 		# ⚠️ ON N'AFFIRME PAS ICI « au plus GameConstants.AFFIXES_MAX_PAR_OBJET » : avec la règle d'un affixe
@@ -271,7 +271,7 @@ func test_quand_il_n_y_a_rien_a_poser() -> void:
 	# ⭐ « COMBIEN » À 0 : l'objet est rendu tel quel, sans même chercher — c'est ainsi qu'une table de butin
 	# garde ses objets ordinaires au milieu des autres.
 	var potion := _objet("Potion de soin", GameConstants.TypeItem.CONSOMMABLE)
-	var ordinaire := Affixes.enrichir(potion, 0, GameConstants.RareteAffixe.LEGENDAIRE, "0")
+	var ordinaire := Affixes.enrichir(potion, 0, GameConstants.Rarete.LEGENDAIRE, "0")
 	_egal(ordinaire.nom, "Potion de soin", "Avec « combien » à 0, l'objet reste ordinaire")
 
 	# ⚠️ ET UN OBJET NUL NE FAIT RIEN TOMBER : le générateur rend null, et le dit au journal.

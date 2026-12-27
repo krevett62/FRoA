@@ -31,10 +31,13 @@ extends Resource
 
 
 @export_group("Quand il peut tomber")
-## ⭐⭐ SA RARETÉ (voir GameConstants.RareteAffixe) : un butin qui se tire par rareté ne pose que les affixes
-## jusqu'à son plafond (voir `Affixes.enrichir`), ce qui garde les mots les plus forts aux objets les plus
-## rares. C'est le pendant, côté affixe, des tables commune / rare / légendaire de l'auteur.
-@export var rarete: GameConstants.RareteAffixe = GameConstants.RareteAffixe.COMMUN
+## ⭐⭐ SA RARETÉ (voir GameConstants.Rarete, l'échelle UNIQUE du jeu) : un butin qui se tire par rareté ne pose que
+## les affixes jusqu'à son plafond (voir `Affixes.enrichir`), ce qui garde les mots les plus forts aux objets les
+## plus rares. C'est le pendant, côté affixe, des tables commune / rare / légendaire de l'auteur.
+## ⚠️ C'est la MÊME échelle que celle d'un effet, d'une arme ou d'une protection (7 janv. 2027 : les deux échelles
+## n'en font plus qu'une). « Aucun » n'y a pas de sens — un affixe se range toujours quelque part — et vaut donc
+## COMMUN.
+@export var rarete: GameConstants.Rarete = GameConstants.Rarete.COMMUN
 ## Le POIDS relatif, entre affixes d'une même rareté : un 30 sort trois fois plus souvent qu'un 10.
 ## ⚠️ « 0 » = JAMAIS, la règle des butins du projet — et c'est le FILTRE qui l'applique
 ## (`peut_tomber_sur`), jamais le tirage, qui remonterait un 0 à 1.

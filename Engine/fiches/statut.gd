@@ -114,6 +114,21 @@ func _validate_property(propriete: Dictionary) -> void:
 ## aux morts » (`FicheCapacite.TOUS_LES_STATUTS_DES_VIVANTS`) sans nommer ces états en dur : en
 ## ajouter un se ferait donc ICI, dans le catalogue, et nulle part ailleurs.
 @export var reserve_aux_morts: bool = false
+## ⭐⭐⭐⭐⭐ UN POUVOIR PEUT-IL ENCORE ATTEINDRE QUI PORTE CET ÉTAT ? (7 janv. 2027 — demande de l'auteur :
+## « attention target dead ok pour destroyed et dead mais pas ashes »).
+##
+## VRAI par défaut, et c'est la règle ordinaire : « Mort » et « Détruit » se relèvent — un soin, un réveil, le
+## « Regen » du classeur les ramènent.
+## ⚠️⚠️ FAUX POUR « CENDRES » SEUL : au-delà de la tombe, un corps incinéré ou désintégré n'est plus une CIBLE. Un
+## pouvoir qui DÉCLARE viser les morts (`FicheCapacite.cible_les_morts`, le P_DEAD du classeur) s'arrête donc devant
+## lui — et seul le MIRACLE du temple le ramène (voir ServicesDuTemple, où les deux sacrements se distinguent déjà :
+## la RÉSURRECTION rend un quart des PV, le miracle les rend tous, à 1 500 po par niveau).
+##
+## ⚠️ ELLE SE LIT AU CIBLAGE, PAS À L'APPLICATION : c'est `LancementsDeCamp.peut_viser_un_mort` qui la porte, et
+## TOUS les chemins de visée passent par lui (le camp, le plateau tactique, les deux écrans, la couche des règles).
+## Résultat : ni le clic, ni la surbrillance, ni l'IA n'essaient — et l'état réservé aux morts échappe de toute façon
+## à une levée universelle, ce qui ferme la seconde porte.
+@export var relevable_par_un_pouvoir: bool = true
 ## ⭐⭐⭐ L'AVANTAGE ET LE DÉSAVANTAGE DES JETS DE TOUCHE (demande de l'auteur, 17 déc. 2026, ses mots :
 ## « 2 variables donc int (positif: avantage, négatif: désavantage) :
 ##   • avantage_attaque: avantage/désavantage à l'attaque pour le personnage

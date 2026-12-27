@@ -8,7 +8,7 @@
 script = ExtResource("1_eff")
 type = 2
 cible_stat = 57
-type_degats = 10
+types_degats_proteges = Array[int]([10])
 formule = "50"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()

@@ -2117,16 +2117,22 @@ func tomber_si_mort(avant: int) -> void:
 		Quetes.signaler(int(GameConstants.TypeObjectif.TUER), modele_source)
 
 
-## ⭐ REVENIR : le MIROIR de tomber_si_mort. La fiche vient de repasser au-dessus de zéro : l'état
-## « Mort » s'efface, sinon elle porterait un état que ses PV contredisent — morte, et debout.
+## ⭐ REVENIR : le MIROIR de tomber_si_mort. La fiche vient de repasser au-dessus de zéro : les états que le
+## catalogue RÉSERVE AUX MORTS s'effacent, sinon elle en porterait qui contredisent ses PV — morte, et debout.
 ##
-## C'est la même règle que `est_vivant()`, vue de l'autre côté : **PV > 0 ⇒ pas d'état « Mort »**.
-## Un réveil (MoonDew, SolDew : voir LancementsDeCamp) et un soin ordinaire qui relève un corps
-## passent tous deux par ici.
+## C'est la même règle que `est_vivant()`, vue de l'autre côté : **PV > 0 ⇒ aucun état réservé aux morts**.
+## Un réveil (MoonDew, SolDew : voir LancementsDeCamp), un soin ordinaire qui relève un corps et le temple qui
+## rend des PV passent tous par ici.
+##
+## ⭐⭐⭐⭐⭐ ELLE LES PREND AU CATALOGUE, ET TOUS (7 janv. 2027) : « Mort », « Cendres » ET « Détruit » (voir
+## `Statuts.get_reserves_aux_morts`), au lieu du seul « dead » écrit en dur. Sans cela, l'état ajouté au
+## catalogue serait resté sur un personnage debout — exactement le défaut signalé le 17 déc. 2026 (« mon
+## guerrier2 a subi mort et paralysie cependant il avait encore ses pv »).
 func revenir_si_releve(avant: int) -> void:
 	if avant > 0 or pv_actuels <= 0:
 		return
-	retirer_statut("dead")
+	for statut in Statuts.get_reserves_aux_morts():
+		retirer_statut(statut.id)
 
 # --- LOGIQUE D'ÉQUIPEMENT ---
 ## Tente d'équiper un objet. Retourne un dictionnaire { "succes": bool, "message": String }
@@ -3780,7 +3786,20 @@ func get_sp_max_totale() -> int:
 ## elle aggrave, jusqu'à 100 % elle réduit, AU-DELÀ la cible SE NOURRIT de l'élément (les
 ## dégâts bruts deviennent des PV — voir ReglesCombat.mitiger). « Absorber » un élément n'est
 ## donc plus autre chose que le dépasser de 100 : absorber la moitié du feu, c'est 150 %.
-func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
+## ⭐⭐⭐⭐⭐ `categorie_de_la_source` EST LA CATÉGORIE DE CE QUI FRAPPE (7 janv. 2027 — « une catégorie de niveau aux
+## effets et armes, pour que si la source a une catégorie supérieure à celle d'une résistance ou d'une immunité à un
+## type de dégâts, elle l'ignore »). Une source STRICTEMENT supérieure à la protection L'IGNORE : sa résistance ne
+## compte alors pas d'un point, exactement comme si elle ne l'avait pas (voir `GameConstants.rarete_perce`, la règle).
+##
+## ⚠️ IL FAUT UNE CATÉGORIE DES DEUX CÔTÉS, et le défaut (AUCUN) ne perce rien : tout appelant qui ne se prononce
+## pas — le poison d'un tour, un piège, l'aperçu d'un coup — obtient EXACTEMENT le total d'avant.
+## ⚠️⚠️ CE QUI N'EST PAS UN EFFET NE SE PERCE PAS : le dictionnaire `resistances` de la fiche et les résistances
+## d'une RACE n'ont pas de catégorie, donc elles tiennent toujours. Celles qui en ont une sont celles d'un EFFET
+## (`_modificateurs`, plus bas) et celles d'un OBJET équipé (`bonus_resistances`, lu avec la catégorie de l'objet).
+func get_resistance_totale(
+	type_degat: GameConstants.TypeDegats,
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> int:
 	var total: int = resistances.get(type_degat, 0)
 
 	# ⭐⭐⭐ LES RÉSISTANCES DE LA RACE SE LISENT ICI, EN DIRECT (16 déc. 2026, décision de l'auteur : « à mettre sur
@@ -3798,8 +3817,12 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 		total += int(def_race.resistances.get(type_degat, 0))
 	
 	# Équipement
+	# ⭐⭐ ET LA CATÉGORIE DE L'OBJET EST CELLE DE SA PROTECTION (7 janv. 2027) : une source d'artefact traverse la
+	# résistance d'une armure commune, l'inverse non. ⚠️ Un objet muet (AUCUN, le défaut de tout le catalogue) ne se
+	# perce jamais — c'est la règle des deux côtés.
 	for item: FicheItem in equipement.values():
-		if item != null and item.bonus_resistances.has(type_degat):
+		if item != null and item.bonus_resistances.has(type_degat) \
+				and not GameConstants.rarete_perce(categorie_de_la_source, item.rarete):
 			total += item.bonus_resistances[type_degat]
 			
 	# États actifs (ex: Sort "Protection contre les éléments" -> ALL_RESISTANCES) et dons : une
@@ -3808,23 +3831,33 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 		var eff: EffetCapacite = modif.effet
 		if eff == null:
 			continue
-			
+
+		# ⭐⭐⭐⭐⭐ LA PROTECTION PERCÉE NE COMPTE PAS D'UN POINT (7 janv. 2027) : c'est ICI, et une seule fois pour
+		# les quatre branches qui suivent — une résistance globale, une absorption, la catégorie ER et la résistance
+		# aux types nommés. La catégorie de la protection est celle de SON EFFET (`eff.rarete`), celle de la source
+		# vient de l'appelant, et `rarete_perce` demande une catégorie des deux côtés.
+		if GameConstants.rarete_perce(categorie_de_la_source, eff.rarete):
+			continue
+
 		var modificateur: int = modif.valeur
 		if eff.cible_stat == GameConstants.EffectTarget.ALL_RESISTANCES:
 			total += modificateur
 		elif eff.cible_stat == GameConstants.EffectTarget.ABSORPTION:
-			# ⭐⭐⭐ L'ABSORPTION PORTE SON TYPE, ET IL EST OBLIGATOIRE (auteur, 17 déc. 2026 : « absorption doit
-			# spécifier un type_degats obligatoirement »). Elle ne touche donc QUE ce type-là — c'est ce qui
+			# ⭐⭐⭐ L'ABSORPTION PORTE SES TYPES, ET ILS SONT OBLIGATOIRES (auteur, 17 déc. 2026 : « absorption doit
+			# spécifier un type_degats obligatoirement »). Elle ne touche donc QUE ceux qu'elle NOMME — c'est ce qui
 			# rend « Peau de flammes » au feu.
 			# ⚠️⚠️ AVANT, elle s'appliquait à TOUS les types sans regarder le sien (mesuré sur une fiche : feu,
 			# froid, acide, tranchant, magique ET poison montaient tous à 150) — une peau de flammes absorbait
 			# donc tout, poison compris.
-			# ⚠️ `EffetCapacite.type_degats` se laisse au défaut MAGIQUE quand on n'y touche pas : une absorption
-			# non renseignée n'absorbe QUE la magie. À écrire explicitement dans l'inspecteur.
+			# ⭐⭐⭐⭐⭐ ELLE LIT `types_degats_proteges`, LA LISTE (7 janv. 2027) — et non plus `type_degats` : une
+			# absorption peut couvrir PLUSIEURS types depuis que l'auteur a étendu aux résistances la liste qu'il
+			# avait demandée pour les immunités (« ok ça paraît bien aussi »). ⚠️ Une liste VIDE n'absorbe RIEN, là
+			# où le type unique laissé à son défaut MAGIQUE absorbait la magie — mesuré avant de changer : aucune
+			# donnée du projet ne s'y fiait.
 			# « Absorption » s'écrit encore dans les données, mais elle ne dit plus qu'une chose : une résistance
 			# AU-DELÀ de 100 % (+50 = +150, soit la moitié des dégâts bruts rendue en PV, exactement ce que
 			# l'ancienne mécanique rendait).
-			if eff.type_degats == type_degat:
+			if eff.types_degats_proteges.has(type_degat):
 				total += signi(modificateur) * (100 + absi(modificateur))
 		elif eff.cible_stat == GameConstants.EffectTarget.ER and type_degat in [
 			# ⭐⭐⭐ ER EST UNE CATÉGORIE, PAS UN TYPE (auteur, 17 déc. 2026 : « ER et DR c'est un poil différent,
@@ -3837,13 +3870,15 @@ func get_resistance_totale(type_degat: GameConstants.TypeDegats) -> int:
 			GameConstants.TypeDegats.POISON]:
 			total += modificateur
 		elif eff.cible_stat == GameConstants.EffectTarget.RESISTANCE:
-			# ⭐⭐⭐ LA RÉSISTANCE AU TYPE DE L'EFFET (17 déc. 2026) — EXACTEMENT la règle de l'ABSORPTION :
-			# elle ne touche que SON type de dégâts. C'est le pendant, sous 100 %, de ce que l'absorption dit
+			# ⭐⭐⭐ LA RÉSISTANCE AUX TYPES DE L'EFFET (17 déc. 2026) — EXACTEMENT la règle de l'ABSORPTION :
+			# elle ne touche que les types qu'elle NOMME. C'est le pendant, sous 100 %, de ce que l'absorption dit
 			# au-dessus : la même échelle, deux mots (l'auteur l'a accepté : « ce sera redondant si on met une
 			# résistance > 100, mais pas grave les deux termes existeront dans l'enum »).
-			# ⚠️ `type_degats` se laisse au défaut MAGIQUE : une résistance non renseignée ne protège QUE de
-			# la magie. À écrire explicitement dans l'inspecteur, comme pour l'absorption.
-			if eff.type_degats == type_degat:
+			# ⭐⭐⭐⭐⭐ ELLE LIT ELLE AUSSI `types_degats_proteges`, LA LISTE (7 janv. 2027) : les dix
+			# « Potion of … Resistance » du catalogue nomment ainsi leur élément, une par potion, et un sort qui
+			# protégerait du feu ET du froid peut désormais le dire dans un seul effet.
+			# ⚠️ Une liste VIDE ne protège de RIEN : à écrire explicitement dans l'inspecteur, comme l'absorption.
+			if eff.types_degats_proteges.has(type_degat):
 				total += modificateur
 		# ⚠️ Le cas DR n'est PLUS ici : une réduction de dégâts retire des POINTS, pas des
 		# pourcents. Il vit dans get_reduction_totale(), avec les types physiques. L'échelle des
@@ -6496,6 +6531,37 @@ func get_type_de_l_attaque_de_base(main_secondaire: bool = false) -> GameConstan
 	return arme.effet_type if arme != null else type_effet
 
 
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE L'ATTAQUE DE BASE, SANS RIEN LANCER (7 janv. 2027) : celle de l'ARME TENUE, ou « AUCUN »
+## quand la créature frappe à mains nues. C'est la demande de l'auteur, ses mots : « une arme ne produit pas
+## forcément un effet, elle peut juste être une arme, on a besoin de sa catégorie dans tous les cas ».
+##
+## ⚠️⚠️ ELLE EXISTE POUR LA MÊME RAISON QUE `get_type_de_l_attaque_de_base`, JUSTE AU-DESSUS : `attaquer_avec_arme`
+## LANCE LES DÉS, et demander la catégorie d'un coup ne doit pas jeter ses dégâts. La résolution, l'aperçu et l'IA
+## passent donc par ici.
+## ⚠️ `main_secondaire` DÉSIGNE LA MAIN QUI FRAPPE : l'attaque de la main gauche prend la catégorie DE SA DAGUE,
+## jamais celle de la main droite.
+## ⚠️ Le coup d'ARME ne se confond pas avec la CAPACITÉ qu'on lance : voir `categorie_de_l_attaque`, qui choisit
+## entre les deux.
+func get_categorie_de_l_attaque_de_base(main_secondaire: bool = false) -> GameConstants.Rarete:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	return arme.rarete if arme != null else GameConstants.Rarete.AUCUN
+
+
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CE QUI FRAPPE, VUE DEPUIS CETTE FICHE — c'est LA question du combat, et la seule : la
+## catégorie de la CAPACITÉ quand elle en lance une (`FicheCapacite.rarete`, le sort), celle de SON ARME sinon (un
+## coup d'arme n'a pas de capacité). Elle descend ensuite jusqu'aux protections de la cible, qui seules savent si
+## elle les traverse — voir `GameConstants.rarete_perce`, `FicheEntite.get_resistance_totale` et
+## `est_immunise_au_type_de_degats`.
+##
+## ⚠️⚠️ « AUCUN » (le défaut) VEUT DIRE « CETTE SOURCE NE SE PRONONCE PAS » : elle ne perce alors RIEN, quelle que
+## soit la protection en face — c'est la règle des deux côtés, et c'est elle qui garantit que rien du jeu d'aujourd'hui
+## ne change tant que l'auteur ne remplit pas les catégories.
+func categorie_de_l_attaque(capacite: FicheCapacite = null) -> GameConstants.Rarete:
+	if capacite != null:
+		return capacite.rarete
+	return get_categorie_de_l_attaque_de_base()
+
+
 ## Effectue une attaque avec l'arme équipée (ou les dégâts naturels/innés de l'entité).
 ## `main_secondaire` frappe de l'arme de la GAUCHE : ses dés, sa portée et son type viennent d'elle,
 ## et son modificateur de dégâts est celui de la main secondaire (voir get_modificateur_degats_arme).
@@ -6519,6 +6585,10 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 			# dégâts tels quels quand on n'est pas caché, il n'y a donc rien à vérifier ici.
 			"degats": max(1, Discretion.multiplier_les_degats(self, damage)),
 			"type": get_type_de_l_attaque_de_base(main_secondaire),
+			# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE L'ARME PART AVEC LE COUP (7 janv. 2027) : c'est elle qui traverse une
+			# protection d'un type de dégâts inférieur (voir GameConstants.rarete_perce), et elle se lit ici sans
+			# rien lancer — la MÊME porte que le type, juste au-dessus.
+			"rarete": get_categorie_de_l_attaque_de_base(main_secondaire),
 			"portee": arme.portee
 		}
 	else:
@@ -6528,6 +6598,8 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 		return {
 			"degats": max(1, degats_base),
 			"type": get_type_de_l_attaque_de_base(main_secondaire),
+			# Une attaque NATURELLE n'a pas d'arme : aucune catégorie ne se prononce (voir la porte ci-dessus).
+			"rarete": get_categorie_de_l_attaque_de_base(main_secondaire),
 			"portee": portee
 		}
 
@@ -6900,14 +6972,56 @@ static func _est_une_immunite(type_d_effet: int) -> bool:
 		or type_d_effet == GameConstants.Effect.IMMUNITE_STATUTS \
 		or type_d_effet == GameConstants.Effect.IMMUNITE_CAPACITE \
 		or type_d_effet == GameConstants.Effect.IMMUNITE_SORT_NIVEAU \
+		or type_d_effet == GameConstants.Effect.IMMUNITE_TYPES \
 		or type_d_effet == GameConstants.Effect.PROTECTION_MAGIQUE
+
+
+## LE MOT QUI PROTÈGE CETTE FICHE, ou "" — vrai si une immunité qu'elle porte refuse l'un des TYPES D'ATTAQUE
+## qu'on lui présente.
+##
+## ⭐⭐⭐⭐⭐ C'EST LE JUGE DE `Effect.IMMUNITE_TYPES` (7 janv. 2027) : `ApplicationEffets` lui passe les mots d'un
+## effet qui arrive (`ReglesCombat.types_de_l_effet`) et écarte CET effet-là s'il en trouve un — « insensible aux
+## sorts », « insensible aux effets psychiques ». C'est la seule immunité qui refuse l'effet ENTIER.
+##
+## ⚠️ IL REND LE MOT, et pas seulement oui ou non : c'est ce mot que le journal annonce, sans quoi un sort qui ne
+## fait rien ressemblerait à un défaut du moteur.
+## ⚠️ La comparaison est celle du moteur partout ailleurs — en minuscules, sans espaces autour (voir
+## `ReglesCombat._ajouter_un_type`). Un mot vide est ignoré : un effet sans type ne réveille aucune immunité.
+func mot_immunise_parmi(des_types: Array[String]) -> String:
+	for effet in _les_effets_qui_me_protegent():
+		if effet.type != GameConstants.Effect.IMMUNITE_TYPES:
+			continue
+		for mot in des_types:
+			var cherche := str(mot).strip_edges().to_lower()
+			if cherche.is_empty():
+				continue
+			for immunise in effet.types_immunises:
+				if str(immunise).strip_edges().to_lower() == cherche:
+					return cherche
+	return ""
 
 
 ## Vrai si une immunité portée par cette fiche protège de ce TYPE DE DÉGÂTS. C'est ce que lit
 ## `ReglesCombat.mitiger` en premier : rien ne passe, et l'absorption ne rend rien.
-func est_immunise_au_type_de_degats(type_degat: GameConstants.TypeDegats) -> bool:
+##
+## ⭐⭐⭐ ELLE LIT LA LISTE `types_degats_proteges` DE L'EFFET (7 janv. 2027) : une même immunité peut donc nommer
+## PLUSIEURS types — un ÉLÉMENT (feu, poison…) et un TYPE D'ATTAQUE (tranchant, perforant…). ⚠️ C'est LA MÊME liste
+## que lisent une RÉSISTANCE et une ABSORPTION (le type de l'effet dit ce qu'elle vaut), et `EffetCapacite.type_degats`
+## n'est PLUS lu par aucune protection : il reste l'élément des dégâts INFLIGÉS par un effet, ou d'une riposte.
+## ⭐⭐⭐⭐⭐ `categorie_de_la_source` EST LA CATÉGORIE DE CE QUI FRAPPE (7 janv. 2027, même demande que la résistance,
+## et même règle) : une immunité s'ouvre devant une source STRICTEMENT supérieure à la sienne — une protection
+## DIVINE arrête tout ce qui existe, une protection COMMUNE ne retient pas un sort d'artefact.
+## ⚠️⚠️ ET LES DEUX CÔTÉS SONT EXIGÉS : une immunité qui ne se prononce pas (AUCUN, le défaut de tout ce qui existe
+## aujourd'hui) n'est JAMAIS percée, et une source muette ne perce rien. C'est ce qui garantit que rien ne change
+## tant que l'auteur ne remplit pas les catégories.
+func est_immunise_au_type_de_degats(
+	type_degat: GameConstants.TypeDegats,
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> bool:
 	for effet in _les_effets_qui_me_protegent():
-		if effet.type == GameConstants.Effect.IMMUNITE_TYPE_DEGATS and effet.type_degats == type_degat:
+		if effet.type == GameConstants.Effect.IMMUNITE_TYPE_DEGATS \
+				and effet.types_degats_proteges.has(type_degat) \
+				and not GameConstants.rarete_perce(categorie_de_la_source, effet.rarete):
 			return true
 	return false
 
@@ -7314,6 +7428,52 @@ func retirer_statut(id: String) -> int:
 func a_le_statut(id: String) -> bool:
 	for etat in etats_actifs:
 		if _etat_est_du_statut(etat, id):
+			return true
+	return false
+
+
+## ⭐⭐⭐⭐⭐ LES ÉTATS QUI METTENT CETTE FICHE HORS DE PORTÉE D'UN POUVOIR : ceux que le CATALOGUE déclare tels
+## (`Statut.relevable_par_un_pouvoir`, faux pour « Cendres » seul) et qu'elle porte vraiment.
+##
+## ⚠️ AUCUN NOM D'ÉTAT N'EST ÉCRIT ICI : en ajouter un, ou en basculer un, se fait dans son `.tres` et nulle part
+## ailleurs. Les identifiants rendus sont ceux du CATALOGUE — c'est `est_atteignable_par` qui les confronte à ce que
+## la capacité, elle, prétend lever.
+func etats_hors_de_portee_des_pouvoirs() -> PackedStringArray:
+	var trouves := PackedStringArray()
+	for statut in Statuts.get_etats_hors_de_portee_des_pouvoirs():
+		if a_le_statut(statut.id):
+			trouves.append(statut.id)
+	return trouves
+
+
+## ⭐⭐⭐⭐⭐ UN POUVOIR PEUT-IL ENCORE ATTEINDRE CETTE FICHE ? (7 janv. 2027 — l'auteur : « attention target dead ok
+## pour destroyed et dead mais pas ashes »).
+##
+## Trois réponses, dans cet ordre :
+##   • elle ne porte rien hors de portée — le cas ordinaire, VIVANT COMME MORT (un blessé, « Mort », « Détruit ») : oui ;
+##   • elle porte « Cendres » et `cap` est vide (la question du catalogue, sans pouvoir en face) : non ;
+##   • elle porte « Cendres » et la capacité qui se présente LÈVE cet état — « * » comme la SolDew, qui relève tout,
+##     cendres comprises, ou l'état écrit en toutes lettres : oui.
+##
+## C'est la SECONDE moitié de la question de ciblage d'un corps, l'autre étant « la capacité déclare-t-elle viser les
+## morts ? » (`FicheCapacite.cible_les_morts`, le P_DEAD du classeur). Les deux disent oui, ou la cible est refusée.
+##
+## ⚠️⚠️ ELLE NE NOMME AUCUN ÉTAT, et c'est la DONNÉE qui décide de tout : `Statut.relevable_par_un_pouvoir` dit
+## lesquels sont hors de portée, et c'est `FicheCapacite.get_statuts_a_lever` — la règle unique de la levée, avec ses
+## deux sentinelles — qui dit si la capacité les arrache. « * » lève tout, « all-status_alive » respecte les morts :
+## cette fonction n'a rien à en savoir.
+## ⚠️ Un état PORTÉ sous une forme VOISINE (une variante de famille) ne s'y reconnaît pas : les identifiants levés
+## sont les chaînes telles qu'elles sont portées, ceux du catalogue sont celles des `.tres`. Le refus est alors plus
+## strict qu'il ne devrait l'être — « Cendres » n'a pas de variante, la question ne se pose donc pas aujourd'hui.
+func est_atteignable_par(cap: FicheCapacite = null) -> bool:
+	var hors_de_portee := etats_hors_de_portee_des_pouvoirs()
+	if hors_de_portee.is_empty():
+		return true
+	if cap == null:
+		return false
+	var levees := cap.get_statuts_a_lever(get_statuts_actifs())
+	for identifiant in hors_de_portee:
+		if levees.has(identifiant):
 			return true
 	return false
 
@@ -7845,7 +8005,10 @@ func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
 		# Le poison, la brûlure ou le saignement traversent les MÊMES défenses qu'un coup d'épée :
 		# on ne brûle pas un élémentaire de feu. Seule l'absorption rend des PV — c'est la même
 		# règle qu'en combat (voir ReglesCombat.mitiger).
-		var defenses := ReglesCombat.mitiger(valeur_du_tour, eff.type_degats, self)
+		# ⭐⭐⭐ L'ÉTAT QUI RONGE PORTE SA PROPRE CATÉGORIE (7 janv. 2027) : elle descend avec ses dégâts, comme
+		# celle d'un sort lancé — voir EffetCapacite.categorie_de_la_source et GameConstants.rarete_perce.
+		var defenses := ReglesCombat.mitiger(
+			valeur_du_tour, eff.type_degats, self, eff.categorie_de_la_source())
 		if defenses.degats > 0:
 			subir_degats(defenses.degats)
 			logs.append("%s subit %d dégâts (%s)." % [nom, defenses.degats, etat.nom])

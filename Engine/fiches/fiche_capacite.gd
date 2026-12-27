@@ -84,6 +84,16 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 @export var cost: GameConstants.AbilityCost = GameConstants.AbilityCost.SLOT
 ## Le niveau minimum pour se la voir proposer (1 = accessible tout de suite).
 @export var niveau_requis: int = 1
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CETTE CAPACITÉ (7 janv. 2027 — voir `GameConstants.Rarete`) : le SORT lui-même — un sort
+## de haut niveau n'est pas un tour de magie, et le trait d'une créature n'est pas un artefact.
+##
+## ⚠️⚠️ C'EST ELLE QUE LISENT SES EFFETS QUAND ILS N'EN ANNONCENT PAS (voir
+## `EffetCapacite.categorie_de_la_source`) : une capacité légendaire frappe donc en légendaire sans qu'on coche quoi
+## que ce soit sur chacun de ses effets.
+## ⚠️ Elle ne perce une protection qu'à la condition d'être STRICTEMENT supérieure à la sienne, et jamais quand l'un
+## des deux vaut AUCUN — le défaut (voir `GameConstants.rarete_perce`).
+## ⚠️ Un coup d'ARME n'a pas de capacité : sa catégorie est celle de l'arme (`FicheItem.rarete`).
+@export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
 ## La classe de cette capacité, en UNE seule (`ALL` = toutes) : la forme simple, à côté de la liste `classes` — les deux se lisent ensemble (voir `get_classes`).
 @export var classe: GameConstants.Classes = GameConstants.Classes.ALL
 ## ⭐⭐ LES CLASSES DONT CE SORT FAIT PARTIE, EN PLUS (demande de l'auteur, 9 déc. 2026 : « il faudrait

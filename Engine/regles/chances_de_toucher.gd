@@ -112,7 +112,11 @@ static func _pour_le_d100(regles: ReglesD100, attaquant: FicheEntite, defenseur:
 	var params: ParametresD100 = regles.parametres_de(capacite)
 	if params.touche_toujours:
 		return 100
-	var facteur := regles.facteur_touche(defenseur, regles.element_touche(attaquant, capacite), capacite)
+	# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE LA SOURCE ENTRE DANS LE POURCENTAGE (7 janv. 2027) : c'est la MÊME lecture que la
+	# résolution (`ReglesD100.resoudre_capacite`), donc l'info-bulle ne peut pas annoncer autre chose que ce que le
+	# dé jugera — une source qui perce une protection touche dans les mêmes conditions (voir GameConstants.rarete_perce).
+	var facteur := regles.facteur_touche(
+		defenseur, regles.element_touche(attaquant, capacite), capacite, attaquant.categorie_de_l_attaque(capacite))
 	if facteur <= 0.0:
 		return 0
 	# ⚠️ CHAQUE LECTURE UNE SEULE FOIS, DANS L'ORDRE DE LA RÉSOLUTION (voir ReglesD100.resoudre_capacite) : ce qui

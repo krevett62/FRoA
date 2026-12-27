@@ -3712,7 +3712,7 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 	# RESSUSCITE (cible_les_morts = true, le P_DEAD du classeur), ne pouvait pas viser celui qu'il devait relever.
 	# ⭐ La règle est celle du PLATEAU et du CAMP, écrite une seule fois : LancementsDeCamp.peut_viser_un_mort lit le
 	# drapeau de la fiche ET, pour un pouvoir du d100, celui de ses paramètres.
-	if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage):
+	if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, cible):
 		return
 	enregistrer_ordre_joueur({
 		"type": "CAPACITE",
@@ -3737,10 +3737,13 @@ func _surligner_allies_ciblables() -> void:
 	# ⭐⭐⭐ UN CADAVRE AUSSI, QUAND LE POUVOIR LE VISE (16 déc. 2026) : « Rever » relève un mort, et un mort qu'on
 	# ne peut pas cliquer ne se relève jamais. ⚠️ Même règle que le clic, lue au même endroit — sinon on montre
 	# cliquable ce qu'on refuse, ou l'inverse (voir _on_hero_portrait_pressed).
-	var on_peut_viser_les_morts := LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage)
+	# ⭐⭐⭐⭐⭐ ET LA QUESTION SE REPOSE POUR CHAQUE CORPS (7 janv. 2027) : viser les morts ne suffit pas — les
+	# Cendres restent éteintes, même sous un pouvoir qui les déclare. La fonction est la MÊME que le clic, avec la
+	# même fiche en main : montrer cliquable ce qu'on refuse est le défaut que cette paire existe pour empêcher.
 	for i in range(portraits_joueurs.size()):
 		if i < equipe_joueurs.size() and equipe_joueurs[i] != null:
-			if equipe_joueurs[i].est_vivant() or on_peut_viser_les_morts:
+			var fiche: FicheEntite = equipe_joueurs[i]
+			if fiche.est_vivant() or LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, fiche):
 				portraits_joueurs[i].modulate = Color(1.0, 1.3, 1.0)
 
 

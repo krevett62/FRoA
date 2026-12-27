@@ -201,6 +201,7 @@ const PROTECTIONS: Array[int] = [
 	GameConstants.Effect.IMMUNITE_STATUTS,
 	GameConstants.Effect.IMMUNITE_CAPACITE,
 	GameConstants.Effect.IMMUNITE_SORT_NIVEAU,
+	GameConstants.Effect.IMMUNITE_TYPES,
 ]
 
 
@@ -799,7 +800,19 @@ func resister_par_sr(_attaquant: FicheEntite, _defenseur: FicheEntite, _penetrat
 ## et Piege.declencher(). Un appel `maRegle.resoudre_defenses(...)` continue de marcher.
 ##
 ## Renvoie AUSSI les PV que l'élément nourrit : la cible peut en sortir grandie.
-static func mitiger(degats: int, type_degat: GameConstants.TypeDegats, cible: FicheEntite) -> ResultatDefenses:
+## ⭐⭐⭐⭐⭐ `categorie_de_la_source` EST LA CATÉGORIE DE CE QUI FRAPPE (7 janv. 2027 — voir `GameConstants.Rarete`) :
+## elle descend TELLE QUELLE aux deux juges de la cible — `FicheEntite.est_immunise_au_type_de_degats` et
+## `FicheEntite.get_resistance_totale` — qui, seuls, savent quelle protection elle traverse (voir
+## `GameConstants.rarete_perce`, la règle, écrite une fois).
+## ⚠️⚠️ LE DÉFAUT (AUCUN) LAISSE TOUT INCHANGÉ, et c'est ce que tous les appelants qui ne se prononcent pas — un
+## piège, un événement de voyage, un effet par tour sans catégorie — continuent de passer : rien de ce qui existe
+## aujourd'hui ne change de comportement.
+static func mitiger(
+	degats: int,
+	type_degat: GameConstants.TypeDegats,
+	cible: FicheEntite,
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> ResultatDefenses:
 	var resultat := ResultatDefenses.new()
 	var brut := maxi(0, degats)
 	if cible == null:
@@ -810,11 +823,11 @@ static func mitiger(degats: int, type_degat: GameConstants.TypeDegats, cible: Fi
 	# résistance, ni absorption. C'est ce qui la distingue d'une résistance de 100 %, qui laisse l'absorption
 	# parler (une peau de flammes à +50 transforme bien 150 % en PV rendus) : une créature insensible au feu ne
 	# se nourrit pas du feu.
-	if cible.est_immunise_au_type_de_degats(type_degat):
+	if cible.est_immunise_au_type_de_degats(type_degat, categorie_de_la_source):
 		resultat.immunise = true
 		return resultat
 
-	var resistance := cible.get_resistance_totale(type_degat)
+	var resistance := cible.get_resistance_totale(type_degat, categorie_de_la_source)
 	if resistance > 100:
 		resultat.soins = floori(brut * (resistance - 100) / 100.0)
 		resultat.degats = 0
@@ -828,12 +841,23 @@ static func mitiger(degats: int, type_degat: GameConstants.TypeDegats, cible: Fi
 ## La même chose, appelable sur une instance : c'est le point d'entrée des écrans, et le
 ## seul que peut redéfinir un système de règles (une méthode statique, elle, ne se
 ## surcharge pas).
-func resoudre_defenses(degats: int, type_degat: GameConstants.TypeDegats, cible: FicheEntite) -> ResultatDefenses:
-	return mitiger(degats, type_degat, cible)
+## `categorie_de_la_source` : la catégorie de ce qui frappe, et le défaut ne se prononce pas (voir `mitiger`).
+func resoudre_defenses(
+	degats: int,
+	type_degat: GameConstants.TypeDegats,
+	cible: FicheEntite,
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> ResultatDefenses:
+	return mitiger(degats, type_degat, cible, categorie_de_la_source)
 
 
 ## Raccourci pour les appelants qui ne se soucient que des dégâts. ATTENTION : les PV rendus
 ## à une cible qui se nourrit de l'élément sont perdus — un écran de combat doit passer par
 ## resoudre_defenses() pour les appliquer.
-func appliquer_defenses(degats: int, type_degat: GameConstants.TypeDegats, cible: FicheEntite) -> int:
-	return mitiger(degats, type_degat, cible).degats
+func appliquer_defenses(
+	degats: int,
+	type_degat: GameConstants.TypeDegats,
+	cible: FicheEntite,
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> int:
+	return mitiger(degats, type_degat, cible, categorie_de_la_source).degats

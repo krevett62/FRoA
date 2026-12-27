@@ -2315,16 +2315,47 @@ static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -
 ###########################
 ## Tables & Enums
 ###########################
-# A revoir (peu_commun = magique, mythique, relique et divin à ajouter)
+## ⭐⭐⭐⭐⭐ LA RARETÉ — « LA CATÉGORIE DE NIVEAU » D'UNE CHOSE DU JEU (7 janv. 2027, demande de l'auteur : « une
+## catégorie de niveau aux effets et armes, pour que si la source a une catégorie supérieure à celle d'une
+## résistance ou d'une immunité à un type de dégâts, elle l'ignore »).
+##
+## ⚠️⚠️ L'ORDRE EST LA RÈGLE : il va du plus commun au plus rare, et c'est lui qui dit qui perce qui (voir
+## `rarete_perce`). « AUCUN » est en TÊTE ET NE SE COMPARE JAMAIS : c'est le DÉFAUT, il veut dire « cette donnée ne
+## se prononce pas » — et une source comme une protection qui se taisent ne percent rien (décision de l'auteur :
+## « il faut une catégorie des DEUX côtés »).
+## ⚠️ UNE VALEUR S'AJOUTE À LA FIN (l'énuméré se sauvegarde en indices) : « AUCUN » est la seule exception, et c'est
+## la tête de l'échelle depuis toujours.
+##
+## ⭐ UNE SEULE ÉCHELLE POUR TOUT LE JEU (même demande) : elle remplace celle des affixes, qui n'en était qu'une
+## moitié — cinq niveaux, sans « magique », « mythique », « artefact » ni « divin » (voir FicheAffixe.rarete et
+## Affixes.enrichir, qui reçoivent donc celle-ci). ⚠️ AUCUN `.tres` du projet ne stockait de rareté d'affixe : le
+## remplacement ne touche aucune donnée. Les huit noms de RARITY_COLORS en étaient déjà les huit niveaux.
+enum Rarete {
+	AUCUN, # 0 — « je ne me prononce pas », ni une source ni une protection
+	COMMUN, # 1
+	MAGIQUE, # 2 — l'ancien « peu commun » des affixes
+	RARE, # 3
+	EPIQUE, # 4
+	MYTHIQUE, # 5
+	LEGENDAIRE, # 6
+	ARTEFACT, # 7
+	DIVIN, # 8
+}
+
+
+## La couleur d'une rareté, pour les écrans qui l'affichent — INDEXÉE PAR L'ÉNUMÉRÉ, comme lui.
+## ⚠️ Elle n'est lue par personne aujourd'hui : c'est la table que l'auteur tenait à la main, mise à la bonne clé
+## le jour où l'échelle est devenue unique (voir `get_couleur_rarete`).
 const RARITY_COLORS: Dictionary = {
-	"Commun": Color.WHITE,
-	"Magique": Color.WEB_GREEN,
-	"Rare": Color.DODGER_BLUE,
-	"Épique": Color.MEDIUM_PURPLE,
-	"Mythique": Color.CRIMSON,
-	"Légendaire": Color.GOLD,
-	"Artefact": Color.GOLDENROD,
-	"Divin": Color.DEEP_PINK
+	Rarete.AUCUN: Color.WHITE,
+	Rarete.COMMUN: Color.WHITE,
+	Rarete.MAGIQUE: Color.WEB_GREEN,
+	Rarete.RARE: Color.DODGER_BLUE,
+	Rarete.EPIQUE: Color.MEDIUM_PURPLE,
+	Rarete.MYTHIQUE: Color.CRIMSON,
+	Rarete.LEGENDAIRE: Color.GOLD,
+	Rarete.ARTEFACT: Color.GOLDENROD,
+	Rarete.DIVIN: Color.DEEP_PINK
 }
 
 enum TypeDegats {
@@ -2849,8 +2880,14 @@ enum Effect {
 	##
 	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme les autres : cet index se sauvegarde dans les .tres.
 	RIPOSTE,
-	## ⭐⭐⭐ INSONSIBLE À UN TYPE DE DÉGÂTS (demande de l'auteur, 21 déc. 2026) : l'effet lit son
-	## `type_degats`, et son porteur n'en subit AUCUN dégât — ni réduction, ni résistance, ni absorption.
+	## ⭐⭐⭐ INSONSIBLE À UN TYPE DE DÉGÂTS (demande de l'auteur, 21 déc. 2026) : l'effet lit sa LISTE
+	## `types_degats_proteges` (7 janv. 2027 — l'auteur : « pour ce qui est des immunités à un type de dégâts ou
+	## d'attaque on pourrait passer par un array aussi comme les statuts/capacités ? »), et son porteur n'en subit
+	## AUCUN dégât — ni réduction, ni résistance, ni absorption. La liste nomme ce qu'on veut : un ÉLÉMENT (feu,
+	## poison…) comme un TYPE D'ATTAQUE (tranchant, perforant, contondant). ⚠️ La MÊME liste sert à une RÉSISTANCE et
+	## à une ABSORPTION (c'est le type de l'effet qui dit ce qu'elle vaut), et `EffetCapacite.type_degats`, lui, reste
+	## l'élément des dégâts INFLIGÉS par un effet ou d'une riposte — il n'est plus lu par aucune protection
+	## (voir FicheEntite.est_immunise_au_type_de_degats, l'unique juge, et ReglesCombat.mitiger, qui l'appelle).
 	## ⚠️ L'IMMUNITÉ EST ABSOLUE : elle bat une ABSORPTION de plus de 100 %, qui ne rend alors pas un seul PV,
 	## exactement comme `est_immunise_contre` l'emporte sur une résistance aux états.
 	## ⚠️ ELLE NE REND PAS INTOUCHABLE : on peut toucher le porteur, on ne lui fait rien. C'est la règle du
@@ -2979,6 +3016,22 @@ enum Effect {
 	## CETTE VOIE : les 83 effets DISPEL du catalogue ne changent pas d'un iota, alors qu'apprendre à un Dispel à
 	## « ne prendre que ce qu'il nomme » aurait silencieusement rétréci ceux qui nomment déjà un état.
 	CURE_STATUT,
+	## ⭐⭐⭐⭐⭐ INSONSIBLE À UN TYPE D'ATTAQUE (demande de l'auteur, 7 janv. 2027) : « je ne pensais pas aux types
+	## d'attaque mais c'est une bonne idée tu peux l'ajouter ».
+	##
+	## C'est la seconde moitié de sa phrase d'origine — « des immunités à un type de dégâts OU D'ATTAQUE » : l'effet
+	## lit sa liste `types_immunises` (les MOTS de `types` : « psychique », « spell », « objet », « feu »…), et tout
+	## effet qui en porte un ne l'atteint pas. Elle ne dit donc PLUS un élément mais une NATURE :
+	##   • « insensible aux sorts » (`spell`) arrête les SORTS, quels que soient leurs dégâts ;
+	##   • « insensible aux effets psychiques » (`psychique`) arrête ce qui se déclare tel, même sans dégâts.
+	##
+	## ⚠️⚠️ C'EST LA PLUS LARGE DES IMMUNITÉS D'EFFET, et la seule qui arrête l'effet ENTIER : IMMUNITE_TYPE_DEGATS
+	## ne prend que les DÉGÂTS d'un élément, IMMUNITE_STATUTS que l'ÉTAT posé — un effet refusé ici ne fait RIEN.
+	## ⚠️ ELLE SE DEMANDE EFFET PAR EFFET (voir ApplicationEffets), pas par capacité comme IMMUNITE_CAPACITE : un
+	## sort qui frappe l'esprit ET brûle le corps est refusé sur son effet psychique et passe sur l'autre.
+	##
+	## ⚠️ AJOUTÉ EN FIN D'ÉNUMÉRATION comme toutes les autres : cet index se sauvegarde dans les .tres.
+	IMMUNITE_TYPES,
 }
 
 enum EffectTarget {
@@ -3007,13 +3060,17 @@ enum EffectTarget {
 	## moteur l'applique comme une résistance de 100 + la valeur : +50 d'absorption vaut +150,
 	## soit la moitié des dégâts bruts rendue en PV.
 	##
-	## ⚠️⚠️ LE TYPE DE DÉGÂTS EST OBLIGATOIRE ICI (auteur, 17 déc. 2026) : l'absorption ne touche
-	## QUE son type — « Peau de flammes » est du FEU. C'est la différence avec ALL_RESISTANCES
-	## (tous les types à la fois) et avec ER / DR, qui sont des CATÉGORIES : ER couvre les cinq
+	## ⚠️⚠️ LES TYPES DE DÉGÂTS SONT OBLIGATOIRES ICI (auteur, 17 déc. 2026 : « absorption doit
+	## spécifier un type_degats obligatoirement ») : l'absorption ne touche QUE ceux qu'elle
+	## nomme — « Peau de flammes » est du FEU. C'est la différence avec ALL_RESISTANCES (tous
+	## les types à la fois) et avec ER / DR, qui sont des CATÉGORIES : ER couvre les cinq
 	## éléments du d20 (feu, froid, électricité, acide, poison), DR les trois types physiques
 	## (tranchant, perforant, contondant) — et ces deux-là ignorent leur propre `type_degats`.
-	## ⚠️ Le champ se laisse au défaut MAGIQUE : une absorption non renseignée n'absorbe que la
-	## magie.
+	## ⭐⭐⭐⭐ C'EST LA LISTE `EffetCapacite.types_degats_proteges` QUI LES PORTE (7 janv. 2027,
+	## l'auteur : « ok ça paraît bien aussi ») — la même que celle d'une RÉSISTANCE et d'une
+	## IMMUNITE_TYPE_DEGATS, et elle peut en nommer PLUSIEURS. ⚠️ Le défaut a donc changé de
+	## sens : une liste VIDE n'absorbe rien, là où le champ unique laissé à MAGIQUE absorbait
+	## la magie (mesuré avant de changer : aucune donnée du projet ne s'y fiait).
 	## Ajouté en fin d'énumération, jamais au milieu : les valeurs sont sauvegardées en
 	## clair dans les .tres et dans les parties, un décalage rebrancherait les anciens effets.
 	ABSORPTION,
@@ -3203,10 +3260,12 @@ enum EffectTarget {
 	## RESISTANCE tu as raison et oui il faut faire exactement comme l'ABSORPTION (ce sera redondant si on met
 	## une résistance > 100, mais pas grave les deux termes existeront dans l'enum) »).
 	##
-	## Une résistance en POURCENTAGE, sur UN SEUL type — celui que l'effet déclare dans son `type_degats`,
-	## exactement comme ABSORPTION le fait. C'est la cible qui manquait pour écrire « bouclier de feu : +50 % de
-	## résistance au feu » : ALL_RESISTANCES couvre TOUS les types, `ER` la catégorie des cinq éléments, `DR`
-	## celle des trois physiques, et ABSORPTION ne dit que le au-delà de 100 %.
+	## Une résistance en POURCENTAGE, sur les types que l'effet déclare dans sa liste
+	## `types_degats_proteges` (⭐ 7 janv. 2027 : elle en nomme AUTANT qu'on veut — « Potion of Fire Resistance »
+	## en nomme un, un sort qui protégerait du feu ET du froid en nomme deux), exactement comme ABSORPTION le
+	## fait. C'est la cible qui manquait pour écrire « bouclier de feu : +50 % de résistance au feu » :
+	## ALL_RESISTANCES couvre TOUS les types, `ER` la catégorie des cinq éléments, `DR` celle des trois
+	## physiques, et ABSORPTION ne dit que le au-delà de 100 %.
 	##
 	## ⚠️ AU-DESSUS DE 100 ELLE VAUT ABSORPTION, et c'est assumé : c'est la MÊME échelle (voir
 	## FicheEntite.get_resistance_totale), et la seule différence est le mot qu'on écrit dans la donnée.
@@ -3481,7 +3540,20 @@ enum States {
 	#
 	# ⚠️ Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
 	PLOT, # d20/d100: ne peut pas mourir : reste à 1 PV quoi qu'elle encaisse
-	NEUTRALIZED #d100/d20: similaire à SEALED, mais ne peut utiliser que les attaques de base ou objets (aucune capacité possible)
+	NEUTRALIZED, #d100/d20: similaire à SEALED, mais ne peut utiliser que les attaques de base ou objets (aucune capacité possible)
+	# ⭐⭐⭐⭐⭐ DÉTRUIT (demande de l'auteur, 7 janv. 2027) : « ajoutes l'état Destroyed dans la liste alors les trois
+	# états dead, destroyed et ashes tuent tous les 3 — pourquoi cet état : cela permet des sorts par exemple qui
+	# pourraient "tuer" une créature immunisée aux effets de mort (dead) standard (ex sort anti-mort vivant qui lui
+	# servait immunisé à un sort de doigt de mort) ».
+	#
+	# C'est la TROISIÈME façon de tomber, à côté de « Mort » et de « Cendres » : un mort-vivant que « Mort » ne prend
+	# pas tombe à « Détruit ». Il n'a donc PAS de mécanique propre — il rejoint la famille que le catalogue appelle les
+	# états RÉSERVÉS AUX MORTS (`Statut.reserve_aux_morts`, voir le `.tres` du même nom) : un vivant qui le reçoit
+	# tombe (FicheEntite.appliquer_statut met ses PV à zéro et `tomber_si_mort` fait le reste), une levée universelle
+	# le laisse en place, et il ne s'efface pas tout seul.
+	#
+	# ⚠️ Ajouté À LA FIN : l'énuméré se sauvegarde en indices, on n'insère jamais au milieu.
+	DESTROYED # d20/d100: détruit — la mort de ce qui refuse la mort : ne se relève pas tout seul
 }
 
 enum TypeSauvegarde { AUCUNE, VIGUEUR, REFLEXE, VOLONTE }
@@ -3624,13 +3696,13 @@ enum EtatQuete { ACCEPTEE, TERMINEE, ECHOUEE }
 enum TypeAffixe { PREFIXE, SUFFIXE }
 
 
-## ⭐⭐⭐ LA RARETÉ D'UN AFFIXE (préparation, 12 déc. 2026) : la même échelle que celle des tables de butin de
-## l'auteur (« commune, uncommon, rare, epic, legendary »), pour qu'un butin qui tire dans sa table de rareté
-## sache quels affixes il a le droit de poser — voir `Affixes.enrichir`, qui reçoit un PLAFOND.
+## ⭐⭐⭐ L'ÉCHELLE DES AFFIXES A REJOINT CELLE DU JEU (7 janv. 2027) : un affixe se range désormais sur
+## `GameConstants.Rarete`, la même que les effets, les armes et les protections, et il n'en existe plus deux.
 ##
-## ⚠️ UNE NOUVELLE VALEUR S'AJOUTE À LA FIN : l'ordre dit la rareté CROISSANTE, et c'est lui qui donne son
-## sens au plafond. Insérer une valeur au milieu changerait la rareté de toutes celles d'après.
-enum RareteAffixe { COMMUN, PEU_COMMUN, RARE, EPIQUE, LEGENDAIRE }
+## ⚠️ ELLE A ÉTÉ ÉCRITE ICI POUR LE BUTIN (12 déc. 2026) — « commune, uncommon, rare, epic, legendary », la même
+## échelle que les tables de l'auteur, pour qu'un butin qui tire par rareté sache quels affixes il a le droit de
+## poser (voir `Affixes.enrichir`, qui reçoit un PLAFOND). L'ordre CROISSANT de `Rarete` garde exactement ce sens ;
+## « AUCUN » n'y est jamais un plafond raisonnable (il ne se compare pas), et c'est à l'appelant de dire lequel.
 
 
 ## ⭐⭐⭐ LA FORME DE LA ZONE D'UN POUVOIR (demande de l'auteur, 14 déc. 2026 : « pour la forme : single, blast,
@@ -3668,19 +3740,48 @@ enum FormeDeZone { SINGLE, BLAST, BURST, WALL, CONE, EXPLOSION, LINE }
 enum GenreDePouvoir { AUCUN, COUP_HOSTILE, EFFET_DU_CLASSEUR, JET_DE_TOUCHE }
 
 
-## Le nom d'une rareté d'affixe, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle
+## ⭐⭐⭐⭐⭐ UNE SOURCE DE CETTE CATÉGORIE PERCE-T-ELLE CETTE PROTECTION ? — c'est LA RÈGLE, écrite une seule fois :
+## `FicheEntite.get_resistance_totale` et `FicheEntite.est_immunise_au_type_de_degats` la lisent, et rien d'autre ne
+## la réécrit.
+##
+## ⚠️⚠️ IL FAUT UNE CATÉGORIE DES DEUX CÔTÉS (décision de l'auteur, 7 janv. 2027) : « AUCUN » — le défaut d'une
+## source comme d'une protection — ne perce rien et n'est jamais percée. Sans quoi tout ce qui existe aujourd'hui,
+## qui ne se prononce pas, changerait de comportement du jour au lendemain.
+## Sinon la plus haute l'emporte : une source DIVINE perce une résistance COMMUNE, l'inverse non.
+static func rarete_perce(categorie_de_la_source: Rarete, categorie_de_la_protection: Rarete) -> bool:
+	if categorie_de_la_source == Rarete.AUCUN or categorie_de_la_protection == Rarete.AUCUN:
+		return false
+	return int(categorie_de_la_source) > int(categorie_de_la_protection)
+
+
+## Le nom d'une rareté, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle
 ## part ailleurs — même discipline que les noms de gabarit, de méthode ou de puissance.
-static func get_nom_rarete(rarete: RareteAffixe) -> String:
+## ⚠️ AUCUN a un nom lui aussi (« Aucune ») : un écran qui l'affiche n'a pas à traiter le défaut à part.
+static func get_nom_rarete(rarete: Rarete) -> String:
 	match rarete:
-		RareteAffixe.PEU_COMMUN:
-			return "Peu commun"
-		RareteAffixe.RARE:
+		Rarete.AUCUN:
+			return "Aucune"
+		Rarete.MAGIQUE:
+			return "Magique"
+		Rarete.RARE:
 			return "Rare"
-		RareteAffixe.EPIQUE:
+		Rarete.EPIQUE:
 			return "Épique"
-		RareteAffixe.LEGENDAIRE:
+		Rarete.MYTHIQUE:
+			return "Mythique"
+		Rarete.LEGENDAIRE:
 			return "Légendaire"
+		Rarete.ARTEFACT:
+			return "Artefact"
+		Rarete.DIVIN:
+			return "Divin"
 	return "Commun"
+
+
+## La couleur d'une rareté (voir RARITY_COLORS, la seule table qui les porte). Le défaut « aucune » suit le sort de
+## la fiche et s'affiche en blanc : un appelant n'a donc jamais à traiter AUCUN à part.
+static func get_couleur_rarete(rarete: Rarete) -> Color:
+	return RARITY_COLORS.get(rarete, Color.WHITE)
 
 
 ## Les bornes du barème, en pixels du dossier PSIV (voir get_gabarit_pour_dimension).
