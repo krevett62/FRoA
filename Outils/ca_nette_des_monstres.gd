@@ -52,6 +52,13 @@ static func appliquer(a_blanc: bool = true) -> Dictionary:
 			if not fichier.ends_with(".tres"):
 				continue
 			rapport["lues"] = int(rapport["lues"]) + 1
+			# ⚠️⚠️ LA PASSE N'EST PAS IDEMPOTENTE : elle retire ce que le moteur ajoutera, donc la RELANCER le
+			# retirerait une SECONDE fois. La sauvegarde est le seul témoin de l'état d'AVANT : sa présence veut
+			# dire « cette fiche est déjà passée », et la passe la laisse alors tranquille. ⭐ Pour la rejouer sur
+			# une fiche, il faut effacer SA sauvegarde.
+			if _deja_traitee(racine.get_file(), fichier):
+				rapport["deja_faites"] = int(rapport.get("deja_faites", 0)) + 1
+				continue
 			var chemin := "%s/%s" % [racine, fichier]
 			var texte := FileAccess.get_file_as_string(chemin)
 			if texte.is_empty():
@@ -103,6 +110,7 @@ static func resume(rapport: Dictionary, a_blanc: bool) -> String:
 	var lignes := PackedStringArray()
 	lignes.append("PASSE DE LA CA DU BESTIAIRE d20%s" % (" (À BLANC — rien n'est écrit)" if a_blanc else ""))
 	lignes.append("  fiches lues                   : %d" % int(rapport["lues"]))
+	lignes.append("  fiches déjà traitées (sauvegarde présente : laissées TELLES QUELLES) : %d" % int(rapport.get("deja_faites", 0)))
 	lignes.append("  fiches à corriger             : %d" % int(rapport["a_corriger"]))
 	lignes.append("  fiches réécrites              : %d" % int(rapport["ecrites"]))
 	lignes.append("  sauvegardes écrites           : %d" % int(rapport["sauvegardes"]))
@@ -139,6 +147,13 @@ static func _corriger(texte: String, ancienne: int, nouvelle: int) -> String:
 				lignes.insert(index, "classe_armure = %d" % nouvelle)
 				return "\n".join(lignes)
 	return ""
+
+
+## LA FICHE EST-ELLE DÉJÀ PASSÉE ? La sauvegarde d'une passe est le témoin de l'état d'AVANT, et elle n'est
+## jamais écrasée : sa PRÉSENCE dit qu'une exécution est déjà passée par cette fiche. C'est le garde-fou de
+## l'idempotence (voir `appliquer`).
+static func _deja_traitee(sous_dossier: String, fichier: String) -> bool:
+	return FileAccess.file_exists("%s/%s/%s" % [DOSSIER_DES_SAUVEGARDES, sous_dossier, fichier])
 
 
 ## La copie de sécurité, DANS `user://` ET JAMAIS PAR-DESSUS : si une sauvegarde existe déjà, c'est la première qui

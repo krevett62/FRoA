@@ -95,8 +95,6 @@ intelligence = 13
 sagesse = 14
 chance = 11
 classe_armure = 10
-reflexe = 9
-volonte = 2
 resistances = {
 0: 50,
 1: 50,

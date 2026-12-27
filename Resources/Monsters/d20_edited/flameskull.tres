@@ -102,8 +102,6 @@ constitution = 14
 intelligence = 16
 chance = 11
 classe_armure = 10
-vigueur = 2
-reflexe = 3
 resistances = {
 1: 50,
 3: 100,
@@ -114,9 +112,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
 level = 4
-hd = "9d4+18"
-pv_actuels = 40
-pv_max = 40
+hd = "9d4+10"
+pv_actuels = 32
+pv_max = 32
 degats = "3d6"
 type_effet = 3
 portee = 2

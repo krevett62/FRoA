@@ -73,19 +73,17 @@ constitution = 15
 intelligence = 12
 sagesse = 13
 classe_armure = 16
-vigueur = 2
-reflexe = 1
-volonte = 1
 resistances = {
 3: 100,
 12: 100
 }
 statuts_immunises = PackedStringArray("poison")
 level = 2
-hd = "6d8+12"
-pv_actuels = 39
-pv_max = 39
+hd = "6d8+8"
+pv_actuels = 35
+pv_max = 35
 sauvegardes_maitrisees = Array[String](["vigueur"])
+caracteristiques_maitrisees = Array[String](["constitution"])
 degats = "1d8+3+1d6"
 "capacites_innées" = Array[ExtResource("1_1x3ac")]([SubResource("Resource_j2fi8"), SubResource("Resource_jhrk4"), SubResource("Resource_fkkii"), SubResource("Resource_ek6wt"), SubResource("Resource_wt6c2")])
 goldvalue = "0"

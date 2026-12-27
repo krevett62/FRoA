@@ -93,18 +93,15 @@ intelligence = 9
 sagesse = 9
 chance = 9
 classe_armure = 13
-vigueur = 5
-reflexe = 1
-volonte = -1
 resistances = {
 3: 50,
 12: 50
 }
 statuts_immunises = PackedStringArray()
 level = 5
-hd = "10d8+50"
-pv_actuels = 95
-pv_max = 95
+hd = "10d8+25"
+pv_actuels = 70
+pv_max = 70
 nb_attaques = 2
 degats = "1d8+4"
 type_effet = 1

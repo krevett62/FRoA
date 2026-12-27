@@ -152,9 +152,6 @@ intelligence = 16
 sagesse = 14
 chance = 16
 classe_armure = 15
-vigueur = 4
-reflexe = 3
-volonte = 3
 resistances = {
 0: 50,
 1: 50,
@@ -164,9 +161,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("charmed")
 level = 5
-hd = "15d8+45"
-pv_actuels = 112
-pv_max = 112
+hd = "15d8+30"
+pv_actuels = 97
+pv_max = 97
 degats = "2d8+4"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_85h8i")]([SubResource("Resource_5uivr"), ExtResource("3_rl6vj"), ExtResource("4_tp654"), ExtResource("5_uhmv4"), ExtResource("6_c8m31"), ExtResource("7_msyr7"), ExtResource("8_7c600"), ExtResource("9_ylq5t"), ExtResource("10_eh20i"), ExtResource("11_vv6df"), ExtResource("12_sfohh"), ExtResource("13_ic5xs"), ExtResource("14_csyg3"), ExtResource("15_i0j7b"), ExtResource("16_fja4y"), ExtResource("17_so7ol"), ExtResource("18_h62i3"), ExtResource("19_qjix1"), SubResource("Resource_qt7tq"), SubResource("Resource_i2ieu"), SubResource("Resource_opb4u"), SubResource("Resource_ceyd1"), SubResource("Resource_i8bt8"), SubResource("Resource_mbpdn"), SubResource("Resource_bga3i"), SubResource("Resource_3h0su"), SubResource("Resource_xb5dp"), SubResource("Resource_8qvmy")])

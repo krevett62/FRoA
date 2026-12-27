@@ -592,8 +592,15 @@ func test_les_fiches_ecrites() -> void:
 	_egal(singe.classe, GameConstants.Classes.MONSTRE, "C'est un monstre")
 	_egal(singe.level, 1, "CR 1/2 : niveau 1")
 	_egal(singe.xp_donnee, 100, "CR 1/2 : 100 XP")
-	_egal(singe.pv_max, 19, "19 points de vie (3d8+6)")
-	_egal(singe.hd, "3d8+6", "Les dés de vie sont gardés")
+	# ⭐⭐ LES PV JOUÉS, PAS LE CHAMP (unification du 5 janv. 2027) : la fiche porte le total du compendium MOINS
+	# la part de Constitution, que le moteur ajoute à la lecture comme à tout le monde. On vérifie donc le TOTAL,
+	# et on DÉDUIT les deux champs de la règle au lieu de les écrire : le jour où la Constitution du singe change,
+	# ces lignes restent justes.
+	_egal(singe.get_pv_max_totale(), 19, "19 points de vie — le total du compendium (3d8+6)")
+	_egal(singe.pv_max, 19 - singe.get_pv_de_constitution(),
+		"…et le champ porte ce total MOINS la part de Constitution que le moteur ajoute")
+	_egal(singe.hd, PvNetteDesMonstres.hd_sans_la_part("3d8+6", singe.get_pv_de_constitution()),
+		"Les dés de vie du compendium, la part de Constitution en moins")
 	# ⭐⭐ LA CA JOUÉE, PAS LE CHAMP (unification du 5 janv. 2027) : la fiche porte la CA NETTE de son compendium
 	# — le 12 du compendium MOINS la Dextérité de la créature — et le moteur y ajoute cette Dextérité. On vérifie
 	# donc les deux moitiés, et on les DÉDUIT au lieu de les écrire : le jour où le singe change de Dextérité,
@@ -607,10 +614,14 @@ func test_les_fiches_ecrites() -> void:
 	_egal(singe.intelligence, 6, "Intelligence 6")
 	_egal(singe.sagesse, 12, "Sagesse 12")
 	_egal(singe.chance, 7, "Charisme 7 → Chance 7")
-	# Aucune sauvegarde maîtrisée : les trois valent le meilleur modificateur du groupe.
-	_egal(singe.vigueur, 3, "Vigueur = Force +3 (mieux que Constitution +2)")
-	_egal(singe.reflexe, 2, "Réflexe = Dextérité +2")
-	_egal(singe.volonte, 1, "Volonté = Sagesse +1")
+	# ⭐⭐ AUCUNE SAUVEGARDE MAÎTRISÉE : les trois champs ne portent AUCUN ÉCART (0), et c'est le moteur qui prend le
+	# meilleur modificateur du groupe — comme pour un héros. ⚠️ ON VÉRIFIE LE **JET JOUÉ**, jamais le champ : c'est le
+	# champ qui a changé le 5 janv. 2027 (il portait le total, il ne porte plus que l'écart), et le jet, lui, n'a pas
+	# bougé d'un point (Vigueur +3 avant comme après).
+	_egal(singe.vigueur, 0, "Le champ ne porte aucun écart : ce compendium ne maîtrise aucune sauvegarde")
+	_egal(singe.get_stat_totale("vigueur"), 3, "Vigueur = Force +3 (mieux que Constitution +2)")
+	_egal(singe.get_stat_totale("reflexe"), 2, "Réflexe = Dextérité +2")
+	_egal(singe.get_stat_totale("volonte"), 1, "Volonté = Sagesse +1")
 	_egal(singe.nb_attaques, 2, "La ligne Multiattack en annonce deux")
 	# ⚠️ L'ÉCART : le compendium donne +5 (Force +3 et maîtrise +2), et le moteur rajoute LES DEUX —
 	# la Force par l'attaque naturelle, la maîtrise par le terme de l'édition (5e). Il ne reste donc
@@ -618,6 +629,7 @@ func test_les_fiches_ecrites() -> void:
 	_egal(singe.bonus_attaque, 0, "bonus_attaque ne porte que ce que le moteur n'ajoute pas : rien")
 	_egal(ReglesD20.new().bonus_attaque(singe), 5, "…et le moteur rend bien le +5 du compendium")
 	_verifier(singe.sauvegardes_maitrisees.is_empty(), "Le singe ne maîtrise aucune sauvegarde")
+	_verifier(singe.caracteristiques_maitrisees.is_empty(), "…il ne nomme donc aucune caractéristique maîtrisée")
 	_egal(singe.degats, "1d6+3", "L'attaque de base est la première du compendium")
 	_egal(singe.type_effet, GameConstants.TypeDegats.CONTONDANT, "Des dégâts contondants")
 	_verifier(singe.sprite != null, "Le compendium n'a pas d'image : l'icône de base est posée")
@@ -636,8 +648,12 @@ func test_les_fiches_ecrites() -> void:
 		return
 	_egal(dracolich.level, 17, "Le dracolich est de niveau 17 (CR 17)")
 	_egal(dracolich.xp_donnee, 18000, "…et rapporte 18 000 XP")
-	_egal(dracolich.pv_max, 225, "225 points de vie")
-	_egal(dracolich.hd, "18d12+108", "Ses dés de vie sont ceux du compendium")
+	# ⭐⭐ Même règle qu'au singe : les PV JOUÉS sont ceux du compendium, le champ n'en porte que la base.
+	_egal(dracolich.get_pv_max_totale(), 225, "225 points de vie — le total du compendium")
+	_egal(dracolich.pv_max, 225 - dracolich.get_pv_de_constitution(),
+		"…le champ portant ce total moins la part de Constitution")
+	_egal(dracolich.hd, PvNetteDesMonstres.hd_sans_la_part("18d12+108", dracolich.get_pv_de_constitution()),
+		"Ses dés de vie, la part de Constitution en moins")
 	# ⭐⭐ Même règle qu'au singe : le champ est le socle NET, la CA jouée est celle du compendium.
 	_egal(dracolich.classe_armure, 19 - dracolich.get_modificateur_dexterite_pour_la_ca(),
 		"Son champ porte la CA du compendium MOINS sa Dextérité (le socle net)")
@@ -693,16 +709,21 @@ func test_les_fiches_ecrites() -> void:
 				"…et une sauvegarde réussie divise les dégâts par deux"
 			)
 
-	# ⚠️ La maîtrise de 5e est DÉCOMPOSÉE : le compendium donne Réflexe +5 (Dextérité +0 et maîtrise
-	# +6), la fiche garde donc −1, et c'est le moteur qui rend les +5. Le total est identique au
-	# compendium, mais il suit maintenant l'ÉDITION de la fiche (la 4e y mettrait la moitié du niveau).
+	# ⭐⭐⭐⭐⭐ LE COMPENDIUM NE LAISSE QUE « QUELLE CARACTÉRISTIQUE IL MAÎTRISE » (5 janv. 2027). Il donne Réflexe
+	# +5 (Dextérité +0 et maîtrise +6) ; la fiche écrit DEUX choses — `caracteristiques_maitrisees` = « dexterite »,
+	# et l'ÉCART de −1 (5 − 0 − 6) — et c'est le moteur qui rend les +5 en prenant LA DEXTÉRITÉ, et non la meilleure
+	# des deux. Le total est donc identique au compendium, mais il SUIT les caractéristiques et le niveau.
 	var systeme_avant := GameState.systeme_de_regles
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	_verifier(
 		dracolich.sauvegardes_maitrisees.has("reflexe"),
 		"Le dracolich maîtrise les sauvegardes de Dextérité : %s" % str(dracolich.sauvegardes_maitrisees)
 	)
-	_egal(dracolich.reflexe, -1, "La fiche garde la valeur SANS la maîtrise (−1)")
+	_verifier(
+		dracolich.caracteristiques_maitrisees.has("dexterite"),
+		"…et sa fiche dit QUELLE caractéristique porte ce jet : %s" % str(dracolich.caracteristiques_maitrisees)
+	)
+	_egal(dracolich.reflexe, -1, "Le champ ne garde que l'ÉCART : 5 − 0 (Dextérité) − 6 (maîtrise) = −1")
 	_egal(dracolich.get_stat_totale("reflexe"), 5, "…et le moteur rend le +5 du compendium")
 	_egal(dracolich.get_stat_totale("vigueur"), 11, "Vigueur : +11 comme le compendium")
 	_egal(dracolich.get_stat_totale("volonte"), 9, "Volonté : +9 comme le compendium")

@@ -13,7 +13,9 @@ extends RefCounted
 ##   <str>…<cha>       → les six caractéristiques du d20. Le CHARISME de 5e tombe dans `chance`,
 ##                       qui est déjà l'une des six (voir STATS_SYSTEME_D20) : même valeur, même
 ##                       place, rien à convertir.
-##   <hp>84 (13d8+26)  → pv_max = 84 (la moyenne écrite par 5e, réserves pleines) et hd = les dés.
+##   <hp>84 (13d8+26)  → pv_max = 84 MOINS la part de Constitution (niveau × modificateur), et hd = les dés
+##                       sans elle. Le compendium écrit ses PV **finaux**, Constitution comprise : le moteur
+##                       l'ajoute à la lecture, comme à tout le monde (5 janv. 2027).
 ##   <ac>17 (natural)  → classe_armure = 17 (l'entier de tête). C'est bien `classe_armure` que la
 ##                       création du personnage remplit, pas `bonus_classe_armure`.
 ##   <save>Dex +7, …   → vigueur / reflexe / volonte. ⚠️ 5e n'écrit QUE les caractéristiques
@@ -408,6 +410,20 @@ static func _fabriquer(bloc: String, nom: String, cr: String, icone: Texture2D,
 	monstre.pv_actuels = monstre.pv_max
 	monstre.hd = _entre_parentheses(pv)
 	monstre.level = _niveau_du_cr(cr)
+	# ⚠️⚠️ ET LA CONSTITUTION SORT DES PV (5 janv. 2027), EXACTEMENT COMME ELLE SORT DE LA CA JUSTE AU-DESSUS : le
+	# compendium écrit ses PV **finaux** — « 84 (13d8+26) », le +26 étant la Constitution de la créature par dé de
+	# vie — et la classe MONSTRE la compte désormais À LA LECTURE, comme toutes les classes du d20 (voir
+	# `FicheEntite.get_pv_de_constitution`). L'écrire ici la compterait DEUX fois (mesuré : jusqu'à +51 par fiche).
+	# ⭐ La part du `hd` est retirée par la MÊME PORTE que la passe du bestiaire (`PvNetteDesMonstres.
+	# hd_sans_la_part`) : la règle ne vit qu'une fois. ⚠️ Le niveau vient d'être posé à la ligne du dessus : c'est
+	# lui qui décide la part, et rien d'autre.
+	var part := monstre.get_pv_de_constitution()
+	if part != 0:
+		monstre.pv_max = maxi(1, monstre.pv_max - part)
+		monstre.pv_actuels = monstre.pv_max
+		var des_sans_la_part := PvNetteDesMonstres.hd_sans_la_part(monstre.hd, part)
+		if not des_sans_la_part.is_empty():
+			monstre.hd = des_sans_la_part
 
 	# Les trois sauvegardes, par la conversion demandée par l'auteur.
 	_sauvegardes(monstre, bloc)
@@ -1390,13 +1406,39 @@ static func _ajouter_description(liste: Array[FicheCapacite], vus: Dictionary,
 ## LES SAUVEGARDES
 ## ==============================================================================
 
+## L'abréviation de chaque caractéristique du moteur dans un `<save>` de 5e — c'est la SEULE traduction entre les
+## deux vocabulaires, et elle vit ici parce que c'est le seul endroit qui lit un compendium.
+## ⚠️ « cha » (Charisme) tombe sur `chance`, la sixième caractéristique du moteur (voir STATS_SYSTEME_D20).
+const NOM_DE_5E: Dictionary = {
+	"force": "str",
+	"dexterite": "dex",
+	"constitution": "con",
+	"intelligence": "int",
+	"sagesse": "wis",
+	"chance": "cha",
+}
+
 ## La conversion demandée par l'auteur : Vigueur = Force ou Constitution, Réflexe = Dextérité ou
-## Intelligence, Volonté = Sagesse ou Charisme — et l'on retient LE MEILLEUR des deux, une créature
-## encaissant selon sa meilleure nature.
+## Intelligence, Volonté = Sagesse ou Charisme.
 ##
-## ⚠️ 5e n'écrit dans <save> que les caractéristiques MAÎTRISÉES, en total. Pour celles qui
-## manquent, la valeur est le modificateur de la caractéristique — c'est la règle de cette édition,
+## ⚠️ 5e n'écrit dans <save> que les caractéristiques MAÎTRISÉES, en total (« Str +19, Dex +9, Wis +17 »). Pour
+## celles qui manquent, la valeur est le modificateur de la caractéristique — c'est la règle de cette édition,
 ## donc rien n'est inventé.
+##
+## ⭐⭐⭐⭐⭐ CE QUE L'IMPORT ÉCRIT DEPUIS LE 5 JANV. 2027 (décision de l'auteur : « champ 0 + la caractéristique
+## maîtrisée ») : DU COMPENDIUM ON NE GARDE QUE **QUELLES CARACTÉRISTIQUES IL MAÎTRISE**, jamais ses nombres —
+## `caracteristiques_maitrisees` les porte, et le jet se recalcule. C'est ce qui fait tenir les SIX jets d'une 5e
+## dans nos TROIS sauvegardes sans écrire une seule valeur figée (mesuré : sans ce champ, la sauvegarde de Réflexes
+## de Tiamat donnait +17 au lieu des +9 de son compendium, parce que son Intelligence est plus forte que sa
+## Dextérité) :
+##   • une sauvegarde MAÎTRISÉE prend LA caractéristique que le compendium maîtrise ;
+##   • une sauvegarde NON maîtrisée prend la meilleure des deux, comme tout le monde ;
+##   • les champs `vigueur` / `reflexe` / `volonte` ne portent que L'ÉCART — **0** quand le compendium suit sa
+##     propre formule, et le petit reste quand il ne la suit pas (Imix écrit « Con +13 » là où sa Constitution et
+##     sa maîtrise n'en donnent que 12 ⇒ `vigueur = 1`).
+##
+## ⚠️ LA MAÎTRISE EST RETIRÉE ICI ET REMISE PAR LE MOTEUR (le terme de l'édition, lu sur `sauvegardes_maitrisees`) :
+## sans ça elle compterait deux fois, avec ça le total reste exactement celui du compendium.
 static func _sauvegardes(monstre: FicheEntite, bloc: String) -> void:
 	var ecrites := {}
 	for morceau in _champ(bloc, "save").split(","):
@@ -1405,35 +1447,37 @@ static func _sauvegardes(monstre: FicheEntite, bloc: String) -> void:
 			continue
 		ecrites[propre.substr(0, 3).to_lower()] = _entier(propre.substr(3))
 
-	# D'abord les valeurs du COMPENDIUM, maîtrise comprise : c'est à cette échelle-là que se juge la
-	# conversion de l'auteur (« le meilleur des deux »), et pas sur des valeurs dont on aurait déjà
-	# retiré quelque chose.
-	var finale := {}
-	for abrege in ["str", "dex", "con", "int", "wis", "cha"]:
-		finale[abrege] = ecrites.get(abrege, _modificateur(_caracteristique(monstre, abrege)))
-
-	monstre.vigueur = maxi(int(finale["str"]), int(finale["con"]))
-	monstre.reflexe = maxi(int(finale["dex"]), int(finale["int"]))
-	monstre.volonte = maxi(int(finale["wis"]), int(finale["cha"]))
-
-	# ⚠️ Une sauvegarde MAÎTRISÉE est écrite en TOTAL par le fichier (caractéristique + maîtrise) : on
-	# en RETIRE la maîtrise DU RÉSULTAT (une seule fois), que le moteur rajoutera de son côté — le
-	# terme de l'édition, lu sur `sauvegardes_maitrisees` (voir FicheEntite.get_terme_edition). Sans
-	# ça elle compterait deux fois ; avec ça le total reste EXACTEMENT celui du compendium, mais il
-	# suit désormais l'édition de la fiche (la 4e, par exemple, y met la moitié du niveau à la place).
-	#
-	# Le drapeau se pose par PAIRE, puisque la conversion réunit deux caractéristiques de 5e en une
-	# seule sauvegarde du moteur.
 	var maitrise := monstre.get_bonus_edition()
-	if ecrites.has("str") or ecrites.has("con"):
-		monstre.sauvegardes_maitrisees.append("vigueur")
-		monstre.vigueur -= maitrise
-	if ecrites.has("dex") or ecrites.has("int"):
-		monstre.sauvegardes_maitrisees.append("reflexe")
-		monstre.reflexe -= maitrise
-	if ecrites.has("wis") or ecrites.has("cha"):
-		monstre.sauvegardes_maitrisees.append("volonte")
-		monstre.volonte -= maitrise
+	for sauvegarde in GameConstants.SAUVEGARDES:
+		var noms: Array[String] = []
+		var valeurs: Array[int] = []
+		for nom in GameConstants.get_caracteristiques_de_sauvegarde(str(sauvegarde)):
+			var abrege := str(NOM_DE_5E.get(str(nom), ""))
+			if not ecrites.has(abrege):
+				continue
+			monstre.caracteristiques_maitrisees.append(str(nom))
+			noms.append(str(nom))
+			valeurs.append(int(ecrites[abrege]))
+		if noms.is_empty():
+			# AUCUNE DES DEUX N'EST ÉCRITE : la sauvegarde n'est pas maîtrisée, le moteur prendra la meilleure des
+			# deux ⇒ l'écart est nul et le champ reste à son défaut.
+			continue
+		monstre.sauvegardes_maitrisees.append(str(sauvegarde))
+		# ⭐ LE COMPENDIUM PEUT ÉCRIRE LES DEUX (Storm Giant : « Str +14 » ET « Con +10 ») : on retient la plus
+		# FORTE, celle qui porte le jet. L'autre n'est pas perdue, elle reste dans `caracteristiques_maitrisees`.
+		var rang := 0
+		for index in valeurs.size():
+			if valeurs[index] > valeurs[rang]:
+				rang = index
+		monstre.set(str(sauvegarde), valeurs[rang] - monstre.get_modificateur(noms[rang]) - maitrise)
+
+	# ⭐ LA LISTE EST TENUE DANS L'ORDRE DU CATALOGUE, exactement comme l'écrit la passe des fiches : les deux
+	# écritures doivent se ressembler, sinon une ré-importation ferait un diff dans tous les fichiers.
+	var triees: Array[String] = []
+	for nom in GameConstants.STATS_SYSTEME_D20:
+		if (monstre.caracteristiques_maitrisees as Array).has(nom):
+			triees.append(str(nom))
+	monstre.caracteristiques_maitrisees.assign(triees)
 
 
 static func _caracteristique(monstre: FicheEntite, abrege: String) -> int:

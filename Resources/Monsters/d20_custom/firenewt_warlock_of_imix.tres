@@ -85,15 +85,13 @@ constitution = 12
 intelligence = 9
 sagesse = 11
 chance = 14
-vigueur = 1
-volonte = 2
 resistances = {
 3: 100
 }
 statuts_immunises = PackedStringArray()
-hd = "6d8+6"
-pv_actuels = 33
-pv_max = 33
+hd = "6d8+5"
+pv_actuels = 32
+pv_max = 32
 degats = "1d8+1"
 type_effet = 1
 spell_slots_max = Array[int]([0, 2, 0, 0, 0, 0, 0, 0, 0, 0])

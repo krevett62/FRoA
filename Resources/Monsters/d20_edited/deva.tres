@@ -115,9 +115,6 @@ intelligence = 17
 sagesse = 20
 chance = 20
 classe_armure = 13
-vigueur = 4
-reflexe = 4
-volonte = 5
 resistances = {
 0: 50,
 1: 50,
@@ -126,11 +123,12 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("charmed", "fear")
 level = 10
-hd = "16d8+64"
-pv_actuels = 136
-pv_max = 136
+hd = "16d8+24"
+pv_actuels = 96
+pv_max = 96
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
+caracteristiques_maitrisees = Array[String](["sagesse"])
 degats = "1d6+4+4d8"
 "capacites_innées" = Array[ExtResource("1_mx248")]([SubResource("Resource_uf3eb"), ExtResource("3_g42q8"), ExtResource("4_e3plj"), ExtResource("5_xqnjq"), SubResource("Resource_oaqbs"), SubResource("Resource_bp8jo"), SubResource("Resource_qi8l7"), SubResource("Resource_cp2gy"), SubResource("Resource_yxabq"), SubResource("Resource_a48eo"), SubResource("Resource_ecvee")])
 usages_max_capacites = {

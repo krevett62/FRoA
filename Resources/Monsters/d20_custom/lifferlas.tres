@@ -65,15 +65,14 @@ dexterite = 6
 constitution = 15
 chance = 7
 classe_armure = 15
-vigueur = 4
 resistances = {
 1: 50,
 3: -25
 }
 statuts_immunises = PackedStringArray()
-hd = "7d12+14"
-pv_actuels = 59
-pv_max = 59
+hd = "7d12+12"
+pv_actuels = 57
+pv_max = 57
 nb_attaques = 2
 degats = "2d6+4"
 "capacites_innées" = Array[ExtResource("1_t10pi")]([SubResource("Resource_srp0y"), SubResource("Resource_8mgdp"), SubResource("Resource_epis0"), SubResource("Resource_hlfbp")])

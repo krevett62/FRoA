@@ -44,6 +44,10 @@ func _validate_property(propriete: Dictionary) -> void:
 		# LES TROIS JETS DE SAUVEGARDE : le vocabulaire vit dans `GameConstants.SAUVEGARDES` (« viguer » ne maîtrisait rien).
 		"sauvegardes_maitrisees":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.SAUVEGARDES)
+		# ⭐ LA CARACTÉRISTIQUE QUI PORTE CHAQUE SAUVEGARDE MAÎTRISÉE (5 janv. 2027) : les six du d20, prises au
+		# catalogue — une faute de frappe y serait silencieuse, exactement comme pour les sauvegardes.
+		"caracteristiques_maitrisees":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.STATS_SYSTEME_D20)
 		# ⚠️⚠️ LES RÉSISTANCES PARLENT LE VOCABULAIRE DES TYPES DE DÉGÂTS, ET LEURS CLÉS SONT DES CHIFFRES dans les fiches
 		# (« 3 » est Feu) : un chiffre faux donnait une résistance au mauvais élément, en silence. Le menu les nomme.
 		"resistances", "reduction":
@@ -622,6 +626,33 @@ const EDITION_SELON_LA_CLASSE: int = -1
 ## Les sauvegardes MAÎTRISÉES de la créature (5e : deux seulement, celles de sa classe). Elles
 ## reçoivent le bonus de maîtrise de l'édition ; les autres n'ont que la table `sauvegardes`.
 @export var sauvegardes_maitrisees: Array[String] = []
+## ⭐⭐⭐⭐⭐ QUELLE CARACTÉRISTIQUE PORTE CHACUNE DE CES SAUVEGARDES — **POUR LES CRÉATURES VENUES D'UN CLASSEUR**
+## (un monstre importé). La règle qui la lit est dans `get_part_de_caracteristique_de_sauvegarde`.
+##
+## ⚠️⚠️ À QUOI ÇA SERT : un compendium de 5e écrit un jet par CARACTÉRISTIQUE (« Str +19, Dex +9, Wis +17 ») et ne
+## connaît ni Vigueur, ni Réflexes, ni Volonté. Nos trois sauvegardes, elles, prennent la MEILLEURE de deux
+## caractéristiques (voir `GameConstants.CARACTERISTIQUES_DE_SAUVEGARDE`). Sans ce champ, une sauvegarde maîtrisée
+## n'aurait que deux façons de coller à son compendium, et les deux sont mauvaises : écrire le nombre à la main
+## dans `vigueur`/`reflexe`/`volonte` (figé, et faux dès que la caractéristique ou le niveau bouge), ou accepter
+## que le `max()` choisisse l'autre caractéristique — mesuré sur Tiamat, dont la Dextérité vaut +0 et l'Intelligence
+## +8 : la sauvegarde de Réflexes donnait +17 au lieu des **+9** de son compendium.
+##
+## LA RÈGLE : quand une sauvegarde est MAÎTRISÉE (`sauvegardes_maitrisees`) et que ce champ nomme l'une de ses deux
+## caractéristiques, c'est ELLE qui donne la part. Le compendium disait « Dextérité », la Dextérité l'emporte, même
+## si l'Intelligence est plus forte. Les caractéristiques ABSENTES d'ici ne comptent pas pour une sauvegarde
+## maîtrisée — c'est exactement ce que dit le compendium, qui n'écrit pas les jets qu'il ne maîtrise pas. Une
+## sauvegarde NON maîtrisée, elle, garde la meilleure des deux : comme tout le monde.
+##
+## ⚠️ LES TROIS CHAMPS `vigueur`/`reflexe`/`volonte` NE PORTENT DONC QUE L'ÉCART, jamais le total : ils valent **0**
+## quand le compendium suit sa propre formule (« Dex +9 » = Dextérité +0 plus une maîtrise de +9), et gardent le
+## petit reste quand il ne la suit pas — Imix écrit « Con +13 » là où sa Constitution et sa maîtrise n'en donnent
+## que 12, et son `vigueur` vaut donc +1. C'est la même écriture que le socle de la CA (voir `classe_armure`).
+##
+## ⭐ ON LA REMPLIT AVEC LES SIX CARACTÉRISTIQUES DU d20 (`GameConstants.STATS_SYSTEME_D20`) : « force »,
+## « dexterite », « constitution », « intelligence », « sagesse », « chance ». ⚠️ UN HÉROS LA LAISSE VIDE : c'est
+## `sauvegardes_maitrisees` que sa classe lui pose (voir `appliquer_definition_classe`), et sa part vient de la
+## meilleure de ses deux caractéristiques.
+@export var caracteristiques_maitrisees: Array[String] = []
 ## Le DEGRÉ de maîtrise par compétence : 0.0 = aucune, 0.5 = à demi, 1.0 = maîtrise, 2.0 = expertise
 ## (les quatre états de la 5e édition). La 4e considère toute compétence écrite comme maîtrisée, la
 ## 5e lit ce degré, et la 3e paie ses compétences en POINTS — le champ n'est donc lu que par la 5e.
@@ -3099,25 +3130,36 @@ func get_modificateur_de_sauvegarde(sauvegarde: String) -> int:
 	return meilleur
 
 
-## ⭐⭐⭐ LA PART DE CARACTÉRISTIQUE D'UNE SAUVEGARDE, LUE EN DIRECT, comme la CA lit sa Dextérité.
-## Le champ `vigueur` / `reflexe` / `volonte` d'une fiche ne porte QUE la table de sa classe, et la
-## meilleure de ses deux caractéristiques s'ajoute ICI (voir get_stat_totale).
+## ⭐⭐⭐⭐⭐ LA PART DE CARACTÉRISTIQUE D'UNE SAUVEGARDE, LUE EN DIRECT, comme la CA lit sa Dextérité.
+## Le champ `vigueur` / `reflexe` / `volonte` d'une fiche ne porte qu'un ÉCART, et c'est ICI que la caractéristique
+## s'ajoute (voir get_stat_totale).
 ##
-## ⚠️⚠️ CE QU'ON RÉPARE (16 déc. 2026) : la caractéristique était GRAVÉE dans le champ à la
-## création, comme la CA avant elle — « un objet, un buff, une montée de niveau ou un réglage
-## d'atelier ne bougeaient donc plus jamais une sauvegarde ». C'est le même défaut, et la même
-## correction que celle de la CA quelques lignes plus bas.
+## ⚠️⚠️ CE QU'ON RÉPARE (16 déc. 2026) : la caractéristique était GRAVÉE dans le champ à la création, comme la CA
+## avant elle — « un objet, un buff, une montée de niveau ou un réglage d'atelier ne bougeaient donc plus jamais une
+## sauvegarde ». C'est le même défaut, et la même correction que celle de la CA quelques lignes plus bas.
 ##
-## ⚠️ DEUX FICHES N'Y ONT PAS DROIT, parce que leur champ est déjà un TOTAL écrit par une source :
-##   • un MONSTRE — le fichier de son bestiaire écrit sa sauvegarde entière, caractéristique
-##     comprise, exactement comme sa CA (voir la classe d'armure dans get_stat_totale) ;
-##   • toute fiche d'une partie dont le système n'est PAS le d20 — les nombres du classeur du d100
-##     sont eux aussi des totaux, et c'est la condition sous laquelle le champ était gravé autrefois.
+## ⭐⭐⭐⭐⭐ D'OÙ VIENT CETTE CARACTÉRISTIQUE — DEUX CAS (5 janv. 2027, décision de l'auteur : « champ 0 + la
+## caractéristique maîtrisée », voir `caracteristiques_maitrisees`) :
+##   • LA FICHE NOMME LA SIENNE — c'est le cas d'une créature venue d'un classeur, dont les SIX jets de sauvegarde
+##     doivent tenir dans nos TROIS : quand elle MAÎTRISE la sauvegarde et que ce champ nomme une de ses deux
+##     caractéristiques, c'est celle-là qui parle (« Dex +9 » du compendium reste « Dex +9 », même si l'Intelligence
+##     de la créature est plus forte) ;
+##   • SINON, LA MEILLEURE DES DEUX — un héros, et toute sauvegarde non maîtrisée : la règle de toujours.
+##
+## ⚠️ UNE SEULE FICHE RESTE HORS JEU : celle d'une partie dont le système n'est PAS le d20. Les nombres du classeur
+## du d100 sont des totaux, et c'est sous cette condition que le champ était gravé autrefois.
+##
+## ⚠️⚠️ LA BRANCHE `classe == MONSTRE` A DISPARU LE 5 JANV. 2027, comme celle de la CA : un monstre se calcule
+## exactement comme un héros. Sa fiche ne porte plus le TOTAL de son compendium mais l'écart que le moteur ajoute
+## par-dessus — 0 quand le compendium suit sa propre formule. La passe des 734 fiches du bestiaire d20
+## (`Outils/caracteristiques_maitrisees_des_monstres.gd`) a réécrit les deux à la fois sans changer un seul jet joué.
 func get_part_de_caracteristique_de_sauvegarde(sauvegarde: String) -> int:
-	if classe == GameConstants.Classes.MONSTRE:
-		return 0
 	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
 		return 0
+	if sauvegarde in sauvegardes_maitrisees:
+		for nom in GameConstants.get_caracteristiques_de_sauvegarde(sauvegarde):
+			if caracteristiques_maitrisees.has(str(nom)):
+				return get_modificateur(str(nom))
 	return get_modificateur_de_sauvegarde(sauvegarde)
 
 
@@ -3215,9 +3257,11 @@ func get_stat_totale(nom_stat: String) -> int:
 		"mental": total = mental
 		"stat_9": total = stat_9
 		"stat_10": total = stat_10
-		# ⭐⭐⭐ LA TABLE DE LA CLASSE PLUS LA CARACTÉRISTIQUE, LUE EN DIRECT (voir
+		# ⭐⭐⭐ UN ÉCART PLUS LA CARACTÉRISTIQUE, LUE EN DIRECT (voir
 		# get_part_de_caracteristique_de_sauvegarde) : c'est ce qui fait qu'une ceinture de
-		# Constitution, un buff ou une montée de caractéristique compte enfin dans la sauvegarde.
+		# Constitution, un buff ou une montée de caractéristique compte enfin dans la sauvegarde. ⭐⭐ Et chez une
+		# créature importée, c'est LA CARACTÉRISTIQUE QU'ELLE MAÎTRISE qui parle (`caracteristiques_maitrisees`),
+		# même si l'autre est plus forte : c'est ainsi que six jets de compendium tiennent dans trois sauvegardes.
 		"vigueur": total = vigueur + get_part_de_caracteristique_de_sauvegarde("vigueur")
 		"reflexe": total = reflexe + get_part_de_caracteristique_de_sauvegarde("reflexe")
 		"volonte": total = volonte + get_part_de_caracteristique_de_sauvegarde("volonte")

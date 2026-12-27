@@ -78,7 +78,6 @@ constitution = 11
 intelligence = 3
 chance = 4
 classe_armure = 10
-reflexe = 2
 statuts_immunises = PackedStringArray()
 hd = "1d6"
 pv_actuels = 3

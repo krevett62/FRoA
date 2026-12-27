@@ -79,17 +79,14 @@ constitution = 16
 intelligence = 14
 chance = 17
 classe_armure = 9
-vigueur = 3
-reflexe = 2
-volonte = 3
 resistances = {
 5: 50
 }
 statuts_immunises = PackedStringArray()
 level = 4
-hd = "8d8+24"
-pv_actuels = 60
-pv_max = 60
+hd = "8d8+12"
+pv_actuels = 48
+pv_max = 48
 degats = "1d4+1"
 type_effet = 1
 portee = 2

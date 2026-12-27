@@ -469,4 +469,58 @@ func test_toutes_les_classes_calculent_la_ca_de_la_meme_facon() -> void:
 	_fin("La CA se calcule de la même façon pour toutes les classes")
 
 
+## ==============================================================================
+## 6. LA CARACTÉRISTIQUE MAÎTRISÉE D'UNE CRÉATURE IMPORTÉE (5 janv. 2027)
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ DÉCISION DE L'AUTEUR : « si tu passes 0 dans les 3 champs avec la maîtrise + la meilleure des 2 stats…
+## tout ce qu'on peut déduire du compendium c'est les jets maîtrisés… et comme notre système n'utilise pas les 6
+## statistiques mais le meilleur de deux réparties sur 3 sauvegardes forcément là-dessus on a un écart ».
+##
+## Un compendium de 5e écrit un jet par CARACTÉRISTIQUE et ne connaît ni Vigueur, ni Réflexes, ni Volonté. Nos trois
+## sauvegardes prennent la meilleure de deux, si bien qu'une sauvegarde maîtrisée monterait avec la caractéristique
+## la plus FORTE — qui n'est pas forcément celle que le compendium maîtrise (mesuré sur Tiamat : +17 au lieu des +9
+## de son compendium, parce que son Intelligence dépasse sa Dextérité).
+##
+## `caracteristiques_maitrisees` dit donc LAQUELLE il maîtrise, et c'est elle qui parle. Les trois champs
+## `vigueur` / `reflexe` / `volonte` ne portent plus que l'ÉCART — 0 quand le compendium suit sa propre formule.
+func test_la_caracteristique_maitrisee_d_une_creature_importee() -> void:
+	_debut("Une créature importée dit quelle caractéristique porte sa sauvegarde")
+	var systeme_avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	# Une créature dont l'INTELLIGENCE dépasse la DEXTÉRITÉ, alors que son compendium maîtrise la Dextérité.
+	var bete := FicheEntite.new()
+	bete.nom = "Une bête"
+	bete.classe = GameConstants.Classes.MONSTRE
+	bete.edition = GameConstants.EditionD20.EDITION_5
+	bete.level = 10
+	bete.dexterite = 10
+	bete.intelligence = 26
+	bete.sauvegardes_maitrisees = ["reflexe"] as Array[String]
+	bete.caracteristiques_maitrisees = ["dexterite"] as Array[String]
+	var maitrise := bete.get_bonus_edition()
+	_egal(bete.get_part_de_caracteristique_de_sauvegarde("reflexe"), 0,
+		"La part est celle de la DEXTÉRITÉ (+0), pas la meilleure des deux (+8)")
+	_egal(bete.get_stat_totale("reflexe"), maitrise,
+		"…et le jet vaut la Dextérité plus la maîtrise, comme le compendium")
+
+	# ⚠️ ELLE N'EST LUE QUE POUR UNE SAUVEGARDE MAÎTRISÉE : sans la maîtrise, la meilleure des deux reprend la main.
+	bete.sauvegardes_maitrisees = [] as Array[String]
+	_egal(bete.get_part_de_caracteristique_de_sauvegarde("reflexe"), 8,
+		"Sans maîtrise, la meilleure des deux revient : +8")
+
+	# ⚠️ ET UNE FICHE QUI N'EN DÉCLARE AUCUNE — un héros — GARDE la règle de toujours.
+	var heros := FicheEntite.new()
+	heros.nom = "Un héros"
+	heros.classe = GameConstants.Classes.GUERRIER
+	heros.dexterite = 10
+	heros.intelligence = 26
+	_verifier(heros.caracteristiques_maitrisees.is_empty(), "Un héros n'en déclare aucune")
+	_egal(heros.get_part_de_caracteristique_de_sauvegarde("reflexe"), 8,
+		"…et sa part reste la meilleure de ses deux caractéristiques")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("Une créature importée dit quelle caractéristique porte sa sauvegarde")
+
+
 

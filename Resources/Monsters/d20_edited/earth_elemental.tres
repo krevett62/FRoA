@@ -74,8 +74,6 @@ constitution = 20
 intelligence = 5
 chance = 5
 classe_armure = 18
-vigueur = 5
-reflexe = -1
 resistances = {
 0: 50,
 1: 50,
@@ -85,9 +83,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 level = 5
-hd = "12d10+60"
-pv_actuels = 126
-pv_max = 126
+hd = "12d10+35"
+pv_actuels = 101
+pv_max = 101
 nb_attaques = 2
 degats = "2d8+5"
 "capacites_innées" = Array[ExtResource("1_e8uj7")]([SubResource("Resource_3fdav"), SubResource("Resource_6vmdc"), SubResource("Resource_gpo1w"), SubResource("Resource_x2n0g"), SubResource("Resource_v08eb")])

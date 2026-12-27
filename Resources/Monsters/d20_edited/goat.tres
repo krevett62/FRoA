@@ -54,7 +54,6 @@ force = 12
 constitution = 11
 intelligence = 2
 chance = 5
-vigueur = 1
 statuts_immunises = PackedStringArray()
 hd = "1d8"
 pv_actuels = 4

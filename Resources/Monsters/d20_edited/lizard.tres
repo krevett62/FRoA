@@ -36,7 +36,6 @@ dexterite = 11
 intelligence = 1
 sagesse = 8
 chance = 3
-volonte = -1
 statuts_immunises = PackedStringArray()
 hd = "1d4"
 pv_actuels = 2

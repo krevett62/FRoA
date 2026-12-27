@@ -25,5 +25,6 @@ style_magie = 2
 attaques = [1]
 scaling_dd = "2 + (niveau - 1) / 4"
 croissance = SubResource("Resource_3v212")
+pv_bonus_constitution = true
 xp_par_niveau = Array[int]([0, 100, 300, 600, 1000, 1600, 2400, 3500, 5000, 7000])
 cout_entrainement = Array[int]([0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000])

@@ -107,8 +107,6 @@ dexterite = 13
 sagesse = 12
 chance = 17
 classe_armure = 10
-reflexe = 1
-volonte = 3
 resistances = {
 0: 50,
 1: 50,

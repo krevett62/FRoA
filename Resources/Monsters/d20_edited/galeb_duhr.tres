@@ -74,9 +74,6 @@ intelligence = 11
 sagesse = 12
 chance = 11
 classe_armure = 14
-vigueur = 5
-reflexe = 2
-volonte = 1
 resistances = {
 0: 50,
 1: 50,
@@ -85,9 +82,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("paralysis", "poison", "petrified")
 level = 6
-hd = "9d8+45"
-pv_actuels = 85
-pv_max = 85
+hd = "9d8+15"
+pv_actuels = 55
+pv_max = 55
 degats = "2d6+5"
 "capacites_innées" = Array[ExtResource("1_a8hqc")]([SubResource("Resource_hwoti"), SubResource("Resource_vt8rj"), SubResource("Resource_2gg62"), SubResource("Resource_o3osm"), SubResource("Resource_3nult")])
 goldvalue = "0"

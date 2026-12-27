@@ -95,8 +95,6 @@ dexterite = 17
 intelligence = 11
 chance = 8
 classe_armure = 10
-vigueur = 3
-reflexe = 3
 resistances = {
 10: 100
 }

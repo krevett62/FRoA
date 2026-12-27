@@ -81,7 +81,6 @@ alignement = 3
 dexterite = 14
 sagesse = 8
 classe_armure = 15
-reflexe = 2
 statuts_immunises = PackedStringArray()
 hd = "6d6"
 pv_actuels = 21

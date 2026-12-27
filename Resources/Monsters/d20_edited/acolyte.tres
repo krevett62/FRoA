@@ -48,7 +48,6 @@ sprite = ExtResource("9_dnd")
 alignement = 0
 sagesse = 14
 chance = 11
-volonte = 2
 statuts_immunises = PackedStringArray()
 hd = "2d8"
 pv_actuels = 9

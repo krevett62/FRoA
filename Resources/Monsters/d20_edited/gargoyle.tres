@@ -82,7 +82,6 @@ intelligence = 6
 sagesse = 11
 chance = 7
 classe_armure = 15
-vigueur = 3
 resistances = {
 0: 50,
 1: 50,
@@ -91,9 +90,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("petrified", "poison")
 level = 2
-hd = "7d8+21"
-pv_actuels = 52
-pv_max = 52
+hd = "7d8+15"
+pv_actuels = 46
+pv_max = 46
 nb_attaques = 2
 degats = "1d6+2"
 type_effet = 1

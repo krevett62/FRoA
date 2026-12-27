@@ -57,8 +57,6 @@ constitution = 12
 intelligence = 8
 sagesse = 11
 classe_armure = 12
-vigueur = 1
-reflexe = 2
 resistances = {
 0: 50,
 1: 50,
@@ -66,9 +64,9 @@ resistances = {
 3: 100
 }
 statuts_immunises = PackedStringArray()
-hd = "2d6+2"
-pv_actuels = 9
-pv_max = 9
+hd = "2d6+1"
+pv_actuels = 8
+pv_max = 8
 degats = "2d6"
 type_effet = 3
 "capacites_innées" = Array[ExtResource("1_ufc86")]([SubResource("Resource_ew225"), SubResource("Resource_is3fg"), SubResource("Resource_33seg")])

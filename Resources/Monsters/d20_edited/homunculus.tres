@@ -67,7 +67,6 @@ dexterite = 15
 constitution = 11
 chance = 7
 classe_armure = 11
-reflexe = 2
 resistances = {
 12: 100
 }

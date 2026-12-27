@@ -74,17 +74,15 @@ intelligence = 6
 sagesse = 8
 chance = 5
 classe_armure = 12
-vigueur = 4
-volonte = -1
 resistances = {
 2: -25,
 12: 100
 }
 statuts_immunises = PackedStringArray("poison")
 level = 2
-hd = "9d10+18"
-pv_actuels = 67
-pv_max = 67
+hd = "9d10+14"
+pv_actuels = 63
+pv_max = 63
 degats = "2d12+4"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_ma2by")]([SubResource("Resource_ndh57"), SubResource("Resource_pcbrs"), SubResource("Resource_fr6rp"), SubResource("Resource_65ei8")])

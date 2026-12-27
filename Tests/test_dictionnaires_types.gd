@@ -165,6 +165,13 @@ func test_chaque_catalogue_alimente_ses_cles() -> void:
 		_cles_proposees(monstre, "sauvegardes_maitrisees"), GameConstants.SAUVEGARDES,
 		"⭐⭐⭐ Une créature non plus"
 	)
+	# ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE QUI PORTE CHAQUE SAUVEGARDE MAÎTRISÉE (5 janv. 2027) : c'est elle qui fait tenir les
+	# six jets d'un compendium de 5e dans nos trois sauvegardes, et son menu propose les SIX du d20 — une faute de
+	# frappe y serait aussi silencieuse que dans `sauvegardes_maitrisees`.
+	_egal(
+		_cles_proposees(monstre, "caracteristiques_maitrisees"), GameConstants.STATS_SYSTEME_D20,
+		"⭐⭐⭐⭐⭐ Une créature dit QUELLE caractéristique porte ses sauvegardes maîtrisées, parmi les six du d20"
+	)
 	_fin(titre)
 
 

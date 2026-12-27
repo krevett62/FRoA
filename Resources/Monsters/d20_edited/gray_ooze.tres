@@ -82,18 +82,15 @@ intelligence = 1
 sagesse = 6
 chance = 2
 classe_armure = 10
-vigueur = 3
-reflexe = -2
-volonte = -2
 resistances = {
 3: 50,
 4: 50,
 5: 50
 }
 statuts_immunises = PackedStringArray("blind", "charmed", "fear")
-hd = "3d8+9"
-pv_actuels = 22
-pv_max = 22
+hd = "3d8+6"
+pv_actuels = 19
+pv_max = 19
 degats = "1d6+1+2d6"
 "capacites_innées" = Array[ExtResource("1_ejkm6")]([SubResource("Resource_qsb8g"), SubResource("Resource_2i5y3"), SubResource("Resource_bj08m"), SubResource("Resource_m6hbn"), SubResource("Resource_hbcfj")])
 goldvalue = "0"

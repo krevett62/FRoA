@@ -91,7 +91,6 @@ force = 17
 constitution = 15
 sagesse = 11
 chance = 8
-vigueur = 3
 resistances = {
 0: 100,
 1: 100,
@@ -99,9 +98,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray()
 level = 4
-hd = "12d8+24"
-pv_actuels = 78
-pv_max = 78
+hd = "12d8+16"
+pv_actuels = 70
+pv_max = 70
 degats = "2d6+3"
 "capacites_innées" = Array[ExtResource("1_y5btr")]([SubResource("Resource_vwccp"), SubResource("Resource_vlbet"), SubResource("Resource_qnr03"), SubResource("Resource_667wc"), SubResource("Resource_nhncu"), SubResource("Resource_573pt")])
 goldvalue = "0"

@@ -61,13 +61,10 @@ constitution = 8
 sagesse = 14
 chance = 15
 classe_armure = 10
-vigueur = -1
-reflexe = 5
-volonte = 2
 statuts_immunises = PackedStringArray()
-hd = "1d4-1"
-pv_actuels = 1
-pv_max = 1
+hd = "1d4"
+pv_actuels = 2
+pv_max = 2
 "capacites_innées" = Array[ExtResource("1_fh8r7")]([ExtResource("2_0qa3y"), ExtResource("3_v8dqd"), ExtResource("4_utxgg"), ExtResource("5_thqbp"), ExtResource("6_07bds"), ExtResource("7_8oc12"), ExtResource("8_w80x0"), ExtResource("9_okttg"), ExtResource("10_roovs"), ExtResource("11_y3bcf"), ExtResource("12_boojh"), SubResource("Resource_55ab5"), SubResource("Resource_fy4xr"), SubResource("Resource_cjsy1")])
 usages_max_capacites = {
 "confusion": 1,

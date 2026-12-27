@@ -72,17 +72,14 @@ intelligence = 15
 sagesse = 15
 chance = 16
 classe_armure = 12
-vigueur = 2
-reflexe = 3
-volonte = 3
 resistances = {
 12: 100
 }
 statuts_immunises = PackedStringArray("charmed", "paralysis", "poison")
 level = 4
-hd = "9d10+9"
-pv_actuels = 58
-pv_max = 58
+hd = "9d10+5"
+pv_actuels = 54
+pv_max = 54
 degats = "2d6+3+3d6"
 type_effet = 1
 spell_slots_max = Array[int]([4, 3, 2, 0, 0, 0, 0, 0, 0, 0])

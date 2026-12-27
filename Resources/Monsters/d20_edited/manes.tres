@@ -45,9 +45,6 @@ intelligence = 3
 sagesse = 8
 chance = 4
 classe_armure = 10
-vigueur = 1
-reflexe = -1
-volonte = -1
 resistances = {
 3: 50,
 4: 50,
@@ -55,9 +52,9 @@ resistances = {
 12: 100
 }
 statuts_immunises = PackedStringArray("charmed", "fear", "poison")
-hd = "2d6+2"
-pv_actuels = 9
-pv_max = 9
+hd = "2d6+1"
+pv_actuels = 8
+pv_max = 8
 degats = "2d4"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_n2upp")]([SubResource("Resource_bqxki"), SubResource("Resource_oferh")])

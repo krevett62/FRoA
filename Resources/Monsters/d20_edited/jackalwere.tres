@@ -95,7 +95,6 @@ constitution = 11
 intelligence = 13
 sagesse = 11
 classe_armure = 10
-reflexe = 2
 resistances = {
 0: 100,
 1: 100,

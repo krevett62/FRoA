@@ -57,7 +57,6 @@ intelligence = 4
 sagesse = 11
 chance = 8
 classe_armure = 10
-reflexe = 2
 statuts_immunises = PackedStringArray()
 hd = "1d4"
 pv_actuels = 2

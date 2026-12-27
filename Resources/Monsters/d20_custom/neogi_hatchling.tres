@@ -77,7 +77,6 @@ dexterite = 13
 intelligence = 6
 chance = 9
 classe_armure = 10
-reflexe = 1
 statuts_immunises = PackedStringArray()
 hd = "3d4"
 pv_actuels = 7

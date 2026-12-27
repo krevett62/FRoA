@@ -115,7 +115,6 @@ force = 5
 dexterite = 11
 intelligence = 11
 chance = 12
-volonte = 1
 resistances = {
 3: 100,
 12: 100

@@ -91,16 +91,13 @@ intelligence = 5
 sagesse = 5
 chance = 5
 classe_armure = 13
-vigueur = 2
-reflexe = -1
-volonte = -3
 resistances = {
 12: 100
 }
 statuts_immunises = PackedStringArray("poison")
-hd = "2d8+2"
-pv_actuels = 11
-pv_max = 11
+hd = "2d8+1"
+pv_actuels = 10
+pv_max = 10
 nb_attaques = 2
 degats = "1d4+2"
 type_effet = 1

@@ -92,18 +92,16 @@ intelligence = 12
 sagesse = 12
 chance = 18
 classe_armure = 10
-vigueur = 2
-reflexe = 2
-volonte = 4
 resistances = {
 20: 50
 }
 statuts_immunises = PackedStringArray()
 level = 6
-hd = "14d8+28"
-pv_actuels = 91
-pv_max = 91
+hd = "14d8+16"
+pv_actuels = 79
+pv_max = 79
 sauvegardes_maitrisees = Array[String](["volonte"])
+caracteristiques_maitrisees = Array[String](["chance"])
 degats = "1d4+2"
 type_effet = 1
 portee = 2

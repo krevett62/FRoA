@@ -100,8 +100,6 @@ constitution = 16
 intelligence = 11
 chance = 12
 classe_armure = 12
-vigueur = 3
-reflexe = 3
 resistances = {
 0: 50,
 1: 50,
@@ -110,11 +108,12 @@ resistances = {
 }
 statuts_immunises = PackedStringArray()
 level = 5
-hd = "11d8+33"
-pv_actuels = 82
-pv_max = 82
+hd = "11d8+18"
+pv_actuels = 67
+pv_max = 67
 nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
+caracteristiques_maitrisees = Array[String](["dexterite", "sagesse"])
 degats = "1d6+3+2d6"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_xuj6r")]([SubResource("Resource_ijfjy"), SubResource("Resource_sc2ew"), SubResource("Resource_jhqe4"), SubResource("Resource_nitea"), SubResource("Resource_hls1v"), SubResource("Resource_56qsb")])

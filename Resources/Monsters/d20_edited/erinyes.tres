@@ -149,9 +149,6 @@ intelligence = 14
 sagesse = 14
 chance = 18
 classe_armure = 15
-vigueur = 4
-reflexe = 3
-volonte = 4
 resistances = {
 0: 50,
 1: 50,
@@ -162,11 +159,12 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("poison")
 level = 12
-hd = "18d8+72"
-pv_actuels = 153
-pv_max = 153
+hd = "18d8+24"
+pv_actuels = 105
+pv_max = 105
 nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+caracteristiques_maitrisees = Array[String](["force", "dexterite", "chance"])
 degats = "1d8+4+3d8"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_08hms")]([SubResource("Resource_3tbeq"), SubResource("Resource_o4p60"), SubResource("Resource_uv3hc"), SubResource("Resource_kolhn"), SubResource("Resource_sshy1"), SubResource("Resource_dvqc7"), SubResource("Resource_u41wa"), SubResource("Resource_ly1ai"), SubResource("Resource_ud2lf")])

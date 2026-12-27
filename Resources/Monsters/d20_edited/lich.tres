@@ -181,9 +181,6 @@ intelligence = 20
 sagesse = 14
 chance = 16
 classe_armure = 14
-vigueur = 3
-reflexe = 5
-volonte = 2
 resistances = {
 0: 100,
 1: 100,
@@ -195,10 +192,11 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "poison")
 level = 21
-hd = "18d8+54"
-pv_actuels = 135
-pv_max = 135
+hd = "18d8-9"
+pv_actuels = 72
+pv_max = 72
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+caracteristiques_maitrisees = Array[String](["constitution", "intelligence", "sagesse"])
 degats = "3d6"
 type_effet = 4
 spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])

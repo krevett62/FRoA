@@ -47,7 +47,6 @@ sprite = ExtResource("9_1gpcg")
 alignement = 0
 intelligence = 14
 chance = 11
-reflexe = 2
 statuts_immunises = PackedStringArray()
 hd = "2d8"
 pv_actuels = 9

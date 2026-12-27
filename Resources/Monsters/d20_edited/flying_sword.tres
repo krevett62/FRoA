@@ -66,9 +66,6 @@ intelligence = 1
 sagesse = 5
 chance = 1
 classe_armure = 15
-vigueur = 1
-reflexe = 2
-volonte = -3
 resistances = {
 12: 100,
 20: 100
@@ -78,6 +75,7 @@ hd = "5d6"
 pv_actuels = 17
 pv_max = 17
 sauvegardes_maitrisees = Array[String](["reflexe"])
+caracteristiques_maitrisees = Array[String](["dexterite"])
 degats = "1d8+1"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_rnm53")]([SubResource("Resource_205xx"), SubResource("Resource_gwd4u"), SubResource("Resource_esqax"), SubResource("Resource_w7fp3")])

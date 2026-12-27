@@ -71,7 +71,6 @@ sprite = ExtResource("9_dnd")
 dexterite = 16
 intelligence = 11
 classe_armure = 10
-reflexe = 3
 statuts_immunises = PackedStringArray()
 hd = "3d8"
 pv_actuels = 13

@@ -106,16 +106,15 @@ dexterite = 14
 constitution = 15
 sagesse = 11
 classe_armure = 10
-vigueur = 2
-reflexe = 2
 resistances = {
 12: 100
 }
 statuts_immunises = PackedStringArray("poison")
-hd = "2d6+4"
-pv_actuels = 11
-pv_max = 11
+hd = "2d6+2"
+pv_actuels = 9
+pv_max = 9
 sauvegardes_maitrisees = Array[String](["reflexe"])
+caracteristiques_maitrisees = Array[String](["dexterite"])
 degats = "1d4+2"
 type_effet = 1
 portee = 2

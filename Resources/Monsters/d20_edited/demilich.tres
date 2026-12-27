@@ -179,8 +179,6 @@ intelligence = 20
 sagesse = 17
 chance = 20
 classe_armure = 15
-reflexe = 5
-volonte = 5
 resistances = {
 0: 100,
 1: 100,
@@ -195,6 +193,7 @@ hd = "20d4"
 pv_actuels = 80
 pv_max = 80
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+caracteristiques_maitrisees = Array[String](["constitution", "intelligence", "chance"])
 "capacites_innées" = Array[ExtResource("1_bw72a")]([SubResource("Resource_6omrh"), SubResource("Resource_nowim"), SubResource("Resource_cvosp"), SubResource("Resource_4l6wl"), SubResource("Resource_wfalx"), SubResource("Resource_44esw"), SubResource("Resource_dw5ua"), SubResource("Resource_f0enu"), SubResource("Resource_n88ky"), SubResource("Resource_sbgvw"), SubResource("Resource_pa7ao")])
 goldvalue = "0"
 xp_donnee = 20000

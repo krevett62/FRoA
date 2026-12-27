@@ -84,8 +84,6 @@ constitution = 16
 intelligence = 6
 chance = 7
 classe_armure = 10
-vigueur = 3
-reflexe = 3
 resistances = {
 0: 50,
 1: 50,
@@ -95,9 +93,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 level = 5
-hd = "12d10+36"
-pv_actuels = 102
-pv_max = 102
+hd = "12d10+21"
+pv_actuels = 87
+pv_max = 87
 nb_attaques = 2
 degats = "2d6+3"
 type_effet = 3

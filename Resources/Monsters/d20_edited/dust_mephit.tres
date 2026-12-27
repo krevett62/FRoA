@@ -111,7 +111,6 @@ dexterite = 14
 intelligence = 9
 sagesse = 11
 classe_armure = 10
-reflexe = 2
 resistances = {
 3: -25,
 12: 100

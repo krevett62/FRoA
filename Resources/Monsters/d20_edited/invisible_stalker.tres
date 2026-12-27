@@ -73,9 +73,6 @@ constitution = 14
 sagesse = 15
 chance = 11
 classe_armure = 10
-vigueur = 3
-reflexe = 4
-volonte = 2
 resistances = {
 0: 50,
 1: 50,
@@ -84,9 +81,9 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
 level = 6
-hd = "16d8+32"
-pv_actuels = 104
-pv_max = 104
+hd = "16d8+20"
+pv_actuels = 92
+pv_max = 92
 nb_attaques = 2
 degats = "2d6+3"
 "capacites_innées" = Array[ExtResource("1_beugs")]([SubResource("Resource_i7ugb"), SubResource("Resource_p3m8i"), SubResource("Resource_h15pk"), SubResource("Resource_uqoxi"), SubResource("Resource_euooh")])

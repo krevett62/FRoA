@@ -45,7 +45,6 @@ force = 11
 dexterite = 12
 sagesse = 11
 classe_armure = 11
-reflexe = 1
 statuts_immunises = PackedStringArray()
 hd = "2d8"
 pv_actuels = 9

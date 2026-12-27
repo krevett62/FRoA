@@ -87,8 +87,6 @@ constitution = 11
 intelligence = 7
 chance = 8
 classe_armure = 12
-vigueur = 1
-reflexe = 2
 resistances = {
 0: 50,
 1: 50,

@@ -287,11 +287,18 @@ func test_un_don_donne_des_pv_par_niveau() -> void:
 
 
 ## ==============================================================================
-## 4. LES MÊMES CHAMPS SUR UN MONSTRE : HORS JEU, COMME LA CA
+## 4. LES CHAMPS D'UN MONSTRE : LA CONSTITUTION SE LIT, ELLE NE S'ÉCRIT PAS
 ## ==============================================================================
 
-func test_un_monstre_ne_compte_pas_les_des_de_la_race() -> void:
-	_debut("Un monstre porte ses PV finaux : ni Constitution, ni dés de race dedans")
+## ⭐⭐⭐ RÉÉCRIT LE 5 JANV. 2027 (demande de l'auteur : « il ne reste plus que les pv à régler pour que les monstres
+## calculent comme tout le monde… et la solution est facile : on coche la case utilise la constitution dans la
+## classe monstre et on retire la part de la constitution incluse dans les hd de la fiche ») : la classe MONSTRE
+## accorde désormais la Constitution et les fiches ne la portent plus. ⚠️ C'est L'ESSAI qu'on répare, jamais la
+## donnée : il affirmait « sa part de Constitution reste nulle », ce qui est exactement ce que l'auteur a demandé
+## de changer. Ce qu'il surveille maintenant, c'est que le monstre compte cette part PAR LA RÈGLE — celle de tout
+## le monde — et que son champ `pv_max` reste une BASE, jamais un total.
+func test_un_monstre_compte_sa_constitution_comme_tout_le_monde() -> void:
+	_debut("Un monstre compte sa Constitution comme tout le monde — et son champ reste une base")
 	_isoler_sauvegardes()
 	var systeme_avant := GameState.systeme_de_regles
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
@@ -308,17 +315,22 @@ func test_un_monstre_ne_compte_pas_les_des_de_la_race() -> void:
 	bete.pv_max = 8
 	bete.pv_actuels = 8
 
-	_egal(bete.get_pv_de_constitution(), 0, "Sa part de Constitution reste nulle")
-	_egal(bete.get_pv_bonus_de_race(5), 5, "…mais la formule de la race se lit (c'est la donnée qui parle)")
+	var niveaux := bete.level + bete.get_niveaux_de_race()
 	_egal(
-		bete.get_pv_max_totale(), bete.pv_max + bete.get_pv_bonus_de_race(),
-		"Son maximum = son champ + le bonus de la race, sans Constitution"
+		bete.get_pv_de_constitution(), bete.get_modificateur("constitution") * niveaux,
+		"Sa part de Constitution se lit à la règle, par niveau et par dé de vie de sa race"
+	)
+	_egal(bete.get_pv_bonus_de_race(5), 5, "…et la formule de la race se lit (c'est la donnée qui parle)")
+	_egal(
+		bete.get_pv_max_totale(),
+		bete.pv_max + bete.get_pv_de_constitution() + bete.get_pv_bonus_de_race(),
+		"Son maximum = son champ + la Constitution + le bonus de la race"
 	)
 
 	_rendre_la_race(id, ancienne)
 	GameState.systeme_de_regles = systeme_avant
 	_rendre_les_sauvegardes()
-	_fin("Un monstre porte ses PV finaux : ni Constitution, ni dés de race dedans")
+	_fin("Un monstre compte sa Constitution comme tout le monde — et son champ reste une base")
 
 
 ## ==============================================================================

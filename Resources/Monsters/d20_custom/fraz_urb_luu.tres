@@ -164,9 +164,7 @@ intelligence = 26
 sagesse = 24
 chance = 26
 classe_armure = 17
-vigueur = 8
-reflexe = 8
-volonte = 7
+vigueur = -1
 resistances = {
 0: 100,
 1: 100,
@@ -178,11 +176,12 @@ resistances = {
 }
 statuts_immunises = PackedStringArray("charmed", "fear", "poison")
 level = 23
-hd = "28d10+196"
-pv_actuels = 350
-pv_max = 350
+hd = "28d10+35"
+pv_actuels = 189
+pv_max = 189
 nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+caracteristiques_maitrisees = Array[String](["force", "intelligence", "sagesse"])
 degats = "4d6+9"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_5g2mn")]([SubResource("Resource_40nm6"), SubResource("Resource_r2b1n"), ExtResource("3_oe1io"), ExtResource("4_elfb3"), ExtResource("5_bjiw3"), ExtResource("6_vwwld"), ExtResource("7_dw6tm"), ExtResource("8_e2s7y"), ExtResource("9_tjq8u"), ExtResource("10_pmr4p"), ExtResource("11_qnnd8"), ExtResource("12_0bdta"), ExtResource("13_ththr"), SubResource("Resource_hrvow"), SubResource("Resource_2xqja"), SubResource("Resource_seqyi"), SubResource("Resource_ch1ip"), SubResource("Resource_qm0p7"), SubResource("Resource_jn0os"), SubResource("Resource_sboes"), SubResource("Resource_yml2s"), SubResource("Resource_0jbo7"), SubResource("Resource_1bey4")])

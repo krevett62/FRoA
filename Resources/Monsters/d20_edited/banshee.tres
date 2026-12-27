@@ -111,8 +111,6 @@ intelligence = 12
 sagesse = 11
 chance = 17
 classe_armure = 10
-reflexe = 2
-volonte = 3
 resistances = {
 0: 50,
 1: 50,
@@ -131,6 +129,7 @@ hd = "13d8"
 pv_actuels = 58
 pv_max = 58
 sauvegardes_maitrisees = Array[String](["volonte"])
+caracteristiques_maitrisees = Array[String](["chance"])
 degats = "3d6+2"
 type_effet = 10
 "capacites_innées" = Array[ExtResource("1_hj3tq")]([SubResource("Resource_8qpud"), SubResource("Resource_oyun6"), SubResource("Resource_qo8gj"), SubResource("Resource_7hlrq"), SubResource("Resource_t7hkn"), SubResource("Resource_4hb1l")])
