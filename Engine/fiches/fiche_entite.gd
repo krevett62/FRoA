@@ -5059,7 +5059,88 @@ func get_slots_max(niveau: int) -> int:
 		if eff.cible_stat == GameConstants.EffectTarget.EMPLACEMENTS_SORTS \
 				and int(modif.get("niveau", 1)) == maxi(1, niveau):
 			total += int(modif.valeur)
-	return maxi(0, total)
+	# ⭐⭐⭐⭐⭐ PUIS LES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE D'INCANTATION (règle de la 3e, 6 janv. 2027), LUS EN
+	# DIRECT : ils ne sont jamais rangés dans la table, donc une caractéristique qui monte les déplace sans réécriture
+	# (voir get_bonus_d_emplacements, et `_rattraper_les_emplacements_bonus` pour ce qui les fait arriver pleins).
+	return maxi(0, total + get_bonus_d_emplacements(niveau))
+
+
+## ⭐⭐⭐⭐⭐ COMBIEN D'EMPLACEMENTS BONUS LA CARACTÉRISTIQUE D'INCANTATION DONNE À CE NIVEAU DE SORT — la seule porte de
+## cette règle, et elle évalue LA FORMULE ÉCRITE PAR L'AUTEUR (7 janv. 2027 : « il faut changer le type de variable … car
+## j'aimerais pouvoir personnaliser la formule »).
+##
+##     max(0, (4 + mod_incantation - niveau_slot) / 4)
+##
+## où `mod_incantation` est le modificateur de sa caractéristique d'incantation et `niveau_slot` le NIVEAU DU SORT (1 à 9)
+## — jamais celui du personnage, qui garde le mot `niveau`. ⚠️ La formule est lue par `Formules.valeur`, donc elle
+## dispose de tout le vocabulaire du moteur (`min`/`max`, parenthèses, `+ - * /` avec la division ENTIÈRE du projet).
+##
+## ⚠️⚠️ LES TROIS GARDE-FOUS, DANS L'ORDRE OÙ ILS SONT LUS :
+##   1. LA FORMULE DOIT ÊTRE ÉCRITE (vidE = règle éteinte) ET LA CARACTÉRISTIQUE D'INCANTATION AUSSI — la classe
+##      d'abord, la sous-classe ensuite (`_formule_des_emplacements_bonus`) ; sans caractéristique, `mod_incantation`
+##      n'existe pas ;
+##   2. IL FAUT DÉJÀ EN AVOIR AU MOINS UN DE CE NIVEAU (règle de l'auteur : « ces slots bonus requièrent que le personnage
+##      en ait déjà acquis au moins 1 du niveau équivalent ») — `base` est la ligne de la CLASSE ET DE SA VOIE, jamais
+##      les dons ;
+##   3. LE RÉSULTAT EST PLAFONNÉ À ZÉRO : un modificateur négatif n'en donne aucun, quelle que soit la formule — celle de
+##      référence le dit déjà par son propre `max(0, …)`, et la fiche ne s'y fie pas pour autant.
+##
+## ⚠️ `base` sert au GARDE-FOU °2 quand un appelant compare DEUX niveaux (« avant la montée », « après ») : il donne la
+## ligne à lire au lieu de la table du moment. À −1, c'est la table du personnage qui parle.
+func get_bonus_d_emplacements(niveau: int, base: int = -1) -> int:
+	if niveau <= 0:
+		return 0
+	if base < 0:
+		base = 0
+		if not spell_slots_max.is_empty():
+			base = spell_slots_max[clampi(niveau - 1, 0, spell_slots_max.size() - 1)]
+	if base <= 0:
+		return 0
+	var formule := _formule_des_emplacements_bonus()
+	if formule.is_empty():
+		return 0
+	var caracteristique := get_caracteristique_incantation()
+	if caracteristique == GameConstants.Abilities.NONE:
+		return 0
+	var modificateur := get_modificateur(nom_stat_pour_ability(caracteristique))
+	return maxi(0, Formules.valeur(
+		formule, level, false, get_caracteristiques_pour_formule(), Formules.mots_du_slot(niveau, modificateur)
+	))
+
+
+## ⭐⭐⭐⭐⭐ LA FORMULE DE CETTE RÈGLE POUR CE PERSONNAGE, OU UNE CHAÎNE VIDE QUAND ELLE NE S'APPLIQUE PAS — celle de la
+## CLASSE si elle en écrit une, celle de sa SOUS-CLASSE sinon, et jamais les deux ensemble : deux formules différentes ne
+## peuvent pas se contredire, et c'est le même ordre de lecture que la caractéristique d'incantation (la fiche, puis la
+## classe, puis la voie).
+func _formule_des_emplacements_bonus() -> String:
+	var def_classe := get_definition_classe()
+	if def_classe != null and not def_classe.formule_des_emplacements_bonus.strip_edges().is_empty():
+		return def_classe.formule_des_emplacements_bonus
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null and not def_sous_classe.formule_des_emplacements_bonus.strip_edges().is_empty():
+		return def_sous_classe.formule_des_emplacements_bonus
+	return ""
+
+
+## ⭐⭐⭐⭐⭐ CE QUI FAIT ARRIVER PLEINS LES EMPLACEMENTS BONUS D'UN NIVEAU QUI VIENT D'EN GAGNER — c'est exactement le
+## geste de `_ajuster_emplacements`, appliqué à la part du MODIFICATEUR au lieu de la table.
+##
+## ⚠️⚠️ POURQUOI IL FAUT LE FAIRE, ALORS QUE LE BONUS SE LIT TOUT SEUL : parce qu'un maximum qui monte ne remplit rien.
+## Un personnage qui gagne son PREMIER emplacement de niveau 3 — le garde-fou °2 s'ouvre alors — verrait « 1/2 » et ne
+## pourrait pas lancer son sort avant le prochain repos. Le livre veut le contraire, et la fiche fait comme pour les
+## emplacements de la table : ce qui APPARAÎT arrive plein (même règle que `_ajuster_emplacements`).
+##
+## `base_avant` et `base_apres` sont les lignes de la classe et de sa voie AVANT et APRÈS le changement (une montée de
+## niveau, l'arrivée d'une voie) : c'est d'elles que dépend le garde-fou °2, donc c'est par elles que le bonus se compare.
+func _rattraper_les_emplacements_bonus(base_avant: Array[int], base_apres: Array[int]) -> void:
+	for i in range(spell_slots_max.size()):
+		var avant := get_bonus_d_emplacements(i + 1, base_avant[i] if i < base_avant.size() else 0)
+		var apres := get_bonus_d_emplacements(i + 1, base_apres[i] if i < base_apres.size() else 0)
+		if apres <= avant:
+			continue
+		while spell_slots_actuels.size() <= i:
+			spell_slots_actuels.append(0)
+		spell_slots_actuels[i] = maxi(0, spell_slots_actuels[i] + (apres - avant))
 
 
 ## AVEC QUEL emplacement ce sort peut-il partir ? Renvoie le niveau à dépenser, 0 quand la
@@ -8675,6 +8756,18 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 	var est_d100 := def_classe.systeme == GameConstants.SystemeRegles.D100
 	var croissance := def_classe.croissance
 
+	# ⭐⭐⭐⭐⭐ LA MONTÉE NE FAIT PAS PERDRE LA PLACE QU'ELLE DONNE (mesuré le 7 janv. 2027). La règle de l'auteur (9 déc.
+	# 2026 : « ce qui est gagné doit se refléter dans les pv actuels pas seulement sur le max ») tient en une ligne,
+	# mais elle ne se vérifie qu'à la TOUTE FIN : le maximum grandit PLUSIEURS fois pendant une montée — le dé, puis
+	# le niveau qui relit la Constitution, puis les CAPACITÉS du niveau (un don qui donne « +2 PV par niveau ») — et
+	# un remplissage posé au milieu laisse passer les derniers. Mesuré par un essai qui l'a dit, lui : « +10 sur le
+	# maximum, +8 sur les actuels ».
+	#
+	# ⚠️⚠️ ON RETIENT DONC L'ÉCART, PAS UN MONTANT : ce qui manquait au héros avant de monter (zéro s'il était plein),
+	# et on le lui rend à la fin. Un héros plein y reste ; un BLESSÉ garde exactement sa distance au maximum, il ne
+	# se fait ni soigner ni creuser par une montée de niveau.
+	var manque_avant := maxi(0, get_pv_max_totale() - pv_actuels)
+
 	# Un SEUL tirage de croissance pour ce niveau : les CARACTÉRISTIQUES qu'elle donne.
 	var gains: Dictionary = {}
 	if croissance != null:
@@ -8778,6 +8871,9 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 		var emplacements_apres := get_emplacements_du_niveau(level)
 		if emplacements_apres != emplacements_avant:
 			_ajuster_emplacements(emplacements_avant, emplacements_apres)
+			# ⭐ ET LA PART DU MODIFICATEUR SUIT LE MÊME CHEMIN (voir get_bonus_d_emplacements) : un palier qui ouvre le
+			# PREMIER emplacement d'un niveau de sort ouvre du même coup ses emplacements bonus, et ils arrivent pleins.
+			_rattraper_les_emplacements_bonus(emplacements_avant, emplacements_apres)
 
 	# 3bis. LES RÉSERVES. Leur règle ne dépend PAS du système — une classe du d100 a une réserve
 	# magique elle aussi, le classeur l'appelle des TP. Un seul endroit, donc : la TABLE de la
@@ -8888,6 +8984,11 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 
 	# 7. Les choix ouverts à ce niveau attendent que le joueur tranche (écran de la fiche).
 	_ouvrir_les_choix(def_classe, level, logs)
+
+	# ⭐⭐⭐⭐⭐ LE PLEIN SUIT LE MAXIMUM, ET C'EST LA DERNIÈRE LIGNE QUI COMPTE (voir `manque_avant`, retenu en tête de
+	# la montée) : tout ce que ce niveau a fait grandir est arrivé avant — le dé, la part de Constitution, le bonus
+	# de la race, et les CAPACITÉS qu'il vient d'apprendre (leur don « +2 PV par niveau », par exemple).
+	pv_actuels = maxi(pv_actuels, get_pv_max_totale() - manque_avant)
 
 	return logs
 
@@ -9045,6 +9146,47 @@ func rattraper_les_sorts_manquants() -> int:
 ## pas se retrouver avec les sorts de tout le jeu, c'est le champ `classe` des sorts qui parle.
 func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
 	return _est_dans_la_liste(cap, def_classe.sorts_disponibles, def_classe.id, def_classe)
+
+
+## ⭐⭐⭐⭐⭐ LE MÊME « OUI », POUR LA LISTE D'UNE VOIE (6 janv. 2027) — et c'est la SEULE lecture qui vaut pour elle.
+##
+## ⚠️⚠️ POURQUOI ELLE A SON PROPRE LECTEUR : un sort ne connaît que des CLASSES (`FicheCapacite.classes`), jamais une
+## sous-classe — la question « ce sort appartient-il à cette voie ? » n'a donc pas de sens dans le catalogue. Une voie
+## se lit autrement : elle nomme ses sorts (`sorts_disponibles`), ou elle dit de QUELLE CLASSE elle emprunte la liste
+## (`DefinitionSousClasse.classe_de_sorts`, le chevalier occultiste puisant dans celle du magicien). Et c'est la CLASSE
+## qui garde la main sur l'édition, même ici (voir `_est_dans_la_liste`).
+##
+## ⚠️ `classe_de_sorts = ALL` (le défaut) veut dire « je n'emprunte rien » : c'est le cas d'une voie qui ne touche pas à
+## la magie, et sa liste vide ne doit alors rien laisser passer du catalogue.
+func _est_de_la_liste_de_la_voie(cap: FicheCapacite, def_sous_classe: DefinitionSousClasse) -> bool:
+	return _est_dans_la_liste(
+		cap, def_sous_classe.sorts_disponibles, def_sous_classe.classe_de_sorts, get_definition_classe()
+	)
+
+
+## ⭐⭐⭐⭐⭐ CE SORT EST-IL DE CE PERSONNAGE — de sa CLASSE ou de sa VOIE ? C'est la question que pose le POOL d'un choix
+## (voir `_ajouter_candidat`), et la seule réponse qui empêche un mage de se voir proposer les sorts d'un clerc.
+##
+## ⚠️ LES DEUX SOURCES SONT INDÉPENDANTES ET SE RÉUNISSENT : la classe (son champ `classe`/`classes` sur les sorts, plus
+## sa liste), puis la voie (sa liste et la classe qu'elle emprunte). Un sort de la liste d'une voie reste donc proposable
+## même si aucune classe ne le revendique.
+## ⚠️ ET UN SORT QUI NE DIT AUCUNE CLASSE NE FERME RIEN : les trois « oui » ci-dessus sont ceux d'un sort ÉTIQUETÉ. Un
+## sort dont aucune classe n'est écrite (`get_classes()` vide — le défaut du catalogue, et l'état d'un sort que l'auteur
+## vient d'écrire) n'a rien dit qu'on puisse lui opposer : il reste proposable. C'est le sens du champ `classe = ALL`
+## (« proposé à tout le monde »), et la MESURE qui autorise cette indulgence est faite : dans le catalogue d'aujourd'hui,
+## AUCUN sort de niveau (`niveau_slot >= 0`) n'est sans étiquette — les seuls qui le sont (potions, fioles, riposte,
+## invocation de debug) portent la sentinelle -1 et sont déjà écartés par la règle (1) ; écarter ici les sorts muets
+## d'étiquette ne corrigerait donc rien du défaut de l'auteur, et fermerait la porte à tout sort qu'il écrit à la main
+## sans cocher de classe — un piège silencieux, alors que le clerc, lui, ne reçoit TOUJOURS pas ces sorts (c'est
+## `_est_de_la_liste` qui parle pour « connaître toute sa liste », et elle n'a pas bougé).
+func _est_un_sort_de_ce_personnage(cap: FicheCapacite) -> bool:
+	var def_classe := get_definition_classe()
+	if def_classe != null and _est_de_la_liste(cap, def_classe):
+		return true
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null and _est_de_la_liste_de_la_voie(cap, def_sous_classe):
+		return true
+	return cap.get_classes().is_empty()
 
 
 ## ⭐⭐⭐⭐⭐ LA MÊME QUESTION, POSÉE À UNE LISTE QUELCONQUE (6 janv. 2027) — LE CORPS EST ICI, et les DEUX listes qui
@@ -9455,7 +9597,12 @@ func appliquer_sous_classe() -> Array[String]:
 	initialiser_usages_journaliers()
 
 	var avant := spell_slots_max.duplicate()
-	_ajuster_emplacements(avant, get_emplacements_du_niveau(level))
+	var apres := get_emplacements_du_niveau(level)
+	_ajuster_emplacements(avant, apres)
+	# ⭐⭐⭐⭐ ET LES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE (6 janv. 2027) : une voie qui écrit la caractéristique
+	# d'incantation d'une classe qui n'en avait aucune ouvre, du même geste, les emplacements bonus de la règle de la 3e
+	# — et ils arrivent PLEINS, comme ceux de la table (voir get_bonus_d_emplacements).
+	_rattraper_les_emplacements_bonus(avant, apres)
 	for appris in appliquer_sorts_de_liste():
 		logs.append("Sort connu : %s" % appris.nom)
 
@@ -9621,6 +9768,27 @@ func _ajouter_candidat(liste: Array[FicheCapacite], cap: FicheCapacite, possedes
 		# proposer que des sorts de 3e (voir _est_de_l_edition_de_la_classe, la règle et ses trois
 		# exceptions — dont le d100, qui garde tout son catalogue).
 		if not _est_de_l_edition_de_la_classe(cap, def_classe):
+			return
+		# (2bis) ⭐⭐⭐⭐⭐ UN SORT D'UNE AUTRE CLASSE NE SE PROPOSE PAS À CELLE-CI (6 janv. 2027, défaut remonté par
+		# l'auteur : « mon mage a dans sa liste des sorts de clerc également »).
+		#
+		# ⚠️⚠️ CE QUI SE PASSAIT : le pool d'un choix valait « tout le catalogue » dès que la classe ne déclarait aucune
+		# liste — ce qui est le cas du mage —, et les quatre règles ci-dessus ne regardaient que le SORT (édition, effets,
+		# emplacement). Rien ne demandait à qui il APPARTIENT, alors que le catalogue le dit (le champ `classe`/`classes`
+		# de chaque .tres). Un mage de niveau 1 se voyait donc proposer 52 sorts, dont ceux des clercs.
+		#
+		# ⭐ LA RÈGLE EST CELLE QUI EXISTAIT DÉJÀ POUR LA LISTE D'UNE CLASSE (`_est_de_la_liste`) : le sort s'inscrit
+		# lui-même chez ses classes, et la classe peut en plus inscrire les siens par sa liste (`DefinitionClasse.sorts_disponibles`)
+		# ou en emprunter une à une classe (`DefinitionSousClasse.classe_de_sorts`). Les deux sources se réunissent.
+		#
+		# ⚠️ ELLE NE PARLE QUE DU d20 : les sorts de l'autre jeu n'ont pas de classe à eux (leurs « pouvoirs » sont
+		# tagués « aucune classe »), et leur catalogue doit rester entier — c'est exactement la garde de la règle
+		# précédente, et sans elle le d100 perdrait TOUS ses pouvoirs.
+		if (
+			def_classe != null
+			and def_classe.systeme == GameConstants.SystemeRegles.D20
+			and not _est_un_sort_de_ce_personnage(cap)
+		):
 			return
 		# (3) UN SORT QUI NE FAIT RIEN NE SE PROPOSE PAS (voir FicheCapacite.a_des_effets_reels) : les
 		# coquilles de l'import se gardent au catalogue pour le référencement, jamais dans un choix — un

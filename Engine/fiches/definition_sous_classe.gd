@@ -116,6 +116,28 @@ func _les_identifiants_des_dons() -> Array[String]:
 ## règle lue au niveau du personnage, ou une ligne par niveau de personnage) : c'est le MÊME lecteur.
 @export var emplacements: Array = []
 
+## ⭐⭐⭐⭐⭐ LA LISTE DE SORTS QU'ELLE EMPRUNTE À UNE CLASSE (`ALL` = aucune) — le cas du chevalier occultiste, qui
+## puise dans la liste du magicien comme dans le livre.
+##
+## ⚠️⚠️ POURQUOI CE CHAMP EXISTE : un sort dit lui-même à quelles CLASSES il appartient (`FicheCapacite.classes`), et
+## il n'en connaît aucune sous-classe — c'est la règle déjà écrite pour sa LISTE (voir `FicheEntite._est_dans_la_liste`,
+## où `ALL` veut dire « ne pose pas cette question »). Une voie qui ouvre la magie doit donc dire de quelle liste elle
+## vit : celle qu'elle écrit à la main (`sorts_disponibles`), celle qu'elle emprunte ici, ou les deux — la fiche réunit.
+##
+## ⭐ Sans lui, une voie qui ne nomme aucun sort ne proposerait RIEN (les sorts de sa classe parente n'existent pas : un
+## guerrier n'a aucun sort à son nom) et son choix resterait ouvert sans candidat.
+@export var classe_de_sorts: GameConstants.Classes = GameConstants.Classes.ALL
+
+## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE D'INCANTATION, EN FORMULE — même champ, même vocabulaire et même
+## lecteur que sur `DefinitionClasse` (c'est là que la formule de référence, ses trois mots et ses garde-fous sont
+## écrits) : une voie qui ouvre la magie peut l'apporter elle aussi, puisque c'est elle qui écrit la caractéristique
+## d'incantation d'une classe qui n'en avait aucune.
+##
+## ⚠️ LA FICHE N'EN LIT QU'UNE SEULE À LA FOIS : la CLASSE d'abord (si sa formule est écrite), la SOUS-CLASSE sinon
+## (voir `FicheEntite._formule_des_emplacements_bonus`) — deux formules différentes ne peuvent donc pas se contredire.
+## Et vide veut dire « je ne l'apporte pas ».
+@export var formule_des_emplacements_bonus: String = ""
+
 ## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION de ce que cette voie ouvre : celle d'une classe qui n'en avait aucune
 ## (voir `FicheEntite.get_caracteristique_incantation`, qui lit la fiche, puis la classe, puis cette voie).
 ## `NONE` (le défaut) laisse la classe parler — le cas de toute voie qui ne touche pas à la magie.

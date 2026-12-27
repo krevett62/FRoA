@@ -19,10 +19,10 @@ duree_tours = 10
 script = ExtResource("2_15oa6")
 id = "shield_of_faith"
 nom = "Shield of Faith"
-classes = Array[int]([32, 3, 5])
 description = "École : Abjuration   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a small parchment with a bit of holy text written on it)
 
 A shimmering field appears and surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
+classes = Array[int]([32, 3, 5])
 niveau_slot = 1
 cible = 1
 effets = Array[ExtResource("1_fus3w")]([SubResource("Resource_ziva_etat")])

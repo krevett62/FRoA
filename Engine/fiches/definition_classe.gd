@@ -306,6 +306,39 @@ const NIVEAUX_SORTS: int = 9
 ## ⚠️ La division TRONQUE VERS ZÉRO (comme le `Fix()` du classeur) : `(5-5)/2` vaut 0, et
 ## `(4-5)/2` vaut 0 lui aussi — d'où les décalages des formules ci-dessus.
 @export var emplacements: Array = []
+
+## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE D'INCANTATION — LA FORMULE EST LA VÔTRE (7 janv. 2027 : « il
+## faut changer le type de variable … car j'aimerais pouvoir personnaliser la formule »).
+##
+## LA FORMULE DE RÉFÉRENCE, celle de l'auteur :
+##     max(0, (4 + mod_incantation - niveau_slot) / 4)
+##
+## LES TROIS MOTS QU'ELLE PEUT CITER, et il n'y en a pas d'autres ici :
+##   • `mod_incantation` — le MODIFICATEUR de la caractéristique d'incantation du lanceur ;
+##   • `niveau_slot`     — le NIVEAU DU SORT dont on compte les emplacements (1 à 9) ;
+##   • `niveau`          — le niveau du PERSONNAGE, le sens habituel du projet (et les mots de caractéristiques,
+##     `MOD_INT` compris, sont là aussi — voir `Formules`).
+## Le reste est le vocabulaire du moteur : `min`/`max`, parenthèses, `+ - * /` (division ENTIÈRE, tronquée vers zéro).
+##
+## CE QUE CETTE FORMULE DONNE, vérifié (ce sont ses exemples) :
+##     +1 → 1 emplacement de niveau 1, rien au-delà
+##     +5 → 2 de niveau 1, puis 1 pour les niveaux 2 à 5
+##     +9 → 3 de niveau 1, 2 pour les niveaux 2 à 5, 1 pour les niveaux 6 à 9
+##
+## ⚠️⚠️ UNE FORMULE VIDE EST LA RÈGLE ÉTEINTE : c'est l'option, et elle s'allume CLASSE PAR CLASSE (ou par voie).
+## ET LES TROIS GARDE-FOUS, tous dans `FicheEntite.get_bonus_d_emplacements`, qui est la SEULE porte :
+##   • IL FAUT DÉJÀ AU MOINS UN EMPLACEMENT de ce niveau (règle de l'auteur : « ces slots bonus requièrent que le
+##     personnage en ait déjà acquis au moins 1 du niveau équivalent ») — une classe sans table d'emplacements, comme le
+##     guerrier, n'en reçoit donc aucun ;
+##   • une CARACTÉRISTIQUE D'INCANTATION doit être écrite : sans elle, `mod_incantation` n'existe pas ;
+##   • LE RÉSULTAT EST PLAFONNÉ À ZÉRO par la fiche (`maxi(0, …)`), donc un modificateur négatif n'en donne aucun — la
+##     formule de référence le dit déjà par son propre `max(0, …)`, et la fiche ne s'y fie pas pour autant.
+##
+## ⭐ LE BONUS EST LU EN DIRECT, jamais rangé dans la table : il suit le modificateur du moment, comme la Constitution
+## suit les PV. Un personnage qui gagne un point de caractéristique — ou un anneau — voit ses emplacements bonus
+## bouger sans qu'aucune donnée ne soit réécrite. Voir `Tests/test_emplacements_bonus.gd` (l'essai) et
+## `Tests/vue_emplacements_bonus.tscn` (l'écran).
+@export var formule_des_emplacements_bonus: String = ""
 ## --- Compétences et système de règles ---
 ## Bonus de compétence que la classe apporte : { "perception": 1, "crochetage": 3, ... }.
 ## Ce sont les bonus lus par FicheEntite.get_bonus_competence() — le moteur ne connaît pas

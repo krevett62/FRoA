@@ -516,14 +516,19 @@ func test_les_choix_en_attente() -> void:
 func test_la_naissance_ouvre_les_choix_du_niveau_1() -> void:
 	_debut("Un personnage créé reçoit les choix de son niveau 1")
 
-	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
+	# ⚠️⚠️ LA CLASSE EST LE MAGE, ET PAS LE GUERRIER (7 janv. 2027) : depuis que le pool d'un choix écarte les sorts qui
+	# ne sont pas de la classe du personnage (voir fiche_entite::_ajouter_candidat, règle 2bis — le défaut « mon mage se
+	# voyait proposer les sorts du clerc »), une classe qui ne revendique AUCUN sort n'a plus rien à proposer, et cette
+	# face mesurait alors « zéro candidat » au lieu du mécanisme qu'elle annonce. Elle ne parle pourtant que de la
+	# NAISSANCE : ce qu'elle veut, c'est un personnage qui a des sorts à choisir — donc une classe qui a une liste.
+	var def_classe := _emprunter(GameConstants.Classes.MAGE)
 	# Aucun autre choix ouvert : cet essai ne parle que des SORTS.
 	def_classe.croissance = null
 	def_classe.choix_dons = {}
 	def_classe.connait_toute_sa_liste = false
 	def_classe.choix_sorts = { 1: 2 }
 
-	var recrue := _perso(GameConstants.Classes.GUERRIER, "Apprenti")
+	var recrue := _perso(GameConstants.Classes.MAGE, "Apprenti")
 	_verifier(recrue.a_des_choix_en_attente(), "La naissance ouvre un choix")
 	if recrue.choix_en_attente.is_empty():
 		_fin("Un personnage créé reçoit les choix de son niveau 1")
@@ -551,13 +556,13 @@ func test_la_naissance_ouvre_les_choix_du_niveau_1() -> void:
 	# TÉMOIN 1 : une classe qui CONNAÎT TOUTE SA LISTE n'ouvre aucun choix de sorts — elle a tout reçu.
 	def_classe.connait_toute_sa_liste = true
 	def_classe.choix_sorts = { 1: 2 }
-	var clerc := _perso(GameConstants.Classes.GUERRIER, "Fidèle")
+	var clerc := _perso(GameConstants.Classes.MAGE, "Fidèle")
 	_egal(clerc.a_des_choix_en_attente(), false, "Une classe qui connaît sa liste n'a rien à choisir")
 
 	# TÉMOIN 2 : sans choix déclaré, rien ne s'ouvre — les classes d'aujourd'hui ne changent pas.
 	def_classe.connait_toute_sa_liste = false
 	def_classe.choix_sorts = {}
-	var sobre := _perso(GameConstants.Classes.GUERRIER, "Sobre")
+	var sobre := _perso(GameConstants.Classes.MAGE, "Sobre")
 	_egal(sobre.a_des_choix_en_attente(), false, "Sans choix déclaré, la naissance n'ouvre rien")
 
 	_fin("Un personnage créé reçoit les choix de son niveau 1")

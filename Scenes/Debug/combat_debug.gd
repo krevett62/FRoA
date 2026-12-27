@@ -824,22 +824,39 @@ func _remplir_distances(liste: OptionButton) -> void:
 
 
 func _remplir_joueurs() -> void:
-	# ⭐⭐⭐ LE ROSTER DE LA CONFIGURATION, PAS TOUS LES PERSONNAGES DU PROJET (demande de l'auteur,
-	# 15 déc. 2026 : « le fichier de config ne charge pas le roster, j'ai aussi les personnages d20 en
-	# d100 »). L'arène listait `Resources/Characters` en entier : les quinze fiches y passaient, d20
-	# comprises. La configuration dit laquelle charger — c'est elle qui décide, et l'arène la suit.
+	# ⭐⭐⭐⭐⭐ LE ROSTER NOMMÉ PAR LA CONFIGURATION, SINON TOUS LES PERSONNAGES DU SYSTÈME REGARDÉ.
 	#
-	# ⚠️ Repli sur le dossier général quand la configuration n'en nomme aucun : l'arène doit toujours
-	# proposer quelque chose, même avec une configuration vide ou sans roster.
-	var dossier := DOSSIER_JOUEURS
+	# ⚠️⚠️ CE QUI SE PASSAIT, ET QUE L'AUTEUR A REMONTÉ LE 7 JANVIER 2027 (« pourquoi dans l'arène la configuration par
+	# défaut ne me charge pas tous les personnages d20 disponibles dans Characters ? Je n'ai pas spécifié de dossier de
+	# roster, mais il ne charge que le dossier d20_roster malgré tout ») : l'arène lisait `configuration.get_roster()`,
+	# qui ne rend JAMAIS vide pour un système connu — il retombe sur `GameState.ROSTERS_PAR_SYSTEME` (« Roster_d20 » /
+	# « Roster_d100 »). Le repli « tout le dossier » écrit ici ne pouvait donc PAS se produire, et ses personnages d20
+	# rangés ailleurs que dans `Roster_d20` (le dossier d'essai `d20/`, ou tout dossier qu'il crée) restaient invisibles.
+	# ⭐ Le repli de `get_roster` est la règle d'un NOUVEAU JEU — elle garde la main sur ce qu'une partie charge —, mais
+	# elle n'a pas à décider de ce qu'un OUTIL de mise au point montre : l'arène lit donc le CHAMP écrit par l'auteur
+	# (`roster_de_depart`), et rien d'autre.
+	#
+	# ⭐⭐ ET LE SYSTÈME TRIE, COMME POUR LES MONSTRES (deux règles, et la même logique) :
+	#   • un roster NOMMÉ est lu TEL QUEL et sans filtre — la configuration EST le système, c'est sa demande du
+	#     15 déc. 2026 (« le fichier de config ne charge pas le roster, j'ai aussi les personnages d20 en d100 ») ;
+	#   • sans roster nommé, on liste `Resources/Characters` EN ENTIER, SOUS-DOSSIERS COMPRIS (c'est ce qui fait
+	#     apparaître un dossier de travail dès qu'on le crée), et l'on garde les fiches du système regardé.
+	# ⚠️ Le CHEMIN parle d'abord (« Roster_d100/… »), la FICHE ensuite (`FicheEntite.systeme`) : les personnages SRPG
+	# déclarent le leur (2) et ceux de d100 aussi (1), tandis que ceux de d20 ne l'écrivent pas et prennent le défaut du
+	# moteur — c'est ce qui évite de proposer les personnages d'un autre jeu tout en ne cachant pas les siens.
 	var configuration := ConfigurationPartie.get_active()
-	if configuration != null:
-		var sien := configuration.get_roster()
-		if not sien.is_empty():
-			# ⚠️ `get_roster` peut rendre un CHEMIN complet ou un simple NOM relatif aux
-			# personnages : c'est la convention de `lister_rosters`, et on la respecte.
-			dossier = sien if sien.begins_with("res://") else "%s/%s" % [DOSSIER_JOUEURS, sien]
-	var chemins := _fichiers(dossier)
+	var nommé := "" if configuration == null else configuration.roster_de_depart.strip_edges()
+	var chemins := PackedStringArray()
+	if not nommé.is_empty():
+		# ⚠️ `roster_de_depart` peut être un CHEMIN complet ou un simple NOM relatif aux personnages : c'est la
+		# convention de `lister_rosters`, et on la respecte.
+		var dossier := nommé if nommé.begins_with("res://") else "%s/%s" % [DOSSIER_JOUEURS, nommé]
+		chemins = _fichiers(dossier)
+	else:
+		var systeme: int = int(_choix_systeme.get_item_metadata(_choix_systeme.selected))
+		for chemin in _fichiers(DOSSIER_JOUEURS):
+			if _systeme_de_la_fiche(chemin) == systeme:
+				chemins.append(chemin)
 	chemins.sort()
 	for liste in _choix_joueur:
 		var garde: int = maxi(0, liste.selected)
@@ -850,6 +867,21 @@ func _remplir_joueurs() -> void:
 			liste.add_item(_libelle_fiche(chemin))
 			liste.set_item_metadata(liste.item_count - 1, chemin)
 		liste.selected = clampi(garde, 0, liste.item_count - 1)
+
+
+## ⭐⭐⭐ LE SYSTÈME D'UNE FICHE DE PERSONNAGE, POUR L'ARÈNE : le CHEMIN d'abord (« Roster_d100/… »), la FICHE ensuite
+## (son champ `systeme`, absent des fiches de d20 — il vaut alors le défaut du moteur, D20). C'est le pendant exact de ce
+## que `_remplir_monstres` fait avec le chemin, la fiche en plus.
+##
+## ⚠️ Rend -1 quand rien ne parle : l'appelant écarte alors la fiche du système regardé (contrairement aux monstres, dont
+## une fiche non classée SUIT le système regardé). La différence est dans la donnée, pas dans l'intention : un monstre
+## n'écrit pas son système, une fiche de personnage l'écrit déjà dès qu'elle vient d'un autre jeu.
+func _systeme_de_la_fiche(chemin: String) -> int:
+	var du_chemin := _systeme_du_chemin(chemin)
+	if du_chemin >= 0:
+		return du_chemin
+	var fiche: FicheEntite = load(chemin)
+	return int(fiche.systeme) if fiche != null else -1
 
 
 func _remplir_monstres() -> void:

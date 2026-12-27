@@ -19,7 +19,6 @@ duree_tours = 10
 script = ExtResource("2_r7in3")
 id = "sleep"
 nom = "Sleep"
-classes = Array[int]([7, 13, 2])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : 1 minute   —   Composantes : V, S, M (a pinch of find sand, rose petals, or a cricket)
 
 This spell sends creatures into a magical slumber. Roll 5d8, the total is how many hit points of creatures this spell can affect. Creatures within 20 feet of a point you choose within range are affected in ascending order of their current hit points (ignoring unconscious creatures).
@@ -29,6 +28,7 @@ Starting with the creature that has the lowest current hit points, each creature
 Undead and creatures immune to being charmed aren't affected by this spell.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, roll an additional 2d8 for each slot level above 1st."
+classes = Array[int]([7, 13, 2])
 niveau_slot = 1
 cible = 5
 effets = Array[ExtResource("1_2aake")]([SubResource("Resource_ziva_etat")])

@@ -10,6 +10,7 @@ description = "Le guerrier a trempé sa lame dans un savoir qui n'était pas le 
 classe_parente = 0
 niveau = 3
 emplacements = ["min(4, max(0, niveau-1))", "min(3, max(0, (niveau-7)/2+2))", "min(2, max(0, (niveau-12)/2+1))", "min(1, max(0, niveau-18))"]
+classe_de_sorts = 2
 caracteristique_incantation = 3
 choix_sorts = {
 "tous_les": "min(4, max(0, niveau-2))"

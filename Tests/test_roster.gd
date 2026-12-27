@@ -7,6 +7,10 @@ extends Node
 ## retirez, c'est ici qu'il faut ajuster, pas ailleurs.
 
 const CHEMIN_DEBUG := "res://Scenes/Debug/combat_debug.tscn"
+## ⚠️ Le dossier des configurations est écrit ICI EN CLAIR, comme l'arène le fait (`combat_debug.gd`) : il n'existe
+## aucune constante du moteur pour lui — c'est un dossier de l'auteur, et c'est l'appelant qui sait où il l'a rangé
+## (voir `ConfigurationPartie.charger_du_dossier`).
+const DOSSIER_CONFIGURATIONS := "res://Resources/Configuration"
 
 var echecs: Array[String] = []
 
@@ -92,48 +96,117 @@ func test_les_dossiers_d_essai_restent_dehors() -> void:
 	_fin("Un dossier d'essai n'entre jamais dans la partie, mais reste chargeable à la demande")
 
 
-func test_l_arene_de_debug_voit_tous_les_dossiers() -> void:
-	_debut("L'arène de debug propose les personnages de TOUS les dossiers, rosters compris")
+## ⭐⭐⭐⭐⭐ LA RÈGLE DU 7 JANVIER 2027, ET LES DEUX MOITIÉS SE VÉRIFIENT ICI : L'ARÈNE PROPOSE LES PERSONNAGES DU SYSTÈME
+## REGARDÉ, ET LE SEUL DOSSIER QUE LA CONFIGURATION NOMME QUAND ELLE EN NOMME UN.
+##
+## L'auteur, le 7 janvier : « pourquoi dans l'arène la configuration par défaut ne me charge pas tous les personnages d20
+## disponibles dans Characters ? Je n'ai pas spécifié de dossier de roster, mais il ne charge que le dossier … malgré
+## tout ». ⚠️⚠️ CE QUI SE PASSAIT : l'arène lisait `ConfigurationPartie.get_roster()`, qui retombe sur le roster du
+## SYSTÈME (`GameState.ROSTERS_PAR_SYSTEME`) — une règle de NOUVEAU JEU — si bien que le repli « tout le dossier » écrit
+## dans l'écran ne se produisait JAMAIS, et que ses personnages rangés ailleurs que dans `Roster_d20` restaient
+## invisibles. L'ancienne face d'ici figeait justement cette lecture (`get_roster`) : c'est donc l'ESSAI qui a changé,
+## pas la donnée.
+##
+## ⭐ ET LE SYSTÈME TRIE, ce que l'ancienne règle du 15 déc. 2026 (« j'ai aussi les personnages d20 en d100 ») exige
+## toujours : l'arène n'offre jamais les héros d'un autre jeu. C'est la seconde moitié de la face.
+func test_l_arene_propose_les_personnages_de_son_systeme() -> void:
+	_debut("L'arène propose TOUS les personnages de son système, et le seul roster que la configuration nomme")
 	var ecran: Control = (load(CHEMIN_DEBUG) as PackedScene).instantiate()
 	# L'arène se rappelle ses choix d'un écran à l'autre (la mémoire d'OUTIL de combat_debug.gd).
 	# Un test qui mesure une arène NEUVE part donc de zéro : sinon il mesure le reste d'un autre.
 	ecran.oublier_les_choix()
 	add_child(ecran)
 
-	var chemins := PackedStringArray()
-	for liste in ecran._choix_joueur:
-		for i in range(liste.item_count):
-			chemins.append(str(liste.get_item_metadata(i)))
-
-	# ⭐⭐⭐ L'ARÈNE PROPOSE LE ROSTER DE LA CONFIGURATION, PLUS TOUS LES PERSONNAGES DU PROJET (demande de
-	# l'auteur, 15 déc. 2026 : « le fichier de config ne charge pas le roster, j'ai aussi les personnages
-	# d20 en d100 »). L'essai comptait les chemins « /Roster_d20/ » et « /Roster_d100/ » et attendait les
-	# dix héros du d100 : l'arène n'en propose aucun, et c'est VOULU. On éprouve la règle du jour : les
-	# six listes portent le MÊME roster, celui que la configuration nomme.
-	var dossier := ConfigurationPartie.get_active().get_roster()
-	var complet := dossier
-	if not dossier.is_empty() and not dossier.begins_with("res://"):
-		complet = "%s/%s" % [GameState.DOSSIER_CHARACTERS, dossier]
-	var attendus := GameConstants.fichiers_de(complet)
-	var par_liste := 0
-	if not ecran._choix_joueur.is_empty():
-		par_liste = (ecran._choix_joueur[0] as OptionButton).item_count - 1
-	print("  roster « %s » : %d fiche(s) — %d par liste sur %d listes" % [
-		dossier, attendus.size(), par_liste, ecran._choix_joueur.size()
-	])
-	if not attendus.is_empty():
-		_egal(par_liste, attendus.size(), "Chaque liste propose le roster de la configuration")
-		# Chaque liste porte AUSSI son entrée « — aucun — » (métadonnée vide) : elle compte donc pour
-		# une ligne de plus, et c'est ce que mesure la liste complète.
+	# 1. LES SIX LISTES DISENT LA MÊME CHOSE : elles sont garnies par le même `_remplir_joueurs`.
+	var proposés := _les_joueurs_de(ecran, 0)
+	_verifier(not proposés.is_empty(), "L'arène propose quelque chose (%d personnage(s))" % proposés.size())
+	for index in range(1, ecran._choix_joueur.size()):
 		_egal(
-			chemins.size(), (attendus.size() + 1) * ecran._choix_joueur.size(),
-			"…et rien d'autre ne s'y glisse, hors l'entrée « — aucun — » de chaque liste"
+			_les_joueurs_de(ecran, index), proposés,
+			"La liste %d propose exactement les mêmes personnages" % (index + 1)
 		)
-	else:
-		_verifier(not chemins.is_empty(), "Sans roster déclaré, l'arène propose le dossier général (%d)" % chemins.size())
+
+	# 2. AUCUN PERSONNAGE D'UN AUTRE SYSTÈME, ET LE COMPTE EST CELUI DES DOSSIERS — l'essai le calcule lui-même, avec
+	# la lecture du moteur (le CHEMIN d'abord, la FICHE ensuite), donc il mesure autre chose que le code de l'arène.
+	var systeme: int = GameState.systeme_de_regles
+	var attendus := PackedStringArray()
+	for chemin in GameConstants.fichiers_de(GameState.DOSSIER_CHARACTERS):
+		if _systeme_de_la_fiche(chemin) == systeme:
+			attendus.append(chemin)
+	attendus.sort()
+	print("  configuration active : « %s » (roster écrit : « %s »)" % [
+		ConfigurationPartie.get_active().nom_du_jeu, ConfigurationPartie.get_active().roster_de_depart
+	])
+	print("  proposés : %d — attendus (système %d) : %d" % [proposés.size(), systeme, attendus.size()])
+	# ⚠️ SANS ROSTER NOMMÉ, c'est bien TOUT le dossier qui parle : le repli de `get_roster` ne doit plus s'y substituer.
+	if ConfigurationPartie.get_active().roster_de_depart.strip_edges().is_empty():
+		_egal(proposés, attendus, "Les personnages du système, TOUS LES DOSSIERS COMPRIS")
+
+	# 3. ⭐⭐ ET UNE CONFIGURATION QUI NOMME UN ROSTER LIMITE LA LISTE À CE DOSSIER — l'autre moitié de la règle, et la
+	# demande du 15 déc. 2026 qu'elle ne doit pas casser. On choisit une configuration du MÊME SYSTÈME (donc sans
+	# changement de mode, donc SANS REBÂTISSEMENT de l'écran) qui écrit un roster.
+	var nommée := ""
+	var son_dossier := ""
+	var index_choisi := -1
+	for configuration in ConfigurationPartie.charger_du_dossier(DOSSIER_CONFIGURATIONS):
+		if configuration.roster_de_depart.strip_edges().is_empty():
+			continue
+		if configuration.systeme_de_regles != systeme:
+			continue
+		nommée = configuration.nom_du_jeu
+		son_dossier = configuration.roster_de_depart
+		for index in range(ecran._choix_systeme.item_count):
+			if ecran._choix_systeme.get_item_text(index) == nommée:
+				index_choisi = index
+		break
+	if index_choisi < 0:
+		print("  (aucune configuration du système %d ne nomme de roster — face partielle)" % systeme)
+		ecran.queue_free()
+		_fin("L'arène propose TOUS les personnages de son système, et le seul roster que la configuration nomme")
+		return
+	ecran._sur_systeme_change(index_choisi)
+	var du_roster := _les_joueurs_de(ecran, 0)
+	var attendus_du_roster := _les_fiches_de(son_dossier)
+	attendus_du_roster.sort()
+	print("  « %s » nomme « %s » : %d proposé(s), %d attendu(s)" % [
+		nommée, son_dossier, du_roster.size(), attendus_du_roster.size()
+	])
+	_egal(du_roster, attendus_du_roster, "Avec un roster nommé, l'arène n'offre que ce dossier")
 
 	ecran.queue_free()
-	_fin("L'arène de debug propose les personnages de TOUS les dossiers, rosters compris")
+	_fin("L'arène propose TOUS les personnages de son système, et le seul roster que la configuration nomme")
+
+
+## LES CHEMINS QUE LA LISTE `index` PROPOSE — l'entrée « — aucun — » (métadonnée vide) n'en fait pas partie.
+func _les_joueurs_de(ecran: Control, index: int) -> PackedStringArray:
+	var chemins := PackedStringArray()
+	if index < 0 or index >= ecran._choix_joueur.size():
+		return chemins
+	var liste: OptionButton = ecran._choix_joueur[index] as OptionButton
+	for item in range(liste.item_count):
+		var chemin := str(liste.get_item_metadata(item))
+		if not chemin.is_empty():
+			chemins.append(chemin)
+	return chemins
+
+
+## Les .tres d'un dossier de roster, un CHEMIN complet ou un nom relatif aux personnages (la convention du projet).
+func _les_fiches_de(dossier: String) -> PackedStringArray:
+	var complet := dossier
+	if not dossier.begins_with("res://"):
+		complet = "%s/%s" % [GameState.DOSSIER_CHARACTERS, dossier]
+	return GameConstants.fichiers_de(complet)
+
+
+## ⭐ LE SYSTÈME D'UNE FICHE, LU PAR L'ESSAI LUI-MÊME : le CHEMIN d'abord, la FICHE ensuite. C'est la lecture du moteur
+## (`GameConstants.systeme_du_chemin`, que l'arène emploie aussi pour ses monstres), complétée par le champ `systeme` de
+## la fiche — celui que les personnages du d100 et du SRPG écrivent, et que ceux de d20 laissent au défaut.
+func _systeme_de_la_fiche(chemin: String) -> int:
+	var du_chemin := GameConstants.systeme_du_chemin(chemin)
+	if du_chemin >= 0:
+		return du_chemin
+	var fiche: FicheEntite = load(chemin)
+	return int(fiche.systeme) if fiche != null else -1
 
 
 func test_l_arene_suit_le_dossier_de_sa_configuration() -> void:

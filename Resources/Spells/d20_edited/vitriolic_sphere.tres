@@ -32,7 +32,6 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_bcaih")
 id = "vitriolic_sphere"
 nom = "Vitriolic Sphere"
-classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a drop of giant slug bile)
 
 You point at a place within range, and a glowing 1-foot ball of emerald acid streaks there and explodes in a 20-foot radius. Each creature in that area must make a Dexterity saving throw. On a failed save, a creature takes 10d4 acid damage and 5d4 acid damage at the end of its next turn. On a successful save, a creature takes half the initial damage and no damage at the end of its next turn.
@@ -40,6 +39,7 @@ You point at a place within range, and a glowing 1-foot ball of emerald acid str
 At Higher Levels: When you cast this spell using a spell slot of 5th level or higher, the initial damage increases by 2d4 for each slot level above 4th.
 
 This spell can be found in the Elemental Evil Player's Companion"
+classes = Array[int]([13, 2])
 niveau_slot = 4
 effets = Array[ExtResource("1_rm8fq")]([SubResource("Resource_j0eo7"), SubResource("Resource_22tq5")])
 no_attack = true

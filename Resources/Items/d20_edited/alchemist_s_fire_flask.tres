@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_4qdaw"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_6h83h"]
-[ext_resource type="Resource" uid="uid://dbdrk1ri5m474" path="res://feu_gregeois.tres" id="3_pouvoir"]
+[ext_resource type="Resource" uid="uid://dbdrk1ri5m474" path="res://Resources/Powers/d20_custom/feu_gregeois.tres" id="3_pouvoir"]
 
 [resource]
 script = ExtResource("2_6h83h")

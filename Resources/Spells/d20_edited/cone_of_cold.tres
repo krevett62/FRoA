@@ -21,7 +21,6 @@ si_reussite = 2
 script = ExtResource("2_k3qd6")
 id = "cone_of_cold"
 nom = "Cone of Cold"
-classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60-foot cone)   —   Durée : Instantaneous   —   Composantes : V, S, M (a small crystal or glass cone)
 
 A blast of cold air erupts from your hands. Each creature in a 60-foot cone must make a Constitution saving throw. A creature takes 8d8 cold damage on a failed save, or half as much damage on a successful one.
@@ -29,6 +28,7 @@ A blast of cold air erupts from your hands. Each creature in a 60-foot cone must
 A creature killed by this spell becomes a frozen statue until it thaws.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th."
+classes = Array[int]([13, 2])
 niveau_slot = 5
 portee = 1
 effets = Array[ExtResource("1_w4glk")]([SubResource("Resource_5tvh5")])

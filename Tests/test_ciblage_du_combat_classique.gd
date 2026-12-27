@@ -187,19 +187,28 @@ func _jouer_la_salve_en_cliquant(ecran: Variant, attaquant: FicheEntite,
 		attaques: Array[FicheCapacite], cibles: Array[FicheEntite], motif: String) -> int:
 	var fini := [false]
 	var attentes := [0]
+	# ⚠️⚠️ L'ÉCRAN EST DANS UNE BOÎTE, LUI AUSSI (7 janv. 2027) : une lambda capture ses variables, et quand l'objet
+	# capturé est LIBÉRÉ, chaque REPRISE de la coroutine lève « Lambda capture at index 0 was freed » — le nœud
+	# rangé dans un tableau n'est pas une capture d'objet, et l'écran libéré y devient simplement non valide, ce que
+	# la garde ci-dessous attendait déjà. ⚠️ Ce n'était PAS la source du cri qui faisait rougir cette face (c'était
+	# le `SceneTreeTimer` de `Scenes/Battle/combat.gd`, qui rappelait une lambda sur une animation libérée — voir le
+	# correctif là-bas) : la boîte reste ici par la même règle, pour la course qui existe bel et bien entre
+	# `fini[0] = true` et la libération de l'écran, qui s'écoulent dans le MÊME tour.
+	var boite: Array = [ecran]
 	var cliquer := func() -> void:
 		while not fini[0]:
 			await get_tree().process_frame
 			# ⚠️⚠️ L'ÉCRAN PEUT AVOIR ÉTÉ LIBÉRÉ ENTRE DEUX FRAMES (la mesure qui vient de finir l'a rendu) : on
 			# ne lit alors plus rien de lui, sinon le témoin lève une erreur sur un objet « previously freed »
 			# — et cette erreur fait rougir un essai dont toutes les vérifications sont passées.
-			if not is_instance_valid(ecran):
+			var suivi: Variant = boite[0]
+			if not is_instance_valid(suivi):
 				break
-			var allume: bool = ecran.indicateur_attente != null and ecran.indicateur_attente.visible
+			var allume: bool = suivi.indicateur_attente != null and suivi.indicateur_attente.visible
 			if allume:
-				if _derniere_ligne(ecran).contains(motif):
+				if _derniere_ligne(suivi).contains(motif):
 					attentes[0] += 1
-				ecran.validation_log_recue.emit()
+				suivi.validation_log_recue.emit()
 	cliquer.call()
 	# ⚠️ ON Laisse L'ÉCRAN SE POSER D'ABORD : ses toutes premières lignes (l'entrée de round) arrivent après le
 	# montage, et la volée doit partir une fois son installation terminée.

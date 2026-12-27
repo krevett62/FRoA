@@ -19,10 +19,10 @@ duree_tours = 1
 script = ExtResource("2_uclnv")
 id = "shield"
 nom = "Shield"
-classes = Array[int]([13, 2])
 description = "École : Abjuration   —   Incantation : 1 reaction   —   Portée : Self   —   Durée : 1 round   —   Composantes : V, S
 
 An invisible barrier of magical force appears and protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from magic missile."
+classes = Array[int]([13, 2])
 niveau_slot = 1
 cible = 6
 portee = 1

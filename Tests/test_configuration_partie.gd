@@ -447,6 +447,22 @@ func _heros_d_essai(id_classe: GameConstants.Classes) -> FicheEntite:
 	return perso
 
 
+## ⭐⭐ LE SIGNE QUI POUSSE LES PV, TROUVÉ EN LE MESURANT (7 janv. 2027) : on l'ajoute au personnage et on regarde
+## si son MAXIMUM grandit. Aucun nom, aucun identifiant, aucune valeur du catalogue n'est recopiée ici — l'essai
+## éprouve le MÉCANISME (« un don fait grandir les PV, et la montée de niveau doit le suivre ») et il suit ce que
+## l'auteur met dans son dossier. Rend null quand aucun signe ne touche aux PV : la face se contente alors de la
+## montée ordinaire, au lieu de tomber pour une donnée qui n'existe pas.
+func _le_signe_qui_pousse_les_pv(perso: FicheEntite) -> FicheCapacite:
+	var avant := perso.get_pv_max_totale()
+	for signe in SignesDeChance.get_les_signes():
+		perso.dons.append(signe)
+		var apres := perso.get_pv_max_totale()
+		perso.dons.erase(signe)
+		if apres > avant:
+			return signe
+	return null
+
+
 func test_un_personnage_de_roster_arrive_neuf() -> void:
 	_debut("Un personnage chargé d'un roster arrive avec TOUS ses PV, et la montée les lui reporte")
 	var systeme_avant := GameState.systeme_de_regles
@@ -495,6 +511,19 @@ func test_un_personnage_de_roster_arrive_neuf() -> void:
 		arrive.memorisation_requise,
 		"…et il SUIT SA CLASSE : elle exige la préparation des sorts, il la reçoit en arrivant"
 	)
+
+	# ⭐⭐⭐ ET L'ESSAI MONT LE SIGNE QUI POUSSE LES PV (7 janv. 2027), AU LIEU DE L'ATTENDRE DU HASARD : la
+	# création comme l'arrivée d'un roster TIRENT un signe au sort, et sans cette ligne la montée ci-dessous
+	# n'éprouvait le cas qu'une fois sur six — verte par chance les autres fois (mesuré : c'est exactement ainsi
+	# qu'elle est tombée en pleine suite, sur « +10 sur le maximum, +8 sur les actuels »).
+	# ⚠️⚠️ LE SIGNE EST TROUVÉ PAR SA PROPRIÉTÉ (celui qui fait GRANDIR le maximum de PV), jamais par son nom ni
+	# par son fichier : l'auteur peut renommer, remplacer ou retirer ses signes sans faire tomber cette face, et le
+	# jour où un autre don donne des PV par niveau, c'est lui qui sera éprouvé.
+	var signe_pv := _le_signe_qui_pousse_les_pv(arrive)
+	if signe_pv != null:
+		arrive.dons.clear()
+		arrive.dons.append(signe_pv)
+		arrive.pv_actuels = arrive.get_pv_max_totale()
 
 	# ⭐ ET LA MONTÉE DE NIVEAU REPORTE DANS LES PV ACTUELS TOUT CE QUE LE MAXIMUM GAGNE (demande de
 	# l'auteur, 9 déc. 2026 : « ce qui est gagné (dé de vie + 1 niveau de modificateur de constitution)

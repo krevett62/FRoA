@@ -2749,10 +2749,25 @@ func jouer_une_animation(cible: FicheEntite, scene: PackedScene, vers: FicheEnti
 		_animer_l_entite(vers, &"attack")
 
 	# Un effet visuel n'est PAS un état : il ne laisse rien derrière lui.
+	# ⚠️⚠️ LA CAPTURE EST RANGÉE DANS UNE BOÎTE, ET C'EST INDISPENSABLE (mesuré le 7 janv. 2027) : ce
+	# `SceneTreeTimer` vit dans L'ARBRE, pas dans l'écran — il finit donc sa course même quand le combat s'en va, et
+	# la lambda qu'il rappelle capture l'animation. Une capture d'objet LIBÉRÉ fait crier le moteur
+	# (« Lambda capture at index 0 was freed. Passed "null" instead. ») AVANT même que le corps du rappel ne teste
+	# `is_instance_valid` : c'est la CAPTURE qui est invalidée, pas le nœud qu'on lit — c'est exactement la leçon que
+	# `EffetsVisuels.jouer` applique depuis le 16 déc. 2026 avec `bind_node`, et qui manquait ici (un SceneTreeTimer
+	# n'a pas de `bind_node`, contrairement à un Tween).
+	# ⚠️⚠️ ET LE CAS N'EST PAS THÉORIQUE : c'est CE cri qui faisait rougir l'essai du ciblage classique une fois sur
+	# deux — six fois de suite dans le journal de la suite entière — quand un écran d'essai se libérait en pleine
+	# volée.
+	# ⚠️ Une variable ordinaire gardée dans un tableau n'est PAS une capture d'objet : l'animation libérée y devient
+	# simplement non valide, ce que la garde du dessous attendait déjà. Vérifié sur une sonde : capture directe →
+	# « Lambda capture at index 0 was freed » ; capture dans une boîte → rien du tout.
+	var effet_suivi: Array = [animation]
 	var fin := get_tree().create_timer(DUREE_EFFET_VISUEL)
 	fin.timeout.connect(func() -> void:
-		if is_instance_valid(animation):
-			animation.queue_free()
+		var effet: Variant = effet_suivi[0]
+		if is_instance_valid(effet):
+			effet.queue_free()
 	)
 	return animation
 

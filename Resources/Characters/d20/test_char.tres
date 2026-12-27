@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://dfgh46173padd"]
+
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_loffo"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="2_ssfxw"]
+[ext_resource type="Resource" uid="uid://bwosjhq8orfc0" path="res://Resources/Items/d20_edited/greataxe.tres" id="3_dr48y"]
+[ext_resource type="Resource" uid="uid://dhorga61kfsyj" path="res://Resources/Items/d20_edited/scale_mail.tres" id="4_22mb6"]
+[ext_resource type="Texture2D" uid="uid://iq576tho1326" path="res://Assets/Portraits/PSIV/Zio_mini.png" id="5_bpyqp"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_k7uvl"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="7_ysdwg"]
+
+[resource]
+script = ExtResource("6_k7uvl")
+nom = "Testing Character"
+icon = ExtResource("5_bpyqp")
+classe = 0
+race = 0
+force = 30
+dexterite = 30
+constitution = 30
+intelligence = 30
+sagesse = 30
+chance = 30
+agilite = 30
+mental = 30
+stat_9 = 30
+stat_10 = 30
+classe_armure = 20
+vigueur = 5
+reflexe = 5
+volonte = 5
+mr = 50
+statuts_immunises = PackedStringArray("dead")
+statuts_au_depart = PackedStringArray()
+pv_actuels = 200
+pv_max = 200
+bonus_attaque = 10
+bonus_degats = 5
+nb_attaques = 3
+caracteristique_incantation = 3
+scaling_dd = "2 + (niveau - 1) / 4"
+sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
+maitrises_des_kits = Array[String](["connaissances"])
+slot_main_d = ExtResource("3_dr48y")
+slot_torse = ExtResource("4_22mb6")
+equipement = Dictionary[int, ExtResource("2_ssfxw")]({
+1: ExtResource("3_dr48y"),
+2: null,
+4: ExtResource("4_22mb6"),
+5: null,
+6: null,
+7: null,
+8: null,
+9: null,
+10: null,
+11: null,
+12: null,
+13: null,
+14: null
+})
+metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

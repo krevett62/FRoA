@@ -65,6 +65,26 @@ func _un_vrai_sort() -> FicheCapacite:
 	return null
 
 
+## ⭐⭐⭐ UN SORT QUE CE PERSONNAGE PEUT RÉELLEMENT SE VOIR PROPOSER (7 janv. 2027) — et c'est LA FICHE qui répond.
+##
+## ⚠️⚠️ POURQUOI CETTE RECHERCHE EXISTE : une face ne doit pas tomber pour une raison qui ne la regarde pas. Depuis que
+## le pool d'un choix écarte ce qui n'est pas de la classe du personnage (voir fiche_entite::_ajouter_candidat, règles
+## 2, 2bis, 3 et 4), un sort pris au hasard dans le catalogue — le premier sort vivant à emplacement — ne lui est plus
+## forcément proposable : la face de l'ÉDITION mesurait alors « zéro candidat » pour un sort de clerc donné à un mage.
+## ⭐ Plutôt que de redire ici les règles du pool (édition, appartenance, effets, emplacement du niveau), on les POSE À
+## LA FICHE : elle seule les tient, et une face qui les recopierait tomberait chaque fois qu'elles bougent.
+func _un_sort_proposable_a(perso: FicheEntite) -> FicheCapacite:
+	var def_classe := perso.get_definition_classe()
+	if def_classe == null:
+		return null
+	for cap in CatalogueCapacites.get_par_categorie("Sort", def_classe.systeme):
+		var candidats: Array[FicheCapacite] = []
+		perso._ajouter_candidat(candidats, cap, [] as Array[FicheCapacite])
+		if not candidats.is_empty():
+			return cap
+	return null
+
+
 ## EMPRUNTE une définition de classe du catalogue : tout ce que les essais touchent est retenu, et rendu.
 func _emprunter(id_classe: GameConstants.Classes) -> DefinitionClasse:
 	_classe = DefinitionsPersonnage.get_classe(id_classe)
@@ -147,19 +167,22 @@ func test_les_deux_defauts_s_accordent() -> void:
 ## 2. LA CLASSE NE PROPOSE QUE LES SORTS DE SON ÉDITION
 ## ==============================================================================
 
+## ⭐⭐⭐⭐ LA FACE PARLE DE L'ÉDITION, ET DE RIEN D'AUTRE (réparée le 7 janv. 2027) : son sort est désormais un sort que
+## CE personnage peut réellement se voir proposer (voir `_un_sort_proposable_a`), sans quoi elle tombait pour une raison
+## étrangère à son sujet — un sort de clerc donné à un mage, écarté par la règle d'appartenance. Ensuite elle ne bouge
+## qu'UNE chose (l'édition), et c'est exactement ce qu'elle veut mesurer.
 func test_une_classe_ne_propose_que_les_sorts_de_son_edition() -> void:
 	var titre := "Un sort d'une autre édition n'est pas proposé à la classe"
 	_debut(titre)
 
-	_sort = _un_vrai_sort()
+	var def_classe := _emprunter(GameConstants.Classes.MAGE)
+	var perso := _perso(GameConstants.Classes.MAGE)
+	_sort = _un_sort_proposable_a(perso)
 	if _sort == null:
-		_verifier(false, "Le catalogue ne porte aucun sort vivant à emplacement : l'essai ne peut rien éprouver")
+		_verifier(false, "Le catalogue ne porte aucun sort proposable à ce personnage : l'essai ne peut rien éprouver")
 		_fin(titre)
 		return
 	_edition_du_sort = int(_sort.edition)
-
-	var def_classe := _emprunter(GameConstants.Classes.MAGE)
-	var perso := _perso(GameConstants.Classes.MAGE)
 	# ⚠️ DEUX ÉDITIONS QUI DIFFÈRENT VRAIMENT, trouvées dans l'énuméré lui-même : l'essai ne décide pas laquelle
 	# est « la bonne », il regarde seulement si le filtre lit la donnée.
 	_verifier(

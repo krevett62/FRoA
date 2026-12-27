@@ -27,10 +27,14 @@ const ID_VOISINE := "essai_voie_du_voisin"
 const ID_PLUS_TARD := "essai_voie_plus_tard"
 const ID_RETIREE := "essai_voie_retiree"
 const ID_PAR_PALIER := "essai_voie_par_palier"
+## ⭐ CELLE QUI EMPRUNTE LA LISTE DE SORTS D'UNE CLASSE, sans nommer un seul sort (le cas du chevalier occultiste).
+const ID_QUI_EMPRUNTE := "essai_voie_qui_emprunte"
+## ⭐ CELLE QUI APPORTE LA RÈGLE DES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE (3e édition).
+const ID_BONUS := "essai_voie_des_emplacements_bonus"
 ## ⚠️ TOUS les identifiants du laboratoire, dans l'ordre. ⭐⭐ ET SEULS CEUX DONT LE FICHIER A RÉELLEMENT ÉTÉ ÉCRIT
 ## (`_identifiants_ecrits`) sont ensuite listés par la classe : un laboratoire ne référence JAMAIS une voie qu'il n'a pas
 ## écrite, sinon la classe enverrait la fiche chercher une ressource absente — et le moteur, à juste titre, le dirait.
-const LES_IDENTIFIANTS := [ID_LA_VOIE, ID_SOUS_DOSSIER, ID_VOISINE, ID_PLUS_TARD, ID_RETIREE, ID_PAR_PALIER]
+const LES_IDENTIFIANTS := [ID_LA_VOIE, ID_SOUS_DOSSIER, ID_VOISINE, ID_PLUS_TARD, ID_RETIREE, ID_PAR_PALIER, ID_QUI_EMPRUNTE, ID_BONUS]
 const ID_SANS_IDENTIFIANT := ""
 ## Le seul des fichiers du laboratoire que le catalogue ne doit PAS voir : ce n'est pas une voie du tout.
 const FICHIER_ETRANGER := "essai_pas_une_voie"
@@ -239,6 +243,30 @@ func _preparer_le_laboratoire() -> bool:
 			"classe_parente": _classe,
 			"capacites": { 1: [_capacite], 3: [_capacite_du_palier] },
 		})
+	# 9. ⭐ CELLE QUI EMPRUNTE LA LISTE DE SORTS D'UNE CLASSE (6 janv. 2027) : elle ne nomme aucun sort, elle dit de
+	#    QUELLE CLASSE elle tient la sienne — le cas du chevalier occultiste, qui puise chez le magicien. Il lui faut
+	#    des emplacements (ses sorts s'apprennent « avec les emplacements de leur niveau ») et une caractéristique.
+	_ecrire_voie(DOSSIER_ESSAI + "/essai_voie_qui_emprunte.tres", {
+		"id": ID_QUI_EMPRUNTE,
+		"nom": "Voie qui emprunte",
+		"classe_parente": _classe,
+		"classe_de_sorts": GameConstants.Classes.MAGE,
+		"choix_sorts": { "tous_les": 1 },
+		"emplacements": [EMPLACEMENTS_DE_LA_VOIE],
+		"caracteristique_incantation": GameConstants.Abilities.INTELLIGENCE,
+	})
+	# 10. ⭐ CELLE QUI APPORTE LA FORMULE DES EMPLACEMENTS BONUS (6 puis 7 janv. 2027) : une voie ouvre la magie, donc
+	#     elle peut aussi apporter la règle de la 3e édition — et la fiche la lit sur la voie quand la classe se tait.
+	#     ⚠️ C'est une FORMULE depuis le 7 janvier (l'auteur l'a demandé : « j'aimerais pouvoir personnaliser la
+	#     formule ») : une chaîne vide vaut « je ne l'apporte pas », et une chaîne écrite est lue telle quelle.
+	_ecrire_voie(DOSSIER_ESSAI + "/essai_voie_des_emplacements_bonus.tres", {
+		"id": ID_BONUS,
+		"nom": "Voie des emplacements bonus",
+		"classe_parente": _classe,
+		"emplacements": [EMPLACEMENTS_DE_LA_VOIE],
+		"caracteristique_incantation": GameConstants.Abilities.INTELLIGENCE,
+		"formule_des_emplacements_bonus": "max(0, (4 + mod_incantation - niveau_slot) / 4)",
+	})
 
 	# ⭐ LA CLASSE LES LISTE (c'est elle qui propose), et le catalogue est pointé sur le laboratoire.
 	# ⚠️⚠️ L'ORDRE COMPTE : `recharger()` RELIT la classe depuis son fichier, donc tout réglage posé sur la copie du
@@ -292,6 +320,11 @@ func _ecrire_voie(chemin: String, champs: Dictionary) -> void:
 		"caracteristique_incantation", GameConstants.Abilities.NONE
 	)
 	def_voie.scaling_dd = str(champs.get("scaling_dd", ""))
+	# ⭐ LES TROIS CHAMPS DU 6-7 JANVIER 2027 QUE CETTE SUITE ÉPROUVE (la liste empruntée à une classe, et la FORMULE
+	# des emplacements bonus de la 3e) : le laboratoire les écrit comme les autres. ⚠️ La formule est une chaîne, et la
+	# chaîne vide est son défaut — c'est elle qui veut dire « cette voie n'apporte pas la règle ».
+	def_voie.classe_de_sorts = champs.get("classe_de_sorts", GameConstants.Classes.ALL)
+	def_voie.formule_des_emplacements_bonus = str(champs.get("formule_des_emplacements_bonus", ""))
 	if ResourceSaver.save(def_voie, chemin) != OK:
 		push_error("ECHEC : la voie du laboratoire ne s'écrit pas (%s)" % chemin)
 		return
@@ -700,3 +733,158 @@ func test_une_voie_tardive_s_ouvre_au_niveau_prevu() -> void:
 	_egal(perso.sous_classe, ID_PLUS_TARD, "…et la fiche la garde")
 
 	_fin("une voie tardive s'ouvre au niveau qu'elle déclare")
+
+
+## ⚠️⚠️ ACCROCHER LA VOIE DU LABORATOIRE À LA CLASSE DE LA FACE, ET AUX DEUX BOUTS : son `classe_parente` est reposé
+## sur la copie du catalogue, et c'est la CLASSE qui la liste. C'est la double déclaration — les deux doivent concorder,
+## sinon le garde-fou de `get_sous_classes_de_classe` l'écarte (et il a raison : une voie mal accrochée ne doit pas
+## apparaître dans le choix d'une autre classe).
+func _accrocher_une_voie_a(identifiant: String, id_classe: GameConstants.Classes) -> bool:
+	var def_voie := DefinitionsPersonnage.get_sous_classe(identifiant)
+	var def_classe := DefinitionsPersonnage.get_classe(id_classe)
+	if def_voie == null or def_classe == null:
+		return false
+	def_voie.classe_parente = id_classe
+	def_classe.sous_classes = [identifiant]
+	return true
+
+
+## ==============================================================================
+## 8. ⭐ UNE VOIE PEUT EMPRUNTER LA LISTE DE SORTS D'UNE CLASSE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE CAS DU CHEVALIER OCCULTISTE, ET LA DEUXIÈME MOITIÉ DU DÉFAUT QUE L'AUTEUR A REMONTÉ LE 6 JANVIER 2027 :
+## un sort dit lui-même à quelles CLASSES il appartient, et il n'en connaît aucune sous-classe — une voie qui ouvre la
+## magie doit donc dire d'où vient sa liste. Sans cela, son choix de sorts n'aurait AUCUN candidat (les sorts de sa
+## classe parente — un guerrier — n'existent pas), et le joueur resterait devant une porte fermée.
+##
+## ⚠️⚠️ LA FACE PASSE PAR LA CLASSE SANS EMPLACEMENTS (le guerrier), ET PAS PAR CELLE DU LABORATOIRE : une classe qui
+## connaît toute sa liste (le clerc) reçoit la sienne à la naissance, son dû de sorts est donc déjà couvert et la voie
+## n'aurait plus rien à lui demander — la face mesurerait alors autre chose que l'emprunt. C'est le même piège que
+## dans la suite des sorts de la classe, et c'est celui du grimoire vide.
+func test_une_voie_peut_emprunter_une_liste_de_sorts() -> void:
+	_debut("une voie emprunte la liste de sorts d'une classe")
+	if not _laboratoire_ou_echec("une voie emprunte la liste de sorts d'une classe"):
+		return
+	if _sans_emplacements == GameConstants.Classes.ALL:
+		print("(aucune classe sans emplacements dans le catalogue — la face est ignorée)")
+		_fin("une voie emprunte la liste de sorts d'une classe")
+		return
+	if not _accrocher_une_voie_a(ID_QUI_EMPRUNTE, _sans_emplacements):
+		_verifier(false, "La voie du laboratoire n'a pas pu être accrochée à la classe de la face")
+		_fin("une voie emprunte la liste de sorts d'une classe")
+		return
+
+	var résultat: Variant = CreationPersonnage.creer("Emprunteur", _sans_emplacements, _race, _stats, 0)
+	_verifier(résultat.succes, "La création réussit (%s)" % résultat.message)
+	if not résultat.succes:
+		_fin("une voie emprunte la liste de sorts d'une classe")
+		return
+	var perso: FicheEntite = résultat.personnage
+	_egal(perso.get_nb_sorts_connus(), 0, "Cette classe arrive sans le moindre sort (elle n'en a aucun à son nom)")
+	var index := _index_du_choix_de_voie(perso)
+	_verifier(index >= 0, "Le choix de la voie attend")
+	if index < 0:
+		_fin("une voie emprunte la liste de sorts d'une classe")
+		return
+	_verifier(perso.choisir_sous_classe(index, ID_QUI_EMPRUNTE), "…et elle se prend")
+	var def_voie := DefinitionsPersonnage.get_sous_classe(ID_QUI_EMPRUNTE)
+	_verifier(def_voie != null and not def_voie.choix_sorts.is_empty(), "La voie porte son rythme de sorts")
+
+	var index_sorts := _index_du_choix_de_sorts(perso)
+	_verifier(index_sorts >= 0, "Sa voie lui demande un sort à connaître")
+	if index_sorts < 0:
+		_fin("une voie emprunte la liste de sorts d'une classe")
+		return
+	var proposés := perso.get_candidats_choix(index_sorts)
+	_verifier(not proposés.is_empty(), "…et elle a de quoi le trancher (%d candidats)" % proposés.size())
+	# ⭐ ET CE SONT LES SORTS DE LA CLASSE EMPRUNTÉE, trouvés PAR LEUR PROPRIÉTÉ : un sort du magicien que la CLASSE
+	# PARENTE ne revendique pas — donc un sort qui ne peut venir que de l'emprunt.
+	var emprunté := _un_sort_emprunté(GameConstants.Classes.MAGE, _sans_emplacements)
+	if emprunté == null:
+		print("(le catalogue n'a pas de sort de magicien que cette classe ne revendique pas — face partielle)")
+	else:
+		var trouvé := false
+		for cap in proposés:
+			if cap.id == emprunté.id:
+				trouvé = true
+		_verifier(
+			trouvé,
+			"Le sort emprunté « %s » (celui du magicien, pas celui de la classe) est proposé" % emprunté.nom
+		)
+
+	_fin("une voie emprunte la liste de sorts d'une classe")
+
+	_fin("une voie emprunte la liste de sorts d'une classe")
+
+
+## Un VRAI sort de l'édition de la classe, du niveau 1 au plus, que `proprietaire` revendique et que `exclu` ne
+## revendique pas : la preuve qu'une liste a bien été EMPRUNTÉE. Trouvé par sa propriété, jamais par son nom.
+func _un_sort_emprunté(
+	proprietaire: GameConstants.Classes,
+	exclu: GameConstants.Classes
+) -> FicheCapacite:
+	for cap in CatalogueCapacites.get_par_categorie("Sort", GameConstants.SystemeRegles.D20):
+		if cap.n_est_pas_un_sort() or cap.niveau_slot > 1 or not cap.a_des_effets_reels():
+			continue
+		if cap.appartient_a_la_classe(proprietaire) and not cap.appartient_a_la_classe(exclu):
+			return cap
+	return null
+
+
+## ==============================================================================
+## 9. ⭐ UNE VOIE PEUT APPORTE LA RÈGLE DES EMPLACEMENTS BONUS
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA MÊME RÈGLE QUE LA CLASSE, MAIS SUR LA VOIE (6 janv. 2027) : c'est cohérent avec le reste de cette suite —
+## une voie qui écrit la caractéristique d'incantation d'une classe qui n'en avait aucune peut aussi lui apporter la
+## règle de la 3e édition. ⚠️ Et c'est bien la CLASSE qui l'emporte quand les deux l'activent : la fiche n'en lit qu'une.
+func test_une_voie_peut_apporter_les_emplacements_bonus() -> void:
+	_debut("une voie apporte la règle des emplacements bonus")
+	if not _laboratoire_ou_echec("une voie apporte la règle des emplacements bonus"):
+		return
+	if _sans_emplacements == GameConstants.Classes.ALL:
+		print("(aucune classe sans emplacements dans le catalogue — la face est ignorée)")
+		_fin("une voie apporte la règle des emplacements bonus")
+		return
+	# La voie est accrochée à la CLASSE SANS EMPLACEMENTS : elle est alors la SEULE source d'emplacements, donc ce que
+	# la face mesure ne peut venir que d'elle.
+	if not _accrocher_une_voie_a(ID_BONUS, _sans_emplacements):
+		_verifier(false, "La voie du laboratoire n'a pas pu être accrochée à la classe de la face")
+		_fin("une voie apporte la règle des emplacements bonus")
+		return
+	var stats := _stats_neutres()
+	stats["intelligence"] = 20
+	var résultat: Variant = CreationPersonnage.creer("Bonus", _sans_emplacements, _race, stats, 0)
+	_verifier(résultat.succes, "La création réussit (%s)" % résultat.message)
+	if not résultat.succes:
+		_fin("une voie apporte la règle des emplacements bonus")
+		return
+	var perso: FicheEntite = résultat.personnage
+	var index := _index_du_choix_de_voie(perso)
+	_verifier(index >= 0, "Le choix de la voie attend")
+	if index < 0:
+		_fin("une voie apporte la règle des emplacements bonus")
+		return
+	perso.choisir_sous_classe(index, ID_BONUS)
+
+	var def_voie := DefinitionsPersonnage.get_sous_classe(ID_BONUS)
+	var bonus: int = perso.get_bonus_d_emplacements(1)
+	_verifier(
+		bonus > 0,
+		"La règle lue sur la VOIE donne un bonus au niveau de sort 1 (%d, modificateur %d)" % [
+			bonus, perso.get_modificateur("intelligence")
+		]
+	)
+	_egal(
+		perso.spell_slots_max[0], def_voie.get_emplacements(perso.level)[0],
+		"⚠️ La TABLE ne porte que ce que la voie écrit : le bonus n'y est jamais rangé"
+	)
+	_egal(
+		perso.get_slots_libres(1), perso.get_slots_max(1),
+		"…et les emplacements bonus ARRIVENT PLEINS avec la voie (libres %d sur %d)" % [
+			perso.get_slots_libres(1), perso.get_slots_max(1)
+		]
+	)
+
+	_fin("une voie apporte la règle des emplacements bonus")

@@ -73,11 +73,16 @@ func _emprunter(id_classe: GameConstants.Classes) -> DefinitionClasse:
 		"sorts_disponibles": _classe.sorts_disponibles.duplicate(),
 		"connait_toute_sa_liste": _classe.connait_toute_sa_liste,
 		"emplacements": (_classe.emplacements as Array).duplicate(true),
+		"sous_classes": (_classe.sous_classes as Array).duplicate(),
 	}
 	_classe.systeme = GameConstants.SystemeRegles.D20
 	_classe.croissance = null
 	_classe.capacites = {}
 	_classe.choix_dons = {}
+	# ⚠️ ET AUCUNE VOIE (6 janv. 2027) : depuis que les sous-classes existent, une classe peut en ouvrir une à un niveau
+	# donné, et ce choix-là n'a rien à voir avec les comptes de sorts que cette suite mesure (c'est le même remède que
+	# pour les dons et les capacités, juste au-dessus).
+	_classe.sous_classes = []
 	return _classe
 
 
@@ -93,6 +98,7 @@ func _rendre() -> void:
 	_classe.sorts_disponibles.assign(_sauvegarde["sorts_disponibles"])
 	_classe.connait_toute_sa_liste = _sauvegarde["connait_toute_sa_liste"]
 	_classe.emplacements.assign(_sauvegarde["emplacements"])
+	_classe.sous_classes.assign(_sauvegarde["sous_classes"])
 	_classe = null
 
 
@@ -112,6 +118,24 @@ func _perso(id_classe: GameConstants.Classes, nom: String) -> FicheEntite:
 ## essais le DISENT alors, au lieu de tomber pour une raison qui n'est pas la leur.
 func _un_sort_vivant(edition: GameConstants.EditionD20) -> FicheCapacite:
 	return _un_sort(edition, true)
+
+
+## ⭐ UN SORT QUI APPARTIENT À `proprietaire` ET PAS À `exclu` — trouvé PAR SA PROPRIÉTÉ (voir
+## `FicheCapacite.appartient_a_la_classe`), jamais par un nom recopié : c'est ce qui fait que cette suite survit au
+## jour où l'auteur réécrit ses listes. Au niveau 1 de sorts au plus, pour qu'il soit atteignable par un témoin.
+func _un_sort_d_une_autre_classe(
+	proprietaire: GameConstants.Classes,
+	exclu: GameConstants.Classes,
+	edition: GameConstants.EditionD20
+) -> FicheCapacite:
+	for cap in CatalogueCapacites.get_par_categorie("Sort", GameConstants.SystemeRegles.D20):
+		if cap.edition != edition or cap.n_est_pas_un_sort() or cap.niveau_slot > 1:
+			continue
+		if not cap.a_des_effets_reels():
+			continue
+		if cap.appartient_a_la_classe(proprietaire) and not cap.appartient_a_la_classe(exclu):
+			return cap
+	return null
 
 
 ## Une COQUILLE du même catalogue : ses effets ne sont pas encore traduits. ⚠️ Elle doit être un VRAI sort (sa
@@ -165,7 +189,10 @@ func test_le_nombre_de_sorts_est_un_total() -> void:
 	var titre := "Une classe dit ce qu'un personnage doit CONNAÎTRE : l'écart seul lui est proposé"
 	_debut(titre)
 
-	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
+	# ⭐⭐⭐⭐⭐ UNE CLASSE QUI A DES SORTS À ELLE : c'est le MAGE, comme le dit la comparaison de ce test (« le mage du
+	# compendium »). ⚠️ Un GUERRIER ne conviendrait plus depuis le 6 janvier 2027 : il n'a AUCUN sort à son nom, donc son
+	# choix de sorts n'a plus de candidats — un personnage ne peut pas trancher ce qu'on ne lui propose pas.
+	var def_classe := _emprunter(GameConstants.Classes.MAGE)
 	def_classe.connait_toute_sa_liste = false
 	# Un total qui GRANDIT, comme celui d'un mage du compendium — en petit, et décidé par l'essai.
 	def_classe.choix_sorts = { "tous_les": "2*niveau" }
@@ -173,7 +200,7 @@ func test_le_nombre_de_sorts_est_un_total() -> void:
 	_egal(def_classe.get_sorts_dus(1), 2, "Le rythme dit un TOTAL : deux sorts à connaître au niveau 1")
 	_egal(def_classe.get_sorts_dus(2), 4, "…et quatre au niveau 2")
 
-	var perso := _perso(GameConstants.Classes.GUERRIER, "Liseur")
+	var perso := _perso(GameConstants.Classes.MAGE, "Liseur")
 	_egal(perso.get_nb_sorts_connus(), 0, "Un personnage neuf ne connaît rien")
 	if perso.choix_en_attente.is_empty():
 		_verifier(false, "Aucun choix de sorts n'a été ouvert à la naissance")
@@ -400,5 +427,87 @@ func test_les_sorts_qui_manquent_sont_proposes_a_l_arrivee() -> void:
 	_egal(donnes, 3, "Le témoin reçoit trois sorts du catalogue (%d trouvés)" % donnes)
 	complet.arriver_du_roster()
 	_egal(complet.choix_en_attente.size(), 0, "Son arrivée ne lui demande rien : il a tout son dû")
+
+	_fin(titre)
+
+
+## ==============================================================================
+## 5. ⭐⭐ UN SORT D'UNE AUTRE CLASSE NE SE PROPOSE PAS
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE DÉFAUT REMONTÉ PAR L'AUTEUR LE 6 JANVIER 2027 : « mon mage a dans sa liste des sorts de clerc également ».
+##
+## CE QUI SE PASSAIT : le pool d'un choix valait « tout le catalogue » dès que la classe ne déclarait aucune liste — ce
+## qui est le cas du mage —, et aucun filtre ne demandait à qui un sort APPARTIENT, alors que le catalogue le dit (le
+## champ `classe`/`classes` de chaque fiche). Un mage de niveau 1 se voyait proposer 52 sorts, ceux des clercs compris.
+##
+## ⚠️⚠️ LA FACE ÉPROUVE LE MÉCANISME, PAS UNE LISTE : elle CHERCHE dans le catalogue un sort qui appartient au clerc et
+## pas au mage, et vérifie qu'il n'est PAS proposé — puis qu'il le devient quand la classe l'inscrit chez elle. Aucun
+## nom de sort n'est écrit ici : le jour où l'auteur retouche ses listes, cette face suit.
+func test_un_sort_d_une_autre_classe_ne_se_propose_pas() -> void:
+	var titre := "Un mage ne se voit proposer que SES sorts, et la liste de sa classe peut en ajouter"
+	_debut(titre)
+
+	var def_classe := _emprunter(GameConstants.Classes.MAGE)
+	def_classe.edition = GameConstants.EditionD20.EDITION_5
+	def_classe.connait_toute_sa_liste = false
+	def_classe.choix_sorts = { "tous_les": 3 }
+	var étranger := _un_sort_d_une_autre_classe(
+		GameConstants.Classes.CLERC, GameConstants.Classes.MAGE, def_classe.edition
+	)
+	if étranger == null:
+		_verifier(false, "Le catalogue ne porte aucun sort de clerc que le mage n'a pas : rien à éprouver")
+		_fin(titre)
+		return
+
+	var perso := _perso(GameConstants.Classes.MAGE, "Sylvain")
+	_egal(perso.choix_en_attente.size(), 1, "Sa classe lui demande des sorts")
+	if perso.choix_en_attente.is_empty():
+		_fin(titre)
+		return
+	var proposés := perso.get_candidats_choix(0)
+	_verifier(not proposés.is_empty(), "Il s'en voit proposer (%d)" % proposés.size())
+
+	# ⚠️ LE SORT DU CLERC N'Y EST PAS, et c'est tout l'objet de la face.
+	for cap in proposés:
+		_verifier(
+			cap.id != étranger.id,
+			"Le sort « %s », qui est celui d'une autre classe, n'est PAS proposé" % étranger.nom
+		)
+		# ⭐ ET TOUS LES AUTRES SONT BIEN LES SIENS : un filtre trop large laisserait passer les mêmes intrus.
+		_verifier(
+			cap.appartient_a_la_classe(GameConstants.Classes.MAGE),
+			"« %s » appartient bien au mage" % cap.nom
+		)
+
+	# ⭐⭐ LA CLASSE PEUT TOUJOURS INSCRIRE UN SORT CHEZ ELLE (règle de l'auteur, 9 déc. 2026 : « les deux réunis ») :
+	# sa liste est un AJOUT, et elle gagne sur le silence du catalogue.
+	def_classe.sorts_disponibles.assign([étranger.id] as Array[String])
+	var avec_le_sien := perso.get_candidats_choix(0)
+	_egal(
+		avec_le_sien.size(), proposés.size() + 1,
+		"Inscrit dans la liste de sa classe, le même sort s'ajoute aux siens"
+	)
+	var inscrit := false
+	for cap in avec_le_sien:
+		if cap.id == étranger.id:
+			inscrit = true
+	_verifier(inscrit, "…et il est bien là, alors qu'il ne l'était pas")
+
+	# ⭐⭐⭐ ET CE FILTRE NE PARLE QUE DU d20 : l'autre jeu n'a pas de classes sur ses pouvoirs, et son catalogue doit
+	# rester ENTIER — sans cette garde, le d100 perdrait tous ses pouvoirs d'un coup. On le mesure sur ce qui reste :
+	# hors du d20, des candidats qui ne sont la propriété d'aucune classe.
+	def_classe.sorts_disponibles.assign([] as Array[String])
+	def_classe.systeme = GameConstants.SystemeRegles.D100
+	var hors_du_d20 := perso.get_candidats_choix(0)
+	_verifier(not hors_du_d20.is_empty(), "Hors du d20, la classe garde ses candidats (%d)" % hors_du_d20.size())
+	var sans_proprietaire := false
+	for cap in hors_du_d20:
+		if not cap.appartient_a_la_classe(GameConstants.Classes.MAGE):
+			sans_proprietaire = true
+	_verifier(
+		sans_proprietaire,
+		"…y compris ce qui n'appartient à aucune classe : le filtre est bien une règle du d20"
+	)
 
 	_fin(titre)

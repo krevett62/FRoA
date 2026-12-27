@@ -34,6 +34,20 @@ const MOT_DEMI_NIVEAU: String = "demi_niveau"
 ## Le préfixe du MODIFICATEUR d'une caractéristique : « MOD_CHA » (voir `mots_du_contexte`).
 const MOT_MODIFICATEUR: String = "mod_"
 
+## ⭐⭐⭐⭐⭐ LES DEUX MOTS D'UNE FORMULE QUI PARLE D'EMPLACEMENTS DE SORTS (7 janv. 2027, demande de l'auteur : « il faut
+## changer le type de variable … car j'aimerais pouvoir personnaliser la formule »).
+##
+## Ils ne viennent pas d'une caractéristique du personnage mais du CALCUL EN COURS, donc c'est L'APPELANT qui les donne
+## (voir `mots_du_slot`, et `valeur`/`avec_niveau`, qui les reçoivent dans leur dictionnaire `mots`) :
+##   • `niveau_slot`       — le NIVEAU DU SORT dont on compte les emplacements (1 à 9) ;
+##   • `mod_incantation`   — le MODIFICATEUR de la caractéristique d'incantation du lanceur.
+##
+## ⚠️ `niveau` GARDE SON SENS D'HABITUDE (le niveau du PERSONNAGE, voir MOT_NIVEAU) : la formule de l'auteur cite donc
+## trois mots différents, et chacun dit lequel est lequel. C'est ce qui permet d'écrire sa règle telle quelle :
+##     max(0, (4 + mod_incantation - niveau_slot) / 4)
+const MOT_NIVEAU_DU_SLOT: String = "niveau_slot"
+const MOT_MODIFICATEUR_INCANTATION: String = "mod_incantation"
+
 
 ## ==============================================================================
 ## LE VOCABULAIRE DES CARACTÉRISTIQUES (demande de l'auteur, 10 déc. 2026)
@@ -94,6 +108,16 @@ static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
 ## donne −2 (et non −1). C'est toute la raison d'être de `MOT_MODIFICATEUR`.
 static func modificateur(value: int) -> int:
 	return floori((float(value) - 10.0) / 2.0)
+
+
+## ⭐⭐⭐ LES MOTS D'UNE FORMULE D'EMPLACEMENTS, prêts à passer à `valeur(..., mots)` : le pendant exact de
+## `mots_du_contexte` pour les deux mots ci-dessus. ⚠️ `niveau_du_slot` est le niveau du SORT, jamais celui du
+## personnage — c'est le NUMÉRO DE LA LIGNE d'emplacements qu'on compte.
+static func mots_du_slot(niveau_du_slot: int, modificateur_incantation: int) -> Dictionary:
+	return {
+		MOT_NIVEAU_DU_SLOT: str(niveau_du_slot),
+		MOT_MODIFICATEUR_INCANTATION: str(modificateur_incantation),
+	}
 
 
 ## Les mots du vocabulaire, du PLUS LONG au plus court — l'ordre sert à l'expression régulière, qui doit
@@ -185,36 +209,76 @@ static func contient_un_tirage(texte: String) -> bool:
 ## La formule avec ses mots REMPLACÉS, prête pour `DiceUtils.get_value`. « 1d6+(niveau-1)/2 » au
 ## niveau 3 devient « 1d6+(3-1)/2 ». Une formule vide reste vide (elle ne vaut rien : voir `valeur`).
 ## `stats` est facultatif : sans lui, seuls `niveau` et `demi_niveau` partent (voir `mots_du_contexte`).
-static func avec_niveau(formule: String, niveau: int, stats: Dictionary = {}) -> String:
+##
+## ⭐⭐⭐⭐⭐ ET `mots` PORTE CE QU'UN APPELANT AJOUTE AU VOCABULAIRE (7 janv. 2027) : { "niveau_slot": "3" } ou ce que
+## rend `mots_du_slot`. C'est ce qui permet à une formule d'emplacements de parler du niveau du SORT et du modificateur
+## d'incantation sans que ces deux mots aient un sens pour le reste du jeu — un mot n'existe que si l'appelant le donne.
+## ⚠️ ILS SE REMPLACENT APRÈS les mots du contexte, en MOTS ENTIERS (« \b »), du plus long au plus court : `niveau_slot`
+## n'est donc jamais mordu par `niveau` (dans une expression régulière, « _ » est une lettre).
+static func avec_niveau(formule: String, niveau: int, stats: Dictionary = {},
+		mots: Dictionary = {}) -> String:
 	if formule == null or formule.is_empty():
 		return ""
-	var texte := formule.to_lower()
-	var trouves := _le_motif().search_all(texte)
+	var resultat := _remplacer(formule.to_lower(), mots_du_contexte(stats, niveau))
+	if not mots.is_empty():
+		var ajoutes: Dictionary = {}
+		for mot in mots.keys():
+			ajoutes[str(mot).to_lower()] = str(mots[mot])
+		resultat = _remplacer(resultat, ajoutes)
+	return resultat
+
+
+## ⭐⭐⭐ LES MOTIFS DES MOTS QU'UN APPELANT AJOUTE, gardés par jeu de mots : la lecture d'une formule d'emplacements
+## arrive à chaque niveau de sort de chaque personnage affiché, et recompiler l'expression régulière à chaque fois
+## coûterait pour rien. La clé est la liste des mots, triée.
+static var _motifs_ajoutes: Dictionary = {}
+
+
+## Le remplacement des mots d'un dictionnaire, EN MOTS ENTIERS et DE LA FIN VERS LE DÉBUT — l'ordre compte : un
+## remplacement de gauche à droite décalerait les positions de toutes les occurrences suivantes.
+static func _remplacer(texte: String, mots: Dictionary) -> String:
+	if mots.is_empty() or texte.is_empty():
+		return texte
+	var motif := _le_motif_de(mots)
+	var trouves := motif.search_all(texte)
 	if trouves.is_empty():
 		return texte
-	var mots := mots_du_contexte(stats, niveau)
 	var resultat := texte
-	# ⚠️ ON REMPLACE DE LA FIN VERS LE DÉBUT : les positions des occurrences restent ainsi valides, alors
-	# qu'un remplacement de gauche à droite décalerait toutes celles qui suivent.
 	for i in range(trouves.size() - 1, -1, -1):
 		var trouve := trouves[i]
 		var mot := trouve.get_string(1)
 		if not mots.has(mot):
 			continue
-		var remplacement := str(mots[mot])
-		resultat = resultat.substr(0, trouve.get_start()) + remplacement + resultat.substr(trouve.get_end())
+		resultat = resultat.substr(0, trouve.get_start()) + str(mots[mot]) + resultat.substr(trouve.get_end())
 	return resultat
+
+
+## L'expression régulière d'un jeu de mots donné (les mots les plus longs d'abord), composée une fois par jeu.
+static func _le_motif_de(mots: Dictionary) -> RegEx:
+	var cles: Array[String] = []
+	for mot in mots.keys():
+		cles.append(str(mot))
+	cles.sort()
+	var signature := "|".join(cles)
+	if _motifs_ajoutes.has(signature):
+		return _motifs_ajoutes[signature] as RegEx
+	cles.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var motif := RegEx.new()
+	motif.compile("\\b(" + "|".join(cles) + ")\\b")
+	_motifs_ajoutes[signature] = motif
+	return motif
 
 
 ## CE QUE VAUT UNE FORMULE POUR CE NIVEAU — le point d'entrée de tout ce qui porte une formule de
 ## progression. Vide, elle vaut 0 (c'est le cas de toutes les fiches qui n'en déclarent pas).
 ## `maximize` lit la valeur maximale au lieu de lancer les dés (c'est ce que font les aperçus).
 ## `stats` suit la même règle que ci-dessus : sans lui, les mots de caractéristiques ne partent pas.
+## `mots` suit la règle d'`avec_niveau` : les mots que l'appelant ajoute.
 static func valeur(formule: String, niveau: int = 0, maximize: bool = false,
-		stats: Dictionary = {}) -> int:
+		stats: Dictionary = {}, mots: Dictionary = {}) -> int:
 	if formule == null or formule.strip_edges().is_empty():
 		return 0
-	return DiceUtils.get_value(avec_niveau(formule, niveau, stats), maximize)
+	return DiceUtils.get_value(avec_niveau(formule, niveau, stats, mots), maximize)
 
 
 ## ⭐⭐⭐ LA VALEUR D'UNE PROGRESSION — QU'ELLE SOIT UNE TABLE OU UNE FORMULE (demande de l'auteur,

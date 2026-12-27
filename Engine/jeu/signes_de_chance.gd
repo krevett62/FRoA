@@ -77,6 +77,21 @@ static func donner_a(perso: FicheEntite) -> FicheCapacite:
 			return null
 	var signe := signes[DiceUtils.random_int(0, signes.size() - 1)]
 	perso.dons.append(signe)
+	# ⭐⭐⭐⭐⭐ ET LE PERSONNAGE ARRIVE PLEIN, SIGNE COMPRIS (mesuré le 7 janv. 2027). Un signe est un DON, et un
+	# don peut élargir les MAXIMA : « Né sous une bonne étoile » donne +2 PV. Or ce tirage est le DERNIER geste de
+	# la naissance (`CreationPersonnage.creer` l'appelle après la classe et le passé) alors que la fiche a rempli
+	# ses réserves AVANT lui (`pv_actuels = get_pv_max_totale()`, voir appliquer_definition_classe) : le héros
+	# naissait donc BLESSÉ, et de combien dépendait du signe tiré — donc d'un jet. Mesuré : 6 créations sur 20
+	# commençaient à 3/5, 2/4, 6/8…
+	#
+	# ⚠️⚠️ C'EST ICI, ET PAS CHEZ LES DEUX APPELANTS : cette fonction est LA PORTE des deux naissances (la création
+	# au centre d'entraînement et l'arrivée d'un roster), et la même promesse vaut pour les deux — la recopier
+	# deux fois la ferait diverger. ⚠️ Et elle ne peut pas SOIGNER quelqu'un par accident : la garde du dessus
+	# rend la main sans rien faire dès qu'un personnage a déjà son signe, donc jamais pour une fiche rechargée ni
+	# pour un blessé qu'on rappelle.
+	perso.pv_actuels = perso.get_pv_max_totale()
+	perso.mp_actuels = perso.get_mp_max_totale()
+	perso.sp_actuels = perso.get_sp_max_totale()
 	return signe
 
 
