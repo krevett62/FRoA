@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="30_vorgb"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="31_wly6d"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="32_jyp5c"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_30cgn"]
 script = ExtResource("2_glhpe")
@@ -255,6 +256,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_svwgx")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_glhpe")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("32_jyp5c")
 nom = "Illithilich"
@@ -269,9 +279,6 @@ sagesse = 14
 chance = 16
 classe_armure = 14
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 4: 50,
 6: 50,
 10: 50,
@@ -288,7 +295,7 @@ degats = "3d6"
 type_effet = 4
 spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 1, 1, 1, 0])
-"capacites_innées" = Array[ExtResource("1_svwgx")]([SubResource("Resource_n6d5o"), SubResource("Resource_48mxd"), SubResource("Resource_g0kd2"), SubResource("Resource_vb3ug"), ExtResource("3_t86fe"), ExtResource("4_oms13"), ExtResource("5_mkahl"), ExtResource("6_3pn4s"), ExtResource("7_i3l4k"), ExtResource("8_ell2q"), ExtResource("9_r6h7q"), ExtResource("10_rgolh"), ExtResource("11_7rskn"), ExtResource("12_dw286"), ExtResource("13_26d6r"), ExtResource("14_icv6k"), ExtResource("15_rf02d"), ExtResource("16_1etoa"), ExtResource("17_x3ltj"), ExtResource("18_akotv"), ExtResource("19_hfxbd"), ExtResource("20_qf4vt"), ExtResource("21_dl4la"), ExtResource("22_r5idg"), ExtResource("23_b36mf"), ExtResource("24_w3t2f"), ExtResource("25_q7no2"), ExtResource("26_bn443"), ExtResource("27_2yhto"), ExtResource("28_l6gcv"), ExtResource("29_dgq61"), SubResource("Resource_hv67t"), SubResource("Resource_e1tr3"), SubResource("Resource_ga7c6"), SubResource("Resource_b4m4g"), SubResource("Resource_cfjou"), SubResource("Resource_jl5dh"), SubResource("Resource_w58iv"), SubResource("Resource_vs2a3"), SubResource("Resource_vvyuk"), SubResource("Resource_2ofk8"), SubResource("Resource_in5dd"), SubResource("Resource_n07ur")])
+"capacites_innées" = Array[ExtResource("1_svwgx")]([SubResource("Resource_n6d5o"), SubResource("Resource_48mxd"), SubResource("Resource_g0kd2"), SubResource("Resource_vb3ug"), ExtResource("3_t86fe"), ExtResource("4_oms13"), ExtResource("5_mkahl"), ExtResource("6_3pn4s"), ExtResource("7_i3l4k"), ExtResource("8_ell2q"), ExtResource("9_r6h7q"), ExtResource("10_rgolh"), ExtResource("11_7rskn"), ExtResource("12_dw286"), ExtResource("13_26d6r"), ExtResource("14_icv6k"), ExtResource("15_rf02d"), ExtResource("16_1etoa"), ExtResource("17_x3ltj"), ExtResource("18_akotv"), ExtResource("19_hfxbd"), ExtResource("20_qf4vt"), ExtResource("21_dl4la"), ExtResource("22_r5idg"), ExtResource("23_b36mf"), ExtResource("24_w3t2f"), ExtResource("25_q7no2"), ExtResource("26_bn443"), ExtResource("27_2yhto"), ExtResource("28_l6gcv"), ExtResource("29_dgq61"), SubResource("Resource_hv67t"), SubResource("Resource_e1tr3"), SubResource("Resource_ga7c6"), SubResource("Resource_b4m4g"), SubResource("Resource_cfjou"), SubResource("Resource_jl5dh"), SubResource("Resource_w58iv"), SubResource("Resource_vs2a3"), SubResource("Resource_vvyuk"), SubResource("Resource_2ofk8"), SubResource("Resource_in5dd"), SubResource("Resource_n07ur"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "dominate_monster": 1,
 "plane_shift": 1

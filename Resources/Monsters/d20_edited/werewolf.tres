@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_epwrw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_f0yab"]
 [ext_resource type="Texture2D" uid="uid://dl2et5kw3e2f1" path="res://Assets/Sprites/Monsters/DnD/Werewolf.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ytaqa"]
 script = ExtResource("2_30030")
@@ -105,6 +106,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_0qkqp")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_30030")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_f0yab")
 nom = "Werewolf"
@@ -116,11 +126,6 @@ dexterite = 13
 constitution = 14
 sagesse = 11
 classe_armure = 10
-resistances = {
-0: 100,
-1: 100,
-2: 100
-}
 statuts_immunises = PackedStringArray()
 level = 3
 hd = "9d8+12"
@@ -128,6 +133,6 @@ pv_actuels = 52
 pv_max = 52
 degats = "1d8+2"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_0qkqp")]([SubResource("Resource_4g1sm"), SubResource("Resource_6ufmy"), SubResource("Resource_jrui4"), SubResource("Resource_r41tq"), SubResource("Resource_vl6tx"), SubResource("Resource_3cslj"), SubResource("Resource_6motl")])
+"capacites_innées" = Array[ExtResource("1_0qkqp")]([SubResource("Resource_4g1sm"), SubResource("Resource_6ufmy"), SubResource("Resource_jrui4"), SubResource("Resource_r41tq"), SubResource("Resource_vl6tx"), SubResource("Resource_3cslj"), SubResource("Resource_6motl"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 700

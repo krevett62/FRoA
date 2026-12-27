@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_vdb8t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_m5oxp"]
 [ext_resource type="Texture2D" uid="uid://dl55x66puqwg5" path="res://Assets/Sprites/Monsters/DnD/Intellect_Devourer.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_yelyb"]
 script = ExtResource("2_t5jis")
@@ -86,6 +87,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_e2yv0")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_t5jis")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_m5oxp")
 nom = "Intellect Devourer"
@@ -99,11 +109,6 @@ constitution = 13
 intelligence = 12
 sagesse = 11
 classe_armure = 10
-resistances = {
-0: 50,
-1: 50,
-2: 50
-}
 statuts_immunises = PackedStringArray("blind")
 level = 2
 hd = "6d4+4"
@@ -111,6 +116,6 @@ pv_actuels = 19
 pv_max = 19
 degats = "2d4+2"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_e2yv0")]([SubResource("Resource_lvr8w"), SubResource("Resource_d6mq1"), SubResource("Resource_coghn"), SubResource("Resource_76trd"), SubResource("Resource_2ls7o"), SubResource("Resource_l8t22")])
+"capacites_innées" = Array[ExtResource("1_e2yv0")]([SubResource("Resource_lvr8w"), SubResource("Resource_d6mq1"), SubResource("Resource_coghn"), SubResource("Resource_76trd"), SubResource("Resource_2ls7o"), SubResource("Resource_l8t22"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 450

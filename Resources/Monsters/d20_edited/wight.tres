@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_4jga5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_37k6p"]
 [ext_resource type="Texture2D" uid="uid://7bqd2urti6mf" path="res://Assets/Sprites/Monsters/DnD/Wight.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_67qub"]
 script = ExtResource("2_63ftw")
@@ -86,6 +87,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_ktkuu")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_63ftw")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_37k6p")
 nom = "Wight"
@@ -99,9 +109,6 @@ sagesse = 13
 chance = 15
 classe_armure = 12
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 10: 100
 }
 statuts_immunises = PackedStringArray("poison")
@@ -112,6 +119,6 @@ pv_max = 36
 nb_attaques = 2
 degats = "1d6+2"
 type_effet = 10
-"capacites_innées" = Array[ExtResource("1_ktkuu")]([SubResource("Resource_cp14c"), SubResource("Resource_6dwbf"), SubResource("Resource_ihpjn"), SubResource("Resource_q80f5"), SubResource("Resource_6xpei"), SubResource("Resource_5jbbb")])
+"capacites_innées" = Array[ExtResource("1_ktkuu")]([SubResource("Resource_cp14c"), SubResource("Resource_6dwbf"), SubResource("Resource_ihpjn"), SubResource("Resource_q80f5"), SubResource("Resource_6xpei"), SubResource("Resource_5jbbb"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 700

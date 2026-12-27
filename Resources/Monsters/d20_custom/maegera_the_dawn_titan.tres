@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="4_j6hrw"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="5_5frjb"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="6_3742f"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_av2i0"]
 script = ExtResource("2_3mg3b")
@@ -139,6 +140,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_v31b3")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_3mg3b")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("6_3742f")
 nom = "Maegera the Dawn Titan"
@@ -152,9 +162,6 @@ constitution = 20
 chance = 19
 classe_armure = 10
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 100,
 12: 100
 }
@@ -167,7 +174,7 @@ nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["force", "chance"])
 degats = "3d6+5+10d6"
-"capacites_innées" = Array[ExtResource("1_v31b3")]([SubResource("Resource_kfxgr"), ExtResource("3_36kgi"), SubResource("Resource_bpdhw"), SubResource("Resource_lhpp2"), SubResource("Resource_2frr2"), SubResource("Resource_oe4mi"), SubResource("Resource_rs3ar"), SubResource("Resource_ejd0t"), SubResource("Resource_010uu"), SubResource("Resource_1elcn"), SubResource("Resource_gtw64"), SubResource("Resource_47xf4"), SubResource("Resource_weoxc")])
+"capacites_innées" = Array[ExtResource("1_v31b3")]([SubResource("Resource_kfxgr"), ExtResource("3_36kgi"), SubResource("Resource_bpdhw"), SubResource("Resource_lhpp2"), SubResource("Resource_2frr2"), SubResource("Resource_oe4mi"), SubResource("Resource_rs3ar"), SubResource("Resource_ejd0t"), SubResource("Resource_010uu"), SubResource("Resource_1elcn"), SubResource("Resource_gtw64"), SubResource("Resource_47xf4"), SubResource("Resource_weoxc"), SubResource("Resource_armes_non_magiques")])
 cout_capacites = {
 "fireball": 4
 }

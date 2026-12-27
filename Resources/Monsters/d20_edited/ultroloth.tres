@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="17_0sffn"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="18_aw0n2"]
 [ext_resource type="Texture2D" uid="uid://b41e2tmct0if0" path="res://Assets/Sprites/Monsters/DnD/Ultroloth.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_flxtj"]
 script = ExtResource("2_g00lp")
@@ -36,6 +37,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_g00lp")]([SubResource("Resource_flxtj")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_tnha3"]
 script = ExtResource("2_g00lp")
@@ -53,6 +55,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_g00lp")]([SubResource("Resource_tnha3")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_4yc62"]
 script = ExtResource("2_g00lp")
@@ -145,6 +148,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_jltec")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_g00lp")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("18_aw0n2")
 nom = "Ultroloth"
@@ -159,9 +171,6 @@ sagesse = 15
 chance = 19
 classe_armure = 16
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 5: 100,
@@ -176,7 +185,7 @@ pv_max = 101
 nb_attaques = 3
 degats = "1d8+3"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_jltec")]([SubResource("Resource_furfn"), SubResource("Resource_bxxuv"), SubResource("Resource_q2irm"), ExtResource("3_w1mwr"), ExtResource("4_rasnp"), ExtResource("5_xvbfb"), ExtResource("6_4581v"), ExtResource("7_4qi34"), ExtResource("8_7ejcc"), ExtResource("9_u8cmg"), ExtResource("10_s3ch2"), ExtResource("11_wtm4r"), ExtResource("12_63uui"), ExtResource("13_2vdwx"), ExtResource("14_a7fvx"), ExtResource("15_67q3p"), SubResource("Resource_xekwx"), SubResource("Resource_b7c1p"), SubResource("Resource_swkxe"), SubResource("Resource_l24rj"), SubResource("Resource_0afgp"), SubResource("Resource_nl0ux"), SubResource("Resource_wpwep")])
+"capacites_innées" = Array[ExtResource("1_jltec")]([SubResource("Resource_furfn"), SubResource("Resource_bxxuv"), SubResource("Resource_q2irm"), ExtResource("3_w1mwr"), ExtResource("4_rasnp"), ExtResource("5_xvbfb"), ExtResource("6_4581v"), ExtResource("7_4qi34"), ExtResource("8_7ejcc"), ExtResource("9_u8cmg"), ExtResource("10_s3ch2"), ExtResource("11_wtm4r"), ExtResource("12_63uui"), ExtResource("13_2vdwx"), ExtResource("14_a7fvx"), ExtResource("15_67q3p"), SubResource("Resource_xekwx"), SubResource("Resource_b7c1p"), SubResource("Resource_swkxe"), SubResource("Resource_l24rj"), SubResource("Resource_0afgp"), SubResource("Resource_nl0ux"), SubResource("Resource_wpwep"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "dimension_door": 3,
 "fear": 3,

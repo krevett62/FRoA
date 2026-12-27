@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_kljhf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_378k8"]
 [ext_resource type="Texture2D" uid="uid://csp76t04jthfc" path="res://Assets/Sprites/Monsters/DnD/Androsphinx.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_alr0p"]
 script = ExtResource("2_5gl0p")
@@ -38,6 +39,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_5gl0p")]([SubResource("Resource_alr0p")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_4r0f8"]
 script = ExtResource("1_7krh6")
@@ -127,6 +129,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_7krh6")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_5gl0p")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("20_378k8")
 nom = "Androsphinx"
@@ -140,9 +151,6 @@ sagesse = 18
 chance = 23
 classe_armure = 17
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 20: 100
 }
 statuts_immunises = PackedStringArray("charmed", "fear")
@@ -157,7 +165,7 @@ degats = "2d10+6"
 type_effet = 0
 spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_7krh6")]([SubResource("Resource_8lxfj"), ExtResource("3_oljss"), ExtResource("4_dwngw"), ExtResource("5_3yado"), ExtResource("6_mx7fc"), ExtResource("7_vv80f"), ExtResource("8_hsr1k"), ExtResource("9_barxa"), ExtResource("10_v42kk"), ExtResource("11_i0ayu"), ExtResource("12_y0p6p"), ExtResource("13_u3633"), ExtResource("14_qykrs"), ExtResource("15_5j86d"), ExtResource("16_ecoaw"), ExtResource("17_t8oco"), SubResource("Resource_4r0f8"), SubResource("Resource_hbutw"), SubResource("Resource_c17t0"), SubResource("Resource_p3ktp"), SubResource("Resource_nqbfq"), SubResource("Resource_4pk7a"), SubResource("Resource_pykgv"), SubResource("Resource_oklnw"), SubResource("Resource_1yvil")])
+"capacites_innées" = Array[ExtResource("1_7krh6")]([SubResource("Resource_8lxfj"), ExtResource("3_oljss"), ExtResource("4_dwngw"), ExtResource("5_3yado"), ExtResource("6_mx7fc"), ExtResource("7_vv80f"), ExtResource("8_hsr1k"), ExtResource("9_barxa"), ExtResource("10_v42kk"), ExtResource("11_i0ayu"), ExtResource("12_y0p6p"), ExtResource("13_u3633"), ExtResource("14_qykrs"), ExtResource("15_5j86d"), ExtResource("16_ecoaw"), ExtResource("17_t8oco"), SubResource("Resource_4r0f8"), SubResource("Resource_hbutw"), SubResource("Resource_c17t0"), SubResource("Resource_p3ktp"), SubResource("Resource_nqbfq"), SubResource("Resource_4pk7a"), SubResource("Resource_pykgv"), SubResource("Resource_oklnw"), SubResource("Resource_1yvil"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 18000
 caracteristique_incantation = 4

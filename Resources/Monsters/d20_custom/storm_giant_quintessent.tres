@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_lk5uq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_7to3g"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_ui4gq"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_peq0b"]
 script = ExtResource("2_ofvda")
@@ -99,6 +100,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_5hoxy")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_ofvda")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_ui4gq")
 nom = "Storm Giant Quintessent"
@@ -115,9 +125,6 @@ chance = 19
 classe_armure = 10
 volonte = 1
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 4: 50,
 6: 100,
 27: 100
@@ -132,6 +139,6 @@ sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["force", "chance"])
 degats = "9d6+9"
 type_effet = 6
-"capacites_innées" = Array[ExtResource("1_5hoxy")]([SubResource("Resource_ahm7r"), SubResource("Resource_2x8oi"), SubResource("Resource_ggup2"), SubResource("Resource_dvv4g"), SubResource("Resource_28oxv"), SubResource("Resource_mbu6f"), SubResource("Resource_2k2sa"), SubResource("Resource_bqd0a")])
+"capacites_innées" = Array[ExtResource("1_5hoxy")]([SubResource("Resource_ahm7r"), SubResource("Resource_2x8oi"), SubResource("Resource_ggup2"), SubResource("Resource_dvv4g"), SubResource("Resource_28oxv"), SubResource("Resource_mbu6f"), SubResource("Resource_2k2sa"), SubResource("Resource_bqd0a"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 15000

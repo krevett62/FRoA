@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_l8mf5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_cjek4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_fjopk"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_frbdo"]
 script = ExtResource("2_dhmis")
@@ -124,6 +125,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_u50m5")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_dhmis")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_fjopk")
 nom = "Slithering Tracker"
@@ -137,9 +147,6 @@ sagesse = 14
 chance = 11
 classe_armure = 10
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: -25,
 4: -25
 }
@@ -149,6 +156,6 @@ hd = "5d8+4"
 pv_actuels = 26
 pv_max = 26
 degats = "1d10+3"
-"capacites_innées" = Array[ExtResource("1_u50m5")]([SubResource("Resource_45gfd"), SubResource("Resource_ufl6i"), SubResource("Resource_n7p4k"), SubResource("Resource_1aj1h"), SubResource("Resource_015ky"), SubResource("Resource_eq7r5"), SubResource("Resource_fjsv1"), SubResource("Resource_kxptr"), SubResource("Resource_dqldb"), SubResource("Resource_rtpgp")])
+"capacites_innées" = Array[ExtResource("1_u50m5")]([SubResource("Resource_45gfd"), SubResource("Resource_ufl6i"), SubResource("Resource_n7p4k"), SubResource("Resource_1aj1h"), SubResource("Resource_015ky"), SubResource("Resource_eq7r5"), SubResource("Resource_fjsv1"), SubResource("Resource_kxptr"), SubResource("Resource_dqldb"), SubResource("Resource_rtpgp"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 700

@@ -925,7 +925,18 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("SR : %d   PEN : %d" % [
 			p.get_stat_totale("sr"), p.get_stat_totale("penetration_sorts")
 		])
-		lignes.append("DR : %d   ER : %d" % [p.get_stat_totale("dr"), p.get_stat_totale("er")])
+		# ⭐⭐⭐⭐⭐ LE NIVEAU SE LIT SUR LA MÊME LIGNE (8 janv. 2027, l'auteur : « dr/er apparaissent déjà dans la fiche
+		# en d20, seul le niveau » — et « ne soit pas trop verbeux ») : le nom de la catégorie entre parenthèses, tel
+		# quel, sans phrase. C'est le « DR n/magie » d'un bloc de statistiques (voir `FicheEntite.drlevel` et
+		# `FicheEntite.erlevel`), et il ne s'écrit QUE s'il est renseigné : un « (Aucune) » sur chaque fiche du jeu ne
+		# dirait rien, et ces deux champs valent zéro partout aujourd'hui.
+		# ⭐ L'ER S'ÉCRIT EN POURCENTAGE, comme la RM et la DIS au-dessus : elle prend une PART des cinq éléments, là
+		# où la DR retire des POINTS aux trois physiques — la ligne le dit, sinon les deux chiffres se liraient pareil.
+		var niveau_dr := "" if p.drlevel <= 0 else " (%s)" % GameConstants.get_nom_rarete(p.drlevel)
+		var niveau_er := "" if p.erlevel <= 0 else " (%s)" % GameConstants.get_nom_rarete(p.erlevel)
+		lignes.append("DR : %d%s   ER : %d %%%s" % [
+			p.get_stat_totale("dr"), niveau_dr, p.get_stat_totale("er"), niveau_er
+		])
 	lignes.append("")
 	# ⭐⭐⭐ LA LIGNE DE CHARGE, COLORÉE ET OUTILLÉE (demande de l'auteur) : le second chiffre est celui de
 	# la SURCHARGE (voir Charge.get_texte), le mot dit le palier, et la COULEUR le crie — vert tant qu'on

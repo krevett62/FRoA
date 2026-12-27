@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_a6q4a"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_k4b4n"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pom22"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ke2g0"]
 script = ExtResource("2_xtmnf")
@@ -142,6 +143,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_hys5m")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_xtmnf")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_pom22")
 nom = "Severin"
@@ -155,9 +165,6 @@ sagesse = 12
 chance = 20
 classe_armure = 15
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 4: 50,
 6: 50,
 12: 50
@@ -171,6 +178,6 @@ sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "sagesse"])
 degats = "4d8"
 type_effet = 3
-"capacites_innées" = Array[ExtResource("1_hys5m")]([SubResource("Resource_w15b5"), SubResource("Resource_67iuq"), SubResource("Resource_1o15o"), SubResource("Resource_hu7iq"), SubResource("Resource_owfog"), SubResource("Resource_ek7m3"), SubResource("Resource_jc15y"), SubResource("Resource_duisy"), SubResource("Resource_b7q3t"), SubResource("Resource_ucrvs"), SubResource("Resource_au7fh")])
+"capacites_innées" = Array[ExtResource("1_hys5m")]([SubResource("Resource_w15b5"), SubResource("Resource_67iuq"), SubResource("Resource_1o15o"), SubResource("Resource_hu7iq"), SubResource("Resource_owfog"), SubResource("Resource_ek7m3"), SubResource("Resource_jc15y"), SubResource("Resource_duisy"), SubResource("Resource_b7q3t"), SubResource("Resource_ucrvs"), SubResource("Resource_au7fh"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 7200

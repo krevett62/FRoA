@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_llom4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_mfusk"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_po1ds"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_g5jd0"]
 script = ExtResource("2_qdvjw")
@@ -22,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_qdvjw")]([SubResource("Resource_g5jd0")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_2f0qr"]
 script = ExtResource("2_qdvjw")
@@ -40,6 +42,7 @@ recharge_rate = 17
 cible = 2
 effets_hit = Array[ExtResource("2_qdvjw")]([SubResource("Resource_2f0qr")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_1mqf3"]
 script = ExtResource("1_gurlq")
@@ -69,6 +72,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_gurlq")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_qdvjw")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_po1ds")
 nom = "Water Elemental Myrmidon"
@@ -80,9 +92,6 @@ constitution = 15
 intelligence = 8
 classe_armure = 16
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 5: 50,
 12: 100
 }
@@ -94,6 +103,6 @@ pv_max = 113
 nb_attaques = 3
 degats = "1d6+4"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_gurlq")]([SubResource("Resource_xn7wd"), SubResource("Resource_4a7ni"), SubResource("Resource_1mqf3"), SubResource("Resource_y2nto"), SubResource("Resource_28we7")])
+"capacites_innées" = Array[ExtResource("1_gurlq")]([SubResource("Resource_xn7wd"), SubResource("Resource_4a7ni"), SubResource("Resource_1mqf3"), SubResource("Resource_y2nto"), SubResource("Resource_28we7"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 2900

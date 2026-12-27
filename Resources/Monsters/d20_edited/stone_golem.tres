@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_ud7ns"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_6m8cl"]
 [ext_resource type="Texture2D" uid="uid://cbyo3j6a477js" path="res://Assets/Sprites/Monsters/DnD/Stone_Golem.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_hgf8n"]
 script = ExtResource("2_ex0ph")
@@ -23,6 +24,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ex0ph")]([SubResource("Resource_hgf8n")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_aod3t"]
 script = ExtResource("1_gxnpu")
@@ -82,6 +84,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_gxnpu")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_ex0ph")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_6m8cl")
 nom = "Stone Golem"
@@ -97,9 +108,6 @@ sagesse = 11
 chance = 1
 classe_armure = 18
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 12: 100,
 20: 100
 }
@@ -110,6 +118,6 @@ pv_actuels = 128
 pv_max = 128
 nb_attaques = 2
 degats = "3d8+6"
-"capacites_innées" = Array[ExtResource("1_gxnpu")]([SubResource("Resource_1xokh"), SubResource("Resource_aod3t"), SubResource("Resource_pkx8a"), SubResource("Resource_w2u1t"), SubResource("Resource_iuub0"), SubResource("Resource_b4osm"), SubResource("Resource_wj0f7")])
+"capacites_innées" = Array[ExtResource("1_gxnpu")]([SubResource("Resource_1xokh"), SubResource("Resource_aod3t"), SubResource("Resource_pkx8a"), SubResource("Resource_w2u1t"), SubResource("Resource_iuub0"), SubResource("Resource_b4osm"), SubResource("Resource_wj0f7"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 5900

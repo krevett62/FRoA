@@ -29,6 +29,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_cac16")]([SubResource("Resource_xnijj")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_3jl6y"]
 script = ExtResource("2_cac16")
@@ -46,6 +47,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_cac16")]([SubResource("Resource_3jl6y")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_fq1ld"]
 script = ExtResource("1_2aj6a")

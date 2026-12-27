@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_h0cf4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_hx7k5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xbmre"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_6f8bx"]
 script = ExtResource("2_01blv")
@@ -22,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_6f8bx")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_hbra4"]
 script = ExtResource("2_01blv")
@@ -40,6 +42,7 @@ recharge_rate = 17
 cible = 2
 effets_hit = Array[ExtResource("2_01blv")]([SubResource("Resource_hbra4")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_mcc6m"]
 script = ExtResource("1_go7ra")
@@ -69,6 +72,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_go7ra")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_01blv")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_xbmre")
 nom = "Earth Elemental Myrmidon"
@@ -79,9 +91,6 @@ constitution = 17
 intelligence = 8
 classe_armure = 18
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 12: 100
 }
 statuts_immunises = PackedStringArray("paralysis", "petrified", "poison")
@@ -91,6 +100,6 @@ pv_actuels = 106
 pv_max = 106
 nb_attaques = 2
 degats = "2d6+4"
-"capacites_innées" = Array[ExtResource("1_go7ra")]([SubResource("Resource_otqoj"), SubResource("Resource_jw6je"), SubResource("Resource_mcc6m"), SubResource("Resource_eub3f"), SubResource("Resource_5gabp")])
+"capacites_innées" = Array[ExtResource("1_go7ra")]([SubResource("Resource_otqoj"), SubResource("Resource_jw6je"), SubResource("Resource_mcc6m"), SubResource("Resource_eub3f"), SubResource("Resource_5gabp"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 2900

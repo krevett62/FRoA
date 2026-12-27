@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="8_hl6om"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="9_a0qcc"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="10_241pd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_o4j0v"]
 script = ExtResource("2_rtf0e")
@@ -183,6 +184,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_vnvcv")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_rtf0e")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("10_241pd")
 nom = "Imix"
@@ -201,9 +211,6 @@ vigueur = 1
 reflexe = 1
 volonte = 1
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 100,
 12: 100
 }
@@ -216,7 +223,7 @@ nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "constitution", "chance"])
 degats = "2d10+7+5d6"
-"capacites_innées" = Array[ExtResource("1_vnvcv")]([SubResource("Resource_rnha1"), SubResource("Resource_6ywhq"), ExtResource("3_2qbop"), ExtResource("4_6tai2"), ExtResource("5_yqvyo"), ExtResource("6_hl5vf"), ExtResource("7_hvdwl"), SubResource("Resource_h3gmn"), SubResource("Resource_flum8"), SubResource("Resource_rnonu"), SubResource("Resource_8qia0"), SubResource("Resource_2wtne"), SubResource("Resource_l4xx8"), SubResource("Resource_3bjjp"), SubResource("Resource_g8knh"), SubResource("Resource_y5opm"), SubResource("Resource_wmjst"), SubResource("Resource_hd3hm"), SubResource("Resource_nhqpg"), SubResource("Resource_5ujma")])
+"capacites_innées" = Array[ExtResource("1_vnvcv")]([SubResource("Resource_rnha1"), SubResource("Resource_6ywhq"), ExtResource("3_2qbop"), ExtResource("4_6tai2"), ExtResource("5_yqvyo"), ExtResource("6_hl5vf"), ExtResource("7_hvdwl"), SubResource("Resource_h3gmn"), SubResource("Resource_flum8"), SubResource("Resource_rnonu"), SubResource("Resource_8qia0"), SubResource("Resource_2wtne"), SubResource("Resource_l4xx8"), SubResource("Resource_3bjjp"), SubResource("Resource_g8knh"), SubResource("Resource_y5opm"), SubResource("Resource_wmjst"), SubResource("Resource_hd3hm"), SubResource("Resource_nhqpg"), SubResource("Resource_5ujma"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "fire_storm": 3,
 "haste": 3,

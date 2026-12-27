@@ -46,6 +46,13 @@ extends RefCounted
 ##   <cr>              → level (l'entier du CR, au moins 1) et xp_donnee (la table d'XP par CR de 5e).
 ##   resist/immune/vulnerable → `resistances` en POURCENTAGE (+50 / +100 / −25), la convention du
 ##                       classeur d'origine.
+##                       ⚠️⚠️ LA CONDITION « from NONMAGICAL weapons » N'EST PAS ÉCRITE ICI, ET C'EST VOULU (8 janv.
+##                       2027) : elle est RETIRÉE du texte et part au rapport, donc la créature importée se met à
+##                       résister à TOUT, une arme magique comprise. Ce n'est PAS une fatalité à rejouer : la passe
+##                       `Outils/armes_non_magiques_des_monstres.gd` la repose sur les fiches existantes, en
+##                       déplaçant la protection vers un effet de catégorie COMMUN (voir `GameConstants.Rarete`).
+##                       ⭐ Si l'import est relancé un jour, c'est CETTE passe qu'il faut rejouer derrière — ou
+##                       demander que la condition soit écrite ici du premier coup.
 ##   <trait> / <reaction> / <legendary> / action sans attaque → des capacités HORS RÈGLES
 ##                       (`FicheCapacite.unused_placeholder`) : leur description est gardée POUR
 ##                       MÉMOIRE sur la fiche du monstre, et le moteur ne les touche jamais.

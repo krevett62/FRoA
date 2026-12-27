@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_68clp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_32qrw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_yofs6"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_5fpfq"]
 script = ExtResource("2_xdxhl")
@@ -104,6 +105,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_jvmvv")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_xdxhl")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("11_yofs6")
 nom = "Barghest"
@@ -119,9 +129,6 @@ sagesse = 12
 chance = 14
 classe_armure = 15
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 5: 100,
@@ -135,7 +142,7 @@ pv_actuels = 82
 pv_max = 82
 degats = "2d8+4"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_jvmvv")]([SubResource("Resource_4jtxx"), SubResource("Resource_btbik"), ExtResource("3_1f7m6"), ExtResource("4_qjo7e"), ExtResource("5_68dpi"), ExtResource("6_8sytk"), ExtResource("7_6b14y"), ExtResource("8_gqqe5"), SubResource("Resource_4n651"), SubResource("Resource_gsj18"), SubResource("Resource_ywb3x"), SubResource("Resource_mfc2a"), SubResource("Resource_askvn"), SubResource("Resource_mmwi7")])
+"capacites_innées" = Array[ExtResource("1_jvmvv")]([SubResource("Resource_4jtxx"), SubResource("Resource_btbik"), ExtResource("3_1f7m6"), ExtResource("4_qjo7e"), ExtResource("5_68dpi"), ExtResource("6_8sytk"), ExtResource("7_6b14y"), ExtResource("8_gqqe5"), SubResource("Resource_4n651"), SubResource("Resource_gsj18"), SubResource("Resource_ywb3x"), SubResource("Resource_mfc2a"), SubResource("Resource_askvn"), SubResource("Resource_mmwi7"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "charm_person": 1,
 "dimension_door": 1,

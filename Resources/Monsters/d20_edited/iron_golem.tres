@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pe3vf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_27sej"]
 [ext_resource type="Texture2D" uid="uid://dginxeytsobu8" path="res://Assets/Sprites/Monsters/DnD/Iron_Golem.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ejb7a"]
 script = ExtResource("2_lyqje")
@@ -23,6 +24,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lyqje")]([SubResource("Resource_ejb7a")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_g7bav"]
 script = ExtResource("2_lyqje")
@@ -40,6 +42,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_lyqje")]([SubResource("Resource_g7bav")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_rd64y"]
 script = ExtResource("2_lyqje")
@@ -121,6 +124,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_rq2wj")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_lyqje")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_27sej")
 nom = "Iron Golem"
@@ -136,9 +148,6 @@ sagesse = 11
 chance = 1
 classe_armure = 21
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 3: 100,
 12: 100,
 20: 100
@@ -151,6 +160,6 @@ pv_max = 130
 bonus_attaque = 1
 nb_attaques = 2
 degats = "3d8+7"
-"capacites_innées" = Array[ExtResource("1_rq2wj")]([SubResource("Resource_ingmn"), SubResource("Resource_3hyse"), SubResource("Resource_wbnfs"), SubResource("Resource_4it8k"), SubResource("Resource_yh60k"), SubResource("Resource_gbpqp"), SubResource("Resource_4awxa"), SubResource("Resource_ofhkl"), SubResource("Resource_mvxfa")])
+"capacites_innées" = Array[ExtResource("1_rq2wj")]([SubResource("Resource_ingmn"), SubResource("Resource_3hyse"), SubResource("Resource_wbnfs"), SubResource("Resource_4it8k"), SubResource("Resource_yh60k"), SubResource("Resource_gbpqp"), SubResource("Resource_4awxa"), SubResource("Resource_ofhkl"), SubResource("Resource_mvxfa"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 15000

@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_jufa1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_xddf6"]
 [ext_resource type="Texture2D" uid="uid://boen3evo0knbo" path="res://Assets/Sprites/Monsters/DnD/Nycaloth.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_06vbh"]
 script = ExtResource("2_i73kb")
@@ -28,6 +29,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_i73kb")]([SubResource("Resource_06vbh")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_s3jld"]
 script = ExtResource("2_i73kb")
@@ -45,6 +47,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_i73kb")]([SubResource("Resource_s3jld")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_keruu"]
 script = ExtResource("1_b03tb")
@@ -114,6 +117,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_b03tb")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_i73kb")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("10_xddf6")
 nom = "Nycaloth"
@@ -128,9 +140,6 @@ intelligence = 12
 chance = 15
 classe_armure = 18
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 5: 100,
@@ -145,7 +154,7 @@ pv_max = 87
 nb_attaques = 2
 degats = "2d6+5"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_b03tb")]([SubResource("Resource_72v3y"), SubResource("Resource_sjr7e"), ExtResource("3_lo40k"), ExtResource("4_2sa8n"), ExtResource("5_352i7"), ExtResource("6_a8e15"), ExtResource("7_15672"), SubResource("Resource_keruu"), SubResource("Resource_8rxlu"), SubResource("Resource_funbq"), SubResource("Resource_uprmy"), SubResource("Resource_24pj7"), SubResource("Resource_v1epr"), SubResource("Resource_n65va")])
+"capacites_innées" = Array[ExtResource("1_b03tb")]([SubResource("Resource_72v3y"), SubResource("Resource_sjr7e"), ExtResource("3_lo40k"), ExtResource("4_2sa8n"), ExtResource("5_352i7"), ExtResource("6_a8e15"), ExtResource("7_15672"), SubResource("Resource_keruu"), SubResource("Resource_8rxlu"), SubResource("Resource_funbq"), SubResource("Resource_uprmy"), SubResource("Resource_24pj7"), SubResource("Resource_v1epr"), SubResource("Resource_n65va"), SubResource("Resource_armes_non_magiques")])
 cout_capacites = {
 "darkness": 4,
 "detect_magic": 4,

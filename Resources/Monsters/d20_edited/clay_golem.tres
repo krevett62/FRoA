@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ayoju"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_wuu5l"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_1dte8"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_nonmag"]
 [ext_resource type="Texture2D" uid="uid://658gipy3l0cp" path="res://Assets/Sprites/Monsters/DnD/Clay_Golem.png" id="9_dnd"]
 
 [sub_resource type="Resource" id="Resource_jxsn1"]
@@ -23,6 +24,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_w028b")]([SubResource("Resource_jxsn1")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_bw34e"]
 script = ExtResource("1_o2q2x")
@@ -102,6 +104,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_o2q2x")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique le traverse. (5e : bludgeoning, piercing, and slashing from nonmagical attacks that aren't adamantine.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_w028b")]([ExtResource("10_nonmag")])
+
 [resource]
 script = ExtResource("5_1dte8")
 nom = "Clay Golem"
@@ -117,9 +128,6 @@ sagesse = 8
 chance = 1
 classe_armure = 15
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 5: 100,
 12: 100,
 20: 100
@@ -132,6 +140,6 @@ pv_max = 97
 bonus_attaque = -1
 nb_attaques = 2
 degats = "2d10+5"
-"capacites_innées" = Array[ExtResource("1_o2q2x")]([SubResource("Resource_lq7pl"), SubResource("Resource_bw34e"), SubResource("Resource_s6bj1"), SubResource("Resource_vmsbu"), SubResource("Resource_1y3m7"), SubResource("Resource_jh52n"), SubResource("Resource_r0yfh"), SubResource("Resource_1o8gd"), SubResource("Resource_82xnk")])
+"capacites_innées" = Array[ExtResource("1_o2q2x")]([SubResource("Resource_lq7pl"), SubResource("Resource_bw34e"), SubResource("Resource_s6bj1"), SubResource("Resource_vmsbu"), SubResource("Resource_1y3m7"), SubResource("Resource_jh52n"), SubResource("Resource_r0yfh"), SubResource("Resource_1o8gd"), SubResource("Resource_82xnk"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 5000

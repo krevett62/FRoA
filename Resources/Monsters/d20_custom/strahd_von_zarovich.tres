@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="20_n8uhc"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="21_ino1n"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="22_w1gm3"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ucmnv"]
 script = ExtResource("2_1rneo")
@@ -213,6 +214,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_ot1yb")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_1rneo")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("22_w1gm3")
 nom = "Strahd von Zarovich"
@@ -227,9 +237,6 @@ sagesse = 15
 chance = 18
 classe_armure = 12
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 10: 50
 }
 statuts_immunises = PackedStringArray()
@@ -242,7 +249,7 @@ caracteristiques_maitrisees = Array[String](["dexterite", "chance"])
 degats = "1d8+4+4d6"
 spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_ot1yb")]([SubResource("Resource_ynppg"), SubResource("Resource_7tfla"), SubResource("Resource_onq0w"), ExtResource("3_e23ec"), ExtResource("4_ul4oo"), ExtResource("5_uk2uh"), ExtResource("6_bbj7a"), ExtResource("7_5aa2j"), ExtResource("8_s316o"), ExtResource("9_xtka1"), ExtResource("10_ckqv8"), ExtResource("11_jt25p"), ExtResource("12_ox6pb"), ExtResource("13_al7lu"), ExtResource("14_yrwqf"), ExtResource("15_y1x3t"), ExtResource("16_ow0is"), ExtResource("17_makby"), ExtResource("18_cd5qw"), ExtResource("19_6l3gn"), SubResource("Resource_iubla"), SubResource("Resource_xlcj1"), SubResource("Resource_e084k"), SubResource("Resource_10fyb"), SubResource("Resource_8ryy3"), SubResource("Resource_04eys"), SubResource("Resource_v1j0w"), SubResource("Resource_reuue"), SubResource("Resource_impeb"), SubResource("Resource_8sm8o"), SubResource("Resource_5ae2e"), SubResource("Resource_yya7y")])
+"capacites_innées" = Array[ExtResource("1_ot1yb")]([SubResource("Resource_ynppg"), SubResource("Resource_7tfla"), SubResource("Resource_onq0w"), ExtResource("3_e23ec"), ExtResource("4_ul4oo"), ExtResource("5_uk2uh"), ExtResource("6_bbj7a"), ExtResource("7_5aa2j"), ExtResource("8_s316o"), ExtResource("9_xtka1"), ExtResource("10_ckqv8"), ExtResource("11_jt25p"), ExtResource("12_ox6pb"), ExtResource("13_al7lu"), ExtResource("14_yrwqf"), ExtResource("15_y1x3t"), ExtResource("16_ow0is"), ExtResource("17_makby"), ExtResource("18_cd5qw"), ExtResource("19_6l3gn"), SubResource("Resource_iubla"), SubResource("Resource_xlcj1"), SubResource("Resource_e084k"), SubResource("Resource_10fyb"), SubResource("Resource_8ryy3"), SubResource("Resource_04eys"), SubResource("Resource_v1j0w"), SubResource("Resource_reuue"), SubResource("Resource_impeb"), SubResource("Resource_8sm8o"), SubResource("Resource_5ae2e"), SubResource("Resource_yya7y"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 13000
 caracteristique_incantation = 3

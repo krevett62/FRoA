@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_lacuf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_y5wst"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_8k35f"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_lwodp"]
 script = ExtResource("2_pjtnp")
@@ -152,6 +153,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_t01o8")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_pjtnp")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("8_8k35f")
 nom = "Olhydra"
@@ -167,9 +177,6 @@ sagesse = 18
 chance = 23
 classe_armure = 12
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 4: 100,
 5: 100,
 6: 50,
@@ -184,7 +191,7 @@ nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["constitution", "sagesse"])
 degats = "3d10+5"
-"capacites_innées" = Array[ExtResource("1_t01o8")]([SubResource("Resource_2ac0l"), SubResource("Resource_r6r5k"), ExtResource("3_00xkc"), ExtResource("4_2h6ia"), ExtResource("5_2de74"), SubResource("Resource_s7uxu"), SubResource("Resource_pkxfi"), SubResource("Resource_wdkkt"), SubResource("Resource_xrnw1"), SubResource("Resource_uxidw"), SubResource("Resource_yo5q4"), SubResource("Resource_pq177"), SubResource("Resource_4ok0y"), SubResource("Resource_hj2e0"), SubResource("Resource_rw437"), SubResource("Resource_l4klk")])
+"capacites_innées" = Array[ExtResource("1_t01o8")]([SubResource("Resource_2ac0l"), SubResource("Resource_r6r5k"), ExtResource("3_00xkc"), ExtResource("4_2h6ia"), ExtResource("5_2de74"), SubResource("Resource_s7uxu"), SubResource("Resource_pkxfi"), SubResource("Resource_wdkkt"), SubResource("Resource_xrnw1"), SubResource("Resource_uxidw"), SubResource("Resource_yo5q4"), SubResource("Resource_pq177"), SubResource("Resource_4ok0y"), SubResource("Resource_hj2e0"), SubResource("Resource_rw437"), SubResource("Resource_l4klk"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "ice_storm": 3,
 "storm_of_vengeance": 1

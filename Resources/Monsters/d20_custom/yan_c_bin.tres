@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="9_dx4rm"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="10_rwh8o"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="11_r773h"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ach2e"]
 script = ExtResource("2_5je0o")
@@ -175,6 +176,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_j4npw")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_5je0o")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("11_r773h")
 nom = "Yan-C-Bin"
@@ -190,9 +200,6 @@ sagesse = 21
 chance = 23
 classe_armure = 15
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 100,
@@ -210,7 +217,7 @@ sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "chance"])
 degats = "3d8+7+3d6"
 type_effet = 7
-"capacites_innées" = Array[ExtResource("1_j4npw")]([SubResource("Resource_h6ojs"), SubResource("Resource_kbk3j"), ExtResource("3_gchap"), ExtResource("4_albbw"), ExtResource("5_sud4x"), ExtResource("6_f7bl0"), ExtResource("7_c8hto"), ExtResource("8_s1oh7"), SubResource("Resource_45psc"), SubResource("Resource_573ys"), SubResource("Resource_12mlg"), SubResource("Resource_6nkeh"), SubResource("Resource_3t4wc"), SubResource("Resource_e8s6l"), SubResource("Resource_i5bs6"), SubResource("Resource_l122l"), SubResource("Resource_5s7kp"), SubResource("Resource_uikt5"), SubResource("Resource_gclic"), SubResource("Resource_0438n")])
+"capacites_innées" = Array[ExtResource("1_j4npw")]([SubResource("Resource_h6ojs"), SubResource("Resource_kbk3j"), ExtResource("3_gchap"), ExtResource("4_albbw"), ExtResource("5_sud4x"), ExtResource("6_f7bl0"), ExtResource("7_c8hto"), ExtResource("8_s1oh7"), SubResource("Resource_45psc"), SubResource("Resource_573ys"), SubResource("Resource_12mlg"), SubResource("Resource_6nkeh"), SubResource("Resource_3t4wc"), SubResource("Resource_e8s6l"), SubResource("Resource_i5bs6"), SubResource("Resource_l122l"), SubResource("Resource_5s7kp"), SubResource("Resource_uikt5"), SubResource("Resource_gclic"), SubResource("Resource_0438n"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "chain_lightning": 2,
 "cloudkill": 2,

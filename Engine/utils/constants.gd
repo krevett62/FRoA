@@ -2330,6 +2330,13 @@ static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -
 ## moitié — cinq niveaux, sans « magique », « mythique », « artefact » ni « divin » (voir FicheAffixe.rarete et
 ## Affixes.enrichir, qui reçoivent donc celle-ci). ⚠️ AUCUN `.tres` du projet ne stockait de rareté d'affixe : le
 ## remplacement ne touche aucune donnée. Les huit noms de RARITY_COLORS en étaient déjà les huit niveaux.
+##
+## ⭐⭐⭐⭐⭐ « COMMUN » EST AUSSI LE NIVEAU DES PROTECTIONS « CONTRE LES ARMES NON MAGIQUES » (8 janv. 2027) : c'est la
+## lecture exacte du « resistance to bludgeoning, piercing, and slashing from NONMAGICAL weapons » de 5e — la
+## protection est du niveau d'une arme ORDINAIRE, donc une source d'AUCUN (une arme ordinaire, le défaut du jeu) ni de
+## COMMUN ne la percent, et MAGIQUE et au-dessus la percent. Les 126 fiches du bestiaire d20 concernées la portent par
+## l'effet partagé `Resources/Effects/*_armes_non_magiques*.tres` (voir
+## `Outils/armes_non_magiques_des_monstres.gd`, la passe qui les a posées, et `Tests/test_armes_non_magiques.gd`).
 enum Rarete {
 	AUCUN, # 0 — « je ne me prononce pas », ni une source ni une protection
 	COMMUN, # 1

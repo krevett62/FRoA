@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0kt0j"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sga2a"]
 [ext_resource type="Texture2D" uid="uid://biktqle4q1f4s" path="res://Assets/Sprites/Monsters/DnD/Chain_Devil.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_yluxc"]
 script = ExtResource("2_87pe6")
@@ -82,6 +83,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_pl4mv")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_87pe6")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_sga2a")
 nom = "Chain Devil"
@@ -97,9 +107,6 @@ chance = 14
 classe_armure = 14
 vigueur = -1
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 100,
 4: 50,
 12: 100
@@ -114,6 +121,6 @@ sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["force", "sagesse"])
 degats = "2d6+4"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_pl4mv")]([SubResource("Resource_r7kdj"), SubResource("Resource_mh3oc"), SubResource("Resource_sj5tg"), SubResource("Resource_vcsi0"), SubResource("Resource_0o248"), SubResource("Resource_x3t21"), SubResource("Resource_rynb3")])
+"capacites_innées" = Array[ExtResource("1_pl4mv")]([SubResource("Resource_r7kdj"), SubResource("Resource_mh3oc"), SubResource("Resource_sj5tg"), SubResource("Resource_vcsi0"), SubResource("Resource_0o248"), SubResource("Resource_x3t21"), SubResource("Resource_rynb3"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 7200

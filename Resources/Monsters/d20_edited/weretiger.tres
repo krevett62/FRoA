@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_pk5dj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_41j5s"]
 [ext_resource type="Texture2D" uid="uid://b8l1mxvjvppwg" path="res://Assets/Sprites/Monsters/DnD/Weretiger.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_3ym3v"]
 script = ExtResource("2_cqmrd")
@@ -116,6 +117,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_6t65k")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_cqmrd")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_41j5s")
 nom = "Weretiger"
@@ -127,11 +137,6 @@ constitution = 16
 sagesse = 13
 chance = 11
 classe_armure = 10
-resistances = {
-0: 100,
-1: 100,
-2: 100
-}
 statuts_immunises = PackedStringArray()
 level = 4
 hd = "16d8+36"
@@ -139,6 +144,6 @@ pv_actuels = 108
 pv_max = 108
 degats = "1d10+3"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_6t65k")]([SubResource("Resource_f6mfg"), SubResource("Resource_2ri5e"), SubResource("Resource_l3iqe"), SubResource("Resource_l5pn7"), SubResource("Resource_yplb8"), SubResource("Resource_gl8uv"), SubResource("Resource_l6nfw"), SubResource("Resource_3id5m")])
+"capacites_innées" = Array[ExtResource("1_6t65k")]([SubResource("Resource_f6mfg"), SubResource("Resource_2ri5e"), SubResource("Resource_l3iqe"), SubResource("Resource_l5pn7"), SubResource("Resource_yplb8"), SubResource("Resource_gl8uv"), SubResource("Resource_l6nfw"), SubResource("Resource_3id5m"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 1100

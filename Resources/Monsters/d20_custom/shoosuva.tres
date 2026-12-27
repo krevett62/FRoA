@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_4b7x3"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_bkxgl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_c8m15"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_25gds"]
 script = ExtResource("2_hplrl")
@@ -81,6 +82,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_oc74d")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_hplrl")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_c8m15")
 nom = "Shoosuva"
@@ -96,9 +106,6 @@ sagesse = 14
 chance = 9
 classe_armure = 13
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 50,
@@ -114,6 +121,6 @@ sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "constitution", "sagesse"])
 degats = "4d10+4"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_oc74d")]([SubResource("Resource_hvfk4"), SubResource("Resource_ym383"), SubResource("Resource_6p1a5"), SubResource("Resource_wtwha"), SubResource("Resource_pll6l")])
+"capacites_innées" = Array[ExtResource("1_oc74d")]([SubResource("Resource_hvfk4"), SubResource("Resource_ym383"), SubResource("Resource_6p1a5"), SubResource("Resource_wtwha"), SubResource("Resource_pll6l"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 3900

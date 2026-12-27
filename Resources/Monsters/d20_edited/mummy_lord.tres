@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="19_hu3n5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="20_ew3xw"]
 [ext_resource type="Texture2D" uid="uid://20phi4cjq23q" path="res://Assets/Sprites/Monsters/DnD/Mummy_Lord.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques_tranchant_perforant.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_bnghe"]
 script = ExtResource("2_23xmy")
@@ -193,6 +194,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_bc33u")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_23xmy")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("20_ew3xw")
 nom = "Mummy Lord"
@@ -206,8 +216,6 @@ sagesse = 18
 chance = 16
 classe_armure = 17
 resistances = {
-0: 100,
-1: 100,
 2: -25,
 10: 100,
 12: 100
@@ -222,7 +230,7 @@ caracteristiques_maitrisees = Array[String](["constitution", "intelligence", "sa
 degats = "3d6+4+6d6"
 spell_slots_max = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_bc33u")]([SubResource("Resource_587fm"), SubResource("Resource_yycg6"), SubResource("Resource_srp5j"), SubResource("Resource_63je2"), ExtResource("3_wd3lq"), ExtResource("4_uadkc"), ExtResource("5_ird0x"), ExtResource("6_jjdh5"), ExtResource("7_dhgvl"), ExtResource("8_ey26t"), ExtResource("9_wty56"), ExtResource("10_t4ti7"), ExtResource("11_px68m"), ExtResource("12_286bd"), ExtResource("13_gwf1b"), ExtResource("14_cku4f"), ExtResource("15_btcql"), ExtResource("16_5yx1b"), ExtResource("17_iwlts"), SubResource("Resource_m8rgx"), SubResource("Resource_vmoab"), SubResource("Resource_6h36t"), SubResource("Resource_85dmu"), SubResource("Resource_ci7i5"), SubResource("Resource_rncru"), SubResource("Resource_e0god"), SubResource("Resource_orkct")])
+"capacites_innées" = Array[ExtResource("1_bc33u")]([SubResource("Resource_587fm"), SubResource("Resource_yycg6"), SubResource("Resource_srp5j"), SubResource("Resource_63je2"), ExtResource("3_wd3lq"), ExtResource("4_uadkc"), ExtResource("5_ird0x"), ExtResource("6_jjdh5"), ExtResource("7_dhgvl"), ExtResource("8_ey26t"), ExtResource("9_wty56"), ExtResource("10_t4ti7"), ExtResource("11_px68m"), ExtResource("12_286bd"), ExtResource("13_gwf1b"), ExtResource("14_cku4f"), ExtResource("15_btcql"), ExtResource("16_5yx1b"), ExtResource("17_iwlts"), SubResource("Resource_m8rgx"), SubResource("Resource_vmoab"), SubResource("Resource_6h36t"), SubResource("Resource_85dmu"), SubResource("Resource_ci7i5"), SubResource("Resource_rncru"), SubResource("Resource_e0god"), SubResource("Resource_orkct"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 13000
 caracteristique_incantation = 4

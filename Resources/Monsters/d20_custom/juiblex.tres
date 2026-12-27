@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="8_pq4hv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="9_cxyjn"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="10_vfkp1"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_fk6wx"]
 script = ExtResource("2_x2biy")
@@ -27,6 +28,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_x2biy")]([SubResource("Resource_fk6wx")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_dbvpf"]
 script = ExtResource("2_x2biy")
@@ -169,6 +171,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_ayttk")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_x2biy")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("10_vfkp1")
 nom = "Juiblex"
@@ -183,9 +194,6 @@ sagesse = 20
 chance = 16
 classe_armure = 18
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 3: 50,
 4: 50,
 6: 50,
@@ -201,7 +209,7 @@ sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "constitution", "sagesse"])
 degats = "4d6+7"
 type_effet = 5
-"capacites_innées" = Array[ExtResource("1_ayttk")]([SubResource("Resource_jlout"), SubResource("Resource_v03h7"), ExtResource("3_sv642"), ExtResource("4_8snhq"), ExtResource("5_mc17h"), ExtResource("6_f7ne3"), ExtResource("7_373aq"), SubResource("Resource_825dk"), SubResource("Resource_xsotk"), SubResource("Resource_j8uqt"), SubResource("Resource_ccsvj"), SubResource("Resource_yf1ul"), SubResource("Resource_udbsj"), SubResource("Resource_rw13b"), SubResource("Resource_qus08"), SubResource("Resource_so7bu"), SubResource("Resource_cj38f"), SubResource("Resource_qjdpm"), SubResource("Resource_i5nsu")])
+"capacites_innées" = Array[ExtResource("1_ayttk")]([SubResource("Resource_jlout"), SubResource("Resource_v03h7"), ExtResource("3_sv642"), ExtResource("4_8snhq"), ExtResource("5_mc17h"), ExtResource("6_f7ne3"), ExtResource("7_373aq"), SubResource("Resource_825dk"), SubResource("Resource_xsotk"), SubResource("Resource_j8uqt"), SubResource("Resource_ccsvj"), SubResource("Resource_yf1ul"), SubResource("Resource_udbsj"), SubResource("Resource_rw13b"), SubResource("Resource_qus08"), SubResource("Resource_so7bu"), SubResource("Resource_cj38f"), SubResource("Resource_qjdpm"), SubResource("Resource_i5nsu"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "blight": 3,
 "contagion": 3,

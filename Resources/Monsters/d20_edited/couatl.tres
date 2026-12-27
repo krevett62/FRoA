@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="17_yxgq0"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="18_qp3hp"]
 [ext_resource type="Texture2D" uid="uid://ca765yusdj0rb" path="res://Assets/Sprites/Monsters/DnD/Couatl.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_bfcve"]
 script = ExtResource("2_wj3ds")
@@ -48,6 +49,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_wj3ds")]([SubResource("Resource_bfcve"), SubResource("Resource_kxgcl")])
 basic_attack = true
+rarete = 2
 niveau_slot = 0
 stat_attaque = 5
 
@@ -67,6 +69,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_wj3ds")]([SubResource("Resource_tin8l")])
 basic_attack = true
+rarete = 2
 stat_attaque = 8
 
 [sub_resource type="Resource" id="Resource_6m667"]
@@ -109,6 +112,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_6vskf")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_wj3ds")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("18_qp3hp")
 nom = "Couatl"
@@ -123,9 +135,6 @@ sagesse = 20
 chance = 18
 classe_armure = 14
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 9: 50,
 20: 100
 }
@@ -138,7 +147,7 @@ sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["force", "sagesse"])
 degats = "1d6+5"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_6vskf")]([SubResource("Resource_sbq11"), SubResource("Resource_4ms1c"), ExtResource("3_yk7wx"), ExtResource("4_472ul"), ExtResource("5_pkaef"), ExtResource("6_uhr7c"), ExtResource("7_nlvea"), ExtResource("8_8pln2"), ExtResource("9_a8oaq"), ExtResource("10_5fx5b"), ExtResource("11_3nvue"), ExtResource("12_yyhna"), ExtResource("13_448yh"), ExtResource("14_yelpy"), ExtResource("15_821gu"), SubResource("Resource_6m667"), SubResource("Resource_wftrm"), SubResource("Resource_1slah"), SubResource("Resource_lsrf6")])
+"capacites_innées" = Array[ExtResource("1_6vskf")]([SubResource("Resource_sbq11"), SubResource("Resource_4ms1c"), ExtResource("3_yk7wx"), ExtResource("4_472ul"), ExtResource("5_pkaef"), ExtResource("6_uhr7c"), ExtResource("7_nlvea"), ExtResource("8_8pln2"), ExtResource("9_a8oaq"), ExtResource("10_5fx5b"), ExtResource("11_3nvue"), ExtResource("12_yyhna"), ExtResource("13_448yh"), ExtResource("14_yelpy"), ExtResource("15_821gu"), SubResource("Resource_6m667"), SubResource("Resource_wftrm"), SubResource("Resource_1slah"), SubResource("Resource_lsrf6"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "bless": 3,
 "create_food_and_water": 3,

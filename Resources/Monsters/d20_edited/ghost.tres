@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_eakhu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_pd6w3"]
 [ext_resource type="Texture2D" uid="uid://oi2g03jix4av" path="res://Assets/Sprites/Monsters/DnD/Ghost.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_hgx52"]
 script = ExtResource("2_g8ci3")
@@ -96,6 +97,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_0r3f7")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_g8ci3")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_pd6w3")
 nom = "Ghost"
@@ -108,9 +118,6 @@ sagesse = 12
 chance = 17
 classe_armure = 10
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 100,
 5: 50,
@@ -127,6 +134,6 @@ pv_max = 45
 bonus_attaque = 5
 degats = "4d6+3"
 type_effet = 10
-"capacites_innées" = Array[ExtResource("1_0r3f7")]([SubResource("Resource_1hm00"), SubResource("Resource_u36be"), SubResource("Resource_h5e0m"), SubResource("Resource_x1lnp"), SubResource("Resource_jpd5a"), SubResource("Resource_6yoel"), SubResource("Resource_c12ip")])
+"capacites_innées" = Array[ExtResource("1_0r3f7")]([SubResource("Resource_1hm00"), SubResource("Resource_u36be"), SubResource("Resource_h5e0m"), SubResource("Resource_x1lnp"), SubResource("Resource_jpd5a"), SubResource("Resource_6yoel"), SubResource("Resource_c12ip"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 1100

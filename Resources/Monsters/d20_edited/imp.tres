@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_20ief"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_xgg7a"]
 [ext_resource type="Texture2D" uid="uid://6t236rq7rexf" path="res://Assets/Sprites/Monsters/DnD/Imp.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_np7ce"]
 script = ExtResource("2_1u38q")
@@ -94,6 +95,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_7rfda")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_1u38q")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_xgg7a")
 nom = "Imp"
@@ -109,9 +119,6 @@ sagesse = 12
 chance = 14
 classe_armure = 10
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 100,
 4: 50,
 12: 100
@@ -122,6 +129,6 @@ pv_actuels = 9
 pv_max = 9
 degats = "1d4+3"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_7rfda")]([SubResource("Resource_k8eq7"), SubResource("Resource_xalw5"), SubResource("Resource_1k70n"), SubResource("Resource_3eg4l"), SubResource("Resource_wyhns"), SubResource("Resource_okdgp"), SubResource("Resource_ly254")])
+"capacites_innées" = Array[ExtResource("1_7rfda")]([SubResource("Resource_k8eq7"), SubResource("Resource_xalw5"), SubResource("Resource_1k70n"), SubResource("Resource_3eg4l"), SubResource("Resource_wyhns"), SubResource("Resource_okdgp"), SubResource("Resource_ly254"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 200

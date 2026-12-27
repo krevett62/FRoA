@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="9_q80n1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="10_af4g6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="11_or365"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_0602c"]
 script = ExtResource("2_mwsb8")
@@ -28,6 +29,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mwsb8")]([SubResource("Resource_0602c")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_vbm3i"]
 script = ExtResource("2_mwsb8")
@@ -45,6 +47,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_mwsb8")]([SubResource("Resource_vbm3i")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_bm1tj"]
 script = ExtResource("1_5pgm8")
@@ -144,6 +147,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_5pgm8")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_mwsb8")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("11_or365")
 nom = "Yeenoghu"
@@ -160,9 +172,6 @@ chance = 15
 classe_armure = 19
 vigueur = -1
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 3: 50,
 4: 50,
 6: 50,
@@ -177,7 +186,7 @@ nb_attaques = 3
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["force", "dexterite", "sagesse"])
 degats = "2d12+9"
-"capacites_innées" = Array[ExtResource("1_5pgm8")]([SubResource("Resource_vacme"), SubResource("Resource_byrlv"), ExtResource("3_ttapf"), ExtResource("4_2glo5"), ExtResource("5_v5g1t"), ExtResource("6_kkh6l"), ExtResource("7_3d2dt"), ExtResource("8_twexx"), SubResource("Resource_bm1tj"), SubResource("Resource_xrxhw"), SubResource("Resource_30i1c"), SubResource("Resource_tkyyf"), SubResource("Resource_o1u4v"), SubResource("Resource_2mtnx"), SubResource("Resource_i055o"), SubResource("Resource_6tgew"), SubResource("Resource_0f1lh"), SubResource("Resource_inbah")])
+"capacites_innées" = Array[ExtResource("1_5pgm8")]([SubResource("Resource_vacme"), SubResource("Resource_byrlv"), ExtResource("3_ttapf"), ExtResource("4_2glo5"), ExtResource("5_v5g1t"), ExtResource("6_kkh6l"), ExtResource("7_3d2dt"), ExtResource("8_twexx"), SubResource("Resource_bm1tj"), SubResource("Resource_xrxhw"), SubResource("Resource_30i1c"), SubResource("Resource_tkyyf"), SubResource("Resource_o1u4v"), SubResource("Resource_2mtnx"), SubResource("Resource_i055o"), SubResource("Resource_6tgew"), SubResource("Resource_0f1lh"), SubResource("Resource_inbah"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "dispel_magic": 3,
 "fear": 3,

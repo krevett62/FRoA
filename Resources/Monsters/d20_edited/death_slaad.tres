@@ -41,6 +41,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_c6gpx"), SubResource("Resource_ziva_element")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_su6uq"]
 script = ExtResource("2_4uxgu")
@@ -65,6 +66,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_su6uq"), SubResource("Resource_ziva_element2")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_rherc"]
 script = ExtResource("2_4uxgu")
@@ -89,6 +91,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_4uxgu")]([SubResource("Resource_rherc"), SubResource("Resource_ziva_element3")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_xtj12"]
 script = ExtResource("1_nmhu3")

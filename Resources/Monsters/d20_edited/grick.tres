@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_34ktc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_0hk01"]
 [ext_resource type="Texture2D" uid="uid://775musgukk0" path="res://Assets/Sprites/Monsters/DnD/Grick.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_y0f5q"]
 script = ExtResource("2_a2s2q")
@@ -61,6 +62,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_8ws8v")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_a2s2q")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_0hk01")
 nom = "Grick"
@@ -73,11 +83,6 @@ intelligence = 3
 sagesse = 14
 chance = 5
 classe_armure = 12
-resistances = {
-0: 50,
-1: 50,
-2: 50
-}
 statuts_immunises = PackedStringArray()
 level = 2
 hd = "6d8"
@@ -85,6 +90,6 @@ pv_actuels = 27
 pv_max = 27
 degats = "2d6+2"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_8ws8v")]([SubResource("Resource_hwo7l"), SubResource("Resource_syfh2"), SubResource("Resource_prhy0"), SubResource("Resource_2c2k5")])
+"capacites_innées" = Array[ExtResource("1_8ws8v")]([SubResource("Resource_hwo7l"), SubResource("Resource_syfh2"), SubResource("Resource_prhy0"), SubResource("Resource_2c2k5"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 450

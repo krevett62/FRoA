@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_s63ev"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_b5gud"]
 [ext_resource type="Texture2D" uid="uid://cyy40jwfb3811" path="res://Assets/Sprites/Monsters/DnD/Peryton.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_wiiug"]
 script = ExtResource("2_654mf")
@@ -81,6 +82,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_af153")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_654mf")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_b5gud")
 nom = "Peryton"
@@ -93,11 +103,6 @@ constitution = 13
 intelligence = 9
 sagesse = 12
 classe_armure = 12
-resistances = {
-0: 50,
-1: 50,
-2: 50
-}
 statuts_immunises = PackedStringArray()
 level = 2
 hd = "6d8+4"
@@ -105,6 +110,6 @@ pv_actuels = 31
 pv_max = 31
 degats = "1d8+3"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_af153")]([SubResource("Resource_qfm4o"), SubResource("Resource_uujcp"), SubResource("Resource_3ov84"), SubResource("Resource_e6xf2"), SubResource("Resource_qhex8"), SubResource("Resource_v4uf4")])
+"capacites_innées" = Array[ExtResource("1_af153")]([SubResource("Resource_qfm4o"), SubResource("Resource_uujcp"), SubResource("Resource_3ov84"), SubResource("Resource_e6xf2"), SubResource("Resource_qhex8"), SubResource("Resource_v4uf4"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 450

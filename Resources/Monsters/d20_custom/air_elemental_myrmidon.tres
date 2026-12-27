@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_ake3t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_8mipx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_os6qv"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ppbnw"]
 script = ExtResource("2_ybr6p")
@@ -22,6 +23,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ybr6p")]([SubResource("Resource_ppbnw")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_lme3s"]
 script = ExtResource("2_ybr6p")
@@ -52,6 +54,7 @@ recharge_rate = 17
 cible = 2
 effets_hit = Array[ExtResource("2_ybr6p")]([SubResource("Resource_lme3s"), SubResource("Resource_r65aa")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_jwar7"]
 script = ExtResource("1_ns1al")
@@ -81,6 +84,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_ns1al")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_ybr6p")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_os6qv")
 nom = "Air Elemental Myrmidon"
@@ -92,9 +104,6 @@ constitution = 14
 intelligence = 9
 classe_armure = 16
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 6: 50,
 12: 100,
 27: 50
@@ -106,6 +115,6 @@ pv_actuels = 103
 pv_max = 103
 nb_attaques = 3
 degats = "1d8+4"
-"capacites_innées" = Array[ExtResource("1_ns1al")]([SubResource("Resource_dyb1h"), SubResource("Resource_k8r37"), SubResource("Resource_jwar7"), SubResource("Resource_vlwyy"), SubResource("Resource_2igs7")])
+"capacites_innées" = Array[ExtResource("1_ns1al")]([SubResource("Resource_dyb1h"), SubResource("Resource_k8r37"), SubResource("Resource_jwar7"), SubResource("Resource_vlwyy"), SubResource("Resource_2igs7"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 2900

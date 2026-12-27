@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_3jvr0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_syos4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_yjaxn"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_vih63"]
 script = ExtResource("2_htyqj")
@@ -104,6 +105,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_kqusd")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_htyqj")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_yjaxn")
 nom = "Morkoth"
@@ -117,11 +127,6 @@ intelligence = 20
 sagesse = 15
 chance = 13
 classe_armure = 15
-resistances = {
-0: 50,
-1: 50,
-2: 50
-}
 statuts_immunises = PackedStringArray()
 level = 11
 hd = "20d8+18"
@@ -134,6 +139,6 @@ degats = "2d6+2"
 type_effet = 0
 spell_slots_max = Array[int]([4, 3, 3, 3, 3, 1, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 3, 1, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_kqusd")]([SubResource("Resource_cyakl"), SubResource("Resource_fobja"), SubResource("Resource_8bom0"), SubResource("Resource_wurbk"), SubResource("Resource_77dn0"), SubResource("Resource_70sem"), SubResource("Resource_33tsk")])
+"capacites_innées" = Array[ExtResource("1_kqusd")]([SubResource("Resource_cyakl"), SubResource("Resource_fobja"), SubResource("Resource_8bom0"), SubResource("Resource_wurbk"), SubResource("Resource_77dn0"), SubResource("Resource_70sem"), SubResource("Resource_33tsk"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 7200

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_43hf6"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_tw6hl"]
 [ext_resource type="Texture2D" uid="uid://covr2kshw54e0" path="res://Assets/Sprites/Monsters/DnD/Tarrasque.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_p6hxb"]
 script = ExtResource("2_n548n")
@@ -200,6 +201,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_s3xv3")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_n548n")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_tw6hl")
 nom = "Tarrasque"
@@ -215,9 +225,6 @@ sagesse = 11
 chance = 11
 classe_armure = 25
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 3: 100,
 12: 100
 }
@@ -231,7 +238,7 @@ sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["intelligence", "sagesse"])
 degats = "4d12+10"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_s3xv3")]([SubResource("Resource_86kcj"), SubResource("Resource_6pad6"), SubResource("Resource_jueba"), SubResource("Resource_bd4vq"), SubResource("Resource_770y3"), SubResource("Resource_s3i1o"), SubResource("Resource_a0vah"), SubResource("Resource_wxo6n"), SubResource("Resource_vtsrr"), SubResource("Resource_ecgfl"), SubResource("Resource_4qnt7"), SubResource("Resource_pqbrv"), SubResource("Resource_vk0wt"), SubResource("Resource_waauy"), SubResource("Resource_0iw44")])
+"capacites_innées" = Array[ExtResource("1_s3xv3")]([SubResource("Resource_86kcj"), SubResource("Resource_6pad6"), SubResource("Resource_jueba"), SubResource("Resource_bd4vq"), SubResource("Resource_770y3"), SubResource("Resource_s3i1o"), SubResource("Resource_a0vah"), SubResource("Resource_wxo6n"), SubResource("Resource_vtsrr"), SubResource("Resource_ecgfl"), SubResource("Resource_4qnt7"), SubResource("Resource_pqbrv"), SubResource("Resource_vk0wt"), SubResource("Resource_waauy"), SubResource("Resource_0iw44"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 155000
 script_ia = "SC_FrightfulPresence"

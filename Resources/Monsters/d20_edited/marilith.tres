@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_i7tpq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_rsu16"]
 [ext_resource type="Texture2D" uid="uid://cl41rnduox5im" path="res://Assets/Sprites/Monsters/DnD/Marilith.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_6af58"]
 script = ExtResource("2_2kyn7")
@@ -23,6 +24,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_2kyn7")]([SubResource("Resource_6af58")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_01ge8"]
 script = ExtResource("2_2kyn7")
@@ -40,6 +42,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_2kyn7")]([SubResource("Resource_01ge8")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_21t6t"]
 script = ExtResource("1_2oyb7")
@@ -119,6 +122,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_2oyb7")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_2kyn7")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_rsu16")
 nom = "Marilith"
@@ -134,9 +146,6 @@ sagesse = 16
 chance = 20
 classe_armure = 13
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 50,
@@ -152,6 +161,6 @@ sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["constitution", "chance"])
 degats = "2d8+4"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_2oyb7")]([SubResource("Resource_o88h5"), SubResource("Resource_3en6g"), SubResource("Resource_21t6t"), SubResource("Resource_a3rqu"), SubResource("Resource_ol8sh"), SubResource("Resource_4hdab"), SubResource("Resource_t8lin"), SubResource("Resource_7ikx2"), SubResource("Resource_1f26v"), SubResource("Resource_5jm2w")])
+"capacites_innées" = Array[ExtResource("1_2oyb7")]([SubResource("Resource_o88h5"), SubResource("Resource_3en6g"), SubResource("Resource_21t6t"), SubResource("Resource_a3rqu"), SubResource("Resource_ol8sh"), SubResource("Resource_4hdab"), SubResource("Resource_t8lin"), SubResource("Resource_7ikx2"), SubResource("Resource_1f26v"), SubResource("Resource_5jm2w"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 15000

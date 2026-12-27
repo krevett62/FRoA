@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_k71xt"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_duv0k"]
 [ext_resource type="Texture2D" uid="uid://dbsdlu4llkn7k" path="res://Assets/Sprites/Monsters/DnD/Wererat.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_6npme"]
 script = ExtResource("2_62avb")
@@ -91,6 +92,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_tkns0")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_62avb")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_duv0k")
 nom = "Wererat"
@@ -102,11 +112,6 @@ constitution = 12
 intelligence = 11
 chance = 8
 classe_armure = 10
-resistances = {
-0: 100,
-1: 100,
-2: 100
-}
 statuts_immunises = PackedStringArray()
 level = 2
 hd = "6d8+4"
@@ -114,6 +119,6 @@ pv_actuels = 31
 pv_max = 31
 degats = "1d4+2"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_tkns0")]([SubResource("Resource_a5mjw"), SubResource("Resource_qn1un"), SubResource("Resource_dx2n4"), SubResource("Resource_em20i"), SubResource("Resource_x80f4"), SubResource("Resource_qhfm5")])
+"capacites_innées" = Array[ExtResource("1_tkns0")]([SubResource("Resource_a5mjw"), SubResource("Resource_qn1un"), SubResource("Resource_dx2n4"), SubResource("Resource_em20i"), SubResource("Resource_x80f4"), SubResource("Resource_qhfm5"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 450

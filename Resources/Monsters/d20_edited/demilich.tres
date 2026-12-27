@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_2n7fx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_4s0ey"]
 [ext_resource type="Texture2D" uid="uid://b4krpqy1drwwq" path="res://Assets/Sprites/Monsters/DnD/Demilich.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_bmdej"]
 script = ExtResource("2_b4gsi")
@@ -166,6 +167,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_bw72a")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_b4gsi")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_4s0ey")
 nom = "Demilich"
@@ -180,9 +190,6 @@ sagesse = 17
 chance = 20
 classe_armure = 15
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 10: 100,
 12: 100,
 20: 100
@@ -194,6 +201,6 @@ pv_actuels = 80
 pv_max = 80
 sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["constitution", "intelligence", "chance"])
-"capacites_innées" = Array[ExtResource("1_bw72a")]([SubResource("Resource_6omrh"), SubResource("Resource_nowim"), SubResource("Resource_cvosp"), SubResource("Resource_4l6wl"), SubResource("Resource_wfalx"), SubResource("Resource_44esw"), SubResource("Resource_dw5ua"), SubResource("Resource_f0enu"), SubResource("Resource_n88ky"), SubResource("Resource_sbgvw"), SubResource("Resource_pa7ao")])
+"capacites_innées" = Array[ExtResource("1_bw72a")]([SubResource("Resource_6omrh"), SubResource("Resource_nowim"), SubResource("Resource_cvosp"), SubResource("Resource_4l6wl"), SubResource("Resource_wfalx"), SubResource("Resource_44esw"), SubResource("Resource_dw5ua"), SubResource("Resource_f0enu"), SubResource("Resource_n88ky"), SubResource("Resource_sbgvw"), SubResource("Resource_pa7ao"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 20000

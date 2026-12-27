@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="28_8ie4u"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="29_2egkp"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="30_1oim4"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques_tranchant.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_eeyx5"]
 script = ExtResource("2_cxvtr")
@@ -85,6 +86,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_2knpo")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_cxvtr")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("30_1oim4")
 nom = "Warlock of the Fiend"
@@ -97,9 +107,6 @@ intelligence = 12
 sagesse = 12
 chance = 18
 classe_armure = 10
-resistances = {
-0: 50
-}
 statuts_immunises = PackedStringArray()
 level = 7
 hd = "12d8+10"
@@ -110,7 +117,7 @@ caracteristiques_maitrisees = Array[String](["chance"])
 degats = "1d6+3d6"
 spell_slots_max = Array[int]([0, 0, 0, 0, 4, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([0, 0, 0, 0, 4, 0, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_2knpo")]([SubResource("Resource_bhjgo"), ExtResource("3_aulci"), ExtResource("4_xnkg3"), ExtResource("5_6srhr"), ExtResource("6_b7kjf"), ExtResource("7_hwn1p"), ExtResource("8_xp33j"), ExtResource("9_wenar"), ExtResource("10_q6ouv"), ExtResource("11_w5ddk"), ExtResource("12_qepfp"), ExtResource("13_ymou6"), ExtResource("14_artbx"), ExtResource("15_8ohi1"), ExtResource("16_hu2jo"), ExtResource("17_1qacg"), ExtResource("18_xdsn6"), ExtResource("19_qakmg"), ExtResource("20_tjwj7"), ExtResource("21_lo6fw"), ExtResource("22_q21mb"), ExtResource("23_pdfwl"), ExtResource("24_dyeip"), ExtResource("25_j2jik"), ExtResource("26_yj0md"), ExtResource("27_6kes8"), SubResource("Resource_d7qd2"), SubResource("Resource_xrrjm"), SubResource("Resource_kgaxx")])
+"capacites_innées" = Array[ExtResource("1_2knpo")]([SubResource("Resource_bhjgo"), ExtResource("3_aulci"), ExtResource("4_xnkg3"), ExtResource("5_6srhr"), ExtResource("6_b7kjf"), ExtResource("7_hwn1p"), ExtResource("8_xp33j"), ExtResource("9_wenar"), ExtResource("10_q6ouv"), ExtResource("11_w5ddk"), ExtResource("12_qepfp"), ExtResource("13_ymou6"), ExtResource("14_artbx"), ExtResource("15_8ohi1"), ExtResource("16_hu2jo"), ExtResource("17_1qacg"), ExtResource("18_xdsn6"), ExtResource("19_qakmg"), ExtResource("20_tjwj7"), ExtResource("21_lo6fw"), ExtResource("22_q21mb"), ExtResource("23_pdfwl"), ExtResource("24_dyeip"), ExtResource("25_j2jik"), ExtResource("26_yj0md"), ExtResource("27_6kes8"), SubResource("Resource_d7qd2"), SubResource("Resource_xrrjm"), SubResource("Resource_kgaxx"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "feeblemind": 1,
 "finger_of_death": 1,

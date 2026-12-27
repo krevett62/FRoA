@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_d22yr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_kshar"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_a1oxr"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_jh4md"]
 script = ExtResource("2_2842x")
@@ -124,6 +125,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_dfi5m")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_2842x")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_a1oxr")
 nom = "Naergoth Bladelord"
@@ -139,9 +149,6 @@ chance = 16
 classe_armure = 17
 volonte = -2
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 10: 50,
 12: 100
 }
@@ -155,6 +162,6 @@ sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["intelligence", "sagesse"])
 degats = "5d6+3"
 type_effet = 10
-"capacites_innées" = Array[ExtResource("1_dfi5m")]([SubResource("Resource_fxvlp"), SubResource("Resource_sbt7n"), SubResource("Resource_lutvl"), SubResource("Resource_18v4s"), SubResource("Resource_bjqt8"), SubResource("Resource_mjgm2"), SubResource("Resource_bea8o")])
+"capacites_innées" = Array[ExtResource("1_dfi5m")]([SubResource("Resource_fxvlp"), SubResource("Resource_sbt7n"), SubResource("Resource_lutvl"), SubResource("Resource_18v4s"), SubResource("Resource_bjqt8"), SubResource("Resource_mjgm2"), SubResource("Resource_bea8o"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 7200

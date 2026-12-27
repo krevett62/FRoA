@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_q3bg1"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_vc7s5"]
 [ext_resource type="Texture2D" uid="uid://dwnhqhgmckuch" path="res://Assets/Sprites/Monsters/DnD/Succubus_(Incubus).png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_0px0e"]
 script = ExtResource("2_rmcj1")
@@ -123,6 +124,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_hrmk0")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_rmcj1")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_vc7s5")
 nom = "Succubus/Incubus"
@@ -137,9 +147,6 @@ sagesse = 12
 chance = 20
 classe_armure = 12
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 50,
@@ -152,6 +159,6 @@ pv_actuels = 62
 pv_max = 62
 degats = "6d10"
 type_effet = 27
-"capacites_innées" = Array[ExtResource("1_hrmk0")]([SubResource("Resource_rl0k1"), SubResource("Resource_b6wlb"), SubResource("Resource_glwg6"), SubResource("Resource_3o4fm"), SubResource("Resource_r280w"), SubResource("Resource_q46ns"), SubResource("Resource_f80k8")])
+"capacites_innées" = Array[ExtResource("1_hrmk0")]([SubResource("Resource_rl0k1"), SubResource("Resource_b6wlb"), SubResource("Resource_glwg6"), SubResource("Resource_3o4fm"), SubResource("Resource_r280w"), SubResource("Resource_q46ns"), SubResource("Resource_f80k8"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 1100

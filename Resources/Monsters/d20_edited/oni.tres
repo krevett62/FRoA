@@ -29,6 +29,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_2qpsr")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_ba24t"]
 script = ExtResource("2_8lhia")
@@ -46,6 +47,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_ba24t")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_exrjb"]
 script = ExtResource("2_8lhia")
@@ -63,6 +65,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_8lhia")]([SubResource("Resource_exrjb")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_8js81"]
 script = ExtResource("1_ok5ci")

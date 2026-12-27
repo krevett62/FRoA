@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_h3srh"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_sb4pg"]
 [ext_resource type="Texture2D" uid="uid://wnv6re4bkn3f" path="res://Assets/Sprites/Monsters/DnD/Werebear.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_v0oo7"]
 script = ExtResource("2_yua2b")
@@ -88,6 +89,15 @@ type = 1
 cost = 0
 unused_placeholder = true
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_0jyak")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_yua2b")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_sb4pg")
 nom = "Werebear"
@@ -99,11 +109,6 @@ constitution = 17
 intelligence = 11
 sagesse = 12
 chance = 12
-resistances = {
-0: 100,
-1: 100,
-2: 100
-}
 statuts_immunises = PackedStringArray()
 level = 5
 hd = "18d8+39"
@@ -112,6 +117,6 @@ pv_max = 120
 nb_attaques = 2
 degats = "2d10+4"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_0jyak")]([SubResource("Resource_b84o0"), SubResource("Resource_gmvtl"), SubResource("Resource_pjf7q"), SubResource("Resource_h1oi7"), SubResource("Resource_abvww"), SubResource("Resource_i5enn")])
+"capacites_innées" = Array[ExtResource("1_0jyak")]([SubResource("Resource_b84o0"), SubResource("Resource_gmvtl"), SubResource("Resource_pjf7q"), SubResource("Resource_h1oi7"), SubResource("Resource_abvww"), SubResource("Resource_i5enn"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 1800

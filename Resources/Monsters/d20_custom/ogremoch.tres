@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="6_7nr8j"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="7_w4a0c"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="8_53q6l"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_adip1"]
 script = ExtResource("2_g1gbs")
@@ -152,6 +153,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_y0x6n")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_g1gbs")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("8_53q6l")
 nom = "Ogremoch"
@@ -167,9 +177,6 @@ sagesse = 15
 chance = 22
 classe_armure = 20
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 12: 100
 }
 statuts_immunises = PackedStringArray("charmed", "fear", "paralysis", "petrified", "poison")
@@ -181,7 +188,7 @@ nb_attaques = 2
 sauvegardes_maitrisees = Array[String](["vigueur", "volonte"])
 caracteristiques_maitrisees = Array[String](["constitution", "sagesse"])
 degats = "4d10+8"
-"capacites_innées" = Array[ExtResource("1_y0x6n")]([SubResource("Resource_pgno5"), SubResource("Resource_0im0b"), ExtResource("3_p6hyc"), ExtResource("4_wd51s"), ExtResource("5_wpb0k"), SubResource("Resource_re2ai"), SubResource("Resource_lso7f"), SubResource("Resource_iwb3f"), SubResource("Resource_po3jg"), SubResource("Resource_o6gbn"), SubResource("Resource_lmgv2"), SubResource("Resource_5c52t"), SubResource("Resource_mpkrk"), SubResource("Resource_ofdau"), SubResource("Resource_x04cl"), SubResource("Resource_n477p")])
+"capacites_innées" = Array[ExtResource("1_y0x6n")]([SubResource("Resource_pgno5"), SubResource("Resource_0im0b"), ExtResource("3_p6hyc"), ExtResource("4_wd51s"), ExtResource("5_wpb0k"), SubResource("Resource_re2ai"), SubResource("Resource_lso7f"), SubResource("Resource_iwb3f"), SubResource("Resource_po3jg"), SubResource("Resource_o6gbn"), SubResource("Resource_lmgv2"), SubResource("Resource_5c52t"), SubResource("Resource_mpkrk"), SubResource("Resource_ofdau"), SubResource("Resource_x04cl"), SubResource("Resource_n477p"), SubResource("Resource_armes_non_magiques")])
 cout_capacites = {
 "meld_into_stone": 4,
 "move_earth": 4,

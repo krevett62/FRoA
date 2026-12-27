@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_1wgi4"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_wtjmf"]
 [ext_resource type="Texture2D" uid="uid://b8hohbuwwmgp4" path="res://Assets/Sprites/Monsters/DnD/Nalfeshnee.png" id="9_dnd"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_1cn4t"]
 script = ExtResource("2_o2l5n")
@@ -124,6 +125,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_u3kid")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_o2l5n")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_wtjmf")
 nom = "Nalfeshnee"
@@ -138,9 +148,6 @@ sagesse = 12
 chance = 15
 classe_armure = 18
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 50,
@@ -156,6 +163,6 @@ sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["constitution", "intelligence", "chance"])
 degats = "5d10+5"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_u3kid")]([SubResource("Resource_en1et"), SubResource("Resource_0n5t1"), SubResource("Resource_i0jh6"), SubResource("Resource_yf6vc"), SubResource("Resource_lnsb5"), SubResource("Resource_0tu5n"), SubResource("Resource_werws"), SubResource("Resource_yayyt"), SubResource("Resource_f5yuv")])
+"capacites_innées" = Array[ExtResource("1_u3kid")]([SubResource("Resource_en1et"), SubResource("Resource_0n5t1"), SubResource("Resource_i0jh6"), SubResource("Resource_yf6vc"), SubResource("Resource_lnsb5"), SubResource("Resource_0tu5n"), SubResource("Resource_werws"), SubResource("Resource_yayyt"), SubResource("Resource_f5yuv"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 10000

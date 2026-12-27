@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="10_wbo7w"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="11_ks5wa"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="12_jukrr"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_ilo8d"]
 script = ExtResource("2_ggjse")
@@ -29,6 +30,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_ilo8d")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_lcf6r"]
 script = ExtResource("2_ggjse")
@@ -46,6 +48,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_lcf6r")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_53qb0"]
 script = ExtResource("2_ggjse")
@@ -63,6 +66,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_ggjse")]([SubResource("Resource_53qb0")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_o2c3d"]
 script = ExtResource("2_ggjse")
@@ -199,6 +203,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_nwbb4")
+nom = "Armes non magiques"
+description = "Insensible aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : immunity to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_ggjse")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("12_jukrr")
 nom = "Baphomet"
@@ -214,9 +227,6 @@ sagesse = 24
 chance = 16
 classe_armure = 20
 resistances = {
-0: 100,
-1: 100,
-2: 100,
 3: 50,
 4: 50,
 6: 50,
@@ -232,7 +242,7 @@ sauvegardes_maitrisees = Array[String](["vigueur", "reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["dexterite", "constitution", "sagesse"])
 degats = "4d6+10"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_nwbb4")]([SubResource("Resource_67ufl"), SubResource("Resource_k64ph"), SubResource("Resource_375qv"), SubResource("Resource_x0dps"), ExtResource("3_j6ayp"), ExtResource("4_fbn54"), ExtResource("5_eowvt"), ExtResource("6_fvptn"), ExtResource("7_bsa4b"), ExtResource("8_807ev"), ExtResource("9_lmjob"), SubResource("Resource_anh5x"), SubResource("Resource_nul6y"), SubResource("Resource_e5lr8"), SubResource("Resource_jibgl"), SubResource("Resource_athk1"), SubResource("Resource_rfysn"), SubResource("Resource_nv1hu"), SubResource("Resource_4knkj"), SubResource("Resource_mgppl"), SubResource("Resource_30cn6"), SubResource("Resource_bxchk")])
+"capacites_innées" = Array[ExtResource("1_nwbb4")]([SubResource("Resource_67ufl"), SubResource("Resource_k64ph"), SubResource("Resource_375qv"), SubResource("Resource_x0dps"), ExtResource("3_j6ayp"), ExtResource("4_fbn54"), ExtResource("5_eowvt"), ExtResource("6_fvptn"), ExtResource("7_bsa4b"), ExtResource("8_807ev"), ExtResource("9_lmjob"), SubResource("Resource_anh5x"), SubResource("Resource_nul6y"), SubResource("Resource_e5lr8"), SubResource("Resource_jibgl"), SubResource("Resource_athk1"), SubResource("Resource_rfysn"), SubResource("Resource_nv1hu"), SubResource("Resource_4knkj"), SubResource("Resource_mgppl"), SubResource("Resource_30cn6"), SubResource("Resource_bxchk"), SubResource("Resource_armes_non_magiques")])
 usages_max_capacites = {
 "dispel_magic": 3,
 "dominate_beast": 3,

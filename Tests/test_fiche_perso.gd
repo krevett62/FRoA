@@ -1356,6 +1356,32 @@ func test_le_format_des_competences_et_la_dissimulation() -> void:
 		"À zéro, les deux lignes restent, sous la RM : %s" % fiche._texte_onglet_caracteristiques()
 	)
 
+	# ⭐⭐⭐⭐⭐ ET LE NIVEAU DE LA DR/ER TIENT SUR LA MÊME LIGNE (8 janv. 2027, demande de l'auteur : « dr/er
+	# apparaissent déjà dans la fiche en d20, seul le niveau » — et « ne soit pas trop verbeux »). ⚠️ LA CATÉGORIE SE
+	# LIT DANS L'ÉNUMÉRÉ et son nom dans le catalogue : l'essai n'écrit ni « Magique » ni un index en clair.
+	perso.dr = 5
+	perso.er = 50
+	perso.drlevel = GameConstants.Rarete.MAGIQUE
+	perso.erlevel = GameConstants.Rarete.RARE
+	fiche.ouvrir(perso)
+	var avec_niveaux := fiche._texte_onglet_caracteristiques()
+	_verifier(
+		avec_niveaux.contains("DR : 5 (%s)   ER : 50 %% (%s)" % [
+			GameConstants.get_nom_rarete(perso.drlevel), GameConstants.get_nom_rarete(perso.erlevel)
+		]),
+		"La DR dit son niveau, et l'ER son POURCENTAGE plus le sien : %s" % avec_niveaux
+	)
+	# ⚠️ ET LE SILENCE QUAND RIEN N'EST RENSEIGNÉ : ces deux champs valent zéro partout aujourd'hui, et une parenthèse
+	# vide sur chaque fiche du jeu ne dirait rien.
+	perso.drlevel = 0
+	perso.erlevel = 0
+	fiche.ouvrir(perso)
+	var sans_niveaux := fiche._texte_onglet_caracteristiques()
+	_verifier(
+		sans_niveaux.contains("DR : 5   ER : 50 %") and not sans_niveaux.contains("(Aucune)"),
+		"Sans niveau annoncé, la ligne reste celle d'avant : %s" % sans_niveaux
+	)
+
 	# ⭐ LA FORME DEMANDÉE, sur l'exemple même de l'auteur : Force 20 (+5) donne « Athlétisme (FOR): +5 ».
 	var status := fiche._texte_onglet_status()
 	var total_athletisme := GameConstants.formater_modificateur(perso.get_total_competence("athletisme"))

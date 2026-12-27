@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_b0n8w"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_0dv4o"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_16gb0"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_wigth"]
 script = ExtResource("2_1p7rv")
@@ -90,6 +91,15 @@ categorie = "Compétence"
 type = 1
 cost = 0
 
+[sub_resource type="Resource" id="Resource_armes_non_magiques"]
+script = ExtResource("1_2mtrx")
+nom = "Armes non magiques"
+description = "Résiste aux dégâts des armes NON MAGIQUES (contondant, perforant, tranchant) : une attaque magique la traverse. (5e : resistance to bludgeoning, piercing, and slashing from nonmagical weapons.)"
+categorie = "Compétence"
+type = 1
+cost = 0
+effets = Array[ExtResource("2_1p7rv")]([ExtResource("10_armes_non_magiques")])
+
 [resource]
 script = ExtResource("5_16gb0")
 nom = "Bodak"
@@ -104,9 +114,6 @@ sagesse = 12
 chance = 12
 classe_armure = 12
 resistances = {
-0: 50,
-1: 50,
-2: 50,
 3: 50,
 4: 50,
 6: 100,
@@ -119,6 +126,6 @@ hd = "9d8+6"
 pv_actuels = 46
 pv_max = 46
 degats = "1d4+2+2d8"
-"capacites_innées" = Array[ExtResource("1_2mtrx")]([SubResource("Resource_yxj10"), SubResource("Resource_auqnf"), SubResource("Resource_jupej"), SubResource("Resource_ivbx0"), SubResource("Resource_16d3m"), SubResource("Resource_jkuji")])
+"capacites_innées" = Array[ExtResource("1_2mtrx")]([SubResource("Resource_yxj10"), SubResource("Resource_auqnf"), SubResource("Resource_jupej"), SubResource("Resource_ivbx0"), SubResource("Resource_16d3m"), SubResource("Resource_jkuji"), SubResource("Resource_armes_non_magiques")])
 goldvalue = "0"
 xp_donnee = 2300
