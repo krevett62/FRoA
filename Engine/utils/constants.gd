@@ -2465,8 +2465,8 @@ enum Classes {
 	BISHOP,
 	MOINE,
 	DRUIDE,
-	SORCIER,
-	MONSTRE,
+	SORCIER, # Warlock
+	MONSTRE, # default 5E monster
 	ALL,
 	## ==============================================================================
 	## LES CLASSES DU d100 (classeur d'origine, feuille « XP table »)
@@ -2564,7 +2564,10 @@ enum Classes {
 	FE_DRAGON_SORCERER, # Special unit
 	FE_DRAGON, # Monster class
 	FE_GIANT, # Monster class
-	FE_MONSTER # Monster class
+	FE_MONSTER, # Monster class
+	ENSORCELEUR, # Sorcerer, arcane
+	SHAMAN, # Sorcerer, divine equivalent
+	PSYCHIC_WARRIOR
 }
 
 enum Races {

@@ -1,15 +1,19 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://clgq0ibcv3rbb"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ivxge"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_u1mid"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_v3ud8"]
 
 [sub_resource type="Resource" id="Resource_kqk0u"]
 script = ExtResource("1_ivxge")
 type_degats = 7
 formule = "4d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "2d6"
-categories_dispel = null
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -17,9 +21,12 @@ duree_tours = 10
 script = ExtResource("1_ivxge")
 type_degats = 7
 formule = "2d6"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "2d6"
-categories_dispel = null
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -44,8 +51,7 @@ Grasping Hand. The hand attempts to grapple a Huge or smaller creature within 5 
 Interposing Hand. The hand interposes itself between you and a creature you choose until you give the hand a different command. The hand moves to stay between you and the target, providing you with half cover against the target. The target can't move through the hand's space if its Strength score is less than or equal to the hand's Strength score. If its Strength score is higher than the hand's Strength score, the target can move toward you through the hand's space, but that space is difficult terrain for the target.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage from the clenched fist option increases by 2d8 and the damage from the grasping hand increases by 2d6 for each slot level above 5th."
-is_spell_attack = true
 niveau_slot = 5
 effets = Array[ExtResource("1_ivxge")]([SubResource("Resource_kqk0u"), SubResource("Resource_xg3w8")])
-
+is_spell_attack = true
 range_squares = 12

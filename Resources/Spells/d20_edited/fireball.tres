@@ -1,14 +1,18 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b67i6diaix361"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_k3geo"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_26h40"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_eni1y"]
 
 [sub_resource type="Resource" id="Resource_aylyx"]
 script = ExtResource("1_k3geo")
 type_degats = 3
 formule = "8d6"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
-categories_dispel = null
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_eni1y")

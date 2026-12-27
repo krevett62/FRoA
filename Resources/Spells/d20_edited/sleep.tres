@@ -28,6 +28,7 @@ Starting with the creature that has the lowest current hit points, each creature
 Undead and creatures immune to being charmed aren't affected by this spell.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, roll an additional 2d8 for each slot level above 1st."
+niveau_slot = 1
 cible = 5
 effets = Array[ExtResource("1_2aake")]([SubResource("Resource_ziva_etat")])
 range_squares = 9

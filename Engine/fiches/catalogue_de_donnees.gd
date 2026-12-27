@@ -60,7 +60,7 @@ static func familles() -> Array[Dictionary]:
 			"nom": "Pouvoirs",
 			"classe": "FicheCapacite",
 			"script": "res://Engine/fiches/fiche_capacite.gd",
-			"dossiers": [CatalogueCapacites.DOSSIER_RACINE],
+			"dossiers": ["res://Resources/Powers"],
 		},
 		{
 			"nom": "Dons (signes de chance)",

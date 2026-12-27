@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cj5uxia0vecyn"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_j1ffd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_vpocy"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_j1ffd"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_jm0uk"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_vpocy"]
 
 [sub_resource type="Resource" id="Resource_tr6u8"]
 script = ExtResource("1_j1ffd")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 2
 formule = "6d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 6
 
@@ -17,7 +21,10 @@ duree_tours = 6
 script = ExtResource("1_j1ffd")
 type_degats = 2
 formule = "5d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 6
 
@@ -25,7 +32,10 @@ duree_tours = 6
 script = ExtResource("1_j1ffd")
 type_degats = 2
 formule = "4d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 6
 
@@ -33,7 +43,10 @@ duree_tours = 6
 script = ExtResource("1_j1ffd")
 type_degats = 2
 formule = "3d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 6
 
@@ -41,7 +54,10 @@ duree_tours = 6
 script = ExtResource("1_j1ffd")
 type_degats = 2
 formule = "2d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 6
 
@@ -49,7 +65,10 @@ duree_tours = 6
 script = ExtResource("1_j1ffd")
 type_degats = 2
 formule = "1d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 6
 
@@ -69,5 +88,4 @@ A creature caught in the wall can move by swimming. Because of the force of the 
 niveau_slot = 8
 effets = Array[ExtResource("1_j1ffd")]([SubResource("Resource_tr6u8"), SubResource("Resource_fu0hx"), SubResource("Resource_p8hpx"), SubResource("Resource_v2dhw"), SubResource("Resource_x2ide"), SubResource("Resource_holre")])
 no_attack = true
-
 range_squares = 99

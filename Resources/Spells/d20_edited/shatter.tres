@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bce4cqknbbkk"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3iiw8"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_653aw"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3iiw8"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_653aw"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_o3bjf"]
 
 [sub_resource type="Resource" id="Resource_ziva_degats"]
 script = ExtResource("1_3iiw8")
 type_degats = 27
 formule = "3d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 1
 si_reussite = 2
-
 
 [resource]
 script = ExtResource("2_653aw")
@@ -23,12 +27,9 @@ A nonmagical object that isn't being worn or carried also takes the damage if it
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd."
 niveau_slot = 2
-no_attack = true
-
 cible = 5
+effets = Array[ExtResource("1_3iiw8")]([SubResource("Resource_ziva_degats")])
+no_attack = true
+range_squares = 6
 forme_de_zone = 5
 taille_de_zone = 2
-no_attack = true
-effets = Array[ExtResource("1_3iiw8")]([SubResource("Resource_ziva_degats")])
-
-range_squares = 6

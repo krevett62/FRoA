@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b5y5jyabuhwur"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ni5j2"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_2g2oc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_ni5j2"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_2g2oc"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_aev5m"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_ni5j2")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("charmed")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_2g2oc")
@@ -25,12 +27,9 @@ You create a twisting pattern of colors that weaves through the air inside a 30-
 
 The spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
 niveau_slot = 3
-no_attack = true
-
 cible = 5
+effets = Array[ExtResource("1_ni5j2")]([SubResource("Resource_ziva_etat")])
+no_attack = true
+range_squares = 12
 forme_de_zone = 2
 taille_de_zone = 6
-no_attack = true
-effets = Array[ExtResource("1_ni5j2")]([SubResource("Resource_ziva_etat")])
-
-range_squares = 12

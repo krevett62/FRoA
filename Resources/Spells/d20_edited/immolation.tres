@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cykhkk5aj5ig1"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_w6jlh"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wlm3o"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_w6jlh"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_cwiah"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_wlm3o"]
 
 [sub_resource type="Resource" id="Resource_42qgj"]
 script = ExtResource("1_w6jlh")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 3
 formule = "7d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -17,7 +21,10 @@ duree_tours = 10
 script = ExtResource("1_w6jlh")
 type_degats = 3
 formule = "3d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -35,7 +42,6 @@ This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 5
 effets = Array[ExtResource("1_w6jlh")]([SubResource("Resource_42qgj"), SubResource("Resource_x813i")])
 no_attack = true
-
 range_squares = 9
 forme_de_zone = 5
 taille_de_zone = 6

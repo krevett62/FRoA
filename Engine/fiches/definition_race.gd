@@ -161,7 +161,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Illusion mineure, quelle que soit sa classe ». Ce sont de vraies ressources, et non des
 ## identifiants : une race peut donc donner une capacité rangée n'importe où, y compris dans le
 ## catalogue d'un AUTRE système que ses pouvoirs — là où `talents` passe par CatalogueCapacites, qui
-## ne fouille que Resources/Powers (voir CatalogueCapacites.DOSSIER_RACINE).
+## fouille les DEUX arbres du catalogue (Powers et Spells : voir CatalogueCapacites.DOSSIERS_RACINES).
 ##
 ## Elles rejoignent `FicheEntite.talents_race`, le conteneur des capacités qui viennent de l'ESPÈCE :
 ## un don PASSIF y agit en permanence, un don ACTIF s'y lance — et la classe n'y est pour rien, ce

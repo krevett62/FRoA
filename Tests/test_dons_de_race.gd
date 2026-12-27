@@ -5,8 +5,9 @@ extends Node
 ## Une race peut donner des capacités à TOUT personnage de cette espèce, quelle que soit sa classe —
 ## les sorts mineurs d'un gnome, un don d'espèce. Deux chemins existent, et ils ne disent pas la même
 ## chose :
-##   • `DefinitionRace.talents` : des IDENTIFIANTS, résolus par CatalogueCapacites, qui ne fouille
-##     que Resources/Powers (voir CatalogueCapacites.DOSSIER_RACINE) — c'est le chemin du classeur ;
+##   • `DefinitionRace.talents` : des IDENTIFIANTS, résolus par CatalogueCapacites, qui fouille les DEUX
+##     arbres du catalogue (`Resources/Powers` et `Resources/Spells`, voir CatalogueCapacites.DOSSIERS_RACINES)
+##     — c'est le chemin du classeur ;
 ##   • `DefinitionRace.capacites` : de VRAIES ressources, données en direct, qui peuvent donc vivre
 ##     n'importe où — y compris dans le catalogue 5e d'un autre système.
 ##

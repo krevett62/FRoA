@@ -13,6 +13,7 @@ You establish a telepathic link with one beast you touch that is friendly to you
 
 This spell can be found in the Elemental Evil Player's Companion"
 unused_placeholder = true
+niveau_slot = 1
 
 portee = 1
 range_squares = 1

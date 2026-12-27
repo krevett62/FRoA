@@ -32,6 +32,7 @@ nom = "Arows"
 description = "Cure sleep"
 cost = 1
 systeme = 1
+cout_mana = 5
 cible = 4
 parametres_d100 = SubResource("Resource_h70oy")
 effet_visuel = ExtResource("1_3tsx7")

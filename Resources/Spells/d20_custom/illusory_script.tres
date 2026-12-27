@@ -17,6 +17,7 @@ Should the spell be dispelled, the original script and the illusion both disappe
 
 A creature with truesight can read the hidden message."
 unused_placeholder = true
+niveau_slot = 1
 
 portee = 1
 range_squares = 1

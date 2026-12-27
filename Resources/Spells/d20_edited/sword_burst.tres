@@ -1,17 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dg3ntriry783q"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2hf4l"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_h5bbn"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_2hf4l"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_8eoxx"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_h5bbn"]
 
 [sub_resource type="Resource" id="Resource_v11rg"]
 script = ExtResource("1_2hf4l")
+type_degats = 7
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+level_scaling = 6
+level_scaling_offset = 5
+categories_dispel = PackedStringArray()
 sauvegarde = 2
 si_reussite = 1
-type_degats = 7
-level_scaling = 6
-scaling_strength = "1d6"
-level_scaling_offset = 5
-stat_effet = 5
 
 [resource]
 script = ExtResource("2_h5bbn")
@@ -24,8 +27,7 @@ You create a momentary circle of spectral blades that sweep around you. Each cre
 The spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (3d6), and 17th level (4d6)."
 cost = 4
 niveau_slot = 0
+portee = 2
 effets = Array[ExtResource("1_2hf4l")]([SubResource("Resource_v11rg")])
 no_attack = true
-
-portee = 2
 range_squares = 1

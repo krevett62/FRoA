@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bltfs4uie7hjb"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_6uuba"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bt8jw"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_6uuba"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_8bal8"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_bt8jw"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_6uuba")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("charmed")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_bt8jw")
@@ -23,10 +25,7 @@ description = "École : Enchantment   —   Incantation : 1 action   —   Port�
 
 You weave a distracting string of words, causing creatures of your choice that you can see within range and that can hear you to make a Wisdom saving throw. Any creature that can't be charmed succeeds on this saving throw automatically, and if you or your companions are fighting a creature, it has advantage on the save. On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you. The spell ends if you are incapacitated or can no longer speak."
 niveau_slot = 2
-no_attack = true
-
 cible = 5
-no_attack = true
 effets = Array[ExtResource("1_6uuba")]([SubResource("Resource_ziva_etat")])
-
+no_attack = true
 range_squares = 6

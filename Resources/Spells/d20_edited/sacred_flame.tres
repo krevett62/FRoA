@@ -1,18 +1,22 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://caav85ladv42m"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_28738"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_rj2x5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_28738"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_rj2x5"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_rw6dw"]
 
 [sub_resource type="Resource" id="Resource_mx5nd"]
 script = ExtResource("1_28738")
-sauvegarde = 2
-si_reussite = 1
 type_degats = 9
 formule = "1d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 level_scaling = 6
 scaling_strength = "1d8"
 level_scaling_offset = 5
-stat_effet = 5
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 1
 
 [resource]
 script = ExtResource("2_rj2x5")
@@ -27,5 +31,4 @@ cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_28738")]([SubResource("Resource_mx5nd")])
 no_attack = true
-
 range_squares = 6

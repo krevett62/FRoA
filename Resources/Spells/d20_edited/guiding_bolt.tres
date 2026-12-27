@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bxq46nnqqfn1a"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_tkpv2"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3pqu2"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_tkpv2"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_3pqu2"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_7wiof"]
 
 [sub_resource type="Resource" id="Resource_140mr"]
 script = ExtResource("1_tkpv2")
 type_degats = 9
 formule = "4d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 1
 
@@ -21,7 +25,7 @@ description = "École : Evocation   —   Incantation : 1 action   —   Portée
 A flash of light streaks toward a creature of your choice within range. Make a ranged spell attack against the target. On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage, thanks to the mystical dim light glittering on the target until then.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
-is_spell_attack = true
+niveau_slot = 1
 effets = Array[ExtResource("1_tkpv2")]([SubResource("Resource_140mr")])
-
+is_spell_attack = true
 range_squares = 12

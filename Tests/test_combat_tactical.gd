@@ -522,15 +522,37 @@ func test_le_plateau_respecte_le_ciblage_sur_soi_et_sur_les_allies() -> void:
 
 	# ⚠️ ET LA POSE DE LA ZONE SUIT LA MÊME RÈGLE : une zone posée LÀ OÙ PERSONNE N'EST ne prend personne, et le
 	# dit — c'est le croisement des zones et des camps, et c'est là que les deux moitiés de la règle de l'auteur se
-	# rencontrent. On vise une case vide loin de tout le monde.
-	var vide := _une_case_vide_autour_de(ecran, ecran.plateau.origine_de(heros))
+	# rencontrent.
+	# ⭐⭐⭐ LA CASE EST CHOISIE HORS DE LA ZONE DE TOUT LE MONDE (6 janv. 2027), ET C'EST UNE CORRECTION : l'essai
+	# prenait « une case vide À CÔTÉ du héros », donc DANS la zone de 6 du soin — il ne passait que par accident,
+	# parce qu'un sort qui n'écrivait pas son `niveau_slot` valait un emplacement de niveau 1 et que le héros de
+	# l'essai n'a aucun emplacement : le refus venait du COÛT, jamais des cibles, alors que c'est ce que l'essai
+	# annonce. Depuis que le défaut de `niveau_slot` est -1 (« ceci n'est pas un sort », 6 janv. 2027), ce soin ne
+	# coûte plus rien : la pose passait, l'action partait, et l'assertion est tombée. On rétrécit donc la zone (3 ×
+	# 3) et on choisit la case par la GÉOMÉTRIE, pour que « une case vide » veuille enfin dire « une case où la
+	# zone ne prend personne ».
+	soin.taille_de_zone = 1
+	var vide := _une_case_libre_hors_de_la_zone_de_tout_le_monde(
+		ecran, soin.taille_de_zone, heros, soin.range_squares
+	)
+	_verifier(
+		ecran.plateau.est_dans_la_carte(vide),
+		"L'essai trouve une case vide dont la zone ne prend personne"
+	)
 	var prise_avant: bool = ecran.action_prise
-	if vide != ecran.plateau.origine_de(heros):
+	if ecran.plateau.est_dans_la_carte(vide):
 		ecran.case_survolee = vide
 		ecran._poser_la_zone(vide)
 		_egal(
 			ecran.action_prise, prise_avant,
 			"La zone vise une case vide : rien n'est dépensé, la règle des cibles a tenu"
+		)
+		# ⭐⭐ ET LE REFUS DIT POURQUOI (la leçon du 6 janv. 2027) : sans cette seconde vérification, l'assertion
+		# ci-dessus se contenterait d'un refus de COÛT (un sort impayable ne dépense rien lui aussi) et l'essai
+		# repasserait par accident au premier changement de prix — c'est exactement ce qui vient d'arriver.
+		_verifier(
+			ecran.label_journal.text.contains("La zone ne prend personne"),
+			"…et c'est bien la règle des CIBLES qui l'a refusée, jamais un coût : le journal le dit"
 		)
 
 	ecran.queue_free()
@@ -3782,6 +3804,47 @@ func _une_case_libre_loin_de(ecran: Variant, point: Vector2i, distance_minimale:
 			if PlateauTactique.distance(case_visee, point) < distance_minimale:
 				continue
 			return case_visee
+	return Vector2i(-1, -1)
+
+
+## ⭐⭐⭐ LA PREMIÈRE CASE LIBRE DONT LA ZONE NE PREND PERSONNE (6 janv. 2027). On balaie la carte dans un ordre
+## FIXE — deux montages identiques trouvent donc la même case —, et on exige que TOUTES les cases de la forme
+## demandée (le carré de `rayon` autour de la case, comme `ReglesTactiques.cases_d_une_forme` le dessine pour un
+## BURST) soient vides. C'est la géométrie qui parle, jamais une distance approximative : un « à côté » peut être
+## DANS la zone, et c'est précisément l'erreur que cet outil existe pour ne plus commettre.
+##
+## ⚠️ LA CASE RESTE À PORTÉE DU LANCEUR (`portee`) : sinon le refus viendrait de la portée, et l'essai croirait
+## avoir éprouvé la règle des cibles. Rend (-1, -1) quand la carte n'offre pas une telle case — c'est à l'appelant
+## de le dire, jamais à cette fonction de mentir sur ce qu'elle a trouvé.
+func _une_case_libre_hors_de_la_zone_de_tout_le_monde(
+	ecran: Variant, rayon: int, lanceur: FicheEntite, portee: int
+) -> Vector2i:
+	var occupees := {}
+	for occupe in ecran.plateaux_occupants():
+		if occupe == null:
+			continue
+		var depart: Vector2i = ecran.plateau.origine_de(occupe)
+		var taille: Vector2i = ecran.plateau.taille_de(occupe)
+		for cy in range(maxi(1, taille.y)):
+			for cx in range(maxi(1, taille.x)):
+				occupees[depart + Vector2i(cx, cy)] = true
+	for y in range(ecran.plateau.hauteur):
+		for x in range(ecran.plateau.largeur):
+			var case_visee := Vector2i(x, y)
+			if not ecran.plateau.est_libre_pour(case_visee):
+				continue
+			if PlateauTactique.distance(case_visee, ecran.plateau.origine_de(lanceur)) > portee:
+				continue
+			var vide := true
+			for dy in range(-rayon, rayon + 1):
+				for dx in range(-rayon, rayon + 1):
+					if occupees.has(case_visee + Vector2i(dx, dy)):
+						vide = false
+						break
+				if not vide:
+					break
+			if vide:
+				return case_visee
 	return Vector2i(-1, -1)
 
 

@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bnyujkgr8boqs"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_k8sfe"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_bmww1"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_k8sfe"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_bmww1"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_ij7rx"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_k8sfe")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("blind")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 1
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_bmww1")
@@ -25,10 +27,7 @@ You can blind or deafen a foe. Choose one creature that you can see within range
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
 niveau_slot = 2
-no_attack = true
-
 cible = 2
-no_attack = true
 effets = Array[ExtResource("1_k8sfe")]([SubResource("Resource_ziva_etat")])
-
+no_attack = true
 range_squares = 3

@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://d4ffec7y3rdd3"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_oih0n"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_awihy"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_oih0n"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_awihy"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_xxrni"]
 
 [sub_resource type="Resource" id="Resource_nnjiv"]
 script = ExtResource("1_oih0n")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 2
 formule = "1d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -30,10 +34,9 @@ As a bonus action, you can move the dust devil up to 30 feet in any direction. I
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd.
 
 This spell can be found in the Elemental Evil Player's Companion"
-forme_de_zone = 2
-taille_de_zone = 1
 niveau_slot = 2
 effets = Array[ExtResource("1_oih0n")]([SubResource("Resource_nnjiv")])
 no_attack = true
-
 range_squares = 6
+forme_de_zone = 2
+taille_de_zone = 1

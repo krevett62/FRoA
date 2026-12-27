@@ -1,24 +1,34 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://jfprunl0dg2q"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_5jf53"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_42j13"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_pvlue"]
 
 [sub_resource type="Resource" id="Resource_f4kk6"]
 script = ExtResource("1_5jf53")
 type_degats = 10
 formule = "1d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_41m4o"]
 script = ExtResource("1_5jf53")
 type_degats = 10
 formule = "2d4"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_b6f14"]
 script = ExtResource("1_5jf53")
 type_degats = 10
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_pvlue")
@@ -44,6 +54,5 @@ You might be able to achieve something beyond the scope of the above examples. S
 
 The stress of casting this spell to produce any effect other than duplicating another spell weakens you. After enduring that stress, each time you cast a spell until you finish a long rest, you take 1d10 necrotic damage per level of that spell. This damage can't be reduced or prevented in any way. In addition, your Strength drops to 3, if it isn't 3 or lower already, for 2d4 days. For each of those days that you spend resting and doing nothing more than light activity, your remaining recovery time decreases by 2 days. Finally, there is a 33 percent chance that you are unable to cast Wish ever again if you suffer this stress."
 niveau_slot = 9
-effets = Array[ExtResource("1_5jf53")]([SubResource("Resource_f4kk6"), SubResource("Resource_41m4o"), SubResource("Resource_b6f14")])
-
 portee = 1
+effets = Array[ExtResource("1_5jf53")]([SubResource("Resource_f4kk6"), SubResource("Resource_41m4o"), SubResource("Resource_b6f14")])

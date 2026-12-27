@@ -13,6 +13,7 @@ Each object in a 20-foot cube within range is outlined in blue, green, or violet
 
 Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can't benefit from being invisible."
 unused_placeholder = true
+niveau_slot = 1
 no_attack = true
 
 range_squares = 6

@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://jxe1xwaskfa8"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_fly7v"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4n23k"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_fly7v"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_4n23k"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_aoouc"]
 
 [sub_resource type="Resource" id="Resource_dfj15"]
 script = ExtResource("1_fly7v")
-sauvegarde = 1
-si_reussite = 1
 type_degats = 2
 formule = "6d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 1
 duree_type = 1
 duree_tours = 10
 
@@ -22,10 +26,9 @@ description = "École : Evocation   —   Incantation : 1 action   —   Portée
 A mass of 5-foot-deep water appears and swirls in a 30-foot radius centered on a point you can see within range. The point must be on ground or in a body of water. Until the spell ends, that area is difficult terrain, and any creature that starts its turn there must succeed on a Strength saving throw or take 6d6 bludgeoning damage and be pulled 10 feet toward the center.
 
 This spell can be found in the Elemental Evil Player's Companion"
-forme_de_zone = 5
-taille_de_zone = 6
 niveau_slot = 5
 effets = Array[ExtResource("1_fly7v")]([SubResource("Resource_dfj15")])
 no_attack = true
-
 range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 6

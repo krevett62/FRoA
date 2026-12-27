@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bfw5elesftyrc"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_qp2gx"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_b8ivr"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_qp2gx"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_b8ivr"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_jfbu5"]
 
 [sub_resource type="Resource" id="Resource_i5pyd"]
 script = ExtResource("1_qp2gx")
-sauvegarde = 1
-si_reussite = 1
 type_degats = 27
 formule = "2d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 1
 duree_type = 1
 duree_tours = 10
 
@@ -20,7 +24,7 @@ nom = "Thunderous Smite"
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 The first time you hit with a melee weapon attack during this spell's duration, your weapon rings with thunder that is audible within 300 feet of you, and the attack deals an extra 2d6 thunder damage to the target. Additionally, if the target is a creature, it must succeed on a Strength saving throw or be pushed 10 feet away from you and knocked prone."
+niveau_slot = 1
+portee = 1
 effets = Array[ExtResource("1_qp2gx")]([SubResource("Resource_i5pyd")])
 no_attack = true
-
-portee = 1

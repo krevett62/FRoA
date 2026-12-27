@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dgo7t60aofxb6"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_j57b7"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_hfv1f"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_j57b7"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_hfv1f"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_q0kn6"]
 
 [sub_resource type="Resource" id="Resource_yark0"]
 script = ExtResource("1_j57b7")
 type = 1
 formule = "2d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_hfv1f")
@@ -23,6 +27,5 @@ cible = 1
 effets = Array[ExtResource("1_j57b7")]([SubResource("Resource_yark0")])
 no_attack = true
 sort_de_camp = true
-
 range_squares = 3
 cible_plateau = 1

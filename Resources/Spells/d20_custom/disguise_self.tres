@@ -15,5 +15,6 @@ The changes wrought by this spell fail to hold up to physical inspection. For ex
 
 To discern that you are disguised, a creature can use its action to inspect your appearance and must succeed on an Intelligence (Investigation) check against your spell save DC."
 unused_placeholder = true
+niveau_slot = 1
 
 portee = 1

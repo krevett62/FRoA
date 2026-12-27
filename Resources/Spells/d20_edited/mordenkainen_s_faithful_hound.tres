@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bohhideysxkfs"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_2y644"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ty7ow"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_2y644"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_328s2"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ty7ow"]
 
 [sub_resource type="Resource" id="Resource_xin27"]
 script = ExtResource("1_2y644")
 type_degats = 1
 formule = "4d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 8
 
@@ -24,5 +28,4 @@ The hound is invisible to all creatures except you and can't be harmed. When a S
 At the start of each of your turns, the hound attempts to bite one creature within 5 feet of it that is hostile to you. The hound's attack bonus is equal to your spellcasting ability modifier + your proficiency bonus. On a hit, it deals 4d8 piercing damage."
 niveau_slot = 4
 effets = Array[ExtResource("1_2y644")]([SubResource("Resource_xin27")])
-
 range_squares = 3

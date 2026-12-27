@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b3stupw6uhgij"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1t70q"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3flh3"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_1t70q"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_2ldau"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_3flh3"]
 
 [sub_resource type="Resource" id="Resource_vl12t"]
 script = ExtResource("1_1t70q")
 type_degats = 3
 formule = "3d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 100
 
@@ -24,10 +28,9 @@ You can use your action to make a melee spell attack with the fiery blade. On a 
 The flaming blade sheds bright light in a 10-foot radius and dim light for an additional 10 feet.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for every two slot levels above 2nd."
-is_spell_attack = true
 niveau_slot = 2
-effets = Array[ExtResource("1_1t70q")]([SubResource("Resource_vl12t")])
-
 portee = 1
+effets = Array[ExtResource("1_1t70q")]([SubResource("Resource_vl12t")])
+is_spell_attack = true
 forme_de_zone = 5
 taille_de_zone = 2

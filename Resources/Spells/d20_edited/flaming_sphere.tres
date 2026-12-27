@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dkvef4cpnkkyj"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_m1pxw"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_a7obm"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_m1pxw"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_a7obm"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_txk8t"]
 
 [sub_resource type="Resource" id="Resource_oo1oc"]
 script = ExtResource("1_m1pxw")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 3
 formule = "2d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -27,10 +31,9 @@ As a bonus action, you can move the sphere up to 30 feet. If you ram the sphere 
 When you move the sphere, you can direct it over barriers up to 5 feet tall and jump it across pits up to 10 feet wide. The sphere ignites flammable objects not being worn or carried, and it sheds bright light in a 20-foot radius and dim light for an additional 20 feet.
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d6 for each slot level above 2nd."
-forme_de_zone = 5
-taille_de_zone = 1
 niveau_slot = 2
 effets = Array[ExtResource("1_m1pxw")]([SubResource("Resource_oo1oc")])
 no_attack = true
-
 range_squares = 6
+forme_de_zone = 5
+taille_de_zone = 1

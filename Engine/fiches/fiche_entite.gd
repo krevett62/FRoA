@@ -5453,9 +5453,11 @@ func _levee_par_le_niveau_du_lanceur(etat: Dictionary, niveau_lanceur: int, bonu
 ## pas lancé depuis un slot, tant qu'il est référencé comme ayant un niveau de slot »). Les deux nombres
 ## voyagent pourtant tous les deux avec l'état : `niveau_sort` est celui que la règle lit, `niveau_slot` reste
 ## la TRACE de ce que le lanceur a dépensé (un sort surclassé se reconnaît là, et rien ne le lit encore).
-## ⚠️ UN SORT QUI N'A PAS DE NIVEAU S'ÉCRIT 0 SUR SA CAPACITÉ : c'est la seule façon de dire « ceci n'est pas
-## un sort », et c'est nécessaire parce que le défaut du champ est 1 (un sort de niveau 1 ne l'écrit donc
-## jamais, et une capacité qui ne dit rien vaut 1 — voir FicheCapacite.niveau_slot).
+## ⚠️ 0 VEUT DIRE « PAS DE NIVEAU DE SORT » : un piège, une dalle, une morsure n'ont ni lanceur ni niveau, et la
+## règle ci-dessous écarte donc tout ce qui est ≤ 0. ⭐⭐ LE -1 DE LA CAPACITÉ N'ARRIVE JAMAIS JUSQU'ICI :
+## l'appelant le ramène à 0 (voir ApplicationEffets, « niveau_du_sort »), parce que la sentinelle du champ
+## « ce n'est pas un sort » (FicheCapacite.niveau_slot) et celle de l'état « pas de niveau » disent la même
+## chose, et qu'un état n'a que faire du second mot.
 ##
 ## ⭐⭐⭐⭐⭐ LE SEUIL AUTOMATIQUE N'EST PAS UNE VALEUR D'EFFET, C'EST L'EMPLACEMENT PAYÉ. C'est pour cela que le
 ## SURCLASSEMENT le déplace tout seul : `niveau_d_emplacement_depense` est la seule règle de ce qui est payé
@@ -6524,9 +6526,10 @@ func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int
 		# ⭐⭐⭐⭐⭐ ET LE NIVEAU DU SORT (25 déc. 2026, demande de l'auteur : « oui pour tous les sorts possédant
 		# un niveau… même si ce sort n'est pas lancé depuis un slot, tant qu'il est référencé comme ayant un
 		# niveau de slot ») : c'est LUI que la levée de l'édition 5 compare à l'emplacement qu'elle dépense.
-		# ⚠️ 0 veut dire « ceci n'est pas un sort » — un piège, une dalle, une morsure. C'est la seule façon de
-		# le dire, puisque le défaut du champ est 1 (voir FicheCapacite.niveau_slot) : une capacité qui ne
-		# déclare rien vaut un sort de niveau 1, et c'est à la donnée de trancher.
+		# ⚠️ 0 veut dire « ceci n'est pas un sort » — un piège, une dalle, une morsure. ⭐⭐ LE -1 DE LA CAPACITÉ
+		# NE VOYAGE PAS JUSQU'ICI : l'appelant le ramène à 0 (voir ApplicationEffets, « niveau_du_sort »),
+		# parce que les deux sentinelles disent la même chose et que c'est 0 que la levée connaît (voir
+		# FicheCapacite.niveau_slot, qui porte -1 sur ce qui n'est pas un sort).
 		# ⚠️ `niveau_slot`, au-dessus, reste la TRACE de ce que le lanceur a PAYÉ (surclassement compris) : les
 		# deux nombres voyagent ensemble, et ce n'est pas le même (un sort de niveau 3 lancé en emplacement 5).
 		"niveau_sort": niveau_sort
@@ -8119,6 +8122,18 @@ func appliquer_definition_classe() -> Array[String]:
 	for appris in appliquer_sorts_de_liste():
 		logs.append("Sort connu : %s" % appris.nom)
 
+	# ⭐⭐⭐⭐⭐ LA NAISSANCE OUVRE LES MÊMES CHOIX QU'UNE MONTÉE (5 janv. 2027, défaut joué par l'auteur :
+	# « un personnage créé n'apprend jamais de sorts, même à la création il commence avec rien »).
+	# ⚠️⚠️ CE QUI MANQUAIT : une classe qui APPREND PAR CHOIX — `choix_sorts`, le mage du d20 :
+	# `{ 1: "4+2*niveau" }` — n'en ouvrait AUCUN ici. Elle recevait bien les capacités de sa LISTE
+	# (`get_ids_capacites(1)` ci-dessus) mais jamais la demande de choisir ses sorts : un mage créé
+	# commençait donc sa vie avec un grimoire VIDE et rien à trancher, alors que sa classe lui en
+	# promettait plusieurs. `augmenter_niveau` ouvrait les siens (voir `_ouvrir_les_choix`) : le
+	# niveau 1 est le premier palier, la naissance suit la même règle.
+	# ⚠️ C'est `_ouvrir_les_choix` qui garde le clerc : une classe qui CONNAÎT TOUTE SA LISTE vient de
+	# recevoir tous ses sorts juste au-dessus et n'ouvre donc aucun choix (sinon elle apprendrait deux fois).
+	_ouvrir_les_choix(def_classe, 1, logs)
+
 	# ⭐ LES MAÎTRISES de la classe, recopiées sur la FICHE : c'est elle qui fait foi en jeu (elle est
 	# sauvegardée), et c'est ce qui permet à deux créatures d'éditions différentes de se battre dans le même
 	# combat avec chacune sa propre règle.
@@ -8197,9 +8212,9 @@ func appliquer_talents_de_race(def_race: DefinitionRace) -> Array[String]:
 
 ## ⭐⭐⭐ LES CAPACITÉS QU'UNE RACE DONNE — DEUX CHEMINS, comme la liste d'une classe en a deux
 ## (`FicheCapacite.appartient_a_la_classe` d'un côté, `DefinitionClasse.sorts_disponibles` de l'autre) :
-##   • `DefinitionRace.capacites` — de VRAIES ressources, données en direct : c'est le seul chemin par lequel
-##     une race peut donner une capacité rangée HORS de Resources/Powers (un sort de 5e, par exemple),
-##     puisque CatalogueCapacites ne fouille que ce dossier-là (voir CatalogueCapacites.DOSSIER_RACINE) ;
+##   • `DefinitionRace.capacites` — de VRAIES ressources, données en direct : c'est le chemin le plus
+##     direct pour donner à une race une capacité rangée n'importe où (elle n'a pas besoin d'être dans un
+##     arbre du catalogue, voir CatalogueCapacites.DOSSIERS_RACINES) ;
 ##   • les POUVOIRS DU CATALOGUE QUI SE DÉCLARENT DE CETTE RACE (`FicheCapacite.race` / `.races`, lus par
 ##     `appartient_a_la_race`) : un trait n'a alors pas à être recopié dans la fiche de la race.
 ##
@@ -8708,6 +8723,13 @@ func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 	for cap in CatalogueCapacites.get_par_categorie("Sort", def_classe.systeme):
 		if cap == null or not _est_de_la_liste(cap, def_classe):
 			continue
+		# ⚠️⚠️ ET CE QUI N'EST PAS UN SORT N'ENTRE PAS DANS UNE LISTE DE SORTS (6 janv. 2027) : la sentinelle
+		# -1 de `niveau_slot` (son défaut) range là les effets qu'un OBJET porte — une potion, une fiole —
+		# quand cet objet les déclare de la classe. Sans ce verrou, ils tomberaient dans le grimoire d'un
+		# clerc et se lanceraient GRATUITEMENT, `niveau_slot <= 0` voulant dire « aucun emplacement à
+		# dépenser » (voir FicheCapacite.n_est_pas_un_sort et FicheEntite._ne_coute_rien).
+		if not _est_vraiment_un_sort(cap, def_classe):
+			continue
 		# ⚠️ « DONT ILS ONT LES SLOTS » : un sort de niveau 2 n'entre qu'avec un emplacement de niveau 2.
 		# Un tour de magie (niveau d'emplacement 0) est à la classe dès son premier niveau.
 		if cap.niveau_slot > 0 and get_slots_max(cap.niveau_slot) <= 0:
@@ -8728,12 +8750,66 @@ func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 ## D'UN CHOIX (voir _ouvrir_un_choix) : une classe qui connaît toute sa liste et ne déclare rien ne doit
 ## pas se retrouver avec les sorts de tout le jeu, c'est le champ `classe` des sorts qui parle.
 func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
+	if not _est_de_l_edition_de_la_classe(cap, def_classe):
+		return false
 	if cap.appartient_a_la_classe(def_classe.id):
 		return true
 	for identifiant in def_classe.sorts_disponibles:
 		if cap.id == identifiant or cap.nom == identifiant:
 			return true
 	return false
+
+
+## ⭐⭐⭐⭐⭐ CE SORT SE JOUE-T-IL DANS L'ÉDITION DE CETTE CLASSE ? (6 janv. 2027, demande de l'auteur : « ajouter
+## edition (sous systeme) pour les capacités également, afin de proposer uniquement les sorts de la même édition
+## que la classe (3ème/4ème/5ème) ».)
+##
+## C'est LA règle du champ `FicheCapacite.edition`, et elle est ici, une seule fois, parce que DEUX portes la
+## demandent : la liste d'une classe (`_est_de_la_liste`, donc ce qu'un clerc reçoit et ce qu'un parchemin sait
+## lire) et les candidats d'un choix de niveau (`_ajouter_candidat`).
+##
+## ⚠️⚠️ DEUX CAS NE FILTRENT RIEN, ET C'EST VOULU :
+##   • AUCUNE CLASSE — une fiche sans définition (un don, un pouvoir de race ou d'objet) : il n'y a pas d'édition
+##     à comparer, donc rien à écarter ;
+##   • UN AUTRE SYSTÈME QUE LE d20 — l'édition est une notion des trois variantes du d20 (voir
+##     GameConstants.EditionD20), et ni le d100 ni le jeu stratégique n'en ont une : leur catalogue garde donc
+##     TOUT, exactement comme avant que ce champ existe.
+##
+## ⚠️ LA COMPARAISON EST CELLE DE LA DONNÉE, et c'est `def_classe.edition` qui parle (le défaut étant la 5e des
+## DEUX côtés — voir FicheCapacite.edition, qui l'a pris de DefinitionClasse.edition) : une classe et ses sorts
+## qui ne disent rien s'accordent donc sans rien écrire, et seul ce qui est écrit change quelque chose.
+func _est_de_l_edition_de_la_classe(cap: FicheCapacite, def_classe: DefinitionClasse = null) -> bool:
+	if cap == null:
+		return false
+	if def_classe == null:
+		def_classe = get_definition_classe()
+	if def_classe == null or def_classe.systeme != GameConstants.SystemeRegles.D20:
+		return true
+	return int(cap.edition) == int(def_classe.edition)
+
+
+## ⭐⭐⭐⭐⭐ CE « SORT » EST-IL VRAIMENT UN SORT, POUR LE SYSTÈME DE CETTE CLASSE ? (6 janv. 2027)
+##
+## C'est la porte de la SENTINELLE -1 de `niveau_slot`, et elle est ici, une seule fois, parce que DEUX portes la
+## demandent : les candidats d'un choix de niveau (`_ajouter_candidat`) et la liste qu'une classe reçoit d'un
+## bloc (`appliquer_sorts_de_liste`). Elle répond NON pour ce qui porte la catégorie « Sort » sans en être —
+## l'effet d'une potion, une fiole d'acide, la riposte d'une arme (voir FicheCapacite.n_est_pas_un_sort).
+##
+## ⚠️⚠️ ELLE NE PARLE QUE DU d20, ET C'EST TOUT SON PRIX : la sentinelle dit « cet objet ne dépense aucun
+## emplacement de sort », or le d100 paie ses sorts en TP et n'a AUCUNE notion d'emplacement — son `niveau_slot`
+## est muet, et le lire comme une sentinelle écarterait TOUS ses sorts. Mesuré le 6 janv. 2027 : sans ce verrou,
+## le pool de choix d'une classe d100 tombait de ses 46 sorts à zéro (voir Tests/test_montee_niveau.gd, « le pool
+## par défaut »). Un autre système que le d20 garde donc tout son catalogue, exactement comme avant.
+##
+## ⚠️ AUCUNE CLASSE (une fiche sans définition) ne filtre rien non plus : il n'y a pas de système à interroger.
+func _est_vraiment_un_sort(cap: FicheCapacite, def_classe: DefinitionClasse = null) -> bool:
+	if cap == null:
+		return false
+	if def_classe == null:
+		def_classe = get_definition_classe()
+	if def_classe == null or def_classe.systeme != GameConstants.SystemeRegles.D20:
+		return true
+	return not cap.n_est_pas_un_sort()
 
 
 ## Ce sort est-il de la LISTE DE LA CLASSE de ce personnage ? C'est la question que pose un parchemin
@@ -8870,6 +8946,40 @@ func _ajouter_candidat(liste: Array[FicheCapacite], cap: FicheCapacite, possedes
 		return
 	if cap.niveau_requis > level:
 		return
+	# ⭐⭐⭐⭐⭐ QUATRE RÈGLES DE PLUS, ET ELLES NE VALENT QUE POUR UN SORT (5 puis 6 janv. 2027) : un don ou
+	# une aptitude se proposent exactement comme avant.
+	if cap.categorie == "Sort":
+		var def_classe := get_definition_classe()
+		# (1) CE QUI N'EST PAS UN SORT NE SE PROPOSE PAS COMME UN SORT (6 janv. 2027) : la SENTINELLE -1 de
+		# `niveau_slot` — le défaut du champ depuis ce jour-là — range là l'effet d'une potion, une fiole
+		# d'acide, la riposte d'une arme. Ils portent la catégorie « Sort » parce qu'ils se lancent comme
+		# des sorts, et ils étaient donc proposés à l'apprentissage d'un mage comme des sorts de niveau 1.
+		# ⚠️ La règle est sur la fiche (voir FicheCapacite.n_est_pas_un_sort), et la porte qui dit si elle
+		# parle est `_est_vraiment_un_sort` — elle seule sait que le d100 n'a pas d'emplacements.
+		if not _est_vraiment_un_sort(cap, def_classe):
+			return
+		# (2) L'ÉDITION DE LA CLASSE, ET RIEN D'AUTRE (6 janv. 2027) : un mage réglé en 3e ne se voit
+		# proposer que des sorts de 3e (voir _est_de_l_edition_de_la_classe, la règle et ses trois
+		# exceptions — dont le d100, qui garde tout son catalogue).
+		if not _est_de_l_edition_de_la_classe(cap, def_classe):
+			return
+		# (3) UN SORT QUI NE FAIT RIEN NE SE PROPOSE PAS (voir FicheCapacite.a_des_effets_reels) : les
+		# coquilles de l'import se gardent au catalogue pour le référencement, jamais dans un choix — un
+		# joueur qui dépense un choix sur un sort muet ne peut même pas le lancer.
+		if not cap.a_des_effets_reels():
+			return
+		# (4) LE MÊME FILTRE QUE LA LISTE DU CLERC (voir appliquer_sorts_de_liste) : un sort n'entre
+		# qu'avec les EMPLACEMENTS de son niveau. Sans lui, un mage de niveau 1 se voyait proposer les
+		# 183 sorts du catalogue, sorts de niveau 9 compris — `niveau_requis` ne dit rien d'un sort.
+		# ⚠️ La garde `a_des_emplacements` est essentielle : une classe qui n'a PAS d'emplacements (tout
+		# le d100, dont les sorts se paient en réserve magique) garde tout son catalogue, comme avant.
+		if (
+			def_classe != null
+			and def_classe.a_des_emplacements()
+			and cap.niveau_slot > 0
+			and get_slots_max(cap.niveau_slot) <= 0
+		):
+			return
 	liste.append(cap)
 
 

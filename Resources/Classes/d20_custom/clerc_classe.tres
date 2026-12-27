@@ -44,10 +44,6 @@ equipement_de_depart = Array[Dictionary]([{
 "quantite": 1
 }])
 pv_bonus_constitution = true
-choix_sorts = Dictionary[int, Variant]({
-1: 2,
-2: 1
-})
 croissance = SubResource("Resource_1qsot")
 caracteristique_incantation = 4
 scaling_dd = "2 + (niveau - 1) / 4"

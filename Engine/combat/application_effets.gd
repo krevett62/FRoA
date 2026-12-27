@@ -542,8 +542,12 @@ static func _appliquer_un_effet(
 	# l'emplacement qu'elle dépense — et non l'emplacement que le lanceur a payé (correction de l'auteur :
 	# « oui pour tous les sorts possédant un niveau… même si ce sort n'est pas lancé depuis un slot »).
 	# ⚠️ 0 = « ceci n'est pas un sort » : un piège, une dalle, un autel, une morsure n'en ont pas, et c'est la
-	# DONNÉE qui le dit (voir FicheCapacite.niveau_slot, dont le défaut est 1).
-	var niveau_du_sort := capacite.niveau_slot if capacite != null else 0
+	# DONNÉE qui le dit (voir FicheCapacite.niveau_slot, dont le défaut est -1 depuis le 6 janv. 2027).
+	# ⭐⭐ LE NOMBRE EST RAMENÉ À 0 : le -1 de la sentinelle « ce n'est pas un sort » et le 0 de la sentinelle
+	# « pas de niveau de sort » disent la MÊME chose, et c'est 0 que la règle de la levée connaît
+	# (voir FicheEntite._levee_par_l_emplacement, qui écarte tout ce qui est ≤ 0). Sans lui, un -1
+	# voyagerait dans les états sous un nom qui ne veut rien dire pour eux.
+	var niveau_du_sort := maxi(0, capacite.niveau_slot) if capacite != null else 0
 
 	# 1. LA SAUVEGARDE. Elle est jouée à la difficulté de la source, avec le type que l'effet déclare
 	#    — ou celui que la source lui impose. `si_reussite` dit ce qu'un succès change.

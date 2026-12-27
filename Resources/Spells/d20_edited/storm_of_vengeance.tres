@@ -1,22 +1,29 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bfu5cenfar17q"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_yeqi3"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_dv6wk"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_yeqi3"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_4b74x"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_dv6wk"]
 
 [sub_resource type="Resource" id="Resource_t5vkb"]
 script = ExtResource("1_yeqi3")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 27
 formule = "2d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
 [sub_resource type="Resource" id="Resource_8jc0d"]
 script = ExtResource("1_yeqi3")
 type_degats = 27
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -24,7 +31,10 @@ duree_tours = 10
 script = ExtResource("1_yeqi3")
 type_degats = 27
 formule = "10d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -48,5 +58,4 @@ Round 5-10: Gusts and freezing rain assail the area under the cloud. the area be
 niveau_slot = 9
 effets = Array[ExtResource("1_yeqi3")]([SubResource("Resource_t5vkb"), SubResource("Resource_8jc0d"), SubResource("Resource_vhdc8")])
 no_attack = true
-
 range_squares = 99

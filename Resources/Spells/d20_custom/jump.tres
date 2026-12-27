@@ -11,6 +11,7 @@ description = "École : Transmutation   —   Incantation : 1 action   —   Por
 
 You touch a creature. The creature's jump distance is tripled until the spell ends."
 unused_placeholder = true
+niveau_slot = 1
 
 portee = 1
 range_squares = 1

@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://br6fg04ct7bcl"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3kj5k"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_efa22"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_3kj5k"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_efa22"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_eyeyh"]
 
 [sub_resource type="Resource" id="Resource_ziva_degats"]
 script = ExtResource("1_3kj5k")
 type_degats = 4
 formule = "4d6"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 2
 si_reussite = 2
-
 
 [resource]
 script = ExtResource("2_efa22")
@@ -29,12 +33,9 @@ Until the spell ends, ice rimes your body, and you gain the following benefits.
 
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 6
-no_attack = true
-
 cible = 5
+portee = 1
+effets = Array[ExtResource("1_3kj5k")]([SubResource("Resource_ziva_degats")])
+no_attack = true
 forme_de_zone = 4
 taille_de_zone = 3
-no_attack = true
-effets = Array[ExtResource("1_3kj5k")]([SubResource("Resource_ziva_degats")])
-
-portee = 1

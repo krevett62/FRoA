@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bmx107dj4hgqy"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_0g6ha"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_1r85y"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_0g6ha"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_1r85y"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_wloc4"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_0g6ha")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("sealed")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 100
-
 
 [resource]
 script = ExtResource("2_1r85y")
@@ -20,10 +23,8 @@ description = "École : Illusion   —   Incantation : 1 action   —   Portée 
 
 For the duration, no sound can be created within or pass through a 20-foot-radius sphere centered on a point you choose within range. Any creature or object entirely inside the sphere is immune to thunder damage, and creatures are deafened while entirely inside it. Casting a spell that includes a verbal component is impossible there."
 niveau_slot = 2
-
 cible = 5
+effets = Array[ExtResource("1_0g6ha")]([SubResource("Resource_ziva_etat")])
+range_squares = 12
 forme_de_zone = 5
 taille_de_zone = 4
-effets = Array[ExtResource("1_0g6ha")]([SubResource("Resource_ziva_etat")])
-
-range_squares = 12

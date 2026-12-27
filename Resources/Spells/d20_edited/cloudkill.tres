@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dv6rm7ogexi5m"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_1shxi"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_hh2ru"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_1shxi"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_hh2ru"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_tb7vq"]
 
 [sub_resource type="Resource" id="Resource_hvjla"]
 script = ExtResource("1_1shxi")
-sauvegarde = 1
-si_reussite = 2
 type_degats = 12
 formule = "5d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = PackedStringArray()
+sauvegarde = 1
+si_reussite = 2
 duree_type = 1
 duree_tours = 100
 
@@ -28,10 +32,9 @@ When a creature enters the spell's area for the first time on a turn or starts i
 The fog moves 10 feet away from you at the start of each of your turns, rolling along the surface of the ground. The vapors, being heavier than air, sink to the lowest level of the land, even pouring down openings. At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th.
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 5th."
-forme_de_zone = 5
-taille_de_zone = 4
 niveau_slot = 5
 effets = Array[ExtResource("1_1shxi")]([SubResource("Resource_hvjla")])
 no_attack = true
-
 range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 4

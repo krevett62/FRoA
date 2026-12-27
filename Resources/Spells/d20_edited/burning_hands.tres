@@ -1,16 +1,20 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://6ntg6y2mks2o"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xya3i"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_6xh3n"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_gdrm6"]
 
 [sub_resource type="Resource" id="Resource_ns1g0"]
 script = ExtResource("1_xya3i")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 3
 formule = "3d6"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
-categories_dispel = null
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 
 [resource]
 script = ExtResource("2_gdrm6")
@@ -23,9 +27,9 @@ As you hold your hands with thumbs touching and fingers spread, a thin sheet of 
 The fire ignites any flammable objects in the area that aren't being worn or carried.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
-forme_de_zone = 4
-taille_de_zone = 3
+niveau_slot = 1
+portee = 1
 effets = Array[ExtResource("1_xya3i")]([SubResource("Resource_ns1g0")])
 no_attack = true
-
-portee = 1
+forme_de_zone = 4
+taille_de_zone = 3

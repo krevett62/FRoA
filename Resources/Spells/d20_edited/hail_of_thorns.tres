@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://grxtd0steogb"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_sq04h"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_jitjl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_sq04h"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_42t3w"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_jitjl"]
 
 [sub_resource type="Resource" id="Resource_pgddn"]
 script = ExtResource("1_sq04h")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 1
 formule = "1d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d10"
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 10
 
@@ -24,7 +28,7 @@ description = "École : Conjuration   —   Incantation : 1 bonus action   —  
 The next time you hit a creature with a ranged weapon attack before the spell ends, this spell creates a rain of thorns that sprouts from your ranged weapon or ammunition. In addition to the normal effect of the attack, the target of the attack and each creature within 5 feet of it must make a Dexterity saving throw. A creature takes 1d10 piercing damage on a failed save, or half as much damage on a successful one.
 
 At Higher Levels: If you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st (to a maximum of 6d10)."
+niveau_slot = 1
+portee = 1
 effets = Array[ExtResource("1_sq04h")]([SubResource("Resource_pgddn")])
 no_attack = true
-
-portee = 1

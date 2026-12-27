@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://c2twy7lgh1rae"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_kh263"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_h3dvk"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_kh263"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_aqjiq"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_h3dvk"]
 
 [sub_resource type="Resource" id="Resource_cytvm"]
 script = ExtResource("1_kh263")
-sauvegarde = 3
-si_reussite = 2
 type_degats = 20
 formule = "3d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
+sauvegarde = 3
+si_reussite = 2
 
 [resource]
 script = ExtResource("2_h3dvk")
@@ -21,7 +25,7 @@ description = "École : Enchantment   —   Incantation : 1 action   —   Port�
 You whisper a discordant melody that only one creature of your choice within range can hear, wracking it with terrible pain. The target must make a Wisdom saving throw. On a failed save, it takes 3d6 psychic damage and must immediately use its reaction, if available, to move as far as its speed allows away from you. The creature doesn't move into obviously dangerous ground, such as a fire or a pit. On a successful save, the target takes half as much damage and doesn't have to move away. A deafened creature automatically succeeds on the save.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+niveau_slot = 1
 effets = Array[ExtResource("1_kh263")]([SubResource("Resource_cytvm")])
 no_attack = true
-
 range_squares = 6

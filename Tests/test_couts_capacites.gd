@@ -204,6 +204,11 @@ func test_memorisation() -> void:
 
 	var projectile := _creer_cap("Projectile magique", GameConstants.AbilityCost.SLOT)
 	var bouclier := _creer_cap("Bouclier", GameConstants.AbilityCost.SLOT)
+	# ⚠️ LE NIVEAU D'EMPLACEMENT S'ÉCRIT (6 janv. 2027) : le défaut est -1, « ceci n'est pas un sort » (voir
+	# FicheCapacite.niveau_slot). Sans lui, ces deux sorts ne coûteraient RIEN et seraient lançables sans
+	# préparation — l'essai ne mesurerait plus la mémorisation.
+	projectile.niveau_slot = 1
+	bouclier.niveau_slot = 1
 	var grimoire: Array[FicheCapacite] = [projectile, bouclier]
 	magicien.grimoire_sorts = grimoire
 
@@ -386,6 +391,10 @@ func test_listes_de_capacites() -> void:
 	var sort := _creer_cap("Boule de feu", GameConstants.AbilityCost.MP)
 	sort.cout_mana = 4
 	var sort_slot := _creer_cap("Soins légers", GameConstants.AbilityCost.SLOT)
+	# ⚠️ UN SORT DIT SON NIVEAU D'EMPLACEMENT (6 janv. 2027) : le défaut du champ est -1, qui veut dire « ceci
+	# n'est pas un sort » (voir FicheCapacite.niveau_slot) — une capacité fabriquée par un essai qui prétend
+	# coûter un emplacement doit donc l'écrire, sinon elle est GRATUITE et l'essai ne mesure plus rien.
+	sort_slot.niveau_slot = 1
 	var talent := _creer_cap("Charge", GameConstants.AbilityCost.SP)
 	talent.cout_stamina = 3
 

@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://mo404m61gomv"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_qb8g6"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_4g3ti"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_qb8g6"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_1ux15"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_4g3ti"]
 
 [sub_resource type="Resource" id="Resource_tlfac"]
 script = ExtResource("1_qb8g6")
-sauvegarde = 2
-si_reussite = 1
 type_degats = 2
 formule = "3d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 1
 
 [resource]
 script = ExtResource("2_4g3ti")
@@ -22,7 +26,7 @@ Choose one object weighing 1 to 5 pounds within range that isn't being worn or c
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the maximum weight of objects that you can target with this spell increases by 5 pounds, and the damage
 
 This spell can be found in the Elemental Evil Player's Companion"
+niveau_slot = 1
 effets = Array[ExtResource("1_qb8g6")]([SubResource("Resource_tlfac")])
 no_attack = true
-
 range_squares = 15

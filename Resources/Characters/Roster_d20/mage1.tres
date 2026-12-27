@@ -34,7 +34,7 @@ spell_slots_actuels = Array[int]([2, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 grimoire_sorts = Array[ExtResource("1_s2r5v")]([ExtResource("3_wr52r"), ExtResource("4_74txx"), ExtResource("5_4tkyy")])
 memorisation_requise = true
 slot_main_d = ExtResource("2_pc3fl")
-equipement = {
+equipement = Dictionary[int, ExtResource("3_oybgp")]({
 1: ExtResource("2_pc3fl"),
 2: null,
 4: null,
@@ -48,5 +48,5 @@ equipement = {
 12: null,
 13: null,
 14: null
-}
+})
 metadata/_custom_type_script = "uid://bxgmbrtlw7aol"

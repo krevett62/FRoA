@@ -22,6 +22,7 @@ nom = "Shield"
 description = "École : Abjuration   —   Incantation : 1 reaction   —   Portée : Self   —   Durée : 1 round   —   Composantes : V, S
 
 An invisible barrier of magical force appears and protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from magic missile."
+niveau_slot = 1
 cible = 6
 portee = 1
 effets = Array[ExtResource("1_ww27y")]([SubResource("Resource_ziva_etat")])

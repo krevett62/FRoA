@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dski1cfhlnnqd"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_geun2"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_qacv5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_geun2"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_qacv5"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_sx7mj"]
 
 [sub_resource type="Resource" id="Resource_av4de"]
 script = ExtResource("1_geun2")
 type_degats = 10
 formule = "3d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -21,8 +25,7 @@ description = "École : Necromancy   —   Incantation : 1 action   —   Porté
 The touch of your shadow-wreathed hand can siphon force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
-is_spell_attack = true
 niveau_slot = 3
-effets = Array[ExtResource("1_geun2")]([SubResource("Resource_av4de")])
-
 portee = 1
+effets = Array[ExtResource("1_geun2")]([SubResource("Resource_av4de")])
+is_spell_attack = true

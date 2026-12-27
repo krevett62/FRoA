@@ -515,10 +515,12 @@ const NIVEAUX_SORTS: int = 9
 ##      get_nb_choix_dons : `{ "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }`).
 ##    • VALEUR — combien de dons le joueur y choisit : un int, ou une FORMULE citant `niveau`.
 ##    • Exemple : `{ 4: 1, 8: 1, 12: 1 }`
-## ⭐⭐⭐⭐⭐ CLÉS TYPÉES (25 déc. 2026) : les clés sont des NIVEAUX (des entiers), les valeurs — un nombre de dons à choisir,
-## ou une formule — restent libres. ⚠️ Un don ÉCRIT EN CHAIR (une sous-ressource) se pose sur le DON lui-même, pas ici : ce
-## champ dit seulement COMBIEN la classe en laisse choisir, et à quel niveau.
-@export var choix_dons: Dictionary[int, Variant] = {}
+## ⭐⭐⭐⭐⭐ CLÉS LIBRES, ET C'EST OBLIGATOIRE (correctif du 5 janv. 2027) : la clé peut être un NIVEAU (un
+## entier) **ou** le mot « tous_les » — un dictionnaire typé `Dictionary[int, Variant]` REFUSE ce mot, et
+## pire, l'assignation est alors ignorée EN SILENCE (aucune erreur, la valeur reste celle d'avant). Un rythme
+## écrit là ne serait donc jamais lu. ⚠️ Le prix, assumé : l'éditeur de données ne sait pas éditer un
+## dictionnaire libre — il le DIT au lieu d'écraser ses valeurs.
+@export var choix_dons: Dictionary = {}
 ## Combien de SORTS le joueur APPREND à ce niveau : { 1: 2, 3: 2, ... }. C'est le pendant de
 ## `choix_dons` pour un lanceur qui puise dans son grimoire, et le complément de `capacites` (les
 ## sorts que la classe donne sans rien demander).
@@ -528,8 +530,11 @@ const NIVEAUX_SORTS: int = 9
 ##      `choix_dons`, et dans le même vocabulaire que le motif `{debut, depart, tous_les, max}`).
 ##    • VALEUR — combien de sorts le joueur y APPREND : un int, ou une FORMULE citant `niveau`.
 ##    • Exemple : `{ 1: 2, 3: 2, 5: 1 }`
-## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, POUR LA MÊME RAISON QUE `choix_dons` (25 déc. 2026) : des niveaux, puis un nombre ou une formule.
-@export var choix_sorts: Dictionary[int, Variant] = {}
+## ⭐⭐⭐⭐⭐ CLÉS LIBRES, POUR LA MÊME RAISON QUE `choix_dons` (5 janv. 2027) : un palier est un niveau, mais
+## « tous_les » est un RYTHME, et le type entier interdisait ce mot. Sa table de sorts est la règle et rien
+## d'autre : `{ "tous_les": "4+2*niveau" }` ouvre des sorts À CHAQUE niveau, `{ 1: 2, 3: 2, 5: 1 }` seulement
+## aux paliers écrits.
+@export var choix_sorts: Dictionary = {}
 ## Les dons que cette classe propose (identifiants du catalogue). Vide = tout le catalogue des
 ## dons du système.
 @export var dons_disponibles: Array[String] = []

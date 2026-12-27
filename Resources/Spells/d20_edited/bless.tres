@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_xxu25"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_nf6jd"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_xsukt"]
 
 [sub_resource type="Resource" id="Resource_uvp3a"]
 script = ExtResource("1_xxu25")
@@ -9,7 +10,9 @@ type = 2
 cible_stat = 25
 formule = "0"
 statuts_infliges = PackedStringArray("blessing")
-categories_dispel = null
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1
 temporaire = true
@@ -24,9 +27,9 @@ description = "École : Enchantment   —   Incantation : 1 action   —   Port�
 You bless up to three creatures of your choice within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target can roll a d4 and add the number rolled to the attack roll or saving throw.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
+niveau_slot = 1
 cible = 4
 effets = Array[ExtResource("1_xxu25")]([SubResource("Resource_uvp3a")])
 no_attack = true
-
 range_squares = 3
 cible_plateau = 4

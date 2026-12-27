@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cxk4gi8o48ti"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_q8dhg"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_0ornx"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_q8dhg"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_0ornx"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_7vx68"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_q8dhg")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("fear")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_0ornx")
@@ -25,12 +27,9 @@ You project a phantasmal image of a creature's worst fears. Each creature in a 3
 
 While frightened by this spell, a creature must take the Dash action and move away from you by the safest available route on each of its turns, unless there is nowhere to move. If the creature ends its turn in a location where it doesn't have line of sight to you, the creature can make a Wisdom saving throw. On a successful save, the spell ends for that creature."
 niveau_slot = 3
-no_attack = true
-
 cible = 5
+portee = 1
+effets = Array[ExtResource("1_q8dhg")]([SubResource("Resource_ziva_etat")])
+no_attack = true
 forme_de_zone = 4
 taille_de_zone = 6
-no_attack = true
-effets = Array[ExtResource("1_q8dhg")]([SubResource("Resource_ziva_etat")])
-
-portee = 1

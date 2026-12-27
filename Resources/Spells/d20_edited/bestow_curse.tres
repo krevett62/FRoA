@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://4pfv3awa6vhg"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_qwpy8"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_axi5h"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_qwpy8"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_56fi6"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_axi5h"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_qwpy8")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("curse")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_axi5h")
@@ -35,11 +37,8 @@ A remove curse spell ends this effect. At the DM's option, you may choose an alt
 
 At Higher Levels: If you cast this spell using a spell slot of 4th level or higher, the duration is concentration, up to 10 minutes. If you use a spell slot of 5th level or higher, the duration is 8 hours. If you use a spell slot of 7th level or higher, the duration is 24 hours. If you use a 9th level spell slot, the spell lasts until it is dispelled. Using a spell slot of 5th level or higher grants a duration that doesn't require concentration."
 niveau_slot = 3
-no_attack = true
-
 cible = 2
-no_attack = true
-effets = Array[ExtResource("1_qwpy8")]([SubResource("Resource_ziva_etat")])
-
 portee = 1
+effets = Array[ExtResource("1_qwpy8")]([SubResource("Resource_ziva_etat")])
+no_attack = true
 range_squares = 1

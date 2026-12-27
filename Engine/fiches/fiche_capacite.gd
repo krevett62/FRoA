@@ -104,6 +104,26 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## c'est ce champ qui les distingue. En d100, les paramètres du groupe « Second système »
 ## ci-dessous sont lus par le moteur ; en d20, ils sont ignorés.
 @export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
+## ⭐⭐⭐⭐⭐ L'ÉDITION DU d20 À LAQUELLE CE POUVOIR APPARTIENT (demande de l'auteur, 6 janv. 2027 : « ajouter edition
+## (sous systeme) pour les capacités également, afin de proposer uniquement les sorts de la même édition que la
+## classe (3ème/4ème/5ème) -> défaut sur 5e comme pour le reste »).
+##
+## C'est le PENDANT EXACT de `DefinitionClasse.edition`, et son défaut est le MÊME — la 5e : un pouvoir qui ne dit
+## rien se joue en 5e, exactement comme une classe qui ne dit rien (voir GameConstants.EditionD20).
+##
+## ⭐⭐⭐⭐⭐ CE QU'ELLE DÉCIDE : une classe ne propose et ne reçoit que les SORTS de SON édition (voir
+## FicheEntite._est_de_l_edition_de_la_classe). Un mage réglé en 3e puise donc dans les sorts de 3e, et un sort
+## écrit pour la 5e ne vient pas s'y mêler — c'est tout l'objet de ce champ, les trois éditions ayant chacune sa
+## liste de sorts.
+##
+## ⚠️ ELLE NE PARLE QUE DU d20 : l'édition est une notion de ses trois variantes, et le d100 comme le jeu
+## stratégique l'IGNORENT (voir `systeme`, juste au-dessus, qui dit à quel jeu le pouvoir appartient). Le
+## catalogue du classeur la garde donc à sa valeur par défaut, et rien ne s'en sert pour lui.
+##
+## ⚠️ LE FILTRE NE VAUT QUE POUR UN SORT (`categorie == "Sort"`) : un don, une aptitude, une compétence ou un
+## pouvoir d'objet se proposent comme avant, sans que l'édition soit regardée — ils ne puisent pas dans les
+## listes de sorts, et les filtrer reviendrait à retirer des choix qui n'ont rien à voir avec une édition.
+@export var edition: GameConstants.EditionD20 = GameConstants.EditionD20.EDITION_5
 ## ⭐ CAPACITÉ HORS RÈGLES (le « placeholder ») : elle est GARDÉE POUR MÉMOIRE, et le moteur ne la
 ## touche jamais.
 ##
@@ -117,11 +137,56 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## capacités utilisables, le menu de magie, les attaques de base et le repli de l'IA. Il n'y a donc
 ## AUCUN test à ajouter ailleurs pour qu'une capacité hors règles se tienne tranquille — et le jour
 ## où le moteur saura la jouer, il suffira d'effacer ce drapeau.
+## ⚠️⚠️ DEUX EXCEPTIONS, TROUVÉES LE 5 JANV. 2027 : ce verrou ne dit rien de l'APPRENTISSAGE. Une coquille
+## ne se lance pas, mais elle pouvait encore être PROPOSÉE au choix d'une montée de niveau — un mage
+## apprenait un sort sans effet, puis s'apercevait qu'il ne se lance pas. C'est `a_des_effets_reels()`
+## ci-dessous que la liste des candidats interroge (voir FicheEntite._ajouter_candidat).
 @export var unused_placeholder: bool = false
+
+
+## ⭐⭐⭐⭐⭐ CE SORT PORTE-T-IL QUELQUE CHOSE ? (5 janv. 2027)
+##
+## Un sort importé du compendium arrive presque toujours en COQUILLE — `unused_placeholder`, et ZÉRO effet
+## — en attendant que ses effets soient traduits (mesuré ce jour-là : 224 des 225 fiches de
+## `Resources/Spells/d20_custom`). Ces coquilles SERVENT : un monstre les référence, une fiche les montre.
+## Mais elles ne s'apprennent pas : proposer « un sort qui ne fait rien » à un joueur qui dépense un choix
+## est un piège, et c'est la même règle que l'import du wizardry (« les placeholders du catalogue ne
+## servent rien » — voir Outils/wizardry_vers_tres.gd, qui pioche ses sorts ainsi).
+##
+## ⚠️ ELLE EST ICI, ET UNE SEULE FOIS : le catalogue les garde (pour le référencement), le lancement les
+## refuse (`FicheEntite.peut_lancer`, le verrou historique), et l'apprentissage s'en écarte par celle-ci.
+func a_des_effets_reels() -> bool:
+	return not unused_placeholder and not effets.is_empty()
+
+
+## ⭐⭐⭐⭐⭐ CE « SORT » DU CATALOGUE EN EST-IL VRAIMENT UN ? (6 janv. 2027)
+##
+## LA QUESTION SE POSE POUR TOUT CE QUI PORTE LA CATÉGORIE « Sort » SANS EN ÊTRE : l'effet d'une potion, une
+## fiole d'acide, la riposte d'une arme — des capacités qu'un OBJET porte, rangées au catalogue avec les sorts
+## parce qu'elles se lancent comme eux. Elles étaient jusqu'ici indiscernables d'un sort de niveau 1 (le champ
+## `niveau_slot` valait 1 partout, faute d'être écrit), donc proposées à l'apprentissage d'un mage.
+##
+## ⭐⭐⭐ C'EST `niveau_slot` QUI RÉPOND, ET LUI SEUL : sa SENTINELLE -1 (le défaut du champ) veut dire « ce
+## n'est pas un sort », 0 est un tour de magie, et 1 à 9 sont de vrais sorts. ⚠️ La règle vit ici, une fois, et
+## ses appelants la demandent au lieu de comparer le champ eux-mêmes (voir FicheEntite._ajouter_candidat).
+##
+## ⚠️ ELLE NE DIT RIEN DE LA CATÉGORIE : un don, une aptitude ou une compétence a la même sentinelle et rend
+## donc vrai — c'est exact, ce n'est pas un sort non plus. C'est à l'APPELANT de ne la poser que sur ce qui
+## prétend être un sort, sans quoi il refuserait les dons.
+func n_est_pas_un_sort() -> bool:
+	return niveau_slot < 0
 
 @export_group("Coût & Ciblage")
 ## Le mana dépensé au lancement, quand le coût de la capacité est MP (voir `cost`).
-@export var cout_mana: int = 5
+##
+## ⭐⭐⭐⭐⭐ LE DÉFAUT EST 0, ET C'EST UNE DÉCISION DE L'AUTEUR (6 janv. 2027 : « coût mana a pour défaut 5, le
+## défaut devrait être à 0 »). Un pouvoir qui ne dit rien est donc GRATUIT : le prix ne s'invente pas, c'est la
+## DONNÉE qui le chiffre.
+##
+## ⚠️⚠️ LA CONSÉQUENCE EST À CONNAÎTRE, et elle est chiffrée : un `.tres` qui n'écrivait pas `cout_mana` valait
+## 5 par héritage du défaut, et vaut désormais 0. Mesuré le 6 janv. 2027 sur les 628 fiches du catalogue : QUATRE pouvoirs sont dans ce cas — les sorts d100 `arows`, `deban`, `gelun` et `rimpa` —, et ce
+## sont eux qu'il faut éditer pour leur rendre leur prix (tous les autres l'écrivent noir sur blanc).
+@export var cout_mana: int = 0
 ## L'endurance dépensée au lancement, quand le coût de la capacité est SP (voir `cost`).
 @export var cout_stamina: int = 0
 ## ⭐⭐⭐ COMPOSANTES DE SORT consommées au lancement (demande de l'auteur, 6 déc. 2026) : « pour lancer un
@@ -130,8 +195,27 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## ⚠️ 0 = ce sort n'en veut pas, et c'est le cas de TOUS les pouvoirs du catalogue : le verrou ne sert
 ## qu'aux sorts qu'on décide de limiter (voir GameState.get_cout_en_composantes).
 @export var cout_composantes: int = 0
-## Niveau de l'emplacement de sort dépensé (cost = SLOT)
-@export var niveau_slot: int = 1
+## Niveau de l'emplacement de sort dépensé (cost = SLOT).
+##
+## ⭐⭐⭐⭐⭐ TROIS VALEURS, TROIS SENS — ET LE DÉFAUT EST -1 (décision de l'auteur, 6 janv. 2027 : « niveau slot a
+## pour défaut 1 ce qui ne va pas [pour] les sorts qui n'en sont pas vraiment (effets de potion, etc... sont
+## également proposés), on devrait avoir un défaut sur -1 ») :
+##   • -1 (LE DÉFAUT) — « CE N'EST PAS UN SORT » : un effet de potion, un trait de monstre, une aptitude, une
+##     arme. Rien ne le propose comme un sort à apprendre, et il ne se prépare pas (voir `n_est_pas_un_sort`,
+##     qui est la seule porte de cette question) ;
+##   • 0 — un TOUR DE MAGIE : gratuit, il ne dépense aucun emplacement (voir FicheEntite._ne_coute_rien) ;
+##   • 1 à 9 — le NIVEAU du sort, c'est-à-dire l'emplacement qu'il demande pour partir.
+##
+## ⚠️⚠️ LA CONSÉQUENCE EST À CONNAÎTRE, ET ELLE EST ASSUMÉE : un `.tres` qui n'écrit PAS `niveau_slot` valait 1
+## par héritage du défaut, et vaut -1 désormais. Un VRAI sort de niveau 1 doit donc l'écrire — sans quoi il passe
+## pour un sort mineur gratuit et disparaît de la préparation. L'auteur l'a demandé ainsi (« et du coup tous les
+## sorts réels de niveau 1 à éditer ») : mesuré le 6 janv. 2027, 33 sorts de `Resources/Spells/d20_edited` sont
+## dans ce cas (plus 34 coquilles de niveau 1 de `Spells/d20_custom`, qui ne se proposent de toute façon jamais,
+## voir `a_des_effets_reels`).
+##
+## ⚠️ LA SENTINELLE NE SE CONFOND PAS AVEC CELLE D'UN ÉTAT : sur une entrée d'état, c'est 0 qui veut dire « ceci
+## n'est pas un sort » (voir FicheEntite._levee_par_l_emplacement, qui lit un `niveau_sort` déjà ramené à 0).
+@export var niveau_slot: int = -1
 ## Nombre d'usages autorisés par rencontre ou par jour (cost = ENCOUNTER / DAILY).
 ## ⚠️ Lu aussi par RECHARGE : c'est le nombre d'usages avant de devoir regagner la capacité.
 @export var usages_max: int = 1

@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dql1j5etjgb4j"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hknln"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x0t1r"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_hknln"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_51thc"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_x0t1r"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_hknln")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("haste")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
-
 
 [resource]
 script = ExtResource("2_x0t1r")
@@ -22,10 +25,8 @@ Choose a willing creature that you can see within range. Until the spell ends, t
 
 When the spell ends, the target can't move or take actions until after its next turn, as a wave of lethargy sweeps over it."
 niveau_slot = 3
-no_attack = true
-
 cible = 1
 effets = Array[ExtResource("1_hknln")]([SubResource("Resource_ziva_etat")])
-
+no_attack = true
 range_squares = 3
 cible_plateau = 1

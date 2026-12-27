@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://drmk0cvvq7bf2"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_st3mn"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_q6whc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_st3mn"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_1wc0y"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_q6whc"]
 
 [sub_resource type="Resource" id="Resource_wvu62"]
 script = ExtResource("1_st3mn")
 type = 1
 formule = "6d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 1
 
@@ -22,11 +26,11 @@ A dazzling array of flashing, colored light springs from your hand. Roll 6d10, t
 Starting with the creature that has the lowest current hit points, each creature affected by this spell is blinded until the spell ends. Subtract each creature's hit points from the total before moving on to the creature with the next lowest hit points. A creature's hit points must be equal to or less than the remaining total for the creature to be affected.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, roll an additional 2d10 for each slot level above 1st."
-forme_de_zone = 4
-taille_de_zone = 3
+niveau_slot = 1
 cible = 1
+portee = 1
 effets = Array[ExtResource("1_st3mn")]([SubResource("Resource_wvu62")])
 sort_de_camp = true
-
-portee = 1
+forme_de_zone = 4
+taille_de_zone = 3
 cible_plateau = 1

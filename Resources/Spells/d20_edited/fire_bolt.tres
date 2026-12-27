@@ -2,15 +2,19 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_vllo4"]
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_k4oyr"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_uspvs"]
 
 [sub_resource type="Resource" id="Resource_cf43m"]
 script = ExtResource("1_vllo4")
 type_degats = 3
 formule = "1d10"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 level_scaling = 6
 scaling_strength = "1d10"
 level_scaling_offset = 5
-categories_dispel = null
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_k4oyr")

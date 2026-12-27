@@ -16,7 +16,22 @@ extends RefCounted
 ## Les fonctions sont STATIQUES et l'index est gardé en mémoire (static var) : le catalogue est
 ## partagé par tout le jeu, comme DefinitionClasse l'est par DefinitionsPersonnage.
 
-const DOSSIER_RACINE: String = "res://Resources/Powers"
+## ⭐⭐⭐⭐⭐ LES RACINES DU CATALOGUE : l'auteur range ses pouvoirs ET ses sorts par système, dans deux
+## arbres — `Resources/Powers` (le catalogue du classeur) et `Resources/Spells` (les sorts du d20, dont
+## les 183 de `Spells/d20_edited`). ⚠️⚠️ NE FOUILLER QUE LE PREMIER ÉTAIT UN DÉFAUT DE FOND (corrigé le
+## 5 janv. 2027) : les sorts rangés dans `Spells` n'existaient POUR PERSONNE — un mage ne pouvait rien
+## apprendre, ni à la création ni en montant, et l'écran de choix n'avait rien à proposer. L'auteur l'a
+## vu le premier : « le dossier spells pour le d20 contient beaucoup plus que 26 sorts ».
+##
+## ⚠️ QUAND DEUX FICHIERS SE DISPUTENT UN IDENTIFIANT (les noms de fichiers sont uniques, pas les arbres),
+## le DERNIER chemin alphabétique l'emporte — la convention du catalogue des objets, et c'est ce qui fait
+## SURVIVRE à un ré-import ce qui a été retouché à la main : `Spells/d20_edited` bat `Spells/d20_custom`,
+## qui bat `Powers/…`. La liste est donc TRIÉE avant d'être indexée, et l'écrasement est SIGNALÉ (un
+## silence ferait chercher longtemps un pouvoir qui n'agit plus).
+const DOSSIERS_RACINES: PackedStringArray = [
+	"res://Resources/Powers",
+	"res://Resources/Spells",
+]
 
 ## identifiant (nom de fichier sans extension) → chemin
 static var _chemins: Dictionary = {}
@@ -105,11 +120,27 @@ static func vider_cache() -> void:
 static func _resoudre() -> void:
 	if not _chemins.is_empty():
 		return
-	_fouiller(DOSSIER_RACINE)
+	var trouves: Array[String] = []
+	for racine in DOSSIERS_RACINES:
+		_lister(racine, trouves)
+	# ⭐⭐⭐ ON TRIE TOUT AVANT D'INDEXER (la convention du catalogue des objets) : l'ordre du disque n'est
+	# pas déterministe d'une machine à l'autre, et c'est lui qui déciderait quel fichier gagne quand deux
+	# arbres portent le même identifiant. Triés, c'est le DERNIER chemin alphabétique qui gagne, partout.
+	trouves.sort()
+	for chemin in trouves:
+		var id := chemin.get_file().get_basename()
+		if _chemins.has(id) and str(_chemins[id]) != chemin:
+			push_warning(
+				"CatalogueCapacites : « %s » existe en deux endroits — %s remplace %s." % [
+					id, chemin, str(_chemins[id])
+				]
+			)
+		_chemins[id] = chemin
 
 
-## Fouille RÉCURSIVE : le catalogue est rangé en sous-dossiers par système, et il peut changer.
-static func _fouiller(dossier: String) -> void:
+## Fouille RÉCURSIVE d'une racine : le catalogue est rangé en sous-dossiers par système, et il peut
+## changer. On ne charge RIEN ici — on ne retient que les chemins (voir l'en-tête du fichier).
+static func _lister(dossier: String, trouves: Array[String]) -> void:
 	var dir := DirAccess.open(dossier)
 	if dir == null:
 		# Un dossier absent n'est pas une erreur : le catalogue peut être vide au début d'un
@@ -123,13 +154,13 @@ static func _fouiller(dossier: String) -> void:
 		var chemin := dossier.path_join(entree)
 		if dir.current_is_dir():
 			if not entree.begins_with("."):
-				_fouiller(chemin)
+				_lister(chemin, trouves)
 		else:
 			# À l'export, Godot renomme les ressources en « .tres.remap » : on nettoie le suffixe
 			# pour que load() marche aussi bien dans l'éditeur que dans un jeu exporté.
 			var propre := entree.trim_suffix(".remap").trim_suffix(".import")
 			if propre.get_extension().to_lower() == "tres":
-				_chemins[propre.get_basename()] = chemin.trim_suffix(".remap").trim_suffix(".import")
+				trouves.append(chemin.trim_suffix(".remap").trim_suffix(".import"))
 		entree = dir.get_next()
 	dir.list_dir_end()
 

@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b3ecojycfw1cd"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_hyybf"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_o8b44"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_hyybf"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_o8b44"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_xjirr"]
 
 [sub_resource type="Resource" id="Resource_wdy21"]
 script = ExtResource("1_hyybf")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 3
 formule = "4d6+4d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 
 [resource]
 script = ExtResource("2_o8b44")
@@ -21,10 +25,9 @@ description = "École : Evocation   —   Incantation : 1 action   —   Portée
 A vertical column of divine fire roars down from the heavens in a location you specify. Each creature in a 10-foot radius, 40-foot-high cylinder centered on a point within range must make a Dexterity saving throw. A creature takes 4d6 fire damage and 4d6 radiant damage on a failed save, or half as much damage on a successful one.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the fire damage or the radiant damage (your choice) increases by 1d6 for each slot level above 5th."
-forme_de_zone = 5
-taille_de_zone = 2
 niveau_slot = 5
 effets = Array[ExtResource("1_hyybf")]([SubResource("Resource_wdy21")])
 no_attack = true
-
 range_squares = 6
+forme_de_zone = 5
+taille_de_zone = 2

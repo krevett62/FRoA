@@ -32,6 +32,7 @@ nom = "Deban"
 description = "Boost def"
 cost = 1
 systeme = 1
+cout_mana = 5
 cible = 4
 poids_ia = 3
 parametres_d100 = SubResource("Resource_54xxb")

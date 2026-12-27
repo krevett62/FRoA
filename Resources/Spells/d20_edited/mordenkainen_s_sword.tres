@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://boukg6d3e1x8i"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_dd0yg"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_x67it"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_dd0yg"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_td8vn"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_x67it"]
 
 [sub_resource type="Resource" id="Resource_3kvfv"]
 script = ExtResource("1_dd0yg")
 type_degats = 7
 formule = "3d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
 
@@ -20,8 +24,7 @@ description = "École : Evocation   —   Incantation : 1 action   —   Portée
 You create a sword-shaped plane of force that hovers within range. It lasts for the duration.
 
 When the sword appears, you make a melee spell attack against a target of your choice within 5 feet of the sword. On a hit. the target takes 3d10 force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 20 feet to a spot you can see and repeat this attack against the same target or a different one."
-is_spell_attack = true
 niveau_slot = 7
 effets = Array[ExtResource("1_dd0yg")]([SubResource("Resource_3kvfv")])
-
+is_spell_attack = true
 range_squares = 6

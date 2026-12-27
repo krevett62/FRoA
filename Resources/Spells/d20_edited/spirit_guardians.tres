@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://3qupnuh4uw2x"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_184gu"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c2kvs"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_184gu"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_66v8k"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_c2kvs"]
 
 [sub_resource type="Resource" id="Resource_rphpl"]
 script = ExtResource("1_184gu")
-sauvegarde = 3
-si_reussite = 2
 type_degats = 9
 formule = "3d8"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
+categories_dispel = PackedStringArray()
+sauvegarde = 3
+si_reussite = 2
 duree_type = 1
 duree_tours = 100
 
@@ -27,7 +31,6 @@ When you cast this spell, you can designate any number of creatures you can see 
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d8 for each slot level above 3rd."
 niveau_slot = 3
+portee = 1
 effets = Array[ExtResource("1_184gu")]([SubResource("Resource_rphpl")])
 no_attack = true
-
-portee = 1

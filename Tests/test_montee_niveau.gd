@@ -84,6 +84,7 @@ func _emprunter(id_classe: GameConstants.Classes = GameConstants.Classes.GUERRIE
 		"choix_sorts": def_classe.choix_sorts.duplicate(true),
 		"dons_disponibles": def_classe.dons_disponibles.duplicate(),
 		"sorts_disponibles": def_classe.sorts_disponibles.duplicate(),
+		"connait_toute_sa_liste": def_classe.connait_toute_sa_liste,
 		"niveau_max": def_classe.niveau_max,
 	}
 	# Le système du test est DIT, jamais supposé : une classe empruntée se comporte comme on
@@ -112,6 +113,7 @@ func _rendre() -> void:
 	_classe.choix_sorts = _sauvegarde["choix_sorts"]
 	_classe.dons_disponibles = _sauvegarde["dons_disponibles"]
 	_classe.sorts_disponibles = _sauvegarde["sorts_disponibles"]
+	_classe.connait_toute_sa_liste = _sauvegarde["connait_toute_sa_liste"]
 	_classe.niveau_max = _sauvegarde["niveau_max"]
 	_classe = null
 
@@ -495,6 +497,98 @@ func test_les_choix_en_attente() -> void:
 	_egal(perso.a_des_choix_en_attente(), false, "Le choix se referme quand son compte tombe à zéro")
 
 	_fin("Un niveau ouvre un choix, la fiche le filtre et le tranche")
+
+
+## ⭐⭐⭐⭐⭐ LA NAISSANCE OUVRE LES CHOIX DU NIVEAU 1 (5 janv. 2027, défaut joué par l'auteur : « un
+## personnage créé n'apprend jamais de sorts, même à la création il commence avec rien »).
+##
+## Une classe qui apprend PAR CHOIX (`choix_sorts`) promettait des sorts au niveau 1 sans que la création
+## les ouvre : le personnage recevait les capacités de sa LISTE (`get_ids_capacites(1)`), jamais la demande
+## de choisir. Le niveau 1 est un palier comme les autres — et `augmenter_niveau` ouvrait déjà les siens.
+##
+## ⚠️ L'essai FABRIQUE son sujet (doctrine du projet) : il emprunte une classe, lui écrit le choix qu'il
+## veut éprouver, et vérifie le MÉCANISME — jamais le nombre de sorts d'une classe du catalogue.
+func test_la_naissance_ouvre_les_choix_du_niveau_1() -> void:
+	_debut("Un personnage créé reçoit les choix de son niveau 1")
+
+	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
+	# Aucun autre choix ouvert : cet essai ne parle que des SORTS.
+	def_classe.croissance = null
+	def_classe.choix_dons = {}
+	def_classe.connait_toute_sa_liste = false
+	def_classe.choix_sorts = { 1: 2 }
+
+	var recrue := _perso(GameConstants.Classes.GUERRIER, "Apprenti")
+	_verifier(recrue.a_des_choix_en_attente(), "La naissance ouvre un choix")
+	if recrue.choix_en_attente.is_empty():
+		_fin("Un personnage créé reçoit les choix de son niveau 1")
+		return
+	_egal(recrue.choix_en_attente.size(), 1, "…un seul")
+	_egal(str(recrue.choix_en_attente[0]["type"]), "sort", "…et c'est le choix de ses sorts")
+	_egal(
+		int(recrue.choix_en_attente[0]["nombre"]), def_classe.get_nb_choix_sorts(1),
+		"…au nombre de sorts promis par sa classe"
+	)
+
+	# Trancher : le sort entre au grimoire, et le compte descend d'un cran.
+	var candidats := recrue.get_candidats_choix(0)
+	_verifier(not candidats.is_empty(), "Le choix a des candidats (%d)" % candidats.size())
+	if candidats.is_empty():
+		_fin("Un personnage créé reçoit les choix de son niveau 1")
+		return
+	_verifier(
+		recrue.choisir_capacite(0, candidats[0].get_identifiant()) != null,
+		"Un candidat se tranche"
+	)
+	_egal(recrue.grimoire_sorts.size(), 1, "…et il entre au grimoire")
+	_egal(int(recrue.choix_en_attente[0]["nombre"]), 1, "Le compte descend d'un cran")
+
+	# TÉMOIN 1 : une classe qui CONNAÎT TOUTE SA LISTE n'ouvre aucun choix de sorts — elle a tout reçu.
+	def_classe.connait_toute_sa_liste = true
+	def_classe.choix_sorts = { 1: 2 }
+	var clerc := _perso(GameConstants.Classes.GUERRIER, "Fidèle")
+	_egal(clerc.a_des_choix_en_attente(), false, "Une classe qui connaît sa liste n'a rien à choisir")
+
+	# TÉMOIN 2 : sans choix déclaré, rien ne s'ouvre — les classes d'aujourd'hui ne changent pas.
+	def_classe.connait_toute_sa_liste = false
+	def_classe.choix_sorts = {}
+	var sobre := _perso(GameConstants.Classes.GUERRIER, "Sobre")
+	_egal(sobre.a_des_choix_en_attente(), false, "Sans choix déclaré, la naissance n'ouvre rien")
+
+	_fin("Un personnage créé reçoit les choix de son niveau 1")
+
+
+## ⭐⭐⭐⭐⭐ UNE TABLE DE CHOIX SAIT DIRE « À CHAQUE NIVEAU » (5 janv. 2027) : la clé `"tous_les"` porte un
+## RYTHME, et sa valeur peut être une FORMULE qui cite `niveau` — le même lecteur que les paliers
+## (`DefinitionClasse._choix_du_niveau` → `_motif_du_niveau`). C'est ce qui permet à un mage d'apprendre
+## des sorts en montant, sans dérouler dix lignes de table.
+##
+## ⚠️⚠️ ET LA CLÉ DOIT RESTER LIBRE : le champ a été typé `Dictionary[int, Variant]` pendant quelques jours
+## (le 25 déc. 2026), et une clé de TEXTE y était alors refusée **en silence** — l'assignation ne prenait
+## pas, sans erreur ni message — si bien que le rythme était INATTEIGNABLE. L'essai éprouve donc les deux
+## écritures ensemble : ce que le joueur écrit, et ce que le moteur en lit.
+func test_le_rythme_d_une_table_de_choix() -> void:
+	_debut("Une table de choix sait dire « à chaque niveau »")
+
+	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
+
+	# Un NOMBRE : autant à chaque niveau.
+	def_classe.choix_sorts = { "tous_les": 2 }
+	_egal(def_classe.get_nb_choix_sorts(1), 2, "Le rythme vaut dès le niveau 1")
+	_egal(def_classe.get_nb_choix_sorts(5), 2, "…et il vaut à chaque niveau")
+
+	# Une FORMULE citant `niveau` : c'est ce qu'écrit une classe qui grandit.
+	def_classe.choix_sorts = { "tous_les": "4+2*niveau" }
+	_egal(def_classe.get_nb_choix_sorts(1), 6, "Une formule de rythme est lue au niveau courant")
+	_egal(def_classe.get_nb_choix_sorts(3), 10, "…et elle suit le niveau")
+
+	# UN PALIER RESTE UN PALIER : il ne vaut qu'au niveau écrit, et s'ajoute au rythme ce jour-là.
+	def_classe.choix_sorts = { 2: 1, "tous_les": 1 }
+	_egal(def_classe.get_nb_choix_sorts(1), 1, "Avant le palier, le rythme seul")
+	_egal(def_classe.get_nb_choix_sorts(2), 2, "Au palier, les deux s'additionnent")
+	_egal(def_classe.get_nb_choix_sorts(4), 1, "Après le palier, le rythme demeure")
+
+	_fin("Une table de choix sait dire « à chaque niveau »")
 
 
 ## ==============================================================================

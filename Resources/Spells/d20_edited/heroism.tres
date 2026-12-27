@@ -1,17 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://bt245kqhb71ti"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_soc73"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_dvsnn"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_soc73"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_dvsnn"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_n02bu"]
 
 [sub_resource type="Resource" id="Resource_ziva_immunite_fear"]
 script = ExtResource("1_soc73")
 type = 10
-type_statuts = "fear"
 formule = "0"
+type_statuts = "fear"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10
-
-
 
 [resource]
 script = ExtResource("2_dvsnn")
@@ -22,10 +25,9 @@ description = "École : Enchantment   —   Incantation : 1 action   —   Port�
 A willing creature you touch is imbued with bravery. Until the spell ends, the creature is immune to being frightened and gains temporary hit points equal to your spellcasting ability modifier at the start of each of its turns. When the spell ends, the target loses any remaining temporary hit points from this spell.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st."
-
+niveau_slot = 1
 cible = 1
-effets = Array[ExtResource("1_soc73")]([SubResource("Resource_ziva_immunite_fear")])
-
 portee = 1
+effets = Array[ExtResource("1_soc73")]([SubResource("Resource_ziva_immunite_fear")])
 range_squares = 1
 cible_plateau = 1

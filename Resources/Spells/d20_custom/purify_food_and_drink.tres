@@ -11,6 +11,7 @@ description = "École : Transmutation   —   Incantation : 1 action   —   Por
 
 All nonmagical food and drink within a 5-foot-radius sphere centered on a point of your choice within range is purified and rendered free of poison and disease."
 unused_placeholder = true
+niveau_slot = 1
 
 portee = 2
 range_squares = 1

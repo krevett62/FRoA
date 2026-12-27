@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cfrped2oq08xd"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_jeon3"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_wpoyp"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_jeon3"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_tb8s4"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_wpoyp"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_jeon3")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("charmed")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_wpoyp")
@@ -31,10 +33,7 @@ Each time the target takes damage, it makes a new Wisdom saving throw against th
 
 At Higher Levels: When you cast this spell using a 6th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 7th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 8th level or higher, the duration is concentration, up to 8 hours."
 niveau_slot = 5
-no_attack = true
-
 cible = 2
-no_attack = true
 effets = Array[ExtResource("1_jeon3")]([SubResource("Resource_ziva_etat")])
-
+no_attack = true
 range_squares = 6

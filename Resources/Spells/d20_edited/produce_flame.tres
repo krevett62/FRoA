@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cg8mfhopei24"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_pkaec"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3rkut"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_pkaec"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_3rkut"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_omh6f"]
 
 [sub_resource type="Resource" id="Resource_1itgg"]
 script = ExtResource("1_pkaec")
 type_degats = 3
 formule = "1d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 level_scaling = 6
 scaling_strength = "1d8"
 level_scaling_offset = 5
-stat_effet = 5
+categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 100
 
@@ -25,11 +29,10 @@ A flickering flame appears in your hand. The flame remains there for the duratio
 You can also attack with the flame, although doing so ends the spell. When you cast this spell, or as an action on a later turn, you can hurl the flame at a creature within 30 feet of you. Make a ranged spell attack. On a hit, the target takes 1d8 fire damage.
 
 This spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
-is_spell_attack = true
 cost = 4
 niveau_slot = 0
-effets = Array[ExtResource("1_pkaec")]([SubResource("Resource_1itgg")])
-
 portee = 1
+effets = Array[ExtResource("1_pkaec")]([SubResource("Resource_1itgg")])
+is_spell_attack = true
 forme_de_zone = 5
 taille_de_zone = 2

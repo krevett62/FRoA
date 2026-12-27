@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://7vujk7lwh6li"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_a3q4g"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_3yr5g"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_a3q4g"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_3yr5g"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_7g8ln"]
 
 [sub_resource type="Resource" id="Resource_ziva_etat"]
 script = ExtResource("1_a3q4g")
 type = 7
 formule = "0"
 statuts_infliges = PackedStringArray("charmed")
-duree_type = 1
-duree_tours = 10
-
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
-
+duree_type = 1
+duree_tours = 10
 
 [resource]
 script = ExtResource("2_3yr5g")
@@ -27,10 +29,7 @@ The charmed target must use its action before moving on each of its turns to mak
 
 On your subsequent turns, you must use your action to maintain control over the target, or the spell ends. Also, the target can make a Wisdom saving throw at the end of each of its turns. On a success, the spell ends."
 niveau_slot = 2
-no_attack = true
-
 cible = 2
-no_attack = true
 effets = Array[ExtResource("1_a3q4g")]([SubResource("Resource_ziva_etat")])
-
+no_attack = true
 range_squares = 12

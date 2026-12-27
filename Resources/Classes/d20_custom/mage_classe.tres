@@ -20,25 +20,27 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_sf5jo")
 id = 2
 nom = "Mage"
-terme_attaque = "2 + (niveau - 1) / 4"
 de_vie = "1d6"
 style_magie = 1
 memorisation_requise = true
 peut_enrichir_son_grimoire = true
-attaque = []
+terme_attaque = "2 + (niveau - 1) / 4"
 attaques = [1]
 emplacements = ["min(5, max(0, 1+niveau))", "min(5, max(0, (niveau-1)/2))", "min(4, max(0, (niveau-3)/2))", "min(4, max(0, (niveau-5)/2))", "min(3, max(0, (niveau-7)/2))", "min(3, max(0, (niveau-9)/2))", "min(2, max(0, (niveau-11)/2))", "min(2, max(0, (niveau-13)/2))", "min(1, max(0, (niveau-15)/2))"]
 competences_de_classe = Array[String](["connaissances", "investigation", "perception", "personnalite"])
 competences_maitrisables = 2
 sauvegardes_maitrisees = Array[String](["volonte"])
-exigences = {
+exigences = Dictionary[String, int]({
 "intelligence": 13
-}
+})
 equipement_de_depart = Array[Dictionary]([{
 "item": ExtResource("1_5uoso"),
 "quantite": 1
 }])
 pv_bonus_constitution = true
+choix_sorts = {
+"tous_les": "4+2*niveau"
+}
 croissance = SubResource("Resource_b8nai")
 caracteristique_incantation = 3
 scaling_dd = "2 + (niveau - 1) / 4"

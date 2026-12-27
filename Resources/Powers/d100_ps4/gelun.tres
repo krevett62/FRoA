@@ -29,6 +29,7 @@ nom = "Gelun"
 description = "Reduce att"
 cost = 1
 systeme = 1
+cout_mana = 5
 poids_ia = 2
 parametres_d100 = SubResource("Resource_hfk07")
 range_squares = 8

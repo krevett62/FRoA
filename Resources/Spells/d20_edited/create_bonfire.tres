@@ -1,18 +1,22 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://cg7y3djt0xsb5"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_idq14"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_joscl"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_idq14"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_joscl"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_jyele"]
 
 [sub_resource type="Resource" id="Resource_14ca1"]
 script = ExtResource("1_idq14")
-sauvegarde = 2
-si_reussite = 1
 type_degats = 3
 formule = "1d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 level_scaling = 6
 scaling_strength = "1d8"
 level_scaling_offset = 5
-stat_effet = 5
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 1
 duree_type = 1
 duree_tours = 10
 
@@ -27,11 +31,10 @@ You create a bonfire on ground that you can see within range. Until the spells e
 The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8).
 
 This spell can be found in the Elemental Evil Player's Companion"
-forme_de_zone = 2
-taille_de_zone = 1
 cost = 4
 niveau_slot = 0
 effets = Array[ExtResource("1_idq14")]([SubResource("Resource_14ca1")])
 no_attack = true
-
 range_squares = 6
+forme_de_zone = 2
+taille_de_zone = 1

@@ -1,15 +1,19 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://b012dklr02qdi"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_g7hey"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_c2kl5"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_g7hey"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_c2kl5"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_fj14o"]
 
 [sub_resource type="Resource" id="Resource_cm3te"]
 script = ExtResource("1_g7hey")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 3
 formule = "2d6"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 100
 
@@ -25,7 +29,6 @@ At Higher Levels: When you cast this spell using a spell slot of 4th level or hi
 
 This spell can be found in the Elemental Evil Player's Companion"
 niveau_slot = 3
+portee = 1
 effets = Array[ExtResource("1_g7hey")]([SubResource("Resource_cm3te")])
 no_attack = true
-
-portee = 1

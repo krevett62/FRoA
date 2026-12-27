@@ -1,13 +1,16 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://rs1aodssggu4"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_vi5xd"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_ipx8d"]
-
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_vi5xd"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_6rf2g"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_ipx8d"]
 
 [sub_resource type="Resource" id="Resource_levee_1"]
 script = ExtResource("1_vi5xd")
 type = 18
+statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray("curse")
+statuts_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_ipx8d")
@@ -17,9 +20,8 @@ description = "École : Abjuration   —   Incantation : 1 action   —   Porté
 
 At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."
 niveau_slot = 3
-
-effets = Array[ExtResource("1_vi5xd")]([SubResource("Resource_levee_1")])
 cible = 1
 portee = 1
+effets = Array[ExtResource("1_vi5xd")]([SubResource("Resource_levee_1")])
 range_squares = 1
 cible_plateau = 1

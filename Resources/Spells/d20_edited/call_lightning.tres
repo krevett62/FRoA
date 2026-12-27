@@ -1,17 +1,21 @@
-[gd_resource type="Resource" script_class="FicheCapacite" format=3]
+[gd_resource type="Resource" script_class="FicheCapacite" format=3 uid="uid://dxapo1ph235dw"]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_f2tdm"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_e0kbc"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_f2tdm"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="2_26i2o"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_e0kbc"]
 
 [sub_resource type="Resource" id="Resource_w4fgm"]
 script = ExtResource("1_f2tdm")
-sauvegarde = 2
-si_reussite = 2
 type_degats = 6
 formule = "3d10"
-stat_effet = 5
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d10"
+categories_dispel = PackedStringArray()
+sauvegarde = 2
+si_reussite = 2
 duree_type = 1
 duree_tours = 100
 
@@ -28,10 +32,9 @@ When you cast the spell, choose a point you can see within range. A bolt of ligh
 If you are outdoors in stormy conditions when you cast this spell, the spell gives you control over the existing storm instead of creating a new one. Under such conditions, the spell's damage increases by 1d10.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher level, the damage increases by 1d10 for each slot level above 3rd."
-forme_de_zone = 5
-taille_de_zone = 1
 niveau_slot = 3
 effets = Array[ExtResource("1_f2tdm")]([SubResource("Resource_w4fgm")])
 no_attack = true
-
 range_squares = 12
+forme_de_zone = 5
+taille_de_zone = 1
