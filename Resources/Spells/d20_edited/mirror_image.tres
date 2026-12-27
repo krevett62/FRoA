@@ -19,6 +19,7 @@ duree_tours = 10
 script = ExtResource("2_7a2tn")
 id = "mirror_image"
 nom = "Mirror Image"
+classes = Array[int]([13, 2])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 minute   —   Composantes : V, S
 
 Three illusory duplicates of yourself appear in your space. Until the spell ends, the duplicates move with you and mimic your actions, shifting position so it's impossible to track which image is real. You can use your action to dismiss the illusory duplicates.

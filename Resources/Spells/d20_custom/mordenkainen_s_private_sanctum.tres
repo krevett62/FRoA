@@ -7,6 +7,7 @@
 script = ExtResource("2_wptx7")
 id = "mordenkainen_s_private_sanctum"
 nom = "Mordenkainen's Private Sanctum"
+classes = Array[int]([32, 2])
 description = "École : Abjuration   —   Incantation : 10 minutes   —   Portée : 120 feet   —   Durée : 24 hours   —   Composantes : V, S, M (a thin sheet of lead, a piece of opaque glass, a wad of cotton or cloth, and powdered chrysolite)
 
 You make an area within range magically secure. The area is a cube that can be as small as 5 feet to as large as 100 feet on each side. The spell lasts for the duration or until you use an action to dismiss it.

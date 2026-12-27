@@ -21,6 +21,7 @@ duree_tours = 10
 script = ExtResource("2_71rt4")
 id = "blinding_smite"
 nom = "Blinding Smite"
+classes = Array[int]([5])
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 The next time you hit a creature with a melee weapon attack during this spell's duration, you weapon flares with a bright light, and the attack deals an extra 3d8 radiant damage to the target. Additionally, the target must succeed on a Constitution saving throw or be blinded until the spell ends.

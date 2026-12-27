@@ -7,6 +7,7 @@
 script = ExtResource("2_gpsfw")
 id = "mislead"
 nom = "Mislead"
+classes = Array[int]([7, 2])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 hour   —   Composantes : S
 
 You become invisible at the same time that an illusory double of you appears where you are standing. The double lasts for the duration, but the invisibility ends if you attack or cast a spell.

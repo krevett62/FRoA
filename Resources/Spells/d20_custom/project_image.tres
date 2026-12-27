@@ -7,6 +7,7 @@
 script = ExtResource("2_jcj1a")
 id = "project_image"
 nom = "Project Image"
+classes = Array[int]([7, 2])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : 500 miles   —   Durée : Concentration, up to 1 day   —   Composantes : V, S, M (a small replica of you made from materials worth at least 5 gp)
 
 You create an illusory copy of yourself that lasts for the duration. The copy can appear at any location within range that you have seen before, regardless of intervening obstacles. The illusion looks and sounds like you but is intangible. If the illusion takes any damage, it disappears, and the spell ends.

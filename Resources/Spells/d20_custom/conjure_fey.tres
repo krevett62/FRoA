@@ -7,6 +7,7 @@
 script = ExtResource("2_mqtl1")
 id = "conjure_fey"
 nom = "Conjure Fey"
+classes = Array[int]([12, 13])
 description = "École : Conjuration   —   Incantation : 1 minute   —   Portée : 90 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 You summon a fey creature of challenge rating 6 or lower, or a fey spirit that takes the form of a beast of challenge rating 6 or lower. It appears in an unoccupied space that you can see within range. The fey creature disappears when it drops to 0 hit points or when the spell ends.

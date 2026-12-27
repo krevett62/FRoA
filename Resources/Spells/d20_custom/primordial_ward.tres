@@ -7,6 +7,7 @@
 script = ExtResource("2_wwq2s")
 id = "primordial_ward"
 nom = "Primordial Ward"
+classes = Array[int]([12])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You have resistance to acid, cold, fire, lightning, and thunder damage for the spell's duration.

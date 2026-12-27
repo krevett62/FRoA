@@ -7,6 +7,7 @@
 script = ExtResource("2_8oprk")
 id = "locate_animals_or_plants"
 nom = "Locate Animals or Plants"
+classes = Array[int]([7, 12, 6])
 description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Instantaneous   —   Composantes : V, S, M (a bit of fur from a bloodhound)
 
 Describe or name a specific kind of beast or plant. Concentrating on the voice of nature in your surroundings, you learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present."

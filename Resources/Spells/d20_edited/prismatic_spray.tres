@@ -28,6 +28,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_qp8t1")
 id = "prismatic_spray"
 nom = "Prismatic Spray"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60 foot cone)   —   Durée : Instantaneous   —   Composantes : V, S
 
 Eight multicolored rays of light flash from your hand. Each ray is a different color and has a different power and purpose. Each creature in a 60-foot cone must make a Dexterity saving throw. For each target, roll a d8 to determine which color ray affects it.

@@ -511,6 +511,11 @@ func _remplir_un_choix(index: int) -> void:
 	if type == "caracteristique":
 		_remplir_choix_de_points(index, nombre)
 		return
+	# ⭐⭐⭐⭐⭐ LA VOIE (6 janv. 2027) : ses candidats ne sont pas des CAPACITÉS mais des semi-classes, donc elle se liste
+	# à part — avec son nom et ce qu'elle apporte, et son clic passe par `choisir_sous_classe`.
+	if type == "sous_classe":
+		_remplir_choix_de_voie(index)
+		return
 	var nom_type := "Don" if type == "don" else "Sort"
 	_titre_de_choix("%s%s à choisir : %d" % [nom_type, "s" if nombre > 1 else "", nombre])
 
@@ -569,6 +574,45 @@ func _remplir_choix_de_points(index: int, nombre: int) -> void:
 		bouton.tooltip_text = "Ajouter 1 point (les objets et les dons de la fiche ne bougent pas)"
 		bouton.pressed.connect(_on_caracteristique_choisie.bind(index, nom_stat))
 		_liste_choix.add_child(bouton)
+
+
+## ⭐⭐⭐⭐⭐ LE CHOIX DE LA VOIE (6 janv. 2027) : les semi-classes que la CLASSE ouvre, à ce que la fiche a le niveau
+## de prendre. C'est le moteur qui a filtré la liste (`get_candidats_sous_classes`), l'écran ne fait que la montrer — et
+## le clic passe par le moteur (`choisir_sous_classe`), qui écrit la voie, donne tout ce qu'elle apporte et retire le choix.
+func _remplir_choix_de_voie(index: int) -> void:
+	_titre_de_choix("Ta voie à choisir")
+	var candidats := perso_actuel.get_candidats_sous_classes(index)
+	if candidats.is_empty():
+		_titre_de_choix("Aucune voie disponible : le catalogue n'en propose plus.")
+		return
+	for def_sous_classe in candidats:
+		var bouton := Button.new()
+		bouton.text = def_sous_classe.nom
+		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bouton.focus_mode = Control.FOCUS_NONE
+		bouton.tooltip_text = _description_de_voie(def_sous_classe)
+		bouton.pressed.connect(_on_voie_choisie.bind(index, def_sous_classe.id))
+		_liste_choix.add_child(bouton)
+
+
+## Ce qu'on lit d'une voie avant de la prendre : ce qu'elle apporte (composé par la définition elle-même, voir
+## DefinitionSousClasse.get_resume) et ce que son auteur en dit.
+func _description_de_voie(def_sous_classe: DefinitionSousClasse) -> String:
+	var morceaux := PackedStringArray()
+	morceaux.append(def_sous_classe.get_resume())
+	if not def_sous_classe.description.strip_edges().is_empty():
+		morceaux.append(def_sous_classe.description.strip_edges())
+	return " · ".join(morceaux)
+
+
+func _on_voie_choisie(index: int, id_sous_classe: String) -> void:
+	if perso_actuel == null or not perso_actuel.choisir_sous_classe(index, id_sous_classe):
+		return
+	rafraichir()
+	if perso_actuel.a_des_choix_en_attente():
+		_remplir_dialogue_choix()
+	else:
+		_dialogue_choix.hide()
 
 
 ## Un point placé : le moteur monte la caractéristique de BASE et décrémente le choix. Le dialogue

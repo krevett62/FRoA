@@ -19,6 +19,7 @@ si_reussite = 1
 script = ExtResource("2_d04nh")
 id = "earth_tremor"
 nom = "Earth Tremor"
+classes = Array[int]([7, 12, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (10-foot radius)   —   Durée : Instantaneous   —   Composantes : V, S
 
 You cause a tremor in the ground in a 10-foot radius. Each creature other than you in that area must make a Dexterity saving throw. On a failed save, a creature takes 1d6 bludgeoning damage and is knocked prone. If the ground in that area is loose earth or stone, it becomes difficult terrain until cleared.

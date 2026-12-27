@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DefinitionBackground" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_background.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/crowbar.tres" id="2_pince"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/thieves_tools.tres" id="3_outils"]
+
+[resource]
+script = ExtResource("1_script")
+id = "criminel"
+nom = "Criminel"
+description = "Votre école a été la rue : les serrures qu'on ouvre, les portes qu'on évite, et les gens qu'on ne croise pas. Vous avez appris à entrer là où on ne vous attend pas, et surtout à ressortir."
+competences = {
+"crochetage": 1,
+"discretion": 1
+}
+competences_maitrisees = Array[String](["crochetage", "discretion"])
+objets_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_pince"),
+"quantite": 1
+}, {
+"item": ExtResource("3_outils"),
+"quantite": 1
+}])

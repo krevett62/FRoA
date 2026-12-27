@@ -7,6 +7,7 @@
 script = ExtResource("2_x0b4n")
 id = "glibness"
 nom = "Glibness"
+classes = Array[int]([7, 13])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V
 
 Until the spell ends, when you make a Charisma check, you can replace the number you roll with a 15. Additionally, no matter what you say, magic that would determine if you are telling the truth indicates that you are being truthful."

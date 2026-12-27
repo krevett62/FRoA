@@ -18,6 +18,7 @@ duree_tours = 1
 script = ExtResource("2_g0heq")
 id = "flame_arrows"
 nom = "Flame Arrows"
+classes = Array[int]([12, 6, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 You touch a quiver containing arrows or bolts. When a target is hit by a ranged weapon attack using a piece of ammunition drawn from the quiver, the target takes an extra 1d6 fire damage. The spell's magic ends on the piece of ammunition when it hits or misses, and the spell ends when twelve pieces of ammunition have been drawn from the quiver.

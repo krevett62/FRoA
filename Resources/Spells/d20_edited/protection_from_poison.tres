@@ -40,6 +40,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_2yym6")
 id = "protection_from_poison"
 nom = "Protection from Poison"
+classes = Array[int]([32, 3, 12, 5, 6])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S
 
 You touch a creature. If it is poisoned, you neutralize the poison. If more than one poison afflicts the target, you neutralize on poison that you know is present, or you neutralize one at random.

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DefinitionBackground" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_background.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/dice_set.tres" id="2_des"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/backpack.tres" id="3_sac"]
+
+[resource]
+script = ExtResource("1_script")
+id = "soldat"
+nom = "Soldat"
+description = "Vous avez connu la vie de camp, les tours de garde et la première ligne. La guerre vous a appris à tenir une position, à marcher toute une nuit et à dormir quand on peut — et à ne jamais perdre de vue ce qui vient des deux côtés."
+competences = {
+"athletisme": 1,
+"perception": 1
+}
+competences_maitrisees = Array[String](["athletisme", "perception"])
+objets_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_des"),
+"quantite": 1
+}, {
+"item": ExtResource("3_sac"),
+"quantite": 1
+}])

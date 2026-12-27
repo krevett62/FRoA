@@ -7,6 +7,7 @@
 script = ExtResource("2_y6rq5")
 id = "armor_of_agathys"
 nom = "Armor of Agathys"
+classes = Array[int]([13])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V, S, M (a cup of water)
 
 A protective magical force surrounds you, manifesting as a spectral frost that covers you and your gear. You gain 5 temporary hit points for the duration. If a creature hits you with a melee attack while you have these hit points, the creature takes 5 cold damage.

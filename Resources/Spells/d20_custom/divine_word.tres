@@ -7,6 +7,7 @@
 script = ExtResource("2_qmub8")
 id = "divine_word"
 nom = "Divine Word"
+classes = Array[int]([3])
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V
 
 You utter a divine word, imbued with the power that shaped the world at the dawn of creation. Choose any number of creatures you can see within range. Each creature that can hear you must make a Charisma saving throw. On a failed save, a creature suffers an effect based on its current hit points.

@@ -7,6 +7,7 @@
 script = ExtResource("2_btvm3")
 id = "guidance"
 nom = "Guidance"
+classes = Array[int]([3, 12])
 description = "École : Divinition   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You touch one willing creature. Once before the spell ends, the target can roll a d4 and add the number rolled to one ability check of its choice. It can roll the die before or after making the ability check. The spell then ends."

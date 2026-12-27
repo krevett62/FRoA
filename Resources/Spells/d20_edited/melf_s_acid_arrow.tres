@@ -43,6 +43,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_kru42")
 id = "melf_s_acid_arrow"
 nom = "Melf's Acid Arrow"
+classes = Array[int]([2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (powdered rhubarb leaf and an adder's stomach)
 
 A shimmering green arrow streaks toward a target within range and bursts in a spray of acid. Make a ranged spell attack against the target. On a hit, the target takes 4d4 acid damage immediately and 2d4 acid damage at the end of its next turn. On a miss, the arrow splashes the target with acid for half as much of the initial damage and no damage at the end of its next turn.

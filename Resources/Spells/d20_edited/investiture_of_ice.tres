@@ -19,6 +19,7 @@ si_reussite = 2
 script = ExtResource("2_efa22")
 id = "investiture_of_ice"
 nom = "Investiture of Ice"
+classes = Array[int]([12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 Until the spell ends, ice rimes your body, and you gain the following benefits.

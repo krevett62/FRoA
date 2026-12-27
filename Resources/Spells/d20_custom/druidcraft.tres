@@ -7,6 +7,7 @@
 script = ExtResource("2_c3fom")
 id = "druidcraft"
 nom = "Druidcraft"
+classes = Array[int]([12])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 Whispering to the spirits of nature, you create one of the following effects within range.

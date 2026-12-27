@@ -7,6 +7,7 @@
 script = ExtResource("2_hueci")
 id = "gaseous_form"
 nom = "Gaseous Form"
+classes = Array[int]([32, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a bit of gauze and a wisp of smoke)
 
 You transform a willing creature you touch, along with everything it's wearing and carrying, into a misty cloud for the duration. The spell ends if the creature drops to 0 hit points. An incorporeal creature isn't affected.

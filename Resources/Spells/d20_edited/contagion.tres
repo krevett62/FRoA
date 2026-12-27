@@ -21,6 +21,7 @@ duree_tours = 168
 script = ExtResource("2_7flg2")
 id = "contagion"
 nom = "Contagion"
+classes = Array[int]([3, 12])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 7 days   —   Composantes : V, S
 
 Your touch inflicts disease. Make a melee spell attack against a creature within your reach. On a hit, you afflict the creature with a disease of your choice from any of the ones described below.

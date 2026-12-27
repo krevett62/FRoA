@@ -7,6 +7,7 @@
 script = ExtResource("2_2nhbb")
 id = "find_the_path"
 nom = "Find the Path"
+classes = Array[int]([7, 3, 12])
 description = "École : Divinition   —   Incantation : 1 minute   —   Portée : Self   —   Durée : Concentration, up to 1 day   —   Composantes : V, S, M (a set of divinatory tools - such as bones, ivory sticks, cards, teeth, or carved runes - worth 100 gp and an object from the location you wish to find)
 
 This spell allows you to find the shortest, most direct physical route to a specific fixed location that you are familiar with on the same plane of existence. If you name a destination on another plan of existence, a destination that moves (such as a mobile fortress), or a destination that isn't specific (such as a green dragon's lair), the spell fails.

@@ -19,6 +19,7 @@ duree_tours = 1
 script = ExtResource("2_ptbyj")
 id = "stoneskin"
 nom = "Stoneskin"
+classes = Array[int]([32, 12, 6, 13, 2])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (diamond dust worth 100 gp, which the spell consumes)
 
 This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."

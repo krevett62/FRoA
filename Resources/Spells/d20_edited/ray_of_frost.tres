@@ -20,6 +20,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_xye4o")
 id = "ray_of_frost"
 nom = "Ray of Frost"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 cold damage, and its speed is reduced by 10 feet until the start of your next turn.

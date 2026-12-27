@@ -7,6 +7,7 @@
 script = ExtResource("2_lyq7y")
 id = "earthbind"
 nom = "Earthbind"
+classes = Array[int]([12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 300 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 Choose one creature you can see within range. Yellow strips of magical energy loop around the creature. The target must succeed on a Strength saving throw or its flying speed (if any) is reduced to 0 feet for the spell's duration. An airborne creature affected by this spell descends at 60 feet per round until it reaches the ground or the spell ends.

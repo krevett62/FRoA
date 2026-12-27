@@ -22,6 +22,7 @@ duree_tours = 1
 script = ExtResource("2_flxfs")
 id = "chill_touch"
 nom = "Chill Touch"
+classes = Array[int]([13, 2])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : 1 round   —   Composantes : V, S
 
 You create a ghostly, skeletal hand in the space of a creature within range. Make a ranged spell attack against the creature to assail it with the chill of the grave. On a hit, the target takes 1d8 necrotic damage, and it can't regain hit points until the start of your next turn. Until then, the hand clings to the target.

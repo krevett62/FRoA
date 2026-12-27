@@ -860,6 +860,166 @@ static func get_races_du_systeme(
 	return liste
 
 
+## ==============================================================================
+## LES BACKGROUNDS (voir DOSSIER_BACKGROUNDS, à la déclaration du dossier)
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ LA LECTURE D'UN BACKGROUND EST LA PLUS SIMPLE DU CATALOGUE, ET C'EST VOULU : il n'y a, derrière lui,
+## AUCUNE définition fabriquée en code, AUCUNE dérogation de système à réappliquer, AUCUN identifiant d'énuméré à
+## traduire. C'est ce que le dossier donne, et rien d'autre — d'où les trois fonctions ci-dessous et pas une de
+## plus.
+##
+## ⚠️⚠️ IL N'Y A PAS DE `_signaler_la_definition_absente` ICI : un background inconnu n'est PAS un défaut de
+## données. Une classe ou une race absente casse l'affichage d'une fiche (son nom EST son identité), un background
+## absent ne casse RIEN — il n'ajoute simplement rien. Un personnage garde donc son identifiant de background même
+## si l'auteur a retiré la fiche du catalogue (c'est `FicheEntite.get_definition_background()` qui rend null, et
+## les trois portes de la création se contentent de ne rien ajouter).
+
+## Tous les backgrounds du dossier, dans l'ordre du chargement. ⚠️ AUCUN n'est écarté ici : ni par système, ni par
+## le drapeau `proposable` — c'est `get_backgrounds_du_systeme` puis `CreationPersonnage.get_backgrounds_jouables`
+## qui trient, dans cet ordre, comme pour les races.
+static func get_tous_backgrounds() -> Array[DefinitionBackground]:
+	_construire()
+	var liste: Array[DefinitionBackground] = []
+	for def_background in _backgrounds.values():
+		liste.append(def_background)
+	return liste
+
+
+## Les backgrounds d'un système de règles — le seul filtre que lit un écran. Comme pour les classes, le paramètre a
+## pour défaut le système de la partie, qui est de toute façon le seul cas réel.
+static func get_backgrounds_du_systeme(systeme: int = -1) -> Array[DefinitionBackground]:
+	if systeme < 0:
+		systeme = GameState.systeme_de_regles
+	var liste: Array[DefinitionBackground] = []
+	for def_background in get_tous_backgrounds():
+		if def_background.systeme == systeme:
+			liste.append(def_background)
+	return liste
+
+
+## ⚠️ LA SEULE PORTE DE LECTURE D'UN BACKGROUND, et elle rend null sans rien dire quand l'identifiant est vide ou
+## inconnu : un background n'est jamais obligatoire (voir le bandeau de DOSSIER_BACKGROUNDS). Une fiche qui ne le
+## trouve pas reste donc une fiche parfaitement jouable.
+static func get_background(id_background: String) -> DefinitionBackground:
+	_construire()
+	if id_background.strip_edges().is_empty():
+		return null
+	return _backgrounds.get(id_background.strip_edges()) as DefinitionBackground
+
+
+## Le nom à montrer pour un background : celui de sa définition, sinon — et seulement s'il y a bien un identifiant à
+## montrer — l'identifiant lui-même. ⚠️ C'est le même contrat que `nom_de_classe`, à une réserve près : ici, un
+## identifiant inconnu n'est pas signalé comme un défaut, parce que ce n'en est pas un.
+static func nom_de_background(id_background: String) -> String:
+	var def_background := get_background(id_background)
+	if def_background != null:
+		return def_background.nom.strip_edges()
+	return id_background.strip_edges()
+
+
+## ==============================================================================
+## LES SOUS-CLASSES (voir DOSSIER_SOUS_CLASSES, à la déclaration du dossier)
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ MÊME LECTURE QUE LES BACKGROUNDS, PLUS UNE PORTE QUI N'EXISTE QUE POUR ELLES : `get_sous_classes_de_classe`,
+## qui fait parler la DOUBLE DÉCLARATION (la classe liste, la sous-classe déclare sa classe parente) et SIGNALE l'écart.
+
+## Toutes les sous-classes du dossier, dans l'ordre du chargement.
+static func get_toutes_sous_classes() -> Array[DefinitionSousClasse]:
+	_construire()
+	var liste: Array[DefinitionSousClasse] = []
+	for def_sous_classe in _sous_classes.values():
+		liste.append(def_sous_classe)
+	return liste
+
+
+## Les sous-classes d'un système de règles — le premier filtre, comme pour les classes et les backgrounds.
+static func get_sous_classes_du_systeme(systeme: int = -1) -> Array[DefinitionSousClasse]:
+	if systeme < 0:
+		systeme = GameState.systeme_de_regles
+	var liste: Array[DefinitionSousClasse] = []
+	for def_sous_classe in get_toutes_sous_classes():
+		if def_sous_classe.systeme == systeme:
+			liste.append(def_sous_classe)
+	return liste
+
+
+## ⚠️ LA SEULE PORTE DE LECTURE D'UNE SOUS-CLASSE, et elle rend null sans rien dire quand l'identifiant est vide ou
+## inconnu : une fiche garde son identifiant même si le catalogue a changé, et elle ne s'en porte pas plus mal.
+static func get_sous_classe(id_sous_classe: String) -> DefinitionSousClasse:
+	_construire()
+	if id_sous_classe.strip_edges().is_empty():
+		return null
+	return _sous_classes.get(id_sous_classe.strip_edges()) as DefinitionSousClasse
+
+
+## Le nom à montrer pour une sous-classe : celui de sa définition, sinon l'identifiant lui-même (et sans rien signaler,
+## comme pour un background : une fiche qui garde un identifiant retiré n'est pas un défaut de données).
+static func nom_de_sous_classe(id_sous_classe: String) -> String:
+	var def_sous_classe := get_sous_classe(id_sous_classe)
+	if def_sous_classe != null:
+		return def_sous_classe.nom.strip_edges()
+	return id_sous_classe.strip_edges()
+
+
+## ⭐⭐⭐⭐⭐ CELLES QU'UNE CLASSE OUVRE — la liste de la CLASSE (`DefinitionClasse.sous_classes`), résolue et jugée par
+## la déclaration de chaque fiche. C'est la porte que lit le choix du joueur (FicheEntite.get_candidats_sous_classes).
+##
+## ⚠️⚠️ DEUX GARDES, ET LES DEUX SE DISENT — c'est tout l'intérêt de la double déclaration :
+##   • un identifiant qui n'existe NULLE PART est un défaut de DONNÉES, et il se signale une fois (voir
+##     `_signaler_la_definition_absente`) : sans ça, le choix s'ouvrirait à vide sans rien expliquer ;
+##   • une sous-classe qui déclare une AUTRE classe parente est ÉCARTÉE : elle puise dans sa propre liste de sorts et
+##     ses propres capacités, donc l'appliquer de force à une classe pour laquelle elle n'est pas écrite ferait
+##     exactement ce qu'elle dit ne pas être. L'écart se signale aussi (voir `_signaler_la_sous_classe_mal_accrochee`).
+static func get_sous_classes_de_classe(
+	id_classe: GameConstants.Classes,
+	systeme: int = -1
+) -> Array[DefinitionSousClasse]:
+	if systeme < 0:
+		systeme = GameState.systeme_de_regles
+	var liste: Array[DefinitionSousClasse] = []
+	var def_classe := get_classe(id_classe)
+	if def_classe == null:
+		return liste
+	for identifiant in def_classe.sous_classes:
+		var def_sous_classe := get_sous_classe(identifiant)
+		if def_sous_classe == null:
+			_signaler_la_definition_absente("sous-classe", identifiant, dossier_sous_classes)
+			continue
+		if def_sous_classe.systeme != systeme:
+			continue
+		if not def_sous_classe.est_ouverte_a(id_classe):
+			_signaler_la_sous_classe_mal_accrochee(identifiant, id_classe, def_sous_classe.classe_parente)
+			continue
+		liste.append(def_sous_classe)
+	return liste
+
+
+## ⚠️⚠️ LE MESSAGE DE LA DOUBLE DÉCLARATION QUI SE CONTREDIT, dit UNE FOIS par couple (voir `_deja_signalees`, dont
+## c'est le même remède) : ces portes se lisent à chaque création, à chaque montée de niveau et à chaque
+## rafraîchissement d'écran, donc une ligne par appel noierait le journal.
+##
+## ⭐ ET LA RÈGLE EST DONNÉE, pas seulement le défaut : c'est la FICHE de la sous-classe qui gagne (« elle appartient à
+## X »), parce que c'est elle qui porte sa liste de sorts, ses capacités et son niveau d'accès.
+##
+## ⚠️ C'EST UN AVERTISSEMENT, PAS UNE ERREUR (à la différence d'une définition ABSENTE, qui casse l'affichage d'une
+## fiche et que `_signaler_la_definition_absente` annonce en erreur) : ici les deux fiches existent, le moteur sait
+## parfaitement continuer sans celle qu'il écarte, et il ne reste qu'une liste à corriger.
+static func _signaler_la_sous_classe_mal_accrochee(
+	identifiant: String,
+	id_classe: GameConstants.Classes,
+	parente_declaree: GameConstants.Classes
+) -> void:
+	var cle := "sous-classe-mal-accrochee:%s:%d" % [identifiant, int(id_classe)]
+	if _deja_signalees.has(cle):
+		return
+	_deja_signalees[cle] = true
+	push_warning(
+		"La classe %s liste la sous-classe « %s », qui se déclare pour %s : elle est ÉCARTÉE de la liste de la "
+		% [identifiant_de_classe(id_classe), identifiant, identifiant_de_classe(parente_declaree)]
+		+ "classe. C'est un défaut de DONNÉES — corriger la fiche (`classe_parente`) ou la liste de la classe."
+	)
+
+
 ## COMMENT ON MONTE DE NIVEAU — la seule règle qui appartient à la PARTIE et non à la classe. Elle
 ## vit dans la configuration de partie (ConfigurationPartie.mode_montee), qu'un écran peut changer
 ## en cours de route ; sans configuration chargée, `ConfigurationPartie.get_active()` répond à sa
@@ -896,6 +1056,11 @@ static func _construire(forcer: bool = false) -> void:
 	_races.clear()
 	_classes_code.clear()
 	_races_code.clear()
+	# ⚠️ Les BACKGROUNDS n'ont pas de version « code » : leur catalogue est ce que le disque donne, et rien d'autre
+	# (voir le bandeau de DOSSIER_BACKGROUNDS). Vider suffit donc à les oublier proprement.
+	_backgrounds.clear()
+	# ⚠️ LES SOUS-CLASSES NON PLUS : même famille de données, même absence de repli en code.
+	_sous_classes.clear()
 
 	for id_classe in ARCHETYPE_PAR_CLASSE:
 		var def_classe := _fabriquer_classe(id_classe)
@@ -943,6 +1108,23 @@ static func _construire(forcer: bool = false) -> void:
 const DOSSIER_CLASSES: String = "res://Resources/Classes"
 const DOSSIER_RACES: String = "res://Resources/Races"
 
+## ⭐⭐⭐⭐⭐ LES BACKGROUNDS DU PERSONNAGE — le dossier où l'auteur les écrit (6 janv. 2027).
+##
+## ⚠️⚠️ UN DOSSIER ABSENT OU VIDE N'EST **PAS** UNE ERREUR, et c'est TOUTE la différence avec les deux dossiers
+## ci-dessus. Une classe et une race sont des valeurs du MOTEUR : une partie sans elles n'a pas de personnage à
+## créer, donc un dossier vide est un défaut de configuration qu'on signale. Un background, lui, est un EXTRA —
+## le d100 n'en connaît même pas la notion, et l'auteur l'a écrit ainsi (« ça me semble pas compliqué, il apporte
+## quelques extras »). Un jeu qui n'en déclare aucun se joue exactement comme avant, en silence : c'est le
+## résultat voulu, pas un manque à combler.
+const DOSSIER_BACKGROUNDS: String = "res://Resources/Backgrounds"
+
+## ⭐⭐⭐⭐⭐ LES SOUS-CLASSES DU PERSONNAGE — le dossier où l'auteur les écrit (6 janv. 2027).
+##
+## ⚠️ MÊME RÈGLE QUE POUR LES BACKGROUNDS, et pour la même raison : une sous-classe est un EXTRA, pas une valeur du
+## moteur. Un dossier vide ou absent veut donc dire « ce jeu n'en propose aucune » (le d100), jamais une erreur de
+## configuration — c'est la différence avec les classes et les races, dont le dossier vide est un défaut d'auteur.
+const DOSSIER_SOUS_CLASSES: String = "res://Resources/SousClasses"
+
 ## Les dossiers réellement fouillés. Ce sont des VARIABLES, pas des constantes : l'auteur range ses
 ## ressources comme il l'entend (il peut déplacer un dossier demain), et la suite de tests peut les
 ## pointer sur un dossier d'essai sans jamais toucher à ceux du projet.
@@ -962,6 +1144,29 @@ static var dossier_races: String = DOSSIER_RACES
 ## sauvegardes et les monstres passent par l'IDENTIFIANT, jamais par le catalogue.
 static var dossier_du_jeu_classes: String = ""
 static var dossier_du_jeu_races: String = ""
+
+## ⭐⭐⭐⭐⭐ LE DOSSIER DES BACKGROUNDS, ET IL N'A PAS DE JUMEAU DANS LA CONFIGURATION DE PARTIE.
+##
+## ⚠️ C'est une VARIABLE (redirigeable par une suite de tests, comme les deux au-dessus) mais elle n'est PAS pilotée
+## par `ConfigurationPartie` : un background n'a aucun effet sur la partie — ni sur les caractéristiques, ni sur la
+## progression, ni sur les dés —, c'est de la seule donnée de création. La DÉCOUPER par jeu se fait donc par le
+## DOSSIER (« Resources/Backgrounds/d20_edited » est fouillé récursivement, comme les classes) et par le champ
+## `systeme` de chaque fiche, que lit `get_backgrounds_du_systeme`. Si un jour un jeu doit en proposer d'autres que
+## ceux du moteur, le champ à ajouter à ConfigurationPartie est `dossier_backgrounds` — pas avant.
+static var dossier_backgrounds: String = DOSSIER_BACKGROUNDS
+
+## Les backgrounds lus au dernier chargement, indexés par identifiant (voir DOSSIER_BACKGROUNDS pour la raison pour
+## laquelle il n'y a AUCUNE définition construite en code derrière).
+static var _backgrounds: Dictionary = {}
+
+## ⭐⭐⭐⭐⭐ LE DOSSIER DES SOUS-CLASSES, ET IL SUIT LA MÊME RÈGLE QUE CELUI DES BACKGROUNDS : une VARIABLE (une suite
+## d'essais la redirige), aucun jumeau dans la configuration de partie, et un dossier vide ou absent qui ne signale
+## rien. Voir DOSSIER_SOUS_CLASSES juste au-dessus.
+static var dossier_sous_classes: String = DOSSIER_SOUS_CLASSES
+
+## Les sous-classes lues au dernier chargement, indexées par identifiant — comme les backgrounds, et comme eux sans
+## aucune définition fabriquée en code derrière.
+static var _sous_classes: Dictionary = {}
 
 ## Les identifiants que le dossier RÉELLEMENT LU a définis. C'est EUX qui font le catalogue d'un jeu
 ## : on retient ce que le disque a donné, jamais ce qu'on a demandé — un dossier absent ne propose
@@ -1115,6 +1320,32 @@ static func _charger_les_ressources() -> void:
 		_races[id_race] = (races[id_race] as DefinitionRace).duplicate(true)
 		_ids_du_dossier_races[id_race] = true
 
+	# ⭐⭐⭐⭐⭐ LES BACKGROUNDS, ET EUX SEULS PEUVENT NE PAS ÊTRE LÀ. Il n'y a ici NI erreur de configuration NI
+	# repli : un dossier vide, un dossier absent, ou aucun dossier déclaré donnent tous le même résultat — une
+	# partie sans backgrounds, c'est-à-dire exactement ce que faisaient le d100 et le d20 avant ce chantier. C'est
+	# la seule famille du catalogue dans ce cas, et c'est voulu (voir le bandeau de DOSSIER_BACKGROUNDS).
+	#
+	# ⚠️ On les COPIE comme les classes et les races, pour la même raison qu'elles : Godot rend le MÊME objet depuis
+	# son cache de ressources à chaque rechargement, et un écran qui écrirait dans une définition la collerait au
+	# .tres pour toute la session.
+	var dossier_b := dossier_backgrounds
+	var backgrounds := charger_backgrounds_du_dossier(dossier_b) if not dossier_b.is_empty() else {}
+	for id_background in backgrounds:
+		_backgrounds[id_background] = (backgrounds[id_background] as DefinitionBackground).duplicate(true)
+
+	# ⭐⭐⭐⭐⭐ ET LES SOUS-CLASSES, AVEC LA MÊME TOLÉRANCE : un dossier vide, un dossier absent ou aucun dossier
+	# déclaré donnent tous une partie sans sous-classes — ce qu'étaient le d100 et le d20 avant ce chantier.
+	#
+	# ⚠️ ELLES SE COPIENT AUSSI (comme les classes, les races et les backgrounds) : Godot rend le MÊME objet depuis son
+	# cache de ressources à chaque rechargement, et une dérogation écrite dans une définition se collerait au .tres
+	# pour toute la session.
+	var dossier_s := dossier_sous_classes
+	var sous_classes := charger_sous_classes_du_dossier(dossier_s) if not dossier_s.is_empty() else {}
+	for id_sous_classe in sous_classes:
+		_sous_classes[id_sous_classe] = (
+			sous_classes[id_sous_classe] as DefinitionSousClasse
+		).duplicate(true)
+
 	# ⚠️ RIEN n'est appliqué par-dessus ce que le fichier déclare : il n'y a plus de style de magie
 	# ni de restriction de race à imposer (voir le bandeau du haut du fichier). Ne restent que les
 	# dérogations de système, qui sont une donnée du moteur et non du style de jeu.
@@ -1195,6 +1426,64 @@ static func charger_races_du_dossier(dossier: String) -> Dictionary:
 			)
 		trouvees[def_race.id] = def_race
 		chemins[def_race.id] = chemin
+	return trouvees
+
+
+## Les BACKGROUNDS d'un dossier, RÉCURSIVEMENT comme les classes et les races (l'auteur range par système), indexés
+## par leur identifiant.
+##
+## ⚠️⚠️ ELLE EST LA SEULE DES TROIS À POUVOIR NE RIEN TROUVER SANS QUE CE SOIT UN DÉFAUT : un dossier vide rend un
+## dictionnaire vide, et l'appelant n'a rien à signaler (voir le bandeau de DOSSIER_BACKGROUNDS). Ce qui EST
+## signalé, en revanche, ce sont les vrais défauts d'écriture — un fichier qui n'est pas une DefinitionBackground,
+## ou une fiche sans identifiant : dans les deux cas il est ignoré, jamais en silence.
+static func charger_backgrounds_du_dossier(dossier: String) -> Dictionary:
+	var trouves := {}
+	var chemins := {}
+	for chemin in GameConstants.fichiers_de(dossier):
+		var charge := load(chemin)
+		if not (charge is DefinitionBackground):
+			push_warning("%s n'est pas une définition de background : ignoré" % chemin)
+			continue
+		var def_background: DefinitionBackground = charge
+		# ⚠️ L'identifiant est la CLÉ du catalogue : une fiche sans identifiant serait introuvable par une fiche de
+		# personnage. On l'écarte en le disant, plutôt que d'indexer une chaîne vide (qui écraserait la suivante).
+		if def_background.id.strip_edges().is_empty():
+			push_warning("%s : background sans identifiant : ignoré" % chemin)
+			continue
+		if trouves.has(def_background.id):
+			push_warning(
+				"Deux ressources pour le background %s : %s remplace %s"
+				% [def_background.id, chemin, chemins[def_background.id]]
+			)
+		trouves[def_background.id] = def_background
+		chemins[def_background.id] = chemin
+	return trouves
+
+
+## Les SOUS-CLASSES d'un dossier, RÉCURSIVEMENT comme tout le catalogue, indexées par leur identifiant.
+##
+## ⚠️ ELLE PEUT NE RIEN TROUVER SANS QUE CE SOIT UN DÉFAUT (voir DOSSIER_SOUS_CLASSES) : un dossier vide rend un
+## dictionnaire vide, et l'appelant n'a rien à signaler. Ce qui EST signalé, en revanche, ce sont les vrais défauts
+## d'écriture — un fichier qui n'est pas une DefinitionSousClasse, ou une fiche sans identifiant.
+static func charger_sous_classes_du_dossier(dossier: String) -> Dictionary:
+	var trouvees := {}
+	var chemins := {}
+	for chemin in GameConstants.fichiers_de(dossier):
+		var charge := load(chemin)
+		if not (charge is DefinitionSousClasse):
+			push_warning("%s n'est pas une définition de sous-classe : ignoré" % chemin)
+			continue
+		var def_sous_classe: DefinitionSousClasse = charge
+		if def_sous_classe.id.strip_edges().is_empty():
+			push_warning("%s : sous-classe sans identifiant : ignorée" % chemin)
+			continue
+		if trouvees.has(def_sous_classe.id):
+			push_warning(
+				"Deux ressources pour la sous-classe %s : %s remplace %s"
+				% [def_sous_classe.id, chemin, chemins[def_sous_classe.id]]
+			)
+		trouvees[def_sous_classe.id] = def_sous_classe
+		chemins[def_sous_classe.id] = chemin
 	return trouvees
 
 

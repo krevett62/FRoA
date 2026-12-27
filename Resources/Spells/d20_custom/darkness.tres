@@ -7,6 +7,7 @@
 script = ExtResource("2_eosma")
 id = "darkness"
 nom = "Darkness"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, M (bat fur and a drop of pitch or piece of coal)
 
 Magical darkness spreads from a point you choose within range to fill a 15-foot radius sphere for the duration. The darkness spreads around corners. A creature with darkvision can't see through this darkness, and nonmagical light can't illuminate it.

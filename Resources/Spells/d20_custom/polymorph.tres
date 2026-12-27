@@ -7,6 +7,7 @@
 script = ExtResource("2_8j0ts")
 id = "polymorph"
 nom = "Polymorph"
+classes = Array[int]([7, 12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a caterpillar cocoon)
 
 This spell transforms a creature with at least 1 hit point that you can see within range into a new form. An unwilling creature must make a Wisdom saving throw to avoid the effect. A shapechanger automatically succeeds on this saving throw.

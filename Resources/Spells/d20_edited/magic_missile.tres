@@ -19,6 +19,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_vnav5")
 id = "magic_missile"
 nom = "Magic Missile"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You create three glowing darts of magical force. Each dart hits a creature of your choice that you can see within range. A dart deals 1d4+1 force damage to its target. The darts all strike simultaneously and you can direct them to hit one creature or several.

@@ -19,6 +19,7 @@ si_reussite = 2
 script = ExtResource("2_c8yju")
 id = "lightning_bolt"
 nom = "Lightning Bolt"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (100-foot line)   —   Durée : Instantaneous   —   Composantes : V, S, M (a bit of fur and a rod of amber, crystal, or glass)
 
 A stroke of lightning forming a line of 100 feet long and 5 feet wide blasts out from you in a direction you choose. Each creature in the line must make a Dexterity saving throw. A creature takes 8d6 lightning damage on a failed save, or half as much damage on a successful one.

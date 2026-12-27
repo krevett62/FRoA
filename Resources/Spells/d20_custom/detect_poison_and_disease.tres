@@ -7,6 +7,7 @@
 script = ExtResource("2_scsye")
 id = "detect_poison_and_disease"
 nom = "Detect Poison and Disease"
+classes = Array[int]([3, 12, 5, 6])
 description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a yew leaf)
 
 For the duration, you can sense the presence and location of poisons, poisonous creatures, and diseases within 30 feet of you. You also identify the kind of poison, poisonous creature, or disease in each case.

@@ -221,9 +221,14 @@ func test_la_liste_d_une_classe_suit_la_meme_regle() -> void:
 	perso.spell_slots_actuels.assign([_sort.niveau_slot])
 
 	_sort.edition = def_classe.edition
-	_egal(
-		perso.appliquer_sorts_de_liste().size(), 1,
-		"Le sort de l'édition de la classe entre dans sa liste"
+	var de_l_edition := perso.appliquer_sorts_de_liste()
+	# ⚠️⚠️ ON REGARDE SI CE SORT-LÀ EST ENTRÉ, ET NON COMBIEN LA LISTE EN REND (6 janv. 2027) : la classe
+	# reçoit AUSSI tout ce que le champ `classes` des sorts lui donne (la passe de données du même jour
+	# rattache les 408 sorts du compendium à leurs classes), et un compte fixe serait tombé pour cette raison,
+	# qui n'est pas celle de cet essai.
+	_verifier(
+		de_l_edition.has(_sort),
+		"Le sort de l'édition de la classe entre dans sa liste (%d sort(s) reçus)" % de_l_edition.size()
 	)
 
 	var oublie := FicheEntite.new()
@@ -233,8 +238,9 @@ func test_la_liste_d_une_classe_suit_la_meme_regle() -> void:
 	oublie.spell_slots_max.assign([_sort.niveau_slot])
 	oublie.spell_slots_actuels.assign([_sort.niveau_slot])
 	_sort.edition = _une_autre_edition(def_classe.edition)
-	_egal(
-		oublie.appliquer_sorts_de_liste().size(), 0,
+	var autre_edition := oublie.appliquer_sorts_de_liste()
+	_verifier(
+		not autre_edition.has(_sort),
 		"Le même sort, dans une autre édition, n'entre PAS dans la liste"
 	)
 

@@ -7,6 +7,7 @@
 script = ExtResource("2_4mtks")
 id = "antilife_shell"
 nom = "Antilife Shell"
+classes = Array[int]([12])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self (10-foot radius)   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 A shimmering barrier extends out from you in a 10-foot radius and moves with you, remaining centered on you and hedging out creatures other than undead and constructs.

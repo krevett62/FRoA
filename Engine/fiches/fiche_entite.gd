@@ -39,7 +39,7 @@ func _validate_property(propriete: Dictionary) -> void:
 			)
 		# ⚠️ LES COMPÉTENCES, ELLES, VIENNENT DU CATALOGUE : une fiche règle parfois une compétence qu'elle n'a pas encore
 		# choisie (le degré d'un personnage créé à la main), et la liste de ses propres compétences serait alors vide.
-		"degres_competences", "rangs_competences", "bonus_competences_kits":
+		"degres_competences", "rangs_competences", "bonus_competences_kits", "maitrises_des_kits":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
 		# LES TROIS JETS DE SAUVEGARDE : le vocabulaire vit dans `GameConstants.SAUVEGARDES` (« viguer » ne maîtrisait rien).
 		"sauvegardes_maitrisees":
@@ -329,6 +329,34 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var classe: GameConstants.Classes = GameConstants.Classes.MONSTRE
 ## La RACE de la créature (`GameConstants.Races` — MONSTRE, pour un monstre).
 @export var race: GameConstants.Races = GameConstants.Races.MONSTRE
+## ⭐⭐⭐⭐⭐ LE PASSÉ DE CE PERSONNAGE — l'identifiant de son background (`DefinitionBackground`), ou RIEN.
+##
+## C'est ce qu'il était AVANT d'embrasser sa classe : un acolyte, un soldat, un criminel. Il s'ajoute à la classe,
+## il ne la remplace pas — voir `appliquer_background()`, qui est son unique porte d'entrée.
+##
+## ⚠️⚠️ UNE CHAÎNE LIBRE, ET PAS UN ÉNUMÉRÉ (comme `classe` et `race` juste au-dessus, et c'est la différence
+## importante) : une classe et une race sont des valeurs du MOTEUR, dont l'index est sauvegardé ; un background est
+## de la DONNÉE, rangée au catalogue comme un sort ou un objet. On peut donc en ajouter, en renommer et en retirer
+## sans jamais toucher au code — et une fiche dont la valeur est vide (tout le bestiaire, et tout personnage créé
+## dans un jeu qui n'en déclare aucun) est parfaitement normale : elle s'appelle « pas de passé », elle ne se
+## signale pas, et rien ne change pour elle.
+##
+## ⭐⭐ ELLE EST SAUVEGARDÉE (c'est un champ de la fiche, pas un calcul), donc un personnage garde son passé toute
+## sa vie — y compris si l'auteur retire la fiche du catalogue : il ne reçoit simplement plus rien de ce côté-là.
+@export var background: String = ""
+## ⭐⭐⭐⭐⭐ LA SOUS-CLASSE DE CE PERSONNAGE — l'identifiant de sa « semi-classe » (`DefinitionSousClasse`), ou RIEN.
+##
+## C'est la voie qu'il a choisie PARMI celles que sa classe ouvre : le domaine d'un clerc, l'école d'un mage, le
+## chevalier occultiste d'un guerrier. Elle se lit EN PLUS de la classe (voir `appliquer_sous_classe`), jamais à sa
+## place.
+##
+## ⚠️⚠️ ELLE ARRIVE PAR UN CHOIX, PAS À LA CRÉATION (sauf si `niveau = 1`) : le jour où la classe l'ouvre, une entrée
+## de type « sous_classe » vient dans `choix_en_attente`, et c'est `choisir_sous_classe` qui l'écrit ici. Tant qu'elle
+## est vide, la fiche ne reçoit rien d'elle — ni capacités, ni sorts, ni emplacements.
+##
+## ⚠️ UNE CHAÎNE LIBRE, SAUVEGARDÉE, comme le background : de la donnée pure, qui voyage dans la sauvegarde et qu'une
+## fiche garde même si l'auteur retire la sous-classe du catalogue (elle n'ajoute alors simplement plus rien).
+@export var sous_classe: String = ""
 ## L'ALIGNEMENT de la créature (`GameConstants.Alignements`).
 @export var alignement: GameConstants.Alignements = GameConstants.Alignements.NEUTRAL
 
@@ -663,6 +691,24 @@ const EDITION_SELON_LA_CLASSE: int = -1
 ##    • VALEUR — le degré, un float : `0.0` aucune, `0.5` à demi, `1.0` maîtrise, `2.0` expertise.
 ##    • Exemple : `{ "perception": 1.0, "discretion": 2.0 }`
 @export var degres_competences: Dictionary[String, float] = {}
+## ⭐⭐⭐⭐⭐ LES COMPÉTENCES QU'UN KIT A APPRISES — le PASSÉ, pour l'instant (6 janv. 2027).
+##
+## C'est le pendant de `bonus_competences_kits` pour les DEGRÉS : ce que la classe, la race et le background
+## AJOUTENT aux compétences, sans que ce soit un choix du joueur ni une dépense de points.
+##
+## ⚠️⚠️ POURQUOI ELLE EST À PART DE `degres_competences`, ET NON DEDANS — deux raisons, toutes deux mesurables :
+##   • `get_competences_maitrisees()` compte les degrés écrits dans `degres_competences` pour savoir combien de
+##     choix la CLASSE a déjà consommés. Un savoir de passé qui s'y rangerait mangerait un des deux choix d'un
+##     mage ou d'un voleur, alors que la 5e les accorde EN PLUS ;
+##   • et un degré s'efface (décocher, `definir_degre_competence(cle, 0.0)`), un passé ne s'efface pas : celui-là
+##     reste, et l'écran le montre coché sans le rendre cliquable.
+##
+## ⭐ FORME : `Array[String]`, en identifiants NORMALISÉS (`GameConstants.competence_principale`) — « desamorcage »
+## s'écrit « crochetage », comme partout ailleurs pour les compétences.
+##
+## ⚠️ ELLE EST SAUVEGARDÉE (comme `bonus_competences_kits`) : c'est elle qui dit que la maîtrise vient d'un kit et
+## non d'un choix, et une fiche rechargée doit pouvoir répondre la même chose qu'une fiche fraîche.
+@export var maitrises_des_kits: Array[String] = []
 
 @export_group("Attaque naturelle")
 ## Les DÉGÂTS de l'attaque NATURELLE de la créature (« 1d2 »), celle qui frappe quand aucune arme n'est tenue.
@@ -737,6 +783,21 @@ const EDITION_SELON_LA_CLASSE: int = -1
 ##    • CLÉ — l'identifiant du sort (comme `usages_max_capacites`, ex. « fireball ») ;
 ##    • VALEUR — les minutes totales (`TempsJeu.get_minutes_totales()`) à partir desquelles on peut retenter.
 @export var reessais_de_parchemin: Dictionary[String, float] = {}
+## ⭐⭐⭐⭐⭐ LES SORTS QU'UN PARCHEMIN A APPRIS (6 janv. 2027, retour de l'auteur : « en prenant le "total" de
+## sorts connus, le mage peut aussi apprendre depuis des parchemins et ces sorts-là ne doivent pas être
+## considérés dans ce "total" »).
+##
+## Ce que la CLASSE demande est un compte de ce qu'ELLE fait apprendre ; ce qu'une RECOPIE ajoute est un EXTRA,
+## payé par l'étude d'un objet. Les deux se rangent au même endroit — le grimoire — et seul ce champ dit d'où
+## vient chacun : `apprendre_sort` est la porte de la recopie (voir Parchemins.recopier, son unique appelant),
+## `apprendre_capacite` celle de la classe et de ses choix.
+##
+## ⭐ FORME : `Array[String]` — les IDENTIFIANTS des sorts recopiés (mêmes clés que `reessais_de_parchemin`).
+## ⚠️⚠️ C'EST UNE DONNÉE D'INSTANCE, et c'est voulu : deux mages qui recopient le même parchemin ont chacun la
+## leur, et elle voyage dans la sauvegarde avec la fiche, comme le grimoire. ⚠️ Un sort appris ainsi reste un
+## EXTRA toute sa vie : la liste de sa classe et ses choix ne le reprennent pas, puisque le personnage le
+## connaît déjà (voir FicheEntite.get_nb_sorts_connus).
+@export var sorts_de_parchemin: Array[String] = []
 ## Nombre d'usages propre à CETTE fiche pour une capacité limitée (identifiant → nombre).
 ## Le classeur d'origine donne ce nombre par MONSTRE, pour des pouvoirs partagés : il ne peut
 ## donc pas vivre sur la capacité. Vide, c'est `FicheCapacite.usages_max` qui décide.
@@ -1233,20 +1294,25 @@ func reinitialiser_competences() -> void:
 	degres_competences.clear()
 
 
-## Répartit les bonus de compétence de la CLASSE et de la RACE sur la fiche, PAR ÉCART
-## (voir bonus_competences_kits) : la classe et la race s'additionnent, et rappeler cette
-## fonction — la création le fait deux fois, une fois par définition — ne double jamais rien.
+## Répartit les bonus de compétence de la CLASSE, de la RACE et du BACKGROUND sur la fiche, PAR ÉCART
+## (voir bonus_competences_kits) : les trois s'additionnent, et rappeler cette fonction — la création
+## le fait trois fois, une fois par définition — ne double jamais rien.
 ## Renvoie la phrase de journal de ce qui vient d'être accordé.
 ##
 ## ⭐⭐ ELLE EST DONC REJOUABLE, ET C'EST CE QUE LA MONTÉE FAIT (8 déc. 2026, demande de l'auteur) :
 ## la classe est relue AU NIVEAU COURANT (`get_competence` accepte le niveau), si bien qu'un bonus
 ## écrit en FORMULE — « 2+niveau/3 » — progresse tout seul, tandis qu'un bonus fixe ne bouge pas
-## (l'écart entre les deux niveaux vaut alors 0). La race, elle, ne dépend pas du niveau : elle
-## garde son appel sans niveau.
+## (l'écart entre les deux niveaux vaut alors 0). La race et le background, eux, ne dépendent pas du
+## niveau : ils gardent leur appel sans niveau.
+##
+## ⚠️⚠️ LA SOMME EST LE POINT IMPORTANT (6 janv. 2027, ajout du background) : c'est l'ÉCART entre la
+## somme des TROIS sources et ce qui a déjà été accordé (`bonus_competences_kits`) qui est reposé. Une
+## quatrième source, le jour où elle viendra, s'ajoute à cette somme — jamais une porte de plus.
 func appliquer_competences_de_naissance() -> Array[String]:
 	var logs: Array[String] = []
 	var def_classe := get_definition_classe()
 	var def_race := get_definition_race()
+	var def_background := get_definition_background()
 	var apports := PackedStringArray()
 	for competence in COMPETENCES_CONNUES:
 		var apport := 0
@@ -1254,6 +1320,8 @@ func appliquer_competences_de_naissance() -> Array[String]:
 			apport += def_classe.get_competence(competence, level)
 		if def_race != null:
 			apport += def_race.get_competence(competence)
+		if def_background != null:
+			apport += def_background.get_competence(competence)
 		var ancien := int(bonus_competences_kits.get(competence, 0))
 		if apport != ancien:
 			_poser_competence(competence, get_bonus_competence(competence) - ancien + apport)
@@ -2270,7 +2338,15 @@ func get_caracteristique_incantation() -> GameConstants.Abilities:
 	if caracteristique_incantation != GameConstants.Abilities.NONE:
 		return caracteristique_incantation
 	var def_classe := get_definition_classe()
-	return def_classe.caracteristique_incantation if def_classe != null else GameConstants.Abilities.NONE
+	if def_classe != null and def_classe.caracteristique_incantation != GameConstants.Abilities.NONE:
+		return def_classe.caracteristique_incantation
+	# ⭐⭐⭐⭐⭐ ET SA SOUS-CLASSE EN DERNIER (6 janv. 2027) : c'est ce qui donne une caractéristique d'incantation à une
+	# classe qui n'en avait aucune — un GUERRIER dont la voie ouvre la magie lance alors ses sorts sur ce que la voie
+	# déclare (`DefinitionSousClasse.caracteristique_incantation`), au lieu de les lancer sur rien.
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null:
+		return def_sous_classe.caracteristique_incantation
+	return GameConstants.Abilities.NONE
 
 
 ## La CROISSANCE DU DD de cette créature (voir DefinitionClasse.scaling_dd) : celle de sa FICHE d'abord —
@@ -2281,7 +2357,12 @@ func get_scaling_dd() -> String:
 	if not scaling_dd.strip_edges().is_empty():
 		return scaling_dd
 	var def_classe := get_definition_classe()
-	return def_classe.scaling_dd if def_classe != null else ""
+	if def_classe != null and not def_classe.scaling_dd.strip_edges().is_empty():
+		return def_classe.scaling_dd
+	# ⭐⭐⭐ ET SA SOUS-CLASSE EN DERNIER (6 janv. 2027), comme la caractéristique d'incantation juste au-dessus : c'est
+	# la voie qui dit comment le DD grandit quand la classe ne le dit pas.
+	var def_sous_classe := get_definition_sous_classe()
+	return def_sous_classe.scaling_dd if def_sous_classe != null else ""
 
 
 ## ⭐⭐ L'ATTAQUE MAGIQUE DE CE PERSONNAGE — le jet d'attaque de ses sorts, et la ligne que sa fiche
@@ -3028,9 +3109,19 @@ const EXPERTISE := 2.0
 ## `degres_competences` — autrement elle compterait comme un des choix de la classe, et
 ## disparaîtrait au premier changement d'édition.
 func get_degre_competence(competence: String) -> float:
-	var degre := float(degres_competences.get(GameConstants.competence_principale(competence), 0.0))
+	var cle := GameConstants.competence_principale(competence)
+	var degre := float(degres_competences.get(cle, 0.0))
 	if degre > 0.0:
 		return degre
+	# ⭐⭐⭐⭐⭐ CE QU'UN KIT A APPRIS — le passé, aujourd'hui (6 janv. 2027, demande de l'auteur : « un champ
+	# compétences maîtrisées pour la 5ᵉ »). ⚠️⚠️ IL SE LIT APRÈS LE DICTIONNAIRE, ET C'EST IMPORTANT : une EXPERTISE
+	# (degré 2.0, écrite dans `degres_competences`) doit continuer de gagner sur la maîtrise du passé, sinon un
+	# voleur dont le passé savait déjà se cacher ne pourrait jamais y devenir expert.
+	# ⚠️ Cet ordre vaut pour les TROIS lectures qui passent par ici — `get_terme_edition` (le bonus de la 5ᵉ et
+	# l'entraînement de la 4ᵉ), `get_marque_competence` (la pastille M/E de la fiche) et `competence_est_maitrisee`
+	# (la case de l'écran) —, donc le passé s'affiche et se jette comme n'importe quelle maîtrise.
+	if maitrises_des_kits.has(cle):
+		return MAITRISE
 	var def_classe := get_definition_classe()
 	# ⚠️ La demi-maîtrise est une règle de la 5e (« touche-à-tout ») : en 4e le terme de l'édition
 	# lit « degré > 0 » pour décider de l'entraînement fixe, et un degré de 0.5 y donnerait +5 sur
@@ -3048,6 +3139,34 @@ func get_degre_competence(competence: String) -> float:
 ## maîtrise, elle ne la remplace pas.
 func competence_est_maitrisee(competence: String) -> bool:
 	return get_degre_competence(competence) >= MAITRISE
+
+
+## ⭐⭐⭐⭐⭐ Vrai si c'est un KIT QUI A APPRIS CETTE COMPÉTENCE — le passé d'un personnage, aujourd'hui.
+##
+## ⚠️⚠️ C'EST LA QUESTION QUE L'ÉCRAN POSE POUR NE PAS LAISSER DÉCOCHER CE QU'ON N'A PAS CHOISI (voir
+## `SelecteurCompetences`) : la case d'un savoir de passé s'affiche cochée et RESTE cochée, parce que
+## `definir_degre_competence(cle, 0.0)` efface un degré mais n'efface pas un passé. Sans cette distinction, la case
+## reviendrait cochée toute seule sous le doigt du joueur, sans rien lui expliquer.
+func est_une_maitrise_de_kit(competence: String) -> bool:
+	return maitrises_des_kits.has(GameConstants.competence_principale(competence))
+
+
+## LE GESTE QUI POSE UNE MAÎTRISE VENUE D'UN KIT (le passé) : elle s'ajoute à la liste, en identifiant normalisé, et
+## ne touche JAMAIS `degres_competences` — donc elle ne consomme aucun des choix de la classe et ne peut pas être
+## confondue avec un choix du joueur.
+##
+## ⚠️ ELLE EST REPLAYABLE : rappeler ce geste pour une compétence déjà apprise ne la double pas (c'est une liste,
+## pas un compteur), et une EXPERTISE déjà posée n'est pas rabaissée (elle vit dans le dictionnaire, qui gagne).
+## Rend false quand il n'y avait rien à faire — un nom de compétence que le moteur ne connaît pas est ignoré en
+## silence, comme un identifiant introuvable ailleurs dans une fiche.
+func poser_maitrise_de_kit(competence: String) -> bool:
+	var cle := GameConstants.competence_principale(competence)
+	if not COMPETENCES_CONNUES.has(cle):
+		return false
+	if maitrises_des_kits.has(cle):
+		return false
+	maitrises_des_kits.append(cle)
+	return true
 
 
 ## Vrai si la compétence est passée en EXPERTISE (le double de la maîtrise).
@@ -3568,6 +3687,14 @@ func arriver_du_roster() -> void:
 	if def_classe != null:
 		memorisation_requise = def_classe.memorisation_requise
 	arriver_plein()
+	# ⭐⭐⭐ ET SES SORTS (6 janv. 2027, retour de l'auteur : « le clerc a "connaît toute sa liste" de coché,
+	# cependant il n'apprend aucun sort en montant de niveau automatiquement » et « les personnages du roster
+	# devraient avoir un choix/ajout de sorts si leur liste actuelle est plus petite que ce dont ils ont le
+	# droit — ce n'est pas le cas actuellement »).
+	# ⚠️ UN PERSONNAGE DE ROSTER N'ÉTAIT JAMAIS PASSÉ PAR LÀ : la naissance et la montée de niveau donnent les
+	# sorts d'une classe, mais une fiche écrite à la main (ou importée) traverse l'une sans l'autre — elle
+	# gardait donc le grimoire de son instantané, soit rien du tout, soit moins que son dû.
+	rattraper_les_sorts_manquants()
 	# ⭐⭐⭐ ET SON SIGNE DE CHANCE (d20 seulement) : un personnage de ROSTER en tire un en entrant en jeu,
 	# exactement comme une recrue du centre d'entraînement — demande de l'auteur (10 déc. 2026) : « A la
 	# création au centre d'entraînement ou à l'initialisation du roster de base, chaque personnage tire une
@@ -7978,6 +8105,32 @@ func get_definition_race() -> DefinitionRace:
 	return DefinitionsPersonnage.get_race(race)
 
 
+## ⭐⭐⭐⭐⭐ LA DÉFINITION DE SON BACKGROUND, ou null — et c'est le CAS NORMAL, pas un défaut.
+##
+## ⚠️⚠️ NULL A DEUX CAUSES, ET AUCUNE N'EST UNE ERREUR : la fiche ne nomme aucun passé (tout le bestiaire, et tout
+## personnage d'un jeu sans backgrounds), ou elle en nomme un que le catalogue ne porte plus (l'auteur a retiré la
+## fiche). Les trois portes de la création se contentent donc de ne RIEN ajouter — c'est pour ça que
+## `appliquer_background` n'a pas de ligne « définition absente » à écrire, contrairement à `appliquer_race`.
+func get_definition_background() -> DefinitionBackground:
+	return DefinitionsPersonnage.get_background(background)
+
+
+## ⭐⭐⭐⭐⭐ LA DÉFINITION DE SA SOUS-CLASSE, ou null — le cas normal d'un personnage qui n'en a pas (tout le bestiaire,
+## et tout personnage d'une classe qui n'ouvre rien).
+##
+## ⚠️ ⚠️ NULL A DEUX CAUSES, ET AUCUNE N'EST UNE ERREUR : la fiche n'en nomme aucune (la sous-classe n'a pas encore
+## été choisie), ou elle en nomme une que le catalogue ne porte plus. Les portes qui la lisent se contentent alors de
+## ne RIEN ajouter à ce que la classe donne — c'est ce qui fait qu'une fiche sans sous-classe se comporte exactement
+## comme avant ce chantier.
+func get_definition_sous_classe() -> DefinitionSousClasse:
+	return DefinitionsPersonnage.get_sous_classe(sous_classe)
+
+
+## Ce personnage a-t-il déjà choisi sa voie ?
+func a_une_sous_classe() -> bool:
+	return get_definition_sous_classe() != null
+
+
 ## La race autorise-t-elle cette classe ? ⭐ C'est SA règle, et elle seule : `DefinitionRace`
 ## `classes_autorisees`, écrite dans le fichier de la race. Aucune restriction n'est imposée de
 ## l'extérieur, et une liste vide — le cas de toutes les races qui ne disent rien — ouvre tout.
@@ -8071,8 +8224,11 @@ func appliquer_definition_classe() -> Array[String]:
 	elif not def_classe.de_sp.is_empty():
 		sp_max = maxi(1, DiceUtils.get_value(def_classe.de_sp, Options.get_pv_max_niveau_1()))
 	sp_actuels = get_sp_max_totale()
-	if def_classe.a_des_emplacements():
-		spell_slots_max = def_classe.get_emplacements(1)
+	# ⚠️ LA PORTE DE LA FICHE, plus celle de la classe seule (6 janv. 2027) : elle SOMME la classe et sa sous-classe, et
+	# c'est ce qui fait qu'un GUERRIER dont la voie ouvre la magie reçoit ses emplacements dès la naissance (voir
+	# get_emplacements_du_niveau et a_des_emplacements_de_sorts).
+	if a_des_emplacements_de_sorts():
+		spell_slots_max = get_emplacements_du_niveau(1)
 		spell_slots_actuels = spell_slots_max.duplicate()
 		# Un don qui ajoute des emplacements compte DÈS LA CRÉATION : le personnage peut s'en
 		# servir tout de suite (voir get_slots_max, et le repos qui les remplit ensuite).
@@ -8182,6 +8338,55 @@ func appliquer_race() -> Array[String]:
 	logs.append_array(appliquer_competences_de_naissance())
 	logs.append_array(appliquer_talents_de_race(def_race))
 	logs.append_array(appliquer_capacites_de_race(def_race))
+	return logs
+
+
+## ⭐⭐⭐⭐⭐ APPLIQUE LE PASSÉ DU PERSONNAGE, UNE SEULE FOIS (à la création, juste après sa classe).
+##
+## C'est la TROISIÈME source d'extras, et la plus simple : un background ne porte que trois choses — des
+## compétences, des capacités, des objets —, et les deux premières se donnent exactement comme celles d'une race ou
+## d'une classe. Les objets, eux, ne passent PAS par ici mais par la dotation de la création
+## (`CreationPersonnage.donner_l_equipement_de_depart`, qui lit la classe ET le background en une fois) : le sac est
+## une affaire de sac, pas de fiche.
+##
+## ⚠️⚠️ RIEN N'EST DOUBLE QUAND ON LA RAPPELLE : `apprendre_capacite` (`_ranger_capacite`) ne range jamais deux fois
+## la même capacité, et les compétences passent par l'écart de `appliquer_competences_de_naissance`. La rejouer
+## après coup est donc le geste d'un personnage créé sans passé à qui l'auteur en donne un.
+##
+## ⚠️ ELLE NE TOUCHE NI AUX CARACTÉRISTIQUES, NI AUX PV, NI AUX SAUVEGARDES, NI AUX EMPLACEMENTS DE SORTS, et ce
+## n'est pas un oubli : un background ne modifie pas la PROGRESSION (voir le bandeau de DefinitionBackground). Ce
+## qu'il voudrait ajouter de plus s'écrit dans une CAPACITÉ PASSIVE du catalogue, nommée dans ses `capacites`.
+func appliquer_background() -> Array[String]:
+	var logs: Array[String] = []
+	var def_background := get_definition_background()
+	if def_background == null:
+		# ⚠️ AUCUNE LIGNE DE JOURNAL ICI (voir get_definition_background) : « pas de passé » est le cas de tout le
+		# bestiaire et de tout personnage d'un jeu sans backgrounds — le signaler remplirait le journal de la
+		# création d'une phrase que personne n'a rien à faire de lire.
+		return logs
+
+	for identifiant in def_background.capacites:
+		var apprise := apprendre_capacite(identifiant)
+		if apprise == null:
+			# ⭐ MÊME RÈGLE QUE POUR UNE CLASSE : un identifiant introuvable se DIT (c'est une faute de frappe
+			# dans un .tres, la chose la plus utile à voir) et ne fait pas échouer la création pour autant.
+			logs.append("Capacité du passé introuvable : %s" % identifiant)
+			continue
+		logs.append("Capacité du passé : %s" % apprise.nom)
+
+	# ⭐⭐⭐⭐⭐ LES COMPÉTENCES QU'IL A APPRISES (6 janv. 2027) : la MAÎTRISE de la 4ᵉ et de la 5ᵉ, posée à part du
+	# dictionnaire des degrés — donc elle ne consomme AUCUN des choix de la classe (voir maitrises_des_kits).
+	# ⚠️ Elles se disent au journal, comme les autres : c'est ce que le joueur lit à la création.
+	var apprises := PackedStringArray()
+	for competence in def_background.competences_maitrisees:
+		if poser_maitrise_de_kit(competence):
+			apprises.append(GameConstants.get_nom_competence(competence))
+	if not apprises.is_empty():
+		logs.append("Compétence du passé : %s" % ", ".join(apprises))
+
+	# Les compétences viennent de la porte COMMUNE aux trois sources (classe + race + background) : elle rend sa
+	# propre phrase de journal, et c'est elle qui pose la somme.
+	logs.append_array(appliquer_competences_de_naissance())
 	return logs
 
 
@@ -8565,10 +8770,12 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 		reflexe += def_classe.get_sauvegarde("reflexe", level) - def_classe.get_sauvegarde("reflexe", niveau_precedent)
 		volonte += def_classe.get_sauvegarde("volonte", level) - def_classe.get_sauvegarde("volonte", niveau_precedent)
 
-		# 3ter. Les emplacements de sorts de la classe (une table, ou la formule) : les nouveaux
-		# arrivent pleins, ceux déjà dépensés le restent.
-		var emplacements_avant := def_classe.get_emplacements(niveau_precedent)
-		var emplacements_apres := def_classe.get_emplacements(level)
+		# 3ter. Les emplacements de sorts (une table, ou la formule) : les nouveaux arrivent pleins, ceux déjà dépensés
+		# le restent.
+		# ⚠️ LUS PAR LA FICHE, plus par la classe seule (6 janv. 2027) : elle SOMME la classe et sa sous-classe, donc une
+		# voie qui en apporte les fait grandir avec le niveau (voir get_emplacements_du_niveau).
+		var emplacements_avant := get_emplacements_du_niveau(niveau_precedent)
+		var emplacements_apres := get_emplacements_du_niveau(level)
 		if emplacements_apres != emplacements_avant:
 			_ajuster_emplacements(emplacements_avant, emplacements_apres)
 
@@ -8651,7 +8858,18 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 	# ⭐⭐⭐ TOUS LES NIVEAUX FRANCHIS (correctif du 15 déc. 2026, bug joué par l'auteur : « Kyra ne
 	# semble pas gagner gires au 13 ») : demander le seul niveau d'arrivée sautait les niveaux
 	# intermédiaires d'une montée de deux niveaux et plus.
-	for id_cap in def_classe.get_ids_capacites_entre(niveau_precedent + 1, level):
+	#
+	# ⭐⭐⭐⭐⭐ ET CELLES DE LA VOIE, DANS LE MÊME PASSAGE (6 janv. 2027) : une sous-classe donne ses capacités par palier,
+	# exactement comme une classe (DefinitionSousClasse.capacites), et une montée de plusieurs niveaux les franchit
+	# toutes. ⚠️ On réunit les DEUX listes AVANT de les apprendre, pour que le journal les lise dans l'ordre des niveaux
+	# et qu'une capacité nommée des deux côtés ne soit apprise — et annoncée — qu'une fois.
+	var ids_a_apprendre := def_classe.get_ids_capacites_entre(niveau_precedent + 1, level)
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null:
+		for id_cap in def_sous_classe.get_ids_capacites_entre(niveau_precedent + 1, level):
+			if not ids_a_apprendre.has(id_cap):
+				ids_a_apprendre.append(id_cap)
+	for id_cap in ids_a_apprendre:
 		var apprise := apprendre_capacite(id_cap)
 		if apprise == null:
 			logs.append("Capacité introuvable : %s" % id_cap)
@@ -8689,9 +8907,15 @@ func get_bonus_incantation(definition: DefinitionClasse = null) -> int:
 	var stat := caracteristique_incantation
 	if stat == GameConstants.Abilities.NONE:
 		var def_classe: DefinitionClasse = definition if definition != null else get_definition_classe()
-		if def_classe == null:
-			return 0
-		stat = def_classe.caracteristique_incantation
+		# ⚠️ NI LA CLASSE NI LA FICHE NE PARLENT : c'est SA SOUS-CLASSE qui décide (6 janv. 2027), et seulement elle —
+		# c'est le cas d'une classe qui n'a jamais lancé de sorts avant sa voie (voir get_caracteristique_incantation).
+		if def_classe == null or def_classe.caracteristique_incantation == GameConstants.Abilities.NONE:
+			var def_sous_classe := get_definition_sous_classe()
+			if def_sous_classe == null:
+				return 0
+			stat = def_sous_classe.caracteristique_incantation
+		else:
+			stat = def_classe.caracteristique_incantation
 	return get_modificateur(nom_stat_pour_ability(stat))
 
 
@@ -8718,10 +8942,38 @@ func apprendre_capacite(identifiant: String) -> FicheCapacite:
 func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 	var arrives: Array[FicheCapacite] = []
 	var def_classe := get_definition_classe()
-	if def_classe == null or not def_classe.connait_toute_sa_liste:
+	if def_classe == null:
 		return arrives
+	# ⭐⭐⭐⭐⭐ DEUX SOURCES, ET ELLES S'APPELLENT L'UNE APRÈS L'AUTRE (6 janv. 2027) : la CLASSE (le clerc, qui connaît
+	# toute sa liste) et sa SOUS-CLASSE (un domaine qui connaît la sienne). Chacune a sa propre liste, et `_ranger_capacite`
+	# ne range jamais deux fois le même sort — donc une liste commune n'entre qu'une fois.
+	if def_classe.connait_toute_sa_liste:
+		_recevoir_la_liste(def_classe.sorts_disponibles, def_classe.id, def_classe, arrives)
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null and def_sous_classe.connait_toute_sa_liste:
+		# ⚠️ `ALL` POUR L'APPARTENANCE : un sort ne connaît que des CLASSES (son champ `classe`), jamais une
+		# sous-classe — c'est donc la LISTE de la sous-classe qui parle, et elle seule. L'ÉDITION, elle, reste celle de la
+		# classe : la voie d'un guerrier de 5e ouvre des sorts de 5e.
+		_recevoir_la_liste(
+			def_sous_classe.sorts_disponibles, GameConstants.Classes.ALL, def_classe, arrives
+		)
+	return arrives
+
+
+## ⭐⭐⭐⭐⭐ LE GESTE D'UNE LISTE ENTIÈRE, POUR LA CLASSE COMME POUR LA SOUS-CLASSE (6 janv. 2027) : on parcourt les
+## sorts du système, on garde ce qui est de CETTE liste et QUI EST VRAIMENT UN SORT, on écarte ce qui ne fait rien et ce
+## qu'on ne peut pas encore lancer faute d'emplacement, et on range le reste au grimoire.
+##
+## ⚠️⚠️ ELLE EST EXTRAITE POUR QUE LES DEUX LISTES SUIVENT LA MÊME RÈGLE, mot pour mot — et parce que chacune des quatre
+## gardes ci-dessous a coûté un défaut mesuré (voir les commentaires, qui sont ceux de la porte d'origine).
+func _recevoir_la_liste(
+	pool: Array[String],
+	id_pour_appartenance: GameConstants.Classes,
+	def_classe: DefinitionClasse,
+	arrives: Array[FicheCapacite]
+) -> void:
 	for cap in CatalogueCapacites.get_par_categorie("Sort", def_classe.systeme):
-		if cap == null or not _est_de_la_liste(cap, def_classe):
+		if cap == null or not _est_dans_la_liste(cap, pool, id_pour_appartenance, def_classe):
 			continue
 		# ⚠️⚠️ ET CE QUI N'EST PAS UN SORT N'ENTRE PAS DANS UNE LISTE DE SORTS (6 janv. 2027) : la sentinelle
 		# -1 de `niveau_slot` (son défaut) range là les effets qu'un OBJET porte — une potion, une fiole —
@@ -8729,6 +8981,16 @@ func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 		# clerc et se lanceraient GRATUITEMENT, `niveau_slot <= 0` voulant dire « aucun emplacement à
 		# dépenser » (voir FicheCapacite.n_est_pas_un_sort et FicheEntite._ne_coute_rien).
 		if not _est_vraiment_un_sort(cap, def_classe):
+			continue
+		# ⚠️⚠️ ET CE QUI NE FAIT RIEN N'ENTRE PAS DANS UN RÉPERTOIRE NON PLUS (6 janv. 2027, dans le même
+		# mouvement que le choix des sorts — voir _ajouter_candidat) : la liste d'un clerc de 5e compte 159
+		# sorts dont 90 sont encore des COQUILLES, et il les recevrait tous d'un coup le jour de son niveau 1
+		# (35 mesurés, dont 15 muets). Un sort sans effet ne se lance pas : il n'a rien à faire dans un
+		# grimoire tant que ses effets ne sont pas écrits.
+		# ⭐ ET C'EST SANS DANGER POUR LA SUITE : la porte SE REJOUE à chaque niveau, donc le jour où l'auteur
+		# traduit une coquille, elle entre d'elle-même — au niveau suivant, ou au rattrapage d'un roster (voir
+		# rattraper_les_sorts_manquants).
+		if not cap.a_des_effets_reels():
 			continue
 		# ⚠️ « DONT ILS ONT LES SLOTS » : un sort de niveau 2 n'entre qu'avec un emplacement de niveau 2.
 		# Un tour de magie (niveau d'emplacement 0) est à la classe dès son premier niveau.
@@ -8738,7 +9000,39 @@ func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 			continue
 		_ranger_capacite(cap)
 		arrives.append(cap)
-	return arrives
+
+
+## ⭐⭐⭐⭐⭐ CE QU'UN PERSONNAGE QUI ARRIVE DOIT ENCORE À SA CLASSE EN FAIT DE SORTS (6 janv. 2027).
+##
+## DEUX GESTES, DANS CET ORDRE, ET C'EST TOUT CE QU'IL FAIT :
+##   1. SA LISTE ENTIÈRE, pour une classe qui connaît la sienne (`connait_toute_sa_liste` — le clerc) : c'est
+##      `appliquer_sorts_de_liste`, le geste même de la naissance et de la montée, qu'un personnage de ROSTER
+##      ne faisait jamais — d'où le clerc qui n'apprenait rien, jamais, même en montant (l'auteur, 6 janv.) ;
+##   2. SES SORTS MANQUANTS, pour une classe qui apprend par CHOIX : ce que sa classe exige au total à son
+##      niveau, moins ce qu'il connaît, lui est OUVERT AU CHOIX (voir get_nb_sorts_a_choisir).
+##
+## ⚠️⚠️ IL N'OUVRE QUE DES SORTS, ET C'EST TOUT SON PRIX : les autres choix d'un niveau — les DONS, les POINTS
+## DE CARACTÉRISTIQUE — se donnent AU MOMENT de la montée, et les rouvrir à l'arrivée les donnerait une
+## seconde fois à un personnage écrit à la main (voir arriver_du_roster, qui ne recopie jamais ce qui est
+## cumulable). Ce qui peut manquer à un personnage écrit dehors, c'est sa liste de sorts : elle seule a un
+## compte qui se compare.
+##
+## Rend le nombre de sorts ouverts au choix — 0 quand il n'y avait rien à rattraper.
+func rattraper_les_sorts_manquants() -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return 0
+	appliquer_sorts_de_liste()
+	# Sa liste vient de lui être donnée d'un coup : il n'a rien à choisir (voir _ouvrir_les_choix, qui garde
+	# la même règle à la naissance et à la montée). ⚠️ LA QUESTION SE POSE À LA FICHE, plus à la classe seule (6 janv.
+	# 2027) : une voie qui apprend par choix garde son dû, même si la classe, elle, connaît toute sa liste (voir
+	# get_sorts_dus, qui écarte chaque source selon son propre drapeau).
+	var manquants := get_nb_sorts_a_choisir(level)
+	if manquants <= 0:
+		return 0
+	var logs: Array[String] = []
+	_ouvrir_un_choix("sort", manquants, get_pool_de_sorts(), level, logs)
+	return manquants
 
 
 ## Ce sort est-il de la LISTE de cette classe ? ⭐⭐ DEUX SOURCES, ET LES DEUX COMPTENT (réponse de l'auteur,
@@ -8750,11 +9044,30 @@ func appliquer_sorts_de_liste() -> Array[FicheCapacite]:
 ## D'UN CHOIX (voir _ouvrir_un_choix) : une classe qui connaît toute sa liste et ne déclare rien ne doit
 ## pas se retrouver avec les sorts de tout le jeu, c'est le champ `classe` des sorts qui parle.
 func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
+	return _est_dans_la_liste(cap, def_classe.sorts_disponibles, def_classe.id, def_classe)
+
+
+## ⭐⭐⭐⭐⭐ LA MÊME QUESTION, POSÉE À UNE LISTE QUELCONQUE (6 janv. 2027) — LE CORPS EST ICI, et les DEUX listes qui
+## peuvent vivre sur une fiche l'appellent : celle de la CLASSE et celle de sa SOUS-CLASSE.
+##
+## ⚠️⚠️ DEUX SOURCES POUR UN « OUI », ET LES DEUX COMPTENT (règle de l'auteur, 9 déc. 2026 : « les deux réunis ») :
+##   • le sort dit lui-même à qui il appartient (`FicheCapacite.appartient_a_la_classe`) — ⚠️ `ALL` veut dire « ne pose
+##     pas cette question » : un sort ne connaît que des CLASSES, jamais une sous-classe, donc c'est la LISTE seule qui
+##     parle pour elle ;
+##   • la liste le nomme, par son identifiant ou par son nom.
+## Et l'ÉDITION doit être la même des deux côtés (voir _est_de_l_edition_de_la_classe, à qui on passe la CLASSE, même
+## pour une liste de sous-classe : c'est le jeu de la classe qui décide).
+func _est_dans_la_liste(
+	cap: FicheCapacite,
+	pool: Array[String],
+	id_pour_appartenance: GameConstants.Classes,
+	def_classe: DefinitionClasse
+) -> bool:
 	if not _est_de_l_edition_de_la_classe(cap, def_classe):
 		return false
-	if cap.appartient_a_la_classe(def_classe.id):
+	if id_pour_appartenance != GameConstants.Classes.ALL and cap.appartient_a_la_classe(id_pour_appartenance):
 		return true
-	for identifiant in def_classe.sorts_disponibles:
+	for identifiant in pool:
 		if cap.id == identifiant or cap.nom == identifiant:
 			return true
 	return false
@@ -8819,7 +9132,17 @@ func sort_de_sa_liste(cap: FicheCapacite) -> bool:
 	var def_classe := get_definition_classe()
 	if cap == null or def_classe == null:
 		return false
-	return _est_de_la_liste(cap, def_classe)
+	if _est_de_la_liste(cap, def_classe):
+		return true
+	# ⭐⭐⭐⭐⭐ ET LA LISTE DE SA SOUS-CLASSE COMPTE AUSSI (6 janv. 2027) : un chevalier occultiste recopie un parchemin
+	# de SA liste, pas seulement de celle du guerrier — sans quoi la voie qu'il a choisie ne lui apprendrait rien par
+	# parchemin, alors qu'elle lui donne ses sorts par choix. ⚠️ `ALL` : voir _est_dans_la_liste.
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe == null:
+		return false
+	return _est_dans_la_liste(
+		cap, def_sous_classe.sorts_disponibles, GameConstants.Classes.ALL, def_classe
+	)
 
 
 ## Fait entrer un SORT au grimoire — le pendant PUBLIC de apprendre_capacite, pour une capacité qu'on tient
@@ -8829,6 +9152,12 @@ func apprendre_sort(cap: FicheCapacite) -> bool:
 	if cap == null or get_capacites_connues().has(cap):
 		return false
 	_ranger_capacite(cap)
+	# ⭐⭐⭐⭐⭐ ET CE SORT S'INSCRIT COMME APPRIS PAR UN PARCHEMIN (6 janv. 2027) : cette porte est celle de la
+	# RECOPIE, et la classe n'y est pour rien — le sort ne comptera donc pas dans ce qu'elle demande (voir
+	# sorts_de_parchemin et get_nb_sorts_connus). Un sort venu de la classe passe, lui, par
+	# `apprendre_capacite`, ou par la liste de la classe à l'arrivée.
+	if not sorts_de_parchemin.has(cap.id):
+		sorts_de_parchemin.append(cap.id)
 	return true
 
 
@@ -8874,15 +9203,303 @@ func _ranger_capacite(cap: FicheCapacite) -> void:
 			capacites_innées.append(cap)
 
 
+## ⭐⭐⭐⭐⭐ LES SORTS QUE CE PERSONNAGE CONNAÎT DÉJÀ — son GRIMOIRE, tours de magie compris.
+##
+## ⚠️ C'EST LE GRIMOIRE, ET RIEN D'AUTRE : ce qu'un objet octroie (`get_capacites_connues` les compte aussi)
+## n'est pas un sort APPRIS, et un bâton qui lance une boule de feu ne dispense pas un mage de l'apprendre.
+## ⚠️ Et ce qui porte la catégorie « Sort » sans en être un reste dehors : l'effet d'une potion, rangé au
+## catalogue avec les sorts, n'entre pas dans le compte (voir FicheCapacite.n_est_pas_un_sort).
+## ⚠️⚠️ ET CE QU'UN PARCHEMIN A APPRIS RESTE DEHORS AUSSI (6 janv. 2027, demande de l'auteur : « le mage peut
+## aussi apprendre depuis des parchemins et ces sorts-là ne doivent pas être considérés dans ce total ») : sa
+## classe demande un compte de ce qu'ELLE fait apprendre, une recopie est un extra à côté (voir
+## `sorts_de_parchemin`, et `get_nb_sorts_a_choisir` qui s'appuie sur ce compte).
+func get_nb_sorts_connus() -> int:
+	var total := 0
+	for cap in grimoire_sorts:
+		if cap == null or cap.n_est_pas_un_sort():
+			continue
+		# ⚠️⚠️ CE QU'UN PARCHEMIN A APPRIS NE COMPTE PAS (6 janv. 2027, demande de l'auteur — voir
+		# `sorts_de_parchemin`) : la classe demande un compte de ce QU'ELLE fait apprendre, et un sort recopié
+		# est un extra payé par l'étude d'un objet. Il reste au grimoire, il se lance, mais il ne dispense pas
+		# le mage des sorts que sa classe lui demande.
+		if sorts_de_parchemin.has(cap.id):
+			continue
+		total += 1
+	return total
+
+
+## ⭐⭐⭐⭐⭐ COMBIEN DE SORTS CE PERSONNAGE DOIT ENCORE CHOISIR À CE NIVEAU — la DIFFÉRENCE, et non le nombre
+## de sa classe.
+##
+## 6 janv. 2027, retour de l'auteur : « les personnages du roster devraient avoir un choix/ajout de sorts si
+## leur liste actuelle est plus petite que ce dont ils ont le droit », et « en montant au niveau 2, le système
+## lui en propose 8 ! ». Sa classe (`DefinitionClasse.choix_sorts`) dit ce qu'il doit connaître AU TOTAL à ce
+## niveau ; ce qui lui est proposé est ce total moins ce qu'il connaît, moins ce qui l'attend déjà.
+##
+##   • niveau 1, un mage qui n'a rien : 6 sorts à choisir — c'est la naissance, comme avant ;
+##   • niveau 2, ce même mage qui a choisi ses 6 : 8 − 6 = 2 à choisir ;
+##   • un mage de ROSTER de niveau 1 qui n'en connaît que 3 : les 3 qui manquent, à l'instant où il entre en
+##     jeu (voir arriver_du_roster).
+##
+## ⚠️⚠️ UN CHOIX DÉJÀ OUVERT COMPTE AUSSI (voir _sorts_deja_en_attente), et c'est ce qui rend deux montées sans
+## choisir justes : le second niveau ne redemande pas ce que le premier attend encore.
+func get_nb_sorts_a_choisir(niveau: int) -> int:
+	var def_classe := get_definition_classe()
+	if def_classe == null:
+		return 0
+	# ⚠️ LE DÛ VIENT DE LA FICHE, plus de la classe seule (6 janv. 2027) : c'est elle qui somme la classe ET sa
+	# sous-classe, et qui écarte celles des deux qui connaissent toute leur liste (voir get_sorts_dus).
+	return maxi(0, get_sorts_dus(niveau) - get_nb_sorts_connus() - _sorts_deja_en_attente())
+
+
+## ==============================================================================
+## LA SOUS-CLASSE : CE QU'ELLE AJOUTE À LA CLASSE (6 janv. 2027)
+## ==============================================================================
+## ⚠️⚠️ UNE SEULE RÈGLE, ET ELLE TIENT EN UNE PHRASE : **la classe, PUIS sa sous-classe**, et là où les deux comptent,
+## elles S'ADDITIONNENT. C'est la lecture de l'auteur (« une semi-définition de classe, lue en supplément »), et les
+## portes ci-dessous sont celles qui la font parler : les emplacements (le cas qu'il a cité — une classe sans aucun
+## emplacement qui en gagne), les sorts à connaître, les pools de choix, et les capacités par palier.
+##
+## ⭐⭐⭐⭐⭐ C'EST LE SEUL ENDROIT QUI SOMME : les portes de la CLASSE et celles de la SOUS-CLASSE gardent leur règle
+## propre (elles ne se connaissent pas l'une l'autre), et c'est la FICHE qui réunit les deux — parce que c'est elle qui
+## a les deux, et qu'une seule d'entre elles peut manquer (null).
+
+## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS DE SORTS DE CE PERSONNAGE À CE NIVEAU — **LA SOMME** de ceux de sa CLASSE et de ceux de sa
+## SOUS-CLASSE.
+##
+## ⚠️⚠️ S'ILS S'AJOUTENT AU LIEU DE SE REMPLACER, C'EST TOUT L'INTÉRÊT DU CHANTIER, et c'est le cas que l'auteur a cité
+## lui-même : un GUERRIER n'a AUCUN emplacement (sa ligne vaut neuf zéros), et sa voie de chevalier occultiste lui en
+## donne — la somme vaut alors ceux de la voie, sans qu'une seule ligne de la classe ne bouge.
+##
+## ⚠️ ELLE EST LE POINT DE LECTURE UNIQUE des trois endroits qui posaient la ligne d'emplacements : la naissance
+## (`appliquer_definition_classe`), la montée de niveau (`augmenter_niveau`, par écart) et le choix d'une voie
+## (`appliquer_sous_classe`). Une quatrième porte lira cette fonction, jamais `DefinitionClasse.get_emplacements`.
+func get_emplacements_du_niveau(niveau_demande: int) -> Array[int]:
+	var total: Array[int] = []
+	var def_classe := get_definition_classe()
+	var def_sous_classe := get_definition_sous_classe()
+	var de_la_classe: Array[int] = []
+	var de_la_sous_classe: Array[int] = []
+	if def_classe != null:
+		de_la_classe = def_classe.get_emplacements(niveau_demande)
+	if def_sous_classe != null:
+		de_la_sous_classe = def_sous_classe.get_emplacements(niveau_demande)
+	# ⚠️ `get_emplacements` rend TOUJOURS les neuf nombres (même sans rien déclarer), donc les deux lignes ont la même
+	# taille en pratique ; la garde est là pour le cas où l'une des deux définitions manquerait.
+	for i in range(maxi(de_la_classe.size(), de_la_sous_classe.size())):
+		var part_classe := int(de_la_classe[i]) if i < de_la_classe.size() else 0
+		var part_sous_classe := int(de_la_sous_classe[i]) if i < de_la_sous_classe.size() else 0
+		total.append(part_classe + part_sous_classe)
+	return total
+
+
+## Ce personnage a-t-il des emplacements de sorts, D'OÙ QU'ILS VIENNENT ? C'est LA question d'une classe qui n'en a
+## pas et dont la voie en apporte : `DefinitionClasse.a_des_emplacements` ne suffit plus (elle ne connaît que la
+## classe), et lire la classe seule laisserait un chevalier occultiste sans emplacements, donc sans sorts.
+func a_des_emplacements_de_sorts() -> bool:
+	var def_classe := get_definition_classe()
+	if def_classe != null and def_classe.a_des_emplacements():
+		return true
+	var def_sous_classe := get_definition_sous_classe()
+	return def_sous_classe != null and def_sous_classe.a_des_emplacements()
+
+
+## ⭐⭐⭐⭐⭐ LE TOTAL DE SORTS QUE CE PERSONNAGE DOIT CONNAÎTRE À CE NIVEAU — la CLASSE plus sa SOUS-CLASSE.
+##
+## ⚠️⚠️ ELLES S'ADDITIONNENT ICI AUSSI, ET POUR UNE RAISON PHYSIQUE : le grimoire d'un personnage est UN SEUL livre
+## (voir `grimoire_sorts`). Un mage qui prend une voie qui exige deux sorts de plus doit donc en connaître deux de plus,
+## et le compte « ce qu'il connaît déjà » est commun aux deux — c'est ce qui fait marcher `get_nb_sorts_a_choisir`.
+func get_sorts_dus(niveau_demande: int) -> int:
+	var total := 0
+	for source: Variant in [get_definition_classe(), get_definition_sous_classe()]:
+		if source == null:
+			continue
+		# ⚠️⚠️ CELLE QUI CONNAÎT TOUTE SA LISTE N'ENTRE PAS DANS CE COMPTE : elle vient de recevoir tous ses sorts d'un
+		# bloc (voir appliquer_sorts_de_liste), et lui ouvrir un choix la ferait apprendre deux fois. C'est la règle du
+		# clerc, et elle vaut pour une voie qui connaît la sienne de la même façon.
+		if source.connait_toute_sa_liste:
+			continue
+		total += source.get_sorts_dus(niveau_demande)
+	return maxi(0, total)
+
+
+## Le NOMBRE DE DONS QUE CE PERSONNAGE CHOISIT à ce niveau : la classe plus la sous-classe (les paliers de dons
+## s'additionnent, un don ne se reprend pas — voir DefinitionClasse.choix_dons).
+func get_nb_choix_dons(niveau_demande: int) -> int:
+	var total := 0
+	var def_classe := get_definition_classe()
+	if def_classe != null:
+		total += def_classe.get_nb_choix_dons(niveau_demande)
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe != null:
+		total += def_sous_classe.get_nb_choix_dons(niveau_demande)
+	return maxi(0, total)
+
+
+## ⭐⭐⭐⭐⭐ LE POOL DES CHOIX DE SORTS : les listes de la CLASSE et de la SOUS-CLASSE RÉUNIES (une seule fois chacune).
+##
+## ⚠️⚠️ ET SI LES DEUX SONT VIDES, LE POOL EST VIDE — ce qui veut dire « tout le grimoire du système » (c'est la règle
+## d'un pool, voir `_ouvrir_un_choix`, et c'est ce qu'une classe qui n'en déclare aucun a toujours fait).
+## ⭐ LA RÈGLE DE CETTE FONCTION EST DONC : dès qu'UNE des deux DÉCLARE une liste, la réunion parle, et l'autre — muette —
+## n'élargit rien. Sans quoi un guerrier (dont la classe ne cite aucun sort) verrait sa voie occultiste lui proposer
+## tout le catalogue du jeu au lieu de SA liste.
+func get_pool_de_sorts() -> Array[String]:
+	var pool: Array[String] = []
+	for source: Variant in [get_definition_classe(), get_definition_sous_classe()]:
+		if source == null:
+			continue
+		for identifiant in source.sorts_disponibles:
+			if not pool.has(identifiant):
+				pool.append(identifiant)
+	return pool
+
+
+## Les dons proposés : les mêmes règles que `get_pool_de_sorts`, sur les dons (voir DefinitionClasse.dons_disponibles).
+func get_pool_de_dons() -> Array[String]:
+	var pool: Array[String] = []
+	for source: Variant in [get_definition_classe(), get_definition_sous_classe()]:
+		if source == null:
+			continue
+		for identifiant in source.dons_disponibles:
+			if not pool.has(identifiant):
+				pool.append(identifiant)
+	return pool
+
+
+## ⭐⭐⭐⭐⭐ LE CHOIX DE SA VOIE S'OUVRE-IL MAINTENANT ? (6 janv. 2027)
+##
+## Un personnage n'a qu'UNE sous-classe dans sa vie : la porte se tait dès qu'il en a une, et ne redemande pas ce qui
+## attend déjà une réponse (même règle que les sorts, voir `_sorts_deja_en_attente`).
+##
+## ⚠️⚠️ C'EST LA SOUS-CLASSE QUI DIT SON NIVEAU (`DefinitionSousClasse.niveau`), et c'est ce qui répond à la question de
+## l'auteur (« à la création, ou plus tard ? ») : à 1 elle s'ouvre à la naissance, à 3 à la troisième montée. Le choix
+## s'ouvre pour les voies que la CLASSE liste et que la SOUS-CLASSE acceptent (`get_sous_classes_de_classe`, qui dit
+## aussi les incohérences), et pour celles qui sont proposables.
+func _ouvrir_le_choix_de_sous_classe(def_classe: DefinitionClasse, niveau: int, logs: Array[String]) -> void:
+	if def_classe == null or a_une_sous_classe():
+		return
+	for choix in choix_en_attente:
+		if choix is Dictionary and str(choix.get("type", "")) == "sous_classe":
+			return
+	var candidats: Array[String] = []
+	for def_sous_classe in DefinitionsPersonnage.get_sous_classes_de_classe(def_classe.id, def_classe.systeme):
+		if not def_sous_classe.proposable or not def_sous_classe.est_accessible_au(niveau):
+			continue
+		candidats.append(def_sous_classe.id)
+	if candidats.is_empty():
+		return
+	_ouvrir_un_choix("sous_classe", 1, candidats, niveau, logs)
+
+
+## ⭐⭐⭐⭐⭐ LES VOIES QUE CE CHOIX PROPOSE — les fiches résolues depuis les identifiants FIGÉS dans le choix, comme les
+## candidats d'un don : une classe ou une sous-classe retouchée en cours de partie ne doit pas changer une liste déjà
+## ouverte sous les yeux du joueur.
+func get_candidats_sous_classes(index: int) -> Array[DefinitionSousClasse]:
+	var liste: Array[DefinitionSousClasse] = []
+	if index < 0 or index >= choix_en_attente.size():
+		return liste
+	var choix: Dictionary = choix_en_attente[index]
+	if str(choix.get("type", "")) != "sous_classe":
+		return liste
+	for identifiant in choix.get("candidats", []):
+		var def_sous_classe := DefinitionsPersonnage.get_sous_classe(str(identifiant))
+		if def_sous_classe != null:
+			liste.append(def_sous_classe)
+	return liste
+
+
+## ⭐⭐⭐⭐⭐ LE GESTE DU JOUEUR QUI CHOISIT SA VOIE : on l'écrit sur la fiche (c'est une donnée SAUVEGARDÉE), on retire le
+## choix, et on lui donne TOUT DE SUITE ce que la voie apporte POUR SON NIVEAU ACTUEL — car elle peut se choisir
+## longtemps après qu'elle s'est ouverte (voir `appliquer_sous_classe`).
+##
+## ⚠️ REFUSÉ quand ce n'est pas un choix de voie, ou quand l'identifiant n'est pas un de ses candidats : c'est la même
+## garde que les autres choix, et elle évite qu'un identifiant écrit à la main donne une voie qui n'était pas proposée.
+func choisir_sous_classe(index: int, id_sous_classe: String) -> bool:
+	if index < 0 or index >= choix_en_attente.size():
+		return false
+	var choix: Dictionary = choix_en_attente[index]
+	if str(choix.get("type", "")) != "sous_classe":
+		return false
+	var pool: Array = choix.get("candidats", [])
+	if not pool.has(id_sous_classe):
+		return false
+	sous_classe = id_sous_classe
+	choix_en_attente.remove_at(index)
+	appliquer_sous_classe()
+	return true
+
+
+## ⭐⭐⭐⭐⭐ APPLIQUE LA VOIE CHOISIE (6 janv. 2027) — ce que le joueur reçoit à l'instant où il la tranche.
+##
+## TROIS CHOSES, ET DANS CET ORDRE :
+##   1. SES CAPACITÉS, des niveaux traversés JUSQU'AU SIEN (elle peut s'ouvrir au niveau 3 et se choisir au 6 : les
+##      capacités des trois paliers arrivent alors ensemble, comme une montée de plusieurs niveaux) ;
+##   2. SES EMPLACEMENTS, par écart — c'est ce qui ouvre la magie à une classe qui n'en avait aucune ;
+##   3. SA LISTE DE SORTS, une fois les emplacements là (« dont ils ont les slots » : `appliquer_sorts_de_liste` écarte
+##      ce qu'on ne peut pas encore lancer, donc l'ordre compte), puis CE QU'ELLE EXIGE EN PLUS de sorts à connaître.
+##
+## ⚠️ ELLE EST REPLAYABLE SANS DOUBLER : `apprendre_capacite` et `_ranger_capacite` ne rangent jamais deux fois la même
+## capacité, et les emplacements se posent par ÉCART (voir `_ajuster_emplacements`).
+func appliquer_sous_classe() -> Array[String]:
+	var logs: Array[String] = []
+	var def_sous_classe := get_definition_sous_classe()
+	if def_sous_classe == null:
+		return logs
+	logs.append("Voie : %s" % def_sous_classe.nom)
+	for id_cap in def_sous_classe.get_ids_capacites_entre(1, level):
+		var apprise := apprendre_capacite(id_cap)
+		if apprise == null:
+			logs.append("Capacité de la voie introuvable : %s" % id_cap)
+		else:
+			logs.append("Capacité de la voie : %s" % apprise.nom)
+	initialiser_usages_journaliers()
+
+	var avant := spell_slots_max.duplicate()
+	_ajuster_emplacements(avant, get_emplacements_du_niveau(level))
+	for appris in appliquer_sorts_de_liste():
+		logs.append("Sort connu : %s" % appris.nom)
+
+	# ⭐ CE QU'ELLE EXIGE EN PLUS attend une réponse (dons et sorts), comme à une montée : c'est le même mécanisme, donc
+	# le même écran. ⚠️ Les deux passent par les portes de la FICHE (qui somment la classe et la voie) : un don déjà
+	# demandé au même niveau par la classe ne sera pas demandé deux fois (voir `_ouvrir_un_choix`).
+	_ouvrir_un_choix("don", def_sous_classe.get_nb_choix_dons(level), get_pool_de_dons(), level, logs)
+	_ouvrir_un_choix("sort", get_nb_sorts_a_choisir(level), get_pool_de_sorts(), level, logs)
+	return logs
+
+
+## ==============================================================================
+## CHOIX EN ATTENTE (dons, sorts, points, et la voie)
+## ==============================================================================
+
+## Le nombre de sorts qu'un choix DÉJÀ ouvert attend encore (les entrées de type « sort » de
+## `choix_en_attente`). Un personnage qui n'a pas encore tranché ne se voit pas proposer les mêmes.
+func _sorts_deja_en_attente() -> int:
+	var total := 0
+	for choix in choix_en_attente:
+		if choix is Dictionary and str(choix.get("type", "")) == "sort":
+			total += int(choix.get("nombre", 0))
+	return total
+
+
 ## Ouvre les choix d'un niveau, s'il y en a : « tu dois choisir 1 don », « tu as 2 points à
 ## répartir ». Trois genres, un seul mécanisme — voir choisir_capacite et choisir_caracteristique.
 func _ouvrir_les_choix(def_classe: DefinitionClasse, niveau: int, logs: Array[String]) -> void:
-	_ouvrir_un_choix("don", def_classe.get_nb_choix_dons(niveau), def_classe.dons_disponibles, niveau, logs)
+	# ⚠️ LES DONS ET LES SORTS VIENNENT DE LA FICHE, plus de la classe seule (6 janv. 2027) : ce sont ses portes qui
+	# somment la CLASSE et sa SOUS-CLASSE (get_nb_choix_dons, get_sorts_dus) et qui réunissent leurs listes
+	# (get_pool_de_dons, get_pool_de_sorts). Une classe sans sous-classe lit donc exactement ce qu'elle lisait avant.
+	_ouvrir_un_choix("don", get_nb_choix_dons(niveau), get_pool_de_dons(), niveau, logs)
 	# ⚠️ UNE CLASSE QUI CONNAÎT TOUTE SA LISTE N'APPREND RIEN PAR CHOIX (voir
 	# DefinitionClasse.connait_toute_sa_liste) : ses sorts sont déjà arrivés juste avant (voir
 	# appliquer_sorts_de_liste). Lui ouvrir un choix de sorts la ferait apprendre deux fois.
-	if not def_classe.connait_toute_sa_liste:
-		_ouvrir_un_choix("sort", def_classe.get_nb_choix_sorts(niveau), def_classe.sorts_disponibles, niveau, logs)
+	# ⭐⭐⭐⭐⭐ ET CE QUI LUI EST PROPOSÉ EST LA DIFFÉRENCE, PAS LE NOMBRE DE SA CLASSE (6 janv. 2027) : la
+	# fiche dit ce qu'il doit connaître AU TOTAL à ce niveau, et soustrait ce qu'il connaît déjà (voir
+	# get_nb_sorts_a_choisir — c'est là qu'est la règle, et le rattrapage d'un roster la demande aussi).
+	# ⚠️ La garde du « connaît toute sa liste » n'est plus ICI : elle est dans la somme du dû (voir get_sorts_dus), sinon
+	# elle empêcherait une voie qui, elle, apprend par choix de demander ses sorts.
+	_ouvrir_un_choix("sort", get_nb_sorts_a_choisir(niveau), get_pool_de_sorts(), niveau, logs)
+	# ⭐⭐⭐⭐⭐ PUIS LA VOIE, au niveau qu'ELLE déclare (voir _ouvrir_le_choix_de_sous_classe) : une fois dans la vie du
+	# personnage, et seulement si sa classe en ouvre et qu'il n'en a pas déjà une.
+	_ouvrir_le_choix_de_sous_classe(def_classe, niveau, logs)
 	# ⭐ LES POINTS À RÉPARTIR de la croissance (voir CroissanceParPoints) : ce n'est pas un gain,
 	# c'est un choix — il se range donc avec les autres. La liste des caractéristiques est FIGÉE ici,
 	# comme celle des dons : c'est le SYSTÈME DE LA CLASSE qui dit lesquelles il a.
@@ -8895,8 +9512,36 @@ func _ouvrir_les_choix(def_classe: DefinitionClasse, niveau: int, logs: Array[St
 	)
 
 
+## ⭐⭐⭐⭐⭐ OUVRE UN CHOIX, OU LE COMPLÈTE (6 janv. 2027).
+##
+## ⚠️⚠️ LA RÉUNION PLUTÔT QUE L'EMPILEMENT : depuis qu'une SOUS-CLASSE peut demander les mêmes choses qu'une classe, deux
+## entrées « un don au niveau 3 » peuvent naître du même niveau — et deux entrées demanderaient la même chose DEUX FOIS
+## (le joueur choisirait deux dons là où un seul était promis). Une entrée du même type ET du même niveau reçoit donc le
+## compte en plus, et sa liste s'élargit.
+##
+## ⭐ CE QUE ÇA CHANGE POUR LES DONNÉES D'AUJOURD'HUI : rien du tout. `choix_dons` et `choix_sorts` ont une entrée par
+## niveau, donc aucun chevauchement n'existe tant qu'une sous-classe n'en apporte pas — et les sorts, eux, étaient déjà
+## dédoublonnés (voir _sorts_deja_en_attente, qui retranche ce qui attend du dû).
+##
+## ⚠️ UNE LISTE VIDE VEUT DIRE « TOUT LE CATALOGUE » (la règle d'un pool) : quand l'une des deux est vide, la réunion
+## reste VIDE, sinon la source muette restreindrait ce que l'autre ouvrait.
 func _ouvrir_un_choix(type: String, nombre: int, pool: Array[String], niveau: int, logs: Array[String]) -> void:
 	if nombre <= 0:
+		return
+	for choix in choix_en_attente:
+		if not (choix is Dictionary):
+			continue
+		if str(choix.get("type", "")) != type or int(choix.get("niveau", 0)) != niveau:
+			continue
+		choix["nombre"] = int(choix.get("nombre", 0)) + nombre
+		var anciens: Array = choix.get("candidats", [])
+		if anciens.is_empty() or pool.is_empty():
+			anciens.clear()
+		else:
+			for identifiant in pool:
+				if not anciens.has(identifiant):
+					anciens.append(identifiant)
+		_logger_le_choix(type, nombre, logs, true)
 		return
 	choix_en_attente.append({
 		"type": type,
@@ -8904,10 +9549,24 @@ func _ouvrir_un_choix(type: String, nombre: int, pool: Array[String], niveau: in
 		"niveau": niveau,
 		"candidats": pool.duplicate(),
 	})
+	_logger_le_choix(type, nombre, logs, false)
+
+
+## La phrase du journal qui annonce un choix — UNE seule, pour les deux gestes (celui qui ouvre et celui qui complète),
+## afin que l'écran ne puisse pas dire deux choses différentes de la même chose.
+func _logger_le_choix(type: String, nombre: int, logs: Array[String], en_plus: bool) -> void:
+	var morceau := "de plus" if en_plus else ""
 	if type == "caracteristique":
-		logs.append("À répartir : %d point%s de caractéristique" % [nombre, "s" if nombre > 1 else ""])
+		logs.append("À répartir : %d point%s de caractéristique%s" % [
+			nombre, "s" if nombre > 1 else "", " " + morceau if en_plus else "",
+		])
+	elif type == "sous_classe":
+		# ⚠️ UNE VOIE NE SE COMPTE PAS COMME UNE CAPACITÉ : le journal dit ce que le joueur doit trancher.
+		logs.append("À choisir : ta voie")
 	else:
-		logs.append("À choisir : %d %s%s" % [nombre, type, "s" if nombre > 1 else ""])
+		logs.append("À choisir : %d %s%s%s" % [
+			nombre, type, "s" if nombre > 1 else "", " " + morceau if en_plus else "",
+		])
 
 
 ## Le joueur a-t-il des choix à faire avant de continuer ?
@@ -8974,8 +9633,7 @@ func _ajouter_candidat(liste: Array[FicheCapacite], cap: FicheCapacite, possedes
 		# ⚠️ La garde `a_des_emplacements` est essentielle : une classe qui n'a PAS d'emplacements (tout
 		# le d100, dont les sorts se paient en réserve magique) garde tout son catalogue, comme avant.
 		if (
-			def_classe != null
-			and def_classe.a_des_emplacements()
+			a_des_emplacements_de_sorts()
 			and cap.niveau_slot > 0
 			and get_slots_max(cap.niveau_slot) <= 0
 		):

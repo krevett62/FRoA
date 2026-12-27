@@ -19,6 +19,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_ijnyv")
 id = "inflict_wounds"
 nom = "Inflict Wounds"
+classes = Array[int]([3])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
 
 Make a melee spell attack against a creature you can reach. On a hit, the target takes 3d10 necrotic damage.

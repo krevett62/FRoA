@@ -7,6 +7,7 @@
 script = ExtResource("2_fdj73")
 id = "control_flames"
 nom = "Control Flames"
+classes = Array[int]([12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous or 1 hour (see below)   —   Composantes : S
 
 You choose nonmagical flame that you can see within range and that fits within a 5-foot cube. You affect it in one of the following ways.

@@ -7,6 +7,7 @@
 script = ExtResource("2_fc4d0")
 id = "mending"
 nom = "Mending"
+classes = Array[int]([7, 3, 12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S, M (two lodestones)
 
 This spell repairs a single break or tear in an object you touch, such as broken chain link, two halves of a broken key, a torn clack, or a leaking wineskin. As long as the break or tear is no larger than 1 foot in any dimension, you mend it, leaving no trace of the former damage.

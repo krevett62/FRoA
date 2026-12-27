@@ -20,6 +20,7 @@ duree_tours = 10
 script = ExtResource("2_osa4u")
 id = "phantasmal_force"
 nom = "Phantasmal Force"
+classes = Array[int]([7, 13, 2])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a bit of fleece)
 
 You craft an illusion that takes root in the mind of a creature that you can see within range. The target must make an Intelligence saving throw. On a failed save, you create a phantasmal object, creature, or other visible phenomenon of your choice that is no larger than a 10-foot cube and that is perceivable only to the target for the duration. This spell has no effect on undead or constructs.

@@ -21,6 +21,7 @@ duree_tours = 100
 script = ExtResource("2_bprc7")
 id = "blade_barrier"
 nom = "Blade Barrier"
+classes = Array[int]([3])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 You create a vertical wall of whirling, razor-sharp blades made of magical energy. The wall appears within range and lasts for the duration. You can make a straight wall up to 100 feet long, 20 feet high, and 5 feet thick, or a ringed wall up to 60 feet in diameter, 20 feet high, and 5 feet thick. The wall provides three-quarters cover to creatures behind it, and its space is difficult terrain.

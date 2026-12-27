@@ -7,6 +7,7 @@
 script = ExtResource("2_ncqdc")
 id = "swift_quiver"
 nom = "Swift Quiver"
+classes = Array[int]([6])
 description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a quiver containing at least one piece of ammunition)
 
 You transmute your quiver so it produces an endless supply of nonmagical ammunition, which seems to leap into your hand when you reach for it.

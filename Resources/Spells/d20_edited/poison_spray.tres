@@ -22,6 +22,7 @@ si_reussite = 1
 script = ExtResource("2_u5bqa")
 id = "poison_spray"
 nom = "Poison Spray"
+classes = Array[int]([12, 13, 2])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 10 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You extend your hand toward a creature you can see within range and project a puff of noxious gas from your palm. The creature must succeed on a Constitution saving throw or take 1d12 poison damage.

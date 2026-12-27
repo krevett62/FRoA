@@ -7,6 +7,7 @@
 script = ExtResource("2_3id1x")
 id = "purify_food_and_drink"
 nom = "Purify Food and Drink"
+classes = Array[int]([3, 12, 5])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 10 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 All nonmagical food and drink within a 5-foot-radius sphere centered on a point of your choice within range is purified and rendered free of poison and disease."

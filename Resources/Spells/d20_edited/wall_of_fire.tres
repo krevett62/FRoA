@@ -23,6 +23,7 @@ duree_tours = 10
 script = ExtResource("2_omvoq")
 id = "wall_of_fire"
 nom = "Wall of Fire"
+classes = Array[int]([12, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small piece of phosphorus)
 
 You create a wall of fire on a solid surface within range. You can make the wall up to 60 feet long, 20 feet high, and 1 foot think, or a ringed wall up to 20 feet in diameter, 20 feet high, and 1 foot think. The wall is opaque and lasts for the duration.

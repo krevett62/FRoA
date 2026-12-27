@@ -34,6 +34,7 @@ duree_tours = 100
 script = ExtResource("2_djx7y")
 id = "wall_of_ice"
 nom = "Wall of Ice"
+classes = Array[int]([2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a small piece of quartz)
 
 You create a wall of ice on a solid surface within range. You can form it into a hemispherical dome or a sphere with radium of up to 10 feet, or you can shape a flat surface made up of ten 10-foot-square panels. Each panel must be contiguous with another panel. In any form, the wall is 1 foot thick and lasts for the duration.

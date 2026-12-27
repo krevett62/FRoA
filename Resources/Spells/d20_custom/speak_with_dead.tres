@@ -7,6 +7,7 @@
 script = ExtResource("2_72258")
 id = "speak_with_dead"
 nom = "Speak with Dead"
+classes = Array[int]([7, 3])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 10 feet   —   Durée : 10 minutes   —   Composantes : V, S, M (burning incense)
 
 You grant the semblance of life and intelligence to a corpse of your choice within range, allowing it to answer the questions you pose. The corpse must still have a mouth and can't be undead. The spell fails if the corpse was the target of this spell within the last 10 days.

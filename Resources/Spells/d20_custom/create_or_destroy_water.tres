@@ -7,6 +7,7 @@
 script = ExtResource("2_bvh0d")
 id = "create_or_destroy_water"
 nom = "Create or Destroy Water"
+classes = Array[int]([3, 12])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a drop of water if creating water or a few grains of sand if destroying it)
 
 You either create or destroy water.

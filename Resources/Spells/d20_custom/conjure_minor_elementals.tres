@@ -7,6 +7,7 @@
 script = ExtResource("2_anxcq")
 id = "conjure_minor_elementals"
 nom = "Conjure Minor Elementals"
+classes = Array[int]([12, 2])
 description = "École : Conjuration   —   Incantation : 1 minute   —   Portée : 90 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 You summon elementals that appear in unoccupied spaces that you can see within range. You choose one the following options for what appears.

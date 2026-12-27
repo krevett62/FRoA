@@ -20,6 +20,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_k4oyr")
 id = "fire_bolt"
 nom = "Fire Bolt"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage. A flammable object hit by this spell ignites if it isn't being worn or carried.

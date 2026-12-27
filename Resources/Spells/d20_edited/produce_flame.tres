@@ -22,6 +22,7 @@ duree_tours = 100
 script = ExtResource("2_3rkut")
 id = "produce_flame"
 nom = "Produce Flame"
+classes = Array[int]([12])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : 10 minutes   —   Composantes : V, S
 
 A flickering flame appears in your hand. The flame remains there for the duration and harms neither you nor your equipment. The flame sheds bright light in a 10-foot radius and dim light for an additional 10 feet. The spell ends if you dismiss it as an action or if you cast it again.

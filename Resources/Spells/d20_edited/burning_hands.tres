@@ -20,6 +20,7 @@ si_reussite = 2
 script = ExtResource("2_gdrm6")
 id = "burning_hands"
 nom = "Burning Hands"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (15-foot cone)   —   Durée : Instantaneous   —   Composantes : V, S
 
 As you hold your hands with thumbs touching and fingers spread, a thin sheet of flames shoots forth from your outstretched fingertips. Each creature in a 15-foot cone must make a Dexterity saving throw. A creature takes 3d6 fire damage on a failed save, or half as much damage on a successful one.

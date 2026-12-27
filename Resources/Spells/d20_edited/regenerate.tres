@@ -19,6 +19,7 @@ duree_tours = 1
 script = ExtResource("2_f7miy")
 id = "regenerate"
 nom = "Regenerate"
+classes = Array[int]([7, 3, 12])
 description = "École : Transmutation   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a prayer wheel and holy water)
 
 You touch a creature and stimulate its natural healing ability. The target regains 4d8 + 15 hit points. For the duration of the spell, the target regains 1 hit point at the start of each of its turns (10 hit points each minute).

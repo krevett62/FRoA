@@ -7,6 +7,7 @@
 script = ExtResource("2_k5lme")
 id = "water_breathing"
 nom = "Water Breathing"
+classes = Array[int]([32, 12, 6, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 24 hours   —   Composantes : V, S, M (a short reed or piece of straw)
 
 This spell grants up to ten willing creatures you can see within range the ability to breathe underwater until the spell ends. Affected creatures also retain their normal mode of respiration."

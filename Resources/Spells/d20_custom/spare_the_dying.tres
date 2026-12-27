@@ -7,6 +7,7 @@
 script = ExtResource("2_bvng2")
 id = "spare_the_dying"
 nom = "Spare the Dying"
+classes = Array[int]([3])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
 
 You touch a living creature that has 0 hit points. The creature becomes stable. This spell has no effect on undead or constructs."

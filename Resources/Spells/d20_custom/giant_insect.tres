@@ -7,6 +7,7 @@
 script = ExtResource("2_cfljd")
 id = "giant_insect"
 nom = "Giant Insect"
+classes = Array[int]([12])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 You transform up to ten centipedes, three spiders, five wasps, or one scorpion within range into giant versions of their natural forms for the duration. A centipede becomes a giant centipede, a spider becomes a giant spider, a wasp becomes a giant wasp, and a scorpion becomes a giant scorpion.

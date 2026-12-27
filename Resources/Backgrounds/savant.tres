@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DefinitionBackground" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_background.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/book.tres" id="2_livre"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/rations_1_day.tres" id="3_vivres"]
+
+[resource]
+script = ExtResource("1_script")
+id = "savant"
+nom = "Savant"
+description = "Vous avez vécu dans les bibliothèques : les langues mortes, les traités d'architecture et les récits de voyages que vous n'avez pas faits. Vous ne savez pas tout — vous savez où c'est écrit."
+competences = {
+"connaissances": 1,
+"investigation": 1
+}
+competences_maitrisees = Array[String](["connaissances", "investigation"])
+objets_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_livre"),
+"quantite": 2
+}, {
+"item": ExtResource("3_vivres"),
+"quantite": 2
+}])

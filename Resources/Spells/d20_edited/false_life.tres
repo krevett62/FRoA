@@ -19,6 +19,7 @@ duree_tours = 1
 script = ExtResource("2_n27ra")
 id = "false_life"
 nom = "False Life"
+classes = Array[int]([32, 13, 2])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Self   —   Durée : 1 hour   —   Composantes : V, S, M (a small amount of alcohol or distilled spirits)
 
 Bolstering yourself with a necromantic facsimile of life, you gain 1d4+4 temporary hit points for the duration.

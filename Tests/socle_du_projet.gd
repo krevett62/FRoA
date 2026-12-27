@@ -42,6 +42,20 @@ static func rendre() -> void:
 	# définitions quand ils sont déjà posés : un essai qui veut le sien les pose APRÈS cet appel.
 	GameState.equipes.clear()
 	GameState.equipe_active = null
+	# ⭐⭐⭐ ET LE DOSSIER DES BACKGROUNDS (6 janv. 2027) : c'est le quatrième réglage global de la même famille que
+	# les dossiers de classes et de races, et il tombe exactement dans le même piège — une suite qui pointe le
+	# catalogue sur son dossier d'essai et s'interrompt en plein vol le laisse en place, et TOUTES les suites
+	# suivantes travaillent alors sur un catalogue de backgrounds tronqué (les fiches du projet disparaissent pour
+	# tout le monde, et une face qui en attend une tombe pour une raison qui n'est pas la sienne).
+	#
+	# ⚠️ IL EST POSÉ **AVANT** LA CONFIGURATION, ET C'EST IMPORTANT : c'est elle qui recharge le catalogue des
+	# définitions (`ConfigurationPartie.appliquer` → `definir_dossiers_du_jeu` → `recharger`), donc poser la
+	# variable après ne relirait rien du tout.
+	DefinitionsPersonnage.dossier_backgrounds = DefinitionsPersonnage.DOSSIER_BACKGROUNDS
+	# ⚠️⚠️ ET LES SOUS-CLASSES AVEC (6 janv. 2027), pour la MÊME raison : une suite qui les fait pointer sur son
+	# laboratoire ne doit pas laisser les suivantes travailler sur un catalogue tronqué — le rendu est ici, au même
+	# endroit que celui des backgrounds, et il ne dépend d'aucune suite.
+	DefinitionsPersonnage.dossier_sous_classes = DefinitionsPersonnage.DOSSIER_SOUS_CLASSES
 	var configuration := ConfigurationPartie.charger(GameState.CONFIGURATION_DEFAUT)
 	if configuration != null:
 		configuration.appliquer(false)

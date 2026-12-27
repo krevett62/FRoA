@@ -20,6 +20,7 @@ duree_tours = 10
 script = ExtResource("2_qacv5")
 id = "vampiric_touch"
 nom = "Vampiric Touch"
+classes = Array[int]([13, 2])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 The touch of your shadow-wreathed hand can siphon force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action.

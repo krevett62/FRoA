@@ -214,6 +214,11 @@ func test_les_points_a_repartir() -> void:
 	# Aucun autre choix ouvert : ce test ne parle que des points.
 	def_classe.choix_dons = {}
 	def_classe.choix_sorts = {}
+	# ⚠️⚠️ ET AUCUNE VOIE, POUR LA MÊME RAISON (6 janv. 2027) : depuis que les sous-classes existent, la classe peut en
+	# ouvrir une à un niveau donné (le Guerrier du catalogue en ouvre une au niveau 3), et ce choix-là n'a rien à voir
+	# avec les points de caractéristique. Le test ne parle que des points : il ferme les autres portes. La voie, elle,
+	# a sa propre suite (Tests/test_sous_classes.gd), qui éprouve exactement ce mécanisme.
+	def_classe.sous_classes = []
 
 	# LE PALIER, avant tout tirage : rien au niveau 1 (on ne grandit qu'en montant), 2 points aux
 	# niveaux pairs, rien entre les deux.
@@ -526,8 +531,8 @@ func test_la_naissance_ouvre_les_choix_du_niveau_1() -> void:
 	_egal(recrue.choix_en_attente.size(), 1, "…un seul")
 	_egal(str(recrue.choix_en_attente[0]["type"]), "sort", "…et c'est le choix de ses sorts")
 	_egal(
-		int(recrue.choix_en_attente[0]["nombre"]), def_classe.get_nb_choix_sorts(1),
-		"…au nombre de sorts promis par sa classe"
+		int(recrue.choix_en_attente[0]["nombre"]), def_classe.get_sorts_dus(1),
+		"…au nombre de sorts que sa classe demande (personne n'en connaît encore, l'écart est donc le tout)"
 	)
 
 	# Trancher : le sort entre au grimoire, et le compte descend d'un cran.
@@ -559,34 +564,54 @@ func test_la_naissance_ouvre_les_choix_du_niveau_1() -> void:
 
 
 ## ⭐⭐⭐⭐⭐ UNE TABLE DE CHOIX SAIT DIRE « À CHAQUE NIVEAU » (5 janv. 2027) : la clé `"tous_les"` porte un
-## RYTHME, et sa valeur peut être une FORMULE qui cite `niveau` — le même lecteur que les paliers
-## (`DefinitionClasse._choix_du_niveau` → `_motif_du_niveau`). C'est ce qui permet à un mage d'apprendre
-## des sorts en montant, sans dérouler dix lignes de table.
+## RYTHME, et sa valeur peut être une FORMULE qui cite `niveau` — le même vocabulaire que les paliers, lu par
+## `DefinitionClasse._motif_du_niveau`. C'est ce qui permet à un mage d'apprendre des sorts en montant, sans
+## dérouler dix lignes de table.
 ##
 ## ⚠️⚠️ ET LA CLÉ DOIT RESTER LIBRE : le champ a été typé `Dictionary[int, Variant]` pendant quelques jours
 ## (le 25 déc. 2026), et une clé de TEXTE y était alors refusée **en silence** — l'assignation ne prenait
 ## pas, sans erreur ni message — si bien que le rythme était INATTEIGNABLE. L'essai éprouve donc les deux
 ## écritures ensemble : ce que le joueur écrit, et ce que le moteur en lit.
+##
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 6 JANV. 2027, LES DEUX TABLES NE SE LISENT PLUS PAREIL, ce que cet essai tient
+## ensemble pour que la moitié de la règle ne reste pas sans témoin :
+##   • celle des SORTS dit le TOTAL que le personnage doit CONNAÎTRE à ce niveau (`get_sorts_dus`) — « 4+2*niveau »
+##     demande 6 sorts au niveau 1 et 8 au niveau 2, donc DEUX de plus en montant, comme le compendium ;
+##   • celle des DONS dit ce qu'un niveau APPORTE, et ses paliers s'ADDITIONNENT (`get_nb_choix_dons`) : un don
+##     gagné ne se reprend pas.
 func test_le_rythme_d_une_table_de_choix() -> void:
 	_debut("Une table de choix sait dire « à chaque niveau »")
 
 	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
 
-	# Un NOMBRE : autant à chaque niveau.
+	# --- LES SORTS : ce qui est écrit est un TOTAL, lu au niveau demandé ---
+	# Un NOMBRE : le même total à tous les niveaux (une classe qui ne grandit pas).
 	def_classe.choix_sorts = { "tous_les": 2 }
-	_egal(def_classe.get_nb_choix_sorts(1), 2, "Le rythme vaut dès le niveau 1")
-	_egal(def_classe.get_nb_choix_sorts(5), 2, "…et il vaut à chaque niveau")
+	_egal(def_classe.get_sorts_dus(1), 2, "Le rythme vaut dès le niveau 1")
+	_egal(def_classe.get_sorts_dus(5), 2, "…et il vaut à chaque niveau")
 
-	# Une FORMULE citant `niveau` : c'est ce qu'écrit une classe qui grandit.
+	# Une FORMULE citant `niveau` : ce qu'écrit une classe qui grandit — elle décrit le TOTAL dû.
 	def_classe.choix_sorts = { "tous_les": "4+2*niveau" }
-	_egal(def_classe.get_nb_choix_sorts(1), 6, "Une formule de rythme est lue au niveau courant")
-	_egal(def_classe.get_nb_choix_sorts(3), 10, "…et elle suit le niveau")
+	_egal(def_classe.get_sorts_dus(1), 6, "Une formule de rythme est lue au niveau courant")
+	_egal(def_classe.get_sorts_dus(3), 10, "…et elle suit le niveau")
 
-	# UN PALIER RESTE UN PALIER : il ne vaut qu'au niveau écrit, et s'ajoute au rythme ce jour-là.
-	def_classe.choix_sorts = { 2: 1, "tous_les": 1 }
-	_egal(def_classe.get_nb_choix_sorts(1), 1, "Avant le palier, le rythme seul")
-	_egal(def_classe.get_nb_choix_sorts(2), 2, "Au palier, les deux s'additionnent")
-	_egal(def_classe.get_nb_choix_sorts(4), 1, "Après le palier, le rythme demeure")
+	# UN PALIER de sorts REMPLACE le précédent : 2 à connaître au niveau 1, puis 4 dès le niveau 3.
+	def_classe.choix_sorts = { 1: 2, 3: 4 }
+	_egal(def_classe.get_sorts_dus(1), 2, "Au palier du niveau 1, deux sorts à connaître")
+	_egal(def_classe.get_sorts_dus(2), 2, "…et il tient jusqu'au palier suivant")
+	_egal(def_classe.get_sorts_dus(3), 4, "Au palier du niveau 3, le total monte à quatre")
+
+	# Les deux écritures ensemble : le PLUS EXIGEANT gagne, et le total ne redescend jamais.
+	def_classe.choix_sorts = { 4: 3, "tous_les": 1 }
+	_egal(def_classe.get_sorts_dus(1), 1, "Avant le palier, le rythme seul")
+	_egal(def_classe.get_sorts_dus(4), 3, "Au palier, c'est le plus exigeant qui parle")
+	_egal(def_classe.get_sorts_dus(5), 3, "…et le rythme ne le fait pas redescendre")
+
+	# --- LES DONS, EUX, S'ADDITIONNENT : un don gagné ne se reprend pas ---
+	def_classe.choix_dons = { 2: 1, "tous_les": 1 }
+	_egal(def_classe.get_nb_choix_dons(1), 1, "Les dons : le rythme seul, avant le palier")
+	_egal(def_classe.get_nb_choix_dons(2), 2, "…au palier, les deux s'additionnent")
+	_egal(def_classe.get_nb_choix_dons(4), 1, "…puis le rythme demeure, seul")
 
 	_fin("Une table de choix sait dire « à chaque niveau »")
 
@@ -773,6 +798,10 @@ func test_le_bouton_de_la_fiche() -> void:
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	var def_classe := _emprunter(GameConstants.Classes.GUERRIER)
 	def_classe.croissance = null
+	# ⚠️⚠️ AUCUNE VOIE NON PLUS (6 janv. 2027) : la classe du catalogue peut en ouvrir une à un niveau donné (le
+	# Guerrier, au niveau 3), et ce test COMPTE les boutons du dialogue des choix — un bouton de voie en plus ferait
+	# tomber un compte qui ne parle que des caractéristiques. La voie a sa propre suite (Tests/test_sous_classes.gd).
+	def_classe.sous_classes = []
 
 	var fiche := (load("res://Scenes/Hub/popup_fiche_perso.tscn") as PackedScene).instantiate() as PopupFichePerso
 	add_child(fiche)

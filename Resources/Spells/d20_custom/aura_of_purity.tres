@@ -7,6 +7,7 @@
 script = ExtResource("2_0qo70")
 id = "aura_of_purity"
 nom = "Aura of Purity"
+classes = Array[int]([5])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self (30-foot radius)   —   Durée : Concentration, up to 10 minutes   —   Composantes : V
 
 Purifying energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. Each non-hostile creature in the aura (including you) can't become diseased, has resistance to poison damage, and has advantage on saving throws against effects that cause any of the following conditions - blinded, charmed, deafened, frightened, paralyzed, poisoned, and stunned."

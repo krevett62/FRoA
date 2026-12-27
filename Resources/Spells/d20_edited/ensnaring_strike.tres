@@ -21,6 +21,7 @@ duree_tours = 10
 script = ExtResource("2_655s0")
 id = "ensnaring_strike"
 nom = "Ensnaring Strike"
+classes = Array[int]([6])
 description = "École : Conjuration   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 The next time you hit a creature with a weapon attack before this spell ends, a writhing mass of thorny vines appears at the point of impact, and the target must succeed on a Strength saving throw or be restrained by the magical vines until the spell ends. A Large or larger creature has advantage on this saving throw. If the target succeeds on the save, the vines shrivel away.

@@ -19,6 +19,7 @@ duree_tours = 10
 script = ExtResource("2_x67it")
 id = "mordenkainen_s_sword"
 nom = "Mordenkainen's Sword"
+classes = Array[int]([7, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a miniature platinum sword with a grip and pommel of copper and zinc, worth 250 gp)
 
 You create a sword-shaped plane of force that hovers within range. It lasts for the duration.

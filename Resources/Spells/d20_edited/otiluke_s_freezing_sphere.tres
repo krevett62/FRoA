@@ -20,6 +20,7 @@ si_reussite = 2
 script = ExtResource("2_r72e8")
 id = "otiluke_s_freezing_sphere"
 nom = "Otiluke's Freezing Sphere"
+classes = Array[int]([2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 300 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a small crystal sphere)
 
 A frigid globe of cold energy streaks from your fingertips to a point of your choice within range, where it explodes in a 60-foot-radius sphere. Each creature within the area must make a Constitution saving throw. On a failed save, a creature takes 10d6 cold damage. On successful save, it takes half as much damage.

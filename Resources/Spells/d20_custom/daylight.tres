@@ -7,6 +7,7 @@
 script = ExtResource("2_y2jqf")
 id = "daylight"
 nom = "Daylight"
+classes = Array[int]([3, 12, 5, 6, 13])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 1 hour   —   Composantes : V, S
 
 A 60-foot-radius sphere of light spreads out from a point you choose within range. The sphere is bright light and sheds dim light for an additional 60 feet.

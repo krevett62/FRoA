@@ -37,6 +37,13 @@ var label_detail_guilde: Label
 var btn_entrainer: Button
 var label_message: Label
 
+## --- RÉFÉRENCES UI : LE PASSÉ (construites dans le code, voir _construire_le_selecteur_de_background) ---
+## ⚠️ ELLES RESTENT NULLES QUAND LE JEU N'A AUCUN BACKGROUND : c'est le cas normal d'un jeu qui n'en déclare
+## aucun (le d100), et l'écran est alors celui d'avant, au pixel près.
+var label_background: Label
+var option_background: OptionButton
+var label_desc_background: Label
+
 ## --- DONNÉES DE CRÉATION ---
 ## Tirage de départ (sans les modificateurs raciaux : ils sont appliqués à la création)
 var stats_tirage: Dictionary = {}
@@ -90,6 +97,59 @@ func _initialiser_selecteurs() -> void:
 		for def_classe in CreationPersonnage.get_classes_jouables():
 			option_classe.add_item(def_classe.nom, def_classe.id)
 
+	_construire_le_selecteur_de_background()
+
+
+## ⭐⭐⭐⭐⭐ LE PASSÉ DU PERSONNAGE (6 janv. 2027), ET IL EST CONSTRUIT ICI, PAS DANS LA SCÈNE.
+##
+## ⚠️⚠️ LA SCÈNE EST CELLE DE L'AUTEUR : y ajouter un troisième sélecteur à la main l'aurait modifiée pour TOUT LE
+## MONDE, y compris pour un jeu sans backgrounds — où il n'a rien à faire. Les trois nœuds sont donc posés ici, entre
+## « OptionClasse » et « LabelDescClasse » (l'ordre où le joueur les lit), et AUCUN n'est créé quand la liste est
+## vide : l'écran reste alors exactement celui d'avant, et rien ne dit au joueur qu'il manque quelque chose.
+##
+## ⚠️ LE MÉTIER DU JOUEUR EST UNE **CHAÎNE** (voir FicheEntite.background), alors qu'OptionButton ne sait porter que
+## des identifiants ENTIERS : l'identifiant du passé voyage donc dans la MÉTADONNÉE de l'article
+## (`set_item_metadata`), et c'est elle que `_background_choisi()` relit. L'index de l'article ne compte pas (il
+## change avec le tri) et son libellé non plus (deux passés peuvent porter le même nom).
+func _construire_le_selecteur_de_background() -> void:
+	if option_classe == null:
+		return
+	var jouables := CreationPersonnage.get_backgrounds_jouables()
+	if jouables.is_empty():
+		return
+	var colonne := option_classe.get_parent()
+	if colonne == null:
+		return
+
+	label_background = Label.new()
+	label_background.text = "Passé"
+
+	option_background = OptionButton.new()
+	for def_background in jouables:
+		option_background.add_item(def_background.nom)
+		option_background.set_item_metadata(option_background.item_count - 1, def_background.id)
+	option_background.item_selected.connect(func(_index: int): _afficher_infos_background())
+
+	label_desc_background = Label.new()
+	label_desc_background.custom_minimum_size = Vector2(480, 0)
+	label_desc_background.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label_desc_background.add_theme_color_override("font_color", COULEUR_INFO)
+
+	# ⚠️ ON INSÈRE APRÈS LA CLASSE, dans cet ordre, en DÉCALANT la place à chaque fois : `move_child` sur le même
+	# index inverserait les trois (le dernier posé passerait devant).
+	var place := option_classe.get_index() + 1
+	for nœud: Control in [label_background, option_background, label_desc_background]:
+		colonne.add_child(nœud)
+		colonne.move_child(nœud, place)
+		place += 1
+
+
+## L'identifiant du passé choisi, ou "" quand l'écran n'en propose aucun — la valeur que `creer` reçoit.
+func _background_choisi() -> String:
+	if option_background == null or option_background.selected < 0:
+		return ""
+	return str(option_background.get_item_metadata(option_background.selected))
+
 
 func _construire_grille_stats() -> void:
 	if grid_stats == null:
@@ -140,6 +200,8 @@ func _connecter_signaux() -> void:
 		option_race.item_selected.connect(func(_idx): _actualiser_ui())
 	if option_classe != null:
 		option_classe.item_selected.connect(func(_idx): _actualiser_ui())
+	# ⚠️ Le passé, lui, ne change NI les caractéristiques, NI les classes ouvertes : il n'a donc pas besoin de
+	# refaire tout l'écran, seulement sa propre description (voir _construire_le_selecteur_de_background).
 	if btn_relancer != null:
 		btn_relancer.pressed.connect(_tirer_nouvelles_stats)
 	if btn_valider != null:
@@ -226,6 +288,7 @@ func _actualiser_ui() -> void:
 					break
 
 		_afficher_infos_classe(option_classe.get_selected_id())
+	_afficher_infos_background()
 
 	var roster_plein := GameState.guilde_personnages.size() >= GameConstants.MAX_CHARACTERS
 	# ⭐⭐⭐ C'EST LA RAISON QUI COMMANDE LE BOUTON, et pas l'inverse : une phrase vide veut dire qu'on peut
@@ -235,6 +298,13 @@ func _actualiser_ui() -> void:
 		btn_valider.disabled = not raison.is_empty()
 	if label_raison_recruter != null:
 		label_raison_recruter.text = raison
+
+
+func _afficher_infos_background() -> void:
+	if label_desc_background == null:
+		return
+	var def_background := DefinitionsPersonnage.get_background(_background_choisi())
+	label_desc_background.text = "" if def_background == null else def_background.description.strip_edges()
 
 
 func _afficher_infos_classe(id_classe: int) -> void:
@@ -484,12 +554,15 @@ func _on_valider_creation() -> void:
 
 	var id_classe := option_classe.get_selected_id() as GameConstants.Classes
 	var id_race := option_race.get_selected_id() as GameConstants.Races
+	# ⭐⭐⭐ LE PASSÉ, EN DERNIER ARGUMENT (voir CreationPersonnage.creer) : "" quand l'écran n'en propose aucun, ce
+	# qui est exactement ce que faisait la création avant lui.
 	var resultat := CreationPersonnage.creer(
 		input_nom.text if input_nom != null else "",
 		id_classe,
 		id_race,
 		stats_actuelles,
-		points_bonus_restants
+		points_bonus_restants,
+		_background_choisi()
 	)
 
 	if not resultat.succes:

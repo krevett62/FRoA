@@ -17,6 +17,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_eyuqn")
 id = "forbiddance"
 nom = "Forbiddance"
+classes = Array[int]([3])
 description = "École : Abjuration   —   Incantation : 10 minutes   —   Portée : Touch   —   Durée : 1 day   —   Composantes : V, S, M (a sprinkling of holy water, rare incense, and powdered ruby worth at least 1,000 gp)
 
 You create a ward against magical travel that protects up to 40,000 square feet of floor space to a height of 30 feet above the floor. For the duration, creatures can't teleport into the area or use portals, such as those created by the gate spell, to enter the area. The spell proofs the area against planar travel, and therefore prevents creatures from accessing the area by way of the Astral Plane, Ethereal Plane, Feywild, Shadowfell, or the plane shift spell.

@@ -21,6 +21,7 @@ duree_tours = 10
 script = ExtResource("2_jpnx0")
 id = "slow"
 nom = "Slow"
+classes = Array[int]([13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a drop of molasses)
 
 You alter time around up to six creatures of your choice in a 40-foot cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration.

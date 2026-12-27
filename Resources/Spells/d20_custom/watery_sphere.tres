@@ -7,6 +7,7 @@
 script = ExtResource("2_gehxj")
 id = "watery_sphere"
 nom = "Watery Sphere"
+classes = Array[int]([12, 13, 2])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a droplet of water)
 
 You conjure up a sphere of water with a 10-foot radius on a point you can see within range. The sphere can hover in the air, but no more than 10 feet off the ground. The sphere remains for the spell's duration.

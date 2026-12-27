@@ -7,6 +7,7 @@
 script = ExtResource("2_f4ah1")
 id = "forcecage"
 nom = "Forcecage"
+classes = Array[int]([7, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 100 feet   —   Durée : 1 hour   —   Composantes : V, S, M (ruby dust worth 1,500 gp)
 
 An immobile, invisible, cube-shaped prison composed of magical force springs into existence around an area you choose within range. The prison can be a cage or a solid box as you choose.

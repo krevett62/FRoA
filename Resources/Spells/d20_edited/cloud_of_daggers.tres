@@ -21,6 +21,7 @@ duree_tours = 10
 script = ExtResource("2_rvdr0")
 id = "cloud_of_daggers"
 nom = "Cloud of Daggers"
+classes = Array[int]([7, 13, 2])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a sliver of glass)
 
 You fill the air with spinning daggers in a cube 5 feet on each side, centered on a point you choose within range. A creature takes 4d4 slashing damage when it enters the spell's area for the first time on a turn or starts its turn there.

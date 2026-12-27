@@ -235,6 +235,17 @@ func test_recopier_un_parchemin() -> void:
 	_verifier(
 		mage.grimoire_sorts.has(boule), "Le sort recopié est bien un SORT du grimoire"
 	)
+	# ⭐⭐⭐⭐⭐ ET CE SORT-LÀ NE COMPTE PAS DANS CE QUE SA CLASSE DEMANDE (6 janv. 2027, demande de l'auteur :
+	# « le mage peut aussi apprendre depuis des parchemins et ces sorts-là ne doivent pas être considérés dans
+	# ce total »). Il entre au grimoire, il se lance — mais il reste un EXTRA à côté des sorts que la classe
+	# fait apprendre (voir FicheEntite.sorts_de_parchemin et get_nb_sorts_connus).
+	_verifier(
+		mage.sorts_de_parchemin.has(boule.id), "…et il s'inscrit comme appris par un parchemin"
+	)
+	_egal(
+		mage.get_nb_sorts_connus(), 0,
+		"…donc il ne réduit pas le compte de ce que la classe demande"
+	)
 
 	# ⭐ LE RÉGLAGE : « la recopie des parchemins n'échoue jamais » — le jet n'est même pas lancé.
 	Options.set_recopie_des_parchemins_infaillible(true)

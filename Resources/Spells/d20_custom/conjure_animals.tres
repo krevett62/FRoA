@@ -7,6 +7,7 @@
 script = ExtResource("2_6doet")
 id = "conjure_animals"
 nom = "Conjure Animals"
+classes = Array[int]([12, 6])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 You summon fey spirits that take the form of beasts and appear in unoccupied spaces that you can see within range. Choose one of the following options for what appears.

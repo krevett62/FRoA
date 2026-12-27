@@ -19,6 +19,7 @@ si_reussite = 2
 script = ExtResource("2_rp74c")
 id = "finger_of_death"
 nom = "Finger of Death"
+classes = Array[int]([13, 2])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You send negative energy coursing through a creature that you can see within range, causing it searing pain. The target must make a Constitution saving throw. It takes 7d8+30 necrotic damage on a failed save, or half as much damage on a successful one.

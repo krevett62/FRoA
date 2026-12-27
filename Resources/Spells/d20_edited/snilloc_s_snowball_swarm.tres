@@ -20,6 +20,7 @@ si_reussite = 2
 script = ExtResource("2_b3x3e")
 id = "snilloc_s_snowball_swarm"
 nom = "Snilloc's Snowball Swarm"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a piece of ice or a small white rock chip)
 
 A flurry of magic snowballs erupts from a point you choose within range. Each creature in a 5-foot-radius sphere centered on that point must make a Dexterity saving throw. A creature takes 3d6 cold damage on a failed save, or half as much damage on a successful one.

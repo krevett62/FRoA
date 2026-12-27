@@ -7,6 +7,7 @@
 script = ExtResource("2_7qjnj")
 id = "magic_jar"
 nom = "Magic Jar"
+classes = Array[int]([2])
 description = "École : Necromancy   —   Incantation : 1 minute   —   Portée : Self   —   Durée : Until dispelled   —   Composantes : V, S, M (a gem, crystal, reliquary, or some other ornamental container worth at least 500 gp)
 
 Your body falls into a catatonic state as your soul leaves it and enters the container you used for the spell's material component. While your soul inhabits the container, you are aware of your surroundings as if you were in the container's space. You can't move or use reactions. The only action you can take is to project your soul up to 100 feet out of the container, either returning to your living body (and ending the spell) or attempting to possess a humanoids body.

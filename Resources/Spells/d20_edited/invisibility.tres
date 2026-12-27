@@ -19,6 +19,7 @@ duree_tours = 1
 script = ExtResource("2_pj0yw")
 id = "invisibility"
 nom = "Invisibility"
+classes = Array[int]([32, 7, 13, 2])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (an eyelash encased in gum arabic)
 
 A creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person. The spell ends for a target that attacks or casts a spell.

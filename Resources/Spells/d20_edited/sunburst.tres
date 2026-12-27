@@ -19,6 +19,7 @@ si_reussite = 2
 script = ExtResource("2_exadn")
 id = "sunburst"
 nom = "Sunburst"
+classes = Array[int]([12, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (fire and a piece of sunstone)
 
 Brilliant sunlight flashes in a 60-foot radius centered on a point you choose within range. Each creature in that light must make a Constitution saving throw. On a failed save, a creature takes 12d6 radiant damage and is blinded for 1 minute. On a successful save, it takes half as much damage and isn't blinded by this spell. Undead and oozes have disadvantage on this saving throw.

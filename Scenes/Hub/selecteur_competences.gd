@@ -247,11 +247,22 @@ func _rafraichir() -> void:
 			var a_la_maitrise := fiche.competence_est_maitrisee(id)
 			var case := ligne["case"] as CheckBox
 			case.set_pressed_no_signal(a_la_maitrise)
+			# ⭐⭐⭐⭐⭐ ET CE QU'UN KIT A APPRIS NE SE DÉCOCHE PAS (6 janv. 2027, le PASSÉ) : la case reste cochée et
+			# GRISÉE, avec sa raison écrite. ⚠️ Sans ce garde, le joueur la décocherait et la verrait se recocher
+			# seule au rafraîchissement suivant — `definir_degre_competence(cle, 0.0)` efface un degré, pas un passé
+			# (voir FicheEntite.est_une_maitrise_de_kit). ⭐ Elle ne mange pas non plus les choix de la classe : le
+			# compte des maîtrisables ne la voit pas.
+			var du_passe: bool = fiche.est_une_maitrise_de_kit(id)
 			case.disabled = (
-				not de_classe
+				du_passe
+				or not de_classe
 				or (not a_la_maitrise and fiche.get_competences_maitrisables_restantes() <= 0)
 			)
-			case.tooltip_text = "" if de_classe else "Ta classe ne l'enseigne pas"
+			case.tooltip_text = (
+				"Ton passé te l'a apprise : elle ne se décoche pas"
+				if du_passe
+				else ("" if de_classe else "Ta classe ne l'enseigne pas")
+			)
 
 		# ⭐ LA SECONDE CASE, L'EXPERTISE. Elle ne se montre que sur une compétence DÉJÀ maîtrisée —
 		# une expertise double une maîtrise, elle ne la remplace pas — et se désactive quand la

@@ -7,6 +7,7 @@
 script = ExtResource("2_ob1sn")
 id = "dancing_lights"
 nom = "Dancing Lights"
+classes = Array[int]([7, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M
 
 You create up to four torch-sized lights within range, making them appear as torches, lanterns, or glowing orbs that hover in the air for the duration. You can also combine the four lights into one glowing vaguely humanoid form of Medium size. Whichever form you choose, each light sheds dim light in a 10-foot radius.

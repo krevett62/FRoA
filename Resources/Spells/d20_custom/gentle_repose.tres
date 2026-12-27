@@ -7,6 +7,7 @@
 script = ExtResource("2_h7esi")
 id = "gentle_repose"
 nom = "Gentle Repose"
+classes = Array[int]([3, 2])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 10 days   —   Composantes : V, S, M (a pinch of salt and one copper piece placed on each of the corpse's eyes, which must remain there for the duration)
 
 You touch a corpse or other remains. For the duration, the target is protected from decay and can't become undead.

@@ -19,6 +19,7 @@ si_reussite = 1
 script = ExtResource("2_1mvpc")
 id = "feeblemind"
 nom = "Feeblemind"
+classes = Array[int]([7, 12, 13, 2])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a handful of clay, crystal, glass, or mineral spheres)
 
 You blast the mind of a creature that you can see within range, attempting to shatter its intellect and personality. The target takes 4d6 psychic damage and must make an Intelligence saving throw.

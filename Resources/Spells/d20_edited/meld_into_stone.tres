@@ -19,6 +19,7 @@ duree_tours = 8
 script = ExtResource("2_bb31b")
 id = "meld_into_stone"
 nom = "Meld into Stone"
+classes = Array[int]([3, 12])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S
 
 You step into a stone object or surface large enough to fully contain your body, melding yourself and all the equipment you carry with the stone for the duration. Using your movement, you step into the stone at a point you can touch. Nothing of your presence remains visible or otherwise detectable by nonmagical senses.

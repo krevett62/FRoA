@@ -255,7 +255,7 @@ const NIVEAUX_SORTS: int = 9
 ##      formule et ses deux voisines rester des tables.
 ##    • Exemple : `{ "vigueur": [2, 3, 4], "reflexe": "niveau/4", "volonte": [0, 0, 0] }`
 ## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES (25 déc. 2026, demande de l'auteur) : `get_sauvegarde` lit chaque valeur par
-## `_valeur(...)` — une TABLE par niveau ou une FORMULE —, donc les VALEURS restent libres ; mais les CLÉS sont les trois
+## `valeur_de(...)` — une TABLE par niveau ou une FORMULE —, donc les VALEURS restent libres ; mais les CLÉS sont les trois
 ## jets de sauvegarde, et une faute y était SILENCIEUSE (« viguer » ne maîtrisait rien, « volontee » ne recevait aucun
 ## bonus, sans un mot nulle part). Elles ont leur menu, et `GameConstants.SAUVEGARDES` est le seul endroit qui les nomme.
 @export var sauvegardes: Dictionary[String, Variant] = {}
@@ -322,7 +322,7 @@ const NIVEAUX_SORTS: int = 9
 ## rejoue sans rien doubler). Un bonus écrit en nombre ne bouge donc jamais — l'écart est nul — et un
 ## bonus en formule suit le niveau, exactement comme les progressions.
 ## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES, POUR LA MÊME RAISON QUE `modificateurs_stats` (25 déc. 2026) : `get_competence` lit
-## chaque valeur par `_valeur(...)`, donc un nombre OU une formule citant `niveau` — « niveau/2 » est une progression de
+## chaque valeur par `valeur_de(...)`, donc un nombre OU une formule citant `niveau` — « niveau/2 » est une progression de
 ## compétence aussi légitime qu'un « 2 » écrit en clair. ⭐ Les CLÉS sont des compétences du catalogue : elles ont leur menu.
 @export var competences: Dictionary[String, Variant] = {}
 ## ⭐ LA LISTE DES COMPÉTENCES DE LA CLASSE, par leur identifiant (voir GameConstants.COMPETENCES).
@@ -460,7 +460,7 @@ const NIVEAUX_SORTS: int = 9
 ## rien n'est jamais écrasé, et un profil écrit en nombres ne bouge pas du tout (l'écart est nul).
 ## ⭐⭐⭐⭐⭐ CLÉS TYPÉES, VALEURS LIBRES (`Dictionary[String, Variant]`, 25 déc. 2026, demande de l'auteur : « peut-on avoir
 ## des dictionnaires avec uniquement un type sur la clé ou la valeur et l'autre en libre ? ») : `get_modificateur` lit
-## chaque valeur par `_valeur(...)`, qui accepte un NOMBRE comme une FORMULE citant `niveau` (« 2+niveau ») — demande
+## chaque valeur par `valeur_de(...)`, qui accepte un NOMBRE comme une FORMULE citant `niveau` (« 2+niveau ») — demande
 ## explicite de l'auteur du 8 déc. 2026. Typer les VALEURS en `int` refuserait une progression légitime : l'essai
 ## `test_montee_niveau.gd::test_le_profil_de_classe_suit_le_niveau` l'a démasqué le jour même où je l'avais fait, en ne
 ## compilant plus. ⭐ Les CLÉS, elles, sont des caractéristiques — elles ont leur menu, et une faute y était silencieuse.
@@ -476,6 +476,22 @@ const NIVEAUX_SORTS: int = 9
 ## leur place —, et les valeurs restent des tableaux : `Dictionary[int, Array]` est la seule forme que GDScript accepte pour
 ## un dictionnaire de listes (une collection typée IMBRIQUÉE, elle, est refusée par le moteur).
 @export var capacites: Dictionary[int, Array] = {}
+## ⭐⭐⭐⭐⭐ LES SOUS-CLASSES QUE CETTE CLASSE OUVRE — leurs IDENTIFIANTS, pas les fiches (6 janv. 2027).
+##
+## ⚠️⚠️ C'EST LA CLASSE QUI DIT QUI ELLE PEUT DEVENIR, ET C'EST LE CHOIX DU SENS QUE L'AUTEUR M'A DEMANDÉ DE TRANCHER :
+## l'écran a la classe en main quand il propose (« ce mage peut devenir… »), donc la liste vit là où la question se
+## pose. Le NIVEAU du choix, lui, vit sur la SOUS-CLASSE (`DefinitionSousClasse.niveau`) : c'est une règle de la
+## sous-classe (certaines se prennent à la création, d'autres au niveau 3), et deux endroits pour la même vérité
+## auraient fini par se contredire.
+##
+## ⭐⭐⭐ ET LA SOUS-CLASSE DÉCLARE SA CLASSE PARENTE (`classe_parente`) : c'est le GARDE-FOU de la double déclaration —
+## une fiche accrochée à la mauvaise classe se voit et se dit, au lieu de fonctionner à moitié. Voir
+## `DefinitionsPersonnage.get_sous_classes_de_classe`, qui lit les DEUX et signale une incohérence.
+##
+## ⚠️ FORME : `Array[String]` — les identifiants du catalogue des sous-classes (`Resources/SousClasses`). Vide = la
+## classe n'en ouvre aucune, et AUCUN choix de sous-classe ne s'ouvre jamais pour elle (les cinq classes du projet
+## aujourd'hui).
+@export var sous_classes: Array[String] = []
 ## LES USAGES JOURNALIERS DE NAISSANCE : { "id_capacite": nombre, ... }. Le pouvoir-SIGNATURE d'une
 ## classe du classeur (le « Earth » de Chaz, le « Recover » des androïdes) est connu dès le niveau 1
 ## avec ce nombre d'utilisations — les colonnes « Daily » / « DailyMax » de party_data.tsv. Un
@@ -521,19 +537,27 @@ const NIVEAUX_SORTS: int = 9
 ## écrit là ne serait donc jamais lu. ⚠️ Le prix, assumé : l'éditeur de données ne sait pas éditer un
 ## dictionnaire libre — il le DIT au lieu d'écraser ses valeurs.
 @export var choix_dons: Dictionary = {}
-## Combien de SORTS le joueur APPREND à ce niveau : { 1: 2, 3: 2, ... }. C'est le pendant de
-## `choix_dons` pour un lanceur qui puise dans son grimoire, et le complément de `capacites` (les
-## sorts que la classe donne sans rien demander).
+## COMBIEN DE SORTS LE PERSONNAGE DOIT CONNAÎTRE à ce niveau — le TOTAL de son grimoire, et non combien il en
+## apprend à ce niveau-là. C'est le pendant de `choix_dons` pour un lanceur qui puise dans son grimoire, et le
+## complément de `capacites` (les sorts que la classe donne sans rien demander).
+##
+## ⭐⭐⭐⭐⭐ UN TOTAL, PAS UN GAIN (6 janv. 2027, retour de l'auteur : « les personnages du roster devraient
+## avoir un choix/ajout de sorts si leur liste actuelle est plus petite que ce dont ils ont le droit […]
+## et en montant au niveau 2, le système lui en propose 8 ! »). Le nombre écrit ici est donc ce que la classe
+## EXIGE au personnage à ce niveau-là, et ce qui lui est PROPOSÉ est la DIFFÉRENCE avec ce qu'il connaît déjà
+## (voir `get_sorts_dus` et FicheEntite.get_nb_sorts_a_choisir) :
+##   • `{ "tous_les": "4+2*niveau" }` — 6 sorts à connaître au niveau 1, 8 au niveau 2 : le magicien en
+##     apprend donc DEUX par niveau, comme le classeur du compendium ;
+##   • `{ 1: 2, 3: 4, 5: 6 }` — 2 sorts au niveau 1, puis 4 à partir du niveau 3 et 6 à partir du niveau 5 :
+##     le palier le plus récent REMPLACE le précédent, parce qu'une table de sorts décrit une progression.
+##     ⚠️ Une table de DONS, elle, s'additionne (voir `choix_dons`) : un don gagné ne se reprend pas.
 ##
 ## ⭐ FORME : `{ int|String: int|String }`
 ##    • CLÉ — un NIVEAU de personnage (int), ou le mot `"tous_les"` pour un RYTHME (comme
 ##      `choix_dons`, et dans le même vocabulaire que le motif `{debut, depart, tous_les, max}`).
-##    • VALEUR — combien de sorts le joueur y APPREND : un int, ou une FORMULE citant `niveau`.
-##    • Exemple : `{ 1: 2, 3: 2, 5: 1 }`
+##    • VALEUR — le TOTAL dû à ce niveau : un int, ou une FORMULE citant `niveau`.
 ## ⭐⭐⭐⭐⭐ CLÉS LIBRES, POUR LA MÊME RAISON QUE `choix_dons` (5 janv. 2027) : un palier est un niveau, mais
-## « tous_les » est un RYTHME, et le type entier interdisait ce mot. Sa table de sorts est la règle et rien
-## d'autre : `{ "tous_les": "4+2*niveau" }` ouvre des sorts À CHAQUE niveau, `{ 1: 2, 3: 2, 5: 1 }` seulement
-## aux paliers écrits.
+## « tous_les » est un RYTHME, et le type entier interdisait ce mot.
 @export var choix_sorts: Dictionary = {}
 ## Les dons que cette classe propose (identifiants du catalogue). Vide = tout le catalogue des
 ## dons du système.
@@ -644,18 +668,18 @@ func get_abrege() -> String:
 ## FORMULE qui cite `niveau` (« 2+niveau/4 »), ou un NOMBRE fixe. Tout ce qui lit une progression de
 ## cette classe passe par ici — c'est ce qui fait qu'un champ peut changer d'écriture sans que le
 ## moindre appelant s'en aperçoive.
-func _valeur(table: Variant, niveau: int) -> int:
+static func valeur_de(table: Variant, niveau: int) -> int:
 	return Formules.valeur_de_progression(table, niveau)
 
 
 func get_attaque(niveau: int) -> int:
-	return _valeur(attaque, niveau)
+	return valeur_de(attaque, niveau)
 
 
 ## Les attaques portées par une action « attaquer avec une arme » à ce niveau. Jamais moins
 ## d'une : on attaque toujours au moins une fois.
 func get_attaques(niveau: int) -> int:
-	return maxi(1, _valeur(attaques, niveau))
+	return maxi(1, valeur_de(attaques, niveau))
 
 
 ## Le plus grand nombre d'attaques que cette classe atteindra (pour la présentation : « jusqu'à 2
@@ -684,22 +708,22 @@ func get_attaques_maximum() -> int:
 ## personnage demanderait que la fiche relise ce champ à chaque montée — ce n'est pas ce qu'elle fait
 ## aujourd'hui : c'est donc, en pratique, une écriture pour un bonus FIXE.
 func get_modificateur(nom_stat: String, niveau: int = 1) -> int:
-	return _valeur(modificateurs_stats.get(nom_stat, 0), niveau)
+	return valeur_de(modificateurs_stats.get(nom_stat, 0), niveau)
 
 
 ## Jets de sauvegarde : "vigueur", "reflexe", "volonte" — chacun une table ou une formule (voir
 ## `_valeur`). ⚠️ Le dictionnaire reste le même : c'est SA VALEUR qui peut changer d'écriture, donc une
 ## classe qui n'en convertit qu'une garde les deux voisines en table.
 func get_sauvegarde(nom_stat: String, niveau: int) -> int:
-	return _valeur(sauvegardes.get(nom_stat, []), niveau)
+	return valeur_de(sauvegardes.get(nom_stat, []), niveau)
 
 
 func get_mana(niveau: int) -> int:
-	return _valeur(mana, niveau)
+	return valeur_de(mana, niveau)
 
 
 func get_sp(niveau: int) -> int:
-	return _valeur(sp, niveau)
+	return valeur_de(sp, niveau)
 
 
 ## Ce qu'un niveau rapporte à la réserve magique : la TABLE si elle est écrite (l'écart entre les
@@ -732,10 +756,21 @@ func get_gain_sp(niveau_precedent: int, niveau: int) -> int:
 ## de personnage, ou une RÈGLE par niveau de sort. Il n'y a plus de champ séparé pour la seconde
 ## depuis le 5 janv. 2027 — une formule s'écrit là où sont les emplacements, point.
 func get_emplacements(niveau: int) -> Array[int]:
+	return emplacements_du_niveau(emplacements, niveau)
+
+
+## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS D'UN JEU D'EMPLACEMENTS, LUS AU NIVEAU DEMANDÉ (6 janv. 2027) — LE CORPS EST ICI, ET
+## NULLE PART AILLEURS : la CLASSE et la SOUS-CLASSE l'appellent toutes les deux (une sous-classe qui ouvre la magie à
+## une classe qui n'en a pas, le chevalier occultiste d'un guerrier, écrit ses propres `emplacements`).
+##
+## ⚠️⚠️ C'est la règle de l'auteur appliquée à un LECTEUR : deux copies de cette fonction auraient divergé le jour où
+## une troisième forme d'écriture arrive. Elle est `static` parce qu'elle ne lit QUE le tableau qu'on lui donne.
+##
+## ⚠️ LA GARDE RESTE : un jeu d'emplacements VIDE n'a rien à lire, et la suite lirait `emplacements[0]`.
+static func emplacements_du_niveau(emplacements: Array, niveau: int) -> Array[int]:
 	var ligne: Array[int] = []
 	for i in range(NIVEAUX_SORTS):
 		ligne.append(0)
-	# ⚠️ LA GARDE RESTE : une classe sans emplacements n'a rien à lire, et la suite lirait `emplacements[0]`.
 	if emplacements.is_empty():
 		return ligne
 	# ⭐⭐⭐ DEUX FORMES COHABITENT, ET C'EST LA PREMIÈRE ENTRÉE QUI LES SÉPARE (8 déc. 2026) :
@@ -760,7 +795,7 @@ func get_emplacements(niveau: int) -> Array[int]:
 	# La forme neuve : chaque entrée est une règle — un entier, un motif, ou une formule (voir
 	# _motif_du_niveau), évaluée au niveau de PERSONNAGE.
 	for i in range(mini(emplacements.size(), NIVEAUX_SORTS)):
-		ligne[i] = _motif_du_niveau(emplacements[i], niveau)
+		ligne[i] = valeur_du_motif(emplacements[i], niveau)
 	return ligne
 
 
@@ -770,7 +805,10 @@ func get_emplacements(niveau: int) -> Array[int]:
 ##   → rien avant le niveau 5, puis 1, 1, 2, 2, 3… sans jamais dépasser 3.
 ## ⚠️ Un ENTIER : autant à tous les niveaux (un objet, un monstre qui ne progresse pas). Une FORMULE
 ## citant `niveau` : pour les courbes que le motif ne sait pas dire.
-func _motif_du_niveau(reglage: Variant, niveau: int) -> int:
+##
+## ⭐⭐⭐⭐⭐ ELLE EST STATIQUE DEPUIS LE 6 JANVIER 2027, comme les autres lecteurs de tables : une SOUS-CLASSE lit ses
+## propres paliers par la MÊME règle (voir DefinitionSousClasse), et deux copies auraient fini par diverger.
+static func valeur_du_motif(reglage: Variant, niveau: int) -> int:
 	if reglage is String:
 		return maxi(0, Formules.valeur(str(reglage), niveau))
 	if not (reglage is Dictionary):
@@ -795,7 +833,7 @@ func _motif_du_niveau(reglage: Variant, niveau: int) -> int:
 ## progressions (voir `_valeur`). ⚠️ Comme `get_modificateur`, elle est lue au niveau qu'on lui donne —
 ## et la fiche la lit À LA CRÉATION (niveau 1) : la formule y vaut donc sa valeur de niveau 1.
 func get_competence(nom_competence: String, niveau: int = 1) -> int:
-	return _valeur(competences.get(nom_competence, 0), niveau)
+	return valeur_de(competences.get(nom_competence, 0), niveau)
 
 
 ## Identifiants des capacités gagnées à ce niveau (le catalogue les résoudra en FicheCapacite)
@@ -813,6 +851,13 @@ func get_ids_capacites(niveau: int) -> Array[String]:
 ## écrit dans sa fiche. La règle est ici, et une seule fois : les niveaux se lisent en ASCENDANT,
 ## pour que les journaux de montée se lisent dans l'ordre où le héros les a vécus.
 func get_ids_capacites_entre(debut: int, fin: int) -> Array[String]:
+	return capacites_entre(capacites, debut, fin)
+
+
+## ⭐⭐⭐⭐⭐ LE CORPS EST ICI, ET LES DEUX DÉFINITIONS QUI DONNENT DES CAPACITÉS PAR PALIER L'APPELLENT (6 janv. 2027) :
+## la CLASSE et la SOUS-CLASSE. ⚠️ Les niveaux se lisent en ASCENDANT, pour que les journaux de montée se lisent dans
+## l'ordre où le héros les a vécus, et une capacité nommée à deux paliers n'est rendue qu'une fois.
+static func capacites_entre(capacites: Dictionary, debut: int, fin: int) -> Array[String]:
 	var resultat: Array[String] = []
 	for niveau in range(maxi(1, mini(debut, fin)), maxi(debut, fin) + 1):
 		var gagnees: Array = capacites.get(niveau, [])
@@ -835,13 +880,38 @@ func get_ids_capacites_entre(debut: int, fin: int) -> Array[String]:
 ## ⚠️ La VALEUR d'un palier exact est un nombre ou une FORMULE citant `niveau` (« 2 », « niveau/4 ») ;
 ## celle d'une clé calculée est le motif lui-même.
 func get_nb_choix_dons(niveau: int) -> int:
-	return _choix_du_niveau(choix_dons, niveau)
+	return choix_du_niveau(choix_dons, niveau)
 
 
-## Combien de SORTS le joueur apprend à ce niveau. Mêmes règles que `get_nb_choix_dons`, clés
-## calculées comprises.
-func get_nb_choix_sorts(niveau: int) -> int:
-	return _choix_du_niveau(choix_sorts, niveau)
+## ⭐⭐⭐⭐⭐ LES SORTS QUE CETTE CLASSE EXIGE À CE NIVEAU — LE TOTAL qu'un personnage doit connaître, et non
+## combien il en apprend (voir `choix_sorts`, dont la lecture a changé le 6 janv. 2027).
+##
+## ⚠️⚠️ DEUX ÉCRITURES, UNE SEULE QUESTION : un RYTHME `tous_les` dit le total de ce niveau-là
+## (`{ "tous_les": "4+2*niveau" }` → 6 au niveau 1, 8 au niveau 2), une TABLE de paliers dit à partir de quand
+## ce total monte (`{ 1: 2, 3: 4 }` → 2 jusqu'au niveau 2, 4 ensuite), et une classe qui écrit les deux ne
+## redescend jamais : c'est le PLUS EXIGEANT qui gagne.
+## ⚠️ La valeur d'un rythme est une FORMULE, lue au niveau demandé comme partout dans cette fiche
+## (`_motif_du_niveau`) ; un motif `{debut, depart, tous_les, max}` y serait lu, lui, comme le compte d'UNE
+## occurrence — ce n'est pas ce qu'un total demande.
+##
+## ⚠️ `get_nb_choix_dons`, LUI, N'A PAS BOUGÉ : un DON est un gain qui ne se reprend pas, donc ses paliers
+## s'additionnent (voir _choix_du_niveau) — un mage et un guerrier ne lisent pas leurs tables de la même façon,
+## et c'est voulu.
+func get_sorts_dus(niveau: int) -> int:
+	return sorts_dus_de(choix_sorts, niveau)
+
+
+## ⭐⭐⭐⭐⭐ LE CORPS DU TOTAL EST ICI, ET LES DEUX DÉFINITIONS QUI PEUVENT EXIGER DES SORTS L'APPELLENT (6 janv.
+## 2027) : la CLASSE et la SOUS-CLASSE (un chevalier occultiste exige les siens). ⚠️ Une seule règle, donc un seul
+## endroit — c'est lui qui dit qu'un RYTHME donne un total et qu'une TABLE de paliers donne le plus récent.
+static func sorts_dus_de(choix_sorts: Dictionary, niveau: int) -> int:
+	var total := 0
+	for cle in choix_sorts:
+		if cle is String:
+			total = maxi(total, valeur_du_motif(choix_sorts[cle], niveau))
+		elif int(cle) <= niveau:
+			total = maxi(total, valeur_de(choix_sorts[cle], niveau))
+	return maxi(0, total)
 
 
 ## Ce qu'un niveau ouvre comme CHOIX : les paliers exacts de la table, plus ses clés calculées.
@@ -850,13 +920,13 @@ func get_nb_choix_sorts(niveau: int) -> int:
 ## `{ "tous_les": { "debut": 12, "tous_les": 4, "depart": 1 } }` est imposée par GDScript : un
 ## Dictionary n'est pas hachable, il ne peut donc pas être une CLÉ — c'est le mot qui l'est, et le motif
 ## vient en valeur.
-func _choix_du_niveau(choix: Dictionary, niveau: int) -> int:
+static func choix_du_niveau(choix: Dictionary, niveau: int) -> int:
 	var total := 0
 	for cle in choix:
 		if cle is String:
-			total += _motif_du_niveau(choix[cle], niveau)
+			total += valeur_du_motif(choix[cle], niveau)
 		elif int(cle) == niveau:
-			total += _valeur(choix[cle], niveau)
+			total += valeur_de(choix[cle], niveau)
 	return maxi(0, total)
 
 
@@ -902,9 +972,9 @@ func get_xp_requis(niveau: int) -> int:
 	if niveau <= 1:
 		return 0
 	if niveau <= xp_par_niveau.size():
-		return _valeur(xp_par_niveau, niveau)
+		return valeur_de(xp_par_niveau, niveau)
 	if not a_une_courbe_xp():
-		return _valeur(xp_par_niveau, niveau)
+		return valeur_de(xp_par_niveau, niveau)
 	return xp_de_la_courbe(niveau)
 
 
@@ -923,7 +993,7 @@ func xp_de_la_courbe(niveau: int) -> int:
 	if not a_une_courbe_xp():
 		return 0
 	var depart := maxi(2, xp_par_niveau.size())
-	var palier := xp_courbe_d2 if depart <= 2 else _valeur(xp_par_niveau, depart)
+	var palier := xp_courbe_d2 if depart <= 2 else valeur_de(xp_par_niveau, depart)
 	for n in range(depart + 1, niveau + 1):
 		palier = _palier_suivant(palier, n)
 	return palier
@@ -947,7 +1017,7 @@ func _palier_suivant(palier: int, niveau: int) -> int:
 
 
 func get_cout_entrainement(niveau: int) -> int:
-	return _valeur(cout_entrainement, niveau)
+	return valeur_de(cout_entrainement, niveau)
 
 
 ## ==============================================================================

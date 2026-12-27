@@ -21,6 +21,7 @@ si_reussite = 2
 script = ExtResource("2_k3qd6")
 id = "cone_of_cold"
 nom = "Cone of Cold"
+classes = Array[int]([13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60-foot cone)   —   Durée : Instantaneous   —   Composantes : V, S, M (a small crystal or glass cone)
 
 A blast of cold air erupts from your hands. Each creature in a 60-foot cone must make a Constitution saving throw. A creature takes 8d8 cold damage on a failed save, or half as much damage on a successful one.

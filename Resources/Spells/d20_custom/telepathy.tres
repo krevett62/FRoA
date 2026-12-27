@@ -7,6 +7,7 @@
 script = ExtResource("2_0tedf")
 id = "telepathy"
 nom = "Telepathy"
+classes = Array[int]([2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Unlimited   —   Durée : 24 hours   —   Composantes : V, S, M (a pair of linked silver rings)
 
 You create a telepathic link between yourself and a willing creature with which you are familiar. The creature can be anywhere on the same plane of existence as you. The spell ends if you or the target are no longer on the same plane.

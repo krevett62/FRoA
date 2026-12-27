@@ -7,6 +7,7 @@
 script = ExtResource("2_iftaw")
 id = "dispel_evil_and_good"
 nom = "Dispel Evil and Good"
+classes = Array[int]([3, 5])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (holy water or powdered silver and iron)
 
 Shimmering energy surrounds and protects you from fey, undead, and creatures originating from beyond the Material Plane. For the duration, celestials, elementals, fey, fiends, and undead have disadvantage on attack rolls against you. You can end the spell early by using either of the following special functions.

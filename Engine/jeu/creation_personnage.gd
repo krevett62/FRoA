@@ -107,6 +107,29 @@ static func get_classes_jouables() -> Array[DefinitionClasse]:
 	return liste
 
 
+## ⭐⭐⭐⭐⭐ LES BACKGROUNDS PROPOSÉS AU JOUEUR (6 janv. 2027), la liste que lit l'écran de création.
+##
+## ⭐ LA RÈGLE VIENT DE LA DÉFINITION : `proposable` (voir DefinitionBackground). Pour un background qu'on retire du
+## choix — le temps de le relire, ou parce qu'il appartient à un autre jeu — c'est ce drapeau qu'on baisse, dans
+## l'inspecteur, sans toucher à ce fichier ni à l'écran.
+##
+## ⚠️⚠️ CETTE LISTE PEUT ÊTRE VIDE, ET C'EST UN RÉSULTAT NORMAL : un jeu sans backgrounds (le d100), ou un dossier
+## qu'on n'a pas encore garni. L'écran de création doit alors simplement ne rien proposer — jamais refuser de créer
+## un personnage pour ça (voir le bandeau de DefinitionsPersonnage.DOSSIER_BACKGROUNDS).
+##
+## ⚠️ Il n'y a PAS de garde-fou d'énuméré ici, contrairement aux races et aux classes (ALL, MONSTRE, l'archétype
+## du bestiaire) : un background n'est jamais une valeur du moteur, donc rien n'est à écarter d'office. Ses deux
+## seuls filtres sont le SYSTÈME de la partie, lu par `get_backgrounds_du_systeme`, et ce drapeau.
+static func get_backgrounds_jouables() -> Array[DefinitionBackground]:
+	var liste: Array[DefinitionBackground] = []
+	for def_background in DefinitionsPersonnage.get_backgrounds_du_systeme():
+		if not def_background.proposable:
+			continue
+		liste.append(def_background)
+	liste.sort_custom(func(a, b): return a.nom < b.nom)
+	return liste
+
+
 ## ==============================================================================
 ## RÉPARTITION DES CARACTÉRISTIQUES
 ## ==============================================================================
@@ -405,12 +428,21 @@ static func get_manque_classe(id_classe: GameConstants.Classes, stats_finales: D
 ## GameConstants.NIVEAU_DEPART) : caractéristiques, race puis classe (dans cet ordre).
 ## Renvoie { "succes", "personnage", "logs", "message" }. Ne l'ajoute PAS à la guilde :
 ## c'est l'appelant qui décide (l'écran le fait après un dernier contrôle).
+##
+## ⭐⭐⭐⭐⭐ `id_background` EST LE PASSÉ DU PERSONNAGE (6 janv. 2027), et c'est le DERNIER paramètre À DESSEIN : il a
+## une valeur par défaut (« aucun passé »), donc tous les appels qui existaient avant lui continuent de compiler et
+## de se comporter exactement pareil. Un jeu sans backgrounds, ou un écran qui n'en propose pas, n'écrit rien.
+##
+## ⚠️⚠️ UN IDENTIFIANT INCONNU N'EST PAS UNE ERREUR, ET LA CRÉATION N'ÉCHOUE PAS POUR LUI : il n'ajoute simplement
+## rien (voir DefinitionBackground et DefinitionsPersonnage.get_background). C'est la différence de fond avec une
+## classe ou une race, dont l'absence rendrait le personnage injouable — un passé est un EXTRA.
 static func creer(
 	nom_perso: String,
 	id_classe: GameConstants.Classes,
 	id_race: GameConstants.Races,
 	stats: Dictionary,
-	points_restants: int = 0
+	points_restants: int = 0,
+	id_background: String = ""
 ) -> Dictionary:
 	var nom_classe := DefinitionsPersonnage.nom_de_classe(id_classe)
 	var nom_race := DefinitionsPersonnage.nom_de_race(id_race)
@@ -434,14 +466,20 @@ static func creer(
 	perso.nom = nom_propre if not nom_propre.is_empty() else "Recrue %d" % (GameState.guilde_personnages.size() + 1)
 	perso.classe = id_classe
 	perso.race = id_race
+	# ⭐⭐⭐⭐⭐ SON PASSÉ, POSÉ TEL QUEL : c'est la fiche qui le garde (donc la sauvegarde), et c'est
+	# `appliquer_background` qui en tire ce qu'il donne. ⚠️ On ne le VALIDE pas ici : un background inconnu
+	# n'ajoute rien et ne casse rien (voir le bandeau de `creer`).
+	perso.background = id_background.strip_edges()
 	for cle in get_stats_cles():
 		perso.set(cle, int(stats.get(cle, 10)))
 
 	# Race d'abord (elle écrit ses modificateurs dans les caractéristiques de base),
-	# puis la classe (ses tables de progression partent de là).
+	# puis la classe (ses tables de progression partent de là), puis le PASSÉ — en dernier parce qu'il ne fait
+	# qu'AJOUTER aux deux premiers (compétences, capacités, et les objets par la dotation).
 	var logs: Array[String] = []
 	logs.append_array(perso.appliquer_race())
 	logs.append_array(perso.appliquer_definition_classe())
+	logs.append_array(perso.appliquer_background())
 
 	# ⭐ LA DOTATION DE LA CLASSE : donnée non vendable, mais jetable (voir la fonction).
 	logs.append_array(donner_l_equipement_de_depart(perso))
@@ -487,8 +525,13 @@ const SUFFIXE_DE_RECRUE: String = " de recrue"
 
 
 ## ⭐ LA DOTATION : ce que la CLASSE remet à l'aventurier qui l'embrasse (DefinitionClasse
-## .equipement_de_depart). Renvoie les phrases à écrire au journal — vide si la classe ne déclare
-## rien, ce qui est le cas par défaut : **la création est alors exactement ce qu'elle était**.
+## .equipement_de_depart) — ET, depuis le 6 janvier 2027, ce que son BACKGROUND lui met dans le sac
+## (DefinitionBackground.objets_de_depart). Renvoie les phrases à écrire au journal — vide si ni l'une ni
+## l'autre ne déclare rien, ce qui est le cas par défaut : **la création est alors exactement ce qu'elle était**.
+##
+## ⭐⭐⭐⭐⭐ UNE SEULE PORTE POUR LES DEUX (décision du 6 janv. 2027) : le sac d'un aventurier ne se remplit qu'ICI, et
+## la marque ci-dessous ne se pose qu'ici. Un second chemin pour le background aurait recopié la boucle — donc la
+## règle de la copie invendable, et le jour où elle change, la recopie oubliée.
 ##
 ## ⚠️⚠️ CHAQUE PIÈCE EST DONNÉE **NON VENDABLE** : c'est une COPIE marquée `sellable = false`, et
 ## c'est elle qui ferme la boucle que l'auteur a signalée — créer un personnage, revendre son
@@ -506,36 +549,57 @@ static func donner_l_equipement_de_depart(perso: FicheEntite) -> Array[String]:
 	var logs: Array[String] = []
 	if perso == null:
 		return logs
-	var def_classe := perso.get_definition_classe()
-	if def_classe == null:
-		return logs
 
-	for ligne in def_classe.equipement_de_depart:
-		if not (ligne is Dictionary):
-			continue
-		var modele: FicheItem = ligne.get("item", null)
-		if modele == null:
-			continue
-		var quantite := int(ligne.get("quantite", 1))
-		if quantite <= 0:
-			quantite = 1
-		var portees := 0
-		for _exemplaire in range(quantite):
-			var copie := modele.creer_copie()
-			copie.sellable = false
-			copie.nom = modele.nom + SUFFIXE_DE_RECRUE
-			copie.nom_non_identifie = modele.nom_non_identifie + SUFFIXE_DE_RECRUE
-			perso.inventaire.append(copie)
-			# ⚠️ Le sac d'ABORD, l'équipement ensuite : `equiper_item` RETIRE l'objet du sac (voir
-			# FicheEntite.equiper_item). Si elle ne se porte pas, elle y reste — c'est tout.
-			if perso.equiper_item(copie).succes:
-				portees += 1
-		logs.append("Dotation : %s%s%s%s." % [
-			modele.get_nom_affiche(),
-			SUFFIXE_DE_RECRUE,
-			"" if quantite == 1 else " ×%d" % quantite,
-			"" if portees == quantite else " (%d au sac)" % (quantite - portees)
-		])
+	# ⚠️ LA CLASSE ABSENTE N'ARRÊTE PLUS RIEN (voir juste en dessous) : c'est le background qui décide de la suite.
+	var def_classe := perso.get_definition_classe()
+	if def_classe != null:
+		for ligne in def_classe.equipement_de_depart:
+			logs.append_array(_donner_une_dotation(perso, ligne, "Dotation"))
+
+	# ⭐⭐⭐ LE PASSÉ : les mêmes lignes, la même forme `{ item, quantite }`, la même marque de recrue — et une ligne
+	# de journal à part, pour que le joueur lise ce qui vient de sa classe et ce qui vient de son passé.
+	var def_background: DefinitionBackground = perso.get_definition_background()
+	if def_background != null:
+		for ligne in def_background.objets_de_depart:
+			logs.append_array(_donner_une_dotation(perso, ligne, "Dotation du passé"))
+	return logs
+
+
+## UNE ligne de dotation (`{ item, quantite }`) : la copie invendable, l'équipement d'office quand la pièce s'y
+## prête, et SA phrase de journal. Séparée pour que la classe et le background la lisent tous les deux — c'est la
+## seule différence entre les deux, le mot qui ouvre la phrase.
+static func _donner_une_dotation(
+	perso: FicheEntite,
+	ligne: Variant,
+	intitule: String
+) -> Array[String]:
+	var logs: Array[String] = []
+	if perso == null or not (ligne is Dictionary):
+		return logs
+	var modele: FicheItem = ligne.get("item", null)
+	if modele == null:
+		return logs
+	var quantite := int(ligne.get("quantite", 1))
+	if quantite <= 0:
+		quantite = 1
+	var portees := 0
+	for _exemplaire in range(quantite):
+		var copie := modele.creer_copie()
+		copie.sellable = false
+		copie.nom = modele.nom + SUFFIXE_DE_RECRUE
+		copie.nom_non_identifie = modele.nom_non_identifie + SUFFIXE_DE_RECRUE
+		perso.inventaire.append(copie)
+		# ⚠️ Le sac d'ABORD, l'équipement ensuite : `equiper_item` RETIRE l'objet du sac (voir
+		# FicheEntite.equiper_item). Si elle ne se porte pas, elle y reste — c'est tout.
+		if perso.equiper_item(copie).succes:
+			portees += 1
+	logs.append("%s : %s%s%s%s." % [
+		intitule,
+		modele.get_nom_affiche(),
+		SUFFIXE_DE_RECRUE,
+		"" if quantite == 1 else " ×%d" % quantite,
+		"" if portees == quantite else " (%d au sac)" % (quantite - portees)
+	])
 	return logs
 
 ## Monte le personnage d'un niveau SI LA PARTIE LE DEMANDE (voir ConfigurationPartie.mode_montee) :

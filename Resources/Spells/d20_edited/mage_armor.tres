@@ -23,6 +23,7 @@ metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
 script = ExtResource("2_cd32k")
 id = "mage_armor"
 nom = "Mage Armor"
+classes = Array[int]([13, 2])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (a piece of cured leather)
 
 You touch a willing creature who isn't wearing armor, and a protective magical force surrounds it until the spell ends. The target's base AC becomes 13 + its Dexterity modifier. The spell ends it if the target dons armor or if you dismiss the spell as an action."

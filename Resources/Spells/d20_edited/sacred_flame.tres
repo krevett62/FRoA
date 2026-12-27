@@ -22,6 +22,7 @@ si_reussite = 1
 script = ExtResource("2_rj2x5")
 id = "sacred_flame"
 nom = "Sacred Flame"
+classes = Array[int]([3])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.

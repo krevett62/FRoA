@@ -7,6 +7,7 @@
 script = ExtResource("2_64o8i")
 id = "detect_magic"
 nom = "Detect Magic"
+classes = Array[int]([7, 3, 12, 5, 6, 13, 2])
 description = "École : Divinition   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 For the duration, you sense the presence of magic within 30 feet of you. If you sense magic in this way, you can use your action to see a faint aura around any visible creature or object in the area that bears magic, and you learn its school of magic, if any.

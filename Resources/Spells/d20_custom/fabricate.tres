@@ -7,6 +7,7 @@
 script = ExtResource("2_ki2qf")
 id = "fabricate"
 nom = "Fabricate"
+classes = Array[int]([32, 2])
 description = "École : Transmutation   —   Incantation : 10 minutes   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You convert raw materials into products of the same material. For example, you can fabricate a wooden bridge from a clump of trees, a rope from a patch of hemp, and clothes from flax or wool.

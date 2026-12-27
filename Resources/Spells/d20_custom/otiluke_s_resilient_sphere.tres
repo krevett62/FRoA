@@ -7,6 +7,7 @@
 script = ExtResource("2_nbcyn")
 id = "otiluke_s_resilient_sphere"
 nom = "Otiluke's Resilient Sphere"
+classes = Array[int]([32, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a hemispherical piece of clear crystal and a matching hemispherical piece of gum arabic)
 
 A sphere of shimmering force encloses a creature or object of Large size or smaller within range. An unwilling creature must make a Dexterity saving throw. On a failed save, the creature is enclosed for the duration.

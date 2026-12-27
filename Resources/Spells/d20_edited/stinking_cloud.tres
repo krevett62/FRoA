@@ -21,6 +21,7 @@ duree_tours = 10
 script = ExtResource("2_iskjd")
 id = "stinking_cloud"
 nom = "Stinking Cloud"
+classes = Array[int]([7, 13, 2])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a rotten egg or several skunk cabbage leaves)
 
 You create a 20-foot-radius sphere of yellow, nauseating gas centered on a point within range. The cloud spreads around corners, and its area is heavily obscured. The cloud lingers in the air for the duration.

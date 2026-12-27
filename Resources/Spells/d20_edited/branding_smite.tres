@@ -20,6 +20,7 @@ duree_tours = 10
 script = ExtResource("2_r8f2e")
 id = "branding_smite"
 nom = "Branding Smite"
+classes = Array[int]([5])
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 The next time you hit a creature with a weapon attack before this spell ends, the weapon gleams with astral radiance as you strike. The attack deals an extra 2d6 radiant damage to the target, which becomes visible if it is invisible, and the target sheds dim light in a 5-foot radius and can't become invisible until the spell ends.

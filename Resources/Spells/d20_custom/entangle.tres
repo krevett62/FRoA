@@ -7,6 +7,7 @@
 script = ExtResource("2_i2dw7")
 id = "entangle"
 nom = "Entangle"
+classes = Array[int]([12])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 Grasping weeds and vines sprout from the ground in a 20-foot square starting from a point within range. For the duration, these plants turn the ground in the area into difficult terrain.

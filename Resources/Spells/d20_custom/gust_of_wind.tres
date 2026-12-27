@@ -7,6 +7,7 @@
 script = ExtResource("2_t04oa")
 id = "gust_of_wind"
 nom = "Gust of Wind"
+classes = Array[int]([12, 13, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (60-foot line)   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a legume seed)
 
 A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a Strength saving throw or be pushed 15 feet away from you in a direction following the line.

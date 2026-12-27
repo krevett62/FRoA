@@ -7,6 +7,7 @@
 script = ExtResource("2_xomms")
 id = "otto_s_irresistible_dance"
 nom = "Otto's Irresistible Dance"
+classes = Array[int]([7, 2])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 Choose one creature that you can see within range. The target begins a comic dance in place - shuffling, tapping its feet, and capering for the duration. Creatures that can't be charmed are immune to this spell.

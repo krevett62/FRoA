@@ -19,6 +19,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_in117")
 id = "prayer_of_healing"
 nom = "Prayer of Healing"
+classes = Array[int]([3])
 description = "École : Evocation   —   Incantation : 10 minutes   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V
 
 Up to six creatures of your choice that you can see within range each regain hit points equal to 2d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs.

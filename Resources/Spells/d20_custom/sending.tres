@@ -7,6 +7,7 @@
 script = ExtResource("2_6h3ps")
 id = "sending"
 nom = "Sending"
+classes = Array[int]([3, 2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Unlimited   —   Durée : 1 round   —   Composantes : V, S, M (A short piece of fine copper wire)
 
 You send a short message of twenty-five words or less to a creature with you are familiar. The creature hears the message in its mind, recognizes you as the sender if it knows you, and can answer in a like manner immediately. The spell enables creatures with Intelligence scores of at least 1 to understand the meaning of your message.

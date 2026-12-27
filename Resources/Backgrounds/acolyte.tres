@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DefinitionBackground" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/definition_background.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/holy_symbol_amulet.tres" id="2_symbole"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/book.tres" id="3_livre"]
+
+[resource]
+script = ExtResource("1_script")
+id = "acolyte"
+nom = "Acolyte"
+description = "Vous avez passé vos jeunes années au service d'un temple : les textes sacrés, les veillées auprès des mourants, et les mains posées sur les blessures des pèlerins. Vous savez lire le monde des dieux — et un peu celui des hommes."
+competences = {
+"connaissances": 1,
+"medecine": 1
+}
+competences_maitrisees = Array[String](["connaissances", "medecine"])
+objets_de_depart = Array[Dictionary]([{
+"item": ExtResource("2_symbole"),
+"quantite": 1
+}, {
+"item": ExtResource("3_livre"),
+"quantite": 1
+}])

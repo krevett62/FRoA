@@ -21,6 +21,7 @@ duree_tours = 100
 script = ExtResource("2_hpn4t")
 id = "prismatic_wall"
 nom = "Prismatic Wall"
+classes = Array[int]([2])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 10 minutes   —   Composantes : V, S
 
 A shimmering, multicolored plane of light forms a vertical opaque wall - up to 90 feet long, 30 feet high, and 1 inch thick - entered on a point you can see within range. Alternatively, you can shape the wall into a sphere up to 30 feet in diameter centered on a point you choose within range.

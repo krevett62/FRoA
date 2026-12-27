@@ -7,6 +7,7 @@
 script = ExtResource("2_sdr4d")
 id = "warding_bond"
 nom = "Warding Bond"
+classes = Array[int]([3])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a pair of platinum rings worth at least 50 gp each, which you and target must wear for the duration)
 
 This spell wards a willing creature you touch and creates a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has resistance to all damage. Also, each time it takes damage, you take the same amount of damage.

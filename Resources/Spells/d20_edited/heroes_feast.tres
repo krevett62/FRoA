@@ -17,6 +17,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_hfv1f")
 id = "heroes_feast"
 nom = "Heroes' Feast"
+classes = Array[int]([3, 12])
 description = "École : Conjuration   —   Incantation : 10 minutes   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a gem-encrusted bowl worth at least 1,000 gp, which the spell consumes)
 
 You bring forth a great feast, including magnificent food and drink. The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don't set in until this hour is over. Up to twelve other creatures can partake of the feast.

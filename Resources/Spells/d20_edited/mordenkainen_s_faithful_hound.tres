@@ -19,6 +19,7 @@ duree_tours = 8
 script = ExtResource("2_ty7ow")
 id = "mordenkainen_s_faithful_hound"
 nom = "Mordenkainen's Faithful Hound"
+classes = Array[int]([32, 2])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 8 hours   —   Composantes : V, S, M (a tiny silver whistle, a piece of bone, and a thread)
 
 You conjure a phantom watchdog in an unoccupied space that you can see within range, where it remains for the duration, until you dismiss it as an action, or until you move more than 100 feet away from it.

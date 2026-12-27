@@ -19,6 +19,7 @@ duree_tours = 100
 script = ExtResource("2_3flh3")
 id = "flame_blade"
 nom = "Flame Blade"
+classes = Array[int]([12])
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (leaf of sumac)
 
 You evoke a fiery blade in your free hand. The blade is similar in size and shape to a scimitar, and it lasts for the duration. If you let go of the blade, it disappears, but you can evoke the blade again as a bonus action.

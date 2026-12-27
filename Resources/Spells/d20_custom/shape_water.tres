@@ -7,6 +7,7 @@
 script = ExtResource("2_h6mrn")
 id = "shape_water"
 nom = "Shape Water"
+classes = Array[int]([12, 13, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous or 1 hour (see below)   —   Composantes : S
 
 You choose an area of water that you can see within range and that fits within a 5-foot cube. You manipulate it in one of the following ways.

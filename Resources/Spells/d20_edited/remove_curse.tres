@@ -16,6 +16,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_ipx8d")
 id = "remove_curse"
 nom = "Remove Curse"
+classes = Array[int]([3, 5, 13, 2])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
 
 At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."

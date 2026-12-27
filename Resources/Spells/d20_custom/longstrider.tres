@@ -7,6 +7,7 @@
 script = ExtResource("2_41bhm")
 id = "longstrider"
 nom = "Longstrider"
+classes = Array[int]([32, 7, 12, 6, 2])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a pinch of dirt)
 
 You touch a creature. The target's speed increases by 10 feet until the spell ends.

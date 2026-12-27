@@ -7,6 +7,7 @@
 script = ExtResource("2_ops2h")
 id = "magic_circle"
 nom = "Magic Circle"
+classes = Array[int]([3, 5, 13, 2])
 description = "École : Abjuration   —   Incantation : 1 minute   —   Portée : 10 feet   —   Durée : 1 hour   —   Composantes : V, S, M (holy water or powdered silver and iron worth at least 100 gp, which the spell consumes)
 
 You create a 10-foot-radius, 20-foot-tall cylinder of magical energy centered on a point on the ground that you can see within range. Glowing runes appear wherever the cylinder intersects with the floor or other surface.
