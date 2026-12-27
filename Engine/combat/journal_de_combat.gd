@@ -79,6 +79,12 @@ static func colore(texte: String, couleur: Color) -> String:
 ## « Jet 43 | Att 42 | Déf 30 | 8 dégâts » en d100. Les deux étiquettes viennent de `GameConstants`
 ## (`get_nom_attaque` et `get_nom_defense`) : le journal parle la langue de la fiche.
 ##
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 5 JANV. 2027 ELLES SUIVENT AUSSI LA STATISTIQUE JOUÉE : quand le résultat porte les deux
+## clés que la règle a lues (`ResultatAttaque.stat_attaque` / `stat_defense`), c'est LEUR NOM qui s'écrit — « Jet 43
+## | Dextérité 42 | Agilité 30 | 8 dégâts » pour une attaque de personnage, dont la touche ne se joue pas sur les
+## dérivées du classeur. Les mots de `GameConstants` restent le DÉFAUT, celui des systèmes qui ne se prononcent pas
+## (le d20) et des clés muettes (`get_nom_de_la_stat_de_touche` rend alors une chaîne vide).
+##
 ## ⚠️ `texte_attaque` est la valeur écrite par les RÈGLES de l'écran appelant (`regles.texte_attaque`) : le
 ## bonus total du d20 — la seule caractéristique ne dirait pas ce que la maîtrise et l'arme magique y
 ## ajoutent —, ou la valeur d'attaque du d100, qui est déjà un tout. Vide, on écrit la valeur brute.
@@ -110,9 +116,18 @@ static func chiffres_du_coup(resultat: ResultatAttaque, texte_attaque: String = 
 	var ce_qui_attaque := texte_attaque
 	if ce_qui_attaque.is_empty():
 		ce_qui_attaque = str(total) # système sans vocabulaire : la valeur brute, telle quelle
+	# ⭐⭐⭐⭐⭐ LES DEUX MOTS SUIVENT LA STATISTIQUE QUI A JUGÉ LE COUP (5 janv. 2027, retour de l'auteur : « il
+	# indique att def pour la touche alors que c'est dextérité agilité mais les valeurs semblent bonnes juste les
+	# labels des stats ») : la RÈGLE sait quelle colonne elle a lue et le dit dans le résultat (`stat_attaque` /
+	# `stat_defense`) ; la présentation, elle, ne peut que la nommer. Une attaque de personnage touche donc sur la
+	# Dextérité contre l'Agilité, un pouvoir du classeur sur les dérivées de ses colonnes (« Att »/« Déf » — sa
+	# ligne ne bouge pas d'un caractère), et un système qui ne se prononce pas (le d20) garde les mots d'hier.
+	var mot_attaque := GameConstants.get_nom_de_la_stat_de_touche(resultat.stat_attaque)
+	var mot_defense := GameConstants.get_nom_de_la_stat_de_touche(resultat.stat_defense)
+	var nom_du_jet := mot_attaque if not mot_attaque.is_empty() else GameConstants.get_nom_attaque()
+	var nom_de_la_defense := mot_defense if not mot_defense.is_empty() else GameConstants.get_nom_defense()
 	return "%s %d | %s %s | %s %d" % [
-		MOT_DU_JET, jet, GameConstants.get_nom_attaque(), ce_qui_attaque,
-		GameConstants.get_nom_defense(), defense
+		MOT_DU_JET, jet, nom_du_jet, ce_qui_attaque, nom_de_la_defense, defense
 	]
 
 
@@ -723,13 +738,15 @@ static func bilans_du_rapport(
 				concernee = cible
 			for phrase in (ligne["phrases"] as Array):
 				_noter(bilans, concernee, str(phrase).strip_edges())
-			# ⚠️ `resiste` ET `effet` SE LISENT AVEC LEUR DÉFAUT (5 janv. 2027) : une ligne montée à la main — un
-			# essai, un rapport ancien — n'a pas forcément ces clés. Une ligne qui ne dit rien de sa résistance est
-			# une ligne dont l'effet est passé, et une ligne sans effet n'en porte aucun état.
-			if not bool(ligne.get("resiste", false)):
-				var effet_de_ligne: EffetCapacite = ligne.get("effet", null)
-				if effet_de_ligne != null and not effet_de_ligne.les_etats_infliges().is_empty():
-					etat_montre = true
+			# ⚠️⚠️ LES ÉTATS SE LISENT SUR CE QUI A ÉTÉ POSÉ, JAMAIS SUR CE QUE L'EFFET DÉCLARE (5 janv. 2027) :
+			# `etats_poses` est la mesure du module (voir ResultatEffets.ajouter). Avant, une ligne qui déclarait
+			# un état et n'avait pas résisté faisait croire que l'état avait été montré — une cible INSENSIBLE
+			# passait alors sous silence, et la phrase « résiste » ci-dessous était tue pour rien. Le défaut est le
+			# même qu'à l'écran de combat, qui montrait un sigle pour un état que personne ne portait.
+			# ⚠️ La clé se lit avec son défaut : une ligne montée à la main — un essai, un rapport ancien — n'en a
+			# pas, et « je ne dis rien » vaut « aucun état posé ».
+			if not (ligne.get("etats_poses", PackedStringArray()) as PackedStringArray).is_empty():
+				etat_montre = true
 
 		# L'ÉTAT ENFIN : posé, sa phrase est la DERNIÈRE que la couche a écrite ; refusé, on le DIT — c'est ce qui
 		# manquait le plus au plateau, où un sommeil raté ne laissait aucune trace.

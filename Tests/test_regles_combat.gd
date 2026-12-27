@@ -1051,20 +1051,31 @@ func test_journal_de_combat() -> void:
 	_verifier(not ligne.contains("Main gauche"), "…et un coup ordinaire ne l'est pas")
 	_verifier(gauche.contains("Jet 10 | Attaque +3 | CA 13"), "…et l'étiquette ne touche pas aux chiffres")
 
-	# ⭐ LE MÊME JOURNAL EN d100 : la ligne garde sa forme, les mots suivent le système. Ce sont ceux
-	# de GameConstants, donc c'est LUI qu'on bascule — pas l'écran, qui ne fait que les lire.
+	# ⭐ LE MÊME JOURNAL EN d100 : la ligne garde sa forme. ⚠️ DEPUIS LE 5 JANV. 2027, ses deux mots ne suivent plus
+	# seulement le système : ils NOMMENT la statistique que la règle a lue (voir plus bas). C'est toujours
+	# GameConstants qu'on bascule — pas l'écran, qui ne fait que les lire.
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
 	var ecran_d100: Node = (load("res://Scenes/Battle/combat.gd") as GDScript).new()
 	ecran_d100.regles = ReglesD100.new()
-	var ligne_d100: String = ecran_d100._formater_log_attaque(
-		attaquant, cible, ecran_d100.regles.resoudre_attaque(attaquant, cible)
-	)
+	# ⚠️ LE COUP SE RÉSOUT UNE SEULE FOIS ET SE GARDE : c'est LUI qui porte les deux statistiques que la règle a
+	# lues, et le relire depuis la ligne obligerait à relancer un dé — ce que cet essai ne fait pas.
+	var coup_d100: ResultatAttaque = ecran_d100.regles.resoudre_attaque(attaquant, cible)
+	var ligne_d100: String = ecran_d100._formater_log_attaque(attaquant, cible, coup_d100)
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	print("   ", ligne_d100.replace("\n", " / "))
-	_verifier(
-		ligne_d100.contains(" | Att ") and ligne_d100.contains(" | Déf "),
-		"En d100, le journal dit « Att » et « Déf » : %s" % ligne_d100
-	)
+	# ⭐⭐⭐⭐⭐ EN d100, LA LIGNE NOMME LA STATISTIQUE QUE LA RÈGLE A LUE (5 janv. 2027 — retour de l'auteur : « il
+	# indique att def pour la touche alors que c'est dextérité agilité mais les valeurs en revanche semblent bonnes
+	# juste les labels des stats »). « Att »/« Déf » ne sont plus que le DÉFAUT, celui des pouvoirs qui déclarent les
+	# dérivées du classeur ; une attaque de PERSONNAGE touche sur la Dextérité contre l'Agilité, et c'est la règle qui
+	# le sait — la présentation ne devine rien (voir GameConstants.get_nom_de_la_stat_de_touche).
+	# ⚠️⚠️ LES DEUX MOTS SE LISENT DANS LE CATALOGUE, jamais recopiés ici : cet essai écrivait « Att » et « Déf » en
+	# dur, et c'est pour cela qu'il est tombé le jour où l'affichage a suivi la donnée — c'est LUI qu'on répare.
+	for statistique in [coup_d100.stat_attaque, coup_d100.stat_defense]:
+		var mot := GameConstants.get_nom_de_la_stat_de_touche(statistique)
+		_verifier(
+			not mot.is_empty() and ligne_d100.contains(mot),
+			"En d100, le journal nomme « %s », la statistique que la règle a lue : %s" % [mot, ligne_d100]
+		)
 	_verifier(
 		not ligne_d100.contains("CA") and not ligne_d100.contains("Défense"),
 		"…et jamais les mots du d20"

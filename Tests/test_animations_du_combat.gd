@@ -304,3 +304,100 @@ func _les_impacts(ecran: Variant, avant: Dictionary) -> Array[Node]:
 ## Combien d'effets NOUVEAUX sont posés sur l'écran ? Voir _les_impacts, qui sait lesquels.
 func _compter_les_impacts(ecran: Variant, avant: Dictionary) -> int:
 	return _les_impacts(ecran, avant).size()
+
+
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ UN ÉTAT REFUSÉ NE MONTRE PAS SON SIGLE (5 janv. 2027).
+##
+## Retour de l'auteur : « vérifie les affichages flottants en mode de combat classique … des états affichés alors
+## qu'ils n'ont pas été infligés, « MOR » entre autres ».
+##
+## ⚠️⚠️ LA CAUSE EST MESURÉE, ET ELLE EST ICI EXACTEMENT : `FicheEntite.appliquer_statut` écrit une PHRASE même
+## quand il REFUSE de poser un état — « Ragnar : insensible à Mort », « … résiste à Poisson » — puis rend la main
+## SANS RIEN POSER. Or l'écran des armes jugeait sur cette phrase seule (`if phrase.is_empty(): return`) : il
+## posait donc le SIGLE d'un état que la cible ne portait pas. Le second chemin (les états portés par un EFFET de
+## capacité) avait le même défaut par un autre biais : il lisait les états DÉCLARÉS par l'effet dès que la ligne
+## n'avait pas résisté, sans jamais savoir si la pose avait été acceptée.
+##
+## ⭐⭐ LES DEUX SE MESURENT MAINTENANT SUR LA CIBLE. L'essai monte la VRAIE scène et compte les textes flottants
+## (un sigle flottant est un `Label`, voir combat.gd::afficher_texte_flottant) : un état POSÉ en affiche un, un
+## état REFUSÉ n'en affiche AUCUN — et la phrase du refus, elle, part quand même au journal.
+##
+## ⚠️ L'essai ne recopie aucune donnée de l'auteur : son état et son arme sont montés ici, et l'état repart comme
+## il est venu (le catalogue est partagé par tout le processus, voir test_application_effets).
+## ⚠️ Il n'attend PAS la fin de l'annonce, comme le test du coup d'arme juste au-dessus : le sigle est posé avant
+## l'attente du journal, et c'est lui qu'on mesure.
+func test_un_etat_refuse_ne_montre_pas_son_sigle() -> void:
+	var nom := "Un état refusé ne montre pas son sigle, un état posé le montre"
+	_debut(nom)
+
+	var ecran: Variant = _une_partie()
+	if ecran.equipe_joueurs.size() < 2:
+		_fin(nom)
+		return
+	var attaquant: FicheEntite = ecran.equipe_joueurs[0]
+	var defenseur: FicheEntite = ecran.equipe_joueurs[1]
+
+	# L'état d'essai porte un SIGLE bien à lui : c'est lui qu'on compte à l'écran, et il ne doit rien au catalogue.
+	var etat := Statut.new()
+	etat.id = "essai_etat_affiche"
+	etat.nom = "État affiché de l'essai"
+	etat.sigle = "EES"
+	etat.duree_tours = 5
+	Statuts._ajouter(etat)
+
+	# Une arme NEUVE qui inflige cet état : c'est le chemin de `_annoncer_statut_d_attaque`, celui du défaut.
+	var arme := FicheItem.new()
+	arme.nom = "Lame de l'essai"
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	arme.statut_inflige = etat.id
+	_egal(attaquant.equiper_item(arme).get("succes", false), true, "L'essai équipe son arme")
+
+	var touche := ResultatAttaque.new()
+	touche.issue = ResultatAttaque.Issue.TOUCHE
+
+	# --- ① LA CIBLE Y EST INSENSIBLE : rien n'est posé, donc aucun sigle à l'écran ---------------------------
+	defenseur.statuts_immunises = PackedStringArray([etat.id])
+	var avant_refus := _les_enfants(ecran)
+	ecran._annoncer_statut_d_attaque(attaquant, defenseur, touche)
+	_verifier(not defenseur.a_le_statut(etat.id), "La cible insensible ne porte pas l'état")
+	_egal(
+		_les_textes_a_l_ecran(ecran, avant_refus, etat.sigle).size(), 0,
+		"…et son SIGLE n'apparaît pas : c'est le défaut corrigé"
+	)
+
+	# --- ② LA MÊME ANNONCE SUR UNE CIBLE ORDINAIRE : l'état se pose, et le sigle se voit ---------------------
+	defenseur.statuts_immunises = PackedStringArray()
+	var avant_pose := _les_enfants(ecran)
+	ecran._annoncer_statut_d_attaque(attaquant, defenseur, touche)
+	_verifier(defenseur.a_le_statut(etat.id), "Là, l'état est réellement posé")
+	_egal(
+		_les_textes_a_l_ecran(ecran, avant_pose, etat.sigle).size(), 1,
+		"…et le sigle s'affiche, une fois"
+	)
+
+	ecran.queue_free()
+	Statuts._statuts.erase(etat)
+	Statuts._par_id.erase(etat.id)
+	_fin(nom)
+
+
+## Les identifiants des enfants de l'écran, pour ne regarder que ce qui apparaît ENSUITE.
+func _les_enfants(ecran: Variant) -> Dictionary:
+	var vus := {}
+	for enfant in ecran.get_children():
+		vus[enfant.get_instance_id()] = true
+	return vus
+
+
+## Les TEXTES FLOTTANTS nés depuis `avant`, et — si `texte` est donné — ceux dont le texte est exactement celui-là.
+## Ce sont les `Label` que pose `afficher_texte_flottant` : les lignes du journal, elles, n'en sont pas.
+func _les_textes_a_l_ecran(ecran: Variant, avant: Dictionary, texte: String = "") -> Array[Label]:
+	var trouves: Array[Label] = []
+	for enfant in ecran.get_children():
+		if not (enfant is Label) or avant.has(enfant.get_instance_id()):
+			continue
+		var label := enfant as Label
+		if texte.is_empty() or label.text == texte:
+			trouves.append(label)
+	return trouves

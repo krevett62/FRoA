@@ -58,6 +58,23 @@ var pourcentage_critique: int = -1
 ## la présentation s'en sert pour ses crochets quand il y a quelque chose à dire, et se tait sinon.
 var formule_degats: Dictionary = {}
 
+## ⭐⭐⭐⭐⭐ LES DEUX STATISTIQUES QUI ONT JUGÉ LA TOUCHE (les clés que `FicheEntite.get_stat_totale` attend) :
+## « dexterite » contre « agilite » pour une attaque de base — donc pour TOUS LES PERSONNAGES, voir
+## ReglesD100.parametres_de_l_attaque_de_base —, « attaque » contre « defense » pour un pouvoir du classeur qui
+## déclare les dérivées (le cas de la plupart des monstres).
+##
+## ⚠️⚠️ POURQUOI ELLES VOYAGENT JUSQU'ICI (5 janv. 2027, retour de l'auteur : « j'ai encore des affichages buggés
+## pour les personnages … il indique att def pour la touche alors que c'est dextérité agilité mais les valeurs en
+## revanche semblent bonnes juste les labels des stats ») : le journal écrivait « Att » et « Déf » EN DUR, deux
+## mots qui ne disent la vérité que des dérivées. Les VALEURS étaient justes — c'est la règle qui les avait lues —
+## mais leur NOM ne peut venir que de la règle, qui seule sait quelle colonne elle a lue. C'est le contrat de
+## `formule_degats` pour les dégâts, appliqué à la touche : la présentation ne devine rien.
+##
+## ⚠️ VIDES quand le système ne se prononce pas (le d20, dont la défense est une CLASSE D'ARMURE et non une
+## caractéristique) : la présentation garde alors ses mots de toujours, et la ligne du journal ne bouge pas.
+var stat_attaque: String = ""
+var stat_defense: String = ""
+
 
 ## Vrai si l'attaque a porté (un effleurement n'inflige aucun dégât par lui-même).
 func a_touche() -> bool:

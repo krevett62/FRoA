@@ -23,7 +23,11 @@ extends RefCounted
 ##   "perdu"       ce qui a disparu de ses réserves (MP et SP réunis) ;
 ##   "reserve"     "MP", "SP" ou "" — laquelle des deux a bougé ;
 ##   "temporaires" ce que l'emprunt a ajouté (au-dessus du maximum) ;
-##   "mort"        elle était vivante avant, elle ne l'est plus après.
+##   "mort"        elle était vivante avant, elle ne l'est plus après ;
+##   "etats_poses" les ÉTATS que ce couple a réellement POSÉS. C'est le seul fait qui le dise : un effet qui
+##                 inflige un état à une cible INSENSIBLE, déjà porteuse ou morte n'en pose aucun, alors que son
+##                 verdict de sauvegarde, lui, ne change pas (voir `les_etats_infliges` de l'effet, qui n'énumère
+##                 que ce qu'il DÉCLARE).
 
 var lignes: Array[Dictionary] = []
 ## Toutes les phrases, dans l'ordre où les choses se sont produites : c'est ce que rend `appliquer`, à plat.
@@ -39,6 +43,12 @@ func _instantane(fiche: FicheEntite) -> Dictionary:
 		"sp": fiche.sp_actuels,
 		"temporaires": fiche.get_pv_temporaires(),
 		"vivant": fiche.est_vivant(),
+		# ⭐⭐⭐⭐⭐ LES ÉTATS SE PHOTOGRAPHIENT COMME LE RESTE (5 janv. 2027) : sans eux, aucune ligne ne pouvait dire
+		# ce qui avait été POSÉ, et l'écran relisait les états DÉCLARÉS par l'effet. C'est ainsi qu'un sigle
+		# s'affichait pour un état que personne ne portait — « MOR » sur certains coups, retour de l'auteur : une
+		# cible INSENSIBLE rend une phrase de refus (« insensible à Mort ») sans rien recevoir, et son verdict de
+		# sauvegarde ne bouge pas pour autant. La différence des deux photographies, elle, le dit (voir `ajouter`).
+		"etats": fiche.get_statuts_actifs(),
 	}
 
 
@@ -51,6 +61,13 @@ func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
 	var pv_perdus := int(avant["pv"]) - int(apres["pv"])
 	var reserve_mp := int(avant["mp"]) - int(apres["mp"])
 	var reserve_sp := int(avant["sp"]) - int(apres["sp"])
+	# ⭐⭐⭐⭐ LES ÉTATS RÉELLEMENT POSÉS : ceux de la deuxième photographie qui n'étaient pas dans la première. Une
+	# cible insensible, déjà porteuse ou morte n'en gagne aucun — et cette mesure est la SEULE chose qui le dit,
+	# puisque `les_etats_infliges()` ne rend que les états que l'effet DÉCLARE, et que `resiste` ne bouge pas.
+	var etats_poses := PackedStringArray()
+	for identifiant in (apres["etats"] as PackedStringArray):
+		if not (avant["etats"] as PackedStringArray).has(identifiant):
+			etats_poses.append(identifiant)
 	lignes.append({
 		"cible": cible,
 		"effet": effet,
@@ -63,5 +80,6 @@ func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
 		"temporaires": maxi(0, int(apres["temporaires"]) - int(avant["temporaires"])),
 		# ⚠️ LA MORT SE LIT AU PASSAGE, et non dans les points de vie : une mort subite ne passe pas par eux.
 		"mort": bool(avant["vivant"]) and not bool(apres["vivant"]),
+		"etats_poses": etats_poses,
 	})
 	phrases.append_array(ici)

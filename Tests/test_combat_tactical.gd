@@ -2382,16 +2382,24 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 		str(chiffres[0]).replace("%s " % JournalDeCombat.MOT_DU_JET, "").is_valid_int(),
 		"…et c'est bien un nombre (« %s »)" % chiffres[0]
 	)
-	# ⭐ LES DEUX ÉTIQUETTES VIENNENT DU SYSTÈME DE RÈGLES : c'est ce qui fait que la ligne du plateau dit
-	# exactement ce que dit celle du crawler, quel que soit le système que l'auteur a choisi.
-	_verifier(
-		str(chiffres[1]).begins_with(GameConstants.get_nom_attaque()),
-		"Ce qui attaque porte l'étiquette du système (« %s »)" % GameConstants.get_nom_attaque()
-	)
-	_verifier(
-		str(chiffres[2]).begins_with(GameConstants.get_nom_defense()),
-		"Ce qui défend porte la sienne (« %s »)" % GameConstants.get_nom_defense()
-	)
+	# ⭐⭐⭐ LES DEUX ÉTIQUETTES SUIVENT LE SYSTÈME **ET LA STATISTIQUE JOUÉE** (5 janv. 2027 — retour de l'auteur :
+	# « il indique att def pour la touche alors que c'est dextérité agilité mais les valeurs semblent bonnes juste
+	# les labels des stats ») : la ligne porte maintenant le nom de la stat que la RÈGLE a lue — « Dextérité » contre
+	# « Agilité » pour une attaque de personnage, « Att »/« Déf » pour un pouvoir du classeur —, et les mots du
+	# système ne restent que le DÉFAUT (voir GameConstants.get_nom_de_la_stat_de_touche).
+	#
+	# ⚠️⚠️ L'ESSAI NE SAIT PAS LAQUELLE SANS REFAIRE LE JET — et refaire le jet est justement ce qu'il ne doit pas
+	# faire (voir plus haut) : il éprouve donc ce qui est vrai À TOUS LES COUPS, une ÉTIQUETTE puis une VALEUR, et
+	# laisse le CHOIX du mot à `Tests/test_stats_de_touche_du_journal`, qui le mesure sans lancer un seul dé.
+	for place in [chiffres[1], chiffres[2]]:
+		var etiquette := str(place).rsplit(" ", true, 1)
+		_verifier(
+			etiquette.size() == 2
+			and not str(etiquette[0]).is_empty()
+			and not str(etiquette[0]).is_valid_int()
+			and str(etiquette[1]).is_valid_int(),
+			"« %s » s'écrit « étiquette + valeur » : c'est le nom de la stat que la règle a lue" % place
+		)
 	# ⭐ LE BILAN EST COLORÉ : c'est sa couleur qui fait sauter les dégâts aux yeux, et c'est ce que le plateau
 	# n'avait pas. On éprouve la BALISE, jamais une teinte recopiée (voir Tests/test_journal_colore.gd).
 	_verifier(

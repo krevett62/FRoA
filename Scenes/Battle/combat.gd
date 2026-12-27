@@ -1365,7 +1365,14 @@ func _annoncer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resu
 		return
 	var arme := attaquant.get_arme_equipee()
 	var statut := arme.statut_inflige if arme != null else attaquant.statut_inflige
-	afficher_texte_flottant(cible, Statuts.get_sigle(statut), COULEUR_DEBUFF)
+	# ⭐⭐⭐⭐⭐ LE SIGLE NE SE MONTRE QUE SI L'ÉTAT EST LÀ (5 janv. 2027 — défaut signalé par l'auteur : des états
+	# sont affichés alors qu'ils n'ont pas été infligés, « MOR » entre autres). ⚠️⚠️ UNE PHRASE N'EST PAS UNE POSE :
+	# `appliquer_un_etat` rend aussi la phrase d'un REFUS — « Ragnar : insensible à Mort », « … résiste à Poison »
+	# (voir FicheEntite.appliquer_statut) —, et une phrase, elle, n'est jamais vide. L'écran MESURE donc, au lieu de
+	# conclure de la phrase : la cible porte-t-elle cet état maintenant ? Non ⇒ rien à montrer, et la phrase de
+	# refus part seule au journal.
+	if cible.a_le_statut(statut):
+		afficher_texte_flottant(cible, Statuts.get_sigle(statut), COULEUR_DEBUFF)
 	await _log_et_attendre("  " + phrase)
 
 
@@ -1386,6 +1393,10 @@ func _annoncer_statut_d_attaque(attaquant: FicheEntite, cible: FicheEntite, resu
 ## La ligne suit le SYSTÈME, jusqu'aux mots : « Jet 16 | Attaque +8 | CA 14 | 7 dégâts » en d20,
 ## « Jet 43 | Att 42 | Déf 30 | 8 dégâts » en d100. Les deux étiquettes viennent de GameConstants
 ## (get_nom_attaque et get_nom_defense) : le journal parle la langue de la fiche.
+## ⭐⭐⭐⭐⭐ ET DEPUIS LE 5 JANV. 2027 ELLES SUIVENT LA STATISTIQUE JOUÉE quand les règles la lui donnent
+## (`ResultatAttaque.stat_attaque` / `stat_defense`) : une attaque de personnage touche sur la Dextérité contre
+## l'Agilité, et la ligne le dit — « Jet 43 | Dextérité 42 | Agilité 30 | 8 dégâts ». Voir
+## GameConstants.get_nom_de_la_stat_de_touche, la seule porte de ce mot.
 func _formater_log_attaque(attaquant: FicheEntite, defenseur: FicheEntite, resultat: ResultatAttaque,
 		main_secondaire: bool = false) -> String:
 	# ⭐⭐⭐ LA MISE EN SCÈNE VIT DANS `JournalDeCombat` (voir Engine/combat/journal_de_combat.gd), PARTAGÉE
@@ -1558,14 +1569,18 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 						pass
 			# ⭐⭐⭐⭐⭐ UN SIGLE PAR ÉTAT RÉELLEMENT POSÉ (5 janv. 2027) : c'est la règle de l'auteur — « un coup en
 			# porte autant qu'il veut, un par effet » — et le module la dit mieux que personne : chaque LIGNE est un
-			# effet, avec son verdict. Un effet qui a RÉSISTÉ n'a rien posé, et ne montre donc rien.
-			# ⚠️ L'ÉCRAN LIT, IL NE REPOSE PAS : la phrase de l'état est écrite par la couche, et elle suit son cours.
-			# ⚠️ `resiste` SE LIT AVEC SON DÉFAUT : une ligne montée à la main n'a pas forcément cette clé, et une
-			# ligne qui ne dit rien de sa résistance est une ligne dont l'effet est passé.
-			if effet_du_rendu != null and not bool(ligne.get("resiste", false)):
-				for etat_pose in effet_du_rendu.les_etats_infliges():
-					afficher_texte_flottant(concernee, Statuts.get_sigle(etat_pose), COULEUR_DEBUFF)
-					etat_montre = true
+			# effet, avec son verdict.
+			# ⚠️⚠️ ET ELLE SE LIT SUR CE QUI A ÉTÉ POSÉ, JAMAIS SUR CE QUE L'EFFET DÉCLARE : `etats_poses` est la
+			# mesure du module (voir ResultatEffets.ajouter, qui compare ses deux photographies). Avant, l'écran
+			# relisait `les_etats_infliges()` dès que la ligne n'avait pas résisté — or une cible INSENSIBLE à
+			# l'état, déjà porteuse ou morte n'en reçoit aucun sans que `resiste` change : c'est ce qui affichait
+			# un sigle pour rien (« MOR » sur certains coups, retour de l'auteur).
+			# ⚠️ La clé se lit avec son défaut (liste vide) : une ligne montée à la main n'en porte pas, et « je ne
+			# dis rien » vaut « aucun état posé ». L'ÉCRAN LIT, IL NE REPOSE PAS : la phrase de l'état est écrite
+			# par la couche, et elle suit son cours.
+			for etat_pose in (ligne.get("etats_poses", PackedStringArray()) as PackedStringArray):
+				afficher_texte_flottant(concernee, Statuts.get_sigle(str(etat_pose)), COULEUR_DEBUFF)
+				etat_montre = true
 			# ⭐ ET LES AUTRES, DÉDUITS DES CHIFFRES QUE LE MODULE A MESURÉS : c'est ce qu'un écran doit faire —
 			# lire ce qui s'est passé, et le montrer à sa façon.
 			var degats_mesures := int(ligne["degats"])

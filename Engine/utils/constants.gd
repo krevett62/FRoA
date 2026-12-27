@@ -4419,6 +4419,29 @@ static func get_abrege_stat_derivee(cle: String) -> String:
 		_:
 			return ABREVIATIONS_STATS_DERIVEES_D100.get(cle, cle)
 
+
+## ⭐⭐⭐⭐⭐ LE MOT D'UNE STATISTIQUE QUI A JUGÉ UN COUP DE TOUCHE, tel qu'un joueur le lit : « Dextérité »,
+## « Agilité », ou l'abrégé court d'une dérivée du classeur (« Att », « Déf », « Mag », « Mdf »).
+##
+## ⚠️⚠️ POURQUOI DEUX VOCABULAIRES (5 janv. 2027, retour de l'auteur : « j'ai encore des affichages buggés pour les
+## personnages … il indique att def pour la touche alors que c'est dextérité agilité mais les valeurs en revanche
+## semblent bonnes juste les labels des stats ») : un pouvoir du classeur touche sur ce que ses colonnes déclarent —
+## le plus souvent une DÉRIVÉE (« attaque », « defense »), dont l'abrégé est le mot juste — tandis qu'une attaque
+## qui ne déclare rien (celle de TOUS LES PERSONNAGES, voir ReglesD100.parametres_de_l_attaque_de_base) touche sur
+## des CARACTÉRISTIQUES : la Dextérité contre l'Agilité. Écrire « Att » pour la seconde était donc faux — ces deux
+## mots ne désignent pas la même chose.
+##
+## ⚠️ UNE CLÉ VIDE OU « aucun » (le « Nul » du classeur) NE DIT RIEN, et l'appelant garde alors ses mots de
+## toujours : c'est ce que fait le journal, qui retombe sur `get_nom_attaque`/`get_nom_defense` (voir
+## JournalDeCombat.chiffres_du_coup). Le d20 en bénéficie sans rien savoir : ses résultats ne portent aucune clé.
+static func get_nom_de_la_stat_de_touche(cle: String) -> String:
+	var propre := cle.strip_edges()
+	if propre.is_empty() or propre == "aucun":
+		return ""
+	if STATS_DERIVEES_D100.has(propre):
+		return get_abrege_stat_derivee(propre)
+	return get_nom_caracteristique(propre)
+
 ## ⭐⭐⭐ LES SIGLES DES SIX VALEURS DE COMBAT DU SRPG (demande de l'auteur, 24 déc. 2026 : « peux-tu me passer les
 ## 6 valeurs (PRE, CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ? »).
 ##

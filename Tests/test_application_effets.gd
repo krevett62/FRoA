@@ -1047,3 +1047,100 @@ func test_la_duree_d_un_effet_grandit_avec_le_lanceur() -> void:
 	Statuts._par_id.erase(etat.id)
 
 	_fin("Un effet peut durer plus longtemps avec le niveau — sauf en instantané ou en permanent")
+
+
+## ==============================================================================
+## ⭐⭐⭐⭐⭐ UNE PHRASE N'EST PAS UNE POSE : LES ÉTATS POSÉS SE MESURENT (5 janv. 2027).
+##
+## Retour de l'auteur : « vérifie les affichages flottants en mode de combat classique … des états affichés qui
+## n'ont pas été infligés, « MOR » entre autres ». ⚠️⚠️ LA MESURE A DONNÉ LA CAUSE, ET ELLE EST ICI : quand un état
+## ne peut pas être posé — la cible y est INSENSIBLE, elle le porte déjà, ou elle est morte — `appliquer_statut`
+## écrit quand même une PHRASE (« Ragnar : insensible à Mort », « … résiste à Poison ») et rend la main SANS RIEN
+## POSER. L'écran, lui, ne jugeait que la phrase : il affichait donc le sigle d'un état que personne ne portait.
+## Son autre critère — `resiste` — ne bouge pas non plus, puisque l'immunité n'est pas une sauvegarde.
+##
+## ⭐⭐ LA CORRECTION SE LIT DANS CE FICHIER : la ligne d'un couple (effet, cible) porte maintenant `etats_poses`,
+## la DIFFÉRENCE des deux photographies de la cible (voir ResultatEffets.ajouter). C'est la même doctrine que les
+## dégâts, qui ne sont pas recopiés de ce que l'effet croit faire mais mesurés : l'écran et le journal LISENT.
+##
+## ⚠️ Rien n'est ouvert du catalogue — l'état est monté ici, et il repart comme il est venu.
+func test_les_etats_poses_se_mesurent_ils_ne_se_devinent_pas() -> void:
+	_debut("Les états posés se mesurent, ils ne se devinent pas")
+
+	# L'état d'essai : c'est sa PROPRIÉTÉ qui compte (poser un état, voir s'il tient), jamais un identifiant du
+	# catalogue, qui vit et change sans nous.
+	var etat := Statut.new()
+	etat.id = "essai_etat_mesure"
+	etat.nom = "État d'essai"
+	etat.duree_tours = 5
+	Statuts._ajouter(etat)
+
+	var posant := EffetCapacite.new()
+	posant.type = GameConstants.Effect.STATUT
+	posant.statuts_infliges = PackedStringArray([etat.id])
+	var effets: Array[EffetCapacite] = [posant]
+	var regles := GameState.get_regles()
+
+	# --- 1. UNE CIBLE ORDINAIRE REÇOIT L'ÉTAT, ET LA LIGNE LE DIT --------------------------------------------
+	var cible := _une_fiche("La cible", 30)
+	var cibles: Array[FicheEntite] = [cible]
+	var resultat := ApplicationEffets.appliquer_et_rendre(
+		effets, cibles, regles, false, 0, "", "un essai",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, null
+	)
+	_verifier(cible.a_le_statut(etat.id), "L'état est réellement sur la cible")
+	_egal(resultat.lignes.size(), 1, "Une ligne par couple (effet, cible)")
+	var posees: PackedStringArray = resultat.lignes[0].get("etats_poses", PackedStringArray())
+	_verifier(
+		posees.has(etat.id), "La ligne MESURE l'état posé : « %s »" % str(posees)
+	)
+
+	# --- 2. UNE CIBLE INSENSIBLE NE REÇOIT RIEN, ET LA LIGNE LE DIT AUSSI ------------------------------------
+	# ⚠️ C'EST LE CAS DU DÉFAUT : c'est là que l'écran affichait un sigle pour rien.
+	var insensible := _une_fiche("L'insensible", 30)
+	insensible.statuts_immunises = PackedStringArray([etat.id])
+	var cibles_insensibles: Array[FicheEntite] = [insensible]
+	var resultat_refus := ApplicationEffets.appliquer_et_rendre(
+		effets, cibles_insensibles, regles, false, 0, "", "un essai",
+		GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE, 0, null
+	)
+	_verifier(not insensible.a_le_statut(etat.id), "Une cible insensible ne reçoit rien")
+	_egal(
+		(resultat_refus.lignes[0].get("etats_poses", PackedStringArray()) as PackedStringArray).size(), 0,
+		"La ligne ne dit donc AUCUN état posé : c'est ce que l'écran lit désormais"
+	)
+	_verifier(
+		not bool(resultat_refus.lignes[0].get("resiste", false)),
+		"⚠️ …et son verdict de sauvegarde n'a PAS changé : `resiste` ne pouvait pas le dire"
+	)
+	# ⭐⭐⭐ LA CAUSE, NOIR SUR BLANC : le module a bien écrit une phrase — celle du refus. Un écran qui jugeait sur
+	# « la phrase n'est pas vide » (c'était le cas de celui des armes, voir combat.gd::_annoncer_statut_d_attaque)
+	# affichait donc un sigle alors que rien n'avait été posé.
+	var a_dit_le_refus := false
+	for phrase in (resultat_refus.lignes[0]["phrases"] as Array):
+		if str(phrase).contains(etat.nom):
+			a_dit_le_refus = true
+	_verifier(a_dit_le_refus, "Le journal DIT le refus (« insensible à … ») : une phrase, pas une pose")
+
+	# --- 3. LE CHEMIN D'UNE ARME, QUI EST CELUI DU DÉFAUT D'ORIGINE -----------------------------------------
+	# `ActionsDeCombat.appliquer_un_etat` rend la phrase que l'écran des armes affichait en même temps que son
+	# sigle : les deux cas se mesurent donc de la même façon — sur la cible, et nulle part ailleurs.
+	var touchee := _une_fiche("La touchée", 30)
+	var phrase_pose := ActionsDeCombat.appliquer_un_etat(touchee, etat.id, "une lame", null, 0)
+	_verifier(not phrase_pose.is_empty(), "L'état d'une arme rend bien une phrase…")
+	_verifier(touchee.a_le_statut(etat.id), "…et là, l'état est réellement posé")
+	var protégée := _une_fiche("La protégée", 30)
+	protégée.statuts_immunises = PackedStringArray([etat.id])
+	var phrase_refus := ActionsDeCombat.appliquer_un_etat(protégée, etat.id, "une lame", null, 0)
+	_verifier(not phrase_refus.is_empty(), "Sur une cible insensible, il rend AUSSI une phrase…")
+	_verifier(
+		not protégée.a_le_statut(etat.id),
+		"…alors que rien n'est posé : c'est CETTE mesure que le sigle doit suivre"
+	)
+
+	# ⚠️ ON REND LE CATALOGUE COMME ON L'A TROUVÉ (même raison que le test du dessus) : l'état monté ici reste
+	# dans le catalogue et la suite voisine le visiterait.
+	Statuts._statuts.erase(etat)
+	Statuts._par_id.erase(etat.id)
+
+	_fin("Les états posés se mesurent, ils ne se devinent pas")

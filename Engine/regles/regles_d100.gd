@@ -347,6 +347,14 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 		+ DiceUtils.get_value(params.modificateur_touche)
 	resultat.defense = cible.get_stat_totale(params.stat_defense) \
 		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_la_defense_d100(params.stat_defense))
+	# ⭐⭐⭐⭐⭐ LES DEUX NOMS DESCENDENT AVEC LES VALEURS (5 janv. 2027) : le journal écrit le nom de chaque
+	# statistique À CÔTÉ de sa valeur (« Dextérité 42 | Agilité 30 »), et il ne peut pas l'inventer — une attaque de
+	# base, donc celle de tous les PERSONNAGES, touche sur la Dextérité contre l'Agilité, tandis qu'un pouvoir du
+	# classeur touche sur ce que ses colonnes « HitAtt »/« HitDef » déclarent (le plus souvent « attaque » contre
+	# « defense »). Sans ces deux lignes, la parenthèse disait « Att » et « Déf » pour tout le monde : c'était faux
+	# dès que la statistique n'était pas une dérivée (retour de l'auteur, même jour).
+	resultat.stat_attaque = params.stat_attaque
+	resultat.stat_defense = params.stat_defense
 	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 	# Fix() du VBA : la troncature, pas l'arrondi
 	var val := int(float(resultat.attaque - resultat.defense + resultat.jet) * facteur)

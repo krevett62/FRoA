@@ -723,6 +723,28 @@ static func lancer_une_capacite(
 			detail["resultat"] = resultat
 		detail["touche"] = touche
 
+		# ⭐⭐⭐⭐⭐ UN COUP QUI RATE N'ENTRAÎNE AUCUN EFFET SECONDAIRE (5 janv. 2027 — retour de l'auteur : « un effet
+		# secondaire sur un pouvoir n'a pas de raison de se déclencher si l'attaque principale du pouvoir ne touche
+		# pas »).
+		#
+		# ⚠️⚠️ C'EST LE CLASSEUR LUI-MÊME, ET IL LE DIT DEUX FOIS : son `ApplyEffect(..., Success, eff, secondary)`
+		# commence par « If Success = False Then Exit Sub » (Docs/VBA/SpecificFunctions.bas:383) — le second effet est
+		# appliqué DANS cette fonction, il meurt donc avec le coup raté —, et l'ANNONCE de cet effet est gardée par le
+		# même verdict (« If Success And eff Then … is affected by … », Docs/VBA/GameScripts.bas:621). Ni l'effet,
+		# ni sa phrase.
+		#
+		# ⚠️⚠️ LE DÉ, LUI, RESTE TIRÉ OÙ IL EST : le second jet du classeur a été décidé plus haut, AVANT la branche
+		# du genre, et ON NE LE DÉPLACE PAS — l'ordre des tirages d'un combat est le garde-fou de
+		# Tests/test_ordre_des_des.gd, et le remettre après le jet de touche décalerait toute la suite. Ce qu'on
+		# retire est ce qu'il PRODUIT : son verdict d'abord (les effets marqués `EffetCapacite.secondaire` ne
+		# partent plus, voir la porte des effets plus bas), son annonce ensuite — le journal n'a rien à annoncer
+		# d'un effet secondaire sous une attaque qui a manqué.
+		# ⚠️ Un pouvoir SANS jet de touche garde `touche` à vrai : rien ne change pour lui.
+		if not touche:
+			secondaire_reussi = false
+			detail["secondaire_reussi"] = false
+			detail.erase("effet_secondaire")
+
 		# LES EFFETS, un par un et chacun avec SA sauvegarde : la difficulté est celle de l'effet, et son jet
 		# ne se joue que s'il en déclare une (le module des effets sait l'ignorer, les règles aussi).
 		# ⚠️ L'ÉTAT DE LA CAPACITÉ PART AVEC LE PREMIER EFFET : c'est lui qui porte sa durée et sa force —
@@ -851,10 +873,15 @@ static func lancer_une_capacite(
 				if not phrase_etat.is_empty():
 					detail["phrases"].append(phrase_etat)
 					phrases.append(phrase_etat)
-					# ⭐⭐⭐ L'ÉTAT A RÉELLEMENT ÉTÉ APPLIQUÉ : c'est LE fait que l'écran lira (au lieu de le
-					# deviner en comptant les phrases). Il ne peut être vrai ici, dans la branche où l'état se
-					# pose : c'est là que la décision est prise, et nulle part ailleurs.
-					detail["etat_pose"] = true
+				# ⭐⭐⭐⭐⭐ L'ÉTAT A-T-IL RÉELLEMENT ÉTÉ APPLIQUÉ : c'est LE fait que l'écran et le journal lisent.
+				# ⚠️⚠️ UNE PHRASE N'EST PAS UNE POSE (5 janv. 2027 — défaut signalé par l'auteur : des états sont
+				# affichés alors qu'ils n'ont pas été infligés, « MOR » entre autres). `appliquer_un_etat` rend
+				# AUSSI les phrases d'un REFUS — « Ragnar : insensible à Mort », « … résiste à Poison » (voir
+				# FicheEntite.appliquer_statut) —, et l'écran, qui ne regardait que la phrase, montrait le sigle
+				# d'un état que la cible ne portait pas. La question se MESURE donc là où la pose vient d'avoir
+				# lieu : la cible porte-t-elle cet état, maintenant ? Une créature qui tombe sur « Mort » le porte
+				# (voir FicheEntite.tomber_si_mort) ; une cible insensible ne le porte pas. Rien à deviner.
+				detail["etat_pose"] = cible.a_le_statut(statut)
 		# ⭐⭐⭐ LES ÉTATS QUE LA CAPACITÉ LÈVE — les guérisons (« Antidote » lève le poison, « Curepara » la
 		# paralysie, « Canceling » tout, « Cure status » tout). ⚠️⚠️ MESURÉ LE 19 DÉC. 2026 : cette liste
 		# n'était lue QUE par le camp (`LancementsDeCamp`) — en COMBAT, un « Dispel Paralysis » ne levait

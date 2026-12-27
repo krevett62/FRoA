@@ -813,6 +813,106 @@ func test_un_etat_ne_se_pose_pas_sur_un_coup_rate() -> void:
 	_fin("Un état ne se pose pas quand le coup rate")
 
 
+## ⭐⭐⭐⭐⭐ UN EFFET SECONDAIRE NE SE DÉCLENCHE PAS SUR UN COUP RATÉ (5 janv. 2027).
+##
+## Demande de l'auteur, en d100 : « un effet secondaire sur un pouvoir n'a pas de raison de se déclencher si
+## l'attaque principale du pouvoir ne touche pas ».
+##
+## ⚠️⚠️ C'EST AUSSI CE QUE FAIT LE CLASSEUR, ET IL LE DIT DEUX FOIS : son `ApplyEffect(..., Success, eff, secondary)`
+## sort par « If Success = False Then Exit Sub » (Docs/VBA/SpecificFunctions.bas:383) — le second effet est appliqué
+## DANS cette fonction —, et l'annonce de cet effet est gardée par le même verdict (« If Success And eff Then … is
+## affected by … », Docs/VBA/GameScripts.bas:621).
+##
+## ⚠️⚠️ DEUX CHOSES SE DÉCLENCHAIENT SANS LE COUP, ET LES DEUX SONT ÉPROUVÉES ICI : le JET lui-même (son verdict
+## descendait au rapport, donc s'ANNONÇAIT au journal sous une attaque manquée) et l'ÉTAT secondaire, qui n'était
+## gardé que par son propre jet. ⭐ Le raté est CERTAIN — cible totalement dissimulée, le coup est perdu avant le dé
+## (voir ReglesD100.resoudre_capacite) —, comme dans l'essai voisin : l'essai ne parie donc sur rien.
+##
+## ⚠️ ET LE TÉMOIN COMPTE : le même pouvoir, sur une cible qui se montre, doit garder son second jet. Sans lui, un
+## pouvoir devenu MUET passerait l'essai aussi bien.
+func test_un_effet_secondaire_ne_part_pas_si_le_coup_rate() -> void:
+	_debut("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
+
+	var regles: ReglesCombat = ReglesD100.new()
+	# ⚠️ L'ÉTAT SE LIT DANS LA PORTE DU CATALOGUE (`Statuts.id_de_l_effet_du_classeur`), jamais recopié ici : c'est
+	# elle que le moteur interroge, et un état renommé suit tout seul.
+	var effet_secondaire: GameConstants.EffetDuClasseur = GameConstants.EffetDuClasseur.POISON
+	var etat := Statuts.id_de_l_effet_du_classeur(effet_secondaire)
+	_verifier(not etat.is_empty(), "Le catalogue sait quel état pose un « Poison » du classeur")
+	if etat.is_empty():
+		_fin("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
+		return
+
+	# --- 1. LE COUP RATE : la cible est INTROUVABLE, donc le coup est perdu avant le dé -----------------------
+	var lanceur := _un_combattant("Le lanceur", 20)
+	var introuvable := _un_combattant("L'introuvable", 60)
+	introuvable.dissimulation = 100
+
+	var cap := _une_capacite([_un_effet_de_degats("5")] as Array[EffetCapacite])
+	# ⚠️ UNE ATTAQUE DE BASE : c'est ce qui fait passer le coup par le CLASSEUR, donc par son jet de touche ET son
+	# second jet (voir l'essai voisin) — un pouvoir sans colonnes ne tirerait rien du tout.
+	cap.basic_attack = true
+	# ⭐ LES COLONNES DU CLASSEUR SONT AJOUTÉES À LA CAPACITÉ D'ESSAI (et non prises à `_un_pouvoir_du_classeur`, qui
+	# ne porte ni coût ni ciblage : il sert au chemin direct `frapper_par_le_classeur`, pas à un lancement).
+	# ⚠️ Ses seuils restent ceux par défaut : le coup PEUT rater ou toucher, ce qui est ce qu'il faut au témoin.
+	cap.parametres_d100 = ParametresD100.new()
+	cap.parametres_d100.secondaire = true
+	cap.parametres_d100.type_effet_secondaire = effet_secondaire
+
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [introuvable])
+	_egal((rapport["par_cible"] as Array).size(), 1, "Une cible, un bilan")
+	if (rapport["par_cible"] as Array).is_empty():
+		_fin("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
+		return
+	var detail: Dictionary = (rapport["par_cible"] as Array)[0]
+	_egal(bool(detail.get("touche", true)), false, "L'attaque principale RATE (la cible est dissimulée)")
+	_egal(
+		bool(detail.get("secondaire_reussi", true)), false,
+		"…et son effet secondaire est donc refusé, comme le classeur le fait"
+	)
+	_verifier(
+		not detail.has("effet_secondaire"),
+		"…et le second jet n'est PLUS rapporté : le journal n'a rien à annoncer sous une attaque manquée"
+	)
+	_verifier(
+		not introuvable.get_statuts_actifs().has(etat),
+		"…et la cible ne porte pas « %s » : le second effet ne s'est pas déclenché" % Statuts.get_nom(etat)
+	)
+
+	# --- 2. LE TÉMOIN : le même pouvoir, sur une cible qui se montre ------------------------------------------
+	# ⚠️ Ici le dé est un VRAI dé, le coup peut donc toucher ou rater : on n'affirme que ce qui est vrai dans les
+	# deux cas, et c'est exactement la règle éprouvée — le second jet est rapporté SI ET SEULEMENT SI le coup a
+	# touché.
+	var visible := _un_combattant("Le visible", 60)
+	var rapport_visible := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [visible])
+	_egal((rapport_visible["par_cible"] as Array).size(), 1, "Une cible, un bilan, ici aussi")
+	if (rapport_visible["par_cible"] as Array).is_empty():
+		_fin("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
+		return
+	var detail_visible: Dictionary = (rapport_visible["par_cible"] as Array)[0]
+	var a_touche := bool(detail_visible.get("touche", false))
+	if a_touche:
+		_verifier(
+			detail_visible.has("effet_secondaire"),
+			"Le coup qui TOUCHE garde son second jet : c'est lui que le journal annonce"
+		)
+	else:
+		_verifier(
+			not detail_visible.has("effet_secondaire"),
+			"Le coup qui rate, ici aussi, n'annonce rien"
+		)
+		_verifier(
+			not bool(detail_visible.get("secondaire_reussi", false)),
+			"…et il ne laisse jamais un effet secondaire réussi derrière lui"
+		)
+	_verifier(
+		a_touche or not bool(detail_visible.get("secondaire_reussi", false)),
+		"Le verdict du secondaire n'est vrai que sous une attaque qui a touché"
+	)
+
+	_fin("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
+
+
 ## ⭐⭐⭐ CE QUE VAUT LE CHIFFRE DU CLASSEUR, ET OÙ IL VA — la leçon du 16 déc. 2026.
 ##
 ## Le classeur met dans SES MÊMES COLONNES de dégâts ce qu'il faut FAIRE du nombre : ses colonnes
