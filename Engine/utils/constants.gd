@@ -2451,6 +2451,19 @@ const TYPES_DEGATS_SYSTEME_D100: Array[TypeDegats] = [
 static func get_types_du_systeme(systeme: SystemeRegles) -> Array[TypeDegats]:
 	return TYPES_DEGATS_SYSTEME_D100 if systeme == SystemeRegles.D100 else TYPES_DEGATS_SYSTEME_D20
 
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE ER — LES CINQ ÉLÉMENTS DU d20 (7 janv. 2027). C'est ce que protège une « ER n », celle de la
+## fiche (`FicheEntite.er`) comme celle des effets qui visent `EffectTarget.ER` : l'auteur l'a nommée lui-même le
+## 17 déc. 2026 (« ER et DR c'est un poil différent, en gros ce sont des catégories globales »).
+##
+## ⚠️ C'EST UNE CATÉGORIE, PAS UN TYPE : un effet ER ignore son propre `type_degats` et couvre ces cinq-là d'un coup —
+## feu, froid, électricité, acide, poison. C'est le pendant de la liste des trois types PHYSIQUES, qui est celle de la
+## DR et vit dans `FicheEntite.get_reduction_totale` (des POINTS retirés, là où une ER est un POURCENTAGE).
+## ⚠️⚠️ UNE SEULE SOURCE : la règle (`FicheEntite.get_resistance_totale`) et sa doc lisent CETTE liste, jamais une
+## copie — la liste était écrite en clair dans la branche ER jusqu'à ce que la « ER n » de la fiche ait besoin de la même.
+const TYPES_ELEMENTAIRES: Array[TypeDegats] = [
+	TypeDegats.FEU, TypeDegats.FROID, TypeDegats.ELECTRICITE, TypeDegats.ACIDE, TypeDegats.POISON
+]
+
 enum TypeItem {
 	ARME,
 	ARMURE,

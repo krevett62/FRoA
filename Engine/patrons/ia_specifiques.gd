@@ -192,7 +192,11 @@ static func lancer_pouvoir(combat: Node, monstre: FicheEntite, nom: String,
 		return false
 	var visees := cibles
 	if visees.is_empty():
-		var cible := cible_du_groupe(combat)
+		# ⭐⭐⭐⭐⭐ LA CATÉGORIE DU POUVOIR PART AVEC LE TIRAGE (7 janv. 2027) : c'est ICI qu'on la connaît — le pouvoir
+		# est déjà tiré — donc l'IA ne s'interdit plus une cible que ce pouvoir-là traverse (voir
+		# GameConstants.rarete_perce et IaDeMonstre.cible_ponderee_dans).
+		var cible := cible_du_groupe(
+			combat, GameConstants.TypeDegats.TRANCHANT, monstre.categorie_de_l_attaque(pouvoir))
 		if cible != null:
 			visees = [cible] as Array[FicheEntite]
 	await combat.lancer_et_annoncer(monstre, pouvoir, visees)
@@ -283,9 +287,12 @@ static func _consommer(combat: Node, monstre: FicheEntite) -> void:
 ## Une cible dans l'équipe du joueur, tirée comme le fait l'IA (et qui tient compte des résistances).
 ## ⚠️ À appeler SEULEMENT si le patron a besoin d'une cible : le classeur en tirait une d'avance pour
 ## tous les patrons, ce qui consommait un tirage même quand le script s'en moquait.
+## ⭐⭐⭐⭐⭐ `categorie_source` (7 janv. 2027) : la catégorie de ce qui va frapper, quand le patron la connaît — un
+## patron qui n'a pas encore de pouvoir en main la laisse à son défaut, et le tirage reste celui d'avant.
 static func cible_du_groupe(combat: Node,
-		element: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
-	return combat.choisir_cible_equipe_ponderee(combat.les_joueurs_du_combat(), element)
+		element: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT,
+		categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN) -> FicheEntite:
+	return combat.choisir_cible_equipe_ponderee(combat.les_joueurs_du_combat(), element, categorie_source)
 
 
 ## Les membres VIVANTS de l'équipe du joueur (le « on frappe tout le monde » du classeur).

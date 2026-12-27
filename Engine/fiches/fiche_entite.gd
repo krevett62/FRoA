@@ -460,12 +460,61 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var dissimulation: int = 0
 ## Une défense d'import (« SR »), comme `dr` juste en dessous. ⚠️ MESURÉ : aucun script du projet ne la lit aujourd'hui.
 @export var sr: int = 0
-## La RÉDUCTION DE DÉGÂTS (« DR n ») d'un import de d20, avec sa contrepartie `drlevel` juste en dessous. ⚠️ MESURÉ : rien dans le jeu ne la lit — seul un test l'écrit.
+## La RÉDUCTION DE DÉGÂTS de la fiche (« DR n », l'import d'un bloc de statistiques de d20) : des POINTS retirés
+## aux trois types PHYSIQUES, jamais des pourcentages (voir `get_reduction_totale`, la seule à la lire).
+## ⚠️ ELLE S'ADDITIONNE à celle des effets qui visent `EffectTarget.DR` (« Peau de fer ») et à celle des objets
+## équipés (`FicheItem.bonus_reductions`) : un seul total, un seul endroit.
 @export var dr: int = 0
-## Le niveau à partir duquel la « DR n » du dessus est franchie (sa colonne du classeur). ⚠️ MESURÉ : le champ attend encore d'être lu, et le code le dit lui-même.
+## ⭐⭐⭐⭐⭐ LE NIVEAU À PARTIR DUQUEL LA « DR n » DE LA FICHE EST FRANCHIE (7 janv. 2027 — « tu pourras également
+## câbler drlevel, c'est un paramètre qu'on a mais qui n'a jamais été câblé »).
+##
+## C'EST UNE CATÉGORIE DE NIVEAU, prise dans l'échelle `GameConstants.Rarete` — la même que celle des effets, des
+## armes et des protections — et il se lit comme le « DR n/magie » des blocs de statistiques : une source d'une
+## catégorie ÉGALE OU SUPÉRIEURE ignore la DR entière, comme si la fiche n'en avait aucune.
+##
+##   • `AUCUN` (0, LE DÉFAUT) : la DR n'est JAMAIS franchie. C'est ce que porte tout ce qui existe aujourd'hui, donc
+##     rien ne change tant que l'auteur ne remplit pas ce champ ;
+##   • `MAGIQUE` (2) : c'est l'écriture de « DR n/magie » — toute arme ou tout effet d'au moins cette catégorie passe ;
+##   • `RARE`, `EPIQUE`… : la DR tient bon devant plus bas qu'elle.
+##
+## ⚠️⚠️ LE SEUIL EST INCLUSIF, contrairement à `GameConstants.rarete_perce` (une protection est franchie par une
+## catégorie STRICTEMENT supérieure) : ici, le nombre NOMME le premier niveau qui franchit. Les deux se lisent sur la
+## même échelle, et c'est voulu — mais deux questions différentes, donc deux comparaisons.
+## ⚠️ ELLE GARDE LA DR DE LA FICHE ENTIÈRE — son champ `dr` et les effets qui le visent, que `get_stat_totale("dr")`
+## totalise ensemble. Une DR portée par un effet se franchit donc par CE niveau-ci, et non (encore) par la catégorie
+## de l'effet lui-même. Reste à zéro : rien n'est franchi, personne n'est lésé.
 @export var drlevel: int = 0
-## Une défense d'import, comme `sr` et `dr` ci-dessus. ⚠️ MESURÉ : aucun script du projet ne la lit aujourd'hui.
+## ⭐⭐⭐⭐⭐ LA « ER n » DE LA FICHE (7 janv. 2027 — demande de l'auteur : « pour er et erlevel oui on peut faire ») :
+## une RÉSISTANCE ÉLÉMENTAIRE, sur la catégorie ER — les CINQ éléments du d20 d'un seul coup, voir
+## `GameConstants.TYPES_ELEMENTAIRES` (feu, froid, électricité, acide, poison).
+##
+## « ER 50 » veut donc dire la moitié des dégâts de feu, de froid, d'électricité, d'acide ET de poison.
+##
+## ⚠️⚠️ ELLE EST EN POURCENTAGE, PAS EN POINTS, et c'est toute la différence avec `dr` juste au-dessus : les deux sont
+## les CATÉGORIES de protections, mais DR retire des points aux TROIS types physiques (voir `get_reduction_totale`) là
+## où ER prend un pourcentage sur les CINQ éléments (voir `get_resistance_totale`, la seule à la lire).
+## ⭐ Elle a EXACTEMENT l'échelle des effets qui visent `EffectTarget.ER` — « Cape élémentaire » à 50 et ce champ à 50
+## disent la même chose — et les deux s'ADDITIONNENT dans ce total, comme le champ `dr` avec « Peau de fer ».
 @export var er: int = 0
+## ⭐⭐⭐⭐⭐ LE NIVEAU À PARTIR DUQUEL LA « ER n » DE LA FICHE EST FRANCHIE — le pendant EXACT de `drlevel`, demandé le
+## même jour que lui (« pour er et erlevel oui on peut faire »).
+##
+## C'EST UNE CATÉGORIE DE NIVEAU, prise dans l'échelle `GameConstants.Rarete` — la même que celle des effets, des armes
+## et des protections — et il se lit comme un « ER n/magie » : une source d'une catégorie ÉGALE OU SUPÉRIEURE ignore
+## l'ER de la fiche entière, comme si la fiche n'en avait aucune.
+##
+##   • `AUCUN` (0, LE DÉFAUT) : l'ER n'est JAMAIS franchie. C'est ce que porte tout ce qui existe aujourd'hui, donc rien
+##     ne change tant que l'auteur ne remplit pas ce champ ;
+##   • `MAGIQUE` (2) : c'est l'écriture du « ER n/magie » — toute source d'au moins cette catégorie passe ;
+##   • `RARE`, `EPIQUE`… : l'ER tient bon devant plus bas qu'elle.
+##
+## ⚠️⚠️ LE SEUIL EST INCLUSIF, comme celui de `drlevel` et contrairement à `GameConstants.rarete_perce` (qui exige une
+## catégorie STRICTEMENT supérieure) : ici, le nombre NOMME le premier niveau qui franchit — deux questions différentes,
+## deux comparaisons, une seule échelle.
+## ⚠️ ELLE GARDE L'ER DE LA FICHE ENTIÈRE — son champ `er` ET les effets qui visent `EffectTarget.ER`, exactement comme
+## `drlevel` garde celle de `dr` et de ses effets. Les protections d'un OBJET, elles, ne passent pas par ici : elles
+## suivent la catégorie de l'objet (`GameConstants.rarete_perce` sur `FicheItem.bonus_resistances`), inchangé.
+@export var erlevel: int = 0
 ## Ce que la fiche ENCAISSE, par type de dégâts : une résistance en POURCENTAGE (voir
 ## get_resistance_totale). Les deux dictionnaires partent VIDES, et c'est voulu : les types qui
 ## comptent sont ceux du SYSTÈME de la partie (13 en d20, 24 en d100 — voir
@@ -3796,6 +3845,11 @@ func get_sp_max_totale() -> int:
 ## ⚠️⚠️ CE QUI N'EST PAS UN EFFET NE SE PERCE PAS : le dictionnaire `resistances` de la fiche et les résistances
 ## d'une RACE n'ont pas de catégorie, donc elles tiennent toujours. Celles qui en ont une sont celles d'un EFFET
 ## (`_modificateurs`, plus bas) et celles d'un OBJET équipé (`bonus_resistances`, lu avec la catégorie de l'objet).
+##
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE ER, ELLE, EST EN POURCENTS ET COUVRE CINQ TYPES (7 janv. 2027) : `EffectTarget.ER` — comme la
+## « ER n » de la fiche, son champ `er` — protège les cinq éléments d'un seul coup (`GameConstants.TYPES_ELEMENTAIRES`),
+## et se franchit par `erlevel` exactement comme la DR par `drlevel` (voir `_l_er_est_franchie`, la seule à poser la
+## question). C'est le pendant de la DR, qui retire des POINTS aux trois types physiques (`get_reduction_totale`).
 func get_resistance_totale(
 	type_degat: GameConstants.TypeDegats,
 	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
@@ -3825,6 +3879,11 @@ func get_resistance_totale(
 				and not GameConstants.rarete_perce(categorie_de_la_source, item.rarete):
 			total += item.bonus_resistances[type_degat]
 			
+	# ⭐⭐⭐⭐⭐ LA « ER n » DE CETTE FICHE EST-ELLE FRANCHIE ? La question est posée UNE SEULE FOIS, pour ses deux
+	# lecteurs : les effets qui visent ER (juste en dessous) et son propre champ `er` (après la boucle). C'est
+	# exactement ce que `drlevel` fait pour la DR — une ER franchie ne compte pas d'un point, d'où qu'elle vienne.
+	var er_franchie := _l_er_est_franchie(categorie_de_la_source)
+
 	# États actifs (ex: Sort "Protection contre les éléments" -> ALL_RESISTANCES) et dons : une
 	# peau de fer, une malédiction de famille, une bénédiction permanente.
 	for modif in _modificateurs():
@@ -3859,15 +3918,15 @@ func get_resistance_totale(
 			# l'ancienne mécanique rendait).
 			if eff.types_degats_proteges.has(type_degat):
 				total += signi(modificateur) * (100 + absi(modificateur))
-		elif eff.cible_stat == GameConstants.EffectTarget.ER and type_degat in [
+		elif eff.cible_stat == GameConstants.EffectTarget.ER and not er_franchie \
+				and type_degat in GameConstants.TYPES_ELEMENTAIRES:
 			# ⭐⭐⭐ ER EST UNE CATÉGORIE, PAS UN TYPE (auteur, 17 déc. 2026 : « ER et DR c'est un poil différent,
 			# en gros ce sont des catégories globales ») : elle couvre les CINQ éléments du d20 d'un coup — feu,
 			# froid, électricité, acide, poison — et son propre `type_degats` n'est PAS lu. DR est l'autre
 			# catégorie, celle des trois types physiques, et elle vit dans get_reduction_totale (des points, pas
 			# des pourcents).
-			GameConstants.TypeDegats.FEU, GameConstants.TypeDegats.FROID,
-			GameConstants.TypeDegats.ELECTRICITE, GameConstants.TypeDegats.ACIDE,
-			GameConstants.TypeDegats.POISON]:
+			# ⭐⭐ LA LISTE VIT DANS `GameConstants.TYPES_ELEMENTAIRES` DEPUIS LE 7 JANV. 2027 : elle était écrite ici
+			# en clair, et la « ER n » de la fiche a eu besoin de la même — une seule forme pour une seule règle.
 			total += modificateur
 		elif eff.cible_stat == GameConstants.EffectTarget.RESISTANCE:
 			# ⭐⭐⭐ LA RÉSISTANCE AUX TYPES DE L'EFFET (17 déc. 2026) — EXACTEMENT la règle de l'ABSORPTION :
@@ -3883,6 +3942,13 @@ func get_resistance_totale(
 		# ⚠️ Le cas DR n'est PLUS ici : une réduction de dégâts retire des POINTS, pas des
 		# pourcents. Il vit dans get_reduction_totale(), avec les types physiques. L'échelle des
 		# résistances garde ainsi UNE seule grandeur par type, en pourcentage.
+
+	# ⭐⭐⭐⭐⭐ LA « ER n » DE LA FICHE (7 janv. 2027) : elle entre dans la MÊME catégorie que les effets du dessus — les
+	# cinq éléments, en pourcentage — et se franchit au niveau qu'annonce `erlevel`, comme la DR par `drlevel`.
+	# ⚠️ Le champ brut `er`, et non `get_stat_totale("er")` : les effets sont déjà comptés dans la boucle qui précède,
+	# et les additionner une seconde fois compterait double.
+	if not er_franchie and type_degat in GameConstants.TYPES_ELEMENTAIRES:
+		total += er
 			
 	return total
 
@@ -3915,21 +3981,59 @@ func _definition_de_race() -> DefinitionRace:
 ##
 ## Un DR NÉGATIF est une vulnérabilité : il AJOUTE des dégâts, exactement comme une résistance
 ## négative.
-func get_reduction_totale(type_degat: GameConstants.TypeDegats) -> int:
+## ⭐⭐⭐⭐⭐ `categorie_source` EST LA CATÉGORIE DE CE QUI FRAPPE, et elle franchit la « DR n » de la fiche à partir
+## du niveau qu'annonce `drlevel` (7 janv. 2027 — le « DR n/magie » du dessus, enfin lu : le champ attendait depuis
+## toujours, et c'est `_la_dr_est_franchie` qui pose la question, une seule fois).
+## ⚠️⚠️ LE DÉFAUT (AUCUN) NE FRANCHIT RIEN, et `drlevel = 0` non plus : tout ce qui existe aujourd'hui garde donc
+## exactement la réduction qu'il avait.
+## ⚠️ La RÉDUCTION d'un OBJET (`bonus_reductions`) suit la catégorie de L'OBJET, comme sa résistance fixe : une
+## protection d'artefact ne se franchit pas avec une arme commune.
+func get_reduction_totale(
+	type_degat: GameConstants.TypeDegats,
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+) -> int:
 	var total: int = reduction.get(type_degat, 0)
-	
+
 	for item: FicheItem in equipement.values():
-		if item != null and item.bonus_reductions.has(type_degat):
+		if item != null and item.bonus_reductions.has(type_degat) \
+				and not GameConstants.rarete_perce(categorie_source, item.rarete):
 			total += item.bonus_reductions[type_degat]
 	# La RÉDUCTION DE DÉGÂTS (DR) : le champ `dr` de la fiche et les effets qui le visent, que
 	# get_stat_totale additionne déjà — un seul calcul, donc un seul endroit à toucher le jour où
-	# l'on voudra « DR n / magie » (le champ drlevel existe et attend encore d'être lu).
+	# l'on voudra « DR n / magie » (voir FicheEntite._la_dr_est_franchie, qui est ce jour-là).
 	if type_degat in [
 		GameConstants.TypeDegats.TRANCHANT, GameConstants.TypeDegats.PERFORANT,
-		GameConstants.TypeDegats.CONTONDANT]:
+		GameConstants.TypeDegats.CONTONDANT] \
+			and not _la_dr_est_franchie(categorie_source):
 		total += get_stat_totale("dr")
-			
+
 	return total
+
+
+## ⭐⭐⭐⭐⭐ LA « DR n » DE CETTE FICHE EST-ELLE FRANCHIE ? — la question de `drlevel`, et le SEUL endroit où elle se
+## pose (voir sa doc, qui dit ce que vaut son nombre).
+##
+## ⚠️⚠️ LE SEUIL EST INCLUSIF (`>=`), à la différence de `GameConstants.rarete_perce`, qui exige STRICTEMENT plus
+## haut qu'une protection : ici, le nombre NOMME le premier niveau qui franchit, c'est-à-dire exactement l'écriture
+## du « DR n/magie » (`drlevel = MAGIQUE` ⇒ toute source au moins magique passe).
+## ⚠️ `drlevel` à zéro — le défaut de tout ce qui existe — veut dire « jamais franchie » : la réduction tient, quel
+## que soit ce qui frappe, et rien ne change pour les données d'aujourd'hui.
+func _la_dr_est_franchie(categorie_source: GameConstants.Rarete) -> bool:
+	if drlevel <= 0:
+		return false
+	return int(categorie_source) >= drlevel
+
+
+## ⭐⭐⭐⭐⭐ LA « ER n » DE CETTE FICHE EST-ELLE FRANCHIE ? — la question de `erlevel`, le pendant EXACT de
+## `_la_dr_est_franchie` : même échelle (`GameConstants.Rarete`), même seuil INCLUSIF, même zéro qui veut dire « jamais
+## franchie » (donc rien ne change pour les données d'aujourd'hui).
+## ⚠️ Elle tient l'ER de la fiche ENTIÈRE — son champ `er` et les effets qui visent `EffectTarget.ER` : ce sont les deux
+## endroits de `get_resistance_totale` qui l'interrogent, et il n'y en a pas d'autre. Les protections d'un OBJET, elles,
+## ne passent pas par ici : elles suivent la catégorie de l'objet (`GameConstants.rarete_perce`), comme avant.
+func _l_er_est_franchie(categorie_source: GameConstants.Rarete) -> bool:
+	if erlevel <= 0:
+		return false
+	return int(categorie_source) >= erlevel
 
 
 # --- OUTILS INTERNES DE CORRESPONDANCE ---

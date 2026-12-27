@@ -465,7 +465,18 @@ func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite,
 	var element := element_touche(attaquant, capacite)
 	if element == GameConstants.TypeDegats.AUCUN:
 		return true
-	return cible.get_resistance_totale(element) <= GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE
+	# ⭐⭐⭐⭐⭐ ET LA CATÉGORIE DE CE QUI FRAPPE ENTRE DANS LE JUGEMENT (7 janv. 2027) : sans elle, l'IA écartait une
+	# cible que son pouvoir d'une catégorie supérieure traverse (voir GameConstants.rarete_perce) — elle visait plus
+	# bas que son dû. Le juge est ici, et c'est le seul de l'IA : les deux écrans l'appellent par
+	# `cibles_du_pouvoir` (voir Combat.calculer_action_ia et le plateau).
+	# ⚠️⚠️ ELLE VIENT DE L'ATTAQUANT, PAS DE LA CIBLE : sa CAPACITÉ quand il en lance une, son ARME sinon (voir
+	# FicheEntite.categorie_de_l_attaque). Un lanceur absent — la question se pose pourtant sans lui — rend « aucun »,
+	# et le jugement redevient exactement celui d'avant.
+	var categorie_source := GameConstants.Rarete.AUCUN
+	if attaquant != null:
+		categorie_source = attaquant.categorie_de_l_attaque(capacite)
+	return cible.get_resistance_totale(element, categorie_source) \
+		<= GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE
 
 
 ## Le niveau d'emplacement qu'une capacité coûterait au lanceur, ou -1 quand elle n'en coûte AUCUN (un pouvoir
@@ -833,7 +844,11 @@ static func mitiger(
 		resultat.degats = 0
 		return resultat
 
-	var apres_reduction := maxi(0, brut - cible.get_reduction_totale(type_degat))
+	# ⭐⭐⭐⭐⭐ ET LA RÉDUCTION SE FRANCHIT AUSSI (7 janv. 2027) : la « DR n » d'une fiche s'ouvre à partir du niveau
+	# qu'annonce son `drlevel` (voir FicheEntite.get_reduction_totale et FicheEntite.drlevel) — c'est le « DR n/magie »
+	# des blocs de statistiques, et la catégorie de la source est la même que celle qui perce les résistances.
+	var apres_reduction := maxi(
+		0, brut - cible.get_reduction_totale(type_degat, categorie_de_la_source))
 	resultat.degats = maxi(0, floori(apres_reduction * (1.0 - (resistance / 100.0))))
 	return resultat
 

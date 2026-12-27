@@ -85,6 +85,19 @@ func _immunite(porteur: FicheEntite, categorie: int, types: Array[GameConstants.
 	return garde
 
 
+## Une ER POSÉE SUR SON PORTEUR, dans la catégorie qu'on lui donne : c'est la moitié « effets » de la règle ER — l'autre
+## étant le champ `er` de la fiche — et elle sert à montrer que `erlevel` les emporte TOUTES LES DEUX d'un coup, comme
+## `drlevel` le fait pour la DR de la fiche et de ses effets.
+func _er(porteur: FicheEntite, categorie: int, valeur: int) -> EffetCapacite:
+	var cape := EffetCapacite.new()
+	cape.type = GameConstants.Effect.BOOST
+	cape.cible_stat = GameConstants.EffectTarget.ER
+	cape.rarete = categorie
+	cape.duree_type = GameConstants.EffectDuration.PERMANENT
+	porteur.poser_un_effet_durable("ER d'essai", cape, valeur)
+	return cape
+
+
 ## Une RÉSISTANCE montée de la même façon — un pourcentage, comme partout ailleurs (`RESISTANCE`, et non `ABSORPTION`,
 ## qui est la même grandeur au-dessus de 100 %).
 func _resistance(porteur: FicheEntite, categorie: int, types: Array[GameConstants.TypeDegats], pourcent: int) -> EffetCapacite:
@@ -349,3 +362,226 @@ func test_la_resistance_d_un_objet_se_perce_par_sa_categorie() -> void:
 	_egal(ReglesCombat.mitiger(20, tranchant, porteur, haute).degats, 20, "Le coup perce alors sans être réduit")
 
 	_fin("La résistance fixe d'un objet se perce par la catégorie de l'objet")
+
+
+## ==============================================================================
+## 8. L'IA JUGE AVEC LA CATÉGORIE DE SA SOURCE
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ L'IA JUGE UNE CIBLE AVEC LA CATÉGORIE DE SA SOURCE (7 janv. 2027 — demande de l'auteur : « tu peux câbler
+## 2 »). Sans elle, elle ÉCARTAIT une cible que son pouvoir traverse, et visait donc plus bas que son dû.
+##
+## C'est `ReglesCombat.la_cible_repond_au_pouvoir` qui juge — le SEUL juge de l'IA, celui que les deux écrans appellent
+## par leur porte `cibles_du_pouvoir` (voir `Combat.calculer_action_ia`) — et il lit la résistance À L'ÉLÉMENT DE
+## TOUCHE du pouvoir, avec la catégorie de l'ATTAQUANT (sa capacité, sinon son arme).
+## ⚠️ Les deux seuils employés ici viennent du jeu : celui de l'écartement se lit dans SA constante, et l'insensibilité
+## (100 %) est celle que le tirage au poids écarte — aucun nombre n'est inventé par l'essai.
+func test_l_ia_juge_une_cible_avec_la_categorie_de_sa_source() -> void:
+	_debut("L'IA écarte une cible résistante, sauf si sa source perce sa protection")
+	var duo := _deux_categories()
+	var basse: int = duo[0]
+	var haute: int = duo[1]
+	var feu: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+	var du_feu: Array[GameConstants.TypeDegats] = [feu]
+
+	var regles: ReglesCombat = ReglesD100.new()
+
+	# ① LE JUGE DE L'IA. La cible encaisse PLUS que le seuil qui la fait écarter — un point de plus suffit, et le
+	# seuil se lit dans sa constante.
+	var coriace := _fiche("La coriace", 60)
+	_resistance(coriace, basse, du_feu, GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE + 1)
+
+	# Le pouvoir frappe par le FEU — c'est son ÉLÉMENT DE TOUCHE qui décide, et l'attaquant est une créature
+	# ordinaire dont le pouvoir ne se prononce pas encore.
+	var souffle := FicheCapacite.new()
+	souffle.nom = "Souffle d'essai"
+	var params := ParametresD100.new()
+	params.element_touche = feu
+	souffle.parametres_d100 = params
+
+	var bete := _fiche("La bête", 60)
+	_verifier(
+		not regles.la_cible_repond_au_pouvoir(bete, souffle, coriace),
+		"Sans catégorie, l'IA écarte la cible qui n'encaisse pas assez"
+	)
+	_egal(souffle.rarete, GameConstants.Rarete.AUCUN, "…et le pouvoir se tait, c'est le défaut")
+
+	souffle.rarete = haute
+	_verifier(
+		regles.la_cible_repond_au_pouvoir(bete, souffle, coriace),
+		"Un pouvoir d'une catégorie supérieure perce la protection : l'IA GARDE la cible"
+	)
+
+	souffle.rarete = basse
+	_verifier(
+		not regles.la_cible_repond_au_pouvoir(bete, souffle, coriace),
+		"À catégorie égale, elle l'écarte comme avant — c'est la règle des deux côtés"
+	)
+
+	# ② LE TIRAGE AU POIDS DU CIBLAGE, la seconde porte de l'IA (voir IaDeMonstre.cible_ponderee_dans). Sa règle se
+	# voit sur une équipe de DEUX : l'une insensible au feu (100 %, le seuil qu'il écarte), l'autre ordinaire.
+	var insensible := _fiche("L'insensible", 60)
+	_resistance(insensible, basse, du_feu, 100)
+	var ordinaire := _fiche("L'ordinaire", 60)
+	var equipe: Array[FicheEntite] = [insensible, ordinaire]
+
+	# ⚠️ Le tirage est AU SORT : on ne peut donc pas prouver « il ne la prend pas » sur un seul appel, mais sur une
+	# suite — cent appels. Jamais elle tant que la catégorie se tait, et au moins une fois dès qu'elle perce : avec
+	# deux poids voisins, ne pas la voir cent fois de suite n'a pas de hasard qui l'explique.
+	var pris_sans_categorie := false
+	for i in 100:
+		if IaDeMonstre.cible_ponderee_dans(equipe, feu, GameConstants.Rarete.AUCUN) == insensible:
+			pris_sans_categorie = true
+	_verifier(pris_sans_categorie == false, "Sans catégorie, le tirage ne prend JAMAIS l'insensible")
+
+	var pris_avec_categorie := false
+	for i in 100:
+		if IaDeMonstre.cible_ponderee_dans(equipe, feu, haute) == insensible:
+			pris_avec_categorie = true
+	_verifier(pris_avec_categorie, "…et une source d'une catégorie supérieure la lui rend")
+
+	_fin("L'IA écarte une cible résistante, sauf si sa source perce sa protection")
+
+
+## ==============================================================================
+## 9. LA « DR n » SE FRANCHIT À PARTIR DE `drlevel`
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ « DR n/MAGIE » — LE CHAMP QUI ATTENDAIT DEPUIS TOUJOURS (7 janv. 2027 — demande de l'auteur : « tu pourras
+## également câbler drlevel, c'est un paramètre qu'on a mais qui n'a jamais été câblé »).
+##
+## C'est la réduction PLATE de la fiche — des points retirés aux trois types physiques (`FicheEntite.dr`) — et
+## `drlevel` NOMME LA PREMIÈRE CATÉGORIE QUI LA FRANCHIT : `MAGIQUE` s'écrit donc comme le « DR n/magie » d'un bloc
+## de statistiques, et tout ce qui est au moins magique passe. ⚠️ Le seuil est INCLUSIF, et `0` — le défaut de tout
+## ce qui existe — veut dire « jamais franchie ».
+func test_la_dr_se_franchit_a_partir_de_drlevel() -> void:
+	_debut("La « DR n » de la fiche se franchit à partir du niveau que dit drlevel")
+	var duo := _deux_categories()
+	var basse: int = duo[0]
+	var haute: int = duo[1]
+	var tranchant: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+	var feu: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+
+	var cible := _fiche("Le cuirassé", 60)
+	cible.dr = 5
+
+	# ① LE DÉFAUT : `drlevel` à zéro, la DR tient devant tout le monde — c'est ce que porte tout le catalogue.
+	_egal(cible.drlevel, 0, "Le défaut de drlevel est « jamais franchie »")
+	_egal(cible.get_reduction_totale(tranchant), 5, "La DR de la fiche se lit (5 points)")
+	_egal(cible.get_reduction_totale(tranchant, haute), 5, "…et aucune catégorie ne la franchit tant qu'il se tait")
+	_egal(
+		ReglesCombat.mitiger(20, tranchant, cible, haute).degats, 15,
+		"20 dégâts tranchants moins 5 de DR : la catégorie n'y change encore rien"
+	)
+
+	# ② LE SEUIL NOMME LE PREMIER NIVEAU QUI PASSE : celui-là, et tout ce qui est au-dessus.
+	cible.drlevel = haute
+	_egal(
+		cible.get_reduction_totale(tranchant, basse), 5,
+		"En dessous du niveau annoncé, la DR tient"
+	)
+	_egal(
+		cible.get_reduction_totale(tranchant, haute), 0,
+		"Au niveau annoncé, elle est franchie : le seuil est INCLUSIF, comme « DR n/magie »"
+	)
+	_egal(
+		cible.get_reduction_totale(tranchant), 5,
+		"…et une source qui ne se prononce pas reste en dessous"
+	)
+	_egal(
+		ReglesCombat.mitiger(20, tranchant, cible, haute).degats, 20,
+		"20 entiers quand elle est franchie : la réduction ne compte plus d'un point"
+	)
+	_egal(
+		ReglesCombat.mitiger(20, tranchant, cible, basse).degats, 15,
+		"…et 15 quand elle ne l'est pas — la contre-épreuve du même coup"
+	)
+
+	# ③ ELLE NE COUVRE QUE LES TROIS TYPES PHYSIQUES, et cette règle-là ne bouge pas : le feu passe déjà sans elle.
+	_egal(cible.get_reduction_totale(feu, haute), 0, "Le feu n'est pas un type physique : la DR ne le couvre pas")
+
+	_fin("La « DR n » de la fiche se franchit à partir du niveau que dit drlevel")
+
+
+## ==============================================================================
+## 10. LA « ER n » SE FRANCHIT À PARTIR DE `erlevel`
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LE PENDANT ÉLÉMENTAIRE DU BLOC PRÉCÉDENT (7 janv. 2027 — « pour er et erlevel oui on peut faire »).
+##
+## `FicheEntite.er` est la résistance ÉLÉMENTAIRE de la fiche : un POURCENTAGE — jamais des points, c'est la différence
+## avec `dr` — sur la CATÉGORIE ER, c'est-à-dire les cinq éléments de `GameConstants.TYPES_ELEMENTAIRES` (feu, froid,
+## électricité, acide, poison). `erlevel` NOMME LA PREMIÈRE CATÉGORIE QUI LA FRANCHIT, seuil INCLUSIF, et `0` — le défaut
+## de tout ce qui existe — veut dire « jamais franchie ».
+##
+## ⚠️ LA CATÉGORIE EST LUE DANS LA CONSTANTE, jamais recopiée : l'essai éprouve le MÉCANISME (toute la catégorie est
+## couverte, franchie à partir du niveau annoncé, champ et effet emportés ensemble), pas la liste du jour.
+func test_l_er_se_franchit_a_partir_de_erlevel() -> void:
+	_debut("La « ER n » de la fiche se franchit à partir du niveau que dit erlevel")
+	var duo := _deux_categories()
+	var basse: int = duo[0]
+	var haute: int = duo[1]
+	var feu: GameConstants.TypeDegats = GameConstants.TypeDegats.FEU
+	var tranchant: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+
+	var cible := _fiche("Le peaussier", 60)
+	cible.er = 50
+
+	# ① TOUTE LA CATÉGORIE EST COUVERTE, ET RIEN D'AUTRE : une ER est un pourcentage, pas la réduction plate de la DR.
+	_verifier(
+		GameConstants.TYPES_ELEMENTAIRES.size() > 1,
+		"La catégorie ER nomme PLUSIEURS types — sinon ce n'est plus une catégorie"
+	)
+	for element: GameConstants.TypeDegats in GameConstants.TYPES_ELEMENTAIRES:
+		_egal(
+			cible.get_resistance_totale(element), 50,
+			"ER 50 protège de chaque élément de la catégorie (%s)" % GameConstants.get_nom_type_degats(element)
+		)
+	_egal(
+		cible.get_resistance_totale(tranchant), 0,
+		"…et un type qui n'est PAS de la catégorie n'en profite pas (le tranchant)"
+	)
+	_egal(cible.get_reduction_totale(feu), 0, "L'ER ne retire aucun point : c'est DR qui fait ça, sur les physiques")
+
+	# ② LE DÉFAUT : `erlevel` à zéro, l'ER tient devant tout le monde — c'est ce que porte tout le catalogue.
+	_egal(cible.erlevel, 0, "Le défaut de erlevel est « jamais franchie »")
+	_egal(cible.get_resistance_totale(feu, haute), 50, "…et aucune catégorie ne la franchit tant qu'il se tait")
+
+	# ③ LE SEUIL NOMME LE PREMIER NIVEAU QUI PASSE : celui-là, et tout ce qui est au-dessus.
+	cible.erlevel = haute
+	_egal(cible.get_resistance_totale(feu, basse), 50, "En dessous du niveau annoncé, l'ER tient")
+	_egal(
+		cible.get_resistance_totale(feu, haute), 0,
+		"Au niveau annoncé, elle est franchie : le seuil est INCLUSIF, comme « ER n/magie »"
+	)
+	_egal(cible.get_resistance_totale(feu), 50, "…et une source qui ne se prononce pas reste en dessous")
+
+	# ⭐ ET LE COUP LE SENT : le feu passe par `mitiger`, la seule voie des dégâts — la règle n'est donc pas qu'un total
+	# qu'on lit, elle change bien ce qui arrive.
+	_egal(
+		ReglesCombat.mitiger(20, feu, cible, basse).degats, 10,
+		"20 dégâts de feu, ER 50 % : la moitié passe (10), l'autre non"
+	)
+	_egal(
+		ReglesCombat.mitiger(20, feu, cible, haute).degats, 20,
+		"…et les 20 entiers dès que la catégorie annoncée franchit l'ER"
+	)
+
+	# ④ ELLE TIENT L'ER DE LA FICHE ENTIÈRE — le champ ET l'effet qui la donne, comme `drlevel` pour la DR.
+	_er(cible, GameConstants.Rarete.AUCUN, 30)
+	_egal(cible.get_resistance_totale(feu, basse), 80, "Le champ et l'effet s'additionnent (50 + 30 %)")
+	_egal(cible.get_resistance_totale(feu, haute), 0, "…et une ER franchie les emporte tous les deux d'un coup")
+
+	# ⑤ LES DEUX CATÉGORIES SONT INDÉPENDANTES : franchie à `basse` pour la DR, elle tient encore à `basse` pour l'ER.
+	cible.dr = 5
+	cible.drlevel = basse
+	_egal(
+		cible.get_reduction_totale(tranchant, basse), 0,
+		"La DR est franchie à `basse`, le niveau qu'annonce `drlevel`"
+	)
+	_egal(
+		cible.get_resistance_totale(feu, basse), 80,
+		"…et l'ER, qui n'annonce rien d'aussi bas, tient encore : deux champs, deux questions"
+	)
+
+	_fin("La « ER n » de la fiche se franchit à partir du niveau que dit erlevel")

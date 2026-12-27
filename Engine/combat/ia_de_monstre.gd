@@ -33,9 +33,14 @@ extends RefCounted
 ## Le premier de l'équipe a le plus gros poids (`MAX_EQUIPES - i`), comme dans le classeur — celui de devant attire
 ## les coups. ⚠️ Ce qui est INSENSIBLE au type de dégâts (résistance >= 100) ne compte pas comme cible ; s'il ne
 ## reste QUE des insensibles, on en tire un au hasard (le combat doit continuer, comme avant).
+## ⭐⭐⭐⭐⭐ `categorie_source` EST LA CATÉGORIE DE CE QUI VA FRAPPER (7 janv. 2027 — voir GameConstants.Rarete) :
+## elle se donne QUAND ON LA CONNAÎT, c'est-à-dire quand le pouvoir qui part est déjà tiré (voir
+## `IaSpecifiques.lancer_pouvoir`) — sinon la valeur par défaut laisse le tirage exactement comme avant.
+## Née de la demande de l'auteur : « câbler 2 », c'est-à-dire que l'IA ne vise plus plus bas que son dû.
 static func cible_ponderee_dans(
 	equipe: Array[FicheEntite],
-	type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT
+	type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT,
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
 ) -> FicheEntite:
 	var candidats: Array[FicheEntite] = []
 	var poids: Array[int] = []
@@ -44,10 +49,11 @@ static func cible_ponderee_dans(
 		var perso := equipe[i]
 		if perso == null or not perso.est_vivant():
 			continue
-		# ⚠️⚠️ ELLE LIT LA RÉSISTANCE SANS CATÉGORIE DE SOURCE (7 janv. 2027, voir GameConstants.Rarete) : c'est une
-		# PRÉFÉRENCE, pas un jugement — l'IA écarte donc aussi les cibles qu'un pouvoir d'une catégorie supérieure
-		# percerait. Elle vise plus bas que son dû, jamais à côté, et le combat continue de toute façon (voir plus bas).
-		if perso.get_resistance_totale(type_degat) >= 100:
+		# ⭐⭐⭐⭐⭐ ELLE PASSE LA CATÉGORIE DE LA SOURCE (7 janv. 2027) : une cible insensible à cet élément-là n'est
+		# donc PAS écartée quand ce qui frappe est d'une catégorie supérieure — sa protection est percée, et l'IA
+		# doit la voir comme une cible ordinaire (voir GameConstants.rarete_perce). Sans catégorie donnée, c'est le
+		# comportement d'avant, au dé près.
+		if perso.get_resistance_totale(type_degat, categorie_source) >= 100:
 			continue
 		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
 		candidats.append(perso)

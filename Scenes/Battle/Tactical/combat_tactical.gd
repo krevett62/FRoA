@@ -3952,8 +3952,9 @@ func les_joueurs_du_combat() -> Array[FicheEntite]:
 ## La cible tirée au poids dans l'équipe — la règle partagée par les deux écrans (voir
 ## `IaDeMonstre.cible_ponderee_dans`).
 func choisir_cible_equipe_ponderee(equipe_visee: Array[FicheEntite],
-		type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT) -> FicheEntite:
-	return IaDeMonstre.cible_ponderee_dans(equipe_visee, type_degat)
+		type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT,
+		categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN) -> FicheEntite:
+	return IaDeMonstre.cible_ponderee_dans(equipe_visee, type_degat, categorie_source)
 
 
 ## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS D'IA, EN VERSION GRILLE (17 déc. 2026) — et les règles sont de l'auteur :
