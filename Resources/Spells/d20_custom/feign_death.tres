@@ -8,6 +8,7 @@ script = ExtResource("2_gop15")
 id = "feign_death"
 nom = "Feign Death"
 classes = Array[int]([7, 3, 12, 2])
+sous_classes = Array[String](["undying"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 1 hour   —   Composantes : V, S, M (a pinch of graveyard dirt)
 
 You touch a willing creature and put it into a cataleptic state that is indistinguishable from death.

@@ -8,6 +8,7 @@ script = ExtResource("2_s2nsg")
 id = "nystul_s_magic_aura"
 nom = "Nystul's Magic Aura"
 classes = Array[int]([2])
+sous_classes = Array[String](["arcana", "arcane_trickster"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 24 hours   —   Composantes : V, S, M (a small square of silk)
 
 You place an illusion on a creature or an object you touch so that divination spells reveal false information about it. The target can be a willing creature or an object that isn't being carried or worn by another creature.

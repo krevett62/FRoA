@@ -8,6 +8,7 @@ script = ExtResource("2_roajq")
 id = "tasha_s_hideous_laughter"
 nom = "Tasha's Hideous Laughter"
 classes = Array[int]([7, 2])
+sous_classes = Array[String](["arcane_trickster", "great_old_one"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (tiny tarts and a feather that waved in the air)
 
 A creature of your choice that you can see within range perceives everything as hilariously funny and falls into fits of laugher if this spell affects it. The target must succeed on a Wisdom saving throw or fall prone, becoming incapacitated and unable to stand up for the duration. A creature with an Intelligence score of 4 or less isn't affected.

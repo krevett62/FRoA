@@ -21,7 +21,8 @@ si_reussite = 1
 script = ExtResource("2_k58rp")
 id = "ray_of_sickness"
 nom = "Ray of Sickness"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["death", "undying"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 A ray of sickening greenish energy lashes out toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 2d8 poison damage and must make a Constitution saving throw. On a failed save, it is also poisoned until the end of your next turn.

@@ -101,6 +101,12 @@ func _les_identifiants_des_dons() -> Array[String]:
 @export var choix_sorts: Dictionary = {}
 ## La LISTE de cette voie : les sorts qu'elle ouvre (identifiants ou noms du catalogue). ⚠️ Elle est le pool de ses
 ## propres choix, et, pour une voie qui connaît toute sa liste, ce qu'elle reçoit d'un bloc.
+##
+## ⭐⭐⭐⭐⭐ ELLE N'A PAS À TOUS LES NOMMER (7 janv. 2027) : un sort du compendium qui étiquette CETTE VOIE par son
+## identifiant (`FicheCapacite.sous_classes` — « Cleric (Light) » → `light`) est de sa liste sans qu'elle écrive rien,
+## et les deux sources se RÉUNISSENT (voir `FicheEntite._est_de_la_liste_de_la_voie`). C'est ce qui permet à un domaine
+## du clerc de naître avec ses dix sorts déjà écrits, sans une ligne de données à recopier — et une voie dont
+## l'identifiant ne correspond à aucune étiquette ne s'en aperçoit même pas.
 @export var sorts_disponibles: Array[String] = []
 ## ⭐⭐⭐⭐⭐ CETTE VOIE CONNAÎT TOUTE SA LISTE (même drapeau et même règle que `DefinitionClasse.connait_toute_sa_liste`) :
 ## ses sorts de `sorts_disponibles`, dès qu'elle a les emplacements pour les lancer — et elle n'ouvre alors AUCUN choix

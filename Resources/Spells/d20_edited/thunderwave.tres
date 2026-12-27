@@ -21,7 +21,8 @@ si_reussite = 2
 script = ExtResource("2_xkerm")
 id = "thunderwave"
 nom = "Thunderwave"
-classes = Array[int]([7, 12, 13, 2])
+classes = Array[int]([2, 7, 12, 93])
+sous_classes = Array[String](["eldritch_knight", "tempest"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (15-foot cube)   —   Durée : Instantaneous   —   Composantes : V, S
 
 A wave of thunderous force sweeps out from you. Each creature in a 15-foot cube originating from you must make a Constitution saving throw. On a failed save, a creature takes 2d8 thunder damage and is pushed 10 feet away from you. On a successful save, the creature takes half as much damage and isn't pushed.

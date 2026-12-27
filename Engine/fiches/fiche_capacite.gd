@@ -91,6 +91,32 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## listes »). `classe` reste la forme SIMPLE — une seule classe, celle qu'écrivent les fichiers déjà
 ## importés — et les deux se lisent ENSEMBLE : voir get_classes.
 @export var classes: Array[GameConstants.Classes] = []
+## ⭐⭐⭐⭐⭐ LES SOUS-CLASSES ET DOMAINES DONT CE SORT FAIT PARTIE, EN PLUS DE SES CLASSES (7 janv. 2027, réponse de
+## l'auteur : « oui il faut rajouter les éventuelles sous-classes et domaines maintenant qu'on peut les programmer
+## (tant qu'elles n'existent pas ça ne changera rien) »).
+##
+## C'EST LE PENDANT DE `classes` POUR LA VOIE (`DefinitionSousClasse` — la « semi-classe » que la classe liste et que la
+## fiche choisit). Le compendium 5e nomme les sous-classes de ses sorts entre parenthèses, et il y en a 28 :
+##     • les neuf DOMAINES du clerc : Arcana, Death, Knowledge, Life, Light, Nature, Tempest, Trickery, War ;
+##     • les huit CERCLES du druide : Arctic, Coast, Desert, Forest, Grassland, Mountain, Swamp, Underdark ;
+##     • les cinq SERMENTS du paladin : Ancients, Crown, Devotion, Oathbreaker, Vengeance ;
+##     • les quatre PATRONS du sorcier : Archfey, Fiend, Great Old One, Undying ;
+##     • et les deux voies du guerrier et du voleur : Eldritch Knight, Arcane Trickster.
+##
+## ⚠️⚠️ LA VALEUR EST L'IDENTIFIANT DE LA VOIE (`DefinitionSousClasse.id`), écrit EN CLAIR — le libellé du compendium en
+## minuscules, les espaces en tirets bas : « Light » → `light`, « Eldritch Knight » → `eldritch_knight`,
+## « Great Old One » → `great_old_one`.
+##
+## ⭐ CE QU'ELLE DÉCIDE : une voie dont l'identifiant est écrit ici REPREND ces sorts, sans avoir à les nommer un par un
+## dans `DefinitionSousClasse.sorts_disponibles` — c'est la troisième source de `FicheEntite._est_de_la_liste_de_la_voie`,
+## et elle est lue APRÈS l'édition, l'appartenance à la classe et la liste de la voie.
+## ⚠️ UNE VOIE QUI N'EXISTE PAS ENCORE LAISSE TOUT INCHANGÉ : une étiquette qui ne nomme aucune voie est simplement
+## MUETTE — c'est le cas de tout le catalogue aujourd'hui, et c'est ce que l'auteur a demandé (« tant qu'elles n'existent
+## pas ça ne changera rien »). C'est donc une donnée d'ATTENTE, écrite une fois pour toutes.
+##
+## ⚠️ ELLE VIENT DU COMPENDIUM, jamais d'une main : les 409 sorts de `Resources/Spells` la portent déjà (7 janv. 2027),
+## et c'est le seul champ de cette fiche qui ne se relit pas dans un écran de jeu.
+@export var sous_classes: Array[String] = []
 ## ⭐⭐ LA RACE DONT CE POUVOIR EST LE TRAIT, EN UNE SEULE (`ALL` = aucune en particulier, le défaut du
 ## catalogue) : la forme SIMPLE, à côté de la liste `races` — les deux se lisent ENSEMBLE (voir `get_races`),
 ## exactement comme `classe` et `classes`.
@@ -335,7 +361,9 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ##                           pouvoir du classeur (`ParametresD100.statut_principal`) — porte : `get_etat_pose` ;
 ##   • LEVER un état       → `EffetCapacite.statuts_leves`, porté par un effet `CURE_STATUT` (qui ne prend que ce
 ##                           qu'il nomme) — la fiche délègue la règle à `EffetCapacite.etats_leves_par` ;
-##   • ÊTRE INSENSIBLE à   → `EffetCapacite.statuts_immunises`, ou le `type_statuts` d'un effet `IMMUNITE_STATUTS`
+##   • ÊTRE INSENSIBLE à   → les deux LISTES d'un effet : `EffetCapacite.statuts_immunises` (les états) et
+##                           `EffetCapacite.types_capacites` (les capacités). ⭐⭐⭐⭐⭐ Et c'est la seule forme depuis le
+##                           7 janv. 2027 : les champs singuliers `type_statuts` et `type_capacite` ont été retirés
 ##   • LE NIVEAU d'un état → `EffetCapacite.niveau_effet`, qui gagnait DÉJÀ sur celui d'ici.
 ##
 ## ⚠️ DEUX SENTINELLES RESTENT ICI, ET CE SONT DES MOTS, PAS DES DONNÉES : `TOUS_LES_STATUTS` (« tout ») et
@@ -708,6 +736,21 @@ func get_classes() -> Array[GameConstants.Classes]:
 ## C'est la CLASSE qui inscrit ses sorts chez elle (voir DefinitionClasse.sorts_disponibles).
 func appartient_a_la_classe(id_classe: GameConstants.Classes) -> bool:
 	return get_classes().has(id_classe)
+
+
+## ⭐⭐⭐⭐⭐ Ce sort appartient-il à CETTE sous-classe (cette voie, ce domaine) — au sens STRICT, exactement comme
+## `appartient_a_la_classe` : l'identifiant est écrit dans la liste `sous_classes` du sort (voir ce champ, où les 28
+## libellés du compendium et leur écriture sont décrits).
+##
+## ⚠️⚠️ LA QUESTION EST CELLE DE LA VOIE, JAMAIS D'UNE CLASSE : un sort peut n'appartenir à AUCUNE classe par ce champ et
+## être pourtant le sort d'un domaine — le compendium écrit « Cleric (Light) » sans nommer le clerc, et une classe qui
+## nomme ses sorts ailleurs garde son mot à dire. Les deux listes (`classes` et `sous_classes`) sont INDÉPENDANTES.
+##
+## ⚠️ UN IDENTIFIANT VIDE NE RÉPOND JAMAIS OUI : une fiche sans voie (le cas de presque tout le monde) ne doit pas
+## reprendre les sorts de toutes les voies du catalogue.
+func appartient_a_la_sous_classe(id_sous_classe: String) -> bool:
+	var identifiant := id_sous_classe.strip_edges()
+	return not identifiant.is_empty() and sous_classes.has(identifiant)
 
 
 ## ⭐⭐⭐ TOUTES LES RACES DONT CE POUVOIR EST LE TRAIT : la forme SIMPLE (`race`) et la LISTE (`races`) réunies,

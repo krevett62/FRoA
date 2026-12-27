@@ -876,7 +876,7 @@ static func _appliquer_un_effet(
 			# pas une copie : celui du sac est retiré tel quel (voir FicheEntite.retirer_item).
 			# ⭐⭐ ET ON LE CHERCHE PAR IDENTITÉ **OU PAR IDENTIFIANT** : la fiche du catalogue et la copie qui dort
 			# dans un sac sont DEUX objets en mémoire — c'est la convention du projet pour comparer des ressources
-			# (voir EffetCapacite.type_capacite), et sans elle l'effet ne trouverait jamais rien.
+			# (voir EffetCapacite.types_capacites), et sans elle l'effet ne trouverait jamais rien.
 			# ⚠️ Un objet ÉQUIPÉ n'est pas dans le sac : on ne le prend pas. C'est voulu — ce qu'on tient à la
 			# main est plus dur à voler, et le journal le dit.
 			var objet_vise: FicheItem = effet.objet

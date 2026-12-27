@@ -23,6 +23,7 @@ description = "École : Abjuration   —   Incantation : 1 bonus action   —   
 
 A shimmering field appears and surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
 classes = Array[int]([32, 3, 5])
+sous_classes = Array[String](["war"])
 niveau_slot = 1
 cible = 1
 effets = Array[ExtResource("1_fus3w")]([SubResource("Resource_ziva_etat")])

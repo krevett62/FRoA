@@ -22,6 +22,7 @@ script = ExtResource("2_axi5h")
 id = "bestow_curse"
 nom = "Bestow Curse"
 classes = Array[int]([7, 3, 2])
+sous_classes = Array[String](["oathbreaker"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You touch a creature, and that creature must succeed on a Wisdom saving throw or become cursed for the duration of the spell. When you cast this spell, choose the nature of the curse from the following options.

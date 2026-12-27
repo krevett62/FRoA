@@ -20,6 +20,7 @@ script = ExtResource("2_c6gje")
 id = "mass_cure_wounds"
 nom = "Mass Cure Wounds"
 classes = Array[int]([7, 3, 12])
+sous_classes = Array[String](["life"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 A wave of healing energy washes out from a point of your choice within range. Choose up to six creatures in a 30-foot-radius sphere centered on that point. Each target regains hit points equal to 3d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs.

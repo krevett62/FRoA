@@ -20,7 +20,7 @@ si_reussite = 1
 script = ExtResource("2_qdtf4")
 id = "ice_knife"
 nom = "Ice Knife"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : S, M (a drop of water or piece of ice)
 
 You create a shard of ice and fling it at one creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 piercing damage. Hit or miss, the shard then explodes. The target and each creature within 5 feet of the point where the ice exploded must succeed on a Dexterity saving throw or take 2d6 cold damage.

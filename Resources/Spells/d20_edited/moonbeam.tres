@@ -35,6 +35,7 @@ On each of your turns after you cast this spell, you can use an action to move t
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d10 for each slot level above 2nd."
 classes = Array[int]([12])
+sous_classes = Array[String](["ancients"])
 niveau_slot = 2
 effets = Array[ExtResource("1_xdhrh")]([SubResource("Resource_vqsml")])
 no_attack = true

@@ -7,7 +7,8 @@
 script = ExtResource("2_aekcc")
 id = "wall_of_stone"
 nom = "Wall of Stone"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
+sous_classes = Array[String](["desert", "mountain"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a small block of granite)
 
 A nonmagical wall of solid stone springs into existence at a point you choose within range. The wall is 6 inches thick and is composed of ten 10-foot-by-10-foot panels. Each panel must be contiguous with at least on other panel. Alternatively, you can create 10-foot-by-20-foot panels that are only 3 inches thick.

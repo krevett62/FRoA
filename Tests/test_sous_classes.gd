@@ -31,10 +31,14 @@ const ID_PAR_PALIER := "essai_voie_par_palier"
 const ID_QUI_EMPRUNTE := "essai_voie_qui_emprunte"
 ## ⭐ CELLE QUI APPORTE LA RÈGLE DES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE (3e édition).
 const ID_BONUS := "essai_voie_des_emplacements_bonus"
+## ⭐⭐⭐⭐⭐ CELLE QU'UN SORT DU CATALOGUE NOMME LUI-MÊME (7 janv. 2027) : elle n'écrit AUCUN sort et n'emprunte la liste
+## d'aucune classe — les seuls sorts qu'elle peut recevoir sont ceux qui portent son identifiant dans leur champ
+## `FicheCapacite.sous_classes`. C'est la troisième source de la liste d'une voie, et la seule qui vienne du catalogue.
+const ID_NOMMEE_PAR_UN_SORT := "essai_voie_nommee_par_un_sort"
 ## ⚠️ TOUS les identifiants du laboratoire, dans l'ordre. ⭐⭐ ET SEULS CEUX DONT LE FICHIER A RÉELLEMENT ÉTÉ ÉCRIT
 ## (`_identifiants_ecrits`) sont ensuite listés par la classe : un laboratoire ne référence JAMAIS une voie qu'il n'a pas
 ## écrite, sinon la classe enverrait la fiche chercher une ressource absente — et le moteur, à juste titre, le dirait.
-const LES_IDENTIFIANTS := [ID_LA_VOIE, ID_SOUS_DOSSIER, ID_VOISINE, ID_PLUS_TARD, ID_RETIREE, ID_PAR_PALIER, ID_QUI_EMPRUNTE, ID_BONUS]
+const LES_IDENTIFIANTS := [ID_LA_VOIE, ID_SOUS_DOSSIER, ID_VOISINE, ID_PLUS_TARD, ID_RETIREE, ID_PAR_PALIER, ID_QUI_EMPRUNTE, ID_BONUS, ID_NOMMEE_PAR_UN_SORT]
 const ID_SANS_IDENTIFIANT := ""
 ## Le seul des fichiers du laboratoire que le catalogue ne doit PAS voir : ce n'est pas une voie du tout.
 const FICHIER_ETRANGER := "essai_pas_une_voie"
@@ -266,6 +270,14 @@ func _preparer_le_laboratoire() -> bool:
 		"emplacements": [EMPLACEMENTS_DE_LA_VOIE],
 		"caracteristique_incantation": GameConstants.Abilities.INTELLIGENCE,
 		"formule_des_emplacements_bonus": "max(0, (4 + mod_incantation - niveau_slot) / 4)",
+	})
+	# 11. ⭐⭐⭐⭐⭐ CELLE QU'UN SORT NOMME LUI-MÊME (7 janv. 2027) : elle n'écrit AUCUN sort et n'emprunte la liste d'aucune
+	#     classe — les seuls sorts qu'elle peut recevoir sont ceux du catalogue qui portent son identifiant dans leur
+	#     champ `sous_classes` (les sous-classes et domaines du compendium 5e, que l'auteur vient de faire ajouter).
+	_ecrire_voie(DOSSIER_ESSAI + "/essai_voie_nommee_par_un_sort.tres", {
+		"id": ID_NOMMEE_PAR_UN_SORT,
+		"nom": "Voie nommée par un sort",
+		"classe_parente": _classe,
 	})
 
 	# ⭐ LA CLASSE LES LISTE (c'est elle qui propose), et le catalogue est pointé sur le laboratoire.
@@ -523,6 +535,10 @@ func test_le_choix_de_la_voie_donne_tout_de_suite() -> void:
 ## ==============================================================================
 ## 4. ⭐⭐ LES EMPLACEMENTS S'AJOUTENT (le cas que l'auteur a cité)
 ## ==============================================================================
+## ⭐⭐⭐⭐⭐ ET ELLE EST AUSSI LANCEUSE, LUI (7 janv. 2027) : la même face mesure ce que l'auteur a demandé —
+## `est_lanceur()` et le résumé de la classe tiennent compte de la VOIE, alors que la définition, seule, ne peut pas.
+## ⚠️ La promesse inverse est mesurée juste en dessous, dans la face « sans voie, rien ne change » : sans voie, la
+## fiche répond exactement comme sa classe.
 
 ## ⭐⭐⭐⭐⭐ « une sous-classe qui ouvrirait de la magie à une classe qui n'en a pas au départ (eldricht knight pour le
 ## fighter) » — ses mots. ⚠️⚠️ C'EST LA FACE QUI PORTE TOUT LE CHANTIER DES EMPLACEMENTS : la classe n'en donne AUCUN
@@ -579,6 +595,27 @@ func test_les_emplacements_de_la_voie_s_ajoutent() -> void:
 		"La ligne du niveau est bien la SOMME des deux"
 	)
 	_verifier(perso.a_des_emplacements_de_sorts(), "…et la fiche se sait lanceuse de sorts, désormais")
+	# ⭐⭐⭐⭐⭐ ET ELLE SE SAIT LANCEUSE TOUT COURT (7 janv. 2027, réponse de l'auteur : « pour est_lanceur() oui il doit
+	# prendre la sous-classe en compte si elle procure des emplacements »). ⚠️⚠️ LA CLASSE, ELLE, N'A PAS CHANGÉ D'AVIS :
+	# c'est ce qui rend la face utile — les deux questions sont différentes, et c'est la FICHE qui a les deux sources.
+	var classe_lanceuse: bool = perso.get_definition_classe().est_lanceur()
+	_verifier(perso.est_lanceur(), "Le PERSONNAGE est un lanceur, même quand sa classe ne l'est pas")
+	_egal(
+		perso.est_lanceur_par_sa_voie(), not classe_lanceuse,
+		"…et sa magie vient de sa VOIE exactement quand sa classe n'en a aucune"
+	)
+	var resume_en_jeu := perso.get_definition_classe().get_resume(perso.est_lanceur_par_sa_voie())
+	_verifier(resume_en_jeu.contains("magie"), "Son résumé parle de magie : « %s »" % resume_en_jeu)
+	if not classe_lanceuse:
+		_verifier(
+			not resume_en_jeu.contains("pas de magie"),
+			"…et il ne dit plus « pas de magie » à quelqu'un qui en a : « %s »" % resume_en_jeu
+		)
+	# ⚠️ ET LE DÉFAUT DE L'ARGUMENT EST CELUI DU CATALOGUE : la classe seule ne bouge pas d'un caractère.
+	_egal(
+		perso.get_definition_classe().get_resume(), perso.get_definition_classe().get_resume(false),
+		"Le résumé de la CLASSE SEULE est celui d'avant (le défaut de `par_sa_voie`)"
+	)
 	_egal(
 		int(perso.get_caracteristique_incantation()), int(GameConstants.Abilities.INTELLIGENCE),
 		"Sa caractéristique d'incantation vient de la voie (la classe n'en avait aucune)"
@@ -628,6 +665,10 @@ func test_sans_voie_rien_ne_change() -> void:
 	_egal(perso.sous_classe, "", "Aucune voie n'est choisie")
 	_verifier(not perso.a_une_sous_classe(), "…et la fiche le sait")
 	_egal(_index_du_choix_de_voie(perso), -1, "Aucun choix de voie ne s'ouvre : la classe n'en ouvre aucune")
+	# ⭐⭐⭐⭐⭐ LANCEUR OU PAS, SANS VOIE, C'EST LA CLASSE QUI RÉPOND (7 janv. 2027) : la fiche ne peut pas inventer une
+	# magie que personne ne lui donne — c'est la moitié de la règle de l'auteur, et celle qui protège tout le catalogue.
+	_egal(perso.est_lanceur(), def_classe.est_lanceur(), "Sans voie, la fiche est lanceuse exactement comme sa classe")
+	_verifier(not perso.est_lanceur_par_sa_voie(), "…et jamais « par sa voie » quand il n'en a pas")
 	# ⚠️⚠️ LES QUATRE PORTES PARLENT DE LA CLASSE SEULE : c'est la mesure qui compte, pas une impression.
 	_egal(
 		perso.get_emplacements_du_niveau(1), def_classe.get_emplacements(1),
@@ -815,8 +856,6 @@ func test_une_voie_peut_emprunter_une_liste_de_sorts() -> void:
 
 	_fin("une voie emprunte la liste de sorts d'une classe")
 
-	_fin("une voie emprunte la liste de sorts d'une classe")
-
 
 ## Un VRAI sort de l'édition de la classe, du niveau 1 au plus, que `proprietaire` revendique et que `exclu` ne
 ## revendique pas : la preuve qu'une liste a bien été EMPRUNTÉE. Trouvé par sa propriété, jamais par son nom.
@@ -888,3 +927,126 @@ func test_une_voie_peut_apporter_les_emplacements_bonus() -> void:
 	)
 
 	_fin("une voie apporte la règle des emplacements bonus")
+
+
+## ==============================================================================
+## 10. ⭐⭐⭐⭐⭐ UN SORT DU CATALOGUE NOMME SA VOIE (les sous-classes et domaines du compendium)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ LA RÉPONSE DE L'AUTEUR DU 7 JANVIER 2027 : « oui il faut rajouter les éventuelles sous-classes et domaines
+## maintenant qu'on peut les programmer (tant qu'elles n'existent pas ça ne changera rien) ». Le compendium 5e étiquette
+## ainsi ses neuf domaines du clerc (« Cleric (Light) »), ses huit cercles du druide, ses cinq serments du paladin, ses
+## quatre patrons du sorcier, et les deux voies du guerrier et du voleur : 28 étiquettes, que `FicheCapacite.sous_classes`
+## porte désormais en clair (`light`, `eldritch_knight`, `great_old_one`…).
+##
+## ⚠️⚠️ LA FACE MESURE LE MÉCANISME, JAMAIS LA DONNÉE : le sort de sonde est MONTÉ ici (aucun sort du catalogue n'est
+## cité), et la voie qui le reprend ne nomme aucun sort et n'emprunte la liste d'aucune classe — le « oui » ne peut donc
+## venir que de l'étiquette. L'auteur peut retoucher ses sorts sans faire tomber cette face.
+func test_un_sort_qui_nomme_une_voie_est_de_sa_liste() -> void:
+	_debut("un sort qui nomme une voie est de sa liste")
+	if not _laboratoire_ou_echec("un sort qui nomme une voie est de sa liste"):
+		return
+	if not _accrocher_les_voies([ID_NOMMEE_PAR_UN_SORT]):
+		_verifier(false, "La voie du laboratoire n'a pas pu être accrochée à la classe de la face")
+		_fin("un sort qui nomme une voie est de sa liste")
+		return
+	var résultat: Variant = CreationPersonnage.creer("Cité", _classe, _race, _stats, 0)
+	_verifier(résultat.succes, "La création réussit (%s)" % résultat.message)
+	if not résultat.succes:
+		_fin("un sort qui nomme une voie est de sa liste")
+		return
+	var perso: FicheEntite = résultat.personnage
+	var index := _index_du_choix_de_voie(perso)
+	_verifier(index >= 0, "Le choix de la voie attend")
+	if index >= 0:
+		perso.choisir_sous_classe(index, ID_NOMMEE_PAR_UN_SORT)
+	var def_voie := DefinitionsPersonnage.get_sous_classe(ID_NOMMEE_PAR_UN_SORT)
+	if def_voie == null:
+		_verifier(false, "La voie du laboratoire n'est pas au catalogue")
+		_fin("un sort qui nomme une voie est de sa liste")
+		return
+	_verifier(
+		def_voie.sorts_disponibles.is_empty() and def_voie.classe_de_sorts == GameConstants.Classes.ALL,
+		"Sa voie ne nomme aucun sort et n'emprunte rien : tout ce qu'elle reçoit vient des étiquettes"
+	)
+
+	var sonde := _une_sonde_de_sort()
+	# 1. LA SONDE NOMME LA VOIE : elle est de sa liste.
+	sonde.sous_classes = [ID_NOMMEE_PAR_UN_SORT]
+	_verifier(
+		perso._est_de_la_liste_de_la_voie(sonde, def_voie),
+		"Le sort qui nomme la voie est de sa liste"
+	)
+	# 2. LA MÊME SONDE, MUETTE : rien. Sans cela, la voie reprendrait tout le catalogue.
+	sonde.sous_classes = []
+	_verifier(
+		not perso._est_de_la_liste_de_la_voie(sonde, def_voie),
+		"…et un sort muet reste dehors (la voie ne reçoit pas le catalogue)"
+	)
+	# 3. LA SONDE NOMME UNE AUTRE VOIE : rien non plus.
+	sonde.sous_classes = [ID_VOISINE]
+	_verifier(
+		not perso._est_de_la_liste_de_la_voie(sonde, def_voie),
+		"…et la voie d'un autre n'est pas la sienne"
+	)
+	# 4. ⚠️ ET L'IDENTIFIANT VIDE NE RÉPOND JAMAIS OUI : c'est la liste de la CLASSE qui passe cet argument, et une classe
+	#    n'a pas de voie — sans cette garde, une étiquette vide ferait entrer des sorts chez tout le monde.
+	sonde.sous_classes = [""]
+	_verifier(
+		not perso._est_de_la_liste_de_la_voie(sonde, def_voie),
+		"…et une étiquette vide ne fait entrer personne"
+	)
+	_fin("un sort qui nomme une voie est de sa liste")
+
+
+## ⭐⭐⭐⭐⭐ LES SORTS ÉTIQUETÉS DU CATALOGUE SONT BIEN ÉCRITS (7 janv. 2027) — ⚠️ CE QU'ON LEUR DEMANDE N'EST PAS UNE VALEUR
+## mais une ÉCRITURE, et c'est l'import qui la tient : chaque étiquette est un IDENTIFIANT (minuscules, chiffres et tirets
+## bas — `light`, `great_old_one`), jamais le libellé du compendium (« Great Old One »), et un sort étiqueté nomme AUSSI sa
+## classe parente (le compendium les écrit toujours ensemble : mesuré, aucun sort n'est orphelin).
+## ⚠️ Ces deux règles survivent à n'importe quel changement de données : elles ne citent aucun sort, aucun domaine.
+func test_les_etiquettes_de_voie_du_catalogue_sont_des_identifiants() -> void:
+	_debut("les étiquettes de voie du catalogue sont des identifiants")
+	var etiquetes := 0
+	var fautives: Array[String] = []
+	var orphelins: Array[String] = []
+	for cap in CatalogueCapacites.get_par_categorie("Sort", GameState.systeme_de_regles):
+		if cap == null or cap.sous_classes.is_empty():
+			continue
+		etiquetes += 1
+		for etiquette in cap.sous_classes:
+			if not _est_un_identifiant(etiquette):
+				fautives.append("%s → « %s »" % [cap.get_identifiant(), etiquette])
+		if cap.get_classes().is_empty():
+			orphelins.append(cap.get_identifiant())
+	_verifier(etiquetes > 0, "Le catalogue porte des étiquettes de voie (%d sorts)" % etiquetes)
+	_verifier(fautives.is_empty(), "…toutes écrites comme des identifiants (%s)" % ", ".join(fautives))
+	_verifier(
+		orphelins.is_empty(),
+		"…et aucun sort étiqueté n'est sans classe parente (%s)" % ", ".join(orphelins)
+	)
+	_fin("les étiquettes de voie du catalogue sont des identifiants")
+
+
+## Un identifiant de voie, tel que l'import l'écrit : des minuscules, des chiffres et des tirets bas, et rien d'autre.
+func _est_un_identifiant(etiquette: String) -> bool:
+	if etiquette.is_empty():
+		return false
+	for c in etiquette:
+		if c >= "a" and c <= "z":
+			continue
+		if c >= "0" and c <= "9":
+			continue
+		if c == "_":
+			continue
+		return false
+	return true
+
+
+## ⚠️⚠️ LA SONDE EST MONTÉE ICI, JAMAIS PRISE AU CATALOGUE : c'est ce qui rend la face insensible aux données de l'auteur.
+func _une_sonde_de_sort() -> FicheCapacite:
+	var sonde := FicheCapacite.new()
+	sonde.id = "sonde_de_voie"
+	sonde.nom = "Sonde de voie"
+	sonde.categorie = "Sort"
+	sonde.niveau_slot = 1
+	return sonde

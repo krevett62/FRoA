@@ -43,7 +43,8 @@ Creatures within 30 feet of the sphere have disadvantage on Wisdom (Perception) 
 At Higher Levels: When you cast this spell using a spell slot of 5th level or higher, the damage increases for each of its effects by 1d6 for each slot level above 4th
 
 This spell can be found in the Elemental Evil Player's Companion"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight"])
 niveau_slot = 4
 effets = Array[ExtResource("1_nmp25")]([SubResource("Resource_2pwjp"), SubResource("Resource_8cldg")])
 no_attack = true

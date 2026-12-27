@@ -7,6 +7,13 @@ extends Node
 ## (prends en compte le champ existant formule pour la valeur) — immunise contre les sorts utilisant un slot de ce
 ## niveau (niveau 0 étant existant si slot = 0) ».
 ##
+## ⭐⭐⭐⭐⭐ ET LES DEUX CHAMPS SINGULIERS DE CETTE DEMANDE ONT ÉTÉ REGROUPÉS PAR LES LISTES (7 janv. 2027) : l'auteur,
+## devant l'inspecteur — « si les deux servent le même but et que typeStatut ne sert nulle part on n'en a plus
+## besoin » et « si tu peux passer typeCapacite en array plutot qu'en simple valeur comme le reste des immunites ».
+## `type_statuts` est donc devenu `statuts_immunises` (une liste d'états, lue quel que soit le type de l'effet) et
+## `type_capacite` est devenu `types_capacites` (une liste de capacités). ⚠️ Ces essais n'en éprouvent pas moins :
+## ils passent simplement par les champs qui restent.
+##
 ## Ce que ces essais éprouvent, et qui n'est pas évident :
 ##   • l'immunité passe AVANT tout le reste, et l'ABSORPTION ne la perce pas (une résistance de 100 %, elle, laisse
 ##     l'absorption parler) ;
@@ -142,7 +149,7 @@ func test_insensible_a_un_etat() -> void:
 
 	var cible := _fiche("Le protégé", 40)
 	var garde := _proteger(cible, GameConstants.Effect.IMMUNITE_STATUTS, GameConstants.EffectDuration.PERMANENT)
-	garde.type_statuts = etat.id
+	garde.statuts_immunises = PackedStringArray([etat.id])
 	_verifier(cible.est_immunise_contre(etat.id), "L'immunité rejoint la liste des insensibilités")
 
 	var logs := cible.appliquer_statut(etat.id, 3, "Araignée d'essai")
@@ -170,16 +177,23 @@ func test_insensible_a_une_capacite() -> void:
 	var sort := FicheCapacite.new()
 	sort.id = "essai_sort"
 	sort.nom = "Trait de feu d'essai"
+	# ⭐⭐⭐⭐⭐ UNE PROTECTION PEUT EN NOMMER PLUSIEURS (7 janv. 2027) : le second sort est monté ici, et c'est LUI qui
+	# prouve que la liste se parcourt EN ENTIER — avec le champ singulier d'hier, il n'aurait jamais été écarté.
+	var second := FicheCapacite.new()
+	second.id = "essai_second"
+	second.nom = "Trait de givre d'essai"
 	var garde := _proteger(cible, GameConstants.Effect.IMMUNITE_CAPACITE, GameConstants.EffectDuration.PERMANENT)
-	garde.type_capacite = sort
-	_verifier(cible.ecarte_la_capacite(sort), "La capacité est écartée (la même ressource)")
+	var nommees: Array[FicheCapacite] = [sort, second]
+	garde.types_capacites = nommees
+	_verifier(cible.ecarte_la_capacite(sort), "La première capacité nommée est écartée (la même ressource)")
+	_verifier(cible.ecarte_la_capacite(second), "…et la SECONDE aussi : la liste est parcourue en entier")
 
 	var copie := sort.duplicate() as FicheCapacite
 	copie.id = sort.id
-	_verifier(cible.ecarte_la_capacite(copie), "…et sa copie aussi, par son identifiant")
+	_verifier(cible.ecarte_la_capacite(copie), "…et la copie de l'une des deux aussi, par son identifiant")
 	var autre := FicheCapacite.new()
 	autre.id = "essai_autre"
-	_verifier(not cible.ecarte_la_capacite(autre), "…mais aucune autre")
+	_verifier(not cible.ecarte_la_capacite(autre), "…mais pas une capacité que la liste ne nomme pas")
 
 	var degats := EffetCapacite.new()
 	degats.type = GameConstants.Effect.DAMAGE

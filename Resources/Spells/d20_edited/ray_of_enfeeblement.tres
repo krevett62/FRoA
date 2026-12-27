@@ -22,6 +22,7 @@ script = ExtResource("2_sp5vi")
 id = "ray_of_enfeeblement"
 nom = "Ray of Enfeeblement"
 classes = Array[int]([13, 2])
+sous_classes = Array[String](["death"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 A black beam of enervating energy springs from your finger toward a creature within range. Make a ranged spell attack against the target. On a hit, the target deals only half damage with weapon attacks that use Strength until the spell ends.

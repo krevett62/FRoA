@@ -21,7 +21,8 @@ si_reussite = 2
 script = ExtResource("2_01g2m")
 id = "blight"
 nom = "Blight"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 13, 93])
+sous_classes = Array[String](["death", "desert", "oathbreaker"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 Necromantic energy washes over a creature of your choice that you can see within range, draining moisture and vitality from it. The target must make a Constitution saving throw. The target takes 8d8 necrotic damage on a failed save, or half as much damage on a successful one. This spell has no effect on undead or constructs.

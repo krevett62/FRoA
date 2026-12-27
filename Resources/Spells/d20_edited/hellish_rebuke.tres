@@ -22,6 +22,7 @@ script = ExtResource("2_fbefm")
 id = "hellish_rebuke"
 nom = "Hellish Rebuke"
 classes = Array[int]([13])
+sous_classes = Array[String](["oathbreaker"])
 description = "École : Evocation   —   Incantation : 1 reaction   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You point your finger, and the creature that damaged you is momentarily surrounded by hellish flames. The creature must make a Dexterity saving throw. It takes 2d10 fire damage on a failed save, or half as much damage on a successful one.

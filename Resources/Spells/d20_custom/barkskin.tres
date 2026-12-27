@@ -8,6 +8,7 @@ script = ExtResource("2_tfbc6")
 id = "barkskin"
 nom = "Barkskin"
 classes = Array[int]([12, 6])
+sous_classes = Array[String](["forest", "nature"])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (a handful of oak bark)
 
 You touch a willing creature. Until the spell ends, the target's skin has a rough, bark-like appearance, and the target's AC can't be less than 16, regardless of what kind of armor it is wearing."

@@ -7,7 +7,7 @@
 script = ExtResource("2_kkqsm")
 id = "warding_wind"
 nom = "Warding Wind"
-classes = Array[int]([7, 12, 13])
+classes = Array[int]([7, 12, 93])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V
 
 A strong wind (20 miles per hour) blows around you in a 10-foot radius and moves with you, remaining centered on you. The wind lasts for the spell's duration.

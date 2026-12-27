@@ -18,23 +18,22 @@ extends Resource
 ## l'immunité qui parle :
 ##
 ##   • IMMUNITE_TYPE_DEGATS  -> `type_degats` (juste au-dessus) : l'élément dont on ne subit rien ;
-##   • IMMUNITE_STATUTS      -> `type_statuts` : l'identifiant du catalogue Statuts (« poison », « sleep »…) ;
-##   • IMMUNITE_CAPACITE     -> `type_capacite` : la capacité contre laquelle on est protégé ;
+##   • IMMUNITE_STATUTS      -> `statuts_immunises`, plus bas : les identifiants du catalogue Statuts (« poison »…) ;
+##   • IMMUNITE_CAPACITE     -> `types_capacites`, plus bas : les capacités contre lesquelles on est protégé ;
 ##   • IMMUNITE_SORT_NIVEAU  -> `formule` : le NIVEAU d'emplacement, un nombre (0 = un tour de magie).
 ##
-## ⚠️ `type_statuts` n'est PAS un `GameConstants.States` : c'est le MÊME vocabulaire que `statut_inflige` et
-## que `statuts_immunises` (les identifiants de `Statuts`), pour qu'une immunité et une pose parlent enfin la
-## même langue.
+## ⭐⭐⭐⭐⭐ LES DEUX CHAMPS SINGULIERS DES IMMUNITÉS ONT ÉTÉ RETIRÉS (7 janv. 2027) : `type_statuts` (une chaîne) et
+## `type_capacite` (une référence de `FicheCapacite`) avaient chacun leur LISTE en face, et c'est la LISTE qui reste.
+## L'auteur, sur les deux : « si les deux servent le même but et que typeStatut ne sert nulle part on n'en a plus
+## besoin » et « si tu peux passer typeCapacite en array plutot qu'en simple valeur comme le reste des immunites ».
+## ⚠️ C'est le TYPE de l'effet qui dit QUELLE liste est lue : il n'y a donc plus deux façons d'écrire la même protection,
+## et une donnée d'hier s'est convertie mot pour mot (voir `statuts_immunises`).
 ##
 ## ⭐⭐⭐⭐⭐ ET L'INSPECTEUR EN FAIT UN MENU DES ÉTATS ÉCRITS (25 déc. 2026) : la fiche demande le catalogue dans son
 ## `_validate_property` (voir `MenusDeLInspecteur`), donc « poison », « sleep », « fear »… se CHOISISSENT au lieu de
-## s'écrire — c'est ce qu'un identifiant d'état demande. ⚠️ C'est le vocabulaire des ÉTATS SEULS
-## (`Statuts.get_ids_des_fichiers`), et non celui des `types` : ici on ne nomme pas un type de dégâts.
-@export var type_statuts: String = ""
-## ⚠️ `type_capacite` est une RÉFÉRENCE de ressource : comparer deux capacités se fait donc par IDENTITÉ, et à
-## défaut par IDENTIFIANT (`FicheCapacite.id`), parce qu'un objet ou un pouvoir copié est un AUTRE objet en
-## mémoire — sans quoi une immunité posée sur une copie ne protégerait de rien.
-@export var type_capacite: FicheCapacite = null
+## s'écrire — c'est ce qu'un identifiant d'état demande, et c'est ce que fait `statuts_immunises` plus bas. ⚠️ C'est le
+## vocabulaire des ÉTATS SEULS (`Statuts.get_ids_des_fichiers`), et non celui des `types` : ici on ne nomme pas un type
+## de dégâts.
 
 ## ⭐⭐⭐ LES CHANCES QUE CET EFFET SE DÉCLENCHE, EN POUR CENT — et c'est ce qui permet à UN coup de
 ## porter PLUSIEURS effets, chacun avec les siennes.
@@ -109,13 +108,28 @@ extends Resource
 ## logique »). C'est la liste que la FICHE d'une capacité portait (`FicheCapacite.statuts_immunises`), et son
 ## exact pendant — la même que `statuts_infliges`, dans l'autre sens.
 ##
-## ⚠️⚠️ DEUX FORMES, ET LES DEUX SONT LUES (voir FicheEntite.get_immunites) : `type_statuts` nomme l'état d'un
-## effet `IMMUNITE_STATUTS` — la forme d'autorité, celle où le TYPE de l'effet dit ce qu'il fait —, et cette
-## liste-ci porte ce qu'un effet de n'importe quel type protège, sans exiger qu'il soit une immunité (les
-## « Immunités » d'une créature, un pouvoir qui protège celui qu'il touche).
+## ⚠️⚠️ C'EST DÉSORMAIS LA SEULE FORME (7 janv. 2027, voir le groupe du haut) : `type_statuts`, le champ singulier
+## qui nommait l'état d'un effet `IMMUNITE_STATUTS`, a été RETIRÉ — cette liste-ci le remplace mot pour mot, et elle
+## porte ce qu'un effet de N'IMPORTE QUEL type protège, sans exiger qu'il soit une immunité (les « Immunités » d'une
+## créature, un pouvoir qui protège celui qu'il touche).
 ## ⚠️ UNE IMMUNITÉ N'EST PAS UNE LEVÉE : ici on empêche d'ATTRAPER l'état (voir FicheEntite.est_immunise_contre,
 ## l'unique juge, que `appliquer_statut` consulte) ; `statuts_leves`, juste au-dessus, le RETIRE.
 @export var statuts_immunises: PackedStringArray = PackedStringArray()
+## ⭐⭐⭐⭐⭐ LES CAPACITÉS CONTRE LESQUELLES CET EFFET PROTÈGE — le pendant du champ du dessus pour le type
+## `IMMUNITE_CAPACITE`, et la réponse de l'auteur du 7 janvier 2027 : « si tu peux passer typeCapacite en array plutot
+## qu'en simple valeur comme le reste des immunites ». ⚠️ ELLE REMPLACE le champ singulier `type_capacite`, qui ne
+## pouvait nommer qu'UNE capacité pour toute une protection.
+##
+## ⚠️⚠️ CE SONT DES RÉFÉRENCES DE RESSOURCES, et c'est ce qui compte : comparer deux capacités se fait par IDENTITÉ, et
+## à défaut par IDENTIFIANT (`FicheCapacite.id`), parce qu'un pouvoir ou un objet COPIÉ est un AUTRE objet en mémoire —
+## sans quoi une immunité posée sur une copie ne protégerait de rien (voir `FicheEntite._est_la_meme_capacite`).
+##
+## ⭐ ELLE EST LUE À DEUX ENDROITS, ET EUX SEULS : `FicheEntite.ecarte_la_capacite` — la question GRATUITE, posée par
+## l'IA à chaque cible avant de gaspiller un tour (il suffit qu'UNE des capacités nommées soit celle qui arrive) —, et
+## `ApplicationEffets`, qui s'en sert pour ne rien appliquer du tout et le dire au journal.
+## ⚠️ VIDE (le défaut) NE PROTÈGE DE RIEN et ne change aucun combat : une immunité sans capacité nommée est une donnée
+## qu'on n'a pas fini d'écrire, pas une invincibilité.
+@export var types_capacites: Array[FicheCapacite] = []
 ## ⭐ LA CARACTÉRISTIQUE QUI S'AJOUTE À LA VALEUR — c'est ce qui écrit « 1d6 + Force » : l'effet porte
 ## ses dés, cette caractéristique porte le reste (son MODIFICATEUR, pas sa valeur entière).
 ##
@@ -830,11 +844,6 @@ func _validate_property(propriete: Dictionary) -> void:
 		# s'écrit quand même, ce qui est exactement ce qu'on attend d'un champ qui a quitté son énuméré.
 		"scaling_dd":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CROISSANCES_DE_DD)
-		# ⚠️⚠️ LES TROIS CHAMPS D'ÉTAT PARLENT LE VOCABULAIRE DES ÉTATS, PAS CELUI DES TYPES : un identifiant de
-		# `Statuts` (« poison », « sleep »), jamais un type de dégâts. Le menu ne propose donc que `get_ids_des_fichiers`,
-		# alors que celui des types porte les DEUX moitiés — c'est la séparation que l'auteur a demandée.
-		"type_statuts":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		# ⭐⭐⭐⭐⭐ LES ÉTATS QUE CET EFFET POSE PARLENT LE MÊME VOCABULAIRE (26 déc. 2026) : le champ singulier qui
 		# les doublait a été retiré le 5 janv. 2027, et c'est `les_etats_infliges` qui les rend, nettoyés.
 		"statuts_infliges":

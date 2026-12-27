@@ -1073,7 +1073,13 @@ func a_des_emplacements() -> bool:
 	return not emplacements.is_empty()
 
 
-## Cette classe a-t-elle une réserve de magie (mana ou emplacements) ?
+## Cette CLASSE a-t-elle une réserve de magie (mana ou emplacements) ?
+##
+## ⚠️⚠️ C'EST LA QUESTION DE LA CLASSE SEULE, ET ELLE NE PEUT PAS RÉPONDRE POUR UN PERSONNAGE : une classe sans aucune magie
+## devient LANCEUSE par sa VOIE, dont les emplacements S'AJOUTENT aux siens (voir FicheEntite.get_emplacements_du_niveau) —
+## une définition ne lit que ses propres champs, elle ne connaît pas la voie de la fiche. La question du personnage est
+## `FicheEntite.est_lanceur()`, et c'est elle que lit l'affichage (7 janv. 2027, réponse de l'auteur : « pour est_lanceur()
+## oui il doit prendre la sous-classe en compte si elle procure des emplacements »).
 func est_lanceur() -> bool:
 	return a_des_mp() or a_des_emplacements()
 
@@ -1119,7 +1125,16 @@ func a_des_points_de_depart() -> bool:
 ## INTERFACE
 ## ==============================================================================
 
-func get_resume() -> String:
+## ⭐⭐⭐⭐⭐ `par_sa_voie` (7 janv. 2027, réponse de l'auteur : « pour est_lanceur() oui il doit prendre la sous-classe en
+## compte si elle procure des emplacements ») : LA LIGNE DE MAGIE D'UN PERSONNAGE QUI N'EST LANCEUR QUE PAR SA VOIE.
+##
+## ⚠️⚠️ LA DÉFINITION NE PEUT PAS LE DEVINER — elle ne lit que ses propres champs, jamais la voie de la fiche —, donc
+## c'est l'APPELANT qui le lui dit (voir `FicheEntite.est_lanceur_par_sa_voie`, et son seul appelant, le journal de
+## naissance) : au lieu d'annoncer « pas de magie » à un chevalier occultiste qui en a, la ligne dit d'où elle lui vient.
+## ⚠️ Le défaut (`false`) laisse le résumé EXACTEMENT tel qu'avant pour tout le catalogue d'aujourd'hui — c'est ce que
+## lisent la bibliothèque de classes et les essais, qui n'ont pas de personnage en main.
+## ⚠️ Elle est lue par `Tests/test_sous_classes.gd` (les deux faces : « sans voie, rien ne change » et le cas de l'auteur).
+func get_resume(par_sa_voie: bool = false) -> String:
 	var morceaux := PackedStringArray()
 	morceaux.append("%s · dé de vie %s" % [nom, de_vie])
 	morceaux.append("attaque %s" % GameConstants.formater_modificateur(get_attaque(1)))
@@ -1139,7 +1154,14 @@ func get_resume() -> String:
 		GameConstants.StyleMagie.MIXTE:
 			morceaux.append("magie mixte" + (" (mémorisation)" if memorisation_requise else ""))
 		_:
-			morceaux.append("magie à mana" if est_lanceur() else "pas de magie")
+			# ⚠️⚠️ TROIS RÉPONSES, ET PAS DEUX (7 janv. 2027) : la classe peut ne pas être lanceuse ELLE-MÊME et l'être par
+			# sa voie — c'est l'auteur, mot pour mot, et la ligne le dit au lieu de se taire (voir la doc de `par_sa_voie`).
+			if est_lanceur():
+				morceaux.append("magie à mana")
+			elif par_sa_voie:
+				morceaux.append("magie par sa voie")
+			else:
+				morceaux.append("pas de magie")
 	if not competences.is_empty():
 		var comps := PackedStringArray()
 		for nom_competence in competences:

@@ -8,6 +8,7 @@ script = ExtResource("2_tbp3y")
 id = "hunter_s_mark"
 nom = "Hunter's Mark"
 classes = Array[int]([6])
+sous_classes = Array[String](["vengeance"])
 description = "École : Divinition   —   Incantation : 1 bonus action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 hour   —   Composantes : V
 
 You choose a creature you can see within range and mystically mark it as your quarry. Until the spell ends, you deal an extra 1d6 damage to the target whenever you hit it with a weapon attack, and you have advantage on any Wisdom (Perception) or Wisdom (Survival) check you make to find it. If the target drops to 0 hit points before this spell ends, you can use a bonus action on a subsequent turn of yours to mark a new creature.

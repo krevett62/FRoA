@@ -34,7 +34,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_pvlue")
 id = "wish"
 nom = "Wish"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self   —   Durée : Instantaneous   —   Composantes : V, S, M
 
 Wish is the mightiest spell a mortal creature can cast. By simply speaking aloud, you can alter the very foundations of reality in accord with your desires.

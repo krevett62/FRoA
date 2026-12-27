@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Statut" format=3 uid="uid://65sig0o0g6hf"]
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_eivay"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="2_38uvm"]
 [ext_resource type="Script" uid="uid://1qus2ff3yasx" path="res://Engine/fiches/statut.gd" id="2_x0k3j"]
 
 [sub_resource type="Resource" id="Resource_38uvm"]

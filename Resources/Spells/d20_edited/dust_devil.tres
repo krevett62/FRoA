@@ -23,7 +23,7 @@ duree_tours = 10
 script = ExtResource("2_awihy")
 id = "dust_devil"
 nom = "Dust Devil"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a pinch of dust)
 
 Choose an unoccupied 5-foot cube of air that you can see within range. An elemental force that resembles a dust devil appears in the cube and lasts for the spell's duration.

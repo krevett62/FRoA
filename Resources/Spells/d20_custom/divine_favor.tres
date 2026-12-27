@@ -8,6 +8,7 @@ script = ExtResource("2_63eng")
 id = "divine_favor"
 nom = "Divine Favor"
 classes = Array[int]([5])
+sous_classes = Array[String](["war"])
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal and extra 1d4 radiant damage on a hit."

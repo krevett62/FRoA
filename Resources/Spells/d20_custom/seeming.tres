@@ -7,7 +7,8 @@
 script = ExtResource("2_1maic")
 id = "seeming"
 nom = "Seeming"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 93])
+sous_classes = Array[String](["arcane_trickster", "archfey"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 8 hours   —   Composantes : V, S
 
 This spell allows you to change the appearance of any number of creatures that you can see within range. You give each target you choose a new, illusory appearance. An unwilling target can make a Charisma saving throw, and if it succeeds, it is unaffected by this spell.

@@ -69,6 +69,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_jp3nx")
 type = 7
 formule = "0"
+chance = 1
 statuts_infliges = PackedStringArray("dead")
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()

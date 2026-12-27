@@ -7,7 +7,8 @@
 script = ExtResource("2_svq1w")
 id = "protection_from_energy"
 nom = "Protection from Energy"
-classes = Array[int]([32, 3, 12, 6, 13, 2])
+classes = Array[int]([2, 3, 6, 12, 32, 93])
+sous_classes = Array[String](["ancients", "desert", "eldritch_knight", "vengeance"])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 For the duration, the willing creature you touch has resistance to one damage type of your choice - acid, cold, fire, lightning, or thunder."

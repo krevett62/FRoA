@@ -233,6 +233,55 @@ func test_une_liste_de_references_se_choisit_par_son_nom() -> void:
 	_fin("Un champ qui porte une liste de ressources offre des boutons, jamais une adresse mémoire")
 
 
+## ⭐⭐⭐⭐⭐ LE PREMIER TABLEAU DE RESSOURCES D'UN EFFET (7 janv. 2027) : `EffetCapacite.types_capacites` remplace le champ
+## singulier `type_capacite` — demande de l'auteur : « si tu peux passer typeCapacite en array plutot qu'en simple valeur
+## comme le reste des immunites ». ⚠️ C'est le PREMIER tableau de RESSOURCES d'un effet (les autres listes du même genre
+## portent des MOTS), donc on verrouille les deux choses qui se perdraient en silence : l'écran l'affiche en BOUTONS —
+## nommés, jamais une adresse mémoire, le défaut du 25 déc. 2026 — et les portes d'écriture le laissent TYPÉ, sans quoi
+## un enregistrement perdrait le type de ses éléments (l'immunité ne nommerait plus personne).
+func test_une_immunite_a_plusieurs_capacites_se_regle_a_l_ecran() -> void:
+	_debut("Un effet qui protège de plusieurs capacités se règle par des boutons")
+	# ⚠️ LES CAPACITÉS SONT MONTÉES ICI : aucune donnée du catalogue n'est citée.
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.IMMUNITE_CAPACITE
+	var premiere := FicheCapacite.new()
+	premiere.id = "essai_premiere"
+	premiere.nom = "Première d'essai"
+	var seconde := FicheCapacite.new()
+	seconde.id = "essai_seconde"
+	seconde.nom = "Seconde d'essai"
+	var nommees: Array[FicheCapacite] = [premiere, seconde]
+	effet.types_capacites = nommees
+
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(effet)
+	var controle: Variant = formulaire.controles().get("types_capacites", null)
+	_verifier(controle is VBoxContainer, "⭐⭐⭐ La liste des capacités se monte en lignes, comme toute référence")
+	if controle is VBoxContainer:
+		var montre := _texte_de(controle)
+		for capacite in [premiere, seconde]:
+			_verifier(
+				montre.contains(capacite.id),
+				"…et « %s » s'y lit par son nom" % capacite.id
+			)
+		_verifier(
+			not montre.contains("Resource#"),
+			"⚠️⚠️ Et jamais l'adresse mémoire d'une ressource"
+		)
+	# LES PORTES D'ÉCRITURE : ajouter, retirer, et rester typé.
+	formulaire.ajouter_dans("types_capacites", FicheCapacite.new())
+	_egal(effet.types_capacites.size(), 3, "L'écran ajoute une troisième capacité")
+	formulaire.retirer_de("types_capacites", 0)
+	_egal(effet.types_capacites.size(), 2, "…et le retrait en enlève une")
+	_egal(
+		effet.types_capacites.get_typed_builtin(), TYPE_OBJECT,
+		"⭐⭐⭐ Et la liste RESTE typée : un Array nu perdrait le type de ses éléments à l'enregistrement"
+	)
+	formulaire.free()
+	_fin("Un effet qui protège de plusieurs capacités se règle par des boutons")
+
+
 ## ⭐⭐⭐⭐ UNE LISTE DE FAMILLES SE COCHE, ET RANGE LE MOT (25 déc. 2026).
 ##
 ## ⚠️⚠️ CE QUI EST VERROUILLÉ ICI EST LE PLUS SILENCIEUX DES DÉFAUTS : `DefinitionClasse.armes_maitrisees` est une liste de

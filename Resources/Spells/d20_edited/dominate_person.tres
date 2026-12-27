@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_wpoyp")
 id = "dominate_person"
 nom = "Dominate Person"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 93])
+sous_classes = Array[String](["arcane_trickster", "archfey", "great_old_one", "oathbreaker", "trickery"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You attempt to beguile a humanoid that you can see within range. It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.

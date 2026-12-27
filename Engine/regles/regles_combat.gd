@@ -273,8 +273,8 @@ func pose_un_etat_favorable(effet: EffetCapacite) -> bool:
 ##     aucun — ⚠️ l'effet l'emporte ENTIÈREMENT (on ne fusionne pas, sinon un effet ne pourrait plus jamais
 ##     retirer un mot que sa capacité lui donne) ;
 ##   • CE QUE LE MOTEUR SAIT DÉJÀ, et qui n'a donc pas à être recopié : le TYPE DE DÉGÂTS de l'effet (« feu »,
-##     « froid » — le nom de l'énumération en minuscules), l'ÉTAT qu'il inflige (« poison ») et sa FAMILLE
-##     (`type_statuts`, « fear »), et « spell » quand la capacité d'où il vient est de catégorie « Sort ».
+##     « froid » — le nom de l'énumération en minuscules), l'ÉTAT qu'il inflige (« poison »), et « spell » quand la
+##     capacité d'où il vient est de catégorie « Sort ».
 ##
 ## ⭐ C'EST CE QUI REND L'EXEMPLE DE L'AUTEUR VRAI SANS DONNÉE SUPPLÉMENTAIRE : un sort de feu est « feu » (son
 ## type de dégâts) ET « spell » (sa catégorie), donc un objet donnant « +2 contre le feu » ou « +2 contre les
@@ -303,11 +303,13 @@ static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null)
 		var index := int(effet.type_degats)
 		if index >= 0 and index < noms.size():
 			_ajouter_un_type(mots, str(noms[index]))
-	# L'ÉTAT QU'IL POSE, ET SA FAMILLE (les deux sont déjà des mots du catalogue). ⚠️ UN PAR ÉTAT (5 janv. 2027) :
-	# un effet en porte autant qu'il veut, et les mots d'immunité d'une cible couvrent donc chacun d'eux.
+	# L'ÉTAT QU'IL POSE (le mot est déjà celui du catalogue). ⚠️ UN PAR ÉTAT (5 janv. 2027) : un effet en porte autant
+	# qu'il veut, et les mots d'immunité d'une cible couvrent donc chacun d'eux.
+	# ⚠️⚠️ ET LA FAMILLE QU'UN EFFET D'IMMUNITÉ NOMMAIT N'EST PLUS AJOUTÉE ICI (7 janv. 2027) : le champ `type_statuts`
+	# a été retiré, et son rôle est tenu par `statuts_immunises` — qui, lui, DIT ce que la cible ne peut pas attraper
+	# sans se faire passer pour un effet de ce type.
 	for etat_de_l_effet in effet.les_etats_infliges():
 		_ajouter_un_type(mots, etat_de_l_effet)
-	_ajouter_un_type(mots, effet.type_statuts)
 	# « SPELL » : la catégorie de la capacité d'origine. Le mot est celui de l'auteur, et il s'écrit tel quel
 	# dans une liste de types. (Rien ne déduit « objet » : les bonus d'un objet vivent dans ses effets, et c'est
 	# là que le mot s'écrit si l'auteur le veut — voir la note de FicheCapacite.types.)

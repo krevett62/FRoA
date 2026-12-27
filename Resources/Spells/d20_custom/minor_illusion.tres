@@ -7,7 +7,8 @@
 script = ExtResource("2_8uk3d")
 id = "minor_illusion"
 nom = "Minor Illusion"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 minute   —   Composantes : S, M (a bit of fleece)
 
 You create a sound or an image of an object within range that lasts for the duration. The illusion also ends if you dismiss it as an action or cast this spell again.

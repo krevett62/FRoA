@@ -21,7 +21,7 @@ duree_tours = 10
 script = ExtResource("2_8l44p")
 id = "maximilian_s_earthen_grasp"
 nom = "Maximilian's Earthen Grasp"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a miniature hand sculpted from clay)
 
 You choose a 5-foot-square unoccupied space on the ground that you can see within range. A Medium hand made from compacted soil rises there and reaches for one creature you can see within 5 feet of it. The target must make a Strength saving throw. On a failed save, the target takes 2d6 bludgeoning damage and is restrained for the spell's duration.

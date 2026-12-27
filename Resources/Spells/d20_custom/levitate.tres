@@ -7,7 +7,7 @@
 script = ExtResource("2_fhr7l")
 id = "levitate"
 nom = "Levitate"
-classes = Array[int]([32, 13, 2])
+classes = Array[int]([2, 32, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (either a small leather loop or a piece of golden wire bent into a cup shape with a long shank on one end)
 
 One creature or object of your choice that you can see within range rises vertically, up to 20 feet, and remains suspended there for the duration. The spell can levitate a target that weighs up to 500 pounds. An unwilling creature that succeeds on a Constitution saving throw is unaffected.

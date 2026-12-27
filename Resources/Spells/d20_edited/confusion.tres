@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_vibim")
 id = "confusion"
 nom = "Confusion"
-classes = Array[int]([7, 12, 13, 2])
+classes = Array[int]([2, 7, 12, 93])
+sous_classes = Array[String](["arcane_trickster", "knowledge", "oathbreaker"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (three nut shells)
 
 This spell assaults and twists creatures' minds, spawning delusions and provoking uncontrolled actions. Each creature in a 10-foot-radius sphere centered on a point you choose within range must succeed on a Wisdom saving throw when you cast this spell or be affected by it.

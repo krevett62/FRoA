@@ -20,7 +20,7 @@ si_reussite = 1
 script = ExtResource("2_h5bbn")
 id = "sword_burst"
 nom = "Sword Burst"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 13, 93])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 5 feet   —   Durée : Instantaneous   —   Composantes : V
 
 You create a momentary circle of spectral blades that sweep around you. Each creature within range, other than you, must succeed on a Dexterity saving throw or take 1d6 force damage.

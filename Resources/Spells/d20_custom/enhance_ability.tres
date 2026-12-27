@@ -7,7 +7,7 @@
 script = ExtResource("2_7c6mu")
 id = "enhance_ability"
 nom = "Enhance Ability"
-classes = Array[int]([32, 7, 3, 12, 13])
+classes = Array[int]([3, 7, 12, 32, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (fur or a feather from a beast)
 
 You touch a creature and bestow upon it a magical enhancement. Choose one of the following effects - the target gains the effect until the spell ends.

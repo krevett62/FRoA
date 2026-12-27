@@ -21,7 +21,8 @@ duree_tours = 1
 script = ExtResource("2_dh4ww")
 id = "charm_person"
 nom = "Charm Person"
-classes = Array[int]([7, 12, 13, 2])
+classes = Array[int]([2, 7, 12, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "trickery"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 hour   —   Composantes : V, S
 
 You attempt to charm a humanoid you can see within range. It must make a Wisdom saving throw, and does so with advantage if you or your companions are fighting it. If it fails the saving throw, it is charmed by you until the spell ends or until you or your companions do anything harmful to it. The charmed creature regards you as a friendly acquaintance. When the spell ends, the creature knows it was charmed by you.

@@ -28,7 +28,7 @@ A beam of brilliant light flashes out from your hand in a 5-foot-wide, 60-foot-l
 You can create a new line of radiance as your action on any turn until the spell ends.
 
 For the duration, a mote of brilliant radiance shines in your hand. It sheds bright light in a 30-foot radius and dim light for an additional 30 feet. The light is sunlight."
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
 niveau_slot = 6
 portee = 1
 effets = Array[ExtResource("1_8po1i")]([SubResource("Resource_hq4uq")])

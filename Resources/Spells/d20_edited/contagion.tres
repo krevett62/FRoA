@@ -41,6 +41,7 @@ Seizure: The creature is overcome with shaking. The creature has disadvantage on
 
 Slimy Doom: The creature begins to bleed uncontrollably. The creature has disadvantage on Constitution checks and Constitution saving throws. In addition, whenever the creature takes damage, it is stunned until the end of its next turn."
 classes = Array[int]([3, 12])
+sous_classes = Array[String](["oathbreaker", "undying"])
 niveau_slot = 5
 cible = 2
 portee = 1

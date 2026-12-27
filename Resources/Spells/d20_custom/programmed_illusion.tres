@@ -8,6 +8,7 @@ script = ExtResource("2_egmbn")
 id = "programmed_illusion"
 nom = "Programmed Illusion"
 classes = Array[int]([7, 2])
+sous_classes = Array[String](["arcane_trickster"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Until dispelled   —   Composantes : V, S, M
 
 You create an illusion of an object, a creature, or some other visible phenomenon within range that activates when a specific condition occurs. The illusion is imperceptible until then. It must be no larger than a 30-foot cube, and you decide when you cast the spell how the illusion behaves and what sounds it makes. This scripted performance can last up to 5 minutes.

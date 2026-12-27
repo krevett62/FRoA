@@ -8,6 +8,7 @@ script = ExtResource("2_11a5j")
 id = "plant_growth"
 nom = "Plant Growth"
 classes = Array[int]([12, 6])
+sous_classes = Array[String](["ancients", "archfey", "forest", "nature"])
 description = "École : Transmutation   —   Incantation : 1 action or 8 hours   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 This spell channels vitality into plants within a specific area. There are two possible uses for the spell, granting either immediate or long-term benefits.

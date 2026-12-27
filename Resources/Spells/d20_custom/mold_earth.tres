@@ -7,7 +7,8 @@
 script = ExtResource("2_7ns13")
 id = "mold_earth"
 nom = "Mold Earth"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous or 1 hour (see below)   —   Composantes : S
 
 You choose a portion of dirt or stone that you can see within range and that fits within a 5-foot cube. You manipulate it in one of the following ways.

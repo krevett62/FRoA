@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_bmww1")
 id = "blindness_deafness"
 nom = "Blindness/Deafness"
-classes = Array[int]([7, 3, 13, 2])
+classes = Array[int]([2, 3, 7, 93])
+sous_classes = Array[String](["death", "fiend", "undying"])
 description = "École : Necromancy   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 minute   —   Composantes : V
 
 You can blind or deafen a foe. Choose one creature that you can see within range to make a Constitution saving throw. If it fails, the target is either blinded or deafened (your choice) for the duration. At the end of each of its turns, the target can make a Constitution saving throw. On a success, the spell ends.

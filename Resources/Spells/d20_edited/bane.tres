@@ -22,6 +22,7 @@ script = ExtResource("2_wnedb")
 id = "bane"
 nom = "Bane"
 classes = Array[int]([7, 3])
+sous_classes = Array[String](["vengeance"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a drop of blood)
 
 Up to three creatures of your choice that you can see within range must make Charisma saving throws. Whenever a target that fails this saving throw makes an attack roll or a saving throw before the spell ends, the target must roll a d4 and subtract the number rolled from the attack roll or saving throw.

@@ -230,7 +230,11 @@ func test_l_ia_nomme_les_pouvoirs_qu_elle_ecarte() -> void:
 	# PAS être annoncée comme un pouvoir impossible.
 	var garde := _pouvoir("Garde", GameConstants.Effect.IMMUNITE_STATUTS)
 	garde.cible = GameConstants.Target.SELF
-	garde.effets[0].type_statuts = "fear"
+	# ⚠️ CE N'EST PAS LE MOT QUI COMPTE ICI, C'EST LE TYPE DE L'EFFET : `est_renfort` lit la LISTE DES PROTECTIONS
+	# (`ReglesCombat.PROTECTIONS`), et l'état nommé n'entre dans aucun de ses calculs. La ligne est gardée pour que
+	# l'effet soit écrit comme un vrai (une immunité nomme ses états), et c'est `statuts_immunises` qui les porte
+	# depuis le 7 janv. 2027 — le champ singulier `type_statuts` a été retiré.
+	garde.effets[0].statuts_immunises = PackedStringArray(["fear"])
 	_verifier(combat.regles.est_renfort(garde), "une protection compte comme un renfort")
 	_verifier(not combat.regles.est_hostile(garde), "…et elle n'est pas hostile")
 

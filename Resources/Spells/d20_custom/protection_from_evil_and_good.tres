@@ -8,6 +8,7 @@ script = ExtResource("2_8pqmb")
 id = "protection_from_evil_and_good"
 nom = "Protection from Evil and Good"
 classes = Array[int]([3, 5, 13, 2])
+sous_classes = Array[String](["devotion", "eldritch_knight"])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (holy water or powdered silver and iron, which the spell consumes)
 
 Until the spell ends, one willing creature you touch is protected against certain types of creatures - aberrations, celestials, elementals, fey, fiends, and undead.

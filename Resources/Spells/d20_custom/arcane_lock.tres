@@ -8,6 +8,7 @@ script = ExtResource("2_wjkn0")
 id = "arcane_lock"
 nom = "Arcane Lock"
 classes = Array[int]([32, 2])
+sous_classes = Array[String](["eldritch_knight"])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Until dispelled   —   Composantes : V, S, M (gold dust worth at least 25 gp, which the spell consumes)
 
 You touch a closed door, window, gate, chest, or other entryway, and it becomes locked for the duration. You and the creatures you designate when you cast this spell can open the object normally. You can also set a password that, when spoken within 5 feet of the object, suppresses this spell for 1 minute. Otherwise, it is impassable until it is broken or the spell is dispelled or suppressed. Casting knock on the object suppresses arcane lock for 10 minutes.

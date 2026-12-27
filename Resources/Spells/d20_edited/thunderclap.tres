@@ -20,7 +20,8 @@ si_reussite = 1
 script = ExtResource("2_8wufi")
 id = "thunderclap"
 nom = "Thunderclap"
-classes = Array[int]([7, 12, 13, 2])
+classes = Array[int]([2, 7, 12, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (5-foot radius)   —   Durée : Instantaneous   —   Composantes : S
 
 You create a burst of thunderous sound, which can be heard 100 feet away. Each creature other than you within 5 feet of you must make a Constitution saving throw. On a failed save, the creature takes 1d6 thunder damage.

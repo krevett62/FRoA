@@ -6805,8 +6805,9 @@ func _ronge_a_chaque_tic(eff: EffetCapacite) -> bool:
 ## et ne s'achète pas avec des TP. Un don ACTIF n'en donne donc jamais.
 ##
 ## ⭐⭐⭐⭐⭐ ET LA CAPACITÉ N'A PLUS DE CHAMP À ELLE (5 janv. 2027) : ce qu'elle protège est ce que ses EFFETS
-## protègent, comme ce qu'elle pose et ce qu'elle lève — le bloc du dessous lisait déjà `type_statuts`, il lit
-## maintenant aussi `statuts_immunises`. Une seule forme par règle, et aucun appelant à mettre à jour.
+## protègent, comme ce qu'elle pose et ce qu'elle lève. ⭐⭐⭐⭐⭐ ET IL N'Y A PLUS QU'UNE FORME À LIRE (7 janv. 2027) :
+## `type_statuts`, le champ singulier qui nommait l'état d'un effet `IMMUNITE_STATUTS`, a été RETIRÉ — la liste
+## `statuts_immunises` le remplace mot pour mot. Une seule forme par règle, et aucun appelant à mettre à jour.
 func get_immunites() -> Array[String]:
 	var liste: Array[String] = []
 	_ajouter_immunites(liste, statuts_immunises)
@@ -6832,15 +6833,14 @@ func get_immunites() -> Array[String]:
 	# `appliquer_statut`, son unique appelant — le seul juge : poser un état auquel on est insensible ne pose
 	# rien, et le journal le dit.
 	for effet in _les_effets_qui_me_protegent():
-		if effet.type == GameConstants.Effect.IMMUNITE_STATUTS and not effet.type_statuts.is_empty():
-			var paquet := PackedStringArray()
-			paquet.append(effet.type_statuts)
-			_ajouter_immunites(liste, paquet)
 		# ⭐⭐⭐⭐⭐ ET LA LISTE DE L'EFFET (5 janv. 2027) : c'est la forme que portait la FICHE d'une capacité (le
 		# « Immunités » d'un monstre, un pouvoir qui protège celui qu'il touche), et elle est lue ICI parce que
 		# cette fonction est le seul juge — voir `est_immunise_contre`, que `appliquer_statut` consulte.
 		# ⚠️ ELLE EST LUE QUEL QUE SOIT LE TYPE de l'effet : ce qu'un pouvoir protège n'a pas à être lui-même une
 		# « immunité » — un don qui rend insensible au sommeil reste un don, et une protection lancée aussi.
+		# ⭐⭐⭐⭐⭐ ELLE EST DONC LA SEULE FORME, ET LE CHAMP SINGULIER A DISPARU (7 janv. 2027) : `type_statuts`
+		# nommait l'état d'un effet `IMMUNITE_STATUTS`, ce que cette liste fait déjà — et `IMMUNITE_CAPACITE` lit
+		# `types_capacites`, son pendant pour les capacités.
 		_ajouter_immunites(liste, effet.statuts_immunises)
 	return liste
 
@@ -6923,8 +6923,12 @@ func ecarte_la_capacite(capacite: FicheCapacite, niveau_depense: int = -1) -> bo
 		return false
 	for effet in _les_effets_qui_me_protegent():
 		if effet.type == GameConstants.Effect.IMMUNITE_CAPACITE:
-			if _est_la_meme_capacite(effet.type_capacite, capacite):
-				return true
+			# ⭐⭐⭐⭐⭐ LA LISTE (7 janv. 2027) : une protection peut nommer PLUSIEURS capacités — c'est la demande de
+			# l'auteur (« si tu peux passer typeCapacite en array plutot qu'en simple valeur comme le reste des
+			# immunites ») —, et il suffit qu'UNE des capacités nommées soit celle qui arrive.
+			for capacite_nommee in effet.types_capacites:
+				if _est_la_meme_capacite(capacite_nommee, capacite):
+					return true
 		elif effet.type == GameConstants.Effect.IMMUNITE_SORT_NIVEAU and niveau_depense >= 0:
 			if _niveau_vise(effet.formule) == niveau_depense:
 				return true
@@ -8380,7 +8384,11 @@ func appliquer_definition_classe() -> Array[String]:
 	# Recopier l'édition ici la FIGERAIT au jour de la création, comme l'attaque avant elle.
 	sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
 	logs.append("%s : %s, niveau 1" % [nom, def_classe.nom])
-	logs.append(def_classe.get_resume())
+	# ⭐⭐⭐⭐⭐ ET LA LIGNE DE MAGIE TIENT COMPTE DE LA VOIE (7 janv. 2027) : une classe sans magie dont la voie en apporte
+	# est un lanceur, et son résumé ne doit pas dire le contraire. Ici la voie n'est pas encore choisie (elle s'ouvre dans
+	# `_ouvrir_les_choix` juste en dessous, et le joueur la prendra plus tard) : c'est la naissance d'un chevalier
+	# occultiste, et la ligne se recalculera à sa prochaine montée — le mécanisme est le même, la réponse suit la fiche.
+	logs.append(def_classe.get_resume(est_lanceur_par_sa_voie()))
 	logs.append_array(appliquer_competences_de_naissance())
 	return logs
 
@@ -9158,9 +9166,12 @@ func _est_de_la_liste(cap: FicheCapacite, def_classe: DefinitionClasse) -> bool:
 ##
 ## ⚠️ `classe_de_sorts = ALL` (le défaut) veut dire « je n'emprunte rien » : c'est le cas d'une voie qui ne touche pas à
 ## la magie, et sa liste vide ne doit alors rien laisser passer du catalogue.
+## ⭐ ET LA TROISIÈME SOURCE EST LA VOIE ELLE-MÊME (7 janv. 2027) : un sort du compendium qui l'étiquette par son
+## identifiant (« Cleric (Light) » → `light`) est de sa liste, même quand ni la classe ni la voie n'écrivent rien.
 func _est_de_la_liste_de_la_voie(cap: FicheCapacite, def_sous_classe: DefinitionSousClasse) -> bool:
 	return _est_dans_la_liste(
-		cap, def_sous_classe.sorts_disponibles, def_sous_classe.classe_de_sorts, get_definition_classe()
+		cap, def_sous_classe.sorts_disponibles, def_sous_classe.classe_de_sorts, get_definition_classe(),
+		def_sous_classe.id
 	)
 
 
@@ -9192,22 +9203,29 @@ func _est_un_sort_de_ce_personnage(cap: FicheCapacite) -> bool:
 ## ⭐⭐⭐⭐⭐ LA MÊME QUESTION, POSÉE À UNE LISTE QUELCONQUE (6 janv. 2027) — LE CORPS EST ICI, et les DEUX listes qui
 ## peuvent vivre sur une fiche l'appellent : celle de la CLASSE et celle de sa SOUS-CLASSE.
 ##
-## ⚠️⚠️ DEUX SOURCES POUR UN « OUI », ET LES DEUX COMPTENT (règle de l'auteur, 9 déc. 2026 : « les deux réunis ») :
-##   • le sort dit lui-même à qui il appartient (`FicheCapacite.appartient_a_la_classe`) — ⚠️ `ALL` veut dire « ne pose
-##     pas cette question » : un sort ne connaît que des CLASSES, jamais une sous-classe, donc c'est la LISTE seule qui
-##     parle pour elle ;
-##   • la liste le nomme, par son identifiant ou par son nom.
+## ⚠️⚠️ TROIS SOURCES POUR UN « OUI », ET LES TROIS COMPTENT :
+##   • le sort dit lui-même à quelle CLASSE il appartient (`FicheCapacite.appartient_a_la_classe`) — ⚠️ `ALL` veut dire
+##     « ne pose pas cette question » ;
+##   • la LISTE le nomme, par son identifiant ou par son nom ;
+##   • ⭐⭐⭐⭐⭐ ET LE SORT PEUT NOMMER LA VOIE ELLE-MÊME (7 janv. 2027) : c'est `id_de_voie`, l'identifiant de la
+##     sous-classe dont on interroge la liste — le compendium 5e étiquette ainsi ses domaines et ses sous-classes
+##     (« Cleric (Light) » → `light`), et une voie qui porte cet identifiant reprend ces sorts sans rien écrire
+##     (voir FicheCapacite.sous_classes). ⚠️ Un identifiant VIDE — une liste de CLASSE, qui n'a pas de voie — ne
+##     demande rien : c'est ce qui laisse `_est_de_la_liste` exactement comme avant.
 ## Et l'ÉDITION doit être la même des deux côtés (voir _est_de_l_edition_de_la_classe, à qui on passe la CLASSE, même
 ## pour une liste de sous-classe : c'est le jeu de la classe qui décide).
 func _est_dans_la_liste(
 	cap: FicheCapacite,
 	pool: Array[String],
 	id_pour_appartenance: GameConstants.Classes,
-	def_classe: DefinitionClasse
+	def_classe: DefinitionClasse,
+	id_de_voie: String = ""
 ) -> bool:
 	if not _est_de_l_edition_de_la_classe(cap, def_classe):
 		return false
 	if id_pour_appartenance != GameConstants.Classes.ALL and cap.appartient_a_la_classe(id_pour_appartenance):
+		return true
+	if cap.appartient_a_la_sous_classe(id_de_voie):
 		return true
 	for identifiant in pool:
 		if cap.id == identifiant or cap.nom == identifiant:
@@ -9283,7 +9301,7 @@ func sort_de_sa_liste(cap: FicheCapacite) -> bool:
 	if def_sous_classe == null:
 		return false
 	return _est_dans_la_liste(
-		cap, def_sous_classe.sorts_disponibles, GameConstants.Classes.ALL, def_classe
+		cap, def_sous_classe.sorts_disponibles, GameConstants.Classes.ALL, def_classe, def_sous_classe.id
 	)
 
 
@@ -9444,6 +9462,33 @@ func a_des_emplacements_de_sorts() -> bool:
 		return true
 	var def_sous_classe := get_definition_sous_classe()
 	return def_sous_classe != null and def_sous_classe.a_des_emplacements()
+
+
+## ⭐⭐⭐⭐⭐ CE PERSONNAGE EST-IL UN LANCEUR, VOIE COMPRISE ? (7 janv. 2027, réponse de l'auteur : « pour est_lanceur() oui
+## il doit prendre la sous-classe en compte si elle procure des emplacements ».)
+##
+## ⚠️⚠️ C'EST LA QUESTION DE LA FICHE, ET ELLE N'A PAS D'AUTRE PORTE : `DefinitionClasse.est_lanceur()` ne lit que la classe,
+## et un GUERRIER dont la voie ouvre les emplacements (le chevalier occultiste) est bien un lanceur, lui. La règle est la
+## même qu'ailleurs, et dans le même ordre : la CLASSE d'abord (son mana, ses emplacements), puis ce que la VOIE apporte.
+##
+## ⚠️⚠️ ELLE EST AUSSI CE QU'UN AFFICHAGE DOIT LIRE, et JAMAIS `get_definition_classe().est_lanceur()` : une voie ne peut
+## apporter que des emplacements (`DefinitionSousClasse` n'a ni mana ni SP), donc la seule chose à ajouter à la classe est
+## `a_des_emplacements_de_sorts()` — la même porte que les sorts, qui lit déjà les deux.
+func est_lanceur() -> bool:
+	var def_classe := get_definition_classe()
+	if def_classe != null and def_classe.est_lanceur():
+		return true
+	return a_des_emplacements_de_sorts()
+
+
+## …et sa magie lui vient-elle ENTIÈREMENT DE SA VOIE ? — la seule question que se pose le RÉSUMÉ de sa classe, qui doit
+## alors dire d'où elle vient au lieu d'annoncer « pas de magie » à quelqu'un qui en a (voir `DefinitionClasse.get_resume`,
+## dont c'est l'argument `par_sa_voie`).
+func est_lanceur_par_sa_voie() -> bool:
+	var def_classe := get_definition_classe()
+	if def_classe != null and def_classe.est_lanceur():
+		return false
+	return a_des_emplacements_de_sorts()
 
 
 ## ⭐⭐⭐⭐⭐ LE TOTAL DE SORTS QUE CE PERSONNAGE DOIT CONNAÎTRE À CE NIVEAU — la CLASSE plus sa SOUS-CLASSE.

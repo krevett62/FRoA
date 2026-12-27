@@ -19,7 +19,8 @@ duree_tours = 10
 script = ExtResource("2_nou6b")
 id = "greater_invisibility"
 nom = "Greater Invisibility"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 93])
+sous_classes = Array[String](["arcane_trickster", "archfey", "underdark"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You or a creature you touch becomes invisible until the spell ends. Anything the target is wearing or carrying is invisible as long as it is on the target's person."

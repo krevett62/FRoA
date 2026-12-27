@@ -28,7 +28,8 @@ A blast of cold air erupts from your hands. Each creature in a 60-foot cone must
 A creature killed by this spell becomes a frozen statue until it thaws.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th."
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["arctic"])
 niveau_slot = 5
 portee = 1
 effets = Array[ExtResource("1_w4glk")]([SubResource("Resource_5tvh5")])

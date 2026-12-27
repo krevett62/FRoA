@@ -8,6 +8,7 @@ script = ExtResource("2_f28tf")
 id = "magic_mouth"
 nom = "Magic Mouth"
 classes = Array[int]([7, 2])
+sous_classes = Array[String](["arcane_trickster"])
 description = "École : Illusion   —   Incantation : 1 minute   —   Portée : 30 feet   —   Durée : Until dispelled   —   Composantes : V, S, M (a small bit of honeycomb and jade dust worth at least 10 gp, which the spell consumes)
 
 You implant a message within an object in range, a message that is uttered when a trigger condition is met. Choose an object that you can see and that isn't being worn or carried by another creature. Then speak the message, which must be 25 words or less, though it can be delivered over as long as 10 minutes. Finally, determine the circumstance that will trigger the spell to deliver your message.

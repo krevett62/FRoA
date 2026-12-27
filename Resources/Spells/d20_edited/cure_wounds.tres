@@ -21,6 +21,7 @@ script = ExtResource("2_uts0i")
 id = "cure_wounds"
 nom = "Cure Wounds"
 classes = Array[int]([32, 7, 3, 12, 5, 6])
+sous_classes = Array[String](["life"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
 
 A creature you touch regains a number of hit points equal to 1d8 + your spellcasting ability modifier. This spell has no effect on undead or constructs.

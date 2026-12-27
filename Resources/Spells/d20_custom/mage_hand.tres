@@ -7,7 +7,8 @@
 script = ExtResource("2_tn07r")
 id = "mage_hand"
 nom = "Mage Hand"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 1 minute   —   Composantes : V, S
 
 A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration or until you dismiss it as an action. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again.

@@ -8,10 +8,9 @@
 script = ExtResource("1_soc73")
 type = 10
 formule = "0"
-type_statuts = "fear"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("fear")
 categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 10

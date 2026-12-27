@@ -2857,15 +2857,17 @@ enum Effect {
 	## classeur que raconte Tests/test_regles_d100.gd — une cible à 100 % de résistance au feu est touchée par
 	## un sort de feu et ne subit aucun dégât.
 	IMMUNITE_TYPE_DEGATS,
-	## INSONSIBLE À UN ÉTAT DU CATALOGUE : l'effet lit `type_statuts` (un identifiant de `Statuts`), et cet état
-	## ne se pose JAMAIS sur son porteur — « Ragnar : insensible à Poison » au journal (voir
+	## INSONSIBLE À UN ÉTAT DU CATALOGUE : l'effet lit sa liste `statuts_immunises` (des identifiants de `Statuts`), et
+	## ces états ne se posent JAMAIS sur son porteur — « Ragnar : insensible à Poison » au journal (voir
 	## FicheEntite.appliquer_statut, le point de passage unique des états).
-	## ⚠️ Il fusionne avec les immunités DÉJÀ connues (le champ `statuts_immunises` d'une fiche ou d'une race,
-	## celui d'une capacité passive) : une seule liste, plusieurs sources (voir FicheEntite.get_immunites).
+	## ⚠️ Il fusionne avec les immunités DÉJÀ connues (le champ `statuts_immunises` d'une fiche, d'une race, d'une
+	## capacité passive) : une seule liste, plusieurs sources (voir FicheEntite.get_immunites).
+	## ⭐⭐⭐⭐⭐ ET LE CHAMP SINGULIER `type_statuts` A ÉTÉ RETIRÉ (7 janv. 2027) : il servait exactement à cela, en une
+	## seule valeur, et deux façons d'écrire la même protection finissent toujours par diverger.
 	IMMUNITE_STATUTS,
-	## INSONSIBLE À UNE CAPACITÉ PRÉCISE : l'effet lit `type_capacite` (une FicheCapacite), et cette capacité-là
-	## ne l'atteint pas — elle ne le PREND même pas pour cible, ce qui évite à l'IA de gaspiller son tour (voir
-	## ReglesCombat.la_cible_repond_au_pouvoir).
+	## INSONSIBLE À UNE CAPACITÉ PRÉCISE : l'effet lit sa liste `types_capacites` (des `FicheCapacite`), et ces
+	## capacités-là ne l'atteignent pas — elles ne le PRENNENT même pas pour cible, ce qui évite à l'IA de gaspiller son
+	## tour (voir ReglesCombat.la_cible_repond_au_pouvoir, et FicheEntite.ecarte_la_capacite).
 	IMMUNITE_CAPACITE,
 	## INSONSIBLE AUX SORTS D'UN NIVEAU D'EMPLACEMENT : l'effet lit sa `formule`, qui est le NIVEAU — un nombre,
 	## 0 pour un tour de magie —, et tout sort dépensé dans un emplacement de ce niveau le rate.

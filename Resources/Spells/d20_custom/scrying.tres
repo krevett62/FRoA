@@ -8,6 +8,7 @@ script = ExtResource("2_8pcwc")
 id = "scrying"
 nom = "Scrying"
 classes = Array[int]([7, 3, 12, 13, 2])
+sous_classes = Array[String](["coast", "knowledge", "light", "swamp", "vengeance"])
 description = "École : Divinition   —   Incantation : 10 minutes   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S, M (a focus worth at least 1,000 gp, such as a crystal ball, a silver mirror, or a font filled with holy water)
 
 You can see and hear a particular creature you choose that is on the same plane of existence as you. The target must make a Wisdom saving throw, which is modified by how well you know the target and the sort of physical connection you have to it. If a target knows you're casting this spell, it can fail the saving throw voluntarily if it wants to be observed.

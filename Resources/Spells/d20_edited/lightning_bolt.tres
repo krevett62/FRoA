@@ -26,7 +26,8 @@ A stroke of lightning forming a line of 100 feet long and 5 feet wide blasts out
 The lightning ignites flammable objects in the area that aren't being worn or carried.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot above 3rd."
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight", "mountain"])
 niveau_slot = 3
 portee = 1
 effets = Array[ExtResource("1_f34s1")]([SubResource("Resource_ja7b2")])

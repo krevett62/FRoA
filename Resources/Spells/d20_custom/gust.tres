@@ -7,7 +7,8 @@
 script = ExtResource("2_g57x1")
 id = "gust"
 nom = "Gust"
-classes = Array[int]([12, 13, 2])
+classes = Array[int]([2, 12, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You seize the air and compel it to create one of the following effects at a point you can see within range.

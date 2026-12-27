@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_0ornx")
 id = "fear"
 nom = "Fear"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster"])
 description = "École : Illusion   —   Incantation : 1 action   —   Portée : Self (30-foot cone)   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a white feather or the heart of a hen)
 
 You project a phantasmal image of a creature's worst fears. Each creature in a 30-foot cone must succeed on a Wisdom saving throw or drop whatever it is holding and become frightened for the duration.

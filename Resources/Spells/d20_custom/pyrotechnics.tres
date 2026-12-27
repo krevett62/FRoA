@@ -7,7 +7,7 @@
 script = ExtResource("2_iwpxn")
 id = "pyrotechnics"
 nom = "Pyrotechnics"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 Choose an area of flame that you can see and that can fit within a 5-foot cube within range. You can extinguish the fire in that area, and you create either fireworks or smoke.

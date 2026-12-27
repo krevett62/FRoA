@@ -49,6 +49,7 @@ A shimmering green arrow streaks toward a target within range and bursts in a sp
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage (both initial and later) increases by 1d4 for each slot level above 2nd."
 classes = Array[int]([2])
+sous_classes = Array[String](["eldritch_knight", "swamp"])
 niveau_slot = 2
 cible = 2
 effets_hit = Array[ExtResource("1_qrqx6")]([SubResource("Resource_u7j7v"), SubResource("Resource_x1y2z")])

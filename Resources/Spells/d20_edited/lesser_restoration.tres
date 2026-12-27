@@ -17,6 +17,7 @@ script = ExtResource("2_iypcq")
 id = "lesser_restoration"
 nom = "Lesser Restoration"
 classes = Array[int]([32, 7, 3, 12, 5, 6])
+sous_classes = Array[String](["devotion", "life"])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Instantaneous   —   Composantes : V, S
 
 You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned."

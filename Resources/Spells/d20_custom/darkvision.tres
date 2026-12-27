@@ -7,7 +7,7 @@
 script = ExtResource("2_awtll")
 id = "darkvision"
 nom = "Darkvision"
-classes = Array[int]([32, 12, 6, 13, 2])
+classes = Array[int]([2, 6, 12, 32, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S, M (either a pinch of dried carrot or an agate)
 
 You touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet."

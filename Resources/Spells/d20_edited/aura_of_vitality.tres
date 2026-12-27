@@ -20,6 +20,7 @@ script = ExtResource("2_bl5q0")
 id = "aura_of_vitality"
 nom = "Aura of Vitality"
 classes = Array[int]([5])
+sous_classes = Array[String](["crown"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (30-foot radius)   —   Durée : Concentration, up to 1 minute   —   Composantes : V
 
 Healing energy radiates from you in an aura with a 30-foot radius. Until the spell ends, the aura moves with you, centered on you. You can use a bonus action to cause one creature in the aura (including you) to regain 2d6 hit points."

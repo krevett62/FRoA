@@ -8,6 +8,7 @@ script = ExtResource("2_utn14")
 id = "guardian_of_faith"
 nom = "Guardian of Faith"
 classes = Array[int]([3])
+sous_classes = Array[String](["crown", "devotion", "life", "light"])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : 8 hours   —   Composantes : V
 
 A Large spectral guardian appears and hovers for the duration in an unoccupied space of your choice that you can see within range. The guardian occupies that space and is indistinct except for a gleaming sword and shield emblazoned with the symbol of your deity.

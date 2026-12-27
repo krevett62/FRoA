@@ -29,6 +29,7 @@ At the end of every 30 days, the creature can repeat its saving throw against th
 
 The spell can also be ended by greater restoration, heal or wish."
 classes = Array[int]([7, 12, 13, 2])
+sous_classes = Array[String](["arcane_trickster"])
 niveau_slot = 8
 effets = Array[ExtResource("1_ngxl1")]([SubResource("Resource_51imt")])
 no_attack = true

@@ -8,10 +8,9 @@
 script = ExtResource("1_na15k")
 type = 10
 formule = "0"
-type_statuts = "poison"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
-statuts_immunises = PackedStringArray()
+statuts_immunises = PackedStringArray("poison")
 categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1

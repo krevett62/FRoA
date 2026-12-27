@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_16h44")
 id = "hold_monster"
 nom = "Hold Monster"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "vengeance", "war"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small, straight piece of iron)
 
 Choose a creature that you can see within range. The target must succeed on a Wisdom saving throw or be paralyzed for the duration. This spell has no effect on undead. At the end of each of its turns, the target can make another Wisdom saving throw. On a success, the spell ends on the target.

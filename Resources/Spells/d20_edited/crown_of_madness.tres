@@ -21,7 +21,8 @@ duree_tours = 10
 script = ExtResource("2_3yr5g")
 id = "crown_of_madness"
 nom = "Crown of Madness"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "oathbreaker"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 One humanoid of your choice that you can see within range must succeed on a Wisdom saving throw or become charmed by you for the duration. While the target is charmed in this way, a twisted crown of jagged iron appears on its head, and a madness glows in its eyes.

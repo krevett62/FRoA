@@ -8,6 +8,7 @@ script = ExtResource("2_jdb0i")
 id = "illusory_script"
 nom = "Illusory Script"
 classes = Array[int]([7, 13, 2])
+sous_classes = Array[String](["arcane_trickster"])
 description = "École : Illusion   —   Incantation : 1 minute   —   Portée : Touch   —   Durée : 10 days   —   Composantes : S, M (a lead-based ink worth at least 10 gp, which the spell consumes)
 
 You write on parchment, paper, or some other suitable writing material and imbue it with a potent illusion that lasts for the duration.

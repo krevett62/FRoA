@@ -149,7 +149,6 @@ func _champs_d_etat() -> Array:
 		[EffetCapacite.new(), "statuts_infliges"],
 		[EffetCapacite.new(), "statuts_leves"],
 		[EffetCapacite.new(), "statuts_immunises"],
-		[EffetCapacite.new(), "type_statuts"],
 		[FicheItem.new(), "statut_inflige"],
 		[FicheItem.new(), "statut_porte"],
 		[FicheEntite.new(), "statut_inflige"],

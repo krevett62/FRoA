@@ -17,7 +17,8 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_rcvs6")
 id = "scorching_ray"
 nom = "Scorching Ray"
-classes = Array[int]([13, 2])
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You create three rays of fire and hurl them at targets within range. You can hurl them at one target or several.

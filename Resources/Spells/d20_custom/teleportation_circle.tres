@@ -7,7 +7,8 @@
 script = ExtResource("2_igw2f")
 id = "teleportation_circle"
 nom = "Teleportation Circle"
-classes = Array[int]([7, 13, 2])
+classes = Array[int]([2, 7, 93])
+sous_classes = Array[String](["arcana"])
 description = "École : Conjuration   —   Incantation : 1 minute   —   Portée : 10 feet   —   Durée : 1 round   —   Composantes : V, M (rare chalks and inks infused with precious gems with 50 gp, which the spell consumes)
 
 As you cast the spell, you draw a 10-foot-diameter circle on the ground inscribed with sigils that link your location to a permanent teleportation circle of your choice whose sigil sequence you know and that is on the same plane of existence as you. A shimmering portal opens within the circle you drew and remains open until the end of your next turn. Any creature that enters the portal instantly appears within 5 feet of the destination circle or in the nearest unoccupied space if that space is occupied.

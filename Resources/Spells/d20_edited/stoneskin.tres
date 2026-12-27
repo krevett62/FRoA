@@ -22,7 +22,8 @@ nom = "Stoneskin"
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S, M (diamond dust worth 100 gp, which the spell consumes)
 
 This spell turns the flesh of a willing creature you touch as hard as stone. Until the spell ends, the target has resistance to nonmagical bludgeoning, piercing, and slashing damage."
-classes = Array[int]([32, 12, 6, 13, 2])
+classes = Array[int]([2, 6, 12, 32, 93])
+sous_classes = Array[String](["ancients", "eldritch_knight", "mountain", "war"])
 niveau_slot = 4
 cible = 1
 portee = 1

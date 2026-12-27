@@ -8,6 +8,7 @@ script = ExtResource("2_s8rgq")
 id = "command"
 nom = "Command"
 classes = Array[int]([3, 5])
+sous_classes = Array[String](["crown", "fiend", "knowledge"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : 1 round   —   Composantes : V
 
 You speak a one-word command to a creature you can see within range. The target must succeed on a Wisdom saving throw or follow the command on its next turn. The spell has no effect if the target is undead, if it doesn't understand your language, or if your command is directly harmful to it.
