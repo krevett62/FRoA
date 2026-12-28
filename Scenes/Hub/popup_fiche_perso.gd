@@ -1,60 +1,46 @@
 class_name PopupFichePerso
 extends PanelContainer
 
-## Fiche de personnage, ouverte depuis la taverna (nom cliqué), le donjon (carte
-## d'équipe) ou le combat (portrait). Trois modes :
-## - normal         : équiper / retirer, donner un objet, renommer, renvoyer, sorts de camp
-## - lecture seule  : consultation uniquement (combat, portrait). Le détail des objets reste
-##   consultable, c'est justement là qu'on veut savoir ce que fait une potion.
-## - équipement seul : équiper et retirer, rien d'autre. C'est le mode du tour de combat
-##   « Équipement » (voir Combat._on_btn_equiper_pressed) : on paie son tour pour changer son
-##   matériel, pas pour monter de niveau au milieu d'une mêlée.
+## Fiche de personnage, ouverte depuis la taverna (nom cliqué), le donjon (carte d'équipe) ou le
+## combat (portrait). Trois modes :
+## - normal          : équiper / retirer, donner un objet, renommer, renvoyer, sorts de camp
+## - lecture seule   : consultation uniquement ; le détail des objets reste consultable
+## - équipement seul : équiper et retirer, rien d'autre — mode du tour de combat « Équipement »
+##   (voir Combat._on_btn_equiper_pressed)
 
 signal fiche_modifiee
 signal personnage_renvoye(perso: FicheEntite) # Prévient la Taverne de retirer sa carte
 
-## ⭐ LA PALETTE VIENT DE `DescriptionObjet` : c'est lui qui écrit la description des objets, et le
-## marchand s'en sert aussi. Une couleur ne se règle donc qu'à un seul endroit.
+## La palette vient de `DescriptionObjet` (qui écrit aussi la description des objets) : une couleur ne se
+## règle qu'à un seul endroit. COULEUR_ATTENTION est l'orange de l'avertissement (une charge qui coûte).
 const COULEUR_BONUS := DescriptionObjet.COULEUR_BONUS
 const COULEUR_MALUS := DescriptionObjet.COULEUR_MALUS
 const COULEUR_INFOS := DescriptionObjet.COULEUR_INFOS
-## ⭐ L'ORANGE DE L'AVERTISSEMENT (une charge qui coûte, sans encore clouer sur place) vient de la même
-## palette : la fiche ne règle aucune couleur pour son compte.
 const COULEUR_ATTENTION := DescriptionObjet.COULEUR_ATTENTION
-## Une résistance (jusqu'à 100 %) est bleue : elle protège, sans être remarquable. Au-delà de
-## 100 % elle devient verte (la cible absorbe l'élément), en dessous de zéro rouge.
+## Une résistance jusqu'à 100 % est bleue : elle protège. Au-delà de 100 % elle devient verte (la cible
+## absorbe l'élément), en dessous de zéro rouge.
 const COULEUR_RESISTANCE := Color(0.55, 0.75, 1.0)
-## ⭐ LA COULEUR DU GESTE SANS RETOUR (« Jeter ») : chaude pour qu'on la lise avant de cliquer.
+## Couleur du geste sans retour (« Jeter »).
 const COULEUR_DANGER := Color(1.0, 0.5, 0.45)
 
-## Le nombre de NIVEAUX D'EMPLACEMENTS de sorts : dix, de 0 à 9. C'est aussi la taille de
-## `spell_slots_max` sur une fiche. C'est ce nombre qui décide du rangement par niveau des
-## sorts à emplacement, dans l'onglet Sorts & Pouvoirs.
+## Nombre de NIVEAUX D'EMPLACEMENTS de sorts : dix, de 0 à 9, comme la taille de `spell_slots_max` sur
+## une fiche. Décide du rangement par niveau dans l'onglet Sorts & Pouvoirs.
 const NB_NIVEAUX_EMPLACEMENT := 10
 
-## ⭐⭐⭐ LA PART MAXIMALE DE LA COLONNE QUE L'ÉQUIPEMENT PEUT RÉCLAMER (voir
-## _ajuster_la_hauteur_de_l_equipement). ⚠️⚠️ ELLE EST BASSE À DESSEIN (demande de l'auteur, 8 déc.
-## 2026 : « pour l'écran d'inventaire c'est difficile quand on a beaucoup d'objets… on réduit le bandeau
-## des objets équipés (et on le remet avec un défilement) pour laisser plus de place à l'inventaire »).
-##
-## MESURÉ sur le harnais (Tests/vue_fiche.tscn, fenêtre 1920x1080) : les treize emplacements réclamaient
-## ~570 px — dont DOUZE lignes « [VIDE] » — et le sac se retrouvait avec ~90 px, soit UN objet visible.
-## Le bandeau est donc plafonné à un tiers de la colonne : il en montre environ huit et DÉFILE (c'est un
-## ScrollContainer, ses treize emplacements restent atteignables), et le sac prend tout le reste.
-## ⚠️ Le plancher de 60 px de _ajuster_la_hauteur_de_l_equipement protège les fenêtres très basses.
+## Part maximale de la colonne que l'équipement peut réclamer (voir _ajuster_la_hauteur_de_l_equipement).
+## Basse à dessein : treize emplacements prendraient ~570 px et ne laisseraient au sac qu'un objet visible.
+## Le bandeau est donc plafonné à un tiers de la colonne, montre environ huit lignes et DÉFILE (c'est un
+## ScrollContainer), le sac prend le reste.
 const PART_MAX_EQUIPEMENT := 0.35
 
-## ⭐⭐ DE COMBIEN ON RESSERRE UNE LIGNE D'OBJET, en pixels de chaque côté du texte (voir _resserrer,
-## demande de l'auteur : « tu peux resserrer les lignes d'emplacement même s'il n'y a que quelques
-## pixels, les lignes sont assez grandes pour qu'un clic ne se trompe pas »). Mesuré : treize
-## emplacements qui perdent six pixels chacun rendent une soixantaine de pixels au sac.
+## De combien on resserre une ligne d'objet, en pixels de chaque côté du texte (voir _resserrer).
 const MARGE_ROGNEE := 3.0
 
 # --- Noeuds de la scène ---
 @onready var input_nom_perso: LineEdit = find_child("InputNomPerso", true, false)
 @onready var btn_renommer_perso: Button = find_child("BtnRenommerPerso", true, false)
-## ⭐⭐ LE PORTRAIT (demande de l'auteur, 7 déc. 2026) : le bouton du bandeau, en tête de la fiche. Il
-## MONTRE le portrait du personnage et sert à le changer — voir _rafraichir_le_portrait.
+## Le bouton portrait du bandeau : il MONTRE le portrait du personnage et sert à le changer — voir
+## _rafraichir_le_portrait.
 @onready var btn_portrait: Button = find_child("BtnPortrait", true, false)
 @onready var btn_renvoyer_perso: Button = find_child("BtnRenvoyerPerso", true, false)
 @onready var vue_caracteristiques: RichTextLabel = find_child("LabelStats", true, false)
@@ -65,9 +51,8 @@ const MARGE_ROGNEE := 3.0
 @onready var btn_sorts: Button = find_child("BtnOngletEtats", true, false)
 @onready var liste_equip_perso: VBoxContainer = find_child("ListeEquipement", true, false)
 @onready var liste_inv_perso: VBoxContainer = find_child("ListeInventaire", true, false)
-## ⭐⭐⭐ LES DEUX ASCENSEURS DE LA COLONNE DU MILIEU (voir _ajuster_les_deux_listes) : celui de
-## l'équipement ne sert que de secours — il doit montrer ses treize emplacements d'un coup —, celui du
-## sac est le vrai, et c'est lui qui prend la place qui reste.
+## Les deux ascenseurs de la colonne du milieu (voir _ajuster_les_deux_listes) : celui de l'équipement ne
+## sert que de secours, celui du sac est le vrai et prend la place qui reste.
 @onready var scroll_equip_perso: ScrollContainer = find_child("ScrollEquip", true, false)
 @onready var scroll_inv_perso: ScrollContainer = find_child("ScrollInv", true, false)
 @onready var label_detail: RichTextLabel = find_child("LabelDetail", true, false)
@@ -81,32 +66,29 @@ const MARGE_ROGNEE := 3.0
 # --- État ---
 var perso_actuel: FicheEntite = null
 var mode_lecture_seule: bool = false
-## ⭐ LE MODE DU TOUR DE COMBAT « ÉQUIPEMENT » : équiper et retirer, rien de plus. Les gestes de la
-## taverne (monter de niveau, distribuer des compétences, donner un objet, renommer, renvoyer,
-## préparer ses sorts de camp) restent cachés — on ne monte pas de niveau au milieu d'une mêlée.
-## Les deux drapeaux sont indépendants : `mode_lecture_seule` interdit tout, celui-ci n'autorise que
-## le matériel. Faux partout ailleurs : les appelants existants ne voient aucune différence.
+## Mode du tour de combat « ÉQUIPEMENT » : équiper et retirer, rien de plus. Les gestes de la taverne
+## (montée de niveau, compétences, don, renommage, renvoi, sorts de camp) restent cachés. Les deux
+## drapeaux sont indépendants : `mode_lecture_seule` interdit tout, celui-ci n'autorise que le matériel.
 var mode_equipement_seul: bool = false
 ## Objet décrit dans le panneau de détail (clic sur une ligne d'équipement ou de sac)
 var objet_selectionne: FicheItem = null
 
-## ⭐⭐⭐ LES DEUX BOUTONS DE VOISINAGE (◀ ▶), dans la ligne du nom : ils passent d'une fiche à l'autre
-## parmi les membres de l'équipe (voir _creer_boutons_de_voisinage).
+## Les deux boutons de voisinage (◀ ▶) dans la ligne du nom : ils passent d'une fiche à l'autre parmi les
+## membres de l'équipe (voir _creer_boutons_de_voisinage).
 var _btn_perso_precedent: Button = null
 var _btn_perso_suivant: Button = null
 
-## ⭐⭐⭐ LES SORTS DE CAMP (voir _ajouter_lignes_sort_de_camp) : la boîte des cibles de chaque sort, et
-## celui dont on regarde les cibles — un seul à la fois. Les boutons « Lancer sur … » ne s'affichent
-## qu'une fois le sort choisi : c'est ce qui fait une liste propre au lieu d'un mur de boutons.
+## Les sorts de camp (voir _ajouter_lignes_sort_de_camp) : la boîte des cibles de chaque sort, et celui dont
+## on regarde les cibles — un seul à la fois. Les boutons « Lancer sur … » ne s'affichent qu'une fois le sort
+## choisi.
 var _sorts_de_camp: Dictionary = {}
 var _sort_de_camp_choisi: FicheCapacite = null
 
 ## Colonne de gauche : trois vues du même personnage.
-##   • Caractéristiques : qui il est, ses PV et sa réserve, ses défenses, ses caractéristiques ;
-##   • Status           : ce qui encaisse (résistances par type), ses dons et ses compétences ;
-##   • Sorts & Pouvoirs : TOUT ce qu'il peut lancer, avec le coût réel de chaque capacité.
-## Les noms des nœuds de la scène sont restés ceux d'origine (LabelStats, BtnOngletFiche...) :
-## ce sont les VUES qui ont été renommées, pas la scène.
+##   • Caractéristiques : identité, PV et réserve, défenses, caractéristiques ;
+##   • Status           : résistances par type, dons et compétences ;
+##   • Sorts & Pouvoirs : tout ce qu'il peut lancer, avec le coût réel de chaque capacité.
+## Les noms des nœuds de la scène sont restés ceux d'origine (LabelStats, BtnOngletFiche...).
 enum OngletStats { CARACTERISTIQUES, STATUS, SORTS }
 var onglet_stats: OngletStats = OngletStats.CARACTERISTIQUES
 
@@ -114,26 +96,19 @@ var onglet_stats: OngletStats = OngletStats.CARACTERISTIQUES
 var _dialogue_don: AcceptDialog
 var _liste_destinataires: VBoxContainer
 
-## LA BOURSE D'ÉQUIPE : le bouton (visible là où le lieu offre une auberge), son dialogue et sa
-## liste. Construits en code comme le dialogue de don : la liste change à chaque geste.
+## La BOURSE D'ÉQUIPE : son bouton (visible là où le lieu offre une auberge), son dialogue et sa liste,
+## construits en code comme le dialogue de don — la liste change à chaque geste.
 ##
-## ⭐⭐⭐ ET LA BOURSE NE S'OUVRE QU'À LA TAVERNE (demande de l'auteur, 8 déc. 2026 : « le bouton bourse
-## d'équipe est accessible même sur la carte. Il ne doit être accessible qu'à la taverne ! »).
-## ⚠️⚠️ C'EST L'APPELANT QUI LE DIT, PARCE QUE LUI SEUL SAIT OÙ IL EST (`bourse_autorisee`) : la fiche
-## s'ouvre de partout — hub, carte, donjon, camp — et la règle de `GameState` (« le lieu offre une
-## auberge ET l'équipe y est ») ne suffisait pas : SUR LA CARTE, l'équipe qui vient de quitter la ville
-## est encore « en ville », et son site est encore celui de la ville. Le bouton apparaissait donc en
-## pleine route — c'est le défaut signalé.
-## ⚠️ Le TÉMOIN de l'ancienne règle est conservé (il dit pourquoi le donjon ferme la porte, et il
-## servira si l'on rouvre un jour la bourse à l'auberge ou au hub) : les deux conditions se cumulent.
+## Elle ne s'ouvre qu'à la TAVERNE, et c'est l'APPELANT qui le dit (`bourse_autorisee`) : lui seul sait où
+## il est. La règle de `GameState` (« le lieu offre une auberge ET l'équipe y est ») ne suffisait pas, sur la
+## carte l'équipe qui vient de quitter la ville étant encore « en ville ». Les deux conditions se cumulent.
 var bourse_autorisee: bool = false
 var _bouton_bourse: Button
 var _dialogue_bourse: AcceptDialog
 var _liste_bourse: VBoxContainer
 
-# La MONTÉE DE NIVEAU : un bouton pour la faire, un pour trancher ce qu'elle ouvre. Construits dans
-# le code eux aussi, parce que leur VISIBILITÉ est une règle (le MODE DE MONTÉE de la partie, voir
-# GameConstants.ModeMontee) et qu'un nœud caché dans une scène ne dit pas pourquoi il est caché.
+# La MONTÉE DE NIVEAU : un bouton pour la faire, un pour trancher ce qu'elle ouvre. Construits dans le code
+# parce que leur VISIBILITÉ est une règle (le MODE DE MONTÉE de la partie, voir GameConstants.ModeMontee).
 var _bouton_montee: Button
 var _bouton_choix: Button
 var _dialogue_choix: AcceptDialog
@@ -163,10 +138,7 @@ func _ready() -> void:
 		btn_status.pressed.connect(_on_onglet_stats_pressed.bind(OngletStats.STATUS))
 	if btn_sorts != null:
 		btn_sorts.pressed.connect(_on_onglet_stats_pressed.bind(OngletStats.SORTS))
-	# ⭐⭐⭐ LA FICHE PASSE AU-DESSUS DE TOUT, et c'est mesuré : ouverte depuis le menu de camp, elle
-	# s'affichait « en partie » par-dessus — les deux se mélangeaient (défaut signalé par l'auteur).
-	# Elle est le dernier mot de l'écran : elle doit donc être entièrement devant, partout où elle
-	# s'ouvre (l'auberge, la taverne, le donjon, la carte, le camp).
+	# La fiche passe au-dessus de tout, partout où elle s'ouvre (auberge, taverne, donjon, carte, camp).
 	z_index = 100
 	_creer_dialogue_don()
 	_creer_boutons_de_montee()
@@ -176,67 +148,46 @@ func _ready() -> void:
 	_ajuster_les_deux_listes()
 
 
-## ⭐⭐⭐ L'ÉQUIPEMENT ENTIER, L'INVENTAIRE QUI DÉFILE (demande de l'auteur, 7 déc. 2026) : les
-## emplacements forment une LISTE FERMÉE — on ne la coupe pas, on ne cherche pas ses bottes à la moitié
-## d'un écran — tandis que le sac, lui, grandit sans fin et se parcourt debout.
+## L'équipement entier, l'inventaire qui défile : les emplacements forment une LISTE FERMÉE, le sac grandit
+## sans fin et se parcourt debout.
 ##
-## ⚠️ Les deux listes étaient EXPAND_FILL, avec 250 et 190 de minimum déclarés dans la scène : dans une
-## fenêtre ordinaire la colonne donnait à chacune son minimum, et l'équipement se faisait rogner au
-## huitième emplacement (« Jambes » à moitié visible — défaut signalé par l'auteur). L'équipement prend
-## donc sa HAUTEUR NATURELLE, et l'inventaire garde tout le reste : c'est LUI qui a un ascenseur.
+## L'équipement était EXPAND_FILL avec 250 de minimum dans la scène et se faisait rogner au huitième
+## emplacement : il prend donc sa HAUTEUR NATURELLE, et l'inventaire garde tout le reste — c'est LUI qui a
+## un ascenseur.
 ##
-## ⚠️ La hauteur de l'équipement, elle, se règle à chaque REMPLISSAGE (voir _rafraichir_equipement) et
-## non ici : elle suit le nombre d'emplacements et la hauteur des lignes du thème. Une valeur écrite
-## ici serait fausse dès qu'on change de police ou qu'on ajoute un emplacement.
+## La hauteur de l'équipement se règle à chaque REMPLISSAGE (voir _rafraichir_equipement), pas ici : elle suit
+## le nombre d'emplacements et la hauteur des lignes du thème.
 func _ajuster_les_deux_listes() -> void:
 	if vue_caracteristiques != null:
-		# ⭐ La ligne pointillée du survol annonçait « il y a quelque chose ici » : l'auteur la refuse.
-		# L'info-bulle des paliers de charge reste — seule la ligne s'en va.
+		# Pas de ligne pointillée au survol ; l'info-bulle des paliers de charge reste.
 		vue_caracteristiques.hint_underlined = false
 	if scroll_equip_perso != null:
 		scroll_equip_perso.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	# ⭐⭐⭐ LE CADRE SUIT SON CONTENU, À CHAQUE FOIS QUE LE CONTENU CHANGE (défaut signalé par l'auteur :
-	# « à la première ouverture de la fenêtre la liste est défilante, toutes les autres par la suite sont
-	# ok »). ⚠️ Le réglage se faisait UNE seule fois, en différé après le remplissage : à la toute première
-	# ouverture, la fenêtre n'a pas encore ses métriques de police, l'ajustement tombait à côté, et la
-	# liste gardait les 250 px écrits dans la scène — il fallait faire défiler les treize emplacements.
-	# `minimum_size_changed` arrive quand le contenu sait ENFIN sa taille : c'est le bon moment, et il
-	# revient aussi chaque fois qu'on équipe ou qu'on retire quelque chose.
+	# Le cadre suit son contenu à chaque changement : `minimum_size_changed` arrive quand le contenu sait sa
+	# taille, et revient chaque fois qu'on équipe ou qu'on retire. Ajusté une seule fois en différé, la
+	# première ouverture gardait les 250 px de la scène, les métriques de police n'étant pas encore là.
 	if liste_equip_perso != null:
 		liste_equip_perso.minimum_size_changed.connect(_ajuster_la_hauteur_de_l_equipement)
-	# ⭐ Et il suit AUSSI la colonne : le plafond du garde-fou dépend de la hauteur qu'elle fait, laquelle
-	# change quand la fenêtre change de taille.
+	# Il suit aussi la colonne : le plafond du garde-fou dépend de sa hauteur, qui change avec la fenêtre.
 	var colonne := scroll_equip_perso.get_parent() as Control
 	if colonne != null:
 		colonne.resized.connect(_ajuster_la_hauteur_de_l_equipement)
-	# ⭐ ET QUAND LA FENÊTRE S'AFFICHE (défaut signalé par l'auteur : « à la première ouverture de la
-	# fenêtre la liste est défilante, toutes les autres par la suite sont ok »). Le tout premier
-	# affichage est le moment où les métriques de police arrivent pour de bon : c'est là qu'il faut
-	# repasser, et nulle part ailleurs.
+	# Et quand la fenêtre s'affiche : les métriques de police arrivent au premier affichage.
 	visibility_changed.connect(_ajuster_la_hauteur_de_l_equipement)
-	# ⭐ Et les lignes se touchent presque (la scène disait 4) : six pixels de moins par emplacement, pour
-	# le sac, sans que deux lignes se confondent.
+	# Lignes presque jointives (la scène disait 4) : six pixels de moins par emplacement pour le sac.
 	if liste_equip_perso != null:
 		liste_equip_perso.add_theme_constant_override("separation", 2)
 	if scroll_inv_perso != null:
-		# ⭐ Un minimum modeste : de quoi lire quelques objets, et surtout ne pas manger la colonne.
+		# Minimum modeste : de quoi lire quelques objets sans manger la colonne.
 		scroll_inv_perso.custom_minimum_size.y = 60.0
 
-	# ⚠️⚠️ LA BANDE VIDE EN BAS DE LA COLONNE, ELLE, RESTE (constatée au harnais, 8 déc. 2026) : le corps
-	# de la fiche s'arrête avec son contenu et laisse trois cents pixels libres SOUS le sac, au-dessus du
-	# pied de la fenêtre. Une tentative d'`HBoxContenu.size_flags_vertical = SIZE_EXPAND_FILL` n'a RIEN
-	# changé à l'écran (capture identique) : elle a donc été RETIRÉE, plutôt que laissée là avec un
-	# commentaire qui prétendrait le contraire. ⭐ Les pixels rendus par le bandeau, eux, vont bien au sac :
-	# sa zone est passée d'UN objet visible à QUATRE (voir PART_MAX_EQUIPEMENT).
+	# La bande vide en bas de la colonne reste : le corps de la fiche s'arrête avec son contenu.
+	# `HBoxContenu.size_flags_vertical = SIZE_EXPAND_FILL` n'y changeait rien à l'écran.
 
 
-## ⭐⭐⭐ PASSER D'UNE FICHE À L'AUTRE DANS L'ÉQUIPE (demande de l'auteur : « on a de la place au niveau de
-## l'intitulé du nom (qui permet de renommer le personnage) sur la feuille de personnage : on pourrait
-## rajouter des boutons quand le personnage est dans une équipe pour passer de la fiche de l'un à l'autre »).
-##
-## ⚠️ L'ORDRE EST CELUI DE L'ÉQUIPE (voir GameState.equipes) : c'est exactement l'ordre que règle la gestion
-## d'équipe (ses boutons ▲▼), donc les deux écrans racontent la même chose. Les boutons se posent dans la
-## ligne du NOM, de part et d'autre du champ : là où il y a de la place, et sans toucher à la scène.
+## Passer d'une fiche à l'autre dans l'équipe. L'ORDRE est celui de l'équipe (voir GameState.equipes), le
+## même que règle la gestion d'équipe (ses boutons ▲▼). Les boutons se posent dans la ligne du NOM, de part
+## et d'autre du champ, sans toucher à la scène.
 func _creer_boutons_de_voisinage() -> void:
 	if input_nom_perso == null:
 		return
@@ -262,8 +213,7 @@ func _bouton_de_voisinage(texte: String, pas: int, mot: String) -> Button:
 	return bouton
 
 
-## L'équipe dont ce personnage est membre — nulle s'il n'en a aucune (c'est alors que les deux boutons se
-## cachent : on ne passe pas d'une fiche à l'autre quand il n'y a personne à côté).
+## L'équipe dont ce personnage est membre — nulle s'il n'en a aucune, et les deux boutons se cachent alors.
 func _equipe_de(perso: FicheEntite) -> PartyData:
 	if perso == null:
 		return null
@@ -294,9 +244,8 @@ func _rafraichir_le_voisinage() -> void:
 	].nom
 
 
-## Le geste : on ouvre la fiche du VOISIN, dans le MÊME mode — on ne se met pas à pouvoir renommer depuis un
-## portrait de combat en changeant de personnage. L'ordre est celui de l'équipe, et il BOUCLE : le dernier
-## mène au premier (une équipe se lit comme un anneau, pas comme une ligne qui s'arrête).
+## Ouvre la fiche du VOISIN, dans le MÊME mode : changer de personnage ne donne pas de nouveaux droits.
+## L'ordre est celui de l'équipe, et il BOUCLE : le dernier mène au premier.
 func _fiche_voisine(pas: int) -> void:
 	if perso_actuel == null:
 		return
@@ -319,7 +268,7 @@ func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bo
 	mode_lecture_seule = lecture_seule
 	mode_equipement_seul = equipement_seul
 	objet_selectionne = null
-	# ⭐ Un personnage neuf n'hérite pas du sort de camp qu'on regardait sur le précédent.
+	# Un personnage neuf n'hérite pas du sort de camp qu'on regardait sur le précédent.
 	_sort_de_camp_choisi = null
 	_sorts_de_camp.clear()
 	onglet_stats = OngletStats.CARACTERISTIQUES
@@ -333,15 +282,14 @@ func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bo
 	var taverne := not lecture_seule and not equipement_seul
 	input_nom_perso.text = perso.nom
 	input_nom_perso.editable = taverne
-	# ⭐ ET LES DEUX BOUTONS DE VOISINAGE : ils n'apparaissent que si le personnage est dans une équipe d'au
+	# ET LES DEUX BOUTONS DE VOISINAGE : ils n'apparaissent que si le personnage est dans une équipe d'au
 	# moins deux membres, et leur info-bulle dit QUI ils ouvriront (voir _rafraichir_le_voisinage).
 	_rafraichir_le_voisinage()
 	btn_renommer_perso.visible = taverne
 
-	# ⭐⭐ RENVOYER VAUT AUSSI EN EXPÉDITION (l'auteur : « on peut l'activer en expédition mais il faut
-	# bien préciser les conséquences par un message (définitif, tout l'équipement/inventaire du
-	# personnage perdu !) »). Le geste reste celui de la taverne, mais on ne le cache plus, et les
-	# conséquences sont au survol puis dans la confirmation.
+	# RENVOYER VAUT AUSSI EN EXPÉDITION : le geste reste celui de la taverne, mais il est disponible en
+	# expédition et ses conséquences (définitif, tout l'équipement et l'inventaire du personnage
+	# perdu) sont au survol puis dans la confirmation.
 	if btn_renvoyer_perso != null:
 		btn_renvoyer_perso.visible = taverne
 		if taverne:
@@ -355,28 +303,17 @@ func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bo
 	show()
 
 
-## ⭐⭐⭐ LA FICHE PASSE DEVANT — ET C'EST L'ORDRE DES ENFANTS QUI LE DÉCIDE, PAS LE z_index.
-##
-## ⚠️ MESURÉ (harnais `Tests/vue_fiche.gd`, clic RÉEL sur « Fermer ») : la fiche ouverte depuis la
-## gestion d'équipe était DESSINÉE devant (z_index 100 contre 20 — la capture le confirme, elle couvre tout)
-## mais le clic était ramassé par la gestion d'équipe : `GestionEquipe.new()` est ajoutée par son hôte APRÈS
-## la scène (voir Worldmap et Dungeon), elle est donc la DERNIÈRE enfant, et c'est cet ordre qui décide qui
-## reçoit un clic. Le z_index, lui, ne décide que du dessin.
-##
-## Défaut signalé par l'auteur : « ce n'est pas un freeze ! C'est l'équipe gestion d'équipe qui absorbe les
-## clics et du coup la fiche popup ne les reçoit pas, on ne peut plus interagir avec ! »
-##
-## On se remet donc en dernière position À CHAQUE OUVERTURE : un écran qui s'ouvre est celui qui reçoit le
-## geste, par construction, chez tous ses hôtes (la taverne, le donjon, la carte, le camp, l'auberge).
+## La fiche passe devant — et c'est l'ORDRE DES ENFANTS qui le décide, pas le z_index : le z_index ne décide
+## que du dessin, un hôte ajouté après la scène (GestionEquipe, voir Worldmap et Dungeon) reste le dernier
+## enfant et ramasse les clics. On se remet donc en dernière position À CHAQUE OUVERTURE.
 func _passer_devant() -> void:
 	var hote := get_parent()
 	if hote != null and get_index() != hote.get_child_count() - 1:
 		hote.move_child(self, -1)
 
 
-## ⭐⭐ ÉCHAP REFERME LA FICHE — ET ELLE CONSOMME LA TOUCHE. Elle est le dernier mot de l'écran (voir
-## _passer_devant) : la touche lui revient donc d'abord, et elle ne doit pas continuer sa route — sans quoi
-## l'écran resté ouvert derrière (la gestion d'équipe) se refermerait tout seul sous ses pieds.
+## ÉCHAP referme la fiche ET consomme la touche : sinon l'écran resté ouvert derrière (la gestion d'équipe)
+## se refermerait aussi.
 func _unhandled_input(evenement: InputEvent) -> void:
 	if not visible:
 		return
@@ -389,9 +326,8 @@ func _unhandled_input(evenement: InputEvent) -> void:
 func rafraichir() -> void:
 	if perso_actuel == null:
 		return
-	# ⭐ SA CHARGE, AVANT DE L'AFFICHER : son sac a pu changer ailleurs (butin, commerce, transfert), et
-	# le palier d'encombrement doit être le bon — c'est lui qui pose les malus et qui décide si l'on
-	# peut encore marcher (voir Charge, et la ligne de charge de l'en-tête).
+	# Sa charge AVANT de l'afficher : son sac a pu changer ailleurs (butin, commerce, transfert), et le
+	# palier d'encombrement pose les malus (voir Charge, et la ligne de charge de l'en-tête).
 	perso_actuel.rafraichir_charge()
 	_rafraichir_montee()
 	_rafraichir_competences()
@@ -406,11 +342,8 @@ func rafraichir() -> void:
 ## ==============================================================================
 ## LA MONTÉE DE NIVEAU : le bouton, et les choix qu'elle ouvre
 ## ==============================================================================
-## Deux boutons greffés sur la fiche, à côté de ce qu'ils concernent : la MONTÉE près du nom (c'est
-## le personnage qui monte), les CHOIX à faire près de Fermer (c'est ce qui attend le joueur).
-##
-## ⚠️ En lecture seule (l'arène de debug, une fiche qu'on consulte en combat), on ne touche à rien :
-## le bouton n'apparaît pas.
+## Deux boutons greffés sur la fiche : la MONTÉE près du nom (c'est le personnage qui monte), les CHOIX à
+## faire près de Fermer. En lecture seule, ils n'apparaissent pas.
 
 func _creer_boutons_de_montee() -> void:
 	var ligne_nom := find_child("HBoxNom", true, false) as HBoxContainer
@@ -427,8 +360,7 @@ func _creer_boutons_de_montee() -> void:
 		_bouton_choix.pressed.connect(_ouvrir_dialogue_choix)
 		ligne_bas.add_child(_bouton_choix)
 
-		# Le bouton des compétences vit à côté : c'est le même genre d'attente (« il te reste
-		# quelque chose à trancher »), donc le même endroit.
+		# Le bouton des compétences vit à côté : même genre d'attente, même endroit.
 		_bouton_competences = Button.new()
 		_bouton_competences.focus_mode = Control.FOCUS_NONE
 		_bouton_competences.pressed.connect(_on_competences_pressed)
@@ -449,8 +381,8 @@ func _creer_boutons_de_montee() -> void:
 	add_child(_dialogue_choix)
 
 
-## Ce que la fiche propose, à chaque rafraîchissement : monter (si la classe, le mode de la PARTIE
-## et l'XP le permettent) et trancher les choix en attente.
+## Ce que la fiche propose à chaque rafraîchissement : monter (si la classe, le mode de la PARTIE et l'XP le
+## permettent) et trancher les choix en attente.
 func _rafraichir_montee() -> void:
 	var perso := perso_actuel
 	if _bouton_montee != null:
@@ -474,8 +406,8 @@ func _on_monter_de_niveau() -> void:
 	var logs := perso_actuel.augmenter_niveau()
 	label_msg_equip.text = "  ·  ".join(PackedStringArray(logs))
 	rafraichir()
-	# Une montée ouvre souvent des choix : on les présente tout de suite, sans les IMPOSER — le
-	# dialogue peut être fermé, et le bouton « Choix à faire » les rouvre tant qu'il en reste.
+	# Une montée ouvre souvent des choix : présentés tout de suite, sans les IMPOSER — le dialogue peut être
+	# fermé, et le bouton « Choix à faire » les rouvre tant qu'il en reste.
 	if perso_actuel.a_des_choix_en_attente():
 		_ouvrir_dialogue_choix()
 
@@ -500,19 +432,18 @@ func _remplir_dialogue_choix() -> void:
 		_remplir_un_choix(index)
 
 
-## Un choix : ce qu'il faut en choisir, puis les candidats — une liste que le MOTEUR a déjà filtrée
-## (ni ce qu'on possède déjà, ni ce qui demande un niveau plus haut : voir get_candidats_choix).
+## Un choix : ce qu'il faut en choisir, puis les candidats — une liste que le MOTEUR a déjà filtrée (ni ce
+## qu'on possède déjà, ni ce qui demande un niveau plus haut : voir get_candidats_choix).
 func _remplir_un_choix(index: int) -> void:
 	var choix: Dictionary = perso_actuel.choix_en_attente[index]
 	var type := str(choix.get("type", ""))
 	var nombre := int(choix.get("nombre", 1))
-	# Les POINTS À RÉPARTIR se présentent comme les autres choix, mais ce sont les caractéristiques
-	# qui s'y listent : ils ont leur propre mise en forme.
+	# Les POINTS À RÉPARTIR listent les caractéristiques : mise en forme à part.
 	if type == "caracteristique":
 		_remplir_choix_de_points(index, nombre)
 		return
-	# ⭐⭐⭐⭐⭐ LA VOIE (6 janv. 2027) : ses candidats ne sont pas des CAPACITÉS mais des semi-classes, donc elle se liste
-	# à part — avec son nom et ce qu'elle apporte, et son clic passe par `choisir_sous_classe`.
+	# LA VOIE : ses candidats sont des semi-classes, pas des CAPACITÉS, et son clic passe par
+	# `choisir_sous_classe`.
 	if type == "sous_classe":
 		_remplir_choix_de_voie(index)
 		return
@@ -544,8 +475,8 @@ func _description_candidat(cap: FicheCapacite) -> String:
 	return " · ".join(morceaux)
 
 
-## Trancher : le moteur range la capacité et décrémente le choix ; le dialogue se redessine, et se
-## referme de lui-même quand il ne reste plus rien.
+## Le moteur range la capacité et décrémente le choix ; le dialogue se redessine et se referme quand il ne
+## reste plus rien.
 func _on_candidat_choisi(index: int, identifiant: String) -> void:
 	if perso_actuel == null or perso_actuel.choisir_capacite(index, identifiant) == null:
 		return
@@ -556,12 +487,9 @@ func _on_candidat_choisi(index: int, identifiant: String) -> void:
 		_dialogue_choix.hide()
 
 
-## ⭐ UN CHOIX DE POINTS (voir CroissanceParPoints) : les caractéristiques du personnage, avec leur
-## valeur du moment, et un clic par point. Le dialogue se redessine après chaque clic, donc le
-## joueur voit son point atterrir — et il en reste d'autant moins.
-##
-## ⚠️ La liste vient du MOTEUR (FicheEntite.get_stats_choisissables) : ce sont les caractéristiques
-## du système de la classe, figées au moment de la montée, et le clic passe par le moteur lui aussi.
+## Un CHOIX DE POINTS (voir CroissanceParPoints) : les caractéristiques, leur valeur du moment, un clic par
+## point. La liste vient du MOTEUR (FicheEntite.get_stats_choisissables) — les caractéristiques du système de
+## la classe, figées au moment de la montée — et le clic passe par le moteur aussi.
 func _remplir_choix_de_points(index: int, nombre: int) -> void:
 	_titre_de_choix("Point%s à répartir : %d" % ["s" if nombre > 1 else "", nombre])
 	for nom_stat in perso_actuel.get_stats_choisissables(index):
@@ -576,9 +504,9 @@ func _remplir_choix_de_points(index: int, nombre: int) -> void:
 		_liste_choix.add_child(bouton)
 
 
-## ⭐⭐⭐⭐⭐ LE CHOIX DE LA VOIE (6 janv. 2027) : les semi-classes que la CLASSE ouvre, à ce que la fiche a le niveau
-## de prendre. C'est le moteur qui a filtré la liste (`get_candidats_sous_classes`), l'écran ne fait que la montrer — et
-## le clic passe par le moteur (`choisir_sous_classe`), qui écrit la voie, donne tout ce qu'elle apporte et retire le choix.
+## Le CHOIX DE LA VOIE : les semi-classes que la CLASSE ouvre, au niveau de la fiche. Le moteur filtre la liste
+## (`get_candidats_sous_classes`) ; le clic passe par `choisir_sous_classe`, qui écrit la voie, donne tout ce
+## qu'elle apporte et retire le choix.
 func _remplir_choix_de_voie(index: int) -> void:
 	_titre_de_choix("Ta voie à choisir")
 	var candidats := perso_actuel.get_candidats_sous_classes(index)
@@ -595,8 +523,8 @@ func _remplir_choix_de_voie(index: int) -> void:
 		_liste_choix.add_child(bouton)
 
 
-## Ce qu'on lit d'une voie avant de la prendre : ce qu'elle apporte (composé par la définition elle-même, voir
-## DefinitionSousClasse.get_resume) et ce que son auteur en dit.
+## Ce qu'on lit d'une voie avant de la prendre : ce qu'elle apporte (voir DefinitionSousClasse.get_resume) et
+## sa description.
 func _description_de_voie(def_sous_classe: DefinitionSousClasse) -> String:
 	var morceaux := PackedStringArray()
 	morceaux.append(def_sous_classe.get_resume())
@@ -615,8 +543,8 @@ func _on_voie_choisie(index: int, id_sous_classe: String) -> void:
 		_dialogue_choix.hide()
 
 
-## Un point placé : le moteur monte la caractéristique de BASE et décrémente le choix. Le dialogue
-## se redessine, et se referme de lui-même quand il ne reste plus rien à répartir.
+## Le moteur monte la caractéristique de BASE et décrémente le choix ; le dialogue se redessine et se referme
+## quand il ne reste plus rien à répartir.
 func _on_caracteristique_choisie(index: int, nom_stat: String) -> void:
 	if perso_actuel == null or not perso_actuel.choisir_caracteristique(index, nom_stat):
 		return
@@ -638,29 +566,25 @@ func _titre_de_choix(texte: String) -> void:
 ## COLONNE 1 : STATISTIQUES
 ## ==============================================================================
 
-## ⭐⭐ LE PORTRAIT DU PERSONNAGE (demande de l'auteur, 7 déc. 2026) : le bouton du bandeau montre le
-## portrait et ouvre le choix. Il lit `FicheEntite.get_portrait()` — le chemin choisi en jeu d'abord,
-## l'icône écrite dans la fiche ensuite — et c'est la FICHE qui sait charger, pas l'écran.
+## Le portrait du personnage : le bouton du bandeau le montre et ouvre le choix. Lit
+## `FicheEntite.get_portrait()` — le chemin choisi en jeu d'abord, l'icône de la fiche ensuite — et c'est la
+## FICHE qui charge.
 func _rafraichir_le_portrait() -> void:
 	if btn_portrait == null or perso_actuel == null:
 		return
-	# ⭐⭐⭐ EN LECTURE SEULE, LE PORTRAIT NE SE CHANGE PAS (16 déc. 2026, défaut signalé par l'auteur : « quand on
-	# ouvre la feuille en lecture seule on a quand même la possibilité de changer le portrait »). ⚠️⚠️ CE N'ÉTAIT PAS
-	# QU'UN DÉFAUT D'ÉCRAN : changer le portrait ÉCRIT sur la fiche, donc le signal `fiche_modifiee` partait — et en
-	# combat tactique, ce signal fait PAYER L'ACTION au héros (voir _sur_equipement_modifie). Regarder la fiche d'un
-	# personnage pouvait donc lui coûter son tour, et c'est la vraie gravité de cette histoire.
-	# ⭐ Le bouton RESTE VISIBLE — il MONTRE le portrait, ce qui est justement l'intérêt d'une fiche en lecture seule
-	# — mais il est éteint, et un bouton éteint n'émet aucun `pressed` : la porte est fermée là où elle s'ouvre.
+	# En LECTURE SEULE, le portrait ne se change pas : le changer ÉCRIT sur la fiche et émet `fiche_modifiee`,
+	# qui en combat tactique fait PAYER L'ACTION au héros (voir _sur_equipement_modifie). Le bouton reste
+	# visible — il MONTRE le portrait — mais éteint, et un bouton éteint n'émet aucun `pressed`.
 	btn_portrait.disabled = mode_lecture_seule
-	# ⚠️ Typé : `:=` ne peut rien inférer d'une méthode appelée sur une fiche.
+	# Typé : `:=` ne peut rien inférer d'une méthode appelée sur une fiche.
 	var portrait: Texture2D = perso_actuel.get_portrait()
 	btn_portrait.icon = portrait
-	# ⚠️ Un bouton sans icône n'a que son texte : « Portrait… » dit alors ce que le clic fera.
+	# Un bouton sans icône n'a que son texte : « Portrait… » dit alors ce que le clic fera.
 	btn_portrait.text = "" if portrait != null else "Portrait…"
 
 
-## Ouvre le choix du portrait. ⚠️ La fenêtre n'écrit rien : elle ANNONCE le chemin choisi, et c'est
-## ici qu'on le range sur la fiche (voir _on_portrait_choisi).
+## Ouvre le choix du portrait. La fenêtre n'écrit rien : elle ANNONCE le chemin choisi, rangé ici sur la
+## fiche (voir _on_portrait_choisi).
 func _on_btn_portrait_pressed() -> void:
 	if perso_actuel == null:
 		return
@@ -685,9 +609,8 @@ func _rafraichir_stats() -> void:
 	_rafraichir_le_portrait()
 	if vue_caracteristiques == null:
 		return
-	# ⭐⭐⭐ LES INFO-BULLES DES COMPÉTENCES (demande de l'auteur, 8 déc. 2026 : « il faudra leur rajouter
-	# un tooltip en jeu pour préciser leurs différentes utilisations ») : les lignes de compétences
-	# portent un `[hint=…]` du BBCode — voir _texte_onglet_caracteristiques. ⚠️ Godot SOULIGNE les
+	# LES INFO-BULLES DES COMPÉTENCES : les lignes de compétences portent un `[hint=…]` du BBCode —
+	# voir _texte_onglet_caracteristiques. Godot SOULIGNE les
 	# « hint » par défaut : on l'éteint ici, sinon la liste changerait d'aspect alors qu'elle ne gagne
 	# qu'une info-bulle.
 	vue_caracteristiques.hint_underlined = false
@@ -704,8 +627,7 @@ func _on_onglet_stats_pressed(onglet: int) -> void:
 	_actualiser_onglets()
 
 
-## Un onglet actif est un bouton désactivé (le clic ne relance rien) : c'est le repère
-## visuel le plus simple, et il reste lisible sans couleur.
+## Un onglet actif est un bouton désactivé : le clic ne relance rien, et le repère reste lisible sans couleur.
 func _actualiser_onglets() -> void:
 	if vue_caracteristiques != null:
 		vue_caracteristiques.visible = onglet_stats == OngletStats.CARACTERISTIQUES
@@ -721,26 +643,18 @@ func _actualiser_onglets() -> void:
 		btn_sorts.disabled = onglet_stats == OngletStats.SORTS
 
 
-## Onglet « Caractéristiques » : le personnage, et ce qui le définit tout de suite — PV, réserve,
-## ses valeurs de défense, ses caractéristiques. C'est ce qu'on regarde en premier.
+## Onglet « Caractéristiques » : le personnage et ce qui le définit — PV, réserve, défenses, caractéristiques.
 ##
-## ⚠️ Les défenses y sont écrites comme le jeu les lit : la CA du d20, les TROIS DÉFENSES DE
-## SAUVEGARDE juste après elle (elles valent 10 + la sauvegarde, comme la CA vaut 10 + l'armure),
-## et la RM en POURCENTAGE. Le d100 n'a ni CA ni sauvegardes : il a ses quatre dérivées.
+## Les défenses s'écrivent comme le jeu les lit : la CA du d20, les TROIS DÉFENSES DE SAUVEGARDE juste
+## après (10 + la sauvegarde, comme la CA vaut 10 + l'armure), et la RM en POURCENTAGE. Le d100 n'a ni CA
+## ni sauvegardes : il a ses quatre dérivées.
 func _texte_onglet_caracteristiques() -> String:
 	var p := perso_actuel
 	var lignes := PackedStringArray()
-	# ⭐⭐⭐ LE NOM DE LA CLASSE ET DE LA RACE VIENNENT DE LEURS RESSOURCES (16 déc. 2026, décision de l'auteur :
-	# « ça doit DEGAGER ! On utilise une ressource et point »). ⚠️ C'était ICI que le code parlait à la place de la
-	# donnée : la ligne affichait « Chaz (chasseur force) » — le nom écrit en dur dans constants.gd — pendant que la
-	# ressource de la classe disait « Protecteur ». L'auteur changeait sa donnée et ne voyait rien bouger.
-	# ⭐⭐⭐ ET UN NOM QUI SE TAIT NE S'ÉCRIT PAS (21 déc. 2026, demande de l'auteur : « si une race n'a pas de nom dans
-	# son champ c'est possible de laisser l'affichage vide sur la fiche plutôt que l'ID […] j'ai laissé le nom vide
-	# dans la définition du coup mais cela affiche l'ID en repli je suppose »).
-	# ⚠️⚠️ C'EST LE CATALOGUE QUI DÉCIDE (`DefinitionsPersonnage.nom_de_race` / `.nom_de_classe` : une ressource sans
-	# nom rend une chaîne vide), et la fiche se contente de NE PAS ÉCRIRE ce qui est vide : ni identifiant de repli, ni
-	# espace en trop. Si les deux se taisent — une créature sans classe et sans nom de race — la ligne disparaît
-	# plutôt que de laisser une ligne blanche.
+	# Les noms de classe et de race viennent de leurs RESSOURCES, via le catalogue
+	# (`DefinitionsPersonnage.nom_de_classe` / `.nom_de_race`) : une ressource sans nom rend une chaîne vide,
+	# et la fiche n'écrit alors rien — ni identifiant de repli, ni espace en trop. Si les deux se taisent,
+	# la ligne disparaît.
 	var identite := PackedStringArray()
 	var nom_de_la_classe := DefinitionsPersonnage.nom_de_classe(p.classe)
 	if not nom_de_la_classe.is_empty():
@@ -751,27 +665,24 @@ func _texte_onglet_caracteristiques() -> String:
 	if not identite.is_empty():
 		lignes.append(" ".join(identite))
 	lignes.append("Niveau %d" % p.level)
-	# L'XP : le total ACQUIS, puis le palier du niveau suivant — une XP TOTALE, pas un reste
-	# (le classeur donne « XP totale nécessaire pour ÊTRE à ce niveau » : 300/900 se lit donc
-	# « 300 en tout, le niveau suivant à 900 »). Au plafond il n'y a plus de palier : on le dit,
-	# plutôt que d'afficher le dernier chiffre de la table comme s'il restait à atteindre.
-	# ⚠️ Un MONSTRE n'a pas de classe : pas de ligne du tout, sinon il annoncerait « 0/0 ».
+	# L'XP : le total ACQUIS, puis le palier du niveau suivant — une XP TOTALE, pas un reste (« 300/900 »
+	# se lit « 300 en tout, le niveau suivant à 900 »). Au plafond on le dit au lieu du dernier chiffre.
+	# Un MONSTRE n'a pas de classe : pas de ligne du tout, sinon il annoncerait « 0/0 ».
 	if p.get_definition_classe() != null:
 		if p.plafond_atteint():
 			lignes.append("XP : %d  ·  niveau maximum" % p.xp_actuelle)
 		else:
 			lignes.append("XP : %d / %d" % [p.xp_actuelle, p.xp_requis_prochain_niveau()])
 	lignes.append("")
-	# ⭐ Les PV EMPRUNTÉS se disent : une réserve au-dessus du maximum (« 27/20 ») passerait sinon
-	# pour un bug, et l'échéance qui la reprend pour un vol (voir FicheEntite.ajouter_pv_temporaires).
+	# Les PV EMPRUNTÉS se disent : une réserve au-dessus du maximum (« 27/20 ») passerait sinon pour un bug
+	# (voir FicheEntite.ajouter_pv_temporaires).
 	var emprunt := p.get_pv_temporaires()
 	lignes.append("PV : %d / %d%s" % [
 		p.pv_actuels, p.get_pv_max_totale(),
 		"" if emprunt <= 0 else "  (+%d temporaires)" % emprunt,
 	])
 	if p.get_mp_max_totale() > 0:
-		# La réserve de magie ne porte pas le même nom selon le jeu : le d100 l'appelle TP
-		# (les points de technique du classeur), le d20 MP. C'est de l'affichage pur.
+		# La réserve de magie change de nom selon le jeu : TP en d100, MP en d20.
 		lignes.append("%s : %d / %d" % [
 			GameConstants.get_nom_reserve_magie(), p.mp_actuels, p.get_mp_max_totale(),
 		])
@@ -779,24 +690,14 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("%s : %d / %d" % [
 			GameConstants.get_nom_reserve_sp(), p.sp_actuels, p.get_sp_max_totale()
 		])
-	# ⭐⭐⭐ LE DÉPLACEMENT, DANS TOUS LES SYSTÈMES (21 déc. 2026, demande de l'auteur : « afficher le déplacement total
-	# (base + tous les modificateurs: classe + objet + effets actifs) dans la fiche personnage (tous les modes
-	# d20/d100/srpg) ça reste une valeur importante (sauf en mode couloir, mais ça ne coute rien de l'afficher malgré
-	# tout) »).
-	# ⚠️⚠️ IL SE LIT SUR LA FICHE — `get_vitesse_cases_totale` — et JAMAIS recomposé ici : c'est la même porte que le
-	# plateau tactique et stratégique (`ReglesTactiques.points_de_mouvement`), donc ce que la fiche annonce est ce que le
-	# combat jouera. Le mode couloir ne s'en sert pas, et la ligne s'écrit quand même : c'est une caractéristique du
-	# personnage, pas une règle d'un mode.
+	# LE DÉPLACEMENT, dans tous les systèmes : lu sur la fiche — `get_vitesse_cases_totale` — et jamais
+	# recomposé ici, c'est la même porte que le plateau (`ReglesTactiques.points_de_mouvement`).
 	lignes.append("Déplacement : %d cases" % p.get_vitesse_cases_totale())
-	# ⭐⭐⭐ CE QUI TOUCHE ET CE QUI ENCAISSE, PAR SYSTÈME (21 déc. 2026) : le d20 a une classe d'armure et un bonus
-	# d'attaque ; le d100 — ET LE SRPG, QUI EN DESCEND — a quatre valeurs dérivées (Att/Mag/Def/Mdf) et AUCUNE
-	# classe d'armure. C'est exactement la feuille SRPG demandée par l'auteur : « les 4 valeurs dérivées comme elles
-	# sont écrites déjà pour le d100 ».
+	# CE QUI TOUCHE ET CE QUI ENCAISSE, PAR SYSTÈME : le d20 a une classe d'armure et un bonus d'attaque ; le
+	# d100 — ET LE SRPG, QUI EN DESCEND — a quatre valeurs dérivées (Att/Mag/Def/Mdf) et aucune classe d'armure.
 	if not est_le_d20():
-		# ⚠️ LES QUATRE ABRÉGÉS SE LISENT DANS LE CATALOGUE (24 déc. 2026, demande de l'auteur : « les abrégés de stats
-		# secondaires du d100 et du srpg, j'aimerais les modifier ») : ils étaient écrits ICI, en dur, et les mêmes
-		# pour les deux systèmes — les changer demandait de toucher à l'affichage, et jamais pour un seul des deux.
-		# Ils vivent maintenant dans GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG.
+		# Les quatre abrégés se lisent dans le catalogue
+		# (GameConstants.ABREVIATIONS_STATS_DERIVEES_D100 / _SRPG).
 		lignes.append("%s : %d      %s : %d" % [
 			GameConstants.get_abrege_stat_derivee("attaque"), p.get_stat_totale("attaque"),
 			GameConstants.get_abrege_stat_derivee("magie"), p.get_stat_totale("magie")
@@ -809,77 +710,50 @@ func _texte_onglet_caracteristiques() -> String:
 		lignes.append("CA : %d" % p.get_stat_totale("classe_armure"))
 		lignes.append("Attaque : %s" % GameConstants.formater_modificateur(p.get_bonus_attaque_arme()))
 		var regles_d20 := ReglesD20.new()
-		# ⭐⭐ LES DÉGÂTS DE L'ARME TENUE — demande de l'auteur (10 déc. 2026) : « une ligne indiquant les dégâts
-		# de l'arme actuellement équipée sous forme dé + bonus/malus total (et une seconde ligne en dessous si on
-		# tient une arme en main gauche aussi) ». Elles se lisent JUSTE SOUS l'attaque : ce qu'on touche, puis ce
-		# qu'on fait mal — et la seconde n'existe que s'il y a vraiment une arme à gauche.
-		# ⚠️⚠️ LE CALCUL N'EST PAS ÉCRIT ICI : c'est celui du système de règles (ReglesD20.texte_degats_arme),
-		# celui-là même que le combat joue (FicheEntite.attaquer_avec_arme) — la fiche et le coup ne peuvent
-		# donc pas se contredire sans que `test_attaque_arme` ne tombe.
+		# LES DÉGÂTS DE L'ARME TENUE, sous l'attaque : ce qu'on touche, puis ce qu'on fait mal. La seconde
+		# ligne n'existe que s'il y a une arme en main gauche. Le calcul n'est PAS écrit ici : c'est celui
+		# du système de règles (ReglesD20.texte_degats_arme), celui que le combat joue.
 		lignes.append("Arme : %s" % regles_d20.texte_degats_arme(p))
 		if p.get_arme_secondaire() != null:
 			lignes.append("Arme (gauche) : %s" % regles_d20.texte_degats_arme(p, true))
-		# ⭐⭐⭐ L'INITIATIVE : LE BONUS TOTAL, MODIFICATEUR DE DEXTÉRITÉ COMPRIS — demande de l'auteur :
-		# « au niveau de l'initiative peux-tu indiquer le bonus total de celle-ci en incluant le
-		# modificateur de dextérité (comme elle est calculée en combat) ».
-		# ⚠️⚠️ LE CALCUL N'EST PAS ÉCRIT ICI : c'est celui du système de règles (ReglesD20.bonus_initiative),
-		# celui-là même que le combat ajoute à son d20. Afficher `get_stat_totale("initiative")` seul — le
-		# champ de la fiche et ses dons — annonçait +2 là où le combat jouait +5 : la part de la Dextérité
-		# manquait, et c'est exactement ce que l'auteur a remarqué.
-		# ⚠️ Le d100 ne la lit pas ici : sa formule est celle de ReglesD100.jet_initiative, sur l'Agilité.
+		# L'INITIATIVE : le bonus TOTAL, modificateur de Dextérité compris, calculé par le système de règles
+		# (ReglesD20.bonus_initiative), celui que le combat ajoute à son d20. Le d100 ne la lit pas ici : sa
+		# formule est celle de ReglesD100.jet_initiative, sur l'Agilité.
 		lignes.append("Initiative : %s" % GameConstants.formater_modificateur(
 			regles_d20.bonus_initiative(p)
 		))
-		# ⭐ LES DÉGÂTS : ce que le personnage ajoute à TOUT ce qu'il inflige, coup d'épée comme
-		# sort. Affiché même à zéro, comme l'initiative au-dessus : une ligne qu'on cherche ne doit
-		# pas apparaître et disparaître selon la valeur.
+		# LES DÉGÂTS : ce que le personnage ajoute à tout ce qu'il inflige, coup d'épée comme sort. Affiché
+		# même à zéro, comme l'initiative : une ligne qu'on cherche ne doit pas apparaître selon la valeur.
 		lignes.append("Dégâts : %s" % GameConstants.formater_modificateur(p.get_stat_totale("degats")))
-		# Les trois défenses de sauvegarde SONT des défenses, au même titre que la CA : elles
-		# viennent donc juste après, sous la forme « le modificateur, puis la valeur » — VIG +3
-		# (13) se lit « 10 + 3 », exactement comme la CA se lit « 10 + l'armure ».
+		# Les trois défenses de sauvegarde viennent juste après la CA, sous la forme « le modificateur, puis
+		# la valeur » : VIG +3 (13) se lit « 10 + 3 ».
 		for entree in get_defenses_de_sauvegarde():
 			lignes.append("%s %s (%d)" % [
 				entree[0],
 				GameConstants.formater_modificateur(p.get_stat_totale(entree[1])),
 				regles_d20.valeur_defense_de_sauvegarde(p, entree[1]),
 			])
-	# ⭐⭐⭐ LE SRPG N'ANNONCE PAS DE NOMBRE D'ATTAQUES (demande de l'auteur, 21 déc. 2026 : « enlever "attaque" ») :
-	# ses coups ne se comptent pas par attaque, ils viennent de l'écart de Speed (voir ReglesStrategiques) — « Attaques :
-	# 1 » n'y dirait donc rien de ce que le combat joue. Les deux autres systèmes la gardent.
-	# ⚠️ « Attaques » (cette ligne-ci, le NOMBRE de coups) et « Attaque : +n » (la ligne du d20, plus haut, ce qui
-	# TOUCHE) sont deux choses différentes : seule la première s'en va.
+	# Le SRPG n'annonce pas de NOMBRE d'attaques : ses coups viennent de l'écart de Speed (voir
+	# ReglesStrategiques). « Attaques : n » (le nombre de coups) et « Attaque : +n » (ce qui TOUCHE, en d20)
+	# sont deux choses différentes.
 	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.SRPG:
 		lignes.append("Attaques : %d" % p.get_nb_attaques())
-	# ⭐ LA FATIGUE N'EST PAS AU PROGRAMME EN d100 : la ligne disparaît entièrement (le système l'ignore
-	# complètement, voir Fatigue). En d20, elle est TOUJOURS là, même à zéro — une ligne qu'on cherche
-	# ne doit pas apparaître et disparaître selon sa valeur.
+	# La FATIGUE n'existe pas en d100 (le système l'ignore, voir Fatigue) et est toujours là en d20, même à zéro.
 	if Fatigue.est_geree():
 		lignes.append("Fatigue : %s" % Fatigue.get_texte(p.fatigue))
 	lignes.append("États : %s" % _texte_etats(p))
 	lignes.append("")
-	# Les caractéristiques du système, puis la RM : c'est un POURCENTAGE de chances de résister,
-	# pas un modificateur — d'où son signe « % », dans les deux systèmes.
-	#
-	# ⭐ LA FORME de chaque caractéristique est écrite dans _valeur_avec_bonus (le total, ce que la
-	# caractéristique apporte aux jets, puis ce qui modifie la valeur de base — ou, en d100, le total
-	# et son renfort). Ce qui suit la boucle est de la même FAMILLE et se lit dans le même souffle :
-	# la RM, la dissimulation, puis les résistances de sorts du d20. Ce sont des défenses de la
-	# personne, pas des résistances par type de dégâts (celles-là vivent sur l'onglet Status).
+	# Les caractéristiques du système, puis la RM : c'est un POURCENTAGE de chances de résister, pas un
+	# modificateur — d'où son signe « % ». La forme de chaque caractéristique est écrite dans
+	# _valeur_avec_bonus. Ce qui suit la boucle est de la même FAMILLE : la RM, la dissimulation, puis les
+	# résistances de sorts du d20 — des défenses de la personne, pas par type de dégâts (onglet Status).
 	for entree in get_caracteristiques_affichees():
 		var cle: String = entree[1]
 		lignes.append("%s : %s" % [entree[0], _valeur_avec_bonus(p, cle)])
-	# ⭐⭐⭐ LES SIX VALEURS DE COMBAT DU SRPG, JUSTE SOUS SES SEPT CARACTÉRISTIQUES (demande de l'auteur, 21 déc.
-	# 2026) : PRE, ESQ, CRT, EVI, PWR, RFL — les deux moitiés de ses deux formules de toucher, mises à plat.
-	# ⚠️⚠️ ELLES SE CALCULENT DANS LES RÈGLES (voir ReglesStrategiques), PAS ICI : la fiche affiche ce que le
-	# combat juge, exactement comme la RM ou l'initiative — un écran qui referait le calcul pourrait annoncer
-	# autre chose que le dé.
-	# ⚠️ ELLES REMPLACENT LA RM ET LA DIS (voir plus bas) : ce système ne juge pas la magie sur un pourcentage de
-	# résistance, mais sur la Résistance elle-même — les six disent donc tout ce qu'on peut dire d'un coup.
+	# LES SIX VALEURS DE COMBAT DU SRPG, juste sous ses sept caractéristiques : PRE, ESQ, CRT, EVI, PWR,
+	# RFL. Elles se calculent DANS LES RÈGLES (voir ReglesStrategiques), pas ici, et remplacent la RM et la
+	# DIS. Les sigles se lisent dans le catalogue (GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG).
 	if est_le_srpg():
-		# ⚠️ LES SIX SIGLES SE LISENT DANS LE CATALOGUE (24 déc. 2026, demande de l'auteur : « les 6 valeurs (PRE,
-		# CRT, ESQ, etc…) en constante éditable si je souhaite modifier les sigles utilisés ») : ils étaient écrits
-		# ICI, en dur, et l'essai les recopiait. Ils vivent maintenant dans
-		# GameConstants.SIGLES_VALEURS_DE_COMBAT_SRPG — les VALEURS, elles, se calculent toujours dans les règles.
 		lignes.append("%s : %d   %s : %d" % [
 			GameConstants.get_sigle_valeur_de_combat("precision"), ReglesStrategiques.precision(p),
 			GameConstants.get_sigle_valeur_de_combat("esquive"), ReglesStrategiques.esquive(p)
@@ -892,49 +766,26 @@ func _texte_onglet_caracteristiques() -> String:
 			GameConstants.get_sigle_valeur_de_combat("puissance_magique"), ReglesStrategiques.puissance_magique(p),
 			GameConstants.get_sigle_valeur_de_combat("reflet_magique"), ReglesStrategiques.reflet_magique(p)
 		])
-	# ⚠️⚠️ MASQUÉE EN SRPG (demande de l'auteur, 21 déc. 2026 : « RM et DIS tu peux les masquer ») : ce système
-	# ne résiste pas à la magie par un pourcentage, il l'esquive par sa Résistance (voir RFL, et les six valeurs
-	# de combat juste au-dessus). Un « RM : 0 %» y serait une ligne morte.
+	# RM, RM états et DIS sont MASQUÉES EN SRPG : ce système ne résiste pas à la magie par un pourcentage,
+	# il l'esquive par sa Résistance (voir RFL et les six valeurs de combat). Hors SRPG elles s'écrivent
+	# TOUJOURS : « RM états : 0 % » dit quelque chose, là où une ligne absente laisse un doute. RM états
+	# vise les sorts qui INFLIGENT un état (voir FicheEntite.statuts_resistance).
 	if not est_le_srpg():
 		lignes.append("RM : %d %%" % p.get_stat_totale("mr"))
-	# ⭐⭐ LA RÉSISTANCE AUX ÉTATS, juste entre les deux : c'est le second chiffre « MagicResist% » de
-	# Wizardry, un pourcentage comme la RM — mais pour les sorts qui INFLIGENT un état (sommeil,
-	# pétrification, mort subite) au lieu de ceux qui frappent. Les deux se touchent parce qu'elles
-	# sont la même famille, dans l'ordre des champs de la fiche (voir FicheEntite.statuts_resistance).
-	# ⚠️ ELLE S'ÉCRIT TOUJOURS, comme « DIS » : « RM états : 0 % » dit quelque chose (cette personne
-	# n'esquive aucun état), là où une ligne absente laisserait un doute sur la valeur.
-	# ⚠️ MASQUÉE EN SRPG, AVEC LA RM ET LA DIS (elles sont de la même famille : des défenses en pourcentage que
-	# ce système n'a pas).
 	if not est_le_srpg():
 		lignes.append("RM états : %d %%" % p.get_stat_totale("statuts_resistance"))
-	# ⭐ La DISSIMULATION est de la même famille — un pourcentage de chances, pas un modificateur —
-	# donc elle s'écrit pareil, sous son SIGLE : « DIS », comme la RM, SR, PEN, DR et ER. Et elle
-	# s'écrit TOUJOURS : cacher une seule ligne parmi celles-là n'aurait aucun sens, et « DIS : 0 % »
-	# dit quelque chose (cette personne ne se cache pas), là où une ligne absente laisse un doute.
-	# ⚠️ MASQUÉE EN SRPG (voir RFL) : la dissimulation est une défense en pourcentage du d100.
 	if not est_le_srpg():
 		lignes.append("DIS : %d %%" % p.get_stat_totale("dissimulation"))
-	# ⭐ LES RÉSISTANCES DE SORTS (d20 seulement) SONT DE LA FAMILLE de la RM et de la dissimulation :
-	# des défenses de la personne, pas des résistances par type de dégâts. Elles vivent donc ICI,
-	# juste sous elles — SR/PEN puis DR/ER, comme le moteur les porte (PEN est le pendant OFFENSIF
-	# de SR). Le d100 n'en a pas : sa RM en pourcentage joue ce rôle.
-	# ⚠️ CE SONT DES DÉFENSES DU d20, ET DE LUI SEUL : le d100 ne les a pas (sa RM en pourcentage joue ce rôle), et
-	# le SRPG, qui en descend, pas davantage — « SR : 0  PEN : 0 » n'y dirait rien. La question est donc « est-ce le
-	# d20 ? », et non « est-ce autre chose que le d100 ? » : les deux se confondaient tant qu'ils n'étaient que deux.
+	# LES RÉSISTANCES DE SORTS, du d20 SEUL : SR/PEN puis DR/ER, comme le moteur les porte (PEN est le
+	# pendant OFFENSIF de SR). Le d100 et le SRPG ne les ont pas.
 	if est_le_d20():
 		lignes.append("SR : %d   PEN : %d" % [
 			p.get_stat_totale("sr"), p.get_stat_totale("penetration_sorts")
 		])
-		# ⭐⭐⭐⭐⭐ LE NIVEAU SE LIT SUR LA MÊME LIGNE (8 janv. 2027, l'auteur : « dr/er apparaissent déjà dans la fiche
-		# en d20, seul le niveau » — et « ne soit pas trop verbeux ») : le nom de la catégorie entre parenthèses, tel
-		# quel, sans phrase. C'est le « DR n/magie » d'un bloc de statistiques (voir `FicheEntite.drlevel` et
-		# `FicheEntite.erlevel`), et il ne s'écrit QUE s'il est renseigné : un « (Aucune) » sur chaque fiche du jeu ne
-		# dirait rien, et ces deux champs valent zéro partout aujourd'hui.
-		# ⭐ L'ER S'ÉCRIT EN POURCENTAGE, comme la RM et la DIS au-dessus : elle prend une PART des cinq éléments, là
-		# où la DR retire des POINTS aux trois physiques — la ligne le dit, sinon les deux chiffres se liraient pareil.
-		# ⭐⭐⭐⭐⭐ ET SA MATIÈRE À CÔTÉ DE SON NIVEAU (10 janv. 2027 — voir `FicheEntite.drmatiere`) : « DR : 5 (Magique,
-		# Argentée) », ou l'un des deux seulement s'il n'y a que lui. Même règle de silence : rien de renseigné, rien
-		# d'écrit. ⚠️ L'ER, elle, n'a PAS de matière (décision de l'auteur).
+		# Le niveau et la matière s'écrivent ENTRE PARENTHÈSES sur la même ligne, et seulement s'ils sont
+		# renseignés (voir `FicheEntite.drlevel`, `.drmatiere`, `.erlevel`) : « DR : 5 (Magique, Argentée) ».
+		# L'ER s'écrit en POURCENTAGE (elle prend une PART des cinq éléments, la DR retire des POINTS aux
+		# trois physiques) et n'a pas de matière.
 		var morceaux_de_la_dr := PackedStringArray()
 		if p.drlevel > 0:
 			morceaux_de_la_dr.append(GameConstants.get_nom_rarete(p.drlevel))
@@ -946,48 +797,31 @@ func _texte_onglet_caracteristiques() -> String:
 			p.get_stat_totale("dr"), niveau_dr, p.get_stat_totale("er"), niveau_er
 		])
 	lignes.append("")
-	# ⭐⭐⭐ LA LIGNE DE CHARGE, COLORÉE ET OUTILLÉE (demande de l'auteur) : le second chiffre est celui de
-	# la SURCHARGE (voir Charge.get_texte), le mot dit le palier, et la COULEUR le crie — vert tant qu'on
-	# est léger, orange encombré, rouge surchargé. Le SURVOL détaille les paliers (l'info-bulle ne tient
-	# pas sur une ligne : c'est là que se lisent le seuil d'encombrement, les malus et le rythme de marche).
-	# ⭐⭐⭐ LA LIGNE DU SRPG S'APPELLE « INVENTAIRE » (demande de l'auteur, 21 déc. 2026 : « renommer charge en
-	# inventaire et mettre une valeur maxi d'inventaire à 6 ») : ce jeu n'a ni fatigue ni charge, seulement une
-	# limite d'objets (GameConstants.INVENTAIRE_MAX_SRPG). La ligne ne dit donc ni palier, ni seuil, ni malus —
-	# seulement ce qu'il porte et ce qu'il peut porter — et sa couleur ne s'allume QUE sur un dépassement, le seul
-	# cas qui demande un geste.
+	# LA LIGNE DE CHARGE, colorée et outillée : le second chiffre est celui de la SURCHARGE (voir
+	# Charge.get_texte), la COULEUR crie le palier, et le SURVOL détaille les seuils, malus et rythme de marche.
+	# En SRPG elle s'appelle « INVENTAIRE » : ce jeu n'a ni fatigue ni charge, seulement une limite d'objets
+	# (GameConstants.INVENTAIRE_MAX_SRPG), et la couleur ne s'allume que sur un dépassement.
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG:
 		lignes.append("Inventaire : %s" % _l_inventaire_en_couleur(p))
 	else:
 		lignes.append("[hint=\"%s\"]Charge : %s[/hint]" % [
 			Charge.get_detail_des_paliers(p), _charge_en_couleur(p)
 		])
-	# ⭐⭐⭐ PLUS D'OR SUR LA FICHE (demande de l'auteur, 8 déc. 2026 : « on peut retirer la mention "Or: 100"
-	# sur les feuilles de personnage »). ⚠️ C'était `GameState.gold` — l'or de la PARTIE, pas celui du
-	# personnage — affiché sur chaque fiche : on croyait lire la bourse de quelqu'un, et c'était celle de
-	# tous. Il est déjà là où il doit l'être (le bandeau de l'écran principal, l'auberge, le temple, le
-	# marché), et la taverne le dit en tête depuis le même jour.
+	# L'or de la PARTIE (`GameState.gold`) n'est pas affiché ici : il l'est sur le bandeau principal, à
+	# l'auberge, au temple, au marché et en tête de la taverne.
 
 	return "\n".join(lignes)
 
 
-## LA VALEUR D'UNE STATISTIQUE, TELLE QU'ELLE SE LIT — et elle ne se lit pas pareil dans les deux
-## systèmes.
+## La valeur d'une statistique, telle qu'elle se lit — différente selon les systèmes.
 ##
-## ⭐ EN d20 : « 17 (+3) [+1] ». Le TOTAL d'abord (c'est lui qu'on jette), puis DEUX nombres qui
-## disent deux choses différentes :
-##   • (+3) — ce que la caractéristique APPORTE aux jets, sa règle du d20 : (valeur − 10) / 2. C'est
-##     le modificateur des tests, des sauvegardes, des compétences ;
-##   • [+1] — ce qui MODIFIE la valeur de base : un objet équipé, un état (une bénédiction), un don
-##     passif. Le 17 vaut donc 16 en base, plus 1.
-## Les confondre ferait croire qu'une Force de 12 donne +1 aux jets — alors qu'elle les influence par
-## son seul modificateur.
+## En d20 : « 17 (+3) [+1] ». Le TOTAL d'abord, puis deux nombres :
+##   • (+3) — ce que la caractéristique APPORTE aux jets : (valeur − 10) / 2 ;
+##   • [+1] — ce qui MODIFIE la valeur de base : objet équipé, état, don passif.
 ##
-## EN d100 — ET EN SRPG, qui en descend : « 17 (+1) », comme avant — ces systèmes ne dérivent pas de modificateur de caractéristique,
-## sa valeur EST ce qu'on compare.
-##
-## La couleur suit le SIGNE de chaque nombre (vert quand ça ajoute, rouge quand ça retire, rien à
-## zéro), avec les deux couleurs de toute la fiche : un renfort se lit donc vert partout, au même
-## vert que l'aperçu d'un objet.
+## En d100 — ET EN SRPG, qui en descend : « 17 (+1) ». Ces systèmes ne dérivent pas de modificateur de
+## caractéristique, sa valeur EST ce qu'on compare. La couleur suit le SIGNE de chaque nombre (vert quand ça
+## ajoute, rouge quand ça retire, rien à zéro).
 func _valeur_avec_bonus(p: FicheEntite, cle: String) -> String:
 	var bonus := p.get_bonus_de_stat(cle)
 	if not est_le_d20():
@@ -1003,16 +837,10 @@ func _valeur_avec_bonus(p: FicheEntite, cle: String) -> String:
 	]
 
 
-## Un fragment de texte coloré selon le SIGNE d'une valeur : VERT quand ça ajoute, ROUGE quand ça
-## retire, et **rien du tout** quand il n'y a rien à dire — une fiche sans renfort ne change donc pas
-## d'aspect.
-## ⭐⭐⭐ LA COULEUR DE LA LIGNE DE CHARGE (demande de l'auteur) : VERT tant qu'on est léger, ORANGE encombré,
-## ROUGE surchargé.
+## La ligne de charge colorée : VERT léger, ORANGE encombré, ROUGE surchargé.
 ##
-## ⚠️ La couleur ne compte PAS les paliers : elle se DÉDUIT de ce qu'ils coûtent. Celui qui cloue sur
-## place est rouge, celui qui fait payer est orange, celui qui ne coûte rien est vert. Un palier ajouté
-## demain se colore donc tout seul — et le jour où l'auteur déplace un seuil, c'est toujours le bon
-## palier qui change de couleur.
+## La couleur ne compte PAS les paliers : elle se DÉDUIT de ce qu'ils coûtent — celui qui cloue sur place
+## est rouge, celui qui fait payer est orange, celui qui ne coûte rien est vert.
 func _charge_en_couleur(p: FicheEntite) -> String:
 	var palier := Charge.get_palier(p)
 	var teinte := COULEUR_BONUS
@@ -1023,10 +851,9 @@ func _charge_en_couleur(p: FicheEntite) -> String:
 	return "[color=#%s]%s[/color]" % [teinte.to_html(false), Charge.get_texte(p)]
 
 
-## ⭐⭐⭐ LE SAC DU SRPG, EN UNE LIGNE (voir la ligne d'inventaire de la colonne de gauche) : « 3 / 6 », et rouge
-## au-delà de la limite — c'est le seul cas qui demande un geste. Le compte vient de Charge.get_charge(), LA
-## fonction qui compte les objets dans tous les systèmes : la fiche et la règle ne peuvent donc pas se contredire.
-## ⚠️ Il n'y a pas de paliers ici, et c'est voulu : rien à déplier, donc pas d'info-bulle.
+## Le sac du SRPG, en une ligne (voir la ligne d'inventaire de la colonne de gauche) : « 3 / 6 », rouge
+## au-delà de la limite. Le compte vient de Charge.get_charge(), la fonction qui compte les objets dans tous
+## les systèmes. Pas de paliers ici, donc pas d'info-bulle.
 static func _l_inventaire_en_couleur(p: FicheEntite) -> String:
 	var portes: int = int(Charge.get_charge(p))
 	var texte: String = "%d / %d" % [portes, GameConstants.INVENTAIRE_MAX_SRPG]
@@ -1047,15 +874,12 @@ func _colorer(texte: String, valeur: int) -> String:
 
 ## Onglet « Status » : ce qui encaisse par type de dégâts, et ce qui tient le personnage debout.
 ##
-## Une SEULE liste par type, celle des résistances, colorée selon ce qu'elle DIT et portant son mot
-## sur chaque ligne (« vulnérable » sous zéro, « résistant » jusqu'à 100 %, « immunisé » à 100 %,
-## « absorbe » au-delà). Les types parcourus sont ceux du SYSTÈME de la partie (15 en d20, 24 en
-## d100) : la liste parle donc le vocabulaire du jeu joué.
+## Une SEULE liste par type, celle des résistances, colorée selon ce qu'elle dit et portant son mot sur
+## chaque ligne (« vulnérable » sous zéro, « résistant » jusqu'à 100 %, « immunisé » à 100 %, « absorbe »
+## au-delà). Les types parcourus sont ceux du SYSTÈME de la partie (15 en d20, 24 en d100).
 ##
-## ⚠️ Les résistances de SORTS du d20 (SR/PEN puis DR/ER) ne sont PLUS ici : elles ont rejoint la RM
-## et la dissimulation sur Caractéristiques, dont elles sont la famille. Ce qui reste sur cet onglet :
-## les états en cours, les immunités, les résistances par TYPE, les réductions, les dons et les
-## compétences.
+## Les résistances de SORTS du d20 (SR/PEN, DR/ER) sont sur Caractéristiques. Ici : les états en cours,
+## les immunités, les résistances par TYPE, les réductions, les dons et les compétences.
 func _texte_onglet_status() -> String:
 	var p := perso_actuel
 	var lignes := PackedStringArray()
@@ -1094,7 +918,7 @@ func _texte_onglet_status() -> String:
 		if not ligne.is_empty():
 			lignes.append(ligne)
 			quelque_chose = true
-	# ⚠️ ET CE QU'ON N'A PAS PU LIRE se dit : une clé mal écrite (le NOM du type au lieu de sa clé)
+	# ET CE QU'ON N'A PAS PU LIRE se dit : une clé mal écrite (le NOM du type au lieu de sa clé)
 	# ne compte pas pour le moteur, et la taire ferait croire à une résistance qui n'agit pas.
 	for cle in _cles_de_type_inconnues(p):
 		lignes.append(
@@ -1105,29 +929,23 @@ func _texte_onglet_status() -> String:
 		lignes.append("aucune")
 	lignes.append("")
 
-	# Les réductions fixes (des points retirés aux dégâts) : le d100 n'en utilise pas. « fixes » est
-	# parti : les réductions le sont toutes, le préciser n'apprenait rien.
+	# Les réductions (des points retirés aux dégâts) : le d100 n'en utilise pas.
 	if not en_d100:
 		_ajouter_section_par_type(lignes, "[b]RÉDUCTIONS[/b]", _totaux_reductions(p), "", true)
 		lignes.append("")
 
-	# ⭐⭐⭐ LES DONS ONT QUITTÉ CET ONGLET (demande de l'auteur : « déplace les dons dans le dernier onglet
-	# sous les "Sorts & Pouvoirs (X)" ») : ils s'écrivent désormais sous le titre « TRAITS & DONS », à la
-	# suite des sorts — là où l'on cherche ce que le personnage peut faire. ⚠️ `_dons` reste dans le fichier
-	# (le geste est réversible) mais n'est plus appelé ici.
+	# Les dons s'écrivent sous « TRAITS & DONS », à la suite des sorts (voir _ajouter_les_traits_et_dons).
+	# `_dons` reste dans le fichier mais n'est plus appelé ici.
 
 	lignes.append("[b]COMPÉTENCES[/b]")
-	# On parcourt le CATALOGUE (GameConstants.COMPETENCES) : en ajouter une ne touche donc pas cet
-	# écran. Et chaque bonus se lit par get_bonus_competence, le point UNIQUE du moteur — les dons
-	# et les états y sont déjà comptés, exactement comme en jeu.
+	# On parcourt le CATALOGUE (GameConstants.COMPETENCES) : en ajouter une ne touche pas cet écran. Chaque
+	# bonus se lit par get_bonus_competence, le point UNIQUE du moteur — dons et états y sont comptés.
 	for entree in GameConstants.COMPETENCES:
 		var id_competence := str(entree["id"])
 		var total := GameConstants.formater_modificateur(p.get_total_competence(id_competence))
-		# ⭐ LA FORME DEMANDÉE : « Athlétisme (FOR): +5 - M ». Le nom, la CARACTÉRISTIQUE qui porte la
-		# compétence (en d20 c'est elle qui s'ajoute au dé : la nommer dit d'où vient le nombre), le
-		# bonus total, puis le SIGLE du degré — voir get_marque_competence. En d100, la
-		# caractéristique ne s'ajoute pas au jet (la feuille donne le bonus d'un bloc) : la ligne
-		# reste donc « Nom : +5 », et le classeur garde son écriture.
+		# Forme en d20 : « Athlétisme (FOR): +5 - M » — le nom, la CARACTÉRISTIQUE qui s'ajoute au dé, le
+		# bonus total, puis le SIGLE du degré (voir get_marque_competence). En d100 la caractéristique ne
+		# s'ajoute pas au jet : la ligne reste « Nom : +5 ».
 		var ligne := ""
 		if en_d100:
 			ligne = "%s : %s" % [str(entree["nom"]), total]
@@ -1136,19 +954,14 @@ func _texte_onglet_status() -> String:
 				GameConstants.get_stat_caracteristique_competence(id_competence)
 			)
 			ligne = "%s (%s): %s" % [str(entree["nom"]), abrege, total]
-		# ⚠️ LE SEUL SIGLE EST LE DEGRÉ, et c'est voulu : D, M et E disent ce que le nombre VAUT (ils
-		# entrent dans son calcul), alors que « hors classe » ne le change pas d'un point — l'écrire à
-		# côté des autres ferait croire à un quatrième degré (retiré à la demande de l'auteur).
-		# « Rien si rien à préciser » : une compétence nue se dit donc tout court.
+		# Le SEUL sigle est le degré : D, M et E disent ce que le nombre VAUT (ils entrent dans son calcul),
+		# alors que « hors classe » ne le change pas d'un point. Une compétence nue se dit tout court.
 		var marque := p.get_marque_competence(id_competence)
 		if not marque.is_empty():
 			ligne += " - " + marque
-		# ⭐⭐⭐ L'INFO-BULLE (demande de l'auteur, 8 déc. 2026 : « il faudra leur rajouter un tooltip en
-		# jeu pour préciser leurs différentes utilisations ») : chaque ligne de compétence porte ce
-		# qu'elle SERT, au survol. Le mécanisme est celui de la zone de texte elle-même — la balise
-		# `[hint]` du BBCode — et LE TEXTE VIENT DU CATALOGUE, jamais d'ici : une seule version pour
-		# tous les écrans (voir GameConstants.get_utilisation_competence).
-		# ⚠️ Pas de guillemet double dans un texte d'info-bulle : la balise ne sait pas les échapper.
+		# L'INFO-BULLE : chaque ligne de compétence porte ce qu'elle SERT, au survol, par la balise
+		# `[hint]` du BBCode. Le TEXTE VIENT DU CATALOGUE (voir GameConstants.get_utilisation_competence).
+		# Pas de guillemet double dans un texte d'info-bulle : la balise ne sait pas les échapper.
 		lignes.append(
 			"[hint=\"%s\"]%s[/hint]" % [GameConstants.get_utilisation_competence(id_competence), ligne]
 		)
@@ -1157,13 +970,12 @@ func _texte_onglet_status() -> String:
 	return "\n".join(lignes)
 
 
-## ⭐ COMMENT ON PAIE UNE COMPÉTENCE SUIT L'ÉDITION DE LA FICHE, jamais ce que la CLASSE déclare :
-## une même liste de classe porte les DEUX (les points de la 3e, le nombre de choix de la 4e/5e —
-## voir COMPETENCES_DE_CLASSE_PAR_ARCHETYPE), et c'est le personnage qui est en 3e ou en 5e. C'est
-## déjà la règle du sélecteur (voir SelecteurCompetences._ecrire_etat) ; la lire autrement annonçait
-## « 36 points » à un personnage de 5e, dont aucune case ne permet d'en dépenser un seul.
+## Comment on paie une compétence suit l'ÉDITION DE LA FICHE, jamais ce que la CLASSE déclare : une même
+## liste de classe porte les DEUX (points de la 3e, nombre de choix de la 4e/5e — voir
+## COMPETENCES_DE_CLASSE_PAR_ARCHETYPE). Même règle que le sélecteur (voir
+## SelecteurCompetences._ecrire_etat).
 ##
-## Rend { "nombre": int, "points": bool } — vide quand il n'y a rien à distribuer du tout.
+## Rend { "nombre": int, "points": bool } — vide quand il n'y a rien à distribuer.
 func _reste_a_distribuer(p: FicheEntite) -> Dictionary:
 	if p.get_edition() == GameConstants.EditionD20.EDITION_3:
 		var points := p.get_points_competences_disponibles()
@@ -1172,8 +984,8 @@ func _reste_a_distribuer(p: FicheEntite) -> Dictionary:
 	return {"nombre": choix, "points": false} if choix > 0 else {}
 
 
-## Ce qu'il RESTE à distribuer, écrit tel quel : c'est ce qui prévient le joueur qu'il doit revenir
-## (le bouton « Compétences » qui apparaît à côté de « Fermer » ouvre le sélecteur).
+## Ce qu'il RESTE à distribuer, écrit tel quel. Le bouton « Compétences » qui apparaît à côté de « Fermer »
+## ouvre le sélecteur.
 func _etat_competences(p: FicheEntite) -> String:
 	var reste := _reste_a_distribuer(p)
 	if reste.is_empty():
@@ -1184,10 +996,8 @@ func _etat_competences(p: FicheEntite) -> String:
 	return "→ Compétences à choisir : %d" % nombre
 
 
-## Le bouton « Compétences » : il n'apparaît que s'il y a VRAIMENT quelque chose à faire, et il dit
-## combien — un point de la 3e à répartir, ou une compétence de la 4e/5e à choisir. ⚠️ Le mot suit
-## la même règle que la ligne de l'onglet Status (voir _reste_a_distribuer) : annoncer des points
-## quand le sélecteur ne propose que des cases serait un mensonge d'écran.
+## Le bouton « Compétences » : n'apparaît que s'il y a VRAIMENT quelque chose à faire, et dit combien. Le mot
+## suit la même règle que la ligne de l'onglet Status (voir _reste_a_distribuer).
 func _rafraichir_competences() -> void:
 	if _bouton_competences == null or perso_actuel == null:
 		return
@@ -1209,38 +1019,24 @@ func _on_competences_pressed() -> void:
 	if _selecteur_competences == null:
 		_selecteur_competences = SelecteurCompetences.new()
 		add_child(_selecteur_competences)
-		# La fiche se rafraîchit quand la fenêtre se ferme : les bonus, l'onglet Status et le
-		# bouton lui-même disent alors ce que le joueur vient de distribuer.
+		# La fiche se rafraîchit quand la fenêtre se ferme : bonus, onglet Status et bouton suivent.
 		_selecteur_competences.termine.connect(rafraichir)
 	_selecteur_competences.ouvrir(perso_actuel, "Compétences de %s" % perso_actuel.nom)
 
 
-## ⭐⭐⭐ LA MARQUE DE PRÉPARATION D'UN SORT (demande de l'auteur, 10 déc. 2026 : « mettre une croix à côté de
-## leur nom dans la liste Sorts & Capacités lorsqu'ils sont préparés (cette liste garde la liste de tous les
-## sorts du personnage) »).
-##
+## La marque de préparation d'un sort :
 ##   • « †  » — préparé : il part aujourd'hui (voir FicheEntite.est_memorise) ;
-##   • « ›  » — écrit pour le prochain repos, mais pas encore actif (voir est_prevu) ;
-##   • rien — connu et non préparé : la liste garde TOUT (c'est la demande), seule la marque dit ce qui part.
+##   • « ›  » — écrit pour le prochain repos, pas encore actif (voir est_prevu) ;
+##   • rien — connu et non préparé : la liste garde TOUT, seule la marque dit ce qui part.
 ##
-## ⚠️ RIEN POUR UN LANCEUR QUI NE PRÉPARE PAS (un sorcier, un ensorceleur) : sa liste part telle quelle, et une
-## marque devant chacun de ses sorts ne dirait rien de plus.
-##
-## ⚠️⚠️ LES DEUX CODES SONT CEUX DE L'AUTEUR (10 déc. 2026 : « tu as le code 2020 si tu veux pour signaler un
-## sort préparé et 203A pour un sort "à préparer", cela fera plus propre ») — et il a raison, pour une raison
-## MESURÉE et non supposée (harnais Tests/vue_marques_de_sorts.tscn, qui montre les candidats côte à côte sur
-## la police du jeu) : les coches et les formes géométriques S'AFFICHENT quand même, mais le moteur les tire de
-## sa POLICE DE SECOURS et non de Vecna — à l'écran, leur dessin ne ressemble pas au reste du texte (mesuré :
-## `has_char` refuse U+2713 ✓, U+2714, U+2717, U+25CF, U+25B2, U+2605, dont les glyphes sont absents de Vecna).
-## U+2020 † (glyphe 210) et U+203A › (glyphe 215) sont DANS la police du jeu : la ligne reste d'une seule main.
-## ⭐ La leçon vaut pour tout signe décoratif : un `has_char` FAUX ne veut pas dire « ça ne s'affichera pas »,
-## il veut dire « ce ne sera pas la police du jeu ».
+## Rien pour un lanceur qui ne prépare pas ses sorts. Les deux glyphes (U+2020 et U+203A) sont DANS la police
+## du jeu, contrairement aux coches et formes géométriques (U+2713, U+2714, U+2717, U+25CF, U+25B2, U+2605),
+## que le moteur tire de sa POLICE DE SECOURS : un `has_char` faux ne veut pas dire « ça ne s'affichera pas »,
+## mais « ce ne sera pas la police du jeu ».
 const MARQUE_PREPARE := "†  "
 const MARQUE_A_PREPARER := "›  "
-## ⚠️ LA LÉGENDE TIENT EN DEUX LIGNES COURTES, ET LA COUPURE EST ÉCRITE — pas laissée au retour à la ligne de
-## l'étiquette : mesuré à l'écran (harnais Tests/vue_entete_sorts.tscn), la version d'une seule ligne plus
-## longue (« … à préparer (prochain repos) ») se cassait au milieu de la parenthèse, sur « (PROCHAIN / REPOS) ».
-## Une explication coupée n'importe où se lit mal : on coupe là où on l'a décidé.
+## La légende tient en deux lignes courtes, la coupure est écrite : plus longue, elle se casserait au milieu
+## de la parenthèse sur la colonne étroite.
 const LEGENDE_DES_MARQUES := "[i]%s préparé  ·  %s à préparer[/i]"
 
 
@@ -1254,74 +1050,45 @@ func _marque_de_preparation(p: FicheEntite, cap: FicheCapacite) -> String:
 	return ""
 
 
-## Onglet « Sorts & Pouvoirs » : TOUT ce que le personnage peut LANCER, avec son coût réel.
+## Onglet « Sorts & Pouvoirs » : tout ce que le personnage peut LANCER, avec son coût réel. Le coût ÉCRIT et
+## rien d'autre ; la description d'un sort s'ouvre en INFO-BULLE au survol du nom (voir
+## _nom_avec_sa_description).
 ##
-## ⭐ Le coût ÉCRIT, et rien d'autre — ni introduction, ni explication de la mécanique dans la liste.
-## La DESCRIPTION d'un sort, elle, ne s'écrit pas non plus : elle s'ouvre en INFO-BULLE quand on
-## survole son nom (voir _nom_avec_sa_description), donc sans encombrer la liste qu'on vient lire
-## pour choisir un sort.
+## Les sorts à EMPLACEMENT sont rangés PAR NIVEAU, de 0 à 9 (les dix niveaux d'emplacements du personnage) ;
+## les autres (TP, « à volonté », « 3/jour ») suivent, par catégorie.
 ##
-## ⚠️ Les sorts à EMPLACEMENT sont rangés PAR NIVEAU, de 0 à 9 — les dix niveaux d'emplacements
-## du personnage. C'est ainsi qu'un lanceur les prépare, et c'est le seul rangement qui ait un
-## sens pour eux ; les autres (TP, « à volonté », « 3/jour ») suivent, à la suite.
-##
-## Les capacités PASSIVES n'y sont pas : elles ne se lancent pas, elles vivent dans « Dons »,
-## sur l'onglet Status.
-## Les DONS passifs n'y sont pas : ils ne se lancent pas, ils vivent dans « Dons », sur l'onglet Status —
-## c'est la règle de l'auteur, et Tests/test_fiche_perso.gd::test_sorts_et_dons la tient. ⭐ En revanche les
-## TRAITS passifs qui ne sont pas des dons (un trait de race ou de classe, les immunités d'un monstre
-## importé) n'étaient visibles NULLE PART : ils s'écrivent ici, sous leur propre titre (voir
-## _capacites_passives).
+## Les capacités ACTIVES et les TRAITS passifs (trait de race ou de classe, immunités d'un monstre importé)
+## s'écrivent ici ; les DONS passifs vivent sous « TRAITS & DONS » (voir _ajouter_les_traits_et_dons).
 func _texte_onglet_sorts() -> String:
 	var p := perso_actuel
 	var sorts := _capacites_actives(p)
 	var passifs := _capacites_passives(p)
 	var lignes := PackedStringArray()
 
-	# ⚠️ LE COMPTE EST CELUI DE CE QU'ON MONTRE : l'onglet liste les actives ET les passives, un titre qui
-	# n'en compterait qu'une moitié mentirait sur ce qu'on va trouver en dessous.
+	# Le compte est celui de ce qu'on montre : l'onglet liste les actives ET les passives.
 	lignes.append("[b]SORTS & POUVOIRS (%d)[/b]" % (sorts.size() + passifs.size()))
 	if sorts.is_empty():
 		lignes.append("aucune capacité active")
-		# ⭐ ET LA SECONDE CATÉGORIE S'ÉCRIT TOUJOURS, MÊME VIDE : c'est ce qui en fait une vraie catégorie
-		# (« aucune capacité passive »), et non une section qui apparaît et disparaît.
+		# La seconde catégorie s'écrit TOUJOURS, même vide : c'est ce qui en fait une vraie catégorie.
 		_ajouter_les_traits_et_dons(lignes, passifs)
 		return "\n".join(lignes)
 
-	# ⭐⭐ L'EN-TÊTE DU LANCEUR, tout en haut : ce qui est COMMUN à tous ses sorts — son attaque
-	# magique et la difficulté qu'il impose. Elle est là parce que c'est ce qu'on cherche avant de
-	# choisir un sort, et parce qu'elle ne dépend d'AUCUN d'eux : la caractéristique d'incantation
-	# vient de la CLASSE (un magicien lance à l'Intelligence), et seul le niveau du sort s'y ajoute,
-	# sort par sort — c'est pourquoi il est écrit « + niveau du sort » et non un chiffre.
-	#
-	# ⚠️ Elle ne s'affiche que pour un personnage qui a des sorts : un guerrier, qui n'en lance
-	# aucun, n'a rien à faire d'une attaque magique.
-	# ⚠️ DEUX LIGNES, et pas une : la colonne de l'onglet est étroite, et « Attaque magique +6 ·
-	# DD = 13 + niveau du sort » y passait à la ligne en coupant le dernier mot — mesuré à l'écran
-	# (voir le harnais Tests/vue_entete_sorts.tscn).
+	# L'EN-TÊTE DU LANCEUR : ce qui est COMMUN à tous ses sorts — attaque magique et difficulté. La
+	# caractéristique d'incantation vient de la CLASSE, seul le niveau du sort s'y ajoute, d'où « + niveau du
+	# sort ». Il ne s'affiche que pour un personnage qui a des sorts, et sur DEUX lignes (la colonne est
+	# étroite), et n'existe QU'EN d20 : le d100 ne jette pas d'attaque magique contre une défense.
 	lignes.append("")
-	# ⚠️⚠️ CET EN-TÊTE N'EXISTE QU'EN d20 (demande de l'auteur, 16 déc. 2026 : « en d100 tu peux retirer les
-	# mentions attaque magique +XXX et DD = XX + niveau du sort, elles ne servent à rien »). C'est juste : le
-	# d100 ne jette pas d'attaque magique contre une défense, et son DD n'a pas cette forme-là — deux nombres
-	# qui n'y décident rien n'ont rien à faire en tête de la liste.
 	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
 		lignes.append("[b]Attaque magique %s[/b]" % GameConstants.formater_modificateur(p.get_attaque_magique()))
 		lignes.append("[b]DD = %d[/b] + niveau du sort" % p.get_dd_de_base())
-	# ⭐⭐⭐ CE QU'IL RESTE À LANCER, juste sous le DD (demande de l'auteur, 8 déc. 2026 : « une ligne
-	# indiquant les emplacements si un lanceur en a, sous la forme N1 : X/Y, N2 : X/Y »). Elle est là
-	# parce que c'est la question qu'on se pose AVANT de choisir un sort, et parce qu'elle ne dépend
-	# d'aucun d'eux : le nombre d'emplacements est celui du personnage, pas du sort.
-	# ⚠️ Un personnage sans emplacement (un guerrier, ou un lanceur du d100 qui paie en MP) n'écrit
-	# rien du tout : `_texte_des_emplacements` rend une chaîne vide.
+	# CE QU'IL RESTE À LANCER, juste sous le DD : « N1 : X/Y, N2 : X/Y ». Le nombre d'emplacements est celui
+	# du personnage, pas du sort. Un personnage sans emplacement n'écrit rien du tout.
 	var emplacements := _texte_des_emplacements(p)
 	if not emplacements.is_empty():
 		lignes.append(emplacements)
 
-	# ⭐⭐⭐ LA LÉGENDE DES MARQUES (voir _marque_de_preparation) : sans elle, un « † » devant un sort est un
-	# signe qu'on devine. ⚠️ Elle ne s'écrit que pour un lanceur qui PRÉPARE ses sorts : un sorcier lance tout
-	# ce qu'il connaît, et une marque devant chacun de ses sorts ne dirait rien de plus.
-	# ⚠️ ELLE SE BÂTIT AVEC LES MÊMES CONSTANTES que les marques : écrire les glyphes une seconde fois ici est
-	# exactement la façon dont une légende se met à mentir sur ce qu'elle explique (voir le test qui la lit).
+	# LA LÉGENDE DES MARQUES (voir _marque_de_preparation), pour un lanceur qui PRÉPARE ses sorts seulement.
+	# Elle se bâtit AVEC LES MÊMES CONSTANTES que les marques.
 	if p.memorisation_requise:
 		lignes.append(LEGENDE_DES_MARQUES % [
 			MARQUE_PREPARE.strip_edges(), MARQUE_A_PREPARER.strip_edges()
@@ -1341,18 +1108,14 @@ func _texte_onglet_sorts() -> String:
 				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
 			])
 
-	# ⭐⭐⭐ CEUX QUI NE COÛTENT PAS D'EMPLACEMENT SONT RANGÉS PAR CATÉGORIE (demande de l'auteur, 16 déc. 2026 :
-	# « ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories »).
-	# ⚠️ Avant, ils tombaient tous dans un seul bloc « AUTRES », dans l'ordre où la fiche les rendait — donc
-	# alphabétique, et l'auteur s'y perdait (« on est toujours mélangé »). Les niveaux d'emplacement gardent leur
-	# présentation : c'est la même liste, sectionnée deux fois selon deux critères qui ne se recouvrent pas (un
-	# sort à emplacement n'a pas d'autre coût, et l'énuméré le dit).
+	# Ceux qui NE COÛTENT PAS D'EMPLACEMENT sont rangés PAR CATÉGORIE. Les niveaux d'emplacement gardent leur
+	# présentation : c'est la même liste, sectionnée selon deux critères qui ne se recouvrent pas.
 	var autres: Array[FicheCapacite] = []
 	for cap in sorts:
 		if not _est_a_emplacement(p, cap):
 			autres.append(cap)
-	# ⚠️ ON FILTRE SECTION PAR SECTION, on ne trie pas : c'est ce qui garde l'ordre de la fiche À L'INTÉRIEUR
-	# d'une section. Et la section `None` existe pour qu'aucune capacité ne disparaisse de la liste.
+	# On FILTRE section par section, on ne trie pas : cela garde l'ordre de la fiche À L'INTÉRIEUR d'une section.
+	# La section `None` existe pour qu'aucune capacité ne disparaisse de la liste.
 	for section in SECTIONS_DES_SORTS:
 		if (section["costs"] as Array).has(GameConstants.AbilityCost.SLOT):
 			continue
@@ -1374,18 +1137,12 @@ func _texte_onglet_sorts() -> String:
 	return "\n".join(lignes)
 
 
-## ⭐⭐⭐ LES EMPLACEMENTS DE SORTS D'UN LANCEUR, EN UNE LIGNE (demande de l'auteur, 8 déc. 2026) :
-## « N1 : X/Y, N2 : X/Y — et si Y = 0 on n'affiche pas le niveau correspondant ».
+## Les emplacements de sorts d'un lanceur, en une ligne : « N1 : X/Y, N2 : X/Y ». X est ce qu'il RESTE, Y le
+## MAXIMUM (voir get_slots_libres et get_slots_max).
 ##
-## ⚠️ X EST CE QU'IL RESTE, Y LE MAXIMUM — la convention des feuilles de personnage (« 4/4 slots »),
-## et la seule réponse utile au moment de lancer : c'est ce qui diminue quand on lance, et ce que le
-## repos remplit (voir get_slots_libres et get_slots_max).
-## ⚠️ UN NIVEAU SANS EMPLACEMENT NE S'ÉCRIT PAS : pas de « N3 : 0/0 » qui allonge la ligne pour rien,
-## et surtout pas de ligne du tout pour un personnage qui n'a aucun emplacement.
-## ⚠️ Le niveau 0 n'existe pas ici : les tours de magie ne consomment rien (voir get_slots_max, qui a
-## le même garde-fou).
-## ⚠️ La ligne reste NUE — pas de préfixe, pas de gras : la colonne est étroite (voir la note sur
-## l'en-tête en deux lignes) et trois groupes « N1 : 4/4 · N2 : 3/3 » y tiennent déjà tout juste.
+## Un niveau sans emplacement ne s'écrit pas (pas de « N3 : 0/0 »), et un personnage sans aucun emplacement
+## n'écrit pas de ligne du tout. Le niveau 0 n'existe pas ici : les tours de magie ne consomment rien.
+## La ligne reste NUE — pas de préfixe, pas de gras : la colonne est étroite.
 func _texte_des_emplacements(p: FicheEntite) -> String:
 	var morceaux := PackedStringArray()
 	for niveau in range(1, NB_NIVEAUX_EMPLACEMENT):
@@ -1396,23 +1153,14 @@ func _texte_des_emplacements(p: FicheEntite) -> String:
 	return "  ·  ".join(morceaux)
 
 
-## ⭐⭐ LE NOM D'UN SORT PORTE SA DESCRIPTION EN INFO-BULLE. Godot sait afficher un texte au survol
-## d'un mot dans un RichTextLabel : c'est la balise `[hint=…]` (le pendant de push_hint), et le nom
-## reste écrit tel quel — la bulle ne remplace rien, elle s'ajoute. Un sort sans description s'écrit
-## exactement comme avant.
+## Le nom d'un sort porte sa description en INFO-BULLE, par la balise `[hint=…]` (le pendant de
+## push_hint) : la bulle s'ajoute, le nom reste écrit tel quel, et le nom se souligne (ce qui annonce qu'il
+## y a quelque chose à lire).
 ##
-## ⭐ Et le nom se SOULIGNE (RichTextLabel.hint_underlined, vrai par défaut) : c'est ce qui annonce
-## qu'il y a quelque chose à lire. Sans ce trait, personne ne songerait à survoler un nom de sort.
-##
-## ⚠️⚠️ LA VALEUR EST ENTRE GUILLEMETS, ET CE N'EST PAS COSMÉTIQUE (bug de la fiche, corrigé le 9 déc.
-## 2026). Godot accepte de QUOTER l'attribut d'une balise — « ' » comme « " » — donc une valeur NON
-## quotée qui contient un nombre IMPAIR de ces caractères n'a plus de fermeture : la balise ne se ferme
-## jamais, et Godot avale alors TOUT ce qu'elle devait contenir — le nom du sort compris. C'est ce qui
-## faisait disparaître une ligne de l'onglet des sorts, ou affichait la description entière à sa place,
-## selon la longueur (l'auteur l'a vu sur un parchemin de Boule de feu, dont la description porte
-## « aren't » : une apostrophe, donc impair).
-## ⚠️ La valeur quotée reste sûre parce que `_texte_pour_une_bulle` a DÉJÀ remplacé les guillemets
-## droits par des apostrophes : elle ne peut donc pas se fermer d'elle-même.
+## La valeur est ENTRE GUILLEMETS : Godot accepte de quoter l'attribut d'une balise, donc une valeur non
+## quotée contenant un nombre IMPAIR de guillemets ou d'apostrophes n'a plus de fermeture, et la balise
+## avale tout ce qu'elle devait contenir. La forme quotée reste sûre parce que `_texte_pour_une_bulle` a
+## DÉJÀ remplacé les guillemets droits par des apostrophes.
 func _nom_avec_sa_description(cap: FicheCapacite) -> String:
 	var bulle := _texte_pour_une_bulle(cap.description)
 	if bulle.is_empty():
@@ -1420,20 +1168,15 @@ func _nom_avec_sa_description(cap: FicheCapacite) -> String:
 	return "[hint=\"%s\"]%s[/hint]" % [bulle, _pour_le_bbcode(cap.nom)]
 
 
-## ⭐ LE TEXTE D'UNE INFO-BULLE. Une bulle est du texte SIMPLE — elle n'interprète pas le BBCode —
-## mais elle vit dans un ATTRIBUT de balise : une description qui contiendrait « ] » fermerait le
-## `[hint=…]` au milieu de la phrase, et tout le reste s'écrirait à la place du nom.
+## Le texte d'une info-bulle. Une bulle est du texte SIMPLE, mais elle vit dans un ATTRIBUT de balise :
+## une description contenant « ] » fermerait le `[hint=…]` au milieu de la phrase.
 ##
-## On réécrit donc les crochets et les guillemets, puis on PLIE les lignes à la largeur de la bulle
-## (voir GameConstants.LARGEUR_INFO_BULLE) : Godot ne coupe pas le texte d'une bulle, donc une
-## description d'une seule longue phrase — ce que portent les sorts importés — sortirait de l'écran.
+## On réécrit donc les crochets et les guillemets, puis on PLIE les lignes à la largeur de la bulle (voir
+## GameConstants.LARGEUR_INFO_BULLE) : Godot ne coupe pas le texte d'une bulle. Les paragraphes que la
+## description porte déjà sont gardés.
 ##
-## ⚠️ Les paragraphes que la description porte DÉJÀ sont gardés : eux seuls sont un choix d'auteur,
-## et c'est à ce signe qu'on reconnaît une description mise en forme d'une description brute.
-##
-## ⚠️ ON NE RETIRE PAS les balises BBCode d'une description, même si elles s'afficheraient telles
-## quelles : le motif qui les reconnaît emporterait aussi les notations du jeu — « frappe [1d6] »
-## perdrait ses dés. Entre deux lignes imparfaites, on garde celle qui ne perd rien.
+## On ne RETIRE PAS les balises BBCode d'une description : le motif qui les reconnaît emporterait aussi les
+## notations du jeu — « frappe [1d6] » perdrait ses dés.
 func _texte_pour_une_bulle(texte: String) -> String:
 	var propre := texte.replace("[", "(").replace("]", ")").replace("\"", "'")
 	propre = propre.replace("\r\n", "\n").replace("\r", "\n").strip_edges()
@@ -1443,16 +1186,14 @@ func _texte_pour_une_bulle(texte: String) -> String:
 	return "\n".join(lignes)
 
 
-## ⭐ PLIER UNE PHRASE AUX MOTS : rend des lignes d'au plus GameConstants.LARGEUR_INFO_BULLE
-## caractères, coupées au dernier espace qui tient — jamais au milieu d'un mot.
-##
-## ⚠️ Un mot PLUS LONG que la largeur est laissé entier : mieux vaut une ligne qui dépasse qu'un mot
-## tronqué, et c'est aussi ce qui garantit que la boucle s'arrête (chaque tour raccourcit le reste).
+## Plie une phrase aux mots : des lignes d'au plus GameConstants.LARGEUR_INFO_BULLE caractères, coupées au
+## dernier espace qui tient. Un mot PLUS LONG que la largeur est laissé entier — mieux vaut une ligne qui
+## dépasse qu'un mot tronqué, et la boucle s'arrête ainsi toujours.
 func _plier_aux_mots(phrase: String) -> PackedStringArray:
 	var lignes := PackedStringArray()
 	var reste := phrase.strip_edges()
 	while reste.length() > GameConstants.LARGEUR_INFO_BULLE:
-		# ⚠️ `rfind` rend −1 pour un `from` hors bornes : on lui donne la dernière place possible.
+		# `rfind` rend −1 pour un `from` hors bornes : on lui donne la dernière place possible.
 		var coupe := reste.rfind(" ", mini(GameConstants.LARGEUR_INFO_BULLE, reste.length() - 1))
 		if coupe <= 0:
 			break
@@ -1462,12 +1203,9 @@ func _plier_aux_mots(phrase: String) -> PackedStringArray:
 	return lignes
 
 
-## ⭐ ET LE NOM, LUI, EST DANS le BBCode (entre les bornes de la balise) : ses crochets s'écrivent
-## [lb] et [rb], la façon dont Godot demande un crochet LITTÉRAL. Sans cela, un sort nommé
-## « Épée [magique] » casserait la ligne de l'onglet — et le nom s'afficherait, lui, tel quel.
-##
-## ⚠️ EN DEUX TEMPS, par un jeton : `replace` revoit ce qu'il vient d'écrire, et le « ] » d'un
-## [lb] fraîchement posé serait repris par le passage suivant (« Épée [lb[rb]magique[rb] », mesuré).
+## Le nom, lui, est DANS le BBCode : ses crochets s'écrivent [lb] et [rb], la façon dont Godot demande un
+## crochet LITTÉRAL. En deux temps par un jeton, car `replace` revoit ce qu'il vient d'écrire : le « ] » d'un
+## [lb] fraîchement posé serait repris par le passage suivant.
 func _pour_le_bbcode(texte: String) -> String:
 	return (
 		texte
@@ -1478,24 +1216,16 @@ func _pour_le_bbcode(texte: String) -> String:
 	)
 
 
-## Vrai si la capacité se paie avec un EMPLACEMENT de sort : c'est le seul coût qui range les
-## sorts par niveau. NB_NIVEAUX_EMPLACEMENT est le nombre de niveaux déclarés par la fiche
-## (`spell_slots_max`), et un niveau hors bornes est ramené dans la plage : il n'existe pas.
-##
-## ⚠️ Le coût EFFECTIF, donc la FICHE est de la partie : une même capacité se paie en emplacement
-## pour un personnage et à volonté pour un autre (voir FicheEntite.cout_capacites).
+## Vrai si la capacité se paie avec un EMPLACEMENT de sort : c'est le seul coût qui range les sorts par
+## niveau. Le coût EFFECTIF est lu sur la FICHE : une même capacité se paie en emplacement pour un
+## personnage et à volonté pour un autre (voir FicheEntite.cout_capacites).
 func _est_a_emplacement(p: FicheEntite, cap: FicheCapacite) -> bool:
 	return p.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT
 
 
-## ⭐⭐⭐ TOUTES LES CAPACITÉS PASSIVES, SANS EXCEPTION (demande de l'auteur, 7 déc. 2026 : « mets toutes les
-## capacités passives dedans »). Un don passif y figure donc comme un trait de race — les deux règles de
-## l'auteur se REMPLACENT, elles ne se cumulent pas : sa demande précédente (« déplace les dons dans le
-## dernier onglet ») annule celle qui réservait les dons à l'onglet Status, et son test a été mis à jour en
-## conséquence (voir Tests/test_fiche_perso.gd::test_sorts_et_dons).
-##
-## ⚠️ La source est la même que celle des actives (`get_capacites_connues`) : c'est le `type` qui décide, pas
-## le conteneur où la capacité est rangée (voir _capacites_actives).
+## Toutes les capacités passives, sans exception : un don passif y figure comme un trait de race. La source
+## est la même que celle des actives (`get_capacites_connues`) — c'est le `type` qui décide, pas le
+## conteneur où la capacité est rangée (voir _capacites_actives).
 func _capacites_passives(p: FicheEntite) -> Array[FicheCapacite]:
 	var liste: Array[FicheCapacite] = []
 	for cap in p.get_capacites_connues():
@@ -1505,13 +1235,8 @@ func _capacites_passives(p: FicheEntite) -> Array[FicheCapacite]:
 	return liste
 
 
-## ⭐⭐⭐ LA SECONDE CATÉGORIE DE L'ONGLET (demande de l'auteur, 7 déc. 2026 : « déplace les dons dans le
-## dernier onglet sous les "Sorts & Pouvoirs (X)" et mets toutes les capacités passives dedans, tu nommes la
-## catégorie "Traits & Dons (X)" ; s'il n'y a rien comme au-dessus tu affiches "aucune capacité passive" à la
-## place de "aucune capacité active" — comme ça on a bien 2 catégories distinctes dans le même onglet »).
-##
-## ⚠️ ELLE S'ÉCRIT TOUJOURS, même vide : c'est ce qui fait deux catégories. Le nom porte sa description en
-## info-bulle, exactement comme un sort.
+## La seconde catégorie de l'onglet : « TRAITS & DONS ». Elle s'écrit TOUJOURS, même vide — c'est ce qui fait
+## deux catégories distinctes. Le nom porte sa description en info-bulle, comme un sort.
 func _ajouter_les_traits_et_dons(lignes: PackedStringArray, passifs: Array[FicheCapacite]) -> void:
 	lignes.append("")
 	lignes.append("[b]TRAITS & DONS (%d)[/b]" % passifs.size())
@@ -1522,9 +1247,8 @@ func _ajouter_les_traits_et_dons(lignes: PackedStringArray, passifs: Array[Fiche
 		lignes.append("%s  ·  [b]passif[/b]" % _nom_avec_sa_description(cap))
 
 
-## Les capacités qui se LANCENT : c'est leur `type` qui décide, PAS le conteneur où elles sont
-## rangées. Un don ACTIF — le souffle d'un dragonborn — est donc ici comme un sort, avec son
-## coût ; un don PASSIF n'y figure pas, il modifie la fiche en silence (voir « Dons »).
+## Les capacités qui se LANCENT : c'est leur `type` qui décide, PAS le conteneur où elles sont rangées. Un don
+## ACTIF — le souffle d'un dragonborn — est ici comme un sort, avec son coût ; un don PASSIF n'y figure pas.
 ## Triées par nom, pour ne pas bouger d'un affichage à l'autre.
 func _capacites_actives(p: FicheEntite) -> Array[FicheCapacite]:
 	var liste: Array[FicheCapacite] = []
@@ -1535,9 +1259,8 @@ func _capacites_actives(p: FicheEntite) -> Array[FicheCapacite]:
 	return liste
 
 
-## Les DONS et TALENTS du personnage, tels que le MOTEUR les voit (get_dons_et_talents) : ce qu'il
-## tient de son espèce ou de son métier. Ils peuvent être ACTIFS — ils figurent alors aussi dans
-## « Sorts & Pouvoirs », et c'est normal : l'un dit d'où ils viennent, l'autre ce qu'on en fait.
+## Les DONS et TALENTS du personnage, tels que le MOTEUR les voit (get_dons_et_talents). Ceux qui sont ACTIFS
+## figurent aussi dans « Sorts & Pouvoirs » : l'un dit d'où ils viennent, l'autre ce qu'on en fait.
 func _dons(p: FicheEntite) -> Array[FicheCapacite]:
 	var liste := p.get_dons_et_talents()
 	liste.sort_custom(func(a: FicheCapacite, b: FicheCapacite) -> bool: return a.nom < b.nom)
@@ -1555,9 +1278,8 @@ func _texte_etats(p: FicheEntite) -> String:
 	return ", ".join(morceaux)
 
 
-## Les types de dégâts à parcourir pour ce personnage : d'abord ceux du SYSTÈME de la partie
-## (c'est l'ordre et le vocabulaire du jeu joué), puis ceux qu'il déclare en plus — une fiche
-## peut porter un type hors système, et on ne cache jamais une donnée.
+## Les types de dégâts à parcourir : d'abord ceux du SYSTÈME de la partie (ordre et vocabulaire du jeu joué),
+## puis ceux que la fiche déclare en plus — on ne cache jamais une donnée.
 func _types_de_defense(p: FicheEntite) -> Array:
 	var types: Array = []
 	for type_degat in GameConstants.get_types_du_systeme(GameState.systeme_de_regles):
@@ -1565,10 +1287,9 @@ func _types_de_defense(p: FicheEntite) -> Array:
 	var hors_systeme: Array = []
 	for dictionnaire in [p.resistances, p.reduction]:
 		for type_degat in dictionnaire:
-			# ⚠️ Une clé ÉCRITE À LA MAIN peut être le NOM du type (« Poison ») au lieu de sa clé
-			# dans l'énuméré : le moteur cherche la clé exacte et ne trouverait rien, et la passer
-			# ici ferait planter l'écran. On ne garde donc que de VRAIS types — les autres sont
-			# montrés à part (voir _cles_de_type_inconnues), pour que rien ne disparaisse en silence.
+			# Une clé ÉCRITE À LA MAIN peut être le NOM du type (« Poison ») au lieu de sa clé dans
+			# l'énuméré : le moteur cherche la clé exacte et la passer ici ferait planter l'écran. On ne
+			# garde donc que de VRAIS types — les autres sont montrés à part (voir _cles_de_type_inconnues).
 			if typeof(type_degat) != TYPE_INT:
 				continue
 			if not types.has(type_degat) and not hors_systeme.has(type_degat):
@@ -1577,10 +1298,9 @@ func _types_de_defense(p: FicheEntite) -> Array:
 	return types + hors_systeme
 
 
-## Les clés de type que le moteur ne peut PAS lire : une fiche écrite à la main porte parfois le NOM
-## du type (« Poison ») au lieu de sa clé dans l'énuméré (`GameConstants.TypeDegats.POISON`), et le
-## moteur cherche la clé exacte — la résistance ne compterait alors jamais, sans rien dire.
-## On rend ces noms fautifs, à charge de l'écran de les MONTRER : une donnée muette est un piège.
+## Les clés de type que le moteur ne peut PAS lire : une fiche écrite à la main porte parfois le NOM du type
+## (« Poison ») au lieu de sa clé dans l'énuméré (`GameConstants.TypeDegats.POISON`), et la résistance ne
+## compterait alors jamais. Rendues à charge pour l'écran de les MONTRER.
 func _cles_de_type_inconnues(p: FicheEntite) -> Array:
 	var inconnues: Array = []
 	for dictionnaire in [p.resistances, p.reduction]:
@@ -1592,17 +1312,14 @@ func _cles_de_type_inconnues(p: FicheEntite) -> Array:
 
 
 ## Une ligne de défense pour un type de dégâts, colorée selon ce qu'elle dit, et qui porte son MOT :
-## « Froid : -50 %  ·  vulnérable » (rouge), « Tranchant : 25 %  ·  résistant » (bleu),
-## « Mécanique : 100 %  ·  immunisé » (bleu) et « Feu : 150 %  ·  absorbe » (vert).
-## Vide si ce type ne dit rien pour ce personnage.
+## « Froid : -50 %  ·  vulnérable » (rouge), « Tranchant : 25 %  ·  résistant » (bleu), « Mécanique : 100 %
+## ·  immunisé » (bleu), « Feu : 150 %  ·  absorbe » (vert). Vide si ce type ne dit rien.
 ##
-## Il n'y a qu'une grandeur par type, la résistance, et c'est elle qui décide du mot :
+## Une seule grandeur décide du mot et de la couleur :
 ##   • sous zéro, elle AGGRAVE                    → vulnérable
 ##   • jusqu'à 100 %, elle RÉDUIT                 → résistant
 ##   • à 100 % pile, elle arrête tout             → immunisé
 ##   • au-delà, la cible se nourrit de l'élément  → absorbe
-## La couleur suit la même échelle, et il n'y a pas deux mécaniques : l'absorption EST une
-## résistance au-delà de 100 %.
 func _ligne_de_defense(p: FicheEntite, type_degat: GameConstants.TypeDegats) -> String:
 	var resistance := p.get_resistance_totale(type_degat)
 	if resistance == 0:
@@ -1653,43 +1370,32 @@ func _ajouter_section_par_type(
 		lignes.append("%s : %d%s" % [GameConstants.get_nom_type_degats(type_degat), valeurs[type_degat], suffixe])
 		ecrit = true
 	if not ecrit:
-		# ⚠️ SANS PARENTHÈSES (demande de l'auteur, 8 déc. 2026 : « j'ai toujours les parenthèses dans la
-		# liste des réductions ça fait bizarre »). Une parenthèse est une INCISE, et elle a sa place dans
-		# une phrase ; sous un titre, où elle est la seule chose écrite, elle ne dit rien de tel. La
-		# fiche écrit déjà « aucune » tout court pour les résistances, quelques lignes plus haut : les
-		# deux listes se lisent maintenant pareil. ⚠️ Cette fonction n'a qu'un appelant (les RÉDUCTIONS).
+		# SANS PARENTHÈSES, comme la liste des résistances : sous un titre, « aucune » se lit seul. Cette
+		# fonction n'a qu'un appelant (les RÉDUCTIONS).
 		lignes.append("aucune")
 
 
-## Le SYSTÈME de la partie, et la SEULE question que cette fiche lui pose : « est-ce le d20 ? » (21 déc. 2026).
-##
-## ⭐⭐⭐ LE SRPG SE LIT COMME LE d100, ET LA FICHE N'A DONC RIEN DE PLUS À SAVOIR : ses quatre valeurs dérivées
-## (Att/Mag/Def/Mdf), sa RM en pourcentage, ses sigles (voir GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME) sont
-## ceux du d100 — il en descend. Écrit UNE fois, ici : deux `get_systeme_de_regles() == D100 or … == SRPG` dans la
-## même colonne seraient deux occasions de n'en corriger qu'un.
+## Le SYSTÈME de la partie, et la SEULE question que cette fiche lui pose : « est-ce le d20 ? ». Le SRPG se lit
+## comme le d100, dont il descend : mêmes quatre valeurs dérivées (Att/Mag/Def/Mdf), même RM en pourcentage,
+## mêmes sigles (voir GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME).
 static func est_le_d20() -> bool:
 	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20
 
 
-## …et l'autre question de cette fiche : « est-ce le SRPG ? » (21 déc. 2026). Elle n'a que TROIS réponses à
-## changer — les lignes que ce système n'a pas (RM, RM états, DIS) et les six valeurs de combat qu'il a en plus
-## (PRE, ESQ, CRT, EVI, PWR, RFL, voir ReglesStrategiques) — et elle est écrite une fois pour la même raison.
+## L'autre question de cette fiche : « est-ce le SRPG ? » — les lignes que ce système n'a pas (RM, RM états,
+## DIS) et les six valeurs de combat qu'il a en plus (PRE, ESQ, CRT, EVI, PWR, RFL, voir ReglesStrategiques).
 static func est_le_srpg() -> bool:
 	return GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG
 
 
-## Caractéristiques affichées dans la colonne de gauche : [libellé, nom pour get_stat_totale()].
-## Ce sont celles du SYSTÈME DE LA PARTIE (le d100 n'a ni Sagesse ni Chance, il a Mental et
-## Agilité ; le SRPG les a toutes les sept, Chance comprise).
+## Caractéristiques affichées dans la colonne de gauche : [libellé, nom pour get_stat_totale()]. Ce sont celles
+## du SYSTÈME DE LA PARTIE (le d100 n'a ni Sagesse ni Chance, il a Mental et Agilité ; le SRPG les a toutes les
+## sept, Chance comprise).
 ##
-## ⚠️ Les DÉFENSES n'y sont pas, et c'est volontaire : elles ne se lisent pas comme un nombre nu.
-## Les sauvegardes du d20 s'écrivent « +3 (13) » et la RM est un POURCENTAGE — la fiche les écrit
-## donc à leur place, en clair (voir _texte_onglet_caracteristiques).
-##
-## ⭐⭐⭐ LES SIGLES SONT CEUX DU SYSTÈME (demande de l'auteur, 21 déc. 2026) : sa feuille SRPG écrit FOR, DEF,
-## SKL, SPD, MAG, RES, LCK là où le d100 écrit FOR, CON, DEX, AGI, INT, MEN — mêmes clés, autre lecture.
-## ⚠️ L'ORDRE AUSSI EST LE SIEN (« FOR, DEF, SKL, SPD, MAG, RES, LCK ») : il vient de la LISTE du système
-## (voir GameConstants.STATS_SYSTEME_SRPG), pas d'ici — la création et la fiche lisent donc le même.
+## Les DÉFENSES n'y sont pas : elles ne se lisent pas comme un nombre nu (voir
+## _texte_onglet_caracteristiques). Les SIGLES et l'ORDRE sont ceux du système — la feuille SRPG écrit FOR,
+## DEF, SKL, SPD, MAG, RES, LCK là où le d100 écrit FOR, CON, DEX, AGI, INT, MEN — et viennent de la LISTE du
+## système (voir GameConstants.STATS_SYSTEME_SRPG, GameConstants.ABREVIATIONS_STATS_PAR_SYSTEME).
 static func get_caracteristiques_affichees() -> Array:
 	var lignes: Array = []
 	var systeme: GameConstants.SystemeRegles = GameState.get_systeme_de_regles()
@@ -1697,14 +1403,12 @@ static func get_caracteristiques_affichees() -> Array:
 		lignes.append([GameConstants.get_abrege_stat(cle, systeme), cle])
 	return lignes
 
-## Les trois défenses de sauvegarde du d20 : [abrégé, nom pour get_stat_totale()]. Ce sont des
-## DÉFENSES : elles valent 10 + la sauvegarde, et s'affichent donc avec la classe d'armure.
+## Les trois défenses de sauvegarde du d20 : [abrégé, nom pour get_stat_totale()]. Ce sont des DÉFENSES : elles
+## valent 10 + la sauvegarde, et s'affichent donc avec la classe d'armure.
 ##
-## ⭐⭐⭐ LES MOTS ET L'ORDRE SONT LUS, PAS ÉCRITS ICI (24 déc. 2026) : l'ordre vient des RÈGLES
-## (`ReglesD20.DEFENSES_DE_SAUVEGARDE`, « dans l'ordre où elles se déclarent partout ailleurs ») et les
-## abréviations du CATALOGUE (`GameConstants.get_abrege_defense_de_sauvegarde`), parce que la fiche
-## d'ADVERSAIRE écrit ces trois mêmes lignes depuis ce jour-là — et un fichier du moteur ne peut pas lire une
-## constante d'écran. C'est ce qui leur vaut d'être ici toutes les deux, et non recopiées.
+## L'ordre vient des RÈGLES (`ReglesD20.DEFENSES_DE_SAUVEGARDE`) et les abréviations du CATALOGUE
+## (`GameConstants.get_abrege_defense_de_sauvegarde`) : la fiche d'ADVERSAIRE écrit ces mêmes lignes, et un
+## fichier du moteur ne peut pas lire une constante d'écran.
 static func get_defenses_de_sauvegarde() -> Array:
 	var lignes: Array = []
 	for cle in ReglesD20.DEFENSES_DE_SAUVEGARDE:
@@ -1736,30 +1440,27 @@ func _rafraichir_equipement() -> void:
 			btn_retirer.pressed.connect(_on_retirer_pressed.bind(item, slot))
 			ligne.add_child(btn_retirer)
 
-		# ⭐ LA LIGNE EST RESSERRÉE DE QUELQUES PIXELS (voir _resserrer) : treize emplacements en
-		# rendent la place au sac, sans que deux lignes se confondent au clic.
+		# La ligne est resserrée de quelques pixels (voir _resserrer) : treize emplacements rendent la place
+		# au sac, sans que deux lignes se confondent au clic.
 		for enfant in ligne.get_children():
 			if enfant is Control:
 				_resserrer(enfant as Control)
 		liste_equip_perso.add_child(ligne)
 
-	# ⭐⭐⭐ L'ÉQUIPEMENT DIT SA HAUTEUR, ET ON LA LUI REDONNE À CHAQUE FOIS — deux fois, et c'est
-	# nécessaire : ⚠️ le signal `minimum_size_changed` (voir _ajuster_les_deux_listes) ne se déclenche que
-	# si la hauteur CHANGE, or rebâtir les mêmes treize lignes la laisse identique. On réaffirme donc ici :
-	# tout de suite (le cas courant, où les métriques sont connues), et à la fin de l'image — le seul
-	# moment où un tout premier remplissage connaît la hauteur de ses lignes, la fenêtre n'ayant pas
-	# encore la sienne.
+	# L'équipement redit sa hauteur à chaque fois, deux fois : `minimum_size_changed` ne se déclenche que si
+	# la hauteur CHANGE, or rebâtir les mêmes treize lignes la laisse identique. Tout de suite, puis à la fin
+	# de l'image — le seul moment où un premier remplissage connaît la hauteur de ses lignes.
 	_ajuster_la_hauteur_de_l_equipement()
 	_ajuster_la_hauteur_de_l_equipement.call_deferred()
 
 
-## ⭐ LA HAUTEUR DE L'ÉQUIPEMENT, MESURÉE SUR SES PROPRES LIGNES : il réclame exactement ce que ses
-## treize emplacements occupent, et rien de plus — le reste de la colonne va au sac, qui défile.
+## La hauteur de l'équipement, mesurée sur ses propres lignes : il réclame exactement ce que ses treize
+## emplacements occupent, le reste de la colonne va au sac, qui défile.
 func _ajuster_la_hauteur_de_l_equipement() -> void:
 	if scroll_equip_perso == null or liste_equip_perso == null:
 		return
 	var naturel := liste_equip_perso.get_combined_minimum_size().y
-	# ⚠️ UN CONTENU QUI NE SAIT PAS ENCORE SA TAILLE NE DIT RIEN : lui donner zéro comme hauteur ferait
+	# Un contenu qui ne sait pas encore sa taille ne dit rien : lui donner zéro comme hauteur ferait
 	# disparaître la liste. On attend le prochain `minimum_size_changed` (voir _ajuster_les_deux_listes).
 	if naturel <= 0.0:
 		return
@@ -1806,10 +1507,8 @@ func _rafraichir_inventaire() -> void:
 				btn_donner.pressed.connect(_on_donner_pressed.bind(item))
 				ligne.add_child(btn_donner)
 
-				# ⭐⭐ JETER L'OBJET (demande de l'auteur : « un bouton pour pouvoir jeter les objets depuis
-				# l'inventaire et depuis le coffre de la ville »). C'est ICI qu'on le cherche — dans la liste
-				# du sac, à côté d'Équiper et Donner — et il fait exactement le même geste que celui du
-				# dialogue de bourse (voir _jeter_un_objet : confirmation, et jamais pour un objet de quête).
+				# JETER L'OBJET, dans la liste du sac à côté d'Équiper et Donner : même geste que celui du
+				# dialogue de bourse (voir _jeter_un_objet : confirmation, jamais pour un objet de quête).
 				if item.type != GameConstants.TypeItem.OBJET_QUETE:
 					var btn_jeter := Button.new()
 					btn_jeter.text = "Jeter"
@@ -1819,20 +1518,15 @@ func _rafraichir_inventaire() -> void:
 					btn_jeter.pressed.connect(_jeter_un_objet.bind(item, false))
 					ligne.add_child(btn_jeter)
 
-		# ⭐ La ligne du sac se resserre comme celles de l'équipement (voir _resserrer) : on gagne des
-		# objets visibles dans la place que le sac a reçue.
+		# La ligne du sac se resserre comme celles de l'équipement (voir _resserrer).
 		for enfant in ligne.get_children():
 			if enfant is Control:
 				_resserrer(enfant as Control)
 		liste_inv_perso.add_child(ligne)
 
 
-## ⭐⭐ RESSERRER UNE LIGNE D'OBJET DE QUELQUES PIXELS (demande de l'auteur : « tu peux resserrer les
-## lignes d'emplacement même s'il n'y a que quelques pixels »).
-##
-## ⚠️ ON NE TOUCHE NI À LA POLICE NI AU DESSIN DU BOUTON : on reprend le style du thème et on rogne ses
-## seules marges INTÉRIEURES. Le bouton garde son cadre, sa couleur et sa police — il perd juste l'air
-## qu'il avait autour de son texte. Un style écrit à la main l'aurait fait ressembler à autre chose.
+## Resserre une ligne d'objet de quelques pixels : on reprend le style du thème et on rogne ses seules marges
+## INTÉRIEURES. Le bouton garde son cadre, sa couleur et sa police.
 func _resserrer(bouton: Control) -> void:
 	if not (bouton is Button):
 		return
@@ -1842,7 +1536,7 @@ func _resserrer(bouton: Control) -> void:
 	var serre := style.duplicate() as StyleBox
 	if serre == null:
 		return
-	# ⚠️ Une marge à -1 veut dire « prends la valeur du thème » : la rogner donnerait un nombre négatif.
+	# Une marge à -1 veut dire « prends la valeur du thème » : la rogner donnerait un nombre négatif.
 	if serre.content_margin_top > 0.0:
 		serre.content_margin_top = maxf(0.0, serre.content_margin_top - MARGE_ROGNEE)
 	if serre.content_margin_bottom > 0.0:
@@ -1850,17 +1544,13 @@ func _resserrer(bouton: Control) -> void:
 	bouton.add_theme_stylebox_override("normal", serre)
 
 
-## ⭐⭐⭐ LA COULEUR D'UN OBJET QUE LE HÉROS A RECONNU (demande de l'auteur, 8 déc. 2026 : « on mettra le
-## nom surligné d'une couleur? »). Le nom change déjà tout seul — `FicheItem.get_nom_affiche()` rend le
-## vrai nom dès que `est_identifie` est vrai — mais le JOUEUR, lui, ne peut pas le savoir : il ne se
-## souvient pas quel objet était « Épée étrange » il y a dix heures de jeu. La couleur est ce souvenir.
-## ⚠️ C'EST UN RÉGLAGE : change la teinte ici, c'est la seule ligne à toucher. L'or doux dit « reconnu, et
-## ça valait la peine de le savoir » — un objet ordinaire ne se souligne pas (voir `_creer_bouton_objet`).
+## Couleur du nom d'un objet que le héros a RECONNU : `FicheItem.get_nom_affiche()` rend le vrai nom dès que
+## `est_identifie` est vrai, mais le joueur ne se souvient pas quel objet était « Épée étrange ».
+## Réglage : changer la teinte ici suffit (voir `_creer_bouton_objet`).
 const COULEUR_OBJET_IDENTIFIE := Color(0.95, 0.82, 0.42)
 
-## ⭐⭐ ET SEULS LES OBJETS QUI AVAIENT QUELQUE CHOSE À CACHER SE SOULIGNENT : `dd_identification > 0` est
-## la marque de ceux-là (voir FicheItem). Une potion de soin, que tout le monde reconnaît, reste dans la
-## teinte ordinaire — sinon toute la fiche serait dorée et la couleur ne dirait plus rien.
+## Seuls les objets qui avaient quelque chose à cacher se soulignent : `dd_identification > 0` est la marque
+## de ceux-là (voir FicheItem). Une potion de soin reste dans la teinte ordinaire.
 static func est_un_objet_reconnu(item: FicheItem) -> bool:
 	return item != null and item.est_identifie and item.dd_identification > 0
 
@@ -1871,9 +1561,8 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 	bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bouton.focus_mode = Control.FOCUS_NONE
-	# ⚠️ PAS de `clip_text` : un nom long doit s'AFFICHER en entier (« Greataxe », « Greatsword of
-	# the Fallen Kings ») — la colonne du milieu est large, et la ligne défile au besoin. C'était
-	# la cause du nom tronqué signalé par l'auteur.
+	# PAS de `clip_text` : un nom long doit s'AFFICHER en entier (« Greatsword of the Fallen Kings ») — la
+	# colonne du milieu est large, et la ligne défile au besoin.
 
 	if item == null:
 		bouton.text = "%s : [Vide]" % nom_slot
@@ -1886,9 +1575,8 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 		libelle = item.get_nom_affiche()
 	else:
 		libelle = "%s : %s" % [nom_slot, item.get_nom_affiche()]
-	# ⭐⭐⭐ LA RÉSERVE DE L'OBJET SE LIT SUR SA LIGNE (voir FicheItem.get_charges_texte) : une baguette à
-	# charges qui n'annonce pas son compte est une règle invisible, et l'auteur croirait à un objet
-	# cassé. ⚠️ Un objet SANS réserve ne dit rien de plus — c'est la retenue du reste de la fiche.
+	# La RÉSERVE de l'objet se lit sur sa ligne (voir FicheItem.get_charges_texte) : une baguette qui
+	# n'annonce pas son compte est une règle invisible. Un objet sans réserve ne dit rien de plus.
 	var charges := item.get_charges_texte()
 	if not charges.is_empty():
 		libelle = "%s (%s)" % [libelle, charges]
@@ -1896,21 +1584,18 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 		libelle = "▶ " + libelle
 	bouton.text = libelle
 
-	# ⭐⭐⭐ LE NOM SURLIGNÉ D'UN OBJET RECONNU (voir COULEUR_OBJET_IDENTIFIE) : c'est le même geste que la
-	# ligne « [Vide] » juste au-dessus, et il ne touche ni la police ni le cadre — seulement la teinte du
-	# texte. Un objet ordinaire garde la sienne : si tout était doré, la couleur ne dirait plus rien.
+	# Le NOM SURLIGNÉ d'un objet reconnu (voir COULEUR_OBJET_IDENTIFIE) : seule la teinte du texte change.
 	if est_un_objet_reconnu(item):
 		bouton.add_theme_color_override("font_color", COULEUR_OBJET_IDENTIFIE)
 
-	# Aperçu rapide des modificateurs directement dans l'info-bulle. ⚠️ Une arme du d100 n'y met
-	# pas de dégâts : son système ne lance pas de dé pour frapper, et get_degats_texte() rend alors
-	# une chaîne vide (un «  | Att +2 » en tête serait laid).
+	# Aperçu rapide des modificateurs dans l'info-bulle. Une arme du d100 n'y met pas de dégâts :
+	# get_degats_texte() rend alors une chaîne vide.
 	var resume := item.get_bonus_texte()
 	var degats := item.get_degats_texte()
 	if not degats.is_empty():
 		resume = degats if resume.is_empty() else "%s | %s" % [degats, resume]
-	# L'info-bulle porte le NOM ENTIER en tête (sans le repère « ▶ » de la sélection) : même si la
-	# ligne manque un jour de place, le nom complet reste lisible au survol.
+	# L'info-bulle porte le NOM ENTIER en tête (sans le repère « ▶ » de la sélection) : le nom complet reste
+	# lisible au survol même si la ligne manque de place.
 	var infobulle := item.get_nom_affiche()
 	if not nom_slot.is_empty():
 		infobulle = "%s : %s" % [nom_slot, item.get_nom_affiche()]
@@ -1933,20 +1618,16 @@ func _selectionner(item: FicheItem) -> void:
 	_rafraichir_equipement()
 	_rafraichir_inventaire()
 	_rafraichir_detail()
-	# ⭐⭐⭐ LE JET D'IDENTIFICATION PART AU CLIC SUR L'OBJET (demande de l'auteur, 8 déc. 2026 : « on lance
-	# le jet quand on clique sur l'item mais on ne peut tenter qu'une identification toutes les 24h »).
-	# ⚠️ `peut_tenter` répond aux DEUX questions d'un coup — l'objet cache-t-il encore quelque chose
-	# (DD > 0, pas encore reconnu) et les 24 h sont-elles écoulées — donc un objet ordinaire ne déclenche
-	# jamais rien, et un objet raté ne se relance pas avant demain.
-	# ⚠️ APRÈS `_rafraichir_detail` ET NON AVANT : le détail se reconstruit entièrement, et le verdict
-	# écrit juste après serait effacé par ce rafraîchissement.
+	# Le jet d'IDENTIFICATION part au clic sur l'objet. `peut_tenter` répond aux DEUX questions : l'objet
+	# cache-t-il encore quelque chose (DD > 0, pas encore reconnu) et les 24 h sont-elles écoulées.
+	# APRÈS `_rafraichir_detail` et non avant : le détail se reconstruit entièrement et effacerait le verdict.
 	if Identification.peut_tenter(item):
 		_tenter_identification(item)
 
 
-## ⭐⭐⭐ CE QUI SE PASSE QUAND ON CLIQUE SUR UN OBJET MYSTÉRIEUX : on jette, on le raconte, et on
-## redessine — parce qu'un succès change le NOM de l'objet (voir FicheItem.get_nom_affiche), donc sa ligne.
-## ⚠️ Le message sort de la règle (`Identification.tenter_d_identifier`) : l'écran ne décide de rien.
+## L'identification d'un objet mystérieux : on jette, on le raconte, et on redessine — un succès change le NOM
+## de l'objet (voir FicheItem.get_nom_affiche), donc sa ligne. Le message sort de la règle
+## (`Identification.tenter_d_identifier`) : l'écran ne décide de rien.
 func _tenter_identification(item: FicheItem) -> void:
 	var rapport := Identification.tenter_d_identifier(perso_actuel, item)
 	if rapport.is_empty():
@@ -1970,10 +1651,8 @@ func _rafraichir_detail() -> void:
 		label_detail.text = "[color=#%s]Clique sur un objet de l'équipement ou du sac pour voir son détail.[/color]" % COULEUR_INFOS.to_html(false)
 		return
 
-	# ⭐ LA DESCRIPTION EST ÉCRITE AILLEURS (`DescriptionObjet`) : le marchand montre exactement la
-	# même, et une ligne ajoutée là-bas profite aux deux écrans. Ici, on lui donne le PERSONNAGE
-	# pour qu'il ajoute la comparaison « Sur Torse : … » — et seulement quand on peut agir dessus
-	# (en lecture seule, on consulte l'objet, on ne compare pas des statistiques).
+	# La DESCRIPTION est écrite ailleurs (`DescriptionObjet`), partagée avec le marchand. On lui donne le
+	# PERSONNAGE pour qu'il ajoute la comparaison « Sur Torse : … » — sauf en lecture seule.
 	var pour_comparer := perso_actuel if not mode_lecture_seule else null
 	label_detail.text = DescriptionObjet.get_texte(objet_selectionne, pour_comparer)
 
@@ -2083,42 +1762,33 @@ func _creer_dialogue_don() -> void:
 ## ==============================================================================
 ## LA BOURSE D'ÉQUIPE (déposer et reprendre)
 ## ==============================================================================
-## ⭐ C'EST LE MÊME SAC QUE LE MARCHAND APPELLE « VOTRE BOURSE » : `GameState.inventaire_guilde`,
-## celui où tombe le butin des coffres (voir dungeon.gd, _donner_le_butin). Sans cette fenêtre, un
-## personnage n'avait AUCUN moyen d'y déposer ce qu'il porte ni d'y reprendre quoi que ce soit.
+## C'est le sac que le marchand appelle « VOTRE BOURSE » : `GameState.inventaire_guilde`, où tombe le butin
+## des coffres (voir dungeon.gd, _donner_le_butin).
 ##
-## ⭐ ELLE EST UN SERVICE DE LIEU : on y touche à l'AUBERGE, et nulle part ailleurs. La règle se lit
-## sur le SITE où l'on se trouve (`FicheSite.has_inn`, via `a_un_service`) et non sur l'écran qui a
-## ouvert la fiche — la taverne et l'auberge de la ville y donnent donc accès, un donjon non.
+## Service de LIEU : on y touche à l'AUBERGE, et nulle part ailleurs. La règle se lit sur le SITE où l'on se
+## trouve (`FicheSite.has_inn`, via `a_un_service`), pas sur l'écran qui a ouvert la fiche.
 ##
-## ⚠️ On ne propose que le SAC, jamais l'équipement : un objet porté se retire d'abord (bouton
-## « Retirer », colonne Équipement) — on ne se déshabille pas d'un clic dans une bourse.
+## Seul le SAC est proposé, jamais l'équipement : un objet porté se retire d'abord (bouton « Retirer »).
 
-## Le bouton n'est pas grisé mais CACHÉ : un bouton grisé ne dirait pas pourquoi, et il ne doit pas
-## occuper la place dans un donjon où la bourse n'existe pas.
+## Le bouton n'est pas grisé mais CACHÉ : un bouton grisé ne dirait pas pourquoi.
 func _rafraichir_bourse_d_equipe() -> void:
 	if _bouton_bourse == null:
 		return
 	_bouton_bourse.visible = _a_acces_a_la_bourse()
 
 
-## A-t-on le droit de toucher à la bourse commune ? Il faut y être invité par le LIEU, et avoir la
-## main libre (ni consultation, ni tour de combat).
+## A-t-on le droit de toucher à la bourse commune ? Il faut y être invité par le LIEU, et avoir la main
+## libre (ni consultation, ni tour de combat).
 func _a_acces_a_la_bourse() -> bool:
 	if mode_lecture_seule or mode_equipement_seul:
 		return false
-	# ⭐⭐⭐ D'ABORD LA TAVERNE (demande de l'auteur, 8 déc. 2026) : c'est le seul endroit d'où l'on gère
-	# la réserve commune. Sans ce drapeau, la fiche ouverte depuis la CARTE laissait le bouton visible
-	# — l'équipe partie en voyage est encore « en ville » pour les deux conditions ci-dessous.
+	# D'ABORD LA TAVERNE : seul endroit d'où l'on gère la réserve commune. Sans ce drapeau, la fiche ouverte
+	# depuis la CARTE laissait le bouton visible — l'équipe partie en voyage est encore « en ville ».
 	if not bourse_autorisee:
 		return false
-	# ⭐⭐ ET IL FAUT Y ÊTRE, À L'AU BERGE. ⚠️ On interroge LE PERSONNAGE dont on regarde la fiche, pas
-	# l'équipe active : celle d'un personnage au repos n'est pas la même, et l'écran peut très bien
-	# être celui du hub, qui EST une ville. Un personnage garé au fond d'un donjon n'a donc pas le
-	# coffre de la ville (l'auteur : « les personnages d'une équipe en exploration ne peuvent pas
-	# bénéficier des options de la ville (coffre, auberge, temple) »).
-	# ⚠️ Le MARCHAND n'a pas cette garde : la vente passe par le coffre de l'équipe (demande de
-	# l'auteur) — lui seul décide de ce qu'on peut vendre d'ici.
+	# Et il faut y être, à l'AUBERGE. On interroge LE PERSONNAGE dont on regarde la fiche, pas l'équipe
+	# active : un personnage garé au fond d'un donjon n'a pas le coffre de la ville. Le MARCHAND n'a pas
+	# cette garde : la vente passe par le coffre de l'équipe.
 	if not GameState.personnage_est_a_l_auberge(perso_actuel):
 		return false
 	return GameState.site_actuel != null and GameState.site_actuel.a_un_service("auberge")
@@ -2200,15 +1870,11 @@ func _remplir_dialogue_bourse() -> void:
 					_jeter_un_objet.bind(item, false))
 
 
-## ⭐⭐ JETER UN OBJET — le geste qui s'en débarrasse POUR TOUJOURS (demande de l'auteur : « un bouton pour
-## pouvoir jeter les objets depuis l'inventaire et depuis le coffre de la ville (objets non-quête
-## évidemment) »).
+## Jeter un objet — le geste qui s'en débarrasse POUR TOUJOURS, depuis l'inventaire ou le coffre de la ville.
 ##
-## ⚠️ UN OBJET DE QUÊTE NE SE JETTE PAS : la règle est dans la DONNÉE (`TypeItem.OBJET_QUETE`), pas dans
-## l'écran — et le bouton n'est même pas construit pour lui (voir _ajouter_ligne_bourse).
-## ⚠️ ON DEMANDE CONFIRMATION : un clic de trop ferait disparaître une relique sans retour.
-## ⭐ Le sac a changé : la CHARGE du porteur est recalculée. C'est elle qui décide de son palier
-## d'encombrement, et elle se recalcule, elle ne se stocke pas (voir Charge).
+## Un objet de QUÊTE ne se jette pas : la règle est dans la DONNÉE (`TypeItem.OBJET_QUETE`), et le bouton
+## n'est même pas construit pour lui (voir _ajouter_ligne_bourse). Une confirmation est demandée.
+## Le sac change : la CHARGE du porteur est recalculée, elle ne se stocke pas (voir Charge).
 func _jeter_un_objet(item: FicheItem, depuis_la_reserve: bool) -> void:
 	if item == null:
 		return
@@ -2225,16 +1891,15 @@ func _jeter_un_objet(item: FicheItem, depuis_la_reserve: bool) -> void:
 
 
 ## La confirmation : une boîte créée pour la circonstance, qui se libère elle-même. Le bouton qui confirme
-## porte le mot du GESTE (« Jeter »), jamais un « OK » qui ne dit rien.
+## porte le mot du geste (« Jeter »).
 func _confirmer(titre: String, texte: String, action: Callable) -> void:
 	var boite := ConfirmationDialog.new()
 	boite.title = titre
 	boite.dialog_text = texte
 	boite.ok_button_text = "Jeter"
 	boite.cancel_button_text = "Annuler"
-	# ⚠️ NON EXCLUSIVE : la bourse est déjà une fenêtre exclusive ouverte par-dessus le jeu, et Godot
-	# refuse une seconde fenêtre exclusive fille de la même racine (« the parent window already has
-	# another exclusive child »). La confirmation se pose donc par-dessus, sans réclamer l'exclusivité.
+	# NON EXCLUSIVE : la bourse est déjà une fenêtre exclusive fille de la même racine, et Godot refuse une
+	# seconde fenêtre exclusive (« the parent window already has another exclusive child »).
 	boite.exclusive = false
 	boite.confirmed.connect(action)
 	boite.confirmed.connect(boite.queue_free)
@@ -2243,8 +1908,8 @@ func _confirmer(titre: String, texte: String, action: Callable) -> void:
 	boite.popup_centered()
 
 
-## Le geste lui-même, une fois confirmé : l'exemplaire désigné quitte son propriétaire, et la liste se
-## redessine aussitôt — le joueur doit VOIR que c'est parti.
+## Le geste lui-même, une fois confirmé : l'exemplaire désigné quitte son propriétaire, et les listes se
+## redessinent aussitôt.
 func _jeter_pour_de_bon(item: FicheItem, depuis_la_reserve: bool) -> void:
 	if item == null:
 		return
@@ -2255,8 +1920,7 @@ func _jeter_pour_de_bon(item: FicheItem, depuis_la_reserve: bool) -> void:
 			return
 		perso_actuel.inventaire.erase(item)
 		perso_actuel.rafraichir_charge()
-	# ⭐ LES DEUX LISTES SE REDESSINENT : celle du sac de la fiche, et celle de la bourse quand elle est
-	# ouverte. Le geste part des deux endroits — le joueur doit voir l'objet disparaître de LÀ OÙ il l'a jeté.
+	# Les deux listes se redessinent : celle du sac de la fiche, et celle de la bourse quand elle est ouverte.
 	if _liste_bourse != null:
 		_remplir_dialogue_bourse()
 	rafraichir()
@@ -2281,8 +1945,8 @@ func _ajouter_vide_bourse(texte: String) -> void:
 	_liste_bourse.add_child(vide)
 
 
-## Une ligne : le nom de l'objet (avec son poids) et le geste, à droite. Le NOM ENTIER reste lisible
-## dans l'info-bulle, avec la description complète — c'est le même texte que la fiche de personnage.
+## Une ligne : le nom de l'objet (avec son poids) et le geste, à droite. L'info-bulle porte le NOM ENTIER et
+## la description complète, le même texte que la fiche de personnage.
 func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 		action_de_jet: String = "", rappel_de_jet: Callable = Callable()) -> void:
 	var ligne := HBoxContainer.new()
@@ -2300,13 +1964,11 @@ func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(rappel)
 
-	# ⭐⭐ ET LE GESTE DE S'EN DÉBARRASSER (demande de l'auteur : « un bouton pour pouvoir jeter les objets
-	# depuis l'inventaire et depuis le coffre de la ville »). Il n'est PAS bâti quand son libellé est vide :
-	# c'est ainsi qu'un objet de QUÊTE n'a pas de bouton du tout, plutôt que d'en avoir un qui refuse.
-	# ⚠️ La couleur prévient : jeter ne se défait pas (une confirmation le demande avant d'agir).
-	# ⚠️⚠️ ET IL SE POSE APRÈS LE GESTE PRINCIPAL, jamais avant : l'ordre d'ajout EST l'ordre des enfants,
-	# et c'est le PREMIER bouton d'une ligne qui est le geste de la ligne — « Prendre » ou « Déposer »
-	# (voir Tests/test_bourse_equipe.gd, qui le prend ainsi).
+	# Et le geste de s'en débarrasser : il n'est PAS bâti quand son libellé est vide — c'est ainsi qu'un objet
+	# de QUÊTE n'a pas de bouton du tout, plutôt que d'en avoir un qui refuse. La couleur prévient : jeter ne
+	# se défait pas (une confirmation le demande avant d'agir).
+	# ET IL SE POSE APRÈS LE GESTE PRINCIPAL : l'ordre d'ajout EST l'ordre des enfants, et le PREMIER bouton
+	# d'une ligne est le geste de la ligne — « Prendre » ou « Déposer ».
 	var bouton_de_jet: Button = null
 	if not action_de_jet.is_empty() and rappel_de_jet.is_valid():
 		bouton_de_jet = Button.new()
@@ -2323,15 +1985,11 @@ func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 	_liste_bourse.add_child(ligne)
 
 
-## ⭐⭐⭐ LE SAC PLEIN SE REFUSE, ET SE DIT (21 déc. 2026, demande de l'auteur : « pas de transfert/achat dans un
-## inventaire plein »).
+## Le sac plein se refuse, et se dit.
 ##
-## ⚠️⚠️ LA RÈGLE N'EST PAS ÉCRITE ICI : c'est `Charge.a_de_la_place_pour`, la seule à savoir ce que chaque système
-## compte. Elle ne dit non que pour le SRPG — les deux autres pèsent ou s'encombrent, ils ne refusent rien, et le
-## jeu d'aujourd'hui prend donc toujours ses objets comme avant.
-##
-## ⚠️ ET QUAND ELLE REFUSE, RIEN N'A BOUGÉ : l'objet reste dans la réserve, le sac est intact, aucune sauvegarde
-## n'est demandée et la fiche ne signale aucune modification. C'est ce qu'un refus doit faire — rien, et le dire.
+## La RÈGLE N'EST PAS ÉCRITE ICI : c'est `Charge.a_de_la_place_pour`, la seule à savoir ce que chaque système
+## compte. Elle ne dit non que pour le SRPG. Et quand elle refuse, rien n'a bougé : l'objet reste dans la
+## réserve, le sac est intact, aucune sauvegarde n'est demandée.
 func _prendre_de_la_bourse(item: FicheItem) -> void:
 	if perso_actuel == null or item == null:
 		return
@@ -2358,8 +2016,8 @@ func _deposer_dans_la_bourse(item: FicheItem) -> void:
 	if not perso_actuel.inventaire.has(item):
 		return
 	perso_actuel.inventaire.erase(item)
-	# ⚠️ `ajouter_item_guilde` fait une COPIE propre de l'objet (voir GameState) : l'instance qui
-	# entre dans la réserve est celle de la guilde, pas celle qu'on vient de retirer du sac.
+	# `ajouter_item_guilde` fait une COPIE propre de l'objet (voir GameState) : l'instance qui entre dans la
+	# réserve est celle de la guilde, pas celle qu'on vient de retirer du sac.
 	GameState.ajouter_item_guilde(item)
 	_ecrire_message("%s dépose %s dans la réserve." % [perso_actuel.nom, item.get_nom_affiche()], true)
 	GameState.sauvegarder_partie()
@@ -2378,12 +2036,9 @@ func _rafraichir_sorts_de_camp() -> void:
 		return
 	_vider_conteneur(liste_sorts_hc)
 
-	# ⭐⭐⭐ LA LISTE DES SORTS DE CAMP SE MONTRE PARTOUT, MÊME EN LECTURE SEULE (défaut signalé par l'auteur :
-	# « la liste de sorts de camp a disparu, pas de boutons ni de texte »). Elle est une INFORMATION — ce
-	# que ce personnage sait lancer au camp — et la cacher entièrement faisait croire qu'il n'avait plus
-	# rien à lancer. ⚠️ La règle qui protège passe donc au GESTE, pas à l'affichage : en lecture seule,
-	# les cibles sont désactivées et _lancer_sort_de_camp refuse d'agir (voir les deux). Seul le mode
-	# ÉQUIPEMENT du combat la cache vraiment : là, on ne vient que pour son sac (voir mode_equipement_seul).
+	# La liste des sorts de camp se montre PARTOUT, même en lecture seule : c'est une INFORMATION. La règle
+	# protège le GESTE, pas l'affichage — en lecture seule les cibles sont désactivées et _lancer_sort_de_camp
+	# refuse d'agir. Seul le mode ÉQUIPEMENT du combat la cache vraiment.
 	var affichable := not mode_equipement_seul and perso_actuel != null
 	if label_titre_camp != null:
 		label_titre_camp.visible = affichable
@@ -2392,10 +2047,8 @@ func _rafraichir_sorts_de_camp() -> void:
 	if not affichable:
 		return
 
-	# ⭐ Quels sorts se lancent au camp : la règle vit sur la CAPACITÉ, et c'est la fiche qui la
-	# rassemble (voir FicheCapacite.est_utilisable_au_camp) — un sort de soin y figure parce qu'il se
-	# lance AUSSI au camp, une capacité marquée « ne se lance qu'au camp » parce qu'elle n'a que cet
-	# usage. Le popup ne décide donc rien : il demande la liste.
+	# Quels sorts se lancent au camp : la règle vit sur la CAPACITÉ, rassemblée par la fiche (voir
+	# FicheCapacite.est_utilisable_au_camp). Le popup ne décide de rien : il demande la liste.
 	var sorts: Array[FicheCapacite] = perso_actuel.get_capacites_de_camp()
 
 	if sorts.is_empty():
@@ -2405,14 +2058,9 @@ func _rafraichir_sorts_de_camp() -> void:
 		liste_sorts_hc.add_child(aucun)
 		return
 
-	# ⭐⭐⭐ UNE SECTION PAR CATÉGORIE (demande de l'auteur, 16 déc. 2026 : « sur la feuille de personnage tu peux
-	# ordonner la liste des sorts & capacités en séparant dans la liste ceux de différentes catégories — ceux qui
-	# coûtent des TP, ceux qui ont des utilisations par rencontre, par jour, et enfin les slots » ; puis « j'ai
-	# oublié les sorts at will »). L'ordre est celui de SECTIONS_DES_SORTS, et la catégorie vient de la CAPACITÉ
-	# elle-même (`cost`, l'énuméré AbilityCost : Atwill / Mp / Sp / Slot / Encounter / Daily / Recharge).
-	# ⚠️ ON NE TRIE PAS LA LISTE, ON LA FILTRE SECTION PAR SECTION : un tri par catégorie ne garantit pas l'ordre
-	# à l'intérieur d'une section, et le hasard n'a rien à faire dans une feuille de personnage. Ici, chaque
-	# section garde l'ordre que la fiche a rendu.
+	# UNE SECTION PAR CATÉGORIE, dans l'ordre de SECTIONS_DES_SORTS ; la catégorie vient de la CAPACITÉ
+	# elle-même (`cost`, l'énuméré AbilityCost).
+	# On ne TRIE PAS la liste, on la filtre section par section : chaque section garde l'ordre que la fiche a rendu.
 	for section in SECTIONS_DES_SORTS:
 		var ceux_de_la_section: Array[FicheCapacite] = []
 		for cap in sorts:
@@ -2428,13 +2076,11 @@ func _rafraichir_sorts_de_camp() -> void:
 			_ajouter_lignes_sort_de_camp(cap)
 
 
-## ⭐⭐⭐ LES SECTIONS DE LA LISTE DES SORTS, DANS L'ORDRE DEMANDÉ PAR L'AUTEUR. `None` est en DERNIER parce que
-## « aucune catégorie » ne se range nulle part ailleurs : ce qui n'est ni gratuit, ni à ressources, ni à
-## emplacements, ni à usages limités finit là — et il figure pour qu'une capacité ne PUISSE PAS disparaître de
-## la feuille : toute capacité a une section.
-## ⚠️ `costs` est une LISTE : `Mp` et `Sp` sont la même catégorie pour l'auteur (« ceux qui coûtent des TP »),
-## et deux sections qui porteraient le même titre seraient une faute d'affichage. `Recharge` vient après
-## `Daily` : c'est un usage limité, comme elle, mais qui se recharge à sa façon.
+## Les sections de la liste des sorts, dans l'ordre d'affichage. `NONE` est en DERNIER : ce qui n'est ni gratuit,
+## ni à ressources, ni à emplacements, ni à usages limités finit là, et il figure pour qu'une capacité ne PUISSE
+## PAS disparaître de la feuille — toute capacité a une section.
+## `costs` est une LISTE : `MP` et `SP` sont la même catégorie (« ceux qui coûtent des TP »). `RECHARGE` vient
+## après `DAILY` : c'est un usage limité, comme elle, mais qui se recharge à sa façon.
 const SECTIONS_DES_SORTS: Array[Dictionary] = [
 	{ "costs": [GameConstants.AbilityCost.ATWILL], "titre": "— À VOLONTÉ —" },
 	{
@@ -2452,27 +2098,20 @@ const SECTIONS_DES_SORTS: Array[Dictionary] = [
 ## La catégorie d'une capacité, telle que LA FICHE LA PAIE. Rend `NONE` quand rien n'est renseigné : la
 ## capacité tombe alors dans la dernière section, jamais hors de la liste.
 ##
-## ⚠️⚠️ ON LIT LE COÛT **EFFECTIF**, PAS CELUI DE LA CAPACITÉ. La fiche peut surcharger le coût d'un pouvoir
-## (voir FicheEntite.cout_capacites) — c'est le cas des MONSTRES, où un pouvoir PARTAGÉ ne se paie pas pareil
-## selon qui le lance : « à volonté » chez Lashiec, « 2 fois par jour » chez un autre. En lisant `cap.cost`,
-## une capacité se rangeait dans une section que la fiche contredisait, et la ligne se contredisait
-## elle-même : elle annonçait « à volonté » sous un titre « — UTILISATIONS PAR JOUR — », puisque
-## `get_cout_texte` suit l'effectif depuis toujours. La règle est celle de `get_cout_effectif` : TOUT passe
-## par lui — le moteur, la fiche, le camp et le combat, donc cet écran aussi.
+## On lit le coût EFFECTIF, PAS celui de la capacité : la fiche peut surcharger le coût d'un pouvoir (voir
+## FicheEntite.cout_capacites) — un pouvoir PARTAGÉ ne se paie pas pareil selon qui le lance. TOUT passe par
+## `get_cout_effectif` : le moteur, la fiche, le camp, le combat et cet écran.
 func _cost_de(cap: FicheCapacite) -> int:
 	if cap == null or perso_actuel == null:
 		return int(GameConstants.AbilityCost.NONE)
 	return int(perso_actuel.get_cout_effectif(cap))
 
 
-## ⭐⭐⭐ LES CIBLES D'UN SORT DE CAMP N'APPARAISSENT QU'UNE FOIS LE SORT CHOISI (demande de l'auteur,
-## 7 déc. 2026) : « dans la feuille de personnage au niveau des sorts de camp tu penses qu'on peut faire
-## disparaître tous les boutons "lancer sur" et les faire apparaître quand on clique sur un sort dans la
-## liste plutôt ? cela ferait plus propre ». La liste des sorts est donc une liste de BOUTONS — le sort
-## se choisit —, et sous celui qu'on a choisi s'ouvrent ses cibles, et seulement les siennes.
+## Les cibles d'un sort de camp n'apparaissent qu'une fois le sort CHOISI : la liste des sorts est une liste
+## de boutons, et sous celui qu'on a choisi s'ouvrent ses cibles, et seulement les siennes.
 ##
-## ⚠️ LE CHOIX SURVIT AU RAFRAÎCHISSEMENT (voir _sort_de_camp_choisi) : le popup se rebâtit après chaque
-## lancement, et refermer la liste à chaque soin obligerait à recliquer pour le suivant.
+## Le choix survit au rafraîchissement (voir _sort_de_camp_choisi) : le popup se rebâtit après chaque
+## lancement.
 func _ajouter_lignes_sort_de_camp(cap: FicheCapacite) -> void:
 	var lanceable := perso_actuel.peut_lancer(cap)
 
@@ -2484,8 +2123,7 @@ func _ajouter_lignes_sort_de_camp(cap: FicheCapacite) -> void:
 	titre.pressed.connect(_choisir_sort_de_camp.bind(cap))
 	liste_sorts_hc.add_child(titre)
 
-	# ⭐ LES CIBLES DE CE SORT, dans leur propre boîte : c'est elle qu'on montre ou qu'on cache, et elle
-	# naît cachée tant que ce sort n'est pas celui qu'on regarde.
+	# Les cibles de ce sort, dans leur propre boîte : c'est elle qu'on montre ou qu'on cache.
 	var boite_des_cibles := VBoxContainer.new()
 	boite_des_cibles.add_theme_constant_override("separation", 2)
 	boite_des_cibles.visible = cap == _sort_de_camp_choisi
@@ -2504,13 +2142,9 @@ func _ajouter_lignes_sort_de_camp(cap: FicheCapacite) -> void:
 		var btn := Button.new()
 		btn.text = lancement.libelle
 		btn.focus_mode = Control.FOCUS_NONE
-		# ⭐ En lecture seule (la fiche d'un portrait, en combat), les cibles se LISENT mais ne se cliquent
-		# pas : c'est le geste qui est protégé, pas l'information (voir _rafraichir_sorts_de_camp).
+		# En lecture seule, les cibles se LISENT mais ne se cliquent pas (voir _rafraichir_sorts_de_camp).
 		btn.disabled = not lanceable or mode_lecture_seule
-		# ⭐⭐⭐ UN SORT QUI VISE TOUTE L'ÉQUIPE PASSE PAR UNE CONFIRMATION (règle de l'auteur : « les sorts
-		# avec ALL_ALLY en cible affectent toute son équipe sans avoir à choisir de cible — il faut juste
-		# une confirmation "lancer X sur l'équipe ?" »). Les autres partent au clic : on vient d'en nommer
-		# la cible, il n'y a rien de plus à confirmer.
+		# Un sort qui vise toute l'ÉQUIPE (ALL_ALLY) passe par une confirmation ; les autres partent au clic.
 		if int(cap.cible) == int(GameConstants.Target.ALL_ALLY):
 			btn.pressed.connect(_confirmer_sort_de_camp.bind(cap, lancement.cibles))
 		else:
@@ -2521,8 +2155,8 @@ func _ajouter_lignes_sort_de_camp(cap: FicheCapacite) -> void:
 
 ## Le sort dont on regarde les cibles — un seul à la fois. Cliquer son nom l'ouvre, recliquer le referme.
 ##
-## ⚠️ Les boîtes d'une liste rebâtie sont NEUVES : la garde `is_instance_valid` protège des anciennes,
-## que le vidage de la liste a déjà libérées.
+## Les boîtes d'une liste rebâtie sont NEUVES : la garde `is_instance_valid` protège des anciennes, déjà
+## libérées par le vidage de la liste.
 func _choisir_sort_de_camp(cap: FicheCapacite) -> void:
 	_sort_de_camp_choisi = null if _sort_de_camp_choisi == cap else cap
 	for sort in _sorts_de_camp:
@@ -2531,23 +2165,17 @@ func _choisir_sort_de_camp(cap: FicheCapacite) -> void:
 			boite.visible = sort == _sort_de_camp_choisi
 
 
-## ⭐⭐⭐ LES CIBLES QU'UN PERSONNAGE PEUT SOIGNER AU CAMP (règle de l'auteur, 7 déc. 2026 : « il ne peut
-## cibler que les membres de son équipe ou lui-même en fonction des sorts (SELF, ALLY, ALL_ALLY) […] s'il
-## ne fait partie d'aucune équipe, il ne cible que lui-même ! »).
+## Les cibles qu'un personnage peut soigner au camp : les membres de son équipe ou lui-même selon les sorts
+## (SELF, ALLY, ALL_ALLY) ; sans équipe, il ne cible que lui-même.
 ##
-## ⚠️ La règle vit dans LancementsDeCamp.cibles_pour — le camp du donjon s'en sert aussi, et deux écrans qui
-## répondraient différemment à « qui puis-je soigner, d'ici ? » seraient un défaut, pas une nuance.
+## La règle vit dans LancementsDeCamp.cibles_pour, le camp du donjon s'en sert aussi.
 func _membres_de_l_equipe() -> Array[FicheEntite]:
 	return LancementsDeCamp.cibles_pour(perso_actuel)
 
 
-## ⭐⭐⭐ LA QUESTION AVANT UN SORT QUI TOUCHE TOUT LE MONDE (règle de l'auteur : « il faut juste une
-## confirmation "lancer X sur l'équipe ?" »). Elle NOMME les personnes concernées : une équipe ne se soigne
-## pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir quoi.
-##
-## ⭐⭐ ELLE VIT DANS LancementsDeCamp (nettoyage du 10 déc. 2026) : le camp du donjon posait la même
-## question mot pour mot. Ici on ne dit que SON titre, SON verbe et ce qui suit la confirmation —
-## ⚠️ la fenêtre jetable et `exclusive = false` sont expliqués là-bas.
+## La question avant un sort qui touche tout le monde (ALL_ALLY) : elle NOMME les personnes concernées.
+## Elle vit dans LancementsDeCamp, le camp du donjon pose la même question ; ici on ne dit que son titre, son
+## verbe et ce qui suit la confirmation.
 func _confirmer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 	if cap == null:
 		return
@@ -2556,13 +2184,12 @@ func _confirmer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 	)
 
 
-## Lance un sort de camp. ⭐ LA RÈGLE EST AILLEURS (LancementsDeCamp) : elle est la même pour les
-## potions qu'on boit au camp du donjon — ici, on ne fait que la raconter.
+## Lance un sort de camp. LA RÈGLE EST AILLEURS (LancementsDeCamp), la même que pour les potions du camp du
+## donjon.
 func _lancer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 	if perso_actuel == null or cap == null:
 		return
-	# ⭐ LE GESTE SE REFUSE EN LECTURE SEULE (voir _rafraichir_sorts_de_camp) : la fiche d'un portrait, au
-	# combat, montre les sorts de camp du personnage — elle ne les lance pas. C'est un écran de lecture.
+	# Le geste se refuse en lecture seule (voir _rafraichir_sorts_de_camp).
 	if mode_lecture_seule or mode_equipement_seul:
 		return
 
@@ -2598,9 +2225,8 @@ func _on_btn_renvoyer_pressed() -> void:
 	if perso_actuel == null or confirm_renvoyer == null:
 		return
 	confirm_renvoyer.title = "Renvoyer l'aventurier"
-	# ⭐⭐ LES CONSÉQUENCES, DITES EN TOUTES LETTRES (demande de l'auteur). Elles valent partout, et
-	# l'expédition ajoute la sienne : on ne retire pas seulement un nom du roster, on jette son
-	# équipement et son sac — c'est ce que `_on_confirmation_renvoi` effacerait avec la fiche.
+	# Les CONSÉQUENCES en toutes lettres : on ne retire pas seulement un nom du roster, on jette son équipement
+	# et son sac — c'est ce que `_on_confirmation_renvoi` effacerait avec la fiche.
 	var texte := "Voulez-vous vraiment renvoyer %s définitivement ?\nCette action est irréversible." \
 		% perso_actuel.nom
 	texte += "\n\n⚠️ Tout ce qu'il porte est perdu avec lui : équipement, sac et objets."

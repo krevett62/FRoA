@@ -1,32 +1,22 @@
 class_name EditeurDeCarte
 extends Control
 
-## ⭐⭐⭐⭐⭐ L'ÉDITEUR DE CARTES DE DONJON — VISUEL, PILOTÉ PAR LES DONNÉES DU JEU (28 déc. 2026).
+## L'ÉDITEUR DE CARTES DE DONJON — VISUEL, PILOTÉ PAR LES DONNÉES DU JEU.
 ##
-## Demande de l'auteur : « Dans les scènes tu trouveras une scène appelée map creator. Tu penses que ce
-## serait possible d'en faire un éditeur fonctionnel visuel et pratique pour créer des niveaux de
-## donjon avec table de placeables ? »
+## Une GRILLE dessinée (`GrilleDeCarte`) qui affiche l'étage tel que le jeu le lit (`DonjonEtage.carte_grille`
+## + `evenements_cases`), une PALETTE de brosses (les codes de base de `CodesDonjon`, puis les placeables) et
+## les GESTES qui écrivent l'étage. Il crée un niveau neuf, l'enregistre dans `res://Resources/Levels` par
+## `ResourceSaver` (le même geste que l'Éditeur de données, F10), et peut le rattacher à un donjon.
 ##
-## ⚠️⚠️ CE QU'IL EST : une GRILLE dessinée (`GrilleDeCarte`) qui affiche l'étage tel que le jeu le lit
-## (`DonjonEtage.carte_grille` + `evenements_cases`), une PALETTE de brosses (les codes de base de
-## `CodesDonjon`, puis les placeables de la palette — celle de l'étage, ou celle de son site), et les
-## GESTES qui écrivent l'étage. Il crée un niveau neuf, l'enregistre dans `res://Resources/Levels` par
-## `ResourceSaver` (le même geste que l'Éditeur de données, F10), et il peut le rattacher à un donjon.
-##
-## ⚠️⚠️ LA TABLE DE PLACEABLES EST CELLE DU JEU, PAS UNE SECONDE : la palette affichée est
-## `palette_effective()` — `DonjonEtage.placeables` quand l'étage en déclare une, sinon celle de son
-## site (`FicheSite.get_palette_placeables`), le spécifique qui prime comme partout. Y ajouter une
-## entrée matérialise d'abord la palette du site (sinon la première entrée l'aurait masquée). Et une
-## brosse PLACEABLE fait les DEUX écritures du jeu : son code dans la grille, ET la ressource sur la
-## case (`{"type": "PLACEABLE", "placeable": fiche}`) — c'est cet événement, et lui seul, que le
+## LA TABLE DE PLACEABLES EST CELLE DU JEU : la palette affichée est `palette_effective()` —
+## `DonjonEtage.placeables` quand l'étage en déclare une, sinon celle de son site
+## (`FicheSite.get_palette_placeables`). Une brosse PLACEABLE fait les DEUX écritures : son code dans la
+## grille, ET la ressource sur la case (`{"type": "PLACEABLE", "placeable": fiche}`) — seul événement que le
 ## donjon lit pour poser un placeable (`CaseDonjon.get_placeable`).
 ##
-## ⚠️ RIEN N'EST ÉCRIT SANS GESTE : peindre marque « MODIFIÉ », et seul « Enregistrer » (ou Ctrl+S)
-## écrit le fichier de l'étage. Un niveau neuf naît dans `res://Resources/Levels` (ou le dossier donné
-## à `nouveau`, ce dont les essais se servent pour ne rien écrire dans le projet).
-##
-## ⚠️ LES ESSAIS NE DOIVENT RIEN ÉCRIRE DANS `res://Resources/` : ils appellent `nouveau` / `creer_placeable`
-## avec `user://test_tmp/editeur_de_carte/`.
+## RIEN N'EST ÉCRIT SANS GESTE : peindre marque « MODIFIÉ », et seul « Enregistrer » écrit le fichier de
+## l'étage. Un niveau neuf naît dans `res://Resources/Levels`, ou dans le dossier donné à `nouveau` (les
+## essais s'en servent pour ne rien écrire dans le projet).
 
 ## Là où vivent les étages du projet (et les tables de rencontres, que `fichiers_d_etages` écarte).
 const DOSSIER_DES_ETAGES := "res://Resources/Levels"
@@ -35,8 +25,8 @@ const DOSSIER_DES_PLACEABLES := "res://Resources/Placeables"
 ## Les noms du regard d'arrivée, dans l'ordre des quatre sens de `GrilleDeCarte.VECTEURS`.
 const NOMS_DES_SENS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 
-## ⭐ LES CODES DE BASE DE `CodesDonjon`, avec le mot que le joueur lit. ⚠️ Les codes sont LUS sur les
-## constantes de `CodesDonjon`, jamais recopiés : le jour où l'un change, l'éditeur suit.
+## Les codes de base de `CodesDonjon`, avec le mot que le joueur lit. Ils sont LUS sur les constantes de
+## `CodesDonjon`, jamais recopiés : le jour où l'un change, l'éditeur suit.
 const CODES_DE_BASE: Array[Dictionary] = [
 	{"code": CodesDonjon.SOL, "nom": "Sol"},
 	{"code": CodesDonjon.MUR, "nom": "Mur"},
@@ -64,8 +54,8 @@ var _chemin: String = ""
 var _modifie: bool = false
 var _taille_case: int = 40
 var _brosse: String = CodesDonjon.SOL
-## Le placeable que la brosse désigne, ou null pour une brosse de code de base. ⚠️ Le CODE seul ne
-## suffirait pas : deux placeables peuvent partager un code, et c'est la fiche choisie qu'on pose.
+## Le placeable que la brosse désigne, ou null pour une brosse de code de base. Le CODE seul ne suffit pas :
+## deux placeables peuvent partager un code, c'est la fiche choisie qu'on pose.
 var _brosse_placeable: FichePlaceable = null
 var _case_selectionnee: Vector2i = Vector2i(-1, -1)
 var _en_rafraichissement: bool = false
@@ -95,8 +85,8 @@ var _resume_table: Label = null
 var _btn_modifier_table: Button = null
 var _btn_table_existante: Button = null
 var _btn_table_neuve: Button = null
-## Le panneau plein écran de l'éditeur de la table (`EditeurDeTable`), bâti à la première ouverture
-## puis gardé caché : son état « modifié » survit ainsi à une fermeture.
+## Le panneau plein écran de l'éditeur de la table (`EditeurDeTable`), bâti à la première ouverture puis
+## gardé caché : son état « modifié » survit ainsi à une fermeture.
 var _panneau_table: Control = null
 var _editeur_de_table: EditeurDeTable = null
 
@@ -112,7 +102,7 @@ func _ready() -> void:
 
 
 # ==============================================================================
-# LA PORTE PUBLIQUE — ce que les boutons appellent, et ce que les essais interrogent
+# LA PORTE PUBLIQUE — ce que les boutons appellent
 # ==============================================================================
 
 ## L'ÉTAGE OUVERT (null si aucun).
@@ -130,7 +120,7 @@ func est_modifie() -> bool:
 	return _modifie
 
 
-## LE CANEVAS (l'essai y lit la taille et les coordonnées).
+## LE CANEVAS.
 func grille() -> GrilleDeCarte:
 	return _grille
 
@@ -161,8 +151,8 @@ static func fichiers_d_etages(dossier: String = DOSSIER_DES_ETAGES) -> Array[Str
 
 ## OUVRIR UN ÉTAGE. Rend faux si le fichier n'est pas un `DonjonEtage` (rien n'est changé).
 func charger(chemin: String) -> bool:
-	# ⚠️ `ResourceLoader.exists` D'ABORD : `load` sur un chemin absent crache une erreur moteur, qui
-	# ferait croire à une panne alors que l'éditeur refuse simplement un chemin qui n'est pas un étage.
+	# `ResourceLoader.exists` D'ABORD : `load` sur un chemin absent crache une erreur moteur, qui ferait
+	# croire à une panne alors que l'éditeur refuse simplement un chemin qui n'est pas un étage.
 	if not ResourceLoader.exists(chemin):
 		if _etat != null:
 			_etat.text = "ILLISIBLE : %s" % chemin
@@ -178,8 +168,8 @@ func charger(chemin: String) -> bool:
 	_case_selectionnee = Vector2i(-1, -1)
 	_brosse_placeable = null
 	_brosse = CodesDonjon.SOL
-	# ⚠️ LE PANNEAU DE LA TABLE SE REFERME : il montrait la table de l'étage d'AVANT. Il sera reposé
-	# sur la table du nouveau niveau à sa prochaine ouverture (ou reste fermé s'il n'y en a pas).
+	# LE PANNEAU DE LA TABLE SE REFERME : il montrait la table de l'étage d'AVANT. Il sera reposé sur la
+	# table du nouveau niveau à sa prochaine ouverture (ou reste fermé s'il n'y en a pas).
 	if _panneau_table != null:
 		_panneau_table.visible = false
 	_selectionner_l_etage_courant()
@@ -187,10 +177,9 @@ func charger(chemin: String) -> bool:
 	return true
 
 
-## ⭐ FABRIQUER UN ÉTAGE NEUF ET L'OUVRIR : la grille de départ (`grille_neuve`), et, si un site est
-## donné, le niveau est AJOUTÉ À SES ÉTAGES (c'est le site qui dit ses niveaux au jeu —
-## `FicheSite.levels` — un niveau que personne ne cite n'est ouvert par aucun lieu).
-## Rend `OK`, `ERR_ALREADY_EXISTS` (rien n'est écrit) ou une erreur de Godot.
+## Fabriquer un étage neuf et l'ouvrir : la grille de départ (`grille_neuve`), et, si un site est donné, le
+## niveau est AJOUTÉ À SES ÉTAGES (c'est le site qui dit ses niveaux au jeu, `FicheSite.levels` — un niveau
+## que personne ne cite n'est ouvert par aucun lieu). Rend `OK`, `ERR_ALREADY_EXISTS` ou une erreur de Godot.
 func nouveau(
 	nom_fichier: String, dossier: String = DOSSIER_DES_ETAGES, site: FicheSite = null
 ) -> int:
@@ -221,9 +210,9 @@ func nouveau(
 	return OK
 
 
-## ENREGISTRER L'ÉTAGE OUVERT, DANS SON FICHIER — ET SA TABLE DE RENCONTRES & TRÉSORS SI ELLE A DES
-## MODIFICATIONS EN ATTENTE (la table est un fichier à part, à côté du niveau : « Enregistrer » du
-## niveau l'écrit aussi, pour qu'un seul geste sauve tout ce qu'on a touché). Rend l'erreur de Godot.
+## Enregistrer l'étage ouvert dans son fichier — et sa table de rencontres & trésors si elle a des
+## modifications en attente (la table est un fichier à part, à côté du niveau ; « Enregistrer » du niveau
+## l'écrit aussi). Rend l'erreur de Godot.
 func enregistrer() -> int:
 	if _etage == null or _chemin.is_empty():
 		return ERR_UNCONFIGURED
@@ -268,9 +257,8 @@ func choisir_brosse(code: String, placeable: FichePlaceable = null) -> void:
 	_rafraichir_les_brosses()
 
 
-## LA PALETTE QUE L'ÉTAGE PEUT PORTER : la sienne quand il en déclare une, sinon celle de son site
-## (le spécifique qui prime, `FicheSite.get_palette_placeables`) — et vide quand il n'y a ni l'une
-## ni l'autre.
+## La palette que l'étage peut porter : la sienne quand il en déclare une, sinon celle de son site
+## (`FicheSite.get_palette_placeables`) — vide quand il n'y a ni l'une ni l'autre.
 func palette_effective() -> Array[FichePlaceable]:
 	var palette: Array[FichePlaceable] = []
 	if _etage == null:
@@ -288,10 +276,10 @@ func palette_effective() -> Array[FichePlaceable]:
 	return palette
 
 
-## PEINDRE UNE CASE avec la brosse choisie (ou le code donné). Rend vrai si quelque chose a changé.
-## ⚠️ Une brosse PLACEABLE fait les deux écritures que le jeu demande : son code dans la grille ET le
-## placeable posé sur la case (`evenements_cases`). Repeindre autre chose sur une case qui portait un
-## placeable retire l'événement — sinon un placeable invisible resterait dans la partie.
+## Peindre une case avec la brosse choisie (ou le code donné). Rend vrai si quelque chose a changé.
+## Une brosse PLACEABLE fait les deux écritures : son code dans la grille ET le placeable posé sur la case
+## (`evenements_cases`). Repeindre autre chose sur une case qui portait un placeable retire l'événement —
+## sinon un placeable invisible resterait dans la partie.
 func peindre(coord: Vector2i, code: String = "") -> bool:
 	if _etage == null or not _coordonnee_valide(coord):
 		return false
@@ -381,7 +369,7 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 	return true
 
 
-## AJOUTER UN PLACEABLE À LA PALETTE DE L'ÉTAGE. ⚠️ Un étage qui empruntait la palette de son site la
+## AJOUTER UN PLACEABLE À LA PALETTE DE L'ÉTAGE. Un étage qui empruntait la palette de son site la
 ## reçoit d'abord ENTIÈRE : sinon sa première entrée aurait masqué celle du site, et ses placeables
 ## auraient disparu de la palette sans qu'on ait rien retiré.
 func ajouter_placeable_a_la_palette(fiche: FichePlaceable) -> bool:
@@ -410,13 +398,11 @@ func retirer_placeable_de_la_palette(fiche: FichePlaceable) -> bool:
 ## LA TABLE DE RENCONTRES & TRÉSORS DE L'ÉTAGE (`DonjonEtage.table_donjon`, une `TableDonjon`)
 ## ==============================================================================
 
-## ⚠️⚠️ POURQUOI ELLE SE RÈGLE ICI ET NON DANS L'ÉDITEUR DE DONNÉES (F10) NI DANS L'INSPECTEUR :
-## ses rencontres et ses objets sont des `Array[Dictionary]` imbriquées — F10 les affiche en lecture
-## seule (« à régler dans l'inspecteur de Godot »), et l'inspecteur les montre en dictionnaires bruts.
-## L'éditeur dédié (`EditeurDeTable`) en fait des lignes lisibles : poids, créature, bornes, distance,
-## objet, quantité, « Toujours ». Les tables de trésor NOMMÉES du catalogue (`FicheTresor`, partagées
-## par les créatures et les placeables) restent, elles, dans F10 / l'inspecteur : elles ne sont pas
-## à une carte.
+## Elle se règle ici et non dans l'Éditeur de données (F10) ni dans l'inspecteur : ses rencontres et ses
+## objets sont des `Array[Dictionary]` imbriquées — F10 les affiche en lecture seule, et l'inspecteur les
+## montre en dictionnaires bruts. `EditeurDeTable` en fait des lignes lisibles : poids, créature, bornes,
+## distance, objet, quantité, « Toujours ». Les tables de trésor NOMMÉES du catalogue (`FicheTresor`,
+## partagées par les créatures et les placeables) restent, elles, dans F10 / l'inspecteur.
 
 ## LES TABLES DE RENCONTRES DU PROJET : les `TableDonjon` des dossiers de la famille (Resources/
 ## Encounters) ET ceux rangés à côté des niveaux (Resources/Levels porte les deux sortes de `.tres`).
@@ -431,9 +417,9 @@ static func fichiers_de_tables() -> Array[String]:
 	return trouves
 
 
-## CRÉER UNE TABLE VIDE POUR CET ÉTAGE, À CÔTÉ DE SON FICHIER (« <identifiant>_table.tres », comme
-## la table des Cryptes de Cendregarde), ET LA LUI RATTACHER. Rend la table, ou null si le fichier
-## existe déjà (rien n'est alors écrit) ou si aucun étage n'est ouvert.
+## CRÉER UNE TABLE VIDE POUR CET ÉTAGE, À CÔTÉ DE SON FICHIER (« <identifiant>_table.tres »), ET LA LUI
+## RATTACHER. Rend la table, ou null si le fichier existe déjà (rien n'est alors écrit) ou si aucun étage
+## n'est ouvert.
 func creer_une_table() -> TableDonjon:
 	if _etage == null or _chemin.is_empty():
 		return null
@@ -462,8 +448,8 @@ func creer_une_table() -> TableDonjon:
 	return neuve
 
 
-## RATTACHER UNE TABLE EXISTANTE À L'ÉTAGE — ou, avec null, DÉTACHER celle qu'il portait. La table
-## n'est pas réécrite ici : c'est le fichier de l'étage qui change (sa référence) à « Enregistrer ».
+## RATTACHER UNE TABLE EXISTANTE À L'ÉTAGE — ou, avec null, DÉTACHER celle qu'il portait. La table n'est pas
+## réécrite ici : c'est le fichier de l'étage qui change (sa référence) à « Enregistrer ».
 func choisir_une_table(nouvelle: TableDonjon) -> bool:
 	if _etage == null or _etage.table_donjon == nouvelle:
 		return false
@@ -478,8 +464,8 @@ func choisir_une_table(nouvelle: TableDonjon) -> bool:
 	return true
 
 
-## OUVRIR L'ÉDITEUR DE LA TABLE DE L'ÉTAGE par-dessus l'éditeur de cartes. Rend l'écran de table, ou
-## null si l'étage n'a pas de table (il faut d'abord « ＋ Nouvelle » ou « Choisir… »).
+## OUVRIR L'ÉDITEUR DE LA TABLE DE L'ÉTAGE par-dessus l'éditeur de cartes. Rend l'écran de table, ou null si
+## l'étage n'a pas de table (il faut d'abord « ＋ Nouvelle » ou « Choisir… »).
 func ouvrir_l_editeur_de_table() -> EditeurDeTable:
 	if _etage == null or _etage.table_donjon == null:
 		return null
@@ -492,8 +478,8 @@ func ouvrir_l_editeur_de_table() -> EditeurDeTable:
 	return _editeur_de_table
 
 
-## REFERMER LE PANNEAU DE LA TABLE. Les modifications non enregistrées RESTENT en mémoire sur la
-## table (l'étage porte la même ressource) : elles s'écrivent au prochain « Enregistrer ».
+## REFERMER LE PANNEAU DE LA TABLE. Les modifications non enregistrées RESTENT en mémoire sur la table
+## (l'étage porte la même ressource) : elles s'écrivent au prochain « Enregistrer ».
 func fermer_l_editeur_de_table() -> void:
 	if _panneau_table != null:
 		_panneau_table.visible = false
@@ -506,9 +492,9 @@ func editeur_de_table() -> EditeurDeTable:
 
 
 ## CRÉER UN PLACEABLE NEUF : un `FichePlaceable` écrit dans `dossier` (par défaut
-## `res://Resources/Placeables`), avec son identifiant, son nom et son code de grille — et l'ajouter
-## aussitôt à la palette de l'étage. Tout le reste de sa fiche (image, piège, serrure, usage, butin)
-## s'édite dans l'Éditeur de données (F10), famille « Placeables ».
+## `res://Resources/Placeables`), avec son identifiant, son nom et son code de grille — et l'ajouter aussitôt
+## à la palette de l'étage. Le reste de sa fiche (image, piège, serrure, usage, butin) s'édite dans
+## l'Éditeur de données (F10), famille « Placeables ».
 func creer_placeable(
 	nom: String, code: String, dossier: String = DOSSIER_DES_PLACEABLES
 ) -> FichePlaceable:
@@ -534,9 +520,9 @@ func creer_placeable(
 	return fiche
 
 
-## LES REPROCHES QUE L'ÉDITEUR FAIT À L'ÉTAGE OUVERT — ce qui coince se verra en jeu, donc on le dit
-## tout de suite : un code de placeable en double ou déjà pris par un code de base, une case au code
-## inconnu, une arrivée dans un mur, aucune case d'entrée.
+## LES REPROCHES QUE L'ÉDITEUR FAIT À L'ÉTAGE OUVERT — ce qui coince se verra en jeu, donc on le dit tout de
+## suite : un code de placeable en double ou déjà pris par un code de base, une case au code inconnu, une
+## arrivée dans un mur, aucune case d'entrée.
 func avertissements() -> Array[String]:
 	var liste: Array[String] = []
 	if _etage == null:
@@ -914,7 +900,7 @@ func _bouton(texte: String, action: Callable, infobulle: String = "") -> Button:
 	return bouton
 
 
-## ⚠️ CTRL+S ENREGISTRE, COMME DANS L'ÉDITEUR DE DONNÉES — et rien d'autre ne réagit au clavier.
+## CTRL+S ENREGISTRE, COMME DANS L'ÉDITEUR DE DONNÉES — et rien d'autre ne réagit au clavier.
 func _unhandled_key_input(evenement: InputEvent) -> void:
 	var touche := evenement as InputEventKey
 	if touche == null or not touche.pressed or not touche.ctrl_pressed:
@@ -992,9 +978,9 @@ func _sur_survol_de_case(coord: Vector2i) -> void:
 	_afficher_le_survol(coord)
 
 
-## ⚠️ CE QUE LIT LA LIGNE DE SURVOL. Elle se relit à CHAQUE rafraîchissement (et pas seulement quand la
-## souris bouge) : après un clic qui peint ou qui gomme la case sous le curseur, la ligne annonçait
-## encore l'ANCIEN code de la case (vu à l'essai : gommée, elle disait « code « P » »).
+## CE QUE LIT LA LIGNE DE SURVOL. Elle se relit à CHAQUE rafraîchissement (et pas seulement quand la souris
+## bouge) : après un clic qui peint ou gomme la case sous le curseur, la ligne annoncerait encore l'ANCIEN
+## code de la case.
 func _afficher_le_survol(coord: Vector2i) -> void:
 	if _curseur == null:
 		return
@@ -1320,8 +1306,8 @@ func _rafraichir_les_avertissements() -> void:
 
 
 ## LE PANNEAU DE LA TABLE — bâti une seule fois, gardé caché entre deux ouvertures. Il couvre tout
-## l'éditeur de cartes (un fond sombre arrête la souris, comme le fait l'Éditeur de données sur le
-## jeu) et porte l'`EditeurDeTable` au centre.
+## l'éditeur de cartes (un fond sombre arrête la souris, comme l'Éditeur de données sur le jeu) et porte
+## l'`EditeurDeTable` au centre.
 func _construire_le_panneau_de_la_table() -> void:
 	var panneau := Control.new()
 	panneau.name = "PanneauDeLaTable"
@@ -1352,8 +1338,8 @@ func _construire_le_panneau_de_la_table() -> void:
 	marge_interne.add_child(_editeur_de_table)
 
 
-## LA TABLE A CHANGÉ : le niveau porte la même ressource, donc lui aussi est à enregistrer (sa
-## marque « MODIFIÉ » et la confirmation avant de changer d'étage s'appuient dessus).
+## LA TABLE A CHANGÉ : le niveau porte la même ressource, donc lui aussi est à enregistrer (la marque
+## « MODIFIÉ » et la confirmation avant de changer d'étage s'appuient dessus).
 func _sur_table_modifiee() -> void:
 	_marquer_modifie()
 	_rafraichir_la_table()
@@ -1408,8 +1394,8 @@ func _placeable_de_code(code: String) -> FichePlaceable:
 	return null
 
 
-## LE SITE QUI PORTE CET ÉTAGE, s'il y en a un : c'est lui qui prête sa palette quand l'étage n'en
-## déclare pas (et qui dit « ce niveau fait partie de ce donjon »).
+## LE SITE QUI PORTE CET ÉTAGE, s'il y en a un : c'est lui qui prête sa palette quand l'étage n'en déclare
+## pas (et qui dit « ce niveau fait partie de ce donjon »).
 func _site_de_l_etage() -> FicheSite:
 	if _etage == null:
 		return null
@@ -1419,8 +1405,8 @@ func _site_de_l_etage() -> FicheSite:
 	return null
 
 
-## ⭐ COPIER SUR L'ÉTAGE LA PALETTE EMPRUNTÉE À SON SITE : appelée juste avant la première
-## modification de la palette, pour que l'héritage ne soit pas rompu par une seule entrée.
+## COPIER SUR L'ÉTAGE LA PALETTE EMPRUNTÉE À SON SITE : appelée juste avant la première modification de la
+## palette, pour que l'héritage ne soit pas rompu par une seule entrée.
 func _materialiser_la_palette() -> void:
 	if _etage == null or not _etage.placeables.is_empty():
 		return
@@ -1441,9 +1427,9 @@ func _nombre_de_cases_de_famille(famille_code: String) -> int:
 	return total
 
 
-## Un nom de fichier sûr, tiré d'un nom écrit par l'auteur : minuscules, chiffres et « _ ».
+## Un nom de fichier sûr, tiré d'un nom donné : minuscules, chiffres et « _ ».
 static func _en_slug(texte: String) -> String:
-	# ⚠️ `to_snake_case()` COLLE l'apostrophe (« autel d'essai » → « autel_dessai ») : on remplace les
+	# `to_snake_case()` COLLE l'apostrophe (« autel d'essai » → « autel_dessai ») : on remplace les
 	# apostrophes et les tirets par des espaces AVANT, pour que « L'Autel d'essai » donne « l_autel_d_essai ».
 	var brut := texte.strip_edges().to_lower().replace("'", " ").replace("’", " ").replace("-", " ")
 	brut = brut.to_snake_case()

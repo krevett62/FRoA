@@ -1,33 +1,26 @@
 class_name CatalogueCapacites
 extends RefCounted
 
-## LE CATALOGUE DES CAPACITÉS DU PROJET : un IDENTIFIANT → une FicheCapacite.
+## Le catalogue des capacités du projet : un IDENTIFIANT → une FicheCapacite.
 ##
 ## Une classe ne retient que des identifiants (DefinitionClasse.capacites, dons_disponibles,
-## sorts_disponibles, les choix de niveau) : c'est ce catalogue qui les transforme en ressources,
-## où qu'elles soient rangées. L'auteur range son catalogue par système (d100_ps4, d20_custom)
-## et le réorganise quand il veut : AUCUN chemin n'est donc figé ici, la fouille est RÉCURSIVE.
+## sorts_disponibles, les choix de niveau) : ce catalogue les transforme en ressources, où qu'elles soient
+## rangées. Les dossiers sont organisés par système (d100_ps4, d20_custom) et réorganisés librement :
+## aucun chemin n'est figé ici, la fouille est RÉCURSIVE.
 ##
-## L'identifiant d'un pouvoir EST le nom de son fichier — l'import le fabrique avec son `_slug`
-## (« Black Wave » → black_wave.tres, et FicheCapacite.id vaut black_wave). On indexe donc les
-## fichiers sans les CHARGER, et on ne charge que ce qu'on demande : un catalogue de 192 pouvoirs
-## ne coûte rien au démarrage.
+## L'identifiant d'un pouvoir EST le nom de son fichier (`FicheCapacite.id` = `_slug` du nom : « Black
+## Wave » → black_wave). On indexe donc les fichiers sans les CHARGER, on ne charge que ce qu'on demande.
 ##
-## Les fonctions sont STATIQUES et l'index est gardé en mémoire (static var) : le catalogue est
-## partagé par tout le jeu, comme DefinitionClasse l'est par DefinitionsPersonnage.
+## Les fonctions sont STATIQUES et l'index est gardé en mémoire (static var), partagé par tout le jeu.
 
-## ⭐⭐⭐⭐⭐ LES RACINES DU CATALOGUE : l'auteur range ses pouvoirs ET ses sorts par système, dans deux
-## arbres — `Resources/Powers` (le catalogue du classeur) et `Resources/Spells` (les sorts du d20, dont
-## les 183 de `Spells/d20_edited`). ⚠️⚠️ NE FOUILLER QUE LE PREMIER ÉTAIT UN DÉFAUT DE FOND (corrigé le
-## 5 janv. 2027) : les sorts rangés dans `Spells` n'existaient POUR PERSONNE — un mage ne pouvait rien
-## apprendre, ni à la création ni en montant, et l'écran de choix n'avait rien à proposer. L'auteur l'a
-## vu le premier : « le dossier spells pour le d20 contient beaucoup plus que 26 sorts ».
+## Les racines du catalogue : les pouvoirs du classeur (`Resources/Powers`) et les sorts du d20
+## (`Resources/Spells`). Les deux arbres doivent être fouillés, sinon les sorts rangés dans `Spells`
+## n'existent pour personne.
 ##
-## ⚠️ QUAND DEUX FICHIERS SE DISPUTENT UN IDENTIFIANT (les noms de fichiers sont uniques, pas les arbres),
-## le DERNIER chemin alphabétique l'emporte — la convention du catalogue des objets, et c'est ce qui fait
-## SURVIVRE à un ré-import ce qui a été retouché à la main : `Spells/d20_edited` bat `Spells/d20_custom`,
-## qui bat `Powers/…`. La liste est donc TRIÉE avant d'être indexée, et l'écrasement est SIGNALÉ (un
-## silence ferait chercher longtemps un pouvoir qui n'agit plus).
+## Quand deux fichiers se disputent un identifiant (les noms de fichiers sont uniques, pas les arbres), le
+## DERNIER chemin alphabétique l'emporte : `Spells/d20_edited` bat `Spells/d20_custom`, qui bat `Powers/…`,
+## ce qui fait survivre à un ré-import ce qui a été retouché à la main. La liste est TRIÉE avant d'être
+## indexée, et l'écrasement est SIGNALÉ.
 const DOSSIERS_RACINES: PackedStringArray = [
 	"res://Resources/Powers",
 	"res://Resources/Spells",
@@ -40,8 +33,8 @@ static var _chargees: Dictionary = {}
 ## nom « simplifié » (sans casse, sans accent, sans espace) → identifiant
 static var _index_noms: Dictionary = {}
 static var _toutes: Array[FicheCapacite] = []
-## ⭐⭐⭐⭐⭐ LA CATÉGORIE ET LE SYSTÈME D'UN FICHIER, LUS SANS LE CHARGER (12 janv. 2027) — chemin → { categorie, systeme }.
-## Voir `_identite` : c'est ce qui permet de filtrer par catégorie sans ouvrir tout le catalogue et ses VFX.
+## La catégorie et le système d'un fichier, lus sans le charger — chemin → { categorie, systeme }.
+## Voir `_identite` : de quoi filtrer par catégorie sans ouvrir tout le catalogue et ses VFX.
 static var _identites: Dictionary = {}
 
 
@@ -49,9 +42,9 @@ static var _identites: Dictionary = {}
 ## LECTURE
 ## ==============================================================================
 
-## La capacité d'un identifiant : « black_wave ». Accepte aussi le NOM affiché (« Black Wave »)
-## et n'importe quelle graphie approchante, pour qu'une faute de frappe dans une classe ne se
-## traduise pas par un silence. Renvoie null si elle n'existe pas.
+## La capacité d'un identifiant : « black_wave ». Accepte aussi le NOM affiché (« Black Wave ») et
+## n'importe quelle graphie approchante, pour qu'une faute de frappe dans une classe ne se traduise pas par
+## un silence. Renvoie null si elle n'existe pas.
 static func get_capacite(identifiant: String) -> FicheCapacite:
 	if identifiant.is_empty():
 		return null
@@ -60,8 +53,8 @@ static func get_capacite(identifiant: String) -> FicheCapacite:
 	_resoudre()
 	var id := identifiant
 	if not _chemins.has(id):
-		# L'auteur a pu écrire le nom du pouvoir plutôt que son identifiant de fichier : on
-		# charge tout, et les noms se rangent dans _index_noms au passage.
+		# Le nom du pouvoir a pu être écrit plutôt que son identifiant de fichier : on charge tout,
+		# et les noms se rangent dans _index_noms au passage.
 		get_toutes()
 		id = str(_index_noms.get(_cle(identifiant), ""))
 	if id.is_empty() or not _chemins.has(id):
@@ -73,8 +66,8 @@ static func get_capacite(identifiant: String) -> FicheCapacite:
 	return null
 
 
-## TOUTES les capacités du catalogue (chargées une fois). C'est le seul chemin qui charge tout :
-## les listes de choix en ont besoin pour filtrer par catégorie, par système ou par niveau.
+## Toutes les capacités du catalogue (chargées une fois). Seul chemin qui charge tout : les listes de choix
+## en ont besoin pour filtrer par catégorie, par système ou par niveau.
 static func get_toutes() -> Array[FicheCapacite]:
 	if not _toutes.is_empty():
 		return _toutes
@@ -89,13 +82,12 @@ static func get_toutes() -> Array[FicheCapacite]:
 
 
 ## Les capacités d'une CATÉGORIE (« Sort », « Don », « Compétence ») et d'un SYSTÈME de règles.
-## `systeme` < 0 = tous les systèmes (à n'utiliser que pour lister, jamais pour proposer un
-## choix : les deux systèmes ne se mélangent pas dans une partie).
+## `systeme` < 0 = tous les systèmes (à n'utiliser que pour lister, jamais pour proposer un choix : les deux
+## systèmes ne se mélangent pas dans une partie).
 ##
-## ⭐⭐⭐⭐⭐ ON NE CHARGE QUE LES FICHIERS QUI CORRESPONDENT (12 janv. 2027) : la catégorie et le système se lisent
-## dans le texte du `.tres` sans ouvrir la ressource (voir `_identite`). Avant, appeler cette porte chargeait TOUT le
-## catalogue — et les 626 fiches emportent leurs scènes VFX et leurs textures. `get_toutes()` reste la seule porte
-## qui charge tout, pour les appelants qui ont vraiment besoin de l'ensemble.
+## ON NE CHARGE QUE LES FICHIERS QUI CORRESPONDENT : la catégorie et le système se lisent dans le texte du
+## `.tres` sans ouvrir la ressource (voir `_identite`), ce qui évite d'emporter les scènes VFX et les
+## textures de chaque fiche. `get_toutes()` reste la seule porte qui charge tout.
 static func get_par_categorie(categorie: String, systeme: int = -1) -> Array[FicheCapacite]:
 	var liste: Array[FicheCapacite] = []
 	_resoudre()
@@ -108,11 +100,9 @@ static func get_par_categorie(categorie: String, systeme: int = -1) -> Array[Fic
 	return liste
 
 
-## ⭐⭐⭐⭐⭐ LES IDENTIFIANTS D'UNE CATÉGORIE, SANS CHARGER AUCUNE FICHE (12 janv. 2027) : c'est ce qu'un MENU de
-## l'inspecteur demande (`DefinitionClasse`, `DefinitionBackground`, `DefinitionSousClasse` proposent les dons), et
-## il n'a besoin que des identifiants. Avant, ce simple menu passait par `get_par_categorie()`, donc chargeait tout le
-## catalogue au démarrage pour n'en filtrer que les dons — qui plus est aucun aujourd'hui. Même ordre et même
-## résultat que `get_par_categorie(categorie, systeme)` filtré sur les seuls `id`.
+## Les identifiants d'une catégorie, SANS CHARGER AUCUNE FICHE : ce qu'un MENU de l'inspecteur demande
+## (`DefinitionClasse`, `DefinitionBackground`, `DefinitionSousClasse` proposent les dons). Même ordre et
+## même résultat que `get_par_categorie(categorie, systeme)` filtré sur les seuls `id`.
 static func get_identifiants_par_categorie(categorie: String, systeme: int = -1) -> Array[String]:
 	var ids: Array[String] = []
 	_resoudre()
@@ -147,9 +137,9 @@ static func _resoudre() -> void:
 	var trouves: Array[String] = []
 	for racine in DOSSIERS_RACINES:
 		_lister(racine, trouves)
-	# ⭐⭐⭐ ON TRIE TOUT AVANT D'INDEXER (la convention du catalogue des objets) : l'ordre du disque n'est
-	# pas déterministe d'une machine à l'autre, et c'est lui qui déciderait quel fichier gagne quand deux
-	# arbres portent le même identifiant. Triés, c'est le DERNIER chemin alphabétique qui gagne, partout.
+	# ON TRIE TOUT AVANT D'INDEXER (la convention du catalogue des objets) : l'ordre du disque n'est pas
+	# déterministe d'une machine à l'autre, et c'est lui qui déciderait quel fichier gagne quand deux arbres
+	# portent le même identifiant. Triés, c'est le DERNIER chemin alphabétique qui gagne, partout.
 	trouves.sort()
 	for chemin in trouves:
 		var id := chemin.get_file().get_basename()
@@ -199,15 +189,15 @@ static func _correspond_au_filtre(chemin: String, categorie: String, systeme: in
 	return true
 
 
-## ⭐⭐⭐⭐⭐ LA CATÉGORIE ET LE SYSTÈME D'UNE FICHE, SANS LA CHARGER (12 janv. 2027) — lus dans la section `[resource]` du
-## `.tres`, avec les DÉFAUTS du script quand la ligne est absente : `categorie = "Sort"`, `systeme = D20`. C'est
-## exactement ce que `load()` garnirait dans ces deux champs ; le texte du fichier suffit donc et n'emporte ni la fiche,
-## ni sa scène VFX, ni ses textures.
+## La catégorie et le système d'une fiche, SANS LA CHARGER : lus dans la section `[resource]` du `.tres`,
+## avec les DÉFAUTS du script quand la ligne est absente (`categorie = "Sort"`, `systeme = D20`). C'est ce
+## que `load()` garnirait dans ces deux champs ; le texte du fichier suffit, et n'emporte ni la fiche, ni sa
+## scène VFX, ni ses textures.
 ##
-## ⚠️ ON NE LIT QUE LA SECTION `[resource]` (la dernière du fichier) et on ignore ce qui est À L'INTÉRIEUR d'une
-## chaîne multiligne : une description de sort ne doit pas pouvoir fabriquer une fausse catégorie.
-## ⚠️ À l'export, un `.tres` peut avoir été converti en binaire : le texte est alors vide et on retombe sur `load()`,
-## ce qui rend la bonne réponse même dans ce cas (au prix de l'ancien chargement, seulement là).
+## On ne lit que la section `[resource]` et on ignore ce qui est À L'INTÉRIEUR d'une chaîne multiligne : une
+## description de sort ne doit pas pouvoir fabriquer une fausse catégorie.
+## À l'export, un `.tres` peut avoir été converti en binaire : le texte est alors vide et on retombe sur
+## `load()`.
 static func _identite(chemin: String) -> Dictionary:
 	if _identites.has(chemin):
 		return _identites[chemin]
@@ -244,9 +234,9 @@ static func _identite(chemin: String) -> Dictionary:
 	return infos
 
 
-## La forme « simplifiée » d'un texte : minuscules, sans accent, espaces et tirets en souligné.
-## C'est la même transformation que le `_slug` de l'import, pour que « Black Wave », « black-wave »
-## et « black_wave » désignent le même pouvoir.
+## La forme « simplifiée » d'un texte : minuscules, sans accent, espaces et tirets en souligné. Même
+## transformation que le `_slug` de l'import, pour que « Black Wave », « black-wave » et « black_wave »
+## désignent le même pouvoir.
 static func _cle(texte: String) -> String:
 	var propre := texte.strip_edges().to_lower()
 	propre = propre.replace("é", "e").replace("è", "e").replace("ê", "e").replace("ë", "e")

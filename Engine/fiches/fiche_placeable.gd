@@ -3,29 +3,22 @@ class_name FichePlaceable
 extends Resource
 
 
-## ⭐⭐⭐⭐⭐ LE MENU DE SON ÉTAT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cette fiche est `@tool` pour que
-## l'inspecteur construise son instance et appelle cette fonction — sans quoi `statut_utilisation` resterait une case de
-## texte où une faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+## Menu de `statut_utilisation`, calculé depuis le catalogue : la fiche est `@tool` pour que
+## l'inspecteur construise son instance et appelle cette fonction (voir `MenusDeLInspecteur`).
 func _validate_property(propriete: Dictionary) -> void:
 	if str(propriete.get("name", "")) == "statut_utilisation":
 		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
-## UN PLACEABLE : tout ce qui peut SE TROUVER sur une case du donjon — un coffre, un autel, une
-## statue, un levier, une dalle, une porte. C'est la version RESSOURCE des « objets divers » que les
-## codes de carte à deux ou trois lettres annonçaient déjà (voir `CodesDonjon`).
+## Un placeable : tout ce qui peut se trouver sur une case du donjon — un coffre, un autel, une
+## statue, un levier, une dalle, une porte (voir `CodesDonjon`).
+##   • ce qu'il est et comment il se voit : `code`, `texture`, `est_face`, `bloque_le_passage`,
+##     `is_hidden` / `seuil_detection` pour ce qui reste invisible avant d'être trouvé ;
+##   • ce qu'il contient : le bloc de butin de `FicheEntite`, mêmes champs et mêmes règles ;
+##   • ce qu'il fait : `trap`, une `FichePiege`, et les dépassements `trap_*`, qui l'emportent CHAMP
+##     PAR CHAMP sur la fiche du piège.
 ##
-## ⭐ UN PLACEABLE SAIT TROIS CHOSES, et c'est tout :
-##   • CE QU'IL EST, et comment il SE VOIT — `code`, `texture`, `est_face`, `bloque_le_passage`,
-##     et `is_hidden` / `seuil_detection` pour ce qui ne se voit pas tant qu'on ne l'a pas trouvé ;
-##   • CE QU'IL CONTIENT — le bloc de butin, exactement les mêmes champs que `FicheEntite`
-##     (`goldvalue`, `fiche_tresor`, `chance_de_tresor`, `tirages_de_tresor`, `table_de_tresor`) ;
-##   • CE QU'IL FAIT — `trap`, une `FichePiege`, et les dépassements `trap_*` qui l'emportent CHAMP
-##     PAR CHAMP sur la fiche du piège (« le spécifique prime sur le général », comme le trésor).
-##
-## ⚠️ LA DÉFINITION EST ICI, L'ÉTAT EST AILLEURS : un coffre ouvert, un piège déclenché, une porte
-## crochetée vivent dans `GameState` (coffres_ouverts, pieges_declenches, serrures_ouvertes). Un
-## `.tres` est une donnée, et une partie entamée n'a rien à y écrire — c'est la règle de toutes les
-## fiches du projet (voir `FicheBoutique`, `FicheTresor`).
+## La définition est ici, l'état dans `GameState` (coffres_ouverts, pieges_declenches,
+## serrures_ouvertes) : voir `FicheBoutique`, `FicheTresor`.
 
 @export_group("Identité")
 ## L'identifiant du catalogue (slug). Il sert au partage et aux sauvegardes.
@@ -34,40 +27,36 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var nom: String = ""
 ## Ce que le joueur lit sur la fiche du placeable. Aucune règle ne la lit.
 @export_multiline var description: String = ""
-## ⭐ LE CODE DE CASE de ce placeable (« A », « AUTEL », « COFFRE », « C », « C1 »…) : c'est lui que
-## l'auteur écrit dans la grille, et c'est par lui qu'un niveau et son éditeur de cartes se
-## comprennent. Voir `CodesDonjon` — et se souvenir qu'un code se lit par FAMILLE.
+## Le code de case de ce placeable (« A », « AUTEL », « COFFRE », « C1 »…) : celui qu'on écrit dans
+## la grille. Voir `CodesDonjon` — un code se lit par FAMILLE.
 @export var code: String = ""
 ## Ce que le joueur lit en arrivant dessus (ou en l'ouvrant). Vide = celui des règles.
 @export_multiline var text_message: String = ""
 
 @export_group("Apparence")
-## L'image du placeable. Elle remplace celle du code : un autel peut avoir la sienne sans qu'une
-## ligne de code s'en mêle — c'est ainsi qu'un set de textures s'étend.
+## L'image du placeable. Elle remplace celle du code.
 @export var texture: Texture2D
-## ⭐ L'IMAGE QUI REMPLIT LA FACE, quand le placeable en occupe une : une porte dérobée, une herse,
-## une fresque. C'est le pendant exact de `texture` — la face est le MUR que l'on regarde, donc son
-## image doit remplir tout le panneau, comme celle d'une porte.
-## ⚠️ Elle DÉCIDE AUSSI de la façon de se montrer : avec une `texture_face`, le placeable EST la face
+## L'image qui remplit la face, quand le placeable en occupe une (porte dérobée, herse, fresque) :
+## le pendant de `texture`, sur toute la largeur du panneau.
+##
+## Elle décide aussi de la façon de se montrer : avec une `texture_face`, le placeable EST la face
 ## (rien ne se dresse devant) ; sans, il se DRESSE devant son mur (un autel, une statue — voir
-## `VueCouloir._objet_qui_se_dresse`).
-## ⚠️ L'ORDRE est celui de tout le projet, LA RESSOURCE PRIME : `texture_face` l'emporte sur l'image
-## du code de la case. Et un placeable CACHÉ non révélé ne montre RIEN : on ne voit que la pierre,
-## c'est le principe d'une porte dérobée.
+## `VueCouloir._objet_qui_se_dresse`). La ressource prime sur l'image du code de la case, et un
+## placeable caché non révélé ne montre rien.
 @export var texture_face: Texture2D
 ## Vrai = le placeable occupe la FACE que l'on regarde (une porte, un autel massif, une statue) et
 ## bouche la vue, comme un mur. Faux = il est POSÉ AU SOL (un coffre, une dalle, un levier).
-## Voir `CodesDonjon.bouche_la_vue` — c'est la même distinction, appliquée à la donnée.
+## Voir `CodesDonjon.bouche_la_vue`.
 @export var est_face: bool = false
 ## Vrai = on ne peut pas TRAVERSER tant qu'il n'est pas ouvert (une porte, une herse, une grille).
-## Faux = on marche dessus ou à côté (un coffre, une statue, un levier).
-## ⚠️ C'est le pendant de `est_face` pour les RÈGLES : voir, c'est `est_face` ; passer, c'est ceci.
+## Faux = on marche dessus ou à côté (un coffre, une statue, un levier). Pendant de `est_face` pour
+## les RÈGLES : voir, c'est `est_face` ; passer, c'est ceci.
 @export var bloque_le_passage: bool = false
 ## La couleur du placeable sur la mini-carte, une fois révélé. Vide (alpha 0) = aucune.
 @export var couleur_carte: Color = Color(0, 0, 0, 0)
 
 @export_group("Chose cachée")
-## ⭐ Vrai = le placeable est INVISIBLE tant qu'on ne l'a pas repéré : une porte dérobée, une trappe
+## Vrai = le placeable est INVISIBLE tant qu'on ne l'a pas repéré : une porte dérobée, une trappe
 ## sous la poussière, un coffre derrière une tenture. Le check passif en donne un INDICE ; c'est
 ## l'inspection (bouton Fouiller) qui le RÉVÈLE — puis il reste révélé dans la partie.
 @export var is_hidden: bool = false
@@ -85,24 +74,21 @@ func _validate_property(propriete: Dictionary) -> void:
 ## La compétence qui l'ouvre. Vide = « crochetage » (voir Serrure.COMPETENCE_DEFAUT).
 @export var serrure_competence: String = ""
 ## L'identifiant de l'objet qui l'ouvre (un `FicheItem.id`, « cle_rouillee »). Vide = seul le
-## crochetage ouvre. ⚠️ C'est un identifiant, pas une référence : une clé se trouve, se perd et se
-## donne, et sa fiche peut changer de nom sans casser le donjon.
-## C'est aussi, du même coup, le « key_required » booléen : `a_une_cle_requise()` le dit — mais en
-## NOMMANT la clé, il apprend au jeu laquelle, ce qu'un simple vrai/faux ne saurait pas dire.
+## crochetage ouvre. C'est un identifiant, pas une référence : la fiche de la clé peut changer de
+## nom sans casser le donjon. C'est aussi le « key_required » booléen que rend `a_une_cle_requise()`,
+## en plus précis puisqu'il nomme la clé.
 @export var cle_requise: String = ""
-## ⭐ LA SOLIDITÉ : la difficulté pour ENFONCER ce placeable quand personne ne sait crocheter — une
-## porte qu'on épaules, une herse qu'on force. 0 = « il n'y a rien à enfoncer » (le défaut).
-## ⚠️ C'est une difficulté de d20, comme `save_type_d20` : le d100 a ses propres seuils, et il aura
-## le sien le jour où il portera un nom.
+## La solidité : la difficulté pour ENFONCER ce placeable quand personne ne sait crocheter (une
+## porte qu'on épaules, une herse qu'on force). 0 = rien à enfoncer (le défaut). Difficulté de d20,
+## comme `save_type_d20` : le d100 a ses propres seuils.
 @export var dd_solidite_d20: int = 0
 
 @export_group("Piège porté")
-## ⭐ LE PIÈGE DU PLACEABLE : une `FichePiege` posée sur un coffre, un levier, une dalle qui cède.
+## Le piège du placeable : une `FichePiege` posée sur un coffre, un levier, une dalle qui cède.
 ## Un placeable sans piège ne lit rien de ce groupe.
 @export var trap: FichePiege = null
-## ⭐ LES DÉPASSEMENTS — et ils priment CHAMP PAR CHAMP sur la fiche du piège, jamais par bloc :
-## on peut vouloir un piège à dards plus dur ICI précisément, sans en faire une fiche de plus.
-## ⚠️ 0 (et AUCUNE / NONE) veut dire « JE NE DIS RIEN » : c'est la fiche qui décide.
+## Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège, jamais par bloc.
+## 0 (et AUCUNE / NONE) veut dire « je ne dis rien » : c'est la fiche qui décide.
 @export var trap_detection: int = 0
 ## La difficulté de DÉSAMORÇAGE propre à CE placeable (0 = celle de la fiche du piège).
 @export var trap_desamorcage: int = 0
@@ -116,15 +102,13 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var trap_save_ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE
 
 @export_group("Usage")
-## ⭐ CE QUE LE PLACEABLE FAIT QUAND ON L'ACTIVE — un autel qu'on prie, une statue qu'on touche, une
-## tombe qu'on honore. Des `EffetCapacite`, le vocabulaire des POUVOIRS : dégâts, soins, exécution,
-## avec la sauvegarde propre à chaque effet. Vide = le placeable ne fait que ce que sa serrure, son
-## piège et son butin disent (voir `Usage.utiliser`).
-## ⚠️ LE MODULE NE RETIENT RIEN (`Usage` ne consomme pas ce qu'il active) — mais la FICHE peut
-## BORNER la répétition, et c'est alors l'écran qui retient l'heure du dernier usage dans la partie :
-## voir `usage_unique` / `usage_delai_minutes` ci-dessous, `Usage.est_disponible` et
-## `GameState.usages_placeables`. Même répartition que partout : la fiche est la DÉFINITION, l'état
-## vit dans `GameState` (coffres ouverts, pièges déclenchés, serrures crochetées).
+## Ce que le placeable fait quand on l'active — un autel qu'on prie, une statue qu'on touche : des
+## `EffetCapacite`, le vocabulaire des POUVOIRS (dégâts, soins, exécution), avec la sauvegarde propre
+## à chaque effet. Vide = le placeable ne fait que ce que sa serrure, son piège et son butin disent
+## (voir `Usage.utiliser`).
+## `Usage` ne retient rien : la fiche peut borner la répétition (`usage_unique` /
+## `usage_delai_minutes`) et l'écran retient l'heure du dernier usage dans
+## `GameState.usages_placeables` (voir `Usage.est_disponible`).
 @export var effets_utilisation: Array[EffetCapacite] = []
 ## Qui l'usage prend : `ALL` (toute la troupe — le défaut, comme un piège de case), ou UN membre au
 ## hasard. Voir `GameConstants.Target`.
@@ -132,12 +116,11 @@ func _validate_property(propriete: Dictionary) -> void:
 ## L'état que l'usage inflige (un identifiant du catalogue `Statuts` : « benediction », « poison »…).
 ## Vide = aucun. Il porte la durée et la force de son PREMIER effet, comme l'état d'un piège.
 ##
-## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ (25 déc. 2026) : l'état se CHOISIT dans la liste du catalogue, que cette
-## fiche demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir `MenusDeLInspecteur`).
+## Le menu se choisit dans la liste du catalogue, demandée à `Statuts.get_ids_des_fichiers()` dans
+## `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_utilisation: String = ""
-## ⭐ CES QUATRE CHAMPS SONT CEUX DU PIÈGE, pour la même raison : une SOURCE qui ne dit rien laisse
-## l'effet décider, et `0` / `AUCUNE` / `NONE` veut dire « je ne dis rien ». Un autel qui bénit
-## n'autorise aucun jet ; une statue maudite, si.
+## Ces quatre champs sont ceux du piège : une SOURCE qui ne dit rien laisse l'effet décider, et
+## `0` / `AUCUNE` / `NONE` veut dire « je ne dis rien ».
 @export var autorise_sauvegarde_utilisation: bool = false
 ## La difficulté du jet de sauvegarde de l'USAGE (0 = « je ne dis rien », l'effet décide).
 @export var dd_sauvegarde_utilisation: int = 0
@@ -145,35 +128,30 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var save_type_d20_utilisation: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
 ## Le pendant d100 des deux champs ci-dessus (`NONE` = l'effet décide).
 @export var save_ability_d100_utilisation: GameConstants.Abilities = GameConstants.Abilities.NONE
-## ⭐⭐⭐ LE NIVEAU D'EFFET DE L'USAGE (14 déc. 2026) : le pendant de celui du piège (voir FichePiege.niveau_effet).
-## Un autel dont la bénédiction est plus forte, une statue dont la malédiction pèse double — le même état du
-## catalogue, posé avec un niveau.
-## ⚠️ « 0 » VEUT DIRE « JE NE DIS RIEN », la convention du projet : c'est la valeur de TOUT l'existant, et aucun
-## placeable ne change donc de comportement en attendant que l'auteur en écrive un.
-## ⚠️ CE QUE LE NIVEAU CHANGE EST L'AFFAIRE DE L'ÉTAT, PAS D'ICI : c'est `FicheEntite.appliquer_statut` qui le
-## lit, et sa suite le prouve déjà (test_valeur_des_effets, « un état posé avec un niveau garde sa valeur »).
-## Cette fiche ne fait que le TRANSMETTRE, comme elle transmet sa difficulté de sauvegarde.
+## Le niveau d'effet de l'usage, pendant de celui du piège (voir `FichePiege.niveau_effet`) : le même
+## état du catalogue, posé avec un niveau (une bénédiction plus forte, une malédiction qui pèse
+## double).
+## 0 veut dire « je ne dis rien » : c'est la valeur de tout l'existant.
+## C'est `FicheEntite.appliquer_statut` qui lit le niveau ; cette fiche ne fait que le transmettre.
 @export var niveau_effet_utilisation: int = 0
-## ⭐ COMBIEN DE FOIS ON PEUT L'ACTIVER (demandé par l'auteur : « unique, ou répétable tous les X
-## temps »). Deux champs, et le premier l'emporte :
+## Combien de fois on peut l'activer — deux champs, le premier l'emporte :
 ##  • `usage_unique` : UNE SEULE FOIS pour toute la partie — un autel prié reste prié ;
 ##  • `usage_delai_minutes` : on peut y revenir, mais pas avant ce délai, en minutes de JEU (un autel
 ##    qui bénit une fois par heure met 60). 0 = à volonté, autant de fois qu'on veut.
-## ⚠️ Ces deux champs BORNENT le geste, ils ne l'empêchent pas : `Usage` reste sans mémoire, et c'est
-## l'écran qui inscrit l'heure du dernier usage dans `GameState.usages_placeables`. C'est cette heure
-## qui rend un délai ou un usage unique effectif — et qui voyage avec la sauvegarde.
+## Ces champs bornent le geste sans l'empêcher : `Usage` reste sans mémoire, et l'écran inscrit
+## l'heure du dernier usage dans `GameState.usages_placeables` (elle voyage avec la sauvegarde).
 @export var usage_unique: bool = false
 ## Le délai entre deux usages, en minutes de JEU (0 = à volonté, autant de fois qu'on veut).
 @export var usage_delai_minutes: float = 0.0
 
 @export_group("Butin")
-## ⭐ LE MÊME BLOC QUE `FicheEntite` — mêmes champs, mêmes règles, une seule implémentation
+## Le même bloc que `FicheEntite` — mêmes champs, mêmes règles, une seule implémentation
 ## (voir `Butin`) : une table propre à ce placeable, ou une `FicheTresor` partagée par vingt
 ## coffres. `goldvalue` vide = celui de la table partagée.
 ##
-## ⭐ FORME DE `table_de_tresor` (une entrée par objet possible) :
+## Forme de `table_de_tresor` (une entrée par objet possible) :
 ##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`
-##    • « item » — la ressource `FicheItem` ; « poids » — un int : **0 = JAMAIS** ;
+##    • « item » — la ressource `FicheItem` ; « poids » — un int : 0 = JAMAIS ;
 ##    • « qte » — une expression de dés en String (« 1 », « 1d3 ») ; absente = un exemplaire ;
 ##    • « toujours » — un bool : `true` = donnée à CHAQUE fois, sans tirage (la récompense fixe).
 @export var goldvalue: String = ""
@@ -187,16 +165,13 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var table_de_tresor: Array[Dictionary] = []
 
 @export_group("Butin caché")
-## ⭐ LE BUTIN SUPPLÉMENTAIRE : celui qu'une FOUILLE peut encore trouver, une fois le placeable
-## ouvert ou examiné — un double fond, une bourse sous la dalle, des pièces cousues dans la doublure.
-## Ce sont les MÊMES cinq champs que le bloc ci-dessus (voir `Butin`), et les mêmes règles : le
+## Le butin supplémentaire : celui qu'une FOUILLE peut encore trouver, une fois le placeable ouvert
+## ou examiné — un double fond, une bourse sous la dalle.
+## Ce sont les MÊMES cinq champs que le bloc ci-dessus et les mêmes règles (voir `Butin`) : le
 ## spécifique prime par bloc, l'or se lit par champ, une entrée peut être « toujours » donnée.
-##
-## ⚠️ `dd_fouille` à 0 = IL N'Y A RIEN DE CACHÉ (le défaut) : c'est lui qui décide si ce bloc existe,
-## au même titre qu'un seuil de détection décide qu'une chose est cachée.
-##
-## ⭐ `table_de_tresor_cache` a EXACTEMENT la forme de `table_de_tresor` (voir le groupe « Butin »
-## ci-dessus) : `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`.
+## `dd_fouille` à 0 = il n'y a rien de caché (le défaut) : c'est lui qui décide si ce bloc existe.
+## `table_de_tresor_cache` a exactement la forme de `table_de_tresor` (voir le groupe « Butin ») :
+##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`.
 @export var dd_fouille: int = 0
 ## L'or du butin CACHÉ, celui qu'une fouille peut encore trouver (voir le groupe ci-dessus).
 @export var goldvalue_cache: String = ""
@@ -331,7 +306,7 @@ func tirer_butin() -> Dictionary:
 ## ==============================================================================
 
 ## Ce placeable cache-t-il quelque chose ? Il faut un `dd_fouille` ET un bloc qui dise quelque chose :
-## une cache vide ne mérite pas une fouille, et `dd_fouille` à 0 veut dire « rien de caché ».
+## une cache vide ne mérite pas une fouille.
 func a_un_butin_cache() -> bool:
 	if dd_fouille <= 0:
 		return false

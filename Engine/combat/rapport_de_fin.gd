@@ -1,16 +1,13 @@
 class_name RapportDeFin
 extends RefCounted
 
-## CE QU'UNE FIN DE COMBAT A DONNÉ, EN CHIFFRES ET EN PHRASES.
+## Ce qu'une fin de combat a donné, en chiffres et en phrases.
 ##
-## ⭐⭐⭐ Même dessin que ResultatEffets, et pour la même raison (décision de l'auteur, 14 déc. 2026 : « le
-## module gère tout, chaque écran lit les informations dont il a besoin — à terme si on veut plusieurs
-## présentations possibles c'est le plus logique ») : le CALCUL et l'APPLICATION sont dans FinDeCombat, et
-## chaque écran pioche ici ce qu'il veut montrer. Un écran qui veut trois lignes prend `lignes` ; un écran
-## qui veut sa propre mise en page lit les chiffres et compose ses phrases lui-même.
+## Même dessin que ResultatEffets : le CALCUL et l'APPLICATION sont dans FinDeCombat, et chaque écran pioche
+## ici ce qu'il veut montrer. Un écran qui veut trois lignes prend `lignes` ; un écran qui veut sa propre mise
+## en page lit les chiffres et compose ses phrases lui-même.
 ##
-## ⚠️ NE RIEN AJOUTER ICI QUI DÉPENDE D'UN ÉCRAN : pas de Control, pas de scène, pas de couleur. Que des
-## nombres, des listes et des phrases.
+## Ne rien ajouter ici qui dépende d'un écran : pas de Control, pas de scène, pas de couleur.
 
 ## Vrai si la fin est une victoire. Une défaite (ou une fuite) rend un rapport VIDE de gains, et c'est
 ## voulu : ni or, ni objets, ni XP, et le drapeau du butin reste baissé (voir FinDeCombat).
@@ -36,7 +33,7 @@ var or_total: int = 0
 
 ## Les phrases prêtes à montrer, dans l'ordre où elles se sont produites : « Expérience gagnée : +12 XP
 ## chacun », « ★ Alys passe au niveau 4 ! », « Butin : +30 pièces d'or », « + Objet trouvé : Épée ».
-## ⚠️ Elles ne nomment PAS la fin (« Victoire ! ») : c'est un titre d'écran, pas un gain.
+## Elles ne nomment PAS la fin (« Victoire ! ») : c'est un titre d'écran, pas un gain.
 var lignes: Array[String] = []
 
 

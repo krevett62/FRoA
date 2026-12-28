@@ -1,26 +1,17 @@
 class_name IaTactique
 extends RefCounted
 
-## ⭐⭐⭐ OÙ UNE CRÉATURE VA POUR ATTAQUER (13 déc. 2026).
+## Où une créature va pour attaquer : la question que l'IA ne savait pas traiter — « je veux frapper
+## celui-là, où dois-je me mettre ? ». La réponse est une POSITION d'origine sur le plateau, dont le coût
+## est déjà vérifié : elle fait partie des cases atteignables avec les points de mouvement.
 ##
-## L'auteur a dit ce qui manquait à son IA pour jouer sur un plateau : « le seul point manquant de notre IA
-## sera la gestion du déplacement ». Notre IA sait DÉJÀ tout le reste — qui viser, avec quel pouvoir, dans
-## quel ordre (`Scenes/Battle/combat.gd::calculer_action_ia`, `Engine/patrons/ia_specifiques.gd`) — mais elle
-## raisonne en BANDES de distance (CLOSE, MEDIUM, LONG) et en emplacements, jamais en positions.
+## Aucun hasard ici : à positions équivalentes, la même situation donne toujours la même réponse.
 ##
-## Ce fichier répond à la seule question qui manquait : « je veux frapper celui-là, où dois-je me mettre ? »
-## La réponse est une POSITION d'origine sur le plateau, et son coût est déjà vérifié : elle fait partie de
-## ce que la créature peut atteindre avec ses points de mouvement.
-##
-## ⭐ AUCUN HASARD ICI, ET C'EST VOULU : à positions équivalentes, la même situation donne toujours la même
-## réponse. Un monstre qui hésite entre deux cases aurait l'air de tirer à la courte paille, et un test ne
-## pourrait rien affirmer.
-##
-## ⚠️ RIEN NE L'APPELLE ENCORE : la scène tactique s'en servira, et elle seule décide ensuite si la créature
-## frappe (avec les règles de combat, qui ne sont PAS ici).
+## Rien ne l'appelle encore : la scène tactique s'en servira, et elle seule décide ensuite si la créature
+## frappe (les règles de combat ne sont pas ici).
 
-## CE QU'ON PRÉFÈRE, DANS L'ORDRE — c'est tout le raisonnement, et il tient en trois idées :
-##   1. ÊTRE À PORTÉE passe avant tout le reste : une créature qui peut frapper ce tour-ci le fait ;
+## Ce qu'on préfère, dans l'ordre :
+##   1. ÊTRE À PORTÉE passe avant tout : une créature qui peut frapper ce tour-ci le fait ;
 ##   2. à portée, la place la MOINS CHÈRE (on ne gaspille pas son mouvement) ;
 ##   3. sans portée atteignable, la place la plus PROCHE de la cible — c'est ce qui la fait avancer.
 ## À égalité parfaite, la première position dans l'ordre du plateau (de haut en bas, puis de gauche à
@@ -31,9 +22,8 @@ static func case_pour_attaquer(
 	cible: Variant,
 	portee_max: int,
 	portee_min: int = 1,
-	# ⚠️ FLOTTANT, COMME LA QUESTION QU'IL POSE (23 déc. 2026) : `cases_accessibles` accepte une demi-case depuis que
-	# les terrains coûtent ce qu'ils veulent (1,5), et `SANS_LIMITE` est un flottant lui aussi — un `int` ici
-	# l'aurait tronqué en silence, ce que le compilateur a signalé avant moi.
+	# FLOTTANT : `cases_accessibles` accepte une demi-case (les terrains coûtent ce qu'ils veulent, 1,5) et
+	# `SANS_LIMITE` est un flottant lui aussi — un `int` ici l'aurait tronqué en silence.
 	points_de_mouvement: float = PlateauTactique.SANS_LIMITE
 ) -> Vector2i:
 	var depart := plateau.origine_de(meneur)
@@ -53,7 +43,7 @@ static func case_pour_attaquer(
 	var meilleur_cout := 0
 	var meilleure_est_a_portee := _a_portee(meilleur_ecart, portee_min, portee_max)
 
-	# ⚠️ L'ORDRE D'EXAMEN EST FIXE : les positions sont triées avant d'être comparées, sinon la place retenue
+	# L'ordre d'examen est fixe : les positions sont triées avant d'être comparées, sinon la place retenue
 	# dépendrait de l'ordre de parcours d'un dictionnaire.
 	var positions: Array[Vector2i] = []
 	for position in atteignables:
@@ -76,20 +66,18 @@ static func case_pour_attaquer(
 	return meilleure
 
 
-## ⭐⭐⭐ OÙ SE PLACER POUR COUVRIR LE PLUS D'ADVERSAIRES — LA POSTURE HYBRIDE (règle de l'auteur, 17 déc. 2026 :
-## « comme lashiec, elle ne cherche pas forcément à reculer mais cherche à se placer pour inclure le maximum
-## d'adversaire dans ses attaques de zone »).
+## Où se placer pour couvrir le plus d'adversaires (posture hybride : elle ne cherche pas forcément à
+## reculer, mais à inclure le maximum d'adversaires dans ses attaques de zone).
 ##
-## `note` est une fonction de L'ÉCRAN — `func(cellule: Vector2i) -> int` — qui répond « combien de mes adversaires
-## ma meilleure attaque de zone couvrirait-elle depuis cette case ? ». ⚠️⚠️ CE FICHIER NE CONNAÎT QUE LA GÉOMÉTRIE DU
-## DÉPLACEMENT (`PlateauTactique`) : ce qu'une attaque touche ne le regarde pas, et c'est pourquoi la note lui est
-## DONNÉE plutôt que devinée (l'écran la calcule avec `ReglesTactiques.cases_d_une_forme`, voir son `_couverture_depuis`).
+## `note` est une fonction de L'ÉCRAN — `func(cellule: Vector2i) -> int` — qui répond « combien de mes
+## adversaires ma meilleure attaque de zone couvrirait-elle depuis cette case ? ». Ce fichier ne connaît que
+## la géométrie du déplacement (`PlateauTactique`) : la note lui est DONNÉE plutôt que devinée (l'écran la
+## calcule avec `ReglesTactiques.cases_d_une_forme`, voir son `_couverture_depuis`).
 ##
-## ⚠️⚠️ ELLE NE SE DÉPLACE QUE POUR FAIRE STRICTEMENT MIEUX : la case où elle se tient est la championne au départ,
-## et il faut une couverture SUPÉRIEURE pour la déloger. C'est le « elle ne cherche pas forcément à reculer » de
-## l'auteur, au pied de la lettre — un hybride qui bougerait à couverture égale bougerait pour rien.
-## À couverture égale entre plusieurs cases qui font mieux, la MOINS CHÈRE ; puis la première dans l'ordre fixe.
-## Rend `Vector2i(-1, -1)` quand rien ne vaut un déplacement : l'appelant garde alors son propre choix de place.
+## Elle ne se déplace que pour faire STRICTEMENT MIEUX : la case où elle se tient est la championne au
+## départ, et il faut une couverture SUPÉRIEURE pour la déloger. À couverture égale entre plusieurs cases
+## qui font mieux, la MOINS CHÈRE ; puis la première dans l'ordre fixe. Rend `Vector2i(-1, -1)` quand rien
+## ne vaut un déplacement : l'appelant garde alors son propre choix de place.
 static func case_qui_couvre_le_plus(
 	plateau: PlateauTactique,
 	meneur: Variant,
@@ -103,7 +91,7 @@ static func case_qui_couvre_le_plus(
 	if not atteignables.has(depart):
 		return Vector2i(-1, -1)
 
-	# ⚠️ L'ORDRE D'EXAMEN EST FIXE, comme dans `case_pour_attaquer` : deux situations identiques donnent la même case.
+	# L'ordre d'examen est fixe, comme dans `case_pour_attaquer` : deux situations identiques donnent la même case.
 	var positions: Array[Vector2i] = []
 	for position in atteignables:
 		positions.append(position)

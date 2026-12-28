@@ -6,10 +6,10 @@ static func random_int(a: int, b: int) -> int:
 	return randi_range(mini(a, b), maxi(a, b))
 
 
-# Arrondi « bancaire » de VBA (sa fonction Round) : à mi-chemin, on va vers le PAIR, donc
-# 2,5 donne 2 et 3,5 donne 4 — alors que roundi() s'éloigne toujours de zéro (3 et 4).
-# Les formules du second système de règles (DoEffect, montées de niveau, moyennes de
-# caractéristiques) s'appuient dessus : ne pas mettre roundi() à leur place.
+# Arrondi « bancaire » (le Round de VBA) : à mi-chemin, on va vers le PAIR (2,5 donne 2, 3,5
+# donne 4), alors que roundi() s'éloigne toujours de zéro. Les formules du second système de
+# règles (DoEffect, montées de niveau, moyennes de caractéristiques) s'appuient dessus : ne pas
+# mettre roundi() à leur place.
 static func arrondi_banquier(valeur: float) -> int:
 	var entier := floori(valeur)
 	var reste := valeur - float(entier)
@@ -78,10 +78,8 @@ static func evaluate_expression(expression: String, maximize: bool = false, expl
 		if maximize:
 			return a * b
 		else:
-			# ⚠️ L'ORDRE des paramètres de random_roll est (a, b, c, advantage, explode, keep) :
-			# la version d'origine passait `explode` dans `advantage` et `advantage` dans
-			# `explode`, ce qui rendait « 4d6h3 » toujours nul et « 1d10e » un simple
-			# « meilleur de deux ».
+			# L'ordre des paramètres de random_roll est (a, b, c, advantage, explode, keep) : les
+			# inverser rendrait « 4d6h3 » toujours nul et « 1d10e » un simple « meilleur de deux ».
 			return random_roll(a, b, 0, advantage, explode, keep)
 			
 	if "@" in expression:
@@ -96,13 +94,11 @@ static func evaluate_expression(expression: String, maximize: bool = false, expl
 	return int(expression)
 
 
-# LE NOMBRE DE DÉS D'UNE NOTATION, sans en lancer un seul : « 4d8 » en compte 4, « 2d6+3d8 » cinq,
-# un nombre ou une notation sans dé zéro. C'est ce qui permet à une race de dire qu'elle apporte
-# « quatre niveaux de dés de vie » sans avoir à les lancer (voir FicheEntite.get_niveaux_de_race).
+# LE NOMBRE DE DÉS d'une notation, sans en lancer un seul : « 4d8 » en compte 4, « 2d6+3d8 » cinq, un
+# nombre ou une notation sans dé zéro (voir FicheEntite.get_niveaux_de_race).
 #
-# ⚠️ Il lit la MÊME écriture que get_value (les termes séparés par « + » et « - », le multiplicateur
-# devant le « d », le 1 sous-entendu de « d8 ») mais ne s'occupe ni des faces, ni des bonus, ni des
-# suffixes (e, h, l) : seul le NOMBRE de dés compte ici.
+# Même écriture que get_value (termes séparés par « + » et « - », multiplicateur devant le « d », 1
+# sous-entendu de « d8 »), mais ni les faces, ni les bonus, ni les suffixes (e, h, l) ne comptent.
 static func get_nombre_de_des(expression: String) -> int:
 	if expression == null or expression.strip_edges().is_empty():
 		return 0
@@ -118,12 +114,9 @@ static func get_nombre_de_des(expression: String) -> int:
 
 # Évalue une formule complète avec additions/soustractions et modificateurs (ex: "4d6eh3 + 1d8 - 2")
 static func get_value(text: String, maximize: bool = false) -> int:
-	# ⭐⭐⭐ LES OPÉRATEURS : parenthèses, multiplication et division (ajout du 8 déc. 2026, à la demande
-	# de l'auteur, qui écrit « 1d6+(niveau-1)/2 » sur ses progressions). Jusque-là cette fonction ne
-	# connaissait QUE « + » et « - » : tout le reste était avalé comme un nombre (mesuré : « 1d6+niveau/2 »
-	# rendait 103, et « 1d6+(niveau-1)/2 » rendait −4).
-	# ⚠️ RIEN NE CHANGE POUR LES FORMULES SANS OPÉRATEUR : elles suivent le chemin d'origine, au caractère
-	# près — c'est le cas de tout ce qui existe dans le projet (dés, « e », « hN », « lN », « @ »).
+	# Les opérateurs (parenthèses, multiplication, division) passent par la couche arithmétique, seul
+	# chemin qui les connaît (voir `_valeur_arithmetique`).
+	# Une formule sans opérateur suit le chemin d'origine, au caractère près : dés, « e », « hN », « lN », « @ ».
 	if _contient_des_operateurs(text):
 		return _valeur_arithmetique(text, maximize)
 
@@ -180,18 +173,15 @@ static func get_value(text: String, maximize: bool = false) -> int:
 ## ==============================================================================
 ## L'ARITHMÉTIQUE D'UNE FORMULE (parenthèses, ×, ÷)
 ## ==============================================================================
-## ⚠️ C'EST UNE COUCHE À PART, ET ELLE EST FACULTATIVE : une formule sans opérateur ne passe jamais par
-## ici (voir `get_value`). Ce qui suit ne fait donc qu'AJOUTER des écritures possibles, sans rien changer
-## à celles qui existaient.
+## Une couche à part, facultative : une formule sans opérateur ne passe jamais par ici (voir `get_value`).
 ##
-## Un « TERME » est un dé de la notation d'origine (« 2d6 », « 4d6h3 », « 1d10e », « 2@5 ») ou un
-## nombre : c'est le chemin d'origine qui les lit, et cette couche ne fait que les COMBINER.
-## La division est ENTIÈRE et tronquée vers zéro : « (3−1)/2 » vaut 1, jamais 1,0.
+## Un « TERME » est un dé de la notation d'origine (« 2d6 », « 4d6h3 », « 1d10e », « 2@5 ») ou un nombre :
+## c'est le chemin d'origine qui les lit, cette couche ne fait que les COMBINER. La division est ENTIÈRE
+## et tronquée vers zéro : « (3−1)/2 » vaut 1, jamais 1,0.
 
 ## Vrai si la formule contient un opérateur que le chemin d'origine ne sait pas lire.
-## ⚠️ `min`/`max` en font partie MÊME SANS PARENTHÈSE (« min 1, 2 ») : il faut que la formule passe par
-## la couche arithmétique pour y être REFUSÉE, au lieu d'être avalée comme un nombre par le chemin
-## d'origine (mesuré : « min 1, 2 » y rendait 12, un nombre qui n'existe nulle part).
+## `min`/`max` en font partie MÊME SANS PARENTHÈSE (« min 1, 2 ») : la formule doit passer par la couche
+## arithmétique pour y être REFUSÉE, au lieu d'être avalée comme un nombre par le chemin d'origine.
 static func _contient_des_operateurs(text: String) -> bool:
 	if text.contains("*") or text.contains("/") or text.contains("(") or text.contains(")"):
 		return true
@@ -200,26 +190,23 @@ static func _contient_des_operateurs(text: String) -> bool:
 
 
 static func _valeur_arithmetique(text: String, maximize: bool) -> int:
-	# ⚠️ ON RETIRE LES ESPACES AVANT DE DÉCOUPER, exactement comme le fait le chemin d'origine
-	# (« 2D6 » → « 2d6 »). Sans ça, « min(3, max(0, 1 + (niveau-5)/2)) » — qu'on écrit avec des espaces
-	# pour se relire — rendrait un jeton inconnu, donc 0 : la couche arithmétique refuserait la formule
-	# la plus utile de toutes.
+	# On retire les espaces avant de découper, comme le fait le chemin d'origine (« 2D6 » → « 2d6 ») :
+	# sans cela « min(3, max(0, 1 + (niveau-5)/2)) » rendrait un jeton inconnu, donc 0.
 	_jetons = _decouper(text.replace(" ", "").replace("\t", ""))
 	if _jetons.is_empty():
 		return 0
 	_position = 0
 	_mal_formee = false
 	var total := _somme(maximize)
-	# ⚠️ UNE FORMULE MAL FORMÉE REND 0 plutôt que de deviner : un opérateur orphelin (« 2**3 ») laisse des
-	# jetons derrière soi, et une parenthèse non fermée est signalée par `_facteur`. C'est ce que faisait
-	# déjà le chemin d'origine avec un jeton illisible, et un test le vérifie.
+	# Une formule mal formée rend 0 plutôt que de deviner : un opérateur orphelin (« 2**3 ») laisse des
+	# jetons derrière soi, et une parenthèse non fermée est signalée par `_facteur`.
 	if _mal_formee or _position < _jetons.size():
 		return 0
 	return total
 
 
 ## Les jetons d'une formule arithmétique : nombres, dés (avec leurs suffixes), opérateurs, parenthèses.
-## ⚠️ Un caractère inconnu rend une liste VIDE — et donc 0 : la formule n'est pas arithmétique.
+## Un caractère inconnu rend une liste VIDE — et donc 0 : la formule n'est pas arithmétique.
 static func _decouper(text: String) -> PackedStringArray:
 	var jetons := PackedStringArray()
 	var i := 0
@@ -229,13 +216,9 @@ static func _decouper(text: String) -> PackedStringArray:
 			jetons.append(c)
 			i += 1
 		elif text.substr(i, 3) == "min" or text.substr(i, 3) == "max":
-			# ⭐⭐⭐ min / max : LES FONCTIONS du moteur de formules (ajout du 8 déc. 2026, à la demande de
-			# l'auteur : « j'aime bien ta suggestion pour min/max, ça nous ajoute des possibilités sur les
-			# autres champs »). C'est le PLANCHER et le PLAFOND qui manquaient pour écrire en formule ce
-			# que le motif des emplacements de sorts disait : « 1 au niveau 5, +1 tous les 2 niveaux, jamais
-			# plus de 3 » s'écrit maintenant « min(3, max(0, 1 + (niveau-5)/2)) ».
-			# ⚠️ Le nom est reconnu AUSSI quand il suit un chiffre (« 2min(…) ») : c'est une formule mal
-			# formée, et elle sera refusée comme telle par _facteur, pas devinée.
+			# min / max : les fonctions PLANCHER et PLAFOND du moteur de formules, par exemple
+			# « min(3, max(0, 1 + (niveau-5)/2)) ». Le nom est reconnu AUSSI quand il suit un chiffre
+			# (« 2min(…) ») : la formule est alors mal formée, et refusée par _facteur.
 			jetons.append(text.substr(i, 3))
 			i += 3
 		elif c.is_valid_int() or c == "d" or c == "@":
@@ -288,7 +271,7 @@ static func _facteur(maximize: bool) -> int:
 		if _position < _jetons.size() and _jetons[_position] == ")":
 			_position += 1
 		else:
-			# ⚠️ UNE PARENTHÈSE NON FERMÉE EST UNE FORMULE MAL FORMÉE : elle vaudra 0 (voir
+			# Une parenthèse non fermée est une formule mal formée : elle vaudra 0 (voir
 			# _valeur_arithmetique) au lieu de deviner où elle s'arrête.
 			_mal_formee = true
 		return valeur
@@ -301,26 +284,24 @@ static func _facteur(maximize: bool) -> int:
 	if jeton == "min" or jeton == "max":
 		return _fonction(jeton, maximize)
 	_position += 1
-	# ⚠️⚠️ CE QUI N'EST PAS UN TERME EST UNE FORMULE MAL FORMÉE, ET ELLE EST REFUSÉE ICI. « 2**3 » en est
-	# le cas type : le deuxième « * » n'a rien à multiplier. Le passer au chemin d'origine le ferait
-	# relire comme une formule, qui se rappellerait elle-même à l'infini — mesuré : débordement de pile
-	# (trouvé par Tests/test_formules.gd, qui attend 0 sur cette formule).
+	# Ce qui n'est pas un terme est une formule mal formée, refusée ici : « 2**3 » en est le cas type
+	# (seul le premier « * » a quelque chose à multiplier). Le passer au chemin d'origine le ferait
+	# relire comme une formule qui se rappelle elle-même à l'infini (débordement de pile).
 	if not _est_un_terme(jeton):
 		_mal_formee = true
 		return 0
-	# ⚠️ LE TERME PASSE PAR LE CHEMIN D'ORIGINE : c'est lui qui sait lire « 4d6h3 » et « 1d10e ».
+	# Le terme passe par le chemin d'origine, seul à savoir lire « 4d6h3 » et « 1d10e ».
 	return get_value(jeton, maximize)
 
 
-## min(a, b) et max(a, b) : le PLANCHER et le PLAFOND d'une formule (ajout du 8 déc. 2026, à la demande de
-## l'auteur). C'est ce qui manquait pour écrire une progression en formule là où le motif des
-## emplacements de sorts disait « arrive au niveau 5, +1 tous les deux niveaux, sans jamais dépasser 3 » :
-## `min(3, max(0, 1 + (niveau-5)/2))` dit exactement la même chose.
-## ⚠️ Les DEUX arguments sont des SOMMES complètes : un dé, une parenthèse, un autre appel — tout est
-## permis (« max(1d6+2, niveau) »). Et une division tronquée peut donner un NÉGATIF (niveau 1 : 1+(1-5)/2
-## = −1) : c'est `max(0, …)` qui le ramène au plancher, le moteur ne l'arrondit pas tout seul.
-## ⚠️ Une fonction mal écrite (« max(1) », « max(1,2 », « max 1,2 ») rend la formule MAL FORMÉE, donc 0 —
-## comme le reste de cette couche : on refuse, on ne devine pas.
+## min(a, b) et max(a, b) : le PLANCHER et le PLAFOND d'une formule, par exemple
+## `min(3, max(0, 1 + (niveau-5)/2))`.
+##
+## Les DEUX arguments sont des SOMMES complètes : un dé, une parenthèse, un autre appel — tout est permis
+## (« max(1d6+2, niveau) »). Une division tronquée peut donner un NÉGATIF (niveau 1 : 1+(1-5)/2 = −1) :
+## c'est `max(0, …)` qui le ramène au plancher.
+##
+## Une fonction mal écrite (« max(1) », « max(1,2 », « max 1,2 ») rend la formule MAL FORMÉE, donc 0.
 static func _fonction(nom: String, maximize: bool) -> int:
 	_position += 1
 	if _position >= _jetons.size() or _jetons[_position] != "(":
@@ -341,7 +322,7 @@ static func _fonction(nom: String, maximize: bool) -> int:
 
 
 ## Vrai si le jeton est UN TERME : un nombre, ou un dé de la notation d'origine (« 2d6 », « 4d6h3 »,
-## « 1d10e », « 2@5 »). ⚠️ Un opérateur ou une parenthèse n'en est pas un — voir `_facteur`.
+## « 1d10e », « 2@5 »). Un opérateur ou une parenthèse n'en est pas un — voir `_facteur`.
 static func _est_un_terme(jeton: String) -> bool:
 	if jeton.is_empty():
 		return false
@@ -359,7 +340,8 @@ static func _est_un_terme(jeton: String) -> bool:
 # séquentielle, et un terme ne contient jamais d'opérateur — il n'y a donc pas de récursion possible.
 static var _jetons: PackedStringArray = []
 static var _position: int = 0
-## Vrai dès qu'une parenthèse s'ouvre sans se fermer : la formule est refusée (voir _valeur_arithmetique).
+## Vrai dès qu'une formule est mal formée (parenthèse non fermée, opérateur orphelin) : elle est refusée
+## (voir _valeur_arithmetique).
 static var _mal_formee: bool = false
 
 
@@ -446,7 +428,6 @@ static func pick_weighted(weighted_items: Dictionary) -> Variant:
 	if total_weight <= 0:
 		return null
 		
-	# On utilise ta fonction random_int existante !
 	var roll: int = random_int(1, total_weight)
 	var current_sum: int = 0
 	

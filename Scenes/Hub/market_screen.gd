@@ -3,14 +3,12 @@ extends Control
 ## Le marchand du hub : acheter ce qu'il propose, revendre ce que la guilde possède (butin des
 ## coffres compris).
 ##
-## ⭐⭐⭐ IL VEND DEPUIS SON RAYON, pas depuis un catalogue : ce qu'il a, ce qu'on lui a revendu, ce
-## qu'il peut payer et le moment de sa prochaine livraison vivent dans son ÉTAT (`Boutique`, tenu par
-## `GameState.get_boutique`). C'est `Marche.get_boutiques` qui dit quelles boutiques a le LIEU — un
-## lieu d'avant les boutiques en reçoit une fabriquée pour lui, en quantité illimitée.
+## Il vend depuis son RAYON, pas depuis un catalogue : ce qu'il a, ce qu'on lui a revendu, ce qu'il peut
+## payer et le moment de sa prochaine livraison vivent dans son ÉTAT (`Boutique`, tenu par
+## `GameState.get_boutique`). C'est `Marche.get_boutiques` qui dit quelles boutiques a le LIEU.
 ##
-## Aucun prix n'est décidé ici : tout vient de `Marche` (ses fonctions « …_chez », celles qui tiennent
-## compte du marchand). Et comme partout ailleurs, les règles n'écrivent rien de l'or de la PARTIE —
-## c'est cet écran qui débite ou encaisse `GameState.gold`, puis sauvegarde.
+## Aucun prix n'est décidé ici : tout vient de `Marche` (ses fonctions « …_chez »). Les règles n'écrivent
+## rien de l'or de la PARTIE — c'est cet écran qui débite ou encaisse `GameState.gold`, puis sauvegarde.
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
@@ -26,14 +24,14 @@ const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 @onready var label_detail: RichTextLabel = find_child("LabelDetail", true, false)
 @onready var btn_retour: Button = find_child("BtnRetour", true, false)
 
-## ⭐ L'OBJET DONT ON LIT LA DESCRIPTION (panneau de droite) : on le choisit en cliquant son NOM,
-## dans la vitrine ou dans la bourse. `null` = rien de choisi.
+## L'objet dont on lit la description (panneau de droite) : on le choisit en cliquant son NOM, dans la
+## vitrine ou dans la bourse. `null` = rien de choisi.
 var item_selectionne: FicheItem = null
-## ⭐ LA BOUTIQUE DU LIEU (sa DÉFINITION) : un lieu peut en avoir plusieurs, et celle que le joueur a
+## La boutique du lieu (sa DÉFINITION) : un lieu peut en avoir plusieurs, et celle que le joueur a
 ## choisie est gardée tant qu'elle existe. `null` = ce lieu n'a pas de marchand.
 var boutique_choisie: FicheBoutique = null
-## ⭐ SON ÉTAT : le rayon tel qu'il est maintenant, les occasions rachetées, sa bourse (voir Boutique).
-## Pris UNE fois par rafraîchissement — c'est son ouverture qui fait passer le temps (le réassort).
+## Son ÉTAT : le rayon tel qu'il est maintenant, les occasions rachetées, sa bourse (voir Boutique).
+## Pris une fois par rafraîchissement — c'est son ouverture qui fait passer le temps (le réassort).
 var etat_boutique: Boutique = null
 
 
@@ -52,8 +50,8 @@ func _ready() -> void:
 ## ==============================================================================
 
 func _rafraichir() -> void:
-	# ⭐ LA BOUTIQUE DU LIEU D'ABORD, et son ÉTAT UNE SEULE FOIS : c'est lui qui porte le rayon, les
-	# occasions et la bourse — et c'est son ouverture qui fait passer le temps (le réassort, voir
+	# La boutique du lieu d'abord, et son état une seule fois : c'est lui qui porte le rayon, les
+	# occasions et la bourse, et son ouverture fait passer le temps (le réassort, voir
 	# GameState.get_boutique).
 	_choisir_boutique()
 	if label_or != null:
@@ -83,8 +81,8 @@ func _choisir_boutique() -> void:
 	etat_boutique = GameState.get_boutique(boutique_choisie) if boutique_choisie != null else null
 
 
-## ⭐ L'OR, DES DEUX CÔTÉS : le nôtre, et celui du marchand — sans quoi le joueur ne comprendrait pas
-## pourquoi un marchand refuse de lui racheter quoi que ce soit (voir FicheBoutique.or_boutique).
+## L'or des deux côtés : le nôtre et celui du marchand — sans quoi le joueur ne comprendrait pas
+## pourquoi un marchand refuse de lui racheter quelque chose (voir FicheBoutique.or_boutique).
 func _texte_de_l_or() -> String:
 	var texte: String = GameState.get_texte_bourse()
 	if boutique_choisie == null or etat_boutique == null:
@@ -94,22 +92,13 @@ func _texte_de_l_or() -> String:
 	return "%s    •    %s : %s" % [texte, boutique_choisie.nom, bourse]
 
 
-## ⭐ LE CHOIX DE LA BOUTIQUE, quand le lieu en a plusieurs (un forgeron, un apothicaire). Avec une
-## seule, il n'y a rien à choisir : son nom dans le titre suffit.
+## Le choix de la boutique, quand le lieu en a plusieurs (un forgeron, un apothicaire). Avec une seule,
+## il n'y a rien à choisir : son nom dans le titre suffit.
 ##
-## ⚠️⚠️⚠️ LA RANGÉE SE REPLIE, ELLE S'ALIGNE (24 déc. 2026, retour de l'auteur : « la fenêtre du marchand
-## n'est pas figée et déborde en dehors de l'écran »). Une `HBoxContainer` pose ses boutons SUR UNE SEULE
-## LIGNE : sa largeur minimale est la SOMME des leurs. Mesuré à Cendregarde, quatre boutiques :
-## « Marché de Cendregarde », « L'Épicerie de Cendregarde », « L'Apothicaire », « Le Bazar de
-## Cendregarde » ⇒ **1085 px demandés** pour une colonne de 608. Et comme `ScrollBoutique` a son
-## défilement horizontal DÉSACTIVÉ, ce minimum remonte toute la chaîne (`ColBoutique` 536 → 1121,
-## la ligne des colonnes **2065 px** pour une largeur de conception de 1920) : l'écran débordait de
-## **145 px** et sortait de la fenêtre, à gauche comme à droite.
-##
-## ⭐⭐⭐⭐ UNE `HFlowContainer` REPLIE AU LIEU D'ÉLARGIR : sa largeur minimale est celle de son PLUS LARGE
-## bouton, pas de leur somme. Les boutons passent donc à la ligne quand la colonne est étroite (deux par
-## ligne ici) et l'écran tient dans la largeur de conception, quelle que soit la longueur des noms de
-## boutiques — ce que la scène ne peut pas garantir, les noms venant des données.
+## La rangée se replie, elle ne s'élargit pas : une `HBoxContainer` pose ses boutons sur une seule ligne
+## et sa largeur minimale est la somme des leurs — de longs noms de boutiques font donc déborder la
+## colonne et l'écran. Une `HFlowContainer` a pour largeur minimale celle de son plus large bouton : les
+## boutons passent à la ligne, quelle que soit la longueur des noms venus des données.
 func _rafraichir_selecteur() -> void:
 	var choix := _get_boutiques()
 	if choix.size() < 2:
@@ -132,7 +121,7 @@ func _rafraichir_selecteur() -> void:
 
 func _on_boutique_choisie(fiche: FicheBoutique) -> void:
 	boutique_choisie = fiche
-	# ⚠️ Le détail suit : un objet de l'autre vitrine n'a plus rien à faire là.
+	# Le détail suit : un objet de l'autre vitrine n'a plus rien à faire là.
 	item_selectionne = null
 	_rafraichir()
 
@@ -151,8 +140,7 @@ func _texte_de_vitrine_vide() -> String:
 	return "Rien en rayon pour l'instant : %s a tout vendu. Reviens après sa prochaine livraison." % boutique_choisie.nom
 
 
-## ⭐ LA NOUVELLE DU RÉASSORT : la seule chose qu'un rayon neuf doit dire, sinon le joueur croit que
-## la boutique a toujours été ainsi. On la dit UNE fois — c'est l'écran qui la vide après l'avoir dite.
+## La nouvelle du réassort, dite une seule fois : l'écran vide `reassorts_recents` après l'avoir dite.
 func _rafraichir_message_de_reassort() -> void:
 	if GameState.reassorts_recents.is_empty():
 		return
@@ -176,21 +164,20 @@ func _rafraichir_boutique() -> void:
 		else [] as Array[Dictionary]
 
 	if label_boutique != null:
-		# ⚠️ Le NOM DE LA BOUTIQUE seul : le lieu est déjà dans le titre de l'écran (« Marchand de
-		# Cendregarde »), et « Marchandises de Marchandises » est ce que cela donnait pour le marchand
-		# de secours d'une ville d'avant les boutiques.
+		# Le nom de la boutique seul : le lieu est déjà dans le titre de l'écran (« Marchand de
+		# Cendregarde »).
 		label_boutique.text = "%s (%d)" % [boutique_choisie.nom, lignes.size()]
 
-	# ⭐⭐⭐ LES RESSOURCES SONT VENDUES PAR TOUS LES MARCHANDS (demande de l'auteur) : elles passent EN TÊTE
-	# de la vitrine — un marchand en a toujours, même quand ses rayons sont vides — puis viennent les objets.
+	# Les ressources sont vendues par tous les marchands : elles passent en tête de la vitrine, même
+	# quand les rayons sont vides, puis viennent les objets.
 	_ajouter_les_ressources(liste_boutique)
 
 	if lignes.is_empty():
 		_ajouter_vide(liste_boutique, _texte_de_vitrine_vide())
 		return
 
-	# ⭐ CHAQUE LIGNE DIT CE QU'IL EN RESTE : c'est ce qui a changé avec les rayons. Une marchandise
-	# épuisée reste visible (tant que la boutique ne la retire pas), son bouton éteint.
+	# Chaque ligne dit ce qu'il en reste. Une marchandise épuisée reste visible (tant que la boutique ne
+	# la retire pas), son bouton éteint.
 	for index in range(lignes.size()):
 		var item: FicheItem = lignes[index]["item"]
 		var quantite := int(lignes[index]["quantite"])
@@ -212,9 +199,8 @@ func _rafraichir_boutique() -> void:
 			not achetable,
 			explication))
 
-## ⭐⭐⭐ LES RESSOURCES, EN TÊTE DE VITRINE (demande de l'auteur : « les ressources seront vendues par tous
-## les marchands »). Ce ne sont pas des objets mais des QUANTITÉS : elles ont donc leurs propres rangées,
-## au prix des constantes (GameConstants.RESSOURCES) — et sans stock : un marchand en a toujours.
+## Les ressources, en tête de vitrine : ce sont des QUANTITÉS, donc leurs propres rangées, au prix des
+## constantes (GameConstants.RESSOURCES) et sans stock — un marchand en a toujours.
 func _ajouter_les_ressources(cible: Container) -> void:
 	var titre := Label.new()
 	titre.text = "── Ressources (vendues par tous les marchands) ──"
@@ -245,8 +231,8 @@ func _creer_ligne_ressource(cle: String) -> Control:
 	return ligne
 
 
-## Acheter une ressource : l'or sort de la bourse, la quantité entre en réserve. ⚠️ Les ressources ne se
-## REVENDENT pas (elles ne sont pas dans la bourse d'objets) : le marchand les vend, un point c'est tout.
+## Acheter une ressource : l'or sort de la bourse, la quantité entre en réserve. Les ressources ne se
+## REVENDENT pas (elles ne sont pas dans la bourse d'objets).
 func _on_acheter_ressource(cle: String, prix: int) -> void:
 	if GameState.gold < prix:
 		_ecrire_message("Il manque %d po." % (prix - GameState.gold), false)
@@ -276,20 +262,18 @@ func _rafraichir_bourse() -> void:
 		_ajouter_vide(liste_bourse, "Rien dans la bourse. Le butin des coffres arrive ici.")
 		return
 
-	# ⭐ LA BOURSE MONTRE TOUT, ET DIT POURQUOI. Un objet invendable — la dotation d'une classe, un
-	# objet de quête — reste VISIBLE, son bouton désactivé et la raison dans l'info-bulle : avant, il
-	# disparaissait de la liste, et le joueur ne pouvait plus rien en faire ni savoir qu'il l'avait.
-	# Le seul chemin de sortie d'une pièce invendable est « Jeter », que l'objet peut refuser (quête).
+	# La bourse montre TOUT et dit pourquoi : un objet invendable (dotation d'une classe, objet de
+	# quête) reste visible, son bouton désactivé et la raison dans l'info-bulle. Son seul chemin de
+	# sortie est « Jeter », que l'objet peut refuser (quête).
 	#
-	# ⭐⭐ ET LE PRIX EST CELUI DU MARCHAND (Marche.prix_vente_chez, son taux de rachat), pas celui du
-	# marchand anonyme : avec un vrai marchand, la même épée ne vaut pas la même chose partout. Son
-	# bouton s'éteint aussi quand SA bourse ne suffit pas — il n'y a pas de vente à crédit.
+	# Le prix est celui du marchand (Marche.prix_vente_chez, son taux de rachat). Son bouton s'éteint
+	# aussi quand SA bourse ne suffit pas : il n'y a pas de vente à crédit.
 	for index in range(inventaire.size()):
 		var item: FicheItem = inventaire[index]
 		var gain := Marche.prix_vente_chez(boutique_choisie, item)
 		var rachete := boutique_choisie == null or boutique_choisie.rachete
-		# ⭐ ET ELLE RACHÈTE PAR TYPE D'OBJET : c'est une règle de SA définition, pas une opinion de
-		# l'écran — exactement la question que lui pose Boutique.vendre (voir achete_le_type).
+		# Elle rachète par type d'objet : règle de SA définition, la même que pose Boutique.vendre
+		# (voir achete_le_type).
 		var accepte := boutique_choisie == null or boutique_choisie.achete_le_type(item.type)
 		var vendable := Marche.peut_vendre(item) and rachete and accepte
 		var paie := etat_boutique == null or etat_boutique.a_de_l_or(gain)
@@ -321,9 +305,8 @@ func _rafraichir_bourse() -> void:
 ## ==============================================================================
 ## LA LIGNE D'UN OBJET, ET LE DÉTAIL QU'ELLE OUVRE
 ## ==============================================================================
-## ⭐ LE NOM EST UN BOUTON : le cliquer remplit le panneau de détail (c'est ce qui manquait — on
-## ne pouvait rien savoir d'un objet avant de l'acheter). L'action est à côté, et les deux lignes
-## du marchand (vitrine et bourse) se construisent ici, une fois.
+## Le nom est un bouton : le cliquer remplit le panneau de détail. L'action est à côté, et les deux
+## lignes du marchand (vitrine et bourse) se construisent ici, une fois.
 
 func _creer_ligne_objet(item: FicheItem, libelle_prix: String, action: String, nom_du_bouton: String,
 		rappel: Callable, desactive: bool = false, explication: String = "") -> HBoxContainer:
@@ -355,9 +338,8 @@ func _creer_ligne_objet(item: FicheItem, libelle_prix: String, action: String, n
 	return ligne
 
 
-## ⭐ LE BOUTON « JETER » : la sortie de secours d'une pièce invendable. Il n'est désactivé que pour
-## ce que l'OBJET refuse (un objet de quête) — la règle est chez lui, pas ici (voir
-## FicheItem.peut_etre_jete), et l'info-bulle dit pourquoi.
+## Le bouton « Jeter » : la sortie de secours d'une pièce invendable. Il n'est désactivé que pour ce
+## que l'objet refuse (objet de quête) — la règle est chez lui (voir FicheItem.peut_etre_jete).
 func _creer_bouton_jeter(item: FicheItem, index: int) -> Button:
 	var btn := Button.new()
 	btn.name = "Jeter_%d" % index
@@ -377,8 +359,8 @@ func _selectionner(item: FicheItem) -> void:
 	_rafraichir_detail()
 
 
-## ⭐ LE TEXTE VIENT DE `DescriptionObjet` : c'est EXACTEMENT celui de la fiche de personnage. Ici,
-## personne n'est en cause (ni équipement, ni comparaison) : on décrit l'objet, rien de plus.
+## Le texte vient de `DescriptionObjet`, exactement celui de la fiche de personnage : on décrit
+## l'objet, sans équipement ni comparaison.
 func _rafraichir_detail() -> void:
 	if label_detail == null:
 		return
@@ -411,7 +393,7 @@ func _on_acheter_pressed(modele: FicheItem) -> void:
 	if etat_boutique == null:
 		_ecrire_message("Il n'y a pas de marchand ici.", false)
 		return
-	# ⭐ C'EST LA BOUTIQUE QUI VEND : elle seule connaît son rayon (et elle encaisse au passage).
+	# C'est la boutique qui vend : elle seule connaît son rayon.
 	var resultat := etat_boutique.acheter(boutique_choisie, modele, GameState.gold)
 	if not resultat.succes:
 		_ecrire_message(str(resultat.message), false)
@@ -419,8 +401,8 @@ func _on_acheter_pressed(modele: FicheItem) -> void:
 		return
 
 	GameState.gold = maxi(0, GameState.gold - int(resultat.cout))
-	# ⭐ On sélectionne ce qu'on vient d'acheter : la question suivante est toujours « bon, il fait
-	# quoi ? » — la réponse est déjà à droite. C'est la COPIE que le rayon nous a cédée.
+	# On sélectionne ce qu'on vient d'acheter : le détail est déjà à droite. C'est la COPIE que le
+	# rayon nous a cédée.
 	var achete: FicheItem = resultat.item
 	item_selectionne = achete
 	GameState.ajouter_item_guilde(achete)
@@ -434,12 +416,12 @@ func _on_vendre_pressed(item: FicheItem) -> void:
 	if etat_boutique == null:
 		_ecrire_message("Il n'y a pas de marchand ici.", false)
 		return
-	# ⭐ Elle PAIE avec SA bourse, et garde l'objet en mémoire : ce qu'on lui vend rejoint son rayon
-	# si elle remet en rayon (voir Boutique.vendre et FicheBoutique.remet_en_rayon).
+	# Elle PAIE avec SA bourse, et l'objet vendu rejoint son rayon si elle remet en rayon (voir
+	# Boutique.vendre et FicheBoutique.remet_en_rayon).
 	var resultat := etat_boutique.vendre(boutique_choisie, item)
 	if not resultat.succes:
 		_ecrire_message(str(resultat.message), false)
-		# ⚠️ Le refus peut venir de sa bourse : on réaffiche pour que le joueur la voie telle qu'elle est.
+		# Le refus peut venir de sa bourse : on réaffiche pour que le joueur la voie.
 		_rafraichir()
 		return
 
@@ -455,9 +437,8 @@ func _on_vendre_pressed(item: FicheItem) -> void:
 	_rafraichir()
 
 
-## ⭐ JETER : l'objet quitte la bourse, définitivement. Aucun or ne rentre — c'est justement ce qui
-## en fait la sortie d'une pièce invendable (la dotation d'une classe). L'objet de quête, lui, est
-## refusé : la règle vit sur l'objet, cet écran ne fait que la présenter.
+## Jeter : l'objet quitte la bourse définitivement, sans or en retour — c'est la sortie d'une pièce
+## invendable. L'objet de quête est refusé : la règle vit sur l'objet.
 func _on_jeter_pressed(item: FicheItem) -> void:
 	if not item.peut_etre_jete():
 		_ecrire_message(item.raison_de_ne_pas_etre_jete(), false)

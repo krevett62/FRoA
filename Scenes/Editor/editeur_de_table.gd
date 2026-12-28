@@ -1,35 +1,22 @@
 class_name EditeurDeTable
 extends VBoxContainer
 
-## ⭐⭐⭐⭐⭐ L'ÉDITEUR DE LA TABLE DE RENCONTRES & DE TRÉSORS D'UN ÉTAGE (28 déc. 2026).
+## L'éditeur de la table de rencontres et de trésors d'un étage : la `TableDonjon` de l'étage
+## (`DonjonEtage.table_donjon`) — `rencontres_possibles` (un poids et des groupes de créatures par entrée)
+## et les trésors (`or_min`/`or_max`/`or_des`, `nombre_items`, `objets_possibles`).
 ##
-## Demande de l'auteur : « Dans le map creator tu peux aussi ajouter l'édition des tables de
-## rencontres/trésor ou c'est mieux de les laisser à l'inspecteur ? »
+## Pourquoi ici et pas dans l'éditeur de données (F10) ni dans l'inspecteur : ces listes sont des
+## `Array[Dictionary]` imbriquées, que F10 n'affiche qu'en lecture seule et que l'inspecteur montre en texte
+## brut. Ici, chaque entrée est une ligne lisible : un poids, une créature, ses bornes min/max et sa distance,
+## ou côté trésor un objet, son poids, sa quantité en dés et sa case « Toujours ».
 ##
-## ⚠️⚠️ CE QU'IL ÉDITE, C'EST LA `TableDonjon` DE L'ÉTAGE (`DonjonEtage.table_donjon`) : ses
-## RENCONTRES ALÉATOIRES (`rencontres_possibles`, chaque entrée = un poids et des groupes de créatures)
-## et ses TRÉSORS (`or_min`/`or_max`/`or_des`, `nombre_items`, `objets_possibles`). C'est la table qui
-## se trouve À CÔTÉ DU NIVEAU (`Resources/Levels/cryptes_cendregarde_table.tres`) et que le donjon tire
-## à chaque pas et à chaque victoire.
+## Les clés inconnues de l'écran sont conservées (« nom », « niveau », « minlvl »/« maxlvl », « qté »,
+## « chance » — voir `TableDonjon.rencontres_possibles`) : on relit la copie de l'entrée et on ne touche que
+## la clé réglée.
 ##
-## ⚠️⚠️⚠️ POURQUOI ICI ET PAS DANS L'ÉDITEUR DE DONNÉES (F10) NI DANS L'INSPECTEUR : les deux listes
-## sont des `Array[Dictionary]` IMBRIQUÉES (des ressources et des tableaux dans des dictionnaires).
-## Le formulaire générique de F10 les affiche donc en LECTURE SEULE (« à régler dans l'inspecteur de
-## Godot »), et l'inspecteur montre ces dictionnaires en texte brut — illisible pour composer une
-## rencontre. Ici, chaque entrée est une LIGNE LISIBLE : un poids, une créature à choisir dans le
-## bestiaire, ses bornes min/max et sa distance de combat ; côté trésor, un objet, son poids, sa
-## quantité en dés et sa case « Toujours ».
-##
-## ⚠️ LES CLÉS QUE L'ÉCRAN NE CONNAÎT PAS SONT CONSERVÉES : une entrée de table du classeur porte
-## aussi « nom », « niveau », « minlvl »/« maxlvl » (voir `TableDonjon.rencontres_possibles`) et une
-## vieille entrée d'objet peut porter « qté » ou « chance ». On relit la copie de l'entrée, on ne
-## touche QUE la clé qu'on règle, et les autres traversent l'écriture intactes.
-##
-## ⚠️ L'ÉCRAN N'ÉCRIT JAMAIS TOUT SEUL : il modifie la `TableDonjon` en mémoire et annonce
-## `table_modifiee` ; c'est « Enregistrer » (`enregistrer()`) qui écrit son fichier.
-##
-## ⚠️ LES VALEURS D'ENUMÉRATION ET LES LISTES NE SONT PAS RECOPIÉES : les distances se lisent sur
-## `GameConstants.Distance`, les créatures dans `IaSpecifiques.DOSSIER_DES_MONSTRES`, les objets dans
+## L'écran n'écrit jamais tout seul : il modifie la table en mémoire et annonce `table_modifiee` ; c'est
+## « Enregistrer » (`enregistrer()`) qui écrit son fichier. Aucune liste n'est recopiée : distances sur
+## `GameConstants.Distance`, créatures dans `IaSpecifiques.DOSSIER_DES_MONSTRES`, objets dans
 ## `CatalogueObjets.DOSSIER`.
 
 ## La table a changé en mémoire (l'écran appelant suit sa marque « modifié »).
@@ -77,12 +64,11 @@ func _ready() -> void:
 
 
 # ==============================================================================
-# LA PORTE PUBLIQUE — ce que le map creator appelle, ce que les essais interrogent
+# LA PORTE PUBLIQUE — ce que le map creator appelle
 # ==============================================================================
 
-## MONTRER UNE TABLE : l'écran s'y attache et la relit. ⚠️ Reposer la MÊME table garde sa marque
-## « modifié » — fermer puis rouvrir le panneau ne l'efface pas ; c'est une AUTRE table qui repart
-## propre.
+## Montre une table : l'écran s'y attache et la relit. Reposer la MÊME table garde sa marque « modifié » —
+## fermer puis rouvrir le panneau ne l'efface pas ; c'est une AUTRE table qui repart propre.
 func poser(table_donjon: TableDonjon) -> void:
 	if table_donjon != _table:
 		_modifie = false
@@ -98,8 +84,8 @@ func est_modifie() -> bool:
 	return _modifie
 
 
-## ENREGISTRER LA TABLE DANS SON FICHIER (celui qui l'a fait charger, ou celui que `EditeurDeCarte` a
-## créé à côté du niveau). Rend l'erreur de Godot ; `OK` quand tout va bien.
+## Enregistre la table dans son fichier (celui qui l'a fait charger, ou celui que `EditeurDeCarte` a créé à
+## côté du niveau). Rend l'erreur de Godot ; `OK` quand tout va bien.
 func enregistrer() -> int:
 	if _table == null:
 		return ERR_UNCONFIGURED
@@ -116,8 +102,8 @@ func enregistrer() -> int:
 	return erreur
 
 
-## LE RÉSUMÉ D'UNE TABLE, en une ligne (« 4 rencontre(s), 4 objet(s), or 5–20 ») — le map creator
-## l'affiche à côté du niveau, et les essais s'en servent pour lire ce que l'écran annonce.
+## Le résumé d'une table, en une ligne (« 4 rencontre(s), 4 objet(s), or 5–20 ») — le map creator l'affiche à
+## côté du niveau.
 static func resume(table_donjon: TableDonjon) -> String:
 	if table_donjon == null:
 		return ""
@@ -132,8 +118,8 @@ static func resume(table_donjon: TableDonjon) -> String:
 	return ", ".join(PackedStringArray(morceaux))
 
 
-## LES DISTANCES DE COMBAT, lues sur l'énuméré du moteur : [{"valeur": int, "nom": String}].
-## ⚠️ Rien n'est recopié : si l'auteur ajoute ou renomme une distance, le menu suit.
+## Les distances de combat, lues sur l'énuméré du moteur : [{"valeur": int, "nom": String}].
+## Rien n'est recopié : une distance ajoutée ou renommée suit toute seule.
 static func distances_de_combat() -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
 	for nom in GameConstants.Distance.keys():
@@ -141,13 +127,10 @@ static func distances_de_combat() -> Array[Dictionary]:
 	return liste
 
 
-## ⭐ LE LIBELLÉ D'UN CANDIDAT DANS LA FENÊTRE DE CHOIX : son nom de fichier, PUIS le nom de son
-## sous-dossier entre crochets — « giant_rat  [d20_edited] » (28 déc. 2026, demande de l'auteur :
-## « indiquer le dossier de la ressource (juste le nom de son sous-dossier) en plus de son nom pour
-## faciliter la sélection »). Le sous-dossier est le dossier qui CONTIENT le fichier (`get_base_dir`),
-## pas le dossier de départ du balayage : les bestiaires d20 et Wizardry, ou les objets de chaque
-## système, portent des noms de fichiers qui se ressemblent, et sans son dossier on ne sait pas
-## laquelle des deux fiches on prend.
+## Le libellé d'un candidat dans la fenêtre de choix : son nom de fichier, puis le nom de son sous-dossier
+## entre crochets — « giant_rat  [d20_edited] ». Le sous-dossier est celui qui CONTIENT le fichier
+## (`get_base_dir`), pas le dossier de départ du balayage : les bestiaires d20 et Wizardry, ou les objets de
+## chaque système, portent des noms de fichiers qui se ressemblent.
 static func libelle_de_candidat(chemin: String) -> String:
 	var nom := chemin.get_file().get_basename()
 	var sous_dossier := chemin.get_base_dir().get_file()
@@ -171,7 +154,7 @@ func regler_groupes_monstres(formule: String) -> bool:
 	return true
 
 
-## AJOUTER UNE RENCONTRE VIDE (aucun groupe : il faudra lui en donner un). Rend son rang, ou -1.
+## Ajoute une rencontre vide (aucun groupe : il faudra lui en donner un). Rend son rang, ou -1.
 func ajouter_rencontre(poids: int = 10) -> int:
 	if _table == null:
 		return -1
@@ -190,10 +173,9 @@ func retirer_rencontre(index: int) -> bool:
 	return true
 
 
-## LE POIDS D'UNE RENCONTRE. ⚠️ Jamais 0 ni négatif : un poids nul deviendrait 1 au tirage
-## (`TableDonjon.tirer_entree_ponderee`), autant l'écrire tout de suite. Les vieilles clés « weight »
-## et « chance » sont retirées — « poids » l'emporte sur elles, en garder une laisserait croire
-## qu'elle décide encore quelque chose.
+## Le poids d'une rencontre. Jamais 0 ni négatif : un poids nul deviendrait 1 au tirage
+## (`TableDonjon.tirer_entree_ponderee`). Les vieilles clés « weight » et « chance » sont retirées — « poids »
+## l'emporte sur elles.
 func regler_poids(index: int, poids: int) -> bool:
 	if _table == null or index < 0 or index >= _table.rencontres_possibles.size():
 		return false
@@ -209,8 +191,8 @@ func regler_poids(index: int, poids: int) -> bool:
 	return true
 
 
-## AJOUTER UN GROUPE DE CRÉATURES À UNE RENCONTRE : la créature, une fois, au corps à corps par
-## défaut. Refusé au-delà de `GROUPES_MAX` (la zone de combat n'en montre que cinq).
+## Ajoute un groupe de créatures à une rencontre : la créature, une fois, au corps à corps par défaut.
+## Refusé au-delà de `GROUPES_MAX`.
 func ajouter_groupe(index: int, fiche: FicheEntite) -> bool:
 	if _table == null or fiche == null or index < 0 or index >= _table.rencontres_possibles.size():
 		return false
@@ -243,9 +225,8 @@ func retirer_groupe(index: int, groupe: int) -> bool:
 	return true
 
 
-## RÉGLER UN CHAMP D'UN GROUPE : « fiche » (une FicheEntite), « min » / « max » (au moins 1, et les
-## bornes restent dans le bon sens — l'essai du catalogue l'exige), « distance » (un membre de
-## `GameConstants.Distance`, ramené dans l'énuméré).
+## Règle un champ d'un groupe : « fiche » (une FicheEntite), « min » / « max » (au moins 1, et les bornes
+## restent dans le bon sens), « distance » (un membre de `GameConstants.Distance`, ramené dans l'énuméré).
 func regler_groupe(index: int, groupe: int, cle: String, valeur: Variant) -> bool:
 	if _table == null or index < 0 or index >= _table.rencontres_possibles.size():
 		return false
@@ -300,8 +281,8 @@ func regler_or_des(formule: String) -> bool:
 	return true
 
 
-## L'OR MINIMUM ET MAXIMUM (lus seulement quand `or_des` est vide). Les bornes restent dans le bon
-## sens : monter le minimum au-dessus du maximum remonte le maximum avec lui.
+## L'or minimum et maximum (lus seulement quand `or_des` est vide). Les bornes restent dans le bon sens :
+## monter le minimum au-dessus du maximum remonte le maximum avec lui.
 func regler_or_min(valeur: int) -> bool:
 	if _table == null:
 		return false
@@ -337,7 +318,7 @@ func regler_nombre_items(formule: String) -> bool:
 	return true
 
 
-## AJOUTER UN OBJET POSSIBLE À LA TABLE (poids 10, quantité « 1 »). Rend son rang, ou -1.
+## Ajoute un objet possible à la table (poids 10, quantité « 1 »). Rend son rang, ou -1.
 func ajouter_objet(fiche: FicheItem, poids: int = 10) -> int:
 	if _table == null or fiche == null:
 		return -1
@@ -356,11 +337,10 @@ func retirer_objet(index: int) -> bool:
 	return true
 
 
-## RÉGLER UN CHAMP D'UN OBJET : « item » (une FicheItem), « poids » (0 = JAMAIS, c'est la règle des
-## butins), « qte » (une formule de dés, « 1 » par défaut), « toujours » (donné à chaque fois, sans
-## tirage). ⚠️ Comme pour les rencontres, les vieilles clés « qté », « chance » et « weight » sont
-## retirées quand on écrit la clé canonique — et « toujours » n'est écrite que si elle est vraie,
-## pour garder les tables du projet lisibles comme avant.
+## Règle un champ d'un objet : « item » (une FicheItem), « poids » (0 = JAMAIS, c'est la règle des butins),
+## « qte » (une formule de dés, « 1 » par défaut), « toujours » (donné à chaque fois, sans tirage). Comme pour
+## les rencontres, les vieilles clés « qté », « chance » et « weight » sont retirées quand on écrit la clé
+## canonique ; « toujours » n'est écrite que si elle est vraie, pour garder les tables lisibles.
 func regler_objet(index: int, cle: String, valeur: Variant) -> bool:
 	if _table == null or index < 0 or index >= _table.objets_possibles.size():
 		return false
@@ -602,8 +582,8 @@ func _rafraichir_les_problemes() -> void:
 	_problemes_label.visible = not liste.is_empty()
 
 
-## LES CHAMPS SIMPLES (formules, fourchette d'or). ⚠️ Un `LineEdit` ne se réécrit que s'il diffère,
-## pour ne pas déplacer le curseur pendant que l'auteur tape.
+## Les champs simples (formules, fourchette d'or). Un `LineEdit` ne se réécrit que s'il diffère, pour ne pas
+## déplacer le curseur pendant la saisie.
 func _afficher_les_valeurs() -> void:
 	if _table == null:
 		return
@@ -687,8 +667,8 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 	return carte
 
 
-## CE QUI NE SE RÈGLE PAS ICI MAIS RESTE DANS L'ENTRÉE : son nom, son niveau, sa plage — c'est la
-## marque des tables du classeur (`Resources/Encounters`). On le montre en lecture.
+## Ce qui ne se règle pas ici mais reste dans l'entrée : son nom, son niveau, sa plage — la marque des tables
+## du classeur (`Resources/Encounters`). On le montre en lecture.
 func _details_de_rencontre(entree: Dictionary) -> String:
 	var morceaux: Array[String] = []
 	var nom := str(entree.get("nom", ""))
@@ -906,8 +886,8 @@ func _ajouter_un_objet() -> void:
 	)
 
 
-## ⚠️ L'ÉTAT MUTABLE D'UNE FERMETURE PASSE PAR UN DICTIONNAIRE : GDScript capture les variables
-## locales PAR VALEUR — un `var choix := ""` modifié dans un rappel serait resté vide dans l'autre.
+## L'état mutable d'une fermeture passe par un dictionnaire : GDScript capture les variables locales PAR
+## VALEUR — un `var choix := ""` modifié dans un rappel serait resté vide dans l'autre.
 func _choisir_une_ressource(
 	titre: String, classe: String, dossier: String, au_choix: Callable
 ) -> void:
@@ -939,8 +919,8 @@ func _choisir_une_ressource(
 		liste.clear()
 		var cherche := texte.strip_edges().to_lower()
 		for chemin in chemins:
-			# ⚠️ LE FILTRE CHERCHE DANS LE LIBELLÉ ENTIER (nom ET sous-dossier) : taper « d20_wizardry »
-			# ramène le bestiaire de ce dossier, où qu'en soit le fichier.
+			# Le filtre cherche dans le libellé entier (nom ET sous-dossier) : taper « d20_wizardry » ramène le
+			# bestiaire de ce dossier, où qu'en soit le fichier.
 			if not cherche.is_empty() and not libelle_de_candidat(chemin).to_lower().contains(cherche):
 				continue
 			liste.add_item(libelle_de_candidat(chemin))
@@ -977,9 +957,9 @@ func _choisir_une_ressource(
 	fenetre.popup_centered()
 
 
-## ⚠️ ON NE CHARGE PAS TOUS LES CANDIDATS D'UN COUP (1 400 objets) : le dossier se balaie en
-## CHEMINS, et seule la fiche choisie se charge. La liste montre le nom du fichier (le slug) : il
-## porte déjà le nom de la créature ou de l'objet.
+## On ne charge pas tous les candidats d'un coup (1 400 objets) : le dossier se balaie en CHEMINS, et seule
+## la fiche choisie se charge. La liste montre le nom du fichier (le slug), qui porte déjà le nom de la
+## créature ou de l'objet.
 func _chemins_candidats(classe: String, dossier: String) -> Array[String]:
 	if _candidats.has(classe):
 		return _candidats[classe]
@@ -1022,8 +1002,8 @@ func _signaler_modification() -> void:
 	table_modifiee.emit()
 
 
-## ⚠️ `Dictionary` PORTE DES RÉFÉRENCES : les groupes d'une entrée sont relus en COPIE, pour que
-## chaque écriture repasse par l'entrée et par la table — et jamais par une modification de travers.
+## `Dictionary` porte des références : les groupes d'une entrée sont relus en COPIE, pour que chaque
+## écriture repasse par l'entrée et par la table, jamais par une modification de travers.
 func _groupes_de(entree: Dictionary) -> Array:
 	var brut: Variant = entree.get("groupes", null)
 	if brut is Array:
@@ -1057,8 +1037,8 @@ func _bornes_des_distances() -> Vector2i:
 	return Vector2i(mini_valeur, maxi_valeur)
 
 
-## DEUX DICTIONNAIRES PORTENT-ILS EXACTEMENT LES MÊMES VALEURS ? Comparaison superficielle, clé par
-## clé : les valeurs sont des fiches, des nombres ou du texte.
+## Deux dictionnaires portent-ils exactement les mêmes valeurs ? Comparaison superficielle, clé par clé : les
+## valeurs sont des fiches, des nombres ou du texte.
 func _memes_valeurs(a: Dictionary, b: Variant) -> bool:
 	if not (b is Dictionary):
 		return false
@@ -1112,8 +1092,8 @@ func _spin(minimum: int, maximum: int, infobulle: String = "") -> SpinBox:
 	return spin
 
 
-## ⚠️ POSER LE TEXTE PAR CODE N'ÉMET PAS `text_changed` (mesuré dans le projet) : on n'a donc rien à
-## couper ici — mais on ne réécrit que s'il diffère, pour ne pas déplacer le curseur de l'auteur.
+## Poser le texte par code n'émet pas `text_changed` : rien à couper ici — mais on ne réécrit que s'il
+## diffère, pour ne pas déplacer le curseur pendant la saisie.
 func _ecrire_texte(champ: LineEdit, valeur: String) -> void:
 	if champ != null and champ.text != valeur:
 		champ.text = valeur

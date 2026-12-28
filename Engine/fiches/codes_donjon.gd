@@ -1,34 +1,26 @@
 class_name CodesDonjon
 extends RefCounted
 
-## LES CODES DE CASE DU DONJON — le SEUL endroit qui dit ce que veut dire un code.
+## Les codes de case du donjon — le SEUL endroit qui dit ce que veut dire un code.
 ##
-## ⭐ LA CARTE EST UNE LISTE DE LIGNES DONT LES CODES SONT SÉPARÉS PAR DES ESPACES :
+## La carte est une liste de lignes dont les codes sont séparés par des espaces :
 ##
 ##     "#   #T  .   P   PV  C1  .   "
 ##
-## C'est ce qui autorise des codes d'UNE, DEUX ou TROIS LETTRES — et donc de multiplier les objets,
-## les murs et les variantes sans jamais manquer de place : **UNE CASE = UN MOT**.
-## (L'éditeur de cartes ajoute même deux espaces après chaque code pour aligner les colonnes à
-## l'écran ; le lecteur les ignore, voir `DonjonEtage._decouper_ligne`.)
+## Ce qui autorise des codes d'une, deux ou trois lettres : une case = un mot. L'éditeur ajoute deux
+## espaces après chaque code pour aligner les colonnes, le lecteur les ignore (voir
+## `DonjonEtage._decouper_ligne`).
 ##
-## ⭐ RÈGLE DE LECTURE — PAR FAMILLE, JAMAIS PAR PRÉFIXE.
-## La FAMILLE d'un code, c'est ce code **débarrassé de ses chiffres de fin**. « C », « C1 », « C12 »
-## sont la même famille (« C ») : des coffres qui ne diffèrent que par leur contenu. « PV » n'est en
-## revanche **pas** la famille de « P » : deux codes, deux choses.
-##
-## ⚠️ POURQUOI CETTE CLASSE EXISTE. Les lecteurs du donjon comparaient des PRÉFIXES
-## (`code.begins_with("P")`, `begins_with("S")`, `begins_with("T")`…). Cela tenait tant qu'on n'avait
-## que « P » et « PV ». Le jour où l'on ajoute un PIEGE, une STATUE, une TOMBE ou un SANCTUAIRE,
-## `begins_with("P")` avale le piège et `begins_with("S")` avale la statue — **en silence**, et sans
-## qu'aucun test ne s'en aperçoive. On compare donc maintenant des FAMILLES.
+## RÈGLE DE LECTURE — PAR FAMILLE, JAMAIS PAR PRÉFIXE. La FAMILLE d'un code est ce code débarrassé de ses
+## chiffres de fin : « C », « C1 », « C12 » sont la même famille (« C »), des coffres qui ne diffèrent que
+## par leur contenu ; « PV » n'est pas la famille de « P » (deux codes, deux choses). Comparer des préfixes
+## ferait avaler le PIEGE par « P » et la STATUE par « S », en silence.
 
 ## ==============================================================================
 ## LES MURS
 ## ==============================================================================
-## ⚠️ La seule famille qui se lit par PRÉFIXE, et c'est voulu : « # », « #T », « #STATUE » sont tous
-## des murs OPAQUES ; ce qui suit le dièse ne dit que ce qu'ils portent. C'est ce qui permettra de
-## multiplier les faces de mur sans toucher au reste.
+## La seule famille qui se lit par PRÉFIXE : « # », « #T », « #STATUE » sont tous des murs OPAQUES, ce
+## qui suit le dièse ne dit que ce qu'ils portent.
 const MUR := "#"
 const MUR_TORCHE := "#T"
 
@@ -66,7 +58,7 @@ static func famille(code: String) -> String:
 	return code.substr(0, coupe)
 
 
-## ⭐ LA LECTURE À UTILISER PARTOUT : ce code appartient-il à cette famille ?
+## La lecture à utiliser partout : ce code appartient-il à cette famille ?
 static func est_de_famille(code: String, famille_voulue: String) -> bool:
 	return famille(code) == famille(famille_voulue)
 
@@ -76,15 +68,12 @@ static func est_mur(code: String) -> bool:
 	return code.begins_with(MUR)
 
 
-## ⭐ UN CODE QUI BOUCHE LA VUE : les murs, les PORTES et les ESCALIERS. Le dessin du donjon est
-## fait de FACES (on regarde un mur de face) : un code qui bouche la vue occupe la face frontale,
-## exactement comme un mur — c'est ce qui rend enfin visibles les portes et les escaliers.
+## Un code qui bouche la vue : les murs, les PORTES et les ESCALIERS. Le dessin du donjon est fait de
+## FACES (on regarde un mur de face) : un code qui bouche la vue occupe la face frontale, comme un mur.
 ##
-## ⚠️ NE PAS CONFONDRE AVEC `est_mur()`, et c'est TOUT l'intérêt de cette fonction : ici on dit ce
-## que l'on VOIT, là on dit ce que l'on ne peut pas TRAVERSER. Une porte bouche la vue et se
-## traverse ; un escalier aussi ; un mur, non. Avant, seul `est_mur` existait : une porte n'étant
-## pas un mur, elle n'était plaquée sur aucune face — et comme elle avait SA texture, le dessin de
-## repli était sauté lui aussi. Résultat : les portes ne s'affichaient pas du tout.
+## Ne pas confondre avec `est_mur()` : ici on dit ce que l'on VOIT, là ce que l'on ne peut pas
+## TRAVERSER. Une porte bouche la vue et se traverse ; un escalier aussi ; un mur, non. Sans cette
+## fonction, une porte n'étant pas un mur, elle n'était plaquée sur aucune face.
 static func bouche_la_vue(code: String) -> bool:
 	return est_mur(code) \
 		or est_de_famille(code, PORTE) \

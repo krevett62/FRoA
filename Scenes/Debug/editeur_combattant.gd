@@ -5,37 +5,28 @@ extends PanelContainer
 ## L'ATELIER D'UN COMBATTANT (l'arène de mise au point)
 ## ==============================================================================
 ##
-## Préparer un essai sans écrire un `.tres` : c'est tout l'objet de cet écran. Il sert à DEUX choses :
-## l'ARÈNE, qui en garde un modèle par emplacement, et — depuis le menu debug en jeu (F10, voir
-## menu_debug.gd) — la VRAIE fiche d'un personnage de la partie, pour ce qu'aucun écran de jeu ne règle.
+## Préparer un essai sans écrire un `.tres`. L'écran sert à DEUX choses : l'ARÈNE, qui en garde un
+## modèle par emplacement, et — depuis le menu debug en jeu (F10, voir menu_debug.gd) — la VRAIE fiche
+## d'un personnage de la partie, pour ce qu'aucun écran de jeu ne règle.
+##
 ## Sept choses s'y règlent :
-##
-##   • L'ÉQUIPEMENT, emplacement par emplacement : la liste ne propose que les objets de CE type
-##     (`FicheItem.emplacement`), plus l'entrée « — vide — » qui déséquipe. Les règles de la FICHE
-##     s'appliquent — une arme à deux mains libère les deux mains, un objet maudit refuse de partir,
-##     une restriction de classe est refusée — car un essai qui contournerait les règles ne dirait
-##     plus la vérité de la partie.
+##   • L'ÉQUIPEMENT, emplacement par emplacement (`FicheItem.emplacement`), plus « — vide — » qui
+##     déséquipe, en passant par les règles de la FICHE : une arme à deux mains libère les deux mains,
+##     un objet maudit refuse de partir, une restriction de classe est refusée ;
 ##   • L'INVENTAIRE : un objet qu'on ne peut PAS équiper (une potion, une clé) s'y glisse et peut en
-##     sortir. Le sac reste ce qu'il est : le même objet que les règles y mettent.
-##   • LES CAPACITÉS, prises au catalogue, avec le COÛT et les USAGES du PORTEUR (voir
-##     FicheEntite.cout_capacites et usages_max_capacites — « la capacité donne le défaut, la fiche
-##     a le dernier mot »). C'est ainsi qu'un pouvoir partagé se règle en 3/jour sur UN monstre.
-##   • LES ÉTATS, posés par le chemin d'une vraie partie (FicheEntite.appliquer_statut) : l'immunité
-##     d'une race ou d'un don est donc respectée. C'est par là qu'on essaye « Flou » ou
-##     « Dissimulation », les deux états qui donnent de la dissimulation.
-##   • LA RÉSISTANCE MAGIQUE : le pendant DÉFENSIF de la dissimulation, et réglée au même endroit
-##     qu'elle (demande de l'auteur). Le compteur règle la BASE de la fiche ; le total (objets, états,
-##     dons) s'affiche à côté, parce que c'est lui qui se jette (ReglesCombat.resister_par_rm).
+##     sortir ;
+##   • LES CAPACITÉS, avec le COÛT et les USAGES du PORTEUR (`FicheEntite.cout_capacites`,
+##     `usages_max_capacites` : la capacité donne le défaut, la fiche a le dernier mot) ;
+##   • LES ÉTATS, posés par le chemin d'une vraie partie (`FicheEntite.appliquer_statut`) : l'immunité
+##     d'une race ou d'un don est donc respectée ;
+##   • LA RÉSISTANCE MAGIQUE : le compteur règle la BASE de la fiche, le total (objets, états, dons)
+##     s'affiche à côté car c'est lui qui se jette (ReglesCombat.resister_par_rm) ;
 ##   • LA RÉSISTANCE AUX ÉTATS : la SECONDE RM, celle des sorts qui infligent un état (voir
-##     FicheEntite.statuts_resistance). Même contrat, même endroit, juste après la RM — c'est l'ordre
-##     des champs de la fiche (ReglesCombat.resister_aux_statuts).
-##   • LA DISSIMULATION : le pendant offensif de la RM (voir ReglesCombat.dissimule). Le compteur
-##     règle la BASE de la fiche ; le total (objets et états compris) s'affiche à côté, parce que
-##     c'est lui qui se jette.
+##     FicheEntite.statuts_resistance, ReglesCombat.resister_aux_statuts) ;
+##   • LA DISSIMULATION : le pendant offensif de la RM (voir ReglesCombat.dissimule).
 ##
-## ⚠️ On travaille sur la fiche QU'ON NOUS DONNE : l'arène garde un modèle par emplacement, et cet
-## écran ne charge ni n'écrit aucun fichier de ressource. C'est ce qui permet de préparer un essai,
-## de le jouer, et de le rejouer tel quel.
+## On travaille sur la fiche QU'ON NOUS DONNE : l'arène garde un modèle par emplacement, et cet écran
+## ne charge ni n'écrit aucun fichier de ressource.
 
 const DOSSIER_OBJETS := "res://Resources/Items"
 const DOSSIER_POUVOIRS := "res://Resources/Powers"
@@ -48,17 +39,13 @@ var _etat: Label = null
 ## Le catalogue du système de la fiche, chargé à l'ouverture : les objets à plat, triés par nom, et
 ## les capacités à plat. L'emplacement n'est PAS un rangement : c'est `FicheItem.peut_aller_dans` qui
 ## dit ce qui va où, et une arme à une main va dans les deux mains.
-## ⭐⭐⭐ LA MÉMOIRE DES CHOIX DES LISTES (demande de l'auteur, 7 déc. 2026 : « quand je clique sur ajouter
-## ou Ajouter au sac, pour un objet ou une capacité, c'est possible de garder mes choix précédents dans
-## les menus déroulants ? […] dès que j'ajoute une capacité ou un objet le menu se réinitialise, du coup
-## je dois de nouveau défiler et chercher dans la liste »).
 ##
-## ⚠️ L'ATELIER SE REBÂTIT EN ENTIER à chaque geste (voir _rafraichir) : c'est ce qui garde l'écran juste,
-## mais chaque liste repartait à sa première entrée. On retient donc ce qui était choisi, et on le remet
-## en place au rebâtissage. La mémoire vit tant que la fenêtre est ouverte — elle s'oublie à l'ouverture
-## suivante (voir ouvrir), ce que l'auteur demande.
+## LA MÉMOIRE DES CHOIX DES LISTES : l'atelier se rebâtit en entier à chaque geste (voir _rafraichir),
+## ce qui ferait repartir chaque liste à sa première entrée. On retient donc ce qui était choisi et on
+## le remet en place au rebâtissage. La mémoire vit tant que la fenêtre est ouverte — elle s'oublie à
+## l'ouverture suivante (voir ouvrir).
 ##
-## ⭐ Les clés nomment chaque liste : c'est par elles qu'une valeur se retrouve.
+## Les clés ci-dessous nomment chaque liste : c'est par elles qu'une valeur se retrouve.
 const CLE_FILTRE_OBJETS := "objets_filtre"
 const CLE_OBJET_A_AJOUTER := "objet_a_ajouter"
 const CLE_CAPACITE := "capacite"
@@ -77,9 +64,9 @@ func _garder_la_valeur(boite: SpinBox, cle: String) -> void:
 	boite.value_changed.connect(func(valeur: float) -> void: _choix_gardes[cle] = int(valeur))
 
 
-## Remet une liste là où elle était. ⚠️ Sur une liste DÉJÀ REMPLIE : un rang hors de ses bornes (le
+## Remet une liste là où elle était. Sur une liste DÉJÀ REMPLIE : un rang hors de ses bornes (le
 ## catalogue a bougé, le filtre a changé) est ramené dedans plutôt que de planter.
-## ⚠️ `select()` n'émet pas `item_selected` : la mémoire ne se nourrit pas de ce qu'elle replace.
+## `select()` n'émet pas `item_selected` : la mémoire ne se nourrit pas de ce qu'elle replace.
 func _rendre_le_choix(controle: OptionButton, cle: String) -> void:
 	if controle.item_count == 0 or not _choix_gardes.has(cle):
 		return
@@ -148,7 +135,7 @@ func ouvrir(fiche_a_regler: FicheEntite, titre: String = "") -> void:
 		return
 	_fiche = fiche_a_regler
 	_entete.text = titre if not titre.is_empty() else "Atelier — %s" % _fiche.nom
-	# ⭐ La mémoire des listes est celle de CETTE ouverture (voir _choix_gardes) : on arrive sur un autre
+	# La mémoire des listes est celle de CETTE ouverture (voir _choix_gardes) : on arrive sur un autre
 	# personnage, on repart de ses propres listes.
 	_choix_gardes.clear()
 	_etat.text = ""
@@ -160,10 +147,9 @@ func ouvrir(fiche_a_regler: FicheEntite, titre: String = "") -> void:
 ## Le catalogue se charge À L'OUVERTURE, et pas une fois pour toutes : un objet qu'on vient
 ## d'écrire doit être là au prochain essai, sans relancer le jeu.
 ##
-## ⚠️ Filtré par le SYSTÈME de la fiche, et par le CHEMIN (voir GameConstants.systeme_du_chemin) :
-## un objet du classeur n'a rien à faire dans un essai en d20. Un fichier au chemin MUET est montré
-## à tout le monde — c'est la règle de l'arène pour ses monstres : un outil ne cache jamais ce qu'on
-## vient d'écrire.
+## Filtré par le SYSTÈME de la fiche et par le CHEMIN (voir GameConstants.systeme_du_chemin) : un objet
+## du classeur n'a rien à faire dans un essai en d20. Un fichier au chemin MUET est montré à tout le
+## monde — un outil ne cache jamais ce qu'on vient d'écrire.
 func _charger_les_catalogues() -> void:
 	_objets = []
 	for chemin in GameConstants.fichiers_de(DOSSIER_OBJETS):
@@ -216,9 +202,8 @@ func _rafraichir() -> void:
 	_section_poids_ia()
 
 
-## ⭐⭐ LES POINTS DE VIE (demande de l'auteur : « réglage des hp/hp_max dans l'atelier de personnage »).
-## L'atelier ne les réglait pas : il fallait ouvrir le .tres pour les changer.
-## Le MAXIMUM d'abord — c'est lui qui donne la mesure — puis l'ACTUEL, borné par le maximum.
+## Les points de vie : le MAXIMUM d'abord — c'est lui qui donne la mesure — puis l'ACTUEL, borné par
+## le maximum.
 func _section_points_de_vie() -> void:
 	_titre("POINTS DE VIE — le maximum, et ce qu'il en reste")
 	_soustitre("Le maximum d'abord : c'est lui qui borne l'actuel. Un personnage à 0 PV est à TERRE, et "
@@ -231,15 +216,14 @@ func _section_points_de_vie() -> void:
 	etiquette_max.text = "PV max"
 	ligne.add_child(etiquette_max)
 	var boite_max := SpinBox.new()
-	# ⚠️ UN NOM PAR COMPTEUR, comme la RM et la dissimulation : c'est ce qui permet de les retrouver dans un
-	# test, qui tourne alors le VRAI contrôle au lieu de recopier ce que le code est censé faire.
+	# Un nom par compteur, comme la RM et la dissimulation : c'est ce qui permet de les retrouver
+	# depuis un test, qui tourne alors le VRAI contrôle.
 	boite_max.name = "PvMax"
 	boite_max.min_value = 1
 	boite_max.max_value = 999999999999
-	# ⭐⭐⭐ CE CONTRÔLE PARLE DU TOTAL, PAS DE LA BASE (règle de l'auteur, 9 déc. 2026 : le champ `pv_max`
-	# porte la somme des dés, et la Constitution s'ajoute à la lecture). On montre donc ce que le JEU
-	# montre (get_pv_max_totale), et on écrit la base correspondante — pour une créature sans classe la
-	# part de Constitution vaut zéro, et rien ne change.
+	# Ce contrôle parle du TOTAL, PAS DE LA BASE (le champ `pv_max` porte la somme des dés, et la
+	# Constitution s'ajoute à la lecture). On montre ce que le JEU montre (`get_pv_max_totale`) et on
+	# écrit la base correspondante — pour une créature sans classe la part de Constitution vaut zéro.
 	boite_max.value = _fiche.get_pv_max_totale()
 	boite_max.custom_minimum_size = Vector2(110, 0)
 	ligne.add_child(boite_max)
@@ -261,11 +245,10 @@ func _section_points_de_vie() -> void:
 	_corps.add_child(note)
 
 	boite_max.value_changed.connect(func(valeur: float) -> void:
-		# ⚠️⚠️ ON ÉCRIT LA BASE, PAS CE QU'ON A TAPÉ : le nombre de la boîte est le TOTAL voulu, et la
-		# Constitution (niveau × modificateur) s'y ajoutera à la lecture — la retirer ici est ce qui fait
-		# que le total affiché juste à côté est bien celui qu'on vient de demander.
+		# On écrit la BASE, PAS CE QU'ON A TAPÉ : le nombre de la boîte est le TOTAL voulu, et la
+		# Constitution (niveau × modificateur) s'y ajoutera à la lecture.
 		_fiche.pv_max = maxi(1, int(valeur) - _fiche.get_pv_de_constitution())
-		# ⚠️ LE MAXIMUM BORNE L'ACTUEL : on ne laisse pas une fiche porter plus de PV que son maximum.
+		# Le maximum borne l'actuel : on ne laisse pas une fiche porter plus de PV que son maximum.
 		_fiche.pv_actuels = clampi(_fiche.pv_actuels, 0, _fiche.get_pv_max_totale())
 		boite.max_value = _fiche.get_pv_max_totale()
 		boite.value = _fiche.pv_actuels
@@ -289,20 +272,16 @@ func _texte_points_de_vie() -> String:
 ## 0 bis. LE NIVEAU
 ## ==============================================================================
 
-## ⭐⭐ RÉGLER LE NIVEAU D'UN PERSONNAGE (demande de l'auteur, 7 déc. 2026 : « ça ne sert pas dans l'arène
-## vu qu'on peut déjà le faire nativement, mais EN JEU quand on debug on ne peut pas le faire »). Le menu
-## F10 ouvre cet atelier sur la VRAIE fiche (voir menu_debug.gd) : c'est donc ici, et nulle part ailleurs,
-## qu'un personnage de la partie se met au niveau voulu sans passer par le centre d'entraînement.
+## Régler le niveau d'un personnage : le menu F10 ouvre cet atelier sur la VRAIE fiche (voir
+## menu_debug.gd), c'est donc ici qu'un personnage de la partie se met au niveau voulu.
 ##
-## C'est `FicheEntite.passer_au_niveau` qui travaille — la MÊME règle que l'arène et que la partie : les
-## tables de la classe, la croissance, les réserves, les capacités apprises et le plafond de la classe (ou
-## de la race) jouent exactement comme en jeu. L'arène a par ailleurs son propre sélecteur par emplacement
-## (voir combat_debug._selecteur_de_niveau) ; celui-ci sert la fiche qu'on a sous la main.
+## C'est `FicheEntite.passer_au_niveau` qui travaille — la MÊME règle que l'arène et que la partie :
+## tables de la classe, croissance, réserves, capacités apprises et plafond de la classe (ou de la
+## race). L'arène a son propre sélecteur par emplacement (voir combat_debug._selecteur_de_niveau).
 ##
-## ⚠️ ÇA NE DESCEND JAMAIS : le moteur ne sait pas défaire une montée — un PV gagné, une caractéristique
-## montée, une capacité apprise ne se reprennent pas. Demander plus bas laisse donc le niveau où il est, et
-## le compteur revient tout seul à sa place au rebâtissage. (L'arène, elle, sait redescendre : elle repart
-## d'un MODÈLE neuf — voir combat_debug._rejouer_la_preparation.)
+## ÇA NE DESCEND JAMAIS : un PV gagné, une caractéristique montée, une capacité apprise ne se
+## reprennent pas. (L'arène sait redescendre : elle repart d'un MODÈLE neuf — voir
+## combat_debug._rejouer_la_preparation.)
 func _section_niveau() -> void:
 	_titre("NIVEAU — régler le niveau du personnage")
 	_soustitre("Le niveau fait travailler la règle de la partie : tables de la classe, caractéristiques, "
@@ -317,8 +296,8 @@ func _section_niveau() -> void:
 	ligne.add_child(etiquette)
 
 	var boite := SpinBox.new()
-	# ⚠️ UN NOM PAR COMPTEUR, comme les PV, la RM et la dissimulation : c'est ce qui permet de le retrouver
-	# dans un test, qui tourne alors le VRAI contrôle au lieu de recopier ce que le code est censé faire.
+	# Un nom par compteur, comme les PV, la RM et la dissimulation : c'est ce qui permet de le retrouver
+	# depuis un test, qui tourne alors le VRAI contrôle.
 	boite.name = "Niveau"
 	boite.min_value = 1
 	boite.max_value = GameConstants.MAX_LEVEL
@@ -345,13 +324,11 @@ func _texte_du_niveau() -> String:
 
 
 ## Le geste : on demande le niveau, et `passer_au_niveau` fait le reste — la même règle que l'arène.
-## ⚠️ Après une montée on REBÂTIT tout : les caractéristiques, les PV maximum et les réserves de la fiche
-## ont changé, et l'écran doit le montrer.
+## Après une montée on REBÂTIT tout : les caractéristiques, les PV maximum et les réserves ont changé.
 ##
-## ⭐⭐⭐ CE QU'UNE MONTÉE FAIT AUX PV COURANTS (précisé le 17 déc. 2026) : la fiche les fait suivre du gain (le dé
-## de vie, la part de Constitution du niveau et le bonus de race — voir augmenter_niveau), donc un combattant
-## PLEIN le reste. ⚠️ Un combattant qu'on a volontairement blessé, lui, reste blessé : on ne le soigne pas au
-## passage, et la boîte « PV » reste son seul juge.
+## La montée fait suivre les PV courants du gain (le dé de vie, la part de Constitution du niveau et le
+## bonus de race — voir augmenter_niveau), donc un combattant PLEIN le reste. Un combattant qu'on a
+## volontairement blessé reste blessé : la boîte « PV » reste son seul juge.
 func _mettre_au_niveau(niveau_vise: int) -> void:
 	if _fiche == null:
 		return
@@ -360,9 +337,10 @@ func _mettre_au_niveau(niveau_vise: int) -> void:
 		var etait_pleine := _fiche.pv_actuels >= _fiche.get_pv_max_totale()
 		_fiche.passer_au_niveau(niveau_vise)
 		if etait_pleine:
-			# ⭐⭐⭐ LE GESTE DE L'ARRIVÉE, POUR LA MÊME RAISON QUE DANS LES CARACTÉRISTIQUES : le gain de la montée
-			# suit le dé et la Constitution, mais un maximum qui grandit autrement (un bonus de race relu, une table
-			# retouchée) laisserait la fiche à « 23 / 32 ». Un plein le reste (voir FicheEntite.arriver_plein).
+			# Le geste de l'arrivée, pour la même raison que dans les caractéristiques : le gain de la
+			# montée suit le dé et la Constitution, mais un maximum qui grandit autrement (un bonus de
+			# race relu, une table retouchée) laisserait la fiche à « 23 / 32 ». Un plein le reste (voir
+			# FicheEntite.arriver_plein).
 			_fiche.arriver_plein()
 		_etat.text = "%s : niveau %d → %d." % [_fiche.nom, avant, _fiche.level]
 	else:
@@ -374,13 +352,10 @@ func _mettre_au_niveau(niveau_vise: int) -> void:
 ## 0. LES CARACTÉRISTIQUES
 ## ==============================================================================
 
-## ⭐⭐⭐ RÉGLER LES SIX CARACTÉRISTIQUES DE BASE : c'est le geste qui manquait à l'atelier — on pouvait
-## tout changer SAUF ce qui décide de tout le reste.
-##
-## ⚠️ C'est bien la BASE qu'on écrit (voir FicheEntite._ajouter_stat_base), jamais un total : la
-## mécanique des modificateurs doit rester lisible, sinon l'essai ne dirait plus la vérité de la partie
-## — la même règle que pour l'équipement, plus bas. Le modificateur se lit sous chaque valeur, et le
-## TOTAL (race, classe, objets, états) quand il s'en écarte : c'est cet écart qui apprend quelque chose.
+## Régler les six caractéristiques : c'est la BASE qu'on écrit (voir FicheEntite._ajouter_stat_base),
+## jamais un total — la mécanique des modificateurs doit rester lisible, comme pour l'équipement.
+## Le modificateur se lit sous chaque valeur, et le TOTAL (race, classe, objets, états) quand il s'en
+## écarte.
 func _section_caracteristiques() -> void:
 	_titre("CARACTÉRISTIQUES — la BASE, celle que la race et la classe modifient")
 	_soustitre("Les « − » et « + » écrivent la base de la fiche, un cran à la fois. Le total — objets, "
@@ -442,17 +417,15 @@ func _texte_caracteristique(cle: String) -> String:
 	return texte
 
 
-## ⭐ UN CRAN, ET ON REGARDE LA FICHE : c'est elle qui écrit (`_ajouter_stat_base`), l'atelier ne pose
+## Un cran, et on regarde la fiche : c'est elle qui écrit (`_ajouter_stat_base`), l'atelier ne pose
 ## jamais une valeur à la main — sinon il contournerait ce que la fiche fait ensuite de ses
 ## caractéristiques (réserves dérivées, plafonds, sauvegardes).
 ##
-## ⭐⭐⭐ MAIS UNE CARACTÉRISTIQUE QUI MONTE PEUT AGRANDIR LE MAXIMUM DES PV : la Constitution compte une fois par
-## niveau (voir get_pv_de_constitution). 17 déc. 2026, l'auteur a signalé qu'un combattant réglé n'était alors plus
-## au maximum. On note donc ce qu'il valait AVANT, et un combattant PLEIN le reste.
+## Une caractéristique qui monte peut AGRANDIR LE MAXIMUM DES PV : la Constitution compte une fois par
+## niveau (voir get_pv_de_constitution). On note donc ce qu'il valait AVANT, et un combattant PLEIN le
+## reste.
 ##
-## ⚠️⚠️ CE QUI N'EST PAS UNE ERREUR, ET QU'IL NE FAUT PAS « RÉPARER » : un blessé VOLONTAIRE — la boîte « PV »
-## juste au-dessus sert à ça — n'est jamais remonté par ce geste. Soigner ce que l'ont vient de blesser serait
-## exactement l'inverse de ce que l'atelier promet.
+## Un blessé VOLONTAIRE — la boîte « PV » juste au-dessus sert à ça — n'est jamais remonté par ce geste.
 func _regler_caracteristique(cle: String, pas: int) -> void:
 	var etait_pleine := _fiche.pv_actuels >= _fiche.get_pv_max_totale()
 	_fiche._ajouter_stat_base(cle, pas)
@@ -506,15 +479,13 @@ func _section_equipement() -> void:
 
 ## Les objets qu'on peut poser dans cet emplacement.
 ##
-## ⚠️ La main DROITE accepte aussi les armes à DEUX MAINS : c'est là que `equiper_item` les range
-## (« DEUX_MAINS » n'est pas un emplacement de la fiche, c'est une FAÇON de tenir une arme), et sans
-## cette ligne elles seraient introuvables.
+## La main DROITE accepte aussi les armes à DEUX MAINS : c'est là que `equiper_item` les range
+## (« DEUX_MAINS » n'est pas un emplacement de la fiche, c'est une FAÇON de tenir une arme).
 func _objets_du_slot(slot: Variant) -> Array[FicheItem]:
 	var proposes: Array[FicheItem] = []
-	# ⭐ LA RÈGLE EST SUR L'OBJET (FicheItem.peut_aller_dans) : elle seule sait qu'une arme à une main
+	# La règle est sur l'objet (`FicheItem.peut_aller_dans`) : elle seule sait qu'une arme à une main
 	# se porte AUSSI à la gauche — deux armes à une main se portent ensemble — et qu'une arme à deux
-	# mains se range dans la droite. Un rangement figé par emplacement, comme avant, ne pouvait pas le
-	# dire : la main gauche ne proposait donc que des boucliers.
+	# mains se range dans la droite.
 	for objet in _objets:
 		if objet != null and objet.peut_aller_dans(slot as GameConstants.SlotType):
 			proposes.append(objet)
@@ -542,7 +513,7 @@ func _sur_equipement(index: int, slot: Variant, proposes: Array[FicheItem]) -> v
 		var retrait := _fiche.desequiper_slot(slot)
 		_dire(str(retrait.get("message", "")), bool(retrait.get("succes", false)))
 	elif index - 1 < proposes.size():
-		# ⭐ L'EMPLACEMENT EST DEMANDÉ : l'atelier montre une ligne par emplacement, donc c'est LUI qui
+		# L'emplacement est DEMANDÉ : l'atelier montre une ligne par emplacement, donc c'est lui qui
 		# sait où l'objet doit aller — une arme à une main peut viser la GAUCHE (voir
 		# FicheItem.peut_aller_dans). Sans ce paramètre, la fiche choisirait la droite et remplacerait
 		# l'arme qui y est déjà.
@@ -569,7 +540,7 @@ func _section_inventaire() -> void:
 	filtre.add_item("Objets divers")
 	filtre.add_item("Tout le catalogue")
 	ligne.add_child(filtre)
-	# ⭐⭐ LE FILTRE SE SOUVIENT, ET SE PLACE AVANT DE REMPLIR : c'est lui qui décide ce que la liste
+	# Le filtre se souvient, et se place AVANT de remplir : c'est lui qui décide ce que la liste
 	# contient, donc l'ordre compte (voir _choix_gardes).
 	_rendre_le_choix(filtre, CLE_FILTRE_OBJETS)
 	_garder_au_changement(filtre, CLE_FILTRE_OBJETS)
@@ -669,7 +640,7 @@ func _section_capacites() -> void:
 		liste.set_item_metadata(liste.item_count - 1, capacite.resource_path)
 	if liste.item_count == 0:
 		liste.add_item("— rien dans le catalogue —")
-	# ⭐⭐ LA CAPACITÉ SE SOUVIENT (voir _choix_gardes) : après un ajout, l'atelier se rebâtit et la liste
+	# La capacité se souvient (voir _choix_gardes) : après un ajout, l'atelier se rebâtit et la liste
 	# repartait de la première capacité du catalogue.
 	_rendre_le_choix(liste, CLE_CAPACITE)
 	_garder_au_changement(liste, CLE_CAPACITE)
@@ -686,13 +657,13 @@ func _section_capacites() -> void:
 		var capacite := _capacite_choisie(liste)
 		if capacite != null:
 			_selectionner_valeur(cout, int(capacite.cost))
-			# ⭐ Le coût proposé devient AUSSI mon choix (voir _choix_gardes) : c'est le couple
+			# Le coût proposé devient AUSSI mon choix (voir _choix_gardes) : c'est le couple
 			# capacité + coût qu'on veut retrouver, pas seulement la capacité.
 			_choix_gardes[CLE_COUT_CAPACITE] = cout.selected
 	)
 	if _capacites.size() > 0:
 		_selectionner_valeur(cout, int(_capacites[0].cost))
-	# ⚠️ APRÈS le coût proposé par le catalogue : c'est le choix de l'auteur qui doit gagner au retour.
+	# APRÈS le coût proposé par le catalogue : c'est le choix gardé qui doit gagner au retour.
 	_rendre_le_choix(cout, CLE_COUT_CAPACITE)
 	_garder_au_changement(cout, CLE_COUT_CAPACITE)
 
@@ -743,8 +714,7 @@ func _section_capacites() -> void:
 ## dans la même liste.
 func _libelle_capacite(capacite: FicheCapacite) -> String:
 	var genre: String = capacite.categorie if not capacite.categorie.is_empty() else "Capacité"
-	# ⭐ Un RITUEL ne se lance pas dans un combat (voir FicheCapacite.rituel) : la liste le dit, sinon
-	# l'atelier laisserait chercher pourquoi il n'apparaît pas au combat.
+	# Un RITUEL ne se lance pas dans un combat (voir FicheCapacite.rituel) : la liste le dit.
 	if capacite.rituel:
 		genre += ", rituel"
 	return "%s   (%s)" % [capacite.nom, genre]
@@ -765,7 +735,7 @@ func _objet_choisi(liste: OptionButton) -> FicheItem:
 
 
 ## Vrai si la fiche connaît DÉJÀ un pouvoir de cet identifiant — quel que soit l'OBJET qui le porte.
-## ⚠️ C'est l'IDENTIFIANT qu'il faut interroger, jamais la référence : le catalogue est dupliqué à l'ajout
+## C'est l'IDENTIFIANT qu'il faut interroger, jamais la référence : le catalogue est dupliqué à l'ajout
 ## (voir `_sur_ajout_de_capacite`), donc deux clics donnent deux objets distincts pour un seul pouvoir.
 func _connait_deja(identifiant: String) -> bool:
 	if identifiant.is_empty() or _fiche == null:
@@ -776,13 +746,13 @@ func _connait_deja(identifiant: String) -> bool:
 	return false
 
 
-## ⭐ POSER UNE CAPACITÉ SUR LA FICHE : la capacité elle-même, puis le COÛT et les USAGES qui valent
-## pour CE PORTEUR. C'est la surcharge que FicheEntite lit avant celle de la capacité (voir
-## get_cout_effectif et _get_usages_max) : le catalogue n'est jamais modifié, donc un pouvoir
-## partagé reste intact pour tous les autres.
+## Poser une capacité sur la fiche : la capacité elle-même, puis le COÛT et les USAGES qui valent pour
+## CE PORTEUR — la surcharge que FicheEntite lit avant celle de la capacité (voir get_cout_effectif et
+## _get_usages_max). Le catalogue n'est jamais modifié, donc un pouvoir partagé reste intact pour les
+## autres.
 ##
-## ⚠️ Les usages ne s'écrivent QUE pour une réserve limitée (par rencontre, par jour, recharge) :
-## « à volonté » n'en a aucun, et poser un nombre dessus ne voudrait rien dire.
+## Les usages ne s'écrivent QUE pour une réserve limitée (par rencontre, par jour, recharge) :
+## « à volonté » n'en a aucun.
 func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: SpinBox) -> void:
 	var capacite := _capacite_choisie(liste)
 	if capacite == null:
@@ -792,11 +762,10 @@ func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: Spi
 		cout.get_item_metadata(cout.selected)
 	) as GameConstants.AbilityCost
 	var identifiant := capacite.get_identifiant()
-	# ⚠️⚠️ ON REGARDE L'IDENTIFIANT, PAS L'OBJET (17 déc. 2026 — retour de l'auteur : « sur la fiche du
-	# monstre les pouvoirs dans sa liste apparaissent 2 fois »). Le catalogue est chargé puis DUPLIQUÉ (voir
-	# la note du dessus : c'est ce qui garde l'original intact pour les autres porteurs), si bien que deux
-	# clics sur la même capacité ajoutaient DEUX objets au même identifiant : `has()` ne les distinguait pas,
-	# et la fiche montrait deux fois le pouvoir — qu'elle jouait alors deux fois.
+	# On regarde l'IDENTIFIANT, PAS L'OBJET : le catalogue est chargé puis DUPLIQUÉ (voir la note du
+	# dessus, qui garde l'original intact pour les autres porteurs), si bien que deux clics sur la même
+	# capacité ajouteraient DEUX objets au même identifiant — `has()` ne les distinguerait pas, et la
+	# fiche montrerait deux fois le pouvoir, qu'elle jouerait alors deux fois.
 	if not _connait_deja(identifiant):
 		_fiche.capacites_innées.append(capacite)
 	_fiche.cout_capacites[identifiant] = valeur
@@ -815,7 +784,7 @@ func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: Spi
 ## Retirer une capacité de la fiche efface AUSSI ses surcharges : c'est le seul retour en arrière
 ## possible, et le laisser derrière soi ferait réapparaître un coût à la prochaine pose.
 ##
-## ⚠️ Une capacité qui ne vient PAS de `capacites_innées` (un don de classe, un sort de grimoire, un
+## Une capacité qui ne vient PAS de `capacites_innées` (un don de classe, un sort de grimoire, un
 ## pouvoir octroyé par un objet) n'est pas retirée : l'atelier le dit plutôt que de mentir.
 func _sur_retrait_de_capacite(connues: OptionButton, liste: Array[FicheCapacite]) -> void:
 	if connues.selected < 0 or connues.selected >= liste.size():
@@ -864,19 +833,18 @@ func _section_etats() -> void:
 	if liste.item_count == 0:
 		liste.add_item("— rien dans le catalogue —")
 
-	# ⭐⭐⭐ LE NIVEAU DE L'ÉTAT POSÉ (18 déc. 2026 — demande de l'auteur : « on peut mettre un statut, mais pas
-	# régler un niveau pour les statuts cumulables »). Un état CUMULABLE vit en PLUSIEURS exemplaires, chacun
-	# avec SON niveau (voir FicheEntite.appliquer_statut, qui le prend en paramètre) : on pose donc ici le
-	# nombre qu'on veut — trois poisons de niveaux différents vivent ensemble.
-	## ⚠️ 0 = AUCUN niveau, et c'est le cas de TOUT ce qui existe : un état qui ne s'en sert pas ne change pas
-	# d'un pouce, et son résumé ne mentionne rien.
+	# Le niveau de l'état posé (voir FicheEntite.appliquer_statut, qui le prend en paramètre) : un état
+	# CUMULABLE vit en plusieurs exemplaires, chacun avec SON niveau — trois poisons de niveaux
+	# différents vivent ensemble.
+	## 0 = AUCUN niveau, et c'est le cas de TOUT ce qui existe : un état qui ne s'en sert pas ne change
+	## pas d'un pouce.
 	var etiquette_niveau := Label.new()
 	etiquette_niveau.text = "Niv"
 	ligne.add_child(etiquette_niveau)
 	var niveau := SpinBox.new()
 	niveau.name = "NiveauEtat"
 	niveau.min_value = 0
-	# ⚠️ Le même plafond que partout ailleurs (MAX_LEVEL) : on n'invente pas une borne pour les états.
+	# Le même plafond que partout ailleurs (MAX_LEVEL).
 	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 0
 	niveau.custom_minimum_size = Vector2(70, 0)
@@ -905,9 +873,9 @@ func _section_etats() -> void:
 		liste_des_actifs.add_item("— aucun —")
 	else:
 		for id in actifs:
-			# ⭐ LE NIVEAU DE L'ÉTAT, QUAND IL EN A UN (18 déc. 2026) : un état CUMULABLE vit en plusieurs
-			# exemplaires, chacun avec le sien — c'est le PLUS HAUT qui se lit ici. Les états qui ne s'en
-			# servent pas n'affichent rien, exactement comme la pastille d'une fiche en combat.
+			# Le niveau de l'état, quand il en a un : un état CUMULABLE vit en plusieurs exemplaires,
+			# chacun avec le sien — c'est le PLUS HAUT qui se lit ici. Les états qui ne s'en servent
+			# pas n'affichent rien, comme la pastille d'une fiche en combat.
 			var cran := 0
 			for entree in _fiche.etats_actifs:
 				if str(entree.get("statut", "")) == id:
@@ -928,9 +896,9 @@ func _libelle_etat(statut: Statut) -> String:
 	return "%s  [%s]  %s" % [statut.nom, statut.sigle, statut.get_resume()]
 
 
-## ⚠️ Le message vient de la FICHE (appliquer_statut) : une immunité rend « insensible à … », et
-## c'est elle qui a raison — l'atelier ne force jamais rien. Le verdict se lit sur la fiche, pas sur
-## les phrases.
+## Le message vient de la FICHE (appliquer_statut) : une immunité rend « insensible à … », et c'est
+## elle qui a raison — l'atelier ne force jamais rien. Le verdict se lit sur la fiche, pas sur les
+## phrases.
 func _sur_pose_d_etat(liste: OptionButton, niveau: SpinBox = null) -> void:
 	if liste.item_count == 0:
 		return
@@ -938,8 +906,8 @@ func _sur_pose_d_etat(liste: OptionButton, niveau: SpinBox = null) -> void:
 	if id.is_empty():
 		return
 	var phrase := ""
-	# ⚠️ Le niveau vient du contrôle de la ligne (voir _section_etats), et la FICHE reste seule juge : elle
-	# l'ignore pour un état qui ne sait pas s'en servir, exactement comme elle ignore une immunité.
+	# Le niveau vient du contrôle de la ligne (voir _section_etats), et la FICHE reste seule juge : elle
+	# l'ignore pour un état qui ne sait pas s'en servir, comme elle ignore une immunité.
 	var cran := int(niveau.value) if niveau != null else 0
 	for message in _fiche.appliquer_statut(id, -1, "", null, false, cran):
 		phrase = str(message) if phrase.is_empty() else "%s %s" % [phrase, str(message)]
@@ -960,14 +928,13 @@ func _sur_retrait_d_etat(liste: OptionButton, actifs: PackedStringArray) -> void
 ## 5. LA RÉSISTANCE MAGIQUE
 ## ==============================================================================
 
-## Demande de l'auteur : « peux-tu ajouter au même endroit que la dissimulation le réglage de la MR ? »
-## C'est en effet le même genre de valeur — un POURCENTAGE — et donc le même genre d'outil : le compteur
-## règle la BASE de la fiche, la note dit le TOTAL tel qu'il se jette (objets équipés, états et dons
-## compris), parce que c'est ce total que le moteur lit.
+## Le même genre de valeur que la dissimulation — un POURCENTAGE : le compteur règle la BASE de la
+## fiche, la note dit le TOTAL tel qu'il se jette (objets équipés, états et dons compris), parce que
+## c'est ce total que le moteur lit.
 ##
-## ⚠️ Rien n'est inventé ici : `mr` est le champ de la fiche, et `get_stat_totale("mr")` la colonne
-## partagée qu'il forme avec `bonus_mr` des objets (voir FicheEntite.STATS_MODIFIEES, l'entrée
-## « RM »). La dissimulation juste en dessous suit exactement le même contrat.
+## `mr` est le champ de la fiche, et `get_stat_totale("mr")` la colonne partagée qu'il forme avec
+## `bonus_mr` des objets (voir FicheEntite.STATS_MODIFIEES, l'entrée « RM »). La dissimulation juste en
+## dessous suit le même contrat.
 func _section_mr() -> void:
 	_titre("RÉSISTANCE MAGIQUE — la RM, pendant DÉFENSIF de la dissimulation")
 	_soustitre("Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un pouvoir, avant même qu'il "
@@ -984,13 +951,12 @@ func _section_mr() -> void:
 	boite.max_value = 100
 	boite.step = 5
 	boite.suffix = " %"
-	# ⚠️ UN NOM PAR COMPTEUR : l'atelier en a trois du même genre (RM, dissimulation, IA), et le nom est
-	# ce qui permet de les retrouver — dans l'arbre du debug comme dans un test, qui tourne alors le
-	# VRAI contrôle au lieu de recopier ce que le code est censé faire.
+	# Un nom par compteur : l'atelier en a trois du même genre (RM, dissimulation, IA), et le nom est ce
+	# qui permet de les retrouver — dans l'arbre du debug comme depuis un test.
 	boite.name = "Mr"
 	boite.value = _fiche.mr
 	boite.custom_minimum_size = Vector2(120, 0)
-	# ⚠️ La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
+	# La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
 	# GDScript avertit quand une variable est déclarée plus bas dans le même bloc).
 	var note := Label.new()
 	note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
@@ -1019,14 +985,14 @@ func _texte_mr() -> String:
 ## 6. LA RÉSISTANCE AUX ÉTATS
 ## ==============================================================================
 
-## ⭐⭐⭐ LA SECONDE RM, celle du bestiaire de Wizardry V (voir FicheEntite.statuts_resistance). Le contrat
-## est exactement celui des deux voisines : le compteur écrit la BASE de la fiche, la note dit le TOTAL
-## tel qu'il se jette (objets équipés, états et dons compris) — parce que c'est ce total que lit
+## La SECONDE RM, celle du bestiaire de Wizardry V (voir FicheEntite.statuts_resistance). Même contrat
+## que ses deux voisines : le compteur écrit la BASE de la fiche, la note dit le TOTAL tel qu'il se
+## jette (objets équipés, états et dons compris) — c'est ce total que lit
 ## ReglesCombat.resister_aux_statuts.
 ##
-## ⚠️ LE SOUS-TITRE DIT LES DEUX GARDES, et ce n'est pas décoratif : elles expliquent pourquoi un
-## chiffre élevé n'arrête pas tout. Un essai qui poserait « Bénédiction » sur une fiche à 100 % verrait
-## l'état s'appliquer, et ce n'est PAS un défaut.
+## Le sous-titre dit les deux gardes, et ce n'est pas décoratif : elles expliquent pourquoi un chiffre
+## élevé n'arrête pas tout. Un essai qui poserait « Bénédiction » sur une fiche à 100 % verrait l'état
+## s'appliquer, et ce n'est PAS un défaut.
 func _section_statuts_resistance() -> void:
 	_titre("RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état")
 	_soustitre("Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la "
@@ -1044,13 +1010,12 @@ func _section_statuts_resistance() -> void:
 	boite.max_value = 100
 	boite.step = 5
 	boite.suffix = " %"
-	# ⚠️ UN NOM PAR COMPTEUR, comme la RM, la dissimulation et l'IA : c'est ce qui permet de le
-	# retrouver — dans l'arbre du debug comme dans un test, qui tourne alors le VRAI contrôle au lieu
-	# de recopier ce que le code est censé faire.
+	# Un nom par compteur, comme la RM, la dissimulation et l'IA : c'est ce qui permet de le retrouver —
+	# dans l'arbre du debug comme depuis un test.
 	boite.name = "StatutsResistance"
 	boite.value = _fiche.statuts_resistance
 	boite.custom_minimum_size = Vector2(120, 0)
-	# ⚠️ La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur.
+	# La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur.
 	var note := Label.new()
 	note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
 	note.text = _texte_statuts_resistance()
@@ -1094,7 +1059,7 @@ func _section_dissimulation() -> void:
 	boite.name = "Dissimulation"
 	boite.value = _fiche.dissimulation
 	boite.custom_minimum_size = Vector2(120, 0)
-	# ⚠️ La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
+	# La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
 	# GDScript avertit quand une variable est déclarée plus bas dans le même bloc).
 	var note := Label.new()
 	note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
@@ -1140,7 +1105,7 @@ func _section_ia() -> void:
 	boite.name = "IaBit"
 	boite.value = _fiche.ai_bit
 	boite.custom_minimum_size = Vector2(120, 0)
-	# ⚠️ La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
+	# La note est créée AVANT le raccordement : la lambda la relit à chaque tour de compteur (et
 	# GDScript avertit quand une variable est déclarée plus bas dans le même bloc).
 	var note := Label.new()
 	note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
@@ -1199,7 +1164,7 @@ func _section_poids_ia() -> void:
 		boite.custom_minimum_size = Vector2(110, 0)
 		ligne.add_child(boite)
 
-		# ⚠️ La note et le bouton sont créés AVANT le raccordement : la lambda les relit à chaque tour
+		# La note et le bouton sont créés AVANT le raccordement : la lambda les relit à chaque tour
 		# de compteur (et GDScript avertit quand une variable est déclarée plus bas dans le même bloc).
 		var note := Label.new()
 		note.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))

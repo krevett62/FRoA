@@ -1,19 +1,18 @@
 class_name Marche
 
-## Le commerce : ce qu'un objet vaut à l'achat et à la revente, et ce qu'on peut en faire.
-## LES PRIX SONT ICI, en un seul endroit : l'écran du marchand ne fait que présenter.
+## Le commerce : ce qu'un objet vaut à l'achat et à la revente, et ce qu'on peut en faire. Les prix sont
+## ici, en un seul endroit : l'écran du marchand ne fait que présenter.
 ##
-## Comme `Repos.reposer()` ou `CreationPersonnage.entrainer()`, rien n'écrit l'or :
-## `acheter()` et `vendre()` renvoient ce qu'il faut débiter ou créditer, et l'appelant
-## s'en charge. Les règles restent donc testables sans écran ni sauvegarde.
+## Comme `Repos.reposer()` ou `CreationPersonnage.entrainer()`, rien n'écrit l'or : `acheter()` et
+## `vendre()` renvoient ce qu'il faut débiter ou créditer, et l'appelant s'en charge — les règles restent
+## donc testables sans écran ni sauvegarde.
 
 ## Part de la valeur qu'un marchand accepte de payer à la revente.
 ## 0,4 = il reprend à 40 % du prix : acheter puis revendre coûte toujours quelque chose.
 const TAUX_VENTE: float = 0.4
 
-## Dossier du catalogue général : TOUS les objets du projet, que `get_catalogue` lit et trie. C'est
-## une SOURCE pour écrire le rayon d'une boutique — plus un assortiment automatique : un lieu ne
-## propose que ce que ses boutiques déclarent.
+## Dossier du catalogue général : TOUS les objets du projet, que `get_catalogue` lit et trie. C'est une
+## SOURCE pour écrire le rayon d'une boutique : un lieu ne propose que ce que ses boutiques déclarent.
 const DOSSIER_CATALOGUE: String = "res://Resources/Items"
 
 ## Le suffixe d'identifiant de l'étal fabriqué pour un lieu qui ne déclare aucune boutique (voir
@@ -35,10 +34,9 @@ static func prix_achat(item: FicheItem) -> int:
 ## Prix repris par le marchand : une fraction de la valeur, jamais zéro tant que l'objet
 ## a une valeur. Un objet marqué non vendable ne se reprend pas du tout.
 ##
-## ⭐⭐ UN TRÉSOR FAIT EXCEPTION, et c'est la règle : il se reprend à SA PLEINE VALEUR (`valeur_or`),
-## quel que soit le taux — celui des règles comme celui d'une boutique (voir `prix_vente_chez`). Un
-## trésor n'est pas de la marchandise d'occasion, c'est de la valeur : les « 250 po » d'un bibelot sont
-## exactement ce qu'on en tire, sinon la table de butin mentirait sur ce qu'elle donne.
+## Un TRÉSOR fait exception : il se reprend à sa PLEINE VALEUR (`valeur_or`), quel que soit le taux — celui
+## des règles comme celui d'une boutique (voir `prix_vente_chez`). Un trésor n'est pas de la marchandise
+## d'occasion, c'est de la valeur : les « 250 po » d'un bibelot sont exactement ce qu'on en tire.
 static func prix_vente(item: FicheItem) -> int:
 	if not peut_vendre(item):
 		return 0
@@ -56,9 +54,9 @@ static func peut_acheter(item: FicheItem, or_disponible: int) -> bool:
 	return prix_achat(item) > 0 and or_disponible >= prix_achat(item)
 
 
-## ⭐ PRIX D'UNE BOUTIQUE : les mêmes règles, mais vues par ELLE. Une caravane de passage majore
-## ses prix, un racheteur paie le prix fort. C'est l'entrée à utiliser dès qu'un écran a une
-## boutique sous la main — les deux fonctions ci-dessus restent le prix du marchand anonyme.
+## Prix d'une boutique : les mêmes règles, mais vues par elle. Une caravane de passage majore ses prix, un
+## racheteur paie le prix fort. C'est l'entrée à utiliser dès qu'un écran a une boutique sous la main — les
+## deux fonctions ci-dessus restent le prix du marchand anonyme.
 static func prix_achat_chez(fiche: FicheBoutique, item: FicheItem) -> int:
 	var base := prix_achat(item)
 	if base <= 0 or fiche == null:
@@ -67,8 +65,8 @@ static func prix_achat_chez(fiche: FicheBoutique, item: FicheItem) -> int:
 
 
 ## Ce que cette boutique paie à la revente : le taux des règles, multiplié par le sien.
-## ⚠️ Un TRÉSOR garde le prix (voir `prix_vente`) : le taux de rachat ne s'y applique pas, ni vers le
-## bas ni vers le haut — c'est la seule valeur du jeu qui ne dépende pas de qui l'achète.
+## Un TRÉSOR garde le prix (voir `prix_vente`) : le taux de rachat ne s'y applique ni vers le bas ni vers le
+## haut — c'est la seule valeur du jeu qui ne dépende pas de qui l'achète.
 static func prix_vente_chez(fiche: FicheBoutique, item: FicheItem) -> int:
 	var base := prix_vente(item)
 	if base <= 0 or fiche == null:
@@ -82,12 +80,9 @@ static func prix_vente_chez(fiche: FicheBoutique, item: FicheItem) -> int:
 ## LE CATALOGUE (ce que le marchand propose)
 ## ==============================================================================
 
-## ⭐ LE CATALOGUE GÉNÉRAL DU PROJET : les objets de `DOSSIER_CATALOGUE`, du moins cher au plus cher.
-## C'est de la DONNÉE, pas un marchand : un lieu ne vend que ce que ses boutiques déclarent (voir
-## `get_boutiques`), et ce catalogue sert à écrire leur rayon.
-##
-## ⚠️ Il n'est plus servi automatiquement à personne : c'était le cas du marchand ANONYME d'avant les
-## boutiques, qui n'avait ni quantités, ni mémoire, ni bourse.
+## Le catalogue général du projet : les objets de `DOSSIER_CATALOGUE`, du moins cher au plus cher. C'est de
+## la DONNÉE, pas un marchand : un lieu ne vend que ce que ses boutiques déclarent (voir `get_boutiques`), et
+## ce catalogue sert à écrire leur rayon.
 static func get_catalogue() -> Array[FicheItem]:
 	var catalogue := _objets_du_dossier(DOSSIER_CATALOGUE)
 	catalogue.sort_custom(func(a, b): return a.valeur_or < b.valeur_or)
@@ -98,12 +93,12 @@ static func get_catalogue() -> Array[FicheItem]:
 ## LES BOUTIQUES D'UN LIEU (des marchands qui se souviennent de leurs rayons)
 ## ==============================================================================
 
-## ⭐ LES BOUTIQUES D'UN LIEU. Un site qui déclare les siennes (`FicheSite.boutiques`) les donne
-## telles quelles : plusieurs marchands, chacun avec son rayon, sa mémoire et sa bourse.
+## Les boutiques d'un lieu. Un site qui déclare les siennes (`FicheSite.boutiques`) les donne telles
+## quelles : plusieurs marchands, chacun avec son rayon, sa mémoire et sa bourse.
 ##
-## ⭐ UN LIEU QUI N'EN DÉCLARE AUCUNE en reçoit UN POINT DE VENTE : un étal VIDE, qui ne propose rien
-## et ne se remplit que de ce qu'on lui cède — de quoi vendre son butin dans une bourgade sans
-## marchand. Son identifiant est STABLE (« <site>_point_de_vente ») : il a donc son propre état.
+## Un lieu qui n'en déclare aucune reçoit UN POINT DE VENTE : un étal VIDE, qui ne propose rien et ne se
+## remplit que de ce qu'on lui cède — de quoi vendre son butin dans une bourgade sans marchand. Son
+## identifiant est STABLE (« <site>_point_de_vente ») : il a donc son propre état.
 static func get_boutiques(site: FicheSite) -> Array[FicheBoutique]:
 	var liste: Array[FicheBoutique] = []
 	if site == null:
@@ -116,16 +111,15 @@ static func get_boutiques(site: FicheSite) -> Array[FicheBoutique]:
 	return liste
 
 
-## L'ÉTAL d'un lieu qui n'a rien déclaré : sa définition ne propose AUCUN rayon — c'est un point de
-## vente au sens où l'entend l'auteur (on lui vend, il ne vend que ce qu'il a racheté), et il garde
-## une bourse, sans quoi il ne pourrait pas même racheter.
+## L'étal d'un lieu qui n'a rien déclaré : sa définition ne propose AUCUN rayon (on lui vend, il ne vend que
+## ce qu'il a racheté), et il garde une bourse, sans quoi il ne pourrait pas même racheter.
 static func _point_de_vente(site: FicheSite) -> FicheBoutique:
 	var fiche := FicheBoutique.new()
 	fiche.id = "%s%s" % [site.id, SUFFIXE_POINT_DE_VENTE]
 	fiche.nom = "Étal de %s" % site.get_titre()
 	fiche.site_id = site.id
 	fiche.description = "Un étal de fortune : %s n'a pas de marchand, mais on y vend ce qu'on rapporte." % site.get_titre()
-	# ⚠️ Aucun réassort à programmer : il n'a rien à renouveler, sa marchandise vient des joueurs.
+	# Aucun réassort à programmer : sa marchandise vient des joueurs.
 	fiche.restock_time = 0.0
 	return fiche
 
@@ -195,7 +189,7 @@ static func vendre(item: FicheItem) -> Dictionary:
 	resultat.succes = true
 	resultat.gain = gain
 	resultat.message = "%s : vendu pour %d po." % [item.get_nom_affiche(), gain]
-	# ⭐ LA QUÊTE : une vente de plus, pour son prix (voir `Quetes.signaler`). ⚠️ Un objet qui ne vaut rien
-	# ne compte pas : c'est le guichet qui l'ignore (une valeur nulle n'avance aucun objectif).
+	# La quête : une vente de plus, pour son prix (voir `Quetes.signaler`). Un objet qui ne vaut rien ne compte
+	# pas : le guichet l'ignore (une valeur nulle n'avance aucun objectif).
 	Quetes.signaler(int(GameConstants.TypeObjectif.COMMERCE), "", float(gain))
 	return resultat

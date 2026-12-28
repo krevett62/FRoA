@@ -11,11 +11,10 @@ const COULEUR_OMBRE  := Color(0.0, 0.0, 0.10)
 #const ECHELLES: Array[float] = [1.0, 0.62, 0.36, 0.20, 0.10] # Echelle pour affichage à 3 tiles
 const ECHELLES: Array[float] = [1.0, 0.62, 0.36, 0.20, 0.11, 0.06] # Echelle pour affichage à 4 tiles
 
-## ⭐ L'ÉCHELLE DES OBJETS DU DONJON — UNE SEULE, pour tout ce qui se pose ou se dresse : le coffre
-## dessiné par le code, l'image d'un placeable posé au sol, celle d'un objet dressé devant un mur.
-## Elle s'exprime en PROPORTION DE LA LARGEUR du panneau de la case (voir `_get_rect_profondeur`) et
-## rétrécit donc avec la distance, comme tout le reste du dessin.
-## ⚠️ C'est elle qui garantit qu'une statue fournie en image et un coffre dessiné à la main se valent.
+## L'échelle des objets du donjon — une seule, pour tout ce qui se pose ou se dresse : le coffre dessiné
+## par le code, l'image d'un placeable au sol, celle d'un objet dressé devant un mur. Elle s'exprime en
+## PROPORTION DE LA LARGEUR du panneau de la case (voir `_get_rect_profondeur`) et rétrécit donc avec la
+## distance, comme tout le reste du dessin.
 const PROPORTION_OBJET := 0.35
 ## La hauteur d'un objet POSÉ, en proportion de sa largeur : le coffre fermé du code.
 const HAUTEUR_POSE := 0.7
@@ -148,9 +147,8 @@ func _draw() -> void:
 			_dessiner_mur_droite(rect_proche, rect_loin, ombre, case_droite)
 			
 		## D. Mur frontal central juste devant la case p
-		## ⚠️ LE MUR DU FOND D'ABORD, L'OBJET ENSUITE : ce mur est la face de la case SUIVANTE, donc
-		## plus loin que l'objet de cette case-ci. Dans l'autre ordre, un coffre ou un autel posé à une
-		## case était recouvert par le panneau du mur derrière lui — on ne voyait que sa base.
+		## Le mur du fond d'abord, l'objet ensuite : ce mur est la face de la case SUIVANTE, donc plus
+		## loin que l'objet de cette case-ci, qui serait sinon recouvert par lui.
 		#if p <= 3 and etage.est_mur(case_centre + avant):
 		if p <= 4 and etage.bouche_la_vue(case_centre + avant):
 			_dessiner_mur_frontal(rect_loin, ombre * 0.9, case_centre + avant)
@@ -170,11 +168,11 @@ func _get_rect_profondeur(indice: int, centre: Vector2, w: float, h: float) -> R
 	var rh := h * e
 	return Rect2(centre.x - rw * 0.5, centre.y - rh * 0.5, rw, rh)
 
-## La texture PROPRE à ce code — porte, porte verrouillée, escalier, mur à torche — ou null.
+## La texture propre à ce code — porte, porte verrouillée, escalier, mur à torche — ou null.
 ##
-## ⭐ C'EST ELLE QUI DÉCIDE DE DEUX CHOSES à la fois : ce que l'on plaque sur le mur, et si l'on
-## dessine encore la forme colorée par-dessus (voir _dessiner_element_case). Un code qui a sa texture
-## n'a plus besoin de son dessin — c'est exactement le motif que la torche suivait déjà.
+## Elle décide de deux choses à la fois : ce que l'on plaque sur le mur, et si l'on dessine encore la
+## forme colorée par-dessus (voir _dessiner_element_case). Un code qui a sa texture n'a plus besoin de
+## son dessin.
 func _texture_de_case(code: String) -> Texture2D:
 	if etage == null:
 		return null
@@ -191,12 +189,10 @@ func _texture_de_case(code: String) -> Texture2D:
 	return null
 
 
-## ⭐ L'IMAGE D'UNE FACE : d'abord celle du PLACEABLE qui occupe cette case — `texture_face` — puis
-## celle de son CODE (porte, porte verrouillée, escalier, mur à torche).
-##
-## ⚠️ C'EST L'ORDRE DE TOUT LE PROJET, la ressource prime sur la table des codes (voir `CaseDonjon`),
-## et c'est ce qui permet à une porte dérobée, à une herse ou à une fresque d'avoir SA face sans
-## qu'un nouveau code soit inventé. Un placeable CACHÉ non révélé ne donne rien : on voit la pierre.
+## L'image d'une face : d'abord celle du PLACEABLE qui occupe cette case (`texture_face`), puis celle
+## de son CODE (porte, porte verrouillée, escalier, mur à torche) — la ressource prime sur la table des
+## codes (voir `CaseDonjon`), ce qui donne sa face à une porte dérobée ou à une fresque sans inventer de
+## nouveau code. Un placeable CACHÉ non révélé ne donne rien : on voit la pierre.
 func _texture_de_face(coord: Vector2i, code: String) -> Texture2D:
 	var placeable := _placeable_de_case(coord)
 	if placeable != null and placeable.est_face and placeable.texture_face != null \
@@ -284,16 +280,14 @@ func _dessiner_mur_frontal(rect: Rect2, ombre: float, coord: Vector2i) -> void:
 	
 	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE) and _texture_de_face(coord, code) == null:
 		_dessiner_torche(rect.get_center(), rect.size.y * 0.08, ombre)
-	# ⭐ UNE PORTE SANS IMAGE DÉDIÉE garde son cadre dessiné : sans lui, elle serait un mur comme un
-	# autre et rien ne dirait qu'elle s'ouvre. Dès qu'une image `<set>_mur_porte.png` existe — ou
-	# qu'un placeable de face porte la sienne — c'est elle qui parle et il n'y a plus rien à dessiner.
+	# Une porte sans image dédiée garde son cadre dessiné : dès qu'une image `<set>_mur_porte.png`
+	# existe — ou qu'un placeable de face porte la sienne —, il n'y a plus rien à dessiner.
 	if _est_porte(code) and _texture_de_face(coord, code) == null:
 		_dessiner_porte(rect, ombre, CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE))
 
-	# ⭐ UN PLACEABLE QUI SE DRESSE : il occupe la face SANS avoir d'image de face — c'est sa `texture`
-	# seule qui parle, et elle se dresse DEVANT le mur, au bas du panneau. C'est ici qu'il se dessine,
-	# et pas avec les objets au sol : la face d'une case est peinte à son tour (celui de sa distance),
-	# donc rien ne recouvre l'objet — alors qu'un objet dressé dans la bande de sol, si.
+	# Un placeable qui se DRESSE : il occupe la face SANS image de face, c'est sa `texture` seule qui
+	# parle, debout au bas du panneau. Il se dessine ici et non avec les objets au sol : la face d'une
+	# case est peinte à son tour, donc rien ne le recouvre.
 	_dessiner_objet_dresse(coord, rect.get_center().x, rect.end.y, rect.size.x * PROPORTION_OBJET, ombre)
 
 
@@ -333,11 +327,12 @@ func _placeable_de_case(coord: Vector2i) -> FichePlaceable:
 	return CaseDonjon.get_placeable(etage.evenements_cases.get(coord, {}))
 
 
-## ⭐ L'OBJET QUI SE DRESSE DEVANT UNE FACE : un autel, une statue — un placeable qui OCCUPE la face
-## (il bouche la vue) sans avoir d'image pour la remplir. Sa `texture` seule le représente, debout.
-## ⚠️ Il est appelé par les TROIS pans de mur, et chacun donne le PIED de l'objet (son centre et sa
-## base) : la largeur, elle, est toujours la même unité (`PROPORTION_OBJET` de la case) — c'est ce qui
-## met un autel, une statue et un coffre à la même échelle.
+## L'objet qui se dresse devant une face : un autel, une statue — un placeable qui OCCUPE la face (il
+## bouche la vue) sans image pour la remplir. Sa `texture` seule le représente, debout.
+##
+## Il est appelé par les trois pans de mur, chacun donnant le PIED de l'objet (centre et base) ; la
+## largeur est toujours la même unité (`PROPORTION_OBJET` de la case), ce qui met un autel, une statue
+## et un coffre à la même échelle.
 func _dessiner_objet_dresse(coord: Vector2i, centre_x: float, base_y: float, largeur: float, ombre: float) -> void:
 	var objet := _objet_qui_se_dresse(coord)
 	if objet == null or objet.texture == null:
@@ -349,10 +344,9 @@ func _dessiner_objet_dresse(coord: Vector2i, centre_x: float, base_y: float, lar
 		Color(ombre, ombre, ombre, 1.0))
 
 
-## ⭐ OÙ SE DESSINE L'IMAGE D'UN OBJET : dans la boîte qu'on lui donne, sans la DÉFORMER (on la
-## contient), centrée en largeur et POSÉE sur la base donnée. Une image plein cadre occupe donc toute
-## la boîte ; une image dessinée avec des marges transparentes — ce que fait l'art du projet — y
-## occupe exactement la place que l'auteur lui a donnée.
+## Où se dessine l'image d'un objet : dans la boîte qu'on lui donne, sans la déformer (on la contient),
+## centrée en largeur et POSÉE sur la base donnée. Une image à marges transparentes — ce que fait l'art
+## du projet — y occupe exactement la place prévue.
 func _rect_d_objet(image: Texture2D, centre_x: float, base_y: float, largeur: float, hauteur: float) -> Rect2:
 	var taille := image.get_size()
 	if taille.x <= 0.0 or taille.y <= 0.0:
@@ -363,17 +357,17 @@ func _rect_d_objet(image: Texture2D, centre_x: float, base_y: float, largeur: fl
 	return Rect2(centre_x - l * 0.5, base_y - h, l, h)
 
 
-## ⭐ Un placeable CACHÉ ne se dessine qu'une fois RÉVÉLÉ (bouton Fouiller) : c'est tout l'intérêt
-## d'une porte dérobée — on ne la voit pas, on ne voit que le mur. Un placeable visible se voit.
+## Un placeable CACHÉ ne se dessine qu'une fois RÉVÉLÉ (bouton Fouiller) : c'est tout l'intérêt d'une
+## porte dérobée, dont on ne voit que le mur. Un placeable visible se voit.
 func _placeable_visible(placeable: FichePlaceable, coord: Vector2i) -> bool:
 	if not placeable.is_hidden:
 		return true
 	return _cle_de_case(coord) in cases_revelees
 
 
-## ⭐ Le placeable d'une case qui SE DRESSE devant son mur : il occupe la face (donc il bouche la vue)
-## et n'a PAS d'image de face — c'est sa `texture` seule qui parle, et elle se dessine DEBOUT.
-## C'est lui qui autorise le dessin d'une case que `bouche_la_vue` refuserait sans lui.
+## Le placeable d'une case qui se dresse devant son mur : il occupe la face (donc il bouche la vue) et
+## n'a PAS d'image de face — sa `texture` seule parle, dessinée DEBOUT. C'est lui qui autorise le dessin
+## d'une case que `bouche_la_vue` refuserait sans lui.
 func _objet_qui_se_dresse(coord: Vector2i) -> FichePlaceable:
 	var placeable := _placeable_de_case(coord)
 	if placeable == null or not placeable.est_face or placeable.texture == null \
@@ -399,14 +393,13 @@ func _dessiner_element_case(coord: Vector2i, r_proche: Rect2, r_loin: Rect2, omb
 	var cx := r_loin.get_center().x
 	var largeur := r_loin.size.x * PROPORTION_OBJET
 	
-	# ⚠️ LES PORTES NE SONT PLUS ICI : une porte bouche la vue, elle est donc dessinée comme une FACE
-	# frontale (voir _dessiner_mur_frontal), et non comme un objet posé au sol.
+	# Les portes ne sont plus ici : une porte bouche la vue, elle est dessinée comme une face frontale
+	# (voir _dessiner_mur_frontal).
 
-	# ⭐ UN PLACEABLE : s'il est encore CACHÉ et non révélé, il n'y a rien à voir — on sort.
-	# ⚠️ ICI, CE SONT LES OBJETS AU SOL (un coffre, une dalle, un levier) : un objet qui OCCUPE LA FACE
-	# (un autel, une statue) se dessine avec elle, dans `_dessiner_mur_frontal` — la face d'une case
-	# est peinte à SON tour, et un objet dressé dans la bande de sol serait recouvert par le mur du
-	# fond. C'est `_objet_qui_se_dresse` qui tranche, et c'est la donnée qui le dit.
+	# Un placeable CACHÉ et non révélé n'a rien à voir : on sort. Ici ce sont les objets AU SOL (un
+	# coffre, une dalle, un levier) : un objet qui OCCUPE LA FACE (un autel, une statue) se dessine avec
+	# elle, dans `_dessiner_mur_frontal`, car la face est peinte à son tour. C'est `_objet_qui_se_dresse`
+	# qui tranche, et c'est la donnée qui le dit.
 	var placeable := _placeable_de_case(coord)
 	if placeable != null:
 		if not _placeable_visible(placeable, coord):

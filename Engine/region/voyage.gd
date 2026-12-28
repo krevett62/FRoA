@@ -2,19 +2,17 @@ class_name Voyage
 
 ## Les VOYAGES entre lieux : distance, durée de marche et événements de route.
 ##
-## Tout est piloté par les données de la région (FicheRegion), donc rien n'est codé en dur :
-##   - l'ÉCHELLE (pixels_par_heure) transforme une distance en heures de marche ;
+## Tout est piloté par les données de la région (FicheRegion) :
+##   - l'ÉCHELLE (`pixels_par_heure`) transforme une distance en heures de marche ;
 ##   - la TABLE d'événements (EvenementVoyage, avec leur poids) décide de ce qui arrive ;
-##   - la FRÉQUENCE (chance_evenement_par_heure — ⚠️ « par heure » est le NOM du champ, pas l'unité du jet)
-##     se juge UNE FOIS PAR CRÉNEAU D'UNE ÉTAPE, si bien qu'un long trajet est plus risqué qu'un saut de puce,
-##     sans table par distance. ⚠️⚠️ Un jet par heure — l'ancien compte — faisait tomber deux événements sur la
-##     même étape : voir `tirer_evenements`, qui compte les créneaux.
+##   - la FRÉQUENCE (`chance_evenement_par_heure` — « par heure » est le NOM du champ, pas l'unité du jet)
+##     se juge UNE FOIS PAR CRÉNEAU D'UNE ÉTAPE, si bien qu'un long trajet est plus risqué qu'un saut de
+##     puce (voir `tirer_evenements`, qui compte les créneaux).
 ##
 ## Ajouter un événement = déposer une ressource dans la table de la région. Aucun code.
 ##
-## CONTRAT, comme pour les combats, les repos et le commerce : ces fonctions calculent et
-## touchent les FICHES, jamais GameState. L'or, les objets et le combat éventuel reviennent
-## à l'appelant (l'écran de carte), qui seul sait où les ranger.
+## CONTRAT : ces fonctions calculent et touchent les FICHES, jamais GameState ; l'or, les objets et le
+## combat éventuel reviennent à l'appelant (l'écran de carte).
 
 
 ## Distance « à vol d'oiseau » entre deux lieux, en pixels de la carte du monde
@@ -35,12 +33,9 @@ static func duree_heures(depuis: FicheSite, vers: FicheSite, region: FicheRegion
 ## LE TRAJET EN COURS (une équipe EN CHEMIN)
 ## ==============================================================================
 
-## ⭐⭐ ON PART : le trajet s'inscrit sur l'ÉQUIPE (PartyData), pas sur l'écran. C'est ce qui permet de
-## reprendre une route interrompue — par un combat de route, par une nuit de camp, ou parce qu'on a
-## fermé le jeu entre deux étapes.
-##
-## ⚠️ La distance TOTALE se lit dans la région (l'échelle de la carte) : `distance()` la rend en pixels
-## de la carte, exactement comme `FicheRegion.pixels_par_heure` les compte.
+## On part : le trajet s'inscrit sur l'ÉQUIPE (PartyData), pas sur l'écran — c'est ce qui permet de
+## reprendre une route interrompue (combat de route, nuit de camp, jeu fermé entre deux étapes).
+## La distance TOTALE vient de `distance()`, en pixels de la carte, comme `FicheRegion.pixels_par_heure`.
 static func commencer(equipe: PartyData, depuis: FicheSite, vers: FicheSite) -> bool:
 	if equipe == null or depuis == null or vers == null:
 		return false
@@ -53,20 +48,16 @@ static func commencer(equipe: PartyData, depuis: FicheSite, vers: FicheSite) -> 
 	return true
 
 
-## ⭐⭐⭐ PARTIR VERS UNE PORTE : on marche vers un POINT de la carte (LiaisonRegion.depart), pas vers un lieu.
-##
-## ⚠️ C'est le MÊME trajet que vers un lieu — mêmes champs de distance, même fatigue, mêmes événements de
-## route, mêmes étapes. Seul le BOUT change de nature. La porte est citée par son IDENTIFIANT (voir
-## PartyData.voyage_porte_id) et non par un point recopié : une partie rechargée doit savoir quel passage
-## elle visait, sinon l'arrivée ne pourrait plus rien proposer.
+## Partir vers une PORTE : on marche vers un POINT de la carte (LiaisonRegion.depart), pas vers un lieu.
+## Même trajet que vers un lieu — mêmes champs, même fatigue, mêmes événements de route : seul le BOUT
+## change de nature. La porte est citée par son IDENTIFIANT (voir PartyData.voyage_porte_id), pour
+## qu'une partie rechargée sache quel passage elle visait.
 static func commencer_vers_porte(equipe: PartyData, depuis: Vector2, porte: LiaisonRegion) -> bool:
 	if equipe == null or porte == null:
 		return false
-	# ⚠️⚠️ UNE ROUTE DE ZÉRO PIXEL N'EST PAS UNE ROUTE — et c'est ce qui a produit le raccourci trouvé par
-	# l'auteur en jouant : debout sur une porte, « Voyager » vers CETTE porte faisait une marche de longueur
-	# nulle, donc une route qui s'achevait dans la foulée et une équipe « arrivée » sans avoir bougé.
-	# ⭐ On refuse ici, au niveau du moteur, plutôt que de guetter chaque appelant : aucun trajet ne se
-	# commence vers l'endroit où l'on se trouve, et cela vaut pour toutes les façons d'y arriver.
+	# Une route de ZÉRO PIXEL n'est pas une route : debout sur une porte, « Voyager » vers cette porte
+	# ferait une marche de longueur nulle, donc une équipe « arrivée » sans avoir bougé. Le refus est
+	# ici, au niveau du moteur : aucun trajet ne commence vers l'endroit où l'on se trouve.
 	if depuis.distance_to(porte.depart) < 1.0:
 		return false
 	equipe.voyage_depart = ""
@@ -78,13 +69,12 @@ static func commencer_vers_porte(equipe: PartyData, depuis: Vector2, porte: Liai
 	return true
 
 
-## ⭐⭐ PARTIR D'UN POINT VERS UN LIEU — le trajet d'une équipe qui se tient SUR UNE PORTE (elle n'est alors à
-## aucun lieu, voir GameState.est_sur_une_porte) et qui rejoint un lieu de la région.
+## Partir d'un POINT vers un LIEU — le trajet d'une équipe qui se tient SUR UNE PORTE (elle n'est alors
+## à aucun lieu, voir GameState.est_sur_une_porte) et qui rejoint un lieu de la région.
 ##
-## ⚠️⚠️ LE DÉPART EST UN POINT, L'ARRIVÉE RESTE UN LIEU : l'arrivée doit être un IDENTIFIANT, parce que tout
-## le jeu sait situer une équipe À UN LIEU (le hub, le donjon, « reprendre une exploration »). Le point de
-## départ, lui, n'a pas à être nommé : l'écran le relit de la porte sur laquelle l'équipe se tient encore
-## (PartyData.porte_id, que l'arrivée efface — voir worldmap._arriver_a_destination).
+## L'ARRIVÉE reste un LIEU, donc un IDENTIFIANT : tout le jeu sait situer une équipe À UN LIEU (le hub,
+## le donjon, « reprendre une exploration »). Le point de départ n'a pas à être nommé : l'écran le relit
+## de la porte (PartyData.porte_id, que l'arrivée efface — voir worldmap._arriver_a_destination).
 static func commencer_depuis_un_point(equipe: PartyData, depuis: Vector2, vers: FicheSite) -> bool:
 	if equipe == null or vers == null:
 		return false
@@ -110,13 +100,11 @@ static func get_distance_parcourue(equipe: PartyData) -> float:
 	return 0.0 if equipe == null else equipe.voyage_distance_parcourue
 
 
-## ⭐⭐ OÙ EST LE LIEU D'ARRIVÉE D'UN TRAJET : on le cherche COMME PARTOUT AILLEURS — d'abord dans la RÉGION (c'est
+## Le lieu d'ARRIVÉE d'un trajet : on le cherche comme partout ailleurs — d'abord dans la RÉGION (c'est
 ## elle qui déclare ses lieux, voir GameState.get_site_equipe), puis dans le catalogue global.
 ##
-## ⚠️⚠️ NE REGARDER QUE LE CATALOGUE était un défaut latent : un trajet vers un lieu que SEULE sa région déclare
-## n'avait plus de position d'arrivée, donc l'interpolation rendait le POINT DE DÉPART — un pion figé sur place,
-## et `_viser` qui en concluait qu'on était déjà arrivé (elle refuse une route de zéro pixel). C'est un test de
-## la carte qui l'a mis au jour, en fabriquant ses régions comme le jeu les fabrique.
+## Ne regarder que le catalogue laisserait un lieu déclaré par sa seule région sans position d'arrivée :
+## l'interpolation rendrait le POINT DE DÉPART, et `_viser` en conclurait qu'on est déjà arrivé.
 static func _site_du_trajet(region: FicheRegion, id: String) -> FicheSite:
 	if id.is_empty():
 		return null
@@ -127,30 +115,23 @@ static func _site_du_trajet(region: FicheRegion, id: String) -> FicheSite:
 	return DefinitionsSites.get_site(id)
 
 
-## ⭐⭐⭐ OÙ EN EST UNE ÉQUIPE EN CHEMIN, en pixels de carte — LES TROIS SORTES DE TRAJET, UNE SEULE RÈGLE.
+## Où en est une équipe en chemin, en pixels de carte — LES TROIS SORTES DE TRAJET, UNE SEULE RÈGLE.
 ##
-## ⚠️⚠️ IL Y A TROIS FAÇONS DE MARCHER : vers un LIEU (`voyage_arrivee`), vers une PORTE (`voyage_porte_id`),
-## et DEPUIS une porte que l'on vient de franchir (le départ n'est alors aucun lieu — voir
-## `commencer_depuis_un_point`). Elles se ressemblent tellement qu'il ne doit y avoir qu'UNE interpolation,
-## celle-ci. L'écran en avait sa copie (qui ne connaissait que la porte) et la réécriture de route avait la
-## sienne (qui ne connaissait que le lieu) : c'est ce trou qui a produit le raccourci que l'auteur a fini par
-## reproduire — changer de destination pendant une marche VERS une porte repartait du lieu QUITTÉ (l'arrivée
-## du trajet étant vide, donc inconnue), la nouvelle route naissait de longueur nulle, et l'étape suivante
-## « arrivait » sur la porte, à des lieues.
+## Il y a trois façons de marcher : vers un LIEU (`voyage_arrivee`), vers une PORTE (`voyage_porte_id`),
+## et DEPUIS une porte que l'on vient de franchir (voir `commencer_depuis_un_point`). Elles ne doivent
+## avoir qu'UNE interpolation, celle-ci.
 ##
-## `ancre` est le point de départ DU TRAJET — le lieu qu'on a quitté, ou la porte d'où l'on part : c'est
-## l'APPELANT qui sait d'où l'équipe s'est élancée, le moteur n'a pas à le deviner (voir
-## worldmap._ancre_de_l_equipe, seule réponse à cette question).
+## `ancre` est le point de départ fourni par l'appelant — le lieu quitté ou la porte d'où l'on part
+## (voir worldmap._ancre_de_l_equipe).
 static func get_position_du_trajet(
 		equipe: PartyData, ancre: Vector2, region: FicheRegion = null) -> Vector2:
 	if equipe == null or not equipe.est_en_chemin():
 		return ancre
-	# ⭐⭐⭐ LE DÉPART EST CELUI DU TRAJET LUI-MÊME (PartyData.voyage_depart_point) : c'est ce qui fait qu'un
-	# changement de destination en cours de route repart du POINT où l'on était, et que le pion suit vraiment la
-	# ligne qu'on marche. `ancre` n'est plus que le REPLI d'un trajet d'avant ce champ — le lieu quitté, donc
-	# l'ancien comportement : une position approchée vaut mieux qu'aucune.
+	# Le départ est celui du trajet lui-même (PartyData.voyage_depart_point) : un changement de
+	# destination en cours de route repart donc du POINT où l'on était. `ancre` n'est que le REPLI
+	# d'un trajet d'avant ce champ.
 	var depart: Vector2 = equipe.voyage_depart_point if equipe.voyage_depart_point != Vector2.ZERO else ancre
-	# ⭐ VERS UNE PORTE : le bout est son POINT DE CARTE — une porte n'est pas un lieu (voir LiaisonRegion).
+	# VERS UNE PORTE : le bout est son POINT DE CARTE — une porte n'est pas un lieu (voir LiaisonRegion).
 	if not equipe.voyage_porte_id.is_empty():
 		var porte := DefinitionsRegions.get_liaison(region, equipe.voyage_porte_id)
 		if porte == null:
@@ -162,19 +143,16 @@ static func get_position_du_trajet(
 	return get_position_sur_un_segment(depart, arrivee.position_carte, equipe.voyage_distance_parcourue)
 
 
-## La même position, vue depuis la FICHE du lieu de départ : une commodité pour qui l'a sous la main.
-## ⚠️ Le calcul, lui, n'existe qu'UNE fois — juste au-dessus.
+## La même position, vue depuis la FICHE du lieu de départ : le calcul n'existe qu'une fois, au-dessus.
 static func get_position(equipe: PartyData, depuis: FicheSite) -> Vector2:
 	if depuis == null:
 		return Vector2.ZERO
 	return get_position_du_trajet(equipe, depuis.position_carte)
 
 
-## ⭐⭐⭐ OÙ L'ON SE TROUVE SUR UN SEGMENT, à la distance déjà parcourue — LE calcul, à un seul endroit.
-##
-## ⚠️⚠️ IL PREND DEUX POINTS, ET C'EST TOUT : c'est ce qui lui permet de tracer aussi bien la route vers une
-## ville que celle vers une PORTE (qui n'est pas un lieu, voir LiaisonRegion). Deux copies de cette
-## interpolation finiraient par diverger, et le pion ne tomberait plus sur la route.
+## Où l'on se trouve sur un segment, à la distance déjà parcourue — LE calcul, à un seul endroit.
+## Il prend deux points et c'est tout : il trace aussi bien la route vers une ville que celle vers une
+## PORTE (qui n'est pas un lieu, voir LiaisonRegion).
 static func get_position_sur_un_segment(depart: Vector2, arrivee: Vector2, parcourue: float) -> Vector2:
 	var vecteur := arrivee - depart
 	var longueur := vecteur.length()
@@ -183,26 +161,15 @@ static func get_position_sur_un_segment(depart: Vector2, arrivee: Vector2, parco
 	return depart + vecteur.normalized() * clampf(parcourue, 0.0, longueur)
 
 
-## ⭐⭐⭐ VISER QUELQUE CHOSE EN COURS DE ROUTE — UN LIEU, OU UNE PORTE. C'est LE geste de la carte, et c'est
-## désormais le MÊME QUE LE CLIC : cliquer une destination la MÉMORISE (c'est-à-dire réécrit la route), et
-## « Voyager » fait l'étape suivante vers elle. Demande de l'auteur, 7 déc. 2026 : « on clique sur le bouton
-## d'un lieu -> destination enregistrée devient CE lieu (on ne voyage pas encore) ; on clique sur Voyager ->
-## l'équipe se déplace vers la destination enregistrée par le dernier clic ». Il n'y a donc plus de bouton
-## « changer de destination » : une seconde commande pour un seul but, et il avait raison de la trouver de trop.
+## Viser quelque chose en cours de route — UN LIEU (voir `viser_une_porte` pour une porte). C'est le geste
+## de la carte : cliquer une destination la mémorise (réécrit la route), et « Voyager » fait l'étape
+## suivante vers elle.
 ##
-## LE TRAJET REPART DE LÀ OÙ L'ON SE TROUVE : on garde la position (voir `get_position_du_trajet`) et la
-## distance se recalcule depuis elle. Revenir sur ses pas coûte donc exactement ce qu'on a déjà marché —
-## jamais la route entière qu'on n'a pas faite.
-## ⭐⭐⭐ ET UN CLIC DE TROP NE COÛTE RIEN : tant qu'aucune étape n'a été faite, viser deux fois de suite repose
-## la route sur le MÊME point de départ (voir `get_position_du_trajet`, qui part de `voyage_depart_point`). On
-## peut donc cliquer, se raviser, cliquer ailleurs — et ne payer qu'en appuyant sur « Voyager ».
-##
-## `ancre` est le point d'où le trajet est parti (l'écran n'en a qu'une réponse : worldmap._ancre_de_l_equipe) ;
-## il ne sert que de REPLI pour un trajet d'avant `voyage_depart_point`.
-##
-## La PORTE VISÉE S'EFFACE quand on vise un lieu, et l'inverse aussi — ils ne vont jamais ensemble, et c'est la
-## correction du raccourci de l'auteur : « j'ai commencé une étape de voyage vers porte du nord puis en cliquant
-## sur Cendregarde et de nouveau vers la porte du nord j'ai court-circuité tout le chemin ».
+## LE TRAJET REPART DE LÀ OÙ L'ON SE TROUVE (voir `get_position_du_trajet`) : la distance se recalcule
+## depuis cette position, donc revenir sur ses pas coûte ce qu'on a déjà marché, et un clic de trop ne
+## coûte rien tant qu'aucune étape n'a été faite. La PORTE VISÉE s'efface quand on vise un lieu, et
+## l'inverse aussi : ils ne vont jamais ensemble. `ancre` ne sert que de REPLI pour un trajet d'avant
+## `voyage_depart_point` (voir worldmap._ancre_de_l_equipe).
 static func viser_un_lieu(
 		equipe: PartyData, ancre: Vector2, lieu: FicheSite, region: FicheRegion = null) -> bool:
 	if lieu == null:
@@ -210,13 +177,9 @@ static func viser_un_lieu(
 	return _viser(equipe, ancre, lieu.position_carte, lieu.id, "", region)
 
 
-## La même chose vers une PORTE — son bout est son POINT DE CARTE (`LiaisonRegion.depart`), et l'arrivée s'écrit
-## par son IDENTIFIANT (voir PartyData.voyage_porte_id) : c'est ce qui permet, en arrivant, de savoir quelle
-## porte l'on visait, et donc quel passage proposer.
-##
-## ⚠️⚠️ L'ÉCRAN NE POUVAIT PAS VISER UNE PORTE EN COURS DE ROUTE — le bouton « changer de destination » ne
-## travaillait que sur un lieu choisi. Défaut signalé par l'auteur : « je ne peux pas changer de destination
-## vers la route du nord ». Une porte est une destination comme une autre : c'est cette fonction qui le dit.
+## La même chose vers une PORTE — son bout est son POINT DE CARTE (`LiaisonRegion.depart`), et l'arrivée
+## s'écrit par son IDENTIFIANT (voir PartyData.voyage_porte_id) : en arrivant, on sait quelle porte l'on
+## visait, et donc quel passage proposer.
 static func viser_une_porte(
 		equipe: PartyData, ancre: Vector2, porte: LiaisonRegion, region: FicheRegion = null) -> bool:
 	if porte == null:
@@ -224,13 +187,13 @@ static func viser_une_porte(
 	return _viser(equipe, ancre, porte.depart, "", porte.id, region)
 
 
-## LE CŒUR DES DEUX, ET LE SEUL ENDROIT QUI RÉÉCRIT UNE ROUTE : la nouvelle ligne part du point où l'on est,
-## l'autre sorte de but est effacée (un lieu OU une porte, jamais les deux), et une cible à moins d'un pixel est
-## refusée — une route de zéro pixel n'est pas une route (même invariant que `commencer_vers_porte`).
+## LE CŒUR DES DEUX, ET LE SEUL ENDROIT QUI RÉÉCRIT UNE ROUTE : la nouvelle ligne part du point où l'on
+## est, l'autre sorte de but est effacée (un lieu OU une porte, jamais les deux), et une cible à moins
+## d'un pixel est refusée — une route de zéro pixel n'est pas une route (même invariant que
+## `commencer_vers_porte`).
 ##
-## Rend faux quand il n'y a rien à changer : pas d'équipe, pas de trajet en cours, pas de cible, ou une cible
-## qui est l'endroit où l'on se tient déjà. ⚠️ Ce refus n'est PAS une erreur à raconter : cliquer, pendant une
-## route, le lieu que l'on vient d'atteindre veut simplement dire « continue ».
+## Rend faux quand il n'y a rien à changer : pas d'équipe, pas de trajet en cours, pas de cible, ou une
+## cible qui est l'endroit où l'on se tient déjà.
 static func _viser(
 		equipe: PartyData, ancre: Vector2, cible: Vector2, lieu_id: String, porte_id: String,
 		region: FicheRegion = null) -> bool:
@@ -243,17 +206,16 @@ static func _viser(
 		return false
 	equipe.voyage_porte_id = porte_id
 	equipe.voyage_arrivee = lieu_id
-	# ⭐⭐⭐ ET LA NOUVELLE LIGNE PART DE L'ENDROIT OÙ L'ON EST — pas du lieu qu'on a quitté : c'est ce que
-	# `voyage_depart_point` porte, et ce qui fait que le pion aussi repart d'ici (voir get_position_du_trajet).
+	# La nouvelle ligne part de l'ENDROIT OÙ L'ON EST, pas du lieu qu'on a quitté : c'est ce que
+	# `voyage_depart_point` porte, et ce dont le pion repart aussi (voir get_position_du_trajet).
 	equipe.voyage_depart_point = ici
 	equipe.voyage_distance_totale = ici.distance_to(cible)
 	equipe.voyage_distance_parcourue = 0.0
 	return true
 
 
-## ⭐ AVANCER SUR LA ROUTE : une étape ajoute les pixels que valent ses heures (l'échelle de la région les
-## convertit, voir FicheRegion.get_distance). La distance ne dépasse jamais la totale — on n'arrive pas
-## plus loin que sa destination. Rend les heures qui restent après l'étape.
+## Avancer sur la route : une étape ajoute les pixels que valent ses heures (voir
+## FicheRegion.get_distance). La distance ne dépasse jamais la totale. Rend les heures restantes.
 static func avancer(equipe: PartyData, heures: float, region: FicheRegion = null) -> float:
 	if equipe == null or region == null or heures <= 0.0:
 		return get_heures_restantes(equipe, region)
@@ -298,44 +260,34 @@ static func get_texte_duree(heures: float) -> String:
 	return "%d h" % heures_totales
 
 
-## Les événements qui surviennent pendant un trajet de `heures` heures : ⚠️ UN JET PAR CRÉNEAU D'UNE ÉTAPE
-## (une étape vaut GameConstants.HEURES_PAR_ETAPE heures — c'est cette constante qui règle la longueur du pas),
-## avec la chance par étape inscrite dans la région. Si on lui donne l'horloge,
-## chaque heure est jugée À SON MOMENT DU JOUR : la nuit, la chance est multipliée par
-## `région.multiplicateur_nuit`. L'horloge n'est pas modifiée — c'est l'appelant qui fait
-## avancer le temps (GameState.avancer_le_temps).
+## Les événements qui surviennent pendant un trajet de `heures` heures : UN JET PAR CRÉNEAU D'UNE ÉTAPE
+## (`GameConstants.HEURES_PAR_ETAPE` heures, la constante qui règle aussi la longueur du pas).
 ##
-## ⭐⭐ CHAQUE HEURE CHOISIT SA TABLE ET SA CHANCE (demande de l'auteur, 10 déc. 2026 : « pour les régions mettre
-## une table pour les évènements nocturnes (ainsi on peut non seulement avoir une chance différente mais aussi
-## une table différente la nuit!) ») :
+## Chaque créneau juge SA TABLE ET SA CHANCE, selon le moment du jour (la nuit si `temps` est fourni) :
 ##   • LA TABLE : celle de la nuit si la région en déclare une (`FicheRegion.get_evenements_du_moment`) ;
 ##   • LA CHANCE : celle de la nuit si elle est renseignée (absolue), sinon celle du jour × `multiplicateur_nuit`.
-## ⚠️ ON NE SORT PLUS SUR UNE TABLE VIDE : une région qui n'a QUE des événements de nuit doit les voir sortir la
-## nuit — c'est chaque heure qui juge, et la garde d'autrefois (table du jour vide = plus rien du tout) la
-## rendait muette.
+## L'horloge n'est pas modifiée : c'est l'appelant qui fait avancer le temps (GameState.avancer_le_temps).
 static func tirer_evenements(heures: float, region: FicheRegion, temps: TempsJeu = null) -> Array[EvenementVoyage]:
 	var venus: Array[EvenementVoyage] = []
 	if region == null or heures <= 0.0:
 		return venus
-	# ⚠️⚠️ UN JET PAR CRÉNEAU, PAS PAR HEURE (correction du 16 déc. 2026, bug vu par l'auteur : « deux
-	# évènements qui se sont déclenchés simultanément sur la même étape »). Le compte se faisait en heures
-	# (`ceil(heures)`) : une étape de 4 h jugeait donc QUATRE fois, et deux dés pouvaient sortir — c'est la
-	# simultanéité que l'auteur a vue. Sa règle : « un évènement toutes les HEURES_PAR_ETAPE maximum », la
-	# constante qui règle AUSSI la longueur d'une étape (`worldmap.gd` passe minf(HEURES_PAR_ETAPE, restant)).
+	# UN JET PAR CRÉNEAU, PAS PAR HEURE : compter en `ceil(heures)` ferait juger quatre fois une étape
+	# de 4 h, donc tomber deux événements sur la même étape. La règle est un événement toutes les
+	# HEURES_PAR_ETAPE maximum, la constante qui règle AUSSI la longueur d'une étape (`worldmap.gd`
+	# passe minf(HEURES_PAR_ETAPE, restant)).
 	var nb_jets := maxi(1, int(round(heures / GameConstants.HEURES_PAR_ETAPE)))
 	for i in range(nb_jets):
 		var la_nuit := false
 		if temps != null:
-			# ⚠️ Le décalage se compte en HEURES, comme le créneau qu'il désigne : c'est à l'heure où l'on
-			# entre dans ce créneau-là qu'on juge, pas à i heures du départ.
+			# Le décalage se compte en HEURES, comme le créneau qu'il désigne : on juge à l'heure où
+			# l'on entre dans ce créneau-là, pas à i heures du départ.
 			la_nuit = temps.dupliquer_decale(float(i) * GameConstants.HEURES_PAR_ETAPE).est_nuit()
 		var table := region.get_evenements_du_moment(la_nuit)
 		if table.is_empty():
 			continue
 		var chance := float(region.chance_evenement_par_heure)
 		if la_nuit:
-			# ⚠️ 0 = « non renseignée » (le défaut du champ) : c'est alors le multiplicateur d'origine qui
-			# parle, et rien ne change pour les régions qui ne règlent pas de chance de nuit.
+			# 0 = « non renseignée » (le défaut du champ) : c'est alors le multiplicateur qui parle.
 			if region.chance_evenement_par_heure_nuit > 0:
 				chance = float(region.chance_evenement_par_heure_nuit)
 			else:
@@ -398,13 +350,11 @@ static func get_cibles(evenement: EvenementVoyage, membres: Array[FicheEntite]) 
 	return cibles
 
 
-## ⭐ QUI RAMASSE UNE TROUVAILLE : un membre VIVANT de la troupe, au hasard — demande de l'auteur :
-## « quand un évènement offre une trouvaille on la range dans l'inventaire d'un des personnages de
-## l'équipe active au hasard (et on change le texte par Guerrier1 trouve : nom de l'objet) ».
+## Qui ramasse une trouvaille : un membre VIVANT de la troupe, au hasard — même tirage que `get_cibles`
+## pour « un seul au hasard ».
 ##
-## Même tirage que `get_cibles` pour « un seul au hasard ». Rend null quand personne ne peut la prendre
-## (plus personne debout, ou pas d'équipe) : c'est alors la bourse de la guilde qui la reçoit, et c'est
-## l'APPELANT qui le décide — la règle du placement ne vit pas ici.
+## Rend null quand personne ne peut la prendre (plus personne debout, ou pas d'équipe) : c'est alors la
+## bourse de la guilde qui la reçoit, et c'est l'APPELANT qui le décide.
 static func get_trouveur(membres: Array[FicheEntite]) -> FicheEntite:
 	var vivants: Array[FicheEntite] = []
 	for membre in membres:
@@ -415,21 +365,14 @@ static func get_trouveur(membres: Array[FicheEntite]) -> FicheEntite:
 	return vivants[DiceUtils.get_value("1d%d" % vivants.size()) - 1]
 
 
-## L'OBJET QU'UNE MÉSAVENTURE EMPORTE — ⭐⭐⭐ LES CONDITIONS SONT CELLES DE L'AUTEUR : « il faut que ce
-## soit un objet du groupe qui observe ces conditions : non équipé, dans l'inventaire d'un des personnages
-## du groupe qui subit l'évènement (et pas la bourse de l'équipe qui elle représente le stockage en ville)
-## et un objet qui ne soit pas non-droppable (objet de quête) ».
+## L'objet qu'une mésaventure emporte : un objet du sac d'un membre VIVANT du groupe, NON ÉQUIPÉ et
+## droppable — un objet de quête (`droppable = false`) ne se perd pas.
 ##
-## ⚠️ LA BOURSE DE LA GUILDE EST HORS JEU : elle vit EN VILLE (c'est le stockage), et un voleur de grand
-## chemin ne fouille pas un coffre qu'on n'a pas avec soi. C'est un changement de règle : l'ancien code
-## fouillait `GameState.inventaire_guilde` et exigeait en plus un objet « vendable », ce que l'auteur ne
-## demande pas — un filou emporte aussi bien la potion que la dague.
-## ⚠️ UN OBJET DE QUÊTE NE SE PERD PAS : `droppable = false` est la définition même d'un objet qu'on ne
-## peut pas lâcher (14 dans le catalogue au 6 déc. 2026 : l'Œil de Vecna, la Main de Vecna…).
+## La bourse de la guilde est hors jeu : elle vit EN VILLE (c'est le stockage), et un voleur de grand
+## chemin ne fouille pas un coffre qu'on n'a pas avec soi.
 ##
 ## Rend { "membre": FicheEntite, "objet": FicheItem } — l'appelant a besoin de savoir QUI perd pour le
-## dire, comme la trouvaille nomme celui qui trouve. Un dictionnaire VIDE si personne ne porte rien qui
-## puisse se perdre : l'appelant n'a alors aucune perte à raconter.
+## dire. Un dictionnaire VIDE si personne ne porte rien qui puisse se perdre.
 static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 	var candidats: Array[Dictionary] = []
 	for membre in membres:
@@ -438,7 +381,7 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 		for objet in membre.inventaire:
 			if objet == null or not objet.droppable:
 				continue
-			# ⚠️ Ce qu'un membre PORTE ne se perd pas : c'est la première condition de l'auteur.
+			# Ce qu'un membre PORTE ne se perd pas.
 			if membre.est_equipe(objet):
 				continue
 			candidats.append({ "membre": membre, "objet": objet })
@@ -453,13 +396,12 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 ##   or          : int             — l'or gagné (négatif si perdu), à appliquer à la bourse
 ##   objets      : Array[FicheItem]— des COPIES des objets trouvés, à ranger (voir Voyage.get_trouveur :
 ##                   c'est l'APPELANT qui sait dans quel sac, et qui écrit donc la ligne du journal)
-##   perte_objet : bool            — vrai si un objet a VRAIMENT été perdu. ⚠️ Le moteur l'a DÉJÀ RETIRÉ
-##                   du sac d'un membre, et la ligne du journal le nomme : l'appelant n'a rien à faire
+##   perte_objet : bool            — vrai si un objet a VRAIMENT été perdu. Le moteur l'a DÉJÀ RETIRÉ du sac
+##                   d'un membre, et la ligne du journal le nomme : l'appelant n'a rien à faire
 ##                   (voir tirer_objet_a_perdre pour les conditions)
 ##   rencontre   : TableDonjon     — non nul si l'événement débouche sur un combat
-##   statut_du_combat : String     — l'état à poser À L'ENTRÉE EN COMBAT, vide s'il n'y en a pas (voir la
-##                                   règle expliquée plus bas : la blessure d'une embuscade appartient à la
-##                                   bagarre, jamais à la route)
+##   statut_du_combat : String     — l'état à poser À L'ENTRÉE EN COMBAT, vide s'il n'y en a pas (la blessure
+##                                   d'une embuscade appartient à la bagarre, jamais à la route)
 static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[FicheEntite]) -> Dictionary:
 	var logs: Array[String] = []
 	var objets: Array[FicheItem] = []
@@ -470,7 +412,7 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		"perte_objet": false,
 		"rencontre": null,
 		"statut_du_combat": "",
-		# ⭐ L'EMBUSCADE QUE CET ÉVÉNEMENT AUTORISE (voir EvenementVoyage.surprise_possible) : elle voyage
+		# L'embuscade que cet événement autorise (voir EvenementVoyage.surprise_possible) : elle voyage
 		# avec le combat, comme le statut qu'il pose — c'est l'écran de carte qui la transmettra.
 		"surprise_possible": true,
 	}
@@ -486,20 +428,19 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		if effet == null:
 			continue
 		for cible in get_cibles(evenement, membres):
-			# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE L'EFFET (12 janv. 2027) : un événement dont un effet vise un type précis
-			# ne le fait subir qu'à ce type, dégâts compris.
+			# Le type d'entité de l'effet : un événement dont un effet vise un type précis ne le fait
+			# subir qu'à ce type, dégâts compris.
 			if not effet.s_applique_a_l_entite(cible):
 				continue
 			var lignes := PackedStringArray()
 			if effet.type == GameConstants.Effect.DAMAGE:
-				# Hors combat, le moteur refuse les dégâts (personne à frapper) : une
-				# mésaventure de route frappe donc directement les points de vie — mais en
-				# passant par la mitigation, comme tout le reste : une pluie glaciale ne
-				# mord pas un personnage protégé du froid, et qui absorbe s'en nourrit.
+				# Hors combat, le moteur refuse les dégâts (personne à frapper) : une mésaventure
+				# de route frappe donc directement les points de vie, mais en passant par la
+				# mitigation : une pluie glaciale ne mord pas un personnage protégé du froid.
 				var montant := maxi(0, DiceUtils.get_value(effet.formule))
-				# ⭐⭐ LA CATÉGORIE DE L'ÉVÉNEMENT DESCEND AVEC SES DÉGÂTS (7 janv. 2027) : une mésaventure de route
-				# peut se prononcer — un maléfice d'un dieu n'est pas une pluie ordinaire — et elle traverse alors
-				# une protection inférieure (voir GameConstants.rarete_perce). Le défaut ne se prononce pas.
+				# La catégorie de l'événement descend avec ses dégâts : une mésaventure de route peut se
+				# prononcer — un maléfice d'un dieu n'est pas une pluie ordinaire — et elle traverse
+				# alors une protection inférieure (voir GameConstants.rarete_perce).
 				var defenses := ReglesCombat.mitiger(
 					montant, effet.type_degats, cible, effet.categorie_de_la_source())
 				if defenses.degats > 0:
@@ -514,22 +455,19 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 				if not ligne.is_empty():
 					logs.append("  " + ligne)
 
-	# ⭐⭐⭐ L'ÉTAT D'UN ÉVÉNEMENT QUI ANNONCE UN COMBAT ATTEND L'ENTRÉE EN COMBAT. Défaut signalé par
-	# l'auteur : « mes personnages se retrouvent tous avec des dégâts continus appliqués avant même le
-	# début du combat ». La blessure d'une embuscade appartient à la BAGARRE : le groupe ne doit pas se
-	# promener sur la route avec un « Dégâts continus » qui court alors que personne n'a encore frappé —
-	# et, si le combat n'a pas lieu (une table vide), aucun état ne reste derrière lui.
-	# ⚠️ C'est l'APPELANT qui le pose au bon moment (voir l'écran de carte, `_lancer_combat`) : le moteur
-	# le lui rend, il ne le garde pas pour lui.
-	# Un événement SANS combat (une pluie battante qui affaiblit, des guêpes) pose le sien tout de suite :
-	# là, c'est le voyage lui-même qui est l'événement.
+	# L'état d'un événement qui annonce un combat attend l'ENTRÉE EN COMBAT : la blessure d'une
+	# embuscade appartient à la BAGARRE, le groupe ne doit pas se promener sur la route avec un
+	# « Dégâts continus » qui court alors que personne n'a encore frappé. Si le combat n'a pas lieu (une
+	# table vide), aucun état ne reste derrière lui. C'est l'APPELANT qui le pose au bon moment (voir
+	# l'écran de carte, `_lancer_combat`).
+	# Un événement SANS combat (une pluie battante qui affaiblit, des guêpes) pose le sien tout de suite.
 	if not evenement.statut_inflige.is_empty():
 		if evenement.rencontre != null:
 			resultat["statut_du_combat"] = evenement.statut_inflige
 		else:
 			for cible in get_cibles(evenement, membres):
-				# ⭐ L'ÉVÉNEMENT PRÊTE SA FORCE À L'ÉTAT (voir EvenementVoyage.niveau_effet) : une
-				# nuée plus nombreuse empoisonne plus fort, sans second état au catalogue.
+				# L'événement prête sa force à l'état (voir EvenementVoyage.niveau_effet) : une nuée
+				# plus nombreuse empoisonne plus fort, sans second état au catalogue.
 				for phrase in cible.appliquer_statut(
 						evenement.statut_inflige, -1, "", null, false, evenement.niveau_effet, true):
 					logs.append("  " + phrase)
@@ -545,18 +483,17 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 			resultat["or"] -= perte
 			logs.append("  Vous perdez %d po." % perte)
 
-	# ⭐⭐ LES OBJETS NE SONT PAS NOMMÉS ICI : c'est l'appelant qui les range, et lui seul sait DANS QUEL
-	# SAC (voir `get_trouveur`) — c'est donc lui qui écrit la ligne, en nommant celui qui trouve.
+	# Les objets ne sont pas nommés ici : c'est l'appelant qui les range, et lui seul sait DANS QUEL SAC
+	# (voir `get_trouveur`) — c'est donc lui qui écrit la ligne, en nommant celui qui trouve.
 	for modele in evenement.objet_gagne:
 		if modele == null:
 			continue
 		objets.append(modele.creer_copie())
 
-	# ⭐⭐⭐ LA PERTE D'UN OBJET SE JOUE ICI, SUR LES MEMBRES : le moteur choisit la victime et l'objet
-	# (voir tirer_objet_a_perdre : un objet du sac, non équipé, qu'on peut lâcher), le retire, et NOMME
-	# celui qui perd — il a les fiches sous la main, donc il peut le dire.
-	# ⚠️ C'est la différence avec la trouvaille : là-bas c'est l'APPELANT qui écrit la ligne, parce que
-	# lui seul sait dans quel sac ranger l'objet trouvé. Ici la victime est tirée DANS `membres`.
+	# La perte d'un objet se joue ICI, sur les membres : le moteur choisit la victime et l'objet (voir
+	# tirer_objet_a_perdre : un objet du sac, non équipé, qu'on peut lâcher), le retire, et NOMME celui
+	# qui perd. Pour la trouvaille, c'est l'APPELANT qui écrit la ligne, lui seul sachant dans quel sac
+	# ranger l'objet trouvé.
 	if evenement.perte_objet:
 		var prise := tirer_objet_a_perdre(get_cibles(evenement, membres))
 		if prise.is_empty():
@@ -568,7 +505,7 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 			resultat["perte_objet"] = true
 			logs.append("  %s perd : %s." % [victime.nom, objet.get_nom_affiche()])
 	resultat["rencontre"] = evenement.rencontre
-	# ⭐⭐ L'EMBUSCADE SE DÉCIDE SUR L'ÉVÉNEMENT, PAS SUR LE TIRAGE : un événement qui ne surprend pas son
+	# L'embuscade se décide sur l'ÉVÉNEMENT, pas sur le tirage : un événement qui ne surprend pas son
 	# monde le dit une fois, ici, et le combat suit (voir GameState.lancer_combat).
 	resultat["surprise_possible"] = evenement.surprise_possible
 	return resultat
@@ -578,16 +515,13 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 ## LA ROUTE CALME : LES ÉVÉNEMENTS AUTOMATIQUES
 ## ==============================================================================
 
-## ⭐⭐ LE POIDS PAR DÉFAUT D'UNE LIGNE DE ROUTE CALME : une ligne qui n'en déclare pas vaut 10. C'est la valeur
-## que portent les neuf lignes de la table de l'auteur, donc le tirage se comporte comme avant tant qu'il ne
-## touche à rien — et c'est une donnée MUETTE qui ne change rien, comme partout ailleurs.
+## Le poids par défaut d'une ligne de route calme : une ligne qui n'en déclare pas vaut 10.
 const POIDS_PAR_DEFAUT_ROUTE_CALME := 10
 
 
 ## La clé tirée dans une table d'événements, selon son `poids` : plus le poids est haut, plus la ligne sort
-## souvent. ⚠️ UN POIDS NUL RETIRE LA LIGNE DES TIRAGES sans la supprimer — c'est ainsi qu'on garde une ligne
-## en réserve (voir EvenementVoyage.poids) — et une table dont AUCUNE ligne ne pèse rend "" : l'appelant ne
-## raconte alors rien, plutôt qu'un tirage qui ne respecterait plus la table.
+## souvent. Un poids NUL retire la ligne des tirages sans la supprimer — c'est la réserve (voir
+## EvenementVoyage.poids). Une table dont AUCUNE ligne ne pèse rend "" : l'appelant ne raconte alors rien.
 static func tirer_une_cle(table: Dictionary) -> String:
 	var total := 0
 	for cle in table.keys():
@@ -603,32 +537,25 @@ static func tirer_une_cle(table: Dictionary) -> String:
 	return ""
 
 
-## Le poids d'une ligne : son `poids` déclaré, ou le défaut. ⚠️ Un poids négatif ne retire rien de plus
-## qu'un poids nul : il vaut 0.
+## Le poids d'une ligne : son `poids` déclaré, ou le défaut. Un poids négatif vaut 0.
 static func _poids_de(entree: Variant) -> int:
 	if not (entree is Dictionary):
 		return POIDS_PAR_DEFAUT_ROUTE_CALME
 	return maxi(0, int((entree as Dictionary).get("poids", POIDS_PAR_DEFAUT_ROUTE_CALME)))
 
 
-## ⭐⭐⭐ QUAND UNE ÉTAPE NE DÉCLENCHE RIEN (demande de l'auteur, 7 déc. 2026) : « des évènements "automatiques"
-## de voyage quand la route est calme […] quand il ne se passe rien sur une étape (aucun évènement), on tire un
-## élément de cette table au hasard auquel on associe une compétence. Le jet réussi on gagne une ressource, le
-## jet raté l'évènement reste silencieux (la route est calme...). Un seul jet par étape, on prend le meilleur
-## de l'équipe active. »
+## Quand une étape ne déclenche RIEN : on tire une ligne de la table de la route calme, on lui associe une
+## compétence, et le jet réussi donne une ressource ; le jet raté laisse la route silencieuse.
 ##
-## ⚠️ LA TABLE VIT DANS constants.gd (GameConstants.EVENEMENTS_ROUTE_CALME) : y ajouter une ligne suffit, il
-## n'y a rien à coder ici. ⭐⭐ CHAQUE LIGNE PORTE SON `poids` — demande de l'auteur (10 déc. 2026) : « à part
-## les évènements de route calme auxquels j'aimerais que tu rajoute un poids stp ». C'est `tirer_une_cle` qui
-## tire, et un poids NUL met une ligne en réserve sans la supprimer.
-## ⚠️⚠️ UN ÉCHEC EST SILENCIEUX : on ne raconte RIEN d'une tentative ratée — `logs` revient VIDE, et c'est
-## l'appelant qui garde sa ligne « La route est calme. ». Une herbe qu'on ne reconnaît pas ne se raconte pas.
-## ⚠️ UN SEUL JET, LE MEILLEUR DU GROUPE : le groupe envoie son meilleur sur CHACUNE des compétences de
-## l'événement, et c'est le meilleur des deux qui tente — jamais deux jets (voir `_meilleur_sur`).
-## ⚠️ Comme tout ce module : rien n'est rangé dans GameState. Les réserves, l'or et les objets REVIENNENT à
-## l'appelant, qui seul sait où les mettre (voir le contrat en tête de fichier).
-## `table` n'existe que pour ÉPROUVER la loi avec une table à soi (voir test_evenements_de_route) : en jeu on
-## ne le passe jamais, et la table de l'auteur est alors la seule source.
+## La table vit dans constants.gd (`GameConstants.EVENEMENTS_ROUTE_CALME`) : y ajouter une ligne suffit.
+## Chaque ligne porte son `poids`, tiré par `tirer_une_cle` (un poids NUL met une ligne en réserve).
+##
+## Un échec est SILENCIEUX : `logs` revient VIDE, l'appelant garde sa ligne « La route est calme. ». Un seul
+## jet par étape, par le MEILLEUR du groupe sur chacune des compétences de l'événement (voir `_meilleur_sur`).
+## Comme tout ce module, rien n'est rangé dans GameState : les réserves, l'or et les objets reviennent à
+## l'appelant (voir le contrat en tête de fichier).
+##
+## `table` n'existe que pour éprouver la loi avec une table à soi : en jeu on ne le passe jamais.
 ##
 ## Rend un dictionnaire :
 ##   id, nom, texte : ce qu'on raconte (vides quand rien n'a été tenté)
@@ -663,9 +590,8 @@ static func tirer_evenement_de_route_calme(
 	if table.is_empty() or membres.is_empty() or regles == null:
 		return retour
 
-	# ⭐⭐ UN TIRAGE PONDÉRÉ (demande de l'auteur, 10 déc. 2026) : c'est le POIDS qui décide, plus le nombre de
-	# lignes — ajouter une ligne rare ne change donc plus la fréquence des autres. Le défaut (10) est celui que
-	# portent les neuf lignes de sa table : tant qu'il ne touche à rien, le tirage ne bouge pas.
+	# Tirage PONDÉRÉ : c'est le POIDS qui décide, plus le nombre de lignes — ajouter une ligne rare ne
+	# change donc plus la fréquence des autres.
 	var id := tirer_une_cle(table)
 	if id.is_empty():
 		return retour
@@ -684,11 +610,11 @@ static func tirer_evenement_de_route_calme(
 	retour["qui"] = qui
 	retour["competence"] = competence
 
-	# ⭐⭐⭐ UN SEUL JET POUR L'ÉTAPE : le système de règles juge (score passif + dé), et c'est tout.
+	# UN SEUL JET POUR L'ÉTAPE : le système de règles juge (score passif + dé), et c'est tout.
 	var verdict := regles.resoudre_competence(qui, competence, int(retour["dd"]))
 	retour["resultat"] = verdict
 	if verdict == null or not verdict.valide or not verdict.reussi:
-		# ⚠️ SILENCE : on ne raconte pas une tentative ratée. La route reste calme, un point c'est tout.
+		# SILENCE : on ne raconte pas une tentative ratée. La route reste calme.
 		return retour
 
 	retour["reussi"] = true
@@ -706,25 +632,24 @@ static func tirer_evenement_de_route_calme(
 	return retour
 
 
-## Ce qu'une entrée donne, une fois l'épreuve réussie. Trois formes, lues dans la ligne elle-même — voir la
-## table dans constants.gd : « ressource », « objet » (par identifiant, via CatalogueObjets) ou « or ».
-## ⚠️ UN OBJET INTROUVABLE SE DIT : une table qui nomme un objet qui n'existe pas doit le signaler, pas
-## offrir un silence. C'est la même exigence que partout ailleurs dans le projet.
+## Ce qu'une entrée donne, une fois l'épreuve réussie : trois formes lues dans la ligne elle-même — voir la
+## table dans constants.gd — « ressource », « objet » (par identifiant, via CatalogueObjets) ou « or ».
+## Un objet introuvable est signalé dans le journal.
 static func _appliquer_le_gain(entree: Dictionary, retour: Dictionary) -> void:
 	appliquer_un_gain(entree.get("gain", {}), retour)
 
 
-## ⭐⭐⭐ CE QUE « TROUVER QUELQUE CHOSE » VEUT DIRE — ET LE SEUL ENDROIT QUI LE SAIT. Le vocabulaire est
-## celui des événements de route (« ressource » avec sa « formule » de dés, « objet », « or »), et il sert
-## désormais AUSSI aux points d'intérêt (voir `FicheSite.gain`) : un filon qui rend du matériel parle donc
-## exactement comme une cueillette de chemin — jets de dés, noms de ressources et phrases comprises.
-## ⚠️ Il REMPLIT le dictionnaire de retour (ressources, or, objets) et y écrit la phrase qui va avec :
-## c'est l'écran qui applique ce retour (voir worldmap._appliquer_un_retour), jamais cette règle.
+## Ce que « trouver quelque chose » veut dire — le seul endroit qui le sait. Le vocabulaire est celui des
+## événements de route (« ressource » avec sa « formule » de dés, « objet », « or »), et il sert aussi aux
+## points d'intérêt (voir `FicheSite.gain`) : un filon qui rend du matériel parle comme une cueillette de
+## chemin.
+##
+## Il REMPLIT le dictionnaire de retour (ressources, or, objets) et y écrit la phrase qui va avec : c'est
+## l'écran qui applique ce retour (voir worldmap._appliquer_un_retour).
 static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
-	# ⭐⭐ UN GAIN, OU PLUSIEURS. Un événement de route en donne UN (« ressource » avec sa « formule », « or »,
-	# « objet ») ; un LIEU peut en donner plusieurs d'un coup — une tombe rend des pierres précieuses ET des
-	# potions de soin (demande de l'auteur, 7 déc. 2026). On normalise ICI, une fois : les deux formes se
-	# comportent pareil au-dehors, et personne d'autre n'a à savoir qu'il y en a deux.
+	# UN GAIN, OU PLUSIEURS : un événement de route en donne un (« ressource » avec sa « formule », « or »,
+	# « objet »), un LIEU peut en donner plusieurs d'un coup (une tombe rend des pierres précieuses ET des
+	# potions de soin). On normalise ICI, une fois : les deux formes se comportent pareil au-dehors.
 	if donnee is Array:
 		for un_gain in donnee:
 			appliquer_un_gain(un_gain, retour)
@@ -743,7 +668,7 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 		var quantite := maxi(0, DiceUtils.get_value(str(gain.get("formule", "1"))))
 		if quantite > 0:
 			ressources[cle] = int(ressources.get(cle, 0)) + quantite
-			# ⚠️ Le nom de la ressource passe AVANT la quantité : « 1 Trousses de soins » se lit mal, et le
+			# Le nom de la ressource passe AVANT la quantité : « 1 Trousses de soins » se lit mal, et le
 			# libellé long est au pluriel (c'est celui des écrans de détail, voir RESSOURCES).
 			logs.append("  %s : +%d." % [GameConstants.get_nom_ressource(cle), quantite])
 	elif gain.has("or"):
@@ -753,15 +678,14 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 			logs.append("  Vous ramassez %d po." % or_gagne)
 	elif gain.has("objet"):
 		var designation: Variant = gain["objet"]
-		# ⭐⭐⭐ DEUX FAÇONS DE DONNER UN OBJET, ET LES DEUX SONT BONNES (l'auteur s'y est heurté deux fois, le
-		# 7 déc. 2026 : d'abord en écrivant un NOM AFFICHÉ, puis en POSANT l'objet) :
+		# Deux façons de donner un objet, et les deux sont bonnes :
 		#   • un TEXTE — identifiant exact, chemin de fichier, nom affiché (voir CatalogueObjets.trouver) ;
 		#   • l'OBJET LUI-MÊME, que l'inspecteur de Godot accepte de poser dans le dictionnaire d'un gain : le
 		#     `.tres` porte alors `ExtResource("…")`, et la valeur n'est plus une chaîne du tout.
-		# ⚠️ On ne la CONVERTIT donc jamais en texte : `str()` d'une ressource rend « (chemin):<Resource#…> »,
-		# que le catalogue ne peut pas reconnaître — c'est ce que le journal affichait, mot pour mot.
-		# ⚠️ Même forme que le vocabulaire des donjons, qui accepte « la ressource ELLE-MÊME, ou un
-		# dictionnaire qui la nomme » (voir CaseDonjon.get_placeable) : un seul vocabulaire, une seule façon.
+		# On ne la CONVERTIT donc jamais en texte : `str()` d'une ressource rend « (chemin):<Resource#…> », que
+		# le catalogue ne peut pas reconnaître.
+		# Même forme que le vocabulaire des donjons, qui accepte « la ressource ELLE-MÊME, ou un dictionnaire
+		# qui la nomme » (voir CaseDonjon.get_placeable).
 		var modele: FicheItem = null
 		if designation is FicheItem:
 			modele = designation
@@ -771,7 +695,7 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 		else:
 			modele = CatalogueObjets.trouver(str(designation))
 		if modele == null:
-			# ⚠️ Le journal doit pouvoir LIRE ce qui a été refusé : un objet se nomme par son CHEMIN, jamais par
+			# Le journal doit pouvoir LIRE ce qui a été refusé : un objet se nomme par son CHEMIN, jamais par
 			# le texte que `str()` fabrique pour une ressource.
 			var lu: String = designation.resource_path if designation is Resource else str(designation)
 			logs.append(
@@ -786,11 +710,10 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 			objets.append(modele.creer_copie())
 
 
-## LE MEILLEUR DU GROUPE SUR L'UNE DES COMPÉTENCES DE L'ÉVÉNEMENT, et laquelle : c'est lui qui tente, une
-## seule fois. Le score est celui du SYSTÈME (« qui a le meilleur score passif »), donc stable — même règle
-## que Fouille.get_meilleur_pour, mais ici sur PLUSIEURS compétences, pour qu'un événement « survie ou
-## médecine » envoie vraiment le meilleur des deux.
-## Rend un dictionnaire vide quand personne ne peut tenter (plus personne debout).
+## Le meilleur du groupe sur l'UNE des compétences de l'événement, et laquelle : c'est lui qui tente, une
+## seule fois. Le score est celui du SYSTÈME (« qui a le meilleur score passif »), donc stable — même
+## règle que Fouille.get_meilleur_pour, mais ici sur PLUSIEURS compétences. Rend un dictionnaire vide
+## quand personne ne peut tenter (plus personne debout).
 static func _meilleur_sur(
 		entree: Dictionary,
 		membres: Array[FicheEntite],

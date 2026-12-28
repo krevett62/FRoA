@@ -10,26 +10,23 @@ extends Resource
 @export var type: int = GameConstants.TYPE_ZONE.DONJON
 ## Les fonds de combat possibles dans cet étage : un est tiré au hasard à chaque rencontre.
 @export var battle_backgrounds: Array[Texture2D]
-## ⭐⭐⭐ LE TERRAIN DU COMBAT TACTIQUE DE CET ÉTAGE (13 déc. 2026) : l'identifiant d'une
-## `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`), qui porte à la fois le fond du
-## combat et la grille sur laquelle il se joue — ses murs, ses terrains difficiles, sa taille.
+## L'identifiant d'une `FicheTerrainCombat` du catalogue (`res://Resources/TerrainsCombat`), qui porte le
+## fond du combat et la grille sur laquelle il se joue : murs, terrains difficiles, taille.
 ##
-## ⚠️ VIDE (le défaut) = « je ne dis rien » : l'étage joue sur l'arène par défaut, exactement comme
-## aujourd'hui. Voir `TerrainsDeCombat.pour_le_lieu`, la seule règle de choix.
+## VIDE (le défaut) : l'étage joue sur l'arène par défaut. Voir `TerrainsDeCombat.pour_le_lieu`, la seule
+## règle de choix.
 @export var terrain_combat: String = ""
-## Temps qui passe à chaque PAS dans cet étage (en minutes) : c'est ce qui fait tomber la
-## nuit sous terre. Un grand labyrinthe peut se permettre des pas plus chers.
-## ⭐ La valeur par défaut vit dans GameConstants (MINUTES_PAR_PAS), avec le rythme de fatigue.
+## Temps qui passe à chaque PAS dans cet étage, en minutes : c'est ce qui fait tomber la nuit sous terre.
+## La valeur par défaut vit dans GameConstants (MINUTES_PAR_PAS), avec le rythme de fatigue.
 @export var minutes_par_pas: float = GameConstants.MINUTES_PAR_PAS
 
 @export_group("Architecture & Navigation (Codes séparés par des espaces)")
-# Un code est UN MOT : une, deux ou trois lettres (voire plus), ce qui permet de multiplier les
-# objets, les murs et les variantes. ⭐ La LISTE des codes et leur sens vivent dans `CodesDonjon` :
-# c'est le seul endroit où les lire, et la lecture se fait par FAMILLE (voir cette classe).
+# Un code est UN MOT : une à trois lettres (voire plus), ce qui multiplie les objets, les murs et les
+# variantes. La LISTE des codes et leur sens vivent dans `CodesDonjon`, lus par FAMILLE (voir cette classe).
 # '#' mur | '#T' mur à torche | '.' sol | 'E' sortie vers le Hub
 # 'P' porte | 'PV' porte verrouillée | 'C' coffre ('C1', 'C2'… variantes)
 # 'S' escalier qui descend | 'M' escalier qui remonte | 'B' boss | 'T' téléporteur
-## LA GRILLE DE L'ÉTAGE : une ligne de texte par rangée, chaque case portant un CODE de `CodesDonjon` ('#' mur, '.' sol, 'P' porte, 'C' coffre, 'S'/'M' escaliers, 'E' sortie vers le Hub, 'B' boss, 'T' téléporteur).
+## La GRILLE DE L'ÉTAGE : une ligne de texte par rangée, chaque case portant un CODE de `CodesDonjon`.
 @export var carte_grille: Array[String] = [
 	"#  #  #  #  #  #  #  #  #",
 	"#  E  .  .  #T .  .  .  #",
@@ -62,72 +59,51 @@ extends Resource
 @export var table_donjon: TableDonjon
 ## La chance de rencontre gagnée à CHAQUE pas, en pour cent (2 = +2 % par pas, comme le dit le commentaire ci-dessus).
 @export var taux_rencontre_par_pas: int = 2 # +2% de chance par pas
-# Rencontres fixes : { Vector2i(x, y): [ {"fiche": boss, "quantite": 1, "distance": 1} ] }
-#
-# ⭐ FORME : `{ Vector2i: Array[Dictionary] }`
-#    • CLÉ — un Vector2i : la case de l'étage où la rencontre a lieu.
-#    • VALEUR — un `Array[Dictionary]`, une entrée par groupe, chacune de la forme :
-#        `{ "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }`
-#        - « fiche »    : la ressource de la créature (obligatoire) ;
-#        - « quantite » : combien d'exemplaires, un int ;
-#        - « distance » : où ils se placent — l'énuméré `GameConstants.Distance`
-#                         (CLOSE, MOYENNE, LOINTAINE…), pas un nombre de cases.
-#    • Exemple : `{ Vector2i(4, 4): [ { "fiche": <FicheEntite>, "quantite": 1, "distance": GameConstants.Distance.CLOSE } ] }`
-## LES RENCONTRES FIXES de l'étage : par case (`Vector2i`), la liste des créatures qui s'y tiennent — chacune { « fiche » : FicheEntite, « quantite » : int, « distance » : GameConstants.Distance } (voir le commentaire juste au-dessus).
+# Rencontres fixes : `{ Vector2i: Array[Dictionary] }` — la case de l'étage, puis une entrée par groupe :
+#   `{ "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }`
+#   • « fiche »    : la ressource de la créature (obligatoire) ;
+#   • « quantite » : combien d'exemplaires, un int ;
+#   • « distance » : où ils se placent — l'énuméré `GameConstants.Distance` (CLOSE, MOYENNE, LOINTAINE…),
+#                    pas un nombre de cases.
+## Les RENCONTRES FIXES de l'étage : par case (`Vector2i`), la liste des groupes qui s'y tiennent (forme
+## ci-dessus).
 @export var rencontres_fixes: Dictionary = {}
-# Événements riches par coordonnée : { Vector2i: Dictionary }.
-# ⭐ FORME : la CLÉ est un Vector2i (la case) ; la VALEUR est un Dictionary, dont le sens dépend de
-# sa clé « type ». Tout se relit par `CaseDonjon`, qui est le passage unique de ces données.
+# Événements de case : `{ Vector2i: Dictionary }`, la clé étant la case. Le sens dépend de la clé
+# « type » (« TEXTE », « TELEPORTEUR », « PORTE_VERROUILLEE », « PIEGE », « PASSAGE_SECRET »,
+# « PLACEABLE », « COFFRE_VERROUILLE »…) ; tout se relit par `CaseDonjon`, passage unique.
+#   • « message »           : ce qu'on lit en arrivant dessus ;
+#   • « vers »              : Vector2i, la case d'arrivée (TELEPORTEUR, PASSAGE_SECRET) ;
+#   • « difficulte »        : int, la difficulté CIBLE (DD d'un piège, d'un passage secret), et le seuil de
+#                             détection par défaut ; une chose CACHÉE la porte et donne un INDICE au check
+#                             passif, l'inspection (bouton Fouiller) la RÉVÈLE ;
+#   • « seuil_detection » / « seuil_desamorcage » : int, pour REPÉRER / DÉSAMORCER (sinon : seuil de
+#                             détection + un malus) ;
+#   • « indice » / « description » : ce que dit le check passif / l'inspection réussie ;
+#   • « degats » (expression de dés, « 1d4 »), « type_degats » (GameConstants.TypeDegats), « statut_inflige »
+#     (identifiant d'un état du catalogue `Statuts`), « cible » (GameConstants.Target, ALL = toute la troupe) :
+#     le piège de la case ;
+#   • « competence »        : la compétence qui crochète (défaut : le crochetage) ;
+#   • « cle_requise »       : l'identifiant de l'objet qui ouvre (ancien nom « item_requis », toujours lu).
 #
-#   • « type »            : String — « TEXTE », « TELEPORTEUR », « PORTE_VERROUILLEE », « PIEGE »,
-#                           « PASSAGE_SECRET », « PLACEABLE », « COFFRE_VERROUILLE »…
-#   • « message »         : String — ce qu'on lit en arrivant dessus.
-#   • « vers »            : Vector2i — la case d'arrivée (TELEPORTEUR, PASSAGE_SECRET).
-#   • « difficulte »      : int — la difficulté CIBLE (le DD d'un piège, d'un passage secret) ; sert
-#                           aussi de seuil de détection quand celui-ci n'est pas écrit.
-#   • « seuil_detection » : int — pour REPÉRER ce qui est caché, si on veut l'écrire séparément.
-#   • « seuil_desamorcage » : int — pour le DÉSAMORCER (sinon : le seuil de détection + un malus).
-#   • « indice »          : String — ce que dit le check passif.
-#   • « description »     : String — ce que dit l'inspection réussie.
-#   • « degats »          : String — expression de dés des dégâts d'un piège (« 1d4 ») ; vide = aucun.
-#   • « type_degats »     : GameConstants.TypeDegats — l'élément de ces dégâts.
-#   • « statut_inflige »  : String — l'identifiant d'un état du catalogue `Statuts` (« ongoing »…).
-#   • « cible »           : GameConstants.Target — qui le piège prend (ALL = toute la troupe).
-#   • « competence »      : String — la compétence qui crochète (défaut : le crochetage).
-#   • « cle_requise »     : String — l'identifiant de l'objet qui ouvre (l'ancien nom, toujours lu,
-#                           est « item_requis »).
+# La FORME RESSOURCE prime sur tout ce qui précède (`CaseDonjon` l'interroge d'abord) :
+#   « placeable » (ancien nom « objet ») : FichePlaceable ; « piege » (ancien nom « trap ») : FichePiege.
+# Si une case porte les deux, c'est le PIÈGE qui répond en premier (`get_type`) : un coffre piégé se FOUILLE.
 #
-# ⭐ ET LA FORME RESSOURCE, qui PRIME sur tout ce qui précède (`CaseDonjon` interroge d'abord elle) :
-#   • « placeable » (ancien nom « objet ») : FichePlaceable — la ressource du placeable ;
-#   • « piege » (ancien nom « trap »)      : FichePiege — la ressource du piège.
-#   ⚠️ Si une case porte les DEUX, c'est le PIÈGE qui répond en premier (`get_type`) : un coffre
-#   piégé se FOUILLE — c'est son piège qui est caché.
-#
+# Un piège ne se déclenche qu'une fois (voir Engine/piege.gd et GameState.pieges_declenches). Un passage
+# secret se déclare sur une case de MUR et mène à « vers » une fois révélé (voir Engine/fouille.gd).
 # Ex: { Vector2i(3, 1): { "type": "TEXTE", "message": "Une inscription sur le mur..." } }
-# Ex: { Vector2i(7, 4): { "type": "TELEPORTEUR", "vers": Vector2i(1, 1), "message": "Téléportation !" } }
-# Ex: { Vector2i(4, 3): { "type": "PORTE_VERROUILLEE", "cle_requise": "cle_rouillee", "message": "La porte est verrouillée." } }
-# Ex: { Vector2i(1, 23): { "type": "PIEGE", "degats": "1d4", "type_degats": GameConstants.TypeDegats.PERFORANT,
-#                          "statut_inflige": "ongoing", "message": "Une volée de fléchettes !" } }
-#     (un piège ne se déclenche qu'une fois : voir Engine/piege.gd et GameState.pieges_declenches)
-# Ex: { Vector2i(4, 9): { "type": "PASSAGE_SECRET", "vers": Vector2i(4, 9), "difficulte": 45,
-#                          "indice": "un souffle d'air...", "description": "une fissure..." } }
-#     Une chose CACHÉE porte "difficulte" (malus en points) : le check passif donne alors un
-#     INDICE, et l'inspection (bouton Fouiller) la RÉVÈLE. Un passage secret se déclare sur une
-#     case de MUR et mène à "vers" une fois révélé. Voir Engine/fouille.gd.
 # Ex: { Vector2i(5, 2): { "type": "PLACEABLE", "placeable": preload("res://Resources/Placeables/cryptes/coffre_de_pierre.tres") } }
-## LES ÉVÉNEMENTS DE CASE de l'étage : { Vector2i : Dictionary }, dont le sens dépend de la clé « type » — texte, téléporteur, porte verrouillée, piège, passage secret, placeable, coffre verrouillé… Tout se relit par `CaseDonjon`.
+## Les ÉVÉNEMENTS DE CASE de l'étage : la forme et les clés sont décrites ci-dessus ; tout se relit par
+## `CaseDonjon`.
 @export var evenements_cases: Dictionary = {}
-## ⭐ LA PALETTE DE L'ÉTAGE : les placeables que CET étage peut porter (voir `FichePlaceable`). Elle
-## sert à l'éditeur de cartes — on y choisit un objet, on lit son `code`, on l'écrit dans la grille —
-## et elle dit d'un coup d'œil tout ce que le niveau contient.
-## ⚠️ Vide = l'étage prend la palette PAR DÉFAUT de son site (voir `FicheSite.get_palette_placeables`) :
-## le spécifique prime, comme partout. Deux étages qui partagent la même palette se la recopient.
+## La palette de l'étage : les placeables que cet étage peut porter (voir `FichePlaceable`), utilisée par
+## l'éditeur de cartes (on choisit un objet, on lit son `code`, on l'écrit dans la grille).
+## Vide = l'étage prend la palette par défaut de son site (voir `FicheSite.get_palette_placeables`).
 @export var placeables: Array[FichePlaceable] = []
 
 @export_group("Textures 2.5D")
-## Le mur ordinaire. ⚠️ Une face de mur est dessinée jusqu'à la taille de l'ÉCRAN (une case à
-## distance 0 vaut 1920×1080) : d'où des images de 512×512, et un filtre LINÉAIRE sur l'écran de
-## donjon (le filtre Nearest du projet est ce qui rend l'étirement visible).
+## Le mur ordinaire. Une face de mur est dessinée jusqu'à la taille de l'ÉCRAN (une case à distance 0 vaut
+## 1920×1080) : d'où des images de 512×512 et un filtre LINÉAIRE sur l'écran de donjon.
 @export var tex_mur_defaut: Texture2D
 ## Le mur À TORCHE : une image dédiée si l'étage en a une, sinon la torche se dessine par-dessus `tex_mur_defaut`.
 @export var tex_mur_torche: Texture2D # Optionnel : texture dédiée ou torche dessinée par-dessus
@@ -166,10 +142,9 @@ func get_code_case(coord: Vector2i) -> String:
 	return colonnes[coord.x]
 
 
-## ⭐ ÉCRIRE UN CODE DANS LA GRILLE (28 déc. 2026, pour l'éditeur de cartes visuel) : la ligne est
-## relue avec la règle de la LECTURE (`_decouper_ligne`), la case remplacée, puis la ligne réécrite
-## avec deux espaces entre les codes — la forme que l'éditeur écrit déjà (« #  .  # »).
-## Rend vrai si la case a réellement changé.
+## Écrit un code dans la grille : la ligne est relue avec la règle de la lecture (`_decouper_ligne`), la case
+## remplacée, puis la ligne réécrite avec deux espaces entre les codes (« #  .  # »). Rend vrai si la case a
+## réellement changé.
 func set_code_case(coord: Vector2i, code: String) -> bool:
 	var propre := code.strip_edges()
 	if propre.is_empty() or coord.y < 0 or coord.y >= carte_grille.size():
@@ -208,8 +183,8 @@ func est_mur(coord: Vector2i) -> bool:
 
 
 ## Le placeable de la PALETTE de cet étage dont le code est celui-là, ou null.
-## ⚠️ Un étage ne connaît pas son site : pour chercher aussi dans la palette par défaut du site,
-## passer par `FicheSite.get_placeable_par_code(code, etage)`.
+## Un étage ne connaît pas son site : pour chercher aussi dans la palette par défaut du site, passer par
+## `FicheSite.get_placeable_par_code(code, etage)`.
 func get_placeable_de_la_palette(code: String) -> FichePlaceable:
 	for placeable in placeables:
 		if placeable != null and placeable.code == code:
@@ -217,14 +192,11 @@ func get_placeable_de_la_palette(code: String) -> FichePlaceable:
 	return null
 
 
-## Cette case occupe-t-elle la FACE frontale du dessin (mur, porte, escalier) ? C'est la question que
-## pose la vue, et elle n'est PAS celle du déplacement : une porte et un escalier se traversent.
-## Voir `CodesDonjon.bouche_la_vue`.
+## Cette case occupe-t-elle la FACE frontale du dessin (mur, porte, escalier) ? Question que pose la vue, et
+## non celle du déplacement : une porte et un escalier se traversent. Voir `CodesDonjon.bouche_la_vue`.
 ##
-## ⭐ Un PLACEABLE peut aussi occuper la face : c'est son champ `est_face` (une porte dérobée, un
-## autel massif, une statue). Un placeable caché est compris : caché ou révélé, il bouche la vue —
-## avant sa révélation il montre la PIERRE (une porte dérobée a l'air d'un mur, c'est le principe),
-## et une fois révélé la vue emploie son image.
+## Un PLACEABLE peut aussi occuper la face : c'est son champ `est_face` (porte dérobée, autel, statue). Caché
+## ou révélé, il bouche la vue ; avant sa révélation il montre la PIERRE.
 func bouche_la_vue(coord: Vector2i) -> bool:
 	if CodesDonjon.bouche_la_vue(get_code_case(coord)):
 		return true
@@ -240,15 +212,15 @@ func bouche_la_vue(coord: Vector2i) -> bool:
 ## que ses images suivent la même convention de nom.
 const DOSSIER_TEXTURES_PAR_DEFAUT := "res://Assets/Textures/Environment/Catacombes"
 
-## Remplit les huit emplacements de texture depuis un dossier, et rend la liste des images
-## MANQUANTES (vide = tout est là).
+## Remplit les huit emplacements de texture depuis un dossier, et rend la liste des images MANQUANTES (vide =
+## tout est là).
 ##
-## ⭐ LA CONVENTION DE NOMMAGE : le dossier donne le NOM DU SET, chaque image est `<set>_<rôle>.png`.
+## Convention de nommage : le dossier donne le nom du set, chaque image est `<set>_<rôle>.png`.
 ##     Assets/Textures/Environment/Catacombes/  →  catacombes_mur.png, catacombes_sol.png…
 ## Un set « Cavernes » n'est donc qu'un dossier de plus, sans une ligne de code à écrire.
 ##
-## ⚠️ ELLE REND CE QUI MANQUE au lieu de le signaler elle-même : un appelant qui a quelque chose à
-## dire le dit (l'écran de donjon prévient dans la console, un test peut exiger zéro manquante).
+## Elle rend ce qui manque au lieu de le signaler elle-même : l'appelant le dit (l'écran de donjon prévient
+## dans la console).
 func charger_les_textures(dossier: String = DOSSIER_TEXTURES_PAR_DEFAUT) -> Array[String]:
 	var prefixe := dossier.get_file().to_lower() + "_"
 	var manquantes: Array[String] = []

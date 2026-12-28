@@ -1,30 +1,27 @@
 class_name FicheQuete
 extends Resource
 
-## ⭐⭐⭐ UNE QUÊTE — ce que le tableau des contrats propose, ce qu'il faut faire, et ce que ça rapporte.
+## Une quête : ce que le tableau des contrats propose, ce qu'il faut faire, et ce que ça rapporte.
 ##
-## C'est une DONNÉE PURE, comme un événement de route ou un objet : le moteur des quêtes (`Quetes`) sait
-## tout faire d'une fiche, et il n'y a donc AUCUN code à écrire pour ajouter une quête. On la recopie, on
-## remplit ses champs, elle existe.
+## Donnée pure : le moteur des quêtes (`Quetes`) sait tout faire d'une fiche, aucun code à écrire pour
+## ajouter une quête.
 ##
-## CE QU'ELLE DIT :
+## Ce qu'elle dit :
 ##   • `id` (unique) et `nom` — ce que le journal et le tableau montrent ;
 ##   • `donneur` — le lieu dont le tableau la propose (vide : tous les tableaux, un contrat qui circule) ;
 ##   • ses `prerequis` — le niveau de la guilde, et une quête qu'il faut avoir TERMINÉE ;
 ##   • ses `objectifs` — les `ObjectifQuete`, dans l'ordre où le journal les lit ;
-##   • ses `recompenses` — or (une formule de dés), XP, objets, ressources, et les deux événements ;
+##   • ses `recompenses` — or (formule de dés), XP, objets, ressources, et les deux événements ;
 ##   • `duree_heures` — le temps qu'on a, à partir de l'acceptation (0 : aucune limite) ;
-##   • `obligatoire` / `abandonnable` — une quête obligatoire est acceptée d'office par une partie neuve et
-##     ne s'abandonne pas.
+##   • `obligatoire` / `abandonnable` — une quête obligatoire est acceptée d'office par une partie neuve.
 ##
-## ⭐⭐ LA MÉTHODE C DU SYSTÈME (décision de l'auteur, 10 déc. 2026) : le standard se DÉCRIT, et le
-## SCÉNARISÉ passe par un `EvenementVoyage` — le même objet que la route utilise déjà. L'événement
-## d'acceptation se joue quand on prend la quête (un commanditaire qui tend une embuscade avec son
-## acompte), celui d'achèvement quand on la rend. Aucun des deux n'est obligatoire : vides par défaut.
+## Le standard se DÉCRIT, et le SCÉNARISÉ passe par un `EvenementVoyage` — le même objet que la route utilise
+## déjà. L'événement d'acceptation se joue quand on prend la quête (un commanditaire qui tend une embuscade
+## avec son acompte), celui d'achèvement quand on la rend. Aucun des deux n'est obligatoire : vides par défaut.
 ##
-## ⚠️ `Quetes.remettre` NE DONNE RIEN ELLE-MÊME : elle rend ce qu'il y a à donner — or, objets, ressources,
-## XP — et c'est l'APPELANT qui l'applique, où il sait et à qui il sait. C'est le contrat déjà en vigueur
-## pour les événements de route (voir `Voyage.appliquer_evenement`).
+## `Quetes.remettre` ne DONNE RIEN elle-même : elle rend ce qu'il y a à donner — or, objets, ressources, XP —
+## et c'est l'APPELANT qui l'applique, où il sait et à qui il sait, comme pour les événements de route (voir
+## `Voyage.appliquer_evenement`).
 
 @export_group("Identité")
 ## L'identifiant unique de la quête (le slug) : c'est lui que le journal, le tableau et les sauvegardes citent.
@@ -44,11 +41,11 @@ extends Resource
 ## Une autre quête, dont il faut être venu à bout. Vide : aucune.
 @export var prerequis_quete: String = ""
 ## Le temps dont on dispose À PARTIR DE L'ACCEPTATION, en heures de jeu. 0 : aucune limite.
-## ⚠️ Passé ce délai la quête ÉCHOUE (voir Quetes.verifier_les_echeances), et elle ne se reprend pas.
+## Passé ce délai la quête ÉCHOUE (voir Quetes.verifier_les_echeances), et elle ne se reprend pas.
 @export var duree_heures: float = 0.0
-## ⭐ Une quête OBLIGATOIRE est acceptée d'office par une partie neuve, et ne s'abandonne jamais.
+## Une quête OBLIGATOIRE est acceptée d'office par une partie neuve, et ne s'abandonne jamais.
 @export var obligatoire: bool = false
-## Peut-on l'abandonner ? ⚠️ Un abandon ANNULE la quête : sa progression est effacée et le tableau la
+## Peut-on l'abandonner ? Un abandon ANNULE la quête : sa progression est effacée et le tableau la
 ## repropose, comme si on ne l'avait jamais prise (voir Quetes.abandonner).
 @export var abandonnable: bool = true
 
@@ -77,8 +74,8 @@ func get_nom_affiche() -> String:
 	return nom if not nom.is_empty() else id
 
 
-## ⭐ LES RÉCOMPENSES EN UNE LIGNE, pour le tableau et le journal : « 3d6 po, 50 XP, Potion de soins,
-## 2 alchimie ». Vide : cette quête ne rend rien — et une quête qui ne paie pas est une quête qu'on raconte.
+## Les récompenses en une ligne, pour le tableau et le journal : « 3d6 po, 50 XP, Potion de soins,
+## 2 alchimie ». Vide : cette quête ne rend rien.
 func get_recompense_texte() -> String:
 	var morceaux := PackedStringArray()
 	if not or_gain.is_empty():

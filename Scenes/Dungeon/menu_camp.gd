@@ -9,10 +9,8 @@ extends Control
 
 signal camp_termine(rencontre: bool)
 signal fiche_demandee(perso: FicheEntite)
-## ⭐⭐⭐ ÉMIS APRÈS UN GESTE DE GESTION (transférer, séparer, retirer un membre) : l'écran qui nous a ouverts
-## se rafraîchit — sa liste, ses marqueurs, son panneau de la partie. C'est le MÊME signal, au même mot, que
-## `GestionEquipe.equipe_modifiee` : depuis le 24 déc. 2026 le camp fait le geste lui-même (voir _on_gerer),
-## et il doit donc le dire comme le fait l'écran de gestion.
+## Émis après un geste de gestion (transférer, séparer, retirer un membre) : l'écran qui nous a ouverts se
+## rafraîchit. Même nom que `GestionEquipe.equipe_modifiee`, puisque le camp fait le geste lui-même (voir _on_gerer).
 signal equipe_modifiee
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
@@ -20,10 +18,9 @@ const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
 const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 const COULEUR_TITRE := Color(1, 0.85, 0.35)
 
-## ⭐⭐⭐ LES NŒUDS DU MILIEU DU CAMP — ceux qui DÉFILENT quand la fenêtre est trop courte (voir
-## _tenir_dans_l_ecran). Ce qui n'est pas ici reste en place : l'EN-TÊTE (le titre, où l'on se trouve, ce
-## que le camp rend, « Camper ») et le PIED (le message, « Fermer le camp ») — ce dernier doit toujours
-## être atteignable, sinon on ne sortirait plus du camp sur un petit écran.
+## Les nœuds du milieu du camp : ceux qui défilent quand la fenêtre est trop courte (voir `_tenir_dans_l_ecran`).
+## Le reste ne bouge pas — l'en-tête (titre, où l'on se trouve, ce que le camp rend, « Camper ») et le pied (le
+## message, « Fermer le camp »), qui doit rester atteignable.
 const NOEUDS_DU_MILIEU: Array[String] = [
 	"Separateur", "LabelSortsTitre", "ScrollSorts",
 	"SeparateurObjets", "LabelObjetsTitre", "ScrollObjets",
@@ -38,59 +35,43 @@ const NOEUDS_DU_MILIEU: Array[String] = [
 @onready var liste_ordre: VBoxContainer = find_child("ListeOrdre", true, false)
 @onready var label_message: Label = find_child("LabelMessage", true, false)
 @onready var btn_fermer: Button = find_child("BtnFermer", true, false)
-## ⭐⭐⭐ LE BOUTON « SAUVEGARDER » DU CAMP (demande de l'auteur, 7 déc. 2026 : « on peut sauvegarder
-## manuellement soit à la taverne, soit dans le menu de camp en mode manuel »). Il n'est VISIBLE qu'en mode
-## manuel : en hardcore le camp écrit déjà tout seul (voir les appels à GameState.sauvegarder_partie plus
-## bas), et un bouton de plus ne dirait rien de vrai.
+## Le bouton « Sauvegarder » du camp, visible en mode manuel seulement : en hardcore le camp écrit déjà tout seul
+## (voir les appels à `GameState.sauvegarder_partie` plus bas).
 @onready var btn_sauvegarder: Button = find_child("BtnSauvegarder", true, false)
 
-## Le rang du prochain bouton d'objet, remis à zéro à chaque rafraîchissement : c'est ce qui donne
-## aux boutons des noms uniques (Utiliser_0, Utiliser_1...) — l'écran s'y retrouve, et un test aussi.
+## Le rang du prochain bouton d'objet, remis à zéro à chaque rafraîchissement : il donne aux boutons des noms
+## uniques (Utiliser_0, Utiliser_1…).
 var _compteur_objets: int = 0
-## ⭐⭐⭐ LE RANG DE LA PROCHAINE LIGNE D'OBJET (Objet_0, Objet_1…) et de sa boîte de cibles (Cibles_0…).
-## Comme `_compteur_objets`, il repart de zéro à chaque rafraîchissement : les noms sont donc stables, et
-## un test peut retrouver la ligne, l'ouvrir et cliquer une cible.
+## Le rang de la prochaine ligne d'objet (Objet_0, Objet_1…) et de sa boîte de cibles (Cibles_0…), remis à zéro
+## comme `_compteur_objets` : les noms restent stables d'un rafraîchissement à l'autre.
 var _compteur_lignes: int = 0
-## ⭐⭐⭐ LA LIGNE D'OBJET DÉROULÉE (demande de l'auteur, 9 déc. 2026 : « pour les objets utilisables de
-## l'inventaire tu peux reprendre le même principe (un bouton pour l'objet -> clic ouvre la liste des
-## cibles) également ? »). C'est le geste du ciblage des sorts de la fiche de personnage, à la lettre.
+## La ligne d'objet déroulée : un bouton pour l'objet, le clic ouvre la liste des cibles, comme le ciblage des
+## sorts de la fiche de personnage.
 ##
-## ⚠️⚠️ LA CLÉ EST UNE CHAÎNE — porteur | objet | pouvoir — ET NON L'OBJET LUI-MÊME : deux potions du même
-## modèle portées par deux personnages partagent leur ressource, donc leur pouvoir (le catalogue est
-## partagé) ; une clé d'objet ouvrirait les deux lignes d'un seul coup. Et une chaîne survit au
-## rafraîchissement, qui rebâtit tout : c'est ce qui permet de boire deux fois de suite.
+## La clé est une CHAÎNE — porteur | objet | pouvoir — et non l'objet lui-même : deux potions du même modèle
+## portées par deux personnages partagent leur ressource et donc leur pouvoir, une clé d'objet ouvrirait les deux
+## lignes à la fois. Une chaîne survit en outre au rafraîchissement, qui rebâtit tout.
 var _objet_deroule: String = ""
 
-## ⭐⭐⭐ LE MENU DES GESTES, DANS LE CAMP (24 déc. 2026). Demande de l'auteur, devant les deux menus de la
-## carte du monde : « le menu camp et gestion d'équipe peuvent être combinés dans le même menu (Camp) — le
-## menu gestion d'équipe n'apporte que le bouton Gérer qui pourrait être transféré sur le menu camp (en
-## élargissant un peu la fenêtre) ». C'est donc LE MÊME MENU que la taverne, le donjon et la gestion d'équipe :
-## `GestionEquipe.remplir_menu` le remplit, `GestionEquipe.appliquer` l'exécute. Le camp n'ajoute AUCUNE règle
-## — il apporte la place, et le geste se lit au même mot partout.
+## Le menu des gestes, dans le camp : le même que celui de la taverne, du donjon et de la gestion d'équipe.
+## `GestionEquipe.remplir_menu` le remplit et `GestionEquipe.appliquer` l'exécute ; le camp n'ajoute aucune règle.
 var _menu_gestion: PopupMenu = null
 
 
 func _ready() -> void:
-	# ⭐ Le camp est un PANNEAU PAR-DESSUS le donjon (ou la carte) : il prend rang au-dessus de l'écran
-	# qu'il recouvre, et laisse la fiche de personnage (z_index 100) devant lui.
-	# ⭐⭐⭐ LE CAMP PASSE DEVANT TOUT CE QUE LA CARTE POSE (défaut signalé par l'auteur, capture à l'appui :
-	# le drapeau de l'équipe et son cerne s'affichaient EN SURIMPRESSION du menu). Les marqueurs de la carte
-	# sont à 50 (le pion) et 40 (le cerne) — voir Worldmap._construire_les_marqueurs : un panneau de menu doit
-	# passer devant, sinon on lit l'ordre de l'équipe à travers une hampe de drapeau.
-	# ⚠️ ET TOUJOURS DERRIÈRE LA FICHE DE PERSONNAGE (z_index 100), qu'on ouvre DEPUIS le camp.
+	# Le camp est un panneau par-dessus le donjon ou la carte : il passe devant les marqueurs de la carte (50 pour
+	# le pion, 40 pour le cerne — voir Worldmap._construire_les_marqueurs) et reste derrière la fiche de
+	# personnage (z_index 100), qu'on ouvre depuis le camp.
 	z_index = 60
 	if btn_camper != null:
 		btn_camper.pressed.connect(_on_camper_pressed)
-		# ⭐⭐⭐ IL NE PREND PLUS TOUTE LA LARGEUR (demande de l'auteur, 9 déc. 2026 : « le bouton énorme
-		# Camper qui occupe toute la largeur, ça peut être optimisé ») : il se rétrécit à la taille de son
-		# texte et se range à DROITE. Un bouton large comme l'écran pour deux mots ne disait rien de plus,
-		# et le haut du camp respire.
-		# ⚠️ Ce n'est PAS la même chose que le cacher : tant qu'on n'a pas campé, c'est par là qu'on campe
-		# (voir `_montrer_le_bloc_de_campement`, qui le fait disparaître APRÈS le camp).
+		# Le bouton se rétrécit à la taille de son texte et se range à droite.
+		# Ce n'est pas la même chose que le cacher : tant qu'on n'a pas campé, c'est par là qu'on campe (voir
+		# `_montrer_le_bloc_de_campement`, qui le fait disparaître après le camp).
 		btn_camper.size_flags_horizontal = Control.SIZE_SHRINK_END
 
-	# ⭐⭐⭐ LE MENU DES GESTES D'ÉQUIPE (voir _on_gerer et _menu_gestion) : il vit DANS le camp, et c'est ce
-	# qui permet à la carte du monde de n'avoir qu'un seul menu au lieu de deux.
+	# Le menu des gestes d'équipe (voir _on_gerer et _menu_gestion) vit dans le camp : la carte du monde n'a
+	# ainsi qu'un seul menu au lieu de deux.
 	_menu_gestion = PopupMenu.new()
 	_menu_gestion.name = "MenuGestion"
 	add_child(_menu_gestion)
@@ -98,26 +79,23 @@ func _ready() -> void:
 
 	if btn_fermer != null:
 		btn_fermer.pressed.connect(fermer)
-	# ⭐⭐⭐ LE BOUTON « SAUVEGARDER » : il n'existe qu'en mode manuel, où c'est LE geste qui écrit dans le slot
-	# du joueur (voir GameState.sauvegarder_manuellement et GameConstants.ModeSauvegarde). En hardcore, le
-	# camp écrit déjà tout seul à chaque décision : on le CACHE plutôt que de le griser — un bouton caché ne
-	# demande rien, et c'est la même règle qu'à la taverne.
+	# Le bouton n'existe qu'en mode manuel, où c'est lui qui écrit dans le slot du joueur (voir
+	# GameState.sauvegarder_manuellement et GameConstants.ModeSauvegarde). En hardcore il est caché plutôt que
+	# grisé, comme à la taverne.
 	if btn_sauvegarder != null:
 		btn_sauvegarder.visible = GameState.sauvegarde_manuelle()
 		if btn_sauvegarder.visible:
 			btn_sauvegarder.tooltip_text = "Écrire la partie dans son slot (%d)." % GameState.slot_actuel
 			btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
 	visible = false
-	# ⭐⭐⭐ LE CAMP TIENT DANS LA FENÊTRE (voir _tenir_dans_l_ecran) : l'auteur l'a vu « déborder un peu en
-	# haut et en bas ».
+	# Le camp tient dans la fenêtre (voir _tenir_dans_l_ecran).
 	_tenir_dans_l_ecran()
 
 
-## ⭐⭐⭐ SAUVEGARDER DEPUIS LE CAMP — le geste du joueur, en mode manuel seulement (voir btn_sauvegarder).
+## Sauvegarder depuis le camp, en mode manuel seulement (voir btn_sauvegarder).
 ##
-## ⚠️⚠️ `sauvegarder_manuellement` ET NON `sauvegarder_partie` : le premier écrit dans le SLOT du joueur,
-## l'autre obéit au mode et n'alimenterait que la sauvegarde automatique — le joueur croirait avoir gardé sa
-## partie alors que son slot n'aurait pas bougé d'un octet.
+## `sauvegarder_manuellement` et non `sauvegarder_partie` : le premier écrit dans le slot du joueur, l'autre
+## obéit au mode et n'alimenterait que la sauvegarde automatique.
 func _on_sauvegarder_pressed() -> void:
 	if GameState.sauvegarder_manuellement():
 		_ecrire_message("Partie sauvegardée dans le slot %d." % GameState.slot_actuel, true)
@@ -132,29 +110,23 @@ func ouvrir(contexte: String = "") -> void:
 	_ecrire_message("", true)
 	# La fenêtre a pu changer de taille entre deux camps : on reprend la place disponible.
 	_tenir_dans_l_ecran()
-	# ⭐⭐⭐ ON REND SON BLOC AU CAMPEMENT À CHAQUE OUVERTURE (voir `_montrer_le_bloc_de_campement`) : il
-	# s'efface une fois le camp pris, et un camp peut se reprendre ailleurs, plus tard dans la partie.
+	# Le bloc de campement revient à chaque ouverture (voir `_montrer_le_bloc_de_campement`) : il s'efface une
+	# fois le camp pris, et un camp peut se reprendre ailleurs plus tard.
 	_montrer_le_bloc_de_campement(true)
-	# ⭐⭐⭐ ON S'ASSIED SANS RIEN DE DÉROULÉ (même main que `PopupFichePerso.ouvrir`, qui remet son sort de
-	# camp choisi à zéro) : le camp est un écran qu'on rouvre souvent, et retrouver une liste ouverte d'il y
-	# a dix minutes n'apprendrait rien. Les DEUX listes déroulantes de cet écran sont ici — l'objet, et le
-	# fabricant.
-	# ⚠️ C'est la SEULE remise à zéro : après une potion bue ou une fabrication, la ligne choisie reste
-	# ouverte — c'est ce qui permet d'enchaîner deux soins sans recliquer.
+	# On s'assied sans rien de déroulé (même main que `PopupFichePerso.ouvrir`) : les deux listes déroulantes de
+	# l'écran, l'objet et le fabricant, repartent fermées. C'est la seule remise à zéro — après une potion bue ou
+	# une fabrication, la ligne choisie reste ouverte, ce qui permet d'enchaîner deux soins sans recliquer.
 	_fabricant_choisi = null
 	_objet_deroule = ""
 	_rafraichir()
 	visible = true
 
 
-## ⭐⭐⭐ LE BLOC QUI INITIE LE CAMPEMENT — le mot d'explication du repos, et le bouton « Camper ».
+## Le bloc qui initie le campement : le mot d'explication du repos et le bouton « Camper ». Il s'efface dès que
+## le camp est pris (voir `_on_camper_pressed`) et revient à chaque ouverture de l'écran.
 ##
-## Demande de l'auteur (8 déc. 2026) : « en haut il s'agit juste de l'option pour initier le campement
-## normalement on peut le cacher ça pour que ça prenne moins de place et laisser plus de place aux objets
-## utilisables ». ⇒ Il s'efface dès que le camp est PRIS (voir `_on_camper_pressed`) et revient à chaque
-## ouverture de l'écran : tant qu'on n'a pas campé, c'est par là qu'on campe.
-## ⚠️ LE TITRE ET « OÙ L'ON SE TROUVE » RESTENT : ils disent dans QUEL camp on est, et ce n'est pas une
-## option — l'en-tête du découpage de `_tenir_dans_l_ecran` les garde en haut de l'écran.
+## Le titre et « où l'on se trouve » restent : ils disent dans quel camp on est, et l'en-tête du découpage de
+## `_tenir_dans_l_ecran` les garde en haut de l'écran.
 func _montrer_le_bloc_de_campement(montrer: bool) -> void:
 	if btn_camper != null:
 		btn_camper.visible = montrer
@@ -162,20 +134,15 @@ func _montrer_le_bloc_de_campement(montrer: bool) -> void:
 		label_repos.visible = montrer
 
 
-## ⭐⭐⭐ LE CAMP DOIT TENIR DANS LA FENÊTRE. L'auteur l'a vu « déborder un peu en haut et en bas », parce que
-## le panneau prend la hauteur de son CONTENU — et un camp complet (les sorts, les objets, quatre lignes
-## d'ordre, un message de plusieurs lignes) dépasse un écran de 1080, centré de surcroît : il débordait donc
-## des DEUX côtés, comme sur sa capture.
-##
-## ⭐ ON NE TOUCHE NI À LA POLICE NI AU TEXTE : la règle de l'auteur est d'AGRANDIR l'écran, jamais de
-## rétrécir ce qu'il dit. Le camp est donc DÉCOUPÉ EN TROIS, comme une boîte de dialogue :
+## Le camp doit tenir dans la fenêtre : le panneau prend la hauteur de son contenu, qu'un camp complet dépasse
+## un écran de 1080. La police et le texte ne changent pas ; le camp est découpé en trois, comme une boîte de
+## dialogue :
 ##   • l'EN-TÊTE reste en haut — le titre, où l'on se trouve, ce que le camp rend, « Camper » ;
 ##   • le MILIEU défile — les sorts, les objets, l'ordre de l'équipe, les fiches ;
-##   • le PIED reste en bas — le message et « Fermer le camp », qui doivent TOUJOURS être atteignables.
+##   • le PIED reste en bas — le message et « Fermer le camp », toujours atteignables.
 ##
-## ⚠️ Le découpage ne se pose qu'UNE fois (l'écran n'est pas reconstruit) : on le reconnaît à la présence du
-## défilement. Le reste — la hauteur disponible, et la part que se partagent les deux listes — se repose à
-## chaque ouverture, puisqu'une fenêtre peut changer de taille entre deux camps.
+## Le découpage ne se pose qu'une fois (on le reconnaît à la présence du défilement) ; la hauteur disponible et
+## la part que se partagent les deux listes se reposent à chaque ouverture.
 func _tenir_dans_l_ecran() -> void:
 	var panneau := find_child("Panneau", true, false) as PanelContainer
 	if panneau == null:
@@ -211,24 +178,18 @@ func _tenir_dans_l_ecran() -> void:
 
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	colonne.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# ⭐ LES DEUX LISTES SE PARTAGENT LA PLACE LIBRE, et leur minimum est PETIT : c'est ce qui garantit qu'un
-	# camp trop chargé fait défiler son milieu au lieu de déborder — le panneau ne peut plus être forcé à
-	# grandir par son contenu.
+	# Les deux listes se partagent la place libre, avec un minimum petit : un camp trop chargé fait défiler son
+	# milieu au lieu de déborder.
 	for nom_liste in ["ScrollSorts", "ScrollObjets"]:
 		var liste := find_child(nom_liste, true, false) as ScrollContainer
 		if liste != null:
-			# ⭐⭐⭐ LE CAMP N'A QU'UNE BARRE DE DÉFILEMENT, CELLE DU MILIEU (l'auteur, 9 déc. 2026 : « j'ai
-			# toujours plusieurs défilements (différents ascenseurs) »).
-			# ⚠️⚠️ MA PREMIÈRE CORRECTION ÉTAIT INSUFFISANTE, et pour une raison qui ne se voyait pas dans le
-			# code : dans un conteneur, un enfant qui ne s'étend pas reçoit sa taille MINIMALE, jamais celle de
-			# son contenu. Ces deux zones restaient donc hautes de 60 px, et dès qu'une liste de sorts ou
-			# d'objets dépassait — ce qui arrive tout de suite — SA barre apparaissait dedans. Mesuré par
-			# sonde : deux barres visibles, à 60 px de haut, contenu plus grand.
-			# ⭐ EN DÉSACTIVANT LE DÉFILEMENT VERTICAL, la même règle joue dans l'autre sens : c'est la hauteur
-			# du CONTENU qui devient leur minimum. Elles grandissent donc avec lui, comme toutes les autres
-			# sections de cet écran — et c'est le camp, une seule fois, qui défile.
-			# ⚠️ La place du milieu garde son minimum à ZÉRO (un défilement n'a jamais forcé personne) : c'est
-			# LUI qui garantit qu'un camp trop chargé ne pousse pas le panneau hors de la fenêtre.
+			# Le camp n'a qu'une barre de défilement, celle du milieu. Dans un conteneur, un enfant qui ne
+			# s'étend pas reçoit sa taille minimale, jamais celle de son contenu : ces deux zones restaient
+			# hautes de 60 px et leur propre barre apparaissait dès qu'une liste dépassait.
+			# En désactivant le défilement vertical, la hauteur du CONTENU devient leur minimum : elles
+			# grandissent avec lui, et c'est le camp, une seule fois, qui défile.
+			# La place du milieu garde un minimum à zéro : c'est elle qui garantit qu'un camp trop chargé ne
+			# pousse pas le panneau hors de la fenêtre.
 			liste.custom_minimum_size = Vector2(liste.custom_minimum_size.x, 0.0)
 			liste.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 
@@ -258,32 +219,21 @@ func _rafraichir() -> void:
 ## ==============================================================================
 ## LA FABRICATION (l'artisanat)
 ## ==============================================================================
-## ⭐⭐⭐ LA LISTE SE DÉROULE PAR FABRICANT (demande de l'auteur, 9 déc. 2026 : « plutôt que d'avoir tous les
-## objets possibles à fabriquer dans la liste des fabrications, ne serait-il pas plutôt possible d'afficher
-## uniquement les boutons des personnages en mesure de fabriquer quelque chose et d'ensuite dérouler un menu
-## (un peu comme le ciblage des sorts sur la fiche de personnage) ? »).
+## La liste se déroule par fabricant : le nom est un bouton (le geste du ciblage des sorts de camp, voir
+## `PopupFichePerso._ajouter_lignes_sort_de_camp`), et sous celui qu'on a choisi s'ouvrent ses recettes, et
+## seulement les siennes. C'est le joueur qui choisit l'artisan — un personnage moins doué peut donc s'y mettre ;
+## la règle, elle, vit dans `Artisanat`.
 ##
-## ⭐ C'EST LE GESTE DU CIBLAGE DES SORTS DE CAMP, à la lettre (voir
-## `PopupFichePerso._ajouter_lignes_sort_de_camp`) : le NOM est un bouton, et sous celui qu'on a choisi
-## s'ouvre SA boîte — ses recettes, et seulement les siennes. Une liste de recettes mélangées ne disait pas
-## QUI allait s'y mettre ; ici, on choisit d'abord l'artisan, et ses recettes apparaissent dessous.
+## L'option n'apparaît que si quelqu'un de l'équipe atteint le total de compétence qu'une recette demande : en
+## dessous, il n'y a rien — pas un bouton grisé.
 ##
-## ⚠️⚠️ AVANT, C'ÉTAIT LA RÈGLE QUI CHOISISSAIT (Artisanat.get_fabricant, « le meilleur total ») et le
-## bouton disait « Fabriquer (X) ». Le joueur choisit maintenant — c'est ce que la demande décrit, et un
-## personnage moins doué peut donc s'y mettre. La règle, elle, n'a pas bougé : elle vit dans `Artisanat`,
-## le camp ne fait que la montrer.
-##
-## ⭐⭐⭐ L'OPTION APPARAÎT QUAND ELLE SERT (demande de l'auteur, 8 déc. 2026 : « débloquer un crafting doit
-## ouvrir une option dans le menu camp ») : tant que personne de l'équipe n'atteint le total de compétence
-## qu'une recette demande, il n'y a RIEN — pas un bouton grisé, rien à expliquer.
-##
-## ⚠️ ELLE SE CONSTRUIT EN CODE et vient JUSTE APRÈS le bloc des objets (l'ordre d'ajout des enfants EST
-## l'ordre visuel) : le camp reste un écran de code, il n'y a pas de scène à retoucher pour l'enrichir.
+## Elle se construit en code et vient juste après le bloc des objets (l'ordre d'ajout des enfants est l'ordre
+## visuel).
 var _section_fabrication: VBoxContainer = null
 var _liste_fabrication: VBoxContainer = null
-## ⭐⭐⭐ LE FABRICANT DÉROULÉ — un seul à la fois, et son choix SURVIT au rafraîchissement : l'écran se
-## rebâtit après chaque fabrication, et refermer la liste à chaque objet fabriqué obligerait à recliquer
-## pour le suivant. C'est la même main que `PopupFichePerso._sort_de_camp_choisi`.
+## Le fabricant déroulé : un seul à la fois, et son choix survit au rafraîchissement — l'écran se rebâtit après
+## chaque fabrication, refermer la liste obligerait à recliquer pour l'objet suivant. Même main que
+## `PopupFichePerso._sort_de_camp_choisi`.
 var _fabricant_choisi: FicheEntite = null
 
 
@@ -296,28 +246,25 @@ func _rafraichir_fabrication() -> void:
 		return
 	if _section_fabrication == null and not _construire_la_section_fabrication():
 		return
-	# ⚠️ Le fabricant déroulé a pu quitter l'équipe — ou l'équipe a changé : sa boîte ne serait alors jamais
-	# bâtie, et on ne garde donc pas la mémoire d'un personnage absent.
+	# Le fabricant déroulé a pu quitter l'équipe — ou l'équipe a changé : sa boîte ne serait jamais bâtie, on ne
+	# garde donc pas la mémoire d'un personnage absent.
 	if _fabricant_choisi != null and not fabricants.has(_fabricant_choisi):
 		_fabricant_choisi = null
 	_section_fabrication.visible = true
 	for enfant in _liste_fabrication.get_children():
 		_liste_fabrication.remove_child(enfant)
 		enfant.queue_free()
-	# ⭐ L'ORDRE EST CELUI DE L'ÉQUIPE (c'est celui des lignes d'ordre, plus bas) : l'écran ne retrie pas.
+	# L'ordre est celui de l'équipe (celui des lignes d'ordre, plus bas) : l'écran ne retrie pas.
 	for index in range(fabricants.size()):
 		_ajouter_fabricant(fabricants[index], index, membres)
 
 
-## LA SECTION, posée une seule fois : un titre, un mot d'explication, et la liste des fabricants.
+## La section, posée une seule fois : un titre, un mot d'explication, et la liste des fabricants.
 func _construire_la_section_fabrication() -> bool:
 	if liste_objets == null or liste_objets.get_parent() == null:
 		return false
-	# ⚠️⚠️ DEUX NIVEAUX AU-DESSUS, PAS UN : `ListeObjets` vit dans un `ScrollObjets`, qui vit dans le
-	# `VBox` du panneau. Prendre `get_parent()` rendait donc le SCROLL — et la section de fabrication se
-	# posait PAR-DESSUS la liste des objets, son titre collé au message « le sac ne porte aucun pouvoir »
-	# (défaut vu sur la capture de l'auteur). ⭐ Et c'est la même faute qui empêchait le déplacement plus
-	# bas de fonctionner : `Separateur2` est un enfant du VBox, on ne le trouvait pas depuis le scroll.
+	# Deux niveaux au-dessus, pas un : `ListeObjets` vit dans un `ScrollObjets`, qui vit dans le `VBox` du panneau.
+	# `get_parent()` rendrait le scroll, et `Separateur2`, enfant du VBox, ne se trouverait pas depuis lui.
 	var colonne := liste_objets.get_parent().get_parent()
 	_section_fabrication = VBoxContainer.new()
 	_section_fabrication.name = "SectionFabrication"
@@ -335,52 +282,49 @@ func _construire_la_section_fabrication() -> bool:
 	)
 	explication.modulate = COULEUR_INFO
 	explication.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# ⚠️ UNE ÉTIQUETTE QUI SE PLIE A BESOIN D'UNE LARGEUR MINIMALE (règle du projet) : sans elle, un parent
-	# en ligne lui laisse la place qu'il veut et le texte se plie en un mot par ligne.
+	# Une étiquette qui se plie a besoin d'une largeur minimale (règle du projet) : sans elle, le texte se plie
+	# en un mot par ligne.
 	explication.custom_minimum_size = Vector2(320, 0)
 	_section_fabrication.add_child(explication)
 
 	_liste_fabrication = VBoxContainer.new()
 	_section_fabrication.add_child(_liste_fabrication)
 
-	# ⚠️ L'ORDRE VISUEL : on se glisse juste après le bloc des objets, donc avant « Separateur2 ».
+	# Ordre visuel : on se glisse juste après le bloc des objets, donc avant « Separateur2 ».
 	var suivant := colonne.find_child("Separateur2", true, false)
 	if suivant != null:
 		colonne.move_child(_section_fabrication, suivant.get_index())
 	return true
 
 
-## UN FABRICANT À L'ÉCRAN : son nom en bouton (il s'ouvre au clic), et sa boîte de recettes juste dessous,
+## Un fabricant à l'écran : son nom en bouton (il s'ouvre au clic), et sa boîte de recettes juste dessous,
 ## cachée tant que ce n'est pas lui qu'on regarde.
 ##
-## ⚠️ Le nom du nœud est un RANG (`Fabricant_0`, `Fabricant_1`), comme les lignes d'ordre et les boutons
-## d'objet de cet écran : deux personnages pourraient porter le même nom, un rang ne le peut pas.
+## Le nom du nœud est un RANG (`Fabricant_0`, `Fabricant_1`), comme les lignes d'ordre et les boutons d'objet :
+## deux personnages pourraient porter le même nom, un rang ne le peut pas.
 func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> void:
 	var recettes := Artisanat.get_recettes_de(fabricant)
 
 	var titre := Button.new()
 	titre.name = "Fabricant_%d" % index
-	# ⭐⭐⭐ SON BONUS EST SUR LE BOUTON (demande de l'auteur, 9 déc. 2026 : « afficher le modificateur de la
-	# compétence associée à côté du bouton du personnage pour la fabrication avec son bonus, comme ça le
-	# joueur voit tout de suite le meilleur disponible ») : plus besoin d'ouvrir chaque liste pour savoir qui
-	# est le plus doué — les chiffres sont côte à côte, sur les boutons.
+	# Son bonus est sur le bouton : les chiffres sont côte à côte, sans ouvrir chaque liste pour savoir qui est
+	# le plus doué.
 	titre.text = "%s — %d recette%s%s" % [
 		fabricant.nom, recettes.size(), "s" if recettes.size() > 1 else "",
 		_texte_des_competences(recettes, fabricant),
 	]
 	titre.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	titre.focus_mode = Control.FOCUS_NONE
-	# ⭐ L'INFO-BULLE DIT D'OÙ VIENT LE CHIFFRE, comme la fiche du héros (get_explication_competence) : c'est
-	# le seul endroit où l'on apprend que le modificateur de la caractéristique y est déjà compté. Elle
-	# reste courte quand il n'y a rien à expliquer — le bouton se suffit alors à lui-même.
+	# L'info-bulle dit d'où vient le chiffre, comme la fiche du héros (`get_explication_competence`) : c'est là
+	# qu'on apprend que le modificateur de la caractéristique y est déjà compté.
 	titre.tooltip_text = "Voir ce que %s sait fabriquer.%s" % [
 		fabricant.nom, _origine_des_competences(recettes, fabricant)
 	]
 	titre.pressed.connect(_choisir_fabricant.bind(fabricant))
 	_liste_fabrication.add_child(titre)
 
-	# ⭐ LA BOÎTE DE CE FABRICANT : c'est elle qu'on montre ou qu'on cache, et elle naît cachée tant que ce
-	# fabricant n'est pas celui qu'on regarde — la même boîte que les cibles d'un sort de camp.
+	# La boîte de ce fabricant : c'est elle qu'on montre ou qu'on cache, et elle naît cachée (même boîte que les
+	# cibles d'un sort de camp).
 	var boite := VBoxContainer.new()
 	boite.name = "Recettes_%d" % index
 	boite.add_theme_constant_override("separation", 2)
@@ -391,9 +335,8 @@ func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> v
 		_ajouter_recette(recette, fabricant, membres, boite)
 
 
-## UNE RECETTE, DANS LA BOÎTE DE SON FABRICANT : ce qu'elle coûte, sa compétence, sa difficulté, son temps
-## — et le bouton qui la tente, qui dit POURQUOI il est grisé (la maison le fait toujours ainsi, voir le
-## bouton « Camper »).
+## Une recette, dans la boîte de son fabricant : ce qu'elle coûte, sa compétence, sa difficulté, son temps — et
+## le bouton qui la tente, dont l'infobulle dit pourquoi il est grisé (comme le bouton « Camper »).
 func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Array, boite: VBoxContainer) -> void:
 	var ligne := HBoxContainer.new()
 
@@ -406,19 +349,19 @@ func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Arra
 		float(recette.get("heures", 0.0)),
 	]
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# ⚠️ La largeur minimale : la recette se lit en entier, jamais en un mot par ligne (règle du projet).
+	# Largeur minimale : la recette se lit en entier, jamais en un mot par ligne (règle du projet).
 	nom.custom_minimum_size = Vector2(300, 0)
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(nom)
 
-	# ⚠️ Le bouton s'appelle « Fabriquer » ET NON « Fabriquer (X) » : le nom du fabricant est au-dessus, sur
-	# son bouton — c'est justement lui qu'on vient de cliquer.
+	# Le bouton s'appelle « Fabriquer » et non « Fabriquer (X) » : le nom du fabricant est au-dessus, sur son
+	# bouton.
 	var bouton := Button.new()
 	bouton.text = "Fabriquer"
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.name = "Fabriquer_%s" % str(recette.get("id", ""))
-	# ⚠️ Un fabricant qui débloque la recette l'a, par définition (c'est `est_debloquee`) : ce qui peut
-	# manquer, c'est de quoi la PAYER — les ressources du camp et les objets des sacs.
+	# Un fabricant qui débloque la recette l'a par définition (`est_debloquee`) : ce qui peut manquer, c'est de
+	# quoi la payer — les ressources du camp et les objets des sacs.
 	var payable := Artisanat.peut_payer(recette, membres)
 	bouton.disabled = not payable
 	if not payable:
@@ -443,17 +386,14 @@ func _competences_de(recettes: Array) -> Array[String]:
 	return vues
 
 
-## ⭐⭐⭐ LES COMPÉTENCES D'UN FABRICANT ET LEUR BONUS, prêts à écrire (demande de l'auteur, 9 déc. 2026 :
-## « afficher le modificateur de la compétence associée à côté du bouton du personnage pour la fabrication
-## avec son bonus, comme ça le joueur voit tout de suite le meilleur disponible »).
+## Les compétences d'un fabricant et leur bonus, prêts à écrire.
 ##
-## ⚠️⚠️ C'EST `get_total_competence` — LE MÊME NOMBRE QUE LA FICHE DU HÉROS, c'est-à-dire celui que le
-## personnage jettera vraiment : la part de la compétence PLUS le modificateur de sa caractéristique (d20),
-## ou le bonus que le classeur donne d'un bloc (d100). L'écrire autrement donnerait deux chiffres pour une
-## seule chose, et le joueur ne saurait plus lequel croire.
+## C'est `get_total_competence`, le même nombre que la fiche du héros et celui que le personnage jettera
+## vraiment : la part de la compétence plus le modificateur de sa caractéristique (d20), ou le bonus que le
+## classeur donne d'un bloc (d100).
 ##
-## ⚠️ Un fabricant peut avoir des recettes dans DEUX compétences (un clerc aux potions ET aux parchemins) :
-## on les nomme toutes les deux, séparées par un point médian.
+## Un fabricant peut avoir des recettes dans DEUX compétences (un clerc aux potions ET aux parchemins) : on les
+## nomme toutes les deux, séparées par un point médian.
 func _texte_des_competences(recettes: Array, fabricant: FicheEntite) -> String:
 	var textes := PackedStringArray()
 	for competence in _competences_de(recettes):
@@ -464,12 +404,11 @@ func _texte_des_competences(recettes: Array, fabricant: FicheEntite) -> String:
 	return "" if textes.is_empty() else " · " + " · ".join(textes)
 
 
-## D'OÙ VIENT LE CHIFFRE DU BOUTON (« Médecine : INT +2 »), pour l'info-bulle — la fiche du héros dit
-## exactement la même chose (voir `FicheEntite.get_explication_competence`).
+## D'où vient le chiffre du bouton (« Médecine : INT +2 »), pour l'info-bulle — la fiche du héros dit la même
+## chose (voir `FicheEntite.get_explication_competence`).
 ##
-## ⚠️⚠️ VIDE QUAND LA CARACTÉRISTIQUE N'APPORTE RIEN (modificateur nul, ou système d100 dont le classeur
-## donne le bonus d'un bloc) : sans ça, l'info-bulle RÉPÉTERAIT le bouton au lieu de l'expliquer — et une
-## bulle qui redit ce qu'on lit déjà ne mérite pas d'être ouverte.
+## Vide quand la caractéristique n'apporte rien (modificateur nul, ou système d100 dont le classeur donne le bonus
+## d'un bloc) : l'info-bulle ne répète pas le bouton.
 func _origine_des_competences(recettes: Array, fabricant: FicheEntite) -> String:
 	var textes := PackedStringArray()
 	for competence in _competences_de(recettes):
@@ -479,20 +418,19 @@ func _origine_des_competences(recettes: Array, fabricant: FicheEntite) -> String
 	return "" if textes.is_empty() else " " + " · ".join(textes)
 
 
-## OUVRIR OU REFERMER les recettes d'un fabricant — un seul à la fois : c'est la même main que le ciblage
-## des sorts de camp (`PopupFichePerso._choisir_sort_de_camp`).
+## Ouvrir ou refermer les recettes d'un fabricant — un seul à la fois, comme le ciblage des sorts de camp
+## (`PopupFichePerso._choisir_sort_de_camp`).
 ##
-## ⚠️ ON REBÂTIT LA LISTE AU LIEU DE TOURNER UN DRAPEAU SUR DES BOÎTES GARDÉES : la section est petite et
-## refaite en entier à chaque rafraîchissement, alors qu'un dictionnaire de boîtes devrait se garder des
-## nœuds déjà libérés (voir la garde `is_instance_valid` côté fiche). Le clic est rare, le rafraîchissement
-## est déjà là.
+## La liste est rebâtie au lieu de tourner un drapeau sur des boîtes gardées : la section est petite et refaite
+## en entier à chaque rafraîchissement, un dictionnaire de boîtes devrait se garder des nœuds déjà libérés
+## (voir la garde `is_instance_valid` côté fiche).
 func _choisir_fabricant(fabricant: FicheEntite) -> void:
 	_fabricant_choisi = null if _fabricant_choisi == fabricant else fabricant
 	_rafraichir_fabrication()
 
 
-## ⭐⭐⭐ LE CLIC QUI FABRIQUE : c'est LE PERSONNAGE CHOISI qui s'y met (`Artisanat.tenter`), et non plus le
-## meilleur de l'équipe — c'est le sens de la liste déroulée (voir le commentaire de section).
+## Le clic qui fabrique : c'est le personnage choisi qui s'y met (`Artisanat.tenter`), et non le meilleur de
+## l'équipe — c'est le sens de la liste déroulée.
 func _on_fabriquer(id_recette: String, fabricant: FicheEntite) -> void:
 	var recette := Artisanat.get_recette(id_recette)
 	var membres := _get_membres()
@@ -501,13 +439,11 @@ func _on_fabriquer(id_recette: String, fabricant: FicheEntite) -> void:
 	var fabrication := Artisanat.tenter(fabricant, recette, membres)
 	if label_message != null:
 		label_message.text = str(fabrication["texte"])
-	# ⭐⭐⭐ ON ENREGISTRE APRÈS AVOIR FABRIQUÉ (règle de l'auteur, 8 déc. 2026 : « si on est en hardcore
-	# oui il faut sauvegarder »). ⚠️ `sauvegarder_partie` OBÉIT AU MODE : en hardcore elle écrit, en
-	# manuel elle ne fait rien — c'est exactement le comportement des autres écritures du camp, et il
-	# n'y a donc aucune condition à écrire ici.
+	# On enregistre après avoir fabriqué. `sauvegarder_partie` obéit au mode : en hardcore elle écrit, en manuel
+	# elle ne fait rien — comme les autres écritures du camp, d'où l'absence de condition ici.
 	GameState.sauvegarder_partie()
-	# ⭐ `_rafraichir` et non la seule section : la fabrication a pu vider une réserve, sortir un objet du
-	# sac, et faire avancer l'horloge — les trois se lisent ailleurs sur cet écran.
+	# `_rafraichir` et non la seule section : la fabrication a pu vider une réserve, sortir un objet du sac et
+	# faire avancer l'horloge, qui se lisent ailleurs sur cet écran.
 	_rafraichir()
 
 
@@ -515,12 +451,8 @@ func _rafraichir_repos() -> void:
 	var membres := _get_membres()
 
 	if label_repos != null:
-		# ⭐⭐⭐ RESSERRÉ (demande de l'auteur, 9 déc. 2026 : « essayer de resserrer un peu le haut. Le texte
-		# sous camp prend 5 lignes avec le bouton énorme Camper qui occupe toute la largeur, ça peut être
-		# optimisé, car il nous reste peu de place pour le reste »). TROIS LIGNES AU LIEU DE CINQ, et rien
-		# n'est perdu : la phrase de la règle reste intacte, et les trois renseignements — les soins refusés,
-		# le coût, le risque — tiennent chacun sur la sienne. Le mot du danger nocturne rejoint la ligne du
-		# risque, qui parle de la même chose.
+		# Trois lignes : la phrase de la règle reste intacte, et les trois renseignements — les soins refusés, le
+		# coût, le risque — tiennent chacun sur la sienne. Le mot du danger nocturne rejoint la ligne du risque.
 		label_repos.text = (
 			"Un camp de fortune rend %s.\n"
 			+ "Il ne soigne ni les états ni la mort : pour les blessures, l'auberge ; pour le reste, un temple.\n"
@@ -535,8 +467,8 @@ func _rafraichir_repos() -> void:
 		]
 
 	if btn_camper != null:
-		# ⭐⭐⭐ LE CAMP COÛTE DES RESSOURCES (demande de l'auteur) : le bouton le dit AVANT le clic, plutôt
-		# que de laisser le joueur découvrir le refus après coup.
+		# Le camp coûte des ressources : le bouton le dit avant le clic, plutôt que de laisser découvrir le refus
+		# après coup.
 		var besoin := Repos.cout_en_ressources(membres)
 		var en_reserve := GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
 		var pret := not membres.is_empty() and en_reserve >= besoin
@@ -557,11 +489,9 @@ func get_chance_rencontre() -> int:
 	return mini(100, roundi(float(Repos.CHANCE_RENCONTRE_CAMP) * GameState.get_facteur_risque_nuit()))
 
 
-## ⭐⭐⭐ LES SORTS À PRÉPARER POUR LA SORTIE : la liste vient de `ListeDePreparation`, et c'est EXACTEMENT
-## la même que celle de l'auberge et de la taverne (demande de l'auteur, 9 déc. 2026 : « auberge,
-## taverne (hub) et camp »). Ici elle s'affiche EN CLAIR — le camp a la place — et là-bas en popup.
-## ⚠️ Une liste vide le DIT et dit pourquoi : une section vide passerait pour un défaut du jeu, et c'est
-## ce que l'auteur a signalé avant que son roster ne suive la règle de sa classe.
+## Les sorts à préparer pour la sortie : la liste vient de `ListeDePreparation`, exactement la même que celle de
+## l'auberge et de la taverne. Ici elle s'affiche en clair — le camp a la place — et là-bas en popup.
+## Une liste vide le dit et dit pourquoi : une section vide passerait pour un défaut du jeu.
 func _rafraichir_sorts() -> void:
 	if liste_sorts == null:
 		return
@@ -583,12 +513,11 @@ func _sur_geste_de_preparation(phrase: String) -> void:
 	_rafraichir_sorts()
 
 
-## ⭐ L'ORDRE DE L'ÉQUIPE : une ligne par membre, avec de quoi le monter ou le descendre d'un cran.
+## L'ordre de l'équipe : une ligne par membre, avec de quoi le monter ou le descendre d'un cran.
 ##
-## L'ordre vient de `GameState.equipe_active.membres`, et c'est LUI qui décide de la place de chacun
-## dans la disposition du combat — comme les monstres visent d'abord les premières lignes
-## (`Combat.choisir_cible_equipe_ponderee` les pèse `MAX_EQUIPES - i`), se mettre en tête est un choix.
-## Le déplacement lui-même appartient à `GameState.deplacer_membre` : l'écran ne réordonne rien.
+## L'ordre vient de `GameState.equipe_active.membres` et décide de la place de chacun dans la disposition du
+## combat : les monstres visent d'abord les premières lignes (`Combat.choisir_cible_equipe_ponderee` les pèse
+## `MAX_EQUIPES - i`), se mettre en tête est donc un choix. Le déplacement appartient à `GameState.deplacer_membre`.
 func _rafraichir_ordre() -> void:
 	if liste_ordre == null:
 		return
@@ -601,13 +530,10 @@ func _rafraichir_ordre() -> void:
 	if membres.is_empty():
 		return
 
-	# ⭐⭐⭐ LE TABLEAU PARTAGÉ (voir TableauPersonnages) — la ligne d'en-tête et les mêmes colonnes que la
-	# taverne, l'auberge, le temple et la Gestion d'équipe. C'est la demande de l'auteur (10 déc. 2026) :
-	# « si tu parviens à rajouter le tableau pourquoi pas — ça unifie les modèles et ça donne un bon résumé
-	# de chaque personnage ». Son camp ne disait qu'un nom : il fallait ouvrir la fiche pour savoir où en
-	# était le héros qu'on s'apprête à envoyer sous terre.
-	# ⚠️ C'est la ligne d'en-tête qui NOMME les colonnes — « PV » en d20, « HP » en d100 — donc c'est elle
-	# qui apprend ce que les nombres sont.
+	# Le tableau partagé (voir TableauPersonnages) : la ligne d'en-tête et les mêmes colonnes que la taverne,
+	# l'auberge, le temple et la Gestion d'équipe.
+	# C'est la ligne d'en-tête qui nomme les colonnes — « PV » en d20, « HP » en d100 — donc c'est elle qui
+	# apprend ce que les nombres sont.
 	liste_ordre.add_child(TableauPersonnages.ligne_d_entete())
 
 	for i in range(membres.size()):
@@ -619,9 +545,8 @@ func _rafraichir_ordre() -> void:
 			perso
 		)
 
-		# ⭐⭐⭐ LE RANG DANS SA PROPRE COLONNE, DEVANT LE TABLEAU — comme la Gestion d'équipe, et pour la même
-		# raison : collé devant le nom il le faisait TRONQUER (la première colonne du tableau est à largeur
-		# fixe), « 2e Guerrier de test » ne s'y lisait plus.
+		# Le rang dans sa propre colonne, devant le tableau, comme dans la Gestion d'équipe : collé devant le nom
+		# il le faisait tronquer (la première colonne du tableau est à largeur fixe).
 		var rang := Label.new()
 		rang.name = "RangMembre%d" % (i + 1)
 		rang.text = _rang(i)
@@ -630,26 +555,23 @@ func _rafraichir_ordre() -> void:
 		ligne.add_child(rang)
 		ligne.move_child(rang, 0)
 
-		# ⭐⭐⭐ LE NOM RESTE CLIQUABLE (demande de l'auteur, 8 déc. 2026 : « on remplace les noms des
-		# personnages par des noms qu'on peut cliquer pour ouvrir la fiche ») : dans le tableau c'est un
-		# bouton plat, et il émet le MÊME signal au même mot que ce camp — `fiche_demandee`, celui que le
-		# donjon écoute. ⭐ Son info-bulle est celle des autres écrans (TableauPersonnages.resume) : elle dit
-		# ce que les colonnes serrées ne peuvent pas dire — le palier de fatigue, les réserves, « TOMBÉ ».
+		# Le nom reste cliquable : dans le tableau c'est un bouton plat, qui émet le même signal que le camp —
+		# `fiche_demandee`, celui que le donjon écoute. Son info-bulle est celle des autres écrans
+		# (`TableauPersonnages.resume`) : elle dit ce que les colonnes serrées ne peuvent pas dire — palier de
+		# fatigue, réserves, « TOMBÉ ».
 		var nom := ligne.find_child("Membre_%d" % i, true, false) as Button
 		if nom != null:
 			nom.tooltip_text = "%s\nVoir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
 			nom.pressed.connect(func(): fiche_demandee.emit(perso))
 
-		# ⭐⭐⭐ ET LES DEUX FLÈCHES, au lieu des mots « Monter » / « Descendre » (même demande : « les
-		# boutons monter/descendre remplacés par des flèches haut/bas comme sur les autres écrans »). Elles
-		# se posent APRÈS le tableau, comme à la taverne : la ligne se lit nom, chiffres, gestes.
+		# Deux flèches au lieu des mots « Monter » / « Descendre », posées après le tableau comme à la taverne :
+		# la ligne se lit nom, chiffres, gestes.
 		ligne.add_child(_bouton_d_ordre("▲", perso, i, -1, i > 0))
 		ligne.add_child(_bouton_d_ordre("▼", perso, i, 1, i < membres.size() - 1))
 
-		# ⭐⭐⭐ ET « GÉRER… », LE GESTE DE LA GESTION D'ÉQUIPE (demande de l'auteur, 24 déc. 2026) : transférer
-		# un membre vers une équipe du même endroit, le séparer, ou le rendre à la guilde. ⚠️ Le libellé et le
-		# menu sont CEUX DE `GestionEquipe` — le camp ne réécrit ni les mots ni les règles, il pose le bouton
-		# au bout de sa ligne, après les flèches d'ordre (nom, chiffres, gestes : la même lecture partout).
+		# « Gérer… », le geste de la gestion d'équipe : transférer un membre vers une équipe du même endroit, le
+		# séparer, ou le rendre à la guilde. Le libellé et le menu sont ceux de `GestionEquipe` — le camp ne
+		# réécrit ni les mots ni les règles, il pose le bouton après les flèches d'ordre.
 		var gerer := Button.new()
 		gerer.name = "Gerer_%d" % i
 		gerer.text = "Gérer…"
@@ -661,9 +583,9 @@ func _rafraichir_ordre() -> void:
 		liste_ordre.add_child(ligne)
 
 
-## Un des deux boutons d'ordre de ce camp. ⚠️⚠️ C'EST LE MÊME DESSIN QUE LES FLÈCHES DE LA TAVERNE, À DESSEIN : 34 pixels de large, désactivé aux extrémités plutôt qu'absent (la ligne garde sa forme), et
-## une info-bulle qui dit POURQUOI il n'y a rien à faire de ce côté-là. Le dessin ne se partage pas — mais
-## les gestes, si : ici c'est `_on_deplacer`, le déplacement du camp.
+## Un des deux boutons d'ordre de ce camp. Même dessin que les flèches de la taverne : 34 pixels de large,
+## désactivé aux extrémités plutôt qu'absent (la ligne garde sa forme), et une info-bulle qui dit pourquoi il n'y
+## a rien à faire de ce côté-là. Le geste, lui, est `_on_deplacer`, le déplacement du camp.
 func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, possible: bool) -> Button:
 	var bouton := Button.new()
 	bouton.name = "%s_%d" % ["Monter" if pas < 0 else "Descendre", index]
@@ -681,17 +603,14 @@ func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, po
 	return bouton
 
 
-## ⭐ LES OBJETS QU'ON PEUT UTILISER AU CAMP : une potion, un remède, un parchemin de soin.
+## Les objets qu'on peut utiliser au camp : une potion, un remède, un parchemin de soin.
 ##
-## La liste vient de CE QU'ON A SUR SOI (« FicheEntite.get_utilisations_disponibles(true) » : le sac ET les
-## objets portés) et non des sorts connus : un
-## consommable ne s'équipe pas, donc son pouvoir n'apparaît nulle part ailleurs — pas même dans la
-## fiche, qui ne regarde que les objets portés. C'est le pendant, au camp, du bouton « Objets » du
-## combat.
+## La liste vient de ce qu'on a sur soi (`FicheEntite.get_utilisations_disponibles(true)` : le sac ET les objets
+## portés) et non des sorts connus : un consommable ne s'équipe pas, son pouvoir n'apparaît donc nulle part
+## ailleurs. C'est le pendant, au camp, du bouton « Objets » du combat.
 ##
-## ⚠️ Une potion de combat ne figure PAS ici (et un remède de camp ne figure pas au combat) : les deux
-## listes sont le même filtre, lu dans l'autre sens. Les cibles, elles, sont celles de
-## LancementsDeCamp — les mêmes que la fiche de personnage.
+## Une potion de combat ne figure pas ici, et un remède de camp ne figure pas au combat : les deux listes sont le
+## même filtre, lu dans l'autre sens. Les cibles sont celles de `LancementsDeCamp`.
 func _rafraichir_objets() -> void:
 	if liste_objets == null:
 		return
@@ -700,8 +619,8 @@ func _rafraichir_objets() -> void:
 		liste_objets.remove_child(enfant)
 		enfant.queue_free()
 
-	# ⚠️ LES DEUX COMPTEURS REPARTENT DE ZÉRO : les noms des lignes (Objet_0, Cibles_0…) et ceux des boutons
-	# de cible (Utiliser_0…) doivent être les mêmes d'un rafraîchissement à l'autre.
+	# Les deux compteurs repartent de zéro : les noms des lignes (Objet_0, Cibles_0…) et des boutons de cible
+	# (Utiliser_0…) restent les mêmes d'un rafraîchissement à l'autre.
 	_compteur_objets = 0
 	_compteur_lignes = 0
 	var proposes := 0
@@ -720,13 +639,11 @@ func _rafraichir_objets() -> void:
 ## Rend le nombre de pouvoirs proposés (0 : ce membre n'a rien à utiliser au camp).
 func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	var utilisations := perso.get_utilisations_disponibles(true)
-	# ⭐⭐⭐ LES PARCHEMINS À RECOPIER (voir Parchemins) : ils ne se LANCENT pas, ils s'ÉTUDIENT — la liste des
-	# pouvoirs du sac ne les voit donc pas, et c'est ici qu'ils se montrent. ⚠️ Un membre qui n'a QUE ça doit
-	# quand même avoir sa ligne : le titre et le compte se calculent sur les deux.
+	# Les parchemins à recopier (voir Parchemins) ne se lancent pas, ils s'étudient : la liste des pouvoirs du sac
+	# ne les voit donc pas, c'est ici qu'ils se montrent.
 	var parchemins := _parchemins_a_recopier(perso)
-	# ⭐⭐⭐ ET CEUX QU'IL A RATÉS, QUI ATTENDENT LEUR DÉLAI (voir Parchemins.get_delai_restant) : l'objet est
-	# encore au sac et le sort reste à apprendre, mais il faut laisser passer les heures. Ils ne font pas
-	# moins partie de ce membre : sans eux, un membre qui n'a QUE ça n'aurait aucune ligne.
+	# Ceux qu'il a ratés attendent leur délai (voir Parchemins.get_delai_restant) : l'objet est encore au sac et le
+	# sort reste à apprendre, mais il faut laisser passer les heures.
 	var en_attente := _parchemins_en_attente(perso)
 	if utilisations.is_empty() and parchemins.is_empty() and en_attente.is_empty():
 		return 0
@@ -736,36 +653,31 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	titre.modulate = COULEUR_TITRE
 	liste_objets.add_child(titre)
 
-	# ⭐⭐⭐ LES MÊMES CIBLES QU'À LA FICHE DE PERSONNAGE (voir LancementsDeCamp.cibles_pour, règle de
-	# l'auteur : « il ne peut cibler que les membres de son équipe ou lui-même […] s'il ne fait partie
-	# d'aucune équipe, il ne cible que lui-même »). On demande la règle au lieu de la refaire.
+	# Les mêmes cibles qu'à la fiche de personnage (voir LancementsDeCamp.cibles_pour : les membres de son équipe
+	# ou lui-même, et lui seul hors équipe). La règle est demandée, pas refaite.
 	var membres := LancementsDeCamp.cibles_pour(perso)
 	for utilisation in utilisations:
 		var objet: FicheItem = utilisation["objet"]
 		var cap: FicheCapacite = utilisation["capacite"]
 		var cle := _cle_d_objet(perso, objet, cap)
 
-		# ⭐⭐⭐ LE NOM DE L'OBJET EST UN BOUTON, ET SES CIBLES S'OUVRENT DESSOUS (demande de l'auteur,
-		# 9 déc. 2026 : « un bouton pour l'objet -> clic ouvre la liste des cibles »). C'est le geste du
-		# ciblage des sorts de camp de la fiche (`PopupFichePerso._ajouter_lignes_sort_de_camp`), et celui du
-		# fabricant juste en dessous : une seule main pour les trois.
-		# ⚠️ AVANT, les cinq boutons « Lancer sur… » s'étalaient côte à côte sur toute la largeur, tous
-		# ensemble — c'était la ligne la plus encombrée du camp, et elle ne disait pas quel objet on visait.
+		# Le nom de l'objet est un bouton, et ses cibles s'ouvrent dessous : même geste que le ciblage des sorts de
+		# camp (`PopupFichePerso._ajouter_lignes_sort_de_camp`) et que le fabricant plus bas.
 		var bouton_objet := Button.new()
 		bouton_objet.name = "Objet_%d" % _compteur_lignes
 		bouton_objet.text = "     %s — %s" % [_libelle_objet(perso, objet), cap.nom]
 		bouton_objet.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_objet.focus_mode = Control.FOCUS_NONE
 		bouton_objet.tooltip_text = "Voir sur qui %s peut être utilisé au camp." % objet.nom
-		# ⭐ La réserve de l'objet se lit au survol, comme au combat : la liste du camp est étroite.
+		# La réserve de l'objet se lit au survol, comme au combat : la liste du camp est étroite.
 		var charges := objet.get_charges_texte()
 		if not charges.is_empty():
 			bouton_objet.tooltip_text += "\n" + charges
 		bouton_objet.pressed.connect(_choisir_objet.bind(cle))
 		liste_objets.add_child(bouton_objet)
 
-		# ⭐ LA BOÎTE DES CIBLES DE CETTE LIGNE : c'est elle qu'on montre ou qu'on cache, et elle naît cachée
-		# tant que cette ligne n'est pas celle qu'on regarde — la même boîte que les cibles d'un sort.
+		# La boîte des cibles de cette ligne : c'est elle qu'on montre ou qu'on cache, et elle naît cachée — même
+		# boîte que les cibles d'un sort.
 		var boite := VBoxContainer.new()
 		boite.name = "Cibles_%d" % _compteur_lignes
 		boite.add_theme_constant_override("separation", 2)
@@ -786,29 +698,24 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 			_compteur_objets += 1
 			bouton.text = lancement["libelle"]
 			bouton.focus_mode = Control.FOCUS_NONE
-			# Le bouton reste visible même si la réserve manque : au camp, on peut camper et le
-			# reprendre. C'est la même main que la fiche de personnage (voir _ajouter_lignes_sort_de_camp).
+			# Le bouton reste visible même si la réserve manque : au camp, on peut camper et la reprendre. Même
+			# main que la fiche de personnage (voir _ajouter_lignes_sort_de_camp).
 			bouton.disabled = not perso.peut_lancer(cap)
 			bouton.tooltip_text = "Utiliser %s (porté par %s)" % [objet.nom, perso.nom]
-			# ⭐⭐⭐ UN OBJET QUI TOUCHE TOUT LE MONDE PASSE PAR UNE CONFIRMATION (demande de l'auteur :
-			# « tu peux le faire aussi pour les objets, c'est important qu'il y ait une confirmation pour
-			# éviter une erreur de clic ! »). Un objet à cible simple part au clic : on vient d'en nommer
-			# le porteur soigné, il n'y a rien de plus à confirmer. ⭐ C'est la règle des sorts de camp de
-			# la fiche (voir _confirmer_sort_de_camp), appliquée aux objets du sac.
+			# Un objet qui touche tout le monde passe par une confirmation, pour éviter une erreur de clic ; un
+			# objet à cible simple part au clic, le porteur soigné est nommé. Même règle que les sorts de camp de
+			# la fiche (voir _confirmer_sort_de_camp).
 			if int(cap.cible) == int(GameConstants.Target.ALL_ALLY):
 				bouton.pressed.connect(_confirmer_puis_utiliser.bind(perso, cap, objet, lancement["cibles"]))
 			else:
 				bouton.pressed.connect(_on_utiliser_objet.bind(perso, cap, objet, lancement["cibles"]))
-			# ⚠️ La cible se range DANS LA BOÎTE de sa ligne, pas dans la ligne elle-même : c'est ce qui la
-			# fait apparaître et disparaître avec elle.
+			# La cible se range dans la boîte de sa ligne, pas dans la ligne : elle apparaît et disparaît avec
+			# elle.
 			boite.add_child(bouton)
 
-	# ⭐⭐⭐ ET SES PARCHEMINS : une ligne, un bouton — « on peut soit utiliser, soit recopier un parchemin »
-	# (règle de l'auteur, 9 déc. 2026). ⚠️ Le geste est celui de la RÈGLE (Parchemins.recopier) : l'écran ne
-	# fait que le dire, et il ne propose la ligne QUE si elle a une chance d'aboutir (classe autorisée à
-	# enrichir son grimoire, et un sort encore inconnu — c'est `Parchemins.peut_recopier` qui en décide).
-	# ⚠️ Pas de boîte de cibles ici, contrairement aux pouvoirs : il n'y a qu'une chose à faire d'un
-	# parchemin, et son sort part où il veut.
+	# Et ses parchemins : une ligne, un bouton. Le geste est celui de la règle (`Parchemins.recopier`), et la
+	# ligne n'est proposée que si `Parchemins.peut_recopier` l'autorise (classe capable d'enrichir son grimoire,
+	# sort encore inconnu). Pas de boîte de cibles ici, contrairement aux pouvoirs : un parchemin n'a qu'un geste.
 	for objet in parchemins:
 		var a_recopier := Parchemins.sort_a_recopier(perso, objet)
 		if a_recopier == null:
@@ -823,8 +730,8 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		]
 		bouton_recopie.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_recopie.focus_mode = Control.FOCUS_NONE
-		# ⚠️ LA BULLE DIT VRAI (voir Options.get_parchemins_survivent_a_l_echec) : ce qu'un échec coûte dépend
-		# du réglage, et l'écran ne le suppose donc pas.
+		# L'infobulle suit le réglage (voir Options.get_parchemins_survivent_a_l_echec) : ce qu'un échec coûte en
+		# dépend, l'écran ne le suppose pas.
 		var cout_d_un_echec := "⚠️ Le parchemin est consommé, que la recopie réussisse ou non."
 		if Options.get_parchemins_survivent_a_l_echec():
 			cout_d_un_echec = "⚠️ Un échec laisse le parchemin, mais le sort attend %s." % (
@@ -835,9 +742,9 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		bouton_recopie.pressed.connect(_on_recopier_parchemin.bind(perso, objet))
 		liste_objets.add_child(bouton_recopie)
 
-	# ⭐⭐⭐ ET LES PARCHEMINS EN ATTENTE (voir _parchemins_en_attente) : une ligne, mais AUCUN bouton — il n'y
-	# a rien à faire d'autre qu'attendre. Le mot est celui de la règle (`Parchemins.texte_de_l_attente`), et
-	# la ligne existe pour que le parchemin ne semble pas avoir disparu du sac.
+	# Et les parchemins en attente (voir _parchemins_en_attente) : une ligne, mais aucun bouton — il n'y a qu'à
+	# attendre. Le mot vient de la règle (`Parchemins.texte_de_l_attente`), et la ligne existe pour que le
+	# parchemin ne semble pas avoir disparu du sac.
 	for objet in en_attente:
 		var sort := Parchemins.sort_a_recopier(perso, objet)
 		if sort == null:
@@ -854,12 +761,11 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 	return utilisations.size() + parchemins.size() + en_attente.size()
 
 
-## LES PARCHEMINS QU'UN MEMBRE PEUT RECOPIER : ceux de son sac qui ont un sort à lui apprendre, et
-## seulement s'il en a le droit (voir Parchemins.peut_recopier, qui interroge la CLASSE).
+## Les parchemins qu'un membre peut recopier : ceux de son sac qui ont un sort à lui apprendre, et seulement
+## s'il en a le droit (voir Parchemins.peut_recopier, qui interroge la CLASSE).
 ##
-## ⚠️ UN MODÈLE, UNE LIGNE : deux exemplaires du même parchemin se suivent dans le sac (c'est ainsi que le
-## moteur compte les piles), et ils ne font qu'un choix à l'écran — sinon deux boutons identiques
-## proposeraient le même geste, et le second échouerait sur un objet déjà consommé.
+## Un modèle, une ligne : deux exemplaires du même parchemin se suivent dans le sac (c'est ainsi que le moteur
+## compte les piles) et ne font qu'un choix à l'écran — sinon le second échouerait sur un objet déjà consommé.
 func _parchemins_a_recopier(perso: FicheEntite) -> Array[FicheItem]:
 	var liste: Array[FicheItem] = []
 	for objet in perso.inventaire:
@@ -870,9 +776,8 @@ func _parchemins_a_recopier(perso: FicheEntite) -> Array[FicheItem]:
 	return liste
 
 
-## LES PARCHEMINS QU'IL A RATÉS ET QUI ATTENDENT LEUR DÉLAI (voir Parchemins.get_delai_restant) : l'objet est
-## encore au sac et le sort reste à apprendre, mais les heures n'ont pas passé. ⚠️ ILS NE SE COPIENT PAS :
-## ce sont des lignes muettes, qui disent seulement pourquoi elles ne proposent rien.
+## Les parchemins ratés qui attendent leur délai (voir Parchemins.get_delai_restant) : l'objet est encore au sac et
+## le sort reste à apprendre, mais les heures n'ont pas passé. Ce sont des lignes muettes, qui ne proposent rien.
 func _parchemins_en_attente(perso: FicheEntite) -> Array[FicheItem]:
 	var liste: Array[FicheItem] = []
 	for objet in perso.inventaire:
@@ -887,23 +792,21 @@ func _parchemins_en_attente(perso: FicheEntite) -> Array[FicheItem]:
 	return liste
 
 
-## LA CLÉ D'UNE LIGNE D'OBJET : porteur | objet | pouvoir. ⚠️ Les trois, parce que le même modèle porté par
-## deux personnages partage sa ressource — et donc son pouvoir : sans le porteur, ouvrir l'un ouvrirait
-## l'autre.
+## La clé d'une ligne d'objet : porteur | objet | pouvoir. Les trois, parce que le même modèle porté par deux
+## personnages partage sa ressource — et donc son pouvoir : sans le porteur, ouvrir l'un ouvrirait l'autre.
 func _cle_d_objet(perso: FicheEntite, objet: FicheItem, cap: FicheCapacite) -> String:
 	return "%s|%s|%s" % [perso.nom, str(objet.id), str(cap.id)]
 
 
-## OUVRIR OU REFERMER les cibles d'un objet — un seul à la fois, et son choix survit au rafraîchissement.
-## Même main que `_choisir_fabricant` : on rebâtit la liste plutôt que de garder des nœuds qui viennent
-## d'être libérés.
+## Ouvrir ou refermer les cibles d'un objet — un seul à la fois, et son choix survit au rafraîchissement. Même
+## main que `_choisir_fabricant` : la liste est rebâtie plutôt que de garder des nœuds déjà libérés.
 func _choisir_objet(cle: String) -> void:
 	_objet_deroule = "" if _objet_deroule == cle else cle
 	_rafraichir_objets()
 
 
-## Le nom d'un objet, suivi de sa pile quand il y en a plusieurs (« Potion de soin ×3 ») : c'est la
-## MÊME règle que le combat (voir Combat._libelle_objet), car une pile ne se lit pas autrement.
+## Le nom d'un objet, suivi de sa pile quand il y en a plusieurs (« Potion de soin ×3 ») : même règle que le
+## combat (voir Combat._libelle_objet).
 func _libelle_objet(perso: FicheEntite, objet: FicheItem) -> String:
 	var exemplaires := perso.get_exemplaires_de(objet)
 	if exemplaires > 1:
@@ -916,9 +819,8 @@ func _rang(index: int) -> String:
 	return "1er" if index == 0 else "%de" % (index + 1)
 
 
-## ⭐⭐⭐ OUVRIR LE MENU DES GESTES D'UN MEMBRE (voir `_menu_gestion`) : c'est le menu de la taverne, du donjon
-## et de la gestion d'équipe — le même appel, donc les mêmes mots. Il s'ouvre SOUS LE CURSEUR, comme partout
-## ailleurs (une liste qui s'ouvre au coin de l'écran oblige à chercher où elle est).
+## Ouvrir le menu des gestes d'un membre (voir `_menu_gestion`) : c'est le menu de la taverne, du donjon et de la
+## gestion d'équipe — le même appel, donc les mêmes mots. Il s'ouvre sous le curseur, comme partout ailleurs.
 func _on_gerer(perso: FicheEntite) -> void:
 	if _menu_gestion == null or GameState.equipe_active == null:
 		return
@@ -927,17 +829,15 @@ func _on_gerer(perso: FicheEntite) -> void:
 	_menu_gestion.popup()
 
 
-## ⭐⭐⭐ LE GESTE CHOISI. ⚠️ IL PASSE TOUJOURS PAR `GestionEquipe.appliquer` — donc par `GameState`, qui redit
-## la règle avant d'agir (voir sa documentation, et Tests/test_morts_et_retrait.gd) : le camp ne décide rien, et
-## c'est ce qui l'autorise à proposer le même menu qu'un autre écran.
+## Le geste choisi passe toujours par `GestionEquipe.appliquer`, donc par `GameState`, qui redit la règle avant
+## d'agir : le camp ne décide rien, c'est ce qui l'autorise à proposer le même menu qu'un autre écran.
 ##
-## Le camp fait ensuite ce qu'il fait de TOUT changement d'équipe : il le DIT, il SAUVEGARDE (c'est une décision
-## de joueur, et le camp est l'endroit des décisions — comme pour l'ordre des rangs, voir _on_deplacer), il se
-## redessine, et il PRÉVIENT son hôte (voir le signal `equipe_modifiee`).
+## Le camp fait ensuite ce qu'il fait de tout changement d'équipe : il le dit, il sauvegarde, il se redessine et
+## il prévient son hôte (voir le signal `equipe_modifiee`).
 ##
-## ⚠️⚠️ « GÉRER » PEUT EMPORTER L'ÉQUIPE ENTIÈRE : le dernier membre parti, elle n'existe plus
-## (`GameState.supprimer_equipe_si_vide`). Le camp ne s'en plaint pas — ses listes se vident d'elles-mêmes au
-## rafraîchissement —, et le geste est annoncé en clair.
+## « Gérer » peut emporter l'équipe entière : le dernier membre parti, elle n'existe plus
+## (`GameState.supprimer_equipe_si_vide`). Le camp ne s'en plaint pas, ses listes se vident d'elles-mêmes au
+## rafraîchissement.
 func _sur_choix_de_gestion(id: int) -> void:
 	if _menu_gestion == null or GameState.equipe_active == null:
 		return
@@ -984,17 +884,13 @@ func _on_deplacer(perso: FicheEntite, delta: int) -> void:
 	_rafraichir()
 
 
-## ⭐ UTILISER UN OBJET AU CAMP : la règle est celle de LancementsDeCamp — exactement celle que la
-## fiche de personnage suit pour ses sorts de camp. Un CONSOMMABLE quitte le sac en servant
-## (FicheItem.est_consommable) ; un objet qui ne se consomme pas reste là et resservira.
+## Utiliser un objet au camp : la règle est celle de `LancementsDeCamp`, exactement celle que la fiche de
+## personnage suit pour ses sorts de camp. Un CONSOMMABLE quitte le sac en servant (`FicheItem.est_consommable`),
+## un objet qui ne se consomme pas reste là et resservira.
 ##
-## ⭐⭐⭐ LA QUESTION AVANT UN OBJET QUI TOUCHE TOUT LE MONDE (demande de l'auteur : « il est important qu'il
-## y ait une confirmation pour éviter une erreur de clic ! »). Elle NOMME les personnes concernées — une
-## potion de groupe ne se boit pas à l'aveugle, et c'est le dernier moment où l'on voit qui va recevoir quoi.
-##
-## ⭐⭐ ELLE VIT DANS LancementsDeCamp (nettoyage du 10 déc. 2026) : la fiche de personnage posait la même
-## question mot pour mot, et les deux la bâtissaient chacune de son côté. Ici on ne dit que SON titre, SON
-## verbe et ce qui suit la confirmation — ⚠️ la fenêtre jetable et `exclusive = false` sont expliqués là-bas.
+## La question avant un objet qui touche tout le monde nomme les personnes concernées : une potion de groupe ne se
+## boit pas à l'aveugle. La fenêtre vit dans `LancementsDeCamp` (voir `confirmer_sur_les_cibles`, qui explique la
+## fenêtre jetable et `exclusive = false`) ; ici on ne dit que son titre, son verbe et ce qui suit la confirmation.
 func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
 	if perso == null or objet == null:
 		return
@@ -1004,15 +900,13 @@ func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: Fic
 	)
 
 
-## L'équipe est sauvegardée aussitôt : ce qui vient d'être bu est un choix de joueur, et le camp est
-## justement l'endroit où l'on prend ce genre de décision.
+## L'équipe est sauvegardée aussitôt : ce qui vient d'être bu est un choix de joueur.
 func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem, cibles: Array) -> void:
 	var rapport := LancementsDeCamp.lancer(perso, cap, cibles, objet, GameState.get_regles())
 	if not rapport["succes"]:
-		# ⭐⭐ UN PARCHEMIN FORCÉ ET RATÉ (voir Parchemins.tenter_le_lancement) : ce n'est pas « il ne peut
-		# pas » — il a essayé, le sort n'est pas parti, et le parchemin y est resté. C'est la règle qui a
-		# parlé, on ne fait que le dire, et l'objet a bel et bien quitté le sac : on sauvegarde et on
-		# redessine, comme après un usage réussi.
+		# Un parchemin forcé et raté (voir Parchemins.tenter_le_lancement) : le sort n'est pas parti et le
+		# parchemin y est resté. L'objet a bel et bien quitté le sac : on sauvegarde et on redessine, comme après
+		# un usage réussi.
 		if bool(rapport.get("rate_par_le_jet", false)):
 			var phrases_ratees: PackedStringArray = rapport["phrases"]
 			_ecrire_message(" ".join(phrases_ratees), false)
@@ -1035,11 +929,9 @@ func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem
 	_rafraichir_objets()
 
 
-## ⭐⭐⭐ RECOPIER UN PARCHEMIN AU CAMP (règle de l'auteur, 9 déc. 2026 : « on peut soit utiliser, soit
-## recopier un parchemin »). ⚠️ L'ÉCRAN NE DÉCIDE RIEN : c'est `Parchemins.recopier` qui jette le dé, qui
-## fait entrer le sort au grimoire, et qui consomme le parchemin — réussi comme raté. Ici, on dit ce qu'elle
-## a répondu, on sauvegarde (le camp est l'endroit des décisions), et on redessine la section : le
-## parchemin a quitté le sac.
+## Recopier un parchemin au camp. L'écran ne décide rien : `Parchemins.recopier` jette le dé, fait entrer le sort
+## au grimoire et consomme le parchemin — réussi comme raté. Ici on dit ce qu'elle a répondu, on sauvegarde, et
+## on redessine la section : le parchemin a quitté le sac.
 func _on_recopier_parchemin(perso: FicheEntite, objet: FicheItem) -> void:
 	if perso == null or objet == null:
 		return
@@ -1058,8 +950,8 @@ func _on_camper_pressed() -> void:
 		_rafraichir()
 		return
 
-	# ⭐⭐⭐ LES RESSOURCES DE CAMP SONT CONSOMMÉES ICI (la règle les a comptées, l'écran les retire — comme
-	# l'or d'une auberge) : une par membre vivant, et seulement si le camp a bien eu lieu.
+	# Les ressources de camp sont consommées ici (la règle les a comptées, l'écran les retire — comme l'or d'une
+	# auberge) : une par membre vivant, et seulement si le camp a bien eu lieu.
 	var consommees := int(resultat.get("cout_ressources", 0))
 	GameState.ajouter_ressource(GameConstants.RESSOURCE_CAMP, -consommees)
 
@@ -1067,13 +959,9 @@ func _on_camper_pressed() -> void:
 	GameState.dormir_une_nuit()
 	GameState.sauvegarder_partie()
 
-	# ⭐⭐⭐ UNE FOIS CAMPÉ, LE BLOC DU CAMPEMENT S'EFFACE (demande de l'auteur, 8 déc. 2026 : « en haut il
-	# s'agit juste de l'option pour initier le campement normalement on peut le cacher ça pour que ça
-	# prenne moins de place et laisser plus de place aux objets utilisables »).
-	# ⚠️ C'EST LE GESTE QUI LE FAIT DISPARAÎTRE, PAS L'OUVERTURE DE L'ÉCRAN : tant qu'on n'a pas campé, le
-	# bouton ET son mot d'explication sont là — c'est par là qu'on campe. Après, ils n'ont plus rien à dire,
-	# et la place revient à ce qu'on vient y faire : boire, préparer ses sorts, fabriquer.
-	# ⭐ C'est `ouvrir()` qui les remet, en cas de nouveau campement plus tard dans la partie.
+	# Une fois campé, le bloc de campement s'efface : c'est le geste qui le fait disparaître, pas l'ouverture de
+	# l'écran, et la place revient à ce qu'on vient y faire (boire, préparer ses sorts, fabriquer). `ouvrir()`
+	# le remet pour un campement ultérieur.
 	_montrer_le_bloc_de_campement(false)
 
 	var logs: Array = resultat.logs

@@ -1,25 +1,22 @@
 class_name SelecteurCompetences
 extends AcceptDialog
 
-## ⭐ LE CHOIX DES COMPÉTENCES — une fenêtre modale, la même pour les trois éditions.
+## Le choix des compétences — une fenêtre modale, la même pour les trois éditions.
 ##
 ## Elle n'écrit AUCUNE règle : tout passe par l'API de la fiche — competence_est_de_classe(),
 ## get_points_competences_disponibles(), depenser_points_competence(), retirer_points_competence(),
-## definir_degre_competence(), definir_expertise_competence() — qui sait déjà ce que la CLASSE
-## enseigne, ce qu'il reste à donner et jusqu'où le niveau autorise à monter. Seule la façon de
-## PAYER change :
+## definir_degre_competence(), definir_expertise_competence() — qui sait ce que la CLASSE enseigne, ce qu'il
+## reste à donner et jusqu'où le niveau autorise à monter. Seule la façon de PAYER change :
 ##   • 3e : des POINTS (boutons « + » et « − »), répartis à volonté dans les compétences de classe ;
 ##   • 4e : un NOMBRE de compétences à cocher, une fois pour toutes — elles sont ENTRAÎNÉES (+5) ;
-##   • 5e : les mêmes choix — cocher, c'est MAÎTRISER — plus, quand la classe en accorde, une
-##     seconde case pour l'EXPERTISE (elle double la maîtrise),
+##   • 5e : les mêmes choix — cocher, c'est MAÎTRISER — plus, quand la classe en accorde, une seconde case
+##     pour l'EXPERTISE (elle double la maîtrise).
 ##
-## ⚠️ LE DEGRÉ NE SE CHOISIT PAS, et il n'y a donc AUCUN menu déroulant : la demi-maîtrise est un
-## trait de classe (le barde en a partout, voir DefinitionClasse.demi_maitrise) et l'expertise est
-## un second geste, limité par ce que la classe donne à ce niveau (le voleur : une à la création,
-## une seconde au niveau 6). Offrir « à demi / maîtrise / expertise » en liste aurait laissé croire
-## qu'on peut s'inventer une demi-maîtrise ou une expertise sans que la classe les accorde.
+## Le DEGRÉ ne se choisit pas, et il n'y a donc aucun menu déroulant : la demi-maîtrise est un trait de
+## classe (le barde en a partout, voir DefinitionClasse.demi_maitrise) et l'expertise est un second geste,
+## limité par ce que la classe donne à ce niveau (le voleur : une à la création, une au niveau 6).
 ##
-## ⚠️ Rien à donner = rien à ouvrir : l'appelant vérifie qu'il reste des points ou des choix.
+## Rien à donner = rien à ouvrir : l'appelant vérifie qu'il reste des points ou des choix.
 
 signal termine
 
@@ -30,7 +27,7 @@ var fiche: FicheEntite = null
 var _etat: Label
 var _colonne: VBoxContainer
 ## Une entrée par compétence : { "total", "marque", "de_classe", et selon l'édition "plus"/"moins"
-## ou "case" (+ "degre" en 5e) }.
+## ou "case" (+ "expertise" en 5e) }.
 var _lignes: Dictionary = {}
 
 
@@ -92,14 +89,12 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 	var nom := Label.new()
 	nom.text = str(entree["nom"])
 	nom.custom_minimum_size = Vector2(215, 0)
-	# ⭐⭐⭐ L'INFO-BULLE (demande de l'auteur, 8 déc. 2026 : « il faudra leur rajouter un tooltip en jeu
-	# pour préciser leurs différentes utilisations ») : ce que la compétence SERT, avec sa
-	# caractéristique. ⚠️ LE TEXTE N'EST PAS ÉCRIT ICI : il vient du CATALOGUE
-	# (`GameConstants.get_utilisation_competence`, une seule fois pour tous les écrans) — l'écrire dans
-	# cet écran en ferait une deuxième version, qui vieillirait à part.
+	# L'info-bulle : ce que la compétence SERT, avec sa caractéristique. Le texte n'est pas écrit ici, il
+	# vient du CATALOGUE (`GameConstants.get_utilisation_competence`, une seule fois pour tous les écrans) —
+	# l'écrire ici en ferait une deuxième version qui vieillirait à part.
 	nom.tooltip_text = _infobulle_competence(id)
-	# Ce que la classe n'enseigne pas reste VISIBLE (le joueur doit savoir que ça existe) mais gris :
-	# c'est le seul moyen de comprendre pourquoi on ne peut pas y toucher.
+	# Ce que la classe n'enseigne pas reste VISIBLE (le joueur doit savoir que ça existe) mais gris : c'est le
+	# seul moyen de comprendre pourquoi on ne peut pas y toucher.
 	nom.modulate = Color.WHITE if de_classe else COULEUR_GRISE
 	ligne.add_child(nom)
 
@@ -114,8 +109,8 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 	ligne.add_child(marque)
 
 	var etat_ligne := {"total": total, "marque": marque, "de_classe": de_classe}
-	# ⚠️ La façon de payer dépend de l'ÉDITION DE LA FICHE, jamais de la partie : c'est elle qui dit
-	# si les compétences se paient en points (3e) ou se choisissent (4e et 5e).
+	# La façon de payer dépend de l'ÉDITION DE LA FICHE, jamais de la partie : c'est elle qui dit si les
+	# compétences se paient en points (3e) ou se choisissent (4e et 5e).
 	match fiche.get_edition():
 		GameConstants.EditionD20.EDITION_3:
 			etat_ligne["moins"] = _creer_bouton_de_signe(ligne, id, -1)
@@ -133,10 +128,9 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 	return ligne
 
 
-## Ce qu'une compétence montre au survol : son nom, la caractéristique qui la porte, et CE QU'ELLE SERT
-## — le texte du CATALOGUE, jamais recopié ici (voir `GameConstants.get_utilisation_competence`).
-## ⚠️ La caractéristique d'une compétence se lit avec `get_stat_caracteristique_competence` (celle que
-## la fiche emploie déjà), et son sigle court avec `get_abrege_stat`.
+## Ce qu'une compétence montre au survol : son nom, la caractéristique qui la porte, et CE QU'ELLE SERT — le
+## texte du CATALOGUE, jamais recopié ici (voir `GameConstants.get_utilisation_competence`). La
+## caractéristique se lit avec `get_stat_caracteristique_competence`, son sigle avec `get_abrege_stat`.
 func _infobulle_competence(id: String) -> String:
 	var nom_competence := id
 	for entree in GameConstants.COMPETENCES:
@@ -215,14 +209,13 @@ func _rafraichir() -> void:
 			continue
 		var ligne: Dictionary = _lignes[id]
 		var de_classe := bool(ligne["de_classe"])
-		# ⭐ LE NOMBRE AFFICHÉ EST CELUI QU'ON JETTE : le modificateur de la CARACTÉRISTIQUE
-		# compris (voir FicheEntite.get_total_competence). Un « Athlétisme +0 » en face d'une Force
-		# de 18 n'apprend rien et fait croire que le personnage ne sait rien faire.
+		# Le nombre affiché est celui qu'on jette : le modificateur de la CARACTÉRISTIQUE compris (voir
+		# FicheEntite.get_total_competence). Un « Athlétisme +0 » en face d'une Force de 18 n'apprend rien.
 		var etiquette := ligne["total"] as Label
 		var total := fiche.get_total_competence(id)
 		etiquette.text = GameConstants.formater_modificateur(total)
-		# …et l'infobulle dit d'où vient la part de la caractéristique : sans elle, un « +4 » en
-		# face d'une case décochée surprendrait autant que le « +0 » d'avant.
+		# …et l'infobulle dit d'où vient la part de la caractéristique : sans elle, un « +4 » en face d'une
+		# case décochée surprendrait.
 		etiquette.tooltip_text = fiche.get_explication_competence(id)
 		(ligne["marque"] as Label).text = fiche.get_marque_competence(id)
 
@@ -239,19 +232,18 @@ func _rafraichir() -> void:
 			plus.tooltip_text = "" if de_classe else "Ta classe ne l'enseigne pas"
 
 		if ligne.has("case"):
-			# ⚠️ set_pressed_no_signal : la case se contente de MONTRER ce que la fiche dit. Une
-			# case cochée par programme qui émettrait `toggled` réécrirait la maîtrise au premier
-			# rafraîchissement.
-			# ⚠️ Et on lit « est MAÎTRISÉE » (degré ≥ 1.0), pas « a un degré » : la demi-maîtrise
-			# d'un barde est un degré de 0.5, qui n'est PAS une maîtrise et ne doit donc rien cocher.
+			# set_pressed_no_signal : la case se contente de MONTRER ce que la fiche dit. Une case cochée par
+			# programme qui émettrait `toggled` réécrirait la maîtrise au premier rafraîchissement.
+			# Et on lit « est MAÎTRISÉE » (degré ≥ 1.0), pas « a un degré » : la demi-maîtrise d'un barde est
+			# un degré de 0.5, qui n'est PAS une maîtrise et ne doit donc rien cocher.
 			var a_la_maitrise := fiche.competence_est_maitrisee(id)
 			var case := ligne["case"] as CheckBox
 			case.set_pressed_no_signal(a_la_maitrise)
-			# ⭐⭐⭐⭐⭐ ET CE QU'UN KIT A APPRIS NE SE DÉCOCHE PAS (6 janv. 2027, le PASSÉ) : la case reste cochée et
-			# GRISÉE, avec sa raison écrite. ⚠️ Sans ce garde, le joueur la décocherait et la verrait se recocher
-			# seule au rafraîchissement suivant — `definir_degre_competence(cle, 0.0)` efface un degré, pas un passé
-			# (voir FicheEntite.est_une_maitrise_de_kit). ⭐ Elle ne mange pas non plus les choix de la classe : le
-			# compte des maîtrisables ne la voit pas.
+			# Ce qu'un KIT a appris ne se décoche pas : la case reste cochée et GRISÉE, avec sa raison écrite.
+			# Sans ce garde, le joueur la décocherait et la verrait se recocher seule au rafraîchissement suivant
+			# — `definir_degre_competence(cle, 0.0)` efface un degré, pas un passé (voir
+			# FicheEntite.est_une_maitrise_de_kit). Elle ne mange pas non plus les choix de la classe : le compte
+			# des maîtrisables ne la voit pas.
 			var du_passe: bool = fiche.est_une_maitrise_de_kit(id)
 			case.disabled = (
 				du_passe
@@ -264,9 +256,9 @@ func _rafraichir() -> void:
 				else ("" if de_classe else "Ta classe ne l'enseigne pas")
 			)
 
-		# ⭐ LA SECONDE CASE, L'EXPERTISE. Elle ne se montre que sur une compétence DÉJÀ maîtrisée —
-		# une expertise double une maîtrise, elle ne la remplace pas — et se désactive quand la
-		# classe a donné toutes ses expertises de ce niveau. Décocher reste possible pour la sienne.
+		# La seconde case, l'expertise. Elle ne se montre que sur une compétence DÉJÀ maîtrisée — une expertise
+		# double une maîtrise, elle ne la remplace pas — et se désactive quand la classe a donné toutes ses
+		# expertises de ce niveau. Décocher reste possible pour la sienne.
 		if ligne.has("expertise"):
 			var expert := fiche.competence_est_expertisee(id)
 			var a_la_maitrise := fiche.competence_est_maitrisee(id)
@@ -289,10 +281,9 @@ func _ecrire_etat() -> void:
 	if def_classe == null:
 		_etat.text = "Ce personnage n'a pas de classe : aucune compétence à distribuer."
 		return
-	# ⚠️ C'est l'ÉDITION DE LA FICHE qui décide comment on paie, PAS ce que la classe déclare : une
-	# même liste de classe porte les DEUX façons de payer (les points de la 3e et le nombre de
-	# choix de la 4e/5e, voir COMPETENCES_DE_CLASSE_PAR_ARCHETYPE), et c'est le personnage qui est
-	# en 3e ou en 5e. Lire les champs de la classe annoncerait des points à un personnage de 5e.
+	# C'est l'ÉDITION DE LA FICHE qui décide comment on paie, PAS ce que la classe déclare : une même liste
+	# de classe porte les DEUX façons de payer (les points de la 3e et le nombre de choix de la 4e/5e, voir
+	# COMPETENCES_DE_CLASSE_PAR_ARCHETYPE), et c'est le personnage qui est en 3e ou en 5e.
 	if fiche.get_edition() == GameConstants.EditionD20.EDITION_3:
 		if def_classe.points_competences_par_niveau <= 0:
 			_etat.text = "%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance." % def_classe.nom
@@ -309,9 +300,8 @@ func _ecrire_etat() -> void:
 		fiche.get_competences_maitrisables_restantes(), def_classe.competences_maitrisables,
 		def_classe.nom, def_classe.competences_maitrisables
 	]
-	# Les EXPERTISES, quand la classe en accorde : c'est ce qui explique la seconde case, et ce qui
-	# prévient le joueur qu'il lui en reste une à donner (le voleur en reçoit une seconde au
-	# niveau 6, et revient ici par la fiche pour la placer).
+	# Les expertises, quand la classe en accorde : c'est ce qui explique la seconde case, et ce qui prévient
+	# le joueur qu'il lui en reste une à donner (le voleur en reçoit une seconde au niveau 6).
 	var expertises := fiche.get_expertises_accordees()
 	if expertises > 0:
 		_etat.text += "  ·  Expertises à choisir : %d sur %d." % [

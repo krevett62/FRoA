@@ -2,13 +2,12 @@ extends Control
 
 ## L'auberge du hub : on y héberge l'équipe pour la nuit.
 ##
-## Ici, AUCUNE règle de jeu : les qualités de service, leur prix PAR PERSONNAGE, ce
-## qu'elles rendent et le fait de soigner viennent tous de `Repos` (et, derrière lui, de
-## `FicheEntite.se_reposer_selon`). Cet écran ne fait que choisir l'équipe, afficher le
-## prix total, débiter l'or et montrer le journal — comme le centre d'entraînement.
+## Aucune règle de jeu ici : les qualités de service, leur prix PAR PERSONNAGE, ce qu'elles rendent et
+## le fait de soigner viennent tous de `Repos` (et, derrière lui, de `FicheEntite.se_reposer_selon`).
+## L'écran choisit l'équipe, affiche le prix total, débite l'or et montre le journal.
 ##
-## Le prix étant par personnage, héberger quatre héros coûte quatre fois le prix : c'est
-## tout l'intérêt d'annoncer le total avant de payer.
+## Le prix étant par personnage, héberger quatre héros coûte quatre fois le prix : d'où le total annoncé
+## avant de payer.
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
@@ -53,10 +52,9 @@ func _ready() -> void:
 		option_equipe.item_selected.connect(_on_equipe_choisie)
 
 	_choisir_equipe_par_defaut()
-	# ⭐⭐⭐ LA PRÉPARATION DES SORTS SE FAIT AUSSI EN VILLE (demande de l'auteur, 9 déc. 2026 : « auberge,
-	# taverne (hub) et camp ») : le camp la montre en clair, et ici — où la place manque — elle s'ouvre
-	# dans une popup. ⚠️ AVANT le premier rafraîchissement, pour que la visibilité du bouton soit déjà
-	# juste (voir _installer_la_preparation).
+	# La préparation des sorts se fait aussi en ville (auberge, taverne, camp) : le camp la montre en clair,
+	# et ici — où la place manque — elle s'ouvre dans une popup. AVANT le premier rafraîchissement, pour que
+	# la visibilité du bouton soit déjà juste (voir _installer_la_preparation).
 	_installer_la_preparation()
 	_rafraichir()
 
@@ -65,9 +63,9 @@ func _ready() -> void:
 ## LA PRÉPARATION DES SORTS (voir ListeDePreparation, partagée avec la taverne et le camp)
 ## ==============================================================================
 
-## ⚠️ TOUT EST CONSTRUIT EN CODE : aucune scène de ville n'a besoin de connaître la préparation, et il
-## n'y a donc qu'un endroit où la lire. Le bouton se pose dans la colonne des services, juste avant
-## « Retour », et la popup est celle des trois écrans (Scenes/Commun/popup_preparation_sort.tscn).
+## Tout est construit en code : aucune scène de ville n'a besoin de connaître la préparation, et il n'y a
+## donc qu'un endroit où la lire. Le bouton se pose dans la colonne des services, juste avant « Retour »,
+## et la popup est celle des trois écrans (Scenes/Commun/popup_preparation_sort.tscn).
 var popup_preparation: PopupPreparationSorts = null
 var btn_preparation: Button = null
 
@@ -92,9 +90,8 @@ func _installer_la_preparation() -> void:
 	btn_preparation.visible = ListeDePreparation.a_preparer_quelqu_un(_get_membres())
 
 
-## ⭐ Le bouton ne s'affiche QUE s'il y a quelqu'un à qui proposer la préparation (voir
-## ListeDePreparation.a_preparer_quelqu_un) : un bouton qui ouvre une fenêtre vide fait croire à un
-## défaut du jeu.
+## Le bouton ne s'affiche QUE s'il y a quelqu'un à qui proposer la préparation (voir
+## ListeDePreparation.a_preparer_quelqu_un).
 func _on_preparer_les_sorts() -> void:
 	if popup_preparation == null:
 		return
@@ -223,9 +220,8 @@ func _rafraichir_membres() -> void:
 		vide.custom_minimum_size = Vector2(500, 0)
 		liste_membres.add_child(vide)
 	else:
-		# ⭐ LE TABLEAU PARTAGÉ (voir TableauPersonnages) : une ligne d'en-tête, puis une ligne par
-		# membre, aux colonnes du SYSTÈME de la partie. C'est le même tableau qu'à la taverne et au
-		# temple — une seule source de vérité pour les colonnes.
+		# Le TABLEAU PARTAGÉ (voir TableauPersonnages) : une ligne d'en-tête, puis une ligne par membre, aux
+		# colonnes du SYSTÈME de la partie. Même tableau qu'à la taverne et au temple.
 		liste_membres.add_child(TableauPersonnages.ligne_d_entete())
 		for perso in membres:
 			var ligne := TableauPersonnages.construire_ligne(
@@ -234,8 +230,8 @@ func _rafraichir_membres() -> void:
 				membres.find(perso),
 				perso
 			)
-			# Le nom est un bouton plat : c'est le seul chemin vers la fiche depuis l'auberge, et son
-			# info-bulle garde le résumé complet (réserves comprises, et le mot « TOMBÉ »).
+			# Le nom est un bouton plat : seul chemin vers la fiche depuis l'auberge ; son info-bulle garde
+			# le résumé complet (réserves comprises, et le mot « TOMBÉ »).
 			var bouton := ligne.get_child(0) as Button
 			if bouton != null:
 				bouton.tooltip_text = _texte_membre(perso)
@@ -277,10 +273,9 @@ func _rafraichir_prix() -> void:
 ## LES MEMBRES DE L'ÉQUIPE
 ## ==============================================================================
 
-## Le résumé d'un membre, pour l'INFO-BULLE de sa ligne : les colonnes montrent l'essentiel, et
-## l'infobulle dit le reste — les réserves d'endurance, le palier de fatigue en clair, et le mot
-## « TOMBÉ ». ⭐ Le texte lui-même vient du TABLEAU (TableauPersonnages.resume) : l'auberge, la
-## taverne et le temple disent donc exactement la même chose.
+## Le résumé d'un membre, pour l'INFO-BULLE de sa ligne : les colonnes montrent l'essentiel, l'infobulle
+## dit le reste (réserves d'endurance, palier de fatigue, le mot « TOMBÉ »). Le texte vient du TABLEAU
+## (TableauPersonnages.resume) : l'auberge, la taverne et le temple disent la même chose.
 func _texte_membre(perso: FicheEntite) -> String:
 	return TableauPersonnages.resume(perso)
 
@@ -289,10 +284,9 @@ func _texte_membre(perso: FicheEntite) -> String:
 ## QUI PEUT DORMIR ICI
 ## ==============================================================================
 
-## ⭐ QUI PEUT DORMER ICI : la décision n'est pas prise par l'écran, elle est dans GameState (voir
-## get_equipes_a_l_auberge) — une équipe GARÉE campe dehors, même devant la porte : elle n'a ni lit,
-## ni soin. Le nom local est gardé parce que c'est le mot de l'auberge, mais la règle est la même
-## partout (temple, entraînement).
+## Qui peut dormir ici : la décision n'est pas prise par l'écran, elle est dans GameState (voir
+## get_equipes_a_l_auberge) — une équipe GARÉE campe dehors, même devant la porte : elle n'a ni lit ni
+## soin. Le nom local est gardé parce que c'est le mot de l'auberge.
 func _get_equipes_hebergeables() -> Array[PartyData]:
 	return GameState.get_equipes_a_l_auberge()
 

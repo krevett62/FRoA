@@ -1,12 +1,12 @@
 class_name TempsJeu
 extends Resource
 
-## L'HORLOGE DU JEU : un jour et une heure. C'est une **donnée pure** — les règles qui s'y
-## accrochent vivent ailleurs : les capacités journalières dans GameState (à l'aube), le
-## danger des routes dans FicheRegion et Voyage (la nuit).
+## L'horloge du jeu : un jour et une heure. Donnée pure — les règles qui s'y accrochent vivent ailleurs :
+## les capacités journalières dans GameState (à l'aube), le danger des routes dans FicheRegion et Voyage
+## (la nuit).
 ##
-## Tout est en heures DÉCIMALES (16,209 h), comme les durées de Voyage : la conversion en
-## « 16 h 13 » ne se fait qu'à l'affichage.
+## Tout est en heures DÉCIMALES (16,209 h), comme les durées de Voyage : la conversion en « 16 h 13 » ne se
+## fait qu'à l'affichage.
 
 ## Heure de l'aube : la nuit se termine et les capacités « par jour » reviennent
 const AUBE: float = 6.0
@@ -28,9 +28,8 @@ func _init(debut_jour: int = 1, debut_heure: float = 8.0) -> void:
 # LE TEMPS PASSE
 # ==============================================================================
 
-## Fait avancer l'horloge et renvoie le NOMBRE D'AUBES FRANCHIES (0, 1, 2...).
-## C'est ce qui permet à l'appelant de faire ce qui revient chaque jour sans que l'horloge
-## ait besoin de savoir quoi que ce soit du jeu.
+## Fait avancer l'horloge et renvoie le NOMBRE D'AUBES FRANCHIES (0, 1, 2...), ce qui permet à l'appelant de
+## faire ce qui revient chaque jour sans que l'horloge sache quoi que ce soit du jeu.
 func avancer(heures: float) -> int:
 	if heures <= 0.0:
 		return 0
@@ -59,8 +58,8 @@ func avancer_jusqu_a(cible: float, minimum: float = 0.0) -> int:
 	return avancer(avance)
 
 
-## Une COPIE avancée de `heures` heures. Elle sert à juger un moment d'un trajet (fait-il
-## nuit à cette heure-là ?) sans toucher à l'horloge réelle : les règles n'écrivent jamais.
+## Une COPIE avancée de `heures` heures : sert à juger un moment d'un trajet (fait-il nuit à cette heure-là ?)
+## sans toucher à l'horloge réelle — les règles n'écrivent jamais.
 func dupliquer_decale(heures: float) -> TempsJeu:
 	var copie := TempsJeu.new(jour, heure)
 	copie.avancer(heures)
@@ -106,8 +105,7 @@ func get_texte() -> String:
 	return "Jour %d — %s (%s)" % [jour, get_heure_texte(), get_periode_texte()]
 
 
-## L'HEURE EN MINUTES depuis l'origine de la partie (jour 1, 0 h = 0). C'est le repère des DÉLAIS
-## COURTS : comparer « jour 2, 14 h » à « jour 1, 22 h » à la main est pénible, et c'est pourtant
-## tout ce que demande un autel qu'on ne peut prier qu'une fois par heure (voir `Usage.est_disponible`).
+## L'HEURE EN MINUTES depuis l'origine de la partie (jour 1, 0 h = 0). C'est le repère des DÉLAIS COURTS :
+## comparer « jour 2, 14 h » à « jour 1, 22 h » à la main est pénible (voir `Usage.est_disponible`).
 func get_minutes_totales() -> float:
 	return float(jour - 1) * HEURES_PAR_JOUR * 60.0 + heure * 60.0

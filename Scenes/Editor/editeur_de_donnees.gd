@@ -1,31 +1,23 @@
 class_name EditeurDeDonnees
 extends Control
 
-## ⭐⭐⭐⭐⭐ L'ÉDITEUR DE DONNÉES DU JEU — FABRIQUÉ AUTOUR DE LA CLASSE CHOISIE (24 déc. 2026).
+## L'éditeur de données du jeu — fabriqué autour de la CLASSE choisie.
 ##
-## Demande de l'auteur : « une scène (dans "Scenes/Editor" si jamais on la crée) qui permettrait de créer/éditer/
-## sauvegarder les ressources utilisées dans le jeu (je pense notamment à nos définitions/fiches). Ce serait simplement
-## une interface plus agréable pour la création/édition de data dans le jeu » — puis, sur la forme : « je voyais plutôt A
-## en effet un écran piloté par la classe sélectionnée ça me paraît super. Pour le lieu une scène que je peux ouvrir par
-## F6 ici ou le fameux F10 en jeu (sur un bouton de la fenêtre peut-être) ».
+## Il choisit une FAMILLE (`CatalogueDeDonnees` dit quelle classe, quels dossiers, quel script), il en LISTE
+## les fichiers (des chemins, pas des ressources chargées — 1 400 objets s'énumèrent en un instant), et il
+## monte sur la fiche choisie le FORMULAIRE GÉNÉRIQUE (`FormulaireDeRessource`), qui se fabrique à partir de
+## la classe. Il n'y a donc ici aucune liste de champs : ajouter un champ à `FicheItem` le fait apparaître
+## dans cet écran sans qu'on y touche.
 ##
-## ⚠️⚠️ CE QU'IL EST, ET CE QU'IL N'EST PAS : il choisit une FAMILLE (`CatalogueDeDonnees` dit quelle classe, quels
-## dossiers, quel script), il en LISTE les fichiers (des chemins, pas des ressources chargées — 1 400 objets s'énumèrent
-## en un instant), et il monte sur la fiche choisie le FORMULAIRE GÉNÉRIQUE (`FormulaireDeRessource`), qui se fabrique à
-## partir de la classe. **Il n'y a donc ici aucune liste de champs, aucune fiche connue par son nom** : ajouter un champ à
-## `FicheItem` demain le fait apparaître dans cet écran sans qu'on y touche.
+## Il ne renomme ni ne déplace jamais rien : renommer un `.tres` change son UID et casse les fiches qui
+## pointent dessus. Il écrit le CONTENU d'un fichier existant, il en crée un neuf à côté, il en duplique un.
 ##
-## ⚠️⚠️ IL NE RENOMME NI NE DÉPLACE JAMAIS RIEN (décision de l'auteur : « pas de déplacement ou de renommage comme tu le
-## dis on évite ce qui peut casser les autres ressources »). Il écrit le CONTENU d'un fichier existant, il en crée un
-## neuf à côté, il en duplique un — c'est tout. Renommer un `.tres` change son UID et casse les fiches qui pointent
-## dessus ; rien ici ne peut le faire.
+## Il n'écrit que sur demande : « Enregistrer » (ou Ctrl+S). Une fiche ouverte puis abandonnée ne touche pas
+## au disque, et changer de fichier avec des modifications en attente demande confirmation.
 ##
-## ⚠️ ET IL N'ÉCRIT QUE SUR DEMANDE : « Enregistrer » (ou Ctrl+S). Une fiche ouverte puis abandonnée ne touche pas au
-## disque, et changer de fichier avec des modifications en attente demande confirmation.
-##
-## ⚠️ `res://` EST EN LECTURE SEULE DANS UN JEU EXPORTÉ : cet écran est un outil de DÉVELOPPEMENT, à ouvrir par F6 dans
-## l'éditeur ou par le menu F10 en jeu (lui-même derrière `GameConstants.DEBUG_ENABLED`). Il n'a rien à faire dans une
-## version livrée, et `MenuDebug` ne le propose donc que quand le debug est allumé.
+## `res://` est en lecture seule dans un jeu exporté : cet écran est un outil de DÉVELOPPEMENT, à ouvrir par
+## F6 dans l'éditeur ou par le menu F10 en jeu (lui-même derrière `GameConstants.DEBUG_ENABLED`), donc
+## seulement quand le debug est allumé.
 
 ## La largeur de la colonne des fichiers : assez pour lire « SRPG_FE/iron_sword », pas plus.
 const LARGEUR_DE_LA_LISTE: int = 420
@@ -79,7 +71,7 @@ func est_modifie() -> bool:
 	return _modifie
 
 
-## LE FORMULAIRE MONTÉ (l'essai y lit ses contrôles).
+## Le formulaire monté.
 func formulaire() -> FormulaireDeRessource:
 	return _formulaire
 
@@ -95,14 +87,14 @@ func choisir_famille(nom: String) -> bool:
 	return false
 
 
-## LA RECHERCHE, telle que la barre du haut la remplit (l'essai s'en sert aussi).
+## La recherche, telle que la barre du haut la remplit.
 func chercher(texte: String) -> void:
 	_recherche.text = texte
 	lister()
 
 
-## LISTER LA FAMILLE COURANTE : on ramasse des CHEMINS (voir `CatalogueDeDonnees.fichiers`), on applique le filtre, et on
-## garde l'ordre alphabétique du disque. La fiche ouverte reste sélectionnée si elle est toujours là.
+## Lister la famille courante : on ramasse des CHEMINS (voir `CatalogueDeDonnees.fichiers`), on applique le
+## filtre, et on garde l'ordre alphabétique du disque. La fiche ouverte reste sélectionnée si elle est là.
 func lister() -> void:
 	_fichiers = CatalogueDeDonnees.fichiers(_famille.get("dossiers", []))
 	_liste.clear()
@@ -131,8 +123,8 @@ func charger(chemin: String) -> bool:
 	return true
 
 
-## ENREGISTRER LA FICHE OUVERTE, dans SON fichier (jamais ailleurs). Rend l'erreur de Godot, pour que l'essai puisse la
-## regarder : `OK` quand tout va bien.
+## Enregistrer la fiche ouverte, dans SON fichier (jamais ailleurs). Rend l'erreur de Godot : `OK` quand tout
+## va bien.
 func enregistrer() -> int:
 	var ressource := _formulaire.ressource()
 	if ressource == null or _chemin.is_empty():
@@ -144,9 +136,9 @@ func enregistrer() -> int:
 	return erreur
 
 
-## FABRIQUER UNE FICHE NEUVE dans un dossier, sous un nom de fichier. ⚠️ Deux choses y sont posées d'office : l'`id`
-## (toutes les fiches en ont un, et c'est la clé par laquelle le jeu les retrouve — l'identifiant du fichier est le choix
-## le plus sûr), et rien d'autre : le nom, les valeurs, c'est l'auteur qui les écrit.
+## Fabriquer une fiche neuve dans un dossier, sous un nom de fichier. Deux choses y sont posées d'office : l'`id`
+## (toutes les fiches en ont un, et c'est la clé par laquelle le jeu les retrouve — l'identifiant du fichier est
+## le choix le plus sûr), et rien d'autre.
 func nouvelle(nom_du_fichier: String, dossier: String) -> int:
 	var nom := nom_du_fichier.strip_edges()
 	if nom.is_empty() or dossier.is_empty():
@@ -167,17 +159,17 @@ func nouvelle(nom_du_fichier: String, dossier: String) -> int:
 	if erreur != OK:
 		_rafraichir_l_etat(erreur)
 		return erreur
-	# ⚠️ LE FICHIER EXISTE POUR LE JEU TOUT DE SUITE, MAIS L'ÉDITEUR DE GODOT NE LE VERRA QU'AU PROCHAIN BALAYAGE : c'est sa
-	# règle à lui (un fichier écrit par un programme lui est annoncé au retour de la fenêtre), et rien ici n'y peut rien.
+	# Le fichier existe pour le jeu tout de suite, mais l'éditeur de Godot ne le verra qu'au prochain balayage :
+	# c'est sa règle à lui (un fichier écrit par un programme lui est annoncé au retour de la fenêtre).
 	lister()
 	charger(chemin)
 	_selectionner(chemin)
 	return OK
 
 
-## DUPLIQUER LA FICHE OUVERTE À CÔTÉ D'ELLE-MÊME, sous un autre nom : c'est ainsi qu'on part d'une fiche qui ressemble
-## au lieu de tout retaper. ⚠️ La copie est PROFONDE (`duplicate(true)`) : ses listes de références ne sont pas partagées
-## avec l'originale.
+## Dupliquer la fiche ouverte à côté d'elle-même, sous un autre nom : c'est ainsi qu'on part d'une fiche qui
+## ressemble au lieu de tout retaper. La copie est PROFONDE (`duplicate(true)`) : ses listes de références ne
+## sont pas partagées avec l'originale.
 func dupliquer_sous(nom_du_fichier: String) -> int:
 	var ressource := _formulaire.ressource()
 	var nom := nom_du_fichier.strip_edges()
@@ -202,8 +194,8 @@ func dupliquer_sous(nom_du_fichier: String) -> int:
 
 
 ## ==============================================================================
-## L'INTERFACE — bâtie en code, comme les écrans d'essai du projet : aucune scène à tenir à jour, et l'écran s'ouvre
-## aussi bien dans l'éditeur (F6) qu'au milieu d'une partie (F10).
+## L'INTERFACE — bâtie en code : aucune scène à tenir à jour, et l'écran s'ouvre aussi bien dans l'éditeur (F6)
+## qu'au milieu d'une partie (F10).
 ## ==============================================================================
 
 func _construire_l_interface() -> void:
@@ -241,9 +233,9 @@ func _construire_l_interface() -> void:
 	_recherche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_recherche.text_changed.connect(func(_texte: String) -> void: lister())
 	barre.add_child(_recherche)
-	# ⭐ LES GROUPES SONT REPLIÉS À L'OUVERTURE (voir `FormulaireDeRessource._ajouter_un_titre`) : ce bouton offre l'inverse
-	# d'un clic — tout voir d'un coup quand on cherche un champ dont on ne connaît pas le groupe, ou tout refermer pour
-	# retrouver la carte de la fiche. ⚠️ Il NE VAUT QUE POUR LE FORMULAIRE, et le formulaire retient la demande.
+	# Les groupes sont repliés à l'ouverture (voir `FormulaireDeRessource._ajouter_un_titre`) : ce bouton offre
+	# l'inverse d'un clic — tout voir d'un coup, ou tout refermer pour retrouver la carte de la fiche. Il ne
+	# vaut que pour le formulaire, et le formulaire retient la demande.
 	_tout_deplier = CheckButton.new()
 	_tout_deplier.text = "Tout déplier"
 	_tout_deplier.focus_mode = Control.FOCUS_NONE
@@ -305,8 +297,8 @@ func _bouton(texte: String, action: Callable) -> Button:
 	return bouton
 
 
-## ⚠️ CTRL+S ENREGISTRE, COMME PARTOUT AILLEURS — et rien d'autre ne réagit au clavier, pour ne pas voler une touche au
-## reste : l'écran ne consomme que ce raccourci.
+## Ctrl+S enregistre, comme partout ailleurs — et rien d'autre ne réagit au clavier, pour ne pas voler une
+## touche au reste : l'écran ne consomme que ce raccourci.
 func _unhandled_key_input(evenement: InputEvent) -> void:
 	var touche := evenement as InputEventKey
 	if touche == null or not touche.pressed or not touche.ctrl_pressed:
@@ -349,9 +341,9 @@ func _correspond(chemin: String) -> bool:
 	return filtre.is_empty() or chemin.to_lower().contains(filtre)
 
 
-## LE LIBELLÉ COURT D'UN CHEMIN : « res://Resources/Items/SRPG_FE/hand_axe.tres » s'affiche « Items/SRPG_FE/hand_axe ».
-## ⚠️ On garde le DOSSIER (il distingue deux homonymes d'un même jeu de règles) et on laisse tomber ce qui est le même
-## partout : le préfixe du projet et l'extension. Un dossier passe par la même fonction sans dommage.
+## Le libellé court d'un chemin : « res://Resources/Items/SRPG_FE/hand_axe.tres » s'affiche
+## « Items/SRPG_FE/hand_axe ». On garde le DOSSIER (il distingue deux homonymes d'un même jeu de règles) et on
+## laisse tomber ce qui est le même partout : le préfixe du projet et l'extension.
 func _libelle(chemin: String) -> String:
 	var court := chemin.trim_prefix("res://Resources/").trim_prefix("res://")
 	return court.trim_suffix(".tres")
@@ -364,16 +356,16 @@ func _rang_de(chemin: String) -> int:
 	return -1
 
 
-## ⚠️ `ItemList.select(-1)` N'EST PAS UNE SÉLECTION VIDE, c'est un index hors liste : on ne le pose que si le fichier est
-## vraiment là (une fiche neuve écrite ailleurs que dans le dossier de la famille, ce que fait l'essai, n'y est pas).
+## `ItemList.select(-1)` n'est pas une sélection vide, c'est un index hors liste : on ne le pose que si le
+## fichier est vraiment là (une fiche neuve écrite ailleurs que dans le dossier de la famille n'y est pas).
 func _selectionner(chemin: String) -> void:
 	var rang := _rang_de(chemin)
 	if rang >= 0:
 		_liste.select(rang)
 
 
-## ⚠️ CHANGER DE FICHE AVEC DES MODIFICATIONS EN ATTENTE DEMANDE CONFIRMATION : c'est la seule façon d'éviter qu'un clic
-## perdu efface un quart d'heure de saisie.
+## Changer de fiche avec des modifications en attente demande confirmation : c'est la seule façon d'éviter
+## qu'un clic perdu efface un quart d'heure de saisie.
 func _ouvrir_la_selection(index: int) -> void:
 	var chemin := str(_liste.get_item_metadata(index))
 	if chemin == _chemin:
@@ -413,8 +405,8 @@ func _demander_une_copie() -> void:
 	)
 
 
-## UNE PETITE FENÊTRE QUI DEMANDE UN NOM DE FICHIER (et, quand il y a lieu, dans quel sous-dossier l'écrire — les objets
-## vivent dans « Items/SRPG_FE », « Items/d20_custom »…, et c'est à l'auteur de dire où va la fiche neuve).
+## Une petite fenêtre qui demande un nom de fichier (et, quand il y a lieu, dans quel sous-dossier l'écrire —
+## les objets vivent dans « Items/SRPG_FE », « Items/d20_custom »…).
 func _demander_un_nom(titre: String, dossiers: Array, ensuite: Callable) -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = titre
@@ -480,17 +472,16 @@ func _rafraichir_l_etat(erreur: int = OK) -> void:
 		_etat.text = "Aucune fiche ouverte."
 		return
 	var marque := "  ●  MODIFIÉ — non enregistré" if _modifie else "  ●  enregistré"
-	# ⚠️⚠️ LA CLASSE VIENT DU SCRIPT, PAS DE `get_class()` : celui-ci répond « Resource » pour toute ressource écrite en
-	# GDScript, donc l'écran annonçait « Resource » là où l'auteur attend « FicheItem ». C'est le NOM GLOBAL du script
-	# qui dit ce que la fiche est vraiment.
+	# La classe vient du SCRIPT, pas de `get_class()` : celui-ci répond « Resource » pour toute ressource écrite
+	# en GDScript. C'est le nom GLOBAL du script qui dit ce que la fiche est vraiment.
 	var classe := ressource.get_class()
 	if ressource.get_script() != null:
 		classe = (ressource.get_script() as Script).get_global_name()
 	_etat.text = "%s   —   %s%s" % [_libelle(_chemin), classe, marque]
 
 
-## ⚠️ UNE PROPRIÉTÉ EXISTE-T-ELLE ? On le demande à la liste des propriétés, jamais à `get()` : celui-ci écrit une erreur
-## dans la console pour un nom inconnu, et une table de données ne doit pas polluer le journal du jeu.
+## Une propriété existe-t-elle ? On le demande à la liste des propriétés, jamais à `get()` : celui-ci écrit
+## une erreur dans la console pour un nom inconnu, et une table de données ne doit pas polluer le journal.
 func _a_la_propriete(ressource: Resource, nom: String) -> bool:
 	for info in ressource.get_property_list():
 		if str(info["name"]) == nom:

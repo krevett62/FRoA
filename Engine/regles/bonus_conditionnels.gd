@@ -1,56 +1,35 @@
 class_name BonusConditionnels
 extends RefCounted
 
-## ⭐⭐⭐⭐⭐ LES EFFETS CONDITIONNELS, LUS AU MOMENT DU COUP (22 déc. 2026).
+## Les effets conditionnels, lus AU MOMENT DU COUP.
 ##
-## Demande de l'auteur : « je donne le raceID humain et un effet +1 to hit, et encore la raceID humain et un effet +2
-## damage : cela est-il possible à cabler ou trop en dehors de ce qu'on a déjà ? Parce que le +1 to hit c'est lu à un
-## moment bien différent du +2 dégâts et ça veut dire qu'à chaque fois il faut checker classe/race de la cible… est-ce
-## trop lourd ? » — puis sa précision, qui est le cœur de la chose : « je parle de l'inverse : si je cible un humain
-## alors je bénéficie de +1 pour toucher et +2 aux dégâts ».
+## On lit UNE FOIS PAR COUP, pas une fois par ligne de code : le coup se résout dans une seule fonction
+## (`ReglesD20.resoudre_attaque_contre`), qui tient les deux combattants dans la main. C'est là que ce fichier est
+## appelé, et il rend le paquet complet que les étapes se partagent — un bonus au toucher et un bonus aux dégâts
+## sont remplis par la même lecture. La donnée vit dans les FICHES : les entrées `EffetConditionnel` portées par
+## ce qui frappe et par ce qui encaisse (aucune table dans `GameConstants`).
 ##
-## ⭐⭐⭐⭐ LA RÉPONSE TIENT EN UNE PHRASE : **on lit UNE FOIS PAR COUP, pas une fois par ligne de code.** Le coup se
-## résout dans une seule fonction (`ReglesD20.resoudre_attaque_contre`), qui tient les DEUX combattants dans la main :
-## c'est là que ce fichier est appelé, et il rend le paquet complet que les étapes se partagent. Rien, ensuite, ne
-## redemande la race, la classe ou l'arme de quiconque — et les deux exemples de l'auteur (un bonus au toucher, un bonus
-## aux dégâts) sont remplis par la MÊME lecture, lus à deux moments différents.
+## Un calcul par cible : un pouvoir qui touche plusieurs personnes en juge une par une, d'où `du_coup` qui prend
+## UNE cible et jamais une liste.
 ##
-## ⚠️⚠️ OÙ LA DONNÉE VIT, ET CE FUT UNE CORRECTION DE SA PART (22 déc. 2026) : « je t'avoue que je ne comprends pas le
-## principe d'avoir ce BONUS_CONTRE_PEUBLES qui liste une constante de bonus dans le code (ça pollue les milliers de
-## constantes qu'on a déjà) ». Il avait raison : il n'y a donc PLUS de table dans `GameConstants`, et rien d'autre à
-## lire que les FICHES — les entrées `EffetConditionnel` portées par ce qui frappe et par ce qui encaisse.
+## Le paquet est rangé par CIBLE D'EFFET, et non par étape du coup : chaque système lit SES statistiques, à SES
+## moments. Les deux listes ci-dessous sont tout ce qu'il y a à toucher pour ouvrir une cible de plus — une
+## cible qui n'est dans aucune des deux est ignorée en silence (un effet qui vise des PV, un état, une
+## résistance).
 ##
-## ⚠️ UN CALCUL PAR CIBLE, ET C'EST VOULU (sa réponse du même jour : « en effet ça fait un calcul par cible on est
-## d'accord ») : un pouvoir qui touche plusieurs personnes en juge donc une par une. C'est pourquoi `du_coup` prend UNE
-## cible, et jamais une liste.
+## Les deux côtés ne se mélangent pas : ce qui frappe se donne de l'attaque, jamais de la défense, et ce qui
+## encaisse se donne de la défense, jamais de l'attaque — l'effet va au bénéfice de son porteur.
 ##
-## ⭐⭐⭐⭐⭐ LE PAQUET EST RANGÉ PAR **CIBLE D'EFFET**, ET NON PAR ÉTAPE DU COUP (22 déc. 2026, seconde demande de
-## l'auteur : « le minimum que ces bonus conditionnels doivent pouvoir affecter est l'ensemble des défenses (CA, jets de
-## sauvegardes), les stats dérivées du d100/srpg (att, def, matt, mdef), les trois stats listées ci-dessus (bonus
-## touche, bonus critique, bonus power), les stats utiles au d20 (bonus degats, spell attack bonus) et le nombre
-## d'attaques »). C'est la seule forme qui tienne : chaque système lit SES statistiques, à SES moments, et un seul
-## endroit dit qui peut donner quoi.
+## Elle ne consomme aucun dé : les formules sont lues à leur MOYENNE (`DiceUtils.get_mean_value`, qui ne lance
+## rien), un « 1d6 » valant donc 3 — l'ordre des tirages d'un combat ne bouge jamais, et l'aperçu affiché dit ce
+## que le dé fera.
 ##
-## ⚠️⚠️ LES DEUX LISTES CI-DESSOUS SONT TOUT CE QU'IL Y A À TOUCHER POUR OUVRIR UNE CIBLE DE PLUS. Y ajouter un nom
-## d'énuméré la fait vivre ; l'oublier la laisse muette — et c'est le comportement qui protège tout l'existant : une
-## cible qui n'est dans aucune des deux est ignorée en silence (un effet qui vise des PV, un état, une résistance).
-##
-## ⚠️ LES DEUX CÔTÉS NE SE MÉLANGENT PAS, et c'est la règle de l'auteur (« au bénéfice du porteur ») : ce qui frappe
-## se donne de l'attaque, jamais de la défense, et ce qui encaisse se donne de la défense, jamais de l'attaque. C'est
-## ce qui rend une armure « qui protège mieux contre les lances » possible, et c'est le sens de sa correction.
-##
-## ⚠️⚠️ ELLE NE CONSOMME AUCUN DÉ, ET C'EST UNE GARANTIE, PAS UN HASARD : les formules sont lues à leur MOYENNE
-## (`DiceUtils.get_mean_value`, qui ne lance rien) — un « 1d6 » vaut donc 3. L'ordre des tirages d'un combat ne bouge
-## jamais, exactement comme pour le bonus conditionnel des sauvegardes (`ReglesD20.bonus_de_sauvegarde_contre`), et
-## l'aperçu affiché dit ce que le dé fera. ⚠️ C'est aussi ce qui permet à `Tests/test_bonus_conditionnels.gd` de
-## comparer deux coups à GRAINE ÉGALE : les mêmes dés tombent, et le seul écart est la donnée des fiches.
-##
-## ⚠️ CE QU'ELLE NE LIT PAS ENCORE : les entrées portées par les ÉTATS (`etats_actifs`) et par la main secondaire. Comme
-## les deux listes ci-dessous, ce sont des PORTEURS de plus, pas une autre mécanique.
+## Ce qu'elle ne lit pas encore : les entrées portées par les ÉTATS (`etats_actifs`) et par la main secondaire —
+## des porteurs de plus, pas une autre mécanique.
 
-## CE QUE CELUI QUI FRAPPE SE DONNE À LUI-MÊME : tout ce qui attaque, blesse, touche, critique ou frappe plus souvent.
-## ⚠️ `ATTAQUE` sert aux DEUX systèmes (voir GameConstants.EffectTarget) : le bonus d'attaque de la classe en d20, la
-## Force en d100 — et `MAGIE` est la seconde attaque du d100, celle d'un pouvoir.
+## Ce que celui qui frappe se donne à lui-même : tout ce qui attaque, blesse, touche, critique ou frappe plus
+## souvent. `ATTAQUE` sert aux DEUX systèmes (voir GameConstants.EffectTarget) : le bonus d'attaque de la classe
+## en d20, la Force en d100 ; `MAGIE` est la seconde attaque du d100, celle d'un pouvoir.
 const CIBLES_DU_FRAPPEUR: Array[int] = [
 	GameConstants.EffectTarget.ATTAQUE,
 	GameConstants.EffectTarget.MAGIE,
@@ -62,8 +41,8 @@ const CIBLES_DU_FRAPPEUR: Array[int] = [
 	GameConstants.EffectTarget.BONUS_PUISSANCE,
 ]
 
-## CE QUE CELUI QUI ENCAISSE SE DONNE À LUI-MÊME : les défenses, et elles seules — la CA, les quatre défenses du d100
-## (`DEFENSE` et `MDF`) et les trois sauvegardes (`VIG`, `REF`, `VOL`, plus « toutes les sauvegardes »).
+## Ce que celui qui encaisse se donne à lui-même : les défenses, et elles seules — la CA, les quatre défenses du
+## d100 (`DEFENSE` et `MDF`) et les trois sauvegardes (`VIG`, `REF`, `VOL`, plus « toutes les sauvegardes »).
 const CIBLES_DE_LA_CIBLE: Array[int] = [
 	GameConstants.EffectTarget.AC,
 	GameConstants.EffectTarget.DEFENSE,
@@ -78,28 +57,26 @@ const CIBLES_DE_LA_CIBLE: Array[int] = [
 ## Ce que CE coup déclenche, sous la forme
 ## `{ "valeurs": { <cible d'effet>: total, … }, "raisons": Array[String] }`.
 ##
-## ⚠️ LES VALEURS SONT INDEXÉES PAR `GameConstants.EffectTarget` (voir `valeur`), donc un système ne lit que ce qui le
-## concerne : le d20 `ATTAQUE`, `ATTAQUE_SORT`, `AC`, `DEGATS` et les sauvegardes ; le d100/SRPG les mêmes plus
+## Les valeurs sont indexées par `GameConstants.EffectTarget` (voir `valeur`), donc un système ne lit que ce qui
+## le concerne : le d20 `ATTAQUE`, `ATTAQUE_SORT`, `AC`, `DEGATS` et les sauvegardes ; le d100/SRPG les mêmes plus
 ## `MAGIE`, `DEFENSE`, `MDF` ; le mode stratégique les trois `BONUS_*`.
 ##
-## `raisons` nomme les entrées qui ont parlé, en clair (« fort contre « hache » ») : c'est ce qu'un essai lit, et ce
-## qu'un écran pourrait montrer un jour. ⚠️ Le JOURNAL du combat reste muet, et c'est la décision de l'auteur (22 déc.
-## 2026) : « si un tel objet est créé sa description doit l'expliquer en premier lieu » — c'est donc la fiche qui
-## explique, pas le journal.
+## `raisons` nomme les entrées qui ont parlé, en clair (« fort contre « hache » »). Le JOURNAL du combat reste
+## muet : c'est la fiche qui explique, pas le journal.
 static func du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite = null, main_secondaire: bool = false) -> Dictionary:
 	var paquet := {
 		"valeurs": {} as Dictionary,
 		"raisons": [] as Array[String],
 	}
-	# ⚠️ SANS LES DEUX COMBATTANTS, IL N'Y A RIEN À DIRE : un appelant qui ne sait pas qui il vise n'obtient pas un
+	# Sans les deux combattants, il n'y a rien à dire : un appelant qui ne sait pas qui il vise n'obtient pas un
 	# bonus deviné, il obtient le silence.
 	if attaquant == null or defenseur == null:
 		return paquet
 
-	# ⭐⭐⭐ LES DEUX CÔTÉS PARLENT, ET CHACUN POUR SOI : ce que l'attaquant UTILISE se lit sur la défense de l'autre,
-	# ce que le défenseur PORTE se lit sur l'attaque de l'autre. L'effet va toujours à SON PORTEUR — c'est la règle de
-	# l'auteur (« au bénéfice du porteur »), et c'est ce qui rend une armure possible.
+	# Les deux côtés parlent, et chacun pour soi : ce que l'attaquant UTILISE se lit sur la défense de l'autre, ce
+	# que le défenseur PORTE se lit sur l'attaque de l'autre. L'effet va toujours à SON PORTEUR, c'est ce qui rend
+	# une armure possible.
 	var ce_qui_frappe := categorie_de_ce_qui_frappe(attaquant, capacite)
 	var ce_qui_encaisse := categorie_portee_par(defenseur)
 
@@ -111,25 +88,24 @@ static func du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		if entree.correspond([ce_qui_frappe], attaquant.race, attaquant.classe):
 			_ajouter(paquet, entree, false)
 
-	# ⭐⭐⭐⭐⭐ LES BOOST/CURSE À `targettype` PRÉCIS (13 janv. 2027) : ce sont des conditions « contre ce type »,
-	# portées par les états actifs ou les capacités passives des deux combattants. Chacun parle quand l'AUTRE est
-	# du type visé : ce que l'attaquant porte contre le type du défenseur va à ses propres jets, et ce que le
-	# défenseur porte contre le type de l'attaquant va à ses propres défenses. Comme tout le reste ici, ces
-	# montants ne sont lus qu'UNE FOIS par coup et ne tirent aucun dé.
+	# Les BOOST/CURSE à `targettype` précis : des conditions « contre ce type », portées par les états actifs ou
+	# les capacités passives des deux combattants. Chacun parle quand l'AUTRE est du type visé : ce que l'attaquant
+	# porte contre le type du défenseur va à ses propres jets, et l'inverse à ses propres défenses. Lus une fois
+	# par coup, sans dé.
 	for modif in attaquant.modificateurs_contre_le_type(defenseur.type_entite):
 		_ajouter_modificateur_contre_type(paquet, attaquant, modif, true)
 	for modif in defenseur.modificateurs_contre_le_type(attaquant.type_entite):
 		_ajouter_modificateur_contre_type(paquet, defenseur, modif, false)
 
-	# ⭐⭐⭐⭐⭐ LES BONUS PASSIFS D'OBJET « CONTRE » (13 janv. 2027) : les quatre dictionnaires par TYPE D'ENTITÉ et
-	# celui de CA par TYPE D'EFFET/DÉGÂTS (`FicheItem`) se lisent ici, une seule fois par coup, comme le reste.
+	# Les bonus passifs d'objet « contre » : les quatre dictionnaires par TYPE D'ENTITÉ et celui de CA par TYPE
+	# D'EFFET/DÉGÂTS (`FicheItem`), lus ici une seule fois par coup.
 	_ajouter_les_bonus_des_objets(paquet, attaquant, defenseur, capacite, main_secondaire)
 
 	return paquet
 
 
-## LA VALEUR D'UNE CIBLE DANS LE PAQUET, ou 0 quand rien ne l'a visée — c'est la lecture que font tous les systèmes,
-## et elle ne peut pas se tromper de clé (un `get` sur un nom mal orthographié rendrait 0 en silence).
+## La valeur d'une cible dans le paquet, ou 0 quand rien ne l'a visée — la lecture que font tous les systèmes, et
+## qui ne peut pas se tromper de clé (un `get` sur un nom mal orthographié rendrait 0 en silence).
 static func valeur(paquet: Dictionary, cible: GameConstants.EffectTarget) -> int:
 	if paquet.is_empty():
 		return 0
@@ -137,9 +113,9 @@ static func valeur(paquet: Dictionary, cible: GameConstants.EffectTarget) -> int
 	return int(valeurs.get(cible, 0))
 
 
-## LA CIBLE D'EFFET D'UNE ATTAQUE DU d100, par son nom de fiche : les deux attaques de `STATS_DERIVEES_D100`
-## (« attaque » = la Force, « magie » = l'Intelligence). ⚠️ C'est le NOM qui vient de là, jamais d'une table parallèle :
-## un système qui écrirait « attaque » pour un sort se tromperait d'une seule lettre, et l'aperçu mentirait.
+## La cible d'effet d'une attaque du d100, par son nom de fiche : les deux attaques de `STATS_DERIVEES_D100`
+## (« attaque » = la Force, « magie » = l'Intelligence). C'est le NOM qui vient de là, jamais d'une table
+## parallèle.
 static func cible_de_l_attaque_d100(nom_stat: String) -> GameConstants.EffectTarget:
 	if nom_stat == "magie":
 		return GameConstants.EffectTarget.MAGIE
@@ -153,12 +129,11 @@ static func cible_de_la_defense_d100(nom_stat: String) -> GameConstants.EffectTa
 	return GameConstants.EffectTarget.DEFENSE
 
 
-## LE NOMBRE DE COUPS DE CE COUP-LÀ (22 déc. 2026 — sa liste : « …et le nombre d'attaques »).
+## Le nombre de coups de ce coup-là.
 ##
-## ⚠️⚠️ C'EST UNE PORTE À PART DE `FicheEntite.get_nb_attaques`, ET ELLE A SA RAISON D'ÊTRE : la FICHE ne sait pas qui
-## elle va frapper, donc elle ne peut pas lire une entrée conditionnelle — c'est la même raison qui fait vivre
-## `ReglesD20.bonus_de_touche_contre` ici plutôt que dans la fiche. Celui qui COMPTE les coups au moment de frapper,
-## lui, a l'adversaire sous la main : c'est à lui de le passer (voir `combat_tactical._porter_ses_coups`).
+## C'est une porte à part de `FicheEntite.get_nb_attaques` : la FICHE ne sait pas qui elle va frapper, donc elle ne
+## peut pas lire une entrée conditionnelle. Celui qui COMPTE les coups au moment de frapper a l'adversaire sous la
+## main, c'est à lui de le passer (voir `combat_tactical._porter_ses_coups`).
 static func nb_attaques_de_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite = null) -> int:
 	if attaquant == null:
@@ -167,11 +142,10 @@ static func nb_attaques_de_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 		+ valeur(du_coup(attaquant, defenseur, capacite), GameConstants.EffectTarget.NB_ATTAQUES))
 
 
-## LES ENTRÉES DE CE QUI FRAPPE : le POUVOIR qui vise, quand c'en est un (c'est lui qu'on « utilise contre »), sinon
+## Les entrées de ce qui frappe : le POUVOIR qui vise quand c'en est un (c'est lui qu'on « utilise contre »), sinon
 ## l'ARME tenue en main principale.
 ##
-## ⚠️ LA MAIN SECONDAIRE N'EST PAS LUE, pour l'instant : c'est une entrée de plus à brancher, pas une autre règle, et
-## personne ne s'en sert aujourd'hui. Quand ce sera fait, ce sera ici.
+## La main secondaire n'est pas lue pour l'instant : c'est une entrée de plus à brancher, pas une autre règle.
 static func entrees_de_ce_qui_frappe(attaquant: FicheEntite,
 		capacite: FicheCapacite = null) -> Array[EffetConditionnel]:
 	if capacite != null and not capacite.effets_conditionnels.is_empty():
@@ -182,12 +156,11 @@ static func entrees_de_ce_qui_frappe(attaquant: FicheEntite,
 	return [] as Array[EffetConditionnel]
 
 
-## LES ENTRÉES DE CE QUI EST PORTÉ : tout l'ÉQUIPEMENT du défenseur — c'est l'armure, le bouclier, l'anneau, et c'est
-## par là qu'un objet protège mieux contre quelque chose.
+## Les entrées de ce qui est porté : tout l'ÉQUIPEMENT du défenseur — armure, bouclier, anneau —, c'est par là
+## qu'un objet protège mieux contre quelque chose.
 ##
-## ⚠️ ON LIT TOUT L'ÉQUIPEMENT, ARME COMPRISE : distinguer « ce qu'on porte » de « ce qu'on manie » demanderait de
-## trancher au cas par cas, et c'est l'AUTEUR qui le tranche en posant ses entrées où il veut. Un effet conditionnel
-## qui ne doit servir qu'en attaquant n'a rien à faire sur une armure.
+## On lit tout l'équipement, arme comprise : distinguer « ce qu'on porte » de « ce qu'on manie » demanderait de
+## trancher au cas par cas, et c'est l'AUTEUR qui tranche en posant ses entrées où il veut.
 static func entrees_portees_par(entite: FicheEntite) -> Array[EffetConditionnel]:
 	var entrees: Array[EffetConditionnel] = []
 	if entite == null:
@@ -202,9 +175,9 @@ static func entrees_portees_par(entite: FicheEntite) -> Array[EffetConditionnel]
 	return entrees
 
 
-## LA CATÉGORIE SRPG DE CE QUI FRAPPE — le pouvoir quand c'en est un qui vise, l'arme tenue sinon. Vide quand il n'y a
-## rien à comparer (un monstre qui griffe, un pouvoir sans catégorie) : aucune catégorie ne correspond alors, et
-## l'entrée ne se déclenche pas — c'est le silence, jamais une invention.
+## La catégorie SRPG de ce qui frappe — le pouvoir quand c'en est un qui vise, l'arme tenue sinon. Vide quand il
+## n'y a rien à comparer (un monstre qui griffe, un pouvoir sans catégorie) : aucune catégorie ne correspond alors
+## et l'entrée ne se déclenche pas.
 static func categorie_de_ce_qui_frappe(attaquant: FicheEntite, capacite: FicheCapacite = null) -> String:
 	if capacite != null and not capacite.srpg_categorie.strip_edges().is_empty():
 		return capacite.srpg_categorie
@@ -212,9 +185,8 @@ static func categorie_de_ce_qui_frappe(attaquant: FicheEntite, capacite: FicheCa
 	return frappeur.srpg_categorie if frappeur != null else ""
 
 
-## LA CATÉGORIE SRPG DE CE QUI EST PORTÉ — l'arme de la main principale : c'est ce qui permet à une entrée de dire
-## « faible contre les lances » et d'être lue sur la personne d'en face, qui est peut-être la cible (son arme) ou
-## l'attaquant (le sien).
+## La catégorie SRPG de ce qui est porté : l'arme de la main principale. C'est ce qui permet à une entrée de dire
+## « faible contre les lances » et d'être lue sur la personne d'en face, qui est peut-être la cible ou l'attaquant.
 static func categorie_portee_par(entite: FicheEntite) -> String:
 	var frappeur := _arme_tenue(entite)
 	if frappeur != null:
@@ -227,19 +199,17 @@ static func _arme_tenue(entite: FicheEntite) -> FicheItem:
 	return entite.get_arme_equipee() if entite != null else null
 
 
-## ⭐⭐⭐ CE QU'UNE ENTRÉE AJOUTE À SON PORTEUR : chaque effet vise une statistique (`cible_stat`), et c'est cet
-## énuméré qui décide de sa place — dans le camp du frappeur ou dans celui de la cible (voir les deux listes du haut).
+## Ce qu'une entrée ajoute à son porteur : chaque effet vise une statistique (`cible_stat`), et c'est cet énuméré
+## qui décide de sa place — dans le camp du frappeur ou dans celui de la cible (voir les deux listes du haut).
 ##
-## ⚠️ UNE CIBLE DES DEUX LISTES ABSENTE EST IGNORÉE, et c'est délibéré : un effet qui vise des PV, un état ou une
-## résistance n'a rien à faire dans un coup, et l'inventer serait pire que de ne rien faire.
-## ⚠️ `c_est_le_frappeur` DÉCIDE DU CAMP QUI REÇOIT LES VALEURS. Le sens est celui de l'auteur — l'effet va à son
-## PORTEUR, et un attaquant ne se donne pas de la défense.
+## Une cible absente des deux listes est ignorée : un effet qui vise des PV, un état ou une résistance n'a rien à
+## faire dans un coup. `c_est_le_frappeur` décide du camp qui reçoit les valeurs.
 static func _ajouter(paquet: Dictionary, entree: EffetConditionnel, c_est_le_frappeur: bool) -> void:
 	var a_parle := false
 	for effet in entree.effets:
 		if effet == null:
 			continue
-		# ⚠️ PAS DE VARIABLE NOMMÉE `valeur` ICI : elle masquerait la fonction statique du même nom (voir `valeur`).
+		# Pas de variable nommée `valeur` ici : elle masquerait la fonction statique du même nom (voir `valeur`).
 		var montant := int(DiceUtils.get_mean_value(effet.formule))
 		if montant == 0:
 			continue
@@ -254,10 +224,10 @@ static func _ajouter(paquet: Dictionary, entree: EffetConditionnel, c_est_le_fra
 		paquet["raisons"].append(_raison(entree))
 
 
-## ⭐⭐⭐ CE QU'UN MODIFICATEUR CONDITIONNEL « CONTRE CE TYPE » AJOUTE À SON PORTEUR : chaque cible d'effet que
-## l'effet vise est rangée dans le camp qui le porte (celui qui frappe ou celui qui encaisse), exactement comme
-## `_ajouter`. ⚠️ `ALL_SAVES` n'est rangé QUE sous sa clé — les système qui lisent une sauvegarde nommée ajoutent
-## déjà `ALL_SAVES` à côté (voir ReglesD20.resoudre_attaque_contre) : l'éclater ici compterait le bonus deux fois.
+## Ce qu'un modificateur conditionnel « contre ce type » ajoute à son porteur : chaque cible d'effet visée est rangée
+## dans le camp qui le porte (celui qui frappe ou celui qui encaisse), exactement comme `_ajouter`. `ALL_SAVES`
+## n'est rangé QUE sous sa clé — les systèmes qui lisent une sauvegarde nommée ajoutent déjà `ALL_SAVES` à côté
+## (voir ReglesD20.resoudre_attaque_contre) : l'éclater ici compterait le bonus deux fois.
 static func _ajouter_modificateur_contre_type(paquet: Dictionary, porteur: FicheEntite, modif: Dictionary,
 		c_est_le_frappeur: bool) -> void:
 	var effet: EffetCapacite = modif.get("effet")
@@ -281,14 +251,13 @@ static func _ajouter_modificateur_contre_type(paquet: Dictionary, porteur: Fiche
 		paquet["raisons"].append("contre %s" % GameConstants.get_nom_type_entite(effet.targettype))
 
 
-## ⭐⭐⭐⭐⭐ LES BONUS D'OBJET « CONTRE » (13 janv. 2027) — le paquet du coup les reçoit UNE FOIS, comme tout le reste.
+## Les bonus d'objet « contre » : le paquet du coup les reçoit UNE FOIS, comme tout le reste.
 ##   • CE QUI FRAPPE, contre le TYPE DU DÉFENSEUR : `bonus_attaque_contre_type` (ATTAQUE, et MAGIE pour le d100),
 ##     `bonus_degats_contre_type` (DEGATS) ;
 ##   • CE QUI ENCAISSE, contre le TYPE DE L'ATTAQUANT : `bonus_classe_armure_contre_type` (AC et DEFENSE),
 ##     `bonus_sauvegarde_contre_type` (ALL_SAVES — la porte des sauvegardes l'ajoute à chaque jet) ;
 ##   • CE QUI ENCAISSE, contre les TYPES D'EFFET/DÉGÂTS de l'attaque : `bonus_classe_armure_contre` (AC et DEFENSE).
-## ⚠️ AUCUN DÉ : ce sont des entiers de fiche. Les types d'effet subis se déduisent comme pour une sauvegarde — les
-## types de la capacité et de ses effets, ou le type de dégâts de l'arme tenue pour une attaque de base.
+## Aucun dé : ce sont des entiers de fiche, les types subis se déduisant comme pour une sauvegarde.
 static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEntite, defenseur: FicheEntite,
 		capacite: FicheCapacite, main_secondaire: bool) -> void:
 	var type_du_defenseur := defenseur.type_entite
@@ -316,9 +285,9 @@ static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEn
 		_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEFENSE, ca_contre, raison)
 
 
-## LES TYPES D'EFFET/DÉGÂTS QUE CETTE ATTAQUE FAIT SUBIR. Pour une capacité, `ReglesCombat.types_de_la_capacite` les
-## réunit tous (types des effets, type de dégâts, états, catégorie). Pour un coup d'arme ou naturel, c'est le type de
-## dégâts de l'ARME TENUE (ou de la créature) — la même porte que le combat, sans lancer de dé.
+## Les types d'effet/dégâts que cette attaque fait subir. Pour une capacité, `ReglesCombat.types_de_la_capacite` les
+## réunit tous (types des effets, type de dégâts, états, catégorie). Pour un coup d'arme ou naturel, c'est le type
+## de dégâts de l'ARME TENUE (ou de la créature) — la même porte que le combat, sans lancer de dé.
 static func _types_de_ce_qui_frappe(attaquant: FicheEntite, capacite: FicheCapacite,
 		main_secondaire: bool) -> Array[String]:
 	if capacite != null:
@@ -332,8 +301,8 @@ static func _types_de_ce_qui_frappe(attaquant: FicheEntite, capacite: FicheCapac
 	return mots
 
 
-## AJOUTE UN MONTANT À UNE CIBLE DU PAQUET, avec sa raison — sans rien faire à zéro, pour qu'un dictionnaire vide ou un
-## objet muet ne laisse aucune trace. ⚠️ Le nom est distinct de `_ajouter`, qui range un `EffetConditionnel`.
+## Ajoute un montant à une cible du paquet, avec sa raison — sans rien faire à zéro, pour qu'un dictionnaire vide
+## ou un objet muet ne laisse aucune trace. Le nom est distinct de `_ajouter`, qui range un `EffetConditionnel`.
 static func _ajouter_un_montant(paquet: Dictionary, cible: GameConstants.EffectTarget, montant: int,
 		raison: String) -> void:
 	if montant == 0:
@@ -344,8 +313,8 @@ static func _ajouter_un_montant(paquet: Dictionary, cible: GameConstants.EffectT
 		(paquet["raisons"] as Array).append(raison)
 
 
-## LE MOT D'UNE ENTRÉE, pour lire ce qui a parlé : son campement, puis ce qu'elle regardait. Court, et il vient de la
-## DONNÉE — jamais d'une table parallèle à tenir à jour.
+## Le mot d'une entrée, pour lire ce qui a parlé : son campement, puis ce qu'elle regardait. Court, et il vient de
+## la DONNÉE — jamais d'une table parallèle à tenir à jour.
 static func _raison(entree: EffetConditionnel) -> String:
 	var cote := "fort" if entree.avantage == EffetConditionnel.Avantage.FORT else "faible"
 	var quoi: Array[String] = []

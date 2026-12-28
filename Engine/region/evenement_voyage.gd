@@ -3,23 +3,22 @@ class_name EvenementVoyage
 extends Resource
 
 
-## ⭐⭐⭐⭐⭐ LE MENU DE SON ÉTAT, CALCULÉ DEPUIS LE CATALOGUE (25 déc. 2026) : cet événement est `@tool` pour que
-## l'inspecteur construise son instance et appelle cette fonction — sans quoi `statut_inflige` resterait une case de
-## texte où une faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+## Menu de `statut_inflige` calculé depuis le catalogue : cet événement est `@tool` pour que l'inspecteur
+## construise son instance et appelle cette fonction — sans quoi le champ resterait une case de texte où une
+## faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
 func _validate_property(propriete: Dictionary) -> void:
 	if str(propriete.get("name", "")) == "statut_inflige":
 		MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 
-## Ce qui peut arriver sur la route : une rencontre heureuse, une mauvaise surprise, un
-## combat, un objet trouvé. C'est une **donnée pure** — le moteur des voyages (Voyage)
-## sait seule l'appliquer.
+## Ce qui peut arriver sur la route : une rencontre heureuse, une mauvaise surprise, un combat, un objet
+## trouvé. Donnée pure : le moteur des voyages (`Voyage`) sait seul l'appliquer.
 ##
-## Modularité : les EFFETS réutilisent `EffetCapacite`, déjà appliqué hors combat par
-## `FicheEntite.appliquer_effet_hors_combat` (soins, dégâts, bénédictions, délivrance...).
-## Un nouvel effet utilisable en combat devient donc utilisable en voyage, sans rien coder.
-## Le reste (l'or, les objets, le combat) est déclaré ici, en quelques champs.
+## Les EFFETS réutilisent `EffetCapacite`, déjà appliqué hors combat par
+## `FicheEntite.appliquer_effet_hors_combat` (soins, dégâts, bénédictions, délivrance...) : un nouvel effet
+## utilisable en combat l'est donc aussi en voyage, sans rien coder. Le reste (l'or, les objets, le combat)
+## est déclaré ici, en quelques champs.
 ##
-## La fréquence se règle par `poids`, exactement comme les tables de rencontres du donjon.
+## La fréquence se règle par `poids`, comme les tables de rencontres du donjon.
 
 @export_group("Identité")
 ## L'identifiant de l'événement (le slug).
@@ -38,16 +37,13 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Effets appliqués aux cibles (dégâts, soins, bénédictions...). Même ressource qu'en
 ## combat : un effet créé pour une capacité marche ici sans rien coder de plus.
 @export var effets: Array[EffetCapacite] = []
-## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent,
-## une chute fait saigner. Même vocabulaire que FicheItem.statut_inflige et que les états
-## qu'un effet de capacité pose.
-##
-## ⭐⭐⭐⭐⭐ ET LE MENU DES ÉTATS ÉCRITS EST LÀ (25 déc. 2026) : l'état que cet événement pose se CHOISIT dans la liste du
-## catalogue, que cette fiche demande à `Statuts.get_ids_des_fichiers()` dans son `_validate_property` (voir
-## `MenusDeLInspecteur`).
+## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent, une chute fait
+## saigner. Même vocabulaire que FicheItem.statut_inflige et que les états qu'un effet de capacité pose. Il
+## se CHOISIT dans la liste du catalogue, que cette fiche demande à `Statuts.get_ids_des_fichiers()` dans
+## son `_validate_property` (voir `MenusDeLInspecteur`).
 @export var statut_inflige: String = ""
-## ⭐⭐ LE NIVEAU D'EFFET DE CET ÉTAT (voir EffetCapacite.formule_effective) : une nuée de guêpes plus
-## nombreuse empoisonne plus fort, avec le même état du catalogue. 0 = aucun niveau.
+## Niveau d'effet de cet état (voir EffetCapacite.formule_effective) : une nuée de guêpes plus nombreuse
+## empoisonne plus fort, avec le même état du catalogue. 0 = aucun niveau.
 @export var niveau_effet: int = 0
 
 @export_group("Or")
@@ -60,21 +56,17 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Objets trouvés en chemin (une COPIE est remise, comme chez le marchand)
 @export var objet_gagne: Array[FicheItem] = []
 ## Un objet est perdu : il est tiré dans le SAC d'un personnage du groupe qui subit l'événement — jamais
-## dans la bourse de la guilde (qui est le stockage en ville), jamais un objet qu'un membre porte, jamais
-## un objet de quête (`droppable = false`). Voir Voyage.tirer_objet_a_perdre.
+## dans la bourse de la guilde, jamais un objet qu'un membre porte, jamais un objet de quête
+## (`droppable = false`). Voir Voyage.tirer_objet_a_perdre.
 @export var perte_objet: bool = false
 
 @export_group("Combat")
 ## Table de rencontres du donjon : l'écran de carte tire dedans pour lancer le combat
 @export var rencontre: TableDonjon = null
-## ⭐⭐ L'EMBUSCADE DE CE COMBAT : à `true` (le défaut), la rencontre surprend comme n'importe quelle autre ;
-## à `false`, elle n'y a PAS droit — l'équipe entre par la manche de planification, sans le tour gratuit des
-## ennemis. Demande de l'auteur (10 déc. 2026) : « si on peut désactiver les embuscades sur un évènement
-## scripté ? ».
-##
-## ⚠️ Un événement écrit à la main SAIT ce qu'il raconte : l'embuscade y est un effet, pas une formalité du
-## tirage. C'est la même porte que le `surprise` d'une salle de gardien — le combat la reçoit telle quelle
-## (voir GameState.lancer_combat).
+## L'embuscade de ce combat : à `true` (le défaut), la rencontre surprend comme n'importe quelle autre ; à
+## `false`, elle n'y a PAS droit — l'équipe entre par la manche de planification, sans le tour gratuit des
+## ennemis. Un événement écrit à la main SAIT ce qu'il raconte : c'est la même porte que le `surprise` d'une
+## salle de gardien, et le combat la reçoit telle quelle (voir GameState.lancer_combat).
 @export var surprise_possible: bool = true
 
 

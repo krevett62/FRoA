@@ -1,28 +1,20 @@
 class_name ObjectifQuete
 extends Resource
 
-## ⭐⭐⭐ UN OBJECTIF DE QUÊTE — LA PARTIE PARAMÉTRABLE D'UNE QUÊTE (voir FicheQuete et `Quetes`).
+## Un objectif de quête : la partie paramétrable d'une quête (voir FicheQuete et `Quetes`).
 ##
-## Il dit trois choses, et rien de plus :
-##   • CE QU'IL FAUT (`type`, une valeur de `GameConstants.TypeObjectif`). Chaque type est un FAIT QUE LE
-##     JEU SAIT DÉJÀ NOTER — une case explorée, un coffre ouvert, un monstre tué — et TOUS entrent par le
-##     même guichet : `Quetes.signaler`. C'est ce qui rend une quête paramétrable sans écrire de code.
-##   • SUR QUOI (`cle`) et OÙ (`lieu`), quand le type en demande. Les deux sont FACULTATIFS, et vides ils
-##     veulent dire « n'importe laquelle », « n'importe où » : une même quête peut donc être précise ou
-##     large sans qu'on ait à choisir un autre type.
-##   • COMBIEN (`quantite`) — 1 par défaut, ce qui suffit à « atteindre ce lieu ».
+## Il dit trois choses : CE QU'IL FAUT (`type`, une valeur de `GameConstants.TypeObjectif` — chaque type est
+## un FAIT QUE LE JEU SAIT DÉJÀ NOTER, et tous entrent par le même guichet, `Quetes.signaler`), SUR QUOI
+## (`cle`) et OÙ (`lieu`), FACULTATIFS : vides ils veulent dire « n'importe laquelle », « n'importe où » —,
+## et COMBIEN (`quantite`, 1 par défaut). `phrase` est ce que le journal écrit, et elle appartient à la
+## DONNÉE : laissée vide, la phrase se construit d'après le type.
 ##
-## ⭐ `phrase` EST CE QUE LE JOURNAL ÉCRIT, et elle appartient à la DONNÉE : « Tuer cinq rats géants »
-## plutôt qu'un texte fabriqué par un écran — le projet fait déjà ainsi pour les événements de route, qui
-## écrivent leur propre résumé. Laissée vide, la phrase se construit d'après le type : un objectif dit
-## toujours quelque chose de vrai, jamais rien.
-##
-## ⚠️ LA CLÉ D'UNE CRÉATURE S'ÉCRIT COMME SON FICHIER, SANS CHEMIN NI EXTENSION (« goblin »). Le jeu, lui,
+## La CLÉ D'UNE CRÉATURE S'ÉCRIT COMME SON FICHIER, SANS CHEMIN NI EXTENSION (« goblin »), là où le jeu
 ## nomme une créature par le chemin de son MODÈLE : c'est la clé du bestiaire (`Identification.get_cle`),
-## et c'est aussi celle que les monstres identifiés partagent. Le rapprochement se fait à la comparaison
-## (voir `Quetes._meme_cle`) : « goblin » vaut pour `res://Resources/Monsters/d20_edited/goblin.tres`.
-## ⚠️ Le dossier du fichier ne compte pas : l'auteur DÉPLACE ses fiches de `d20_custom` vers
-## `d20_edited` dès qu'il les retouche (un sprite câblé), et la comparaison ne regarde que le NOM.
+## que les monstres identifiés partagent aussi. Le rapprochement se fait à la comparaison (voir
+## `Quetes._meme_cle`) : « goblin » vaut pour `res://Resources/Monsters/d20_edited/goblin.tres`. Le dossier
+## du fichier ne compte pas (les fiches passent de `d20_custom` à `d20_edited`), la comparaison ne regarde
+## que le NOM.
 
 @export var type: GameConstants.TypeObjectif = GameConstants.TypeObjectif.TUER
 ## La cible : un nom de créature, un identifiant d'objet, de lieu, d'objet posé… Vide = n'importe laquelle.
@@ -35,7 +27,7 @@ extends Resource
 @export_multiline var phrase: String = ""
 
 
-## ⭐ CE QUE LE JOURNAL ÉCRIT POUR CET OBJECTIF : la phrase de la donnée, ou celle qu'on construit.
+## Ce que le journal écrit pour cet objectif : la phrase de la donnée, ou celle qu'on construit.
 func get_phrase() -> String:
 	var propre := phrase.strip_edges()
 	if not propre.is_empty():
@@ -43,8 +35,8 @@ func get_phrase() -> String:
 	return _phrase_par_defaut()
 
 
-## L'OBJECTIF EST-IL REMPLI, à ce compte-là ? ⚠️ La quantité demandée est PLANCHERÉE à 1 : une quête écrite
-## avec « 0 » demande UNE chose, jamais zéro — sans quoi elle serait accomplie d'avance.
+## L'objectif est-il rempli, à ce compte-là ? La quantité demandée est PLANCHERÉE à 1 : une quête écrite avec
+## « 0 » demande UNE chose, jamais zéro — sans quoi elle serait accomplie d'avance.
 func est_fini(progres: int) -> bool:
 	return progres >= get_quantite_voulue()
 
@@ -54,9 +46,8 @@ func get_quantite_voulue() -> int:
 	return maxi(1, quantite)
 
 
-## La phrase de secours, quand la donnée n'en donne pas. Elle dit le TYPE et le nombre ; la cible n'y est
-## nommée que lorsqu'on la connaît vraiment (« goblin » plutôt que rien). Volontairement banale : une
-## quête écrite à la hâte se lit quand même.
+## La phrase de secours, quand la donnée n'en donne pas : elle dit le TYPE et le nombre, et la cible n'y
+## est nommée que lorsqu'on la connaît (« goblin » plutôt que rien).
 func _phrase_par_defaut() -> String:
 	var decide := not cle.is_empty()
 	match type:

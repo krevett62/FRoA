@@ -1,11 +1,10 @@
 class_name DefinitionsSites
 
-## Les LIEUX de la région, listés depuis **res://Resources/Sites**, exactement comme les
-## personnages de départ le sont depuis Resources/Characters ou les marchandises depuis
-## Resources/Items.
+## Les LIEUX de la région, listés depuis `res://Resources/Sites`, exactement comme les personnages de départ
+## le sont depuis Resources/Characters ou les marchandises depuis Resources/Items.
 ##
-## Déposer un .tres de FicheSite dans ce dossier suffit donc à faire exister une ville :
-## il n'y a rien à enregistrer ailleurs.
+## Déposer un .tres de FicheSite dans ce dossier suffit donc à faire exister une ville : il n'y a rien à
+## enregistrer ailleurs.
 
 const DOSSIER_SITES: String = "res://Resources/Sites"
 

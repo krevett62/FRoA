@@ -1,20 +1,17 @@
 class_name PointInteret
 
-## LE POINT D'INTÉRÊT (le type `SITE`) : ce qu'on fait d'un lieu qui n'est qu'une icône sur la carte.
+## Le point d'intérêt (le type `SITE`) : ce qu'on fait d'un lieu qui n'est qu'une icône sur la carte.
 ##
-## Un lieu de ce type ne demande AUCUNE règle nouvelle pour exister : ses effets sont ceux d'un placeable
-## (« le geste du lieu », `FicheSite.geste`, appliqué par `ApplicationEffets`), son combat est une
-## `TableDonjon`, son écran est un chemin de scène, et sa répétition est bornée par `usage_unique` /
-## `usage_delai_minutes`. Ce module ne fait que RELIER ces morceaux.
+## Ses effets sont ceux d'un placeable (« le geste du lieu », `FicheSite.geste`, appliqué par
+## `ApplicationEffets`), son combat est une `TableDonjon`, son écran est un chemin de scène, et sa répétition
+## est bornée par `usage_unique` / `usage_delai_minutes`.
 ##
-## CONTRAT, le même que `Usage` et `Fouille` : il ne RETIENT rien. L'heure du dernier usage vit dans
-## `GameState.usages_sites`, et c'est elle qui part avec la sauvegarde.
-##
-## ⚠️ LA QUESTION (« L'eau est glacée. Y puiser ? ») N'EST PAS ICI : c'est un geste d'ÉCRAN. La carte la
-## pose, et le joueur peut renoncer — exactement comme le combat de route y est « proposé, jamais imposé ».
+## Contrat, le même que `Usage` et `Fouille` : il ne RETIENT rien. L'heure du dernier usage vit dans
+## `GameState.usages_sites`, et c'est elle qui part avec la sauvegarde. La question posée au joueur
+## (« L'eau est glacée. Y puiser ? ») est un geste d'ÉCRAN, pas ce module.
 
-## Ce lieu a-t-il quelque chose à offrir ? (un écran, un texte, un geste, une rencontre)
-## ⚠️ C'est ce que lit la carte pour ne pas ouvrir un bouton qui ne ferait rien.
+## Ce lieu a-t-il quelque chose à offrir (un écran, un texte, un geste, une rencontre) ? C'est ce que lit la
+## carte pour ne pas ouvrir un bouton qui ne ferait rien.
 static func est_utile(site: FicheSite) -> bool:
 	if site == null:
 		return false
@@ -25,21 +22,19 @@ static func est_utile(site: FicheSite) -> bool:
 		or site.rencontre != null
 		or not site.gain.is_empty()
 		or site.a_un_gain_aleatoire()
-		# ⭐ UN LIEU QUI NE FAIT QUE DEMANDER UNE ÉPREUVE EST UTILE AUSSI : c'est même tout ce qu'il fait
-		# (voir FicheSite.a_un_test) — sans quoi son bouton ne s'ouvrirait jamais.
+		# Un lieu qui ne fait que demander une ÉPREUVE est utile aussi (voir FicheSite.a_un_test) : sans
+		# cela, son bouton ne s'ouvrirait jamais.
 		or site.a_un_test()
 	)
 
 
-## Peut-on y revenir maintenant ? Un lieu sans borne de répétition l'est toujours ; un lieu jamais touché
-## aussi.
-## ⚠️ LA COMPARAISON ELLE-MÊME EST DANS `Usage` (voir `Usage.est_disponible_avec`) : la même règle sert aux
-## placeables et aux points d'intérêt, parce qu'elle est la même — elle n'est pas réécrite ici.
+## Peut-on y revenir maintenant ? Un lieu sans borne de répétition, ou jamais touché, l'est toujours.
+## La comparaison elle-même est dans `Usage` (voir `Usage.est_disponible_avec`), partagée avec les placeables.
 static func est_disponible(site: FicheSite) -> bool:
 	if site == null:
 		return false
-	# ⭐⭐⭐ UN LIEU ÉTEINT PAR UN ÉCHEC NE L'EST PLUS, quelle que soit sa borne d'usage (voir
-	# FicheSite.echec_desactive_le_site) : c'est cette porte-ci qui décide, et c'est la seule.
+	# Un lieu éteint par un échec ne l'est plus, quelle que soit sa borne d'usage (voir
+	# FicheSite.echec_desactive_le_site) : c'est cette porte-ci qui décide.
 	if est_desactive(site):
 		return false
 	return Usage.est_disponible_avec(
@@ -50,16 +45,14 @@ static func est_disponible(site: FicheSite) -> bool:
 	)
 
 
-## Ce qui se dit quand on ne peut plus rien y faire : c'est ce que la carte affiche au survol. L'épuisement
-## se LIT donc là — et « épuisé » ne veut pas dire « effacé » : le lieu reste sur la carte, il raconte.
-## ⚠️⚠️ TANT QU'ON PEUT Y ALLER, IL N'Y A RIEN À DIRE — défaut trouvé par le test de cette suite : sans ce
-## premier garde, un lieu unique annonçait « vous avez déjà pris tout » AVANT même qu'on y touche (il lisait
-## sa fiche, alors que la question est celle de la PARTIE).
+## Ce qui se dit quand on ne peut plus rien y faire : ce que la carte affiche au survol. « Épuisé » ne veut
+## pas dire « effacé » : le lieu reste sur la carte, il raconte.
+## Tant qu'on peut y aller, il n'y a rien à dire : sans ce premier garde, un lieu unique annoncerait « déjà
+## pris » avant même qu'on y touche.
 static func get_texte_indisponible(site: FicheSite) -> String:
 	if site == null or est_disponible(site):
 		return ""
-	# ⭐ L'ÉPREUVE RATÉE SE DIT AVANT L'USAGE : un lieu éteint par un échec n'a pas été « déjà pris », il a été
-	# manqué — et le joueur doit comprendre que revenir n'y changerait rien.
+	# L'épreuve ratée se dit avant l'usage : un lieu éteint par un échec a été manqué, pas « déjà pris ».
 	if est_desactive(site):
 		return "Vous avez échoué ici : ce lieu ne donnera plus rien."
 	if site.usage_unique:
@@ -100,16 +93,15 @@ static func get_texte_de_minutes(minutes: float) -> String:
 	return "%d min" % restant
 
 
-## AGIR : le geste du lieu — les effets d'un placeable, appliqués par `ApplicationEffets`, donc exactement
-## comme un autel de donjon — et les phrases à raconter.
-## ⚠️ Ce module ne pose AUCUNE question et ne marque RIEN : c'est l'ÉCRAN qui décide de l'ordre. Il demande
-## (si le lieu a un texte), il appelle ceci, puis il inscrit l'usage (voir `marquer_usage`).
-## ⭐⭐ IL REND LE MÊME DICTIONNAIRE DE RETOUR QU'UN ÉVÉNEMENT DE ROUTE — `logs`, `ressources`, `or`,
-## `objets` (voir `Voyage.appliquer_un_gain`) : l'écran l'applique donc avec la MÊME fonction que les
-## événements, et une récolte se raconte exactement comme une trouvaille de chemin.
-## ⚠️ IL FAIT LE GESTE, ET RIEN DE PLUS : le GAIN est à part (voir `donner_le_gain`), parce que les deux
-## n'arrivent pas toujours au même moment — un lieu dont la résolution est un combat ne donne son butin
-## qu'après la victoire.
+## Agit : le geste du lieu, ses effets appliqués par `ApplicationEffets` comme un autel de donjon.
+##
+## Ce module ne pose aucune question et ne marque rien : l'écran décide de l'ordre (demander si le lieu a un
+## texte, appeler ceci, puis inscrire l'usage avec `marquer_usage`). Il rend le même dictionnaire de retour
+## qu'un événement de route — `logs`, `ressources`, `or`, `objets` (voir `Voyage.appliquer_un_gain`) — que
+## l'écran applique avec la même fonction.
+##
+## Il fait le geste et rien de plus : le gain est à part (voir `donner_le_gain`), un lieu à combat ne donnant
+## son butin qu'après la victoire.
 static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCombat) -> Dictionary:
 	var retour := {
 		"logs": [] as Array[String],
@@ -126,17 +118,15 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 	return retour
 
 
-## LE GAIN DU LIEU, SEUL — dans le même dictionnaire de retour que `agir`, et par la MÊME règle que les
-## événements de route (`Voyage.appliquer_un_gain`, qui sait lire un gain ou une LISTE de gains).
-## ⚠️ Séparé de `agir` pour une raison de CALENDRIER, pas de goût : le gain d'un lieu à combat se ramasse
-## après la victoire (voir `est_consomme_au_geste`), et c'est l'écran qui sait quand.
+## Le gain du lieu, seul : même dictionnaire de retour que `agir`, et même règle que les événements de route
+## (`Voyage.appliquer_un_gain`, qui lit un gain ou une LISTE de gains). Séparé de `agir` parce que le gain
+## d'un lieu à combat se ramasse après la victoire (voir `est_consomme_au_geste`), et l'écran sait quand.
 ##
-## ⭐⭐ DEUX LISTES, ET ELLES SE CUMULENT (demande de l'auteur, 10 déc. 2026) :
+## Deux listes qui se cumulent :
 ##   • `gain` — la récompense FIXE, donnée à chaque fois (une tombe donne toujours ses pierres) ;
-##   • `table_de_gain` — la liste ALÉATOIRE, tirée selon `chance_de_gain` et `tirages_de_gain`, dans la même
-##     règle pondérée que tout le projet (`TableDonjon.tirer_entree_ponderee`) : un poids nul ne sort jamais.
-## ⚠️ La chance se lit ICI et non dans un tirage de butin : un gain de lieu n'est pas un coffre (il donne des
-## ressources du camp, de l'or ou des objets, et c'est `Voyage.appliquer_un_gain` qui sait l'appliquer).
+##   • `table_de_gain` — la liste ALÉATOIRE, tirée selon `chance_de_gain` et `tirages_de_gain`, en règle
+##     pondérée (`TableDonjon.tirer_entree_ponderee`) : un poids nul ne sort jamais.
+## Un gain de lieu n'est pas un coffre : il donne des ressources du camp, de l'or ou des objets.
 static func donner_le_gain(site: FicheSite) -> Dictionary:
 	var retour := {
 		"logs": [] as Array[String],
@@ -159,39 +149,28 @@ static func donner_le_gain(site: FicheSite) -> Dictionary:
 	return retour
 
 
-## ⭐⭐⭐ QUAND UN LIEU EST-IL CONSOMMÉ ? La RÈGLE est ici, et l'écran la suit — parce que ce n'est pas une
-## affaire de présentation : c'est ce qui décide si le joueur peut revenir.
-##
-## Décision de l'auteur, 7 déc. 2026 : « je pense qu'il faut le consommer à la résolution (exemple une tombe
-## qu'on ne fouille pas de suite par peur du combat puis sur laquelle on revient) ».
-##
-## ⭐⭐⭐ ET LE 7 DÉC. 2026, L'AUTEUR A TRANCHÉ LA QUESTION DU BUTIN : « je trouve plus logique d'avoir le
-## combat avant le butin ». Un lieu qui a un COMBAT n'est donc PLUS consommé au geste : son combat est son
-## épreuve, et ce qu'il donne (son `gain`) se ramasse APRÈS, une fois le combat GAGNÉ. Fuir ou perdre ne
-## consomme RIEN : on peut revenir, et refaire le lieu.
-##
-## ⭐ LA RÈGLE TIENT DONC EN UNE QUESTION — y a-t-il un combat ?
-##   • NON ⇒ le lieu a donné ce qu'il avait dès qu'on l'a touché (un filon qu'on extrait, une stèle qu'on
-##           lit, une auberge qu'on ouvre) : consommé AU GESTE ;
-##   • OUI ⇒ consommé quand le combat est GAGNÉ, et c'est à ce moment-là que son gain se ramasse (voir
-##           worldmap._livrer_le_butin_attendu).
+## Quand un lieu est-il consommé ? La règle est ici, et l'écran la suit : c'est ce qui décide si le joueur
+## peut revenir. La règle tient en une question — y a-t-il un combat ?
+##   • NON ⇒ le lieu a donné ce qu'il avait dès qu'on l'a touché (filon extrait, stèle lue, auberge
+##           ouverte) : consommé AU GESTE ;
+##   • OUI ⇒ le combat est son épreuve et le gain se ramasse APRÈS, une fois le combat GAGNÉ (voir
+##           worldmap._livrer_le_butin_attendu). Fuir ou perdre ne consomme rien : on peut revenir.
 static func est_consomme_au_geste(site: FicheSite) -> bool:
 	if site == null:
 		return false
 	return site.rencontre == null
 
 
-## INSCRIRE L'USAGE DANS LA PARTIE : l'heure du geste, en minutes de jeu. C'est ce qui rend `usage_unique`
-## et `usage_delai_minutes` effectifs — et, comme tout ce qui vit dans `GameState`, ce qui part avec la
-## sauvegarde.
-## ⚠️ ON L'INSCRIT QUAND LE LIEU A ÉTÉ VÉCU, jamais à la simple visite : c'est `est_consomme_au_geste` qui dit
-## si c'est maintenant ou à la résolution d'un combat (voir au-dessus).
+## Inscrit l'usage dans la partie : l'heure du geste, en minutes de jeu. C'est ce qui rend `usage_unique` et
+## `usage_delai_minutes` effectifs, et ce qui part avec la sauvegarde.
+## À n'inscrire que quand le lieu a été VÉCU, jamais à la simple visite : `est_consomme_au_geste` dit si c'est
+## maintenant ou à la résolution d'un combat.
 static func marquer_usage(site: FicheSite) -> void:
 	if site == null or site.id.strip_edges().is_empty():
 		return
 	GameState.usages_sites[site.id] = GameState.get_minutes_de_jeu()
-	# ⭐ LA QUÊTE : ce lieu vient de servir — la cible et le lieu sont le même identifiant (voir
-	# `Quetes.signaler`) : « utiliser N fois l'autel de X ».
+	# La quête : la cible et le lieu sont le même identifiant (voir `Quetes.signaler`), « utiliser N fois
+	# l'autel de X ».
 	Quetes.signaler(int(GameConstants.TypeObjectif.UTILISER), site.id, 1.0, site.id)
 
 
@@ -199,28 +178,27 @@ static func marquer_usage(site: FicheSite) -> void:
 ## L'ÉPREUVE DU LIEU
 ## ==============================================================================
 
-## ⭐⭐⭐ ÉTEINDRE UN LIEU POUR DE BON — c'est l'ÉCHEC d'une épreuve qui l'a voulu (`FicheSite
-## .echec_desactive_le_site`), et l'état part dans la partie (`GameState.sites_desactives`).
-## ⚠️ Le lieu RESTE sur la carte : « épuisé » ne veut pas dire « effacé » (voir get_texte_indisponible).
+## Éteint un lieu pour de bon — l'échec d'une épreuve l'a voulu (`FicheSite.echec_desactive_le_site`), et
+## l'état part dans la partie (`GameState.sites_desactives`). Le lieu RESTE sur la carte.
 static func desactiver(site: FicheSite) -> void:
 	if site == null:
 		return
 	GameState.desactiver_le_site(site.id)
 
 
-## LE LIEU A-T-IL ÉTÉ ÉTEINT PAR UN ÉCHEC ? C'est cette question que `est_disponible` pose en premier, et le
-## survol de la carte la raconte. Faux pour un lieu inconnu.
+## Le lieu a-t-il été éteint par un échec ? C'est la première question que pose `est_disponible`, et ce que
+## raconte le survol de la carte. Faux pour un lieu inconnu.
 static func est_desactive(site: FicheSite) -> bool:
 	if site == null:
 		return false
 	return GameState.est_site_desactive(site.id)
 
 
-## LE JET DE L'ÉPREUVE, ET RIEN D'AUTRE : la COMPÉTENCE si le lieu en règle une, sinon la CARACTÉRISTIQUE
-## (voir FicheSite.a_un_test, qui est la règle du « laquelle des deux »).
+## Le jet de l'épreuve, et rien d'autre : la COMPÉTENCE si le lieu en règle une, sinon la CARACTÉRISTIQUE
+## (voir FicheSite.a_un_test).
 ##
-## ⚠️ LE DÉ EST JETÉ PAR LE SYSTÈME (voir ReglesCombat.resoudre_competence / resoudre_caracteristique) : ici on
-## ne fait que choisir lequel des deux appels, et un lieu qui ne règle aucune épreuve rend null.
+## Le dé est jeté par le système (`ReglesCombat.resoudre_competence` / `resoudre_caracteristique`) ; un lieu
+## qui ne règle aucune épreuve rend null.
 static func get_resultat_du_test(
 	site: FicheSite, perso: FicheEntite, regles: ReglesCombat
 ) -> ResultatCompetence:
@@ -231,22 +209,18 @@ static func get_resultat_du_test(
 	return regles.resoudre_caracteristique(perso, site.caracteristique, site.difficulte)
 
 
-## ⭐⭐ QUI L'ÉCHEC ATTEINT — la liste passée à `Voyage.appliquer_evenement`, et jamais vide.
+## Qui l'échec atteint — la liste passée à `Voyage.appliquer_evenement`, et jamais vide.
 ##
-##   • à `false` (le défaut) : LE SEUL PERSONNAGE QUI A TENTÉ. L'auteur : « on subit un peu de fatigue ou de
-##     faibles dégâts sur la personne qui a effectué le test (laisser le choix ici plutôt que de tester
-##     uniquement le meilleur !) » ;
-##   • à `true` : TOUTE L'ÉQUIPE ACTIVE — « parfois il peut aussi déclencher une conséquence pour tous c'est
-##     bien d'avoir l'option ». ⭐ C'est alors la `cible` de l'événement (ALL / ALLY) qui trie, DANS la troupe,
-##     qui est touché : la même règle que sur la route (`Voyage.get_cibles`), pas une de plus.
+##   • à `false` (le défaut) : le SEUL PERSONNAGE QUI A TENTÉ ;
+##   • à `true` : TOUTE L'ÉQUIPE ACTIVE, et c'est alors la `cible` de l'événement (ALL / ALLY) qui trie DANS
+##     la troupe qui est touché, comme sur la route (`Voyage.get_cibles`).
 ##
-## ⚠️⚠️ SANS ÉQUIPE ACTIVE, ON RETOMBE SUR CELUI QUI A TENTÉ : une liste de cibles vide ne déclencherait rien du
-## tout, et un test qui monte son personnage sans troupe doit continuer de mesurer quelque chose.
+## Sans équipe active, on retombe sur celui qui a tenté : une liste vide ne déclencherait rien du tout.
 static func get_cibles_de_l_echec(site: FicheSite, perso: FicheEntite) -> Array[FicheEntite]:
 	var cibles: Array[FicheEntite] = []
 	if site != null and site.echec_affecte_equipe and GameState.equipe_active != null:
-		# ⚠️ ON RECOPIE LA LISTE au lieu de la passer telle quelle : `appliquer_evenement` reçoit ainsi une
-		# liste à nous, et personne ne peut modifier celle de l'équipe par effet de bord.
+		# On recopie la liste : `appliquer_evenement` reçoit une liste à nous, l'équipe ne peut pas être
+		# modifiée par effet de bord.
 		for membre in GameState.equipe_active.membres:
 			if membre != null:
 				cibles.append(membre)
@@ -255,27 +229,17 @@ static func get_cibles_de_l_echec(site: FicheSite, perso: FicheEntite) -> Array[
 	return cibles
 
 
-## ⭐⭐⭐ L'ÉPREUVE DU LIEU, TENTÉE PAR UN PERSONNAGE CHOISI — la demande de l'auteur (10 déc. 2026) : « Répondre
-## oui à la question testera la capacité ou la compétence réglée -> réussite on résoud le site comme prévu /
-## échec -> on insère un évènement d'échec et un bool "désactive le site" ».
+## L'épreuve du lieu, tentée par un personnage choisi. Rend le même dictionnaire que `agir` et
+## `donner_le_gain` — `logs`, `ressources`, `or`, `objets` — pour que l'écran l'applique avec sa porte unique
+## (`worldmap._appliquer_un_retour`), plus ce que l'épreuve ajoute :
+##   • "reussi"  : vrai si le test est passé. L'APPELANT n'enchaîne geste, gains et combat que dans ce cas ;
+##   • "jet"     : le `ResultatCompetence` du système, pour que le journal dise le dé et la marge ;
+##   • "rencontre" / "surprise_possible" / "statut_du_combat" : ce qu'un événement d'ÉCHEC peut déclencher,
+##                 même vocabulaire que la route.
 ##
-## Rend le MÊME dictionnaire que `agir` et `donner_le_gain` — `logs`, `ressources`, `or`, `objets` — pour que
-## l'écran l'applique avec sa porte unique (`worldmap._appliquer_un_retour`), plus ce que l'épreuve ajoute :
-##   • "reussi"  : vrai si le test est passé. ⚠️ L'APPELANT NE RÉSOUT LE LIEU QUE DANS CE CAS (geste, gains,
-##                 combat) — c'est lui qui enchaîne, comme il le fait déjà pour un lieu sans épreuve ;
-##   • "jet"     : le `ResultatCompetence` du système, pour que la ligne du journal dise le dé et la marge ;
-##   • "rencontre" / "surprise_possible" / "statut_du_combat" : ce qu'un événement d'ÉCHEC peut déclencher —
-##                 même vocabulaire que la route, même application par l'écran.
-##
-## ⚠️⚠️ L'ÉCHEC TOMBE SUR LE SEUL PERSONNAGE QUI A TENTÉ, et jamais sur la troupe : c'est
-## `Voyage.appliquer_evenement` appelé sur une liste d'un seul membre. L'auteur l'a dit ainsi : « on subit un
-## peu de fatigue ou de faibles dégâts sur la personne qui a effectué le test (laisser le choix ici plutôt que
-## de tester uniquement le meilleur !) ».
-## ⭐ SAUF si la fiche demande le contraire : `echec_affecte_equipe` envoie alors l'événement à TOUTE la troupe
-## (voir `get_cibles_de_l_echec`) — « parfois il peut aussi déclencher une conséquence pour tous ».
-##
-## ⚠️ ET LE LIEU NE SE FERME QUE SI SA FICHE LE DIT : « cela ne "désactive" pas le site on peut retenter, seule
-## la réussite + la résolution du combat désactive le site » (l'auteur, sur sa tombe).
+## L'échec tombe sur le seul personnage qui a tenté, sauf si la fiche demande le contraire
+## (`echec_affecte_equipe`, voir `get_cibles_de_l_echec`). Le lieu ne se ferme que si sa fiche le dit :
+## réussir ne désactive pas le site, on peut retenter.
 static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) -> Dictionary:
 	var retour := {
 		"reussi": false,
@@ -308,15 +272,15 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 		logs.append("Ce lieu ne donnera plus rien : l'épreuve l'a brisé.")
 	if site.evenement_echec == null:
 		return retour
-	# ⚠️ UNE LISTE DE CIBLES, JAMAIS VIDE : celui qui a tenté tout seul (le défaut), ou la troupe entière quand
+	# Une liste de cibles, jamais vide : celui qui a tenté tout seul (le défaut), ou la troupe entière quand
 	# la fiche le demande.
 	var cibles := get_cibles_de_l_echec(site, perso)
 	var evenement := Voyage.appliquer_evenement(site.evenement_echec, cibles)
 	for ligne in evenement["logs"]:
 		logs.append(ligne)
-	# ⚠️ UN ÉVÉNEMENT NE PORTE PAS DE RESSOURCES : « ressources » est le vocabulaire des GAINS (voir
-	# Voyage.appliquer_un_gain) — un événement donne de l'or, des objets, un état, un combat. On ne recopie donc
-	# que ce qu'il a vraiment, et par `.get` : une clé absente ne doit JAMAIS faire échouer une épreuve.
+	# Un événement ne porte pas de ressources (`ressources` est le vocabulaire des GAINS, voir
+	# Voyage.appliquer_un_gain) : il donne de l'or, des objets, un état, un combat. On ne recopie que ce qu'il
+	# a vraiment, et par `.get`, pour qu'une clé absente ne fasse jamais échouer une épreuve.
 	retour["or"] = int(retour["or"]) + int(evenement.get("or", 0))
 	for objet in evenement.get("objets", []):
 		retour["objets"].append(objet)

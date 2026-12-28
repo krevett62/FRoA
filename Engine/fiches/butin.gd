@@ -1,25 +1,23 @@
 class_name Butin
 extends RefCounted
 
-## LE BLOC DE BUTIN — la règle du butin écrite UNE fois, pour tout ce qui peut en porter.
+## Le bloc de butin : la règle du butin écrite UNE fois, pour tout ce qui peut en porter.
 ##
-## ⭐ POURQUOI CE FICHIER. Un MONSTRE (`FicheEntite`) et un PLACEABLE (`FichePlaceable` : un coffre,
-## un autel, un cadavre à fouiller) portent exactement les mêmes champs :
+## Un MONSTRE (`FicheEntite`) et un PLACEABLE (`FichePlaceable` : un coffre, un autel, un cadavre à
+## fouiller) portent exactement les mêmes champs :
 ##
 ##     goldvalue · fiche_tresor · chance_de_tresor · tirages_de_tresor · table_de_tresor
 ##
-## et posent les mêmes questions. La règle est celle-ci, et elle n'a pas à exister en double :
+## La règle, qui n'a pas à exister en double :
+##  • LE SPÉCIFIQUE PRIME SUR LE GÉNÉRAL, PAR BLOC : si la fiche porte sa PROPRE table (au moins une
+##    entrée tirable), c'est elle qui commande — ses entrées, SA chance et SES tirages.
+##  • L'OR EST LA SEULE EXCEPTION : il se lit PAR CHAMP, celui de la fiche s'il est renseigné, sinon
+##    celui de la table partagée ; il tombe toujours, sans jet de chance.
+##  • LE FILTRE EST CELUI DU PROJET (`TableDonjon.get_entrees_tirables`) : un poids de 0 écarte une
+##    entrée pour de bon, et une table dont tous les poids sont à 0 n'est pas une table.
 ##
-##  • **LE SPÉCIFIQUE PRIME SUR LE GÉNÉRAL, PAR BLOC.** Si la fiche porte sa PROPRE table (au moins
-##    une entrée tirable), c'est elle qui commande — ses entrées, SA chance et SES tirages : mêler la
-##    chance d'un coffre aux entrées d'une table partagée ne voudrait rien dire.
-##  • **L'OR EST LA SEULE EXCEPTION** : il se lit **PAR CHAMP** — celui de la fiche s'il est
-##    renseigné, sinon celui de la table partagée. Et il tombe toujours, sans jet de chance.
-##  • **LE FILTRE EST CELUI DU PROJET** (`TableDonjon.get_entrees_tirables`) : un poids de 0 écarte
-##    une entrée pour de bon, et une table dont tous les poids sont à 0 n'est pas une table.
-##
-## ℹ️ Ces fonctions sont STATIQUES et reçoivent les valeurs en paramètres : un `Resource` ne peut pas
-## hériter de deux classes, mais `FicheEntite` et `FichePlaceable` peuvent interroger la même règle.
+## Ces fonctions sont STATIQUES et reçoivent les valeurs en paramètres : un `Resource` ne peut pas
+## hériter de deux classes, mais `FicheEntite` et `FichePlaceable` interrogent la même règle.
 
 
 ## La table PROPRE de la fiche compte-t-elle ? Il faut au moins une entrée réellement TIRABLE ou au
@@ -68,9 +66,9 @@ static func get_entrees_tirables(table: Array[Dictionary], fiche: FicheTresor) -
 	return [] as Array[Dictionary]
 
 
-## ⭐ LES ENTRÉES TOUJOURS DONNÉES du bloc qui commande : une RÉCOMPENSE écrite d'avance, qui tombe à
-## chaque ouverture sans tirage ni chance (voir `TableDonjon.get_entrees_fixes`). C'est ce qui permet
-## de mêler « deux objets annoncés » et « un tirage pour le reste ».
+## Les entrées TOUJOURS DONNÉES du bloc qui commande : une RÉCOMPENSE écrite d'avance, qui tombe à chaque
+## ouverture sans tirage ni chance (voir `TableDonjon.get_entrees_fixes`). C'est ce qui permet de mêler
+## « deux objets annoncés » et « un tirage pour le reste ».
 static func get_entrees_fixes(table: Array[Dictionary], fiche: FicheTresor) -> Array[Dictionary]:
 	if a_une_table_propre(table):
 		return TableDonjon.get_entrees_fixes(table)
@@ -79,18 +77,18 @@ static func get_entrees_fixes(table: Array[Dictionary], fiche: FicheTresor) -> A
 	return [] as Array[Dictionary]
 
 
-## ⭐ LE TIRAGE : `{ "gold": int, "items": Array[FicheItem] }` — la même forme que
-## `FicheEntite.tirer_butin()`, `FicheTresor.tirer_butin()` et `TableDonjon.tirer_butin()`, pour que
-## celui qui ouvre un coffre n'ait pas à savoir d'où vient ce qu'il trouve.
+## Le TIRAGE : `{ "gold": int, "items": Array[FicheItem] }`, la même forme que `FicheEntite.tirer_butin()`,
+## `FicheTresor.tirer_butin()` et `TableDonjon.tirer_butin()`, pour que celui qui ouvre un coffre n'ait pas
+## à savoir d'où vient ce qu'il trouve.
 ##
-## ⚠️ L'ORDRE DES TROIS ÉTAGES, et il compte :
-##   1. L'OR : il tombe À CHAQUE FOIS, sans jet de chance.
-##   2. LES ENTRÉES « TOUJOURS » : elles tombent à chaque fois aussi — c'est la récompense écrite
-##      d'avance, qui ne dépend ni de la chance ni des tirages.
+## L'ordre des trois étages, et il compte :
+##   1. L'OR : il tombe À CHAQUE FOIS, sans jet de chance ;
+##   2. LES ENTRÉES « TOUJOURS » : elles tombent à chaque fois aussi — récompense écrite d'avance, qui ne
+##      dépend ni de la chance ni des tirages ;
 ##   3. LE HASARD : la chance (en pour cent) décide qu'un tirage ait lieu, puis `tirages` dit combien.
 ##
-## ⚠️ Un objet marqué `droppable = false` n'est jamais rendu : c'est ainsi qu'une fiche reste au
-## catalogue sans tomber — et cela vaut aussi pour une entrée « toujours ».
+## Un objet marqué `droppable = false` n'est jamais rendu : c'est ainsi qu'une fiche reste au catalogue
+## sans tomber, et cela vaut aussi pour une entrée « toujours ».
 static func tirer_butin(or_propre: String, table: Array[Dictionary], fiche: FicheTresor, chance_propre: int, tirages_propres: String) -> Dictionary:
 	var texte_or := get_or_effectif(or_propre, fiche).strip_edges()
 	var butin := {

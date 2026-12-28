@@ -1,46 +1,37 @@
 class_name PanneauDeLaPartie
 extends PanelContainer
 
-## ⭐⭐⭐ LE BANDEAU DE LA PARTIE — UNE SEULE SCÈNE, PLUSIEURS ÉCRANS.
+## Le bandeau de la partie : une seule scène, plusieurs écrans (le hub, la carte du monde, le donjon).
 ##
-## Demande de l'auteur (24 déc. 2026) : « le bandeau affiché sur la carte du monde, on ne pourrait pas lui créer sa
-## propre scène et l'instancier ? Comme ça tu ne dois pas refaire deux fois le travail entre la vue du donjon et la
-## vue de la world map, ils appellent tous les deux le même bandeau avec les mêmes infos. »
-##
-## Il porte le cadre, la police et les cinq lignes de la partie — le LIEU, la BOURSE, l'HEURE, l'ÉQUIPE ACTIVE et la
-## SAUVEGARDE — et il les REMPLIT LUI-MÊME (voir `rafraichir`) : aucun écran hôte n'a de phrase à écrire, ni de
+## Il porte le cadre, la police et les cinq lignes de la partie — le LIEU, la BOURSE, l'HEURE, l'ÉQUIPE ACTIVE et
+## la SAUVEGARDE — et il les REMPLIT LUI-MÊME (voir `rafraichir`) : aucun écran hôte n'a de phrase à écrire ni de
 ## style à recopier.
 ##
-## ⚠️ CHAQUE HÔTE CHOISIT CE QU'IL MONTRE (voir les trois réglages plus bas) : le hub est le poste de commandement et
-## montre tout ; la carte du monde a déjà le lieu (« Vous êtes à … », « En route vers … ») et l'horloge dans sa
-## colonne, et un écran de voyage n'a pas à parler de sauvegarde — elle ne garde donc que la bourse et l'équipe
-## active. Une ligne cachée n'est pas une phrase perdue : c'est la MÊME scène, pour deux usages.
+## Chaque hôte choisit ce qu'il montre (voir les trois réglages plus bas) : le hub, poste de commandement, montre
+## tout ; la carte du monde a déjà le lieu et l'horloge dans sa colonne et ne garde que la bourse et l'équipe
+## active.
 ##
-## ⚠️⚠️ LES NOMS DES NŒUDS NE CHANGENT PAS (`LabelLieu`, `LabelGold`, `LabelTemps`, `LabelEquipeActive`,
-## `LabelSauvegarde`) : les écrans hôtes et les essais les retrouvent par `find_child` (ou par leur chemin dans la
-## colonne), quelle que soit la scène qui les instancie.
+## Les NOMS DES NŒUDS NE CHANGENT PAS (`LabelLieu`, `LabelGold`, `LabelTemps`, `LabelEquipeActive`,
+## `LabelSauvegarde`) : les écrans hôtes les retrouvent par `find_child` ou par leur chemin dans la colonne.
 
 ## Le lieu où l'on se trouve : le hub le nomme (« Cendregarde — ville »), la carte le tait (sa colonne dit déjà
-## « Vous êtes à … » ou « En route vers … »).
+## où l'on est).
 @export var montrer_le_lieu: bool = true
 ## L'horloge de la partie : montrée par le hub, tue sur la carte, dont la colonne porte déjà son `LabelTemps`.
 @export var montrer_le_temps: bool = true
 ## Le rappel de sauvegarde : il parle du poste de commandement (le slot, le mode manuel), donc le hub seul le montre.
 @export var montrer_la_sauvegarde: bool = true
-## ⭐⭐ CE QU'ON ÉCRIT QUAND PERSONNE N'EST ACTIF. Le hub, poste de commandement, NOMME le cas (« Aucune équipe active
-## sélectionnée ») ; la carte n'a rien à en dire et CACHE la ligne — d'où la chaîne vide que pose la scène de la
-## carte. La phrase « il y a une équipe », elle, vient de `GameState` : les deux écrans disent la même.
+## Ce qu'on écrit quand personne n'est actif : le hub, poste de commandement, NOMME le cas (« Aucune équipe
+## active sélectionnée ») ; la carte met la chaîne vide et CACHE la ligne. La phrase « il y a une équipe » vient
+## de `GameState` : les deux écrans disent la même.
 @export var texte_sans_equipe: String = "Aucune équipe active sélectionnée"
-## ⭐⭐ LA LIGNE DE BOURSE EST LONGUE (l'or ET six ressources) : dans une colonne étroite — celle de la carte du
-## monde — elle DOIT revenir à la ligne, sinon elle déborde de son cadre ; dans le hub, qui a toute la largeur, elle
-## reste d'un seul tenant, comme elle l'a toujours été (⚠️ mesuré : repliée à 600 px, elle fait mordre l'encart sur
-## le menu du hub — voir Tests/test_ecrans_hub.gd::test_le_menu_ne_mord_pas_l_encart). C'est une question de
-## LOGEMENT, pas de contenu : les mots, eux, ne changent pas d'un écran à l'autre.
+## La ligne de bourse est LONGUE (l'or ET six ressources) : dans une colonne étroite — celle de la carte — elle
+## DOIT revenir à la ligne, sinon elle déborde de son cadre ; dans le hub, qui a toute la largeur, elle reste
+## d'un seul tenant. Question de LOGEMENT, pas de contenu.
 @export var bourse_retour_a_la_ligne: bool = false
-## ⭐⭐ LA TAILLE DES DEUX LIGNES QUI SE PARTAGENT, par hôte : le hub a toute la largeur et lit grand (26 et 22,
-## ses tailles d'origine) ; dans une colonne — celle de la carte, celle du donjon — on baisse d'un cran. Demande de
-## l'auteur, 24 déc. 2026 : « pour le panneau de ressources réduis un peu la police quand on est en exploration ».
-## ⚠️ Les lignes CACHÉES (lieu, temps, sauvegarde) gardent les tailles de la scène : rien à régler pour elles.
+## Taille des deux lignes qui se partagent, par hôte : le hub a toute la largeur et lit grand (26 et 22, ses
+## tailles d'origine) ; dans une colonne — carte, donjon — on baisse d'un cran. Les lignes CACHÉES (lieu, temps,
+## sauvegarde) gardent les tailles de la scène.
 @export var taille_de_la_bourse: int = 26
 @export var taille_de_l_equipe: int = 22
 
@@ -76,7 +67,7 @@ func _ready() -> void:
 	rafraichir()
 
 
-## ⭐⭐⭐ LE REMPLISSAGE DE CES CINQ LIGNES, ET LE SEUL DU PROJET. Tout est LU : la bourse et l'équipe active viennent
+## Le remplissage de ces cinq lignes, et le seul du projet. Tout est LU : la bourse et l'équipe active viennent
 ## de `GameState` (voir `get_texte_bourse` / `get_texte_equipe_active`), l'heure de l'horloge de la partie, le lieu
 ## de la fiche du site. Changer une phrase une fois la change partout.
 func rafraichir() -> void:
@@ -88,17 +79,17 @@ func rafraichir() -> void:
 			label_lieu.text = "%s — %s" % [site.nom, "ville" if site.est_une_ville() else "donjon"]
 
 	if label_gold != null:
-		# ⭐⭐⭐ LA BOURSE EST UNE PHRASE DE `GameState` : l'or ET les trois ressources (camp, bricolage,
-		# composantes de sort) — demande de l'auteur : « un décompte de ressources en bandeau pour la partie ».
+		# La bourse est une phrase de `GameState` : l'or et les ressources (camp, bricolage, composantes de
+		# sort).
 		label_gold.text = GameState.get_texte_bourse()
 
 	if label_temps != null and montrer_le_temps and GameState.temps != null:
 		label_temps.text = GameState.temps.get_texte()
 
 	if label_equipe_active != null:
-		# ⭐⭐ LA PHRASE EST PARTAGÉE (voir GameState.get_texte_equipe_active) : le hub et la carte affichent le
-		# même bandeau, et deux formulations finiraient par diverger. Elle est VIDE sans équipe active ; c'est
-		# l'hôte qui décide alors quoi dire (voir `texte_sans_equipe`, vide = on cache la ligne).
+		# La phrase est PARTAGÉE (voir GameState.get_texte_equipe_active) : deux formulations divergeraient. Elle
+		# est VIDE sans équipe active, et l'hôte décide alors quoi dire (voir `texte_sans_equipe`, vide = on
+		# cache la ligne).
 		var texte_equipe: String = GameState.get_texte_equipe_active()
 		if texte_equipe.is_empty():
 			texte_equipe = texte_sans_equipe
@@ -106,8 +97,8 @@ func rafraichir() -> void:
 		label_equipe_active.text = texte_equipe
 
 	if label_sauvegarde != null and montrer_la_sauvegarde:
-		# Rappel du slot sur lequel la partie en cours s'écrit toute seule, ET de son mode : en manuel, le joueur
-		# doit savoir que le jeu n'écrit plus de lui-même, et par où il peut le faire (voir GameConstants).
+		# Rappel du slot sur lequel la partie s'écrit toute seule, ET de son mode : en manuel, le joueur doit
+		# savoir que le jeu n'écrit plus de lui-même, et par où il peut le faire (voir GameConstants).
 		if GameState.slot_actuel > 0:
 			var nom := GameState.nom_sauvegarde_actuelle
 			if nom.is_empty():

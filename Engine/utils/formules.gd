@@ -1,32 +1,19 @@
 class_name Formules
 extends RefCounted
 
-## LES FORMULES DU JEU, ET LE NIVEAU DEDANS
+## Les formules du jeu, et le niveau dedans.
 ##
-## ⭐⭐⭐ POURQUOI CE FICHIER EXISTE (question de l'auteur, 8 déc. 2026 : « Est-ce que écrire
-## 1d6+(niveau-1)/2 est également traduit ? Est-ce que cette formule est utilisable ailleurs dans
-## d'autres progressions ? Je ne savais pas que taper "niveau" était lu par le moteur quelque part ») :
+## `DiceUtils.get_value` comprend les parenthèses, la multiplication et la division ENTIÈRE (la convention
+## du projet, qui reproduit le Fix() du classeur VBA) : une formule comme « 1d6+(niveau-1)/2 » s'écrit telle
+## quelle. Une formule de progression qui cite `niveau` se lit par `Formules.valeur(formule, niveau)`.
 ##
-##  • `niveau` N'ÉTAIT LU PAR AUCUN MOTEUR. Le seul endroit qui le comprenait était un helper privé de
-##    trois lignes (`Discretion._valeur_de_formule`), pour le seul champ `attaque_sournoise` — un
-##    document nulle part, une capacité nulle part. Aujourd'hui c'est ici, et c'est PARTAGÉ : une
-##    formule de progression qui cite `niveau` se lit avec `Formules.valeur(formule, niveau)`.
-##
-##  • `DiceUtils.get_value` NE CONNAISSAIT QUE « + » ET « - » : elle coupe la chaîne sur `+` puis sur
-##    `-`, et tout le reste était avalé comme un nombre. Mesuré : « 1d6+niveau/2 » rendait 103, et
-##    « 1d6+(niveau-1)/2 » rendait −4. Depuis le 8 déc. 2026, `get_value` comprend AUSSI les parenthèses,
-##    la multiplication et la division (division ENTIÈRE, la convention du projet — elle reproduit le
-##    Fix() du classeur VBA) : la formule de l'auteur s'écrit donc telle quelle, sans rien réapprendre.
-##
-## TROIS MOTS, ET RIEN D'AUTRE (ils remplacent du texte AVANT la lecture des dés) :
+## Trois mots, et rien d'autre (ils remplacent du texte AVANT la lecture des dés) :
 ##   • `niveau`      — le niveau du personnage qui lit la formule ;
 ##   • `demi_niveau` — ce même niveau divisé par deux (division entière : 7 → 3).
 ##
-## ⚠️ `niveau` EST UNE AFFAIRE DE CONTEXTE : une formule ne le connaît que si l'appelant le donne. Toute
-## fonction qui lit une formule « de niveau » doit donc passer par ici et recevoir le niveau — sinon le
-## mot reste dans la chaîne et se lit comme un jeton illisible (0).
-## ⚠️ Le remplacement se fait sur une copie en MINUSCULES (le moteur lit déjà tout en minuscules) : une
-## formule écrite « Niveau » marche donc aussi.
+## `niveau` est une affaire de contexte : une formule ne le connaît que si l'appelant le donne, sinon le mot
+## reste dans la chaîne et se lit comme un jeton illisible (0). Le remplacement se fait sur une copie en
+## MINUSCULES, donc une formule écrite « Niveau » marche aussi.
 
 ## Le mot du niveau, et celui de sa moitié.
 const MOT_NIVEAU: String = "niveau"
@@ -34,57 +21,38 @@ const MOT_DEMI_NIVEAU: String = "demi_niveau"
 ## Le préfixe du MODIFICATEUR d'une caractéristique : « MOD_CHA » (voir `mots_du_contexte`).
 const MOT_MODIFICATEUR: String = "mod_"
 
-## ⭐⭐⭐⭐⭐ LES DEUX MOTS D'UNE FORMULE QUI PARLE D'EMPLACEMENTS DE SORTS (7 janv. 2027, demande de l'auteur : « il faut
-## changer le type de variable … car j'aimerais pouvoir personnaliser la formule »).
+## Les deux mots d'une formule qui parle d'emplacements de sorts. Ils ne viennent pas d'une caractéristique du
+## personnage mais du CALCUL EN COURS, donc c'est L'APPELANT qui les donne (voir `mots_du_slot`, et
+## `valeur`/`avec_niveau`, qui les reçoivent dans leur dictionnaire `mots`) :
+##   • `niveau_slot`     — le NIVEAU DU SORT dont on compte les emplacements (1 à 9) ;
+##   • `mod_incantation` — le MODIFICATEUR de la caractéristique d'incantation du lanceur.
 ##
-## Ils ne viennent pas d'une caractéristique du personnage mais du CALCUL EN COURS, donc c'est L'APPELANT qui les donne
-## (voir `mots_du_slot`, et `valeur`/`avec_niveau`, qui les reçoivent dans leur dictionnaire `mots`) :
-##   • `niveau_slot`       — le NIVEAU DU SORT dont on compte les emplacements (1 à 9) ;
-##   • `mod_incantation`   — le MODIFICATEUR de la caractéristique d'incantation du lanceur.
-##
-## ⚠️ `niveau` GARDE SON SENS D'HABITUDE (le niveau du PERSONNAGE, voir MOT_NIVEAU) : la formule de l'auteur cite donc
-## trois mots différents, et chacun dit lequel est lequel. C'est ce qui permet d'écrire sa règle telle quelle :
+## `niveau` garde son sens d'habitude (le niveau du PERSONNAGE, voir MOT_NIVEAU), ce qui permet d'écrire :
 ##     max(0, (4 + mod_incantation - niveau_slot) / 4)
 const MOT_NIVEAU_DU_SLOT: String = "niveau_slot"
 const MOT_MODIFICATEUR_INCANTATION: String = "mod_incantation"
 
 
 ## ==============================================================================
-## LE VOCABULAIRE DES CARACTÉRISTIQUES (demande de l'auteur, 10 déc. 2026)
+## LE VOCABULAIRE DES CARACTÉRISTIQUES
 ## ==============================================================================
-## L'auteur : « Dans constants on a const ABREVIATIONS_STATS … On pourrait remplacer chacun par leur
-## valeur … on peut faire niveau * (CHA - 10)/2 … On y va avec le 2 mots pour chaque alors ! »
+## Deux mots par caractéristique :
+##   • « CHA »     — la VALEUR TOTALE de la caractéristique (« chance »), objets, états et dons compris,
+##     comme celle que lit `stat_source` ;
+##   • « MOD_CHA » — son MODIFICATEUR, par `modificateur()` ci-dessous, exactement celui de
+##     `FicheEntite.get_modificateur` (c'est la même fonction qui le calcule).
 ##
-## DEUX MOTS PAR CARACTÉRISTIQUE, ET C'EST L'ARRONDI QUI L'EXIGE :
-##   • « CHA »     — la VALEUR TOTALE de la caractéristique (« chance ») : celle que la fiche affiche,
-##     objets, états et dons compris. C'est la même que lit `stat_source`, et c'est voulu : le même mot
-##     ne peut pas dire deux nombres différents d'un écran à l'autre ;
-##   • « MOD_CHA » — son MODIFICATEUR, par `modificateur()` ci-dessous : EXACTEMENT celui de
-##     `FicheEntite.get_modificateur`, parce que c'est la même fonction qui le calcule.
+## « (CHA-10)/2 » ne convient pas : la division d'une formule est TRONQUÉE VERS ZÉRO (Fix() du classeur VBA)
+## alors que le modificateur est un PLANCHER — sous 10 la formule se trompe de 1 sur les valeurs impaires, et
+## aucun `min`/`max` ne le rattrape.
 ##
-## ⚠️⚠️ POURQUOI PAS SEULEMENT « (CHA-10)/2 » : la division d'une formule est TRONQUÉE VERS ZÉRO (la
-## convention Fix() du classeur VBA, voulue et reproduite exprès) alors que le modificateur est un
-## PLANCHER. MESURÉ (10 déc. 2026), la formule contre le vrai modificateur :
-##      CHA 18 → 4 contre 4 ✓        CHA  9 → 0 contre −1 ✗
-##      CHA 11 → 0 contre 0 ✓        CHA  7 → −1 contre −2 ✗
-##      CHA 10 → 0 contre 0 ✓        CHA  3 → −3 contre −4 ✗
-## Au-dessus de 10 les deux tombent d'accord ; en dessous, la formule se trompe de 1 sur les valeurs
-## impaires — et aucun `min`/`max` ne rattrape ça. « MOD_CHA » n'a pas ce défaut : il vaut le plancher.
+## Les mots se remplacent sur des MOTS ENTIERS (`\b`), jamais comme des sous-chaînes : « cha » ne mord pas
+## dans « mod_cha » (« _ » est une lettre pour l'expression régulière). Seules les chaînes de FORMULE passent
+## par ici, aucun texte n'est touché. Sans caractéristiques (une progression de CLASSE lue à la création), le
+## mot reste dans la formule et le moteur de dés rend 0 plutôt que de deviner une valeur.
 ##
-## ⚠️ LES MOTS SE REMPLACENT SUR DES MOTS ENTIERS (`\b`), JAMAIS COMME DES SOUS-CHAÎNES : « for » ne
-## mord donc pas dans « forme », ni « cha » dans « mod_cha » (pour une expression régulière, « _ » est
-## une lettre : « cha » n'y commence pas un mot). Les deux mots d'une même caractéristique cohabitent
-## ainsi sans ordre d'appel — comme `demi_niveau` et `niveau`, que le même passage règle enfin.
-## ⚠️ RIEN N'EST TOUCHÉ DANS LES TEXTES : seules les chaînes de FORMULE passent par ici. Mesuré sur les
-## 3035 `.tres` du projet : les descriptions disent « a body armor made for androids » et « DC 12 Con
-## saving throw » sans que rien ne s'y substitue, et AUCUNE formule n'y portait une de ces abréviations
-## comme mot entier — il n'y avait donc rien à renommer.
-## ⚠️⚠️ SANS CARACTÉRISTIQUES — un appelant qui n'a pas de personnage, comme une progression de CLASSE
-## lue à la création — LE MOT RESTE dans la formule : le moteur de dés, qui ne connaît que « d », « e »,
-## « h », « l », « @ » et « min »/« max », rend alors 0 au lieu de deviner une valeur qui n'existe pas.
-##
-## Le dictionnaire attendu est celui des caractéristiques du personnage : { "chance": 18, … } — les
-## valeurs TOTALES, telles que `FicheEntite.get_caracteristiques_pour_formule()` les donne.
+## Le dictionnaire attendu est celui des caractéristiques du personnage : { "chance": 18, … }, les valeurs
+## TOTALES telles que `FicheEntite.get_caracteristiques_pour_formule()` les donne.
 static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
 	var mots: Dictionary = {}
 	@warning_ignore("integer_division")
@@ -101,18 +69,17 @@ static func mots_du_contexte(stats: Dictionary, niveau: int) -> Dictionary:
 	return mots
 
 
-## Le modificateur d'une VALEUR de caractéristique — « (valeur − 10)/2, ARRONDI VERS LE BAS ». C'est LE
-## point unique de cette règle : `FicheEntite.get_modificateur` l'appelle, et le mot « MOD_CHA » l'appelle
-## aussi, donc ce que la fiche affiche et ce qu'une formule calcule ne peuvent pas diverger.
-## ⚠️ `floori` et non la division entière de GDScript, qui TRONQUE vers zéro : 9 donne −1 (et non 0), 7
-## donne −2 (et non −1). C'est toute la raison d'être de `MOT_MODIFICATEUR`.
+## Le modificateur d'une VALEUR de caractéristique : « (valeur − 10)/2, ARRONDI VERS LE BAS ». C'est le point
+## unique de cette règle (`FicheEntite.get_modificateur` et le mot « MOD_CHA » l'appellent), donc la fiche
+## affichée et une formule ne peuvent pas diverger.
+## `floori` et non la division entière de GDScript, qui TRONQUE vers zéro : 9 donne −1, 7 donne −2.
 static func modificateur(value: int) -> int:
 	return floori((float(value) - 10.0) / 2.0)
 
 
-## ⭐⭐⭐ LES MOTS D'UNE FORMULE D'EMPLACEMENTS, prêts à passer à `valeur(..., mots)` : le pendant exact de
-## `mots_du_contexte` pour les deux mots ci-dessus. ⚠️ `niveau_du_slot` est le niveau du SORT, jamais celui du
-## personnage — c'est le NUMÉRO DE LA LIGNE d'emplacements qu'on compte.
+## Les mots d'une formule d'emplacements, prêts à passer à `valeur(..., mots)` : le pendant de
+## `mots_du_contexte` pour les deux mots ci-dessus. `niveau_du_slot` est le niveau du SORT, jamais celui du
+## personnage — c'est le numéro de la LIGNE d'emplacements qu'on compte.
 static func mots_du_slot(niveau_du_slot: int, modificateur_incantation: int) -> Dictionary:
 	return {
 		MOT_NIVEAU_DU_SLOT: str(niveau_du_slot),
@@ -161,19 +128,17 @@ static func _le_motif(celui_des_stats: bool = false) -> RegEx:
 	return motif
 
 
-## ⭐ VRAI SI LA FORMULE PARLE D'UNE CARACTÉRISTIQUE — c'est ce qui évite de les lire toutes (les dix,
-## avec leurs objets et leurs états) pour une formule qui n'en parle pas : le cas courant est une formule
-## sans aucun mot, et il ne doit rien coûter.
+## Vrai si la formule parle d'une caractéristique : c'est ce qui évite de les lire toutes (les dix, avec leurs
+## objets et leurs états) pour une formule qui n'en parle pas, le cas courant étant une formule sans aucun mot.
 static func a_un_mot_de_stat(formule: String) -> bool:
 	if formule == null or formule.is_empty():
 		return false
 	return _le_motif(true).search(formule.to_lower()) != null
 
 
-## ⭐ APRÈS SUBSTITUTION, RESTE-T-IL UN MOT QUE PERSONNE NE CONNAÎT ? Le moteur de dés ne sait lire ni
-## une lettre ni un mot : il rendrait 0 en silence. C'est donc ici qu'une faute de frappe se dit
-## (« FORC » au lieu de « FOR ») au lieu de se transformer en bonus nul sans explication.
-## ⚠️ « min » et « max » sont des mots LÉGITIMES du moteur de dés : on les retire avant de regarder.
+## Après substitution, reste-t-il un mot que personne ne connaît ? Le moteur de dés rendrait 0 en silence :
+## c'est ici qu'une faute de frappe (« FORC » au lieu de « FOR ») se dit.
+## « min » et « max » sont des mots LÉGITIMES du moteur de dés : on les retire avant de regarder.
 static func contient_des_mots_inconnus(texte: String) -> bool:
 	if texte == null:
 		return false
@@ -184,14 +149,12 @@ static func contient_des_mots_inconnus(texte: String) -> bool:
 	return false
 
 
-## ⭐ VRAI SI LE TEXTE CONTIENT UN TIRAGE — un dé (« 1d6 », « d20 », « 4d6h3 », « 1d10e ») ou une plage
-## (« 2@5 ») : les deux se TIRENT, et une capacité passive se relit à chaque total, donc aucun des deux n'y
-## a sa place (voir FicheEntite._valeur_de_don, qui refuse l'un comme l'autre).
+## Vrai si le texte contient un TIRAGE — un dé (« 1d6 », « d20 », « 4d6h3 », « 1d10e ») ou une plage
+## (« 2@5 ») : les deux se tirent, donc aucun n'a sa place dans une capacité passive, relue à chaque total
+## (voir FicheEntite._valeur_de_don).
 ##
-## ⚠️⚠️ ON CHERCHE UNE NOTATION, PAS LA LETTRE « d » — et ce n'est pas une coquetterie : MESURÉ le
-## 10 déc. 2026, « MOD_CHA » contient un « d » (dans « mod ») et l'ancien contrôle `"d" in texte` le
-## refusait comme un dé, avec un avertissement à chaque lecture d'une caractéristique. Une notation de dés
-## est toujours un « d » suivi de FACES (« 1d6 », « d20 », « 4d6h3 ») : c'est cela qu'on regarde.
+## On cherche une NOTATION, pas la lettre « d » : « MOD_CHA » contient un « d » (dans « mod »), d'où le motif
+## « \d*d\d+ » — un « d » suivi de FACES.
 static var _motif_des_tirages: RegEx = null
 
 
@@ -206,15 +169,13 @@ static func contient_un_tirage(texte: String) -> bool:
 	return _motif_des_tirages.search(texte) != null
 
 
-## La formule avec ses mots REMPLACÉS, prête pour `DiceUtils.get_value`. « 1d6+(niveau-1)/2 » au
-## niveau 3 devient « 1d6+(3-1)/2 ». Une formule vide reste vide (elle ne vaut rien : voir `valeur`).
+## La formule avec ses mots REMPLACÉS, prête pour `DiceUtils.get_value`. « 1d6+(niveau-1)/2 » au niveau 3
+## devient « 1d6+(3-1)/2 ». Une formule vide reste vide (elle ne vaut rien : voir `valeur`).
 ## `stats` est facultatif : sans lui, seuls `niveau` et `demi_niveau` partent (voir `mots_du_contexte`).
 ##
-## ⭐⭐⭐⭐⭐ ET `mots` PORTE CE QU'UN APPELANT AJOUTE AU VOCABULAIRE (7 janv. 2027) : { "niveau_slot": "3" } ou ce que
-## rend `mots_du_slot`. C'est ce qui permet à une formule d'emplacements de parler du niveau du SORT et du modificateur
-## d'incantation sans que ces deux mots aient un sens pour le reste du jeu — un mot n'existe que si l'appelant le donne.
-## ⚠️ ILS SE REMPLACENT APRÈS les mots du contexte, en MOTS ENTIERS (« \b »), du plus long au plus court : `niveau_slot`
-## n'est donc jamais mordu par `niveau` (dans une expression régulière, « _ » est une lettre).
+## `mots` porte ce qu'un appelant AJOUTE au vocabulaire ({ "niveau_slot": "3" } ou ce que rend `mots_du_slot`) :
+## un mot n'existe que si l'appelant le donne. Ils se remplacent APRÈS les mots du contexte, en MOTS ENTIERS
+## (« \b »), du plus long au plus court : `niveau_slot` n'est donc jamais mordu par `niveau`.
 static func avec_niveau(formule: String, niveau: int, stats: Dictionary = {},
 		mots: Dictionary = {}) -> String:
 	if formule == null or formule.is_empty():
@@ -228,9 +189,9 @@ static func avec_niveau(formule: String, niveau: int, stats: Dictionary = {},
 	return resultat
 
 
-## ⭐⭐⭐ LES MOTIFS DES MOTS QU'UN APPELANT AJOUTE, gardés par jeu de mots : la lecture d'une formule d'emplacements
-## arrive à chaque niveau de sort de chaque personnage affiché, et recompiler l'expression régulière à chaque fois
-## coûterait pour rien. La clé est la liste des mots, triée.
+## Les motifs des mots qu'un appelant ajoute, gardés par jeu de mots (la clé est la liste triée) : la lecture
+## d'une formule d'emplacements arrive à chaque niveau de sort de chaque personnage affiché, et recompiler
+## l'expression régulière à chaque fois coûterait pour rien.
 static var _motifs_ajoutes: Dictionary = {}
 
 
@@ -269,9 +230,9 @@ static func _le_motif_de(mots: Dictionary) -> RegEx:
 	return motif
 
 
-## CE QUE VAUT UNE FORMULE POUR CE NIVEAU — le point d'entrée de tout ce qui porte une formule de
-## progression. Vide, elle vaut 0 (c'est le cas de toutes les fiches qui n'en déclarent pas).
-## `maximize` lit la valeur maximale au lieu de lancer les dés (c'est ce que font les aperçus).
+## Ce que vaut une formule pour ce niveau — le point d'entrée de tout ce qui porte une formule de
+## progression. Vide, elle vaut 0 (le cas des fiches qui n'en déclarent pas).
+## `maximize` lit la valeur maximale au lieu de lancer les dés (les aperçus).
 ## `stats` suit la même règle que ci-dessus : sans lui, les mots de caractéristiques ne partent pas.
 ## `mots` suit la règle d'`avec_niveau` : les mots que l'appelant ajoute.
 static func valeur(formule: String, niveau: int = 0, maximize: bool = false,
@@ -281,18 +242,15 @@ static func valeur(formule: String, niveau: int = 0, maximize: bool = false,
 	return DiceUtils.get_value(avec_niveau(formule, niveau, stats, mots), maximize)
 
 
-## ⭐⭐⭐ LA VALEUR D'UNE PROGRESSION — QU'ELLE SOIT UNE TABLE OU UNE FORMULE (demande de l'auteur,
-## 8 déc. 2026 : « la plupart sont des array[int] … à remplacer du coup par des String et valeur(f,niveau)
-## en lecture de table »). C'EST LE POINT UNIQUE : une classe, un objet ou un monstre écrit sa
-## progression d'une façon ou de l'autre, et tout le moteur la lit ici.
+## La valeur d'une progression, qu'elle soit une table ou une formule : c'est le POINT UNIQUE — une classe, un
+## objet ou un monstre écrit sa progression d'une façon ou de l'autre, et tout le moteur la lit ici.
 ##
-##   • une TABLE (`Array`) — l'index 0 est le NIVEAU 1, la convention de tout le projet ; le niveau est
-##     borné à la table (avant le début comme après la fin, on lit la borne) ;
-##   • une FORMULE (`String`) — « 2+niveau/4 », « niveau*2 », lue par `valeur` ci-dessus, où `niveau`
-##     est remplacé par le niveau demandé ;
+##   • une TABLE (`Array`) — l'index 0 est le NIVEAU 1, la convention du projet ; le niveau est borné à la
+##     table (avant le début comme après la fin, on lit la borne) ;
+##   • une FORMULE (`String`) — « 2+niveau/4 », « niveau*2 », lue par `valeur` ci-dessus ;
 ##   • un NOMBRE — la même valeur à tous les niveaux (un objet, un monstre qui ne progresse pas).
 ##
-## ⚠️ CE QUI N'EST NI L'UN NI L'AUTRE rend 0 : une donnée abîmée ne doit pas faire planter un écran.
+## Ce qui n'est ni l'un ni l'autre rend 0 : une donnée abîmée ne doit pas faire planter un écran.
 static func valeur_de_progression(progression: Variant, niveau: int, stats: Dictionary = {}) -> int:
 	if progression is String:
 		return valeur(str(progression), niveau, false, stats)

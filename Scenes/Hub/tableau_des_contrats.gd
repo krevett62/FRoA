@@ -1,29 +1,25 @@
 class_name TableauDesContrats
 extends Control
 
-## LE TABLEAU DES CONTRATS — prendre une quête, la suivre, la rendre.
+## Le tableau des contrats — prendre une quête, la suivre, la rendre.
 ##
-## ⭐⭐⭐ TOUTES LES RÈGLES SONT DANS `Quetes` : ce qu'on peut prendre (`raison_de_ne_pas_accepter`), ce
-## qu'on peut abandonner (`raison_de_ne_pas_abandonner`), ce qu'on peut rendre (`raison_de_ne_pas_rendre`),
-## et ce qu'une remise rend (`remettre`). Cet écran MET EN MENU : il n'a aucune règle à lui, et un bouton
-## qu'il grise dit POURQUOI dans son info-bulle — la même politesse que les menus du hub.
+## Toutes les règles sont dans `Quetes` : ce qu'on peut prendre (`raison_de_ne_pas_accepter`), abandonner
+## (`raison_de_ne_pas_abandonner`), rendre (`raison_de_ne_pas_rendre`), et ce qu'une remise rend
+## (`remettre`). Cet écran MET EN MENU : un bouton qu'il grise dit POURQUOI dans son info-bulle.
 ##
-## ⭐⭐⭐ RENDRE UNE QUÊTE NE DONNE RIEN EN SOI (voir l'avertissement en tête de `Quetes`) : c'est ICI, et
-## nulle part ailleurs, que la récompense est POSÉE —
+## Rendre une quête ne donne rien en soi : c'est ICI, et nulle part ailleurs, que la récompense est POSÉE —
 ##   • l'OR à la bourse de la partie (GameState.gold) ;
-##   • les OBJETS à la RÉSERVE DE LA GUILDE (GameState.ajouter_item_guilde), parce qu'un trésor de quête
-##     appartient à la guilde : personne ne l'a ramassé sur un corps, et il n'y a donc pas de trouveur ;
+##   • les OBJETS à la RÉSERVE DE LA GUILDE (GameState.ajouter_item_guilde) : un trésor de quête appartient à
+##     la guilde, personne ne l'a ramassé sur un corps ;
 ##   • les RESSOURCES au camp (GameState.ajouter_ressource) ;
-##   • l'XP À CHACUN DES MEMBRES PRÉSENTS, le chiffre de la fiche — le même mot que le bilan d'un combat,
-##     « +N XP chacun ». Une montée de niveau qui en découle est annoncée.
+##   • l'XP À CHACUN DES MEMBRES PRÉSENTS, le chiffre de la fiche (« +N XP chacun »), et la montée de niveau
+##     qui en découle est annoncée.
 ## Une remise SAUVEGARDE : la récompense est dans la réserve, elle doit survivre à un plantage.
 ##
-## ⭐ LE DONNEUR : un tableau de site ne montre QUE les contrats de ce lieu (`ouvrir("cendregarde")`) ;
-## sans donneur — un harnais, un écran qui n'est pas dans un site — il montre tout. C'est la règle des
-## listes vides (« vide = tout »), celle du temple et de ses sacrements.
+## Le donneur : un tableau de site ne montre QUE les contrats de ce lieu (`ouvrir("cendregarde")`) ; sans
+## donneur — un harnais, un écran hors site — il montre tout (règle des listes vides « vide = tout »).
 ##
-## Il prend rang entre le camp (10) et la fiche de personnage (100), comme le journal et la gestion
-## d'équipe.
+## Il prend rang entre le camp (10) et la fiche de personnage (100), comme le journal et la gestion d'équipe.
 
 ## Émis après un geste qui change les quêtes : l'écran qui nous a ouverts se rafraîchit (s'il en a besoin).
 signal contrats_modifies
@@ -41,8 +37,8 @@ const TITRE_FINIES := "ACCOMPLIES ET MANQUÉES"
 const TEXTE_AUCUNE_PROPOSITION := "Aucun contrat ne vous attend ici."
 const TEXTE_RIEN_EN_COURS := "Aucune quête en cours."
 const TEXTE_RIEN_FINI := "Rien d'accompli ni de manqué pour l'instant."
-## L'indentation des lignes qui détaillent une quête (ses objectifs, ce qu'elle annonce) : elles se
-## lisent comme appartenant au titre au-dessus d'elles.
+## L'indentation des lignes qui détaillent une quête (objectifs, annonce) : elles se lisent comme
+## appartenant au titre au-dessus d'elles.
 const INDENTATION := "     "
 
 ## L'identifiant du site dont on montre les contrats ("" = tous).
@@ -83,7 +79,7 @@ func fermer() -> void:
 
 
 func _unhandled_input(evenement: InputEvent) -> void:
-	# ⚠️ Modal tant qu'il est ouvert : Échap le referme, et rien d'autre ne passe à l'écran du dessous.
+	# Modal tant qu'il est ouvert : Échap le referme, et rien d'autre ne passe à l'écran du dessous.
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
@@ -100,7 +96,7 @@ func _prendre(quete: FicheQuete) -> void:
 	if quete == null:
 		return
 	var phrases := Quetes.accepter(quete, _membres_presents())
-	# ⚠️ Un refus est AUSSI une phrase (voir Quetes.accepter) : l'écran la montre telle quelle.
+	# Un refus est AUSSI une phrase (voir Quetes.accepter) : l'écran la montre telle quelle.
 	_message("\n".join(phrases))
 	if Quetes.est_acceptee(quete.id):
 		GameState.sauvegarder_partie()
@@ -112,8 +108,8 @@ func _abandonner(quete: FicheQuete) -> void:
 	if quete == null:
 		return
 	_message("\n".join(Quetes.abandonner(quete)))
-	# ⭐ UN ABANDON ANNULE : il n'y a rien à sauvegarder — mais la quête n'est plus en cours, donc l'écran
-	# du dessous doit le savoir.
+	# UN ABANDON ANNULE : rien à sauvegarder — mais la quête n'est plus en cours, donc l'écran du dessous doit
+	# le savoir.
 	contrats_modifies.emit()
 	rafraichir()
 
@@ -137,9 +133,8 @@ func _rendre(quete: FicheQuete) -> void:
 	rafraichir()
 
 
-## ⭐⭐⭐ CE QU'UNE QUÊTE PAIE, ET À QUI : le seul endroit de tout le système qui DONNE quelque chose (voir
-## l'avertissement en tête de fichier). Les phrases de plus — une montée de niveau — s'ajoutent à `phrases`,
-## qui est déjà celui que l'écran montrera.
+## Ce qu'une quête paie, et à qui : le seul endroit de tout le système qui DONNE quelque chose (voir l'en-tête
+## de fichier). Les phrases de plus — une montée de niveau — s'ajoutent à `phrases`, celui que l'écran montrera.
 func _poser_la_recompense(remise: Dictionary, membres: Array[FicheEntite], phrases: Array[String]) -> void:
 	var or_gagne := int(remise["or"])
 	if or_gagne > 0:
@@ -158,9 +153,9 @@ func _poser_la_recompense(remise: Dictionary, membres: Array[FicheEntite], phras
 			phrases.append("★ %s passe au niveau %d !" % [membre.nom, membre.level])
 
 
-## ⭐ LES MEMBRES PRÉSENTS : ceux de l'équipe active, sinon ceux de la guilde (une remise faite en ville,
-## sans équipe sur le terrain, paie quand même la guilde qui a pris le contrat). ⚠️ Le MÊME tableau sert à
-## l'événement scénarisé d'achèvement et à l'XP : une remise ne s'adresse pas à deux publics.
+## Les membres présents : ceux de l'équipe active, sinon ceux de la guilde (une remise faite en ville, sans
+## équipe sur le terrain, paie quand même la guilde qui a pris le contrat). Le MÊME tableau sert à l'événement
+## scénarisé d'achèvement et à l'XP.
 func _membres_presents() -> Array[FicheEntite]:
 	var presents: Array[FicheEntite] = []
 	if GameState.equipe_active != null:
@@ -221,9 +216,9 @@ func rafraichir() -> void:
 		_liste.add_child(_une_ligne_finie(quete))
 
 
-## UNE PROPOSITION : le nom, ce que la fiche annonce, et le bouton qui la prend. ⚠️ Une quête qu'on ne peut
-## PAS prendre reste à sa place, avec sa raison dans l'info-bulle : la cacher ferait croire qu'elle
-## n'existe pas, alors que c'est justement celle qu'on veut atteindre (le niveau, la quête préalable).
+## Une proposition : le nom, ce que la fiche annonce, et le bouton qui la prend. Une quête qu'on ne peut PAS
+## prendre reste à sa place, avec sa raison dans l'info-bulle : la cacher ferait croire qu'elle n'existe pas,
+## alors que c'est justement celle qu'on veut atteindre (le niveau, la quête préalable).
 func _ligne_d_une_proposition(quete: FicheQuete) -> Control:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
@@ -233,8 +228,8 @@ func _ligne_d_une_proposition(quete: FicheQuete) -> Control:
 	texte.tooltip_text = refus if not refus.is_empty() else _annonce(quete)
 	ligne.add_child(texte)
 
-	# ⭐⭐ CE QUE LA FICHE ANNONCE SE COLLE AU NOM, et c'est ELLE qui prend la place qui reste : c'est ce qui
-	# garde le bouton au bord droit sans laisser un grand vide entre le nom et son annonce (mesuré à l'écran).
+	# CE QUE LA FICHE ANNONCE SE COLLE AU NOM, et c'est elle qui prend la place qui reste : de quoi garder le
+	# bouton au bord droit sans laisser un grand vide entre le nom et son annonce.
 	var annonce := _une_ligne(_annonce(quete), COULEUR_TITRE)
 	annonce.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(annonce)
@@ -250,8 +245,8 @@ func _ligne_d_une_proposition(quete: FicheQuete) -> Control:
 	return ligne
 
 
-## ⭐ CE QUE LA FICHE ANNONCE SUR SA LIGNE, et rien d'autre : son donneur, le niveau qu'elle demande, le
-## temps qu'elle laisse, et ce qu'elle paie (voir FicheQuete.get_recompense_texte). L'écran n'invente rien.
+## Ce que la fiche annonce sur sa ligne, et rien d'autre : son donneur, le niveau qu'elle demande, le temps
+## qu'elle laisse, et ce qu'elle paie (voir FicheQuete.get_recompense_texte). L'écran n'invente rien.
 func _annonce(quete: FicheQuete) -> String:
 	var morceaux := PackedStringArray()
 	if not quete.donneur.is_empty():
@@ -267,8 +262,8 @@ func _annonce(quete: FicheQuete) -> String:
 	return "    ".join(morceaux)
 
 
-## UNE QUÊTE EN COURS : son nom et ses deux gestes sur une ligne, puis ses objectifs en clair avec leur
-## compte de la partie (« Tuer cinq gobelins — 2/5 », « … — fait »).
+## Une quête en cours : son nom et ses deux gestes sur une ligne, puis ses objectifs en clair avec leur compte
+## de la partie (« Tuer cinq gobelins — 2/5 », « … — fait »).
 func _bloc_d_une_quete(quete: FicheQuete) -> Control:
 	var bloc := VBoxContainer.new()
 	bloc.add_theme_constant_override("separation", 2)
@@ -322,8 +317,8 @@ func _entete_d_une_quete(quete: FicheQuete) -> Control:
 	return ligne
 
 
-## UNE QUÊTE DU PASSÉ : son nom et son état. Pas de bouton — une quête accomplie l'est, et une quête
-## échouée ne se reprend pas (l'échec est définitif, voir Quetes.verifier_les_echeances).
+## Une quête du passé : son nom et son état. Pas de bouton — une quête accomplie l'est, et une quête échouée
+## ne se reprend pas (l'échec est définitif, voir Quetes.verifier_les_echeances).
 func _une_ligne_finie(quete: FicheQuete) -> Control:
 	var teinte := COULEUR_ECHEC if Quetes.a_echoue(quete.id) else COULEUR_SUCCES
 	return _une_ligne("%s — %s" % [quete.get_nom_affiche(), Quetes.nom_de_l_etat(Quetes.get_etat(quete.id))], teinte)
@@ -335,10 +330,9 @@ func _titre_de_section(texte: String) -> Label:
 	return etiquette
 
 
-## ⚠️⚠️ UNE ÉTIQUETTE DE LIGNE NE S'ENROULE JAMAIS : dans une ligne horizontale, un texte qui s'enroule
-## n'a plus de largeur et se replie UN CARACTÈRE PAR LIGNE — mesuré à l'écran (le 11 déc. 2026) : la ligne
-## d'une proposition devenait une colonne verticale de lettres, et poussait le nom de la quête hors de sa
-## ligne. Seul le MESSAGE du bas s'enroule : il est seul sur toute la largeur.
+## Une étiquette de ligne ne s'enroule JAMAIS : dans une ligne horizontale, un texte qui s'enroule n'a plus de
+## largeur et se replie UN CARACTÈRE PAR LIGNE, poussant le nom de la quête hors de sa ligne. Seul le MESSAGE
+## du bas s'enroule : il est seul sur toute la largeur.
 func _une_ligne(texte: String, teinte: Color) -> Label:
 	var etiquette := Label.new()
 	etiquette.text = texte
@@ -350,8 +344,8 @@ func _une_ligne(texte: String, teinte: Color) -> Label:
 ## POSER LE BOUTON QUI OUVRE CET ÉCRAN (le même geste que la gestion d'équipe)
 ## ==============================================================================
 
-## ⭐ POSER LE BOUTON QUI OUVRE LE TABLEAU, à côté d'un bouton existant : un site n'a donc qu'une ligne à
-## écrire pour avoir son tableau. Rend le bouton créé.
+## Poser le bouton qui ouvre le tableau, à côté d'un bouton existant : un site n'a qu'une ligne à écrire pour
+## avoir son tableau. Rend le bouton créé.
 static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	if voisin == null or voisin.get_parent() == null:
 		return null
@@ -379,7 +373,7 @@ func _construire() -> void:
 
 	var panneau := PanelContainer.new()
 	panneau.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# ⭐ ON AGRANDIT L'ÉCRAN, on ne réduit jamais la police.
+	# On AGRANDIT l'écran, on ne réduit jamais la police.
 	panneau.offset_left = 180.0
 	panneau.offset_top = 80.0
 	panneau.offset_right = -180.0
@@ -426,7 +420,7 @@ func _construire() -> void:
 	bas.alignment = BoxContainer.ALIGNMENT_END
 	colonne.add_child(bas)
 
-	# ⚠️ La variable ne s'appelle PAS `fermer` : elle masquerait la méthode `fermer()` du même nom.
+	# La variable ne s'appelle PAS `fermer` : elle masquerait la méthode `fermer()` du même nom.
 	var btn_fermer := Button.new()
 	btn_fermer.name = "BtnFermerContrats"
 	btn_fermer.text = "Fermer"

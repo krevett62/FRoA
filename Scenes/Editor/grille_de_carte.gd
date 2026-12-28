@@ -1,14 +1,11 @@
 class_name GrilleDeCarte
 extends Control
 
-## LE CANEVAS DE L'ÉDITEUR DE CARTES — le dessin de la grille d'un étage, et les gestes de la souris.
+## Le canevas de l'éditeur de cartes : le dessin de la grille d'un étage, et les gestes de la souris.
 ##
-## ⭐⭐⭐ Demande de l'auteur (28 déc. 2026) : « faire du map creator un éditeur fonctionnel visuel et
-## pratique pour créer des niveaux de donjon avec table de placeables ».
-##
-## ⚠️ IL NE CONNAÎT QUE DonjonEtage, ET IL N'ÉCRIT RIEN : il lit la grille et les événements par les
-## MÊMES lecteurs que le jeu (get_code_case, CaseDonjon.get_placeable) et ANNONCE la case touchée —
-## c'est l'éditeur (map_creator.gd) qui décide ce qu'elle devient. Une seule règle d'écriture.
+## Il ne connaît que DonjonEtage et n'écrit rien : il lit la grille et les événements par les mêmes lecteurs
+## que le jeu (get_code_case, CaseDonjon.get_placeable) et ANNONCE la case touchée — c'est l'éditeur
+## (map_creator.gd) qui décide ce qu'elle devient.
 ##
 ## Les couleurs sont celles de la mini-carte du donjon (dungeon.gd : sortie bleue, porte brune, escalier
 ## violet, boss cramoisi, coffre orangé, téléporteur cyan, murs gris), plus une teinte par placeable.
@@ -81,9 +78,9 @@ func taille_du_dessin() -> Vector2:
 ## LA COULEUR D'UNE CASE — la même lecture que la mini-carte du donjon
 ## ==============================================================================
 
-## ⭐ Toute la couleur se LIT sur la case : d'abord le placeable qui l'occupe (sa `couleur_carte`, sinon
-## la teinte des placeables), puis la famille de son code. Un code qui n'est ni l'un ni l'autre vire au
-## magenta : une faute de frappe dans une grille se voit à l'œil nu.
+## Toute la couleur se LIT sur la case : d'abord le placeable qui l'occupe (sa `couleur_carte`, sinon la
+## teinte des placeables), puis la famille de son code. Un code inconnu vire au magenta : une faute de frappe
+## dans une grille se voit à l'œil nu.
 static func couleur_d_une_case(etage_lu: DonjonEtage, coord: Vector2i) -> Color:
 	if etage_lu == null:
 		return COULEUR_FOND

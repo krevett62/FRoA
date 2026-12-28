@@ -22,11 +22,9 @@ const RAYON_RADAR: int = 4
 @onready var vue_couloir: VueCouloir = find_child("VueCouloir", true, false)
 @onready var popup_fiche_perso: PopupFichePerso = find_child("PopupFichePerso", true, false)
 @onready var label_temps: Label = find_child("LabelTemps", true, false)
-## ⭐⭐⭐ LE JOURNAL DE L'EXPÉDITION (28 déc. 2026, demande de l'auteur : « faire le journal de la même façon
-## que sur la vue worldmap : défilement + historique sous les boutons à droite ») : le bas de l'écran ne
-## montrait que le DERNIER message, et le geste d'il y a deux pas était perdu. Il vit maintenant dans le
-## panneau de droite, comme le journal de la route (voir Worldmap._afficher_journal) : un titre, une zone
-## qui DÉFILE, et l'historique de tout ce qui est arrivé dans l'étage.
+## Le journal de l'expédition, dans le panneau de droite comme le journal de la route (voir
+## Worldmap._afficher_journal) : un titre, une zone qui DÉFILE, et l'historique de tout ce qui est arrivé dans
+## l'étage.
 @onready var journal: Label = find_child("JournalDonjon", true, false)
 @onready var defilement_journal: ScrollContainer = find_child("DefilementJournal", true, false)
 @onready var btn_fouiller: Button = find_child("BtnFouiller", true, false)
@@ -34,22 +32,20 @@ const RAYON_RADAR: int = 4
 @onready var btn_crocheter: Button = find_child("BtnCrocheter", true, false)
 @onready var btn_activer: Button = find_child("BtnActiver", true, false)
 @onready var btn_enfoncer: Button = find_child("BtnEnfoncer", true, false)
-## ⭐⭐⭐ LE PANNEAU DE LA PARTIE (voir Scenes/Commun/panneau_de_la_partie.tscn) : le MÊME bandeau que le hub et
-## que la carte du monde, dans la colonne de droite. Demande de l'auteur, 24 déc. 2026 : « ce serait bien de pouvoir
-## aussi consulter les ressources quelque part quand on est dans un donjon ».
-## ⚠️ IL SE RAFRAÎCHIT AVEC LE RESTE (voir _actualiser_bandeau_equipe) : l'or ramassé, les vivres consommés et
-## l'équipe active s'y lisent donc à jour, sans qu'un second chemin ait à y penser.
+## Le panneau de la partie (voir Scenes/Commun/panneau_de_la_partie.tscn) : le MÊME bandeau que le hub et la carte
+## du monde, dans la colonne de droite. Il se rafraîchit avec le reste (voir `_actualiser_bandeau_equipe`) : l'or
+## ramassé et les vivres consommés s'y lisent à jour.
 @onready var panneau_ressources: PanneauDeLaPartie = find_child("PanneauRessources", true, false)
 
-## ⭐⭐⭐ LE JOURNAL DES QUÊTES, DANS LE PANNEAU DU DONJON (demande de l'auteur : un bouton dans l'UI « en
-## jeu ») : une quête se termine parfois au fond d'une salle, et on la relit sans remonter en ville.
-## ⚠️ IL N'Y A PLUS D'ÉCRAN DE GESTION D'ÉQUIPE ICI (24 déc. 2026) : l'auteur a demandé que « camp » et « gérer
-## l'équipe » forment un seul bouton, comme sur la route — c'est donc le CAMP qui porte le geste, sur chaque ligne
-## de son ordre (voir MenuCamp), et `BtnGererEquipe` n'existe plus (voir _installer_le_journal).
+## Le journal des quêtes, dans le panneau du donjon : une quête se termine parfois au fond d'une salle, et on la
+## relit sans remonter en ville.
+##
+## Il n'y a plus d'écran de gestion d'équipe ici : c'est le CAMP qui porte le geste, sur chaque ligne de son ordre
+## (voir MenuCamp et `_installer_le_journal`).
 var journal_quetes: JournalDesQuetes = null
 
-## ⭐⭐⭐ L'HISTORIQUE DE L'EXPÉDITION (voir le journal du panneau) : ce qui est annoncé s'y ajoute au lieu
-## d'écraser ce qui précédait. ⚠️ Le journal des QUÊTES, lui, est un écran à part (journal_quetes).
+## L'historique de l'expédition (voir le journal du panneau) : ce qui est annoncé s'y ajoute au lieu d'écraser ce
+## qui précédait. Le journal des QUÊTES est un écran à part (`journal_quetes`).
 var journal_donjon: Array[String] = []
 ## Le dernier indice du check passif : repasser à chaque pas sur la même chose ne remplit pas le
 ## journal du même murmure (voir _signaler_l_indice).
@@ -62,15 +58,14 @@ var etage_actuel: DonjonEtage = null
 var pos_joueur: Vector2i = Vector2i(1, 1)
 var dir_joueur: int = 1
 var pas_depuis_combat: int = 0
-## Le système de règles qui juge les tests de compétence (fouille, désamorçage, crochetage) :
-## c'est la CLASSE de l'équipe qui le déclare (DefinitionsPersonnage.SYSTEME_PAR_KIT), donc
-## l'écran se contente de le demander à GameState.get_regles() — voir ReglesCombat.pour_systeme().
+## Le système de règles qui juge les tests de compétence (fouille, désamorçage, crochetage) : c'est la CLASSE de
+## l'équipe qui le déclare (DefinitionsPersonnage.SYSTEME_PAR_KIT), demandé à GameState.get_regles() — voir
+## ReglesCombat.pour_systeme().
 var regles: ReglesCombat = ReglesD20.new()
 var popup_carte_complete: AcceptDialog
 var grille_carte_complete: GridContainer
-## ⭐⭐⭐ LA QUESTION DE SORTIE (voir _demander_la_sortie) : construite en code, comme la carte complète —
-## elle ne s'ouvre que sur la case entrée, et une question qui n'a qu'un endroit n'a pas besoin d'être
-## dessinée dans la scène.
+## La question de sortie (voir `_demander_la_sortie`) : construite en code, comme la carte complète — elle ne
+## s'ouvre que sur la case entrée.
 var popup_sortie: AcceptDialog
 #var coffres_ouverts: Array[String] = [] # Format "id_etage:x,y"
 #var boss_vaincus: Array[String] = []
@@ -88,9 +83,8 @@ func _ready() -> void:
 	_creer_popup_sortie()
 
 	for i in range(6):
-		# ⚠️ Le chemin est celui de dungeon.tscn : la rangée ZoneEquipeDonjon pend de VuePrincipale, qui
-		# pend elle-même de HBoxContainer. Il donnait auparavant un chemin sans le HBoxContainer : il
-		# renvoyait donc TOUJOURS null, et c'était le find_child de secours qui faisait tout le travail.
+		# Le chemin est celui de dungeon.tscn : la rangée ZoneEquipeDonjon pend de VuePrincipale, qui pend de
+		# HBoxContainer. Sans le HBoxContainer, le chemin rendrait TOUJOURS null.
 		var card := get_node_or_null("HBoxContainer/VuePrincipale/ZoneEquipeDonjon/Hero%d" % i)
 		if card == null:
 			card = find_child("Hero%d" % i, true, false)
@@ -116,10 +110,8 @@ func _ready() -> void:
 	if btn_enfoncer != null:
 		btn_enfoncer.pressed.connect(_on_bouton_enfoncer_pressed)
 
-	# ⭐⭐⭐ LE CAMP PORTE LES GESTES SUR L'ÉQUIPE (demande de l'auteur, 24 déc. 2026 : « Dans le donjon pareil,
-	# "camp" et "gérer l'équipe" peuvent former un seul bouton »). L'écran de gestion d'équipe du donjon et son
-	# bouton `BtnGererEquipe` ont donc été supprimés : chaque ligne de l'ordre du camp porte « Gérer… », avec le
-	# menu de la taverne et de la route (voir Scenes/Commun/gestion_equipe.gd, qui ne garde que le menu).
+	# LE CAMP PORTE LES GESTES SUR L'ÉQUIPE : chaque ligne de l'ordre du camp porte « Gérer… », avec le menu de la
+	# taverne et de la route (voir Scenes/Commun/gestion_equipe.gd, qui ne garde que le menu).
 	_installer_le_journal()
 
 	# Le système de règles de l'équipe (d20 ou d100) : un seul endroit à changer pour en
@@ -128,8 +120,8 @@ func _ready() -> void:
 	if menu_camp != null:
 		menu_camp.camp_termine.connect(_on_camp_termine)
 		menu_camp.fiche_demandee.connect(_on_fiche_demandee)
-		# ⭐⭐ UN GESTE FAIT DANS LE CAMP CHANGE QUI EST DANS L'ÉQUIPE JOUÉE (transférer, séparer, retirer) : les
-		# vignettes du bas doivent suivre, exactement comme sur la carte du monde.
+		# UN GESTE FAIT DANS LE CAMP CHANGE QUI EST DANS L'ÉQUIPE JOUÉE (transférer, séparer, retirer) : les vignettes
+		# du bas doivent suivre, comme sur la carte du monde.
 		menu_camp.equipe_modifiee.connect(_actualiser_bandeau_equipe)
 
 	_actualiser_bandeau_equipe()
@@ -152,11 +144,10 @@ func _ready() -> void:
 		_charger_l_etage_du_site()
 
 
-## Ouvre le premier étage déclaré par le site où l'équipe se trouve (voir FicheSite.levels) :
-## c'est le SITE qui commande, du premier niveau au dernier.
-## Replis, dans l'ordre : l'étage assigné à la scène (`etage_par_defaut`, pour lancer
-## dungeon.tscn sans partie en cours), puis un message clair et le retour au hub — on n'invente
-## plus aucune carte dans le code.
+## Ouvre le premier étage déclaré par le site où l'équipe se trouve (voir FicheSite.levels) : c'est le SITE qui
+## commande, du premier niveau au dernier.
+## Replis, dans l'ordre : l'étage assigné à la scène (`etage_par_defaut`, pour lancer dungeon.tscn sans partie),
+## puis un message clair et le retour au hub.
 func _charger_l_etage_du_site() -> void:
 	var site: FicheSite = GameState.site_actuel
 	var etages: Array[DonjonEtage] = []
@@ -165,9 +156,8 @@ func _charger_l_etage_du_site() -> void:
 	if not etages.is_empty():
 		charger_etage(etages[0], true)
 		return
-	# Sans SITE du tout — on lance dungeon.tscn directement, aucune partie en cours — l'étage
-	# assigné dans l'inspecteur prend le relais. Un site qui n'a pas d'étage est, lui, un vrai cas
-	# de jeu : on le dit, plutôt que de jouer le niveau d'un autre donjon.
+	# Sans SITE du tout (dungeon.tscn lancée directement), l'étage assigné dans l'inspecteur prend le relais. Un site
+	# qui n'a pas d'étage est un vrai cas de jeu : on le dit, plutôt que de jouer le niveau d'un autre donjon.
 	if site == null and etage_par_defaut != null:
 		charger_etage(etage_par_defaut, true)
 		return
@@ -192,8 +182,8 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 	if nouvel_etage == null:
 		push_warning("charger_etage : aucun étage à charger")
 		return
-	# Un étage qui ne déclare AUCUNE texture (mur nul) reçoit le jeu du dossier par défaut : l'auteur
-	# peut ainsi créer un niveau sans s'occuper des images. Un étage qui les déclare les garde.
+	# Un étage qui ne déclare AUCUNE texture (mur nul) reçoit le jeu du dossier par défaut. Un étage qui les déclare
+	# les garde.
 	if nouvel_etage.tex_mur_defaut == null:
 		var manquantes := nouvel_etage.charger_les_textures()
 		if not manquantes.is_empty():
@@ -223,29 +213,27 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 	_reveler_autour_joueur()
 	_actualiser_vue()
 	_message("Vous entrez dans : %s" % etage_actuel.nom_affiche)
-	# ⭐⭐⭐ ON NOTE L'ENTRÉE QU'ON VIENT DE FOULER (voir _noter_l_entree) : c'est ainsi que « le premier se
-	# débloque immédiatement » — on arrive dans un donjon sur la case entrée de son premier étage.
+	# ON NOTE L'ENTRÉE QU'ON VIENT DE FOULER (voir `_noter_l_entree`) : « le premier se débloque immédiatement », on
+	# arrive sur la case entrée du premier étage.
 	_noter_l_entree()
-	# ⭐ On arrive parfois SUR une équipe (on la retrouve après un téléport, ou on vient la secourir) :
-	# le log le dit tout de suite, sans qu'on ait à faire un pas pour le découvrir.
+	# On arrive parfois SUR une équipe (retrouvée après un téléport, ou venue la secourir) : le log le dit tout de
+	# suite, sans qu'on ait à faire un pas.
 	_annoncer_les_equipes_ici()
 
 
-## ⭐⭐ « SI UNE ÉQUIPE EST PRÉSENTE AUX COORDONNÉES OÙ ON SE TROUVE, ON L'INDIQUE DANS LE LOG COMME ÇA
-## LE JOUEUR EST INFORMÉ, IL N'A PAS BESOIN DE TÂTONNER S'IL A OUBLIÉ L'ENDROIT EXACT » (l'auteur).
-## C'est la règle du MÊME ENDROIT de la taverne (GameState.equipes_au_meme_endroit : même lieu, même
-## étage, même case) : ce que le log annonce est exactement ce que le bouton « Transférer » proposera.
+## Annonce dans le log une équipe présente aux coordonnées où l'on se trouve. C'est la règle du MÊME ENDROIT de la
+## taverne (GameState.get_equipes_au_meme_endroit) : ce que le log annonce est exactement ce que le bouton
+## « Transférer » proposera.
 func _annoncer_les_equipes_ici() -> void:
 	var equipe := GameState.equipe_active
 	if equipe == null or etage_actuel == null:
 		return
-	# ⚠️ La position de l'équipe doit être celle de l'ÉCRAN : `_sauvegarder_position_equipe` l'écrit à
-	# chaque pas, et on la resynchronise ici pour que l'annonce ne mente jamais d'une case.
+	# La position de l'équipe doit être celle de l'ÉCRAN : `_sauvegarder_position_equipe` l'écrit à chaque pas, on la
+	# resynchronise ici pour que l'annonce ne mente jamais d'une case.
 	_sauvegarder_position_equipe()
 	for autre in GameState.get_equipes_au_meme_endroit(equipe):
-		# ⭐⭐ LA MÊME RÈGLE QUE LE BOUTON « Transférer », mot pour mot (GameState.equipes_au_meme_endroit) —
-		# et depuis qu'elle accepte deux équipes du même donjon même si l'une est restée à l'entrée, on
-		# DIT LAQUELLE DES DEUX SITUATIONS on parle : sur cette case, ou ailleurs dans ce donjon.
+		# LA MÊME RÈGLE QUE LE BOUTON « Transférer » : on DIT LAQUELLE DES DEUX SITUATIONS on parle — sur cette case,
+		# ou ailleurs dans ce donjon.
 		var meme_case := autre.dans_donjon and equipe.dans_donjon \
 			and autre.map == equipe.map and autre.position_donjon == equipe.position_donjon
 		_message("⭐ %s est ici%s (%d membre·s)." % [
@@ -259,14 +247,13 @@ func _annoncer_les_equipes_ici() -> void:
 ## LE JOURNAL DES QUÊTES, SUR PLACE
 ## ==============================================================================
 
-## ⭐⭐⭐ LE JOURNAL DES QUÊTES, POSÉ À CÔTÉ DU CAMP : le couloir est long, et ce qui vient de s'y passer
-## (une salle explorée, une créature abattue, un piège désamorcé) s'y lit sur place. Comme le camp, le bouton
-## et l'écran sont construits ici : la scène n'a pas à les connaître.
+## Le journal des quêtes, posé à côté du camp : ce qui vient de s'y passer (une salle explorée, une créature
+## abattue, un piège désamorcé) s'y lit sur place. Comme le camp, le bouton et l'écran sont construits ici : la scène
+## n'a pas à les connaître.
 func _installer_le_journal() -> void:
 	journal_quetes = JournalDesQuetes.new()
 	add_child(journal_quetes)
-	# ⚠️ JUSTE APRÈS LE CAMP : l'ordre des boutons d'une colonne est un ordre, pas un sac (camp, journal,
-	# retour au hub).
+	# JUSTE APRÈS LE CAMP : l'ordre des boutons d'une colonne est un ordre, pas un sac (camp, journal, retour au hub).
 	if btn_camp != null:
 		JournalDesQuetes.poser_le_bouton(btn_camp, _ouvrir_le_journal)
 
@@ -338,8 +325,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _deplacer(sens: int) -> void:
-	# ⭐⭐ IMMOBILISÉ PAR SA CHARGE : pas un pas de plus. C'est ICI que la règle mord, et le message dit
-	# quoi faire (jeter) — sans quoi le joueur ne comprendrait pas pourquoi rien ne bouge.
+	# IMMOBILISÉ PAR SA CHARGE : pas un pas de plus ; le message dit quoi faire (jeter).
 	var bloque := _membre_immobilise()
 	if not bloque.is_empty():
 		_message(str(bloque.get("message", "")))
@@ -349,8 +335,7 @@ func _deplacer(sens: int) -> void:
 	var passage_secret := false
 	
 	if etage_actuel.est_mur(cible):
-		# Un PASSAGE SECRET déjà révélé se traverse : c'est tout l'intérêt de l'avoir trouvé.
-		# Tant qu'il ne l'est pas, la pierre reste de la pierre.
+		# Un PASSAGE SECRET déjà révélé se traverse ; tant qu'il ne l'est pas, la pierre reste de la pierre.
 		var passage := _objet_cache(cible)
 		if passage.is_empty() or not _est_revele(cible) or not passage.has("vers"):
 			_message("Un mur bloque le passage.")
@@ -361,8 +346,8 @@ func _deplacer(sens: int) -> void:
 		
 	var code_cible := etage_actuel.get_code_case(cible)
 	if CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE_VERROUILLEE):
-		# Une porte crochetée ne se referme pas (voir Engine/serrure.gd et
-		# GameState.serrures_ouvertes) : c'est ce qui rend le crochetage utile.
+		# Une porte crochetée ne se referme pas (voir Engine/serrure.gd et GameState.serrures_ouvertes) : c'est ce qui
+		# rend le crochetage utile.
 		if not _cle_de_case(cible) in GameState.serrures_ouvertes:
 			var evt: Dictionary = etage_actuel.evenements_cases.get(cible, {})
 			_message(str(evt.get("message", "Cette porte est solidement verrouillée.")))
@@ -370,8 +355,8 @@ func _deplacer(sens: int) -> void:
 		
 	pos_joueur = cible
 	pas_depuis_combat += 1
-	# Chaque pas coûte du temps (DonjonEtage.minutes_par_pas) ET de la fatigue : c'est ce qui
-	# fait tomber la nuit sous terre, et ce qui use l'équipe qui marche.
+	# Chaque pas coûte du temps (DonjonEtage.minutes_par_pas) ET de la fatigue : c'est ce qui fait tomber la nuit
+	# sous terre et use l'équipe qui marche.
 	var fatigue_avant: String = GameState.get_nom_fatigue_equipe()
 	var aubes: int = GameState.avancer_de_minutes(minutes_par_pas_etage(), Fatigue.PAR_HEURE_DONJON)
 	_actualiser_horloge()
@@ -384,8 +369,7 @@ func _deplacer(sens: int) -> void:
 		var palier: PalierFatigue = GameState.get_palier_fatigue_equipe()
 		_message("Fatigue — %s : %s" % [palier.nom, palier.description])
 	_verifier_evenement_case(code_cible)
-	# ⭐⭐ UNE AUTRE ÉQUIPE SUR CETTE CASE ? On le dit (voir _annoncer_les_equipes_ici) : c'est la même
-	# règle que la taverne, donc les mêmes équipes que celles qu'on pourra réorganiser.
+	# UNE AUTRE ÉQUIPE SUR CETTE CASE ? On le dit (voir `_annoncer_les_equipes_ici`) : même règle que la taverne.
 	_annoncer_les_equipes_ici()
 	# Le CHECK PASSIF : un indice éventuel, jamais une révélation (voir Engine/fouille.gd).
 	_actualiser_indice()
@@ -403,7 +387,7 @@ func _reveler_autour_joueur() -> void:
 			var cle := "%s:%d,%d" % [etage_actuel.id_etage, c.x, c.y]
 			if not cle in GameState.cases_explorees:
 				GameState.cases_explorees.append(cle)
-				# ⭐ LA QUÊTE : une case de plus, dans CET étage (voir Quetes.signaler).
+				# LA QUÊTE : une case de plus, dans CET étage (voir Quetes.signaler).
 				Quetes.signaler(int(GameConstants.TypeObjectif.EXPLORER), "", 1.0, etage_actuel.id_etage)
 
 func _sauvegarder_position_equipe() -> void:
@@ -416,9 +400,8 @@ func _sauvegarder_position_equipe() -> void:
 ## ÉVÉNEMENTS DE CASES (Escaliers, Coffres, Boss, Combats aléatoires)
 ## ==============================================================================
 
-## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois : une fois la
-## première victime piquée, il ne repique plus. La mémoire vit dans GameState (donc dans la
-## sauvegarde), jamais dans la ressource de l'étage, qui reste intacte.
+## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois. La mémoire vit dans GameState
+## (donc dans la sauvegarde), jamais dans la ressource de l'étage, qui reste intacte.
 func _declencher_piege(evt: Dictionary) -> void:
 	var cle := "%s:%d,%d" % [etage_actuel.id_etage, pos_joueur.x, pos_joueur.y]
 	if cle in GameState.pieges_declenches:
@@ -432,8 +415,8 @@ func _declencher_piege(evt: Dictionary) -> void:
 	if GameState.equipe_active != null:
 		membres.assign(GameState.equipe_active.membres)
 
-	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un
-	# piège en ressource (voir Piege.appliquer_les_effets).
+	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un piège en ressource
+	# (voir Piege.appliquer_les_effets).
 	for ligne in Piege.declencher(evt, membres, regles):
 		_message(ligne)
 	_actualiser_bandeau_equipe()
@@ -466,11 +449,10 @@ func _verifier_evenement_case(code: String) -> void:
 		
 	# 2. Comportement standard selon le code de la case
 	if CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
-		# ⭐⭐⭐ C'EST ICI QUE LA SORTIE SE DEMANDE (voir _demander_la_sortie), donc on le dit en arrivant :
-		# un joueur qui ne l'apprend pas au moment où il pose le pied sur la case ne le devinera pas.
+		# C'EST ICI QUE LA SORTIE SE DEMANDE (voir `_demander_la_sortie`) : on le dit en arrivant.
 		_message("Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route.")
-		# ⭐⭐ ET LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera
-		# au bouton « Entrer » de la carte, si le donjon en connaît plusieurs.
+		# ET LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera au bouton
+		# « Entrer » de la carte, si le donjon en connaît plusieurs.
 		_noter_l_entree()
 		
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.PORTE) or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE):
@@ -493,10 +475,8 @@ func _verifier_evenement_case(code: String) -> void:
 			_message("Cet escalier remonte vers l'entrée.")
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
-		# ⭐ UN COFFRE NE S'OUVRE PLUS EN MARCHANT DESSUS (décision de l'auteur) : c'est le geste
-		# « Activer / Ouvrir » qui l'ouvre. Sans cela, un coffre PIÉGÉ se serait ouvert tout seul et
-		# l'on n'aurait jamais eu l'occasion de le DÉSAMORCER avant — ce que l'auteur a justement
-		# signalé. On se contente donc de le montrer du doigt.
+		# UN COFFRE NE S'OUVRE PAS EN MARCHANT DESSUS : c'est le geste « Activer / Ouvrir » qui l'ouvre — sans cela
+		# un coffre PIÉGÉ s'ouvrirait tout seul, sans occasion de le DÉSAMORCER.
 		_message("Un coffre fermé. Activez-le (A) pour l'ouvrir.")
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
@@ -512,8 +492,8 @@ func _verifier_evenement_case(code: String) -> void:
 		_tenter_rencontre()
 
 
-## Le tirage de rencontre, sur le compteur des pas : plus on s'attarde sous terre (marcher,
-## mais aussi fouiller), plus on risque de croiser quelque chose.
+## Le tirage de rencontre, sur le compteur des pas : plus on s'attarde sous terre (marcher, mais aussi fouiller),
+## plus on risque de croiser quelque chose.
 func _tenter_rencontre() -> void:
 	var chance_combat := pas_depuis_combat * etage_actuel.taux_rencontre_par_pas
 	if DiceUtils.random_int(1, 100) <= chance_combat:
@@ -526,17 +506,17 @@ func _tenter_rencontre() -> void:
 ## ==============================================================================
 ## FOUILLE : LE CHECK PASSIF ET L'INSPECTION (voir Engine/combat/fouille.gd)
 ## ==============================================================================
-## Deux vitesses, comme demandé :
-##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (une ligne du journal, écrite seulement
-##     quand il change — voir _signaler_l_indice, pour qu'il reste lisible le temps de la décision) ;
-##   - l'INSPECTION, sur le bouton « Fouiller » (ou la touche F), RÉVÈLE : le piège est repéré
-##     (on l'enjambe ensuite), le passage secret s'ouvre (on le traverse).
-## Elle regarde la case où l'on se tient, celle que l'on regarde, ET — pour la fouille seule — celle
-## d'après, tant que la vue n'est pas bouchée (voir `_cases_a_fouiller`) : on fouille le mur devant
-## soi, et un peu plus loin quand le couloir continue.
+## Deux vitesses :
+##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (écrit seulement quand il change — voir
+##     `_signaler_l_indice`) ;
+##   - l'INSPECTION, sur le bouton « Fouiller » (ou la touche F), RÉVÈLE : le piège est repéré (on l'enjambe
+##     ensuite), le passage secret s'ouvre (on le traverse).
+##
+## Elle regarde la case où l'on se tient, celle que l'on regarde, ET — pour la fouille seule — celle d'après, tant
+## que la vue n'est pas bouchée (voir `_cases_a_fouiller`).
 
-## Une inspection prend du temps — et donc de la fatigue — et compte comme un pas.
-## ⭐ Le chiffre vit dans GameConstants (MINUTES_FOUILLE), avec tous les autres réglages d'usure.
+## Une inspection prend du temps — et donc de la fatigue — et compte comme un pas. Le chiffre vit dans
+## GameConstants (MINUTES_FOUILLE), avec tous les autres réglages d'usure.
 
 
 ## Les membres de l'équipe active. Vide s'il n'y a personne à envoyer fouiller.
@@ -564,9 +544,8 @@ func _est_revele(coord: Vector2i) -> bool:
 	return _cle_de_case(coord) in GameState.cases_revelees
 
 
-## Les cases sur lesquelles les gestes de l'équipe agissent : celle où l'on se tient, et celle que
-## l'on regarde. C'est la portée de la fouille ET des autres gestes — on agit sur ce qu'on a sous la
-## main ou devant soi, jamais sur ce qui est à trois pas.
+## Les cases sur lesquelles les gestes de l'équipe agissent : celle où l'on se tient, et celle que l'on regarde.
+## On agit sur ce qu'on a sous la main ou devant soi, jamais sur ce qui est à trois pas.
 func _cases_a_portee() -> Array[Vector2i]:
 	var cases: Array[Vector2i] = [pos_joueur]
 	var devant := pos_joueur + DIRECTIONS[dir_joueur]
@@ -575,11 +554,9 @@ func _cases_a_portee() -> Array[Vector2i]:
 	return cases
 
 
-## ⭐ LA FOUILLE VA UNE CASE PLUS LOIN que les autres gestes (demandé par l'auteur : « on peut mettre
-## + 1 case ») : on cherche devant, TANT QUE LA VUE N'EST PAS BOUCHÉE. Un mur devant n'ajoute donc
-## rien au delà — mais la case du mur, elle, se fouille : c'est ainsi qu'on trouve un passage secret.
-## Les AUTRES gestes gardent la portée courte de `_cases_a_portee` : fouiller un couloir et crocheter
-## une porte ne demandent pas la même allonge.
+## La fouille va UNE CASE PLUS LOIN que les autres gestes : on cherche devant, TANT QUE LA VUE N'EST PAS BOUCHÉE.
+## La case du mur, elle, se fouille : c'est ainsi qu'on trouve un passage secret. Les autres gestes gardent la
+## portée courte de `_cases_a_portee`.
 func _cases_a_fouiller() -> Array[Vector2i]:
 	var cases := _cases_a_portee()
 	var devant := pos_joueur + DIRECTIONS[dir_joueur]
@@ -596,8 +573,8 @@ func _evenement(coord: Vector2i) -> Dictionary:
 	return etage_actuel.evenements_cases.get(coord, {})
 
 
-## LE CHECK PASSIF, à chaque pas : un indice, jamais une révélation — on sait qu'il y a
-## quelque chose, pas ce que c'est. C'est l'inspection qui révèle.
+## Le check passif, à chaque pas : un indice, jamais une révélation — on sait qu'il y a quelque chose, pas ce que
+## c'est. C'est l'inspection qui révèle.
 func _check_passif() -> String:
 	var membres := _membres_equipe()
 	if membres.is_empty():
@@ -619,9 +596,8 @@ func _actualiser_indice() -> void:
 	_signaler_l_indice(_check_passif())
 
 
-## ⭐ L'indice ne monte au journal que lorsqu'il CHANGE : le check passif repasse à chaque pas sur la
-## même chose, et l'écrire à chaque pas remplirait le journal du même murmure. Un indice épuisé (le
-## piège a parlé, voir _declencher_piege) remet dernier_indice à vide pour pouvoir se redire.
+## L'indice ne monte au journal que lorsqu'il CHANGE : le check passif repasse à chaque pas sur la même chose. Un
+## indice épuisé (le piège a parlé, voir `_declencher_piege`) remet `dernier_indice` à vide pour pouvoir se redire.
 func _signaler_l_indice(texte: String) -> void:
 	if texte == dernier_indice:
 		return
@@ -630,8 +606,8 @@ func _signaler_l_indice(texte: String) -> void:
 		_message(texte)
 
 
-## L'INSPECTION, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache. Le
-## verrou « une seule fois » vit dans GameState.cases_revelees (donc dans la sauvegarde).
+## L'inspection, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache. Le verrou « une seule fois »
+## vit dans GameState.cases_revelees (donc dans la sauvegarde).
 func _on_bouton_fouiller_pressed() -> void:
 	if etage_actuel == null:
 		return
@@ -669,10 +645,9 @@ func _on_bouton_fouiller_pressed() -> void:
 		GameState.cases_revelees.append(_cle_de_case(coord))
 		description = Fouille.get_description(objet)
 
-	# ⭐ ET LA CACHE, s'il y en a une : un placeable peut cacher un butin SUPPLÉMENTAIRE, derrière son
-	# propre seuil (`FichePlaceable.dd_fouille`) — un double fond, une bourse sous la dalle. C'est une
-	# AUTRE recherche que l'inspection (l'investigation, pas la perception), et une cache ne se trouve
-	# qu'une fois : GameState.butins_caches_trouves s'en souvient.
+	# ET LA CACHE, s'il y en a une : un placeable peut cacher un butin SUPPLÉMENTAIRE, derrière son propre seuil
+	# (`FichePlaceable.dd_fouille`). C'est une AUTRE recherche que l'inspection (l'investigation, pas la perception),
+	# et une cache ne se trouve qu'une fois : GameState.butins_caches_trouves s'en souvient.
 	var cache := ""
 	for coord in _cases_a_fouiller():
 		var cle_cache := _cle_de_case(coord)
@@ -688,7 +663,7 @@ func _on_bouton_fouiller_pressed() -> void:
 		if not bool(recherche["trouve"]):
 			continue
 		GameState.butins_caches_trouves.append(cle_cache)
-		# ⭐ LA QUÊTE : une cache de plus, dans cet étage.
+		# LA QUÊTE : une cache de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
 		cache = " ".join(PackedStringArray(recherche["phrases"]))
 		cache += " " + _donner_le_butin(placeable.tirer_butin_cache())
@@ -696,8 +671,8 @@ func _on_bouton_fouiller_pressed() -> void:
 	# Le détail du jet suit l'histoire dans le journal, comme une ligne à part.
 	_note_jet(jet)
 
-	# La rencontre se juge d'abord (elle peut lancer un combat), la découverte se raconte
-	# ensuite : sinon le « couloir est calme » effacerait ce qu'on vient de trouver.
+	# La rencontre se juge d'abord (elle peut lancer un combat), la découverte se raconte ensuite : sinon le
+	# « couloir est calme » effacerait ce qu'on vient de trouver.
 	_tenter_rencontre()
 	if not cache.is_empty():
 		_message(cache)
@@ -712,21 +687,19 @@ func _on_bouton_fouiller_pressed() -> void:
 ## DÉSAMORCER ET CROCHETER : LES DEUX GESTES QUI SUIVENT LA FOUILLE
 ## ==============================================================================
 ## La fouille RÉVÈLE ; ces deux actions en tirent parti :
-##   - DÉSAMORCER le piège DÉJÀ REPÉRÉ de la case où l'on se tient. Une fois repéré, on peut
-##     marcher dessus sans risque : c'est justement le moment de s'y mettre. En cas d'échec, le
-##     mécanisme joue et le piège se déclenche pour de bon (c'est le prix du geste).
-##   - CROCHETER la porte verrouillée que l'on regarde (une case « PV »), ou le coffre fermé à
-##     clé sur lequel on se tient. GameState.serrures_ouvertes retient ce qui est ouvert.
-## Les deux prennent le même temps qu'une fouille — donc de la fatigue — et comptent comme un
-## pas : forcer une serrure dans un couloir n'est jamais gratuit.
+##   - DÉSAMORCER le piège DÉJÀ REPÉRÉ de la case où l'on se tient. En cas d'échec, le mécanisme joue et le
+##     piège se déclenche pour de bon (c'est le prix du geste).
+##   - CROCHETER la porte verrouillée que l'on regarde (une case « PV »), ou le coffre fermé à clé sur lequel
+##     on se tient. GameState.serrures_ouvertes retient ce qui est ouvert.
+## Les deux prennent le même temps qu'une fouille — donc de la fatigue — et comptent comme un pas.
 
-## Le temps d'un geste d'équipe (désamorcer, crocheter).
-## ⭐ Le chiffre vit dans GameConstants (MINUTES_GESTE), avec tous les autres réglages d'usure.
+## Le temps d'un geste d'équipe (désamorcer, crocheter). Le chiffre vit dans GameConstants (MINUTES_GESTE),
+## avec tous les autres réglages d'usure.
 
 
 ## Le temps et le risque d'un geste : dix minutes, de la fatigue, et un pas de plus vers la
-## ⭐ QUI EST IMMOBILISÉ PAR SA CHARGE ? On rafraîchit d'abord la charge de chacun — son sac a pu
-## changer depuis le dernier pas (un achat, du butin, un transfert) —, puis on regarde.
+## Qui est immobilisé par sa charge ? On rafraîchit d'abord la charge de chacun — son sac a pu changer depuis le
+## dernier pas (un achat, du butin, un transfert) —, puis on regarde.
 ##
 ## Renvoie un dictionnaire VIDE si l'on peut marcher, sinon { "nom", "message" } du premier bloqué.
 func _membre_immobilise() -> Dictionary:
@@ -750,16 +723,15 @@ func _commencer_geste(message_sans_equipe: String) -> Array[FicheEntite]:
 	return membres
 
 
-## Les phrases d'un geste, mises bout à bout : les modules en renvoient une ou deux, l'écran
-## n'a qu'un label pour les dire (et le jet, lui, va dans le label secondaire).
+## Les phrases d'un geste, mises bout à bout : les modules en renvoient une ou deux, l'écran n'a qu'un label pour
+## les dire (et le jet va dans le label secondaire).
 func _texte_phrases(paquet: Dictionary) -> String:
 	return " ".join(PackedStringArray(paquet.get("phrases", [])))
 
 
-## La coordonnée du piège DÉJÀ REPÉRÉ à portée, ou (-1, -1) : tant qu'un piège n'est pas repéré, on ne
-## peut pas le désamorcer — et l'action ne doit surtout pas trahir sa présence.
-## ⭐ LA PORTÉE EST CELLE DES AUTRES GESTES : le piège sous nos pieds, ou celui d'un PLACEABLE devant
-## nous — un coffre piégé qu'on s'apprête à ouvrir, par exemple.
+## La coordonnée du piège DÉJÀ REPÉRÉ à portée, ou (-1, -1) : tant qu'un piège n'est pas repéré, on ne peut pas le
+## désamorcer — et l'action ne doit pas trahir sa présence.
+## LA PORTÉE EST CELLE DES AUTRES GESTES : le piège sous nos pieds, ou celui d'un PLACEABLE devant nous.
 func _piege_a_desamorcer_a_portee() -> Vector2i:
 	for coord in _cases_a_portee():
 		var objet := _objet_cache(coord)
@@ -771,8 +743,8 @@ func _piege_a_desamorcer_a_portee() -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## La serrure à portée : la porte VERROUILLÉE que l'on regarde (code « PV »), ou le coffre fermé
-## à clé sur lequel on se tient. Vector2i(-1, -1) s'il n'y a rien à crocheter.
+## La serrure à portée : la porte VERROUILLÉE que l'on regarde (code « PV »), ou le coffre fermé à clé sur lequel on
+## se tient. Vector2i(-1, -1) s'il n'y a rien à crocheter.
 func _serrure_a_portee() -> Vector2i:
 	var devant := pos_joueur + DIRECTIONS[dir_joueur]
 	if CodesDonjon.est_de_famille(etage_actuel.get_code_case(devant), CodesDonjon.PORTE_VERROUILLEE) and not _cle_de_case(devant) in GameState.serrures_ouvertes:
@@ -802,24 +774,22 @@ func _on_bouton_desamorcer_pressed() -> void:
 	var verdict: ResultatCompetence = tentative["resultat"]
 	var jet := verdict.detail if verdict != null else ""
 
-	# La rencontre se juge d'abord : elle peut lancer un combat, et la suite du geste serait
-	# alors racontée dans le vide.
+	# La rencontre se juge d'abord : elle peut lancer un combat, et la suite du geste serait racontée dans le vide.
 	_tenter_rencontre()
 	if bool(tentative["reussi"]):
 		GameState.pieges_desamorces.append(_cle_de_case(coord))
-		# ⭐ LA QUÊTE : un piège désamorcé de plus, dans cet étage.
+		# LA QUÊTE : un piège désamorcé de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.DESAMORCER), "", 1.0, etage_actuel.id_etage)
 		_message(_texte_phrases(tentative))
 		_note_jet(jet)
 	elif bool(tentative["echoue_de_loin"]):
-		# ⭐ ÉCHEC CUISANT : le mécanisme joue et le piège se déclenche pour de bon. Le récit du piège
-		# monte au journal, puis le jet et l'aveu de l'échec, à sa suite.
+		# ÉCHEC CUISANT : le mécanisme joue et le piège se déclenche pour de bon, puis le jet et l'aveu de l'échec
+		# suivent au journal.
 		_declencher_piege(objet)
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	else:
-		# ⭐ ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN
-		# ne se déclenche. On le dit, parce que la différence entre « raté » et « raté de peu » est
-		# tout l'intérêt du geste.
+		# ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN ne se
+		# déclenche, et on le dit.
 		_message("Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse.")
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	_actualiser_vue()
@@ -834,12 +804,9 @@ func _on_bouton_crocheter_pressed() -> void:
 		_message("Il n'y a pas de serrure à portée de main.")
 		return
 
-	# ⭐⭐⭐ CROCHETER COÛTE DU MATÉRIEL (demande de l'auteur : « nécessaire d'en avoir au minimum 1 pour
-	# essayer de crocheter une serrure : en cas d'échec on consomme 1 ressource »). Sans matériel, on ne
-	# tente même pas — et c'est l'ÉCHEC qui casse, pas la réussite.
-	# ⚠️⚠️ CE CONTRÔLE PASSE AVANT `_commencer_geste` (demande de l'auteur, 10 déc. 2026) : c'est lui qui
-	# PAIE le geste — dix minutes, de la fatigue, et un pas de plus vers la prochaine rencontre. Placé
-	# après, un joueur sans matériel payait quand même pour un crochetage qui n'avait pas lieu.
+	# CROCHETER COÛTE DU MATÉRIEL : au moins 1 pour tenter, et c'est l'ÉCHEC qui casse, pas la réussite.
+	# CE CONTRÔLE PASSE AVANT `_commencer_geste`, qui PAIE le geste (dix minutes, de la fatigue, un pas de plus) :
+	# placé après, un joueur sans matériel paierait pour un crochetage qui n'a pas lieu.
 	if not GameState.peut_payer_ressource(GameConstants.RESSOURCE_BRICOLAGE, Serrure.MATERIEL_PAR_TENTATIVE):
 		_message("Il faut du matériel de bricolage pour s'attaquer à une serrure.")
 		return
@@ -858,17 +825,16 @@ func _on_bouton_crocheter_pressed() -> void:
 	var phrase := _texte_phrases(tentative)
 	if bool(tentative["reussi"]):
 		GameState.serrures_ouvertes.append(_cle_de_case(coord))
-		# Un coffre crocheté livre son butin tout de suite : la serrure a cédé, l'ouvrir est la suite
-		# naturelle du geste (et le coffre ne s'ouvre plus en marchant dessus).
+		# Un coffre crocheté livre son butin tout de suite : la serrure a cédé, l'ouvrir est la suite naturelle du
+		# geste.
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
 			_ouvrir_coffre(coord)
 		else:
-			# ⭐ LA QUÊTE : crocheter une PORTE compte pour une serrure. Un coffre, lui, se compte à
-			# l'ouverture (voir _ouvrir_coffre) — compter les deux ferait deux serrures d'un seul geste.
+			# LA QUÊTE : crocheter une PORTE compte pour une serrure. Un coffre se compte à l'ouverture (voir
+			# `_ouvrir_coffre`) — compter les deux ferait deux serrures d'un seul geste.
 			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 	else:
-		# ⭐⭐⭐ L'ÉCHEC DE PLUS DE CINQ POINTS CASSE LE MATÉRIEL (demande de l'auteur, 8 déc. 2026 : « casse
-		# un outil en cas d'échec de plus de 5 points »). Le compte vient de la règle
+		# L'ÉCHEC DE PLUS DE CINQ POINTS CASSE LE MATÉRIEL. Le compte vient de la règle
 		# (Serrure.materiel_consomme, qui lit la MARGE du jet), la dépense se fait ici.
 		var marge := verdict.get_marge() if verdict != null else 0
 		var casse := Serrure.materiel_consomme(false, marge)
@@ -884,20 +850,19 @@ func _on_bouton_crocheter_pressed() -> void:
 
 
 ## ==============================================================================
-## ACTIVER / OUVRIR ET ENFONCER (les deux gestes ajoutés)
+## ACTIVER / OUVRIR ET ENFONCER
 ## ==============================================================================
-## La portée de TOUS les gestes est la même : la case où l'on se tient et celle que l'on regarde
-## (voir `_cases_a_portee`).
-##   - ACTIVER / OUVRIR : on PRIE un autel, on ACTIVISE un mécanisme, on OUVRE un coffre. C'est le
-##     seul geste GRATUIT — on tend la main, on ne s'attarde pas : ni minutes, ni fatigue, ni pas de
-##     plus vers la prochaine rencontre.
-##   - ENFONCER : l'épaule du plus fort contre ce qui déclare une solidité (`dd_solidite_d20`). Il
-##     coûte comme les autres gestes (voir `_commencer_geste`), donc de la fatigue par le temps.
-## ⚠️ Chaque bouton s'ÉTEINT quand il n'a rien à faire (voir `_actualiser_les_gestes`) : il interroge
-## les mêmes lecteurs que le geste, donc il ne peut pas mentir sur ce qu'il peut.
+## La portée de TOUS les gestes est la même : la case où l'on se tient et celle que l'on regarde (voir
+## `_cases_a_portee`).
+##   - ACTIVER / OUVRIR : on PRIE un autel, on ACTIVISE un mécanisme, on OUVRE un coffre. C'est le seul geste
+##     GRATUIT : ni minutes, ni fatigue, ni pas de plus vers la prochaine rencontre.
+##   - ENFONCER : l'épaule du plus fort contre ce qui déclare une solidité (`dd_solidite_d20`). Il coûte comme
+##     les autres gestes (voir `_commencer_geste`).
+## Chaque bouton s'ÉTEINT quand il n'a rien à faire (voir `_actualiser_les_gestes`) : il interroge les mêmes
+## lecteurs que le geste, donc il ne peut pas mentir sur ce qu'il peut.
 
 ## La coordonnée d'un placeable qui a quelque chose à FAIRE quand on l'active, ou (-1, -1).
-## ⚠️ Un usage ÉPUISÉ n'en fait plus partie : un autel déjà prié (`usage_unique`) ou encore en repos
+## Un usage ÉPUISÉ n'en fait plus partie : un autel déjà prié (`usage_unique`) ou encore en repos
 ## (`usage_delai_minutes`) ne s'allume plus — voir `Usage.est_disponible`.
 func _placeable_a_activer() -> Vector2i:
 	var maintenant := GameState.get_minutes_de_jeu()
@@ -912,10 +877,9 @@ func _placeable_a_activer() -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## La coordonnée d'un coffre FERMÉ qu'on peut ouvrir — la case où l'on se tient, puis celle que l'on
-## regarde (la portée commune des gestes). ⚠️ C'est le GESTE qui ouvre, plus la marche : depuis que
-## le coffre ne s'ouvre plus en marchant dessus, on peut aussi bien l'ouvrir DE DEVANT — ce qui est
-## justement ce qu'il faut quand il est piégé (on désamorce, puis on ouvre).
+## La coordonnée d'un coffre FERMÉ qu'on peut ouvrir — la case où l'on se tient, puis celle que l'on regarde.
+## C'est le GESTE qui ouvre, plus la marche : on peut ouvrir DE DEVANT, ce qu'il faut quand le coffre est piégé (on
+## désamorce, puis on ouvre).
 func _coffre_a_ouvrir() -> Vector2i:
 	for coord in _cases_a_portee():
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE) \
@@ -924,9 +888,8 @@ func _coffre_a_ouvrir() -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## ⭐ PEUT-ON L'OUVRIR ? Deux obstacles, et rien d'autre : la SERRURE (crochetage ou enfoncement —
-## d'où le message qui dit par où continuer) et la CLÉ NOMMÉE (`cle_requise`, qui doit se trouver dans
-## le sac de la guilde). Dit NON en le racontant ; c'est `_ouvrir_coffre` qui appelle.
+## Peut-on l'ouvrir ? Deux obstacles : la SERRURE (crochetage ou enfoncement) et la CLÉ NOMMÉE (`cle_requise`,
+## qui doit se trouver dans le sac de la guilde). Dit NON en le racontant ; c'est `_ouvrir_coffre` qui appelle.
 func _peut_ouvrir_le_coffre(coord: Vector2i) -> bool:
 	if Serrure.est_serrure(_evenement(coord)) and not _cle_de_case(coord) in GameState.serrures_ouvertes:
 		_message("Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E).")
@@ -973,8 +936,8 @@ func _on_bouton_activer_pressed() -> void:
 		var cle_usage := _cle_de_case(coord)
 		var maintenant := GameState.get_minutes_de_jeu()
 		var dernier := float(GameState.usages_placeables.get(cle_usage, Usage.JAMAIS_UTILISE))
-		# ⭐ LE REPOS : la fiche peut borner la répétition (`usage_unique`, `usage_delai_minutes`), et
-		# c'est l'écran qui retient l'heure du dernier usage — voir `Usage.est_disponible`.
+		# LE REPOS : la fiche peut borner la répétition (`usage_unique`, `usage_delai_minutes`), et c'est l'écran qui
+		# retient l'heure du dernier usage — voir `Usage.est_disponible`.
 		if not Usage.est_disponible(_evenement(coord), dernier, maintenant):
 			var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 			if placeable != null and placeable.usage_unique:
@@ -988,8 +951,8 @@ func _on_bouton_activer_pressed() -> void:
 		if phrases.is_empty():
 			_message("Vous touchez %s, sans plus." % _nom_du_placeable(coord))
 		else:
-			# L'heure du dernier usage entre dans la partie : c'est elle qui rend un délai (ou un
-			# usage unique) effectif, et elle voyage avec la sauvegarde.
+			# L'heure du dernier usage entre dans la partie : c'est elle qui rend un délai (ou un usage unique)
+			# effectif, et elle voyage avec la sauvegarde.
 			GameState.usages_placeables[cle_usage] = maintenant
 			_message(" ".join(PackedStringArray(phrases)))
 		_actualiser_vue()
@@ -1035,14 +998,14 @@ func _on_bouton_enfoncer_pressed() -> void:
 		if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
 			_ouvrir_coffre(coord)
 		else:
-			# ⭐ LA QUÊTE : une porte enfoncée compte pour une serrure (même règle qu'au crochetage).
+			# LA QUÊTE : une porte enfoncée compte pour une serrure (même règle qu'au crochetage).
 			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 	_note_jet(jet)
 	_actualiser_vue()
 
 
-## ⭐ LES BOUTONS S'ÉTEIGNENT QUAND ILS N'ONT RIEN À FAIRE : ils interrogent les mêmes lecteurs que
-## les gestes, donc ils ne peuvent pas mentir. Un bouton grisé dit « pas ici, pas maintenant ».
+## Les boutons s'éteignent quand ils n'ont rien à faire : ils interrogent les mêmes lecteurs que les gestes, donc
+## ils ne peuvent pas mentir. Un bouton grisé dit « pas ici, pas maintenant ».
 func _actualiser_les_gestes() -> void:
 	if btn_activer != null:
 		btn_activer.disabled = _placeable_a_activer().x < 0 and _coffre_a_ouvrir().x < 0
@@ -1058,8 +1021,8 @@ func _actualiser_les_gestes() -> void:
 ## LE BUTIN : LE DONNER ET LE DIRE
 ## ==============================================================================
 
-## ⭐ DONNER UN BUTIN ET LE RACONTER : l'or va à la bourse de la guilde, les objets à son inventaire,
-## et on NOMME ce qu'on a trouvé — les objets par leur nom, pas seulement le total.
+## Donner un butin et le raconter : l'or va à la bourse de la guilde, les objets à son inventaire, et on NOMME ce
+## qu'on a trouvé — les objets par leur nom, pas seulement le total.
 func _donner_le_butin(butin: Dictionary) -> String:
 	var or_trouve := int(butin.get("gold", 0))
 	var items: Array = butin.get("items", [])
@@ -1077,11 +1040,10 @@ func _donner_le_butin(butin: Dictionary) -> String:
 	return ", ".join(morceaux) + " !"
 
 
-## Ouvrir un coffre et donner son butin : le même code pour un coffre devant soi, pour un coffre
-## crocheté et pour un coffre enfoncé.
-## ⭐ LE BUTIN DU PLACEABLE D'ABORD : un coffre déclaré par une fiche porte le SIEN (sa table, sa
-## chance, ses entrées « toujours »). La table de l'ÉTAGE n'est qu'un repli — sans quoi un coffre
-## écrit pour donner l'épée de famille donnerait le trésor du niveau.
+## Ouvrir un coffre et donner son butin : le même code pour un coffre devant soi, crocheté ou enfoncé.
+## LE BUTIN DU PLACEABLE D'ABORD : un coffre déclaré par une fiche porte le SIEN (sa table, sa chance, ses entrées
+## « toujours »). La table de l'ÉTAGE n'est qu'un repli — sans quoi un coffre écrit pour donner l'épée de famille
+## donnerait le trésor du niveau.
 func _ouvrir_coffre(coord: Vector2i) -> void:
 	var cle_case := _cle_de_case(coord)
 	if cle_case in GameState.coffres_ouverts:
@@ -1090,7 +1052,7 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	if not _peut_ouvrir_le_coffre(coord):
 		return
 	GameState.coffres_ouverts.append(cle_case)
-	# ⭐ LA QUÊTE : un coffre ouvert — crocheté, enfoncé ou simplement soulevé — compte UNE fois, ici.
+	# LA QUÊTE : un coffre ouvert — crocheté, enfoncé ou simplement soulevé — compte UNE fois, ici.
 	Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 
 	var butin := {}
@@ -1105,20 +1067,18 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	_actualiser_vue()
 
 
-## Lance le combat depuis le donjon. Le décor n'est plus PHOTOGRAPHIÉ mais TRANSMIS : l'étage, la
-## case et l'orientation partent avec la rencontre, et la scène de combat redessine elle-même le
-## couloir avec sa propre VueCouloir — le même dessin, les mêmes textures, les mêmes coordonnées,
-## mais à la largeur de l'écran de combat au lieu de celle du panneau de vue. Le couloir s'en trouve
-## élargi d'un tiers, ce qui rend aux monstres la place que la capture leur refusait.
+## Lance le combat depuis le donjon. Le décor est TRANSMIS : l'étage, la case et l'orientation partent avec la
+## rencontre, et la scène de combat redessine elle-même le couloir avec sa propre VueCouloir (même dessin, mêmes
+## textures, mêmes coordonnées, à la largeur de l'écran de combat).
 ##
-## `surprise` et `fuite` sont transmis tels quels : c'est ce qui permet à la salle d'un
-## gardien de se battre sans attaque surprise et sans qu'on puisse fuir.
+## `surprise` et `fuite` sont transmis tels quels : la salle d'un gardien se bat sans attaque surprise et sans
+## qu'on puisse fuir.
 func _lancer_combat_du_donjon(rencontre: Array[Dictionary], surprise: bool, fuite: bool) -> void:
 	GameState.etage_combat = etage_actuel
 	GameState.pos_combat = pos_joueur
 	GameState.dir_combat = dir_joueur
-	# Les fonds déclarés par l'étage : ils prennent le relais si la scène de combat n'a rien à
-	# redessiner (voir Combat.choisir_fond), et c'est par eux qu'un niveau peut imposer son décor.
+	# Les fonds déclarés par l'étage prennent le relais si la scène de combat n'a rien à redessiner (voir
+	# Combat.choisir_fond) : c'est par eux qu'un niveau impose son décor.
 	GameState.fonds_combat_niveau = etage_actuel.battle_backgrounds
 	GameState.sauvegarder_partie()
 	GameState.lancer_combat(rencontre, GameConstants.DUNGEON_SCENE, etage_actuel.table_donjon, surprise, fuite)
@@ -1169,20 +1129,17 @@ func _on_fiche_demandee(perso: FicheEntite) -> void:
 		popup_fiche_perso.ouvrir(perso, false)
 
 
-# Laisse l'équipe sur place en mode EXPLORATION ("OUT") et retourne au Hub.
-# L'équipe reste DEVANT le donjon (elle en sort) : le joueur peut reprendre cet équipage
-# ou en envoyer un autre, et la carte du monde l'attend là où elle campe.
-# ⭐ L'ÉTAT D'ABORD, LA SCÈNE ENSUITE — la convention du projet (voir Worldmap.quitter_vers_le_hub
-# et TownHub.scene_pour_equipe) : c'est ce qui permet de suivre le parcours complet dans un test,
-# sans qu'il change de scène sous ses pieds.
+# Laisse l'équipe sur place en mode EXPLORATION ("OUT") et retourne au Hub. L'équipe reste DEVANT le donjon :
+# le joueur peut reprendre cet équipage ou en envoyer un autre.
+# L'ÉTAT D'ABORD, LA SCÈNE ENSUITE — la convention du projet (voir Worldmap.quitter_vers_le_hub et
+# TownHub.scene_pour_equipe).
 func sortir_du_donjon() -> void:
 	if GameState.equipe_active == null:
 		return
 	_sauvegarder_position_equipe()
 	GameState.equipe_active.dans_donjon = false
-	# ⭐⭐⭐ SORTIR DU DONJON, C'EST SE RETROUVER SUR LA CARTE, devant son entrée (voir PartyData.sur_la_carte) :
-	# c'est ce que la sauvegarde doit dire, et c'est ce qui fait que l'on reprend la carte — et non le donjon —
-	# en reprenant cette équipe là.
+	# SORTIR DU DONJON, C'EST SE RETROUVER SUR LA CARTE, devant son entrée (voir PartyData.sur_la_carte) : c'est ce
+	# qui fait que l'on reprend la carte — et non le donjon — en reprenant cette équipe.
 	GameState.equipe_active.sur_la_carte = true
 	GameState.definir_site_equipe(GameState.equipe_active, GameState.site_actuel)
 	GameState.parker_equipe(GameState.equipe_active) # Libère le slot actif au Hub !
@@ -1190,46 +1147,41 @@ func sortir_du_donjon() -> void:
 
 
 func _on_sortir_donjon() -> void:
-	# ⭐⭐⭐ À L'ENTRÉE, LA SORTIE SE DEMANDE (voir est_a_l_entree) : rentrer au hub, ou sortir l'équipe sur
-	# la carte pour prendre la route. Partout ailleurs dans le donjon, rien ne change — on ne pose pas la
-	# question pour rien, et « Retourner au Hub » y garde exactement la mécanique que l'auteur connaît.
+	# À L'ENTRÉE, LA SORTIE SE DEMANDE (voir `est_a_l_entree`) : rentrer au hub, ou sortir l'équipe sur la carte pour
+	# prendre la route. Partout ailleurs, « Retourner au Hub » garde la mécanique d'origine.
 	if est_a_l_entree():
 		_demander_la_sortie()
 		return
 	_on_retour_au_hub()
 
 
-## ⭐⭐⭐ EST-ON SUR LA « CASE ENTRÉE » ? C'est le CODE de la case qui décide ('E', voir
-## CodesDonjon.SORTIE) — jamais une coordonnée écrite ici en dur. L'auteur l'a demandé sous cette forme :
-## « l'option ne s'active que si on est sur l'entrée du donjon (peu importe le niveau de cette case entrée
-## on pourrait imaginer un raccourci au niveau X par la suite) ». Une seconde entrée, plus bas, marchera
-## donc sans toucher à cette fonction : il suffira de poser un 'E' dans la grille de l'étage.
+## Est-on sur la « case entrée » ? C'est le CODE de la case qui décide ('E', voir CodesDonjon.SORTIE), jamais une
+## coordonnée écrite en dur : une seconde entrée, plus bas, marchera sans toucher à cette fonction — il suffira de
+## poser un 'E' dans la grille de l'étage.
 func est_a_l_entree() -> bool:
 	if etage_actuel == null:
 		return false
 	return CodesDonjon.est_de_famille(etage_actuel.get_code_case(pos_joueur), CodesDonjon.SORTIE)
 
 
-## La sortie d'origine, inchangée : l'équipe est GARÉE devant le donjon et le hub redevient libre pour
-## recruter, soigner ou jouer une autre équipe (voir GameState.parker_equipe).
+## La sortie d'origine : l'équipe est GARÉE devant le donjon et le hub redevient libre pour recruter, soigner ou
+## jouer une autre équipe (voir GameState.parker_equipe).
 func _on_retour_au_hub() -> void:
 	sortir_du_donjon()
 	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
 
 
-## ⭐⭐⭐ SORTIR DU DONJON POUR PRENDRE LA ROUTE : la seconde porte de la question. Tout l'état est posé
-## par le MOTEUR (`GameState.sortir_sur_la_carte` : l'équipe reste celle que l'on joue et se retrouve
-## devant le donjon, sur la carte) ; l'écran ne fait ensuite que suivre — la convention du projet, l'état
-## d'abord, la scène ensuite.
+## Sortir du donjon pour prendre la route : la seconde porte de la question. Tout l'état est posé par le MOTEUR
+## (`GameState.sortir_sur_la_carte` : l'équipe reste celle que l'on joue et se retrouve devant le donjon, sur la
+## carte) ; l'écran ne fait ensuite que suivre.
 func _on_sortir_sur_la_carte() -> void:
 	var ecran := GameState.sortir_sur_la_carte()
 	if not ecran.is_empty():
 		get_tree().change_scene_to_file(ecran)
 
 
-## ⭐⭐⭐ LA QUESTION, QUAND ON EST À L'ENTRÉE : [Retourner au Hub] ou [Sortir l'équipe du donjon]. Les
-## deux sont proposées dans cet ordre — celui de l'auteur — et chacune annonce ce qu'elle fait : c'est
-## exactement ce qui manquait, puisque rien ne disait qu'on pouvait repartir sur la route sans rentrer.
+## La question, quand on est à l'entrée : [Retourner au Hub] ou [Sortir l'équipe du donjon]. Chacune annonce ce
+## qu'elle fait : rien ne disait qu'on pouvait repartir sur la route sans rentrer.
 func _demander_la_sortie() -> void:
 	if popup_sortie == null:
 		return
@@ -1253,8 +1205,8 @@ func _demander_la_sortie() -> void:
 func _creer_popup_sortie() -> void:
 	popup_sortie = AcceptDialog.new()
 	popup_sortie.title = "Sortir du donjon"
-	# ⭐ LE BOUTON OK GARDE LA MÉCANIQUE D'ORIGINE, et la seconde porte est un bouton À PART : les deux se
-	# répondent par une action NOMMÉE, pas par la position d'un bouton dans la boîte de dialogue.
+	# LE BOUTON OK GARDE LA MÉCANIQUE D'ORIGINE, et la seconde porte est un bouton À PART : les deux se répondent
+	# par une action NOMMÉE, pas par la position d'un bouton dans la boîte de dialogue.
 	popup_sortie.ok_button_text = "Retourner au Hub"
 	popup_sortie.always_on_top = true
 	popup_sortie.add_button("Sortir l'équipe du donjon", true, "sortir_sur_la_carte")
@@ -1263,21 +1215,18 @@ func _creer_popup_sortie() -> void:
 	add_child(popup_sortie)
 
 
-## Ce que l'on a choisi dans la question de sortie. L'action est le mot donné à `add_button` ; le bouton
-## OK, lui, n'en a pas — il passe par `confirmed` (voir _creer_popup_sortie).
+## Ce que l'on a choisi dans la question de sortie. L'action est le mot donné à `add_button` ; le bouton OK n'en a
+## pas — il passe par `confirmed` (voir `_creer_popup_sortie`).
 func _sur_choix_de_sortie(action: StringName) -> void:
 	if action == &"sortir_sur_la_carte":
 		_on_sortir_sur_la_carte()
 
 
-## ⭐⭐⭐ ON NOTE L'ENTRÉE DU DONJON SUR LAQUELLE ON SE TIENT — « les points E débloqués » (voir
-## EntreesDonjon). Le CODE de la case décide ('E', la même famille que `est_a_l_entree`) : une case foulée,
-## et rien d'autre, devient une entrée connue de la PARTIE — donc retrouvable par n'importe quelle équipe
-## plus tard.
+## On note l'entrée du donjon sur laquelle on se tient — « les points E débloqués » (voir EntreesDonjon). Le CODE
+## de la case décide ('E', la même famille que `est_a_l_entree`) : une case foulée devient une entrée connue de la
+## PARTIE, donc retrouvable par n'importe quelle équipe plus tard.
 ##
-## ⚠️ Silence pour la PREMIÈRE entrée : c'est celle par laquelle on vient d'arriver, on n'a rien à en dire.
-## Les suivantes sont des trouvailles (un raccourci, une seconde sortie) et celles-là, on les annonce —
-## c'est ce qui apprend au joueur que le bouton « Entrer » va désormais lui poser la question.
+## Silence pour la PREMIÈRE entrée (celle par laquelle on vient d'arriver) ; les suivantes sont annoncées.
 func _noter_l_entree() -> void:
 	if etage_actuel == null:
 		return
@@ -1306,9 +1255,8 @@ func _actualiser_vue() -> void:
 		vue_couloir.actualiser_vue(etage_actuel, pos_joueur, dir_joueur, GameState.coffres_ouverts, GameState.boss_vaincus, GameState.cases_revelees)
 	_actualiser_bandeau_equipe()
 	_actualiser_les_gestes()
-	# ⭐⭐⭐ LE BOUTON DE SORTIE DIT CE QU'IL VA FAIRE : sur la case entrée, une question va s'ouvrir — d'où
-	# les points de suspension, comme pour « Gérer l'équipe… » ; partout ailleurs, on rentre au hub comme
-	# avant, et l'info-bulle dit où aller pour avoir le choix (une raison, jamais un bouton muet).
+	# LE BOUTON DE SORTIE DIT CE QU'IL VA FAIRE : sur la case entrée, une question va s'ouvrir (d'où les points de
+	# suspension) ; partout ailleurs, on rentre au hub et l'info-bulle dit où aller pour avoir le choix.
 	if btn_sortir != null:
 		var entree := est_a_l_entree()
 		btn_sortir.text = "Sortir du donjon…" if entree else "Retourner au Hub"
@@ -1323,16 +1271,14 @@ func _couleur_case_carte(coord: Vector2i, cle_case: String) -> Color:
 	var code := etage_actuel.get_code_case(coord)
 	# Ce qu'une fouille a révélé se voit sur la carte, même dans un mur : sinon, à quoi bon ?
 	if cle_case in GameState.cases_revelees:
-		# Un piège désamorcé n'est plus un danger : la carte le dit (et le reste du jeu peut
-		# l'oublier).
+		# Un piège désamorcé n'est plus un danger : la carte le dit.
 		if cle_case in GameState.pieges_desamorces:
 			return Color.DIM_GRAY
 		var couleur: Variant = Fouille.get_couleur_carte(_objet_cache(coord))
 		if couleur != null:
 			return couleur as Color
-	# ⭐ UN PLACEABLE DÉCLARE SA COULEUR DE CARTE (voir FichePlaceable.couleur_carte) : c'est ainsi
-	# qu'un autel, une stèle ou une porte dérobée DÉCOUVERTE se repère d'un coup d'œil. Un placeable
-	# caché ne se montre qu'une fois révélé — exactement comme dans la vue.
+	# UN PLACEABLE DÉCLARE SA COULEUR DE CARTE (voir FichePlaceable.couleur_carte) : un autel, une stèle ou une porte
+	# dérobée DÉCOUVERTE se repère d'un coup d'œil. Un placeable caché ne se montre qu'une fois révélé.
 	var placeable: FichePlaceable = CaseDonjon.get_placeable(etage_actuel.evenements_cases.get(coord, {}))
 	if placeable != null and placeable.couleur_carte.a > 0.0:
 		if not placeable.is_hidden or cle_case in GameState.cases_revelees:
@@ -1456,9 +1402,8 @@ func _actualiser_bandeau_equipe() -> void:
 		else:
 			card.visible = false
 
-	# ⭐⭐⭐ LE BANDEAU DE LA PARTIE SE RAFRAÎCHIT ICI, AVEC LES VIGNETTES : c'est le seul endroit par lequel
-	# passe tout ce qui change l'état de l'équipe (une fiche modifiée, un objet ramassé, un camp, un geste du
-	# camp). L'or, les ressources et le nom de l'équipe active sont donc à jour dans le donjon comme ailleurs.
+	# LE BANDEAU DE LA PARTIE SE RAFRAÎCHIT ICI, AVEC LES VIGNETTES : c'est le seul endroit par lequel passe tout ce
+	# qui change l'état de l'équipe (fiche modifiée, objet ramassé, camp, geste du camp).
 	if panneau_ressources != null:
 		panneau_ressources.rafraichir()
 
@@ -1471,10 +1416,9 @@ func _on_carte_equipe_pressed(index_hero: int) -> void:
 		popup_fiche_perso.ouvrir(membres[index_hero], false)
 
 
-## ⭐⭐⭐ TOUT CE QUI S'ANNONCE S'AJOUTE AU JOURNAL (voir le journal du panneau) : la ligne du bas ne
-## montrait que le dernier message, et le reste était perdu au suivant. C'est le geste du journal de la
-## route (Worldmap._afficher_journal) : on garde l'historique, on l'écrit, et le défilement se remet en
-## bas pour que la dernière ligne soit celle qu'on lit.
+## Tout ce qui s'annonce s'ajoute au journal (voir le journal du panneau), comme le journal de la route
+## (Worldmap._afficher_journal) : on garde l'historique, on l'écrit, et le défilement se remet en bas pour que la
+## dernière ligne soit celle qu'on lit.
 func _message(txt: String) -> void:
 	if txt.strip_edges().is_empty():
 		return
@@ -1490,7 +1434,7 @@ func _afficher_journal() -> void:
 		if not journal_donjon.is_empty()
 		else TEXTE_JOURNAL_VIDE
 	)
-	# ⚠️ Différé : la barre de défilement ne connaît sa nouvelle hauteur qu'après la mise en page.
+	# Différé : la barre de défilement ne connaît sa nouvelle hauteur qu'après la mise en page.
 	_mettre_le_journal_en_bas.call_deferred()
 
 
@@ -1505,14 +1449,14 @@ func _note_jet(texte: String) -> void:
 		_message(texte)
 
 
-## L'horloge du donjon : sous terre aussi, les heures passent et la nuit tombe. La ligne
-## dit aussi où en est l'équipe (voir Fatigue).
+## L'horloge du donjon : sous terre aussi, les heures passent et la nuit tombe. La ligne dit aussi où en est
+## l'équipe (voir Fatigue).
 func _actualiser_horloge() -> void:
 	if label_temps == null or GameState.temps == null:
 		return
 	var texte: String = GameState.temps.get_texte()
-	# ⭐ Le palier du groupe, QUAND le système en a un : en d100 le nom est vide (voir Fatigue) et
-	# l'horloge reste seule, sans tiret orphelin.
+	# Le palier du groupe, QUAND le système en a un : en d100 le nom est vide (voir Fatigue) et l'horloge reste
+	# seule, sans tiret orphelin.
 	var palier_du_groupe := GameState.get_nom_fatigue_equipe()
 	if GameState.equipe_active != null and not palier_du_groupe.is_empty():
 		texte += " — %s" % palier_du_groupe
@@ -1520,7 +1464,7 @@ func _actualiser_horloge() -> void:
 
 
 ## Le coût en minutes d'un pas dans l'étage courant — la durée par défaut vient de GameConstants
-## (MINUTES_PAR_PAS) ; un étage peut en décider autrement pour lui seul (DonjonEtage.minutes_par_pas).
+## (MINUTES_PAR_PAS) ; un étage peut en décider autrement (DonjonEtage.minutes_par_pas).
 func minutes_par_pas_etage() -> float:
 	if etage_actuel == null or etage_actuel.minutes_par_pas <= 0.0:
 		return GameConstants.MINUTES_PAR_PAS

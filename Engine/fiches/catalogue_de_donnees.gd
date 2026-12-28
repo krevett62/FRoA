@@ -1,35 +1,29 @@
 class_name CatalogueDeDonnees
 extends RefCounted
 
-## ⭐⭐⭐⭐⭐ LES FAMILLES DE DONNÉES DU JEU, ET OÙ ELLES VIVENT (24 déc. 2026).
+## Les familles de données du jeu, et où elles vivent.
 ##
-## Demande de l'auteur : « une scène (dans "Scenes/Editor" si jamais on la crée) qui permettrait de créer/éditer/
-## sauvegarder les ressources utilisées dans le jeu (je pense notamment à nos définitions/fiches) ... un écran piloté
-## par la classe sélectionnée ça me paraît super », puis « tu peux oublier excel et les import ... les données sont là
-## maintenant ce n'est qu'une question d'édition/correction de données ».
+## Ce fichier ne dit qu'une chose : quelle CLASSE porte quelle FAMILLE, dans quels DOSSIERS, et avec quel SCRIPT
+## on en fabrique une neuve. L'écran (`Scenes/Editor/editeur_de_donnees.gd`) ne connaît aucun nom de dossier : il
+## lit cette table, et le formulaire est fabriqué à partir de la classe elle-même (`get_property_list()`), donc un
+## champ ajouté à une fiche apparaît dans l'éditeur sans toucher une ligne de l'éditeur.
 ##
-## ⚠️⚠️ CE FICHIER NE DIT QU'UNE CHOSE, ET C'EST TOUT : quelle CLASSE porte quelle FAMILLE, dans quels DOSSIERS, et avec
-## quel SCRIPT on en fabrique une neuve. L'écran (`Scenes/Editor/editeur_de_donnees.gd`) ne connaît AUCUN nom de dossier :
-## il lit cette table — et le formulaire, lui, est fabriqué à partir de la CLASSE ELLE-MÊME (`get_property_list()`), donc
-## un champ ajouté à une fiche apparaît dans l'éditeur sans qu'on touche une ligne de l'éditeur.
+## Les dossiers se lisent sur les constantes qui existent déjà (`CatalogueObjets.DOSSIER`,
+## `Statuts.DOSSIER_STATUTS`, `DefinitionsSites.DOSSIER_SITES`…) plutôt que d'être recopiés : si l'un bouge,
+## l'éditeur suit. Deux familles n'ont pas de constante utilisable ici — `res://Resources/Spells` n'en a aucune, et
+## `GameState.DOSSIER_CHARACTERS` appartient à un autoload (sans `class_name`) : leur chemin est écrit ici, et
+## c'est le seul endroit du projet qui le porte.
 ##
-## ⚠️⚠️ LES DOSSIERS SE LISENT SUR LES CONSTANTES QUI EXISTENT DÉJÀ (`CatalogueObjets.DOSSIER`, `Statuts.DOSSIER_STATUTS`,
-## `DefinitionsSites.DOSSIER_SITES`…) plutôt que d'être recopiés : si l'un bouge, l'éditeur suit tout seul. Deux familles
-## n'ont pas de constante utilisable ici — `res://Resources/Spells` n'en a aucune, et `GameState.DOSSIER_CHARACTERS`
-## appartient à un autoload (sans `class_name`, donc inatteignable depuis une table statique) : leur chemin est écrit ici,
-## et c'est le seul endroit du projet qui le porte.
+## Plusieurs familles peuvent partager une classe (`FicheCapacite` : sorts, pouvoirs ET dons ; `FicheEntite` :
+## monstres ET roster) : on range ce qu'on CHERCHE, pas ce que c'est. Le choix d'une référence dans un champ
+## propose tous les dossiers de la classe (voir `dossiers_pour`).
 ##
-## ⚠️ PLUSIEURS FAMILLES PEUVENT PARTAGER UNE CLASSE (`FicheCapacite` porte les sorts, les pouvoirs ET les dons ; 
-## `FicheEntite` les monstres ET le roster) : c'est voulu — on range ce qu'on CHERCHE, pas ce que c'est. Le choix d'une
-## référence dans un champ, lui, propose TOUS les dossiers de la classe (voir `dossiers_pour`).
-##
-## ⚠️⚠️ `script` SERT À DEUX CHOSES : fabriquer une fiche neuve (`script.new()`), et VÉRIFIER CETTE TABLE —
-## `Tests/test_editeur_de_donnees` charge chaque script et compare son nom global à `classe`, donc une famille qui
-## glisserait vers une autre classe se dirait là. ⚠️ Le fichier d'un script peut porter un nom différent de sa classe
-## (`DonjonEtage` vit dans `fiche_niveau.gd`) : c'est le NOM GLOBAL qui compte, jamais le nom du fichier.
+## `script` sert à fabriquer une fiche neuve (`script.new()`) et à vérifier cette table. Le fichier d'un script
+## peut porter un nom différent de sa classe (`DonjonEtage` vit dans `fiche_niveau.gd`) : c'est le NOM GLOBAL qui
+## compte, jamais le nom du fichier.
 
-## LES FAMILLES, DANS L'ORDRE OÙ ELLES S'AFFICHENT. ⚠️ L'ordre est celui du travail courant : le contenu de jeu
-## (objets, créatures, sorts, lieux) d'abord, la mécanique ensuite, la configuration à la fin.
+## Les familles, DANS L'ORDRE OÙ ELLES S'AFFICHENT : le contenu de jeu (objets, créatures, sorts, lieux)
+## d'abord, la mécanique ensuite, la configuration à la fin.
 static func familles() -> Array[Dictionary]:
 	return [
 		{
@@ -140,9 +134,9 @@ static func familles() -> Array[Dictionary]:
 			"script": "res://Engine/fiches/fiche_niveau.gd",
 			"dossiers": ["res://Resources/Levels"],
 		},
-		# ⭐⭐⭐ LES PLACEABLES (28 déc. 2026, avec l'éditeur de cartes visuel) : le mobilier qu'un étage de
-		# donjon pose sur ses cases — lus par CaseDonjon.get_placeable, et peints dans map_creator.tscn
-		# (table de placeables). Le dossier est celui où l'éditeur de cartes les écrit.
+		# Les placeables : le mobilier qu'un étage de donjon pose sur ses cases — lus par
+		# CaseDonjon.get_placeable, et peints dans map_creator.tscn (table de placeables). Le dossier est
+		# celui où l'éditeur de cartes les écrit.
 		{
 			"nom": "Placeables (mobilier de donjon)",
 			"classe": "FichePlaceable",
@@ -203,25 +197,23 @@ static func dossiers_pour(classe: String) -> Array[String]:
 	return dossiers
 
 
-## LE SCRIPT D'UNE CLASSE, pour en fabriquer une neuve (le premier trouvé : les familles d'une même classe partagent
-## forcément le même script, l'essai le vérifie).
+## Le SCRIPT D'UNE CLASSE, pour en fabriquer une neuve (les familles d'une même classe partagent le même script).
 static func script_pour(classe: String) -> String:
 	var famille := famille_de_la_classe(classe)
 	return str(famille.get("script", ""))
 
 
-## ⚠️⚠️ LES DEUX SEULES CHOSES QU'ON DEMANDE À UNE FAMILLE : son NOM (ce qu'on lit) et ses DOSSIERS (où l'on écrit).
-## Renommer ou déplacer une ressource n'est PAS proposé, et ne le sera pas : l'auteur l'a dit (« pas de déplacement ou de
-## renommage comme tu le dis on évite ce qui peut casser les autres ressources »).
+## Les deux seules choses qu'on demande à une famille : son NOM (ce qu'on lit) et ses DOSSIERS (où l'on écrit).
+## Renommer ou déplacer une ressource n'est PAS proposé : cela casserait les autres ressources.
 static func nom(chemin: String) -> String:
 	return chemin.get_file().get_basename().capitalize().replace("_", " ")
 
 
-## ⭐⭐⭐ LE BALAYAGE DES DOSSIERS, ÉCRIT UNE FOIS POUR TOUT LE MONDE (l'écran qui liste, et le formulaire qui propose des
-## références) : deux copies d'une même marche récursive finiraient par ne plus dire la même chose — l'une descendant dans
-## les sous-dossiers de règles (« Items/d20_custom »), l'autre l'oubliant.
-## ⚠️ On ne CHARGE rien : on ramasse des CHEMINS, ce qui est instantané même sur les 1 400 objets. Une ressource ne se
-## charge que le jour où on la regarde.
+## Le balayage des dossiers, écrit une fois pour tout le monde (l'écran qui liste et le formulaire qui propose des
+## références) : deux copies d'une même marche récursive finiraient par diverger — l'une descendant dans les
+## sous-dossiers de règles (« Items/d20_custom »), l'autre l'oubliant.
+## On ne CHARGE rien : on ramasse des CHEMINS, ce qui est instantané même sur les 1 400 objets. Une ressource ne
+## se charge que le jour où on la regarde.
 static func fichiers(dossiers: Array) -> Array[String]:
 	var trouves: Array[String] = []
 	for dossier in dossiers:
@@ -230,7 +222,7 @@ static func fichiers(dossiers: Array) -> Array[String]:
 	return trouves
 
 
-## LES DOSSIERS QUI CONTIENNENT VRAIMENT DES FICHES, sous-dossiers compris : c'est la liste qu'on propose quand on
+## Les DOSSIERS QUI CONTIENNENT VRAIMENT DES FICHES, sous-dossiers compris : la liste qu'on propose quand on
 ## fabrique une fiche neuve (les objets vivent dans « Items/SRPG_FE », « Items/d20_custom »…, pas à la racine).
 static func dossiers_avec_fichiers(dossiers: Array) -> Array[String]:
 	var trouves: Array[String] = []

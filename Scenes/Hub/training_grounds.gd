@@ -1,16 +1,14 @@
 extends Control
 
-## Centre d'entraînement : ENGAGER un nouvel aventurier et ENTRAÎNER (monter de niveau)
-## ceux de la guilde.
+## Centre d'entraînement : ENGAGER un nouvel aventurier et ENTRAÎNER (monter de niveau) ceux de la guilde.
 ##
-## Toute la logique vient du moteur : CreationPersonnage (règles de création et
-## d'entraînement), DefinitionsPersonnage (le catalogue des classes et des races),
-## FicheEntite (application des tables de classe). Cet écran ne fait que présenter et
-## appeler — aucune règle de jeu n'est écrite ici.
+## Toute la logique vient du moteur : CreationPersonnage (règles de création et d'entraînement),
+## DefinitionsPersonnage (catalogue des classes et des races), FicheEntite (application des tables de classe).
+## Cet écran ne fait que présenter et appeler — aucune règle de jeu n'est écrite ici.
 ##
-## ⚠️ IL N'EST PAS LE LIEU DE LA RÈGLE DE MONTÉE : c'est ConfigurationPartie.mode_montee qui la
-## porte (IMMEDIATE / REPOS / ENTRAINEMENT), et l'écran ne fait que L'APPLIQUER — le bouton
-## « Entraîner » n'a de sens qu'en mode ENTRAINEMENT, où le centre est justement le seul chemin.
+## Il n'est pas le lieu de la règle de montée : c'est ConfigurationPartie.mode_montee qui la porte (IMMEDIATE /
+## REPOS / ENTRAINEMENT), et l'écran ne fait que l'appliquer — le bouton « Entraîner » n'a de sens qu'en mode
+## ENTRAINEMENT.
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
@@ -38,8 +36,7 @@ var btn_entrainer: Button
 var label_message: Label
 
 ## --- RÉFÉRENCES UI : LE PASSÉ (construites dans le code, voir _construire_le_selecteur_de_background) ---
-## ⚠️ ELLES RESTENT NULLES QUAND LE JEU N'A AUCUN BACKGROUND : c'est le cas normal d'un jeu qui n'en déclare
-## aucun (le d100), et l'écran est alors celui d'avant, au pixel près.
+## Elles restent nulles quand le jeu n'a aucun background (le d100) : l'écran est alors celui d'avant.
 var label_background: Label
 var option_background: OptionButton
 var label_desc_background: Label
@@ -100,17 +97,14 @@ func _initialiser_selecteurs() -> void:
 	_construire_le_selecteur_de_background()
 
 
-## ⭐⭐⭐⭐⭐ LE PASSÉ DU PERSONNAGE (6 janv. 2027), ET IL EST CONSTRUIT ICI, PAS DANS LA SCÈNE.
+## Le passé du personnage, construit ici et non dans la scène : la scène est celle de l'auteur, y ajouter un
+## troisième sélecteur l'aurait modifiée pour tout le monde, y compris pour un jeu sans backgrounds. Les trois
+## nœuds sont posés entre « OptionClasse » et « LabelDescClasse », et aucun n'est créé quand la liste est vide.
 ##
-## ⚠️⚠️ LA SCÈNE EST CELLE DE L'AUTEUR : y ajouter un troisième sélecteur à la main l'aurait modifiée pour TOUT LE
-## MONDE, y compris pour un jeu sans backgrounds — où il n'a rien à faire. Les trois nœuds sont donc posés ici, entre
-## « OptionClasse » et « LabelDescClasse » (l'ordre où le joueur les lit), et AUCUN n'est créé quand la liste est
-## vide : l'écran reste alors exactement celui d'avant, et rien ne dit au joueur qu'il manque quelque chose.
-##
-## ⚠️ LE MÉTIER DU JOUEUR EST UNE **CHAÎNE** (voir FicheEntite.background), alors qu'OptionButton ne sait porter que
-## des identifiants ENTIERS : l'identifiant du passé voyage donc dans la MÉTADONNÉE de l'article
-## (`set_item_metadata`), et c'est elle que `_background_choisi()` relit. L'index de l'article ne compte pas (il
-## change avec le tri) et son libellé non plus (deux passés peuvent porter le même nom).
+## Le métier du joueur est une CHAÎNE (voir FicheEntite.background), alors qu'OptionButton ne porte que des
+## identifiants ENTIERS : l'identifiant du passé voyage dans la MÉTADONNÉE de l'article (`set_item_metadata`),
+## relue par `_background_choisi()`. Ni l'index (il change avec le tri) ni le libellé (deux passés peuvent porter
+## le même nom) ne comptent.
 func _construire_le_selecteur_de_background() -> void:
 	if option_classe == null:
 		return
@@ -135,7 +129,7 @@ func _construire_le_selecteur_de_background() -> void:
 	label_desc_background.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label_desc_background.add_theme_color_override("font_color", COULEUR_INFO)
 
-	# ⚠️ ON INSÈRE APRÈS LA CLASSE, dans cet ordre, en DÉCALANT la place à chaque fois : `move_child` sur le même
+	# On insère après la classe, dans cet ordre, en décalant la place à chaque fois : `move_child` sur le même
 	# index inverserait les trois (le dernier posé passerait devant).
 	var place := option_classe.get_index() + 1
 	for nœud: Control in [label_background, option_background, label_desc_background]:
@@ -162,18 +156,17 @@ func _construire_grille_stats() -> void:
 		var lbl_nom := Label.new()
 		lbl_nom.text = CreationPersonnage.get_stats_noms()[i]
 		lbl_nom.custom_minimum_size = Vector2(130, 0)
-		# ⭐ LE NOM ABSORBE LA LARGEUR EN TROP : la grille est plus étroite que sa colonne, et ce qui
-		# reste doit aller au TEXTE (qui se lit à gauche), jamais aux boutons — sans quoi « − » et « + »
-		# s'étirent en rectangles (72 px au lieu de 36) et la ligne perd son dessin d'origine.
+		# Le nom absorbe la largeur en trop : la grille est plus étroite que sa colonne, et ce qui reste doit
+		# aller au TEXTE (qui se lit à gauche), jamais aux boutons — sans quoi « − » et « + » s'étirent en
+		# rectangles et la ligne perd son dessin d'origine.
 		lbl_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid_stats.add_child(lbl_nom)
 
 		var btn_moins := Button.new()
 		btn_moins.text = "-"
 		btn_moins.custom_minimum_size = Vector2(36, 32)
-		# ⚠️ COMPACTS, JAMAIS ÉTIRÉS : ces deux boutons sont dessinés pour rester carrés. Un bouton qui
-		# remplit sa cellule double de largeur dès que la colonne s'élargit — c'est ce qui arrivait
-		# quand la colonne des statistiques est passée à 480 px.
+		# Compacts, jamais étirés : ces deux boutons sont dessinés pour rester carrés. Un bouton qui remplit sa
+		# cellule double de largeur dès que la colonne s'élargit.
 		btn_moins.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		btn_moins.pressed.connect(_modifier_stat.bind(cle, -1))
 		grid_stats.add_child(btn_moins)
@@ -200,8 +193,8 @@ func _connecter_signaux() -> void:
 		option_race.item_selected.connect(func(_idx): _actualiser_ui())
 	if option_classe != null:
 		option_classe.item_selected.connect(func(_idx): _actualiser_ui())
-	# ⚠️ Le passé, lui, ne change NI les caractéristiques, NI les classes ouvertes : il n'a donc pas besoin de
-	# refaire tout l'écran, seulement sa propre description (voir _construire_le_selecteur_de_background).
+	# Le passé, lui, ne change ni les caractéristiques ni les classes ouvertes : il n'a donc pas besoin de refaire
+	# tout l'écran, seulement sa propre description.
 	if btn_relancer != null:
 		btn_relancer.pressed.connect(_tirer_nouvelles_stats)
 	if btn_valider != null:
@@ -266,11 +259,9 @@ func _actualiser_ui() -> void:
 			or (CreationPersonnage.get_plafond() > 0 and valeur >= CreationPersonnage.get_plafond())
 		)
 
-	# Classes : la règle est dans CreationPersonnage.est_classe_ouverte — les restrictions que la RACE
-	# écrit dans son fichier, puis les exigences de la CLASSE jugées sur les caractéristiques qu'ELLE
-	# donnera (son propre profil compte). L'écran ne fait que la LIRE, pour ne jamais griser autre chose
-	# que ce que le moteur refuse — et le TIRAGE se sert de la même règle pour relancer (voir
-	# CreationPersonnage.rouler_caracteristiques).
+	# Classes : la règle est dans CreationPersonnage.est_classe_ouverte — les restrictions que la RACE écrit dans
+	# son fichier, puis les exigences de la CLASSE jugées sur les caractéristiques qu'ELLE donnera. L'écran ne
+	# fait que la LIRE : il ne grise jamais autre chose que ce que le moteur refuse.
 	var classe_valide := false
 	if option_classe != null:
 		for i in range(option_classe.item_count):
@@ -291,8 +282,8 @@ func _actualiser_ui() -> void:
 	_afficher_infos_background()
 
 	var roster_plein := GameState.guilde_personnages.size() >= GameConstants.MAX_CHARACTERS
-	# ⭐⭐⭐ C'EST LA RAISON QUI COMMANDE LE BOUTON, et pas l'inverse : une phrase vide veut dire qu'on peut
-	# recruter. Elle s'affiche en rouge au-dessus du bouton, tant qu'il est grisé.
+	# C'est la raison qui commande le bouton, et pas l'inverse : une phrase vide veut dire qu'on peut recruter.
+	# Elle s'affiche en rouge au-dessus du bouton, tant qu'il est grisé.
 	var raison := _raison_de_ne_pas_recruter(classe_valide, roster_plein)
 	if btn_valider != null:
 		btn_valider.disabled = not raison.is_empty()
@@ -409,10 +400,9 @@ func _rafraichir_guilde() -> void:
 		liste_guilde.remove_child(enfant)
 		enfant.queue_free()
 
-	# ⭐⭐ LA LISTE DES MEMBRES, C'EST CELLE DE LA VILLE (voir GameState.get_personnages_a_l_auberge) :
-	# on n'entraîne que ceux qui SONT LÀ. ⚠️ La CRÉATION, elle, n'est jamais fermée : c'est ce qui
-	# permet d'engager une recrue quand l'équipe a été décimée au fond d'un donjon (l'auteur : « il ne
-	# faut pas verrouiller le centre d'entraînement ») — elle n'a besoin d'aucune liste.
+	# La liste des membres est celle de la ville (voir GameState.get_personnages_a_l_auberge) : on n'entraîne que
+	# ceux qui SONT LÀ. La CRÉATION, elle, n'est jamais fermée : on peut engager une recrue même l'équipe décimée
+	# au fond d'un donjon.
 	var roster := GameState.get_personnages_a_l_auberge()
 	if roster.is_empty():
 		var vide := Label.new()
@@ -454,9 +444,8 @@ func _rafraichir_detail_guilde() -> void:
 			btn_entrainer.tooltip_text = ""
 		return
 
-	# ⭐ LA MONTÉE NE S'ACHÈTE ICI que si la PARTIE le demande (mode ENTRAINEMENT) : ailleurs elle
-	# passe par la fiche — tout de suite (IMMEDIATE) ou après un repos (REPOS) — et ce bouton n'a
-	# donc rien à y faire.
+	# La montée ne s'achète ici que si la PARTIE le demande (mode ENTRAINEMENT) : ailleurs elle passe par la
+	# fiche — tout de suite (IMMEDIATE) ou après un repos (REPOS).
 	var possible := DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT \
 		and perso_selectionne.peut_monter_niveau(GameState.gold)
 	var etat := "Prêt à s'entraîner." if possible else _raison_de_ne_pas_entrainer(perso_selectionne)
@@ -477,12 +466,11 @@ func _raison_de_ne_pas_entrainer(perso: FicheEntite) -> String:
 	return CreationPersonnage.raison_refus(perso, GameState.gold)
 
 
-## ⭐⭐⭐ POURQUOI ON NE PEUT PAS RECRUTER — les trois raisons de cet écran, et une phrase VIDE veut dire
-## qu'on peut (même idiome que _raison_de_ne_pas_entrainer, juste au-dessus).
+## Pourquoi on ne peut pas recruter — les trois raisons de cet écran, et une phrase VIDE veut dire qu'on peut
+## (même idiome que _raison_de_ne_pas_entrainer).
 ##
-## ⚠️ L'ORDRE COMPTE : les deux empêchements d'abord — la guilde pleine, qui ne dépend pas du personnage,
-## puis la classe qu'aucune de ses exigences n'ouvre — et le geste qui reste à faire en dernier (les points
-## à répartir), parce que c'est celui qu'on veut lire quand tout le reste est bon.
+## L'ORDRE COMPTE : les deux empêchements d'abord — la guilde pleine, qui ne dépend pas du personnage, puis la
+## classe qu'aucune de ses exigences n'ouvre — et le geste qui reste à faire en dernier (les points à répartir).
 func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> String:
 	if roster_plein:
 		return "La guilde est complète (%d aventuriers) : libérez une place." % GameConstants.MAX_CHARACTERS
@@ -491,8 +479,8 @@ func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> Stri
 		if option_classe == null:
 			return "Aucune classe n'est proposée par ce style de jeu."
 		var id_classe := option_classe.get_selected_id() as GameConstants.Classes
-		# ⚠️ L'ÉCRAN NE CALCULE RIEN, IL CITE : le manque vient du moteur (« il faut Intelligence 13,
-		# actuel 9 »), qui juge la classe sur les caractéristiques qu'ELLE donnera.
+		# L'écran ne calcule rien, il cite : le manque vient du moteur (« il faut Intelligence 13, actuel 9 »),
+		# qui juge la classe sur les caractéristiques qu'ELLE donnera.
 		return "Aucune classe n'est ouverte à ce personnage — %s : %s" % [
 			DefinitionsPersonnage.nom_de_classe(id_classe),
 			CreationPersonnage.get_manque_classe(
@@ -524,15 +512,13 @@ func _on_entrainer_pressed() -> void:
 	_ecrire_message("%s %s" % [resultat.message, "  ".join(logs)], true)
 	GameState.sauvegarder_partie()
 	_rafraichir_guilde()
-	# ⭐ En 3e, CHAQUE niveau apporte des points de compétence : c'est la montée qui les ouvre, donc
-	# c'est ici qu'on les propose. En 4e et 5e les compétences se choisissent une fois pour toutes :
-	# il n'y aura rien à ouvrir, et _proposer_competences ne fera rien.
+	# En 3e, chaque niveau apporte des points de compétence : c'est la montée qui les ouvre. En 4e et 5e les
+	# compétences se choisissent une fois pour toutes, _proposer_competences ne fera donc rien.
 	_proposer_competences(perso_selectionne, "Points de compétence")
 
 
-## ⭐ Ouvre le sélecteur de compétences SI (et seulement si) le personnage a quelque chose à y faire :
-## des points à répartir (3e), ou des compétences à choisir (4e/5e). Un personnage à jour ne voit
-## rien s'ouvrir — et l'appelant n'a donc pas à savoir quelle édition se joue.
+## Ouvre le sélecteur de compétences si le personnage a quelque chose à y faire : des points à répartir (3e) ou
+## des compétences à choisir (4e/5e). Un personnage à jour ne voit rien s'ouvrir.
 func _proposer_competences(perso: FicheEntite, titre: String) -> void:
 	if perso == null:
 		return
@@ -554,8 +540,7 @@ func _on_valider_creation() -> void:
 
 	var id_classe := option_classe.get_selected_id() as GameConstants.Classes
 	var id_race := option_race.get_selected_id() as GameConstants.Races
-	# ⭐⭐⭐ LE PASSÉ, EN DERNIER ARGUMENT (voir CreationPersonnage.creer) : "" quand l'écran n'en propose aucun, ce
-	# qui est exactement ce que faisait la création avant lui.
+	# Le passé, en dernier argument (voir CreationPersonnage.creer) : "" quand l'écran n'en propose aucun.
 	var resultat := CreationPersonnage.creer(
 		input_nom.text if input_nom != null else "",
 		id_classe,
@@ -581,9 +566,8 @@ func _on_valider_creation() -> void:
 		input_nom.text = ""
 	_tirer_nouvelles_stats()
 	_rafraichir_guilde()
-	# ⭐ Un personnage fraîchement engagé n'a pas encore ses compétences : la 3e lui a donné des
-	# POINTS, la 4e et la 5e des compétences à CHOISIR. On ouvre donc le sélecteur tout de suite —
-	# c'est le moment où le joueur a la classe sous les yeux.
+	# Un personnage fraîchement engagé n'a pas encore ses compétences : la 3e lui a donné des POINTS, la 4e et la
+	# 5e des compétences à CHOISIR. On ouvre le sélecteur tout de suite, la classe est encore sous les yeux.
 	_proposer_competences(nouveau, "Tes compétences de classe")
 
 

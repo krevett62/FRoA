@@ -1,31 +1,19 @@
 class_name DescriptionAdversaire
 extends RefCounted
 
-## ⭐⭐⭐ CE QU'ON SAIT D'UN ADVERSAIRE — LE TEXTE, ET RIEN QUE LE TEXTE.
+## Ce qu'on sait d'un adversaire — le texte, et rien que le texte.
 ##
-## Demande de l'auteur (8 déc. 2026) : « on a déjà une feuille pour les statistiques de personnage,
-## j'aimerais quelque chose de similaire mais un peu moins grand pour afficher des informations sur les
-## adversaires, mais ces informations pourront être variables selon des conditions ou même être juste des
-## ??? (lié à l'utilisation de la compétence connaissance) ».
+## À partir d'une `FicheEntite` et d'un RANG de connaissance (voir `Identification`), rend le texte que
+## l'écran affichera ; ce qui n'est pas connu s'écrit « ??? ». Aucun dé n'est lancé ici : le jet vit dans
+## `Identification`, et le rang en vient.
 ##
-## ⇒ CE FICHIER EST LA RÈGLE : à partir d'un adversaire — une `FicheEntite`, comme tout le monde dans ce
-## jeu — et d'un RANG de connaissance (voir `Identification`), il rend le texte que l'écran affichera. Ce
-## qui n'est pas connu s'écrit « ??? ». Un écran qui voudra la fiche d'un adversaire n'aura qu'à poser ce
-## texte dans un label : il n'a aucune règle à connaître.
-##
-## ⭐⭐⭐ LES SECTIONS SONT CELLES DE L'AUTEUR, dans l'ordre de SES quatre seuils (voir
-## `GameConstants.IDENTIFICATION_SEUILS`, qui porte les DD) — et dans l'ordre qu'il a redonné le 8 déc. :
+## Les sections, dans l'ordre de `GameConstants.IDENTIFICATION_SEUILS` (qui porte les DD) :
 ##   1. les CARACTÉRISTIQUES (le nom, lui, est le TITRE de la fiche) ;
 ##   2. les POINTS DE VIE — « hp: X/Y ou ??? / Y (si une seule partie découverte) » ;
 ##   3. les ATTAQUES & CAPACITÉS ;
 ##   4. les RÉSISTANCES (et ce qu'elles comprennent : réductions, RM, DIS).
-##
-## ⚠️⚠️ IL NE LANCE AUCUN DÉ : le jet vit dans `Identification`, et le rang en vient. Cette fonction ne
-## connaît que le RÉSULTAT — c'est ce qui permet de le tirer d'un bestiaire, d'un objet identifié ou du
-## simple fait d'avoir déjà touché la créature : autant de conditions, un seul lecteur.
-##
-## ⚠️ LA RÈGLE DU ZÉRO, COMME PARTOUT : rien de nul ne s'écrit. Une caractéristique à 0, une résistance à
-## 0 % ne font pas une ligne — une section ouverte mais vide dit « aucune », jamais douze zéros.
+## Rien de nul ne s'écrit : une caractéristique à 0 ou une résistance à 0 % ne font pas une ligne, et une
+## section ouverte mais vide dit « aucune ».
 
 ## Ce qui s'écrit à la place de ce qu'on ignore.
 const INCONNU := "???"
@@ -33,10 +21,9 @@ const INCONNU := "???"
 ## Ce qu'écrit une section OUVERTE qui n'a rien à dire (même mot que la fiche de personnage).
 const RIEN := "aucune"
 
-## LES SECTIONS, DANS L'ORDRE OÙ ELLES S'OUVRENT. `rang` est le niveau de connaissance qu'il faut
-## ATTEINDRE pour que la section cesse de dire « ??? ». ⚠️ L'ORDRE EST CELUI DES SEUILS de l'auteur : la
-## première section s'ouvre au premier seuil, la deuxième au deuxième, et ainsi de suite — et `Identification`
-## s'appuie là-dessus pour compter les rangs.
+## Les sections, dans l'ordre où elles s'ouvrent. `rang` est le niveau de connaissance qu'il faut
+## ATTEINDRE pour que la section cesse de dire « ??? ». L'ORDRE est celui des seuils, un par section —
+## `Identification` s'appuie là-dessus pour compter les rangs.
 const SECTIONS: Array = [
 	{"id": "caracteristiques", "titre": "CARACTÉRISTIQUES", "rang": 1},
 	{"id": "hp", "titre": "hp", "rang": 2},
@@ -60,28 +47,25 @@ static func est_ouverte(section: Dictionary, rang: int) -> bool:
 	return rang >= int(section.get("rang", 0))
 
 
-## ⭐ LE TITRE DE LA CRÉATURE : son nom dès que la première section est ouverte, « ??? » (ou son nom
-## d'attente) avant — c'est la demande de l'auteur au premier seuil : avant lui, on ne sait même pas à quoi
-## on a affaire.
+## Le titre de la créature : son nom dès que la première section est ouverte, « ??? » (ou son nom
+## d'attente) avant — avant ce seuil, on ne sait même pas à quoi on a affaire.
 ##
-## ⭐⭐ `nom_origine` EST LE NOM DE LA CRÉATURE, SI L'APPELANT LE CONNAÎT (demande de l'auteur, 8 déc. 2026 :
-## « juste indique le nom d'origine de la créature "Acolyte", le A/B/C en fonction du premier du groupe on
-## peut l'enlever dans la fiche »). Un groupe d'ennemis RENOMME ses instances (« Acolyte A », « Acolyte B »,
-## voir GroupeEnnemis) pour qu'on puisse les distinguer en combat ; la fiche, elle, parle de l'ESPÈCE — et
-## c'est `GroupeEnnemis.nom_groupe` qui garde le nom d'origine. Vide, on retombe sur le nom de l'instance.
+## `nom_origine` est le nom de la créature si l'appelant le connaît : un groupe d'ennemis RENOMME ses
+## instances (« Acolyte A », voir GroupeEnnemis) pour qu'on les distingue en combat, et la fiche parle
+## de l'ESPÈCE — `GroupeEnnemis.nom_groupe` garde le nom d'origine. Vide, on retombe sur le nom de
+## l'instance.
 static func get_titre(adversaire: FicheEntite, rang: int, nom_origine: String = "") -> String:
 	if adversaire == null:
 		return ""
 	if est_ouverte(_section("caracteristiques"), rang):
 		return nom_origine if not nom_origine.is_empty() else adversaire.nom
-	# ⭐⭐ LE NOM QU'ON LUI DONNE FAUTE DE LE CONNAÎTRE : « nom_inconnu », le pendant de
-	# `FicheItem.nom_non_identifie`. Ça vaut mieux qu'un « ??? » : une silhouette se décrit (« Forme
-	# voûtée, à quatre pattes ») même quand on ignore son nom.
-	# ⚠️ Vide, on retombe sur « ??? » — la règle du zéro, comme partout.
+	# Le nom qu'on lui donne faute de le connaître : « nom_inconnu », le pendant de
+	# `FicheItem.nom_non_identifie` — une silhouette se décrit même quand on ignore son nom.
+	# Vide, on retombe sur « ??? » — la règle du zéro, comme partout.
 	return adversaire.nom_inconnu if not adversaire.nom_inconnu.is_empty() else INCONNU
 
 
-## ⭐ LE TEXTE COMPLET : le titre, puis chaque section — ouverte, ou « ??? ». C'est ce qu'on écrit dans un
+## Le texte complet : le titre, puis chaque section — ouverte, ou « ??? ». C'est ce qu'on écrit dans un
 ## journal ou une info-bulle, là où il n'y a pas de label pour porter le titre à part.
 static func get_texte(adversaire: FicheEntite, rang: int, nom_origine: String = "") -> String:
 	if adversaire == null:
@@ -89,25 +73,21 @@ static func get_texte(adversaire: FicheEntite, rang: int, nom_origine: String = 
 	return "[b]%s[/b]\n%s" % [get_titre(adversaire, rang, nom_origine), get_corps(adversaire, rang)]
 
 
-## ⭐⭐ LES SECTIONS SEULES, SANS LE TITRE (demande de l'auteur, 8 déc. 2026 : la petite fiche a un label
-## pour le titre). ⚠️ CONSTATÉ À L'ÉCRAN : en donnant `get_texte` à un écran qui affiche déjà le titre, on
-## voyait le nom de la créature DEUX FOIS — une fois en grand, une fois en tête du corps.
+## Les sections seules, sans le titre : la petite fiche a un label pour le titre, et donner `get_texte` à
+## un écran qui l'affiche montrerait le nom de la créature DEUX FOIS.
 static func get_corps(adversaire: FicheEntite, rang: int) -> String:
 	if adversaire == null:
 		return ""
 	var lignes := PackedStringArray()
-	# ⭐⭐⭐ CE QU'ELLE EST, EN QUELQUES MOTS (voir FicheEntite.description) : AVANT L'IDENTITÉ, ELLE SE TAIT.
-	# Une description d'espèce en dit plus long que n'importe quel nom, et le joueur ne doit rien apprendre
-	# qu'il n'a pas gagné — c'est la même règle que le titre (voir get_titre).
+	# Ce qu'elle est, en quelques mots (voir FicheEntite.description) : avant l'identité, elle se tait —
+	# même règle que le titre (voir get_titre).
 	if rang >= 1 and not adversaire.description.strip_edges().is_empty():
 		lignes.append(adversaire.description.strip_edges())
 	for section in SECTIONS:
 		lignes.append("")
 		lignes.append("[b]%s[/b]" % str(section["titre"]))
-		# ⚠️⚠️ FERMÉE ET VIDE NE SONT PAS LA MÊME CHOSE, et le texte doit le dire : une section fermée
-		# affiche « ??? » (on ignore), une section OUVERTE qui n'a rien à annoncer affiche « aucune » (on
-		# sait, et il n'y a rien). MESURÉ : sans cette distinction, une créature sans résistance montrait
-		# « ??? » devant ses résistances au rang maximal — on aurait cru qu'on les ignorait encore.
+		# Fermée et vide ne sont pas la même chose : une section fermée affiche « ??? » (on ignore), une
+		# section OUVERTE qui n'a rien à annoncer affiche « aucune » (on sait, et il n'y a rien).
 		if not est_ouverte(section, rang):
 			lignes.append(INCONNU)
 			continue
@@ -124,7 +104,7 @@ static func _section(id: String) -> Dictionary:
 	return {}
 
 
-## ⚠️ LE CŒUR : le corps d'UNE section. Vide quand elle est fermée — l'appelant écrit alors « ??? ».
+## Le corps d'UNE section. Vide quand elle est fermée — l'appelant écrit alors « ??? ».
 static func _texte_de_section(adversaire: FicheEntite, id: String, rang: int) -> String:
 	if not est_ouverte(_section(id), rang):
 		return ""
@@ -140,29 +120,20 @@ static func _texte_de_section(adversaire: FicheEntite, id: String, rang: int) ->
 	return ""
 
 
-## LES CARACTÉRISTIQUES, CELLES DU SYSTÈME DE LA PARTIE : le d20 n'a ni Mental ni Agilité, le d100 n'a ni
-## Sagesse ni Chance. C'est `GameConstants` qui tranche, comme pour la fiche de personnage. ⚠️ Le NOM de la
-## créature n'est pas ici : c'est le titre de la fiche (voir `get_titre`).
+## Les caractéristiques du SYSTÈME DE LA PARTIE : le d20 n'a ni Mental ni Agilité, le d100 n'a ni Sagesse
+## ni Chance, c'est `GameConstants` qui tranche. Le NOM de la créature n'est pas ici : c'est le titre de la
+## fiche (voir `get_titre`).
 ##
-## ⭐⭐⭐ PUIS CE QUI COMPTE POUR SE BATTRE (24 déc. 2026, demandes de l'auteur : « sur la fiche des ennemis tu
-## peux ajouter leur valeur déplacement avec leur stats, ainsi que leur stats secondaires dans les systèmes
-## d100/srpg », et « spécifiquement pour le système SRPG … ajoute également les 6 valeurs utilisées pour la
-## touche (PRE, CRT, ESQ, etc…) et l'arme utilisée par l'unité »).
-##
-## ⚠️⚠️ TOUT SE LIT, RIEN NE SE RECALCULE ICI : le déplacement par `get_vitesse_cases_totale` — la porte que le
-## plateau tactique et stratégique joue (`ReglesTactiques.points_de_mouvement`) —, les quatre dérivées par
-## `get_stat_totale` avec les sigles DU SYSTÈME (`GameConstants.get_abrege_stat_derivee`), et les six valeurs de
-## toucher par `ReglesStrategiques` (les mêmes fonctions que le dé). Une fiche qui referait un calcul
-## annoncerait autre chose que le jet.
-##
-## ⚠️ LE SRPG SE LIT COMME LE d100 pour les quatre dérivées — il en descend (Att/Mag/Def/Mdf) —, et il AJOUTE
-## ses six valeurs ; le d20, lui, n'a aucune dérivée à lui. C'est exactement le partage de la feuille de
-## personnage (voir `PopupFichePerso.est_le_d20` / `est_le_srpg`), écrit de ce côté-ci parce qu'un fichier du
-## MOTEUR ne peut pas dépendre d'un écran.
-##
-## ⭐ ET L'ARME TENUE EST MONTRÉE : elle se VOIT en combat (la créature la porte), elle n'est donc pas une
-## connaissance à gagner. Son identifiant, son nom affiché (un objet non identifié garde le sien) et ses dés
-## quand son système en lance (`FicheItem.get_degats_texte` se tait en d100, qui compare Attaque à Défense).
+## Puis ce qui compte pour se battre : le déplacement, et selon le système les quatre dérivées (d100 et
+## SRPG), la CA et les trois défenses de sauvegarde (d20), les six valeurs de toucher (SRPG). Le SRPG se
+## lit comme le d100 pour les dérivées (il en descend) et AJOUTE ses six valeurs ; le d20 n'a aucune
+## dérivée. C'est le partage de la feuille de personnage (`PopupFichePerso.est_le_d20` / `est_le_srpg`).
+## Tout se LIT, rien ne se RECALCULE ici : déplacement par `get_vitesse_cases_totale` (la porte que
+## `ReglesTactiques.points_de_mouvement` joue), dérivées par `get_stat_totale` avec les sigles du SYSTÈME
+## (`GameConstants.get_abrege_stat_derivee`), toucher par `ReglesStrategiques` — une fiche qui referait
+## un calcul annoncerait autre chose que le jet.
+## L'arme tenue est montrée : elle se VOIT en combat, ce n'est donc pas une connaissance à gagner (son
+## nom affiché, et ses dés quand le système en lance — `FicheItem.get_degats_texte` se tait en d100).
 static func _caracteristiques(adversaire: FicheEntite) -> String:
 	var lignes := PackedStringArray()
 	var morceaux := PackedStringArray()
@@ -174,20 +145,18 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 	if not morceaux.is_empty():
 		lignes.append("  ·  ".join(morceaux))
 
-	# ⭐ LE DÉPLACEMENT, DANS TOUS LES SYSTÈMES, ET DANS LES MOTS DE LA FEUILLE DE PERSONNAGE (« Déplacement :
+	# Le déplacement, dans tous les systèmes, dans les mots de la feuille de personnage (« Déplacement :
 	# N cases », voir popup_fiche_perso) : deux façons de le dire feraient deux valeurs à vérifier.
 	lignes.append("Déplacement : %d cases" % adversaire.get_vitesse_cases_totale())
 
-	# ⭐⭐⭐ ET POUR LE d20, CE QUI ENCAISSE ET CE QUI RÉSISTE (demande de l'auteur, 24 déc. 2026 : « sur la fiche
-	# d20, tu peux également afficher CA et jets de sauvegardes avec les stats de la créature ») : sa classe
-	# d'armure, puis ses TROIS DÉFENSES DE SAUVEGARDE — écrites comme la feuille de personnage les écrit
-	# (« VIG +3 (13) » : le modificateur, puis la valeur, qui vaut 10 + la sauvegarde, exactement comme la CA
-	# vaut 10 + l'armure).
+	# Pour le d20, ce qui encaisse et ce qui résiste : sa classe d'armure, puis ses TROIS DÉFENSES DE
+	# SAUVEGARDE, écrites comme la feuille de personnage (« VIG +3 (13) » : le modificateur, puis la
+	# valeur, qui vaut 10 + la sauvegarde comme la CA vaut 10 + l'armure).
 	#
-	# ⚠️⚠️ RIEN N'EST RECALCULÉ, RIEN N'EST RECOPIÉ : la CA se LIT sur la fiche (`get_stat_totale`), la
-	# sauvegarde et sa valeur viennent de `ReglesD20` — le même lecteur que le dé de sauvegarde —, l'ORDRE des
-	# trois est celui des RÈGLES (`ReglesD20.DEFENSES_DE_SAUVEGARDE`) et leurs MOTS ceux du CATALOGUE
-	# (`GameConstants.get_abrege_defense_de_sauvegarde`, où ils vivent depuis que CETTE fiche les écrit aussi).
+	# Rien n'est recalculé ni recopié : la CA se LIT (`get_stat_totale`), la sauvegarde et sa valeur
+	# viennent de `ReglesD20` (le même lecteur que le dé), l'ORDRE des trois est celui des RÈGLES
+	# (`ReglesD20.DEFENSES_DE_SAUVEGARDE`) et leurs MOTS ceux du CATALOGUE
+	# (`GameConstants.get_abrege_defense_de_sauvegarde`).
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20:
 		lignes.append("CA : %d" % adversaire.get_stat_totale("classe_armure"))
 		var regles_d20 := ReglesD20.new()
@@ -200,7 +169,7 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 			])
 		lignes.append("   ".join(defenses))
 
-	# ⭐⭐⭐ LES QUATRE DÉRIVÉES (d100 ET SRPG) : ce qui touche et ce qui encaisse, avec les abrégés du système.
+	# Les quatre dérivées (d100 et SRPG) : ce qui touche et ce qui encaisse, avec les abrégés du système.
 	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
 		lignes.append("%s : %d      %s : %d" % [
 			GameConstants.get_abrege_stat_derivee("attaque"), adversaire.get_stat_totale("attaque"),
@@ -211,9 +180,9 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 			GameConstants.get_abrege_stat_derivee("mdf"), adversaire.get_stat_totale("mdf")
 		])
 
-	# ⭐⭐⭐ LES SIX VALEURS DE TOUCHER DU SRPG (PRE, ESQ, CRT, EVI, FOC, EGD) : les deux moitiés de ses deux
+	# Les six valeurs de toucher du SRPG (PRE, ESQ, CRT, EVI, FOC, EGD) : les deux moitiés de ses deux
 	# formules — l'arme pour PRE et CRT, le pouvoir pour FOC et RFL — et leurs deux défenses (ESQ, EVI).
-	# ⚠️ ELLES REMPLACENT LA RM ET LA DIS, que ce système ne juge pas (voir `_resistances`, qui les tait).
+	# Elles remplacent la RM et la DIS, que ce système ne juge pas (voir `_resistances`, qui les tait).
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG:
 		lignes.append("%s : %d   %s : %d" % [
 			GameConstants.get_sigle_valeur_de_combat("precision"), ReglesStrategiques.precision(adversaire),
@@ -229,12 +198,10 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 			GameConstants.get_sigle_valeur_de_combat("reflet_magique"),
 			ReglesStrategiques.reflet_magique(adversaire)
 		])
-		# Et l'arme qu'elle manie : sans elle, PRE et CRT ne disent pas avec quoi elle frappe.
-		# ⚠️⚠️ SON NOM SEUL, SANS LES DÉS (auteur, 24 déc. 2026 : « en srpg affiche uniquement le nom de l'arme
-		# c'est tout — le 1d6 + FOR ce système l'ignore ! »). C'est exact : le mode stratégique ne lance aucun dé
-		# de dégâts d'arme (la seule règle de dégâts qu'il ajoute au d100 est le PLANCHER, voir
-		# ReglesStrategiques.plancher_des_degats, et son toucher se juge en pourcentage sur ses six valeurs).
-		# Annoncer « 1d6 + FOR » y promettrait une mécanique que ce système ne joue pas.
+		# Et l'arme qu'elle manie : sans elle, PRE et CRT ne disent pas avec quoi elle frappe. SON NOM
+		# SEUL, SANS LES DÉS : le mode stratégique ne lance aucun dé de dégâts d'arme (la seule règle de
+		# dégâts qu'il ajoute au d100 est le PLANCHER, voir ReglesStrategiques.plancher_des_degats), donc
+		# « 1d6 + FOR » y promettrait une mécanique que ce système ne joue pas.
 		var arme := adversaire.get_arme_equipee()
 		if arme != null:
 			lignes.append("Arme : %s" % arme.get_nom_affiche())
@@ -242,24 +209,21 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 	return "\n".join(lignes)
 
 
-## ⭐⭐⭐ « hp: X/Y ou ??? / Y (si une seule partie découverte) » — mot pour mot de l'auteur. Le maximum se
-## découvre AVANT ce qu'il lui reste : tant qu'on n'a que lui, c'est « ??? » qui occupe la première place.
-## On lit donc le rang de LA SECTION SUIVANTE (les attaques), qui est celui de la découverte des points de
-## vie restants — même seuil, comme dans la mécanique de l'auteur (« Seuil 3: pv_actuels, pouvoirs »).
+## « hp: X/Y ou ??? / Y (si une seule partie découverte) ». Le maximum se découvre AVANT ce qu'il lui
+## reste : tant qu'on n'a que lui, c'est « ??? » qui occupe la première place.
+## On lit donc le rang de LA SECTION SUIVANTE (les attaques), qui est celui de la découverte des PV
+## restants — même seuil que dans la mécanique d'origine (« Seuil 3: pv_actuels, pouvoirs »).
 static func _hp(adversaire: FicheEntite, rang: int) -> String:
-	# ⚠️ `get_pv_max_totale()` ET NON LE CHAMP : c'est le point de lecture des PV maximum, et le seul
-	# juste (voir FicheEntite). Pour un ADVERSaire les deux se confondent — sa fiche porte ses PV finaux,
-	# et la Constitution ne s'y ajoute jamais (voir get_pv_de_constitution) — mais un monstre doté d'un
-	# objet ou d'un état qui touche PV_MAX passe par ici, et le montre alors comme il faut.
+	# `get_pv_max_totale()` ET NON LE CHAMP : c'est le point de lecture des PV maximum, et le seul juste
+	# (voir FicheEntite). Un monstre doté d'un objet ou d'un état qui touche PV_MAX passe par ici.
 	if rang >= int(_section("attaques").get("rang", 0)):
 		return "%d / %d" % [adversaire.pv_actuels, adversaire.get_pv_max_totale()]
 	return "%s / %d" % [INCONNU, adversaire.get_pv_max_totale()]
 
 
-## LES ATTAQUES & CAPACITÉS : combien de coups il porte, et ce dont il est capable. ⚠️ Les capacités sont
+## Les attaques & capacités : combien de coups il porte, et ce dont il est capable. Les capacités sont
 ## celles qu'il PEUT réellement lancer (voir FicheEntite.get_capacites_utilisables) : une capacité hors
-## règles ne se montre pas, puisqu'elle ne se joue pas. Un seul coup ne s'annonce pas (c'est le cas
-## ordinaire : le dire n'apprendrait rien).
+## règles ne se montre pas. Un seul coup ne s'annonce pas (c'est le cas ordinaire).
 static func _attaques(adversaire: FicheEntite) -> String:
 	var morceaux := PackedStringArray()
 	if adversaire.nb_attaques > 1:
@@ -270,20 +234,16 @@ static func _attaques(adversaire: FicheEntite) -> String:
 	return "  ·  ".join(morceaux)
 
 
-## ⭐⭐⭐ LA LIGNE D'UNE ATTAQUE DE BASE, PAR SYSTÈME (demande de l'auteur, 24 déc. 2026) — « en d20 tu peux
-## également afficher les attaques de base et les stats entre parenthèses à côté sous la forme
-## Nom (+att, xdy+5 dégâts d'élément + état) », « en d100 … morsure (poison 30%) car les dégâts du d100 sont
-## calculés différemment je te rappelles… ».
+## La ligne d'une attaque de base, par système : en d20 « Nom (+att, xdy+5 dégâts d'élément + état) », en
+## d100 « morsure (poison 30%) », les dégâts du d100 se calculant autrement.
 ##
-## ⚠️⚠️ RIEN NE SE RECALCULE ICI, ET AUCUN DÉ NE SE LANCE — c'est la règle de ce fichier depuis le premier jour.
-## Le bonus de touche vient du TEXTE DES RÈGLES du système (`ReglesCombat.texte_attaque`, celui que la feuille de
-## personnage montre aussi), les dés de l'EFFET qui frappe (`get_effets_pour(true)`, la porte que le combat lit),
-## l'élément de `get_element_declare` (qui LIT la fiche de l'arme au lieu de la faire frapper), et la chance de
+## Rien ne se recalcule ici, et aucun dé ne se lance : le bonus de touche vient du TEXTE DES RÈGLES du
+## système (`ReglesCombat.texte_attaque`, celui que la feuille de personnage montre aussi), les dés de
+## l'EFFET qui frappe (`get_effets_pour(true)`), l'élément de `get_element_declare`, et la chance de
 ## l'état de l'EFFET qui le porte (`EffetCapacite.chance`).
 ##
-## ⚠️ LE d100 N'ANNONCE AUCUN DÉGÂT : son système ne lance pas les dés d'une arme, il compare l'Attaque à la
-## Défense — n'y écrire que ce que l'attaque peut POSER est donc la seule vérité. Le SRPG, lui, ne change rien
-## à cette ligne : ses attaques se lisent par ses six valeurs, affichées plus haut.
+## Le d100 n'annonce aucun dégât : son système compare l'Attaque à la Défense — n'y écrire que ce que
+## l'attaque peut POSER. Le SRPG ne change rien à cette ligne (ses six valeurs disent le reste).
 static func _ligne_d_attaque(adversaire: FicheEntite, capacite: FicheCapacite) -> String:
 	if capacite == null:
 		return ""
@@ -298,8 +258,8 @@ static func _ligne_d_attaque(adversaire: FicheEntite, capacite: FicheCapacite) -
 		if not bonus.is_empty():
 			morceaux.append(bonus)
 
-	# Les dégâts, puis ce qu'ils POSENT — « 1d8+3 dégâts de perforant + Poison 30 % ». Les deux se suivent dans
-	# la parenthèse de l'auteur, l'état après les dés.
+	# Les dégâts, puis ce qu'ils POSENT — « 1d8+3 dégâts de perforant + Poison 30 % » : l'état vient
+	# après les dés.
 	var texte := _degats_de_l_attaque(adversaire, capacite)
 	var etats := _etats_de_l_attaque(capacite)
 	if not etats.is_empty():
@@ -313,15 +273,14 @@ static func _ligne_d_attaque(adversaire: FicheEntite, capacite: FicheCapacite) -
 	return "%s (%s)" % [capacite.nom, ", ".join(morceaux)]
 
 
-## Le bonus de touche d'UNE capacité, tel que le dé l'utilise : celui d'un JET DE SORT quand la capacité en est
-## un (les mots de « ReglesD20._bonus_de_touche », la règle unique), celui de l'attaquant sinon — écrit par le
-## système lui-même, jamais reformaté ici.
+## Le bonus de touche d'UNE capacité, tel que le dé l'utilise : celui d'un JET DE SORT quand la capacité en
+## est un (les mots de `ReglesD20._bonus_de_touche`, la règle unique), celui de l'attaquant sinon — écrit
+## par le système lui-même, jamais reformaté ici.
 static func _bonus_de_touche(adversaire: FicheEntite, capacite: FicheCapacite) -> String:
-	# ⚠️⚠️ LA MÊME CONDITION QUE `ReglesD20._bonus_de_touche`, ET POUR LA MÊME RAISON (5 janv. 2027) : une
-	# capacité qui DÉCLARE sa caractéristique se joue sur elle, même sans le drapeau `is_spell_attack` — c'est
-	# le cas de toute attaque de base d'un monstre (le Cimeterre d'un gobelin se joue à la Dextérité, le Contact
-	# paralysant d'une liche à l'Intelligence). Tant que cette porte-ci ne lisait que le drapeau, l'info-bulle
-	# annonçait le toucher de la FORCE (+1 pour un gobelin) quand le dé en jugeait un autre (+4).
+	# La même condition que `ReglesD20._bonus_de_touche` : une capacité qui DÉCLARE sa caractéristique se
+	# joue sur elle, même sans le drapeau `is_spell_attack` — c'est le cas de toute attaque de base d'un
+	# monstre (le Cimeterre d'un gobelin se joue à la Dextérité). Ne lire que le drapeau annoncerait un
+	# autre toucher que le dé.
 	if capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE:
 		return GameConstants.formater_modificateur(capacite.get_attaque_de_sort(adversaire))
 	var regles := GameState.get_regles()
@@ -330,12 +289,11 @@ static func _bonus_de_touche(adversaire: FicheEntite, capacite: FicheCapacite) -
 	return regles.texte_attaque(adversaire)
 
 
-## LES DÉS D'UNE ATTAQUE, DANS LES MOTS DU JOURNAL : « 1d8+3 dégâts de perforant ». Vide là où le système ne
-## lance pas de dé (le d100, dont les dégâts se calculent autrement), et vide quand rien ne frappe.
+## Les dés d'une attaque, dans les mots du journal : « 1d8+3 dégâts de perforant ». Vide là où le système
+## ne lance pas de dé (le d100) et quand rien ne frappe.
 ##
-## ⚠️ `formule` est la valeur ÉCRITE sur l'effet, jamais un tirage : « 2d6+3 » s'affiche tel quel. La formule est
-## celle du COMPENDIUM (le nombre y est déjà, la caractéristique laissée à NONE par l'import) ; un effet qui
-## nomme quand même la sienne voit son abrégé s'ajouter, comme la ligne de dégâts d'une arme.
+## `formule` est la valeur ÉCRITE sur l'effet, jamais un tirage : « 2d6+3 » s'affiche tel quel. Un effet qui
+## nomme quand même sa caractéristique voit son abrégé s'ajouter, comme la ligne de dégâts d'une arme.
 static func _degats_de_l_attaque(adversaire: FicheEntite, capacite: FicheCapacite) -> String:
 	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.D20:
 		return ""
@@ -356,20 +314,19 @@ static func _degats_de_l_attaque(adversaire: FicheEntite, capacite: FicheCapacit
 	var texte := " + ".join(formules) + " dégâts"
 	var element := capacite.get_element_declare(adversaire)
 	if element != GameConstants.TypeDegats.AUCUN:
-		# ⭐ LA MÊME PHRASE QUE LE JOURNAL (« 12 dégâts de feu ») : c'est `JournalDeCombat.avec_de` qui pose le
-		# « de », l'élision comprise. Deux façons de dire l'élément feraient deux vocabulaires.
+		# La même phrase que le journal (« 12 dégâts de feu ») : c'est `JournalDeCombat.avec_de` qui pose
+		# le « de », l'élision comprise.
 		texte += JournalDeCombat.avec_de(GameConstants.get_nom_type_degats(element).to_lower())
 	return texte
 
 
-## CE QU'UNE ATTAQUE PEUT POSER : « Poison 30 % ». Le catalogue les nomme (`Statuts.get_nom`, qui rend
+## Ce qu'une attaque peut POSER : « Poison 30 % ». Le catalogue les nomme (`Statuts.get_nom`, qui rend
 ## l'identifiant brut quand il ne le connaît pas), et la chance est celle de L'EFFET qui le porte — un état
-## toujours posé (100 %) ne s'annonce pas, comme partout ailleurs dans le jeu.
+## toujours posé (100 %) ne s'annonce pas.
 ##
-## ⭐⭐⭐⭐ UN PAR ÉTAT, ET PAR EFFET (5 janv. 2027) : un effet en porte autant qu'il veut, et c'est la porte de
-## l'effet qui les rend. Le champ d'état de la CAPACITÉ, qui doublait ce qu'un effet disait déjà, a été RETIRÉ ;
-## un pouvoir du CLASSEUR, lui, garde le sien dans son groupe d100 — c'est `get_etat_pose` qui répond, et il n'y a
-## pas de chance à annoncer (le classeur pose son état d'un bloc).
+## Un par état, et par effet : un effet en porte autant qu'il veut, et c'est la porte de l'effet qui les
+## rend. Un pouvoir du CLASSEUR garde son champ d'état dans son groupe d100 — c'est `get_etat_pose` qui
+## répond, sans chance à annoncer (le classeur pose son état d'un bloc).
 static func _etats_de_l_attaque(capacite: FicheCapacite) -> PackedStringArray:
 	var morceaux := PackedStringArray()
 	for effet in capacite.get_effets_pour(true):
@@ -391,9 +348,8 @@ static func _etat_en_clair(identifiant: String, chance: int) -> String:
 	return "%s %d %%" % [nom, chance]
 
 
-## LES RÉSISTANCES : ce qu'il encaisse (en POURCENTAGES : 100 % = immunité, au-delà il absorbe), ce qu'il
-## retranche (les réductions), puis ses deux protections de haut niveau — la RM et la DIS, que l'auteur
-## nomme lui-même dans son quatrième seuil.
+## Les résistances : ce qu'il encaisse (en POURCENTAGES : 100 % = immunité, au-delà il absorbe), ce qu'il
+## retranche (les réductions), puis ses deux protections de haut niveau — la RM et la DIS.
 static func _resistances(adversaire: FicheEntite) -> String:
 	var morceaux := PackedStringArray()
 	for type_degat in adversaire.resistances:
@@ -407,9 +363,9 @@ static func _resistances(adversaire: FicheEntite) -> String:
 	var rm := adversaire.get_stat_totale("mr")
 	if rm != 0:
 		morceaux.append("RM %d%%" % rm)
-	# ⭐⭐ LA RÉSISTANCE AUX ÉTATS : le second chiffre « MagicResist% » de Wizardry, et la seule des
-	# défenses qui ne se voie pas à l'œuvre — un état qu'elle refuse ne s'affiche nulle part. Elle se
-	# lit donc ICI, entre la RM (les sorts qui frappent) et la DIS (les coups qui se jettent).
+	# La résistance aux états : le second chiffre « MagicResist% » de Wizardry, et la seule des défenses
+	# qui ne se voie pas à l'œuvre — elle se lit donc ICI, entre la RM (les sorts qui frappent) et la
+	# DIS (les coups qui se jettent).
 	var rm_etats := adversaire.get_stat_totale("statuts_resistance")
 	if rm_etats != 0:
 		morceaux.append("RM états %d%%" % rm_etats)

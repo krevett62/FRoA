@@ -5,11 +5,9 @@ extends RefCounted
 # Optionnel : filtrer par extension (ex: ["png", "jpg"] ou ["tres"])
 static func get_files_in_dir(folder_path: String, extensions: Array[String] = []) -> Array[String]:
 	var files: Array[String] = []
-	# ⚠️ UN DOSSIER ABSENT N'EST PAS UNE ERREUR, c'est une liste vide : c'est la règle qu'applique déjà
-	# `GameConstants.fichiers_de`, le seul autre lister de fichiers du projet. Elle évite deux ennuis
-	# réels : le dossier `user://portraits/` d'un joueur qui n'y a encore rien déposé, et le dossier de
-	# test d'une suite qui n'a pas encore écrit dedans — lequel faisait ÉCHOUER le test, puisque tout
-	# `push_error` fait échouer.
+	# Un dossier absent n'est pas une erreur, c'est une liste vide : même règle que `GameConstants.fichiers_de`,
+	# le seul autre lister de fichiers du projet. Cela couvre le dossier `user://portraits/` d'un joueur qui n'y
+	# a encore rien déposé, et un dossier de travail encore vide (tout `push_error` fait échouer).
 	if not DirAccess.dir_exists_absolute(folder_path):
 		return files
 	var dir := DirAccess.open(folder_path)
@@ -27,8 +25,8 @@ static func get_files_in_dir(folder_path: String, extensions: Array[String] = []
 	
 	while file_name != "":
 		if not dir.current_is_dir():
-			# IMPORTANT POUR L'EXPORT : Quand tu exporteras ton jeu (.exe), Godot renomme 
-			# les images en ".png.import" ou ".remap". On nettoie ce suffixe pour que load() marche toujours !
+			# IMPORTANT POUR L'EXPORT : une fois le jeu exporté (.exe), Godot renomme les images en
+			# ".png.import" ou ".remap". On nettoie ce suffixe pour que load() marche toujours.
 			var clean_name: String = file_name.trim_suffix(".import").trim_suffix(".remap")
 			
 			# On évite les doublons (si le fichier original et son .import coexistent dans l'éditeur)

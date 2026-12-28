@@ -1,34 +1,31 @@
 extends Control
 
-## ⭐⭐⭐ LE BANDEAU DE LA PARTIE (voir Scenes/Commun/panneau_de_la_partie.tscn) : une seule scène, instanciée par
-## le hub ET par la carte du monde. Le nœud garde ici son nom (« PanneauInfo »), et c'est LUI qui écrit ses cinq
-## lignes — le hub n'a plus une seule phrase de bandeau à tenir.
+## LE BANDEAU DE LA PARTIE (voir Scenes/Commun/panneau_de_la_partie.tscn) : une seule scène, instanciée par
+## le hub ET par la carte du monde. Le nœud garde ici son nom (« PanneauInfo »), et c'est LUI qui écrit ses
+## cinq lignes.
 @onready var panneau_de_la_partie: PanneauDeLaPartie = find_child("PanneauInfo", true, false) as PanneauDeLaPartie
 @onready var btn_explorer: Button = find_child("BtnExploreStart", true, false)
 @onready var btn_equipe_out: Button = find_child("BtnExploreResume", true, false)
-## ⭐⭐⭐ LE BOUTON DE SORTIE (voir _appliquer_le_mode_de_sauvegarde) : il change de nom ET de geste selon le
-## MODE de la partie — « Sauvegarder et quitter » en hardcore, « Quitter sans sauvegarder » en manuel.
+## Le bouton de sortie (voir _appliquer_le_mode_de_sauvegarde) : il change de nom ET de geste selon le MODE
+## de la partie — « Sauvegarder et quitter » en hardcore, « Quitter sans sauvegarder » en manuel.
 @onready var btn_save_quit: Button = find_child("SaveQuit", true, false)
-## ⭐⭐⭐ LE SECOND BOUTON DE SORTIE (demande de l'auteur : « tu peux garder le bouton "sauvegarder et quitter"
-## EN PLUS du bouton "quitter sans sauvegarder" en mode manuel »). Il ne paraît qu'en mode manuel : en
-## hardcore la partie s'écrit déjà partout, il n'y aurait rien à abandonner.
+## Le second bouton de sortie, qui ne paraît qu'en mode manuel : en hardcore la partie s'écrit déjà partout,
+## il n'y aurait rien à abandonner.
 @onready var btn_quit_sans: Button = find_child("QuitSansSauvegarder", true, false)
-## ⭐⭐⭐ LES DEUX PORTES DES QUÊTES, DANS LA COLONNE DES SERVICES (demande de l'auteur, 11 déc. 2026) :
-## « Contrats » ouvre le TABLEAU du lieu, « Journal des quêtes » le RÉCIT de ce qui s'est passé. Le premier
-## s'éteint quand il n'y a rien à y faire (voir _actualiser_le_bouton_des_contrats) ; le second est toujours
-## là — il raconte aussi ce qui est accompli et ce qui est manqué.
+## Les deux portes des quêtes, dans la colonne des services : « Contrats » ouvre le TABLEAU du lieu,
+## « Journal des quêtes » le RÉCIT de ce qui s'est passé. Le premier s'éteint quand il n'y a rien à y faire
+## (voir _actualiser_le_bouton_des_contrats) ; le second est toujours là.
 @onready var btn_contrats: Button = find_child("Contrats", true, false)
 @onready var btn_journal_quetes: Button = find_child("JournalQuetes", true, false)
 
-## ⭐⭐⭐ LES DEUX DIALOGUES DE SORTIE — IL Y EN A UN PAR BOUTON, ET LES DEUX DEMANDENT CONFIRMATION (demande
-## de l'auteur : « quel que soit le mode, pour éviter un clic de travers ») : sauvegarder-et-partir n'est pas
-## non plus un geste qu'on fait par erreur.
+## Les deux dialogues de sortie — il y en a un par bouton, et les deux demandent confirmation (« quel que
+## soit le mode, pour éviter un clic de travers »).
 var _dialogue_quitter: ConfirmationDialog = null
 var _dialogue_sauver_quitter: ConfirmationDialog = null
 
-## ⭐⭐⭐ LES DEUX ÉCRANS DES QUÊTES, POSÉS ICI EN CODE (comme la gestion d'équipe : aucun fichier de scène
-## à tenir). Le tableau prend le DONNEUR du lieu où l'on se trouve (voir TableauDesContrats.ouvrir) ; le
-## journal, lui, se contente de lire ce que les guichets ont raconté.
+## Les deux écrans des quêtes, posés ici en code (aucun fichier de scène à tenir). Le tableau prend le
+## DONNEUR du lieu où l'on se trouve (voir TableauDesContrats.ouvrir) ; le journal lit ce que les guichets
+## ont raconté.
 var _contrats: TableauDesContrats = null
 var _journal: JournalDesQuetes = null
 
@@ -37,7 +34,7 @@ var popup_equipes_out: AcceptDialog
 var liste_equipes_out: VBoxContainer
 
 
-## ⭐ Un bouton grisé ne dit pas pourquoi. Ce qu'on écrit au survol est la marche à suivre — même
+## Un bouton grisé ne dit pas pourquoi. Ce qu'on écrit au survol est la marche à suivre — même
 ## principe que les services absents du lieu (« Rien de tel ici. », voir _appliquer_service).
 const MESSAGE_SANS_EQUIPE: String = "Choisissez d'abord une équipe dans Gestion de l'équipe."
 
@@ -48,8 +45,8 @@ func _ready() -> void:
 	## de la scène depuis l'éditeur) : on reprend alors la sauvegarde la plus récente
 	if GameState.guilde_personnages.is_empty():
 		if GameState.slot_actuel == GameState.SLOT_AUCUN:
-			# ⭐⭐ LE GESTE VIT DANS GameState (nettoyage du 10 déc. 2026) : le temple l'écrivait aux mêmes
-			# lignes. La CONDITION, elle, reste ici — c'est la seule qui distingue les deux écrans.
+			# LE GESTE VIT DANS GameState : la CONDITION, elle, reste ici — c'est la seule qui distingue les
+			# deux écrans.
 			GameState.reprendre_ou_creer_la_partie()
 	else:
 		GameState.sauvegarder_partie()
@@ -66,26 +63,25 @@ func _ready() -> void:
 	_actualiser_etat_hub()
 
 
-## ⭐⭐⭐ CE QUE DEVIENT LE BOUTON DE SORTIE SELON LE MODE (voir GameConstants.ModeSauvegarde) — le seul
-## endroit où les deux gestes se séparent.
+## Ce que devient le bouton de sortie selon le mode (voir GameConstants.ModeSauvegarde) — le seul endroit où
+## les deux gestes se séparent.
 ##
 ##   • HARDCORE — la partie s'écrit déjà partout ; le bouton la réécrit pour que le départ soit explicite,
 ##     puis rentre au menu. Aucune question à poser : il n'y a rien à perdre.
-##   • MANUEL — c'est l'inverse que le joueur vient chercher : partir SANS que sa sauvegarde bouge. D'où la
-##     CONFIRMATION, et elle dit ce qui sera perdu — pas un « êtes-vous sûr » dans le vide.
+##   • MANUEL — partir SANS que sa sauvegarde bouge. D'où la CONFIRMATION, et elle dit ce qui sera perdu.
 func _appliquer_le_mode_de_sauvegarde() -> void:
-	# ⭐⭐ « SAUVEGARDER ET QUITTER » EST TOUJOURS LÀ, DANS LES DEUX MODES (demande de l'auteur) : c'est la
-	# sortie propre, et son libellé ne change pas — c'est celui de la scène.
+	# « SAUVEGARDER ET QUITTER » EST TOUJOURS LÀ, DANS LES DEUX MODES : c'est la sortie propre, et son libellé
+	# ne change pas — c'est celui de la scène.
 	if btn_save_quit != null:
 		btn_save_quit.tooltip_text = "Écrire la partie dans son slot, puis rentrer au menu principal."
-	# ⭐ Et « Quitter sans sauvegarder » ne paraît QU'EN MODE MANUEL : en hardcore il n'y a rien à abandonner,
-	# la partie vient d'être écrite. ⚠️ Pas de `pressed.connect` ici : la SCÈNE branche les deux boutons
-	# (voir town_hub.tscn) — rebrancher appellerait le geste deux fois.
+	# Et « Quitter sans sauvegarder » ne paraît QU'EN MODE MANUEL : en hardcore il n'y a rien à abandonner.
+	# Pas de `pressed.connect` ici : la SCÈNE branche les deux boutons (voir town_hub.tscn) — rebrancher
+	# appellerait le geste deux fois.
 	if btn_quit_sans != null:
 		btn_quit_sans.visible = GameState.sauvegarde_manuelle()
 		btn_quit_sans.tooltip_text = "Rentrer au menu principal SANS écrire dans ta sauvegarde. Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu."
 
-	# Les deux confirmations, bâties une fois pour toutes. ⚠️ Le texte du corps s'écrit au moment de l'ouvrir :
+	# Les deux confirmations, bâties une fois pour toutes. Le texte du corps s'écrit au moment de l'ouvrir :
 	# il nomme le slot de la partie (voir les deux gestionnaires plus bas).
 	_dialogue_sauver_quitter = _creer_confirmation("Sauvegarder et quitter", "Sauvegarder et quitter", "Rester")
 	_dialogue_sauver_quitter.confirmed.connect(_sauvegarder_et_quitter)
@@ -108,23 +104,19 @@ func _actualiser_etat_hub() -> void:
 	#for eq in GameState.equipes:
 	#	print(" -> ", eq.nom_equipe, " | Statut: ", eq.statut, " | Membres: ", eq.membres.size())
 		
-	# ⭐⭐⭐ LE BANDEAU DE LA PARTIE EST UNE SCÈNE À PART (voir Scenes/Commun/panneau_de_la_partie.tscn) : son cadre,
-	# sa police et ses cinq lignes — le LIEU, la BOURSE (l'or ET les trois ressources : camp, bricolage, composantes
-	# de sort), l'HORLOGE, l'ÉQUIPE ACTIVE et le RAPPEL DE SAUVEGARDE. Demande de l'auteur : « le bandeau affiché
-	# sur la carte du monde, on ne pourrait pas lui créer sa propre scène et l'instancier ? Comme ça tu ne dois pas
-	# refaire deux fois le travail entre la vue du donjon et la vue de la world map, ils appellent tous les deux le
-	# même bandeau avec les mêmes infos. » Le hub le montre EN ENTIER — c'est le poste de commandement —, la carte
-	# n'en garde que la bourse et l'équipe. Aucune phrase n'est écrite ici : la scène lit GameState elle-même.
+	# LE BANDEAU DE LA PARTIE EST UNE SCÈNE À PART (voir Scenes/Commun/panneau_de_la_partie.tscn) : son cadre,
+	# sa police et ses cinq lignes — le LIEU, la BOURSE (l'or ET les trois ressources : camp, bricolage,
+	# composantes de sort), l'HORLOGE, l'ÉQUIPE ACTIVE et le RAPPEL DE SAUVEGARDE. Le hub le montre EN ENTIER,
+	# la carte n'en garde que la bourse et l'équipe. Aucune phrase n'est écrite ici : la scène lit GameState.
 	if panneau_de_la_partie != null:
 		panneau_de_la_partie.rafraichir()
 
 	var a_equipe_valide := (GameState.equipe_active != null and not GameState.equipe_active.membres.is_empty())
 
 
-	# ⭐ UNE SEULE PORTE POUR PARTIR — « Commencer l'exploration ». Le bouton « Carte du monde » a été
-	# RETIRÉ de l'écran : il faisait exactement la même chose (l'auteur : « inutile d'en avoir deux »),
-	# et deux portes pour un seul geste finissent toujours par diverger. L'endroit où l'on part se
-	# règle désormais dans le code, à un seul endroit : GameConstants.LIEU_DE_DEPART.
+	# UNE SEULE PORTE POUR PARTIR — « Commencer l'exploration ». Le bouton « Carte du monde » a été RETIRÉ
+	# de l'écran : il faisait exactement la même chose. L'endroit où l'on part se règle dans le code, à un
+	# seul endroit : GameConstants.LIEU_DE_DEPART.
 	if btn_explorer != null:
 		btn_explorer.disabled = not a_equipe_valide
 		btn_explorer.tooltip_text = "" if a_equipe_valide else MESSAGE_SANS_EQUIPE
@@ -139,14 +131,11 @@ func _actualiser_etat_hub() -> void:
 	_actualiser_le_bouton_des_contrats()
 
 
-## ⭐⭐⭐ LE FOND DE L'ÉCRAN VIENT DE LA FICHE DU LIEU (`FicheSite.background`) — défaut signalé par l'auteur,
-## 7 déc. 2026 : « arrivé au Haut-Col j'ai bien les menus avec les réglages de la ficheSite, mais pas le
-## background (j'ai la même image que Cendregarde) ». Tout le reste de l'écran suivait la fiche ; l'IMAGE, elle,
-## était écrite EN DUR dans la scène : le hub montrait donc toujours la même ville, quel que soit le lieu.
+## Le fond de l'écran vient de la fiche du lieu (`FicheSite.background`) : tout le reste de l'écran suivait la
+## fiche, l'IMAGE était écrite en dur dans la scène et le hub montrait toujours la même ville.
 ##
-## ⚠️ UNE FICHE SANS FOND GARDE CE QUE LA SCÈNE A DESSINÉ : on ne touche à la texture que si la fiche en
-## apporte une. C'est ce qui permet d'ouvrir l'écran d'un lieu dont l'image n'est pas encore peinte — le repli
-## est l'image de l'éditeur, jamais du vide.
+## UNE FICHE SANS FOND GARDE CE QUE LA SCÈNE A DESSINÉ : on ne touche à la texture que si la fiche en apporte
+## une — le repli est l'image de l'éditeur, jamais du vide.
 func _appliquer_le_fond_du_site() -> void:
 	var arriere_plan: TextureRect = find_child("ArrierePlan", true, false)
 	var fond: Texture2D = GameState.site_actuel.background if GameState.site_actuel != null else null
@@ -159,21 +148,20 @@ func _appliquer_le_fond_du_site() -> void:
 func _appliquer_services_du_site() -> void:
 	var site := GameState.site_actuel
 
-	# ⭐ LE FOND D'ABORD : c'est lui qui dit où l'on est avant même qu'on ait lu un mot.
+	# LE FOND D'ABORD : c'est lui qui dit où l'on est avant même qu'on ait lu un mot.
 	_appliquer_le_fond_du_site()
 
-	# ⭐ LE LIEU (« Cendregarde — ville ») EST UNE LIGNE DU BANDEAU, donc il est écrit par le bandeau lui-même (voir
-	# Scenes/Commun/panneau_de_la_partie.gd) : ce qu'on règle ici, c'est ce que le lieu OFFRE, juste en dessous.
+	# LE LIEU (« Cendregarde — ville ») EST UNE LIGNE DU BANDEAU, écrite par le bandeau lui-même (voir
+	# Scenes/Commun/panneau_de_la_partie.gd) : ici on règle ce que le lieu OFFRE, juste en dessous.
 
 	if site == null:
 		return
 
-	# ⭐⭐ LES SERVICES DE LA VILLE NE SE FERMENT PLUS : ce ne sont plus les murs qui décident, ce sont
-	# les LISTES. L'auberge, le temple et l'entraînement s'ouvrent donc toujours (une équipe garée sur
-	# la route n'y a simplement personne à montrer — voir GameState.get_personnages_a_l_auberge, et
-	# l'auteur : « il ne faut pas verrouiller le centre d'entraînement »). ⚠️ Le centre d'entraînement
-	# doit rester ouvert même sans personne à entraîner : c'est là qu'on ENGAGE une recrue quand
-	# l'équipe a été décimée — la création n'a besoin d'aucune liste.
+	# LES SERVICES DE LA VILLE NE SE FERMENT PLUS : ce sont les LISTES qui décident, pas les murs.
+	# L'auberge, le temple et l'entraînement s'ouvrent donc toujours (une équipe garée sur la route n'y a
+	# simplement personne à montrer — voir GameState.get_personnages_a_l_auberge). Le centre d'entraînement
+	# reste ouvert même sans personne à entraîner : c'est là qu'on ENGAGE une recrue quand l'équipe a été
+	# décimée — la création n'a besoin d'aucune liste.
 	_appliquer_service("GestionEquipe", site.has_guild)
 	_appliquer_service("Auberge", site.has_inn)
 	_appliquer_service("Marchand", site.has_merchant)
@@ -193,9 +181,9 @@ func _appliquer_service(nom_bouton: String, disponible: bool) -> void:
 ## LES QUÊTES : LE TABLEAU ET LE JOURNAL
 ## ==============================================================================
 
-## ⭐⭐⭐ LES DEUX ÉCRANS SE CONSTRUISENT TOUT SEULS : les poser, c'est les créer.
-## Le tableau prévient quand un de ses gestes change quelque chose (une quête prise, rendue ou abandonnée) :
-## le bouton du hub se relit alors de lui-même, sans qu'on ait à rouvrir l'écran.
+## Les deux écrans se construisent tout seuls : les poser, c'est les créer.
+## Le tableau prévient quand un de ses gestes change quelque chose (quête prise, rendue ou abandonnée) : le
+## bouton du hub se relit alors de lui-même.
 func _creer_les_ecrans_de_quetes() -> void:
 	_contrats = TableauDesContrats.new()
 	add_child(_contrats)
@@ -204,12 +192,10 @@ func _creer_les_ecrans_de_quetes() -> void:
 	add_child(_journal)
 
 
-## ⭐⭐⭐ LE BOUTON DES CONTRATS DIT CE QU'IL Y A À FAIRE ICI (demande de l'auteur : « grisé si aucune quête
-## disponible sur ce site »).
-## ⚠️⚠️ « DISPONIBLE » COMPTE AUSSI CE QU'ON PEUT RENDRE. Un bouton qui ne s'allumerait que pour PRENDRE un
-## contrat empêcherait de RENDRE les autres — or c'est la même porte, et le hub est la seule qui l'ouvre.
-## Il ne s'éteint donc que lorsqu'il n'y a STRICTEMENT rien à y faire, et il dit alors pourquoi (même
-## principe que MESSAGE_SANS_EQUIPE) ; sinon il annonce les deux comptes.
+## Le bouton des contrats dit ce qu'il y a à faire ici : il ne s'éteint que lorsqu'il n'y a STRICTEMENT rien
+## à y faire, et il dit alors pourquoi (même principe que MESSAGE_SANS_EQUIPE) ; sinon il annonce les deux
+## comptes.
+## « DISPONIBLE » COMPTE AUSSI CE QU'ON PEUT RENDRE : le hub est la seule porte qui ouvre les deux gestes.
 func _actualiser_le_bouton_des_contrats() -> void:
 	if btn_contrats == null:
 		return
@@ -256,8 +242,8 @@ func _on_bouton_TrainingGrounds_pressed() -> void:
 func _on_bouton_Temple_pressed() -> void:
 	get_tree().change_scene_to_file(GameConstants.TEMPLE_HUB)
 
-## ⭐⭐⭐ « SAUVEGARDER ET QUITTER » — DANS LES DEUX MODES, et toujours après confirmation (demande de
-## l'auteur : un clic de travers ne doit pas faire quitter le jeu, même quand la partie est écrite).
+## « SAUVEGARDER ET QUITTER » — DANS LES DEUX MODES, et toujours après confirmation : un clic de travers ne
+## doit pas faire quitter le jeu.
 func _on_bouton_SaveQuit_pressed() -> void:
 	var slot := GameState.slot_actuel
 	_dialogue_sauver_quitter.dialog_text = ("Sauvegarder et quitter ?\n\n"
@@ -266,13 +252,13 @@ func _on_bouton_SaveQuit_pressed() -> void:
 
 
 func _sauvegarder_et_quitter() -> void:
-	# ⚠️ `sauvegarder_manuellement` : le joueur a explicitement demandé à garder, on écrit donc SON slot —
-	# quel que soit le mode (en manuel, l'écriture automatique n'irait que dans la sauvegarde automatique).
+	# `sauvegarder_manuellement` : le joueur a explicitement demandé à garder, on écrit donc SON slot — quel
+	# que soit le mode (en manuel, l'écriture automatique n'irait que dans la sauvegarde automatique).
 	GameState.sauvegarder_manuellement()
 	get_tree().change_scene_to_file(GameConstants.MENU_PRINCIPAL)
 
 
-## ⭐⭐⭐ « QUITTER SANS SAUVEGARDER » — le geste que le mode manuel existe pour permettre (voir
+## « QUITTER SANS SAUVEGARDER » — le geste que le mode manuel existe pour permettre (voir
 ## _appliquer_le_mode_de_sauvegarde : le bouton n'est visible qu'en manuel). On ne demande RIEN au disque.
 func _on_bouton_QuitSansSauvegarder_pressed() -> void:
 	_dialogue_quitter.dialog_text = ("Quitter sans sauvegarder ?\n\n"
@@ -292,26 +278,15 @@ func _quitter_sans_sauvegarder() -> void:
 ## DÉPART EN EXPLORATION & REPRISE D'UNE ÉQUIPE "OUT" (Style Wizardry)
 ## ==============================================================================
 
-## ⭐⭐ LE DÉPART EN EXPLORATION, EN UN SEUL ENDROIT.
+## Le départ en exploration, en un seul endroit.
 ##
-## ⚠️ Avant, « Carte du monde » partait tout droit, sans rien préparer ni rien vérifier : on arrivait
-## sur la carte sans équipe jouée — là où c'est le voyage qui déplace l'équipe, et où la carte lit son
-## lieu. Ce bouton-là est supprimé (il faisait la même chose), et le départ est maintenant UN chemin.
+## L'ÉTAT D'ABORD, LA SCÈNE ENSUITE : la préparation est séparée de la navigation (convention du projet,
+## voir scene_pour_equipe et Worldmap.quitter_vers_le_hub). Rend l'écran à ouvrir, ou "" s'il n'y a
+## personne à envoyer. L'état vit dans `GameState.partir_en_exploration` : le hub n'en est qu'un bouton.
 ##
-## ⭐ L'ÉTAT D'ABORD, LA SCÈNE ENSUITE : la préparation est séparée de la navigation pour pouvoir être
-## suivie dans un test sans qu'il change de scène sous ses pieds — la convention du projet (voir
-## scene_pour_equipe et Worldmap.quitter_vers_le_hub). Rend l'écran à ouvrir, ou "" s'il n'y a
-## personne à envoyer.
-##
-## ⭐ OÙ L'ON PART : `GameConstants.LIEU_DE_DEPART`. Par défaut la carte du monde (le jeu normal) ;
-## avec l'identifiant d'un lieu, l'équipe y est TÉLÉPORTÉE — c'est ainsi qu'on éprouve une zone
-## précise sans y marcher. Les deux cas passent par GameState.teleporter_equipe.
-##
-## ⚠️ `lieu_vise` existe pour les TESTS (le réglage est une CONSTANTE, que seul le code change) : un
-## test demande le lieu qu'il veut vérifier, exactement comme `niveau_vise` pour le niveau de départ.
-##
-## ⭐ L'ÉTAT VIT DANS `GameState.partir_en_exploration` (l'équipe part, elle reste ACTIVE, sa position
-## est notée) : le hub n'en est qu'un bouton, et la taverne en est un autre. Un seul endroit décide.
+## OÙ L'ON PART : `GameConstants.LIEU_DE_DEPART`. Par défaut la carte du monde ; avec l'identifiant d'un
+## lieu, l'équipe y est TÉLÉPORTÉE (les deux cas passent par GameState.teleporter_equipe). `lieu_vise`
+## existe pour les tests : le réglage est une CONSTANTE, que seul le code change.
 func preparer_le_depart(lieu_vise: String = GameConstants.LIEU_DE_DEPART) -> String:
 	return GameState.partir_en_exploration(lieu_vise)
 
@@ -364,35 +339,25 @@ func _reprendre_equipe_exploration(equipe: PartyData) -> void:
 	if not GameState.reprendre_equipe(equipe):
 		return
 
-	# ⭐⭐⭐ OÙ L'ON REPREND, C'EST LE MOTEUR QUI LE DIT (GameState.get_lieu_de_jeu) : son LIEU, ou RIEN si elle
-	# est sur la route — en chemin, ou arrêtée sur une porte qu'elle vient de franchir. Le hub écrivait ici
-	# `get_site_equipe(equipe)`, qui rend le lieu de `site_id` : pour une équipe posée sur une porte, c'est
-	# celui qu'elle a QUITTÉ (souvent une ville, et parfois d'une autre région) — le joueur se croyait en
-	# ville avec son équipe restée sur la route, et la carte comme les services lui mentaient.
+	# OÙ L'ON REPREND, C'EST LE MOTEUR QUI LE DIT (GameState.get_lieu_de_jeu) : son LIEU, ou RIEN si elle est
+	# sur la route. `get_site_equipe(equipe)` rend le lieu de `site_id` : pour une équipe posée sur une porte,
+	# c'est celui qu'elle a QUITTÉ — le joueur se croyait en ville avec son équipe restée sur la route.
 	GameState.site_actuel = GameState.get_lieu_de_jeu(equipe)
 	GameState.sauvegarder_partie()
 	get_tree().change_scene_to_file(scene_pour_equipe(equipe))
 
 
-## L'écran où l'on retrouve une équipe garée : LÀ OÙ ELLE EST, tout simplement. Le DONJON si son lieu en
-## est un (qu'elle soit descendue ou restée à l'entrée — c'est le même endroit, et le donjon l'inscrira
-## dedans en s'ouvrant), LE HUB si elle campe dans une ville, LA CARTE si elle est sur une route ou
-## devant autre chose.
+## L'écran où l'on retrouve une équipe garée : LÀ OÙ ELLE EST. Le DONJON si son lieu en est un (qu'elle
+## soit descendue ou restée à l'entrée), LE HUB si elle campe dans une ville, LA CARTE si elle est sur une
+## route. C'est la NATURE DE SON LIEU qui décide, pas le `dans_donjon` d'une équipe garée : une équipe qui
+## campe aux cryptes appartient aux cryptes, même si la dernière chose qu'elle a faite a été d'en sortir
+## (voir Dungeon.sortir_du_donjon).
 ##
-## ⚠️ Défaut signalé par l'auteur, deux fois. D'abord : « quand je choisis une équipe déjà en exploration
-## depuis le hub, plutôt que de m'envoyer directement où elle se trouve je passe par la carte du monde ».
-## Puis, la fois d'après : « je suis obligé de cliquer sur entrer dans… pour me retrouver là où j'étais ».
-## ⇒ Ce n'est donc plus le `dans_donjon` d'une équipe garée qui décide, mais la NATURE DE SON LIEU : une
-## équipe qui campe aux cryptes appartient aux cryptes, même si la dernière chose qu'elle a faite a été
-## d'en sortir (`dans_donjon` retombe alors à faux, voir Dungeon.sortir_du_donjon).
-##
-## ⭐ EN ROUTE, ON RETOURNE SUR LA ROUTE : le trajet est inscrit sur l'équipe (PartyData : départ, arrivée,
+## EN ROUTE, ON RETOURNE SUR LA ROUTE : le trajet est inscrit sur l'équipe (PartyData : départ, arrivée,
 ## distance parcourue), et la carte le reprend là où il en était.
 ##
-## Séparé de la navigation pour pouvoir être vérifié sans changer de scène.
-## ⚠️⚠️ CETTE MÉTHODE NE DÉCIDE PLUS RIEN : elle DÉLÈGUE au moteur (GameState.scene_pour_equipe), parce que
-## l'écran de chargement a besoin de la même réponse. Elle reste ici, et garde son nom, parce que c'est par là
-## que le hub ET les tests du projet la posent — la règle, elle, n'est plus écrite qu'à UN SEUL endroit.
+## CETTE MÉTHODE NE DÉCIDE PLUS RIEN : elle DÉLÈGUE au moteur (GameState.scene_pour_equipe), dont l'écran de
+## chargement a besoin aussi. Elle reste ici, et garde son nom, parce que c'est par là que le hub la pose.
 func scene_pour_equipe(equipe: PartyData) -> String:
 	return GameState.scene_pour_equipe(equipe)
 

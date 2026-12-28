@@ -3,66 +3,40 @@ extends Control
 ## MISE AU POINT DES COMBATS
 ## ==============================================================================
 ##
-## Écran de DÉVELOPPEMENT : hors du parcours de jeu. Il n'écrit rien dans la partie en cours
-## (voir _mettre_de_cote / _restituer) et sert à deux choses :
-##   - ESSAYER une ressource à peine écrite (un monstre, une capacité, une arme) sans monter un
-##     donjon ni une sauvegarde ;
-##   - ÉQUILIBRER : « ce groupe-là, contre mon équipe, ça donne quoi ? ».
+## Écran de DÉVELOPPEMENT, hors du parcours de jeu : essayer une ressource (monstre, capacité,
+## arme) sans donjon ni sauvegarde, et équilibrer un groupe contre l'équipe. Il n'écrit rien dans
+## la partie en cours (voir _mettre_de_cote / _restituer).
 ##
-## LES DEUX SYSTÈMES. Le choix des règles bascule GameConstants.SYSTEME_DE_REGLES le temps de
-## l'essai (c'est une `static var` : rien d'autre ne l'écrit, et un redémarrage remet la valeur du
-## projet). Comme les deux systèmes ne se mélangent jamais, la liste des monstres se limite au
-## SYSTÈME QUE LE CHEMIN DE LA FICHE NOMME (« d20 », « d100 ») : tout `Resources/Monsters` est
-## parcouru, sous-dossiers compris, et un dossier de travail comme `d20_wizardry` compte comme un
-## autre. Charger une rencontre du classeur bascule toute seule sur le sien.
+## Le choix des règles bascule `GameConstants.SYSTEME_DE_REGLES` (`static var`) le temps de
+## l'essai ; un redémarrage remet la valeur du projet. Les deux systèmes ne se mélangent jamais :
+## la liste des monstres se limite à celui que le CHEMIN DE LA FICHE nomme (« d20 », « d100 »), et
+## tout `Resources/Monsters` est parcouru récursivement (voir _fichiers). L'indication entre
+## parenthèses d'une entrée est son dossier IMMÉDIAT, ce qui distingue deux fiches homonymes.
+## Charger une rencontre du classeur bascule seule sur son système.
 ##
-## ⭐ TOUS LES SOUS-DOSSIERS COMPTENT, des deux côtés : les monstres, les personnages ET les
-## rencontres sont cherchés récursivement (voir _fichiers). L'indication entre parenthèses d'une
-## entrée est son dossier IMMÉDIAT — c'est ce qui distingue deux fiches homonymes.
+## Une rencontre porte ses créatures, leurs quantités et leur distance : elle garnit les
+## emplacements d'un coup. Une mission (`.tres` de `DOSSIER_MISSIONS`) apporte sa carte et ses deux
+## camps et impose le mode stratégique.
 ##
-## UNE RENCONTRE GARNIT LES EMPLACEMENTS D'UN COUP. Une rencontre porte déjà ses créatures, leurs quantités
-## et leur distance : c'est l'unité naturelle d'équilibrage, et le chemin le plus court.
+## Le mode vient de la configuration, que l'arène ANNONCE (voir `_appliquer_le_mode`) : plafonds du
+## jeu en classique (`GameConstants.PLAFOND_DE_MONSTRES`, `PLAFOND_DE_LA_TROUPE`), quantités LIBRES
+## dans les deux modes à plateau, partant de six par camp ou de ce que la carte peint. Le mode posé
+## pour un essai n'est écrit qu'EN MÉMOIRE et rendu en quittant l'arène (_mettre_de_cote
+## / _restituer).
 ##
-## ⭐⭐⭐ LE MODE VIENT DE LA CONFIGURATION, ET IL N'Y A PLUS DE CASE À COCHER (21 déc. 2026, décision de l'auteur :
-## « on élimine la case à cocher ; dans le fichier de configuration on lit à la place d'un bool un enum »). L'arène
-## ANNONCE donc le mode de la configuration qu'elle teste (voir `_appliquer_le_mode`), et c'est ce mode qui dit
-## combien d'emplacements elle offre : les plafonds du jeu en classique — `GameConstants.PLAFOND_DE_MONSTRES` et
-## `PLAFOND_DE_LA_TROUPE`, sans réglage possible —, et des quantités LIBRES dans les deux modes à plateau (tactique et
-## stratégique), qui partent de six par camp ou de ce que la carte peint.
-##
-## ⚠️ AUCUNE CONFIGURATION N'EST ÉCRITE : le mode posé le temps d'un essai l'est EN MÉMOIRE, sur la configuration
-## active, et rendu en quittant l'arène (voir `_mettre_de_cote` / `_restituer`). C'est le même contrat que la case à
-## cocher d'hier, sans la case.
-##
-## ⭐⭐ ET UNE MISSION SE CHOISIT ICI (21 déc. 2026) : les `.tres` de `DOSSIER_MISSIONS` sont listés, et l'essai se
-## joue alors sur LEUR carte, avec LEURS deux camps — sans qu'il faille garnir des monstres, puisque la mission les
-## apporte. Une mission impose le mode stratégique, parce qu'une mission EST stratégique.
-##
-## Le combat se joue SANS attaque surprise (un essai doit être reproductible) et la fuite reste
-## possible. À la fin, on revient ici : les essais s'enchaînent.
-##
-## ⚠️ Un essai ne doit JAMAIS s'enregistrer dans la partie : le combat de victoire sauvegarde tout
-## seul (voir combat.gd), on neutralise donc la cible le temps de l'essai (voir _mettre_de_cote).
+## Le combat se joue SANS attaque surprise (essai reproductible) et la fuite reste possible ; à la
+## fin on revient ici. Un essai ne doit JAMAIS s'enregistrer dans la partie : le combat de victoire
+## sauvegarde tout seul (voir combat.gd), la cible est donc neutralisée le temps de l'essai.
 
 const DOSSIER_JOUEURS := "res://Resources/Characters"
 const DOSSIER_MONSTRES := "res://Resources/Monsters"
 const DOSSIER_RENCONTRES := "res://Resources/Encounters"
-## ⭐⭐⭐ LES MISSIONS DE L'AUTEUR (21 déc. 2026) : le dossier où il dépose ses `FicheMission`. Absent ou vide, le
-## sélecteur n'offre que « — aucune — », et l'arène reste exactement ce qu'elle était.
+## Dossier des `FicheMission` listées par l'arène. Absent ou vide, le sélecteur n'offre que « — aucune — ».
 const DOSSIER_MISSIONS := "res://Resources/Missions"
-## JUSQU'OÙ LES DEUX COMPTEURS PEUVENT MONTER — c'est-à-dire **sans limite réelle** (règle de l'auteur, 21 déc. 2026 :
-## « pas de maxi, mini à 6/6 ou valeurs de la carte »).
-##
-## ⚠️⚠️ CETTE VALEUR N'EST PAS UN PLAFOND DE JEU, C'EST UNE BORNE DE WIDGET : un `SpinBox` REFUSE de fonctionner sans
-## `max_value`, il en faut donc une. Neuf cent quatre-vingt-dix-neuf est « assez grand pour tout ce qu'une carte peut
-## porter » — et rien dans le moteur ne connaît ce nombre (vérifié : aucune trace dans `Engine/`).
-##
-## ⚠️ L'ancien `MAX_EMPLACEMENTS_ARENE = 12` était un VRAI plafond, et il rognait les cartes : l'arène ne passe au combat
-## que les rangées de son COMPTE, donc une carte de vingt unités se serait fait couper à douze. Il est supprimé.
+## Borne de WIDGET des deux compteurs, pas un plafond de jeu : un `SpinBox` refuse de fonctionner
+## sans `max_value`. Assez grand pour tout ce qu'une carte peut porter.
 const EMPLACEMENTS_SANS_MAXI: int = 999
-## ⭐⭐⭐ COMBIEN D'EMPLACEMENTS QUAND LA CARTE NE DIT RIEN (21 déc. 2026, règle de l'auteur : « si aucune carte
-## sélectionnée, on met un défaut de 6/6 emplacements »). C'est le point de départ d'un essai stratégique SANS carte :
-## six d'un côté, six de l'autre — de quoi essayer le mode sans avoir encore rien peint.
+## Nombre d'emplacements quand la carte ne dit rien : point de départ d'un essai sans carte, six par camp.
 const EMPLACEMENTS_SANS_CARTE: int = 6
 const AUCUN := "— aucun —"
 
@@ -70,82 +44,64 @@ const AUCUN := "— aucun —"
 static var _slot_mis_de_cote: Variant = null
 static var _equipe_mise_de_cote: PartyData = null
 static var _equipe_d_essai: PartyData = null
-## Le système de règles de la PARTIE, lui aussi mis de côté : le sélecteur de l'arène l'écrit pour
-## ses essais (voir _sur_systeme_change), et la partie ne doit pas en sortir changée.
+## Système de règles de la PARTIE, mis de côté : le sélecteur de l'arène l'écrit pour ses essais
+## (voir _sur_systeme_change), la partie ne doit pas en sortir changée.
 static var _systeme_mis_de_cote: GameConstants.SystemeRegles = GameConstants.SYSTEME_DE_REGLES
-## ⭐ UN ESSAI EST EN COURS : la partie est mise de côté, et c'est _restituer — au RETOUR du combat
-## — qui la lui rendra. C'est le SEUL témoin qui distingue « on quitte l'arène pour le hub » (il
-## faut rendre son système à la partie) de « on part lancer l'essai » (il faut le lui laisser).
+## Un essai est en cours : la partie est mise de côté et c'est _restituer, au RETOUR du combat, qui la
+## lui rend. SEUL témoin qui distingue « quitter l'arène pour le hub » (rendre son système à la
+## partie) de « partir lancer l'essai » (le lui laisser).
 ##
-## ⚠️ Ne JAMAIS prendre « l'équipe mise de côté n'est pas nulle » pour ce témoin : une partie SANS
-## équipe active — on ouvre l'arène depuis le menu, sans avoir chargé de partie — met justement
-## `null` de côté, et _exit_tree croirait alors qu'aucun essai n'est lancé : il rendrait son système
-## à la partie au moment même du changement de scène, et le combat s'ouvrirait en d20 quel que soit
-## le mode choisi.
+## Ne JAMAIS prendre « l'équipe mise de côté n'est pas nulle » pour ce témoin : une partie SANS équipe
+## active met `null` de côté, et _exit_tree rendrait alors son système à la partie pendant le
+## changement de scène — le combat s'ouvrirait en d20 quel que soit le mode choisi.
 static var _essai_en_cours: bool = false
-## ⭐ CE QUE L'ARÈNE SE RAPPELLE d'un passage à l'autre (voir la section 7) : le système, la
-## rencontre, et pour chaque emplacement sa fiche, sa quantité, sa distance et son niveau. Un essai se
-## juge souvent en le rejouant avec UNE chose changée ; tout resélectionner à la main coûtait plus
-## cher que l'essai lui-même. Comme le reste de ce bloc, ce n'est PAS de la partie.
+## Ce que l'arène se rappelle d'un passage à l'autre (voir la section 7) : le système, la rencontre, et
+## par emplacement sa fiche, sa quantité, sa distance et son niveau. Comme le reste de ce bloc, ce
+## n'est PAS de la partie.
 static var _memoire: Dictionary = {}
 
 var _choix_systeme: OptionButton
-## ⭐⭐⭐ LE MODE QUE CETTE CONFIGURATION JOUE (21 déc. 2026) : il n'y a PLUS de case à cocher — le mode se dit dans
-## Resources/Configuration, et cette étiquette ne fait que L'ANNONCER, avec ses deux plafonds d'unités.
-## ⚠️ C'est la première chose qu'on regarde en ouvrant l'arène : « qu'est-ce que je m'apprête à tester ? ».
+## Mode de la configuration testée, ANNONCÉ ici avec ses deux plafonds d'unités : il se dit dans
+## Resources/Configuration (voir `_appliquer_le_mode`).
 var _etiquette_mode: Label
 ## Le mode de la configuration tel qu'il était AVANT l'essai : c'est lui qu'on rend.
 var _mode_mis_de_cote: int = -1
-## ⭐⭐⭐ LA MISSION QUE L'ESSAI JOUE (21 déc. 2026), ou « — aucune — » : la liste des missions trouvées dans
-## `DOSSIER_MISSIONS`, et le sélecteur qui les propose.
-## ⚠️ `PackedStringArray`, parce que c'est ce que `GameConstants.fichiers_de` rend : un `Array[String]` refuserait
-## l'affectation, et l'écran ne s'ouvrirait plus du tout (vu à l'essai, pas deviné).
+## Mission que joue l'essai, ou « — aucune — » : les `.tres` trouvés dans `DOSSIER_MISSIONS`.
+## `PackedStringArray`, parce que c'est ce que `GameConstants.fichiers_de` rend : un `Array[String]`
+## refuserait l'affectation.
 var _choix_mission: OptionButton
 var _missions: PackedStringArray = PackedStringArray()
-## ⭐⭐⭐ LA CARTE DE NIVEAU DE L'ESSAI (21 déc. 2026, demande de l'auteur : « le nombre de slots joueur et monstre se
-## calcule en fonction de la carte sélectionnée dans la liste »). C'est une carte PEINTE, lue par `CarteStrategique` :
-## elle donne ses places au joueur, ses ennemis, et la taille de son plateau. Une carte choisie impose donc le mode
-## stratégique, exactement comme une mission.
-##
-## ⭐⭐ ET SES DEUX CAMPS SE PRÉ-REMPLISSENT DANS LES RANGÉES plutôt que d'être joués d'office : l'auteur garde la main
-## sur une carte déjà construite — retirer un ennemi de trop, monter un niveau, remplacer quelqu'un, puis essayer.
+## Carte de niveau de l'essai : une carte PEINTE, lue par `CarteStrategique`, qui donne ses places au
+## joueur, ses ennemis et la taille de son plateau. Une carte choisie impose le mode stratégique,
+## comme une mission ; ses deux camps se PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer.
 var _choix_carte: OptionButton
 var _cartes: PackedStringArray = PackedStringArray()
-## LE CHEMIN DE LA CARTE CHOISIE, gardé POUR SURVIVRE À UNE RECONSTRUCTION D'ÉCRAN : `_tout_rebatir` démonte la liste
-## des cartes comme le reste, et une sélection qui ne vivrait que dans un `OptionButton` serait perdue au premier
-## changement d'emplacement. La mission voyage dans la mémoire de l'arène ; une carte n'a qu'un chemin, on le tient ici.
+## Chemin de la carte choisie, gardé pour survivre à une reconstruction d'écran : `_tout_rebatir`
+## démonte la liste des cartes, une sélection dans un `OptionButton` serait perdue au premier
+## changement d'emplacement. La mission voyage dans `_memoire`, la carte tient ici.
 var _carte_choisie: String = ""
-## ⭐⭐⭐ LA CARTE VIENT D'ÊTRE CHOISIE, DONC ELLE A LA PAROLE UNE FOIS (21 déc. 2026, mesuré : sans ce drapeau, le
-## pré-remplissage était EFFACÉ à la seconde où il avait lieu).
-##
-## ⚠️⚠️ LA REPRISE DU DERNIER ESSAI EST NORMALE ET DOIT GAGNER — au retour d'un combat, l'auteur retrouve ce qu'il
-## avait réglé, c'est la raison d'être de la mémoire de l'arène. Mais quand il vient de choisir une carte, ce qu'il
-## veut voir, c'est LA CARTE : la reprise est alors celle d'un autre essai, et elle n'a rien à dire. Le drapeau ne
-## vaut donc que pour la reconstruction qui suit immédiatement le choix.
+## La carte vient d'être choisie, elle a la parole une fois : sans ce drapeau, le pré-remplissage
+## était écrasé par la reprise du dernier essai à la reconstruction qui suit le choix.
 var _carte_a_preter: bool = false
-## LA CARTE DÉJÀ LUE, gardée avec son chemin : `_la_mission_de_la_carte` est appelée plusieurs fois par reconstruction
-## d'écran (les plafonds, les listes, le pré-remplissage), et relire la scène à chaque fois coûterait une
-## instanciation par appel. ⚠️ Changer de carte change le chemin, donc relit — mais une carte réenregistrée dans
-## l'éditeur demande de rouvrir l'arène (F6), et c'est la seule chose à savoir de ce cache.
+## Carte déjà lue, gardée avec son chemin : `_la_mission_de_la_carte` est appelée plusieurs fois par
+## reconstruction d'écran (plafonds, listes, pré-remplissage), une instanciation par appel sinon.
+## Changer de carte change le chemin donc relit ; une carte réenregistrée demande de rouvrir l'arène.
 var _carte_lue: String = ""
 var _mission_de_la_carte: FicheMission = null
-## LE NOMBRE D'EMPLACEMENTS DE CET ESSAI, POUR LES DEUX CAMPS : il part de ce que le mode propose (voir
-## `_remplir_l_ecran`) et se règle ensuite avec les deux compteurs posés sous chaque titre — ⚠️ qui ne se montrent PAS
-## en classique, le mode des plafonds du jeu (voir `_appliquer_le_mode`).
+## Nombre d'emplacements de cet essai, pour les deux camps : part de ce que le mode propose (voir
+## `_remplir_l_ecran`), puis se règle avec les deux compteurs — qui ne se montrent PAS en classique,
+## le mode des plafonds du jeu (voir `_appliquer_le_mode`).
 var _spin_joueurs: SpinBox
 var _spin_monstres: SpinBox
 var _nb_joueurs: int = 0
 var _nb_monstres: int = 0
-## LES DEUX SÉLECTEURS DE L'ESSAI QUE LE MODE PEUT FAIRE DISPARAÎTRE (21 déc. 2026) : leurs TITRES et leurs LISTES.
-## ⚠️ Un titre et sa liste vont ensemble : en cacher un seul laisserait « MISSION » suivi du vide.
+## Titres et listes des deux sélecteurs que le mode peut faire disparaître : un titre et sa liste vont
+## ensemble, en cacher un seul laisserait « MISSION » suivi du vide.
 var _titre_mission: Label
 var _titre_carte: Label
-## LE LIBELLÉ D'UNE FICHE, APPRIS UNE FOIS PAR CHEMIN (21 déc. 2026, demande de l'auteur : « chaque clic recharge toute la
-## liste de monstres ce qui prend plusieurs secondes il faudra voir pour optimiser son chargement »).
-##
-## ⚠️⚠️ LE GESTE COÛTEUX, C'EST DE CHARGER LA FICHE POUR LIRE SON NOM : le dossier des monstres en compte un millier,
-## et chaque reconstruction d'écran les relisait TOUS. Or rien ne change sur le disque pendant qu'un écran est ouvert —
-## une fiche ajoutée demande de rouvrir l'arène, comme pour la carte lue (voir `_carte_lue`).
+## Libellé d'une fiche, appris UNE fois par chemin : charger la fiche pour lire son nom coûtait, le
+## dossier des monstres en compte un millier. Une fiche ajoutée demande de rouvrir l'arène, comme
+## pour la carte lue (voir `_carte_lue`).
 var _libelles: Dictionary = {}
 var _choix_table: OptionButton
 var _choix_entree: OptionButton
@@ -158,56 +114,48 @@ var _distances: Array[OptionButton] = []
 var _niveaux_joueur: Array[SpinBox] = []
 var _niveaux_monstre: Array[SpinBox] = []
 var _message: Label
-## ⭐⭐⭐⭐⭐ LA COULEUR QUE LA CARTE DONNE À CHAQUE RANGÉE (22 déc. 2026, l'auteur : « quand je charge la mission dans
-## l'arène les ennemis sont de couleur origine »). ⚠️⚠️ L'arène remplit ses emplacements PAR CHEMIN DE MODÈLE
-## (`_preter_la_carte`), donc la palette portée par l'unité de la carte se perdait en route — c'était le seul endroit où
-## ça arrivait. On la retient donc ici, AVEC le chemin qui l'a portée, et `_fiche_preparee` l'écrit sur la copie que
-## l'essai engagera. ⚠️ Le chemin est gardé pour que la couleur ne suive pas quelqu'un d'autre le jour où l'auteur
-## remplace le combattant de cette rangée.
+## Couleur que la carte donne à chaque rangée, avec le chemin du modèle qui l'a portée : l'arène
+## remplit ses emplacements PAR CHEMIN (`_preter_la_carte`), la palette de l'unité de la carte se
+## perdrait sinon. `_fiche_preparee` l'écrit sur la copie que l'essai engagera, et seulement si la
+## rangée porte encore ce modèle.
 var _palette_des_rangees: Dictionary = {}
 var _tables: Array[TableDonjon] = []
-## ⭐ LES MODÈLES PRÉPARÉS, par emplacement (« j0 »…« j5 » pour l'équipe, « m0 »…« m4 » pour les
-## monstres) : la COPIE d'une fiche que l'ATELIER règle — équipement, sac, capacités, dissimulation —
-## et que l'essai engage ensuite. Voir _fiche_preparee : un modèle se rebâtit tout seul quand sa
-## ligne change de fiche ou de niveau, et il vit dans la MÉMOIRE de l'arène (comme les autres choix).
+## Modèles préparés, par emplacement (« j0 »…« j5 » pour l'équipe, « m0 »…« m4 » pour les monstres) :
+## la COPIE d'une fiche que l'ATELIER règle et que l'essai engage ensuite. Voir _fiche_preparee ; vie
+## dans la mémoire de l'arène, comme les autres choix.
 var _prepares: Dictionary = {}
 
 
 ## La fiche de personnage, la même que celle du donjon et du combat (lecture seule ici).
 var popup_fiche_perso: PopupFichePerso = null
 
-## L'ATELIER : il règle la fiche d'un emplacement — objets par emplacement, sac, capacités avec leur
-## coût et leurs usages, dissimulation — sans jamais écrire un fichier (voir EditeurCombattant).
-## Un seul écran pour les dix emplacements : il suit la fiche qu'on lui donne.
+## L'ATELIER : règle la fiche d'un emplacement — objets, sac, capacités avec leur coût et leurs
+## usages, dissimulation — sans écrire de fichier (voir EditeurCombattant). Un seul écran pour tous
+## les emplacements : il suit la fiche qu'on lui donne.
 var atelier: EditeurCombattant = null
 
 
 func _ready() -> void:
-	# ⭐ ON REVIENT D'UN ESSAI (le combat nous renvoie ici) : la partie retrouve ce que l'essai lui
-	# avait emprunté, puis l'écran se rebâtit tout seul — le sélecteur suit alors le système rendu à
-	# la partie (voir _remplir_systemes). C'est _essai_en_cours qui le dit, jamais l'équipe mise de
-	# côté, qui peut être nulle sans qu'aucun essai n'ait été lancé.
+	# Retour d'un essai (le combat renvoie ici) : la partie retrouve ce que l'essai lui avait
+	# emprunté, puis l'écran se rebâtit — le sélecteur suit le système rendu (voir
+	# _remplir_systemes). C'est _essai_en_cours qui le dit, jamais l'équipe mise de côté.
 	if _essai_en_cours:
-		# ⭐⭐⭐⭐⭐ ET ON DIT QU'UNE REPRISE EST EN COURS (22 déc. 2026, LA cause du bug des rangées vides) :
-		# la reprise REBÂTIT l'écran, et chaque rebâtiment touche les sélecteurs, ce qui appelle leurs
-		# gestionnaires — lesquels ÉCRIVENT la mémoire. La reprise effaçait donc, avant de les lire, les
-		# choix qu'elle était venue reprendre : d'où « carte vide, rangées vides, qté 1, Niv 1, sauf la
-		# configuration ». Le drapeau ferme cette fenêtre (voir memoriser_les_choix).
+		# Une reprise REBÂTIT l'écran, donc touche les sélecteurs, dont les gestionnaires ÉCRIVENT la
+		# mémoire : sans ce drapeau, la reprise effaçait les choix qu'elle venait reprendre (voir
+		# memoriser_les_choix).
 		_reprise_a_faire = true
 		_restituer()
 	else:
-		# On ENTRE dans l'arène : on met le système de la partie de côté avant que le sélecteur
-		# (ou le lancement) ne l'écrive. C'est le seul moment où il est encore intact.
+		# Entrée dans l'arène : mettre le système de la partie de côté avant que le sélecteur (ou
+		# le lancement) ne l'écrive — c'est le seul moment où il est intact.
 		_systeme_mis_de_cote = GameState.systeme_de_regles
 		_configuration_mise_de_cote = ConfigurationPartie.active
-	# ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS SE LIT AVANT DE BÂTIR (21 déc. 2026) : ce sont les RANGÉES de l'écran, elles ne
-	# peuvent donc pas se poser après coup. Zéro = « le mode décide » — c'est le cas d'une arène fraîche ; sinon c'est
-	# le nombre du dernier essai, que le compteur affiche et que l'auteur peut changer.
+	# Nombre d'emplacements lu AVANT de bâtir, ce sont les rangées de l'écran. Zéro = « le mode décide »
+	# (arène fraîche) ; sinon le nombre du dernier essai.
 	_nb_joueurs = int(_memoire.get("nb_joueurs", 0))
 	_nb_monstres = int(_memoire.get("nb_monstres", 0))
 	_remplir_l_ecran()
-	# ⭐⭐⭐⭐⭐ LA REPRISE EST FINIE : les choix sont reposés, la mémoire peut de nouveau s'écrire (voir
-	# _reprise_a_faire). C'est le SEUL instant où elle doit se taire, et il ne dure qu'un _ready.
+	# Reprise finie : la mémoire peut de nouveau s'écrire (voir _reprise_a_faire).
 	_reprise_a_faire = false
 
 
@@ -216,21 +164,17 @@ func _ready() -> void:
 ## ==============================================================================
 
 func _exit_tree() -> void:
-	# ⭐⭐⭐⭐⭐ ON N'ÉCRIT PAS LA MÉMOIRE EN PARTANT LANCER UN ESSAI (22 déc. 2026). Les deux sorties de cet
-	# écran ne se ressemblent pas : rentrer au hub laisse l'écran tel que l'auteur l'a réglé, mais PARTIR
-	# LANCER le rebâtit, et la sortie tombait alors sur un écran vide — elle écrasait les choix fraîchement
-	# retenus par `preparer_l_essai` avec `carte = ""` et des rangées vides. Le retour ne retrouvait plus rien.
-	# C'est `_essai_en_cours` qui dit laquelle des deux sorties c'est, exactement comme il le fait deux lignes
-	# plus bas pour le système — et c'est lui qui a déjà dit la vérité au lancement.
+	# Pas d'écriture de la mémoire en partant LANCER un essai : la sortie rebâtit l'écran et écraserait
+	# les choix retenus par `preparer_l_essai` avec `carte = ""` et des rangées vides. Rentrer au hub,
+	# lui, laisse l'écran tel quel. `_essai_en_cours` dit laquelle des deux sorties c'est.
 	if not _essai_en_cours:
 		memoriser_les_choix()
-	# On quitte l'arène pour de bon (retour au hub) : on rend son système à la partie. SAUF quand on
-	# part LANCER un essai — _essai_en_cours dit lequel des deux, et c'est _restituer, au retour du
-	# combat, qui rendra le sien à la partie.
+	# Quitter l'arène pour de bon rend son système à la partie — sauf en partant lancer un essai, où
+	# c'est _restituer, au retour du combat, qui le rendra.
 	if not _essai_en_cours:
 		GameState.systeme_de_regles = _systeme_mis_de_cote
-		# ⭐⭐⭐ ET LA CONFIGURATION AVEC : l'arène applique celle qu'elle teste (`appliquer`), donc elle
-		# doit rendre la sienne à la partie. Sans cette ligne, un essai d100 resterait collé à la partie.
+		# La configuration aussi : l'arène applique celle qu'elle teste (`appliquer`), elle rend donc la
+		# sienne à la partie.
 		ConfigurationPartie.active = _configuration_mise_de_cote
 
 
@@ -253,10 +197,8 @@ func _construire_interface() -> void:
 	colonnes.add_theme_constant_override("separation", 28)
 	marge.add_child(colonnes)
 
-	# ⭐⭐ LA COLONNE DE GAUCHE EST RESSERRÉE (16 déc. 2026, demande de l'auteur) : elle poussait celle des monstres
-	# hors de la fenêtre. ⚠️⚠️ C'ÉTAIT VRAI MÊME AVANT que les listes ne changent de largeur : une colonne coûte la
-	# SOMME de ses contrôles (numéro + liste + Fiche + Préparer + niveau), et 470 était donc un minimum théorique que
-	# le contenu dépassait largement. Les largeurs sont maintenant des largeurs (voir _liste) et ce minimum les suit.
+	# Colonne de gauche resserrée : une colonne coûte la SOMME de ses contrôles (numéro + liste + Fiche +
+	# Préparer + niveau), ce minimum suit donc les largeurs de la liste (voir _liste).
 	var gauche := VBoxContainer.new()
 	gauche.custom_minimum_size = Vector2(600, 0)
 	gauche.add_theme_constant_override("separation", 4)
@@ -269,26 +211,20 @@ func _construire_interface() -> void:
 	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
 	_choix_systeme = _liste(gauche, 250.0)
 
-	# ⭐⭐⭐ LE MODE DE LA CONFIGURATION, ANNONCÉ (21 déc. 2026) : il n'y a plus de case à cocher — le mode se dit
-	# dans Resources/Configuration, et l'arène ne fait que L'AFFICHER, avec ses deux plafonds d'unités.
-	# ⚠️⚠️ CE QUI A REMPLACÉ LA CASE (16-17 déc. 2026) COÛTAIT VINGT-HUIT LIGNES DE STYLES ÉPINGLÉS pour qu'une
-	# `CheckBox` ne fasse pas sauter son libellé d'un pixel au survol. Une étiquette ne bouge pas : la question ne se
-	# pose plus, et c'est bien la meilleure façon de la régler.
+	# Mode de la configuration, affiché avec ses deux plafonds d'unités.
 	_etiquette_mode = Label.new()
 	_etiquette_mode.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_etiquette_mode.custom_minimum_size = Vector2(430, 0)
 	_etiquette_mode.add_theme_color_override("font_color", Color(0.62, 0.82, 1.0))
 	gauche.add_child(_etiquette_mode)
 
-	# ⭐⭐⭐ LA MISSION DE L'ESSAI (21 déc. 2026) : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte
-	# et les deux camps de cette mission-là (voir `_la_mission_choisie`). C'est le chemin le plus court pour essayer
-	# une mission sans monter un donjon ni une sauvegarde.
+	# Mission de l'essai : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte et les
+	# deux camps de cette mission (voir `_la_mission_choisie`).
 	_titre_mission = _titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
 	_choix_mission = _liste(gauche, 430.0)
 
-	# ⭐⭐⭐ LA CARTE DE NIVEAU DE L'ESSAI (21 déc. 2026, demande de l'auteur) : une carte PEINTE, avec ses places, ses
-	# ennemis et son plateau. C'est la liste où l'on prend un niveau tel qu'il est, avant qu'un jeu ne s'en serve — et
-	# c'est elle qui décide du NOMBRE d'emplacements des deux camps quand elle est choisie.
+	# Carte de niveau : une carte PEINTE, avec ses places, ses ennemis et son plateau. Choisie, elle
+	# décide du NOMBRE d'emplacements des deux camps.
 	_titre_carte = _titre(gauche, "CARTE (elle donne ses places, ses ennemis et son plateau)")
 	_choix_carte = _liste(gauche, 430.0)
 
@@ -299,16 +235,10 @@ func _construire_interface() -> void:
 	_choix_table = _liste(ligne_rencontre, 345.0)
 	_choix_entree = _liste(ligne_rencontre, 455.0)
 
-	# ⭐⭐⭐ LES RANGÉES DE L'ÉQUIPE, ET LEUR COMPTEUR (21 déc. 2026 — REVENU à la demande de l'auteur : « en mode tactique
-	# ou stratégique dans l'arène tu peux laisser le réglage des quantités de joueurs/monstres comme tu l'avais fait au
-	# début (juste ne pas le mettre en classique où ça n'a pas lieu d'être) »).
-	#
-	# ⚠️⚠️ IL EST MASQUÉ EN CLASSIQUE (voir `_appliquer_le_mode`) : c'est le mode où les plafonds du JEU s'appliquent —
-	# six héros, cinq monstres —, et il n'y a donc rien à y régler. Ailleurs le réglage est LIBRE, sans maximum (règle de
-	# l'auteur) : le départ est de six par camp, ou ce que la carte peint.
-	#
-	# ⚠️ Une rangée laissée sur « — aucun — » ne compte pas, et le COMPTE fait foi quand on lit les choix — c'est la
-	# règle d'hier, intacte : le plafond est un maximum, jamais une obligation.
+	# Rangées de l'équipe et leur compteur, MASQUÉ EN CLASSIQUE (voir `_appliquer_le_mode`) : ce mode
+	# applique les plafonds du JEU (six héros, cinq monstres), il n'y a rien à y régler. Ailleurs le
+	# réglage est LIBRE et part de six par camp ou de ce que la carte peint. Une rangée laissée sur
+	# « — aucun — » ne compte pas : le plafond est un maximum, jamais une obligation.
 	var titre_equipe := HBoxContainer.new()
 	titre_equipe.add_theme_constant_override("separation", 8)
 	gauche.add_child(titre_equipe)
@@ -367,37 +297,29 @@ func _construire_interface() -> void:
 	_choix_systeme.item_selected.connect(_sur_systeme_change)
 	_choix_table.item_selected.connect(_sur_table_choisie)
 	_choix_entree.item_selected.connect(_sur_entree_choisie)
-	# ⭐⭐ LES DEUX COMPTEURS ET LA MISSION (21 déc. 2026) : les compteurs rebâtissent les rangées, et la mission rebâtit
-	# aussi — parce qu'elle impose le mode stratégique, donc d'autres plafonds. ⚠️ Le geste a longtemps coûté plusieurs
-	# secondes (les libellés des fiches étaient relus à chaque fois) : ils sont maintenant appris une fois par chemin
-	# (voir `_libelles`), et le rebâtiment ne coûte plus rien.
+	# Les compteurs rebâtissent les rangées ; la mission aussi, parce qu'elle impose le mode stratégique.
 	_spin_joueurs.value_changed.connect(_sur_nombre_change)
 	_spin_monstres.value_changed.connect(_sur_nombre_change)
 	_choix_mission.item_selected.connect(_sur_mission_change)
-	# ⭐⭐⭐ ET LA CARTE (21 déc. 2026) : elle rebâtit comme la mission, mais pour une autre raison — elle change le
-	# NOMBRE d'emplacements, donc les rangées elles-mêmes. Le type est posé sur `_choix_carte` (voir `_liste`).
+	# La carte rebâtit aussi : elle change le NOMBRE d'emplacements, donc les rangées.
 	_choix_carte.item_selected.connect(_sur_carte_change)
 
-	# LA FICHE DE PERSONNAGE, en lecture seule : la même scène que le donjon et le combat, donc
-	# elle suit le système choisi ci-dessus (CA et Attaque en d20 ; Att/Mag/Déf/Mdf et TP en
-	# d100). Elle ne s'ouvre QUE par le bouton « Fiche » posé à côté de chaque emplacement :
-	# choisir un héros ou un monstre dans une liste ne l'affiche plus, sinon on ne pourrait pas
-	# garnir dix emplacements sans voir dix fiches se succéder.
+	# Fiche de personnage en lecture seule, la même scène que le donjon et le combat : elle suit le
+	# système choisi (CA et Attaque en d20 ; Att/Mag/Déf/Mdf et TP en d100). Elle ne s'ouvre que par
+	# le bouton « Fiche » d'un emplacement, jamais par un choix dans une liste.
 	popup_fiche_perso = preload("res://Scenes/Hub/popup_fiche_perso.tscn").instantiate() as PopupFichePerso
 	popup_fiche_perso.name = "PopupFichePerso"
 	add_child(popup_fiche_perso)
 
-	# ⭐ L'ATELIER, posé lui aussi une fois pour toutes : il s'ouvre depuis le bouton « Préparer » de
-	# chaque emplacement, et le même écran sert aux dix (il suit la fiche qu'on lui donne).
+	# L'atelier, posé une fois pour toutes : il s'ouvre depuis le bouton « Préparer » de chaque
+	# emplacement, le même écran sert à tous.
 	atelier = preload("res://Scenes/Debug/editeur_combattant.tscn").instantiate() as EditeurCombattant
 	atelier.name = "Atelier"
 	add_child(atelier)
 
 
-## Un bouton « Fiche » à côté d'un sélecteur : on ouvre la fiche de ce qui est choisi À VOLONTÉ.
-## C'est le seul moyen de comparer les deux systèmes côte à côte — changer le sélecteur de
-## système rebâtit la fiche, il ne la rouvre pas, et on veut pouvoir basculer entre les deux
-## pour regarder les nuances (les onglets, les défenses, les coûts).
+## Un bouton « Fiche » à côté d'un sélecteur : ouvre la fiche de ce qui est choisi À VOLONTÉ.
+## Changer le sélecteur de système rebâtit la fiche sans la rouvrir, d'où ce bouton.
 func _bouton_fiche(parent: Node, liste: OptionButton) -> Button:
 	var bouton := Button.new()
 	bouton.text = "Fiche"
@@ -413,9 +335,8 @@ func _sur_bouton_fiche(liste: OptionButton) -> void:
 	_sur_fiche_choisie(liste.selected, liste)
 
 
-## Le bouton de l'ATELIER, à côté de « Fiche » : il règle la fiche de l'emplacement — les objets,
-## le sac, les capacités et leur coût, la dissimulation — et c'est cette fiche préparée que l'essai
-## engagera. Aucun fichier n'est écrit : un essai ne laisse rien derrière lui.
+## Le bouton de l'ATELIER, à côté de « Fiche » : règle la fiche de l'emplacement (objets, sac,
+## capacités et leur coût, dissimulation) — c'est cette fiche préparée que l'essai engagera.
 func _bouton_atelier(parent: Node, liste: OptionButton) -> Button:
 	var bouton := Button.new()
 	bouton.text = "Préparer"
@@ -440,15 +361,13 @@ func _sur_bouton_atelier(liste: OptionButton) -> void:
 	])
 
 
-## ⭐ LA FICHE QUE L'ESSAI ENGAGERA, et que l'atelier règle. Elle est construite UNE fois par ligne
-## (une copie du modèle, montée au niveau demandé — jamais la ressource elle-même), puis gardée dans
-## la mémoire de l'arène : on prépare, on essaie, on ajuste, on réessaie, et rien n'est réécrit.
+## La fiche que l'essai engagera, et que l'atelier règle : construite UNE fois par ligne (copie du
+## modèle montée au niveau demandé, jamais la ressource elle-même), puis gardée dans la mémoire de
+## l'arène.
 ##
-## ⚠️ Elle se REBÂTIT dès que la ligne change de FICHE — un modèle préparé ne doit pas survivre à un
-## autre choix, sinon l'emplacement engagerait quelqu'un d'autre que ce qu'on y lit et l'atelier
-## réglerait une fiche que personne ne verrait.
-##
-## ⚠️ Et quand la ligne change de NIVEAU, elle garde sa préparation : voir plus bas.
+## Elle se REBÂTIT dès que la ligne change de FICHE — un modèle préparé ne doit pas survivre à un
+## autre choix, sinon l'emplacement engagerait quelqu'un d'autre que ce qu'on y lit. Quand la ligne
+## change de NIVEAU, elle garde en revanche sa préparation : voir plus bas.
 func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	var cle := _cle_de_la_ligne(liste)
 	if cle.is_empty() or liste == null or liste.selected < 0:
@@ -464,22 +383,14 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	if meme_fiche and niveau_precedent == niveau:
 		return deja
 
-	# ⭐ LE NIVEAU CHANGE, LA PRÉPARATION RESTE. Deux cas, et ils ne se traitent pas de la même façon :
-	#   • LE NIVEAU MONTE : c'est la copie DÉJÀ PRÉPARÉE qui monte d'autant — l'équipement, les
-	#     capacités, les états et la dissimulation réglés dans l'atelier sont donc conservés. C'est le
-	#     geste courant : on prépare un combattant, puis on regarde ce qu'il donne plus haut.
-	#   • LE NIVEAU REDESCEND : le moteur ne sait pas défaire une montée (FicheEntite.passer_au_niveau
-	#     ne descend jamais), il faut donc repartir du modèle au niveau neuf — et c'est
-	#     _rejouer_la_preparation() qui reporte alors, un par un, ce que l'atelier avait réglé. Sans
-	#     lui, tout revenait par défaut dès qu'on touchait au niveau.
-	# ⚠️ Une fiche d'un AUTRE modèle (la ligne a changé de combattant) repart toujours du modèle : là,
-	# c'est bien quelqu'un d'autre qui entre dans l'arène.
+	# Le NIVEAU change, la préparation reste. Le niveau qui MONTE s'applique à la copie DÉJÀ PRÉPARÉE,
+	# qui garde donc équipement, capacités, états et dissimulation. Le niveau qui REDESCEND oblige à
+	# repartir du modèle — le moteur ne sait pas défaire une montée (FicheEntite.passer_au_niveau ne
+	# descend jamais) — et _rejouer_la_preparation() reporte alors ce que l'atelier avait réglé.
 	if meme_fiche and niveau > niveau_precedent:
 		deja.passer_au_niveau(niveau)
-		# ⭐⭐⭐ ET IL ARRIVE PLEIN (17 déc. 2026 — retour de l'auteur : « les pv des personnages d20 dans l'arène ne
-		# sont pas au maximum si on change leur niveau […] avant de commencer un combat »). Le maximum a bougé avec
-		# le niveau, et la copie portait les PV de l'ancien : c'est la MÊME règle que la guilde de départ en jeu, lue
-		# au même endroit (voir FicheEntite.arriver_plein, qui porte le pourquoi).
+		# Le maximum de PV a bougé avec le niveau : la copie arrive PLEINE (voir
+		# FicheEntite.arriver_plein).
 		deja.arriver_plein()
 		_prepares[cle] = { "fiche": deja, "chemin": chemin, "niveau": niveau }
 		return deja
@@ -493,15 +404,11 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	fiche.passer_au_niveau(niveau)
 	if meme_fiche:
 		_rejouer_la_preparation(deja, fiche)
-	# ⭐⭐⭐ UN COMBATTANT PRÉPARÉ ENTRE PLEIN (17 déc. 2026) : le modèle est un INSTANTANÉ, et le maximum se LIT au
-	# niveau demandé (voir FicheEntite.arriver_plein, la même règle que la guilde de départ). Sans elle, tout
-	# combattant préparé arrivait avec les PV écrits dans le .tres — mesuré : quatre points manquants, à tous les
-	# niveaux, et davantage dès que la Constitution montait.
+	# Le modèle est un INSTANTANÉ : le maximum de PV se lit au niveau demandé (voir
+	# FicheEntite.arriver_plein), sinon la copie garde les PV écrits dans le .tres.
 	fiche.arriver_plein()
-	# ⭐⭐⭐⭐⭐ LA COULEUR QUE LA CARTE DONNE À CETTE RANGÉE (22 déc. 2026 — voir `_preter_la_carte` et
-	# `_palette_des_rangees`) : on l'écrit sur la COPIE, et SEULEMENT si la rangée porte encore le modèle que la carte lui
-	# a donné. Dès que l'auteur choisit quelqu'un d'autre, la couleur de la carte n'a plus rien à dire et c'est celle du
-	# nouveau modèle qui compte — c'est la même prudence que `meme_fiche` pour le chemin.
+	# Couleur donnée par la carte (voir `_preter_la_carte` et `_palette_des_rangees`) : écrite sur la
+	# COPIE, et seulement si la rangée porte encore le modèle que la carte lui a donné.
 	var donnee_par_la_carte: Dictionary = _palette_des_rangees.get(cle, {})
 	if int(donnee_par_la_carte.get("palette", 0)) > 0 \
 			and str(donnee_par_la_carte.get("chemin", "")) == chemin:
@@ -510,22 +417,18 @@ func _fiche_preparee(liste: OptionButton) -> FicheEntite:
 	return fiche
 
 
-## ⭐ REPORTER UNE PRÉPARATION SUR UNE COPIE NEUVE. Elle ne sert qu'au cas où la copie préparée ne peut
-## PAS être gardée : quand le niveau REDESCEND (voir _fiche_preparee) et qu'il faut repartir du modèle.
+## Reporte une préparation sur une copie neuve, quand la copie préparée ne peut pas être gardée : le
+## niveau REDESCEND (voir _fiche_preparee) et il faut repartir du modèle.
 ##
-## Ce qui est reporté est EXACTEMENT ce que l'atelier sait régler (voir editeur_combattant.gd) :
-##   • le sac, et l'équipement ;
-##   • les capacités INNÉES et leurs surcharges de PORTEUR (le coût, les usages, la marque d'attaque de
-##     base) — celles du catalogue, elles, n'ont jamais bougé ;
+## Ce qui est reporté est ce que l'atelier sait régler (voir editeur_combattant.gd) :
+##   • le sac et l'équipement ;
+##   • les capacités INNÉES et leurs surcharges de PORTEUR (coût, usages, marque d'attaque de base) ;
 ##   • les états en cours ;
-##   • la dissimulation.
-##   • la chance de l'IA (`ai_bit`) et les poids de ses pouvoirs (`ai_block`) : ils se règlent dans
-##     l'atelier, donc ils voyagent avec le reste.
-## Le reste — PV, caractéristiques, tables de classe, réserves, capacités apprises — est l'œuvre de la
-## MONTÉE DE NIVEAU : il vient donc tout seul du niveau neuf, et le recopier serait une faute.
-##
-## ⚠️ Une pièce que le niveau neuf ne permet plus (un objet qui exige un niveau supérieur) est REFUSÉE
-## par les règles, comme dans une partie : l'écran le dit plutôt que de forcer la main.
+##   • la dissimulation ;
+##   • la chance de l'IA (`ai_bit`) et les poids de ses pouvoirs (`ai_block`).
+## Le reste — PV, caractéristiques, tables de classe, réserves, capacités apprises — vient de la
+## MONTÉE DE NIVEAU : le recopier serait une faute. Une pièce que le niveau neuf ne permet plus est
+## REFUSÉE par les règles, et l'écran le dit.
 func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 	if source == null or cible == null:
 		return
@@ -549,9 +452,8 @@ func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 	# 3. Les états, posés par le même chemin qu'une partie : l'immunité d'une race s'y applique aussi.
 	for id: String in source.get_statuts_actifs():
 		cible.appliquer_statut(id)
-	# 4. La dissimulation et la chance de l'IA : deux champs NUS de la fiche, ils se recopient tels
-	# quels (leur total, lui, se recalcule : objets et états compris). Les poids de l'IA sont une
-	# TABLE : copie PROFONDE, sinon les deux fiches partageraient les mêmes lignes.
+	# 4. La dissimulation et la chance de l'IA : champs NUS de la fiche, recopiés tels quels (leur
+	# total se recalcule). Les poids de l'IA sont une TABLE : copie PROFONDE.
 	cible.dissimulation = source.dissimulation
 	cible.ai_bit = source.ai_bit
 	cible.ai_block = source.ai_block.duplicate(true)
@@ -560,7 +462,7 @@ func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 
 
 ## La clé d'un emplacement dans la mémoire de l'arène — « j0 »…« j5 » pour l'équipe, « m0 »…« m4 »
-## pour les monstres. Le tableau de sélecteurs dit lequel : c'est le même repérage que _niveau_de.
+## pour les monstres : c'est le tableau de sélecteurs qui le dit, comme dans _niveau_de.
 func _cle_de_la_ligne(liste: OptionButton) -> String:
 	var index := _choix_joueur.find(liste)
 	if index >= 0:
@@ -571,17 +473,12 @@ func _cle_de_la_ligne(liste: OptionButton) -> String:
 	return ""
 
 
-## Une fiche choisie dans un emplacement ouvre la fiche de personnage : c'est ainsi qu'on voit ce
-## que le système choisi affiche, pour un héros comme pour un monstre. Une entrée « aucun » ne fait
-## rien. La fiche est en LECTURE SEULE, exactement comme en combat.
+## Ouvre la fiche de personnage de ce qui est choisi dans un emplacement, en LECTURE SEULE comme en
+## combat ; une entrée « aucun » ne fait rien.
 ##
-## ⭐ On ouvre LA FICHE PRÉPARÉE (voir _fiche_preparee), c'est-à-dire celle que l'essai engagera :
-## l'atelier et la fiche parlent donc enfin du MÊME combattant. Afficher la ressource du roster
-## montrerait toujours une fiche vierge de tout ce qu'on vient d'y régler — un niveau, un objet, une
-## dissimulation — et ferait croire que « Préparer » n'a rien fait.
-##
-## ⚠️ Une COPIE : l'écran est en lecture seule, mais rien de ce qu'on regarde ne doit pouvoir
-## abîmer la préparation — c'est elle qui jouera l'essai suivant.
+## Ouvre LA FICHE PRÉPARÉE (voir _fiche_preparee), celle que l'essai engagera : l'atelier et la fiche
+## parlent du MÊME combattant. C'est une COPIE, rien de ce qu'on regarde ne doit abîmer la
+## préparation, qui jouera l'essai suivant.
 func _sur_fiche_choisie(_index: int, liste: OptionButton) -> void:
 	if popup_fiche_perso == null:
 		return
@@ -591,9 +488,8 @@ func _sur_fiche_choisie(_index: int, liste: OptionButton) -> void:
 	popup_fiche_perso.ouvrir(preparee.duplicate(true), true)
 
 
-## Le niveau demandé pour la ligne qui porte cette liste. Les tableaux de sélecteurs sont
-## PARALLÈLES à ceux des listes, remplis dans le même ordre (voir _construire_interface et
-## _ligne_monstre) — c'est vrai de _choix_monstre / _quantites / _distances depuis toujours.
+## Le niveau demandé pour la ligne qui porte cette liste. Les tableaux de sélecteurs sont PARALLÈLES
+## à ceux des listes, remplis dans le même ordre (voir _construire_interface et _ligne_monstre).
 func _niveau_de(liste: OptionButton) -> int:
 	var index := _choix_joueur.find(liste)
 	if index >= 0:
@@ -604,8 +500,8 @@ func _niveau_de(liste: OptionButton) -> int:
 	return 1
 
 
-## LE TITRE D'UNE SECTION DE L'ÉCRAN. ⚠️ IL REND SON ÉTIQUETTE (21 déc. 2026) : deux des sections — la MISSION et la
-## CARTE — doivent pouvoir S'EFFACER selon le mode (voir `_appliquer_le_mode`), et cacher un titre demande de le tenir.
+## Le titre d'une section de l'écran. Rend son étiquette : les sections MISSION et CARTE s'effacent selon le
+## mode (voir `_appliquer_le_mode`), et cacher un titre demande de le tenir.
 func _titre(parent: Node, texte: String) -> Label:
 	var label := Label.new()
 	label.text = texte
@@ -615,14 +511,10 @@ func _titre(parent: Node, texte: String) -> Label:
 	return label
 
 
-## ⭐⭐⭐ LA FABRIQUE DE TOUTES LES LISTES DE L'ARÈNE (16 déc. 2026). ⚠️⚠️ `custom_minimum_size` EST UN MINIMUM, PAS
-## UNE TAILLE : un `OptionButton` de Godot calcule son minimum sur son PLUS LONG ÉLÉMENT (`fit_to_longest_item`,
-## vrai par défaut), donc la liste s'élargissait toute seule dès qu'une fiche portait un nom long — MESURÉ sur la
-## capture de l'auteur : 290 px demandés, 545 px obtenus — et elle poussait la colonne des monstres hors de l'écran.
-## ⭐⭐ LES DEUX PROPRIÉTÉS VONT ENSEMBLE : `fit_to_longest_item = false` empêche le minimum de suivre le contenu, et
-## `clip_text = true` (déjà là) rogne le texte trop long. La largeur demandée devient donc LA largeur, fixe — c'est
-## ce que l'auteur demandait : « que les menus déroulants ne changent pas de largeur ».
-## ⚠️ ET ON NE RÉDUIT PAS LA POLICE POUR AUTANT : on resserre les contrôles, jamais le texte.
+## Fabrique toutes les listes de l'arène. `custom_minimum_size` n'est qu'un MINIMUM : un `OptionButton`
+## prend le plus long de ses éléments comme minimum (`fit_to_longest_item`, vrai par défaut), d'où une
+## liste qui s'élargit dès qu'une fiche porte un nom long. Les deux propriétés vont ensemble :
+## `fit_to_longest_item = false` fige le minimum, `clip_text = true` rogne le texte trop long.
 func _liste(parent: Node, largeur: float) -> OptionButton:
 	var liste := OptionButton.new()
 	liste.custom_minimum_size = Vector2(largeur, 26)
@@ -645,16 +537,10 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	_choix_monstre.append(_liste(ligne, 300.0))
 	_bouton_fiche(ligne, _choix_monstre.back())
 	_bouton_atelier(ligne, _choix_monstre.back())
-	# ⭐⭐⭐ LE NIVEAU VIENT AVANT LA QUANTITÉ ET LA DISTANCE (21 déc. 2026 — DÉFAUT CORRIGÉ, signalé par l'auteur :
-	# « avant je pouvais changer le niveau des monstres […] maintenant ça ne fonctionne que pour les joueurs »).
-	#
-	# ⚠️⚠️ CE N'ÉTAIT PAS UNE RÈGLE, C'ÉTAIT UNE MESURE : la rangée d'un monstre est la plus large de l'écran (liste
-	# + Fiche + Préparer + quantité + distance + niveau), et posée EN DERNIER, la boîte de niveau était la seule à
-	# sortir du cadre — MESURÉ sur la capture de l'auteur : la rangée finissait à ~1922 px pour un écran de 1920, et
-	# ses flèches tombaient dans le vide. En la mettant juste après « Préparer », comme dans la colonne des héros,
-	# elle reste dans la zone sûre — et les deux colonnes se lisent enfin de la même façon.
-	# ⚠️ Les deux largeurs baissent aussi (liste 340 → 300, distance 150 → 110) : la place manquait de quelques pixels,
-	# et c'est la rangée entière qui doit tenir, pas seulement son début.
+	# Le niveau vient AVANT la quantité et la distance, comme dans la colonne des héros : la rangée
+	# d'un monstre est la plus large de l'écran (liste + Fiche + Préparer + quantité + distance +
+	# niveau), en dernier la boîte de niveau sortait du cadre. La liste garde 300 et la distance 160
+	# pour que la rangée entière tienne.
 	_niveaux_monstre.append(_selecteur_de_niveau(ligne))
 
 	var quantite := SpinBox.new()
@@ -665,20 +551,16 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 	_quantites.append(quantite)
 	ligne.add_child(quantite)
 
-	# ⚠️ La distance garde 160 et non 110 : à 110 le mot s'affichait « CL… », à 140 « CLOS » — MESURÉ sur les captures
-	# du 21 déc. 2026. La rangée finit alors à ~1890 px pour 1920 : juste, mais dedans.
+	# La distance garde 160 : en dessous le libellé « CLOSE » est rogné.
 	var distance := _liste(ligne, 160.0)
 	_distances.append(distance)
 	_remplir_distances(distance)
 
 
-## Le NIVEAU auquel l'arène amène le combattant de cet emplacement : c'est passer_au_niveau() qui
-## travaille, donc les tables, la croissance, les réserves et le plafond de la classe (ou de la
-## race) jouent exactement comme dans une partie. Un monstre garde son profil et gagne les niveaux
-## de sa CLASSE DE MONSTRE (Minion, Élite, Champion, Boss) : de quoi fabriquer une variante forte
-## du même monstre sans écrire une seconde fiche.
-##
-## ⚠️ Ça ne DESCEND jamais : demander un niveau plus bas ne déshabille pas une fiche déjà montée.
+## Le NIVEAU auquel l'arène amène le combattant de cet emplacement : passer_au_niveau() travaille,
+## donc tables, croissance, réserves et plafond de la classe (ou de la race) jouent comme dans une
+## partie. Un monstre garde son profil et gagne les niveaux de sa CLASSE DE MONSTRE (Minion, Élite,
+## Champion, Boss). Ne DESCEND jamais : demander un niveau plus bas ne déshabille pas une fiche montée.
 func _selecteur_de_niveau(parent: Node) -> SpinBox:
 	var etiquette := Label.new()
 	etiquette.text = "Niv"
@@ -687,10 +569,7 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 
 	var niveau := SpinBox.new()
 	niveau.min_value = 1
-	# ⚠️⚠️ LE PLAFOND EST `MAX_LEVEL`, PAS 100 (18 déc. 2026 — l'auteur : « le niveau semble cappé à 100,
-	# alors qu'on a une constante MAX_LEVEL »). Le 100 était écrit EN CLAIR ici, et c'était le seul endroit
-	# du projet à le faire : la boîte de l'atelier lisait déjà la constante, et les deux écrans se
-	# contredisaient donc sur ce qu'un combattant peut atteindre.
+	# Plafond = `GameConstants.MAX_LEVEL`, comme dans l'atelier.
 	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 1
 	niveau.custom_minimum_size = Vector2(58, 0)
@@ -703,46 +582,35 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 ## 2. LES LISTES (elles suivent le système choisi)
 ## ==============================================================================
 
-## ⭐⭐⭐ LES CONFIGURATIONS PROPOSÉES PAR L'ARÈNE (demande de l'auteur, 15 déc. 2026 : « on ne peut pas
-## faire sélectionner un des éléments du dossier "config" à l'arène ? »).
-##
-## ⚠️⚠️ POURQUOI C'EST LA BONNE FAÇON DE LIRE, ET PLUS SEULEMENT LE SYSTÈME : les définitions de
-## classes et de races sont lues dans les dossiers que la CONFIGURATION nomme
-## (`DefinitionsPersonnage.definir_dossiers_du_jeu`, appelé par `ConfigurationPartie.appliquer`).
-## L'arène n'écrivait que `GameState.systeme_de_regles` : elle testait donc du d100 avec les dossiers
-## d20 — et le moteur retombait sur les classes construites EN CODE (`_fabriquer_classe`), qui ne
-## suivaient pas les corrections écrites dans `Resources/Classes`. C'est ce qui faisait qu'un héros
-## paraissait « garder une vieille version » : la ressource corrigée n'était jamais lue.
-##
-## La liste est celle du disque, comme partout ailleurs : un dossier de configuration ajouté se voit
+## Configurations proposées par l'arène, lues sur le disque : un dossier de configuration ajouté se voit
 ## sans toucher à ce fichier.
+##
+## C'est la configuration qu'il faut choisir, pas seulement le système : les définitions de classes et
+## de races sont lues dans les dossiers qu'elle nomme (`DefinitionsPersonnage.definir_dossiers_du_jeu`,
+## appelé par `ConfigurationPartie.appliquer`). N'écrire que `GameState.systeme_de_regles` testait du
+## d100 avec les dossiers d20, et le moteur retombait sur les classes construites EN CODE
+## (`_fabriquer_classe`).
 var _configurations: Array[String] = []
 
-## ⚠️⚠️ LA CONFIGURATION ACTIVE DE LA PARTIE, MISE DE CÔTÉ À L'ENTRÉE ET RENDUE À LA SORTIE. Sans
-## elle, un essai d100 laisserait la partie en d100 : `ConfigurationPartie.appliquer` fait de la
-## configuration choisie l'ACTIVE (`active = self`), et c'est elle que lisent le mode de montée et les
-## autres réglages de partie. Même contrat que `_systeme_mis_de_cote`, et pour la même raison.
+## La configuration ACTIVE de la partie, mise de côté à l'entrée et rendue à la sortie :
+## `ConfigurationPartie.appliquer` fait de la configuration choisie l'ACTIVE (`active = self`), et
+## c'est elle que lisent le mode de montée et les autres réglages de partie. Même contrat que
+## `_systeme_mis_de_cote`.
 var _configuration_mise_de_cote: ConfigurationPartie = null
 
-## ⭐⭐⭐ LA CONFIGURATION QUE L'ARÈNE MONTRE, RETENUE POUR ELLE (21 déc. 2026) : la sélection du SÉLECTEUR, elle, ne
-## survit pas à `_construire_interface` — le widget est RECRÉÉ à chaque rebâtiment, donc vide au moment où
-## `_remplir_systemes` le relit. Sans ce membre, l'arène retombait sur le défaut du jeu à chaque rebâtiment (un
-## compteur qu'on bouge, une mission, une carte), `_appliquer_la_configuration_choisie` appliquait ce défaut, et l'essai
-## repassait en classique : compteurs effacés, quantités ramenées à six et cinq. Même rôle que `_carte_choisie`.
-##
-## ⚠️ Écrite par la SEULE porte du choix (`_sur_systeme_change` : le clic, et la reprise d'un essai qui passe par là) et
-## par `_remplir_systemes` quand c'est lui qui a décidé (défaut du jeu compris).
+## La configuration que l'arène montre, retenue pour elle : la sélection du SÉLECTEUR ne survit pas à
+## `_construire_interface`, le widget étant RECRÉÉ à chaque rebâtiment. Même rôle que `_carte_choisie`.
+## Écrite par la seule porte du choix (`_sur_systeme_change`) et par `_remplir_systemes` quand c'est
+## lui qui a décidé.
 var _configuration_choisie: String = ""
 
 
 func _remplir_systemes() -> void:
-	# ⭐⭐⭐ LE CHOIX EN COURS SE CAPTURE AVANT QUE LA LISTE NE SOIT REFaite (correctif du 21 déc. 2026) : `_configurations`
-	# est vidée juste après, donc c'est MAINTENANT ou jamais qu'on sait quelle configuration l'arène montre. Un premier
-	# passage n'a encore aucune entrée (le sélecteur vient d'être créé) : « aucun choix en cours », et c'est le défaut du
-	# jeu qui décidera — voir plus bas.
+	# Le choix en cours se capture AVANT que la liste ne soit refaite : `_configurations` est vidée juste
+	# après. Un premier passage n'a encore aucun choix, c'est le défaut du jeu qui décidera.
 	var choisi := _configuration_choisie
-	# ⚠️ LA RECHERCHE SE FAIT PAR LE NOM, jamais par la position dans l'énuméré : le jour où les systèmes changent
-	# d'ordre, l'arène ouvrira toujours sur le même.
+	# Recherche PAR LE NOM, jamais par la position dans l'énuméré : un changement d'ordre des systèmes
+	# ne change pas la configuration d'ouverture.
 	_configurations.clear()
 	for configuration in ConfigurationPartie.charger_du_dossier("res://Resources/Configuration"):
 		if configuration == null:
@@ -754,35 +622,18 @@ func _remplir_systemes() -> void:
 		var configuration := ConfigurationPartie.charger(chemin)
 		if configuration == null:
 			continue
-		# ⭐ Le système reste dans les MÉTADONNÉES : c'est lui que lisent les autres listes de l'écran
-		# (les monstres, la fiche) pour se garnir. Le nom affiché, lui, est celui de la configuration.
+		# Le système reste dans les MÉTADONNÉES : c'est lui que lisent les autres listes de l'écran
+		# (monstres, fiche) pour se garnir. Le nom affiché est celui de la configuration.
 		_choix_systeme.add_item(configuration.nom_du_jeu)
 		_choix_systeme.set_item_metadata(
 			_choix_systeme.item_count - 1, configuration.systeme_de_regles
 		)
 
-	# ⚠️ LA REPRISE GAGNE : un choix repris du dernier essai (restaurer_les_choix, appelé plus tard) reste le choix
-	# de l'auteur — ce défaut ne s'applique donc qu'à une arène fraîche.
-	# ⭐⭐⭐ L'ARÈNE OUVRE SUR LA CONFIGURATION PAR DÉFAUT DU JEU (demande de l'auteur, 21 déc. 2026 : « la configuration
-	# par défaut quand on lance le jeu normal (pas en debug arène) est defaut.tres, et pas defaut_wizardry… l'arène doit
-	# charger sur le même défaut, on choisit ensuite la configuration qu'on veut utiliser »).
-	#
-	# ⚠️⚠️ ON DEMANDE AU JEU, ON NE DEVINE PAS : `GameState.CONFIGURATION_DEFAUT` est le chemin que le jeu lit à son
-	# démarrage, et c'est CE chemin-là que l'arène propose. Lire la configuration ACTIVE ne suffisait pas : un essai
-	# précédent a pu en appliquer une autre, et l'arène s'ouvrait alors sur un fichier qui n'est pas le défaut du jeu —
-	# exactement ce que l'auteur a vu. L'ancien défaut, lui, cherchait une configuration d100 PAR LE NOM du système.
-	#
-	# ⚠️ La reprise des choix garde la priorité : ce défaut ne vaut que pour une arène fraîche (voir `restaurer_les_choix`).
-	#
-	# ⭐⭐⭐⚠️⚠️ TROIS NIVEAUX, DANS CET ORDRE — ET C'EST UN CORRECTIF, PAS UNE PRÉFÉRENCE (21 déc. 2026, mesuré). Cette
-	# fonction est rejouée à CHAQUE rebâtiment (`_tout_rebatir` : un compteur qu'on bouge, une mission, une carte), et
-	# elle reposait le défaut du jeu à chaque fois. Or `_appliquer_la_configuration_choisie`, plus loin dans
-	# `_remplir_l_ecran`, applique ce que le sélecteur MONTRE : l'essai repassait donc en classique au premier
-	# rebâtiment — les compteurs disparaissaient, le compte retombait à six et cinq, et l'auteur ne pouvait plus régler
-	# ses quantités. Le symptôme mesuré : « après 9 / 8 : compte=6/5 ».
-	#
-	# 1) le choix EN COURS (un rebâtiment ne doit rien changer), 2) la MÉMOIRE du dernier essai (une arène fraîche
-	# retrouve ce qu'on jouait), 3) le DÉFAUT DU JEU — la demande de l'auteur, qui vaut pour une arène neuve.
+	# TROIS NIVEAUX, DANS CET ORDRE : 1) le choix EN COURS — la fonction est rejouée à CHAQUE
+	# rebâtiment (`_tout_rebatir`), un rebâtiment ne doit donc rien changer ; 2) la MÉMOIRE du dernier
+	# essai ; 3) le DÉFAUT DU JEU, `GameState.CONFIGURATION_DEFAUT`, le chemin que le jeu lit à son
+	# démarrage — c'est lui qu'on propose pour une arène fraîche, pas la configuration active, qu'un
+	# essai précédent a pu changer. La reprise des choix garde la priorité (voir `restaurer_les_choix`).
 	var chemin := choisi
 	if chemin.is_empty():
 		chemin = str(_memoire.get("configuration", ""))
@@ -790,27 +641,22 @@ func _remplir_systemes() -> void:
 		chemin = GameState.CONFIGURATION_DEFAUT
 	var sienne := _configurations.find(chemin)
 	if sienne < 0:
-		# Repli : le chemin voulu n'est pas dans la liste (fichier absent, ou renommé) — on propose alors l'ACTIVE, qui
-		# est ce que la partie joue réellement. ⚠️ Si elle manque aussi, l'arène reste sur la première de la liste :
-		# elle ne peut pas ne rien montrer.
+		# Repli : chemin absent de la liste (fichier absent ou renommé), on propose l'ACTIVE, ce que la
+		# partie joue réellement. Si elle manque aussi, l'arène reste sur la première de la liste.
 		var active := ConfigurationPartie.get_active()
 		if active != null and not active.resource_path.is_empty():
 			sienne = _configurations.find(active.resource_path)
 	if sienne >= 0:
 		_choix_systeme.selected = sienne
-		# ⭐ Et on la RETIENT pour les rebâtiments suivants : c'est ce chemin-là qui a décidé, défaut du jeu compris.
+		# Retenue pour les rebâtiments suivants : c'est ce chemin-là qui a décidé, défaut du jeu compris.
 		_configuration_choisie = _configurations[sienne]
-		# ⚠️⚠️ ET ON N'ANNONCE PAS LE MODE ICI (correctif du 21 déc. 2026, mesuré). `_appliquer_le_mode` lit la
-		# configuration ACTIVE, et À CET INSTANT la configuration choisie n'est pas encore active : c'est
-		# `_appliquer_la_configuration_choisie`, plus loin dans `_remplir_l_ecran`, qui la rend active PUIS relit le mode.
-		# L'annoncer ici lisait donc la configuration de la PARTIE — mesuré, c'était la classique du jeu — et tout ce qui
-		# dépend du mode en souffrait : l'essai se croyait en classique, il se recadrait aux plafonds du jeu, et les
-		# quantités revenaient à six et cinq quoi que l'auteur règle. Le mode se lit LÀ OÙ IL EST VRAI, une étape plus
-		# loin, et la phrase du mode suit dans la même image.
+		# Le mode n'est PAS annoncé ici : `_appliquer_le_mode` lit la configuration ACTIVE, et celle
+		# qu'on vient de choisir ne l'est pas encore. C'est `_appliquer_la_configuration_choisie`, plus
+		# loin dans `_remplir_l_ecran`, qui la rend active PUIS relit le mode.
 		return
 
-	# ⭐⭐⭐ LE MODE SUIT LA CONFIGURATION ACTIVE (21 déc. 2026) : on voit donc d'un coup d'œil ce que la PARTIE joue
-	# aujourd'hui — et c'est LUI qui recadre les compteurs d'emplacements et leurs plafonds, juste après.
+	# Le mode suit la configuration active, et c'est lui qui recadre les compteurs d'emplacements et
+	# leurs plafonds.
 	_appliquer_le_mode()
 
 
@@ -824,32 +670,23 @@ func _remplir_distances(liste: OptionButton) -> void:
 
 
 func _remplir_joueurs() -> void:
-	# ⭐⭐⭐⭐⭐ LE ROSTER NOMMÉ PAR LA CONFIGURATION, SINON TOUS LES PERSONNAGES DU SYSTÈME REGARDÉ.
+	# Le roster nommé par la configuration, sinon tous les personnages du système regardé.
 	#
-	# ⚠️⚠️ CE QUI SE PASSAIT, ET QUE L'AUTEUR A REMONTÉ LE 7 JANVIER 2027 (« pourquoi dans l'arène la configuration par
-	# défaut ne me charge pas tous les personnages d20 disponibles dans Characters ? Je n'ai pas spécifié de dossier de
-	# roster, mais il ne charge que le dossier d20_roster malgré tout ») : l'arène lisait `configuration.get_roster()`,
-	# qui ne rend JAMAIS vide pour un système connu — il retombe sur `GameState.ROSTERS_PAR_SYSTEME` (« Roster_d20 » /
-	# « Roster_d100 »). Le repli « tout le dossier » écrit ici ne pouvait donc PAS se produire, et ses personnages d20
-	# rangés ailleurs que dans `Roster_d20` (le dossier d'essai `d20/`, ou tout dossier qu'il crée) restaient invisibles.
-	# ⭐ Le repli de `get_roster` est la règle d'un NOUVEAU JEU — elle garde la main sur ce qu'une partie charge —, mais
-	# elle n'a pas à décider de ce qu'un OUTIL de mise au point montre : l'arène lit donc le CHAMP écrit par l'auteur
-	# (`roster_de_depart`), et rien d'autre.
-	#
-	# ⭐⭐ ET LE SYSTÈME TRIE, COMME POUR LES MONSTRES (deux règles, et la même logique) :
-	#   • un roster NOMMÉ est lu TEL QUEL et sans filtre — la configuration EST le système, c'est sa demande du
-	#     15 déc. 2026 (« le fichier de config ne charge pas le roster, j'ai aussi les personnages d20 en d100 ») ;
-	#   • sans roster nommé, on liste `Resources/Characters` EN ENTIER, SOUS-DOSSIERS COMPRIS (c'est ce qui fait
-	#     apparaître un dossier de travail dès qu'on le crée), et l'on garde les fiches du système regardé.
-	# ⚠️ Le CHEMIN parle d'abord (« Roster_d100/… »), la FICHE ensuite (`FicheEntite.systeme`) : les personnages SRPG
-	# déclarent le leur (2) et ceux de d100 aussi (1), tandis que ceux de d20 ne l'écrivent pas et prennent le défaut du
-	# moteur — c'est ce qui évite de proposer les personnages d'un autre jeu tout en ne cachant pas les siens.
+	# L'arène lit le CHAMP écrit par l'auteur (`ConfigurationPartie.roster_de_depart`), pas
+	# `get_roster()` : ce dernier ne rend jamais vide pour un système connu, il retombe sur
+	# `GameState.ROSTERS_PAR_SYSTEME`. Ce repli est la règle d'un NOUVEAU JEU, pas celle d'un outil de
+	# mise au point.
+	#   • un roster NOMMÉ est lu TEL QUEL et sans filtre — la configuration EST le système ;
+	#   • sans roster nommé, on liste `DOSSIER_JOUEURS` EN ENTIER, SOUS-DOSSIERS COMPRIS (un dossier de
+	#     travail apparaît dès qu'on le crée), et l'on garde les fiches du système regardé.
+	# Le CHEMIN parle d'abord (« Roster_d100/… »), la FICHE ensuite (`FicheEntite.systeme`, absent des
+	# fiches d20, qui prennent alors le défaut du moteur).
 	var configuration := ConfigurationPartie.get_active()
 	var nommé := "" if configuration == null else configuration.roster_de_depart.strip_edges()
 	var chemins := PackedStringArray()
 	if not nommé.is_empty():
-		# ⚠️ `roster_de_depart` peut être un CHEMIN complet ou un simple NOM relatif aux personnages : c'est la
-		# convention de `lister_rosters`, et on la respecte.
+		# `roster_de_depart` peut être un CHEMIN complet ou un simple NOM relatif aux personnages :
+		# convention de `lister_rosters`.
 		var dossier := nommé if nommé.begins_with("res://") else "%s/%s" % [DOSSIER_JOUEURS, nommé]
 		chemins = _fichiers(dossier)
 	else:
@@ -869,13 +706,11 @@ func _remplir_joueurs() -> void:
 		liste.selected = clampi(garde, 0, liste.item_count - 1)
 
 
-## ⭐⭐⭐ LE SYSTÈME D'UNE FICHE DE PERSONNAGE, POUR L'ARÈNE : le CHEMIN d'abord (« Roster_d100/… »), la FICHE ensuite
-## (son champ `systeme`, absent des fiches de d20 — il vaut alors le défaut du moteur, D20). C'est le pendant exact de ce
-## que `_remplir_monstres` fait avec le chemin, la fiche en plus.
+## Le système d'une fiche de personnage : le CHEMIN d'abord (« Roster_d100/… »), la FICHE ensuite (son
+## champ `systeme`, absent des fiches de d20 — il vaut alors le défaut du moteur, D20).
 ##
-## ⚠️ Rend -1 quand rien ne parle : l'appelant écarte alors la fiche du système regardé (contrairement aux monstres, dont
-## une fiche non classée SUIT le système regardé). La différence est dans la donnée, pas dans l'intention : un monstre
-## n'écrit pas son système, une fiche de personnage l'écrit déjà dès qu'elle vient d'un autre jeu.
+## Rend -1 quand rien ne parle : l'appelant écarte alors la fiche du système regardé, contrairement
+## aux monstres dont une fiche non classée SUIT le système regardé.
 func _systeme_de_la_fiche(chemin: String) -> int:
 	var du_chemin := _systeme_du_chemin(chemin)
 	if du_chemin >= 0:
@@ -886,13 +721,12 @@ func _systeme_de_la_fiche(chemin: String) -> int:
 
 func _remplir_monstres() -> void:
 	var systeme: int = int(_choix_systeme.get_item_metadata(_choix_systeme.selected))
-	# ⭐⭐⭐ LE DOSSIER DE MONSTRES DE LA CONFIGURATION PASSE EN PREMIER (demande de l'auteur, 15 déc.
-	# 2026). Ce champ n'existe QUE pour l'arène : en jeu, une rencontre est une ressource qui nomme
-	# elle-même ses créatures, donc aucun dossier n'est jamais lu (voir ConfigurationPartie).
+	# Le dossier de monstres de la configuration passe en premier. Ce champ n'existe QUE pour l'arène :
+	# en jeu, une rencontre nomme elle-même ses créatures, aucun dossier n'est lu (voir
+	# ConfigurationPartie).
 	#
-	# ⚠️ Quand il est rempli, on le lit TEL QUEL et sans filtre : la configuration EST le système, il
-	# n'y a plus rien à trier. Sinon — le cas de toutes les configurations d'avant — on garde le
-	# comportement d'origine, qui range les monstres par le mot porté par leur chemin.
+	# Rempli, il est lu TEL QUEL et sans filtre : la configuration EST le système. Vide, les monstres
+	# sont rangés par le mot porté par leur chemin.
 	var du_systeme := PackedStringArray()
 	var dossier := ""
 	var configuration := ConfigurationPartie.get_active()
@@ -902,15 +736,14 @@ func _remplir_monstres() -> void:
 		du_systeme = _fichiers(dossier)
 	for chemin in (PackedStringArray() if not dossier.is_empty() else _fichiers(DOSSIER_MONSTRES)):
 		# Tous les sous-dossiers sont déjà là (voir _fichiers) : ce qui range un monstre dans un
-		# système, c'est le mot que porte son CHEMIN, pas son dossier immédiat. Une fiche qui ne
-		# nomme aucun système est « non classée » et suit celui qu'on regarde — l'arène est un outil
-		# de mise au point, elle ne cache jamais un fichier qu'on vient d'écrire.
+		# système, c'est le mot que porte son CHEMIN, pas son dossier immédiat. Une fiche qui ne nomme
+		# aucun système est « non classée » et suit celui qu'on regarde.
 		var sien := _systeme_du_chemin(chemin)
 		if sien < 0 or sien == systeme:
 			du_systeme.append(chemin)
 	if du_systeme.is_empty():
-		# ⚠️ Le repli ne vaut QUE pour l'ancien chemin : une configuration qui nomme un dossier vide
-		# ne doit pas se rabattre sur tout le catalogue, sinon elle ne veut plus rien dire.
+		# Le repli ne vaut QUE sans dossier nommé : une configuration qui nomme un dossier vide ne doit
+		# pas se rabattre sur tout le catalogue.
 		if dossier.is_empty():
 			du_systeme = _fichiers(DOSSIER_MONSTRES) # repli : un système sans dossier dédié montre tout
 	du_systeme.sort()
@@ -929,10 +762,8 @@ func _remplir_monstres() -> void:
 func _remplir_tables() -> void:
 	_tables.clear()
 	_choix_table.clear()
-	# ⭐⭐⭐ LE DOSSIER DE RENCONTRES DE LA CONFIGURATION PASSE EN PREMIER (demande de l'auteur, 15 déc.
-	# 2026). Il n'a aucun effet en jeu : c'est l'arène qui a besoin d'une liste, et elle ne doit pas
-	# proposer les rencontres d'un autre jeu. Vide, on garde le dossier général — le comportement
-	# d'avant.
+	# Le dossier de rencontres de la configuration passe en premier : sans effet en jeu, il évite de
+	# proposer les rencontres d'un autre jeu. Vide, c'est `DOSSIER_RENCONTRES`.
 	var dossier := DOSSIER_RENCONTRES
 	var configuration := ConfigurationPartie.get_active()
 	if configuration != null and not configuration.dossier_rencontres.is_empty():
@@ -941,8 +772,8 @@ func _remplir_tables() -> void:
 		var table: TableDonjon = load(chemin)
 		if table != null and not table.rencontres_possibles.is_empty():
 			_tables.append(table)
-			# ⚠️ Le dossier affiché entre parenthèses est nettoyé de son slash final : un dossier
-			# écrit « .../d100_ps4/ » donne un chemin avec un double slash, dont `get_file()` est vide.
+			# Le dossier affiché entre parenthèses est nettoyé de son slash final : un dossier écrit
+			# « .../d100_ps4/ » donne un chemin avec un double slash, dont `get_file()` est vide.
 			_choix_table.add_item("%s  (%s)" % [
 				chemin.get_file().get_basename(), _dossier_de(chemin)
 			])
@@ -976,32 +807,23 @@ func _remplir_entrees() -> void:
 ## 3. LES CHOIX
 ## ==============================================================================
 
-## ⭐ LE SYSTÈME QUE L'ARÈNE LIT. Tant qu'elle est ouverte, c'est SON sélecteur qui décide : c'est
-## lui qui dit comment une fiche se lit (les libellés « CA »/« Déf », les caractéristiques du d100),
-## quels monstres sont proposés, et dans quel système se jouera l'essai suivant.
+## Le système que lit l'arène : tant qu'elle est ouverte, son sélecteur décide de la lecture des
+## fiches (« CA »/« Déf », caractéristiques du d100), des monstres proposés et du système de l'essai.
 ##
-## La PARTIE, elle, n'en perd rien : son système est mis de côté en entrant l'arène
-## (_systeme_mis_de_cote) et lui est rendu en sortant (_exit_tree). Sans cette reprise, on revenait
-## d'un essai en d100 avec un sélecteur en d100… et des fiches affichées en d20 — parce que
-## _restituer venait de rendre le sien à la partie. Deux choses distinctes, et c'est la seconde qui
-## doit être vraie ici : la partie garde son système, l'OUTIL lit le sien.
+## La PARTIE n'en perd rien : son système est mis de côté en entrant l'arène (_systeme_mis_de_cote) et
+## lui est rendu en sortant (_exit_tree). La partie garde son système, l'OUTIL lit le sien.
 func _ecrire_le_systeme_de_l_ecran() -> void:
 	_appliquer_la_configuration_choisie()
 
 
-## ⭐⭐⭐ APPLIQUER LA CONFIGURATION QUE LE SÉLECTEUR MONTRE (demande de l'auteur, 15 déc. 2026).
+## Applique la configuration que le sélecteur montre : les dossiers de définitions (classes, races)
+## viennent d'elle, et c'est `ConfigurationPartie.appliquer` qui les fait relire par
+## `DefinitionsPersonnage` — poser le SYSTÈME ne suffit pas.
 ##
-## C'est LE geste qui manquait : poser le SYSTÈME ne suffit pas. Les dossiers de définitions (classes,
-## races) viennent de la configuration, et c'est `ConfigurationPartie.appliquer` qui les fait relire
-## par `DefinitionsPersonnage` — sans lui, le moteur garde les dossiers du jeu et retombe sur les
-## classes construites en code.
-##
-## ⚠️ `appliquer(false)` : la partie et sa guilde ne sont PAS touchées, aucun roster n'est chargé ici.
-## C'est l'arène qui garnit sa propre liste de joueurs, depuis le roster de la configuration.
-##
-## ⚠️⚠️ `appliquer` fait aussi de cette configuration l'ACTIVE (`active = self`). C'est celle que
-## lisent `get_mode_montee` et les autres réglages de partie : l'arène la met donc de côté à l'entrée et
-## la rend à la sortie (voir _configuration_mise_de_cote), exactement comme le système de la partie.
+## `appliquer(false)` : la partie et sa guilde ne sont PAS touchées, aucun roster n'est chargé ici,
+## l'arène garnit sa propre liste de joueurs. `appliquer` fait aussi de cette configuration l'ACTIVE
+## (`active = self`), lue par `get_mode_montee` et les autres réglages de partie : elle est mise de
+## côté à l'entrée et rendue à la sortie (voir _configuration_mise_de_cote).
 func _appliquer_la_configuration_choisie() -> void:
 	var index := _choix_systeme.selected
 	if index < 0 or index >= _configurations.size():
@@ -1010,46 +832,34 @@ func _appliquer_la_configuration_choisie() -> void:
 	if configuration == null:
 		return
 	configuration.appliquer(false)
-	# ⚠️ `appliquer` recopie le système de la configuration dans la partie : c'est ce que faisait
-	# l'ancien sélecteur, et les autres listes de l'écran (monstres, fiches) continuent de le lire là.
+	# `appliquer` recopie le système de la configuration dans la partie : les autres listes de l'écran
+	# (monstres, fiches) continuent de le lire là.
 	_remplir_monstres()
-	# ⭐⭐⭐ ET LE MODE APRÈS, PAS AVANT (correctif du 21 déc. 2026) : `_remplir_systemes` l'applique pour l'afficher,
-	# mais À CE MOMENT-LÀ la configuration choisie n'est pas encore active — c'est cette fonction-ci qui la rend
-	# active. L'écran pouvait donc annoncer le mode d'une AUTRE configuration, et depuis que les sélecteurs MISSION et
-	# CARTE s'effacent en classique, ça se voyait : ils restaient cachés sur une arène stratégique fraîche. Le mode se
-	# relit donc là où il est vrai. ⚠️ `_appliquer_le_mode` ne rebâtit rien : aucun risque de boucle.
+	# Le mode APRÈS, PAS AVANT : c'est cette fonction-ci qui rend la configuration active, et
+	# `_appliquer_le_mode` lit la configuration active. `_appliquer_le_mode` ne rebâtit rien.
 	_appliquer_le_mode()
 
 
 func _sur_systeme_change(index: int) -> void:
-	# Le sélecteur ÉCRIT le système de la partie ET applique la configuration : c'est un outil d'essai,
-	# et c'est ainsi qu'on voit la fiche, les monstres et les règles basculer ENSEMBLE.
-	# ⚠️ Une partie réelle n'en change jamais, et une configuration ne réécrit aucun fichier.
+	# Le sélecteur ÉCRIT le système de la partie ET applique la configuration : fiche, monstres et règles
+	# basculent ENSEMBLE. Une partie réelle n'en change jamais, et aucun fichier n'est réécrit.
 	if index < 0 or index >= _configurations.size():
 		return
-	# ⭐⭐⭐ LE CHOIX SE RETIENT ICI (21 déc. 2026) : c'est la seule porte du CHOIX de configuration — le clic, et la
-	# reprise d'un essai qui passe par la même. Le widget, lui, ne survit pas aux rebâtiments : voir `_remplir_systemes`.
+	# Seule porte du CHOIX de configuration (le clic, et la reprise d'un essai) : le widget ne survit pas
+	# aux rebâtiments, voir `_remplir_systemes`.
 	_configuration_choisie = _configurations[index]
-	# ⚠️⚠️ ON SE SERT DU PARAMÈTRE, ET CE N'EST PAS COSMÉTIQUE : `_appliquer_la_configuration_choisie` lit
-	# `_choix_systeme.selected`, jamais l'index reçu. Le widget, lui, met `selected` à jour AVANT d'émettre —
-	# mais un appel qui passe l'index sans y toucher ne changeait donc RIEN, et c'est exactement ce qu'a attrapé
-	# `test_un_essai_ne_laisse_pas_son_systeme_a_la_partie` : le sélecteur semblait changer de système, et la
-	# partie gardait le sien. On synchronise donc la liste sur ce qu'on nous dit d'appliquer.
+	# On synchronise la liste sur l'index reçu : `_appliquer_la_configuration_choisie` lit
+	# `_choix_systeme.selected`, jamais l'index passé.
 	if _choix_systeme.selected != index:
 		_choix_systeme.selected = index
 	_appliquer_la_configuration_choisie()
-	# ⭐⭐⭐ ET LE MODE AVEC (21 déc. 2026) : il appartient à la configuration qu'on vient d'appliquer, donc changer de
-	# configuration peut changer de mode — et avec lui les plafonds d'emplacements, que les compteurs affichent.
-	# ⚠️ ON NE REBÂTIT PAS ICI, VOLONTAIREMENT : cette porte est rejouée par la reprise des choix (voir
-	# `restaurer_les_choix`), et rebâtir depuis là ferait tourner l'écran en boucle. La phrase du mode annonce les
-	# plafonds, et les rangées en trop ne comptent pas (voir `_joueurs_choisis`).
+	# Le mode appartient à la configuration qu'on vient d'appliquer : changer de configuration peut donc
+	# changer de mode, et avec lui les plafonds que les compteurs affichent. On ne rebâtit PAS ici,
+	# cette porte est rejouée par la reprise des choix (voir `restaurer_les_choix`).
 	_appliquer_le_mode()
-	# ⭐⭐ LES JOUEURS SUIVENT : le roster vient de la configuration, donc la liste change avec elle.
+	# Les joueurs suivent : le roster vient de la configuration.
 	_remplir_joueurs()
-	# ⭐⭐ ET LES RENCONTRES AUSSI (correctif du 15 déc. 2026 : « je n'ai que celles du d100 quel que
-	# soit le fichier de config choisi ») : leur dossier vient lui aussi de la configuration, et
-	# `_remplir_tables` regarnit les entrées dans la foulée. Sans cet appel, changer de configuration
-	# laissait la liste des rencontres de la précédente.
+	# Les rencontres aussi : leur dossier vient de la configuration.
 	_remplir_tables()
 
 
@@ -1085,9 +895,8 @@ func _sur_entree_choisie(index: int) -> void:
 func _garnir_monstres(groupes: Array) -> void:
 	var slot: int = 0
 	for groupe in groupes:
-		# ⚠️⚠️ LE PLAFOND EST CELUI DE L'ESSAI (21 déc. 2026), donc celui du MODE : cinq en classique et en tactique,
-		# jusqu'à douze en stratégique. Une rencontre qui apporte plus de groupes que d'emplacements en laisse à la
-		# porte — et le mode stratégique existe précisément pour qu'elle n'en laisse plus.
+		# Le plafond est celui de l'essai, donc du MODE : au-delà de `_nb_monstres` groupes, la
+		# rencontre en laisse à la porte.
 		if slot >= _nb_monstres:
 			break
 		var fiche: FicheEntite = groupe.get("fiche")
@@ -1110,9 +919,8 @@ func _vider_monstres() -> void:
 		_remplir_distances(_distances[i])
 
 
-## Bascule le sélecteur sur le système de la fiche qu'on vient de charger (une rencontre du
-## classeur dit le sien par son chemin, où qu'elle soit rangée). Un chemin muet ne change rien :
-## rien n'est plus déroutant qu'un sélecteur qui bouge tout seul.
+## Bascule le sélecteur sur le système de la fiche qu'on vient de charger (une rencontre du classeur
+## dit le sien par son chemin, où qu'elle soit rangée). Un chemin muet ne change rien.
 func _suivre_le_systeme_de(chemin: String) -> void:
 	var cible := _systeme_du_chemin(chemin)
 	if cible < 0 or int(_choix_systeme.get_item_metadata(_choix_systeme.selected)) == cible:
@@ -1122,41 +930,27 @@ func _suivre_le_systeme_de(chemin: String) -> void:
 
 
 ## ==============================================================================
-## 3 bis. LE MODE, LE NOMBRE D'EMPLACEMENTS, ET LA MISSION (21 déc. 2026)
+## 3 bis. LE MODE, LE NOMBRE D'EMPLACEMENTS, ET LA MISSION
 ## ==============================================================================
 ##
-## ⚠️⚠️ CE BLOC REMPLACE LA CASE À COCHER DU 16 DÉCEMBRE, ET IL FAIT PLUS QU'ELLE : la case ne savait dire que
-## « tactique ou pas », donc elle ne pouvait rien dire du NOMBRE d'unités — or c'est justement ce que le mode
-## stratégique débloque. Le mode vient maintenant de la CONFIGURATION (décision de l'auteur), et l'arène s'y adapte.
+## Le mode vient de la CONFIGURATION, et l'arène s'y adapte : c'est lui qui décide du NOMBRE d'unités
+## que débloque le mode stratégique, et des plafonds des deux compteurs.
 
-## ⚠️ IL Y AVAIT ICI `_plafond_de_l_arene()`, un plafond qui « suivait la carte » : il est SUPPRIMÉ (21 déc. 2026, règle
-## de l'auteur : « pas de maxi »). Un plafond, même généreux, finissait toujours par rogner une carte — l'arène ne passe
-## au combat que les rangées de son COMPTE. À sa place : `EMPLACEMENTS_SANS_MAXI` pour la borne du widget, et
-## `_depart_des_joueurs` / `_depart_des_monstres` pour le point de départ et le minimum.
-
-
-## ⭐⭐⭐ LE POINT DE DÉPART DE L'ÉQUIPE, QUI EST AUSSI SON MINIMUM (règle de l'auteur, 21 déc. 2026 : « défaut à 6/6 (ou
-## selon la carte s'il y en a une), réglage possible, mini à 6/6 ou valeurs de la carte »).
-##
-## ⚠️⚠️ CE N'EST PLUS UN PLAFOND, ET C'EST TOUT LE CHANGEMENT : c'était lui qui rognait les cartes (l'arène ne passe au
-## combat que les rangées de son COMPTE). Un essai à plateau peut désormais demander autant d'unités qu'il veut — voir
-## `EMPLACEMENTS_SANS_MAXI` —, et cette valeur-ci n'est que son POINT DE DÉPART, celui que l'auteur verra en ouvrant.
-##
-## ⭐ LA CARTE COMMANDE, ELLE SEULE SAIT : elle seule connaît le nombre de places qu'elle a peintes, et c'est aussi ce
-## qui permet de RETIRER des unités d'une carte (le curseur descend jusqu'à ce qu'elle propose). Sans carte : six.
+## Point de départ de l'équipe, qui est aussi son MINIMUM : la carte d'abord (elle seule connaît le
+## nombre de places qu'elle a peintes, ce qui permet aussi de RETIRER des unités), sinon six, sinon le
+## plafond du jeu en classique. Voir `EMPLACEMENTS_SANS_MAXI` pour la borne du widget.
 func _depart_des_joueurs() -> int:
 	var de_la_carte := _places_de_la_carte()
 	if de_la_carte > 0:
 		return de_la_carte
-	# ⚠️⚠️ EN CLASSIQUE, LE DÉPART RESTE CELUI DU JEU (six héros, cinq monstres) : ce mode ne se règle pas, et c'est
-	# aussi ce que ses rangées doivent porter — les essais de l'arène vérifient ces deux chiffres.
+	# En classique, le départ est celui du JEU : ce mode ne se règle pas.
 	if GameConstants.les_plafonds_tombent(_le_mode_de_l_essai()):
 		return EMPLACEMENTS_SANS_CARTE
 	return GameConstants.PLAFOND_DE_LA_TROUPE
 
 
-## LE POINT DE DÉPART DE MONSTRES : même règle, l'autre camp (la carte d'abord, six en mode à plateau, cinq en
-## classique).
+## Point de départ des monstres : même règle, l'autre camp (la carte d'abord, six en mode à plateau,
+## cinq en classique).
 func _depart_des_monstres() -> int:
 	var de_la_carte := _ennemis_de_la_carte()
 	if de_la_carte > 0:
@@ -1166,21 +960,15 @@ func _depart_des_monstres() -> int:
 	return GameConstants.PLAFOND_DE_MONSTRES
 
 
-## ⭐⭐⭐ LE MODE QUE CET ESSAI VA JOUER (21 déc. 2026) : celui de la configuration choisie, SAUF quand l'essai joue
-## une mission — une mission EST stratégique (sa carte, ses deux camps sans plafond), donc elle impose son mode.
-##
-## ⚠️⚠️ C'EST LA SEULE CORRECTION QUE L'ARÈNE S'AUTORISE : partout ailleurs elle ne fait que MONTRER le mode de la
-## configuration. Un essai de mission en classique n'aurait aucun sens — l'écran d'origine ne connaît pas les missions.
+## Le mode que cet essai va jouer : celui de la configuration choisie, sauf si une mission ou une carte
+## est choisie — elles imposent le mode stratégique, seul mode qui sait lire un plateau peint.
+## C'est la seule correction que l'arène s'autorise : partout ailleurs elle ne fait que MONTRER le
+## mode de la configuration.
 func _le_mode_de_l_essai() -> int:
-	# ⭐⭐⭐ UNE MISSION OU UNE CARTE IMPOSE LE STRATÉGIQUE (21 déc. 2026) : une mission EST stratégique, et une carte
-	# de niveau aussi — c'est le seul mode qui sait lire un plateau peint et deux camps posés dessus.
 	if _une_mission_est_choisie() or _une_carte_est_choisie():
 		return GameConstants.ModeDeCombat.STRATEGIQUE
-	# ⭐⭐⭐⚠️⚠️ LA CONFIGURATION CHOISIE D'ABORD, L'ACTIVE ENSUITE (correctif du 21 déc. 2026, mesuré). Le mode de
-	# l'essai est celui de la configuration que l'arène MONTRE (`_configuration_choisie`, ou celle que la mémoire
-	# ramène). Lire l'ACTIVE ne tombait pas au bon moment : `_remplir_l_ecran` demande son mode AVANT d'appliquer la
-	# configuration choisie, et l'active était encore celle de la PARTIE — d'où des rangées bâties pour l'autre mode,
-	# que les essais de l'arène ont attrapées (« Cinq côté monstres (obtenu 6, attendu 5) »).
+	# La configuration CHOISIE d'abord, l'ACTIVE ensuite : `_remplir_l_ecran` demande son mode AVANT
+	# d'appliquer la configuration choisie, et l'active est encore celle de la PARTIE.
 	var chemin := _configuration_choisie
 	if chemin.is_empty():
 		chemin = str(_memoire.get("configuration", ""))
@@ -1194,28 +982,24 @@ func _le_mode_de_l_essai() -> int:
 	return configuration.mode_effectif()
 
 
-## Y A-T-IL UNE MISSION DE CHOISIE ? ⚠️ L'entrée 0 du sélecteur est « — aucune — » : c'est elle qui répond non.
+## Y a-t-il une mission de choisie ? L'entrée 0 du sélecteur est « — aucune — » : c'est elle qui répond non.
 func _une_mission_est_choisie() -> bool:
 	return _choix_mission != null and _choix_mission.selected > 0
 
 
-## LE MODE, MONTRÉ ET APPLIQUÉ AUX COMPTEURS : appelé quand la configuration change (voir `_remplir_systemes`) et
-## après une reprise. ⭐ Il ne pose RIEN sur la configuration : il lit et il affiche.
+## Le mode, montré et appliqué aux compteurs : appelé quand la configuration change (voir
+## `_remplir_systemes`) et après une reprise. Il ne pose RIEN sur la configuration : il lit et affiche.
 ##
-## ⚠️⚠️ IL NE REBÂTIT PAS L'ÉCRAN, ET C'EST VOULU : c'est `_remplir_l_ecran` qui décide des rangées, et la reprise des
-## choix repasse par ici — rebâtir depuis cette porte ferait tourner l'écran en boucle. Les rangées en trop ne gênent
-## pas : ce sont `_nb_joueurs` et `_nb_monstres` qui font foi quand on lit les choix (voir `_joueurs_choisis` et
-## `_rencontre_choisie`), et la phrase du mode les annonce.
+## IL NE REBÂTIT PAS L'ÉCRAN : c'est `_remplir_l_ecran` qui décide des rangées, et la reprise des choix
+## repasse par ici. Les rangées en trop ne gênent pas : `_nb_joueurs` et `_nb_monstres` font foi quand on
+## lit les choix (voir `_joueurs_choisis` et `_rencontre_choisie`).
 func _appliquer_le_mode() -> void:
 	var mode := _le_mode_de_l_essai()
 	if _etiquette_mode != null:
 		_etiquette_mode.text = _phrase_du_mode(mode)
-	# ⭐⭐⭐ EN CLASSIQUE, LA MISSION ET LA CARTE S'EFFACENT (demande de l'auteur, 21 déc. 2026 : « dans l'arène quand on
-	# charge une configuration en mode classique on peut masquer les sélecteurs mission et map qui ne servent pas »).
-	# L'écran d'origine ne connaît ni plateau peint ni objectif : les proposer promettrait ce que l'essai ne joue pas.
-	# ⚠️⚠️ EN TACTIQUE ILS RESTENT, ET C'EST VOULU (« la map peut toujours servir en tactique je suppose ») : une
-	# mission s'y joue, et une carte y donne son plateau — et dès qu'on en choisit une, l'essai passe en stratégique,
-	# donc les deux sélecteurs se remontrent puisqu'il n'est plus classique.
+	# En classique, la mission et la carte s'effacent : l'écran d'origine ne connaît ni plateau peint ni
+	# objectif. En tactique ils restent (une mission s'y joue, une carte y donne son plateau), et en choisir
+	# une fait passer l'essai en stratégique, donc les remontre.
 	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
 	if _titre_mission != null:
 		_titre_mission.visible = not cache
@@ -1225,13 +1009,9 @@ func _appliquer_le_mode() -> void:
 		_titre_carte.visible = not cache
 	if _choix_carte != null:
 		_choix_carte.visible = not cache
-	# ⭐⭐⭐ LES DEUX COMPTEURS NE SE MONTRENT PAS EN CLASSIQUE (21 déc. 2026, demande de l'auteur) : c'est le mode des
-	# plafonds du JEU — six héros, cinq monstres —, et il n'y a donc rien à y régler. Dans les deux modes à plateau ils se
-	# montrent et montent AUSSI HAUT QU'ON VEUT (règle de l'auteur : « pas de maxi, mini à 6/6 ou valeurs de la carte »).
-	#
-	# ⚠️⚠️ ET EN CLASSIQUE, LE COMPTE REDESCEND AUX PLAFONDS DU JEU : les rangées en trop — celles d'un essai
-	# stratégique qui en comptait douze — restent à l'écran (on ne les retire pas sous le curseur), mais elles ne
-	# partent pas au combat. C'est la promesse d'hier, intacte : c'est `_nb_*` qui fait foi quand on lit les choix.
+	# Les deux compteurs ne se montrent pas en classique : ce mode applique les plafonds du JEU (six
+	# héros, cinq monstres), il n'y a rien à y régler. En classique le compte redescend à ces plafonds :
+	# les rangées en trop restent à l'écran mais ne partent pas au combat, `_nb_*` fait foi.
 	if _spin_joueurs != null:
 		_spin_joueurs.visible = not cache
 		_spin_joueurs.min_value = _depart_des_joueurs()
@@ -1246,17 +1026,14 @@ func _appliquer_le_mode() -> void:
 		_nb_joueurs = GameConstants.PLAFOND_DE_LA_TROUPE
 		_nb_monstres = GameConstants.PLAFOND_DE_MONSTRES
 	else:
-		# ⭐⭐⭐ LE MINIMUM EST CELUI DU MODE (règle de l'auteur) : six et six, ou ce que la carte peint. On ne descend pas
-		# plus bas — c'est le sens du « mini à 6/6 » —, et il n'y a PAS de maximum.
-		# ⚠️ On ne REBÂTIT pas ici (voir l'avertissement plus haut) : si ce relèvement ajoute des emplacements, leurs
-		# rangées apparaîtront au prochain rebâtiment — le compte, lui, ne bouge plus.
+		# Le MINIMUM est celui du mode (six et six, ou ce que la carte peint), sans maximum. On ne REBÂTIT
+		# pas ici : les rangées ajoutées apparaîtront au prochain rebâtiment, le compte ne bouge plus.
 		_nb_joueurs = clampi(_nb_joueurs, _depart_des_joueurs(), EMPLACEMENTS_SANS_MAXI)
 		_nb_monstres = clampi(_nb_monstres, _depart_des_monstres(), EMPLACEMENTS_SANS_MAXI)
 
 
-## LA PHRASE DU MODE, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer, et ce que ça autorise.
-## ⚠️ LES CHIFFRES VIENNENT DES CONSTANTES DU JEU, jamais d'un « 5 » écrit ici : le jour où l'auteur les change, la
-## phrase suit toute seule.
+## La phrase du mode, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer et ce que ça autorise.
+## Les chiffres viennent des constantes du jeu, jamais d'un « 5 » écrit ici.
 func _phrase_du_mode(mode: int) -> String:
 	if _une_carte_est_choisie():
 		return "Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau." % [
@@ -1277,9 +1054,8 @@ func _phrase_du_mode(mode: int) -> String:
 	]
 
 
-## ⭐⭐⭐ LE NOMBRE D'EMPLACEMENTS A CHANGÉ (21 déc. 2026) : les rangées se rebâtissent, parce que ce sont des NŒUDS —
-## on ne les ajoute pas après coup. On retient d'abord l'état de l'arène (`memoriser_les_choix`), puis on rebâtit, et
-## la reprise repose tout le reste : les fiches choisies, les niveaux, les modèles préparés.
+## Le nombre d'emplacements a changé : les rangées se rebâtissent, ce sont des NŒUDS. On retient d'abord
+## l'état de l'arène (`memoriser_les_choix`), puis on rebâtit, et la reprise repose le reste.
 func _sur_nombre_change(_valeur: float) -> void:
 	if _spin_joueurs == null or _spin_monstres == null:
 		return
@@ -1289,53 +1065,33 @@ func _sur_nombre_change(_valeur: float) -> void:
 	_tout_rebatir()
 
 
-## LA MISSION CHOISIE CHANGE TOUT L'ESSAI (21 déc. 2026) : elle impose le mode stratégique, donc les plafonds — c'est
-## pour ça qu'on rebâtit, comme pour le nombre d'emplacements.
+## La mission choisie change tout l'essai : elle impose le mode stratégique, donc les plafonds, et on rebâtit
+## comme pour le nombre d'emplacements.
 ##
-## ⭐⭐⭐ ET ELLE AMÈNE SA CARTE, QUI DEVIENT LA CARTE CHOISIE (21 déc. 2026, défaut signalé par l'auteur : « quand je
-## sélectionne une mission par rapport à la carte directement, elle ne charge rien — ni la carte, ni les slots
-## d'unités »).
+## Une mission ne porte que son identité, sa description et `carte_de_niveau` — le chemin de la carte. Tout le
+## reste vit dans la carte : unités peintes, zones de déploiement, ennemis, plateau. Sa carte est donc posée
+## comme si l'auteur l'avait choisie dans la liste CARTE, par le même chemin de code (`_poser_la_carte`).
 ##
-## ⚠️⚠️ CE N'ÉTAIT PAS UNE MISSION VIDE, C'ÉTAIT LA FORME MÊME D'UNE MISSION : `mission_01.tres` ne porte que son
-## identité, sa description et `carte_de_niveau` — le chemin de la carte. TOUT LE RESTE VIT DANS LA CARTE : ses unités
-## peintes, ses zones de déploiement, ses ennemis, son plateau. Une mission n'a donc rien à pré-remplir elle-même, et
-## l'écran avait l'air vide parce qu'il ne lisait pas ce chemin.
-##
-## ⭐ ON POSE DONC CETTE CARTE COMME SI L'AUTEUR L'AVAIT CHOISIE LUI-MÊME dans la liste CARTE : c'est le même chemin de
-## code (`_poser_la_carte`), donc exactement les mêmes conséquences — les compteurs suivent ses places et ses ennemis,
-## ses deux camps se pré-remplissent, et son plateau est celui qu'il a peint. AUCUN code parallèle, et rien à
-## comprendre deux fois le jour où la carte change.
-##
-## ⚠️⚠️ ET ON REMÉMORISE DERRIÈRE (mesuré : sans cela, LE CHOIX NE PREND PAS). `_tout_rebatir()` refait l'écran, et
-## `_remplir_l_ecran` repose alors la carte DEPUIS LA MÉMOIRE (`restaurer_les_choix`, qui appelle `_poser_la_carte`).
-## La mémoire ayant été écrite AVANT qu'on ne pose la carte de la mission, elle disait encore « aucune carte » : le
-## rebâtiment remettait donc la carte choisie à VIDE, et l'auteur voyait toujours ses rangées vides — c'est le premier
-## essai de ce correctif, et il a montré exactement cela. La seconde reprise de mémoire est ce qui rend le choix
-## durable, et c'est aussi la bonne façon de le dire : l'arène RETIENT la carte qu'elle montre.
-##
-## ⚠️ UNE MISSION SANS CARTE NE TOUCHE À RIEN : la mission joue alors ses propres unités (voir `FicheMission.unites`)
-## et l'arène reste telle qu'elle était réglée à la main.
+## La mémoire est réécrite derrière : `_tout_rebatir` repose la carte depuis la mémoire (`restaurer_les_choix`),
+## écrite avant la pose elle dirait encore « aucune carte » et le rebâtiment remettrait la carte à vide.
+## Une mission sans carte ne touche à rien : elle joue ses propres unités (voir `FicheMission.unites`).
 func _sur_mission_change(_index: int) -> void:
 	memoriser_les_choix()
 	var sa_carte := _la_carte_de_la_mission_choisie()
 	if not sa_carte.is_empty():
 		_carte_a_preter = true
 		_poser_la_carte(sa_carte)
-		# ⭐ APRÈS la pose, et pas avant : `_poser_la_carte` applique le mode au passage, et les deux comptes doivent
-		# être ceux de la carte au moment où l'écran se rebâtit.
+		# APRÈS la pose : `_poser_la_carte` applique le mode au passage, et les deux comptes doivent être
+		# ceux de la carte au moment du rebâtiment.
 		_nb_joueurs = _places_de_la_carte()
 		_nb_monstres = _ennemis_de_la_carte()
-		# ⭐⭐ ET LA MÉMOIRE SUIT, sinon le rebâtiment repose la carte d'avant (voir le long commentaire ci-dessus).
+		# La mémoire suit, sinon le rebâtiment repose la carte d'avant (voir plus haut).
 		memoriser_les_choix()
 	_tout_rebatir()
 
 
-## ⭐⭐⭐ L'ÉCRAN REBÂTI DE ZÉRO (21 déc. 2026) : on libère les enfants, on oublie les listes, et `_remplir_l_ecran`
-## refait tout dans l'ordre.
-##
-## ⚠️⚠️ ELLE A PERDU SON DÉCLENCHEUR LE MÊME JOUR : c'étaient les deux compteurs, et ils sont partis. On la garde parce
-## que la MISSION et la CARTE rebâtissent par le même chemin (`_sur_mission_change`, `_sur_carte_change`), et parce que
-## c'est le seul endroit qui sache refaire l'écran de zéro.
+## L'écran rebâti de zéro : on libère les enfants, on oublie les listes, et `_remplir_l_ecran` refait tout
+## dans l'ordre. Appelé par la mission et la carte (`_sur_mission_change`, `_sur_carte_change`).
 func _tout_rebatir() -> void:
 	for enfant in get_children():
 		remove_child(enfant)
@@ -1349,73 +1105,59 @@ func _tout_rebatir() -> void:
 	_remplir_l_ecran()
 
 
-## ⭐⭐⭐ TOUT CE QUE L'ÉCRAN FAIT EN S'OUVRANT, DANS L'ORDRE (21 déc. 2026) : c'est aussi ce qui se rejoue quand on
-## rebâtit (voir `_tout_rebatir`) — une seule suite de gestes, donc un seul endroit à corriger.
-##
-## ⚠️⚠️ LES RANGÉES SE POSENT ICI, AVANT DE BÂTIR : ce sont des NŒUDS de l'écran, elles ne peuvent pas venir après coup.
-## Elles valent le PLAFOND DU MODE, toujours — les deux compteurs qui les réglaient sont partis (demande de l'auteur :
-## « on peut simplement mettre "aucun" comme avant »), et une rangée laissée sur « — aucun — » ne compte pas, donc le
-## plafond est un maximum, jamais une obligation (voir `_joueurs_choisis` / `_rencontre_choisie`).
+## Tout ce que l'écran fait en s'ouvrant, dans l'ordre : c'est aussi ce qui se rejoue quand on rebâtit
+## (voir `_tout_rebatir`). Les rangées se posent ICI, avant de bâtir : ce sont des NŒUDS de l'écran.
+## Une rangée laissée sur « — aucun — » ne compte pas, le plafond est un maximum, jamais une obligation
+## (voir `_joueurs_choisis` / `_rencontre_choisie`).
 func _remplir_l_ecran() -> void:
-	# ⭐⭐⭐ ZÉRO VEUT DIRE « LE DÉFAUT DU MODE » (21 déc. 2026, revenu avec les compteurs) : une arène fraîche part donc
-	# des plafonds du mode — six et cinq en classique et en tactique, ce que la carte peint en stratégique —, et une
-	# arène qui REVIENT D'UN ESSAI garde les nombres que l'auteur avait réglés (ils voyagent avec la mémoire, voir
-	# `memoriser_les_choix`). ⚠️ Le clic sur un compteur, lui, repose les deux valeurs avant de rebâtir.
+	# Zéro veut dire « le défaut du mode » : une arène fraîche part des plafonds du mode, une arène qui
+	# revient d'un essai garde les nombres réglés (ils voyagent avec la mémoire, voir `memoriser_les_choix`).
 	if _nb_joueurs <= 0:
 		_nb_joueurs = _depart_des_joueurs()
 	if _nb_monstres <= 0:
 		_nb_monstres = _depart_des_monstres()
-	# ⚠️ Une mémoire d'une version antérieure peut porter n'importe quoi : le compte reste sous la borne du widget.
-	# ⚠️⚠️ LE MINIMUM, LUI, SE VÉRIFIE PLUS LOIN (dans `_appliquer_le_mode`), QUAND LE MODE EST CONNU : ici, la
-	# configuration n'est pas encore appliquée, et le classique a ses propres plafonds (six et cinq), plus bas que le
-	# minimum des modes à plateau.
+	# Une mémoire d'une version antérieure peut porter n'importe quoi : le compte reste sous la borne du
+	# widget. Le MINIMUM se vérifie plus loin, dans `_appliquer_le_mode`, quand le mode est connu : ici la
+	# configuration n'est pas encore appliquée.
 	_nb_joueurs = clampi(_nb_joueurs, 1, EMPLACEMENTS_SANS_MAXI)
 	_nb_monstres = clampi(_nb_monstres, 1, EMPLACEMENTS_SANS_MAXI)
 	_construire_interface()
-	# ⭐⭐⭐ ON GARNIT LES LISTES EN SOURDINE (correctif du 21 déc. 2026, mesuré). GARNIR UNE LISTE D'OPTIONS ÉMET
-	# `item_selected` : la première entrée ajoutée à une liste vide sélectionne l'entrée 0, et Godot l'annonce. Or ces
-	# listes sont regarnies ICI, à chaque rebâtiment, DANS `_remplir_l_ecran` — chaque population rappelait donc son
-	# gestionnaire (`_sur_carte_change`, `_sur_mission_change`), qui REBÂTIT l'écran et remet les comptes à zéro : c'est
-	# ce qui ramenait les quantités à six et cinq à chaque réglage, quoi qu'on fasse par ailleurs.
-	#
-	# ⚠️⚠️ L'AUTEUR SEUL DÉCLENCHE UN CHANGEMENT : on garnit donc en sourdine, et on rend la parole APRÈS `_remplir_missions`
-	# — donc AVANT `restaurer_les_choix`, qui a besoin des signaux pour passer par la même porte que le clic.
+	# On garnit les listes EN SOURDINE : garnir une liste d'options émet `item_selected` (la première
+	# entrée ajoutée à une liste vide sélectionne l'entrée 0), et chaque population rappellerait son
+	# gestionnaire, qui REBÂTIT l'écran et remet les comptes à zéro. La parole est rendue APRÈS
+	# `_remplir_missions`, donc AVANT `restaurer_les_choix`, qui a besoin des signaux.
 	_bloquer_les_signaux_des_listes(true)
 	_remplir_systemes()
-	# ⭐⭐⭐ LA LISTE DES CARTES AVANT TOUT CE QUI EN DÉPEND (21 déc. 2026) : c'est elle qui porte la carte choisie,
-	# donc les plafonds, les listes et le pré-remplissage qui s'ensuivent.
+	# La liste des cartes AVANT tout ce qui en dépend : elle porte la carte choisie, donc les plafonds,
+	# les listes et le pré-remplissage.
 	_remplir_cartes()
-	# ⭐⭐⭐ LA CONFIGURATION S'APPLIQUE AVANT QUE LES LISTES NE SE GARNISSENT (15 déc. 2026). La liste des
-	# joueurs lit le roster de la configuration ACTIVE : garnie avant, elle lit encore celle de la partie.
+	# La configuration s'applique AVANT que les listes ne se garnissent : la liste des joueurs lit le
+	# roster de la configuration ACTIVE.
 	_appliquer_la_configuration_choisie()
 	_remplir_joueurs()
 	_remplir_tables()
 	_remplir_monstres()
 	_remplir_missions()
 	_bloquer_les_signaux_des_listes(false)
-	# ⭐⭐⭐ LA REPRISE VIENT EN DERNIER, ET C'EST ELLE QUI COMMANDE : elle repose les choix de l'auteur sur
-	# des listes DÉJÀ GARNIES. ⚠️⚠️ Ne rien regarnir après elle : `_remplir_*` VIDE sa liste avant de la
-	# remplir, donc un appel tardif efface ce que la reprise vient de reposer — c'est exactement le bug du
-	# 15 déc. 2026 (« mes choix précédents ne reviennent pas »), causé par un `_remplir_joueurs()` déplacé
-	# après cette ligne.
+	# La reprise vient en DERNIER et commande : elle repose les choix de l'auteur sur des listes déjà
+	# garnies. Ne rien regarnir après elle, `_remplir_*` VIDE sa liste avant de la remplir et effacerait
+	# ce que la reprise vient de reposer.
 	if restaurer_les_choix():
 		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
 	else:
 		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
-	# ⭐⭐⭐ …SAUF QUAND LA CARTE VIENT D'ÊTRE CHOISIE (21 déc. 2026) : elle passe alors par-dessus la reprise, une
-	# seule fois, parce que c'est ELLE que l'auteur vient de désigner (voir `_carte_a_preter`). C'est le seul cas où
-	# quelque chose suit la reprise, et il est nommé.
+	# Sauf quand la carte vient d'être choisie : elle passe alors par-dessus la reprise, une seule fois
+	# (voir `_carte_a_preter`).
 	if _carte_a_preter:
 		_carte_a_preter = false
 		_preter_la_carte()
-	# ⭐ Et la configuration FINALE, celle que la reprise a pu changer : c'est elle qui décide dans quel
-	# système l'arène lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
+	# Et la configuration FINALE, celle que la reprise a pu changer : elle décide dans quel système l'arène
+	# lit ses fiches (voir _ecrire_le_systeme_de_l_ecran).
 	_ecrire_le_systeme_de_l_ecran()
 
 
-## ⭐⭐⭐ LA PAROLE EST COUPÉE AUX LISTES PENDANT QU'ON LES GARNIT (21 déc. 2026) : voir le long commentaire de
-## `_remplir_l_ecran`. ⚠️ Les deux listes de CAMP sont des TABLEAUX (`_choix_joueur`, `_choix_monstre`) : on les suit
-## une à une, et une liste absente est simplement ignorée — l'arène se construit parfois sans l'une d'elles.
+## Coupe la parole aux listes pendant qu'on les garnit (voir `_remplir_l_ecran`). Les deux listes de CAMP
+## sont des TABLEAUX (`_choix_joueur`, `_choix_monstre`) ; une liste absente est ignorée.
 func _bloquer_les_signaux_des_listes(bloquer: bool) -> void:
 	var listes: Array = [_choix_systeme, _choix_carte, _choix_mission, _choix_table, _choix_entree]
 	listes.append_array(_choix_joueur)
@@ -1427,15 +1169,14 @@ func _bloquer_les_signaux_des_listes(bloquer: bool) -> void:
 
 
 ## ==============================================================================
-## LES MISSIONS (21 déc. 2026)
+## LES MISSIONS
 ## ==============================================================================
 
-## ⭐⭐⭐ LES MISSIONS TROUVÉES DANS `DOSSIER_MISSIONS`, récursivement comme partout ailleurs dans cet écran : chacune
-## est proposée par son NOM, et c'est son CHEMIN qui voyage (dans la mémoire, comme pour les configurations — deux
-## missions homonymes ne se confondent donc jamais).
+## Les missions trouvées dans `DOSSIER_MISSIONS`, récursivement : chacune est proposée par son NOM et
+## c'est son CHEMIN qui voyage (dans la mémoire, comme les configurations).
 ##
-## ⚠️⚠️ UN DOSSIER ABSENT N'EST PAS UNE ERREUR : l'auteur n'a pas encore déposé de mission, et l'arène doit s'ouvrir
-## normalement, avec « — aucune — » et rien d'autre. C'est tout l'objet de `GameConstants.fichiers_de`.
+## Un dossier absent n'est pas une erreur : le sélecteur n'offre alors que « — aucune — » (voir
+## `GameConstants.fichiers_de`).
 func _remplir_missions() -> void:
 	if _choix_mission == null:
 		return
@@ -1457,9 +1198,8 @@ func _remplir_missions() -> void:
 	_choix_mission.selected = 0
 
 
-## LA MISSION D'UN CHEMIN, ou null : c'est le SEUL endroit qui la charge, donc le seul qui sache qu'un chemin vide
-## vaut « aucune mission ». ⚠️ Un fichier qui n'est pas une mission est IGNORÉ plutôt que de faire tomber l'écran :
-## le dossier peut très bien contenir autre chose un jour.
+## La mission d'un chemin, ou null : seul endroit qui la charge. Un chemin vide vaut « aucune mission », et un
+## fichier qui n'est pas une mission est IGNORÉ plutôt que de faire tomber l'écran.
 func _charger_mission(chemin: String) -> FicheMission:
 	if chemin.is_empty():
 		return null
@@ -1474,13 +1214,9 @@ func _la_mission_choisie() -> FicheMission:
 	return _charger_mission(_chemin_de_la_mission_choisie())
 
 
-## ⭐⭐⭐ LA CARTE QUE LA MISSION CHOISIE AMÈNE (21 déc. 2026), ou une chaîne vide quand elle n'en apporte aucune (ou
-## qu'aucune mission n'est choisie). C'est le cœur du défaut signalé par l'auteur — « quand je sélectionne une mission
-## par rapport à la carte directement, elle ne charge rien (ni la carte, ni les slots d'unités) » : sa mission ne porte
-## QUE ce chemin, et tout le reste de son monde (unités peintes, zones, ennemis, plateau) vit dans la carte.
-##
-## ⚠️ ELLE PASSE PAR `_la_mission_choisie`, donc par le MÊME chargement que l'essai : une carte absente ou un fichier
-## qui n'est pas une mission rend une chaîne vide, et l'écran ne bouge pas.
+## La carte que la mission choisie amène, ou une chaîne vide quand elle n'en apporte aucune : la mission ne
+## porte QUE ce chemin, tout le reste (unités peintes, zones, ennemis, plateau) vit dans la carte.
+## Passe par `_la_mission_choisie`, donc par le même chargement que l'essai.
 func _la_carte_de_la_mission_choisie() -> String:
 	var mission := _la_mission_choisie()
 	if mission == null:
@@ -1496,10 +1232,9 @@ func _chemin_de_la_mission_choisie() -> String:
 	return str(_choix_mission.get_item_metadata(_choix_mission.selected))
 
 
-## REPOSE UNE MISSION PAR SON CHEMIN, SANS émettre `item_selected` — Godot ne l'émet pas quand c'est le CODE qui
-## écrit `selected`, et c'est très bien ici : une reprise ne doit pas déclencher un rebâtiment.
-## ⚠️ Un chemin qui n'est plus dans la liste (mission supprimée depuis le dernier essai) retombe sur « aucune »,
-## plutôt que de laisser l'arène muette sur ce qu'elle s'apprête à jouer.
+## Repose une mission par son chemin SANS émettre `item_selected` : Godot ne l'émet pas quand c'est le
+## code qui écrit `selected`, une reprise ne doit donc pas déclencher de rebâtiment.
+## Un chemin absent de la liste (mission supprimée) retombe sur « aucune ».
 func _poser_la_mission(chemin: String) -> void:
 	if _choix_mission == null:
 		return
@@ -1513,16 +1248,15 @@ func _poser_la_mission(chemin: String) -> void:
 
 
 ## ==============================================================================
-## LES CARTES DE NIVEAU (21 déc. 2026)
+## LES CARTES DE NIVEAU
 ## ==============================================================================
 ##
-## ⭐⭐⭐ UNE CARTE EST UNE SCÈNE PEINTE (`Scenes/Maps/Strategiques/*.tscn`), et `CarteStrategique` la lit pour en
-## faire une `FicheMission` : son plateau, ses places, ses ennemis. L'arène s'en sert pour deux choses, et RIEN
-## d'autre : ce que la carte apporte PRÉ-REMPLIT les rangées, et ce qu'elle peint DÉCIDE du nombre d'emplacements.
+## Une carte est une scène peinte (`Scenes/Maps/Strategiques/*.tscn`) que `CarteStrategique` lit pour en faire une
+## `FicheMission` : plateau, places, ennemis. L'arène s'en sert pour deux choses : ce que la carte apporte
+## PRÉ-REMPLIT les rangées, et ce qu'elle peint DÉCIDE du nombre d'emplacements.
 
-## Y A-T-IL UNE CARTE DE CHOISIE ?
-## ⚠️⚠️ ELLE RÉPOND SUR LE CHEMIN RETENU, PAS SUR LA LISTE : c'est ce qui la rend vraie pendant une reconstruction
-## d'écran, quand la liste vient d'être démontée et que la sélection n'est pas encore reposée (voir `_carte_choisie`).
+## Y a-t-il une carte de choisie ? Répond sur le chemin retenu, PAS sur la liste : c'est ce qui la rend
+## vraie pendant une reconstruction d'écran (voir `_carte_choisie`).
 func _une_carte_est_choisie() -> bool:
 	return not _carte_choisie.is_empty()
 
@@ -1532,9 +1266,8 @@ func _chemin_de_la_carte_choisie() -> String:
 	return _carte_choisie
 
 
-## ⭐⭐⭐ LA MISSION QUE LA CARTE CHOISIE PORTE, ou nulle. ⚠️ On la relit quand la CARTE change (voir le cache plus
-## haut) : les plafonds, les listes et le pré-remplissage l'appellent chacun, et une instanciation par appel serait
-## payée à chaque reconstruction d'écran.
+## La mission que la carte choisie porte, ou null. Relue quand la CARTE change (voir `_carte_lue`) : les
+## plafonds, les listes et le pré-remplissage l'appellent chacun.
 func _la_mission_de_la_carte() -> FicheMission:
 	var chemin := _chemin_de_la_carte_choisie()
 	if chemin.is_empty():
@@ -1547,13 +1280,11 @@ func _la_mission_de_la_carte() -> FicheMission:
 	return _mission_de_la_carte
 
 
-## ⭐⭐⭐ COMBIEN DE PLACES LA CARTE DESSINE POUR LE JOUEUR, ou 0 quand il n'y a pas de carte — ou qu'elle n'en peint
-## aucune : une carte qui ne dit rien laisse la main au mode plutôt que de ramener l'essai à zéro emplacement.
+## Combien de places la carte dessine pour le joueur, ou 0 quand il n'y a pas de carte — ou qu'elle n'en peint
+## aucune : le mode reprend alors la main plutôt qu'un essai à zéro emplacement.
 ##
-## ⚠️⚠️ C'EST LE NOMBRE DE SES SLOTS — « trois slots, trois places » (mots de l'auteur) —, ET NON LA TAILLE DE SA ZONE
-## (corrigé le 21 déc. 2026) : une zone compte des CASES (trente-six chez lui), et l'arène aurait offert autant de
-## rangées. Le nombre de rangées, c'est le nombre de gens qu'on peut aligner, exactement comme à droite c'est le nombre
-## de groupes (`_ennemis_de_la_carte`).
+## C'est le nombre de SLOTS de la carte, et non la taille de sa zone (qui compte des CASES). Le nombre de
+## rangées est le nombre de gens alignables, comme à droite le nombre de groupes (`_ennemis_de_la_carte`).
 func _places_de_la_carte() -> int:
 	var mission := _la_mission_de_la_carte()
 	if mission == null:
@@ -1569,12 +1300,11 @@ func _ennemis_de_la_carte() -> int:
 	return mission.ennemis.size()
 
 
-## ⭐⭐⭐ LES CARTES TROUVÉES DANS LE DOSSIER DES CARTES DE NIVEAU : chacune est proposée par le NOM de sa scène, et
-## c'est son CHEMIN qui voyage (dans la mémoire, comme les missions) — deux cartes homonymes rangées dans deux
-## dossiers ne se confondent donc jamais.
+## Les cartes de niveau trouvées : chacune est proposée par le NOM de sa scène et c'est son CHEMIN qui voyage
+## (dans la mémoire, comme les missions).
 ##
-## ⚠️⚠️ ON NE LIT PAS LA CARTE ICI : lister ne doit rien charger, sinon une carte lourde ou cassée ferait attendre
-## l'ouverture de l'arène. Ce qu'elle contient est lu au moment de s'en servir.
+## On ne lit PAS la carte ici : lister ne doit rien charger, sinon une carte lourde ou cassée ferait attendre
+## l'ouverture de l'arène.
 func _remplir_cartes() -> void:
 	if _choix_carte == null:
 		return
@@ -1585,8 +1315,8 @@ func _remplir_cartes() -> void:
 	for chemin in _cartes:
 		_choix_carte.add_item(chemin.get_file().get_basename())
 		_choix_carte.set_item_metadata(_choix_carte.item_count - 1, chemin)
-	# ⚠️ ET ON REPOSE LA CARTE RETENUE (voir `_carte_choisie`) : sans cette boucle, un changement d'emplacement
-	# ramènerait l'arène sur « aucune carte », avec les plafonds du mode — alors que l'auteur n'a rien changé.
+	# On repose la carte retenue (voir `_carte_choisie`) : sans cette boucle, un changement d'emplacement
+	# ramènerait l'arène sur « aucune carte ».
 	for i in range(_choix_carte.item_count):
 		if str(_choix_carte.get_item_metadata(i)) == _carte_choisie:
 			_choix_carte.selected = i
@@ -1594,13 +1324,11 @@ func _remplir_cartes() -> void:
 	_choix_carte.selected = 0
 
 
-## LA CARTE CHOISIE CHANGE TOUT L'ESSAI : elle impose le mode, elle décide du NOMBRE d'emplacements, et elle
-## pré-remplit les deux camps. On rebâtit donc l'écran, comme pour le nombre d'emplacements ou pour une mission.
-##
-## ⭐⭐ LES DEUX COMPTES SUIVENT LA CARTE (c'est la demande de l'auteur), et zéro veut dire « le défaut du mode » quand
-## elle n'a rien à dire (voir `_remplir_l_ecran`) — c'est la même convention que partout ailleurs ici.
+## La carte choisie change tout l'essai : elle impose le mode, décide du NOMBRE d'emplacements et pré-remplit
+## les deux camps, d'où un rebâtiment. Les deux comptes suivent la carte ; zéro veut dire « le défaut du mode »
+## quand elle n'a rien à dire (voir `_remplir_l_ecran`).
 func _sur_carte_change(index: int) -> void:
-	# ⚠️⚠️ LE CHEMIN SE LIT ICI, ET TOUT DE SUITE : c'est le seul moment où la sélection est fraîche, et c'est lui qui
+	# Le chemin se lit ICI, tout de suite : c'est le seul moment où la sélection est fraîche, et c'est lui qui
 	# survivra au rebâtiment (voir `_carte_choisie`).
 	_carte_choisie = ""
 	if _choix_carte != null and index >= 0:
@@ -1612,8 +1340,8 @@ func _sur_carte_change(index: int) -> void:
 	_tout_rebatir()
 
 
-## REPOSE UNE CARTE PAR SON CHEMIN, sans émettre `item_selected` (même raison que la mission : une reprise ne rebâtit
-## pas l'écran). ⚠️ Un chemin disparu retombe sur « aucune », et l'arène dit toujours ce qu'elle va jouer.
+## Repose une carte par son chemin, sans émettre `item_selected` (même raison que la mission : une reprise ne
+## rebâtit pas l'écran). Un chemin disparu retombe sur « aucune ».
 func _poser_la_carte(chemin: String) -> void:
 	_carte_choisie = chemin
 	if _choix_carte == null:
@@ -1627,18 +1355,12 @@ func _poser_la_carte(chemin: String) -> void:
 	_appliquer_le_mode()
 
 
-## ⭐⭐⭐ PRÉ-REMPLIR LES RANGÉES AVEC CE QUE LA CARTE APPORTE : ses ennemis à droite, les unités qu'elle prête à
-## gauche. Demandé par l'auteur : « ça offre quand même en débug la possibilité de retirer/modifier des unités sur une
-## map déjà construite pour tester ».
+## Pré-remplit les rangées avec ce que la carte apporte : ses ennemis à droite, les unités qu'elle prête à
+## gauche. C'est un PRÉ-REMPLISSAGE, pas une décision : ce sont les RANGÉES qui partent au combat (voir
+## `preparer_l_essai`), tout ce qui est posé ici peut être retiré, remplacé ou monté de niveau.
 ##
-## ⚠️⚠️ C'EST UN PRÉ-REMPLISSAGE, PAS UNE DÉCISION : ce sont les RANGÉES qui partent au combat (voir
-## `preparer_l_essai`), donc tout ce qui est posé ici peut être retiré, remplacé, monté de niveau.
-##
-## ⚠️ ELLE PASSE AVANT `restaurer_les_choix` : la reprise du dernier essai commande, sinon les choix de l'auteur
-## seraient écrasés par la carte à chaque retour de combat (voir `_remplir_l_ecran`).
-##
-## ⚠️ Un chemin absent de la liste y est AJOUTÉ par `_choisir_chemin` — c'est la règle de l'arène, qui ne cache jamais
-## un fichier qu'on lui désigne, et c'est elle qui fait qu'une carte d100 se pré-remplit même en configuration d20.
+## Passe AVANT `restaurer_les_choix`, qui commande : sinon la carte écraserait les choix de l'auteur à chaque
+## retour de combat. Un chemin absent de la liste y est AJOUTÉ par `_choisir_chemin`.
 func _preter_la_carte() -> void:
 	var mission := _la_mission_de_la_carte()
 	if mission == null:
@@ -1647,31 +1369,22 @@ func _preter_la_carte() -> void:
 		_choisir_chemin(_choix_monstre[i], str(mission.ennemis[i].get("chemin", "")))
 		if i < _quantites.size():
 			_quantites[i].value = 1.0
-		# ⭐⭐⭐ LE NIVEAU DE LA CARTE ARRIVE AUSSI DANS LA RANGÉE (21 déc. 2026, règle de l'auteur : « la valeur de
-		# l'inspecteur doit être le DÉFAUT pour la map quand elle charge pour la première fois dans l'arène ou si on
-		# l'utilise en jeu normal »).
-		#
-		# ⚠️⚠️ ON NE RECOPIAIT QUE LE CHEMIN, donc toute carte s'ouvrait sur « Niv 1 » — ce n'était pas faux tant que
-		# les cartes portaient un niveau, mais ça rendait le défaut de la carte invisible, et c'est justement lui que
-		# l'auteur doit voir arriver pour pouvoir le surcharger.
-		# ⚠️ Le niveau se lit SUR LA FICHE de l'ennemi (`FicheEntite.level`), parce que c'est ce que le jeu monte ;
-		# une entrée sans fiche chargée ne dit rien, et la rangée garde alors son 1 — jamais d'erreur pour autant.
+		# Le niveau de la carte arrive aussi dans la rangée : c'est le DÉFAUT de la carte, celui que
+		# l'auteur doit voir arriver pour pouvoir le surcharger. Lu SUR LA FICHE de l'ennemi
+		# (`FicheEntite.level`), ce que le jeu monte ; une entrée sans fiche chargée laisse la rangée à 1.
 		if i < _niveaux_monstre.size():
 			var fiche_de_la_carte: FicheEntite = mission.ennemis[i].get("fiche")
 			if fiche_de_la_carte != null:
 				_niveaux_monstre[i].value = maxi(1, fiche_de_la_carte.level)
-		# ⭐⭐⭐⭐⭐ ET LA COULEUR DE LA CARTE ARRIVE DANS LA RANGÉE (22 déc. 2026, même règle que le niveau juste
-		# au-dessus) : elle vit sur l'unité de la carte (`UniteStrategique.palette`), et l'arène ne recopiait que le CHEMIN
-		# de son modèle — la couleur se perdait donc là, et nulle part ailleurs. Voir `_fiche_preparee`, qui l'écrit sur
-		# la COPIE que l'essai engagera.
+		# Et la couleur de la carte, même règle que le niveau : elle vit sur l'unité de la carte
+		# (`UniteStrategique.palette`). Voir `_fiche_preparee`, qui l'écrit sur la COPIE de l'essai.
 		_palette_des_rangees[_cle_de_la_ligne(_choix_monstre[i])] = {
 			"chemin": str(mission.ennemis[i].get("chemin", "")),
 			"palette": FicheMission.palette_de_l_entree(mission.ennemis[i]),
 		}
 	for i in range(mini(_choix_joueur.size(), mission.unites.size())):
 		_choisir_chemin(_choix_joueur[i], str(mission.unites[i].get("chemin", "")))
-		# ⭐⭐⭐⭐⭐ LA COULEUR AUSSI, DU CÔTÉ DU JOUEUR (22 déc. 2026) : une carte peut prêter une troupe colorée, et la
-		# règle est exactement la même que pour les monstres (voir plus haut et `_fiche_preparee`).
+		# La couleur aussi, côté joueur : même règle que pour les monstres.
 		_palette_des_rangees[_cle_de_la_ligne(_choix_joueur[i])] = {
 			"chemin": str(mission.unites[i].get("chemin", "")),
 			"palette": FicheMission.palette_de_l_entree(mission.unites[i]),
@@ -1685,49 +1398,28 @@ func _preter_la_carte() -> void:
 ## La moitié vérifiable du lancement : elle prépare l'équipe d'essai et le système de règles,
 ## sans changer de scène (c'est GameState.lancer_combat qui s'en charge, juste après).
 func preparer_l_essai() -> bool:
-	# ⭐⭐⭐⭐⭐ LA MÉMOIRE S'ÉCRIT ICI, ET AVANT TOUT LE RESTE (22 déc. 2026). L'écran se rebâtit pendant le
-	# lancement — c'est même tout son travail — et la sortie qui suit (`_exit_tree`) le voyait alors VIDE :
-	# elle retenait `carte = ""` et des rangées vides, donc le retour ne pouvait plus rien reposer.
-	# ⚠️⚠️ MESURÉ, et c'est ce qui a mis sur la piste : quand la carte vient du WIDGET (le geste de l'auteur),
-	# la mémoire portait `monstres = ["", "", "", "", "", ""]` alors que l'écran affichait un `Warrior.tres` —
-	# et le retour rendait « carte vide, rangées vides, qté 1, Niv 1, sauf la configuration », mot pour mot le
-	# symptôme signalé. Par la porte silencieuse (`_poser_la_carte`), la sortie tombait sur un écran plein et
-	# tout allait bien : d'où un défaut qui ne se voyait QUE sur le chemin de l'auteur.
-	# Ici, l'écran est encore exactement ce que l'auteur vient de régler : c'est le seul instant où la
-	# mémoire peut dire la vérité.
+	# La mémoire s'écrit ICI, avant tout le reste : le lancement rebâtit l'écran, et la sortie qui suit
+	# (`_exit_tree`) le verrait vide — elle retiendrait `carte = ""` et des rangées vides, donc le retour ne
+	# pourrait plus rien reposer. Ici l'écran est encore exactement ce que l'auteur vient de régler.
 	memoriser_les_choix()
 	var mission := _la_mission_choisie()
 	var joueurs := _joueurs_choisis()
 	if joueurs.is_empty():
 		_message.text = "Choisissez au moins un personnage (colonne de gauche)."
 		return false
-	# ⚠️⚠️ QUAND UNE MISSION EST CHOISIE, LES MONSTRES VIENNENT D'ELLE (21 déc. 2026) : elle apporte ses groupes d'en
-	# face, donc exiger ici des emplacements garnis obligerait à remplir des cases qui ne serviraient à rien —
-	# et empêcherait d'essayer une mission à moins de cinq groupes, ce qui est justement l'intérêt du mode.
-	# ⚠️ LA TROUPE, ELLE, RESTE OBLIGATOIRE : `GameState.lancer_combat` refuse un combat sans équipe active, et c'est
-	# une règle du jeu, pas une règle de l'arène.
+	# Quand une mission est choisie, les monstres viennent d'elle : elle apporte ses groupes d'en face, inutile
+	# donc d'exiger des emplacements garnis. La TROUPE reste obligatoire : `GameState.lancer_combat` refuse un
+	# combat sans équipe active, règle du jeu et non de l'arène.
 	var rencontre := _rencontre_choisie()
-	# ⭐⭐⭐ UNE CARTE CHOISIE APPORTE LE PLATEAU (21 déc. 2026) : sa mission donne le terrain et les PLACES de la
-	# troupe (la pré-disposition peinte par l'auteur), mais SES DEUX CAMPS VIENNENT DES RANGÉES — l'auteur peut donc
-	# retirer ou modifier ce que la carte prévoyait, et c'est ce qu'il voit dans l'arène qui se bat.
+	# Une carte choisie apporte le PLATEAU : sa mission donne le terrain et les PLACES de la troupe, mais ses
+	# deux CAMPS viennent des rangées — l'auteur peut retirer ou modifier ce que la carte prévoyait.
 	#
-	# ⚠️⚠️ ON PREND UNE COPIE (`duplicate`) ET NON LA CARTE EN CACHE : les camps remplacés ici ne doivent pas devenir
-	# ceux que les plafonds reliront au retour du combat.
-	# ⚠️ ET LES UNITÉS PRÊTÉES PAR LA CARTE S'EFFACENT : elles ont été pré-remplies dans les rangées du joueur (voir
-	# `_preter_la_carte`), elles sont donc de la troupe pour cet essai — les garder aussi en unités de mission les
-	# ferait naître deux fois.
-	# ⭐⭐⭐ UNE CARTE CHOISIE COMMANDE, MÊME QUAND ELLE APPORTE SA MISSION (21 déc. 2026, bug de l'auteur : « changer
-	# le niveau d'un ennemi ne change plus rien […] le combat ignore la rangée »).
+	# On prend une COPIE (`duplicate`) et non la carte en cache : les camps remplacés ne doivent pas devenir
+	# ceux que les plafonds reliront au retour du combat. Les unités prêtées par la carte s'effacent, elles ont
+	# été pré-remplies dans les rangées du joueur (voir `_preter_la_carte`) et naîtraient deux fois.
 	#
-	# ⚠️⚠️ LA CONDITION DISAIT `mission == null`, ET C'ÉTAIT TOUT LE BUG : une carte choisie fournit justement sa
-	# mission (voir `_la_mission_choisie`), donc cette branche ne s'exécutait JAMAIS — les ennemis de la CARTE
-	# partaient au combat, avec leurs niveaux, pendant que les rangées n'avaient aucun chemin jusqu'au plateau. Le
-	# commentaire juste au-dessus annonçait pourtant le contraire depuis le premier jour : c'est le code qui avait
-	# tort, pas l'intention.
-	#
-	# ⚠️ Le niveau de la rangée voyage DANS LA FICHE : `_rencontre_choisie` engage la fiche PRÉPARÉE, déjà montée au
-	# niveau demandé (voir `_fiche_preparee`). Remplacer `ennemis` par `rencontre` suffit donc à faire gagner la
-	# rangée — la fiche, la quantité et la case peinte comprises.
+	# Le niveau de la rangée voyage DANS LA FICHE : `_rencontre_choisie` engage la fiche PRÉPARÉE, déjà montée
+	# au niveau demandé (voir `_fiche_preparee`).
 	if _une_carte_est_choisie():
 		var de_la_carte := _la_mission_de_la_carte()
 		if de_la_carte != null:
@@ -1744,10 +1436,8 @@ func preparer_l_essai() -> bool:
 	GameState.systeme_de_regles = int(
 		_choix_systeme.get_item_metadata(_choix_systeme.selected)
 	) as GameConstants.SystemeRegles
-	# ⭐⭐⭐ LA MISSION SE POSE AVANT LE LANCEMENT (21 déc. 2026) : c'est l'écran du plateau qui la lit (`mission`), et
-	# c'est le seul chemin par lequel une mission entre en jeu — l'arène remplace donc bien l'écran de ville pour
-	# l'essayer. ⚠️ Un essai ordinaire EFFACE celle d'un essai précédent : sans cette ligne, l'essai suivant
-	# rejouerait la mission précédente sans le dire.
+	# La mission se pose AVANT le lancement : c'est l'écran du plateau qui la lit, et le seul chemin par lequel
+	# une mission entre en jeu. Un essai ordinaire EFFACE celle d'un essai précédent.
 	GameState.mission_en_cours = mission
 	_mettre_de_cote()
 	var equipe := GameState.creer_equipe("Essai (mise au point)")
@@ -1767,37 +1457,28 @@ func _lancer() -> void:
 
 func _joueurs_choisis() -> Array[FicheEntite]:
 	var choisis: Array[FicheEntite] = []
-	# ⚠️⚠️ SEULES LES RANGÉES DU COMPTE COMPTENT (21 déc. 2026) : quand le mode a réduit le nombre d'emplacements, les
-	# rangées en trop restent à l'écran (on ne les retire pas sous le curseur), mais leurs choix ne partent pas au
-	# combat. C'est `_nb_joueurs` qui fait foi, jamais la taille des listes.
+	# SEULES LES RANGÉES DU COMPTE COMPTENT : quand le mode a réduit le nombre d'emplacements, les rangées
+	# en trop restent à l'écran mais ne partent pas au combat. C'est `_nb_joueurs` qui fait foi.
 	for i in range(mini(_choix_joueur.size(), _nb_joueurs)):
 		var liste := _choix_joueur[i]
 		var preparee := _fiche_preparee(liste)
 		if preparee == null:
 			continue
-		# ⭐ LE COMBAT REÇOIT UNE COPIE : il blesse, il tue, il dépense les emplacements et les
-		# usages. L'emplacement garde donc sa préparation intacte pour l'essai suivant — c'est tout
-		# l'intérêt de pouvoir rejouer le même combat avec une seule chose changée.
+		# Le combat reçoit une COPIE : il blesse, tue, dépense emplacements et usages, tandis que
+		# l'emplacement garde sa préparation intacte pour l'essai suivant.
 		choisis.append(preparee.duplicate(true))
 	return choisis
 
 
 func _rencontre_choisie() -> Array[Dictionary]:
 	var rencontre: Array[Dictionary] = []
-	# ⚠️ MÊME RÈGLE QUE POUR L'ÉQUIPE (21 déc. 2026) : le COMPTE fait foi, pas la taille des listes — une rencontre
-	# de donjon qui apporte plus de groupes qu'il n'y a d'emplacements en laisse à la porte.
-	# ⭐⭐⭐ LES CASES PEINTES SUR LA CARTE SURVIVENT AUX RANGÉES (21 déc. 2026, retour de l'auteur : « les adversaires
-	# n'apparaissent pas là où ils sont placés à l'origine sur la map mais à des positions aléatoires (les distances
-	# close, medium, long n'ont aucun effet en mode stratégique normalement) »).
+	# Même règle que pour l'équipe : le COMPTE fait foi, pas la taille des listes.
+	# Les CASES PEINTES sur la carte survivent aux rangées : la carte apporte ses ennemis AVEC leurs cases (voir
+	# `CarteStrategique`), mais l'arène remplace les deux camps par ses RANGÉES, qui ne connaissent que fiche,
+	# quantité et distance — le déploiement retomberait sinon sur les BANDES DE DISTANCE.
 	#
-	# ⚠️⚠️ C'EST ICI QUE ÇA SE PERDAIT : la carte apporte ses ennemis AVEC leurs cases (voir `CarteStrategique`), mais
-	# l'arène remplace les deux camps par ses RANGÉES — c'est ce qui permet de les modifier —, et une rangée ne connaît
-	# que sa fiche, sa quantité et sa distance. Les cases peintes tombaient donc à l'eau, et le déploiement retombait
-	# sur les BANDES DE DISTANCE : des endroits qui n'ont rien à voir avec le dessin.
-	#
-	# ⚠️⭐ LA RANGÉE i GARDE LA CASE PEINTE POUR i : le pré-remplissage a posé les ennemis de la carte dans cet ordre
-	# (voir `_preter_la_carte`). L'auteur garde donc la main sur QUI s'y tient — la fiche, le niveau, la quantité — mais
-	# pas sur OÙ, qui est justement le travail de sa carte.
+	# La rangée i garde la case peinte pour i : le pré-remplissage a posé les ennemis de la carte dans cet ordre
+	# (voir `_preter_la_carte`). L'auteur garde la main sur QUI s'y tient, pas sur OÙ.
 	var places: Array = []
 	if _une_carte_est_choisie():
 		var de_la_carte := _la_mission_de_la_carte()
@@ -1829,11 +1510,10 @@ func _mettre_de_cote() -> void:
 	_equipe_mise_de_cote = GameState.equipe_active # peut être nulle : c'est _essai_en_cours qui compte
 	_essai_en_cours = true
 	GameState.slot_actuel = GameState.SLOT_AUCUN
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AVEC (21 déc. 2026, qui remplace la case de l'arène) : l'essai pose le mode qu'il joue
-	# sur la configuration ACTIVE — c'est `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat`
-	# pour ouvrir l'une ou l'autre scène — et la valeur d'origine est mise de côté pour être rendue.
-	# ⚠️⚠️ EN MÉMOIRE SEULEMENT : aucun `.tres` de l'auteur n'est écrit, jamais.
-	# ⭐⭐ ET UNE MISSION IMPOSE LE STRATÉGIQUE (voir `_le_mode_de_l_essai`) : une mission EST stratégique.
+	# Et le mode de combat avec : l'essai pose le mode qu'il joue sur la configuration ACTIVE — c'est
+	# `ConfigurationPartie.ecran_de_combat()` que lit `GameState.lancer_combat` pour ouvrir l'une ou l'autre
+	# scène — et la valeur d'origine est mise de côté pour être rendue. EN MÉMOIRE SEULEMENT : aucun `.tres`
+	# n'est écrit. Une mission impose le stratégique (voir `_le_mode_de_l_essai`).
 	var active := ConfigurationPartie.get_active()
 	if active != null:
 		_mode_mis_de_cote = active.mode_de_combat
@@ -1842,16 +1522,16 @@ func _mettre_de_cote() -> void:
 
 func _restituer() -> void:
 	GameState.slot_actuel = int(_slot_mis_de_cote)
-	# ⭐⭐⭐ ET LA CONFIGURATION AVEC, sur CE chemin aussi (le retour d'un essai combattu) : l'arène a
-	# appliqué la sienne avant de lancer le combat, elle rend donc la sienne à la partie.
+	# La configuration avec, sur CE chemin aussi : l'arène a appliqué la sienne avant de lancer le combat, elle
+	# rend donc la sienne à la partie.
 	ConfigurationPartie.active = _configuration_mise_de_cote
-	# ⭐⭐⭐ ET LE MODE DE COMBAT AUSSI (21 déc. 2026) : un essai ne laisse pas la partie du joueur dans un autre mode —
-	# c'est la promesse que la case de l'arène tenait hier, et elle vaut sur les DEUX chemins de retour.
+	# Et le mode de combat aussi : un essai ne laisse pas la partie du joueur dans un autre mode, sur les DEUX
+	# chemins de retour.
 	var active := ConfigurationPartie.get_active()
 	if active != null:
 		active.mode_de_combat = _mode_mis_de_cote
-	# Le système de la partie, rendu tel qu'il était : un essai en d100 ne laisse pas la partie
-	# en d100 (le sélecteur suit d'ailleurs tout seul, voir _remplir_systemes).
+	# Le système de la partie, rendu tel qu'il était : un essai en d100 ne laisse pas la partie en d100
+	# (le sélecteur suit tout seul, voir _remplir_systemes).
 	GameState.systeme_de_regles = _systeme_mis_de_cote
 	_essai_en_cours = false
 	if _equipe_d_essai != null:
@@ -1863,8 +1543,7 @@ func _restituer() -> void:
 		if not GameState.definir_equipe_active(equipe):
 			GameState.equipe_active = equipe # elle explorait : on la remet sans la déranger
 	else:
-		# La partie n'avait AUCUNE équipe active en entrant : elle n'en a toujours pas, et l'équipe
-		# d'essai ne doit pas rester derrière (elle vient d'être retirée de la liste).
+		# La partie n'avait aucune équipe active en entrant : elle n'en a toujours pas.
 		GameState.equipe_active = null
 
 
@@ -1872,23 +1551,18 @@ func _restituer() -> void:
 ## 6. OUTILS
 ## ==============================================================================
 
-## ⭐ LE SYSTÈME D'UNE FICHE, lu dans son CHEMIN (« d20 », « d100 » quelque part dans son dossier) :
-## c'est ce qui permet de ranger des monstres où l'on veut sous `Resources/Monsters` — un dossier de
-## travail `d20_wizardry`, un sous-dossier `d20_custom/mes_essais` — sans que les deux systèmes ne se
-## croisent jamais.
+## Le système d'une fiche, lu dans son CHEMIN (« d20 », « d100 » quelque part dans son dossier) : c'est ce
+## qui permet de ranger des monstres où l'on veut sous `Resources/Monsters` sans que les deux systèmes ne
+## se croisent jamais.
 ##
-## ⚠️ La RÈGLE vit dans GameConstants.systeme_du_chemin : l'atelier de l'arène range ses objets et ses
-## capacités avec la même, et deux lectures d'un même chemin finiraient par diverger. Ici, on ne fait
-## que garder le nom que les appelants de cet écran connaissent.
-##
-## Rend -1 quand le chemin ne dit rien : c'est à l'appelant de décider.
+## La RÈGLE vit dans GameConstants.systeme_du_chemin, partagée avec l'atelier de l'arène. Rend -1 quand le
+## chemin ne dit rien : c'est à l'appelant de décider.
 func _systeme_du_chemin(chemin: String) -> int:
 	return GameConstants.systeme_du_chemin(chemin)
 
 
-## Tous les .tres d'un dossier, SOUS-DOSSIERS COMPRIS : c'est ce qui fait que l'arène voit un
-## dossier de travail dès qu'on le crée. ⚠️ La RÈGLE vit dans GameConstants.fichiers_de, que
-## l'atelier lit aussi : ici, on ne garde que le nom que les appelants de cet écran connaissent.
+## Tous les .tres d'un dossier, SOUS-DOSSIERS COMPRIS : c'est ce qui fait que l'arène voit un dossier de
+## travail dès qu'on le crée. La RÈGLE vit dans GameConstants.fichiers_de, que l'atelier lit aussi.
 ## L'ordre est celui du disque, les appelants trient.
 func _fichiers(dossier: String) -> PackedStringArray:
 	return GameConstants.fichiers_de(dossier)
@@ -1899,11 +1573,9 @@ func _libelle_fiche(chemin: String) -> String:
 		return str(_libelles[chemin])
 	var fiche: FicheEntite = load(chemin)
 	var nom: String = fiche.nom if fiche != null else chemin.get_file().get_basename()
-	# ⚠️⚠️ LE DOSSIER AFFICHÉ ENTRE PARENTHÈSES, ROBUSTE AU SLASH FINAL (correctif du 15 déc. 2026 :
-	# « le dossier entre parenthèses n'affiche rien juste () »). `GameConstants.fichiers_de` colle
-	# `dossier + "/"` : un dossier écrit avec un slash final donne donc un « ...//fichier.tres », dont
-	# `get_base_dir()` garde le slash et dont `get_file()` rend une chaîne VIDE. On nettoie les DEUX
-	# avant de prendre le nom — sans toucher au fichier lu, qui reste le chemin d'origine.
+	# Dossier affiché entre parenthèses, robuste au slash final : `GameConstants.fichiers_de` colle
+	# `dossier + "/"`, donc un dossier écrit avec un slash final donne un « ...//fichier.tres » dont
+	# `get_file()` rend une chaîne vide. On nettoie avant de prendre le nom, sans toucher au fichier lu.
 	var dossier := chemin.get_base_dir().trim_suffix("/")
 	while dossier.ends_with("/"):
 		dossier = dossier.trim_suffix("/")
@@ -1948,19 +1620,11 @@ func _choisir_fiche(liste: OptionButton, fiche: FicheEntite) -> void:
 	_choisir_chemin(liste, fiche.resource_path)
 
 
-## Bascule une liste sur l'entrée dont la MÉTADONNÉE est ce chemin — une fiche de personnage ou de
-## monstre (voir _remplir_joueurs). Un chemin vide, c'est l'entrée « — aucun — » : c'est une valeur
-## comme une autre, et la liste revient dessus (c'est ainsi qu'on retrouve un emplacement vidé).
-## ⭐⭐⭐ UNE RENCONTRE FAIT ENTRER SES MONSTRES DANS LA LISTE (correctif du 15 déc. 2026 : « les
-## rencontres préfabriquées ne préremplissent plus aucun monstre »).
+## Bascule une liste sur l'entrée dont la MÉTADONNÉE est ce chemin (fiche de personnage ou de monstre, voir
+## _remplir_joueurs). Un chemin vide, c'est l'entrée « — aucun — », une valeur comme une autre.
 ##
-## ⚠️ LA CAUSE : depuis que la configuration peut RESTREINDRE la liste des monstres à un dossier
-## (`dossier_monstres`), une rencontre qui nomme une créature venue d'ailleurs ne trouvait plus sa
-## case — la rencontre se chargeait, mais l'emplacement restait sur « — aucun — ».
-##
-## ⭐⭐ LA RÈGLE DE L'ARÈNE S'APPLIQUE ICI AUSSI : elle ne cache jamais un fichier qu'on lui désigne.
-## Un monstre absent de la liste y est donc AJOUTÉ plutôt que perdu — c'est le seul moyen qu'une
-## rencontre se garnisse toujours, quel que soit le dossier configuré.
+## Un monstre absent de la liste y est AJOUTÉ plutôt que perdu : la configuration peut restreindre la liste à
+## un dossier (`dossier_monstres`), et l'arène ne cache jamais un fichier qu'on lui désigne.
 func _choisir_chemin(liste: OptionButton, chemin: String) -> void:
 	if chemin.is_empty():
 		liste.selected = 0
@@ -1984,43 +1648,34 @@ func _libelle_de(chemin: String) -> String:
 ## 7. LA MÉMOIRE DE L'ARÈNE
 ## ==============================================================================
 ##
-## Un essai se juge souvent en le REJOUANT avec une seule chose changée. Sans mémoire, il fallait
-## resélectionner le système, la table, la rencontre, les six héros, les cinq monstres, leurs
-## quantités, leurs distances et leurs niveaux — à chaque retour du combat, c'est-à-dire à chaque
-## essai. L'arène se rappelle donc ses choix d'un passage à l'autre.
+## Un essai se juge souvent en le REJOUANT avec une seule chose changée : l'arène se rappelle donc ses
+## choix d'un passage à l'autre.
 ##
-## ⚠️ Ce n'est PAS de la partie : c'est rangé à côté du matériel mis de côté (voir plus haut), et
-## jamais dans GameState. Un essai ne doit rien laisser derrière lui, et la mémoire d'un outil de mise
-## au point n'a rien à faire dans une sauvegarde.
+## Ce n'est PAS de la partie : rangé à côté du matériel mis de côté, jamais dans GameState.
 ##
-## ⚠️ On retient des VALEURS — le chemin d'une fiche, la valeur d'une distance — et jamais des index :
-## une fiche ajoutée dans un dossier décale tous les index, et l'arène rejouerait alors un autre
-## monstre que celui qu'on avait choisi. Seule exception, l'ENTRÉE d'une rencontre : elle n'a pas de
-## nom stable, on la relit donc dans la table retenue, avec la même liste qu'au moment du choix.
+## On retient des VALEURS — le chemin d'une fiche, la valeur d'une distance — et jamais des index : une
+## fiche ajoutée dans un dossier décale tous les index. Seule exception, l'ENTRÉE d'une rencontre, qui n'a
+## pas de nom stable : elle se relit dans la table retenue.
 
 
-## Le CHEMIN de la configuration que le sélecteur montre, ou vide s'il n'y en a pas : c'est ce que la
-## mémoire de l'arène retient (voir memoriser_les_choix). ⚠️ Une seule définition, comme partout : un index
-## se décalerait dès qu'un fichier de configuration s'ajoute, et c'est le bug qu'on vient de corriger.
+## Le CHEMIN de la configuration que le sélecteur montre, ou vide : c'est ce que la mémoire de l'arène
+## retient (voir memoriser_les_choix), un index se décalerait dès qu'un fichier s'ajoute.
 func _chemin_de_la_configuration(index: int) -> String:
 	if index < 0 or index >= _configurations.size():
 		return ""
 	return _configurations[index]
 
 
-## ⭐⭐⭐⭐⭐ LA FENÊTRE DE LA REPRISE (22 déc. 2026). Pendant qu'un écran rejoue les choix d'un essai, les
-## rebâtiments passent par les sélecteurs et leurs gestionnaires, qui ÉCRIVENT la mémoire : la reprise
-## écrasait donc ses propres choix juste avant de les lire. Ce drapeau la fait taire le temps d'un `_ready`.
-## ⚠️ Il n'existe QUE pour ça, et il est remis à faux dès que l'écran est rebâti.
+## Fenêtre de la reprise : pendant qu'un écran rejoue les choix d'un essai, les rebâtiments passent par les
+## sélecteurs et leurs gestionnaires, qui ÉCRIVENT la mémoire — la reprise écraserait ses propres choix juste
+## avant de les lire. Ce drapeau la fait taire le temps d'un `_ready`, puis il est remis à faux.
 static var _reprise_a_faire: bool = false
 
 
-## Ce que l'arène retient en quittant l'écran (voir _exit_tree : on part lancer un essai, ou on rentre
-## au hub — les deux passent par là).
+## Ce que l'arène retient en quittant l'écran (voir _exit_tree : partir lancer un essai, ou rentrer au hub).
 ##
-## ⚠️⚠️ ELLE SE TAIT PENDANT UNE REPRISE : c'est la règle qui répare le bug du 22 déc. 2026 (voir
-## `_reprise_a_faire`). Sans elle, le rebâtiment qui accompagne la reprise réécrivait une mémoire VIDE
-## avant que la reprise n'y lise quoi que ce soit.
+## Elle se TAIT pendant une reprise : sans cela, le rebâtiment qui accompagne la reprise réécrirait une
+## mémoire VIDE avant que la reprise n'y lise quoi que ce soit (voir `_reprise_a_faire`).
 func memoriser_les_choix() -> void:
 	if _reprise_a_faire:
 		return
@@ -2030,11 +1685,8 @@ func memoriser_les_choix() -> void:
 		table = _tables[index_table].resource_path
 	_memoire = {
 		"systeme": int(_choix_systeme.get_item_metadata(_choix_systeme.selected)),
-		# ⭐⭐⭐ LA CONFIGURATION PAR SON CHEMIN (correctif du 15 déc. 2026 : « quand le combat se termine
-		# en arène il me charge une configuration différente »). Le SYSTÈME ne suffit plus : depuis que
-		# le sélecteur liste des FICHIERS, deux configurations peuvent porter le même système (« defaut »
-		# et « defaut_d20 » sont toutes deux d20) — restaurer le système retombait donc sur l'autre.
-		# Même règle que la rencontre, juste en dessous : on retient le chemin, pas un index ni un code.
+		# La CONFIGURATION par son chemin : le SYSTÈME ne suffit pas, deux configurations peuvent porter
+		# le même (« defaut » et « defaut_d20 » sont toutes deux d20). On retient le chemin, pas un index.
 		"configuration": _chemin_de_la_configuration(_choix_systeme.selected),
 		"table": table,
 		"entree": _choix_entree.selected,
@@ -2044,45 +1696,33 @@ func memoriser_les_choix() -> void:
 		"quantites": _nombres_des(_quantites),
 		"niveaux_joueur": _nombres_des(_niveaux_joueur),
 		"niveaux_monstre": _nombres_des(_niveaux_monstre),
-		# ⭐ Les MODÈLES PRÉPARÉS partent avec les choix : sans eux, revenir d'un essai rendrait un
-		# emplacement réglé au matin vide de tout ce qu'on y avait mis — et il faudrait tout refaire
-		# entre deux essais, ce qui est exactement ce que cette mémoire existe pour éviter.
+		# Les MODÈLES PRÉPARÉS partent avec les choix : revenir d'un essai rendrait sinon un emplacement
+		# vide de tout ce qu'on y avait mis.
 		"prepares": _prepares,
-		# ⭐⭐⭐ LA MISSION DE L'ESSAI part avec les choix, comme le reste (21 déc. 2026) : revenir d'un essai doit
-		# rendre l'arène DANS L'ÉTAT où on l'a laissée, sinon il faudrait la rechoisir à chaque retour.
+		# La MISSION et la CARTE par leur chemin, comme le reste : revenir d'un essai rend l'arène DANS
+		# L'ÉTAT où on l'a laissée.
 		"mission": _chemin_de_la_mission_choisie(),
-		# ⭐⭐⭐ ET LA CARTE DE NIVEAU AVEC (21 déc. 2026), pour la même raison : revenir d'un essai doit rendre
-		# l'arène DANS L'ÉTAT où on l'a laissée, carte comprise.
 		"carte": _chemin_de_la_carte_choisie(),
-		# ⭐⭐ ET LE NOMBRE D'EMPLACEMENTS AVEC (21 déc. 2026, revenu avec les compteurs) : IL DÉCIDE DES RANGÉES, qui se
-		# bâtissent AVANT la reprise des choix — c'est `_ready` qui le relit, donc il doit voyager avec la mémoire de
-		# l'arène et pas seulement avec ses compteurs.
-		# ⚠️ Clés distinctes de celles des LISTES (« joueurs », « monstres ») : le compte n'est pas la liste.
+		# Le NOMBRE D'EMPLACEMENTS : il décide des RANGÉES, qui se bâtissent AVANT la reprise des choix —
+		# c'est `_ready` qui le relit. Clés distinctes de celles des LISTES (« joueurs », « monstres »).
 		"nb_joueurs": _nb_joueurs,
 		"nb_monstres": _nb_monstres,
 	}
 
 
-## Repose les choix retenus dans les sélecteurs. Rend false s'il n'y avait rien à reprendre (premier
-## passage de la session).
+## Repose les choix retenus dans les sélecteurs. Rend false s'il n'y avait rien à reprendre.
 ##
-## ⚠️ À appeler APRÈS les _remplir_* (voir _ready) : le système retenu décide quels monstres la liste
-## propose, et la rencontre se relit dans la table retenue.
+## À appeler APRÈS les _remplir_* (voir _ready) : le système retenu décide quels monstres la liste propose,
+## et la rencontre se relit dans la table retenue.
 func restaurer_les_choix() -> bool:
 	if _memoire.is_empty():
 		return false
-	# ⭐⭐⭐ LA CONFIGURATION D'ABORD, PAR SON CHEMIN (correctif du 15 déc. 2026). Avant elle, on restaurait
-	# le SYSTÈME : deux configurations du même système existant, la reprise retombait sur l'autre fichier.
-	# ⚠️ Le repli sur le système reste, pour une mémoire écrite par une version antérieure.
+	# La CONFIGURATION d'abord, par son chemin ; le repli sur le système reste, pour une mémoire écrite par
+	# une version antérieure.
 	#
-	# ⚠️⚠️ ET ON LA PASSE PAR LA PORTE DU CHANGEMENT DE SYSTÈME (correctif du 21 déc. 2026 — l'auteur a vu « la liste
-	# des rencontres retournée sur celle du d100, et les monstres décalés ») : poser `.selected` n'ÉMET PAS
-	# `item_selected` — c'est Godot — donc la configuration de la PARTIE restait celle qu'un écran frais venait
-	# d'appliquer (le d100 du défaut). Les rencontres se garnissaient pour ELLE, et la liste des monstres, n'étant plus
-	# celle du bon dossier, ne retrouvait plus les fiches retenues par leur chemin : `_poser_les_chemins` ne posait
-	# rien, et les sélecteurs restaient sur les index que la nouvelle liste leur avait laissés — « décalés ».
-	# ⚠️ `_sur_systeme_change` est la MÊME porte que le clic : elle applique la configuration, puis regarnit les
-	# joueurs, les rencontres et leurs entrées, et la liste des monstres.
+	# Elle passe par la PORTE du changement de système : poser `.selected` n'ÉMET PAS `item_selected`, donc
+	# la configuration de la PARTIE resterait celle qu'un écran frais vient d'appliquer, et monstres et
+	# rencontres se garniraient pour elle. `_sur_systeme_change` est la MÊME porte que le clic.
 	var configuration := str(_memoire.get("configuration", ""))
 	var retrouvee := false
 	if not configuration.is_empty():
@@ -2096,16 +1736,12 @@ func restaurer_les_choix() -> bool:
 		if systeme >= 0:
 			_selectionner_valeur(_choix_systeme, systeme)
 			_sur_systeme_change(_choix_systeme.selected)
-	# ⭐⭐⭐ LE MODE DE COMBAT REPRIS, comme le reste (16 déc. 2026) : on revient d'un essai sur le plateau, la case
-	# est donc encore cochée. ⚠️ Le défaut est l'état COURANT de la case (celui que `_remplir_systemes` vient de
-	# poser d'après la configuration active), pas une valeur écrite ici.
-	# ⭐⭐⭐ LA MISSION REPRISE (21 déc. 2026) : reposée par son CHEMIN, comme la configuration — deux missions du
-	# même nom ne se confondent donc pas. ⚠️ Le NOMBRE d'emplacements, lui, a déjà été relu par `_ready` : il décide
-	# des rangées, qui existent avant cette reprise.
+	# La MISSION reprise, par son CHEMIN comme la configuration : deux missions du même nom ne se confondent
+	# pas. Le NOMBRE d'emplacements, lui, a déjà été relu par `_ready` : il décide des rangées.
 	if _choix_mission != null:
 		_poser_la_mission(str(_memoire.get("mission", "")))
-	# ⭐⭐⭐ LA CARTE REPRISE AUSSI (21 déc. 2026), et AVANT les listes de camps : c'est elle qui décide du nombre
-	# d'emplacements, donc des rangées que les deux lignes suivantes vont garnir.
+	# La CARTE reprise aussi, et AVANT les listes de camps : elle décide du nombre d'emplacements, donc des
+	# rangées que les lignes suivantes vont garnir.
 	if _choix_carte != null:
 		_poser_la_carte(str(_memoire.get("carte", "")))
 	# La rencontre, par le CHEMIN de sa table : un index bougerait si un fichier s'ajoutait.
@@ -2124,15 +1760,13 @@ func restaurer_les_choix() -> bool:
 	_poser_les_nombres(_quantites, _memoire.get("quantites", []))
 	_poser_les_nombres(_niveaux_joueur, _memoire.get("niveaux_joueur", []))
 	_poser_les_nombres(_niveaux_monstre, _memoire.get("niveaux_monstre", []))
-	# Les modèles préparés (voir memoriser_les_choix) : ils reviennent tels quels, et _fiche_preparee
-	# les rendra à la ligne qui les réclame — à condition qu'elle porte toujours la même fiche au même
-	# niveau, sinon il en rebâtit un.
+	# Les modèles préparés (voir memoriser_les_choix) : _fiche_preparee les rendra à la ligne qui les
+	# réclame, à condition qu'elle porte toujours la même fiche au même niveau.
 	_prepares = _memoire.get("prepares", {})
 	return true
 
 
-## Efface la mémoire (les tests s'en servent : elle est PARTAGÉE et survit aux scènes — c'est tout son
-## intérêt — mais elle ne doit pas décider du sort d'un essai qui n'a rien à voir).
+## Efface la mémoire, partagée et survivante aux scènes.
 static func oublier_les_choix() -> void:
 	_memoire = {}
 

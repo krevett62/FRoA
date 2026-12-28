@@ -1,34 +1,29 @@
 class_name CatalogueObjets
 
-## LE CATALOGUE DES OBJETS, indexé par IDENTIFIANT.
+## Le catalogue des objets, indexé par identifiant.
 ##
-## ⭐ POURQUOI IL EXISTE. Une table de DONNÉES (les événements de route calme de `constants.gd`, et tout ce
-## qui viendra) nomme un objet par son identifiant — « potion_of_healing » — parce qu'une constante ne peut
-## pas porter une ressource `.tres` sans lier le code au catalogue. Il faut donc de quoi retrouver l'objet.
+## Une table de DONNÉES (les événements de route calme de `constants.gd`, etc.) nomme un objet par son
+## identifiant — « potion_of_healing » — parce qu'une constante ne peut pas porter une ressource `.tres`
+## sans lier le code au catalogue. Comme DefinitionsSites et DefinitionsRegions, le catalogue est LU SUR LE
+## DISQUE, pas écrit ici.
 ##
-## Même principe que DefinitionsSites et DefinitionsRegions pour les lieux : le catalogue est LU SUR LE DISQUE,
-## pas écrit ici.
-##
-## ⚠️ LE SYSTÈME FILTRE, COMME PARTOUT : un objet vivant dans un dossier « d100 » n'a rien à faire dans une
-## partie en d20 — c'est la règle de `GameConstants.systeme_du_chemin`, celle qu'appliquent déjà l'atelier et
-## l'arène. Un fichier au chemin MUET est montré à tout le monde : on ne cache jamais ce qu'on vient d'écrire.
-## ⚠️ LE CATALOGUE EST GARDÉ EN MÉMOIRE : il est lu une fois, puis relu seulement si on le vide (voir
-## `vider_le_cache`). Un objet qu'on vient d'écrire dans l'éditeur n'apparaît donc qu'après un vidage —
-## même règle que l'atelier, qui recharge ses catalogues à chaque ouverture.
+## Le SYSTÈME filtre : un objet d'un dossier « d100 » n'a rien à faire dans une partie en d20 (règle de
+## `GameConstants.systeme_du_chemin`) ; un fichier au chemin MUET est montré à tout le monde.
+## Le catalogue est GARDÉ EN MÉMOIRE : un objet qu'on vient d'écrire n'apparaît qu'après `vider_le_cache`.
 
 const DOSSIER: String = "res://Resources/Items"
 
-## Les objets, par identifiant ; le RANG de celui qu'on a gardé (0 = du système de la partie, 1 = chemin muet
-## — il répond si personne d'autre ne répond —, 2 = d'un autre système) ; et TOUS les chemins qui portent un
-## identifiant, pour pouvoir DIRE les doublons au lieu de les subir (voir get_doublons).
+## Les objets par identifiant ; le RANG de celui qu'on a gardé (0 = du système de la partie, 1 = chemin
+## muet, qui répond si personne d'autre ne répond, 2 = d'un autre système) ; et TOUS les chemins qui portent
+## un identifiant, pour pouvoir DIRE les doublons (voir get_doublons).
 static var _par_id: Dictionary = {}
 static var _rang: Dictionary = {}
 static var _chemins_par_id: Dictionary = {}
 static var _chemin_gagnant: Dictionary = {}
 
 
-## LE CHEMIN DU FICHIER qui a répondu pour un identifiant (vide s'il est inconnu) : c'est ce qui permet de
-## DIRE lequel des deux objets a gagné, au lieu de le laisser deviner.
+## Le chemin du FICHIER qui a répondu pour un identifiant (vide s'il est inconnu) : de quoi dire lequel des
+## deux objets a gagné.
 static func get_chemin(id_objet: String) -> String:
 	var item := get_par_id(id_objet)
 	if item == null:
@@ -36,7 +31,7 @@ static func get_chemin(id_objet: String) -> String:
 	return str(_chemin_gagnant.get(id_objet, ""))
 
 
-## L'OBJET d'un identifiant, ou null s'il n'existe pas (ou pas pour ce système-là).
+## L'objet d'un identifiant, ou null s'il n'existe pas (ou pas pour ce système-là).
 static func get_par_id(id_objet: String) -> FicheItem:
 	if id_objet.is_empty():
 		return null
@@ -46,28 +41,23 @@ static func get_par_id(id_objet: String) -> FicheItem:
 	return item
 
 
-## L'identifiant existe-t-il ? C'est la question que posent les tables : une table qui nomme un objet
-## inconnu doit le dire, pas le découvrir en pleine partie.
+## L'identifiant existe-t-il ? C'est la question que posent les tables, qui doivent dire un objet inconnu
+## plutôt que le découvrir en pleine partie.
 static func existe(id_objet: String) -> bool:
 	return get_par_id(id_objet) != null
 
 
-## ⭐⭐⭐ TROUVER UN OBJET PAR CE QU'ON A SOUS LES YEUX — et pas seulement par son identifiant exact.
-##
-## Demande de l'auteur, 7 déc. 2026 : « je ne peux pas mettre un objet de mon dossier d20_edited, il me sort un
-## texte objet introuvable dans le catalogue ». Le dossier n'y était pour rien : ce qu'on écrit à la main dans
-## une fiche n'est pas toujours l'identifiant du fichier — c'est souvent le NOM AFFICHÉ qu'on lit dans la
-## liste (« 10 GP - Azurite »), ou le chemin du fichier qu'on vient de déplacer.
+## Trouver un objet par ce qu'on a sous les yeux, et pas seulement par son identifiant exact : ce qu'on
+## écrit à la main dans une fiche est souvent le NOM AFFICHÉ ou le chemin du fichier.
 ##
 ## Ce qui est accepté, dans cet ordre :
 ##   1. l'IDENTIFIANT exact — le cas normal, celui de toutes les tables du jeu ;
-##   2. un CHEMIN `res://…` — le fichier lui-même, sans discuter ;
+##   2. un CHEMIN `res://…` — le fichier lui-même ;
 ##   3. un identifiant écrit avec son extension ou son dossier (« d20_edited/potion_of_healing.tres ») ;
 ##   4. le NOM AFFICHÉ, sans tenir compte de la casse.
 ##
-## ⚠️ C'EST UNE TOLÉRANCE, PAS UNE RÈGLE NOUVELLE : rien n'est DEVINÉ. Un identifiant exact répond toujours,
-## et si deux objets du même rang portent le nom demandé, on ne choisit pas (voir `_par_nom_affiche`) — un
-## choix au hasard serait pire qu'un refus. `get_par_id` reste la porte STRICTE, celle des tables du jeu.
+## C'est une TOLÉRANCE : rien n'est deviné. Si deux objets du même rang portent le nom demandé, on refuse
+## (voir `_par_nom_affiche`). `get_par_id` reste la porte STRICTE, celle des tables du jeu.
 static func trouver(designation: String) -> FicheItem:
 	var texte := designation.strip_edges()
 	if texte.is_empty():
@@ -91,8 +81,7 @@ static func trouver(designation: String) -> FicheItem:
 
 
 ## Le seul objet qui porte ce nom (insensible à la casse), en préférant celui du SYSTÈME DE LA PARTIE.
-## ⚠️ DEUX OBJETS DU MÊME RANG ET L'ON REFUSE : c'est un défaut de données (voir get_doublons_ambigus), pas
-## une question de goût — et une table qui se trompe doit le dire plutôt que de recevoir un objet au hasard.
+## DEUX OBJETS DU MÊME RANG ET L'ON REFUSE : c'est un défaut de données (voir get_doublons_ambigus).
 static func _par_nom_affiche(texte: String) -> FicheItem:
 	var cherche := texte.to_lower()
 	var trouves: Array[FicheItem] = []
@@ -132,10 +121,9 @@ static func get_tous() -> Array[FicheItem]:
 	return tous
 
 
-## ⭐⭐ LES DOUBLONS : tous les identifiants portés par PLUSIEURS fichiers, avec leurs chemins.
-## Un doublon n'est pas toujours une faute — un « dagger » du d100 et un « dagger » du d20 cohabitent
-## parfaitement, c'est le SYSTÈME qui tranche. Mais il faut pouvoir les VOIR : voir
-## `get_doublons_ambigus` pour ceux qui posent vraiment problème.
+## Les doublons : tous les identifiants portés par PLUSIEURS fichiers, avec leurs chemins. Un doublon n'est
+## pas toujours une faute — un « dagger » du d100 et un du d20 cohabitent, c'est le SYSTÈME qui tranche.
+## Voir `get_doublons_ambigus` pour ceux qui posent vraiment problème.
 static func get_doublons() -> Dictionary:
 	if _chemins_par_id.is_empty():
 		_construire()
@@ -147,10 +135,9 @@ static func get_doublons() -> Dictionary:
 	return doublons
 
 
-## ⚠️⚠️ LES DOUBLONS AMBIGUS : ceux que le SYSTÈME NE PEUT PAS départager, c'est-à-dire DEUX FICHIERS DU
-## MÊME RANG — en pratique deux objets du même dossier logique. Là, plus aucune règle ne décide : c'est le
-## tri des chemins qui tranche, donc un DÉFAUT DE DONNÉES (un fichier recopié, ou un import qui recrée dans
-## son dossier un objet qu'on avait déplacé). Le test du catalogue refuse de laisser passer.
+## Les doublons AMBIGUS : ceux que le SYSTÈME NE PEUT PAS départager, deux fichiers DU MÊME RANG (en
+## pratique deux objets du même dossier logique). Là c'est le tri des chemins qui tranche : un DÉFAUT DE
+## DONNÉES (un fichier recopié, ou un import qui recrée un objet déplacé).
 static func get_doublons_ambigus() -> Dictionary:
 	if _chemins_par_id.is_empty():
 		_construire()
@@ -194,24 +181,15 @@ static func _rang_de(chemin: String, systeme: int) -> int:
 ## ==============================================================================
 ## LA RÈGLE DU DOUBLON — ÉCRITE ICI, ET PAS LAISSÉE AU HASARD DU DISQUE
 ## ==============================================================================
+## Deux objets peuvent porter le même identifiant (un objet DÉPLACÉ de `d20_custom` vers `d20_edited` et
+## recréé dans son dossier d'origine par un import). Ce qui gagne, dans cet ordre :
+##   1. L'OBJET DU SYSTÈME DE LA PARTIE : un « dagger » du d100 ne répond pas à la place du d20 ;
+##   2. À RANG ÉGAL, LE DERNIER CHEMIN DANS L'ORDRE ALPHABÉTIQUE : `d20_edited/` bat `d20_custom/`, donc un
+##      objet retouché à la main l'emporte sur le même objet recréé par un import.
 ##
-## Deux objets peuvent porter le même identifiant. C'est arrivé pour de vrai : l'auteur DÉPLACE des objets de
-## `d20_custom` vers `d20_edited` pour les retoucher à la main, et un nouvel import les recrée dans son
-## dossier d'origine — on a alors le même objet deux fois, avec le même identifiant.
-##
-## Ce qui gagne, dans cet ordre :
-##   1. L'OBJET DU SYSTÈME DE LA PARTIE. Un « dagger » du d100 ne répond pas à la place du d20.
-##   2. À RANG ÉGAL, LE DERNIER CHEMIN DANS L'ORDRE ALPHABÉTIQUE. C'est la convention du projet (voir
-##      Outils/party_data_vers_roster : « le dossier du d100 passe en DERNIER : ses objets portent les noms du
-##      classeur »). Concrètement : `d20_edited/` bat `d20_custom/` — donc **un objet retouché à la main
-##      l'emporte sur le même objet recréé par un import**.
-##
-## ⚠️ L'ORDRE DU DISQUE N'EST PAS DÉTERMINISTE d'une machine à l'autre : on TRIE les chemins avant de
-## construire, sinon « lequel gagne » changerait sans rien dire. C'est justement ce qu'on veut éviter.
-##
-## ⚠️ CE QUE LES DOUBLONS NE CASSENT PAS : les références d'une ressource à une autre (elles passent par
-## l'UID du fichier), et les SAUVEGARDES (un objet sauvegardé y est écrit EN ENTIER, pas par identifiant).
-## Seul ce qui cherche un objet PAR IDENTIFIANT est concerné — c'est-à-dire ce catalogue, et lui seul.
+## L'ORDRE DU DISQUE N'EST PAS DÉTERMINISTE d'une machine à l'autre : on TRIE les chemins avant de
+## construire. Les références d'une ressource à une autre passent par l'UID, et une sauvegarde écrit l'objet
+## EN ENTIER : seul ce qui cherche un objet PAR IDENTIFIANT est concerné, ce catalogue.
 static func _construire() -> void:
 	_par_id = {}
 	_rang = {}
@@ -228,8 +206,8 @@ static func _construire() -> void:
 			_chemins_par_id[item.id] = []
 		(_chemins_par_id[item.id] as Array).append(chemin)
 		var rang := _rang_de(chemin, systeme)
-		# ⭐ À RANG ÉGAL, LE DERNIER CHEMIN L'EMPORTE : on ne remplace donc que si le nouveau est au moins
-		# aussi bon — « strictement meilleur » est le seul cas où l'on garde celui d'avant.
+		# À RANG ÉGAL, LE DERNIER CHEMIN L'EMPORTE : on ne remplace que si le nouveau est au moins aussi
+		# bon — « strictement meilleur » est le seul cas où l'on garde celui d'avant.
 		if _par_id.has(item.id) and int(_rang[item.id]) < rang:
 			continue
 		_par_id[item.id] = item

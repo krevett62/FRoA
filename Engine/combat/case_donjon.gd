@@ -1,10 +1,9 @@
 class_name CaseDonjon
 extends RefCounted
 
-## LIRE UNE CASE DE DONJON, QUELLE QUE SOIT SA FORME.
+## Lire une case de donjon, quelle que soit sa forme.
 ##
-## ⭐ POURQUOI CE FICHIER. Deux écritures coexistent dans `DonjonEtage.evenements_cases`, et c'est
-## voulu — la seconde arrive, la première ne bouge pas :
+## Deux écritures coexistent dans `DonjonEtage.evenements_cases` :
 ##
 ##     # L'ANCIENNE, écrite à la main sur la case (toutes les cartes existantes)
 ##     Vector2i(1, 26): { "type": "PORTE_VERROUILLEE", "difficulte": 18, "message": "…" }
@@ -13,16 +12,13 @@ extends RefCounted
 ##     # LA NOUVELLE, des ressources réutilisables (voir FichePlaceable, FichePiege)
 ##     Vector2i(3, 7): { "type": "PLACEABLE", "placeable": preload("res://Resources/…/autel.tres") }
 ##
-## Les RÈGLES (Piege, Fouille, Serrure) n'ont donc besoin que d'une chose : des fonctions qui
-## répondent aux mêmes questions pour les deux formes. C'est ici, et nulle part ailleurs — le jour
-## où l'on change une règle de lecture, elle change une fois.
+## Les règles (Piege, Fouille, Serrure) ne lisent donc que ces fonctions, identiques pour les deux
+## formes : une règle de lecture ne change qu'ici.
 ##
-## ⚠️ QUI PRIME, si une case porte les DEUX ? **La ressource** (`get_placeable`/`get_piege` sont
-## consultés d'abord). C'est le sens de « la forme nouvelle remplace l'ancienne, case par case » —
-## et c'est UNE ligne à inverser dans `get_piege`/`get_type` si l'auteur veut l'inverse.
+## Si une case porte les DEUX, la ressource prime (`get_placeable`/`get_piege` sont consultés
+## d'abord) : une ligne à inverser dans `get_piege`/`get_type` pour l'inverse.
 ##
-## ℹ️ Une règle peut aussi recevoir la ressource ELLE-MÊME, sans dictionnaire : `Piege.desamorcer`
-## ne se demande pas d'où vient ce qu'il lit.
+## Une règle peut aussi recevoir la ressource elle-même, sans dictionnaire (`Piege.desamorcer`).
 
 ## Les clés par lesquelles une case porte une ressource. Les deux sont acceptées : une carte écrite
 ## avant qu'on tranche sur le vocabulaire continue de marcher.
@@ -51,8 +47,8 @@ static func get_piege(case_donjon) -> FichePiege:
 ## Le TYPE de la case : « PIEGE », « PASSAGE_SECRET », « PORTE_VERROUILLEE », « PLACEABLE »… ou "".
 ## C'est le vocabulaire des anciens dictionnaires, prolongé de la forme nouvelle.
 static func get_type(case_donjon) -> String:
-	# ⚠️ LE PIÈGE PASSE AVANT LE PLACEABLE : un coffre piégé se FOUILLE — c'est son piège qui est
-	# caché — même si le coffre, lui, se voit de loin.
+	# Le piège passe avant le placeable : un coffre piégé se FOUILLE — c'est son piège qui est caché —
+	# même si le coffre, lui, se voit de loin.
 	if case_donjon is FichePiege:
 		return "PIEGE"
 	if get_piege(case_donjon) != null:
@@ -125,9 +121,8 @@ static func get_ability_d100_utilisation(case_donjon) -> GameConstants.Abilities
 	return GameConstants.Abilities.NONE
 
 
-## ⭐⭐ LE NIVEAU D'EFFET DE L'USAGE : une bénédiction plus forte, un venin plus concentré — le même état du
-## catalogue, posé avec un niveau (voir FichePlaceable.niveau_effet_utilisation). 0 = aucun niveau, comme le
-## piège qui ne le déclare pas (voir CaseDonjon.get_piege et Piege.appliquer_les_effets).
+## Le niveau d'effet de l'usage (une bénédiction plus forte, un venin plus concentré) : le même état du
+## catalogue, posé avec un niveau (voir FichePlaceable.niveau_effet_utilisation). 0 = aucun niveau.
 static func get_niveau_effet_utilisation(case_donjon) -> int:
 	var placeable := get_placeable(case_donjon)
 	if placeable != null:
@@ -190,9 +185,8 @@ static func get_cible(case_donjon) -> GameConstants.Target:
 	return _champ(case_donjon, "cible", GameConstants.Target.ALL)
 
 
-## ⭐ LES EFFETS, quand la case porte une `FichePiege` : des `EffetCapacite`, le vocabulaire des
-## pouvoirs. ⚠️ Une case écrite à l'ancienne n'en a pas — ses dégâts sont dans `degats`, que
-## `Piege.declencher` continue de lire directement.
+## Les effets, quand la case porte une `FichePiege` : des `EffetCapacite`. Une case écrite à l'ancienne
+## n'en a pas — ses dégâts sont dans `degats`, que `Piege.declencher` lit directement.
 static func get_effets(case_donjon) -> Array[EffetCapacite]:
 	var fiche := get_piege(case_donjon)
 	if fiche != null:
@@ -266,18 +260,15 @@ static func get_serrure_competence(case_donjon) -> String:
 	return str(_champ(case_donjon, "competence", ""))
 
 
-## ⭐ LA SOLIDITÉ du placeable (0 = rien à enfoncer) : c'est la difficulté d'un test d'athlétisme
-## pour l'ENFONCER quand personne ne sait crocheter. Voir `Serrure.forcer`.
+## La SOLIDITÉ du placeable (0 = rien à enfoncer) : la difficulté d'un test d'athlétisme pour
+## l'ENFONCER quand personne ne sait crocheter (voir `Serrure.forcer`).
 ##
-## ⭐⭐ UNE CASE ÉCRITE À L'ANCIENNE PORTE AUSSI SA SOLIDITÉ (28 déc. 2026, défaut signalé par l'auteur :
-## « au niveau de la vue donjon le bouton "enfoncer" reste grisé »). Ses mots ne connaissaient pas la
-## solidité : la porte verrouillée des Cryptes de Cendregarde, écrite `{"type": "PORTE_VERROUILLEE",
-## "difficulte": 15}`, rendait donc 0 — rien à enfoncer — et le bouton ne s'allumait jamais, devant
-## elle, alors qu'elle est bien une porte que l'on force. Elle lit maintenant :
+## Une case écrite à l'ancienne porte aussi sa solidité — sans elle le bouton « enfoncer » restait grisé
+## devant une porte verrouillée. Elle lit :
 ##   • `solidite` (ou `dd_solidite_d20`) si la donnée la déclare — 0 y veut dire « celle-là ne cède pas
 ##     à l'épaule » ;
-##   • sinon la difficulté de sa serrure (`difficulte`) : un seul chiffre à régler dans la carte, et
-##     les deux gestes le suivent.
+##   • sinon la difficulté de sa serrure (`difficulte`) : un seul chiffre à régler dans la carte, et les
+##     deux gestes le suivent.
 static func get_solidite_d20(case_donjon) -> int:
 	var placeable := get_placeable(case_donjon)
 	if placeable != null:

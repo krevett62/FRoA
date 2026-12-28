@@ -1,21 +1,17 @@
 class_name Usage
 
-## L'USAGE D'UN PLACEABLE : ce qu'il FAIT quand on l'active.
+## L'usage d'un placeable : ce qu'il FAIT quand on l'active (prier un autel, pousser un levier, lire une
+## stèle). Le vocabulaire est celui des POUVOIRS — des `EffetCapacite` (voir
+## `FichePlaceable.effets_utilisation`) — et l'application est la même que celle d'un piège :
+## `ApplicationEffets`. Un seul endroit décide donc comment une sauvegarde, une résistance ou un état se
+## comportent.
 ##
-## Un autel qu'on prie, une statue qu'on touche, une tombe qu'on honore. Le vocabulaire est celui des
-## POUVOIRS — des `EffetCapacite` (voir `FichePlaceable.effets_utilisation`) — et l'application est la
-## MÊME que celle d'un piège : `ApplicationEffets`. Un seul endroit du projet décide donc comment une
-## sauvegarde, une résistance ou un état se comportent.
+## Deux gestes, deux modules : FOUILLER, c'est `Fouille` (repérer, révéler, ouvrir, prendre le butin) ;
+## ACTIVER, c'est ici. Un coffre se fouille, un autel s'active ; un placeable peut faire les deux, et
+## c'est l'écran qui appelle l'un ou l'autre selon le geste du joueur.
 ##
-## ⚠️ DEUX GESTES, DEUX MODULES, ET ILS NE SE MARCHENT PAS SUR LES PIEDS :
-##   • FOUILLER, c'est `Fouille` — repérer, révéler, ouvrir, prendre le butin ;
-##   • ACTIVER, c'est ici — prier un autel, pousser un levier, lire une stèle.
-## Un coffre se fouille (son contenu), un autel s'active (ce qu'il fait) ; un placeable peut faire les
-## deux, et c'est l'écran qui appelle l'un ou l'autre selon le geste du joueur.
-##
-## CONTRAT : comme `Piege` et `Fouille`, ce module ne RETIENT rien. Un autel qui ne bénit qu'une fois
-## par repos est une affaire d'ÉCRAN (`GameState`), pas de règle — la fiche est la définition, l'état
-## vit dans la partie.
+## CONTRAT : comme `Piege` et `Fouille`, ce module ne retient rien. Un autel qui ne bénit qu'une fois par
+## repos est une affaire d'ÉCRAN (`GameState`) : la fiche est la définition, l'état vit dans la partie.
 
 ## Activer un placeable : ses effets d'utilisation, puis son état. Renvoie les phrases à raconter —
 ## vide s'il n'y a rien à faire (un placeable sans usage, une troupe vide).
@@ -39,8 +35,8 @@ static func utiliser(placeable, membres: Array[FicheEntite], regles: ReglesComba
 			nom_de_la_source(placeable),
 			CaseDonjon.get_type_sauvegarde_d20_utilisation(placeable),
 			CaseDonjon.get_ability_d100_utilisation(placeable),
-			# ⭐ LE NIVEAU D'EFFET DE L'USAGE : le même que celui d'un piège, pour que les deux sources parlent
-			# d'une seule voix (voir FichePlaceable.niveau_effet_utilisation).
+			# Niveau d'effet de l'usage, le même que celui d'un piège (voir
+			# FichePlaceable.niveau_effet_utilisation).
 			CaseDonjon.get_niveau_effet_utilisation(placeable)):
 		logs.append(phrase)
 	return logs
@@ -59,18 +55,17 @@ static func nom_de_la_source(placeable) -> String:
 ## ==============================================================================
 ## COMBIEN DE FOIS ON PEUT L'ACTIVER (la répétition)
 ## ==============================================================================
-## La FICHE dit ce qui est permis (`FichePlaceable.usage_unique`, `usage_delai_minutes`), l'écran
-## retient quand on l'a fait (`GameState.usages_placeables`), et les deux fonctions ci-dessous
-## JUGENT. Comme tout ce module, elles ne retiennent rien : elles comparent deux instants.
+## La FICHE dit ce qui est permis (`FichePlaceable.usage_unique`, `usage_delai_minutes`), l'écran retient
+## quand on l'a fait (`GameState.usages_placeables`), et les deux fonctions ci-dessous jugent. Comme tout
+## ce module, elles ne retiennent rien : elles comparent deux instants.
 
 ## La valeur à lire dans la partie quand le placeable n'a JAMAIS été activé.
 const JAMAIS_UTILISE: float = -1.0
 
 
-## ⭐⭐ LE CŒUR DE LA RÈGLE, SANS FICHE : ces quatre valeurs sont tout ce qu'il y a à comparer, et elles
-## vivent sur DEUX classes différentes selon ce qu'on active — une `FichePlaceable` (ci-dessous) ou un
-## `FicheSite` de type SITE (voir `PointInteret`). La règle est donc écrite UNE fois, ici, et les deux
-## fonctions qui suivent ne font que la LIRE.
+## Le cœur de la règle, sans fiche : ces quatre valeurs sont tout ce qu'il y a à comparer, et elles vivent
+## sur deux classes différentes selon ce qu'on active — une `FichePlaceable` (ci-dessous) ou un `FicheSite`
+## de type SITE (voir `PointInteret`). La règle est donc écrite une fois, ici.
 ##  • jamais activé : oui ;
 ##  • `unique` : non, plus jamais ;
 ##  • `delai_minutes` : oui, si le délai est écoulé (0 = à volonté).
@@ -86,9 +81,9 @@ static func est_disponible_avec(
 	return maintenant - dernier_usage >= delai_minutes
 
 
-## Le placeable a-t-il le droit d'être activé maintenant ? `dernier_usage` est l'heure du dernier
-## usage REPRISE DANS LA PARTIE, en minutes de jeu (voir `GameState.get_minutes_de_jeu`), ou
-## `JAMAIS_UTILISE` quand il n'y en a pas. Sans fiche, on ne sait rien : on dit oui.
+## Le placeable a-t-il le droit d'être activé maintenant ? `dernier_usage` est l'heure du dernier usage
+## reprise dans la partie, en minutes de jeu (voir `GameState.get_minutes_de_jeu`), ou `JAMAIS_UTILISE`
+## quand il n'y en a pas. Sans fiche, on ne sait rien : on dit oui.
 static func est_disponible(placeable, dernier_usage: float, maintenant: float) -> bool:
 	var fiche := CaseDonjon.get_placeable(placeable)
 	if fiche == null:
@@ -106,9 +101,8 @@ static func minutes_restantes_avec(
 	return maxf(0.0, delai_minutes - (maintenant - dernier_usage))
 
 
-## Combien de minutes il reste à patienter avant de pouvoir y revenir (0 quand on peut y aller tout
-## de suite). ⚠️ Un usage UNIQUE ne se « recharge » jamais : c'est `est_disponible` qui le dit, et
-## ici l'on renvoie 0 — il n'y a pas de délai à attendre, c'est terminé.
+## Combien de minutes il reste à patienter avant de pouvoir y revenir (0 quand on peut y aller tout de
+## suite). Un usage UNIQUE ne se « recharge » jamais : c'est `est_disponible` qui le dit, ici on renvoie 0.
 static func minutes_restantes(placeable, dernier_usage: float, maintenant: float) -> float:
 	var fiche := CaseDonjon.get_placeable(placeable)
 	if fiche == null:

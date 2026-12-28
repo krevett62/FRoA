@@ -8,9 +8,9 @@ var membres: Array[FicheEntite] = [] # Les instances dupliquées des monstres
 
 func _init(_index: int, fiche_modele: FicheEntite, quantite: int, _distance: GameConstants.Distance) -> void:
 	index_slot = _index
-	# ⭐⭐⭐ UN GROUPE PEUT NAÎTRE VIDE, ET MÊME SANS MODÈLE (21 déc. 2026) : c'est l'emplacement d'ALLIÉ de la troupe,
-	# qui attend sa première invocation (voir `Combat.groupe_des_allies`). Sans ce garde, `fiche_modele.nom` plantait
-	# sur un groupe sans modèle — or c'est exactement ce qu'un emplacement vide est.
+	# Un groupe peut naître vide, et même sans modèle : c'est l'emplacement d'ALLIÉ de la troupe, qui attend
+	# sa première invocation (voir `Combat.groupe_des_allies`). Sans ce garde, `fiche_modele.nom` plante sur
+	# un groupe sans modèle.
 	nom_groupe = fiche_modele.nom if fiche_modele != null else ""
 	distance = _distance
 	
@@ -20,10 +20,8 @@ func _init(_index: int, fiche_modele: FicheEntite, quantite: int, _distance: Gam
 			instance.nom = "%s %s" % [fiche_modele.nom, char(65 + i)] # "Gobelin A", "Gobelin B"...
 
 
-## ⭐ ACCUEILLIR UN MONSTRE dans ce groupe : il entre en scène DUPLIQUÉ (jamais la ressource du
-## catalogue, qui sert toutes les rencontres), son équipement synchronisé et ses objets rendus
-## uniques. C'est LA règle d'un monstre qui entre en jeu, et elle vit ici pour qu'il n'y ait qu'une
-## façon de le faire — l'import, une rencontre, et une IA spécifique qui fait naître un renfort.
+## Accueillir un monstre dans ce groupe : il entre en scène DUPLIQUÉ (jamais la ressource du catalogue,
+## qui sert toutes les rencontres), son équipement synchronisé et ses objets rendus uniques.
 ##
 ## `position` < 0 ajoute à la fin ; sinon on s'insère à cet endroit (un patron du classeur place ses
 ## créatures à des places précises : c'est ainsi que le Commandball fait naître ses deux mines).
@@ -38,9 +36,8 @@ func accueillir(modele: FicheEntite, position: int = -1) -> FicheEntite:
 	return instance
 
 
-## Remplace un membre par une autre fiche, À SA PLACE : c'est la MÉTAMORPHOSE du classeur — l'infant
-## worm qui devient un ver des sables, Profound Darkness I qui devient II. La nouvelle forme entre en
-## scène neuve (ses PV sont les siens), et le combat la voit au tour suivant.
+## Remplace un membre par une autre fiche, À SA PLACE : c'est la MÉTAMORPHOSE du classeur. La nouvelle
+## forme entre en scène neuve (ses PV sont les siens), et le combat la voit au tour suivant.
 func remplacer(index: int, modele: FicheEntite) -> FicheEntite:
 	if index < 0 or index >= membres.size():
 		return null
@@ -51,13 +48,13 @@ func remplacer(index: int, modele: FicheEntite) -> FicheEntite:
 	return instance
 
 
-## ⭐⭐⭐ UNE INSTANCE D'UN MODÈLE, SANS BANDE AUTOUR (21 déc. 2026) : la MÊME règle qu'`accueillir` — dupliquée,
-## ses PV à elle, son équipement synchronisé, ses objets rendus uniques, l'identité de son espèce gardée — mais
-## pour une créature qui n'appartient à aucune bande d'ennemis : un ALLIÉ INVOQUÉ par la troupe (voir
-## CombatTactical.faire_naitre_pres_de et Combat.faire_naitre_pres_de, les deux seules naissances côté joueur).
+## Une instance d'un modèle, sans bande autour : la même règle qu'`accueillir` — dupliquée, ses PV à elle,
+## son équipement synchronisé, ses objets rendus uniques, l'identité de son espèce gardée — pour une
+## créature qui n'appartient à aucune bande d'ennemis : un ALLIÉ INVOQUÉ par la troupe (voir
+## CombatTactical.faire_naitre_pres_de et Combat.faire_naitre_pres_de).
 ##
-## ⚠️ ELLE EST STATIQUE PARCE QU'ELLE NE SE SERT D'AUCUN GROUPE : c'est la fabrication d'un combattant, pas
-## l'accueil dans une bande. C'est la règle d'un monstre qui entre en scène, en un seul endroit.
+## Statique parce qu'elle ne se sert d'aucun groupe : c'est la fabrication d'un combattant, pas l'accueil
+## dans une bande. C'est la règle d'un monstre qui entre en scène, en un seul endroit.
 static func instance_de(modele: FicheEntite) -> FicheEntite:
 	if modele == null:
 		return null
@@ -65,23 +62,17 @@ static func instance_de(modele: FicheEntite) -> FicheEntite:
 	var instance: FicheEntite = modele.duplicate(true)
 	instance.synchroniser_equipement()
 	instance.rendre_objets_uniques()
-	# ⭐⭐⭐ L'INSTANCE GARDE L'IDENTITÉ DE SON ESPÈCE (voir FicheEntite.modele_source) : `duplicate()` ne
-	# recopie PAS `resource_path` (mesuré le 10 déc. 2026), donc sans cette ligne la mémoire de la partie
-	# retenait « Skeleton A » et « Skeleton B » comme deux créatures à connaître — deux jets, deux savoirs,
-	# pour une seule espèce.
+	# L'instance garde l'identité de son espèce (voir FicheEntite.modele_source) : `duplicate()` ne recopie
+	# PAS `resource_path`, donc sans cette ligne la mémoire de la partie retiendrait « Skeleton A » et
+	# « Skeleton B » comme deux créatures à connaître — deux jets, deux savoirs, pour une seule espèce.
 	instance.modele_source = Identification.get_cle(modele)
-	# ⭐⭐⭐ ET SES PV SONT TIRÉS DE SES DÉS DE VIE, SI LE JOUEUR L'A DEMANDÉ (demande de l'auteur, 25 déc. 2026) :
-	# c'est ICI que la règle passe, et nulle part ailleurs — « la règle d'un monstre qui entre en jeu » est déjà
-	# cette porte, un seul endroit. ⭐⭐ ELLE VAUT POUR TOUT CE QUI ENTRE EN SCÈNE : les bandes d'une rencontre
-	# (`_init` → `accueillir`, les trois façons de monter un combat), un RENFORT qu'une IA fait naître en cours de
-	# combat, un ALLIÉ INVOQUÉ par la troupe (par `accueillir` dans l'emplacement d'allié, ou par cette porte
-	# directement — voir CombatTactical._faire_naitre_d_une_invocation), et la nouvelle forme d'une métamorphose
-	# (`remplacer`). C'est la demande de l'auteur : « les créatures invoquées alliées comme ennemis devraient avoir
-	# le même traitement à partir du moment où l'option est activée ».
-	# ⚠️⚠️ JAMAIS POUR UN HÉROS : la troupe ne passe pas par ici (sa fiche EST la partie, voir equipe_joueurs), et
-	# ses PV sont gagnés niveau après niveau.
-	# ⚠️ Une fiche SANS dés de vie écrits n'est pas touchée : elle garde ses PV (voir la règle, et le bestiaire du
-	# d100, qui n'en écrit aucun).
+	# Ses PV sont tirés de ses dés de vie si le joueur l'a demandé. C'est ici que la règle passe, et nulle part
+	# ailleurs : cette porte sert tout ce qui entre en scène — les bandes d'une rencontre (`_init` →
+	# `accueillir`), un RENFORT qu'une IA fait naître, un ALLIÉ INVOQUÉ par la troupe (voir
+	# CombatTactical._faire_naitre_d_une_invocation), et la nouvelle forme d'une métamorphose (`remplacer`).
+	# Jamais pour un HÉROS : la troupe ne passe pas par ici (sa fiche EST la partie, voir equipe_joueurs), et
+	# ses PV sont gagnés niveau après niveau. Une fiche SANS dés de vie écrits n'est pas touchée (le
+	# bestiaire du d100 n'en écrit aucun).
 	instance.tirer_les_pv_de_ses_des_de_vie()
 	return instance
 
@@ -100,13 +91,11 @@ func get_premier_vivant() -> FicheEntite:
 	var vivants := get_vivants()
 	return vivants[0] if not vivants.is_empty() else null
 
-## ⭐⭐⭐ CE QUE L'ÉTIQUETTE DU COMBAT ÉCRIT — ET ELLE SE TAIT TANT QUE L'IDENTITÉ N'EST PAS OUVERTE (défaut
-## signalé par l'auteur, 10 déc. 2026 : elle annonçait « Skeleton A » avant le moindre jet, ce qui vidait de
-## son sens tout le savoir gagné au début du combat). C'est la règle de `DescriptionAdversaire.get_titre`,
-## interrogée avec le RANG connu de la créature : au premier seuil on lit le nom de l'ESPÈCE (`nom_groupe` —
-## le nom d'origine, celui dont la fiche parle ; la lettre qui range les membres du groupe, « Squelette A »,
-## n'a rien à y faire), et avant lui le nom d'attente de la créature (`nom_inconnu`), ou « ??? » à défaut.
-## ⚠️ LE RANG SE LIT AU MOMENT DE L'AFFICHAGE, PAS À LA CONSTRUCTION : l'étiquette est posée avant
+## Ce que l'étiquette du combat écrit, et qui se tait tant que l'identité n'est pas ouverte (pas de
+## « Skeleton A » avant le moindre jet). C'est la règle de `DescriptionAdversaire.get_titre`, interrogée
+## avec le rang connu de la créature : au premier seuil on lit le nom de l'ESPÈCE (`nom_groupe`, la lettre
+## qui range les membres n'a rien à y faire), avant lui le nom d'attente (`nom_inconnu`), ou « ??? ».
+## Le rang se lit au moment de l'affichage, pas à la construction : l'étiquette est posée avant
 ## l'identification (voir combat.gd, qui les rafraîchit après le jet) et le vrai nom monte alors tout seul.
 func get_texte_affichage() -> String:
 	var vivants := get_vivants()
@@ -119,8 +108,7 @@ func get_texte_affichage() -> String:
 	]
 
 
-## La distance du groupe, pour l'infobulle de son emplacement. Elle occupait autrefois l'étiquette
-## elle-même (« Gobelin des caves (2) [CLOSE] ») : sur un emplacement étroit elle se faisait couper
-## par le panneau des actions, et deux étiquettes voisines se chevauchaient.
+## La distance du groupe, pour l'infobulle de son emplacement : dans l'étiquette elle-même, sur un
+## emplacement étroit, elle se faisait couper par le panneau des actions.
 func get_texte_distance() -> String:
 	return "Distance : %s" % GameConstants.Distance.keys()[distance - 1]

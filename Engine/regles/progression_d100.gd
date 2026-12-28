@@ -1,15 +1,13 @@
 class_name ProgressionD100
 extends RefCounted
 
-## Montées de niveau du système d100 (VBA : GetStatGrowth et GetHPGrowth,
-## SpecificFunctions.bas:120-138). Le gain suit une courbe quadratique A·n² + B·n + C,
-## multipliée par un tirage aléatoire — c'est le second interrupteur du moteur d'origine,
-## avec DAMAGE_CALCULATION (voir ReglesD100).
+## Montées de niveau du système d100 (VBA : GetStatGrowth et GetHPGrowth, SpecificFunctions.bas:120-138). Le
+## gain suit une courbe quadratique A·n² + B·n + C, multipliée par un tirage aléatoire — le second
+## interrupteur du moteur d'origine, avec DAMAGE_CALCULATION (voir ReglesD100).
 ##
-## En VBA ces coefficients sont des constantes globales (LEVELUP_STAT_A/B/C,
-## LEVELUP_HP_A/B/C, LEVELUP_TP_A/B/C) toutes à 0/0/1 : la courbe est donc plate et le
-## gain vaut exactement le tirage. Ils sont ici des variables, pour pouvoir régler la
-## progression sans recompiler — même un seul jeu de valeurs non nulles change tout.
+## En VBA ces coefficients sont des constantes globales (LEVELUP_STAT_A/B/C, LEVELUP_HP_A/B/C,
+## LEVELUP_TP_A/B/C) toutes à 0/0/1 : la courbe est donc plate et le gain vaut exactement le tirage. Ils sont
+## ici des variables, pour régler la progression sans recompiler.
 ##
 ##   STAT : val2 % de chances de +2, puis val1 % de chances de +1, sinon rien
 ##   PV / VIGUEUR : on lance « des » dés à « faces » + bonus, et on multiplie la courbe

@@ -1,23 +1,18 @@
 class_name JournalDesQuetes
 extends Control
 
-## LE JOURNAL DES QUÊTES — ce qu'elles ont raconté, dans l'ordre où c'est arrivé.
+## Le journal des quêtes : ce qu'elles ont raconté, dans l'ordre où c'est arrivé.
 ##
-## ⭐⭐ AUCUNE RÈGLE ICI : il lit `GameState.journal_des_quetes`, que le GUICHET du jeu remplit lui-même
+## Aucune règle ici : il lit `GameState.journal_des_quetes`, que le GUICHET du jeu remplit lui-même
 ## (voir `Quetes._noter`) — « Objectif accompli : … », « Quête accomplie : … », « Quête échouée : … ».
-## L'écran qui a provoqué le fait n'a donc jamais rien eu à écrire : le journal se remplit tout seul, et
-## cet écran ne fait que le MONTRER.
-##
-## ⭐ IL SE POSE PARTOUT (il habite Scenes/Commun, comme la gestion d'équipe) : `poser_le_bouton` le place
-## à côté d'un bouton existant, `ouvrir()` le montre. Tant qu'aucun écran du jeu ne l'appelle, il ne change
-## RIEN — c'est voulu : le journal arrive avant les boutons qui l'ouvrent, et il est déjà fini.
-##
+## Il se pose partout (il habite Scenes/Commun, comme la gestion d'équipe) : `poser_le_bouton` le place à
+## côté d'un bouton existant, `ouvrir()` le montre, et l'écran qui a provoqué le fait n'a rien à écrire.
 ## Il prend rang entre le camp (10) et la fiche de personnage (100) : une fiche ouverte reste lisible
-## par-dessus, comme partout ailleurs.
+## par-dessus.
 
 const TEXTE_BOUTON := "Journal des quêtes…"
 
-## ⚠️ Un écran vide ne doit pas laisser croire à un bug : la première heure de jeu n'a rien à raconter.
+## Texte affiché quand le journal est vide : un écran vide ne doit pas laisser croire à un bug.
 const TEXTE_VIDE := "Rien à raconter pour l'instant.\nLes quêtes rempliront ce journal en avançant."
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
@@ -25,8 +20,8 @@ const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
 const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 const COULEUR_TITRE := Color(0.68, 0.66, 0.60)
 
-## ⭐ LES DEUX MOTS QUI TEINTENT UNE LIGNE — et ils ne sont pas CHOISIS ici : ce sont ceux des phrases de
-## `Quetes` (« Objectif accompli », « Quête échouée »). C'est donc la règle qui décide de la couleur.
+## Les deux mots qui teintent une ligne, repris des phrases de `Quetes` (« Objectif accompli »,
+## « Quête échouée ») : c'est donc la règle qui décide de la couleur.
 const MOT_SUCCES := "accompli"
 const MOT_ECHEC := "échoué"
 
@@ -51,8 +46,8 @@ func _ready() -> void:
 func ouvrir() -> void:
 	rafraichir()
 	show()
-	# ⭐ ON ARRIVE EN BAS DU JOURNAL : c'est la dernière ligne qui vient de s'écrire, et c'est elle qu'on
-	# vient lire. Différé d'une image, parce que le défilement n'a de sens qu'une fois la place calculée.
+	# On arrive en bas du journal : c'est la dernière ligne qui vient de s'écrire. Différé d'une image,
+	# parce que le défilement n'a de sens qu'une fois la place calculée.
 	call_deferred("_defiler_en_bas")
 
 
@@ -61,7 +56,7 @@ func fermer() -> void:
 
 
 func _unhandled_input(evenement: InputEvent) -> void:
-	# ⚠️ Modal tant qu'il est ouvert : Échap le referme, et rien d'autre ne passe à l'écran du dessous.
+	# Modal tant qu'il est ouvert : Échap le referme, et rien d'autre ne passe à l'écran du dessous.
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
@@ -95,8 +90,7 @@ func rafraichir() -> void:
 		_liste.add_child(_une_ligne(ligne, _teinte(ligne)))
 
 
-## ⭐ LA TEINTE D'UNE LIGNE : « accompli » en vert, « échoué » en rouge, le reste en clair. Un camp
-## d'objectifs accomplis se lit donc d'un coup d'œil dans un journal qui grossit.
+## La teinte d'une ligne : « accompli » en vert, « échoué » en rouge, le reste en clair.
 func _teinte(ligne: String) -> Color:
 	if ligne.contains(MOT_ECHEC):
 		return COULEUR_ECHEC
@@ -123,8 +117,8 @@ func _defiler_en_bas() -> void:
 ## POSER LE BOUTON QUI OUVRE CET ÉCRAN (le même geste que la gestion d'équipe)
 ## ==============================================================================
 
-## ⭐ POSER LE BOUTON QUI OUVRE LE JOURNAL, à côté d'un bouton existant : un écran n'a donc qu'une ligne à
-## écrire pour l'avoir, et le mot est le même partout. Rend le bouton créé.
+## Pose le bouton qui ouvre le journal, à côté d'un bouton existant : un écran n'a qu'une ligne à écrire
+## pour l'avoir, et le mot est le même partout. Rend le bouton créé.
 static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	if voisin == null or voisin.get_parent() == null:
 		return null
@@ -135,8 +129,8 @@ static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	bouton.tooltip_text = "Tout ce que les quêtes ont raconté, de la première à la dernière."
 	bouton.pressed.connect(appui)
 	parent.add_child(bouton)
-	# ⚠️ `add_child` pose le bouton EN DERNIER : on le remonte juste après son voisin, pour qu'il se lise
-	# à sa suite (une colonne de boutons est un ordre, pas un sac).
+	# `add_child` pose le bouton EN DERNIER : on le remonte juste après son voisin, pour qu'il se lise à sa
+	# suite (une colonne de boutons est un ordre).
 	parent.move_child(bouton, voisin.get_index() + 1)
 	return bouton
 
@@ -155,7 +149,7 @@ func _construire() -> void:
 
 	var panneau := PanelContainer.new()
 	panneau.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# ⭐ ON AGRANDIT L'ÉCRAN, on ne réduit jamais la police : le panneau prend la place qu'il faut.
+	# On agrandit l'écran, on ne réduit jamais la police : le panneau prend la place qu'il faut.
 	panneau.offset_left = 240.0
 	panneau.offset_top = 90.0
 	panneau.offset_right = -240.0
@@ -198,7 +192,7 @@ func _construire() -> void:
 	bas.alignment = BoxContainer.ALIGNMENT_END
 	colonne.add_child(bas)
 
-	# ⚠️ La variable ne s'appelle PAS `fermer` : elle masquerait la méthode `fermer()` du même nom.
+	# La variable ne s'appelle PAS `fermer` : elle masquerait la méthode `fermer()` du même nom.
 	var btn_fermer := Button.new()
 	btn_fermer.name = "BtnFermerJournal"
 	btn_fermer.text = "Fermer"

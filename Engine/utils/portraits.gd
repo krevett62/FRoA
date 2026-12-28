@@ -1,25 +1,19 @@
 class_name Portraits
 extends RefCounted
 
-## ⭐⭐ LES PORTRAITS DES PERSONNAGES (demande de l'auteur, 7 déc. 2026) : un personnage porte son
-## portrait, et un personnage créé au centre d'entraînement n'en a aucun — il faut donc pouvoir lui en
-## assigner un.
+## Les portraits des personnages : un personnage porte son portrait, et un personnage créé au centre
+## d'entraînement n'en a aucun — il faut donc pouvoir lui en assigner un.
 ##
-## DEUX DOSSIERS SONT BALAYÉS, et c'est le second qui appartient à l'utilisateur :
+## DEUX DOSSIERS SONT BALAYÉS, le second appartenant à l'utilisateur :
 ##   • `GameConstants.DOSSIER_PORTRAITS` — ceux livrés avec le jeu, dans les assets du projet ;
 ##   • `GameConstants.DOSSIER_PORTRAITS_JOUEUR` — dans les DONNÉES du jeu (`user://`, à côté des
-##     sauvegardes et du fichier d'options), où il dépose les siens SANS toucher au projet : c'est ce
-##     dossier-là qui survit à une mise à jour du jeu.
+##     sauvegardes et du fichier d'options) : c'est ce dossier-là qui survit à une mise à jour du jeu.
 ##
-## ⚠️⚠️ MESURÉ, ET C'EST TOUTE LA DIFFICULTÉ : une image de `user://` n'est PAS importée par Godot.
-## `ResourceLoader.exists` rend FAUX sur elle et `load()` rend `null` (avec une erreur) — seule
-## `Image.load_from_file` la lit. Le jeu importé, lui, se charge par `load()` et par lui seul. C'est
-## pourquoi on ne stocke jamais la texture choisie : on stocke son CHEMIN (voir
-## `FicheEntite.chemin_du_portrait`) et c'est `charger()` qui refait le travail à chaque affichage.
-##
-## ⚠️ Un dossier ABSENT n'est pas une erreur : c'est le cas normal d'une installation neuve (le dossier
-## du joueur n'existe qu'à partir du premier portrait déposé). On rend donc une liste vide sans rien
-## signaler — `FileUtils.get_files_in_dir` pousserait une erreur, et une erreur fait échouer un test.
+## Une image de `user://` n'est PAS importée par Godot : `ResourceLoader.exists` rend FAUX sur elle et
+## `load()` rend `null` (avec une erreur) — seule `Image.load_from_file` la lit ; le jeu importé, lui, se
+## charge par `load()`. On ne stocke donc jamais la texture choisie mais son CHEMIN (voir
+## `FicheEntite.chemin_du_portrait`), que `charger()` relit à chaque affichage. Un dossier ABSENT n'est pas
+## une erreur (installation neuve) : on rend une liste vide sans rien signaler.
 
 
 ## Tous les portraits disponibles, les deux dossiers confondus, triés par chemin. Le chemin rendu se
@@ -34,14 +28,14 @@ static func get_les_portraits() -> Array[String]:
 	return trouves
 
 
-## Le nom à MONTRER pour un portrait : le nom du fichier sans son dossier ni son extension. C'est ce
-## que l'auteur reconnaîtra dans une liste (« ragnar.png » se lit « ragnar »).
+## Le nom à MONTRER pour un portrait : le nom du fichier sans dossier ni extension (« ragnar.png » se lit
+## « ragnar »).
 static func get_nom_du_portrait(chemin: String) -> String:
 	return chemin.get_file().get_basename()
 
 
-## Charge un portrait, ou null s'il n'existe pas ou n'est pas une image. ⭐ Les DEUX façons de lire une
-## image, selon d'où elle vient (voir l'avertissement de tête), et l'appelant n'a pas à le savoir.
+## Charge un portrait, ou null s'il n'existe pas ou n'est pas une image. Les DEUX façons de lire une image
+## selon d'où elle vient (voir l'avertissement de tête) sont ici ; l'appelant n'a pas à le savoir.
 static func charger(chemin: String) -> Texture2D:
 	if chemin.is_empty():
 		return null
@@ -60,10 +54,8 @@ static func charger(chemin: String) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-## Les images d'un dossier, ET DE SES SOUS-DOSSIERS. ⚠️⚠️ ON DESCEND, ET C'EST INDISPENSABLE : les
-## portraits du jeu sont rangés en sous-dossiers (mesuré : `Assets/Portraits/Characters/`, 344 fichiers)
-## et ne pas descendre les cachait TOUS — le sélecteur n'offrait plus que « (aucun portrait) » alors que
-## le dossier en était plein. On borne la descente pour ne pas balayer un dossier oublié de travers.
+## Les images d'un dossier, ET DE SES SOUS-DOSSIERS : les portraits du jeu sont rangés en sous-dossiers
+## (`Assets/Portraits/Characters/`), ne pas descendre les cacherait TOUS. La descente est bornée.
 static func _lister_les_images(dossier: String, profondeur: int = 0) -> Array[String]:
 	var images: Array[String] = []
 	if not DirAccess.dir_exists_absolute(dossier):
@@ -81,13 +73,12 @@ static func _lister_les_images(dossier: String, profondeur: int = 0) -> Array[St
 				images.append_array(_lister_les_images(prefixe + nom + "/", profondeur + 1))
 			nom = acces.get_next()
 			continue
-		# ⚠️ À L'EXPORT, Godot renomme les images (« .png.import » / « .remap ») : on nettoie le
-		# suffixe, sans quoi le jeu exporté ne trouverait plus ses propres portraits.
+		# À L'EXPORT, Godot renomme les images (« .png.import » / « .remap ») : on nettoie le suffixe, sans
+		# quoi le jeu exporté ne trouverait plus ses propres portraits.
 		var propre := nom.trim_suffix(".import").trim_suffix(".remap")
 		var complet := prefixe + propre
-		# ⚠️⚠️ ON TESTE LE FICHIER, PAS `ResourceLoader` : c'est lui qui dit NON à une image de
-		# `user://` (mesuré) — la filtrer ainsi ferait disparaître les portraits de l'utilisateur, ce
-		# qui est justement le cas à couvrir.
+		# On teste le FICHIER, PAS `ResourceLoader` : celui-ci dit NON à une image de `user://`, et la
+		# filtrer ainsi ferait disparaître les portraits de l'utilisateur.
 		if propre.get_extension().to_lower() in extensions \
 				and not images.has(complet) and FileAccess.file_exists(complet):
 			images.append(complet)

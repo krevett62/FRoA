@@ -88,7 +88,7 @@ func _actualiser_entete() -> void:
 		label_aide.text = "Aucune sauvegarde pour le moment. Utilise « Nouvelle partie » pour en créer une."
 	else:
 		label_aide.text = "%d sauvegarde(s) sur %d slots. Clique sur un slot pour reprendre la partie." % [nb, GameState.NB_SLOTS]
-		# ⭐ Et on dit POURQUOI une ligne de plus est apparue sous un slot : sans cette phrase, la
+		# On dit POURQUOI une ligne de plus est apparue sous un slot : sans cette phrase, la
 		# « ↳ Sauvegarde automatique » ressemble à un dixième slot.
 		if _a_une_autosave():
 			label_aide.text += " La ligne « ↳ Sauvegarde automatique » reprend au dernier passage du jeu, sans toucher la sauvegarde."
@@ -117,9 +117,9 @@ func _construire_liste() -> void:
 
 	for infos in _infos_slots:
 		liste_slots.add_child(_creer_ligne_slot(infos))
-		# ⭐⭐⭐ ET LA SAUVEGARDE AUTOMATIQUE, JUSTE SOUS SON SLOT (voir _creer_ligne_autosave). ⚠️ Pas
-		# pendant une copie : les lignes servent alors à choisir la destination, et une ligne de plus
-		# rendrait le choix ambigu.
+		# La sauvegarde automatique, juste sous son slot (voir _creer_ligne_autosave). Pas pendant une
+		# copie : les lignes servent alors à choisir la destination, et une ligne de plus rendrait le
+		# choix ambigu.
 		if infos.existe and infos.autosave and not _copie_en_cours:
 			liste_slots.add_child(_creer_ligne_autosave(infos))
 
@@ -199,13 +199,12 @@ func _creer_ligne_slot(infos: Dictionary) -> HBoxContainer:
 	return ligne
 
 
-## ⭐⭐⭐ LA LIGNE DE LA SAUVEGARDE AUTOMATIQUE D'UN SLOT (voir GameState.chemin_autosave). Elle ne paraît
-## que s'il y en a une, c'est-à-dire dans une partie en mode MANUEL : en hardcore, c'est le slot lui-même
-## qui est réécrit à chaque passage du jeu, et cette ligne n'aurait rien de plus à dire.
+## La ligne de la sauvegarde automatique d'un slot (voir GameState.chemin_autosave). Elle ne paraît que
+## s'il y en a une, c'est-à-dire en mode MANUEL : en hardcore, c'est le slot lui-même qui est réécrit à
+## chaque passage du jeu.
 ##
-## ⚠️⚠️ ELLE EST INDENTÉE SOUS SON SLOT, et son texte dit ce qui se passe : reprendre une autosave ne touche
-## PAS la sauvegarde du joueur, qui ne bouge que sur « Sauvegarder ». Un « Reprendre » posé à côté d'un
-## bouton de slot, sans cette phrase, ferait craindre d'écraser la partie — c'est justement l'inverse.
+## Elle est INDENTÉE sous son slot, et son texte dit ce qui se passe : reprendre une autosave ne touche PAS
+## la sauvegarde du joueur, qui ne bouge que sur « Sauvegarder ».
 func _creer_ligne_autosave(infos: Dictionary) -> HBoxContainer:
 	var slot: int = infos.slot
 	var ligne := HBoxContainer.new()
@@ -239,8 +238,7 @@ func _creer_ligne_autosave(infos: Dictionary) -> HBoxContainer:
 
 
 ## Reprendre la sauvegarde automatique d'un slot : on CHARGE son état, mais le slot du joueur reste le sien
-## (voir GameState.charger_partie, qui ne change pas `slot_actuel`). On repart ensuite là où le jeu s'était
-## arrêté, exactement comme après un chargement normal.
+## (voir GameState.charger_partie, qui ne change pas `slot_actuel`). On repart là où le jeu s'était arrêté.
 func _on_autosave_pressed(slot: int) -> void:
 	if not GameState.charger_partie(slot, true):
 		return
@@ -251,9 +249,9 @@ func _texte_slot(infos: Dictionary) -> String:
 	var slot: int = infos.slot
 	if not infos.existe:
 		return "Slot %d - (vide)" % slot
-	# ⭐⭐⭐ LE MODE EST ÉCRIT SUR LA LIGNE (demande de l'auteur) : c'est la seule chose qui change la façon
-	# de jouer de cette partie-là — en MANUEL, il faut penser à sauvegarder soi-même, et une mort renvoie à
-	# la dernière sauvegarde. Le mot vient de GameConstants.get_nom_mode, jamais d'ici.
+	# Le MODE est écrit sur la ligne : c'est ce qui change la façon de jouer de cette partie-là — en MANUEL,
+	# il faut penser à sauvegarder soi-même, et une mort renvoie à la dernière sauvegarde. Le mot vient de
+	# GameConstants.get_nom_mode, jamais d'ici.
 	return "Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s" % [
 		slot,
 		infos.nom,
@@ -360,17 +358,11 @@ func _creer_nouvelle_partie(slot: int) -> void:
 	get_tree().change_scene_to_file(GameConstants.TOWN_HUB)
 
 
-## ⭐⭐⭐ OÙ L'ON REPREND UNE PARTIE — ET C'EST LA RÈGLE DU MOTEUR, PAS UNE SECONDE RÈGLE ICI (défaut signalé
-## par l'auteur : « si mon équipe est en chemin, en chargeant depuis le slot je me retrouve en ville, alors
-## que par l'autosave je suis bien sur la carte »).
+## Où l'on reprend une partie : c'est la règle du MOTEUR (voir GameState.scene_pour_equipe), pas une seconde
+## règle ici.
 ##
-## ⚠️⚠️ CE QUI S'ÉTAIT PASSÉ : la reprise ne connaissait QUE le donjon et renvoyait tout le reste en ville —
-## une règle ancienne, restée là quand le hub recevait la sienne (voir GameState.scene_pour_equipe, où elle
-## vit désormais). Deux copies d'une même règle, deux comportements : un bug qui revient par la porte de
-## derrière. Il n'y a plus qu'une réponse possible, celle du moteur.
-##
-## ⚠️ Le seul ajout d'ici est la question de la REPRISE : on ne rouvre pas une partie dans une équipe qu'on
-## n'a pas — sans personne à jouer, on revient en ville.
+## Le seul ajout d'ici est la question de la REPRISE : on ne rouvre pas une partie dans une équipe qu'on n'a
+## pas — sans personne à jouer, on revient en ville.
 func _scene_de_reprise() -> String:
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():

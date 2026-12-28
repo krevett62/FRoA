@@ -3,159 +3,134 @@ class_name DefinitionSousClasse
 extends Resource
 
 
-## ⭐⭐⭐⭐⭐ UNE SOUS-CLASSE DE PERSONNAGE (6 janv. 2027) — la « semi-définition » demandée par l'auteur : elle se lit
-## EN SUPPLÉMENT de la classe, jamais à sa place.
+## Une sous-classe de personnage : un choix de classe qui s'ouvre à un niveau donné, lu en plus de la classe
+## et jamais à sa place. Elle apporte des CAPACITÉS (les « features » de la 5e), des DONS à choisir et
+## éventuellement une MAGIE que la classe n'avait pas (sa liste de sorts, ce qu'elle en exige, ses
+## EMPLACEMENTS) — aucune table d'attaque, aucun dé de vie, aucun PV : un « +2 à la CA » s'écrit dans une
+## CAPACITÉ PASSIVE du catalogue, que `capacites` nomme.
 ##
-## CE QU'ELLE EST :      un choix de classe qui s'ouvre à un niveau donné, et qui apporte des CAPACITÉS (les « features »
-##                       de la 5e), des DONS à choisir, et éventuellement une MAGIE que la classe n'avait pas — sa liste
-##                       de sorts, ce qu'elle en exige, et ses EMPLACEMENTS (le chevalier occultiste d'un guerrier, le
-##                       cas que l'auteur a cité lui-même).
+## Double déclaration : la CLASSE liste ses sous-classes (`DefinitionClasse.sous_classes`), la SOUS-CLASSE
+## déclare sa `classe_parente` et son `niveau` ; le second est le garde-fou
+## (`DefinitionsPersonnage.get_sous_classes_de_classe` lit les deux listes et signale une fiche accrochée à la
+## mauvaise classe).
 ##
-## ⚠️⚠️ CE QU'ELLE N'EST **PAS**, ET C'EST DÉLIBÉRÉ : elle ne porte AUCUNE table d'attaque, AUCUN dé de vie, AUCUN PV,
-## aucune progression de sauvegardes. Une sous-classe ne refait pas la classe — un « +2 à la CA » ou un « 1d8 de plus
-## par niveau » s'écrit dans une CAPACITÉ PASSIVE du catalogue, que `capacites` nomme. C'est la même règle que le
-## background, et la même réponse de l'auteur : « le reste pourrait être géré par des capacités passives je pense ».
-##
-## ⭐⭐⭐⭐⭐ LA DOUBLE DÉCLARATION — LE SENS QUE L'AUTEUR M'A DEMANDÉ DE TRANCHER, ET POURQUOI C'EST CELUI-LÀ :
-##   • la CLASSE liste ses sous-classes (`DefinitionClasse.sous_classes`) : c'est l'écran qui a la classe en main qui
-##     propose le choix (« ce mage peut devenir… »), et la liste vit donc là où la question se pose ;
-##   • la SOUS-CLASSE déclare sa classe parente (`classe_parente` ci-dessous) et son NIVEAU d'accès (`niveau`) ;
-##   • ⚠️ le garde-fou est le second : une fiche accrochée à la mauvaise classe se VOIT
-##     (`DefinitionsPersonnage.get_sous_classes_de_classe` lit les deux listes et le dit), au lieu de fonctionner à
-##     moitié — et chaque fiche reste lisible seule, ce qu'une simple liste d'identifiants ne permettrait pas.
-##
-## ⭐ LE NIVEAU EST LA RÉPONSE À SON AUTRE QUESTION (« création, ou plus tard ? ») : c'est LUI qui décide.
-## `niveau = 1` (le défaut) ouvre le choix à la création, `niveau = 3` l'ouvre à la troisième montée — le mécanisme est
-## le même, c'est celui des dons et des sorts (`choix_en_attente`, voir FicheEntite._ouvrir_les_choix).
-##
-## ⚠️ AUCUNE SOUS-CLASSE N'EST OBLIGATOIRE : un jeu qui n'en déclare aucune (le d100) joue exactement comme avant, et
-## le dossier peut être absent ou vide — c'est la différence avec les classes et les races, comme pour les backgrounds.
+## `niveau = 1` (le défaut) ouvre le choix à la création, `niveau = 3` à la troisième montée — même mécanisme que
+## les dons et les sorts (`choix_en_attente`, voir FicheEntite._ouvrir_les_choix). Aucune sous-classe n'est
+## obligatoire : le dossier peut être absent ou vide, comme pour les backgrounds.
 
 
-## ⭐⭐⭐⭐⭐ LES MENUS QUE CETTE DÉFINITION PROPOSE À L'ÉDITEUR : ses CAPACITÉS et le pool de ses DONS, proposés depuis
-## les mêmes catalogues que ceux d'une classe (voir DefinitionClasse, qui a montré la voie). ⚠️ `@tool` POUR CELA, et
-## rien d'autre : l'inspecteur n'instancie pas un script qui ne l'est pas, et n'appellerait donc jamais cette fonction.
+## Les menus que cette définition propose à l'éditeur : ses CAPACITÉS et le pool de ses DONS, depuis les mêmes
+## catalogues que ceux d'une classe (voir DefinitionClasse). `@tool` ne sert qu'à cela : l'inspecteur
+## n'instancie pas un script qui ne l'est pas et n'appellerait donc jamais cette fonction.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		"capacites", "dons_disponibles":
 			MenusDeLInspecteur.completer_le_menu(propriete, _les_identifiants_des_dons())
 
 
-## LES IDENTIFIANTS DES DONS DU SYSTÈME DE CETTE SOUS-CLASSE — le pool exact dans lequel elle puise le plus souvent.
-## ⚠️ Le champ reste OUVERT : n'importe quel identifiant du catalogue y entre (une aptitude, un tour de magie), le
-## menu ne fait que PROPOSER les dons.
+## Les identifiants des dons du système de cette sous-classe : le pool qu'elle propose. Le champ reste OUVERT :
+## n'importe quel identifiant du catalogue y entre, le menu ne fait que PROPOSER les dons.
 func _les_identifiants_des_dons() -> Array[String]:
 	return CatalogueCapacites.get_identifiants_par_categorie("Don", int(systeme))
 
 
-## L'IDENTIFIANT de la sous-classe, celui que la CLASSE écrit dans sa liste (`DefinitionClasse.sous_classes`) et que
-## la FICHE garde (`FicheEntite.sous_classe`).
+## L'identifiant de la sous-classe, que la CLASSE écrit dans sa liste (`DefinitionClasse.sous_classes`) et que la
+## FICHE garde (`FicheEntite.sous_classe`).
 ##
-## ⚠️⚠️ UNE CHAÎNE LIBRE, PAS UN ÉNUMÉRÉ — comme un background, et pour la même raison : une sous-classe est de la
-## DONNÉE PURE. On en ajoute et on en retire sans toucher au code, et un jeu qui n'en a aucune vit très bien.
+## Chaîne libre, pas un énuméré : une sous-classe est de la DONNÉE PURE, on en ajoute et on en retire sans
+## toucher au code.
 @export var id: String = ""
 ## Le nom de la sous-classe, tel que le joueur le lit le jour du choix.
 @export var nom: String = ""
 ## Ce qu'un joueur lit pour choisir : ce que cette voie promet, en deux ou trois phrases.
 @export_multiline var description: String = ""
-## Le système de règles avec lequel cette sous-classe se joue : c'est lui qui trie le catalogue d'un jeu (le d100 n'a
-## pas d'équivalent de ces semi-classes, donc il n'en proposera jamais), exactement comme pour une classe ou une race.
+## Le système de règles avec lequel cette sous-classe se joue : il trie le catalogue d'un jeu (le d100 n'a pas
+## d'équivalent de ces semi-classes et n'en proposera jamais), comme pour une classe ou une race.
 @export var systeme: GameConstants.SystemeRegles = GameConstants.SystemeRegles.D20
-## ⭐ LE DRAPEAU QU'ON BAISSE POUR NE PLUS LA PROPOSER (même règle que les classes, les races et les backgrounds) : une
-## sous-classe écrite mais retirée du choix se garde au catalogue, et les personnages qui la portent déjà la gardent.
+## Drapeau qu'on baisse pour ne plus la proposer (même règle que les classes, les races et les backgrounds) :
+## une sous-classe écrite mais retirée du choix se garde au catalogue, et les personnages qui la portent la gardent.
 @export var proposable: bool = true
 
-## ⭐⭐⭐⭐⭐ LA CLASSE QUE CETTE SOUS-CLASSE COMPLÈTE — le GARDE-FOU de la double déclaration.
+## La classe que cette sous-classe complète : le GARDE-FOU de la double déclaration.
 ##
-## ⚠️ ELLE SE COMPARE À CE QUE LA CLASSE DIT D'ELLE (`DefinitionClasse.sous_classes`) : l'une des deux listes oublie
-## l'autre, et le moteur le SIGNALE (voir DefinitionsPersonnage.get_sous_classes_de_classe) au lieu de laisser un
-## choix vide à l'écran. `ALL` veut dire « cette voie est ouverte à toutes les classes » — une semi-classe générique.
+## Elle se compare à `DefinitionClasse.sous_classes` : l'une des deux listes oublie l'autre et le moteur le
+## SIGNALE (voir DefinitionsPersonnage.get_sous_classes_de_classe). `ALL` veut dire « cette voie est ouverte à
+## toutes les classes » — une semi-classe générique.
 @export var classe_parente: GameConstants.Classes = GameConstants.Classes.ALL
-## ⭐⭐⭐⭐⭐ LE NIVEAU OÙ LE CHOIX S'OUVRE : 1 à la création, 3 plus tard…
+## Le niveau où le choix s'ouvre : 1 à la création, 3 plus tard…
 ##
-## ⚠️ C'EST LA SEULE RÈGLE DU CHOIX, et elle vit ICI plutôt que dans la liste de la classe : « les domaines du clerc se
-## prennent à la création, ceux du chevalier au niveau 3 » est une règle de la SOUS-CLASSE. Deux endroits pour la même
-## vérité auraient fini par se contredire.
+## C'est la seule règle du choix, et elle vit ici plutôt que dans la liste de la classe : « les domaines du clerc
+## se prennent à la création, ceux du chevalier au niveau 3 » est une règle de la SOUS-CLASSE.
 @export var niveau: int = 1
 
-## Les CAPACITÉS que cette voie accorde, par palier : `{ 1: ["id"], 3: ["id", "id"] }` — même forme, mêmes clés entières
-## et même lecteur que `DefinitionClasse.capacites` (voir `DefinitionClasse.capacites_entre`). C'est là qu'un « +2 à la
-## CA », un « 1d8 de plus par niveau » ou une aptitude de lore se donnent : par une CAPACITÉ, jamais par une table.
+## Les CAPACITÉS que cette voie accorde, par palier : `{ 1: ["id"], 3: ["id", "id"] }` — même forme, mêmes clés
+## entières et même lecteur que `DefinitionClasse.capacites` (voir `DefinitionClasse.capacites_entre`). C'est là
+## qu'un « +2 à la CA » ou une aptitude de lore se donnent : par une CAPACITÉ, jamais par une table.
 @export var capacites: Dictionary[int, Array] = {}
 ## Les DONS que cette voie laisse choisir, par palier : `{ 3: 1 }` — même forme et même règle que
 ## `DefinitionClasse.choix_dons` (les paliers S'ADDITIONNENT, un don ne se reprend pas).
 @export var choix_dons: Dictionary = {}
-## Les dons que cette voie propose (identifiants du catalogue). Vide = tout le catalogue des dons du système, comme pour
-## une classe ; et quand la classe en propose aussi, les deux POOLS se réunissent (voir FicheEntite.get_pool_de_dons).
+## Les dons que cette voie propose (identifiants du catalogue). Vide = tout le catalogue des dons du système,
+## comme pour une classe ; quand la classe en propose aussi, les deux POOLS se réunissent (voir
+## FicheEntite.get_pool_de_dons).
 @export var dons_disponibles: Array[String] = []
 
-## ⭐⭐⭐⭐⭐ LA MAGIE QUE CETTE VOIE OUVRE À UNE CLASSE QUI N'EN AVAIT PAS — le cas de l'auteur, son « eldricht knight
-## pour le fighter » : un guerrier n'a aucun emplacement, aucun sort à connaître, et cette voie les lui donne.
-##
-## ⭐⭐ CE QU'ELLE EXIGE DE SORTS À CONNAÎTRE, au même contrat que `DefinitionClasse.choix_sorts` : un TOTAL par niveau
-## (`{ "tous_les": "2+niveau/4" }`), lu par `get_sorts_dus`. Et la fiche AJOUTE ce total à celui de la classe : le
-## grimoire d'un personnage est UN seul livre, donc tout ce qu'il doit y avoir est la somme des deux.
+## La magie que cette voie ouvre à une classe qui n'en avait pas (un chevalier occultiste guerrier, par
+## exemple) : ce qu'elle exige de sorts à connaître, au même contrat que `DefinitionClasse.choix_sorts` — un
+## TOTAL par niveau (`{ "tous_les": "2+niveau/4" }`), lu par `get_sorts_dus`. La fiche AJOUTE ce total à celui
+## de la classe : le grimoire est un seul livre.
 @export var choix_sorts: Dictionary = {}
-## La LISTE de cette voie : les sorts qu'elle ouvre (identifiants ou noms du catalogue). ⚠️ Elle est le pool de ses
-## propres choix, et, pour une voie qui connaît toute sa liste, ce qu'elle reçoit d'un bloc.
+## La LISTE de cette voie : les sorts qu'elle ouvre (identifiants ou noms du catalogue). C'est le pool de ses
+## propres choix et, pour une voie qui connaît toute sa liste, ce qu'elle reçoit d'un bloc.
 ##
-## ⭐⭐⭐⭐⭐ ELLE N'A PAS À TOUS LES NOMMER (7 janv. 2027) : un sort du compendium qui étiquette CETTE VOIE par son
-## identifiant (`FicheCapacite.sous_classes` — « Cleric (Light) » → `light`) est de sa liste sans qu'elle écrive rien,
-## et les deux sources se RÉUNISSENT (voir `FicheEntite._est_de_la_liste_de_la_voie`). C'est ce qui permet à un domaine
-## du clerc de naître avec ses dix sorts déjà écrits, sans une ligne de données à recopier — et une voie dont
-## l'identifiant ne correspond à aucune étiquette ne s'en aperçoit même pas.
+## Elle n'a pas à les nommer tous : un sort du compendium qui étiquette cette voie par son identifiant
+## (`FicheCapacite.sous_classes` — « Cleric (Light) » → `light`) en est, et les deux sources se RÉUNISSENT (voir
+## `FicheEntite._est_de_la_liste_de_la_voie`).
 @export var sorts_disponibles: Array[String] = []
-## ⭐⭐⭐⭐⭐ CETTE VOIE CONNAÎT TOUTE SA LISTE (même drapeau et même règle que `DefinitionClasse.connait_toute_sa_liste`) :
-## ses sorts de `sorts_disponibles`, dès qu'elle a les emplacements pour les lancer — et elle n'ouvre alors AUCUN choix
-## de sorts. C'est la règle des domaines du clerc : « dès qu'ils ont les slots, ils ont tous les sorts de leur liste ».
+## Cette voie connaît toute sa liste (même drapeau et même règle que `DefinitionClasse.connait_toute_sa_liste`) :
+## ses sorts de `sorts_disponibles` dès qu'elle a les emplacements, et elle n'ouvre alors aucun choix de sorts.
 @export var connait_toute_sa_liste: bool = false
-## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS DE SORTS QUE CETTE VOIE AJOUTE À CEUX DE LA CLASSE — le point que l'auteur a rappelé.
+## Les emplacements de sorts que cette voie AJOUTE à ceux de la classe.
 ##
-## ⚠️⚠️ ILS **S'AJOUTENT** : la fiche lit la ligne de la CLASSE et celle-ci, et pose la SOMME (voir
-## `FicheEntite.get_emplacements_du_niveau`). C'est ce qui fait qu'une classe SANS AUCUN emplacement en gagne — sa ligne
-## vaut neuf zéros, la somme vaut ceux de la sous-classe — sans qu'une seule ligne de la classe change.
+## Ils S'AJOUTENT : la fiche lit la ligne de la CLASSE et celle-ci, et pose la SOMME (voir
+## `FicheEntite.get_emplacements_du_niveau`). Une classe sans aucun emplacement en gagne donc — sa ligne vaut neuf
+## zéros — sans qu'une ligne de la classe change.
 ##
-## ⭐ Les deux formes d'écriture de `DefinitionClasse.emplacements` sont acceptées telles quelles (chaque entrée est une
-## règle lue au niveau du personnage, ou une ligne par niveau de personnage) : c'est le MÊME lecteur.
+## Les deux formes d'écriture de `DefinitionClasse.emplacements` sont acceptées telles quelles (règle lue au
+## niveau du personnage, ou ligne par niveau) : c'est le même lecteur.
 @export var emplacements: Array = []
 
-## ⭐⭐⭐⭐⭐ LA LISTE DE SORTS QU'ELLE EMPRUNTE À UNE CLASSE (`ALL` = aucune) — le cas du chevalier occultiste, qui
-## puise dans la liste du magicien comme dans le livre.
+## La liste de sorts qu'elle emprunte à une classe (`ALL` = aucune) — un chevalier occultiste puise ainsi dans
+## la liste du magicien.
 ##
-## ⚠️⚠️ POURQUOI CE CHAMP EXISTE : un sort dit lui-même à quelles CLASSES il appartient (`FicheCapacite.classes`), et
-## il n'en connaît aucune sous-classe — c'est la règle déjà écrite pour sa LISTE (voir `FicheEntite._est_dans_la_liste`,
-## où `ALL` veut dire « ne pose pas cette question »). Une voie qui ouvre la magie doit donc dire de quelle liste elle
-## vit : celle qu'elle écrit à la main (`sorts_disponibles`), celle qu'elle emprunte ici, ou les deux — la fiche réunit.
-##
-## ⭐ Sans lui, une voie qui ne nomme aucun sort ne proposerait RIEN (les sorts de sa classe parente n'existent pas : un
-## guerrier n'a aucun sort à son nom) et son choix resterait ouvert sans candidat.
+## Un sort dit à quelles CLASSES il appartient (`FicheCapacite.classes`) mais ne connaît aucune sous-classe (voir
+## `FicheEntite._est_dans_la_liste`, où `ALL` veut dire « ne pose pas cette question »). Une voie qui ouvre la
+## magie doit donc dire de quelle liste elle vit : celle qu'elle écrit (`sorts_disponibles`), celle qu'elle
+## emprunte ici, ou les deux. Sans ce champ, une voie qui ne nomme aucun sort ne proposerait rien.
 @export var classe_de_sorts: GameConstants.Classes = GameConstants.Classes.ALL
 
-## ⭐⭐⭐⭐⭐ LES EMPLACEMENTS BONUS DE LA CARACTÉRISTIQUE D'INCANTATION, EN FORMULE — même champ, même vocabulaire et même
-## lecteur que sur `DefinitionClasse` (c'est là que la formule de référence, ses trois mots et ses garde-fous sont
-## écrits) : une voie qui ouvre la magie peut l'apporter elle aussi, puisque c'est elle qui écrit la caractéristique
-## d'incantation d'une classe qui n'en avait aucune.
+## Les emplacements bonus de la caractéristique d'incantation, en formule — même champ, même vocabulaire et même
+## lecteur que sur `DefinitionClasse`, où la formule de référence est écrite. Une voie qui ouvre la magie peut
+## l'apporter elle aussi, puisqu'elle écrit la caractéristique d'incantation qu'une classe n'avait pas.
 ##
-## ⚠️ LA FICHE N'EN LIT QU'UNE SEULE À LA FOIS : la CLASSE d'abord (si sa formule est écrite), la SOUS-CLASSE sinon
-## (voir `FicheEntite._formule_des_emplacements_bonus`) — deux formules différentes ne peuvent donc pas se contredire.
-## Et vide veut dire « je ne l'apporte pas ».
+## La fiche n'en lit qu'une seule à la fois : la CLASSE d'abord (si sa formule est écrite), la SOUS-CLASSE sinon
+## (voir `FicheEntite._formule_des_emplacements_bonus`). Vide veut dire « je ne l'apporte pas ».
 @export var formule_des_emplacements_bonus: String = ""
 
-## ⭐⭐⭐⭐⭐ LA CARACTÉRISTIQUE D'INCANTATION de ce que cette voie ouvre : celle d'une classe qui n'en avait aucune
-## (voir `FicheEntite.get_caracteristique_incantation`, qui lit la fiche, puis la classe, puis cette voie).
-## `NONE` (le défaut) laisse la classe parler — le cas de toute voie qui ne touche pas à la magie.
+## La caractéristique d'incantation de ce que cette voie ouvre, pour une classe qui n'en avait aucune (voir
+## `FicheEntite.get_caracteristique_incantation`, qui lit la fiche, puis la classe, puis cette voie).
+## `NONE` (le défaut) laisse la classe parler.
 @export var caracteristique_incantation: GameConstants.Abilities = GameConstants.Abilities.NONE
-## ⭐ LA CROISSANCE DU DD des sorts de cette voie, même contrat que `DefinitionClasse.scaling_dd` — et même vide par
-## défaut : une formule VIDE laisse la classe parler (voir `FicheEntite.get_scaling_dd`).
+## La croissance du DD des sorts de cette voie, même contrat que `DefinitionClasse.scaling_dd` : une formule VIDE
+## (le défaut) laisse la classe parler (voir `FicheEntite.get_scaling_dd`).
 @export var scaling_dd: String = ""
 
 
 ## ==============================================================================
 ## LECTURE — les mêmes règles que celles d'une classe, jamais des copies
 ## ==============================================================================
-## ⚠️⚠️ TOUT PASSE PAR LES LECTEURS STATIQUES DE `DefinitionClasse` : `capacites_entre`, `choix_du_niveau`,
-## `sorts_dus_de`, `emplacements_du_niveau`, `valeur_du_motif`. Une seule source pour chaque règle — le jour où une
-## troisième forme d'écriture arrive dans un de ces champs, elle se lit là-bas et les deux définitions en profitent.
+## Tout passe par les lecteurs statiques de `DefinitionClasse` : `capacites_entre`, `choix_du_niveau`,
+## `sorts_dus_de`, `emplacements_du_niveau`, `valeur_du_motif`. Une seule source pour chaque règle.
 
 ## Les identifiants des capacités de CE palier.
 func get_ids_capacites(niveau_demande: int) -> Array[String]:
@@ -199,8 +174,8 @@ func est_accessible_au(niveau_du_personnage: int) -> bool:
 	return maxi(1, niveau_du_personnage) >= maxi(1, niveau)
 
 
-## ⭐ CE QUE LE JOUEUR LIT POUR CHOISIR — la phrase du menu du choix, et rien de plus : le nom, le niveau où elle
-## s'ouvre, ce qu'elle donne en capacités, dons, sorts et emplacements. ⚠️ Elle se COMPOSE à partir des champs, comme
+## Ce que le joueur lit pour choisir — la phrase du menu du choix : le nom, le niveau où elle s'ouvre, ce qu'elle
+## donne en capacités, dons, sorts et emplacements. Elle se COMPOSE à partir des champs, comme
 ## `DefinitionClasse.get_resume`, donc elle ne peut pas mentir sur sa propre donnée.
 func get_resume() -> String:
 	var morceaux := PackedStringArray()

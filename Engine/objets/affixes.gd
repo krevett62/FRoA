@@ -1,26 +1,21 @@
 class_name Affixes
 extends RefCounted
 
-## ⭐⭐⭐ LE CATALOGUE DES PRÉFIXES ET SUFFIXES, ET LE GÉNÉRATEUR D'OBJETS ENRICHIS (préparation, 12 déc. 2026).
+## Catalogue des préfixes et suffixes, et générateur d'objets enrichis.
 ##
-## Demande de l'auteur : « un système de génération de suffixes et préfixes permettant de créer des objets
-## avec des propriétés aléatoires ».
+## Le catalogue est le dossier : chaque affixe est une `FicheAffixe` déposée dans `dossier`, l'identifiant
+## étant le nom du fichier.
 ##
-## ⭐ LE CATALOGUE EST LE DOSSIER, comme les classes, les régions et les signes de chance : chaque affixe est
-## une `FicheAffixe` déposée dans `dossier`, l'identifiant étant le nom du fichier.
+## Pas de cache, et c'est voulu : la liste est relue à chaque appel, sinon elle deviendrait fausse dès qu'un
+## test change de dossier — comme `DefinitionsRegions`.
 ##
-## ⚠️ IL N'Y A PAS DE CACHE, ET C'EST VOULU : la liste est relue à chaque appel. Un catalogue d'affixes tient
-## en quelques fichiers, et une liste gardée en mémoire deviendrait fausse dès qu'un test change de dossier —
-## c'est exactement ce que fait `DefinitionsRegions`, et pour la même raison.
-##
-## ⚠️ RIEN DANS LE JEU N'APPELLE CE FICHIER AUJOURD'HUI : c'est une PRÉPARATION. Le jour où un butin voudra un
-## « Épée longue flamboyante de la Furie », il n'aura que `enrichir()` à appeler.
+## Rien dans le jeu n'appelle ce fichier aujourd'hui : c'est une PRÉPARATION. Un butin n'aura qu'à appeler
+## `enrichir()`.
 
 const DOSSIER_AFFIXES: String = "res://Resources/Affixes"
 
-## Le dossier réellement lu. ⚠️ Modifiable, exactement comme `DefinitionsRegions.dossier_regions` et
-## `GameState.dossier_sauvegardes` : c'est ainsi qu'un TEST fabrique ses propres affixes dans un dossier à lui
-## au lieu de lire ceux du jeu (voir Tests/test_affixes.gd).
+## Le dossier réellement lu. Modifiable, comme `DefinitionsRegions.dossier_regions` et
+## `GameState.dossier_sauvegardes` : un test fabrique ainsi ses propres affixes dans un dossier à lui.
 static var dossier: String = DOSSIER_AFFIXES
 
 
@@ -32,10 +27,8 @@ static var dossier: String = DOSSIER_AFFIXES
 static func get_tous() -> Array[FicheAffixe]:
 	var affixes: Array[FicheAffixe] = []
 	for chemin in FileUtils.get_files_in_dir(dossier, ["tres"]):
-		# ⚠️ ON IGNORE CE QUI N'EST PAS UN AFFIXE, SANS ERREUR : le dossier peut contenir autre chose — une
-		# sauvegarde égarée, un essai, un fichier posé là par mégarde. Une affectation typée lèverait une
-		# erreur d'exécution, que ce projet traite comme un échec (et qui emporterait toute la liste). On
-		# regarde avant de ranger.
+		# On ignore ce qui n'est pas un affixe, sans erreur : le dossier peut contenir une sauvegarde égarée
+		# ou un essai. Une affectation typée lèverait une erreur d'exécution et emporterait toute la liste.
 		var charge := load(chemin)
 		if charge is FicheAffixe:
 			affixes.append(charge)
@@ -61,12 +54,11 @@ static func _de_type(type: GameConstants.TypeAffixe) -> Array[FicheAffixe]:
 	return liste
 
 
-## ⭐⭐ LES CANDIDATS POUR UN OBJET : ceux qui peuvent tomber SUR LUI — son type d'objet, son niveau et son
-## poids (voir `FicheAffixe.peut_tomber_sur`, le seul filtre) — et dont la rareté ne dépasse pas le plafond.
+## Les candidats pour un objet : ceux qui peuvent tomber sur lui — son type d'objet, son niveau et son poids
+## (voir `FicheAffixe.peut_tomber_sur`, le seul filtre) — et dont la rareté ne dépasse pas le plafond.
 ##
-## ⭐ LE PLAFOND EST CE QUI RELIE LES AFFIXES AUX TABLES DE BUTIN DE L'AUTEUR : une table « commune » passe
-## COMMUN, une « légendaire » passe LEGENDAIRE (le défaut, qui ne filtre rien). C'est ainsi qu'un objet de
-## chaque rareté ne porte que les mots de sa catégorie.
+## Le plafond relie les affixes aux tables de butin : une table « commune » passe COMMUN, une « légendaire »
+## passe LEGENDAIRE (le défaut, qui ne filtre rien).
 static func get_candidats(
 	item: FicheItem,
 	niveau: int = 0,
@@ -86,15 +78,14 @@ static func get_candidats(
 ## FABRIQUER UN OBJET ENRICHI
 ## ==============================================================================
 
-## ⭐⭐⭐ ENRICHIT UN OBJET : rend un EXEMPLAIRE À LUI, portant jusqu'à `GameConstants.AFFIXES_MAX_PAR_OBJET`
+## Enrichit un objet : rend un EXEMPLAIRE À LUI, portant jusqu'à `GameConstants.AFFIXES_MAX_PAR_OBJET`
 ## affixes — un préfixe et un suffixe, jamais deux fois le même côté.
 ##
-## ⚠️⚠️ L'OBJET REÇU N'EST JAMAIS MODIFIÉ : la copie se fait dans `enrichir_avec_journal`, à un seul endroit.
-## Sans elle, enrichir l'épée du catalogue la changerait pour tout le jeu — les monstres, les marchands et les
-## sauvegardes compris.
+## L'objet reçu n'est jamais modifié : la copie se fait dans `enrichir_avec_journal`, à un seul endroit, sinon
+## enrichir l'épée du catalogue la changerait pour tout le jeu.
 ##
-## ⭐ `combien` est une EXPRESSION de dés (« 1d1 », « 1d3 ») : c'est elle qui donne son nombre d'affixes à un
-## butin, et un 0 rend l'objet tel quel. `rarete_max` se lit comme la rareté de la table de butin qui appelle.
+## `combien` est une expression de dés (« 1d1 », « 1d3 »), et un 0 rend l'objet tel quel. `rarete_max` se lit
+## comme la rareté de la table de butin qui appelle.
 static func enrichir(
 	item: FicheItem,
 	niveau: int = 0,
@@ -104,10 +95,10 @@ static func enrichir(
 	return enrichir_avec_journal(item, niveau, rarete_max, combien).get("item", null) as FicheItem
 
 
-## ⭐⭐⭐ LA MÊME CHOSE, AVEC SON JOURNAL : `{ "item": FicheItem, "affixes": Array[FicheAffixe],
-## "logs": Array[String] }` — ce qu'un écran de butin ou un journal de partie voudra montrer.
+## La même chose, avec son journal : `{ "item": FicheItem, "affixes": Array[FicheAffixe],
+## "logs": Array[String] }`.
 ##
-## ⚠️ C'EST ICI QUE LA COPIE SE FAIT : `duplicate(true)`, une copie PROFONDE, pour que les listes de
+## C'est ici que la copie se fait : `duplicate(true)`, une copie PROFONDE, pour que les listes de
 ## l'exemplaire — ses capacités, ses pouvoirs — ne soient pas partagées avec la fiche du catalogue.
 static func enrichir_avec_journal(
 	item: FicheItem,
@@ -133,7 +124,7 @@ static func enrichir_avec_journal(
 		_poser(exemplaire, affixe, journal)
 		poses.append(affixe)
 
-	# ⭐ LE NOM SE COMPOSE APRÈS LE RESTE, et dans l'ordre des CÔTÉS : les préfixes d'abord, puis les suffixes.
+	# Le nom se compose après le reste, et dans l'ordre des côtés : les préfixes d'abord, puis les suffixes.
 	# Jamais dans l'ordre du hasard — sinon un objet à deux affixes ne s'appellerait pas toujours pareil.
 	var nom := item.nom
 	for affixe in poses:
@@ -151,8 +142,8 @@ static func enrichir_avec_journal(
 
 ## Les candidats qui RESTENT une fois ceux déjà posés écartés.
 ##
-## ⚠️ DEUX RÈGLES, ET ELLES VONT ENSEMBLE : le même affixe ne tombe jamais deux fois sur un objet, et un objet
-## ne porte jamais deux fois le même CÔTÉ — un préfixe, un suffixe, c'est la règle de l'usage.
+## Deux règles : le même affixe ne tombe jamais deux fois sur un objet, et un objet ne porte jamais deux fois
+## le même CÔTÉ — un préfixe, un suffixe.
 static func _candidats_libres(
 	item: FicheItem,
 	niveau: int,
@@ -171,10 +162,9 @@ static func _candidats_libres(
 	return libres
 
 
-## ⭐ LE TIRAGE : par `TableDonjon.tirer_entree_ponderee`, LA règle du hasard du projet — les rencontres, les
-## butins de donjon et les tables de trésor nommées passent toutes par elle.
+## Le tirage : par `TableDonjon.tirer_entree_ponderee`, la règle du hasard du projet.
 ##
-## ⚠️ Les candidats arrivés ici ont tous un poids STRICTEMENT POSITIF (`peut_tomber_sur` écarte les 0) : c'est
+## Les candidats arrivés ici ont tous un poids STRICTEMENT POSITIF (`peut_tomber_sur` écarte les 0) : c'est
 ## voulu, car ce tirage-là remonte un poids nul à 1.
 static func _tirer(candidats: Array[FicheAffixe]) -> FicheAffixe:
 	if candidats.is_empty():
@@ -187,18 +177,18 @@ static func _tirer(candidats: Array[FicheAffixe]) -> FicheAffixe:
 
 ## Applique les modificateurs d'un affixe à l'EXEMPLAIRE — jamais à la fiche — et l'écrit au journal.
 ##
-## ⚠️⚠️ UNE FAUTE DE DONNÉE SE DIT : un « champ » qui n'existe pas sur l'objet est signalé (`push_error`) et la
-## modification est sautée, mais elle ne disparaît pas en silence. Un champ DICTIONNAIRE se reconnaît à sa
-## « cle » (`bonus_resistances`, `bonus_reductions`) ; un champ simple doit porter un entier ou un décimal.
+## Une faute de donnée se dit : un « champ » qui n'existe pas sur l'objet est signalé (`push_error`) et la
+## modification est sautée. Un champ DICTIONNAIRE se reconnaît à sa « cle » (`bonus_resistances`,
+## `bonus_reductions`) ; un champ simple doit porter un entier ou un décimal.
 static func _poser(item: FicheItem, affixe: FicheAffixe, journal: Array[String]) -> void:
 	for modificateur in affixe.modificateurs:
 		var champ := str(modificateur.get("champ", ""))
 		if champ.is_empty():
 			continue
 		var valeur := DiceUtils.get_value(str(modificateur.get("valeur", "0")))
-		# ⚠️⚠️ LA « CLE » GARDE SON TYPE, ELLE NE PASSE PAS PAR `str()` : les résistances d'un objet sont
-		# indexées par un ÉNUMÉRÉ (GameConstants.TypeDegats — on lit « 6: 50 » dans un .tres, soit 50 % contre
-		# le feu), pas par une chaîne. La convertir écrirait un dictionnaire que le moteur ne relirait jamais.
+		# La « cle » garde son type, elle ne passe pas par `str()` : les résistances d'un objet sont indexées
+		# par un ÉNUMÉRÉ (GameConstants.TypeDegats — on lit « 6: 50 » dans un .tres, soit 50 % contre le feu).
+		# La convertir écrirait un dictionnaire que le moteur ne relirait jamais.
 		var cle: Variant = modificateur.get("cle", "")
 
 		if not str(cle).is_empty():
@@ -225,15 +215,15 @@ static func _poser(item: FicheItem, affixe: FicheAffixe, journal: Array[String])
 		journal.append("%s : %s %s" % [affixe.nom, champ, GameConstants.formater_modificateur(valeur)])
 
 
-## ⚠️ Un champ mal orthographié dans un .tres ne doit pas passer inaperçu : c'est une faute de DONNÉE, et ce
-## projet les signale. Le message dit où regarder — l'affixe, l'objet et le champ.
+## Un champ mal orthographié dans un .tres ne doit pas passer inaperçu : c'est une faute de DONNÉE. Le message
+## dit où regarder — l'affixe, l'objet et le champ.
 static func _signaler_l_erreur(affixe: FicheAffixe, item: FicheItem, champ: String) -> void:
 	push_error(
 		"Affixe « %s » : l'objet « %s » n'a pas de champ « %s »." % [affixe.id, item.id, champ]
 	)
 
 
-## L'objet PORTE-T-IL ce champ ? On interroge sa liste de propriétés : c'est la seule façon de le savoir sans
+## L'objet porte-t-il ce champ ? On interroge sa liste de propriétés : seule façon de le savoir sans
 ## déclencher l'avertissement que `get()` laisse quand le nom n'existe pas.
 static func _a_le_champ(item: FicheItem, champ: String) -> bool:
 	for propriete in item.get_property_list():
