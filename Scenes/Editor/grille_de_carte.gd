@@ -30,6 +30,16 @@ const COULEUR_SURVOL := Color(0.82, 0.90, 1.0, 0.85)
 const COULEUR_SELECTION := Color(1.0, 0.82, 0.30)
 ## La teinte d'un placeable qui n'en déclare pas (FichePlaceable.couleur_carte à alpha 0).
 const COULEUR_PLACEABLE := Color(0.50, 0.41, 0.26)
+## Les teintes des ZONES DE RENCONTRE (voir DonjonEtage.zones_rencontres), dans l'ordre des index : elles
+## tournent quand un étage a plus de zones que la palette n'a de teintes. Semi-transparentes, elles se
+## posent PAR-DESSUS la couleur de la case pour laisser lire le code et les événements.
+const COULEURS_DES_ZONES: Array[Color] = [
+	Color(0.30, 0.85, 0.55, 0.26), Color(0.98, 0.65, 0.25, 0.26),
+	Color(0.45, 0.62, 1.00, 0.26), Color(0.86, 0.42, 0.86, 0.26),
+	Color(0.95, 0.90, 0.32, 0.26), Color(0.30, 0.86, 0.90, 0.26),
+]
+## La couleur du numéro écrit dans une case peinte (le coin haut gauche).
+const COULEUR_ZONE_TEXTE := Color(0.98, 0.99, 1.0, 0.92)
 
 ## Les quatre sens de regard (mêmes vecteurs que dungeon.gd : 0 Nord, 1 Est, 2 Sud, 3 Ouest).
 const VECTEURS: Array[Vector2i] = [
@@ -77,6 +87,13 @@ func taille_du_dessin() -> Vector2:
 ## ==============================================================================
 ## LA COULEUR D'UNE CASE — la même lecture que la mini-carte du donjon
 ## ==============================================================================
+
+## LA TEINTE D'UNE ZONE DE RENCONTRE, par son index (elle tourne sur la palette des zones).
+static func couleur_de_zone(index: int) -> Color:
+	if index < 0:
+		return Color(0, 0, 0, 0)
+	return COULEURS_DES_ZONES[index % COULEURS_DES_ZONES.size()]
+
 
 ## Toute la couleur se LIT sur la case : d'abord le placeable qui l'occupe (sa `couleur_carte`, sinon la
 ## teinte des placeables), puis la famille de son code. Un code inconnu vire au magenta : une faute de frappe
@@ -141,6 +158,11 @@ func _draw() -> void:
 		for x in range(largeur):
 			var coord := Vector2i(x, y)
 			draw_rect(rect_de(coord), couleur_d_une_case(etage, coord))
+	# 1bis. Les ZONES DE RENCONTRE par-dessus (voir DonjonEtage.zones_rencontres) : une case peinte se
+	# reconnaît à sa teinte, sans toucher à la couleur ni au code de la case.
+	for coord in etage.zones_rencontres:
+		if coord is Vector2i:
+			draw_rect(rect_de(coord as Vector2i), couleur_de_zone(etage.index_de_zone(coord)))
 	# 2. Les traits de la grille, par-dessus les aplats.
 	var pas := float(maxi(1, taille_case))
 	for x in range(largeur + 1):
@@ -165,6 +187,14 @@ func _dessiner_le_contenu(coord: Vector2i, font: Font) -> void:
 			(maxi(1, taille_case) + hauteur_texte) * 0.5 - font.get_descent(taille)
 		)
 		draw_string(font, pos, code, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, COULEUR_TEXTE)
+	# Le numéro de la ZONE DE RENCONTRE, dans le coin haut gauche (1 = première zone).
+	var zone: int = etage.index_de_zone(coord)
+	if zone >= 0 and font != null:
+		var taille_zone := int(maxf(8.0, maxi(1, taille_case) * 0.28))
+		draw_string(
+			font, rect.position + Vector2(3.0, font.get_height(taille_zone) - 1.0),
+			"Z%d" % (zone + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, taille_zone, COULEUR_ZONE_TEXTE
+		)
 	# Le point d'or : cette case porte un événement (piège, porte verrouillée, placeable…).
 	var evt: Variant = etage.evenements_cases.get(coord, null)
 	if evt is Dictionary and not (evt as Dictionary).is_empty():

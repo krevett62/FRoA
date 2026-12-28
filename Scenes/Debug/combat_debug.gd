@@ -119,7 +119,7 @@ var _message: Label
 ## perdrait sinon. `_fiche_preparee` l'écrit sur la copie que l'essai engagera, et seulement si la
 ## rangée porte encore ce modèle.
 var _palette_des_rangees: Dictionary = {}
-var _tables: Array[TableDonjon] = []
+var _tables: Array[FicheRencontre] = []
 ## Modèles préparés, par emplacement (« j0 »…« j5 » pour l'équipe, « m0 »…« m4 » pour les monstres) :
 ## la COPIE d'une fiche que l'ATELIER règle et que l'essai engage ensuite. Voir _fiche_preparee ; vie
 ## dans la mémoire de l'arène, comme les autres choix.
@@ -769,7 +769,7 @@ func _remplir_tables() -> void:
 	if configuration != null and not configuration.dossier_rencontres.is_empty():
 		dossier = configuration.dossier_rencontres
 	for chemin in _fichiers(dossier):
-		var table: TableDonjon = load(chemin)
+		var table: FicheRencontre = load(chemin)
 		if table != null and not table.rencontres_possibles.is_empty():
 			_tables.append(table)
 			# Le dossier affiché entre parenthèses est nettoyé de son slash final : un dossier écrit
@@ -872,7 +872,7 @@ func _sur_entree_choisie(index: int) -> void:
 	var index_table: int = _choix_table.selected
 	if index_table < 0 or index_table >= _tables.size():
 		return
-	var table: TableDonjon = _tables[index_table]
+	var table: FicheRencontre = _tables[index_table]
 	var groupes: Array = []
 	var libelle: String = ""
 	if index <= 0:

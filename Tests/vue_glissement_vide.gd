@@ -36,7 +36,7 @@ func _ready() -> void:
 		GameState.ajouter_membre(equipe, fiche)
 	GameState.definir_equipe_active(equipe)
 
-	var table: TableDonjon = load(RENCONTRE)
+	var table: FicheRencontre = load(RENCONTRE)
 	GameState.rencontre_en_cours = table.tirer_rencontre()
 	GameState.attaque_surprise_enabled = false
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TableDonjon" format=3]
+[gd_resource type="Resource" script_class="FicheRencontre" format=3]
 
 [ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/xanafalgue.tres" id="1_gieeq"]
 [ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/zoran_bult.tres" id="2_kpeej"]
@@ -72,7 +72,7 @@
 [ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/de_vars.tres" id="70_3uugl"]
 [ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/profound_darkness_i.tres" id="71_eylyf"]
 [ext_resource type="Resource" path="res://Resources/Monsters/d100_ps4/meta_slug.tres" id="72_tf12n"]
-[ext_resource type="Script" path="res://Engine/region/table_donjon.gd" id="73_vylib" uid="uid://dgu0ejll6ex7n"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="73_vylib"]
 
 [resource]
 script = ExtResource("73_vylib")

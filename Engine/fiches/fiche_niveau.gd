@@ -54,11 +54,59 @@ extends Resource
 ## La case où l'on arrive dans cet étage-là.
 @export var pos_arrivee_inferieur: Vector2i = Vector2i(1, 1)
 
-@export_group("Rencontres, Butin & Événements")
-## La table des rencontres ET des trésors de l'étage (voir `TableDonjon`).
-@export var table_donjon: TableDonjon
+@export_group("Rencontres de l'étage")
+## ⭐⭐⭐ LA FICHE DE RENCONTRE PAR DÉFAUT de l'étage (voir `FicheRencontre`) — la MÊME ressource que celles
+## que la carte du monde tire (événements de voyage, sites, camp troublé) : tout le jeu tire sur les mêmes
+## fiches, rangées dans `res://Resources/Encounters`.
+##
+## C'est la fiche PAR DÉFAUT : partout où aucune zone de rencontre n'est peinte (voir `tables_rencontres`
+## et `zones_rencontres`), l'étage tire dans celle-ci.
+##
+## ⚠️ Son TRÉSOR ne sert qu'aux rencontres aléatoires de l'étage. Un coffre, un événement ou un boss passe
+## par le trésor de l'étage (groupe « Trésor de l'étage » ci-dessous), jamais par celui-ci (voir
+## `ButinDuCombat`).
+@export var table_rencontre: FicheRencontre
+## LES ZONES DE RENCONTRE DE L'ÉTAGE : les fiches de rencontre que l'on peut PEINDRE sur la grille (map
+## creator, « Zones de rencontre »). Chaque zone porte SA fiche — rencontres et trésor de rencontre — et une
+## case peinte l'emporte sur `table_rencontre`. Index dans ce tableau = numéro de zone - 1.
+##
+## VIDE (le défaut) : tout l'étage tire dans `table_rencontre`, exactement comme avant.
+@export var tables_rencontres: Array[FicheRencontre] = []
+## LES CASES PEINTES, par zone : `{ Vector2i: int }`, la case puis l'INDEX de sa fiche dans
+## `tables_rencontres` (0 = la première zone). Une case absente n'appartient à aucune zone et retombe sur
+## `table_rencontre`.
+##
+## La zone vit À CÔTÉ du code de la case, jamais dedans : le code (« . », « # », « P »…) porte le
+## déplacement, la vue, la mini-carte et les événements, et doit rester lisible tel quel.
+@export var zones_rencontres: Dictionary = {}
 ## La chance de rencontre gagnée à CHAQUE pas, en pour cent (2 = +2 % par pas, comme le dit le commentaire ci-dessus).
 @export var taux_rencontre_par_pas: int = 2 # +2% de chance par pas
+
+@export_group("Trésor de l'étage (repli des coffres, événements et boss)")
+## ⭐⭐⭐ LE TRÉSOR DE L'ÉTAGE : le REPLI des coffres, des événements et des combats de gardien — JAMAIS des
+## rencontres aléatoires (celles-ci tirent le trésor de leur `FicheRencontre`, voir `ButinDuCombat`).
+##
+## C'est le MÊME bloc que `FicheEntite`, `FichePlaceable` et `FicheRencontre` — `goldvalue`, `fiche_tresor`,
+## `chance_de_tresor`, `tirages_de_tresor`, `table_de_tresor` — et la règle unique de `Butin` : l'or tombe
+## TOUJOURS quand le trésor est tiré, les entrées « toujours » aussi, la chance ne décide que des TIRAGES.
+##
+## L'or de l'étage : une expression de dés (« 2d6 ») ou un nombre. Vide = rien. « 0 » ne compte pas comme
+## un or déclaré (voir `Butin.or_est_declare`).
+@export var goldvalue: String = ""
+## La table de trésor PARTAGÉE que l'étage peut donner (`res://Resources/Treasures`), à la place d'une
+## table à lui. Le spécifique prime : une `table_de_tresor` propre (au moins une entrée) l'ignore, et avec
+## elle sa chance et ses tirages.
+@export var fiche_tresor: FicheTresor = null
+## La CHANCE, EN POUR CENT, que les OBJETS de la table soient tirés (0 = jamais, 100 = toujours). L'or, lui,
+## tombe de toute façon.
+@export_range(0, 100, 1) var chance_de_tresor: int = 100
+## Combien de tirages dans la table : une expression de dés (« 1d1 » = un seul).
+@export var tirages_de_tresor: String = "1d1"
+## La PROPRE table de trésor de l'étage — même forme que `FicheEntite.table_de_tresor` et
+## `FicheRencontre.table_de_tresor` :
+##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`
+##    • « poids » 0 = JAMAIS ; « toujours » true = donné à CHAQUE fois, sans tirage.
+@export var table_de_tresor: Array[Dictionary] = []
 # Rencontres fixes : `{ Vector2i: Array[Dictionary] }` — la case de l'étage, puis une entrée par groupe :
 #   `{ "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }`
 #   • « fiche »    : la ressource de la créature (obligatoire) ;
@@ -119,6 +167,57 @@ extends Resource
 @export var tex_sol: Texture2D
 ## Le PLAFOND : une grande surface RÉPÉTÉE, dont l'image doit raccorder (même règle que `tex_sol`).
 @export var tex_plafond: Texture2D
+
+## L'INDEX de la zone de rencontre peinte sur cette case (-1 = aucune : la case suit la table de l'étage).
+func index_de_zone(coord: Vector2i) -> int:
+	return int(zones_rencontres.get(coord, -1))
+
+
+## LA FICHE DE RENCONTRE DE CETTE CASE — la seule question que pose le donjon : celle de la ZONE peinte
+## quand la case en porte une (et que la fiche existe), sinon celle de l'étage (`table_rencontre`).
+## Rend null quand ni l'une ni l'autre n'existe : l'étage ne tire alors rien.
+func table_de_rencontre_pour(coord: Vector2i) -> FicheRencontre:
+	var index := index_de_zone(coord)
+	if index >= 0 and index < tables_rencontres.size() and tables_rencontres[index] != null:
+		return tables_rencontres[index]
+	return table_rencontre
+
+
+## ==============================================================================
+## LE TRÉSOR DE L'ÉTAGE — le repli (voir `ButinDuCombat`)
+## ==============================================================================
+
+## Tire le trésor de l'étage : `{ "gold": int, "items": Array[FicheItem] }`, la même forme que
+## `FicheEntite.tirer_butin()`, `FichePlaceable.tirer_butin()` et `FicheRencontre.tirer_butin()`.
+func tirer_butin() -> Dictionary:
+	return Butin.tirer_butin(goldvalue, table_de_tresor, fiche_tresor, chance_de_tresor, tirages_de_tresor)
+
+
+## L'étage déclare-t-il un trésor ? (Table propre, fiche de trésor non vide, ou or qui donne quelque chose —
+## voir `Butin.a_un_tresor`.) C'est ce qui dit si le REPLI d'un coffre ou d'un boss a quelque chose à donner.
+func a_un_tresor() -> bool:
+	return Butin.a_un_tresor(goldvalue, table_de_tresor, fiche_tresor)
+
+
+## L'étage a-t-il sa PROPRE table de trésor ? (Au moins une entrée tirable ou « toujours ».)
+func a_une_table_propre() -> bool:
+	return Butin.a_une_table_propre(table_de_tresor)
+
+
+## La chance de tirer, celle du bloc qui commande. 0 = jamais.
+func get_chance_effective() -> int:
+	return Butin.get_chance_effective(table_de_tresor, fiche_tresor, chance_de_tresor)
+
+
+## Les tirages, ceux du bloc qui commande.
+func get_tirages_effectifs() -> String:
+	return Butin.get_tirages_effectifs(table_de_tresor, fiche_tresor, tirages_de_tresor)
+
+
+## L'or : le sien s'il est renseigné, sinon celui de la fiche de trésor citée.
+func get_or_effectif() -> String:
+	return Butin.get_or_effectif(goldvalue, fiche_tresor)
+
 
 ## Renvoie le code complet de la case (ex: "#", "#T", "P", "C1", ".")
 func _decouper_ligne(ligne: String) -> PackedStringArray:

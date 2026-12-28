@@ -41,8 +41,8 @@ func test_une_recompense_fixe_tombe_toujours() -> void:
 		{ "item": epee, "toujours": true, "poids": 10, "qte": "1" },
 	]
 	_verifier(Butin.a_une_table_propre(table), "Une table de récompense fixe EST une table propre")
-	_egal(TableDonjon.get_entrees_fixes(table).size(), 1, "…elle a une entrée fixe")
-	_egal(TableDonjon.get_entrees_tirables(table).size(), 0, "…qui n'est PAS tirable au hasard")
+	_egal(FicheRencontre.get_entrees_fixes(table).size(), 1, "…elle a une entrée fixe")
+	_egal(FicheRencontre.get_entrees_tirables(table).size(), 0, "…qui n'est PAS tirable au hasard")
 
 	var toujours_la := true
 	for _i in range(20):
@@ -73,8 +73,8 @@ func test_le_mix_fixe_et_tirage() -> void:
 		{ "item": anneau, "toujours": true, "poids": 10 },
 		{ "item": perle, "poids": 50 },
 	]
-	_egal(TableDonjon.get_entrees_fixes(table).size(), 2, "Deux entrées fixes")
-	_egal(TableDonjon.get_entrees_tirables(table).size(), 1, "…et une seule à tirer au hasard")
+	_egal(FicheRencontre.get_entrees_fixes(table).size(), 2, "Deux entrées fixes")
+	_egal(FicheRencontre.get_entrees_tirables(table).size(), 1, "…et une seule à tirer au hasard")
 
 	var bon := true
 	for _i in range(20):
@@ -99,7 +99,7 @@ func test_les_entrees_ecartees() -> void:
 		{ "item": jamais, "toujours": true, "poids": 0 },
 		{ "item": maudit, "toujours": true, "poids": 10 },
 	]
-	_egal(TableDonjon.get_entrees_fixes(table).size(), 1, "Un poids de 0 écarte une entrée fixe aussi")
+	_egal(FicheRencontre.get_entrees_fixes(table).size(), 1, "Un poids de 0 écarte une entrée fixe aussi")
 	var butin := Butin.tirer_butin("", table, null, 100, "1d1")
 	_egal(butin.items.size(), 0, "…et un objet non droppable ne tombe pas, même annoncé")
 	_egal(butin.gold, 0, "…et l'or absent reste à zéro")

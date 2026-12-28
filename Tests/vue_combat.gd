@@ -44,7 +44,7 @@ func _ready() -> void:
 
 	# La rencontre vient d'une TABLE du catalogue, tirée comme en jeu. Pas de surprise : on veut voir
 	# poser les monstres et lire leurs labels, pas une phase de surprise.
-	var table: TableDonjon = load(RENCONTRE)
+	var table: FicheRencontre = load(RENCONTRE)
 	GameState.rencontre_en_cours = table.tirer_rencontre()
 	GameState.attaque_surprise_enabled = false
 	_verifier(

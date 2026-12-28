@@ -77,7 +77,7 @@ var _voyage_destination: FicheSite = null
 var _voyage_heures_restantes: float = 0.0
 var _voyage_lignes: Array[String] = []
 ## Le combat de route en attente : il attend qu'on ait lu le journal, et il est proposé, jamais imposé.
-var _combat_en_attente: TableDonjon = null
+var _combat_en_attente: FicheRencontre = null
 ## L'embuscade que ce combat a le droit de faire : c'est l'événement qui a déclenché la rencontre qui le sait
 ## (voir EvenementVoyage.surprise_possible) — la table seule ne dit rien de la façon dont on tombe dessus.
 var _surprise_du_combat_en_attente: bool = true
@@ -240,7 +240,7 @@ func _on_liaison_pressee(liaison: LiaisonRegion) -> void:
 	_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
 	_rafraichir()
 	if compte_rendu["combat"] != null:
-		_proposer_le_combat(compte_rendu["combat"] as TableDonjon, bool(compte_rendu.get("surprise_possible", true)))
+		_proposer_le_combat(compte_rendu["combat"] as FicheRencontre, bool(compte_rendu.get("surprise_possible", true)))
 
 
 ## La question du passage : elle s'ouvre quand l'équipe arrive sur une porte, qui ne se franchit que sur un
@@ -915,7 +915,7 @@ func _on_bouton_voyager_presse() -> void:
 ## apparaît, c'est le joueur qui déclenche.
 ## La provenance d'un combat n'est pas ici : un lieu qui attend le sien s'est déjà inscrit dans la partie
 ## (`GameState.butin_en_attente`), parce que le combat change de scène et détruit cette carte-ci.
-func _proposer_le_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
+func _proposer_le_combat(table: FicheRencontre, surprise_possible: bool = true) -> void:
 	_combat_en_attente = table
 	_surprise_du_combat_en_attente = surprise_possible
 	if bouton_combattre != null:
@@ -970,7 +970,10 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 
 ## `surprise_possible` vient de l'événement qui a déclenché la rencontre (voir EvenementVoyage) : à `false`,
 ## ce combat-là ne surprend personne, quel que soit le tirage.
-func _lancer_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
+##
+## RENCONTRE ALÉATOIRE DE LA ROUTE : le trésor de la fiche tirée s'ajoute aux dépouilles des monstres (l'or
+## toujours, les objets selon sa chance — voir `ButinDuCombat.d_une_rencontre`).
+func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true) -> void:
 	var rencontre := table.tirer_rencontre()
 	if rencontre.is_empty():
 		# Un combat qui n'a pas lieu abandonne l'état qui l'accompagnait, sinon le groupe garderait une blessure
@@ -1002,7 +1005,7 @@ func _lancer_combat(table: TableDonjon, surprise_possible: bool = true) -> void:
 		if image != null:
 			GameState.fond_combat_texture = ImageTexture.create_from_image(image)
 	GameState.sauvegarder_partie()
-	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, table, surprise_possible, true)
+	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, ButinDuCombat.d_une_rencontre(table), surprise_possible, true)
 
 
 ## Le voyage se fait par étapes : chacune fait avancer l'horloge et la fatigue de ses propres heures, puis
@@ -1024,7 +1027,7 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 
 	var lignes: Array[String] = []
 	var or_gagne := 0
-	var combat: TableDonjon = null
+	var combat: FicheRencontre = null
 	# L'embuscade du combat qui va partir, lue sur l'étape qui l'a déclenché (voir _faire_une_etape).
 	var surprise_possible := true
 	_commencer_le_voyage(destination)
@@ -1270,7 +1273,7 @@ func _faire_une_etape() -> Dictionary:
 
 	# Les événements de cette étape, jugés à l'heure qu'il est sur la route : c'est ce qui donne son sens au
 	# combat en chemin, et la nuit compte pour de bon.
-	var table_rencontree: TableDonjon = null
+	var table_rencontree: FicheRencontre = null
 	var or_gagne := 0
 	# Les événements programmés de cette étape : s'il n'en vient aucun, la table des événements automatiques
 	# s'en mêle (voir « LA ROUTE CALME » plus bas).

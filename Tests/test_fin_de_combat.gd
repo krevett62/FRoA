@@ -104,8 +104,8 @@ func test_la_victoire_met_dans_la_bourse_tout_ce_qu_elle_annonce() -> void:
 
 	# ⚠️ La table du lieu est écartée : une partie d'essai n'a pas de donjon actif, et ce n'est pas elle qu'on
 	# éprouve ici. On la remet comme on l'a trouvée.
-	var table_d_avant: Resource = GameState.table_donjon_active
-	GameState.table_donjon_active = null
+	var table_d_avant: ButinDuCombat = GameState.butin_du_combat
+	GameState.butin_du_combat = null
 
 	var ennemis: Array[FicheEntite] = [_un_ennemi("Gobelin", 10), _un_ennemi("Gobelin", 10)]
 	var survivants: Array[FicheEntite] = [_un_heros("Alys")]
@@ -128,7 +128,7 @@ func test_la_victoire_met_dans_la_bourse_tout_ce_qu_elle_annonce() -> void:
 			"un rapport sans or n'annonce aucune pièce"
 		)
 
-	GameState.table_donjon_active = table_d_avant
+	GameState.butin_du_combat = table_d_avant
 	_fin("Tout l'or annoncé par le rapport est celui qui entre dans la bourse")
 
 
@@ -139,9 +139,9 @@ func test_la_victoire_met_dans_la_bourse_tout_ce_qu_elle_annonce() -> void:
 func test_une_defaite_ne_touche_a_rien() -> void:
 	_debut("Une défaite ne donne ni or, ni objets, ni expérience, et n'ouvre aucun butin")
 
-	var table_d_avant: Resource = GameState.table_donjon_active
+	var table_d_avant: ButinDuCombat = GameState.butin_du_combat
 	var drapeau_d_avant: bool = GameState.dernier_combat_gagne
-	GameState.table_donjon_active = null
+	GameState.butin_du_combat = null
 	GameState.dernier_combat_gagne = false
 
 	var ennemis: Array[FicheEntite] = [_un_ennemi("Troll", 40)]
@@ -161,7 +161,7 @@ func test_une_defaite_ne_touche_a_rien() -> void:
 	# puisse revenir. Le drapeau ne doit donc PAS s'ouvrir sur une défaite.
 	_verifier(not GameState.dernier_combat_gagne, "Le butin du lieu reste fermé après une défaite")
 
-	GameState.table_donjon_active = table_d_avant
+	GameState.butin_du_combat = table_d_avant
 	GameState.dernier_combat_gagne = drapeau_d_avant
 	_fin("Une défaite ne donne ni or, ni objets, ni expérience, et n'ouvre aucun butin")
 
@@ -169,9 +169,9 @@ func test_une_defaite_ne_touche_a_rien() -> void:
 func test_la_victoire_ouvre_le_butin_du_lieu() -> void:
 	_debut("La victoire, elle, ouvre le butin du lieu")
 
-	var table_d_avant: Resource = GameState.table_donjon_active
+	var table_d_avant: ButinDuCombat = GameState.butin_du_combat
 	var drapeau_d_avant: bool = GameState.dernier_combat_gagne
-	GameState.table_donjon_active = null
+	GameState.butin_du_combat = null
 	GameState.dernier_combat_gagne = false
 
 	var rapport := FinDeCombat.terminer(
@@ -182,7 +182,7 @@ func test_la_victoire_ouvre_le_butin_du_lieu() -> void:
 	_verifier(rapport.victoire, "Et le rapport le dit")
 	_verifier(rapport.a_quelque_chose_a_dire(), "Une victoire a toujours quelque chose à dire")
 
-	GameState.table_donjon_active = table_d_avant
+	GameState.butin_du_combat = table_d_avant
 	GameState.dernier_combat_gagne = drapeau_d_avant
 	_fin("La victoire, elle, ouvre le butin du lieu")
 

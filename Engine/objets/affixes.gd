@@ -162,7 +162,7 @@ static func _candidats_libres(
 	return libres
 
 
-## Le tirage : par `TableDonjon.tirer_entree_ponderee`, la règle du hasard du projet.
+## Le tirage : par `FicheRencontre.tirer_entree_ponderee`, la règle du hasard du projet.
 ##
 ## Les candidats arrivés ici ont tous un poids STRICTEMENT POSITIF (`peut_tomber_sur` écarte les 0) : c'est
 ## voulu, car ce tirage-là remonte un poids nul à 1.
@@ -172,7 +172,7 @@ static func _tirer(candidats: Array[FicheAffixe]) -> FicheAffixe:
 	var entrees: Array[Dictionary] = []
 	for candidat in candidats:
 		entrees.append({ "affixe": candidat, "poids": candidat.poids })
-	return TableDonjon.tirer_entree_ponderee(entrees).get("affixe", null) as FicheAffixe
+	return FicheRencontre.tirer_entree_ponderee(entrees).get("affixe", null) as FicheAffixe
 
 
 ## Applique les modificateurs d'un affixe à l'EXEMPLAIRE — jamais à la fiche — et l'écrit au journal.

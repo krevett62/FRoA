@@ -108,7 +108,7 @@ func get_distance(heures: float) -> float:
 ## première rencontre déclarée dans les événements de la région.
 ## Les DEUX tables sont lues, la nuit servant de repli : une région qui ne déclare ses rencontres que la nuit a
 ## quand même la sienne.
-func get_table_de_rencontre() -> TableDonjon:
+func get_table_de_rencontre() -> FicheRencontre:
 	var du_jour := _table_de_rencontre_dans(evenements)
 	if du_jour != null:
 		return du_jour
@@ -117,7 +117,7 @@ func get_table_de_rencontre() -> TableDonjon:
 
 ## La première rencontre déclarée dans une table d'événements — la règle ci-dessus, écrite une fois pour la
 ## table du jour et celle de la nuit.
-func _table_de_rencontre_dans(table: Array[EvenementVoyage]) -> TableDonjon:
+func _table_de_rencontre_dans(table: Array[EvenementVoyage]) -> FicheRencontre:
 	for evenement in table:
 		if evenement != null and evenement.rencontre != null:
 			return evenement.rencontre

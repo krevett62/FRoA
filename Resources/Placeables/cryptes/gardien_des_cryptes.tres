@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FichePlaceable" format=3 uid="uid://cgud1vgwmlkfl"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_0b0v5"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://cksdljbpfm4xa" path="res://Resources/Monsters/d20_wizardry/pale_warrior.tres" id="2_gardien"]
+[ext_resource type="Resource" uid="uid://b82licj3q1qcw" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="4_kdaxw"]
+
+[resource]
+script = ExtResource("1_script")
+id = "gardien_des_cryptes"
+nom = "Gardien des cryptes"
+description = "Le gardien de la salle basse : qui entre sur sa case le réveille. Il se bat sans fuite possible."
+code = "B"
+goldvalue = "50"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("4_kdaxw"),
+"poids": 40,
+"qte": "1d2+1"
+}])
+rencontre_fixe = Array[Dictionary]([{
+"distance": 1,
+"fiche": ExtResource("2_gardien"),
+"quantite": 3
+}])

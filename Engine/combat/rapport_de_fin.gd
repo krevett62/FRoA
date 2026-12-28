@@ -20,8 +20,9 @@ var xp_par_survivant: int = 0
 ## Ceux qui sont montés d'un niveau en encaissant cette expérience, dans l'ordre de la liste reçue.
 var montees: Array[FicheEntite] = []
 
-## L'or venu de la TABLE DU LIEU (le coffre d'une salle, le butin attendu d'un point d'intérêt), puis
-## celui des DÉPOUILLES — les deux séparés parce que le journal n'en parle pas de la même façon.
+## L'or venu du TRÉSOR DU LIEU (la fiche de rencontre tirée, le gardien, ou le repli du niveau — voir
+## `ButinDuCombat`), puis celui des DÉPOUILLES — les deux séparés parce que le journal n'en parle pas de la
+## même façon.
 var or_du_lieu: int = 0
 var or_des_depouilles: int = 0
 

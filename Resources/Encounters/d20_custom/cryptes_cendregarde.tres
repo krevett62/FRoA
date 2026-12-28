@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="FicheRencontre" format=3 uid="uid://dhwcepatcxshr"]
+
+[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="1_o7mif"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="2_53ki7"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="3_pjtf2"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="4_mflls"]
+[ext_resource type="Resource" uid="uid://vponvdu6it18" path="res://Resources/Monsters/d20_wizardry/green_slime.tres" id="5_dqi5o"]
+[ext_resource type="Resource" uid="uid://cexa2d0ckq3kl" path="res://Resources/Monsters/d20_wizardry/lady_stinger.tres" id="6_3a4v2"]
+[ext_resource type="Resource" uid="uid://cthrss7sv65nw" path="res://Resources/Monsters/d20_wizardry/leech_lizard.tres" id="7_x3w4f"]
+[ext_resource type="Resource" uid="uid://ddjhc68hpr7qh" path="res://Resources/Monsters/d20_wizardry/troll.tres" id="8_guok6"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="9_pn7xq"]
+
+[resource]
+script = ExtResource("9_pn7xq")
+rencontres_possibles = Array[Dictionary]([{
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("5_dqi5o"),
+"max": 4,
+"min": 2
+}],
+"poids": 45
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("6_3a4v2"),
+"max": 3,
+"min": 1
+}],
+"poids": 30
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("7_x3w4f"),
+"max": 3,
+"min": 2
+}],
+"poids": 20
+}, {
+"groupes": [{
+"distance": 1,
+"fiche": ExtResource("8_guok6"),
+"max": 2,
+"min": 1
+}],
+"poids": 10
+}])
+groupes_monstres = "1d1"
+goldvalue = "1d16+4"
+chance_de_tresor = 15
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("1_o7mif"),
+"poids": 40,
+"qte": "1"
+}, {
+"item": ExtResource("2_53ki7"),
+"poids": 25,
+"qte": "1"
+}, {
+"item": ExtResource("3_pjtf2"),
+"poids": 25,
+"qte": "1d2"
+}, {
+"item": ExtResource("4_mflls"),
+"poids": 10,
+"qte": "1"
+}])

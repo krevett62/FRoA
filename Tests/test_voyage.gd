@@ -984,7 +984,7 @@ func test_l_embuscade_d_un_evenement() -> void:
 
 	var guet := EvenementVoyage.new()
 	guet.nom = "Guet en embuscade"
-	guet.rencontre = TableDonjon.new()
+	guet.rencontre = FicheRencontre.new()
 
 	var compte_rendu := Voyage.appliquer_evenement(guet, membres)
 	_egal(compte_rendu.get("surprise_possible", null), true,
@@ -1109,7 +1109,7 @@ func test_la_surprise_d_un_lieu() -> void:
 	tombe.id = "tombe_d_essai"
 	tombe.nom = "Une tombe d'essai"
 	tombe.verbe = "Ouvrir la tombe"
-	tombe.rencontre = TableDonjon.new()
+	tombe.rencontre = FicheRencontre.new()
 	_egal(tombe.surprise_possible, true, "Par défaut, un lieu laisse la surprise possible")
 
 	# ⚠️ ON PASSE PAR LE GESTE DU LIEU (« Ouvrir la tombe »), jamais par le combat directement : c'est ce

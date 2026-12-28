@@ -184,6 +184,19 @@ func _validate_property(propriete: Dictionary) -> void:
 ## La table du butin caché — EXACTEMENT la forme de `table_de_tresor` (voir le groupe « Butin »).
 @export var table_de_tresor_cache: Array[Dictionary] = []
 
+@export_group("Gardien")
+## LA RENCONTRE FIXE DE CE PLACEABLE : le gardien qu'on affronte en arrivant sur sa case. C'est la
+## forme d'une valeur de `DonjonEtage.rencontres_fixes`, une liste de groupes :
+##     [ { "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }, … ]
+## — `distance` est l'énuméré `GameConstants.Distance`, pas un nombre de cases.
+##
+## C'est le donjon qui la joue, sur une case de la famille `CodesDonjon.BOSS` : la rencontre du
+## PLACEABLE PRIME sur celle de l'étage (`DonjonEtage.rencontres_fixes`, l'ancienne forme par case),
+## qui reste lue quand le placeable n'en porte pas. Une fois le combat lancé, la case entre dans
+## `GameState.boss_vaincus` comme avant. Vide = ce placeable n'est pas un gardien : une case « B »
+## sans rencontre reste silencieuse.
+@export var rencontre_fixe: Array[Dictionary] = []
+
 
 ## ==============================================================================
 ## CE QU'IL DEMANDE POUR S'OUVRIR : SA SERRURE
@@ -208,6 +221,15 @@ func est_forcable() -> bool:
 ## ne raconte rien.)
 func a_un_usage() -> bool:
 	return not effets_utilisation.is_empty() or not statut_utilisation.strip_edges().is_empty()
+
+
+## ==============================================================================
+## CE QU'IL GARDE : SA RENCONTRE (un gardien — voir `rencontre_fixe`)
+## ==============================================================================
+
+## Ce placeable est-il un GARDIEN ? (Il porte une rencontre fixe à jouer quand on arrive sur sa case.)
+func a_une_rencontre() -> bool:
+	return not rencontre_fixe.is_empty()
 
 
 ## ==============================================================================
@@ -301,6 +323,14 @@ func tirer_butin() -> Dictionary:
 	return Butin.tirer_butin(goldvalue, table_de_tresor, fiche_tresor, chance_de_tresor, tirages_de_tresor)
 
 
+## ⭐⭐⭐ CE PLACEABLE PORTE-T-IL UN TRÉSOR À LUI ? (Table propre, fiche de trésor citée non vide, ou or qui
+## donne quelque chose — voir `Butin.a_un_tresor`.) C'est le PREMIER maillon des chaînes de priorité
+## (`ButinDuCombat`) : coffre et événement prennent son trésor s'il en a un, sinon celui du niveau ; le
+## gardien d'un boss ajoute le sien aux dépouilles des monstres.
+func a_un_tresor() -> bool:
+	return Butin.a_un_tresor(goldvalue, table_de_tresor, fiche_tresor)
+
+
 ## ==============================================================================
 ## CE QU'IL CACHE ENCORE : SON BUTIN DE FOUILLE (voir le groupe « Butin caché »)
 ## ==============================================================================
@@ -330,6 +360,6 @@ func get_entrees_tirables_cache() -> Array[Dictionary]:
 	return Butin.get_entrees_tirables(table_de_tresor_cache, fiche_tresor_cache)
 
 
-## Les entrées cachées TOUJOURS données (voir `TableDonjon.get_entrees_fixes`).
+## Les entrées cachées TOUJOURS données (voir `FicheRencontre.get_entrees_fixes`).
 func get_entrees_fixes_cache() -> Array[Dictionary]:
 	return Butin.get_entrees_fixes(table_de_tresor_cache, fiche_tresor_cache)

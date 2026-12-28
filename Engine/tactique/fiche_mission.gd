@@ -82,7 +82,7 @@ func evenements_du_declencheur(declencheur: int) -> Array[String]:
 ## JAMAIS `equipe_joueurs`, qui EST la troupe de la partie, donc la sauvegarde. Elles vivent le temps du combat,
 ## comme un allié invoqué, sauf qu'elles sont là dès le premier tour et ne coûtent rien.
 ##
-## La forme est celle de tout le jeu, `{ "fiche", "quantite", "distance" }` (voir `TableDonjon.tirer_rencontre`),
+## La forme est celle de tout le jeu, `{ "fiche", "quantite", "distance" }` (voir `FicheRencontre.tirer_rencontre`),
 ## PLUS une clé :
 ##    • `positions` : `Array[Vector2i]`, OÙ chaque créature du groupe se tient (voir `positions_du_groupe`).
 @export var unites: Array[Dictionary] = []

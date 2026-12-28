@@ -293,6 +293,20 @@ static func get_cle_requise(case_donjon) -> String:
 
 
 ## ==============================================================================
+## CE QU'IL GARDE : LA RENCONTRE DU GARDIEN
+## ==============================================================================
+
+## La RENCONTRE FIXE portée par le placeable de cette case (le gardien, voir
+## `FichePlaceable.rencontre_fixe`), ou VIDE. C'est la porte que le donjon interroge ; la forme
+## ancienne (`DonjonEtage.rencontres_fixes`, par case) est lue par le donjon lui-même.
+static func get_rencontre_fixe(case_donjon) -> Array[Dictionary]:
+	var placeable := get_placeable(case_donjon)
+	if placeable == null or placeable.rencontre_fixe.is_empty():
+		return [] as Array[Dictionary]
+	return placeable.rencontre_fixe
+
+
+## ==============================================================================
 ## LES DEUX PETITES MAINS
 ## ==============================================================================
 

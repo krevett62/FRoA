@@ -507,7 +507,7 @@ func test_la_palette_du_projet_s_affiche_et_se_peint() -> void:
 
 
 ## ==============================================================================
-## LA TABLE DE RENCONTRES & TRÉSORS DE L'ÉTAGE (`TableDonjon`)
+## LA TABLE DE RENCONTRES & TRÉSORS DE L'ÉTAGE (`FicheRencontre`)
 ## ==============================================================================
 
 func test_la_table_de_l_etage_se_cree_s_edite_et_s_enregistre() -> void:
@@ -521,11 +521,11 @@ func test_la_table_de_l_etage_se_cree_s_edite_et_s_enregistre() -> void:
 		ecran.free()
 		_fin(titre)
 		return
-	_verifier(ecran.etage().table_donjon == null, "Un niveau neuf n'a pas encore de table")
+	_verifier(ecran.etage().table_rencontre == null, "Un niveau neuf n'a pas encore de table")
 	_verifier(ecran.ouvrir_l_editeur_de_table() == null, "⚠️ Sans table, l'éditeur de table ne s'ouvre pas")
 
 	var table := ecran.creer_une_table()
-	_verifier(table != null, "⭐⭐ « ＋ Nouvelle » fabrique une TableDonjon pour l'étage")
+	_verifier(table != null, "⭐⭐ « ＋ Nouvelle » fabrique une FicheRencontre pour l'étage")
 	if table == null:
 		ecran.free()
 		_vider_le_dossier_de_test()
@@ -533,14 +533,14 @@ func test_la_table_de_l_etage_se_cree_s_edite_et_s_enregistre() -> void:
 		return
 	_verifier(
 		not table.resource_path.is_empty() and FileAccess.file_exists(table.resource_path),
-		"⭐⭐ …et l'écrit à côté du niveau"
+		"⭐⭐ …et l'écrit dans le dossier des fiches de rencontre"
 	)
 	_egal(
-		table.resource_path.get_base_dir(), ecran.chemin_courant().get_base_dir(),
-		"…dans le dossier du niveau"
+		table.resource_path.get_base_dir(), DOSSIER_DES_ESSAIS,
+		"…dans le dossier des fiches (redirigé vers le dossier d'essai ; le jeu écrit dans res://Resources/Encounters)"
 	)
 	_verifier(ecran.creer_une_table() == null, "⚠️ Une seconde table du même nom ne s'écrase pas")
-	_egal(ecran.etage().table_donjon, table, "⭐⭐ Le niveau porte la table neuve")
+	_egal(ecran.etage().table_rencontre, table, "⭐⭐ Le niveau porte la table neuve")
 	_verifier(ecran.est_modifie(), "…et le niveau est marqué modifié (sa référence a changé)")
 
 	var editeur := ecran.ouvrir_l_editeur_de_table()
@@ -550,7 +550,8 @@ func test_la_table_de_l_etage_se_cree_s_edite_et_s_enregistre() -> void:
 		_vider_le_dossier_de_test()
 		_fin(titre)
 		return
-	_egal(editeur.table(), table, "…sur la table de l'étage")
+	_egal(editeur.table(), table, "…sur la fiche de rencontre de l'étage")
+	_egal(editeur.etage_edite(), ecran.etage(), "⭐⭐ …et sur l'étage qui porte son trésor de repli")
 	_verifier(not editeur.est_modifie(), "L'ouvrir ne la marque pas modifiée")
 
 	# --- LES RENCONTRES ALÉATOIRES ---
@@ -630,71 +631,93 @@ func test_la_table_de_l_etage_se_cree_s_edite_et_s_enregistre() -> void:
 	_verifier(editeur.retirer_groupe(0, EditeurDeTable.GROUPES_MAX - 1), "Le ✕ retire un groupe")
 	_egal(_groupes_de_la_table(table, 0).size(), EditeurDeTable.GROUPES_MAX - 1, "…un seul")
 
-	# --- LES TRÉSORS ---
+	# --- LE TRÉSOR DE LA FICHE DE RENCONTRE (celui des rencontres aléatoires) ---
 	var objet := FicheItem.new()
 	objet.id = "essai_objet"
 	objet.nom = "Objet d'essai"
 	var rang_objet := editeur.ajouter_objet(objet, 30)
 	_egal(rang_objet, 0, "⭐⭐ « ＋ Objet » ajoute un objet possible et rend son rang")
-	_egal(table.objets_possibles.size(), 1, "…la table porte un objet")
+	_egal(table.table_de_tresor.size(), 1, "…la fiche de rencontre porte un objet")
 	_verifier(editeur.regler_objet(0, "poids", 0), "⭐ Le poids zéro s'accepte côté trésor (0 = jamais)")
-	_egal(int(table.objets_possibles[0].get("poids", -1)), 0, "…et s'écrit tel quel")
+	_egal(int(table.table_de_tresor[0].get("poids", -1)), 0, "…et s'écrit tel quel")
 	_verifier(editeur.regler_objet(0, "poids", 30), "…puis se remet")
 	_verifier(editeur.regler_objet(0, "qte", "2d4"), "La quantité se règle (expression de dés)")
-	_egal(str(table.objets_possibles[0].get("qte", "")), "2d4", "…dans la table")
+	_egal(str(table.table_de_tresor[0].get("qte", "")), "2d4", "…dans la fiche")
 	_verifier(editeur.regler_objet(0, "qte", ""), "⚠️ Une quantité vide se remplace")
-	_egal(str(table.objets_possibles[0].get("qte", "")), "1", "…par un exemplaire")
+	_egal(str(table.table_de_tresor[0].get("qte", "")), "1", "…par un exemplaire")
 	_verifier(editeur.regler_objet(0, "toujours", true), "⭐ « Toujours » marque la récompense fixe")
-	_egal(bool(table.objets_possibles[0].get("toujours", false)), true, "…dans la table")
+	_egal(bool(table.table_de_tresor[0].get("toujours", false)), true, "…dans la fiche")
 	_verifier(editeur.regler_objet(0, "toujours", false), "…et se décoche")
-	_verifier(not table.objets_possibles[0].has("toujours"), "…ce qui retire la clé")
+	_verifier(not table.table_de_tresor[0].has("toujours"), "…ce qui retire la clé")
 	_verifier(not editeur.regler_objet(0, "item", null), "⚠️ Un objet vide est refusé")
-	_verifier(editeur.regler_or_des("2d6"), "L'or en dés se règle")
-	_egal(table.or_des, "2d6", "…dans la table")
-	var minimum_avant := table.or_min
-	_verifier(editeur.regler_or_min(minimum_avant + 5), "La fourchette d'or se règle")
-	_egal(table.or_min, minimum_avant + 5, "…le minimum s'écrit")
-	var maximum_demande := table.or_min - 1
-	_verifier(editeur.regler_or_max(maximum_demande), "⭐ …dans les deux sens")
-	_egal(table.or_max, maximum_demande, "…le maximum s'écrit")
-	_verifier(table.or_min <= table.or_max, "⭐ Les bornes de l'or restent dans le bon sens")
-	var minimum_demande := table.or_max + 7
-	_verifier(editeur.regler_or_min(minimum_demande), "…monter le minimum remonte le maximum")
-	_egal(table.or_min, minimum_demande, "…le minimum s'écrit")
-	_verifier(table.or_min <= table.or_max, "…toujours dans le bon sens")
-	var formule_objets_avant := table.nombre_items
-	var formule_objets_neuve := "1d1" if formule_objets_avant != "1d1" else "2d1"
-	_verifier(editeur.regler_nombre_items(formule_objets_neuve), "Le nombre d'objets tirés se règle")
-	_egal(table.nombre_items, formule_objets_neuve, "…dans la table")
+	_verifier(editeur.regler_goldvalue("2d6"), "⭐⭐ L'or de la fiche se règle (dés ou nombre)")
+	_egal(table.goldvalue, "2d6", "…dans la fiche")
+	_verifier(not editeur.regler_goldvalue("2d6"), "…et la même formule ne change plus rien")
+	_verifier(editeur.regler_chance_de_tresor(40), "⭐⭐ La chance des objets se règle (0–100)")
+	_egal(table.chance_de_tresor, 40, "…dans la fiche")
+	_verifier(editeur.regler_chance_de_tresor(999), "⚠️ Au-delà de 100, la chance est ramenée à 100")
+	_egal(table.chance_de_tresor, 100, "…la valeur borne")
+	var tirages_avant := table.tirages_de_tresor
+	var tirages_neufs := "2d1" if tirages_avant != "2d1" else "3d1"
+	_verifier(editeur.regler_tirages_de_tresor(tirages_neufs), "Le nombre d'objets tirés se règle")
+	_egal(table.tirages_de_tresor, tirages_neufs, "…dans la fiche")
 	_verifier(
 		EditeurDeTable.resume(table).contains("2d6") and EditeurDeTable.resume(table).contains("objet"),
-		"Le résumé de la table dit ce qu'elle porte (« %s »)" % EditeurDeTable.resume(table)
+		"Le résumé de la fiche dit ce qu'elle porte (« %s »)" % EditeurDeTable.resume(table)
+	)
+
+	# --- LE TRÉSOR DE L'ÉTAGE (le repli des coffres, événements et boss) — MÊMES GESTES, AUTRE CIBLE ---
+	var etage := ecran.etage() as DonjonEtage
+	var objet_etage := FicheItem.new()
+	objet_etage.id = "essai_objet_etage"
+	objet_etage.nom = "Objet d'étage d'essai"
+	_egal(editeur.ajouter_objet(objet_etage, 20, true), 0, "⭐⭐ Le même geste, avec sur_l_etage, écrit le trésor de l'ÉTAGE")
+	_egal(etage.table_de_tresor.size(), 1, "…l'étage porte son objet")
+	_egal(table.table_de_tresor.size(), 1, "⭐⭐ …et la fiche de rencontre n'a pas bougé")
+	_verifier(editeur.regler_goldvalue("3d4", true), "…son or à elle")
+	_egal(etage.goldvalue, "3d4", "…dans l'étage")
+	_egal(table.goldvalue, "2d6", "…la fiche garde le sien")
+	_verifier(editeur.regler_chance_de_tresor(50, true), "…sa chance à elle")
+	_egal(etage.chance_de_tresor, 50, "…dans l'étage")
+	_egal(table.chance_de_tresor, 100, "…la fiche garde la sienne")
+	_verifier(editeur.regler_objet(0, "toujours", true, true), "…et ses objets se règlent aussi")
+	_egal(bool(etage.table_de_tresor[0].get("toujours", false)), true, "…dans l'étage")
+	_verifier(editeur.regler_tirages_de_tresor("2d1", true), "…comme ses tirages")
+	_egal(etage.tirages_de_tresor, "2d1", "…dans l'étage")
+	_verifier(
+		EditeurDeTable.resume_du_tresor_de_l_etage(etage).contains("3d4"),
+		"Le résumé du trésor de l'étage dit ce qu'il porte (« %s »)" % EditeurDeTable.resume_du_tresor_de_l_etage(etage)
 	)
 
 	# --- L'ENREGISTREMENT, ET LA PREUVE PAR LES RÈGLES DU JEU ---
-	_egal(ecran.enregistrer(), OK, "⭐⭐⭐ « Enregistrer » du map creator écrit le niveau ET sa table")
+	_egal(ecran.enregistrer(), OK, "⭐⭐⭐ « Enregistrer » du map creator écrit le niveau ET sa fiche de rencontre")
 	_verifier(not ecran.est_modifie(), "…le niveau n'est plus en attente")
-	_verifier(not editeur.est_modifie(), "…ni la table")
-	var table_relue := ResourceLoader.load(table.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as TableDonjon
-	_verifier(table_relue != null, "La table relue sur le disque est une TableDonjon")
+	_verifier(not editeur.est_modifie(), "…ni la fiche")
+	var table_relue := ResourceLoader.load(table.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as FicheRencontre
+	_verifier(table_relue != null, "La fiche relue sur le disque est une FicheRencontre")
 	if table_relue != null:
 		_egal(table_relue.groupes_monstres, "1d2", "…avec sa formule de tirages")
 		_egal(table_relue.rencontres_possibles.size(), 1, "…sa rencontre")
-		_egal(table_relue.objets_possibles.size(), 1, "…son objet")
-		_egal(table_relue.or_des, "2d6", "…son or en dés")
-		# ⭐⭐⭐ LA TABLE RELUE SE TIRE AVEC LES RÈGLES DU JEU : c'est ce qui compte vraiment.
+		_egal(table_relue.table_de_tresor.size(), 1, "…son objet")
+		_egal(table_relue.goldvalue, "2d6", "…son or")
+		_egal(table_relue.chance_de_tresor, 100, "…sa chance")
+		# ⭐⭐⭐ LA FICHE RELUE SE TIRE AVEC LES RÈGLES DU JEU : c'est ce qui compte vraiment.
 		var tirage := table_relue.tirer_rencontre(0)
-		_verifier(not tirage.is_empty(), "⭐⭐⭐ La table relue donne une rencontre au tirage du jeu")
+		_verifier(not tirage.is_empty(), "⭐⭐⭐ La fiche relue donne une rencontre au tirage du jeu")
 		for groupe_tire in tirage:
 			_verifier(groupe_tire.get("fiche") is FicheEntite, "…avec une créature")
 		var butin := table_relue.tirer_butin()
-		_verifier(int(butin.get("gold", 0)) > 0, "⭐⭐⭐ …et du butin (l'or en dés se tire)")
-		_verifier(not (butin.get("items", []) as Array).is_empty(), "…avec au moins un objet")
+		_verifier(int(butin.get("gold", 0)) > 0, "⭐⭐⭐ …et du butin (l'or se tire)")
+		_verifier(not (butin.get("items", []) as Array).is_empty(), "…avec au moins un objet (chance à 100)")
 	var niveau_relu := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as DonjonEtage
 	_verifier(
-		niveau_relu != null and niveau_relu.table_donjon != null,
-		"⭐⭐⭐ Le niveau relu du disque cite bien sa table"
+		niveau_relu != null and niveau_relu.table_rencontre != null,
+		"⭐⭐⭐ Le niveau relu du disque cite bien sa fiche de rencontre"
 	)
+	if niveau_relu != null:
+		_egal(niveau_relu.goldvalue, "3d4", "⭐⭐ Le trésor de l'ÉTAGE est écrit sur le niveau")
+		_egal(niveau_relu.table_de_tresor.size(), 1, "…avec son objet")
+		_verifier(niveau_relu.a_un_tresor(), "…et il compte comme un trésor déclaré")
 	_egal(_empreinte_des_donnees_du_projet(), avant, "⚠️⚠️⚠️ LES DONNÉES DU PROJET N'ONT PAS BOUGÉ")
 	ecran.free()
 	_vider_le_dossier_de_test()
@@ -709,7 +732,7 @@ func test_la_table_garde_les_cles_qu_elle_ne_regle_pas() -> void:
 	var objet := FicheItem.new()
 	objet.id = "essai_objet_cle"
 	objet.nom = "Objet d'essai"
-	var table := TableDonjon.new()
+	var table := FicheRencontre.new()
 	# ⚠️ UNE ENTRÉE « DU CLASSEUR » : elle porte nom, niveau et plage de niveaux, et sa vieille clé
 	# « weight » au lieu de « poids ». Rien de tout cela ne doit disparaître quand on règle le poids.
 	table.rencontres_possibles.append({
@@ -729,7 +752,7 @@ func test_la_table_garde_les_cles_qu_elle_ne_regle_pas() -> void:
 	# Une rencontre sans créature (groupe sans fiche) : l'éditeur doit la reprocher.
 	table.rencontres_possibles.append({"poids": 5, "groupes": [{"min": 1, "max": 1}]})
 	# Un objet avec les vieilles clés « chance » et « qté », plus une clé inconnue.
-	table.objets_possibles.append({"item": objet, "chance": 12, "qté": "1d3", "note": "à garder"})
+	table.table_de_tresor.append({"item": objet, "chance": 12, "qté": "1d3", "note": "à garder"})
 
 	var editeur := EditeurDeTable.new()
 	add_child(editeur)
@@ -753,12 +776,12 @@ func test_la_table_garde_les_cles_qu_elle_ne_regle_pas() -> void:
 	_verifier(editeur.regler_objet(0, "poids", 40), "Le poids de l'objet se règle")
 	# ⚠️ ON RELIT L'ENTRÉE SUR LA TABLE APRÈS CHAQUE GESTE : l'éditeur REPOSE une copie modifiée à
 	# l'index, la variable d'avant pointerait donc encore sur l'ancien dictionnaire.
-	var entree_objet: Dictionary = table.objets_possibles[0]
+	var entree_objet: Dictionary = table.table_de_tresor[0]
 	_egal(int(entree_objet.get("poids", 0)), 40, "…et s'écrit en clair")
 	_verifier(not entree_objet.has("chance"), "…la vieille clé « chance » est retirée")
 	_egal(str(entree_objet.get("note", "")), "à garder", "⭐⭐ Une clé inconnue de l'objet survit")
 	_verifier(editeur.regler_objet(0, "qte", "2"), "La quantité se règle")
-	entree_objet = table.objets_possibles[0]
+	entree_objet = table.table_de_tresor[0]
 	_egal(str(entree_objet.get("qte", "")), "2", "…dans la clé canonique")
 	_verifier(not entree_objet.has("qté"), "…et la vieille clé « qté » est retirée")
 	_egal(str(entree_objet.get("note", "")), "à garder", "…la clé inconnue est toujours là")
@@ -782,9 +805,9 @@ func test_le_map_creator_choisit_et_detache_la_table() -> void:
 		ecran.free()
 		_fin(titre)
 		return
-	var table := TableDonjon.new()
+	var table := FicheRencontre.new()
 	_verifier(ecran.choisir_une_table(table), "⭐⭐ Choisir une table la rattache à l'étage")
-	_egal(ecran.etage().table_donjon, table, "…c'est bien elle que le niveau porte")
+	_egal(ecran.etage().table_rencontre, table, "…c'est bien elle que le niveau porte")
 	_verifier(ecran.est_modifie(), "…et le niveau est marqué modifié")
 	_verifier(not ecran.choisir_une_table(table), "Choisir la même table deux fois ne change rien")
 	var editeur := ecran.ouvrir_l_editeur_de_table()
@@ -794,11 +817,11 @@ func test_le_map_creator_choisit_et_detache_la_table() -> void:
 	# ⚠️ UNE AUTRE TABLE NE FAIT PARTIR QUE SON PROPRE ÉTAT « MODIFIÉ » — celle d'avant n'est plus là.
 	editeur.ajouter_rencontre()
 	_verifier(editeur.est_modifie(), "Une rencontre ajoutée marque la table modifiée")
-	var autre := TableDonjon.new()
+	var autre := FicheRencontre.new()
 	_verifier(ecran.choisir_une_table(autre), "Choisir une autre table remplace la première")
 	_verifier(not editeur.est_modifie(), "…et l'écran repart propre sur la nouvelle")
 	_verifier(ecran.choisir_une_table(null), "⭐⭐ On peut DÉTACHER la table (null)")
-	_verifier(ecran.etage().table_donjon == null, "…l'étage n'en porte plus")
+	_verifier(ecran.etage().table_rencontre == null, "…l'étage n'en porte plus")
 	_verifier(ecran.ouvrir_l_editeur_de_table() == null, "…et l'éditeur de table n'a plus rien à ouvrir")
 	ecran.free()
 	_vider_le_dossier_de_test()
@@ -840,7 +863,7 @@ func test_la_liste_de_choix_montre_le_sous_dossier_des_ressources() -> void:
 		ResourceSaver.save(fiche, sous_dossier.path_join(str(fiche_a_creer["fichier"]) + ".tres"))
 	var editeur := EditeurDeTable.new()
 	add_child(editeur)
-	editeur.poser(TableDonjon.new())
+	editeur.poser(FicheRencontre.new())
 	var reception := {"fiche": null}
 	editeur._choisir_une_ressource(
 		"Essai de choix", "FicheItem", DOSSIER_DES_ESSAIS,
@@ -928,6 +951,9 @@ func test_le_menu_f10_ouvre_l_editeur_de_cartes() -> void:
 func _monter_l_ecran() -> EditeurDeCarte:
 	var ecran := (load(CHEMIN_ECRAN) as PackedScene).instantiate() as EditeurDeCarte
 	add_child(ecran)
+	# ⚠️⚠️ « ＋ Nouvelle » ÉCRIT UN FICHIER : il doit tomber dans le dossier d'essai, jamais dans
+	# `res://Resources/Encounters` (l'empreinte des données du projet le prouverait).
+	ecran.dossier_des_rencontres = DOSSIER_DES_ESSAIS
 	return ecran
 
 
@@ -969,7 +995,7 @@ func _champ_de_filtre_de(noeud: Node) -> LineEdit:
 
 ## LES GROUPES D'UNE RENCONTRE TELS QUE LA TABLE LES PORTE — relus à chaque fois sur la table (une
 ## copie de la donnée n'apprendrait rien des écritures de l'éditeur).
-func _groupes_de_la_table(table_donjon: TableDonjon, index: int) -> Array:
+func _groupes_de_la_table(table_donjon: FicheRencontre, index: int) -> Array:
 	if index < 0 or index >= table_donjon.rencontres_possibles.size():
 		return []
 	var entree: Variant = table_donjon.rencontres_possibles[index]
@@ -991,7 +1017,10 @@ func _a_un_reproche(liste: Array[String], sujet: String) -> bool:
 ## écrire (les étages, les placeables) — pour prouver qu'un essai n'y a pas touché.
 func _empreinte_des_donnees_du_projet() -> String:
 	var empreintes: Array[String] = []
-	for dossier in [EditeurDeCarte.DOSSIER_DES_ETAGES, EditeurDeCarte.DOSSIER_DES_PLACEABLES]:
+	for dossier in [
+		EditeurDeCarte.DOSSIER_DES_ETAGES, EditeurDeCarte.DOSSIER_DES_PLACEABLES,
+		EditeurDeCarte.DOSSIER_DES_RENCONTRES,
+	]:
 		for chemin in CatalogueDeDonnees.fichiers([dossier]):
 			empreintes.append(chemin + ":" + str(_texte_du_fichier(chemin).hash()))
 	return "\n".join(PackedStringArray(empreintes))

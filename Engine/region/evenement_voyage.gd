@@ -62,7 +62,7 @@ func _validate_property(propriete: Dictionary) -> void:
 
 @export_group("Combat")
 ## Table de rencontres du donjon : l'écran de carte tire dedans pour lancer le combat
-@export var rencontre: TableDonjon = null
+@export var rencontre: FicheRencontre = null
 ## L'embuscade de ce combat : à `true` (le défaut), la rencontre surprend comme n'importe quelle autre ; à
 ## `false`, elle n'y a PAS droit — l'équipe entre par la manche de planification, sans le tour gratuit des
 ## ennemis. Un événement écrit à la main SAIT ce qu'il raconte : c'est la même porte que le `surprise` d'une

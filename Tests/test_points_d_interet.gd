@@ -770,7 +770,7 @@ func test_consommer_a_la_resolution_du_combat() -> void:
 	var un_gain: Array[Dictionary] = [{"ressource": GameConstants.RESSOURCE_CAMP, "formule": "1"}]
 	recolte.gain = un_gain
 	var tombe := _site("tombe_du_col", GameConstants.TYPE_SITE.SITE)
-	tombe.rencontre = TableDonjon.new()
+	tombe.rencontre = FicheRencontre.new()
 	var stele := _site("stele_muette", GameConstants.TYPE_SITE.SITE)
 
 	_verifier(PointInteret.est_consomme_au_geste(avec_geste), "Un lieu qui a un geste est consommé au geste")
@@ -954,7 +954,7 @@ func test_le_butin_attend_la_victoire() -> void:
 	var tombe := _site("tombe_d_essai", GameConstants.TYPE_SITE.SITE)
 	var son_butin: Array[Dictionary] = [{"ressource": cle, "formule": "3"}]
 	tombe.gain = son_butin
-	tombe.rencontre = TableDonjon.new()
+	tombe.rencontre = FicheRencontre.new()
 	# ⚠️ LA PRÉMISSE : un lieu à combat n'est jamais consommé au geste — c'est la règle elle-même, et c'est
 	# elle qui donne son sens à tout ce test.
 	_verifier(

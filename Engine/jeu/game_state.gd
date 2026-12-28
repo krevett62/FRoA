@@ -219,7 +219,7 @@ var scene_sauvegardee: String = ""
 # Données temporaires transmises au lancement de la scène de combat
 # FORME (une entrée par groupe de créatures) :
 #    `{ "fiche": FicheEntite, "quantite": int, "distance": GameConstants.Distance }`
-#    — c'est exactement ce que rend `TableDonjon.tirer_rencontre()`, et ce que lit l'écran de combats.
+#    — c'est exactement ce que rend `FicheRencontre.tirer_rencontre()`, et ce que lit l'écran de combats.
 var rencontre_en_cours: Array[Dictionary] = []
 ## La MISSION EN COURS : elle apporte sa carte, ses deux camps et son objectif à l'écran du plateau (voir
 ## `FicheMission` et `GameConstants.ModeDeCombat.STRATEGIQUE`). Nulle = aucune mission.
@@ -231,7 +231,10 @@ var attaque_surprise_enabled: bool = true
 var fuite_enabled: bool = true
 var scene_retour_combat: String = ""
 var scene_background_combat: String = ""
-var table_donjon_active: TableDonjon = null
+## ⭐⭐⭐ LE BUTIN DU COMBAT EN COURS, hors dépouilles des monstres : le contexte que le lieu (donjon, route,
+## site) pose au lancement du combat et que `FinDeCombat.terminer` interroge à la victoire (voir
+## `ButinDuCombat`). Nul = le combat ne donne que les dépouilles des monstres.
+var butin_du_combat: ButinDuCombat = null
 var fond_combat_texture: Texture2D = null
 ## Fonds de secours du niveau en cours (FicheNiveau.battle_backgrounds) : le DONJON les pose
 ## avant de lancer le combat. Ils servent quand la capture d'écran n'a rien donné — la scène
@@ -1285,7 +1288,10 @@ func retirer_item_guilde(item: FicheItem) -> void:
 ## --- TRANSITION VERS LE COMBAT ---
 
 # Appelle cette fonction depuis le Donjon pour déclencher un combat et changer de scène
-func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loot: TableDonjon = null, surprise_possible: bool = true, fuite_possible: bool = true) -> void:
+## `butin` : ce que le LIEU donne en plus des dépouilles des monstres (voir `ButinDuCombat`) — le trésor
+## d'une fiche de rencontre pour une rencontre aléatoire, le trésor du gardien et le repli du niveau pour
+## un boss. Nul = seulement les dépouilles.
+func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, butin: ButinDuCombat = null, surprise_possible: bool = true, fuite_possible: bool = true) -> void:
 	if equipe_active == null or equipe_active.membres.is_empty():
 		push_error("Impossible de lancer un combat sans équipe active !")
 		return
@@ -1297,7 +1303,7 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, table_loo
 	scene_retour_combat = scene_retour
 	attaque_surprise_enabled = surprise_possible
 	fuite_enabled = fuite_possible
-	table_donjon_active = table_loot
+	butin_du_combat = butin
 	# L'ÉCRAN DE COMBAT SE CHOISIT ICI, ET NULLE PART AILLEURS : le donjon, la carte du monde et l'écran de mise
 	# au point passent tous par cette fonction. Laquelle des scènes s'ouvre est le MODE de la CONFIGURATION DU
 	# JEU (`ConfigurationPartie.mode_effectif` : classique, tactique, ou stratégique) : on n'édite ni le fichier
@@ -1751,7 +1757,7 @@ func reinitialiser_partie() -> void:
 	ville_guilde_id = ""
 	temps = TempsJeu.new()
 	rencontre_en_cours.clear()
-	table_donjon_active = null
+	butin_du_combat = null
 	fond_combat_texture = null
 	fonds_combat_niveau.clear()
 	etage_combat = null
@@ -1933,7 +1939,7 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 ## mènent quelque part). La carte change, l'équipe active arrive au lieu d'arrivée, la traversée prend son
 ## temps et fatigue, ce qui s'y trouve s'y trouve — puis la partie s'écrit.
 ##
-## Rend `{ "logs": Array[String], "combat": TableDonjon|null, "statut_du_combat": String }` — le même genre de
+## Rend `{ "logs": Array[String], "combat": FicheRencontre|null, "statut_du_combat": String }` — le même genre de
 ## compte rendu que `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
 ## worldmap._on_liaison_pressee). Un dictionnaire VIDE veut dire « on n'est pas passé ».
 ##
@@ -1958,7 +1964,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		return {}
 
 	var logs: Array[String] = []
-	var combat: TableDonjon = null
+	var combat: FicheRencontre = null
 	var statut: String = ""
 	var or_gagne: int = 0
 	# LA RÉGION QUE L'ON QUITTE, notée AVANT que `region` ne devienne celle d'arrivée : c'est elle qui permet

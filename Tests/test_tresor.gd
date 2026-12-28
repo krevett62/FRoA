@@ -60,7 +60,7 @@ func _objet(nom: String, droppable: bool = true) -> FicheItem:
 	return item
 
 
-## Une ENTRÉE PONDÉRÉE, la même forme que TableDonjon.objets_possibles et FicheTresor.entrees.
+## Une ENTRÉE PONDÉRÉE, la même forme que FicheRencontre.objets_possibles et FicheTresor.entrees.
 func _entree(item: FicheItem, poids: int = 1, qte: String = "1") -> Dictionary:
 	return { "item": item, "poids": poids, "qte": qte }
 

@@ -349,8 +349,13 @@ func _deplacer(sens: int) -> void:
 		# Une porte crochetée ne se referme pas (voir Engine/serrure.gd et GameState.serrures_ouvertes) : c'est ce qui
 		# rend le crochetage utile.
 		if not _cle_de_case(cible) in GameState.serrures_ouvertes:
+			# LE MESSAGE DE LA PORTE se lit par CaseDonjon : celui du PLACEABLE (text_message) comme celui
+			# de l'ancienne forme (« message »). Sans mot, c'est la phrase des règles.
 			var evt: Dictionary = etage_actuel.evenements_cases.get(cible, {})
-			_message(str(evt.get("message", Traduction.texte("Cette porte est solidement verrouillée."))))
+			var blocage := CaseDonjon.get_message(evt)
+			if blocage.strip_edges().is_empty():
+				blocage = Traduction.texte("Cette porte est solidement verrouillée.")
+			_message(blocage)
 			return
 		
 	pos_joueur = cible
@@ -480,11 +485,16 @@ func _verifier_evenement_case(code: String) -> void:
 		_message(Traduction.texte("Un coffre fermé. Activez-le (A) pour l'ouvrir."))
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
-		if not cle_case in GameState.boss_vaincus and etage_actuel.rencontres_fixes.has(pos_joueur):
+		# LA RENCONTRE DU GARDIEN : celle de son PLACEABLE d'abord, sinon celle de l'étage (voir
+		# rencontre_de_gardien). Vide = il n'y a personne à affronter ici.
+		var rencontre_boss: Array[Dictionary] = rencontre_de_gardien(evt)
+		if not cle_case in GameState.boss_vaincus and not rencontre_boss.is_empty():
 			GameState.boss_vaincus.append(cle_case)
-			var rencontre_boss: Array[Dictionary] = []
-			rencontre_boss.assign(etage_actuel.rencontres_fixes[pos_joueur])
-			_lancer_combat_du_donjon(rencontre_boss, false, false)
+			# LE BUTIN D'UN BOSS : le trésor du gardien s'il en porte un s'ajoute aux dépouilles des monstres, et
+			# le trésor de l'ÉTAGE n'est qu'un REPLI (voir ButinDuCombat). Jamais la fiche de rencontre : un boss
+			# n'est pas une rencontre aléatoire.
+			var gardien: FichePlaceable = CaseDonjon.get_placeable(evt)
+			_lancer_combat_du_donjon(rencontre_boss, false, false, ButinDuCombat.d_un_gardien(gardien, etage_actuel))
 		else:
 			_message(Traduction.texte("La salle du gardien est silencieuse."))
 			
@@ -571,6 +581,19 @@ func _cases_a_fouiller() -> Array[Vector2i]:
 ## L'ÉVÉNEMENT de case d'une coordonnée, tel quel (il peut être vide).
 func _evenement(coord: Vector2i) -> Dictionary:
 	return etage_actuel.evenements_cases.get(coord, {})
+
+
+## LA RENCONTRE D'UN GARDIEN sur la case où l'on arrive : celle que porte son PLACEABLE (voir
+## FichePlaceable.rencontre_fixe), sinon celle de l'étage (`DonjonEtage.rencontres_fixes`, l'ancienne
+## forme par case). Vide = il n'y a personne à affronter ici.
+func rencontre_de_gardien(evt: Dictionary) -> Array[Dictionary]:
+	var du_placeable := CaseDonjon.get_rencontre_fixe(evt)
+	if not du_placeable.is_empty():
+		return du_placeable
+	var de_l_etage: Array[Dictionary] = []
+	if etage_actuel != null and etage_actuel.rencontres_fixes.has(pos_joueur):
+		de_l_etage.assign(etage_actuel.rencontres_fixes[pos_joueur])
+	return de_l_etage
 
 
 ## Le check passif, à chaque pas : un indice, jamais une révélation — on sait qu'il y a quelque chose, pas ce que
@@ -1055,12 +1078,11 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	# LA QUÊTE : un coffre ouvert — crocheté, enfoncé ou simplement soulevé — compte UNE fois, ici.
 	Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 
-	var butin := {}
+	# LE TRÉSOR D'UN COFFRE (voir ButinDuCombat) : celui du PLACEABLE s'il en porte un, sinon celui de l'ÉTAGE
+	# — le repli des coffres et des récompenses du niveau. Jamais la fiche de rencontre : un coffre n'est pas
+	# une rencontre aléatoire.
 	var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
-	if placeable != null and (placeable.a_une_table_propre() or not placeable.get_or_effectif().strip_edges().is_empty()):
-		butin = placeable.tirer_butin()
-	elif etage_actuel.table_donjon != null:
-		butin = etage_actuel.table_donjon.tirer_butin()
+	var butin: Dictionary = ButinDuCombat.tresor_d_un_placeable(placeable, etage_actuel)
 
 	_message(Traduction.texte("Coffre ouvert : %s") % _donner_le_butin(butin))
 	GameState.sauvegarder_partie()
@@ -1073,7 +1095,10 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 ##
 ## `surprise` et `fuite` sont transmis tels quels : la salle d'un gardien se bat sans attaque surprise et sans
 ## qu'on puisse fuir.
-func _lancer_combat_du_donjon(rencontre: Array[Dictionary], surprise: bool, fuite: bool) -> void:
+## `butin` : ce que le lieu donne à la victoire en plus des dépouilles des monstres (voir `ButinDuCombat`) :
+## le trésor de la fiche de rencontre tirée pour une rencontre aléatoire, ou le trésor du gardien et le repli
+## de l'étage pour un boss.
+func _lancer_combat_du_donjon(rencontre: Array[Dictionary], surprise: bool, fuite: bool, butin: ButinDuCombat = null) -> void:
 	GameState.etage_combat = etage_actuel
 	GameState.pos_combat = pos_joueur
 	GameState.dir_combat = dir_joueur
@@ -1081,16 +1106,28 @@ func _lancer_combat_du_donjon(rencontre: Array[Dictionary], surprise: bool, fuit
 	# Combat.choisir_fond) : c'est par eux qu'un niveau impose son décor.
 	GameState.fonds_combat_niveau = etage_actuel.battle_backgrounds
 	GameState.sauvegarder_partie()
-	GameState.lancer_combat(rencontre, GameConstants.DUNGEON_SCENE, etage_actuel.table_donjon, surprise, fuite)
+	GameState.lancer_combat(rencontre, GameConstants.DUNGEON_SCENE, butin, surprise, fuite)
+
+
+## LA FICHE DE RENCONTRE DE LA CASE OÙ SE TIENT L'ÉQUIPE : celle de la ZONE peinte sur cette case quand elle en
+## porte une, sinon celle de l'étage (voir DonjonEtage.table_de_rencontre_pour). C'est LE seul endroit où le
+## donjon demande sa fiche — la rencontre tirée au pas comme le trésor qui la suit.
+func table_de_rencontre_ici() -> FicheRencontre:
+	if etage_actuel == null:
+		return null
+	return etage_actuel.table_de_rencontre_pour(pos_joueur)
 
 
 func _declencher_combat_aleatoire() -> void:
-	if etage_actuel.table_donjon == null:
+	var table := table_de_rencontre_ici()
+	if table == null:
 		return
-	var rencontre := etage_actuel.table_donjon.tirer_rencontre()
+	var rencontre := table.tirer_rencontre()
 	if rencontre.is_empty():
 		return
-	_lancer_combat_du_donjon(rencontre, true, true)
+	# RENCONTRE ALÉATOIRE : les dépouilles des monstres, ET le trésor de la fiche tirée s'y ajoute (l'or
+	# toujours, les objets selon sa chance — voir ButinDuCombat).
+	_lancer_combat_du_donjon(rencontre, true, true, ButinDuCombat.d_une_rencontre(table))
 
 
 ## ==============================================================================
@@ -1115,7 +1152,7 @@ func _on_camp_termine(rencontre: bool) -> void:
 		return
 	menu_camp.fermer()
 	pas_depuis_combat = 0
-	if etage_actuel == null or etage_actuel.table_donjon == null:
+	if etage_actuel == null or table_de_rencontre_ici() == null:
 		_message(Traduction.texte("Des bruits dans le noir... puis plus rien."))
 		return
 	_message(Traduction.texte("Votre camp est surpris !"))

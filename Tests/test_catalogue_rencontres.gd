@@ -2,7 +2,7 @@ extends Node
 
 ## LES RENCONTRES IMPORTÉES DU CLASSEUR (d100).
 ##
-## `Docs/VBA/rencontres_vers_tres.gd` écrit UNE table (`TableDonjon`) dont `rencontres_possibles`
+## `Docs/VBA/rencontres_vers_tres.gd` écrit UNE table (`FicheRencontre`) dont `rencontres_possibles`
 ## porte les rencontres PRÉ-FABRIQUÉES de la feuille « Encounter data ». Ce fichier vérifie que
 ## les DEUX façons de faire une rencontre cohabitent :
 ##
@@ -50,13 +50,13 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
-func _table() -> TableDonjon:
+func _table() -> FicheRencontre:
 	if not ResourceLoader.exists(CHEMIN_TABLE):
 		return null
 	return load(CHEMIN_TABLE)
 
 
-func _entree(table: TableDonjon, nom: String) -> Dictionary:
+func _entree(table: FicheRencontre, nom: String) -> Dictionary:
 	for entree in table.rencontres_possibles:
 		if str(entree.get("nom", "")) == nom:
 			return entree
@@ -67,13 +67,13 @@ func _entree(table: TableDonjon, nom: String) -> Dictionary:
 ## tirages, sans plage de niveaux — la méthode HISTORIQUE, celle qui COMPOSE sa rencontre.
 ## ⚠️ Aucune ressource du projet n'est lue : un fichier de démonstration effacé ne doit pas faire
 ## tomber un test.
-func _table_ecrite_a_la_main() -> TableDonjon:
+func _table_ecrite_a_la_main() -> FicheRencontre:
 	var monstre := FicheEntite.new()
 	monstre.nom = "Gobelin de passage"
 	monstre.pv_max = 7
 	monstre.pv_actuels = 7
 	monstre.degats = "1d6"
-	var table := TableDonjon.new()
+	var table := FicheRencontre.new()
 	table.rencontres_possibles = [
 		{
 			"poids": 60,

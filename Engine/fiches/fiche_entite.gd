@@ -1217,8 +1217,11 @@ func _modificateur_de_deplacement_de_la_classe() -> int:
 ##                  que lisent `chance_de_tresor` et la table.
 @export var xp_donnee: int = 25 # XP rapportée par ce monstre lorsqu'il est vaincu
 ## L'or laissé, en expression de dés (« 3d10+5 ») ou en nombre. Il tombe à CHAQUE victoire : la « drop chance »
-## ne le concerne pas. Vide, l'or vient de `fiche_tresor`.
-@export var goldvalue: String = "1d6"
+## ne le concerne pas. Vide, l'or vient de `fiche_tresor`. ⚠️ DÉFAUT « 0 » (28 déc. 2026) : une créature neuve ne
+## donne RIEN tant qu'on ne lui écrit pas son or — les monstres d20_wizardry qui ne l'écrivent pas ne lâchent
+## donc plus 1d6 po chacun, et la règle « le trésor du niveau en repli s'il n'y a RIEN avant » n'est plus
+## bloquée par un or par défaut.
+@export var goldvalue: String = "0"
 ## Sa table par défaut : une `FicheTresor` du catalogue (`res://Resources/Treasures`), partagée par toutes les
 ## créatures qui la citent. Elle ne sert que si la créature n'a pas sa propre table — le spécifique prime.
 @export var fiche_tresor: FicheTresor = null
@@ -1228,8 +1231,8 @@ func _modificateur_de_deplacement_de_la_classe() -> int:
 ## Combien de tirages dans la table (« 1d2 », « 3 »…). Au d100, le classeur ne donnait qu'UNE chance
 ## pour UN objet : sa table n'a donc qu'une entrée, et l'on tire une fois.
 @export var tirages_de_tresor: String = "1d1"
-## La TABLE DE BUTIN : des entrées pondérées, la même forme que `TableDonjon.objets_possibles` et
-## `FicheTresor.entrees`. Une table d'UNE SEULE entrée est le cas du d100 (la colonne « GameDrop » ne nomme qu'un
+## La TABLE DE BUTIN : des entrées pondérées, la même forme que `FicheTresor.entrees` et
+## `FicheRencontre.table_de_tresor`. Une table d'UNE SEULE entrée est le cas du d100 (la colonne « GameDrop » ne nomme qu'un
 ## objet) ; un jeu d20 peut en déclarer plusieurs.
 ##
 ## FORME (une entrée par objet possible) :
@@ -1260,7 +1263,7 @@ func _modificateur_de_deplacement_de_la_classe() -> int:
 ## QUE la table, et c'est la table qui sait ce qu'elle contient (voir `FicheTresor.tirer_butin`).
 ##
 ## Elle a un repli : quand aucune table n'est déclarée, ou aucun poids, elle rend `fiche_tresor`, la table par
-## défaut de la créature. Le hasard passe par `TableDonjon.tirer_entree_ponderee` ; les entrées à poids nul sont
+## défaut de la créature. Le hasard passe par `FicheRencontre.tirer_entree_ponderee` ; les entrées à poids nul sont
 ## écartées AVANT le tirage, car un poids de 0 y deviendrait 1 alors que « 0 = jamais » est la règle des butins.
 func choisir_une_table_de_tresor() -> FicheTresor:
 	if tables_de_tresor.is_empty():
@@ -1279,7 +1282,7 @@ func choisir_une_table_de_tresor() -> FicheTresor:
 
 	if entrees.is_empty():
 		return fiche_tresor
-	return TableDonjon.tirer_entree_ponderee(entrees).get("table", null) as FicheTresor
+	return FicheRencontre.tirer_entree_ponderee(entrees).get("table", null) as FicheTresor
 
 
 ## ==============================================================================
@@ -1292,6 +1295,14 @@ func choisir_une_table_de_tresor() -> FicheTresor:
 ## propre, et la fiche par défaut reprend la main.
 func a_une_table_propre() -> bool:
 	return Butin.a_une_table_propre(table_de_tresor)
+
+
+## ⭐⭐⭐ CETTE CRÉATURE PORTE-T-ELLE UN TRÉSOR À ELLE ? (Table propre, fiche de trésor citée non vide, ou or qui
+## donne quelque chose — voir `Butin.a_un_tresor`.) C'est la question du maillon « FicheEntite » des chaînes de
+## priorité (`ButinDuCombat`) : pour un boss, si aucun de ses monstres n'a de trésor, le trésor du niveau sert
+## de REPLI. ⚠️ Avec le défaut `goldvalue = "0"`, une créature neuve répond NON : c'est voulu.
+func a_un_tresor() -> bool:
+	return Butin.a_un_tresor(goldvalue, table_de_tresor, fiche_tresor)
 
 
 ## La chance de tirer, celle du bloc qui commande. 0 = jamais.
@@ -1313,13 +1324,13 @@ func get_or_effectif() -> String:
 ## Tire ce que ce monstre laisse derrière lui : `{ "gold": int, "items": Array[FicheItem] }`.
 ##
 ## L'OR TOMBE À CHAQUE FOIS ; seul l'OBJET a une chance (la colonne « GameDrop » du classeur). Un objet marqué
-## `droppable = false` n'est jamais rendu. La même forme que `TableDonjon.tirer_butin()` et `FicheTresor.tirer_butin()`.
+## `droppable = false` n'est jamais rendu. La même forme que `FicheTresor.tirer_butin()` et `FicheRencontre.tirer_butin()`.
 func tirer_butin() -> Dictionary:
 	return Butin.tirer_butin(goldvalue, table_de_tresor, fiche_tresor, chance_de_tresor, tirages_de_tresor)
 
 
 ## Les entrées que l'on peut réellement tirer ici : celles de SA table si elle en a une, sinon celles de sa fiche
-## de butin par défaut. Un poids de 0 écarte une entrée pour de bon (voir `TableDonjon.get_entrees_tirables`), donc
+## de butin par défaut. Un poids de 0 écarte une entrée pour de bon (voir `FicheRencontre.get_entrees_tirables`), donc
 ## une table écrite en ligne sur une créature se comporte comme une `FicheTresor`.
 func get_entrees_tirables() -> Array[Dictionary]:
 	return Butin.get_entrees_tirables(table_de_tresor, fiche_tresor)

@@ -344,8 +344,16 @@ formule : pour ça, ouvrir le fichier nommé.
 - `Serrure` — portes et coffres fermés à clé, ouverts par crochetage.
 - `FichePlaceable` — tout ce qui se trouve sur une case : coffre, autel, statue, levier, dalle, porte.
 - `Usage` — ce qu'un placeable **fait** quand on l'active, dans le vocabulaire des effets.
-- `TableDonjon` — les tables de rencontres d'un étage : des entrées pondérées, chacune avec ses groupes
-  (fiche, minimum, maximum, distance).
+- `FicheRencontre` — **la fiche de rencontre unique du jeu** (donjons, événements de voyage, sites,
+  `Resources/Encounters`) : des rencontres pondérées, chacune avec ses groupes (fiche, minimum, maximum,
+  distance), **et son bloc de trésor** (or, chance des objets, tirages, objets pondérés) qui s'ajoute aux
+  dépouilles des rencontres aléatoires.
+- `Butin` — **la règle unique du butin** : l'or tombe toujours, la chance ne gate que les objets, une
+  entrée « toujours » tombe sans tirage, un poids de 0 écarte une entrée. Le même bloc de champs sur
+  `FicheEntite`, `FichePlaceable`, `FicheRencontre` et `DonjonEtage`.
+- `ButinDuCombat` — les trois chaînes de priorité, écrites là une seule fois : coffre/événement
+  (`FichePlaceable` → niveau), rencontre aléatoire (`FicheRencontre` en plus des dépouilles), boss
+  (`FichePlaceable` → `FicheEntite` → trésor du niveau en repli seulement s'il n'y a rien avant).
 
 ### 7.11 Le combat
 

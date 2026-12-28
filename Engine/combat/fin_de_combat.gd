@@ -15,8 +15,12 @@ extends RefCounted
 ##
 ## `ennemis` : TOUS les adversaires du combat, les morts compris — c'est leur expérience et leurs
 ## dépouilles qu'on ramasse. `survivants` : les héros encore debout, qui se partagent l'expérience.
-## `victoire` : faux pour une défaite ou une fuite ; la méthode ne touche alors À RIEN — le butin d'un
-## point d'intérêt ne s'ouvre qu'à la victoire, et le lieu reste intact pour qu'on puisse revenir.
+## `victoire` : faux pour une défaite ou une fuite ; la méthode ne touche alors À RIEN — le trésor du lieu
+## (voir `ButinDuCombat`) ne s'ouvre qu'à la victoire, et le lieu reste intact pour qu'on puisse revenir.
+##
+## ORDRE DES GAINS, dans l'ordre des lignes du rapport : l'expérience, puis le TRÉSOR DU LIEU (`ButinDuCombat` :
+## fiche de rencontre, gardien, ou repli du niveau), puis les DÉPOUILLES de chaque monstre vaincu (son
+## `FicheEntite.tirer_butin()` — elles tombent toujours, quel que soit le lieu).
 static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite], victoire: bool) -> RapportDeFin:
 	var rapport := RapportDeFin.new()
 	rapport.victoire = victoire
@@ -37,10 +41,12 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 				rapport.montees.append(survivant)
 				rapport.lignes.append(Traduction.texte("★ %s passe au niveau %d !") % [survivant.nom, survivant.level])
 
-	# 2. LE BUTIN DU LIEU : la table du donjon, quand il y en a une (le coffre d'une salle, le butin
-	# attendu d'un point d'intérêt).
-	if GameState.table_donjon_active != null:
-		var butin: Dictionary = GameState.table_donjon_active.tirer_butin()
+	# 2. LE TRÉSOR DU LIEU, en plus des dépouilles : la chaîne de priorité de `ButinDuCombat`, écrite là-bas
+	# une fois pour toutes — le trésor de la fiche de rencontre tirée (rencontre aléatoire : l'or toujours, les
+	# objets selon sa chance), le trésor du gardien (boss : il s'ajoute aux dépouilles), et le trésor du NIVEAU
+	# en dernier REPLI (s'il n'y a rien avant). Au plus UN tirage, et rien du tout s'il n'y a rien à prendre.
+	if GameState.butin_du_combat != null:
+		var butin: Dictionary = GameState.butin_du_combat.tirer_du_lieu(ennemis)
 		# « or » est un MOT RÉSERVÉ de GDScript (comme « trait ») : jamais un nom de variable.
 		var or_du_lieu: int = int(butin.get("gold", 0))
 		if or_du_lieu > 0:
@@ -54,8 +60,9 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 				rapport.lignes.append(Traduction.texte("+ Objet trouvé : %s") % item.get_nom_affiche())
 
 	# 3. LES DÉPOUILLES : chaque créature VAINCUE tire son propre trésor (voir FicheEntite.tirer_butin : sa
-	# chance de drop, puis son or et ses objets). La plupart des monstres du classeur ont une chance de 0 :
-	# ils ne laissent rien, et le rapport n'annonce que ce qui tombe vraiment.
+	# chance de drop, puis son or et ses objets). Elles tombent POUR TOUT LE MONDE et s'AJOUTENT au trésor du
+	# lieu : c'est le maillon « FicheEntite » des rencontres aléatoires comme des combats de boss. Le rapport
+	# n'annonce que ce qui tombe vraiment (un monstre sans or ni table ne laisse rien).
 	var objets_des_depouilles: Array[FicheItem] = []
 	for ennemi in ennemis:
 		if ennemi == null:

@@ -18,8 +18,15 @@ extends Control
 ## l'étage. Un niveau neuf naît dans `res://Resources/Levels`, ou dans le dossier donné à `nouveau` (les
 ## essais s'en servent pour ne rien écrire dans le projet).
 
-## Là où vivent les étages du projet (et les tables de rencontres, que `fichiers_d_etages` écarte).
+## Là où vivent les étages du projet.
 const DOSSIER_DES_ETAGES := "res://Resources/Levels"
+## Là où vivent les FICHES DE RENCONTRE du projet (`FicheRencontre`) — les mêmes que la carte du monde tire :
+## « ＋ Nouvelle » y écrit la fiche créée pour un étage ou pour une zone, et « Choisir… » y lit tout le projet.
+const DOSSIER_DES_RENCONTRES := "res://Resources/Encounters"
+## ⚠️⚠️ OÙ « ＋ Nouvelle » ÉCRIT LA FICHE QU'IL FABRIQUE — `DOSSIER_DES_RENCONTRES` dans le jeu. C'est une
+## variable pour que les ESSAIS la redirigent vers leur propre dossier : la règle du projet veut qu'aucun
+## essai n'écrive un octet dans `res://Resources/` (même principe que `DefinitionsRegions.dossier_regions`).
+var dossier_des_rencontres: String = DOSSIER_DES_RENCONTRES
 ## Là où vivent les placeables du projet — le dossier que l'Éditeur de données (F10) propose aussi.
 const DOSSIER_DES_PLACEABLES := "res://Resources/Placeables"
 ## Les noms du regard d'arrivée, dans l'ordre des quatre sens de `GrilleDeCarte.VECTEURS`.
@@ -57,6 +64,10 @@ var _brosse: String = CodesDonjon.SOL
 ## Le placeable que la brosse désigne, ou null pour une brosse de code de base. Le CODE seul ne suffit pas :
 ## deux placeables peuvent partager un code, c'est la fiche choisie qu'on pose.
 var _brosse_placeable: FichePlaceable = null
+## LA BROSSE « ZONE DE RENCONTRE » : l'index de la zone à peindre (voir `tables_rencontres` sur l'étage),
+## ou -1 quand l'éditeur peint des codes et des placeables. En mode zone, le clic gauche peint la zone et le
+## clic droit l'efface — le CODE de la case, lui, ne bouge jamais.
+var _brosse_zone: int = -1
 var _case_selectionnee: Vector2i = Vector2i(-1, -1)
 var _en_rafraichissement: bool = false
 
@@ -85,10 +96,18 @@ var _resume_table: Label = null
 var _btn_modifier_table: Button = null
 var _btn_table_existante: Button = null
 var _btn_table_neuve: Button = null
+## Les zones de rencontre : le résumé, la liste des zones (une ligne par zone), et le bouton d'ajout.
+var _resume_zones: Label = null
+var _liste_zones: VBoxContainer = null
+var _btn_zone_neuve: Button = null
 ## Le panneau plein écran de l'éditeur de la table (`EditeurDeTable`), bâti à la première ouverture puis
 ## gardé caché : son état « modifié » survit ainsi à une fermeture.
 var _panneau_table: Control = null
 var _editeur_de_table: EditeurDeTable = null
+## Le panneau plein écran de l'éditeur de placeable (`EditeurDePlaceable`), bâti à la première ouverture puis
+## gardé caché : son état « modifié » survit ainsi à une fermeture.
+var _panneau_placeable: Control = null
+var _editeur_de_placeable: EditeurDePlaceable = null
 
 
 func _ready() -> void:
@@ -167,6 +186,7 @@ func charger(chemin: String) -> bool:
 	_modifie = false
 	_case_selectionnee = Vector2i(-1, -1)
 	_brosse_placeable = null
+	_brosse_zone = -1
 	_brosse = CodesDonjon.SOL
 	# LE PANNEAU DE LA TABLE SE REFERME : il montrait la table de l'étage d'AVANT. Il sera reposé sur la
 	# table du nouveau niveau à sa prochaine ouverture (ou reste fermé s'il n'y en a pas).
@@ -210,9 +230,10 @@ func nouveau(
 	return OK
 
 
-## Enregistrer l'étage ouvert dans son fichier — et sa table de rencontres & trésors si elle a des
-## modifications en attente (la table est un fichier à part, à côté du niveau ; « Enregistrer » du niveau
-## l'écrit aussi). Rend l'erreur de Godot.
+## Enregistrer l'étage ouvert dans son fichier — et sa fiche de rencontre si elle a des modifications en
+## attente (la fiche est un fichier à part, dans `res://Resources/Encounters` ; « Enregistrer » du niveau
+## l'écrit aussi). ⭐ Le TRÉSOR DE L'ÉTAGE, lui, vit sur le niveau : c'est le premier `save` ci-dessous qui
+## l'écrit. Rend l'erreur de Godot.
 func enregistrer() -> int:
 	if _etage == null or _chemin.is_empty():
 		return ERR_UNCONFIGURED
@@ -220,16 +241,27 @@ func enregistrer() -> int:
 	if erreur != OK:
 		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
 		return erreur
-	if _editeur_de_table != null and _etage.table_donjon != null \
-			and _editeur_de_table.table() == _etage.table_donjon \
+	if _editeur_de_table != null and _etage.table_rencontre != null \
+			and _editeur_de_table.table() == _etage.table_rencontre \
 			and _editeur_de_table.est_modifie():
 		var erreur_table := _editeur_de_table.enregistrer()
 		if erreur_table != OK:
 			_etat.text = (
-				Traduction.texte("ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit.")
+				Traduction.texte("ÉCHEC de l'enregistrement de la fiche de rencontre (erreur %d) — le niveau, lui, est écrit.")
 				% erreur_table
 			)
 			return erreur_table
+	# Le PLACEABLE ouvert dans l'éditeur de placeable, s'il a des modifications en attente, s'écrit aussi : sa
+	# fiche est un fichier à part (dans res://Resources/Placeables), comme la fiche de rencontre de l'étage.
+	if _editeur_de_placeable != null and _editeur_de_placeable.placeable() != null \
+			and _editeur_de_placeable.est_modifie():
+		var erreur_placeable := _editeur_de_placeable.enregistrer()
+		if erreur_placeable != OK:
+			_etat.text = (
+				Traduction.texte("ÉCHEC de l'enregistrement du placeable (erreur %d) — le niveau, lui, est écrit.")
+				% erreur_placeable
+			)
+			return erreur_placeable
 	_modifie = false
 	_rafraichir_l_etat()
 	return OK
@@ -254,7 +286,10 @@ static func grille_neuve(largeur: int = LARGEUR_NEUVE, hauteur: int = HAUTEUR_NE
 func choisir_brosse(code: String, placeable: FichePlaceable = null) -> void:
 	_brosse = code
 	_brosse_placeable = placeable
+	# Choisir un code ou un placeable QUITTE le mode zone : une seule brosse est active à la fois.
+	_brosse_zone = -1
 	_rafraichir_les_brosses()
+	_rafraichir_les_zones()
 
 
 ## La palette que l'étage peut porter : la sienne quand il en déclare une, sinon celle de son site
@@ -362,6 +397,10 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 	for coord in _etage.evenements_cases.keys():
 		if not _coordonnee_valide(coord):
 			_etage.evenements_cases.erase(coord)
+	# Les ZONES DE RENCONTRE peintes hors de la grille retaillée s'en vont aussi (comme les événements).
+	for coord in _etage.zones_rencontres.keys():
+		if not _coordonnee_valide(coord):
+			_etage.zones_rencontres.erase(coord)
 	if not _coordonnee_valide(_etage.position_arrivee_defaut):
 		_etage.position_arrivee_defaut = Vector2i.ZERO
 	_marquer_modifie()
@@ -395,91 +434,99 @@ func retirer_placeable_de_la_palette(fiche: FichePlaceable) -> bool:
 
 
 ## ==============================================================================
-## LA TABLE DE RENCONTRES & TRÉSORS DE L'ÉTAGE (`DonjonEtage.table_donjon`, une `TableDonjon`)
+## LA FICHE DE RENCONTRE & LE TRÉSOR DE L'ÉTAGE (`DonjonEtage.table_rencontre` + son bloc de trésor)
 ## ==============================================================================
+##
+## ⭐ LA FICHE DE RENCONTRE de l'étage (`DonjonEtage.table_rencontre`, une `FicheRencontre`) est la MÊME
+## ressource que celles que la carte du monde tire (événements de voyage, sites) : elle porte les rencontres
+## aléatoires (poids, créatures, bornes, distance) ET le trésor qui s'y ajoute à la victoire (or, chance des
+## objets, tirages, objets pondérés).
+##
+## ⭐ LE TRÉSOR DE L'ÉTAGE (`DonjonEtage` : `goldvalue`, `chance_de_tresor`, `tirages_de_tresor`,
+## `table_de_tresor`) vit SUR LE NIVEAU : c'est le repli des coffres, des événements et des boss — jamais
+## celui des rencontres. `EditeurDeTable` montre les deux blocs, l'un sous l'autre.
+##
+## Tout se règle ici et non dans l'Éditeur de données (F10) ni dans l'inspecteur : rencontres et objets sont
+## des `Array[Dictionary]` imbriquées — F10 les affiche en lecture seule, et l'inspecteur les montre en
+## dictionnaires bruts. `EditeurDeTable` en fait des lignes lisibles : poids, créature, bornes, distance,
+## objet, quantité, « Toujours ». Les tables de trésor NOMMÉES du catalogue (`FicheTresor`, partagées par
+## les créatures, les placeables, les fiches de rencontre et les étages) restent, elles, dans F10 /
+## l'inspecteur.
 
-## Elle se règle ici et non dans l'Éditeur de données (F10) ni dans l'inspecteur : ses rencontres et ses
-## objets sont des `Array[Dictionary]` imbriquées — F10 les affiche en lecture seule, et l'inspecteur les
-## montre en dictionnaires bruts. `EditeurDeTable` en fait des lignes lisibles : poids, créature, bornes,
-## distance, objet, quantité, « Toujours ». Les tables de trésor NOMMÉES du catalogue (`FicheTresor`,
-## partagées par les créatures et les placeables) restent, elles, dans F10 / l'inspecteur.
-
-## LES TABLES DE RENCONTRES DU PROJET : les `TableDonjon` des dossiers de la famille (Resources/
-## Encounters) ET ceux rangés à côté des niveaux (Resources/Levels porte les deux sortes de `.tres`).
+## LES FICHES DE RENCONTRE DU PROJET : celles de `res://Resources/Encounters` (la famille `FicheRencontre` du
+## catalogue), tous sous-dossiers balayés. Il n'y en a plus à côté des niveaux : `Resources/Levels` ne porte
+## que des niveaux.
 static func fichiers_de_tables() -> Array[String]:
-	var dossiers := CatalogueDeDonnees.dossiers_pour("TableDonjon")
-	if not dossiers.has(DOSSIER_DES_ETAGES):
-		dossiers.append(DOSSIER_DES_ETAGES)
 	var trouves: Array[String] = []
-	for chemin in CatalogueDeDonnees.fichiers(dossiers):
-		if load(chemin) is TableDonjon:
+	for chemin in CatalogueDeDonnees.fichiers(CatalogueDeDonnees.dossiers_pour("FicheRencontre")):
+		if load(chemin) is FicheRencontre:
 			trouves.append(chemin)
 	return trouves
 
 
-## CRÉER UNE TABLE VIDE POUR CET ÉTAGE, À CÔTÉ DE SON FICHIER (« <identifiant>_table.tres »), ET LA LUI
-## RATTACHER. Rend la table, ou null si le fichier existe déjà (rien n'est alors écrit) ou si aucun étage
-## n'est ouvert.
-func creer_une_table() -> TableDonjon:
+## CRÉER UNE FICHE DE RENCONTRE VIDE POUR CET ÉTAGE, DANS `res://Resources/Encounters`
+## (« <identifiant>_table.tres »), ET LA LUI RATTACHER. Rend la fiche, ou null si le fichier existe déjà
+## (rien n'est alors écrit) ou si aucun étage n'est ouvert.
+func creer_une_table() -> FicheRencontre:
 	if _etage == null or _chemin.is_empty():
 		return null
-	var dossier := _chemin.get_base_dir()
-	DirAccess.make_dir_recursive_absolute(dossier)
+	DirAccess.make_dir_recursive_absolute(dossier_des_rencontres)
 	var base := _etage.id_etage.strip_edges()
 	if base.is_empty():
 		base = _chemin.get_file().get_basename()
 	var slug := _en_slug(base + "_table")
 	if slug.is_empty():
 		return null
-	var chemin := dossier.path_join(slug + ".tres")
+	var chemin := dossier_des_rencontres.path_join(slug + ".tres")
 	if FileAccess.file_exists(chemin):
-		_etat.text = Traduction.texte("Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit.")
+		_etat.text = Traduction.texte("Une fiche de ce nom existe déjà dans %s — rien n'a été écrit.") % dossier_des_rencontres
 		return null
-	var neuve := TableDonjon.new()
+	var neuve := FicheRencontre.new()
 	if ResourceSaver.save(neuve, chemin) != OK:
-		_etat.text = Traduction.texte("ÉCHEC de la création de la table : rien n'a été écrit.")
+		_etat.text = Traduction.texte("ÉCHEC de la création de la fiche de rencontre : rien n'a été écrit.")
 		return null
 	neuve.take_over_path(chemin)
-	_etage.table_donjon = neuve
+	_etage.table_rencontre = neuve
 	if _editeur_de_table != null:
-		_editeur_de_table.poser(neuve)
+		_editeur_de_table.poser(neuve, _etage)
 	_marquer_modifie()
 	_rafraichir_tout()
 	return neuve
 
 
-## RATTACHER UNE TABLE EXISTANTE À L'ÉTAGE — ou, avec null, DÉTACHER celle qu'il portait. La table n'est pas
-## réécrite ici : c'est le fichier de l'étage qui change (sa référence) à « Enregistrer ».
-func choisir_une_table(nouvelle: TableDonjon) -> bool:
-	if _etage == null or _etage.table_donjon == nouvelle:
+## RATTACHER UNE FICHE DE RENCONTRE EXISTANTE À L'ÉTAGE — ou, avec null, DÉTACHER celle qu'il portait. La
+## fiche n'est pas réécrite ici : c'est le fichier de l'étage qui change (sa référence) à « Enregistrer ».
+func choisir_une_table(nouvelle: FicheRencontre) -> bool:
+	if _etage == null or _etage.table_rencontre == nouvelle:
 		return false
-	_etage.table_donjon = nouvelle
+	_etage.table_rencontre = nouvelle
 	if _editeur_de_table != null:
 		if nouvelle == null:
 			fermer_l_editeur_de_table()
 		else:
-			_editeur_de_table.poser(nouvelle)
+			_editeur_de_table.poser(nouvelle, _etage)
 	_marquer_modifie()
 	_rafraichir_tout()
 	return true
 
 
-## OUVRIR L'ÉDITEUR DE LA TABLE DE L'ÉTAGE par-dessus l'éditeur de cartes. Rend l'écran de table, ou null si
-## l'étage n'a pas de table (il faut d'abord « ＋ Nouvelle » ou « Choisir… »).
+## OUVRIR L'ÉDITEUR DES RENCONTRES & TRÉSORS DE L'ÉTAGE par-dessus l'éditeur de cartes. Rend l'écran, ou null
+## si l'étage n'a pas de fiche de rencontre (il faut d'abord « ＋ Nouvelle » ou « Choisir… »).
 func ouvrir_l_editeur_de_table() -> EditeurDeTable:
-	if _etage == null or _etage.table_donjon == null:
+	if _etage == null or _etage.table_rencontre == null:
 		return null
 	if _panneau_table == null:
 		_construire_le_panneau_de_la_table()
 	if _editeur_de_table == null or _panneau_table == null:
 		return null
-	_editeur_de_table.poser(_etage.table_donjon)
+	# La fiche ET l'étage : l'écran édite le trésor de la fiche puis le trésor de repli du niveau.
+	_editeur_de_table.poser(_etage.table_rencontre, _etage)
 	_panneau_table.visible = true
 	return _editeur_de_table
 
 
-## REFERMER LE PANNEAU DE LA TABLE. Les modifications non enregistrées RESTENT en mémoire sur la table
-## (l'étage porte la même ressource) : elles s'écrivent au prochain « Enregistrer ».
+## REFERMER LE PANNEAU DE LA TABLE. Les modifications non enregistrées RESTENT en mémoire sur la fiche et sur
+## l'étage (l'étage porte la même ressource) : elles s'écrivent au prochain « Enregistrer ».
 func fermer_l_editeur_de_table() -> void:
 	if _panneau_table != null:
 		_panneau_table.visible = false
@@ -489,6 +536,198 @@ func fermer_l_editeur_de_table() -> void:
 ## L'ÉCRAN DE LA TABLE, s'il a déjà été bâti (null tant qu'on ne l'a jamais ouvert).
 func editeur_de_table() -> EditeurDeTable:
 	return _editeur_de_table
+
+
+## ==============================================================================
+## L'ÉDITEUR D'UN PLACEABLE DE LA PALETTE (`FichePlaceable`)
+## ==============================================================================
+##
+## Chaque placeable de la palette (un coffre, une porte, un autel, le gardien d'une salle) est une fiche à part,
+## rangée dans `res://Resources/Placeables` : « Modifier… » sur sa ligne ouvre `EditeurDePlaceable` par-dessus
+## l'éditeur de cartes, comme « Modifier… » des rencontres & trésors. Le niveau porte les MÊMES ressources (sa
+## palette et ses cases), donc le modifier marque aussi le niveau.
+
+## OUVRIR L'ÉDITEUR D'UN PLACEABLE. Sans `fiche`, il s'ouvre sur le placeable de la brosse choisie, sinon sur
+## celui de la case sélectionnée, sinon sur le premier de la palette. Rend l'écran, ou null si l'étage n'a aucun
+## placeable.
+func ouvrir_l_editeur_de_placeable(fiche: FichePlaceable = null) -> EditeurDePlaceable:
+	if _etage == null:
+		return null
+	var cible := fiche
+	if cible == null:
+		cible = _brosse_placeable
+	if cible == null:
+		var brut: Variant = _etage.evenements_cases.get(_case_selectionnee, null)
+		if brut is Dictionary:
+			cible = CaseDonjon.get_placeable(brut)
+	if cible == null:
+		var palette := palette_effective()
+		if not palette.is_empty():
+			cible = palette[0]
+	if cible == null:
+		return null
+	if _panneau_placeable == null:
+		_construire_le_panneau_du_placeable()
+	if _editeur_de_placeable == null or _panneau_placeable == null:
+		return null
+	_editeur_de_placeable.poser(cible)
+	_panneau_placeable.visible = true
+	return _editeur_de_placeable
+
+
+## REFERMER LE PANNEAU DE L'ÉDITEUR DE PLACEABLE. Les modifications non enregistrées RESTENT en mémoire sur la
+## fiche (la palette et les cases portent la même ressource) : elles s'écrivent au prochain « Enregistrer ».
+func fermer_l_editeur_de_placeable() -> void:
+	if _panneau_placeable != null:
+		_panneau_placeable.visible = false
+	_rafraichir_la_palette()
+	_rafraichir_la_case()
+
+
+## L'ÉCRAN DU PLACEABLE, s'il a déjà été bâti (null tant qu'on ne l'a jamais ouvert).
+func editeur_de_placeable() -> EditeurDePlaceable:
+	return _editeur_de_placeable
+
+
+## ==============================================================================
+## LES ZONES DE RENCONTRE — des FicheRencontre PEINTES sur la grille
+## ==============================================================================
+##
+## Chaque zone porte SA FICHE DE RENCONTRE — ses rencontres et le trésor de cette fiche (voir
+## DonjonEtage.tables_rencontres et zones_rencontres) — et une case peinte l'emporte sur celle de l'étage.
+## ⚠️ Le TRÉSOR DE L'ÉTAGE (le repli des coffres) n'en dépend pas : il vit sur le niveau. La zone se range À CÔTÉ du
+## code de la case : peindre une zone ne change jamais le code (« . », « # », « P »…), qui porte le
+## déplacement, la vue et les événements.
+
+## AJOUTER UNE ZONE DE RENCONTRE à l'étage, avec sa table (null = à choisir). Rend son INDEX (0 = la
+## première zone), ou -1 sans étage ouvert.
+func ajouter_une_zone(table_donjon: FicheRencontre = null) -> int:
+	if _etage == null:
+		return -1
+	_etage.tables_rencontres.append(table_donjon)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return _etage.tables_rencontres.size() - 1
+
+
+## RÉGLER LA FICHE DE RENCONTRE D'UNE ZONE (null pour la laisser sans fiche : ses cases retombent alors sur
+## celle de l'étage). Rend vrai si quelque chose a changé.
+func regler_la_table_de_la_zone(index: int, table_donjon: FicheRencontre) -> bool:
+	if _etage == null or index < 0 or index >= _etage.tables_rencontres.size():
+		return false
+	if _etage.tables_rencontres[index] == table_donjon:
+		return false
+	_etage.tables_rencontres[index] = table_donjon
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## CRÉER UNE FICHE DE RENCONTRE POUR UNE ZONE : un fichier `FicheRencontre` vide dans
+## `res://Resources/Encounters` (« <identifiant>_zone<N>.tres »), rattaché aussitôt à la zone. Null si le
+## fichier existe déjà, sans étage, ou si la zone n'existe pas.
+func creer_une_table_pour_la_zone(index: int) -> FicheRencontre:
+	if _etage == null or _chemin.is_empty():
+		return null
+	if index < 0 or index >= _etage.tables_rencontres.size():
+		return null
+	DirAccess.make_dir_recursive_absolute(dossier_des_rencontres)
+	var base := _etage.id_etage.strip_edges()
+	if base.is_empty():
+		base = _chemin.get_file().get_basename()
+	var slug := _en_slug("%s_zone%d" % [base, index + 1])
+	if slug.is_empty():
+		return null
+	var chemin := dossier_des_rencontres.path_join(slug + ".tres")
+	if FileAccess.file_exists(chemin):
+		if _etat != null:
+			_etat.text = (
+				Traduction.texte("Une fiche de ce nom existe déjà dans %s (%s) — rien n'a été écrit.")
+				% [dossier_des_rencontres, chemin.get_file()]
+			)
+		return null
+	var neuve := FicheRencontre.new()
+	if ResourceSaver.save(neuve, chemin) != OK:
+		if _etat != null:
+			_etat.text = Traduction.texte("ÉCHEC de la création de la fiche de rencontre de zone : rien n'a été écrit.")
+		return null
+	neuve.take_over_path(chemin)
+	_etage.tables_rencontres[index] = neuve
+	_marquer_modifie()
+	_rafraichir_tout()
+	return neuve
+
+
+## RETIRER UNE ZONE DE L'ÉTAGE : sa table quitte le tableau, les cases qu'elle peignait redeviennent sans
+## zone (elles retombent sur la fiche de l'étage), et les zones suivantes glissent d'un cran.
+func retirer_la_zone(index: int) -> bool:
+	if _etage == null or index < 0 or index >= _etage.tables_rencontres.size():
+		return false
+	_etage.tables_rencontres.remove_at(index)
+	var restantes: Dictionary = {}
+	for coord in _etage.zones_rencontres:
+		var z := int(_etage.zones_rencontres[coord])
+		if z == index:
+			continue
+		if z > index:
+			z -= 1
+		restantes[coord] = z
+	_etage.zones_rencontres = restantes
+	if _brosse_zone == index:
+		_brosse_zone = -1
+	elif _brosse_zone > index:
+		_brosse_zone -= 1
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## CHOISIR LA BROSSE « ZONE DE RENCONTRE » : le clic gauche peint cette zone sur la grille, le clic droit
+## l'efface. Index -1 = quitter le mode zone (la brosse de code/placeable déjà choisie reprend la main).
+func choisir_zone(index: int) -> void:
+	if _etage == null and index >= 0:
+		return
+	if index < -1:
+		return
+	if _etage != null and index >= _etage.tables_rencontres.size():
+		return
+	_brosse_zone = index
+	if index >= 0:
+		_brosse_placeable = null
+	_rafraichir_les_brosses()
+	_rafraichir_les_zones()
+
+
+## LA ZONE CHOISIE POUR LA BROSSE (-1 = aucune : l'éditeur peint des codes et des placeables).
+func brosse_zone() -> int:
+	return _brosse_zone
+
+
+## PEINDRE UNE ZONE SUR UNE CASE (celle de la brosse si `index` est absent). Le CODE de la case ne bouge
+## pas : la zone se range à côté (voir DonjonEtage.zones_rencontres). Rend vrai si quelque chose a changé.
+func peindre_zone(coord: Vector2i, index: int = -1) -> bool:
+	if _etage == null or not _coordonnee_valide(coord):
+		return false
+	var cible := index if index >= 0 else _brosse_zone
+	if cible < 0 or cible >= _etage.tables_rencontres.size():
+		return false
+	if int(_etage.zones_rencontres.get(coord, -1)) == cible:
+		return false
+	_etage.zones_rencontres[coord] = cible
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## EFFACER LA ZONE D'UNE CASE (le clic droit en mode zone) : la case redevient sans zone, son code et son
+## événement ne bougent pas.
+func effacer_zone(coord: Vector2i) -> bool:
+	if _etage == null or not _etage.zones_rencontres.has(coord):
+		return false
+	_etage.zones_rencontres.erase(coord)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
 
 
 ## CRÉER UN PLACEABLE NEUF : un `FichePlaceable` écrit dans `dossier` (par défaut
@@ -543,8 +782,12 @@ func avertissements() -> Array[String]:
 		else:
 			par_code[code] = nom
 		if code_est_de_base(code):
+			# ⚠️ CE N'EST PAS TOUJOURS UNE FAUTE : un placeable qui EST la variante d'un objet de base — une porte
+			# de crypte au code « PV », un coffre au code « C », un gardien au code « B » — DOIT garder le code de
+			# base, parce que c'est la famille du code qui pilote le comportement du jeu. La note est donc une
+			# information, pas un cri : elle dit seulement comment le jeu lira la case.
 			liste.append(
-				Traduction.texte("⚠ Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel.")
+				Traduction.texte("· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).")
 				% [code, nom]
 			)
 	# Les codes posés dans la grille qui ne sont ni de base ni dans la palette.
@@ -574,6 +817,23 @@ func avertissements() -> Array[String]:
 		liste.append(
 			Traduction.texte("· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.")
 			% CodesDonjon.SORTIE
+		)
+	# Les ZONES DE RENCONTRE : une zone sans fiche de rencontre rend la main à celle de l'étage, et une case
+	# peinte d'un index qui n'existe plus (étage retaillé à la main, fichier modifié) ne désigne rien.
+	for i in range(_etage.tables_rencontres.size()):
+		if _etage.tables_rencontres[i] == null:
+			liste.append(
+				Traduction.texte("⚠ La zone de rencontre n°%d n'a aucune fiche de rencontre : ses cases retombent "
+				+ "sur celle de l'étage.") % (i + 1)
+			)
+	var zones_orphelines := 0
+	for coord in _etage.zones_rencontres:
+		var z := int(_etage.zones_rencontres[coord])
+		if z < 0 or z >= _etage.tables_rencontres.size():
+			zones_orphelines += 1
+	if zones_orphelines > 0:
+		liste.append(
+			Traduction.texte("⚠ %d case(s) portent une zone de rencontre qui n'existe plus.") % zones_orphelines
 		)
 	return liste
 
@@ -783,8 +1043,16 @@ func _construire_l_interface() -> void:
 		Traduction.texte("＋ Créer…"), _demander_un_placeable_neuf,
 		"Écrire un nouveau FichePlaceable (nom + code) dans res://Resources/Placeables et l'ajouter à la palette."
 	))
+	var note_palette := _etiquette(Traduction.texte(
+		"Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et "
+		+ "gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau."
+	))
+	note_palette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_palette.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AIDE)
+	note_palette.add_theme_font_size_override("font_size", 12)
+	droite.add_child(note_palette)
 
-	# --- La table de rencontres & trésors de l'étage (`TableDonjon`) ---
+	# --- La fiche de rencontre & le trésor de l'étage (`FicheRencontre` + `DonjonEtage`) ---
 	droite.add_child(_titre(Traduction.texte("RENCONTRES & TRÉSORS DE L'ÉTAGE")))
 	_resume_table = _etiquette("")
 	_resume_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -792,30 +1060,56 @@ func _construire_l_interface() -> void:
 	var gestes_table := HBoxContainer.new()
 	droite.add_child(gestes_table)
 	_btn_modifier_table = _bouton(
-		Traduction.texte("Modifier la table…"), ouvrir_l_editeur_de_table,
-		Traduction.texte("Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, "
-		+ "distance) et trésors (or, objets, poids, quantités, « Toujours »).")
+		Traduction.texte("Rencontres & trésors…"), ouvrir_l_editeur_de_table,
+		Traduction.texte("Ouvrir l'éditeur des rencontres & trésors de l'étage : les rencontres aléatoires de la fiche "
+		+ "(poids, créatures, bornes, distance), le trésor de la fiche (or, chance des objets, tirages, objets) et "
+		+ "le trésor de l'étage (le repli des coffres, événements et boss).")
 	)
 	gestes_table.add_child(_btn_modifier_table)
 	_btn_table_existante = _bouton(
 		Traduction.texte("Choisir…"), _demander_une_table,
-		"Prendre une TableDonjon déjà écrite (Resources/Levels ou Resources/Encounters) — ou aucune."
+		"Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) — ou aucune."
 	)
 	gestes_table.add_child(_btn_table_existante)
 	_btn_table_neuve = _bouton(
 		Traduction.texte("＋ Nouvelle"), creer_une_table,
-		Traduction.texte("Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher.")
+		Traduction.texte("Fabriquer une fiche vide dans res://Resources/Encounters (<identifiant>_table.tres) et la rattacher à cet étage.")
 	)
 	gestes_table.add_child(_btn_table_neuve)
 	var note_table := _etiquette(
-		"La table est le fichier TableDonjon de l'étage : elle se tire à chaque pas (rencontre) et à "
-		+ "chaque victoire (butin). Les tables du classeur (Resources/Encounters) gardent leur nom et "
-		+ "leur plage de niveaux, que l'éditeur laisse intacts."
+		Traduction.texte("La fiche de rencontre (res://Resources/Encounters) est la même ressource que celles de la carte du "
+		+ "monde : elle se tire à chaque pas de l'étage, et son trésor s'ajoute aux dépouilles des monstres à la victoire. "
+		+ "Le trésor de l'étage, lui, vit sur le niveau : c'est le repli des coffres, événements et boss. Les fiches du "
+		+ "classeur gardent leur nom et leur plage de niveaux, que l'éditeur laisse intacts.")
 	)
 	note_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_table.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	note_table.add_theme_font_size_override("font_size", 12)
 	droite.add_child(note_table)
+
+	# --- Les ZONES DE RENCONTRE : des tables peintes sur la grille ---
+	droite.add_child(_titre(Traduction.texte("ZONES DE RENCONTRE")))
+	_resume_zones = _etiquette("")
+	_resume_zones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	droite.add_child(_resume_zones)
+	_liste_zones = VBoxContainer.new()
+	_liste_zones.add_theme_constant_override("separation", 4)
+	droite.add_child(_liste_zones)
+	_btn_zone_neuve = _bouton(
+		Traduction.texte("＋ Ajouter une zone"), func() -> void: ajouter_une_zone(null),
+		Traduction.texte("Ajouter une zone de rencontre : elle prend sa propre fiche de rencontre (ses rencontres et "
+		+ "le trésor de cette fiche), puis elle se peint sur la grille.")
+	)
+	droite.add_child(_btn_zone_neuve)
+	var note_zones := _etiquette(Traduction.texte(
+		"Une zone se PEINT comme une brosse : choisissez-la (« Zone n°… »), puis clic gauche pour peindre "
+		+ "la case, clic droit pour l'effacer. Le code de la case ne change pas. Les cases sans zone "
+		+ "gardent la fiche de rencontre de l'étage."
+	))
+	note_zones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_zones.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
+	note_zones.add_theme_font_size_override("font_size", 12)
+	droite.add_child(note_zones)
 
 	droite.add_child(_titre(Traduction.texte("FICHE DE L'ÉTAGE")))
 	var ligne_nom := HBoxContainer.new()
@@ -966,7 +1260,14 @@ func _sur_clic_de_case(coord: Vector2i, bouton: int) -> void:
 	if _etage == null or not _coordonnee_valide(coord):
 		return
 	_case_selectionnee = coord
-	if bouton == MOUSE_BUTTON_RIGHT:
+	if _brosse_zone >= 0:
+		# EN MODE ZONE, le clic ne touche QUE la zone : le code, l'événement et le placeable de la case
+		# restent tels quels. Le clic droit efface la zone de la case.
+		if bouton == MOUSE_BUTTON_RIGHT:
+			effacer_zone(coord)
+		else:
+			peindre_zone(coord, _brosse_zone)
+	elif bouton == MOUSE_BUTTON_RIGHT:
 		effacer_case(coord)
 	else:
 		peindre(coord)
@@ -987,9 +1288,13 @@ func _afficher_le_survol(coord: Vector2i) -> void:
 	if _etage == null or not _coordonnee_valide(coord):
 		_curseur.text = Traduction.texte("Survolez la grille pour lire une case.")
 		return
-	_curseur.text = Traduction.texte("Survol : (%d, %d) — code « %s »") % [
+	var texte := Traduction.texte("Survol : (%d, %d) — code « %s »") % [
 		coord.x, coord.y, _etage.get_code_case(coord)
 	]
+	var zone: int = _etage.index_de_zone(coord)
+	if zone >= 0:
+		texte += Traduction.texte(" — zone n°%d") % (zone + 1)
+	_curseur.text = texte
 
 
 func _demander_un_niveau_neuf() -> void:
@@ -1055,7 +1360,7 @@ func _demander_un_placeable_neuf() -> void:
 	colonne.add_child(champ_code)
 	var note := _etiquette(
 		"Le fichier s'écrit dans res://Resources/Placeables/<nom>.tres. Le reste de sa fiche "
-		+ "(image, piège, serrure, usage, butin…) s'édite à F10, famille « Placeables »."
+		+ "(image, piège, serrure, usage, butin, gardien…) s'édite avec « Modifier… », sur la ligne de la palette."
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
@@ -1114,6 +1419,7 @@ func _rafraichir_tout() -> void:
 	_rafraichir_la_palette()
 	_rafraichir_la_case()
 	_rafraichir_la_table()
+	_rafraichir_les_zones()
 	_rafraichir_les_champs()
 	_rafraichir_les_avertissements()
 	_en_rafraichissement = false
@@ -1149,7 +1455,9 @@ func _rafraichir_les_brosses() -> void:
 		return
 	for code in _brosses_de_base:
 		var bouton: Button = _brosses_de_base[code]
-		bouton.set_pressed_no_signal(_brosse_placeable == null and str(code) == _brosse)
+		bouton.set_pressed_no_signal(
+			_brosse_zone < 0 and _brosse_placeable == null and str(code) == _brosse
+		)
 	for enfant in _brosses_placeables.get_children():
 		_brosses_placeables.remove_child(enfant)
 		enfant.queue_free()
@@ -1168,7 +1476,7 @@ func _rafraichir_les_brosses() -> void:
 		bouton.tooltip_text = Traduction.texte("%s — code « %s »") % [fiche.nom, code]
 		if not fiche.resource_path.is_empty():
 			bouton.tooltip_text += "\n" + fiche.resource_path
-		bouton.set_pressed_no_signal(_brosse_placeable == fiche)
+		bouton.set_pressed_no_signal(_brosse_zone < 0 and _brosse_placeable == fiche)
 		bouton.pressed.connect(choisir_brosse.bind(fiche.code, fiche))
 		_brosses_placeables.add_child(bouton)
 
@@ -1213,8 +1521,17 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 	etiquette_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette_nom.clip_text = true
 	etiquette_nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	etiquette_nom.tooltip_text = fiche.resource_path
+	# L'info-bulle porte le fichier ET le résumé de l'éditeur de placeable (butin, gardien, fouille, piège…).
+	etiquette_nom.tooltip_text = "%s\n%s" % [fiche.resource_path, EditeurDePlaceable.resume(fiche)]
 	ligne.add_child(etiquette_nom)
+	# ⭐ « Modifier… » ouvre l'éditeur du placeable (EditeurDePlaceable) par-dessus l'écran de cartes.
+	var modifier := _bouton(
+		Traduction.texte("Modifier…"), func() -> void: ouvrir_l_editeur_de_placeable(fiche),
+		Traduction.texte("Ouvrir l'éditeur de ce placeable : identité, apparence, serrure, piège, usage, butin, "
+		+ "butin caché et gardien.")
+	)
+	modifier.custom_minimum_size = Vector2(84, 0)
+	ligne.add_child(modifier)
 	var retirer := _bouton("✕", func() -> void: retirer_placeable_de_la_palette(fiche),
 		Traduction.texte("Retirer ce placeable de la palette de l'étage"))
 	retirer.custom_minimum_size = Vector2(34, 0)
@@ -1240,6 +1557,15 @@ func _rafraichir_la_case() -> void:
 	var lignes: Array[String] = [
 		Traduction.texte("Case (%d, %d) — code « %s »") % [_case_selectionnee.x, _case_selectionnee.y, code]
 	]
+	var index_zone: int = _etage.index_de_zone(_case_selectionnee)
+	if index_zone >= 0:
+		var table_de_la_zone: FicheRencontre = null
+		if index_zone < _etage.tables_rencontres.size():
+			table_de_la_zone = _etage.tables_rencontres[index_zone]
+		var resume_zone := Traduction.texte("sans fiche de rencontre (repli sur celle de l'étage)")
+		if table_de_la_zone != null:
+			resume_zone = EditeurDeTable.resume(table_de_la_zone)
+		lignes.append(Traduction.texte("Zone de rencontre n°%d — %s") % [index_zone + 1, resume_zone])
 	var brut: Variant = _etage.evenements_cases.get(_case_selectionnee, null)
 	var evenement: Dictionary = brut if brut is Dictionary else {}
 	if not evenement.is_empty():
@@ -1256,7 +1582,7 @@ func _rafraichir_la_case() -> void:
 
 
 func _rafraichir_la_table() -> void:
-	var a_une_table := _etage != null and _etage.table_donjon != null
+	var a_une_table := _etage != null and _etage.table_rencontre != null
 	if _btn_modifier_table != null:
 		_btn_modifier_table.disabled = not a_une_table
 	if _btn_table_existante != null:
@@ -1265,17 +1591,135 @@ func _rafraichir_la_table() -> void:
 		_btn_table_neuve.disabled = _etage == null
 	if _resume_table == null:
 		return
+	if _etage == null:
+		_resume_table.text = ""
+		return
+	var lignes: Array[String] = []
 	if not a_une_table:
-		_resume_table.text = (
-			Traduction.texte("Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. "
-			+ "« ＋ Nouvelle » en fabrique une à côté du niveau.")
+		lignes.append(
+			Traduction.texte("Aucune fiche de rencontre : l'étage ne tire aucune rencontre aléatoire. "
+			+ "« ＋ Nouvelle » en fabrique une dans res://Resources/Encounters.")
+		)
+	else:
+		var la_table := _etage.table_rencontre
+		var nom_fichier := Traduction.texte("sans fichier")
+		if not la_table.resource_path.is_empty():
+			nom_fichier = la_table.resource_path.get_file()
+		lignes.append("%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)])
+	# ⭐ Le trésor de l'étage se montre TOUJOURS, même sans fiche de rencontre : les coffres et les boss
+	# l'utilisent, eux, sans fiche.
+	lignes.append(
+		Traduction.texte("Trésor de l'étage (repli des coffres, événements et boss) : %s")
+		% EditeurDeTable.resume_du_tresor_de_l_etage(_etage)
+	)
+	_resume_table.text = "\n".join(PackedStringArray(lignes))
+
+
+## LE PANNEAU DES ZONES DE RENCONTRE : le résumé et une ligne par zone (choisir la brosse, la fiche, ✕).
+## ⚠️ Les lignes sont reconstruites à chaque rafraîchissement, comme la liste de la palette : leurs boutons
+## « Zone n°… » entrent dans le MÊME groupe de brosses que les codes et les placeables, donc une seule brosse
+## reste allumée.
+func _rafraichir_les_zones() -> void:
+	if _liste_zones == null:
+		return
+	for enfant in _liste_zones.get_children():
+		_liste_zones.remove_child(enfant)
+		enfant.queue_free()
+	if _etage == null:
+		if _resume_zones != null:
+			_resume_zones.text = ""
+		if _btn_zone_neuve != null:
+			_btn_zone_neuve.disabled = true
+		return
+	if _btn_zone_neuve != null:
+		_btn_zone_neuve.disabled = false
+	if _resume_zones == null:
+		return
+	if _etage.tables_rencontres.is_empty():
+		_resume_zones.text = (
+			Traduction.texte("Aucune zone : tout l'étage tire dans la fiche ci-dessus. « ＋ Ajouter une zone » "
+			+ "en crée une.")
 		)
 		return
-	var la_table := _etage.table_donjon
-	var nom_fichier := Traduction.texte("sans fichier")
-	if not la_table.resource_path.is_empty():
-		nom_fichier = la_table.resource_path.get_file()
-	_resume_table.text = "%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)]
+	_resume_zones.text = (
+		Traduction.texte("%d zone(s) peinte(s) — la fiche de la zone l'emporte sur celle de l'étage : ses "
+		+ "rencontres ET le trésor de sa fiche. Le trésor de l'étage reste celui des coffres.") % _etage.tables_rencontres.size()
+	)
+	for i in range(_etage.tables_rencontres.size()):
+		_liste_zones.add_child(_ligne_de_zone(i))
+
+
+## UNE LIGNE DE ZONE : le bouton-brosse, la fiche de rencontre (ou « — aucune — »), « Choisir… », « ＋ » et « ✕ ».
+func _ligne_de_zone(index: int) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 4)
+	var bouton_zone := Button.new()
+	bouton_zone.text = Traduction.texte("Zone %d") % (index + 1)
+	bouton_zone.toggle_mode = true
+	bouton_zone.button_group = _groupe_brosses
+	bouton_zone.focus_mode = Control.FOCUS_NONE
+	bouton_zone.custom_minimum_size = Vector2(78, 0)
+	bouton_zone.tooltip_text = Traduction.texte("Peindre cette zone sur la grille (clic gauche) et l'effacer (clic droit).")
+	bouton_zone.set_pressed_no_signal(_brosse_zone == index)
+	bouton_zone.pressed.connect(choisir_zone.bind(index))
+	ligne.add_child(bouton_zone)
+	var la_table: FicheRencontre = _etage.tables_rencontres[index]
+	var etiquette := _etiquette("")
+	if la_table == null:
+		etiquette.text = Traduction.texte("(aucune fiche — repli sur celle de l'étage)")
+	else:
+		var nom_fichier := Traduction.texte("sans fichier")
+		if not la_table.resource_path.is_empty():
+			nom_fichier = la_table.resource_path.get_file()
+		etiquette.text = "%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)]
+		etiquette.tooltip_text = la_table.resource_path
+	etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette.clip_text = true
+	etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ligne.add_child(etiquette)
+	var choisir := _bouton(
+		Traduction.texte("Choisir…"), _demander_une_table_pour_la_zone.bind(index),
+		Traduction.texte("Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) pour cette zone — ou aucune.")
+	)
+	ligne.add_child(choisir)
+	var creer := _bouton(
+		"＋", func() -> void: creer_une_table_pour_la_zone(index),
+		Traduction.texte("Créer une fiche de rencontre vide dans res://Resources/Encounters et la rattacher à cette zone.")
+	)
+	creer.custom_minimum_size = Vector2(34, 0)
+	ligne.add_child(creer)
+	var retirer := _bouton(
+		"✕", func() -> void: retirer_la_zone(index),
+		Traduction.texte("Retirer cette zone : ses cases retombent sur la fiche de l'étage.")
+	)
+	retirer.custom_minimum_size = Vector2(34, 0)
+	ligne.add_child(retirer)
+	return ligne
+
+
+## LE MENU « CHOISIR… » D'UNE ZONE : les fiches de rencontre du projet, plus « aucune » pour détacher celle de la zone.
+func _demander_une_table_pour_la_zone(index: int) -> void:
+	if _etage == null or index < 0 or index >= _etage.tables_rencontres.size():
+		return
+	var chemins := fichiers_de_tables()
+	var menu := PopupMenu.new()
+	menu.add_item(Traduction.texte("— aucune (repli sur la fiche de l'étage) —"), 0)
+	menu.add_separator()
+	for i in range(chemins.size()):
+		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
+	if chemins.is_empty():
+		menu.add_item(Traduction.texte("(aucune fiche de rencontre dans le projet)"), -1)
+		menu.set_item_disabled(menu.item_count - 1, true)
+	menu.id_pressed.connect(func(id: int) -> void:
+		menu.queue_free()
+		if id == 0:
+			regler_la_table_de_la_zone(index, null)
+		elif id > 0 and id <= chemins.size():
+			regler_la_table_de_la_zone(index, load(chemins[id - 1]) as FicheRencontre)
+	)
+	add_child(menu)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
 
 
 func _rafraichir_les_champs() -> void:
@@ -1308,13 +1752,14 @@ func _rafraichir_les_avertissements() -> void:
 ## LE PANNEAU DE LA TABLE — bâti une seule fois, gardé caché entre deux ouvertures. Il couvre tout
 ## l'éditeur de cartes (un fond sombre arrête la souris, comme l'Éditeur de données sur le jeu) et porte
 ## l'`EditeurDeTable` au centre.
-func _construire_le_panneau_de_la_table() -> void:
+## LE CADRE D'UN PANNEAU PLEIN ÉCRAN : un fond sombre qui arrête la souris, et un cadre au centre où se pose
+## l'écran (l'éditeur de table, l'éditeur de placeable). Rend [le panneau, le MarginContainer interne].
+func _construire_un_panneau(nom: String) -> Array:
 	var panneau := Control.new()
-	panneau.name = "PanneauDeLaTable"
+	panneau.name = nom
 	panneau.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(panneau)
-	_panneau_table = panneau
 	var fond := ColorRect.new()
 	fond.color = Color(0.03, 0.035, 0.05, 0.82)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1331,11 +1776,39 @@ func _construire_le_panneau_de_la_table() -> void:
 	for cote in ["left", "right", "top", "bottom"]:
 		marge_interne.add_theme_constant_override("margin_%s" % cote, 16)
 	cadre.add_child(marge_interne)
+	return [panneau, marge_interne]
+
+
+func _construire_le_panneau_de_la_table() -> void:
+	var cadre := _construire_un_panneau("PanneauDeLaTable")
+	_panneau_table = cadre[0] as Control
+	var marge_interne := cadre[1] as MarginContainer
 	_editeur_de_table = EditeurDeTable.new()
 	_editeur_de_table.name = "EditeurDeTable"
 	_editeur_de_table.demande_de_fermer.connect(fermer_l_editeur_de_table)
 	_editeur_de_table.table_modifiee.connect(_sur_table_modifiee)
 	marge_interne.add_child(_editeur_de_table)
+
+
+## LE PANNEAU DE L'ÉDITEUR DE PLACEABLE — même cadre que celui de la table, gardé caché entre deux ouvertures.
+func _construire_le_panneau_du_placeable() -> void:
+	var cadre := _construire_un_panneau("PanneauDuPlaceable")
+	_panneau_placeable = cadre[0] as Control
+	var marge_interne := cadre[1] as MarginContainer
+	_editeur_de_placeable = EditeurDePlaceable.new()
+	_editeur_de_placeable.name = "EditeurDePlaceable"
+	_editeur_de_placeable.demande_de_fermer.connect(fermer_l_editeur_de_placeable)
+	_editeur_de_placeable.placeable_modifie.connect(_sur_placeable_modifie)
+	marge_interne.add_child(_editeur_de_placeable)
+
+
+## LE PLACEABLE A CHANGÉ : la palette et les cases portent la même ressource, donc le niveau est à enregistrer
+## lui aussi (la marque « MODIFIÉ » et la confirmation avant de changer d'étage s'appuient dessus).
+func _sur_placeable_modifie() -> void:
+	_marquer_modifie()
+	_rafraichir_la_palette()
+	_rafraichir_la_case()
+	_rafraichir_les_avertissements()
 
 
 ## LA TABLE A CHANGÉ : le niveau porte la même ressource, donc lui aussi est à enregistrer (la marque
@@ -1345,25 +1818,25 @@ func _sur_table_modifiee() -> void:
 	_rafraichir_la_table()
 
 
-## LE MENU « CHOISIR… » : les tables du projet, plus « aucune » pour détacher celle de l'étage.
+## LE MENU « CHOISIR… » : les fiches de rencontre du projet, plus « aucune » pour détacher celle de l'étage.
 func _demander_une_table() -> void:
 	if _etage == null:
 		return
 	var chemins := fichiers_de_tables()
 	var menu := PopupMenu.new()
-	menu.add_item(Traduction.texte("— aucune (détacher la table) —"), 0)
+	menu.add_item(Traduction.texte("— aucune (détacher la fiche de rencontre) —"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
 	if chemins.is_empty():
-		menu.add_item(Traduction.texte("(aucune table dans le projet)"), -1)
+		menu.add_item(Traduction.texte("(aucune fiche de rencontre dans le projet)"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()
 		if id == 0:
 			choisir_une_table(null)
 		elif id > 0 and id <= chemins.size():
-			choisir_une_table(load(chemins[id - 1]) as TableDonjon)
+			choisir_une_table(load(chemins[id - 1]) as FicheRencontre)
 	)
 	add_child(menu)
 	menu.position = Vector2i(get_viewport().get_mouse_position())

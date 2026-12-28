@@ -1,38 +1,66 @@
-[gd_resource type="Resource" script_class="DonjonEtage" format=3]
+[gd_resource type="Resource" script_class="DonjonEtage" format=3 uid="uid://dpkgujr4kxjfa"]
 
-[ext_resource type="Resource" path="res://Resources/Monsters/d20_edited/minotaur_skeleton.tres" id="1_xi1og"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
-[ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_table.tres" id="3_qjaxe"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_descendant.png" id="12_vh1fm"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_montant.png" id="13_hctlt"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur.png" id="14_o01n7"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_torche.png" id="15_54ubb"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_plafond.png" id="16_4rcgk"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte.png" id="17_wfsai"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte_verrouillee.png" id="18_jd7de"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/Catacombes/catacombes_sol.png" id="19_f2gvn"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_4ewan"]
+[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
+[ext_resource type="Resource" uid="uid://dhwcepatcxshr" path="res://Resources/Encounters/d20_custom/cryptes_cendregarde.tres" id="3_qjaxe"]
+[ext_resource type="Resource" uid="uid://bfnrpyxunuy1q" path="res://Resources/Placeables/cryptes/porte_de_crypte.tres" id="4_porte"]
+[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="5_azurite"]
+[ext_resource type="Resource" uid="uid://c3nvma06octe2" path="res://Resources/Placeables/cryptes/coffre_de_pierre.tres" id="6_coffre"]
+[ext_resource type="Resource" uid="uid://cgud1vgwmlkfl" path="res://Resources/Placeables/cryptes/gardien_des_cryptes.tres" id="7_gardien"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="8_osselets"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="9_antidote"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="10_fleches"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="11_xf22e"]
+[ext_resource type="Texture2D" uid="uid://bkuyi1nmjwv7c" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_descendant.png" id="12_vh1fm"]
+[ext_resource type="Texture2D" uid="uid://jopcnjjlfmtk" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_escalier_montant.png" id="13_hctlt"]
+[ext_resource type="Texture2D" uid="uid://6g0j48hi6qkl" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur.png" id="14_o01n7"]
+[ext_resource type="Texture2D" uid="uid://do3kx6ysors34" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_torche.png" id="15_54ubb"]
+[ext_resource type="Texture2D" uid="uid://ltcg2jfkxmxq" path="res://Assets/Textures/Environment/Catacombes/catacombes_plafond.png" id="16_4rcgk"]
+[ext_resource type="Texture2D" uid="uid://deavdmt56ytmm" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte.png" id="17_wfsai"]
+[ext_resource type="Texture2D" uid="uid://cq7y1eahm1oat" path="res://Assets/Textures/Environment/Catacombes/catacombes_mur_porte_verrouillee.png" id="18_jd7de"]
+[ext_resource type="Texture2D" uid="uid://dbaladbr68dmm" path="res://Assets/Textures/Environment/Catacombes/catacombes_sol.png" id="19_f2gvn"]
 
 [resource]
 script = ExtResource("2_pr4nx")
 id_etage = "cryptes_cendregarde_N1"
 nom_affiche = "Niveau 1 — Cryptes de Cendregarde"
 carte_grille = Array[String](["#  #  #  #  #  #  #  #  #  #  #", "#  E  .  .  #T .  .  .  .  #  #", "#  #  #  .  #  .  #  #  .  #  #", "#  .  .  .  #  .  #  .  .  .  #", "#  .  #  #  #  .  #  .  #  #  #", "#  .  .  .  .  .  #  .  .  .  #", "#  #  #  #  PV #  #  #  #  .  #", "#  C  .  .  .  .  .  B  #  .  #", "#  #  #  #  #  #  #  S  #  #  #"])
-table_donjon = ExtResource("3_qjaxe")
+table_rencontre = ExtResource("3_qjaxe")
 taux_rencontre_par_pas = 3
-rencontres_fixes = {
-Vector2i(7, 7): [{
-"distance": 1,
-"fiche": ExtResource("1_xi1og"),
-"quantite": 1
-}]
-}
+goldvalue = "1d16+4"
+tirages_de_tresor = "1d2"
+table_de_tresor = Array[Dictionary]([{
+"item": ExtResource("5_azurite"),
+"poids": 40,
+"qte": "1"
+}, {
+"item": ExtResource("8_osselets"),
+"poids": 25,
+"qte": "1"
+}, {
+"item": ExtResource("9_antidote"),
+"poids": 25,
+"qte": "1d2"
+}, {
+"item": ExtResource("10_fleches"),
+"poids": 10,
+"qte": "1"
+}])
 evenements_cases = {
+Vector2i(1, 7): {
+"placeable": ExtResource("6_coffre"),
+"type": "PLACEABLE"
+},
 Vector2i(4, 6): {
-"difficulte": 15,
-"message": "Une porte de crypte, cerclée de fer : la serrure est ancienne.",
-"type": "PORTE_VERROUILLEE"
+"placeable": ExtResource("4_porte"),
+"type": "PLACEABLE"
+},
+Vector2i(7, 7): {
+"placeable": ExtResource("7_gardien"),
+"type": "PLACEABLE"
 }
 }
+placeables = Array[ExtResource("1_4ewan")]([ExtResource("4_porte"), ExtResource("6_coffre"), ExtResource("7_gardien")])
 tex_mur_defaut = ExtResource("14_o01n7")
 tex_mur_torche = ExtResource("15_54ubb")
 tex_porte = ExtResource("17_wfsai")

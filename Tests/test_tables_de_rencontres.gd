@@ -14,8 +14,9 @@ extends Node
 ##   • ⭐ UNE TABLE NE MÉLANGE PAS DEUX DOSSIERS DE MONSTRES : un palier de 5e se compose de créatures
 ##     de 5e, un palier de Wizardry de créatures de Wizardry (demande explicite de l'auteur) ;
 ##   • le tirage par niveau ne sort QUE des créatures de la plage demandée ;
-##   • l'or tiré reste dans les bornes que la table annonce (la formule de dés et la fourchette
-##     doivent dire la même chose — c'est le piège d'un `or_des` ajouté après coup).
+##   • ⭐ le trésor de la fiche suit la règle unique de `Butin` : l'or (sa formule `goldvalue`) tombe
+##     TOUJOURS quand il est déclaré, la chance ne décide que des objets — et à 100 % de chance, une
+##     table qui propose des objets en donne parfois un.
 
 const TABLES := {
 	"d20": "res://Resources/Encounters/d20_custom/rencontres_d20_custom.tres",
@@ -56,7 +57,7 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 
 ## La table d'un système, ou null : une table effacée fait sauter ses vérifications, elle ne fait pas
 ## tomber le test (c'est la règle des tests du projet : ils ne dépendent pas d'une ressource de contenu).
-func _table(cle: String) -> TableDonjon:
+func _table(cle: String) -> FicheRencontre:
 	if not ResourceLoader.exists(TABLES[cle]):
 		return null
 	return load(TABLES[cle])
@@ -227,39 +228,36 @@ func test_le_tirage_par_niveau() -> void:
 
 
 ## ==============================================================================
-## 5. L'OR — LA FORMULE ET LA FOURCHETTE DOIVENT DIRE LA MÊME CHOSE
+## 5. LE TRÉSOR DE LA FICHE — L'OR TOMBE TOUJOURS, LA CHANCE NE DÉCIDE QUE DES OBJETS
 ## ==============================================================================
 
 func test_l_or_et_le_butin() -> void:
-	_debut("L'or tiré reste dans les bornes annoncées, et les objets tombent")
+	_debut("L'or de la fiche tombe à chaque tirage, et ses objets suivent sa chance")
 
 	for cle: String in TABLES:
 		var table := _table(cle)
 		if table == null:
 			continue
-		if table.or_des.strip_edges().is_empty():
+		# ⚠️ AUCUNE VALEUR RECOPIÉE : la formule se lit sur la fiche (`goldvalue`, ou celle de la table de
+		# trésor partagée), et l'essai n'éprouve que le MÉCANISME — l'or tombe toujours quand il est
+		# déclaré, comme le dit `Butin.or_est_declare`.
+		var or_lu := table.get_or_effectif().strip_edges()
+		if not Butin.or_est_declare(or_lu):
 			continue
-		# ⭐ L'OR EN DÉS (TableDonjon.or_des) : la formule a la priorité sur la fourchette, et les deux
-		# doivent couvrir le même domaine — sinon la fiche annonce un montant qu'elle ne donne jamais.
 		var bas := 999999999
 		var haut := -1
-		for essai in range(400):
+		for essai in range(200):
 			var or_tire := int(table.tirer_butin().get("gold", 0))
 			bas = mini(bas, or_tire)
 			haut = maxi(haut, or_tire)
-		_verifier(
-			bas >= table.or_min and haut <= table.or_max,
-			"« %s » : l'or tiré (%d-%d) tient dans la fourchette annoncée (%d-%d)" % [
-				cle, bas, haut, table.or_min, table.or_max]
-		)
-		_verifier(haut > bas, "« %s » : l'or est bien variable (%d-%d)" % [cle, bas, haut])
-		# Les objets : la table en propose, et un tirage en sort au moins parfois.
-		if not table.objets_possibles.is_empty():
+		_verifier(bas > 0, "« %s » : l'or tombe à chaque tirage (%d au plus bas)" % [cle, bas])
+		# Les objets : à 100 % de chance, une table qui en propose en donne au moins parfois.
+		if table.get_chance_effective() >= 100 and not table.table_de_tresor.is_empty():
 			var avec_objet := 0
 			for essai in range(60):
 				if not (table.tirer_butin().get("items", []) as Array).is_empty():
 					avec_objet += 1
-			_verifier(avec_objet > 0, "« %s » : un tirage donne parfois un objet" % cle)
-		print("  %s : or %d-%d (fourchette %d-%d), %d objet(s) au catalogue" % [
-			cle, bas, haut, table.or_min, table.or_max, table.objets_possibles.size()])
-	_fin("L'or tiré reste dans les bornes annoncées, et les objets tombent")
+			_verifier(avec_objet > 0, "« %s » : à 100 %% de chance, un tirage donne parfois un objet" % cle)
+		print("  %s : or %s (tiré %d-%d), chance %d %%, %d objet(s) au catalogue" % [
+			cle, or_lu, bas, haut, table.get_chance_effective(), table.table_de_tresor.size()])
+	_fin("L'or de la fiche tombe à chaque tirage, et ses objets suivent sa chance")

@@ -9,6 +9,8 @@ tirages — **réutilisables telles quelles**.
 |---|---|
 | **le butin par défaut d'une créature** | `FicheEntite.fiche_tresor` — vingt gobelins partagent la même table, on n'en corrige le contenu qu'une fois |
 | **le contenu d'un coffre** | celui qui l'ouvre appelle `tirer_butin()` et distribue ce qu'il reçoit : rien dans la fiche n'est propre à une créature |
+| **le trésor d'une fiche de rencontre** | `FicheRencontre.fiche_tresor` (`Resources/Encounters`), tiré EN PLUS des dépouilles pour les rencontres aléatoires |
+| **le trésor de repli d'un étage** | `DonjonEtage.fiche_tresor`, tiré quand un coffre, un événement ou un boss n'a rien de déclaré à lui |
 
 ## ⚠️ Le spécifique prime sur le général
 
@@ -39,5 +41,5 @@ donc le vôtre — pour vos tables écrites à la main.
 Le **poids** décide la fréquence (30 sort trois fois plus souvent que 10) et **un poids de 0 écarte
 l'entrée pour de bon** — la règle des pouvoirs de l'IA. `qte` est une expression de dés (« 1d3 ») ;
 sans elle, un exemplaire. Le filtre et le tirage sont **ceux du projet**
-(`TableDonjon.get_entrees_tirables` / `tirer_entree_ponderee`), si bien qu'une table écrite ici et
+(`FicheRencontre.get_entrees_tirables` / `tirer_entree_ponderee` — les mêmes pour `FicheEntite`, `FichePlaceable`, `FicheRencontre` et `DonjonEtage`), si bien qu'une table écrite ici et
 une table écrite en ligne sur une créature se comportent exactement pareil.

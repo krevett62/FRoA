@@ -124,7 +124,7 @@ func test_les_tables_de_butin_ponderees() -> void:
 	creature.poids_des_tables = [] as Array[int]
 	_egal(creature.choisir_une_table_de_tresor(), commune, "Aucun poids écrit : la fiche de butin répond")
 
-	# ⭐ LE HASARD PASSE PAR LA RÈGLE DU PROJET (`TableDonjon.tirer_entree_ponderee`) : deux tables de même
+	# ⭐ LE HASARD PASSE PAR LA RÈGLE DU PROJET (`FicheRencontre.tirer_entree_ponderee`) : deux tables de même
 	# poids sortent toutes les deux. Une graine fixe, pour que le test soit le même à chaque lancement.
 	creature.tables_de_tresor.append(commune)
 	creature.poids_des_tables.append(0)

@@ -29,7 +29,7 @@ extends Resource
 @export_range(0, 100, 1) var chance: int = 100
 ## Combien de fois on tire dans les entrées ci-dessous (expression de dés).
 @export var tirages: String = "1d1"
-## Les entrées pondérées, une par objet possible : même forme que `TableDonjon.objets_possibles` et
+## Les entrées pondérées, une par objet possible : même forme que `FicheRencontre.table_de_tresor` et
 ## `FicheEntite.table_de_tresor`.
 ##
 ##    `{ "item": FicheItem, "poids": int, "qte": String, "toujours": bool }`
@@ -42,7 +42,7 @@ extends Resource
 
 
 ## Tire cette table : `{ "gold": int, "items": Array[FicheItem] }`, la même forme que
-## `FicheEntite.tirer_butin()` et `TableDonjon.tirer_butin()`, pour que l'appelant (un coffre, un
+## `FicheEntite.tirer_butin()` et `FicheRencontre.tirer_butin()`, pour que l'appelant (un coffre, un
 ## écran) n'ait pas à savoir d'où vient le butin. La règle est celle de `Butin.tirer_butin` : l'OR
 ## tombe toujours, les entrées « toujours » aussi, la CHANCE ne décide que des TIRAGES.
 func tirer_butin() -> Dictionary:
@@ -50,15 +50,15 @@ func tirer_butin() -> Dictionary:
 
 
 ## Les entrées réellement tirables, poids nuls écartés : même filtre que le reste du projet
-## (`TableDonjon.get_entrees_tirables`).
+## (`FicheRencontre.get_entrees_tirables`).
 func get_entrees_tirables() -> Array[Dictionary]:
-	return TableDonjon.get_entrees_tirables(entrees)
+	return FicheRencontre.get_entrees_tirables(entrees)
 
 
 ## Les entrées TOUJOURS données (« toujours » : true) : la récompense écrite d'avance, qui tombe sans
 ## tirage. Voir `Butin.get_entrees_fixes` pour les deux usages (récompense fixe, ou mix).
 func get_entrees_fixes() -> Array[Dictionary]:
-	return TableDonjon.get_entrees_fixes(entrees)
+	return FicheRencontre.get_entrees_fixes(entrees)
 
 
 ## Vrai si la table ne donnera jamais rien : ni or, ni entrée tirable, ni entrée fixe (un poids de 0

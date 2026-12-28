@@ -316,7 +316,7 @@ static func get_heures_de_nuit(heures: float, temps: TempsJeu = null) -> float:
 
 
 ## Tirage pondéré : le poids d'un événement est sa fréquence relative (une table de
-## rencontres, en somme). Même logique que TableDonjon.tirer_rencontre().
+## rencontres, en somme). Même logique que FicheRencontre.tirer_rencontre().
 static func tirer_evenement(evenements: Array[EvenementVoyage]) -> EvenementVoyage:
 	var total := 0
 	for evenement in evenements:
@@ -399,7 +399,7 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 ##   perte_objet : bool            — vrai si un objet a VRAIMENT été perdu. Le moteur l'a DÉJÀ RETIRÉ du sac
 ##                   d'un membre, et la ligne du journal le nomme : l'appelant n'a rien à faire
 ##                   (voir tirer_objet_a_perdre pour les conditions)
-##   rencontre   : TableDonjon     — non nul si l'événement débouche sur un combat
+##   rencontre   : FicheRencontre  — non nul si l'événement débouche sur un combat
 ##   statut_du_combat : String     — l'état à poser À L'ENTRÉE EN COMBAT, vide s'il n'y en a pas (la blessure
 ##                                   d'une embuscade appartient à la bagarre, jamais à la route)
 static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[FicheEntite]) -> Dictionary:

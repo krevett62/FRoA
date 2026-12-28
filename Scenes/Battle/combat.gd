@@ -3244,8 +3244,14 @@ func _on_btn_fuir_pressed() -> void:
 	if not decision_de_fuite_ouverte:
 		return
 		
+	# LA FUITE INTERDITE N'EST PAS UN REFUS SANS SUITE (auteur : « quand j'essaie de fuir le combat de boss
+	# dans le donjon il marque "impossible de fuir" (logique), mais le monstre n'attaque pas, il ne se passe
+	# rien »). Le bouton Fuir EST la décision de la manche — « on renonce à ce tour pour tenter de fuir, et on
+	# résout » (voir decision_de_fuite_ouverte) : un combat qui l'interdit le DIT, puis la manche se résout
+	# comme une fuite ratée (l'équipe ne joue pas, les ennemis jouent leur tour). Avant, le clic écrivait la
+	# ligne et rendait la main à la MÊME question : le joueur cliquait en boucle sans que rien ne se passe.
 	if not fuite_enabled:
-		_log(Traduction.texte("Impossible de fuir ce combat !"))
+		await _resoudre_la_fuite_ratee(Traduction.texte("Impossible de fuir ce combat !"))
 		return
 		
 	# LA FUITE : jugée par le SYSTÈME, et c'est la même règle que la surprise — le d20 jette son
@@ -3259,15 +3265,26 @@ func _on_btn_fuir_pressed() -> void:
 		_cacher_toute_ui_commande()
 		_afficher_ecran_fin_combat(false, joueurs_vivants, true)
 	else:
-		etat_actuel = EtatCombat.EXECUTION
-		_cacher_toute_ui_commande()
-		await _log_et_attendre(Traduction.texte("L'équipe n'est pas parvenue à fuir !"))
-		player_surprised = true
-		ordres_joueurs.clear()
-		# MÊME CHOSE QUE L'EMBUSCADE : une fuite ratée offre une manche aux ennemis sans qu'aucune
-		# planification ne soit ouverte, elle l'ouvre donc pour la jouer (voir planification_ouverte).
-		planification_ouverte = true
-		executer_tour_complet()
+		await _resoudre_la_fuite_ratee(Traduction.texte("L'équipe n'est pas parvenue à fuir !"))
+
+
+## LA MANCHE D'UNE FUITE QUI N'A PAS EU LIEU — le jet perdu (« L'équipe n'est pas parvenue à fuir ! ») OU la
+## fuite interdite dans ce combat (« Impossible de fuir ce combat ! »). L'équipe a choisi de renoncer à son
+## tour pour fuir : la phrase part au journal, puis la manche se résout SANS les héros — les ennemis jouent
+## leur tour, et la manche suivante se rouvre à la planification.
+##
+## UNE SEULE PORTE POUR LES DEUX CAS, exprès : la fuite interdite suit exactement la fuite ratée, et les deux
+## ne peuvent donc pas diverger.
+func _resoudre_la_fuite_ratee(message: String) -> void:
+	etat_actuel = EtatCombat.EXECUTION
+	_cacher_toute_ui_commande()
+	await _log_et_attendre(message)
+	player_surprised = true
+	ordres_joueurs.clear()
+	# MÊME CHOSE QUE L'EMBUSCADE : une fuite ratée offre une manche aux ennemis sans qu'aucune
+	# planification ne soit ouverte, elle l'ouvre donc pour la jouer (voir planification_ouverte).
+	planification_ouverte = true
+	executer_tour_complet()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION:

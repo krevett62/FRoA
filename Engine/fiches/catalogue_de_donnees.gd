@@ -145,8 +145,8 @@ static func familles() -> Array[Dictionary]:
 		},
 		{
 			"nom": Traduction.texte("Tables de rencontres"),
-			"classe": "TableDonjon",
-			"script": "res://Engine/region/table_donjon.gd",
+			"classe": "FicheRencontre",
+			"script": "res://Engine/fiches/fiche_rencontre.gd",
 			"dossiers": ["res://Resources/Encounters"],
 		},
 		{

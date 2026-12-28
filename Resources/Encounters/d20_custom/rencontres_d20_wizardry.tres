@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TableDonjon" format=3]
+[gd_resource type="Resource" script_class="FicheRencontre" format=3]
 
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_greater_healing.tres" id="1_iu7j0"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_superior_healing.tres" id="2_gud4g"]
@@ -59,7 +59,7 @@
 [ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/phoenix.tres" id="57_008no"]
 [ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/arch_fang.tres" id="58_47r20"]
 [ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/nether_demon.tres" id="59_xy1qq"]
-[ext_resource type="Script" path="res://Engine/region/table_donjon.gd" id="60_0gmmr"]
+[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="60_0gmmr"]
 
 [resource]
 script = ExtResource("60_0gmmr")
@@ -694,10 +694,10 @@ rencontres_possibles = Array[Dictionary]([{
 "poids": 10
 }])
 groupes_monstres = "1d1"
-or_min = 120
-or_max = 720
-or_des = "(6d6)*20"
-objets_possibles = Array[Dictionary]([{
+goldvalue = "(6d6)*20"
+chance_de_tresor = 100
+tirages_de_tresor = "1d2"
+table_de_tresor = Array[Dictionary]([{
 "item": ExtResource("1_iu7j0"),
 "poids": 45,
 "qte": "1"

@@ -144,9 +144,9 @@ extends Resource
 ## `statut_utilisation`, sa `cible_utilisation`, son `message` et ses deux bornes de répétition.
 ## C'est son `nom` qui apparaît dans le journal (« La source vous rend … ») : le nommer.
 @export var geste: FichePlaceable
-## LA RENCONTRE : le combat que ce lieu déclenche (une `TableDonjon`). Comme sur la route, il est
+## LA RENCONTRE : le combat que ce lieu déclenche (une `FicheRencontre`). Comme sur la route, il est
 ## PROPOSÉ et jamais imposé. Vide = aucun combat.
-@export var rencontre: TableDonjon
+@export var rencontre: FicheRencontre
 ## L'EMBUSCADE DE CE LIEU : à `true` (le défaut), la rencontre qu'il déclenche peut surprendre — d'un côté
 ## comme de l'autre, c'est le jet qui décide. À `false`, PERSONNE n'est surpris : on entre par la manche de
 ## planification (une tombe qu'on descelle ne surprend personne).
@@ -339,7 +339,7 @@ func get_placeable_par_code(code: String, etage: DonjonEtage = null) -> FichePla
 ## ==============================================================================
 
 ## LES ENTRÉES QUE L'ON PEUT VRAIMENT TIRER : celles qui portent un gain ET un POIDS non nul. C'est la règle
-## des poids du projet, la même que pour un butin (`TableDonjon.get_entrees_tirables`) : un poids de 0 veut
+## des poids du projet, la même que pour un butin (`FicheRencontre.get_entrees_tirables`) : un poids de 0 veut
 ## dire JAMAIS. Une entrée sans gain (« ressource », « objet » ou « or ») est ignorée.
 func get_gains_tirables() -> Array[Dictionary]:
 	var sortie: Array[Dictionary] = []

@@ -357,7 +357,7 @@ func test_chaque_distance_reste_dans_sa_bande() -> void:
 		ZoneDePoseCombat.creer_couloir(), distances,
 		_tailles([HUMAIN, HUMAIN, HUMAIN, HUMAIN, HUMAIN, HUMAIN, HUMAIN]), ECRAN)
 	_egal(places.size(), 7,
-		"Les sept groupes reçoivent une place (le plafond de cinq est celui de TableDonjon)")
+		"Les sept groupes reçoivent une place (le plafond de cinq est celui de FicheRencontre)")
 	for place in places:
 		var index: int = place["index_groupe"]
 		var bande: Vector2 = bornes[distances[index]]

@@ -441,7 +441,7 @@ func _les_groupes_d_en_face() -> Array[GroupeEnnemis]:
 
 
 ## Des `GroupeEnnemis` à partir de données de rencontre — `{ fiche, quantite, distance }` par groupe, la forme que
-## `TableDonjon.tirer_rencontre()` rend et que les deux écrans lisent.
+## `FicheRencontre.tirer_rencontre()` rend et que les deux écrans lisent.
 ##
 ## Sans plafond (une mission en aligne autant qu'elle veut), et un groupe sans fiche est ignoré plutôt que de faire
 ## tomber le combat. Statique parce qu'elle ne lit rien de l'écran.

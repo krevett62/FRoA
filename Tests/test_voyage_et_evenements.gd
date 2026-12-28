@@ -251,7 +251,7 @@ func test_l_etat_d_une_embuscade_attend_le_combat() -> void:
 	embuscade.nom = "Embuscade"
 	embuscade.texte = "Des silhouettes se dressent sur la crête, au bord du chemin."
 	embuscade.statut_inflige = rongeant.id
-	embuscade.rencontre = TableDonjon.new()
+	embuscade.rencontre = FicheRencontre.new()
 	_verifier(embuscade.rencontre != null, "L'événement de test annonce bien un combat")
 
 	# Un sac de frappe : 300 PV, pour que le test ne dépende pas de la brutalité de l'état choisi.

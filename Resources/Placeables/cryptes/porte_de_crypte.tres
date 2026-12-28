@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FichePlaceable" format=3 uid="uid://bfnrpyxunuy1q"]
+
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_wwo4r"]
+
+[resource]
+script = ExtResource("1_script")
+id = "porte_de_crypte"
+nom = "Porte de crypte"
+description = "Une porte de crypte, cerclée de fer. La serrure est ancienne."
+code = "PV"
+text_message = "Une porte de crypte, cerclée de fer : la serrure est ancienne."
+est_face = true
+bloque_le_passage = true
+serrure_difficulte = 15
+dd_solidite_d20 = 20

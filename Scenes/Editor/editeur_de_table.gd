@@ -1,9 +1,15 @@
 class_name EditeurDeTable
 extends VBoxContainer
 
-## L'éditeur de la table de rencontres et de trésors d'un étage : la `TableDonjon` de l'étage
-## (`DonjonEtage.table_donjon`) — `rencontres_possibles` (un poids et des groupes de créatures par entrée)
-## et les trésors (`or_min`/`or_max`/`or_des`, `nombre_items`, `objets_possibles`).
+## L'ÉDITEUR DE LA FICHE DE RENCONTRE de l'étage (`DonjonEtage.table_rencontre`, une `FicheRencontre`) ET DU
+## TRÉSOR DE L'ÉTAGE (`DonjonEtage` : son propre bloc de trésor, le repli des coffres, événements et boss).
+##
+## ⭐ La fiche de rencontre est la MÊME ressource que celles de la carte du monde (événements de voyage, sites) :
+## `rencontres_possibles` (un poids et des groupes de créatures par entrée) et son bloc de trésor — celui qui
+## s'ajoute aux dépouilles des rencontres aléatoires — `goldvalue`, `chance_de_tresor`, `tirages_de_tresor` et
+## `table_de_tresor`. Le trésor de l'ÉTAGE, sous les rencontres, est le même bloc en second exemplaire : il ne
+## sert qu'en repli (voir `ButinDuCombat`). Les deux blocs sont deux `BlocDeTresor` (le même widget que le
+## butin des placeables) : l'écran ne fait que leur brancher la fiche et l'étage.
 ##
 ## Pourquoi ici et pas dans l'éditeur de données (F10) ni dans l'inspecteur : ces listes sont des
 ## `Array[Dictionary]` imbriquées, que F10 n'affiche qu'en lecture seule et que l'inspecteur montre en texte
@@ -11,34 +17,36 @@ extends VBoxContainer
 ## ou côté trésor un objet, son poids, sa quantité en dés et sa case « Toujours ».
 ##
 ## Les clés inconnues de l'écran sont conservées (« nom », « niveau », « minlvl »/« maxlvl », « qté »,
-## « chance » — voir `TableDonjon.rencontres_possibles`) : on relit la copie de l'entrée et on ne touche que
+## « chance » — voir `FicheRencontre.rencontres_possibles`) : on relit la copie de l'entrée et on ne touche que
 ## la clé réglée.
 ##
-## L'écran n'écrit jamais tout seul : il modifie la table en mémoire et annonce `table_modifiee` ; c'est
-## « Enregistrer » (`enregistrer()`) qui écrit son fichier. Aucune liste n'est recopiée : distances sur
-## `GameConstants.Distance`, créatures dans `IaSpecifiques.DOSSIER_DES_MONSTRES`, objets dans
-## `CatalogueObjets.DOSSIER`.
+## L'écran n'écrit jamais tout seul : il modifie la fiche (et le trésor de l'étage) en mémoire et annonce
+## `table_modifiee` ; c'est « Enregistrer la fiche » (`enregistrer()`) qui écrit son fichier, et le
+## « Enregistrer » du map creator qui écrit le niveau (son trésor vit sur le niveau). Aucune liste n'est
+## recopiée : distances sur `GameConstants.Distance`, créatures dans `IaSpecifiques.DOSSIER_DES_MONSTRES`,
+## objets dans `CatalogueObjets.DOSSIER`.
 
-## La table a changé en mémoire (l'écran appelant suit sa marque « modifié »).
+## La fiche ou le trésor de l'étage a changé en mémoire (l'écran appelant suit sa marque « modifié »).
 signal table_modifiee
 ## Le bouton « Fermer » a été pressé — c'est l'écran qui porte le panneau qui referme.
 signal demande_de_fermer
 
-const COULEUR_D_AIDE := Color(0.62, 0.65, 0.72)
-const COULEUR_D_AVERTISSEMENT := Color(1.0, 0.72, 0.45)
 ## Le nombre de groupes qu'une rencontre peut faire naître : la zone de combat en montre cinq au plus
-## (`TableDonjon.tirer_rencontre` s'arrête à 5). L'éditeur refuse donc le sixième groupe.
+## (`FicheRencontre.tirer_rencontre` s'arrête à 5). L'éditeur refuse donc le sixième groupe.
 const GROUPES_MAX := 5
-## Les clés reconnues par `regler_groupe` / `regler_objet` — toute autre est refusée, pour qu'une
-## faute de frappe ne crée pas une clé morte dans la donnée.
+## Les clés reconnues par `regler_groupe` — toute autre est refusée, pour qu'une faute de frappe ne crée pas
+## une clé morte dans la donnée.
 const CLES_DE_GROUPE: Array[String] = ["fiche", "min", "max", "distance"]
-const CLES_D_OBJET: Array[String] = ["item", "poids", "qte", "toujours"]
 
-var _table: TableDonjon = null
+var _table: FicheRencontre = null
+## L'ÉTAGE dont le trésor de repli est édité du même coup (facultatif) : `DonjonEtage` porte exactement le même
+## bloc de trésor que la fiche de rencontre — `goldvalue`, `chance_de_tresor`, `tirages_de_tresor`,
+## `table_de_tresor` — et le même widget sert les deux (voir `BlocDeTresor`).
+var _etage: DonjonEtage = null
 var _modifie: bool = false
 var _en_rafraichissement: bool = false
-## Les chemins candidats par classe, balayés une fois (1 000 créatures et 1 400 objets : on ne relit
-## pas ces dossiers à chaque clic sur « ＋ Groupe »).
+## Les chemins candidats par classe, balayés une fois (1 000 créatures et 1 400 objets : on ne relit pas ces
+## dossiers à chaque clic sur « ＋ Groupe »).
 var _candidats: Dictionary = {}
 ## Les bornes min/max des groupes affichés, pour les relire après un écrêtage : « i:g » → SpinBox.
 var _spins_min: Dictionary = {}
@@ -51,11 +59,9 @@ var _btn_enregistrer: Button = null
 var _problemes_label: Label = null
 var _champ_groupes_monstres: LineEdit = null
 var _section_rencontres: VBoxContainer = null
-var _champ_or_des: LineEdit = null
-var _champ_or_min: SpinBox = null
-var _champ_or_max: SpinBox = null
-var _champ_nombre_items: LineEdit = null
-var _section_objets: VBoxContainer = null
+## Les deux blocs de trésor : celui de la FICHE DE RENCONTRE, puis celui de l'ÉTAGE.
+var _bloc_fiche: BlocDeTresor = null
+var _bloc_etage: BlocDeTresor = null
 
 
 func _ready() -> void:
@@ -67,31 +73,42 @@ func _ready() -> void:
 # LA PORTE PUBLIQUE — ce que le map creator appelle
 # ==============================================================================
 
-## Montre une table : l'écran s'y attache et la relit. Reposer la MÊME table garde sa marque « modifié » —
-## fermer puis rouvrir le panneau ne l'efface pas ; c'est une AUTRE table qui repart propre.
-func poser(table_donjon: TableDonjon) -> void:
-	if table_donjon != _table:
+## Montre une fiche de rencontre (et, si l'étage est donné, son trésor de repli) : l'écran s'y attache et les
+## relit. Reposer la MÊME fiche garde sa marque « modifié » — fermer puis rouvrir le panneau ne l'efface pas ;
+## c'est une AUTRE fiche qui repart propre.
+func poser(fiche: FicheRencontre, etage: DonjonEtage = null) -> void:
+	if fiche != _table:
 		_modifie = false
-	_table = table_donjon
+	_table = fiche
+	_etage = etage
 	_rafraichir_tout()
 
 
-func table() -> TableDonjon:
+func table() -> FicheRencontre:
 	return _table
+
+
+## L'étage dont le trésor est édité ici (null si l'écran n'édite qu'une fiche). ⚠️ Il s'appelle `etage_edite`
+## et non `etage` : le paramètre `etage` de `poser` aurait masqué la méthode.
+func etage_edite() -> DonjonEtage:
+	return _etage
 
 
 func est_modifie() -> bool:
 	return _modifie
 
 
-## Enregistre la table dans son fichier (celui qui l'a fait charger, ou celui que `EditeurDeCarte` a créé à
-## côté du niveau). Rend l'erreur de Godot ; `OK` quand tout va bien.
+## Enregistre la FICHE DE RENCONTRE dans son fichier (celui qui l'a fait charger, ou celui que `EditeurDeCarte` a
+## créé). Rend l'erreur de Godot ; `OK` quand tout va bien. ⚠️ Le trésor de l'ÉTAGE, lui, vit sur le niveau :
+## c'est l'enregistrement du niveau (map creator) qui l'écrit.
 func enregistrer() -> int:
 	if _table == null:
 		return ERR_UNCONFIGURED
 	if _table.resource_path.is_empty():
 		if _etat != null:
-			_etat.text = Traduction.texte("Cette table n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une.")
+			_etat.text = Traduction.texte(
+				"Cette fiche n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
+			)
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_table, _table.resource_path)
 	if erreur == OK:
@@ -102,41 +119,50 @@ func enregistrer() -> int:
 	return erreur
 
 
-## Le résumé d'une table, en une ligne (« 4 rencontre(s), 4 objet(s), or 5–20 ») — le map creator l'affiche à
-## côté du niveau.
-static func resume(table_donjon: TableDonjon) -> String:
-	if table_donjon == null:
+## Le résumé d'une fiche de rencontre, en une ligne (« 4 rencontre(s), 4 objet(s), or 1d16+4, chance 25 % ») — le
+## map creator l'affiche à côté du niveau.
+static func resume(fiche: FicheRencontre) -> String:
+	if fiche == null:
 		return ""
 	var morceaux: Array[String] = [
-		Traduction.texte("%d rencontre(s)") % table_donjon.rencontres_possibles.size(),
-		Traduction.texte("%d objet(s)") % table_donjon.objets_possibles.size(),
+		Traduction.texte("%d rencontre(s)") % fiche.rencontres_possibles.size(),
+		Traduction.texte("%d objet(s)") % fiche.table_de_tresor.size(),
 	]
-	if not table_donjon.or_des.strip_edges().is_empty():
-		morceaux.append(Traduction.texte("or en dés %s") % table_donjon.or_des.strip_edges())
-	else:
-		morceaux.append(Traduction.texte("or %d–%d") % [table_donjon.or_min, table_donjon.or_max])
+	if not fiche.a_un_tresor():
+		morceaux.append(Traduction.texte("aucun trésor"))
+		return ", ".join(PackedStringArray(morceaux))
+	var or_lu := fiche.get_or_effectif().strip_edges()
+	if not or_lu.is_empty():
+		morceaux.append(Traduction.texte("or %s") % or_lu)
+	var chance := fiche.get_chance_effective()
+	if chance < 100:
+		morceaux.append(Traduction.texte("chance %d %%") % chance)
 	return ", ".join(PackedStringArray(morceaux))
 
 
-## Les distances de combat, lues sur l'énuméré du moteur : [{"valeur": int, "nom": String}].
-## Rien n'est recopié : une distance ajoutée ou renommée suit toute seule.
+## Le résumé du TRÉSOR DE L'ÉTAGE (son repli), en une ligne.
+static func resume_du_tresor_de_l_etage(etage: DonjonEtage) -> String:
+	if etage == null:
+		return ""
+	if not etage.a_un_tresor():
+		return Traduction.texte("aucun trésor (les coffres ne donneront rien)")
+	var morceaux: Array[String] = [Traduction.texte("%d objet(s)") % etage.table_de_tresor.size()]
+	var or_lu := etage.get_or_effectif().strip_edges()
+	morceaux.append(Traduction.texte("or %s") % or_lu if not or_lu.is_empty() else Traduction.texte("sans or"))
+	var chance := etage.get_chance_effective()
+	if chance < 100:
+		morceaux.append(Traduction.texte("chance %d %%") % chance)
+	return ", ".join(PackedStringArray(morceaux))
+
+
+## Les distances de combat, lues sur l'énuméré du moteur (`UiDEdition.distances_de_combat`).
 static func distances_de_combat() -> Array[Dictionary]:
-	var liste: Array[Dictionary] = []
-	for nom in GameConstants.Distance.keys():
-		liste.append({"valeur": int(GameConstants.Distance[nom]), "nom": str(nom).capitalize()})
-	return liste
+	return UiDEdition.distances_de_combat()
 
 
-## Le libellé d'un candidat dans la fenêtre de choix : son nom de fichier, puis le nom de son sous-dossier
-## entre crochets — « giant_rat  [d20_edited] ». Le sous-dossier est celui qui CONTIENT le fichier
-## (`get_base_dir`), pas le dossier de départ du balayage : les bestiaires d20 et Wizardry, ou les objets de
-## chaque système, portent des noms de fichiers qui se ressemblent.
+## Le libellé d'un candidat dans la fenêtre de choix (« giant_rat  [d20_edited] »), voir `ChoixDeRessource.libelle`.
 static func libelle_de_candidat(chemin: String) -> String:
-	var nom := chemin.get_file().get_basename()
-	var sous_dossier := chemin.get_base_dir().get_file()
-	if sous_dossier.is_empty():
-		return nom
-	return "%s  [%s]" % [nom, sous_dossier]
+	return ChoixDeRessource.libelle(chemin)
 
 
 ## ==============================================================================
@@ -174,7 +200,7 @@ func retirer_rencontre(index: int) -> bool:
 
 
 ## Le poids d'une rencontre. Jamais 0 ni négatif : un poids nul deviendrait 1 au tirage
-## (`TableDonjon.tirer_entree_ponderee`). Les vieilles clés « weight » et « chance » sont retirées — « poids »
+## (`FicheRencontre.tirer_entree_ponderee`). Les vieilles clés « weight » et « chance » sont retirées — « poids »
 ## l'emporte sur elles.
 func regler_poids(index: int, poids: int) -> bool:
 	if _table == null or index < 0 or index >= _table.rencontres_possibles.size():
@@ -255,9 +281,9 @@ func regler_groupe(index: int, groupe: int, cle: String, valeur: Variant) -> boo
 			modifie["min"] = mini(minimum, maximum)
 			modifie["max"] = maximum
 		"distance":
-			var bornes := _bornes_des_distances()
+			var bornes := UiDEdition.bornes_des_distances()
 			modifie["distance"] = clampi(int(valeur), bornes.x, bornes.y)
-	if _memes_valeurs(modifie, cible):
+	if UiDEdition.memes_valeurs(modifie, cible):
 		return false
 	groupes[groupe] = modifie
 	entree["groupes"] = groupes
@@ -266,113 +292,118 @@ func regler_groupe(index: int, groupe: int, cle: String, valeur: Variant) -> boo
 	return true
 
 
+# ==============================================================================
+## LES TRÉSORS — les gestes (les mêmes pour la fiche de rencontre et pour l'étage)
 ## ==============================================================================
-## LES TRÉSORS — les gestes
-## ==============================================================================
+##
+## `sur_l_etage` = false (le défaut) : le trésor de la FICHE DE RENCONTRE (`FicheRencontre`, celui des rencontres
+## aléatoires). `sur_l_etage` = true : le TRÉSOR DE L'ÉTAGE (`DonjonEtage`, le repli des coffres, événements et
+## boss). Les deux sont deux `BlocDeTresor` branchés sur la fiche et sur l'étage : ces méthodes sont leur porte.
 
-func regler_or_des(formule: String) -> bool:
-	if _table == null:
-		return false
-	var propre := formule.strip_edges()
-	if propre == _table.or_des:
-		return false
-	_table.or_des = propre
-	_signaler_modification()
-	return true
+## L'or, en expression de dés ou en nombre. Vide = rien ; « 0 » ne compte pas comme un or déclaré.
+func regler_goldvalue(formule: String, sur_l_etage: bool = false) -> bool:
+	return _bloc(sur_l_etage).regler_goldvalue(formule)
 
 
-## L'or minimum et maximum (lus seulement quand `or_des` est vide). Les bornes restent dans le bon sens :
-## monter le minimum au-dessus du maximum remonte le maximum avec lui.
-func regler_or_min(valeur: int) -> bool:
-	if _table == null:
-		return false
-	var minimum := maxi(0, valeur)
-	if minimum == _table.or_min and _table.or_max >= minimum:
-		return false
-	_table.or_min = minimum
-	_table.or_max = maxi(_table.or_max, minimum)
-	_signaler_modification()
-	return true
+## La chance, en pour cent, que les OBJETS de la table soient tirés (0 = jamais, 100 = toujours). L'or, lui,
+## tombe de toute façon — c'est la règle de `Butin`.
+func regler_chance_de_tresor(valeur: int, sur_l_etage: bool = false) -> bool:
+	return _bloc(sur_l_etage).regler_chance_de_tresor(valeur)
 
 
-func regler_or_max(valeur: int) -> bool:
-	if _table == null:
-		return false
-	var maximum := maxi(0, valeur)
-	if maximum == _table.or_max and _table.or_min <= maximum:
-		return false
-	_table.or_max = maximum
-	_table.or_min = mini(_table.or_min, maximum)
-	_signaler_modification()
-	return true
-
-
-func regler_nombre_items(formule: String) -> bool:
-	if _table == null:
-		return false
-	var propre := formule.strip_edges()
-	if propre == _table.nombre_items:
-		return false
-	_table.nombre_items = propre
-	_signaler_modification()
-	return true
+## Combien de tirages dans la table : une formule de dés (« 1d1 » = un seul, « 0 » aucun).
+func regler_tirages_de_tresor(formule: String, sur_l_etage: bool = false) -> bool:
+	return _bloc(sur_l_etage).regler_tirages_de_tresor(formule)
 
 
 ## Ajoute un objet possible à la table (poids 10, quantité « 1 »). Rend son rang, ou -1.
-func ajouter_objet(fiche: FicheItem, poids: int = 10) -> int:
-	if _table == null or fiche == null:
-		return -1
-	_table.objets_possibles.append({"item": fiche, "poids": maxi(0, poids), "qte": "1"})
-	_signaler_modification()
-	_rafraichir_tout()
-	return _table.objets_possibles.size() - 1
+func ajouter_objet(fiche: FicheItem, poids: int = 10, sur_l_etage: bool = false) -> int:
+	return _bloc(sur_l_etage).ajouter_objet(fiche, poids)
 
 
-func retirer_objet(index: int) -> bool:
-	if _table == null or index < 0 or index >= _table.objets_possibles.size():
-		return false
-	_table.objets_possibles.remove_at(index)
-	_signaler_modification()
-	_rafraichir_tout()
-	return true
+func retirer_objet(index: int, sur_l_etage: bool = false) -> bool:
+	return _bloc(sur_l_etage).retirer_objet(index)
 
 
-## Règle un champ d'un objet : « item » (une FicheItem), « poids » (0 = JAMAIS, c'est la règle des butins),
-## « qte » (une formule de dés, « 1 » par défaut), « toujours » (donné à chaque fois, sans tirage). Comme pour
-## les rencontres, les vieilles clés « qté », « chance » et « weight » sont retirées quand on écrit la clé
-## canonique ; « toujours » n'est écrite que si elle est vraie, pour garder les tables lisibles.
-func regler_objet(index: int, cle: String, valeur: Variant) -> bool:
-	if _table == null or index < 0 or index >= _table.objets_possibles.size():
-		return false
-	if not CLES_D_OBJET.has(cle):
-		return false
-	var entree: Dictionary = _table.objets_possibles[index].duplicate()
-	match cle:
-		"item":
-			if not (valeur is FicheItem):
-				return false
-			entree["item"] = valeur
-		"poids":
-			entree["poids"] = maxi(0, int(valeur))
-			entree.erase("weight")
-			entree.erase("chance")
-		"qte":
-			var formule := str(valeur).strip_edges()
-			entree["qte"] = "1" if formule.is_empty() else formule
-			entree.erase(Traduction.texte("qté"))
-		"toujours":
-			if bool(valeur):
-				entree["toujours"] = true
-			else:
-				entree.erase("toujours")
-	if _memes_valeurs(entree, _table.objets_possibles[index]):
-		return false
-	_table.objets_possibles[index] = entree
-	_signaler_modification()
-	return true
+## Règle un champ d'un objet : « item » (une FicheItem), « poids » (0 = JAMAIS), « qte » (formule de dés),
+## « toujours » (donné à chaque fois, sans tirage) — voir `BlocDeTresor.regler_objet`.
+func regler_objet(index: int, cle: String, valeur: Variant, sur_l_etage: bool = false) -> bool:
+	return _bloc(sur_l_etage).regler_objet(index, cle, valeur)
 
 
-## ==============================================================================
+# ==============================================================================
+# LES PETITS LECTEURS DU BLOC DE TRÉSOR — la fiche (false) ou l'étage (true)
+# ==============================================================================
+
+## Le bloc de trésor visé : celui de l'étage quand `sur_l_etage`, sinon celui de la fiche. Un bloc sans cible
+## (pas de fiche, pas d'étage) est débranché et répond non à tous les gestes.
+func _bloc(sur_l_etage: bool) -> BlocDeTresor:
+	var bloc := _bloc_etage if sur_l_etage else _bloc_fiche
+	if bloc == null:
+		bloc = BlocDeTresor.new()
+		if sur_l_etage:
+			_bloc_etage = bloc
+		else:
+			_bloc_fiche = bloc
+	return bloc
+
+
+func _lire_goldvalue(sur_l_etage: bool) -> String:
+	if sur_l_etage:
+		return _etage.goldvalue if _etage != null else ""
+	return _table.goldvalue if _table != null else ""
+
+
+func _ecrire_goldvalue(sur_l_etage: bool, valeur: String) -> void:
+	if sur_l_etage:
+		if _etage != null:
+			_etage.goldvalue = valeur
+	elif _table != null:
+		_table.goldvalue = valeur
+
+
+func _lire_chance(sur_l_etage: bool) -> int:
+	if sur_l_etage:
+		return _etage.chance_de_tresor if _etage != null else 0
+	return _table.chance_de_tresor if _table != null else 0
+
+
+func _ecrire_chance(sur_l_etage: bool, valeur: int) -> void:
+	if sur_l_etage:
+		if _etage != null:
+			_etage.chance_de_tresor = valeur
+	elif _table != null:
+		_table.chance_de_tresor = valeur
+
+
+func _lire_tirages(sur_l_etage: bool) -> String:
+	if sur_l_etage:
+		return _etage.tirages_de_tresor if _etage != null else ""
+	return _table.tirages_de_tresor if _table != null else ""
+
+
+func _ecrire_tirages(sur_l_etage: bool, valeur: String) -> void:
+	if sur_l_etage:
+		if _etage != null:
+			_etage.tirages_de_tresor = valeur
+	elif _table != null:
+		_table.tirages_de_tresor = valeur
+
+
+## Les entrées de la table, par RÉFÉRENCE : on les modifie sur place, comme la ressource.
+func _lire_entrees(sur_l_etage: bool) -> Array[Dictionary]:
+	if sur_l_etage:
+		return _etage.table_de_tresor if _etage != null else [] as Array[Dictionary]
+	return _table.table_de_tresor if _table != null else [] as Array[Dictionary]
+
+
+func _lire_fiche_tresor(sur_l_etage: bool) -> FicheTresor:
+	if sur_l_etage:
+		return _etage.fiche_tresor if _etage != null else null
+	return _table.fiche_tresor if _table != null else null
+
+
+# ==============================================================================
 ## LES REPROCHES — ce qui produirait une table qui ne donne rien
 ## ==============================================================================
 
@@ -394,13 +425,8 @@ func problemes() -> Array[String]:
 			var fiche: Variant = (groupe as Dictionary).get("fiche", null)
 			if fiche == null or not (fiche is FicheEntite):
 				liste.append(Traduction.texte("⚠ Rencontre %d, groupe %d : aucune créature choisie.") % [i + 1, g + 1])
-	for i in range(_table.objets_possibles.size()):
-		var entree: Variant = _table.objets_possibles[i]
-		if not (entree is Dictionary):
-			continue
-		var item: Variant = (entree as Dictionary).get("item", null)
-		if item == null or not (item is FicheItem):
-			liste.append(Traduction.texte("⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.") % (i + 1))
+	liste.append_array(_bloc_fiche.problemes())
+	liste.append_array(_bloc_etage.problemes())
 	return liste
 
 
@@ -422,14 +448,17 @@ func _construire_l_interface() -> void:
 	entete.add_child(_titre)
 	_etat = Label.new()
 	entete.add_child(_etat)
-	_btn_enregistrer = _bouton(Traduction.texte("Enregistrer la table"), func() -> void: enregistrer())
-	_btn_enregistrer.tooltip_text = Traduction.texte("Écrire la table dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.")
+	_btn_enregistrer = UiDEdition.bouton(Traduction.texte("Enregistrer la fiche"), func() -> void: enregistrer())
+	_btn_enregistrer.tooltip_text = Traduction.texte(
+		"Écrire la fiche de rencontre dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi "
+		+ "(et le niveau avec)."
+	)
 	entete.add_child(_btn_enregistrer)
-	entete.add_child(_bouton("Fermer", func() -> void: demande_de_fermer.emit()))
+	entete.add_child(UiDEdition.bouton("Fermer", func() -> void: demande_de_fermer.emit()))
 
 	_problemes_label = Label.new()
 	_problemes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_problemes_label.add_theme_color_override("font_color", COULEUR_D_AVERTISSEMENT)
+	_problemes_label.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AVERTISSEMENT)
 	_problemes_label.visible = false
 	add_child(_problemes_label)
 
@@ -443,19 +472,19 @@ func _construire_l_interface() -> void:
 	defilement.add_child(contenu)
 
 	# --- Les rencontres aléatoires ---
-	contenu.add_child(_titre_de_section(Traduction.texte("RENCONTRES ALÉATOIRES")))
-	contenu.add_child(_texte_d_aide(
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("RENCONTRES ALÉATOIRES")))
+	contenu.add_child(UiDEdition.texte_d_aide(
 		Traduction.texte("Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la "
 		+ "distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.")
 	))
-	contenu.add_child(_texte_d_aide(
+	contenu.add_child(UiDEdition.texte_d_aide(
 		Traduction.texte("Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs "
 		+ "(la zone de combat montre cinq groupes au plus).")
 	))
 	var ligne_tirages := HBoxContainer.new()
 	ligne_tirages.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_tirages)
-	ligne_tirages.add_child(_etiquette(Traduction.texte("Tirages (formule de dés)")))
+	ligne_tirages.add_child(UiDEdition.etiquette(Traduction.texte("Tirages (formule de dés)")))
 	_champ_groupes_monstres = LineEdit.new()
 	_champ_groupes_monstres.custom_minimum_size = Vector2(90, 0)
 	_champ_groupes_monstres.tooltip_text = (
@@ -471,69 +500,35 @@ func _construire_l_interface() -> void:
 	_section_rencontres = VBoxContainer.new()
 	_section_rencontres.add_theme_constant_override("separation", 6)
 	contenu.add_child(_section_rencontres)
-	contenu.add_child(_bouton(
+	contenu.add_child(UiDEdition.bouton(
 		Traduction.texte("＋ Rencontre"), func() -> void: ajouter_rencontre(),
 		Traduction.texte("Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures.")
 	))
 
-	# --- Les trésors ---
-	contenu.add_child(_titre_de_section(Traduction.texte("TRÉSORS")))
-	contenu.add_child(_texte_d_aide(
-		Traduction.texte("L'or en dés l'emporte sur la fourchette. Les objets sont tirés selon leur poids — "
-		+ "un poids de 0 les écarte pour de bon, « Toujours » les donne à chaque fois sans tirage.")
-	))
-	var ligne_or := HBoxContainer.new()
-	ligne_or.add_theme_constant_override("separation", 6)
-	contenu.add_child(ligne_or)
-	ligne_or.add_child(_etiquette(Traduction.texte("Or en dés")))
-	_champ_or_des = LineEdit.new()
-	_champ_or_des.custom_minimum_size = Vector2(120, 0)
-	_champ_or_des.placeholder_text = Traduction.texte("ex. 3d6*10")
-	_champ_or_des.text_changed.connect(func(texte: String) -> void:
-		if _en_rafraichissement:
-			return
-		regler_or_des(texte)
+	# --- Le trésor de la fiche de rencontre (rencontres aléatoires seulement) ---
+	_bloc_fiche = BlocDeTresor.new(
+		Traduction.texte("TRÉSOR DE LA RENCONTRE (rencontres aléatoires seulement)"),
+		Traduction.texte(
+			"Ce que la fiche donne EN PLUS des dépouilles des monstres, quand le combat en est tiré. "
+			+ "L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS. Un poids de 0 écarte un objet "
+			+ "pour de bon, « Toujours » le donne à chaque fois sans tirage. Jamais tiré par un coffre ni un boss."
+		)
 	)
-	ligne_or.add_child(_champ_or_des)
-	ligne_or.add_child(_etiquette(Traduction.texte("ou de")))
-	_champ_or_min = _spin(0, 999999, Traduction.texte("Minimum de la fourchette d'or (lue seulement quand la formule est vide)."))
-	_champ_or_min.value_changed.connect(func(valeur: float) -> void:
-		if _en_rafraichissement:
-			return
-		regler_or_min(int(valeur))
-		_relire_la_fourchette()
+	contenu.add_child(_bloc_fiche)
+	_bloc_fiche.modifie.connect(_signaler_modification)
+
+	# --- Le trésor de l'étage (repli des coffres, événements et boss) ---
+	_bloc_etage = BlocDeTresor.new(
+		Traduction.texte("TRÉSOR DE L'ÉTAGE (repli des coffres, événements et boss)"),
+		Traduction.texte(
+			"Le trésor du NIVEAU : il sert quand un coffre ou un événement n'a pas de trésor à lui, et de REPLI "
+			+ "pour un boss quand ni le gardien ni ses monstres n'en portent. Jamais pour les rencontres "
+			+ "aléatoires (elles tirent le trésor de leur fiche). L'or tombe toujours, la chance ne valide que "
+			+ "les objets."
+		)
 	)
-	ligne_or.add_child(_champ_or_min)
-	ligne_or.add_child(_etiquette("à"))
-	_champ_or_max = _spin(0, 999999, Traduction.texte("Maximum de la fourchette d'or."))
-	_champ_or_max.value_changed.connect(func(valeur: float) -> void:
-		if _en_rafraichissement:
-			return
-		regler_or_max(int(valeur))
-		_relire_la_fourchette()
-	)
-	ligne_or.add_child(_champ_or_max)
-	var ligne_objets := HBoxContainer.new()
-	ligne_objets.add_theme_constant_override("separation", 6)
-	contenu.add_child(ligne_objets)
-	ligne_objets.add_child(_etiquette(Traduction.texte("Objets tirés (formule)")))
-	_champ_nombre_items = LineEdit.new()
-	_champ_nombre_items.custom_minimum_size = Vector2(90, 0)
-	_champ_nombre_items.tooltip_text = Traduction.texte("Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun.")
-	_champ_nombre_items.text_changed.connect(func(texte: String) -> void:
-		if _en_rafraichissement:
-			return
-		regler_nombre_items(texte)
-	)
-	ligne_objets.add_child(_champ_nombre_items)
-	contenu.add_child(_texte_d_aide(Traduction.texte("Nombre d'objets tirés : « 1d1 » en donne un de la liste, 0 aucun.")))
-	_section_objets = VBoxContainer.new()
-	_section_objets.add_theme_constant_override("separation", 4)
-	contenu.add_child(_section_objets)
-	contenu.add_child(_bouton(
-		Traduction.texte("＋ Objet"), _ajouter_un_objet,
-		Traduction.texte("Choisir un objet du catalogue à ajouter aux trésors possibles de l'étage.")
-	))
+	contenu.add_child(_bloc_etage)
+	_bloc_etage.modifie.connect(_signaler_modification)
 
 
 # ==============================================================================
@@ -546,30 +541,63 @@ func _rafraichir_tout() -> void:
 	_en_rafraichissement = true
 	_rafraichir_l_etat()
 	_remplir_les_rencontres()
-	_remplir_les_objets()
+	_brancher_les_tresors()
 	_afficher_les_valeurs()
 	_en_rafraichissement = false
 	_rafraichir_les_problemes()
 
 
+## Branche (ou débranche) les deux blocs de trésor sur leur cible : la fiche de rencontre, l'étage.
+func _brancher_les_tresors() -> void:
+	if _table != null:
+		_bloc_fiche.brancher(
+			func() -> String: return _lire_goldvalue(false),
+			func(valeur: String) -> void: _ecrire_goldvalue(false, valeur),
+			func() -> int: return _lire_chance(false),
+			func(valeur: int) -> void: _ecrire_chance(false, valeur),
+			func() -> String: return _lire_tirages(false),
+			func(valeur: String) -> void: _ecrire_tirages(false, valeur),
+			func() -> Array[Dictionary]: return _lire_entrees(false),
+			func() -> FicheTresor: return _lire_fiche_tresor(false)
+		)
+	else:
+		_bloc_fiche.debrancher()
+	if _etage != null:
+		_bloc_etage.brancher(
+			func() -> String: return _lire_goldvalue(true),
+			func(valeur: String) -> void: _ecrire_goldvalue(true, valeur),
+			func() -> int: return _lire_chance(true),
+			func(valeur: int) -> void: _ecrire_chance(true, valeur),
+			func() -> String: return _lire_tirages(true),
+			func(valeur: String) -> void: _ecrire_tirages(true, valeur),
+			func() -> Array[Dictionary]: return _lire_entrees(true),
+			func() -> FicheTresor: return _lire_fiche_tresor(true)
+		)
+	else:
+		_bloc_etage.debrancher()
+
+
 func _rafraichir_l_etat() -> void:
 	if _etat == null:
 		return
-	var a_une_table := _table != null
+	var a_une_fiche := _table != null
 	if _btn_enregistrer != null:
-		_btn_enregistrer.disabled = not a_une_table
+		_btn_enregistrer.disabled = not a_une_fiche
 	if _titre != null:
-		if not a_une_table:
-			_titre.text = Traduction.texte("TABLE DE RENCONTRES & TRÉSORS")
+		if not a_une_fiche:
+			_titre.text = Traduction.texte("RENCONTRES & TRÉSORS")
 		else:
 			var nom_fichier := Traduction.texte("sans fichier")
 			if not _table.resource_path.is_empty():
 				nom_fichier = _table.resource_path.get_file().get_basename()
-			_titre.text = Traduction.texte("TABLE DE RENCONTRES & TRÉSORS — %s") % nom_fichier
+			_titre.text = Traduction.texte("RENCONTRES & TRÉSORS — %s") % nom_fichier
+	# Le bloc du trésor de l'étage ne s'affiche que si l'écran édite bien un étage.
+	if _bloc_etage != null:
+		_bloc_etage.visible = _etage != null
 	if _etat == null:
 		return
-	if not a_une_table:
-		_etat.text = Traduction.texte("Aucune table.")
+	if not a_une_fiche:
+		_etat.text = Traduction.texte("Aucune fiche.")
 		return
 	_etat.text = Traduction.texte("●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("●  enregistrée")
 
@@ -582,26 +610,13 @@ func _rafraichir_les_problemes() -> void:
 	_problemes_label.visible = not liste.is_empty()
 
 
-## Les champs simples (formules, fourchette d'or). Un `LineEdit` ne se réécrit que s'il diffère, pour ne pas
-## déplacer le curseur pendant la saisie.
+## Les champs simples (formules, chance) et les listes d'objets des deux blocs de trésor.
 func _afficher_les_valeurs() -> void:
 	if _table == null:
 		return
-	_ecrire_texte(_champ_groupes_monstres, _table.groupes_monstres)
-	_ecrire_texte(_champ_or_des, _table.or_des)
-	_ecrire_texte(_champ_nombre_items, _table.nombre_items)
-	_relire_la_fourchette()
-
-
-func _relire_la_fourchette() -> void:
-	if _table == null:
-		return
-	_en_rafraichissement = true
-	if _champ_or_min != null and int(_champ_or_min.value) != _table.or_min:
-		_champ_or_min.value = float(_table.or_min)
-	if _champ_or_max != null and int(_champ_or_max.value) != _table.or_max:
-		_champ_or_max.value = float(_table.or_max)
-	_en_rafraichissement = false
+	UiDEdition.ecrire_texte(_champ_groupes_monstres, _table.groupes_monstres)
+	_bloc_fiche.rafraichir()
+	_bloc_etage.rafraichir()
 
 
 func _remplir_les_rencontres() -> void:
@@ -613,7 +628,7 @@ func _remplir_les_rencontres() -> void:
 	if _table == null:
 		return
 	if _table.rencontres_possibles.is_empty():
-		_section_rencontres.add_child(_texte_d_aide(
+		_section_rencontres.add_child(UiDEdition.texte_d_aide(
 			Traduction.texte("Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.")
 		))
 		return
@@ -642,8 +657,8 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 	if not details.is_empty():
 		etiquette.text += "  —  " + details
 	entete.add_child(etiquette)
-	entete.add_child(_etiquette("Poids"))
-	var poids := _spin(1, 9999, Traduction.texte("Plus le poids est élevé, plus la rencontre sort souvent."))
+	entete.add_child(UiDEdition.etiquette("Poids"))
+	var poids := UiDEdition.spin(1, 9999, Traduction.texte("Plus le poids est élevé, plus la rencontre sort souvent."))
 	poids.custom_minimum_size = Vector2(84, 0)
 	poids.value = float(maxi(1, int(entree.get("poids", entree.get("weight", entree.get("chance", 10))))))
 	poids.value_changed.connect(func(valeur: float) -> void:
@@ -653,14 +668,16 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 			_rafraichir_les_problemes()
 	)
 	entete.add_child(poids)
-	entete.add_child(_bouton("✕", func() -> void: retirer_rencontre(index), Traduction.texte("Retirer cette rencontre")))
+	entete.add_child(UiDEdition.bouton(
+		"✕", func() -> void: retirer_rencontre(index), Traduction.texte("Retirer cette rencontre")
+	))
 
 	var groupes := _groupes_de(entree)
 	if groupes.is_empty():
-		boite.add_child(_texte_d_aide(Traduction.texte("Aucune créature : cette rencontre ne fera rien naître.")))
+		boite.add_child(UiDEdition.texte_d_aide(Traduction.texte("Aucune créature : cette rencontre ne fera rien naître.")))
 	for g in range(groupes.size()):
 		boite.add_child(_ligne_de_groupe(index, g, groupes[g]))
-	boite.add_child(_bouton(
+	boite.add_child(UiDEdition.bouton(
 		Traduction.texte("＋ Groupe de créatures"), _choisir_une_creature_pour.bind(index),
 		Traduction.texte("Choisir dans le bestiaire la créature que ce groupe fera naître.")
 	))
@@ -700,15 +717,15 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	bouton.pressed.connect(_choisir_une_creature_pour_groupe.bind(index, groupe))
 	ligne.add_child(bouton)
 
-	ligne.add_child(_etiquette("de"))
+	ligne.add_child(UiDEdition.etiquette("de"))
 	var minimum := maxi(1, int(donnees.get("min", 1)))
 	var maximum := maxi(minimum, int(donnees.get("max", minimum)))
-	var spin_min := _spin(1, 99, Traduction.texte("Nombre minimum de créatures de ce groupe."))
+	var spin_min := UiDEdition.spin(1, 99, Traduction.texte("Nombre minimum de créatures de ce groupe."))
 	spin_min.custom_minimum_size = Vector2(64, 0)
 	spin_min.value = float(minimum)
 	ligne.add_child(spin_min)
-	ligne.add_child(_etiquette("à"))
-	var spin_max := _spin(1, 99, Traduction.texte("Nombre maximum de créatures de ce groupe."))
+	ligne.add_child(UiDEdition.etiquette("à"))
+	var spin_max := UiDEdition.spin(1, 99, Traduction.texte("Nombre maximum de créatures de ce groupe."))
 	spin_max.custom_minimum_size = Vector2(64, 0)
 	spin_max.value = float(maximum)
 	ligne.add_child(spin_max)
@@ -730,7 +747,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	var choix := OptionButton.new()
 	choix.focus_mode = Control.FOCUS_NONE
 	choix.tooltip_text = Traduction.texte("Distance de départ du groupe dans la zone de combat.")
-	for distance in distances_de_combat():
+	for distance in UiDEdition.distances_de_combat():
 		choix.add_item(str(distance["nom"]), int(distance["valeur"]))
 	var distance_lue := int(donnees.get("distance", GameConstants.Distance.CLOSE))
 	var rang := choix.get_item_index(distance_lue)
@@ -743,7 +760,9 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	)
 	ligne.add_child(choix)
 
-	ligne.add_child(_bouton("✕", func() -> void: retirer_groupe(index, groupe), Traduction.texte("Retirer ce groupe")))
+	ligne.add_child(UiDEdition.bouton(
+		"✕", func() -> void: retirer_groupe(index, groupe), Traduction.texte("Retirer ce groupe")
+	))
 	return ligne
 
 
@@ -764,83 +783,8 @@ func _relire_les_bornes(index: int, groupe: int) -> void:
 	_en_rafraichissement = false
 
 
-func _remplir_les_objets() -> void:
-	for enfant in _section_objets.get_children():
-		_section_objets.remove_child(enfant)
-		enfant.queue_free()
-	if _table == null:
-		return
-	if _table.objets_possibles.is_empty():
-		_section_objets.add_child(_texte_d_aide(
-			Traduction.texte("Aucun objet dans les trésors : la table ne donnera que de l'or. « ＋ Objet » en ajoute un.")
-		))
-		return
-	for i in range(_table.objets_possibles.size()):
-		var entree: Dictionary = {}
-		if _table.objets_possibles[i] is Dictionary:
-			entree = _table.objets_possibles[i]
-		_section_objets.add_child(_ligne_d_objet(i, entree))
-
-
-func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 4)
-
-	var fiche: FicheItem = null
-	if entree.get("item", null) is FicheItem:
-		fiche = entree["item"] as FicheItem
-	var bouton := Button.new()
-	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	bouton.clip_text = true
-	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	bouton.custom_minimum_size = Vector2(280, 0)
-	bouton.text = _nom_de_l_objet(fiche)
-	bouton.tooltip_text = Traduction.texte("Choisir un autre objet du catalogue")
-	bouton.focus_mode = Control.FOCUS_NONE
-	bouton.pressed.connect(_choisir_un_objet.bind(index))
-	ligne.add_child(bouton)
-
-	ligne.add_child(_etiquette("poids"))
-	var poids := _spin(0, 9999, Traduction.texte("Poids du tirage — 0 = jamais donné."))
-	poids.custom_minimum_size = Vector2(80, 0)
-	poids.value = float(int(entree.get("poids", entree.get("weight", entree.get("chance", 10)))))
-	poids.value_changed.connect(func(valeur: float) -> void:
-		if _en_rafraichissement:
-			return
-		regler_objet(index, "poids", int(valeur))
-	)
-	ligne.add_child(poids)
-
-	ligne.add_child(_etiquette(Traduction.texte("qté")))
-	var quantite := LineEdit.new()
-	quantite.custom_minimum_size = Vector2(58, 0)
-	quantite.text = str(entree.get("qte", entree.get(Traduction.texte("qté"), "1")))
-	quantite.tooltip_text = Traduction.texte("Quantité donnée : une formule de dés (« 1 », « 1d3 »).")
-	quantite.text_changed.connect(func(texte: String) -> void:
-		if _en_rafraichissement:
-			return
-		regler_objet(index, "qte", texte)
-	)
-	ligne.add_child(quantite)
-
-	var toujours := CheckBox.new()
-	toujours.text = "Toujours"
-	toujours.focus_mode = Control.FOCUS_NONE
-	toujours.tooltip_text = Traduction.texte("Donné à chaque fois, sans tirage (la récompense fixe).")
-	toujours.set_pressed_no_signal(bool(entree.get("toujours", false)))
-	toujours.toggled.connect(func(actif: bool) -> void:
-		if _en_rafraichissement:
-			return
-		regler_objet(index, "toujours", actif)
-	)
-	ligne.add_child(toujours)
-
-	ligne.add_child(_bouton("✕", func() -> void: retirer_objet(index), Traduction.texte("Retirer cet objet")))
-	return ligne
-
-
 # ==============================================================================
-# LE CHOIX D'UNE RESSOURCE — fenêtre avec filtre (1 000 créatures, 1 400 objets)
+# LE CHOIX D'UNE RESSOURCE — la fenêtre commune `ChoixDeRessource`
 # ==============================================================================
 
 func _choisir_une_creature_pour(index: int) -> void:
@@ -865,101 +809,17 @@ func _choisir_une_creature_pour_groupe(index: int, groupe: int) -> void:
 	)
 
 
-func _choisir_un_objet(index: int) -> void:
-	_choisir_une_ressource(
-		Traduction.texte("Objet %d") % (index + 1), "FicheItem", CatalogueObjets.DOSSIER,
-		func(ressource: Resource) -> void:
-			var fiche := ressource as FicheItem
-			if fiche != null:
-				regler_objet(index, "item", fiche)
-				_rafraichir_tout()
-	)
-
-
-func _ajouter_un_objet() -> void:
-	_choisir_une_ressource(
-		Traduction.texte("Objet à ajouter"), "FicheItem", CatalogueObjets.DOSSIER,
-		func(ressource: Resource) -> void:
-			var fiche := ressource as FicheItem
-			if fiche != null:
-				ajouter_objet(fiche)
-	)
-
-
-## L'état mutable d'une fermeture passe par un dictionnaire : GDScript capture les variables locales PAR
-## VALEUR — un `var choix := ""` modifié dans un rappel serait resté vide dans l'autre.
-func _choisir_une_ressource(
-	titre: String, classe: String, dossier: String, au_choix: Callable
-) -> void:
+## Ouvre la fenêtre de choix d'une ressource de `classe` rangée dans `dossier`, et donne la `Resource`
+## choisie à `au_choix`.
+func _choisir_une_ressource(titre: String, classe: String, dossier: String, au_choix: Callable) -> void:
 	var chemins := _chemins_candidats(classe, dossier)
 	if chemins.is_empty():
 		if _etat != null:
 			_etat.text = Traduction.texte("Aucun fichier de ce type dans %s.") % dossier
 		return
-	var fenetre := ConfirmationDialog.new()
-	fenetre.title = titre
-	fenetre.ok_button_text = "Choisir"
-	var colonne := VBoxContainer.new()
-	colonne.custom_minimum_size = Vector2(480, 480)
-	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette(
-		Traduction.texte("%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :")
-		% chemins.size()
-	))
-	var filtre := LineEdit.new()
-	filtre.placeholder_text = Traduction.texte("Filtrer par nom ou par dossier…")
-	colonne.add_child(filtre)
-	var liste := ItemList.new()
-	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	liste.custom_minimum_size = Vector2(0, 380)
-	colonne.add_child(liste)
-	fenetre.add_child(colonne)
-	var choix := {"chemin": ""}
-	var remplir := func(texte: String) -> void:
-		liste.clear()
-		var cherche := texte.strip_edges().to_lower()
-		for chemin in chemins:
-			# Le filtre cherche dans le libellé entier (nom ET sous-dossier) : taper « d20_wizardry » ramène le
-			# bestiaire de ce dossier, où qu'en soit le fichier.
-			if not cherche.is_empty() and not libelle_de_candidat(chemin).to_lower().contains(cherche):
-				continue
-			liste.add_item(libelle_de_candidat(chemin))
-			var rang := liste.item_count - 1
-			liste.set_item_metadata(rang, chemin)
-			liste.set_item_tooltip(rang, chemin.trim_prefix("res://"))
-		choix["chemin"] = ""
-		if liste.item_count > 0:
-			liste.select(0)
-			choix["chemin"] = str(liste.get_item_metadata(0))
-	remplir.call("")
-	filtre.text_changed.connect(remplir)
-	liste.item_selected.connect(func(rang: int) -> void:
-		choix["chemin"] = str(liste.get_item_metadata(rang))
-	)
-	liste.item_activated.connect(func(rang: int) -> void:
-		var chemin := str(liste.get_item_metadata(rang))
-		fenetre.queue_free()
-		var charge := _charger_le_candidat(chemin)
-		if charge != null:
-			au_choix.call(charge)
-	)
-	fenetre.confirmed.connect(func() -> void:
-		var chemin := str(choix["chemin"])
-		fenetre.queue_free()
-		if chemin.is_empty():
-			return
-		var charge := _charger_le_candidat(chemin)
-		if charge != null:
-			au_choix.call(charge)
-	)
-	fenetre.canceled.connect(fenetre.queue_free)
-	add_child(fenetre)
-	fenetre.popup_centered()
+	ChoixDeRessource.ouvrir(self, titre, chemins, au_choix)
 
 
-## On ne charge pas tous les candidats d'un coup (1 400 objets) : le dossier se balaie en CHEMINS, et seule
-## la fiche choisie se charge. La liste montre le nom du fichier (le slug), qui porte déjà le nom de la
-## créature ou de l'objet.
 func _chemins_candidats(classe: String, dossier: String) -> Array[String]:
 	if _candidats.has(classe):
 		return _candidats[classe]
@@ -968,26 +828,11 @@ func _chemins_candidats(classe: String, dossier: String) -> Array[String]:
 	return trouves
 
 
-func _charger_le_candidat(chemin: String) -> Resource:
-	if not ResourceLoader.exists(chemin):
-		return null
-	return load(chemin) as Resource
-
-
 func _nom_de_la_creature(fiche: FicheEntite) -> String:
 	if fiche == null:
 		return Traduction.texte("(choisir une créature)")
 	if not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
-	return fiche.resource_path.get_file().get_basename()
-
-
-func _nom_de_l_objet(fiche: FicheItem) -> String:
-	if fiche == null:
-		return Traduction.texte("(choisir un objet)")
-	var nom_lu: Variant = fiche.get("nom")
-	if nom_lu != null and not str(nom_lu).strip_edges().is_empty():
-		return str(nom_lu)
 	return fiche.resource_path.get_file().get_basename()
 
 
@@ -1023,77 +868,3 @@ func _groupe_de(index: int, groupe: int) -> Dictionary:
 	if groupes[groupe] is Dictionary:
 		return groupes[groupe]
 	return {}
-
-
-func _bornes_des_distances() -> Vector2i:
-	var distances := distances_de_combat()
-	if distances.is_empty():
-		return Vector2i.ZERO
-	var mini_valeur := 2147483647
-	var maxi_valeur := -2147483648
-	for distance in distances:
-		mini_valeur = mini(mini_valeur, int(distance["valeur"]))
-		maxi_valeur = maxi(maxi_valeur, int(distance["valeur"]))
-	return Vector2i(mini_valeur, maxi_valeur)
-
-
-## Deux dictionnaires portent-ils exactement les mêmes valeurs ? Comparaison superficielle, clé par clé : les
-## valeurs sont des fiches, des nombres ou du texte.
-func _memes_valeurs(a: Dictionary, b: Variant) -> bool:
-	if not (b is Dictionary):
-		return false
-	var autre := b as Dictionary
-	if a.size() != autre.size():
-		return false
-	for cle in a.keys():
-		if not autre.has(cle):
-			return false
-		if a[cle] != autre[cle]:
-			return false
-	return true
-
-
-func _etiquette(texte: String) -> Label:
-	var etiquette := Label.new()
-	etiquette.text = texte
-	return etiquette
-
-
-func _titre_de_section(texte: String) -> Label:
-	var etiquette := _etiquette(texte)
-	etiquette.add_theme_font_size_override("font_size", 14)
-	etiquette.add_theme_color_override("font_color", Color(0.85, 0.88, 1.0))
-	return etiquette
-
-
-func _texte_d_aide(texte: String) -> Label:
-	var etiquette := _etiquette(texte)
-	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.add_theme_font_size_override("font_size", 12)
-	etiquette.add_theme_color_override("font_color", COULEUR_D_AIDE)
-	return etiquette
-
-
-func _bouton(texte: String, action: Callable, infobulle: String = "") -> Button:
-	var bouton := Button.new()
-	bouton.text = texte
-	bouton.focus_mode = Control.FOCUS_NONE
-	bouton.tooltip_text = infobulle
-	bouton.pressed.connect(action)
-	return bouton
-
-
-func _spin(minimum: int, maximum: int, infobulle: String = "") -> SpinBox:
-	var spin := SpinBox.new()
-	spin.min_value = float(minimum)
-	spin.max_value = float(maximum)
-	spin.rounded = true
-	spin.tooltip_text = infobulle
-	return spin
-
-
-## Poser le texte par code n'émet pas `text_changed` : rien à couper ici — mais on ne réécrit que s'il
-## diffère, pour ne pas déplacer le curseur pendant la saisie.
-func _ecrire_texte(champ: LineEdit, valeur: String) -> void:
-	if champ != null and champ.text != valeur:
-		champ.text = valeur

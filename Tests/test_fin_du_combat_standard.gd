@@ -98,9 +98,9 @@ func _les_textes(panneau: Node) -> String:
 func test_une_victoire_annonce_l_experience_gagnee() -> void:
 	_debut("Après une victoire, l'écran standard annonce l'expérience gagnée")
 
-	var table_d_avant: Resource = GameState.table_donjon_active
+	var table_d_avant: ButinDuCombat = GameState.butin_du_combat
 	var drapeau_d_avant: bool = GameState.dernier_combat_gagne
-	GameState.table_donjon_active = null
+	GameState.butin_du_combat = null
 
 	var ecran := _un_ecran_avec(_un_ennemi("Gobelin", 10), 2)
 	# ⚠️⚠️ DEUX SURVIVANTS, ET C'EST ESSENTIEL : avec un seul, « diviser par le nombre de survivants » et
@@ -130,7 +130,7 @@ func test_une_victoire_annonce_l_experience_gagnee() -> void:
 	)
 
 	ecran.free()
-	GameState.table_donjon_active = table_d_avant
+	GameState.butin_du_combat = table_d_avant
 	GameState.dernier_combat_gagne = drapeau_d_avant
 	_fin("Après une victoire, l'écran standard annonce l'expérience gagnée")
 
@@ -142,9 +142,9 @@ func test_une_victoire_annonce_l_experience_gagnee() -> void:
 func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 	_debut("Une victoire ouvre le butin du lieu")
 
-	var table_d_avant: Resource = GameState.table_donjon_active
+	var table_d_avant: ButinDuCombat = GameState.butin_du_combat
 	var drapeau_d_avant: bool = GameState.dernier_combat_gagne
-	GameState.table_donjon_active = null
+	GameState.butin_du_combat = null
 	GameState.dernier_combat_gagne = false
 
 	var ecran := _un_ecran_avec(_un_ennemi("Gobelin", 10), 1)
@@ -153,7 +153,7 @@ func test_une_victoire_ouvre_le_butin_du_lieu() -> void:
 	_verifier(GameState.dernier_combat_gagne, "Le drapeau du butin est levé par la victoire")
 
 	ecran.free()
-	GameState.table_donjon_active = table_d_avant
+	GameState.butin_du_combat = table_d_avant
 	GameState.dernier_combat_gagne = drapeau_d_avant
 	_fin("Une victoire ouvre le butin du lieu")
 
@@ -320,4 +320,187 @@ func test_la_fuite_ne_s_offre_qu_au_debut_de_la_manche() -> void:
 	GameState.rencontre_en_cours = rencontre_d_avant
 	GameState.etage_combat = etage_d_avant
 	GameState.attaque_surprise_enabled = surprise_d_avant
+	_fin(nom)
+
+
+## ⚠️⚠️ UN JEU DE RÈGLES OÙ LA FUITE RATE TOUJOURS : c'est le seul moyen DÉTERMINISTE d'éprouver la
+## branche « L'équipe n'est pas parvenue à fuir ! ». Tout le reste est le d20 de la partie, tel quel.
+class ReglesSansFuite extends ReglesD20:
+	func fuite_reussie(_camp_groupe: Array[FicheEntite], _camp_ennemis: Array[FicheEntite]) -> bool:
+		return false
+
+
+## MONTE UN COMBAT CLASSIQUE, CLIQUE SUR « FUIR », PUIS ATTEND QUE LA MANCHE SE SOIT RÉSOLUE.
+##
+## ⚠️⚠️ fuite_autorisee EST CE QUE LE DONJON TRANSMET (faux pour la salle du gardien, voir
+## Donjon._lancer_combat_du_donjon) ; jet_perdu force en plus l'échec du jet de fuite, pour éprouver la fuite
+## qui RATE indépendamment des dés.
+## ⚠️⚠️ LE JEU DE RÈGLES N'EST PAS JUGÉ ICI : que le coup porte ou rate est l'affaire des règles. Ce qui est
+## éprouvé, c'est que la manche SE RÉSOUT — le journal porte le message ET l'action de l'ennemi, un nouveau
+## round s'ouvre, et le joueur peut rejouer (poser un ordre au round suivant).
+## ⚠️ Tout ce qui est prêté est rendu, et l'écran est jeté : l'essai ne laisse rien derrière lui.
+func _clic_sur_fuir(fuite_autorisee: bool, jet_perdu: bool = false) -> Dictionary:
+	var equipe_d_avant: PartyData = GameState.equipe_active
+	var rencontre_d_avant: Array[Dictionary] = GameState.rencontre_en_cours
+	var etage_d_avant: DonjonEtage = GameState.etage_combat
+	var surprise_d_avant: bool = GameState.attaque_surprise_enabled
+	var fuite_d_avant: bool = GameState.fuite_enabled
+	var sauvegardes_d_avant: String = GameState.dossier_sauvegardes
+	var slot_d_avant: int = GameState.slot_actuel
+	var options_d_avant: String = Options.chemin
+	var regions_d_avant: String = DefinitionsRegions.dossier_regions
+
+	GameState.dossier_sauvegardes = "user://test_fin_combat_standard/sauvegardes"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://test_fin_combat_standard/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://test_fin_combat_standard/regions"
+	GameState.attaque_surprise_enabled = false
+	GameState.fuite_enabled = fuite_autorisee
+
+	var heros := _un_heros("Guerrier")
+	heros.pv_max = 400
+	heros.pv_actuels = 400
+	heros.portee = 1
+	var ennemi := _un_ennemi("Garde", 500)
+	ennemi.pv_max = 500
+	ennemi.pv_actuels = 500
+	ennemi.portee = 1
+
+	var membres: Array[FicheEntite] = [heros]
+	var equipe := PartyData.new()
+	equipe.membres = membres
+	GameState.equipe_active = equipe
+	GameState.rencontre_en_cours = [
+		{ "fiche": ennemi, "quantite": 1, "distance": GameConstants.Distance.CLOSE }
+	] as Array[Dictionary]
+	GameState.etage_combat = null
+
+	var ecran: Node = (load("res://Scenes/Battle/combat.tscn") as PackedScene).instantiate()
+	add_child(ecran)
+	if jet_perdu:
+		ecran.regles = ReglesSansFuite.new()
+
+	# Le joueur absent : chaque ligne du journal se déroule toute seule.
+	var valider: Array[bool] = [true]
+	var derouler := func() -> void:
+		while valider[0] and is_instance_valid(ecran):
+			ecran.validation_log_recue.emit()
+			await get_tree().process_frame
+	derouler.call()
+
+	for _i in range(900):
+		if ecran.planification_ouverte:
+			break
+		await get_tree().process_frame
+	var etat := {
+		"manche_ouverte": ecran.planification_ouverte,
+		"bouton_vivant": ecran.btn_fuir != null and not ecran.btn_fuir.disabled,
+		"journal": "",
+		"round": ecran.compteur_round,
+		"planification_ouverte": ecran.planification_ouverte,
+		"ordre_accepte": false,
+		"nom_ennemi": ennemi.nom,
+	}
+
+	# LE GESTE : cliquer sur Fuir, au début de la manche.
+	ecran._on_btn_fuir_pressed()
+
+	# La manche se résout : un nouveau round s'ouvre, et le joueur est de nouveau interrogé.
+	for _i in range(1500):
+		if ecran.compteur_round >= 2 and ecran.planification_ouverte:
+			break
+		await get_tree().process_frame
+	valider[0] = false
+	await get_tree().process_frame
+
+	etat["journal"] = ecran.rich_log.get_parsed_text() if ecran.rich_log != null else ""
+	etat["round"] = ecran.compteur_round
+	etat["planification_ouverte"] = ecran.planification_ouverte
+
+	# UN JOUEUR QUI S'EST TROMPÉ PEUT REJOUER : le round suivant accepte son ordre.
+	if ecran.planification_ouverte:
+		ecran.enregistrer_ordre_joueur({ "type": ActionsDeCombat.DEFENSE })
+		etat["ordre_accepte"] = not ecran.ordres_joueurs.is_empty()
+
+	valider[0] = false
+	remove_child(ecran)
+	ecran.free()
+
+	GameState.equipe_active = equipe_d_avant
+	GameState.rencontre_en_cours = rencontre_d_avant
+	GameState.etage_combat = etage_d_avant
+	GameState.attaque_surprise_enabled = surprise_d_avant
+	GameState.fuite_enabled = fuite_d_avant
+	GameState.dossier_sauvegardes = sauvegardes_d_avant
+	GameState.slot_actuel = slot_d_avant
+	Options.chemin = options_d_avant
+	DefinitionsRegions.dossier_regions = regions_d_avant
+	return etat
+
+
+## ⭐⭐⭐ FUIR UN COMBAT OÙ LA FUITE EST INTERDITE NE LAISSE PAS LA MANCHE EN SUSPENS (auteur, 13 janv. 2027) :
+## « quand j'essaie de fuir le combat de boss dans le donjon il marque "impossible de fuir" (logique), mais le
+## monstre n'attaque pas, il ne se passe rien ».
+##
+## ⭐⭐ CE QUI SE PASSAIT : le bouton Fuir est LA décision de la manche (« on renonce à ce tour pour tenter de
+## fuir, et on résout »). Quand la fuite était interdite, le clic écrivait seulement « Impossible de fuir ce
+## combat ! » puis rendait la main à la MÊME question — le joueur recliquait en boucle, et les ennemis ne
+## jouaient jamais. La fuite interdite se résout désormais comme une fuite ratée : le message part au journal,
+## la manche se joue SANS les héros, les ennemis agissent, et la manche suivante se rouvre normalement.
+func test_fuir_un_combat_interdit_resout_la_manche() -> void:
+	var nom := "Fuir un combat où la fuite est interdite résout la manche : les ennemis jouent leur tour"
+	_debut(nom)
+
+	var etat := await _clic_sur_fuir(false)
+
+	_verifier(etat["manche_ouverte"], "La manche s'est ouverte (sinon l'essai ne dit rien)")
+	_verifier(etat["bouton_vivant"], "Le bouton Fuir est vivant au début de la manche")
+	var journal: String = etat["journal"]
+	var message := "Impossible de fuir ce combat !"
+	_verifier(journal.contains(message), "Le journal dit que la fuite est interdite (journal : %s)"
+		% journal.replace("\n", " | "))
+	var rang_message := journal.find(message)
+	var rang_ennemi := journal.find(str(etat["nom_ennemi"]), rang_message + message.length())
+	_verifier(
+		rang_message >= 0 and rang_ennemi > rang_message,
+		"…et l'ennemi JOUE son tour APRÈS ce message (journal : %s)" % journal.replace("\n", " | ")
+	)
+	_verifier(
+		int(etat["round"]) >= 2,
+		"Un nouveau round s'ouvre : la manche ne reste pas en suspens (round %d)" % int(etat["round"])
+	)
+	_verifier(etat["planification_ouverte"], "…et la planification est de nouveau ouverte")
+	_verifier(etat["ordre_accepte"], "Au round suivant, l'ordre du joueur est de nouveau accepté")
+
+	_fin(nom)
+
+
+## ⭐⭐⭐ LA FUITE QUI RATE SUIT LE MÊME CHEMIN (le helper commun, voir _resoudre_la_fuite_ratee) : le message
+## change (« L'équipe n'est pas parvenue à fuir ! »), la manche se résout de la même façon — les ennemis jouent
+## leur tour, et le joueur retrouve la planification au round suivant.
+func test_une_fuite_ratee_resout_aussi_la_manche() -> void:
+	var nom := "Une fuite ratée résout la manche : les ennemis jouent leur tour, puis la manche suivante s'ouvre"
+	_debut(nom)
+
+	var etat := await _clic_sur_fuir(true, true)
+
+	_verifier(etat["manche_ouverte"], "La manche s'est ouverte (sinon l'essai ne dit rien)")
+	_verifier(etat["bouton_vivant"], "Le bouton Fuir est vivant au début de la manche")
+	var journal: String = etat["journal"]
+	var message := "L'équipe n'est pas parvenue à fuir !"
+	_verifier(journal.contains(message), "Le journal annonce la fuite ratée (journal : %s)"
+		% journal.replace("\n", " | "))
+	var rang_message := journal.find(message)
+	var rang_ennemi := journal.find(str(etat["nom_ennemi"]), rang_message + message.length())
+	_verifier(
+		rang_message >= 0 and rang_ennemi > rang_message,
+		"…et l'ennemi JOUE son tour APRÈS ce message (journal : %s)" % journal.replace("\n", " | ")
+	)
+	_verifier(
+		int(etat["round"]) >= 2,
+		"Un nouveau round s'ouvre : la manche ne reste pas en suspens (round %d)" % int(etat["round"])
+	)
+	_verifier(etat["planification_ouverte"], "…et la planification est de nouveau ouverte")
+	_verifier(etat["ordre_accepte"], "Au round suivant, l'ordre du joueur est de nouveau accepté")
+
 	_fin(nom)

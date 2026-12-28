@@ -3,7 +3,7 @@ class_name PointInteret
 ## Le point d'intérêt (le type `SITE`) : ce qu'on fait d'un lieu qui n'est qu'une icône sur la carte.
 ##
 ## Ses effets sont ceux d'un placeable (« le geste du lieu », `FicheSite.geste`, appliqué par
-## `ApplicationEffets`), son combat est une `TableDonjon`, son écran est un chemin de scène, et sa répétition
+## `ApplicationEffets`), son combat est une `FicheRencontre`, son écran est un chemin de scène, et sa répétition
 ## est bornée par `usage_unique` / `usage_delai_minutes`.
 ##
 ## Contrat, le même que `Usage` et `Fouille` : il ne RETIENT rien. L'heure du dernier usage vit dans
@@ -125,7 +125,7 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 ## Deux listes qui se cumulent :
 ##   • `gain` — la récompense FIXE, donnée à chaque fois (une tombe donne toujours ses pierres) ;
 ##   • `table_de_gain` — la liste ALÉATOIRE, tirée selon `chance_de_gain` et `tirages_de_gain`, en règle
-##     pondérée (`TableDonjon.tirer_entree_ponderee`) : un poids nul ne sort jamais.
+##     pondérée (`FicheRencontre.tirer_entree_ponderee`) : un poids nul ne sort jamais.
 ## Un gain de lieu n'est pas un coffre : il donne des ressources du camp, de l'or ou des objets.
 static func donner_le_gain(site: FicheSite) -> Dictionary:
 	var retour := {
@@ -145,7 +145,7 @@ static func donner_le_gain(site: FicheSite) -> Dictionary:
 		return retour
 	var tirages := maxi(0, DiceUtils.get_value(site.tirages_de_gain))
 	for _tirage in range(tirages):
-		Voyage.appliquer_un_gain(TableDonjon.tirer_entree_ponderee(tirables), retour)
+		Voyage.appliquer_un_gain(FicheRencontre.tirer_entree_ponderee(tirables), retour)
 	return retour
 
 
