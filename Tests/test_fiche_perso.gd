@@ -1371,6 +1371,32 @@ func test_le_format_des_competences_et_la_dissimulation() -> void:
 		]),
 		"La DR dit son niveau, et l'ER son POURCENTAGE plus le sien : %s" % avec_niveaux
 	)
+	# ⭐⭐⭐⭐⭐ ET LA MATIÈRE DE LA DR S'ÉCRIT À CÔTÉ DE SON NIVEAU (10 janv. 2027 — voir `FicheEntite.drmatiere`) :
+	# « DR : 5 (Magique, Argentée) ». ⚠️ Les deux noms viennent du catalogue (`get_nom_rarete`, `get_nom_matiere`),
+	# jamais recopiés ici. ⚠️ L'ER, elle, n'a PAS de matière : sa parenthèse ne porte que son niveau.
+	perso.drmatiere = GameConstants.Matiere.ARGENT
+	fiche.ouvrir(perso)
+	var avec_matiere := fiche._texte_onglet_caracteristiques()
+	_verifier(
+		avec_matiere.contains("DR : 5 (%s, %s)" % [
+			GameConstants.get_nom_rarete(perso.drlevel), GameConstants.get_nom_matiere(perso.drmatiere)
+		]),
+		"La DR dit aussi la matière qui la franchit : %s" % avec_matiere
+	)
+	# ⚠️ ELLE SEULE (sans niveau annoncé), la matière s'écrit tout de même — et toujours pas de parenthèse à l'ER.
+	perso.drlevel = 0
+	fiche.ouvrir(perso)
+	var matiere_seule := fiche._texte_onglet_caracteristiques()
+	_verifier(
+		matiere_seule.contains("DR : 5 (%s)" % GameConstants.get_nom_matiere(perso.drmatiere)),
+		"Sans niveau de DR, la matière s'écrit seule : %s" % matiere_seule
+	)
+	_verifier(
+		matiere_seule.contains("ER : 50 %% (%s)" % GameConstants.get_nom_rarete(perso.erlevel)),
+		"…et l'ER garde sa seule parenthèse de niveau : %s" % matiere_seule
+	)
+	perso.drmatiere = GameConstants.Matiere.AUCUNE
+
 	# ⚠️ ET LE SILENCE QUAND RIEN N'EST RENSEIGNÉ : ces deux champs valent zéro partout aujourd'hui, et une parenthèse
 	# vide sur chaque fiche du jeu ne dirait rien.
 	perso.drlevel = 0

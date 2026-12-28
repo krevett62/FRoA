@@ -96,6 +96,16 @@ func doit_etre_identifie() -> bool:
 ## ⚠️ « AUCUN » (le défaut) veut dire « cette donnée ne se prononce pas » : la rareté n'est PAS obligatoire, et un
 ## objet qui se tait ne perce rien et n'est percé par rien.
 @export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+## ⭐⭐⭐⭐⭐ LA MATIÈRE DE CET OBJET (10 janv. 2027 — voir `GameConstants.Matiere`) : le SECOND axe, à côté de
+## `rarete`, et jamais mélangé avec elle. Une épée ARGENTÉE blesse les lycanthropes et la plupart des diables, une
+## arme en ADAMANTINE les golems — même une arme ORDINAIRE, et c'est tout son intérêt : elle n'a besoin d'aucune
+## magie pour percer ces protections-là.
+## ⚠️ SUR UNE ARME, c'est la matière DU COUP (voir `FicheEntite.get_matiere_de_l_attaque_de_base`). Ce n'est PAS la
+## matière de ses propres protections : une résistance fixe (`bonus_resistances`) se perce par la RARETÉ de l'objet,
+## car c'est l'ATTAQUANT qui apporte la sienne (voir `FicheEntite.get_resistance_totale`).
+## ⚠️ « AUCUNE » (le défaut) veut dire « cet objet ne se prononce pas » : il ne perce alors aucune protection qui
+## nomme une matière.
+@export var matiere: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ## L'objet peut-il SORTIR de l'inventaire ? ⚠️ C'est CE champ qui décide (voir `peut_etre_jete`) : faux = objet de quête, ni jetable, ni vendable, ni lâché par un monstre.
 @export var droppable: bool = true
 ## Peut-on le VENDRE ? Faux = ni vendable ni jetable (voir le commentaire de `peut_etre_jete`) — la dotation d'une classe, elle, est non-vendable mais reste JETABLE.

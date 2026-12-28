@@ -2200,11 +2200,11 @@ func _sur_animation_du_slot_terminee(slot: Control) -> void:
 ## 6. IA DES MONSTRES & CIBLAGE PONDÉRÉ
 ## ==============================================================================
 
-func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT, categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN) -> FicheEntite:
+func choisir_cible_equipe_ponderee(equipe: Array[FicheEntite], type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT, categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN, matiere_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE) -> FicheEntite:
 	# ⭐⭐⭐ LA RÈGLE ELLE-MÊME VIT DANS `Engine/combat/ia_de_monstre.gd` (17 déc. 2026) : les patrons d'IA
 	# spécifiques l'appellent sur LES DEUX écrans (voir `IaSpecifiques.cible_du_groupe`), et une règle écrite deux
 	# fois finit toujours par diverger. Ici, on ne fait que la porter.
-	return IaDeMonstre.cible_ponderee_dans(equipe, type_degat, categorie_source)
+	return IaDeMonstre.cible_ponderee_dans(equipe, type_degat, categorie_source, matiere_source)
 
 
 ## ⭐⭐⭐ LES PORTES DE PLACEMENT DES PATRONS D'IA — CE QUE CET ÉCRAN SAIT DE SON TERRAIN (17 déc. 2026)

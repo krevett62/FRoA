@@ -71,6 +71,15 @@ func _fiches_du_sujet() -> Array[String]:
 	return chemins
 
 
+## La fiche porte-t-elle la capacité de ce nom (les DEUX moitiés de la règle : « Armes non magiques » arrête
+## l'ordinaire, « Armes magiques » divise ce qui la traverse) ?
+func _porte(fiche: FicheEntite, nom: String) -> bool:
+	for cap in fiche.get_capacites_passives():
+		if cap.nom == nom:
+			return true
+	return false
+
+
 ## La protection physique que porte cette fiche, ou `null` : c'est la CAPACITÉ nommée qui la porte.
 func _protection_de(fiche: FicheEntite) -> EffetCapacite:
 	for cap in fiche.get_capacites_passives():
@@ -120,10 +129,57 @@ func test_une_arme_non_magique_s_arrete_et_une_magique_passe() -> void:
 				"%s : 20 dégâts de type %d passent ENTIERS à l'arme ordinaire, qui devait s'arrêter" % [
 					chemin, int(type_degat)]
 			)
-			_egal(
-				enchante, 20,
-				"%s : une arme MAGIQUE devait passer entièrement (type %d)" % [chemin, int(type_degat)]
-			)
+			# ⭐⭐⭐ L'ARME MAGIQUE TRAVERSE LA PROTECTION, ET C'EST LA SEULE CHOSE QUE LA PREMIÈRE MOITIÉ PROMET.
+			# ⚠️ ELLE N'EST PLUS TOUJOURS 20 ENTIERS : une créature peut avoir EN PLUS sa propre résistance aux armes
+			# magiques (la Demiliche — « resist: bludgeoning, piercing, and slashing from MAGIC weapons » de 5e), et
+			# c'est alors elle qui divise ce qui passe (voir `test_la_demiliche_encaisse_moins_des_armes_magiques`).
+			# ⭐⭐⭐⭐⭐ ET DEPUIS LE 10 JANV. 2027, LA PROTECTION PEUT EXIGER UNE MATIÈRE EN PLUS DE SA CATÉGORIE (le
+			# « that aren't SILVERED / ADAMANTINE » du compendium, voir `FicheEntite.matiere_qui_perce` et
+			# `GameConstants.protection_percee`) : c'est le ET de l'auteur, donc l'arme doit être MAGIQUE **et** de
+			# cette matière-là. Sans matière nommée, la catégorie seule suffit — comme avant.
+			var matiere_exigee: GameConstants.Matiere = protection.matiere_qui_perce
+			if matiere_exigee != GameConstants.Matiere.AUCUNE:
+				_verifier(
+					enchante < 20,
+					"%s : la protection nomme la matière %s EN PLUS de sa catégorie — une arme magique SANS elle ne devait pas percer (type %d)" % [
+						chemin, GameConstants.get_nom_matiere(matiere_exigee), int(type_degat)]
+				)
+				var autre_matiere: GameConstants.Matiere = GameConstants.Matiere.ADAMANTINE \
+					if matiere_exigee == GameConstants.Matiere.ARGENT else GameConstants.Matiere.ARGENT
+				var avec_la_matiere := ReglesCombat.mitiger(20, type_degat, fiche, magique, matiere_exigee).degats
+				var avec_une_autre := ReglesCombat.mitiger(20, type_degat, fiche, magique, autre_matiere).degats
+				_verifier(
+					avec_la_matiere > enchante and avec_la_matiere > 0,
+					"%s : une arme MAGIQUE et %s devait traverser la protection de type %d — obtenu %d" % [
+						chemin, GameConstants.get_nom_matiere(matiere_exigee), int(type_degat), avec_la_matiere]
+				)
+				_egal(
+					avec_une_autre, enchante,
+					"%s : une AUTRE matière ne perce pas davantage (type %d)" % [chemin, int(type_degat)]
+				)
+			elif _porte(fiche, "Armes magiques"):
+				_verifier(
+					enchante > ordinaire and enchante > 0,
+					"%s : une arme MAGIQUE devait TRAVERSER la protection de type %d — obtenu %d contre %d à l'ordinaire" % [
+						chemin, int(type_degat), enchante, ordinaire]
+				)
+			else:
+				# ⚠️ UNE VULNÉRABILITÉ SUR LE MÊME TYPE EST AUTRE CHOSE : la Momie seigneuriale et le Rakshasa sont
+				# immunisés aux armes ordinaires ET vulnérables à un des trois types (contondant −25, perforant −25).
+				# L'immunité de niveau COMMUN est franchie par l'arme magique, et c'est alors la FAIBLESSE qui parle
+				# (20 → 25). Ce qui est promis ici, c'est que le magique TRAVERSE la protection : voir aussi
+				# `test_la_vulnerabilite_reprend_son_effet_sous_l_arme_magique`.
+				if int(fiche.resistances.get(int(type_degat), 0)) < 0:
+					_verifier(
+						enchante > ordinaire and enchante > 0,
+						"%s : une arme MAGIQUE devait traverser la protection de type %d — obtenu %d contre %d à l'ordinaire" % [
+							chemin, int(type_degat), enchante, ordinaire]
+					)
+				else:
+					_egal(
+						enchante, 20,
+						"%s : une arme MAGIQUE devait passer entièrement (type %d)" % [chemin, int(type_degat)]
+					)
 	_verifier(corrigees > 0, "Aucune fiche corrigée trouvée — la passe a-t-elle été effacée ?")
 	print("    (%d fiches, %d types éprouvés)" % [corrigees, types_eprouves])
 	_fin("Sur chaque monstre corrigé, l'arme ordinaire s'arrête et l'arme magique passe")
@@ -237,6 +293,147 @@ func test_une_creature_magique_traverse_la_protection_d_une_autre() -> void:
 			"Un monstre ordinaire devait s'arrêter sur la protection de %s" % defenseur.nom
 		)
 	_fin("Un monstre à armes magiques traverse la protection d'un autre ; un monstre ordinaire non")
+
+
+## ⭐⭐⭐⭐⭐ LES DEUX COUCHES SUR LA MÊME CRÉATURE (8 janv. 2027, l'auteur sur la Demiliche : « elle est censée être
+## immunisée aux armes non magiques (c'est le cas) et aussi résistante aux armes magiques »).
+##
+## L'arme ordinaire ne fait RIEN (immunité de niveau COMMUN : elle s'arrête là), l'arme magique TRAVERSE cette
+## immunité et se fait ensuite diviser par deux par la résistance aux armes magiques — qui n'annonce aucune catégorie,
+## donc que RIEN ne perce, pas même une source divine. Les deux mécaniques se composent, il n'y a rien de nouveau.
+## ⚠️ LA CRÉATURE EST TROUVÉE PAR SA FORME, jamais par son nom : c'est le mécanisme qui est éprouvé, pas le bestiaire.
+func test_une_creature_immunisee_aux_armes_ordinaires_et_resistante_aux_magiques() -> void:
+	_debut("Immunisée aux armes ordinaires ET résistante aux magiques : les deux couches se composent")
+	var magique := GameConstants.Rarete.MAGIQUE
+	var trouvee: FicheEntite = null
+	for chemin in _fiches_du_sujet():
+		var fiche: FicheEntite = ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE)
+		if fiche != null and _porte(fiche, "Armes non magiques") and _porte(fiche, "Armes magiques"):
+			trouvee = fiche
+			break
+	_verifier(trouvee != null, "Aucune créature ne porte les deux couches")
+	if trouvee == null:
+		_fin("Immunisée aux armes ordinaires ET résistante aux magiques : les deux couches se composent")
+		return
+	var protection := _protection_de(trouvee)
+	for type_degat in protection.types_degats_proteges:
+		var ordinaire := ReglesCombat.mitiger(20, type_degat, trouvee).degats
+		var enchante := ReglesCombat.mitiger(20, type_degat, trouvee, magique).degats
+		_egal(
+			ordinaire, 0,
+			"%s : l'arme ordinaire ne devait rien faire (type %d)" % [trouvee.nom, int(type_degat)]
+		)
+		_verifier(
+			enchante > 0 and enchante < 20,
+			"%s : l'arme MAGIQUE devait traverser l'immunité ET être réduite (type %d) — obtenu %d" % [
+				trouvee.nom, int(type_degat), enchante]
+		)
+		_egal(
+			ReglesCombat.mitiger(20, type_degat, trouvee, GameConstants.Rarete.DIVIN).degats, enchante,
+			"%s : même une source DIVINE ne perce pas la résistance aux armes magiques (type %d)" % [
+				trouvee.nom, int(type_degat)]
+		)
+	_fin("Immunisée aux armes ordinaires ET résistante aux magiques : les deux couches se composent")
+
+
+## ⭐⭐⭐⭐⭐ L'IMPORT AVAIT RÉTRÉCI LA PROTECTION POUR LAISSER PASSER UNE VULNÉRABILITÉ (la Momie seigneuriale et le
+## Rakshasa sont immunisés aux TROIS physiques « from nonmagical weapons » ET vulnérables à l'un des trois : l'import
+## avait ôté ce type de l'immunité, si bien qu'une arme ORDINAIRE leur faisait des dégâts). L'étendue est rendue au
+## compendium, et la faiblesse reprend son rôle DEVANT LE MAGIQUE — c'est la catégorie COMMUN qui s'arrête à l'ordinaire.
+## ⚠️ LA FICHE EST TROUVÉE PAR SES PROPRIÉTÉS (une immunité « armes non magiques » ET une résistance négative sur un de
+## ses types), jamais par son nom.
+func test_la_vulnerabilite_reprend_son_effet_sous_l_arme_magique() -> void:
+	_debut("Immunité aux armes ordinaires + vulnérabilité sur le même type : le magique traverse et la faiblesse joue")
+	var magique := GameConstants.Rarete.MAGIQUE
+	var trouvees := 0
+	for chemin in _fiches_du_sujet():
+		var fiche: FicheEntite = ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE)
+		if fiche == null:
+			continue
+		var protection := _protection_de(fiche)
+		if protection == null:
+			continue
+		for type_degat in protection.types_degats_proteges:
+			if int(fiche.resistances.get(int(type_degat), 0)) >= 0:
+				continue
+			trouvees += 1
+			_egal(
+				ReglesCombat.mitiger(20, type_degat, fiche).degats, 0,
+				"%s : une arme ORDINAIRE ne devait rien faire à ce type vulnérable (type %d)" % [
+					fiche.nom, int(type_degat)]
+			)
+			_verifier(
+				ReglesCombat.mitiger(20, type_degat, fiche, magique).degats > 20,
+				"%s : l'arme MAGIQUE traverse l'immunité et la vulnérabilité doit alors AMPLIFIER (type %d)" % [
+					fiche.nom, int(type_degat)]
+			)
+	_verifier(trouvees > 0, "Aucune fiche immunisée ET vulnérable trouvée — la quatrième phase a-t-elle été défaite ?")
+	print("    (%d types vulnérables protégés de l'ordinaire)" % trouvees)
+	_fin("Immunité aux armes ordinaires + vulnérabilité sur le même type : le magique traverse et la faiblesse joue")
+
+
+## ⭐⭐⭐⭐⭐ LA QUATRIÈME PHASE DE LA PASSE — elle rend à une protection l'ÉTENDUE que le compendium lui donne, et elle
+## trouve la brique jumelle PAR SES PROPRIÉTÉS (genre d'effet, cible, catégorie, matière exigée, formule), pas par son
+## nom. Ici on l'éprouve sur un texte FABRIQUÉ : aucune fiche du bestiaire n'est nommée, et la brique étroite est
+## choisie dans le dossier parce qu'elle a une jumelle plus large — pas parce qu'elle s'appelle Xorn.
+func test_la_passe_elargit_une_protection_retrecie_par_l_import() -> void:
+	_debut("La 4ᵉ phase élargit une protection rétrécie, garde l'identifiant, et ne retouche rien au second passage")
+	var etroite: EffetCapacite = null
+	var large: EffetCapacite = null
+	var voulus: Array[int] = []
+	var fichiers := DirAccess.get_files_at(ArmesNonMagiquesDesMonstres.DOSSIER_DES_BRIQUES)
+	fichiers.sort()
+	for fichier in fichiers:
+		if not fichier.contains("armes_non_magiques") or not fichier.ends_with(".tres"):
+			continue
+		var candidate: EffetCapacite = ResourceLoader.load(
+			"%s/%s" % [ArmesNonMagiquesDesMonstres.DOSSIER_DES_BRIQUES, fichier], "", ResourceLoader.CACHE_MODE_IGNORE)
+		if candidate == null or etroite != null:
+			continue
+		var ses_types: Array[int] = []
+		for type_degat in candidate.types_degats_proteges:
+			ses_types.append(int(type_degat))
+		ses_types.sort()
+		if ses_types.size() >= 3 or ses_types.is_empty():
+			continue
+		# Sa jumelle : mêmes réglages, les TROIS physiques couverts.
+		for autre in fichiers:
+			if not autre.contains("armes_non_magiques") or not autre.ends_with(".tres"):
+				continue
+			var jumelle: EffetCapacite = ResourceLoader.load(
+				"%s/%s" % [ArmesNonMagiquesDesMonstres.DOSSIER_DES_BRIQUES, autre], "", ResourceLoader.CACHE_MODE_IGNORE)
+			if jumelle == null or jumelle == candidate:
+				continue
+			if jumelle.type == candidate.type and jumelle.cible_stat == candidate.cible_stat \
+					and jumelle.rarete == candidate.rarete and jumelle.matiere_qui_perce == candidate.matiere_qui_perce \
+					and jumelle.formule == candidate.formule and jumelle.types_degats_proteges.size() == 3:
+				etroite = candidate
+				large = jumelle
+				voulus = [0, 1, 2]
+				break
+	_verifier(etroite != null and large != null, "Aucune brique étroite avec sa jumelle large dans Resources/Effects")
+	if etroite == null or large == null:
+		_fin("La 4ᵉ phase élargit une protection rétrécie, garde l'identifiant, et ne retouche rien au second passage")
+		return
+	var chemin_etroit := etroite.resource_path
+	var chemin_large := large.resource_path
+	var texte := "[ext_resource type=\"Resource\" path=\"%s\" id=\"10_essai\"]\n" % chemin_etroit
+	var resultat := ArmesNonMagiquesDesMonstres._elargir_l_etendue(texte, voulus)
+	_verifier(bool(resultat["ok"]) and bool(resultat["change"]), "La brique étroite devait être élargie : %s" % str(resultat["raison"]))
+	_egal(str(resultat["brique_apres"]), chemin_large, "La jumelle posée doit être celle qui couvre les trois physiques")
+	_verifier(
+		str(resultat["texte"]).contains("path=\"%s\" id=\"10_essai\"" % chemin_large),
+		"L'identifiant d'origine doit être GARDÉ (la fiche peut avoir été réécrite à la main)"
+	)
+	var seconde := ArmesNonMagiquesDesMonstres._elargir_l_etendue(str(resultat["texte"]), voulus)
+	_verifier(bool(seconde["ok"]) and not bool(seconde["change"]), "Une brique déjà assez large ne doit plus bouger")
+	# ⚠️ AUCUN TYPE DEMANDÉ (le compendium ne dit rien) : la phase ne touche à rien.
+	var muet := ArmesNonMagiquesDesMonstres._elargir_l_etendue(texte, [])
+	_verifier(bool(muet["ok"]) and not bool(muet["change"]), "Sans types voulus, la phase ne change rien")
+	# ⚠️ UNE FICHE SANS BRIQUE EST UN OBSTACLE DIT, jamais un silence.
+	var absente := ArmesNonMagiquesDesMonstres._elargir_l_etendue("[gd_resource type=\"Resource\"]\n", voulus)
+	_verifier(not bool(absente["ok"]), "Un texte sans brique doit être signalé comme obstacle")
+	_fin("La 4ᵉ phase élargit une protection rétrécie, garde l'identifiant, et ne retouche rien au second passage")
 
 
 func _trouver_attaque_magique(fiche: FicheEntite) -> FicheCapacite:

@@ -669,7 +669,10 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 		# ⭐⭐⭐⭐⭐ LA CATÉGORIE DE L'ARME DESCEND AVEC LE COUP (7 janv. 2027) : un coup d'arme n'a pas de capacité, donc
 		# c'est l'ARME qui se prononce, et elle traverse une protection d'un type de dégâts inférieur au sien (voir
 		# GameConstants.rarete_perce). `info_arme.rarete` vient d'`attaquer_avec_arme`, la même porte que son type.
-		var defenses := resoudre_defenses(degats_bruts, info_arme.type, defenseur, info_arme.rarete)
+		# ⭐⭐⭐⭐⭐ ET SA MATIÈRE AVEC (10 janv. 2027) : une lame d'argent perce une protection que la catégorie seule ne
+		# perce pas — `info_arme.matiere` vient d'`attaquer_avec_arme`, la même porte que sa rareté.
+		var defenses := resoudre_defenses(
+			degats_bruts, info_arme.type, defenseur, info_arme.rarete, info_arme.matiere)
 		resultat.degats = defenses.degats
 		resultat.soins = defenses.soins
 		return resultat

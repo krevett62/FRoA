@@ -33,6 +33,19 @@ extends Resource
 ## ⚠️ CE QUI FRAPPE N'EST PAS SON PORTEUR : ce champ décrit CET effet-ci. La catégorie du SORT vit sur sa fiche
 ## (`FicheCapacite.rarete`) et celle de l'ARME sur la sienne (`FicheItem.rarete`).
 @export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+## ⭐⭐⭐⭐⭐ LA MATIÈRE QUI PERCE CETTE PROTECTION (10 janv. 2027 — voir `GameConstants.Matiere`) : le SECOND axe, à
+## côté de `rarete`, et jamais mélangé avec elle. C'est la lecture du « resistance to bludgeoning, piercing, and
+## slashing from nonmagical weapons that aren't SILVERED » de 5e : cette protection-ci tombe devant une arme d'ARGENT
+## (ou d'ADAMANTINE, pour le « that aren't adamantine » des golems).
+##
+## ⚠️⚠️ IL NE SE LIT QUE SUR UNE PROTECTION (`IMMUNITE_TYPE_DEGATS`, `RESISTANCE`, `ABSORPTION`), comme `rarete`, et
+## « AUCUNE » — le défaut — veut dire « aucune matière ne la perce ».
+## ⭐⭐⭐ QUAND LA PROTECTION NOMME LES DEUX AXES (une `rarete` ET une matière), IL FAUT LES DEUX POUR LA PERCER —
+## décision de l'auteur : « on applique un ET, il faut les 2 propriétés pour percer ». La règle est écrite une seule
+## fois, dans `GameConstants.protection_percee`.
+## ⚠️ La matière de CE QUI FRAPPE ne vit pas ici : elle est sur l'arme (`FicheItem.matiere`) ou sur le trait d'une
+## créature (`FicheCapacite.matiere`).
+@export var matiere_qui_perce: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ## La valeur de l'effet, en dés ou en nombre (« 2d6+4 », « -2 » pour un malus de statistique).
 @export var formule: String = "1d6" # Ex: "2d6+4" ou "-2" pour un malus de stat
 ## ⭐⭐⭐ CE QUE LISENT LES IMMUNITÉS (demande de l'auteur, 21 déc. 2026) — « immunité_type_dégâts (prends en

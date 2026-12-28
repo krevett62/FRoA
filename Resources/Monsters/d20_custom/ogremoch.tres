@@ -26,6 +26,8 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_g1gbs")]([SubResource("Resource_adip1")])
 basic_attack = true
+rarete = 2
+matiere = 2
 
 [sub_resource type="Resource" id="Resource_gm54h"]
 script = ExtResource("2_g1gbs")

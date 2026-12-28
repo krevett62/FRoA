@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffetCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_nonmag"]
+
+[resource]
+script = ExtResource("1_nonmag")
+type = 2
+cible_stat = 57
+rarete = 1
+matiere_qui_perce = 1
+types_degats_proteges = Array[int]([0])
+formule = "50"

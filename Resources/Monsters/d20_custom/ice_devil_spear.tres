@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="3_rsoly"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_6eu4k"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_kein7"]
-[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques_non_argentees.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_vd6f7"]
 script = ExtResource("2_7ad54")

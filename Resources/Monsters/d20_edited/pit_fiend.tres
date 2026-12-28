@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_kn01t"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="10_gx1qp"]
 [ext_resource type="Texture2D" uid="uid://ch3sqsc1y4fqm" path="res://Assets/Sprites/Monsters/DnD/Pit_Fiend.png" id="9_dnd"]
-[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques_non_argentees.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_bqqho"]
 script = ExtResource("2_awekv")

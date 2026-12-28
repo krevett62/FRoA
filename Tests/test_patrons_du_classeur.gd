@@ -83,12 +83,13 @@ class CombatDeLaboratoire extends Node:
 		pouvoirs.append({"pouvoir": pouvoir.nom, "cibles": cibles.size()})
 
 	## Le tirage de cible de l'IA : ici, la première vivante de l'équipe, sans pondération.
-	## ⚠️⚠️ LA CATÉGORIE DE LA SOURCE ARRIVE AUSSI DEPUIS LE 7 JANV. 2027 (`GameConstants.Rarete`), et cette porte
-	## doit la RECEVOIR même si elle ne s'en sert pas : un patron qui appelle `IaSpecifiques.cible_du_groupe` passe
-	## trois arguments, et une porte à deux en ferait une erreur au lieu d'un tirage. Ce faux combat ne JUGE pas les
-	## résistances non plus — la vraie règle est éprouvée dans `IaDeMonstre.cible_ponderee_dans` et dans
-	## `Tests/test_categories_de_niveau.gd`.
-	func choisir_cible_equipe_ponderee(membres: Array, _element: int = 0, _categorie: int = 0) -> FicheEntite:
+	## ⚠️⚠️ LA CATÉGORIE DE LA SOURCE (7 janv. 2027, `GameConstants.Rarete`) PUIS SA MATIÈRE (10 janv. 2027,
+	## `GameConstants.Matiere`) ARRIVENT AUSSI, et cette porte doit les RECEVOIR même si elle ne s'en sert pas : un
+	## patron qui appelle `IaSpecifiques.cible_du_groupe` les passe, et une porte qui les oublie ferait une erreur au
+	## lieu d'un tirage. Ce faux combat ne JUGE pas les résistances non plus — la vraie règle est éprouvée dans
+	## `IaDeMonstre.cible_ponderee_dans`, `Tests/test_categories_de_niveau.gd` et
+	## `Tests/test_materiaux_des_armes.gd`.
+	func choisir_cible_equipe_ponderee(membres: Array, _element: int = 0, _categorie: int = 0, _matiere: int = 0) -> FicheEntite:
 		for membre in membres:
 			if membre != null and membre.est_vivant():
 				return membre

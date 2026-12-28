@@ -657,8 +657,9 @@ static func _appliquer_un_effet(
 				# c'est l'ARME qui se prononce — elle traverse une protection d'un type de dégâts inférieur au sien
 				# (voir GameConstants.rarete_perce). `arme.rarete` vient d'`attaquer_avec_arme`, la même porte que son
 				# type, juste au-dessus.
+				# ⭐⭐⭐⭐⭐ ET SA MATIÈRE AVEC (10 janv. 2027) : le second axe descend avec la catégorie, par la même porte.
 				var defenses_arme := regles.resoudre_defenses(
-					degats_arme, element_arme, membre, arme.rarete)
+					degats_arme, element_arme, membre, arme.rarete, arme.matiere)
 				if defenses_arme.degats > 0:
 					membre.subir_degats(defenses_arme.degats)
 					logs.append("  %s subit %d dégâts (%s)" % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
@@ -698,8 +699,14 @@ static func _appliquer_un_effet(
 				# à défaut, celle de la capacité qui l'a lancé (voir EffetCapacite.categorie_de_la_source). C'est
 				# elle qui traverse une résistance ou une immunité de catégorie inférieure — et « AUCUN », le
 				# défaut, ne traverse rien.
+				# ⭐⭐⭐⭐⭐ LA MATIÈRE DE LA CAPACITÉ DESCEND AUSSI (10 janv. 2027) : le trait d'une créature qui frappe
+				# « comme une arme d'adamantine » le dit sur sa fiche (`FicheCapacite.matiere`) ; un sort sans matière,
+				# un piège ou un autel n'en annoncent aucune et ne percent donc rien de ce côté-là.
+				var matiere_source := GameConstants.Matiere.AUCUNE
+				if capacite != null:
+					matiere_source = capacite.matiere
 				var defenses := ReglesCombat.mitiger(
-					brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite))
+					brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite), matiere_source)
 				# ⭐⭐⭐ LES DÉGÂTS D'UN SORT À JET D'ATTAQUE LANCÉ DEPUIS L'OMBRE SONT DOUBLÉS (décision de
 				# l'auteur : « seulement un sort à jet d'attaque ») : c'est la règle de combat.gd, mot pour mot.
 				# ⚠️⚠️ ELLE SE GARDE ELLE-MÊME : sans CAPACITÉ, avec un lanceur absent, ou pour une capacité qui

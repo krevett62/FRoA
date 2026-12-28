@@ -40,7 +40,8 @@ extends RefCounted
 static func cible_ponderee_dans(
 	equipe: Array[FicheEntite],
 	type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT,
-	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> FicheEntite:
 	var candidats: Array[FicheEntite] = []
 	var poids: Array[int] = []
@@ -53,7 +54,8 @@ static func cible_ponderee_dans(
 		# donc PAS écartée quand ce qui frappe est d'une catégorie supérieure — sa protection est percée, et l'IA
 		# doit la voir comme une cible ordinaire (voir GameConstants.rarete_perce). Sans catégorie donnée, c'est le
 		# comportement d'avant, au dé près.
-		if perso.get_resistance_totale(type_degat, categorie_source) >= 100:
+		# ⭐⭐⭐⭐⭐ ET LA MATIÈRE AVEC (10 janv. 2027) : une lame d'argent traverse ce que l'IA croyait infranchissable.
+		if perso.get_resistance_totale(type_degat, categorie_source, matiere_source) >= 100:
 			continue
 		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
 		candidats.append(perso)

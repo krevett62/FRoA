@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EffetCapacite" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_armesmag"]
+
+[resource]
+script = ExtResource("1_armesmag")
+type = 2
+cible_stat = 57
+types_degats_proteges = Array[int]([0, 1, 2])
+formule = "50"

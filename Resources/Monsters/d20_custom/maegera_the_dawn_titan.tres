@@ -31,6 +31,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_3mg3b")]([SubResource("Resource_av2i0"), SubResource("Resource_ziva_element")])
 basic_attack = true
+rarete = 2
 
 [sub_resource type="Resource" id="Resource_bpdhw"]
 script = ExtResource("1_v31b3")

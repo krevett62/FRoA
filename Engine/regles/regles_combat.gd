@@ -473,9 +473,13 @@ func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite,
 	# FicheEntite.categorie_de_l_attaque). Un lanceur absent — la question se pose pourtant sans lui — rend « aucun »,
 	# et le jugement redevient exactement celui d'avant.
 	var categorie_source := GameConstants.Rarete.AUCUN
+	var matiere_source := GameConstants.Matiere.AUCUNE
 	if attaquant != null:
 		categorie_source = attaquant.categorie_de_l_attaque(capacite)
-	return cible.get_resistance_totale(element, categorie_source) \
+		# ⭐⭐⭐⭐⭐ ET LA MATIÈRE AVEC (10 janv. 2027) : une lame d'argent traverse ce qu'un sort sans matière ne
+		# traverse pas, et l'IA doit le voir comme elle voit la catégorie — même source, même porte.
+		matiere_source = attaquant.matiere_de_l_attaque(capacite)
+	return cible.get_resistance_totale(element, categorie_source, matiere_source) \
 		<= GameConstants.RESISTANCE_QUI_ECARTE_UNE_CIBLE
 
 
@@ -818,11 +822,15 @@ func resister_par_sr(_attaquant: FicheEntite, _defenseur: FicheEntite, _penetrat
 ## ⚠️⚠️ LE DÉFAUT (AUCUN) LAISSE TOUT INCHANGÉ, et c'est ce que tous les appelants qui ne se prononcent pas — un
 ## piège, un événement de voyage, un effet par tour sans catégorie — continuent de passer : rien de ce qui existe
 ## aujourd'hui ne change de comportement.
+## ⭐⭐⭐⭐⭐ `matiere_de_la_source` EST LA MATIÈRE DE CE QUI FRAPPE (10 janv. 2027 — voir `GameConstants.Matiere`) : le
+## SECOND axe, à côté de la catégorie, et il descend jusqu'aux MÊMES deux juges. Une protection qui nomme les deux
+## exige les deux (`GameConstants.protection_percee`) ; le défaut AUCUNE ne change rien à ce qui existe.
 static func mitiger(
 	degats: int,
 	type_degat: GameConstants.TypeDegats,
 	cible: FicheEntite,
-	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_de_la_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> ResultatDefenses:
 	var resultat := ResultatDefenses.new()
 	var brut := maxi(0, degats)
@@ -834,11 +842,11 @@ static func mitiger(
 	# résistance, ni absorption. C'est ce qui la distingue d'une résistance de 100 %, qui laisse l'absorption
 	# parler (une peau de flammes à +50 transforme bien 150 % en PV rendus) : une créature insensible au feu ne
 	# se nourrit pas du feu.
-	if cible.est_immunise_au_type_de_degats(type_degat, categorie_de_la_source):
+	if cible.est_immunise_au_type_de_degats(type_degat, categorie_de_la_source, matiere_de_la_source):
 		resultat.immunise = true
 		return resultat
 
-	var resistance := cible.get_resistance_totale(type_degat, categorie_de_la_source)
+	var resistance := cible.get_resistance_totale(type_degat, categorie_de_la_source, matiere_de_la_source)
 	if resistance > 100:
 		resultat.soins = floori(brut * (resistance - 100) / 100.0)
 		resultat.degats = 0
@@ -848,7 +856,7 @@ static func mitiger(
 	# qu'annonce son `drlevel` (voir FicheEntite.get_reduction_totale et FicheEntite.drlevel) — c'est le « DR n/magie »
 	# des blocs de statistiques, et la catégorie de la source est la même que celle qui perce les résistances.
 	var apres_reduction := maxi(
-		0, brut - cible.get_reduction_totale(type_degat, categorie_de_la_source))
+		0, brut - cible.get_reduction_totale(type_degat, categorie_de_la_source, matiere_de_la_source))
 	resultat.degats = maxi(0, floori(apres_reduction * (1.0 - (resistance / 100.0))))
 	return resultat
 
@@ -861,9 +869,10 @@ func resoudre_defenses(
 	degats: int,
 	type_degat: GameConstants.TypeDegats,
 	cible: FicheEntite,
-	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_de_la_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> ResultatDefenses:
-	return mitiger(degats, type_degat, cible, categorie_de_la_source)
+	return mitiger(degats, type_degat, cible, categorie_de_la_source, matiere_de_la_source)
 
 
 ## Raccourci pour les appelants qui ne se soucient que des dégâts. ATTENTION : les PV rendus
@@ -873,6 +882,7 @@ func appliquer_defenses(
 	degats: int,
 	type_degat: GameConstants.TypeDegats,
 	cible: FicheEntite,
-	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_de_la_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> int:
-	return mitiger(degats, type_degat, cible, categorie_de_la_source).degats
+	return mitiger(degats, type_degat, cible, categorie_de_la_source, matiere_de_la_source).degats

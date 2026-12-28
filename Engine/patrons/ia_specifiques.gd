@@ -196,7 +196,8 @@ static func lancer_pouvoir(combat: Node, monstre: FicheEntite, nom: String,
 		# est déjà tiré — donc l'IA ne s'interdit plus une cible que ce pouvoir-là traverse (voir
 		# GameConstants.rarete_perce et IaDeMonstre.cible_ponderee_dans).
 		var cible := cible_du_groupe(
-			combat, GameConstants.TypeDegats.TRANCHANT, monstre.categorie_de_l_attaque(pouvoir))
+			combat, GameConstants.TypeDegats.TRANCHANT, monstre.categorie_de_l_attaque(pouvoir),
+			monstre.matiere_de_l_attaque(pouvoir))
 		if cible != null:
 			visees = [cible] as Array[FicheEntite]
 	await combat.lancer_et_annoncer(monstre, pouvoir, visees)
@@ -291,8 +292,10 @@ static func _consommer(combat: Node, monstre: FicheEntite) -> void:
 ## patron qui n'a pas encore de pouvoir en main la laisse à son défaut, et le tirage reste celui d'avant.
 static func cible_du_groupe(combat: Node,
 		element: GameConstants.TypeDegats = GameConstants.TypeDegats.TRANCHANT,
-		categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN) -> FicheEntite:
-	return combat.choisir_cible_equipe_ponderee(combat.les_joueurs_du_combat(), element, categorie_source)
+		categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+		matiere_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE) -> FicheEntite:
+	return combat.choisir_cible_equipe_ponderee(
+		combat.les_joueurs_du_combat(), element, categorie_source, matiere_source)
 
 
 ## Les membres VIVANTS de l'équipe du joueur (le « on frappe tout le monde » du classeur).

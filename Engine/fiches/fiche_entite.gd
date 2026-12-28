@@ -484,6 +484,18 @@ func get_animations_tactiques() -> SpriteFrames:
 ## totalise ensemble. Une DR portée par un effet se franchit donc par CE niveau-ci, et non (encore) par la catégorie
 ## de l'effet lui-même. Reste à zéro : rien n'est franchi, personne n'est lésé.
 @export var drlevel: int = 0
+## ⭐⭐⭐⭐⭐ LA MATIÈRE QUI FRANCHIT LA « DR n » DE LA FICHE (10 janv. 2027, demande de l'auteur : « as-tu aussi ajouté la
+## matière au dr ? ») : le PENDANT DE `drlevel` SUR LE SECOND AXE (`GameConstants.Matiere`).
+##
+## Elle se lit comme le « DR 5/argent » d'un bloc de statistiques : une source de CETTE matière ignore la DR de la fiche
+## entière, comme si elle n'en avait aucune.
+## ⚠️⚠️ QUAND `drlevel` ET `drmatiere` SONT TOUS DEUX NOMMÉS, IL FAUT LES DEUX POUR FRANCHIR LA DR — c'est le ET des
+## protections, ici comme ailleurs (voir `_la_dr_est_franchie`, la seule à poser la question).
+## ⚠️ `AUCUNE` — le défaut de tout ce qui existe — veut dire « aucune matière ne la franchit » : la DR tient devant tout
+## ce qui n'est pas nommé, et rien ne change pour les données d'aujourd'hui.
+## ⚠️⚠️ ELLE NE TOUCHE PAS À L'ER : la résistance élémentaire reste un pourcentage et garde `erlevel` pour seul seuil
+## (décision de l'auteur : « uniquement le dr évidemment rien à voir avec er cette fois »).
+@export var drmatiere: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ## ⭐⭐⭐⭐⭐ LA « ER n » DE LA FICHE (7 janv. 2027 — demande de l'auteur : « pour er et erlevel oui on peut faire ») :
 ## une RÉSISTANCE ÉLÉMENTAIRE, sur la catégorie ER — les CINQ éléments du d20 d'un seul coup, voir
 ## `GameConstants.TYPES_ELEMENTAIRES` (feu, froid, électricité, acide, poison).
@@ -3850,9 +3862,14 @@ func get_sp_max_totale() -> int:
 ## « ER n » de la fiche, son champ `er` — protège les cinq éléments d'un seul coup (`GameConstants.TYPES_ELEMENTAIRES`),
 ## et se franchit par `erlevel` exactement comme la DR par `drlevel` (voir `_l_er_est_franchie`, la seule à poser la
 ## question). C'est le pendant de la DR, qui retire des POINTS aux trois types physiques (`get_reduction_totale`).
+##
+## ⭐⭐⭐⭐⭐ `matiere_de_la_source` EST LA MATIÈRE DE CE QUI FRAPPE (10 janv. 2027 — voir `GameConstants.Matiere`) : le
+## SECOND axe, à côté de la catégorie, et il ne la remplace pas — une protection qui nomme les DEUX exige les DEUX
+## (`GameConstants.protection_percee`, la seule règle). Le défaut AUCUNE laisse tout exactement comme avant.
 func get_resistance_totale(
 	type_degat: GameConstants.TypeDegats,
-	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_de_la_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> int:
 	var total: int = resistances.get(type_degat, 0)
 
@@ -3893,9 +3910,12 @@ func get_resistance_totale(
 
 		# ⭐⭐⭐⭐⭐ LA PROTECTION PERCÉE NE COMPTE PAS D'UN POINT (7 janv. 2027) : c'est ICI, et une seule fois pour
 		# les quatre branches qui suivent — une résistance globale, une absorption, la catégorie ER et la résistance
-		# aux types nommés. La catégorie de la protection est celle de SON EFFET (`eff.rarete`), celle de la source
-		# vient de l'appelant, et `rarete_perce` demande une catégorie des deux côtés.
-		if GameConstants.rarete_perce(categorie_de_la_source, eff.rarete):
+		# aux types nommés. Les DEUX axes de la protection sont ceux de SON EFFET (`eff.rarete` et
+		# `eff.matiere_qui_perce`), ceux de la source viennent de l'appelant, et `protection_percee` est la règle
+		# unique : chaque axe que la protection annonce doit être rempli (le ET de l'auteur), et une protection qui
+		# ne se prononce sur aucun des deux n'est jamais percée.
+		if GameConstants.protection_percee(
+				categorie_de_la_source, matiere_de_la_source, eff.rarete, eff.matiere_qui_perce):
 			continue
 
 		var modificateur: int = modif.valeur
@@ -3988,9 +4008,13 @@ func _definition_de_race() -> DefinitionRace:
 ## exactement la réduction qu'il avait.
 ## ⚠️ La RÉDUCTION d'un OBJET (`bonus_reductions`) suit la catégorie de L'OBJET, comme sa résistance fixe : une
 ## protection d'artefact ne se franchit pas avec une arme commune.
+## ⭐⭐⭐⭐⭐ `matiere_source` EST LA MATIÈRE DE CE QUI FRAPPE (10 janv. 2027), le SECOND axe de la DR : elle franchit la
+## « DR n » quand `drmatiere` la nomme, exactement comme `categorie_source` la franchit au niveau de `drlevel` — et les
+## DEUX ensemble quand la DR annonce les deux (voir `_la_dr_est_franchie`).
 func get_reduction_totale(
 	type_degat: GameConstants.TypeDegats,
-	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> int:
 	var total: int = reduction.get(type_degat, 0)
 
@@ -4004,7 +4028,7 @@ func get_reduction_totale(
 	if type_degat in [
 		GameConstants.TypeDegats.TRANCHANT, GameConstants.TypeDegats.PERFORANT,
 		GameConstants.TypeDegats.CONTONDANT] \
-			and not _la_dr_est_franchie(categorie_source):
+			and not _la_dr_est_franchie(categorie_source, matiere_source):
 		total += get_stat_totale("dr")
 
 	return total
@@ -4018,10 +4042,25 @@ func get_reduction_totale(
 ## du « DR n/magie » (`drlevel = MAGIQUE` ⇒ toute source au moins magique passe).
 ## ⚠️ `drlevel` à zéro — le défaut de tout ce qui existe — veut dire « jamais franchie » : la réduction tient, quel
 ## que soit ce qui frappe, et rien ne change pour les données d'aujourd'hui.
-func _la_dr_est_franchie(categorie_source: GameConstants.Rarete) -> bool:
-	if drlevel <= 0:
+##
+## ⭐⭐⭐⭐⭐ ELLE PORTE LES DEUX AXES DEPUIS LE 10 JANV. 2027 (`drlevel` ET `drmatiere`), avec le ET de l'auteur : chaque
+## axe que la DR NOMME est une condition à remplir — « si on a quelque chose de spécifié en matériau et rareté on
+## applique un ET il faut les 2 propriétés pour percer ». ⚠️ Le seuil de la CATÉGORIE reste INCLUSIF (`>=`, propre à
+## `drlevel` : le nombre nomme le premier niveau qui franchit), là où la matière est une ÉGALITÉ (`matiere_perce`).
+## ⚠️ Aucun des deux nommés (le défaut) ⇒ la DR n'est franchie par personne.
+func _la_dr_est_franchie(
+	categorie_source: GameConstants.Rarete,
+	matiere_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
+) -> bool:
+	var par_la_rarete := drlevel > 0
+	var par_la_matiere := drmatiere != GameConstants.Matiere.AUCUNE
+	if not par_la_rarete and not par_la_matiere:
 		return false
-	return int(categorie_source) >= drlevel
+	if par_la_rarete and int(categorie_source) < drlevel:
+		return false
+	if par_la_matiere and not GameConstants.matiere_perce(matiere_source, drmatiere):
+		return false
+	return true
 
 
 ## ⭐⭐⭐⭐⭐ LA « ER n » DE CETTE FICHE EST-ELLE FRANCHIE ? — la question de `erlevel`, le pendant EXACT de
@@ -6651,6 +6690,17 @@ func get_categorie_de_l_attaque_de_base(main_secondaire: bool = false) -> GameCo
 	return arme.rarete if arme != null else GameConstants.Rarete.AUCUN
 
 
+## ⭐⭐⭐⭐⭐ LA MATIÈRE DE L'ATTAQUE DE BASE, SANS RIEN LANCER (10 janv. 2027) : celle de l'ARME TENUE (une épée
+## ARGENTÉE), ou « AUCUNE » quand la créature frappe à mains nues. C'est le pendant EXACT de
+## `get_categorie_de_l_attaque_de_base` — même porte, même prudence : `attaquer_avec_arme` LANCE LES DÉS, et demander
+## la matière d'un coup ne doit pas jeter ses dégâts.
+## ⚠️ `main_secondaire` DÉSIGNE LA MAIN QUI FRAPPE : l'attaque de la main gauche prend la matière DE SA DAGUE, jamais
+## celle de la main droite.
+func get_matiere_de_l_attaque_de_base(main_secondaire: bool = false) -> GameConstants.Matiere:
+	var arme := get_arme_secondaire() if main_secondaire else get_arme_equipee()
+	return arme.matiere if arme != null else GameConstants.Matiere.AUCUNE
+
+
 ## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CE QUI FRAPPE, VUE DEPUIS CETTE FICHE — c'est LA question du combat, et la seule : la
 ## catégorie de la CAPACITÉ quand elle en lance une (`FicheCapacite.rarete`, le sort), celle de SON ARME sinon (un
 ## coup d'arme n'a pas de capacité). Elle descend ensuite jusqu'aux protections de la cible, qui seules savent si
@@ -6664,6 +6714,18 @@ func categorie_de_l_attaque(capacite: FicheCapacite = null) -> GameConstants.Rar
 	if capacite != null:
 		return capacite.rarete
 	return get_categorie_de_l_attaque_de_base()
+
+
+## ⭐⭐⭐⭐⭐ LA MATIÈRE DE CE QUI FRAPPE, VUE DEPUIS CETTE FICHE (10 janv. 2027) : le pendant de `categorie_de_l_attaque`
+## pour le second axe — la matière de la CAPACITÉ quand elle en lance une (`FicheCapacite.matiere`, le trait d'un
+## monstre), celle de SON ARME sinon (`FicheItem.matiere`). Elle descend jusqu'aux protections de la cible, qui seules
+## savent si elle les traverse (voir `GameConstants.matiere_perce` et `GameConstants.protection_percee`).
+## ⚠️⚠️ « AUCUNE » (le défaut) VEUT DIRE « CETTE SOURCE NE SE PRONONCE PAS » : elle ne perce alors aucune protection
+## qui nomme une matière, et rien du jeu d'aujourd'hui ne change.
+func matiere_de_l_attaque(capacite: FicheCapacite = null) -> GameConstants.Matiere:
+	if capacite != null:
+		return capacite.matiere
+	return get_matiere_de_l_attaque_de_base()
 
 
 ## Effectue une attaque avec l'arme équipée (ou les dégâts naturels/innés de l'entité).
@@ -6693,6 +6755,9 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 			# protection d'un type de dégâts inférieur (voir GameConstants.rarete_perce), et elle se lit ici sans
 			# rien lancer — la MÊME porte que le type, juste au-dessus.
 			"rarete": get_categorie_de_l_attaque_de_base(main_secondaire),
+			# ⭐⭐⭐⭐⭐ ET SA MATIÈRE AVEC (10 janv. 2027) : une lame d'argent perce ce que la magie ne perce pas, et
+			# c'est la matière de l'arme qui le dit — même porte que la rareté, sans rien lancer.
+			"matiere": get_matiere_de_l_attaque_de_base(main_secondaire),
 			"portee": arme.portee
 		}
 	else:
@@ -6704,6 +6769,8 @@ func attaquer_avec_arme(main_secondaire: bool = false) -> Dictionary:
 			"type": get_type_de_l_attaque_de_base(main_secondaire),
 			# Une attaque NATURELLE n'a pas d'arme : aucune catégorie ne se prononce (voir la porte ci-dessus).
 			"rarete": get_categorie_de_l_attaque_de_base(main_secondaire),
+			# …ni aucune matière (le défaut AUCUNE, comme la catégorie).
+			"matiere": get_matiere_de_l_attaque_de_base(main_secondaire),
 			"portee": portee
 		}
 
@@ -7118,14 +7185,18 @@ func mot_immunise_parmi(des_types: Array[String]) -> String:
 ## ⚠️⚠️ ET LES DEUX CÔTÉS SONT EXIGÉS : une immunité qui ne se prononce pas (AUCUN, le défaut de tout ce qui existe
 ## aujourd'hui) n'est JAMAIS percée, et une source muette ne perce rien. C'est ce qui garantit que rien ne change
 ## tant que l'auteur ne remplit pas les catégories.
+## ⭐⭐⭐⭐⭐ `matiere_de_la_source` EST LA MATIÈRE DE CE QUI FRAPPE (10 janv. 2027), le SECOND axe — même règle que la
+## résistance : `GameConstants.protection_percee`, et chaque axe que l'immunité annonce doit être rempli.
 func est_immunise_au_type_de_degats(
 	type_degat: GameConstants.TypeDegats,
-	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+	categorie_de_la_source: GameConstants.Rarete = GameConstants.Rarete.AUCUN,
+	matiere_de_la_source: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ) -> bool:
 	for effet in _les_effets_qui_me_protegent():
 		if effet.type == GameConstants.Effect.IMMUNITE_TYPE_DEGATS \
 				and effet.types_degats_proteges.has(type_degat) \
-				and not GameConstants.rarete_perce(categorie_de_la_source, effet.rarete):
+				and not GameConstants.protection_percee(
+					categorie_de_la_source, matiere_de_la_source, effet.rarete, effet.matiere_qui_perce):
 			return true
 	return false
 

@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_qyh2o"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_mbta4"]
 [ext_resource type="Texture2D" uid="uid://dbca8tfbhha0k" path="res://Assets/Sprites/Monsters/DnD/Jackalwere.png" id="9_dnd"]
-[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques.tres" id="10_armes_non_magiques"]
+[ext_resource type="Resource" path="res://Resources/Effects/immunite_armes_non_magiques_non_argentees.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_r71xi"]
 script = ExtResource("2_b4ej7")

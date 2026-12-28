@@ -932,7 +932,15 @@ func _texte_onglet_caracteristiques() -> String:
 		# dirait rien, et ces deux champs valent zéro partout aujourd'hui.
 		# ⭐ L'ER S'ÉCRIT EN POURCENTAGE, comme la RM et la DIS au-dessus : elle prend une PART des cinq éléments, là
 		# où la DR retire des POINTS aux trois physiques — la ligne le dit, sinon les deux chiffres se liraient pareil.
-		var niveau_dr := "" if p.drlevel <= 0 else " (%s)" % GameConstants.get_nom_rarete(p.drlevel)
+		# ⭐⭐⭐⭐⭐ ET SA MATIÈRE À CÔTÉ DE SON NIVEAU (10 janv. 2027 — voir `FicheEntite.drmatiere`) : « DR : 5 (Magique,
+		# Argentée) », ou l'un des deux seulement s'il n'y a que lui. Même règle de silence : rien de renseigné, rien
+		# d'écrit. ⚠️ L'ER, elle, n'a PAS de matière (décision de l'auteur).
+		var morceaux_de_la_dr := PackedStringArray()
+		if p.drlevel > 0:
+			morceaux_de_la_dr.append(GameConstants.get_nom_rarete(p.drlevel))
+		if p.drmatiere != GameConstants.Matiere.AUCUNE:
+			morceaux_de_la_dr.append(GameConstants.get_nom_matiere(p.drmatiere))
+		var niveau_dr := "" if morceaux_de_la_dr.is_empty() else " (%s)" % ", ".join(morceaux_de_la_dr)
 		var niveau_er := "" if p.erlevel <= 0 else " (%s)" % GameConstants.get_nom_rarete(p.erlevel)
 		lignes.append("DR : %d%s   ER : %d %%%s" % [
 			p.get_stat_totale("dr"), niveau_dr, p.get_stat_totale("er"), niveau_er

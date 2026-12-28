@@ -29,6 +29,12 @@ type_degats = 2
 formule = "1d6+1"
 stat_effet = 5
 
+[sub_resource type="Resource" id="Resource_n0ylc_lame"]
+script = ExtResource("2_k51fr")
+type_degats = 1
+formule = "1d6+1"
+stat_effet = 5
+
 [sub_resource type="Resource" id="Resource_gnilr"]
 script = ExtResource("1_phhvo")
 nom = "Sword Cane"
@@ -39,6 +45,19 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_k51fr")]([SubResource("Resource_n0ylc")])
 basic_attack = true
+stat_attaque = 1
+
+[sub_resource type="Resource" id="Resource_gnilr_lame"]
+script = ExtResource("1_phhvo")
+nom = "Sword Cane (lame argentée)"
+description = "La lame argentée de sa canne-épée : mêmes chiffres, en perforant.
+(bonus d'attaque +4, 1d6+1, Perforant — arme argentée)"
+categorie = "Compétence"
+cost = 4
+cible = 2
+effets_hit = Array[ExtResource("2_k51fr")]([SubResource("Resource_n0ylc_lame")])
+basic_attack = true
+matiere = 1
 stat_attaque = 1
 
 [sub_resource type="Resource" id="Resource_2gwx7"]
@@ -105,7 +124,7 @@ caracteristiques_maitrisees = Array[String](["constitution", "sagesse"])
 degats = "1d6+1"
 spell_slots_max = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
 spell_slots_actuels = Array[int]([4, 3, 3, 3, 1, 0, 0, 0, 0, 0])
-"capacites_innées" = Array[ExtResource("1_phhvo")]([SubResource("Resource_gnilr"), ExtResource("3_vqvii"), ExtResource("4_no4nq"), ExtResource("5_3qwro"), ExtResource("6_q62i5"), ExtResource("7_mvkeh"), ExtResource("8_j5fs2"), ExtResource("9_h1tdv"), ExtResource("10_xcy65"), ExtResource("11_dqfpf"), ExtResource("12_8tn1y"), ExtResource("13_86f4q"), ExtResource("14_e2p2p"), ExtResource("15_7afup"), ExtResource("16_dethc"), ExtResource("17_7kmbu"), ExtResource("18_u7wda"), ExtResource("19_jqt5k"), SubResource("Resource_2gwx7"), SubResource("Resource_xkdsl"), SubResource("Resource_4a7lp"), SubResource("Resource_jfhbx")])
+"capacites_innées" = Array[ExtResource("1_phhvo")]([SubResource("Resource_gnilr"), SubResource("Resource_gnilr_lame"), ExtResource("3_vqvii"), ExtResource("4_no4nq"), ExtResource("5_3qwro"), ExtResource("6_q62i5"), ExtResource("7_mvkeh"), ExtResource("8_j5fs2"), ExtResource("9_h1tdv"), ExtResource("10_xcy65"), ExtResource("11_dqfpf"), ExtResource("12_8tn1y"), ExtResource("13_86f4q"), ExtResource("14_e2p2p"), ExtResource("15_7afup"), ExtResource("16_dethc"), ExtResource("17_7kmbu"), ExtResource("18_u7wda"), ExtResource("19_jqt5k"), SubResource("Resource_2gwx7"), SubResource("Resource_xkdsl"), SubResource("Resource_4a7lp"), SubResource("Resource_jfhbx")])
 goldvalue = "0"
 xp_donnee = 1800
 caracteristique_incantation = 4

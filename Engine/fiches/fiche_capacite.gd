@@ -94,6 +94,13 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## des deux vaut AUCUN — le défaut (voir `GameConstants.rarete_perce`).
 ## ⚠️ Un coup d'ARME n'a pas de capacité : sa catégorie est celle de l'arme (`FicheItem.rarete`).
 @export var rarete: GameConstants.Rarete = GameConstants.Rarete.AUCUN
+## ⭐⭐⭐⭐⭐ LA MATIÈRE DE CETTE CAPACITÉ (10 janv. 2027 — voir `GameConstants.Matiere`) : le SECOND axe, à côté de
+## `rarete`, et jamais mélangé avec elle. C'est ce qui permet à un trait de créature de dire que ses coups comptent
+## comme une arme d'argent ou d'adamantine (5e, Ogremoch : « slam attacks are treated as magical and ADAMANTINE »).
+## ⚠️ « AUCUNE » (le défaut) veut dire « cette capacité ne se prononce pas » : elle ne perce alors aucune protection
+## qui nomme une matière, et rien de ce qui existe aujourd'hui ne change.
+## ⚠️ Un coup d'ARME n'a pas de capacité : sa matière est celle de l'arme (`FicheItem.matiere`).
+@export var matiere: GameConstants.Matiere = GameConstants.Matiere.AUCUNE
 ## La classe de cette capacité, en UNE seule (`ALL` = toutes) : la forme simple, à côté de la liste `classes` — les deux se lisent ensemble (voir `get_classes`).
 @export var classe: GameConstants.Classes = GameConstants.Classes.ALL
 ## ⭐⭐ LES CLASSES DONT CE SORT FAIT PARTIE, EN PLUS (demande de l'auteur, 9 déc. 2026 : « il faudrait

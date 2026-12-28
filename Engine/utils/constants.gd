@@ -2350,6 +2350,25 @@ enum Rarete {
 }
 
 
+## ⭐⭐⭐⭐⭐ LES MATIÈRES D'ARME — LE SECOND AXE, À CÔTÉ DE `Rarete` (10 janv. 2027, demande de l'auteur : « il faut
+## faire une catégorie en parallèle »).
+##
+## Une matière répond à une AUTRE question que la rareté, et les deux ne se mélangent JAMAIS : la rareté dit « assez
+## puissant pour percer ? », la matière dit « de quoi la lame est-elle faite ? ». Une arme DIVINE en fer ne blesse pas
+## un loup-garou mieux qu'une hache ordinaire, et une lame d'argent reste une lame d'argent — voir `matiere_perce`.
+##
+## ⭐ LES DEUX MATIÈRES SONT CELLES DU COMPENDIUM 5e (mesuré : 27 créatures « silvered », 8 « adamantine ») : les
+## lycanthropes et la plupart des diables veulent de l'ARGENT, les golems, la gargouille, l'horreur casquée, le xorn
+## et Ogremoch de l'ADAMANTINE. Une valeur s'ajoute À LA FIN (l'énuméré se sauvegarde en indices).
+## ⚠️ AUCUNE est le DÉFAUT et veut dire « je ne me prononce pas » : ni une arme ni une protection qui se taisent ne
+## percent quoi que ce soit (même garantie que `Rarete.AUCUN`).
+enum Matiere {
+	AUCUNE, # 0 — « je ne me prononce pas »
+	ARGENT, # 1 — les armes argentées
+	ADAMANTINE, # 2 — les armes en adamantine
+}
+
+
 ## La couleur d'une rareté, pour les écrans qui l'affichent — INDEXÉE PAR L'ÉNUMÉRÉ, comme lui.
 ## ⚠️ Elle n'est lue par personne aujourd'hui : c'est la table que l'auteur tenait à la main, mise à la bonne clé
 ## le jour où l'échelle est devenue unique (voir `get_couleur_rarete`).
@@ -3772,6 +3791,62 @@ static func rarete_perce(categorie_de_la_source: Rarete, categorie_de_la_protect
 	if categorie_de_la_source == Rarete.AUCUN or categorie_de_la_protection == Rarete.AUCUN:
 		return false
 	return int(categorie_de_la_source) > int(categorie_de_la_protection)
+
+
+## ⭐⭐⭐⭐⭐ UNE SOURCE DE CETTE MATIÈRE PERCE-T-ELLE CETTE PROTECTION ? — LA RÈGLE DU SECOND AXE, écrite une seule
+## fois (10 janv. 2027).
+##
+## ⚠️ CE N'EST PAS UNE ÉCHELLE COMME `Rarete` : LES MATIÈRES NE SE COMPARENT PAS, ELLES SE RECONNAISSENT. Une lame
+## d'argent perce une protection qui nomme l'argent, et rien de plus ; l'argent ne « dépasse » pas l'adamantine, il
+## est autre chose. C'est pourquoi la règle est une ÉGALITÉ, là où `rarete_perce` est une supériorité.
+## ⚠️⚠️ « AUCUNE » (le défaut d'une source comme d'une protection) ne perce rien et n'est jamais percée — la même
+## garantie des deux côtés que pour la rareté : rien de ce qui existe aujourd'hui ne change.
+static func matiere_perce(matiere_de_la_source: Matiere, matiere_qui_perce: Matiere) -> bool:
+	if matiere_de_la_source == Matiere.AUCUNE or matiere_qui_perce == Matiere.AUCUNE:
+		return false
+	return matiere_de_la_source == matiere_qui_perce
+
+
+## ⭐⭐⭐⭐⭐ UNE PROTECTION EST-ELLE PERCÉE PAR CE QUI FRAPPE ? — LA QUESTION DU COMBAT, ET ELLE PORTE SUR LES DEUX AXES
+## À LA FOIS (10 janv. 2027, décision de l'auteur, ses mots : « si on a quelque chose de spécifié en matériau et rareté
+## on applique un ET il faut les 2 propriétés pour percer »).
+##
+## Chaque axe que la protection NOMME est une condition à remplir :
+##   • `categorie_de_la_protection` = COMMUN (par exemple) ⇒ il faut une source d'une catégorie STRICTEMENT
+##     supérieure (`rarete_perce`) ;
+##   • `matiere_qui_perce` = ARGENT ⇒ il faut une source de cette matière-là (`matiere_perce`) ;
+##   • les DEUX annoncés ⇒ LES DEUX À LA FOIS, c'est le ET de l'auteur ;
+##   • rien d'annoncé (AUCUN et AUCUNE, le défaut de tout ce qui existe) ⇒ la protection n'est PERCÉE par personne.
+## ⚠️⚠️ C'EST LA SEULE FONCTION QUE LISENT LES JUGES (immunité et résistance, voir FicheEntite) : la règle ne
+## s'écrit plus qu'ici, et elle remplace `rarete_perce` seul — qui reste appelé pour l'axe de la rareté.
+static func protection_percee(
+	categorie_de_la_source: Rarete,
+	matiere_de_la_source: Matiere,
+	categorie_de_la_protection: Rarete,
+	matiere_qui_perce: Matiere
+) -> bool:
+	var par_la_rarete := categorie_de_la_protection != Rarete.AUCUN
+	var par_la_matiere := matiere_qui_perce != Matiere.AUCUNE
+	if not par_la_rarete and not par_la_matiere:
+		return false
+	if par_la_rarete and not rarete_perce(categorie_de_la_source, categorie_de_la_protection):
+		return false
+	if par_la_matiere and not matiere_perce(matiere_de_la_source, matiere_qui_perce):
+		return false
+	return true
+
+
+## Le nom d'une matière, tel qu'on l'écrirait dans un écran ou un journal — même discipline que `get_nom_rarete` : le
+## mot vit ICI et nulle part ailleurs, et le défaut a un nom lui aussi.
+static func get_nom_matiere(matiere: Matiere) -> String:
+	match matiere:
+		Matiere.ARGENT:
+			return "Argentée"
+		Matiere.ADAMANTINE:
+			return "Adamantine"
+		Matiere.AUCUNE:
+			return "Aucune"
+	return "Aucune"
 
 
 ## Le nom d'une rareté, tel qu'on l'écrirait dans un écran ou un journal. Le mot vit ICI et nulle

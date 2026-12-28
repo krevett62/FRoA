@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="4_j64t0"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="5_r5hyh"]
 [ext_resource type="Texture2D" uid="uid://b4krma2aor4yr" path="res://Assets/Sprites/Monsters/DnD/Helmed_Horror.png" id="9_dnd"]
-[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques.tres" id="10_armes_non_magiques"]
+[ext_resource type="Resource" path="res://Resources/Effects/resistance_armes_non_magiques_non_adamantines.tres" id="10_armes_non_magiques"]
 
 [sub_resource type="Resource" id="Resource_lfk7n"]
 script = ExtResource("2_j7fvd")

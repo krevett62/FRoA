@@ -35,6 +35,7 @@ cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_rtf0e")]([SubResource("Resource_o4j0v"), SubResource("Resource_ziva_element")])
 basic_attack = true
+rarete = 2
 stat_attaque = 8
 
 [sub_resource type="Resource" id="Resource_0yl3n"]
