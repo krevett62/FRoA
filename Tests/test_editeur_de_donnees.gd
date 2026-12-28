@@ -848,6 +848,326 @@ func test_le_menu_f10_ouvre_l_editeur() -> void:
 
 
 ## ==============================================================================
+## LES LISTES D'ENTRÉES (Array[Dictionary]) ET L'ÉQUIPEMENT — la passe du 26 déc. 2026
+## ==============================================================================
+##
+## ⭐⭐⭐⭐⭐ CE QUE CES ESSAIS VERROUILLENT : les champs que le formulaire montrait en lecture seule (« N entrées — à
+## régler dans l'inspecteur de Godot ») se règlent maintenant à l'écran — chaque entrée est un bloc « clé : valeur »,
+## la valeur se règle selon son TYPE RÉEL, une entrée neuve reprend les clés de la première, et un dictionnaire de
+## RESSOURCES (l'équipement d'une créature) devient une ligne par emplacement avec le choix de ses fichiers.
+##
+## ⚠️ AUCUNE DONNÉE DU CATALOGUE N'EST RECOPIÉE : les fiches d'essai sont montées sur place (un objet d'essai, un
+## monstre neuf), seuls les fichiers RÉELS lus par le choix sont ceux que la table des familles désigne.
+
+func test_une_liste_d_entrees_se_regle_entree_par_entree() -> void:
+	var titre := "Une liste de dictionnaires se règle entrée par entrée : régler, ajouter, retirer"
+	_debut(titre)
+	var monstre := FicheEntite.new()
+	var objet := FicheItem.new()
+	objet.id = "objet_d_essai"
+	objet.nom = "Objet d'essai"
+	monstre.table_de_tresor = [
+		{"item": objet, "poids": 20, "qte": "1d2"},
+		{"item": objet, "poids": 5, "qte": "1"},
+	]
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(monstre)
+	var controle: Variant = formulaire.controles().get("table_de_tresor", null)
+	_verifier(controle is VBoxContainer, "⭐⭐ Le tableau de dictionnaires se monte en blocs (et non en « 2 entrées »)")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var boite := controle as VBoxContainer
+	var blocs := _blocs_d_entrees(boite)
+	_egal(blocs.size(), 2, "Un bloc par entrée")
+	var ajouter := _trouver_un_bouton(boite, "＋ Ajouter une entrée")
+	_verifier(ajouter != null, "⭐⭐ La liste propose d'ajouter une entrée")
+	if blocs.size() != 2 or ajouter == null:
+		formulaire.free()
+		_fin(titre)
+		return
+	# --- Les lignes du premier bloc : une par clé, avec son contrôle ---
+	var lignes := _lignes_d_une_entree(blocs[0])
+	_egal(lignes.size(), 3, "Le bloc porte une ligne par clé de l'entrée (item, poids, qte)")
+	var poids: SpinBox = null
+	for ligne in lignes:
+		if str(ligne["cle"]) == "poids" and ligne["controle"] is SpinBox:
+			poids = ligne["controle"] as SpinBox
+	_verifier(poids != null, "⭐⭐⭐ La valeur d'un nombre est un champ que l'on tourne")
+	if poids != null:
+		poids.value = 33.0
+		_egal(monstre.table_de_tresor[0].get("poids", -1), 33, "⭐⭐⭐ Tourner le champ l'écrit dans l'entrée de la fiche")
+		_egal(monstre.table_de_tresor[1].get("poids", -1), 5, "…et seulement la sienne")
+	# --- Un texte : le signal de la frappe écrit dans l'entrée ---
+	var qte: LineEdit = null
+	for ligne in _lignes_d_une_entree(blocs[1]):
+		if str(ligne["cle"]) == "qte" and ligne["controle"] is LineEdit:
+			qte = ligne["controle"] as LineEdit
+	_verifier(qte != null, "⭐⭐ La valeur d'un texte est un champ de saisie")
+	if qte != null:
+		qte.text = "2d3"
+		qte.text_changed.emit("2d3")
+		_egal(str(monstre.table_de_tresor[1].get("qte", "")), "2d3", "⭐ La frappe s'écrit dans l'entrée")
+	# --- Une ressource : le bouton ouvre la liste des fichiers de sa classe, et « — aucun — » la vide ---
+	var bouton_objet: Button = null
+	for ligne in _lignes_d_une_entree(blocs[1]):
+		if str(ligne["cle"]) == "item" and ligne["controle"] is Button:
+			bouton_objet = ligne["controle"] as Button
+	_verifier(bouton_objet != null, "⭐⭐⭐ La valeur d'une ressource est un bouton de choix")
+	_verifier(bouton_objet != null and bouton_objet.text.contains("Objet d'essai"), "…qui montre la ressource de l'entrée")
+	if bouton_objet != null:
+		bouton_objet.pressed.emit()
+		var menu := _menu_ouvert_de(formulaire)
+		_verifier(menu != null, "⭐⭐ Le bouton ouvre la liste des fichiers de sa classe")
+		if menu != null:
+			menu.id_pressed.emit(0)
+			_egal(monstre.table_de_tresor[1].get("item", objet), null, "⭐⭐⭐ « — aucun — » vide l'entrée")
+			_egal(monstre.table_de_tresor[0].get("item", null), objet, "…et ne touche pas à l'autre entrée")
+			_egal(bouton_objet.text, "— aucun —", "…le bouton se relit tout seul")
+	# --- Ajouter une entrée : les clés de la première, avec des valeurs NEUTRES ---
+	ajouter.pressed.emit()
+	_egal(monstre.table_de_tresor.size(), 3, "⭐⭐⭐ « ＋ Ajouter une entrée » ajoute une entrée")
+	_egal(monstre.table_de_tresor[2].keys(), monstre.table_de_tresor[0].keys(), "…avec les clés de la première, dans l'ordre")
+	_egal(monstre.table_de_tresor[2].get("item", "absent"), null, "…sans ressource")
+	_egal(int(monstre.table_de_tresor[2].get("poids", -1)), 0, "…un poids neutre")
+	_egal(str(monstre.table_de_tresor[2].get("qte", "x")), "", "…un texte vide")
+	_egal(monstre.table_de_tresor[0].get("poids", -1), 33, "…et la première entrée n'a pas bougé")
+	_egal(_blocs_d_entrees(boite).size(), 3, "⭐⭐ La liste s'est rebâtie : trois blocs à l'écran")
+	# --- Retirer une entrée par le ✕ de son bloc ---
+	var retirer: Button = _trouver_un_bouton(blocs[0], "✕")
+	_verifier(retirer != null, "Chaque bloc porte son bouton de retrait")
+	if retirer != null:
+		retirer.pressed.emit()
+	_egal(monstre.table_de_tresor.size(), 2, "⭐⭐ Le ✕ retire l'entrée de son bloc")
+	_egal(monstre.table_de_tresor[0].get("poids", -1), 5, "…et c'est bien la première qui est partie")
+	_egal(_blocs_d_entrees(boite).size(), 2, "…les blocs se sont rebâtis une seconde fois")
+	formulaire.free()
+
+	# --- Une liste VIDE ne dit pas ses clés : elle le dit, et n'invente pas d'entrée ---
+	var vierge := FormulaireDeRessource.new()
+	add_child(vierge)
+	vierge.poser(FicheEntite.new())
+	var vide: Variant = vierge.controles().get("table_de_tresor", null)
+	_verifier(vide is VBoxContainer, "Une liste vide a quand même son bloc")
+	if vide is VBoxContainer:
+		_verifier(_texte_de(vide).contains("aucune entrée"), "⭐⭐ Une liste vide le dit au lieu d'inventer une entrée")
+		_verifier(_trouver_un_bouton(vide as VBoxContainer, "＋ Ajouter une entrée") == null,
+			"…et ne propose rien à ajouter (elle ne saurait pas quelles clés poser)")
+	vierge.free()
+
+	# --- Une table IMBRIQUÉE dans une entrée reste en lecture seule, avec son compte ---
+	var rencontre := FicheRencontre.new()
+	rencontre.rencontres_possibles = [{"nom": "Essai", "poids": 10, "groupes": [{"fiche": null, "quantite": 2}]}]
+	var avec_groupes := FormulaireDeRessource.new()
+	add_child(avec_groupes)
+	avec_groupes.poser(rencontre)
+	var bloc_des_rencontres: Variant = avec_groupes.controles().get("rencontres_possibles", null)
+	if bloc_des_rencontres is VBoxContainer:
+		var premiere := _blocs_d_entrees(bloc_des_rencontres as VBoxContainer)
+		_verifier(premiere.size() == 1, "La liste des rencontres se monte aussi en blocs")
+		var groupes: Control = null
+		if premiere.size() == 1:
+			for ligne in _lignes_d_une_entree(premiere[0]):
+				if str(ligne["cle"]) == "groupes":
+					groupes = ligne["controle"] as Control
+		_verifier(groupes is Label, "⭐⭐ Une table imbriquée dans une entrée reste affichée sans être modifiable")
+		_verifier(groupes is Label and (groupes as Label).text.contains("1"), "…avec son nombre d'éléments")
+	else:
+		_verifier(false, "⭐⭐ La liste des rencontres possibles doit se monter en blocs")
+	avec_groupes.free()
+	_fin(titre)
+
+
+func test_un_equipement_se_choisit_emplacement_par_emplacement() -> void:
+	var titre := "Un dictionnaire de ressources (l'équipement) se règle emplacement par emplacement"
+	_debut(titre)
+	# ⚠️ Les emplacements ne sont pas écrits ici : on prend les deux premiers de la table du jeu.
+	var cles: Array = GameConstants.NOMS_SLOTS.keys()
+	var emplacement: int = int(cles[0])
+	var nom_du_slot: String = str(GameConstants.NOMS_SLOTS[emplacement])
+	var monstre := FicheEntite.new()
+	monstre.equipement = {emplacement: null}
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(monstre)
+	var controle: Variant = formulaire.controles().get("equipement", null)
+	_verifier(controle is VBoxContainer, "⭐⭐ L'équipement se monte en lignes (et non « 1 entrées — inspecteur de Godot »)")
+	if not (controle is VBoxContainer):
+		formulaire.free()
+		_fin(titre)
+		return
+	var boite := controle as VBoxContainer
+	var menus: Array[OptionButton] = []
+	var boutons: Array[Button] = []
+	for ligne in boite.get_children():
+		if not (ligne is HBoxContainer):
+			continue
+		for champ in ligne.get_children():
+			if champ is OptionButton:
+				menus.append(champ as OptionButton)
+			elif champ is Button and (champ as Button).text != "✕":
+				boutons.append(champ as Button)
+	_egal(menus.size(), 1, "Une ligne par emplacement, avec son menu de clé")
+	_egal(boutons.size(), 1, "…et son bouton de valeur")
+	if menus.size() != 1 or boutons.size() != 1:
+		formulaire.free()
+		_fin(titre)
+		return
+	_egal(menus[0].get_item_text(menus[0].selected), nom_du_slot, "⭐⭐ Le menu nomme l'emplacement (« %s »)" % nom_du_slot)
+	_egal(boutons[0].text, "— aucun —", "⭐⭐ Un emplacement vide le dit, et sait quand même quel catalogue proposer")
+	# --- Choisir une ressource dans la liste ---
+	boutons[0].pressed.emit()
+	var menu := _menu_ouvert_de(formulaire)
+	_verifier(menu != null, "⭐⭐ Le bouton ouvre la liste des fichiers de sa classe")
+	if menu != null:
+		var candidats := CatalogueDeDonnees.fichiers(CatalogueDeDonnees.dossiers_pour("FicheItem"))
+		_verifier(candidats.size() > 0, "…et cette classe a des fichiers dans la table")
+		if candidats.size() > 0:
+			menu.id_pressed.emit(1)
+			_egal(
+				monstre.equipement.get(emplacement, "absent"), load(candidats[0]) as Resource,
+				"⭐⭐⭐ Le choix s'écrit dans l'équipement de la fiche"
+			)
+			_verifier(
+				boutons[0].text.contains(candidats[0].get_file().get_basename()),
+				"…et le bouton montre l'objet choisi"
+			)
+	# --- Ajouter un emplacement : le premier nom qui n'est pas déjà pris ---
+	var ajouter := _trouver_un_bouton(boite, "＋ Ajouter une entrée")
+	_verifier(ajouter != null, "Le dictionnaire propose d'ajouter un emplacement")
+	if ajouter != null and cles.size() > 1:
+		ajouter.pressed.emit()
+		_verifier(monstre.equipement.has(cles[1]), "⭐⭐⭐ L'emplacement ajouté est le premier libre de la table")
+		_egal(monstre.equipement.get(cles[1], "absent"), null, "…et il est vide")
+	formulaire.free()
+	_fin(titre)
+
+
+func test_changer_de_famille_avec_des_modifications_demande() -> void:
+	var titre := "Changer de famille avec des modifications en attente demande d'abord"
+	_debut(titre)
+	_preparer_le_dossier_de_test()
+	var ecran := _monter_l_ecran()
+	_egal(ecran.nouvelle("fiche_a_modifier", DOSSIER_DES_ESSAIS), OK, "Une fiche d'essai s'ouvre dans le dossier d'essai")
+	_verifier(not ecran.est_modifie(), "…sans rien à enregistrer")
+	var famille_avant := str(ecran.famille_courante().get("nom", ""))
+	# ⚠️ Modifier par la PORTE du formulaire : c'est son signal CHAMP_MODIFIE qui marque la fiche.
+	ecran.formulaire().ecrire("id", "fiche_a_modifier_bis")
+	_verifier(ecran.est_modifie(), "La fiche est marquée modifiée")
+	# ⚠️ Changer de famille est le geste qui REFERME la fiche : il ne doit pas perdre la saisie en silence.
+	var familles := CatalogueDeDonnees.familles()
+	var autre := -1
+	for i in range(familles.size()):
+		if str(familles[i].get("nom", "")) != famille_avant:
+			autre = i
+			break
+	_verifier(autre >= 0, "Il y a au moins deux familles à essayer")
+	if autre >= 0:
+		ecran._changer_de_famille(autre)
+		_egal(str(ecran.famille_courante().get("nom", "")), famille_avant, "⭐⭐ La famille n'a PAS changé tant qu'on n'a pas répondu")
+		_egal(ecran.chemin_courant(), DOSSIER_DES_ESSAIS.path_join("fiche_a_modifier.tres"), "…ni la fiche ouverte")
+		var question := _derniere_question(ecran)
+		_verifier(question != null, "⭐⭐ Une question est posée avant de perdre les modifications")
+		if question != null:
+			# Refuser ne touche à rien (et remet le menu de famille sur celle qui est affichée).
+			question.canceled.emit()
+			# ⚠️ La fenêtre refusée est déjà en file de libération : on la sort de l'arbre tout de suite, sinon la
+			# question suivante trouverait une fenêtre exclusive encore là (et Godot refuserait la seconde).
+			ecran.remove_child(question)
+			_egal(str(ecran.famille_courante().get("nom", "")), famille_avant, "Refuser laisse la famille en place")
+			_verifier(ecran.est_modifie(), "…et les modifications sont toujours là")
+			# Accepter abandonne les modifications et monte la nouvelle famille.
+			ecran._changer_de_famille(autre)
+			var seconde := _derniere_question(ecran)
+			if seconde != null:
+				seconde.confirmed.emit()
+			_egal(str(ecran.famille_courante().get("nom", "")), str(familles[autre].get("nom", "")), "⭐⭐⭐ Accepter monte la famille demandée")
+			_verifier(ecran.chemin_courant().is_empty(), "…et referme la fiche")
+			_verifier(not ecran.est_modifie(), "…sans rien laisser en attente")
+	ecran.free()
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
+func test_un_tableau_non_type_garde_le_genre_de_ses_valeurs() -> void:
+	var titre := "Un tableau qui n'annonce pas ses éléments se règle sur leur genre réel"
+	_debut(titre)
+	var classe := DefinitionClasse.new()
+	classe.attaques = [1, 2, 3]
+	classe.emplacements = [[1, 0], [2, 0]]
+	var formulaire := FormulaireDeRessource.new()
+	add_child(formulaire)
+	formulaire.poser(classe)
+	var controle: Variant = formulaire.controles().get("attaques", null)
+	_verifier(controle is VBoxContainer, "Le tableau a son bloc, comme toutes les listes")
+	var champ: TextEdit = null
+	if controle is VBoxContainer:
+		for enfant in (controle as VBoxContainer).get_children():
+			if enfant is TextEdit:
+				champ = enfant as TextEdit
+	_verifier(champ != null, "⭐⭐ Un tableau non typé de nombres se règle dans un champ de texte")
+	if champ != null:
+		_egal(champ.text, "1\n2\n3", "…qui montre les valeurs telles qu'elles sont")
+		champ.text = "2\n10"
+		champ.text_changed.emit()
+		_egal(classe.attaques.size(), 2, "⭐⭐⭐ Modifier le champ réécrit la liste")
+		_egal(typeof(classe.attaques[1]), TYPE_INT, "⭐⭐⭐⭐ …et range des ENTIERS, pas des chaînes")
+		_egal(classe.attaques, [2, 10], "…avec les valeurs tapées")
+	var emplacements: Variant = formulaire.controles().get("emplacements", null)
+	_verifier(emplacements != null and _texte_de(emplacements).contains("inspecteur de Godot"),
+		"⭐⭐ Une liste de listes (les emplacements de sorts) reste en lecture seule : un champ de texte la casserait")
+	formulaire.free()
+	_fin(titre)
+
+
+## Les blocs d'entrées d'une liste (directement posés dans le bloc de la propriété).
+func _blocs_d_entrees(boite: VBoxContainer) -> Array[VBoxContainer]:
+	var blocs: Array[VBoxContainer] = []
+	for enfant in boite.get_children():
+		if enfant is VBoxContainer:
+			blocs.append(enfant as VBoxContainer)
+	return blocs
+
+
+## Les lignes « clé : valeur » d'un bloc d'entrée, lues sur ce qui est RÉELLEMENT à l'écran.
+func _lignes_d_une_entree(bloc: VBoxContainer) -> Array[Dictionary]:
+	var lignes: Array[Dictionary] = []
+	for enfant in bloc.get_children():
+		if not (enfant is HBoxContainer):
+			continue
+		var etiquette: Label = null
+		var controle: Control = null
+		for champ in enfant.get_children():
+			if champ is Label and etiquette == null:
+				etiquette = champ as Label
+			elif champ is Control and not (champ is Button and (champ as Button).text == "✕"):
+				controle = champ as Control
+		# L'en-tête du bloc (« Entrée 1 » + son ✕) n'a pas de contrôle de valeur : c'est ce qui le distingue d'une ligne.
+		if etiquette != null and controle != null:
+			lignes.append({"cle": etiquette.text, "controle": controle})
+	return lignes
+
+
+## Le menu de choix qu'un bouton de référence vient d'ouvrir (il se pose sur le formulaire le temps du clic).
+func _menu_ouvert_de(formulaire: FormulaireDeRessource) -> PopupMenu:
+	for enfant in formulaire.get_children():
+		if enfant is PopupMenu:
+			return enfant as PopupMenu
+	return null
+
+
+## La dernière question posée par l'écran (les fenêtres de confirmation s'ajoutent à l'écran lui-même).
+func _derniere_question(ecran: EditeurDeDonnees) -> ConfirmationDialog:
+	var trouve: ConfirmationDialog = null
+	for enfant in ecran.get_children():
+		if enfant is ConfirmationDialog:
+			trouve = enfant as ConfirmationDialog
+	return trouve
+
+
+## ==============================================================================
 ## LES OUTILS DE L'ESSAI
 ## ==============================================================================
 

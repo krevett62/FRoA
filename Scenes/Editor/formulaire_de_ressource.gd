@@ -8,9 +8,16 @@ extends VBoxContainer
 ## lui-même) : ajouter un champ à une fiche l'affiche sans toucher à ce fichier.
 ##
 ## Un dictionnaire simple se saisit en lignes « clé : valeur » — clé prise dans le menu que la fiche calcule
-## (`bonus_sauvegarde_contre`…), valeur dans un champ numérique où le signe est permis. Un type trop riche pour
-## un champ (dictionnaire aux types non simples, valeurs faites de ressources ou de tableaux) s'affiche en
-## lecture seule avec son nombre d'entrées ; l'infobulle renvoie à l'inspecteur de Godot.
+## (`bonus_sauvegarde_contre`…), valeur dans un champ numérique où le signe est permis. Un dictionnaire dont les
+## valeurs sont des RESSOURCES (`FicheEntite.equipement` : un emplacement → un objet) se règle aussi en lignes,
+## chaque valeur étant un bouton qui ouvre le choix d'un fichier de sa classe. Un type trop riche pour un champ
+## s'affiche en lecture seule avec son nombre d'entrées ; l'infobulle renvoie à l'inspecteur de Godot.
+##
+## Une LISTE DE DICTIONNAIRES (`Array[Dictionary]` : le butin d'un monstre, le stock d'une boutique, les
+## modificateurs d'un affixe…) se règle entrée par entrée : chaque entrée est un bloc « clé : valeur », ses valeurs
+## se règlent selon leur type réel, et l'on ajoute une entrée sur le modèle des clés de la première. C'est ce que
+## le jeu appelle partout des « entrées » ; aucune liste de noms de champs n'est tenue ici, la forme d'une entrée
+## est dans ses données.
 ##
 ## L'écriture passe seulement par `ecrire()` et ses fonctions de tableau : seules portes, elles émettent
 ## `champ_modifie`, et c'est l'écran qui décide d'enregistrer.
@@ -213,6 +220,62 @@ func cocher_dans(propriete: String, valeur: Variant, actif: bool) -> void:
 	_reposer_la_liste(propriete, tableau)
 
 
+## Portes d'écriture d'une LISTE DE DICTIONNAIRES (`Array[Dictionary]`) : régler une valeur dans une entrée, et
+## ajouter une entrée sur le modèle de la première.
+##
+## L'entrée touchée est recopiée puis reposée dans le tableau : modifier le dictionnaire en place changerait la
+## fiche SANS passer par `ecrire()`, donc sans que l'écran sache qu'il y a à enregistrer. On ne rebâtit PAS la
+## liste après un réglage de valeur (le curseur reste dans son champ) ; l'ajout, lui, la rebâtit.
+func regler_dans_une_entree(propriete: String, index: int, cle: Variant, valeur: Variant) -> void:
+	var tableau := _tableau_de(propriete)
+	if index < 0 or index >= tableau.size() or not (tableau[index] is Dictionary):
+		return
+	var entree: Dictionary = (tableau[index] as Dictionary).duplicate()
+	entree[cle] = valeur
+	tableau[index] = entree
+	_reposer_la_liste(propriete, tableau)
+
+
+## Ajoute une entrée à la fin : elle reprend les CLÉS de la première, avec des valeurs neutres (0, 0.0, faux, texte
+## vide, aucune ressource, liste ou table vide du même type). Rend son rang, ou -1 quand la liste n'a rien à imiter.
+func ajouter_une_entree_dans(propriete: String) -> int:
+	var tableau := _tableau_de(propriete)
+	if tableau.is_empty() or not (tableau[0] is Dictionary):
+		return -1
+	var modele: Dictionary = tableau[0] as Dictionary
+	var neuve: Dictionary = {}
+	for cle in modele.keys():
+		neuve[cle] = _valeur_neutre_d_une_entree(modele[cle])
+	tableau.append(neuve)
+	_reposer_la_liste(propriete, tableau)
+	_rebatir_la_liste(propriete)
+	return tableau.size() - 1
+
+
+## Ce qu'une entrée neuve porte : la valeur neutre du TYPE de celle du modèle, pour que la forme de la liste soit
+## respectée à la lettre (un nombre reste un nombre, une liste reste une liste — vidée, mais de son type).
+func _valeur_neutre_d_une_entree(modele: Variant) -> Variant:
+	if modele is Resource or modele == null:
+		return null
+	if modele is Array:
+		var liste_vide: Array = (modele as Array).duplicate()
+		liste_vide.clear()
+		return liste_vide
+	if modele is Dictionary:
+		var table_vide: Dictionary = (modele as Dictionary).duplicate()
+		table_vide.clear()
+		return table_vide
+	match typeof(modele):
+		TYPE_INT:
+			return 0
+		TYPE_FLOAT:
+			return 0.0
+		TYPE_BOOL:
+			return false
+		_:
+			return ""
+
+
 ## Portes d'écriture d'un dictionnaire : les trois gestes d'une entrée — la poser, la renommer, la retirer.
 
 ## Un dictionnaire se copie puis se repose : `get` rend une référence, la modifier en place changerait la
@@ -400,6 +463,10 @@ func _contrainte(propriete: Dictionary) -> String:
 			var sous_type: int = _sous_type(indices)
 			if sous_type == TYPE_OBJECT:
 				return Traduction.texte("Une liste de ressources de type %s") % _classe_du_tableau(indices)
+			if sous_type == TYPE_DICTIONARY:
+				return Traduction.texte("Une liste d'entrées : chaque entrée porte ses clés et ses valeurs")
+			if sous_type == TYPE_ARRAY:
+				return Traduction.texte("Une liste de listes — à régler dans l'inspecteur de Godot")
 			return Traduction.texte("Une liste de valeurs (%s)") % type_string(sous_type)
 		_:
 			pass
@@ -420,7 +487,9 @@ func _contrainte_du_dictionnaire(indices: String) -> String:
 		ou = Traduction.texte("une clé qui ne se change pas ici")
 	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
 	var genre := Traduction.texte("libre (un nombre, une formule, une table…)")
-	if not _valeur_est_libre(type_des_valeurs):
+	if type_des_valeurs == TYPE_OBJECT:
+		genre = Traduction.texte("une ressource de type %s") % _classe_des_valeurs_du_dictionnaire(indices)
+	elif not _valeur_est_libre(type_des_valeurs):
 		genre = Traduction.texte("de type %s (un nombre négatif est un malus)") % type_string(type_des_valeurs)
 	return Traduction.texte("Un dictionnaire — %s, et une valeur %s") % [ou, genre]
 
@@ -652,11 +721,12 @@ func _liste_de_choix(nom: String, propriete: Dictionary, valeur: Variant) -> Opt
 	var en_chaine: bool = int(propriete["type"]) in [TYPE_STRING, TYPE_STRING_NAME]
 	var rang_actuel: int = -1
 	for i in range(choix.size()):
-		var range: Variant = str(choix[i]["libelle"]) if en_chaine else choix[i]["valeur"]
+		# « valeur_rangee » et non « range » : ce nom est celui de la fonction native du langage.
+		var valeur_rangee: Variant = str(choix[i]["libelle"]) if en_chaine else choix[i]["valeur"]
 		menu.add_item(str(choix[i]["libelle"]))
-		menu.set_item_metadata(i, range)
+		menu.set_item_metadata(i, valeur_rangee)
 		menu.set_item_tooltip(i, str(choix[i]["libelle"]))
-		if _memes(range, valeur):
+		if _memes(valeur_rangee, valeur):
 			rang_actuel = i
 	if rang_actuel < 0:
 		menu.add_item(Traduction.texte("(valeur actuelle : %s)") % str(valeur))
@@ -767,6 +837,14 @@ func _infobulle_d_une_reference(valeur: Variant) -> String:
 
 
 func _ouvrir_le_choix(nom: String, classe: String, bouton: Button) -> void:
+	# Le champ d'une RESSOURCE écrit par `ecrire` ; les autres (valeur d'un dictionnaire, d'une entrée de liste)
+	# passent par `_choix_de_reference` avec leur propre porte d'écriture.
+	_choix_de_reference(classe, bouton, func(valeur: Variant) -> void: ecrire(nom, valeur))
+
+
+## Le menu des fichiers d'une classe : « — aucun — » puis les chemins du catalogue. Ce que l'on choisit est remis à
+## la PORTE DONNÉE (une écriture directe, une entrée de dictionnaire, une entrée de liste…).
+func _choix_de_reference(classe: String, bouton: Button, ecrire_valeur: Callable) -> void:
 	var menu := PopupMenu.new()
 	add_child(menu)
 	var chemins := _candidats_pour(classe)
@@ -777,20 +855,22 @@ func _ouvrir_le_choix(nom: String, classe: String, bouton: Button) -> void:
 	if chemins.is_empty():
 		menu.add_item(Traduction.texte("(aucune ressource de ce type dans la table)"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
-	menu.id_pressed.connect(_choisir.bind(nom, chemins, menu))
+	menu.id_pressed.connect(_choisir.bind(chemins, menu, ecrire_valeur))
 	menu.position = bouton.global_position + Vector2(0, bouton.size.y)
 	menu.popup()
 
 
-func _choisir(identifiant: int, nom: String, chemins: Array[String], menu: PopupMenu) -> void:
+func _choisir(identifiant: int, chemins: Array[String], menu: PopupMenu, ecrire_valeur: Callable) -> void:
 	menu.queue_free()
-	if identifiant == 0:
-		ecrire(nom, null)
+	if identifiant < 0:
 		return
-	if identifiant > 0 and identifiant <= chemins.size():
+	if identifiant == 0:
+		ecrire_valeur.call(null)
+		return
+	if identifiant <= chemins.size():
 		var charge: Resource = load(chemins[identifiant - 1]) as Resource
 		if charge != null:
-			ecrire(nom, charge)
+			ecrire_valeur.call(charge)
 
 
 ## Les candidats d'une classe : tous les `.tres` des dossiers que la table lui connaît, balayés une fois puis
@@ -845,12 +925,28 @@ func _tableau(nom: String, valeur: Variant, indices: String) -> Control:
 		choix = _choix(_noms_du_sous_type(indices))
 	if sous_type == TYPE_OBJECT:
 		_remplir_les_references(boite, tableau, nom)
+	elif sous_type == TYPE_DICTIONARY:
+		# Une liste de dictionnaires : chaque entrée porte ses clés et ses valeurs (voir `_remplir_les_entrees`).
+		_remplir_les_entrees(boite, tableau, nom)
 	elif not choix.is_empty():
 		_remplir_les_choix(boite, tableau, nom, choix)
-	elif sous_type == TYPE_DICTIONARY or sous_type == TYPE_ARRAY or sous_type == TYPE_OBJECT:
+	elif sous_type == TYPE_ARRAY or sous_type == TYPE_OBJECT:
+		# Une liste de listes (le « bloc IA » est fabriqué par un programme, pas à la main) : rien à régler ici.
 		boite.add_child(_lecture_seule(Traduction.texte("%d entrées — à régler dans l'inspecteur de Godot") % tableau.size()))
 	else:
-		_remplir_les_valeurs(boite, tableau, nom, sous_type)
+		# ⚠️ Un tableau NON TYPÉ (aucun type annoncé : « @export var attaques: Variant = [1, 1, …] ») ne dit pas ce
+		# qu'il contient : c'est son PREMIER élément qui le dit. Sans cela, le champ de texte écrirait des CHAÎNES
+		# dans une liste de nombres — la fiche serait cassée en silence. Et si ce premier élément n'est pas simple
+		# (une liste de listes : les emplacements de sorts d'une classe), on n'y touche pas du tout.
+		var genre: int = sous_type
+		if genre == TYPE_NIL and not tableau.is_empty():
+			genre = typeof(tableau[0])
+		if genre == TYPE_NIL or _valeur_est_simple(genre):
+			_remplir_les_valeurs(boite, tableau, nom, genre)
+		else:
+			boite.add_child(_lecture_seule(
+				Traduction.texte("%d entrées — à régler dans l'inspecteur de Godot") % tableau.size()
+			))
 	return boite
 
 
@@ -957,6 +1053,8 @@ func _titre_du_bloc(texte: String) -> Label:
 	return titre
 
 
+## Les valeurs simples, une par ligne. `sous_type` est le genre des éléments : celui que la fiche annonce, ou celui
+## du premier élément d'un tableau non typé (voir `_tableau`). C'est lui qui décide de ce que la frappe écrit.
 func _remplir_les_valeurs(boite: VBoxContainer, tableau: Array, nom: String, sous_type: int) -> void:
 	var champ := TextEdit.new()
 	var lignes: Array[String] = []
@@ -985,6 +1083,133 @@ func _ecrire_les_valeurs(nom: String, sous_type: int, champ: TextEdit) -> void:
 	# Par la porte des listes, et non par `ecrire` : un champ `PackedStringArray` réglé ici doit rester un
 	# `PackedStringArray` (voir `_reposer_la_liste`).
 	_reposer_la_liste(nom, valeurs)
+
+
+## ==============================================================================
+## LES LISTES D'ENTRÉES (Array[Dictionary])
+## ==============================================================================
+##
+## Une liste de dictionnaires (le butin d'un monstre, le stock d'une boutique, les modificateurs d'un affixe…) ne
+## dit pas ses clés dans la classe : c'est la DONNÉE qui les porte. Chaque entrée devient donc un bloc de lignes
+## « clé : valeur », et la valeur se règle selon son TYPE RÉEL — un nombre, un texte, une case, une RESSOURCE.
+## L'entrée neuve reprend les clés de la première, avec des valeurs neutres : c'est la forme de la liste qui la
+## dicte, jamais une liste de noms écrite ici.
+##
+## ⚠️ Une liste VIDE ne dit pas quelles clés elle attend : l'écran le dit au lieu d'inventer une entrée sans clé.
+
+func _remplir_les_entrees(boite: VBoxContainer, tableau: Array, nom: String) -> void:
+	if tableau.is_empty():
+		boite.add_child(_lecture_seule(Traduction.texte(
+			"— aucune entrée — (une liste vide ne dit pas ses clés : la première s'écrit dans l'inspecteur de Godot)"
+		)))
+		return
+	for i in range(tableau.size()):
+		if i > 0:
+			boite.add_child(HSeparator.new())
+		if not (tableau[i] is Dictionary):
+			boite.add_child(_lecture_seule(str(tableau[i])))
+			continue
+		boite.add_child(_bloc_d_une_entree(nom, i, tableau[i] as Dictionary, tableau))
+	var ajouter := Button.new()
+	ajouter.text = Traduction.texte("＋ Ajouter une entrée")
+	ajouter.tooltip_text = Traduction.texte(
+		"Ajoute une entrée sur le modèle des clés de la première, avec des valeurs neutres (0, faux, riens, aucune ressource)."
+	)
+	ajouter.pressed.connect(func() -> void: ajouter_une_entree_dans(nom))
+	boite.add_child(ajouter)
+
+
+## Le bloc d'UNE entrée : son titre numéroté, son ✕, et une ligne par clé.
+func _bloc_d_une_entree(nom: String, index: int, entree: Dictionary, tableau: Array) -> VBoxContainer:
+	var bloc := VBoxContainer.new()
+	bloc.add_theme_constant_override("separation", 2)
+	var entete := HBoxContainer.new()
+	entete.add_theme_constant_override("separation", 6)
+	var titre := Label.new()
+	titre.text = Traduction.texte("Entrée %d") % (index + 1)
+	titre.modulate = Color(1, 1, 1, 0.75)
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	entete.add_child(titre)
+	var retirer := Button.new()
+	retirer.text = "✕"
+	retirer.tooltip_text = Traduction.texte("Retirer cette entrée de la liste")
+	retirer.pressed.connect(func() -> void: retirer_de(nom, index))
+	entete.add_child(retirer)
+	bloc.add_child(entete)
+	if entree.is_empty():
+		bloc.add_child(_lecture_seule(Traduction.texte("(entrée sans aucune clé)")))
+	for cle in entree.keys():
+		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 6)
+		var etiquette := Label.new()
+		etiquette.text = str(cle)
+		etiquette.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
+		ligne.add_child(etiquette)
+		var valeur: Variant = entree[cle]
+		var ecrire_valeur := func(neuve: Variant) -> void: regler_dans_une_entree(nom, index, cle, neuve)
+		var commande: Control = null
+		if valeur is Resource or valeur == null:
+			# Le type attendu se lit sur la valeur, ou sur les autres entrées de la liste (une entrée neuve a des
+			# valeurs vides : sans ce regard, son bouton ne saurait pas quel catalogue proposer).
+			commande = _bouton_de_valeur_de_reference(valeur, _classe_pour_la_cle(tableau, cle), ecrire_valeur)
+		else:
+			commande = _valeur_d_une_entree(nom, cle, valeur, ecrire_valeur)
+		commande.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne.add_child(commande)
+		bloc.add_child(ligne)
+	return bloc
+
+
+## La classe des ressources que porte une clé, lue sur la PREMIÈRE entrée qui en a une (FicheItem pour le « item »
+## d'un butin). Vide quand aucune entrée n'en porte : on ne devine pas un type.
+func _classe_pour_la_cle(tableau: Array, cle: Variant) -> String:
+	for element in tableau:
+		if not (element is Dictionary):
+			continue
+		var valeur: Variant = (element as Dictionary).get(cle, null)
+		if valeur is Resource:
+			return _classe_d_une_valeur(valeur)
+	return ""
+
+
+## Le nom de classe d'une ressource : celui de son SCRIPT quand il en a un (c'est lui qui dit « FicheItem », là où
+## `get_class()` répond « Resource »), sinon celui de sa classe Godot (Texture2D, SpriteFrames…).
+func _classe_d_une_valeur(valeur: Variant) -> String:
+	if not (valeur is Resource):
+		return ""
+	# « fiche » et non « ressource » : ce nom est celui de la fonction `ressource()`, le masquer est un avertissement.
+	var fiche := valeur as Resource
+	# « le_script » et non « script » : ce nom est celui de la propriété de tout Node, même règle.
+	var le_script := fiche.get_script() as Script
+	if le_script != null:
+		var nom := le_script.get_global_name()
+		if not nom.is_empty():
+			return nom
+	return fiche.get_class()
+
+
+## La valeur d'une entrée est une RESSOURCE : un bouton qui l'écrit par la PORTE DONNÉE (poser dans un dictionnaire,
+## régler une entrée de liste…) et qui se relit tout seul. Sans classe connue, on montre la valeur sans y toucher.
+func _bouton_de_valeur_de_reference(valeur: Variant, classe: String, ecrire_valeur: Callable) -> Control:
+	if classe.is_empty():
+		var fixe := _lecture_seule(_libelle_de(valeur))
+		fixe.tooltip_text = Traduction.texte(
+			"Le type de ressource attendu ici n'est pas connu : ce champ se règle dans l'inspecteur de Godot."
+		)
+		return fixe
+	var bouton := Button.new()
+	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	bouton.text = _libelle_de(valeur)
+	bouton.tooltip_text = "%s\n%s" % [
+		Traduction.texte("Choisir une ressource de type %s") % classe, _infobulle_d_une_reference(valeur)
+	]
+	bouton.pressed.connect(func() -> void:
+		_choix_de_reference(classe, bouton, func(choisie: Variant) -> void:
+			ecrire_valeur.call(choisie)
+			bouton.text = _libelle_de(choisie)
+		)
+	)
+	return bouton
 
 
 func _ajouter_depuis_un_choix(nom: String) -> void:
@@ -1126,8 +1351,9 @@ func _filtrer_les_cases(texte: String, boite: VBoxContainer) -> void:
 ##
 ## La règle est celle des types de Godot, pas une liste de noms de champs : un dictionnaire s'édite quand son `hint`
 ## annonce ses types (`PROPERTY_HINT_DICTIONARY_TYPE`, ce qu'écrit `@export var d: Dictionary[String, int]`) ET
-## qu'ils sont simples — clé de texte, valeur nombre, texte ou booléen. Le reste s'affiche en lecture seule avec
-## son compte d'entrées, et l'infobulle dit où aller.
+## qu'ils sont simples — clé de texte, valeur nombre, texte, booléen ou RESSOURCE de classe connue (voir
+## `_type_du_dictionnaire_est_simple`). Le reste s'affiche en lecture seule avec son compte d'entrées, et l'infobulle
+## dit où aller.
 func _dictionnaire(nom: String, valeur: Variant, indices: String) -> Control:
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 2)
@@ -1148,11 +1374,15 @@ func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 	var choix := _choix(_cles_du_dictionnaire(indices), _type_des_cles_du_dictionnaire(indices) != TYPE_INT)
 	if dico.is_empty():
 		boite.add_child(_lecture_seule(Traduction.texte("— aucune entrée —")))
+	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
+	var classe_des_valeurs := _classe_des_valeurs_du_dictionnaire(indices)
 	for cle in dico.keys():
-		boite.add_child(_ligne_du_dictionnaire(nom, cle, dico[cle], choix))
+		boite.add_child(_ligne_du_dictionnaire(nom, cle, dico[cle], choix, type_des_valeurs, classe_des_valeurs))
 	var ajouter := Button.new()
 	ajouter.text = Traduction.texte("＋ Ajouter une entrée")
-	ajouter.tooltip_text = Traduction.texte("Ajoute une entrée, à zéro (le montant peut être négatif)")
+	ajouter.tooltip_text = Traduction.texte(
+		"Ajoute une entrée avec la valeur neutre de son type (0, faux, aucune ressource — le montant peut être négatif)"
+	)
 	var type_de_la_cle := _type_des_cles_du_dictionnaire(indices)
 	# Menu des clés épuisé, ou clé qui ne s'écrit pas ici (le NIVEAU d'une expertise est un entier, la CASE d'un
 	# terrain de combat vaut `(3, 4)`) : le bouton se grise au lieu de créer une entrée au hasard qui écraserait
@@ -1168,11 +1398,13 @@ func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 	boite.add_child(ajouter)
 
 
-func _ligne_du_dictionnaire(nom: String, cle: Variant, valeur: Variant, choix: Array[Dictionary]) -> HBoxContainer:
+func _ligne_du_dictionnaire(
+	nom: String, cle: Variant, valeur: Variant, choix: Array[Dictionary], type_des_valeurs: int, classe_des_valeurs: String
+) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	ligne.add_child(_cle_du_dictionnaire(nom, cle, choix))
-	ligne.add_child(_valeur_d_une_entree(nom, cle, valeur))
+	ligne.add_child(_valeur_d_une_entree(nom, cle, valeur, Callable(), type_des_valeurs, classe_des_valeurs))
 	var retirer := Button.new()
 	retirer.text = "✕"
 	retirer.tooltip_text = Traduction.texte("Retirer cette entrée du dictionnaire")
@@ -1232,16 +1464,34 @@ func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -
 	return menu
 
 
-## La valeur : un nombre, un texte, un booléen — c'est le TYPE DE LA VALEUR ACTUELLE qui décide, pas le `hint` : une
-## entrée écrite en texte depuis l'inspecteur se règle en texte, sans conversion en douce.
+## La valeur d'une entrée : un nombre, un texte, un booléen ou une RESSOURCE — c'est le TYPE DE LA VALEUR ACTUELLE
+## qui décide, pas le `hint` : une entrée écrite en texte depuis l'inspecteur se règle en texte, sans conversion en
+## douce.
 ##
-## Une valeur qui n'est ni nombre, ni texte, ni booléen reste en lecture seule : une TABLE (les sauvegardes d'une
-## classe rangent « un montant par niveau », `(3, 4)`) éditée ici serait remplacée par du texte.
-func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control:
+## `ecrire_valeur` est la PORTE D'ÉCRITURE : une entrée de dictionnaire (`poser_dans`), une entrée de liste
+## (`regler_dans_une_entree`). Sans elle, la valeur va dans la propriété elle-même.
+##
+## `type_attendu` et `classe_attendue` viennent de la fiche quand elle les annonce (`Dictionary[int, FicheItem]`) :
+## un emplacement VIDE sait alors quel catalogue proposer, ce que sa valeur `null` ne dit pas.
+##
+## Une valeur qui n'est ni un nombre, ni un texte, ni un booléen, ni une ressource reste en lecture seule : une TABLE
+## (les sauvegardes d'une classe rangent « un montant par niveau », `(3, 4)`) éditée ici serait remplacée par du texte.
+func _valeur_d_une_entree(
+	nom: String, cle: Variant, valeur: Variant, ecrire_valeur: Callable = Callable(),
+	type_attendu: int = TYPE_NIL, classe_attendue: String = ""
+) -> Control:
+	if not ecrire_valeur.is_valid():
+		ecrire_valeur = func(neuve: Variant) -> void: poser_dans(nom, cle, neuve)
+	if valeur is Resource or type_attendu == TYPE_OBJECT:
+		var classe := classe_attendue
+		if classe.is_empty():
+			classe = _classe_d_une_valeur(valeur)
+		return _bouton_de_valeur_de_reference(valeur, classe, ecrire_valeur)
 	if not _valeur_est_simple(typeof(valeur)):
-		var fixe := _lecture_seule(str(valeur))
+		var fixe := _lecture_seule(_compte_d_une_valeur(valeur))
 		fixe.custom_minimum_size = Vector2(LARGEUR_D_UN_TEXTE, 0)
-		fixe.tooltip_text = Traduction.texte("Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.")
+		if not (valeur is Array) and not (valeur is Dictionary):
+			fixe.tooltip_text = Traduction.texte("Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.")
 		return fixe
 	match typeof(valeur):
 		TYPE_INT, TYPE_FLOAT:
@@ -1261,22 +1511,31 @@ func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control
 					# Le type de l'entrée est relu ici : ranger un flottant dans un entier ferait basculer le type
 					# du dictionnaire entier. D'où un `if` plutôt qu'un ternaire aux branches de types différents.
 					if typeof(valeur) == TYPE_INT:
-						poser_dans(nom, cle, int(nouvelle))
+						ecrire_valeur.call(int(nouvelle))
 					else:
-						poser_dans(nom, cle, nouvelle)
+						ecrire_valeur.call(nouvelle)
 			)
 			return nombre
 		TYPE_BOOL:
 			var case := CheckBox.new()
 			case.button_pressed = bool(valeur)
-			case.toggled.connect(func(actif: bool) -> void: poser_dans(nom, cle, actif))
+			case.toggled.connect(func(actif: bool) -> void: ecrire_valeur.call(actif))
 			return case
 		_:
 			var champ := LineEdit.new()
 			champ.text = str(valeur)
 			champ.custom_minimum_size = Vector2(LARGEUR_D_UN_TEXTE, 0)
-			champ.text_changed.connect(func(texte: String) -> void: poser_dans(nom, cle, texte))
+			champ.text_changed.connect(func(texte: String) -> void: ecrire_valeur.call(texte))
 			return champ
+
+
+## Ce qu'une valeur qui n'est ni un nombre ni un texte laisse voir : son compte, quand c'est une liste ou une table.
+func _compte_d_une_valeur(valeur: Variant) -> String:
+	if valeur is Array:
+		return Traduction.texte("liste de %d élément(s)") % (valeur as Array).size()
+	if valeur is Dictionary:
+		return Traduction.texte("table de %d entrée(s)") % (valeur as Dictionary).size()
+	return str(valeur)
 
 
 ## Ajouter une entrée : le premier mot LIBRE du menu reçoit la valeur neutre de son type, puis les lignes se
@@ -1315,6 +1574,9 @@ func _valeur_neutre(type: int) -> Variant:
 			return 0.0
 		TYPE_BOOL:
 			return false
+		TYPE_OBJECT:
+			# Une entrée neuve n'a encore aucune ressource : « aucun », exactement comme un emplacement vide.
+			return null
 		_:
 			return ""
 
@@ -1355,8 +1617,17 @@ func _type_des_valeurs_du_dictionnaire(indices: String) -> int:
 	return _sous_type(parties[1])
 
 
+## La CLASSE des valeurs, quand le dictionnaire en porte (`FicheEntite.equipement` : « …;24/17:FicheItem » → FicheItem).
+## C'est elle qui décide du catalogue proposé par le bouton d'une valeur vide.
+func _classe_des_valeurs_du_dictionnaire(indices: String) -> String:
+	var parties := indices.split(";", false)
+	if parties.size() < 2:
+		return ""
+	return _classe_du_tableau(parties[1])
+
+
 ## Sait-on éditer ce dictionnaire ? Il faut que la fiche annonce ses types — les DEUX moitiés du `hint_string` — et
-## que ses valeurs soient simples (nombre, texte, booléen) OU LIBRES. `Dictionary[String, Variant]` annonce
+## que ses valeurs soient simples (nombre, texte, booléen), LIBRES, ou des RESSOURCES de classe connue. `Dictionary[String, Variant]` annonce
 ## « String;Variant » : les CLÉS ont leur menu, les VALEURS peuvent être un nombre, une formule, une table, et
 ## chaque entrée est éditée par son type réel (voir `_valeur_d_une_entree`).
 ##
@@ -1368,7 +1639,10 @@ func _type_du_dictionnaire_est_simple(indices: String) -> bool:
 	if indices.split(";", false).size() != 2:
 		return false
 	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
-	return _valeur_est_simple(type_des_valeurs) or _valeur_est_libre(type_des_valeurs)
+	# Une valeur RESSOURCE (`Dictionary[int, FicheItem]` : FicheEntite.equipement) s'édite aussi : chaque ligne
+	# porte un bouton qui ouvre le choix des fichiers de sa classe.
+	return _valeur_est_simple(type_des_valeurs) or _valeur_est_libre(type_des_valeurs) \
+		or type_des_valeurs == TYPE_OBJECT
 
 
 ## Une valeur « libre » : la fiche n'en annonce aucun type. Godot l'écrit « Variant », ce que

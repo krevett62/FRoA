@@ -34,6 +34,7 @@ var _tout_deplier: CheckButton = null
 var _liste: ItemList = null
 var _compte: Label = null
 var _etat: Label = null
+var _defilement: ScrollContainer = null
 var _formulaire: FormulaireDeRessource = null
 
 
@@ -119,6 +120,9 @@ func charger(chemin: String) -> bool:
 	_chemin = chemin
 	_modifie = false
 	_formulaire.poser(ressource)
+	# ⭐ Une fiche neuve s'ouvre EN HAUT : sans cela, un long formulaire laissé défilé tout en bas rouvrirait la
+	# suivante par son milieu, loin de son nom et de son identité.
+	_defilement_courant_a_zero()
 	_rafraichir_l_etat()
 	return true
 
@@ -269,17 +273,17 @@ func _construire_l_interface() -> void:
 	_liste.item_selected.connect(_ouvrir_la_selection)
 	gauche.add_child(_liste)
 
-	var defilement := ScrollContainer.new()
-	defilement.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	corps.add_child(defilement)
+	_defilement = ScrollContainer.new()
+	_defilement.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corps.add_child(_defilement)
 	_formulaire = FormulaireDeRessource.new()
 	_formulaire.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_formulaire.champ_modifie.connect(func(_propriete: String) -> void:
 		_modifie = true
 		_rafraichir_l_etat()
 	)
-	defilement.add_child(_formulaire)
+	_defilement.add_child(_formulaire)
 	corps.split_offset = LARGEUR_DE_LA_LISTE
 
 
@@ -324,16 +328,48 @@ func _remplir_les_familles() -> void:
 	_changer_de_famille(0)
 
 
+## Changer de famille referme la fiche ouverte. Avec des modifications en attente, on demande d'abord — comme pour
+## ouvrir un autre fichier : c'est la même règle, sinon le menu de famille serait la seule porte qui perd une saisie.
 func _changer_de_famille(index: int) -> void:
 	if index < 0 or index >= _familles.size():
 		return
+	if index == _rang_de_la_famille(_famille):
+		return
+	if _modifie and not _chemin.is_empty():
+		_confirmer(
+			Traduction.texte("Modifications non enregistrées"),
+			Traduction.texte("« %s » a des modifications non enregistrées.\nLes abandonner pour passer à la famille "
+			+ "« %s » ?") % [_chemin.get_file(), str(_familles[index].get("nom", ""))],
+			func() -> void: _monter_la_famille(index),
+			# ⚠️ Refuser remet le menu sur la famille RÉELLEMENT affichée : le menu, lui, a déjà coché la nouvelle.
+			func() -> void: _choix_famille.selected = maxi(0, _rang_de_la_famille(_famille))
+		)
+		return
+	_monter_la_famille(index)
+
+
+func _monter_la_famille(index: int) -> void:
 	_famille = _familles[index]
 	_chemin = ""
 	_modifie = false
 	_formulaire.poser(null)
 	_recherche.text = ""
+	_defilement_courant_a_zero()
 	lister()
 	_rafraichir_l_etat()
+
+
+## Le rang d'une famille dans le menu. On le retrouve par son NOM : c'est lui qui désigne une famille.
+func _rang_de_la_famille(famille: Dictionary) -> int:
+	for i in range(_familles.size()):
+		if str(_familles[i].get("nom", "")) == str(famille.get("nom", "")):
+			return i
+	return -1
+
+
+func _defilement_courant_a_zero() -> void:
+	if _defilement != null:
+		_defilement.scroll_vertical = 0
 
 
 func _correspond(chemin: String) -> bool:
@@ -426,21 +462,36 @@ func _demander_un_nom(titre: String, dossiers: Array, ensuite: Callable) -> void
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(
 		func() -> void:
+			var nom := champ.text
 			var dossier: String = str(dossiers[0]) if dossiers.size() > 0 else ""
 			if choix != null:
 				dossier = str(dossiers[choix.selected])
-			if ensuite.is_valid():
-				ensuite.call(champ.text)
-			else:
-				_signaler_le_resultat(nouvelle(champ.text, dossier), "fiche")
 			fenetre.queue_free()
+			var ecrire := func() -> void:
+				if ensuite.is_valid():
+					ensuite.call(nom)
+				else:
+					_signaler_le_resultat(nouvelle(nom, dossier), "fiche")
+			# ⚠️ Écrire une fiche neuve (ou une copie) referme la fiche ouverte : avec des modifications en attente, on
+			# demande d'abord, comme pour en ouvrir une autre.
+			if _modifie and not _chemin.is_empty():
+				_confirmer(
+					Traduction.texte("Modifications non enregistrées"),
+					Traduction.texte("« %s » a des modifications non enregistrées.\nLes abandonner pour écrire "
+					+ "« %s.tres » ?") % [_chemin.get_file(), nom.strip_edges()],
+					ecrire
+				)
+				return
+			ecrire.call()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
 	add_child(fenetre)
 	fenetre.popup_centered()
 
 
-func _confirmer(titre: String, question: String, ensuite: Callable) -> void:
+## `annuler` (facultatif) : ce qu'il faut REMETTRE EN PLACE quand on refuse (le menu d'une famille, par exemple,
+## que le clic a déjà déplacé avant que la question soit posée).
+func _confirmer(titre: String, question: String, ensuite: Callable, annuler: Callable = Callable()) -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = titre
 	fenetre.dialog_text = question
@@ -450,7 +501,12 @@ func _confirmer(titre: String, question: String, ensuite: Callable) -> void:
 			ensuite.call()
 			fenetre.queue_free()
 	)
-	fenetre.canceled.connect(fenetre.queue_free)
+	fenetre.canceled.connect(
+		func() -> void:
+			if annuler.is_valid():
+				annuler.call()
+			fenetre.queue_free()
+	)
 	add_child(fenetre)
 	fenetre.popup_centered()
 
