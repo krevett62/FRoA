@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://hro41nq4s82w"]
 
-[ext_resource type="Script" uid="uid://bec4ymvioge0x" path="res://Scenes/Maps/map_creator.gd" id="1_editeur"]
+[ext_resource type="Script" uid="uid://bec4ymvioge0x" path="res://Scenes/Editor/map_creator.gd" id="1_editeur"]
 
 [node name="EditeurDeCarte" type="Control" unique_id=41676691]
 layout_mode = 3

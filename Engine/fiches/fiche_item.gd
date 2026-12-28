@@ -827,7 +827,7 @@ func difficulte_de_parchemin() -> int:
 ## comme celle d'un objet qu'on jette.
 ##   • anim_standard : l'écran de combat classique (`Scenes/Battle/combat.gd` — l'objet y passe par
 ##     `_on_objet_selectionne`, et l'animation de la CAPACITÉ qu'il porte par `Combat.jouer_effet_visuel`) ;
-##   • anim_tactical : l'écran tactique (`Scenes/Battle/Tactical/combat_tactical.gd` — `_frapper` pour un coup,
+##   • anim_tactical : l'écran tactique (`Scenes/Battle/combat_tactical.gd` — `_frapper` pour un coup,
 ##     `_lancer_sur` pour un pouvoir).
 
 @export_group("Animation")

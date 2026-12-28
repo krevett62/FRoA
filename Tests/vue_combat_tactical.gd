@@ -22,7 +22,7 @@ const DOSSIER_PORTRAITS: String = "res://Assets/Portraits/PSIV"
 ## Le terrain d'exemple déposé avec le chantier (voir Resources/TerrainsCombat) : il montre la chaîne
 ## complète — le LIEU déclare un terrain, le terrain donne sa grille.
 const TERRAIN_DE_L_ESSAI: String = "salle_aux_piliers"
-const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/combat_tactical.tscn"
 
 ## Ce qu'on met sur le plateau : de quoi voir les trois bandes de déploiement (CLOSE, MEDIUM, LONG).
 const PORTRAITS_DE_LA_TROUPE: int = 4

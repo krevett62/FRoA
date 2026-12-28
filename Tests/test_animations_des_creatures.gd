@@ -11,7 +11,7 @@ extends Node
 ## images unies), et les attendues se DÉDUISENT — la taille d'une case vient de `GameConstants`, jamais d'un « 64 »
 ## écrit à la main. Une créature de ces tests n'a ni fiche du catalogue ni portrait : elle est montée en code.
 
-const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/combat_tactical.tscn"
 const COMBAT_CLASSIQUE: String = "res://Scenes/Battle/combat.tscn"
 
 ## La graine du déploiement de l'essai : le plateau mélange ses cases au hasard (voir le harnais

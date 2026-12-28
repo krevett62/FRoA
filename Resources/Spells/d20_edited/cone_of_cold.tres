@@ -11,6 +11,7 @@ formule = "8d8"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
 categories_dispel = PackedStringArray()

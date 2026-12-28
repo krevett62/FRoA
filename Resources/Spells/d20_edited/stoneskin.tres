@@ -11,6 +11,7 @@ formule = "0"
 statuts_infliges = PackedStringArray("stoneskin")
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1

@@ -2,25 +2,26 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ooq1b"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_vqnlw"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_aho5c"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/blade_ward.tres" id="3_ljlxl"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/dancing_lights.tres" id="4_aho5c"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/mending.tres" id="5_2b0jh"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/message.tres" id="6_e2kbv"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="7_xeytp"]
+[ext_resource type="Resource" uid="uid://hivper1urwqf" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="7_xeytp"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/alarm.tres" id="8_qphd8"]
 [ext_resource type="Resource" uid="uid://ccwsblt7qf2yq" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="9_4k7nw"]
 [ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="10_xk2df"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="11_8pm5j"]
+[ext_resource type="Resource" uid="uid://vkjs58rmpnci" path="res://Resources/Spells/d20_edited/shield.tres" id="11_8pm5j"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/arcane_lock.tres" id="12_scdcm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="13_1g356"]
+[ext_resource type="Resource" uid="uid://boytpconupd3m" path="res://Resources/Spells/d20_edited/invisibility.tres" id="13_1g356"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/counterspell.tres" id="14_oudda"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="15_v4gnk"]
+[ext_resource type="Resource" uid="uid://ub0ukxf0u7yd" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="15_v4gnk"]
 [ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="16_sjrg0"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/banishment.tres" id="17_f6buy"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="18_fiaw4"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="19_5deew"]
+[ext_resource type="Resource" uid="uid://cmhxen2vmxxj7" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="18_fiaw4"]
+[ext_resource type="Resource" uid="uid://cto6c1lqvy6c0" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="19_5deew"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/wall_of_force.tres" id="20_bpuko"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flesh_to_stone.tres" id="21_vidi2"]
+[ext_resource type="Resource" uid="uid://dwmaq5f1h4trp" path="res://Resources/Spells/d20_edited/flesh_to_stone.tres" id="21_vidi2"]
 [ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="22_6i8kr"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="23_2wdlb"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="24_md22p"]
@@ -31,7 +32,11 @@
 script = ExtResource("2_vqnlw")
 type_degats = 2
 formule = "1d6-1"
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_ggkp7"]
 script = ExtResource("1_ooq1b")
@@ -48,7 +53,11 @@ basic_attack = true
 script = ExtResource("2_vqnlw")
 type_degats = 2
 formule = "1d8-1"
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gotbp"]
 script = ExtResource("1_ooq1b")
@@ -103,12 +112,13 @@ constitution = 14
 intelligence = 18
 sagesse = 12
 chance = 11
-classe_armure = 10
 statuts_immunises = PackedStringArray()
+statuts_au_depart = PackedStringArray()
 level = 9
 hd = "13d8+8"
 pv_actuels = 66
 pv_max = 66
+caracteristique_incantation = 3
 sauvegardes_maitrisees = Array[String](["reflexe", "volonte"])
 caracteristiques_maitrisees = Array[String](["intelligence", "sagesse"])
 degats = "1d6-1"
@@ -117,5 +127,3 @@ spell_slots_actuels = Array[int]([4, 3, 3, 3, 2, 1, 1, 0, 0, 0])
 "capacites_innées" = Array[ExtResource("1_ooq1b")]([SubResource("Resource_ggkp7"), SubResource("Resource_gotbp"), ExtResource("3_ljlxl"), ExtResource("4_aho5c"), ExtResource("5_2b0jh"), ExtResource("6_e2kbv"), ExtResource("7_xeytp"), ExtResource("8_qphd8"), ExtResource("9_4k7nw"), ExtResource("10_xk2df"), ExtResource("11_8pm5j"), ExtResource("12_scdcm"), ExtResource("13_1g356"), ExtResource("14_oudda"), ExtResource("15_v4gnk"), ExtResource("16_sjrg0"), ExtResource("17_f6buy"), ExtResource("18_fiaw4"), ExtResource("19_5deew"), ExtResource("20_bpuko"), ExtResource("21_vidi2"), ExtResource("22_6i8kr"), SubResource("Resource_ix60x"), SubResource("Resource_nhj71"), SubResource("Resource_w85e5")])
 xp_donnee = 5000
 goldvalue = "0"
-caracteristique_incantation = 3
-scaling_dd = ""

@@ -16,7 +16,7 @@ extends Node
 ## ⚠️ IL MONTE TOUT LUI-MÊME (une équipe, un terrain, une mission, une rencontre) : aucun fichier de l'auteur n'est
 ## lu, et rien n'est écrit — l'écran tactique ne sauvegarde nulle part (même promesse que test_combat_tactical).
 
-const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/combat_tactical.tscn"
 
 var echecs: Array[String] = []
 ## Le mode de la configuration active, mis de côté le temps de l'essai (comme l'écran de mise au point : en mémoire

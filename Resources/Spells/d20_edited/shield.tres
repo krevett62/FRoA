@@ -11,6 +11,7 @@ formule = "0"
 statuts_infliges = PackedStringArray("shield")
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 duree_type = 1
 duree_tours = 1

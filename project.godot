@@ -39,6 +39,7 @@ folder_colors={
 "res://Assets/": "purple",
 "res://Docs/": "gray",
 "res://Engine/": "red",
+"res://Languages/": "blue",
 "res://Outils/": "gray",
 "res://Resources/": "orange",
 "res://Scenes/": "green",

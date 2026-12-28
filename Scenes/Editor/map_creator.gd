@@ -91,6 +91,14 @@ var _champ_rencontre: SpinBox = null
 var _resume_arrivee: Label = null
 var _spin_largeur: SpinBox = null
 var _spin_hauteur: SpinBox = null
+var _resume_table: Label = null
+var _btn_modifier_table: Button = null
+var _btn_table_existante: Button = null
+var _btn_table_neuve: Button = null
+## Le panneau plein écran de l'éditeur de la table (`EditeurDeTable`), bâti à la première ouverture
+## puis gardé caché : son état « modifié » survit ainsi à une fermeture.
+var _panneau_table: Control = null
+var _editeur_de_table: EditeurDeTable = null
 
 
 func _ready() -> void:
@@ -170,6 +178,10 @@ func charger(chemin: String) -> bool:
 	_case_selectionnee = Vector2i(-1, -1)
 	_brosse_placeable = null
 	_brosse = CodesDonjon.SOL
+	# ⚠️ LE PANNEAU DE LA TABLE SE REFERME : il montrait la table de l'étage d'AVANT. Il sera reposé
+	# sur la table du nouveau niveau à sa prochaine ouverture (ou reste fermé s'il n'y en a pas).
+	if _panneau_table != null:
+		_panneau_table.visible = false
 	_selectionner_l_etage_courant()
 	_rafraichir_tout()
 	return true
@@ -209,17 +221,29 @@ func nouveau(
 	return OK
 
 
-## ENREGISTRER L'ÉTAGE OUVERT, DANS SON FICHIER. Rend l'erreur de Godot (`OK` quand tout va bien).
+## ENREGISTRER L'ÉTAGE OUVERT, DANS SON FICHIER — ET SA TABLE DE RENCONTRES & TRÉSORS SI ELLE A DES
+## MODIFICATIONS EN ATTENTE (la table est un fichier à part, à côté du niveau : « Enregistrer » du
+## niveau l'écrit aussi, pour qu'un seul geste sauve tout ce qu'on a touché). Rend l'erreur de Godot.
 func enregistrer() -> int:
 	if _etage == null or _chemin.is_empty():
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_etage, _chemin)
-	if erreur == OK:
-		_modifie = false
-		_rafraichir_l_etat()
-	else:
+	if erreur != OK:
 		_etat.text = "ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit." % erreur
-	return erreur
+		return erreur
+	if _editeur_de_table != null and _etage.table_donjon != null \
+			and _editeur_de_table.table() == _etage.table_donjon \
+			and _editeur_de_table.est_modifie():
+		var erreur_table := _editeur_de_table.enregistrer()
+		if erreur_table != OK:
+			_etat.text = (
+				"ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit."
+				% erreur_table
+			)
+			return erreur_table
+	_modifie = false
+	_rafraichir_l_etat()
+	return OK
 
 
 ## LA GRILLE D'UN NIVEAU NEUF : des murs tout autour, du sol dedans, l'entrée en (1, 1).
@@ -380,6 +404,105 @@ func retirer_placeable_de_la_palette(fiche: FichePlaceable) -> bool:
 	_marquer_modifie()
 	_rafraichir_tout()
 	return true
+
+
+## ==============================================================================
+## LA TABLE DE RENCONTRES & TRÉSORS DE L'ÉTAGE (`DonjonEtage.table_donjon`, une `TableDonjon`)
+## ==============================================================================
+
+## ⚠️⚠️ POURQUOI ELLE SE RÈGLE ICI ET NON DANS L'ÉDITEUR DE DONNÉES (F10) NI DANS L'INSPECTEUR :
+## ses rencontres et ses objets sont des `Array[Dictionary]` imbriquées — F10 les affiche en lecture
+## seule (« à régler dans l'inspecteur de Godot »), et l'inspecteur les montre en dictionnaires bruts.
+## L'éditeur dédié (`EditeurDeTable`) en fait des lignes lisibles : poids, créature, bornes, distance,
+## objet, quantité, « Toujours ». Les tables de trésor NOMMÉES du catalogue (`FicheTresor`, partagées
+## par les créatures et les placeables) restent, elles, dans F10 / l'inspecteur : elles ne sont pas
+## à une carte.
+
+## LES TABLES DE RENCONTRES DU PROJET : les `TableDonjon` des dossiers de la famille (Resources/
+## Encounters) ET ceux rangés à côté des niveaux (Resources/Levels porte les deux sortes de `.tres`).
+static func fichiers_de_tables() -> Array[String]:
+	var dossiers := CatalogueDeDonnees.dossiers_pour("TableDonjon")
+	if not dossiers.has(DOSSIER_DES_ETAGES):
+		dossiers.append(DOSSIER_DES_ETAGES)
+	var trouves: Array[String] = []
+	for chemin in CatalogueDeDonnees.fichiers(dossiers):
+		if load(chemin) is TableDonjon:
+			trouves.append(chemin)
+	return trouves
+
+
+## CRÉER UNE TABLE VIDE POUR CET ÉTAGE, À CÔTÉ DE SON FICHIER (« <identifiant>_table.tres », comme
+## la table des Cryptes de Cendregarde), ET LA LUI RATTACHER. Rend la table, ou null si le fichier
+## existe déjà (rien n'est alors écrit) ou si aucun étage n'est ouvert.
+func creer_une_table() -> TableDonjon:
+	if _etage == null or _chemin.is_empty():
+		return null
+	var dossier := _chemin.get_base_dir()
+	DirAccess.make_dir_recursive_absolute(dossier)
+	var base := _etage.id_etage.strip_edges()
+	if base.is_empty():
+		base = _chemin.get_file().get_basename()
+	var slug := _en_slug(base + "_table")
+	if slug.is_empty():
+		return null
+	var chemin := dossier.path_join(slug + ".tres")
+	if FileAccess.file_exists(chemin):
+		_etat.text = "Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit."
+		return null
+	var neuve := TableDonjon.new()
+	if ResourceSaver.save(neuve, chemin) != OK:
+		_etat.text = "ÉCHEC de la création de la table : rien n'a été écrit."
+		return null
+	neuve.take_over_path(chemin)
+	_etage.table_donjon = neuve
+	if _editeur_de_table != null:
+		_editeur_de_table.poser(neuve)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return neuve
+
+
+## RATTACHER UNE TABLE EXISTANTE À L'ÉTAGE — ou, avec null, DÉTACHER celle qu'il portait. La table
+## n'est pas réécrite ici : c'est le fichier de l'étage qui change (sa référence) à « Enregistrer ».
+func choisir_une_table(nouvelle: TableDonjon) -> bool:
+	if _etage == null or _etage.table_donjon == nouvelle:
+		return false
+	_etage.table_donjon = nouvelle
+	if _editeur_de_table != null:
+		if nouvelle == null:
+			fermer_l_editeur_de_table()
+		else:
+			_editeur_de_table.poser(nouvelle)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## OUVRIR L'ÉDITEUR DE LA TABLE DE L'ÉTAGE par-dessus l'éditeur de cartes. Rend l'écran de table, ou
+## null si l'étage n'a pas de table (il faut d'abord « ＋ Nouvelle » ou « Choisir… »).
+func ouvrir_l_editeur_de_table() -> EditeurDeTable:
+	if _etage == null or _etage.table_donjon == null:
+		return null
+	if _panneau_table == null:
+		_construire_le_panneau_de_la_table()
+	if _editeur_de_table == null or _panneau_table == null:
+		return null
+	_editeur_de_table.poser(_etage.table_donjon)
+	_panneau_table.visible = true
+	return _editeur_de_table
+
+
+## REFERMER LE PANNEAU DE LA TABLE. Les modifications non enregistrées RESTENT en mémoire sur la
+## table (l'étage porte la même ressource) : elles s'écrivent au prochain « Enregistrer ».
+func fermer_l_editeur_de_table() -> void:
+	if _panneau_table != null:
+		_panneau_table.visible = false
+	_rafraichir_la_table()
+
+
+## L'ÉCRAN DE LA TABLE, s'il a déjà été bâti (null tant qu'on ne l'a jamais ouvert).
+func editeur_de_table() -> EditeurDeTable:
+	return _editeur_de_table
 
 
 ## CRÉER UN PLACEABLE NEUF : un `FichePlaceable` écrit dans `dossier` (par défaut
@@ -675,6 +798,39 @@ func _construire_l_interface() -> void:
 		"Écrire un nouveau FichePlaceable (nom + code) dans res://Resources/Placeables et l'ajouter à la palette."
 	))
 
+	# --- La table de rencontres & trésors de l'étage (`TableDonjon`) ---
+	droite.add_child(_titre("RENCONTRES & TRÉSORS DE L'ÉTAGE"))
+	_resume_table = _etiquette("")
+	_resume_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	droite.add_child(_resume_table)
+	var gestes_table := HBoxContainer.new()
+	droite.add_child(gestes_table)
+	_btn_modifier_table = _bouton(
+		"Modifier la table…", ouvrir_l_editeur_de_table,
+		"Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, "
+		+ "distance) et trésors (or, objets, poids, quantités, « Toujours »)."
+	)
+	gestes_table.add_child(_btn_modifier_table)
+	_btn_table_existante = _bouton(
+		"Choisir…", _demander_une_table,
+		"Prendre une TableDonjon déjà écrite (Resources/Levels ou Resources/Encounters) — ou aucune."
+	)
+	gestes_table.add_child(_btn_table_existante)
+	_btn_table_neuve = _bouton(
+		"＋ Nouvelle", creer_une_table,
+		"Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher."
+	)
+	gestes_table.add_child(_btn_table_neuve)
+	var note_table := _etiquette(
+		"La table est le fichier TableDonjon de l'étage : elle se tire à chaque pas (rencontre) et à "
+		+ "chaque victoire (butin). Les tables du classeur (Resources/Encounters) gardent leur nom et "
+		+ "leur plage de niveaux, que l'éditeur laisse intacts."
+	)
+	note_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_table.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
+	note_table.add_theme_font_size_override("font_size", 12)
+	droite.add_child(note_table)
+
 	droite.add_child(_titre("FICHE DE L'ÉTAGE"))
 	var ligne_nom := HBoxContainer.new()
 	droite.add_child(ligne_nom)
@@ -719,7 +875,7 @@ func _construire_l_interface() -> void:
 	_resume_arrivee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_arrivee)
 	var note := _etiquette(
-		"Textures, table de donjon, rencontres fixes et événements de case : Éditeur de données (F10), "
+		"Textures, rencontres fixes et événements de case : Éditeur de données (F10), "
 		+ "famille « Étages de donjon » — et l'inspecteur de Godot."
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -971,6 +1127,7 @@ func _rafraichir_tout() -> void:
 	_rafraichir_les_brosses()
 	_rafraichir_la_palette()
 	_rafraichir_la_case()
+	_rafraichir_la_table()
 	_rafraichir_les_champs()
 	_rafraichir_les_avertissements()
 	_en_rafraichissement = false
@@ -1112,6 +1269,29 @@ func _rafraichir_la_case() -> void:
 	_resume_case.text = "\n".join(PackedStringArray(lignes))
 
 
+func _rafraichir_la_table() -> void:
+	var a_une_table := _etage != null and _etage.table_donjon != null
+	if _btn_modifier_table != null:
+		_btn_modifier_table.disabled = not a_une_table
+	if _btn_table_existante != null:
+		_btn_table_existante.disabled = _etage == null
+	if _btn_table_neuve != null:
+		_btn_table_neuve.disabled = _etage == null
+	if _resume_table == null:
+		return
+	if not a_une_table:
+		_resume_table.text = (
+			"Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. "
+			+ "« ＋ Nouvelle » en fabrique une à côté du niveau."
+		)
+		return
+	var la_table := _etage.table_donjon
+	var nom_fichier := "sans fichier"
+	if not la_table.resource_path.is_empty():
+		nom_fichier = la_table.resource_path.get_file()
+	_resume_table.text = "%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)]
+
+
 func _rafraichir_les_champs() -> void:
 	if _etage == null:
 		return
@@ -1137,6 +1317,71 @@ func _rafraichir_les_avertissements() -> void:
 	var liste := avertissements()
 	_avertissements_label.text = "\n".join(PackedStringArray(liste))
 	_avertissements_label.visible = not liste.is_empty()
+
+
+## LE PANNEAU DE LA TABLE — bâti une seule fois, gardé caché entre deux ouvertures. Il couvre tout
+## l'éditeur de cartes (un fond sombre arrête la souris, comme le fait l'Éditeur de données sur le
+## jeu) et porte l'`EditeurDeTable` au centre.
+func _construire_le_panneau_de_la_table() -> void:
+	var panneau := Control.new()
+	panneau.name = "PanneauDeLaTable"
+	panneau.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panneau.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(panneau)
+	_panneau_table = panneau
+	var fond := ColorRect.new()
+	fond.color = Color(0.03, 0.035, 0.05, 0.82)
+	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau.add_child(fond)
+	var marge := MarginContainer.new()
+	marge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for cote in ["left", "right", "top", "bottom"]:
+		marge.add_theme_constant_override("margin_%s" % cote, 40)
+	panneau.add_child(marge)
+	var cadre := PanelContainer.new()
+	marge.add_child(cadre)
+	var marge_interne := MarginContainer.new()
+	for cote in ["left", "right", "top", "bottom"]:
+		marge_interne.add_theme_constant_override("margin_%s" % cote, 16)
+	cadre.add_child(marge_interne)
+	_editeur_de_table = EditeurDeTable.new()
+	_editeur_de_table.name = "EditeurDeTable"
+	_editeur_de_table.demande_de_fermer.connect(fermer_l_editeur_de_table)
+	_editeur_de_table.table_modifiee.connect(_sur_table_modifiee)
+	marge_interne.add_child(_editeur_de_table)
+
+
+## LA TABLE A CHANGÉ : le niveau porte la même ressource, donc lui aussi est à enregistrer (sa
+## marque « MODIFIÉ » et la confirmation avant de changer d'étage s'appuient dessus).
+func _sur_table_modifiee() -> void:
+	_marquer_modifie()
+	_rafraichir_la_table()
+
+
+## LE MENU « CHOISIR… » : les tables du projet, plus « aucune » pour détacher celle de l'étage.
+func _demander_une_table() -> void:
+	if _etage == null:
+		return
+	var chemins := fichiers_de_tables()
+	var menu := PopupMenu.new()
+	menu.add_item("— aucune (détacher la table) —", 0)
+	menu.add_separator()
+	for i in range(chemins.size()):
+		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
+	if chemins.is_empty():
+		menu.add_item("(aucune table dans le projet)", -1)
+		menu.set_item_disabled(menu.item_count - 1, true)
+	menu.id_pressed.connect(func(id: int) -> void:
+		menu.queue_free()
+		if id == 0:
+			choisir_une_table(null)
+		elif id > 0 and id <= chemins.size():
+			choisir_une_table(load(chemins[id - 1]) as TableDonjon)
+	)
+	add_child(menu)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
 
 
 # ==============================================================================

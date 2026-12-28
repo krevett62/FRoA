@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_pni5n"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_iay83"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_jkb67"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="4_8vxsc"]
 [ext_resource type="Texture2D" uid="uid://cs07h2c7bul2v" path="res://Assets/Sprites/Monsters/DnD/Skeleton.png" id="5_pni5n"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="5_rbast"]
@@ -11,7 +12,11 @@
 script = ExtResource("2_iay83")
 type_degats = 1
 formule = "1d6+2"
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_3fali"]
 script = ExtResource("1_pni5n")
@@ -22,14 +27,18 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_iay83")]([SubResource("Resource_flhu6")])
-basic_attack = true
 stat_attaque = 1
+basic_attack = true
 
 [sub_resource type="Resource" id="Resource_nbk8p"]
 script = ExtResource("2_iay83")
 type_degats = 1
 formule = "1d6+2"
-categories_dispel = null
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_5ey0m"]
 script = ExtResource("1_pni5n")
@@ -40,8 +49,8 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 effets_hit = Array[ExtResource("2_iay83")]([SubResource("Resource_nbk8p")])
-basic_attack = true
 stat_attaque = 1
+basic_attack = true
 
 [sub_resource type="Resource" id="Resource_i5b7p"]
 script = ExtResource("1_pni5n")
@@ -63,10 +72,11 @@ intelligence = 6
 sagesse = 8
 chance = 5
 classe_armure = 11
-resistances = {
+resistances = Dictionary[int, int]({
 2: -25
-}
+})
 statuts_immunises = PackedStringArray("poison")
+statuts_au_depart = PackedStringArray()
 hd = "2d8+2"
 pv_actuels = 11
 pv_max = 11

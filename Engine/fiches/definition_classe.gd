@@ -61,10 +61,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## dans lequel la montée de niveau puise quand `dons_disponibles` est vide. Vide aujourd'hui (aucun don dans ce catalogue) :
 ## `MenusDeLInspecteur` ne touche alors à RIEN, et la liste de choix d'une classe reste celle qu'elle écrit.
 func _les_identifiants_des_dons() -> Array[String]:
-	var ids: Array[String] = []
-	for capacite in CatalogueCapacites.get_par_categorie("Don", int(systeme)):
-		ids.append(capacite.id)
-	return ids
+	return CatalogueCapacites.get_identifiants_par_categorie("Don", int(systeme))
 
 
 ## LES IDENTIFIANTS DES CAPACITÉS QUE CETTE CLASSE ACCORDE, quel que soit le niveau où elle les donne : `capacites` est un

@@ -11,6 +11,7 @@ formule = "8d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 categories_dispel = PackedStringArray()
 
@@ -18,8 +19,6 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_eni1y")
 id = "fireball"
 nom = "Fireball"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 150 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a tiny ball of bat guano and sulfur)
 
 A bright streak flashes from your pointing finger to a point you choose within range then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot radius must make a Dexterity saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.
@@ -27,6 +26,8 @@ A bright streak flashes from your pointing finger to a point you choose within r
 The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 niveau_slot = 3
 poids_ia = 3
 effets = Array[ExtResource("1_k3geo")]([SubResource("Resource_aylyx")])

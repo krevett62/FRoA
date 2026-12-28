@@ -10,7 +10,7 @@ extends Node
 ## ⚠️ CE QUI EST PRÊTÉ EST RENDU (chemins d'écriture, équipe, rencontre, fonds) et aucune suite ne sauvegarde.
 
 const CHEMIN_COMBAT_CLASSIQUE := "res://Scenes/Battle/combat.tscn"
-const CHEMIN_COMBAT_TACTIQUE := "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const CHEMIN_COMBAT_TACTIQUE := "res://Scenes/Battle/combat_tactical.tscn"
 
 const DOSSIER_SAUVEGARDES_ESSAI := "user://test_economie_actions/sauvegardes"
 const CHEMIN_OPTIONS_ESSAI := "user://test_economie_actions/options_test.cfg"

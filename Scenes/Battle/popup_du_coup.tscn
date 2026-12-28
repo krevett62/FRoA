@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scenes/Battle/Tactical/popup_du_coup.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Scenes/Hub/herobattlecard.tscn" id="2_vignette"]
+[ext_resource type="Script" uid="uid://j4kjljfetmww" path="res://Scenes/Battle/popup_du_coup.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cmqwqlr1074e0" path="res://Scenes/Hub/herobattlecard.tscn" id="2_vignette"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cadre"]
 bg_color = Color(0.05, 0.06, 0.09, 0.94)

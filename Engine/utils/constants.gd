@@ -15,7 +15,7 @@ const WORLDMAP: String = "res://Scenes/World/worldmap.tscn"
 const BATTLE_SCREEN: String = "res://Scenes/Battle/combat.tscn"
 ## ⭐⭐⭐ LE COMBAT TACTIQUE (13 déc. 2026) : une SECONDE scène de combat, montée à côté de l'écran actuel et
 ## jamais à sa place. C'est COMBAT_SUR_LE_PLATEAU, plus bas, qui décide laquelle des deux une partie ouvre.
-const BATTLE_SCREEN_TACTIQUE: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const BATTLE_SCREEN_TACTIQUE: String = "res://Scenes/Battle/combat_tactical.tscn"
 const DEBUG_COMBAT: String = "res://Scenes/Debug/combat_debug.tscn"
 const DUNGEON_SCENE: String = "res://Scenes/Dungeon/dungeon.tscn"
 # Constants

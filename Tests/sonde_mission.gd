@@ -18,7 +18,7 @@ func _ready() -> void:
 	GameState.equipe_active = _la_partie_de_la_sonde()
 	GameState.mission_en_cours = _la_mission_de_la_sonde()
 	GameState.rencontre_en_cours = [] as Array[Dictionary]
-	add_child(load("res://Scenes/Battle/Tactical/combat_tactical.tscn").instantiate())
+	add_child(load("res://Scenes/Battle/combat_tactical.tscn").instantiate())
 
 
 ## ⭐⭐⭐ LA SONDE SE MET DANS LE MODE DE SA MISSION (21 déc. 2026). Une mission EST stratégique — sa carte, ses deux

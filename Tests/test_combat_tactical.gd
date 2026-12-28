@@ -17,10 +17,10 @@ extends Node
 ## ⚠️ RIEN N'EST SAUVEGARDÉ, et le combat tactique n'écrit nulle part : il ne touche ni les slots ni les
 ## options du joueur.
 
-const COMBAT_TACTICAL: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTICAL: String = "res://Scenes/Battle/combat_tactical.tscn"
 ## LA FENÊTRE D'UN COUP : c'est la scène que l'écran ouvre lui-même (voir `CombatTactique._ouvrir_la_fenetre_du_coup`), donc
 ## celle dont le duel parle. Un essai qui prendrait une autre scène ne dirait rien du jeu.
-const POPUP_DU_COUP: String = "res://Scenes/Battle/Tactical/popup_du_coup.tscn"
+const POPUP_DU_COUP: String = "res://Scenes/Battle/popup_du_coup.tscn"
 
 var echecs: Array[String] = []
 

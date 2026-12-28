@@ -40,6 +40,9 @@ static var _chargees: Dictionary = {}
 ## nom « simplifié » (sans casse, sans accent, sans espace) → identifiant
 static var _index_noms: Dictionary = {}
 static var _toutes: Array[FicheCapacite] = []
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE ET LE SYSTÈME D'UN FICHIER, LUS SANS LE CHARGER (12 janv. 2027) — chemin → { categorie, systeme }.
+## Voir `_identite` : c'est ce qui permet de filtrer par catégorie sans ouvrir tout le catalogue et ses VFX.
+static var _identites: Dictionary = {}
 
 
 ## ==============================================================================
@@ -88,15 +91,35 @@ static func get_toutes() -> Array[FicheCapacite]:
 ## Les capacités d'une CATÉGORIE (« Sort », « Don », « Compétence ») et d'un SYSTÈME de règles.
 ## `systeme` < 0 = tous les systèmes (à n'utiliser que pour lister, jamais pour proposer un
 ## choix : les deux systèmes ne se mélangent pas dans une partie).
+##
+## ⭐⭐⭐⭐⭐ ON NE CHARGE QUE LES FICHIERS QUI CORRESPONDENT (12 janv. 2027) : la catégorie et le système se lisent
+## dans le texte du `.tres` sans ouvrir la ressource (voir `_identite`). Avant, appeler cette porte chargeait TOUT le
+## catalogue — et les 626 fiches emportent leurs scènes VFX et leurs textures. `get_toutes()` reste la seule porte
+## qui charge tout, pour les appelants qui ont vraiment besoin de l'ensemble.
 static func get_par_categorie(categorie: String, systeme: int = -1) -> Array[FicheCapacite]:
 	var liste: Array[FicheCapacite] = []
-	for cap in get_toutes():
-		if not categorie.is_empty() and cap.categorie != categorie:
+	_resoudre()
+	for id in _chemins:
+		if not _correspond_au_filtre(str(_chemins[id]), categorie, systeme):
 			continue
-		if systeme >= 0 and int(cap.systeme) != systeme:
-			continue
-		liste.append(cap)
+		var cap := get_capacite(str(id))
+		if cap != null:
+			liste.append(cap)
 	return liste
+
+
+## ⭐⭐⭐⭐⭐ LES IDENTIFIANTS D'UNE CATÉGORIE, SANS CHARGER AUCUNE FICHE (12 janv. 2027) : c'est ce qu'un MENU de
+## l'inspecteur demande (`DefinitionClasse`, `DefinitionBackground`, `DefinitionSousClasse` proposent les dons), et
+## il n'a besoin que des identifiants. Avant, ce simple menu passait par `get_par_categorie()`, donc chargeait tout le
+## catalogue au démarrage pour n'en filtrer que les dons — qui plus est aucun aujourd'hui. Même ordre et même
+## résultat que `get_par_categorie(categorie, systeme)` filtré sur les seuls `id`.
+static func get_identifiants_par_categorie(categorie: String, systeme: int = -1) -> Array[String]:
+	var ids: Array[String] = []
+	_resoudre()
+	for id in _chemins:
+		if _correspond_au_filtre(str(_chemins[id]), categorie, systeme):
+			ids.append(str(id))
+	return ids
 
 
 ## Le nombre de capacités connues, sans les charger : ce que l'index a trouvé sur le disque.
@@ -111,6 +134,7 @@ static func vider_cache() -> void:
 	_chargees.clear()
 	_index_noms.clear()
 	_toutes.clear()
+	_identites.clear()
 
 
 ## ==============================================================================
@@ -163,6 +187,61 @@ static func _lister(dossier: String, trouves: Array[String]) -> void:
 				trouves.append(chemin.trim_suffix(".remap").trim_suffix(".import"))
 		entree = dir.get_next()
 	dir.list_dir_end()
+
+
+## Vrai si ce fichier du catalogue répond au filtre (catégorie vide = toutes ; `systeme` < 0 = tous).
+static func _correspond_au_filtre(chemin: String, categorie: String, systeme: int) -> bool:
+	var infos := _identite(chemin)
+	if not categorie.is_empty() and str(infos.get("categorie", "")) != categorie:
+		return false
+	if systeme >= 0 and int(infos.get("systeme", -1)) != systeme:
+		return false
+	return true
+
+
+## ⭐⭐⭐⭐⭐ LA CATÉGORIE ET LE SYSTÈME D'UNE FICHE, SANS LA CHARGER (12 janv. 2027) — lus dans la section `[resource]` du
+## `.tres`, avec les DÉFAUTS du script quand la ligne est absente : `categorie = "Sort"`, `systeme = D20`. C'est
+## exactement ce que `load()` garnirait dans ces deux champs ; le texte du fichier suffit donc et n'emporte ni la fiche,
+## ni sa scène VFX, ni ses textures.
+##
+## ⚠️ ON NE LIT QUE LA SECTION `[resource]` (la dernière du fichier) et on ignore ce qui est À L'INTÉRIEUR d'une
+## chaîne multiligne : une description de sort ne doit pas pouvoir fabriquer une fausse catégorie.
+## ⚠️ À l'export, un `.tres` peut avoir été converti en binaire : le texte est alors vide et on retombe sur `load()`,
+## ce qui rend la bonne réponse même dans ce cas (au prix de l'ancien chargement, seulement là).
+static func _identite(chemin: String) -> Dictionary:
+	if _identites.has(chemin):
+		return _identites[chemin]
+	var categorie := "Sort"
+	var systeme := int(GameConstants.SystemeRegles.D20)
+	var texte := FileAccess.get_file_as_string(chemin)
+	if not texte.is_empty():
+		var debut := texte.rfind("[resource]")
+		if debut < 0:
+			debut = 0
+		var dans_une_chaine := false
+		for ligne in texte.substr(debut).split("\n"):
+			if not dans_une_chaine:
+				if ligne.begins_with("categorie = "):
+					var valeur := ligne.substr("categorie = ".length()).strip_edges()
+					if valeur.begins_with("\"") and valeur.ends_with("\"") and valeur.length() >= 2:
+						categorie = valeur.substr(1, valeur.length() - 2)
+				elif ligne.begins_with("systeme = "):
+					var brut := ligne.substr("systeme = ".length()).strip_edges()
+					if brut.is_valid_int():
+						systeme = brut.to_int()
+			var i := 0
+			while i < ligne.length():
+				if ligne[i] == "\"" and (i == 0 or ligne[i - 1] != "\\"):
+					dans_une_chaine = not dans_une_chaine
+				i += 1
+	else:
+		var ressource: Resource = load(chemin)
+		if ressource is FicheCapacite:
+			categorie = (ressource as FicheCapacite).categorie
+			systeme = int((ressource as FicheCapacite).systeme)
+	var infos := {"categorie": categorie, "systeme": systeme}
+	_identites[chemin] = infos
+	return infos
 
 
 ## La forme « simplifiée » d'un texte : minuscules, sans accent, espaces et tirets en souligné.

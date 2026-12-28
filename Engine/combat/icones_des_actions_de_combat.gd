@@ -4,7 +4,7 @@ extends RefCounted
 ## ⭐⭐⭐ LES ICÔNES DES ACTIONS DE COMBAT, ET LEUR SEUL VRAI CHEMIN.
 ##
 ## ⚠️⚠️ POURQUOI CE FICHIER EXISTE : les DEUX écrans de combat — le crawler (`Scenes/Battle/combat.gd`) et le
-## plateau tactique (`Scenes/Battle/Tactical/combat_tactical.gd`) — posent les MÊMES quatre icônes sur les
+## plateau tactique (`Scenes/Battle/combat_tactical.gd`) — posent les MÊMES quatre icônes sur les
 ## MÊMES quatre actions. ⭐ Une valeur n'a qu'un seul endroit dans ce projet : écrire « icon-attack.png » dans
 ## les deux écrans ferait deux vérités qui divergeraient au premier renommage de fichier, et l'écran qu'on
 ## aurait oublié de corriger porterait une icône morte sans que rien ne le dise.

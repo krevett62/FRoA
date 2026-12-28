@@ -19,7 +19,7 @@ extends Node
 ## ⚠️ AUCUNE VALEUR DU JEU N'EST RECOPIÉE ici : les mots sont lus sur les boutons, et le contenu sur la règle.
 
 const COMBAT_CLASSIQUE: String = "res://Scenes/Battle/combat.tscn"
-const COMBAT_TACTIQUE: String = "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTIQUE: String = "res://Scenes/Battle/combat_tactical.tscn"
 
 var echecs: Array[String] = []
 

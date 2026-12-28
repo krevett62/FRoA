@@ -37,11 +37,11 @@ const CHEMIN_ATELIER := "res://Scenes/Debug/editeur_combattant.tscn"
 ## harnais : il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'a rien à faire dans un jeu exporté — et il
 ## n'est justement proposé QUE quand `DEBUG_ENABLED` est vrai, comme tout ce menu.
 const CHEMIN_EDITEUR := "res://Scenes/Editor/editeur_de_donnees.tscn"
-## ⭐⭐⭐ L'ÉDITEUR DE CARTES DE DONJON (28 déc. 2026) — la scène `Scenes/Maps/map_creator.tscn` refaite en
+## ⭐⭐⭐ L'ÉDITEUR DE CARTES DE DONJON (28 déc. 2026) — la scène `Scenes/Editor/map_creator.tscn` refaite en
 ## éditeur visuel : la grille d'un étage, la palette de ses placeables, et les gestes qui écrivent
 ## l'étage. Ouvert par F6 sur la scène, ou ici par-dessus le jeu ; ⚠️ comme l'Éditeur de données, il
 ## écrit dans `res://Resources/`, donc il n'est proposé que quand `DEBUG_ENABLED` est vrai.
-const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Maps/map_creator.tscn"
+const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Editor/map_creator.tscn"
 const TOUCHE := KEY_F10
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320

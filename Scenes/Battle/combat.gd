@@ -34,7 +34,7 @@ const DUREE_EFFET_VISUEL := 1.2
 
 ## ⭐⭐⭐ LA RÉSERVE DES FONDS A DÉMÉNAGÉ (13 déc. 2026) : elle vit dans `Engine/combat/fonds_de_combat.gd`,
 ## avec la règle de choix qui va avec. Elle a maintenant DEUX clients — le crawler et le combat tactique
-## (`Scenes/Battle/Tactical/`) —, et une règle se lit dans `Engine`, pas dans un écran : la seconde scène
+## (`Scenes/Battle/combat_tactical.gd`) —, et une règle se lit dans `Engine`, pas dans un écran : la seconde scène
 ## n'a pas à dépendre de la première pour savoir quel décor se pose derrière elle.
 ## `BACKGROUNDS` portait ses vingt-quatre chemins : la réserve générale les lit
 ## désormais dans son dossier (`GameConstants.DOSSIER_FONDS_DE_COMBAT`).

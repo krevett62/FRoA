@@ -11,6 +11,7 @@ formule = "1d4+1"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d4+1"
 categories_dispel = PackedStringArray()
@@ -19,13 +20,13 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_vnav5")
 id = "magic_missile"
 nom = "Magic Missile"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["arcana", "eldritch_knight"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You create three glowing darts of magical force. Each dart hits a creature of your choice that you can see within range. A dart deals 1d4+1 force damage to its target. The darts all strike simultaneously and you can direct them to hit one creature or several.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the spell creates one more dart for each slot above 1st."
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["arcana", "eldritch_knight"])
 niveau_slot = 1
 effets = Array[ExtResource("1_cowt5")]([SubResource("Resource_0gmpu")])
 rm_enabled = true

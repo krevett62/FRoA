@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Cette règle vivait dans l'écran de combat (`Scenes/Battle/combat.gd`), avec ses vingt-quatre chemins
 ## écrits en dur. Elle est ici parce qu'elle a maintenant DEUX clients : le crawler, et le combat
-## tactique qui arrive (`Scenes/Battle/Tactical/`). Une seconde scène n'a pas à dépendre de la première
+## tactique qui arrive (`Scenes/Battle/combat_tactical.gd`). Une seconde scène n'a pas à dépendre de la première
 ## pour savoir quel décor se pose derrière elle — et une règle se lit dans `Engine`, pas dans un écran.
 ##
 ## LES TROIS SOURCES, DANS L'ORDRE (voir `choisir`) :

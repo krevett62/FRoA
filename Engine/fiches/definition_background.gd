@@ -49,10 +49,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## souvent. ⚠️ Le champ reste OUVERT : n'importe quel identifiant du catalogue y entre (une aptitude, un tour de
 ## magie), le menu ne fait que PROPOSER les dons (même choix que `DefinitionClasse.dons_disponibles`).
 func _les_identifiants_des_dons() -> Array[String]:
-	var ids: Array[String] = []
-	for capacite in CatalogueCapacites.get_par_categorie("Don", int(systeme)):
-		ids.append(capacite.id)
-	return ids
+	return CatalogueCapacites.get_identifiants_par_categorie("Don", int(systeme))
 
 
 ## L'IDENTIFIANT du background, celui qu'une FICHE écrit (`FicheEntite.background`) et que le catalogue relit.

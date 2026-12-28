@@ -59,7 +59,7 @@ static var _signales := {}
 ##   • `remplacer_par(monstre, modele)` — la métamorphose, qui se pose À LA PLACE de l'ancienne ;
 ##   • `les_deux_peuvent_fusionner(a, b)` — deux pendants peuvent-ils se rejoindre ?
 ##   • le COULOIR (`Scenes/Battle/combat.gd`) : la place 1 ou 2 derrière l'invocateur, la règle du classeur ;
-##   • la GRILLE (`Scenes/Battle/Tactical/combat_tactical.gd`) : une case libre à 2 ou 3 cases de l'invocateur, la
+##   • la GRILLE (`Scenes/Battle/combat_tactical.gd`) : une case libre à 2 ou 3 cases de l'invocateur, la
 ##     forme obtenue sur les mêmes cases, et deux pendants à portée de déplacement.
 ## ⚠️ AUCUN PATRON NE SE TAIT PLUS FAUTE DE GRILLE : les dix-neuf jouent leur tour sur les deux écrans, chacun à la
 ## façon de son terrain. C'était la demande de l'auteur, et c'est le classeur qui y gagne — ses patrons ne

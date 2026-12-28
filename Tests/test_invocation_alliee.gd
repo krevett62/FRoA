@@ -19,7 +19,7 @@ extends Node
 ## ⚠️ RIEN N'EST SAUVEGARDÉ : ces essais ne touchent ni les slots ni les options du joueur.
 
 const COMBAT := "res://Scenes/Battle/combat.gd"
-const COMBAT_TACTICAL := "res://Scenes/Battle/Tactical/combat_tactical.tscn"
+const COMBAT_TACTICAL := "res://Scenes/Battle/combat_tactical.tscn"
 
 var echecs: Array[String] = []
 

@@ -414,7 +414,7 @@ func test_une_mission_sans_troupe_n_est_pas_vaincue() -> void:
 ## ⚠️ L'ÉCRAN DU PLATEAU, EN NUE : comme les essais de l'invocation alliée, on ne l'ajoute jamais à l'arbre — les
 ## portes éprouvées ici ne lisent que des champs, et un écran monté déclencherait tout son `_ready`.
 func _l_ecran_tactique() -> Variant:
-	return (load("res://Scenes/Battle/Tactical/combat_tactical.gd") as GDScript).new()
+	return (load("res://Scenes/Battle/combat_tactical.gd") as GDScript).new()
 
 
 func _une_fiche(nom: String) -> FicheEntite:

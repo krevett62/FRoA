@@ -242,7 +242,7 @@ func test_la_fenetre_se_remplit_et_se_ferme() -> void:
 	var monstre := _un_combattant("Le monstre de l'essai")
 	_poser_une_arme(heros, "L'arme du héros", 5, 2)
 
-	var scene_du_popup: PackedScene = load("res://Scenes/Battle/Tactical/popup_du_coup.tscn") as PackedScene
+	var scene_du_popup: PackedScene = load("res://Scenes/Battle/popup_du_coup.tscn") as PackedScene
 	var popup: PopupDuCoup = scene_du_popup.instantiate() as PopupDuCoup
 	add_child(popup)
 	var fermetures := [0]

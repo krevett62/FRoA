@@ -1721,7 +1721,7 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, 
 	if regles_du_d100 == null:
 		return false
 	if _fenetre_du_coup == null:
-		var scene: PackedScene = load("res://Scenes/Battle/Tactical/popup_du_coup.tscn") as PackedScene
+		var scene: PackedScene = load("res://Scenes/Battle/popup_du_coup.tscn") as PackedScene
 		_fenetre_du_coup = scene.instantiate() as PopupDuCoup
 		add_child(_fenetre_du_coup)
 	_fenetre_du_coup.ouvrir(

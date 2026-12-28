@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scenes/Battle/Tactical/combat_tactical.gd" id="1_tactique"]
+[ext_resource type="Script" uid="uid://c8w3472lmmr7u" path="res://Scenes/Battle/combat_tactical.gd" id="1_tactique"]
 
 [node name="CombatTactical" type="Control"]
 layout_mode = 3
