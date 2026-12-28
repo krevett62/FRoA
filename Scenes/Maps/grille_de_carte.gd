@@ -1,0 +1,247 @@
+class_name GrilleDeCarte
+extends Control
+
+## LE CANEVAS DE L'ÉDITEUR DE CARTES — le dessin de la grille d'un étage, et les gestes de la souris.
+##
+## ⭐⭐⭐ Demande de l'auteur (28 déc. 2026) : « faire du map creator un éditeur fonctionnel visuel et
+## pratique pour créer des niveaux de donjon avec table de placeables ».
+##
+## ⚠️ IL NE CONNAÎT QUE DonjonEtage, ET IL N'ÉCRIT RIEN : il lit la grille et les événements par les
+## MÊMES lecteurs que le jeu (get_code_case, CaseDonjon.get_placeable) et ANNONCE la case touchée —
+## c'est l'éditeur (map_creator.gd) qui décide ce qu'elle devient. Une seule règle d'écriture.
+##
+## Les couleurs sont celles de la mini-carte du donjon (dungeon.gd : sortie bleue, porte brune, escalier
+## violet, boss cramoisi, coffre orangé, téléporteur cyan, murs gris), plus une teinte par placeable.
+
+## Case cliquée (ou traversée en maintenant le bouton) : coordonnée de la grille et bouton de la souris.
+signal case_cliquee(coord: Vector2i, bouton: int)
+## Case survolée — (-1, -1) quand la souris sort de la grille.
+signal case_survolee(coord: Vector2i)
+## Molette de la souris : +1 vers le haut (grossir), -1 vers le bas (rétrécir).
+signal molette(tournee: int)
+
+const COULEUR_FOND := Color(0.055, 0.06, 0.075)
+const COULEUR_SOL := Color(0.16, 0.175, 0.21)
+const COULEUR_MUR := Color(0.33, 0.35, 0.40)
+const COULEUR_MUR_TORCHE := Color(0.44, 0.37, 0.25)
+const COULEUR_INCONNU := Color(0.45, 0.20, 0.45)
+const COULEUR_GRILLE := Color(0.30, 0.32, 0.38, 0.75)
+const COULEUR_TEXTE := Color(0.90, 0.92, 0.96)
+const COULEUR_EVENEMENT := Color(0.98, 0.84, 0.36)
+const COULEUR_ARRIVEE := Color(1.0, 0.96, 0.58)
+const COULEUR_SURVOL := Color(0.82, 0.90, 1.0, 0.85)
+const COULEUR_SELECTION := Color(1.0, 0.82, 0.30)
+## La teinte d'un placeable qui n'en déclare pas (FichePlaceable.couleur_carte à alpha 0).
+const COULEUR_PLACEABLE := Color(0.50, 0.41, 0.26)
+
+## Les quatre sens de regard (mêmes vecteurs que dungeon.gd : 0 Nord, 1 Est, 2 Sud, 3 Ouest).
+const VECTEURS: Array[Vector2i] = [
+	Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)
+]
+
+## L'étage à dessiner (null = rien).
+var etage: DonjonEtage = null
+## La taille d'une case en pixels (zoom de l'éditeur).
+var taille_case: int = 40
+## La case sous la souris, et celle que l'éditeur a sélectionnée — deux contours différents.
+var coord_survolee: Vector2i = Vector2i(-1, -1)
+var coord_selectionnee: Vector2i = Vector2i(-1, -1)
+
+var _appui: bool = false
+var _bouton_appui: int = MOUSE_BUTTON_LEFT
+
+
+## ==============================================================================
+## LA LECTURE DES COORDONNÉES
+## ==============================================================================
+
+func position_vers_coord(position_dans_la_grille: Vector2) -> Vector2i:
+	var pas := maxi(1, taille_case)
+	return Vector2i(
+		floori(position_dans_la_grille.x / pas), floori(position_dans_la_grille.y / pas)
+	)
+
+
+func rect_de(coord: Vector2i) -> Rect2:
+	return Rect2(
+		Vector2(coord * maxi(1, taille_case)), Vector2(maxi(1, taille_case), maxi(1, taille_case))
+	)
+
+
+## La taille minimum que le canevas demande à son conteneur : la grille entière au zoom courant.
+func taille_du_dessin() -> Vector2:
+	if etage == null:
+		return Vector2(120, 120)
+	var largeur := maxi(1, etage.get_largeur())
+	var hauteur := maxi(1, etage.get_hauteur())
+	return Vector2(largeur, hauteur) * maxi(1, taille_case)
+
+
+## ==============================================================================
+## LA COULEUR D'UNE CASE — la même lecture que la mini-carte du donjon
+## ==============================================================================
+
+## ⭐ Toute la couleur se LIT sur la case : d'abord le placeable qui l'occupe (sa `couleur_carte`, sinon
+## la teinte des placeables), puis la famille de son code. Un code qui n'est ni l'un ni l'autre vire au
+## magenta : une faute de frappe dans une grille se voit à l'œil nu.
+static func couleur_d_une_case(etage_lu: DonjonEtage, coord: Vector2i) -> Color:
+	if etage_lu == null:
+		return COULEUR_FOND
+	var code := etage_lu.get_code_case(coord)
+	var placeable := CaseDonjon.get_placeable(etage_lu.evenements_cases.get(coord, {}))
+	if placeable != null:
+		if placeable.couleur_carte.a > 0.0:
+			return placeable.couleur_carte
+		return COULEUR_PLACEABLE
+	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE):
+		return COULEUR_MUR_TORCHE
+	if CodesDonjon.est_mur(code):
+		return COULEUR_MUR
+	if CodesDonjon.est_de_famille(code, CodesDonjon.SOL):
+		return COULEUR_SOL
+	if CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
+		return Color.DODGER_BLUE
+	if CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE):
+		return Color(0.64, 0.28, 0.24)
+	if CodesDonjon.est_de_famille(code, CodesDonjon.PORTE):
+		return Color.SADDLE_BROWN
+	if CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
+			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT):
+		return Color.MEDIUM_PURPLE
+	if CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
+		return Color.CRIMSON
+	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
+		return Color.ORANGE
+	if CodesDonjon.est_de_famille(code, CodesDonjon.TELEPORTEUR):
+		return Color.CYAN
+	# Un code de placeable sans événement sur la case : la palette de l'étage donne sa teinte.
+	var fiche := etage_lu.get_placeable_de_la_palette(code)
+	if fiche != null:
+		if fiche.couleur_carte.a > 0.0:
+			return fiche.couleur_carte
+		return COULEUR_PLACEABLE
+	return COULEUR_INCONNU
+
+
+## ==============================================================================
+## LE DESSIN
+## ==============================================================================
+
+func actualiser() -> void:
+	custom_minimum_size = taille_du_dessin()
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), COULEUR_FOND)
+	if etage == null:
+		return
+	var font := get_theme_default_font()
+	var largeur := etage.get_largeur()
+	var hauteur := etage.get_hauteur()
+	# 1. Les aplats de couleur.
+	for y in range(hauteur):
+		for x in range(largeur):
+			var coord := Vector2i(x, y)
+			draw_rect(rect_de(coord), couleur_d_une_case(etage, coord))
+	# 2. Les traits de la grille, par-dessus les aplats.
+	var pas := float(maxi(1, taille_case))
+	for x in range(largeur + 1):
+		draw_line(Vector2(x * pas, 0.0), Vector2(x * pas, hauteur * pas), COULEUR_GRILLE, 1.0)
+	for y in range(hauteur + 1):
+		draw_line(Vector2(0.0, y * pas), Vector2(largeur * pas, y * pas), COULEUR_GRILLE, 1.0)
+	# 3. Les codes, les marqueurs d'événement et d'arrivée, le survol et la sélection.
+	for y in range(hauteur):
+		for x in range(largeur):
+			_dessiner_le_contenu(Vector2i(x, y), font)
+
+
+func _dessiner_le_contenu(coord: Vector2i, font: Font) -> void:
+	var rect := rect_de(coord)
+	var code := etage.get_code_case(coord)
+	if font != null and not code.is_empty():
+		var taille := _taille_du_texte(code)
+		var largeur_texte := font.get_string_size(code, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		var hauteur_texte := font.get_height(taille)
+		var pos := rect.position + Vector2(
+			(maxi(1, taille_case) - largeur_texte) * 0.5,
+			(maxi(1, taille_case) + hauteur_texte) * 0.5 - font.get_descent(taille)
+		)
+		draw_string(font, pos, code, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, COULEUR_TEXTE)
+	# Le point d'or : cette case porte un événement (piège, porte verrouillée, placeable…).
+	var evt: Variant = etage.evenements_cases.get(coord, null)
+	if evt is Dictionary and not (evt as Dictionary).is_empty():
+		draw_circle(rect.position + Vector2(maxi(1, taille_case) - 7.0, 7.0), 3.5, COULEUR_EVENEMENT)
+	# L'arrivée : un anneau, et le trait du sens dans lequel on regarde en arrivant.
+	if coord == etage.position_arrivee_defaut:
+		var centre := rect.get_center()
+		var rayon := maxi(1, taille_case) * 0.36
+		draw_arc(centre, rayon, 0.0, TAU, 24, COULEUR_ARRIVEE, 2.0)
+		var sens: Vector2i = VECTEURS[posmod(etage.direction_arrivee_defaut, 4)]
+		draw_line(centre, centre + Vector2(sens) * rayon, COULEUR_ARRIVEE, 2.0)
+	# Le survol et la sélection, en dernier : ce sont des contours, ils se lisent par-dessus tout.
+	if coord == coord_selectionnee:
+		draw_rect(rect.grow(-1.5), COULEUR_SELECTION, false, 3.0)
+	elif coord == coord_survolee:
+		draw_rect(rect.grow(-1.0), COULEUR_SURVOL, false, 2.0)
+
+
+## La hauteur du texte d'un code : une lettre se lit grand, un mot de placeable (« AUTEL ») se
+## rétrécit pour tenir dans sa case plutôt que de déborder chez la voisine.
+func _taille_du_texte(code: String) -> int:
+	var base := maxf(9.0, taille_case * 0.42)
+	if code.length() >= 5:
+		return int(maxf(8.0, base * 0.55))
+	if code.length() >= 3:
+		return int(base * 0.72)
+	if code.length() == 2:
+		return int(base * 0.85)
+	return int(base)
+
+
+## ==============================================================================
+## LA SOURIS
+## ==============================================================================
+
+func _gui_input(evenement: InputEvent) -> void:
+	if etage == null:
+		return
+	if evenement is InputEventMouseMotion:
+		var mouvement := evenement as InputEventMouseMotion
+		var coord := position_vers_coord(mouvement.position)
+		if coord != coord_survolee:
+			coord_survolee = coord
+			case_survolee.emit(coord)
+			queue_redraw()
+		if _appui:
+			case_cliquee.emit(coord, _bouton_appui)
+		return
+	if evenement is InputEventMouseButton:
+		var bouton := evenement as InputEventMouseButton
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_UP:
+			molette.emit(1)
+			accept_event()
+			return
+		if bouton.pressed and bouton.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			molette.emit(-1)
+			accept_event()
+			return
+		if bouton.button_index != MOUSE_BUTTON_LEFT and bouton.button_index != MOUSE_BUTTON_RIGHT:
+			return
+		if bouton.pressed:
+			_appui = true
+			_bouton_appui = bouton.button_index
+			coord_survolee = position_vers_coord(bouton.position)
+			case_cliquee.emit(coord_survolee, bouton.button_index)
+		else:
+			_appui = false
+		accept_event()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_appui = false
+		if coord_survolee != Vector2i(-1, -1):
+			coord_survolee = Vector2i(-1, -1)
+			case_survolee.emit(coord_survolee)
+			queue_redraw()

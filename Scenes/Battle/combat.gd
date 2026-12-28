@@ -59,6 +59,9 @@ const DUREE_EFFET_VISUEL := 1.2
 @onready var btn_cacher: Button = find_child("BtnCacher", true, false)
 @onready var btn_retour: Button = find_child("BtnRetour", true, false)
 @onready var btn_fuir: Button = find_child("BtnFuir", true, false)
+## ⭐⭐⭐ « FIN DU TOUR » (11 janv. 2027) : en classique, un héros qui a encore une action n'est PAS obligé de la
+## dépenser — ce bouton passe la main au héros suivant (ou clôt la manche s'il est le dernier) sans rien consommer.
+@onready var btn_fin_de_tour: Button = find_child("BtnFinDeTour", true, false)
 @onready var liste_sorts: Control = find_child("ListeSorts", true, false)
 @onready var vbox_sorts: VBoxContainer = find_child("VBoxSorts", true, false)
 @onready var rich_log: RichTextLabel = find_child("RichLog", true, false)
@@ -159,6 +162,13 @@ var _entrees_des_aptitudes: Array = []
 ## Gestion de la phase de planification (Wizardry style)
 var index_joueur_en_saisie: int = 0
 var ordres_joueurs: Dictionary = {}
+## ⭐⭐⭐⭐⭐ LES ORDRES AU-DELÀ DU PREMIER, PAR HÉROS (11 janv. 2027) : `ordres_joueurs[perso]` reste le PREMIER
+## ordre — tous les essais et l'ancien code le lisent tel quel — et `ordres_supplementaires[perso]` porte les suivants
+## (une créature à `actions = 2` en pose deux, une capacité gratuite ou mineure s'ajoute à l'action standard).
+## ⚠️ `_pile_de_planification` garde, dans l'ordre, à QUI appartenait chaque ordre posé : c'est ce qui permet à
+## « Annuler le dernier ordre » de rendre le tour au BON héros et de lui rendre ses réserves.
+var ordres_supplementaires: Dictionary = {}
+var _pile_de_planification: Array[Dictionary] = []
 
 ## ⭐⭐⭐ LE GÉNÉRATEUR DES DÉCALAGES D'IMPACTS (16 déc. 2026) : il ne sert qu'à écarter légèrement les impacts
 ## suivants d'un pouvoir qui en déclare plusieurs (voir `_decaler_un_impact`).
@@ -304,6 +314,7 @@ func _connecter_boutons_ui() -> void:
 	if btn_cacher != null: btn_cacher.pressed.connect(_on_btn_cacher_pressed)
 	if btn_retour != null: btn_retour.pressed.connect(_on_btn_retour_pressed)
 	if btn_fuir != null: btn_fuir.pressed.connect(_on_btn_fuir_pressed)
+	if btn_fin_de_tour != null: btn_fin_de_tour.pressed.connect(_on_btn_fin_de_tour_pressed)
 
 
 ## ⭐⭐⭐ LES ICÔNES DES BOUTONS D'ACTION (demande de l'auteur, 16 déc. 2026 : « tu arriverais à ajouter des
@@ -528,7 +539,16 @@ func demarrer_phase_planification() -> void:
 	# le journal d'entrée est derrière nous, le premier héros va être interrogé.
 	planification_ouverte = true
 	ordres_joueurs.clear()
+	ordres_supplementaires.clear()
+	_pile_de_planification.clear()
 	index_joueur_en_saisie = 0
+	# ⭐⭐⭐⭐⭐ LES RÉSERVES D'ACTIONS SE REMETTENT À ZÉRO POUR TOUS (11 janv. 2027) : la planification les consomme
+	# au fil des ordres posés, et `executer_tour_complet` les remet à neuf une seconde fois avant de jouer (une
+	# manche peut aussi partir sans planification — embuscade, fuite ratée). Une seule règle, celle de la couche.
+	for combattant in _la_file_de_planification():
+		ActionsDeCombat.reinitialiser_le_tour(combattant)
+	for monstre in _get_tous_monstres_vivants():
+		ActionsDeCombat.reinitialiser_le_tour(monstre)
 	compteur_round += 1
 	_log("———————— Round %d ————————" % compteur_round, COULEUR_SEPARATEUR_LOG)
 	# ⭐⭐⭐ C'EST ICI QUE LA MANCHE S'OUVRE À LA FUITE, ET NULLE PART AILLEURS : la manche vient de naître, aucun
@@ -544,6 +564,85 @@ func demarrer_phase_planification() -> void:
 ## son tour existe quand même : c'est à l'exécution que le blocage est annoncé.
 func _peut_planifier(perso: FicheEntite) -> bool:
 	return perso != null and perso.est_vivant() and not perso.est_incapable_d_agir()
+
+
+## ⭐⭐⭐⭐⭐ LE PLANIFICATEUR QUI RÉPOND EN CE MOMENT (11 janv. 2027) : la file de planification, et non
+## `equipe_joueurs` seule — un allié invoqué commandé par le joueur vient après les héros.
+func _le_planificateur_actif() -> FicheEntite:
+	var file := _la_file_de_planification()
+	if index_joueur_en_saisie < 0 or index_joueur_en_saisie >= file.size():
+		return null
+	return file[index_joueur_en_saisie]
+
+
+## ⭐⭐⭐⭐⭐ CE COMBATTANT PEUT-IL ENCORE PAYER UNE ACTION DE CE TYPE DANS LA MANCHE ? (11 janv. 2027) L'écran
+## classique n'a pas de déplacement libre : la réserve de mouvement y est le seul booléen `mouvement_utilise`, donc
+## « disponible » veut dire « pas encore consommé par une capacité de type MOUVEMENT ».
+func _peut_payer_une_action_classique(perso: FicheEntite, type_action: GameConstants.TypeAction) -> bool:
+	if perso == null:
+		return false
+	return ActionsDeCombat.peut_payer_l_action(perso, type_action, not perso.mouvement_utilise)
+
+
+func _entree_est_payable_en_classique(perso: FicheEntite, entree: Dictionary) -> bool:
+	if perso == null or not bool(entree.get("utilisable", true)):
+		return false
+	return _peut_payer_une_action_classique(perso, ActionsDeCombat.type_action_de_l_entree(entree))
+
+
+func _capacite_est_payable_en_classique(perso: FicheEntite, cap: FicheCapacite) -> bool:
+	if perso == null or cap == null:
+		return false
+	return _peut_payer_une_action_classique(perso, cap.type_action)
+
+
+## ⭐⭐⭐⭐⭐ RESTE-T-IL QUELQUE CHOSE À PLANIFIER POUR CE COMBATTANT ? (11 janv. 2027) On reste sur le même héros
+## tant qu'il peut payer ce qu'il lui reste — une action standard, OU une capacité/aptitude mineure, gratuite ou de
+## mouvement encore utilisable. Avec les défauts (`actions = 1`, `minor_actions = 1`, tout STANDARD), un héros qui
+## vient de poser son action n'a plus rien de payable : la main passe au suivant, exactement comme avant.
+func _peut_encore_planifier_une_action(perso: FicheEntite) -> bool:
+	if not _peut_planifier(perso):
+		return false
+	if ActionsDeCombat.peut_payer_l_action(
+		perso, GameConstants.TypeAction.STANDARD, not perso.mouvement_utilise
+	):
+		return true
+	for entree in ActionsDeCombat.actions_possibles(perso):
+		if entree["capacite"] == null or not bool(entree.get("utilisable", true)):
+			continue
+		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(entree)
+		if type_action == GameConstants.TypeAction.STANDARD:
+			continue
+		if ActionsDeCombat.peut_payer_l_action(perso, type_action, not perso.mouvement_utilise):
+			return true
+	for entree in ActionsDeCombat.aptitudes_possibles(perso):
+		if not bool(entree.get("utilisable", true)):
+			continue
+		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(entree)
+		if type_action == GameConstants.TypeAction.STANDARD:
+			continue
+		if ActionsDeCombat.peut_payer_l_action(perso, type_action, not perso.mouvement_utilise):
+			return true
+	return false
+
+
+## ⭐⭐⭐⭐⭐ RENDRE SES RÉSERVES À UN COMBATTANT APRÈS UNE ANNULATION (11 janv. 2027) : on repart de zéro et on
+## re-paie les ordres qui restent. C'est la seule façon de ne jamais désynchroniser les réserves des ordres posés,
+## en annulant un ordre standard, mineur, gratuit ou de mouvement.
+func _recalculer_les_reserves_de(perso: FicheEntite) -> void:
+	if perso == null:
+		return
+	ActionsDeCombat.reinitialiser_le_tour(perso)
+	var ordres: Array[Dictionary] = []
+	if ordres_joueurs.has(perso):
+		ordres.append(ordres_joueurs[perso])
+	if ordres_supplementaires.has(perso):
+		for ordre in ordres_supplementaires[perso]:
+			ordres.append(ordre)
+	for ordre in ordres:
+		ActionsDeCombat.payer_l_action(
+			perso, ActionsDeCombat.type_action_de_l_ordre(ordre), not perso.mouvement_utilise
+		)
 
 
 ## ⭐⭐⭐ LA FILE DE CEUX QUI PLANIFIENT LEUR MANCHE (21 déc. 2026) : la troupe, PUIS les alliés invoqués quand
@@ -595,6 +694,8 @@ func _regler_les_actions_de(perso: FicheEntite) -> void:
 			btn_fuir.disabled = true
 		else:
 			_mettre_a_jour_le_bouton_de_fuite()
+	if btn_fin_de_tour != null:
+		btn_fin_de_tour.disabled = false
 	_regler_l_attaque_de(perso)
 
 
@@ -653,6 +754,21 @@ func _cacher_toute_ui_commande() -> void:
 	if menu_commandes != null: menu_commandes.visible = false
 	if liste_sorts != null: liste_sorts.visible = false
 
+## ⭐⭐⭐⭐⭐ INSCRIRE UN ORDRE POUR CE COMBATTANT (11 janv. 2027) : le premier va dans `ordres_joueurs[perso]` (la
+## forme que tout le monde lit), les suivants dans `ordres_supplementaires[perso]`, et la pile retient à qui il
+## appartenait pour « Annuler le dernier ordre ». AUCUNE règle n'est recalculée ici : l'appelant a déjà vérifié que
+## la réserve pouvait le payer.
+func _ajouter_ordre_a(perso: FicheEntite, ordre: Dictionary) -> void:
+	if ordres_joueurs.has(perso):
+		if not ordres_supplementaires.has(perso):
+			ordres_supplementaires[perso] = []
+		(ordres_supplementaires[perso] as Array).append(ordre)
+		_pile_de_planification.append({"perso": perso, "supplementaire": true})
+	else:
+		ordres_joueurs[perso] = ordre
+		_pile_de_planification.append({"perso": perso, "supplementaire": false})
+
+
 func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 	# ⚠️ PAS SEULEMENT L'ÉTAT : une manche doit être OUVERTE (voir planification_ouverte). Un combat tout
 	# neuf est déjà en PLANIFICATION, mais aucun ordre n'y a sa place tant que le journal d'entrée n'a pas
@@ -663,30 +779,65 @@ func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 	if index_joueur_en_saisie < 0 or index_joueur_en_saisie >= file.size():
 		return
 	var perso := file[index_joueur_en_saisie]
-	ordres_joueurs[perso] = ordre
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ACTION DE L'ORDRE SE PAIE ICI, AU MOMENT DE LE POSER (11 janv. 2027) : un héros qui a déjà
+	# dépensé son action standard ne peut pas en poser une deuxième, mais une capacité mineure, gratuite ou de
+	# mouvement reste acceptée si sa réserve est là. Un refus s'explique, et rien n'est inscrit.
+	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(ordre)
+	if not _peut_payer_une_action_classique(perso, type_action):
+		_log("%s n'a plus d'%s ce tour-ci : cette action est refusée." % [
+			_nom_colore(perso), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
+		])
+		return
+	ActionsDeCombat.payer_l_action(perso, type_action, not perso.mouvement_utilise)
+	_ajouter_ordre_a(perso, ordre)
 	# ⚠️⭐ PLANIFIER, C'EST AVOIR CHOISI : le premier ordre de la manche referme la fuite (voir
 	# decision_de_fuite_ouverte). Sans cette ligne, la porte resterait ouverte au milieu de la manche et un joueur
 	# pourrait poser deux ordres, puis fuir — la décision de l'auteur est prise AU DÉBUT du tour, pas à la fin.
 	decision_de_fuite_ouverte = false
 	_mettre_a_jour_le_bouton_de_fuite()
-	index_joueur_en_saisie += 1
+	# ⭐⭐⭐⭐⭐ ON RESTE SUR LE MÊME HÉROS TANT QU'IL A ENCORE QUELQUE CHOSE À PAYER (11 janv. 2027) : avec les
+	# défauts, il n'a plus rien après son action standard et la main passe — le déroulement d'avant est intact.
+	# Une créature à deux actions, ou qui vient d'utiliser une capacité gratuite/mineure, pose donc la suite.
+	if not _peut_encore_planifier_une_action(perso):
+		index_joueur_en_saisie += 1
 	_passer_au_joueur_suivant_a_planifier()
+
 
 func annuler_dernier_ordre() -> void:
 	if not planification_ouverte or etat_actuel != EtatCombat.PLANIFICATION:
 		return
-	if index_joueur_en_saisie <= 0:
+	if _pile_de_planification.is_empty():
 		return
-	index_joueur_en_saisie -= 1
+	var entree: Dictionary = _pile_de_planification.pop_back()
+	var perso: FicheEntite = entree.get("perso", null)
+	if perso == null:
+		return
+	if bool(entree.get("supplementaire", false)):
+		# On retire le DERNIER ordre supplémentaire de ce héros.
+		var liste: Array = ordres_supplementaires.get(perso, [])
+		if not liste.is_empty():
+			liste.pop_back()
+		if liste.is_empty():
+			ordres_supplementaires.erase(perso)
+	else:
+		ordres_joueurs.erase(perso)
+		# S'il restait des ordres supplémentaires, le premier remonte à la place du premier ordre.
+		if ordres_supplementaires.has(perso):
+			var liste: Array = ordres_supplementaires[perso]
+			if not liste.is_empty():
+				ordres_joueurs[perso] = liste.pop_front()
+			if liste.is_empty():
+				ordres_supplementaires.erase(perso)
+	_recalculer_les_reserves_de(perso)
 	var file := _la_file_de_planification()
-	while index_joueur_en_saisie > 0 and not _peut_planifier(file[index_joueur_en_saisie]):
-		index_joueur_en_saisie -= 1
-	ordres_joueurs.erase(file[index_joueur_en_saisie])
+	var rang := file.find(perso)
+	if rang >= 0:
+		index_joueur_en_saisie = rang
 	# ⭐⭐ REVENIR AU DÉBUT DE LA MANCHE ROUVRE LA DÉCISION : annuler le dernier ordre remet l'équipe au moment où
 	# personne n'a encore parlé, donc devant le même choix qu'à l'ouverture (voir decision_de_fuite_ouverte).
-	# ⚠️ C'est `ordres_joueurs.is_empty()` qui le dit, et non `index_joueur_en_saisie` : un héros incapable d'agir
+	# ⚠️ C'est l'absence de tout ordre qui le dit, et non `index_joueur_en_saisie` : un héros incapable d'agir
 	# est sauté, donc l'index peut reculer sur quelqu'un qui n'a rien posé.
-	decision_de_fuite_ouverte = ordres_joueurs.is_empty()
+	decision_de_fuite_ouverte = ordres_joueurs.is_empty() and ordres_supplementaires.is_empty()
 	_mettre_a_jour_le_bouton_de_fuite()
 	_passer_au_joueur_suivant_a_planifier()
 
@@ -789,11 +940,35 @@ func executer_tour_complet() -> void:
 
 
 func _resoudre_action_joueur(joueur: FicheEntite) -> void:
-	if not ordres_joueurs.has(joueur):
+	# ⭐⭐⭐⭐⭐ TOUS LES ORDRES DU HÉROS, DANS L'ORDRE OÙ IL LES A POSÉS (11 janv. 2027) : le premier vit dans
+	# `ordres_joueurs[joueur]` (compatibilité de tous les essais qui le posent directement), les suivants dans
+	# `ordres_supplementaires[joueur]`. Chaque ordre paie son type d'action au moment d'être joué ; si une réserve
+	# manque, l'ordre est ignoré avec un message au lieu d'interrompre les suivants.
+	var ordres: Array[Dictionary] = []
+	if ordres_joueurs.has(joueur):
+		ordres.append(ordres_joueurs[joueur])
+	if ordres_supplementaires.has(joueur):
+		for ordre_sup in ordres_supplementaires[joueur]:
+			ordres.append(ordre_sup)
+	if ordres.is_empty():
 		return
-		
-	var ordre: Dictionary = ordres_joueurs[joueur]
-	
+	ActionsDeCombat.reinitialiser_le_tour(joueur)
+	for ordre in ordres:
+		if not joueur.est_vivant():
+			break
+		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(ordre)
+		if not _peut_payer_une_action_classique(joueur, type_action):
+			await _log_et_attendre("%s n'a plus d'%s ce tour-ci : action ignorée." % [
+				_nom_colore(joueur), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
+			])
+			continue
+		ActionsDeCombat.payer_l_action(joueur, type_action, not joueur.mouvement_utilise)
+		await _resoudre_un_ordre_joueur(joueur, ordre)
+
+
+## ⭐⭐⭐⭐⭐ UN SEUL ORDRE DU HÉROS (11 janv. 2027) : le corps d'origine, extrait pour être rejoué par la boucle
+## ci-dessus une fois par ordre posé.
+func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 	match ordre.type:
 		"ATTAQUE":
 			# ⭐⭐⭐ FRAPPER SORT DE L'OMBRE (voir Discretion) : on note s'il ÉTAIT caché AVANT la salve —
@@ -905,6 +1080,12 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			# journal le dit à sa place, comme pour n'importe quelle autre action.
 			await _log_et_attendre("%s change d'équipement et perd son tour." % _nom_colore(joueur))
 
+		"ATTENDRE":
+			# ⭐⭐⭐⭐⭐ « FIN DU TOUR » EN CLASSIQUE (11 janv. 2027) : le héros renonce à ce qu'il lui restait, sans
+			# rien dépenser et sans rien raconter — le geste est une porte de sortie de la planification, pas une
+			# action du récit.
+			pass
+
 
 ## Les créatures dont on a DÉJÀ dit qu'un pouvoir ne pouvait pas partir (voir _resoudre_action_monstre) :
 ## une fois par bête et par combat, jamais à chaque tour — c'est un diagnostic, pas un bavardage.
@@ -913,6 +1094,9 @@ var _pouvoirs_signales: Dictionary = {}
 
 
 func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) -> void:
+	# ⭐⭐⭐⭐⭐ LES RÉSERVES DU TOUR DU MONSTRE (11 janv. 2027) : remises à zéro ici, comme celles du héros à
+	# l'exécution de son ordre. `executer_tour_complet` peut ainsi appeler la même porte pour tout le monde.
+	ActionsDeCombat.reinitialiser_le_tour(monstre)
 	var dist := _get_distance_monstre(monstre)
 
 	# ⭐ L'IA SPÉCIFIQUE D'ABORD (voir Engine/ia_specifiques.gd) : une créature qui porte un patron joue
@@ -933,7 +1117,35 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 	# le choix a lieu avant la recharge, pour qu'un pouvoir regagné ce tour-ci ne puisse pas servir
 	# tout de suite. Vide, on recalcule — c'est le cas des appels directs, notamment aux tests.
 	var action: Dictionary = intention if not intention.is_empty() else calculer_action_ia(monstre, dist)
-	
+	# ⭐⭐⭐⭐⭐ UNE CRÉATURE QUI A PLUS D'UNE ACTION STANDARD LES JOUE TOUTES (11 janv. 2027). Avec le défaut
+	# `actions = 1`, la boucle ne tourne QU'UNE FOIS et l'ordre des tirages reste identique (l'intention calculée
+	# avant la recharge est consommée telle quelle, sans second `calculer_action_ia`).
+	var max_actions: int = maxi(1, monstre.get_actions_max_totales())
+	var faites := 0
+	while faites < max_actions and monstre.est_vivant():
+		if faites > 0:
+			if _verifier_fin_combat():
+				return
+			action = calculer_action_ia(monstre, dist)
+		if action.is_empty():
+			break
+		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(action)
+		var mouvement_disponible := not monstre.mouvement_utilise
+		if not ActionsDeCombat.peut_payer_l_action(monstre, type_action, mouvement_disponible):
+			_log("%s n'a plus d'%s ce tour-ci : son action est abandonnée." % [
+				_nom_colore(monstre), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
+			], COULEUR_BUFF)
+			break
+		ActionsDeCombat.payer_l_action(monstre, type_action, mouvement_disponible)
+		await _resoudre_un_ordre_monstre(monstre, action)
+		faites += 1
+		if str(action.get("type", "")) == "ATTENDRE":
+			break
+
+
+## ⭐⭐⭐⭐⭐ UNE ACTION DU MONSTRE (11 janv. 2027) : le corps d'origine, extrait pour être rejoué une fois par
+## action disponible par la boucle de `_resoudre_action_monstre`.
+func _resoudre_un_ordre_monstre(monstre: FicheEntite, action: Dictionary) -> void:
 	match action.type:
 		"ATTAQUE":
 			# ⭐⭐⭐ ELLE FRAPPE FAUTE DE POUVOIR : on LE DIT, une fois par créature (voir la liste
@@ -3102,6 +3314,8 @@ static var _regex_bbcode: RegEx # Compilée à la première utilisation (nettoya
 
 func _on_btn_attaquer_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if not _verifier_l_action_standard_du_planificateur():
+		return
 	var perso := equipe_joueurs[index_joueur_en_saisie]
 	var portee: int = perso.attaquer_avec_arme().portee
 	var cibles_valides := get_groupes_ciblables(portee)
@@ -3171,7 +3385,9 @@ func _remplir_le_menu_des_aptitudes(perso: FicheEntite) -> Array:
 				menu_aptitudes.set_item_icon(index, icone)
 			# ⚠️ « indisponible » plutôt que RIEN : c'est le partage du plateau tactique, et l'auteur voit ainsi que
 			# l'action existe mais que le moment ne s'y prête pas — il ne se demande pas si le menu l'a oubliée.
-			menu_aptitudes.set_item_disabled(index, not bool(action["utilisable"]))
+			menu_aptitudes.set_item_disabled(
+				index, not bool(action["utilisable"]) or not _entree_est_payable_en_classique(perso, action)
+			)
 		_entrees_des_aptitudes.append(action)
 	return _entrees_des_aptitudes
 
@@ -3219,7 +3435,26 @@ func _on_aptitude_selectionnee(index: int) -> void:
 	if capacite == null:
 		return
 	if PatronsDeCapacite.type_d_ordre(capacite) == ActionsDeCombat.CACHETTE:
-		_on_btn_cacher_pressed()
+		var perso := _le_planificateur_actif()
+		if perso == null:
+			return
+		if not _entree_est_payable_en_classique(perso, _entrees_des_aptitudes[index]):
+			_log("%s n'a plus d'%s pour « %s » ce tour-ci." % [
+				_nom_colore(perso),
+				ActionsDeCombat.nom_du_type_action(capacite.type_action).to_lower(),
+				capacite.nom
+			])
+			return
+		if Discretion.est_cache(perso):
+			_log("%s est déjà dans l'ombre." % _nom_colore(perso))
+			return
+		# ⭐⭐⭐⭐⭐ L'APTITUDE DÉCLARE SON PROPRE TYPE D'ACTION (11 janv. 2027) : l'ordre porte donc le type de la
+		# fiche (« Se cacher » reste STANDARD par défaut), et c'est lui qui sera payé et vérifié à l'exécution.
+		enregistrer_ordre_joueur({
+			"type": ActionsDeCombat.CACHETTE,
+			"capacite": capacite,
+			"type_action": capacite.type_action,
+		})
 		return
 	_log("« %s » reste sans effet : son patron n'est pas encore écrit." % capacite.nom)
 
@@ -3247,6 +3482,8 @@ func _on_btn_equiper_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION or _equipement_en_cours:
 		return
 	if popup_fiche_perso == null or index_joueur_en_saisie >= equipe_joueurs.size():
+		return
+	if not _verifier_l_action_standard_du_planificateur():
 		return
 
 	var perso := equipe_joueurs[index_joueur_en_saisie]
@@ -3297,7 +3534,38 @@ func _sur_equipement_ferme() -> void:
 
 func _on_btn_defense_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if not _verifier_l_action_standard_du_planificateur():
+		return
 	enregistrer_ordre_joueur({ "type": "DEFENSE" })
+
+
+## ⭐⭐⭐⭐⭐ « FIN DU TOUR » (11 janv. 2027) : le héros en a terminé pour cette manche, même s'il lui reste des
+## actions. On inscrit un ordre gratuit `ATTENDRE` (pour que « Annuler » retrouve ce héros et que la pile reste
+## juste), puis on passe au suivant sans passer par le maintien automatique sur le même héros.
+func _on_btn_fin_de_tour_pressed() -> void:
+	if etat_actuel != EtatCombat.PLANIFICATION or not planification_ouverte:
+		return
+	var perso := _le_planificateur_actif()
+	if perso == null:
+		return
+	_ajouter_ordre_a(perso, { "type": ActionsDeCombat.ATTENDRE })
+	decision_de_fuite_ouverte = false
+	_mettre_a_jour_le_bouton_de_fuite()
+	index_joueur_en_saisie += 1
+	_passer_au_joueur_suivant_a_planifier()
+
+
+## Le refus unique des actions STANDARD en planification (attaque, défense, cachette, équipement) : sans action
+## standard payable, on le DIT et rien ne part. Une capacité mineure, gratuite ou de mouvement passe par son propre
+## menu, qui vérifie son type.
+func _verifier_l_action_standard_du_planificateur() -> bool:
+	var perso := _le_planificateur_actif()
+	if perso == null:
+		return false
+	if _peut_payer_une_action_classique(perso, GameConstants.TypeAction.STANDARD):
+		return true
+	_log("%s n'a plus d'action standard ce tour-ci." % _nom_colore(perso))
+	return false
 
 ## ⭐⭐⭐ SE CACHER (voir Discretion) : le clic ne fait que COMMANDER le geste ; le jet, lui, se joue à
 ## la résolution du tour, comme la fuite et les autres actions. Un personnage déjà dans l'ombre n'a
@@ -3306,6 +3574,8 @@ func _on_btn_defense_pressed() -> void:
 ## commander, son bouton a seulement quitté la colonne (voir `_on_aptitude_selectionnee`).
 func _on_btn_cacher_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
+	if not _verifier_l_action_standard_du_planificateur():
+		return
 	var perso := equipe_joueurs[index_joueur_en_saisie]
 	if perso == null:
 		return
@@ -3490,7 +3760,9 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 			btn.icon = cap.icon
 			btn.expand_icon = true
 		btn.tooltip_text = "%s\n%s" % [cap.description, perso.get_reserve_texte(cap)]
-		btn.disabled = not perso.peut_lancer(cap)
+		# ⭐⭐⭐⭐⭐ UNE CAPACITÉ DONT LE TYPE D'ACTION N'EST PLUS PAYABLE EST GRISÉE (11 janv. 2027), comme une
+		# capacité non lançable : le menu montre exactement ce que les réserves du tour permettent encore.
+		btn.disabled = not perso.peut_lancer(cap) or not _capacite_est_payable_en_classique(perso, cap)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_on_sort_selectionne.bind(cap))
 		ligne.add_child(btn)
@@ -3533,6 +3805,10 @@ func _remplir_liste_objets(perso: FicheEntite) -> void:
 		var charges := objet.get_charges_texte()
 		if not charges.is_empty():
 			btn.tooltip_text += "\n" + charges
+		# ⭐⭐⭐⭐⭐ MÊME RÈGLE QUE LA LISTE DES SORTS (11 janv. 2027) : un objet dont le pouvoir ne peut plus être
+		# payé dans les réserves du tour est grisé — un objet mineur ou gratuit reste utilisable après l'action
+		# standard, un objet standard s'éteint avec elle.
+		btn.disabled = cap != null and not _capacite_est_payable_en_classique(perso, cap)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_on_objet_selectionne.bind(objet, cap))
 		ligne.add_child(btn)

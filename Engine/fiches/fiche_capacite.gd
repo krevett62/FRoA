@@ -82,6 +82,13 @@ const CATEGORIE_APTITUDE: String = "Aptitude"
 ## RECHARGE (usages puis regagnée au fil des tours), NONE (aucun coût).
 ## Aucune de ces règles n'est codée ailleurs : voir FicheEntite.peut_lancer / payer_cout.
 @export var cost: GameConstants.AbilityCost = GameConstants.AbilityCost.SLOT
+## ⭐⭐⭐⭐⭐ LE TYPE D'ACTION QUE CETTE CAPACITÉ CONSOMME PENDANT UN TOUR (11 janv. 2027) :
+## AUCUNE (gratuite), MOUVEMENT (le déplacement du tour), MINEURE (une action mineure) ou STANDARD (une action
+## standard, le défaut). ⚠️ Le défaut est STANDARD pour que tout le catalogue existant garde exactement le
+## comportement qu'il avait avant ce mécanisme — une capacité qui ne dit rien coûte l'action standard du tour,
+## comme autrefois `action_prise`. La dépense elle-même est dans `ActionsDeCombat` (`peut_payer_l_action`,
+## `payer_l_action`), et les deux écrans de combat l'appellent sans la réécrire.
+@export var type_action: GameConstants.TypeAction = GameConstants.TypeAction.STANDARD
 ## Le niveau minimum pour se la voir proposer (1 = accessible tout de suite).
 @export var niveau_requis: int = 1
 ## ⭐⭐⭐⭐⭐ LA CATÉGORIE DE CETTE CAPACITÉ (7 janv. 2027 — voir `GameConstants.Rarete`) : le SORT lui-même — un sort

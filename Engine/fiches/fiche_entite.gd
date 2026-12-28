@@ -651,6 +651,16 @@ func get_animations_tactiques() -> SpriteFrames:
 ## CLASSE (voir DefinitionClasse.get_attaques) et monte avec le niveau ; un monstre peut le
 ## régler dans sa propre fiche (2 morsures, 3 griffes...). Toujours au moins 1.
 @export var nb_attaques: int = 1
+## ⭐⭐⭐⭐⭐ LE NOMBRE D'ACTIONS STANDARD QUE CETTE CRÉATURE PEUT DÉPENSER PENDANT SON TOUR (11 janv. 2027).
+## 1 par défaut : le comportement d'avant ce mécanisme. RÉGLABLE par créature — un boss à deux actions, une
+## créature lente à zéro action. ⚠️ C'est le PLAFOND ; ce qu'il en reste pendant le tour en cours vit dans
+## `actions_restantes`, remis à neuf à l'ouverture de chaque tour par `ActionsDeCombat.reinitialiser_le_tour`.
+@export_range(0, 99, 1) var actions: int = 1
+## ⭐⭐⭐⭐⭐ LE NOMBRE D'ACTIONS MINEURES QUE CETTE CRÉATURE PEUT DÉPENSER PENDANT SON TOUR (11 janv. 2027).
+## 1 par défaut. Une capacité dont `FicheCapacite.type_action` vaut MINEURE consomme cette réserve-là, sans
+## toucher aux actions standard. Même couple que ci-dessus : `minor_actions` est le plafond, le reste du tour
+## vit dans `minor_actions_restantes`.
+@export_range(0, 99, 1) var minor_actions: int = 1
 ## ⭐ LES ATTAQUES DE LA MAIN SECONDAIRE (d20 seulement, voir get_attaques_de_la_main_secondaire) :
 ## une par défaut, pour qui tient une arme LÉGÈRE dans chaque main. C'est ce chiffre qu'un DON
 ## augmente — il se lit comme n'importe quelle statistique (« attaques_main_secondaire », donc
@@ -1823,6 +1833,15 @@ var etats_actifs: Array[Dictionary] = []
 # Ces compteurs sont remis à zéro au début d'un combat (ENCOUNTER) et au repos (DAILY).
 var usages_rencontre: Dictionary = {}
 var usages_jour: Dictionary = {}
+
+# ⭐⭐⭐⭐⭐ L'ÉCONOMIE DU TOUR EN COURS (11 janv. 2027) — ce qu'il RESTE des réserves que `actions` et
+# `minor_actions` définissent. Ce ne sont pas des données de fiche : elles ne vivent que le temps d'un tour de
+# combat, et `ActionsDeCombat.reinitialiser_le_tour` les remet à neuf à l'ouverture de chaque tour.
+# `mouvement_utilise` dit qu'une action de MOUVEMENT a déjà consommé le déplacement du tour (le plateau gère
+# en plus son budget de cases ; en classique, ce booléen est toute la réserve de mouvement).
+var actions_restantes: int = 1
+var minor_actions_restantes: int = 1
+var mouvement_utilise: bool = false
 
 # FATIGUE : elle monte avec les heures marchées et redescend au repos (voir Fatigue).
 # Ses malus ne sont pas écrits ici : ce sont des états actifs posés par Fatigue.rafraichir().
@@ -3508,6 +3527,11 @@ func get_stat_totale(nom_stat: String) -> int:
 		"degats": total = bonus_degats
 		"initiative": total = initiative
 		"nb_attaques": total = nb_attaques
+		# ⭐⭐⭐⭐⭐ LES RÉSERVES D'ACTIONS DU TOUR (11 janv. 2027) : le champ est la BASE, et les états, dons et
+		# objets s'y ajoutent aux étapes 3 et 4 comme pour toute statistique. C'est ce total que verse
+		# `ActionsDeCombat.reinitialiser_le_tour` dans `actions_restantes` / `minor_actions_restantes`.
+		"actions": total = actions
+		"actions_mineures": total = minor_actions
 		"attaques_main_secondaire": total = attaques_main_secondaire
 		# ⭐⭐⭐ LA PÉNALITÉ DE LA MAIN SECONDAIRE (18 déc. 2026) : son champ est la BASE, comme les deux du
 		# dessus — c'est ce qui permet à un DON de la RÉDUIRE sans qu'on touche jamais à la fiche, et c'est
@@ -4156,6 +4180,10 @@ func _string_vers_effect_target(nom_stat: String) -> GameConstants.EffectTarget:
 		# et les trois MAXIMUMS des réserves. Un « +10 PV » n'avait aucun endroit où se poser.
 		"initiative": return GameConstants.EffectTarget.INITIATIVE
 		"nb_attaques": return GameConstants.EffectTarget.NB_ATTAQUES
+		# Les réserves d'actions du tour : même lecture que partout — la fiche est la BASE, les effets s'y
+		# ajoutent (voir get_actions_max_totales / get_actions_mineures_max_totales).
+		"actions": return GameConstants.EffectTarget.ACTIONS
+		"actions_mineures": return GameConstants.EffectTarget.ACTIONS_MINEURES
 		"attaques_main_secondaire": return GameConstants.EffectTarget.ATTAQUES_MAIN_SECONDAIRE
 		"penalite_main_secondaire": return GameConstants.EffectTarget.PENALITE_MAIN_SECONDAIRE
 		"pv_max": return GameConstants.EffectTarget.PV_MAX
@@ -8570,6 +8598,20 @@ func classe_autorisee() -> bool:
 ## point de lecture : combat.gd et la fiche s'y adressent tous les deux.
 func get_nb_attaques() -> int:
 	return maxi(1, get_stat_totale("nb_attaques"))
+
+
+## ⭐⭐⭐⭐⭐ LE NOMBRE D'ACTIONS STANDARD DU TOUR, EFFETS COMPRIS (11 janv. 2027) — la seule porte de lecture de
+## `actions`. Un effet BOOST/CURSE qui vise `EffectTarget.ACTIONS` s'ajoute à la base de la fiche (« Hâte : +1
+## action »), et `ActionsDeCombat.reinitialiser_le_tour` verse ce total dans `actions_restantes`.
+## ⚠️ Jamais négatif : une malédiction qui retire l'action laisse zéro action, pas un tour en dette.
+func get_actions_max_totales() -> int:
+	return maxi(0, get_stat_totale("actions"))
+
+
+## ⭐⭐⭐⭐⭐ LE NOMBRE D'ACTIONS MINEURES DU TOUR, EFFETS COMPRIS (11 janv. 2027) — le pendant exact du précédent
+## pour `EffectTarget.ACTIONS_MINEURES` et `minor_actions_restantes`.
+func get_actions_mineures_max_totales() -> int:
+	return maxi(0, get_stat_totale("actions_mineures"))
 
 
 ## Applique les tables de la classe à un personnage de NIVEAU 1 : attaque, sauvegardes,

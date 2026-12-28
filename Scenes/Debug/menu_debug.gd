@@ -37,6 +37,11 @@ const CHEMIN_ATELIER := "res://Scenes/Debug/editeur_combattant.tscn"
 ## harnais : il écrit dans `res://Resources/` par `ResourceSaver`, donc il n'a rien à faire dans un jeu exporté — et il
 ## n'est justement proposé QUE quand `DEBUG_ENABLED` est vrai, comme tout ce menu.
 const CHEMIN_EDITEUR := "res://Scenes/Editor/editeur_de_donnees.tscn"
+## ⭐⭐⭐ L'ÉDITEUR DE CARTES DE DONJON (28 déc. 2026) — la scène `Scenes/Maps/map_creator.tscn` refaite en
+## éditeur visuel : la grille d'un étage, la palette de ses placeables, et les gestes qui écrivent
+## l'étage. Ouvert par F6 sur la scène, ou ici par-dessus le jeu ; ⚠️ comme l'Éditeur de données, il
+## écrit dans `res://Resources/`, donc il n'est proposé que quand `DEBUG_ENABLED` est vrai.
+const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Maps/map_creator.tscn"
 const TOUCHE := KEY_F10
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320
@@ -53,6 +58,7 @@ var _panneau: PanelContainer = null
 var _colonnes: VBoxContainer = null
 var _atelier_ouvert: EditeurCombattant = null
 var _editeur_ouvert: EditeurDeDonnees = null
+var _editeur_de_cartes_ouvert: EditeurDeCarte = null
 
 
 func _ready() -> void:
@@ -133,6 +139,9 @@ func _rafraichir() -> void:
 	_texte("Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un "
 		+ "écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais.")
 	_bouton("Éditeur de données", _ouvrir_l_editeur)
+	_texte("L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa "
+		+ "palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux.")
+	_bouton("Éditeur de cartes", _ouvrir_editeur_de_cartes)
 
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
@@ -352,6 +361,19 @@ func _ouvrir_l_editeur() -> void:
 	add_child(_editeur_ouvert)
 	_editeur_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_editeur_ouvert.z_index = 100
+	_basculer(false)
+
+
+## ⭐⭐⭐ OUVRIR L'ÉDITEUR DE CARTES PAR-DESSUS TOUT (28 déc. 2026) — même geste que l'Éditeur de données :
+## plein écran, au-dessus du jeu, qui arrête la souris (le Control racine) pour ne rien cliquer derrière.
+func _ouvrir_editeur_de_cartes() -> void:
+	if _editeur_de_cartes_ouvert != null:
+		_editeur_de_cartes_ouvert.queue_free()
+		_editeur_de_cartes_ouvert = null
+	_editeur_de_cartes_ouvert = (load(CHEMIN_EDITEUR_DE_CARTES) as PackedScene).instantiate() as EditeurDeCarte
+	add_child(_editeur_de_cartes_ouvert)
+	_editeur_de_cartes_ouvert.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_editeur_de_cartes_ouvert.z_index = 100
 	_basculer(false)
 
 

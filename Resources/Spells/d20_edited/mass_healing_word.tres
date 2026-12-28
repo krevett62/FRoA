@@ -19,6 +19,7 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_u2l3j")
 id = "mass_healing_word"
 nom = "Mass Healing Word"
+type_action = 2
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V
 
 As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs.

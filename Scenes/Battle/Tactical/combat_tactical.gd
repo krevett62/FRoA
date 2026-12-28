@@ -245,7 +245,29 @@ var combat_fini: bool = false
 var mouvement_en_cours: bool = false
 ## ⭐ L'ACTION DU TOUR EST-ELLE DÉPENSÉE ? Un combattant BOUGE (une fois) et AGIT (une fois) : après une
 ## attaque, une posture défensive ou une cachette, plus rien n'est cliquable et « Fin du tour » est la sortie.
-var action_prise: bool = false
+## ⭐⭐⭐⭐⭐ L'ACTION STANDARD DU TOUR EST-ELLE ÉPUISÉE ? (11 janv. 2027)
+##
+## ⚠️ CE N'EST PLUS UN DRAPEAU À PART : c'est la lecture de la réserve de l'unité active
+## (`FicheEntite.actions_restantes`, dépensée par `ActionsDeCombat.payer_l_action`). Avec le défaut `actions = 1`,
+## il dit exactement ce que disait l'ancien booléen : vrai dès qu'une action standard est prise. Avec deux actions
+## ou plus, il ne s'allume qu'à la DERNIÈRE — les boutons restent donc vivants tant qu'il en reste une.
+## ⚠️ LE SETTER EXISTE POUR LES ESSAIS ET LES ANCIENS APPELS : `action_prise = false` rend une action standard à
+## l'unité active (comme l'ancien drapeau qu'on remettait à faux), `action_prise = true` la lui retire.
+var action_prise: bool:
+	get:
+		if unite_active == null:
+			return false
+		return not ActionsDeCombat.peut_payer_l_action(
+			unite_active, GameConstants.TypeAction.STANDARD, true
+		)
+	set(valeur):
+		if unite_active == null:
+			return
+		if valeur:
+			unite_active.actions_restantes = 0
+		else:
+			unite_active.actions_restantes = maxi(1, unite_active.get_actions_max_totales())
+			unite_active.minor_actions_restantes = maxi(1, unite_active.get_actions_mineures_max_totales())
 ## Le trajet que la dernière image a suivi (départ compris), tel que le plateau l'a calculé. ⭐ ÉPROUVABLE SANS
 ## ATTENDRE UNE SEULE IMAGE : voir le test qui vérifie que ce trajet contourne les murs.
 var dernier_chemin: Array[Vector2i] = []
@@ -1424,7 +1446,10 @@ func _ajouter_un_bouton_d_action(parent: Node, texte: String, action: Callable) 
 ## demandée pour Équiper (« laisse le déplacement disponible ») est donc celle de TOUTES les actions — ce qui est
 ## exactement ce qu'on attend d'une règle bien placée.
 func _on_equiper() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	if unite_active == null or not _est_un_heros(unite_active):
+		return
+	if not _peut_payer_action(GameConstants.TypeAction.STANDARD):
+		_dire("%s n'a plus d'action standard ce tour-ci." % _nom_colore(unite_active))
 		return
 	if popup_fiche_perso == null:
 		return
@@ -2438,7 +2463,7 @@ func _un_allie_a_qui_passer_la_main(position_ecran: Vector2) -> bool:
 	# joueur ne peut donc désigner QUE quelqu'un d'autre, et un allié qui a déjà joué est refusé par son rang dans
 	# l'ordre. La garde « rien de fait » reste entière pour son VRAI cas : la fenêtre de choix ouverte au début d'un tour,
 	# où l'on change d'avis sans avoir rien dépensé — c'est pour celui-là qu'elle avait été écrite.
-	if not en_attente_du_choix and (action_prise or deplacement_depense > 0):
+	if not en_attente_du_choix and (action_prise or _des_ressources_du_tour_depensees() or deplacement_depense > 0):
 		return false
 	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
 	if not (vise is FicheEntite):
@@ -2575,6 +2600,13 @@ func _ouvrir_le_tour() -> void:
 ## `GameConstants.L_INVOQUE_EST_MENE_PAR_L_IA`), l'IA pour tout le reste. Un allié invoqué mené par l'IA joue donc
 ## par `_jouer_le_monstre`, qui prend pour cible le camp d'en face : il se bat pour la troupe sans une ligne de plus.
 func _ouvrir_la_main() -> void:
+	# ⭐⭐⭐⭐⭐ LES RÉSERVES DU TOUR SE REMETTENT À ZÉRO AVANT TOUT LE RESTE (11 janv. 2027) : le héros comme l'IA
+	# lisent `actions_restantes` / `minor_actions_restantes` / `mouvement_utilise` dès la première ligne de leur
+	# main. Les remettre ici, une seule fois et pour tout le monde, évite qu'un « conseil du tour » ou un bouton
+	# regarde encore les restes du tour précédent.
+	ActionsDeCombat.reinitialiser_le_tour(unite_active)
+	deplacement_depense = 0.0
+	deplacement_arme = false
 	if _est_commande_par_le_joueur(unite_active):
 		_montrer_ce_qu_il_peut_faire()
 		label_aide.text = (
@@ -2590,15 +2622,8 @@ func _ouvrir_la_main() -> void:
 		# monstre qui agit. C'est arrivé le 14 déc. 2026 : une édition qui ajoutait les boutons du menu a
 		# emporté cette ligne avec elle, parce que le texte remplacé la contenait sans la remettre.
 		_jouer_le_monstre(unite_active)
-	# ⭐ UN TOUR NEUF : rien n'est encore dépensé, et les boutons du menu se remettent en état.
-	# ⚠️ Le déplacement aussi repart de zéro : c'est ici, et nulle part ailleurs, qu'un héros retrouve ses points.
-	# ⭐⭐ ET SON ARMEMENT AUSSI (21 déc. 2026) : le déplacement ne s'ouvre plus de lui-même, donc un tour neuf repart
-	# forcément la zone ÉTEINTE — sinon le premier clic venu ferait encore avancer le personnage.
-	deplacement_depense = 0.0
-	deplacement_arme = false
 	# ⚠️⚠️ LA FENÊTRE DE CHOIX SURVIT À L'OUVERTURE DU TOUR (21 déc. 2026) : c'est ce qui permet de CHANGER D'AVIS tant
 	# que rien n'est fait — elle ne se ferme que sur une action ou un pas (voir `_un_allie_a_qui_passer_la_main`).
-	action_prise = false
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
 
@@ -2693,8 +2718,16 @@ func _on_se_deplacer() -> void:
 ## sur le déplacement qui lui restait, et l'ordre « se déplacer en partie, agir, finir de se déplacer » était
 ## impossible. ⭐ Les DEUX autres endroits qui vident cette liste sont légitimes et n'ont pas bougé : le tour d'un
 ## MONSTRE (voir `_montrer_ce_qu_il_peut_faire`) et la FIN DU COMBAT (voir `_verifier_la_fin`).
-func _depenser_l_action() -> void:
-	action_prise = true
+func _depenser_l_action(type_action: GameConstants.TypeAction = GameConstants.TypeAction.STANDARD) -> void:
+	# ⭐⭐⭐⭐⭐ LE PAIEMENT PASSE PAR LA RÈGLE UNIQUE (`ActionsDeCombat.payer_l_action`), 11 janv. 2027 : une action
+	# standard entame `actions_restantes`, une mineure `minor_actions_restantes`, une action de mouvement consomme le
+	# déplacement du tour, et une action GRATUITE (`AUCUNE`) n'entame rien du tout. L'ancien appel sans argument
+	# reste une action standard — donc un écran non modifié garde exactement son comportement.
+	if unite_active != null:
+		var mouvement_disponible := _mouvement_du_tour_disponible()
+		ActionsDeCombat.payer_l_action(unite_active, type_action, mouvement_disponible)
+		if type_action == GameConstants.TypeAction.MOUVEMENT:
+			_consommer_le_deplacement_du_tour()
 	# ⭐⭐⭐ L'ACTION FERME LA FENÊTRE DE CHOIX (21 déc. 2026) : c'est le moment où « l'action a commencé », les mots de
 	# l'auteur — on ne passe donc plus la main à un autre, et le tour appartient à celle qui vient d'agir.
 	# ⚠️ Le tour, lui, RESTE ouvert : c'est ce qui laisse finir son déplacement après avoir agi.
@@ -2707,7 +2740,77 @@ func _depenser_l_action() -> void:
 	rotation_du_mur = 0
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
-	label_aide.text = "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
+	label_aide.text = _texte_d_apres_depense(type_action)
+
+
+## Ce que le panneau dit à la fin d'une action : le message d'avant quand l'action standard est épuisée, et sinon
+## celui qui annonce ce qu'il RESTE (une action mineure, une action standard, ou une action gratuite qui n'a rien
+## entamé). ⚠️ Les mots restent ceux de l'écran, la règle n'en dicte aucun.
+func _texte_d_apres_depense(type_action: GameConstants.TypeAction) -> String:
+	if type_action == GameConstants.TypeAction.AUCUNE:
+		return "Action gratuite : rien n'est dépensé, le tour reste ouvert."
+	if type_action == GameConstants.TypeAction.MOUVEMENT:
+		return "Le déplacement du tour est consommé. « Fin du tour » pour passer la main."
+	if unite_active != null and not action_prise:
+		var restes := PackedStringArray()
+		if unite_active.actions_restantes > 0:
+			restes.append("%d action(s) standard" % unite_active.actions_restantes)
+		if unite_active.minor_actions_restantes > 0:
+			restes.append("%d action(s) mineure(s)" % unite_active.minor_actions_restantes)
+		if not restes.is_empty():
+			return "Il reste %s. « Fin du tour » pour passer la main." % ", ".join(restes)
+	return "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
+
+
+## ⭐⭐⭐⭐⭐ LA RÉSERVE DE MOUVEMENT DU TOUR, VUE PAR L'ÉCRAN (11 janv. 2027) : le plateau la tient en demi-cases
+## (`deplacement_depense`), et une action de type MOUVEMENT la consomme. Rend vrai tant qu'il reste quelque chose
+## à parcourir — un déplacement déjà consommé par une capacité, ou une vitesse nulle, la ferment.
+func _mouvement_du_tour_disponible() -> bool:
+	if unite_active == null or mouvement_en_cours:
+		return false
+	if unite_active.mouvement_utilise:
+		return false
+	var budget := ReglesTactiques.points_de_mouvement(unite_active) * 2.0
+	return budget - deplacement_depense > 0.0
+
+
+## Une action de type MOUVEMENT consomme TOUT le déplacement du tour : la zone bleue se ferme, et le bouton
+## « Se déplacer » avec elle. ⚠️ C'est la contrepartie d'un pouvoir qui coûte le mouvement — il ne laisse pas
+## marcher une seconde fois.
+func _consommer_le_deplacement_du_tour() -> void:
+	if unite_active == null:
+		return
+	deplacement_depense = ReglesTactiques.points_de_mouvement(unite_active) * 2.0
+	deplacement_arme = false
+	if plateau != null and plateau.est_posee(unite_active):
+		positions_atteignables = plateau.cases_accessibles(
+			plateau.origine_de(unite_active), 0, [] as Array[Vector2i], unite_active
+		)
+	else:
+		positions_atteignables = {}
+
+
+## Ce combattant peut-il encore payer une action de ce type ? L'écran passe par cette porte unique, qui consulte
+## `ActionsDeCombat.peut_payer_l_action` avec la disponibilité de déplacement que LUI connaît.
+func _peut_payer_action(type_action: GameConstants.TypeAction) -> bool:
+	if unite_active == null:
+		return false
+	return ActionsDeCombat.peut_payer_l_action(
+		unite_active, type_action, _mouvement_du_tour_disponible()
+	)
+
+
+## Une ressource du tour a-t-elle été entamée ? Sert à la fenêtre « à qui passer la main » : tant que RIEN n'est
+## dépensé, elle laisse changer d'avis ; dès qu'une action standard, mineure ou gratuite, ou le mouvement, a été
+## utilisé, elle se referme et le tour appartient à l'unité qui vient d'agir.
+func _des_ressources_du_tour_depensees() -> bool:
+	if unite_active == null:
+		return false
+	return (
+		unite_active.actions_restantes < unite_active.get_actions_max_totales()
+		or unite_active.minor_actions_restantes < unite_active.get_actions_mineures_max_totales()
+		or unite_active.mouvement_utilise
+	)
 
 
 ## ⭐⭐⭐ Y A-T-IL ENCORE OÙ ALLER ? (21 déc. 2026, demande de l'auteur : « griser le bouton déplacement quand une unité a
@@ -2743,10 +2846,15 @@ func _mettre_les_boutons_a_jour() -> void:
 		bouton_commencer.visible = placement_en_cours
 		bouton_commencer.disabled = not placement_en_cours
 
-	var peut_agir := (
+	# ⭐⭐⭐⭐⭐ LA MAIN DU TOUR SE LIT SUR LES RÉSERVES DE L'UNITÉ ACTIVE (11 janv. 2027) : `peut_jouer` dit que
+	# c'est le tour du joueur et que rien ne bloque la main (fin du combat, image en route, tour non désigné) ;
+	# `peut_agir` ajoute la seule question qui décide des actions STANDARD — en reste-t-il une ? Avec le défaut
+	# `actions = 1`, il se comporte exactement comme l'ancien `not action_prise`. Les boutons de pouvoirs, d'objets
+	# et d'aptitudes n'utilisent PAS `peut_agir` : leur menu peut contenir une action mineure, gratuite ou de
+	# mouvement, qui reste payable même quand l'action standard est épuisée (voir `_entree_est_payable`).
+	var peut_jouer := (
 		not combat_fini
 		and not mouvement_en_cours
-		and not action_prise
 		# ⚠️⚠️ ET RIEN NE S'ALLUME TANT QUE LE TOUR N'EST PAS OUVERT (21 déc. 2026) : dans un mode sans initiative, le
 		# tour attend que le joueur ait DÉSIGNÉ son unité — et un bouton vivant pendant qu'on demande « qui agit ? » se
 		# lirait comme une invitation à agir avec quelqu'un qui n'a pas été désigné.
@@ -2754,18 +2862,13 @@ func _mettre_les_boutons_a_jour() -> void:
 		and unite_active != null
 		and _est_commande_par_le_joueur(unite_active)
 	)
+	var peut_agir := peut_jouer and _peut_payer_action(GameConstants.TypeAction.STANDARD)
 	# ⭐⭐⭐ LES DEUX PORTES DU TOUR SUIVENT LA MÊME MAIN, MAIS PAS LES MÊMES RÈGLES (21 déc. 2026) :
 	#   • « Se déplacer » demande des cases — c'est la seule chose qui puisse manquer au déplacement ;
 	#   • « Fin du tour » ne demande QUE d'être le tour du joueur, et surtout PAS que l'action soit libre : après une
 	#     action, c'est justement lui la sortie (voir `_depenser_l_action`). ⚠️⚠️ C'est ce bouton-là que l'auteur
 	#     demande de GRISER « quand c'est le tour d'un adversaire » : il ne se grise donc jamais pour une autre raison.
-	var peut_passer := (
-		not combat_fini
-		and not mouvement_en_cours
-		and unite_ouverte
-		and unite_active != null
-		and _est_commande_par_le_joueur(unite_active)
-	)
+	var peut_passer := peut_jouer
 	if bouton_fin_de_tour != null:
 		bouton_fin_de_tour.disabled = not peut_passer
 	if bouton_se_deplacer != null:
@@ -2793,7 +2896,7 @@ func _mettre_les_boutons_a_jour() -> void:
 	# ligne combat. Les objets se comptent là où ils se cliquent.
 	if bouton_pouvoirs != null:
 		bouton_pouvoirs.disabled = (
-			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.CAPACITE)
+			not peut_jouer or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.CAPACITE)
 		)
 	# ⚠️⚠️ ET LE BOUTON DES OBJETS, QUI AVAIT ÉTÉ OUBLIÉ ICI (16 déc. 2026) : il restait ILLUMINÉ après une action,
 	# sous les yeux de l'auteur. ⭐ C'est le défaut que cette fonction ne pardonne pas — un bouton oublié ici ne se
@@ -2801,7 +2904,7 @@ func _mettre_les_boutons_a_jour() -> void:
 	# utilisable, pas de bouton allumé.
 	if bouton_objet != null:
 		bouton_objet.disabled = (
-			not peut_agir or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.OBJET)
+			not peut_jouer or not _a_une_entree_utilisable(unite_active, ActionsDeCombat.OBJET)
 		)
 	# ⭐⭐⭐ ET LE BOUTON DES ÉQUIPEMENTS : il suit la même règle que la défense et la cachette — allumé tant que
 	# l'unité peut agir, éteint dès que l'action est prise. ⚠️ AUCUNE condition de ressource, contrairement aux
@@ -2815,24 +2918,33 @@ func _mettre_les_boutons_a_jour() -> void:
 	# son menu (`ActionsDeCombat.aptitudes_possibles`) au lieu du filtre par type — qui, lui, écarte justement les
 	# actions sans pouvoir.
 	if bouton_aptitudes != null:
-		bouton_aptitudes.disabled = not peut_agir or not _a_une_aptitude_utilisable(unite_active)
+		bouton_aptitudes.disabled = not peut_jouer or not _a_une_aptitude_utilisable(unite_active)
 
 
 ## ⭐⭐⭐ LA POSTURE DÉFENSIVE PAR LA COUCHE PARTAGÉE (ActionsDeCombat) : on ne calcule rien ici, on pose l'état
 ## et on raconte les phrases que la fiche a rendues. Les règles liront cet état à leur tour.
 func _on_defense() -> void:
 	# ⭐ LA DÉFENSE EST L'UN DES TROIS BOUTONS D'UN ALLIÉ INVOQUÉ (21 déc. 2026, avec l'attaque et le pouvoir).
-	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
+		return
+	if not _peut_payer_action(GameConstants.TypeAction.STANDARD):
+		_dire("%s n'a plus d'action standard ce tour-ci." % _nom_colore(unite_active))
 		return
 	for phrase in ActionsDeCombat.poser_la_defense(unite_active):
 		_dire(phrase)
-	_depenser_l_action()
+	_depenser_l_action(GameConstants.TypeAction.STANDARD)
 
 
 ## ⭐⭐⭐ SE CACHER PAR LA COUCHE PARTAGÉE : le jet se fait contre le meilleur des adversaires POSÉS SUR LE
 ## PLATEAU — voilà la seule chose que l'écran ajoute à la règle, et c'est du ciblage, donc sa place est ici.
-func _on_cacher() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+func _on_cacher(type_action: GameConstants.TypeAction = GameConstants.TypeAction.STANDARD) -> void:
+	if unite_active == null or not _est_un_heros(unite_active):
+		return
+	if not _peut_payer_action(type_action):
+		_dire(
+			"%s n'a plus d'%s ce tour-ci."
+			% [_nom_colore(unite_active), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
+		)
 		return
 	if Discretion.est_cache(unite_active):
 		_dire("%s est déjà dans l'ombre." % _nom_colore(unite_active))
@@ -2843,7 +2955,7 @@ func _on_cacher() -> void:
 			adversaires.append(combattant)
 	var tentative := ActionsDeCombat.tenter_de_se_cacher(unite_active, adversaires, regles)
 	_dire(str(tentative["texte"]))
-	_depenser_l_action()
+	_depenser_l_action(type_action)
 
 
 ## Ce que l'unité active peut faire : ses cases atteignables (le plateau les calcule) et les créatures du camp
@@ -3042,9 +3154,22 @@ func _a_un_pouvoir(acteur: FicheEntite) -> bool:
 ## fait que proposer — c'est le même contrat que partout ailleurs dans ce fichier.
 func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
 	for entree in _les_entrees_du_type(ActionsDeCombat.actions_possibles(acteur), type_voulu):
-		if bool(entree["utilisable"]):
+		if _entree_est_payable(acteur, entree):
 			return true
 	return false
+
+
+## ⭐⭐⭐⭐⭐ UNE ENTRÉE D'ACTION EST-ELLE PAYABLE MAINTENANT ? (11 janv. 2027) Elle demande DEUX choses, et il en
+## faut deux : la capacité doit être lançable (`utilisable`, comme avant — réserves, emplacements, usages), ET son
+## type d'action doit encore avoir de la place dans les réserves du tour (standard, mineure, mouvement ou gratuite).
+## C'est ce que les boutons de menus et les entrées grisées consultent, pour qu'un pouvoir mineur reste proposé quand
+## l'action standard est prise, et qu'un pouvoir standard s'éteigne quand sa réserve est vide.
+func _entree_est_payable(acteur: FicheEntite, entree: Dictionary) -> bool:
+	if not bool(entree.get("utilisable", true)):
+		return false
+	return ActionsDeCombat.peut_payer_l_action(
+		acteur, ActionsDeCombat.type_action_de_l_entree(entree), _mouvement_du_tour_disponible()
+	)
 
 
 ## ⭐⭐⭐ LA MÊME QUESTION POUR LES COMPÉTENCES & APTITUDES (18 déc. 2026), et elle ne peut PAS emprunter la fonction
@@ -3053,7 +3178,7 @@ func _a_une_entree_utilisable(acteur: FicheEntite, type_voulu: String) -> bool:
 ## lui-même, pour que le bouton et sa liste ne puissent pas se contredire.
 func _a_une_aptitude_utilisable(acteur: FicheEntite) -> bool:
 	for entree in ActionsDeCombat.aptitudes_possibles(acteur):
-		if bool(entree["utilisable"]):
+		if _entree_est_payable(acteur, entree):
 			return true
 	return false
 
@@ -3164,7 +3289,12 @@ func _poser_dans_le_menu(actions: Array) -> Array:
 			var icone: Texture2D = ActionsDeCombat.icone_de(action)
 			if icone != null:
 				menu_pouvoirs.set_item_icon(index, icone)
-			menu_pouvoirs.set_item_disabled(index, not bool(action["utilisable"]))
+			# ⭐⭐⭐ UNE ENTRÉE DONT L'ACTION N'EST PLUS PAYABLE EST GRISÉE, comme une entrée non lançable (11 janv. 2027) :
+			# un pouvoir mineur reste donc cliquable après une action standard, et un pouvoir standard s'éteint avec sa
+			# réserve. Le menu montre ainsi exactement ce que le tour permet encore.
+			menu_pouvoirs.set_item_disabled(
+				index, unite_active == null or not _entree_est_payable(unite_active, action)
+			)
 			# ⚠️ L'INFOBULLE PORTE CE QU'IL RESTE (voir `_infobulle_du_pouvoir`) : c'est le second mot de l'écran
 			# classique, et sans lui le joueur ne sait pas s'il lui reste un lancer ou dix.
 			menu_pouvoirs.set_item_tooltip(index, _infobulle_du_pouvoir(action))
@@ -3316,7 +3446,14 @@ func _on_attaquer() -> void:
 	# ⭐ UN ALLIÉ INVOQUÉ QUE LE JOUEUR COMMANDE A LE DROIT D'ATTAQUER (21 déc. 2026) : c'est l'un des trois boutons
 	# que l'auteur lui donne, avec le pouvoir et la défense. Un monstre, lui, n'arrive jamais ici : la souris ne
 	# commande que ce que le joueur commande (voir le garde de `_unhandled_input`).
-	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
+		return
+	var type_action: GameConstants.TypeAction = _type_action_du_coup_de_base(unite_active)
+	if not _peut_payer_action(type_action):
+		_dire(
+			"%s n'a plus d'%s ce tour-ci."
+			% [_nom_colore(unite_active), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
+		)
 		return
 	# ⚠️⚠️ ARMER LE COUP EFFACE LE POUVOIR CHOISI (15 déc. 2026 : « si je choisis une capacité puis que je clique
 	# sur Attaquer ensuite, il reste sur le choix de la capacité »). C'est le MIROIR EXACT de ce qui se passe dans
@@ -3376,7 +3513,10 @@ func _attaque_de_base_de_zone(qui: FicheEntite) -> Dictionary:
 
 func _on_pouvoirs() -> void:
 	# ⭐ LE POUVOIR EST L'UN DES TROIS BOUTONS D'UN ALLIÉ INVOQUÉ (21 déc. 2026).
-	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+	# ⚠️ NE DEMANDE PAS L'ACTION STANDARD : le menu peut contenir un pouvoir mineur, gratuit ou de mouvement, qui
+	# reste payable après qu'elle a été dépensée (11 janv. 2027). C'est son entrée qui sera grisée s'il n'est plus
+	# payable, et `_choisir_un_pouvoir` qui refusera de l'armer.
+	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs().is_empty():
 		_dire("%s n'a aucun sort à lancer." % _nom_colore(unite_active))
@@ -3397,7 +3537,7 @@ func _on_pouvoirs() -> void:
 func _on_aptitudes() -> void:
 	# ⭐ LES COMPÉTENCES ET APTITUDES SONT DE LA FAMILLE DES POUVOIRS (21 déc. 2026) : le bouton reste vivant pour un
 	# allié invoqué commandé, comme il l'est pour un héros.
-	if action_prise or unite_active == null or not _est_commande_par_le_joueur(unite_active):
+	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_aptitudes().is_empty():
 		_dire("%s n'a aucune compétence à mettre en œuvre." % _nom_colore(unite_active))
@@ -3416,7 +3556,7 @@ func _on_aptitudes() -> void:
 ## ⚠️ Le pouvoir choisi par ce chemin se résout comme les autres : le parchemin est CONSOMMÉ et voyage dans le
 ## pouvoir choisi (voir `objet_servi`), c'est pourquoi on ne consomme rien ici.
 func _on_objet() -> void:
-	if action_prise or unite_active == null or not _est_un_heros(unite_active):
+	if unite_active == null or not _est_un_heros(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs(ActionsDeCombat.OBJET).is_empty():
 		_dire("%s n'a aucun objet utilisable." % _nom_colore(unite_active))
@@ -3441,7 +3581,7 @@ func _on_pouvoir_selectionne(index: int) -> void:
 	if str(action["type"]) == ActionsDeCombat.APTITUDES:
 		var aptitude: FicheCapacite = action["capacite"]
 		if PatronsDeCapacite.type_d_ordre(aptitude) == ActionsDeCombat.CACHETTE:
-			_on_cacher()
+			_on_cacher(ActionsDeCombat.type_action_de_l_entree(action))
 			return
 		_dire(
 			"« %s » reste sans effet : son patron n'est pas encore écrit."
@@ -3463,6 +3603,20 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 		return
 	var cap: FicheCapacite = action["capacite"]
 	if cap == null:
+		return
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ACTION DE LA CAPACITÉ DÉCIDE SI ELLE S'ARME (11 janv. 2027) : un pouvoir mineur, gratuit ou de
+	# mouvement reste armer même après l'action standard ; un pouvoir dont la réserve est épuisée ne s'arme pas, et
+	# le refus se dit (un clic qui ne produit rien se lit comme un jeu bloqué).
+	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(action)
+	if not _peut_payer_action(type_action):
+		_dire(
+			"%s n'a plus d'%s pour « %s » ce tour-ci."
+			% [
+				_nom_colore(unite_active),
+				ActionsDeCombat.nom_du_type_action(type_action).to_lower(),
+				cap.nom
+			]
+		)
 		return
 	pouvoir_choisi = action
 	carte.queue_redraw()
@@ -3538,9 +3692,31 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 ## lancé comme refusé. Le tour d'un monstre retombait alors sur ses coups, APRÈS son pouvoir : DEUX ACTIONS DANS LE
 ## MÊME TOUR (vu par l'auteur le 16 déc. 2026 — « Legeon sur le groupe » suivi de « Thunder halbert sur Chaz »).
 ## La question « ai-je agi ? » a donc UNE réponse, et elle vient d'ici.
-func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> bool:
+func _lancer_sur(
+	prises: Array[FicheEntite],
+	cases: Array[Vector2i] = [],
+	depenser: bool = true
+) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
+		return false
+	# ⭐⭐⭐⭐⭐ UN POUVOIR NE PART PAS SI SON TYPE D'ACTION N'EST PLUS PAYABLE (11 janv. 2027) : rien n'est dépensé, la
+	# sélection reste ouverte, et le refus s'explique. C'est la même règle avant chaque lancement — la souris arme
+	# déjà par `_choisir_un_pouvoir`, ce garde couvre le lancement direct (IA, salve, essais).
+	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(pouvoir_choisi)
+	if depenser and not _peut_payer_action(type_action):
+		_dire(
+			"%s n'a plus d'%s pour « %s » ce tour-ci : rien n'est dépensé."
+			% [
+				_nom_colore(unite_active),
+				ActionsDeCombat.nom_du_type_action(type_action).to_lower(),
+				cap.nom
+			]
+		)
+		pouvoir_choisi = {}
+		cibles_possibles = _cibles_a_portee(unite_active)
+		carte.queue_redraw()
+		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
 		return false
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
 	# ⚠️⚠️ QUI ÉTAIT VIVANT AVANT L'ACTION (16 déc. 2026, retour de l'auteur : « j'ai pu cibler un mort avec regen
@@ -3661,7 +3837,8 @@ func _lancer_sur(prises: Array[FicheEntite], cases: Array[Vector2i] = []) -> boo
 			_dire("%s revient à lui !" % _nom_colore(prise))
 			_reprendre_le_corps(prise)
 	_rafraichir_les_etiquettes()
-	_depenser_l_action()
+	if depenser:
+		_depenser_l_action(type_action)
 	_verifier_la_fin()
 	return true
 
@@ -3753,7 +3930,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 ##
 ## ⚠️⚠️ UNE ZONE QUI NE PREND PERSONNE N'EST PAS LANCÉE : le joueur garde son tour ET son coût, et l'écran le dit.
 ## C'est la même règle que pour une créature hors d'atteinte — un pouvoir refusé ne doit jamais rien coûter.
-func _poser_la_zone(origine: Vector2i) -> bool:
+func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 	var cap: FicheCapacite = pouvoir_choisi.get("capacite", null)
 	if cap == null or unite_active == null:
 		return false
@@ -3782,7 +3959,7 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 			_dire("Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide.")
 			return false
 		var case_visee: Array[Vector2i] = [origine]
-		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee)
+		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee, depenser)
 
 	var cases := ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
@@ -3821,7 +3998,7 @@ func _poser_la_zone(origine: Vector2i) -> bool:
 	if prises.is_empty():
 		_dire("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.")
 		return false
-	return _lancer_sur(prises, cases)
+	return _lancer_sur(prises, cases, depenser)
 
 
 ## ⭐⭐⭐ CE QUE LA COUCHE A RÉELLEMENT FAIT, remis dans la forme que le journal partagé attend : une phrase, et la
@@ -4303,10 +4480,60 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			_tour_suivant()
 		return
 
-	var cible := _cible_la_plus_proche(monstre)
-	if cible == null:
+	if _cible_la_plus_proche(monstre) == null:
 		_tour_suivant()
 		return
+
+	# ⭐⭐⭐⭐⭐ PLUSIEURS ACTIONS STANDARD SI LA FICHE EN DONNE (11 janv. 2027) : la créature rejoue sa décision tant
+	# qu'il lui reste une action payable — `actions = 1` par défaut redonne exactement un seul passage, comme avant.
+	# ⚠️ La boucle est BORNÉE par les réserves de la fiche : une action gratuite qui ne consomme rien ne peut pas
+	# faire tourner l'IA indéfiniment.
+	var essais_max: int = maxi(1, monstre.get_actions_max_totales()) \
+		+ maxi(0, monstre.get_actions_mineures_max_totales()) + 1
+	var essais := 0
+	while essais < essais_max and not combat_fini and is_instance_valid(self) and monstre.est_vivant():
+		if essais > 0 and not _l_ia_peut_encore_agir(monstre):
+			break
+		var a_joue: bool = await _jouer_une_action_de_monstre(monstre)
+		essais += 1
+		if not a_joue:
+			break
+
+	# ⭐⭐⭐ LA FIN DE SON TOUR ATTEND AUSSI : c'est ce clic-là qui SÉPARE les monstres les uns des autres. Sans lui,
+	# six créatures jouaient d'affilée et le joueur ne voyait qu'un feu d'artifice — le « sans repos » de l'auteur.
+	if is_instance_valid(self) and not combat_fini:
+		await _attendre_le_clic()
+	if is_instance_valid(self) and not combat_fini:
+		_tour_suivant()
+
+
+## ⭐⭐⭐⭐⭐ L'IA PEUT-ELLE ENCORE PAYER QUELQUE CHOSE CE TOUR-CI ? (11 janv. 2027) C'est la question de la boucle du
+## tour d'un monstre : une action standard disponible, OU une capacité d'un autre type (mineure, mouvement, gratuite)
+## encore lançable. Sans ce garde, une créature à `minor_actions = 1` ferait une seconde décision pour rien.
+func _l_ia_peut_encore_agir(monstre: FicheEntite) -> bool:
+	if monstre == null:
+		return false
+	var mouvement_disponible := not monstre.mouvement_utilise
+	if ActionsDeCombat.peut_payer_l_action(monstre, GameConstants.TypeAction.STANDARD, mouvement_disponible):
+		return true
+	for entree in ActionsDeCombat.actions_possibles(monstre):
+		if not bool(entree.get("utilisable", true)):
+			continue
+		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(entree)
+		if type_action == GameConstants.TypeAction.STANDARD:
+			continue
+		if ActionsDeCombat.peut_payer_l_action(monstre, type_action, mouvement_disponible):
+			return true
+	return false
+
+
+## ⭐⭐⭐⭐⭐ UNE ACTION DU MONSTRE (11 janv. 2027) : le corps de l'ancien tour, extrait pour être rejoué une fois par
+## action disponible. Rend VRAI quand quelque chose a été joué (pour que la boucle continue si une action reste),
+## FAUX quand il n'y avait rien à faire — la boucle s'arrête alors, comme l'ancien tour s'arrêtait.
+func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
+	var cible := _cible_la_plus_proche(monstre)
+	if cible == null:
+		return false
 
 	# ⭐⭐⭐ LE POUVOIR SE CHOISIT AVANT DE SE PLACER : c'est SA portée qui dit jusqu'où la créature a le droit
 	# de s'éloigner. L'ancien appel passait l'allonge de contact en maximum ET la portée voulue en minimum — un
@@ -4326,30 +4553,33 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 	# ⚠️⚠️ ET SI ELLE NE COUVRE RIEN DE MIEUX, ELLE N'EST PAS PLACÉE DU TOUT : `case_qui_couvre_le_plus` rend
 	# `(-1, -1)`, et c'est le placement ordinaire qui reprend la main — sinon un hybride au contact cesserait
 	# d'avancer pour frapper, ce qui serait un autre défaut.
+	# ⚠️ UN MONSTRE QUI A DÉJÀ DÉPENSÉ SON DÉPLACEMENT NE SE DÉPLACE PLUS À SA SECONDE ACTION (11 janv. 2027).
 	var ou := Vector2i(-1, -1)
-	if PosturesDeCombat.posture_de(monstre) == PosturesDeCombat.Posture.HYBRIDE:
-		var ses_zones := _les_zones_d_attaque_de(monstre, choix)
-		ou = IaTactique.case_qui_couvre_le_plus(
-			plateau, monstre, points, Callable(self, "_couverture_depuis").bind(monstre, ses_zones)
-		)
-		# ⭐⭐⭐ ET ON LE DIT (leçon du 13 déc., redite pour l'IA : un choix silencieux fait croire à un jeu bloqué).
-		# C'est aussi la ligne qui permet de VÉRIFIER la règle en regardant jouer : elle donne la case de départ, la
-		# case d'arrivée et ce que chacune couvre.
-		if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
-			print(
-				"[IA] %s (HYBRIDE) : se place de %s en %s pour couvrir %d adversaire(s) au lieu de %d."
-				% [
-					monstre.nom,
-					str(plateau.origine_de(monstre)),
-					str(ou),
-					_couverture_depuis(ou, monstre, ses_zones),
-					_couverture_depuis(plateau.origine_de(monstre), monstre, ses_zones),
-				]
+	if not monstre.mouvement_utilise:
+		if PosturesDeCombat.posture_de(monstre) == PosturesDeCombat.Posture.HYBRIDE:
+			var ses_zones := _les_zones_d_attaque_de(monstre, choix)
+			ou = IaTactique.case_qui_couvre_le_plus(
+				plateau, monstre, points, Callable(self, "_couverture_depuis").bind(monstre, ses_zones)
 			)
-	if ou == Vector2i(-1, -1):
-		ou = IaTactique.case_pour_attaquer(plateau, monstre, cible, portee_utilisable, voulue, points)
+			# ⭐⭐⭐ ET ON LE DIT (leçon du 13 déc., redite pour l'IA : un choix silencieux fait croire à un jeu bloqué).
+			# C'est aussi la ligne qui permet de VÉRIFIER la règle en regardant jouer : elle donne la case de départ, la
+			# case d'arrivée et ce que chacune couvre.
+			if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
+				print(
+					"[IA] %s (HYBRIDE) : se place de %s en %s pour couvrir %d adversaire(s) au lieu de %d."
+					% [
+						monstre.nom,
+						str(plateau.origine_de(monstre)),
+						str(ou),
+						_couverture_depuis(ou, monstre, ses_zones),
+						_couverture_depuis(plateau.origine_de(monstre), monstre, ses_zones),
+					]
+				)
+		if ou == Vector2i(-1, -1):
+			ou = IaTactique.case_pour_attaquer(plateau, monstre, cible, portee_utilisable, voulue, points)
 	if ou != Vector2i(-1, -1) and ou != plateau.origine_de(monstre):
 		_deplacer(monstre, ou)
+		monstre.mouvement_utilise = true
 		carte.queue_redraw()
 		# ⚠️⚠️⚠️ ON N'ATTEND PAS LA FIN DE L'ANIMATION POUR JOUER (14 déc. 2026). C'est ce qui gelait le jeu :
 		# le tour attendait un signal de fin de marche, et quand il n'arrivait pas, le tour ne se terminait
@@ -4361,7 +4591,7 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 		# marche et le coup, ce que l'auteur a réclamé (« un seul clic à la fin de son tour »).
 		await _attendre_le_repos()
 		if combat_fini or not is_instance_valid(self):
-			return
+			return true
 
 	# ⚠️ APRÈS LE DÉPLACEMENT, ON REDEMANDE : une position plus proche peut ouvrir une capacité plus forte, et
 	# une position choisie pour un pouvoir à longue portée peut en fermer une. Le choix appartient au lieu où
@@ -4437,25 +4667,14 @@ func _jouer_le_monstre(monstre: FicheEntite) -> void:
 			parti = _lancer_sur(vise if not vise.is_empty() else ([cible] as Array[FicheEntite]))
 		pouvoir_choisi = {}
 		if parti:
-			# ⭐⭐⭐ SON POUVOIR VIENT D'ÊTRE LANCÉ ET SA LIGNE EST AU JOURNAL : l'attente laisse au joueur le temps de
-			# la lire avant que la main passe — c'est exactement le « cliquer entre chaque action » demandé.
-			# ⚠️ ET C'EST ICI QUE LE TOUR S'ARRÊTE : « une action par tour », la règle que le couloir applique aussi.
-			await _attendre_le_clic()
-			if is_instance_valid(self) and not combat_fini:
-				_tour_suivant()
-			return
+			return true
 		pouvoir_choisi = {}
 	elif not _cibles_a_portee(monstre).has(cible):
 		_dire("%s avance vers %s." % [_nom_colore(monstre), _nom_colore(cible)])
 
 	if _cibles_a_portee(monstre).has(cible):
-		await _porter_ses_coups(monstre, cible)
-
-	# ⭐⭐⭐ LA FIN DE SON TOUR ATTEND AUSSI : c'est ce clic-là qui SÉPARE les monstres les uns des autres. Sans lui,
-	# six créatures jouaient d'affilée et le joueur ne voyait qu'un feu d'artifice — le « sans repos » de l'auteur.
-	await _attendre_le_clic()
-	if is_instance_valid(self) and not combat_fini:
-		_tour_suivant()
+		return await _porter_ses_coups(monstre, cible)
+	return false
 
 
 ## ⭐⭐⭐ POURQUOI LA CRÉATURE FAIT CE QU'ELLE FAIT (demande de l'auteur : « il n'y a eu aucun message dans la
@@ -5372,14 +5591,32 @@ func _centre_des_cases(cases: Array[Vector2i]) -> Vector2:
 ## ⚠️ On passe par LE CHEMIN DU JOUEUR (`pouvoir_choisi` puis `_lancer_sur`), exactement comme la sélection de
 ## pouvoir du tour : la garde, les phrases, l'effet visuel, la dépense de l'action et la fin du combat sont les
 ## mêmes — une règle écrite deux fois finit toujours par diverger.
-func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
+func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> bool:
+	# ⭐⭐⭐⭐⭐ LA SALVE PAIE SON ACTION UNE FOIS, ET UNE SEULE (11 janv. 2027) : chaque coup d'une attaque à
+	# plusieurs dés est le MÊME geste, pas plusieurs actions. On vérifie donc le type de la première attaque — une
+	# arme ou l'attaque par défaut coûtent l'action STANDARD, une attaque de base peut déclarer un autre type —, on
+	# paie une fois avant de commencer, et les coups à l'intérieur ne repaient rien (`depenser = false`).
+	var type_action: GameConstants.TypeAction = _type_action_du_coup_de_base(monstre)
+	if not ActionsDeCombat.peut_payer_l_action(monstre, type_action, true):
+		if monstre == unite_active:
+			_dire(
+				"%s n'a plus d'%s ce tour-ci."
+				% [_nom_colore(monstre), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
+			)
+		return false
+	if monstre == unite_active:
+		_depenser_l_action(type_action)
+	else:
+		ActionsDeCombat.payer_l_action(monstre, type_action, true)
 	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
 	var attaques: Array[FicheCapacite] = []
 	if arme == null:
 		attaques = monstre.get_attaques_de_base()
 	if attaques.is_empty():
 		_frapper(monstre, cible)
-		return
+		if not combat_fini and is_instance_valid(self):
+			await _attendre_le_repos()
+		return true
 	# ⚠️ LE NOMBRE DE COUPS EST CELUI DU COULOIR (Combat.executer_et_annoncer_salve) : les coups de la fiche, plus
 	# ceux de la main secondaire (d20 seulement, et zéro partout ailleurs).
 	# ⭐⭐⭐ LE NOMBRE DE COUPS PEUT VENIR DU SYSTÈME (21 déc. 2026) : le mode stratégique le calcule par une FORMULE
@@ -5396,7 +5633,7 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 			+ monstre.get_attaques_de_la_main_secondaire()
 	for coup in range(coups):
 		if combat_fini or not is_instance_valid(self) or not monstre.est_vivant() or not cible.est_vivant():
-			return
+			return true
 		var attaque: FicheCapacite = attaques[posmod(coup, attaques.size())]
 		if not monstre.peut_lancer(attaque):
 			# Une attaque épuisée rend la main à l'attaque par défaut de la fiche : le coup part quand même.
@@ -5423,19 +5660,34 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> void:
 				await _frapper(monstre, cible)
 				continue
 			pouvoir_choisi = { "capacite": attaque }
-			var posee := _poser_la_zone(ancre)
+			var posee := _poser_la_zone(ancre, false)
 			pouvoir_choisi = {}
 			if not posee:
 				await _frapper(monstre, cible)
 			continue
 		pouvoir_choisi = { "capacite": attaque }
-		_lancer_sur([cible] as Array[FicheEntite])
+		_lancer_sur([cible] as Array[FicheEntite], [] as Array[Vector2i], false)
 		pouvoir_choisi = {}
 	# ⭐ ON LAISSE LIRE LA SALVE, MAIS RIEN DE PLUS POUR UN ADVERSAIRE (17 déc. 2026) : sa salve s'enchaîne, et c'est
 	# LA FIN DE SON TOUR qui s'arrête — un seul clic, celui que l'auteur a demandé (voir `_jouer_le_monstre`, qui
 	# porte l'attente séparant deux monstres).
 	if not combat_fini and is_instance_valid(self):
 		await _attendre_le_repos()
+	return true
+
+
+## ⭐⭐⭐⭐⭐ LE TYPE D'ACTION QUE COÛTE UN COUP DE BASE (11 janv. 2027) : c'est celui de l'attaque de base de la fiche
+## quand elle frappe sans arme — une capacité peut donc coûter une action mineure ou être gratuite, comme un
+## pouvoir —, et l'action STANDARD sinon (une arme tenue, ou une créature sans attaque déclarée qui frappe à mains
+## nues). L'écran ne recopie aucune valeur : il demande à la fiche.
+func _type_action_du_coup_de_base(acteur: FicheEntite) -> GameConstants.TypeAction:
+	if acteur == null:
+		return GameConstants.TypeAction.STANDARD
+	if acteur.equipement.get(GameConstants.SlotType.MAIN_D) == null:
+		var attaques: Array[FicheCapacite] = acteur.get_attaques_de_base()
+		if not attaques.is_empty() and attaques[0] != null:
+			return attaques[0].type_action
+	return GameConstants.TypeAction.STANDARD
 
 
 ## ⭐⭐⭐ LES COUPS D'UNE ACTION, quand le SYSTÈME en décide le nombre (21 déc. 2026, mode stratégique : l'auteur a
@@ -6610,7 +6862,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		await _porter_les_coups_de_l_arme(unite_active, vise)
 		attaque_armee = false
 		# ⭐ Une attaque DÉPENSE l'action, comme une posture ou une cachette : une seule voie pour le dire.
-		_depenser_l_action()
+		_depenser_l_action(_type_action_du_coup_de_base(unite_active))
 		if not unite_active.est_vivant() or _verifier_la_fin():
 			return
 		return

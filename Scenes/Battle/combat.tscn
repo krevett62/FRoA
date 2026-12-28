@@ -269,6 +269,10 @@ text = "Retour"
 layout_mode = 2
 text = "Fuite"
 
+[node name="BtnFinDeTour" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
+layout_mode = 2
+text = "Fin du tour"
+
 [node name="ListeSorts" type="ScrollContainer" parent="InterfaceActions/VBoxContainer" unique_id=1971520422]
 visible = false
 custom_minimum_size = Vector2(420, 60)

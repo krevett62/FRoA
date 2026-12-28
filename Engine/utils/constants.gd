@@ -2366,6 +2366,8 @@ enum Matiere {
 	AUCUNE, # 0 — « je ne me prononce pas »
 	ARGENT, # 1 — les armes argentées
 	ADAMANTINE, # 2 — les armes en adamantine
+	FER_FROID,
+	MITHRIL
 }
 
 
@@ -3422,7 +3424,19 @@ enum EffectTarget {
 	## reste « ce que le lanceur a dépensé » (donc la marque que porte l'état, donc le seuil automatique de la
 	## levée du 5e). Ce bonus-ci ne touche que la PUISSANCE de l'effet.
 	## ⚠️ Son seul lecteur est `FicheEntite.slots_de_scaling(slots_en_plus)`.
-	BONUS_DE_SCALING
+	BONUS_DE_SCALING,
+	## ⭐⭐⭐⭐⭐ LES ACTIONS DU TOUR (11 janv. 2027) — demande de l'auteur : que les réserves `actions` et
+	## `minor_actions` d'une fiche soient des cibles d'effet comme les autres statistiques. Une capacité, un état,
+	## un don ou un objet peut donc les AUGMENTER ou les RÉDUIRE par un BOOST/CURSE ("+1 action", "-1 action
+	## mineure"), exactement comme NB_ATTAQUES ou VITESSE_CASES.
+	##
+	## ⚠️ La fiche en porte la BASE (`actions`, `minor_actions`), et `FicheEntite.get_actions_max_totales()` /
+	## `get_actions_mineures_max_totales()` sont les SEULES portes de lecture : c'est ce total que
+	## `ActionsDeCombat.reinitialiser_le_tour` verse dans les réserves du tour.
+	## ⚠️ Ajoutées EN FIN D'ÉNUMÉRATION comme toutes les précédentes : les .tres et les parties sauvegardent
+	## cet index, un ajout au milieu rebrancherait tous les effets existants.
+	ACTIONS,
+	ACTIONS_MINEURES
 }
 
 ## ==============================================================================
@@ -3626,6 +3640,21 @@ static func get_caracteristiques_de_sauvegarde(sauvegarde: String) -> Array:
 ## (ANNULE) faisait annuler silencieusement tout effet qui ne l'écrivait pas.
 enum EffetSauvegarde { AUCUN, ANNULE, DEMI_DEGATS }
 enum TypeCapacite { ACTIF, PASSIF }
+
+## ⭐⭐⭐⭐⭐ LE TYPE D'ACTION QU'UNE CAPACITÉ CONSOMME PENDANT UN TOUR (11 janv. 2027).
+##
+## Chaque entité dispose, par tour, de `FicheEntite.actions` actions STANDARD (1 par défaut) et de
+## `FicheEntite.minor_actions` actions MINEURES (1 par défaut) ; le déplacement garde sa propre réserve sur
+## le plateau, et vaut une action MOUVEMENT en classique. Une capacité déclare donc dans
+## `FicheCapacite.type_action` ce qu'elle dépense :
+##   • AUCUNE    — action gratuite : aucune réserve entamée ;
+##   • MOUVEMENT — consomme le déplacement du tour ;
+##   • MINEURE   — consomme une action mineure ;
+##   • STANDARD  — consomme une action standard (le défaut, et le comportement d'avant ce mécanisme).
+##
+## ⚠️ L'ORDRE EST CELUI DEMANDÉ PAR L'AUTEUR (« aucune, mouvement, mineure, standard ») ; on ajoute les
+## valeurs nouvelles À LA FIN, jamais au milieu : un `.tres` garde l'index de l'énuméré.
+enum TypeAction { AUCUNE, MOUVEMENT, MINEURE, STANDARD }
 
 ## Propriétés spéciales des armes (FicheItem.proprietes).
 ## Une arme peut en cumuler plusieurs ; laisser la liste vide pour une arme normale.
@@ -4773,6 +4802,8 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.MAITRISE_CATEGORIE_ARME: return "maîtrise d'armes"
 		EffectTarget.ATTAQUE_CATEGORIE_ARME: return "attaque (par famille d'arme)"
 		EffectTarget.DEGATS_CATEGORIE_ARME: return "dégâts (par famille d'arme)"
+		EffectTarget.ACTIONS: return "actions par tour"
+		EffectTarget.ACTIONS_MINEURES: return "actions mineures par tour"
 		_: return "?"
 
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"

@@ -100,7 +100,14 @@ static func ordre_attendre() -> Dictionary:
 static func actions_possibles(acteur: FicheEntite) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	for type in ACTIONS_DE_BASE:
-		actions.append({ "type": type, "capacite": null, "objet": null, "utilisable": true })
+		actions.append({
+			"type": type,
+			"capacite": null,
+			"objet": null,
+			"utilisable": true,
+			# ⭐⭐⭐ LES TROIS ACTIONS DE BASE COÛTENT UNE ACTION STANDARD (11 janv. 2027).
+			"type_action": GameConstants.TypeAction.STANDARD,
+		})
 	if acteur == null:
 		return actions
 	for capacite in acteur.get_capacites_a_proposer_en_combat():
@@ -109,16 +116,19 @@ static func actions_possibles(acteur: FicheEntite) -> Array[Dictionary]:
 			"capacite": capacite,
 			"objet": null,
 			"utilisable": acteur.peut_lancer(capacite),
+			"type_action": capacite.type_action if capacite != null else GameConstants.TypeAction.STANDARD,
 		})
 	# ⚠️ `get_utilisations_disponibles()` rend des PAIRES — l'objet et le pouvoir qu'il servirait — et son
 	# filtre est DÉJÀ fait (`peut_utiliser_objet`, sac et équipement confondus). On ne le refait pas ici : c'est
 	# le genre de double vérification qui finit par diverger.
 	for utilisation in acteur.get_utilisations_disponibles():
+		var cap_servie: FicheCapacite = utilisation["capacite"]
 		actions.append({
 			"type": OBJET,
-			"capacite": utilisation["capacite"],
+			"capacite": cap_servie,
 			"objet": utilisation["objet"],
 			"utilisable": true,
+			"type_action": cap_servie.type_action if cap_servie != null else GameConstants.TypeAction.STANDARD,
 		})
 	return actions
 
@@ -151,8 +161,128 @@ static func aptitudes_possibles(acteur: FicheEntite) -> Array[Dictionary]:
 			"capacite": capacite,
 			"objet": null,
 			"utilisable": acteur.peut_lancer(capacite),
+			"type_action": capacite.type_action if capacite != null else GameConstants.TypeAction.STANDARD,
 		})
 	return aptitudes
+
+
+## ==============================================================================
+## L'ÉCONOMIE DES ACTIONS DU TOUR (11 janv. 2027)
+## ==============================================================================
+##
+## ⭐⭐⭐⭐⭐ CHAQUE CRÉATURE DÉPENSE, PENDANT SON TOUR, DES RÉSERVES QUI VIVENT SUR SA FICHE :
+##   • `actions` actions STANDARD (1 par défaut) — `actions_restantes` en cours de tour ;
+##   • `minor_actions` actions MINEURES (1 par défaut) — `minor_actions_restantes` en cours de tour ;
+##   • un déplacement, dont la réserve est tenue par le plateau (`deplacement_depense`/`positions_atteignables`)
+##     et, en classique, par le seul booléen `mouvement_utilise`.
+## Une capacité déclare dans `FicheCapacite.type_action` ce qu'elle consomme (AUCUNE, MOUVEMENT, MINEURE ou
+## STANDARD — STANDARD par défaut, donc rien ne change pour le catalogue existant). Une entrée d'action ou un
+## ordre porte le même type, et les deux écrans demandent à ces portes s'il peut être payé puis le paient.
+##
+## ⚠️ AUCUN ÉCRAN NE RECOPIE CETTE RÈGLE : le plateau et le couloir appellent `peut_payer_l_action` et
+## `payer_l_action`, une seule source pour les deux.
+static func reinitialiser_le_tour(acteur: FicheEntite) -> void:
+	if acteur == null:
+		return
+	# ⭐⭐⭐⭐⭐ ON VERSE LES TOTAUX, PAS LES CHAMPS BRUTS (11 janv. 2027) : les cibles d'effet `ACTIONS` et
+	# `ACTIONS_MINEURES` s'ajoutent à la base de la fiche (`FicheEntite.get_actions_max_totales`), et c'est ce
+	# total-là qui ouvre le tour. Un effet « +1 action » ou « -1 action mineure » porte donc vraiment sur le
+	# nombre d'actions disponibles, sans dupliquer les deux lectures.
+	acteur.actions_restantes = acteur.get_actions_max_totales()
+	acteur.minor_actions_restantes = acteur.get_actions_mineures_max_totales()
+	acteur.mouvement_utilise = false
+
+
+## Rend le type d'action qu'une entrée de `actions_possibles` ou d'`aptitudes_possibles` consomme.
+## ⚠️ Une entrée montée à la main sans `type_action` (un essai) lit celui de sa capacité, ou STANDARD à défaut :
+## c'est la même convention que l'ancien mécanisme, où toute action coûtait l'action du tour.
+static func type_action_de_l_entree(entree: Dictionary) -> GameConstants.TypeAction:
+	if entree.has("type_action"):
+		return _type_action_depuis_entier(int(entree["type_action"]))
+	var cap: FicheCapacite = entree.get("capacite", null)
+	return cap.type_action if cap != null else GameConstants.TypeAction.STANDARD
+
+
+## Rend le type d'action qu'un ordre (celui du couloir, ou le choix d'un monstre) consomme. Un ordre de
+## CAPACITÉ ou d'OBJET lit la capacité qu'il porte ; tout le reste (ATTAQUE, DÉFENSE, CACHETTE, ÉQUIPER) coûte
+## une action STANDARD, et ATTENDRE ne consomme rien.
+static func type_action_de_l_ordre(ordre: Dictionary) -> GameConstants.TypeAction:
+	if ordre.has("type_action"):
+		return _type_action_depuis_entier(int(ordre["type_action"]))
+	var type := str(ordre.get("type", ""))
+	if type == ATTENDRE:
+		return GameConstants.TypeAction.AUCUNE
+	if type == CAPACITE or type == OBJET:
+		var cap: FicheCapacite = ordre.get("capacite", null)
+		if cap != null:
+			return cap.type_action
+	return GameConstants.TypeAction.STANDARD
+
+
+## Convertit un entier relu dans un ordre ou une entrée vers l'énuméré — GDScript refuse un `as` sur un
+## énuméré, et une valeur inconnue retombe sur STANDARD plutôt que de lever.
+static func _type_action_depuis_entier(valeur: int) -> GameConstants.TypeAction:
+	match valeur:
+		GameConstants.TypeAction.AUCUNE:
+			return GameConstants.TypeAction.AUCUNE
+		GameConstants.TypeAction.MOUVEMENT:
+			return GameConstants.TypeAction.MOUVEMENT
+		GameConstants.TypeAction.MINEURE:
+			return GameConstants.TypeAction.MINEURE
+		GameConstants.TypeAction.STANDARD:
+			return GameConstants.TypeAction.STANDARD
+	return GameConstants.TypeAction.STANDARD
+
+
+## Ce combattant peut-il encore payer une action de ce type ?
+## `mouvement_disponible` vient de l'écran : le plateau sait s'il reste des cases de déplacement, le classique
+## laisse le défaut (vrai) et se fie à `mouvement_utilise`, qui est toute sa réserve de mouvement.
+static func peut_payer_l_action(acteur: FicheEntite, type_action: GameConstants.TypeAction,
+		mouvement_disponible: bool = true) -> bool:
+	if acteur == null:
+		return false
+	match type_action:
+		GameConstants.TypeAction.AUCUNE:
+			return true
+		GameConstants.TypeAction.MOUVEMENT:
+			return mouvement_disponible and not acteur.mouvement_utilise
+		GameConstants.TypeAction.MINEURE:
+			return acteur.minor_actions_restantes > 0
+		GameConstants.TypeAction.STANDARD:
+			return acteur.actions_restantes > 0
+	return false
+
+
+## Paie une action de ce type si la réserve le permet. Rend vrai si quelque chose a été dépensé (ou si l'action
+## était gratuite : elle est toujours payable), faux quand la réserve manque — et alors RIEN n'est débité.
+static func payer_l_action(acteur: FicheEntite, type_action: GameConstants.TypeAction,
+		mouvement_disponible: bool = true) -> bool:
+	if not peut_payer_l_action(acteur, type_action, mouvement_disponible):
+		return false
+	match type_action:
+		GameConstants.TypeAction.AUCUNE:
+			pass
+		GameConstants.TypeAction.MOUVEMENT:
+			acteur.mouvement_utilise = true
+		GameConstants.TypeAction.MINEURE:
+			acteur.minor_actions_restantes = maxi(0, acteur.minor_actions_restantes - 1)
+		GameConstants.TypeAction.STANDARD:
+			acteur.actions_restantes = maxi(0, acteur.actions_restantes - 1)
+	return true
+
+
+## Le mot d'un type d'action, pour les refus et l'affichage. Jamais utilisé comme clé de donnée.
+static func nom_du_type_action(type_action: GameConstants.TypeAction) -> String:
+	match type_action:
+		GameConstants.TypeAction.AUCUNE:
+			return "aucune action"
+		GameConstants.TypeAction.MOUVEMENT:
+			return "action de mouvement"
+		GameConstants.TypeAction.MINEURE:
+			return "action mineure"
+		GameConstants.TypeAction.STANDARD:
+			return "action standard"
+	return "action"
 
 
 ## ⭐⭐⭐ L'IMAGE D'UNE ENTRÉE D'ACTION (demande de l'auteur, 18 déc. 2026 : « si on veut attribuer une icône dans les

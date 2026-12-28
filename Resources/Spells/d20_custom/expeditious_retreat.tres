@@ -8,6 +8,7 @@ script = ExtResource("2_uhk6k")
 id = "expeditious_retreat"
 nom = "Expeditious Retreat"
 classes = Array[int]([2, 13, 32, 93])
+type_action = 2
 description = "École : Transmutation   —   Incantation : 1 bonus action   —   Portée : Self   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 This spell allows you to move at an incredible pace. When you cast this spell, and then as a bonus action on each of your turns until the spell ends, you can take the Dash action."

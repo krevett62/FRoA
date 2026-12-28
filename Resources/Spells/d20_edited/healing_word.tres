@@ -20,6 +20,7 @@ script = ExtResource("2_r3o2v")
 id = "healing_word"
 nom = "Healing Word"
 classes = Array[int]([7, 3, 12])
+type_action = 2
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V
 
 A creature of your choice that you can see within range regains hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs.

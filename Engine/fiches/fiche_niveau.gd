@@ -166,6 +166,31 @@ func get_code_case(coord: Vector2i) -> String:
 	return colonnes[coord.x]
 
 
+## ⭐ ÉCRIRE UN CODE DANS LA GRILLE (28 déc. 2026, pour l'éditeur de cartes visuel) : la ligne est
+## relue avec la règle de la LECTURE (`_decouper_ligne`), la case remplacée, puis la ligne réécrite
+## avec deux espaces entre les codes — la forme que l'éditeur écrit déjà (« #  .  # »).
+## Rend vrai si la case a réellement changé.
+func set_code_case(coord: Vector2i, code: String) -> bool:
+	var propre := code.strip_edges()
+	if propre.is_empty() or coord.y < 0 or coord.y >= carte_grille.size():
+		return false
+	var colonnes := _decouper_ligne(carte_grille[coord.y])
+	if coord.x < 0 or coord.x >= colonnes.size():
+		return false
+	if colonnes[coord.x] == propre:
+		return false
+	colonnes[coord.x] = propre
+	carte_grille[coord.y] = "  ".join(colonnes)
+	return true
+
+
+## LES CODES D'UNE LIGNE, tels que la LECTURE les voit — pour l'éditeur qui redimensionne la grille.
+func colonnes_de(y: int) -> PackedStringArray:
+	if y < 0 or y >= carte_grille.size():
+		return PackedStringArray()
+	return _decouper_ligne(carte_grille[y])
+
+
 func get_largeur() -> int:
 	if carte_grille.is_empty():
 		return 0

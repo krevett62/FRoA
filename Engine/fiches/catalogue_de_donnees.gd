@@ -140,6 +140,15 @@ static func familles() -> Array[Dictionary]:
 			"script": "res://Engine/fiches/fiche_niveau.gd",
 			"dossiers": ["res://Resources/Levels"],
 		},
+		# ⭐⭐⭐ LES PLACEABLES (28 déc. 2026, avec l'éditeur de cartes visuel) : le mobilier qu'un étage de
+		# donjon pose sur ses cases — lus par CaseDonjon.get_placeable, et peints dans map_creator.tscn
+		# (table de placeables). Le dossier est celui où l'éditeur de cartes les écrit.
+		{
+			"nom": "Placeables (mobilier de donjon)",
+			"classe": "FichePlaceable",
+			"script": "res://Engine/fiches/fiche_placeable.gd",
+			"dossiers": ["res://Resources/Placeables"],
+		},
 		{
 			"nom": "Tables de rencontres",
 			"classe": "TableDonjon",
