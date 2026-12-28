@@ -74,9 +74,9 @@ func _init() -> void:
 	volume.add_child(_liste)
 
 	var aide := Label.new()
-	aide.text = ("Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » "
+	aide.text = (Traduction.texte("Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » "
 		+ "laisse le personnage comme il est. Les images viennent de %s et de %s : déposez les vôtres "
-		+ "dans le second dossier, elles y survivront à une mise à jour du jeu.") % [
+		+ "dans le second dossier, elles y survivront à une mise à jour du jeu.")) % [
 		GameConstants.DOSSIER_PORTRAITS, GameConstants.DOSSIER_PORTRAITS_JOUEUR
 	]
 	aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -112,7 +112,7 @@ func remplir() -> int:
 	if _liste == null:
 		return 0
 	_liste.clear()
-	_liste.add_item(AUCUN)
+	_liste.add_item(Traduction.texte(AUCUN))
 	var chemins := Portraits.get_les_portraits()
 	for chemin in chemins:
 		_liste.add_item(Portraits.get_nom_du_portrait(chemin))
@@ -169,10 +169,10 @@ func _actualiser_la_legende() -> void:
 	# On dit les deux choses : ce que la liste propose, et que ce n'est pas encore fait. Un mot d'ordre
 	# différent quand il n'y a rien à valider, sinon la phrase mentirait.
 	if fiche != null and _en_attente == fiche.chemin_du_portrait:
-		_legende.text = "Portrait actuel."
+		_legende.text = Traduction.texte("Portrait actuel.")
 	else:
-		_legende.text = "Aperçu : « %s »\n(validez pour l'appliquer)" % (
-			Portraits.get_nom_du_portrait(_en_attente) if not _en_attente.is_empty() else AUCUN
+		_legende.text = Traduction.texte("Aperçu : « %s »\n(validez pour l'appliquer)") % (
+			Portraits.get_nom_du_portrait(_en_attente) if not _en_attente.is_empty() else Traduction.texte(AUCUN)
 		)
 
 

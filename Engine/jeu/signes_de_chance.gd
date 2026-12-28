@@ -76,4 +76,4 @@ static func donner_a(perso: FicheEntite) -> FicheCapacite:
 static func get_texte(signe: FicheCapacite) -> String:
 	if signe == null:
 		return ""
-	return "Signe de chance : %s" % signe.nom
+	return Traduction.texte("Signe de chance : %s") % signe.nom

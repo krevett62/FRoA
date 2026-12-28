@@ -90,7 +90,7 @@ static func appliquer_et_rendre(
 				continue
 			if not capacite.accepte_l_entite(membre):
 				cibles_hors_type.append(membre)
-				resultat.phrases.append("  %s n'est pas du type visé (%s)" % [
+				resultat.phrases.append(Traduction.texte("  %s n'est pas du type visé (%s)") % [
 					_le_nom(membre, les_heros),
 					GameConstants.get_nom_type_entite(capacite.targettype),
 				])
@@ -140,14 +140,14 @@ static func appliquer_et_rendre(
 			# n'encaissant rien.
 			match protection:
 				GameConstants.ProtectionMagique.RENVOIE:
-					resultat.phrases.append("  %s renvoie %s à son lanceur" % [
+					resultat.phrases.append(Traduction.texte("  %s renvoie %s à son lanceur") % [
 						_le_nom(membre, les_heros), nom_du_sort])
 				GameConstants.ProtectionMagique.ABSORBE:
-					resultat.phrases.append("  %s absorbe %s" % [_le_nom(membre, les_heros), nom_du_sort])
+					resultat.phrases.append(Traduction.texte("  %s absorbe %s") % [_le_nom(membre, les_heros), nom_du_sort])
 				GameConstants.ProtectionMagique.PROTEGE:
-					resultat.phrases.append("  %s est protégé de %s" % [_le_nom(membre, les_heros), nom_du_sort])
+					resultat.phrases.append(Traduction.texte("  %s est protégé de %s") % [_le_nom(membre, les_heros), nom_du_sort])
 				_:
-					resultat.phrases.append("  %s est insensible à %s" % [_le_nom(membre, les_heros), nom_du_sort])
+					resultat.phrases.append(Traduction.texte("  %s est insensible à %s") % [_le_nom(membre, les_heros), nom_du_sort])
 
 	# Ce que la protection fait de plus qu'écarter le sort :
 	#   • ABSORBE — elle NOURRIT un emplacement DU NIVEAU ABSORBÉ, sans dépasser `get_slots_max` : elle
@@ -164,7 +164,7 @@ static func appliquer_et_rendre(
 				var index := clampi(niveau_absorbe - 1, 0, membre.spell_slots_actuels.size() - 1)
 				if membre.spell_slots_actuels[index] < membre.get_slots_max(niveau_absorbe):
 					membre.spell_slots_actuels[index] += 1
-					resultat.phrases.append("  %s récupère un emplacement de niveau %d" % [
+					resultat.phrases.append(Traduction.texte("  %s récupère un emplacement de niveau %d") % [
 						_le_nom(membre, les_heros), niveau_absorbe])
 		elif protection == GameConstants.ProtectionMagique.RENVOIE:
 			if lanceur == null or lanceur == membre or _renvois_en_cours > 0:
@@ -185,7 +185,7 @@ static func appliquer_et_rendre(
 			# qu'à ce type, même quand la capacité prend tout le monde. Le journal le dit.
 			if not effet.s_applique_a_l_entite(membre):
 				var phrase_hors_type: Array[String] = [
-					"  %s n'est pas du type visé (%s)" % [
+					Traduction.texte("  %s n'est pas du type visé (%s)") % [
 						_le_nom(membre, les_heros),
 						GameConstants.get_nom_type_entite(effet.targettype),
 					]
@@ -200,7 +200,7 @@ static func appliquer_et_rendre(
 			var mot_refuse := membre.mot_immunise_parmi(
 					ReglesCombat.types_de_l_effet(effet, capacite))
 			if not mot_refuse.is_empty():
-				resultat.phrases.append("  %s est insensible à « %s »" % [
+				resultat.phrases.append(Traduction.texte("  %s est insensible à « %s »") % [
 					_le_nom(membre, les_heros), mot_refuse])
 				continue
 			# Photographie AVANT, puis l'effet, puis celle d'APRÈS : une seule paire par couple
@@ -247,7 +247,7 @@ static func appliquer_et_rendre(
 				var effets_de_riposte: Array = riposte["effets"]
 				var nom_de_riposte := str(riposte["nom"])
 				for i in int(riposte["fois"]):
-					resultat.phrases.append("Riposte de %s !" % nom_de_riposte)
+					resultat.phrases.append(Traduction.texte("Riposte de %s !") % nom_de_riposte)
 					for element in effets_de_riposte:
 						var effet_de_riposte: EffetCapacite = element
 						if effet_de_riposte == null or not effet_de_riposte.s_applique_a_l_entite(lanceur):
@@ -283,7 +283,7 @@ static func appliquer_et_rendre(
 			var paliers_de_la_riposte := lanceur.slots_de_scaling(slots_en_plus) if lanceur != null else slots_en_plus
 			var phrase: String = membre.ajouter_riposte(
 					riposte,
-					nom_source if not nom_source.strip_edges().is_empty() else "une protection",
+					nom_source if not nom_source.strip_edges().is_empty() else Traduction.texte("une protection"),
 					niveau_de_la_riposte, paliers_de_la_riposte, niveau_effet)
 			if not phrase.is_empty():
 				resultat.phrases.append(phrase)
@@ -562,7 +562,7 @@ static func _appliquer_un_effet(
 				GameConstants.EffetSauvegarde.ANNULE:
 					# Le jet se dit en clair — son nom, son dé, son total et son DD : une sauvegarde n'est
 					# pas une esquive, c'est la Vigueur, le Réflexe ou la Volonté qui encaisse.
-					logs.append("  %s résiste à l'effet%s." % [
+					logs.append(Traduction.texte("  %s résiste à l'effet%s.") % [
 						_le_nom(membre, les_heros),
 						" (%s)" % detail_sauvegarde if not detail_sauvegarde.is_empty() else "",
 					])
@@ -615,10 +615,10 @@ static func _appliquer_un_effet(
 					degats_arme, element_arme, membre, arme.rarete, arme.matiere)
 				if defenses_arme.degats > 0:
 					membre.subir_degats(defenses_arme.degats)
-					logs.append("  %s subit %d dégâts (%s)" % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
+					logs.append(Traduction.texte("  %s subit %d dégâts (%s)") % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
 				if defenses_arme.soins > 0:
 					membre.rendre_pv(defenses_arme.soins)
-					logs.append("  %s absorbe %d PV" % [_le_nom(membre, les_heros), defenses_arme.soins])
+					logs.append(Traduction.texte("  %s absorbe %d PV") % [_le_nom(membre, les_heros), defenses_arme.soins])
 
 		GameConstants.Effect.DAMAGE:
 			var brut := int(float(valeur) / 2.0) if demi else valeur
@@ -644,10 +644,10 @@ static func _appliquer_un_effet(
 				else:
 					membre.sp_actuels -= pris
 				if pris > 0:
-					logs.append("  %s perd %d %s (%s)" % [
+					logs.append(Traduction.texte("  %s perd %d %s (%s)") % [
 						_le_nom(membre, les_heros), pris, "MP" if sur_mp else "SP", formule])
 				else:
-					logs.append("  %s n'avait rien à perdre (%s)" % [_le_nom(membre, les_heros), formule])
+					logs.append(Traduction.texte("  %s n'avait rien à perdre (%s)") % [_le_nom(membre, les_heros), formule])
 			else:
 				# La CATÉGORIE de la source descend avec les dégâts : celle de l'effet et, à défaut, celle de
 				# la capacité qui l'a lancé (voir `EffetCapacite.categorie_de_la_source`) — c'est elle qui
@@ -667,17 +667,17 @@ static func _appliquer_un_effet(
 				defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
 				if defenses.degats > 0:
 					membre.subir_degats(defenses.degats)
-					logs.append("  %s subit %d dégâts (%s%s%s)" % [
+					logs.append(Traduction.texte("  %s subit %d dégâts (%s%s%s)") % [
 						_le_nom(membre, les_heros), defenses.degats, formule,
-						", amortis par sa sauvegarde" if demi else "",
+						Traduction.texte(", amortis par sa sauvegarde") if demi else "",
 						# Et le jet qui l'a amorti, avec ses nombres : le détail dit POURQUOI.
 						" (%s)" % detail_sauvegarde if demi and not detail_sauvegarde.is_empty() else "",
 					])
 				else:
-					logs.append("  %s ne subit aucun dégât (%s)" % [_le_nom(membre, les_heros), formule])
+					logs.append(Traduction.texte("  %s ne subit aucun dégât (%s)") % [_le_nom(membre, les_heros), formule])
 				if defenses.soins > 0:
 					membre.rendre_pv(defenses.soins)
-					logs.append("  %s absorbe %d PV" % [_le_nom(membre, les_heros), defenses.soins])
+					logs.append(Traduction.texte("  %s absorbe %d PV") % [_le_nom(membre, les_heros), defenses.soins])
 
 		GameConstants.Effect.HEAL:
 			# Les PV temporaires sont un EMPRUNT : ils ne remplissent pas la réserve, ils la DÉPASSENT, et
@@ -707,19 +707,19 @@ static func _appliquer_un_effet(
 				else:
 					membre.sp_actuels += rendu
 				if rendu > 0:
-					logs.append("  %s récupère %d %s" % [
+					logs.append(Traduction.texte("  %s récupère %d %s") % [
 						_le_nom(membre, les_heros), rendu,
 						GameConstants.get_nom_reserve_magie() if sur_mp else GameConstants.get_nom_reserve_sp(),
 					])
 			else:
 				var rendus := membre.rendre_pv(valeur)
 				if rendus > 0:
-					logs.append("  %s récupère %d PV" % [_le_nom(membre, les_heros), rendus])
+					logs.append(Traduction.texte("  %s récupère %d PV") % [_le_nom(membre, les_heros), rendus])
 
 		GameConstants.Effect.EXECUTION:
 			# La mort subite du classeur : la cible tombe à 0 PV, sans résistance ni absorption.
 			membre.subir_degats(membre.pv_actuels)
-			logs.append("  %s succombe d'un coup !" % _le_nom(membre, les_heros))
+			logs.append(Traduction.texte("  %s succombe d'un coup !") % _le_nom(membre, les_heros))
 
 		GameConstants.Effect.BOOST:
 			# Un renfort se pose comme un état — un autel qui bénit, une statue : c'est ce que fait le combat
@@ -732,7 +732,7 @@ static func _appliquer_un_effet(
 			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
 				membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif, false,
 						niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
-				logs.append("  %s bénéficie de %s (%s)" % [
+				logs.append(Traduction.texte("  %s bénéficie de %s (%s)") % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(valeur)])
 
 		GameConstants.Effect.CURSE:
@@ -740,12 +740,12 @@ static func _appliquer_un_effet(
 			# dans le journal : le catalogue la donne en positif, et c'est bien ce qu'elle RETIRE — même
 			# règle que le combat. Même doctrine que le renfort : c'est `poser_un_effet_durable` qui traduit
 			# la durée, et INSTANT ne tient rien.
-			var nom_pose := nom_source if not nom_source.is_empty() else "Malédiction"
+			var nom_pose := nom_source if not nom_source.is_empty() else Traduction.texte("Malédiction")
 			var horloges := FicheEntite.horloges_d_une_duree(effet.duree_type, effet.duree_tours)
 			if int(horloges.tours) != 0 or float(horloges.heures) > 0.0:
 				var mort := membre.poser_un_effet_durable(nom_pose, effet, valeur, niveau_effectif, false,
 						niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
-				logs.append("  %s subit %s (%s)" % [
+				logs.append(Traduction.texte("  %s subit %s (%s)") % [
 					_le_nom(membre, les_heros), nom_pose, GameConstants.formater_modificateur(-absi(valeur))])
 				if not mort.is_empty():
 					logs.append("  " + mort)
@@ -770,10 +770,10 @@ static func _appliquer_un_effet(
 			membre.poser_un_effet_durable(nom_pose, effet, reserve, niveau_effectif, false,
 					niveau_du_lanceur, niveau_du_slot, niveau_du_sort)
 			if effet.type == GameConstants.Effect.PROTECTION_MAGIQUE:
-				logs.append("  %s est protégé par %s (%d niveaux de sorts)" % [
+				logs.append(Traduction.texte("  %s est protégé par %s (%d niveaux de sorts)") % [
 					_le_nom(membre, les_heros), nom_pose, reserve])
 			else:
-				logs.append("  %s est protégé par %s" % [_le_nom(membre, les_heros), nom_pose])
+				logs.append(Traduction.texte("  %s est protégé par %s") % [_le_nom(membre, les_heros), nom_pose])
 
 		GameConstants.Effect.DISPEL:
 			# Une levée de placeable (un autel qui purifie) suit la même règle : c'est l'EFFET qui annonce ce
@@ -789,7 +789,7 @@ static func _appliquer_un_effet(
 					lanceur.bonus_de_levee(effet.methode_dispel) if lanceur != null else 0,
 					effet.statuts_leves, refus)
 			if levees > 0:
-				logs.append("  %s est délivré (%d état(s) levé(s))" % [_le_nom(membre, les_heros), levees])
+				logs.append(Traduction.texte("  %s est délivré (%d état(s) levé(s))") % [_le_nom(membre, les_heros), levees])
 			# Ce qui a résisté se dit aussi : sans cela, un état qui reste n'aurait aucune explication.
 			for ligne in refus:
 				logs.append("  " + ligne)
@@ -803,7 +803,7 @@ static func _appliquer_un_effet(
 			for statut_gueri in etats_gueris:
 				membre.retirer_statut(statut_gueri)
 			if not etats_gueris.is_empty():
-				logs.append("  %s est délivré (%d état(s) levé(s))" % [
+				logs.append(Traduction.texte("  %s est délivré (%d état(s) levé(s))") % [
 					_le_nom(membre, les_heros), etats_gueris.size()])
 
 		GameConstants.Effect.OBJET:
@@ -816,14 +816,14 @@ static func _appliquer_un_effet(
 			# AVANT (voir `CombatTactique._faire_de_la_place_pour`).
 			var objet_donne: FicheItem = effet.objet
 			if objet_donne == null:
-				logs.append("  %s ne trouve rien (%s)" % [_le_nom(membre, les_heros), nom_source])
+				logs.append(Traduction.texte("  %s ne trouve rien (%s)") % [_le_nom(membre, les_heros), nom_source])
 			elif not Charge.peut_recevoir(membre, objet_donne):
-				logs.append("  %s ne peut pas emporter %s : il n'a plus de place" % [
+				logs.append(Traduction.texte("  %s ne peut pas emporter %s : il n'a plus de place") % [
 					_le_nom(membre, les_heros), objet_donne.get_nom_affiche()])
 			else:
 				var copie: FicheItem = objet_donne.creer_copie()
 				membre.recevoir_item(copie)
-				logs.append("  %s trouve %s" % [_le_nom(membre, les_heros), copie.get_nom_affiche()])
+				logs.append(Traduction.texte("  %s trouve %s") % [_le_nom(membre, les_heros), copie.get_nom_affiche()])
 
 		GameConstants.Effect.OBJET_RETIRE:
 			# Le pendant : un objet s'en va. C'est bien SON objet, pas une copie — celui du sac est retiré tel
@@ -833,7 +833,7 @@ static func _appliquer_un_effet(
 			# Un objet ÉQUIPÉ n'est pas dans le sac : on ne le prend pas.
 			var objet_vise: FicheItem = effet.objet
 			if objet_vise == null:
-				logs.append("  %s n'a rien à perdre (%s)" % [_le_nom(membre, les_heros), nom_source])
+				logs.append(Traduction.texte("  %s n'a rien à perdre (%s)") % [_le_nom(membre, les_heros), nom_source])
 			else:
 				var dans_le_sac: FicheItem = null
 				for objet_du_sac in membre.inventaire:
@@ -845,10 +845,10 @@ static func _appliquer_un_effet(
 						dans_le_sac = candidat
 						break
 				if dans_le_sac == null:
-					logs.append("  %s n'a pas %s dans son sac" % [
+					logs.append(Traduction.texte("  %s n'a pas %s dans son sac") % [
 						_le_nom(membre, les_heros), objet_vise.get_nom_affiche()])
 				elif membre.retirer_item(dans_le_sac):
-					logs.append("  %s perd %s" % [_le_nom(membre, les_heros), dans_le_sac.get_nom_affiche()])
+					logs.append(Traduction.texte("  %s perd %s") % [_le_nom(membre, les_heros), dans_le_sac.get_nom_affiche()])
 
 	# 3. LES ÉTATS QUE CET EFFET POSE LUI-MÊME (voir `EffetCapacite.les_etats_infliges`) : c'est LÀ que
 	#    plusieurs états peuvent tomber sur le même coup, chacun avec ses chances et sa sauvegarde. Après la
@@ -879,7 +879,7 @@ static func _appliquer_l_etat(statut: String, nom_source: String, effets: Array[
 	if identifiant.is_empty():
 		return logs
 	if not Statuts.existe(identifiant):
-		logs.append("  État inconnu sur %s : %s" % [nom_source, identifiant])
+		logs.append(Traduction.texte("  État inconnu sur %s : %s") % [nom_source, identifiant])
 		return logs
 	var source: EffetCapacite = null
 	for effet in effets:

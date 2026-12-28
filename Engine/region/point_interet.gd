@@ -54,13 +54,13 @@ static func get_texte_indisponible(site: FicheSite) -> String:
 		return ""
 	# L'épreuve ratée se dit avant l'usage : un lieu éteint par un échec a été manqué, pas « déjà pris ».
 	if est_desactive(site):
-		return "Vous avez échoué ici : ce lieu ne donnera plus rien."
+		return Traduction.texte("Vous avez échoué ici : ce lieu ne donnera plus rien.")
 	if site.usage_unique:
-		return "Vous avez déjà pris tout ce qu'il y avait ici."
+		return Traduction.texte("Vous avez déjà pris tout ce qu'il y avait ici.")
 	var attente := get_texte_attente(site)
 	if attente.is_empty():
 		return ""
-	return "Il faudra attendre %s avant de pouvoir y revenir." % attente
+	return Traduction.texte("Il faudra attendre %s avant de pouvoir y revenir.") % attente
 
 
 ## Le temps qui reste avant de pouvoir y revenir, écrit comme on le dirait — « 2 j 4 h », « 3 h 20 »,
@@ -90,7 +90,7 @@ static func get_texte_de_minutes(minutes: float) -> String:
 		return "%d j" % jours
 	if restant >= 60:
 		return "%d h %02d" % [restant / 60, restant % 60]
-	return "%d min" % restant
+	return Traduction.texte("%d min") % restant
 
 
 ## Agit : le geste du lieu, ses effets appliqués par `ApplicationEffets` comme un autel de donjon.
@@ -269,7 +269,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 	# --- L'ÉCHEC ---
 	if site.echec_desactive_le_site:
 		desactiver(site)
-		logs.append("Ce lieu ne donnera plus rien : l'épreuve l'a brisé.")
+		logs.append(Traduction.texte("Ce lieu ne donnera plus rien : l'épreuve l'a brisé."))
 	if site.evenement_echec == null:
 		return retour
 	# Une liste de cibles, jamais vide : celui qui a tenté tout seul (le défaut), ou la troupe entière quand

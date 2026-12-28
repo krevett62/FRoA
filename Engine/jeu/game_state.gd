@@ -63,7 +63,7 @@ func get_texte_ressources() -> String:
 ## L'or est celui de la PARTIE (`gold`) : les personnages portent bien un `or` à eux (`FicheEntite.or`, hérité
 ## de Wizardry), mais il n'est plus affiché ni géré écran par écran — le champ reste sur les fiches.
 func get_texte_bourse() -> String:
-	return "Or de l'équipe : %d po    •    %s" % [gold, get_texte_ressources()]
+	return Traduction.texte("Or de l'équipe : %d po    •    %s") % [gold, get_texte_ressources()]
 
 
 ## La LIGNE DE L'ÉQUIPE ACTIVE — « Équipe active : Les Routiers (4 membres) ». Une seule façon de le dire dans
@@ -74,7 +74,7 @@ func get_texte_bourse() -> String:
 func get_texte_equipe_active() -> String:
 	if equipe_active == null or equipe_active.membres.is_empty():
 		return ""
-	return "Équipe active : %s (%d membres)" % [equipe_active.nom_equipe, equipe_active.membres.size()]
+	return Traduction.texte("Équipe active : %s (%d membres)") % [equipe_active.nom_equipe, equipe_active.membres.size()]
 
 
 ## ---- LES COMPOSANTES DE SORT : le verrou des sorts trop puissants -------------
@@ -248,6 +248,8 @@ var dir_combat: int = 0
 
 func _ready() -> void:
 	_assurer_dossier_sauvegardes()
+	# La langue du joueur avant tout le reste : les écrans qui se chargent ensuite lisent déjà les bons textes.
+	Traduction.appliquer_la_langue_des_options()
 	appliquer_la_configuration_par_defaut()
 
 
@@ -695,12 +697,12 @@ func personnage_est_a_l_auberge(perso: FicheEntite) -> bool:
 ## (voir equipe_est_a_l_auberge). Vide = le geste est permis ; sinon, la phrase à montrer au joueur.
 func raison_de_ne_pas_retirer(perso: FicheEntite, equipe_courante: PartyData) -> String:
 	if perso == null:
-		return "Personnage inconnu."
+		return Traduction.texte("Personnage inconnu.")
 	if equipe_courante == null:
-		return "Équipe inconnue."
+		return Traduction.texte("Équipe inconnue.")
 	if equipe_est_a_l_auberge(equipe_courante):
 		return ""
-	return "Seulement depuis la taverne : on ne renvoie pas quelqu'un à la guilde en pleine expédition."
+	return Traduction.texte("Seulement depuis la taverne : on ne renvoie pas quelqu'un à la guilde en pleine expédition.")
 
 
 ## ON NE DISSOUT PAS UNE ÉQUIPE QUI EST DEHORS : dissoudre une équipe renvoie ses membres à la guilde —
@@ -714,11 +716,11 @@ func raison_de_ne_pas_retirer(perso: FicheEntite, equipe_courante: PartyData) ->
 ## (c'est un bouton), une équipe DEHORS est celle que l'on joue — il faut rentrer avec elle.
 func raison_de_ne_pas_supprimer(equipe: PartyData) -> String:
 	if equipe == null:
-		return "Équipe inconnue."
+		return Traduction.texte("Équipe inconnue.")
 	if equipe.statut == PartyData.Status.EXPLORATION:
-		return "Elle campe sur le terrain : rappelez-la en ville avant de la dissoudre."
+		return Traduction.texte("Elle campe sur le terrain : rappelez-la en ville avant de la dissoudre.")
 	if not equipe_est_a_l_auberge(equipe):
-		return "L'équipe que vous jouez est dehors : rentrez en ville pour la dissoudre."
+		return Traduction.texte("L'équipe que vous jouez est dehors : rentrez en ville pour la dissoudre.")
 	return ""
 
 
@@ -897,9 +899,9 @@ func get_equipes_au_meme_endroit(equipe: PartyData) -> Array[PartyData]:
 ## debug racontent la même chose : « Cryptes de Cendregarde (dans le donjon) », « Cendregarde ».
 func get_texte_endroit(equipe: PartyData) -> String:
 	var site := get_site_equipe(equipe)
-	var lieu := site.nom if site != null else "quelque part"
+	var lieu := site.nom if site != null else Traduction.texte("quelque part")
 	if est_dans_un_donjon(equipe):
-		lieu += " (dans le donjon)"
+		lieu += Traduction.texte(" (dans le donjon)")
 	return lieu
 
 
@@ -934,7 +936,7 @@ func separer_membre(perso: FicheEntite, nom: String = "") -> PartyData:
 	var libere := 1 if sienne.membres.size() <= 1 else 0
 	if equipes.size() - libere >= GameConstants.MAX_EQUIPES:
 		return null
-	var nouvelle := creer_equipe(nom if not nom.is_empty() else "Détachement de %s" % perso.nom)
+	var nouvelle := creer_equipe(nom if not nom.is_empty() else Traduction.texte("Détachement de %s") % perso.nom)
 	nouvelle.site_id = sienne.site_id
 	nouvelle.dans_donjon = sienne.dans_donjon
 	nouvelle.map = sienne.map
@@ -961,19 +963,19 @@ func peut_rejoindre(perso: FicheEntite, equipe: PartyData) -> bool:
 ## Vide = on peut y aller.
 func raison_de_ne_pas_rejoindre(perso: FicheEntite, equipe: PartyData) -> String:
 	if perso == null or equipe == null:
-		return "Personnage ou équipe inconnu."
+		return Traduction.texte("Personnage ou équipe inconnu.")
 	if perso in equipe.membres:
-		return "%s est déjà dans %s." % [perso.nom, equipe.nom_equipe]
+		return Traduction.texte("%s est déjà dans %s.") % [perso.nom, equipe.nom_equipe]
 	if equipe.membres.size() >= MAX_MEMBRES_PAR_EQUIPE:
-		return "%s est complète (%d)." % [equipe.nom_equipe, MAX_MEMBRES_PAR_EQUIPE]
+		return Traduction.texte("%s est complète (%d).") % [equipe.nom_equipe, MAX_MEMBRES_PAR_EQUIPE]
 	var sienne := get_equipe_de(perso)
 	if sienne == null:
 		if equipe_est_a_l_auberge(equipe):
 			return ""
-		return "%s attend à la guilde : il ne peut rejoindre qu'une équipe qui y est." % perso.nom
+		return Traduction.texte("%s attend à la guilde : il ne peut rejoindre qu'une équipe qui y est.") % perso.nom
 	if equipes_au_meme_endroit(sienne, equipe):
 		return ""
-	return "%s est à %s, %s est à %s : on ne rejoint une équipe qu'au même endroit." % [
+	return Traduction.texte("%s est à %s, %s est à %s : on ne rejoint une équipe qu'au même endroit.") % [
 		sienne.nom_equipe, get_texte_endroit(sienne), equipe.nom_equipe, get_texte_endroit(equipe)
 	]
 
@@ -1406,7 +1408,7 @@ func _lire_infos_slot(slot: int) -> Dictionary:
 		return infos
 		
 	infos.existe = true
-	infos.nom = save.nom_sauvegarde if not save.nom_sauvegarde.is_empty() else "Partie %d" % slot
+	infos.nom = save.nom_sauvegarde if not save.nom_sauvegarde.is_empty() else Traduction.texte("Partie %d") % slot
 	infos.date = save.horodatage_ms
 	infos.date_texte = save.date_texte
 	infos.resume_equipe = save.resume_equipe
@@ -1516,7 +1518,7 @@ func _ecrire(cible: int, chemin: String, est_le_slot: bool) -> bool:
 	# qu'elle était. Sans cette ligne, une partie manuelle redeviendrait hardcore en la rechargeant — et se
 	# remettrait à écraser son propre slot.
 	save.mode_sauvegarde = mode_sauvegarde
-	save.nom_sauvegarde = nom_sauvegarde_actuelle if not nom_sauvegarde_actuelle.is_empty() else "Partie %d" % cible
+	save.nom_sauvegarde = nom_sauvegarde_actuelle if not nom_sauvegarde_actuelle.is_empty() else Traduction.texte("Partie %d") % cible
 	_horodater(save)
 	save.scene_courante = _scene_courante()
 
@@ -1692,7 +1694,7 @@ func charger_partie(slot: int = -1, depuis_autosave: bool = false) -> bool:
 		equipe_active.sur_la_carte = true
 
 	slot_actuel = cible
-	nom_sauvegarde_actuelle = save.nom_sauvegarde if not save.nom_sauvegarde.is_empty() else "Partie %d" % cible
+	nom_sauvegarde_actuelle = save.nom_sauvegarde if not save.nom_sauvegarde.is_empty() else Traduction.texte("Partie %d") % cible
 	scene_sauvegardee = save.scene_courante
 	
 	print("Partie chargée (slot %d) : %s" % [cible, nom_sauvegarde_actuelle])
@@ -1782,7 +1784,7 @@ func nouvelle_partie(slot: int, nom: String = "") -> bool:
 	mode_sauvegarde = Options.get_mode_par_defaut()
 	slot_actuel = slot
 	var nom_propre := nom.strip_edges()
-	nom_sauvegarde_actuelle = nom_propre if not nom_propre.is_empty() else "Partie %d" % slot
+	nom_sauvegarde_actuelle = nom_propre if not nom_propre.is_empty() else Traduction.texte("Partie %d") % slot
 	charger_guilde_initiale()
 	# `sauvegarder_manuellement` ET NON `sauvegarder_partie` : créer une partie est un geste du joueur. En mode
 	# manuel, l'écriture automatique irait dans l'autosave — la partie neuve n'aurait alors AUCUN slot, et
@@ -1806,7 +1808,7 @@ func renommer_sauvegarde(slot: int, nouveau_nom: String) -> bool:
 		return false
 		
 	var nom_propre := nouveau_nom.strip_edges().substr(0, LONGUEUR_NOM_MAX)
-	save.nom_sauvegarde = nom_propre if not nom_propre.is_empty() else "Partie %d" % slot
+	save.nom_sauvegarde = nom_propre if not nom_propre.is_empty() else Traduction.texte("Partie %d") % slot
 	
 	var erreur := ResourceSaver.save(save, chemin)
 	if erreur != OK:
@@ -1840,7 +1842,7 @@ func copier_sauvegarde(source: int, destination: int) -> bool:
 	if not _assurer_dossier_sauvegardes():
 		return false
 		
-	var nom_source := copie.nom_sauvegarde if not copie.nom_sauvegarde.is_empty() else "Partie %d" % source
+	var nom_source := copie.nom_sauvegarde if not copie.nom_sauvegarde.is_empty() else Traduction.texte("Partie %d") % source
 	copie.nom_sauvegarde = _nom_de_copie(nom_source)
 	_horodater(copie) # la copie est un nouveau fichier : elle est datée de maintenant
 	
@@ -1890,14 +1892,14 @@ func _remplir_resume(save: SaveData) -> void:
 	for perso in save.guilde_personnages:
 		save.resume_niveau = maxi(save.resume_niveau, perso.level)
 		
-	save.resume_equipe = "Aucune équipe"
+	save.resume_equipe = Traduction.texte("Aucune équipe")
 	if save.index_equipe_active >= 0 and save.index_equipe_active < save.equipes.size():
 		save.resume_equipe = save.equipes[save.index_equipe_active].nom_equipe
 
 
 # Ajoute le suffixe "(copie)" sans dépasser la longueur maximale
 func _nom_de_copie(nom: String) -> String:
-	var suffixe := " (copie)"
+	var suffixe := Traduction.texte(" (copie)")
 	var base := nom
 	if base.length() + suffixe.length() > LONGUEUR_NOM_MAX:
 		base = base.substr(0, LONGUEUR_NOM_MAX - suffixe.length())
@@ -1922,9 +1924,9 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 		return ""
 	var trouveur := Voyage.get_trouveur(membres)
 	if trouveur != null and trouveur.recevoir_item(objet):
-		return "  %s trouve : %s." % [trouveur.nom, objet.get_nom_affiche()]
+		return Traduction.texte("  %s trouve : %s.") % [trouveur.nom, objet.get_nom_affiche()]
 	inventaire_guilde.append(objet)
-	return "  %s rangé dans la bourse de la guilde." % objet.get_nom_affiche()
+	return Traduction.texte("  %s rangé dans la bourse de la guilde.") % objet.get_nom_affiche()
 
 
 ## FRANCHIR UNE PORTE VERS UNE AUTRE RÉGION (voir LiaisonRegion, et DefinitionsRegions qui dit lesquelles
@@ -1969,12 +1971,12 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	if liaison.heures > 0.0:
 		var fatigue_avant := get_nom_fatigue_equipe()
 		var aubes := avancer_le_temps(liaison.heures, Fatigue.PAR_HEURE_ROUTE)
-		logs.append("— %s de route par « %s »." % [Voyage.get_texte_duree(liaison.heures), liaison.nom])
+		logs.append(Traduction.texte("— %s de route par « %s ».") % [Voyage.get_texte_duree(liaison.heures), liaison.nom])
 		if aubes > 0:
-			logs.append("L'aube se lève en chemin : les capacités du jour reviennent.")
+			logs.append(Traduction.texte("L'aube se lève en chemin : les capacités du jour reviennent."))
 		if get_nom_fatigue_equipe() != fatigue_avant:
 			var palier := get_palier_fatigue_equipe()
-			logs.append("Fatigue — %s : %s" % [palier.nom, palier.description])
+			logs.append(Traduction.texte("Fatigue — %s : %s") % [palier.nom, palier.description])
 
 	region = arrivee
 	site_actuel = site
@@ -1999,7 +2001,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		if porte_du_retour != null:
 			equipe_active.porte_id = porte_du_retour.id
 			site_actuel = null
-			logs.append("Vous vous tenez à la porte « %s » : de là, vous pouvez rejoindre les lieux de la région." % porte_du_retour.nom)
+			logs.append(Traduction.texte("Vous vous tenez à la porte « %s » : de là, vous pouvez rejoindre les lieux de la région.") % porte_du_retour.nom)
 		else:
 			equipe_active.porte_id = ""
 	else:
@@ -2029,9 +2031,9 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 
 	if or_gagne != 0:
 		gold = maxi(0, gold + or_gagne)
-		logs.append("Bourse : %d po." % gold)
+		logs.append(Traduction.texte("Bourse : %d po.") % gold)
 
-	logs.append("Vous arrivez dans %s — %s." % [arrivee.nom, temps.get_texte()])
+	logs.append(Traduction.texte("Vous arrivez dans %s — %s.") % [arrivee.nom, temps.get_texte()])
 	# L'écriture : franchir une porte est un geste, et il vaut la peine d'être gardé tout de suite.
 	sauvegarder_partie()
 	return {"logs": logs, "combat": combat, "statut_du_combat": statut}

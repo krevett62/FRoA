@@ -133,17 +133,31 @@ const SERVICES := [
 ]
 
 
-## Le catalogue, tel quel : l'écran le parcourt pour construire ses boutons.
+## Le catalogue, tel quel : l'écran le parcourt pour construire ses boutons. Chaque sacrement en sort avec ses
+## textes traduits (voir `_traduit`) — sa fiche reste la source française.
 static func get_services() -> Array:
-	return SERVICES
+	var traduits: Array = []
+	for service in SERVICES:
+		traduits.append(_traduit(service))
+	return traduits
 
 
 ## Un service par son identifiant (un Dictionary vide s'il n'existe pas).
 static func get_service(id: String) -> Dictionary:
 	for service in SERVICES:
 		if str(service.get("id", "")) == id:
-			return service
+			return _traduit(service)
 	return {}
+
+
+## Le sacrement tel qu'il se LIT : ses trois textes passent par la langue, le reste est une donnée (`id`,
+## `statut`, `leve`, `famille`, `soin`) et ne se traduit jamais.
+static func _traduit(service: Dictionary) -> Dictionary:
+	var copie: Dictionary = service.duplicate()
+	for champ in ["nom", "description", "refus"]:
+		if copie.has(champ):
+			copie[champ] = Traduction.texte(str(copie[champ]))
+	return copie
 
 
 ## Le prix pour ce fidèle-là : par niveau pour la résurrection et le miracle, fixe pour le reste — et majoré
@@ -169,10 +183,10 @@ static func get_texte_cout(id: String, perso: FicheEntite, majoration: float = 1
 	if service.is_empty():
 		return ""
 	if bool(service.get("par_niveau", false)):
-		return "%d po (%d × niveau %d)" % [
+		return Traduction.texte("%d po (%d × niveau %d)") % [
 			cout, int(service.get("cout", 0)), maxi(1, perso.level) if perso != null else 1
 		]
-	return "%d po" % cout
+	return Traduction.texte("%d po") % cout
 
 
 ## Le sacrement a-t-il quelque chose à faire pour lui ? C'est ce qui décide si l'on encaisse.
@@ -244,10 +258,10 @@ static func rendre(
 	var cout := cout_pour(id, perso, majoration)
 	rapport["cout"] = cout
 	if or_disponible < cout:
-		rapport["message"] = "Il manque %d po." % (cout - or_disponible)
+		rapport["message"] = Traduction.texte("Il manque %d po.") % (cout - or_disponible)
 		return rapport
 	if not peut_rendre(id, perso, objet):
-		rapport["message"] = str(service.get("refus", "Rien à faire pour %s.")) % perso.nom
+		rapport["message"] = str(service.get("refus", Traduction.texte("Rien à faire pour %s."))) % perso.nom
 		return rapport
 
 	var phrases := PackedStringArray()
@@ -260,7 +274,7 @@ static func rendre(
 	elif service.has("leve"):
 		var leve := str(service["leve"])
 		if perso.retirer_statut(leve) > 0:
-			phrases.append("%s n'a plus « %s »" % [perso.nom, Statuts.get_nom(leve)])
+			phrases.append(Traduction.texte("%s n'a plus « %s »") % [perso.nom, Statuts.get_nom(leve)])
 		if leve == "dead" or leve == "ashes":
 			# Relever, c'est rendre des PV : l'état « Mort » s'efface dès que la réserve repasse au-dessus de
 			# zéro (voir FicheEntite.revenir_si_releve). Ce qui sépare les deux sacrements :
@@ -271,10 +285,10 @@ static func rendre(
 				montant = maxi(1, int(montant / 4.0))
 			var rendu := perso.rendre_pv(montant)
 			if leve == "dead":
-				phrases.append("%s revient à la vie : un quart de ses forces lui revient (%d PV)."
+				phrases.append(Traduction.texte("%s revient à la vie : un quart de ses forces lui revient (%d PV).")
 					% [perso.nom, rendu])
 			else:
-				phrases.append("%s sort des cendres : toutes ses forces lui reviennent (%d PV)."
+				phrases.append(Traduction.texte("%s sort des cendres : toutes ses forces lui reviennent (%d PV).")
 					% [perso.nom, rendu])
 	elif service.has("soin"):
 		phrases.append(perso.appliquer_effet_hors_combat(_soin(str(service["soin"])), "Temple"))
@@ -282,14 +296,14 @@ static func rendre(
 		# On paie pour savoir : aucun dé, aucune compétence (voir Identification). L'ORDRE COMPTE — on marque
 		# l'objet AVANT de le nommer, parce que `get_nom_affiche` est la lecture qui change de nom à cet instant.
 		objet.est_identifie = true
-		phrases.append("%s nomme la chose : %s !" % [perso.nom, objet.get_nom_affiche()])
+		phrases.append(Traduction.texte("%s nomme la chose : %s !") % [perso.nom, objet.get_nom_affiche()])
 	elif service.has("famille"):
 		# Le remède de famille lève TOUTES les variantes d'un coup (« disease » comme « disease_con »), et ce
 		# que la maladie avait pris revient avec elle — ses effets partent avec ses états (voir
 		# FicheEntite.retirer_statut).
 		var levees := perso.retirer_les_statuts_de_famille(service["famille"] as GameConstants.States)
 		if levees > 0:
-			phrases.append("%s est guéri : la maladie s'en va, et ce qu'elle lui avait pris lui revient."
+			phrases.append(Traduction.texte("%s est guéri : la maladie s'en va, et ce qu'elle lui avait pris lui revient.")
 				% perso.nom)
 	elif bool(service.get("malediction", false)):
 		# La malédiction se lit dans le moteur : un effet DISPEL lève les états maudits (c'est ce que fait déjà
@@ -306,7 +320,7 @@ static func rendre(
 		phrases.append_array(perso.lever_les_maledictions_d_objets())
 
 	rapport["succes"] = true
-	rapport["message"] = "  ".join(phrases) if not phrases.is_empty() else "Rien à signaler."
+	rapport["message"] = "  ".join(phrases) if not phrases.is_empty() else Traduction.texte("Rien à signaler.")
 	return rapport
 
 

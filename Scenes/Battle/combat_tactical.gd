@@ -371,9 +371,9 @@ func _ready() -> void:
 			_dire(phrase)
 
 	if restes.size() > 0:
-		_dire("%d créature(s) n'ont pas pu être posées : le plateau est trop petit." % restes.size())
+		_dire(Traduction.texte("%d créature(s) n'ont pas pu être posées : le plateau est trop petit.") % restes.size())
 	if ordre.is_empty():
-		_dire("Personne à faire combattre : ni troupe, ni rencontre.")
+		_dire(Traduction.texte("Personne à faire combattre : ni troupe, ni rencontre."))
 		return
 	# Le placement manuel passe avant le premier tour : sur une MISSION jouée dans un mode à zones, la bataille attend
 	# que le joueur ait placé ses unités (`_ouvrir_le_placement`). Partout ailleurs, elle rend faux.
@@ -1029,22 +1029,22 @@ func _construire_le_panneau_de_droite() -> void:
 
 	# « Se déplacer » est le premier bouton de la colonne : « Défense » engage l'action du tour, et un bouton qui coûte
 	# cher juste à côté d'un bouton qu'on presse souvent finit par se payer d'un clic de travers.
-	bouton_se_deplacer = _ajouter_un_bouton_d_action(ligne_actions, "Se déplacer", _on_se_deplacer)
+	bouton_se_deplacer = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte("Se déplacer"), _on_se_deplacer)
 
 	bouton_attaquer = _ajouter_un_bouton_d_action(ligne_actions, "Attaque", _on_attaquer)
-	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, "Sorts & Capacités", _on_pouvoirs)
+	bouton_pouvoirs = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte("Sorts & Capacités"), _on_pouvoirs)
 	# « Compétences & Aptitudes » se pose entre les sorts et les objets : la même place que dans le combat classique,
 	# les deux écrans offrant les mêmes actions DANS LE MÊME ORDRE.
-	bouton_aptitudes = _ajouter_un_bouton_d_action(ligne_actions, "Compétences & Aptitudes", _on_aptitudes)
+	bouton_aptitudes = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte("Compétences & Aptitudes"), _on_aptitudes)
 	# « Objet » suit « Pouvoirs », comme dans le combat classique (Attaque, Sorts & Capacités, Compétences & Aptitudes,
 	# Objets, Équiper, Défense).
 	bouton_objet = _ajouter_un_bouton_d_action(ligne_actions, "Objets", _on_objet)
 	# « Équiper » garde sa place du combat classique, dans le même ordre.
-	bouton_equiper = _ajouter_un_bouton_d_action(ligne_actions, "Équiper", _on_equiper)
-	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, "Défense", _on_defense)
+	bouton_equiper = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte("Équiper"), _on_equiper)
+	bouton_defense = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte("Défense"), _on_defense)
 	# Le bouton de la cachette est toujours construit (il porte le mot et l'icône de l'action) mais n'occupe plus la
 	# colonne : un enfant invisible est ignoré par le conteneur.
-	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, LIBELLE_CACHER, _on_cacher)
+	bouton_cacher = _ajouter_un_bouton_d_action(ligne_actions, Traduction.texte(LIBELLE_CACHER), _on_cacher)
 	bouton_cacher.visible = false
 
 	# « Fin du tour » garde son texte : il n'y a pas d'icône pour cette action (voir `_poser_les_icones_des_actions`).
@@ -1052,7 +1052,7 @@ func _construire_le_panneau_de_droite() -> void:
 	# `_mettre_les_boutons_a_jour`).
 	bouton_fin_de_tour = Button.new()
 	bouton_fin_de_tour.name = "BtnFinDeTour"
-	bouton_fin_de_tour.text = "Fin du tour"
+	bouton_fin_de_tour.text = Traduction.texte("Fin du tour")
 	bouton_fin_de_tour.custom_minimum_size = Vector2(0, 44)
 	bouton_fin_de_tour.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton_fin_de_tour.pressed.connect(_on_fin_de_tour)
@@ -1062,7 +1062,7 @@ func _construire_le_panneau_de_droite() -> void:
 	# `_mettre_les_boutons_a_jour`, qui le montre et l'éteint). Sans icône, comme « Fin du tour ».
 	bouton_commencer = Button.new()
 	bouton_commencer.name = "BtnCommencerLeCombat"
-	bouton_commencer.text = "Commencer le combat"
+	bouton_commencer.text = Traduction.texte("Commencer le combat")
 	bouton_commencer.custom_minimum_size = Vector2(0, 44)
 	bouton_commencer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton_commencer.pressed.connect(_on_commencer_le_combat)
@@ -1094,7 +1094,7 @@ func _construire_le_panneau_de_droite() -> void:
 	indicateur_attente = Label.new()
 	indicateur_attente.name = "IndicateurAttente"
 	indicateur_attente.visible = false
-	indicateur_attente.text = "▼ clic pour continuer"
+	indicateur_attente.text = Traduction.texte("▼ clic pour continuer")
 	indicateur_attente.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	indicateur_attente.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	indicateur_attente.add_theme_font_size_override("font_size", 16)
@@ -1129,14 +1129,14 @@ func _on_equiper() -> void:
 	if unite_active == null or not _est_un_heros(unite_active):
 		return
 	if not _peut_payer_action(GameConstants.TypeAction.STANDARD):
-		_dire("%s n'a plus d'action standard ce tour-ci." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s n'a plus d'action standard ce tour-ci.") % _nom_colore(unite_active))
 		return
 	if popup_fiche_perso == null:
 		return
 	_equipement_en_cours = true
 	_equipement_modifie = false
 	_dire(
-		"Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert."
+		Traduction.texte("Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert.")
 		% _nom_colore(unite_active)
 	)
 	popup_fiche_perso.ouvrir(unite_active, false, true)
@@ -1169,15 +1169,15 @@ func _poser_les_icones_des_actions() -> void:
 	_habiller_une_action(bouton_attaquer, "attaquer", "Attaquer")
 	_habiller_une_action(bouton_pouvoirs, "pouvoirs", "Pouvoirs")
 	_habiller_une_action(bouton_objet, "objet", "Objet")
-	_habiller_une_action(bouton_equiper, "equiper", "Équiper")
-	_habiller_une_action(bouton_defense, "defense", "Défense")
+	_habiller_une_action(bouton_equiper, "equiper", Traduction.texte("Équiper"))
+	_habiller_une_action(bouton_defense, "defense", Traduction.texte("Défense"))
 	# La catégorie porte l'icône, pas l'action : l'image de la cachette, renommée `icon-skills.png`, habille le bouton
 	# qui ouvre le menu, pendant exact du combat classique. Le bouton caché de la cachette garde son mot en infobulle.
-	_habiller_une_action(bouton_aptitudes, "skills", "Compétences & Aptitudes")
+	_habiller_une_action(bouton_aptitudes, "skills", Traduction.texte("Compétences & Aptitudes"))
 	# Le déplacement a son image aussi, demandée par le NOM DE L'ACTION (`deplacement`) et jamais par un chemin de
 	# fichier : la table des icônes reste le seul endroit qui sait où sont les images (voir IconesDesActionsDeCombat).
-	_habiller_une_action(bouton_se_deplacer, "deplacement", "Se déplacer")
-	_habiller_une_action(bouton_cacher, "cacher", LIBELLE_CACHER)
+	_habiller_une_action(bouton_se_deplacer, "deplacement", Traduction.texte("Se déplacer"))
+	_habiller_une_action(bouton_cacher, "cacher", Traduction.texte(LIBELLE_CACHER))
 
 
 ## Une action en icône seule, et son libellé en infobulle : une icône seule sans infobulle ne dit plus ce que fait le
@@ -1697,8 +1697,8 @@ func _ouvrir_le_placement() -> bool:
 	label_ordre.text = "[center][color=#%s][font_size=%d][b]Déploiement[/b][/font_size][/color][/center]" % [
 		DescriptionObjet.COULEUR_MALUS.to_html(false), TAILLE_DU_MOT_DEPLOIEMENT
 	]
-	label_aide.text = AIDE_DU_PLACEMENT
-	_dire("Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat ».")
+	label_aide.text = Traduction.texte(AIDE_DU_PLACEMENT)
+	_dire(Traduction.texte("Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat »."))
 	_rafraichir_les_cellules_du_placement()
 	return true
 
@@ -1719,7 +1719,7 @@ func _on_commencer_le_combat() -> void:
 	label_ordre.text = ""
 	_mettre_les_boutons_a_jour()
 	carte.queue_redraw()
-	_dire("Le combat commence.")
+	_dire(Traduction.texte("Le combat commence."))
 	_commencer_le_tour()
 
 
@@ -1860,8 +1860,8 @@ func _commencer_le_tour() -> void:
 		_tour_suivant()
 		return
 
-	label_tour.text = "Au tour de %s" % unite_active.nom
-	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
+	label_tour.text = Traduction.texte("Au tour de %s") % unite_active.nom
+	label_ordre.text = Traduction.texte("Ordre : %s") % _l_ordre_en_rich()
 
 	# Dans un mode sans initiative, c'est le joueur qui désigne : on n'ouvre donc RIEN, la main reste fermée, les boutons
 	# s'éteignent, et le clic sur une unité de son camp décidera qui joue. Les effets de début de tour partent avec
@@ -1873,8 +1873,8 @@ func _commencer_le_tour() -> void:
 			and _une_autre_unite_attend():
 		en_attente_du_choix = true
 		unite_ouverte = false
-		label_tour.text = "À vous : quelle unité agit ?"
-		label_aide.text = "Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour."
+		label_tour.text = Traduction.texte("À vous : quelle unité agit ?")
+		label_aide.text = Traduction.texte("Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour.")
 		positions_atteignables = {}
 		cibles_possibles = []
 		_mettre_les_boutons_a_jour()
@@ -1917,20 +1917,20 @@ func _une_autre_unite_attend() -> bool:
 func _choisir_l_unite_qui_agit(position_ecran: Vector2) -> void:
 	var vise: Variant = plateau.unite_sur(plateau.case_de_pixels(position_ecran - carte.position))
 	if not (vise is FicheEntite):
-		_dire("Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour.")
+		_dire(Traduction.texte("Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour."))
 		return
 	var choisie := vise as FicheEntite
 	if not choisie.est_vivant():
-		_dire("%s n'est plus en état d'agir." % _nom_colore(choisie))
+		_dire(Traduction.texte("%s n'est plus en état d'agir.") % _nom_colore(choisie))
 		return
 	if not _est_commande_par_le_joueur(choisie) or plateau.camp_de(choisie) != plateau.camp_de(unite_active):
-		_dire("%s n'est pas de votre camp : c'est à lui d'agir maintenant." % _nom_colore(choisie))
+		_dire(Traduction.texte("%s n'est pas de votre camp : c'est à lui d'agir maintenant.") % _nom_colore(choisie))
 		return
 	var rang := ordre.find(choisie)
 	# Son tour est derrière nous dans l'ordre : elle a déjà joué ce tour-ci, et la faire revenir la ferait jouer deux
 	# fois.
 	if rang < index_du_tour:
-		_dire("%s a déjà agi ce tour-ci." % _nom_colore(choisie))
+		_dire(Traduction.texte("%s a déjà agi ce tour-ci.") % _nom_colore(choisie))
 		return
 	ordre[rang] = ordre[index_du_tour]
 	ordre[index_du_tour] = choisie
@@ -1984,8 +1984,8 @@ func _ouvrir_le_tour_de(unite: FicheEntite) -> void:
 	unite_active = unite
 	# Le tour est ouvert à partir d'ici, et c'est ce que les boutons lisent (voir `unite_ouverte`).
 	unite_ouverte = true
-	label_tour.text = "Au tour de %s" % unite.nom
-	label_ordre.text = "Ordre : %s" % _l_ordre_en_rich()
+	label_tour.text = Traduction.texte("Au tour de %s") % unite.nom
+	label_ordre.text = Traduction.texte("Ordre : %s") % _l_ordre_en_rich()
 	# Ce qui se passe avant que la main s'ouvre : les états du combattant, puis sa main (voir `_ouvrir_le_tour`, qui
 	# porte toute la règle).
 	_ouvrir_le_tour()
@@ -2028,7 +2028,7 @@ func _ouvrir_le_tour() -> void:
 
 	# 2. LES RECHARGES : une capacité qui s'use se regagne au fil des tours — le joueur doit le savoir quand il revient.
 	for capacite: FicheCapacite in unite_active.tenter_recharges():
-		_dire("%s : %s est de nouveau prêt." % [
+		_dire(Traduction.texte("%s : %s est de nouveau prêt.") % [
 			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(capacite.nom)
 		])
 		await _attendre_le_repos()
@@ -2044,7 +2044,7 @@ func _ouvrir_le_tour() -> void:
 	# 4. LE TOUR PERDU : un état qui bloque l'action fait passer la main, et on le DIT (un tour qui disparaît sans un mot
 	#    ferait croire à un jeu bloqué).
 	if unite_active.est_incapable_d_agir():
-		_dire("%s ne peut pas agir : %s." % [_nom_colore(unite_active), unite_active.get_raison_blocage()])
+		_dire(Traduction.texte("%s ne peut pas agir : %s.") % [_nom_colore(unite_active), unite_active.get_raison_blocage()])
 		await _attendre_le_repos()
 		if combat_fini or not is_instance_valid(self):
 			return
@@ -2070,13 +2070,13 @@ func _ouvrir_la_main() -> void:
 	if _est_commande_par_le_joueur(unite_active):
 		_montrer_ce_qu_il_peut_faire()
 		label_aide.text = (
-			"« Se déplacer » allume les cases bleues, une créature rouge à portée se frappe, "
-			+ "et « Fin du tour » passe la main."
+			Traduction.texte("« Se déplacer » allume les cases bleues, une créature rouge à portée se frappe, "
+			+ "et « Fin du tour » passe la main.")
 		)
 	else:
 		positions_atteignables = {}
 		cibles_possibles = []
-		label_aide.text = "La créature joue…"
+		label_aide.text = Traduction.texte("La créature joue…")
 		# NE JAMAIS RETIRER CET APPEL : c'est LUI qui joue le tour du monstre. Sans lui, le jeu gèle pour toujours —
 		# « La créature joue… » à l'écran, aucun message dans la console, aucun monstre qui agit.
 		_jouer_le_monstre(unite_active)
@@ -2146,11 +2146,11 @@ func _on_se_deplacer() -> void:
 	if combat_fini or unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if positions_atteignables.is_empty():
-		_dire("Il ne reste plus rien à parcourir ce tour-ci.")
+		_dire(Traduction.texte("Il ne reste plus rien à parcourir ce tour-ci."))
 		return
 	deplacement_arme = true
 	carte.queue_redraw()
-	label_aide.text = "Cliquez une case bleue : le déplacement reste ouvert, et « Fin du tour » passe la main."
+	label_aide.text = Traduction.texte("Cliquez une case bleue : le déplacement reste ouvert, et « Fin du tour » passe la main.")
 
 
 ## Ce que dépenser une action veut dire, en un seul endroit : l'action du tour est prise, les boutons du tour
@@ -2186,18 +2186,18 @@ func _depenser_l_action(type_action: GameConstants.TypeAction = GameConstants.Ty
 ## qui annonce ce qu'il RESTE. Les mots restent ceux de l'écran, la règle n'en dicte aucun.
 func _texte_d_apres_depense(type_action: GameConstants.TypeAction) -> String:
 	if type_action == GameConstants.TypeAction.AUCUNE:
-		return "Action gratuite : rien n'est dépensé, le tour reste ouvert."
+		return Traduction.texte("Action gratuite : rien n'est dépensé, le tour reste ouvert.")
 	if type_action == GameConstants.TypeAction.MOUVEMENT:
-		return "Le déplacement du tour est consommé. « Fin du tour » pour passer la main."
+		return Traduction.texte("Le déplacement du tour est consommé. « Fin du tour » pour passer la main.")
 	if unite_active != null and not action_prise:
 		var restes := PackedStringArray()
 		if unite_active.actions_restantes > 0:
-			restes.append("%d action(s) standard" % unite_active.actions_restantes)
+			restes.append(Traduction.texte("%d action(s) standard") % unite_active.actions_restantes)
 		if unite_active.minor_actions_restantes > 0:
-			restes.append("%d action(s) mineure(s)" % unite_active.minor_actions_restantes)
+			restes.append(Traduction.texte("%d action(s) mineure(s)") % unite_active.minor_actions_restantes)
 		if not restes.is_empty():
-			return "Il reste %s. « Fin du tour » pour passer la main." % ", ".join(restes)
-	return "Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
+			return Traduction.texte("Il reste %s. « Fin du tour » pour passer la main.") % ", ".join(restes)
+	return Traduction.texte("Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main.")
 
 
 ## La réserve de mouvement du tour, vue par l'écran : le plateau la tient en demi-cases (`deplacement_depense`), et une
@@ -2341,7 +2341,7 @@ func _on_defense() -> void:
 	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if not _peut_payer_action(GameConstants.TypeAction.STANDARD):
-		_dire("%s n'a plus d'action standard ce tour-ci." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s n'a plus d'action standard ce tour-ci.") % _nom_colore(unite_active))
 		return
 	for phrase in ActionsDeCombat.poser_la_defense(unite_active):
 		_dire(phrase)
@@ -2355,12 +2355,12 @@ func _on_cacher(type_action: GameConstants.TypeAction = GameConstants.TypeAction
 		return
 	if not _peut_payer_action(type_action):
 		_dire(
-			"%s n'a plus d'%s ce tour-ci."
+			Traduction.texte("%s n'a plus d'%s ce tour-ci.")
 			% [_nom_colore(unite_active), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
 		)
 		return
 	if Discretion.est_cache(unite_active):
-		_dire("%s est déjà dans l'ombre." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s est déjà dans l'ombre.") % _nom_colore(unite_active))
 		return
 	var adversaires: Array = []
 	for combattant in plateaux_occupants():
@@ -2570,7 +2570,7 @@ func _a_une_aptitude_utilisable(acteur: FicheEntite) -> bool:
 ## de feu se lit mieux avec le nom du parchemin. Aucun chiffre de coût n'est recopié ici : c'est la fiche qui parle.
 func _libelle_du_pouvoir(action: Dictionary) -> String:
 	var cap: FicheCapacite = action["capacite"]
-	var texte: String = cap.nom if cap != null else "Pouvoir sans nom"
+	var texte: String = cap.nom if cap != null else Traduction.texte("Pouvoir sans nom")
 	# Le coût, comme dans l'écran classique : `FicheEntite.get_cout_texte` est la règle partagée du projet et
 	# écrit « 5 TP », « slot n2 », « à volonté », « 1/jour », « recharge 15 % », ou « hors règles ». L'écran
 	# classique l'appelle pour ses boutons (« Nom (coût) », voir combat.gd::_remplir_liste_sorts) ; le plateau
@@ -2583,7 +2583,7 @@ func _libelle_du_pouvoir(action: Dictionary) -> String:
 	if objet != null:
 		texte = "%s (%s)" % [texte, objet.nom]
 	if not bool(action["utilisable"]):
-		texte += " — indisponible"
+		texte += Traduction.texte(" — indisponible")
 	return texte
 
 
@@ -2711,9 +2711,9 @@ func _faire_pivoter_le_mur() -> void:
 	rotation_du_mur = (rotation_du_mur + 1) % ReglesTactiques.PAS_DES_HUIT_DIRECTIONS.size()
 	# Au huitième clic il revient à zéro, donc à la direction du clic.
 	if rotation_du_mur == 0:
-		_dire("Le mur reprend la direction du clic.")
+		_dire(Traduction.texte("Le mur reprend la direction du clic."))
 	else:
-		_dire("Le mur pivote : %d sur 8." % rotation_du_mur)
+		_dire(Traduction.texte("Le mur pivote : %d sur 8.") % rotation_du_mur)
 	carte.queue_redraw()
 
 
@@ -2752,12 +2752,12 @@ func _le_conseil_du_tour() -> String:
 	var peut_avancer := not positions_atteignables.is_empty()
 	var peut_frapper := not cibles_possibles.is_empty()
 	if peut_avancer and peut_frapper:
-		return "Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper."
+		return Traduction.texte("Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper.")
 	if peut_avancer:
-		return "Sélection annulée : cliquez une case bleue pour avancer."
+		return Traduction.texte("Sélection annulée : cliquez une case bleue pour avancer.")
 	if peut_frapper:
-		return "Sélection annulée : choisissez « Attaquer » pour frapper une créature rouge."
-	return "Sélection annulée : plus rien à faire ce tour — « Fin du tour » pour passer la main."
+		return Traduction.texte("Sélection annulée : choisissez « Attaquer » pour frapper une créature rouge.")
+	return Traduction.texte("Sélection annulée : plus rien à faire ce tour — « Fin du tour » pour passer la main.")
 
 
 ## La direction à IMPOSER au mur, ou le vecteur ZÉRO quand on n'en impose aucune — la règle déduit alors du clic,
@@ -2779,7 +2779,7 @@ func _on_attaquer() -> void:
 	var type_action: GameConstants.TypeAction = _type_action_du_coup_de_base(unite_active)
 	if not _peut_payer_action(type_action):
 		_dire(
-			"%s n'a plus d'%s ce tour-ci."
+			Traduction.texte("%s n'a plus d'%s ce tour-ci.")
 			% [_nom_colore(unite_active), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
 		)
 		return
@@ -2800,7 +2800,7 @@ func _on_attaquer() -> void:
 		return
 	attaque_armee = true
 	cibles_possibles = _cibles_a_portee(unite_active)
-	_dire("%s se prépare à frapper : cliquez une créature à portée." % _nom_colore(unite_active))
+	_dire(Traduction.texte("%s se prépare à frapper : cliquez une créature à portée.") % _nom_colore(unite_active))
 	carte.queue_redraw()
 
 
@@ -2832,7 +2832,7 @@ func _on_pouvoirs() -> void:
 	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs().is_empty():
-		_dire("%s n'a aucun sort à lancer." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s n'a aucun sort à lancer.") % _nom_colore(unite_active))
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -2851,7 +2851,7 @@ func _on_aptitudes() -> void:
 	if unite_active == null or not _est_commande_par_le_joueur(unite_active):
 		return
 	if _remplir_le_menu_des_aptitudes().is_empty():
-		_dire("%s n'a aucune compétence à mettre en œuvre." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s n'a aucune compétence à mettre en œuvre.") % _nom_colore(unite_active))
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -2867,7 +2867,7 @@ func _on_objet() -> void:
 	if unite_active == null or not _est_un_heros(unite_active):
 		return
 	if _remplir_le_menu_des_pouvoirs(ActionsDeCombat.OBJET).is_empty():
-		_dire("%s n'a aucun objet utilisable." % _nom_colore(unite_active))
+		_dire(Traduction.texte("%s n'a aucun objet utilisable.") % _nom_colore(unite_active))
 		return
 	if menu_pouvoirs != null:
 		menu_pouvoirs.position = (
@@ -2891,8 +2891,8 @@ func _on_pouvoir_selectionne(index: int) -> void:
 			_on_cacher(ActionsDeCombat.type_action_de_l_entree(action))
 			return
 		_dire(
-			"« %s » reste sans effet : son patron n'est pas encore écrit."
-			% (aptitude.nom if aptitude != null else "cette aptitude")
+			Traduction.texte("« %s » reste sans effet : son patron n'est pas encore écrit.")
+			% (aptitude.nom if aptitude != null else Traduction.texte("cette aptitude"))
 		)
 		return
 	_choisir_un_pouvoir(action)
@@ -2915,7 +2915,7 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(action)
 	if not _peut_payer_action(type_action):
 		_dire(
-			"%s n'a plus d'%s pour « %s » ce tour-ci."
+			Traduction.texte("%s n'a plus d'%s pour « %s » ce tour-ci.")
 			% [
 				_nom_colore(unite_active),
 				ActionsDeCombat.nom_du_type_action(type_action).to_lower(),
@@ -2933,7 +2933,7 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 		attaque_armee = false
 		if _la_capacite_invoque(cap) and not _le_pouvoir_vise_une_zone(cap):
 			label_aide.text = (
-				"Cliquez une CASE VIDE où faire naître l'invocation de « %s » (à %d cases ou moins), ou « Fin du tour »."
+				Traduction.texte("Cliquez une CASE VIDE où faire naître l'invocation de « %s » (à %d cases ou moins), ou « Fin du tour ».")
 				% [cap.nom, _portee_de_visee_d_une_zone(cap)]
 			)
 			return
@@ -2941,22 +2941,22 @@ func _choisir_un_pouvoir(action: Dictionary) -> void:
 		# est la seule forme dont l'orientation ne suit pas la souris. Les autres zones gardent leur phrase courte.
 		if cap.forme_de_zone == GameConstants.FormeDeZone.WALL:
 			label_aide.text = (
-				"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins) — la touche R fait pivoter le mur —, « Fin du tour »."
+				Traduction.texte("Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins) — la touche R fait pivoter le mur —, « Fin du tour ».")
 				% [cap.nom, _portee_d_un_pouvoir(cap)]
 			)
 		else:
 			label_aide.text = (
-				"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
+				Traduction.texte("Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour ».")
 				% [cap.nom, _portee_d_un_pouvoir(cap)]
 			)
 		return
 	cibles_possibles = _cibles_du_pouvoir(cap)
 	if cibles_possibles.is_empty():
 		label_aide.text = (
-			"Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose." % cap.nom
+			Traduction.texte("Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose.") % cap.nom
 		)
 	else:
-		label_aide.text = "Cliquez la créature à prendre avec « %s », ou « Fin du tour »." % cap.nom
+		label_aide.text = Traduction.texte("Cliquez la créature à prendre avec « %s », ou « Fin du tour ».") % cap.nom
 
 
 ## Lancer le pouvoir choisi sur cette créature. La RÈGLE est entièrement dans la couche partagée (coût,
@@ -2998,7 +2998,7 @@ func _lancer_sur(
 	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_entree(pouvoir_choisi)
 	if depenser and not _peut_payer_action(type_action):
 		_dire(
-			"%s n'a plus d'%s pour « %s » ce tour-ci : rien n'est dépensé."
+			Traduction.texte("%s n'a plus d'%s pour « %s » ce tour-ci : rien n'est dépensé.")
 			% [
 				_nom_colore(unite_active),
 				ActionsDeCombat.nom_du_type_action(type_action).to_lower(),
@@ -3008,7 +3008,7 @@ func _lancer_sur(
 		pouvoir_choisi = {}
 		cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
-		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
+		label_aide.text = Traduction.texte("Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour ».")
 		return false
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
 	# Qui était vivant AVANT l'action : le corps reste sur sa case et un pouvoir peut le viser, donc une cible peut
@@ -3023,13 +3023,13 @@ func _lancer_sur(
 	if not bool(rapport["valide"]):
 		# Un refus doit s'expliquer : on le dit, on oublie le pouvoir choisi, et le joueur GARDE son tour — il n'a
 		# rien dépensé.
-		_dire("%s ne peut pas lancer %s : %s." % [
+		_dire(Traduction.texte("%s ne peut pas lancer %s : %s.") % [
 			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(cap.nom), str(rapport["raison"])
 		])
 		pouvoir_choisi = {}
 		cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
-		label_aide.text = "Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
+		label_aide.text = Traduction.texte("Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour ».")
 		return false
 
 	# Les effets se posent ici, et nulle part ailleurs : seul endroit qui en décide — un impact par créature touchée
@@ -3095,13 +3095,13 @@ func _lancer_sur(
 		if prise == null:
 			continue
 		if not prise.est_vivant() and vivaient_avant.has(prise):
-			_dire("%s s'effondre." % _nom_colore(prise))
+			_dire(Traduction.texte("%s s'effondre.") % _nom_colore(prise))
 			_laisser_le_corps(prise)
 		elif prise.est_vivant() and not vivaient_avant.has(prise):
 			# Un corps relevé reprend son image, le pendant de `_laisser_le_corps`. La phrase est celle du camp
 			# (« revient à lui ! », voir LancementsDeCamp.lancer) ; la condition est celle des chutes à l'envers, ce
 			# qui n'est pas dans `vivaient_avant` et vit maintenant est un corps qui vient de se relever.
-			_dire("%s revient à lui !" % _nom_colore(prise))
+			_dire(Traduction.texte("%s revient à lui !") % _nom_colore(prise))
 			_reprendre_le_corps(prise)
 	_rafraichir_les_etiquettes()
 	if depenser:
@@ -3197,7 +3197,7 @@ func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 	var ecart := plateau.distance(mienne, origine)
 	if ecart > portee:
 		_dire(
-			"Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé."
+			Traduction.texte("Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé.")
 			% [ecart, JournalDeCombat.nom_de_capacite(cap.nom), portee]
 		)
 		return false
@@ -3211,7 +3211,7 @@ func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 	# `ReglesCombat.est_renfort`), mais la couche a besoin d'une prise pour payer le coût et poser ses effets.
 	if _la_capacite_invoque(cap) and not _le_pouvoir_vise_une_zone(cap):
 		if not plateau.est_libre_pour(origine, Vector2i.ONE, null, [] as Array[Vector2i]):
-			_dire("Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide.")
+			_dire(Traduction.texte("Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide."))
 			return false
 		var case_visee: Array[Vector2i] = [origine]
 		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee, depenser)
@@ -3244,7 +3244,7 @@ func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 		prises.append(vise)
 
 	if prises.is_empty():
-		_dire("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.")
+		_dire(Traduction.texte("La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose."))
 		return false
 	return _lancer_sur(prises, cases, depenser)
 
@@ -3274,11 +3274,11 @@ func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
 	if cap == null or unite_active == null:
 		return
 	if not vise.est_vivant():
-		_dire("%s ne bouge plus." % _nom_colore(vise))
+		_dire(Traduction.texte("%s ne bouge plus.") % _nom_colore(vise))
 		return
 	if not _le_pouvoir_peut_viser(cap, unite_active, vise):
 		_dire(
-			"%s ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir."
+			Traduction.texte("%s ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir.")
 			% [JournalDeCombat.nom_de_capacite(cap.nom), _nom_colore(vise)]
 		)
 		return
@@ -3287,7 +3287,7 @@ func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
 		plateau.origine_de(vise), plateau.taille_de(vise)
 	)
 	_dire(
-		"%s est à %d case(s) et %s ne porte qu'à %d : approchez-vous par une case bleue."
+		Traduction.texte("%s est à %d case(s) et %s ne porte qu'à %d : approchez-vous par une case bleue.")
 		% [_nom_colore(vise), ecart, JournalDeCombat.nom_de_capacite(cap.nom), _portee_d_un_pouvoir(cap)]
 	)
 
@@ -3796,7 +3796,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 				# depuis la nouvelle case sa zone ne se pose plus nulle part — un allié dedans, le relief, ou la fin
 				# de sa course. La phrase est celle du refus voisin, mot pour mot.
 				_dire(
-					"%s garde %s pour plus tard : aucune case ne prend sa zone d'ici."
+					Traduction.texte("%s garde %s pour plus tard : aucune case ne prend sa zone d'ici.")
 					% [_nom_colore(monstre), JournalDeCombat.nom_de_capacite(pouvoir.nom)]
 				)
 				pouvoir_choisi = {}
@@ -3806,7 +3806,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 			# Aucune cible à sa portée depuis ici : on le dit, et on ne dépense rien — la créature frappera si elle
 			# est au contact.
 			_dire(
-				"%s garde %s pour plus tard : aucune cible à %d cases ou moins."
+				Traduction.texte("%s garde %s pour plus tard : aucune cible à %d cases ou moins.")
 				% [
 					_nom_colore(monstre),
 					JournalDeCombat.nom_de_capacite(pouvoir.nom),
@@ -3829,7 +3829,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 			return true
 		pouvoir_choisi = {}
 	elif not _cibles_a_portee(monstre).has(cible):
-		_dire("%s avance vers %s." % [_nom_colore(monstre), _nom_colore(cible)])
+		_dire(Traduction.texte("%s avance vers %s.") % [_nom_colore(monstre), _nom_colore(cible)])
 
 	if _cibles_a_portee(monstre).has(cible):
 		return await _porter_ses_coups(monstre, cible)
@@ -4181,7 +4181,7 @@ func _jouer_le_script_du_sol(unite: FicheEntite, case_visee: Vector2i) -> void:
 	if nom_du_script.is_empty():
 		return
 	if not PatronsDeMission.est_connu(nom_du_script):
-		_dire("La case %s déclenche « %s », un événement que le moteur ne connaît pas encore." % [
+		_dire(Traduction.texte("La case %s déclenche « %s », un événement que le moteur ne connaît pas encore.") % [
 			str(case_visee), nom_du_script])
 		return
 	var contexte := {
@@ -4247,11 +4247,11 @@ func _proposer_de_jeter(unite: FicheEntite, objet_offert: FicheItem) -> void:
 	var fenetre := PopupMenu.new()
 	fenetre.name = "QueJetteTOn"
 	for i in _objets_jetables.size():
-		fenetre.add_item("Jeter %s" % _objets_jetables[i].get_nom_affiche(), i)
+		fenetre.add_item(Traduction.texte("Jeter %s") % _objets_jetables[i].get_nom_affiche(), i)
 	# L'objet offert est la dernière réponse : la refuser, c'est laisser la case telle quelle (l'effet le dira
 	# lui-même au journal).
 	fenetre.add_separator()
-	fenetre.add_item("Renoncer à %s" % objet_offert.get_nom_affiche(), -1)
+	fenetre.add_item(Traduction.texte("Renoncer à %s") % objet_offert.get_nom_affiche(), -1)
 	fenetre.id_pressed.connect(_on_objet_a_jeter)
 	add_child(fenetre)
 	fenetre.popup_centered()
@@ -4267,7 +4267,7 @@ func _on_objet_a_jeter(identifiant: int) -> void:
 	var item: FicheItem = _objets_jetables[identifiant]
 	_objet_a_jeter = item
 	if _unite_qui_prend != null and item != null and _unite_qui_prend.retirer_item(item):
-		_dire("%s abandonne %s." % [_nom_colore(_unite_qui_prend), item.get_nom_affiche()])
+		_dire(Traduction.texte("%s abandonne %s.") % [_nom_colore(_unite_qui_prend), item.get_nom_affiche()])
 
 
 func _deplacer(combattant: FicheEntite, ou: Vector2i) -> void:
@@ -4643,7 +4643,7 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> bool:
 	if not ActionsDeCombat.peut_payer_l_action(monstre, type_action, true):
 		if monstre == unite_active:
 			_dire(
-				"%s n'a plus d'%s ce tour-ci."
+				Traduction.texte("%s n'a plus d'%s ce tour-ci.")
 				% [_nom_colore(monstre), ActionsDeCombat.nom_du_type_action(type_action).to_lower()]
 			)
 		return false
@@ -4861,7 +4861,7 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	var resultat: Variant = coup["resultat"]
 
 	if not bool(coup["valide"]):
-		_dire("%s ne peut rien faire à %s." % [_nom_colore(attaquant), _nom_colore(defenseur)])
+		_dire(Traduction.texte("%s ne peut rien faire à %s.") % [_nom_colore(attaquant), _nom_colore(defenseur)])
 		return
 
 	# La ligne du coup est composée ici, une seule fois, pour deux destinations : la fenêtre l'affiche entre les deux
@@ -5002,7 +5002,7 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 	# Cette ligne reste, et n'est pas un doublon du journal : le journal dit « (mort) » dans la ligne du coup, mais
 	# c'est le plateau qui change ensuite — l'image se grise et le corps reste sur sa case (voir `_laisser_le_corps`).
 	if bool(coup["tombe"]):
-		_dire("%s s'effondre." % _nom_colore(defenseur))
+		_dire(Traduction.texte("%s s'effondre.") % _nom_colore(defenseur))
 		_laisser_le_corps(defenseur)
 	_rafraichir_les_etiquettes()
 
@@ -5011,11 +5011,11 @@ func _frapper(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
 ## plateau et sur l'arme tenue, et le message dit quoi faire (approcher par une case bleue).
 func _expliquer_le_refus(vise: FicheEntite) -> void:
 	if not vise.est_vivant():
-		_dire("%s ne bouge plus." % _nom_colore(vise))
+		_dire(Traduction.texte("%s ne bouge plus.") % _nom_colore(vise))
 		return
 	if plateau.camp_de(vise) == plateau.camp_de(unite_active):
 		_dire(
-			"%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser."
+			Traduction.texte("%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser.")
 			% _nom_colore(vise)
 		)
 		return
@@ -5029,12 +5029,12 @@ func _expliquer_le_refus(vise: FicheEntite) -> void:
 	var minimum := ReglesStrategiques.portee_minimale_de(unite_active)
 	if ecart < minimum:
 		_dire(
-			"%s est à %d case(s) et votre allonge ne frappe qu'à partir de %d : écartez-vous d'une case bleue, puis frappez."
+			Traduction.texte("%s est à %d case(s) et votre allonge ne frappe qu'à partir de %d : écartez-vous d'une case bleue, puis frappez.")
 			% [_nom_colore(vise), ecart, minimum]
 		)
 		return
 	_dire(
-		"%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez."
+		Traduction.texte("%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez.")
 		% [_nom_colore(vise), ecart, portee]
 	)
 
@@ -5132,9 +5132,9 @@ func _verifier_la_fin() -> bool:
 	combat_fini = true
 	positions_atteignables = {}
 	cibles_possibles = []
-	label_tour.text = "Victoire" if heros_debout else "Défaite"
+	label_tour.text = "Victoire" if heros_debout else Traduction.texte("Défaite")
 	label_ordre.text = ""
-	label_aide.text = "Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin."
+	label_aide.text = Traduction.texte("Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin.")
 	carte.queue_redraw()
 	_annoncer_la_fin(heros_debout)
 	return true
@@ -5215,7 +5215,7 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 	titre.name = "Titre"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titre.add_theme_font_size_override("font_size", 24)
-	titre.text = "VICTOIRE !" if heros_debout else "L'ÉQUIPE A ÉTÉ VAINCUE..."
+	titre.text = Traduction.texte("VICTOIRE !") if heros_debout else Traduction.texte("L'ÉQUIPE A ÉTÉ VAINCUE...")
 	titre.add_theme_color_override("font_color", Color.GOLD if heros_debout else Color.CRIMSON)
 	colonne.add_child(titre)
 
@@ -5227,9 +5227,9 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 		# Les phrases viennent du rapport, jamais d'un calcul d'écran : une victoire n'a rien à annoncer quand les
 		# monstres ne laissent rien.
 		details.text = "\n".join(rapport_de_fin.lignes) if rapport_de_fin.a_quelque_chose_a_dire() \
-			else "Les adversaires ne laissent rien derrière eux."
+			else Traduction.texte("Les adversaires ne laissent rien derrière eux.")
 	else:
-		details.text = "Votre équipe a été décimée dans les profondeurs du donjon..."
+		details.text = Traduction.texte("Votre équipe a été décimée dans les profondeurs du donjon...")
 	colonne.add_child(details)
 
 	var retour := GameState.scene_retour_combat if heros_debout \
@@ -5237,8 +5237,8 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 	var bouton := Button.new()
 	bouton.name = "Continuer"
 	bouton.custom_minimum_size = Vector2(0, 40)
-	bouton.text = "Retourner à l'arène" if retour == GameConstants.DEBUG_COMBAT else \
-		("Continuer l'exploration" if heros_debout else "Retourner en ville")
+	bouton.text = Traduction.texte("Retourner à l'arène") if retour == GameConstants.DEBUG_COMBAT else \
+		(Traduction.texte("Continuer l'exploration") if heros_debout else Traduction.texte("Retourner en ville"))
 	bouton.pressed.connect(func():
 		# Le rappel à l'auberge n'a de sens que pour une vraie partie, après une défaite en ville — jamais dans
 		# un essai de l'arène, dont l'équipe n'est pas celle de la partie en cours.
@@ -5253,7 +5253,7 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 	)
 	colonne.add_child(bouton)
 
-	label_aide.text = "Le combat est terminé."
+	label_aide.text = Traduction.texte("Le combat est terminé.")
 
 
 ## ==============================================================================
@@ -5596,14 +5596,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			heros_en_placement = choisi
 			unite_active = choisi
 			_rafraichir_les_cellules_du_placement()
-			label_aide.text = AIDE_DU_PLACEMENT
-			_dire("%s et %s ont échangé leur place." % [_nom_colore(autre), _nom_colore(choisi)])
+			label_aide.text = Traduction.texte(AIDE_DU_PLACEMENT)
+			_dire(Traduction.texte("%s et %s ont échangé leur place.") % [_nom_colore(autre), _nom_colore(choisi)])
 			return
 		if choisi != null and choisi != unite_active:
 			heros_en_placement = choisi
 			unite_active = choisi
 			_rafraichir_les_cellules_du_placement()
-			label_aide.text = AIDE_DU_PLACEMENT
+			label_aide.text = Traduction.texte(AIDE_DU_PLACEMENT)
 			return
 	# Et rien ne se joue pendant qu'un message attend : l'attente d'un clic est prise dans `_input`, qui ne marque rien
 	# comme traité, donc le même clic arrivait jusqu'ici et faisait avancer le personnage. Le garde est posé ici, après
@@ -5624,9 +5624,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# le vide : dans cet écran, un refus muet est un défaut d'écran.
 	if action_prise and arrivee == Vector2i(-1, -1):
 		if vise == null:
-			_dire("L'action est prise pour ce tour ; il vous reste le déplacement.")
+			_dire(Traduction.texte("L'action est prise pour ce tour ; il vous reste le déplacement."))
 		else:
-			_dire("L'action est prise pour ce tour : %s ne peut plus être visé." % _nom_colore(vise))
+			_dire(Traduction.texte("L'action est prise pour ce tour : %s ne peut plus être visé.") % _nom_colore(vise))
 		return
 	# Un pouvoir de zone se pose sur une case, et avant toute autre chose : c'est l'endroit cliqué qui décide de qui la
 	# zone prend (voir _poser_la_zone). Ce contrôle passe avant le déplacement : viser une case ne doit pas avancer.
@@ -5645,7 +5645,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Le verrou est ici, et nulle part ailleurs : posé dans la branche de frappe, pour qu'un clic sur un ennemi HORS
 		# D'ALLONGE reçoive son explication habituelle (voir plus bas).
 		if not attaque_armee:
-			_dire("Choisissez « Attaquer » pour porter un coup.")
+			_dire(Traduction.texte("Choisissez « Attaquer » pour porter un coup."))
 			return
 		# Une seule attaque par tour : c'est la règle du crawler, où un combattant agit une fois. Après le coup, plus
 		# rien n'est cliquable et « Fin du tour » est la seule sortie.
@@ -5668,7 +5668,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if arrivee != Vector2i(-1, -1) and (vise == null or vise == unite_active):
 		# On ne bouge que si le déplacement a été ouvert. Un refus s'explique : le joueur doit savoir quel bouton ouvrir.
 		if not deplacement_arme:
-			_dire("Cliquez « Se déplacer » pour ouvrir vos cases bleues.")
+			_dire(Traduction.texte("Cliquez « Se déplacer » pour ouvrir vos cases bleues."))
 			return
 		_deplacer(unite_active, arrivee)
 		# Pendant le placement, la zone ne se réduit pas : le joueur ne dépense aucun point de mouvement, il choisit une
@@ -5676,7 +5676,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# branche, placer un héros le laisserait avec une zone de déplacement ordinaire.
 		if placement_en_cours:
 			_rafraichir_les_cellules_du_placement()
-			label_aide.text = AIDE_DU_PLACEMENT
+			label_aide.text = Traduction.texte(AIDE_DU_PLACEMENT)
 			return
 		# Le reste du déplacement reste disponible : on recalcule la zone depuis la case d'arrivée avec ce qui n'a pas
 		# été dépensé, et la zone bleue rétrécit toute seule.
@@ -5710,11 +5710,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			cibles_possibles = _cibles_a_portee(unite_active)
 		carte.queue_redraw()
-		label_aide.text = "Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour »."
+		label_aide.text = Traduction.texte("Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour ».")
 		return
 
 	# Une case sans personne et hors d'atteinte ne reste pas muette : un refus muet fait croire à un jeu bloqué.
 	if not pouvoir_choisi.is_empty():
-		_dire("Il n'y a personne à prendre sur cette case.")
+		_dire(Traduction.texte("Il n'y a personne à prendre sur cette case."))
 		return
-	_dire("Cette case n'est pas à la portée de ce tour.")
+	_dire(Traduction.texte("Cette case n'est pas à la portée de ce tour."))

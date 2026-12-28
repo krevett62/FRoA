@@ -35,8 +35,8 @@ static func get_type_de_repos() -> GameConstants.RestTypeValues:
 ## Seul endroit qui relie ces réglages aux qualités. Le ratio SP n'a pas de constante : il est écrit ici.
 static func get_qualites() -> Array[QualiteRepos]:
 	var ecurie := _creer(
-		"ecurie", "Écurie", GameConstants.PRIX_AUBERGE_ECURIE,
-		"Une botte de paille près des chevaux. Le temps passe, rien de plus."
+		"ecurie", Traduction.texte("Écurie"), GameConstants.PRIX_AUBERGE_ECURIE,
+		Traduction.texte("Une botte de paille près des chevaux. Le temps passe, rien de plus.")
 	)
 	ecurie.pv_roll = GameConstants.REPOS_ECURIE_PV_ROLL
 	ecurie.pv_percent = GameConstants.REPOS_ECURIE_PV_PERCENT
@@ -46,8 +46,8 @@ static func get_qualites() -> Array[QualiteRepos]:
 	ecurie.ratio_fatigue = GameConstants.REPOS_RATIO_ECURIE # on dort, même sur la paille
 
 	var dortoir := _creer(
-		"dortoir", "Dortoir commun", GameConstants.PRIX_AUBERGE_DORTOIR,
-		"Un lit dans la salle commune, entre deux ronfleurs."
+		"dortoir", Traduction.texte("Dortoir commun"), GameConstants.PRIX_AUBERGE_DORTOIR,
+		Traduction.texte("Un lit dans la salle commune, entre deux ronfleurs.")
 	)
 	dortoir.pv_roll = GameConstants.REPOS_DORTOIR_PV_ROLL
 	dortoir.pv_percent = GameConstants.REPOS_DORTOIR_PV_PERCENT
@@ -57,8 +57,8 @@ static func get_qualites() -> Array[QualiteRepos]:
 	dortoir.ratio_fatigue = GameConstants.REPOS_RATIO_DORTOIR
 
 	var chambre := _creer(
-		"chambre", "Chambre privée", GameConstants.PRIX_AUBERGE_CHAMBRE,
-		"Une chambre à vous : vrai lit, bain chaud, repas à l'heure dite."
+		"chambre", Traduction.texte("Chambre privée"), GameConstants.PRIX_AUBERGE_CHAMBRE,
+		Traduction.texte("Une chambre à vous : vrai lit, bain chaud, repas à l'heure dite.")
 	)
 	chambre.pv_roll = GameConstants.REPOS_CHAMBRE_PV_ROLL
 	chambre.pv_percent = GameConstants.REPOS_CHAMBRE_PV_PERCENT
@@ -68,8 +68,8 @@ static func get_qualites() -> Array[QualiteRepos]:
 	chambre.ratio_fatigue = GameConstants.REPOS_RATIO_CHAMBRE
 
 	var suite := _creer(
-		"suite", "Suite seigneuriale", GameConstants.PRIX_AUBERGE_SUITE,
-		"La plus belle chambre de l'auberge, et un chirurgien qui vient voir les blessés."
+		"suite", Traduction.texte("Suite seigneuriale"), GameConstants.PRIX_AUBERGE_SUITE,
+		Traduction.texte("La plus belle chambre de l'auberge, et un chirurgien qui vient voir les blessés.")
 	)
 	suite.pv_roll = GameConstants.REPOS_SUITE_PV_ROLL
 	suite.pv_percent = GameConstants.REPOS_SUITE_PV_PERCENT
@@ -132,8 +132,8 @@ static func get_texte_cout(qualite: QualiteRepos, nb_personnages: int, majoratio
 	if par_personne <= 0:
 		return "Gratuit"
 	if nb_personnages <= 1:
-		return "%d po" % par_personne
-	return "%d po × %d = %d po" % [
+		return Traduction.texte("%d po") % par_personne
+	return Traduction.texte("%d po × %d = %d po") % [
 		par_personne, nb_personnages, cout_total(qualite, nb_personnages, majoration)
 	]
 
@@ -186,15 +186,15 @@ static func get_texte_services(qualite: QualiteRepos) -> String:
 	# trois façons de rendre une réserve (tout, un jet, une part).
 	var mot_pv := "PV"
 	if a_une_reserve_magie():
-		mot_pv = "PV et %s" % GameConstants.get_nom_reserve_magie()
+		mot_pv = Traduction.texte("PV et %s") % GameConstants.get_nom_reserve_magie()
 
 	var parties := PackedStringArray()
 	if qualite.rend_tout:
-		parties.append("%s au maximum" % mot_pv)
+		parties.append(Traduction.texte("%s au maximum") % mot_pv)
 	elif get_type_de_repos() == GameConstants.RestTypeValues.ROLL:
 		# « 0 » veut dire « rien » : un jet nul n'a rien à annoncer.
 		if not qualite.pv_roll.is_empty() and qualite.pv_roll != "0":
-			parties.append("%s %s + CON" % [mot_pv, qualite.pv_roll])
+			parties.append(Traduction.texte("%s %s + CON") % [mot_pv, qualite.pv_roll])
 	elif qualite.pv_percent > 0.0:
 		parties.append("%s %s" % [mot_pv, _pourcentage(qualite.pv_percent)])
 	if qualite.ratio_sp > 0.0 and a_une_reserve_sp():
@@ -203,18 +203,18 @@ static func get_texte_services(qualite: QualiteRepos) -> String:
 		])
 	if qualite.slots_max != 0:
 		parties.append(
-			"emplacements de sorts" if qualite.slots_max < 0
-			else "emplacements jusqu'au niveau %d" % qualite.slots_max
+			Traduction.texte("emplacements de sorts") if qualite.slots_max < 0
+			else Traduction.texte("emplacements jusqu'au niveau %d") % qualite.slots_max
 		)
 	if qualite.rend_usages:
-		parties.append("usages limités")
+		parties.append(Traduction.texte("usages limités"))
 	# La fatigue seulement là où elle existe : le d100 l'ignore (voir Fatigue.est_geree). C'est ce qui
 	# laisse l'écurie dire quelque chose, elle dont tout le service est la fatigue.
 	if qualite.ratio_fatigue > 0.0 and Fatigue.est_geree():
-		parties.append("fatigue %s" % _pourcentage(qualite.ratio_fatigue))
+		parties.append(Traduction.texte("fatigue %s") % _pourcentage(qualite.ratio_fatigue))
 
 	if parties.is_empty():
-		return "Rien du tout."
+		return Traduction.texte("Rien du tout.")
 	return ", ".join(parties)
 
 
@@ -238,17 +238,17 @@ static func reposer(qualite: QualiteRepos, membres: Array[FicheEntite], or_dispo
 	}
 
 	if qualite == null:
-		resultat.message = "Qualité de repos inconnue."
+		resultat.message = Traduction.texte("Qualité de repos inconnue.")
 		return resultat
 
 	if membres.is_empty():
-		resultat.message = "Personne à héberger."
+		resultat.message = Traduction.texte("Personne à héberger.")
 		return resultat
 
 	var cout := cout_total(qualite, membres.size(), majoration)
 	resultat.cout = cout
 	if or_disponible < cout:
-		resultat.message = "Il manque %d po pour payer %s." % [
+		resultat.message = Traduction.texte("Il manque %d po pour payer %s.") % [
 			cout - or_disponible, qualite.nom.to_lower()
 		]
 		return resultat
@@ -260,7 +260,7 @@ static func reposer(qualite: QualiteRepos, membres: Array[FicheEntite], or_dispo
 
 	resultat.succes = true
 	resultat.logs = logs
-	resultat.message = "%s : %d po pour %d personne(s)." % [qualite.nom, cout, membres.size()]
+	resultat.message = Traduction.texte("%s : %d po pour %d personne(s).") % [qualite.nom, cout, membres.size()]
 	return resultat
 
 
@@ -280,13 +280,13 @@ static func cout_en_ressources(membres: Array[FicheEntite]) -> int:
 ## la partie, comme pour l'or d'une auberge.
 static func peut_camper(membres: Array[FicheEntite], ressources_disponibles: int) -> Dictionary:
 	if membres.is_empty():
-		return { "succes": false, "cout": 0, "message": "Personne à coucher." }
+		return { "succes": false, "cout": 0, "message": Traduction.texte("Personne à coucher.") }
 	var cout := cout_en_ressources(membres)
 	if ressources_disponibles < cout:
 		return {
 			"succes": false,
 			"cout": cout,
-			"message": "Il faut %d ressource(s) de camp pour %d membre(s) vivant(s) : il en manque %d." % [
+			"message": Traduction.texte("Il faut %d ressource(s) de camp pour %d membre(s) vivant(s) : il en manque %d.") % [
 				cout, cout, cout - ressources_disponibles
 			],
 		}

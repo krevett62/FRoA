@@ -150,7 +150,7 @@ func _poser_la_recompense(remise: Dictionary, membres: Array[FicheEntite], phras
 		return
 	for membre in membres:
 		if membre != null and membre.gagner_xp(xp):
-			phrases.append("★ %s passe au niveau %d !" % [membre.nom, membre.level])
+			phrases.append(Traduction.texte("★ %s passe au niveau %d !") % [membre.nom, membre.level])
 
 
 ## Les membres présents : ceux de l'équipe active, sinon ceux de la guilde (une remise faite en ville, sans
@@ -191,13 +191,13 @@ func rafraichir() -> void:
 		_label_titre.text = "Contrats"
 		if not donneur.is_empty():
 			var site := DefinitionsSites.get_site(donneur)
-			_label_titre.text = "Contrats — %s" % (site.nom if site != null else donneur)
+			_label_titre.text = Traduction.texte("Contrats — %s") % (site.nom if site != null else donneur)
 	if _label_compte != null:
-		_label_compte.text = "%d en cours · %d à prendre · %d au passé" % [
+		_label_compte.text = Traduction.texte("%d en cours · %d à prendre · %d au passé") % [
 			en_cours.size(), propositions.size(), finies.size()
 		]
 
-	_liste.add_child(_titre_de_section(TITRE_A_PRENDRE))
+	_liste.add_child(_titre_de_section(Traduction.texte(TITRE_A_PRENDRE)))
 	if propositions.is_empty():
 		_liste.add_child(_une_ligne(TEXTE_AUCUNE_PROPOSITION, COULEUR_TITRE))
 	for quete in propositions:
@@ -209,7 +209,7 @@ func rafraichir() -> void:
 	for quete in en_cours:
 		_liste.add_child(_bloc_d_une_quete(quete))
 
-	_liste.add_child(_titre_de_section(TITRE_FINIES))
+	_liste.add_child(_titre_de_section(Traduction.texte(TITRE_FINIES)))
 	if finies.is_empty():
 		_liste.add_child(_une_ligne(TEXTE_RIEN_FINI, COULEUR_TITRE))
 	for quete in finies:
@@ -239,7 +239,7 @@ func _ligne_d_une_proposition(quete: FicheQuete) -> Control:
 	bouton.text = "Prendre"
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.disabled = not refus.is_empty()
-	bouton.tooltip_text = refus if not refus.is_empty() else "Prendre ce contrat."
+	bouton.tooltip_text = refus if not refus.is_empty() else Traduction.texte("Prendre ce contrat.")
 	bouton.pressed.connect(_prendre.bind(quete))
 	ligne.add_child(bouton)
 	return ligne
@@ -253,9 +253,9 @@ func _annonce(quete: FicheQuete) -> String:
 		var site := DefinitionsSites.get_site(quete.donneur)
 		morceaux.append(site.nom if site != null else quete.donneur)
 	if quete.niveau_requis > 0:
-		morceaux.append("niveau %d" % quete.niveau_requis)
+		morceaux.append(Traduction.texte("niveau %d") % quete.niveau_requis)
 	if quete.duree_heures > 0.0:
-		morceaux.append("%d h de délai" % int(quete.duree_heures))
+		morceaux.append(Traduction.texte("%d h de délai") % int(quete.duree_heures))
 	var recompense := quete.get_recompense_texte()
 	if not recompense.is_empty():
 		morceaux.append(recompense)
@@ -275,7 +275,7 @@ func _bloc_d_une_quete(quete: FicheQuete) -> Control:
 
 	var objectifs := Quetes.get_objectifs_en_clair(quete)
 	if objectifs.is_empty():
-		bloc.add_child(_une_ligne(INDENTATION + "Aucun objectif à cet contrat.", COULEUR_ECHEC))
+		bloc.add_child(_une_ligne(INDENTATION + Traduction.texte("Aucun objectif à cet contrat."), COULEUR_ECHEC))
 	for i in range(objectifs.size()):
 		var fait := Quetes.est_objectif_fini(quete, i)
 		bloc.add_child(_une_ligne(INDENTATION + objectifs[i], COULEUR_SUCCES if fait else COULEUR_INFO))
@@ -299,7 +299,7 @@ func _entete_d_une_quete(quete: FicheQuete) -> Control:
 	rendre.focus_mode = Control.FOCUS_NONE
 	rendre.disabled = not refus_rendre.is_empty()
 	rendre.tooltip_text = refus_rendre if not refus_rendre.is_empty() \
-		else "Rendre la quête et recevoir ce qu'elle paie."
+		else Traduction.texte("Rendre la quête et recevoir ce qu'elle paie.")
 	rendre.pressed.connect(_rendre.bind(quete))
 	ligne.add_child(rendre)
 
@@ -311,7 +311,7 @@ func _entete_d_une_quete(quete: FicheQuete) -> Control:
 	abandonner.focus_mode = Control.FOCUS_NONE
 	abandonner.disabled = not refus_abandon.is_empty()
 	abandonner.tooltip_text = refus_abandon if not refus_abandon.is_empty() \
-		else "Abandonner : la quête retourne au tableau, sa progression est perdue."
+		else Traduction.texte("Abandonner : la quête retourne au tableau, sa progression est perdue.")
 	abandonner.pressed.connect(_abandonner.bind(quete))
 	ligne.add_child(abandonner)
 	return ligne
@@ -352,8 +352,8 @@ static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	var parent := voisin.get_parent()
 	var bouton := Button.new()
 	bouton.name = "BtnContrats"
-	bouton.text = TEXTE_BOUTON
-	bouton.tooltip_text = "Les contrats du lieu : ce qu'on peut prendre, ce qui est en cours."
+	bouton.text = Traduction.texte(TEXTE_BOUTON)
+	bouton.tooltip_text = Traduction.texte("Les contrats du lieu : ce qu'on peut prendre, ce qui est en cours.")
 	bouton.pressed.connect(appui)
 	parent.add_child(bouton)
 	parent.move_child(bouton, voisin.get_index() + 1)

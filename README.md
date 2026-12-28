@@ -22,7 +22,8 @@ les identifiants, ce que les formules savent lire.
 9. [Ce qui le garde : les tests](#9-ce-qui-le-garde--les-tests) — 10. [L'état du dépôt, mesuré](#10-létat-du-dépôt-mesuré)
 11. [Quelle règle vit dans quel fichier](#11-quelle-règle-vit-dans-quel-fichier) — 12. [Où arrivent les imports](#12-où-arrivent-les-imports) —
 13. [Identifiants, références et dossiers](#13-identifiants-références-et-dossiers--le-cas-exact) — 14. [Les compétences et leurs DD](#14-les-compétences-et-où-vit-chaque-dd) —
-15. [Ce qu'une formule sait lire](#15-ce-quune-formule-sait-lire) — 16. [Où écrire quoi](#16-où-écrire-quoi)
+15. [Ce qu'une formule sait lire](#15-ce-quune-formule-sait-lire) — 16. [Où écrire quoi](#16-où-écrire-quoi) —
+17. [Traduire le jeu](#17-traduire-le-jeu)
 
 ---
 
@@ -69,7 +70,7 @@ besoin d'exister en deux exemplaires.
 - **L'éditeur** (`Scenes/Editor/`) : un atelier de cartes (`map_creator.tscn`) et des données
   (`editeur_de_donnees.tscn`, `editeur_de_table.tscn`) pour peindre donjons, terrains de combat, zones
   de terrain et de déploiement, et retoucher les `.tres` sans quitter Godot.
-- **Les tests** : **227 suites** dans `Tests/` (**1 648 essais**) qui vérifient les règles, y compris en
+- **Les tests** : **228 suites** dans `Tests/` (**1 655 essais**) qui vérifient les règles, y compris en
   retournant les réglages pour éprouver les deux cas.
 
 Un projet de cette taille se règle par un fichier unique : `Engine/utils/constants.gd` — les prix, les
@@ -82,7 +83,9 @@ ce que ça donne.
   joué de bout en bout. Les écrans existent, l'assemblage complet n'est pas fait.
 - **Pas de promesse de compatibilité** : les données et les règles bougent encore beaucoup. **Une partie
   neuve est la règle** : rien n'est écrit pour rattraper une sauvegarde d'avant un changement.
-- **Pas de traduction** : tout est en français, y compris les noms des objets et des monstres.
+- **Pas de traduction faite** : tout est écrit en français, y compris les noms des objets et des monstres.
+  Le mécanisme est en place (`Traduction`, `Languages/`, la ligne de langue des options — voir §17),
+  mais aucune langue n'est encore remplie.
 
 ## 5. Comment c'est organisé
 
@@ -91,7 +94,9 @@ Engine/        les RÈGLES — aucune mise en page, aucun écran. Un seul endroi
 Scenes/        la PRÉSENTATION — hub, carte, donjon, combat, menu, service, et éditeurs (Editor/).
 Resources/     les DONNÉES — objets, monstres, sorts, pouvoirs, classes, races, régions, quêtes, terrains.
 Tests/         les suites de vérification et les harnais d'écran (lancer depuis l'éditeur).
-Outils/        les outils d'import (compendium D&D, classeur d100, FE) et les passes de données.
+Outils/        les outils d'import (compendium D&D, classeur d100, FE), les passes de données et
+               l'extraction des textes à traduire (voir §17).
+Languages/     les catalogues de traduction : un CSV par famille de textes, une colonne par langue (§17).
 Docs/          les sources d'origine (VBA, XML) et les documents de conception.
 Assets/        polices, fonds, portraits, icônes, sprites.
 ```
@@ -110,7 +115,7 @@ Dans `Engine/`, chaque dossier dit une chose :
 | `artisanat/` | les recettes, et la règle qui les joue |
 | `region/` | la carte, les voyages, les lieux, le commerce, le repos, le temple |
 | `jeu/` | l'état d'une partie : équipes, temps, sauvegardes, options |
-| `utils/` | les constantes (**le** fichier de réglages) et les outils (dés, formules, fichiers) |
+| `utils/` | les constantes (**le** fichier de réglages), la traduction des textes et les outils (dés, formules, fichiers) |
 
 La règle de séparation est stricte : **une règle vit dans `Engine/` et ne sait rien de l'écran qui
 l'affiche**. C'est ce qui a permis d'écrire les tests, et c'est ce qui permet d'en changer un morceau
@@ -483,6 +488,8 @@ le même journal. Ce qui lui est propre :
   est active et elle s'annonce au chargement.
 - `Options` — les réglages du **joueur**, ceux qui valent pour les parties à venir ; ils vivent dans
   `user://options.cfg` et **jamais** dans une sauvegarde.
+  La langue du jeu en fait partie (`CLE_LANGUE`) : c'est la seule qui s'applique tout de suite, et
+  elle est relue au démarrage (voir §17).
 - `SaveData` — le format d'une sauvegarde.
 - `GameState` — sauvegarder, charger, lister, renommer, copier, supprimer ; résumé d'un emplacement ;
   slot le plus récent ; dossier de sauvegardes paramétrable.
@@ -516,6 +523,9 @@ le même journal. Ce qui lui est propre :
 - `MenusDeLInspecteur` — les menus déroulants de l'inspecteur, calculés depuis leur catalogue.
 - `Portraits` — les portraits des personnages.
 - `CatalogueDeDonnees` — les familles de données du jeu, et le dossier et le script de chacune.
+- `Traduction` — le point de passage des textes à traduire (`texte`, `texte_formate`, `texte_de`), les clés
+  des fiches (`cle_de_donnee`, suffixées selon le dossier : `_wiz`, `_ps4`), la liste des langues et la langue
+  courante (voir §17).
 
 
 ### 7.24 Les écrans et les éditeurs (`Scenes/`)
@@ -546,7 +556,7 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
 
 ## 9. Ce qui le garde : les tests
 
-- **227 suites** dans `Tests/` (1 648 essais) : les règles (combat, charge, fatigue, repos, sorts, DD,
+- **228 suites** dans `Tests/` (1 655 essais) : les règles (combat, charge, fatigue, repos, sorts, DD,
   dissimulation, immunités, sauvegardes, économie des actions, terrains), les données (catalogues
   d'objets, monstres, pouvoirs, rencontres, quêtes, affixes), les parcours (hub, donjon, auberge,
   temple, voyage) et les sauvegardes.
@@ -555,7 +565,7 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   **catalogue par sa propriété**, jamais par son identifiant.
 - **Le dossier entier passe d'un coup** : `Tests/socle_du_projet.gd` (`SocleDuProjet.rendre()`) remet,
   entre deux suites, le jeu dans son état de départ — configuration, dossiers de définitions, équipes,
-  fenêtres d'essai. Une suite qui veut un réglage à elle le pose APRÈS ce socle.
+  fenêtres d'essai, langue du jeu. Une suite qui veut un réglage à elle le pose APRÈS ce socle.
 - À côté des `test_*.gd`, des **harnais d'écran** (`Tests/vue_*`, `sonde_*`, `essai_*`) montent une vraie
   scène pour regarder ce qu'un joueur voit ; ils ne font pas partie de la boucle de tests.
 
@@ -567,13 +577,14 @@ document sont écrites pour ne pas dater.
 
 | | |
 |---|---|
-| `Engine/` | **122 scripts**, **47 863 lignes** — `fiches` 34, `combat` 23, `tactique` 17, `regles` 13, `region` 12, `jeu` 8, `utils` 6, `quetes` 3, `patrons` 3, `objets` 2, `artisanat` 1 |
-| `Scenes/` | **37 scripts**, **27 scènes**, 31 817 lignes |
-| `Tests/` | **227 suites** (+ 56 harnais et sondes), **1 648 essais**, 56 scènes d'essai |
-| `Outils/` · `Docs/VBA/` | 19 outils · 8 scripts d'import |
+| `Engine/` | **123 scripts**, **48 127 lignes** — `fiches` 34, `combat` 23, `tactique` 17, `regles` 13, `region` 12, `jeu` 8, `utils` 7, `quetes` 3, `patrons` 3, `objets` 2, `artisanat` 1 |
+| `Scenes/` | **37 scripts**, **27 scènes**, 31 865 lignes |
+| `Tests/` | **228 suites** (+ 55 harnais et sondes), **1 655 essais**, 56 scènes d'essai |
+| `Outils/` · `Docs/VBA/` | 20 outils · 8 scripts d'import |
 | `Resources/` | objets **1 421**, monstres **1 058**, sorts **409**, pouvoirs **219**, classes **31**, races **12**, personnages **19**, boutiques **9**, statuts **35**, rencontres **5**, sites **6**, régions **2**, quêtes **1** |
 | `GameConstants` | **3 850 lignes**, **48 énumérés** |
 | Godot | **4.7** (les deux éditions, GDScript uniquement) |
+| `Languages/` | **2 catalogues** — **7 039** textes de fiches, **2 012** textes d'écran ; la source française seule, aucune langue remplie |
 
 ---
 
@@ -892,6 +903,13 @@ capacités ; ils se relancent à blanc par défaut et ne font partie d'aucune bo
   descendus dans `EffetCapacite`.
 - `animations_fe_vers_series.gd` — les planches du dépôt Fire Emblem vers des `SpriteFrames`.
 
+### Les textes (aucun .tres touché)
+
+- `extraire_les_textes.gd` — les textes du projet vers les deux catalogues de `Languages/` (`interface.csv`,
+  `donnees.csv`) : il lit les `.tres`, les `.tscn` et les scripts, AJOUTE les clés absentes, rafraîchit la
+  colonne `fr` (la source) et **ne touche jamais** une colonne traduite. Relançable, il ne retire aucune
+  ligne. Il écrit les CSV, jamais une fiche — voir §17.
+
 ### Trois règles communes à tous ces outils
 
 - **Ils protègent ce qui n'est pas au manifeste** : un fichier présent mais absent du manifeste a été
@@ -1087,8 +1105,119 @@ reste en place : il se lit d'un coup d'œil, et la même chose s'écrit maintena
 - Une **sauvegarde** ne se migre pas : la règle s'écrit pour une **partie neuve**.
 - Un **essai** → un `test_*.gd` sous `Tests/`, qui LIT les constantes et cherche une entrée du catalogue
   par sa propriété — jamais une valeur recopiée ni un identifiant en dur.
+- Un **texte affiché** passe par `Traduction` (`texte`, `texte_formate`, `texte_de`) : la clé est le
+  texte français lui-même, ou `famille/id/champ` pour une fiche. `Outils/extraire_les_textes.gd` la range
+  ensuite au catalogue (voir §17).
 - Un **commentaire** dit comment le code fonctionne, ce que fait un paramètre, comment s'écrit une
   donnée. Il ne raconte ni historique, ni date, ni citation : court, exact et à jour.
+
+## 17. Traduire le jeu
+
+Le jeu est écrit **en français, et le français est la langue source** : il n'a pas de colonne à remplir, il
+EST le texte (les `.tres`, les scènes, le code). Tout le reste est une **traduction facultative**, rangée
+dans `Languages/`.
+
+### Ce qui existe
+
+- `Engine/utils/traduction.gd` (`Traduction`) — le seul point de passage :
+  - `texte(source)` et `texte_formate(source, valeurs)` pour les textes du code et des écrans ;
+  - `texte_de(ressource, champ, defaut)` pour les textes des fiches — la clé est calculée par
+    `cle_de_donnee` : `objet/epee_longue/nom`, `creature/gobelin/description`, `etat/…` (l'`id` de la fiche
+    quand elle en a un, sinon le nom de son fichier ; voir `Traduction.FAMILLES`) ;
+  - `langues()`, `nom_de_langue(code)`, `langue()`, `choisir(code)`,
+    `appliquer_la_langue_des_options()`.
+- `Languages/interface.csv` et `Languages/donnees.csv` — les deux catalogues : colonne `keys`, colonne `fr`
+  (la source, régénérée par l'outil) puis **une colonne par langue**.
+- `Outils/extraire_les_textes.gd` — relit la source et tient les deux catalogues à jour : il ajoute les
+  clés absentes, rafraîchit la colonne `fr`, **ne touche jamais** une colonne traduite et ne retire jamais
+  de ligne.
+- `Options.CLE_LANGUE` — la langue choisie, relue au démarrage par `GameState._ready()`.
+- L'écran d'options porte la ligne « Langue du jeu » : la liste vient de `Traduction.langues()`, le choix
+  s'applique tout de suite et se range dans les options.
+
+### Ajouter une langue — trois gestes
+
+1. Dans `Languages/interface.csv` et `Languages/donnees.csv`, ajouter une colonne dont l'en-tête est le code
+   de la langue (`en`, `es`, `de`…, les codes de Godot : `pt_BR`, `zh_CN`…).
+2. Remplir les cellules. **Une cellule vide laisse le texte français** : on peut traduire par morceaux.
+3. Laisser l'éditeur réimporter le CSV : Godot écrit `interface.<langue>.translation` et
+   `donnees.<langue>.translation` juste à côté. `Traduction` charge tous les `.translation` de `Languages/`
+   au premier appel — **aucune liste à tenir dans `project.godot`** — et la langue apparaît dans l'écran
+   d'options.
+
+⚠️ **Le `.translation` est ce que le jeu lit ; le CSV n'est qu'une source.** Modifier le CSV sans le
+réimporter ne change rien en jeu.
+
+⚠️ L'outil signale les **doublons** (deux fiches qui se disputent la même clé avec des textes différents —
+les objets d20 importés deux fois, par exemple) : la première rencontrée reste, l'autre est nommée dans le
+rapport.
+
+### Ce qui suit la langue tout seul, et ce qui demande une ligne de code
+
+- **Le `text`, le `placeholder_text` et le `tooltip_text` d'une scène sont traduits par Godot lui-même**
+  (auto-traduction) dès que la clé est dans un catalogue : un libellé de `.tscn` n'a rien à changer.
+- **Un texte écrit dans un script passe par `Traduction.texte`**, le `%` DEHORS :
+  `Traduction.texte("Aucune table.")`, `Traduction.texte("%s attaque %s") % [a, b]`. La chaîne traduite garde
+  sa formule et les valeurs se posent après : le traducteur peut retourner sa phrase (`%2$s … %1$s`).
+- **Un texte de fiche passe par `Traduction.texte_de`** : c'est déjà le cas de `FicheItem.get_nom_affiche()`
+  et de `get_description_affichee()`, donc de tout écran qui affiche un objet — et de sa **copie possédée**,
+  qui a perdu son chemin de fichier mais garde son `id`.
+- **Une table `const` de textes affichés** (`ServicesDuTemple.SERVICES`, `Artisanat.RECETTES`,
+  `DescriptionAdversaire.SECTIONS`, les titres de sections d'un écran…) garde sa source en français et c'est
+  l'ACCESSEUR qui traduit : `ServicesDuTemple.get_service()` rend une copie dont `nom`, `description` et
+  `refus` passent par `Traduction.texte` ; `Artisanat.get_nom(recette)` de même. Le reste d'une telle table
+  (`id`, `statut`, compétence, ressource, formule) est une DONNÉE et ne se traduit jamais.
+- **Les noms du catalogue** (`GameConstants.get_nom_…`) passent tous par `Traduction.texte`. Deux exceptions
+  volontaires : `get_noms_des_types_de_degats()` et `get_noms_des_slots()`, qui alimentent les menus de
+  l'inspecteur — ce sont des valeurs de données, pas des libellés.
+
+### Les clés en double — le suffixe du dossier
+
+Deux systèmes rangent des fiches du MÊME `id` dans deux dossiers (le d20 et le classeur d100, le d20 et le
+bestiaire Wizardry) : sans suffixe, elles se disputeraient la même clé et une clé n'a qu'un texte par langue.
+`Traduction.cle_de_donnee` ajoute donc le suffixe du DOSSIER où vit la fiche (`Traduction.SUFFIXES_DE_DOSSIER`) :
+
+| dossier | suffixe | exemple de clé |
+|---|---|---|
+| `d20_custom/`, `d20_edited/`, `d20_…` | aucun | `objet/dagger/nom`, `creature/gobelin/nom` |
+| `d20_wizardry/` | `_wiz` | `creature/skeleton_wiz/nom` |
+| `d100_ps4/` | `_ps4` | `objet/dagger_ps4/nom` |
+
+⚠️ **Le chemin décide, jamais l'`id`** : c'est ce qui permet de départager deux fiches qui portent le même
+`id`. Une copie possédée, elle, a perdu son chemin de fichier : `FicheItem.creer_copie()` lui recopie donc le
+suffixe que ce chemin imposait (champ `suffixe_de_cle`), et l'exemplaire dans le sac garde la clé de son modèle.
+
+Avec ces deux suffixes, `Outils/extraire_les_textes.gd` ne signale plus **aucun** doublon.
+
+### Ce qui reste en français, et pourquoi
+
+- **Un libellé d'un seul mot sans accent écrit dans un script** (« Retour », « Pouvoirs », « Attaquer ») :
+  l'extracteur ne l'extrait pas (il reconnaît une phrase à son espace, son accent ou sa ponctuation finale).
+  L'écrire dans la `.tscn` — où tout texte qui porte une lettre est extrait — ou l'écrire en phrase.
+- **Les messages de journal** (`print`, `push_error`, `push_warning`, `assert`), les annotations
+  d'inspecteur (`@export_enum`), les noms de nœuds et les identifiants du catalogue : ils ne s'affichent
+  jamais au joueur.
+- **Les constantes des outils d'éditeur et de débogage** (`map_creator.gd`, `formulaire_de_ressource.gd`,
+  `combat_debug.gd`).
+- **`Traduction.NOMS_DE_LANGUE`** : chaque langue s'écrit dans sa langue (« Français », « Español »…).
+
+### Trois limites, à connaître avant d'écrire une autre langue
+
+- **L'élision française** : `JournalDeCombat.avec_de()` écrit « de feu » ou « d'acide » selon la première
+  lettre, et « dégât »/« dégâts » se choisit sur un nombre. Ce sont des règles de français, à reprendre
+  langue par langue.
+- **Un texte coupé par `+`** dans le code est un seul texte pour le jeu : l'extracteur recolle les
+  littéraux, et c'est la chaîne assemblée qu'il faut envelopper dans `Traduction.texte`.
+- **Les pluriels** (`?plural` de Godot) ne sont pas utilisés : une phrase à deux formes s'écrit aujourd'hui
+  en deux textes.
+
+### Les essais
+
+`Tests/test_traduction.gd` — sept essais : un texte qui suit la langue et retombe sur sa source, l'ordre
+des valeurs, une ligne du journal de combat traduite, le nom et la description d'un objet et de sa copie,
+les deux catalogues, le rangement dans les options, et le socle du projet qui rend la langue. Les
+traductions d'essai sont **posées en mémoire** : aucun fichier n'est écrit, aucune donnée du jeu n'est
+recopiée.
 
 ---
 

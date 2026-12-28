@@ -74,7 +74,7 @@ var popup_sortie: AcceptDialog
 func _ready() -> void:
 	if btn_sortir != null:
 		btn_sortir.visible = true
-		btn_sortir.text = "Retourner au Hub"
+		btn_sortir.text = Traduction.texte("Retourner au Hub")
 		btn_sortir.pressed.connect(_on_sortir_donjon)
 	if mini_carte != null:
 		mini_carte.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -161,8 +161,8 @@ func _charger_l_etage_du_site() -> void:
 	if site == null and etage_par_defaut != null:
 		charger_etage(etage_par_defaut, true)
 		return
-	push_warning("Donjon sans étage déclaré : %s" % (site.id if site != null else "aucun site"))
-	_message("Ce donjon n'a pas encore d'étage : il n'y a rien à explorer ici.")
+	push_warning("Donjon sans étage déclaré : %s" % (site.id if site != null else Traduction.texte("aucun site")))
+	_message(Traduction.texte("Ce donjon n'a pas encore d'étage : il n'y a rien à explorer ici."))
 	if GameState.equipe_active != null:
 		GameState.equipe_active.dans_donjon = false
 	# Différé : on est encore dans _ready.
@@ -212,7 +212,7 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 		
 	_reveler_autour_joueur()
 	_actualiser_vue()
-	_message("Vous entrez dans : %s" % etage_actuel.nom_affiche)
+	_message(Traduction.texte("Vous entrez dans : %s") % etage_actuel.nom_affiche)
 	# ON NOTE L'ENTRÉE QU'ON VIENT DE FOULER (voir `_noter_l_entree`) : « le premier se débloque immédiatement », on
 	# arrive sur la case entrée du premier étage.
 	_noter_l_entree()
@@ -236,9 +236,9 @@ func _annoncer_les_equipes_ici() -> void:
 		# ou ailleurs dans ce donjon.
 		var meme_case := autre.dans_donjon and equipe.dans_donjon \
 			and autre.map == equipe.map and autre.position_donjon == equipe.position_donjon
-		_message("⭐ %s est ici%s (%d membre·s)." % [
+		_message(Traduction.texte("⭐ %s est ici%s (%d membre·s).") % [
 			autre.nom_equipe,
-			", sur cette case" if meme_case else ", dans ce donjon",
+			Traduction.texte(", sur cette case") if meme_case else Traduction.texte(", dans ce donjon"),
 			autre.membres.size()
 		])
 
@@ -338,7 +338,7 @@ func _deplacer(sens: int) -> void:
 		# Un PASSAGE SECRET déjà révélé se traverse ; tant qu'il ne l'est pas, la pierre reste de la pierre.
 		var passage := _objet_cache(cible)
 		if passage.is_empty() or not _est_revele(cible) or not passage.has("vers"):
-			_message("Un mur bloque le passage.")
+			_message(Traduction.texte("Un mur bloque le passage."))
 			return
 		var vers: Vector2i = passage.get("vers", cible)
 		cible = vers
@@ -350,7 +350,7 @@ func _deplacer(sens: int) -> void:
 		# rend le crochetage utile.
 		if not _cle_de_case(cible) in GameState.serrures_ouvertes:
 			var evt: Dictionary = etage_actuel.evenements_cases.get(cible, {})
-			_message(str(evt.get("message", "Cette porte est solidement verrouillée.")))
+			_message(str(evt.get("message", Traduction.texte("Cette porte est solidement verrouillée."))))
 			return
 		
 	pos_joueur = cible
@@ -364,10 +364,10 @@ func _deplacer(sens: int) -> void:
 	_reveler_autour_joueur()
 	_actualiser_vue()
 	if aubes > 0:
-		_message("L'aube se lève sous terre : les capacités du jour reviennent.")
+		_message(Traduction.texte("L'aube se lève sous terre : les capacités du jour reviennent."))
 	elif GameState.get_nom_fatigue_equipe() != fatigue_avant:
 		var palier: PalierFatigue = GameState.get_palier_fatigue_equipe()
-		_message("Fatigue — %s : %s" % [palier.nom, palier.description])
+		_message(Traduction.texte("Fatigue — %s : %s") % [palier.nom, palier.description])
 	_verifier_evenement_case(code_cible)
 	# UNE AUTRE ÉQUIPE SUR CETTE CASE ? On le dit (voir `_annoncer_les_equipes_ici`) : même règle que la taverne.
 	_annoncer_les_equipes_ici()
@@ -375,7 +375,7 @@ func _deplacer(sens: int) -> void:
 	_actualiser_indice()
 	# Se glisser dans un passage se raconte à la suite du journal, sans effacer le message de la case.
 	if passage_secret:
-		_message("Vous vous glissez dans un passage secret...")
+		_message(Traduction.texte("Vous vous glissez dans un passage secret..."))
 
 func _reveler_autour_joueur() -> void:
 	if etage_actuel == null:
@@ -434,7 +434,7 @@ func _verifier_evenement_case(code: String) -> void:
 		_sauvegarder_position_equipe()
 		_reveler_autour_joueur()
 		_actualiser_vue()
-		_message(evt.get("message", "Un flash lumineux vous transporte ailleurs !"))
+		_message(evt.get("message", Traduction.texte("Un flash lumineux vous transporte ailleurs !")))
 		return
 	elif evt.get("type") == "TEXTE":
 		_message(evt.get("message", ""))
@@ -442,7 +442,7 @@ func _verifier_evenement_case(code: String) -> void:
 	elif evt.get("type") == "PIEGE":
 		# Un piège REPÉRÉ par une inspection ne surprend plus : on l'enjambe.
 		if _est_revele(pos_joueur):
-			_message("Vous enjambez prudemment la dalle piégée.")
+			_message(Traduction.texte("Vous enjambez prudemment la dalle piégée."))
 			return
 		_declencher_piege(evt)
 		return
@@ -450,13 +450,13 @@ func _verifier_evenement_case(code: String) -> void:
 	# 2. Comportement standard selon le code de la case
 	if CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
 		# C'EST ICI QUE LA SORTIE SE DEMANDE (voir `_demander_la_sortie`) : on le dit en arrivant.
-		_message("Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route.")
+		_message(Traduction.texte("Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route."))
 		# ET LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera au bouton
 		# « Entrer » de la carte, si le donjon en connaît plusieurs.
 		_noter_l_entree()
 		
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.PORTE) or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE):
-		_message("Vous franchissez une lourde porte en bois.")
+		_message(Traduction.texte("Vous franchissez une lourde porte en bois."))
 		
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS):
 		if not etage_actuel.chemin_etage_inferieur.is_empty() and ResourceLoader.exists(etage_actuel.chemin_etage_inferieur):
@@ -464,7 +464,7 @@ func _verifier_evenement_case(code: String) -> void:
 			charger_etage(suivant, true, etage_actuel.pos_arrivee_inferieur)
 			GameState.sauvegarder_partie()
 		else:
-			_message("Cet escalier vers les profondeurs est condamné.")
+			_message(Traduction.texte("Cet escalier vers les profondeurs est condamné."))
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT):
 		if not etage_actuel.chemin_etage_superieur.is_empty() and ResourceLoader.exists(etage_actuel.chemin_etage_superieur):
@@ -472,12 +472,12 @@ func _verifier_evenement_case(code: String) -> void:
 			charger_etage(precedent, true, etage_actuel.pos_arrivee_superieur)
 			GameState.sauvegarder_partie()
 		else:
-			_message("Cet escalier remonte vers l'entrée.")
+			_message(Traduction.texte("Cet escalier remonte vers l'entrée."))
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		# UN COFFRE NE S'OUVRE PAS EN MARCHANT DESSUS : c'est le geste « Activer / Ouvrir » qui l'ouvre — sans cela
 		# un coffre PIÉGÉ s'ouvrirait tout seul, sans occasion de le DÉSAMORCER.
-		_message("Un coffre fermé. Activez-le (A) pour l'ouvrir.")
+		_message(Traduction.texte("Un coffre fermé. Activez-le (A) pour l'ouvrir."))
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
 		if not cle_case in GameState.boss_vaincus and etage_actuel.rencontres_fixes.has(pos_joueur):
@@ -486,7 +486,7 @@ func _verifier_evenement_case(code: String) -> void:
 			rencontre_boss.assign(etage_actuel.rencontres_fixes[pos_joueur])
 			_lancer_combat_du_donjon(rencontre_boss, false, false)
 		else:
-			_message("La salle du gardien est silencieuse.")
+			_message(Traduction.texte("La salle du gardien est silencieuse."))
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.SOL):
 		_tenter_rencontre()
@@ -500,7 +500,7 @@ func _tenter_rencontre() -> void:
 		pas_depuis_combat = 0
 		_declencher_combat_aleatoire()
 	else:
-		_message("Le couloir est calme...")
+		_message(Traduction.texte("Le couloir est calme..."))
 
 
 ## ==============================================================================
@@ -616,7 +616,7 @@ func _on_bouton_fouiller_pressed() -> void:
 
 	var membres := _membres_equipe()
 	if membres.is_empty():
-		_message("Personne à envoyer fouiller...")
+		_message(Traduction.texte("Personne à envoyer fouiller..."))
 		return
 
 	GameState.avancer_de_minutes(GameConstants.MINUTES_FOUILLE, Fatigue.PAR_HEURE_DONJON)
@@ -679,7 +679,7 @@ func _on_bouton_fouiller_pressed() -> void:
 	elif not description.is_empty():
 		_message(description)
 	elif not trouve:
-		_message("Vous sondez la pierre et les dalles... rien de particulier.")
+		_message(Traduction.texte("Vous sondez la pierre et les dalles... rien de particulier."))
 	_actualiser_vue()
 
 
@@ -762,11 +762,11 @@ func _on_bouton_desamorcer_pressed() -> void:
 
 	var coord := _piege_a_desamorcer_a_portee()
 	if coord.x < 0:
-		_message("Vous tâtez la pierre à la recherche d'un mécanisme... rien sous la main.")
+		_message(Traduction.texte("Vous tâtez la pierre à la recherche d'un mécanisme... rien sous la main."))
 		return
 	var objet := _objet_cache(coord)
 
-	var membres := _commencer_geste("Personne pour désamorcer...")
+	var membres := _commencer_geste(Traduction.texte("Personne pour désamorcer..."))
 	if membres.is_empty():
 		return
 
@@ -790,7 +790,7 @@ func _on_bouton_desamorcer_pressed() -> void:
 	else:
 		# ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN ne se
 		# déclenche, et on le dit.
-		_message("Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse.")
+		_message(Traduction.texte("Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse."))
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	_actualiser_vue()
 
@@ -801,17 +801,17 @@ func _on_bouton_crocheter_pressed() -> void:
 
 	var coord := _serrure_a_portee()
 	if coord.x < 0:
-		_message("Il n'y a pas de serrure à portée de main.")
+		_message(Traduction.texte("Il n'y a pas de serrure à portée de main."))
 		return
 
 	# CROCHETER COÛTE DU MATÉRIEL : au moins 1 pour tenter, et c'est l'ÉCHEC qui casse, pas la réussite.
 	# CE CONTRÔLE PASSE AVANT `_commencer_geste`, qui PAIE le geste (dix minutes, de la fatigue, un pas de plus) :
 	# placé après, un joueur sans matériel paierait pour un crochetage qui n'a pas lieu.
 	if not GameState.peut_payer_ressource(GameConstants.RESSOURCE_BRICOLAGE, Serrure.MATERIEL_PAR_TENTATIVE):
-		_message("Il faut du matériel de bricolage pour s'attaquer à une serrure.")
+		_message(Traduction.texte("Il faut du matériel de bricolage pour s'attaquer à une serrure."))
 		return
 
-	var membres := _commencer_geste("Personne pour crocheter...")
+	var membres := _commencer_geste(Traduction.texte("Personne pour crocheter..."))
 	if membres.is_empty():
 		return
 
@@ -840,10 +840,10 @@ func _on_bouton_crocheter_pressed() -> void:
 		var casse := Serrure.materiel_consomme(false, marge)
 		if casse > 0:
 			GameState.ajouter_ressource(GameConstants.RESSOURCE_BRICOLAGE, -casse)
-			phrase += "\nUn matériel de bricolage a cassé — il en reste %d." % \
+			phrase += Traduction.texte("\nUn matériel de bricolage a cassé — il en reste %d.") % \
 				GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE)
 		else:
-			phrase += "\nLa tige a ripé, mais elle tient encore."
+			phrase += Traduction.texte("\nLa tige a ripé, mais elle tient encore.")
 	_message(phrase)
 	_note_jet(jet)
 	_actualiser_vue()
@@ -892,11 +892,11 @@ func _coffre_a_ouvrir() -> Vector2i:
 ## qui doit se trouver dans le sac de la guilde). Dit NON en le racontant ; c'est `_ouvrir_coffre` qui appelle.
 func _peut_ouvrir_le_coffre(coord: Vector2i) -> bool:
 	if Serrure.est_serrure(_evenement(coord)) and not _cle_de_case(coord) in GameState.serrures_ouvertes:
-		_message("Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E).")
+		_message(Traduction.texte("Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E)."))
 		return false
 	var cle := CaseDonjon.get_cle_requise(_evenement(coord))
 	if not cle.is_empty() and not _possede_la_cle(cle):
-		_message("Il faudrait « %s » pour l'ouvrir." % cle)
+		_message(Traduction.texte("Il faudrait « %s » pour l'ouvrir.") % cle)
 		return false
 	return true
 
@@ -927,7 +927,7 @@ func _on_bouton_activer_pressed() -> void:
 		return
 	var membres := _membres_equipe()
 	if membres.is_empty():
-		_message("Personne pour tendre la main...")
+		_message(Traduction.texte("Personne pour tendre la main..."))
 		return
 
 	# 1. Un placeable qui FAIT quelque chose : on l'active (les règles sont dans Usage.utiliser).
@@ -941,15 +941,15 @@ func _on_bouton_activer_pressed() -> void:
 		if not Usage.est_disponible(_evenement(coord), dernier, maintenant):
 			var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 			if placeable != null and placeable.usage_unique:
-				_message("Vous avez déjà fait ce qu'il fallait ici.")
+				_message(Traduction.texte("Vous avez déjà fait ce qu'il fallait ici."))
 			else:
 				var minutes := int(ceil(Usage.minutes_restantes(_evenement(coord), dernier, maintenant)))
-				_message("Il faudra attendre encore %d minutes." % minutes)
+				_message(Traduction.texte("Il faudra attendre encore %d minutes.") % minutes)
 			return
 
 		var phrases := Usage.utiliser(_evenement(coord), membres, regles)
 		if phrases.is_empty():
-			_message("Vous touchez %s, sans plus." % _nom_du_placeable(coord))
+			_message(Traduction.texte("Vous touchez %s, sans plus.") % _nom_du_placeable(coord))
 		else:
 			# L'heure du dernier usage entre dans la partie : c'est elle qui rend un délai (ou un usage unique)
 			# effectif, et elle voyage avec la sauvegarde.
@@ -964,7 +964,7 @@ func _on_bouton_activer_pressed() -> void:
 		_ouvrir_coffre(coord)
 		return
 
-	_message("Il n'y a rien à activer par ici.")
+	_message(Traduction.texte("Il n'y a rien à activer par ici."))
 
 
 ## Le nom d'un placeable, pour les phrases : son nom, sinon « l'objet ».
@@ -980,10 +980,10 @@ func _on_bouton_enfoncer_pressed() -> void:
 		return
 	var coord := _chose_a_enfoncer()
 	if coord.x < 0:
-		_message("Il n'y a rien à enfoncer par ici.")
+		_message(Traduction.texte("Il n'y a rien à enfoncer par ici."))
 		return
 
-	var membres := _commencer_geste("Personne pour enfoncer...")
+	var membres := _commencer_geste(Traduction.texte("Personne pour enfoncer..."))
 	if membres.is_empty():
 		return
 
@@ -1032,11 +1032,11 @@ func _donner_le_butin(butin: Dictionary) -> String:
 		GameState.ajouter_item_guilde(item)
 	var morceaux: Array[String] = []
 	if or_trouve > 0:
-		morceaux.append("%d pièces d'or" % or_trouve)
+		morceaux.append(Traduction.texte("%d pièces d'or") % or_trouve)
 	for item in items:
 		morceaux.append(str(item.nom))
 	if morceaux.is_empty():
-		return "Rien, pas même une pièce."
+		return Traduction.texte("Rien, pas même une pièce.")
 	return ", ".join(morceaux) + " !"
 
 
@@ -1047,7 +1047,7 @@ func _donner_le_butin(butin: Dictionary) -> String:
 func _ouvrir_coffre(coord: Vector2i) -> void:
 	var cle_case := _cle_de_case(coord)
 	if cle_case in GameState.coffres_ouverts:
-		_message("Ce coffre est déjà vide.")
+		_message(Traduction.texte("Ce coffre est déjà vide."))
 		return
 	if not _peut_ouvrir_le_coffre(coord):
 		return
@@ -1062,7 +1062,7 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	elif etage_actuel.table_donjon != null:
 		butin = etage_actuel.table_donjon.tirer_butin()
 
-	_message("Coffre ouvert : %s" % _donner_le_butin(butin))
+	_message(Traduction.texte("Coffre ouvert : %s") % _donner_le_butin(butin))
 	GameState.sauvegarder_partie()
 	_actualiser_vue()
 
@@ -1102,7 +1102,7 @@ func _on_bouton_Camp_pressed() -> void:
 		return
 	var contexte := ""
 	if etage_actuel != null:
-		contexte = "%s — position (%d, %d), face au %s" % [
+		contexte = Traduction.texte("%s — position (%d, %d), face au %s") % [
 			etage_actuel.nom_affiche, pos_joueur.x, pos_joueur.y, NOMS_DIRECTIONS[dir_joueur]
 		]
 	menu_camp.ouvrir(contexte)
@@ -1116,9 +1116,9 @@ func _on_camp_termine(rencontre: bool) -> void:
 	menu_camp.fermer()
 	pas_depuis_combat = 0
 	if etage_actuel == null or etage_actuel.table_donjon == null:
-		_message("Des bruits dans le noir... puis plus rien.")
+		_message(Traduction.texte("Des bruits dans le noir... puis plus rien."))
 		return
-	_message("Votre camp est surpris !")
+	_message(Traduction.texte("Votre camp est surpris !"))
 	# Un court instant pour lire la phrase avant que l'écran de combat prenne la main
 	await get_tree().create_timer(0.9).timeout
 	_declencher_combat_aleatoire()
@@ -1186,16 +1186,16 @@ func _demander_la_sortie() -> void:
 	if popup_sortie == null:
 		return
 	var lieu := GameState.site_actuel
-	var nom := "ce donjon"
+	var nom := Traduction.texte("ce donjon")
 	if lieu != null:
 		nom = lieu.nom_affiche if not lieu.nom_affiche.is_empty() else lieu.nom
 	popup_sortie.dialog_text = (
 		(
-			"Vous êtes à l'entrée de %s.\n\n"
+			Traduction.texte("Vous êtes à l'entrée de %s.\n\n"
 			+ "Rentrer au hub laisse l'équipe garée ici : vous retrouvez le hub libre pour recruter, "
 			+ "soigner ou jouer une autre équipe.\n\n"
 			+ "Sortir l'équipe du donjon la pose sur la carte du monde, devant l'entrée : elle reste "
-			+ "celle que vous jouez, et de là elle peut prendre la route."
+			+ "celle que vous jouez, et de là elle peut prendre la route.")
 		)
 		% nom
 	)
@@ -1204,12 +1204,12 @@ func _demander_la_sortie() -> void:
 
 func _creer_popup_sortie() -> void:
 	popup_sortie = AcceptDialog.new()
-	popup_sortie.title = "Sortir du donjon"
+	popup_sortie.title = Traduction.texte("Sortir du donjon")
 	# LE BOUTON OK GARDE LA MÉCANIQUE D'ORIGINE, et la seconde porte est un bouton À PART : les deux se répondent
 	# par une action NOMMÉE, pas par la position d'un bouton dans la boîte de dialogue.
-	popup_sortie.ok_button_text = "Retourner au Hub"
+	popup_sortie.ok_button_text = Traduction.texte("Retourner au Hub")
 	popup_sortie.always_on_top = true
-	popup_sortie.add_button("Sortir l'équipe du donjon", true, "sortir_sur_la_carte")
+	popup_sortie.add_button(Traduction.texte("Sortir l'équipe du donjon"), true, "sortir_sur_la_carte")
 	popup_sortie.confirmed.connect(_on_retour_au_hub)
 	popup_sortie.custom_action.connect(_sur_choix_de_sortie)
 	add_child(popup_sortie)
@@ -1237,7 +1237,7 @@ func _noter_l_entree() -> void:
 		return
 	if avant >= 1:
 		_message(
-			"Nouvelle sortie repérée — ce donjon en connaît maintenant %d : le bouton « Entrer » les proposera."
+			Traduction.texte("Nouvelle sortie repérée — ce donjon en connaît maintenant %d : le bouton « Entrer » les proposera.")
 			% (avant + 1)
 		)
 
@@ -1259,10 +1259,10 @@ func _actualiser_vue() -> void:
 	# suspension) ; partout ailleurs, on rentre au hub et l'info-bulle dit où aller pour avoir le choix.
 	if btn_sortir != null:
 		var entree := est_a_l_entree()
-		btn_sortir.text = "Sortir du donjon…" if entree else "Retourner au Hub"
+		btn_sortir.text = Traduction.texte("Sortir du donjon…") if entree else Traduction.texte("Retourner au Hub")
 		btn_sortir.tooltip_text = (
 			"" if entree
-			else "Pour sortir l'équipe sur la carte, rejoignez la case d'entrée du donjon."
+			else Traduction.texte("Pour sortir l'équipe sur la carte, rejoignez la case d'entrée du donjon.")
 		)
 	_dessiner_mini_carte()
 
@@ -1336,7 +1336,7 @@ func _on_mini_carte_input(event: InputEvent) -> void:
 
 func _creer_popup_carte_complete() -> void:
 	popup_carte_complete = AcceptDialog.new()
-	popup_carte_complete.title = "Carte de l'étage"
+	popup_carte_complete.title = Traduction.texte("Carte de l'étage")
 	popup_carte_complete.ok_button_text = "Fermer"
 	popup_carte_complete.always_on_top = true
 	
@@ -1364,7 +1364,7 @@ func _ouvrir_carte_complete() -> void:
 	if largeur == 0 or hauteur == 0:
 		return
 		
-	popup_carte_complete.title = "Carte : %s" % etage_actuel.nom_affiche
+	popup_carte_complete.title = Traduction.texte("Carte : %s") % etage_actuel.nom_affiche
 	grille_carte_complete.columns = largeur
 	var taille_case := clampi(floori(520.0 / max(hauteur, largeur)), 10, 22)
 	
@@ -1432,7 +1432,7 @@ func _afficher_journal() -> void:
 	journal.text = (
 		"\n".join(PackedStringArray(journal_donjon))
 		if not journal_donjon.is_empty()
-		else TEXTE_JOURNAL_VIDE
+		else Traduction.texte(TEXTE_JOURNAL_VIDE)
 	)
 	# Différé : la barre de défilement ne connaît sa nouvelle hauteur qu'après la mise en page.
 	_mettre_le_journal_en_bas.call_deferred()

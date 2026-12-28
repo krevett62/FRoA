@@ -208,7 +208,7 @@ func _construire_interface() -> void:
 	droite.add_theme_constant_override("separation", 4)
 	colonnes.add_child(droite)
 
-	_titre(gauche, "CONFIGURATION (système, classes, races, roster, monstres)")
+	_titre(gauche, Traduction.texte("CONFIGURATION (système, classes, races, roster, monstres)"))
 	_choix_systeme = _liste(gauche, 250.0)
 
 	# Mode de la configuration, affiché avec ses deux plafonds d'unités.
@@ -220,15 +220,15 @@ func _construire_interface() -> void:
 
 	# Mission de l'essai : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte et les
 	# deux camps de cette mission (voir `_la_mission_choisie`).
-	_titre_mission = _titre(gauche, "MISSION (elle apporte sa carte, ses deux camps et son objectif)")
+	_titre_mission = _titre(gauche, Traduction.texte("MISSION (elle apporte sa carte, ses deux camps et son objectif)"))
 	_choix_mission = _liste(gauche, 430.0)
 
 	# Carte de niveau : une carte PEINTE, avec ses places, ses ennemis et son plateau. Choisie, elle
 	# décide du NOMBRE d'emplacements des deux camps.
-	_titre_carte = _titre(gauche, "CARTE (elle donne ses places, ses ennemis et son plateau)")
+	_titre_carte = _titre(gauche, Traduction.texte("CARTE (elle donne ses places, ses ennemis et son plateau)"))
 	_choix_carte = _liste(gauche, 430.0)
 
-	_titre(gauche, "RENCONTRE (garnit les emplacements d'un coup)")
+	_titre(gauche, Traduction.texte("RENCONTRE (garnit les emplacements d'un coup)"))
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
 	gauche.add_child(ligne_rencontre)
@@ -243,7 +243,7 @@ func _construire_interface() -> void:
 	titre_equipe.add_theme_constant_override("separation", 8)
 	gauche.add_child(titre_equipe)
 	var mot_equipe := Label.new()
-	mot_equipe.text = "ÉQUIPE"
+	mot_equipe.text = Traduction.texte("ÉQUIPE")
 	titre_equipe.add_child(mot_equipe)
 	_spin_joueurs = SpinBox.new()
 	_spin_joueurs.max_value = EMPLACEMENTS_SANS_MAXI
@@ -283,7 +283,7 @@ func _construire_interface() -> void:
 
 	droite.add_child(HSeparator.new())
 	var lancer := Button.new()
-	lancer.text = "LANCER LE COMBAT"
+	lancer.text = Traduction.texte("LANCER LE COMBAT")
 	lancer.custom_minimum_size = Vector2(0, 40)
 	lancer.pressed.connect(_lancer)
 	droite.add_child(lancer)
@@ -325,7 +325,7 @@ func _bouton_fiche(parent: Node, liste: OptionButton) -> Button:
 	bouton.text = "Fiche"
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.custom_minimum_size = Vector2(58, 0)
-	bouton.tooltip_text = "Ouvrir la fiche de ce qui est choisi ici"
+	bouton.tooltip_text = Traduction.texte("Ouvrir la fiche de ce qui est choisi ici")
 	bouton.pressed.connect(_sur_bouton_fiche.bind(liste))
 	parent.add_child(bouton)
 	return bouton
@@ -339,10 +339,10 @@ func _sur_bouton_fiche(liste: OptionButton) -> void:
 ## capacités et leur coût, dissimulation) — c'est cette fiche préparée que l'essai engagera.
 func _bouton_atelier(parent: Node, liste: OptionButton) -> Button:
 	var bouton := Button.new()
-	bouton.text = "Préparer"
+	bouton.text = Traduction.texte("Préparer")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.custom_minimum_size = Vector2(76, 0)
-	bouton.tooltip_text = "Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche"
+	bouton.tooltip_text = Traduction.texte("Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche")
 	bouton.pressed.connect(_sur_bouton_atelier.bind(liste))
 	parent.add_child(bouton)
 	return bouton
@@ -353,10 +353,10 @@ func _sur_bouton_atelier(liste: OptionButton) -> void:
 		return
 	var fiche := _fiche_preparee(liste)
 	if fiche == null:
-		_message.text = "Choisissez d'abord une fiche sur cette ligne."
+		_message.text = Traduction.texte("Choisissez d'abord une fiche sur cette ligne.")
 		return
-	atelier.ouvrir(fiche, "Atelier — %s   (%s, emplacement %d)" % [
-		fiche.nom, "équipe" if _cle_de_la_ligne(liste).begins_with("j") else "monstres",
+	atelier.ouvrir(fiche, Traduction.texte("Atelier — %s   (%s, emplacement %d)") % [
+		fiche.nom, Traduction.texte("équipe") if _cle_de_la_ligne(liste).begins_with("j") else "monstres",
 		int(_cle_de_la_ligne(liste).substr(1)) + 1
 	])
 
@@ -458,7 +458,7 @@ func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 	cible.ai_bit = source.ai_bit
 	cible.ai_block = source.ai_block.duplicate(true)
 	if not refuses.is_empty():
-		_message.text = "Niveau changé — pièce(s) refusée(s) à ce niveau : %s" % ", ".join(refuses)
+		_message.text = Traduction.texte("Niveau changé — pièce(s) refusée(s) à ce niveau : %s") % ", ".join(refuses)
 
 
 ## La clé d'un emplacement dans la mémoire de l'arène — « j0 »…« j5 » pour l'équipe, « m0 »…« m4 »
@@ -573,7 +573,7 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 1
 	niveau.custom_minimum_size = Vector2(58, 0)
-	niveau.tooltip_text = "Niveau visé : l'arène y amène le combattant (jamais vers le bas)"
+	niveau.tooltip_text = Traduction.texte("Niveau visé : l'arène y amène le combattant (jamais vers le bas)")
 	parent.add_child(niveau)
 	return niveau
 
@@ -797,7 +797,7 @@ func _remplir_entrees() -> void:
 		_choix_entree.add_item(AUCUN)
 		_choix_entree.selected = 0
 		return
-	_choix_entree.add_item("— au hasard —")
+	_choix_entree.add_item(Traduction.texte("— au hasard —"))
 	for entree in _tables[index].rencontres_possibles:
 		_choix_entree.add_item(_libelle_entree(entree))
 	_choix_entree.selected = 0
@@ -879,7 +879,7 @@ func _sur_entree_choisie(index: int) -> void:
 		# « au hasard » : le tirage de la table, qui compose une rencontre complète
 		var tirage: Array[Dictionary] = table.tirer_rencontre(0)
 		groupes = tirage
-		libelle = "tirage de %s (%d groupe(s))" % [
+		libelle = Traduction.texte("tirage de %s (%d groupe(s))") % [
 			_choix_table.get_item_text(index_table), tirage.size()
 		]
 	else:
@@ -889,7 +889,7 @@ func _sur_entree_choisie(index: int) -> void:
 
 	_vider_monstres()
 	_garnir_monstres(groupes)
-	_message.text = "Rencontre chargée : %s" % libelle
+	_message.text = Traduction.texte("Rencontre chargée : %s") % libelle
 
 
 func _garnir_monstres(groupes: Array) -> void:
@@ -1036,18 +1036,18 @@ func _appliquer_le_mode() -> void:
 ## Les chiffres viennent des constantes du jeu, jamais d'un « 5 » écrit ici.
 func _phrase_du_mode(mode: int) -> String:
 	if _une_carte_est_choisie():
-		return "Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau." % [
+		return Traduction.texte("Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.") % [
 			GameConstants.nom_du_mode(mode), _places_de_la_carte(), _ennemis_de_la_carte()
 		]
 	if _une_mission_est_choisie():
-		return "Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif." % (
+		return Traduction.texte("Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif.") % (
 			GameConstants.nom_du_mode(mode)
 		)
 	if GameConstants.les_plafonds_tombent(mode):
-		return "Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum)." % [
+		return Traduction.texte("Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum).") % [
 			GameConstants.nom_du_mode(mode), _depart_des_joueurs()
 		]
-	return "Mode %s : %d monstres et %d héros au plus, sans réglage possible." % [
+	return Traduction.texte("Mode %s : %d monstres et %d héros au plus, sans réglage possible.") % [
 		GameConstants.nom_du_mode(mode),
 		GameConstants.PLAFOND_DE_MONSTRES,
 		GameConstants.PLAFOND_DE_LA_TROUPE,
@@ -1143,9 +1143,9 @@ func _remplir_l_ecran() -> void:
 	# garnies. Ne rien regarnir après elle, `_remplir_*` VIDE sa liste avant de la remplir et effacerait
 	# ce que la reprise vient de reposer.
 	if restaurer_les_choix():
-		_message.text = "Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
+		_message.text = Traduction.texte("Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez.")
 	else:
-		_message.text = "Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
+		_message.text = Traduction.texte("Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici.")
 	# Sauf quand la carte vient d'être choisie : elle passe alors par-dessus la reprise, une seule fois
 	# (voir `_carte_a_preter`).
 	if _carte_a_preter:
@@ -1405,7 +1405,7 @@ func preparer_l_essai() -> bool:
 	var mission := _la_mission_choisie()
 	var joueurs := _joueurs_choisis()
 	if joueurs.is_empty():
-		_message.text = "Choisissez au moins un personnage (colonne de gauche)."
+		_message.text = Traduction.texte("Choisissez au moins un personnage (colonne de gauche).")
 		return false
 	# Quand une mission est choisie, les monstres viennent d'elle : elle apporte ses groupes d'en face, inutile
 	# donc d'exiger des emplacements garnis. La TROUPE reste obligatoire : `GameState.lancer_combat` refuse un
@@ -1427,10 +1427,10 @@ func preparer_l_essai() -> bool:
 			mission.ennemis = rencontre
 			mission.unites = [] as Array[Dictionary]
 	if mission == null and rencontre.is_empty():
-		_message.text = "Choisissez au moins un monstre (colonne de droite)."
+		_message.text = Traduction.texte("Choisissez au moins un monstre (colonne de droite).")
 		return false
 	if GameState.equipes.size() >= GameConstants.MAX_EQUIPES:
-		_message.text = "Trop d'équipes en jeu : terminez d'abord un essai en cours."
+		_message.text = Traduction.texte("Trop d'équipes en jeu : terminez d'abord un essai en cours.")
 		return false
 
 	GameState.systeme_de_regles = int(
@@ -1440,7 +1440,7 @@ func preparer_l_essai() -> bool:
 	# une mission entre en jeu. Un essai ordinaire EFFACE celle d'un essai précédent.
 	GameState.mission_en_cours = mission
 	_mettre_de_cote()
-	var equipe := GameState.creer_equipe("Essai (mise au point)")
+	var equipe := GameState.creer_equipe(Traduction.texte("Essai (mise au point)"))
 	_equipe_d_essai = equipe
 	for fiche in joueurs:
 		GameState.ajouter_membre(equipe, fiche)

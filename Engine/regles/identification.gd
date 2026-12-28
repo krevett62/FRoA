@@ -154,15 +154,15 @@ static func get_texte_de_log(observateur: FicheEntite, adversaire: FicheEntite, 
 	var quoi := DescriptionAdversaire.get_titre(adversaire, rang)
 	match rang:
 		0:
-			return "%s ne reconnaît pas %s." % [qui, quoi]
+			return Traduction.texte("%s ne reconnaît pas %s.") % [qui, quoi]
 		1:
-			return "%s identifie %s !" % [qui, quoi]
+			return Traduction.texte("%s identifie %s !") % [qui, quoi]
 		2:
-			return "%s reconnaît %s, et estime sa robustesse." % [qui, quoi]
+			return Traduction.texte("%s reconnaît %s, et estime sa robustesse.") % [qui, quoi]
 		3:
-			return "%s jauge %s : son état, et ce dont il est capable." % [qui, quoi]
+			return Traduction.texte("%s jauge %s : son état, et ce dont il est capable.") % [qui, quoi]
 		_:
-			return "%s perce %s à jour : ses résistances et ses faiblesses !" % [qui, quoi]
+			return Traduction.texte("%s perce %s à jour : ses résistances et ses faiblesses !") % [qui, quoi]
 
 
 ## ==============================================================================
@@ -295,7 +295,7 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 			"possible": false,
 			"reussi": false,
 			"restant": restant,
-			"message": "%s a déjà tenté de reconnaître %s — nouvel essai dans %s." % [
+			"message": Traduction.texte("%s a déjà tenté de reconnaître %s — nouvel essai dans %s.") % [
 				observateur.nom, objet.get_nom_affiche(), FicheEntite.get_texte_heures(restant)
 			],
 		}
@@ -310,9 +310,9 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 		objet.est_identifie = true
 	var message := ""
 	if reussi:
-		message = "%s identifie %s !" % [observateur.nom, objet.get_nom_affiche()]
+		message = Traduction.texte("%s identifie %s !") % [observateur.nom, objet.get_nom_affiche()]
 	else:
-		message = "%s n'arrive pas à reconnaître %s — nouvel essai dans %s." % [
+		message = Traduction.texte("%s n'arrive pas à reconnaître %s — nouvel essai dans %s.") % [
 			observateur.nom, objet.get_nom_affiche(),
 			FicheEntite.get_texte_heures(GameConstants.DELAI_IDENTIFICATION_HEURES)
 		]

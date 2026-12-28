@@ -79,12 +79,12 @@ func rafraichir() -> void:
 	var lignes: Array[String] = GameState.journal_des_quetes
 	if _label_compte != null:
 		if lignes.is_empty():
-			_label_compte.text = "Rien pour l'instant."
+			_label_compte.text = Traduction.texte("Rien pour l'instant.")
 		else:
-			_label_compte.text = "%d ligne%s" % [lignes.size(), "" if lignes.size() == 1 else "s"]
+			_label_compte.text = Traduction.texte("%d ligne%s") % [lignes.size(), "" if lignes.size() == 1 else "s"]
 
 	if lignes.is_empty():
-		_liste.add_child(_une_ligne(TEXTE_VIDE, COULEUR_TITRE))
+		_liste.add_child(_une_ligne(Traduction.texte(TEXTE_VIDE), COULEUR_TITRE))
 		return
 	for ligne in lignes:
 		_liste.add_child(_une_ligne(ligne, _teinte(ligne)))
@@ -125,8 +125,8 @@ static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	var parent := voisin.get_parent()
 	var bouton := Button.new()
 	bouton.name = "BtnJournalQuetes"
-	bouton.text = TEXTE_BOUTON
-	bouton.tooltip_text = "Tout ce que les quêtes ont raconté, de la première à la dernière."
+	bouton.text = Traduction.texte(TEXTE_BOUTON)
+	bouton.tooltip_text = Traduction.texte("Tout ce que les quêtes ont raconté, de la première à la dernière.")
 	bouton.pressed.connect(appui)
 	parent.add_child(bouton)
 	# `add_child` pose le bouton EN DERNIER : on le remonte juste après son voisin, pour qu'il se lise à sa
@@ -167,7 +167,7 @@ func _construire() -> void:
 
 	_label_titre = Label.new()
 	_label_titre.name = "LabelTitreJournal"
-	_label_titre.text = "Journal des quêtes"
+	_label_titre.text = Traduction.texte("Journal des quêtes")
 	colonne.add_child(_label_titre)
 
 	_label_compte = Label.new()

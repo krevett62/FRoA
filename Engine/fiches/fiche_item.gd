@@ -44,12 +44,16 @@ func _validate_property(propriete: Dictionary) -> void:
 @export_group("Identité")
 ## L'identifiant de l'objet (le slug) — c'est LUI qui compte ailleurs, pas le nom du fichier.
 @export var id: String = ""
+## Le suffixe que le dossier du modèle impose à sa clé de traduction (`_ps4` pour le classeur d100, vide pour
+## le d20) : posé sur la copie par `creer_copie()`, il fait que l'exemplaire possédé — qui n'a plus de chemin
+## de fichier — porte la même clé que son modèle. Ne se remplit pas à la main (voir Traduction.suffixe_du_chemin).
+@export var suffixe_de_cle: String = ""
 ## L'icône de l'objet : listes, sac, fiche.
 @export var icon: Texture2D
 ## Le nom de l'objet tel que le joueur le lit une fois l'objet reconnu — sinon, c'est `nom_non_identifie`.
-@export var nom: String = "Nouvel Objet"
+@export var nom: String = Traduction.texte("Nouvel Objet")
 ## Le nom qu'on lit AVANT d'avoir reconnu l'objet (voir `dd_identification` et `est_identifie`).
-@export var nom_non_identifie: String = "Objet inconnu"
+@export var nom_non_identifie: String = Traduction.texte("Objet inconnu")
 ## L'état de CET exemplaire : faux tant qu'on ne l'a pas reconnu (le parchemin qu'on a déchiffré, la potion qu'on a goûtée). Le DD, lui, est une propriété du MODÈLE : deux épées identiques le portent, mais l'une peut être reconnue et l'autre pas.
 @export var est_identifie: bool = true
 ## Le DD pour reconnaître l'objet : le seuil qu'un jet de compétence — Connaissance — doit atteindre
@@ -115,7 +119,7 @@ func peut_etre_jete() -> bool:
 func raison_de_ne_pas_etre_jete() -> String:
 	if peut_etre_jete():
 		return ""
-	return "%s est un objet de quête : on ne s'en défait pas." % get_nom_affiche()
+	return Traduction.texte("%s est un objet de quête : on ne s'en défait pas.") % get_nom_affiche()
 
 # --- INVENTAIRE & ÉQUIPEMENT ---
 @export_group("Inventaire et Équipement")
@@ -853,7 +857,7 @@ func _payer_usage(index: int) -> Dictionary:
 	if charges_plafond > 0 and charges_actuelles <= 0 and detruire_si_vide > 0:
 		if DiceUtils.random_int(1, 100) <= detruire_si_vide:
 			compte_rendu["detruit"] = true
-			compte_rendu["phrase"] = "%s se consume en servant : il n'en reste rien." % get_nom_affiche()
+			compte_rendu["phrase"] = Traduction.texte("%s se consume en servant : il n'en reste rien.") % get_nom_affiche()
 	return compte_rendu
 
 
@@ -893,7 +897,7 @@ func briser_le_pouvoir(index: int) -> String:
 	if index < 0 or index >= capacites_octroyees.size():
 		return ""
 	var pouvoir: FicheCapacite = capacites_octroyees[index]
-	var nom_pouvoir := "son pouvoir"
+	var nom_pouvoir := Traduction.texte("son pouvoir")
 	if pouvoir != null and not pouvoir.nom.is_empty():
 		nom_pouvoir = pouvoir.nom
 	capacites_octroyees.remove_at(index)
@@ -911,7 +915,7 @@ func briser_le_pouvoir(index: int) -> String:
 		plafond_des_pouvoirs.remove_at(index)
 	if index < usages_restants.size():
 		usages_restants.remove_at(index)
-	return "%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable." % [
+	return Traduction.texte("%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable.") % [
 		get_nom_affiche(), nom_pouvoir
 	]
 
@@ -927,7 +931,9 @@ func get_charges_texte() -> String:
 
 ## Retourne le nom affiché selon si l'objet est identifié ou non
 func get_nom_affiche() -> String:
-	return nom if est_identifie else nom_non_identifie
+	if est_identifie:
+		return Traduction.texte_de(self, "nom", nom)
+	return Traduction.texte_de(self, "nom_non_identifie", nom_non_identifie)
 
 
 ## Ce qu'on lit de l'objet : sa description d'attente tant qu'il n'est pas reconnu (voir
@@ -935,8 +941,8 @@ func get_nom_affiche() -> String:
 ## Un objet identifié, ou dont l'attente n'est pas écrite, rend la description complète.
 func get_description_affichee() -> String:
 	if est_identifie or description_non_identifiee.strip_edges().is_empty():
-		return description
-	return description_non_identifiee
+		return Traduction.texte_de(self, "description", description)
+	return Traduction.texte_de(self, "description_non_identifiee", description_non_identifiee)
 
 
 ## Copie possédable de l'objet, avec ses propres dictionnaires et tableaux.
@@ -951,6 +957,10 @@ func get_description_affichee() -> String:
 ## différentes (« 3d10 »).
 func creer_copie() -> FicheItem:
 	var copie: FicheItem = duplicate() as FicheItem
+	# La copie perd son chemin de fichier : elle reçoit donc ici le suffixe de clé que ce chemin imposait, sinon
+	# un objet du classeur d100 prendrait la clé de l'objet de même `id` du d20 (voir Traduction.identifiant_de).
+	copie.suffixe_de_cle = Traduction.suffixe_du_chemin(resource_path) if not resource_path.is_empty() \
+		else suffixe_de_cle
 	copie.proprietes = proprietes.duplicate()
 	copie.stats_requirements = stats_requirements.duplicate()
 	copie.classes_autorisees = classes_autorisees.duplicate()
@@ -1086,7 +1096,7 @@ func get_degats_texte() -> String:
 	if not abrege.is_empty():
 		texte += " + " + abrege
 	if est_finesse():
-		texte += " (finesse)"
+		texte += Traduction.texte(" (finesse)")
 	return texte
 
 ## Résumé des modificateurs passifs, prêt à afficher (ex: "CA +1, FOR +2, Rés. Feu +20").
@@ -1099,10 +1109,10 @@ func get_bonus_texte() -> String:
 	# La DEXTÉRITÉ MAXIMALE, quand elle est déclarée : la seule ligne qui ne donne rien — elle LIMITE.
 	# -1 (le défaut) veut dire « aucune limite » et ne s'écrit donc pas.
 	if max_dexterity_bonus >= 0:
-		morceaux.append("Dextérité max : +%d" % max_dexterity_bonus)
+		morceaux.append(Traduction.texte("Dextérité max : +%d") % max_dexterity_bonus)
 	_ajouter_modificateur(morceaux, GameConstants.get_nom_attaque(), bonus_attaque)
-	_ajouter_modificateur(morceaux, "Att. sorts", spell_attack_bonus)
-	_ajouter_modificateur(morceaux, "Dégâts", bonus_degats)
+	_ajouter_modificateur(morceaux, Traduction.texte("Att. sorts"), spell_attack_bonus)
+	_ajouter_modificateur(morceaux, Traduction.texte("Dégâts"), bonus_degats)
 	_ajouter_modificateur(morceaux, "FOR", bonus_force)
 	_ajouter_modificateur(morceaux, "DEX", bonus_dexterite)
 	_ajouter_modificateur(morceaux, "CON", bonus_constitution)
@@ -1117,14 +1127,14 @@ func get_bonus_texte() -> String:
 	_ajouter_modificateur(morceaux, "REF", bonus_reflexe)
 	_ajouter_modificateur(morceaux, "VOL", bonus_volonte)
 	_ajouter_modificateur(morceaux, "RM", bonus_mr)
-	_ajouter_modificateur(morceaux, "RM états", bonus_statuts_resistance)
+	_ajouter_modificateur(morceaux, Traduction.texte("RM états"), bonus_statuts_resistance)
 	_ajouter_modificateur(morceaux, "DIS", bonus_dissimulation)
 	_ajouter_modificateur(morceaux, "MAG", bonus_magie)
 	_ajouter_modificateur(morceaux, "MDF", bonus_mdf)
 	for type_degat in bonus_resistances:
-		_ajouter_modificateur(morceaux, "Rés. " + GameConstants.get_nom_type_degats(type_degat), bonus_resistances[type_degat])
+		_ajouter_modificateur(morceaux, Traduction.texte("Rés. ") + GameConstants.get_nom_type_degats(type_degat), bonus_resistances[type_degat])
 	for type_degat in bonus_reductions:
-		_ajouter_modificateur(morceaux, "Réd. " + GameConstants.get_nom_type_degats(type_degat), bonus_reductions[type_degat])
+		_ajouter_modificateur(morceaux, Traduction.texte("Réd. ") + GameConstants.get_nom_type_degats(type_degat), bonus_reductions[type_degat])
 	# L'ÉTAT QUE L'OBJET DONNE À QUI LE PORTE (voir statut_porte) : il s'annonce comme les autres lignes,
 	# mais sans signe — ce n'est pas un bonus chiffré, c'est un état qui agit tout seul.
 	if not statut_porte.is_empty():
@@ -1162,29 +1172,29 @@ func get_classes_autorisees_effectives() -> Array[GameConstants.Classes]:
 ## interdit (voir GameState.raison_de_ne_pas_retirer).
 func raison_de_ne_pas_porter(entite: FicheEntite) -> String:
 	if entite == null:
-		return "Personnage inconnu."
+		return Traduction.texte("Personnage inconnu.")
 	if not GameConstants.groupe_autorise_classe(restriction_groupe, entite.classe):
-		return "%s est réservé aux %s — %s n'en fait pas partie." % [
+		return Traduction.texte("%s est réservé aux %s — %s n'en fait pas partie.") % [
 			get_nom_affiche(), GameConstants.get_nom_groupe(restriction_groupe).to_lower(), entite.nom
 		]
 	if not classes_autorisees.is_empty() and not (GameConstants.Classes.ALL in classes_autorisees):
 		if not classes_autorisees.has(entite.classe):
-			return "%s est réservé à certaines classes — %s n'en fait pas partie." % [
+			return Traduction.texte("%s est réservé à certaines classes — %s n'en fait pas partie.") % [
 				get_nom_affiche(), entite.nom
 			]
 	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
 		if not races_autorisees.has(entite.race):
-			return "%s est réservé à certaines races — %s n'en fait pas partie." % [
+			return Traduction.texte("%s est réservé à certaines races — %s n'en fait pas partie.") % [
 				get_nom_affiche(), entite.nom
 			]
 	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
 		if not alignements_autorises.has(entite.alignement):
-			return "%s est réservé à certains alignements — %s n'en fait pas partie." % [
+			return Traduction.texte("%s est réservé à certains alignements — %s n'en fait pas partie.") % [
 				get_nom_affiche(), entite.nom
 			]
 	var manque := _premier_pre_requis_manquant(entite)
 	if not manque.is_empty():
-		return "%s demande %s." % [get_nom_affiche(), manque]
+		return Traduction.texte("%s demande %s.") % [get_nom_affiche(), manque]
 	return ""
 
 
@@ -1200,7 +1210,7 @@ func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 			continue
 		var valeur := entite.get_stat_totale(str(cles[index]))
 		if valeur < minimum:
-			return "%d en %s (il a %d)" % [
+			return Traduction.texte("%d en %s (il a %d)") % [
 				minimum, GameConstants.get_nom_caracteristique(str(cles[index])), valeur
 			]
 	return ""
@@ -1210,7 +1220,7 @@ func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 func get_penalite_texte() -> String:
 	if penalite_armure == 0:
 		return ""
-	return "Pénalité d'armure %s" % GameConstants.formater_modificateur(-abs(penalite_armure))
+	return Traduction.texte("Pénalité d'armure %s") % GameConstants.formater_modificateur(-abs(penalite_armure))
 
 
 ## Conditions d'utilisation mises en forme (classes, races, alignements, prérequis).
@@ -1226,25 +1236,25 @@ func get_restrictions_texte() -> String:
 		var noms := PackedStringArray()
 		for classe in classes_autorisees:
 			noms.append(DefinitionsPersonnage.nom_de_classe(classe))
-		morceaux.append("Classes : " + ", ".join(noms))
+		morceaux.append(Traduction.texte("Classes : ") + ", ".join(noms))
 
 	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
 		var noms := PackedStringArray()
 		for race in races_autorisees:
 			noms.append(DefinitionsPersonnage.nom_de_race(race))
-		morceaux.append("Races : " + ", ".join(noms))
+		morceaux.append(Traduction.texte("Races : ") + ", ".join(noms))
 
 	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
 		var noms := PackedStringArray()
 		for alignement in alignements_autorises:
 			noms.append(GameConstants.get_nom_alignement(alignement))
-		morceaux.append("Alignements : " + ", ".join(noms))
+		morceaux.append(Traduction.texte("Alignements : ") + ", ".join(noms))
 
 	# stats_requirements = [STR, DEX, CON, INT, SAG, CHA, NIVEAU]
-	var noms_prerequis := ["FOR", "DEX", "CON", "INT", "SAG", "CHA", "Niv."]
+	var noms_prerequis := ["FOR", "DEX", "CON", "INT", "SAG", "CHA", Traduction.texte("Niv.")]
 	for i in range(mini(stats_requirements.size(), noms_prerequis.size())):
 		if stats_requirements[i] > 0:
-			morceaux.append("%s %d min." % [noms_prerequis[i], stats_requirements[i]])
+			morceaux.append(Traduction.texte("%s %d min.") % [noms_prerequis[i], stats_requirements[i]])
 
 	return "   ".join(morceaux)
 

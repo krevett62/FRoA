@@ -1,0 +1,389 @@
+extends Node
+
+## LA TRADUCTION DES TEXTES — LE MÉCANISME, PAS LES TRADUCTIONS.
+##
+## Ce qui est éprouvé ici : un texte passé par `Traduction` change quand la langue change, et revient à sa
+## source française quand elle n'a rien à dire ; les textes des fiches passent par la même porte ; les
+## catalogues de `Languages/` portent bien ce que le jeu sait lire.
+##
+## ⚠️ AUCUN TEXTE DU JEU N'EST RECOPIÉ ICI. Les traductions d'essai sont inventées et posées EN MÉMOIRE pour la
+## durée de l'essai (`_traduire`) : changer un libellé, un nom de monstre ou une formule du journal ne fait
+## donc pas tomber ce fichier. Ce qui est lu du projet l'est par ses constantes
+## (`JournalDeCombat.MOT_DU_JET`), ses fonctions (`Traduction.cle_de_donnee`) et ses fichiers.
+##
+## ⚠️ LA LANGUE EST GLOBALE, COMME LE SYSTÈME DE RÈGLES : chaque essai la rend au français, et `_debut` la
+## repose avant de commencer — un essai interrompu ne laisse pas les suivants en anglais.
+
+var echecs: Array[String] = []
+
+
+## ==============================================================================
+## OUTILS DE TEST
+## ==============================================================================
+
+func _debut(nom_test: String) -> void:
+	echecs.clear()
+	SocleDuProjet.rendre()
+	# ⚠️⚠️ LES TROIS CHEMINS D'ÉCRITURE SONT REDIRIGÉS : ce fichier écrit dans les options (Options.chemin).
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://regions_test"
+	print("--- %s ---" % nom_test)
+
+
+func _fin(nom_test: String) -> void:
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	if echecs.is_empty():
+		print("OK : ", nom_test)
+		return
+	for message in echecs:
+		push_error("%s -> %s" % [nom_test, message])
+	assert(echecs.is_empty(), "%s : %d vérification(s) en échec" % [nom_test, echecs.size()])
+
+
+func _verifier(condition: bool, message: String) -> void:
+	if not condition:
+		echecs.append(message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	if valeur != attendu:
+		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
+
+
+## Pose une traduction d'essai pour une langue, en mémoire : rien n'est écrit, rien n'est importé.
+## Rend la langue pour que l'appelant la remette au français (c'est `_fin` qui s'en assure).
+func _traduire(langue: String, messages: Dictionary) -> String:
+	var traduction := Translation.new()
+	traduction.locale = langue
+	for source in messages:
+		traduction.add_message(str(source), str(messages[source]))
+	TranslationServer.add_translation(traduction)
+	return langue
+
+
+## ==============================================================================
+## 1. UN TEXTE PASSE PAR LA LANGUE, ET RETOMBE SUR SA SOURCE
+## ==============================================================================
+
+func test_un_texte_suit_la_langue_et_retombe_sur_la_source() -> void:
+	_debut("Un texte suit la langue, et retombe sur sa source quand elle ne dit rien")
+
+	# ⚠️ UNE CLÉ INVENTÉE POUR L'ESSAI : elle n'appartient à aucun catalogue du projet.
+	var source := "phrase d'essai qui n'existe nulle part"
+	_egal(Traduction.texte(source), source, "En français, le texte est la source elle-même")
+
+	_traduire("en", { source: "a test sentence that exists nowhere" })
+	Traduction.choisir("en")
+	_egal(
+		Traduction.texte(source), "a test sentence that exists nowhere",
+		"En anglais, le texte traduit remplace la source"
+	)
+	_egal(
+		Traduction.texte("une autre phrase sans traduction"), "une autre phrase sans traduction",
+		"Sans traduction pour cette clé, le texte français reste"
+	)
+	_egal(Traduction.texte(""), "", "Un texte vide reste vide")
+
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_egal(Traduction.texte(source), source, "Revenu en français, le texte est de nouveau la source")
+
+	_fin("Un texte suit la langue, et retombe sur sa source quand elle ne dit rien")
+
+
+## Les valeurs se posent APRÈS la traduction : une langue qui retourne sa phrase (`%2$s ... %1$s`) doit
+## pouvoir le faire — sinon « X attaque Y » deviendrait « Y attaque X » chez elle.
+func test_les_valeurs_se_posent_apres_la_traduction() -> void:
+	_debut("Les valeurs d'un texte traduit se posent après la traduction")
+
+	var source := "%s avant %s"
+	_traduire("en", { source: "%2$s BEFORE %1$s" })
+	Traduction.choisir("en")
+	_egal(
+		Traduction.texte_formate(source, ["un", "deux"]), "deux BEFORE un",
+		"Le traducteur choisit l'ordre de ses valeurs"
+	)
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_egal(
+		Traduction.texte_formate(source, ["un", "deux"]), "un avant deux",
+		"…et en français, l'ordre de la source revient"
+	)
+
+	_fin("Les valeurs d'un texte traduit se posent après la traduction")
+
+
+## ==============================================================================
+## 2. LE JOURNAL DE COMBAT PASSE PAR LA LANGUE
+## ==============================================================================
+
+## Le journal est le texte le plus lu d'un combat : c'est lui qui doit suivre la langue. On éprouve le mot du
+## dé, qui est une CONSTANTE du projet (`JournalDeCombat.MOT_DU_JET`) : si l'auteur change sa phrase, l'essai
+## ne change pas avec elle.
+func test_le_journal_de_combat_suit_la_langue() -> void:
+	_debut("Une ligne du journal de combat suit la langue")
+
+	var resultat := ResultatAttaque.new()
+	resultat.issue = ResultatAttaque.Issue.TOUCHE
+	resultat.degats = 5
+	resultat.jet = 12
+	resultat.attaque = 15
+	resultat.defense = 12
+	resultat.valide = true
+
+	var mot := JournalDeCombat.MOT_DU_JET
+	var ligne_fr := JournalDeCombat.ligne_attaque("Alpha", "Beta", resultat, "")
+	_verifier(ligne_fr.contains(mot), "En français, la ligne dit son mot du dé : « %s »" % ligne_fr)
+
+	_traduire("en", { mot: "ZZROLL" })
+	Traduction.choisir("en")
+	var ligne_en := JournalDeCombat.ligne_attaque("Alpha", "Beta", resultat, "")
+	_verifier(ligne_en.contains("ZZROLL"), "En anglais, le journal écrit la traduction : « %s »" % ligne_en)
+	_verifier(
+		not ligne_en.contains(mot),
+		"…et n'écrit plus le mot français : « %s »" % ligne_en
+	)
+
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_egal(
+		JournalDeCombat.ligne_attaque("Alpha", "Beta", resultat, ""), ligne_fr,
+		"Revenu en français, la ligne est exactement celle du départ"
+	)
+
+	_fin("Une ligne du journal de combat suit la langue")
+
+
+## ==============================================================================
+## 3. LES TEXTES DES FICHES PASSENT PAR LA LANGUE
+## ==============================================================================
+
+## Un objet du catalogue, lu sur le disque — jamais nommé en dur : le premier `.tres` d'objet qui porte un nom
+## et une description fait l'affaire. On éprouve que le NOM lu par les écrans (`get_nom_affiche`) et la
+## DESCRIPTION (`get_description_affichee`) passent par la langue, ainsi que sur une COPIE possédée — c'est
+## elle que le joueur promène dans son sac, et elle a perdu son chemin de fichier.
+func test_les_textes_des_objets_suivent_la_langue() -> void:
+	_debut("Le nom et la description d'un objet suivent la langue, copie comprise")
+
+	var modele: FicheItem = null
+	for chemin in _tres_de("res://Resources/Items"):
+		var fiche := load(chemin) as FicheItem
+		if fiche != null and not fiche.nom.is_empty() and not fiche.description.is_empty() \
+				and not fiche.id.is_empty():
+			modele = fiche
+			break
+	if modele == null:
+		_verifier(false, "Aucune fiche d'objet lisible dans res://Resources/Items")
+		_fin("Le nom et la description d'un objet suivent la langue, copie comprise")
+		return
+
+	var cle_du_nom := Traduction.cle_de_donnee(modele, "nom")
+	var cle_de_la_description := Traduction.cle_de_donnee(modele, "description")
+	_verifier(not cle_du_nom.is_empty(), "Un objet du catalogue a une clé de traduction (%s)" % cle_du_nom)
+
+	var copie: FicheItem = modele.creer_copie()
+	_egal(
+		Traduction.cle_de_donnee(copie, "nom"), cle_du_nom,
+		"La copie possédée porte la MÊME clé que son modèle (son `id`, pas son chemin de fichier)"
+	)
+
+	_egal(modele.get_nom_affiche(), modele.nom, "En français, le nom affiché est celui de la fiche")
+	_egal(
+		copie.get_description_affichee(), modele.description,
+		"En français, la description affichée est celle de la fiche"
+	)
+
+	_traduire("en", { cle_du_nom: "NOM TRADUIT", cle_de_la_description: "DESCRIPTION TRADUITE" })
+	Traduction.choisir("en")
+	_egal(modele.get_nom_affiche(), "NOM TRADUIT", "En anglais, le nom affiché est la traduction")
+	_egal(copie.get_nom_affiche(), "NOM TRADUIT", "…et la copie possédée dit la même chose")
+	_egal(
+		copie.get_description_affichee(), "DESCRIPTION TRADUITE",
+		"En anglais, la description affichée est la traduction"
+	)
+
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_egal(modele.get_nom_affiche(), modele.nom, "Revenu en français, la fiche redit son nom")
+
+	_fin("Le nom et la description d'un objet suivent la langue, copie comprise")
+
+
+## ==============================================================================
+## 3 bis. UNE FICHE D'UN AUTRE SYSTÈME PORTE LE SUFFIXE DE SON DOSSIER
+## ==============================================================================
+
+## Deux systèmes rangent des fiches de MÊME identifiant dans deux dossiers (`d100_ps4`, `d20_wizardry`) : sans
+## suffixe, elles se disputeraient la même clé. On lit pour cela la PREMIÈRE fiche du dossier — jamais nommée
+## en dur — et on éprouve que sa copie possédée, qui a perdu son chemin de fichier, porte la même clé.
+func test_les_fiches_d_un_autre_systeme_prennent_le_suffixe_de_leur_dossier() -> void:
+	_debut("Une fiche du classeur d100 prend le suffixe de son dossier, copie comprise")
+
+	var modele: FicheItem = null
+	for chemin in _tres_de("res://Resources/Items/d100_ps4"):
+		var fiche := load(chemin) as FicheItem
+		if fiche != null and not fiche.id.is_empty():
+			modele = fiche
+			break
+	if modele == null:
+		_fin("Une fiche du classeur d100 prend le suffixe de son dossier, copie comprise")
+		return
+
+	var cle := Traduction.cle_de_donnee(modele, "nom")
+	_verifier(
+		cle.contains(modele.id + Traduction.SUFFIXE_PS4),
+		"La clé de la fiche porte le suffixe de son dossier (%s)" % cle
+	)
+	_egal(
+		Traduction.cle_de_donnee(modele.creer_copie(), "nom"), cle,
+		"La copie possédée garde la clé de son modèle, suffixe compris"
+	)
+	_egal(
+		Traduction.suffixe_du_chemin("res://Resources/Items/d20_custom/exemple.tres"), "",
+		"Une fiche du d20 garde sa clé nue"
+	)
+
+	_fin("Une fiche du classeur d100 prend le suffixe de son dossier, copie comprise")
+
+
+## ==============================================================================
+## 4. LES CATALOGUES PORTENT CE QUE LE JEU SAIT LIRE
+## ==============================================================================
+
+## Les deux catalogues de `Languages/` : ceux que le jeu regarde vraiment. On y cherche un texte de SCÈNE (lu
+## dans le `.tscn`, jamais recopié ici) et la clé d'un OBJET du catalogue — donc ce que
+## `Outils/extraire_les_textes.gd` a produit, relu par le même chemin que le jeu.
+func test_les_catalogues_portent_les_textes_du_projet() -> void:
+	_debut("Les catalogues de Languages/ portent un texte de scène et un texte de fiche")
+
+	var textes_d_interface := _cles_du_catalogue("res://Languages/interface.csv")
+	var cles_de_donnees := _cles_du_catalogue("res://Languages/donnees.csv")
+	_verifier(not textes_d_interface.is_empty(), "interface.csv porte des textes")
+	_verifier(not cles_de_donnees.is_empty(), "donnees.csv porte des clés")
+
+	# Un texte de scène : le premier `text` non vide de la première scène du menu. Il est lu dans le fichier.
+	var texte_de_scene := _premier_texte_de_scene("res://Scenes/Menu")
+	if not texte_de_scene.is_empty():
+		_verifier(
+			textes_d_interface.has(texte_de_scene),
+			"Un texte de scène est dans interface.csv : « %s »" % texte_de_scene
+		)
+		# ⚠️ C'EST LA CLÉ QUE GODOT LIT TOUT SEUL : un `Control` dont le `text` vaut cette clé se traduit sans
+		# une ligne de code (auto-traduction). On éprouve donc que le serveur de traductions la rend.
+		_verifier(
+			String(TranslationServer.translate(texte_de_scene)) == texte_de_scene,
+			"Sans traduction pour cette clé, Godot rend le texte lui-même"
+		)
+
+	# Une clé de fiche : celle d'un objet réel du catalogue, calculée par le jeu.
+	for chemin in _tres_de("res://Resources/Items"):
+		var fiche := load(chemin) as FicheItem
+		if fiche == null or fiche.nom.is_empty():
+			continue
+		var cle := Traduction.cle_de_donnee(fiche, "nom")
+		_verifier(cles_de_donnees.has(cle), "donnees.csv porte la clé du nom d'un objet : %s" % cle)
+		break
+
+	_fin("Les catalogues de Languages/ portent un texte de scène et un texte de fiche")
+
+
+## ==============================================================================
+## 5. LA LANGUE SE CHOISIT, SE RANGE, ET SE REND
+## ==============================================================================
+
+func test_la_langue_se_range_dans_les_options() -> void:
+	_debut("La langue choisie se range dans les options, et un code inconnu retombe sur la source")
+
+	Options.set_langue("en")
+	_egal(Options.get_langue(), "en", "La langue écrite se relit")
+	# ⚠️ « en » n'a pas de catalogue ICI : le démarrage ne doit donc pas laisser le jeu dans une langue que
+	# personne ne parle — il retombe sur la source.
+	Traduction.appliquer_la_langue_des_options()
+	_egal(
+		Traduction.langue(), Traduction.LANGUE_SOURCE,
+		"Un code sans catalogue laisse le jeu dans sa langue source"
+	)
+
+	Options.set_langue("")
+	Traduction.appliquer_la_langue_des_options()
+	_egal(Traduction.langue(), Traduction.LANGUE_SOURCE, "Un code vide laisse le jeu dans sa langue source")
+
+	# Les langues proposées : la source, toujours, et chaque code doublé d'un nom lisible.
+	var langues := Traduction.langues()
+	_verifier(langues.has(Traduction.LANGUE_SOURCE), "La langue source est toujours proposée")
+	_verifier(
+		Traduction.nom_de_langue(Traduction.LANGUE_SOURCE) != Traduction.LANGUE_SOURCE,
+		"La langue source a un nom lisible dans la liste des options"
+	)
+	_egal(Traduction.nom_de_langue("xx"), "xx", "Une langue sans nom connu se nomme par son code")
+
+	_fin("La langue choisie se range dans les options, et un code inconnu retombe sur la source")
+
+
+## ⚠️⚠️ LE SOCLE REND AUSSI LA LANGUE : c'est lui qui empêche un essai interrompu de laisser les suivants en
+## anglais (voir Tests/socle_du_projet.gd).
+func test_le_socle_rend_la_langue() -> void:
+	_debut("Le socle du projet rend la langue du jeu")
+
+	Traduction.choisir("en")
+	_egal(Traduction.langue(), "en", "La langue a bien changé")
+	SocleDuProjet.rendre()
+	_egal(Traduction.langue(), Traduction.LANGUE_SOURCE, "Le socle du projet rend la langue source")
+
+	_fin("Le socle du projet rend la langue du jeu")
+
+
+## ==============================================================================
+## LES LECTURES DE FICHIERS
+## ==============================================================================
+
+## Les clés d'un catalogue CSV, dans un dictionnaire pour la recherche.
+func _cles_du_catalogue(chemin: String) -> Dictionary:
+	var cles := {}
+	if not FileAccess.file_exists(chemin):
+		return cles
+	var fichier := FileAccess.open(chemin, FileAccess.READ)
+	if fichier == null:
+		return cles
+	fichier.get_csv_line()
+	while not fichier.eof_reached():
+		var champs := fichier.get_csv_line()
+		if not champs.is_empty() and not champs[0].is_empty():
+			cles[champs[0]] = true
+	fichier.close()
+	return cles
+
+
+## Les `.tres` d'un dossier, triés.
+func _tres_de(dossier: String) -> Array[String]:
+	var trouves: Array[String] = []
+	var acces := DirAccess.open(dossier)
+	if acces == null:
+		return trouves
+	for sous_dossier in acces.get_directories():
+		trouves.append_array(_tres_de("%s/%s" % [dossier, sous_dossier]))
+	for fichier in acces.get_files():
+		if fichier.get_extension() == "tres":
+			trouves.append("%s/%s" % [dossier, fichier])
+	trouves.sort()
+	return trouves
+
+
+## Le premier `text` lisible d'une scène du dossier : c'est la forme sous laquelle un texte d'écran vit dans un
+## `.tscn`, et la clé que Godot demandera tout seul.
+func _premier_texte_de_scene(dossier: String) -> String:
+	var acces := DirAccess.open(dossier)
+	if acces == null:
+		return ""
+	var fichiers := acces.get_files()
+	fichiers.sort()
+	for fichier in fichiers:
+		if fichier.get_extension() != "tscn":
+			continue
+		# Un texte SIMPLE : une seule ligne, sans guillemet ni échappement — c'est exactement ce que
+		# l'extracteur range tel quel dans le catalogue.
+		var motif := RegEx.new()
+		motif.compile("(?m)^text = \"([^\"]{4,60})\"$")
+		for trouve in motif.search_all(FileAccess.get_file_as_string("%s/%s" % [dossier, fichier])):
+			var texte := trouve.get_string(1)
+			if not texte.contains("\n"):
+				return texte
+	return ""

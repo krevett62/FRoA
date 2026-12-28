@@ -17,7 +17,7 @@ extends Resource
 ## L'identifiant de la région (le slug) : celui que les liaisons entre régions et les sauvegardes citent.
 @export var id: String = ""
 ## Le nom que le joueur lit sur la carte.
-@export var nom: String = "Les Terres Oubliées"
+@export var nom: String = Traduction.texte("Les Terres Oubliées")
 ## Une phrase pour l'auteur : ce qu'on trouve ici. Aucune règle ne la lit.
 @export_multiline var description: String = ""
 ## Image de fond de la carte. Les positions des sites (FicheSite.position_carte) sont

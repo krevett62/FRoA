@@ -35,9 +35,9 @@ var groupe_qualites: ButtonGroup = ButtonGroup.new()
 
 func _ready() -> void:
 	if label_titre != null:
-		label_titre.text = "Auberge du Sanglier Endormi"
+		label_titre.text = Traduction.texte("Auberge du Sanglier Endormi")
 		if GameState.site_actuel != null:
-			label_titre.text = "Auberge — %s" % GameState.site_actuel.nom
+			label_titre.text = Traduction.texte("Auberge — %s") % GameState.site_actuel.nom
 
 	_construire_qualites()
 
@@ -81,8 +81,8 @@ func _installer_la_preparation() -> void:
 	var parent := btn_retour.get_parent()
 	btn_preparation = Button.new()
 	btn_preparation.name = "BtnPreparerSorts"
-	btn_preparation.text = "Préparer les sorts…"
-	btn_preparation.tooltip_text = "Préparer les sorts de l'équipe pour la sortie."
+	btn_preparation.text = Traduction.texte("Préparer les sorts…")
+	btn_preparation.tooltip_text = Traduction.texte("Préparer les sorts de l'équipe pour la sortie.")
 	btn_preparation.focus_mode = Control.FOCUS_NONE
 	btn_preparation.pressed.connect(_on_preparer_les_sorts)
 	parent.add_child(btn_preparation)
@@ -97,7 +97,7 @@ func _on_preparer_les_sorts() -> void:
 		return
 	var lieu := label_titre.text if label_titre != null else ""
 	if not popup_preparation.ouvrir(_get_membres(), lieu):
-		_ecrire_message("Personne n'a de sorts à préparer dans cette équipe.", false)
+		_ecrire_message(Traduction.texte("Personne n'a de sorts à préparer dans cette équipe."), false)
 
 
 ## ==============================================================================
@@ -210,11 +210,11 @@ func _rafraichir_membres() -> void:
 
 	var membres := _get_membres()
 	if label_membres != null:
-		label_membres.text = "À héberger (%d)" % membres.size()
+		label_membres.text = Traduction.texte("À héberger (%d)") % membres.size()
 
 	if membres.is_empty():
 		var vide := Label.new()
-		vide.text = "Aucune équipe à l'auberge. Ramène une expédition ou choisis une équipe au hub."
+		vide.text = Traduction.texte("Aucune équipe à l'auberge. Ramène une expédition ou choisis une équipe au hub.")
 		vide.modulate = COULEUR_INFO
 		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vide.custom_minimum_size = Vector2(500, 0)
@@ -261,12 +261,12 @@ func _rafraichir_prix() -> void:
 		Repos.get_texte_cout(qualite_selectionnee, nb, _majoration())
 	]
 	if not abordable:
-		texte += " — il manque %d po" % (cout - GameState.gold)
+		texte += Traduction.texte(" — il manque %d po") % (cout - GameState.gold)
 	label_cout.text = texte
 	label_cout.modulate = COULEUR_INFO if abordable else COULEUR_ECHEC
 
 	btn_dormir.disabled = not abordable
-	btn_dormir.tooltip_text = "" if abordable else "Il manque %d po." % (cout - GameState.gold)
+	btn_dormir.tooltip_text = "" if abordable else Traduction.texte("Il manque %d po.") % (cout - GameState.gold)
 
 
 ## ==============================================================================
@@ -346,7 +346,7 @@ func _on_dormir_pressed() -> void:
 	var texte := str(resultat.message)
 	if not logs.is_empty():
 		texte += "\n" + "\n".join(logs)
-	texte += "\nVous vous réveillez : %s." % GameState.temps.get_texte()
+	texte += Traduction.texte("\nVous vous réveillez : %s.") % GameState.temps.get_texte()
 	_ecrire_message(texte, true)
 	_rafraichir()
 

@@ -40,8 +40,8 @@ static func cibles_en_clair(cibles: Array) -> String:
 	if noms.size() == 1:
 		return noms[0]
 	if noms.size() > 1:
-		return "toute l'équipe (%s)" % ", ".join(noms)
-	return "toute l'équipe"
+		return Traduction.texte("toute l'équipe (%s)") % ", ".join(noms)
+	return Traduction.texte("toute l'équipe")
 
 
 ## Question posée avant un geste qui touche toute l'équipe — « Utiliser Potion de soin sur toute
@@ -60,7 +60,7 @@ static func confirmer_sur_les_cibles(hote: Node, titre: String, verbe: String, s
 		return
 	var dialogue := ConfirmationDialog.new()
 	dialogue.title = titre
-	dialogue.dialog_text = "%s %s sur %s ?" % [verbe, sujet, cibles_en_clair(cibles)]
+	dialogue.dialog_text = Traduction.texte("%s %s sur %s ?") % [verbe, sujet, cibles_en_clair(cibles)]
 	dialogue.ok_button_text = verbe
 	dialogue.cancel_button_text = "Renoncer"
 	dialogue.exclusive = false
@@ -85,7 +85,7 @@ static func cibles_possibles(cap: FicheCapacite, perso: FicheEntite,
 	match cap.cible:
 		GameConstants.Target.SELF:
 			if cap.accepte_l_entite(perso):
-				lancements.append({ "libelle": "Lancer sur %s (soi)" % perso.nom, "cibles": [perso] })
+				lancements.append({ "libelle": Traduction.texte("Lancer sur %s (soi)") % perso.nom, "cibles": [perso] })
 		GameConstants.Target.ALL_ALLY:
 			# Seuls les membres du `targettype` de la capacité sont proposés ; `ALL` (le défaut) ne
 			# filtre rien.
@@ -96,17 +96,17 @@ static func cibles_possibles(cap: FicheCapacite, perso: FicheEntite,
 			if not compatibles.is_empty():
 				# Seul à pouvoir en profiter (aucune équipe : voir cibles_pour), le libellé nomme la
 				# personne au lieu de dire « toute l'équipe (1) ».
-				var libelle := "Lancer sur toute l'équipe (%d)" % compatibles.size()
+				var libelle := Traduction.texte("Lancer sur toute l'équipe (%d)") % compatibles.size()
 				if compatibles.size() == 1:
-					libelle = "Lancer sur %s (soi)" % compatibles[0].nom
+					libelle = Traduction.texte("Lancer sur %s (soi)") % compatibles[0].nom
 				lancements.append({ "libelle": libelle, "cibles": compatibles })
 		GameConstants.Target.ALLY:
 			for membre in membres:
 				if not cap.accepte_l_entite(membre):
 					continue
-				var libelle := "Lancer sur %s" % membre.nom
+				var libelle := Traduction.texte("Lancer sur %s") % membre.nom
 				if membre == perso:
-					libelle += " (soi)"
+					libelle += Traduction.texte(" (soi)")
 				lancements.append({ "libelle": libelle, "cibles": [membre] })
 
 	return lancements
@@ -197,13 +197,13 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 
 		# Le réveil : la cible était à terre et ses PV sont remontés au-dessus de zéro.
 		if etait_mort and cible.est_vivant():
-			phrases.append("%s revient à lui !" % cible.nom)
+			phrases.append(Traduction.texte("%s revient à lui !") % cible.nom)
 
 		# Les états levés : la règle complète vit dans la fiche (voir FicheCapacite.get_statuts_a_lever),
 		# qui ne rend que des états réellement portés par la cible. Ici, on les retire et on le dit.
 		for statut in cap.get_statuts_a_lever(cible.get_statuts_actifs()):
 			cible.retirer_statut(statut)
-			phrases.append("%s n'a plus « %s »" % [cible.nom, Statuts.get_nom(statut)])
+			phrases.append(Traduction.texte("%s n'a plus « %s »") % [cible.nom, Statuts.get_nom(statut)])
 
 	rapport["succes"] = true
 	rapport["phrases"] = phrases

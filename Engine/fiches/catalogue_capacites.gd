@@ -211,12 +211,12 @@ static func _identite(chemin: String) -> Dictionary:
 		var dans_une_chaine := false
 		for ligne in texte.substr(debut).split("\n"):
 			if not dans_une_chaine:
-				if ligne.begins_with("categorie = "):
-					var valeur := ligne.substr("categorie = ".length()).strip_edges()
+				if ligne.begins_with(Traduction.texte("categorie = ")):
+					var valeur := ligne.substr(Traduction.texte("categorie = ").length()).strip_edges()
 					if valeur.begins_with("\"") and valeur.ends_with("\"") and valeur.length() >= 2:
 						categorie = valeur.substr(1, valeur.length() - 2)
-				elif ligne.begins_with("systeme = "):
-					var brut := ligne.substr("systeme = ".length()).strip_edges()
+				elif ligne.begins_with(Traduction.texte("systeme = ")):
+					var brut := ligne.substr(Traduction.texte("systeme = ").length()).strip_edges()
 					if brut.is_valid_int():
 						systeme = brut.to_int()
 			var i := 0

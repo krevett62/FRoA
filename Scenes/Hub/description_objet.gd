@@ -46,14 +46,16 @@ static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 	var degats := item.get_degats_texte()
 	if not degats.is_empty():
 		lignes.append("")
-		lignes.append("Dégâts : [b]%s[/b]" % degats)
+		lignes.append(Traduction.texte_formate("Dégâts : [b]%s[/b]", [degats]))
 	if not item.proprietes.is_empty():
-		lignes.append("Propriétés : [b]%s[/b]" % item.get_nom_proprietes())
+		lignes.append(Traduction.texte_formate("Propriétés : [b]%s[/b]", [item.get_nom_proprietes()]))
 
 	lignes.append("")
 	var bonus := item.get_bonus_texte()
-	lignes.append("Bonus : %s" % (bonus if not bonus.is_empty() else "aucun"))
-	lignes.append("Poids : %.1f kg   ·   Valeur : %d po" % [item.poids, item.valeur_or])
+	lignes.append(Traduction.texte_formate("Bonus : %s",
+		[bonus if not bonus.is_empty() else Traduction.texte("aucun")]))
+	lignes.append(Traduction.texte_formate("Poids : %.1f kg   ·   Valeur : %d po",
+		[item.poids, item.valeur_or]))
 
 	var restrictions := item.get_restrictions_texte()
 	if not restrictions.is_empty():
@@ -64,13 +66,14 @@ static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 	# personne sous la main.
 	if perso != null and item.emplacement != GameConstants.SlotType.AUCUN:
 		lignes.append("")
-		lignes.append("[b]Sur %s :[/b]" % GameConstants.get_nom_slot(item.emplacement))
+		lignes.append(Traduction.texte_formate("[b]Sur %s :[/b]",
+			[GameConstants.get_nom_slot(item.emplacement)]))
 		if perso.equipement.get(item.emplacement) == item and not perso.inventaire.has(item):
-			lignes.append(_colorer("(déjà équipé)", COULEUR_INFOS))
+			lignes.append(_colorer(Traduction.texte("(déjà équipé)"), COULEUR_INFOS))
 		else:
 			var apercu := perso.get_apercu_equipement(item)
 			if apercu.is_empty():
-				lignes.append(_colorer("aucun changement de statistiques", COULEUR_INFOS))
+				lignes.append(_colorer(Traduction.texte("aucun changement de statistiques"), COULEUR_INFOS))
 			else:
 				for entree in apercu:
 					var couleur := COULEUR_INFOS

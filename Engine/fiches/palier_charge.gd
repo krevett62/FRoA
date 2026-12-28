@@ -34,7 +34,7 @@ extends Resource
 ## a_un_malus, et la parenthèse que Charge.get_detail_des_paliers omet alors entièrement).
 func get_resume() -> String:
     if effets.is_empty():
-        return "aucun malus"
+        return Traduction.texte("aucun malus")
     var parties := PackedStringArray()
     for effet in effets:
         if effet == null:
@@ -43,7 +43,7 @@ func get_resume() -> String:
             GameConstants.get_nom_cible_effet(effet.cible_stat), _valeur(effet.formule)
         ])
     if parties.is_empty():
-        return "aucun malus"
+        return Traduction.texte("aucun malus")
     return ", ".join(parties)
 
 

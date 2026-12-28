@@ -124,7 +124,7 @@ static func texte_des_pv(fiche: FicheEntite, pv_a_montrer: int = -1) -> String:
 	var vie := fiche.pv_actuels if pv_a_montrer < 0 else pv_a_montrer
 	return "%d/%d%s" % [
 		vie, fiche.get_pv_max_totale(),
-		"" if emprunt <= 0 else " (+%d temp.)" % emprunt,
+		"" if emprunt <= 0 else Traduction.texte(" (+%d temp.)") % emprunt,
 	]
 
 
@@ -230,7 +230,7 @@ func remplir_les_pastilles(conteneur: HBoxContainer, fiche: FicheEntite) -> void
 		if i == NB_EFFETS_MAX:
 			var reste := effets.size() - NB_EFFETS_MAX
 			conteneur.add_child(_creer_pastille("+%d" % reste, COULEUR_AUTRE,
-				"%d autre(s) état(s) — voir la fiche" % reste))
+				Traduction.texte("%d autre(s) état(s) — voir la fiche") % reste))
 			break
 		var entree: Dictionary = effets[i]
 		# Un état sans effet (la cachette) n'est ni un bonus ni un malus : il prend la couleur NEUTRE,
@@ -275,9 +275,9 @@ func _infobulle_effets(fiche: FicheEntite, effets: Array[Dictionary]) -> String:
 	if not fiche.est_vivant():
 		return "%s : %s" % [fiche.nom, _etat_de_chute(fiche)]
 	if effets.is_empty():
-		return "%s : aucun état en cours" % fiche.nom
+		return Traduction.texte("%s : aucun état en cours") % fiche.nom
 	var lignes := PackedStringArray()
-	lignes.append("%s — états en cours :" % fiche.nom)
+	lignes.append(Traduction.texte("%s — états en cours :") % fiche.nom)
 	for entree in effets:
 		lignes.append("• " + _infobulle_effet(entree))
 	return "\n".join(lignes)

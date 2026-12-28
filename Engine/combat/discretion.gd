@@ -95,11 +95,11 @@ static func get_texte(fuyard: FicheEntite, guetteur: FicheEntite, difficulte: in
 	var jet := resultat.get_texte(GameConstants.get_nom_competence(COMPETENCE)) if resultat != null else ""
 	if reussi:
 		if guetteur == null or difficulte <= 0:
-			return "%s se fond dans l'ombre — personne ne le regardait." % qui
-		return "%s se fond dans l'ombre : %s ne le voit pas.\n%s" % [qui, guetteur.nom, jet]
+			return Traduction.texte("%s se fond dans l'ombre — personne ne le regardait.") % qui
+		return Traduction.texte("%s se fond dans l'ombre : %s ne le voit pas.\n%s") % [qui, guetteur.nom, jet]
 	if guetteur == null:
-		return "%s cherche l'ombre, mais rien ne s'y prête." % qui
-	return "%s est repéré : %s le garde à l'œil (perception %d).\n%s" % [qui, guetteur.nom, difficulte, jet]
+		return Traduction.texte("%s cherche l'ombre, mais rien ne s'y prête.") % qui
+	return Traduction.texte("%s est repéré : %s le garde à l'œil (perception %d).\n%s") % [qui, guetteur.nom, difficulte, jet]
 
 
 ## ==============================================================================

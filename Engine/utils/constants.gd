@@ -802,11 +802,11 @@ static func get_jet_de(methode: MethodeCaracteristiques, puissance: PuissanceCar
 static func get_nom_puissance(puissance: PuissanceCaracteristiques) -> String:
 	match puissance:
 		PuissanceCaracteristiques.ELEVEE:
-			return "Élevée"
+			return Traduction.texte("Élevée")
 		PuissanceCaracteristiques.HEROIQUE:
-			return "Héroïque"
+			return Traduction.texte("Héroïque")
 		_:
-			return "Standard"
+			return Traduction.texte("Standard")
 
 
 ## Les six RESSOURCES de la partie : ce que la guilde consomme pour camper, crocheter, panser les blessures, lancer
@@ -948,7 +948,7 @@ const GROUPES_COMBINES: Dictionary = {
 ## LE NOM LONG d'une ressource, tel que le donnent les écrans de détail (« Ressources de camp »). Un
 ## identifiant inconnu revient tel quel : l'appelant décide de ce qu'il en fait, comme partout ici.
 static func get_nom_ressource(cle: String) -> String:
-	return str((RESSOURCES.get(cle, {}) as Dictionary).get("nom", cle))
+	return Traduction.texte(str((RESSOURCES.get(cle, {}) as Dictionary).get("nom", cle)))
 
 
 ## Les événements de « route calme » : quand il ne se passe rien sur une étape, on tire un élément de cette table au
@@ -1344,7 +1344,7 @@ enum ModeSauvegarde {
 ## Le nom du mode, tel qu'il s'écrit à l'écran (la liste des sauvegardes). Comme les noms de réserves
 ## (voir get_nom_reserve_magie), le mot vit ICI et nulle part ailleurs.
 static func get_nom_mode(mode: ModeSauvegarde) -> String:
-	return "MANUEL" if mode == ModeSauvegarde.MANUEL else "HARDCORE"
+	return Traduction.texte("MANUEL" if mode == ModeSauvegarde.MANUEL else "HARDCORE")
 
 ## L'ÉDITION du d20 : les trois donjons « d20 ascendant » que ce moteur sait faire tourner. Ce n'est pas un
 ## système de règles — la partie reste en d20 (voir SystemeRegles) —, c'est l'édition qui dit COMMENT les nombres
@@ -1444,18 +1444,18 @@ const NOMS_REPOS_TYPES: Dictionary = {
 }
 
 static func get_nom_repos_type(type: RestTypeValues) -> String:
-	return NOMS_REPOS_TYPES.get(type, "repos au jet")
+	return Traduction.texte(NOMS_REPOS_TYPES.get(type, "repos au jet"))
 
 ## Le nom d'une édition, pour le journal et les écrans. Rend « d20 » si l'édition est inconnue.
 static func get_nom_edition(edition: EditionD20) -> String:
 	match edition:
 		EditionD20.EDITION_3:
-			return "d20 (3e édition)"
+			return Traduction.texte("d20 (3e édition)")
 		EditionD20.EDITION_4:
-			return "d20 (4e édition)"
+			return Traduction.texte("d20 (4e édition)")
 		EditionD20.EDITION_5:
-			return "d20 (5e édition)"
-	return "d20"
+			return Traduction.texte("d20 (5e édition)")
+	return Traduction.texte("d20")
 
 ## Le système de règles PAR DÉFAUT du projet : la seule ligne à changer pour faire un jeu en d100.
 ##
@@ -1473,12 +1473,12 @@ const NOMS_SYSTEMES: Dictionary = {
 
 ## Nom court d'un système ("d20"), pour les journaux et les résumés.
 static func get_nom_systeme(systeme: SystemeRegles) -> String:
-	return NOMS_SYSTEMES.get(systeme, "d20")
+	return Traduction.texte(NOMS_SYSTEMES.get(systeme, "d20"))
 
 ## Le nom affiché de la réserve de magie : « TP » en d100 (points de technique du classeur
 ## d'origine), « MP » en d20. En interne la réserve reste `mp_*`.
 static func get_nom_reserve_magie() -> String:
-	return "TP" if GameState.systeme_de_regles == SystemeRegles.D100 else "MP"
+	return Traduction.texte("TP" if GameState.systeme_de_regles == SystemeRegles.D100 else "MP")
 
 
 ## Le nom affiché de la SECONDE RÉSERVE (`sp_actuels` / `sp_max`) : « SP », le nom de ses variables.
@@ -1490,7 +1490,7 @@ static func get_nom_reserve_magie() -> String:
 ## Comme les autres noms de réserves et de modes (voir get_nom_reserve_magie, get_nom_mode), le mot
 ## vit ici et nulle part ailleurs : les écrans et les journaux le lisent.
 static func get_nom_reserve_sp() -> String:
-	return "SP"
+	return Traduction.texte("SP")
 
 
 ## ==============================================================================
@@ -1502,11 +1502,11 @@ static func get_nom_reserve_sp() -> String:
 ## d'attaque : « Attaque » en d20, « Att » en d100. C'est de l'AFFICHAGE : la donnée ne change pas
 ## de champ.
 static func get_nom_defense() -> String:
-	return "Déf" if GameState.systeme_de_regles == SystemeRegles.D100 else "CA"
+	return Traduction.texte("Déf" if GameState.systeme_de_regles == SystemeRegles.D100 else "CA")
 
 
 static func get_nom_attaque() -> String:
-	return "Att" if GameState.systeme_de_regles == SystemeRegles.D100 else "Attaque"
+	return Traduction.texte("Att" if GameState.systeme_de_regles == SystemeRegles.D100 else "Attaque")
 
 
 ## Le malus d'encombrement dans l'échelle du système : 2 points en d20, 10 en d100. Seul le palier
@@ -1635,7 +1635,7 @@ const NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME: Dictionary = {
 static func get_nom_de_caracteristique(cle: String, systeme: int = -1) -> String:
 	var table: Dictionary = NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME.get(systeme, {})
 	if table.has(cle):
-		return str(table[cle])
+		return Traduction.texte(str(table[cle]))
 	return str(cle).capitalize()
 
 const NOMS_METHODES_CARACTERISTIQUES: Dictionary = {
@@ -1648,7 +1648,7 @@ const NOMS_METHODES_CARACTERISTIQUES: Dictionary = {
 ## Le paramètre est OBLIGATOIRE : la méthode est celle de la PARTIE, connue de
 ## `CreationPersonnage.get_methode()`.
 static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -> String:
-	return NOMS_METHODES_CARACTERISTIQUES.get(methode, "inconnue")
+	return Traduction.texte(NOMS_METHODES_CARACTERISTIQUES.get(methode, "inconnue"))
 
 ###########################
 ## Tables & Enums
@@ -2036,7 +2036,7 @@ const NOMS_MODES_MONTEE: Dictionary = {
 }
 
 static func get_nom_mode_montee(mode: ModeMontee) -> String:
-	return NOMS_MODES_MONTEE.get(mode, "montée au repos")
+	return Traduction.texte(NOMS_MODES_MONTEE.get(mode, "montée au repos"))
 
 
 ## LA VALEUR DE DÉPART d'un système : ce n'est PAS une règle, c'est le point de départ qu'une
@@ -2081,11 +2081,11 @@ enum Teleportation {
 static func get_nom_teleportation(teleportation: Teleportation) -> String:
 	match teleportation:
 		Teleportation.ENTREE_DONJON:
-			return "entrée du donjon"
+			return Traduction.texte("entrée du donjon")
 		Teleportation.SITE_CONNU:
-			return "lieu déjà connu"
+			return Traduction.texte("lieu déjà connu")
 		_:
-			return "aucune"
+			return Traduction.texte("aucune")
 
 enum Distance {
 	CLOSE = 1,  # Mêlée / Ligne de front (Portée >= 1)
@@ -2777,7 +2777,7 @@ const NOMS_TYPES_ENTITES: Dictionary = {
 
 ## Le nom lisible d'un type d'entité, pour les journaux, les fiches et les menus. Un type inconnu ne lève pas.
 static func get_nom_type_entite(type_entite: TypeEntite) -> String:
-	return NOMS_TYPES_ENTITES.get(type_entite, "Inconnu")
+	return Traduction.texte(NOMS_TYPES_ENTITES.get(type_entite, "Inconnu"))
 
 ## La règle unique d'appariement des types : un côté `ALL` laisse passer, sinon les deux types doivent
 ## être les mêmes. Toutes les portes du jeu passent par ici.
@@ -2968,12 +2968,12 @@ static func protection_percee(
 static func get_nom_matiere(matiere: Matiere) -> String:
 	match matiere:
 		Matiere.ARGENT:
-			return "Argentée"
+			return Traduction.texte("Argentée")
 		Matiere.ADAMANTINE:
-			return "Adamantine"
+			return Traduction.texte("Adamantine")
 		Matiere.AUCUNE:
-			return "Aucune"
-	return "Aucune"
+			return Traduction.texte("Aucune")
+	return Traduction.texte("Aucune")
 
 
 ## Le nom d'une rareté, tel qu'on l'écrirait dans un écran ou un journal. AUCUN a un nom lui aussi
@@ -2981,22 +2981,22 @@ static func get_nom_matiere(matiere: Matiere) -> String:
 static func get_nom_rarete(rarete: Rarete) -> String:
 	match rarete:
 		Rarete.AUCUN:
-			return "Aucune"
+			return Traduction.texte("Aucune")
 		Rarete.MAGIQUE:
-			return "Magique"
+			return Traduction.texte("Magique")
 		Rarete.RARE:
-			return "Rare"
+			return Traduction.texte("Rare")
 		Rarete.EPIQUE:
-			return "Épique"
+			return Traduction.texte("Épique")
 		Rarete.MYTHIQUE:
-			return "Mythique"
+			return Traduction.texte("Mythique")
 		Rarete.LEGENDAIRE:
-			return "Légendaire"
+			return Traduction.texte("Légendaire")
 		Rarete.ARTEFACT:
-			return "Artefact"
+			return Traduction.texte("Artefact")
 		Rarete.DIVIN:
-			return "Divin"
-	return "Commun"
+			return Traduction.texte("Divin")
+	return Traduction.texte("Commun")
 
 
 ## La couleur d'une rareté (voir RARITY_COLORS, la seule table qui les porte). Le défaut « aucune »
@@ -3021,16 +3021,16 @@ const FACTEUR_MODERNISATION := 3
 static func get_nom_gabarit(gabarit: Gabarit) -> String:
 	match gabarit:
 		Gabarit.TRES_PETITE:
-			return "Très petite"
+			return Traduction.texte("Très petite")
 		Gabarit.PETITE:
-			return "Petite"
+			return Traduction.texte("Petite")
 		Gabarit.GRANDE:
-			return "Grande"
+			return Traduction.texte("Grande")
 		Gabarit.ENORME:
-			return "Énorme"
+			return Traduction.texte("Énorme")
 		Gabarit.GIGANTESQUE:
-			return "Gigantesque"
-	return "Moyenne"
+			return Traduction.texte("Gigantesque")
+	return Traduction.texte("Moyenne")
 
 
 ## Le gabarit que mérite une créature d'après la PLUS GRANDE des deux dimensions de son image, en
@@ -3233,42 +3233,42 @@ static func groupe_autorise_classe(groupe: GroupeRestriction, classe: Classes) -
 static func get_nom_groupe(groupe: GroupeRestriction) -> String:
 	match groupe:
 		GroupeRestriction.ARCANE:
-			return "Classes arcane"
+			return Traduction.texte("Classes arcane")
 		GroupeRestriction.DIVINE:
-			return "Classes divines"
+			return Traduction.texte("Classes divines")
 		GroupeRestriction.MARTIAL:
-			return "Classes martiales"
+			return Traduction.texte("Classes martiales")
 		GroupeRestriction.EXPERT:
-			return "Classes expertes"
+			return Traduction.texte("Classes expertes")
 		GroupeRestriction.SIMPLE:
-			return "Armes simples"
+			return Traduction.texte("Armes simples")
 		GroupeRestriction.WAR:
-			return "Armes de guerre"
+			return Traduction.texte("Armes de guerre")
 		GroupeRestriction.LIGHT:
-			return "Armures légères"
+			return Traduction.texte("Armures légères")
 		GroupeRestriction.MEDIUM:
-			return "Armures intermédiaires"
+			return Traduction.texte("Armures intermédiaires")
 		GroupeRestriction.HEAVY:
-			return "Armures lourdes"
+			return Traduction.texte("Armures lourdes")
 		GroupeRestriction.MARTIAL_ARCANE:
-			return "Classes martiales ou arcanes"
+			return Traduction.texte("Classes martiales ou arcanes")
 		GroupeRestriction.MARTIAL_DIVINE:
-			return "Classes martiales ou divines"
+			return Traduction.texte("Classes martiales ou divines")
 		GroupeRestriction.MARTIAL_EXPERT:
-			return "Classes martiales ou expertes"
+			return Traduction.texte("Classes martiales ou expertes")
 		GroupeRestriction.EXPERT_ARCANE:
-			return "Classes expertes ou arcanes"
+			return Traduction.texte("Classes expertes ou arcanes")
 		GroupeRestriction.EXPERT_DIVINE:
-			return "Classes expertes ou divines"
+			return Traduction.texte("Classes expertes ou divines")
 		GroupeRestriction.ARCANE_DIVINE:
-			return "Classes arcanes ou divines"
+			return Traduction.texte("Classes arcanes ou divines")
 		GroupeRestriction.MARTIAL_ARCANE_EXPERT:
-			return "Classes martiales, arcanes ou expertes"
+			return Traduction.texte("Classes martiales, arcanes ou expertes")
 		GroupeRestriction.MARTIAL_ARCANE_DIVINE:
-			return "Classes martiales, arcanes ou divines"
+			return Traduction.texte("Classes martiales, arcanes ou divines")
 		GroupeRestriction.MARTIAL_EXPERT_DIVINE:
-			return "Classes martiales, expertes ou divines"
-	return "Toutes les classes"
+			return Traduction.texte("Classes martiales, expertes ou divines")
+	return Traduction.texte("Toutes les classes")
 
 
 static func get_nom_classe(id_classe: Classes) -> String:
@@ -3277,10 +3277,10 @@ static func get_nom_classe(id_classe: Classes) -> String:
 	# Ce qui reste ici n'est qu'un repli : les FABRIQUES du code (DefinitionsPersonnage._fabriquer_*) et
 	# l'outil qui écrit les ressources (Outils/), et le bestiaire pour les monstres, qui n'ont pas de
 	# ressource — ce repli-là est normal et ne se signale pas.
-	return NOMS_CLASSES.get(id_classe, "Inconnu")
+	return Traduction.texte(NOMS_CLASSES.get(id_classe, "Inconnu"))
 static func get_nom_race(id_race: Races) -> String:
 	# Même règle : voir get_nom_classe ci-dessus, et DefinitionsPersonnage.nom_de_race.
-	return NOMS_RACES.get(id_race, "Inconnue")
+	return Traduction.texte(NOMS_RACES.get(id_race, "Inconnue"))
 
 
 ## L'abréviation d'une classe — TROIS LETTRES, pour les tableaux d'écran où la place est comptée
@@ -3341,13 +3341,13 @@ static func get_abrege_classe(id_classe: Classes) -> String:
 	return nom.substr(0, 3)
 
 static func get_nom_slot(id_slot: SlotType) -> String:
-	return NOMS_SLOTS.get(id_slot, "Aucun")
+	return Traduction.texte(NOMS_SLOTS.get(id_slot, "Aucun"))
 
 static func get_nom_alignement(id_alignement: Alignements) -> String:
-	return NOMS_ALIGNEMENTS.get(id_alignement, "Aucun")
+	return Traduction.texte(NOMS_ALIGNEMENTS.get(id_alignement, "Aucun"))
 
 static func get_nom_propriete(propriete: ProprieteArme) -> String:
-	return NOMS_PROPRIETES_ARME.get(propriete, "Inconnue")
+	return Traduction.texte(NOMS_PROPRIETES_ARME.get(propriete, "Inconnue"))
 
 
 ## Le système que dit un chemin de fichier : « d100 » ou « d20 » quelque part dans son dossier.
@@ -3387,21 +3387,21 @@ static func fichiers_de(dossier: String) -> PackedStringArray:
 static func get_nom_cout(cout: AbilityCost) -> String:
 	match cout:
 		AbilityCost.MP:
-			return "Réserve magique"
+			return Traduction.texte("Réserve magique")
 		AbilityCost.SP:
 			return get_nom_reserve_sp()
 		AbilityCost.SLOT:
-			return "Emplacement de sort"
+			return Traduction.texte("Emplacement de sort")
 		AbilityCost.ATWILL:
-			return "À volonté"
+			return Traduction.texte("À volonté")
 		AbilityCost.ENCOUNTER:
-			return "Par rencontre"
+			return Traduction.texte("Par rencontre")
 		AbilityCost.RECHARGE:
-			return "Recharge (dé)"
+			return Traduction.texte("Recharge (dé)")
 		AbilityCost.DAILY:
-			return "Par jour"
+			return Traduction.texte("Par jour")
 		_:
-			return "Aucun (gratuit)"
+			return Traduction.texte("Aucun (gratuit)")
 
 
 ## ==============================================================================
@@ -3440,7 +3440,7 @@ static func get_ids_des_competences() -> Array[String]:
 ## Le nom LISIBLE d'une compétence : « Crochetage / Désamorçage », « Personnalité »…
 static func get_nom_competence(id_competence: String) -> String:
 	var entree := get_entree_competence(id_competence)
-	return str(entree.get("nom", id_competence))
+	return Traduction.texte(str(entree.get("nom", id_competence)))
 
 
 ## Le NOM DE STATISTIQUE qui porte une compétence : c'est avec lui qu'on demande le modificateur
@@ -3596,7 +3596,7 @@ static func get_abrege_stat(cle: String, systeme: int = -1) -> String:
 
 static func get_nom_caracteristique(cle: String) -> String:
 	var nom: String = NOMS_CARACTERISTIQUES.get(cle, cle)
-	return nom
+	return Traduction.texte(nom)
 
 
 ## ==============================================================================
@@ -3650,11 +3650,11 @@ const NOMS_STATS_DERIVEES_SRPG: Dictionary = {
 static func get_nom_stat_derivee(cle: String) -> String:
 	match GameState.systeme_de_regles:
 		SystemeRegles.SRPG:
-			return NOMS_STATS_DERIVEES_SRPG.get(cle, cle)
+			return Traduction.texte(NOMS_STATS_DERIVEES_SRPG.get(cle, cle))
 		_:
 			## Le d100 a ses mots ; le d20 n'a aucune statistique dérivée à lui, il garde donc les mêmes
 			## libellés qu'avant — et tout système qui ne se prononce pas retombe ici, jamais ailleurs.
-			return NOMS_STATS_DERIVEES_D100.get(cle, cle)
+			return Traduction.texte(NOMS_STATS_DERIVEES_D100.get(cle, cle))
 
 ## Les abrégés de ces mêmes quatre dérivées, chacun dans sa colonne, à côté des noms : changer une
 ## ligne d'ici suffit à modifier ce que montrent les écrans, pour un système seulement s'il le faut.
@@ -3743,83 +3743,83 @@ static func get_source_stat_derivee(cle: String) -> String:
 	return STATS_DERIVEES_D100.get(cle, "")
 
 static func get_nom_type_degats(type_degats: TypeDegats) -> String:
-	return NOMS_TYPES_DEGATS.get(type_degats, "Inconnu")
+	return Traduction.texte(NOMS_TYPES_DEGATS.get(type_degats, "Inconnu"))
 
 static func get_nom_type_item(type_item: TypeItem) -> String:
-	return NOMS_TYPES_ITEM.get(type_item, "Divers")
+	return Traduction.texte(NOMS_TYPES_ITEM.get(type_item, "Divers"))
 
 
 ## Nom lisible de ce qu'une capacité ou un état vise (EffectTarget) : sert aux résumés affichés
 ## (« défense +1 »). Une seule table pour tout le jeu, sinon chaque écran invente son vocabulaire.
 static func get_nom_cible_effet(cible: EffectTarget) -> String:
 	match cible:
-		EffectTarget.HP: return "PV"
-		EffectTarget.PV_TEMPORAIRES: return "PV temporaires"
-		EffectTarget.MP: return "mana"
-		EffectTarget.SP: return "stamina"
-		EffectTarget.MR: return "résistance à la magie"
-		EffectTarget.SR: return "résistance aux sorts"
+		EffectTarget.HP: return Traduction.texte("PV")
+		EffectTarget.PV_TEMPORAIRES: return Traduction.texte("PV temporaires")
+		EffectTarget.MP: return Traduction.texte("mana")
+		EffectTarget.SP: return Traduction.texte("stamina")
+		EffectTarget.MR: return Traduction.texte("résistance à la magie")
+		EffectTarget.SR: return Traduction.texte("résistance aux sorts")
 		# La résistance aux états, en toutes lettres : c'est un POURCENTAGE et son résumé (« résistance
 		# aux états +50 ») doit se lire sans abréviation. Elle ne se confond ni avec la RM (les sorts
 		# qui frappent) ni avec SR (le d20).
-		EffectTarget.STATUTS_RESISTANCE: return "résistance aux états"
+		EffectTarget.STATUTS_RESISTANCE: return Traduction.texte("résistance aux états")
 		# La vitesse du plateau tactique, en cases par round (« vitesse en cases +2 ») : c'est un effet
 		# d'état qui l'allonge (voir « Hâte »).
-		EffectTarget.VITESSE_CASES: return "vitesse en cases"
+		EffectTarget.VITESSE_CASES: return Traduction.texte("vitesse en cases")
 		# La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
-		EffectTarget.RESISTANCE: return "résistance (de son type)"
+		EffectTarget.RESISTANCE: return Traduction.texte("résistance (de son type)")
 		# La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
-		EffectTarget.RESISTANCE: return "résistance (de son type)"
+		EffectTarget.RESISTANCE: return Traduction.texte("résistance (de son type)")
 		# Ces trois-là SUIVENT LE SYSTÈME : les noms viennent de get_nom_attaque / get_nom_defense, les
 		# MÊMES que partout ailleurs.
 		EffectTarget.AC: return get_nom_defense()
-		EffectTarget.DR: return "résistance physique"
-		EffectTarget.ER: return "résistance élémentaire"
-		EffectTarget.ABSORPTION: return "absorption"
-		EffectTarget.ALL_STATS: return "toutes les caractéristiques"
-		EffectTarget.TOUS_JETS: return "tous les jets"
+		EffectTarget.DR: return Traduction.texte("résistance physique")
+		EffectTarget.ER: return Traduction.texte("résistance élémentaire")
+		EffectTarget.ABSORPTION: return Traduction.texte("absorption")
+		EffectTarget.ALL_STATS: return Traduction.texte("toutes les caractéristiques")
+		EffectTarget.TOUS_JETS: return Traduction.texte("tous les jets")
 		# La PÉNALITÉ DE LA MAIN SECONDAIRE : un MALUS, et son résumé doit se lire comme tel (« pénalité
 		# main secondaire 4 »). Un don qui l'annule écrit une valeur négative, et le résumé suit.
-		EffectTarget.PENALITE_MAIN_SECONDAIRE: return "pénalité main secondaire"
-		EffectTarget.DD: return "DD des sorts"
-		EffectTarget.ATTAQUE_SORT: return "attaque des sorts"
-		EffectTarget.ALL_SAVES: return "toutes les sauvegardes"
-		EffectTarget.SAUVEGARDES_CONTRE_TYPES: return "sauvegardes contre certains types"
-		EffectTarget.ALL_RESISTANCES: return "toutes les résistances"
-		EffectTarget.FOR: return "Force"
-		EffectTarget.DEX: return "Dextérité"
-		EffectTarget.CON: return "Constitution"
-		EffectTarget.INT: return "Intelligence"
-		EffectTarget.SAG: return "Sagesse"
-		EffectTarget.LUC: return "Chance"
-		EffectTarget.AGI: return "Agilité"
-		EffectTarget.MEN: return "Mental"
-		EffectTarget.STAT_9: return "Réserve 1"
-		EffectTarget.STAT_10: return "Réserve 2"
-		EffectTarget.VIG: return "Vigueur"
-		EffectTarget.REF: return "Réflexes"
-		EffectTarget.VOL: return "Volonté"
-		EffectTarget.PEN: return "pénétration des sorts"
+		EffectTarget.PENALITE_MAIN_SECONDAIRE: return Traduction.texte("pénalité main secondaire")
+		EffectTarget.DD: return Traduction.texte("DD des sorts")
+		EffectTarget.ATTAQUE_SORT: return Traduction.texte("attaque des sorts")
+		EffectTarget.ALL_SAVES: return Traduction.texte("toutes les sauvegardes")
+		EffectTarget.SAUVEGARDES_CONTRE_TYPES: return Traduction.texte("sauvegardes contre certains types")
+		EffectTarget.ALL_RESISTANCES: return Traduction.texte("toutes les résistances")
+		EffectTarget.FOR: return Traduction.texte("Force")
+		EffectTarget.DEX: return Traduction.texte("Dextérité")
+		EffectTarget.CON: return Traduction.texte("Constitution")
+		EffectTarget.INT: return Traduction.texte("Intelligence")
+		EffectTarget.SAG: return Traduction.texte("Sagesse")
+		EffectTarget.LUC: return Traduction.texte("Chance")
+		EffectTarget.AGI: return Traduction.texte("Agilité")
+		EffectTarget.MEN: return Traduction.texte("Mental")
+		EffectTarget.STAT_9: return Traduction.texte("Réserve 1")
+		EffectTarget.STAT_10: return Traduction.texte("Réserve 2")
+		EffectTarget.VIG: return Traduction.texte("Vigueur")
+		EffectTarget.REF: return Traduction.texte("Réflexes")
+		EffectTarget.VOL: return Traduction.texte("Volonté")
+		EffectTarget.PEN: return Traduction.texte("pénétration des sorts")
 		# Les quatre dérivées du d100, ABRÉGÉES comme dans le classeur d'origine : « +3 ATT » se lit
 		# mieux qu'un résumé qui déroule le mot entier.
 		EffectTarget.ATTAQUE: return get_nom_attaque()
-		EffectTarget.MAGIE: return "MATT"
+		EffectTarget.MAGIE: return Traduction.texte("MATT")
 		EffectTarget.DEFENSE: return get_nom_defense()
-		EffectTarget.MDF: return "MDEF"
+		EffectTarget.MDF: return Traduction.texte("MDEF")
 		# La dissimulation se dit en toutes lettres, comme la RM : c'est un POURCENTAGE, et son
 		# résumé (« dissimulation +20 ») doit se lire sans abréviation dans une infobulle.
-		EffectTarget.DISSIMULATION: return "dissimulation"
+		EffectTarget.DISSIMULATION: return Traduction.texte("dissimulation")
 		# Les dégâts, en toutes lettres : c'est ce que lit le résumé d'un état (« dégâts +2 »).
-		EffectTarget.DEGATS: return "dégâts"
+		EffectTarget.DEGATS: return Traduction.texte("dégâts")
 		# Les trois cibles de la MAÎTRISE DES ARMES : un don, un état ou une arme peut ENSEIGNER une famille,
 		# ou donner un bonus qui ne vaut que pour elle — « attaque (épée) +1 » se distingue de « dégâts
 		# (épée) +2 ».
-		EffectTarget.MAITRISE_CATEGORIE_ARME: return "maîtrise d'armes"
-		EffectTarget.ATTAQUE_CATEGORIE_ARME: return "attaque (par famille d'arme)"
-		EffectTarget.DEGATS_CATEGORIE_ARME: return "dégâts (par famille d'arme)"
-		EffectTarget.ACTIONS: return "actions par tour"
-		EffectTarget.ACTIONS_MINEURES: return "actions mineures par tour"
-		_: return "?"
+		EffectTarget.MAITRISE_CATEGORIE_ARME: return Traduction.texte("maîtrise d'armes")
+		EffectTarget.ATTAQUE_CATEGORIE_ARME: return Traduction.texte("attaque (par famille d'arme)")
+		EffectTarget.DEGATS_CATEGORIE_ARME: return Traduction.texte("dégâts (par famille d'arme)")
+		EffectTarget.ACTIONS: return Traduction.texte("actions par tour")
+		EffectTarget.ACTIONS_MINEURES: return Traduction.texte("actions mineures par tour")
+		_: return Traduction.texte("?")
 
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"
 static func formater_modificateur(valeur: int) -> String:

@@ -24,7 +24,7 @@ extends PanelContainer
 ## Ce qu'on écrit quand personne n'est actif : le hub, poste de commandement, NOMME le cas (« Aucune équipe
 ## active sélectionnée ») ; la carte met la chaîne vide et CACHE la ligne. La phrase « il y a une équipe » vient
 ## de `GameState` : les deux écrans disent la même.
-@export var texte_sans_equipe: String = "Aucune équipe active sélectionnée"
+@export var texte_sans_equipe: String = Traduction.texte("Aucune équipe active sélectionnée")
 ## La ligne de bourse est LONGUE (l'or ET six ressources) : dans une colonne étroite — celle de la carte — elle
 ## DOIT revenir à la ligne, sinon elle déborde de son cadre ; dans le hub, qui a toute la largeur, elle reste
 ## d'un seul tenant. Question de LOGEMENT, pas de contenu.
@@ -74,7 +74,7 @@ func rafraichir() -> void:
 	if label_lieu != null and montrer_le_lieu:
 		var site := GameState.site_actuel
 		if site == null:
-			label_lieu.text = "Aucun lieu (voir %s)" % DefinitionsSites.DOSSIER_SITES
+			label_lieu.text = Traduction.texte("Aucun lieu (voir %s)") % DefinitionsSites.DOSSIER_SITES
 		else:
 			label_lieu.text = "%s — %s" % [site.nom, "ville" if site.est_une_ville() else "donjon"]
 
@@ -102,9 +102,9 @@ func rafraichir() -> void:
 		if GameState.slot_actuel > 0:
 			var nom := GameState.nom_sauvegarde_actuelle
 			if nom.is_empty():
-				nom = "Partie %d" % GameState.slot_actuel
-			label_sauvegarde.text = "Sauvegarde : %s (slot %d)" % [nom, GameState.slot_actuel]
+				nom = Traduction.texte("Partie %d") % GameState.slot_actuel
+			label_sauvegarde.text = Traduction.texte("Sauvegarde : %s (slot %d)") % [nom, GameState.slot_actuel]
 			if GameState.sauvegarde_manuelle():
-				label_sauvegarde.text += "  ·  MANUEL — pense à sauvegarder (taverne, camp)"
+				label_sauvegarde.text += Traduction.texte("  ·  MANUEL — pense à sauvegarder (taverne, camp)")
 		else:
-			label_sauvegarde.text = "Aucune partie en cours"
+			label_sauvegarde.text = Traduction.texte("Aucune partie en cours")

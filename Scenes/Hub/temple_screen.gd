@@ -50,7 +50,7 @@ func _ready() -> void:
 	if label_titre != null:
 		label_titre.text = "Temple"
 		if GameState.site_actuel != null:
-			label_titre.text = "Temple — %s" % GameState.site_actuel.nom
+			label_titre.text = Traduction.texte("Temple — %s") % GameState.site_actuel.nom
 
 	_construire_services()
 
@@ -174,7 +174,7 @@ func _rafraichir_etat() -> void:
 	if label_etat == null:
 		return
 	if fidele == null:
-		label_etat.text = "Aucun fidèle : la guilde est vide."
+		label_etat.text = Traduction.texte("Aucun fidèle : la guilde est vide.")
 		label_etat.modulate = COULEUR_INFO
 		return
 	label_etat.text = _texte_fidele(fidele)
@@ -197,7 +197,7 @@ func _rafraichir_services() -> void:
 		btn.text = "%s — %s%s" % [
 			str(service.get("nom", id)),
 			_prix_du_sacrement_ecrit(id),
-			"" if faisable else "   (rien à faire)"
+			"" if faisable else Traduction.texte("   (rien à faire)")
 		]
 		btn.disabled = fidele == null
 
@@ -225,17 +225,17 @@ func _rafraichir_prix() -> void:
 	var faisable := ServicesDuTemple.peut_rendre(service_choisi, fidele, objet_choisi)
 	var abordable := GameState.gold >= cout
 
-	var texte := "%s : %d po" % [nom, cout]
+	var texte := Traduction.texte("%s : %d po") % [nom, cout]
 	if not faisable:
-		texte += " — le prêtre refuse : %s" % str(service.get("refus", "rien à faire")).replace("%s", fidele.nom)
+		texte += Traduction.texte(" — le prêtre refuse : %s") % str(service.get("refus", Traduction.texte("rien à faire"))).replace("%s", fidele.nom)
 	elif not abordable:
-		texte += " — il manque %d po" % (cout - GameState.gold)
+		texte += Traduction.texte(" — il manque %d po") % (cout - GameState.gold)
 	label_cout.text = texte
 	label_cout.modulate = COULEUR_INFO if (faisable and abordable) else COULEUR_ECHEC
 
-	btn_payer.text = "Payer %d po" % cout
+	btn_payer.text = Traduction.texte("Payer %d po") % cout
 	btn_payer.disabled = not (faisable and abordable)
-	btn_payer.tooltip_text = "" if btn_payer.disabled else "Recevoir %s" % nom
+	btn_payer.tooltip_text = "" if btn_payer.disabled else Traduction.texte("Recevoir %s") % nom
 
 
 ## ==============================================================================
@@ -275,7 +275,7 @@ func _rafraichir_objets() -> void:
 		# Rien à identifier : la liste le DIT au lieu de rester vide, et le prêtre refusera (son `refus` est
 		# écrit pour ce cas).
 		objet_choisi = null
-		option_objet.add_item("Aucun objet à identifier")
+		option_objet.add_item(Traduction.texte("Aucun objet à identifier"))
 		option_objet.disabled = true
 		return
 	option_objet.disabled = false
@@ -359,12 +359,12 @@ func _texte_fidele(perso: FicheEntite) -> String:
 			GameConstants.get_nom_reserve_magie(), perso.mp_actuels, perso.get_mp_max_totale(),
 		])
 	if not perso.est_vivant():
-		morceaux.append("TOMBÉ")
+		morceaux.append(Traduction.texte("TOMBÉ"))
 	var etats := PackedStringArray()
 	for entree in perso.get_effets_actifs():
 		etats.append(str(entree.get("nom", "")))
 	if not etats.is_empty():
-		morceaux.append("États : %s" % ", ".join(etats))
+		morceaux.append(Traduction.texte("États : %s") % ", ".join(etats))
 	return "    ".join(morceaux)
 
 

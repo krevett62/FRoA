@@ -17,7 +17,7 @@ extends RefCounted
 
 ## Nom lisible du système, pour un journal détaillé ou un écran de règles.
 func nom_du_systeme() -> String:
-	return "système inconnu"
+	return Traduction.texte("système inconnu")
 
 
 ## Bonus d'attaque apporté par l'attaquant, hors dé : caractéristique, équipement, états.

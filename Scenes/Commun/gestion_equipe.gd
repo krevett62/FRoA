@@ -33,21 +33,21 @@ static func remplir_menu(menu: PopupMenu, equipe_courante: PartyData, perso: Fic
 		# `add_item` ne rend PAS l'index (void en Godot 4) : on le prend AVANT, avec `item_count` — c'est
 		# l'index que le nouvel élément va recevoir.
 		var aucun := menu.item_count
-		menu.add_item("Transférer — aucune autre équipe ici")
+		menu.add_item(Traduction.texte("Transférer — aucune autre équipe ici"))
 		menu.set_item_disabled(aucun, true)
 	for autre in autres:
 		var refus := GameState.raison_de_ne_pas_rejoindre(perso, autre)
 		var suite := "" if refus.is_empty() else " — " + refus
 		var index := menu.item_count
-		menu.add_item("Transférer vers %s (%d)%s" % [autre.nom_equipe, autre.membres.size(), suite])
+		menu.add_item(Traduction.texte("Transférer vers %s (%d)%s") % [autre.nom_equipe, autre.membres.size(), suite])
 		menu.set_item_disabled(index, not refus.is_empty())
 		menu.set_item_metadata(index, {"geste": GESTE_TRANSFERER, "vers": autre})
 
 	var peut_separer := GameState.equipes.size() < GameConstants.MAX_EQUIPES
 	var index_separer := menu.item_count
 	menu.add_item(
-		"Séparer — une nouvelle équipe ici" if peut_separer \
-			else "Séparer — maximum de %d équipes" % GameConstants.MAX_EQUIPES
+		Traduction.texte("Séparer — une nouvelle équipe ici") if peut_separer \
+			else Traduction.texte("Séparer — maximum de %d équipes") % GameConstants.MAX_EQUIPES
 	)
 	menu.set_item_disabled(index_separer, not peut_separer)
 	menu.set_item_metadata(index_separer, {"geste": GESTE_SEPARER})
@@ -58,8 +58,8 @@ static func remplir_menu(menu: PopupMenu, equipe_courante: PartyData, perso: Fic
 	var refus_retirer := GameState.raison_de_ne_pas_retirer(perso, equipe_courante)
 	var index_retirer := menu.item_count
 	menu.add_item(
-		"Retirer — retour à la guilde" if refus_retirer.is_empty() \
-			else "Retirer — seulement à la taverne"
+		Traduction.texte("Retirer — retour à la guilde") if refus_retirer.is_empty() \
+			else Traduction.texte("Retirer — seulement à la taverne")
 	)
 	menu.set_item_disabled(index_retirer, not refus_retirer.is_empty())
 	if not refus_retirer.is_empty():
@@ -80,12 +80,12 @@ static func appliquer(donnees: Dictionary, equipe_courante: PartyData, perso: Fi
 			if not refus.is_empty():
 				return refus
 			GameState.transferer_membre(perso, vers)
-			return "%s rejoint %s, au même endroit." % [perso.nom, vers.nom_equipe]
+			return Traduction.texte("%s rejoint %s, au même endroit.") % [perso.nom, vers.nom_equipe]
 		GESTE_SEPARER:
 			var nouvelle := GameState.separer_membre(perso)
 			if nouvelle == null:
-				return "Maximum de %d équipes atteint." % GameConstants.MAX_EQUIPES
-			return "%s mène maintenant %s (%s)." % [
+				return Traduction.texte("Maximum de %d équipes atteint.") % GameConstants.MAX_EQUIPES
+			return Traduction.texte("%s mène maintenant %s (%s).") % [
 				perso.nom, nouvelle.nom_equipe, GameState.get_texte_endroit(nouvelle)
 			]
 		GESTE_RETIRER:
@@ -95,5 +95,5 @@ static func appliquer(donnees: Dictionary, equipe_courante: PartyData, perso: Fi
 			if not refus_retirer.is_empty():
 				return refus_retirer
 			GameState.retirer_membre(equipe_courante, perso)
-			return "%s retourne à la guilde." % perso.nom
+			return Traduction.texte("%s retourne à la guilde.") % perso.nom
 	return ""

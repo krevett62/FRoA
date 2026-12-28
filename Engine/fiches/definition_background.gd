@@ -49,7 +49,7 @@ func _les_identifiants_des_dons() -> Array[String]:
 ## absent ne propose rien (voir DefinitionsPersonnage.get_background).
 @export var id: String = ""
 ## Le nom du background, tel que le joueur le lit à la création.
-@export var nom: String = "Sans passé"
+@export var nom: String = Traduction.texte("Sans passé")
 ## Ce que le joueur lit pour choisir : deux ou trois phrases.
 @export_multiline var description: String = ""
 ## Le système de règles avec lequel ce background se joue : ce champ trie les propositions, comme pour

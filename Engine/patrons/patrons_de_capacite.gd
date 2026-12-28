@@ -78,7 +78,7 @@ static func _se_cacher(
 	rapport["valide"] = true
 	rapport["cachette_reussie"] = reussi
 	rapport["phrases"].append(
-		"%s se glisse dans l'ombre." % lanceur.nom if reussi else "%s reste à découvert." % lanceur.nom
+		Traduction.texte("%s se glisse dans l'ombre.") % lanceur.nom if reussi else Traduction.texte("%s reste à découvert.") % lanceur.nom
 	)
 	return true
 

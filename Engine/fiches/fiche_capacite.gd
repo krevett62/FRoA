@@ -25,9 +25,9 @@ func _validate_property(propriete: Dictionary) -> void:
 ## L'identifiant de la capacité (le slug) : c'est lui que les fiches, les dons, les objets, les patrons et les sauvegardes citent.
 @export var id: String = ""
 ## Le nom que le joueur lit (menu des sorts ou des aptitudes, journal, info-bulle).
-@export var nom: String = "Boule de feu"
+@export var nom: String = Traduction.texte("Boule de feu")
 ## Ce que le joueur lit sur la fiche de la capacité.
-@export_multiline var description: String = "Inflige des dégâts de feu à un groupe d'ennemis."
+@export_multiline var description: String = Traduction.texte("Inflige des dégâts de feu à un groupe d'ennemis.")
 ## Les APTITUDES : une aptitude est une CAPACITÉ DU CATALOGUE comme les autres, donnée par la classe
 ## (`DefinitionClasse.capacites`) ou par un don, avec un nom et un coût — sa CATÉGORIE la range dans le menu
 ## « Compétences & Aptitudes » au lieu de la liste des sorts.

@@ -53,6 +53,11 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 @onready var label_puissance: Label = find_child("LabelPuissance", true, false)
 @onready var label_detail_creation: Label = find_child("LabelDetailCreation", true, false)
 @onready var label_detail_puissance: Label = find_child("LabelDetailPuissance", true, false)
+## La langue du jeu : la liste est celle des catalogues PRÉSENTS (voir Traduction.langues) — il n'y a jamais
+## qu'une seule entrée (Français) tant qu'aucun catalogue n'est rempli. Elle s'applique tout de suite, à la
+## différence des réglages au-dessus qui ne valent que pour les parties à venir.
+@onready var choix_langue: OptionButton = find_child("ChoixLangue", true, false)
+@onready var label_detail_langue: Label = find_child("LabelDetailLangue", true, false)
 
 
 func _ready() -> void:
@@ -136,14 +141,27 @@ func _ready() -> void:
 	if choix_puissance != null:
 		choix_puissance.item_selected.connect(_on_puissance_choisie)
 
+	# La langue : la liste vient de Traduction.langues (la langue source, puis chaque catalogue qui porte au
+	# moins un texte), elle ne se remplit donc jamais à la main. Remplir, PUIS brancher, comme les autres.
+	if choix_langue != null:
+		choix_langue.clear()
+		var courante := Traduction.langue()
+		for code in Traduction.langues():
+			choix_langue.add_item(Traduction.nom_de_langue(code))
+			choix_langue.set_item_metadata(choix_langue.item_count - 1, code)
+			if code == courante:
+				choix_langue.selected = choix_langue.item_count - 1
+		choix_langue.item_selected.connect(_on_langue_choisie)
+		_ecrire_le_detail_langue()
+
 
 ## Le libellé d'une entrée du choix.
 ## Le mot vient de GameConstants.get_nom_mode ; ce que ce menu écrit en plus, c'est ce que le mode CHANGE —
 ## son explication, pas son nom.
 func _libelle_mode(mode: GameConstants.ModeSauvegarde) -> String:
 	if mode == GameConstants.ModeSauvegarde.MANUEL:
-		return "%s — on sauvegarde soi-même" % GameConstants.get_nom_mode(mode)
-	return "%s — la partie s'écrit toute seule" % GameConstants.get_nom_mode(mode)
+		return Traduction.texte("%s — on sauvegarde soi-même") % GameConstants.get_nom_mode(mode)
+	return Traduction.texte("%s — la partie s'écrit toute seule") % GameConstants.get_nom_mode(mode)
 
 
 func _on_mode_choisi(index: int) -> void:
@@ -161,13 +179,13 @@ func _ecrire_le_detail() -> void:
 	var mode := Options.get_mode_par_defaut()
 	var texte := ""
 	if mode == GameConstants.ModeSauvegarde.MANUEL:
-		texte = ("La partie ne s'écrit plus toute seule : le jeu tient à jour une SAUVEGARDE AUTOMATIQUE, "
+		texte = (Traduction.texte("La partie ne s'écrit plus toute seule : le jeu tient à jour une SAUVEGARDE AUTOMATIQUE, "
 			+ "que tu peux reprendre depuis l'écran de chargement. C'est toi qui sauvegardes, à la taverne "
 			+ "ou au menu de camp — et tu peux quitter sans sauvegarder.\n\n"
-			+ "⚠️ Une défaite renvoie donc à TA dernière sauvegarde, ou à la sauvegarde automatique.")
+			+ "⚠️ Une défaite renvoie donc à TA dernière sauvegarde, ou à la sauvegarde automatique."))
 	else:
-		texte = ("Le jeu écrit la partie tout seul : à chaque changement d'écran, à chaque début et à chaque "
-			+ "fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode original, et le plus impitoyable.")
+		texte = (Traduction.texte("Le jeu écrit la partie tout seul : à chaque changement d'écran, à chaque début et à chaque "
+			+ "fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode original, et le plus impitoyable."))
 	label_detail.text = texte
 	label_detail.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -190,14 +208,14 @@ func _ecrire_le_detail_recopie() -> void:
 		return
 	var texte := ""
 	if Options.get_recopie_des_parchemins_infaillible():
-		texte = ("Recopier un parchemin dans son grimoire réussit toujours : le jet de la caractéristique "
-			+ "d'incantation n'est pas lancé. Le parchemin est consommé, comme d'habitude.")
+		texte = (Traduction.texte("Recopier un parchemin dans son grimoire réussit toujours : le jet de la caractéristique "
+			+ "d'incantation n'est pas lancé. Le parchemin est consommé, comme d'habitude."))
 	else:
-		texte = ("La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la "
+		texte = (Traduction.texte("La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la "
 			+ "difficulté écrite sur le parchemin. ⚠️ Un échec perd le parchemin — et il est perdu aussi "
-			+ "quand la recopie réussit : c'est le prix de l'étude.")
-	texte += ("\n\n⚠️ Seule la RECOPIE est concernée. L'incantation depuis un parchemin d'un sort qu'on ne maîtrise "
-		+ "pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet.")
+			+ "quand la recopie réussit : c'est le prix de l'étude."))
+	texte += (Traduction.texte("\n\n⚠️ Seule la RECOPIE est concernée. L'incantation depuis un parchemin d'un sort qu'on ne maîtrise "
+		+ "pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet."))
 	label_detail_recopie.text = texte
 	label_detail_recopie.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -217,15 +235,15 @@ func _ecrire_le_detail_survit_echec() -> void:
 		return
 	var texte := ""
 	if Options.get_parchemins_survivent_a_l_echec():
-		texte = ("Un échec ne consomme plus le parchemin : il reste au sac.\n\n"
+		texte = (Traduction.texte("Un échec ne consomme plus le parchemin : il reste au sac.\n\n"
 			+ "• Recopier : le même sort ne se retente pas avant %s de jeu — on étudie, on ne force pas.\n"
-			+ "• Incantation : le geste est perdu (en combat, le tour), et le parchemin reste.") % (
+			+ "• Incantation : le geste est perdu (en combat, le tour), et le parchemin reste.")) % (
 				FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES))
 	else:
-		texte = ("Un échec détruit le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à "
-			+ "retenter — ni la recopie, ni le lancer ratés ne laissent l'objet.")
-	texte += ("\n\n⚠️ Un parchemin dont la recopie ou l'incantation RÉUSSIT est consommé dans tous les cas : ce réglage ne "
-		+ "concerne que l'échec.")
+		texte = (Traduction.texte("Un échec détruit le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à "
+			+ "retenter — ni la recopie, ni le lancer ratés ne laissent l'objet."))
+	texte += (Traduction.texte("\n\n⚠️ Un parchemin dont la recopie ou l'incantation RÉUSSIT est consommé dans tous les cas : ce réglage ne "
+		+ "concerne que l'échec."))
 	label_detail_survit_echec.text = texte
 	label_detail_survit_echec.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -237,15 +255,15 @@ func _ecrire_le_detail_pv() -> void:
 		return
 	var texte := ""
 	if Options.get_pv_max_niveau_1():
-		texte = ("Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution "
+		texte = (Traduction.texte("Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution "
 			+ "si sa classe la compte. C'est la convention des jeux dont celui-ci s'inspire : un héros qui "
 			+ "commence avec 1 PV n'est pas jouable.\n\n"
-			+ "⚠️ Les montées de niveau, elles, dépendent d'une seconde option.")
+			+ "⚠️ Les montées de niveau, elles, dépendent d'une seconde option."))
 	else:
-		texte = ("Le dé de vie est LANCÉ à la création: deux personnages de la même classe ne commencent "
+		texte = (Traduction.texte("Le dé de vie est LANCÉ à la création: deux personnages de la même classe ne commencent "
 			+ "donc pas avec les mêmes points de vie.\n\n"
 			+ "⚠️ Une partie déjà commencée n'est pas concernée : ses points de vie sont écrits dans sa "
-			+ "sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite.")
+			+ "sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite."))
 	label_detail_pv.text = texte
 	label_detail_pv.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -261,16 +279,16 @@ func _ecrire_le_detail_pv_montee() -> void:
 		return
 	var texte := ""
 	if Options.get_pv_max_a_la_montee():
-		texte = (("Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. "
+		texte = ((Traduction.texte("Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. "
 			+ "Un personnage ne peut donc plus « rater » un niveau, ce qui égalise la progression de toute "
 			+ "l'équipe.\n\n"
 			+ "⚠️ Contrairement au réglage du dessus, celui-ci s'applique aux parties DÉJÀ COMMENCÉES : il est "
 			+ "lu au moment de chaque montée. ⚠️ Il ne concerne que les points de vie : les réserves (magie, "
-			+ "%s) gagnées à la montée viennent des tables de la classe, pas d'un dé.")
+			+ "%s) gagnées à la montée viennent des tables de la classe, pas d'un dé."))
 			% GameConstants.get_nom_reserve_sp())
 	else:
-		texte = ("Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci "
-			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.")
+		texte = (Traduction.texte("Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci "
+			+ "s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression."))
 	label_detail_pv_montee.text = texte
 	label_detail_pv_montee.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -288,16 +306,16 @@ func _ecrire_le_detail_ennemis_pv_tires() -> void:
 		return
 	var texte := ""
 	if Options.get_pv_des_ennemis_tires():
-		texte = ("Au début de chaque rencontre, les créatures TIRENT leurs points de vie de leurs dés de vie : "
+		texte = (Traduction.texte("Au début de chaque rencontre, les créatures TIRENT leurs points de vie de leurs dés de vie : "
 			+ "cinq gobelins de « 3d8 » n'ont plus tous 13 PV, et une bande devient imprévisible d'une rencontre "
-			+ "à l'autre. C'est vrai des créatures d'en face comme de celles qu'on INVOQUE — les deux camps.")
+			+ "à l'autre. C'est vrai des créatures d'en face comme de celles qu'on INVOQUE — les deux camps."))
 	else:
-		texte = ("Les créatures gardent les points de vie de leur fiche : tous les gobelins d'une même bande "
-			+ "ont donc exactement les mêmes.")
-	texte += ("\n\n⚠️ Seulement celles qui annoncent des dés de vie : une créature qui n'en écrit aucun — tout le "
+		texte = (Traduction.texte("Les créatures gardent les points de vie de leur fiche : tous les gobelins d'une même bande "
+			+ "ont donc exactement les mêmes."))
+	texte += (Traduction.texte("\n\n⚠️ Seulement celles qui annoncent des dés de vie : une créature qui n'en écrit aucun — tout le "
 		+ "bestiaire du d100 — garde les points de vie de sa fiche. ⚠️ Les HÉROS ne sont jamais concernés : leurs "
 		+ "points de vie sont les leurs, gagnés niveau après niveau. ⚠️ Un renfort et un allié invoqué tirent "
-		+ "aussi, au moment où ils entrent en scène.")
+		+ "aussi, au moment où ils entrent en scène."))
 	label_detail_ennemis_pv_tires.text = texte
 	label_detail_ennemis_pv_tires.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -315,16 +333,16 @@ func _ecrire_le_detail_signes_chance() -> void:
 		return
 	var texte := ""
 	if Options.get_signes_de_chance_actifs():
-		texte = ("C'est le réglage du jeu, et il est donc actif d'origine : en règles d20, chaque personnage TIRE "
+		texte = (Traduction.texte("C'est le réglage du jeu, et il est donc actif d'origine : en règles d20, chaque personnage TIRE "
 			+ "AU SORT un signe porte-bonheur en arrivant — à sa création comme à l'entrée d'un personnage du "
 			+ "roster de départ. C'est un don permanent, dont le bonus vaut le MODIFICATEUR de Chance du "
 			+ "personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum, etc…).\n\n"
-			+ "⚠️ Les règles d100 ne connaissent pas les signes de chance : elles n'en donnent aucun.")
+			+ "⚠️ Les règles d100 ne connaissent pas les signes de chance : elles n'en donnent aucun."))
 	else:
-		texte = ("Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme "
-			+ "en d100.")
-	texte += ("\n\n⚠️ Cela ne vaut que pour les personnages qui ARRIVENT : ceux qui ont déjà leur signe le "
-		+ "gardent, et rien n'est retiré d'une partie en cours.")
+		texte = (Traduction.texte("Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme "
+			+ "en d100."))
+	texte += (Traduction.texte("\n\n⚠️ Cela ne vaut que pour les personnages qui ARRIVENT : ceux qui ont déjà leur signe le "
+		+ "gardent, et rien n'est retiré d'une partie en cours."))
 	label_detail_signes_chance.text = texte
 	label_detail_signes_chance.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -416,21 +434,21 @@ func _ecrire_le_detail_creation() -> void:
 	var methode := CreationPersonnage.get_methode()
 	var texte := ""
 	if methode == GameConstants.MethodeCaracteristiques.AUCUNE:
-		texte = ("Ce jeu ne laisse rien choisir : il crée ses personnages selon ses propres règles (%s), et "
-			+ "c'est donc LUI qui décide — les deux réglages ci-dessus sont grisés pour le dire.") % (
+		texte = (Traduction.texte("Ce jeu ne laisse rien choisir : il crée ses personnages selon ses propres règles (%s), et "
+			+ "c'est donc LUI qui décide — les deux réglages ci-dessus sont grisés pour le dire.")) % (
 				GameConstants.get_nom_methode_caracteristiques(methode))
 	elif methode == GameConstants.MethodeCaracteristiques.TIRAGE:
-		texte = ("Chaque caractéristique est TIRÉE à la création : le jet « %s » est lancé pour chacune "
+		texte = (Traduction.texte("Chaque caractéristique est TIRÉE à la création : le jet « %s » est lancé pour chacune "
 			+ "d'elles, et le résultat reste. Deux personnages de la même classe ne se ressemblent donc "
-			+ "pas — la chance fait partie du héros.") % CreationPersonnage.get_jet()
+			+ "pas — la chance fait partie du héros.")) % CreationPersonnage.get_jet()
 	else:
-		texte = ("Chaque caractéristique part de %d, et une RÉSERVE de points se répartit à volonté : le "
+		texte = (Traduction.texte("Chaque caractéristique part de %d, et une RÉSERVE de points se répartit à volonté : le "
 			+ "nombre de points vient de la puissance choisie (« %s »). C'est la création des jeux dont "
-			+ "celui-ci s'inspire — on décide de son héros au lieu de le tirer.") % [
+			+ "celui-ci s'inspire — on décide de son héros au lieu de le tirer.")) % [
 				CreationPersonnage.get_base(), CreationPersonnage.get_jet()
 			]
-	texte += ("\n\n⚠️ Ce réglage vaut pour les personnages créés ENSUITE : ceux qui existent déjà gardent "
-		+ "leurs caractéristiques.")
+	texte += (Traduction.texte("\n\n⚠️ Ce réglage vaut pour les personnages créés ENSUITE : ceux qui existent déjà gardent "
+		+ "leurs caractéristiques."))
 	label_detail_creation.text = texte
 	label_detail_creation.add_theme_color_override("font_color", COULEUR_DETAIL)
 
@@ -444,21 +462,48 @@ func _ecrire_le_detail_puissance() -> void:
 	var methode := CreationPersonnage.get_methode()
 	var texte := ""
 	if methode == GameConstants.MethodeCaracteristiques.AUCUNE:
-		texte = ("Ce jeu ne tire rien : sa création ne dépend pas d'un jet, il n'y a donc aucune puissance "
-			+ "à choisir.")
+		texte = (Traduction.texte("Ce jeu ne tire rien : sa création ne dépend pas d'un jet, il n'y a donc aucune puissance "
+			+ "à choisir."))
 	else:
 		var puissance := Options.get_puissance_creation()
 		texte = "« %s » : %s" % [
 			GameConstants.get_nom_puissance(puissance), _phrase_de_puissance(puissance)
 		]
 		if methode == GameConstants.MethodeCaracteristiques.TIRAGE:
-			texte += " Ici, le jet « %s » est lancé une fois par caractéristique." % CreationPersonnage.get_jet()
+			texte += Traduction.texte(" Ici, le jet « %s » est lancé une fois par caractéristique.") % CreationPersonnage.get_jet()
 		else:
-			texte += " Ici, le jet « %s » remplit la réserve de points à répartir." % CreationPersonnage.get_jet()
+			texte += Traduction.texte(" Ici, le jet « %s » remplit la réserve de points à répartir.") % CreationPersonnage.get_jet()
 		#texte += ("\n\nLe jeu peut écrire son propre jet dans sa configuration : c'est le sien qui est lu "
 			#+ "tant que tu n'as pas choisi de puissance ici.")
 	label_detail_puissance.text = texte
 	label_detail_puissance.add_theme_color_override("font_color", COULEUR_DETAIL)
+
+
+## Le joueur a choisi une langue : elle s'applique TOUT DE SUITE (les textes déjà affichés changent sous ses
+## yeux) et se range dans les options, d'où le démarrage suivant la relira (voir
+## Traduction.appliquer_la_langue_des_options).
+func _on_langue_choisie(index: int) -> void:
+	var code := str(choix_langue.get_item_metadata(index))
+	Traduction.choisir(code)
+	Options.set_langue(code)
+	_ecrire_le_detail_langue()
+
+
+## Ce que la langue change — et ce qu'elle ne change pas encore : seuls les textes passés par `Traduction`
+## (et ceux des scènes, que Godot traduit seul) suivent le choix ; le reste du jeu reste en français tant
+## qu'il n'a pas été repris, ce qui se fait fichier par fichier (voir README, « Traduire le jeu »).
+func _ecrire_le_detail_langue() -> void:
+	if label_detail_langue == null:
+		return
+	var langue := Traduction.langue()
+	var texte := ("Le français est la langue d'origine du jeu : il n'a pas de traduction, il EST le texte "
+		+ "d'origine. Les autres langues viennent des catalogues de `Languages/` — une colonne de langue "
+		+ "remplie dans un CSV et elle apparaît dans cette liste.")
+	if langue != Traduction.LANGUE_SOURCE:
+		texte = (Traduction.texte("Langue choisie : %s. Les textes traduits changent tout de suite ; ceux qui n'ont pas "
+			+ "encore de traduction restent en français.")) % Traduction.nom_de_langue(langue)
+	label_detail_langue.text = texte
+	label_detail_langue.add_theme_color_override("font_color", COULEUR_DETAIL)
 
 
 ## Ce qu'une puissance veut dire, en un mot. Qualitatif à dessein, sans aucun chiffre : les jets sont les
@@ -466,8 +511,8 @@ func _ecrire_le_detail_puissance() -> void:
 func _phrase_de_puissance(puissance: GameConstants.PuissanceCaracteristiques) -> String:
 	match puissance:
 		GameConstants.PuissanceCaracteristiques.ELEVEE:
-			return "des personnages plus doués que la normale. Puissance similaire aux JDR sur table modernes"
+			return Traduction.texte("des personnages plus doués que la normale. Puissance similaire aux JDR sur table modernes")
 		GameConstants.PuissanceCaracteristiques.HEROIQUE:
-			return "des personnages d'exception, pour qui veut forcer le destin."
+			return Traduction.texte("des personnages d'exception, pour qui veut forcer le destin.")
 		_:
-			return "les valeurs du jeu de base, telles qu'il les annonce. Puissance similaire aux JDR sur table de type OSR."
+			return Traduction.texte("les valeurs du jeu de base, telles qu'il les annonce. Puissance similaire aux JDR sur table de type OSR.")

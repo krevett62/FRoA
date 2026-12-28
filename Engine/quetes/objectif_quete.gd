@@ -52,35 +52,35 @@ func _phrase_par_defaut() -> String:
 	var decide := not cle.is_empty()
 	match type:
 		GameConstants.TypeObjectif.TUER:
-			return "Tuer %d %s" % [quantite, cle if decide else "créature(s)"]
+			return Traduction.texte("Tuer %d %s") % [quantite, cle if decide else Traduction.texte("créature(s)")]
 		GameConstants.TypeObjectif.EXPLORER:
-			return "Explorer %d case(s)%s" % [quantite, _dans_le_lieu()]
+			return Traduction.texte("Explorer %d case(s)%s") % [quantite, _dans_le_lieu()]
 		GameConstants.TypeObjectif.ATTEINDRE:
-			return "Se rendre %s" % (lieu if not lieu.is_empty() else "sur place")
+			return Traduction.texte("Se rendre %s") % (lieu if not lieu.is_empty() else Traduction.texte("sur place"))
 		GameConstants.TypeObjectif.RAMENER:
-			return "Rapporter %d %s%s" % [quantite, cle if decide else "objet(s)", _dans_le_lieu()]
+			return Traduction.texte("Rapporter %d %s%s") % [quantite, cle if decide else "objet(s)", _dans_le_lieu()]
 		GameConstants.TypeObjectif.TROUVER:
-			return "Trouver %d cache(s)%s" % [quantite, _dans_le_lieu()]
+			return Traduction.texte("Trouver %d cache(s)%s") % [quantite, _dans_le_lieu()]
 		GameConstants.TypeObjectif.OUVRIR:
-			return "Ouvrir %d serrure(s) ou coffre(s)%s" % [quantite, _dans_le_lieu()]
+			return Traduction.texte("Ouvrir %d serrure(s) ou coffre(s)%s") % [quantite, _dans_le_lieu()]
 		GameConstants.TypeObjectif.DESAMORCER:
-			return "Désamorcer %d piège(s)%s" % [quantite, _dans_le_lieu()]
+			return Traduction.texte("Désamorcer %d piège(s)%s") % [quantite, _dans_le_lieu()]
 		GameConstants.TypeObjectif.UTILISER:
-			return "Utiliser %d fois %s" % [quantite, cle if decide else "ce lieu"]
+			return Traduction.texte("Utiliser %d fois %s") % [quantite, cle if decide else Traduction.texte("ce lieu")]
 		GameConstants.TypeObjectif.FABRIQUER:
-			return "Fabriquer %d %s" % [quantite, cle if decide else "objet(s)"]
+			return Traduction.texte("Fabriquer %d %s") % [quantite, cle if decide else "objet(s)"]
 		GameConstants.TypeObjectif.NIVEAU:
-			return "Atteindre le niveau %d" % quantite
+			return Traduction.texte("Atteindre le niveau %d") % quantite
 		GameConstants.TypeObjectif.TENIR:
-			return "Tenir %d jour(s)" % quantite
+			return Traduction.texte("Tenir %d jour(s)") % quantite
 		GameConstants.TypeObjectif.COMMERCE:
-			return "Vendre pour %d pièce(s) d'or" % quantite
+			return Traduction.texte("Vendre pour %d pièce(s) d'or") % quantite
 		_:
-			return "Accomplir l'objectif"
+			return Traduction.texte("Accomplir l'objectif")
 
 
 ## « dans <lieu> », quand l'objectif en impose un.
 func _dans_le_lieu() -> String:
 	if lieu.is_empty():
 		return ""
-	return " dans %s" % lieu
+	return Traduction.texte(" dans %s") % lieu

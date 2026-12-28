@@ -29,9 +29,9 @@ func _ready() -> void:
 		# L'introduction dit la règle en clair : compte GLOBAL (niveau + modificateur d'incantation), les
 		# emplacements bornant l'INCANTATION, et une liste qui ne change qu'au repos suivant. Le moment du
 		# repos se dit dans la liste elle-même (`ListeDePreparation.AVIS_DU_REPOS`), partagée avec le camp.
-		label_intro.text = ("Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. "
+		label_intro.text = (Traduction.texte("Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. "
 			+ "Préparer ne coûte aucun emplacement : c'est l'incantation qui en dépense un, et un sort "
-			+ "préparé se lance autant de fois qu'il reste d'emplacements de son niveau.")
+			+ "préparé se lance autant de fois qu'il reste d'emplacements de son niveau."))
 
 
 ## Ouvre la préparation de l'équipe montrée, et rend FAUX — sans rien ouvrir — s'il n'y a personne qui
@@ -41,7 +41,7 @@ func ouvrir(membres: Array[FicheEntite], lieu: String = "") -> bool:
 		return false
 	_membres = membres
 	if label_titre != null:
-		label_titre.text = "Sorts à préparer%s" % ("" if lieu.is_empty() else " — %s" % lieu)
+		label_titre.text = Traduction.texte("Sorts à préparer%s") % ("" if lieu.is_empty() else " — %s" % lieu)
 	if label_message != null:
 		label_message.text = ""
 	show()

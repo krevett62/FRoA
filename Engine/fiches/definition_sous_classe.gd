@@ -179,18 +179,18 @@ func est_accessible_au(niveau_du_personnage: int) -> bool:
 ## `DefinitionClasse.get_resume`, donc elle ne peut pas mentir sur sa propre donnée.
 func get_resume() -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append("Niveau %d" % maxi(1, niveau))
+	morceaux.append(Traduction.texte("Niveau %d") % maxi(1, niveau))
 	if not capacites.is_empty():
-		morceaux.append("%d capacité%s" % [capacites.size(), "s" if capacites.size() > 1 else ""])
+		morceaux.append(Traduction.texte("%d capacité%s") % [capacites.size(), "s" if capacites.size() > 1 else ""])
 	var dons := 0
 	for cle in choix_dons:
 		dons += 1 if cle is String else 0
 	if not choix_dons.is_empty():
-		morceaux.append("des dons à choisir")
+		morceaux.append(Traduction.texte("des dons à choisir"))
 	if not choix_sorts.is_empty():
-		morceaux.append("des sorts à connaître")
+		morceaux.append(Traduction.texte("des sorts à connaître"))
 	if connait_toute_sa_liste:
-		morceaux.append("toute sa liste de sorts")
+		morceaux.append(Traduction.texte("toute sa liste de sorts"))
 	if a_des_emplacements():
-		morceaux.append("des emplacements de sorts")
+		morceaux.append(Traduction.texte("des emplacements de sorts"))
 	return " · ".join(morceaux)

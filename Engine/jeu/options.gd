@@ -12,6 +12,10 @@ extends RefCounted
 const CHEMIN_DEFAUT: String = "user://options.cfg"
 const SECTION: String = "jeu"
 const CLE_MODE: String = "mode_sauvegarde_par_defaut"
+## La langue du jeu : un code (`fr`, `en`…). Vide tant que le joueur n'a rien choisi — le jeu démarre alors
+## dans sa langue source (voir Traduction.appliquer_la_langue_des_options, seul lecteur, et l'écran d'options
+## qui seul l'écrit).
+const CLE_LANGUE: String = "langue"
 ## Les PV de départ au niveau 1 : `GameConstants.PV_MAX_AU_NIVEAU_1` est le défaut du réglage (le repli d'une
 ## installation neuve), le joueur peut en décider autrement. Lu au moment où l'on crée un personnage de niveau
 ## 1 (voir FicheEntite), jamais relu après coup.
@@ -194,3 +198,15 @@ static func set_puissance_creation(puissance: GameConstants.PuissanceCaracterist
 ## lu — un jeu qui annonce « 27 » continue donc de le faire.
 static func a_une_puissance_choisie() -> bool:
 	return _lire().has_section_key(SECTION, CLE_PUISSANCE_CREATION)
+
+
+## La langue du jeu. Vide tant que le joueur n'a rien choisi : le jeu reste alors dans sa langue source
+## (`Traduction.LANGUE_SOURCE`). Un code dont le catalogue a disparu depuis retombe aussi sur la source.
+static func get_langue() -> String:
+	return str(_lire().get_value(SECTION, CLE_LANGUE, ""))
+
+
+static func set_langue(code: String) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_LANGUE, code)
+	_ecrire(config)

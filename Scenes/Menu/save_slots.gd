@@ -59,15 +59,15 @@ func _rafraichir() -> void:
 func _actualiser_entete() -> void:
 	if label_titre != null:
 		if _copie_en_cours:
-			label_titre.text = "Copier une sauvegarde"
+			label_titre.text = Traduction.texte("Copier une sauvegarde")
 		else:
-			label_titre.text = "Nouvelle partie" if mode == Mode.NOUVELLE_PARTIE else "Charger une partie"
+			label_titre.text = Traduction.texte("Nouvelle partie") if mode == Mode.NOUVELLE_PARTIE else Traduction.texte("Charger une partie")
 
 	if label_aide == null:
 		return
 
 	if _copie_en_cours:
-		label_aide.text = "Copie de « %s » (slot %d). Clique sur « Coller ici » dans le slot de destination, ou « Retour » pour annuler." % [
+		label_aide.text = Traduction.texte("Copie de « %s » (slot %d). Clique sur « Coller ici » dans le slot de destination, ou « Retour » pour annuler.") % [
 			_nom_slot(_slot_source_copie), _slot_source_copie
 		]
 		_afficher_aide(COULEUR_AIDE)
@@ -79,19 +79,19 @@ func _actualiser_entete() -> void:
 		return
 
 	if mode == Mode.NOUVELLE_PARTIE:
-		label_aide.text = "Choisis un slot pour ta nouvelle partie. Écraser un slot occupé demandera une confirmation."
+		label_aide.text = Traduction.texte("Choisis un slot pour ta nouvelle partie. Écraser un slot occupé demandera une confirmation.")
 		_afficher_aide(COULEUR_AIDE)
 		return
 
 	var nb := _nombre_slots_occupes()
 	if nb == 0:
-		label_aide.text = "Aucune sauvegarde pour le moment. Utilise « Nouvelle partie » pour en créer une."
+		label_aide.text = Traduction.texte("Aucune sauvegarde pour le moment. Utilise « Nouvelle partie » pour en créer une.")
 	else:
-		label_aide.text = "%d sauvegarde(s) sur %d slots. Clique sur un slot pour reprendre la partie." % [nb, GameState.NB_SLOTS]
+		label_aide.text = Traduction.texte("%d sauvegarde(s) sur %d slots. Clique sur un slot pour reprendre la partie.") % [nb, GameState.NB_SLOTS]
 		# On dit POURQUOI une ligne de plus est apparue sous un slot : sans cette phrase, la
 		# « ↳ Sauvegarde automatique » ressemble à un dixième slot.
 		if _a_une_autosave():
-			label_aide.text += " La ligne « ↳ Sauvegarde automatique » reprend au dernier passage du jeu, sans toucher la sauvegarde."
+			label_aide.text += Traduction.texte(" La ligne « ↳ Sauvegarde automatique » reprend au dernier passage du jeu, sans toucher la sauvegarde.")
 	_afficher_aide(COULEUR_AIDE)
 
 
@@ -160,7 +160,7 @@ func _creer_ligne_slot(infos: Dictionary) -> HBoxContainer:
 		var bouton_coller := Button.new()
 		bouton_coller.custom_minimum_size = Vector2(150, 0)
 		bouton_coller.focus_mode = Control.FOCUS_NONE
-		bouton_coller.text = "Source" if est_source else "Coller ici"
+		bouton_coller.text = "Source" if est_source else Traduction.texte("Coller ici")
 		bouton_coller.disabled = est_source
 		if not est_source:
 			bouton_coller.pressed.connect(_on_coller_pressed.bind(slot))
@@ -172,7 +172,7 @@ func _creer_ligne_slot(infos: Dictionary) -> HBoxContainer:
 	bouton_copier.custom_minimum_size = Vector2(110, 0)
 	bouton_copier.focus_mode = Control.FOCUS_NONE
 	bouton_copier.text = "Copier"
-	bouton_copier.tooltip_text = "Copier cette sauvegarde vers un autre slot"
+	bouton_copier.tooltip_text = Traduction.texte("Copier cette sauvegarde vers un autre slot")
 	bouton_copier.disabled = not existe
 	bouton_copier.pressed.connect(_on_copier_pressed.bind(slot))
 	ligne.add_child(bouton_copier)
@@ -215,13 +215,13 @@ func _creer_ligne_autosave(infos: Dictionary) -> HBoxContainer:
 	marge.custom_minimum_size = Vector2(34, 0)
 	ligne.add_child(marge)
 
-	var explication := "Ce que le jeu a écrit tout seul (début de combat, changement d'écran, fouille…).\nReprendre ne touche pas ta sauvegarde : elle ne bouge que sur « Sauvegarder »."
+	var explication := Traduction.texte("Ce que le jeu a écrit tout seul (début de combat, changement d'écran, fouille…).\nReprendre ne touche pas ta sauvegarde : elle ne bouge que sur « Sauvegarder ».")
 
 	var bouton_auto := Button.new()
 	bouton_auto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton_auto.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bouton_auto.focus_mode = Control.FOCUS_NONE
-	bouton_auto.text = "↳ Sauvegarde automatique  ·  %s" % infos.autosave_date_texte
+	bouton_auto.text = Traduction.texte("↳ Sauvegarde automatique  ·  %s") % infos.autosave_date_texte
 	bouton_auto.tooltip_text = explication
 	bouton_auto.pressed.connect(_on_autosave_pressed.bind(slot))
 	ligne.add_child(bouton_auto)
@@ -248,11 +248,11 @@ func _on_autosave_pressed(slot: int) -> void:
 func _texte_slot(infos: Dictionary) -> String:
 	var slot: int = infos.slot
 	if not infos.existe:
-		return "Slot %d - (vide)" % slot
+		return Traduction.texte("Slot %d - (vide)") % slot
 	# Le MODE est écrit sur la ligne : c'est ce qui change la façon de jouer de cette partie-là — en MANUEL,
 	# il faut penser à sauvegarder soi-même, et une mort renvoie à la dernière sauvegarde. Le mot vient de
 	# GameConstants.get_nom_mode, jamais d'ici.
-	return "Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s" % [
+	return Traduction.texte("Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s") % [
 		slot,
 		infos.nom,
 		infos.date_texte,
@@ -265,24 +265,24 @@ func _texte_slot(infos: Dictionary) -> String:
 
 func _info_bulle_slot(infos: Dictionary) -> String:
 	if not infos.existe:
-		return "Slot libre"
-	var texte := "Équipe active : %s\nDernière sauvegarde : %s\nMode de sauvegarde : %s" % [
+		return Traduction.texte("Slot libre")
+	var texte := Traduction.texte("Équipe active : %s\nDernière sauvegarde : %s\nMode de sauvegarde : %s") % [
 		infos.resume_equipe if not String(infos.resume_equipe).is_empty() else "aucune",
 		infos.date_texte,
 		GameConstants.get_nom_mode(infos.mode)
 	]
 	if infos.mode == GameConstants.ModeSauvegarde.MANUEL:
-		texte += "\nLe jeu n'écrit dans ce slot que sur « Sauvegarder » (taverne, menu de camp)."
+		texte += Traduction.texte("\nLe jeu n'écrit dans ce slot que sur « Sauvegarder » (taverne, menu de camp).")
 	if infos.autosave:
-		texte += "\nSauvegarde automatique disponible sous ce slot (↳)."
+		texte += Traduction.texte("\nSauvegarde automatique disponible sous ce slot (↳).")
 	return texte
 
 
 func _nom_slot(slot: int) -> String:
 	for infos in _infos_slots:
 		if infos.slot == slot:
-			return infos.nom if infos.existe else "Slot %d" % slot
-	return "Slot %d" % slot
+			return infos.nom if infos.existe else Traduction.texte("Slot %d") % slot
+	return Traduction.texte("Slot %d") % slot
 
 
 func _nombre_slots_occupes() -> int:
@@ -299,7 +299,7 @@ func _nombre_slots_occupes() -> int:
 
 func _construire_dialogues() -> void:
 	_dialogue_renommer = ConfirmationDialog.new()
-	_dialogue_renommer.title = "Renommer la sauvegarde"
+	_dialogue_renommer.title = Traduction.texte("Renommer la sauvegarde")
 	_dialogue_renommer.ok_button_text = "Renommer"
 	_dialogue_renommer.cancel_button_text = "Annuler"
 	_champ_nom = LineEdit.new()
@@ -339,8 +339,8 @@ func _on_slot_pressed(slot: int, existe: bool) -> void:
 		_demander_confirmation(
 			"ecraser",
 			slot,
-			"Écraser la sauvegarde",
-			"Le slot %d contient déjà « %s ».\n\nCette sauvegarde sera définitivement écrasée par la nouvelle partie. Continuer ?" % [slot, _nom_slot(slot)]
+			Traduction.texte("Écraser la sauvegarde"),
+			Traduction.texte("Le slot %d contient déjà « %s ».\n\nCette sauvegarde sera définitivement écrasée par la nouvelle partie. Continuer ?") % [slot, _nom_slot(slot)]
 		)
 	else:
 		_creer_nouvelle_partie(slot)
@@ -393,8 +393,8 @@ func _on_coller_pressed(slot: int) -> void:
 		_demander_confirmation(
 			"copier",
 			slot,
-			"Écraser la sauvegarde",
-			"Le slot %d contient déjà « %s ».\n\nIl sera écrasé par la copie du slot %d. Continuer ?" % [slot, _nom_slot(slot), _slot_source_copie]
+			Traduction.texte("Écraser la sauvegarde"),
+			Traduction.texte("Le slot %d contient déjà « %s ».\n\nIl sera écrasé par la copie du slot %d. Continuer ?") % [slot, _nom_slot(slot), _slot_source_copie]
 		)
 	else:
 		_copier_vers(slot)
@@ -406,9 +406,9 @@ func _copier_vers(destination: int) -> void:
 	_slot_source_copie = 0
 	_rafraichir()
 	if reussi:
-		_message = "Copie effectuée : le slot %d contient maintenant « %s »." % [destination, _nom_slot(destination)]
+		_message = Traduction.texte("Copie effectuée : le slot %d contient maintenant « %s ».") % [destination, _nom_slot(destination)]
 	else:
-		_message = "La copie a échoué."
+		_message = Traduction.texte("La copie a échoué.")
 	_actualiser_entete()
 
 
@@ -418,7 +418,7 @@ func _on_renommer_pressed(slot: int) -> void:
 	_message = ""
 	_slot_en_attente = slot
 	_champ_nom.text = _nom_slot(slot)
-	_dialogue_renommer.dialog_text = "Nouveau nom pour le slot %d :" % slot
+	_dialogue_renommer.dialog_text = Traduction.texte("Nouveau nom pour le slot %d :") % slot
 	_dialogue_renommer.popup_centered()
 	_champ_nom.grab_focus()
 	_champ_nom.select_all()
@@ -436,8 +436,8 @@ func _on_supprimer_pressed(slot: int) -> void:
 	_demander_confirmation(
 		"supprimer",
 		slot,
-		"Supprimer la sauvegarde",
-		"La sauvegarde « %s » (slot %d) sera définitivement supprimée.\n\nContinuer ?" % [_nom_slot(slot), slot]
+		Traduction.texte("Supprimer la sauvegarde"),
+		Traduction.texte("La sauvegarde « %s » (slot %d) sera définitivement supprimée.\n\nContinuer ?") % [_nom_slot(slot), slot]
 	)
 
 

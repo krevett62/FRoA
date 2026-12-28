@@ -29,7 +29,7 @@ const MOT_DU_JET: String = "Jet"
 ## ni monstre garde le blanc.
 static func nom_de(nom: String, est_heros: bool, connu: bool = true) -> String:
 	if nom.is_empty():
-		return "quelqu'un"
+		return Traduction.texte("quelqu'un")
 	if not connu:
 		return GameConstants.colorer_une_ligne(nom, Color.WHITE)
 	return GameConstants.colorer_un_nom(nom, est_heros)
@@ -39,7 +39,7 @@ static func nom_de(nom: String, est_heros: bool, connu: bool = true) -> String:
 ## écrit SANS couleur.
 static func nom_de_capacite(nom: String) -> String:
 	if nom.is_empty():
-		return "une capacité inconnue"
+		return Traduction.texte("une capacité inconnue")
 	return GameConstants.colorer_une_ligne(nom, GameConstants.COULEUR_NOM_CAPACITE)
 
 
@@ -68,8 +68,8 @@ static func chiffres_du_coup(resultat: ResultatAttaque, texte_attaque: String = 
 	# Un système peut donner ses deux pourcentages plutôt que son dé (mode stratégique) : les règles les posent
 	# sur le résultat (voir ResultatAttaque.pourcentage_toucher). À -1, la ligne écrit le dé.
 	if resultat.pourcentage_toucher >= 0:
-		return "Toucher %d %% · Critique %d %%" % [resultat.pourcentage_toucher,
-			maxi(0, resultat.pourcentage_critique)]
+		return Traduction.texte_formate("Toucher %d %% · Critique %d %%", [resultat.pourcentage_toucher,
+			maxi(0, resultat.pourcentage_critique)])
 	var jet: int = resultat.jet        # Dé brut, quelle que soit sa taille (1d20 ou 1d100)
 	var total: int = resultat.attaque  # Ce qui attaque : total d20, ou la valeur d'attaque en d100
 	var defense: int = resultat.defense # Ce qui défend : la CA en d20, la Défense en d100
@@ -85,9 +85,9 @@ static func chiffres_du_coup(resultat: ResultatAttaque, texte_attaque: String = 
 	var mot_defense := GameConstants.get_nom_de_la_stat_de_touche(resultat.stat_defense)
 	var nom_du_jet := mot_attaque if not mot_attaque.is_empty() else GameConstants.get_nom_attaque()
 	var nom_de_la_defense := mot_defense if not mot_defense.is_empty() else GameConstants.get_nom_defense()
-	return "%s %d | %s %s | %s %d" % [
-		MOT_DU_JET, jet, nom_du_jet, ce_qui_attaque, nom_de_la_defense, defense
-	]
+	return Traduction.texte_formate("%s %d | %s %s | %s %d", [
+		Traduction.texte(MOT_DU_JET), jet, nom_du_jet, ce_qui_attaque, nom_de_la_defense, defense
+	])
 
 
 ## Le verdict coloré, et la marque des morts quand l'écran sait que sa cible est tombée.
@@ -101,37 +101,37 @@ static func verdict_du_coup(resultat: ResultatAttaque, cible_vivante: bool = tru
 
 	var bilan := ""
 	var couleur_bilan: Color = GameConstants.COULEUR_MISS
-	var mot_degats := "dégât" if degats <= 1 else "dégâts"
+	var mot_degats := Traduction.texte("dégât") if degats <= 1 else Traduction.texte("dégâts")
 	# Le bilan suit l'issue décidée par les règles, pas une formule relue ici.
 	match resultat.issue:
 		ResultatAttaque.Issue.ECHEC_CRITIQUE:
-			bilan = "Échec critique"
+			bilan = Traduction.texte("Échec critique")
 		ResultatAttaque.Issue.CRITIQUE:
-			bilan = "CRITIQUE : %d %s" % [degats, mot_degats]
+			bilan = Traduction.texte_formate("CRITIQUE : %d %s", [degats, mot_degats])
 			couleur_bilan = Color.GOLD
 		ResultatAttaque.Issue.TOUCHE:
 			# Touché, mais les résistances / réductions de dégâts peuvent tout annuler.
 			if degats > 0:
-				bilan = "%d %s" % [degats, mot_degats]
+				bilan = Traduction.texte_formate("%d %s", [degats, mot_degats])
 				couleur_bilan = GameConstants.COULEUR_DEGATS
 			else:
-				bilan = "Touché, mais aucun dégât"
+				bilan = Traduction.texte("Touché, mais aucun dégât")
 		ResultatAttaque.Issue.EFFLEURE:
-			bilan = "Effleuré"
+			bilan = Traduction.texte("Effleuré")
 		_:
 			# Un raté DISSIMULÉ : le dé n'a jamais été lancé, la cible s'est dérobée (voir FicheEntite.dissimulation).
-			bilan = "Raté (dissimulé)" if resultat.dissimule else "Raté"
+			bilan = Traduction.texte("Raté (dissimulé)") if resultat.dissimule else Traduction.texte("Raté")
 
 	# L'absorption raconte le coup mieux que les dégâts : on la dit toujours.
 	if resultat.soins > 0:
-		var mention := "absorbe %d" % resultat.soins
+		var mention := Traduction.texte_formate("absorbe %d", [resultat.soins])
 		bilan = mention if degats <= 0 else "%s · %s" % [bilan, mention]
 		couleur_bilan = GameConstants.COULEUR_SOIN
 
 	# Un coup qui ACHÈVE sa cible le dit, tout de suite après les dégâts : « 12 dégâts (mort) ».
 	var marque := ""
 	if not cible_vivante:
-		marque = colore("(mort)", GameConstants.COULEUR_DEGATS)
+		marque = colore(Traduction.texte("(mort)"), GameConstants.COULEUR_DEGATS)
 	return "%s%s" % [colore(bilan, couleur_bilan), marque]
 
 
@@ -168,11 +168,11 @@ static func ligne_attaque(
 	if main_secondaire and not nom_slot.is_empty():
 		attaquant += " (%s)" % nom_slot
 	if not resultat.valide:
-		return "%s n'a plus de cible valide !" % attaquant
+		return Traduction.texte_formate("%s n'a plus de cible valide !", [attaquant])
 
-	return "%s attaque %s (%s)" % [
+	return Traduction.texte_formate("%s attaque %s (%s)", [
 		attaquant, nom_defenseur, detail_du_coup(resultat, texte_attaque, cible_vivante, params_d100)
-	]
+	])
 
 
 ## ==============================================================================
@@ -194,7 +194,7 @@ const MOT_DU_TOUCHER_AUTO: String = "toucher auto"
 
 ## Le verbe d'une capacité, selon qui agit (voir les deux constantes ci-dessus).
 static func verbe_de_capacite(est_heros: bool) -> String:
-	return VERBE_DU_HEROS if est_heros else VERBE_DU_MONSTRE
+	return Traduction.texte(VERBE_DU_HEROS) if est_heros else Traduction.texte(VERBE_DU_MONSTRE)
 
 
 ## Sur qui le pouvoir est tombé : une seule cible est NOMMÉE, plusieurs disent « sur le groupe », et sur soi
@@ -210,10 +210,10 @@ static func sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite], nom_colore:
 	if prises.is_empty():
 		return ""
 	if prises.size() > 1:
-		return " sur le groupe"
+		return Traduction.texte(" sur le groupe")
 	if prises[0] == acteur:
-		return " sur lui-même"
-	return " sur %s" % nom_colore.call(prises[0])
+		return Traduction.texte(" sur lui-même")
+	return Traduction.texte_formate(" sur %s", [nom_colore.call(prises[0])])
 
 
 ## La ligne du journal d'une capacité : « Alys utilise Foi sur Guerrier1 (35 dégâts de feu) ». `cibles` NOMME LA
@@ -227,9 +227,9 @@ static func sur_qui(acteur: FicheEntite, cibles: Array[FicheEntite], nom_colore:
 static func ligne_de_capacite(acteur: FicheEntite, cap: FicheCapacite, bilans: Array[String], verbe: String,
 		cibles: Array[FicheEntite], nom_colore: Callable) -> String:
 	var nom_du_sort := "" if cap == null else cap.nom
-	var ligne := "%s %s %s%s !" % [
+	var ligne := Traduction.texte_formate("%s %s %s%s !", [
 		nom_colore.call(acteur), verbe, nom_de_capacite(nom_du_sort), sur_qui(acteur, cibles, nom_colore)
-	]
+	])
 	if bilans.is_empty():
 		return ligne
 	return "%s (%s)" % [ligne, " · ".join(bilans)]
@@ -275,7 +275,7 @@ static func detail_du_coup_de_pouvoir(
 	if attaque.is_empty():
 		attaque = str(resultat.attaque)
 	if not seuil.strip_edges().is_empty():
-		attaque = "%s (seuil %s)" % [attaque, seuil.strip_edges()]
+		attaque = Traduction.texte_formate("%s (seuil %s)", [attaque, seuil.strip_edges()])
 	# LES DÉGÂTS NE SE DISENT QU'UNE FOIS : la couche seule connaît les défenses, la résistance et la formule.
 	# `montrer_les_degats` (voir `la_couche_dit_les_degats`) : quand la couche a parlé, on ne garde ici que le
 	# jet, le VERDICT et le critique.
@@ -293,13 +293,13 @@ static func phrase_du_coup_sans_degats(resultat: ResultatAttaque) -> String:
 		return ""
 	var morceaux := PackedStringArray()
 	if resultat.est_critique():
-		morceaux.append("CRITIQUE")
+		morceaux.append(Traduction.texte("CRITIQUE"))
 	if resultat.degats <= 0:
 		var mot := phrase_de_l_issue(resultat)
 		if not mot.is_empty():
 			morceaux.append(mot)
 	if resultat.soins > 0:
-		morceaux.append("absorbe %d" % resultat.soins)
+		morceaux.append(Traduction.texte_formate("absorbe %d", [resultat.soins]))
 	return " · ".join(morceaux)
 
 
@@ -307,13 +307,17 @@ static func phrase_du_coup_sans_degats(resultat: ResultatAttaque) -> String:
 ## 23 dégâts (1d24+4) ») ; quand l'une d'elles est là, le journal ne redit pas les dégâts (voir
 ## `detail_du_coup_de_pouvoir`). Seule la FORME compte, celle que `ApplicationEffets` écrit (« subit N dégâts »).
 static func la_couche_dit_les_degats(detail: Dictionary, cible: FicheEntite) -> bool:
+	# Les mots cherchés passent par la traduction comme ceux de la couche : dans une autre langue, c'est la
+	# phrase traduite qu'il faut reconnaître, pas le français.
+	var verbe := Traduction.texte("subit").to_lower()
+	var mot_degats := Traduction.texte("dégât").to_lower()
 	for ligne in (detail.get("lignes", []) as Array):
 		var concernee: FicheEntite = ligne.get("cible", null)
 		if concernee != null and concernee != cible:
 			continue
 		for phrase in (ligne.get("phrases", []) as Array):
 			var mot := str(phrase).to_lower()
-			if mot.contains("subit") and mot.contains("dégât"):
+			if mot.contains(verbe) and mot.contains(mot_degats):
 				return true
 	return false
 
@@ -324,7 +328,7 @@ static func _bloc_du_jet_d100(
 	resultat: ResultatAttaque, params: ParametresD100, texte_attaque: String, seuil: String
 ) -> String:
 	if params.touche_toujours:
-		return MOT_DU_TOUCHER_AUTO
+		return Traduction.texte(MOT_DU_TOUCHER_AUTO)
 	# LES VALEURS SONT CELLES QUE LA RÈGLE A COMPARÉES (`resultat.attaque`) dès que le pouvoir nomme SA stat : c'est
 	# la stat TOTALE du lanceur (base, équipement et bonus), pas celle de la fiche.
 	# Quand le pouvoir ne nomme AUCUNE stat (attaque d'arme, valeurs par défaut), le mot du système et la valeur
@@ -335,11 +339,11 @@ static func _bloc_du_jet_d100(
 	if valeur_attaque.is_empty():
 		valeur_attaque = str(resultat.attaque)
 	var nom_defense := _nom_de_stat(params.stat_defense, GameConstants.get_nom_defense())
-	var bloc := "%s %d | %s %s | %s %d" % [
-		MOT_DU_JET, resultat.jet, nom_attaque, valeur_attaque, nom_defense, resultat.defense,
-	]
+	var bloc := Traduction.texte_formate("%s %d | %s %s | %s %d", [
+		Traduction.texte(MOT_DU_JET), resultat.jet, nom_attaque, valeur_attaque, nom_defense, resultat.defense,
+	])
 	if not seuil.strip_edges().is_empty():
-		bloc += " [seuil %s]" % seuil.strip_edges()
+		bloc += Traduction.texte_formate(" [seuil %s]", [seuil.strip_edges()])
 	return bloc
 
 
@@ -362,18 +366,18 @@ static func detail_de_la_sauvegarde(details: Dictionary) -> String:
 	if details.is_empty() or not bool(details.get("a_sauvegarde", false)) \
 			or not bool(details.get("tire", false)):
 		return ""
-	var bloc := "%s %d | %s %s%s | DD %d" % [
-		MOT_DU_JET, int(details.get("jet", 0)),
+	var bloc := Traduction.texte_formate("%s %d | %s %s%s | DD %d", [
+		Traduction.texte(MOT_DU_JET), int(details.get("jet", 0)),
 		# LE SIGNE : une sauvegarde du d20 est un BONUS (« Vigueur +3 »), pas un total — vocabulaire de la fiche
 		# (voir FicheEntite.get_modificateur_de_sauvegarde). Négatif : « Vigueur −1 ».
 		str(details.get("stat", "")).capitalize(), GameConstants.formater_modificateur(int(details.get("valeur", 0))),
 		# Le bonus conditionnel se dit : « (dont +2 contre feu) » — le total seul ne dirait pas qu'un anneau a aidé.
 		_mention_du_bonus(details),
 		int(details.get("dd", 0)),
-	]
+	])
 	var reussi := bool(details.get("reussi", false))
 	var verdict := colore(
-		"réussi" if reussi else "raté",
+		Traduction.texte("réussi") if reussi else Traduction.texte("raté"),
 		GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
 	)
 	return "%s : %s" % [bloc, verdict]
@@ -390,8 +394,9 @@ static func _mention_du_bonus(details: Dictionary) -> String:
 	var mots := PackedStringArray()
 	for mot in (details.get("bonus_types", []) as Array):
 		mots.append(str(mot))
-	var contre := " contre %s" % "/".join(mots) if not mots.is_empty() else ""
-	return " (dont %s%s)" % [GameConstants.formater_modificateur(bonus), contre]
+	var contre := Traduction.texte_formate(" contre %s", ["/".join(mots)]) if not mots.is_empty() else ""
+	return Traduction.texte_formate(" (dont %s%s)",
+		[GameConstants.formater_modificateur(bonus), contre])
 
 
 ## La formule des dégâts, telle que le classeur l'écrit : la stat qui donne les dégâts ET SA VALEUR, ce que le
@@ -447,22 +452,22 @@ static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
 	if bool(details.get("touche_toujours", false)) or (
 		int(details.get("seuil", 0)) <= 0 and bool(details.get("reussi", false))
 	):
-		return "effet secondaire : %s" % MOT_DU_TOUCHER_AUTO
+		return Traduction.texte_formate("effet secondaire : %s", [Traduction.texte(MOT_DU_TOUCHER_AUTO)])
 	var attaque := _nom_de_stat(str(details.get("stat_attaque", "")), GameConstants.get_nom_attaque())
 	var defense := _nom_de_stat(str(details.get("stat_defense", "")), GameConstants.get_nom_defense())
-	var bloc := "%s %d | %s %d | %s %d [seuil %d]" % [
-		MOT_DU_JET, int(details.get("jet", 0)),
+	var bloc := Traduction.texte_formate("%s %d | %s %d | %s %d [seuil %d]", [
+		Traduction.texte(MOT_DU_JET), int(details.get("jet", 0)),
 		attaque, int(details.get("valeur_attaque", 0)),
 		defense, int(details.get("valeur_defense", 0)),
 		int(details.get("seuil", 0)),
-	]
+	])
 	var reussi := bool(details.get("reussi", false))
 	var verdict := colore(
-		"réussi" if reussi else "raté",
+		Traduction.texte("réussi") if reussi else Traduction.texte("raté"),
 		GameConstants.COULEUR_SOIN if reussi else GameConstants.COULEUR_MISS
 	)
 	# Le mot « effet secondaire » en tête : la parenthèse porte DÉJÀ le jet de la touche.
-	return "effet secondaire : %s : %s" % [bloc, verdict]
+	return Traduction.texte_formate("effet secondaire : %s : %s", [bloc, verdict])
 
 
 ## Les mots d'un coup, et ce qu'une capacité a fait, écrits une seule fois pour les deux écrans : mêmes faits, mêmes
@@ -470,7 +475,7 @@ static func detail_de_l_effet_secondaire(details: Dictionary) -> String:
 static func phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.TypeDegats) -> String:
 	var morceaux := PackedStringArray()
 	if resultat.est_critique():
-		morceaux.append("CRITIQUE")
+		morceaux.append(Traduction.texte("CRITIQUE"))
 	if resultat.degats > 0:
 		# LA COULEUR DES DÉGÂTS SE POSE ICI : `phrase_de_degats` reste PURE (elle rend le texte exact), la couleur
 		# est une mise en scène, comme celles d'une attaque d'arme dans `verdict_du_coup`.
@@ -480,7 +485,7 @@ static func phrase_du_coup(resultat: ResultatAttaque, element: GameConstants.Typ
 		if not mot.is_empty():
 			morceaux.append(mot)
 	if resultat.soins > 0:
-		morceaux.append("absorbe %d" % resultat.soins)
+		morceaux.append(Traduction.texte_formate("absorbe %d", [resultat.soins]))
 	return " · ".join(morceaux)
 
 
@@ -491,22 +496,22 @@ static func phrase_de_l_issue(resultat: ResultatAttaque) -> String:
 		ResultatAttaque.Issue.RATE:
 			# Le coup perdu AVANT le dé (dissimulation) se dit, sinon le joueur croit à un mauvais jet de sa part
 			# (voir FicheEntite.dissimulation).
-			return "raté (dissimulé)" if resultat.dissimule else "raté"
+			return Traduction.texte("raté (dissimulé)") if resultat.dissimule else Traduction.texte("raté")
 		ResultatAttaque.Issue.EFFLEURE:
-			return "effleuré"
+			return Traduction.texte("effleuré")
 		ResultatAttaque.Issue.ECHEC_CRITIQUE:
-			return "échec critique"
+			return Traduction.texte("échec critique")
 	return ""
 
 
 ## Le bilan des dégâts : « 12 dégâts de feu ». C'est ce que la cible a RÉELLEMENT encaissé (résistances et réductions
 ## déjà passées), donc le même chiffre que le mot flottant.
 static func phrase_de_degats(degats: int, type_degats: GameConstants.TypeDegats) -> String:
-	var mot := "dégât" if degats <= 1 else "dégâts"
+	var mot := Traduction.texte("dégât") if degats <= 1 else Traduction.texte("dégâts")
 	var element := ""
 	if type_degats != GameConstants.TypeDegats.AUCUN:
 		element = avec_de(GameConstants.get_nom_type_degats(type_degats).to_lower())
-	return "%d %s%s" % [degats, mot, element]
+	return Traduction.texte_formate("%d %s%s", [degats, mot, element])
 
 
 ## « de feu », « d'acide » : ce qui se colle APRÈS un mot — l'espace compris, avec l'élision devant une voyelle.
@@ -544,9 +549,9 @@ static func bilans_du_rapport(
 		if bool(detail.get("resiste", false)):
 			bilans.append({
 				"cible": cible,
-				"texte": "%s résiste à %s." % [
+				"texte": Traduction.texte_formate("%s résiste à %s.", [
 					nom_colore.call(cible), nom_de_capacite(cap.nom if cap != null else "")
-				],
+				]),
 			})
 			continue
 
@@ -589,15 +594,15 @@ static func bilans_du_rapport(
 			if not phrases.is_empty():
 				_noter(bilans, cible, str(phrases[phrases.size() - 1]).strip_edges())
 		elif cible.est_vivant() and not etat_montre and cap != null and not cap.get_etat_pose().is_empty():
-			_noter(bilans, cible, "%s résiste à l'état de %s." % [
+			_noter(bilans, cible, Traduction.texte_formate("%s résiste à l'état de %s.", [
 				nom_colore.call(cible), nom_de_capacite(cap.nom)
-			])
+			]))
 
 		# « TOUCHER AUTO » : le pouvoir a fait quelque chose à cette cible SANS tirer un seul dé (un soin, un renfort,
 		# un sommeil), et il le dit à la place du jet. SEULEMENT s'il lui a réellement fait quelque chose : sinon la
 		# cible garde sa seule ligne, sans parenthèse vide.
 		if resultat == null and bilans.size() > a_partir_d_ici:
-			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": MOT_DU_TOUCHER_AUTO })
+			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": Traduction.texte(MOT_DU_TOUCHER_AUTO) })
 	return bilans
 
 
@@ -623,7 +628,7 @@ static func bilans_de_capacite(bilans: Array[Dictionary]) -> Array[String]:
 		var texte: String = bilan["texte"]
 		# Le même mot que sur une attaque d'arme : ce bilan a ACHÉVÉ sa cible. Seulement sur un bilan de DÉGÂTS —
 		# « Ragnar : +8 PV (mort) » n'aurait aucun sens.
-		if cible != null and not cible.est_vivant() and texte.contains("dégât"):
-			texte += " (mort)"
+		if cible != null and not cible.est_vivant() and texte.contains(Traduction.texte("dégât")):
+			texte += Traduction.texte(" (mort)")
 		phrases.append("%s : %s" % [cible.nom, texte] if plusieurs else texte)
 	return phrases

@@ -91,14 +91,14 @@ func enregistrer() -> int:
 		return ERR_UNCONFIGURED
 	if _table.resource_path.is_empty():
 		if _etat != null:
-			_etat.text = "Cette table n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
+			_etat.text = Traduction.texte("Cette table n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une.")
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_table, _table.resource_path)
 	if erreur == OK:
 		_modifie = false
 		_rafraichir_l_etat()
 	elif _etat != null:
-		_etat.text = "ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit." % erreur
+		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
 	return erreur
 
 
@@ -108,13 +108,13 @@ static func resume(table_donjon: TableDonjon) -> String:
 	if table_donjon == null:
 		return ""
 	var morceaux: Array[String] = [
-		"%d rencontre(s)" % table_donjon.rencontres_possibles.size(),
-		"%d objet(s)" % table_donjon.objets_possibles.size(),
+		Traduction.texte("%d rencontre(s)") % table_donjon.rencontres_possibles.size(),
+		Traduction.texte("%d objet(s)") % table_donjon.objets_possibles.size(),
 	]
 	if not table_donjon.or_des.strip_edges().is_empty():
-		morceaux.append("or en dés %s" % table_donjon.or_des.strip_edges())
+		morceaux.append(Traduction.texte("or en dés %s") % table_donjon.or_des.strip_edges())
 	else:
-		morceaux.append("or %d–%d" % [table_donjon.or_min, table_donjon.or_max])
+		morceaux.append(Traduction.texte("or %d–%d") % [table_donjon.or_min, table_donjon.or_max])
 	return ", ".join(PackedStringArray(morceaux))
 
 
@@ -359,7 +359,7 @@ func regler_objet(index: int, cle: String, valeur: Variant) -> bool:
 		"qte":
 			var formule := str(valeur).strip_edges()
 			entree["qte"] = "1" if formule.is_empty() else formule
-			entree.erase("qté")
+			entree.erase(Traduction.texte("qté"))
 		"toujours":
 			if bool(valeur):
 				entree["toujours"] = true
@@ -386,21 +386,21 @@ func problemes() -> Array[String]:
 			continue
 		var groupes := _groupes_de((entree as Dictionary).duplicate())
 		if groupes.is_empty():
-			liste.append("⚠ Rencontre %d : aucune créature — elle ne fera rien naître." % (i + 1))
+			liste.append(Traduction.texte("⚠ Rencontre %d : aucune créature — elle ne fera rien naître.") % (i + 1))
 		for g in range(groupes.size()):
 			var groupe: Variant = groupes[g]
 			if not (groupe is Dictionary):
 				continue
 			var fiche: Variant = (groupe as Dictionary).get("fiche", null)
 			if fiche == null or not (fiche is FicheEntite):
-				liste.append("⚠ Rencontre %d, groupe %d : aucune créature choisie." % [i + 1, g + 1])
+				liste.append(Traduction.texte("⚠ Rencontre %d, groupe %d : aucune créature choisie.") % [i + 1, g + 1])
 	for i in range(_table.objets_possibles.size()):
 		var entree: Variant = _table.objets_possibles[i]
 		if not (entree is Dictionary):
 			continue
 		var item: Variant = (entree as Dictionary).get("item", null)
 		if item == null or not (item is FicheItem):
-			liste.append("⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage." % (i + 1))
+			liste.append(Traduction.texte("⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.") % (i + 1))
 	return liste
 
 
@@ -422,8 +422,8 @@ func _construire_l_interface() -> void:
 	entete.add_child(_titre)
 	_etat = Label.new()
 	entete.add_child(_etat)
-	_btn_enregistrer = _bouton("Enregistrer la table", func() -> void: enregistrer())
-	_btn_enregistrer.tooltip_text = "Écrire la table dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi."
+	_btn_enregistrer = _bouton(Traduction.texte("Enregistrer la table"), func() -> void: enregistrer())
+	_btn_enregistrer.tooltip_text = Traduction.texte("Écrire la table dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.")
 	entete.add_child(_btn_enregistrer)
 	entete.add_child(_bouton("Fermer", func() -> void: demande_de_fermer.emit()))
 
@@ -443,24 +443,24 @@ func _construire_l_interface() -> void:
 	defilement.add_child(contenu)
 
 	# --- Les rencontres aléatoires ---
-	contenu.add_child(_titre_de_section("RENCONTRES ALÉATOIRES"))
+	contenu.add_child(_titre_de_section(Traduction.texte("RENCONTRES ALÉATOIRES")))
 	contenu.add_child(_texte_d_aide(
-		"Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la "
-		+ "distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux."
+		Traduction.texte("Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la "
+		+ "distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.")
 	))
 	contenu.add_child(_texte_d_aide(
-		"Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs "
-		+ "(la zone de combat montre cinq groupes au plus)."
+		Traduction.texte("Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs "
+		+ "(la zone de combat montre cinq groupes au plus).")
 	))
 	var ligne_tirages := HBoxContainer.new()
 	ligne_tirages.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_tirages)
-	ligne_tirages.add_child(_etiquette("Tirages (formule de dés)"))
+	ligne_tirages.add_child(_etiquette(Traduction.texte("Tirages (formule de dés)")))
 	_champ_groupes_monstres = LineEdit.new()
 	_champ_groupes_monstres.custom_minimum_size = Vector2(90, 0)
 	_champ_groupes_monstres.tooltip_text = (
-		"« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs "
-		+ "(la zone de combat montre cinq groupes au plus)."
+		Traduction.texte("« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs "
+		+ "(la zone de combat montre cinq groupes au plus).")
 	)
 	_champ_groupes_monstres.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
@@ -472,31 +472,31 @@ func _construire_l_interface() -> void:
 	_section_rencontres.add_theme_constant_override("separation", 6)
 	contenu.add_child(_section_rencontres)
 	contenu.add_child(_bouton(
-		"＋ Rencontre", func() -> void: ajouter_rencontre(),
-		"Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures."
+		Traduction.texte("＋ Rencontre"), func() -> void: ajouter_rencontre(),
+		Traduction.texte("Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures.")
 	))
 
 	# --- Les trésors ---
-	contenu.add_child(_titre_de_section("TRÉSORS"))
+	contenu.add_child(_titre_de_section(Traduction.texte("TRÉSORS")))
 	contenu.add_child(_texte_d_aide(
-		"L'or en dés l'emporte sur la fourchette. Les objets sont tirés selon leur poids — "
-		+ "un poids de 0 les écarte pour de bon, « Toujours » les donne à chaque fois sans tirage."
+		Traduction.texte("L'or en dés l'emporte sur la fourchette. Les objets sont tirés selon leur poids — "
+		+ "un poids de 0 les écarte pour de bon, « Toujours » les donne à chaque fois sans tirage.")
 	))
 	var ligne_or := HBoxContainer.new()
 	ligne_or.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_or)
-	ligne_or.add_child(_etiquette("Or en dés"))
+	ligne_or.add_child(_etiquette(Traduction.texte("Or en dés")))
 	_champ_or_des = LineEdit.new()
 	_champ_or_des.custom_minimum_size = Vector2(120, 0)
-	_champ_or_des.placeholder_text = "ex. 3d6*10"
+	_champ_or_des.placeholder_text = Traduction.texte("ex. 3d6*10")
 	_champ_or_des.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
 		regler_or_des(texte)
 	)
 	ligne_or.add_child(_champ_or_des)
-	ligne_or.add_child(_etiquette("ou de"))
-	_champ_or_min = _spin(0, 999999, "Minimum de la fourchette d'or (lue seulement quand la formule est vide).")
+	ligne_or.add_child(_etiquette(Traduction.texte("ou de")))
+	_champ_or_min = _spin(0, 999999, Traduction.texte("Minimum de la fourchette d'or (lue seulement quand la formule est vide)."))
 	_champ_or_min.value_changed.connect(func(valeur: float) -> void:
 		if _en_rafraichissement:
 			return
@@ -505,7 +505,7 @@ func _construire_l_interface() -> void:
 	)
 	ligne_or.add_child(_champ_or_min)
 	ligne_or.add_child(_etiquette("à"))
-	_champ_or_max = _spin(0, 999999, "Maximum de la fourchette d'or.")
+	_champ_or_max = _spin(0, 999999, Traduction.texte("Maximum de la fourchette d'or."))
 	_champ_or_max.value_changed.connect(func(valeur: float) -> void:
 		if _en_rafraichissement:
 			return
@@ -516,23 +516,23 @@ func _construire_l_interface() -> void:
 	var ligne_objets := HBoxContainer.new()
 	ligne_objets.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_objets)
-	ligne_objets.add_child(_etiquette("Objets tirés (formule)"))
+	ligne_objets.add_child(_etiquette(Traduction.texte("Objets tirés (formule)")))
 	_champ_nombre_items = LineEdit.new()
 	_champ_nombre_items.custom_minimum_size = Vector2(90, 0)
-	_champ_nombre_items.tooltip_text = "Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun."
+	_champ_nombre_items.tooltip_text = Traduction.texte("Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun.")
 	_champ_nombre_items.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
 		regler_nombre_items(texte)
 	)
 	ligne_objets.add_child(_champ_nombre_items)
-	contenu.add_child(_texte_d_aide("Nombre d'objets tirés : « 1d1 » en donne un de la liste, 0 aucun."))
+	contenu.add_child(_texte_d_aide(Traduction.texte("Nombre d'objets tirés : « 1d1 » en donne un de la liste, 0 aucun.")))
 	_section_objets = VBoxContainer.new()
 	_section_objets.add_theme_constant_override("separation", 4)
 	contenu.add_child(_section_objets)
 	contenu.add_child(_bouton(
-		"＋ Objet", _ajouter_un_objet,
-		"Choisir un objet du catalogue à ajouter aux trésors possibles de l'étage."
+		Traduction.texte("＋ Objet"), _ajouter_un_objet,
+		Traduction.texte("Choisir un objet du catalogue à ajouter aux trésors possibles de l'étage.")
 	))
 
 
@@ -560,18 +560,18 @@ func _rafraichir_l_etat() -> void:
 		_btn_enregistrer.disabled = not a_une_table
 	if _titre != null:
 		if not a_une_table:
-			_titre.text = "TABLE DE RENCONTRES & TRÉSORS"
+			_titre.text = Traduction.texte("TABLE DE RENCONTRES & TRÉSORS")
 		else:
-			var nom_fichier := "sans fichier"
+			var nom_fichier := Traduction.texte("sans fichier")
 			if not _table.resource_path.is_empty():
 				nom_fichier = _table.resource_path.get_file().get_basename()
-			_titre.text = "TABLE DE RENCONTRES & TRÉSORS — %s" % nom_fichier
+			_titre.text = Traduction.texte("TABLE DE RENCONTRES & TRÉSORS — %s") % nom_fichier
 	if _etat == null:
 		return
 	if not a_une_table:
-		_etat.text = "Aucune table."
+		_etat.text = Traduction.texte("Aucune table.")
 		return
-	_etat.text = "●  MODIFIÉ — non enregistré" if _modifie else "●  enregistrée"
+	_etat.text = Traduction.texte("●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("●  enregistrée")
 
 
 func _rafraichir_les_problemes() -> void:
@@ -614,7 +614,7 @@ func _remplir_les_rencontres() -> void:
 		return
 	if _table.rencontres_possibles.is_empty():
 		_section_rencontres.add_child(_texte_d_aide(
-			"Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une."
+			Traduction.texte("Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.")
 		))
 		return
 	for i in range(_table.rencontres_possibles.size()):
@@ -637,13 +637,13 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 	etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette.clip_text = true
 	etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	etiquette.text = "Rencontre %d" % (index + 1)
+	etiquette.text = Traduction.texte("Rencontre %d") % (index + 1)
 	var details := _details_de_rencontre(entree)
 	if not details.is_empty():
 		etiquette.text += "  —  " + details
 	entete.add_child(etiquette)
 	entete.add_child(_etiquette("Poids"))
-	var poids := _spin(1, 9999, "Plus le poids est élevé, plus la rencontre sort souvent.")
+	var poids := _spin(1, 9999, Traduction.texte("Plus le poids est élevé, plus la rencontre sort souvent."))
 	poids.custom_minimum_size = Vector2(84, 0)
 	poids.value = float(maxi(1, int(entree.get("poids", entree.get("weight", entree.get("chance", 10))))))
 	poids.value_changed.connect(func(valeur: float) -> void:
@@ -653,16 +653,16 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 			_rafraichir_les_problemes()
 	)
 	entete.add_child(poids)
-	entete.add_child(_bouton("✕", func() -> void: retirer_rencontre(index), "Retirer cette rencontre"))
+	entete.add_child(_bouton("✕", func() -> void: retirer_rencontre(index), Traduction.texte("Retirer cette rencontre")))
 
 	var groupes := _groupes_de(entree)
 	if groupes.is_empty():
-		boite.add_child(_texte_d_aide("Aucune créature : cette rencontre ne fera rien naître."))
+		boite.add_child(_texte_d_aide(Traduction.texte("Aucune créature : cette rencontre ne fera rien naître.")))
 	for g in range(groupes.size()):
 		boite.add_child(_ligne_de_groupe(index, g, groupes[g]))
 	boite.add_child(_bouton(
-		"＋ Groupe de créatures", _choisir_une_creature_pour.bind(index),
-		"Choisir dans le bestiaire la créature que ce groupe fera naître."
+		Traduction.texte("＋ Groupe de créatures"), _choisir_une_creature_pour.bind(index),
+		Traduction.texte("Choisir dans le bestiaire la créature que ce groupe fera naître.")
 	))
 	return carte
 
@@ -677,7 +677,7 @@ func _details_de_rencontre(entree: Dictionary) -> String:
 	var minimum := int(entree.get("minlvl", 0))
 	var maximum := int(entree.get("maxlvl", 0))
 	if minimum > 0 or maximum > 0:
-		morceaux.append("niveaux %d–%d" % [minimum, maximum])
+		morceaux.append(Traduction.texte("niveaux %d–%d") % [minimum, maximum])
 	return " · ".join(PackedStringArray(morceaux))
 
 
@@ -695,7 +695,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.custom_minimum_size = Vector2(240, 0)
 	bouton.text = _nom_de_la_creature(fiche)
-	bouton.tooltip_text = "Choisir une autre créature du bestiaire"
+	bouton.tooltip_text = Traduction.texte("Choisir une autre créature du bestiaire")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(_choisir_une_creature_pour_groupe.bind(index, groupe))
 	ligne.add_child(bouton)
@@ -703,12 +703,12 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	ligne.add_child(_etiquette("de"))
 	var minimum := maxi(1, int(donnees.get("min", 1)))
 	var maximum := maxi(minimum, int(donnees.get("max", minimum)))
-	var spin_min := _spin(1, 99, "Nombre minimum de créatures de ce groupe.")
+	var spin_min := _spin(1, 99, Traduction.texte("Nombre minimum de créatures de ce groupe."))
 	spin_min.custom_minimum_size = Vector2(64, 0)
 	spin_min.value = float(minimum)
 	ligne.add_child(spin_min)
 	ligne.add_child(_etiquette("à"))
-	var spin_max := _spin(1, 99, "Nombre maximum de créatures de ce groupe.")
+	var spin_max := _spin(1, 99, Traduction.texte("Nombre maximum de créatures de ce groupe."))
 	spin_max.custom_minimum_size = Vector2(64, 0)
 	spin_max.value = float(maximum)
 	ligne.add_child(spin_max)
@@ -729,7 +729,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 
 	var choix := OptionButton.new()
 	choix.focus_mode = Control.FOCUS_NONE
-	choix.tooltip_text = "Distance de départ du groupe dans la zone de combat."
+	choix.tooltip_text = Traduction.texte("Distance de départ du groupe dans la zone de combat.")
 	for distance in distances_de_combat():
 		choix.add_item(str(distance["nom"]), int(distance["valeur"]))
 	var distance_lue := int(donnees.get("distance", GameConstants.Distance.CLOSE))
@@ -743,7 +743,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	)
 	ligne.add_child(choix)
 
-	ligne.add_child(_bouton("✕", func() -> void: retirer_groupe(index, groupe), "Retirer ce groupe"))
+	ligne.add_child(_bouton("✕", func() -> void: retirer_groupe(index, groupe), Traduction.texte("Retirer ce groupe")))
 	return ligne
 
 
@@ -772,7 +772,7 @@ func _remplir_les_objets() -> void:
 		return
 	if _table.objets_possibles.is_empty():
 		_section_objets.add_child(_texte_d_aide(
-			"Aucun objet dans les trésors : la table ne donnera que de l'or. « ＋ Objet » en ajoute un."
+			Traduction.texte("Aucun objet dans les trésors : la table ne donnera que de l'or. « ＋ Objet » en ajoute un.")
 		))
 		return
 	for i in range(_table.objets_possibles.size()):
@@ -795,13 +795,13 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.custom_minimum_size = Vector2(280, 0)
 	bouton.text = _nom_de_l_objet(fiche)
-	bouton.tooltip_text = "Choisir un autre objet du catalogue"
+	bouton.tooltip_text = Traduction.texte("Choisir un autre objet du catalogue")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(_choisir_un_objet.bind(index))
 	ligne.add_child(bouton)
 
 	ligne.add_child(_etiquette("poids"))
-	var poids := _spin(0, 9999, "Poids du tirage — 0 = jamais donné.")
+	var poids := _spin(0, 9999, Traduction.texte("Poids du tirage — 0 = jamais donné."))
 	poids.custom_minimum_size = Vector2(80, 0)
 	poids.value = float(int(entree.get("poids", entree.get("weight", entree.get("chance", 10)))))
 	poids.value_changed.connect(func(valeur: float) -> void:
@@ -811,11 +811,11 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	)
 	ligne.add_child(poids)
 
-	ligne.add_child(_etiquette("qté"))
+	ligne.add_child(_etiquette(Traduction.texte("qté")))
 	var quantite := LineEdit.new()
 	quantite.custom_minimum_size = Vector2(58, 0)
-	quantite.text = str(entree.get("qte", entree.get("qté", "1")))
-	quantite.tooltip_text = "Quantité donnée : une formule de dés (« 1 », « 1d3 »)."
+	quantite.text = str(entree.get("qte", entree.get(Traduction.texte("qté"), "1")))
+	quantite.tooltip_text = Traduction.texte("Quantité donnée : une formule de dés (« 1 », « 1d3 »).")
 	quantite.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
@@ -826,7 +826,7 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	var toujours := CheckBox.new()
 	toujours.text = "Toujours"
 	toujours.focus_mode = Control.FOCUS_NONE
-	toujours.tooltip_text = "Donné à chaque fois, sans tirage (la récompense fixe)."
+	toujours.tooltip_text = Traduction.texte("Donné à chaque fois, sans tirage (la récompense fixe).")
 	toujours.set_pressed_no_signal(bool(entree.get("toujours", false)))
 	toujours.toggled.connect(func(actif: bool) -> void:
 		if _en_rafraichissement:
@@ -835,7 +835,7 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	)
 	ligne.add_child(toujours)
 
-	ligne.add_child(_bouton("✕", func() -> void: retirer_objet(index), "Retirer cet objet"))
+	ligne.add_child(_bouton("✕", func() -> void: retirer_objet(index), Traduction.texte("Retirer cet objet")))
 	return ligne
 
 
@@ -845,7 +845,7 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 
 func _choisir_une_creature_pour(index: int) -> void:
 	_choisir_une_ressource(
-		"Créature de la rencontre %d" % (index + 1), "FicheEntite",
+		Traduction.texte("Créature de la rencontre %d") % (index + 1), "FicheEntite",
 		IaSpecifiques.DOSSIER_DES_MONSTRES,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheEntite
@@ -856,7 +856,7 @@ func _choisir_une_creature_pour(index: int) -> void:
 
 func _choisir_une_creature_pour_groupe(index: int, groupe: int) -> void:
 	_choisir_une_ressource(
-		"Créature du groupe", "FicheEntite", IaSpecifiques.DOSSIER_DES_MONSTRES,
+		Traduction.texte("Créature du groupe"), "FicheEntite", IaSpecifiques.DOSSIER_DES_MONSTRES,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheEntite
 			if fiche != null:
@@ -867,7 +867,7 @@ func _choisir_une_creature_pour_groupe(index: int, groupe: int) -> void:
 
 func _choisir_un_objet(index: int) -> void:
 	_choisir_une_ressource(
-		"Objet %d" % (index + 1), "FicheItem", CatalogueObjets.DOSSIER,
+		Traduction.texte("Objet %d") % (index + 1), "FicheItem", CatalogueObjets.DOSSIER,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheItem
 			if fiche != null:
@@ -878,7 +878,7 @@ func _choisir_un_objet(index: int) -> void:
 
 func _ajouter_un_objet() -> void:
 	_choisir_une_ressource(
-		"Objet à ajouter", "FicheItem", CatalogueObjets.DOSSIER,
+		Traduction.texte("Objet à ajouter"), "FicheItem", CatalogueObjets.DOSSIER,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheItem
 			if fiche != null:
@@ -894,7 +894,7 @@ func _choisir_une_ressource(
 	var chemins := _chemins_candidats(classe, dossier)
 	if chemins.is_empty():
 		if _etat != null:
-			_etat.text = "Aucun fichier de ce type dans %s." % dossier
+			_etat.text = Traduction.texte("Aucun fichier de ce type dans %s.") % dossier
 		return
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = titre
@@ -903,11 +903,11 @@ func _choisir_une_ressource(
 	colonne.custom_minimum_size = Vector2(480, 480)
 	colonne.add_theme_constant_override("separation", 6)
 	colonne.add_child(_etiquette(
-		"%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :"
+		Traduction.texte("%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :")
 		% chemins.size()
 	))
 	var filtre := LineEdit.new()
-	filtre.placeholder_text = "Filtrer par nom ou par dossier…"
+	filtre.placeholder_text = Traduction.texte("Filtrer par nom ou par dossier…")
 	colonne.add_child(filtre)
 	var liste := ItemList.new()
 	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -976,7 +976,7 @@ func _charger_le_candidat(chemin: String) -> Resource:
 
 func _nom_de_la_creature(fiche: FicheEntite) -> String:
 	if fiche == null:
-		return "(choisir une créature)"
+		return Traduction.texte("(choisir une créature)")
 	if not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
 	return fiche.resource_path.get_file().get_basename()
@@ -984,7 +984,7 @@ func _nom_de_la_creature(fiche: FicheEntite) -> String:
 
 func _nom_de_l_objet(fiche: FicheItem) -> String:
 	if fiche == null:
-		return "(choisir un objet)"
+		return Traduction.texte("(choisir un objet)")
 	var nom_lu: Variant = fiche.get("nom")
 	if nom_lu != null and not str(nom_lu).strip_edges().is_empty():
 		return str(nom_lu)

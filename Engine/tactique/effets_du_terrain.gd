@@ -53,7 +53,7 @@ static func source_de(plateau: PlateauTactique, case_visee: Vector2i) -> String:
 		nom = type_du_sol.id.strip_edges()
 	if nom.is_empty():
 		return ""
-	return PREFIXE_DE_LA_SOURCE + nom
+	return Traduction.texte(PREFIXE_DE_LA_SOURCE) + nom
 
 
 ## CE QUE LA CASE FAIT À QUI S'Y TIENT, tant qu'il y est.

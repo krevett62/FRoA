@@ -67,6 +67,10 @@ static func rendre() -> void:
 		)
 		GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+	# ⚠️ ET LA LANGUE : c'est le cinquième réglage global, de la même famille. Une suite qui bascule le jeu en
+	# anglais pour éprouver une traduction et s'interrompt en plein vol laisserait toutes les suivantes en
+	# anglais — elles lisent alors des textes traduits là où elles attendent le français du projet.
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
 
 
 ## ⚠️⚠️ ET LES FENÊTRES RESTÉES OUVERTES (24 déc. 2026, MESURÉ). Après soixante-quinze fichiers de la

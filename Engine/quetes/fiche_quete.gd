@@ -79,9 +79,9 @@ func get_nom_affiche() -> String:
 func get_recompense_texte() -> String:
 	var morceaux := PackedStringArray()
 	if not or_gain.is_empty():
-		morceaux.append("%s po" % or_gain)
+		morceaux.append(Traduction.texte("%s po") % or_gain)
 	if xp > 0:
-		morceaux.append("%d XP" % xp)
+		morceaux.append(Traduction.texte("%d XP") % xp)
 	for objet in objets:
 		if objet != null:
 			morceaux.append(objet.get_nom_affiche())

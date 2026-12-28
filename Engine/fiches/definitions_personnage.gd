@@ -675,7 +675,7 @@ static func identifiant_de_classe(id_classe: GameConstants.Classes) -> String:
 	var valeurs: Array = GameConstants.Classes.values()
 	var place: int = valeurs.find(index)
 	if place < 0:
-		return "CLASSE %d" % index
+		return Traduction.texte("CLASSE %d") % index
 	return str(GameConstants.Classes.keys()[place])
 
 
@@ -684,7 +684,7 @@ static func identifiant_de_race(id_race: GameConstants.Races) -> String:
 	var valeurs: Array = GameConstants.Races.values()
 	var place: int = valeurs.find(index)
 	if place < 0:
-		return "RACE %d" % index
+		return Traduction.texte("RACE %d") % index
 	return str(GameConstants.Races.keys()[place])
 
 
@@ -1085,7 +1085,7 @@ static func _dossier_de_la_configuration(dossier_du_jeu: String, quoi: String) -
 		# que la partie n'ait été chargée — un défaut de CODE, pas de données. Le dossier rendu est vide, donc aucun
 		# .tres n'est lu et l'erreur « aucune classe » tombera avec le message qui dit quoi faire.
 		_erreur_de_configuration(
-			"aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide."
+			Traduction.texte("aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide.")
 			% [quoi, quoi]
 		)
 	return dossier
@@ -1143,9 +1143,9 @@ static func _charger_les_ressources() -> void:
 		# UN DOSSIER QUI NE CONTIENT RIEN EST UNE ERREUR. Un dossier NON déclaré, lui, signale seulement : c'est
 		# qu'on a lu les définitions trop tôt — et dans les deux cas, AUCUNE définition de secours n'est fabriquée.
 		_erreur_de_configuration(
-			"aucune classe dans « %s »" % (dossier_c if not dossier_c.is_empty() else "(dossier non déclaré)")
-			+ " : la partie doit déclarer un dossier de classes qui en contient"
-			+ " (voir ConfigurationPartie.dossier_classes)."
+			Traduction.texte("aucune classe dans « %s »") % (dossier_c if not dossier_c.is_empty() else Traduction.texte("(dossier non déclaré)"))
+			+ Traduction.texte(" : la partie doit déclarer un dossier de classes qui en contient"
+			+ " (voir ConfigurationPartie.dossier_classes).")
 		)
 	for id_classe in classes:
 		# On garde une COPIE : les dérogations écrivent dans la définition, et Godot rend le MÊME objet depuis son
@@ -1158,9 +1158,9 @@ static func _charger_les_ressources() -> void:
 	var races := charger_races_du_dossier(dossier_r) if not dossier_r.is_empty() else {}
 	if races.is_empty():
 		_erreur_de_configuration(
-			"aucune race dans « %s »" % (dossier_r if not dossier_r.is_empty() else "(dossier non déclaré)")
-			+ " : la partie doit déclarer un dossier de races qui en contient"
-			+ " (voir ConfigurationPartie.dossier_races)."
+			Traduction.texte("aucune race dans « %s »") % (dossier_r if not dossier_r.is_empty() else Traduction.texte("(dossier non déclaré)"))
+			+ Traduction.texte(" : la partie doit déclarer un dossier de races qui en contient"
+			+ " (voir ConfigurationPartie.dossier_races).")
 		)
 	for id_race in races:
 		_races[id_race] = (races[id_race] as DefinitionRace).duplicate(true)

@@ -240,7 +240,7 @@ func get_type_texte() -> String:
 	if est_un_donjon():
 		return "Donjon"
 	if est_un_point_d_interet():
-		return "Point d'intérêt"
+		return Traduction.texte("Point d'intérêt")
 	return "Ville"
 
 

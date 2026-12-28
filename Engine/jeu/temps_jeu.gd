@@ -94,7 +94,7 @@ func get_periode_texte() -> String:
 	if heure < 12.0:
 		return "matin"
 	if heure < 18.0:
-		return "après-midi"
+		return Traduction.texte("après-midi")
 	if heure < CREPUSCULE:
 		return "soir"
 	return "nuit"
@@ -102,7 +102,7 @@ func get_periode_texte() -> String:
 
 ## « Jour 2 — 6 h 13 (aube) » : la ligne que lisent le hub et la carte du monde
 func get_texte() -> String:
-	return "Jour %d — %s (%s)" % [jour, get_heure_texte(), get_periode_texte()]
+	return Traduction.texte("Jour %d — %s (%s)") % [jour, get_heure_texte(), get_periode_texte()]
 
 
 ## L'HEURE EN MINUTES depuis l'origine de la partie (jour 1, 0 h = 0). C'est le repère des DÉLAIS COURTS :

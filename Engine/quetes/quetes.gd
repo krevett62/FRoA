@@ -226,25 +226,25 @@ static func niveau_de_la_guilde() -> int:
 ## désactive, la raison se lit au survol.
 static func raison_de_ne_pas_accepter(quete: FicheQuete) -> String:
 	if quete == null:
-		return "Cette quête n'existe pas."
+		return Traduction.texte("Cette quête n'existe pas.")
 	if quete.id.is_empty():
-		return "Cette quête n'a pas d'identifiant : on ne pourrait pas la retrouver."
+		return Traduction.texte("Cette quête n'a pas d'identifiant : on ne pourrait pas la retrouver.")
 	if quete.get_nombre_d_objectifs() == 0:
-		return "Cette quête n'a aucun objectif : il n'y aurait rien à faire."
+		return Traduction.texte("Cette quête n'a aucun objectif : il n'y aurait rien à faire.")
 	if get_etat(quete.id) != JAMAIS_VUE:
-		return "Cette quête est déjà dans le journal (%s)." % nom_de_l_etat(get_etat(quete.id))
+		return Traduction.texte("Cette quête est déjà dans le journal (%s).") % nom_de_l_etat(get_etat(quete.id))
 	# LES CONDITIONS NE S'APPLIQUENT PAS À UNE QUÊTE OBLIGATOIRE : elles servent à proposer un contrat,
 	# jamais à empêcher l'histoire de commencer. Une quête obligatoire est acceptée d'office par une partie
 	# neuve (voir GameState.reinitialiser_partie).
 	if quete.obligatoire:
 		return ""
 	if quete.niveau_requis > niveau_de_la_guilde():
-		return "Il faut le niveau %d pour s'en charger (la guilde est au %d)." % [
+		return Traduction.texte("Il faut le niveau %d pour s'en charger (la guilde est au %d).") % [
 			quete.niveau_requis, niveau_de_la_guilde()
 		]
 	if not quete.prerequis_quete.is_empty() and not est_terminee(quete.prerequis_quete):
 		var avant := get_par_id(quete.prerequis_quete)
-		return "Il faut d'abord venir à bout de « %s »." % (
+		return Traduction.texte("Il faut d'abord venir à bout de « %s ».") % (
 			avant.get_nom_affiche() if avant != null else quete.prerequis_quete
 		)
 	return ""
@@ -271,7 +271,7 @@ static func accepter(quete: FicheQuete, membres: Array = []) -> Array[String]:
 		return phrases
 	enregistrer(quete)
 	GameState.quetes[quete.id] = _creer_etat(quete)
-	phrases.append("Nouvelle quête : %s" % quete.get_nom_affiche())
+	phrases.append(Traduction.texte("Nouvelle quête : %s") % quete.get_nom_affiche())
 	var texte := quete.texte.strip_edges()
 	if not texte.is_empty():
 		phrases.append(texte)
@@ -283,13 +283,13 @@ static func accepter(quete: FicheQuete, membres: Array = []) -> Array[String]:
 ## POURQUOI ON NE PEUT PAS L'ABANDONNER (chaîne vide = on peut).
 static func raison_de_ne_pas_abandonner(quete: FicheQuete) -> String:
 	if quete == null:
-		return "Cette quête n'existe pas."
+		return Traduction.texte("Cette quête n'existe pas.")
 	if quete.obligatoire:
-		return "Cette quête ne s'abandonne pas : elle fait partie de l'histoire."
+		return Traduction.texte("Cette quête ne s'abandonne pas : elle fait partie de l'histoire.")
 	if not quete.abandonnable:
-		return "Cette quête ne s'abandonne pas une fois acceptée."
+		return Traduction.texte("Cette quête ne s'abandonne pas une fois acceptée.")
 	if not est_acceptee(quete.id):
-		return "Cette quête n'est pas en cours."
+		return Traduction.texte("Cette quête n'est pas en cours.")
 	return ""
 
 
@@ -304,7 +304,7 @@ static func abandonner(quete: FicheQuete) -> Array[String]:
 		phrases.append(refus)
 		return phrases
 	GameState.quetes.erase(quete.id)
-	phrases.append("Quête abandonnée : %s. Le tableau la reproposera." % quete.get_nom_affiche())
+	phrases.append(Traduction.texte("Quête abandonnée : %s. Le tableau la reproposera.") % quete.get_nom_affiche())
 	_noter(phrases)
 	return phrases
 
@@ -359,7 +359,7 @@ static func verifier_les_echeances() -> Array[String]:
 		if limite <= 0.0 or maintenant < limite:
 			continue
 		etat["statut"] = int(GameConstants.EtatQuete.ECHOUEE)
-		phrases.append("Quête échouée : %s (le délai est passé)." % quete.get_nom_affiche())
+		phrases.append(Traduction.texte("Quête échouée : %s (le délai est passé).") % quete.get_nom_affiche())
 	_noter(phrases)
 	return phrases
 
@@ -368,11 +368,11 @@ static func verifier_les_echeances() -> Array[String]:
 ## grise son bouton avec elle, et un appelant qui passerait à côté se la verrait redire.
 static func raison_de_ne_pas_rendre(quete: FicheQuete) -> String:
 	if quete == null:
-		return "Cette quête n'existe pas."
+		return Traduction.texte("Cette quête n'existe pas.")
 	if not est_acceptee(quete.id):
-		return "Cette quête n'est pas en cours."
+		return Traduction.texte("Cette quête n'est pas en cours.")
 	if not _tous_les_objectifs_sont_finis(quete, _etat_de(quete.id)):
-		return "Il reste des objectifs à remplir."
+		return Traduction.texte("Il reste des objectifs à remplir.")
 	return ""
 
 
@@ -401,7 +401,7 @@ static func remettre(quete: FicheQuete, membres: Array = []) -> Dictionary:
 
 	etat["statut"] = int(GameConstants.EtatQuete.TERMINEE)
 	resultat["reussi"] = true
-	logs.append("Quête accomplie : %s" % quete.get_nom_affiche())
+	logs.append(Traduction.texte("Quête accomplie : %s") % quete.get_nom_affiche())
 	if not quete.or_gain.is_empty():
 		resultat["or"] = DiceUtils.get_value(quete.or_gain)
 	resultat["xp"] = quete.xp
@@ -409,7 +409,7 @@ static func remettre(quete: FicheQuete, membres: Array = []) -> Dictionary:
 	resultat["ressources"] = quete.ressources.duplicate()
 	var recompense := quete.get_recompense_texte()
 	if not recompense.is_empty():
-		logs.append("Récompense : %s" % recompense)
+		logs.append(Traduction.texte("Récompense : %s") % recompense)
 	_appliquer_evenement(quete.evenement_achevement, membres, logs)
 	_noter(logs)
 	return resultat
@@ -450,7 +450,7 @@ static func get_objectif_en_clair(quete: FicheQuete, index: int) -> String:
 		return ""
 	var progres := _progres_de(get_progres(quete.id), index)
 	if est_objectif_fini(quete, index):
-		return "%s — fait" % objectif.get_phrase()
+		return Traduction.texte("%s — fait") % objectif.get_phrase()
 	return "%s — %d/%d" % [objectif.get_phrase(), progres, objectif.get_quantite_voulue()]
 
 
@@ -458,13 +458,13 @@ static func get_objectif_en_clair(quete: FicheQuete, index: int) -> String:
 static func nom_de_l_etat(statut: int) -> String:
 	match statut:
 		GameConstants.EtatQuete.ACCEPTEE:
-			return "en cours"
+			return Traduction.texte("en cours")
 		GameConstants.EtatQuete.TERMINEE:
 			return "accomplie"
 		GameConstants.EtatQuete.ECHOUEE:
-			return "échouée"
+			return Traduction.texte("échouée")
 		_:
-			return "jamais prise"
+			return Traduction.texte("jamais prise")
 
 
 ## ==============================================================================
@@ -515,10 +515,10 @@ static func _avancer_la_quete(
 		var apres := _valeur_apres(objectif, avant, int(valeur))
 		_poser_progres(progres, i, apres)
 		if objectif.est_fini(apres) and not objectif.est_fini(avant):
-			phrases.append("Objectif accompli : %s" % objectif.get_phrase())
+			phrases.append(Traduction.texte("Objectif accompli : %s") % objectif.get_phrase())
 	etat["progres"] = progres
 	if not tout_fini_avant and _tous_les_objectifs_sont_finis(quete, etat):
-		phrases.append("Quête prête à être rendue : %s" % quete.get_nom_affiche())
+		phrases.append(Traduction.texte("Quête prête à être rendue : %s") % quete.get_nom_affiche())
 
 
 ## Ce que devient le compte : la plupart des objectifs COMPTENT (on ajoute ce qui vient d'arriver), mais

@@ -248,7 +248,7 @@ static func _ajouter_modificateur_contre_type(paquet: Dictionary, porteur: Fiche
 		valeurs[cible] = int(valeurs.get(cible, 0)) + montant
 		a_parle = true
 	if a_parle:
-		paquet["raisons"].append("contre %s" % GameConstants.get_nom_type_entite(effet.targettype))
+		paquet["raisons"].append(Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(effet.targettype))
 
 
 ## Les bonus d'objet « contre » : le paquet du coup les reçoit UNE FOIS, comme tout le reste.
@@ -262,8 +262,8 @@ static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEn
 		capacite: FicheCapacite, main_secondaire: bool) -> void:
 	var type_du_defenseur := defenseur.type_entite
 	var type_de_l_attaquant := attaquant.type_entite
-	var contre_defenseur := "contre %s" % GameConstants.get_nom_type_entite(type_du_defenseur).to_lower()
-	var contre_attaquant := "contre %s" % GameConstants.get_nom_type_entite(type_de_l_attaquant).to_lower()
+	var contre_defenseur := Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(type_du_defenseur).to_lower()
+	var contre_attaquant := Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(type_de_l_attaquant).to_lower()
 
 	var attaque_vs := attaquant.get_bonus_d_attaque_contre_type(type_du_defenseur)
 	_ajouter_un_montant(paquet, GameConstants.EffectTarget.ATTAQUE, attaque_vs, contre_defenseur)
@@ -280,7 +280,7 @@ static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEn
 	var types_subis := _types_de_ce_qui_frappe(attaquant, capacite, main_secondaire)
 	var ca_contre := defenseur.get_bonus_de_classe_armure_contre(types_subis)
 	if ca_contre != 0:
-		var raison := "contre %s" % "/".join(types_subis) if not types_subis.is_empty() else "contre tous types"
+		var raison := Traduction.texte("contre %s") % "/".join(types_subis) if not types_subis.is_empty() else Traduction.texte("contre tous types")
 		_ajouter_un_montant(paquet, GameConstants.EffectTarget.AC, ca_contre, raison)
 		_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEFENSE, ca_contre, raison)
 
@@ -324,4 +324,4 @@ static func _raison(entree: EffetConditionnel) -> String:
 		quoi.append(GameConstants.get_nom_race(race))
 	for classe in entree.classes:
 		quoi.append(GameConstants.get_nom_classe(classe))
-	return "%s contre %s" % [cote, ", ".join(quoi)] if not quoi.is_empty() else cote
+	return Traduction.texte("%s contre %s") % [cote, ", ".join(quoi)] if not quoi.is_empty() else cote

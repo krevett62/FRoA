@@ -62,8 +62,8 @@ extends Resource
 static func camp() -> QualiteRepos:
 	var qualite := QualiteRepos.new()
 	qualite.id = "camp"
-	qualite.nom = "Camp de fortune"
-	qualite.description = "Une nuit à la dure, sans lit ni feu. Les réserves reviennent, pas les blessures."
+	qualite.nom = Traduction.texte("Camp de fortune")
+	qualite.description = Traduction.texte("Une nuit à la dure, sans lit ni feu. Les réserves reviennent, pas les blessures.")
 	qualite.prix_par_personnage = 0
 	qualite.pv_roll = GameConstants.REPOS_CAMP_PV_ROLL
 	qualite.pv_percent = GameConstants.REPOS_CAMP_PV_PERCENT
@@ -80,8 +80,8 @@ static func camp() -> QualiteRepos:
 static func complete() -> QualiteRepos:
 	var qualite := QualiteRepos.new()
 	qualite.id = "complete"
-	qualite.nom = "Repos complet"
-	qualite.description = "Tout revient au maximum."
+	qualite.nom = Traduction.texte("Repos complet")
+	qualite.description = Traduction.texte("Tout revient au maximum.")
 	qualite.prix_par_personnage = 0
 	qualite.rend_tout = true
 	qualite.ratio_sp = 1.0

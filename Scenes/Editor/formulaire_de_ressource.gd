@@ -299,7 +299,7 @@ func _ajouter_un_titre(groupe: String) -> void:
 	bouton.toggle_mode = true
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	bouton.tooltip_text = "Replier ou déplier ce groupe"
+	bouton.tooltip_text = Traduction.texte("Replier ou déplier ce groupe")
 	bouton.toggled.connect(_basculer_le_groupe.bind(groupe))
 	section.add_child(bouton)
 
@@ -384,23 +384,23 @@ func _contrainte(propriete: Dictionary) -> String:
 	var classe: String = str(propriete["class_name"])
 	match hint:
 		PROPERTY_HINT_RANGE:
-			return "Valeurs permises : %s" % indices
+			return Traduction.texte("Valeurs permises : %s") % indices
 		PROPERTY_HINT_ENUM:
-			return "Un choix parmi : %s" % indices
+			return Traduction.texte("Un choix parmi : %s") % indices
 		PROPERTY_HINT_ENUM_SUGGESTION:
 			# Menu ouvert : la liste propose, et le champ accepte le mot écrit à côté (voir `_menu_ouvert`).
-			return "Un mot de cette liste, ou le vôtre : %s" % indices
+			return Traduction.texte("Un mot de cette liste, ou le vôtre : %s") % indices
 		PROPERTY_HINT_RESOURCE_TYPE:
-			return "Une ressource de type %s" % classe
+			return Traduction.texte("Une ressource de type %s") % classe
 		PROPERTY_HINT_FILE:
-			return "Un fichier du projet (filtre : %s)" % indices
+			return Traduction.texte("Un fichier du projet (filtre : %s)") % indices
 		PROPERTY_HINT_DICTIONARY_TYPE:
 			return _contrainte_du_dictionnaire(indices)
 		PROPERTY_HINT_ARRAY_TYPE, PROPERTY_HINT_TYPE_STRING:
 			var sous_type: int = _sous_type(indices)
 			if sous_type == TYPE_OBJECT:
-				return "Une liste de ressources de type %s" % _classe_du_tableau(indices)
-			return "Une liste de valeurs (%s)" % type_string(sous_type)
+				return Traduction.texte("Une liste de ressources de type %s") % _classe_du_tableau(indices)
+			return Traduction.texte("Une liste de valeurs (%s)") % type_string(sous_type)
 		_:
 			pass
 	if propriete["type"] == TYPE_DICTIONARY:
@@ -412,17 +412,17 @@ func _contrainte(propriete: Dictionary) -> String:
 ## ses montants. Quand le formulaire refuse de l'éditer, il le dit au lieu d'inventer les types.
 func _contrainte_du_dictionnaire(indices: String) -> String:
 	if not _type_du_dictionnaire_est_simple(indices):
-		return "Un dictionnaire : à régler dans l'inspecteur de Godot"
-	var ou := "une clé libre"
+		return Traduction.texte("Un dictionnaire : à régler dans l'inspecteur de Godot")
+	var ou := Traduction.texte("une clé libre")
 	if not _cles_du_dictionnaire(indices).is_empty():
-		ou = "un mot du menu"
+		ou = Traduction.texte("un mot du menu")
 	elif _type_des_cles_du_dictionnaire(indices) != TYPE_STRING:
-		ou = "une clé qui ne se change pas ici"
+		ou = Traduction.texte("une clé qui ne se change pas ici")
 	var type_des_valeurs := _type_des_valeurs_du_dictionnaire(indices)
-	var genre := "libre (un nombre, une formule, une table…)"
+	var genre := Traduction.texte("libre (un nombre, une formule, une table…)")
 	if not _valeur_est_libre(type_des_valeurs):
-		genre = "de type %s (un nombre négatif est un malus)" % type_string(type_des_valeurs)
-	return "Un dictionnaire — %s, et une valeur %s" % [ou, genre]
+		genre = Traduction.texte("de type %s (un nombre négatif est un malus)") % type_string(type_des_valeurs)
+	return Traduction.texte("Un dictionnaire — %s, et une valeur %s") % [ou, genre]
 
 
 ## ==============================================================================
@@ -469,7 +469,7 @@ func _champ_pour(nom: String, propriete: Dictionary, valeur: Variant) -> Control
 		TYPE_OBJECT:
 			if not str(propriete["class_name"]).is_empty():
 				return _bouton_reference(nom, valeur, str(propriete["class_name"]))
-			return _lecture_seule("objet non modifiable ici")
+			return _lecture_seule(Traduction.texte("objet non modifiable ici"))
 		TYPE_ARRAY:
 			return _tableau(nom, valeur, "")
 		TYPE_DICTIONARY:
@@ -513,7 +513,7 @@ func _chemin_de_fichier(nom: String, valeur: String, filtre: String) -> Control:
 	boite.add_child(champ)
 	var parcourir := Button.new()
 	parcourir.text = "…"
-	parcourir.tooltip_text = "Choisir un fichier du projet"
+	parcourir.tooltip_text = Traduction.texte("Choisir un fichier du projet")
 	parcourir.pressed.connect(_ouvrir_le_fichier.bind(nom, filtre, champ))
 	boite.add_child(parcourir)
 	return boite
@@ -634,7 +634,7 @@ func _menu_ouvert(nom: String, propriete: Dictionary, valeur: Variant) -> HBoxCo
 	rangee.add_child(proposition)
 	var libre := _texte(nom, str(valeur))
 	libre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	libre.tooltip_text = "Un mot de la liste, ou le vôtre"
+	libre.tooltip_text = Traduction.texte("Un mot de la liste, ou le vôtre")
 	rangee.add_child(libre)
 	return rangee
 
@@ -659,7 +659,7 @@ func _liste_de_choix(nom: String, propriete: Dictionary, valeur: Variant) -> Opt
 		if _memes(range, valeur):
 			rang_actuel = i
 	if rang_actuel < 0:
-		menu.add_item("(valeur actuelle : %s)" % str(valeur))
+		menu.add_item(Traduction.texte("(valeur actuelle : %s)") % str(valeur))
 		menu.set_item_metadata(menu.item_count - 1, valeur)
 		rang_actuel = menu.item_count - 1
 	menu.selected = rang_actuel
@@ -712,7 +712,7 @@ func _bouton_reference(nom: String, valeur: Variant, classe: String) -> Button:
 	var bouton := Button.new()
 	bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	bouton.text = _libelle_de(valeur)
-	bouton.tooltip_text = "Choisir une ressource de type %s" % classe
+	bouton.tooltip_text = Traduction.texte("Choisir une ressource de type %s") % classe
 	bouton.pressed.connect(_ouvrir_le_choix.bind(nom, classe, bouton))
 	return bouton
 
@@ -723,7 +723,7 @@ func _bouton_reference(nom: String, valeur: Variant, classe: String) -> Button:
 ## c'est le cas ordinaire du bestiaire.
 func _libelle_de(valeur: Variant) -> String:
 	if valeur == null:
-		return "— aucun —"
+		return Traduction.texte("— aucun —")
 	if valeur is Resource:
 		# La variable ne s'appelle pas `ressource` : ce nom est celui de la fonction `ressource()`, le masquer
 		# déclenche un avertissement, traité en erreur dans ce projet.
@@ -752,7 +752,7 @@ func _libelle_d_une_ressource_integree(fiche: Resource) -> String:
 		libelle = identifiant if libelle.is_empty() else "%s (%s)" % [libelle, identifiant]
 	if libelle.is_empty():
 		libelle = fiche.get_class()
-	return "%s — intégrée" % libelle
+	return Traduction.texte("%s — intégrée") % libelle
 
 
 ## Infobulle d'une ligne de référence : le geste du bouton, et pour une ressource INTÉGRÉE ce que le geste change
@@ -760,22 +760,22 @@ func _libelle_d_une_ressource_integree(fiche: Resource) -> String:
 func _infobulle_d_une_reference(valeur: Variant) -> String:
 	if valeur is Resource and (valeur as Resource).resource_path.is_empty():
 		return (
-			"Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du "
-			+ "catalogue la remplace, et celle-ci quitte la fiche."
+			Traduction.texte("Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du "
+			+ "catalogue la remplace, et celle-ci quitte la fiche.")
 		)
-	return "Choisir une autre ressource de ce type"
+	return Traduction.texte("Choisir une autre ressource de ce type")
 
 
 func _ouvrir_le_choix(nom: String, classe: String, bouton: Button) -> void:
 	var menu := PopupMenu.new()
 	add_child(menu)
 	var chemins := _candidats_pour(classe)
-	menu.add_item("— aucun —", 0)
+	menu.add_item(Traduction.texte("— aucun —"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
 	if chemins.is_empty():
-		menu.add_item("(aucune ressource de ce type dans la table)", -1)
+		menu.add_item(Traduction.texte("(aucune ressource de ce type dans la table)"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(_choisir.bind(nom, chemins, menu))
 	menu.position = bouton.global_position + Vector2(0, bouton.size.y)
@@ -848,7 +848,7 @@ func _tableau(nom: String, valeur: Variant, indices: String) -> Control:
 	elif not choix.is_empty():
 		_remplir_les_choix(boite, tableau, nom, choix)
 	elif sous_type == TYPE_DICTIONARY or sous_type == TYPE_ARRAY or sous_type == TYPE_OBJECT:
-		boite.add_child(_lecture_seule("%d entrées — à régler dans l'inspecteur de Godot" % tableau.size()))
+		boite.add_child(_lecture_seule(Traduction.texte("%d entrées — à régler dans l'inspecteur de Godot") % tableau.size()))
 	else:
 		_remplir_les_valeurs(boite, tableau, nom, sous_type)
 	return boite
@@ -856,7 +856,7 @@ func _tableau(nom: String, valeur: Variant, indices: String) -> Control:
 
 func _remplir_les_references(boite: VBoxContainer, tableau: Array, nom: String) -> void:
 	if tableau.is_empty():
-		boite.add_child(_lecture_seule("— aucune —"))
+		boite.add_child(_lecture_seule(Traduction.texte("— aucune —")))
 	for i in range(tableau.size()):
 		var ligne := HBoxContainer.new()
 		ligne.add_theme_constant_override("separation", 6)
@@ -869,12 +869,12 @@ func _remplir_les_references(boite: VBoxContainer, tableau: Array, nom: String) 
 		ligne.add_child(bouton)
 		var retirer := Button.new()
 		retirer.text = "✕"
-		retirer.tooltip_text = "Retirer cette entrée de la liste"
+		retirer.tooltip_text = Traduction.texte("Retirer cette entrée de la liste")
 		retirer.pressed.connect(func() -> void: retirer_de(nom, i))
 		ligne.add_child(retirer)
 		boite.add_child(ligne)
 	var ajouter := Button.new()
-	ajouter.text = "＋ Ajouter une entrée"
+	ajouter.text = Traduction.texte("＋ Ajouter une entrée")
 	ajouter.pressed.connect(_ajouter_depuis_un_choix.bind(nom))
 	boite.add_child(ajouter)
 
@@ -905,9 +905,9 @@ func _separer_les_deux_moities(choix: Array[Dictionary]) -> void:
 func _remplir_les_choix(boite: VBoxContainer, tableau: Array, nom: String, choix: Array[Dictionary]) -> void:
 	if choix.size() >= MENU_LONG:
 		var filtre := LineEdit.new()
-		filtre.placeholder_text = "filtrer ces %d mots…" % choix.size()
-		filtre.tooltip_text = "Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, "
-		filtre.tooltip_text += "et les cases déjà cochées gardent leur coche."
+		filtre.placeholder_text = Traduction.texte("filtrer ces %d mots…") % choix.size()
+		filtre.tooltip_text = Traduction.texte("Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, ")
+		filtre.tooltip_text += Traduction.texte("et les cases déjà cochées gardent leur coche.")
 		filtre.text_changed.connect(_filtrer_les_cases.bind(boite))
 		boite.add_child(filtre)
 	# Les choix peuvent venir de deux moitiés (le moteur, puis le catalogue) : un dictionnaire qui porte un `bloc`
@@ -953,7 +953,7 @@ func _titre_du_bloc(texte: String) -> Label:
 	titre.text = texte
 	titre.modulate = Color(1, 1, 1, 0.65)
 	titre.tooltip_text = "Ces mots viennent des DONNÉES du catalogue (Resources/Statuts) : ils s'écrivent dans le même "
-	titre.tooltip_text += "champ, et un état nouveau apparaît ici tout seul."
+	titre.tooltip_text += Traduction.texte("champ, et un état nouveau apparaît ici tout seul.")
 	return titre
 
 
@@ -965,7 +965,7 @@ func _remplir_les_valeurs(boite: VBoxContainer, tableau: Array, nom: String, sou
 	champ.text = "\n".join(lignes)
 	champ.custom_minimum_size = Vector2(0, 24 + 20 * clampi(tableau.size(), 2, 8))
 	champ.wrap_mode = TextEdit.LINE_WRAPPING_NONE
-	champ.tooltip_text = "Une valeur par ligne"
+	champ.tooltip_text = Traduction.texte("Une valeur par ligne")
 	champ.text_changed.connect(_ecrire_les_valeurs.bind(nom, sous_type, champ))
 	boite.add_child(champ)
 
@@ -1005,7 +1005,7 @@ func _choisir_pour_une_liste(nom: String, chemins: Array[String], index: int, cl
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i)
 	if chemins.is_empty():
-		menu.add_item("(aucune ressource de type %s dans la table)" % classe, -1)
+		menu.add_item(Traduction.texte("(aucune ressource de type %s dans la table)") % classe, -1)
 		menu.set_item_disabled(0, true)
 	menu.id_pressed.connect(_prendre_pour_la_liste.bind(nom, chemins, index, menu))
 	menu.popup()
@@ -1136,7 +1136,7 @@ func _dictionnaire(nom: String, valeur: Variant, indices: String) -> Control:
 		_remplir_le_dictionnaire(boite, nom)
 	else:
 		var compte: int = (valeur as Dictionary).size() if valeur is Dictionary else 0
-		boite.add_child(_lecture_seule("%d entrées — à régler dans l'inspecteur de Godot" % compte))
+		boite.add_child(_lecture_seule(Traduction.texte("%d entrées — à régler dans l'inspecteur de Godot") % compte))
 	return boite
 
 
@@ -1147,12 +1147,12 @@ func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 	var indices := _indices_de(nom)
 	var choix := _choix(_cles_du_dictionnaire(indices), _type_des_cles_du_dictionnaire(indices) != TYPE_INT)
 	if dico.is_empty():
-		boite.add_child(_lecture_seule("— aucune entrée —"))
+		boite.add_child(_lecture_seule(Traduction.texte("— aucune entrée —")))
 	for cle in dico.keys():
 		boite.add_child(_ligne_du_dictionnaire(nom, cle, dico[cle], choix))
 	var ajouter := Button.new()
-	ajouter.text = "＋ Ajouter une entrée"
-	ajouter.tooltip_text = "Ajoute une entrée, à zéro (le montant peut être négatif)"
+	ajouter.text = Traduction.texte("＋ Ajouter une entrée")
+	ajouter.tooltip_text = Traduction.texte("Ajoute une entrée, à zéro (le montant peut être négatif)")
 	var type_de_la_cle := _type_des_cles_du_dictionnaire(indices)
 	# Menu des clés épuisé, ou clé qui ne s'écrit pas ici (le NIVEAU d'une expertise est un entier, la CASE d'un
 	# terrain de combat vaut `(3, 4)`) : le bouton se grise au lieu de créer une entrée au hasard qui écraserait
@@ -1163,7 +1163,7 @@ func _remplir_le_dictionnaire(boite: VBoxContainer, nom: String) -> void:
 		or (choix.is_empty() and type_de_la_cle != TYPE_STRING)
 	)
 	if ajouter.disabled:
-		ajouter.tooltip_text = "Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot."
+		ajouter.tooltip_text = Traduction.texte("Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot.")
 	ajouter.pressed.connect(_ajouter_une_entree.bind(nom))
 	boite.add_child(ajouter)
 
@@ -1175,7 +1175,7 @@ func _ligne_du_dictionnaire(nom: String, cle: Variant, valeur: Variant, choix: A
 	ligne.add_child(_valeur_d_une_entree(nom, cle, valeur))
 	var retirer := Button.new()
 	retirer.text = "✕"
-	retirer.tooltip_text = "Retirer cette entrée du dictionnaire"
+	retirer.tooltip_text = Traduction.texte("Retirer cette entrée du dictionnaire")
 	retirer.pressed.connect(func() -> void: retirer_du_dictionnaire(nom, cle))
 	ligne.add_child(retirer)
 	# Le reste de la largeur : une ligne « clé : valeur » se lit à gauche, sous la colonne des noms de champs (voir
@@ -1200,12 +1200,12 @@ func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -
 			var fixe := Label.new()
 			fixe.text = str(cle)
 			fixe.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
-			fixe.tooltip_text = "Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle."
+			fixe.tooltip_text = Traduction.texte("Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle.")
 			return fixe
 		var champ := LineEdit.new()
 		champ.text = str(cle)
 		champ.custom_minimum_size = Vector2(LARGEUR_D_UNE_CLE, 0)
-		champ.tooltip_text = "La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme."
+		champ.tooltip_text = Traduction.texte("La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme.")
 		champ.text_submitted.connect(func(texte: String) -> void: renommer_dans(nom, cle, texte))
 		# Le renommage se fait aussi en quittant le champ : taper puis cliquer ailleurs est le geste le plus courant,
 		# et sans cela la clé serait perdue sans un mot.
@@ -1223,11 +1223,11 @@ func _cle_du_dictionnaire(nom: String, cle: Variant, choix: Array[Dictionary]) -
 		if _memes(choix[i]["valeur"], cle):
 			rang = i
 	if rang < 0:
-		menu.add_item("(hors menu : %s)" % str(cle))
+		menu.add_item(Traduction.texte("(hors menu : %s)") % str(cle))
 		menu.set_item_metadata(menu.item_count - 1, cle)
 		rang = menu.item_count - 1
 	menu.selected = rang
-	menu.tooltip_text = "Le mot de cette entrée"
+	menu.tooltip_text = Traduction.texte("Le mot de cette entrée")
 	menu.item_selected.connect(func(index: int) -> void: renommer_dans(nom, cle, menu.get_item_metadata(index)))
 	return menu
 
@@ -1241,7 +1241,7 @@ func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control
 	if not _valeur_est_simple(typeof(valeur)):
 		var fixe := _lecture_seule(str(valeur))
 		fixe.custom_minimum_size = Vector2(LARGEUR_D_UN_TEXTE, 0)
-		fixe.tooltip_text = "Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot."
+		fixe.tooltip_text = Traduction.texte("Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.")
 		return fixe
 	match typeof(valeur):
 		TYPE_INT, TYPE_FLOAT:
@@ -1255,7 +1255,7 @@ func _valeur_d_une_entree(nom: String, cle: Variant, valeur: Variant) -> Control
 			nombre.step = 1.0 if typeof(valeur) == TYPE_INT else 0.1
 			nombre.custom_minimum_size = Vector2(LARGEUR_D_UN_MONTANT, 0)
 			nombre.value = float(valeur)
-			nombre.tooltip_text = "Le montant — un nombre négatif est un malus"
+			nombre.tooltip_text = Traduction.texte("Le montant — un nombre négatif est un malus")
 			nombre.value_changed.connect(
 				func(nouvelle: float) -> void:
 					# Le type de l'entrée est relu ici : ranger un flottant dans un entier ferait basculer le type

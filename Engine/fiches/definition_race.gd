@@ -223,13 +223,13 @@ func get_resume() -> String:
 	# Les caractéristiques qu'elle n'a pas (0, quel que soit le mode de création) : on le dit, sinon sa
 	# fiche afficherait un 0 sans que rien n'explique d'où il vient.
 	if not sans_caracteristiques.is_empty():
-		morceaux.append("sans " + ", ".join(sans_caracteristiques))
+		morceaux.append(Traduction.texte("sans ") + ", ".join(sans_caracteristiques))
 	# Les dés de vie que la race apporte, et ses PV par niveau (voir les deux champs plus haut) : ce
 	# sont eux qui expliquent des PV qu'aucune classe ne donne.
 	if not dv_race.strip_edges().is_empty():
-		morceaux.append("dés de vie " + dv_race.strip_edges())
+		morceaux.append(Traduction.texte("dés de vie ") + dv_race.strip_edges())
 	if not pv_bonus.strip_edges().is_empty():
-		morceaux.append("PV bonus " + pv_bonus.strip_edges())
+		morceaux.append(Traduction.texte("PV bonus ") + pv_bonus.strip_edges())
 	if not competences.is_empty():
 		var comps := PackedStringArray()
 		for nom_competence in competences:
@@ -237,27 +237,27 @@ func get_resume() -> String:
 			if bonus != 0:
 				comps.append("%s %s" % [nom_competence, GameConstants.formater_modificateur(bonus)])
 		if not comps.is_empty():
-			morceaux.append("compétences " + ", ".join(comps))
+			morceaux.append(Traduction.texte("compétences ") + ", ".join(comps))
 	if not resistances.is_empty():
 		var res := PackedStringArray()
 		for type_degat in resistances:
 			res.append("%s %d%%" % [GameConstants.get_nom_type_degats(type_degat), int(resistances[type_degat])])
-		morceaux.append("rés. " + ", ".join(res))
+		morceaux.append(Traduction.texte("rés. ") + ", ".join(res))
 	if not statuts_immunises.is_empty():
 		# Les identifiants du catalogue portent déjà leur nom : « sleep » se lit « Sommeil ».
 		var immunos := PackedStringArray()
 		for identifiant: String in statuts_immunises:
 			immunos.append(Statuts.get_nom(identifiant))
-		morceaux.append("insensible à " + ", ".join(immunos))
+		morceaux.append(Traduction.texte("insensible à ") + ", ".join(immunos))
 	# Le bonus de sauvegarde conditionnel : « sauvegarde +2 contre Peur ». La phrase est écrite par le CATALOGUE
 	# (`Statuts.formater_le_bonus_contre`), qui sait nommer un type ; un dictionnaire VIDE rend une chaîne vide
 	# et n'ajoute donc aucune ligne.
 	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre)
 	if not bonus_conditionnel.is_empty():
-		morceaux.append("sauvegarde " + bonus_conditionnel)
+		morceaux.append(Traduction.texte("sauvegarde ") + bonus_conditionnel)
 	# Les familles d'armes qu'elle enseigne, qui s'ajoutent à celles de la classe et se lisent à l'écran.
 	if not armes_maitrisees.is_empty():
-		morceaux.append("armes : " + ", ".join(armes_maitrisees))
+		morceaux.append(Traduction.texte("armes : ") + ", ".join(armes_maitrisees))
 	if not capacites.is_empty():
 		# Les capacités données en direct (voir `capacites`) : elles se lisent par leur NOM.
 		var dons := PackedStringArray()
@@ -265,14 +265,14 @@ func get_resume() -> String:
 			if capacite != null:
 				dons.append(capacite.nom)
 		if not dons.is_empty():
-			morceaux.append("dons : " + ", ".join(dons))
+			morceaux.append(Traduction.texte("dons : ") + ", ".join(dons))
 	if degree_restriction():
 		var noms := PackedStringArray()
 		for classe in classes_autorisees:
 			noms.append(DefinitionsPersonnage.nom_de_classe(classe))
-		morceaux.append("classes : " + ", ".join(noms))
+		morceaux.append(Traduction.texte("classes : ") + ", ".join(noms))
 	if niveau_max > 0:
-		morceaux.append("niveau max %d" % niveau_max)
+		morceaux.append(Traduction.texte("niveau max %d") % niveau_max)
 	return " · ".join(morceaux)
 
 

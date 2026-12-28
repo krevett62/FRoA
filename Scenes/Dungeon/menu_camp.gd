@@ -85,7 +85,7 @@ func _ready() -> void:
 	if btn_sauvegarder != null:
 		btn_sauvegarder.visible = GameState.sauvegarde_manuelle()
 		if btn_sauvegarder.visible:
-			btn_sauvegarder.tooltip_text = "Écrire la partie dans son slot (%d)." % GameState.slot_actuel
+			btn_sauvegarder.tooltip_text = Traduction.texte("Écrire la partie dans son slot (%d).") % GameState.slot_actuel
 			btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
 	visible = false
 	# Le camp tient dans la fenêtre (voir _tenir_dans_l_ecran).
@@ -98,9 +98,9 @@ func _ready() -> void:
 ## obéit au mode et n'alimenterait que la sauvegarde automatique.
 func _on_sauvegarder_pressed() -> void:
 	if GameState.sauvegarder_manuellement():
-		_ecrire_message("Partie sauvegardée dans le slot %d." % GameState.slot_actuel, true)
+		_ecrire_message(Traduction.texte("Partie sauvegardée dans le slot %d.") % GameState.slot_actuel, true)
 	else:
-		_ecrire_message("La sauvegarde a échoué.", false)
+		_ecrire_message(Traduction.texte("La sauvegarde a échoué."), false)
 
 
 ## Ouvre le camp. `contexte` : où l'on se trouve (affiché sous le titre).
@@ -277,8 +277,8 @@ func _construire_la_section_fabrication() -> bool:
 
 	var explication := Label.new()
 	explication.text = (
-		"Un jet de compétence, et le matériel est consommé — réussi ou non.\n"
-		+ "Choisis qui s'y met : ses recettes se déroulent sous son nom."
+		Traduction.texte("Un jet de compétence, et le matériel est consommé — réussi ou non.\n"
+		+ "Choisis qui s'y met : ses recettes se déroulent sous son nom.")
 	)
 	explication.modulate = COULEUR_INFO
 	explication.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -309,7 +309,7 @@ func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> v
 	titre.name = "Fabricant_%d" % index
 	# Son bonus est sur le bouton : les chiffres sont côte à côte, sans ouvrir chaque liste pour savoir qui est
 	# le plus doué.
-	titre.text = "%s — %d recette%s%s" % [
+	titre.text = Traduction.texte("%s — %d recette%s%s") % [
 		fabricant.nom, recettes.size(), "s" if recettes.size() > 1 else "",
 		_texte_des_competences(recettes, fabricant),
 	]
@@ -317,7 +317,7 @@ func _ajouter_fabricant(fabricant: FicheEntite, index: int, membres: Array) -> v
 	titre.focus_mode = Control.FOCUS_NONE
 	# L'info-bulle dit d'où vient le chiffre, comme la fiche du héros (`get_explication_competence`) : c'est là
 	# qu'on apprend que le modificateur de la caractéristique y est déjà compté.
-	titre.tooltip_text = "Voir ce que %s sait fabriquer.%s" % [
+	titre.tooltip_text = Traduction.texte("Voir ce que %s sait fabriquer.%s") % [
 		fabricant.nom, _origine_des_competences(recettes, fabricant)
 	]
 	titre.pressed.connect(_choisir_fabricant.bind(fabricant))
@@ -341,8 +341,8 @@ func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Arra
 	var ligne := HBoxContainer.new()
 
 	var nom := Label.new()
-	nom.text = "%s — %s ; %s, DD %s (%.0f h)" % [
-		str(recette.get("nom", "")),
+	nom.text = Traduction.texte("%s — %s ; %s, DD %s (%.0f h)") % [
+		Artisanat.get_nom(recette),
 		Artisanat.get_texte_couts(recette),
 		GameConstants.get_nom_competence(Artisanat.get_competence(recette)),
 		str(recette.get("dd", 0)),
@@ -365,10 +365,10 @@ func _ajouter_recette(recette: Dictionary, fabricant: FicheEntite, membres: Arra
 	var payable := Artisanat.peut_payer(recette, membres)
 	bouton.disabled = not payable
 	if not payable:
-		bouton.tooltip_text = "Il manque de quoi payer : %s." % Artisanat.get_texte_couts(recette)
+		bouton.tooltip_text = Traduction.texte("Il manque de quoi payer : %s.") % Artisanat.get_texte_couts(recette)
 	else:
 		bouton.tooltip_text = (
-			"Tenter « %s » : le matériel sera consommé MÊME en cas d'échec." % str(recette.get("nom", ""))
+			Traduction.texte("Tenter « %s » : le matériel sera consommé MÊME en cas d'échec.") % Artisanat.get_nom(recette)
 		)
 	bouton.pressed.connect(_on_fabriquer.bind(str(recette.get("id", "")), fabricant))
 	ligne.add_child(bouton)
@@ -454,16 +454,16 @@ func _rafraichir_repos() -> void:
 		# Trois lignes : la phrase de la règle reste intacte, et les trois renseignements — les soins refusés, le
 		# coût, le risque — tiennent chacun sur la sienne. Le mot du danger nocturne rejoint la ligne du risque.
 		label_repos.text = (
-			"Un camp de fortune rend %s.\n"
+			Traduction.texte("Un camp de fortune rend %s.\n"
 			+ "Il ne soigne ni les états ni la mort : pour les blessures, l'auberge ; pour le reste, un temple.\n"
 			+ "Coût : %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve."
-			+ " Risque de rencontre : %d %%.%s"
+			+ " Risque de rencontre : %d %%.%s")
 		) % [
 			Repos.get_texte_services(QualiteRepos.camp()),
 			Repos.cout_en_ressources(membres),
 			GameState.get_ressource(GameConstants.RESSOURCE_CAMP),
 			get_chance_rencontre(),
-			" La nuit, le danger redouble." if GameState.get_facteur_risque_nuit() > 1.0 else "",
+			Traduction.texte(" La nuit, le danger redouble.") if GameState.get_facteur_risque_nuit() > 1.0 else "",
 		]
 
 	if btn_camper != null:
@@ -474,11 +474,11 @@ func _rafraichir_repos() -> void:
 		var pret := not membres.is_empty() and en_reserve >= besoin
 		btn_camper.disabled = not pret
 		if membres.is_empty():
-			btn_camper.tooltip_text = "Aucune équipe active."
+			btn_camper.tooltip_text = Traduction.texte("Aucune équipe active.")
 		elif pret:
-			btn_camper.tooltip_text = "Coûte %d ressource(s) de camp (%d en réserve)." % [besoin, en_reserve]
+			btn_camper.tooltip_text = Traduction.texte("Coûte %d ressource(s) de camp (%d en réserve).") % [besoin, en_reserve]
 		else:
-			btn_camper.tooltip_text = "Il manque %d ressource(s) de camp : %d vivant(s) à coucher, %d en réserve." % [
+			btn_camper.tooltip_text = Traduction.texte("Il manque %d ressource(s) de camp : %d vivant(s) à coucher, %d en réserve.") % [
 				besoin - en_reserve, besoin, en_reserve
 			]
 
@@ -500,7 +500,7 @@ func _rafraichir_sorts() -> void:
 		return
 
 	var vide := Label.new()
-	vide.text = "Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser)."
+	vide.text = Traduction.texte("Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser).")
 	vide.modulate = COULEUR_INFO
 	vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	liste_sorts.add_child(vide)
@@ -561,7 +561,7 @@ func _rafraichir_ordre() -> void:
 		# fatigue, réserves, « TOMBÉ ».
 		var nom := ligne.find_child("Membre_%d" % i, true, false) as Button
 		if nom != null:
-			nom.tooltip_text = "%s\nVoir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
+			nom.tooltip_text = Traduction.texte("%s\nVoir la fiche de %s") % [TableauPersonnages.resume(perso), perso.nom]
 			nom.pressed.connect(func(): fiche_demandee.emit(perso))
 
 		# Deux flèches au lieu des mots « Monter » / « Descendre », posées après le tableau comme à la taverne :
@@ -574,9 +574,9 @@ func _rafraichir_ordre() -> void:
 		# réécrit ni les mots ni les règles, il pose le bouton après les flèches d'ordre.
 		var gerer := Button.new()
 		gerer.name = "Gerer_%d" % i
-		gerer.text = "Gérer…"
+		gerer.text = Traduction.texte("Gérer…")
 		gerer.focus_mode = Control.FOCUS_NONE
-		gerer.tooltip_text = "Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde." % perso.nom
+		gerer.tooltip_text = Traduction.texte("Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde.") % perso.nom
 		gerer.pressed.connect(_on_gerer.bind(perso))
 		ligne.add_child(gerer)
 
@@ -594,11 +594,11 @@ func _bouton_d_ordre(texte: String, perso: FicheEntite, index: int, pas: int, po
 	bouton.custom_minimum_size = Vector2(34, 0)
 	bouton.disabled = not possible
 	if possible:
-		bouton.tooltip_text = "Monter %s d'un rang" % perso.nom if pas < 0 \
-			else "Descendre %s d'un rang" % perso.nom
+		bouton.tooltip_text = Traduction.texte("Monter %s d'un rang") % perso.nom if pas < 0 \
+			else Traduction.texte("Descendre %s d'un rang") % perso.nom
 	else:
-		bouton.tooltip_text = "%s est déjà en tête de l'équipe" % perso.nom if pas < 0 \
-			else "%s est déjà en dernier" % perso.nom
+		bouton.tooltip_text = Traduction.texte("%s est déjà en tête de l'équipe") % perso.nom if pas < 0 \
+			else Traduction.texte("%s est déjà en dernier") % perso.nom
 	bouton.pressed.connect(_on_deplacer.bind(perso, pas))
 	return bouton
 
@@ -629,7 +629,7 @@ func _rafraichir_objets() -> void:
 
 	if proposes == 0:
 		var vide := Label.new()
-		vide.text = "Rien à utiliser au camp : le sac ne porte aucun pouvoir qui se lance ici."
+		vide.text = Traduction.texte("Rien à utiliser au camp : le sac ne porte aucun pouvoir qui se lance ici.")
 		vide.modulate = COULEUR_INFO
 		vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		liste_objets.add_child(vide)
@@ -668,7 +668,7 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		bouton_objet.text = "     %s — %s" % [_libelle_objet(perso, objet), cap.nom]
 		bouton_objet.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_objet.focus_mode = Control.FOCUS_NONE
-		bouton_objet.tooltip_text = "Voir sur qui %s peut être utilisé au camp." % objet.nom
+		bouton_objet.tooltip_text = Traduction.texte("Voir sur qui %s peut être utilisé au camp.") % objet.nom
 		# La réserve de l'objet se lit au survol, comme au combat : la liste du camp est étroite.
 		var charges := objet.get_charges_texte()
 		if not charges.is_empty():
@@ -688,7 +688,7 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		var lancements := LancementsDeCamp.cibles_possibles(cap, perso, membres)
 		if lancements.is_empty():
 			var aucune := Label.new()
-			aucune.text = "     aucune cible hors combat"
+			aucune.text = Traduction.texte("     aucune cible hors combat")
 			aucune.modulate = COULEUR_INFO
 			boite.add_child(aucune)
 
@@ -701,7 +701,7 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 			# Le bouton reste visible même si la réserve manque : au camp, on peut camper et la reprendre. Même
 			# main que la fiche de personnage (voir _ajouter_lignes_sort_de_camp).
 			bouton.disabled = not perso.peut_lancer(cap)
-			bouton.tooltip_text = "Utiliser %s (porté par %s)" % [objet.nom, perso.nom]
+			bouton.tooltip_text = Traduction.texte("Utiliser %s (porté par %s)") % [objet.nom, perso.nom]
 			# Un objet qui touche tout le monde passe par une confirmation, pour éviter une erreur de clic ; un
 			# objet à cible simple part au clic, le porteur soigné est nommé. Même règle que les sorts de camp de
 			# la fiche (voir _confirmer_sort_de_camp).
@@ -724,19 +724,19 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		var bouton_recopie := Button.new()
 		bouton_recopie.name = "Recopier_%d" % _compteur_objets
 		_compteur_objets += 1
-		bouton_recopie.text = "     Recopier %s — %s (%s)" % [
+		bouton_recopie.text = Traduction.texte("     Recopier %s — %s (%s)") % [
 			_libelle_objet(perso, objet), a_recopier.nom,
-			"sans jet" if dd <= 0 else "DD %d" % dd,
+			Traduction.texte("sans jet") if dd <= 0 else Traduction.texte("DD %d") % dd,
 		]
 		bouton_recopie.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton_recopie.focus_mode = Control.FOCUS_NONE
 		# L'infobulle suit le réglage (voir Options.get_parchemins_survivent_a_l_echec) : ce qu'un échec coûte en
 		# dépend, l'écran ne le suppose pas.
-		var cout_d_un_echec := "⚠️ Le parchemin est consommé, que la recopie réussisse ou non."
+		var cout_d_un_echec := Traduction.texte("⚠️ Le parchemin est consommé, que la recopie réussisse ou non.")
 		if Options.get_parchemins_survivent_a_l_echec():
-			cout_d_un_echec = "⚠️ Un échec laisse le parchemin, mais le sort attend %s." % (
+			cout_d_un_echec = Traduction.texte("⚠️ Un échec laisse le parchemin, mais le sort attend %s.") % (
 				FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES))
-		bouton_recopie.tooltip_text = ("Faire entrer %s dans le grimoire de %s. %s") % [
+		bouton_recopie.tooltip_text = (Traduction.texte("Faire entrer %s dans le grimoire de %s. %s")) % [
 			a_recopier.nom, perso.nom, cout_d_un_echec
 		]
 		bouton_recopie.pressed.connect(_on_recopier_parchemin.bind(perso, objet))
@@ -752,7 +752,7 @@ func _ajouter_objets_du_membre(perso: FicheEntite) -> int:
 		var attente := Label.new()
 		attente.name = "AttenteRecopie_%d" % _compteur_objets
 		_compteur_objets += 1
-		attente.text = "     Recopier %s — %s (%s)" % [
+		attente.text = Traduction.texte("     Recopier %s — %s (%s)") % [
 			_libelle_objet(perso, objet), sort.nom, Parchemins.texte_de_l_attente(perso, objet)
 		]
 		attente.modulate = COULEUR_INFO
@@ -872,14 +872,14 @@ func _get_membres() -> Array[FicheEntite]:
 func _on_deplacer(perso: FicheEntite, delta: int) -> void:
 	var equipe := GameState.equipe_active
 	if not GameState.deplacer_membre(equipe, perso, delta):
-		_ecrire_message("%s ne peut pas aller plus loin." % perso.nom, false)
+		_ecrire_message(Traduction.texte("%s ne peut pas aller plus loin.") % perso.nom, false)
 		return
 
 	var rang: int = equipe.membres.find(perso)
 	if rang == 0:
-		_ecrire_message("%s passe en tête de l'équipe." % perso.nom, true)
+		_ecrire_message(Traduction.texte("%s passe en tête de l'équipe.") % perso.nom, true)
 	else:
-		_ecrire_message("%s passe en %de position." % [perso.nom, rang + 1], true)
+		_ecrire_message(Traduction.texte("%s passe en %de position.") % [perso.nom, rang + 1], true)
 	GameState.sauvegarder_partie()
 	_rafraichir()
 
@@ -895,7 +895,7 @@ func _confirmer_puis_utiliser(perso: FicheEntite, cap: FicheCapacite, objet: Fic
 	if perso == null or objet == null:
 		return
 	LancementsDeCamp.confirmer_sur_les_cibles(
-		self, "Utiliser un objet", "Utiliser", objet.get_nom_affiche(), cibles,
+		self, Traduction.texte("Utiliser un objet"), "Utiliser", objet.get_nom_affiche(), cibles,
 		_on_utiliser_objet.bind(perso, cap, objet, cibles)
 	)
 
@@ -913,15 +913,15 @@ func _on_utiliser_objet(perso: FicheEntite, cap: FicheCapacite, objet: FicheItem
 			GameState.sauvegarder_partie()
 			_rafraichir_objets()
 			return
-		_ecrire_message("%s ne peut pas utiliser %s." % [perso.nom, objet.nom], false)
+		_ecrire_message(Traduction.texte("%s ne peut pas utiliser %s.") % [perso.nom, objet.nom], false)
 		return
 
-	var texte := "%s utilise %s (%s) !" % [perso.nom, objet.nom, cap.nom]
+	var texte := Traduction.texte("%s utilise %s (%s) !") % [perso.nom, objet.nom, cap.nom]
 	var phrases: PackedStringArray = rapport["phrases"]
 	if not phrases.is_empty():
 		texte += " " + "  ".join(phrases)
 	if rapport["consomme"]:
-		texte += "\n%s est consommé : il quitte le sac." % objet.nom
+		texte += Traduction.texte("\n%s est consommé : il quitte le sac.") % objet.nom
 	_ecrire_message(texte, true)
 
 	GameState.sauvegarder_partie()
@@ -965,17 +965,17 @@ func _on_camper_pressed() -> void:
 	_montrer_le_bloc_de_campement(false)
 
 	var logs: Array = resultat.logs
-	var texte := "Le camp s'installe pour la nuit."
+	var texte := Traduction.texte("Le camp s'installe pour la nuit.")
 	if consommees > 0:
-		texte += "\n%d ressource(s) de camp consommée(s) — il en reste %d." % [
+		texte += Traduction.texte("\n%d ressource(s) de camp consommée(s) — il en reste %d.") % [
 			consommees, GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
 		]
 	if not logs.is_empty():
 		texte += "\n" + "\n".join(logs)
-	texte += "\nLe jour se lève : %s." % GameState.temps.get_texte()
+	texte += Traduction.texte("\nLe jour se lève : %s.") % GameState.temps.get_texte()
 	var rencontre := bool(resultat.get("rencontre", false))
 	if rencontre:
-		texte += "\n\nDes pas lourds se rapprochent du feu..."
+		texte += Traduction.texte("\n\nDes pas lourds se rapprochent du feu...")
 	_ecrire_message(texte, not rencontre)
 
 	_rafraichir()

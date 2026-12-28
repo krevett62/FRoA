@@ -91,6 +91,14 @@ static func get_toutes() -> Array[Dictionary]:
 	return toutes
 
 
+## Le NOM d'une recette tel qu'il se lit : c'est la seule de ses clés qui se traduise — son `id`, sa compétence
+## et ses ressources sont des données. Vide pour une recette vide.
+static func get_nom(recette: Dictionary) -> String:
+	if recette.is_empty():
+		return Traduction.texte("cette recette")
+	return Traduction.texte(str(recette.get("nom", "")))
+
+
 ## Une recette par son identifiant, ou {} — jamais null : l'appelant teste `is_empty()`.
 static func get_recette(id: String) -> Dictionary:
 	for recette in RECETTES:
@@ -189,8 +197,8 @@ static func get_texte_cout(entree: Dictionary) -> String:
 		return "%d %s" % [quantite, GameConstants.get_nom_ressource(str(entree["ressource"]))]
 	if entree.has("objet"):
 		var objet := CatalogueObjets.trouver(str(entree["objet"]))
-		return "%d %s" % [quantite, objet.nom if objet != null else "« %s » (introuvable)" % str(entree["objet"])]
-	return "%d ? (entrée de recette invalide)" % quantite
+		return "%d %s" % [quantite, objet.nom if objet != null else Traduction.texte("« %s » (introuvable)") % str(entree["objet"])]
+	return Traduction.texte("%d ? (entrée de recette invalide)") % quantite
 
 
 ## Le coût d'une recette, en une ligne : « 2 Matériaux d'alchimie, 1 Trousses de soins ».
@@ -299,14 +307,14 @@ static func tenter(fiche: FicheEntite, recette: Dictionary, membres: Array = [])
 		"texte": "", "logs": [] as Array[String],
 	}
 	if fiche == null or recette.is_empty():
-		fabrication["texte"] = "Aucune recette à fabriquer."
+		fabrication["texte"] = Traduction.texte("Aucune recette à fabriquer.")
 		return fabrication
-	var nom := str(recette.get("nom", "cette recette"))
+	var nom := get_nom(recette)
 	if not est_debloquee(recette, fiche):
-		fabrication["texte"] = "%s ne connaît pas encore %s." % [fiche.nom, nom]
+		fabrication["texte"] = Traduction.texte("%s ne connaît pas encore %s.") % [fiche.nom, nom]
 		return fabrication
 	if not peut_payer(recette, equipe):
-		fabrication["texte"] = "Il manque de quoi fabriquer %s (%s)." % [nom, get_texte_couts(recette)]
+		fabrication["texte"] = Traduction.texte("Il manque de quoi fabriquer %s (%s).") % [nom, get_texte_couts(recette)]
 		return fabrication
 
 	# Le prix d'abord — ressources du camp, puis les objets quittent les sacs.
@@ -337,17 +345,17 @@ static func tenter(fiche: FicheEntite, recette: Dictionary, membres: Array = [])
 			fabrication["objet"] = objet
 			# La quête compte ce que la fabrication a donné, pas l'objet déjà dans le sac.
 			Quetes.signaler(int(GameConstants.TypeObjectif.FABRIQUER), objet.id, float(quantite))
-		fabrication["texte"] = "%s réussit %s.\n%s" % [
+		fabrication["texte"] = Traduction.texte("%s réussit %s.\n%s") % [
 			fiche.nom, nom, jet.get_texte(GameConstants.get_nom_competence(get_competence(recette)))
 		]
 	else:
 		# Un échec perd le matériel, ne fabrique rien, et le journal le dit.
 		fabrication["texte"] = (
-			"%s rate %s — et le matériel est perdu.\n%s"
+			Traduction.texte("%s rate %s — et le matériel est perdu.\n%s")
 			% [
 				fiche.nom, nom,
 				jet.get_texte(GameConstants.get_nom_competence(get_competence(recette)))
-					if jet != null else "Aucun système de règles pour jeter le dé."
+					if jet != null else Traduction.texte("Aucun système de règles pour jeter le dé.")
 			]
 		)
 	return fabrication

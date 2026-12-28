@@ -47,14 +47,14 @@ static var _paliers: Array[PalierFatigue] = []
 static func get_paliers() -> Array[PalierFatigue]:
 	if _paliers.is_empty():
 		_paliers = [
-			_creer(0, "Frais", "Rien à signaler : l'équipe marche d'un bon pas."),
-			_creer(SEUIL_FATIGUE, "Fatigué", "La marche commence à peser.",
+			_creer(0, "Frais", Traduction.texte("Rien à signaler : l'équipe marche d'un bon pas.")),
+			_creer(SEUIL_FATIGUE, Traduction.texte("Fatigué"), Traduction.texte("La marche commence à peser."),
 				[_malus(GameConstants.EffectTarget.TOUS_JETS, GameConstants.FATIGUE_EFFET_SEUIL_1)]),
-			_creer(SEUIL_EPUISE, "Épuisé", "Les jambes sont lourdes et le geste moins sûr.",
+			_creer(SEUIL_EPUISE, Traduction.texte("Épuisé"), Traduction.texte("Les jambes sont lourdes et le geste moins sûr."),
 				[_malus(GameConstants.EffectTarget.TOUS_JETS, GameConstants.FATIGUE_EFFET_SEUIL_2)]),
 			# Le dernier palier ajoute la vulnérabilité (« double dégâts ») : une résistance de −100
 			# double les dégâts, le facteur valant 1 − résistance / 100 (voir ReglesCombat.mitiger).
-			_creer(SEUIL_ROMPU, "Rompu", "L'équipe tient debout par habitude. Il est temps de se reposer.",
+			_creer(SEUIL_ROMPU, "Rompu", Traduction.texte("L'équipe tient debout par habitude. Il est temps de se reposer."),
 				[
 					_malus(GameConstants.EffectTarget.TOUS_JETS, GameConstants.FATIGUE_EFFET_SEUIL_3),
 					_malus(GameConstants.EffectTarget.ALL_RESISTANCES, 100),

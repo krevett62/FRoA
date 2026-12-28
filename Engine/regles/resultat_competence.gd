@@ -47,7 +47,7 @@ func get_marge() -> int:
 
 
 func get_verdict() -> String:
-	return "réussi" if reussi else "manqué"
+	return Traduction.texte("réussi") if reussi else Traduction.texte("manqué")
 
 
 ## « Perception réussie (17 contre 15) », ou le détail seul si on n'a pas de nom à donner.

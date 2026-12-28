@@ -726,7 +726,7 @@ func _les_lignes_de_chiffres(panneau: Dictionary) -> Array:
 	var minimum := int(panneau.get("degats_min", 0))
 	var maximum := int(panneau.get("degats_max", 0))
 	var fourchette := str(minimum) if minimum == maximum else "%d-%d" % [minimum, maximum]
-	lignes.append({ "texte": "%s %s" % [MOT_DE_DEGATS, fourchette], "couleur": GameConstants.COULEUR_DEGATS })
+	lignes.append({ "texte": "%s %s" % [Traduction.texte(MOT_DE_DEGATS), fourchette], "couleur": GameConstants.COULEUR_DEGATS })
 	var arme := str(panneau.get("arme", ""))
 	if not arme.is_empty():
 		lignes.append({ "texte": arme, "couleur": COULEUR_DE_L_ARME })

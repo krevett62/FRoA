@@ -105,7 +105,7 @@ func tirer_butin() -> Dictionary:
 		var item: FicheItem = entree.get("item", null)
 		if item == null:
 			continue
-		var formule_qte: String = str(entree.get("qte", entree.get("qté", "1")))
+		var formule_qte: String = str(entree.get("qte", entree.get(Traduction.texte("qté"), "1")))
 		var qte := maxi(1, DiceUtils.get_value(formule_qte))
 		for _i in range(qte):
 			loot.items.append(item)

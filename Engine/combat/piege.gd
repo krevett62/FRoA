@@ -44,12 +44,12 @@ static func declencher(case_piegee, membres: Array[FicheEntite], regles: ReglesC
 			var defenses := ReglesCombat.mitiger(maxi(0, DiceUtils.get_value(formule)), type_degat, membre)
 			if defenses.degats > 0:
 				membre.subir_degats(defenses.degats)
-				logs.append("  %s subit %d dégâts (%s)" % [membre.nom, defenses.degats, formule])
+				logs.append(Traduction.texte("  %s subit %d dégâts (%s)") % [membre.nom, defenses.degats, formule])
 			else:
-				logs.append("  %s ne subit aucun dégât (%s)" % [membre.nom, formule])
+				logs.append(Traduction.texte("  %s ne subit aucun dégât (%s)") % [membre.nom, formule])
 			if defenses.soins > 0:
 				membre.rendre_pv(defenses.soins)
-				logs.append("  %s absorbe %d PV" % [membre.nom, defenses.soins])
+				logs.append(Traduction.texte("  %s absorbe %d PV") % [membre.nom, defenses.soins])
 
 		if not statut.is_empty():
 			for phrase in membre.appliquer_statut(statut, -1, "", null, false, 0, true):
@@ -83,7 +83,7 @@ static func appliquer_les_effets(case_piegee, membres: Array[FicheEntite], regle
 		CaseDonjon.autorise_sauvegarde(case_piegee),
 		CaseDonjon.get_dd_sauvegarde(case_piegee),
 		fiche.statut_inflige if fiche != null else "",
-		fiche.nom if fiche != null else "Le piège",
+		fiche.nom if fiche != null else Traduction.texte("Le piège"),
 		fiche.save_type_d20 if fiche != null else GameConstants.TypeSauvegarde.AUCUNE,
 		fiche.save_ability_d100 if fiche != null else GameConstants.Abilities.NONE,
 		# Niveau d'effet du piège : un venin concentré pose le même état, plus fort. 0 = aucun niveau,
@@ -136,13 +136,13 @@ static func desamorcer(case_piegee, membres: Array[FicheEntite], regles: ReglesC
 		# ReglesCombat.a_echoue_de_loin — cinq points en d20), et l'appelant lit ce champ.
 		retour["echoue_de_loin"] = regles.a_echoue_de_loin(verdict)
 		(retour["phrases"] as Array[String]).append(
-			"%s s'acharne sur le mécanisme sans le comprendre." % qui.nom
+			Traduction.texte("%s s'acharne sur le mécanisme sans le comprendre.") % qui.nom
 		)
 		return retour
 
 	retour["reussi"] = true
 	(retour["phrases"] as Array[String]).append(
-		"%s désamorce le mécanisme : la dalle ne bougera plus." % qui.nom
+		Traduction.texte("%s désamorce le mécanisme : la dalle ne bougera plus.") % qui.nom
 	)
 	return retour
 

@@ -107,14 +107,14 @@ func lister() -> void:
 		if chemin == _chemin:
 			_liste.select(_liste.item_count - 1)
 		montres += 1
-	_compte.text = "%d sur %d" % [montres, _fichiers.size()]
+	_compte.text = Traduction.texte("%d sur %d") % [montres, _fichiers.size()]
 
 
 ## OUVRIR UNE FICHE : c'est la seule porte qui charge un fichier, et elle ne l'écrit jamais.
 func charger(chemin: String) -> bool:
 	var ressource: Resource = load(chemin) as Resource
 	if ressource == null:
-		_etat.text = "ILLISIBLE : %s" % chemin
+		_etat.text = Traduction.texte("ILLISIBLE : %s") % chemin
 		return false
 	_chemin = chemin
 	_modifie = false
@@ -219,7 +219,7 @@ func _construire_l_interface() -> void:
 	barre.add_theme_constant_override("separation", 8)
 	colonne.add_child(barre)
 	var titre := Label.new()
-	titre.text = "ÉDITEUR DE DONNÉES"
+	titre.text = Traduction.texte("ÉDITEUR DE DONNÉES")
 	barre.add_child(titre)
 	barre.add_child(VSeparator.new())
 	barre.add_child(_etiquette("Famille"))
@@ -228,7 +228,7 @@ func _construire_l_interface() -> void:
 	_choix_famille.item_selected.connect(_changer_de_famille)
 	barre.add_child(_choix_famille)
 	_recherche = LineEdit.new()
-	_recherche.placeholder_text = "Chercher dans cette famille…"
+	_recherche.placeholder_text = Traduction.texte("Chercher dans cette famille…")
 	_recherche.clear_button_enabled = true
 	_recherche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_recherche.text_changed.connect(func(_texte: String) -> void: lister())
@@ -237,19 +237,19 @@ func _construire_l_interface() -> void:
 	# l'inverse d'un clic — tout voir d'un coup, ou tout refermer pour retrouver la carte de la fiche. Il ne
 	# vaut que pour le formulaire, et le formulaire retient la demande.
 	_tout_deplier = CheckButton.new()
-	_tout_deplier.text = "Tout déplier"
+	_tout_deplier.text = Traduction.texte("Tout déplier")
 	_tout_deplier.focus_mode = Control.FOCUS_NONE
-	_tout_deplier.tooltip_text = "Ouvrir ou refermer tous les groupes de la fiche"
+	_tout_deplier.tooltip_text = Traduction.texte("Ouvrir ou refermer tous les groupes de la fiche")
 	_tout_deplier.toggled.connect(func(actif: bool) -> void: _formulaire.deplier_tout(actif))
 	barre.add_child(_tout_deplier)
-	barre.add_child(_bouton("Nouvelle fiche", _demander_une_fiche_neuve))
+	barre.add_child(_bouton(Traduction.texte("Nouvelle fiche"), _demander_une_fiche_neuve))
 	barre.add_child(_bouton("Dupliquer", _demander_une_copie))
 	barre.add_child(_bouton("Annuler", _abandonner))
 	barre.add_child(_bouton("Enregistrer", func() -> void:
 		enregistrer()
 	))
 
-	_etat = _etiquette("Aucune fiche ouverte.")
+	_etat = _etiquette(Traduction.texte("Aucune fiche ouverte."))
 	_etat.tooltip_text = (
 		"Écrit dans le projet (res://) : cet écran est un outil de développement, à ouvrir par F6 ou par le menu F10."
 	)
@@ -318,7 +318,7 @@ func _remplir_les_familles() -> void:
 	for i in range(_familles.size()):
 		_choix_famille.add_item(str(_familles[i]["nom"]))
 	if _familles.is_empty():
-		_etat.text = "AUCUNE FAMILLE dans CatalogueDeDonnees."
+		_etat.text = Traduction.texte("AUCUNE FAMILLE dans CatalogueDeDonnees.")
 		return
 	_choix_famille.selected = 0
 	_changer_de_famille(0)
@@ -372,8 +372,8 @@ func _ouvrir_la_selection(index: int) -> void:
 		return
 	if _modifie:
 		_confirmer(
-			"Modifications non enregistrées",
-			"« %s » a des modifications non enregistrées.\nLes abandonner pour ouvrir « %s » ?" % [_chemin.get_file(), chemin.get_file()],
+			Traduction.texte("Modifications non enregistrées"),
+			Traduction.texte("« %s » a des modifications non enregistrées.\nLes abandonner pour ouvrir « %s » ?") % [_chemin.get_file(), chemin.get_file()],
 			func() -> void: charger(chemin)
 		)
 		return
@@ -391,14 +391,14 @@ func _demander_une_fiche_neuve() -> void:
 	var dossiers := CatalogueDeDonnees.dossiers_avec_fichiers(_famille.get("dossiers", []))
 	if dossiers.is_empty():
 		dossiers = _famille.get("dossiers", []) as Array[String]
-	_demander_un_nom("Nouvelle fiche — %s" % _famille.get("nom", classe), dossiers, Callable())
+	_demander_un_nom(Traduction.texte("Nouvelle fiche — %s") % _famille.get("nom", classe), dossiers, Callable())
 
 
 func _demander_une_copie() -> void:
 	if _formulaire.ressource() == null:
 		return
 	_demander_un_nom(
-		"Dupliquer « %s »" % _chemin.get_file(),
+		Traduction.texte("Dupliquer « %s »") % _chemin.get_file(),
 		[],
 		func(nom: String) -> void:
 			_signaler_le_resultat(dupliquer_sous(nom), "copie")
@@ -410,15 +410,15 @@ func _demander_une_copie() -> void:
 func _demander_un_nom(titre: String, dossiers: Array, ensuite: Callable) -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = titre
-	fenetre.ok_button_text = "Créer"
+	fenetre.ok_button_text = Traduction.texte("Créer")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(520, 0)
 	var champ := LineEdit.new()
-	champ.placeholder_text = "nom du fichier, sans « .tres »"
+	champ.placeholder_text = Traduction.texte("nom du fichier, sans « .tres »")
 	colonne.add_child(champ)
 	var choix: OptionButton = null
 	if dossiers.size() > 1:
-		colonne.add_child(_etiquette("Dossier :"))
+		colonne.add_child(_etiquette(Traduction.texte("Dossier :")))
 		choix = OptionButton.new()
 		for dossier in dossiers:
 			choix.add_item(_libelle(str(dossier)))
@@ -444,7 +444,7 @@ func _confirmer(titre: String, question: String, ensuite: Callable) -> void:
 	var fenetre := ConfirmationDialog.new()
 	fenetre.title = titre
 	fenetre.dialog_text = question
-	fenetre.ok_button_text = "Oui, abandonner"
+	fenetre.ok_button_text = Traduction.texte("Oui, abandonner")
 	fenetre.confirmed.connect(
 		func() -> void:
 			ensuite.call()
@@ -459,9 +459,9 @@ func _signaler_le_resultat(erreur: int, quoi: String) -> void:
 	if erreur == OK:
 		_rafraichir_l_etat()
 	elif erreur == ERR_ALREADY_EXISTS:
-		_etat.text = "Un fichier de ce nom existe déjà — rien n'a été écrit."
+		_etat.text = Traduction.texte("Un fichier de ce nom existe déjà — rien n'a été écrit.")
 	else:
-		_etat.text = "ÉCHEC de la %s (erreur %d) : rien n'a été écrit." % [quoi, erreur]
+		_etat.text = Traduction.texte("ÉCHEC de la %s (erreur %d) : rien n'a été écrit.") % [quoi, erreur]
 
 
 func _rafraichir_l_etat(erreur: int = OK) -> void:
@@ -469,9 +469,9 @@ func _rafraichir_l_etat(erreur: int = OK) -> void:
 		return
 	var ressource := _formulaire.ressource()
 	if ressource == null or _chemin.is_empty():
-		_etat.text = "Aucune fiche ouverte."
+		_etat.text = Traduction.texte("Aucune fiche ouverte.")
 		return
-	var marque := "  ●  MODIFIÉ — non enregistré" if _modifie else "  ●  enregistré"
+	var marque := Traduction.texte("  ●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("  ●  enregistré")
 	# La classe vient du SCRIPT, pas de `get_class()` : celui-ci répond « Resource » pour toute ressource écrite
 	# en GDScript. C'est le nom GLOBAL du script qui dit ce que la fiche est vraiment.
 	var classe := ressource.get_class()

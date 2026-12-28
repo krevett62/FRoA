@@ -242,14 +242,14 @@ static func terminer(equipe: PartyData) -> void:
 ## Un texte lisible : « sur place », « 40 min », « 16 h 13 », « 1 j 3 h »
 static func get_texte_duree(heures: float) -> String:
 	if heures <= 0.0:
-		return "sur place"
+		return Traduction.texte("sur place")
 	var total_minutes := int(round(heures * 60.0))
 	# Divisions entières voulues : on découpe des heures en journées et en minutes
 	@warning_ignore("integer_division")
 	var heures_totales := total_minutes / 60
 	var minutes := total_minutes % 60
 	if heures_totales == 0:
-		return "%d min" % minutes
+		return Traduction.texte("%d min") % minutes
 	@warning_ignore("integer_division")
 	var jours := heures_totales / 24
 	var reste := heures_totales % 24
@@ -445,10 +445,10 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 					montant, effet.type_degats, cible, effet.categorie_de_la_source())
 				if defenses.degats > 0:
 					cible.subir_degats(defenses.degats)
-					lignes.append("%s subit %d dégâts (%s)" % [cible.nom, defenses.degats, effet.formule])
+					lignes.append(Traduction.texte("%s subit %d dégâts (%s)") % [cible.nom, defenses.degats, effet.formule])
 				if defenses.soins > 0:
 					cible.rendre_pv(defenses.soins)
-					lignes.append("%s absorbe %d PV (%s)" % [cible.nom, defenses.soins, effet.formule])
+					lignes.append(Traduction.texte("%s absorbe %d PV (%s)") % [cible.nom, defenses.soins, effet.formule])
 			else:
 				lignes.append(cible.appliquer_effet_hors_combat(effet, evenement.nom))
 			for ligne in lignes:
@@ -476,12 +476,12 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		var gain := maxi(0, DiceUtils.get_value(evenement.or_gain))
 		if gain > 0:
 			resultat["or"] += gain
-			logs.append("  Vous ramassez %d po." % gain)
+			logs.append(Traduction.texte("  Vous ramassez %d po.") % gain)
 	if not evenement.or_perte.is_empty():
 		var perte := maxi(0, DiceUtils.get_value(evenement.or_perte))
 		if perte > 0:
 			resultat["or"] -= perte
-			logs.append("  Vous perdez %d po." % perte)
+			logs.append(Traduction.texte("  Vous perdez %d po.") % perte)
 
 	# Les objets ne sont pas nommés ici : c'est l'appelant qui les range, et lui seul sait DANS QUEL SAC
 	# (voir `get_trouveur`) — c'est donc lui qui écrit la ligne, en nommant celui qui trouve.
@@ -497,13 +497,13 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 	if evenement.perte_objet:
 		var prise := tirer_objet_a_perdre(get_cibles(evenement, membres))
 		if prise.is_empty():
-			logs.append("  Personne ne porte rien qui puisse se perdre.")
+			logs.append(Traduction.texte("  Personne ne porte rien qui puisse se perdre."))
 		else:
 			var victime: FicheEntite = prise["membre"]
 			var objet: FicheItem = prise["objet"]
 			victime.retirer_item(objet)
 			resultat["perte_objet"] = true
-			logs.append("  %s perd : %s." % [victime.nom, objet.get_nom_affiche()])
+			logs.append(Traduction.texte("  %s perd : %s.") % [victime.nom, objet.get_nom_affiche()])
 	resultat["rencontre"] = evenement.rencontre
 	# L'embuscade se décide sur l'ÉVÉNEMENT, pas sur le tirage : un événement qui ne surprend pas son
 	# monde le dit une fois, ici, et le combat suit (voir GameState.lancer_combat).
@@ -622,11 +622,11 @@ static func tirer_evenement_de_route_calme(
 	logs.append(str(retour["nom"]))
 	if not str(retour["texte"]).is_empty():
 		logs.append(str(retour["texte"]))
-	logs.append("  %s réussit son test de %s (DD %d) : %s." % [
+	logs.append(Traduction.texte("  %s réussit son test de %s (DD %d) : %s.") % [
 		qui.nom,
 		GameConstants.get_nom_competence(competence),
 		int(retour["dd"]),
-		verdict.detail if not verdict.detail.is_empty() else "réussi",
+		verdict.detail if not verdict.detail.is_empty() else Traduction.texte("réussi"),
 	])
 	_appliquer_le_gain(entree, retour)
 	return retour
@@ -675,7 +675,7 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 		var or_gagne := maxi(0, DiceUtils.get_value(str(gain["or"])))
 		if or_gagne > 0:
 			retour["or"] = int(retour["or"]) + or_gagne
-			logs.append("  Vous ramassez %d po." % or_gagne)
+			logs.append(Traduction.texte("  Vous ramassez %d po.") % or_gagne)
 	elif gain.has("objet"):
 		var designation: Variant = gain["objet"]
 		# Deux façons de donner un objet, et les deux sont bonnes :
@@ -700,8 +700,8 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 			var lu: String = designation.resource_path if designation is Resource else str(designation)
 			logs.append(
 				(
-					"  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, "
-					+ "ou son nom affiché, ou son chemin."
+					Traduction.texte("  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, "
+					+ "ou son nom affiché, ou son chemin.")
 				) % lu
 			)
 			return

@@ -380,7 +380,7 @@ static func est_eligible(id_classe: GameConstants.Classes, stats_finales: Dictio
 static func get_texte_exigences(id_classe: GameConstants.Classes) -> String:
 	var def_classe := DefinitionsPersonnage.get_classe(id_classe)
 	if def_classe == null or def_classe.exigences.is_empty():
-		return "Aucun prérequis"
+		return Traduction.texte("Aucun prérequis")
 	var morceaux := PackedStringArray()
 	for cle in def_classe.exigences:
 		morceaux.append("%s %d" % [str(cle).capitalize(), int(def_classe.exigences[cle])])
@@ -391,14 +391,14 @@ static func get_texte_exigences(id_classe: GameConstants.Classes) -> String:
 static func get_manque_classe(id_classe: GameConstants.Classes, stats_finales: Dictionary) -> String:
 	var def_classe := DefinitionsPersonnage.get_classe(id_classe)
 	if def_classe == null:
-		return "Classe inconnue"
+		return Traduction.texte("Classe inconnue")
 	var manque := PackedStringArray()
 	for cle in def_classe.exigences:
 		var requis := int(def_classe.exigences[cle])
 		var actuel := int(stats_finales.get(cle, 0))
 		if actuel < requis:
-			manque.append("%s %d (actuel %d)" % [str(cle).capitalize(), requis, actuel])
-	return "Il faut " + ", ".join(manque) if not manque.is_empty() else ""
+			manque.append(Traduction.texte("%s %d (actuel %d)") % [str(cle).capitalize(), requis, actuel])
+	return Traduction.texte("Il faut ") + ", ".join(manque) if not manque.is_empty() else ""
 
 
 ## ==============================================================================
@@ -429,7 +429,7 @@ static func creer(
 	var nom_race := DefinitionsPersonnage.nom_de_race(id_race)
 
 	if not DefinitionsPersonnage.peut_embrasser(id_race, id_classe):
-		return _echec("Un %s ne peut pas embrasser la voie de %s dans ce style de jeu." % [nom_race.to_lower(), nom_classe.to_lower()])
+		return _echec(Traduction.texte("Un %s ne peut pas embrasser la voie de %s dans ce style de jeu.") % [nom_race.to_lower(), nom_classe.to_lower()])
 	if not est_eligible(id_classe, get_stats_finales(stats, id_race, id_classe)):
 		return _echec(
 			"%s : %s" % [
@@ -438,13 +438,13 @@ static func creer(
 			]
 		)
 	if points_restants > 0:
-		return _echec("Il reste %d point(s) à répartir." % points_restants)
+		return _echec(Traduction.texte("Il reste %d point(s) à répartir.") % points_restants)
 	if GameState.guilde_personnages.size() >= GameConstants.MAX_CHARACTERS:
-		return _echec("La guilde est complète (%d aventuriers)." % GameConstants.MAX_CHARACTERS)
+		return _echec(Traduction.texte("La guilde est complète (%d aventuriers).") % GameConstants.MAX_CHARACTERS)
 
 	var perso := FicheEntite.new()
 	var nom_propre := nom_perso.strip_edges()
-	perso.nom = nom_propre if not nom_propre.is_empty() else "Recrue %d" % (GameState.guilde_personnages.size() + 1)
+	perso.nom = nom_propre if not nom_propre.is_empty() else Traduction.texte("Recrue %d") % (GameState.guilde_personnages.size() + 1)
 	perso.classe = id_classe
 	perso.race = id_race
 	# SON PASSÉ, POSÉ TEL QUEL : c'est la fiche qui le garde (donc la sauvegarde), et `appliquer_background`
@@ -490,7 +490,7 @@ static func creer(
 		"logs": logs,
 		# Le niveau annoncé est celui de la FICHE, jamais un « 1 » figé : avec un départ plus haut, la phrase
 		# doit dire ce qui est.
-		"message": "%s, %s %s, rejoint la guilde (niveau %d)." % [
+		"message": Traduction.texte("%s, %s %s, rejoint la guilde (niveau %d).") % [
 			perso.nom, nom_race, nom_classe, perso.level
 		]
 	}
@@ -536,7 +536,7 @@ static func donner_l_equipement_de_depart(perso: FicheEntite) -> Array[String]:
 	var def_background: DefinitionBackground = perso.get_definition_background()
 	if def_background != null:
 		for ligne in def_background.objets_de_depart:
-			logs.append_array(_donner_une_dotation(perso, ligne, "Dotation du passé"))
+			logs.append_array(_donner_une_dotation(perso, ligne, Traduction.texte("Dotation du passé")))
 	return logs
 
 
@@ -561,8 +561,8 @@ static func _donner_une_dotation(
 	for _exemplaire in range(quantite):
 		var copie := modele.creer_copie()
 		copie.sellable = false
-		copie.nom = modele.nom + SUFFIXE_DE_RECRUE
-		copie.nom_non_identifie = modele.nom_non_identifie + SUFFIXE_DE_RECRUE
+		copie.nom = modele.nom + Traduction.texte(SUFFIXE_DE_RECRUE)
+		copie.nom_non_identifie = modele.nom_non_identifie + Traduction.texte(SUFFIXE_DE_RECRUE)
 		perso.inventaire.append(copie)
 		# Le sac d'ABORD, l'équipement ensuite : `equiper_item` RETIRE l'objet du sac (voir
 		# FicheEntite.equiper_item). Si elle ne se porte pas, elle y reste.
@@ -571,9 +571,9 @@ static func _donner_une_dotation(
 	logs.append("%s : %s%s%s%s." % [
 		intitule,
 		modele.get_nom_affiche(),
-		SUFFIXE_DE_RECRUE,
+		Traduction.texte(SUFFIXE_DE_RECRUE),
 		"" if quantite == 1 else " ×%d" % quantite,
-		"" if portees == quantite else " (%d au sac)" % (quantite - portees)
+		"" if portees == quantite else Traduction.texte(" (%d au sac)") % (quantite - portees)
 	])
 	return logs
 
@@ -584,11 +584,11 @@ static func _donner_une_dotation(
 ## quand la classe ne déclare aucun coût : la montée y est alors GRATUITE).
 static func entrainer(perso: FicheEntite, or_disponible: int) -> Dictionary:
 	if perso == null:
-		return _echec("Aucun aventurier sélectionné.")
+		return _echec(Traduction.texte("Aucun aventurier sélectionné."))
 	if DefinitionsPersonnage.get_mode_montee() != GameConstants.ModeMontee.ENTRAINEMENT:
-		return _echec("La montée ne se fait pas au centre d'entraînement (%s)." % GameConstants.get_nom_mode_montee(DefinitionsPersonnage.get_mode_montee()))
+		return _echec(Traduction.texte("La montée ne se fait pas au centre d'entraînement (%s).") % GameConstants.get_nom_mode_montee(DefinitionsPersonnage.get_mode_montee()))
 	if perso.plafond_atteint():
-		return _echec("%s a atteint son niveau maximum (%d)." % [perso.nom, perso.niveau_maximum()])
+		return _echec(Traduction.texte("%s a atteint son niveau maximum (%d).") % [perso.nom, perso.niveau_maximum()])
 	if not perso.peut_monter_niveau(or_disponible):
 		return _echec(raison_refus(perso, or_disponible))
 
@@ -599,7 +599,7 @@ static func entrainer(perso: FicheEntite, or_disponible: int) -> Dictionary:
 	var logs := perso.augmenter_niveau()
 	return {
 		"succes": true,
-		"message": "%s s'entraîne et passe au niveau %d." % [perso.nom, perso.level],
+		"message": Traduction.texte("%s s'entraîne et passe au niveau %d.") % [perso.nom, perso.level],
 		"cout": cout,
 		"logs": logs
 	}
@@ -608,27 +608,27 @@ static func entrainer(perso: FicheEntite, or_disponible: int) -> Dictionary:
 ## Pourquoi la montée de niveau est refusée (texte pour l'interface)
 static func raison_refus(perso: FicheEntite, or_disponible: int) -> String:
 	if perso == null:
-		return "Aucun aventurier sélectionné."
+		return Traduction.texte("Aucun aventurier sélectionné.")
 	if perso.plafond_atteint():
-		return "%s a atteint son niveau maximum (%d)." % [perso.nom, perso.niveau_maximum()]
+		return Traduction.texte("%s a atteint son niveau maximum (%d).") % [perso.nom, perso.niveau_maximum()]
 
 ## L'XP D'ABORD : elle est la condition de TOUS les modes (voir FicheEntite.peut_monter_niveau).
 	var manque_xp := perso.xp_requis_prochain_niveau() - perso.xp_actuelle
 	if manque_xp > 0:
 		if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.REPOS:
-			return "Il manque %d XP (il en a %d sur %d) — ou du repos, car un niveau se prend en se couchant." % [
+			return Traduction.texte("Il manque %d XP (il en a %d sur %d) — ou du repos, car un niveau se prend en se couchant.") % [
 				manque_xp, perso.xp_actuelle, perso.xp_requis_prochain_niveau()
 			]
-		return "Il manque %d XP (il en a %d sur %d)." % [
+		return Traduction.texte("Il manque %d XP (il en a %d sur %d).") % [
 			manque_xp, perso.xp_actuelle, perso.xp_requis_prochain_niveau()
 		]
 
 	# …PUIS ce que le mode ajoute : au centre, l'or que la CLASSE réclame pour l'entraînement.
 	if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT:
-		return "Il faut %d pièce(s) d'or pour l'entraînement (il en reste %d)." % [
+		return Traduction.texte("Il faut %d pièce(s) d'or pour l'entraînement (il en reste %d).") % [
 			perso.cout_entrainement(), or_disponible
 		]
-	return "Il faut avoir reposé (campement ou auberge) pour monter de niveau."
+	return Traduction.texte("Il faut avoir reposé (campement ou auberge) pour monter de niveau.")
 
 
 static func _echec(message: String) -> Dictionary:

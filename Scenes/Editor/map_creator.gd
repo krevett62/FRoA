@@ -155,12 +155,12 @@ func charger(chemin: String) -> bool:
 	# croire à une panne alors que l'éditeur refuse simplement un chemin qui n'est pas un étage.
 	if not ResourceLoader.exists(chemin):
 		if _etat != null:
-			_etat.text = "ILLISIBLE : %s" % chemin
+			_etat.text = Traduction.texte("ILLISIBLE : %s") % chemin
 		return false
 	var chargee: Resource = load(chemin)
 	if not (chargee is DonjonEtage):
 		if _etat != null:
-			_etat.text = "ILLISIBLE : %s" % chemin
+			_etat.text = Traduction.texte("ILLISIBLE : %s") % chemin
 		return false
 	_etage = chargee as DonjonEtage
 	_chemin = chemin
@@ -198,7 +198,7 @@ func nouveau(
 	neuf.direction_arrivee_defaut = 1
 	var erreur := ResourceSaver.save(neuf, chemin)
 	if erreur != OK:
-		_etat.text = "ÉCHEC de la création (erreur %d) : rien n'a été écrit." % erreur
+		_etat.text = Traduction.texte("ÉCHEC de la création (erreur %d) : rien n'a été écrit.") % erreur
 		return erreur
 	neuf.take_over_path(chemin)
 	if site != null and not site.levels.has(neuf):
@@ -218,7 +218,7 @@ func enregistrer() -> int:
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_etage, _chemin)
 	if erreur != OK:
-		_etat.text = "ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit." % erreur
+		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
 		return erreur
 	if _editeur_de_table != null and _etage.table_donjon != null \
 			and _editeur_de_table.table() == _etage.table_donjon \
@@ -226,7 +226,7 @@ func enregistrer() -> int:
 		var erreur_table := _editeur_de_table.enregistrer()
 		if erreur_table != OK:
 			_etat.text = (
-				"ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit."
+				Traduction.texte("ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit.")
 				% erreur_table
 			)
 			return erreur_table
@@ -433,11 +433,11 @@ func creer_une_table() -> TableDonjon:
 		return null
 	var chemin := dossier.path_join(slug + ".tres")
 	if FileAccess.file_exists(chemin):
-		_etat.text = "Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit."
+		_etat.text = Traduction.texte("Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit.")
 		return null
 	var neuve := TableDonjon.new()
 	if ResourceSaver.save(neuve, chemin) != OK:
-		_etat.text = "ÉCHEC de la création de la table : rien n'a été écrit."
+		_etat.text = Traduction.texte("ÉCHEC de la création de la table : rien n'a été écrit.")
 		return null
 	neuve.take_over_path(chemin)
 	_etage.table_donjon = neuve
@@ -534,17 +534,17 @@ func avertissements() -> Array[String]:
 		var code := fiche.code.strip_edges()
 		var nom := fiche.nom if not fiche.nom.strip_edges().is_empty() else fiche.resource_path.get_file()
 		if code.is_empty():
-			liste.append("⚠ « %s » n'a pas de code : impossible de la peindre." % nom)
+			liste.append(Traduction.texte("⚠ « %s » n'a pas de code : impossible de la peindre.") % nom)
 			continue
 		if par_code.has(code):
 			liste.append(
-				"⚠ Deux placeables partagent le code « %s » : « %s » et « %s »." % [code, par_code[code], nom]
+				Traduction.texte("⚠ Deux placeables partagent le code « %s » : « %s » et « %s ».") % [code, par_code[code], nom]
 			)
 		else:
 			par_code[code] = nom
 		if code_est_de_base(code):
 			liste.append(
-				"⚠ Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel."
+				Traduction.texte("⚠ Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel.")
 				% [code, nom]
 			)
 	# Les codes posés dans la grille qui ne sont ni de base ni dans la palette.
@@ -557,22 +557,22 @@ func avertissements() -> Array[String]:
 			inconnus[code] = int(inconnus.get(code, 0)) + 1
 	for code in inconnus:
 		liste.append(
-			"⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette)."
+			Traduction.texte("⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette).")
 			% [int(inconnus[code]), str(code)]
 		)
 	# L'arrivée : hors grille ou dans un mur.
 	var arrivee := _etage.position_arrivee_defaut
 	if not _coordonnee_valide(arrivee):
 		liste.append(
-			"⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d)."
+			Traduction.texte("⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d).")
 			% [arrivee.x, arrivee.y, _etage.get_largeur(), _etage.get_hauteur()]
 		)
 	elif _etage.est_mur(arrivee):
-		liste.append("⚠ Le point d'arrivée (%d, %d) est DANS UN MUR." % [arrivee.x, arrivee.y])
+		liste.append(Traduction.texte("⚠ Le point d'arrivée (%d, %d) est DANS UN MUR.") % [arrivee.x, arrivee.y])
 	# L'entrée : sans une case E, l'équipe ne peut pas ressortir par la grille.
 	if _nombre_de_cases_de_famille(CodesDonjon.SORTIE) == 0:
 		liste.append(
-			"· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau."
+			Traduction.texte("· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.")
 			% CodesDonjon.SORTIE
 		)
 	return liste
@@ -623,23 +623,23 @@ func _construire_l_interface() -> void:
 	barre.add_theme_constant_override("separation", 8)
 	colonne.add_child(barre)
 	var titre := Label.new()
-	titre.text = "ÉDITEUR DE CARTES DE DONJON"
+	titre.text = Traduction.texte("ÉDITEUR DE CARTES DE DONJON")
 	barre.add_child(titre)
 	barre.add_child(VSeparator.new())
-	barre.add_child(_etiquette("Étage"))
+	barre.add_child(_etiquette(Traduction.texte("Étage")))
 	_choix_etage = OptionButton.new()
 	_choix_etage.custom_minimum_size = Vector2(280, 0)
 	_choix_etage.item_selected.connect(_choisir_etage)
 	barre.add_child(_choix_etage)
 	barre.add_child(_bouton(
 		"Nouveau", _demander_un_niveau_neuf,
-		"Créer un niveau vide, et au choix le rattacher à un donjon (ses étages)."
+		Traduction.texte("Créer un niveau vide, et au choix le rattacher à un donjon (ses étages).")
 	))
 	barre.add_child(_bouton(
 		"Enregistrer", func() -> void: enregistrer(),
-		"Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste."
+		Traduction.texte("Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste.")
 	))
-	_etat = _etiquette("Aucun étage ouvert.")
+	_etat = _etiquette(Traduction.texte("Aucun étage ouvert."))
 	_etat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_etat.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	barre.add_child(_etat)
@@ -662,7 +662,7 @@ func _construire_l_interface() -> void:
 	gauche.add_theme_constant_override("separation", 6)
 	corps.add_child(gauche)
 
-	gauche.add_child(_titre("BROSSES — CODES DE BASE"))
+	gauche.add_child(_titre(Traduction.texte("BROSSES — CODES DE BASE")))
 	var grille_brosses := GridContainer.new()
 	grille_brosses.columns = 2
 	grille_brosses.add_theme_constant_override("h_separation", 4)
@@ -672,7 +672,7 @@ func _construire_l_interface() -> void:
 		var code := str(entree["code"])
 		var bouton := Button.new()
 		bouton.text = "%s  %s" % [code, str(entree["nom"])]
-		bouton.tooltip_text = "Peindre « %s » (%s)" % [code, str(entree["nom"])]
+		bouton.tooltip_text = Traduction.texte("Peindre « %s » (%s)") % [code, str(entree["nom"])]
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe_brosses
 		bouton.focus_mode = Control.FOCUS_NONE
@@ -681,12 +681,12 @@ func _construire_l_interface() -> void:
 		grille_brosses.add_child(bouton)
 		_brosses_de_base[code] = bouton
 
-	gauche.add_child(_titre("PLACEABLES — LA PALETTE DE L'ÉTAGE"))
+	gauche.add_child(_titre(Traduction.texte("PLACEABLES — LA PALETTE DE L'ÉTAGE")))
 	_brosses_placeables = VBoxContainer.new()
 	_brosses_placeables.add_theme_constant_override("separation", 4)
 	gauche.add_child(_brosses_placeables)
 
-	gauche.add_child(_titre("TAILLE DE LA GRILLE"))
+	gauche.add_child(_titre(Traduction.texte("TAILLE DE LA GRILLE")))
 	var ligne_taille := HBoxContainer.new()
 	gauche.add_child(ligne_taille)
 	ligne_taille.add_child(_etiquette("L"))
@@ -704,13 +704,13 @@ func _construire_l_interface() -> void:
 	gauche.add_child(_bouton(
 		"Redimensionner",
 		func() -> void: redimensionner(int(_spin_largeur.value), int(_spin_hauteur.value)),
-		"Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné."
+		Traduction.texte("Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné.")
 	))
 
 	var ligne_zoom := HBoxContainer.new()
 	gauche.add_child(ligne_zoom)
-	ligne_zoom.add_child(_bouton("Zoom −", func() -> void: regler_le_zoom(_taille_case - ZOOM_PAS)))
-	ligne_zoom.add_child(_bouton("Zoom +", func() -> void: regler_le_zoom(_taille_case + ZOOM_PAS)))
+	ligne_zoom.add_child(_bouton(Traduction.texte("Zoom −"), func() -> void: regler_le_zoom(_taille_case - ZOOM_PAS)))
+	ligne_zoom.add_child(_bouton(Traduction.texte("Zoom +"), func() -> void: regler_le_zoom(_taille_case + ZOOM_PAS)))
 
 	# --- Le centre : le canevas, dans un défilement ---
 	var centre := VBoxContainer.new()
@@ -728,7 +728,7 @@ func _construire_l_interface() -> void:
 	_grille.case_survolee.connect(_sur_survol_de_case)
 	_grille.molette.connect(func(tournee: int) -> void: regler_le_zoom(_taille_case + tournee * 6))
 	defilement_grille.add_child(_grille)
-	_curseur = _etiquette("Survolez la grille pour lire une case.")
+	_curseur = _etiquette(Traduction.texte("Survolez la grille pour lire une case."))
 	centre.add_child(_curseur)
 
 	# --- La colonne de droite : la case, la table de placeables, la fiche de l'étage ---
@@ -741,32 +741,32 @@ func _construire_l_interface() -> void:
 	droite.add_theme_constant_override("separation", 6)
 	defilement_droite.add_child(droite)
 
-	droite.add_child(_titre("CASE SÉLECTIONNÉE"))
-	_resume_case = _etiquette("Cliquez une case pour la voir.")
+	droite.add_child(_titre(Traduction.texte("CASE SÉLECTIONNÉE")))
+	_resume_case = _etiquette(Traduction.texte("Cliquez une case pour la voir."))
 	_resume_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_case)
 	var gestes_case := HBoxContainer.new()
 	droite.add_child(gestes_case)
 	_btn_arrivee = _bouton(
-		"Arrivée ici", func() -> void: definir_arrivee(_case_selectionnee),
-		"Poser le point d'arrivée de l'étage sur la case sélectionnée."
+		Traduction.texte("Arrivée ici"), func() -> void: definir_arrivee(_case_selectionnee),
+		Traduction.texte("Poser le point d'arrivée de l'étage sur la case sélectionnée.")
 	)
 	gestes_case.add_child(_btn_arrivee)
 	_btn_sens = _bouton(
-		"Tourner le sens",
+		Traduction.texte("Tourner le sens"),
 		func() -> void:
 			if _etage != null:
 				definir_arrivee(_etage.position_arrivee_defaut, _etage.direction_arrivee_defaut + 1),
-		"Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest)."
+		Traduction.texte("Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest).")
 	)
 	gestes_case.add_child(_btn_sens)
 	_btn_effacer_evenement = _bouton(
-		"Effacer l'événement", func() -> void: effacer_evenement(_case_selectionnee),
-		"Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille."
+		Traduction.texte("Effacer l'événement"), func() -> void: effacer_evenement(_case_selectionnee),
+		Traduction.texte("Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille.")
 	)
 	droite.add_child(_btn_effacer_evenement)
 
-	droite.add_child(_titre("TABLE DE PLACEABLES"))
+	droite.add_child(_titre(Traduction.texte("TABLE DE PLACEABLES")))
 	_resume_palette = _etiquette("")
 	_resume_palette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_palette)
@@ -776,35 +776,35 @@ func _construire_l_interface() -> void:
 	var gestes_palette := HBoxContainer.new()
 	droite.add_child(gestes_palette)
 	gestes_palette.add_child(_bouton(
-		"＋ Ajouter…", _demander_un_placeable_existant,
+		Traduction.texte("＋ Ajouter…"), _demander_un_placeable_existant,
 		"Porter à la palette un placeable déjà écrit dans res://Resources/Placeables."
 	))
 	gestes_palette.add_child(_bouton(
-		"＋ Créer…", _demander_un_placeable_neuf,
+		Traduction.texte("＋ Créer…"), _demander_un_placeable_neuf,
 		"Écrire un nouveau FichePlaceable (nom + code) dans res://Resources/Placeables et l'ajouter à la palette."
 	))
 
 	# --- La table de rencontres & trésors de l'étage (`TableDonjon`) ---
-	droite.add_child(_titre("RENCONTRES & TRÉSORS DE L'ÉTAGE"))
+	droite.add_child(_titre(Traduction.texte("RENCONTRES & TRÉSORS DE L'ÉTAGE")))
 	_resume_table = _etiquette("")
 	_resume_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_table)
 	var gestes_table := HBoxContainer.new()
 	droite.add_child(gestes_table)
 	_btn_modifier_table = _bouton(
-		"Modifier la table…", ouvrir_l_editeur_de_table,
-		"Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, "
-		+ "distance) et trésors (or, objets, poids, quantités, « Toujours »)."
+		Traduction.texte("Modifier la table…"), ouvrir_l_editeur_de_table,
+		Traduction.texte("Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, "
+		+ "distance) et trésors (or, objets, poids, quantités, « Toujours »).")
 	)
 	gestes_table.add_child(_btn_modifier_table)
 	_btn_table_existante = _bouton(
-		"Choisir…", _demander_une_table,
+		Traduction.texte("Choisir…"), _demander_une_table,
 		"Prendre une TableDonjon déjà écrite (Resources/Levels ou Resources/Encounters) — ou aucune."
 	)
 	gestes_table.add_child(_btn_table_existante)
 	_btn_table_neuve = _bouton(
-		"＋ Nouvelle", creer_une_table,
-		"Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher."
+		Traduction.texte("＋ Nouvelle"), creer_une_table,
+		Traduction.texte("Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher.")
 	)
 	gestes_table.add_child(_btn_table_neuve)
 	var note_table := _etiquette(
@@ -817,10 +817,10 @@ func _construire_l_interface() -> void:
 	note_table.add_theme_font_size_override("font_size", 12)
 	droite.add_child(note_table)
 
-	droite.add_child(_titre("FICHE DE L'ÉTAGE"))
+	droite.add_child(_titre(Traduction.texte("FICHE DE L'ÉTAGE")))
 	var ligne_nom := HBoxContainer.new()
 	droite.add_child(ligne_nom)
-	ligne_nom.add_child(_etiquette("Nom affiché"))
+	ligne_nom.add_child(_etiquette(Traduction.texte("Nom affiché")))
 	_champ_nom = LineEdit.new()
 	_champ_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_champ_nom.text_changed.connect(func(texte: String) -> void:
@@ -835,7 +835,7 @@ func _construire_l_interface() -> void:
 	ligne_id.add_child(_etiquette("Identifiant"))
 	_champ_id = LineEdit.new()
 	_champ_id.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_champ_id.tooltip_text = "Le slug que les quêtes et les liaisons entre étages citent."
+	_champ_id.tooltip_text = Traduction.texte("Le slug que les quêtes et les liaisons entre étages citent.")
 	_champ_id.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement or _etage == null:
 			return
@@ -845,7 +845,7 @@ func _construire_l_interface() -> void:
 	ligne_id.add_child(_champ_id)
 	var ligne_rencontre := HBoxContainer.new()
 	droite.add_child(ligne_rencontre)
-	ligne_rencontre.add_child(_etiquette("Rencontre par pas (%)"))
+	ligne_rencontre.add_child(_etiquette(Traduction.texte("Rencontre par pas (%)")))
 	_champ_rencontre = SpinBox.new()
 	_champ_rencontre.min_value = 0.0
 	_champ_rencontre.max_value = 100.0
@@ -861,8 +861,8 @@ func _construire_l_interface() -> void:
 	_resume_arrivee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_arrivee)
 	var note := _etiquette(
-		"Textures, rencontres fixes et événements de case : Éditeur de données (F10), "
-		+ "famille « Étages de donjon » — et l'inspecteur de Godot."
+		Traduction.texte("Textures, rencontres fixes et événements de case : Éditeur de données (F10), "
+		+ "famille « Étages de donjon » — et l'inspecteur de Godot.")
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
@@ -870,8 +870,8 @@ func _construire_l_interface() -> void:
 	droite.add_child(note)
 
 	var aide := _etiquette(
-		"Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · "
-		+ "Molette : zoom · Ctrl+S : enregistrer"
+		Traduction.texte("Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · "
+		+ "Molette : zoom · Ctrl+S : enregistrer")
 	)
 	aide.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	aide.add_theme_font_size_override("font_size", 12)
@@ -921,7 +921,7 @@ func _remplir_les_etages() -> void:
 		_choix_etage.add_item(chemin.get_file().get_basename())
 		_choix_etage.set_item_metadata(_choix_etage.item_count - 1, chemin)
 	if _choix_etage.item_count == 0 and _etat != null:
-		_etat.text = "Aucun étage dans %s." % DOSSIER_DES_ETAGES
+		_etat.text = Traduction.texte("Aucun étage dans %s.") % DOSSIER_DES_ETAGES
 	_selectionner_l_etage_courant()
 
 
@@ -942,12 +942,12 @@ func _choisir_etage(index: int) -> void:
 		return
 	if _modifie:
 		var fenetre := ConfirmationDialog.new()
-		fenetre.title = "Modifications non enregistrées"
+		fenetre.title = Traduction.texte("Modifications non enregistrées")
 		fenetre.dialog_text = (
-			"« %s » a des modifications non enregistrées.\nLes abandonner pour ouvrir « %s » ?"
+			Traduction.texte("« %s » a des modifications non enregistrées.\nLes abandonner pour ouvrir « %s » ?")
 			% [_chemin.get_file(), chemin.get_file()]
 		)
-		fenetre.ok_button_text = "Oui, abandonner"
+		fenetre.ok_button_text = Traduction.texte("Oui, abandonner")
 		fenetre.confirmed.connect(func() -> void:
 			fenetre.queue_free()
 			charger(chemin)
@@ -985,27 +985,27 @@ func _afficher_le_survol(coord: Vector2i) -> void:
 	if _curseur == null:
 		return
 	if _etage == null or not _coordonnee_valide(coord):
-		_curseur.text = "Survolez la grille pour lire une case."
+		_curseur.text = Traduction.texte("Survolez la grille pour lire une case.")
 		return
-	_curseur.text = "Survol : (%d, %d) — code « %s »" % [
+	_curseur.text = Traduction.texte("Survol : (%d, %d) — code « %s »") % [
 		coord.x, coord.y, _etage.get_code_case(coord)
 	]
 
 
 func _demander_un_niveau_neuf() -> void:
 	var fenetre := ConfirmationDialog.new()
-	fenetre.title = "Nouveau niveau de donjon"
-	fenetre.ok_button_text = "Créer"
+	fenetre.title = Traduction.texte("Nouveau niveau de donjon")
+	fenetre.ok_button_text = Traduction.texte("Créer")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(480, 0)
 	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette("Nom du fichier (sans « .tres ») :"))
+	colonne.add_child(_etiquette(Traduction.texte("Nom du fichier (sans « .tres ») :")))
 	var champ := LineEdit.new()
-	champ.placeholder_text = "ex. cryptes_niveau_2"
+	champ.placeholder_text = Traduction.texte("ex. cryptes_niveau_2")
 	colonne.add_child(champ)
-	colonne.add_child(_etiquette("Donjon où ranger ce niveau (optionnel) :"))
+	colonne.add_child(_etiquette(Traduction.texte("Donjon où ranger ce niveau (optionnel) :")))
 	var choix := OptionButton.new()
-	choix.add_item("— aucun, à rattacher plus tard —")
+	choix.add_item(Traduction.texte("— aucun, à rattacher plus tard —"))
 	var sites: Array[FicheSite] = []
 	for site in DefinitionsSites.get_tous():
 		if site != null and site.est_un_donjon():
@@ -1013,8 +1013,8 @@ func _demander_un_niveau_neuf() -> void:
 			choix.add_item("%s (%s)" % [site.nom, site.id])
 	colonne.add_child(choix)
 	var note := _etiquette(
-		"Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). "
-		+ "Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels)."
+		Traduction.texte("Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). "
+		+ "Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels).")
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
@@ -1026,9 +1026,9 @@ func _demander_un_niveau_neuf() -> void:
 			site_choisi = sites[choix.selected - 1]
 		var erreur := nouveau(champ.text, DOSSIER_DES_ETAGES, site_choisi)
 		if erreur == ERR_ALREADY_EXISTS:
-			_etat.text = "Un niveau de ce nom existe déjà — rien n'a été écrit."
+			_etat.text = Traduction.texte("Un niveau de ce nom existe déjà — rien n'a été écrit.")
 		elif erreur != OK:
-			_etat.text = "Création impossible (erreur %d) : rien n'a été écrit." % erreur
+			_etat.text = Traduction.texte("Création impossible (erreur %d) : rien n'a été écrit.") % erreur
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
@@ -1040,18 +1040,18 @@ func _demander_un_placeable_neuf() -> void:
 	if _etage == null:
 		return
 	var fenetre := ConfirmationDialog.new()
-	fenetre.title = "Nouveau placeable"
-	fenetre.ok_button_text = "Créer"
+	fenetre.title = Traduction.texte("Nouveau placeable")
+	fenetre.ok_button_text = Traduction.texte("Créer")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(460, 0)
 	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette("Nom du placeable (ce que le joueur lit) :"))
+	colonne.add_child(_etiquette(Traduction.texte("Nom du placeable (ce que le joueur lit) :")))
 	var champ_nom := LineEdit.new()
-	champ_nom.placeholder_text = "ex. Autel de la crypte"
+	champ_nom.placeholder_text = Traduction.texte("ex. Autel de la crypte")
 	colonne.add_child(champ_nom)
-	colonne.add_child(_etiquette("Code dans la grille (un seul mot, sans espace) :"))
+	colonne.add_child(_etiquette(Traduction.texte("Code dans la grille (un seul mot, sans espace) :")))
 	var champ_code := LineEdit.new()
-	champ_code.placeholder_text = "ex. AUTEL"
+	champ_code.placeholder_text = Traduction.texte("ex. AUTEL")
 	colonne.add_child(champ_code)
 	var note := _etiquette(
 		"Le fichier s'écrit dans res://Resources/Placeables/<nom>.tres. Le reste de sa fiche "
@@ -1064,7 +1064,7 @@ func _demander_un_placeable_neuf() -> void:
 	fenetre.confirmed.connect(func() -> void:
 		var cree := creer_placeable(champ_nom.text, champ_code.text)
 		if cree == null:
-			_etat.text = "Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent)."
+			_etat.text = Traduction.texte("Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent).")
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
@@ -1078,7 +1078,7 @@ func _demander_un_placeable_existant() -> void:
 	var chemins := CatalogueDeDonnees.fichiers([DOSSIER_DES_PLACEABLES])
 	if chemins.is_empty():
 		_etat.text = (
-			"Aucun placeable dans %s — créez-en un avec « ＋ Créer… »." % DOSSIER_DES_PLACEABLES
+			Traduction.texte("Aucun placeable dans %s — créez-en un avec « ＋ Créer… ».") % DOSSIER_DES_PLACEABLES
 		)
 		return
 	var menu := PopupMenu.new()
@@ -1106,7 +1106,7 @@ func _rafraichir_tout() -> void:
 			_grille.etage = null
 			_grille.actualiser()
 		if _etat != null:
-			_etat.text = "Aucun étage ouvert."
+			_etat.text = Traduction.texte("Aucun étage ouvert.")
 		return
 	_en_rafraichissement = true
 	_rafraichir_la_grille()
@@ -1126,9 +1126,9 @@ func _rafraichir_l_etat() -> void:
 	if _etat == null:
 		return
 	if _etage == null or _chemin.is_empty():
-		_etat.text = "Aucun étage ouvert."
+		_etat.text = Traduction.texte("Aucun étage ouvert.")
 		return
-	var marque := "  ●  MODIFIÉ — non enregistré" if _modifie else "  ●  enregistré"
+	var marque := Traduction.texte("  ●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("  ●  enregistré")
 	_etat.text = "%s%s" % [_chemin.trim_prefix("res://").trim_prefix("user://"), marque]
 
 
@@ -1157,7 +1157,7 @@ func _rafraichir_les_brosses() -> void:
 		return
 	for fiche in palette_effective():
 		var bouton := Button.new()
-		var code := fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else "(sans code)"
+		var code := fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("(sans code)")
 		bouton.text = "%s  %s" % [code, fiche.nom]
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe_brosses
@@ -1165,7 +1165,7 @@ func _rafraichir_les_brosses() -> void:
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.clip_text = true
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		bouton.tooltip_text = "%s — code « %s »" % [fiche.nom, code]
+		bouton.tooltip_text = Traduction.texte("%s — code « %s »") % [fiche.nom, code]
 		if not fiche.resource_path.is_empty():
 			bouton.tooltip_text += "\n" + fiche.resource_path
 		bouton.set_pressed_no_signal(_brosse_placeable == fiche)
@@ -1187,15 +1187,15 @@ func _rafraichir_la_palette() -> void:
 	var palette := palette_effective()
 	if empruntee and site != null:
 		_resume_palette.text = (
-			"Palette empruntée au site « %s » — la première modification en donne une propre à l'étage."
+			Traduction.texte("Palette empruntée au site « %s » — la première modification en donne une propre à l'étage.")
 			% site.nom
 		)
 	elif palette.is_empty():
 		_resume_palette.text = (
-			"Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »)."
+			Traduction.texte("Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »).")
 		)
 	else:
-		_resume_palette.text = "Palette propre à l'étage — %d placeable(s)." % palette.size()
+		_resume_palette.text = Traduction.texte("Palette propre à l'étage — %d placeable(s).") % palette.size()
 	for fiche in palette:
 		if fiche != null:
 			_liste_palette.add_child(_ligne_de_palette(fiche))
@@ -1205,7 +1205,7 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	var etiquette_code := _etiquette(
-		fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else "(sans code)"
+		fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("(sans code)")
 	)
 	etiquette_code.custom_minimum_size = Vector2(84, 0)
 	ligne.add_child(etiquette_code)
@@ -1216,7 +1216,7 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 	etiquette_nom.tooltip_text = fiche.resource_path
 	ligne.add_child(etiquette_nom)
 	var retirer := _bouton("✕", func() -> void: retirer_placeable_de_la_palette(fiche),
-		"Retirer ce placeable de la palette de l'étage")
+		Traduction.texte("Retirer ce placeable de la palette de l'étage"))
 	retirer.custom_minimum_size = Vector2(34, 0)
 	ligne.add_child(retirer)
 	return ligne
@@ -1234,20 +1234,20 @@ func _rafraichir_la_case() -> void:
 	if _btn_effacer_evenement != null:
 		_btn_effacer_evenement.disabled = not a_un_evenement
 	if not a_une_case:
-		_resume_case.text = "Cliquez une case pour la voir."
+		_resume_case.text = Traduction.texte("Cliquez une case pour la voir.")
 		return
 	var code := _etage.get_code_case(_case_selectionnee)
 	var lignes: Array[String] = [
-		"Case (%d, %d) — code « %s »" % [_case_selectionnee.x, _case_selectionnee.y, code]
+		Traduction.texte("Case (%d, %d) — code « %s »") % [_case_selectionnee.x, _case_selectionnee.y, code]
 	]
 	var brut: Variant = _etage.evenements_cases.get(_case_selectionnee, null)
 	var evenement: Dictionary = brut if brut is Dictionary else {}
 	if not evenement.is_empty():
 		var placeable := CaseDonjon.get_placeable(evenement)
 		if placeable != null:
-			lignes.append("Placeable : %s (code « %s »)" % [placeable.nom, placeable.code])
+			lignes.append(Traduction.texte("Placeable : %s (code « %s »)") % [placeable.nom, placeable.code])
 		else:
-			var resume := "Événement : %s" % str(evenement.get("type", "?"))
+			var resume := Traduction.texte("Événement : %s") % str(evenement.get("type", "?"))
 			var message := str(evenement.get("message", ""))
 			if not message.is_empty():
 				resume += "\n« %s »" % message
@@ -1267,12 +1267,12 @@ func _rafraichir_la_table() -> void:
 		return
 	if not a_une_table:
 		_resume_table.text = (
-			"Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. "
-			+ "« ＋ Nouvelle » en fabrique une à côté du niveau."
+			Traduction.texte("Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. "
+			+ "« ＋ Nouvelle » en fabrique une à côté du niveau.")
 		)
 		return
 	var la_table := _etage.table_donjon
-	var nom_fichier := "sans fichier"
+	var nom_fichier := Traduction.texte("sans fichier")
 	if not la_table.resource_path.is_empty():
 		nom_fichier = la_table.resource_path.get_file()
 	_resume_table.text = "%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)]
@@ -1294,7 +1294,7 @@ func _rafraichir_les_champs() -> void:
 	if _resume_arrivee != null:
 		var arrivee := _etage.position_arrivee_defaut
 		var sens: String = NOMS_DES_SENS[posmod(_etage.direction_arrivee_defaut, 4)]
-		_resume_arrivee.text = "Arrivée : (%d, %d) — regard %s." % [arrivee.x, arrivee.y, sens]
+		_resume_arrivee.text = Traduction.texte("Arrivée : (%d, %d) — regard %s.") % [arrivee.x, arrivee.y, sens]
 
 
 func _rafraichir_les_avertissements() -> void:
@@ -1351,12 +1351,12 @@ func _demander_une_table() -> void:
 		return
 	var chemins := fichiers_de_tables()
 	var menu := PopupMenu.new()
-	menu.add_item("— aucune (détacher la table) —", 0)
+	menu.add_item(Traduction.texte("— aucune (détacher la table) —"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
 	if chemins.is_empty():
-		menu.add_item("(aucune table dans le projet)", -1)
+		menu.add_item(Traduction.texte("(aucune table dans le projet)"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()

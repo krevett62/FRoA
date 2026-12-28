@@ -121,6 +121,6 @@ static func _ajouter_l_entree(items: Array[FicheItem], entree: Dictionary) -> vo
 	var item: FicheItem = entree.get("item", null)
 	if item == null or not item.droppable:
 		return
-	var qte := maxi(1, DiceUtils.get_value(str(entree.get("qte", entree.get("qté", "1")))))
+	var qte := maxi(1, DiceUtils.get_value(str(entree.get("qte", entree.get(Traduction.texte("qté"), "1")))))
 	for _exemplaire in range(qte):
 		items.append(item)

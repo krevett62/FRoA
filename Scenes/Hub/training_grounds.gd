@@ -61,7 +61,7 @@ var _selecteur_competences: SelecteurCompetences = null
 
 func _ready() -> void:
 	if label_titre != null:
-		label_titre.text = "Centre d'entraînement"
+		label_titre.text = Traduction.texte("Centre d'entraînement")
 	_appliquer_marges()
 	_initialiser_selecteurs()
 	_construire_grille_stats()
@@ -116,7 +116,7 @@ func _construire_le_selecteur_de_background() -> void:
 		return
 
 	label_background = Label.new()
-	label_background.text = "Passé"
+	label_background.text = Traduction.texte("Passé")
 
 	option_background = OptionButton.new()
 	for def_background in jouables:
@@ -236,11 +236,11 @@ func _actualiser_ui() -> void:
 		# points, un tirage ou une création sans répartition n'en donne aucun.
 		match CreationPersonnage.get_methode():
 			GameConstants.MethodeCaracteristiques.REPARTITION:
-				label_points_bonus.text = "Points bonus à répartir : %d" % points_bonus_restants
+				label_points_bonus.text = Traduction.texte("Points bonus à répartir : %d") % points_bonus_restants
 			GameConstants.MethodeCaracteristiques.TIRAGE:
-				label_points_bonus.text = "Caractéristiques tirées (%s) : aucune répartition" % CreationPersonnage.get_jet()
+				label_points_bonus.text = Traduction.texte("Caractéristiques tirées (%s) : aucune répartition") % CreationPersonnage.get_jet()
 			_:
-				label_points_bonus.text = "Caractéristiques fixées par la classe : aucune répartition"
+				label_points_bonus.text = Traduction.texte("Caractéristiques fixées par la classe : aucune répartition")
 
 	var id_race := _race_choisie()
 	var id_classe := option_classe.get_selected_id() if option_classe != null else GameConstants.Classes.ALL
@@ -313,11 +313,11 @@ func _afficher_infos_classe(id_classe: int) -> void:
 	# Le profil que la CLASSE impose (le d100 n'a pas de répartition : c'est lui qui décide).
 	var profil := CreationPersonnage.get_texte_modificateurs_classe(id_classe)
 	if not profil.is_empty():
-		morceaux.append("Caractéristiques de la classe : %s" % profil)
-	morceaux.append("Prérequis : %s" % CreationPersonnage.get_texte_exigences(id_classe))
+		morceaux.append(Traduction.texte("Caractéristiques de la classe : %s") % profil)
+	morceaux.append(Traduction.texte("Prérequis : %s") % CreationPersonnage.get_texte_exigences(id_classe))
 	if not DefinitionsPersonnage.peut_embrasser(id_race, id_classe):
-		morceaux.append("Interdit à cette race (règle de sa race)")
-	morceaux.append("Progression : %s" % _texte_mode_montee())
+		morceaux.append(Traduction.texte("Interdit à cette race (règle de sa race)"))
+	morceaux.append(Traduction.texte("Progression : %s") % _texte_mode_montee())
 	label_desc_classe.text = "\n".join(morceaux)
 
 
@@ -358,7 +358,7 @@ func _construire_panneau_guilde() -> void:
 	corps.add_child(colonne)
 
 	var titre := Label.new()
-	titre.text = "Aventuriers de la guilde"
+	titre.text = Traduction.texte("Aventuriers de la guilde")
 	colonne.add_child(titre)
 
 	var scroll := ScrollContainer.new()
@@ -379,7 +379,7 @@ func _construire_panneau_guilde() -> void:
 
 	btn_entrainer = Button.new()
 	btn_entrainer.name = "BtnEntrainer"
-	btn_entrainer.text = "Entraîner (monter de niveau)"
+	btn_entrainer.text = Traduction.texte("Entraîner (monter de niveau)")
 	btn_entrainer.pressed.connect(_on_entrainer_pressed)
 	colonne.add_child(btn_entrainer)
 
@@ -407,9 +407,9 @@ func _rafraichir_guilde() -> void:
 	if roster.is_empty():
 		var vide := Label.new()
 		# Le vide ne dit pas la même chose selon la cause : guilde vide, ou tout le monde dehors.
-		vide.text = "Aucun aventurier : engage la première recrue." \
+		vide.text = Traduction.texte("Aucun aventurier : engage la première recrue.") \
 			if GameState.guilde_personnages.is_empty() \
-			else "Personne à entraîner : les équipes sur le terrain ne sont pas ici."
+			else Traduction.texte("Personne à entraîner : les équipes sur le terrain ne sont pas ici.")
 		vide.modulate = COULEUR_INFO
 		liste_guilde.add_child(vide)
 		_rafraichir_detail_guilde()
@@ -419,7 +419,7 @@ func _rafraichir_guilde() -> void:
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.focus_mode = Control.FOCUS_NONE
-		btn.text = "%s — %s niv. %d" % [perso.nom, DefinitionsPersonnage.nom_de_classe(perso.classe), perso.level]
+		btn.text = Traduction.texte("%s — %s niv. %d") % [perso.nom, DefinitionsPersonnage.nom_de_classe(perso.classe), perso.level]
 		if perso == perso_selectionne:
 			btn.text = "▶ " + btn.text
 		btn.pressed.connect(_on_membre_selectionne.bind(perso))
@@ -438,7 +438,7 @@ func _rafraichir_detail_guilde() -> void:
 		return
 
 	if perso_selectionne == null:
-		label_detail_guilde.text = "Sélectionne un aventurier pour l'entraîner."
+		label_detail_guilde.text = Traduction.texte("Sélectionne un aventurier pour l'entraîner.")
 		if btn_entrainer != null:
 			btn_entrainer.disabled = true
 			btn_entrainer.tooltip_text = ""
@@ -448,8 +448,8 @@ func _rafraichir_detail_guilde() -> void:
 	# fiche — tout de suite (IMMEDIATE) ou après un repos (REPOS).
 	var possible := DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT \
 		and perso_selectionne.peut_monter_niveau(GameState.gold)
-	var etat := "Prêt à s'entraîner." if possible else _raison_de_ne_pas_entrainer(perso_selectionne)
-	label_detail_guilde.text = "%s\nOr : %d po — %s" % [
+	var etat := Traduction.texte("Prêt à s'entraîner.") if possible else _raison_de_ne_pas_entrainer(perso_selectionne)
+	label_detail_guilde.text = Traduction.texte("%s\nOr : %d po — %s") % [
 		perso_selectionne.get_progression_texte(), GameState.gold, etat
 	]
 
@@ -462,7 +462,7 @@ func _rafraichir_detail_guilde() -> void:
 ## ensuite ce que le moteur refuse (l'XP, ou l'or du centre d'entraînement).
 func _raison_de_ne_pas_entrainer(perso: FicheEntite) -> String:
 	if DefinitionsPersonnage.get_mode_montee() != GameConstants.ModeMontee.ENTRAINEMENT:
-		return "La montée ne se fait pas ici : %s." % _texte_mode_montee()
+		return Traduction.texte("La montée ne se fait pas ici : %s.") % _texte_mode_montee()
 	return CreationPersonnage.raison_refus(perso, GameState.gold)
 
 
@@ -473,15 +473,15 @@ func _raison_de_ne_pas_entrainer(perso: FicheEntite) -> String:
 ## classe qu'aucune de ses exigences n'ouvre — et le geste qui reste à faire en dernier (les points à répartir).
 func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> String:
 	if roster_plein:
-		return "La guilde est complète (%d aventuriers) : libérez une place." % GameConstants.MAX_CHARACTERS
+		return Traduction.texte("La guilde est complète (%d aventuriers) : libérez une place.") % GameConstants.MAX_CHARACTERS
 
 	if not classe_valide:
 		if option_classe == null:
-			return "Aucune classe n'est proposée par ce style de jeu."
+			return Traduction.texte("Aucune classe n'est proposée par ce style de jeu.")
 		var id_classe := option_classe.get_selected_id() as GameConstants.Classes
 		# L'écran ne calcule rien, il cite : le manque vient du moteur (« il faut Intelligence 13, actuel 9 »),
 		# qui juge la classe sur les caractéristiques qu'ELLE donnera.
-		return "Aucune classe n'est ouverte à ce personnage — %s : %s" % [
+		return Traduction.texte("Aucune classe n'est ouverte à ce personnage — %s : %s") % [
 			DefinitionsPersonnage.nom_de_classe(id_classe),
 			CreationPersonnage.get_manque_classe(
 				id_classe, CreationPersonnage.get_stats_finales(stats_actuelles, _race_choisie(), id_classe)
@@ -489,7 +489,7 @@ func _raison_de_ne_pas_recruter(classe_valide: bool, roster_plein: bool) -> Stri
 		]
 
 	if points_bonus_restants > 0:
-		return "Il reste %d point(s) de caractéristiques à répartir." % points_bonus_restants
+		return Traduction.texte("Il reste %d point(s) de caractéristiques à répartir.") % points_bonus_restants
 
 	return ""
 
@@ -514,7 +514,7 @@ func _on_entrainer_pressed() -> void:
 	_rafraichir_guilde()
 	# En 3e, chaque niveau apporte des points de compétence : c'est la montée qui les ouvre. En 4e et 5e les
 	# compétences se choisissent une fois pour toutes, _proposer_competences ne fera donc rien.
-	_proposer_competences(perso_selectionne, "Points de compétence")
+	_proposer_competences(perso_selectionne, Traduction.texte("Points de compétence"))
 
 
 ## Ouvre le sélecteur de compétences si le personnage a quelque chose à y faire : des points à répartir (3e) ou
@@ -568,7 +568,7 @@ func _on_valider_creation() -> void:
 	_rafraichir_guilde()
 	# Un personnage fraîchement engagé n'a pas encore ses compétences : la 3e lui a donné des POINTS, la 4e et la
 	# 5e des compétences à CHOISIR. On ouvre le sélecteur tout de suite, la classe est encore sous les yeux.
-	_proposer_competences(nouveau, "Tes compétences de classe")
+	_proposer_competences(nouveau, Traduction.texte("Tes compétences de classe"))
 
 
 ## ==============================================================================

@@ -241,13 +241,13 @@ static func payer_l_action(acteur: FicheEntite, type_action: GameConstants.TypeA
 static func nom_du_type_action(type_action: GameConstants.TypeAction) -> String:
 	match type_action:
 		GameConstants.TypeAction.AUCUNE:
-			return "aucune action"
+			return Traduction.texte("aucune action")
 		GameConstants.TypeAction.MOUVEMENT:
-			return "action de mouvement"
+			return Traduction.texte("action de mouvement")
 		GameConstants.TypeAction.MINEURE:
-			return "action mineure"
+			return Traduction.texte("action mineure")
 		GameConstants.TypeAction.STANDARD:
-			return "action standard"
+			return Traduction.texte("action standard")
 	return "action"
 
 
@@ -491,7 +491,7 @@ static func appliquer_un_etat(
 	if cible == null or statut_inflige.is_empty() or not cible.est_vivant():
 		return ""
 	if not Statuts.existe(statut_inflige):
-		return "État inconnu sur %s : %s" % [nom_source, statut_inflige]
+		return Traduction.texte("État inconnu sur %s : %s") % [nom_source, statut_inflige]
 	# Les DEUX MARQUES du lancement descendent avec l'état (voir FicheEntite.ajouter_etat) : une morsure empoisonnée
 	# porte le niveau de son auteur, et la levée pourra le comparer au sien. Un état porté par une ARME ou une attaque
 	# naturelle ne dépense aucun emplacement : c'est la sentinelle -1 qui l'annonce.
@@ -584,7 +584,7 @@ static func lancer_une_capacite(
 		"phrases": [] as Array[String],
 	}
 	if regles == null or lanceur == null or cap == null:
-		rapport["raison"] = "rien à lancer"
+		rapport["raison"] = Traduction.texte("rien à lancer")
 		return rapport
 
 	# Le type d'entité de la capacité : une capacité dont le `targettype` n'est pas `ALL` ne retient que les cibles de
@@ -598,7 +598,7 @@ static func lancer_une_capacite(
 			if cible != null and cap.accepte_l_entite(cible):
 				cibles_retenues.append(cible)
 		if cibles_retenues.is_empty() and not cibles.is_empty():
-			rapport["raison"] = "aucune cible du type visé (%s)" \
+			rapport["raison"] = Traduction.texte("aucune cible du type visé (%s)") \
 				% GameConstants.get_nom_type_entite(cap.targettype)
 			return rapport
 
@@ -622,13 +622,13 @@ static func lancer_une_capacite(
 	if lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
 		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
 		if niveau_depense < 0:
-			rapport["raison"] = "aucun emplacement libre pour ce sort"
+			rapport["raison"] = Traduction.texte("aucun emplacement libre pour ce sort")
 			return rapport
 	# La CROISSANCE D'EMPLACEMENT : un sort de niveau 3 lancé dans un emplacement de 5 frappe deux paliers de plus.
 	# C'est ce nombre que lit `valeur_d_un_effet` : il ne se recalcule nulle part ailleurs.
 	var slots_en_plus := maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
 	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
-		rapport["raison"] = "le coût de la capacité n'a pas pu être payé"
+		rapport["raison"] = Traduction.texte("le coût de la capacité n'a pas pu être payé")
 		return rapport
 	rapport["valide"] = true
 	rapport["niveau_slot"] = niveau_depense
@@ -683,8 +683,8 @@ static func lancer_une_capacite(
 			resiste = true
 		if resiste:
 			detail["resiste"] = true
-			detail["phrases"].append("%s résiste." % cible.nom)
-			phrases.append("%s résiste." % cible.nom)
+			detail["phrases"].append(Traduction.texte("%s résiste.") % cible.nom)
+			phrases.append(Traduction.texte("%s résiste.") % cible.nom)
 			par_cible.append(detail)
 			continue
 
@@ -723,7 +723,7 @@ static func lancer_une_capacite(
 			# l'élément de l'arme — le tirer ailleurs décalerait la suite des tirages d'un pouvoir multi-cible.
 			detail["element"] = (regles as ReglesD100).element_effectif(lanceur, cap)
 			if int(coup["degats"]) > 0:
-				var phrase_du_coup := "%s subit %d dégâts." % [cible.nom, int(coup["degats"])]
+				var phrase_du_coup := Traduction.texte("%s subit %d dégâts.") % [cible.nom, int(coup["degats"])]
 				detail["phrases"].append(phrase_du_coup)
 				phrases.append(phrase_du_coup)
 		elif genre == GameConstants.GenreDePouvoir.EFFET_DU_CLASSEUR:
@@ -885,7 +885,7 @@ static func lancer_une_capacite(
 		if touche and cible.est_vivant():
 			for leve: String in cap.get_statuts_a_lever(cible.get_statuts_actifs()):
 				cible.retirer_statut(leve)
-				var phrase_levee := "%s n'a plus « %s »" % [cible.nom, Statuts.get_nom(leve)]
+				var phrase_levee := Traduction.texte("%s n'a plus « %s »") % [cible.nom, Statuts.get_nom(leve)]
 				detail["phrases"].append(phrase_levee)
 				phrases.append(phrase_levee)
 			# Le SECOND EFFET DU CLASSEUR (sa colonne 22, « EffType » — posé À LA MAIN dans
@@ -935,7 +935,7 @@ static func appliquer_le_second_effet_du_classeur(
 	# « Death » : le VBA retire à la cible TOUT ce qu'elle a (« ApplyDamage(defpos, HP, HP, 0) »).
 	if effet == GameConstants.EffetDuClasseur.MORT:
 		cible.subir_degats(cible.pv_actuels)
-		phrases.append("%s succombe au second effet de %s !" % [cible.nom, cap.nom])
+		phrases.append(Traduction.texte("%s succombe au second effet de %s !") % [cible.nom, cap.nom])
 		return phrases
 	# Les états du classeur : leur identifiant vient de `Statuts`, jamais d'un mot écrit ici.
 	var identifiant := Statuts.id_de_l_effet_du_classeur(effet)

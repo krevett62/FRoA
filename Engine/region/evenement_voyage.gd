@@ -24,7 +24,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## L'identifiant de l'événement (le slug).
 @export var id: String = ""
 ## Le nom de l'événement, tel qu'un journal ou une infobulle peut le montrer — le récit que le joueur lit, lui, est `texte`.
-@export var nom: String = "Marchands ambulants"
+@export var nom: String = Traduction.texte("Marchands ambulants")
 ## Ce que le joueur lit quand l'événement survient
 @export_multiline var texte: String = ""
 ## Fréquence relative dans la table de la région : 10 est deux fois plus fréquent que 5.
@@ -74,13 +74,13 @@ func _validate_property(propriete: Dictionary) -> void:
 func get_resume() -> String:
 	var morceaux := PackedStringArray()
 	if not or_gain.is_empty():
-		morceaux.append("+%s po" % or_gain)
+		morceaux.append(Traduction.texte("+%s po") % or_gain)
 	if not or_perte.is_empty():
-		morceaux.append("-%s po" % or_perte)
+		morceaux.append(Traduction.texte("-%s po") % or_perte)
 	if not objet_gagne.is_empty():
-		morceaux.append("objet trouvé")
+		morceaux.append(Traduction.texte("objet trouvé"))
 	if perte_objet:
-		morceaux.append("objet perdu")
+		morceaux.append(Traduction.texte("objet perdu"))
 	if rencontre != null:
 		morceaux.append("combat")
 	for effet in effets:
@@ -88,9 +88,9 @@ func get_resume() -> String:
 			morceaux.append(_nom_effet(effet.type))
 	if not statut_inflige.is_empty():
 		var nom_etat := Statuts.get_nom(statut_inflige) if Statuts.existe(statut_inflige) else statut_inflige
-		morceaux.append("état : %s" % nom_etat)
+		morceaux.append(Traduction.texte("état : %s") % nom_etat)
 	if morceaux.is_empty():
-		return "sans effet"
+		return Traduction.texte("sans effet")
 	return ", ".join(morceaux)
 
 
@@ -99,8 +99,8 @@ static func _nom_effet(type: GameConstants.Effect) -> String:
 	match type:
 		GameConstants.Effect.DAMAGE: return "blessure"
 		GameConstants.Effect.HEAL: return "soins"
-		GameConstants.Effect.BOOST: return "bénédiction"
-		GameConstants.Effect.CURSE: return "malédiction"
+		GameConstants.Effect.BOOST: return Traduction.texte("bénédiction")
+		GameConstants.Effect.CURSE: return Traduction.texte("malédiction")
 		_: return "dissipation"
 
 

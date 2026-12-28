@@ -135,7 +135,7 @@ static func enrichir_avec_journal(
 			nom = affixe.nommer(nom)
 	exemplaire.nom = nom
 	if not poses.is_empty():
-		journal.append("Nom : %s" % nom)
+		journal.append(Traduction.texte("Nom : %s") % nom)
 
 	return { "item": exemplaire, "affixes": poses, "logs": journal }
 

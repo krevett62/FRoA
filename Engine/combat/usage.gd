@@ -49,7 +49,7 @@ static func nom_de_la_source(placeable) -> String:
 	if fiche != null and not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
 	var message := CaseDonjon.get_message(placeable)
-	return message if not message.is_empty() else "Le lieu"
+	return message if not message.is_empty() else Traduction.texte("Le lieu")
 
 
 ## ==============================================================================

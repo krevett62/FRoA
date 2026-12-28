@@ -76,7 +76,7 @@ var seuil_echec_sur_critique: bool = true
 
 
 func nom_du_systeme() -> String:
-	return "d100 (J-RPG)"
+	return Traduction.texte("d100 (J-RPG)")
 
 
 ## L'IA DU CLASSEUR LIT LES COLONNES « Type » ET « Target », PAS DES EFFETS : ses pouvoirs n'en portent
@@ -910,11 +910,11 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 	resultat.difficulte = SEUIL_PASSIF_NEUTRE
 	if passif:
 		resultat.reussi = seuil >= SEUIL_PASSIF_NEUTRE
-		resultat.detail = "score passif %d %% contre %d %%" % [seuil, difficulte]
+		resultat.detail = Traduction.texte("score passif %d %% contre %d %%") % [seuil, difficulte]
 	else:
 		resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 		resultat.reussi = resultat.jet <= seuil
-		resultat.detail = "1d100 %d sous %d %% (difficulté %d)" % [resultat.jet, seuil, difficulte]
+		resultat.detail = Traduction.texte("1d100 %d sous %d %% (difficulté %d)") % [resultat.jet, seuil, difficulte]
 	return resultat
 
 
@@ -954,5 +954,5 @@ func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstant
 	resultat.total = seuil
 	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 	resultat.reussi = resultat.jet <= seuil
-	resultat.detail = "1d100 %d sous %d %% (difficulté %d)" % [resultat.jet, seuil, difficulte]
+	resultat.detail = Traduction.texte("1d100 %d sous %d %% (difficulté %d)") % [resultat.jet, seuil, difficulte]
 	return resultat

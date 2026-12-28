@@ -12,7 +12,7 @@ extends Resource
 ## partie en cours, remplacée par `defaut()` tant que rien n'est chargé.
 
 ## Un nom pour s'y reconnaître : c'est lui qu'afficherait un écran de choix de partie.
-@export var nom_du_jeu: String = "Partie par défaut"
+@export var nom_du_jeu: String = Traduction.texte("Partie par défaut")
 
 ## Le système est une donnée de PARTIE (voir GameState.systeme_de_regles) : ce champ n'est qu'un point
 ## de départ, recopié dans la partie par `appliquer()`. Ensuite, c'est GameState qui fait foi.
@@ -112,7 +112,7 @@ static func get_active() -> ConfigurationPartie:
 ## le roster du système. C'est ce qui répond tant qu'aucune configuration n'a été chargée.
 static func defaut() -> ConfigurationPartie:
 	var config := ConfigurationPartie.new()
-	config.nom_du_jeu = "Partie par défaut"
+	config.nom_du_jeu = Traduction.texte("Partie par défaut")
 	config.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
 	config.mode_montee = GameConstants.get_mode_montee_par_defaut(config.systeme_de_regles)
 	config.repos_type = GameConstants.REPOS_BASE_TYPE as GameConstants.RestTypeValues
@@ -206,10 +206,10 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	# DefinitionsPersonnage.get_mode_montee, qui passe par `get_active()`).
 	active = self
 	GameState.systeme_de_regles = systeme_de_regles
-	journal.append("Système : %s" % GameConstants.get_nom_systeme(systeme_de_regles))
-	journal.append("Montée de niveau : %s" % GameConstants.get_nom_mode_montee(mode_montee))
-	journal.append("Repos : %s" % GameConstants.get_nom_repos_type(repos_type))
-	journal.append("Création : %s — jet « %s »" % [
+	journal.append(Traduction.texte("Système : %s") % GameConstants.get_nom_systeme(systeme_de_regles))
+	journal.append(Traduction.texte("Montée de niveau : %s") % GameConstants.get_nom_mode_montee(mode_montee))
+	journal.append(Traduction.texte("Repos : %s") % GameConstants.get_nom_repos_type(repos_type))
+	journal.append(Traduction.texte("Création : %s — jet « %s »") % [
 		GameConstants.get_nom_methode_caracteristiques(methode_caracteristiques),
 		jet_caracteristiques
 	])
@@ -220,7 +220,7 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	if avec_le_roster and GameState.guilde_personnages.is_empty():
 		var roster := get_roster()
 		var charges := GameState.charger_guilde_initiale(roster)
-		journal.append("Roster « %s » : %d personnage(s)" % [roster, charges])
+		journal.append(Traduction.texte("Roster « %s » : %d personnage(s)") % [roster, charges])
 	return journal
 
 
@@ -251,12 +251,12 @@ func _journal_des_dossiers() -> Array[String]:
 	var systeme := GameState.systeme_de_regles
 	if not dossier_classes.is_empty():
 		var nb := DefinitionsPersonnage.get_classes_du_systeme(systeme).size()
-		lignes.append("Classes : %d proposées dans %s" % [nb, dossier_classes])
+		lignes.append(Traduction.texte("Classes : %d proposées dans %s") % [nb, dossier_classes])
 		if nb == 0:
 			push_warning("Aucune classe proposée dans %s : le chemin est-il juste ?" % dossier_classes)
 	if not dossier_races.is_empty():
 		var nb_races := DefinitionsPersonnage.get_races_du_systeme(systeme).size()
-		lignes.append("Races : %d proposées dans %s" % [nb_races, dossier_races])
+		lignes.append(Traduction.texte("Races : %d proposées dans %s") % [nb_races, dossier_races])
 		if nb_races == 0:
 			push_warning("Aucune race proposée dans %s : le chemin est-il juste ?" % dossier_races)
 	return lignes

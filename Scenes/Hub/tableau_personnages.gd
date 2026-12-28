@@ -131,9 +131,9 @@ static func resume(perso: FicheEntite) -> String:
 		])
 	# Rien sur la fatigue en d100 : le système l'ignore (voir Fatigue.est_geree).
 	if Fatigue.est_geree():
-		morceaux.append("fatigue %s" % Fatigue.get_texte(perso.fatigue))
+		morceaux.append(Traduction.texte("fatigue %s") % Fatigue.get_texte(perso.fatigue))
 	if not perso.est_vivant():
-		morceaux.append("TOMBÉ")
+		morceaux.append(Traduction.texte("TOMBÉ"))
 	return "    ".join(morceaux)
 
 

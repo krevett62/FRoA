@@ -108,7 +108,7 @@ func rafraichir_liste_equipes() -> void:
 	var limite_atteinte := GameState.equipes.size() >= GameConstants.MAX_EQUIPES
 	btn_creer_equipe.disabled = limite_atteinte
 	input_nom_equipe.editable = not limite_atteinte
-	input_nom_equipe.placeholder_text = "Maximum atteint (" + str(GameConstants.MAX_EQUIPES) + ")" if limite_atteinte else "Nom de l'équipe..."
+	input_nom_equipe.placeholder_text = Traduction.texte("Maximum atteint (") + str(GameConstants.MAX_EQUIPES) + ")" if limite_atteinte else Traduction.texte("Nom de l'équipe...")
 	
 	for eq in GameState.equipes:
 		var btn := Button.new()
@@ -116,13 +116,13 @@ func rafraichir_liste_equipes() -> void:
 		
 		match eq.statut:
 			PartyData.Status.ACTIVE:
-				tag_statut = " [ACTIVE]"
+				tag_statut = Traduction.texte(" [ACTIVE]")
 			PartyData.Status.AUBERGE:
-				tag_statut = " [Auberge]"
+				tag_statut = Traduction.texte(" [Auberge]")
 			PartyData.Status.EXPLORATION:
 				# OÙ elle est, pas ce qu'elle a dans `map` : depuis que le donjon y écrit son étage,
 				# c'est un chemin de ressource (« res://Resources/Levels/… », illisible).
-				tag_statut = " [Sur le terrain : %s]" % GameState.get_texte_endroit(eq)
+				tag_statut = Traduction.texte(" [Sur le terrain : %s]") % GameState.get_texte_endroit(eq)
 				
 		btn.text = eq.nom_equipe + " (%d/%d)" % [
 			eq.membres.size(), GameState.MAX_MEMBRES_PAR_EQUIPE
@@ -139,7 +139,7 @@ func rafraichir_detail_equipe() -> void:
 	vider_conteneur(liste_membres)
 	
 	if equipe_selectionnee == null:
-		label_equipe_sel.text = "Aucune équipe sélectionnée"
+		label_equipe_sel.text = Traduction.texte("Aucune équipe sélectionnée")
 		btn_activer.disabled = true
 		input_renommer.editable = false
 		btn_renommer.disabled = true
@@ -147,7 +147,7 @@ func rafraichir_detail_equipe() -> void:
 		btn_supprimer.tooltip_text = ""
 		return
 		
-	label_equipe_sel.text = "Équipe : " + equipe_selectionnee.nom_equipe
+	label_equipe_sel.text = Traduction.texte("Équipe : ") + equipe_selectionnee.nom_equipe
 	
 	var est_en_explo := (equipe_selectionnee.statut == PartyData.Status.EXPLORATION)
 	var a_des_membres := not equipe_selectionnee.membres.is_empty()
@@ -179,7 +179,7 @@ func rafraichir_detail_equipe() -> void:
 		var btn_perso := ligne.get_child(0) as Button
 		if btn_perso != null:
 			# La même INFO-BULLE qu'à l'auberge (TableauPersonnages.resume), puis le geste du bouton.
-			btn_perso.tooltip_text = "%s\nOuvrir la fiche de %s" % [TableauPersonnages.resume(perso), perso.nom]
+			btn_perso.tooltip_text = Traduction.texte("%s\nOuvrir la fiche de %s") % [TableauPersonnages.resume(perso), perso.nom]
 			btn_perso.pressed.connect(func(): ouvrir_fiche_perso(perso))
 
 		# Les gestes sur un membre : c'est ici que se fait la RÉORGANISATION DES ÉQUIPES, et tout passe
@@ -198,23 +198,23 @@ func rafraichir_detail_equipe() -> void:
 		var dernier := equipe_selectionnee.membres.size() - 1
 		var btn_haut := _bouton_d_ordre(
 			"▲", rang <= 0,
-			"Monter %s d'un rang" % perso.nom,
-			"%s est déjà en tête de l'équipe" % perso.nom
+			Traduction.texte("Monter %s d'un rang") % perso.nom,
+			Traduction.texte("%s est déjà en tête de l'équipe") % perso.nom
 		)
 		btn_haut.pressed.connect(_deplacer_membre.bind(perso, -1))
 		ligne.add_child(btn_haut)
 
 		var btn_bas := _bouton_d_ordre(
 			"▼", rang < 0 or rang >= dernier,
-			"Descendre %s d'un rang" % perso.nom,
-			"%s est déjà en dernier" % perso.nom
+			Traduction.texte("Descendre %s d'un rang") % perso.nom,
+			Traduction.texte("%s est déjà en dernier") % perso.nom
 		)
 		btn_bas.pressed.connect(_deplacer_membre.bind(perso, 1))
 		ligne.add_child(btn_bas)
 
 		var btn_gerer := Button.new()
-		btn_gerer.text = "Gérer…"
-		btn_gerer.tooltip_text = "Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde." % perso.nom
+		btn_gerer.text = Traduction.texte("Gérer…")
+		btn_gerer.tooltip_text = Traduction.texte("Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde.") % perso.nom
 		btn_gerer.pressed.connect(_demander_gestion.bind(perso))
 		ligne.add_child(btn_gerer)
 
@@ -242,7 +242,7 @@ func rafraichir_aventuriers_libres() -> void:
 		btn_perso.clip_text = true
 		btn_perso.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		btn_perso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn_perso.tooltip_text = "Ouvrir la fiche de %s" % perso.nom
+		btn_perso.tooltip_text = Traduction.texte("Ouvrir la fiche de %s") % perso.nom
 		btn_perso.pressed.connect(func(): ouvrir_fiche_perso(perso))
 		hbox.add_child(btn_perso)
 
@@ -251,12 +251,12 @@ func rafraichir_aventuriers_libres() -> void:
 		# empêche d'envoyer une recrue fraîche au fond d'un donjon en deux clics.
 		var refus := GameState.raison_de_ne_pas_rejoindre(perso, equipe_selectionnee)
 		var btn_ajouter := Button.new()
-		btn_ajouter.text = "+ Ajouter"
+		btn_ajouter.text = Traduction.texte("+ Ajouter")
 		btn_ajouter.disabled = not refus.is_empty()
 		btn_ajouter.tooltip_text = "" if refus.is_empty() else refus
 		btn_ajouter.pressed.connect(func():
 			if GameState.transferer_membre(perso, equipe_selectionnee):
-				_message("%s rejoint %s." % [perso.nom, equipe_selectionnee.nom_equipe])
+				_message(Traduction.texte("%s rejoint %s.") % [perso.nom, equipe_selectionnee.nom_equipe])
 			rafraichir_interface()
 		)
 		hbox.add_child(btn_ajouter)
@@ -309,7 +309,7 @@ func _on_creer_equipe_pressed() -> void:
 		
 	var nom := input_nom_equipe.text.strip_edges()
 	if nom.is_empty():
-		nom = "Équipe " + str(GameState.equipes.size() + 1)
+		nom = Traduction.texte("Équipe ") + str(GameState.equipes.size() + 1)
 	
 	equipe_selectionnee = GameState.creer_equipe(nom)
 	input_nom_equipe.clear()
@@ -437,10 +437,10 @@ func _sur_gestion(id: int) -> void:
 ## L'échec se dit aussi : la fonction rend vrai ou faux, on ne promet donc pas ce qui n'a pas eu lieu.
 func _on_sauvegarder_pressed() -> void:
 	if not GameState.sauvegarder_manuellement():
-		_message("⚠️ La sauvegarde a échoué — rien n'a été écrit.")
+		_message(Traduction.texte("⚠️ La sauvegarde a échoué — rien n'a été écrit."))
 		return
 	var quand: String = GameState.temps.get_texte() if GameState.temps != null else ""
-	_message("Partie sauvegardée dans le slot %d%s." % [
+	_message(Traduction.texte("Partie sauvegardée dans le slot %d%s.") % [
 		GameState.slot_actuel,
 		"" if quand.is_empty() else " — %s" % quand,
 	])
@@ -477,8 +477,8 @@ func _installer_la_preparation() -> void:
 	var colonne := liste_membres.get_parent()
 	btn_preparation = Button.new()
 	btn_preparation.name = "BtnPreparerSorts"
-	btn_preparation.text = "Préparer les sorts…"
-	btn_preparation.tooltip_text = "Préparer les sorts de cette équipe pour la sortie."
+	btn_preparation.text = Traduction.texte("Préparer les sorts…")
+	btn_preparation.tooltip_text = Traduction.texte("Préparer les sorts de cette équipe pour la sortie.")
 	btn_preparation.focus_mode = Control.FOCUS_NONE
 	btn_preparation.pressed.connect(_on_preparer_les_sorts)
 	colonne.add_child(btn_preparation)
@@ -490,4 +490,4 @@ func _on_preparer_les_sorts() -> void:
 		return
 	var membres: Array[FicheEntite] = equipe_selectionnee.membres
 	if not popup_preparation.ouvrir(membres, equipe_selectionnee.nom_equipe):
-		_message("Personne n'a de sorts à préparer dans cette équipe.")
+		_message(Traduction.texte("Personne n'a de sorts à préparer dans cette équipe."))

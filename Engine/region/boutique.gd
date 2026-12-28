@@ -101,7 +101,7 @@ func mettre_a_jour(fiche: FicheBoutique, minutes_actuelles: float = -1.0) -> Arr
 		return logs
 
 	refaire_le_rayon(fiche, minutes_actuelles)
-	logs.append("%s : nouveau rayon." % fiche.nom)
+	logs.append(Traduction.texte("%s : nouveau rayon.") % fiche.nom)
 	return logs
 
 
@@ -304,22 +304,22 @@ func encaisser(montant: int) -> void:
 func acheter(fiche: FicheBoutique, item: FicheItem, or_disponible: int) -> Dictionary:
 	var resultat := { "succes": false, "cout": 0, "message": "", "item": null }
 	if item == null:
-		resultat.message = "Cet objet n'existe pas."
+		resultat.message = Traduction.texte("Cet objet n'existe pas.")
 		return resultat
 	if not a_en_rayon(item):
-		resultat.message = "%s n'est plus en rayon." % item.get_nom_affiche()
+		resultat.message = Traduction.texte("%s n'est plus en rayon.") % item.get_nom_affiche()
 		return resultat
 
 	var cout := Marche.prix_achat_chez(fiche, item)
 	resultat.cout = cout
 	if cout <= 0:
-		resultat.message = "%s n'est pas à vendre." % item.get_nom_affiche()
+		resultat.message = Traduction.texte("%s n'est pas à vendre.") % item.get_nom_affiche()
 		return resultat
 	if or_disponible < cout:
-		resultat.message = "Il manque %d po pour %s." % [cout - or_disponible, item.get_nom_affiche()]
+		resultat.message = Traduction.texte("Il manque %d po pour %s.") % [cout - or_disponible, item.get_nom_affiche()]
 		return resultat
 	if not retirer_du_stock(item):
-		resultat.message = "%s n'est plus en rayon." % item.get_nom_affiche()
+		resultat.message = Traduction.texte("%s n'est plus en rayon.") % item.get_nom_affiche()
 		return resultat
 
 	vendus_par_elle[item.nom] = int(vendus_par_elle.get(item.nom, 0)) + 1
@@ -328,7 +328,7 @@ func acheter(fiche: FicheBoutique, item: FicheItem, or_disponible: int) -> Dicti
 	# La COPIE que l'acheteur emporte : le rayon garde la sienne (voir Marche.acheter).
 	resultat.item = item.creer_copie()
 	resultat.succes = true
-	resultat.message = "%s : acheté pour %d po." % [item.get_nom_affiche(), cout]
+	resultat.message = Traduction.texte("%s : acheté pour %d po.") % [item.get_nom_affiche(), cout]
 	return resultat
 
 
@@ -339,19 +339,19 @@ func acheter(fiche: FicheBoutique, item: FicheItem, or_disponible: int) -> Dicti
 func vendre(fiche: FicheBoutique, item: FicheItem) -> Dictionary:
 	var resultat := { "succes": false, "gain": 0, "message": "" }
 	if item == null:
-		resultat.message = "Cet objet n'existe pas."
+		resultat.message = Traduction.texte("Cet objet n'existe pas.")
 		return resultat
 	if fiche != null and not fiche.rachete:
-		resultat.message = "%s ne rachète rien." % fiche.nom
+		resultat.message = Traduction.texte("%s ne rachète rien.") % fiche.nom
 		return resultat
 	if not Marche.peut_vendre(item):
-		resultat.message = "%s ne se revend pas." % item.get_nom_affiche()
+		resultat.message = Traduction.texte("%s ne se revend pas.") % item.get_nom_affiche()
 		return resultat
 	# Elle rachète par type d'objet : un forgeron ne reprend pas une potion, un joaillier ne reprend
 	# pas une hache. C'est SA définition qui le dit (voir FicheBoutique.achete_le_type — `TOUS`,
 	# `AUCUN`, ou la liste de ses types).
 	if fiche != null and not fiche.achete_le_type(item.type):
-		resultat.message = "%s ne rachète pas ce genre d'objet (%s)." % [
+		resultat.message = Traduction.texte("%s ne rachète pas ce genre d'objet (%s).") % [
 			fiche.nom, GameConstants.get_nom_type_item(item.type)
 		]
 		return resultat
@@ -359,13 +359,13 @@ func vendre(fiche: FicheBoutique, item: FicheItem) -> Dictionary:
 	var gain := Marche.prix_vente_chez(fiche, item)
 	resultat.gain = gain
 	if gain <= 0:
-		resultat.message = "%s ne vaut rien à ses yeux." % item.get_nom_affiche()
+		resultat.message = Traduction.texte("%s ne vaut rien à ses yeux.") % item.get_nom_affiche()
 		return resultat
 	# Sa bourse d'abord : un marchand sans or ne peut pas racheter, même un objet qui lui plaît.
 	# Une bourse à -1 ne compte pas : c'est le cas des marchands ordinaires, qui paient toujours.
 	if not a_de_l_or(gain):
-		resultat.message = "%s n'a plus de quoi payer %s (%d po)." % [
-			fiche.nom if fiche != null else "Le marchand", item.get_nom_affiche(), gain
+		resultat.message = Traduction.texte("%s n'a plus de quoi payer %s (%d po).") % [
+			fiche.nom if fiche != null else Traduction.texte("Le marchand"), item.get_nom_affiche(), gain
 		]
 		return resultat
 	# Sa mémoire est inconditionnelle : ce qu'on lui a vendu est toujours noté. La REMISE EN RAYON est
@@ -378,7 +378,7 @@ func vendre(fiche: FicheBoutique, item: FicheItem) -> Dictionary:
 	resultat.succes = true
 	# La QUÊTE : une vente de plus, pour son prix (voir `Quetes.signaler`).
 	Quetes.signaler(int(GameConstants.TypeObjectif.COMMERCE), "", float(gain))
-	resultat.message = "%s : vendu pour %d po." % [item.get_nom_affiche(), gain]
+	resultat.message = Traduction.texte("%s : vendu pour %d po.") % [item.get_nom_affiche(), gain]
 	return resultat
 
 

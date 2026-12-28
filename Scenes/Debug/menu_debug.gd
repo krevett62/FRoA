@@ -80,64 +80,64 @@ func _rafraichir() -> void:
 		_colonnes.remove_child(enfant)
 		enfant.queue_free()
 
-	_titre("DEBUG — F10 pour fermer")
-	_texte("Le menu de développement (GameConstants.DEBUG_ENABLED).")
+	_titre(Traduction.texte("DEBUG — F10 pour fermer"))
+	_texte(Traduction.texte("Le menu de développement (GameConstants.DEBUG_ENABLED)."))
 
 	# Outil de la carte, en tête du panneau pour ne pas avoir à le faire défiler (voir
 	# worldmap._creer_le_lecteur).
-	_titre("COORDONNÉES DE LA CARTE")
+	_titre(Traduction.texte("COORDONNÉES DE LA CARTE"))
 	var bascule := CheckButton.new()
 	bascule.name = "BasculeCoordonnees"
-	bascule.text = "Afficher sous la souris"
+	bascule.text = Traduction.texte("Afficher sous la souris")
 	bascule.button_pressed = montrer_les_coordonnees
 	bascule.focus_mode = Control.FOCUS_NONE
 	bascule.tooltip_text = (
-		"Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : "
-		+ "c'est le couple à coller dans position_carte (un lieu) ou depart (une porte)."
+		Traduction.texte("Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : "
+		+ "c'est le couple à coller dans position_carte (un lieu) ou depart (une porte).")
 	)
 	bascule.toggled.connect(func(actif: bool) -> void: montrer_les_coordonnees = actif)
 	_colonnes.add_child(bascule)
 
 	# Ressources de la PARTIE, posées avant le retour « aucune équipe » : elles n'appartiennent pas à une
 	# équipe. La liste vient du catalogue `GameConstants.RESSOURCES`.
-	_titre("RESSOURCES DE LA PARTIE")
-	_texte("Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, "
-		+ "l'alchimie). C'est l'outil pour éprouver le crafting.")
+	_titre(Traduction.texte("RESSOURCES DE LA PARTIE"))
+	_texte(Traduction.texte("Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, "
+		+ "l'alchimie). C'est l'outil pour éprouver le crafting."))
 	for cle in GameConstants.RESSOURCES:
 		_placer_une_ressource(str(cle))
 
 	# Éditeur de données : les ressources du jeu, pas un combattant — donc posé avant le retour « aucune
 	# équipe ».
-	_titre("DONNÉES DU JEU")
-	_texte("Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un "
-		+ "écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais.")
-	_bouton("Éditeur de données", _ouvrir_l_editeur)
-	_texte("L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa "
-		+ "palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux.")
-	_bouton("Éditeur de cartes", _ouvrir_editeur_de_cartes)
+	_titre(Traduction.texte("DONNÉES DU JEU"))
+	_texte(Traduction.texte("Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un "
+		+ "écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais."))
+	_bouton(Traduction.texte("Éditeur de données"), _ouvrir_l_editeur)
+	_texte(Traduction.texte("L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa "
+		+ "palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux."))
+	_bouton(Traduction.texte("Éditeur de cartes"), _ouvrir_editeur_de_cartes)
 
 	var equipe := GameState.equipe_active
 	if equipe == null or equipe.membres.is_empty():
-		_texte("Aucune équipe active : rien à éditer ni à téléporter.")
+		_texte(Traduction.texte("Aucune équipe active : rien à éditer ni à téléporter."))
 		_bouton("Fermer", func() -> void: _basculer(false))
 		return
 
-	_texte("Équipe : %s (%d)" % [equipe.nom_equipe, equipe.membres.size()])
+	_texte(Traduction.texte("Équipe : %s (%d)") % [equipe.nom_equipe, equipe.membres.size()])
 	# Ce menu ne porte que ce que le jeu ne donne pas : l'ATELIER, qui règle ce qu'aucun écran n'expose.
-	_texte("« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des "
-		+ "capacités —, ce qu'aucune fiche n'a de commande pour faire.")
+	_texte(Traduction.texte("« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des "
+		+ "capacités —, ce qu'aucune fiche n'a de commande pour faire."))
 	for membre in equipe.membres:
 		if membre != null:
-			_bouton("Atelier — régler %s" % membre.nom, _ouvrir_l_atelier.bind(membre))
+			_bouton(Traduction.texte("Atelier — régler %s") % membre.nom, _ouvrir_l_atelier.bind(membre))
 
-	_titre("TÉLÉPORTER L'ÉQUIPE")
-	_texte("Elle est à %s." % GameState.get_texte_endroit(equipe))
+	_titre(Traduction.texte("TÉLÉPORTER L'ÉQUIPE"))
+	_texte(Traduction.texte("Elle est à %s.") % GameState.get_texte_endroit(equipe))
 	for site in DefinitionsSites.get_tous():
 		if site.est_un_donjon():
 			_donjon(site)
 		else:
 			_bouton("%s (%s)" % [site.nom, site.get_type_texte()], _teleporter.bind(site))
-	_bouton("Carte du monde", _aller_sur_la_carte)
+	_bouton(Traduction.texte("Carte du monde"), _aller_sur_la_carte)
 
 	_titre("")
 	_bouton("Fermer", func() -> void: _basculer(false))
@@ -177,7 +177,7 @@ func _placer_une_ressource(cle: String) -> void:
 	compte.step = 1.0
 	compte.custom_arrow_step = 1.0
 	compte.value = float(GameState.get_ressource(cle))
-	compte.tooltip_text = "Ce que la guilde possède en « %s ». L'écart est écrit dans la partie." \
+	compte.tooltip_text = Traduction.texte("Ce que la guilde possède en « %s ». L'écart est écrit dans la partie.") \
 		% GameConstants.get_nom_ressource(cle)
 	compte.value_changed.connect(_sur_une_ressource.bind(cle))
 	ligne.add_child(compte)
@@ -229,12 +229,12 @@ func _nombre(valeur: int, mini_valeur: int, maxi_valeur: int) -> SpinBox:
 ## pose l'équipe devant le lieu sans rien ouvrir de précis.
 func _donjon(site: FicheSite) -> void:
 	var etages := site.get_etages()
-	_texte("— %s (Donjon, %d étage·s)" % [site.nom, etages.size()])
+	_texte(Traduction.texte("— %s (Donjon, %d étage·s)") % [site.nom, etages.size()])
 	if etages.is_empty():
-		_texte("  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir.")
+		_texte(Traduction.texte("  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir."))
 		return
 
-	_bouton("  Entrée — %s" % etages[0].nom_affiche, _aller_dans_le_donjon.bind(site, 0, Vector2i.ZERO))
+	_bouton(Traduction.texte("  Entrée — %s") % etages[0].nom_affiche, _aller_dans_le_donjon.bind(site, 0, Vector2i.ZERO))
 
 	# Les bornes sont celles du PREMIER étage : elles sont resserrées sur l'étage demandé au moment du clic
 	# (les sous-sols n'ont pas tous la même taille).
@@ -250,7 +250,7 @@ func _donjon(site: FicheSite) -> void:
 	var etage := _nombre(1, 1, etages.size())
 	ligne.add_child(etage)
 	_colonnes.add_child(ligne)
-	_bouton("  Aller à (x, y, étage)", _aller_a_ces_coordonnees.bind(site, x, y, etage))
+	_bouton(Traduction.texte("  Aller à (x, y, étage)"), _aller_a_ces_coordonnees.bind(site, x, y, etage))
 
 
 ## ==============================================================================
@@ -303,7 +303,7 @@ func _ouvrir_l_atelier(perso: FicheEntite) -> void:
 	add_child(_atelier_ouvert)
 	# Au-dessus de tout, comme la fiche (z_index 100) : en combat, l'atelier doit être devant.
 	_atelier_ouvert.z_index = 100
-	_atelier_ouvert.ouvrir(perso, "Atelier — %s (debug)" % perso.nom)
+	_atelier_ouvert.ouvrir(perso, Traduction.texte("Atelier — %s (debug)") % perso.nom)
 	_basculer(false)
 
 
