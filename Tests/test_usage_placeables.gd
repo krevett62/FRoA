@@ -15,6 +15,7 @@ func _init() -> void:
 	test_un_autel_soigne_et_benit()
 	test_une_statue_maudite_laisse_une_sauvegarde()
 	test_enfoncer_une_porte()
+	test_une_porte_ecrite_a_l_ancienne_s_enfonce()
 	test_la_palette_de_l_etage_prime()
 	test_un_usage_borne_dans_le_temps()
 
@@ -154,6 +155,53 @@ func test_enfoncer_une_porte() -> void:
 ## ==============================================================================
 ## 3. LA PALETTE D'UN ÉTAGE (le spécifique prime)
 ## ==============================================================================
+
+## ⭐⭐ UNE PORTE ÉCRITE À L'ANCIENNE S'ENFONCE AUSSI (28 déc. 2026, défaut signalé par l'auteur :
+## « au niveau de la vue donjon le bouton "enfoncer" reste grisé ») : ses mots (un dictionnaire) ne
+## connaissaient pas la solidité, donc rien n'était enfonçable et le bouton ne s'allumait jamais devant
+## la porte verrouillée des Cryptes. La règle est lue ici sur des cas montés par l'essai — aucune valeur
+## du catalogue : la solidité par défaut est la difficulté de la serrure écrite sur la MÊME case, et une
+## solidité déclarée l'emporte.
+func test_une_porte_ecrite_a_l_ancienne_s_enfonce() -> void:
+	var difficulte := 12
+	var porte := {"type": "PORTE_VERROUILLEE", "difficulte": difficulte}
+	_egal(CaseDonjon.get_solidite_d20(porte), difficulte,
+		"Une porte verrouillée écrite à l'ancienne prend la difficulté de sa serrure en solidité")
+	_verifier(Serrure.est_forcable(porte), "…et les règles la voient enfonçable")
+	var verdict := Serrure.forcer(porte, _deux_aventuriers(), GameState.get_regles())
+	_verifier((verdict["phrases"] as Array).size() > 0, "…et l'épaule a quelque chose à raconter")
+
+	var declaree := {"type": "PORTE_VERROUILLEE", "difficulte": difficulte, "solidite": 21}
+	_egal(CaseDonjon.get_solidite_d20(declaree), 21, "Une solidité déclarée l'emporte sur la difficulté")
+	var refusee := {"type": "PORTE_VERROUILLEE", "difficulte": difficulte, "solidite": 0}
+	_verifier(not Serrure.est_forcable(refusee),
+		"Solidité écrite à 0 : cette porte-là ne cède pas à l'épaule")
+
+	# ⭐ LA PORTE DE VRAI, TELLE QUELLE VIT DANS LES ÉTAGES DU PROJET : c'est elle que l'écran du donjon
+	# interroge quand il allume ou grise le bouton « Enfoncer ».
+	var lues := 0
+	var repertoire := DirAccess.open("res://Resources/Levels")
+	if repertoire != null:
+		for nom in repertoire.get_files():
+			if not nom.ends_with(".tres"):
+				continue
+			var etage := load("res://Resources/Levels".path_join(nom)) as DonjonEtage
+			if etage == null:
+				continue
+			for coord in etage.evenements_cases:
+				var cas = etage.evenements_cases[coord]
+				if not (cas is Dictionary):
+					continue
+				if not Serrure.TYPES_SERRURES.has(str((cas as Dictionary).get("type", ""))):
+					continue
+				lues += 1
+				_verifier(Serrure.est_forcable(cas),
+					"%s : la serrure écrite à l'ancienne en (%d, %d) est enfonçable" % [
+						nom, coord.x, coord.y
+					])
+	if lues == 0:
+		print("  · aucune serrure écrite à l'ancienne dans les étages du projet — rien à mesurer")
+
 
 func test_la_palette_de_l_etage_prime() -> void:
 	var autel := FichePlaceable.new()

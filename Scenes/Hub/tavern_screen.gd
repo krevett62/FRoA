@@ -1,5 +1,4 @@
 extends Control
-signal _choix_reset_effectue(valide: bool)
 
 # --- RÉFÉRENCES VERS LES NŒUDS ---
 @onready var input_nom_equipe: LineEdit = $MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe/InputNomEquipe
@@ -13,9 +12,7 @@ signal _choix_reset_effectue(valide: bool)
 @onready var liste_membres: VBoxContainer = $MarginContainer/MainHBox/ColMembresEquipe/ListeMembres
 @onready var liste_libres: VBoxContainer = $MarginContainer/MainHBox/ColLibres/ListeLibres
 @onready var btn_sauvegarder: Button = $MarginContainer/MainHBox/ColLibres/BtnSauvegarder
-@onready var btn_reinitialiser: Button = $MarginContainer/MainHBox/ColLibres/BtnReinitialiser
 @onready var btn_retour: Button = $MarginContainer/MainHBox/ColLibres/BtnRetour
-@onready var confirm_reset: ConfirmationDialog = find_child("ConfirmReinitialiser", true, false)
 
 # --- RÉFÉRENCES DE LA POPUP ---
 @onready var popup_fiche: PopupFichePerso = $PopupFichePerso
@@ -59,7 +56,6 @@ func _ready() -> void:
 	# La taverne est le lieu où l'on gère la réserve commune : son popup l'autorise, les autres non.
 	popup_fiche.bourse_autorisee = true
 	btn_sauvegarder.pressed.connect(_on_sauvegarder_pressed)
-	btn_reinitialiser.pressed.connect(_on_reinitialiser_pressed)
 	btn_retour.pressed.connect(_on_retour_pressed)
 
 	# ⭐⭐⭐ LE BOUTON DU JOURNAL, POSÉ À CÔTÉ DE « SAUVEGARDER » (voir JournalDesQuetes.poser_le_bouton) :
@@ -498,62 +494,6 @@ func _on_sauvegarder_pressed() -> void:
 		GameState.slot_actuel,
 		"" if quand.is_empty() else " — %s" % quand,
 	])
-
-func _on_reinitialiser_pressed() -> void:
-	if confirm_reset == null:
-		return
-	confirm_reset.always_on_top = true
-	confirm_reset.title = "Réinitialiser la partie"
-	confirm_reset.dialog_text = "Voulez-vous vraiment restaurer la partie à son état par défaut ?\nTous les groupes et personnages créés seront supprimés\nCette action est irréversible."
-	# ⭐⭐ LES DEUX ISSUES, BRANCHÉES UNE SEULE FOIS (défaut corrigé le 10 déc. 2026). ⚠️ Avant, c'était un
-	# LAMBDA NEUF à chaque ouverture, en ONE_SHOT : seul celui qui se déclenche se débranche, donc ANNULER
-	# laissait le lambda de `confirmed` en place — et valider à la deuxième ouverture réveillait DEUX fois
-	# l'`await` ci-dessous (deux réinitialisations enchaînées). Les gestionnaires sont désormais des
-	# MÉTHODES NOMMÉES : elles se comparent, donc on peut vérifier qu'elles ne sont pas déjà branchées.
-	if not confirm_reset.confirmed.is_connected(_on_reset_confirme):
-		confirm_reset.confirmed.connect(_on_reset_confirme, CONNECT_ONE_SHOT)
-	if not confirm_reset.canceled.is_connected(_on_reset_annule):
-		confirm_reset.canceled.connect(_on_reset_annule, CONNECT_ONE_SHOT)
-	confirm_reset.popup_centered()
-	## Le script se met en pause ici exactement comme un MsgBox(..., vbYesNo) en VBA !
-	var est_confirme: bool = await _choix_reset_effectue
-	if not est_confirme:
-		return # Le joueur a cliqué sur Annuler ou fermé la croix
-	## --- Suite exécutée UNIQUEMENT si OK ---
-	equipe_selectionnee = null
-	GameState.guilde_personnages.clear()
-	GameState.equipes.clear()
-	GameState.equipe_active = null
-	GameState.gold = GameConstants.OR_DEPART
-	# ⭐⭐⭐ LES RESSOURCES AUSSI (défaut corrigé le 10 déc. 2026) : la fonction remettait l'or et les équipes,
-	# mais LAISSAIT le camp, le bricolage et les composantes là où ils en étaient — « réinitialiser » ne
-	# réinitialisait donc pas tout, et une partie neuve héritait des réserves de la précédente. C'est
-	# `reinitialiser_les_ressources()` qui le fait (la même que `GameState.reinitialiser_partie` appelle).
-	GameState.reinitialiser_les_ressources()
-	GameState.inventaire_guilde = []
-	GameState.coffres_ouverts = []
-	GameState.boss_vaincus = []
-	GameState.cases_explorees = []
-	GameState.pieges_declenches = []
-	GameState.cases_revelees = []
-	GameState.pieges_desamorces = []
-	GameState.serrures_ouvertes = []
-	GameState.charger_guilde_initiale()
-	rafraichir_interface()
-
-
-## Les deux issues de la question de réinitialisation : elles ne font qu'ANNONCER le choix, que
-## `_on_reinitialiser_pressed` attend (`_choix_reset_effectue`).
-## ⚠️ Elles sont NOMMÉES plutôt qu'écrites en lambda pour une raison précise : deux lambdas ne se comparent
-## pas, donc on ne peut pas savoir si elles sont déjà branchées — c'est ce qui laissait une connexion
-## derrière une annulation (voir le commentaire de `_on_reinitialiser_pressed`).
-func _on_reset_confirme() -> void:
-	_choix_reset_effectue.emit(true)
-
-
-func _on_reset_annule() -> void:
-	_choix_reset_effectue.emit(false)
-
 
 func _on_retour_pressed() -> void:
 	#GameState.sauvegarder_partie()

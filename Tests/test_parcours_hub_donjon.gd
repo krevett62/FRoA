@@ -402,10 +402,12 @@ func test_on_annonce_les_equipes_ici() -> void:
 	couches.map = equipe.map
 	couches.position_donjon = equipe.position_donjon
 	donjon.call("_annoncer_les_equipes_ici")
-	var label: Label = donjon.find_child("LabelEvenement", true, false)
+	# ⭐ L'ANNONCE VA AU JOURNAL DU DONJON (voir dungeon.gd : le bas de l'écran n'a plus que les portraits,
+	# et le journal du panneau garde l'historique — même geste que le journal de la route).
+	var journal_ecran: Label = donjon.find_child("JournalDonjon", true, false)
 	_verifier(
-		label != null and label.text.contains("Les Couchés"),
-		"Sur la même case, le donjon l'annonce : « %s »" % (label.text if label != null else "-")
+		journal_ecran != null and journal_ecran.text.contains("Les Couchés"),
+		"Sur la même case, le donjon l'annonce : « %s »" % (journal_ecran.text if journal_ecran != null else "-")
 	)
 	_lacher(donjon)
 
@@ -594,6 +596,92 @@ func test_un_geste_refuse_ne_se_paie_pas() -> void:
 
 	_fin("Un crochetage refusé faute de matériel ne coûte ni temps ni matériel")
 
+
+
+## ==============================================================================
+## 6. LE BOUTON « ENFONCER » S'ALLUME, ET LE JOURNAL GARDE L'HISTORIQUE
+## ==============================================================================
+
+## ⭐⭐⭐ DEUX DEMANDES DE L'AUTEUR (28 déc. 2026) DANS LA MÊME VISITE :
+##   • « au niveau de la vue donjon le bouton "enfoncer" reste grisé » — le bouton interroge
+##     Serrure.est_forcable, et la porte verrouillée des Cryptes, écrite à l'ancienne (un dictionnaire),
+##     ne déclarait aucune solidité : il ne s'allumait donc jamais devant elle. La porte se trouve ici
+##     PAR SON CODE dans l'étage du projet — aucune coordonnée écrite en dur, et sa difficulté reste
+##     celle de la donnée ;
+##   • « faire le journal de la même façon que sur la vue worldmap : défilement + historique sous les
+##     boutons à droite » — chaque message s'AJOUTE au journal au lieu d'effacer le précédent, et la
+##     zone qui le porte est un défilement.
+func test_le_bouton_enfoncer_et_le_journal_du_donjon() -> void:
+	_debut("Devant la porte verrouillée, « Enfoncer » s'allume — et le journal garde l'historique")
+	_isoler()
+	var equipe: PartyData = _une_equipe()
+	var donjon_site := DefinitionsSites.get_site("cryptes_cendregarde")
+	GameState.teleporter_equipe(equipe, donjon_site)
+	var donjon := _un_donjon()
+	var etage: DonjonEtage = donjon.get("etage_actuel")
+	_verifier(etage != null, "Le donjon a chargé l'étage de son site")
+	if etage == null:
+		_lacher(donjon)
+		_fin("Devant la porte verrouillée, « Enfoncer » s'allume — et le journal garde l'historique")
+		return
+
+	# --- 1. LE JOURNAL : un défilement, et l'historique qui s'ajoute ---
+	var journal: Label = donjon.find_child("JournalDonjon", true, false)
+	var defilement: ScrollContainer = donjon.find_child("DefilementJournal", true, false)
+	_verifier(
+		journal != null and defilement != null and defilement.is_ancestor_of(journal),
+		"Le journal du donjon est dans une zone qui défile (comme le journal de la route)"
+	)
+	var deja_ecrit := journal.text if journal != null else ""
+	_verifier(not deja_ecrit.strip_edges().is_empty(), "Le donjon a déjà écrit l'entrée dans l'étage")
+	donjon.call("_message", "Premier message d'essai")
+	donjon.call("_message", "Second message d'essai")
+	if journal != null:
+		_verifier(
+			journal.text.contains("Premier message d'essai")
+				and journal.text.contains("Second message d'essai"),
+			"Deux messages successifs restent TOUS LES DEUX au journal (le précédent n'est plus effacé)"
+		)
+		_verifier(
+			journal.text.begins_with(deja_ecrit),
+			"…et ce qui était déjà raconté (l'entrée dans l'étage) est resté en tête"
+		)
+
+	# --- 2. LE BOUTON « ENFONCER » : grisé loin de tout, allumé devant la porte verrouillée ---
+	var bouton := _bouton(donjon, "BtnEnfoncer")
+	_verifier(bouton != null, "Le bouton « Enfoncer » est dans la scène")
+	var porte := _case_de_code(etage, CodesDonjon.PORTE_VERROUILLEE)
+	if porte == Vector2i(-1, -1):
+		print("  · aucune porte verrouillée dans l'étage du projet — rien à mesurer pour le bouton")
+	else:
+		# On se place DEVANT la porte, dans le sens où la scène le voit (le même lecteur que le bouton).
+		var place := false
+		var decalages: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+		for sens in range(decalages.size()):
+			var devant := porte - decalages[sens]
+			if devant.x < 0 or devant.y < 0 \
+					or devant.x >= etage.get_largeur() or devant.y >= etage.get_hauteur():
+				continue
+			donjon.set("pos_joueur", devant)
+			donjon.set("dir_joueur", sens)
+			if donjon.call("_chose_a_enfoncer") == porte:
+				place = true
+				break
+		_verifier(place, "On a trouvé où se tenir devant la porte verrouillée")
+		if place and bouton != null:
+			donjon.call("_actualiser_vue")
+			_verifier(
+				not bouton.disabled,
+				"Devant la porte verrouillée, le bouton « Enfoncer » s'ALLUME"
+			)
+			# Et le geste a bien une phrase à dire : c'est la même règle que le bouton interroge.
+			_verifier(
+				Serrure.est_forcable(etage.evenements_cases.get(porte, {})),
+				"…parce que la porte de l'étage est bien une chose que l'épaule peut forcer"
+			)
+	_lacher(donjon)
+
+	_fin("Devant la porte verrouillée, « Enfoncer » s'allume — et le journal garde l'historique")
 
 
 ## La première case de l'étage qui porte ce code. C'est ainsi que l'entrée se trouve : PAR SON CODE, jamais

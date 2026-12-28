@@ -122,15 +122,9 @@ layout_mode = 2
 layout_mode = 2
 text = "Sauvegarder"
 
-[node name="BtnReinitialiser" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1472303333]
-layout_mode = 2
-text = "Reinitialiser"
-
 [node name="BtnRetour" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1057097040]
 layout_mode = 2
 text = "Retour"
 
 [node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("2_k1bie")]
 layout_mode = 1
-
-[node name="ConfirmReinitialiser" type="ConfirmationDialog" parent="." unique_id=460524277]

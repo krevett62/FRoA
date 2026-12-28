@@ -15,7 +15,6 @@ const RAYON_RADAR: int = 4
 @export var etage_par_defaut: DonjonEtage # À assigner dans l'inspecteur (ex: etage_1.tres)
 
 @onready var label_lieu: Label = find_child("LabelLieu", true, false)
-@onready var label_evenement: Label = find_child("LabelEvenement", true, false)
 @onready var mini_carte: GridContainer = find_child("MiniCarte", true, false)
 @onready var btn_sortir: Button = find_child("BtnSortir", true, false)
 @onready var btn_camp: Button = find_child("BtnCamp", true, false)
@@ -23,8 +22,13 @@ const RAYON_RADAR: int = 4
 @onready var vue_couloir: VueCouloir = find_child("VueCouloir", true, false)
 @onready var popup_fiche_perso: PopupFichePerso = find_child("PopupFichePerso", true, false)
 @onready var label_temps: Label = find_child("LabelTemps", true, false)
-## L'indice du check passif : un label à part, pour ne pas écraser le message de l'événement.
-@onready var label_indice: Label = find_child("LabelIndice", true, false)
+## ⭐⭐⭐ LE JOURNAL DE L'EXPÉDITION (28 déc. 2026, demande de l'auteur : « faire le journal de la même façon
+## que sur la vue worldmap : défilement + historique sous les boutons à droite ») : le bas de l'écran ne
+## montrait que le DERNIER message, et le geste d'il y a deux pas était perdu. Il vit maintenant dans le
+## panneau de droite, comme le journal de la route (voir Worldmap._afficher_journal) : un titre, une zone
+## qui DÉFILE, et l'historique de tout ce qui est arrivé dans l'étage.
+@onready var journal: Label = find_child("JournalDonjon", true, false)
+@onready var defilement_journal: ScrollContainer = find_child("DefilementJournal", true, false)
 @onready var btn_fouiller: Button = find_child("BtnFouiller", true, false)
 @onready var btn_desamorcer: Button = find_child("BtnDesamorcer", true, false)
 @onready var btn_crocheter: Button = find_child("BtnCrocheter", true, false)
@@ -43,6 +47,15 @@ const RAYON_RADAR: int = 4
 ## l'équipe » forment un seul bouton, comme sur la route — c'est donc le CAMP qui porte le geste, sur chaque ligne
 ## de son ordre (voir MenuCamp), et `BtnGererEquipe` n'existe plus (voir _installer_le_journal).
 var journal_quetes: JournalDesQuetes = null
+
+## ⭐⭐⭐ L'HISTORIQUE DE L'EXPÉDITION (voir le journal du panneau) : ce qui est annoncé s'y ajoute au lieu
+## d'écraser ce qui précédait. ⚠️ Le journal des QUÊTES, lui, est un écran à part (journal_quetes).
+var journal_donjon: Array[String] = []
+## Le dernier indice du check passif : repasser à chaque pas sur la même chose ne remplit pas le
+## journal du même murmure (voir _signaler_l_indice).
+var dernier_indice: String = ""
+## Ce que le journal dit tant que rien n'est arrivé — le même mot que le journal de la route.
+const TEXTE_JOURNAL_VIDE: String = "Rien à signaler pour l'instant."
 
 var cartes_equipe: Array[Control] = []
 var etage_actuel: DonjonEtage = null
@@ -376,10 +389,9 @@ func _deplacer(sens: int) -> void:
 	_annoncer_les_equipes_ici()
 	# Le CHECK PASSIF : un indice éventuel, jamais une révélation (voir Engine/fouille.gd).
 	_actualiser_indice()
-	# Se glisser dans un passage se raconte dans le label secondaire : le message de la case
-	# d'arrivée est plus important, et le label d'indice est fait pour ça.
-	if passage_secret and label_indice != null:
-		label_indice.text = "Vous vous glissez dans un passage secret..."
+	# Se glisser dans un passage se raconte à la suite du journal, sans effacer le message de la case.
+	if passage_secret:
+		_message("Vous vous glissez dans un passage secret...")
 
 func _reveler_autour_joueur() -> void:
 	if etage_actuel == null:
@@ -425,9 +437,8 @@ func _declencher_piege(evt: Dictionary) -> void:
 	for ligne in Piege.declencher(evt, membres, regles):
 		_message(ligne)
 	_actualiser_bandeau_equipe()
-	# Le piège a parlé : l'indice du check passif n'a plus rien à apprendre.
-	if label_indice != null:
-		label_indice.text = ""
+	# Le piège a parlé : l'indice du check passif n'a plus rien à apprendre, et pourra se redire plus tard.
+	dernier_indice = ""
 
 
 func _verifier_evenement_case(code: String) -> void:
@@ -516,8 +527,8 @@ func _tenter_rencontre() -> void:
 ## FOUILLE : LE CHECK PASSIF ET L'INSPECTION (voir Engine/combat/fouille.gd)
 ## ==============================================================================
 ## Deux vitesses, comme demandé :
-##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (affiché dans LabelIndice, à part
-##     du message de case, pour qu'il reste lisible le temps de la décision) ;
+##   - le CHECK PASSIF, à chaque pas, ne donne qu'un INDICE (une ligne du journal, écrite seulement
+##     quand il change — voir _signaler_l_indice, pour qu'il reste lisible le temps de la décision) ;
 ##   - l'INSPECTION, sur le bouton « Fouiller » (ou la touche F), RÉVÈLE : le piège est repéré
 ##     (on l'enjambe ensuite), le passage secret s'ouvre (on le traverse).
 ## Elle regarde la case où l'on se tient, celle que l'on regarde, ET — pour la fouille seule — celle
@@ -603,10 +614,20 @@ func _check_passif() -> String:
 	return ""
 
 
-## Le résultat du check passif, dans son propre label.
+## Le résultat du check passif, à la suite du journal.
 func _actualiser_indice() -> void:
-	if label_indice != null:
-		label_indice.text = _check_passif()
+	_signaler_l_indice(_check_passif())
+
+
+## ⭐ L'indice ne monte au journal que lorsqu'il CHANGE : le check passif repasse à chaque pas sur la
+## même chose, et l'écrire à chaque pas remplirait le journal du même murmure. Un indice épuisé (le
+## piège a parlé, voir _declencher_piege) remet dernier_indice à vide pour pouvoir se redire.
+func _signaler_l_indice(texte: String) -> void:
+	if texte == dernier_indice:
+		return
+	dernier_indice = texte
+	if not texte.strip_edges().is_empty():
+		_message(texte)
 
 
 ## L'INSPECTION, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache. Le
@@ -672,9 +693,8 @@ func _on_bouton_fouiller_pressed() -> void:
 		cache = " ".join(PackedStringArray(recherche["phrases"]))
 		cache += " " + _donner_le_butin(placeable.tirer_butin_cache())
 
-	# Le détail du jet va dans le label secondaire : l'histoire reste dans le message principal.
-	if label_indice != null:
-		label_indice.text = jet
+	# Le détail du jet suit l'histoire dans le journal, comme une ligne à part.
+	_note_jet(jet)
 
 	# La rencontre se juge d'abord (elle peut lancer un combat), la découverte se raconte
 	# ensuite : sinon le « couloir est calme » effacerait ce qu'on vient de trouver.
@@ -790,21 +810,18 @@ func _on_bouton_desamorcer_pressed() -> void:
 		# ⭐ LA QUÊTE : un piège désamorcé de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.DESAMORCER), "", 1.0, etage_actuel.id_etage)
 		_message(_texte_phrases(tentative))
-		if label_indice != null:
-			label_indice.text = jet
+		_note_jet(jet)
 	elif bool(tentative["echoue_de_loin"]):
 		# ⭐ ÉCHEC CUISANT : le mécanisme joue et le piège se déclenche pour de bon. Le récit du piège
-		# prend le label principal, le jet et l'aveu de l'échec restent dans le secondaire.
+		# monte au journal, puis le jet et l'aveu de l'échec, à sa suite.
 		_declencher_piege(objet)
-		if label_indice != null:
-			label_indice.text = "%s — %s" % [jet, _texte_phrases(tentative)]
+		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	else:
 		# ⭐ ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN
 		# ne se déclenche. On le dit, parce que la différence entre « raté » et « raté de peu » est
 		# tout l'intérêt du geste.
 		_message("Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse.")
-		if label_indice != null:
-			label_indice.text = "%s — %s" % [jet, _texte_phrases(tentative)]
+		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	_actualiser_vue()
 
 
@@ -862,8 +879,7 @@ func _on_bouton_crocheter_pressed() -> void:
 		else:
 			phrase += "\nLa tige a ripé, mais elle tient encore."
 	_message(phrase)
-	if label_indice != null:
-		label_indice.text = jet
+	_note_jet(jet)
 	_actualiser_vue()
 
 
@@ -1021,8 +1037,7 @@ func _on_bouton_enfoncer_pressed() -> void:
 		else:
 			# ⭐ LA QUÊTE : une porte enfoncée compte pour une serrure (même règle qu'au crochetage).
 			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
-	if label_indice != null:
-		label_indice.text = jet
+	_note_jet(jet)
 	_actualiser_vue()
 
 
@@ -1456,9 +1471,38 @@ func _on_carte_equipe_pressed(index_hero: int) -> void:
 		popup_fiche_perso.ouvrir(membres[index_hero], false)
 
 
+## ⭐⭐⭐ TOUT CE QUI S'ANNONCE S'AJOUTE AU JOURNAL (voir le journal du panneau) : la ligne du bas ne
+## montrait que le dernier message, et le reste était perdu au suivant. C'est le geste du journal de la
+## route (Worldmap._afficher_journal) : on garde l'historique, on l'écrit, et le défilement se remet en
+## bas pour que la dernière ligne soit celle qu'on lit.
 func _message(txt: String) -> void:
-	if label_evenement != null:
-		label_evenement.text = txt
+	if txt.strip_edges().is_empty():
+		return
+	journal_donjon.append(txt)
+	_afficher_journal()
+
+
+func _afficher_journal() -> void:
+	if journal == null:
+		return
+	journal.text = (
+		"\n".join(PackedStringArray(journal_donjon))
+		if not journal_donjon.is_empty()
+		else TEXTE_JOURNAL_VIDE
+	)
+	# ⚠️ Différé : la barre de défilement ne connaît sa nouvelle hauteur qu'après la mise en page.
+	_mettre_le_journal_en_bas.call_deferred()
+
+
+func _mettre_le_journal_en_bas() -> void:
+	if defilement_journal != null:
+		defilement_journal.scroll_vertical = int(defilement_journal.get_v_scroll_bar().max_value)
+
+
+## Le détail d'un jet de dés (le « dé » d'un geste) : une ligne du journal, à la suite de son histoire.
+func _note_jet(texte: String) -> void:
+	if not texte.strip_edges().is_empty():
+		_message(texte)
 
 
 ## L'horloge du donjon : sous terre aussi, les heures passent et la nuit tombe. La ligne

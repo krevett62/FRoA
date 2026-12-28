@@ -268,10 +268,27 @@ static func get_serrure_competence(case_donjon) -> String:
 
 ## ⭐ LA SOLIDITÉ du placeable (0 = rien à enfoncer) : c'est la difficulté d'un test d'athlétisme
 ## pour l'ENFONCER quand personne ne sait crocheter. Voir `Serrure.forcer`.
+##
+## ⭐⭐ UNE CASE ÉCRITE À L'ANCIENNE PORTE AUSSI SA SOLIDITÉ (28 déc. 2026, défaut signalé par l'auteur :
+## « au niveau de la vue donjon le bouton "enfoncer" reste grisé »). Ses mots ne connaissaient pas la
+## solidité : la porte verrouillée des Cryptes de Cendregarde, écrite `{"type": "PORTE_VERROUILLEE",
+## "difficulte": 15}`, rendait donc 0 — rien à enfoncer — et le bouton ne s'allumait jamais, devant
+## elle, alors qu'elle est bien une porte que l'on force. Elle lit maintenant :
+##   • `solidite` (ou `dd_solidite_d20`) si la donnée la déclare — 0 y veut dire « celle-là ne cède pas
+##     à l'épaule » ;
+##   • sinon la difficulté de sa serrure (`difficulte`) : un seul chiffre à régler dans la carte, et
+##     les deux gestes le suivent.
 static func get_solidite_d20(case_donjon) -> int:
 	var placeable := get_placeable(case_donjon)
 	if placeable != null:
 		return maxi(0, placeable.dd_solidite_d20)
+	if case_donjon is Dictionary:
+		var ecrite: Dictionary = case_donjon
+		for cle in ["solidite", "dd_solidite_d20"]:
+			if ecrite.has(cle):
+				return maxi(0, int(ecrite.get(cle, 0)))
+		if Serrure.TYPES_SERRURES.has(get_type(case_donjon)):
+			return Serrure.get_difficulte(case_donjon)
 	return 0
 
 
