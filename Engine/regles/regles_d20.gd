@@ -163,7 +163,7 @@ func bonus_attaque(attaquant: FicheEntite, main_secondaire: bool = false) -> int
 ## l'arme. L'aperçu d'un sort annonçait donc, avant ce jour, un chiffre que le dé ne suivait pas.
 func bonus_de_touche_contre(attaquant: FicheEntite, defenseur: FicheEntite,
 		main_secondaire: bool = false, capacite: FicheCapacite = null) -> int:
-	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite, main_secondaire)
 	var conditionnel := BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.ATTAQUE)
 	# ⭐⭐ UN SORT À JET D'ATTAQUE A SON PROPRE BONUS (22 déc. 2026) : « attaque des sorts » s'ajoute, comme
 	# `FicheCapacite.get_attaque_de_sort` additionne déjà la table de la classe et la caractéristique. L'aperçu d'un
@@ -229,8 +229,8 @@ func valeur_defense(defenseur: FicheEntite) -> int:
 ## ⚠️ ELLE NE LIT QUE LES ENTRÉES CONDITIONNELLES : les autres traits de la personne (équipement, états, classe) sont
 ## déjà rassemblés par `get_stat_totale`, dans `valeur_defense` — celle-ci ne fait que s'y ajouter.
 func valeur_defense_contre(defenseur: FicheEntite, attaquant: FicheEntite,
-		capacite: FicheCapacite = null) -> int:
-	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+		capacite: FicheCapacite = null, main_secondaire: bool = false) -> int:
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite, main_secondaire)
 	return valeur_defense(defenseur) + BonusConditionnels.valeur(du_peuple, GameConstants.EffectTarget.AC)
 
 
@@ -273,7 +273,8 @@ func difficulte_d_attaque(base: int, bonus_de_caracteristique: int) -> int:
 ## de particulier, c'est une défense et pas une attaque.
 ## Rend true quand la cible ÉCHAPPE à l'attaque.
 func jet_de_sauvegarde_contre(defenseur: FicheEntite, nom: String, difficulte: int,
-		effet: EffetCapacite = null, source: FicheCapacite = null) -> bool:
+		effet: EffetCapacite = null, source: FicheCapacite = null,
+		source_entite: FicheEntite = null) -> bool:
 	var sauvegarde := nom if nom in DEFENSES_DE_SAUVEGARDE else "vigueur"
 	if defenseur == null:
 		return false
@@ -283,7 +284,7 @@ func jet_de_sauvegarde_contre(defenseur: FicheEntite, nom: String, difficulte: i
 	# un simple nom de sauvegarde, sans effet — joue exactement comme avant, sans le moindre dé en plus.
 	var valeur := defenseur.get_stat_totale(sauvegarde)
 	if effet != null:
-		valeur += int(bonus_de_sauvegarde_contre(defenseur, effet, source).get("valeur", 0))
+		valeur += int(bonus_de_sauvegarde_contre(defenseur, effet, source, source_entite).get("valeur", 0))
 	return jet + valeur >= difficulte
 
 
@@ -357,7 +358,7 @@ const NOMS_DE_SAUVEGARDE: Dictionary = {
 ## le total de la fiche. Un effet qui ne demande AUCUNE sauvegarde, ou une cible absente, ne tire donc
 ## TOUJOURS RIEN : l'ordre des dés du jeu ne bouge pas d'un iota.
 func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficulte: int,
-		source: FicheCapacite = null) -> Dictionary:
+		source: FicheCapacite = null, source_entite: FicheEntite = null) -> Dictionary:
 	var details := {
 		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
 		"dd": difficulte, "stat": "", "reussi": false,
@@ -380,7 +381,7 @@ func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficu
 	# ⚠️ LE DÉ EST TIRÉ AVANT LE BONUS, et c'est l'ordre d'origine : le bonus ne consomme rien pour une formule
 	# sans dé (« 2 »), et il ne se calcule que si un effet correspond — un combat sans ces bonus tire donc
 	# exactement ses dés comme avant.
-	var conditionnel := bonus_de_sauvegarde_contre(cible, effet, source)
+	var conditionnel := bonus_de_sauvegarde_contre(cible, effet, source, source_entite)
 	var bonus := int(conditionnel.get("valeur", 0))
 	var valeur := cible.get_stat_totale(sauvegarde) + bonus
 	details["jet"] = jet
@@ -393,9 +394,9 @@ func details_jet_de_sauvegarde(cible: FicheEntite, effet: EffetCapacite, difficu
 
 
 func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int,
-		source: FicheCapacite = null) -> bool:
+		source: FicheCapacite = null, source_entite: FicheEntite = null) -> bool:
 	# ⭐ UNE SEULE PORTE, UN SEUL DÉ : la forme courte ne fait que LIRE ce que la longue a mesuré.
-	return bool(details_jet_de_sauvegarde(cible, effet, difficulte, source).get("reussi", false))
+	return bool(details_jet_de_sauvegarde(cible, effet, difficulte, source, source_entite).get("reussi", false))
 
 
 ## ⭐⭐⭐ LE BONUS CONDITIONNEL D'UNE SAUVEGARDE (18 déc. 2026 — demande de l'auteur : « un système de bonus
@@ -424,7 +425,7 @@ func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficu
 ## Rend `{ "valeur": int, "types": Array[String] }`, les types rendus étant ceux de l'EFFET SUBI qui ont
 ## déclenché le bonus : c'est ce que le journal écrit, et ce qu'un test peut lire.
 func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
-		source: FicheCapacite = null) -> Dictionary:
+		source: FicheCapacite = null, source_entite: FicheEntite = null) -> Dictionary:
 	var resultat := { "valeur": 0, "types": [] }
 	if cible == null or effet == null:
 		return resultat
@@ -451,6 +452,16 @@ func bonus_de_sauvegarde_contre(cible: FicheEntite, effet: EffetCapacite,
 		for mot in subis:
 			if not declencheurs.has(mot):
 				declencheurs.append(mot)
+	# ⭐⭐⭐⭐⭐ LE SECOND AXE DU « CONTRE » : LE TYPE DE LA CRÉATURE QUI AGIT (13 janv. 2027). Le porteur d'un objet
+	# `bonus_sauvegarde_contre_type` reçoit son montant contre toute attaque ou tout effet venant d'une entité de ce
+	# type — la source est connue quand l'appelant la transmet (ApplicationEffets passe son lanceur).
+	if source_entite != null:
+		var contre_type := cible.get_bonus_de_sauvegarde_contre_type(source_entite.type_entite)
+		if contre_type != 0:
+			total += contre_type
+			var nom := GameConstants.get_nom_type_entite(source_entite.type_entite).to_lower()
+			if not declencheurs.has(nom):
+				declencheurs.append(nom)
 	resultat["valeur"] = total
 	resultat["types"] = declencheurs
 	return resultat
@@ -598,7 +609,7 @@ func resoudre_attaque_contre(attaquant: FicheEntite, defenseur: FicheEntite, nom
 	# CIBLE quand un pouvoir en touche plusieurs (voir BonusConditionnels.du_coup).
 	# ⚠️ AUCUN DÉ N'EST TIRÉ ICI (les formules sont lues à leur moyenne) : le jet qui suit est donc celui d'avant,
 	# dans le même ordre, et `Tests/test_bonus_conditionnels.gd` le prouve à graine égale.
-	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite)
+	var du_peuple := BonusConditionnels.du_coup(attaquant, defenseur, capacite, main_secondaire)
 
 	# ⭐⭐⭐ L'AVANTAGE DU COUP, EN UN SEUL TOTAL (17 déc. 2026) : la CACHETTE (voir Discretion), ce que
 	# L'ATTAQUANT porte (`Statut.avantage_attaque` — un aveugle frappe avec désavantage) et ce que la CIBLE

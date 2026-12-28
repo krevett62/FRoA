@@ -87,7 +87,7 @@ const CIBLES_DE_LA_CIBLE: Array[int] = [
 ## 2026) : « si un tel objet est créé sa description doit l'expliquer en premier lieu » — c'est donc la fiche qui
 ## explique, pas le journal.
 static func du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
-		capacite: FicheCapacite = null) -> Dictionary:
+		capacite: FicheCapacite = null, main_secondaire: bool = false) -> Dictionary:
 	var paquet := {
 		"valeurs": {} as Dictionary,
 		"raisons": [] as Array[String],
@@ -110,6 +110,20 @@ static func du_coup(attaquant: FicheEntite, defenseur: FicheEntite,
 	for entree in entrees_portees_par(defenseur):
 		if entree.correspond([ce_qui_frappe], attaquant.race, attaquant.classe):
 			_ajouter(paquet, entree, false)
+
+	# ⭐⭐⭐⭐⭐ LES BOOST/CURSE À `targettype` PRÉCIS (13 janv. 2027) : ce sont des conditions « contre ce type »,
+	# portées par les états actifs ou les capacités passives des deux combattants. Chacun parle quand l'AUTRE est
+	# du type visé : ce que l'attaquant porte contre le type du défenseur va à ses propres jets, et ce que le
+	# défenseur porte contre le type de l'attaquant va à ses propres défenses. Comme tout le reste ici, ces
+	# montants ne sont lus qu'UNE FOIS par coup et ne tirent aucun dé.
+	for modif in attaquant.modificateurs_contre_le_type(defenseur.type_entite):
+		_ajouter_modificateur_contre_type(paquet, attaquant, modif, true)
+	for modif in defenseur.modificateurs_contre_le_type(attaquant.type_entite):
+		_ajouter_modificateur_contre_type(paquet, defenseur, modif, false)
+
+	# ⭐⭐⭐⭐⭐ LES BONUS PASSIFS D'OBJET « CONTRE » (13 janv. 2027) : les quatre dictionnaires par TYPE D'ENTITÉ et
+	# celui de CA par TYPE D'EFFET/DÉGÂTS (`FicheItem`) se lisent ici, une seule fois par coup, comme le reste.
+	_ajouter_les_bonus_des_objets(paquet, attaquant, defenseur, capacite, main_secondaire)
 
 	return paquet
 
@@ -238,6 +252,96 @@ static func _ajouter(paquet: Dictionary, entree: EffetConditionnel, c_est_le_fra
 		a_parle = true
 	if a_parle:
 		paquet["raisons"].append(_raison(entree))
+
+
+## ⭐⭐⭐ CE QU'UN MODIFICATEUR CONDITIONNEL « CONTRE CE TYPE » AJOUTE À SON PORTEUR : chaque cible d'effet que
+## l'effet vise est rangée dans le camp qui le porte (celui qui frappe ou celui qui encaisse), exactement comme
+## `_ajouter`. ⚠️ `ALL_SAVES` n'est rangé QUE sous sa clé — les système qui lisent une sauvegarde nommée ajoutent
+## déjà `ALL_SAVES` à côté (voir ReglesD20.resoudre_attaque_contre) : l'éclater ici compterait le bonus deux fois.
+static func _ajouter_modificateur_contre_type(paquet: Dictionary, porteur: FicheEntite, modif: Dictionary,
+		c_est_le_frappeur: bool) -> void:
+	var effet: EffetCapacite = modif.get("effet")
+	if effet == null:
+		return
+	var montant := int(modif.get("valeur", 0))
+	if montant == 0:
+		return
+	var cibles := CIBLES_DU_FRAPPEUR if c_est_le_frappeur else CIBLES_DE_LA_CIBLE
+	var a_parle := false
+	for cible in cibles:
+		if effet.cible_stat == GameConstants.EffectTarget.ALL_SAVES \
+				and cible != GameConstants.EffectTarget.ALL_SAVES:
+			continue
+		if not porteur.effet_vise_la_stat(effet, cible):
+			continue
+		var valeurs: Dictionary = paquet["valeurs"]
+		valeurs[cible] = int(valeurs.get(cible, 0)) + montant
+		a_parle = true
+	if a_parle:
+		paquet["raisons"].append("contre %s" % GameConstants.get_nom_type_entite(effet.targettype))
+
+
+## ⭐⭐⭐⭐⭐ LES BONUS D'OBJET « CONTRE » (13 janv. 2027) — le paquet du coup les reçoit UNE FOIS, comme tout le reste.
+##   • CE QUI FRAPPE, contre le TYPE DU DÉFENSEUR : `bonus_attaque_contre_type` (ATTAQUE, et MAGIE pour le d100),
+##     `bonus_degats_contre_type` (DEGATS) ;
+##   • CE QUI ENCAISSE, contre le TYPE DE L'ATTAQUANT : `bonus_classe_armure_contre_type` (AC et DEFENSE),
+##     `bonus_sauvegarde_contre_type` (ALL_SAVES — la porte des sauvegardes l'ajoute à chaque jet) ;
+##   • CE QUI ENCAISSE, contre les TYPES D'EFFET/DÉGÂTS de l'attaque : `bonus_classe_armure_contre` (AC et DEFENSE).
+## ⚠️ AUCUN DÉ : ce sont des entiers de fiche. Les types d'effet subis se déduisent comme pour une sauvegarde — les
+## types de la capacité et de ses effets, ou le type de dégâts de l'arme tenue pour une attaque de base.
+static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEntite, defenseur: FicheEntite,
+		capacite: FicheCapacite, main_secondaire: bool) -> void:
+	var type_du_defenseur := defenseur.type_entite
+	var type_de_l_attaquant := attaquant.type_entite
+	var contre_defenseur := "contre %s" % GameConstants.get_nom_type_entite(type_du_defenseur).to_lower()
+	var contre_attaquant := "contre %s" % GameConstants.get_nom_type_entite(type_de_l_attaquant).to_lower()
+
+	var attaque_vs := attaquant.get_bonus_d_attaque_contre_type(type_du_defenseur)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.ATTAQUE, attaque_vs, contre_defenseur)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.MAGIE, attaque_vs, contre_defenseur)
+	var degats_vs := attaquant.get_bonus_de_degats_contre_type(type_du_defenseur)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEGATS, degats_vs, contre_defenseur)
+
+	var ca_vs := defenseur.get_bonus_de_classe_armure_contre_type(type_de_l_attaquant)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.AC, ca_vs, contre_attaquant)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEFENSE, ca_vs, contre_attaquant)
+	var sauvegarde_vs := defenseur.get_bonus_de_sauvegarde_contre_type(type_de_l_attaquant)
+	_ajouter_un_montant(paquet, GameConstants.EffectTarget.ALL_SAVES, sauvegarde_vs, contre_attaquant)
+
+	var types_subis := _types_de_ce_qui_frappe(attaquant, capacite, main_secondaire)
+	var ca_contre := defenseur.get_bonus_de_classe_armure_contre(types_subis)
+	if ca_contre != 0:
+		var raison := "contre %s" % "/".join(types_subis) if not types_subis.is_empty() else "contre tous types"
+		_ajouter_un_montant(paquet, GameConstants.EffectTarget.AC, ca_contre, raison)
+		_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEFENSE, ca_contre, raison)
+
+
+## LES TYPES D'EFFET/DÉGÂTS QUE CETTE ATTAQUE FAIT SUBIR. Pour une capacité, `ReglesCombat.types_de_la_capacite` les
+## réunit tous (types des effets, type de dégâts, états, catégorie). Pour un coup d'arme ou naturel, c'est le type de
+## dégâts de l'ARME TENUE (ou de la créature) — la même porte que le combat, sans lancer de dé.
+static func _types_de_ce_qui_frappe(attaquant: FicheEntite, capacite: FicheCapacite,
+		main_secondaire: bool) -> Array[String]:
+	if capacite != null:
+		return ReglesCombat.types_de_la_capacite(capacite)
+	var mots: Array[String] = []
+	if attaquant == null:
+		return mots
+	var mot := ReglesCombat.mot_du_type_degats(attaquant.get_type_de_l_attaque_de_base(main_secondaire))
+	if not mot.is_empty():
+		mots.append(mot)
+	return mots
+
+
+## AJOUTE UN MONTANT À UNE CIBLE DU PAQUET, avec sa raison — sans rien faire à zéro, pour qu'un dictionnaire vide ou un
+## objet muet ne laisse aucune trace. ⚠️ Le nom est distinct de `_ajouter`, qui range un `EffetConditionnel`.
+static func _ajouter_un_montant(paquet: Dictionary, cible: GameConstants.EffectTarget, montant: int,
+		raison: String) -> void:
+	if montant == 0:
+		return
+	var valeurs: Dictionary = paquet["valeurs"]
+	valeurs[cible] = int(valeurs.get(cible, 0)) + montant
+	if not (paquet["raisons"] as Array).has(raison):
+		(paquet["raisons"] as Array).append(raison)
 
 
 ## LE MOT D'UNE ENTRÉE, pour lire ce qui a parlé : son campement, puis ce qu'elle regardait. Court, et il vient de la

@@ -465,15 +465,20 @@ func test_le_resultat_rend_les_chiffres_autant_que_les_phrases() -> void:
 ## la difficulté reçue et répond « non, elle n'a pas résisté » — et l'attendu se DÉDUIT de la formule du jeu.
 class ReglesQuiNotentLaDifficulte extends ReglesCombat:
 	var difficulte_vue: int = -1
+	## ⭐⭐⭐ LA SOURCE-ENTITÉ EST TRANSMISE AUSSI (13 janv. 2027) : c'est ce qui permet aux bonus d'objet « contre un
+	## type d'entité » de lire le type du LANCEUR au jet de sauvegarde. L'espion la retient pour que l'essai le prouve.
+	var source_entite_vue: FicheEntite = null
 
 	## ⭐⭐ LA PORTE A CHANGÉ DE NOM (16 déc. 2026) : la couche lit désormais
 	## `details_jet_de_sauvegarde`, qui mesure ET juge d'un seul dé (voir ReglesD20). Un espion qui ne
 	## doublerait que l'ancienne fonction ne serait plus appelé du tout — et l'essai ne prouverait plus
 	## rien, tout en restant vert. C'est le piège des doubles : ils doivent suivre la porte.
 	func details_jet_de_sauvegarde(
-		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null,
+		_source_entite: FicheEntite = null
 	) -> Dictionary:
 		difficulte_vue = difficulte
+		source_entite_vue = _source_entite
 		return {
 			"a_sauvegarde": true, "tire": true, "jet": 1, "valeur": 0,
 			"dd": difficulte, "stat": "reflexe", "reussi": false,
@@ -504,6 +509,10 @@ func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capac
 		regles.difficulte_vue, effet.get_dd(lanceur, cap.niveau_slot, cap),
 		"La difficulté jouée EST celle de l'effet (la formule du jeu, déduite ici)"
 	)
+	_egal(
+		regles.source_entite_vue, lanceur,
+		"⭐⭐ Le lanceur est transmis comme source-entité au jet de sauvegarde"
+	)
 
 	# ⚠️⚠️ ET SANS CAPACITÉ — un piège, un autel, une statue — c'est la difficulté de la SOURCE qui est jouée,
 	# comme avant : c'est la garde qui rend ce pas inerte pour tout ce qui existait.
@@ -516,6 +525,10 @@ func test_la_difficulte_d_une_sauvegarde_vient_de_l_effet_quand_il_y_a_une_capac
 		regles_du_piege.difficulte_vue, 18,
 		"Sans capacité, la difficulté annoncée par la source (18) est celle qui est jouée"
 	)
+	_egal(
+		regles_du_piege.source_entite_vue, null,
+		"…et sans lanceur, aucune source-entité n'est inventée"
+	)
 
 	_fin("La difficulté de sauvegarde vient de l'effet quand une capacité la porte")
 
@@ -527,7 +540,8 @@ class ReglesOuLaCibleResiste extends ReglesCombat:
 	## ⭐⭐ La même porte que l'espion ci-dessus : elle répond « oui, elle a résisté » — avec des nombres,
 	## pour que la phrase du journal ait de quoi s'écrire (voir JournalDeCombat.detail_de_la_sauvegarde).
 	func details_jet_de_sauvegarde(
-		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null
+		_cible: FicheEntite, _effet: EffetCapacite, difficulte: int, _source: FicheCapacite = null,
+		_source_entite: FicheEntite = null
 	) -> Dictionary:
 		return {
 			"a_sauvegarde": true, "tire": true, "jet": 20, "valeur": 0,
@@ -678,7 +692,12 @@ func test_resister_a_un_effet_ne_se_raconte_pas_comme_une_esquive() -> void:
 ## une cible qui n'échappe plus jamais à rien. L'espion ci-dessous EST ce système-là : il ne double que
 ## l'ancienne fonction, et ne détaille rien.
 class ReglesQuiNeDetaillePas extends ReglesCombat:
-	func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int) -> bool:
+	## ⚠️ LA SIGNATURE A SUIVI LE PARENT (13 janv. 2027) : la sauvegarde reçoit aussi la source-entité (l'attaquant),
+	## pour les bonus d'objet « contre un type d'entité ». Un double qui garde l'ancienne signature ne compile plus.
+	func jet_de_sauvegarde_d_effet(
+		_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int, _source: FicheCapacite = null,
+		_source_entite: FicheEntite = null
+	) -> bool:
 		return true
 
 

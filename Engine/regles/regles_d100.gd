@@ -672,7 +672,8 @@ func valeurs_degats(attaquant: FicheEntite, cible: FicheEntite, capacite: FicheC
 	if du_peuple.is_empty():
 		du_peuple = BonusConditionnels.du_coup(attaquant, cible, capacite)
 	var valeur_stat := attaquant.get_stat_totale(params.stat_degats) \
-		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_degats))
+		+ BonusConditionnels.valeur(du_peuple, BonusConditionnels.cible_de_l_attaque_d100(params.stat_degats)) \
+		+ attaquant.get_bonus_de_degats_contre_type(cible.type_entite)
 	var modificateur := DiceUtils.get_value(params.modificateur_degats) if lancer_le_de \
 		else int(round(DiceUtils.get_mean_value(params.modificateur_degats)))
 	var valeur_defense := cible.get_stat_totale(nom_defense) \
@@ -806,7 +807,8 @@ func jet_de_sauvegarde(valeur_statistique: int, seuil: int = SEUIL_SAUVEGARDE_DE
 ## l'effet. La caractéristique est celle que l'effet déclare (`stat_dd`), comme pour la difficulté
 ## du d20 : un poison se défend par la Constitution, un sommeil par le Mental — c'est ce que fait
 ## le VBA, qui ne connaît ni la vigueur ni les réflexes.
-func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int) -> bool:
+func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficulte: int,
+		_source: FicheCapacite = null, _source_entite: FicheEntite = null) -> bool:
 	if cible == null or effet == null:
 		return false
 	# ⚠️ `NONE` (le défaut) veut dire « aucune caractéristique n'aide la cible » : on ne demande

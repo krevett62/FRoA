@@ -291,6 +291,12 @@ func est_un_monstre() -> bool:
 	return race == GameConstants.Races.MONSTRE
 
 
+## ⭐⭐⭐ CETTE ENTITÉ EST-ELLE DU TYPE VISÉ ? `ALL` d'un côté comme de l'autre laisse passer (voir la règle unique
+## `GameConstants.type_entite_correspond`). C'est la porte que lisent le ciblage et l'application des effets.
+func est_du_type_entite(type_vise: GameConstants.TypeEntite) -> bool:
+	return GameConstants.type_entite_correspond(type_vise, type_entite)
+
+
 ## ⭐⭐ LE SPRITE DU COMBAT TACTIQUE (17 déc. 2026) : `sprite_tactique` d'abord (la vue de dessus), `sprite` à
 ## défaut — ⚠️⚠️ MAIS SEULEMENT POUR UN MONSTRE — puis le portrait.
 ##
@@ -359,6 +365,14 @@ func get_animations_tactiques() -> SpriteFrames:
 @export var sous_classe: String = ""
 ## L'ALIGNEMENT de la créature (`GameConstants.Alignements`).
 @export var alignement: GameConstants.Alignements = GameConstants.Alignements.NEUTRAL
+## ⭐⭐⭐⭐⭐ LE TYPE DE CRÉATURE DE CETTE ENTITÉ (`GameConstants.TypeEntite`) — ce qu'elle EST au sens des types
+## de créature du d20 (humanoïde, mort-vivant, dragon, aberration…), et non sa classe ni sa race.
+##
+## ⚠️ LE DÉFAUT EST `HUMANOIDE` : une fiche existante qui ne l'écrit pas est un humanoïde, et le moteur ne change
+## donc rien à ce qu'elle faisait avant. C'est aux données (bestiaire, monstres importés) d'écrire leur vrai type
+## quand il diffère — les morts-vivants, par exemple.
+## ⚠️ `ALL` (dans le même énuméré) est un joker : une entité qui le porte répond à tous les types visés.
+@export var type_entite: GameConstants.TypeEntite = GameConstants.TypeEntite.HUMANOIDE
 
 @export_group("Caractéristiques")
 ## La FORCE de la créature — une BASE : les objets équipés, les états et les dons s'y ajoutent à la lecture (voir `get_stat_totale`).
@@ -1078,6 +1092,55 @@ func get_bonus_de_sauvegarde_contre(types: Array[String]) -> int:
 	var def_race := get_definition_race()
 	if def_race != null:
 		total += ReglesD20.le_bonus_contre_types(def_race.bonus_sauvegarde_contre, types)
+	return total
+
+
+## ⭐⭐⭐⭐⭐ LE BONUS DE CLASSE D'ARMURE CONTRE CERTAINS TYPES D'EFFET OU DE DÉGÂTS (13 janv. 2027) : le pendant « CA »
+## de `get_bonus_de_sauvegarde_contre`. Seuls les OBJETS ÉQUIPÉS en portent aujourd'hui — la fiche lit leur
+## `bonus_classe_armure_contre` avec la MÊME comparaison de types (`ReglesD20.le_bonus_contre_types`), qui joint les
+## types de l'attaque subie (`ReglesCombat.types_de_la_capacite` ou le type de l'arme).
+func get_bonus_de_classe_armure_contre(types: Array[String]) -> int:
+	var total := 0
+	for objet: FicheItem in equipement.values():
+		if objet == null:
+			continue
+		total += ReglesD20.le_bonus_contre_types(objet.bonus_classe_armure_contre, types)
+	return total
+
+
+## ⭐⭐⭐⭐⭐ LES QUATRE BONUS D'OBJET « CONTRE UN TYPE D'ENTITÉ » (13 janv. 2027) : chacun lit le dictionnaire de
+## même nom sur l'équipement porté, et compare sa clé au type fourni par la règle unique
+## `GameConstants.type_entite_correspond` (`ALL` des deux côtés laisse passer). Aucun dé, aucune donnée du catalogue.
+func get_bonus_de_sauvegarde_contre_type(type_entite: GameConstants.TypeEntite) -> int:
+	return _bonus_des_objets_contre_type("bonus_sauvegarde_contre_type", type_entite)
+
+
+func get_bonus_de_classe_armure_contre_type(type_entite: GameConstants.TypeEntite) -> int:
+	return _bonus_des_objets_contre_type("bonus_classe_armure_contre_type", type_entite)
+
+
+func get_bonus_d_attaque_contre_type(type_entite: GameConstants.TypeEntite) -> int:
+	return _bonus_des_objets_contre_type("bonus_attaque_contre_type", type_entite)
+
+
+func get_bonus_de_degats_contre_type(type_entite: GameConstants.TypeEntite) -> int:
+	return _bonus_des_objets_contre_type("bonus_degats_contre_type", type_entite)
+
+
+## LE POINT UNIQUE DES QUATRE LECTURES CI-DESSUS : un objet équipé, son dictionnaire, et le type en face. Un nom de
+## champ inconnu ou un dictionnaire vide rend 0 sans bruit, comme tout le reste des bonus d'objet.
+func _bonus_des_objets_contre_type(champ: String, type_entite: GameConstants.TypeEntite) -> int:
+	var total := 0
+	for objet: FicheItem in equipement.values():
+		if objet == null:
+			continue
+		var brut: Variant = objet.get(champ)
+		if not (brut is Dictionary):
+			continue
+		var dico: Dictionary = brut
+		for cle in dico.keys():
+			if GameConstants.type_entite_correspond(int(cle), type_entite):
+				total += int(dico[cle])
 	return total
 
 
@@ -2749,6 +2812,12 @@ func _modificateurs() -> Array[Dictionary]:
 		var eff: EffetCapacite = etat.effet
 		if eff == null:
 			continue
+		# ⭐⭐⭐ UN BOOST/CURSE À `targettype` PRÉCIS EST UNE CONDITION « CONTRE CE TYPE » (13 janv. 2027) : il ne
+		# compte jamais dans les totaux généraux, mais seulement au moment du coup face à une créature de ce type
+		# (voir `modificateurs_contre_le_type` et `BonusConditionnels`). Sans cette garde, un « +2 en CA contre les
+		# morts-vivants » protégerait tout le monde.
+		if eff.est_un_modificateur_contre_type():
+			continue
 		# ⚠️ UN EFFET PAR TOUR PÈSE SUR LES TOTAUX QUAND IL RONGE UNE VALEUR : « 1d3 PV par tour »
 		# est un poison (il se joue au tour, il n'a rien à faire dans un total qu'on lit hors
 		# combat), mais « −1d3 de Force par tour » est une MALADIE — et c'est bien là qu'elle doit
@@ -2789,6 +2858,10 @@ func _modificateurs() -> Array[Dictionary]:
 			# formule vaut « 1 » ajouterait 1 à la statistique visée par défaut — un don qui donne des PV.
 			if _est_une_immunite(eff.type):
 				continue
+			# ⭐⭐⭐ MÊME RÈGLE QUE POUR LES ÉTATS : un BOOST/CURSE à type précis est conditionnel et ne compte
+			# que contre ce type (voir `modificateurs_contre_le_type`).
+			if eff.est_un_modificateur_contre_type():
+				continue
 			liste.append({
 			"effet": eff,
 			"valeur": _valeur_de_don(eff, cap),
@@ -2800,6 +2873,50 @@ func _modificateurs() -> Array[Dictionary]:
 			"niveau": maxi(1, eff.niveau_effet) if eff.niveau_effet > 0 else maxi(1, cap.niveau_slot),
 			"est_un_etat": false,
 		})
+	return liste
+
+
+## ⭐⭐⭐⭐⭐ LES MODIFICATEURS CONDITIONNELS « CONTRE CE TYPE » (13 janv. 2027) : les BOOST/CURSE portés par les états
+## actifs ou les capacités passives dont le `targettype` est précis et correspond au type EN FACE. C'est le pendant
+## typé de `_modificateurs()` : ces effets ne pèsent pas sur les totaux généraux (les deux fonctions les écartent),
+## et c'est `BonusConditionnels.du_coup` qui les lit quand un adversaire de ce type est connu.
+##
+## Entrée : { "effet": EffetCapacite, "valeur": int SIGNÉE, "source": String, "est_un_etat": bool }.
+## ⚠️ La valeur signée suit exactement la convention de `_modificateurs()` (positive pour BOOST, négative pour
+## CURSE) et celle de `_valeur_de_don()` pour une capacité passive.
+func modificateurs_contre_le_type(type_vise: GameConstants.TypeEntite) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	for etat in etats_actifs:
+		var eff: EffetCapacite = etat.get("effet")
+		if eff == null or not eff.est_un_modificateur_contre_type():
+			continue
+		if not eff.correspond_au_type(type_vise):
+			continue
+		var valeur := int(etat.get("valeur", 0))
+		liste.append({
+			"effet": eff,
+			"valeur": valeur if eff.type == GameConstants.Effect.BOOST else -valeur,
+			"source": str(etat.get("nom", "")),
+			"est_un_etat": true,
+		})
+	for cap in get_capacites_passives():
+		if cap == null:
+			continue
+		for paquet in [cap.effets, cap.effets_hit, cap.effets_miss]:
+			for element in paquet:
+				var eff: EffetCapacite = element
+				if eff == null or eff.declencher_chaque_tour:
+					continue
+				if not eff.est_un_modificateur_contre_type():
+					continue
+				if not eff.correspond_au_type(type_vise):
+					continue
+				liste.append({
+					"effet": eff,
+					"valeur": _valeur_de_don(eff, cap),
+					"source": cap.nom,
+					"est_un_etat": false,
+				})
 	return liste
 
 
@@ -2905,6 +3022,12 @@ func _bonus_d_un_objet(item: FicheItem, nom_stat: String) -> int:
 		"survie": return item.bonus_survie
 		"personnalite": return item.bonus_personnalite
 	return 0
+
+
+## PORTE PUBLIQUE DE `_vise_la_stat` : un autre module (`BonusConditionnels`) doit savoir quelles cibles d'effet un
+## BOOST/CURSE conditionnel touche, en lisant exactement la même règle que les totaux.
+func effet_vise_la_stat(effet: EffetCapacite, cible: GameConstants.EffectTarget) -> bool:
+	return effet != null and _vise_la_stat(effet, cible)
 
 
 ## Vrai si un EFFET touche une valeur du jeu : la valeur elle-même, « toutes les caractéristiques »
@@ -6603,8 +6726,16 @@ func get_attaques_de_la_main_secondaire() -> int:
 ##
 ## ⚠️ Le paramètre ne s'appelle PAS `degats` : la fiche a un champ de ce nom (ses dégâts naturels),
 ## et Godot signale alors un masquage.
-func degats_augmentes(montant: int) -> int:
-	return maxi(0, montant + get_stat_totale("degats"))
+##
+## ⭐⭐⭐⭐⭐ LA CIBLE EST FACULTATIVE (13 janv. 2027) : quand on la connaît, les bonus d'objet « contre un type
+## d'entité » (`bonus_degats_contre_type`) s'ajoutent ici, au même titre que `bonus_degats`. C'est le chemin des sorts
+## et des effets (`ApplicationEffets`) ; le coup d'arme, lui, les reçoit déjà par `BonusConditionnels.du_coup` — sans
+## cible, rien ne change pour les appelants qui ne la connaissent pas (un aperçu de fiche, un calcul de valeur seul).
+func degats_augmentes(montant: int, cible: FicheEntite = null) -> int:
+	var bonus := get_stat_totale("degats")
+	if cible != null:
+		bonus += get_bonus_de_degats_contre_type(cible.type_entite)
+	return maxi(0, montant + bonus)
 
 
 ## ⭐ LA VALEUR D'UN EFFET QU'ELLE LANCE : ses dés (avec ses deux croissances, voir
@@ -8381,6 +8512,10 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 		niveau_lanceur: int = 0, niveau_slot: int = -1, bonus_du_jet: int = 0,
 		niveau_sort: int = 0) -> String:
 	if effet == null:
+		return ""
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE L'EFFET (12 janv. 2027) : un effet qui vise un type précis ne touche pas les
+	# autres entités, hors combat comme en combat (camp, temple, événement de voyage, piège, terrain).
+	if not effet.s_applique_a_l_entite(self):
 		return ""
 
 	# ⭐⭐⭐⭐⭐ LA FORMULE EFFECTIVE, ET NON LA FORMULE NUE (25 déc. 2026) : hors combat comme en combat, une valeur

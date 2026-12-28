@@ -649,6 +649,21 @@ static func lancer_une_capacite(
 		rapport["raison"] = "rien à lancer"
 		return rapport
 
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : une capacité dont le `targettype` n'est pas `ALL` ne
+	# retient que les cibles de ce type. Si aucune ne correspond, rien n'est payé ni lancé — comme pour une cible
+	# hors de portée — et la raison est donnée à l'écran. Quand le type vaut `ALL`, la liste passe telle quelle.
+	var cibles_retenues: Array[FicheEntite] = []
+	if cap.targettype == GameConstants.TypeEntite.ALL:
+		cibles_retenues.append_array(cibles)
+	else:
+		for cible in cibles:
+			if cible != null and cap.accepte_l_entite(cible):
+				cibles_retenues.append(cible)
+		if cibles_retenues.is_empty() and not cibles.is_empty():
+			rapport["raison"] = "aucune cible du type visé (%s)" \
+				% GameConstants.get_nom_type_entite(cap.targettype)
+			return rapport
+
 	# ⭐⭐⭐ LE PATRON DE LA CAPACITÉ PASSE EN PREMIER (18 déc. 2026, contrat de l'auteur : « "vrai" on a terminé
 	# l'exécution du sort/capacité et on arrête là ; "faux" le spécifique s'est exécuté et EN PLUS on exécute le
 	# générique s'il y en a »). ⚠️ C'est le contrat du CLASSEUR, que le moteur applique déjà pour les IA de monstre
@@ -658,7 +673,7 @@ static func lancer_une_capacite(
 	# ⚠️ LA PORTE EST ICI, ET PAS DANS UN ÉCRAN : le couloir et le plateau exécutent par cette fonction (le couloir
 	# pendant la résolution de la manche), donc une capacité scriptée se comporte pareil des deux côtés. Et sans
 	# patron — tout le catalogue aujourd'hui —, elle ne fait que traverser : le générique suit, à l'identique.
-	if PatronsDeCapacite.executer(cap, lanceur, cibles, regles, rapport):
+	if PatronsDeCapacite.executer(cap, lanceur, cibles_retenues, regles, rapport):
 		return rapport
 	# ⭐⭐⭐ LE d100 PASSE PAR LA MÊME VOIE QUE LE d20 DEPUIS LE 16 déc. 2026, et ce refus est ce qui l'en empêchait.
 	# Demande de l'auteur : « je ne parviens pas à lancer des pouvoirs en d100, ça bloque […] il faut laisser la
@@ -696,7 +711,7 @@ static func lancer_une_capacite(
 
 	var phrases: Array[String] = []
 	var par_cible: Array[Dictionary] = []
-	for cible in cibles:
+	for cible in cibles_retenues:
 		if cible == null:
 			continue
 		# ⭐⭐⭐ UN MORT SE RELÈVE QUAND LE POUVOIR LE VISE (17 déc. 2026 — retour de l'auteur : « j'ai toujours un

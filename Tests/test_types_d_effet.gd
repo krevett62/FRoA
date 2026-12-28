@@ -241,6 +241,7 @@ func _dictionnaires_a_menu() -> Array:
 		[DefinitionClasse.new(), "bonus_sauvegarde_contre"],
 		[DefinitionRace.new(), "bonus_sauvegarde_contre"],
 		[FicheItem.new(), "bonus_sauvegarde_contre"],
+		[FicheItem.new(), "bonus_classe_armure_contre"],
 	]
 
 

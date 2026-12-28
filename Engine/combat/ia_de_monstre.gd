@@ -116,14 +116,16 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 	if not sorts_soin.is_empty():
 		var sort_soin := tirer_selon_poids(sorts_soin, monstre)
 		# ⚠️ SUR MOI : sous 45 % de mes PV, et pas à tous les coups (90 %).
-		if sort_soin != null \
+		if sort_soin != null and sort_soin.accepte_l_entite(monstre) \
 				and float(monstre.pv_actuels) / float(maxi(1, monstre.get_pv_max_totale())) <= 0.45 \
 				and DiceUtils.random_int(1, 100) <= 90:
 			return { "capacite": sort_soin, "cibles": [monstre], "sur_allie": true }
 		# ⚠️ SUR UN ALLIÉ BLESSÉ : le blessé se cherche ICI, entre les deux tests — c'est ce tirage-là, à cet
 		# endroit-là, que l'écran classique faisait ; le déplacer changerait la suite des dés d'un tour.
 		var allie_blesse: FicheEntite = trouver_un_allie_blesse.call()
-		if sort_soin != null and allie_blesse != null and DiceUtils.random_int(1, 100) <= 70:
+		if sort_soin != null and allie_blesse != null \
+				and sort_soin.accepte_l_entite(allie_blesse) \
+				and DiceUtils.random_int(1, 100) <= 70:
 			return { "capacite": sort_soin, "cibles": [allie_blesse], "sur_allie": true }
 
 	# ---------------------------------------------------------------------------------------------
@@ -143,7 +145,8 @@ static func pouvoir_du_tour(regles: RefCounted, monstre: FicheEntite,
 			sorts_renfort.append(c)
 	if not sorts_renfort.is_empty() and DiceUtils.random_int(1, 100) <= seuil_de_renfort(monstre):
 		var sort_renfort := tirer_selon_poids(sorts_renfort, monstre)
-		if sort_renfort != null and not a_deja_ce_renfort(monstre, sort_renfort):
+		if sort_renfort != null and sort_renfort.accepte_l_entite(monstre) \
+				and not a_deja_ce_renfort(monstre, sort_renfort):
 			return { "capacite": sort_renfort, "cibles": [monstre], "sur_allie": true }
 
 	# ---------------------------------------------------------------------------------------------

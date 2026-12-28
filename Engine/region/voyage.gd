@@ -486,6 +486,10 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		if effet == null:
 			continue
 		for cible in get_cibles(evenement, membres):
+			# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE L'EFFET (12 janv. 2027) : un événement dont un effet vise un type précis
+			# ne le fait subir qu'à ce type, dégâts compris.
+			if not effet.s_applique_a_l_entite(cible):
+				continue
 			var lignes := PackedStringArray()
 			if effet.type == GameConstants.Effect.DAMAGE:
 				# Hors combat, le moteur refuse les dégâts (personne à frapper) : une

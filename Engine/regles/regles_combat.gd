@@ -299,11 +299,7 @@ static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null)
 	for mot in ecrits:
 		_ajouter_un_type(mots, mot)
 	# LE TYPE DE DÉGÂTS : le nom du membre de l'énumération, en minuscules (« FEU » → « feu »).
-	if effet.type_degats != GameConstants.TypeDegats.AUCUN:
-		var noms := GameConstants.TypeDegats.keys()
-		var index := int(effet.type_degats)
-		if index >= 0 and index < noms.size():
-			_ajouter_un_type(mots, str(noms[index]))
+	_ajouter_un_type(mots, mot_du_type_degats(effet.type_degats))
 	# L'ÉTAT QU'IL POSE (le mot est déjà celui du catalogue). ⚠️ UN PAR ÉTAT (5 janv. 2027) : un effet en porte autant
 	# qu'il veut, et les mots d'immunité d'une cible couvrent donc chacun d'eux.
 	# ⚠️⚠️ ET LA FAMILLE QU'UN EFFET D'IMMUNITÉ NOMMAIT N'EST PLUS AJOUTÉE ICI (7 janv. 2027) : le champ `type_statuts`
@@ -317,12 +313,53 @@ static func types_de_l_effet(effet: EffetCapacite, source: FicheCapacite = null)
 	# « SPELL » ET « OBJET » : la catégorie de la capacité d'origine. Les deux mots sont ceux de l'auteur, et
 	# ils s'écrivent tels quels dans une liste de types (« +2 contre les sorts », « +2 contre les objets ») —
 	# voir FicheCapacite.categorie, où « Objet » est la cinquième entrée.
-	if source != null:
-		if source.categorie == "Sort":
-			_ajouter_un_type(mots, "spell")
-		elif source.categorie == "Objet":
-			_ajouter_un_type(mots, "objet")
+	_ajouter_la_categorie(mots, source)
 	return mots
+
+
+## ⭐⭐⭐⭐⭐ LES TYPES DE TOUT CE QU'UNE CAPACITÉ ENVOIE (13 janv. 2027) — ce que lit le bonus de CA « contre le feu »,
+## « contre les sorts » ou « contre le poison » (voir `FicheItem.bonus_classe_armure_contre`). Réunit les types de la
+## capacité elle-même, sa CATÉGORIE (« spell »/« objet »), puis, pour chacun de ses effets, ce que `types_de_l_effet`
+## en déduit : ses propres types, son type de dégâts, ses états infligés. ⚠️ Une capacité sans effet garde quand même
+## ses types et sa catégorie ; une capacité qui en porte plusieurs (un sort qui brûle ET étourdit) les fait tous parler.
+static func types_de_la_capacite(capacite: FicheCapacite) -> Array[String]:
+	var mots: Array[String] = []
+	if capacite == null:
+		return mots
+	for mot in capacite.types:
+		_ajouter_un_type(mots, mot)
+	_ajouter_la_categorie(mots, capacite)
+	for paquet in [capacite.effets, capacite.effets_hit, capacite.effets_miss]:
+		for element in paquet:
+			var effet: EffetCapacite = element
+			if effet == null:
+				continue
+			for mot in types_de_l_effet(effet, capacite):
+				_ajouter_un_type(mots, mot)
+	return mots
+
+
+## LE MOT D'UN TYPE DE DÉGÂTS DANS LA LANGUE DES TYPES (« FEU » → « feu »), ou "" pour `AUCUN` — qui n'est pas un type.
+## ⚠️ Une seule lecture pour tout le projet : `types_de_l_effet` et les bonus « contre un type d'effet » d'une arme
+## partagent ce mot, et ne peuvent donc pas diverger.
+static func mot_du_type_degats(type_degats: GameConstants.TypeDegats) -> String:
+	if type_degats == GameConstants.TypeDegats.AUCUN:
+		return ""
+	var noms := GameConstants.TypeDegats.keys()
+	var index := int(type_degats)
+	if index < 0 or index >= noms.size():
+		return ""
+	return str(noms[index]).to_lower()
+
+
+## Ajoute « spell » ou « objet » quand la capacité source se déclare dans cette catégorie.
+static func _ajouter_la_categorie(mots: Array[String], source: FicheCapacite) -> void:
+	if source == null:
+		return
+	if source.categorie == "Sort":
+		_ajouter_un_type(mots, "spell")
+	elif source.categorie == "Objet":
+		_ajouter_un_type(mots, "objet")
 
 
 ## Ajoute un mot de type s'il dit quelque chose : les espaces autour et la casse ne comptent pas, et un mot
@@ -453,6 +490,11 @@ func element_touche(_attaquant: FicheEntite, capacite: FicheCapacite = null) -> 
 ## ParametresD100 (« une créature immunisée au feu reste touchable par un sort de feu »).
 func la_cible_repond_au_pouvoir(attaquant: FicheEntite, capacite: FicheCapacite, cible: FicheEntite) -> bool:
 	if cible == null:
+		return false
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ (12 janv. 2027) : une capacité dont le `targettype` vise un type précis ne « répond »
+	# que sur les créatures de ce type. L'IA des deux écrans lit cette porte avant de gaspiller un tour ; une
+	# capacité `ALL` (le défaut) laisse tout le monde passer, comme avant.
+	if capacite != null and not capacite.accepte_l_entite(cible):
 		return false
 	# ⭐⭐⭐ ET ELLE PEUT ÉCARTER LE POUVOIR ENTIER (21 déc. 2026) : une immunité à CETTE capacité, ou aux sorts
 	# de ce niveau d'emplacement. C'est la même question que le classeur pose avec ses facteurs — « cette cible
@@ -650,7 +692,8 @@ static func pour_systeme(systeme: GameConstants.SystemeRegles, mode: int = -1) -
 ##
 ## L'interface rend false — « pas de résistance » est le comportement sûr : un système qui n'a pas
 ## ce concept ne fait rien échouer en silence.
-func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int) -> bool:
+func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _difficulte: int,
+		_source: FicheCapacite = null, _source_entite: FicheEntite = null) -> bool:
 	return false
 
 
@@ -674,7 +717,7 @@ func jet_de_sauvegarde_d_effet(_cible: FicheEntite, _effet: EffetCapacite, _diff
 ## BONUS CONDITIONNELS (les types d'un effet se lisent aussi sur sa capacité — voir `types_de_l_effet`). La
 ## base l'ignore, et elle est facultative pour que rien ne casse chez ceux qui ne l'ont pas.
 func details_jet_de_sauvegarde(_cible: FicheEntite, _effet: EffetCapacite, difficulte: int,
-		_source: FicheCapacite = null) -> Dictionary:
+		_source: FicheCapacite = null, _source_entite: FicheEntite = null) -> Dictionary:
 	return {
 		"a_sauvegarde": false, "tire": false, "jet": 0, "valeur": 0,
 		"dd": difficulte, "stat": "", "reussi": false,

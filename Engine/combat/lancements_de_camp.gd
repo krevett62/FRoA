@@ -92,17 +92,26 @@ static func cibles_possibles(cap: FicheCapacite, perso: FicheEntite,
 
 	match cap.cible:
 		GameConstants.Target.SELF:
-			lancements.append({ "libelle": "Lancer sur %s (soi)" % perso.nom, "cibles": [perso] })
+			if cap.accepte_l_entite(perso):
+				lancements.append({ "libelle": "Lancer sur %s (soi)" % perso.nom, "cibles": [perso] })
 		GameConstants.Target.ALL_ALLY:
-			if not membres.is_empty():
+			# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : seuls les membres de son `targettype` sont
+			# proposés. Quand il vaut `ALL` (le défaut), la liste est celle d'avant, sans filtre.
+			var compatibles: Array[FicheEntite] = []
+			for membre in membres:
+				if cap.accepte_l_entite(membre):
+					compatibles.append(membre)
+			if not compatibles.is_empty():
 				# ⭐ Seul à pouvoir en profiter (aucune équipe : voir cibles_pour), le sort ne dit pas
 				# « toute l'équipe (1) » — il NOMME la personne, comme tous les autres sorts de la liste.
-				var libelle := "Lancer sur toute l'équipe (%d)" % membres.size()
-				if membres.size() == 1:
-					libelle = "Lancer sur %s (soi)" % membres[0].nom
-				lancements.append({ "libelle": libelle, "cibles": membres })
+				var libelle := "Lancer sur toute l'équipe (%d)" % compatibles.size()
+				if compatibles.size() == 1:
+					libelle = "Lancer sur %s (soi)" % compatibles[0].nom
+				lancements.append({ "libelle": libelle, "cibles": compatibles })
 		GameConstants.Target.ALLY:
 			for membre in membres:
+				if not cap.accepte_l_entite(membre):
+					continue
 				var libelle := "Lancer sur %s" % membre.nom
 				if membre == perso:
 					libelle += " (soi)"
@@ -133,6 +142,20 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 	if perso == null or cap == null:
 		return rapport
 
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : aucune cible compatible veut dire aucun lancement,
+	# donc ni parchemin perdu ni coût payé. Le filtre est le même que celui de `cibles_possibles`.
+	var cibles_retenues: Array[FicheEntite] = []
+	if cap.targettype == GameConstants.TypeEntite.ALL:
+		for cible in cibles:
+			if cible is FicheEntite:
+				cibles_retenues.append(cible)
+	else:
+		for cible in cibles:
+			if cible is FicheEntite and cap.accepte_l_entite(cible):
+				cibles_retenues.append(cible)
+		if cibles_retenues.is_empty() and not cibles.is_empty():
+			return rapport
+
 	# ⭐⭐⭐ UN PARCHEMIN QU'ON NE MAÎTRISE PAS SE FORCE (règle de l'auteur, 9 déc. 2026 : « si le sort est dans
 	# la liste de la classe et que le personnage a le niveau requis pas besoin de jet ; sinon le jet est
 	# nécessaire »). ⚠️ LE JET PASSE AVANT TOUT LE RESTE : un échec PERD le parchemin et ne lance rien, donc
@@ -161,7 +184,7 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 	for phrase in perso.vider_messages():
 		phrases.append(phrase)
 
-	for cible in cibles:
+	for cible in cibles_retenues:
 		if cible == null:
 			continue
 		# ⭐ UN MORT NE SE RELÈVE PAS PAR MÉGARDE : viser un corps doit se DÉCLARER, exactement comme

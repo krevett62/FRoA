@@ -92,6 +92,20 @@ static func appliquer_et_rendre(
 	# passer ce cas depuis toujours (« rien à faire » y vaut `effets.is_empty() ET statut vide »).
 	if (effets.is_empty() and statut.strip_edges().is_empty()) or cibles.is_empty():
 		return resultat
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : une capacité dont le `targettype` n'est pas `ALL` ne
+	# touche QUE les créatures de ce type. Le ciblage des écrans, de l'IA et du camp l'a déjà filtré ; cette garde
+	# est la seconde porte, celle qui protège aussi les appels directs, les zones et les pièges.
+	var cibles_hors_type: Array[FicheEntite] = []
+	if capacite != null and capacite.targettype != GameConstants.TypeEntite.ALL:
+		for membre in cibles:
+			if membre == null:
+				continue
+			if not capacite.accepte_l_entite(membre):
+				cibles_hors_type.append(membre)
+				resultat.phrases.append("  %s n'est pas du type visé (%s)" % [
+					_le_nom(membre, les_heros),
+					GameConstants.get_nom_type_entite(capacite.targettype),
+				])
 	# ⭐⭐⭐ UN EFFET « RIPOSTE » NE S'APPLIQUE PAS MAINTENANT : IL S'INSCRIT SUR LA CIBLE (17 déc. 2026, seconde
 	# porte de la riposte, demande de l'auteur : « un bouclier de feu qui procure 50 % de résistance (fixe) et 1d6
 	# dégâts de riposte PAR NIVEAU du lanceur — on crée une capacité active avec 2 effets (durée X rounds) »).
@@ -130,7 +144,7 @@ static func appliquer_et_rendre(
 	var protections: Dictionary = {}
 	if capacite != null:
 		for membre in cibles:
-			if membre == null:
+			if membre == null or cibles_hors_type.has(membre):
 				continue
 			var ecarte := membre.ecarte_la_capacite(capacite, niveau_depense)
 			var protection := GameConstants.ProtectionMagique.AUCUNE
@@ -185,9 +199,22 @@ static func appliquer_et_rendre(
 			resultat.phrases.append_array(renvoye.phrases)
 
 	for membre in cibles:
-		if cibles_ecartees.has(membre):
+		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre):
 			continue
 		for effet in effets_a_appliquer:
+			# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE L'EFFET (12 janv. 2027) : un effet dont le `targettype` vise un type précis
+			# ne s'applique qu'à ce type, même quand la capacité prend tout le monde. On le DIT au journal, sans quoi
+			# un effet qui ne fait rien ressemble à un défaut du moteur.
+			if not effet.s_applique_a_l_entite(membre):
+				var phrase_hors_type: Array[String] = [
+					"  %s n'est pas du type visé (%s)" % [
+						_le_nom(membre, les_heros),
+						GameConstants.get_nom_type_entite(effet.targettype),
+					]
+				]
+				var etat_hors_type := resultat._instantane(membre)
+				resultat.ajouter(membre, effet, phrase_hors_type, etat_hors_type, etat_hors_type, false)
+				continue
 			# ⭐⭐⭐⭐⭐ UNE CIBLE INSONSIBLE AUX TYPES DE CET EFFET N'EN REÇOIT RIEN (7 janv. 2027) : c'est la porte
 			# de `IMMUNITE_TYPES` — « insensible aux sorts », « insensible aux effets psychiques » —, et elle se
 			# demande EFFET PAR EFFET, là où `IMMUNITE_CAPACITE` écarte la capacité ENTIÈRE plus haut. Un sort qui
@@ -213,7 +240,7 @@ static func appliquer_et_rendre(
 	var identifiant := statut.strip_edges()
 	var portes_par_les_effets := etats_portes_par_les_effets(effets)
 	for membre in cibles:
-		if cibles_ecartees.has(membre):
+		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre):
 			continue
 		# ⚠️⚠️ PAS DE DOUBLE POSE : dès qu'un EFFET de la liste porte lui-même cet état (voir
 		# EffetCapacite.les_etats_infliges), c'est LUI qui le pose — avec ses chances — et le `statut` de la
@@ -243,7 +270,8 @@ static func appliquer_et_rendre(
 	# riposter. ⚠️ Et on ne riposte ni sur soi-même (un soin qui se vise), ni sur un mort.
 	if lanceur != null and lanceur.est_vivant() and _est_une_attaque(regles, capacite, effets):
 		for membre in cibles:
-			if membre == null or membre == lanceur or not membre.est_vivant():
+			if membre == null or membre == lanceur or not membre.est_vivant() \
+					or cibles_hors_type.has(membre):
 				continue
 			for riposte in _les_ripostes_de(membre):
 				var effets_de_riposte: Array = riposte["effets"]
@@ -252,7 +280,7 @@ static func appliquer_et_rendre(
 					resultat.phrases.append("Riposte de %s !" % nom_de_riposte)
 					for element in effets_de_riposte:
 						var effet_de_riposte: EffetCapacite = element
-						if effet_de_riposte == null:
+						if effet_de_riposte == null or not effet_de_riposte.s_applique_a_l_entite(lanceur):
 							continue
 						var avant_riposte := resultat._instantane(lanceur)
 						var ici_riposte: Array[String] = _appliquer_un_effet(
@@ -278,7 +306,7 @@ static func appliquer_et_rendre(
 	# aussi ce qu'elle vient de recevoir, un bouclier riposterait sur le coup même qui l'a posé.
 	for membre in cibles:
 		for riposte in ripostes_a_inscrire:
-			if membre == null or not membre.est_vivant():
+			if membre == null or not membre.est_vivant() or cibles_hors_type.has(membre):
 				continue
 			# ⭐⭐⭐ LES DEUX PORTES DU LANCEUR (25 déc. 2026) : une riposte grandit avec le niveau de celui qui
 			# l'a posée, et avec un « slot scaling bonus » — les mêmes règles que le sort dont elle vient.
@@ -581,7 +609,8 @@ static func _appliquer_un_effet(
 		var dd := dd_sauvegarde
 		if capacite != null and lanceur != null:
 			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
-		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(membre, pour_le_jet, dd, capacite)
+		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(
+			membre, pour_le_jet, dd, capacite, lanceur)
 		detail_sauvegarde = JournalDeCombat.detail_de_la_sauvegarde(details_sauvegarde)
 		# ⭐⭐⭐ LE VERDICT, ET LA PORTE DE SECOURS (16 déc. 2026). Un système qui ne DÉTAILLE pas ses
 		# sauvegardes est jugé par SA fonction, exactement comme avant : le d100 a la sienne, et elle roule
@@ -673,7 +702,9 @@ static func _appliquer_un_effet(
 			# et c'est ce qui rend « quelle que soit la méthode » vrai (voir combat.gd). Il ne s'applique qu'aux
 			# POINTS DE VIE : vider une réserve de mana n'est pas blesser.
 			if effet.cible_stat == GameConstants.EffectTarget.HP and lanceur != null:
-				brut = lanceur.degats_augmentes(brut)
+				# ⭐⭐⭐⭐⭐ LA CIBLE EST TRANSMISE (13 janv. 2027) : les bonus d'objet « contre un type d'entité »
+				# (`FicheItem.bonus_degats_contre_type`) s'ajoutent comme le `bonus_degats`, et pour les sorts aussi.
+				brut = lanceur.degats_augmentes(brut, membre)
 			# ⭐⭐⭐ LES DÉGÂTS NE VISENT PAS TOUJOURS LES POINTS DE VIE : c'est l'effet qui déclare sa cible. Une
 			# réserve (MP, SP) se retire TELLE QUELLE — une résistance physique n'a pas à réduire un drainage de
 			# mana, et c'est la règle de l'écran d'origine. ⚠️ Sans cette branche, un drainage de mana blessait

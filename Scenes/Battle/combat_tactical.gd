@@ -3084,6 +3084,10 @@ func _portee_de_visee_d_une_zone(cap: FicheCapacite) -> int:
 func _le_pouvoir_peut_viser(cap: FicheCapacite, lanceur: FicheEntite, vise: FicheEntite) -> bool:
 	if cap == null or lanceur == null or vise == null:
 		return false
+	# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : un pouvoir dont le `targettype` vise un type précis
+	# ne peut désigner que les créatures de ce type — c'est la même porte que le ciblage du couloir et du camp.
+	if not cap.accepte_l_entite(vise):
+		return false
 	var meme_camp := plateau.camp_de(vise) == plateau.camp_de(lanceur)
 	# ⭐⭐⭐ CE QUE LE PLATEAU PEUT PRENDRE SE LIT SUR `cible_plateau` (15 déc. 2026, décision de l'auteur), ET
 	# SURTOUT PAS SUR `cible` : le classeur visait un GROUPE, le plateau prend des créatures CASE PAR CASE. La
@@ -4728,6 +4732,10 @@ func _cibles_a_portee_par_le_pouvoir(monstre: FicheEntite, cap: FicheCapacite) -
 			continue
 		if plateau.camp_de(autre) == plateau.camp_de(monstre):
 			continue
+		# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : une créature d'un autre type n'est pas une
+		# cible de ce pouvoir, même si elle est du camp adverse et à portée.
+		if not cap.accepte_l_entite(autre):
+			continue
 		# ⚠️⚠️ LA DISTANCE DES CORPS, PAS CELLE DES ORIGINES (16 déc. 2026 — voir la même correction dans
 		# `_le_pouvoir_part_d_ici`, qui portait l'aberration identique) : de coin à coin, un grand corps
 		# croyait sa cible plus loin qu'elle ne l'est.
@@ -4811,6 +4819,8 @@ func _le_pouvoir_part_d_ici(monstre: FicheEntite, capacite: FicheCapacite) -> bo
 		if autre == null or autre == monstre or not autre.est_vivant():
 			continue
 		if plateau.camp_de(autre) == plateau.camp_de(monstre):
+			continue
+		if not capacite.accepte_l_entite(autre):
 			continue
 		var ecart := plateau.distance_des_corps(
 			mienne, plateau.taille_de(monstre), plateau.origine_de(autre), plateau.taille_de(autre)
@@ -4901,6 +4911,8 @@ func _couverture_depuis(cellule: Vector2i, monstre: FicheEntite, zones: Array) -
 				continue
 			if plateau.camp_de(autre) == plateau.camp_de(monstre):
 				continue
+			if not cap.accepte_l_entite(autre):
+				continue
 			var ancre := plateau.origine_de(autre)
 			if ancre == Vector2i(-1, -1) or PlateauTactique.distance(cellule, ancre) > portee:
 				continue
@@ -4925,6 +4937,8 @@ func _ennemis_touches_par(
 			if autre == null or autre == monstre or not autre.est_vivant():
 				continue
 			if plateau.camp_de(autre) == plateau.camp_de(monstre):
+				continue
+			if not cap.accepte_l_entite(autre):
 				continue
 			if plateau.origine_de(autre) == case_visee:
 				touches += 1
@@ -4959,6 +4973,10 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 					continue
 				for autre in plateaux_occupants():
 					if autre == null or not autre.est_vivant() or plateau.origine_de(autre) != cellule:
+						continue
+					# ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ DE LA CAPACITÉ (12 janv. 2027) : ce que le pouvoir ne peut pas
+					# prendre ne compte ni comme ennemi ni comme allié dans le choix de la case.
+					if not cap.accepte_l_entite(autre):
 						continue
 					if autre == monstre or plateau.camp_de(autre) == plateau.camp_de(monstre):
 						allies += 1

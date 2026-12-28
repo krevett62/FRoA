@@ -172,6 +172,23 @@ func test_chaque_catalogue_alimente_ses_cles() -> void:
 		_cles_proposees(monstre, "caracteristiques_maitrisees"), GameConstants.STATS_SYSTEME_D20,
 		"⭐⭐⭐⭐⭐ Une créature dit QUELLE caractéristique porte ses sauvegardes maîtrisées, parmi les six du d20"
 	)
+	# ⭐⭐⭐⭐⭐ LES QUATRE DICTIONNAIRES D'OBJET « CONTRE UN TYPE D'ENTITÉ » (13 janv. 2027) : leurs clés sont les
+	# valeurs de `GameConstants.TypeEntite`, proposées par leur NOM et à LEUR RANG — comme les types de dégâts.
+	var attendus_types: Array = []
+	for type_entite in GameConstants.TypeEntite.values():
+		attendus_types.append([GameConstants.get_nom_type_entite(type_entite), type_entite])
+	for champ: String in ["bonus_sauvegarde_contre_type", "bonus_classe_armure_contre_type",
+			"bonus_attaque_contre_type", "bonus_degats_contre_type"]:
+		var objet := FicheItem.new()
+		_verifier(_est_outil(objet), "⭐⭐ FicheItem est `@tool` pour « %s »" % champ)
+		_egal(
+			_mots_et_rangs(objet, champ), attendus_types,
+			"⭐⭐⭐⭐ « %s » propose chaque type d'entité par son nom AVEC son rang" % champ
+		)
+		_verifier(
+			_lisible_par_l_editeur(_indices_de(objet, champ)),
+			"⭐⭐⭐ …et F10 sait l'éditer (clés entières simples, montants entiers)"
+		)
 	_fin(titre)
 
 

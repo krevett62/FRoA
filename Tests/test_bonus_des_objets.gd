@@ -226,3 +226,95 @@ func test_un_objet_qui_refuse_l_armure() -> void:
 
 	GameState.systeme_de_regles = systeme
 	_fin(nom)
+
+
+## ==============================================================================
+## 4. LA CA CONTRE UN TYPE D'EFFET OU DE DÉGÂTS (13 janv. 2027)
+## ==============================================================================
+
+## ⭐⭐⭐⭐⭐ « DE LA MÊME FAÇON QUE POUR LES SAUVEGARDES, "AC CONTRE" » (13 janv. 2027) : `bonus_classe_armure_contre`
+## est le dictionnaire jumeau de `bonus_sauvegarde_contre`, mais pour la CA (et la Défense du d100). L'essai prouve le
+## MÉCANISME de bout en bout : un anneau porté par la cible change la défense que le coup vise, contre le type subi et
+## seulement lui — que ce type vienne d'un effet de capacité (`type_degats`) ou du coup d'arme tenu.
+func test_un_objet_protege_contre_un_type_d_effet_ou_de_degats() -> void:
+	var nom := "Un objet équipé donne sa CA contre un type d'effet ou de dégâts, et pas contre un autre"
+	_debut(nom)
+	var systeme := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+	var regles := ReglesD20.new()
+
+	var cible := _porteur()
+	cible.nom = "La cible du talisman"
+	var attaquant := _porteur()
+	attaquant.nom = "Le lanceur de l'essai"
+
+	# Une capacité de FEU et une capacité de FROID : leurs types viennent de `type_degats`, comme dans le jeu.
+	var brasier := _capacite_de_degats(GameConstants.TypeDegats.FEU, "Brasier d'essai")
+	var gel := _capacite_de_degats(GameConstants.TypeDegats.FROID, "Gel d'essai")
+	var mot_feu := ReglesCombat.mot_du_type_degats(GameConstants.TypeDegats.FEU)
+	var mot_froid := ReglesCombat.mot_du_type_degats(GameConstants.TypeDegats.FROID)
+
+	var ca_avant_feu := regles.valeur_defense_contre(cible, attaquant, brasier)
+	var ca_avant_froid := regles.valeur_defense_contre(cible, attaquant, gel)
+	var talisman := FicheItem.new()
+	talisman.nom = "Talisman de l'essai"
+	talisman.emplacement = GameConstants.SlotType.AUCUN
+	var contre: Dictionary[String, int] = {}
+	contre[mot_feu] = 2
+	contre[mot_froid] = -1
+	talisman.bonus_classe_armure_contre = contre
+	_equiper(cible, talisman)
+
+	_egal(regles.valeur_defense_contre(cible, attaquant, brasier) - ca_avant_feu, 2,
+		"⭐ La cible gagne +2 de CA contre le type d'effet « %s »" % mot_feu)
+	_egal(regles.valeur_defense_contre(cible, attaquant, gel) - ca_avant_froid, -1,
+		"…et subit le malus de -1 contre l'autre type (« %s »)" % mot_froid)
+	var coup := regles.resoudre_attaque_contre(attaquant, cible, "classe_armure", false, brasier)
+	_egal(coup.defense, regles.valeur_defense_contre(cible, attaquant, brasier),
+		"⭐⭐ Le jet de touche vise exactement cette défense-là (l'aperçu et le dé ne divergent pas)")
+
+	# Le type d'un COUP D'ARME vient de l'arme tenue : une lame enflammée déclenche « feu ».
+	var arme := FicheItem.new()
+	arme.nom = "Lame enflammée de l'essai"
+	arme.type = GameConstants.TypeItem.ARME
+	arme.emplacement = GameConstants.SlotType.MAIN_D
+	arme.effet_type = GameConstants.TypeDegats.FEU
+	arme.effet_value = "1d1"
+	var avant_arme := regles.valeur_defense_contre(cible, attaquant, null)
+	_equiper(attaquant, arme)
+	_egal(regles.valeur_defense_contre(cible, attaquant, null) - avant_arme, 2,
+		"⭐ Un coup d'arme enflammé déclenche lui aussi le bonus contre le feu")
+
+	# La clé « tout » vaut pour tous les types, y compris une attaque sans type lisible.
+	var anneau := FicheItem.new()
+	anneau.nom = "Anneau universel de l'essai"
+	anneau.emplacement = GameConstants.SlotType.TETE
+	var universel: Dictionary[String, int] = {}
+	universel[GameConstants.MOT_DE_TOUS_LES_TYPES] = 1
+	anneau.bonus_classe_armure_contre = universel
+	var sans_type := FicheCapacite.new()
+	sans_type.nom = "Pouvoir sans type de l'essai"
+	var avant_sans_type := regles.valeur_defense_contre(cible, attaquant, sans_type)
+	var avant_arme_sans_type := regles.valeur_defense_contre(cible, attaquant, null)
+	_equiper(cible, anneau)
+	_egal(regles.valeur_defense_contre(cible, attaquant, sans_type) - avant_sans_type, 1,
+		"⭐⭐ La clé « tout » protège même contre un pouvoir sans type")
+	_egal(regles.valeur_defense_contre(cible, attaquant, null) - avant_arme_sans_type, 1,
+		"…et contre un coup d'arme, quel que soit son type")
+
+	GameState.systeme_de_regles = systeme
+	_fin(nom)
+
+
+## Une capacité d'essai à un seul effet de dégâts, du type demandé.
+func _capacite_de_degats(type_degats: GameConstants.TypeDegats, nom: String) -> FicheCapacite:
+	var capacite := FicheCapacite.new()
+	capacite.nom = nom
+	capacite.categorie = "Sort"
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.DAMAGE
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.type_degats = type_degats
+	effet.formule = "1d6"
+	capacite.effets.append(effet)
+	return capacite

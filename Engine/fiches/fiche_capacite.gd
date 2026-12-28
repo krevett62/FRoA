@@ -279,6 +279,17 @@ func n_est_pas_un_sort() -> bool:
 @export_range(0, 100) var recharge_rate: int = 0
 ## QUI la capacité vise dans l'écran de choix : un ennemi, un groupe d'ennemis, un allié, soi-même, tout le camp… (`GameConstants.Target`). Voir `cible_plateau`, qui dit ce que le PLATEAU prend case par case.
 @export var cible: GameConstants.Target = GameConstants.Target.ENEMY_GROUP
+## ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ QUE CETTE CAPACITÉ PEUT PRENDRE (`GameConstants.TypeEntite`) : `ALL` par défaut — la
+## capacité prend tout le monde, comme avant. Un type précis (MORT_VIVANT, HUMANOIDE…) la limite aux créatures de
+## ce type, aussi bien pour le ciblage (écrans, IA, camp) que pour l'application (la couche ne touche personne
+## d'autre).
+##
+## ⚠️ CE CHAMP EST CELUI DE LA **CAPACITÉ** ; chaque EFFET porte le sien (`EffetCapacite.targettype`), ce qui permet
+## à un sort de prendre tout le monde tout en réservant un de ses effets à un type particulier. ⚠️ ET C'EST ICI UN
+## FILTRE DE CIBLE, TOUJOURS : pour un EFFET `BOOST` ou `CURSE`, son propre `targettype` n'est pas un filtre mais une
+## condition « bonus/malus CONTRE ce type », qui ne compte que face aux créatures de ce type (voir
+## `EffetCapacite.est_un_modificateur_contre_type`).
+@export var targettype: GameConstants.TypeEntite = GameConstants.TypeEntite.ALL
 ## PORTÉE de la capacité, en LIGNES de combat (voir GameConstants.Distance, dont les commentaires
 ## donnent exactement cette lecture) : CLOSE n'atteint que le contact, MEDIUM va jusqu'à la seconde
 ## ligne, LONG porte partout. LONG est le défaut, et c'est celui de la magie.
@@ -902,6 +913,16 @@ func get_effets_pour(a_touche: bool) -> Array[EffetCapacite]:
 	liste.append_array(effets)
 	liste.append_array(effets_hit if a_touche else effets_miss)
 	return liste
+
+
+## ⭐⭐⭐ CETTE CAPACITÉ ACCEPTE-T-ELLE CE TYPE D'ENTITÉ ? `ALL` des deux côtés laisse passer ; sinon il faut le
+## même type. C'est la porte unique du ciblage de capacité.
+func accepte_le_type(type_entite: GameConstants.TypeEntite) -> bool:
+	return GameConstants.type_entite_correspond(targettype, type_entite)
+
+## Le pendant sur une entité déjà montée : `accepte_le_type` lit son `type_entite`.
+func accepte_l_entite(entite: FicheEntite) -> bool:
+	return entite != null and accepte_le_type(entite.type_entite)
 
 
 ## ⭐⭐⭐ LE TYPE DE DÉGÂTS QUE CETTE CAPACITÉ INFLIGE, TEL QUE SA FICHE LE DÉCLARE — LU, JAMAIS TIRÉ.

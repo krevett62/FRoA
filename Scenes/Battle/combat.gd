@@ -1919,14 +1919,29 @@ func _cibles_effectives(cap: FicheCapacite, cibles_directes: Array,
 	# pour qu'il n'existe qu'UNE définition de « qui cette capacité prend ».
 	var cibles: Array[FicheEntite] = []
 	if groupe_cible != null and not groupe_cible.est_elimine():
+		var brut: Array[FicheEntite] = []
 		if cap.cible == GameConstants.Target.ENEMY_GROUP:
-			cibles.append_array(groupe_cible.membres if garder_les_morts else groupe_cible.get_vivants())
+			brut.append_array(groupe_cible.membres if garder_les_morts else groupe_cible.get_vivants())
+		elif cap.targettype != GameConstants.TypeEntite.ALL:
+			# ⭐⭐⭐ UN GROUPE PEUT MÊLER LES TYPES (12 janv. 2027) : quand le pouvoir vise un type précis, sa cible
+			# unique est le premier vivant DE CE TYPE, et non le premier vivant qui n'est pas concerné.
+			for membre in groupe_cible.membres:
+				if membre != null and membre.est_vivant() and cap.accepte_l_entite(membre):
+					brut.append(membre)
+					break
 		else:
-			cibles.append(groupe_cible.get_premier_vivant())
+			var premier: FicheEntite = groupe_cible.get_premier_vivant()
+			if premier != null:
+				brut.append(premier)
+		for candidat in brut:
+			if candidat != null and cap.accepte_l_entite(candidat):
+				cibles.append(candidat)
 	else:
-		cibles.assign(cibles_directes.filter(
-			func(c): return c != null and (garder_les_morts or c.est_vivant())
-		))
+		for candidat in cibles_directes:
+			var entite: FicheEntite = candidat
+			if entite != null and (garder_les_morts or entite.est_vivant()) \
+					and cap.accepte_l_entite(entite):
+				cibles.append(entite)
 	return cibles
 
 
@@ -2001,12 +2016,27 @@ static func _avec_de(mot: String) -> String:
 ## 5. PORTÉES, LIGNES & AFFICHAGE DES MONSTRES
 ## ==============================================================================
 
-func get_groupes_ciblables(portee_attaquant: int) -> Array[GroupeEnnemis]:
+func get_groupes_ciblables(portee_attaquant: int, capacite: FicheCapacite = null) -> Array[GroupeEnnemis]:
 	var cibles_valides: Array[GroupeEnnemis] = []
 	for groupe in groupes_ennemis:
-		if not groupe.est_elimine() and groupe.distance <= portee_attaquant:
+		if not groupe.est_elimine() and groupe.distance <= portee_attaquant \
+				and _groupe_a_une_cible_du_type(groupe, capacite):
 			cibles_valides.append(groupe)
 	return cibles_valides
+
+
+## ⭐⭐⭐ CE GROUPE CONTIENT-IL AU MOINS UN VIVANT QUE CE POUVOIR PEUT PRENDRE ? (12 janv. 2027) Le ciblage par type
+## d'entité (`FicheCapacite.targettype`) se lit ICI pour les groupes du combat classique : un groupe peut mêler
+## plusieurs types, et seul celui qui compte au moins une cible compatible est proposé. Sans capacité, tout passe.
+func _groupe_a_une_cible_du_type(groupe: GroupeEnnemis, capacite: FicheCapacite) -> bool:
+	if groupe == null:
+		return false
+	if capacite == null or capacite.targettype == GameConstants.TypeEntite.ALL:
+		return true
+	for membre in groupe.get_vivants():
+		if capacite.accepte_l_entite(membre):
+			return true
+	return false
 
 
 ## Fait avancer les lignes quand le contact se dégarnit : sous deux groupes au corps à corps, les
@@ -2625,7 +2655,7 @@ func calculer_action_ia(monstre: FicheEntite, distance_monstre: GameConstants.Di
 		func() -> FicheEntite: return _le_plus_blesse_de_son_cote(monstre, 0.40),
 		func(c: FicheCapacite) -> Array:
 			var elem := c.effets[0].type_degats if not c.effets.is_empty() else GameConstants.TypeDegats.MAGIQUE
-			var cibles := _resoudre_cibles_pour_monstre(c.cible, monstre, elem)
+			var cibles := _resoudre_cibles_pour_monstre(c.cible, monstre, elem, c)
 			# ⭐⭐⭐ ON ÉCARTE CE QUI NE RÉPOND PAS AU POUVOIR (16 déc. 2026, bug de ciblage signalé par l'auteur :
 			# « il a tenté un deathspell sur un personnage immunisé (alors que dans mon code vba il ne tente jamais
 			# une capacité sur un personnage immunisé) »).
@@ -2724,7 +2754,23 @@ func _trouver_monstre_blesse(seuil_pct: float) -> FicheEntite:
 ## les deux écrans doivent jouer la même IA (16 déc. 2026) : l'écran tactique posait un second renfort de la même
 ## statistique, qui remplaçait le premier — c'est-à-dire un tour perdu, à l'écran comme dans le couloir.
 
-func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: FicheEntite = null, type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE) -> Array[FicheEntite]:
+## ⭐⭐⭐ LES CIBLES D'UN POUVOIR DE MONSTRE POUR UN TYPE D'ENTITÉ DONNÉ (12 janv. 2027) : le filtre est appliqué
+## AVANT le tirage au poids, pour que l'IA puisse choisir une créature compatible même si une autre — d'un autre
+## type — arrive devant elle dans la liste. Sans capacité (ou avec `ALL`), aucune liste ne bouge.
+func _filtrer_par_le_type(cibles: Array[FicheEntite], capacite: FicheCapacite) -> Array[FicheEntite]:
+	var retenues: Array[FicheEntite] = []
+	if capacite == null or capacite.targettype == GameConstants.TypeEntite.ALL:
+		retenues.append_array(cibles)
+		return retenues
+	for cible in cibles:
+		if cible != null and capacite.accepte_l_entite(cible):
+			retenues.append(cible)
+	return retenues
+
+
+func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: FicheEntite = null,
+		type_degat: GameConstants.TypeDegats = GameConstants.TypeDegats.MAGIQUE,
+		capacite: FicheCapacite = null) -> Array[FicheEntite]:
 	# ⭐⭐⭐ UN ALLIÉ INVOQUÉ VOIT LE COULOIR À L'ENVERS (21 déc. 2026) : « en face » devient les MONSTRES, et « les
 	# siens » devient la troupe (voir `_adversaires_de` et `_les_siens_de`).
 	# ⚠️⚠️ POUR UNE CRÉATURE, RIEN NE BOUGE : les mêmes listes, dans le même ordre, donc les mêmes dés. C'est la
@@ -2740,10 +2786,16 @@ func _resoudre_cibles_pour_monstre(type_cible: GameConstants.Target, lanceur: Fi
 		# ⚠️ ET LES ALLIÉS INVOQUÉS (21 déc. 2026) : ils se battent du côté des héros, donc une créature les compte
 		# comme des ennemis. Ils s'ajoutent APRÈS la troupe, et quand il n'y en a pas la liste est celle d'hier.
 		les_ennemis_vivants.append_array(les_allies_vivants())
+	if capacite != null and capacite.targettype != GameConstants.TypeEntite.ALL:
+		contre_moi = _filtrer_par_le_type(contre_moi, capacite)
+		les_miens = _filtrer_par_le_type(les_miens, capacite)
+		les_ennemis_vivants = _filtrer_par_le_type(les_ennemis_vivants, capacite)
 	var cibles: Array[FicheEntite] = []
 	match type_cible:
 		GameConstants.Target.SELF:
-			if lanceur != null and lanceur.est_vivant(): cibles.append(lanceur)
+			if lanceur != null and lanceur.est_vivant() \
+					and (capacite == null or capacite.accepte_l_entite(lanceur)):
+				cibles.append(lanceur)
 		GameConstants.Target.ENEMY:
 			var joueur := choisir_cible_equipe_ponderee(contre_moi, type_degat)
 			if joueur != null: cibles.append(joueur)
@@ -3871,15 +3923,36 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 	var perso := equipe_joueurs[index_joueur_en_saisie]
 	match cap.cible:
 		GameConstants.Target.SELF:
+			if not cap.accepte_l_entite(perso):
+				_log("%s ne peut pas se prendre pour cible." % _capacite_coloree(cap))
+				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, [perso]))
 		GameConstants.Target.ALL_ALLY:
-			var vivants := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
+			var vivants := equipe_joueurs.filter(
+				func(j): return j != null and j.est_vivant() and cap.accepte_l_entite(j)
+			)
+			if vivants.is_empty():
+				_log("%s ne trouve aucun allié du type visé." % _capacite_coloree(cap))
+				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, vivants))
 		GameConstants.Target.ALL_ENEMY:
-			enregistrer_ordre_joueur(_ordre_capacite(cap, _get_tous_monstres_vivants()))
+			var ennemis := _get_tous_monstres_vivants().filter(
+				func(m): return cap.accepte_l_entite(m)
+			)
+			if ennemis.is_empty():
+				_log("%s ne trouve aucun ennemi du type visé." % _capacite_coloree(cap))
+				return
+			enregistrer_ordre_joueur(_ordre_capacite(cap, ennemis))
 		GameConstants.Target.ALL:
-			var tous := equipe_joueurs.filter(func(j): return j != null and j.est_vivant())
-			tous.append_array(_get_tous_monstres_vivants())
+			var tous := equipe_joueurs.filter(
+				func(j): return j != null and j.est_vivant() and cap.accepte_l_entite(j)
+			)
+			tous.append_array(_get_tous_monstres_vivants().filter(
+				func(m): return cap.accepte_l_entite(m)
+			))
+			if tous.is_empty():
+				_log("%s ne trouve aucune cible du type visé." % _capacite_coloree(cap))
+				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, tous))
 		GameConstants.Target.ALLY:
 			_changer_mode_ui(ModeUI.CIBLE_ALLIE)
@@ -3896,11 +3969,16 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 			# `FicheCapacite.atteint` y ajoute la portée PROPRE au pouvoir — celle que _on_slot_monstre_input
 			# vérifie au clic. Compter autrement promettrait une cible que le clic refuserait ensuite.
 			var ciblables: Array[GroupeEnnemis] = []
-			for groupe in get_groupes_ciblables(int(cap.portee)):
+			for groupe in get_groupes_ciblables(int(cap.portee), cap):
 				if cap.atteint(groupe.distance):
 					ciblables.append(groupe)
 			if ciblables.is_empty():
-				_log("%s n'atteint aucun groupe ennemi." % _capacite_coloree(cap))
+				if cap.targettype == GameConstants.TypeEntite.ALL:
+					_log("%s n'atteint aucun groupe ennemi." % _capacite_coloree(cap))
+				else:
+					_log("%s ne trouve aucun groupe contenant une cible du type visé (%s)." % [
+						_capacite_coloree(cap), GameConstants.get_nom_type_entite(cap.targettype)
+					])
 				return
 			if ciblables.size() == 1:
 				_log("%s vise la seule cible à portée." % _capacite_coloree(cap))
@@ -3917,7 +3995,7 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 			_changer_mode_ui(ModeUI.CIBLE_ENNEMI)
 			# La PORTÉE de la capacité, et non plus « tout l'écran » : une mêlée n'atteint que le
 			# contact, une magie porte partout (voir FicheCapacite.portee).
-			_surligner_groupes_ciblables(int(cap.portee))
+			_surligner_groupes_ciblables(int(cap.portee), cap)
 			_log("Choisissez un groupe ennemi pour %s." % _capacite_coloree(cap))
 
 
@@ -3952,6 +4030,12 @@ func _on_slot_monstre_input(event: InputEvent, index_slot: int) -> void:
 			if not capacite_en_cours_de_ciblage.atteint(groupe.distance):
 				_log("%s n'atteint pas un groupe à cette distance."
 					% _capacite_coloree(capacite_en_cours_de_ciblage))
+				return
+			if not _groupe_a_une_cible_du_type(groupe, capacite_en_cours_de_ciblage):
+				_log("%s ne prend aucun membre de ce groupe (type visé : %s)." % [
+					_capacite_coloree(capacite_en_cours_de_ciblage),
+					GameConstants.get_nom_type_entite(capacite_en_cours_de_ciblage.targettype)
+				])
 				return
 			enregistrer_ordre_joueur({
 				"type": "CAPACITE",
@@ -3990,6 +4074,12 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 	# drapeau de la fiche ET, pour un pouvoir du d100, celui de ses paramètres.
 	if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, cible):
 		return
+	if capacite_en_cours_de_ciblage != null and not capacite_en_cours_de_ciblage.accepte_l_entite(cible):
+		_log("%s ne prend pas %s : ce n'est pas le type visé (%s)." % [
+			_capacite_coloree(capacite_en_cours_de_ciblage), _nom_colore(cible),
+			GameConstants.get_nom_type_entite(capacite_en_cours_de_ciblage.targettype)
+		])
+		return
 	enregistrer_ordre_joueur({
 		"type": "CAPACITE",
 		"capacite": capacite_en_cours_de_ciblage,
@@ -4001,11 +4091,11 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 
 # --- SURBRILLANCE VISUELLE DES CIBLES ---
 
-func _surligner_groupes_ciblables(portee_max: int) -> void:
+func _surligner_groupes_ciblables(portee_max: int, capacite: FicheCapacite = null) -> void:
 	for i in range(slots_visuels.size()):
 		var groupe := slot_vers_groupe[i]
 		if groupe != null and not groupe.est_elimine():
-			var valide := groupe.distance <= portee_max
+			var valide := groupe.distance <= portee_max and _groupe_a_une_cible_du_type(groupe, capacite)
 			slots_visuels[i].modulate = Color(1.2, 1.2, 1.0) if valide else Color(0.35, 0.35, 0.35)
 
 
@@ -4019,7 +4109,10 @@ func _surligner_allies_ciblables() -> void:
 	for i in range(portraits_joueurs.size()):
 		if i < equipe_joueurs.size() and equipe_joueurs[i] != null:
 			var fiche: FicheEntite = equipe_joueurs[i]
-			if fiche.est_vivant() or LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, fiche):
+			var du_type: bool = capacite_en_cours_de_ciblage == null \
+				or capacite_en_cours_de_ciblage.accepte_l_entite(fiche)
+			if du_type and (fiche.est_vivant() \
+					or LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, fiche)):
 				portraits_joueurs[i].modulate = Color(1.0, 1.3, 1.0)
 
 

@@ -10,16 +10,22 @@ extends Resource
 ## menu, leurs listes n'étant plus recopiées. ⭐ L'auteur a mesuré que ça marche (« Le @tool fonctionne! »), après
 ## l'essai fait sur `EffetCapacite`, et a demandé de généraliser.
 ##
-## ⭐ TROIS CHAMPS, TROIS CATALOGUES ICI : les TYPES d'un bonus de sauvegarde (les mots du moteur PLUS les états écrits,
-## réunis par `Statuts.get_vocabulaire_des_types_d_effet`), les FAMILLES D'ARMES du d20 (`CATEGORIES_D20`) et la
-## CATÉGORIE DU TRIANGLE SRPG (`CATEGORIES_SRPG`). Voir `MenusDeLInspecteur`.
+## ⭐ LES CHAMPS ET LEURS CATALOGUES ICI : les TYPES d'un bonus de sauvegarde ou de CA contre les effets (les mots du
+## moteur PLUS les états écrits, réunis par `Statuts.get_vocabulaire_du_bonus_de_sauvegarde`), les TYPES D'ENTITÉ des
+## quatre bonus « contre type » (`GameConstants.NOMS_TYPES_ENTITES`), les FAMILLES D'ARMES du d20 (`CATEGORIES_D20`) et
+## la CATÉGORIE DU TRIANGLE SRPG (`CATEGORIES_SRPG`). Voir `MenusDeLInspecteur`.
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		# ⚠️⚠️ LE BONUS CONDITIONNEL EST UN DICTIONNAIRE, DONC SON MENU EST CELUI DE SES CLÉS (25 déc. 2026) : c'est
 		# `MenusDeLInspecteur` qui écrit le `hint_string` d'un dictionnaire (« 4/2:mots;2: »), et la clé `tout` en fait
 		# partie comme les autres mots.
-		"bonus_sauvegarde_contre":
+		"bonus_sauvegarde_contre", "bonus_classe_armure_contre":
 			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_vocabulaire_du_bonus_de_sauvegarde())
+		# ⭐⭐⭐⭐⭐ LES QUATRE BONUS « CONTRE TYPE D'ENTITÉ » (13 janv. 2027) : leurs clés sont les valeurs de
+		# `GameConstants.TypeEntite`, proposées par leur NOM français avec leur rang (`NOMS_TYPES_ENTITES`).
+		"bonus_sauvegarde_contre_type", "bonus_classe_armure_contre_type", \
+				"bonus_attaque_contre_type", "bonus_degats_contre_type":
+			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.NOMS_TYPES_ENTITES.values())
 		"d20_categories":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
 		"srpg_categorie":
@@ -493,6 +499,46 @@ func _la_categorie_est_dans(liste: Array[String], categorie: String) -> bool:
 ## remplit aujourd'hui : rien ne change d'un point en jeu. Lu par `FicheEntite.get_bonus_de_sauvegarde_contre`, jugé par
 ## `ReglesD20.le_bonus_contre_types`, et S'ADDITIONNE à ceux de la classe et de la race.
 @export var bonus_sauvegarde_contre: Dictionary[String, int] = {}
+## ⭐⭐⭐⭐⭐ LE BONUS DE CLASSE D'ARMURE CONTRE CERTAINS TYPES D'EFFET OU DE DÉGÂTS (13 janv. 2027 — « de la même façon
+## que pour les sauvegardes "AC contre" »). C'est le pendant « CA » du dictionnaire juste au-dessus : « +2 de CA contre
+## le feu, -1 contre le froid ».
+##
+## FORME : `{ String: int }` — la clé est le type VISÉ (mêmes mots que `bonus_sauvegarde_contre` : identifiants d'états
+## du catalogue, types de dégâts, mots libres « spell »/« objet »…, plus `tout` qui vaut pour tous les types), et la
+## valeur le MONTANT SIGNÉ.
+##
+## ⚠️ CE QUE LA CIBLE SUBIT SE DÉDUIT COMME POUR UNE SAUVEGARDE (voir `ReglesCombat.types_de_la_capacite` et
+## `ReglesCombat.types_de_l_effet`) : les types de la capacité/effet qui frappe, son type de dégâts, les états qu'elle
+## inflige et sa catégorie (« spell »/« objet »), ou pour un coup d'arme le type de dégâts de l'arme tenue. Le bonus
+## est lu par `FicheEntite.get_bonus_de_classe_armure_contre`, jugé par `ReglesD20.le_bonus_contre_types`, et il entre
+## dans la porte du coup (`BonusConditionnels.du_coup`) — donc dans la CA du d20 comme dans la Défense du d100, et dans
+## l'aperçu. Comme les autres dictionnaires, vide = l'objet ne dit rien ; aucun objet du catalogue ne le remplit.
+@export var bonus_classe_armure_contre: Dictionary[String, int] = {}
+## ⭐⭐⭐⭐⭐ LE BONUS DE SAUVEGARDE CONTRE UN TYPE D'ENTITÉ (13 janv. 2027) : « +2 aux sauvegardes contre les
+## morts-vivants ». C'est le second axe du « contre » — `bonus_sauvegarde_contre` ci-dessus parle des types d'EFFET ou
+## de DÉGÂTS, celui-ci parle du TYPE DE LA CRÉATURE QUI AGIT (`FicheEntite.type_entite` : `GameConstants.TypeEntite`).
+##
+## FORME : `{ GameConstants.TypeEntite: int }` — la clé est le type de l'ADVERSAIRE ou de la SOURCE de l'effet, la
+## valeur le montant signé. `TypeEntite.ALL` (« Tous ») est un joker des deux côtés, comme partout (`type_entite_correspond`).
+##
+## ⚠️ Il s'applique à TOUTES les sauvegardes du porteur quand l'attaque ou l'effet vient de ce type : `ReglesD20.
+## bonus_de_sauvegarde_contre` le lit quand le lanceur est connu (`details_jet_de_sauvegarde(..., source_entite)`), et
+## `BonusConditionnels.du_coup` le range sous `ALL_SAVES` pour une attaque qui vise une défense de sauvegarde.
+@export var bonus_sauvegarde_contre_type: Dictionary[int, int] = {}
+## ⭐⭐⭐⭐⭐ LE BONUS DE CLASSE D'ARMURE CONTRE UN TYPE D'ENTITÉ (13 janv. 2027) : « +2 de CA contre les morts-vivants ».
+## Même forme et même règle d'appariement que `bonus_sauvegarde_contre_type` ; lu par `FicheEntite.
+## get_bonus_de_classe_armure_contre_type` et par `BonusConditionnels.du_coup`, il vaut pour la CA du d20 ET la Défense
+## du d100, et l'aperçu du coup le voit comme le dé.
+@export var bonus_classe_armure_contre_type: Dictionary[int, int] = {}
+## ⭐⭐⭐⭐⭐ LE BONUS D'ATTAQUE CONTRE UN TYPE D'ENTITÉ (13 janv. 2027) : « +1 pour toucher les morts-vivants ». Forme et
+## appariement identiques à `bonus_sauvegarde_contre_type`. Lu par `FicheEntite.get_bonus_d_attaque_contre_type` et
+## versé par `BonusConditionnels.du_coup` dans `ATTAQUE` (et `MAGIE` pour le d100), donc l'aperçu et le dé le voient.
+@export var bonus_attaque_contre_type: Dictionary[int, int] = {}
+## ⭐⭐⭐⭐⭐ LE BONUS DE DÉGÂTS CONTRE UN TYPE D'ENTITÉ (13 janv. 2027) : « +2 aux dégâts contre les morts-vivants ».
+## Même forme et même règle que les trois précédents. Lu par `FicheEntite.get_bonus_de_degats_contre_type` ; il entre
+## dans les dégâts d'arme par `BonusConditionnels.du_coup`, dans ceux des sorts/effets par
+## `FicheEntite.degats_augmentes(montant, cible)`, et dans le d100 par `ReglesD100.valeurs_degats`.
+@export var bonus_degats_contre_type: Dictionary[int, int] = {}
 ## ⭐⭐⭐ LA RÉSISTANCE AU COUP CRITIQUE, EN POUR CENT (21 déc. 2026 — demande de l'auteur : « si on subit un
 ## critique avec 50 % de résistance on a 1 chance sur 2 de prendre un coup normal à la place — ce n'est pas une
 ## réduction des dégâts mais une "annulation" du critique »).

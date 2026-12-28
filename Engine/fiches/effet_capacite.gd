@@ -7,6 +7,18 @@ extends Resource
 @export var type: GameConstants.Effect = GameConstants.Effect.DAMAGE
 ## Ce que l'effet TOUCHE : les PV, une caractéristique, une défense, une sauvegarde… (`GameConstants.EffectTarget`).
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+## ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ QUE CET EFFET VISE (`GameConstants.TypeEntite`) : `ALL` par défaut — il ne filtre rien
+## et garde le comportement d'avant. Le SENS d'un type précis dépend du TYPE D'EFFET (13 janv. 2027) :
+##   • `DAMAGE`, `HEAL` (et tous les effets ordinaires) : la CIBLE est filtrée — l'effet ne s'applique qu'aux
+##     créatures de ce type, et le journal dit pourquoi les autres sont écartées ;
+##   • `BOOST`, `CURSE` : ce n'est PAS un filtre de cible, mais une CONDITION « contre ce type » — le bonus ou le
+##     malus ne compte que dans les coups opposés à une créature de ce type (attaque, dégâts, CA, défenses,
+##     sauvegardes), et il n'est donc jamais compté dans les totaux généraux. Un `BOOST` de `targettype = MORT_VIVANT`
+##     posé sur un allié humanoïde reste donc valable, mais ne protège que contre les morts-vivants.
+##
+## ⚠️ C'EST AUSSI LA PORTE DES EFFETS SPÉCIFIQUES À UN TYPE : un sort de zone qui frappe tous ses voisins peut n'exécuter
+## qu'un de ses effets sur les morts-vivants, sans que le reste du sort ignore les autres.
+@export var targettype: GameConstants.TypeEntite = GameConstants.TypeEntite.ALL
 ## L'élément des dégâts — celui dont la cible peut être résistante ou faible, celui que cet effet INFLIGE, celui qu'une
 ## absorption, une réduction ou une riposte se choisissent.
 ## ⚠️⚠️ CE N'EST PLUS LUI QUE LISENT LES PROTECTIONS (7 janv. 2027) — ni l'immunité `IMMUNITE_TYPE_DEGATS`, ni une
@@ -935,6 +947,39 @@ func categorie_de_la_source(capacite: FicheCapacite = null) -> GameConstants.Rar
 	if capacite != null and int(capacite.rarete) > int(categorie):
 		categorie = capacite.rarete
 	return categorie
+
+
+## ⭐⭐⭐ `BOOST` ET `CURSE` NE FILTRENT PAS LEUR CIBLE : leur `targettype` précis est une condition « contre ce
+## type », lue au moment du coup par `BonusConditionnels`. Tous les autres effets gardent le `targettype` comme
+## filtre de destinataire.
+func est_un_modificateur_contre_type() -> bool:
+	return (
+		(type == GameConstants.Effect.BOOST or type == GameConstants.Effect.CURSE)
+		and targettype != GameConstants.TypeEntite.ALL
+	)
+
+## ⭐⭐⭐ CET EFFET FILTRE-T-IL SES DESTINATAIRES PAR `targettype` ? Faux pour `BOOST`/`CURSE`, dont le type précis
+## se lit comme une condition contre le type (voir `est_un_modificateur_contre_type`).
+func targettype_filtre_la_cible() -> bool:
+	return type != GameConstants.Effect.BOOST and type != GameConstants.Effect.CURSE
+
+## Ce `targettype` CORRESPOND-IL À CE TYPE D'ENTITÉ ? `ALL` des deux côtés laisse passer ; sinon il faut le même
+## type. C'est la règle unique d'appariement (`GameConstants.type_entite_correspond`), utilisée aussi bien pour
+## filtrer une cible que pour éprouver la condition « contre ce type » d'un renfort ou d'une malédiction.
+func correspond_au_type(type_entite: GameConstants.TypeEntite) -> bool:
+	return GameConstants.type_entite_correspond(targettype, type_entite)
+
+## ⭐⭐⭐ CET EFFET S'APPLIQUE-T-IL À CE TYPE D'ENTITÉ ? `ALL` des deux côtés laisse passer ; sinon il faut le même
+## type. Un `BOOST`/`CURSE` à type précis ne filtre jamais ici — il s'applique à son porteur et ne compte que
+## contre le type visé (voir `est_un_modificateur_contre_type`).
+func s_applique_au_type(type_entite: GameConstants.TypeEntite) -> bool:
+	if not targettype_filtre_la_cible():
+		return true
+	return correspond_au_type(type_entite)
+
+## Le pendant sur une entité déjà montée : `s_applique_au_type` lit son `type_entite`.
+func s_applique_a_l_entite(entite: FicheEntite) -> bool:
+	return entite != null and s_applique_au_type(entite.type_entite)
 
 
 ## ==============================================================================

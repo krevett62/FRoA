@@ -3656,6 +3656,68 @@ enum TypeCapacite { ACTIF, PASSIF }
 ## valeurs nouvelles À LA FIN, jamais au milieu : un `.tres` garde l'index de l'énuméré.
 enum TypeAction { AUCUNE, MOUVEMENT, MINEURE, STANDARD }
 
+## ⭐⭐⭐⭐⭐ LE TYPE D'ENTITÉ D'UNE CRÉATURE (12 janv. 2027).
+##
+## C'est le TYPE DE CRÉATURE du d20 (les quatorze types de D&D 5e), plus `ALL` pour dire « tous les types » :
+##   • sur une ENTITÉ (`FicheEntite.type_entite`), il dit ce qu'elle EST — `HUMANOIDE` par défaut, pour que les
+##     fiches existantes gardent un sens sans être réécrites ;
+##   • sur une CAPACITÉ (`FicheCapacite.targettype`), il dit QUI elle peut prendre — c'est TOUJOURS un filtre de
+##     cible, et `ALL` par défaut garde exactement le comportement d'avant ;
+##   • sur un EFFET (`EffetCapacite.targettype`), le sens suit le TYPE d'effet (13 janv. 2027) : `DAMAGE`/`HEAL`
+##     (et les autres effets ordinaires) filtrent la cible, tandis que `BOOST`/`CURSE` en font une CONDITION
+##     « bonus/malus CONTRE ce type », comptée seulement face à une créature de ce type (voir `BonusConditionnels`).
+##
+## ⚠️ C'EST CE QUI PERMET DE DISTINGUER LES MORTS-VIVANTS (et les autres types) sans faire dépendre la règle de la
+## classe ou de la race : un monstre 5e garde sa classe/race de monstre, mais porte ici son vrai type.
+## ⚠️ LES VALEURS S'AJOUTENT À LA FIN : l'énuméré est sauvegardé par index dans les `.tres` et les parties.
+enum TypeEntite {
+	HUMANOIDE,
+	MORT_VIVANT,
+	ABERRATION,
+	BETE,
+	CELESTE,
+	CREATURE_ARTIFICIELLE,
+	DRAGON,
+	ELEMENTAIRE,
+	FEE,
+	FIELEON,
+	GEANT,
+	MONSTRUOSITE,
+	VASE,
+	PLANTE,
+	ALL
+}
+
+## Le nom affiché d'un type d'entité, en français, dans l'ordre et avec les accents du jeu.
+const NOMS_TYPES_ENTITES: Dictionary = {
+	TypeEntite.HUMANOIDE: "Humanoïde",
+	TypeEntite.MORT_VIVANT: "Mort-vivant",
+	TypeEntite.ABERRATION: "Aberration",
+	TypeEntite.BETE: "Bête",
+	TypeEntite.CELESTE: "Céleste",
+	TypeEntite.CREATURE_ARTIFICIELLE: "Créature artificielle",
+	TypeEntite.DRAGON: "Dragon",
+	TypeEntite.ELEMENTAIRE: "Élémentaire",
+	TypeEntite.FEE: "Fée",
+	TypeEntite.FIELEON: "Fiélon",
+	TypeEntite.GEANT: "Géant",
+	TypeEntite.MONSTRUOSITE: "Monstruosité",
+	TypeEntite.VASE: "Vase",
+	TypeEntite.PLANTE: "Plante",
+	TypeEntite.ALL: "Tous"
+}
+
+## Le nom lisible d'un type d'entité, pour les journaux, les fiches et les menus. Un type inconnu ne lève pas.
+static func get_nom_type_entite(type_entite: TypeEntite) -> String:
+	return NOMS_TYPES_ENTITES.get(type_entite, "Inconnu")
+
+## ⭐⭐⭐ LA RÈGLE UNIQUE D'APPARIEMENT DES TYPES : un côté `ALL` (« tous les types », ou une entité sans restriction)
+## laisse passer ; sinon les deux types doivent être les mêmes. Toutes les portes du jeu passent par ici.
+static func type_entite_correspond(type_vise: TypeEntite, type_de_l_entite: TypeEntite) -> bool:
+	if type_vise == TypeEntite.ALL or type_de_l_entite == TypeEntite.ALL:
+		return true
+	return type_vise == type_de_l_entite
+
 ## Propriétés spéciales des armes (FicheItem.proprietes).
 ## Une arme peut en cumuler plusieurs ; laisser la liste vide pour une arme normale.
 ## Les RÈGLES de ces propriétés sont dans FicheEntite (get_caracteristique_arme,
