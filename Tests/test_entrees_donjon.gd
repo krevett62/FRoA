@@ -93,6 +93,16 @@ func _lacher(ecran: Node) -> void:
 	ecran.free()
 
 
+## La première case de la famille demandée dans l'étage (une VRAIE case de sa grille, jamais devinée).
+func _premiere_case_de_code(etage: DonjonEtage, code: String) -> Vector2i:
+	for y in range(etage.get_hauteur()):
+		for x in range(etage.get_largeur()):
+			var coord := Vector2i(x, y)
+			if CodesDonjon.est_de_famille(etage.get_code_case(coord), code):
+				return coord
+	return Vector2i(-1, -1)
+
+
 ## ==============================================================================
 ## 1. LA RÈGLE
 ## ==============================================================================
@@ -347,3 +357,58 @@ func test_le_bouton_propose_les_entrees() -> void:
 
 	_lacher(carte)
 	_fin("Le bouton « Entrer » propose les entrées connues, et redescend par celle qu'on choisit")
+
+
+## ==============================================================================
+## 5. LE REGARD EN RENTRANT
+## ==============================================================================
+
+## ⭐ « Quand on sort du donjon puis qu'on y rentre de nouveau le regard de l'équipe garde la même direction
+## qu'à la sortie. » C'est vraiment mineur, mais la règle est simple : rentrer par la case E (une entrée) rend
+## le regard d'ARRIVÉE de l'étage — tourné vers l'intérieur —, tandis qu'une reprise en profondeur garde le
+## regard qu'on avait.
+func test_le_regard_reprend_le_sens_d_arrivee_en_rentrant() -> void:
+	_debut("En rentrant dans le donjon, l'équipe regarde dans le sens d'arrivée de l'étage")
+	_isoler()
+
+	var equipe := _une_equipe()
+	var donjon := DefinitionsSites.get_site("cryptes_cendregarde")
+	var etage := _un_etage()
+	_egal(GameState.teleporter_equipe(equipe, donjon), GameConstants.DUNGEON_SCENE, "On entre dans le donjon")
+	_egal(GameState.sortir_sur_la_carte(), GameConstants.WORLDMAP, "On sort du donjon pour se retrouver sur la carte")
+	GameState.site_actuel = donjon
+
+	# On se place dans l'état laissé par une sortie par la case E : l'équipe y était, regard tourné dans un
+	# autre sens que celui d'arrivée.
+	var entree := _premiere_case_de_code(etage, CodesDonjon.SORTIE)
+	_verifier(entree != Vector2i(-1, -1), "L'étage a une case d'entrée")
+	equipe.map = etage.resource_path
+	equipe.position_donjon = entree
+	equipe.direction_donjon = (etage.direction_arrivee_defaut + 1) % 4
+	_egal(GameState.teleporter_equipe(equipe, donjon), GameConstants.DUNGEON_SCENE, "On rentre dans le donjon")
+
+	var ecran: Node = (load(GameConstants.DUNGEON_SCENE) as PackedScene).instantiate()
+	add_child(ecran)
+	_egal(ecran.get("pos_joueur"), entree, "L'équipe revient sur la case d'entrée")
+	_egal(
+		ecran.get("dir_joueur"),
+		etage.direction_arrivee_defaut,
+		"…et son regard reprend le sens d'arrivée de l'étage, pas celui de la sortie"
+	)
+	_lacher(ecran)
+
+	# En revanche, reprendre une équipe en profondeur (hors case E) garde le regard qu'elle avait sur place.
+	var case_sol := _premiere_case_de_code(etage, CodesDonjon.SOL)
+	_verifier(case_sol != Vector2i(-1, -1), "L'étage a une case ordinaire")
+	var sens_garde := (etage.direction_arrivee_defaut + 2) % 4
+	equipe.map = etage.resource_path
+	equipe.position_donjon = case_sol
+	equipe.direction_donjon = sens_garde
+	GameState.teleporter_equipe(equipe, donjon)
+	var reprise: Node = (load(GameConstants.DUNGEON_SCENE) as PackedScene).instantiate()
+	add_child(reprise)
+	_egal(reprise.get("pos_joueur"), case_sol, "Reprendre en profondeur ramène au même endroit")
+	_egal(reprise.get("dir_joueur"), sens_garde, "…avec le regard qu'on y avait, pas celui d'arrivée")
+	_lacher(reprise)
+
+	_fin("En rentrant dans le donjon, l'équipe regarde dans le sens d'arrivée de l'étage")

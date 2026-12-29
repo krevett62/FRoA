@@ -199,6 +199,11 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 		elif not reinitialiser_pos and GameState.equipe_active.position_donjon != Vector2i.ZERO:
 			pos_joueur = GameState.equipe_active.position_donjon
 			dir_joueur = GameState.equipe_active.direction_donjon
+			# ⭐ RENTRER PAR L'ENTRÉE (case E) APRÈS UNE SORTIE : l'équipe reprend le regard d'ARRIVÉE de l'étage,
+			# tourné vers l'intérieur du donjon — pas le dernier sens qu'elle avait en sortant. Une reprise en
+			# profondeur, elle, garde le regard qu'elle y avait.
+			if CodesDonjon.est_de_famille(nouvel_etage.get_code_case(pos_joueur), CodesDonjon.SORTIE):
+				dir_joueur = nouvel_etage.direction_arrivee_defaut
 		else:
 			pos_joueur = nouvel_etage.position_arrivee_defaut
 			dir_joueur = nouvel_etage.direction_arrivee_defaut
