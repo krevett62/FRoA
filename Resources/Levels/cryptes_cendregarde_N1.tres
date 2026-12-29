@@ -21,6 +21,12 @@
 [ext_resource type="Resource" path="res://Resources/Materiaux/porte_herse.tres" id="27_herse"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/sol_cryptes.tres" id="28_sol"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/plafond_cryptes.tres" id="29_plafond"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_torche.tres" id="30_torche"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/porte_cryptes.tres" id="31_porte"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/escalier_cryptes_bas.tres" id="32_escalier_bas"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/escalier_cryptes_haut.tres" id="33_escalier_haut"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/entree_cryptes.tres" id="34_entree"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/teleporteur_cryptes.tres" id="35_teleporteur"]
 
 [resource]
 script = ExtResource("2_pr4nx")
@@ -63,5 +69,5 @@ Vector2i(7, 7): {
 }
 }
 placeables = Array[ExtResource("1_4ewan")]([ExtResource("4_porte"), ExtResource("6_coffre"), ExtResource("7_gardien")])
-materiaux = Array[ExtResource("20_materiau")]([ExtResource("21_mur"), ExtResource("22_fissure"), ExtResource("23_ossuaire"), ExtResource("24_grille"), ExtResource("25_niche"), ExtResource("26_porte"), ExtResource("27_herse"), ExtResource("28_sol"), ExtResource("29_plafond")])
+materiaux = Array[ExtResource("20_materiau")]([ExtResource("21_mur"), ExtResource("22_fissure"), ExtResource("23_ossuaire"), ExtResource("24_grille"), ExtResource("25_niche"), ExtResource("26_porte"), ExtResource("27_herse"), ExtResource("28_sol"), ExtResource("29_plafond"), ExtResource("30_torche"), ExtResource("31_porte"), ExtResource("32_escalier_bas"), ExtResource("33_escalier_haut"), ExtResource("34_entree"), ExtResource("35_teleporteur")])
 

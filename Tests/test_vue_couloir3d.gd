@@ -656,6 +656,34 @@ func test_un_materiau_peut_fournir_son_propre_modele_3d() -> void:
 		"…le modèle affiché est bien celui du matériau")
 	_verifier(face_t != null and _lumiere_dans(face_t) == _lumiere_de_torche(vue),
 		"…et seule la lumière de la vue éclaire la face")
+
+	# 5. SORTIE « E » : le modèle du matériau remplace l'arche de pierre par défaut.
+	var etage_e := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.SORTIE, "# # # # #"])
+	var mat_e := Materiau.new()
+	mat_e.code = CodesDonjon.SORTIE
+	mat_e.modele = modele_marque
+	etage_e.materiaux.append(mat_e)
+	vue.actualiser_vue(etage_e, Vector2i(1, 1), 1)
+	var sortie_e := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
+	_verifier(
+		sortie_e != null and sortie_e.get_node_or_null("Modele") != null and sortie_e.get_node_or_null("Arche") == null,
+		"⭐ Une case E dont le matériau porte un modèle affiche ce modèle à la place de l'arche"
+	)
+	_verifier(sortie_e != null and _a_la_couleur(sortie_e, couleur),
+		"…et c'est bien le modèle fourni par le matériau")
+
+	# 6. TÉLÉPORTEUR « T » : le modèle du matériau a la même priorité que pour E.
+	var etage_tp := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.TELEPORTEUR, "# # # # #"])
+	var mat_tp := Materiau.new()
+	mat_tp.code = CodesDonjon.TELEPORTEUR
+	mat_tp.modele = modele_marque
+	etage_tp.materiaux.append(mat_tp)
+	vue.actualiser_vue(etage_tp, Vector2i(1, 1), 1)
+	var tp := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
+	_verifier(tp != null and tp.name == "Teleporteur",
+		"⭐ Un T dont le matériau porte un modèle pose ce modèle")
+	_verifier(tp != null and _a_la_couleur(tp, couleur),
+		"…et c'est bien le modèle fourni par le matériau")
 	_liberer_la_vue(vue)
 	_fin(titre)
 

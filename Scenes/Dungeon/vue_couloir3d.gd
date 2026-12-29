@@ -784,9 +784,9 @@ func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
 	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		_ajouter_un_coffre(coord, code)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.TELEPORTEUR):
-		_ajouter_un_teleporteur(coord)
+		_ajouter_un_teleporteur(coord, code)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
-		_ajouter_une_sortie(coord)
+		_ajouter_une_sortie(coord, code)
 
 
 ## Un placeable de CASE qui porte un modèle 3D : le modèle (et son état ouvert, s'il en a un) sous un même
@@ -856,14 +856,18 @@ func _ajouter_un_coffre(coord: Vector2i, code: String) -> void:
 	_enregistrer_dynamique(noeud, "coffre", coord, code, null)
 
 
-func _ajouter_un_teleporteur(coord: Vector2i) -> void:
+func _ajouter_un_teleporteur(coord: Vector2i, code: String) -> void:
 	var centre := centre_de_case(coord)
-	var modele := _charger_modele("ground/rune_circle_teal")
+	# Le MODÈLE DU MATÉRIAU du code (« T ») a priorité ; sinon le cercle de runes du pack ; sinon le disque.
+	var materiau: Materiau = etage.materiau_de_case(code)
+	var modele := _instancier_modele(materiau.modele if materiau != null else null)
+	if modele == null:
+		modele = _charger_modele("ground/rune_circle_teal")
 	if modele != null:
 		modele.name = "Teleporteur"
 		modele.position = centre
 		_geometrie.add_child(modele)
-		_enregistrer_dynamique(modele, "decor", coord, CodesDonjon.TELEPORTEUR, null)
+		_enregistrer_dynamique(modele, "decor", coord, code, null)
 		return
 	var disque := CylinderMesh.new()
 	disque.top_radius = CASE * 0.32
@@ -878,18 +882,24 @@ func _ajouter_un_teleporteur(coord: Vector2i) -> void:
 	_enregistrer_dynamique(noeud, "decor", coord, CodesDonjon.TELEPORTEUR, null)
 
 
-func _ajouter_une_sortie(coord: Vector2i) -> void:
+func _ajouter_une_sortie(coord: Vector2i, code: String) -> void:
 	var centre := centre_de_case(coord)
 	# La porte ET sa lumière vivent sous un même nœud : quand la case du joueur cache la sortie, la lumière
 	# disparaît avec — sinon un halo éclairerait le couloir sans rien qui le justifie.
 	var racine := Node3D.new()
 	racine.name = "Sortie"
 	racine.position = centre
-	# ⭐ UNE ARCHE DE PIERRE INTÉRIEURE (demande de l'auteur) : le modèle du pack était l'entrée EXTÉRIEURE du
-	# donjon (une façade avec herse et bannières), démesurée dans un couloir. L'arche est bâtie dans la matière
-	# du mur de l'étage : deux pieds sur socle, un cintre de voussoirs, et une ouverture sombre derrière —
-	# c'est une porte de sortie vue de l'intérieur.
-	_ajouter_une_arche_de_sortie(racine)
+	# ⭐ LE MODÈLE DU MATÉRIAU DU CODE (« E ») A PRIORITÉ : une fiche « matériaux » peut remplacer l'arche par
+	# son propre .gltf (posé au centre de la case, rapetissé seulement s'il dépasse le couloir) ; sinon
+	# l'ARCHE DE PIERRE INTÉRIEURE est bâtie dans la matière du mur de l'étage.
+	var materiau: Materiau = etage.materiau_de_case(code)
+	var modele := _instancier_modele(materiau.modele if materiau != null else null)
+	if modele != null:
+		modele.name = "Modele"
+		_ajuster_le_modele_de_case(modele)
+		racine.add_child(modele)
+	else:
+		_ajouter_une_arche_de_sortie(racine)
 	var lumiere := OmniLight3D.new()
 	lumiere.light_color = COULEUR_LUEUR_SORTIE
 	lumiere.light_energy = 1.4
@@ -898,7 +908,7 @@ func _ajouter_une_sortie(coord: Vector2i) -> void:
 	lumiere.position = Vector3(0.0, 1.4, 0.0)
 	racine.add_child(lumiere)
 	_geometrie.add_child(racine)
-	_enregistrer_dynamique(racine, "decor", coord, CodesDonjon.SORTIE, null)
+	_enregistrer_dynamique(racine, "decor", coord, code, null)
 
 
 ## L'ARCHE DE SORTIE d'un étage : une arche de pierre à la taille de nos couloirs, bâtie sur la matière du
@@ -958,6 +968,22 @@ func _ajouter_une_arche_de_sortie(racine: Node3D) -> void:
 			Vector3(epaisseur_v, largeur_voussoir, epaisseur),
 			angle)
 	racine.add_child(arche)
+
+
+## Un modèle 3D posé dans une CASE (sortie E) : centré sur la case, son pied au sol, et rapetissé SANS
+## DÉFORMATION seulement s'il dépasse la largeur du couloir ou la hauteur du mur.
+func _ajuster_le_modele_de_case(modele: Node3D) -> void:
+	var taille := _taille_du_modele(modele)
+	var echelle := 1.0
+	if taille.y > 0.001 and taille.y > HAUTEUR_MUR * 0.95:
+		echelle = minf(echelle, (HAUTEUR_MUR * 0.90) / taille.y)
+	if taille.x > 0.001 and taille.x > CASE * 0.95:
+		echelle = minf(echelle, (CASE * 0.90) / taille.x)
+	if echelle < 1.0:
+		modele.scale = Vector3(echelle, echelle, echelle)
+	var boite := _boite_du_modele(modele)
+	modele.position = Vector3(
+		-boite.get_center().x * echelle, -boite.position.y * echelle, -boite.get_center().z * echelle)
 
 
 ## Un bloc de l'arche : une boîte de la matière du MUR de l'étage, tuilée à la densité du pack (32 px/m), ou

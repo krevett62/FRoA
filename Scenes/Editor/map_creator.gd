@@ -1737,7 +1737,7 @@ func _demander_un_materiau_neuf() -> void:
 				choix["modele"] = chemin
 				etiquette_modele.text = Traduction.texte("Modèle 3D : %s") % chemin.get_file()
 			),
-		Traduction.texte("Choisir un modèle 3D (.gltf) : un escalier (S/M), une porte (P/PV) ou une torche (#T). Facultatif : un matériau peut n'avoir qu'un modèle, sans image.")
+		Traduction.texte("Choisir un modèle 3D (.gltf) : un escalier (S/M), une porte (P/PV), une torche (#T), la sortie (E) ou le téléporteur (T). Facultatif : un matériau peut n'avoir qu'un modèle, sans image.")
 	))
 	var note := _etiquette(Traduction.texte(
 		"Le fichier s'écrit dans res://Resources/Materiaux/<nom>.tres et rejoint la table de l'étage. "

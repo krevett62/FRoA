@@ -54,10 +54,11 @@ const DOSSIER_MATERIAUX := "res://Resources/Materiaux"
 @export var normale_surcouche: Texture2D
 
 @export_group("Modèle 3D")
-## LE MODÈLE 3D du code (un glTF importé : glissez ici le `.gltf` du pack). Il remplace l'image sur les codes qui
-## ont un objet 3D : un ESCALIER (« S » / « M »), une PORTE (« P » / « PV »), une TORCHE (« #T »). Vide = le
-## modèle par défaut du pack Emberdeep (ou le dessin de repli). Un modèle d'escalier suit la convention du pack :
-## son plateau (haut de la volée) est du côté du mur, ses marches descendent vers +Z.
+## LE MODÈLE 3D du code (un glTF importé : glissez ici le `.gltf` du pack). Il remplace l'image ou le dessin
+## sur les codes qui ont un objet ou une structure 3D : un ESCALIER (« S » / « M »), une PORTE (« P » / « PV »),
+## une TORCHE (« #T »), la SORTIE / ENTRÉE (« E » : remplace l'arche de pierre par défaut), le TÉLÉPORTEUR (« T »).
+## Vide = le modèle par défaut du pack Emberdeep (ou le dessin de repli). Un modèle d'escalier suit la
+## convention du pack : son plateau (haut de la volée) est du côté du mur, ses marches descendent vers +Z.
 @export var modele: PackedScene
 
 

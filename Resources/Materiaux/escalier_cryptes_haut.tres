@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Materiau" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Emberdeep_dungeon/transition/stairs_crypt_1m.gltf" id="2_modele"]
+
+[resource]
+script = ExtResource("1_script")
+code = "M"
+nom = "Escalier montant des cryptes"
+modele = ExtResource("2_modele")
