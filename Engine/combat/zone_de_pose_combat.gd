@@ -10,10 +10,10 @@ extends RefCounted
 ## sans jamais sortir du décor. TOUT est en coordonnées NORMALISÉES (0..1) par rapport à l'image de
 ## fond, donc juste quelle que soit la taille à laquelle ce fond est affiché.
 ##
-## Deux modèles : COULOIR (la vue du donjon, VueCouloir, dessine des rectangles CONCENTRIQUES qui
-## rétrécissent vers le point de fuite ; l'espace libre à la profondeur p est le rectangle de la bande
-## p, même table d'échelles que le dessin) et EXTERIEUR (large au premier plan, resserré doucement
-## vers l'horizon). Dans les deux cas la largeur libre se lit sur l'échelle e(t) ;
+## Deux modèles : COULOIR (la vue 3D du donjon, VueCouloir3D : la caméra est à HAUTEUR_OEUIL au-dessus
+## du sol, entre deux murs à ±CASE/2, sous un plafond à HAUTEUR_MUR ; un point du sol à d mètres devant
+## la caméra se projette par la perspective de son objectif — c'est l'espace libre du couloir) et
+## EXTERIEUR (large au premier plan, resserré doucement vers l'horizon). Dans les deux cas
 ## `pour_profondeur(t)` rend les quatre nombres utiles à une profondeur t (0 = au plus près du
 ## groupe, 1 = au plus loin) : sol, plafond, et jusqu'où s'écarter.
 
@@ -22,15 +22,30 @@ enum Mode {
 	EXTERIEUR,
 }
 
-## Les échelles de profondeur de VueCouloir (Scenes/Dungeon/vue_couloir.gd). La bande 0 occupe
-## toute la vue, la 5 est le point de fuite. Si elles changent là-bas, elles changent ici.
+## La table de TAILLE des créatures selon la profondeur (celle du dessin d'origine) : la profondeur
+## 0 du combat (PROFONDEUR_PROCHE) vaut moins de 0.5, elle est déjà à mi-chemin, et la profondeur 1
+## vaut la bande 4. Elle est COMMUNE aux deux décors : la profondeur → taille apparente est une
+## propriété de la caméra, pas du terrain.
 const ECHELLES: Array[float] = [1.0, 0.62, 0.36, 0.20, 0.11, 0.06]
 
-## Profondeurs de combat, en numéro de bande. Ni la bande 0 (les pieds du joueur, sous la barre
-## d'équipe) ni la 5 (le point de fuite) ne servent : 1.58 pose le sol de la première ligne juste
-## au-dessus de la barre d'équipe, 4.0 amène celui de la dernière contre le mur du fond.
+## Profondeurs de combat, en numéro de bande (pour la TAILLE, voir ECHELLES). Ni la bande 0 (les
+## pieds du joueur, sous la barre d'équipe) ni la 5 (le point de fuite) ne servent : 1.58 pose le sol
+## de la première ligne juste au-dessus de la barre d'équipe, 4.0 amène celui de la dernière contre
+## le mur du fond.
 const PROFONDEUR_PROCHE := 1.58
 const PROFONDEUR_LOINTAINE := 4.0
+
+## LE COULOIR VU PAR LA CAMÉRA 3D (VueCouloir3D) : la distance en MÈTRES devant la caméra va de
+## METRES_PROCHE à METRES_LOINTAIN. À 4 m, une créature du premier plan a les pieds juste au-dessus de
+## la barre d'équipe (y ≈ SOL_MAX) ; à 12 m, elle est au fond du couloir, devant le mur du fond.
+const METRES_PROCHE := 4.0
+const METRES_LOINTAIN := 12.0
+## Le rapport largeur / hauteur de l'écran de combat (1920 × 1080) : la vue 3D a un champ de vision
+## VERTICAL (VueCouloir3D.CHAMP_DE_VISION), c'est lui qui donne la largeur visible à chaque distance.
+const ASPECT_COMBAT := 16.0 / 9.0
+## La MARGE GARDÉE DEVANT LE MUR DU FOND (en mètres) : la créature la plus lointaine se tient à cette
+## distance du mur que voit la caméra, jamais collée dedans ni derrière lui.
+const MARGE_DEVANT_LE_MUR := 0.5
 
 ## Le bas de la scène : les pieds des créatures du contact, et le bas de la zone entière.
 ## 0.759 = 820 px sur 1080, soit 40 px au-dessus du haut de la barre d'équipe (ZoneEquipe occupe
@@ -42,6 +57,10 @@ const PLAFOND_MIN := 0.02
 
 ## Modèle géométrique courant (voir Mode).
 var mode: Mode = Mode.EXTERIEUR
+## Pour un COULOIR bâti sur une VRAIE vue (`creer_couloir(etage, pos, direction, recul)`) : la distance de la
+## caméra au premier mur qui bouche la vue, en mètres. 0 = aucune limite connue (le couloir nominal va alors
+## jusqu'à METRES_LOINTAIN) — c'est le cas des essais qui appellent `creer_couloir()` sans étage.
+var distance_du_mur: float = 0.0
 ## Modèle EXTERIEUR : la ligne de sol au plus près / au plus loin, le plafond des deux, et la
 ## largeur atteinte au fond.
 ##
@@ -59,10 +78,18 @@ var plafond_lointain: float = 0.34
 var convergence_largeur: float = 0.62
 
 
-## La zone d'un couloir de donjon : les échelles sont celles du dessin, il n'y a rien à régler.
-static func creer_couloir() -> ZoneDePoseCombat:
+## La zone d'un couloir de donjon. Sans arguments : le couloir NOMINAL (une profondeur libre de
+## METRES_PROCHE à METRES_LOINTAIN, celui des essais). Avec l'étage, la case, la direction et le recul de la
+## caméra du combat : la profondeur RÉELLE de la vue 3D — la plus lointaine se tient à MARGE_DEVANT_LE_MUR
+## du premier mur que voit la caméra (`VueCouloir3D.distance_du_mur`), pour qu'une créature ne se retrouve
+## jamais dans un mur ou derrière lui (un couloir court, un mur juste devant, un angle).
+static func creer_couloir(
+	etage: DonjonEtage = null, pos: Vector2i = Vector2i.ZERO, direction: int = 0, recul: float = 0.0
+) -> ZoneDePoseCombat:
 	var zone := ZoneDePoseCombat.new()
 	zone.mode = Mode.COULOIR
+	if etage != null:
+		zone.distance_du_mur = VueCouloir3D.distance_du_mur(etage, pos, direction, recul)
 	return zone
 
 
@@ -88,15 +115,26 @@ static func creer_exterieur(ligne_horizon: float = 0.62) -> ZoneDePoseCombat:
 ## « y_sol » est la ligne où poser les PIEDS ; « y_plafond » est la limite haute du sommet.
 func pour_profondeur(t: float) -> Dictionary:
 	var p := clampf(t, 0.0, 1.0)
-	var demi := echelle_pour_profondeur(p) * 0.5
 
 	if mode == Mode.COULOIR:
-		# Rectangles concentriques autour du point de fuite, comme le dessin de la vue.
+		# ⭐ LA PERSPECTIVE DE LA VUE 3D : un point à `distance` mètres devant la caméra se projette sur
+		# un plan vertical de hauteur 2·d·tan(champ/2) mètres (le champ vertical de CHAMP_DE_VISION) ;
+		# le sol est à HAUTEUR_OEUIL sous l'œil, le plafond à (HAUTEUR_MUR − HAUTEUR_OEUIL) au-dessus,
+		# et les murs du couloir sont à ±CASE/2 en largeur.
+		# La profondeur va de METRES_PROCHE jusqu'à METRES_LOINTAIN, RACCOURCIE si le mur du fond est plus près
+		# (la créature la plus lointaine garde MARGE_DEVANT_LE_MUR devant lui — jamais dans le mur).
+		var distance_max := METRES_LOINTAIN
+		if distance_du_mur > 0.0:
+			distance_max = minf(METRES_LOINTAIN, distance_du_mur - MARGE_DEVANT_LE_MUR)
+			distance_max = maxf(distance_max, METRES_PROCHE)
+		var distance := lerpf(METRES_PROCHE, distance_max, p)
+		var plan := 2.0 * distance * tan(deg_to_rad(float(VueCouloir3D.CHAMP_DE_VISION) * 0.5))
+		var demi_couloir := float(VueCouloir3D.CASE) * 0.5 / (plan * ASPECT_COMBAT)
 		return {
-			"x_gauche": clampf(0.5 - demi, 0.0, 1.0),
-			"x_droite": clampf(0.5 + demi, 0.0, 1.0),
-			"y_sol": minf(0.5 + demi, SOL_MAX),
-			"y_plafond": maxf(0.5 - demi, PLAFOND_MIN),
+			"x_gauche": clampf(0.5 - demi_couloir, 0.0, 1.0),
+			"x_droite": clampf(0.5 + demi_couloir, 0.0, 1.0),
+			"y_sol": minf(0.5 + float(VueCouloir3D.HAUTEUR_OEUIL) / plan, SOL_MAX),
+			"y_plafond": maxf(0.5 - float(VueCouloir3D.HAUTEUR_MUR - VueCouloir3D.HAUTEUR_OEUIL) / plan, PLAFOND_MIN),
 		}
 
 	# Extérieur : le sol monte vers l'horizon, la largeur se resserre doucement (mais sans murs,

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Materiau" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_niche_e.png" id="1_f1g6j"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_niche_n.png" id="2_fevca"]
+[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="2_ga3pm"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_niche.png" id="3_fevca"]
+
+[resource]
+script = ExtResource("2_ga3pm")
+code = "#NICHE"
+nom = "Mur à niche"
+texture = ExtResource("3_fevca")
+emissive = ExtResource("1_f1g6j")
+normale = ExtResource("2_fevca")

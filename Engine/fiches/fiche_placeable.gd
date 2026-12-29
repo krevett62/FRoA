@@ -40,8 +40,8 @@ func _validate_property(propriete: Dictionary) -> void:
 ## le pendant de `texture`, sur toute la largeur du panneau.
 ##
 ## Elle décide aussi de la façon de se montrer : avec une `texture_face`, le placeable EST la face
-## (rien ne se dresse devant) ; sans, il se DRESSE devant son mur (un autel, une statue — voir
-## `VueCouloir._objet_qui_se_dresse`). La ressource prime sur l'image du code de la case, et un
+## (rien ne se dresse devant, la face prend son image — voir `VueCouloir3D._ajouter_face`) ; sans, il se
+## DRESSE devant son mur (un autel, une statue). La ressource prime sur l'image du code de la case, et un
 ## placeable caché non révélé ne montre rien.
 @export var texture_face: Texture2D
 ## Vrai = le placeable occupe la FACE que l'on regarde (une porte, un autel massif, une statue) et

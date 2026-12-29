@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Materiau" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_grate_e.png" id="1_66d0q"]
+[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="2_mq1tr"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_grate_n.png" id="2_sj3lf"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_grate.png" id="3_sj3lf"]
+
+[resource]
+script = ExtResource("2_mq1tr")
+code = "#GRILLE"
+nom = "Mur à grille"
+texture = ExtResource("3_sj3lf")
+emissive = ExtResource("1_66d0q")
+normale = ExtResource("2_sj3lf")

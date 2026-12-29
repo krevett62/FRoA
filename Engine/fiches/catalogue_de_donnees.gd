@@ -143,6 +143,14 @@ static func familles() -> Array[Dictionary]:
 			"script": "res://Engine/fiches/fiche_placeable.gd",
 			"dossiers": ["res://Resources/Placeables"],
 		},
+		# Les matériaux de face : ce que chaque code d'un étage MONTRE (mur tuilé, panneau, surcouche, lueur),
+		# lus par DonjonEtage.texture_de_case. C'est l'éditeur de cartes qui les écrit.
+		{
+			"nom": Traduction.texte("Matériaux (images des codes de donjon)"),
+			"classe": "Materiau",
+			"script": "res://Engine/fiches/materiau.gd",
+			"dossiers": [Materiau.DOSSIER_MATERIAUX],
+		},
 		{
 			"nom": Traduction.texte("Tables de rencontres"),
 			"classe": "FicheRencontre",

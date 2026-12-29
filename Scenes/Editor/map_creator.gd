@@ -27,8 +27,18 @@ const DOSSIER_DES_RENCONTRES := "res://Resources/Encounters"
 ## variable pour que les ESSAIS la redirigent vers leur propre dossier : la règle du projet veut qu'aucun
 ## essai n'écrive un octet dans `res://Resources/` (même principe que `DefinitionsRegions.dossier_regions`).
 var dossier_des_rencontres: String = DOSSIER_DES_RENCONTRES
+## ⚠️⚠️ OÙ « ＋ Matériau… » ÉCRIT LE MATÉRIAU QU'IL FABRIQUE — `DOSSIER_DES_MATERIAUX` dans le jeu, une
+## variable pour que les essais n'écrivent rien dans `res://Resources/`.
+var dossier_des_materiaux: String = DOSSIER_DES_MATERIAUX
 ## Là où vivent les placeables du projet — le dossier que l'Éditeur de données (F10) propose aussi.
 const DOSSIER_DES_PLACEABLES := "res://Resources/Placeables"
+## Là où l'éditeur écrit les matériaux qu'il fabrique — même règle que `dossier_des_rencontres` : une
+## VARIABLE pour que les essais la redirigent hors de `res://Resources/` (voir `dossier_des_materiaux`).
+const DOSSIER_DES_MATERIAUX := Materiau.DOSSIER_MATERIAUX
+## Le dossier où l'éditeur propose les IMAGES d'un matériau (tous sous-dossiers balayés : wall, door, floor…).
+const DOSSIER_DES_TEXTURES := "res://Assets/Textures/Environment"
+## Les extensions d'image proposées — leurs fichiers `.import` n'en sont pas.
+const EXTENSIONS_D_IMAGE: Array[String] = ["png", "webp", "jpg", "jpeg", "svg"]
 ## Les noms du regard d'arrivée, dans l'ordre des quatre sens de `GrilleDeCarte.VECTEURS`.
 const NOMS_DES_SENS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 
@@ -79,7 +89,13 @@ var _grille: GrilleDeCarte = null
 var _curseur: Label = null
 var _groupe_brosses: ButtonGroup = ButtonGroup.new()
 var _brosses_de_base: Dictionary = {}
+## La grille des brosses de code de base (reconstruite à chaque rafraîchissement : elle ne montre que les
+## codes que l'étage ne couvre pas déjà par un matériau ou un placeable), et la note qui explique son vide.
+var _grille_brosses_de_base: GridContainer = null
+var _note_brosses_de_base: Label = null
 var _brosses_placeables: VBoxContainer = null
+## La liste des MATÉRIAUX de l'étage (une ligne par matériau : sa brosse et son « ✕ »).
+var _brosses_materiaux: VBoxContainer = null
 var _resume_case: Label = null
 var _btn_arrivee: Button = null
 var _btn_sens: Button = null
@@ -759,6 +775,163 @@ func creer_placeable(
 	return fiche
 
 
+## ==============================================================================
+## LES MATÉRIAUX — plusieurs murs, plusieurs portes, des niches dans un même étage (`Materiau`)
+## ==============================================================================
+##
+## La table des matériaux vit SUR L'ÉTAGE (`DonjonEtage.materiaux`) et c'est elle que la vue du donjon lit
+## (`DonjonEtage.texture_de_case`) : une brosse de matériau ne fait qu'écrire son CODE dans la grille, comme
+## une brosse de base. La différence est ce que ce code MONTRE. Un matériau est un fichier `.tres` à part
+## (`res://Resources/Materiaux`), partageable entre étages.
+
+## LES MATÉRIAUX DE L'ÉTAGE OUVERT (vide sans étage).
+func materiaux() -> Array[Materiau]:
+	if _etage == null:
+		return []
+	return _etage.materiaux
+
+
+## LE MATÉRIAU QUI HABILLE CE CODE — la lecture de `DonjonEtage.materiau_de_case` (code exact, puis famille).
+func materiau_pour(code: String) -> Materiau:
+	if _etage == null:
+		return null
+	return _etage.materiau_de_case(code)
+
+
+## L'ÉTAGE OUVERT PORTE-T-IL DÉJÀ UN MATÉRIAU DE CE CODE (le code exact) ?
+func _a_un_materiau_de_code(code: String) -> bool:
+	if _etage == null:
+		return false
+	for materiau in _etage.materiaux:
+		if materiau != null and materiau.code.strip_edges() == code:
+			return true
+	return false
+
+
+## CHOISIR UN MATÉRIAU COMME BROSSE : peindre pose son CODE dans la grille de l'étage. Un matériau de
+## SURFACE — le PLAFOND (`CodesDonjon.PLAFOND`, « ^ ») — ne se peint pas : son code n'est pas une case de la
+## grille, il nomme le plafond de l'étage (voir `DonjonEtage`).
+func choisir_materiau(materiau: Materiau) -> void:
+	if materiau == null or materiau.code.strip_edges().is_empty():
+		return
+	if materiau.code.strip_edges() == CodesDonjon.PLAFOND:
+		return
+	choisir_brosse(materiau.code)
+
+
+## CRÉER UN MATÉRIAU POUR L'ÉTAGE : un \`Materiau\` écrit dans \`dossier\` (par défaut \`dossier_des_materiaux\`)
+## et ajouté aussitôt à la table de l'étage — il devient une brosse de la palette. \`chemin_texture\` et
+## \`chemin_surcouche\` sont des chemins d'image (\`res://…\`), vides si l'on n'en veut pas. Les cartes
+## \`_e\` (lueur) de même nom sont trouvées seules dans le même dossier. Rend null — sans rien écrire — si le
+## nom ou le code est vide, le code avec un espace, le code déjà porté par un matériau de l'étage, l'image
+## introuvable ou le fichier déjà présent.
+func creer_materiau(
+	nom: String, code: String, chemin_texture: String, chemin_surcouche: String = "", dossier: String = ""
+) -> Materiau:
+	var nom_propre := nom.strip_edges()
+	var code_propre := code.strip_edges()
+	if _etage == null or nom_propre.is_empty() or code_propre.is_empty() or code_propre.contains(" "):
+		return null
+	if _a_un_materiau_de_code(code_propre):
+		return null
+	var texture := _charger_texture(chemin_texture)
+	if texture == null:
+		return null
+	var slug := _en_slug(nom_propre)
+	if slug.is_empty():
+		return null
+	var dossier_cible := dossier if not dossier.is_empty() else dossier_des_materiaux
+	DirAccess.make_dir_recursive_absolute(dossier_cible)
+	var chemin := dossier_cible.path_join(slug + ".tres")
+	if FileAccess.file_exists(chemin):
+		return null
+	var materiau := Materiau.new()
+	materiau.code = code_propre
+	materiau.nom = nom_propre
+	materiau.texture = texture
+	materiau.emissive = _soeur_de_l_image(chemin_texture, "_e")
+	materiau.normale = _soeur_de_l_image(chemin_texture, "_n")
+	var surcouche := _charger_texture(chemin_surcouche)
+	if surcouche != null:
+		materiau.surcouche = surcouche
+		materiau.emissive_surcouche = _soeur_de_l_image(chemin_surcouche, "_e")
+		materiau.normale_surcouche = _soeur_de_l_image(chemin_surcouche, "_n")
+	if ResourceSaver.save(materiau, chemin) != OK:
+		return null
+	materiau.take_over_path(chemin)
+	_etage.materiaux.append(materiau)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return materiau
+
+
+## PORTER UN MATÉRIAU DÉJÀ ÉCRIT à la table de l'étage (sans le réécrire). Refusé s'il y est déjà.
+func ajouter_materiau(materiau: Materiau) -> bool:
+	if _etage == null or materiau == null or _etage.materiaux.has(materiau):
+		return false
+	_etage.materiaux.append(materiau)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## RETIRER UN MATÉRIAU DE LA TABLE DE L'ÉTAGE. Les cases qui portent son code retombent sur le mur de
+## l'étage (ou la forme dessinée de repli) : rien d'autre ne change, le code reste dans la grille.
+func retirer_materiau(materiau: Materiau) -> bool:
+	if _etage == null or materiau == null or not _etage.materiaux.has(materiau):
+		return false
+	_etage.materiaux.erase(materiau)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## LES IMAGES PROPOSÉES pour un matériau : celles de \`DOSSIER_DES_TEXTURES\` et de ses sous-dossiers, SANS les
+## cartes \`_n\` (normales, pas encore lues) et \`_e\` (lueur : elle accompagne son image).
+func chemins_de_textures() -> Array[String]:
+	var trouves: Array[String] = []
+	_ramasser_les_images(DOSSIER_DES_TEXTURES, trouves)
+	trouves.sort()
+	return trouves
+
+
+func _ramasser_les_images(dossier: String, trouves: Array[String]) -> void:
+	var acces := DirAccess.open(dossier)
+	if acces == null:
+		return
+	for fichier in acces.get_files():
+		if not EXTENSIONS_D_IMAGE.has(fichier.get_extension().to_lower()):
+			continue
+		var base := fichier.get_basename()
+		if base.ends_with("_n") or base.ends_with("_e"):
+			continue
+		trouves.append(dossier.path_join(fichier))
+	for sous_dossier in acces.get_directories():
+		_ramasser_les_images(dossier.path_join(sous_dossier), trouves)
+
+
+## L'image d'un chemin (\`res://…\`), ou null si le chemin est vide ou l'image introuvable.
+func _charger_texture(chemin: String) -> Texture2D:
+	var propre := chemin.strip_edges()
+	if propre.is_empty() or not ResourceLoader.exists(propre):
+		return null
+	return load(propre) as Texture2D
+
+
+## LA CARTE SŒUR d'une image (« foo.png » → « foo_e.png » dans le même dossier), ou null si elle n'existe pas.
+func _soeur_de_l_image(chemin: String, suffixe: String) -> Texture2D:
+	var propre := chemin.strip_edges()
+	if propre.is_empty():
+		return null
+	var dossier := propre.get_base_dir()
+	var base := propre.get_file().get_basename()
+	for extension in EXTENSIONS_D_IMAGE:
+		var candidat := dossier.path_join(base + suffixe + "." + extension)
+		if ResourceLoader.exists(candidat):
+			return load(candidat) as Texture2D
+	return null
+
+
 ## LES REPROCHES QUE L'ÉDITEUR FAIT À L'ÉTAGE OUVERT — ce qui coince se verra en jeu, donc on le dit tout de
 ## suite : un code de placeable en double ou déjà pris par un code de base, une case au code inconnu, une
 ## arrivée dans un mur, aucune case d'entrée.
@@ -790,12 +963,34 @@ func avertissements() -> Array[String]:
 				Traduction.texte("· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).")
 				% [code, nom]
 			)
-	# Les codes posés dans la grille qui ne sont ni de base ni dans la palette.
+	# Les MATÉRIAUX : un matériau sans code n'habille rien, et deux matériaux du même code se cachent l'un
+	# l'autre (le premier de la table est celui que `materiau_de_case` rend).
+	var noms_par_code_materiau: Dictionary = {}
+	for entree: Variant in _etage.materiaux:
+		if not (entree is Materiau):
+			continue
+		var materiau := entree as Materiau
+		var code_materiau: String = materiau.code.strip_edges()
+		if code_materiau.is_empty():
+			liste.append(
+				Traduction.texte("⚠ Le matériau « %s » n'a pas de code : il n'habille aucune case.")
+				% materiau.nom_lisible()
+			)
+			continue
+		if noms_par_code_materiau.has(code_materiau):
+			liste.append(
+				Traduction.texte("⚠ Deux matériaux partagent le code « %s » : « %s » et « %s » — le premier l'emporte.")
+				% [code_materiau, noms_par_code_materiau[code_materiau], materiau.nom_lisible()]
+			)
+		else:
+			noms_par_code_materiau[code_materiau] = materiau.nom_lisible()
+	# Les codes posés dans la grille qui ne sont ni de base, ni dans la palette, ni habités par un matériau.
 	var inconnus: Dictionary = {}
 	for y in range(_etage.get_hauteur()):
 		for x in range(_etage.get_largeur()):
 			var code := _etage.get_code_case(Vector2i(x, y))
-			if code.is_empty() or code_est_de_base(code) or par_code.has(code):
+			if code.is_empty() or code_est_de_base(code) or par_code.has(code) \
+					or _etage.materiau_de_case(code) != null:
 				continue
 			inconnus[code] = int(inconnus.get(code, 0)) + 1
 	for code in inconnus:
@@ -917,34 +1112,64 @@ func _construire_l_interface() -> void:
 	colonne.add_child(corps)
 
 	# --- La colonne de gauche : les brosses, la taille de la grille, le zoom ---
+	# Elle DÉFILE : brosses de base + placeables de l'étage + tous ses matériaux dépassent la hauteur de
+	# l'écran, et le bas (taille de la grille, zoom) devenait inatteignable.
+	var defilement_gauche := ScrollContainer.new()
+	defilement_gauche.custom_minimum_size = Vector2(290, 0)
+	defilement_gauche.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corps.add_child(defilement_gauche)
 	var gauche := VBoxContainer.new()
-	gauche.custom_minimum_size = Vector2(260, 0)
+	gauche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gauche.add_theme_constant_override("separation", 6)
-	corps.add_child(gauche)
+	defilement_gauche.add_child(gauche)
 
-	gauche.add_child(_titre(Traduction.texte("BROSSES — CODES DE BASE")))
-	var grille_brosses := GridContainer.new()
-	grille_brosses.columns = 2
-	grille_brosses.add_theme_constant_override("h_separation", 4)
-	grille_brosses.add_theme_constant_override("v_separation", 4)
-	gauche.add_child(grille_brosses)
-	for entree in CODES_DE_BASE:
-		var code := str(entree["code"])
-		var bouton := Button.new()
-		bouton.text = "%s  %s" % [code, str(entree["nom"])]
-		bouton.tooltip_text = Traduction.texte("Peindre « %s » (%s)") % [code, str(entree["nom"])]
-		bouton.toggle_mode = true
-		bouton.button_group = _groupe_brosses
-		bouton.focus_mode = Control.FOCUS_NONE
-		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bouton.pressed.connect(choisir_brosse.bind(code))
-		grille_brosses.add_child(bouton)
-		_brosses_de_base[code] = bouton
+	# --- Les CODES DE BASE qui n'ont NI matériau NI placeable dans l'étage (reconstruits à chaque
+	# rafraîchissement : un code déjà couvert ailleurs n'est pas montré deux fois) ---
+	gauche.add_child(_titre(Traduction.texte("AUTRES CODES — SANS MATÉRIAU NI PLACEABLE")))
+	_grille_brosses_de_base = GridContainer.new()
+	_grille_brosses_de_base.columns = 2
+	_grille_brosses_de_base.add_theme_constant_override("h_separation", 4)
+	_grille_brosses_de_base.add_theme_constant_override("v_separation", 4)
+	gauche.add_child(_grille_brosses_de_base)
+	_note_brosses_de_base = _etiquette("")
+	_note_brosses_de_base.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note_brosses_de_base.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AIDE)
+	_note_brosses_de_base.add_theme_font_size_override("font_size", 12)
+	_note_brosses_de_base.visible = false
+	gauche.add_child(_note_brosses_de_base)
 
 	gauche.add_child(_titre(Traduction.texte("PLACEABLES — LA PALETTE DE L'ÉTAGE")))
 	_brosses_placeables = VBoxContainer.new()
 	_brosses_placeables.add_theme_constant_override("separation", 4)
 	gauche.add_child(_brosses_placeables)
+
+	# --- Les MATÉRIAUX : ce que chaque code MONTRE (murs, portes, niches, grilles…) ---
+	gauche.add_child(_titre(Traduction.texte("MATÉRIAUX — CE QUE CHAQUE CODE MONTRE")))
+	_brosses_materiaux = VBoxContainer.new()
+	_brosses_materiaux.add_theme_constant_override("separation", 4)
+	gauche.add_child(_brosses_materiaux)
+	var gestes_materiau := HBoxContainer.new()
+	gauche.add_child(gestes_materiau)
+	gestes_materiau.add_child(_bouton(
+		Traduction.texte("＋ Matériau…"), _demander_un_materiau_neuf,
+		Traduction.texte("Fabriquer un matériau (code + image, surcouche et lueur facultatives) et l'ajouter à "
+		+ "la table de l'étage : il devient une brosse qui peint son code.")
+	))
+	gestes_materiau.add_child(_bouton(
+		Traduction.texte("＋ Existant…"), _demander_un_materiau_existant,
+		"Porter à la table de l'étage un matériau déjà écrit dans res://Resources/Materiaux."
+	))
+	var note_materiaux := _etiquette(Traduction.texte(
+		"Un matériau habille les cases de son code (exact, ou la famille pour un code numéroté : « P2 » hérite "
+		+ "de « P »). Image carrée = mur répété ; image portrait = panneau posé au bas de la face ; surcouche "
+		+ "transparente par-dessus."
+	))
+	note_materiaux.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_materiaux.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AIDE)
+	note_materiaux.add_theme_font_size_override("font_size", 12)
+	gauche.add_child(note_materiaux)
+	# Premier remplissage (aucun étage encore ouvert : tous les codes de base sont proposés).
+	_rafraichir_les_brosses_de_base()
 
 	gauche.add_child(_titre(Traduction.texte("TAILLE DE LA GRILLE")))
 	var ligne_taille := HBoxContainer.new()
@@ -1294,6 +1519,9 @@ func _afficher_le_survol(coord: Vector2i) -> void:
 	var zone: int = _etage.index_de_zone(coord)
 	if zone >= 0:
 		texte += Traduction.texte(" — zone n°%d") % (zone + 1)
+	var materiau: Materiau = _etage.materiau_de_case(_etage.get_code_case(coord))
+	if materiau != null:
+		texte += Traduction.texte(" — matériau « %s »") % materiau.nom_lisible()
 	_curseur.text = texte
 
 
@@ -1377,6 +1605,117 @@ func _demander_un_placeable_neuf() -> void:
 	fenetre.popup_centered()
 
 
+## LE DIALOGUE « ＋ Matériau… » : nom, code, image, surcouche facultative. Les images se choisissent par la
+## fenêtre commune `ChoixDeRessource` (les cartes `_n`/`_e` accompagnent leur image, voir `creer_materiau`).
+func _demander_un_materiau_neuf() -> void:
+	if _etage == null:
+		return
+	var fenetre := ConfirmationDialog.new()
+	fenetre.title = Traduction.texte("Nouveau matériau")
+	fenetre.ok_button_text = Traduction.texte("Créer")
+	var colonne := VBoxContainer.new()
+	colonne.custom_minimum_size = Vector2(520, 0)
+	colonne.add_theme_constant_override("separation", 6)
+	colonne.add_child(_etiquette(Traduction.texte("Nom du matériau (ce que l'éditeur affiche) :")))
+	var champ_nom := LineEdit.new()
+	champ_nom.placeholder_text = Traduction.texte("ex. Mur de crypte")
+	colonne.add_child(champ_nom)
+	colonne.add_child(_etiquette(Traduction.texte("Code dans la grille (un seul mot, sans espace) :")))
+	var champ_code := LineEdit.new()
+	champ_code.placeholder_text = Traduction.texte("ex. #CRYPTE, P2, #NICHE")
+	colonne.add_child(champ_code)
+	# ⚠️ L'état mutable passe par un dictionnaire : GDScript capture les variables locales par valeur.
+	var choix := { "texture": "", "surcouche": "" }
+	var ligne_image := HBoxContainer.new()
+	colonne.add_child(ligne_image)
+	var etiquette_image := _etiquette(Traduction.texte("Image : aucune"))
+	etiquette_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette_image.clip_text = true
+	ligne_image.add_child(etiquette_image)
+	ligne_image.add_child(_bouton(
+		Traduction.texte("Choisir…"),
+		func() -> void:
+			_choisir_une_image_de_materiau(Traduction.texte("Image du matériau"), func(chemin: String) -> void:
+				choix["texture"] = chemin
+				etiquette_image.text = Traduction.texte("Image : %s") % chemin.get_file()
+			),
+		Traduction.texte("Choisir l'image du fond : un mur tuilable (carré) ou un panneau (portrait).")
+	))
+	var ligne_surcouche := HBoxContainer.new()
+	colonne.add_child(ligne_surcouche)
+	var etiquette_surcouche := _etiquette(Traduction.texte("Surcouche : aucune"))
+	etiquette_surcouche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette_surcouche.clip_text = true
+	ligne_surcouche.add_child(etiquette_surcouche)
+	ligne_surcouche.add_child(_bouton(
+		Traduction.texte("Choisir…"),
+		func() -> void:
+			_choisir_une_image_de_materiau(Traduction.texte("Surcouche du matériau"), func(chemin: String) -> void:
+				choix["surcouche"] = chemin
+				etiquette_surcouche.text = Traduction.texte("Surcouche : %s") % chemin.get_file()
+			),
+		Traduction.texte("Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant).")
+	))
+	var note := _etiquette(Traduction.texte(
+		"Le fichier s'écrit dans res://Resources/Materiaux/<nom>.tres et rejoint la table de l'étage. "
+		+ "Les cartes _e (lueur) et _n (normales, relief sous la lanterne) de même nom sont trouvées seules."
+	))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 12)
+	colonne.add_child(note)
+	fenetre.add_child(colonne)
+	fenetre.confirmed.connect(func() -> void:
+		var cree := creer_materiau(champ_nom.text, champ_code.text, str(choix["texture"]), str(choix["surcouche"]))
+		if cree == null:
+			_etat.text = Traduction.texte(
+				"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, image manquante ou fichier déjà présent)."
+			)
+		fenetre.queue_free()
+	)
+	fenetre.canceled.connect(fenetre.queue_free)
+	add_child(fenetre)
+	fenetre.popup_centered()
+
+
+## LA FENÊTRE DE CHOIX D'UNE IMAGE de matériau : les images de `DOSSIER_DES_TEXTURES`, rendues par leur
+## chemin à l'appelant.
+func _choisir_une_image_de_materiau(titre: String, au_choix: Callable) -> void:
+	var chemins := chemins_de_textures()
+	if chemins.is_empty():
+		if _etat != null:
+			_etat.text = Traduction.texte("Aucune image dans %s.") % DOSSIER_DES_TEXTURES
+		return
+	ChoixDeRessource.ouvrir(self, titre, chemins, func(ressource: Resource) -> void:
+		if ressource is Texture2D and not ressource.resource_path.is_empty():
+			au_choix.call(ressource.resource_path)
+	)
+
+
+## LE MENU « ＋ Existant… » : les matériaux déjà écrits dans `DOSSIER_DES_MATERIAUX`.
+func _demander_un_materiau_existant() -> void:
+	if _etage == null:
+		return
+	var chemins := CatalogueDeDonnees.fichiers([DOSSIER_DES_MATERIAUX])
+	if chemins.is_empty():
+		_etat.text = (
+			Traduction.texte("Aucun matériau dans %s — créez-en un avec « ＋ Matériau… ».") % DOSSIER_DES_MATERIAUX
+		)
+		return
+	var menu := PopupMenu.new()
+	for i in range(chemins.size()):
+		menu.add_item(chemins[i].get_file().get_basename(), i)
+		menu.set_item_metadata(i, chemins[i])
+	menu.id_pressed.connect(func(id: int) -> void:
+		var materiau := load(str(menu.get_item_metadata(id))) as Materiau
+		if materiau != null:
+			ajouter_materiau(materiau)
+		menu.queue_free()
+	)
+	add_child(menu)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
+
+
 func _demander_un_placeable_existant() -> void:
 	if _etage == null:
 		return
@@ -1416,6 +1755,7 @@ func _rafraichir_tout() -> void:
 	_en_rafraichissement = true
 	_rafraichir_la_grille()
 	_rafraichir_les_brosses()
+	_rafraichir_les_materiaux()
 	_rafraichir_la_palette()
 	_rafraichir_la_case()
 	_rafraichir_la_table()
@@ -1450,14 +1790,72 @@ func _rafraichir_la_grille() -> void:
 	_grille.actualiser()
 
 
+## ⭐ LES CODES DE BASE QUI RESTENT À PEINDRE ICI : un code qui a déjà son MATÉRIAU dans la table de
+## l'étage (même code exact) se peint par la brosse de ce matériau ; un code qui a un PLACEABLE dans la
+## palette se peint par la brosse de ce placeable (qui écrit le code ET pose la fiche). Le montrer une
+## troisième fois n'apprenait rien. Sans étage ouvert, tous les codes de base sont là.
+func codes_de_base_montres() -> Array[String]:
+	var codes: Array[String] = []
+	for entree in CODES_DE_BASE:
+		var code := str(entree["code"])
+		if _etage != null and _code_a_deja_sa_brosse(code):
+			continue
+		codes.append(code)
+	return codes
+
+
+## CE CODE DE BASE A-T-IL DÉJÀ SA BROSSE AILLEURS dans l'éditeur (un matériau de ce code, ou un placeable de
+## la palette qui porte ce code) ?
+func _code_a_deja_sa_brosse(code: String) -> bool:
+	if _etage == null:
+		return false
+	for materiau in _etage.materiaux:
+		if materiau != null and materiau.code.strip_edges() == code:
+			return true
+	for fiche in palette_effective():
+		if fiche != null and fiche.code.strip_edges() == code:
+			return true
+	return false
+
+
+## Reconstruit la grille des brosses de code de base à partir de `codes_de_base_montres`.
+func _rafraichir_les_brosses_de_base() -> void:
+	if _grille_brosses_de_base == null:
+		return
+	for enfant in _grille_brosses_de_base.get_children():
+		_grille_brosses_de_base.remove_child(enfant)
+		enfant.queue_free()
+	_brosses_de_base.clear()
+	var montres := codes_de_base_montres()
+	for entree in CODES_DE_BASE:
+		var code := str(entree["code"])
+		if not montres.has(code):
+			continue
+		var bouton := Button.new()
+		bouton.text = "%s  %s" % [code, str(entree["nom"])]
+		bouton.tooltip_text = Traduction.texte("Peindre « %s » (%s)") % [code, str(entree["nom"])]
+		bouton.toggle_mode = true
+		bouton.button_group = _groupe_brosses
+		bouton.focus_mode = Control.FOCUS_NONE
+		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bouton.set_pressed_no_signal(_brosse_zone < 0 and _brosse_placeable == null and _brosse == code)
+		bouton.pressed.connect(choisir_brosse.bind(code))
+		_grille_brosses_de_base.add_child(bouton)
+		_brosses_de_base[code] = bouton
+	if _note_brosses_de_base != null:
+		var vide: bool = montres.is_empty() and _etage != null
+		_note_brosses_de_base.visible = vide
+		if vide:
+			_note_brosses_de_base.text = Traduction.texte(
+				"Chaque code de base a déjà sa brosse : un matériau dans « Matériaux », ou un placeable dans "
+				+ "« Placeables »."
+			)
+
+
 func _rafraichir_les_brosses() -> void:
 	if _brosses_placeables == null:
 		return
-	for code in _brosses_de_base:
-		var bouton: Button = _brosses_de_base[code]
-		bouton.set_pressed_no_signal(
-			_brosse_zone < 0 and _brosse_placeable == null and str(code) == _brosse
-		)
+	_rafraichir_les_brosses_de_base()
 	for enfant in _brosses_placeables.get_children():
 		_brosses_placeables.remove_child(enfant)
 		enfant.queue_free()
@@ -1479,6 +1877,54 @@ func _rafraichir_les_brosses() -> void:
 		bouton.set_pressed_no_signal(_brosse_zone < 0 and _brosse_placeable == fiche)
 		bouton.pressed.connect(choisir_brosse.bind(fiche.code, fiche))
 		_brosses_placeables.add_child(bouton)
+
+
+## LA LISTE DES MATÉRIAUX DE L'ÉTAGE : une ligne par matériau (sa brosse qui peint son code, et « ✕ » qui
+## le retire de la table). Vide tant qu'aucun étage n'est ouvert.
+func _rafraichir_les_materiaux() -> void:
+	if _brosses_materiaux == null:
+		return
+	for enfant in _brosses_materiaux.get_children():
+		_brosses_materiaux.remove_child(enfant)
+		enfant.queue_free()
+	if _etage == null:
+		return
+	for entree: Variant in _etage.materiaux:
+		if not (entree is Materiau):
+			continue
+		var materiau := entree as Materiau
+		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 4)
+		var bouton := Button.new()
+		bouton.text = "%s  %s" % [materiau.code, materiau.nom_lisible()]
+		bouton.toggle_mode = true
+		bouton.button_group = _groupe_brosses
+		bouton.focus_mode = Control.FOCUS_NONE
+		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bouton.clip_text = true
+		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bouton.tooltip_text = Traduction.texte("Peindre le code « %s » (%s)") % [materiau.code, materiau.nom_lisible()]
+		if materiau.code.strip_edges() == CodesDonjon.PLAFOND:
+			bouton.disabled = true
+			bouton.tooltip_text = Traduction.texte(
+				"« %s » est une SURFACE : ce matériau habille le plafond de l'étage, il ne se peint pas sur une case."
+				% materiau.code
+			)
+		if not materiau.resource_path.is_empty():
+			bouton.tooltip_text += "\n" + materiau.resource_path
+		bouton.set_pressed_no_signal(
+			_brosse_zone < 0 and _brosse_placeable == null and _brosse == materiau.code
+		)
+		bouton.pressed.connect(choisir_materiau.bind(materiau))
+		ligne.add_child(bouton)
+		var retirer := _bouton(
+			"✕", func() -> void: retirer_materiau(materiau),
+			Traduction.texte("Retirer ce matériau de la table de l'étage (les cases gardent leur code)")
+		)
+		retirer.custom_minimum_size = Vector2(30, 0)
+		ligne.add_child(retirer)
+		_brosses_materiaux.add_child(ligne)
 
 
 func _rafraichir_la_palette() -> void:
@@ -1557,6 +2003,9 @@ func _rafraichir_la_case() -> void:
 	var lignes: Array[String] = [
 		Traduction.texte("Case (%d, %d) — code « %s »") % [_case_selectionnee.x, _case_selectionnee.y, code]
 	]
+	var materiau: Materiau = _etage.materiau_de_case(code)
+	if materiau != null:
+		lignes.append(Traduction.texte("Matériau : %s (code « %s »)") % [materiau.nom_lisible(), materiau.code])
 	var index_zone: int = _etage.index_de_zone(_case_selectionnee)
 	if index_zone >= 0:
 		var table_de_la_zone: FicheRencontre = null

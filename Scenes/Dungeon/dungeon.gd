@@ -19,7 +19,7 @@ const RAYON_RADAR: int = 4
 @onready var btn_sortir: Button = find_child("BtnSortir", true, false)
 @onready var btn_camp: Button = find_child("BtnCamp", true, false)
 @onready var menu_camp: MenuCamp = find_child("MenuCamp", true, false)
-@onready var vue_couloir: VueCouloir = find_child("VueCouloir", true, false)
+@onready var vue_couloir: VueCouloir3D = find_child("VueCouloir", true, false)
 @onready var popup_fiche_perso: PopupFichePerso = find_child("PopupFichePerso", true, false)
 @onready var label_temps: Label = find_child("LabelTemps", true, false)
 ## Le journal de l'expédition, dans le panneau de droite comme le journal de la route (voir
@@ -182,12 +182,6 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 	if nouvel_etage == null:
 		push_warning("charger_etage : aucun étage à charger")
 		return
-	# Un étage qui ne déclare AUCUNE texture (mur nul) reçoit le jeu du dossier par défaut. Un étage qui les déclare
-	# les garde.
-	if nouvel_etage.tex_mur_defaut == null:
-		var manquantes := nouvel_etage.charger_les_textures()
-		if not manquantes.is_empty():
-			push_warning("Textures de donjon absentes : %s" % ", ".join(manquantes))
 	etage_actuel = nouvel_etage
 	pas_depuis_combat = 0
 	
@@ -1090,8 +1084,8 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 
 
 ## Lance le combat depuis le donjon. Le décor est TRANSMIS : l'étage, la case et l'orientation partent avec la
-## rencontre, et la scène de combat redessine elle-même le couloir avec sa propre VueCouloir (même dessin, mêmes
-## textures, mêmes coordonnées, à la largeur de l'écran de combat).
+## rencontre, et la scène de combat redessine elle-même le couloir avec sa propre VueCouloir3D (même étage, mêmes
+## matériaux, mêmes coordonnées, à la taille de l'écran de combat, caméra reculée d'une demi-case).
 ##
 ## `surprise` et `fuite` sont transmis tels quels : la salle d'un gardien se bat sans attaque surprise et sans
 ## qu'on puisse fuir.

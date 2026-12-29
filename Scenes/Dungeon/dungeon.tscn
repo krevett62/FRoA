@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bfipbg8kwqyjw"]
 
 [ext_resource type="Script" uid="uid://dj14rq52dq65a" path="res://Scenes/Dungeon/dungeon.gd" id="1_2n5io"]
-[ext_resource type="Script" uid="uid://80snh83ksgsb" path="res://Scenes/Dungeon/vue_couloir.gd" id="2_nrnqc"]
+[ext_resource type="Script" path="res://Scenes/Dungeon/vue_couloir3d.gd" id="2_nrnqc"]
 [ext_resource type="PackedScene" uid="uid://cmqwqlr1074e0" path="res://Scenes/Hub/herobattlecard.tscn" id="3_yuksf"]
 [ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="4_h3fct"]
 [ext_resource type="PackedScene" path="res://Scenes/Dungeon/menu_camp.tscn" id="5_camp"]

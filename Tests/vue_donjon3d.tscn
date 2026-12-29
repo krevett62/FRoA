@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Tests/vue_donjon3d.gd" id="1_harnais"]
+[ext_resource type="Script" path="res://Scenes/Dungeon/vue_couloir3d.gd" id="2_couloir"]
+
+[node name="VueDonjon3DTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_harnais")
+
+[node name="VueCouloir" type="Control" parent="."]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2_couloir")

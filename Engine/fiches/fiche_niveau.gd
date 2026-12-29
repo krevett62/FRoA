@@ -149,24 +149,18 @@ extends Resource
 ## Vide = l'étage prend la palette par défaut de son site (voir `FicheSite.get_palette_placeables`).
 @export var placeables: Array[FichePlaceable] = []
 
-@export_group("Textures 2.5D")
-## Le mur ordinaire. Une face de mur est dessinée jusqu'à la taille de l'ÉCRAN (une case à distance 0 vaut
-## 1920×1080) : d'où des images de 512×512 et un filtre LINÉAIRE sur l'écran de donjon.
-@export var tex_mur_defaut: Texture2D
-## Le mur À TORCHE : une image dédiée si l'étage en a une, sinon la torche se dessine par-dessus `tex_mur_defaut`.
-@export var tex_mur_torche: Texture2D # Optionnel : texture dédiée ou torche dessinée par-dessus
-## La PORTE fermée (ces images remplissent la face — voir la taille attendue sur `tex_mur_defaut`).
-@export var tex_porte: Texture2D
-## La porte VERROUILLÉE, celle qui demande une clé ou un crochetage.
-@export var tex_porte_verrouillee: Texture2D
-## L'escalier qui DESCEND (l'image du code « S »).
-@export var tex_escalier_bas: Texture2D
-## L'escalier qui REMONTE (l'image du code « M »).
-@export var tex_escalier_haut: Texture2D
-## Le sol et le plafond sont RÉPÉTÉS (deux grands rectangles) : leurs images doivent RACCORDER.
-@export var tex_sol: Texture2D
-## Le PLAFOND : une grande surface RÉPÉTÉE, dont l'image doit raccorder (même règle que `tex_sol`).
-@export var tex_plafond: Texture2D
+@export_group("Matériaux des faces (code de la grille → image)")
+## ⭐ LA TABLE DES MATÉRIAUX DE L'ÉTAGE : ce que chaque code MONTRE — plusieurs murs, plusieurs portes, des
+## niches, des grilles, le sol et le plafond, dans un MÊME niveau (voir `Materiau`).
+##
+## Le matériau dont le code est EXACTEMENT celui d'une case l'habille ; sinon celui de sa FAMILLE (« P2 »
+## hérite de « P »). Trois codes ne sont pas des cases de la grille mais désignent des SURFACES :
+##   • `CodesDonjon.MUR` (« # »)      → le mur de fond de toutes les faces (voir `texture_du_mur`) ;
+##   • `CodesDonjon.SOL` (« . »)      → le SOL de l'étage (la moitié basse de l'écran) ;
+##   • `CodesDonjon.PLAFOND` (« ^ »)   → le PLAFOND de l'étage (la moitié haute de l'écran).
+## Un code sans matériau n'a pas d'image : la vue dessine alors la forme colorée de repli (escalier dessiné,
+## cadre de porte, aplat de mur).
+@export var materiaux: Array[Materiau] = []
 
 ## L'INDEX de la zone de rencontre peinte sur cette case (-1 = aucune : la case suit la table de l'étage).
 func index_de_zone(coord: Vector2i) -> int:
@@ -307,36 +301,72 @@ func bouche_la_vue(coord: Vector2i) -> bool:
 ## LE JEU DE TEXTURES D'UN ÉTAGE
 ## ==============================================================================
 
-## Le jeu par défaut : « Catacombes ». Un AUTRE dossier fait un autre set (c'est le but) — il suffit
-## que ses images suivent la même convention de nom.
-const DOSSIER_TEXTURES_PAR_DEFAUT := "res://Assets/Textures/Environment/Catacombes"
-
-## Remplit les huit emplacements de texture depuis un dossier, et rend la liste des images MANQUANTES (vide =
-## tout est là).
-##
-## Convention de nommage : le dossier donne le nom du set, chaque image est `<set>_<rôle>.png`.
-##     Assets/Textures/Environment/Catacombes/  →  catacombes_mur.png, catacombes_sol.png…
-## Un set « Cavernes » n'est donc qu'un dossier de plus, sans une ligne de code à écrire.
-##
-## Elle rend ce qui manque au lieu de le signaler elle-même : l'appelant le dit (l'écran de donjon prévient
-## dans la console).
-func charger_les_textures(dossier: String = DOSSIER_TEXTURES_PAR_DEFAUT) -> Array[String]:
-	var prefixe := dossier.get_file().to_lower() + "_"
-	var manquantes: Array[String] = []
-	tex_mur_defaut = _charger(dossier, prefixe + "mur", manquantes)
-	tex_mur_torche = _charger(dossier, prefixe + "mur_torche", manquantes)
-	tex_porte = _charger(dossier, prefixe + "mur_porte", manquantes)
-	tex_porte_verrouillee = _charger(dossier, prefixe + "mur_porte_verrouillee", manquantes)
-	tex_escalier_bas = _charger(dossier, prefixe + "mur_escalier_descendant", manquantes)
-	tex_escalier_haut = _charger(dossier, prefixe + "mur_escalier_montant", manquantes)
-	tex_sol = _charger(dossier, prefixe + "sol", manquantes)
-	tex_plafond = _charger(dossier, prefixe + "plafond", manquantes)
-	return manquantes
-
-
-func _charger(dossier: String, nom: String, manquantes: Array[String]) -> Texture2D:
-	var chemin := "%s/%s.png" % [dossier.trim_suffix("/"), nom]
-	if not ResourceLoader.exists(chemin):
-		manquantes.append(chemin)
+## ⭐ LE MATÉRIAU QUI HABILLE CE CODE : d'abord le code EXACT, puis le matériau de sa FAMILLE (« P2 » hérite
+## de « P », voir `CodesDonjon.famille`). Null si l'étage n'en déclare aucun. C'est LA lecture que partagent
+## la vue du donjon et l'éditeur de cartes.
+func materiau_de_case(code: String) -> Materiau:
+	var propre := code.strip_edges()
+	if propre.is_empty():
 		return null
-	return load(chemin)
+	for materiau in materiaux:
+		if materiau != null and materiau.code.strip_edges() == propre:
+			return materiau
+	var famille := CodesDonjon.famille(propre)
+	if famille != propre:
+		for materiau in materiaux:
+			if materiau != null and materiau.code.strip_edges() == famille:
+				return materiau
+	return null
+
+
+## ⭐ LA TEXTURE DE FACE D'UN CODE — le matériau du code, ou null quand il n'en a pas : la face retombe
+## alors sur le mur de l'étage (`texture_du_mur`), ou sur la forme dessinée de repli (escalier, cadre de porte).
+func texture_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.texture if materiau != null else null
+
+
+## LA SURCOUCHE du code (image à fond transparent posée devant sa texture), ou null.
+func surcouche_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.surcouche if materiau != null else null
+
+
+## LA LUEUR du fond du code (carte `*_e.png`), ou null.
+func emissive_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.emissive if materiau != null else null
+
+
+## LA LUEUR DE LA SURCOUCHE du code, ou null.
+func emissive_surcouche_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.emissive_surcouche if materiau != null else null
+
+
+## LA CARTE DE NORMALES du fond du code (relief sous la lanterne), ou null.
+func normale_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.normale if materiau != null else null
+
+
+## LA CARTE DE NORMALES de la surcouche du code, ou null.
+func normale_surcouche_de_case(code: String) -> Texture2D:
+	var materiau := materiau_de_case(code)
+	return materiau.normale_surcouche if materiau != null else null
+
+
+## LE MUR DE FOND D'UNE FACE — le matériau du code MUR (« # », `CodesDonjon.MUR`), ou null. C'est sur lui
+## que se pose un PANNEAU (matériau portrait) et que retombe tout code sans image propre.
+func texture_du_mur() -> Texture2D:
+	return texture_de_case(CodesDonjon.MUR)
+
+
+## LE SOL DE L'ÉTAGE — le matériau du code SOL (« . », `CodesDonjon.SOL`), ou null.
+func texture_du_sol() -> Texture2D:
+	return texture_de_case(CodesDonjon.SOL)
+
+
+## LE PLAFOND DE L'ÉTAGE — le matériau du code PLAFOND (« ^ », `CodesDonjon.PLAFOND`), ou null.
+func texture_du_plafond() -> Texture2D:
+	return texture_de_case(CodesDonjon.PLAFOND)

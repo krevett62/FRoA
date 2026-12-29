@@ -242,9 +242,9 @@ var fond_combat_texture: Texture2D = null
 var fonds_combat_niveau: Array[Texture2D] = []
 
 ## Le DÉCOR DU DONJON, TRANSMIS AU LIEU D'ÊTRE PHOTOGRAPHIÉ. L'étage, la case et l'orientation de l'équipe
-## au moment du combat : la scène de combat instancie une VueCouloir et lui donne ces trois valeurs, si bien
-## qu'elle redessine le couloir ELLE-MÊME, à la taille de son écran (même dessin, mêmes textures et mêmes
-## coordonnées, à une échelle plus large).
+## au moment du combat : la scène de combat instancie une VueCouloir3D et lui donne ces trois valeurs, si bien
+## qu'elle redessine le couloir ELLE-MÊME, en 3D, à la taille de son écran (même étage, mêmes matériaux, mêmes
+## coordonnées, caméra reculée d'une demi-case — voir `VueCouloir3D.RECUL_COMBAT`).
 var etage_combat: DonjonEtage = null
 var pos_combat: Vector2i = Vector2i.ZERO
 var dir_combat: int = 0

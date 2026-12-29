@@ -6,7 +6,7 @@ extends Control
 ## fiche : c'est ainsi qu'on VÉRIFIE à l'écran que rien n'est tronqué, que les trois colonnes
 ## tiennent, et que le bouton de la bourse d'équipe est bien là.
 ##
-## ⚠️ Même esprit que le harnais du donjon (`Tests/vue_donjon.tscn`) : aucune ressource du projet
+## ⚠️ Même esprit que le harnais du donjon (`Tests/vue_donjon3d.tscn`) : aucune ressource du projet
 ## n'est touchée, tout est fait en code — et le lieu a une AUBERGE, sans quoi la bourse reste
 ## cachée (voir `PopupFichePerso._a_acces_a_la_bourse`).
 ##

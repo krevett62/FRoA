@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Chaosbringer.png" id="2_oq3lk"]
 [ext_resource type="PackedScene" uid="uid://0rf40pko87mp" path="res://Scenes/Hub/popup_fiche_perso.tscn" id="3_ueds0"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/PSIV/Flattrplnt.png" id="5_hhkqg"]
-[ext_resource type="Script" path="res://Scenes/Dungeon/vue_couloir.gd" id="6_vuecouloir"]
+[ext_resource type="Script" path="res://Scenes/Dungeon/vue_couloir3d.gd" id="6_vuecouloir"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_log"]
 bg_color = Color(0.05, 0.05, 0.08, 0.94)

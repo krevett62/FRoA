@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Materiau" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/roof/roof_slate.png" id="1_plafond"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/roof/roof_slate_n.png" id="2_plafond_n"]
+[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="3_script"]
+
+[resource]
+script = ExtResource("3_script")
+code = "^"
+nom = "Plafond d'ardoise"
+texture = ExtResource("1_plafond")
+normale = ExtResource("2_plafond_n")

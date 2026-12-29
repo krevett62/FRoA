@@ -58,7 +58,7 @@ const DUREE_EFFET_VISUEL := 1.2
 ## et un emplacement qui déborderait dessus est décalé vers la gauche.
 @onready var panneau_actions: Control = find_child("InterfaceActions", true, false)
 ## Le couloir du donjon, redessiné à la taille de l'écran de combat (voir _preparer_le_decor).
-@onready var decor_couloir: VueCouloir = get_node_or_null("VueCouloirDecor")
+@onready var decor_couloir: VueCouloir3D = get_node_or_null("VueCouloirDecor")
 
 var slots_visuels: Array[Control] = []
 ## Où poser les monstres : le couloir du donjon, ou un plateau ouvert (voir _preparer_le_decor).
@@ -1801,19 +1801,26 @@ func verifier_avancement_lignes() -> void:
 ## Prépare le décor du combat, et la zone de pose qui va avec.
 ##
 ## Si la scène d'où l'on vient a laissé de quoi redessiner son décor (le donjon transmet son étage,
-## la case et l'orientation de l'équipe), on instancie une VueCouloir à la taille de CET écran : le
-## couloir est redessiné ici, avec les mêmes textures et le même point de vue, mais plus large que
-## le panneau du donjon. Sinon on garde l'image de fond habituelle (la capture d'une autre scène,
-## les fonds du niveau, ou la réserve générale).
+## la case et l'orientation de l'équipe), la VUE 3D DU COULOIR (`VueCouloir3D`) est montrée à la taille
+## de CET écran : le couloir est reconstruit ici, avec les mêmes matériaux et le même point de vue, mais
+## plus large que le panneau du donjon. Sinon on garde l'image de fond habituelle (la capture d'une autre
+## scène, les fonds du niveau, ou la réserve générale).
 ##
-## La zone de pose en découle : étroite entre les murs d'un couloir, large sur un plateau ouvert.
+## La zone de pose en découle (`ZoneDePoseCombat.creer_couloir`) : c'est la PERSPECTIVE DE CETTE VUE 3D —
+## le sol et les murs du couloir projetés par son objectif — pour que les sprites 2D des créatures se
+## tiennent dessus ; large sur un plateau ouvert.
 func _preparer_le_decor() -> void:
 	if decor_couloir != null and GameState.etage_combat != null:
+		# ⭐ LA POSE DU COMBAT : la caméra recule au bord ARRIÈRE de la case de l'équipe (RECUL_COMBAT), pour que
+		# le premier mur soit toujours à au moins une case et qu'il reste du sol visible devant lui.
+		decor_couloir.recul_camera = VueCouloir3D.RECUL_COMBAT
 		decor_couloir.actualiser_vue(GameState.etage_combat, GameState.pos_combat, GameState.dir_combat)
 		decor_couloir.visible = true
 		if background != null:
 			background.visible = false
-		zone_pose = ZoneDePoseCombat.creer_couloir()
+		# La zone de pose suit la vue 3D RÉELLE : sa profondeur s'arrête avant le premier mur vu.
+		zone_pose = ZoneDePoseCombat.creer_couloir(
+			GameState.etage_combat, GameState.pos_combat, GameState.dir_combat, VueCouloir3D.RECUL_COMBAT)
 		return
 
 	if decor_couloir != null:

@@ -18,7 +18,15 @@ table_de_tresor = Array[Dictionary]([{
 "qte": "1d2+1"
 }])
 rencontre_fixe = Array[Dictionary]([{
-"distance": 1,
+"distance": 3,
 "fiche": ExtResource("2_gardien"),
-"quantite": 3
+"quantite": 1
+}, {
+"distance": 3,
+"fiche": ExtResource("2_gardien"),
+"quantite": 1
+}, {
+"distance": 3,
+"fiche": ExtResource("2_gardien"),
+"quantite": 1
 }])

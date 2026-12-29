@@ -1,0 +1,805 @@
+class_name VueCouloir3D
+extends Control
+
+## ⭐ LA VUE DU DONJON — une vraie scène 3D construite à partir de la GRILLE ASCII de l'étage
+## (`DonjonEtage.carte_grille`). C'est ELLE que montrent le donjon (`dungeon.tscn`) et le fond du combat
+## (`combat.tscn`) ; l'ancienne vue 2D a été retirée quand la 3D a été validée.
+##
+## ⚠️⚠️ RIEN DU SYSTÈME DE JEU NE CHANGE : la carte reste une grille de codes, l'éditeur les écrit, les règles
+## les lisent. Cette vue ne fait que LIRE un étage, par la porte d'entrée :
+##     actualiser_vue(etage, pos, dir, coffres, boss, revelees)
+## (appelée par `dungeon.gd::_actualiser_vue` et `combat.gd::_preparer_le_decor`). Elle ne touche à aucune donnée.
+##
+## CE QUE FAIT LA VUE :
+##   • elle construit la géométrie d'un étage UNE fois (`_construire_le_monde`), puis la réutilise : pour chaque
+##     case où l'on PEUT MARCHER (`not etage.bouche_la_vue(code)`), une dalle de sol et un plafond, et sur
+##     chaque bord qui donne sur une case qui BOUCHE LA VUE, une face de mur ;
+##   • chaque face prend son image dans la TABLE DES MATÉRIAUX de l'étage (`DonjonEtage.materiau_de_case`) :
+##     image carrée → mur tuilé sur toute la face ; image portrait (64×96 : une porte, une niche) → panneau
+##     centré, posé au sol ; `surcouche` par-dessus, `emissive` en lueur additive, `normale` en carte de
+##     normales. Sans matériau : le mur de fond de l'étage (« # »), ou un aplat sombre ;
+##   • les règles du pack : 32 pixels par mètre, une tuile de 64 px = 2 m, un panneau 64×96 = 2 m × 3 m — d'où
+##     une case de `CASE` mètres et des murs de `HAUTEUR_MUR` mètres ;
+##   • la caméra est posée au centre de la case du joueur, à hauteur d'œil, tournée selon `dir_joueur` (0=Nord,
+##     1=Est, 2=Sud, 3=Ouest) ;
+##   • la lumière : une `WorldEnvironment` (ambiance froide, brouillard, lueur) + une lanterne `OmniLight3D`
+##     sur la caméra + une lumière chaude sur chaque mur À TORCHE (`#T`) sans matériau dédié ;
+##   • ce qui CHANGE en jeu (un coffre ouvert, un boss vaincu, un placeable révélé) est une petite couche
+##     d'objets enregistrés à la construction (`_dynamiques`) dont `_mettre_a_jour_le_dynamique` règle la
+##     visibilité ou l'allure à chaque `actualiser_vue` — pas de reconstruction à chaque pas.
+##
+## ⚠️⚠️ LA VUE EST RENDUE DANS UN `SubViewport` DE RÉSOLUTION RÉDUITE (`REDUCTION`), remonté en NEAREST : les
+## texels du pack restent des carrés nets, comme un pixel art agrandi, quel que soit le panneau.
+
+## ==============================================================================
+## LES RÉGLAGES DE LA VUE
+## ==============================================================================
+
+## Le pack est dessiné à 32 pixels par mètre : c'est lui qui donne la taille réelle des images (64 px = 2 m,
+## 64×96 = 2 m × 3 m).
+const PIXELS_PAR_METRE := 32.0
+## La taille d'une case du donjon, en mètres. ⚠️ Un mur est à `CASE / 2` de la caméra quand la case voisine
+## le porte : c'est cette distance qui règle la taille du mur à l'écran (5 m → une face à 2,5 m, ~78 % de la
+## hauteur avec le champ de vision ci-dessous).
+const CASE := 5.0
+## La hauteur des murs, en mètres (un panneau 64×96 du pack : 96 px à 32 px/m).
+const HAUTEUR_MUR := 3.0
+## La hauteur des yeux du joueur, en mètres.
+const HAUTEUR_OEUIL := 1.5
+## Le champ de vision vertical de la caméra, en degrés.
+const CHAMP_DE_VISION := 75.0
+## Le facteur de réduction du `SubViewport` : 2 = rendu à la moitié de la taille du panneau, remonté en nearest.
+const REDUCTION := 2
+## LE RECUL DE LA CAMÉRA DU COMBAT (en mètres) : le fond de combat recule la caméra d'une demi-case, au bord
+## ARRIÈRE de la case de l'équipe. Le premier mur est ainsi toujours à au moins une case (CASE) au lieu d'une
+## demi : il reste du sol devant lui, et les créatures ne se retrouvent plus « dans » ou derrière le mur.
+const RECUL_COMBAT := CASE * 0.5
+
+## L'AMBIANCE : le fond (ce que l'on voit par un trou éventuel), l'ambiance froide qui laisse lire les murs
+## loin de la lanterne, et le brouillard qui mange les profondeurs.
+const COULEUR_FOND := Color(0.02, 0.02, 0.03)
+const COULEUR_AMBIANTE := Color(0.40, 0.42, 0.56)
+const ENERGIE_AMBIANTE := 0.30
+const COULEUR_BROUILLARD := Color(0.045, 0.045, 0.07)
+const DENSITE_BROUILLARD := 0.028
+## La LUEUR (bloom) : ce qui fait ressortir les cartes `_e` et les flammes. Le renderer Mobile du projet la
+## rend avec une dynamique plus faible, c'est voulu.
+const ENERGIE_DE_LA_LUEUR := 0.5
+const SEUIL_DE_LA_LUEUR := 1.0
+
+## LA LANTERNE DU JOUEUR, enfant de la caméra : chaude, courte portée, posée un peu en avant de l'œil.
+const COULEUR_LANTERNE := Color(1.0, 0.92, 0.80)
+const ENERGIE_LANTERNE := 1.3
+const PORTEE_LANTERNE := 9.0
+const AVANCE_LANTERNE := 0.3
+
+## UNE TORCHE (#T sans matériau dédié) : lumière chaude posée devant son mur, et sa flamme.
+const COULEUR_TORCHE := Color(1.0, 0.60, 0.28)
+const ENERGIE_TORCHE := 1.9
+const PORTEE_TORCHE := 5.5
+const HAUTEUR_TORCHE := 2.0
+const COULEUR_FLAMME := Color(1.0, 0.72, 0.25)
+
+## LES APLATS DE REPLI (aucune image) : mur sans matériau, coffre, boss, téléporteur, marches, porte sans image.
+const COULEUR_MUR_SOMBRE := Color(0.15, 0.15, 0.19)
+const COULEUR_SOL_SOMBRE := Color(0.13, 0.11, 0.10)
+const COULEUR_PLAFOND_SOMBRE := Color(0.08, 0.08, 0.11)
+const COULEUR_COFFRE := Color(0.82, 0.52, 0.16)
+const COULEUR_BOSS := Color(0.78, 0.15, 0.20)
+const COULEUR_TELEPORTEUR := Color(0.25, 0.85, 0.95)
+const COULEUR_MARCHES := Color(0.55, 0.45, 0.65)
+const COULEUR_PORTE := Color(0.36, 0.24, 0.14)
+const COULEUR_PORTE_VERROUILLEE := Color(0.45, 0.22, 0.12)
+const COULEUR_SORTIE := Color(0.25, 0.55, 0.95)
+const COULEUR_LUEUR_SORTIE := Color(0.35, 0.65, 1.0)
+
+## Les quatre directions de la grille (0=Nord, 1=Est, 2=Sud, 3=Ouest).
+const VECTEURS_AVANT: Array[Vector2i] = [
+	Vector2i(0, -1),
+	Vector2i(1, 0),
+	Vector2i(0, 1),
+	Vector2i(-1, 0),
+]
+## L'orientation d'un quad (qui regarde vers +Z par défaut) pour qu'il fasse face au joueur : le mur au NORD
+## regarde vers le Sud (+Z), celui de l'EST vers l'Ouest (-X), etc. Même ordre que `VECTEURS_AVANT`.
+const LACETS_YAW: Array[float] = [0.0, -PI / 2.0, PI, PI / 2.0]
+
+## ==============================================================================
+## L'ÉTAT DE LA VUE
+## ==============================================================================
+
+var etage: DonjonEtage = null
+var pos_joueur: Vector2i = Vector2i.ZERO
+var dir_joueur: int = 0
+var coffres_ouverts: Array[String] = []
+var boss_vaincus: Array[String] = []
+var cases_revelees: Array[String] = []
+
+## Le RECUL DE LA CAMÉRA derrière le centre de la case du joueur, en mètres (0 = au centre ; le combat règle
+## `RECUL_COMBAT` pour voir le sol devant le premier mur). Modifiable avant `actualiser_vue`.
+@export var recul_camera: float = 0.0
+
+## Les nœuds de la scène 3D.
+var _conteneur: SubViewportContainer = null
+var _vueport: SubViewport = null
+var _monde: Node3D = null
+var _camera: Camera3D = null
+var _lanterne: OmniLight3D = null
+var _environnement: WorldEnvironment = null
+## La géométrie de l'étage (reconstruite quand l'étage change) et la couche qui change en jeu.
+var _geometrie: Node3D = null
+var _dynamiques: Array[Dictionary] = []
+var _etage_construit: DonjonEtage = null
+## Les matériaux 3D déjà fabriqués (la même image + même échelle = le même matériau, jamais refait).
+var _materiaux_3d: Dictionary = {}
+var _texture_sortie: ImageTexture = null
+
+
+func _ready() -> void:
+	_preparer_la_scene()
+
+
+## ==============================================================================
+## LA PORTE D'ENTRÉE — `actualiser_vue`, appelée par le donjon et par le combat
+## ==============================================================================
+
+## Affiche `_etage` depuis `_pos` dans la direction `_dir`. Les listes sont celles de la partie : coffres
+## ouverts, boss vaincus, cases révélées. Reconstruit la géométrie seulement si l'étage a changé.
+func actualiser_vue(_etage: DonjonEtage, _pos: Vector2i, _dir: int, _coffres: Array[String] = [], _boss: Array[String] = [], _revelees: Array[String] = []) -> void:
+	etage = _etage
+	pos_joueur = _pos
+	dir_joueur = _dir
+	coffres_ouverts = _coffres
+	boss_vaincus = _boss
+	cases_revelees = _revelees
+	_preparer_la_scene()
+	if _etage_construit != etage:
+		_construire_le_monde()
+	_placer_la_camera()
+	_mettre_a_jour_le_dynamique()
+
+
+## La caméra de la vue (pour les essais et le harnais de regard).
+func camera() -> Camera3D:
+	return _camera
+
+
+## La racine du monde 3D (géométrie, lumières, environnement).
+func monde() -> Node3D:
+	return _monde
+
+
+## Le nœud qui porte toute la géométrie construite pour l'étage courant.
+func geometrie() -> Node3D:
+	return _geometrie
+
+
+## Les objets qui changent en jeu : `{ noeud, genre, coord, code, placeable }`.
+func dynamiques() -> Array[Dictionary]:
+	return _dynamiques
+
+
+## Une image PORTRAIT (plus haute que large) est un PANNEAU : une porte, une niche, une grille — un morceau
+## de face posé à sa taille réelle devant le mur, jamais étiré. Une image carrée ou paysage est un MUR, tuilé.
+static func est_panneau(texture: Texture2D) -> bool:
+	if texture == null:
+		return false
+	return texture.get_width() > 0 and texture.get_width() < texture.get_height()
+
+
+## La TAILLE EN MÈTRES d'un PANNEAU : ses texels à l'échelle du pack (`PIXELS_PAR_METRE` — 64×96 = 2 m × 3 m),
+## rapetissée SANS déformation si l'image dépasse la face (`CASE` × `HAUTEUR_MUR`). Vector2.ZERO sinon.
+static func taille_du_panneau(texture: Texture2D) -> Vector2:
+	if not est_panneau(texture) or texture.get_height() <= 0:
+		return Vector2.ZERO
+	var taille: Vector2 = texture.get_size() / PIXELS_PAR_METRE
+	var rapetissement: float = minf(1.0, minf(CASE / taille.x, HAUTEUR_MUR / taille.y))
+	return taille * rapetissement
+
+
+## Un geste de caméra PUR, sans rien reconstruire : où se tient et où regarde la caméra pour une case, une
+## direction et un recul éventuel (en mètres, derrière le centre de la case — voir `recul_camera`). Rend
+## `{ "position": Vector3, "yaw": float }`.
+static func pose_de_la_camera(coord: Vector2i, direction: int, recul: float = 0.0) -> Dictionary:
+	var centre := centre_de_case(coord)
+	var avant: Vector2i = VECTEURS_AVANT[clampi(direction, 0, 3)]
+	var recul_monde := Vector3(float(avant.x), 0.0, float(avant.y)) * recul
+	# Le lacet est ramené dans ]-PI, PI] : Ouest (3) donne +PI/2, pas -3PI/2 (même quart de tour, angle lisible).
+	return {
+		"position": Vector3(centre.x, HAUTEUR_OEUIL, centre.z) - recul_monde,
+		"yaw": wrapf(-float(direction) * PI / 2.0, -PI, PI),
+	}
+
+
+## LA DISTANCE (en mètres) DE LA CAMÉRA AU PREMIER MUR QUI BOUCHE LA VUE droit devant `depart`, dans
+## `direction`, la caméra étant reculée de `recul` mètres derrière le centre de la case. C'est elle qui borne
+## la profondeur où le combat pose ses créatures : k cases ouvertes devant avant le premier mur → le mur est
+## à recul + (k + 0.5) × CASE (0 case ouverte = le mur est juste après la case du joueur). 999 = aucune limite
+## (pas d'étage).
+static func distance_du_mur(donjon: DonjonEtage, depart: Vector2i, direction: int, recul: float = 0.0) -> float:
+	if donjon == null:
+		return 999.0
+	var avant: Vector2i = VECTEURS_AVANT[clampi(direction, 0, 3)]
+	var ouvertes: int = 0
+	# On avance tant que la case devant est ouverte (une case qui bouche la vue arrête le regard).
+	while ouvertes < 128:
+		var coord: Vector2i = depart + avant * (ouvertes + 1)
+		if donjon.bouche_la_vue(coord):
+			break
+		ouvertes += 1
+	return recul + (float(ouvertes) + 0.5) * CASE
+
+
+## Le centre au sol d'une case, en mètres. Nord = -Z, Est = +X, Sud = +Z, Ouest = -X.
+static func centre_de_case(coord: Vector2i) -> Vector3:
+	return Vector3((float(coord.x) + 0.5) * CASE, 0.0, (float(coord.y) + 0.5) * CASE)
+
+
+## ==============================================================================
+## LA SCÈNE 3D — conteneur, vueport réduite, caméra, lumière, environnement
+## ==============================================================================
+
+func _preparer_la_scene() -> void:
+	if _monde != null:
+		return
+	_conteneur = SubViewportContainer.new()
+	_conteneur.name = "Vue"
+	_conteneur.stretch = true
+	_conteneur.stretch_shrink = REDUCTION
+	_conteneur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# ⚠️ Le nœud de la scène est en filtre LINÉAIRE (réglage de l'ancienne vue 2D) : on force NEAREST ici, sinon
+	# la vueport remontée serait lissée.
+	_conteneur.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_conteneur)
+	_conteneur.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_vueport = SubViewport.new()
+	_vueport.name = "Monde3D"
+	_vueport.own_world_3d = true
+	_vueport.handle_input_locally = false
+	_vueport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_vueport.msaa_3d = Viewport.MSAA_DISABLED
+	_conteneur.add_child(_vueport)
+
+	_monde = Node3D.new()
+	_monde.name = "Monde"
+	_vueport.add_child(_monde)
+
+	_camera = Camera3D.new()
+	_camera.name = "Camera"
+	_camera.fov = CHAMP_DE_VISION
+	_camera.near = 0.05
+	_camera.far = 60.0
+	_camera.current = true
+	_monde.add_child(_camera)
+
+	_lanterne = OmniLight3D.new()
+	_lanterne.name = "Lanterne"
+	_lanterne.light_color = COULEUR_LANTERNE
+	_lanterne.light_energy = ENERGIE_LANTERNE
+	_lanterne.omni_range = PORTEE_LANTERNE
+	_lanterne.omni_attenuation = 1.3
+	_lanterne.position = Vector3(0.0, 0.0, -AVANCE_LANTERNE)
+	_camera.add_child(_lanterne)
+
+	var ambiance := Environment.new()
+	ambiance.background_mode = Environment.BG_COLOR
+	ambiance.background_color = COULEUR_FOND
+	ambiance.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ambiance.ambient_light_color = COULEUR_AMBIANTE
+	ambiance.ambient_light_energy = ENERGIE_AMBIANTE
+	ambiance.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	ambiance.glow_enabled = true
+	ambiance.glow_intensity = ENERGIE_DE_LA_LUEUR
+	ambiance.glow_strength = 1.0
+	ambiance.glow_bloom = 0.0
+	ambiance.glow_hdr_threshold = SEUIL_DE_LA_LUEUR
+	ambiance.fog_enabled = true
+	ambiance.fog_light_color = COULEUR_BROUILLARD
+	ambiance.fog_density = DENSITE_BROUILLARD
+	_environnement = WorldEnvironment.new()
+	_environnement.name = "Ambiance"
+	_environnement.environment = ambiance
+	_monde.add_child(_environnement)
+
+	_geometrie = Node3D.new()
+	_geometrie.name = "Geometrie"
+	_monde.add_child(_geometrie)
+
+
+## Pose la caméra au centre de la case du joueur, à hauteur d'œil, tournée selon la direction.
+func _placer_la_camera() -> void:
+	if _camera == null:
+		return
+	var pose := pose_de_la_camera(pos_joueur, clampi(dir_joueur, 0, 3), recul_camera)
+	_camera.position = pose["position"]
+	_camera.rotation = Vector3(0.0, pose["yaw"], 0.0)
+
+
+## ==============================================================================
+## LA CONSTRUCTION DU MONDE À PARTIR DE LA GRILLE ASCII
+## ==============================================================================
+
+## Combien de colonnes et de lignes la grille ASCII porte-t-elle (les lignes peuvent avoir des longueurs
+## différentes : on prend la plus longue, comme `get_code_case` qui rend « # » au-delà).
+func _dimensions_de_la_grille() -> Vector2i:
+	if etage == null:
+		return Vector2i.ZERO
+	var lignes: int = etage.carte_grille.size()
+	var colonnes: int = 0
+	for i in range(lignes):
+		colonnes = maxi(colonnes, etage._decouper_ligne(etage.carte_grille[i]).size())
+	return Vector2i(colonnes, lignes)
+
+
+func _construire_le_monde() -> void:
+	_etage_construit = etage
+	_dynamiques.clear()
+	if _geometrie == null:
+		return
+	for enfant in _geometrie.get_children():
+		_geometrie.remove_child(enfant)
+		enfant.queue_free()
+	if etage == null:
+		return
+	var dims := _dimensions_de_la_grille()
+	for y in range(dims.y):
+		for x in range(dims.x):
+			var coord := Vector2i(x, y)
+			var code: String = etage.get_code_case(coord)
+			if CodesDonjon.bouche_la_vue(code):
+				continue
+			_ajouter_le_sol_et_le_plafond(coord)
+			for dir_idx in range(4):
+				var voisin: Vector2i = coord + VECTEURS_AVANT[dir_idx]
+				if etage.bouche_la_vue(voisin):
+					_ajouter_face(coord, dir_idx)
+			_ajouter_les_objets_de_case(coord, code)
+
+
+## Le SOL et le PLAFOND d'une case où l'on peut marcher : les matériaux des codes `SOL` (« . ») et `PLAFOND`
+## (« ^ ») de l'étage, tuilés à l'échelle du pack ; un aplat sombre si l'étage n'en déclare pas.
+func _ajouter_le_sol_et_le_plafond(coord: Vector2i) -> void:
+	var centre := centre_de_case(coord)
+	_ajouter_une_surface(centre, Vector3.ZERO, etage.materiau_de_case(CodesDonjon.SOL), COULEUR_SOL_SOMBRE)
+	_ajouter_une_surface(
+		centre + Vector3(0.0, HAUTEUR_MUR, 0.0), Vector3(PI, 0.0, 0.0),
+		etage.materiau_de_case(CodesDonjon.PLAFOND), COULEUR_PLAFOND_SOMBRE)
+
+
+func _ajouter_une_surface(lieu: Vector3, orientation: Vector3, materiau: Materiau, couleur_de_repli: Color) -> void:
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(CASE, CASE)
+	var noeud := MeshInstance3D.new()
+	noeud.mesh = plan
+	if materiau != null and materiau.texture != null:
+		noeud.material_override = _materiau_tuile(
+			materiau.texture, materiau.normale,
+			Vector2(
+				CASE * PIXELS_PAR_METRE / float(materiau.texture.get_width()),
+				CASE * PIXELS_PAR_METRE / float(materiau.texture.get_height())
+			)
+		)
+	else:
+		noeud.material_override = _materiau_couleur(couleur_de_repli)
+	noeud.position = lieu
+	noeud.rotation = orientation
+	_geometrie.add_child(noeud)
+
+
+## La FACE que voit `coord_ouverte` en regardant dans `dir_idx` : elle porte le code de la case voisine.
+func _ajouter_face(coord_ouverte: Vector2i, dir_idx: int) -> void:
+	var voisin: Vector2i = coord_ouverte + VECTEURS_AVANT[dir_idx]
+	var code: String = etage.get_code_case(voisin)
+	var dir_monde := Vector3(float(VECTEURS_AVANT[dir_idx].x), 0.0, float(VECTEURS_AVANT[dir_idx].y))
+	var base: Vector3 = centre_de_case(coord_ouverte) + dir_monde * (CASE * 0.5)
+	var yaw: float = LACETS_YAW[dir_idx]
+	var racine := Node3D.new()
+	racine.name = "Face_%d_%d_%d" % [voisin.x, voisin.y, dir_idx]
+	_geometrie.add_child(racine)
+
+	# 1. Un placeable qui OCCUPE la face avec son image (`texture_face`) remplace tout le mur.
+	var placeable := _placeable_de_case(voisin)
+	if placeable != null and placeable.est_face and placeable.texture_face != null:
+		_ajouter_image_de_face(racine, base, yaw, dir_monde, placeable.texture_face, null, null, 0.0)
+		_enregistrer_dynamique(racine, "face_placeable", voisin, code, placeable)
+		return
+
+	# 2. Le fond, puis le matériau du code (carré = toute la face tuilée ; portrait = panneau devant le mur).
+	var materiau: Materiau = etage.materiau_de_case(code)
+	var carre: bool = materiau != null and materiau.texture != null and not est_panneau(materiau.texture)
+	if carre:
+		_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.0)
+	else:
+		_ajouter_mur_de_fond(racine, base, yaw, dir_monde)
+		if materiau != null and materiau.texture != null:
+			_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.02)
+		elif _est_une_porte(code):
+			_ajouter_une_porte_de_repli(racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE))
+	if materiau != null and materiau.surcouche != null:
+		_ajouter_image_de_face(
+			racine, base, yaw, dir_monde, materiau.surcouche,
+			materiau.normale_surcouche, materiau.emissive_surcouche, 0.04, true)
+
+	# 3. Un placeable qui se DRESSE devant sa face (un autel, une statue) : son image debout.
+	if placeable != null and placeable.est_face and placeable.texture_face == null and placeable.texture != null:
+		var sprite := _poser_un_sprite(racine, base - dir_monde * 0.45, placeable.texture)
+		_enregistrer_dynamique(sprite, "placeable", voisin, code, placeable)
+
+	# 4. La TORCHE d'un mur « #T » sans image dédiée.
+	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE) and etage.texture_de_case(code) == null:
+		_ajouter_une_torche(racine, base - dir_monde * 0.35 + Vector3(0.0, HAUTEUR_TORCHE, 0.0))
+
+	# 5. Les MARCHES d'un escalier sans image (le « S » et le « M » dessinés).
+	if CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
+			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT):
+		_ajouter_des_marches(racine, base, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
+
+
+## Le MUR DE FOND d'une face : le matériau du code `MUR` (« # ») de l'étage, ou un aplat sombre. C'est lui que
+## l'on voit derrière un panneau (une porte, une niche) et sous tout code sans image.
+func _ajouter_mur_de_fond(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3) -> void:
+	var mur: Texture2D = etage.texture_du_mur()
+	if mur != null:
+		_ajouter_image_de_face(racine, base, yaw, dir_monde, mur, etage.normale_de_case(CodesDonjon.MUR), null, 0.0)
+		return
+	_ajouter_un_quad(
+		racine, base + Vector3(0.0, HAUTEUR_MUR * 0.5, 0.0), yaw,
+		Vector2(CASE, HAUTEUR_MUR), _materiau_couleur(COULEUR_MUR_SOMBRE))
+
+
+## Pose une IMAGE sur une face : un mur carré est TUILÉ sur toute la face (64 px = 2 m) ; une image PORTRAIT
+## est un PANNEAU à sa taille réelle (64×96 = 2 m × 3 m), centré en largeur et posé au sol. `decalage` avance
+## l'image vers le joueur (surcouche, lueur) pour qu'elle ne se batte pas avec le fond.
+func _ajouter_image_de_face(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, texture: Texture2D,
+	normale: Texture2D, lueur: Texture2D, decalage: float, transparence: bool = false
+) -> void:
+	if texture == null or texture.get_width() <= 0 or texture.get_height() <= 0:
+		return
+	var taille: Vector2
+	var echelle_uv := Vector2.ONE
+	if est_panneau(texture):
+		taille = taille_du_panneau(texture)
+	else:
+		taille = Vector2(CASE, HAUTEUR_MUR)
+		echelle_uv = Vector2(
+			CASE * PIXELS_PAR_METRE / float(texture.get_width()),
+			HAUTEUR_MUR * PIXELS_PAR_METRE / float(texture.get_height())
+		)
+	# ⚠️ `dir_monde` va de la case du joueur VERS le mur : « avancer l'image vers le joueur » s'écrit donc MOINS.
+	var centre := base - dir_monde * decalage + Vector3(0.0, taille.y * 0.5, 0.0)
+	_ajouter_un_quad(racine, centre, yaw, taille, _materiau_tuile(texture, normale, echelle_uv, transparence))
+	if lueur != null:
+		_ajouter_un_quad(
+			racine, base - dir_monde * (decalage + 0.02) + Vector3(0.0, taille.y * 0.5, 0.0),
+			yaw, taille, _materiau_lueur(lueur))
+
+
+## Une porte SANS matériau garde son panneau dessiné (un battant de couleur), comme le cadre de repli.
+func _ajouter_une_porte_de_repli(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, verrouillee: bool) -> void:
+	var battant := BoxMesh.new()
+	var largeur: float = CASE * 0.56
+	var hauteur: float = HAUTEUR_MUR * 0.85
+	battant.size = Vector3(largeur, hauteur, 0.14)
+	var noeud := MeshInstance3D.new()
+	noeud.mesh = battant
+	noeud.material_override = _materiau_couleur(COULEUR_PORTE_VERROUILLEE if verrouillee else COULEUR_PORTE)
+	noeud.position = base - dir_monde * 0.08 + Vector3(0.0, hauteur * 0.5, 0.0)
+	noeud.rotation = Vector3(0.0, yaw, 0.0)
+	racine.add_child(noeud)
+
+
+func _est_une_porte(code: String) -> bool:
+	return CodesDonjon.est_de_famille(code, CodesDonjon.PORTE) \
+		or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE)
+
+
+func _ajouter_une_torche(racine: Node3D, lieu: Vector3) -> void:
+	var lumiere := OmniLight3D.new()
+	lumiere.light_color = COULEUR_TORCHE
+	lumiere.light_energy = ENERGIE_TORCHE
+	lumiere.omni_range = PORTEE_TORCHE
+	lumiere.omni_attenuation = 1.4
+	lumiere.position = lieu
+	racine.add_child(lumiere)
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.06
+	sphere.height = 0.12
+	var flamme := MeshInstance3D.new()
+	flamme.mesh = sphere
+	flamme.material_override = _materiau_couleur(COULEUR_FLAMME, 1.6)
+	flamme.position = lieu
+	racine.add_child(flamme)
+
+
+## Les marches d'un escalier : quatre blocs en escalier DEVANT la face. « M » monte vers le mur, « S » descend.
+func _ajouter_des_marches(racine: Node3D, base: Vector3, dir_monde: Vector3, monte: bool) -> void:
+	var hauteurs: Array[float] = [0.64, 0.48, 0.32, 0.16]
+	for k in range(hauteurs.size()):
+		var hauteur: float = hauteurs[k] if monte else hauteurs[hauteurs.size() - 1 - k]
+		hauteur *= HAUTEUR_MUR / 3.0
+		var marche := BoxMesh.new()
+		marche.size = Vector3(CASE * 0.66, hauteur, 0.28)
+		var noeud := MeshInstance3D.new()
+		noeud.mesh = marche
+		noeud.material_override = _materiau_couleur(COULEUR_MARCHES)
+		noeud.position = base - dir_monde * (0.18 + float(k) * 0.28) + Vector3(0.0, hauteur * 0.5, 0.0)
+		# Les marches traversent la face : leur longueur suit la direction du mur.
+		noeud.rotation = Vector3(0.0, atan2(dir_monde.x, dir_monde.z), 0.0)
+		racine.add_child(noeud)
+
+
+## ==============================================================================
+## LES OBJETS DE CASE : placeables au sol, coffres, boss, téléporteur, sortie
+## ==============================================================================
+
+func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
+	var placeable := _placeable_de_case(coord)
+	if placeable != null and not placeable.est_face:
+		# Un placeable AU SOL avec une image remplace le dessin du code.
+		if placeable.texture != null:
+			var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
+			_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
+		return
+	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
+		_ajouter_un_coffre(coord, code)
+	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
+		_ajouter_un_boss(coord, code)
+	elif CodesDonjon.est_de_famille(code, CodesDonjon.TELEPORTEUR):
+		_ajouter_un_teleporteur(coord)
+	elif CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
+		_ajouter_une_sortie(coord)
+
+
+func _ajouter_un_coffre(coord: Vector2i, code: String) -> void:
+	var noeud := Node3D.new()
+	noeud.name = "Coffre"
+	noeud.position = centre_de_case(coord)
+	var boite := BoxMesh.new()
+	boite.size = Vector3(CASE * 0.35, CASE * 0.26, CASE * 0.30)
+	var maille := MeshInstance3D.new()
+	maille.mesh = boite
+	maille.material_override = _materiau_couleur(COULEUR_COFFRE)
+	maille.position = Vector3(0.0, boite.size.y * 0.5, 0.0)
+	noeud.add_child(maille)
+	_geometrie.add_child(noeud)
+	_enregistrer_dynamique(noeud, "coffre", coord, code, null)
+
+
+func _ajouter_un_boss(coord: Vector2i, code: String) -> void:
+	var noeud := Node3D.new()
+	noeud.name = "Boss"
+	noeud.position = centre_de_case(coord)
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.40
+	sphere.height = 0.80
+	var maille := MeshInstance3D.new()
+	maille.mesh = sphere
+	maille.material_override = _materiau_couleur(COULEUR_BOSS, 0.4)
+	maille.position = Vector3(0.0, 0.50, 0.0)
+	noeud.add_child(maille)
+	_geometrie.add_child(noeud)
+	_enregistrer_dynamique(noeud, "boss", coord, code, null)
+
+
+func _ajouter_un_teleporteur(coord: Vector2i) -> void:
+	var disque := CylinderMesh.new()
+	disque.top_radius = CASE * 0.32
+	disque.bottom_radius = CASE * 0.32
+	disque.height = 0.02
+	var noeud := MeshInstance3D.new()
+	noeud.name = "Teleporteur"
+	noeud.mesh = disque
+	noeud.material_override = _materiau_couleur(COULEUR_TELEPORTEUR, 1.2, true)
+	noeud.position = centre_de_case(coord) + Vector3(0.0, 0.03, 0.0)
+	_geometrie.add_child(noeud)
+	_enregistrer_dynamique(noeud, "decor", coord, CodesDonjon.TELEPORTEUR, null)
+
+
+func _ajouter_une_sortie(coord: Vector2i) -> void:
+	if _texture_sortie == null:
+		_texture_sortie = _fabriquer_la_texture_de_sortie()
+	var centre := centre_de_case(coord)
+	# L'arche ET sa lumière vivent sous un même nœud : quand la case du joueur cache la sortie, la lumière du
+	# portail disparaît avec — sinon un halo éclairerait le couloir sans rien qui le justifie.
+	var racine := Node3D.new()
+	racine.name = "Sortie"
+	racine.position = centre
+	var sprite := Sprite3D.new()
+	sprite.name = "Arche"
+	sprite.texture = _texture_sortie
+	# L'arche tient sous le plafond (au plus 70 % de HAUTEUR_MUR) et au plus CASE * 0.55 de large.
+	var facteur_largeur: float = (CASE * 0.55) / float(maxi(1, _texture_sortie.get_width()))
+	var facteur_hauteur: float = (HAUTEUR_MUR * 0.70) / float(maxi(1, _texture_sortie.get_height()))
+	sprite.pixel_size = minf(facteur_largeur, facteur_hauteur)
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.shaded = false
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.position = Vector3(0.0, float(_texture_sortie.get_height()) * sprite.pixel_size * 0.5, 0.0)
+	racine.add_child(sprite)
+	var lumiere := OmniLight3D.new()
+	lumiere.light_color = COULEUR_LUEUR_SORTIE
+	lumiere.light_energy = 1.4
+	lumiere.omni_range = 4.5
+	lumiere.name = "Lumiere"
+	lumiere.position = Vector3(0.0, 1.4, 0.0)
+	racine.add_child(lumiere)
+	_geometrie.add_child(racine)
+	_enregistrer_dynamique(racine, "decor", coord, CodesDonjon.SORTIE, null)
+
+
+## L'arche de sortie dessinée en code : un portrait bleu bordé d'or, à fond transparent.
+func _fabriquer_la_texture_de_sortie() -> ImageTexture:
+	var largeur: int = 16
+	var hauteur: int = 24
+	var image := Image.create(largeur, hauteur, false, Image.FORMAT_RGBA8)
+	for y in range(hauteur):
+		for x in range(largeur):
+			var bord: bool = x < 2 or x >= largeur - 2 or y < 2 or (y >= hauteur - 2)
+			if bord:
+				image.set_pixel(x, y, Color(0.95, 0.82, 0.25, 1.0))
+			else:
+				var clair: float = 0.55 + 0.45 * float(y) / float(hauteur)
+				image.set_pixel(x, y, Color(COULEUR_SORTIE.r * clair, COULEUR_SORTIE.g * clair, COULEUR_SORTIE.b * clair, 1.0))
+	return ImageTexture.create_from_image(image)
+
+
+## ==============================================================================
+## LE CHANGEMENT EN JEU — ce qui bouge sans reconstruire l'étage
+## ==============================================================================
+
+func _enregistrer_dynamique(noeud: Node3D, genre: String, coord: Vector2i, code: String, placeable: FichePlaceable) -> void:
+	_dynamiques.append({
+		"noeud": noeud,
+		"genre": genre,
+		"coord": coord,
+		"code": code,
+		"placeable": placeable,
+	})
+
+
+func _mettre_a_jour_le_dynamique() -> void:
+	for entree: Dictionary in _dynamiques:
+		var noeud: Node3D = entree["noeud"]
+		if noeud == null or not is_instance_valid(noeud):
+			continue
+		var coord: Vector2i = entree["coord"]
+		var genre: String = entree["genre"]
+		# ⭐ RIEN DE CE QUI EST DANS LA CASE DU JOUEUR NE SE MONTRE : il est SOUS la caméra (et, au combat,
+		# la caméra recule au bord arrière de sa case — l'objet de la case se retrouverait en plein devant,
+		# comme l'arche de sortie d'un combat déclenché sur la case d'entrée). On est SOUS l'objet : l'arché
+		# de sortie ou le coffre de sa propre case n'a rien à faire devant la caméra.
+		var sur_ma_case: bool = coord == pos_joueur
+		match genre:
+			"placeable":
+				var placeable: FichePlaceable = entree["placeable"]
+				noeud.visible = (not sur_ma_case) and _placeable_visible(placeable, coord)
+			"face_placeable":
+				# Une face habillée par un placeable est sur la case voisine (bloquante) : jamais la nôtre.
+				var placeable_face: FichePlaceable = entree["placeable"]
+				noeud.visible = _placeable_visible(placeable_face, coord)
+			"coffre":
+				noeud.visible = not sur_ma_case
+				var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
+				noeud.scale = Vector3(1.0, 0.45, 1.0) if ouvert else Vector3.ONE
+			"boss":
+				noeud.visible = (not sur_ma_case) and not (_cle_de_case(coord) in boss_vaincus)
+			"decor":
+				noeud.visible = not sur_ma_case
+
+
+## ==============================================================================
+## LES OUTILS — lecture d'une case, matériaux 3D, quads, sprites
+## ==============================================================================
+
+func _placeable_de_case(coord: Vector2i) -> FichePlaceable:
+	if etage == null:
+		return null
+	return CaseDonjon.get_placeable(etage.evenements_cases.get(coord, {}))
+
+
+func _placeable_visible(placeable: FichePlaceable, coord: Vector2i) -> bool:
+	if not placeable.is_hidden:
+		return true
+	return _cle_de_case(coord) in cases_revelees
+
+
+func _cle_de_case(coord: Vector2i) -> String:
+	if etage == null:
+		return ""
+	return "%s:%d,%d" % [etage.id_etage, coord.x, coord.y]
+
+
+func _ajouter_un_quad(parent: Node3D, centre: Vector3, yaw: float, taille: Vector2, materiau: Material) -> MeshInstance3D:
+	var quad := QuadMesh.new()
+	quad.size = taille
+	var noeud := MeshInstance3D.new()
+	noeud.mesh = quad
+	noeud.material_override = materiau
+	noeud.position = centre
+	noeud.rotation = Vector3(0.0, yaw, 0.0)
+	parent.add_child(noeud)
+	return noeud
+
+
+## Un sprite DEBOUT, TOUJOURS TOURNÉ vers la caméra (billboard), posé sur le sol au point `base`. Il ne dépasse
+## pas `CASE * 0.65` de large. Utilisé pour les placeables qui portent une image.
+func _poser_un_sprite(parent: Node3D, base: Vector3, texture: Texture2D) -> Sprite3D:
+	var sprite := Sprite3D.new()
+	sprite.texture = texture
+	var facteur: float = 1.0 / PIXELS_PAR_METRE
+	var largeur: float = float(maxi(1, texture.get_width()))
+	facteur = minf(facteur, (CASE * 0.65) / largeur)
+	sprite.pixel_size = facteur
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.shaded = false
+	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	var hauteur: float = float(texture.get_height()) * facteur
+	sprite.position = base + Vector3(0.0, hauteur * 0.5, 0.0)
+	parent.add_child(sprite)
+	return sprite
+
+
+## Un matériau 3D pour une image du pack : texture en albedo, carte de normales si elle existe, répétition
+## par `echelle_uv` (le nombre de tuiles sur la face). Gardé : même image + même échelle = même matériau.
+func _materiau_tuile(texture: Texture2D, normale: Texture2D, echelle_uv: Vector2, transparence: bool = false) -> StandardMaterial3D:
+	var cle := "t|%d|%d|%.3f|%.3f|%s" % [
+		texture.get_instance_id(),
+		0 if normale == null else normale.get_instance_id(),
+		echelle_uv.x, echelle_uv.y, str(transparence),
+	]
+	if _materiaux_3d.has(cle):
+		return _materiaux_3d[cle] as StandardMaterial3D
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_texture = texture
+	materiau.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	materiau.uv1_scale = Vector3(echelle_uv.x, echelle_uv.y, 1.0)
+	materiau.roughness = 0.9
+	materiau.metallic = 0.0
+	if normale != null:
+		materiau.normal_enabled = true
+		materiau.normal_texture = normale
+	if transparence:
+		materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_materiaux_3d[cle] = materiau
+	return materiau
+
+
+## Le matériau ADDITIF d'une LUEUR (`*_e.png`, débarrassée de son fond noir par `Lueurs.pret`) : non éclairé,
+## ajouté par-dessus l'image.
+func _materiau_lueur(lueur: Texture2D) -> StandardMaterial3D:
+	var cle := "l|%d" % lueur.get_instance_id()
+	if _materiaux_3d.has(cle):
+		return _materiaux_3d[cle] as StandardMaterial3D
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_texture = Lueurs.pret(lueur)
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	materiau.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_materiaux_3d[cle] = materiau
+	return materiau
+
+
+## Un matériau d'aplat (aucune image) : un objet de repli, et une `emission` éventuelle qui le fait luire.
+func _materiau_couleur(couleur: Color, emission: float = 0.0, translucide: bool = false) -> StandardMaterial3D:
+	var cle := "c|%s|%.2f|%s" % [str(couleur), emission, str(translucide)]
+	if _materiaux_3d.has(cle):
+		return _materiaux_3d[cle] as StandardMaterial3D
+	var materiau := StandardMaterial3D.new()
+	materiau.albedo_color = couleur
+	materiau.roughness = 0.85
+	if emission > 0.0:
+		materiau.emission_enabled = true
+		materiau.emission = couleur
+		materiau.emission_energy_multiplier = emission
+	if translucide:
+		materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		materiau.albedo_color = Color(couleur.r, couleur.g, couleur.b, 0.65)
+		materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_materiaux_3d[cle] = materiau
+	return materiau

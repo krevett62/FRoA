@@ -25,9 +25,12 @@ const MUR := "#"
 const MUR_TORCHE := "#T"
 
 ## ==============================================================================
-## LE SOL
+## LE SOL ET LE PLAFOND
 ## ==============================================================================
 const SOL := "."
+## Le PLAFOND n'est PAS une case de la grille : aucune carte n'écrit « ^ ». Le code existe pour que la
+## table des matériaux de l'étage puisse nommer sa surface (comme le mur de fond nommé par « # »).
+const PLAFOND := "^"
 
 ## ==============================================================================
 ## LES PORTES
