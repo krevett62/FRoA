@@ -405,6 +405,90 @@ func test_le_mode_de_l_essai_vient_de_la_configuration() -> void:
 	_fin(titre)
 
 
+## ⭐⭐⭐ LE MODE TACTIQUE (combat d'armée, grille hexagonale) NE JOUE NI MISSION NI CARTE PEINTE : les cartes du
+## projet sont dessinées en tuiles carrées, elles ne s'alignent pas sur les hexagones. Leurs deux menus sont donc
+## MASQUÉS quand on sélectionne TACTIQUE, et un choix antérieur est remis à « aucune » pour ne pas imposer le
+## stratégique ni se glisser dans l'essai. En stratégique, les deux menus restent là.
+func test_le_mode_tactique_masque_les_menus_de_mission_et_de_carte() -> void:
+	var titre := "Le mode tactique masque les menus mission et carte, et n'en garde aucun choix"
+	_debut(titre)
+	var arene: GDScript = load("res://Scenes/Debug/combat_debug.gd")
+	arene.oublier_les_choix()
+	var ecran := _ecran()
+
+	# 1. En stratégique, les deux menus sont là.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	_verifier(
+		ecran._titre_mission.visible and ecran._choix_mission.visible,
+		"Le menu MISSION se montre en stratégique"
+	)
+	_verifier(
+		ecran._titre_carte.visible and ecran._choix_carte.visible,
+		"Le menu CARTE se montre en stratégique"
+	)
+
+	# 2. Une mission choisie impose le stratégique (règle existante, on la vérifie pour le contraste).
+	ecran._choix_mission.add_item("(mission d'essai)")
+	ecran._choix_mission.set_item_metadata(
+		ecran._choix_mission.item_count - 1, "res://Resources/Missions/essai.tres"
+	)
+	ecran._choix_mission.selected = ecran._choix_mission.item_count - 1
+	_egal(
+		ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.STRATEGIQUE,
+		"Une mission hors tactique impose le stratégique"
+	)
+
+	# 3. En TACTIQUE : menus masqués, mission remise à « aucune », le mode tactique l'emporte.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	_egal(
+		ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
+		"Le mode tactique n'est pas renversé par l'ancienne mission"
+	)
+	_egal(ecran._choix_mission.selected, 0, "La mission masquée est remise à « aucune »")
+	_verifier(
+		not ecran._titre_mission.visible and not ecran._choix_mission.visible,
+		"Le menu MISSION est masqué en tactique"
+	)
+	_verifier(
+		not ecran._titre_carte.visible and not ecran._choix_carte.visible,
+		"Le menu CARTE est masqué en tactique"
+	)
+
+	# 4. Une carte peinte choisie avant le passage en tactique est oubliée elle aussi.
+	if ecran._choix_carte.item_count > 1:
+		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+		ecran._sur_mode_change(ecran._choix_mode.selected)
+		ecran._choix_carte.selected = 1
+		ecran._sur_carte_change(1)
+		_verifier(not ecran._carte_choisie.is_empty(), "Une carte se choisit en stratégique")
+		ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
+		ecran._sur_mode_change(ecran._choix_mode.selected)
+		_egal(ecran._carte_choisie, "", "La carte masquée est oubliée en tactique")
+		_egal(
+			ecran._le_mode_de_l_essai(), GameConstants.ModeDeCombat.TACTIQUE,
+			"Et elle n'impose pas le stratégique"
+		)
+
+	# 5. Retour en stratégique : les deux menus reviennent.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	_verifier(
+		ecran._titre_mission.visible and ecran._choix_mission.visible,
+		"Le menu MISSION revient en stratégique"
+	)
+	_verifier(
+		ecran._titre_carte.visible and ecran._choix_carte.visible,
+		"Le menu CARTE revient en stratégique"
+	)
+
+	arene.oublier_les_choix()
+	remove_child(ecran)
+	ecran.free()
+	_fin(titre)
+
+
 ## ⭐⭐⭐ LE DÉFAUT QUE L'AUTEUR A VU (21 déc. 2026) : « après un combat en arène tout ne revient pas exactement comme
 ## c'était réglé : la liste des rencontres chargées est retournée sur celle du d100 alors que j'avais une config d20
 ## de chargée, et les monstres sélectionnés avaient changé dans la liste (comme décalés) ».

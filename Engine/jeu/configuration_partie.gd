@@ -90,7 +90,7 @@ var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 ## `GameConstants.ModeDeCombat` : CLASSIQUE, TACTIQUE ou STRATEGIQUE (voir `GameConstants.ecran_de_combat`).
 ## Le champ est un ENTIER, pas un énuméré typé : `@export_enum` n'offre que la liste à l'inspecteur, ce
 ## qui permet à -1 d'exister.
-@export_enum("Classique (couloir)", "Tactique", "Stratégique") var mode_de_combat: int = -1
+@export_enum("Classique (couloir)", "Tactique (mass combat)", "Stratégique") var mode_de_combat: int = -1
 
 
 ## ==============================================================================

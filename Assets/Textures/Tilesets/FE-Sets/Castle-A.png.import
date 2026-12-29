@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xutv224bg4h1"
-path="res://.godot/imported/dungeon-set.png-39f951a90733abcc2353973c0d6ca202.ctex"
+uid="uid://ovpeakce6xkr"
+path="res://.godot/imported/Castle-A.png-ef9ead7d4b3a0c41b649b78bf65e85a9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/Tilesets/Generic/dungeon-set.png"
-dest_files=["res://.godot/imported/dungeon-set.png-39f951a90733abcc2353973c0d6ca202.ctex"]
+source_file="res://Assets/Textures/Tilesets/FE-Sets/Castle-A.png"
+dest_files=["res://.godot/imported/Castle-A.png-ef9ead7d4b3a0c41b649b78bf65e85a9.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

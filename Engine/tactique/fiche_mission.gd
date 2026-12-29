@@ -217,10 +217,10 @@ static func positions_des_groupes(groupes: Array) -> Array:
 ## Le plateau de cette mission (une grille neuve à ses dimensions, avec ses murs et ses coûts), ou null quand elle
 ## ne déclare aucune carte. C'est le MÊME chemin que pour un étage de donjon :
 ## `FicheTerrainCombat.creer_plateau`, appelé ici et nulle part ailleurs.
-func creer_plateau() -> PlateauTactique:
+func creer_plateau(geometrie: int = PlateauTactique.Geometrie.CARREE) -> PlateauTactique:
 	if terrain == null:
 		return null
-	return terrain.creer_plateau()
+	return terrain.creer_plateau(geometrie)
 
 
 ## Combien de créatures une liste de groupes aligne, au total : le nombre qu'un déploiement doit avoir la place de

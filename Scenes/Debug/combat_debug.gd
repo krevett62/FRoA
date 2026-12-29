@@ -16,7 +16,8 @@ extends Control
 ##
 ## Une rencontre porte ses créatures, leurs quantités et leur distance : elle garnit les
 ## emplacements d'un coup. Une mission (`.tres` de `DOSSIER_MISSIONS`) apporte sa carte et ses deux
-## camps et impose le mode stratégique.
+## camps et impose le mode stratégique — SAUF en TACTIQUE, où la grille hexagonale n'accueille pas
+## les cartes peintes en tuiles carrées : les menus MISSION et CARTE y sont masqués.
 ##
 ## Le mode vient de la configuration, que l'arène ANNONCE (voir `_appliquer_le_mode`) : plafonds du
 ## jeu en classique (`GameConstants.PLAFOND_DE_MONSTRES`, `PLAFOND_DE_LA_TROUPE`), quantités LIBRES
@@ -73,7 +74,8 @@ var _choix_mission: OptionButton
 var _missions: PackedStringArray = PackedStringArray()
 ## Carte de niveau de l'essai : une carte PEINTE, lue par `CarteStrategique`, qui donne ses places au
 ## joueur, ses ennemis et la taille de son plateau. Une carte choisie impose le mode stratégique,
-## comme une mission ; ses deux camps se PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer.
+## comme une mission — hors TACTIQUE, où elle n'est pas proposée (menus masqués) ; ses deux camps se
+## PRÉ-REMPLISSENT dans les rangées, à régler avant d'essayer.
 var _choix_carte: OptionButton
 var _cartes: PackedStringArray = PackedStringArray()
 ## Chemin de la carte choisie, gardé pour survivre à une reconstruction d'écran : `_tout_rebatir`
@@ -109,6 +111,17 @@ var _choix_joueur: Array[OptionButton] = []
 var _choix_monstre: Array[OptionButton] = []
 var _quantites: Array[SpinBox] = []
 var _distances: Array[OptionButton] = []
+## Le NOMBRE de chaque unité de la troupe (combat d'armée du mode tactique) : combien de créatures
+## du même modèle tiennent sous un même pion. Écrit sur la copie engagée par `_joueurs_choisis`
+## (`FicheEntite.nombre_dans_l_unite`). Une rangée à 1 reste une créature seule.
+var _nombres_joueur: Array[SpinBox] = []
+## Le libellé « Nb » qui précède chaque compteur de la troupe : il se cache hors du mode tactique,
+## avec son compteur (voir `_appliquer_le_mode`).
+var _etiquettes_nombre_joueur: Array[Label] = []
+## Le MODE que l'essai joue quand l'arène s'écarte de la configuration : « selon la configuration »
+## (la valeur -1) ou l'un des trois modes. C'est le seul moyen d'essayer le combat d'armée (mode
+## TACTIQUE) sans éditer un `.tres`.
+var _choix_mode: OptionButton
 ## Le NIVEAU auquel l'arène fait monter chaque combattant (voir _selecteur_de_niveau) : un héros
 ## comme un monstre, ce qui permet de regarder la variante « niveau 12 » du même profil.
 var _niveaux_joueur: Array[SpinBox] = []
@@ -126,7 +139,9 @@ var _tables: Array[FicheRencontre] = []
 var _prepares: Dictionary = {}
 
 
-## La fiche de personnage, la même que celle du donjon et du combat (lecture seule ici).
+## La fiche de personnage, la même que celle du donjon et du combat : lecture seule ici, sauf les
+## boutons de montée et de choix des capacités, actifs sur la fiche préparée réelle (voir
+## `_sur_fiche_choisie` et `PopupFichePerso.mode_progression_seule`).
 var popup_fiche_perso: PopupFichePerso = null
 
 ## L'ATELIER : règle la fiche d'un emplacement — objets, sac, capacités avec leur coût et leurs
@@ -198,9 +213,9 @@ func _construire_interface() -> void:
 	marge.add_child(colonnes)
 
 	# Colonne de gauche resserrée : une colonne coûte la SOMME de ses contrôles (numéro + liste + Fiche +
-	# Préparer + niveau), ce minimum suit donc les largeurs de la liste (voir _liste).
+	# Préparer + niveau + nombre), ce minimum suit donc les largeurs de la liste (voir _liste).
 	var gauche := VBoxContainer.new()
-	gauche.custom_minimum_size = Vector2(600, 0)
+	gauche.custom_minimum_size = Vector2(700, 0)
 	gauche.add_theme_constant_override("separation", 4)
 	colonnes.add_child(gauche)
 
@@ -210,6 +225,21 @@ func _construire_interface() -> void:
 
 	_titre(gauche, Traduction.texte("CONFIGURATION (système, classes, races, roster, monstres)"))
 	_choix_systeme = _liste(gauche, 250.0)
+
+	# MODE DE L'ESSAI : celui de la configuration par défaut, ou l'un des trois choisi ici pour un
+	# essai (le combat d'armée du mode TACTIQUE se teste par cette liste).
+	_titre(gauche, Traduction.texte("MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)"))
+	_choix_mode = _liste(gauche, 430.0)
+	_choix_mode.add_item(Traduction.texte("Selon la configuration"))
+	_choix_mode.set_item_metadata(0, -1)
+	for mode in [
+		GameConstants.ModeDeCombat.CLASSIQUE,
+		GameConstants.ModeDeCombat.TACTIQUE,
+		GameConstants.ModeDeCombat.STRATEGIQUE,
+	]:
+		_choix_mode.add_item(GameConstants.nom_du_mode(mode))
+		_choix_mode.set_item_metadata(_choix_mode.item_count - 1, mode)
+	_choix_mode.selected = 0
 
 	# Mode de la configuration, affiché avec ses deux plafonds d'unités.
 	_etiquette_mode = Label.new()
@@ -264,6 +294,26 @@ func _construire_interface() -> void:
 		_bouton_fiche(ligne, liste)
 		_bouton_atelier(ligne, liste)
 		_niveaux_joueur.append(_selecteur_de_niveau(ligne))
+		# LA CASE « NOMBRE » : combien de créatures de cette fiche se rangent sous le même pion (combat
+		# d'armée du mode tactique). Le libellé et le compteur se cachent hors de ce mode.
+		var etiquette_nombre := Label.new()
+		etiquette_nombre.text = "Nb"
+		etiquette_nombre.custom_minimum_size = Vector2(26, 0)
+		etiquette_nombre.tooltip_text = Traduction.texte(
+			"Nombre de créatures regroupées sous ce pion (mode tactique)"
+		)
+		ligne.add_child(etiquette_nombre)
+		_etiquettes_nombre_joueur.append(etiquette_nombre)
+		var nombre := SpinBox.new()
+		nombre.min_value = 1
+		nombre.max_value = GameConstants.MAX_UNIT_SIZE
+		nombre.value = 1
+		nombre.custom_minimum_size = Vector2(62, 0)
+		nombre.tooltip_text = Traduction.texte(
+			"Nombre de créatures regroupées sous ce pion (mode tactique)"
+		)
+		ligne.add_child(nombre)
+		_nombres_joueur.append(nombre)
 
 	# Même chose pour les monstres, l'autre camp (voir le commentaire de l'ÉQUIPE, plus haut).
 	var titre_monstres := HBoxContainer.new()
@@ -295,6 +345,7 @@ func _construire_interface() -> void:
 	droite.add_child(_message)
 
 	_choix_systeme.item_selected.connect(_sur_systeme_change)
+	_choix_mode.item_selected.connect(_sur_mode_change)
 	_choix_table.item_selected.connect(_sur_table_choisie)
 	_choix_entree.item_selected.connect(_sur_entree_choisie)
 	# Les compteurs rebâtissent les rangées ; la mission aussi, parce qu'elle impose le mode stratégique.
@@ -443,12 +494,27 @@ func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 		if not bool(pose.get("succes", false)):
 			refuses.append(objet.get_nom_affiche())
 	# 2. Les capacités, et les surcharges qui valent POUR CE PORTEUR.
+	# Les capacités issues d'un CHOIX DE MONTÉE (voir PopupFichePerso.mode_progression_seule) ne
+	# sont PAS reportées : quand le niveau redescend, les choix précédents sont annulés et se
+	# refont au nouveau niveau. Celles posées par l'atelier restent reportées.
+	var choisies: Array = source.get_meta(&"capacites_choisies_par_montee", [])
+	var ids_choisis: PackedStringArray = PackedStringArray()
+	for element in choisies:
+		ids_choisis.append(str(element))
 	for capacite in source.capacites_innées:
-		if capacite != null and not cible.capacites_innées.has(capacite):
+		if capacite == null:
+			continue
+		if ids_choisis.has(capacite.get_identifiant()) or ids_choisis.has(capacite.id):
+			continue
+		if not cible.capacites_innées.has(capacite):
 			cible.capacites_innées.append(capacite)
 	cible.cout_capacites = source.cout_capacites.duplicate()
 	cible.usages_max_capacites = source.usages_max_capacites.duplicate()
 	cible.attaque_de_base_capacites = source.attaque_de_base_capacites.duplicate()
+	for identifiant in ids_choisis:
+		cible.cout_capacites.erase(identifiant)
+		cible.usages_max_capacites.erase(identifiant)
+		cible.attaque_de_base_capacites.erase(identifiant)
 	# 3. Les états, posés par le même chemin qu'une partie : l'immunité d'une race s'y applique aussi.
 	for id: String in source.get_statuts_actifs():
 		cible.appliquer_statut(id)
@@ -477,15 +543,18 @@ func _cle_de_la_ligne(liste: OptionButton) -> String:
 ## combat ; une entrée « aucun » ne fait rien.
 ##
 ## Ouvre LA FICHE PRÉPARÉE (voir _fiche_preparee), celle que l'essai engagera : l'atelier et la fiche
-## parlent du MÊME combattant. C'est une COPIE, rien de ce qu'on regarde ne doit abîmer la
-## préparation, qui jouera l'essai suivant.
+## parlent du MÊME combattant. La fiche reste en LECTURE SEULE (rien de l'équipement ni du sac ne
+## s'y règle), sauf les boutons de MONTÉE DE NIVEAU et de CHOIX DES CAPACITÉS : eux travaillent sur
+## la fiche préparée RÉELLE, pour que les choix du spinbox « Niv » se tranchent ici et arrivent
+## jusqu'à l'essai. Baisser le niveau repart du modèle et refait les choix (voir
+## _rejouer_la_preparation).
 func _sur_fiche_choisie(_index: int, liste: OptionButton) -> void:
 	if popup_fiche_perso == null:
 		return
 	var preparee := _fiche_preparee(liste)
 	if preparee == null:
 		return
-	popup_fiche_perso.ouvrir(preparee.duplicate(true), true)
+	popup_fiche_perso.ouvrir(preparee, true, false, true)
 
 
 ## Le niveau demandé pour la ligne qui porte cette liste. Les tableaux de sélecteurs sont PARALLÈLES
@@ -545,7 +614,7 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 
 	var quantite := SpinBox.new()
 	quantite.min_value = 1
-	quantite.max_value = 12
+	quantite.max_value = GameConstants.MAX_UNIT_SIZE
 	quantite.value = 1
 	quantite.custom_minimum_size = Vector2(62, 0)
 	_quantites.append(quantite)
@@ -960,13 +1029,28 @@ func _depart_des_monstres() -> int:
 	return GameConstants.PLAFOND_DE_MONSTRES
 
 
-## Le mode que cet essai va jouer : celui de la configuration choisie, sauf si une mission ou une carte
-## est choisie — elles imposent le mode stratégique, seul mode qui sait lire un plateau peint.
-## C'est la seule correction que l'arène s'autorise : partout ailleurs elle ne fait que MONTRER le
-## mode de la configuration.
+## Le mode que cet essai va jouer : celui de la base (sélecteur de l'arène, ou configuration choisie
+## puis active), sauf si une mission ou une carte est choisie — elles imposent le mode stratégique,
+## seul mode qui sait lire un plateau peint en tuiles carrées. Le TACTIQUE (grille hexagonale) fait
+## exception : ses menus MISSION et CARTE sont masqués, et un choix restant ne le renverse pas.
 func _le_mode_de_l_essai() -> int:
+	var mode := _mode_de_base()
+	if mode == GameConstants.ModeDeCombat.TACTIQUE:
+		return mode
 	if _une_mission_est_choisie() or _une_carte_est_choisie():
 		return GameConstants.ModeDeCombat.STRATEGIQUE
+	return mode
+
+
+## Le mode voulu SANS regarder la mission ni la carte : c'est lui qui dit si leurs menus ont lieu
+## d'être (le TACTIQUE les masque). Le sélecteur de l'arène d'abord, puis la configuration choisie,
+## puis l'active.
+func _mode_de_base() -> int:
+	# Le sélecteur de l'arène d'abord, quand il s'écarte de la configuration : c'est par lui qu'on
+	# essaie le combat d'armée (mode TACTIQUE) sans toucher à un `.tres`.
+	var choisi := _mode_choisi_a_la_main()
+	if choisi >= 0:
+		return choisi
 	# La configuration CHOISIE d'abord, l'ACTIVE ensuite : `_remplir_l_ecran` demande son mode AVANT
 	# d'appliquer la configuration choisie, et l'active est encore celle de la PARTIE.
 	var chemin := _configuration_choisie
@@ -980,6 +1064,42 @@ func _le_mode_de_l_essai() -> int:
 	if configuration == null:
 		return GameConstants.mode_de_combat_par_defaut()
 	return configuration.mode_effectif()
+
+
+## Le mode que le sélecteur de l'arène impose, ou -1 pour « selon la configuration ».
+func _mode_choisi_a_la_main() -> int:
+	if _choix_mode == null or _choix_mode.selected < 0:
+		return -1
+	return int(_choix_mode.get_item_metadata(_choix_mode.selected))
+
+
+## Le MODE DE L'ESSAI a changé dans le sélecteur : on relit ce que le mode autorise (les compteurs
+## et la case « nombre »), sans rebâtir les rangées — même comportement que le changement de
+## configuration (voir `_sur_systeme_change`).
+func _sur_mode_change(_index: int) -> void:
+	# Le mode TACTIQUE joue sur une grille hexagonale : ni mission ni carte peinte ne s'y appliquent.
+	# Leurs choix masqués sont remis à « aucune » AVANT la mémoire, sinon ils réapparaîtraient au retour
+	# du combat ou imposeraient le stratégique (voir `_le_mode_de_l_essai`).
+	if _mode_de_base() == GameConstants.ModeDeCombat.TACTIQUE:
+		_effacer_les_choix_de_mission_et_de_carte()
+	# Le mode change les MINIMUMS des deux compteurs (les plafonds du jeu en classique, six par camp
+	# ailleurs) : on rebâtit les rangées, comme pour le nombre d'emplacements. La mémoire est écrite
+	# avant, le rebâtiment la relit.
+	memoriser_les_choix()
+	_tout_rebatir()
+
+
+## Remet à « aucune » la mission et la carte et oublie la carte chargée : le TACTIQUE les masque,
+## leurs choix ne doivent ni se voir ni peser sur l'essai (mode, plafonds, camp pré-rempli).
+func _effacer_les_choix_de_mission_et_de_carte() -> void:
+	if _choix_mission != null:
+		_choix_mission.selected = 0
+	if _choix_carte != null:
+		_choix_carte.selected = 0
+	_carte_choisie = ""
+	_carte_lue = ""
+	_mission_de_la_carte = null
+	_carte_a_preter = false
 
 
 ## Y a-t-il une mission de choisie ? L'entrée 0 du sélecteur est « — aucune — » : c'est elle qui répond non.
@@ -998,30 +1118,39 @@ func _appliquer_le_mode() -> void:
 	if _etiquette_mode != null:
 		_etiquette_mode.text = _phrase_du_mode(mode)
 	# En classique, la mission et la carte s'effacent : l'écran d'origine ne connaît ni plateau peint ni
-	# objectif. En tactique ils restent (une mission s'y joue, une carte y donne son plateau), et en choisir
-	# une fait passer l'essai en stratégique, donc les remontre.
-	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
+	# objectif. En tactique AUSSI : la grille hexagonale du combat d'armée n'accueille pas les cartes
+	# peintes en tuiles carrées. Seul le stratégique les garde, et c'est lui qu'une mission ou une carte
+	# impose hors tactique (voir `_le_mode_de_l_essai`).
+	var sans_mission_ni_carte := (
+		mode == GameConstants.ModeDeCombat.CLASSIQUE
+		or mode == GameConstants.ModeDeCombat.TACTIQUE
+	)
 	if _titre_mission != null:
-		_titre_mission.visible = not cache
+		_titre_mission.visible = not sans_mission_ni_carte
 	if _choix_mission != null:
-		_choix_mission.visible = not cache
+		_choix_mission.visible = not sans_mission_ni_carte
 	if _titre_carte != null:
-		_titre_carte.visible = not cache
+		_titre_carte.visible = not sans_mission_ni_carte
 	if _choix_carte != null:
-		_choix_carte.visible = not cache
+		_choix_carte.visible = not sans_mission_ni_carte
+	var cache := mode == GameConstants.ModeDeCombat.CLASSIQUE
+	# LA CASE « NOMBRE » de la troupe n'a de sens que dans le combat d'armée (mode TACTIQUE) : en
+	# classique comme en stratégique, chaque héros reste une unité à lui seul. On la cache donc
+	# ailleurs avec son libellé — le compteur garde sa valeur pour le prochain essai tactique.
+	var en_armee := mode == GameConstants.ModeDeCombat.TACTIQUE
+	for i in range(_nombres_joueur.size()):
+		_nombres_joueur[i].visible = en_armee
+		if i < _etiquettes_nombre_joueur.size():
+			_etiquettes_nombre_joueur[i].visible = en_armee
 	# Les deux compteurs ne se montrent pas en classique : ce mode applique les plafonds du JEU (six
 	# héros, cinq monstres), il n'y a rien à y régler. En classique le compte redescend à ces plafonds :
 	# les rangées en trop restent à l'écran mais ne partent pas au combat, `_nb_*` fait foi.
 	if _spin_joueurs != null:
 		_spin_joueurs.visible = not cache
-		_spin_joueurs.min_value = _depart_des_joueurs()
-		_spin_joueurs.max_value = EMPLACEMENTS_SANS_MAXI
-		_spin_joueurs.set_value_no_signal(_nb_joueurs)
+		_poser_les_bornes(_spin_joueurs, _depart_des_joueurs(), _nb_joueurs)
 	if _spin_monstres != null:
 		_spin_monstres.visible = not cache
-		_spin_monstres.min_value = _depart_des_monstres()
-		_spin_monstres.max_value = EMPLACEMENTS_SANS_MAXI
-		_spin_monstres.set_value_no_signal(_nb_monstres)
+		_poser_les_bornes(_spin_monstres, _depart_des_monstres(), _nb_monstres)
 	if cache:
 		_nb_joueurs = GameConstants.PLAFOND_DE_LA_TROUPE
 		_nb_monstres = GameConstants.PLAFOND_DE_MONSTRES
@@ -1032,9 +1161,24 @@ func _appliquer_le_mode() -> void:
 		_nb_monstres = clampi(_nb_monstres, _depart_des_monstres(), EMPLACEMENTS_SANS_MAXI)
 
 
+## Pose le minimum, le maximum et la valeur d'un compteur d'emplacements SANS émettre son signal :
+## changer le minimum d'un `SpinBox` borne sa valeur, et l'émission `value_changed` rappellerait
+## `_sur_nombre_change` (qui rebâtit l'écran) au milieu de la mise à jour du mode.
+func _poser_les_bornes(boite: SpinBox, minimum: int, valeur: int) -> void:
+	boite.set_block_signals(true)
+	boite.min_value = minimum
+	boite.max_value = EMPLACEMENTS_SANS_MAXI
+	boite.set_value_no_signal(clampi(valeur, minimum, EMPLACEMENTS_SANS_MAXI))
+	boite.set_block_signals(false)
+
+
 ## La phrase du mode, telle qu'on la lit en ouvrant l'arène : ce qu'on va jouer et ce que ça autorise.
 ## Les chiffres viennent des constantes du jeu, jamais d'un « 5 » écrit ici.
 func _phrase_du_mode(mode: int) -> String:
+	if mode == GameConstants.ModeDeCombat.TACTIQUE:
+		return Traduction.texte(
+			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
+		) % GameConstants.nom_du_mode(mode)
 	if _une_carte_est_choisie():
 		return Traduction.texte("Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.") % [
 			GameConstants.nom_du_mode(mode), _places_de_la_carte(), _ennemis_de_la_carte()
@@ -1102,6 +1246,8 @@ func _tout_rebatir() -> void:
 	_distances.clear()
 	_niveaux_joueur.clear()
 	_niveaux_monstre.clear()
+	_nombres_joueur.clear()
+	_etiquettes_nombre_joueur.clear()
 	_remplir_l_ecran()
 
 
@@ -1159,7 +1305,7 @@ func _remplir_l_ecran() -> void:
 ## Coupe la parole aux listes pendant qu'on les garnit (voir `_remplir_l_ecran`). Les deux listes de CAMP
 ## sont des TABLEAUX (`_choix_joueur`, `_choix_monstre`) ; une liste absente est ignorée.
 func _bloquer_les_signaux_des_listes(bloquer: bool) -> void:
-	var listes: Array = [_choix_systeme, _choix_carte, _choix_mission, _choix_table, _choix_entree]
+	var listes: Array = [_choix_systeme, _choix_mode, _choix_carte, _choix_mission, _choix_table, _choix_entree]
 	listes.append_array(_choix_joueur)
 	listes.append_array(_choix_monstre)
 	for liste in listes:
@@ -1398,6 +1544,10 @@ func _preter_la_carte() -> void:
 ## La moitié vérifiable du lancement : elle prépare l'équipe d'essai et le système de règles,
 ## sans changer de scène (c'est GameState.lancer_combat qui s'en charge, juste après).
 func preparer_l_essai() -> bool:
+	# Le TACTIQUE ne joue ni mission ni carte peinte (menus masqués) : tout choix restant est écarté AVANT
+	# d'écrire la mémoire, pour qu'un essai tactique ne se mette pas à jouer une carte cachée.
+	if _le_mode_de_l_essai() == GameConstants.ModeDeCombat.TACTIQUE:
+		_effacer_les_choix_de_mission_et_de_carte()
 	# La mémoire s'écrit ICI, avant tout le reste : le lancement rebâtit l'écran, et la sortie qui suit
 	# (`_exit_tree`) le verrait vide — elle retiendrait `carte = ""` et des rangées vides, donc le retour ne
 	# pourrait plus rien reposer. Ici l'écran est encore exactement ce que l'auteur vient de régler.
@@ -1466,7 +1616,12 @@ func _joueurs_choisis() -> Array[FicheEntite]:
 			continue
 		# Le combat reçoit une COPIE : il blesse, tue, dépense emplacements et usages, tandis que
 		# l'emplacement garde sa préparation intacte pour l'essai suivant.
-		choisis.append(preparee.duplicate(true))
+		var copie: FicheEntite = preparee.duplicate(true) as FicheEntite
+		# LE NOMBRE DE L'UNITÉ (combat d'armée du mode tactique) : combien de créatures du même modèle
+		# tiennent sous ce pion. Le compteur est ignoré hors du mode tactique (voir `_appliquer_le_mode`).
+		if i < _nombres_joueur.size():
+			copie.nombre_dans_l_unite = maxi(1, int(_nombres_joueur[i].value))
+		choisis.append(copie)
 	return choisis
 
 
@@ -1694,8 +1849,10 @@ func memoriser_les_choix() -> void:
 		"monstres": _chemins_des(_choix_monstre),
 		"distances": _valeurs_des(_distances),
 		"quantites": _nombres_des(_quantites),
+		"nombres_joueur": _nombres_des(_nombres_joueur),
 		"niveaux_joueur": _nombres_des(_niveaux_joueur),
 		"niveaux_monstre": _nombres_des(_niveaux_monstre),
+		"mode_essai": _mode_choisi_a_la_main(),
 		# Les MODÈLES PRÉPARÉS partent avec les choix : revenir d'un essai rendrait sinon un emplacement
 		# vide de tout ce qu'on y avait mis.
 		"prepares": _prepares,
@@ -1758,8 +1915,16 @@ func restaurer_les_choix() -> bool:
 	_poser_les_chemins(_choix_monstre, _memoire.get("monstres", []))
 	_poser_les_valeurs(_distances, _memoire.get("distances", []))
 	_poser_les_nombres(_quantites, _memoire.get("quantites", []))
+	_poser_les_nombres(_nombres_joueur, _memoire.get("nombres_joueur", []))
 	_poser_les_nombres(_niveaux_joueur, _memoire.get("niveaux_joueur", []))
 	_poser_les_nombres(_niveaux_monstre, _memoire.get("niveaux_monstre", []))
+	if _choix_mode != null:
+		_selectionner_valeur(_choix_mode, int(_memoire.get("mode_essai", -1)))
+	# Si le mode repris est TACTIQUE, ses menus MISSION et CARTE sont masqués : un choix restant d'une
+	# mémoire antérieure ne doit ni imposer le stratégique ni se glisser dans l'essai.
+	if _mode_de_base() == GameConstants.ModeDeCombat.TACTIQUE:
+		_effacer_les_choix_de_mission_et_de_carte()
+		_appliquer_le_mode()
 	# Les modèles préparés (voir memoriser_les_choix) : _fiche_preparee les rendra à la ligne qui les
 	# réclame, à condition qu'elle porte toujours la même fiche au même niveau.
 	_prepares = _memoire.get("prepares", {})

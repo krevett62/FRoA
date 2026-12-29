@@ -99,6 +99,7 @@ nom = "Frightful Presence"
 description = "Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 21 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours.
 (jet de sauvegarde de Sagesse DD 21, inflige Peur)"
 categorie = "Compétence"
+type_action = 2
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_06f3p")]([SubResource("Resource_hugm4")])

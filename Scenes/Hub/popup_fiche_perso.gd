@@ -70,6 +70,12 @@ var mode_lecture_seule: bool = false
 ## (montée de niveau, compétences, don, renommage, renvoi, sorts de camp) restent cachés. Les deux
 ## drapeaux sont indépendants : `mode_lecture_seule` interdit tout, celui-ci n'autorise que le matériel.
 var mode_equipement_seul: bool = false
+## Mode de l'ARÈNE DE MISE AU POINT : la fiche reste en lecture seule (équipement, sac,
+## renommage et sorts de camp restent interdits), mais les boutons de MONTÉE DE NIVEAU et de
+## CHOIX DES CAPACITÉS sont actifs et écrivent sur la fiche préparée réelle (voir
+## `combat_debug._sur_fiche_choisie`). C'est le seul mode où `mode_lecture_seule` n'interdit
+## pas la progression.
+var mode_progression_seule: bool = false
 ## Objet décrit dans le panneau de détail (clic sur une ligne d'équipement ou de sac)
 var objet_selectionne: FicheItem = null
 
@@ -258,15 +264,20 @@ func _fiche_voisine(pas: int) -> void:
 	ouvrir(
 		equipe.membres[posmod(rang + pas, equipe.membres.size())],
 		mode_lecture_seule,
-		mode_equipement_seul
+		mode_equipement_seul,
+		mode_progression_seule
 	)
 
 
 ## Point d'entrée unique, depuis n'importe quelle scène
-func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bool = false) -> void:
+func ouvrir(
+		perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bool = false,
+		progression_seule: bool = false
+) -> void:
 	perso_actuel = perso
 	mode_lecture_seule = lecture_seule
 	mode_equipement_seul = equipement_seul
+	mode_progression_seule = progression_seule
 	objet_selectionne = null
 	# Un personnage neuf n'hérite pas du sort de camp qu'on regardait sur le précédent.
 	_sort_de_camp_choisi = null
@@ -279,7 +290,7 @@ func ouvrir(perso: FicheEntite, lecture_seule: bool = false, equipement_seul: bo
 
 	# Renommer et renvoyer sont des gestes de la taverne : le mode « équipement seul » les cache
 	# aussi (voir mode_equipement_seul).
-	var taverne := not lecture_seule and not equipement_seul
+	var taverne := not lecture_seule and not equipement_seul and not progression_seule
 	input_nom_perso.text = perso.nom
 	input_nom_perso.editable = taverne
 	# ET LES DEUX BOUTONS DE VOISINAGE : ils n'apparaissent que si le personnage est dans une équipe d'au
@@ -381,12 +392,19 @@ func _creer_boutons_de_montee() -> void:
 	add_child(_dialogue_choix)
 
 
+## La fiche autorise-t-elle la PROGRESSION (montée, choix, compétences) ? En mode normal oui ;
+## en mode ÉQUIPEMENT non ; en lecture seule uniquement quand l'arène l'a demandé
+## (`mode_progression_seule`), où le reste de la fiche demeure verrouillé.
+func _peut_progresser() -> bool:
+	return not mode_equipement_seul and (not mode_lecture_seule or mode_progression_seule)
+
+
 ## Ce que la fiche propose à chaque rafraîchissement : monter (si la classe, le mode de la PARTIE et l'XP le
 ## permettent) et trancher les choix en attente.
 func _rafraichir_montee() -> void:
 	var perso := perso_actuel
 	if _bouton_montee != null:
-		var possible := perso != null and not mode_lecture_seule and not mode_equipement_seul and perso.peut_monter_maintenant()
+		var possible := perso != null and _peut_progresser() and perso.peut_monter_maintenant()
 		_bouton_montee.visible = possible
 		if possible:
 			_bouton_montee.text = Traduction.texte("Monter au niveau %d") % (perso.level + 1)
@@ -395,13 +413,13 @@ func _rafraichir_montee() -> void:
 			]
 	if _bouton_choix != null:
 		var nombre := perso.choix_en_attente.size() if perso != null else 0
-		_bouton_choix.visible = perso != null and not mode_lecture_seule and not mode_equipement_seul and nombre > 0
+		_bouton_choix.visible = perso != null and _peut_progresser() and nombre > 0
 		_bouton_choix.text = Traduction.texte("Choix à faire (%d)") % nombre
 		_bouton_choix.tooltip_text = Traduction.texte("Dons, sorts ou points de caractéristique à répartir : la montée les a ouverts")
 
 
 func _on_monter_de_niveau() -> void:
-	if perso_actuel == null:
+	if perso_actuel == null or not _peut_progresser():
 		return
 	var logs := perso_actuel.augmenter_niveau()
 	label_msg_equip.text = "  ·  ".join(PackedStringArray(logs))
@@ -478,8 +496,21 @@ func _description_candidat(cap: FicheCapacite) -> String:
 ## Le moteur range la capacité et décrémente le choix ; le dialogue se redessine et se referme quand il ne
 ## reste plus rien.
 func _on_candidat_choisi(index: int, identifiant: String) -> void:
-	if perso_actuel == null or perso_actuel.choisir_capacite(index, identifiant) == null:
+	if perso_actuel == null:
 		return
+	var capacite := perso_actuel.choisir_capacite(index, identifiant)
+	if capacite == null:
+		return
+	# En mode PROGRESSION de l'arène, on retient ce qui vient d'un CHOIX DE MONTÉE : si le niveau
+	# redescend ensuite, ces capacités sont annulées et les choix se refont au niveau neuf (voir
+	# combat_debug._rejouer_la_preparation). Une capacité posée par l'atelier n'entre pas dans
+	# cette liste et reste, elle, reportée.
+	if mode_progression_seule:
+		var choisies: Array = perso_actuel.get_meta(&"capacites_choisies_par_montee", [])
+		var cle := capacite.get_identifiant()
+		if not choisies.has(cle):
+			choisies.append(cle)
+		perso_actuel.set_meta(&"capacites_choisies_par_montee", choisies)
 	rafraichir()
 	if perso_actuel.a_des_choix_en_attente():
 		_remplir_dialogue_choix()
@@ -1002,7 +1033,7 @@ func _rafraichir_competences() -> void:
 	if _bouton_competences == null or perso_actuel == null:
 		return
 	var reste := _reste_a_distribuer(perso_actuel)
-	var a_faire := not reste.is_empty() and not mode_lecture_seule and not mode_equipement_seul
+	var a_faire := not reste.is_empty() and _peut_progresser()
 	_bouton_competences.visible = a_faire
 	if not a_faire:
 		return
@@ -1014,7 +1045,7 @@ func _rafraichir_competences() -> void:
 
 
 func _on_competences_pressed() -> void:
-	if perso_actuel == null or mode_lecture_seule or mode_equipement_seul:
+	if perso_actuel == null or not _peut_progresser():
 		return
 	if _selecteur_competences == null:
 		_selecteur_competences = SelecteurCompetences.new()

@@ -22,6 +22,7 @@ const DUNGEON_SCENE: String = "res://Scenes/Dungeon/dungeon.tscn"
 const MAX_EQUIPES: int = 4
 const MAX_CHARACTERS: int = 20
 const MAX_LEVEL: int = 500
+const MAX_UNIT_SIZE: int = 9999
 const MAX_ATTRIBUTES: int = 100
 const BASE_CRIT_MULTIPLIER: float = 1.5
 ## Majoration du modificateur de dégâts d'une arme tenue à DEUX MAINS : le personnage y ajoute
@@ -443,7 +444,7 @@ const COMBAT_SUR_LE_PLATEAU: bool = true
 ## DONNÉES (une `FicheMission` : carte, deux camps, positions, objectif), jamais une copie des règles.
 enum ModeDeCombat {
 	CLASSIQUE,     ## L'écran d'origine : la troupe d'un côté, cinq emplacements de monstres de l'autre
-	TACTIQUE,      ## Le plateau : la troupe contre une rencontre, chacun déployé selon sa distance
+	TACTIQUE,      ## Le plateau en COMBAT D'ARMÉE : les troupes sont groupées sous un même pion, avec leur nombre
 	STRATEGIQUE,   ## Le plateau PLUS les deux déblocages : le nombre d'unités, et les animations de combat
 }
 
@@ -477,7 +478,7 @@ static func nom_du_mode(mode: int) -> String:
 		ModeDeCombat.CLASSIQUE:
 			return "Classique (couloir)"
 		ModeDeCombat.TACTIQUE:
-			return "Tactique"
+			return "Tactique (mass combat)"
 		ModeDeCombat.STRATEGIQUE:
 			return "Stratégique"
 	return "Inconnu (%d)" % mode

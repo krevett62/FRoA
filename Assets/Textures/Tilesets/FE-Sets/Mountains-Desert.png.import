@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eom42qrvev88"
-path="res://.godot/imported/overland-set.png-5882d57ee1b72bd3d61a57e5b898f9d9.ctex"
+uid="uid://cqofy2sb8152t"
+path="res://.godot/imported/Mountains-Desert.png-2f1f2a500c63d284244e602efa022750.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/Tilesets/Generic/overland-set.png"
-dest_files=["res://.godot/imported/overland-set.png-5882d57ee1b72bd3d61a57e5b898f9d9.ctex"]
+source_file="res://Assets/Textures/Tilesets/FE-Sets/Mountains-Desert.png"
+dest_files=["res://.godot/imported/Mountains-Desert.png-2f1f2a500c63d284244e602efa022750.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

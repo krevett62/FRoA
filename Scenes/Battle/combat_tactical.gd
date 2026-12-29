@@ -156,6 +156,24 @@ var groupes: Array[GroupeEnnemis] = []
 ## connaissent que des CAMPS, et les créatures d'en face le voient comme une cible. La naissance passe par
 ## `GroupeEnnemis.instance_de` (duplicata, ses PV à elle).
 var allies: Array[FicheEntite] = []
+## ==============================================================================
+## LE COMBAT D'ARMÉE (mode TACTIQUE) : UN PION = PLUSIEURS CRÉATURES
+## ==============================================================================
+##
+## Vrai quand la bataille se joue dans le mode TACTIQUE : les unités sont GROUPÉES — plusieurs créatures
+## du même modèle sous un seul sprite, avec leur nombre sur l'étiquette — et le tour appartient au pion,
+## plus à chaque créature. C'est le style « Heroes of Might and Magic » : un combat d'armées. Les autres
+## modes gardent leurs unités individuelles (le STRATÉGIQUE sur ce plateau, le CLASSIQUE dans le couloir).
+##
+## Le pion que le plateau voit est le membre ACTIF de son unité (voir `UniteGroupee`) : c'est lui qui
+## occupe les cases, porte le sprite et joue le tour. Les autres membres attendent en réserve et prennent
+## le relais quand il tombe (voir `_remplacer_le_membre_tombe`).
+var _mode_armee: bool = false
+## Les unités groupées de la bataille, une par pion : la troupe d'abord, puis les groupes d'en face.
+var _unites_armee: Array[UniteGroupee] = []
+## Index inverse membre → unité groupée : `_unite_de` le consulte en O(1) au lieu de parcourir
+## les 1000 membres d'un groupe à chaque appel (nom coloré, ciblage, IA, promotions).
+var _unite_par_membre: Dictionary = {}
 ## L'ordre du tour : la file de `ReglesTactiques`, la même que celle de l'écran de combat.
 var ordre: Array[FicheEntite] = []
 var index_du_tour: int = 0
@@ -331,12 +349,21 @@ func _ready() -> void:
 	# `CarteStrategique.mission_complete`) prend la carte comme base et la recouvre de ce que la mission a écrit.
 	mission = Cartes.mission_complete(GameState.mission_en_cours)
 	terrain = _le_terrain_du_combat()
-	plateau = terrain.creer_plateau()
+	# Le MODE tranche AVANT le plateau : le TACTIQUE est le combat d'armée (unités groupées sous un
+	# même pion) et joue sur une GRILLE HEXAGONALE ; le STRATÉGIQUE et le CLASSIQUE gardent les
+	# unités individuelles et la grille carrée.
+	_mode_armee = GameState.mode_de_combat() == GameConstants.ModeDeCombat.TACTIQUE
+	plateau = terrain.creer_plateau(
+		PlateauTactique.Geometrie.HEXAGONALE if _mode_armee else PlateauTactique.Geometrie.CARREE
+	)
 	equipe = _la_troupe()
 	groupes = _les_groupes_d_en_face()
+	# Les unités se forment AVANT le déploiement, qui ne pose que le membre actif de chacune.
+	if _mode_armee:
+		_former_les_unites_armee()
 
 	var restes := _deployer_les_deux_camps()
-	ordre = ReglesTactiques.ordre_initiative(_tous_les_combattants(), regles)
+	ordre = ReglesTactiques.ordre_initiative(_les_combattants_pour_l_initiative(), regles)
 
 	_construire_l_ecran()
 	# Les icônes des boutons d'action, posées après la construction en code du panneau (voir
@@ -489,15 +516,22 @@ func _deploiement_en_zone() -> bool:
 ## Rend les créatures restées dehors — l'écran les ANNONCE, jamais ne les cache.
 func _deployer_les_deux_camps() -> Array[FicheEntite]:
 	if mission == null:
+		if _mode_armee:
+			return _deployer_les_unites_groupees()
 		return DeploiementTactique.placer(plateau, equipe, groupes, graine_du_deploiement)
 
 	var restes: Array[FicheEntite] = []
 	if mission.la_troupe_participe and not equipe.is_empty():
+		# En combat d'armée, seul le membre ACTIF de chaque pion se pose : les réserves ne bloquent
+		# aucune case et ne prennent aucun tour.
+		var troupe_a_poser: Array[FicheEntite] = equipe
+		if _mode_armee:
+			troupe_a_poser = _actifs_des_unites(true)
 		# La zone du joueur est le repli de sa propre troupe : `placer_un_camp` enchaîne les places peintes, la zone du
 		# camp puis la bande du mode, et l'appel sans zone posait le surplus dans la bande de repli, qui recouvre la
 		# zone d'en face.
 		restes.append_array(DeploiementTactique.placer_un_camp(
-			plateau, equipe, mission.cases_de_la_troupe, GameConstants.CampTactique.HEROS,
+			plateau, troupe_a_poser, mission.cases_de_la_troupe, GameConstants.CampTactique.HEROS,
 			0, graine_du_deploiement, mission.zone_de_la_troupe
 		))
 	restes.append_array(_deployer_les_unites_de_mission())
@@ -507,14 +541,144 @@ func _deployer_les_deux_camps() -> Array[FicheEntite]:
 		var points: Array[Vector2i] = (
 			plans_des_ennemis[i] if i < plans_des_ennemis.size() else [] as Array[Vector2i]
 		)
+		var membres_a_poser: Array[FicheEntite] = groupes[i].membres
+		if _mode_armee:
+			var actif := groupes[i].get_premier_vivant()
+			membres_a_poser = [] as Array[FicheEntite]
+			if actif != null:
+				membres_a_poser.append(actif)
 		# La BANDE suit la distance du groupe, exactement comme le déploiement par zone (voir `placer`).
 		# La zone ennemie de la carte passe avant elle, mais seulement en mode stratégique : c'est le MODE qui tranche,
 		# jamais le système (voir `_deploiement_en_zone`).
 		restes.append_array(DeploiementTactique.placer_un_camp(
-			plateau, groupes[i].membres, points, GameConstants.CampTactique.ENNEMIS,
+			plateau, membres_a_poser, points, GameConstants.CampTactique.ENNEMIS,
 			groupes[i].distance, graine_du_deploiement, _la_zone_du_camp_d_en_face()
 		))
 	return restes
+
+
+## ==============================================================================
+## LE COMBAT D'ARMÉE : LES UNITÉS GROUPÉES
+## ==============================================================================
+
+## Bâtit les unités groupées du mode TACTIQUE : chaque héros de la troupe devient un pion de
+## `FicheEntite.nombre_dans_l_unite` créatures (les autres sont ses copies, créées ici pour ce combat),
+## et chaque groupe d'en face devient un pion de ses membres. Un allié né en cours de route n'est pas
+## ici : `_unite_de` le traite comme un pion à lui seul.
+func _former_les_unites_armee() -> void:
+	_unites_armee.clear()
+	_unite_par_membre.clear()
+	for heros in equipe:
+		if heros == null:
+			continue
+		var unite := UniteGroupee.new()
+		unite.membres.append(heros)
+		unite.nom = heros.nom
+		unite.camp = GameConstants.CampTactique.HEROS
+		unite.est_de_la_troupe = true
+		unite.distance = GameConstants.Distance.CLOSE
+		for _i in range(maxi(0, heros.nombre_dans_l_unite - 1)):
+			# Une copie PROFONDE : la créature du groupe a ses propres PV, ses propres usages, son
+			# propre équipement — c'est la règle d'un groupe du couloir (voir `GroupeEnnemis`).
+			var copie: FicheEntite = heros.duplicate(true) as FicheEntite
+			if copie == null:
+				continue
+			copie.nombre_dans_l_unite = 1
+			unite.membres.append(copie)
+		_unites_armee.append(unite)
+		for membre in unite.membres:
+			if membre != null:
+				_unite_par_membre[membre] = unite
+	for groupe in groupes:
+		if groupe == null:
+			continue
+		var unite := UniteGroupee.new()
+		# LA MÊME TABLE que le groupe, pas une copie : `accueillir` et `remplacer` d'un patron
+		# modifient `groupe.membres`, et l'unité doit voir les mêmes membres.
+		unite.membres = groupe.membres
+		unite.nom = groupe.nom_groupe
+		unite.camp = GameConstants.CampTactique.ENNEMIS
+		unite.est_de_la_troupe = false
+		unite.distance = groupe.distance
+		_unites_armee.append(unite)
+		for membre in unite.membres:
+			if membre != null:
+				_unite_par_membre[membre] = unite
+
+
+## L'unité groupée de ce combattant, ou null quand le mode n'est pas l'armée (ou pour un allié né en
+## cours de route, qui est un pion à lui seul).
+func _unite_de(combattant: FicheEntite) -> UniteGroupee:
+	if not _mode_armee or combattant == null:
+		return null
+	if _unite_par_membre.has(combattant):
+		return _unite_par_membre[combattant] as UniteGroupee
+	# Rattrapage : un membre ajouté après la formation (renfort d'un patron) n'est pas encore
+	# dans l'index. On le cherche une fois, puis on l'y range pour tous les appels suivants.
+	for unite in _unites_armee:
+		if unite.contient(combattant):
+			_unite_par_membre[combattant] = unite
+			return unite
+	return null
+
+
+## Combien de créatures vivantes porte le pion de ce combattant : 1 hors mode armée, ou pour une
+## créature qui n'appartient à aucune unité groupée (un allié invoqué).
+func _nombre_de_l_unite(combattant: FicheEntite) -> int:
+	var unite := _unite_de(combattant)
+	if unite == null:
+		return 1
+	return unite.nombre_de_vivants()
+
+
+## Les membres ACTIFS des unités groupées d'un camp : ce sont eux, et eux seuls, que le déploiement
+## pose. `de_la_troupe` à vrai pour les héros, faux pour les groupes d'en face.
+func _actifs_des_unites(de_la_troupe: bool) -> Array[FicheEntite]:
+	var actifs: Array[FicheEntite] = []
+	for unite in _unites_armee:
+		if unite.est_de_la_troupe != de_la_troupe:
+			continue
+		var actif := unite.get_actif()
+		if actif != null:
+			actifs.append(actif)
+	return actifs
+
+
+## Le déploiement du mode armée, sans mission : UN corps par pion (son membre actif), posé par le
+## MÊME déploiement par bandes que les unités individuelles (`DeploiementTactique.placer`) — un
+## gobelin « CLOSE » arrive donc au contact, un archer « LONG » à l'autre bout. Les réserves ne
+## sont pas posées : elles ne bloquent aucune case et ne prennent aucun tour.
+func _deployer_les_unites_groupees() -> Array[FicheEntite]:
+	var heros: Array[FicheEntite] = _actifs_des_unites(true)
+	var groupes_a_placer: Array[GroupeEnnemis] = []
+	for unite in _unites_armee:
+		if unite.est_de_la_troupe:
+			continue
+		var actif := unite.get_actif()
+		if actif == null:
+			continue
+		var enveloppe := GroupeEnnemis.new(groupes_a_placer.size(), null, 0, unite.distance)
+		enveloppe.membres.append(actif)
+		groupes_a_placer.append(enveloppe)
+	return DeploiementTactique.placer(plateau, heros, groupes_a_placer, graine_du_deploiement)
+
+
+## Qui tire son initiative : en combat d'armée, UNE entrée par pion (le membre actif de chaque unité
+## posée), pour que le tour soit partagé par le groupe ; partout ailleurs, tous les combattants.
+func _les_combattants_pour_l_initiative() -> Array[FicheEntite]:
+	if not _mode_armee:
+		return _tous_les_combattants()
+	# UN membre actif par unité posée, plus les alliés invoqués posés : on ne parcourt jamais les
+	# réserves d'un groupe (1000 membres) pour savoir qui joue.
+	var poses: Array[FicheEntite] = []
+	for unite in _unites_armee:
+		var actif := unite.get_actif()
+		if actif != null and plateau.est_posee(actif) and not poses.has(actif):
+			poses.append(actif)
+	for allie in allies:
+		if allie != null and plateau.est_posee(allie) and not poses.has(allie):
+			poses.append(allie)
+	return poses
 
 
 ## Les unités du joueur pour cette mission : elles naissent dupliquées (`GroupeEnnemis.instance_de`, la seule façon
@@ -549,13 +713,36 @@ func _deployer_les_unites_de_mission() -> Array[FicheEntite]:
 
 
 func _tous_les_combattants() -> Array[FicheEntite]:
+	# Un dictionnaire de déjà-vus : `tous.has(membre)` était linéaire, donc la boucle des réserves
+	# d'un groupe de 1000 coûtait un million de comparaisons À CHAQUE APPEL (et l'IA en fait des
+	# dizaines par décision). L'ordre de la liste reste exactement le même.
 	var tous: Array[FicheEntite] = []
-	tous.append_array(equipe)
+	var vus: Dictionary = {}
+	for membre in equipe:
+		if membre != null and not vus.has(membre):
+			vus[membre] = true
+			tous.append(membre)
 	# Les alliés invoqués en font partie : c'est par cette porte qu'ils sont visibles de tout le reste — cibles,
 	# zones, déplacements et images.
-	tous.append_array(allies)
+	for allie in allies:
+		if allie != null and not vus.has(allie):
+			vus[allie] = true
+			tous.append(allie)
 	for groupe in groupes:
-		tous.append_array(groupe.membres)
+		for membre in groupe.membres:
+			if membre != null and not vus.has(membre):
+				vus[membre] = true
+				tous.append(membre)
+	if _mode_armee:
+		# Les RÉSERVES de la troupe (les copies d'un pion groupé) n'appartiennent à aucune des listes
+		# ci-dessus : sans elles, la promotion d'un membre tombé ne trouverait pas sa fiche pour lui
+		# faire une image, et les patrons ne les verraient pas. Elles restent invisibles du plateau
+		# tant qu'elles ne sont pas posées (`plateau.est_posee` fait le tri).
+		for unite in _unites_armee:
+			for membre in unite.membres:
+				if membre != null and not vus.has(membre):
+					vus[membre] = true
+					tous.append(membre)
 	return tous
 
 
@@ -570,7 +757,14 @@ func _vivants() -> Array[FicheEntite]:
 ## « HÉROS » veut dire « membre de la troupe », et rien d'autre : c'est ce que les gains, l'équipement et la fiche de
 ## personnage lisent. Un allié INVOQUÉ n'en est pas un (voir le champ `allies`).
 func _est_un_heros(combattant: FicheEntite) -> bool:
-	return equipe.has(combattant)
+	if equipe.has(combattant):
+		return true
+	# En combat d'armée, une RÉSERVE de la troupe qui prend le relais d'un membre tombé est un héros
+	# comme celui qu'elle remplace : même camp, même main du joueur, même couleur.
+	if _mode_armee:
+		var unite := _unite_de(combattant)
+		return unite != null and unite.est_de_la_troupe
+	return false
 
 
 ## Un allié invoqué par la troupe (voir le champ `allies`).
@@ -629,7 +823,8 @@ func _portee_de(combattant: FicheEntite) -> int:
 	# (`ReglesTactiques.portee_effective_d_une_capacite`, où un cône porte à sa `taille_de_zone`), comme pour les
 	# pouvoirs (`_portee_d_un_pouvoir`), et vaut pour tout le monde.
 	for attaque in combattant.get_attaques_de_base():
-		portee = maxi(portee, ReglesTactiques.portee_effective_d_une_capacite(attaque))
+		var taille_effective := _taille_de_zone(attaque) if _mode_armee else -1
+		portee = maxi(portee, ReglesTactiques.portee_effective_d_une_capacite(attaque, taille_effective))
 	return maxi(1, portee)
 
 
@@ -1369,7 +1564,7 @@ var defilement := Vector2.ZERO
 
 
 func _placer_la_carte() -> void:
-	var taille_grille := Vector2(plateau.largeur, plateau.hauteur) * GameConstants.PIXELS_PAR_CASE
+	var taille_grille: Vector2 = plateau.taille_en_pixels()
 	var zone := get_viewport_rect().size - Vector2(LARGEUR_PANNEAU, HAUTEUR_BARRE_INITIATIVE)
 	var debordement := Vector2(
 		maxf(0.0, taille_grille.x - zone.x),
@@ -1393,9 +1588,12 @@ func _placer_la_carte() -> void:
 ## `AnimatedSprite2D`. Sans série, rien ne change : le `Sprite2D` d'aujourd'hui, et aucun `.tres` existant n'a à être
 ## touché.
 func _creer_les_images() -> void:
-	for combattant in _tous_les_combattants():
-		if not plateau.est_posee(combattant):
+	# Les seuls corps qui ont une image sont ceux que le plateau porte : les lire directement évite
+	# de parcourir les réserves d'un groupe de 1000 membres à chaque promotion.
+	for corps in plateau.unites_posees():
+		if not (corps is FicheEntite):
 			continue
+		var combattant: FicheEntite = corps as FicheEntite
 		# On ne redessine pas ceux qui sont déjà là : cette fonction est rappelée quand une créature NAÎT ou CHANGE DE
 		# FORME (voir `faire_naitre_pres_de` / `remplacer_par`), et sans ce garde elle reposerait une image et une
 		# étiquette par-dessus les anciennes, restées orphelines dans l'arbre.
@@ -1594,13 +1792,57 @@ func _place_de_l_etiquette_sur(origine: Vector2i, taille: Vector2i) -> Vector2:
 func _rafraichir_les_etiquettes() -> void:
 	for combattant in etiquettes:
 		var etiquette: Label = etiquettes[combattant]
-		etiquette.text = "%s %d/%d" % [
-			combattant.nom, combattant.pv_actuels, combattant.get_pv_max_totale()
-		]
+		etiquette.text = _texte_de_l_etiquette(combattant)
 		# Le gris d'une créature tombée dit qu'elle n'est plus une cible : elle ne quitte pas le plateau, mais elle ne
 		# bloque plus rien.
 		if not combattant.est_vivant():
 			etiquette.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 1))
+
+
+## Le texte posé sur le pion : son nom et ses PV. En combat d'armée, le NOMBRE de créatures vivantes
+## du pion s'ajoute entre parenthèses, comme sur l'emplacement d'un groupe du couloir
+## (`GroupeEnnemis.get_texte_affichage`) : « Gobelin (3) 12/12 ». Un pion d'une seule créature garde
+## exactement le texte d'hier.
+func _texte_de_l_etiquette(combattant: FicheEntite) -> String:
+	var nombre := _nombre_de_l_unite(combattant)
+	if nombre > 1:
+		return "%s (%d) %d/%d" % [
+			_nom_affiche(combattant), nombre, combattant.pv_actuels, combattant.get_pv_max_totale()
+		]
+	return "%s %d/%d" % [
+		_nom_affiche(combattant), combattant.pv_actuels, combattant.get_pv_max_totale()
+	]
+
+
+## Le nom d'un pion pour ce qui se montre à l'écran (le tour en cours, la liste d'ordre) : le nombre
+## de créatures vivantes s'ajoute en combat d'armée, comme sur son étiquette.
+func _nom_du_pion(combattant: FicheEntite) -> String:
+	var nombre := _nombre_de_l_unite(combattant)
+	if nombre > 1:
+		return "%s (%d)" % [_nom_affiche(combattant), nombre]
+	return _nom_affiche(combattant)
+
+
+## Le nom d'un pion, coloré comme un nom du journal (voir `_nom_colore`), nombre compris : c'est lui
+## que le récit du combat d'armée nomme — « Chevalier (4) attaque Abjurer (5) ».
+func _nom_colore_du_pion(combattant: FicheEntite) -> String:
+	if combattant == null:
+		return Traduction.texte("quelqu'un")
+	var unite := _unite_de(combattant)
+	if unite == null or unite.nom.is_empty():
+		return _nom_colore(combattant)
+	return JournalDeCombat.nom_de(_nom_du_pion(combattant), _est_du_cote_des_heros(combattant))
+
+
+## Le nom que porte un pion à l'écran : celui de son UNITÉ en combat d'armée (le nom du modèle
+## pour un groupe d'en face, sans la lettre « A »/« B » qui range ses membres — c'est le nom que
+## l'emplacement du couloir affiche déjà, voir `GroupeEnnemis.get_texte_affichage`). Hors mode
+## armée, ou pour un allié né en cours de route, c'est le nom de la créature elle-même.
+func _nom_affiche(combattant: FicheEntite) -> String:
+	var unite := _unite_de(combattant)
+	if unite != null and not unite.nom.is_empty():
+		return unite.nom
+	return combattant.nom
 
 
 ## La créature tombée ne bloque plus les vivants et ne se vise plus : une image grisée reste à sa place, pour que le
@@ -1614,6 +1856,10 @@ func _rafraichir_les_etiquettes() -> void:
 ## Un corps OCCUPE donc ses cases, mais il ne les FERME plus : voir `PlateauTactique.laisser_le_corps`, appelé
 ## ci-dessous.
 func _laisser_le_corps(combattant: FicheEntite) -> void:
+	# En combat d'armée, le pion d'un groupe survit à la chute de l'un des siens : le membre suivant
+	# prend sa place sur la même case, et il n'y a pas de cadavre à poser (voir la fonction).
+	if _mode_armee and _remplacer_le_membre_tombe(combattant):
+		return
 	if sprites.has(combattant):
 		var sprite: Node2D = sprites[combattant]
 		sprite.modulate = Color(0.45, 0.45, 0.5, 0.75)
@@ -1626,6 +1872,61 @@ func _laisser_le_corps(combattant: FicheEntite) -> void:
 	# ne disparaît pas : il reste posé, lisible et visable par un pouvoir qui relève les morts.
 	plateau.laisser_le_corps(combattant)
 	_rafraichir_les_etiquettes()
+	_rafraichir_l_entete_du_tour()
+
+
+## Combat d'armée : un membre du groupe vient de tomber. Si l'unité a encore quelqu'un debout, le
+## SUIVANT prend le pion — à la même case, avec sa propre image et son étiquette au nombre décrémenté.
+## Le mort quitte le plateau, comme le membre abattu d'un groupe du couloir : c'est le pion du groupe
+## qui reste, pas les cadavres de ses membres.
+##
+## Rend faux quand il n'y a pas de relais (hors mode armée, créature seule, ou unité anéantie) : le
+## corps reste alors grisé sur sa case, comme pour toute créature.
+func _remplacer_le_membre_tombe(combattant: FicheEntite) -> bool:
+	var unite := _unite_de(combattant)
+	if unite == null or combattant == null or combattant.est_vivant():
+		return false
+	var suivant := unite.get_actif()
+	if suivant == null or suivant == combattant:
+		return false
+	if not plateau.est_posee(combattant):
+		return false
+	var ou := plateau.origine_de(combattant)
+	var taille := plateau.taille_de(combattant)
+	var camp := plateau.camp_de(combattant)
+	# Le tour appartient au PION : les réserves d'action déjà entamées passent au successeur, sinon un
+	# héros qui n'avait pas fini son tour les perdrait en changeant de tête (voir ActionsDeCombat).
+	suivant.actions_restantes = combattant.actions_restantes
+	suivant.minor_actions_restantes = combattant.minor_actions_restantes
+	suivant.mouvement_utilise = combattant.mouvement_utilise
+	# L'ancien corps quitte le terrain AVANT que le nouveau s'y pose : poser d'abord verrait la case
+	# occupée par son propre prédécesseur, et retirer après coup effacerait les cases du nouveau.
+	_effacer_le_corps(combattant)
+	var pose := plateau.poser(
+		suivant, ou, camp, taille, ReglesTactiques.classe(suivant), ReglesTactiques.race(suivant)
+	)
+	if not pose:
+		push_warning("Combat d'armée : « %s » ne tient pas là où « %s » est tombé." % [
+			suivant.nom, combattant.nom
+		])
+		return false
+	# Le tour reste au PION : la place de l'ancien dans l'ordre d'initiative passe au nouveau, et
+	# l'unité active (si c'était elle) regarde désormais son nouveau membre. Changer l'entrée de
+	# `ordre` ne change pas `index_du_tour`, donc le rang du groupe dans la manche est conservé.
+	var rang := ordre.find(combattant)
+	if rang >= 0:
+		ordre[rang] = suivant
+	else:
+		ordre.append(suivant)
+	if unite_active == combattant:
+		unite_active = suivant
+	var cible := cibles_possibles.find(combattant)
+	if cible >= 0:
+		cibles_possibles[cible] = suivant
+	_creer_les_images()
+	_rafraichir_les_etiquettes()
+	_rafraichir_l_entete_du_tour()
+	return true
 
 
 ## Le pendant de `_laisser_le_corps` : un corps RELEVÉ reprend son image, sinon un héros remis debout resterait gris
@@ -1860,7 +2161,7 @@ func _commencer_le_tour() -> void:
 		_tour_suivant()
 		return
 
-	label_tour.text = Traduction.texte("Au tour de %s") % unite_active.nom
+	label_tour.text = Traduction.texte("Au tour de %s") % _nom_du_pion(unite_active)
 	label_ordre.text = Traduction.texte("Ordre : %s") % _l_ordre_en_rich()
 
 	# Dans un mode sans initiative, c'est le joueur qui désigne : on n'ouvre donc RIEN, la main reste fermée, les boutons
@@ -1984,7 +2285,7 @@ func _ouvrir_le_tour_de(unite: FicheEntite) -> void:
 	unite_active = unite
 	# Le tour est ouvert à partir d'ici, et c'est ce que les boutons lisent (voir `unite_ouverte`).
 	unite_ouverte = true
-	label_tour.text = Traduction.texte("Au tour de %s") % unite.nom
+	label_tour.text = Traduction.texte("Au tour de %s") % _nom_du_pion(unite)
 	label_ordre.text = Traduction.texte("Ordre : %s") % _l_ordre_en_rich()
 	# Ce qui se passe avant que la main s'ouvre : les états du combattant, puis sa main (voir `_ouvrir_le_tour`, qui
 	# porte toute la règle).
@@ -2065,6 +2366,11 @@ func _ouvrir_la_main() -> void:
 	# Les réserves du tour se remettent à zéro avant tout le reste : le héros comme l'IA lisent `actions_restantes` /
 	# `minor_actions_restantes` / `mouvement_utilise` dès la première ligne de leur main.
 	ActionsDeCombat.reinitialiser_le_tour(unite_active)
+	# Combat d'armée : le début du tour du pion lui rend aussi toutes ses RIPOSTES (voir ReglesArmee).
+	if _mode_armee:
+		var unite_du_tour := _unite_de(unite_active)
+		if unite_du_tour != null:
+			unite_du_tour.reinitialiser_les_ripostes()
 	deplacement_depense = 0.0
 	deplacement_arme = false
 	if _est_commande_par_le_joueur(unite_active):
@@ -2092,6 +2398,19 @@ const COULEUR_DE_L_ACTIF := Color(1.0, 0.35, 0.35)
 const COULEUR_D_UN_MORT := Color(0.45, 0.45, 0.45)
 
 
+## Remet l'en-tête du tour à jour quand un pion change de nombre ou de membre actif (promotion
+## d'un groupe, mort d'un dernier membre) : le texte de tour et la liste d'ordre lisent `_nom_du_pion`,
+## qui compte les vivants. Sans cela, ils affichaient encore le nombre d'avant la perte.
+func _rafraichir_l_entete_du_tour() -> void:
+	if label_tour == null or label_ordre == null:
+		return
+	if en_attente_du_choix:
+		return
+	if unite_active != null:
+		label_tour.text = Traduction.texte("Au tour de %s") % _nom_du_pion(unite_active)
+	label_ordre.text = Traduction.texte("Ordre : %s") % _l_ordre_en_rich()
+
+
 ## La liste d'ordre, avec ses couleurs : le combattant QUI JOUE en rouge, les MORTS en gris sombre (marqués d'une
 ## dague), les autres dans la couleur de la ligne.
 ##
@@ -2102,7 +2421,7 @@ func _l_ordre_en_rich() -> String:
 	for combattant in ordre:
 		if combattant == null:
 			continue
-		var nom := combattant.nom
+		var nom := _nom_du_pion(combattant)
 		if not combattant.est_vivant():
 			morceaux.append(_en_couleur(nom + " †", COULEUR_D_UN_MORT))
 		elif combattant == unite_active:
@@ -2440,6 +2759,17 @@ func _portee_du_pouvoir_choisi() -> int:
 	return _portee_d_un_pouvoir(cap)
 
 
+## La TAILLE EFFECTIVE d'une zone : en mode TACTIQUE (armée), une capacité de DÉGÂTS DE ZONE
+## voit la sienne réduite de moitié (voir ReglesArmee.taille_de_zone_armee). Hors de ce mode,
+## ou pour une capacité qui ne vise pas de zone, c'est la taille écrite sur la fiche.
+func _taille_de_zone(cap: FicheCapacite) -> int:
+	if cap == null:
+		return 0
+	if _mode_armee and ReglesArmee.famille_de_la_capacite(cap) == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE:
+		return ReglesArmee.taille_de_zone_armee(cap)
+	return cap.taille_de_zone
+
+
 func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
 	if cap == null:
 		return 1
@@ -2478,6 +2808,9 @@ func _le_pouvoir_peut_viser(cap: FicheCapacite, lanceur: FicheEntite, vise: Fich
 	# créatures de ce type — même porte que le ciblage du couloir et du camp.
 	if not cap.accepte_l_entite(vise):
 		return false
+	# RÈGLE DE PAQUET (mode TACTIQUE) : un RENFORT (BOOST) ne vise plus que son lanceur.
+	if _mode_armee and ReglesArmee.famille_de_la_capacite(cap) == ReglesArmee.FamilleDeCapacite.BOOST:
+		return vise == lanceur
 	var meme_camp := plateau.camp_de(vise) == plateau.camp_de(lanceur)
 	# Ce que le plateau peut prendre se lit sur `cible_plateau`, et surtout pas sur `cible` : le classeur visait un
 	# GROUPE, le plateau prend des créatures CASE PAR CASE. Les deux champs vivent donc côte à côte.
@@ -2498,6 +2831,11 @@ func _le_pouvoir_peut_viser(cap: FicheCapacite, lanceur: FicheEntite, vise: Fich
 func _cibles_du_pouvoir(cap: FicheCapacite) -> Array[FicheEntite]:
 	var cibles: Array[FicheEntite] = []
 	if cap == null or unite_active == null:
+		return cibles
+	# RÈGLE DE PAQUET : un RENFORT (BOOST) ne prend que le lanceur lui-même.
+	if _mode_armee and ReglesArmee.famille_de_la_capacite(cap) == ReglesArmee.FamilleDeCapacite.BOOST:
+		if unite_active.est_vivant() and _le_pouvoir_peut_viser(cap, unite_active, unite_active):
+			cibles.append(unite_active)
 		return cibles
 	var portee := _portee_d_un_pouvoir(cap)
 	# Le mort se laisse viser quand sa capacité le dit : `LancementsDeCamp.peut_viser_un_mort` lit le drapeau
@@ -2970,7 +3308,12 @@ func _lancer_le_pouvoir(vise: FicheEntite) -> void:
 	# ActionsDeCombat.la_cible_prend_tout_le_camp) : un sort qui prend « tous les ennemis » les prend tous, et le
 	# clic dit seulement OÙ il tombe.
 	var sur: Array[FicheEntite] = []
-	if ActionsDeCombat.la_cible_prend_tout_le_camp(cap.cible):
+	# RÈGLE DE PAQUET : une MALÉDICTION ou un ÉTAT ne prend qu'UN paquet, même quand la fiche dit
+	# « tous les ennemis » ; le clic désigne le paquet visé, et lui seul.
+	var famille := ReglesArmee.famille_de_la_capacite(cap) if _mode_armee else ReglesArmee.FamilleDeCapacite.AUTRE
+	var un_seul_paquet := famille == ReglesArmee.FamilleDeCapacite.CURSE \
+		or famille == ReglesArmee.FamilleDeCapacite.STATUT
+	if ActionsDeCombat.la_cible_prend_tout_le_camp(cap.cible) and not (_mode_armee and un_seul_paquet):
 		sur = _cibles_du_pouvoir(cap)
 	if sur.is_empty():
 		sur.append(vise)
@@ -3011,6 +3354,16 @@ func _lancer_sur(
 		label_aide.text = Traduction.texte("Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour ».")
 		return false
 	var objet: FicheItem = pouvoir_choisi.get("objet", null)
+	# RÈGLES DE PAQUET (mode TACTIQUE) : les capacités de dégâts, malédiction ou état passent par
+	# le paquet entier (plusieurs lancers, seuil de 25 %, zone réduite…) ; un RENFORT ne vise que
+	# son lanceur. Les autres familles (soin, invocation…) gardent leur chemin d'origine.
+	if _mode_armee:
+		var famille := ReglesArmee.famille_de_la_capacite(cap)
+		if famille == ReglesArmee.FamilleDeCapacite.BOOST:
+			var pour_soi: Array[FicheEntite] = [unite_active] as Array[FicheEntite]
+			prises = pour_soi
+		elif _est_une_capacite_de_paquet(cap):
+			return _lancer_en_groupe(cap, prises, cases, depenser, type_action, objet)
 	# Qui était vivant AVANT l'action : le corps reste sur sa case et un pouvoir peut le viser, donc une cible peut
 	# être morte avant même que le pouvoir parte. On note l'état d'avant pour ne parler que de ceux qui viennent de
 	# tomber.
@@ -3110,6 +3463,278 @@ func _lancer_sur(
 	return true
 
 
+## Une capacité soumise aux règles de PAQUET du mode armée : dégâts (cible unique ou zone),
+## malédiction ou état. Les autres (soin, invocation, délivrance…) gardent le chemin ordinaire.
+func _est_une_capacite_de_paquet(cap: FicheCapacite) -> bool:
+	var famille := ReglesArmee.famille_de_la_capacite(cap)
+	return famille == ReglesArmee.FamilleDeCapacite.DEGATS_CIBLE_UNIQUE \
+		or famille == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE \
+		or famille == ReglesArmee.FamilleDeCapacite.CURSE \
+		or famille == ReglesArmee.FamilleDeCapacite.STATUT
+
+
+## Les membres vivants du paquet de ce combattant (ou lui seul s'il n'est pas groupé).
+func _membres_vivants_de_l_unite(combattant: FicheEntite) -> Array[FicheEntite]:
+	var liste: Array[FicheEntite] = []
+	if combattant == null or not combattant.est_vivant():
+		return liste
+	var unite := _unite_de(combattant)
+	if unite != null:
+		return unite.get_vivants()
+	liste.append(combattant)
+	return liste
+
+
+## Répartit les dégâts d'une capacité sur le paquet visé : c'est la MÊME porte que les attaques
+## de groupe (voir `_repartir_les_degats_sur_l_unite`), et le cumul de l'essai garde le total et les
+## pertes pour la ligne de journal du paquet. Rend les dégâts appliqués (pour `ResultatEffets`).
+func _repartir_degats_du_paquet(
+		unite_cible: UniteGroupee, cible_entite: FicheEntite, degats: int, cumul: Dictionary
+) -> int:
+	var unite_locale := _unite_de(cible_entite)
+	if unite_locale != unite_cible:
+		unite_locale = null
+	var pertes := _repartir_les_degats_sur_l_unite(unite_locale, cible_entite, degats)
+	cumul["degats"] = int(cumul.get("degats", 0)) + degats
+	cumul["pertes"] = int(cumul.get("pertes", 0)) + pertes
+	return degats
+
+
+## Blesse UN membre précis d'un paquet (zone de dégâts : chaque créature encaisse sa part).
+## Si c'était le pion posé, le relais ou le corps grisé suivent les portes ordinaires ; un membre en
+## réserve meurt sans cadavre. Rend le nombre de pertes (0 ou 1).
+func _blesser_un_membre_du_paquet(membre: FicheEntite, degats: int) -> int:
+	if membre == null or not membre.est_vivant() or degats <= 0:
+		return 0
+	var etait_pose := plateau.est_posee(membre)
+	membre.subir_degats(degats)
+	if membre.est_vivant():
+		return 0
+	if etait_pose and not _remplacer_le_membre_tombe(membre):
+		_laisser_le_corps(membre)
+	return 1
+
+
+## Une capacité lancée par un PAQUET (mode TACTIQUE) : la règle de famille décide du nombre de
+## lancers, de la cible et des sauvegardes, et le coût n'est payé qu'UNE fois pour tout le paquet.
+##
+##   • A — dégâts sur cible unique : chaque vivant lance (jet d'attaque et dégâts à lui), les dégâts
+##     se répartissent sur le paquet visé comme une attaque de groupe ;
+##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone`), +20 % de dégâts, X lancers
+##     pour X lanceurs, UN SEUL jet de sauvegarde par créature adverse (tous les lancers partagent
+##     le résultat de ce jet) ;
+##   • D/E — malédiction ou état : un seul paquet, au moins 25 % de ses effectifs en lanceurs ET en
+##     sauvegardes ratées ; quand le seuil est atteint, tout le paquet est affecté.
+func _lancer_en_groupe(
+	cap: FicheCapacite, prises: Array[FicheEntite], cases: Array[Vector2i],
+	depenser: bool, type_action: GameConstants.TypeAction, objet: FicheItem
+) -> bool:
+	if cap == null or unite_active == null or regles == null:
+		return false
+	var famille := ReglesArmee.famille_de_la_capacite(cap)
+	var cibles0: Array[FicheEntite] = []
+	for prise in prises:
+		if prise != null and not cibles0.has(prise):
+			cibles0.append(prise)
+	if cibles0.is_empty():
+		return false
+	var paiement := ActionsDeCombat.payer_le_cout_de_la_capacite(unite_active, cap, 0, objet)
+	if not bool(paiement.get("ok", false)):
+		_dire(Traduction.texte("%s ne peut pas lancer %s : %s.") % [
+			_nom_colore(unite_active), JournalDeCombat.nom_de_capacite(cap.nom), str(paiement.get("raison", ""))
+		])
+		pouvoir_choisi = {}
+		cibles_possibles = _cibles_a_portee(unite_active)
+		carte.queue_redraw()
+		label_aide.text = Traduction.texte("Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour ».")
+		return false
+	var niveau_paye := int(paiement.get("niveau_slot", 0))
+	var lanceurs := _membres_vivants_de_l_unite(unite_active)
+	if lanceurs.is_empty():
+		lanceurs = [unite_active] as Array[FicheEntite]
+	var verbe := JournalDeCombat.verbe_de_capacite(_est_un_heros(unite_active))
+	var nom_lanceur := _nom_colore_du_pion(unite_active)
+
+	_animer(unite_active, &"cast")
+	for prise in cibles0:
+		_animer(prise, &"hurt")
+	_poser_les_effets(cap, cibles0, cases, unite_active)
+
+	if famille == ReglesArmee.FamilleDeCapacite.DEGATS_CIBLE_UNIQUE:
+		var cible0 := cibles0[0]
+		var unite_cible := _unite_de(cible0)
+		var cumul := {"degats": 0, "pertes": 0}
+		var repartiteur := func(cible_entite: FicheEntite, degats: int) -> int:
+			return _repartir_degats_du_paquet(unite_cible, cible_entite, degats, cumul)
+		var contexte := {
+			"payer_le_cout": false,
+			"niveau_slot_paye": niveau_paye,
+			"repartiteur_degats": repartiteur,
+		}
+		var lancements := 0
+		for lanceur in lanceurs:
+			if lanceur == null or not lanceur.est_vivant():
+				continue
+			var cible_active := _actif_de_l_unite_ou_repli(unite_cible, cible0)
+			if cible_active == null or not cible_active.est_vivant():
+				break
+			lancements += 1
+			var rapport := ActionsDeCombat.lancer_une_capacite(
+				regles, lanceur, cap, [cible_active] as Array[FicheEntite], niveau_paye, null, equipe, contexte
+			)
+			if not bool(rapport.get("valide", false)):
+				break
+		_dire(JournalDeCombat.ligne_capacite_de_paquet(
+			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe,
+			JournalDeCombat.bilan_du_groupe(int(cumul["degats"]), int(cumul["pertes"])),
+			lancements, _l_unite_est_encore_debout(unite_cible, cible0)
+		))
+
+	elif famille == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE:
+		var juge := ReglesArmee.effet_juge(cap)
+		var effet_avec_sauvegarde := juge != null
+		var sauvegarde_annule := juge != null \
+			and juge.si_reussite == GameConstants.EffetSauvegarde.ANNULE
+		var sauvegarde_demi := juge != null \
+			and juge.si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS
+		for cible0 in cibles0:
+			var unite_cible := _unite_de(cible0)
+			var membres_cibles: Array[FicheEntite] = []
+			if unite_cible != null:
+				membres_cibles = unite_cible.get_vivants()
+			elif cible0 != null and cible0.est_vivant():
+				membres_cibles.append(cible0)
+			if membres_cibles.is_empty():
+				continue
+			# UN SEUL jet de sauvegarde par créature adverse, quel que soit le nombre de lancers.
+			var sauvegardes: Dictionary = {}
+			for membre in membres_cibles:
+				sauvegardes[membre] = ReglesArmee.jet_de_sauvegarde_contre_capacite(
+					regles, membre, cap, unite_active) if effet_avec_sauvegarde else false
+			var degats_totaux := 0
+			var pertes := 0
+			var lancements := 0
+			for lanceur in lanceurs:
+				if lanceur == null or not lanceur.est_vivant():
+					continue
+				var vivants: Array[FicheEntite] = []
+				if unite_cible != null:
+					vivants = unite_cible.get_vivants()
+				elif cible0 != null and cible0.est_vivant():
+					vivants.append(cible0)
+				if vivants.is_empty():
+					break
+				# Le représentant porte le jet de dégâts du lancer : on préfère un membre qui a RATÉ sa
+				# sauvegarde, pour mesurer les dégâts ENTIERS (les autres reçoivent moitié ou entier).
+				var representant: FicheEntite = vivants[0]
+				for candidat in vivants:
+					if not bool(sauvegardes.get(candidat, false)):
+						representant = candidat
+						break
+				var a_rate := not bool(sauvegardes.get(representant, false))
+				var capture := {"degats": 0}
+				var capteur := func(_cible: FicheEntite, degats: int) -> int:
+					capture["degats"] = int(capture["degats"]) + degats
+					return 0
+				var contexte := {
+					"payer_le_cout": false,
+					"niveau_slot_paye": niveau_paye,
+					"facteur_degats": ReglesArmee.facteur_degats_de_zone(),
+					"sauvegarde_imposee": 0 if a_rate else 1,
+					"repartiteur_degats": capteur,
+				}
+				var rapport := ActionsDeCombat.lancer_une_capacite(
+					regles, lanceur, cap, [representant] as Array[FicheEntite], niveau_paye, null, equipe, contexte
+				)
+				if not bool(rapport.get("valide", false)):
+					break
+				lancements += 1
+				var degats_du_lancer := int(capture["degats"])
+				for membre in vivants:
+					if membre == null or not membre.est_vivant() or degats_du_lancer <= 0:
+						continue
+					var degats_membre := degats_du_lancer
+					# Si le représentant a raté (dégâts entiers mesurés), une créature qui a réussi sa
+					# sauvegarde suit le sort de l'effet : annulé, moitié des dégâts (même arrondi que
+					# ApplicationEffets), ou dégâts entiers quand la fiche dit « aucun changement ».
+					if a_rate and bool(sauvegardes.get(membre, false)):
+						if sauvegarde_annule:
+							degats_membre = 0
+						elif sauvegarde_demi:
+							degats_membre = int(float(degats_du_lancer) / 2.0)
+					if degats_membre <= 0:
+						continue
+					degats_totaux += degats_membre
+					pertes += _blesser_un_membre_du_paquet(membre, degats_membre)
+			_dire(JournalDeCombat.ligne_capacite_de_paquet(
+				nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe,
+				JournalDeCombat.bilan_du_groupe(degats_totaux, pertes), lancements,
+				_l_unite_est_encore_debout(unite_cible, cible0)
+			))
+
+	elif famille == ReglesArmee.FamilleDeCapacite.CURSE \
+			or famille == ReglesArmee.FamilleDeCapacite.STATUT:
+		var cible0 := cibles0[0]
+		var unite_cible := _unite_de(cible0)
+		var membres_cibles: Array[FicheEntite] = []
+		if unite_cible != null:
+			membres_cibles = unite_cible.get_vivants()
+		elif cible0 != null and cible0.est_vivant():
+			membres_cibles.append(cible0)
+		var nb_cibles := membres_cibles.size()
+		var nb_lanceurs := lanceurs.size()
+		var seuil := ReglesArmee.seuil_du_paquet(nb_cibles)
+		var jets := 0
+		var echecs := 0
+		if nb_cibles > 0 and ReglesArmee.paquet_assez_nombreux(nb_lanceurs, nb_cibles):
+			for lanceur in lanceurs:
+				if lanceur == null or not lanceur.est_vivant():
+					continue
+				var cible_active := _actif_de_l_unite_ou_repli(unite_cible, cible0)
+				if cible_active == null or not cible_active.est_vivant():
+					break
+				jets += 1
+				if not ReglesArmee.jet_de_sauvegarde_contre_capacite(regles, cible_active, cap, lanceur):
+					echecs += 1
+		var paquet_affecte := nb_cibles > 0 and nb_lanceurs >= seuil and echecs >= seuil
+		var detail := ""
+		if paquet_affecte:
+			for membre in membres_cibles:
+				if membre == null or not membre.est_vivant():
+					continue
+				var contexte := {
+					"payer_le_cout": false,
+					"niveau_slot_paye": niveau_paye,
+					"ignorer_sauvegardes": true,
+				}
+				ActionsDeCombat.lancer_une_capacite(
+					regles, unite_active, cap, [membre] as Array[FicheEntite], niveau_paye, null, equipe, contexte
+				)
+			detail = Traduction.texte_formate(
+				"%d échec(s) de sauvegarde sur %d : tout le paquet est affecté", [echecs, jets]
+			)
+		elif nb_lanceurs < seuil:
+			detail = Traduction.texte_formate(
+				"aucun effet : %d lanceur(s) pour %d requis", [nb_lanceurs, seuil]
+			)
+		else:
+			detail = Traduction.texte_formate(
+				"aucun effet : %d sauvegarde(s) ratée(s) sur %d requise(s)", [echecs, seuil]
+			)
+		_dire(JournalDeCombat.ligne_capacite_de_paquet(
+			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, nb_lanceurs,
+			_l_unite_est_encore_debout(unite_cible, cible0)
+		))
+
+	_rafraichir_les_etiquettes()
+	_rafraichir_l_entete_du_tour()
+	carte.queue_redraw()
+	if depenser:
+		_depenser_l_action(type_action)
+	_verifier_la_fin()
+	return true
+
+
 ## Le seuil de touche que le classeur demande : le « DD » du d100, écrit à côté de la valeur d'attaque.
 ##
 ## Il n'est pas calculé ici : `parametres_de(cap)` rend ce que le classeur a écrit (la colonne du seuil de touche du
@@ -3173,7 +3798,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if plateau.distance(mienne, case_survolee) > _portee_de_visee_d_une_zone(cap):
 		return cases
 	for cellule in ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, case_survolee, mienne, _direction_du_mur()
+		cap.forme_de_zone, _taille_de_zone(cap), case_survolee, mienne, _direction_du_mur(), plateau
 	):
 		# La règle rend la forme ENTIÈRE, même ce qui déborde : c'est l'écran, qui connaît la carte, qui garde ce qui
 		# s'y trouve — le même partage que _poser_la_zone.
@@ -3217,7 +3842,7 @@ func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee, depenser)
 
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, origine, mienne, _direction_du_mur()
+		cap.forme_de_zone, _taille_de_zone(cap), origine, mienne, _direction_du_mur(), plateau
 	)
 
 	# Une zone directionnelle part du lanceur : le cône et la ligne ont leur POINTE pour pivot, on les pose donc sur
@@ -3295,6 +3920,14 @@ func _expliquer_le_refus_du_pouvoir(vise: FicheEntite) -> void:
 ## Toutes les créatures encore posées sur le plateau (les morts en sont retirées).
 func plateaux_occupants() -> Array[FicheEntite]:
 	var poses: Array[FicheEntite] = []
+	if _mode_armee:
+		# UN PION = UN PERSONNAGE POUR L'IA ET LE CIBLAGE : le plateau ne pose que le membre actif
+		# de chaque unité (les réserves ne sont jamais posées). On lit donc directement les corps
+		# posés au lieu de balayer les 1000 membres du groupe à chaque appel.
+		for corps in plateau.unites_posees():
+			if corps is FicheEntite:
+				poses.append(corps as FicheEntite)
+		return poses
 	for combattant in _tous_les_combattants():
 		if plateau.est_posee(combattant):
 			poses.append(combattant)
@@ -3426,6 +4059,11 @@ func faire_naitre_pres_de(monstre: FicheEntite, modele: FicheEntite, capacite: F
 	var bete := groupe.accueillir(modele)
 	if bete == null:
 		return null
+	if _mode_armee:
+		# Combat d'armée : le renfort rejoint la RÉSERVE du pion de son groupe — la même table, donc
+		# le nombre affiché monte aussitôt — sans ajouter de corps sur le plateau ni de tour.
+		_rafraichir_les_etiquettes()
+		return bete
 	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
 		# Un corps qui ne tient pas là où on croyait : on la sort du groupe plutôt que de la laisser membre d'une
 		# bande sans être sur le plateau.
@@ -3461,6 +4099,11 @@ func _faire_naitre_d_une_invocation(monstre: FicheEntite, modele: FicheEntite, c
 		bete = GroupeEnnemis.instance_de(modele)
 	if bete == null:
 		return null
+	if _mode_armee and groupe != null:
+		# Combat d'armée : l'invoqué d'un groupe rejoint la RÉSERVE du pion de ce groupe (même table),
+		# sans nouveau corps ni nouveau tour. Un invoqué de héros (`groupe == null`) reste un pion à lui.
+		_rafraichir_les_etiquettes()
+		return bete
 	if not plateau.poser(bete, case, plateau.camp_de(monstre), ReglesTactiques.taille(bete)):
 		# Un corps qui ne tient pas là où on croyait : on le défait plutôt que de laisser un combattant membre
 		# d'une bande sans être sur le plateau.
@@ -4021,7 +4664,7 @@ func _couverture_depuis(cellule: Vector2i, monstre: FicheEntite, zones: Array) -
 			if not cap.accepte_l_entite(autre):
 				continue
 			var ancre := plateau.origine_de(autre)
-			if ancre == Vector2i(-1, -1) or PlateauTactique.distance(cellule, ancre) > portee:
+			if ancre == Vector2i(-1, -1) or plateau.distance(cellule, ancre) > portee:
 				continue
 			couverts = maxi(couverts, _ennemis_touches_par(cap, monstre, cellule, ancre))
 	return couverts
@@ -4034,7 +4677,7 @@ func _ennemis_touches_par(
 	cap: FicheCapacite, monstre: FicheEntite, cellule: Vector2i, ancre: Vector2i
 ) -> int:
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, ancre, cellule, _direction_du_mur()
+		cap.forme_de_zone, _taille_de_zone(cap), ancre, cellule, _direction_du_mur(), plateau
 	)
 	var touches := 0
 	for case_visee in cases:
@@ -4070,7 +4713,7 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 			if plateau.distance(mienne, ancre) > portee:
 				continue
 			var cases := ReglesTactiques.cases_d_une_forme(
-				cap.forme_de_zone, cap.taille_de_zone, ancre, mienne, _direction_du_mur()
+				cap.forme_de_zone, _taille_de_zone(cap), ancre, mienne, _direction_du_mur(), plateau
 			)
 			var ennemis := 0
 			var allies := 0
@@ -4381,9 +5024,7 @@ func _centre_en_pixels(combattant: FicheEntite) -> Vector2:
 		return carte.position
 	var origine: Vector2i = plateau.origine_de(combattant)
 	var taille: Vector2i = plateau.taille_de(combattant)
-	return carte.position + (
-		Vector2(origine) + Vector2(taille) * 0.5
-	) * float(GameConstants.PIXELS_PAR_CASE)
+	return carte.position + plateau.centre_du_corps_en_pixels(origine, taille)
 
 
 ## Quelle animation pour un coup : l'arme tenue l'emporte, la créature parle à défaut (voir FicheEntite.anim_tactical,
@@ -4558,8 +5199,8 @@ func _suivre_la_zone_du_regard(cap: FicheCapacite) -> void:
 	if cap == null or plateau == null or unite_active == null or case_survolee.x < 0:
 		return
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, cap.taille_de_zone, case_survolee, plateau.origine_de(unite_active),
-		_direction_du_mur()
+		cap.forme_de_zone, _taille_de_zone(cap), case_survolee, plateau.origine_de(unite_active),
+		_direction_du_mur(), plateau
 	)
 	var au_pied := (
 		cap.forme_de_zone == GameConstants.FormeDeZone.CONE
@@ -4619,10 +5260,8 @@ func _centre_des_cases(cases: Array[Vector2i]) -> Vector2:
 		return carte.position
 	var somme := Vector2.ZERO
 	for cellule in cases:
-		somme += Vector2(cellule) + Vector2(0.5, 0.5)
-	return carte.position + (
-		somme / float(cases.size())
-	) * float(GameConstants.PIXELS_PAR_CASE)
+		somme += plateau.centre_en_pixels(cellule)
+	return carte.position + somme / float(cases.size())
 
 
 ## Ses coups, ceux de sa fiche : la règle est celle du couloir (voir Combat.calculer_action_ia, point 4 « Repli ») :
@@ -4651,6 +5290,21 @@ func _porter_ses_coups(monstre: FicheEntite, cible: FicheEntite) -> bool:
 		_depenser_l_action(type_action)
 	else:
 		ActionsDeCombat.payer_l_action(monstre, type_action, true)
+	# COMBAT D'ARMÉE : une créature qui attaque, c'est son GROUPE qui attaque — chaque vivant porte
+	# l'attaque de base de la créature, et le journal donne le total et les pertes (voir
+	# `_frapper_en_groupe`). Les sorts et capacités gardent leur chemin d'ici (traitement à part).
+	if _mode_armee:
+		# Le nombre de coups est celui du couloir (Combat.executer_et_annoncer_salve) : la formule
+		# du système quand elle en a une (ReglesStrategiques.nombre_de_coups), sinon la table de
+		# la créature et ses bonus conditionnels. Les coups de la main secondaire sont ajoutés par
+		# `_frapper_en_groupe` (derniers coups, marqués `main_secondaire`).
+		var coups_du_monstre: int = regles.nombre_de_coups(monstre, cible) if regles != null else 0
+		if coups_du_monstre <= 0:
+			coups_du_monstre = BonusConditionnels.nb_attaques_de_coup(monstre, cible)
+		await _frapper_en_groupe(monstre, cible, maxi(1, coups_du_monstre))
+		if not combat_fini and is_instance_valid(self):
+			await _attendre_le_repos()
+		return true
 	var arme: FicheItem = monstre.equipement.get(GameConstants.SlotType.MAIN_D)
 	var attaques: Array[FicheCapacite] = []
 	if arme == null:
@@ -4728,6 +5382,19 @@ func _type_action_du_coup_de_base(acteur: FicheEntite) -> GameConstants.TypeActi
 ## On s'arrête dès que la cible tombe : `_frapper` interrogerait la règle pour frapper un corps, qui répondrait « ne
 ## peut rien faire ».
 func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite) -> void:
+	# COMBAT D'ARMÉE : le pion entier frappe l'unité visée — une attaque de base par vivant, un
+	# total de dégâts et un nombre de pertes au journal (voir `_frapper_en_groupe`). Hors de ce
+	# mode, rien ne change : la salve de toujours.
+	if _mode_armee:
+		# Chaque membre du pion porte TOUS les coups de la créature : la formule du système quand
+		# elle en a une, sinon `get_nb_attaques()` + ses bonus conditionnels (la table de la
+		# classe : 4 attaques au niveau 20 pour un guerrier, par exemple). C'est la même règle
+		# que la salve du couloir (`combat.gd::executer_et_annoncer_salve`).
+		var coups_par_membre: int = regles.nombre_de_coups(attaquant, defenseur) if regles != null else 0
+		if coups_par_membre <= 0:
+			coups_par_membre = BonusConditionnels.nb_attaques_de_coup(attaquant, defenseur)
+		await _frapper_en_groupe(attaquant, defenseur, maxi(1, coups_par_membre))
+		return
 	var coups: int = regles.nombre_de_coups(attaquant, defenseur) if regles != null else 0
 	if coups <= 1:
 		# `await` est obligatoire depuis la fenêtre d'un coup : chaque coup ouvre sa fenêtre et attend qu'on la
@@ -4738,6 +5405,230 @@ func _porter_les_coups_de_l_arme(attaquant: FicheEntite, defenseur: FicheEntite)
 		if combat_fini or not is_instance_valid(self) or not attaquant.est_vivant() or not defenseur.est_vivant():
 			return
 		await _frapper(attaquant, defenseur)
+
+
+## ==============================================================================
+## LE COMBAT D'ARMÉE : L'ATTAQUE DU GROUPE, LA RIPOSTE, LA PÉNALITÉ DU TIR AU CONTACT
+## ==============================================================================
+##
+## Tout ce qui suit ne travaille qu'en mode TACTIQUE (`_mode_armee`) : le reste du plateau garde
+## ses règles et son journal d'un coup par créature.
+
+## Une attaque de GROUPE — chaque membre vivant de l'unité qui attaque porte ses attaques de base
+## sur l'unité visée : `coups_par_membre` coups principaux (le nombre d'attaques de la créature,
+## table de classe et bonus conditionnels compris), PLUS ses coups de la main secondaire (d20).
+## Une riposte reste une seule attaque de base par membre. Le total des dégâts est réparti sur
+## les membres de l'unité visée dans l'ordre, le surplus d'un coup achevant le suivant : quand le
+## membre actif tombe, son remplaçant est promu par `_remplacer_le_membre_tombe` (même case,
+## même rang dans l'ordre), et le nombre de pertes est compté. Le journal annonce le total, les
+## pertes et le nombre d'attaques jetées.
+##
+## Ce que l'unité visée encaisse est courbé par la pénalité du tir au contact : voir
+## `ReglesArmee.facteur_des_degats`. Une arme à distance maniée au contact fait la moitié des
+## dégâts, sauf capacité spéciale (`FicheCapacite.ignore_la_penalite_de_contact`).
+##
+## Le journal n'est PAS celui d'un coup ordinaire : une seule ligne dit le total des dégâts et le
+## nombre de pertes (voir `JournalDeCombat.ligne_attaque_en_groupe`). Après le coup, et sauf si
+## c'est déjà une riposte, l'unité visée riposte si elle en a le droit
+## (`_tenter_la_riposte_en_groupe`).
+##
+## Rend vrai quand l'attaque a été portée (même si elle n'a rien touché), faux si les convives
+## ont quitté le combat avant.
+func _frapper_en_groupe(
+	attaquant: FicheEntite, defenseur: FicheEntite, coups_par_membre: int = 1,
+	est_une_riposte: bool = false
+) -> bool:
+	if not _mode_armee or attaquant == null or defenseur == null or regles == null:
+		return false
+	if not attaquant.est_vivant() or not defenseur.est_vivant():
+		return false
+	var unite_attaquante := _unite_de(attaquant)
+	var unite_defensee := _unite_de(defenseur)
+	var attaquants: Array[FicheEntite] = [] as Array[FicheEntite]
+	if unite_attaquante != null:
+		attaquants = unite_attaquante.get_vivants()
+	else:
+		attaquants.append(attaquant)
+	if attaquants.is_empty():
+		return false
+
+	# Les noms sont lus AVANT la résolution : la ligne dit le nombre qu'avait l'unité au moment
+	# où elle a été frappée, pas celui qui reste après les pertes.
+	var nom_attaquant := _nom_colore_du_pion(attaquant)
+	var nom_defenseur := _nom_colore_du_pion(defenseur)
+	var distance := plateau.distance_des_corps(
+		plateau.origine_de(attaquant), plateau.taille_de(attaquant),
+		plateau.origine_de(defenseur), plateau.taille_de(defenseur)
+	)
+
+	_animer(attaquant, &"attack", AnimationsDeCreature.direction_du_pas(
+		plateau.origine_de(attaquant), plateau.origine_de(defenseur)))
+	while mouvement_en_cours and is_instance_valid(self):
+		await get_tree().process_frame
+	if not is_instance_valid(self):
+		return false
+
+	var degats_totaux := 0
+	var pertes := 0
+	var coups_portes := 0
+	var un_coup_a_touche := false
+	var dernier_resultat: ResultatAttaque = null
+	var dernier_membre: FicheEntite = null
+	var coups_a_porter := maxi(1, coups_par_membre)
+
+	for membre in attaquants:
+		if combat_fini or not is_instance_valid(self):
+			break
+		if membre == null or not membre.est_vivant():
+			continue
+		# Les coups de la main secondaire viennent APRÈS les autres (d20 seulement, voir
+		# FicheEntite.get_attaques_de_la_main_secondaire), comme dans la salve du couloir.
+		# Une RIPOSTE reste une seule attaque de base au corps à corps : pas de main gauche.
+		var secondaires := 0 if est_une_riposte else membre.get_attaques_de_la_main_secondaire()
+		var coups_du_membre := coups_a_porter + maxi(0, secondaires)
+		for coup in range(coups_du_membre):
+			if combat_fini or not is_instance_valid(self):
+				break
+			var main_secondaire := coup >= coups_a_porter
+			var cible_active: FicheEntite = _actif_de_l_unite_ou_repli(unite_defensee, defenseur)
+			if cible_active == null or not cible_active.est_vivant():
+				break
+			# Le facteur est celui du MEMBRE qui frappe : les copies d'un groupe partagent tout,
+			# mais un membre né en cours de route pourrait porter une autre arme.
+			var facteur := ReglesArmee.facteur_des_degats(membre, distance)
+			coups_portes += 1
+			var resultat: ResultatAttaque = regles.resoudre_attaque(membre, cible_active, main_secondaire)
+			if resultat == null or not resultat.valide:
+				continue
+			if not resultat.a_touche():
+				continue
+			un_coup_a_touche = true
+			dernier_resultat = resultat
+			dernier_membre = membre
+			var degats_du_coup := ReglesArmee.appliquer_le_facteur(resultat.degats, facteur)
+			if degats_du_coup > 0:
+				degats_totaux += degats_du_coup
+				pertes += _repartir_les_degats_sur_l_unite(unite_defensee, cible_active, degats_du_coup)
+			if resultat.soins > 0:
+				cible_active.rendre_pv(resultat.soins)
+			if not _l_unite_est_encore_debout(unite_defensee, defenseur):
+				break
+		if not _l_unite_est_encore_debout(unite_defensee, defenseur):
+			break
+
+	# L'ÉTAT qu'une arme ou une morsure inflige : une seule fois, sur le membre qui tient encore
+	# debout en face, comme un coup ordinaire l'aurait fait.
+	if un_coup_a_touche and dernier_resultat != null and dernier_membre != null:
+		var cible_encore := _actif_de_l_unite_ou_repli(unite_defensee, defenseur)
+		if cible_encore != null and cible_encore.est_vivant():
+			var phrase_etat := ActionsDeCombat.appliquer_l_etat_de_l_attaque(
+				dernier_membre, cible_encore, dernier_resultat)
+			if not phrase_etat.is_empty():
+				_dire(phrase_etat)
+			_animer(cible_encore, &"hurt")
+
+	var cible_vivante := _l_unite_est_encore_debout(unite_defensee, defenseur)
+	if est_une_riposte:
+		var restantes := -1
+		if unite_attaquante != null:
+			restantes = unite_attaquante.ripostes_restantes
+		_dire(JournalDeCombat.ligne_riposte_en_groupe(
+			nom_attaquant, nom_defenseur, degats_totaux, pertes, cible_vivante, restantes,
+			coups_portes
+		))
+	else:
+		_dire(JournalDeCombat.ligne_attaque_en_groupe(
+			nom_attaquant, nom_defenseur, degats_totaux, pertes, cible_vivante, coups_portes
+		))
+	_rafraichir_les_etiquettes()
+
+	# La RIPOSTE de l'unité attaquée : une seule par attaque reçue, dans le contact seulement,
+	# et jamais une riposte sur une riposte.
+	if not est_une_riposte:
+		await _tenter_la_riposte_en_groupe(unite_attaquante, unite_defensee, distance)
+	return true
+
+
+## L'unité attaquée a-t-elle le droit de répondre ? Trois conditions, et rien d'autre :
+## elle est encore là (des vivants et au moins une riposte en réserve — voir `UniteGroupee`),
+## l'attaque est venue AU CONTACT (`GameConstants.CASES_DU_CONTACT`), et l'attaquant est encore
+## là pour recevoir la réponse. Une riposte ne se riposte pas : c'est toujours une attaque de base
+## au corps à corps, une par membre vivant (`coups_par_membre` = 1).
+func _tenter_la_riposte_en_groupe(
+	unite_attaquante: UniteGroupee, unite_defensee: UniteGroupee, distance: int
+) -> void:
+	if not _mode_armee or unite_attaquante == null or unite_defensee == null:
+		return
+	if distance > GameConstants.CASES_DU_CONTACT:
+		return
+	if unite_attaquante.est_eliminee() or unite_defensee.est_eliminee():
+		return
+	if not unite_defensee.consommer_une_riposte():
+		return
+	var riposteur := unite_defensee.get_actif()
+	var victime := unite_attaquante.get_actif()
+	if riposteur == null or victime == null:
+		return
+	await _frapper_en_groupe(riposteur, victime, 1, true)
+
+
+## Répartit des dégâts sur une unité groupée, du membre actif vers les suivants : le surplus
+## d'un coup qui acheve un membre passe au suivant (le style « un groupe, une réserve de PV par
+## tête » du combat d'armée). Rend le nombre de pertes causées, et met le pion à jour par les
+## mêmes portes que tous les morts du plateau (`_remplacer_le_membre_tombe` pour un relais,
+## `_laisser_le_corps` pour le dernier tombé, qui reste alors en cadavre).
+##
+## `cible` est le membre visé quand il n'y a PAS d'unité groupée (un allié invoqué seul) : il
+## encaisse tout, comme un coup ordinaire.
+func _repartir_les_degats_sur_l_unite(
+	unite: UniteGroupee, cible: FicheEntite, degats: int
+) -> int:
+	var restant := maxi(0, degats)
+	if restant <= 0:
+		return 0
+	if unite == null:
+		if cible == null or not cible.est_vivant():
+			return 0
+		cible.subir_degats(restant)
+		if not cible.est_vivant():
+			_laisser_le_corps(cible)
+			return 1
+		return 0
+	var pertes := 0
+	while restant > 0 and not unite.est_eliminee():
+		var actif := unite.get_actif()
+		if actif == null:
+			break
+		var pv_avant := actif.pv_actuels
+		actif.subir_degats(restant)
+		if not actif.est_vivant():
+			# Le surplus du coup ne se perd pas : il tombe sur le membre suivant.
+			restant = maxi(0, restant - maxi(0, pv_avant))
+			pertes += 1
+			if not _remplacer_le_membre_tombe(actif):
+				# Dernier membre : le corps reste, grisé, comme pour toute créature tombée.
+				_laisser_le_corps(actif)
+		else:
+			restant = 0
+	_rafraichir_les_etiquettes()
+	return pertes
+
+
+## Le membre qui tient encore le pion d'une unité — ou la fiche elle-même quand il n'y a pas
+## d'unité groupée (hors mode armée, allié né seul). Null quand plus personne ne tient.
+func _actif_de_l_unite_ou_repli(unite: UniteGroupee, repli: FicheEntite) -> FicheEntite:
+	if unite != null:
+		return unite.get_actif()
+	if repli != null and repli.est_vivant():
+		return repli
+	return null
+
+
+## L'unité est-elle encore debout ? Toujours la même question, avec ou sans unité groupée.
+func _l_unite_est_encore_debout(unite: UniteGroupee, repli: FicheEntite) -> bool:
+	if unite != null:
+		return not unite.est_eliminee()
+	return repli != null and repli.est_vivant()
 
 
 ## La donnée qui a porté ce coup — l'arme tenue, ou l'attaque de base sinon. C'est elle qui peut annoncer une
@@ -5151,6 +6042,19 @@ func _le_camp_du_joueur() -> Array[FicheEntite]:
 	var camp: Array[FicheEntite] = []
 	camp.append_array(equipe)
 	camp.append_array(allies)
+	# Combat d'armée : les RÉSERVES de la troupe sont des héros comme les autres — un pion encore
+	# debout tant qu'il lui reste une créature ne doit pas annoncer la défaite.
+	if _mode_armee:
+		var vus: Dictionary = {}
+		for membre in camp:
+			vus[membre] = true
+		for unite in _unites_armee:
+			if not unite.est_de_la_troupe:
+				continue
+			for membre in unite.membres:
+				if membre != null and not vus.has(membre):
+					vus[membre] = true
+					camp.append(membre)
 	return camp
 
 
@@ -5270,6 +6174,10 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 ## `_construire_l_ecran`), car Godot refuse un `add_child` sur un nœud qui se met en place. L'échelle et le décalage
 ## sont ceux du pont (voir `CarteStrategique`) : les cases de la mission sont ramenées à l'origine du plateau.
 func _peindre_les_tuiles() -> void:
+	# Une carte de mission est peinte en tuiles CARRÉES : sur la grille hexagonale du combat d'armée,
+	# elle ne correspondrait plus aux cases. Le fond d'image reste, la grille hexagonale se dessine.
+	if plateau != null and plateau.est_hexagonale():
+		return
 	if carte == null or mission == null or mission.carte_de_niveau.is_empty():
 		return
 	var scene: PackedScene = load(mission.carte_de_niveau)
@@ -5329,7 +6237,7 @@ func _la_taille_de_case_des_tuiles() -> float:
 
 func _dessiner_la_carte() -> void:
 	var cote := GameConstants.PIXELS_PAR_CASE
-	var limite := Vector2(plateau.largeur, plateau.hauteur) * cote
+	var limite: Vector2 = plateau.taille_en_pixels()
 
 	# Les cases de terrain, peintes par leur propre type : une case qui porte un type de terrain se dessine de SA
 	# couleur (celle de la fiche), et une case qui coûte cher SANS type garde `COULEUR_DU_TERRAIN_DIFFICILE`.
@@ -5342,17 +6250,14 @@ func _dessiner_la_carte() -> void:
 		var teinte: Color = (
 			type_du_sol.couleur if type_du_sol != null else GameConstants.COULEUR_DU_TERRAIN_DIFFICILE
 		)
-		carte.draw_rect(Rect2(Vector2(case_du_terrain) * cote, Vector2(cote, cote)), teinte)
+		_peindre_une_case(case_du_terrain, teinte)
 	# Et les murs ne se peignent plus quand la carte les montre déjà : sur un plateau SANS dessin (l'arène, une salle
 	# sans tuiles), c'est ce noir qui fait exister un mur ; sur une carte PEINTE, il masquerait le travail de l'auteur.
 	# La règle se lit sur le DESSIN, jamais sur un mode : c'est la présence des tuiles qui décide (voir
 	# `tuiles_de_la_carte`).
 	if tuiles_de_la_carte == null:
 		for mur in plateau.obstacles:
-			carte.draw_rect(
-				Rect2(Vector2(mur) * cote, Vector2(cote, cote)),
-				Color(0.08, 0.08, 0.1, 0.9)
-			)
+			_peindre_une_case(mur, Color(0.08, 0.08, 0.1, 0.9))
 
 	# La nappe des cases à portée, en jaune/orangé clair : le rouge dit QUI l'unité peut frapper, la nappe dit OÙ elle
 	# peut agir.
@@ -5360,9 +6265,9 @@ func _dessiner_la_carte() -> void:
 	# lit plus. Elle se pose AVANT le bleu du déplacement, qui l'emporte là où les deux se recouvrent.
 	if attaque_armee or not pouvoir_choisi.is_empty():
 		for case_a_portee in _cases_a_portee():
-			var boite_portee := Rect2(Vector2(case_a_portee) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite_portee, Color(1.0, 0.72, 0.25, 0.28))
-			carte.draw_rect(boite_portee, Color(0.4, 0.25, 0.0, 0.6), false, 1.0)
+			_peindre_une_case(
+				case_a_portee, Color(1.0, 0.72, 0.25, 0.28), Color(0.4, 0.25, 0.0, 0.6), 1.0
+			)
 
 	# Ce que l'unité active peut atteindre, puis qui elle peut frapper.
 	#
@@ -5372,9 +6277,9 @@ func _dessiner_la_carte() -> void:
 	# « Se déplacer » : le bouton est la porte du déplacement, et cette ligne la garde côté DESSIN.
 	if deplacement_arme:
 		for case_atteignable in _les_cases_du_ployage(positions_atteignables.keys(), unite_active):
-			var boite := Rect2(Vector2(case_atteignable) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite, Color(0.15, 0.4, 1.0, 0.42))
-			carte.draw_rect(boite, Color(0.05, 0.12, 0.35, 0.85), false, 2.0)
+			_peindre_une_case(
+				case_atteignable, Color(0.15, 0.4, 1.0, 0.42), Color(0.05, 0.12, 0.35, 0.85), 2.0
+			)
 
 	# La menace de l'unité active : elle se peint APRÈS son bleu et AVANT celle de l'adversaire survolé, avec les
 	# MÊMES COULEURS que la nappe d'un adversaire — c'est la même information. Seulement le jaune : son vert est déjà
@@ -5386,9 +6291,9 @@ func _dessiner_la_carte() -> void:
 		# déplacement du héros ; quand le déplacement n'est pas armé, laisser le trou rendrait la menace illisible.
 		if deplacement_arme and positions_atteignables.has(case_de_sa_menace):
 			continue
-		var boite_sienne := Rect2(Vector2(case_de_sa_menace) * cote, Vector2(cote, cote))
-		carte.draw_rect(boite_sienne, Color(1.0, 0.88, 0.2, 0.30))
-		carte.draw_rect(boite_sienne, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
+		_peindre_une_case(
+			case_de_sa_menace, Color(1.0, 0.88, 0.2, 0.30), Color(0.4, 0.32, 0.0, 0.65), 1.0
+		)
 
 	# La zone de menace de l'adversaire survolé : VERTE pour son déplacement, JAUNE pour sa zone de menace (voir
 	# `_la_menace_survolee`, qui décide seule et se tait dès qu'une option est armée).
@@ -5400,43 +6305,63 @@ func _dessiner_la_carte() -> void:
 	var menace := _la_menace_survolee()
 	if not menace.is_empty():
 		for case_menacee: Vector2i in menace["portee"]:
-			var boite_menacee := Rect2(Vector2(case_menacee) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite_menacee, Color(1.0, 0.88, 0.2, 0.30))
-			carte.draw_rect(boite_menacee, Color(0.4, 0.32, 0.0, 0.65), false, 1.0)
+			_peindre_une_case(
+				case_menacee, Color(1.0, 0.88, 0.2, 0.30), Color(0.4, 0.32, 0.0, 0.65), 1.0
+			)
 		for case_de_menace: Vector2i in _les_cases_du_ployage(
 			menace["deplacement"], menace.get("qui", null)
 		):
-			var boite_menace := Rect2(Vector2(case_de_menace) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite_menace, Color(0.25, 0.85, 0.35, 0.30))
-			carte.draw_rect(boite_menace, Color(0.02, 0.25, 0.08, 0.75), false, 1.0)
+			_peindre_une_case(
+				case_de_menace, Color(0.25, 0.85, 0.35, 0.30), Color(0.02, 0.25, 0.08, 0.75), 1.0
+			)
 
 	# La forme de la zone visée, en rouge/magenta clair. Elle se montre pendant qu'on VISE — un pouvoir de zone choisi,
 	# et une case survolée — et passe APRÈS le bleu. Les cases viennent de `_la_forme_visee`, qui demande la forme à la
 	# RÈGLE : ici on ne fait que peindre ce qu'elle rend.
 	for cellule in _la_forme_visee():
-		var boite_forme := Rect2(Vector2(cellule) * cote, Vector2(cote, cote))
-		carte.draw_rect(boite_forme, Color(1.0, 0.35, 0.6, 0.38))
-		carte.draw_rect(boite_forme, Color(0.45, 0.0, 0.2, 0.9), false, 2.0)
+		_peindre_une_case(cellule, Color(1.0, 0.35, 0.6, 0.38), Color(0.45, 0.0, 0.2, 0.9), 2.0)
 
 	# Qui l'unité active peut frapper : même traitement que le bleu, pour la même raison.
 	for cible in cibles_possibles:
 		for cellule in plateau.cellules_de(cible):
-			var boite := Rect2(Vector2(cellule) * cote, Vector2(cote, cote))
-			carte.draw_rect(boite, Color(1.0, 0.2, 0.15, 0.42))
-			carte.draw_rect(boite, Color(0.3, 0.02, 0.0, 0.85), false, 2.0)
+			_peindre_une_case(cellule, Color(1.0, 0.2, 0.15, 0.42), Color(0.3, 0.02, 0.0, 0.85), 2.0)
 
 	# La grille, par-dessus tout : c'est elle qui fait lire des cases.
-	for x in range(plateau.largeur + 1):
-		carte.draw_line(Vector2(x * cote, 0), Vector2(x * cote, limite.y), Color(1, 1, 1, 0.12), 1.0)
-	for y in range(plateau.hauteur + 1):
-		carte.draw_line(Vector2(0, y * cote), Vector2(limite.x, y * cote), Color(1, 1, 1, 0.12), 1.0)
+	if plateau.est_hexagonale():
+		for y in range(plateau.hauteur):
+			for x in range(plateau.largeur):
+				_peindre_une_case(Vector2i(x, y), Color.TRANSPARENT, Color(1, 1, 1, 0.12), 1.0)
+	else:
+		for x in range(plateau.largeur + 1):
+			carte.draw_line(Vector2(x * cote, 0), Vector2(x * cote, limite.y), Color(1, 1, 1, 0.12), 1.0)
+		for y in range(plateau.hauteur + 1):
+			carte.draw_line(Vector2(0, y * cote), Vector2(limite.x, y * cote), Color(1, 1, 1, 0.12), 1.0)
 
 	if unite_active != null and plateau.est_posee(unite_active):
 		for cellule in plateau.cellules_de(unite_active):
-			carte.draw_rect(
-				Rect2(Vector2(cellule) * cote, Vector2(cote, cote)),
-				Color(1.0, 0.85, 0.3, 0.9), false, 3.0
-			)
+			_peindre_une_case(cellule, Color.TRANSPARENT, Color(1.0, 0.85, 0.3, 0.9), 3.0)
+
+
+## Peint UNE case du plateau : un rectangle en grille carrée, un hexagone en grille hexagonale.
+## `remplissage` transparent ne peint rien ; `epaisseur` à 0 ne trace pas de bordure.
+func _peindre_une_case(
+	case_visee: Vector2i, remplissage: Color, bord: Color = Color.TRANSPARENT, epaisseur: float = 0.0
+) -> void:
+	if plateau != null and plateau.est_hexagonale():
+		var polygone: PackedVector2Array = plateau.polygone_de_case(case_visee)
+		if remplissage.a > 0.0:
+			carte.draw_colored_polygon(polygone, remplissage)
+		if epaisseur > 0.0 and polygone.size() > 0:
+			var contour: PackedVector2Array = polygone.duplicate()
+			contour.append(polygone[0])
+			carte.draw_polyline(contour, bord, epaisseur)
+		return
+	var cote := GameConstants.PIXELS_PAR_CASE
+	var boite := Rect2(Vector2(case_visee) * cote, Vector2(cote, cote))
+	if remplissage.a > 0.0:
+		carte.draw_rect(boite, remplissage)
+	if epaisseur > 0.0:
+		carte.draw_rect(boite, bord, false, epaisseur)
 
 
 ## ==============================================================================

@@ -62,6 +62,7 @@ nom = "Frightful Presence"
 description = "Each creature of Tiamat's choice that is within 240 feet of Tiamat and aware of her must succeed on a DC 26 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to Tiamat's Frightful Presence for the next 24 hours.
 (jet de sauvegarde de Sagesse DD 26, inflige Peur)"
 categorie = "Compétence"
+type_action = 2
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_pkju4")]([SubResource("Resource_stybf")])

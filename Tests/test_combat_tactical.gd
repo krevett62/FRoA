@@ -3801,7 +3801,7 @@ func _une_case_libre_loin_de(ecran: Variant, point: Vector2i, distance_minimale:
 			var case_visee := Vector2i(x, y)
 			if not ecran.plateau.est_libre_pour(case_visee):
 				continue
-			if PlateauTactique.distance(case_visee, point) < distance_minimale:
+			if PlateauTactique.distance_carree(case_visee, point) < distance_minimale:
 				continue
 			return case_visee
 	return Vector2i(-1, -1)
@@ -3833,7 +3833,7 @@ func _une_case_libre_hors_de_la_zone_de_tout_le_monde(
 			var case_visee := Vector2i(x, y)
 			if not ecran.plateau.est_libre_pour(case_visee):
 				continue
-			if PlateauTactique.distance(case_visee, ecran.plateau.origine_de(lanceur)) > portee:
+			if PlateauTactique.distance_carree(case_visee, ecran.plateau.origine_de(lanceur)) > portee:
 				continue
 			var vide := true
 			for dy in range(-rayon, rayon + 1):
@@ -6319,7 +6319,7 @@ func test_un_grand_corps_atteint_ce_que_son_corps_touche() -> void:
 	# ⚠️⚠️ L'ÉCART DOIT ÊTRE RÉEL, SINON L'ESSAI NE PROUVE RIEN : de coin à coin, la cible est HORS de portée, alors
 	# que son corps la touche. C'est exactement la situation où l'IA perdait son tour.
 	var portee: int = ecran._portee_d_un_pouvoir(cap)
-	var coin_a_coin := PlateauTactique.distance(
+	var coin_a_coin := PlateauTactique.distance_carree(
 		ecran.plateau.origine_de(monstre), ecran.plateau.origine_de(heros)
 	)
 	_verifier(

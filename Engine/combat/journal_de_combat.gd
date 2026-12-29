@@ -176,6 +176,106 @@ static func ligne_attaque(
 
 
 ## ==============================================================================
+## L'ATTAQUE DE GROUPE (COMBAT D'ARMÉE, MODE TACTIQUE)
+## ==============================================================================
+##
+## Un journal DIFFÉRENT de `ligne_attaque` : le combat d'armée ne raconte pas les jets un par un, il
+## donne le TOTAL des dégâts infligés et le NOMBRE DE PERTES dans l'unité d'en face. Les deux lignes
+## restent pures comme les autres : elles reçoivent des noms déjà colorés et ne touchent à rien.
+
+## Le bilan partagé par l'attaque et la riposte : « 23 dégâts au total, 2 pertes ». Les mots
+## s'accordent ici, une seule fois : un écran n'a jamais à composer ce texte.
+static func bilan_du_groupe(degats: int, pertes: int) -> String:
+	var degats_propres := maxi(0, degats)
+	var pertes_propres := maxi(0, pertes)
+	var mot_degats := Traduction.texte("dégât") if degats_propres <= 1 else Traduction.texte("dégâts")
+	var total := Traduction.texte_formate("%d %s au total", [degats_propres, mot_degats])
+	var pertes_texte := Traduction.texte("aucune perte")
+	var couleur_des_pertes: Color = GameConstants.COULEUR_MISS
+	if pertes_propres > 0:
+		var mot_pertes := Traduction.texte("perte") if pertes_propres <= 1 else Traduction.texte("pertes")
+		pertes_texte = Traduction.texte_formate("%d %s", [pertes_propres, mot_pertes])
+		couleur_des_pertes = GameConstants.COULEUR_DEGATS
+	return "%s, %s" % [
+		colore(total, GameConstants.COULEUR_DEGATS),
+		colore(pertes_texte, couleur_des_pertes),
+	]
+
+
+## L'attaque d'une unité groupée : « Chevalier (4) attaque Abjurer (5) : 23 dégâts au total,
+## 2 pertes (16 attaques) ». `cible_vivante` ajoute la mention quand l'unité visée est anéantie.
+## `nombre_d_attaques` (0 = muet) dit combien de coups ont été jetés par le groupe, pour qu'un
+## total qui paraît faible se vérifie d'un coup d'œil au journal (attaques multiples comprises).
+static func ligne_attaque_en_groupe(
+	nom_attaquant: String, nom_defenseur: String, degats: int, pertes: int,
+	cible_vivante: bool = true, nombre_d_attaques: int = 0
+) -> String:
+	var ligne := Traduction.texte_formate("%s attaque %s : %s", [
+		nom_attaquant, nom_defenseur, bilan_du_groupe(degats, pertes)
+	])
+	ligne += _mention_des_attaques(nombre_d_attaques)
+	if not cible_vivante:
+		ligne += " " + colore(Traduction.texte("(unité anéantie)"), GameConstants.COULEUR_DEGATS)
+	return ligne
+
+
+## La riposte d'une unité groupée : même bilan, un autre verbe. `ripostes_restantes` est
+## facultatif : à partir de zéro il ajoute « (1 riposte restante) » ; à -1 il ne dit rien.
+## `nombre_d_attaques` a la même règle que pour l'attaque (0 = muet).
+static func ligne_riposte_en_groupe(
+	nom_riposteur: String, nom_attaquant: String, degats: int, pertes: int,
+	cible_vivante: bool = true, ripostes_restantes: int = -1, nombre_d_attaques: int = 0
+) -> String:
+	var ligne := Traduction.texte_formate("%s riposte à %s : %s", [
+		nom_riposteur, nom_attaquant, bilan_du_groupe(degats, pertes)
+	])
+	ligne += _mention_des_attaques(nombre_d_attaques)
+	if not cible_vivante:
+		ligne += " " + colore(Traduction.texte("(unité anéantie)"), GameConstants.COULEUR_DEGATS)
+	if ripostes_restantes >= 0:
+		var mot := Traduction.texte("riposte restante") if ripostes_restantes <= 1 \
+			else Traduction.texte("ripostes restantes")
+		ligne += " " + Traduction.texte_formate("(%d %s)", [ripostes_restantes, mot])
+	return ligne
+
+
+## La mention « (16 attaques) » commune aux deux lignes de groupe. Vide quand le nombre n'est
+## pas transmis (0), pour que les appels d'avant gardent exactement leur texte.
+static func _mention_des_attaques(nombre_d_attaques: int) -> String:
+	if nombre_d_attaques <= 0:
+		return ""
+	var mot := Traduction.texte("attaque") if nombre_d_attaques <= 1 else Traduction.texte("attaques")
+	return " " + Traduction.texte_formate("(%d %s)", [nombre_d_attaques, mot])
+
+
+## La mention « (25 lancers) » d'une capacité de paquet : X créatures du groupe ont lancé le
+## même pouvoir. Vide quand le nombre n'est pas transmis (0).
+static func _mention_des_lancers(nombre_de_lancers: int) -> String:
+	if nombre_de_lancers <= 0:
+		return ""
+	var mot := Traduction.texte("lancer") if nombre_de_lancers <= 1 else Traduction.texte("lancers")
+	return " " + Traduction.texte_formate("(%d %s)", [nombre_de_lancers, mot])
+
+
+## La ligne d'une CAPACITÉ lancée par un paquet (mode armée) : « Alpha utilise Boule de feu sur
+## Griffu : 23 dégâts au total, 2 pertes (3 lancers) ». `detail` porte le bilan (dégâts ou état) ;
+## `cible_vivante` ajoute la mention quand toute l'unité visée a été anéantie.
+static func ligne_capacite_de_paquet(
+	nom_lanceur: String, nom_du_sort: String, nom_cible: String, verbe: String,
+	detail: String, nombre_de_lancers: int = 0, cible_vivante: bool = true
+) -> String:
+	var ligne := Traduction.texte_formate("%s %s %s sur %s", [
+		nom_lanceur, verbe, nom_de_capacite(nom_du_sort), nom_cible
+	])
+	if not detail.strip_edges().is_empty():
+		ligne += " : " + detail
+	ligne += _mention_des_lancers(nombre_de_lancers)
+	if not cible_vivante:
+		ligne += " " + colore(Traduction.texte("(unité anéantie)"), GameConstants.COULEUR_DEGATS)
+	return ligne
+
+
+## ==============================================================================
 ## LA CAPACITÉ
 ## ==============================================================================
 ##

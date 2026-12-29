@@ -256,6 +256,157 @@ func test_le_retour_retrouve_la_preparation() -> void:
 
 
 ## ==============================================================================
+## 2bis. LES CHOIX DE MONTÉE DANS LA FICHE DE L'ARÈNE
+## ==============================================================================
+
+## Le défaut signalé : « activer les boutons permettant de monter de niveau / choisir les nouvelles
+## capacités quand on monte de niveau avec le curseur (SpinBox « Niv ») ». La fiche s'ouvrait en
+## lecture seule sur une COPIE : aucun bouton de choix n'était actif, et les choix du spinbox
+## restaient injouables. Ce test passe par la VRAIE fiche de l'arène et le VRAI dialogue.
+##
+## ⭐ AUCUNE VALEUR DE CATALOGUE N'EST RECOPIÉE : on cherche dynamiquement un niveau dont les choix
+## contiennent une capacité (don ou sort) et un candidat, et on vérifie le MÉCANISME (le choix
+## s'écrit sur la fiche préparée, et redescendre annule ce choix).
+func test_les_choix_de_montee_sont_actifs_dans_la_fiche_de_l_arene() -> void:
+	var titre := "Les choix d'une montée de niveau sont actifs dans la fiche de l'arène"
+	_debut(titre)
+
+	var systeme_du_projet: int = GameState.systeme_de_regles
+	var equipe_du_projet: PartyData = GameState.equipe_active
+	GameState.equipe_active = null
+
+	var ecran := _arene()
+	var heros: OptionButton = ecran._choix_joueur[0] as OptionButton
+	var niveau_du_choix := 0
+	var fiche_choisie: FicheEntite = null
+	# On essaie les fiches de la liste jusqu'à en trouver une dont la montée ouvre un CHOIX DE
+	# CAPACITÉ (don ou sort) avec au moins un candidat.
+	for index in range(1, heros.item_count):
+		if str(heros.get_item_metadata(index)).is_empty():
+			continue
+		heros.selected = index
+		ecran._niveaux_joueur[0].value = 1.0
+		for niveau in range(2, GameConstants.MAX_LEVEL + 1):
+			ecran._niveaux_joueur[0].value = float(niveau)
+			var essai: FicheEntite = ecran._fiche_preparee(heros)
+			if essai == null:
+				break
+			if essai.level < niveau:
+				break
+			for i in range(essai.choix_en_attente.size()):
+				var choix: Dictionary = essai.choix_en_attente[i]
+				var type := str(choix.get("type", ""))
+				if type != "don" and type != "sort":
+					continue
+				if not essai.get_candidats_choix(i).is_empty():
+					niveau_du_choix = niveau
+					fiche_choisie = essai
+					break
+			if fiche_choisie != null:
+				break
+		if fiche_choisie != null:
+			break
+	_verifier(fiche_choisie != null,
+		"Une fiche de la liste finit par ouvrir un choix de capacité en montant de niveau")
+	if fiche_choisie == null:
+		ecran._restituer()
+		GameState.equipe_active = equipe_du_projet
+		GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+		remove_child(ecran)
+		ecran.free()
+		(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+		_fin(titre)
+		return
+
+	var preparee: FicheEntite = ecran._fiche_preparee(heros)
+	_egal(preparee, fiche_choisie, "La fiche préparée est bien celle qui porte les choix")
+	var index_du_choix := -1
+	var identifiant_du_candidat := ""
+	for i in range(preparee.choix_en_attente.size()):
+		var choix: Dictionary = preparee.choix_en_attente[i]
+		var type := str(choix.get("type", ""))
+		if type != "don" and type != "sort":
+			continue
+		var candidats := preparee.get_candidats_choix(i)
+		if not candidats.is_empty():
+			index_du_choix = i
+			identifiant_du_candidat = candidats[0].get_identifiant()
+			break
+	_verifier(index_du_choix >= 0 and not identifiant_du_candidat.is_empty(),
+		"Le choix à trancher a un candidat")
+	if index_du_choix < 0:
+		ecran._restituer()
+		GameState.equipe_active = equipe_du_projet
+		GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+		remove_child(ecran)
+		ecran.free()
+		(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+		_fin(titre)
+		return
+
+	# La fiche de l'arène s'ouvre sur la fiche PRÉPARÉE RÉELLE, en lecture seule SAUF la progression.
+	ecran._sur_bouton_fiche(heros)
+	var fiche: PopupFichePerso = ecran.popup_fiche_perso
+	_verifier(fiche != null and fiche.visible, "Le bouton « Fiche » ouvre la fiche")
+	_verifier(fiche.perso_actuel == preparee, "La fiche montre la fiche PRÉPARÉE, pas une copie")
+	_verifier(fiche.mode_lecture_seule and fiche.mode_progression_seule,
+		"Elle reste en lecture seule, avec la progression autorisée")
+	_verifier(not fiche.input_nom_perso.editable, "Le reste de la fiche demeure verrouillé (pas de renommage)")
+	_verifier(fiche._bouton_choix != null and fiche._bouton_choix.visible,
+		"Le bouton « Choix à faire » est ALLUMÉ dans l'arène")
+	if fiche._bouton_choix != null:
+		_verifier(fiche._bouton_choix.text.contains(str(preparee.choix_en_attente.size())),
+			"…et il annonce le nombre de choix en attente (%s)" % fiche._bouton_choix.text)
+
+	# LE VRAI DIALOGUE et le VRAI clic : le choix s'écrit sur la fiche préparée et se retient.
+	fiche._ouvrir_dialogue_choix()
+	var avant_apprises := preparee.get_capacites_connues().size()
+	fiche._on_candidat_choisi(index_du_choix, identifiant_du_candidat)
+	_egal(preparee.get_capacites_connues().size(), avant_apprises + 1,
+		"Choisir dans le dialogue apprend la capacité au combattant préparé")
+	var choisies: Array = preparee.get_meta(&"capacites_choisies_par_montee", [])
+	_verifier(choisies.has(identifiant_du_candidat),
+		"Le choix est retenu comme issu d'une montée de niveau")
+	_verifier(ecran._fiche_preparee(heros) == preparee,
+		"La fiche préparée garde le choix pour l'essai")
+	if fiche._dialogue_choix != null:
+		fiche._dialogue_choix.hide()
+	fiche.hide()
+
+	# REDESCENDRE : on repart du modèle, le choix précédent est ANNULÉ et se refait au niveau neuf.
+	ecran._niveaux_joueur[0].value = 1.0
+	var redescendue: FicheEntite = ecran._fiche_preparee(heros)
+	_verifier(redescendue != null, "Redescendre au niveau 1 rend une fiche")
+	if redescendue != null:
+		var apprise_restee := false
+		for capacite in redescendue.get_capacites_connues():
+			if capacite != null and capacite.get_identifiant() == identifiant_du_candidat:
+				apprise_restee = true
+		_verifier(not apprise_restee,
+			"La capacité choisie à la montée est annulée quand le niveau redescend")
+
+	# ET ELLE SE REPROPOSE en remontant : les choix se refont selon le nouveau niveau.
+	ecran._niveaux_joueur[0].value = float(niveau_du_choix)
+	var remontee: FicheEntite = ecran._fiche_preparee(heros)
+	var candidat_repropose := false
+	if remontee != null:
+		for i in range(remontee.choix_en_attente.size()):
+			for candidat in remontee.get_candidats_choix(i):
+				if candidat != null and candidat.get_identifiant() == identifiant_du_candidat:
+					candidat_repropose = true
+	_verifier(candidat_repropose,
+		"En remontant au niveau du choix, le même candidat se repropose")
+
+	ecran._restituer()
+	GameState.equipe_active = equipe_du_projet
+	GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+	remove_child(ecran)
+	ecran.free()
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	_fin(titre)
+
+
+## ==============================================================================
 ## 3. LE CHANGEMENT DE NIVEAU (la préparation ne se perd pas)
 ## ==============================================================================
 ##

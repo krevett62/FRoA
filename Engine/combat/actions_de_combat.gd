@@ -564,6 +564,34 @@ static func _effet_de_la_source(
 ## Le CIBLAGE n'est pas ici : `cibles` est ce que l'ÉCRAN sait viser — la règle reçoit, elle ne choisit pas.
 ## L'OBJET SERVI PAIE : c'est `payer_cout` qui le sait et on lui passe l'objet — un parchemin qui porte le sort s'en
 ## acquitte lui-même, le lanceur ne débourse rien.
+## Paie le coût d'une capacité UNE FOIS et rend ce que le lancement doit savoir : `ok`, `raison`,
+## `niveau_slot` (l'emplacement réellement dépensé) et `slots_en_plus` (les paliers de croissance
+## d'emplacement). Le combat d'armée s'en sert pour payer le paquet UNE fois avant de lancer
+## plusieurs fois la même capacité sans redébiter chaque membre.
+static func payer_le_cout_de_la_capacite(
+	lanceur: FicheEntite, cap: FicheCapacite, niveau_slot: int = 0, objet_servi: FicheItem = null
+) -> Dictionary:
+	var paiement := {
+		"ok": false, "raison": "", "niveau_slot": 0, "slots_en_plus": 0,
+	}
+	if lanceur == null or cap == null:
+		paiement["raison"] = Traduction.texte("rien à lancer")
+		return paiement
+	var niveau_depense := 0
+	if lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
+		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
+		if niveau_depense < 0:
+			paiement["raison"] = Traduction.texte("aucun emplacement libre pour ce sort")
+			return paiement
+	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
+		paiement["raison"] = Traduction.texte("le coût de la capacité n'a pas pu être payé")
+		return paiement
+	paiement["ok"] = true
+	paiement["niveau_slot"] = niveau_depense
+	paiement["slots_en_plus"] = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
+	return paiement
+
+
 static func lancer_une_capacite(
 	regles: ReglesCombat,
 	lanceur: FicheEntite,
@@ -574,7 +602,11 @@ static func lancer_une_capacite(
 	# La liste des héros de l'écran : le module s'en sert pour NOMMER chaque cible comme il faut — « La blessée »,
 	# « Le yéti » — et sans elle un héros serait nommé comme un monstre. OPTIONNELLE À LA FIN, comme tout ce qui
 	# s'ajoute : un appelant qui l'ignore garde le comportement d'avant.
-	les_heros: Array = []
+	les_heros: Array = [],
+	# Contexte du COMBAT D'ARMÉE (mode TACTIQUE), vide ailleurs : `payer_le_cout` (faux quand le
+	# paquet a déjà payé une fois), `niveau_slot_paye`, et les clés transmises à `ApplicationEffets`
+	# (`ignorer_sauvegardes`, `sauvegarde_imposee`, `facteur_degats`, `repartiteur_degats`).
+	contexte_armee: Dictionary = {}
 ) -> Dictionary:
 	var rapport := {
 		"valide": false,
@@ -618,18 +650,22 @@ static func lancer_une_capacite(
 	# LE COÛT, AVANT TOUT : si la réserve manque ou que l'emplacement est introuvable, rien ne part et rien
 	# n'est déduit — c'est `payer_cout` qui décide, et lui seul. `niveau_d_emplacement_pour` rend -1 quand
 	# aucun emplacement ne peut prendre ce sort.
+	# En mode armée, le PAQUET a déjà payé une fois (`payer_le_cout` faux) : on relit seulement
+	# l'emplacement payé pour que les paliers de croissance restent les mêmes pour tous les lancers.
 	var niveau_depense := 0
-	if lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT:
-		niveau_depense = niveau_slot if niveau_slot > 0 else lanceur.niveau_d_emplacement_pour(cap)
-		if niveau_depense < 0:
-			rapport["raison"] = Traduction.texte("aucun emplacement libre pour ce sort")
+	var slots_en_plus := 0
+	if bool(contexte_armee.get("payer_le_cout", true)):
+		var paiement := payer_le_cout_de_la_capacite(lanceur, cap, niveau_slot, objet_servi)
+		if not bool(paiement["ok"]):
+			rapport["raison"] = str(paiement["raison"])
 			return rapport
-	# La CROISSANCE D'EMPLACEMENT : un sort de niveau 3 lancé dans un emplacement de 5 frappe deux paliers de plus.
-	# C'est ce nombre que lit `valeur_d_un_effet` : il ne se recalcule nulle part ailleurs.
-	var slots_en_plus := maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
-	if not lanceur.payer_cout(cap, niveau_depense, objet_servi):
-		rapport["raison"] = Traduction.texte("le coût de la capacité n'a pas pu être payé")
-		return rapport
+		niveau_depense = int(paiement["niveau_slot"])
+		slots_en_plus = int(paiement["slots_en_plus"])
+	else:
+		niveau_depense = int(contexte_armee.get("niveau_slot_paye", niveau_slot))
+		if lanceur.get_cout_effectif(cap) == GameConstants.AbilityCost.SLOT and niveau_depense <= 0:
+			niveau_depense = maxi(0, lanceur.niveau_d_emplacement_pour(cap))
+		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
 	rapport["valide"] = true
 	rapport["niveau_slot"] = niveau_depense
 
@@ -828,7 +864,7 @@ static func lancer_une_capacite(
 			# de l'état) : 0 quand aucun effet n'en annonce. Les pièges, les placeables et les événements de voyage
 			# gardent le leur — ils ne sont pas des capacités.
 			cap.get_niveau_de_l_etat(),
-			lanceur, slots_en_plus, les_heros, cap
+			lanceur, slots_en_plus, les_heros, cap, contexte_armee
 		)
 		var etat_refuse := false
 		var juge: EffetCapacite = cap.get_effet_de_l_etat()

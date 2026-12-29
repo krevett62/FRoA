@@ -73,7 +73,14 @@ static func appliquer_et_rendre(
 		lanceur: FicheEntite = null,
 		slots_en_plus: int = 0,
 		les_heros: Array = [],
-		capacite: FicheCapacite = null
+		capacite: FicheCapacite = null,
+		# Contexte du COMBAT D'ARMÉE (mode TACTIQUE), vide partout ailleurs :
+		#   • `ignorer_sauvegardes` — la sauvegarde a déjà été jouée au niveau du paquet ;
+		#   • `sauvegarde_imposee` — 0 = rate, 1 = réussit, -1 = jouer normalement ;
+		#   • `facteur_degats` — multiplicateur appliqué aux dégâts (zone : 1,2) ;
+		#   • `repartiteur_degats` — Callable(membre, degats) -> int : répartit les dégâts sur
+		#     toute l'unité groupée au lieu de les retirer à la seule fiche visée.
+		contexte_armee: Dictionary = {}
 	) -> ResultatEffets:
 	var resultat := ResultatEffets.new()
 	# Rien à faire seulement quand il n'y a NI effet NI ÉTAT : un piège dont le seul effet est l'état
@@ -173,7 +180,8 @@ static func appliquer_et_rendre(
 			var cible_du_renvoi: Array[FicheEntite] = [lanceur]
 			var renvoye := appliquer_et_rendre(
 					effets, cible_du_renvoi, regles, autorise_sauvegarde, dd_sauvegarde, statut, nom_source,
-					type_d20, ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite)
+					type_d20, ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite,
+					contexte_armee)
 			_renvois_en_cours -= 1
 			resultat.phrases.append_array(renvoye.phrases)
 
@@ -209,9 +217,10 @@ static func appliquer_et_rendre(
 			var verdict := {}
 			var ici: Array[String] = _appliquer_un_effet(
 					effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20, ability_d100,
-					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, verdict)
+					nom_source, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, verdict,
+					contexte_armee)
 			resultat.ajouter(membre, effet, ici, avant, resultat._instantane(membre),
-					bool(verdict.get("resiste", false)))
+					bool(verdict.get("resiste", false)), int(verdict.get("degats_appliques", -1)))
 	# L'ÉTAT vient APRÈS les effets, et seulement sur les survivants : on n'empoisonne pas un mort
 	# — c'est déjà la règle de l'état d'une capacité (voir combat.gd).
 	var identifiant := statut.strip_edges()
@@ -256,7 +265,8 @@ static func appliquer_et_rendre(
 						var ici_riposte: Array[String] = _appliquer_un_effet(
 								effet_de_riposte, lanceur, regles, false, 0,
 								GameConstants.TypeSauvegarde.AUCUNE, GameConstants.Abilities.NONE,
-								nom_de_riposte, effet_de_riposte.niveau_effet, lanceur, 0, les_heros, null, {})
+								nom_de_riposte, effet_de_riposte.niveau_effet, lanceur, 0, les_heros, null, {},
+								{})
 						resultat.ajouter(
 								lanceur, effet_de_riposte, ici_riposte, avant_riposte,
 								resultat._instantane(lanceur), false)
@@ -364,11 +374,12 @@ static func appliquer(
 		lanceur: FicheEntite = null,
 		slots_en_plus: int = 0,
 		les_heros: Array = [],
-		capacite: FicheCapacite = null
+		capacite: FicheCapacite = null,
+		contexte_armee: Dictionary = {}
 	) -> Array[String]:
 	return appliquer_et_rendre(
 		effets, cibles, regles, autorise_sauvegarde, dd_sauvegarde, statut, nom_source, type_d20,
-		ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite
+		ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, contexte_armee
 	).phrases
 
 
@@ -388,7 +399,8 @@ static func _appliquer_un_drain(
 		effet: EffetCapacite, membre: FicheEntite, regles: ReglesCombat, autorise_sauvegarde: bool,
 		dd_sauvegarde: int, type_d20: GameConstants.TypeSauvegarde, ability_d100: GameConstants.Abilities,
 		nom_source: String, niveau_de_l_effet: int, lanceur: FicheEntite, slots_en_plus: int,
-		les_heros: Array, capacite: FicheCapacite, verdict: Dictionary) -> Array[String]:
+		les_heros: Array, capacite: FicheCapacite, verdict: Dictionary,
+		contexte_armee: Dictionary = {}) -> Array[String]:
 	var logs: Array[String] = []
 	if effet.chance <= 0:
 		return logs
@@ -397,13 +409,13 @@ static func _appliquer_un_drain(
 	var perte := _la_moitie_du_drain(effet, _le_type_de_la_moitie_qui_prend(effet.cible_stat))
 	logs.append_array(_appliquer_un_effet(perte, membre, regles, autorise_sauvegarde, dd_sauvegarde,
 			type_d20, ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
-			capacite, verdict))
+			capacite, verdict, contexte_armee))
 	if lanceur == null or lanceur == membre:
 		return logs
 	var gain := _la_moitie_du_drain(effet, _le_type_de_la_moitie_qui_rend(effet.cible_stat))
 	logs.append_array(_appliquer_un_effet(gain, lanceur, regles, false, dd_sauvegarde, type_d20,
 			ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
-			capacite, {}))
+			capacite, {}, {}))
 	return logs
 
 
@@ -466,7 +478,8 @@ static func _appliquer_un_effet(
 		# il ne peut plus savoir qui a résisté — or c'est ce qui décide si l'ÉTAT porté par cet effet se
 		# pose (voir combat.gd, `etat_refuse`). Un dictionnaire est passé PAR RÉFÉRENCE : l'appelant en
 		# pose un, l'effet y écrit `resiste`.
-		verdict: Dictionary = {}
+		verdict: Dictionary = {},
+		contexte_armee: Dictionary = {}
 	) -> Array[String]:
 	var logs: Array[String] = []
 	# Un mort se soigne quand le pouvoir a le droit de le viser : le CIBLAGE respecte déjà la règle
@@ -483,7 +496,7 @@ static func _appliquer_un_effet(
 	if effet.type == GameConstants.Effect.DRAIN:
 		return _appliquer_un_drain(effet, membre, regles, autorise_sauvegarde, dd_sauvegarde, type_d20,
 				ability_d100, nom_source, niveau_de_l_effet, lanceur, slots_en_plus, les_heros,
-				capacite, verdict)
+				capacite, verdict, contexte_armee)
 	if not membre.est_vivant():
 		var releve: bool = (
 			effet.type == GameConstants.Effect.HEAL and LancementsDeCamp.peut_viser_un_mort(capacite, membre)
@@ -535,26 +548,34 @@ static func _appliquer_un_effet(
 	# dictionnaire : un second tirage serait un second dé, donc un autre combat.
 	var demi := false
 	var detail_sauvegarde := ""
-	if autorise_sauvegarde and regles != null:
-		var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
-		# La difficulté d'un effet de combat vient de l'EFFET LUI-MÊME : « base du catalogue + niveau
-		# d'emplacement de la capacité + modificateur de la caractéristique du lanceur + bonus de son DD
-		# + croissance de niveau » — c'est `EffetCapacite.get_dd`, la SEULE formule du jeu. Pour un piège,
-		# un autel ou une statue, ni CAPACITÉ ni LANCEUR : c'est la difficulté que la source annonce
-		# (`dd_sauvegarde`) qui est jouée.
-		var dd := dd_sauvegarde
-		if capacite != null and lanceur != null:
-			dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
-		var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(
-			membre, pour_le_jet, dd, capacite, lanceur)
-		detail_sauvegarde = JournalDeCombat.detail_de_la_sauvegarde(details_sauvegarde)
-		# Le verdict, et la porte de secours : un système qui ne DÉTAILLE pas ses sauvegardes est jugé par SA
-		# fonction (`jet_de_sauvegarde_d_effet`), exactement comme avant — le d100 a la sienne (1d100 +
-		# Fix(caractéristique / 4) contre le seuil de l'effet), que la base de `details_jet_de_sauvegarde`
-		# n'annonce pas. Le d20, lui, a déjà tout mesuré d'un seul dé : il n'est pas rejoué ici.
-		var resiste := bool(details_sauvegarde.get("reussi", false))
-		if not bool(details_sauvegarde.get("a_sauvegarde", false)):
-			resiste = regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd)
+	var ignorer_les_sauvegardes := bool(contexte_armee.get("ignorer_sauvegardes", false))
+	# En mode armée, la sauvegarde du PAQUET a déjà été jouée (une par cible pour une zone, une par
+	# lanceur pour un statut) : `sauvegarde_imposee` la rejoue sans dé (0 = rate, 1 = réussit).
+	var sauvegarde_imposee := int(contexte_armee.get("sauvegarde_imposee", -1))
+	if autorise_sauvegarde and regles != null and not ignorer_les_sauvegardes:
+		var resiste := false
+		if sauvegarde_imposee >= 0:
+			resiste = sauvegarde_imposee == 1
+		else:
+			var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
+			# La difficulté d'un effet de combat vient de l'EFFET LUI-MÊME : « base du catalogue + niveau
+			# d'emplacement de la capacité + modificateur de la caractéristique du lanceur + bonus de son DD
+			# + croissance de niveau » — c'est `EffetCapacite.get_dd`, la SEULE formule du jeu. Pour un piège,
+			# un autel ou une statue, ni CAPACITÉ ni LANCEUR : c'est la difficulté que la source annonce
+			# (`dd_sauvegarde`) qui est jouée.
+			var dd := dd_sauvegarde
+			if capacite != null and lanceur != null:
+				dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
+			var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(
+				membre, pour_le_jet, dd, capacite, lanceur)
+			detail_sauvegarde = JournalDeCombat.detail_de_la_sauvegarde(details_sauvegarde)
+			# Le verdict, et la porte de secours : un système qui ne DÉTAILLE pas ses sauvegardes est jugé par SA
+			# fonction (`jet_de_sauvegarde_d_effet`), exactement comme avant — le d100 a la sienne (1d100 +
+			# Fix(caractéristique / 4) contre le seuil de l'effet), que la base de `details_jet_de_sauvegarde`
+			# n'annonce pas. Le d20, lui, a déjà tout mesuré d'un seul dé : il n'est pas rejoué ici.
+			resiste = bool(details_sauvegarde.get("reussi", false))
+			if not bool(details_sauvegarde.get("a_sauvegarde", false)):
+				resiste = regles.jet_de_sauvegarde_d_effet(membre, pour_le_jet, dd)
 		if resiste:
 			# Elle a RÉSISTÉ : c'est le fait que l'appelant attend (voir `verdict` dans la signature).
 			verdict["resiste"] = true
@@ -614,7 +635,15 @@ static func _appliquer_un_effet(
 				var defenses_arme := regles.resoudre_defenses(
 					degats_arme, element_arme, membre, arme.rarete, arme.matiere)
 				if defenses_arme.degats > 0:
-					membre.subir_degats(defenses_arme.degats)
+					var facteur_arme := float(contexte_armee.get("facteur_degats", 1.0))
+					if not is_equal_approx(facteur_arme, 1.0):
+						defenses_arme.degats = maxi(0, int(float(defenses_arme.degats) * facteur_arme))
+				var repartiteur_arme: Callable = contexte_armee.get("repartiteur_degats", Callable())
+				if defenses_arme.degats > 0:
+					if repartiteur_arme.is_valid():
+						verdict["degats_appliques"] = maxi(0, int(repartiteur_arme.call(membre, defenses_arme.degats)))
+					else:
+						membre.subir_degats(defenses_arme.degats)
 					logs.append(Traduction.texte("  %s subit %d dégâts (%s)") % [_le_nom(membre, les_heros), defenses_arme.degats, formule])
 				if defenses_arme.soins > 0:
 					membre.rendre_pv(defenses_arme.soins)
@@ -665,8 +694,17 @@ static func _appliquer_un_effet(
 				# `Discretion.degats_d_un_effet` se garde elle-même — sans CAPACITÉ, sans lanceur ou hors sort
 				# à jet d'attaque, elle rend les dégâts INCHANGÉS.
 				defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
+				# Mode armée : les dégâts d'une zone gagnent 20 %, et une attaque de paquet peut les
+				# RÉPARTIR sur tous les membres de l'unité visée au lieu de les retirer au seul pion.
+				var facteur_degats := float(contexte_armee.get("facteur_degats", 1.0))
+				if not is_equal_approx(facteur_degats, 1.0) and defenses.degats > 0:
+					defenses.degats = maxi(0, int(float(defenses.degats) * facteur_degats))
 				if defenses.degats > 0:
-					membre.subir_degats(defenses.degats)
+					var repartiteur: Callable = contexte_armee.get("repartiteur_degats", Callable())
+					if repartiteur.is_valid():
+						verdict["degats_appliques"] = maxi(0, int(repartiteur.call(membre, defenses.degats)))
+					else:
+						membre.subir_degats(defenses.degats)
 					logs.append(Traduction.texte("  %s subit %d dégâts (%s%s%s)") % [
 						_le_nom(membre, les_heros), defenses.degats, formule,
 						Traduction.texte(", amortis par sa sauvegarde") if demi else "",

@@ -42,11 +42,32 @@ const SANS_LIMITE: float = -1.0
 ## Le camp de qui n'en a pas : il ne traverse personne, et personne ne le traverse.
 const CAMP_AUCUN: int = -1
 
+## Les deux géométries possibles de la grille. La CARREE est celle de tout le plateau
+## d'aujourd'hui (STRATÉGIQUE, CLASSIQUE) ; l'HEXAGONALE est réservée au combat d'armée
+## (mode TACTIQUE) : six voisines, distance en hexagones.
+enum Geometrie {
+	CARREE,
+	HEXAGONALE,
+}
+
+## Les six directions d'une grille hexagonale, en coordonnées axiales (q, r) — pointy-top,
+## rangées décalées d'une demi-case (odd-r). L'ordre est fixe (droite, haut-droite, haut-gauche,
+## gauche, bas-gauche, bas-droite) : un même plateau donne toujours le même chemin.
+const HEX_DIRECTIONS_AXIAL: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
+	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1),
+]
+
+## Racine carrée de 3 : largeur d'un hexagone pointy-top = sqrt(3) × rayon.
+const RACINE_CARREE_DE_3: float = 1.7320508075688772935
+
 
 ## La largeur du plateau, en cases.
 var largeur: int = 0
 ## La hauteur du plateau, en cases.
 var hauteur: int = 0
+## La géométrie de la grille : CARREE (le défaut) ou HEXAGONALE (combat d'armée / TACTIQUE).
+var geometrie: int = Geometrie.CARREE
 ## Le prix d'ENTRER dans une case, pour les terrains difficiles : `Vector2i` → float (les demi-cases sont
 ## permises : 1.5). Une case absente (ou écrite à 0) vaut COUT_PAR_DEFAUT — la règle du zéro du projet :
 ## 0 veut dire « je ne dis rien ».
@@ -75,9 +96,17 @@ var occupants: Dictionary = {}
 var _corps: Dictionary = {}
 
 
-func _init(largeur_voulue: int = 0, hauteur_voulue: int = 0) -> void:
+func _init(
+	largeur_voulue: int = 0, hauteur_voulue: int = 0, geometrie_voulue: int = Geometrie.CARREE
+) -> void:
 	largeur = maxi(0, largeur_voulue)
 	hauteur = maxi(0, hauteur_voulue)
+	geometrie = geometrie_voulue
+
+
+## La grille est-elle hexagonale ? Faux pour la grille carrée d'origine.
+func est_hexagonale() -> bool:
+	return geometrie == Geometrie.HEXAGONALE
 
 
 ## ==============================================================================
@@ -333,6 +362,16 @@ func est_posee(unite: Variant) -> bool:
 	return unite != null and _corps.has(unite)
 
 
+## Toutes les unités posées sur le plateau, dans l'ordre de leur pose : les clés de `_corps`,
+## donc UN corps par pion (les réserves d'un groupe ne sont jamais posées). C'est la liste que
+## l'IA et le ciblage doivent lire au lieu de balayer tous les membres d'un groupe.
+func unites_posees() -> Array:
+	var posees: Array = []
+	for unite in _corps:
+		posees.append(unite)
+	return posees
+
+
 ## L'ORIGINE d'une unité (le coin haut-gauche de son corps), ou `Vector2i(-1, -1)` si elle n'est pas posée.
 func origine_de(unite: Variant) -> Vector2i:
 	if not _corps.has(unite):
@@ -382,18 +421,103 @@ func cellules_de(unite: Variant) -> Array[Vector2i]:
 ## LES DISTANCES
 ## ==============================================================================
 
-## La DISTANCE DU PLATEAU : une diagonale vaut 1,5 case, arrondie vers le bas.
+## La DISTANCE CARRÉE : une diagonale vaut 1,5 case, arrondie vers le bas.
 ##
 ## Formule : maxi(dx, dy) + mini(dx, dy) / 2 — le plus grand écart fait les PAS, le plus petit les
 ## DIAGONALES, ce que la division entière rend exactement : (1,1) = 1, (2,2) = 3, (3,3) = 4, (4,4) = 6.
 ##
-## Elle sert à TOUT ce qui se mesure en CASES : portées des armes et des pouvoirs, ciblage,
-## rapprochement de l'IA, et la distance entre deux CORPS (`distance_des_corps`). STATIQUE parce que les
-## formes en diagonale l'appellent sans avoir de plateau sous la main : elle ne lit que ses deux cases.
-static func distance(case_a: Vector2i, case_b: Vector2i) -> int:
+## STATIQUE parce que les formes en diagonale du mode carré l'appellent sans avoir de plateau sous la
+## main (voir `ReglesTactiques.cases_d_une_forme`). La distance d'un plateau se demande à l'instance
+## (`distance`), qui choisit la règle de SA géométrie.
+static func distance_carree(case_a: Vector2i, case_b: Vector2i) -> int:
 	var ecart_x := absi(case_a.x - case_b.x)
 	var ecart_y := absi(case_a.y - case_b.y)
 	return maxi(ecart_x, ecart_y) + mini(ecart_x, ecart_y) / 2
+
+
+## La distance entre deux cases sur CE plateau : la distance carrée d'hier, ou la distance
+## hexagonale (nombre d'anneaux à parcourir, formule cubique) quand la grille est hexagonale.
+func distance(case_a: Vector2i, case_b: Vector2i) -> int:
+	if not est_hexagonale():
+		return distance_carree(case_a, case_b)
+	return distance_hexagonale(case_a, case_b)
+
+
+## La distance entre deux cases d'une grille hexagonale, en hexagones (0 pour la même case, 1
+## pour chacune des six voisines). Formule cubique : (|dq| + |dr| + |dq + dr|) / 2.
+static func distance_hexagonale(case_a: Vector2i, case_b: Vector2i) -> int:
+	var a := _axial_de(case_a)
+	var b := _axial_de(case_b)
+	var dq := a.x - b.x
+	var dr := a.y - b.y
+	return (absi(dq) + absi(dr) + absi(dq + dr)) / 2
+
+
+## Offset (colonne, rangée) → axial (q, r), pour la grille hexagonale odd-r (les rangées impaires
+## sont décalées d'une demi-case vers la droite).
+static func _axial_de(case_visee: Vector2i) -> Vector2i:
+	var impair := posmod(case_visee.y, 2)
+	return Vector2i(case_visee.x - (case_visee.y - impair) / 2, case_visee.y)
+
+
+## Axial (q, r) → offset (colonne, rangée), l'inverse de `_axial_de`.
+static func _offset_de(axial: Vector2i) -> Vector2i:
+	var impair := posmod(axial.y, 2)
+	return Vector2i(axial.x + (axial.y - impair) / 2, axial.y)
+
+
+## La voisine d'une case hexagonale dans une de ses six directions (0..5, voir
+## `HEX_DIRECTIONS_AXIAL`). L'offset alterne selon la parité de la rangée : le calcul passe par
+## l'axial pour que les six voisines soient toujours justes.
+func hex_voisine(case_visee: Vector2i, direction: int) -> Vector2i:
+	var axiale := _axial_de(case_visee)
+	var pas: Vector2i = HEX_DIRECTIONS_AXIAL[posmod(direction, HEX_DIRECTIONS_AXIAL.size())]
+	return _offset_de(axiale + pas)
+
+
+## Avance de `pas` pas sur la grille hexagonale, dans la direction donnée (0..5).
+func hex_avancer(depart: Vector2i, direction: int, pas: int) -> Vector2i:
+	var axiale := _axial_de(depart)
+	var delta: Vector2i = HEX_DIRECTIONS_AXIAL[posmod(direction, HEX_DIRECTIONS_AXIAL.size())]
+	return _offset_de(axiale + delta * pas)
+
+
+## La direction hexagonale (0..5) qui va de `lanceur` vers `origine` — ou celle de `direction_imposee`
+## (un vecteur de grille comme les huit directions du mur) quand elle est fournie. Sert aux formes
+## directionnelles (ligne, cône, blast, mur).
+func hex_direction_vers(
+	lanceur: Vector2i, origine: Vector2i, direction_imposee: Vector2i = Vector2i.ZERO
+) -> int:
+	var cible: Vector2 = (
+		Vector2(direction_imposee) if direction_imposee != Vector2i.ZERO
+		else centre_en_pixels(origine) - centre_en_pixels(lanceur)
+	)
+	if cible == Vector2.ZERO:
+		return 0
+	var meilleure := 0
+	var meilleur_score := -INF
+	for direction in range(HEX_DIRECTIONS_AXIAL.size()):
+		var vecteur := centre_en_pixels(hex_voisine(lanceur, direction)) - centre_en_pixels(lanceur)
+		if vecteur == Vector2.ZERO:
+			continue
+		var score := cible.normalized().dot(vecteur.normalized())
+		if score > meilleur_score:
+			meilleur_score = score
+			meilleure = direction
+	return meilleure
+
+
+## Les voisines d'une case selon la géométrie : les huit directions carrées, ou les six
+## directions hexagonales. Ordre fixe et reproductible dans les deux cas.
+func voisines_de(case_visee: Vector2i) -> Array[Vector2i]:
+	var voisines: Array[Vector2i] = []
+	if est_hexagonale():
+		for direction in range(HEX_DIRECTIONS_AXIAL.size()):
+			voisines.append(hex_voisine(case_visee, direction))
+		return voisines
+	for direction in DIRECTIONS:
+		voisines.append(case_visee + direction)
+	return voisines
 
 
 ## La distance entre deux CORPS : celle de leurs cases les plus proches.
@@ -553,15 +677,14 @@ func _explorer(
 		var courante: Vector2i = a_explorer[meilleure]
 		a_explorer.remove_at(meilleure)
 
-		for direction in DIRECTIONS:
-			var voisine: Vector2i = courante + direction
+		for voisine in voisines_de(courante):
 			# Le PASSAGE est plus permissif que l'arrêt : on franchit un allié, on ne s'y pose pas.
 			if not _peut_occuper(voisine, taille, meneur, bloquees_en_plus, true):
 				continue
 			# ET ON NE COUPE PAS LES COINS (voir _le_coin_est_libre) : le refus se pose ici parce que c'est ici
 			# qu'on connaît le DÉPART et le PAS, et pas seulement la case d'arrivée. On AVANCE, donc le pas est
-			# `direction` — la remontée, elle, le passe à l'envers.
-			if not _le_coin_est_libre(courante, direction, taille, meneur, bloquees_en_plus):
+			# `voisine - courante` — la remontée, elle, le passe à l'envers.
+			if not _le_coin_est_libre(courante, voisine - courante, taille, meneur, bloquees_en_plus):
 				continue
 			var cout: float = float(atteintes[courante]) + _cout_d_un_pas(courante, voisine, taille)
 			# LE BUDGET AUSSI EST DOUBLÉ : les coûts circulent en unités doublées (voir _cout_d_un_pas), donc
@@ -638,19 +761,91 @@ func cout_du_chemin(chemin: Array[Vector2i], taille: Vector2i = Vector2i.ONE) ->
 ## L'échelle est celle du projet (GameConstants.PIXELS_PAR_CASE), lue et jamais recopiée : les deux sens
 ## de la conversion suivent si elle change.
 func centre_en_pixels(case_visee: Vector2i) -> Vector2:
+	if est_hexagonale():
+		var rayon := _rayon_hexagonal()
+		var impair := posmod(case_visee.y, 2)
+		return Vector2(
+			(float(case_visee.x) + 0.5 + 0.5 * float(impair)) * GameConstants.PIXELS_PAR_CASE,
+			(1.0 + 1.5 * float(case_visee.y)) * rayon
+		)
 	return (Vector2(case_visee) + Vector2(0.5, 0.5)) * GameConstants.PIXELS_PAR_CASE
 
 
-## Le centre d'un CORPS de cette taille posé à cette origine : le milieu de son rectangle. C'est là qu'une
-## image de 2×2 se pose pour couvrir ses quatre cases.
+## Le centre d'un CORPS de cette taille posé à cette origine : le milieu de son rectangle (ou la
+## moyenne des centres de ses hexagones en grille hexagonale). C'est là qu'une image de 2×2 se pose
+## pour couvrir ses quatre cases.
 func centre_du_corps_en_pixels(origine: Vector2i, taille: Vector2i = Vector2i.ONE) -> Vector2:
+	if est_hexagonale():
+		var cellules := cellules_du_corps(origine, taille)
+		if cellules.is_empty():
+			return centre_en_pixels(origine)
+		var somme := Vector2.ZERO
+		for cellule in cellules:
+			somme += centre_en_pixels(cellule)
+		return somme / float(cellules.size())
 	var demi := Vector2(maxi(1, taille.x), maxi(1, taille.y)) * 0.5
 	return (Vector2(origine) + demi) * GameConstants.PIXELS_PAR_CASE
 
 
 ## La case sous un point, en pixels.
 func case_de_pixels(pixels: Vector2) -> Vector2i:
-	return Vector2i((pixels / GameConstants.PIXELS_PAR_CASE).floor())
+	if not est_hexagonale():
+		return Vector2i((pixels / GameConstants.PIXELS_PAR_CASE).floor())
+	# Pointy-top odd-r : on retire le centre de la case (0, 0) — (0.5 * largeur, rayon) — puis on
+	# passe en coordonnées axiales fractionnaires et on arrondit au cube le plus proche.
+	var rayon := _rayon_hexagonal()
+	var largeur_hex := GameConstants.PIXELS_PAR_CASE
+	var local := pixels - Vector2(0.5 * largeur_hex, rayon)
+	var qf := local.x / largeur_hex - local.y / (3.0 * rayon)
+	var rf := local.y / (1.5 * rayon)
+	var x := qf
+	var z := rf
+	var y := -x - z
+	var rx := roundi(x)
+	var ry := roundi(y)
+	var rz := roundi(z)
+	var dx := absf(rx - x)
+	var dy := absf(ry - y)
+	var dz := absf(rz - z)
+	if dx > dy and dx > dz:
+		rx = -ry - rz
+	elif dy > dz:
+		ry = -rx - rz
+	else:
+		rz = -rx - ry
+	return _offset_de(Vector2i(rx, rz))
+
+
+## Le polygone (six sommets) d'une case hexagonale, dans le repère de la carte. Vide pour une
+## grille carrée : l'appelant dessine alors son rectangle habituel.
+func polygone_de_case(case_visee: Vector2i) -> PackedVector2Array:
+	var sommets := PackedVector2Array()
+	if not est_hexagonale():
+		return sommets
+	var centre := centre_en_pixels(case_visee)
+	var rayon := _rayon_hexagonal()
+	for i in range(6):
+		var angle := -PI / 2.0 + float(i) * PI / 3.0
+		sommets.append(centre + Vector2(cos(angle), sin(angle)) * rayon)
+	return sommets
+
+
+## La taille du plateau en pixels, pour centrer la carte et calculer son défilement.
+func taille_en_pixels() -> Vector2:
+	if not est_hexagonale():
+		return Vector2(largeur, hauteur) * GameConstants.PIXELS_PAR_CASE
+	if largeur <= 0 or hauteur <= 0:
+		return Vector2.ZERO
+	var rayon := _rayon_hexagonal()
+	return Vector2(
+		(float(largeur) + 0.5) * GameConstants.PIXELS_PAR_CASE,
+		(float(hauteur - 1) * 1.5 + 2.0) * rayon
+	)
+
+
+## Le rayon d'un hexagone pointy-top : sa largeur vaut `PIXELS_PAR_CASE` (sqrt(3) × rayon).
+func _rayon_hexagonal() -> float:
+	return GameConstants.PIXELS_PAR_CASE / RACINE_CARREE_DE_3
 
 
 ## ==============================================================================
@@ -682,6 +877,9 @@ func _le_coin_est_libre(
 	meneur: Variant,
 	bloquees_en_plus: Array[Vector2i]
 ) -> bool:
+	# En hexagone, deux voisines partagent une arête : il n'y a pas de coin à couper.
+	if est_hexagonale():
+		return true
 	if pas.x == 0 or pas.y == 0:
 		return true
 	if taille.x > 1 or taille.y > 1:
@@ -768,7 +966,8 @@ func _cout_d_un_pas(ancienne: Vector2i, nouvelle: Vector2i, taille: Vector2i) ->
 	# boucle de chemin. Et `floor(total / 2)` redonne EXACTEMENT l'alternance 1-2-1-2, quels que soient les
 	# nombres de pas.
 	var double_du_terrain := pire_du_terrain * 2.0
-	if ancienne.x != nouvelle.x and ancienne.y != nouvelle.y:
+	# En hexagone, toutes les voisines sont à un pas : pas de supplément diagonale.
+	if not est_hexagonale() and ancienne.x != nouvelle.x and ancienne.y != nouvelle.y:
 		return double_du_terrain + 1.0
 	return double_du_terrain
 
@@ -783,14 +982,12 @@ func _position_precedente(
 	meneur: Variant = null,
 	bloquees_en_plus: Array[Vector2i] = [] as Array[Vector2i]
 ) -> Vector2i:
-	for direction in DIRECTIONS:
-		var voisine: Vector2i = courante + direction
+	for voisine in voisines_de(courante):
 		if not atteintes.has(voisine):
 			continue
-		# LE PAS VA DANS LE SENS INVERSE, ET C'EST −direction QU'IL FAUT PASSER : on remonte de `courante` vers
-		# `voisine`, donc le pas part de `voisine` et vaut `courante − voisine`, c'est-à-dire −direction.
-		# Passer `direction` testerait les deux autres cases latérales et refuserait des pas légitimes.
-		if not _le_coin_est_libre(voisine, -direction, taille, meneur, bloquees_en_plus):
+		# LE PAS VA DANS LE SENS INVERSE : on remonte de `courante` vers `voisine`, donc le pas part
+		# de `voisine` et vaut `courante − voisine`.
+		if not _le_coin_est_libre(voisine, courante - voisine, taille, meneur, bloquees_en_plus):
 			continue
 		if float(atteintes[voisine]) + _cout_d_un_pas(voisine, courante, taille) == cout_atteint:
 			return voisine

@@ -66,10 +66,11 @@ extends Resource
 ##
 ## Un plateau neuf à chaque appel : la scène y pose ses créatures, un test y ajoute un mur — une grille
 ## partagée se garderait d'un combat à l'autre.
-func creer_plateau() -> PlateauTactique:
+func creer_plateau(geometrie: int = PlateauTactique.Geometrie.CARREE) -> PlateauTactique:
 	var plateau := PlateauTactique.new(
 		largeur if largeur > 0 else GameConstants.LARGEUR_ARENE_PAR_DEFAUT,
-		hauteur if hauteur > 0 else GameConstants.HAUTEUR_ARENE_PAR_DEFAUT
+		hauteur if hauteur > 0 else GameConstants.HAUTEUR_ARENE_PAR_DEFAUT,
+		geometrie
 	)
 	for mur in murs:
 		plateau.obstacles[mur] = true

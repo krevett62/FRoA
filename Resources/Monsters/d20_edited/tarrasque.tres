@@ -94,6 +94,7 @@ nom = "Frightful Presence"
 description = "Each creature of the tarrasque's choice within 120 feet of it and aware of it must succeed on a DC 17 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the tarrasque is within line of sight, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the tarrasque's Frightful Presence for the next 24 hours.
 (jet de sauvegarde de Sagesse DD 17, inflige Peur)"
 categorie = "Compétence"
+type_action = 2
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_n548n")]([SubResource("Resource_k51hc")])

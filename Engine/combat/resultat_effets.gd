@@ -52,9 +52,19 @@ func _instantane(fiche: FicheEntite) -> Dictionary:
 ## photographies, et le verdict de sa sauvegarde. Tout se déduit, rien ne se déclare.
 ## `resiste` dit à un écran si l'état porté par cet effet doit se poser (voir combat.gd, `etat_refuse`) :
 ## c'est lui qui indique qui a résisté.
+## `degats_mesures_ailleurs` : quand les dégâts ont été RÉPARTIS sur toute une unité groupée au
+## lieu d'être retirés à cette seule fiche (mode armée, voir ApplicationEffets), la différence de
+## PV de la fiche ne dit plus le total. L'appelant passe alors le montant réellement appliqué à
+## l'unité ; -1 (le défaut) garde la mesure par différence de PV.
 func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
-		avant: Dictionary, apres: Dictionary, resiste: bool = false) -> void:
+		avant: Dictionary, apres: Dictionary, resiste: bool = false,
+		degats_mesures_ailleurs: int = -1) -> void:
 	var pv_perdus := int(avant["pv"]) - int(apres["pv"])
+	var degats_enregistres := maxi(0, pv_perdus)
+	var soins_enregistres := maxi(0, -pv_perdus)
+	if degats_mesures_ailleurs >= 0:
+		degats_enregistres = maxi(0, degats_mesures_ailleurs)
+		soins_enregistres = 0
 	var reserve_mp := int(avant["mp"]) - int(apres["mp"])
 	var reserve_sp := int(avant["sp"]) - int(apres["sp"])
 	# Les états réellement posés : ceux de la deuxième photographie qui n'étaient pas dans la première. Une
@@ -69,8 +79,8 @@ func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
 		"effet": effet,
 		"phrases": ici,
 		"resiste": resiste,
-		"degats": maxi(0, pv_perdus),
-		"soins": maxi(0, -pv_perdus),
+		"degats": degats_enregistres,
+		"soins": soins_enregistres,
 		"perdu": maxi(0, reserve_mp) + maxi(0, reserve_sp),
 		"reserve": "MP" if reserve_mp > 0 else ("SP" if reserve_sp > 0 else ""),
 		"temporaires": maxi(0, int(apres["temporaires"]) - int(avant["temporaires"])),

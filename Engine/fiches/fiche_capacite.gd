@@ -519,6 +519,12 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## `FicheItem.riposte_active`, qui dit aussi en quoi la contre-attaque diffère de la riposte d'un effet).
 @export var riposte_active: bool = false
 
+## COMBAT D'ARMÉE (mode TACTIQUE) : cette capacité ANNULE la pénalité du tir au corps à corps.
+## Un groupe qui manie une arme à distance au contact voit ses dégâts divisés par deux (voir
+## `ReglesArmee.facteur_des_degats`), sauf s'il porte cette capacité — le trait d'un tireur de
+## près, le don qui apprend à tirer à bout portant. Faux par défaut : rien ne change pour les autres.
+@export var ignore_la_penalite_de_contact: bool = false
+
 ## La FORME de la zone et son CÔTÉ en cases : `forme_de_zone` dit ce que le pouvoir couvre, `taille_de_zone` son
 ## côté — voir GameConstants.FormeDeZone, où les quatre formes sont écrites (single, blast, burst, wall : les
 ## formes de D&D 4e).

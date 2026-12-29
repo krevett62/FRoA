@@ -1493,6 +1493,14 @@ var actions_restantes: int = 1
 var minor_actions_restantes: int = 1
 var mouvement_utilise: bool = false
 
+## LE NOMBRE DE CRÉATURES DE CE PION EN COMBAT D'ARMÉE (mode TACTIQUE) : 1 = la créature seule,
+## N = un groupe de N créatures du même modèle sous un même sprite. Le pion est cette fiche (son
+## chef) ; les autres membres sont ses copies, créées à l'entrée en scène par `CombatTactical`.
+## Écrit par l'arène de mise au point (la case « nombre » d'une rangée de la troupe), lu par le
+## seul écran tactique, et ignoré partout ailleurs. Pas une donnée de fiche : il ne part pas
+## dans une sauvegarde.
+var nombre_dans_l_unite: int = 1
+
 ## La FATIGUE accumulée (voir `Fatigue`) : elle monte avec les heures marchées et redescend au repos. C'est une
 ## VALEUR FINE, jamais arrondie par le calcul — un pas de donjon vaut 0,17 point, et c'est leur SOMME qui compte
 ## (trente pas = une heure = 5). Seul l'affichage arrondit ; les malus sont des états actifs posés par `Fatigue.rafraichir()`.

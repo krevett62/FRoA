@@ -79,12 +79,15 @@ static func cases_d_une_forme(
 	taille: int,
 	origine: Vector2i,
 	lanceur: Vector2i = Vector2i(-1, -1),
-	direction: Vector2i = Vector2i.ZERO
+	direction: Vector2i = Vector2i.ZERO,
+	plateau: PlateauTactique = null
 ) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
 	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
 		cases.append(origine)
 		return cases
+	if plateau != null and plateau.est_hexagonale():
+		return _cases_d_une_forme_hexagonale(forme, taille, origine, lanceur, direction, plateau)
 	match forme:
 		GameConstants.FormeDeZone.BURST:
 			for y in range(origine.y - taille, origine.y + taille + 1):
@@ -98,7 +101,7 @@ static func cases_d_une_forme(
 			for y in range(-taille, taille + 1):
 				for x in range(-taille, taille + 1):
 					var ecart := Vector2i(x, y)
-					if PlateauTactique.distance(Vector2i.ZERO, ecart) <= taille:
+					if PlateauTactique.distance_carree(Vector2i.ZERO, ecart) <= taille:
 						cases.append(origine + ecart)
 		GameConstants.FormeDeZone.BLAST:
 			var pas := _pas_d_une_direction(lanceur, origine)
@@ -163,7 +166,7 @@ static func cases_d_une_forme(
 						# compte : −travers.x plaçait le coude du mauvais côté du trou et détachait un flanc.
 						var coude_gauche := lanceur + pas * i + travers * j + Vector2i(0, travers.y)
 						var coude_droite := lanceur + pas * i + travers * j + Vector2i(travers.x, 0)
-						if PlateauTactique.distance(lanceur, coude_gauche) <= PlateauTactique.distance(lanceur, coude_droite):
+						if PlateauTactique.distance_carree(lanceur, coude_gauche) <= PlateauTactique.distance_carree(lanceur, coude_droite):
 							cases.append(coude_gauche)
 						else:
 							cases.append(coude_droite)
@@ -180,16 +183,74 @@ static func cases_d_une_forme(
 ## on prend alors l'axe des X vers la droite.
 ##
 ## La longueur d'une forme qui s'éloigne : un pas en coin vaut 1,5 — la règle de distance du PROJET, lue sur
-## `PlateauTactique.distance` — donc la même taille porte moins loin ; le droit reste son nombre de pas. Elle
+## `PlateauTactique.distance_carree` — donc la même taille porte moins loin ; le droit reste son nombre de pas. Elle
 ## sert au CÔNE, à la LIGNE et au MUR, les trois formes qui s'éloignent ; le burst et le blast, carrés, n'y
 ## touchent pas. Une case de tolérance en diagonale se déciderait ici, une fois pour les trois.
 static func longueur_d_une_direction(taille: int, pas: Vector2i) -> int:
 	if pas.x == 0 or pas.y == 0:
 		return taille
 	var longueur := 0
-	while longueur < taille and PlateauTactique.distance(Vector2i.ZERO, pas * (longueur + 1)) <= taille:
+	while longueur < taille and PlateauTactique.distance_carree(Vector2i.ZERO, pas * (longueur + 1)) <= taille:
 		longueur += 1
 	return longueur
+
+
+## Les formes sur une grille HEXAGONALE (mode TACTIQUE) : même esprit que les formes carrées,
+## mais mesurées en hexagones (distance cubique) et orientées sur les six directions.
+##   • BURST et EXPLOSION — tous les hexagones à `taille` anneaux ou moins autour de l'origine ;
+##   • LINE — une ligne de `taille` hexagones partant du lanceur vers la case visée ;
+##   • WALL — un mur de `taille` hexagones centré sur la case visée, orienté par `direction` ;
+##   • BLAST — un bloc de `taille` de côté posé juste devant le lanceur ;
+##   • CONE — un cône qui s'élargit en s'éloignant du lanceur.
+static func _cases_d_une_forme_hexagonale(
+	forme: GameConstants.FormeDeZone,
+	taille: int,
+	origine: Vector2i,
+	lanceur: Vector2i,
+	direction: Vector2i,
+	plateau: PlateauTactique
+) -> Array[Vector2i]:
+	var cases: Array[Vector2i] = []
+	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
+		cases.append(origine)
+		return cases
+	@warning_ignore("integer_division")
+	match forme:
+		GameConstants.FormeDeZone.BURST, GameConstants.FormeDeZone.EXPLOSION:
+			for dy in range(-taille, taille + 1):
+				for dx in range(-taille * 2, taille * 2 + 1):
+					var cellule := Vector2i(origine.x + dx, origine.y + dy)
+					if plateau.distance(origine, cellule) <= taille:
+						cases.append(cellule)
+		GameConstants.FormeDeZone.LINE:
+			var pas := plateau.hex_direction_vers(lanceur, origine)
+			for i in range(1, taille + 1):
+				cases.append(plateau.hex_avancer(lanceur, pas, i))
+		GameConstants.FormeDeZone.WALL:
+			var pas := plateau.hex_direction_vers(lanceur, origine, direction)
+			var debut := plateau.hex_avancer(origine, pas, -(taille / 2))
+			for i in range(taille):
+				cases.append(plateau.hex_avancer(debut, pas, i))
+		GameConstants.FormeDeZone.BLAST:
+			var pas := plateau.hex_direction_vers(lanceur, origine)
+			var travers := (pas + 1) % 6
+			var debut := plateau.hex_avancer(lanceur, pas, 1)
+			var gauche := -(taille / 2)
+			for i in range(taille):
+				var ligne := plateau.hex_avancer(debut, pas, i)
+				for j in range(gauche, gauche + taille):
+					cases.append(plateau.hex_avancer(ligne, travers, j))
+		GameConstants.FormeDeZone.CONE:
+			var pas := plateau.hex_direction_vers(lanceur, origine)
+			var travers := (pas + 1) % 6
+			for i in range(1, taille + 1):
+				var demi := i / 2
+				var ligne := plateau.hex_avancer(lanceur, pas, i)
+				for j in range(-demi, demi + 1):
+					cases.append(plateau.hex_avancer(ligne, travers, j))
+		_:
+			cases.append(origine)
+	return cases
 
 
 static func _pas_d_une_direction(
@@ -263,17 +324,20 @@ static func est_directionnelle(forme: GameConstants.FormeDeZone) -> bool:
 ## côté débordent d'une case, la moitié arrondie vers le bas).
 ## SINGLE n'a pas de zone : sa portée en cases, et rien d'autre. Une portée restée à 0 (« je ne dis rien »)
 ## retombe sur la bande du combat classique, avec un minimum d'une case.
-static func portee_effective_d_une_capacite(cap: FicheCapacite) -> int:
+## `taille_effective` (optionnelle) laisse le mode armée passer la taille RÉDUITE de moitié de sa
+## zone (voir ReglesArmee.taille_de_zone_armee) : -1 = la taille écrite sur la fiche, comme avant.
+static func portee_effective_d_une_capacite(cap: FicheCapacite, taille_effective: int = -1) -> int:
 	if cap == null:
 		return 0
+	var taille := cap.taille_de_zone if taille_effective < 0 else taille_effective
 	if est_directionnelle(cap.forme_de_zone):
-		return maxi(0, cap.taille_de_zone)
+		return maxi(0, taille)
 	var portee := cap.range_squares
 	if portee <= 0:
 		portee = maxi(1, int(cap.portee))
 	if cap.forme_de_zone == GameConstants.FormeDeZone.SINGLE:
 		return portee
-	return portee + int(cap.taille_de_zone / 2.0)
+	return portee + int(taille / 2.0)
 
 
 static func image_de(creature: FicheEntite) -> Texture2D:

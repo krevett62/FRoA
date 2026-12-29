@@ -86,6 +86,7 @@ nom = "Frightful Presence"
 description = "Each creature of Baphomet's choice within 120 feet of him and aware of him must succeed on a DC 18 Wisdom saving throw or become frightened for 1 minute. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. These later saves have disadvantage if Baphomet is within line of sight of the creature.
 (jet de sauvegarde de Sagesse DD 18, inflige Peur)"
 categorie = "Compétence"
+type_action = 2
 cost = 4
 cible = 2
 effets = Array[ExtResource("2_ggjse")]([SubResource("Resource_o2c3d")])
