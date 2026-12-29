@@ -111,6 +111,17 @@ var _champ_nom: LineEdit = null
 var _champ_id: LineEdit = null
 var _champ_rencontre: SpinBox = null
 var _resume_arrivee: Label = null
+## LES CONNEXIONS (ESCALIERS) : le chemin de l'étage que charge chaque escalier (M = supérieur, S = inférieur)
+## et la case d'arrivée DANS CET ÉTAGE-LÀ. Le champ montre le chemin, les deux boîtes son x/y, et le bouton
+## « Choisir sur la grille… » ouvre la grille de l'étage cible pour cliquer la case.
+var _champ_connexion_superieure: LineEdit = null
+var _champ_connexion_inferieure: LineEdit = null
+var _spin_arrivee_superieure_x: SpinBox = null
+var _spin_arrivee_superieure_y: SpinBox = null
+var _spin_arrivee_inferieure_x: SpinBox = null
+var _spin_arrivee_inferieure_y: SpinBox = null
+var _bouton_grille_connexion_superieure: Button = null
+var _bouton_grille_connexion_inferieure: Button = null
 var _spin_largeur: SpinBox = null
 var _spin_hauteur: SpinBox = null
 var _resume_table: Label = null
@@ -412,6 +423,61 @@ func definir_arrivee(coord: Vector2i, direction: int = -1) -> bool:
 	_marquer_modifie()
 	_rafraichir_tout()
 	return true
+
+
+## BRANCHER OU DÉBRANCHER UN ESCALIER : le `.tres` de l'étage que mène l'escalier supérieur (M) ou inférieur (S).
+## Un chemin vide débranche la connexion ; un chemin non vide doit désigner un vrai DonjonEtage.
+func definir_chemin_de_connexion(est_superieure: bool, chemin: String) -> bool:
+	if _etage == null:
+		return false
+	var cible := chemin.strip_edges()
+	if not cible.is_empty():
+		if not ResourceLoader.exists(cible) or not (load(cible) is DonjonEtage):
+			return false
+	if _chemin_de_connexion(est_superieure) == cible:
+		return false
+	if est_superieure:
+		_etage.chemin_etage_superieur = cible
+	else:
+		_etage.chemin_etage_inferieur = cible
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## POSER LA CASE D'ARRIVÉE D'UNE CONNEXION dans l'étage cible (jamais dans celui-ci).
+func definir_arrivee_de_connexion(est_superieure: bool, coord: Vector2i) -> bool:
+	if _etage == null or coord.x < 0 or coord.y < 0:
+		return false
+	if _position_de_connexion(est_superieure) == coord:
+		return false
+	if est_superieure:
+		_etage.pos_arrivee_superieur = coord
+	else:
+		_etage.pos_arrivee_inferieur = coord
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+func _chemin_de_connexion(est_superieure: bool) -> String:
+	if _etage == null:
+		return ""
+	return _etage.chemin_etage_superieur if est_superieure else _etage.chemin_etage_inferieur
+
+
+func _position_de_connexion(est_superieure: bool) -> Vector2i:
+	if _etage == null:
+		return Vector2i.ZERO
+	return _etage.pos_arrivee_superieur if est_superieure else _etage.pos_arrivee_inferieur
+
+
+func _etage_cible_de_la_connexion(est_superieure: bool) -> DonjonEtage:
+	var chemin := _chemin_de_connexion(est_superieure)
+	if chemin.is_empty() or not ResourceLoader.exists(chemin):
+		return null
+	var chargee: Resource = load(chemin)
+	return chargee as DonjonEtage
 
 
 ## CHANGER LA TAILLE DE LA GRILLE. Le contenu qui rentre est gardé ; ce qui dépasse (cases ET
@@ -1444,6 +1510,10 @@ func _construire_l_interface() -> void:
 	_resume_arrivee = _etiquette("")
 	_resume_arrivee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_arrivee)
+
+	# --- Les CONNEXIONS (ESCALIERS) : chemins vers les étages et cases d'arrivée chez eux ---
+	_ajouter_les_connexions(droite)
+
 	var note := _etiquette(
 		Traduction.texte("Textures, rencontres fixes et événements de case : Éditeur de données (F10), "
 		+ "famille « Étages de donjon » — et l'inspecteur de Godot.")
@@ -1460,6 +1530,173 @@ func _construire_l_interface() -> void:
 	aide.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	aide.add_theme_font_size_override("font_size", 12)
 	colonne.add_child(aide)
+
+
+## LA SECTION « CONNEXIONS (ESCALIERS) » — les mêmes champs que l'inspecteur de Godot, avec en plus la case
+## d'arrivée qu'on peut cliquer directement sur la grille de l'étage cible.
+func _ajouter_les_connexions(parent: VBoxContainer) -> void:
+	parent.add_child(_titre(Traduction.texte("CONNEXIONS (ESCALIERS)")))
+	var note_connexions := _etiquette(Traduction.texte(
+		"Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est "
+		+ "celle où l'équipe apparaît DANS CET ÉTAGE-LÀ."
+	))
+	note_connexions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_connexions.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
+	note_connexions.add_theme_font_size_override("font_size", 12)
+	parent.add_child(note_connexions)
+	_construire_une_connexion(parent, true)
+	_construire_une_connexion(parent, false)
+
+
+func _construire_une_connexion(parent: VBoxContainer, est_superieure: bool) -> void:
+	var libelle := Traduction.texte("Escalier montant (M) → étage supérieur") \
+		if est_superieure else Traduction.texte("Escalier descendant (S) → étage inférieur")
+	parent.add_child(_etiquette(libelle))
+	var ligne_chemin := HBoxContainer.new()
+	parent.add_child(ligne_chemin)
+	var champ := LineEdit.new()
+	champ.editable = false
+	champ.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	champ.placeholder_text = Traduction.texte("(aucun étage)")
+	ligne_chemin.add_child(champ)
+	ligne_chemin.add_child(_bouton(
+		Traduction.texte("Choisir…"),
+		func() -> void: _demander_le_chemin_de_connexion(est_superieure),
+		Traduction.texte("Choisir dans le projet l'étage que mène cet escalier.")
+	))
+	ligne_chemin.add_child(_bouton(
+		"✕", func() -> void: definir_chemin_de_connexion(est_superieure, ""),
+		Traduction.texte("Débrancher cet escalier (aucun étage cible).")
+	))
+	var ligne_pos := HBoxContainer.new()
+	parent.add_child(ligne_pos)
+	ligne_pos.add_child(_etiquette(Traduction.texte("Arrivée :")))
+	var spin_x := SpinBox.new()
+	spin_x.min_value = 0.0
+	spin_x.max_value = 999.0
+	spin_x.prefix = "x "
+	spin_x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_x.value_changed.connect(func(valeur: float) -> void:
+		if _en_rafraichissement or _etage == null:
+			return
+		var coord := _position_de_connexion(est_superieure)
+		coord.x = int(valeur)
+		definir_arrivee_de_connexion(est_superieure, coord)
+	)
+	ligne_pos.add_child(spin_x)
+	var spin_y := SpinBox.new()
+	spin_y.min_value = 0.0
+	spin_y.max_value = 999.0
+	spin_y.prefix = "y "
+	spin_y.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_y.value_changed.connect(func(valeur: float) -> void:
+		if _en_rafraichissement or _etage == null:
+			return
+		var coord := _position_de_connexion(est_superieure)
+		coord.y = int(valeur)
+		definir_arrivee_de_connexion(est_superieure, coord)
+	)
+	ligne_pos.add_child(spin_y)
+	var bouton_grille := _bouton(
+		Traduction.texte("Choisir sur la grille…"),
+		func() -> void: _choisir_l_arrivee_sur_la_grille(est_superieure),
+		Traduction.texte("Ouvrir la grille de l'étage cible et cliquer la case d'arrivée.")
+	)
+	ligne_pos.add_child(bouton_grille)
+	if est_superieure:
+		_champ_connexion_superieure = champ
+		_spin_arrivee_superieure_x = spin_x
+		_spin_arrivee_superieure_y = spin_y
+		_bouton_grille_connexion_superieure = bouton_grille
+	else:
+		_champ_connexion_inferieure = champ
+		_spin_arrivee_inferieure_x = spin_x
+		_spin_arrivee_inferieure_y = spin_y
+		_bouton_grille_connexion_inferieure = bouton_grille
+
+
+## LE MENU « CHOISIR… » D'UNE CONNEXION : les autres étages du projet, plus « aucun » pour débrancher.
+func _demander_le_chemin_de_connexion(est_superieure: bool) -> void:
+	if _etage == null:
+		return
+	var chemins: Array[String] = []
+	for chemin in fichiers_d_etages():
+		if chemin == _chemin:
+			continue
+		chemins.append(chemin)
+	var menu := PopupMenu.new()
+	menu.name = "MenuConnexion"
+	menu.add_item(Traduction.texte("— aucun (débrancher) —"), 0)
+	menu.add_separator()
+	for i in range(chemins.size()):
+		var cible := load(chemins[i]) as DonjonEtage
+		var libelle := chemins[i].trim_prefix("res://")
+		if cible != null and not cible.nom_affiche.strip_edges().is_empty():
+			libelle = "%s — %s" % [cible.nom_affiche, libelle]
+		menu.add_item(libelle, i + 1)
+	if chemins.is_empty():
+		menu.add_item(Traduction.texte("(aucun autre étage dans le projet)"), -1)
+		menu.set_item_disabled(menu.item_count - 1, true)
+	menu.id_pressed.connect(func(id: int) -> void:
+		menu.queue_free()
+		if id == 0:
+			definir_chemin_de_connexion(est_superieure, "")
+		elif id > 0 and id <= chemins.size():
+			definir_chemin_de_connexion(est_superieure, chemins[id - 1])
+	)
+	add_child(menu)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
+
+
+## LA GRILLE DE L'ÉTAGE CIBLE, dans une fenêtre : un clic sur une case pose la case d'arrivée de la connexion.
+func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
+	var cible := _etage_cible_de_la_connexion(est_superieure)
+	if cible == null:
+		return
+	var dialogue := AcceptDialog.new()
+	dialogue.name = "ChoixArriveeConnexion"
+	dialogue.title = Traduction.texte("Arrivée dans « %s »") % cible.nom_affiche
+	dialogue.ok_button_text = Traduction.texte("Fermer")
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 6)
+	dialogue.add_child(boite)
+	var actuelle := _position_de_connexion(est_superieure)
+	var lecture := _etiquette(
+		Traduction.texte("Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille.") \
+		% [actuelle.x, actuelle.y]
+	)
+	boite.add_child(lecture)
+	var defilement := ScrollContainer.new()
+	boite.add_child(defilement)
+	var grille_cible := GrilleDeCarte.new()
+	grille_cible.name = "GrilleDeLaCible"
+	grille_cible.etage = cible
+	grille_cible.taille_case = 36
+	grille_cible.coord_selectionnee = actuelle
+	var taille := grille_cible.taille_du_dessin()
+	grille_cible.custom_minimum_size = taille
+	grille_cible.size = taille
+	defilement.add_child(grille_cible)
+	defilement.custom_minimum_size = Vector2(minf(taille.x, 640.0), minf(taille.y, 480.0))
+	grille_cible.case_survolee.connect(func(coord: Vector2i) -> void:
+		if coord.x < 0 or coord.y < 0:
+			return
+		lecture.text = Traduction.texte("Survol : (%d, %d) — cliquez pour choisir cette case d'arrivée.") \
+			% [coord.x, coord.y]
+	)
+	grille_cible.case_cliquee.connect(func(coord: Vector2i, bouton: int) -> void:
+		if bouton != MOUSE_BUTTON_LEFT:
+			return
+		definir_arrivee_de_connexion(est_superieure, coord)
+		lecture.text = Traduction.texte("Case d'arrivée choisie : (%d, %d).") % [coord.x, coord.y]
+		grille_cible.coord_selectionnee = coord
+		grille_cible.actualiser()
+		dialogue.hide()
+		dialogue.queue_free()
+	)
+	add_child(dialogue)
+	dialogue.popup_centered()
 
 
 func _etiquette(texte: String) -> Label:
@@ -2290,6 +2527,57 @@ func _rafraichir_les_champs() -> void:
 		var arrivee := _etage.position_arrivee_defaut
 		var sens: String = NOMS_DES_SENS[posmod(_etage.direction_arrivee_defaut, 4)]
 		_resume_arrivee.text = Traduction.texte("Arrivée : (%d, %d) — regard %s.") % [arrivee.x, arrivee.y, sens]
+	_rafraichir_les_connexions()
+
+
+## LE NOM LISIBLE D'UN ÉTAGE CIBLE pour le champ (le chemin complet reste dans l'infobulle) : deux étages du
+## même donjon partagent leur dossier, le nom affiché les distingue d'un coup d'œil.
+func _libelle_de_l_etage_cible(chemin: String) -> String:
+	if chemin.is_empty() or not ResourceLoader.exists(chemin):
+		return ""
+	var cible := load(chemin) as DonjonEtage
+	if cible != null and not cible.nom_affiche.strip_edges().is_empty():
+		return cible.nom_affiche
+	return chemin.get_file().get_basename()
+
+
+func _rafraichir_les_connexions() -> void:
+	if _etage == null:
+		return
+	var chemin_sup := _etage.chemin_etage_superieur
+	if _champ_connexion_superieure != null:
+		_champ_connexion_superieure.text = _libelle_de_l_etage_cible(chemin_sup)
+		_champ_connexion_superieure.tooltip_text = chemin_sup if not chemin_sup.is_empty() \
+			else Traduction.texte("Aucun étage cible pour l'escalier montant.")
+	if _spin_arrivee_superieure_x != null:
+		_spin_arrivee_superieure_x.value = float(_etage.pos_arrivee_superieur.x)
+	if _spin_arrivee_superieure_y != null:
+		_spin_arrivee_superieure_y.value = float(_etage.pos_arrivee_superieur.y)
+	var cible_sup := _etage_cible_de_la_connexion(true)
+	if _bouton_grille_connexion_superieure != null:
+		_bouton_grille_connexion_superieure.disabled = cible_sup == null
+		_bouton_grille_connexion_superieure.tooltip_text = (
+			Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible_sup.nom_affiche
+			if cible_sup != null
+			else Traduction.texte("Choisissez d'abord un étage cible pour l'escalier montant.")
+		)
+	var chemin_inf := _etage.chemin_etage_inferieur
+	if _champ_connexion_inferieure != null:
+		_champ_connexion_inferieure.text = _libelle_de_l_etage_cible(chemin_inf)
+		_champ_connexion_inferieure.tooltip_text = chemin_inf if not chemin_inf.is_empty() \
+			else Traduction.texte("Aucun étage cible pour l'escalier descendant.")
+	if _spin_arrivee_inferieure_x != null:
+		_spin_arrivee_inferieure_x.value = float(_etage.pos_arrivee_inferieur.x)
+	if _spin_arrivee_inferieure_y != null:
+		_spin_arrivee_inferieure_y.value = float(_etage.pos_arrivee_inferieur.y)
+	var cible_inf := _etage_cible_de_la_connexion(false)
+	if _bouton_grille_connexion_inferieure != null:
+		_bouton_grille_connexion_inferieure.disabled = cible_inf == null
+		_bouton_grille_connexion_inferieure.tooltip_text = (
+			Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible_inf.nom_affiche
+			if cible_inf != null
+			else Traduction.texte("Choisissez d'abord un étage cible pour l'escalier descendant.")
+		)
 
 
 func _rafraichir_les_avertissements() -> void:

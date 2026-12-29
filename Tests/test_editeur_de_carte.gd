@@ -356,6 +356,172 @@ func test_l_arrivee_se_pose_et_tourne_sur_les_quatre_sens() -> void:
 	_fin(titre)
 
 
+## ⭐⭐⭐ ⭐ « C'est possible d'avoir cette section éditable dans le map creator ? Comme on visualise les
+## coordonnées c'est plus facile ;) » (capture de l'inspecteur : Connexions (Escaliers) — chemin vers l'étage
+## supérieur/inférieur et case d'arrivée chez lui). La MÉCANIQUE verrouillée : on branche/débranche un
+## escalier, on règle sa case d'arrivée au clavier OU en cliquant sur la grille de l'étage cible, et tout
+## part dans le fichier enregistré.
+func test_les_connexions_d_escalier_se_reglent_et_s_enregistrent() -> void:
+	var titre := "Les connexions d'escalier (chemins + cases d'arrivée) s'éditent dans le map creator"
+	_debut(titre)
+	var avant := _empreinte_des_donnees_du_projet()
+	_preparer_le_dossier_de_test()
+	var ecran := _monter_l_ecran()
+	_egal(ecran.nouveau("niveau source connexions", DOSSIER_DES_ESSAIS), OK, "Le niveau source se crée")
+	if ecran.etage() == null:
+		ecran.free()
+		_vider_le_dossier_de_test()
+		_fin(titre)
+		return
+	var etage := ecran.etage()
+	_verifier(etage.chemin_etage_superieur.is_empty(), "Un niveau neuf n'a pas de connexion supérieure")
+	_verifier(etage.chemin_etage_inferieur.is_empty(), "…ni d'inférieure")
+
+	# Un étage cible d'essai, écrit dans le dossier d'essai (jamais dans res://Resources/).
+	var cible := DonjonEtage.new()
+	cible.id_etage = "niveau_cible_connexions"
+	cible.nom_affiche = "Niveau cible d'essai"
+	cible.carte_grille = EditeurDeCarte.grille_neuve(6, 5)
+	var chemin_cible := DOSSIER_DES_ESSAIS.path_join("niveau_cible_connexions.tres")
+	_egal(ResourceSaver.save(cible, chemin_cible), OK, "L'étage cible d'essai s'écrit")
+	var non_etage := FicheRencontre.new()
+	var chemin_non_etage := DOSSIER_DES_ESSAIS.path_join("pas_un_etage.tres")
+	_egal(ResourceSaver.save(non_etage, chemin_non_etage), OK, "Un fichier qui n'est pas un étage s'écrit")
+
+	# 1. Les chemins : brancher, refuser ce qui n'est pas un étage, débrancher.
+	_verifier(
+		ecran.definir_chemin_de_connexion(true, chemin_cible),
+		"⭐⭐ Brancher l'escalier montant vers un vrai étage marche"
+	)
+	_egal(etage.chemin_etage_superieur, chemin_cible, "⭐⭐⭐ Le chemin supérieur est écrit sur l'étage")
+	_verifier(ecran.est_modifie(), "…et le niveau est marqué modifié")
+	_verifier(
+		not ecran.definir_chemin_de_connexion(true, chemin_cible),
+		"…le rebrancher au même endroit ne change plus rien"
+	)
+	_verifier(
+		not ecran.definir_chemin_de_connexion(true, chemin_non_etage),
+		"⚠️ Un fichier qui n'est pas un DonjonEtage est refusé"
+	)
+	_egal(etage.chemin_etage_superieur, chemin_cible, "…et l'ancien chemin reste en place")
+	_verifier(
+		not ecran.definir_chemin_de_connexion(true, DOSSIER_DES_ESSAIS.path_join("absent.tres")),
+		"⚠️ Un fichier absent est refusé"
+	)
+	_verifier(
+		ecran.definir_chemin_de_connexion(false, chemin_cible),
+		"Brancher l'escalier descendant marche aussi"
+	)
+	_egal(etage.chemin_etage_inferieur, chemin_cible, "…dans son champ à lui")
+	_verifier(ecran.definir_chemin_de_connexion(true, ""), "Débrancher l'escalier montant marche")
+	_verifier(etage.chemin_etage_superieur.is_empty(), "…son chemin repart vide")
+	_verifier(not ecran.definir_chemin_de_connexion(true, ""), "…et débrancher un chemin déjà vide ne change rien")
+	ecran.definir_chemin_de_connexion(true, chemin_cible)
+
+	# 2. Les cases d'arrivée au clavier.
+	_verifier(
+		ecran.definir_arrivee_de_connexion(true, Vector2i(3, 4)),
+		"⭐⭐ La case d'arrivée supérieure se règle"
+	)
+	_egal(etage.pos_arrivee_superieur, Vector2i(3, 4), "⭐⭐⭐ …dans pos_arrivee_superieur")
+	_verifier(
+		not ecran.definir_arrivee_de_connexion(true, Vector2i(3, 4)),
+		"…la même case ne change plus rien"
+	)
+	_verifier(
+		not ecran.definir_arrivee_de_connexion(true, Vector2i(-1, 2)),
+		"⚠️ Une case négative est refusée"
+	)
+	_verifier(
+		ecran.definir_arrivee_de_connexion(false, Vector2i(2, 2)),
+		"La case d'arrivée inférieure se règle"
+	)
+	_egal(etage.pos_arrivee_inferieur, Vector2i(2, 2), "…dans pos_arrivee_inferieur")
+
+	# 3. Les contrôles de l'écran montrent ces valeurs, et « Choisir sur la grille… » est actif.
+	var champ_sup := ecran.get("_champ_connexion_superieure") as LineEdit
+	var spin_sup_x := ecran.get("_spin_arrivee_superieure_x") as SpinBox
+	var spin_sup_y := ecran.get("_spin_arrivee_superieure_y") as SpinBox
+	var bouton_grille := ecran.get("_bouton_grille_connexion_superieure") as Button
+	_verifier(
+		champ_sup != null and champ_sup.text == cible.nom_affiche,
+		"Le champ affiche le nom de l'étage cible (le chemin complet est en infobulle)"
+	)
+	_verifier(
+		champ_sup != null and champ_sup.tooltip_text == chemin_cible,
+		"…et son infobulle porte le chemin complet"
+	)
+	_verifier(
+		spin_sup_x != null and int(spin_sup_x.value) == 3 and spin_sup_y != null and int(spin_sup_y.value) == 4,
+		"Les boîtes x/y affichent la case d'arrivée"
+	)
+	_verifier(bouton_grille != null and not bouton_grille.disabled, "Le bouton de grille est actif quand une cible est branchée")
+	# ⚠️ MODIFIER UNE BOÎTE X/Y MARQUE LE NIVEAU MODIFIÉ ET ÉCRIT LA COORDONNÉE.
+	_egal(ecran.enregistrer(), OK, "On enregistre avant de continuer")
+	_verifier(spin_sup_x != null, "La boîte x existe toujours")
+	if spin_sup_x != null:
+		spin_sup_x.value = 4.0
+		_egal(etage.pos_arrivee_superieur, Vector2i(4, 4), "Changer x par la boîte met la case à jour")
+		_verifier(ecran.est_modifie(), "…et marque le niveau modifié")
+
+	# 4. CLIC SUR LA GRILLE DE L'ÉTAGE CIBLE : on visualise ses coordonnées, un clic choisit la case.
+	ecran.call("_choisir_l_arrivee_sur_la_grille", true)
+	var dialogue: AcceptDialog = null
+	for enfant in ecran.get_children():
+		if enfant is AcceptDialog and enfant.name == "ChoixArriveeConnexion":
+			dialogue = enfant as AcceptDialog
+			break
+	_verifier(dialogue != null, "⭐⭐ « Choisir sur la grille… » ouvre une fenêtre")
+	if dialogue != null:
+		var grille_cible := _grille_dans(dialogue)
+		_verifier(grille_cible != null, "…avec la grille de l'étage cible")
+		if grille_cible != null:
+			_verifier(
+				grille_cible.etage != null and grille_cible.etage.id_etage == cible.id_etage,
+				"⭐⭐⭐ C'est bien la grille de l'étage CIBLE, pas celle du niveau ouvert"
+			)
+			grille_cible.case_cliquee.emit(Vector2i(1, 2), MOUSE_BUTTON_RIGHT)
+			_egal(
+				etage.pos_arrivee_superieur, Vector2i(4, 4),
+				"…et un clic droit ne choisit rien"
+			)
+			grille_cible.case_cliquee.emit(Vector2i(1, 2), MOUSE_BUTTON_LEFT)
+			_egal(
+				etage.pos_arrivee_superieur, Vector2i(1, 2),
+				"⭐⭐⭐ Un clic gauche sur la grille cible pose la case d'arrivée"
+			)
+			_verifier(ecran.est_modifie(), "…et le niveau est marqué modifié")
+
+	# 5. Le menu « Choisir… » : « aucun » débranche le bon côté (le lambda garde SON booléen).
+	_egal(ecran.enregistrer(), OK, "On enregistre avant le menu de choix")
+	ecran.call("_demander_le_chemin_de_connexion", false)
+	var menu := ecran.find_child("MenuConnexion", true, false) as PopupMenu
+	_verifier(menu != null, "⭐⭐ « Choisir… » ouvre le menu des étages du projet")
+	if menu != null:
+		menu.id_pressed.emit(0)
+		_verifier(etage.chemin_etage_inferieur.is_empty(), "⭐⭐⭐ « aucun » débranche l'escalier descendant")
+		_egal(etage.chemin_etage_superieur, chemin_cible, "…sans toucher à la connexion supérieure")
+	# On rebranche l'inférieur pour la relecture du fichier.
+	ecran.definir_chemin_de_connexion(false, chemin_cible)
+
+	# 6. Tout cela survit à l'enregistrement et se relit SUR LE DISQUE.
+	_egal(ecran.enregistrer(), OK, "Le niveau source s'enregistre")
+	var relu := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as DonjonEtage
+	_verifier(relu != null, "Le fichier se relit comme un DonjonEtage")
+	if relu != null:
+		_egal(relu.chemin_etage_superieur, chemin_cible, "⭐⭐⭐ Le chemin supérieur est dans le FICHIER")
+		_egal(relu.pos_arrivee_superieur, Vector2i(1, 2), "…avec la case choisie sur la grille")
+		_egal(relu.chemin_etage_inferieur, chemin_cible, "…le chemin inférieur aussi")
+		_egal(relu.pos_arrivee_inferieur, Vector2i(2, 2), "…et la sienne")
+	# En débranchant, le bouton de grille redevient inactif : pas de cible, pas de grille à montrer.
+	ecran.definir_chemin_de_connexion(true, "")
+	_verifier(bouton_grille != null and bouton_grille.disabled, "Sans étage cible, le bouton de grille se désactive")
+	_egal(_empreinte_des_donnees_du_projet(), avant, "⚠️⚠️⚠️ LES DONNÉES DU PROJET N'ONT PAS BOUGÉ")
+	ecran.free()
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
 func test_un_niveau_neuf_peut_se_rattacher_a_un_donjon() -> void:
 	var titre := "Un niveau neuf s'ajoute aux étages du donjon qu'on lui donne"
 	_debut(titre)
@@ -975,6 +1141,14 @@ func _monter_l_ecran() -> EditeurDeCarte:
 	# `res://Resources/Encounters` (l'empreinte des données du projet le prouverait).
 	ecran.dossier_des_rencontres = DOSSIER_DES_ESSAIS
 	return ecran
+
+
+## LA PREMIÈRE GRILLE DE CARTE SOUS UN NŒUD (celle de la fenêtre de choix de case d'arrivée).
+func _grille_dans(noeud: Node) -> GrilleDeCarte:
+	for enfant in noeud.find_children("*", "GrilleDeCarte", true, false):
+		if enfant is GrilleDeCarte:
+			return enfant as GrilleDeCarte
+	return null
 
 
 func _famille_de_la_classe(classe: String) -> Dictionary:
