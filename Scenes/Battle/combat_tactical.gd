@@ -1894,11 +1894,10 @@ func _remplacer_le_membre_tombe(combattant: FicheEntite) -> bool:
 	var ou := plateau.origine_de(combattant)
 	var taille := plateau.taille_de(combattant)
 	var camp := plateau.camp_de(combattant)
-	# Le tour appartient au PION : les réserves d'action déjà entamées passent au successeur, sinon un
-	# héros qui n'avait pas fini son tour les perdrait en changeant de tête (voir ActionsDeCombat).
-	suivant.actions_restantes = combattant.actions_restantes
-	suivant.minor_actions_restantes = combattant.minor_actions_restantes
-	suivant.mouvement_utilise = combattant.mouvement_utilise
+	# Le pion a UNE réserve partagée (actions du tour, emplacements, MP/SP, usages, charges d'objets) :
+	# le successeur reprend celle du tombé, sinon chaque relève rendrait des réserves pleines. Ses PV
+	# restent les SIENS (voir FicheEntite.reprendre_les_reserves_partagees_de).
+	suivant.reprendre_les_reserves_partagees_de(combattant)
 	# L'ancien corps quitte le terrain AVANT que le nouveau s'y pose : poser d'abord verrait la case
 	# occupée par son propre prédécesseur, et retirer après coup effacerait les cases du nouveau.
 	_effacer_le_corps(combattant)
@@ -2759,6 +2758,27 @@ func _portee_du_pouvoir_choisi() -> int:
 	return _portee_d_un_pouvoir(cap)
 
 
+## La SURFACE EN CASES de la zone EFFECTIVE d'une capacité (taille réduite appliquée en TACTIQUE),
+## pour le plafond de créatures affectées (X lanceurs × Y' cases). `cases` est la forme réellement
+## posée par `_poser_la_zone` : on garde les cellules de la carte, comptées une seule fois. Sans
+## `cases` (appel direct ou essai), on reconstruit la forme réduite autour du lanceur.
+func _surface_de_la_zone(cap: FicheCapacite, cases: Array[Vector2i] = []) -> int:
+	var cellules := {}
+	if not cases.is_empty():
+		for cellule in cases:
+			if plateau.est_dans_la_carte(cellule):
+				cellules[cellule] = true
+	else:
+		if cap == null or not _le_pouvoir_vise_une_zone(cap):
+			return 1
+		var centre := plateau.origine_de(unite_active) if unite_active != null else Vector2i.ZERO
+		for cellule in ReglesTactiques.cases_d_une_forme(
+				cap.forme_de_zone, _taille_de_zone(cap), centre, centre, Vector2i.ZERO, plateau):
+			if plateau.est_dans_la_carte(cellule):
+				cellules[cellule] = true
+	return maxi(1, cellules.size())
+
+
 ## La TAILLE EFFECTIVE d'une zone : en mode TACTIQUE (armée), une capacité de DÉGÂTS DE ZONE
 ## voit la sienne réduite de moitié (voir ReglesArmee.taille_de_zone_armee). Hors de ce mode,
 ## ou pour une capacité qui ne vise pas de zone, c'est la taille écrite sur la fiche.
@@ -3520,9 +3540,9 @@ func _blesser_un_membre_du_paquet(membre: FicheEntite, degats: int) -> int:
 ##
 ##   • A — dégâts sur cible unique : chaque vivant lance (jet d'attaque et dégâts à lui), les dégâts
 ##     se répartissent sur le paquet visé comme une attaque de groupe ;
-##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone`), +20 % de dégâts, X lancers
-##     pour X lanceurs, UN SEUL jet de sauvegarde par créature adverse (tous les lancers partagent
-##     le résultat de ce jet) ;
+##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone`), dégâts standards, X lancers
+##     pour X lanceurs, UN SEUL jet de sauvegarde par créature affectée (tous les lancers partagent
+##     le résultat de ce jet) et au plus X × Y' créatures affectées (Y' = taille réduite) ;
 ##   • D/E — malédiction ou état : un seul paquet, au moins 25 % de ses effectifs en lanceurs ET en
 ##     sauvegardes ratées ; quand le seuil est atteint, tout le paquet est affecté.
 func _lancer_en_groupe(
@@ -3597,7 +3617,25 @@ func _lancer_en_groupe(
 			and juge.si_reussite == GameConstants.EffetSauvegarde.ANNULE
 		var sauvegarde_demi := juge != null \
 			and juge.si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS
-		for cible0 in cibles0:
+		# LE PLAFOND DE LA ZONE (ratio attaquant / défenseur) : X lanceurs × Y' CASES de la surface
+		# effective de la zone (la forme RÉDUITE réellement couverte, pas son rayon) de créatures
+		# affectées au TOTAL, tous paquets confondus. Il est réparti proportionnellement entre les
+		# paquets cibles ; chaque paquet non vide reçoit au moins une créature quand le plafond le permet.
+		var plafond_zone := ReglesArmee.creatures_maximales_affectees(
+			lanceurs.size(), _surface_de_la_zone(cap, cases))
+		var tailles_des_paquets: Array[int] = []
+		for cible_pour_taille in cibles0:
+			var unite_pour_taille := _unite_de(cible_pour_taille)
+			if unite_pour_taille != null:
+				tailles_des_paquets.append(unite_pour_taille.get_vivants().size())
+			elif cible_pour_taille != null and cible_pour_taille.est_vivant():
+				tailles_des_paquets.append(1)
+			else:
+				tailles_des_paquets.append(0)
+		var repartition := ReglesArmee.repartir_les_creatures_affectees(
+			tailles_des_paquets, plafond_zone)
+		for index_cible in range(cibles0.size()):
+			var cible0: FicheEntite = cibles0[index_cible]
 			var unite_cible := _unite_de(cible0)
 			var membres_cibles: Array[FicheEntite] = []
 			if unite_cible != null:
@@ -3606,11 +3644,26 @@ func _lancer_en_groupe(
 				membres_cibles.append(cible0)
 			if membres_cibles.is_empty():
 				continue
-			# UN SEUL jet de sauvegarde par créature adverse, quel que soit le nombre de lancers.
+			var nb_affectees := 0
+			if index_cible < repartition.size():
+				nb_affectees = clampi(repartition[index_cible], 0, membres_cibles.size())
+			if nb_affectees <= 0:
+				continue
+			var affectes: Array[FicheEntite] = []
+			for i in range(nb_affectees):
+				affectes.append(membres_cibles[i])
+			# UN SEUL jet de sauvegarde par créature AFFECTÉE, quel que soit le nombre de lancers.
 			var sauvegardes: Dictionary = {}
-			for membre in membres_cibles:
-				sauvegardes[membre] = ReglesArmee.jet_de_sauvegarde_contre_capacite(
-					regles, membre, cap, unite_active) if effet_avec_sauvegarde else false
+			var sauvegardes_reussies := 0
+			for membre in affectes:
+				var reussi := false
+				if effet_avec_sauvegarde:
+					reussi = ReglesArmee.jet_de_sauvegarde_contre_capacite(
+						regles, membre, cap, unite_active)
+				sauvegardes[membre] = reussi
+				if reussi:
+					sauvegardes_reussies += 1
+			var jets_de_sauvegarde := affectes.size() if effet_avec_sauvegarde else 0
 			var degats_totaux := 0
 			var pertes := 0
 			var lancements := 0
@@ -3618,10 +3671,9 @@ func _lancer_en_groupe(
 				if lanceur == null or not lanceur.est_vivant():
 					continue
 				var vivants: Array[FicheEntite] = []
-				if unite_cible != null:
-					vivants = unite_cible.get_vivants()
-				elif cible0 != null and cible0.est_vivant():
-					vivants.append(cible0)
+				for membre in affectes:
+					if membre != null and membre.est_vivant():
+						vivants.append(membre)
 				if vivants.is_empty():
 					break
 				# Le représentant porte le jet de dégâts du lancer : on préfère un membre qui a RATÉ sa
@@ -3636,12 +3688,22 @@ func _lancer_en_groupe(
 				var capteur := func(_cible: FicheEntite, degats: int) -> int:
 					capture["degats"] = int(capture["degats"]) + degats
 					return 0
+				# La VALEUR TIRÉE de chaque effet de dégâts sur les PV : un seul tirage par lancer,
+				# partagé par les créatures affectées du paquet, chacune avec SA sauvegarde. On la relit
+				# par la règle unique (`ApplicationEffets.degats_finaux_sur_les_pv`) : moitié, bonus du
+				# lanceur et résistance restent dans le même ordre que dans un combat normal.
+				var valeurs_des_effets := {"entrees": []}
+				var capteur_valeurs := func(effet_du_lancer: EffetCapacite, valeur: int) -> void:
+					if effet_du_lancer != null and effet_du_lancer.type == GameConstants.Effect.DAMAGE \
+							and effet_du_lancer.cible_stat == GameConstants.EffectTarget.HP:
+						valeurs_des_effets["entrees"].append(
+							{"effet": effet_du_lancer, "valeur": valeur})
 				var contexte := {
 					"payer_le_cout": false,
 					"niveau_slot_paye": niveau_paye,
-					"facteur_degats": ReglesArmee.facteur_degats_de_zone(),
 					"sauvegarde_imposee": 0 if a_rate else 1,
 					"repartiteur_degats": capteur,
+					"sur_valeur_effet": capteur_valeurs,
 				}
 				var rapport := ActionsDeCombat.lancer_une_capacite(
 					regles, lanceur, cap, [representant] as Array[FicheEntite], niveau_paye, null, equipe, contexte
@@ -3650,25 +3712,41 @@ func _lancer_en_groupe(
 					break
 				lancements += 1
 				var degats_du_lancer := int(capture["degats"])
+				var entrees: Array = valeurs_des_effets.get("entrees", [])
 				for membre in vivants:
-					if membre == null or not membre.est_vivant() or degats_du_lancer <= 0:
+					if membre == null or not membre.est_vivant():
 						continue
-					var degats_membre := degats_du_lancer
-					# Si le représentant a raté (dégâts entiers mesurés), une créature qui a réussi sa
-					# sauvegarde suit le sort de l'effet : annulé, moitié des dégâts (même arrondi que
-					# ApplicationEffets), ou dégâts entiers quand la fiche dit « aucun changement ».
-					if a_rate and bool(sauvegardes.get(membre, false)):
-						if sauvegarde_annule:
+					var sauvegarde_reussie := bool(sauvegardes.get(membre, false))
+					var degats_membre := 0
+					if not entrees.is_empty():
+						if not (sauvegarde_reussie and sauvegarde_annule):
+							var demi_membre := sauvegarde_reussie and sauvegarde_demi
+							for entree in entrees:
+								var effet_capture: EffetCapacite = entree.get("effet")
+								if effet_capture == null:
+									continue
+								var defenses := ApplicationEffets.degats_finaux_sur_les_pv(
+									effet_capture, membre, regles, lanceur, cap,
+									int(entree.get("valeur", 0)), demi_membre)
+								degats_membre += int(defenses.get("degats", 0))
+					else:
+						# Repli pour ce qui n'est pas un DAMAGE sur les PV (arme, réserve) : la même
+						# règle de sauvegarde que le chemin d'origine.
+						if sauvegarde_reussie and sauvegarde_annule:
 							degats_membre = 0
-						elif sauvegarde_demi:
+						elif a_rate and sauvegarde_reussie and sauvegarde_demi:
 							degats_membre = int(float(degats_du_lancer) / 2.0)
+						else:
+							degats_membre = degats_du_lancer
 					if degats_membre <= 0:
 						continue
 					degats_totaux += degats_membre
 					pertes += _blesser_un_membre_du_paquet(membre, degats_membre)
+			var detail := JournalDeCombat.bilan_du_groupe(degats_totaux, pertes)
+			detail += JournalDeCombat.mention_des_sauvegardes_et_des_affectees(
+				sauvegardes_reussies, jets_de_sauvegarde, affectes.size())
 			_dire(JournalDeCombat.ligne_capacite_de_paquet(
-				nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe,
-				JournalDeCombat.bilan_du_groupe(degats_totaux, pertes), lancements,
+				nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, lancements,
 				_l_unite_est_encore_debout(unite_cible, cible0)
 			))
 
@@ -3721,6 +3799,10 @@ func _lancer_en_groupe(
 			detail = Traduction.texte_formate(
 				"aucun effet : %d sauvegarde(s) ratée(s) sur %d requise(s)", [echecs, seuil]
 			)
+		var reussites_statut := maxi(0, jets - echecs)
+		var affectees_statut := membres_cibles.size() if paquet_affecte else 0
+		detail += JournalDeCombat.mention_des_sauvegardes_et_des_affectees(
+			reussites_statut, jets, affectees_statut)
 		_dire(JournalDeCombat.ligne_capacite_de_paquet(
 			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, nb_lanceurs,
 			_l_unite_est_encore_debout(unite_cible, cible0)
@@ -4357,6 +4439,17 @@ func _l_ia_peut_encore_agir(monstre: FicheEntite) -> bool:
 	return false
 
 
+## Les cibles que l'IA a déjà tirées (`choix["cibles"]`, voir IaDeMonstre) dans une liste TYPÉE :
+## `IaDeMonstre` rend un `Array` nu, et GDScript refuse de l'affecter tel quel à un `Array[FicheEntite]`
+## (crash « Trying to assign an array of type Array… »). On filtre aussi ce qui n'est pas une fiche.
+func _cibles_du_choix(choix: Dictionary) -> Array[FicheEntite]:
+	var vise: Array[FicheEntite] = []
+	for element in choix.get("cibles", []):
+		if element is FicheEntite:
+			vise.append(element as FicheEntite)
+	return vise
+
+
 ## Une action du monstre : le corps de l'ancien tour, rejoué une fois par action disponible. Rend VRAI quand quelque
 ## chose a été joué (la boucle continue s'il reste une action), FAUX quand il n'y avait rien à faire.
 func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
@@ -4465,7 +4558,7 @@ func _jouer_une_action_de_monstre(monstre: FicheEntite) -> bool:
 			# de rechange ne sert plus que si le choix n'a rien donné du tout (une cible morte entre le choix et le
 			# tir), comme l'écran classique qui applique `choix["cibles"]` tel quel (voir combat.gd,
 			# `calculer_action_ia`).
-			var vise: Array[FicheEntite] = choix.get("cibles", [])
+			var vise := _cibles_du_choix(choix)
 			parti = _lancer_sur(vise if not vise.is_empty() else ([cible] as Array[FicheEntite]))
 		pouvoir_choisi = {}
 		if parti:

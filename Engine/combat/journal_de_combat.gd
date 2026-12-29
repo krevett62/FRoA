@@ -257,6 +257,26 @@ static func _mention_des_lancers(nombre_de_lancers: int) -> String:
 	return " " + Traduction.texte_formate("(%d %s)", [nombre_de_lancers, mot])
 
 
+## La mention du bilan d'une zone ou d'un effet de paquet : le taux de sauvegardes RÉUSSIES et le
+## nombre de créatures affectées. Exemple : « (20 % de sauvegardes réussies, 12 créatures affectées) ».
+## Le pourcentage n'est écrit que si des sauvegardes ont été jetées (`jets_de_sauvegarde > 0`) ; un
+## effet sans sauvegarde garde seulement le compte des créatures affectées.
+static func mention_des_sauvegardes_et_des_affectees(
+		sauvegardes_reussies: int, jets_de_sauvegarde: int, creatures_affectees: int
+) -> String:
+	var morceaux: Array[String] = []
+	if jets_de_sauvegarde > 0:
+		var pourcentage := int(round(float(sauvegardes_reussies) * 100.0 / float(jets_de_sauvegarde)))
+		morceaux.append(Traduction.texte_formate("%d %% de sauvegardes réussies", [pourcentage]))
+	if creatures_affectees >= 0:
+		var mot := Traduction.texte("créature affectée") if creatures_affectees <= 1 \
+			else Traduction.texte("créatures affectées")
+		morceaux.append("%d %s" % [creatures_affectees, mot])
+	if morceaux.is_empty():
+		return ""
+	return " (" + ", ".join(morceaux) + ")"
+
+
 ## La ligne d'une CAPACITÉ lancée par un paquet (mode armée) : « Alpha utilise Boule de feu sur
 ## Griffu : 23 dégâts au total, 2 pertes (3 lancers) ». `detail` porte le bilan (dégâts ou état) ;
 ## `cible_vivante` ajoute la mention quand toute l'unité visée a été anéantie.

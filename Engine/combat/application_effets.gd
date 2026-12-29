@@ -77,7 +77,6 @@ static func appliquer_et_rendre(
 		# Contexte du COMBAT D'ARMÉE (mode TACTIQUE), vide partout ailleurs :
 		#   • `ignorer_sauvegardes` — la sauvegarde a déjà été jouée au niveau du paquet ;
 		#   • `sauvegarde_imposee` — 0 = rate, 1 = réussit, -1 = jouer normalement ;
-		#   • `facteur_degats` — multiplicateur appliqué aux dégâts (zone : 1,2) ;
 		#   • `repartiteur_degats` — Callable(membre, degats) -> int : répartit les dégâts sur
 		#     toute l'unité groupée au lieu de les retirer à la seule fiche visée.
 		contexte_armee: Dictionary = {}
@@ -419,6 +418,31 @@ static func _appliquer_un_drain(
 	return logs
 
 
+## Les dégâts finaux d'un effet DAMAGE sur les POINTS DE VIE, à partir d'une VALEUR DÉJÀ TIRÉE :
+## sauvegarde (moitié), bonus de dégâts du lanceur, mitigation de la cible, discrétion. Les dégâts d'une
+## zone du combat d'armée suivent la MÊME règle que le combat normal (aucun bonus de +20 %). C'est la
+## règle UNIQUE, partagée par l'application ordinaire et la zone de paquet — celle-ci tire sa valeur UNE
+## fois par lancer et l'applique à chaque créature avec SA sauvegarde. Rend `{ "degats": int, "soins":
+## int }` (les soins sont l'absorption de l'élément par la cible, comme dans `ReglesCombat.mitiger`).
+static func degats_finaux_sur_les_pv(
+		effet: EffetCapacite, membre: FicheEntite, regles: ReglesCombat, lanceur: FicheEntite,
+		capacite: FicheCapacite, valeur: int, demi: bool
+) -> Dictionary:
+	var brut := int(float(valeur) / 2.0) if demi else valeur
+	if effet.cible_stat == GameConstants.EffectTarget.HP and lanceur != null:
+		brut = lanceur.degats_augmentes(brut, membre)
+	var matiere_source := GameConstants.Matiere.AUCUNE
+	if capacite != null:
+		matiere_source = capacite.matiere
+	var defenses := ReglesCombat.mitiger(
+		brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite), matiere_source)
+	defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
+	return {
+		"degats": maxi(0, int(defenses.degats)),
+		"soins": maxi(0, int(defenses.soins)),
+	}
+
+
 ## Une moitié du drain : la COPIE de l'effet, avec le type qu'elle joue et RIEN À POSER. La copie est
 ## obligatoire — l'effet du catalogue est partagé par tout le jeu, on n'écrit pas dedans.
 static func _la_moitie_du_drain(effet: EffetCapacite, type: GameConstants.Effect) -> EffetCapacite:
@@ -616,6 +640,11 @@ static func _appliquer_un_effet(
 			formule = effet.formule_effective(niveau_du_lanceur, paliers, niveau_effectif)
 		else:
 			valeur = maxi(0, DiceUtils.get_value(formule))
+	# Le combat d'armée peut demander la VALEUR TIRÉE d'un effet (zone de paquet : un seul tirage
+	# par lancer, partagé entre les créatures de la cible avec leur sauvegarde propre).
+	var sur_valeur: Callable = contexte_armee.get("sur_valeur_effet", Callable())
+	if sur_valeur.is_valid():
+		sur_valeur.call(effet, valeur)
 	match effet.type:
 		GameConstants.Effect.WEAPON_DAMAGE:
 			# Un coup à N % des dégâts d'arme (le « coup brutal » à 300 %) : la base est l'ARME DE CELUI QUI
@@ -634,10 +663,6 @@ static func _appliquer_un_effet(
 				# et `arme.matiere` viennent d'`attaquer_avec_arme`.
 				var defenses_arme := regles.resoudre_defenses(
 					degats_arme, element_arme, membre, arme.rarete, arme.matiere)
-				if defenses_arme.degats > 0:
-					var facteur_arme := float(contexte_armee.get("facteur_degats", 1.0))
-					if not is_equal_approx(facteur_arme, 1.0):
-						defenses_arme.degats = maxi(0, int(float(defenses_arme.degats) * facteur_arme))
 				var repartiteur_arme: Callable = contexte_armee.get("repartiteur_degats", Callable())
 				if defenses_arme.degats > 0:
 					if repartiteur_arme.is_valid():
@@ -683,39 +708,29 @@ static func _appliquer_un_effet(
 				# traverse une résistance ou une immunité de catégorie inférieure, « AUCUN » (le défaut) ne
 				# traversant rien. La MATIÈRE de la capacité descend aussi (`FicheCapacite.matiere`, le trait
 				# d'une créature qui frappe « comme une arme d'adamantine ») ; un sort sans matière, un piège
-				# ou un autel n'en annoncent aucune.
-				var matiere_source := GameConstants.Matiere.AUCUNE
-				if capacite != null:
-					matiere_source = capacite.matiere
-				var defenses := ReglesCombat.mitiger(
-					brut, effet.type_degats, membre, effet.categorie_de_la_source(capacite), matiere_source)
-				# Les dégâts d'un sort à jet d'attaque lancé depuis l'ombre sont doublés, APRÈS la mitigation :
-				# on double ce que la cible encaisse vraiment, comme dans combat.gd.
-				# `Discretion.degats_d_un_effet` se garde elle-même — sans CAPACITÉ, sans lanceur ou hors sort
-				# à jet d'attaque, elle rend les dégâts INCHANGÉS.
-				defenses.degats = Discretion.degats_d_un_effet(lanceur, capacite, defenses.degats)
-				# Mode armée : les dégâts d'une zone gagnent 20 %, et une attaque de paquet peut les
-				# RÉPARTIR sur tous les membres de l'unité visée au lieu de les retirer au seul pion.
-				var facteur_degats := float(contexte_armee.get("facteur_degats", 1.0))
-				if not is_equal_approx(facteur_degats, 1.0) and defenses.degats > 0:
-					defenses.degats = maxi(0, int(float(defenses.degats) * facteur_degats))
-				if defenses.degats > 0:
+				# ou un autel n'en annoncent aucune. La règle vit dans `degats_finaux_sur_les_pv`, partagée
+				# avec la zone de paquet du mode armée : un seul calcul, jamais deux.
+				var defenses_pv := degats_finaux_sur_les_pv(
+					effet, membre, regles, lanceur, capacite, valeur, demi)
+				var degats_finaux := int(defenses_pv.get("degats", 0))
+				var soins_finaux := int(defenses_pv.get("soins", 0))
+				if degats_finaux > 0:
 					var repartiteur: Callable = contexte_armee.get("repartiteur_degats", Callable())
 					if repartiteur.is_valid():
-						verdict["degats_appliques"] = maxi(0, int(repartiteur.call(membre, defenses.degats)))
+						verdict["degats_appliques"] = maxi(0, int(repartiteur.call(membre, degats_finaux)))
 					else:
-						membre.subir_degats(defenses.degats)
+						membre.subir_degats(degats_finaux)
 					logs.append(Traduction.texte("  %s subit %d dégâts (%s%s%s)") % [
-						_le_nom(membre, les_heros), defenses.degats, formule,
+						_le_nom(membre, les_heros), degats_finaux, formule,
 						Traduction.texte(", amortis par sa sauvegarde") if demi else "",
 						# Et le jet qui l'a amorti, avec ses nombres : le détail dit POURQUOI.
 						" (%s)" % detail_sauvegarde if demi and not detail_sauvegarde.is_empty() else "",
 					])
 				else:
 					logs.append(Traduction.texte("  %s ne subit aucun dégât (%s)") % [_le_nom(membre, les_heros), formule])
-				if defenses.soins > 0:
-					membre.rendre_pv(defenses.soins)
-					logs.append(Traduction.texte("  %s absorbe %d PV") % [_le_nom(membre, les_heros), defenses.soins])
+				if soins_finaux > 0:
+					membre.rendre_pv(soins_finaux)
+					logs.append(Traduction.texte("  %s absorbe %d PV") % [_le_nom(membre, les_heros), soins_finaux])
 
 		GameConstants.Effect.HEAL:
 			# Les PV temporaires sont un EMPRUNT : ils ne remplissent pas la réserve, ils la DÉPASSENT, et

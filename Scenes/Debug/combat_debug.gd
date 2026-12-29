@@ -836,19 +836,6 @@ func _remplir_distances(liste: OptionButton) -> void:
 	liste.selected = maxi(0, cles.find("CLOSE"))
 
 
-## Le mode qui décide des fiches proposées dans la colonne de GAUCHE : le sélecteur, sinon le mode
-## retenu par la mémoire (un rebâtiment est construit avant que `restaurer_les_choix` ne repose le
-## sélecteur, et `restaurer_les_choix` repose justement ce mode-là), sinon la configuration.
-func _mode_pour_le_remplissage_des_joueurs() -> int:
-	var choisi := _mode_choisi_a_la_main()
-	if choisi >= 0:
-		return choisi
-	var du_memoire := int(_memoire.get("mode_essai", -1))
-	if du_memoire >= 0:
-		return du_memoire
-	return _mode_de_base()
-
-
 func _remplir_joueurs() -> void:
 	# Le roster nommé par la configuration, sinon tous les personnages du système regardé.
 	#
@@ -875,13 +862,12 @@ func _remplir_joueurs() -> void:
 			if _systeme_de_la_fiche(chemin) == systeme:
 				chemins.append(chemin)
 	chemins.sort()
-	# RÈGLE DU COMBAT D'ARMÉE (mode TACTIQUE) : le camp du joueur n'est pas fait que de héros — les
-	# fiches de MONSTRES sont proposées dans les emplacements de gauche elles aussi, avec la même liste
-	# que la colonne de droite. Hors de ce mode, la colonne de gauche reste celle des personnages.
-	if _mode_pour_le_remplissage_des_joueurs() == GameConstants.ModeDeCombat.TACTIQUE:
-		for chemin in _chemins_des_monstres():
-			if not chemins.has(chemin):
-				chemins.append(chemin)
+	# L'ARÈNE EST UN OUTIL DE MISE AU POINT : les fiches de MONSTRES sont proposées dans les
+	# emplacements de gauche comme dans la colonne de droite, dans TOUS les modes de combat — on
+	# peut ainsi essayer un monstre côté joueur en classique ou en stratégique aussi.
+	for chemin in _chemins_des_monstres():
+		if not chemins.has(chemin):
+			chemins.append(chemin)
 	for liste in _choix_joueur:
 		var garde: int = maxi(0, liste.selected)
 		liste.clear()
@@ -904,22 +890,6 @@ func _systeme_de_la_fiche(chemin: String) -> int:
 		return du_chemin
 	var fiche: FicheEntite = load(chemin)
 	return int(fiche.systeme) if fiche != null else -1
-
-
-## Ce chemin désigne-t-il une fiche de la famille des MONSTRES (le dossier commun ou celui de la
-## configuration active) ? Sert à refuser un monstre resté en mémoire dans la colonne des joueurs
-## quand l'arène repasse hors du mode TACTIQUE.
-func _est_un_chemin_de_monstre(chemin: String) -> bool:
-	if chemin.is_empty():
-		return false
-	if chemin.begins_with(DOSSIER_MONSTRES + "/"):
-		return true
-	var configuration := ConfigurationPartie.get_active()
-	if configuration != null and not configuration.dossier_monstres.is_empty():
-		var dossier := configuration.dossier_monstres.trim_suffix("/")
-		if not dossier.is_empty() and chemin.begins_with(dossier + "/"):
-			return true
-	return false
 
 
 ## Les chemins de monstres du système regardé, dans l'ordre où les deux colonnes les proposent :
@@ -1315,7 +1285,7 @@ func _poser_les_bornes(boite: SpinBox, minimum: int, valeur: int) -> void:
 func _phrase_du_mode(mode: int) -> String:
 	if mode == GameConstants.ModeDeCombat.TACTIQUE:
 		return Traduction.texte(
-			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre ; les fiches de monstres sont aussi proposées dans la colonne de gauche."
+			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
 		) % GameConstants.nom_du_mode(mode)
 	if _une_carte_est_choisie():
 		return Traduction.texte("Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.") % [
@@ -2049,11 +2019,11 @@ func restaurer_les_choix() -> bool:
 				_choix_entree.selected = clampi(
 					int(_memoire.get("entree", 0)), 0, maxi(0, _choix_entree.item_count - 1))
 				break
-	# Le MODE repris AVANT de poser les chemins des joueurs : c'est lui qui dit si la colonne de
-	# gauche accepte une fiche de monstre (mode TACTIQUE) ou seulement un personnage.
+	# Le MODE repris : il ne filtre plus les fiches de la colonne de gauche (les monstres y sont
+	# dans tous les modes), mais il impose le mode de l'essai et recadre ses compteurs.
 	if _choix_mode != null:
 		_selectionner_valeur(_choix_mode, int(_memoire.get("mode_essai", -1)))
-	_poser_les_choix_joueurs(_memoire.get("joueurs", []))
+	_poser_les_chemins(_choix_joueur, _memoire.get("joueurs", []))
 	_poser_les_chemins(_choix_monstre, _memoire.get("monstres", []))
 	_poser_les_valeurs(_distances, _memoire.get("distances", []))
 	_poser_les_nombres(_quantites, _memoire.get("quantites", []))
@@ -2111,17 +2081,6 @@ func _nombres_des(boites: Array) -> Array:
 func _poser_les_chemins(listes: Array, chemins: Array) -> void:
 	for i in range(mini(listes.size(), chemins.size())):
 		_choisir_chemin(listes[i], str(chemins[i]))
-
-
-## Repose les fiches de la colonne des JOUEURS : hors du mode TACTIQUE, un monstre gardé en mémoire
-## est ignoré (et n'est pas ré-ajouté à la liste) — cette colonne est alors celle des personnages.
-func _poser_les_choix_joueurs(chemins: Array) -> void:
-	var en_armee := _le_mode_de_l_essai() == GameConstants.ModeDeCombat.TACTIQUE
-	for i in range(mini(_choix_joueur.size(), chemins.size())):
-		var chemin := str(chemins[i])
-		if not en_armee and _est_un_chemin_de_monstre(chemin):
-			chemin = ""
-		_choisir_chemin(_choix_joueur[i], chemin)
 
 
 func _poser_les_valeurs(listes: Array, valeurs: Array) -> void:

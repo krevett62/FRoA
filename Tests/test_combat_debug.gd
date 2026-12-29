@@ -566,12 +566,12 @@ func test_le_retour_d_un_essai_rend_la_configuration_et_ses_listes() -> void:
 	_fin(titre)
 
 
-## ⭐⭐⭐ EN MODE TACTIQUE (combat d'armée), le camp du joueur n'est pas réservé aux héros : les fiches de
-## MONSTRES sont aussi proposées dans les emplacements de gauche, et une rangée garnie d'un monstre
-## engage bien une créature de monstre, avec son nombre d'unité. Hors du mode tactique, la colonne de
-## gauche reste celle des personnages.
-func test_le_mode_tactique_propose_les_monstres_dans_les_emplacements_joueurs() -> void:
-	var titre := "En mode tactique, les monstres sont proposés et engageables dans les emplacements des joueurs"
+## ⭐⭐⭐ L'ARÈNE EST UN OUTIL DE MISE AU POINT : les fiches de MONSTRES sont proposées dans les
+## emplacements de gauche dans TOUS les modes de combat, pas seulement en TACTIQUE — on peut ainsi
+## essayer un monstre côté joueur en stratégique ou en classique aussi. Une rangée garnie d'un monstre
+## l'engage réellement, et le choix est retrouvé en mémoire même hors TACTIQUE.
+func test_les_monstres_sont_proposes_et_engageables_dans_les_emplacements_joueurs_dans_tous_les_modes() -> void:
+	var titre := "Les monstres sont proposés et engageables dans les emplacements des joueurs, dans tous les modes"
 	_debut(titre)
 	var arene: GDScript = load("res://Scenes/Debug/combat_debug.gd")
 	arene.oublier_les_choix()
@@ -587,55 +587,40 @@ func test_le_mode_tactique_propose_les_monstres_dans_les_emplacements_joueurs() 
 		_fin(titre)
 		return
 
-	# 1. Hors mode tactique (stratégique), un monstre n'entre pas dans la colonne des joueurs.
+	# 1. En STRATÉGIQUE déjà, les monstres sont dans les listes de gauche.
 	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
 	ecran._sur_mode_change(ecran._choix_mode.selected)
-	var intrus := 0
-	for liste in ecran._choix_joueur:
-		for i in range(1, liste.item_count):
-			if chemins_monstres.has(str(liste.get_item_metadata(i))):
-				intrus += 1
-	_egal(intrus, 0, "En stratégique, aucun monstre n'est proposé dans les emplacements des joueurs")
-
-	# 2. En TACTIQUE, les monstres sont ajoutés aux personnages dans les listes de gauche.
-	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
-	ecran._sur_mode_change(ecran._choix_mode.selected)
-	var trouves := 0
+	var trouves_strategique := 0
 	for chemin in chemins_monstres:
-		var present := false
 		for i in range(1, ecran._choix_joueur[0].item_count):
 			if str(ecran._choix_joueur[0].get_item_metadata(i)) == chemin:
-				present = true
+				trouves_strategique += 1
 				break
-		if present:
-			trouves += 1
-	_egal(trouves, chemins_monstres.size(),
-		"En tactique, toutes les fiches de monstres du système sont proposées dans la colonne des joueurs")
+	_egal(trouves_strategique, chemins_monstres.size(),
+		"En stratégique, toutes les fiches de monstres du système sont proposées dans la colonne des joueurs")
 
-	# 3. On choisit un monstre dans le premier emplacement de gauche, avec sa quantité.
+	# 2. On choisit un monstre dans le premier emplacement de gauche et on l'engage en stratégique.
 	var liste_joueur: OptionButton = ecran._choix_joueur[0] as OptionButton
 	var index_monstre := -1
 	for i in range(1, liste_joueur.item_count):
 		if chemins_monstres.has(str(liste_joueur.get_item_metadata(i))):
 			index_monstre = i
 			break
-	_verifier(index_monstre > 0, "Un monstre est sélectionnable dans l'emplacement du joueur")
+	_verifier(index_monstre > 0, "Un monstre est sélectionnable dans l'emplacement du joueur en stratégique")
 	if index_monstre <= 0:
 		arene.oublier_les_choix()
 		remove_child(ecran)
 		ecran.free()
 		_fin(titre)
 		return
+	var chemin_du_monstre := str(liste_joueur.get_item_metadata(index_monstre))
 	liste_joueur.selected = index_monstre
-	var nombre_voulu := 4
-	ecran._nombres_joueur[0].value = nombre_voulu
+	ecran._nombres_joueur[0].value = 1
 	var choisis: Array[FicheEntite] = ecran._joueurs_choisis()
 	_egal(choisis.size(), 1, "La rangée garnie donne une fiche")
 	if not choisis.is_empty():
-		_egal(choisis[0].nombre_dans_l_unite, nombre_voulu,
-			"Le nombre d'unité de la rangée arrive sur la fiche du monstre")
-
-	# 4. L'essai l'engage réellement comme combattant du joueur.
+		_egal(choisis[0].nom, (load(chemin_du_monstre) as FicheEntite).nom,
+			"Le monstre choisi est bien la fiche de la rangée")
 	if ecran._choix_monstre[0].selected <= 0 and ecran._choix_monstre[0].item_count > 1:
 		ecran._choix_monstre[0].selected = 1
 	_verifier(not str(ecran._choix_monstre[0].get_item_metadata(
@@ -644,28 +629,51 @@ func test_le_mode_tactique_propose_les_monstres_dans_les_emplacements_joueurs() 
 	var equipe_du_projet: PartyData = GameState.equipe_active
 	var slot_du_projet: int = GameState.slot_actuel
 	_verifier(ecran.preparer_l_essai(),
-		"L'essai tactique se prépare avec un monstre dans la colonne des joueurs")
+		"L'essai stratégique se prépare avec un monstre dans la colonne des joueurs")
 	if GameState.equipe_active != null and not GameState.equipe_active.membres.is_empty() and not choisis.is_empty():
 		var engage: FicheEntite = GameState.equipe_active.membres[0]
 		_egal(engage.nom, choisis[0].nom, "Le combattant engagé est bien le monstre choisi")
-		_egal(engage.nombre_dans_l_unite, nombre_voulu, "…avec son nombre d'unité")
 	ecran._restituer()
 	GameState.slot_actuel = slot_du_projet
 	GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
 	GameState.equipe_active = equipe_du_projet
 
-	# 5. Retour en stratégique : le monstre n'est plus proposé dans la colonne des joueurs.
+	# 3. En TACTIQUE, les monstres restent proposés et le choix du monstre est conservé ; le nombre
+	# d'unité de la rangée suit la fiche.
+	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.TACTIQUE)
+	ecran._sur_mode_change(ecran._choix_mode.selected)
+	_egal(str(ecran._choix_joueur[0].get_item_metadata(ecran._choix_joueur[0].selected)),
+		chemin_du_monstre, "Le monstre choisi reste sélectionné après le passage en tactique")
+	var nombre_voulu := 4
+	ecran._nombres_joueur[0].value = nombre_voulu
+	var choisis_tactique: Array[FicheEntite] = ecran._joueurs_choisis()
+	_egal(choisis_tactique.size(), 1, "La rangée garnie donne une fiche en tactique")
+	if not choisis_tactique.is_empty():
+		_egal(choisis_tactique[0].nombre_dans_l_unite, nombre_voulu,
+			"Le nombre d'unité de la rangée arrive sur la fiche du monstre en tactique")
+
+	# 4. Retour en stratégique : les monstres restent dans la colonne des joueurs, et le choix est
+	# retrouvé après un rebâtiment (la mémoire ne filtre plus selon le mode).
 	ecran._selectionner_valeur(ecran._choix_mode, GameConstants.ModeDeCombat.STRATEGIQUE)
 	ecran._sur_mode_change(ecran._choix_mode.selected)
 	var restes := 0
 	for i in range(1, ecran._choix_joueur[0].item_count):
 		if chemins_monstres.has(str(ecran._choix_joueur[0].get_item_metadata(i))):
 			restes += 1
-	_egal(restes, 0, "En repassant en stratégique, les monstres quittent les emplacements des joueurs")
-
-	arene.oublier_les_choix()
+	_egal(restes, chemins_monstres.size(),
+		"En repassant en stratégique, les monstres restent dans les emplacements des joueurs")
+	_egal(str(ecran._choix_joueur[0].get_item_metadata(ecran._choix_joueur[0].selected)),
+		chemin_du_monstre, "Le monstre choisi reste sélectionné après le retour en stratégique")
+	ecran.memoriser_les_choix()
 	remove_child(ecran)
 	ecran.free()
+	var second := _ecran()
+	_egal(str(second._choix_joueur[0].get_item_metadata(second._choix_joueur[0].selected)),
+		chemin_du_monstre, "Le monstre de la colonne des joueurs est retrouvé en stratégique, pas effacé")
+
+	arene.oublier_les_choix()
+	remove_child(second)
+	second.free()
 	_fin(titre)
 
 

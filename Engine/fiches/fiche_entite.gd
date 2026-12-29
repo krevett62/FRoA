@@ -4202,6 +4202,35 @@ func payer_cout(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheIt
 	return true
 
 
+## Combat d'armée : quand le membre ACTIF d'un pion tombe, son successeur reprend les réserves
+## PARTAGÉES du groupe — MP/SP, emplacements de sorts, usages par rencontre/jour, charges et usages
+## des objets équipés, et l'économie d'actions du tour. Ses PV restent les SIENS : une créature
+## fraîche ne rapporte pas de nouvelles réserves au paquet (sinon chaque relève rendrait des
+## emplacements et des usages pleins, ce qui avantagerait les groupes nombreux).
+func reprendre_les_reserves_partagees_de(source: FicheEntite) -> void:
+	if source == null:
+		return
+	mp_actuels = source.mp_actuels
+	sp_actuels = source.sp_actuels
+	spell_slots_actuels.clear()
+	for slot in source.spell_slots_actuels:
+		spell_slots_actuels.append(slot)
+	usages_rencontre = source.usages_rencontre.duplicate(true)
+	usages_jour = source.usages_jour.duplicate(true)
+	actions_restantes = source.actions_restantes
+	minor_actions_restantes = source.minor_actions_restantes
+	mouvement_utilise = source.mouvement_utilise
+	for slot in equipement.keys():
+		var sien: FicheItem = source.equipement.get(slot)
+		var mien: FicheItem = equipement.get(slot)
+		if sien == null or mien == null:
+			continue
+		mien.charges_actuelles = sien.charges_actuelles
+		mien.usages_restants.clear()
+		for usage in sien.usages_restants:
+			mien.usages_restants.append(usage)
+
+
 ## Le poids d'un pouvoir pour cette créature, prêt à servir au tirage de l'IA.
 ##
 ## La table `ai_block` a le DERNIER MOT : si elle nomme ce pouvoir (par son nom ou son identifiant — la

@@ -404,6 +404,101 @@ func test_le_tour_reste_au_pion_quand_un_membre_tombe() -> void:
 	_fin("Quand un membre tombe, le suivant prend le pion à la même case et le tour reste au pion")
 
 
+## Combat d'armée : tuer le membre ACTIF d'un paquet ne doit pas rendre des réserves pleines.
+## Le successeur reprend les réserves PARTAGÉES du groupe (MP/SP, emplacements, usages, charges
+## d'objets, actions du tour) et garde seulement SES PV.
+func test_le_successeur_reprend_les_reserves_partagees_et_garde_ses_pv() -> void:
+	var titre := "Le successeur d'un pion reprend les réserves partagées du tombé et garde ses PV"
+	_debut(titre)
+	var avant := _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE)
+	var ecran: Variant = _une_partie(GameConstants.ModeDeCombat.TACTIQUE, 2, 2)
+	var heros: FicheEntite = ecran.equipe[0]
+	var unite: UniteGroupee = ecran._unite_de(heros)
+	if unite == null or unite.membres.size() < 2:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	var actif: FicheEntite = unite.get_actif()
+	var suivant: FicheEntite = null
+	for membre in unite.membres:
+		if membre != null and membre != actif and membre.est_vivant():
+			suivant = membre
+			break
+	if actif == null or suivant == null:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	# Des réserves bien distinctes sur les deux fiches : l'actif a DÉJÀ dépensé, le suivant est neuf.
+	actif.mp_actuels = 2
+	actif.sp_actuels = 1
+	actif.spell_slots_actuels[0] = 1
+	actif.usages_rencontre = {"essai_capacite": 1}
+	actif.usages_jour = {"essai_capacite": 2}
+	actif.actions_restantes = 0
+	actif.minor_actions_restantes = 0
+	actif.mouvement_utilise = true
+	suivant.mp_actuels = 9
+	suivant.sp_actuels = 8
+	suivant.spell_slots_actuels[0] = 4
+	suivant.usages_rencontre = {"essai_capacite": 5}
+	suivant.usages_jour = {"essai_capacite": 6}
+	suivant.actions_restantes = 1
+	suivant.minor_actions_restantes = 1
+	suivant.mouvement_utilise = false
+	# Les charges d'un objet équipé suivent aussi le groupe ; celui du suivant est intact.
+	var objet_use := FicheItem.new()
+	objet_use.nom = "Baguette de l'essai"
+	objet_use.charges_actuelles = 1
+	objet_use.usages_restants.append(1)
+	actif.equipement[GameConstants.SlotType.MAIN_D] = objet_use
+	var objet_neuf := FicheItem.new()
+	objet_neuf.nom = "Baguette de l'essai"
+	objet_neuf.charges_actuelles = 5
+	objet_neuf.usages_restants.append(4)
+	suivant.equipement[GameConstants.SlotType.MAIN_D] = objet_neuf
+	# PV individuels : le tombé n'a presque plus de PV, le suivant en a beaucoup.
+	actif.pv_max = 40
+	actif.pv_actuels = 10
+	suivant.pv_max = 60
+	suivant.pv_actuels = 45
+
+	actif.subir_degats(actif.pv_actuels + 1000)
+	ecran._laisser_le_corps(actif)
+
+	var nouveau: FicheEntite = unite.get_actif()
+	_egal(nouveau, suivant, "Le successeur est bien celui qui prend le pion")
+	if nouveau == null:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	_egal(nouveau.mp_actuels, 2, "Les MP dépensés du paquet passent au successeur")
+	_egal(nouveau.sp_actuels, 1, "Les SP dépensés du paquet passent au successeur")
+	_egal(nouveau.spell_slots_actuels[0], 1, "Les emplacements de sorts entamés passent au successeur")
+	_egal(int(nouveau.usages_rencontre.get("essai_capacite", -1)), 1,
+		"Les usages par rencontre entamés passent au successeur")
+	_egal(int(nouveau.usages_jour.get("essai_capacite", -1)), 2,
+		"Les usages journaliers entamés passent au successeur")
+	_egal(nouveau.actions_restantes, 0, "L'action standard déjà dépensée reste dépensée")
+	_egal(nouveau.minor_actions_restantes, 0, "L'action mineure déjà dépensée reste dépensée")
+	_verifier(nouveau.mouvement_utilise, "Le déplacement déjà consommé reste consommé")
+	var objet_repris: FicheItem = nouveau.equipement.get(GameConstants.SlotType.MAIN_D)
+	_verifier(objet_repris != null, "L'objet équipé du successeur reste en place")
+	if objet_repris != null:
+		_egal(objet_repris.charges_actuelles, 1, "Les charges de l'objet sont celles déjà dépensées")
+		_egal(objet_repris.usages_restants.size(), 1, "Le tableau d'usages de l'objet est conservé")
+		if not objet_repris.usages_restants.is_empty():
+			_egal(objet_repris.usages_restants[0], 1, "Les usages de l'objet sont ceux déjà dépensés")
+	_egal(nouveau.pv_actuels, 45, "Le successeur garde SES PV, pas ceux du tombé")
+	_egal(nouveau.pv_max, 60, "Sa réserve de PV maximale reste aussi la sienne")
+
+	ecran.queue_free()
+	_rendre_le_mode(avant)
+	_fin(titre)
+
+
 ## ==============================================================================
 ## 3. LE MODE STRATÉGIQUE N'EST PAS TOUCHÉ
 ## ==============================================================================
@@ -1085,10 +1180,11 @@ func test_les_degats_d_une_cible_unique_lancent_autant_de_fois_que_de_lanceurs()
 	_fin(titre)
 
 
-## B) Dégâts de ZONE : zone réduite de moitié, dégâts +20 %, X lancers pour X lanceurs, mais UN
-## SEUL jet de sauvegarde par créature adverse (le résultat vaut pour tous les lancers).
+## B) Dégâts de ZONE : zone réduite de moitié, dégâts STANDARDS (aucun +20 %), X lancers pour X
+## lanceurs, mais UN SEUL jet de sauvegarde par créature AFFECTÉE (le résultat vaut pour tous les
+## lancers). Le journal donne aussi le taux de sauvegardes réussies et les créatures affectées.
 func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_par_creature() -> void:
-	var titre := "B) Zone : moitié de zone, +20 % de dégâts, X lancers et une seule sauvegarde par créature"
+	var titre := "B) Zone : moitié de zone, dégâts standards, X lancers et une seule sauvegarde par créature"
 	_debut(titre)
 
 	var avant := _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE)
@@ -1131,18 +1227,17 @@ func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_p
 	_egal(regles_fixes.jets_de_sauvegarde, nb_creatures,
 		"Un seul jet de sauvegarde par créature adverse, quel que soit le nombre de lancers")
 	_verifier(nb_lanceurs > 1, "L'essai a bien plusieurs lanceurs dans le paquet")
-	# 10 dégâts +20 % = 12 par lancer ; deux lancers = 24 pour une créature qui rate, 12 pour
-	# celle qui réussit (moitié).
-	var par_lancer := int(float(10) * ReglesArmee.facteur_degats_de_zone())
+	# 10 dégâts STANDARDS par lancer : deux lancers = 20 pour une créature qui rate, 10 pour celle
+	# qui réussit (5 par lancer, moitié de la valeur tirée avant tout bonus).
+	var par_lancer := 10
+	var par_lancer_reussi := int(float(par_lancer) / 2.0)
 	var total_attendu := 0
 	for i in range(unite_monstre.membres.size()):
 		var membre: FicheEntite = unite_monstre.membres[i]
 		if membre == null:
 			continue
 		var a_rate: bool = not bool(regles_fixes.sauvegardes_reussies[i % regles_fixes.sauvegardes_reussies.size()])
-		var degats_membre := par_lancer * nb_lanceurs
-		if not a_rate:
-			degats_membre = int(float(degats_membre) / 2.0)
+		var degats_membre := (par_lancer if a_rate else par_lancer_reussi) * nb_lanceurs
 		total_attendu += degats_membre
 		_egal(membre.pv_actuels, 100 - degats_membre,
 			"La créature %d encaisse le total de tous les lancers, moitié si elle a réussi sa sauvegarde" % i)
@@ -1151,13 +1246,17 @@ func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_p
 		"Le journal donne le total de la zone (%s)" % ecran.label_journal.text
 	)
 	_verifier(
+		ecran.label_journal.text.contains(JournalDeCombat.mention_des_sauvegardes_et_des_affectees(2, 4, 4)),
+		"Le journal précise les sauvegardes réussies et les créatures affectées (%s)" % ecran.label_journal.text
+	)
+	_verifier(
 		ecran.label_journal.text.contains("(%d lancers)" % nb_lanceurs),
 		"…et le nombre de lancers (%s)" % ecran.label_journal.text
 	)
 	ecran.queue_free()
 
 	# Cas d'une sauvegarde qui ANNULE les dégâts : les créatures qui ont réussi ne prennent RIEN,
-	# celles qui ont raté prennent tout le cumul des lancers (+20 %).
+	# celles qui ont raté prennent tout le cumul des lancers, sans bonus de zone.
 	ecran = _une_partie(GameConstants.ModeDeCombat.TACTIQUE, 2, 4)
 	heros = ecran.equipe[0]
 	unite_hero = ecran._unite_de(heros)
@@ -1188,6 +1287,214 @@ func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_p
 			"Sauvegarde ANNULE : la créature %d ne prend rien si elle réussit, tout si elle rate" % i)
 	_verifier(ecran.label_journal.text.contains(JournalDeCombat.bilan_du_groupe(total_annule, 0)),
 		"Le journal compte le total réellement encaissé (%s)" % ecran.label_journal.text)
+	_verifier(
+		ecran.label_journal.text.contains(JournalDeCombat.mention_des_sauvegardes_et_des_affectees(2, 4, 4)),
+		"Le journal annonce 50 %% de sauvegardes réussies et 4 créatures affectées (%s)" % ecran.label_journal.text)
+
+	ecran.queue_free()
+	_rendre_le_mode(avant)
+	_fin(titre)
+
+
+## B, valeurs) La sauvegarde d'une créature d'une zone se juge sur la VALEUR TIRÉE, avant le bonus du
+## lanceur : moitié d'abord, puis bonus, puis mitigation. C'est l'ordre de tout le jeu (voir
+## `ApplicationEffets.degats_finaux_sur_les_pv`) ; l'ancien calcul qui coupait en deux le dégât DÉJÀ
+## augmenté du lanceur donnait un nombre différent dès qu'il y avait un bonus.
+func test_les_degats_de_zone_d_une_creature_qui_reussit_sa_sauvegarde_suivent_la_regle_de_la_moitie() -> void:
+	var titre := "B) Zone : la sauvegarde réussie coupe la valeur AVANT le bonus de dégâts du lanceur"
+	_debut(titre)
+
+	var avant := _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE)
+	var ecran: Variant = _une_partie(GameConstants.ModeDeCombat.TACTIQUE, 2, 2)
+	var heros: FicheEntite = ecran.equipe[0]
+	var unite_hero: UniteGroupee = ecran._unite_de(heros)
+	var monstre: FicheEntite = ecran.groupes[0].membres[0]
+	var unite_monstre: UniteGroupee = ecran._unite_de(monstre)
+	if unite_hero == null or unite_monstre == null:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	_mettre_les_pv_de_l_unite(unite_monstre, 100)
+	for membre_hero: FicheEntite in unite_hero.membres:
+		if membre_hero != null:
+			membre_hero.bonus_degats += 3
+	var bonus: int = heros.degats_augmentes(0, monstre)
+	_verifier(bonus > 0, "Le lanceur porte un bonus de dégâts pour l'essai")
+
+	var effet := _effet_d_essai(GameConstants.Effect.DAMAGE, "10")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet.si_reussite = GameConstants.EffetSauvegarde.DEMI_DEGATS
+	var cap := _capacite_d_essai("Souffle avec bonus de l'essai", effet)
+	cap.forme_de_zone = GameConstants.FormeDeZone.BURST
+	cap.taille_de_zone = 4
+
+	# Le crash signalé : `IaDeMonstre` rend un Array NU dans `choix["cibles"]`, que GDScript refuse
+	# d'affecter à un `Array[FicheEntite]` — `_cibles_du_choix` le convertit et écarte le reste.
+	var cibles_brutes: Array = [monstre, "pas une fiche"] as Array
+	var cibles_typees: Array[FicheEntite] = ecran._cibles_du_choix({"cibles": cibles_brutes})
+	_egal(cibles_typees.size(), 1, "Un choix d'IA rend une liste typée, sans les intrus")
+	if not cibles_typees.is_empty():
+		_egal(cibles_typees[0], monstre, "…et elle garde la cible du choix")
+
+	var regles_fixes := ReglesFixes.new()
+	regles_fixes.sauvegardes_reussies = [false, true] as Array[bool]
+	ecran.regles = regles_fixes
+	ecran.unite_active = heros
+	ActionsDeCombat.reinitialiser_le_tour(heros)
+	ecran.pouvoir_choisi = { "capacite": cap }
+	_verifier(ecran._lancer_sur([monstre] as Array[FicheEntite]), "La capacité de zone avec bonus part")
+	var nb_lanceurs: int = unite_hero.nombre_de_vivants()
+	var valeur := 10
+	var par_lancer_rate := valeur + bonus
+	var par_lancer_reussi := int(float(valeur) / 2.0) + bonus
+	_verifier(par_lancer_reussi != int(float(par_lancer_rate) / 2.0),
+		"L'essai distingue bien la moitié AVANT bonus de la moitié APRÈS bonus")
+	for i in range(unite_monstre.membres.size()):
+		var membre: FicheEntite = unite_monstre.membres[i]
+		if membre == null:
+			continue
+		var reussi: bool = bool(regles_fixes.sauvegardes_reussies[i % regles_fixes.sauvegardes_reussies.size()])
+		var attendu := (par_lancer_reussi if reussi else par_lancer_rate) * nb_lanceurs
+		_egal(membre.pv_actuels, 100 - attendu,
+			"La créature %d encaisse la valeur de chaque lancer, moitié avant bonus si elle réussit" % i)
+
+	ecran.queue_free()
+	_rendre_le_mode(avant)
+	_fin(titre)
+
+
+## B, plafond) Le nombre de créatures affectées par une zone est plafonné au ratio attaquant /
+## défenseur : X lanceurs × Y' CASES de la surface de la zone effective (la forme réduite, comptée
+## en cases couvertes — pas son rayon). Les créatures hors plafond ne font même pas de jet de
+## sauvegarde et gardent tous leurs PV.
+func test_une_zone_plafonne_les_creatures_affectees_au_ratio_attaquants_surface() -> void:
+	var titre := "B) Zone : plafond de créatures affectées = X lanceurs × Y' cases de surface"
+	_debut(titre)
+
+	var avant := _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE)
+	var second_groupe := {
+		"fiche": _un_monstre("Second Griffu"),
+		"quantite": 20,
+		"distance": GameConstants.Distance.CLOSE,
+	}
+	# UN lanceur : avec une surface réduite de quelques cases, le plafond tombe sous les 30 créatures.
+	var ecran: Variant = _une_partie(GameConstants.ModeDeCombat.TACTIQUE, 1, 10, [second_groupe])
+	var heros: FicheEntite = ecran.equipe[0]
+	var unite_hero: UniteGroupee = ecran._unite_de(heros)
+	if unite_hero == null or ecran.groupes.size() < 2:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	var unite_a: UniteGroupee = ecran._unite_de(ecran.groupes[0].membres[0])
+	var unite_b: UniteGroupee = ecran._unite_de(ecran.groupes[1].membres[0])
+	if unite_a == null or unite_b == null:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	_mettre_les_pv_de_l_unite(unite_a, 100)
+	_mettre_les_pv_de_l_unite(unite_b, 100)
+
+	var effet := _effet_d_essai(GameConstants.Effect.DAMAGE, "10")
+	effet.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet.si_reussite = GameConstants.EffetSauvegarde.DEMI_DEGATS
+	var cap := _capacite_d_essai("Souffle plafonné de l'essai", effet)
+	cap.forme_de_zone = GameConstants.FormeDeZone.BURST
+	# Taille brute 2 → réduite 1 : un burst d'UN anneau couvre PLUSIEURS cases sur la grille
+	# hexagonale (le centre et ses voisins), et c'est cette SURFACE en cases qui compte.
+	cap.taille_de_zone = 2
+	var taille_reduite := ReglesArmee.taille_de_zone_armee(cap)
+	_egal(taille_reduite, 1, "La taille réduite du burst de l'essai vaut 1")
+	var centre := Vector2i(int(ecran.plateau.largeur) / 2, int(ecran.plateau.hauteur) / 2)
+	var cases: Array[Vector2i] = []
+	for cellule in ReglesTactiques.cases_d_une_forme(
+			cap.forme_de_zone, ecran._taille_de_zone(cap), centre, centre, Vector2i.ZERO, ecran.plateau):
+		if ecran.plateau.est_dans_la_carte(cellule):
+			cases.append(cellule)
+	var surface: int = ecran._surface_de_la_zone(cap, cases)
+	_verifier(surface > taille_reduite,
+		"La surface en cases (%d) dépasse la taille/rayon réduit (%d)" % [surface, taille_reduite])
+	var nb_lanceurs: int = unite_hero.nombre_de_vivants()
+	var plafond: int = ReglesArmee.creatures_maximales_affectees(nb_lanceurs, surface)
+	_egal(plafond, nb_lanceurs * surface,
+		"Le plafond vaut X × Y' (X lanceurs, Y' = surface en cases de la zone réduite)")
+	_verifier(plafond < unite_a.nombre_de_vivants() + unite_b.nombre_de_vivants(),
+		"Le plafond coupe bien les 30 créatures des deux paquets (%d affectées au plus)" % plafond)
+	var repartition: Array[int] = ReglesArmee.repartir_les_creatures_affectees([10, 20] as Array, plafond)
+	_egal(repartition[0] + repartition[1], plafond,
+		"Le total affecté ne dépasse pas le plafond")
+	_verifier(repartition[0] > 0 and repartition[1] > 0,
+		"Chaque paquet non vide reçoit une part des créatures affectées")
+
+	var vivants_a: Array[FicheEntite] = unite_a.get_vivants()
+	var vivants_b: Array[FicheEntite] = unite_b.get_vivants()
+	var motif: Array[bool] = []
+	for i in range(plafond):
+		motif.append(i % 2 == 0)
+	var regles_fixes := ReglesFixes.new()
+	regles_fixes.sauvegardes_reussies = motif
+	ecran.regles = regles_fixes
+	ecran.unite_active = heros
+	ActionsDeCombat.reinitialiser_le_tour(heros)
+	ecran.pouvoir_choisi = { "capacite": cap }
+	ecran.label_journal.text = ""
+	var rep_a: FicheEntite = unite_a.get_actif()
+	var rep_b: FicheEntite = unite_b.get_actif()
+	_verifier(ecran._lancer_sur([rep_a, rep_b] as Array[FicheEntite], cases),
+		"La capacité de zone part sur les deux paquets")
+	_egal(regles_fixes.jets_de_sauvegarde, plafond,
+		"Seules les créatures sous le plafond font un jet de sauvegarde")
+
+	var par_lancer := 10
+	var par_lancer_reussi := int(float(par_lancer) / 2.0)
+	var part_a: int = repartition[0]
+	var part_b: int = repartition[1]
+	var curseur := 0
+	var total_a := 0
+	var reussites_a := 0
+	for i in range(vivants_a.size()):
+		if i < part_a:
+			var reussi := bool(motif[curseur])
+			curseur += 1
+			if reussi:
+				reussites_a += 1
+			var degats := (par_lancer_reussi if reussi else par_lancer) * nb_lanceurs
+			total_a += degats
+			_egal(vivants_a[i].pv_actuels, 100 - degats,
+				"Paquet A, créature %d : affectée sous le plafond" % i)
+		else:
+			_egal(vivants_a[i].pv_actuels, 100,
+				"Paquet A, créature %d : hors plafond, intacte" % i)
+	var total_b := 0
+	var reussites_b := 0
+	for i in range(vivants_b.size()):
+		if i < part_b:
+			var reussi := bool(motif[curseur])
+			curseur += 1
+			if reussi:
+				reussites_b += 1
+			var degats := (par_lancer_reussi if reussi else par_lancer) * nb_lanceurs
+			total_b += degats
+			_egal(vivants_b[i].pv_actuels, 100 - degats,
+				"Paquet B, créature %d : affectée sous le plafond" % i)
+		else:
+			_egal(vivants_b[i].pv_actuels, 100,
+				"Paquet B, créature %d : hors plafond, intacte" % i)
+
+	_verifier(ecran.label_journal.text.contains(JournalDeCombat.bilan_du_groupe(total_a, 0)),
+		"Le journal compte les dégâts du paquet A (%s)" % ecran.label_journal.text)
+	_verifier(ecran.label_journal.text.contains(JournalDeCombat.bilan_du_groupe(total_b, 0)),
+		"Le journal compte les dégâts du paquet B (%s)" % ecran.label_journal.text)
+	_verifier(ecran.label_journal.text.contains(
+		JournalDeCombat.mention_des_sauvegardes_et_des_affectees(reussites_a, part_a, part_a)),
+		"Le journal du paquet A donne son taux de sauvegardes réussies et %d créatures affectées (%s)"
+		% [part_a, ecran.label_journal.text])
+	_verifier(ecran.label_journal.text.contains(
+		JournalDeCombat.mention_des_sauvegardes_et_des_affectees(reussites_b, part_b, part_b)),
+		"Le journal du paquet B donne son taux de sauvegardes réussies et %d créatures affectées (%s)"
+		% [part_b, ecran.label_journal.text])
 
 	ecran.queue_free()
 	_rendre_le_mode(avant)

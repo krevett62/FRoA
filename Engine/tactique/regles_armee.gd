@@ -12,8 +12,9 @@ extends RefCounted
 ##   • une arme À DISTANCE maniée au corps à corps divise les dégâts par deux
 ##     (`FACTEUR_ARME_A_DISTANCE_AU_CONTACT`) ;
 ##   • une CAPACITÉ SPÉCIALE annule cette pénalité (`FicheCapacite.ignore_la_penalite_de_contact`) ;
-##   • une capacité de DÉGÂTS DE ZONE voit sa zone réduite de moitié et ses dégâts augmentés de 20 %,
-##     et un paquet de X lanceurs la lance X fois avec UN SEUL jet de sauvegarde par cible ;
+##   • une capacité de DÉGÂTS DE ZONE voit sa zone réduite de moitié (dégâts standards, sans bonus),
+##     un paquet de X lanceurs la lance X fois avec UN SEUL jet de sauvegarde par créature affectée,
+##     et elle ne touche au plus que X × Y' créatures (Y' = SURFACE en cases de la zone effective) ;
 ##   • un BOOST ne vise que le lanceur (`self`) ;
 ##   • une MALÉDICTION ou un STATUT sur un paquet demande au moins 25 % de ses effectifs en lanceurs,
 ##     et au moins 25 % de ses effectifs doivent rater leur sauvegarde pour que TOUT le paquet soit affecté.
@@ -90,8 +91,8 @@ enum FamilleDeCapacite {
 	## Dégâts sur une cible unique : chaque créature du paquet lance, avec son jet d'attaque et ses
 	## dégâts à elle, comme une attaque de groupe.
 	DEGATS_CIBLE_UNIQUE,
-	## Dégâts de zone : zone réduite de moitié, dégâts +20 %, X lancers pour X lanceurs, un seul jet de
-	## sauvegarde par cible adverse.
+	## Dégâts de zone : zone réduite de moitié, dégâts standards, X lancers pour X lanceurs, un seul
+	## jet de sauvegarde par cible adverse et un plafond de créatures affectées (X × taille réduite).
 	DEGATS_ZONE,
 	## Renfort : ne vise que le lanceur (`self`) en mode tactique.
 	BOOST,
@@ -106,8 +107,6 @@ enum FamilleDeCapacite {
 const SEUIL_DE_PAQUET: float = 0.25
 ## Ce que devient la taille d'une zone de dégâts en mode armée : la moitié (les paquets sont compacts).
 const REDUCTION_DE_ZONE: float = 0.5
-## Ce que gagnent les dégâts d'une zone en mode armée : +20 %.
-const BONUS_DEGATS_DE_ZONE: float = 1.2
 
 
 ## La famille de cette capacité pour les règles de paquet. On lit les effets DÉCLARÉS (base et touche),
@@ -169,9 +168,51 @@ static func taille_de_zone_armee(cap: FicheCapacite) -> int:
 	return maxi(1, int(float(cap.taille_de_zone) * REDUCTION_DE_ZONE))
 
 
-## Le facteur de dégâts d'une capacité de zone en mode armée : +20 %.
-static func facteur_degats_de_zone() -> float:
-	return BONUS_DEGATS_DE_ZONE
+## Le nombre MAXIMUM de créatures qu'une attaque de zone d'un paquet de X lanceurs peut toucher :
+## X × Y', où Y' est la SURFACE EN CASES de la zone effective (la forme réduite de moitié en
+## TACTIQUE, comptée en cases réellement couvertes — pas son rayon ni sa taille de fiche). Sans ce
+## plafond, un mage seul pourrait faucher un millier de gobelins avec une boule de feu.
+static func creatures_maximales_affectees(nombre_de_lanceurs: int, surface_de_la_zone: int) -> int:
+	if nombre_de_lanceurs <= 0 or surface_de_la_zone <= 0:
+		return 0
+	return nombre_de_lanceurs * surface_de_la_zone
+
+
+## Répartit le plafond de créatures affectées entre les paquets cibles, proportionnellement à leurs
+## effectifs (méthode des quotients, déterministe). Chaque paquet non vide reçoit au moins une
+## créature quand le plafond le permet ; le résultat ne dépasse jamais la taille d'un paquet.
+static func repartir_les_creatures_affectees(tailles_des_paquets: Array, plafond: int) -> Array[int]:
+	var parts: Array[int] = []
+	var total := 0
+	for taille_variant in tailles_des_paquets:
+		var taille := maxi(0, int(taille_variant))
+		parts.append(0)
+		total += taille
+	if total <= 0 or plafond <= 0:
+		return parts
+	var restant := mini(plafond, total)
+	for i in range(parts.size()):
+		if restant <= 0:
+			break
+		if int(tailles_des_paquets[i]) > 0:
+			parts[i] = 1
+			restant -= 1
+	while restant > 0:
+		var meilleur := -1
+		var meilleur_ratio := -1.0
+		for i in range(parts.size()):
+			var taille := maxi(0, int(tailles_des_paquets[i]))
+			if parts[i] >= taille:
+				continue
+			var ratio := float(taille) / float(parts[i] + 1)
+			if ratio > meilleur_ratio:
+				meilleur_ratio = ratio
+				meilleur = i
+		if meilleur < 0:
+			break
+		parts[meilleur] += 1
+		restant -= 1
+	return parts
 
 
 ## Le nombre de créatures du paquet adverse qu'il faut au moins atteindre : 25 % de ses effectifs,
