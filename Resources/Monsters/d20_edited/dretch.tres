@@ -54,6 +54,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_lk4ju"]
 script = ExtResource("1_pwfwy")
 nom = "Fetid Cloud (1/Day)"
+forme_de_zone = 5
+taille_de_zone = 2
 description = "A 10-foot radius of disgusting green gas extends out from the dretch. The gas spreads around corners, and its area is lightly obscured. It lasts for 1 minute or until a strong wind disperses it. Any creature that starts its turn in that area must succeed on a DC 11 Constitution saving throw or be poisoned until the start of its next turn. While poisoned in this way, the target can take either an action or a bonus action on its turn, not both, and can't take reactions.
 (jet de sauvegarde de Constitution DD 11, inflige Poison)"
 categorie = "Compétence"

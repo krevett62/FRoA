@@ -44,6 +44,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_j60hy"]
 script = ExtResource("1_60dn2")
 nom = "Cold Breath"
+forme_de_zone = 4
+taille_de_zone = 6
 description = "The yeti exhales a 30-foot cone of frigid air. Each creature in that area must make a DC 18 Constitution saving throw, taking 45 (10d8) cold damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Constitution DD 18, 10d8, Froid)"
 categorie = "Compétence"

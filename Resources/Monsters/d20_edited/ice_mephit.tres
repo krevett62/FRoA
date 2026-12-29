@@ -46,6 +46,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_edpqi"]
 script = ExtResource("1_h1nyl")
 nom = "Frost Breath"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "The mephit exhales a 15-foot cone of cold air. Each creature in that area must succeed on a DC 10 Dexterity saving throw, taking 5 (2d4) cold damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 10, 2d4, Froid)"
 categorie = "Compétence"

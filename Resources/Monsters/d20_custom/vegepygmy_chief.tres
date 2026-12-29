@@ -70,6 +70,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_mss3p"]
 script = ExtResource("1_1odgs")
 nom = "Spores"
+forme_de_zone = 5
+taille_de_zone = 3
 description = "A 15-foot-radius cloud of toxic spores extends out from the vegepygmy. The spores spread around corners. Each creature in that area that isn't a plant must succeed on a DC 12 Constitution saving throw or be poisoned. While poisoned in this way, a target takes 9 (2d8) poison damage at the start of each of its turns. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
 (jet de sauvegarde de Constitution DD 12, 2d8, Poison)"
 categorie = "Compétence"

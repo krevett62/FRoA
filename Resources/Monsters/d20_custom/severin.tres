@@ -56,6 +56,9 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_1o15o"]
 script = ExtResource("1_hys5m")
 nom = "Scorching Burst"
+forme_de_zone = 5
+taille_de_zone = 1
+range_squares = 6
 description = "Severin chooses a point he can see within 60 feet of him. Each creature within 5 feet of that point must make a DC 17 Dexterity saving throw, taking 18 (4d8) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 17, 4d8, Feu)"
 categorie = "Compétence"

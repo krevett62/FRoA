@@ -88,6 +88,8 @@ dd_fixe = 15
 [sub_resource type="Resource" id="Resource_pqn3w"]
 script = ExtResource("1_1466u")
 nom = "Fire Breath"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "The veteran exhales fire in a 15-foot cone. Each creature in that area must make a DC 15 Dexterity saving throw, taking 24 (7d6) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 15, 7d6, Feu)"
 categorie = "Compétence"

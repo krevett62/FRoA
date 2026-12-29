@@ -61,6 +61,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_4d7gs"]
 script = ExtResource("1_dvebt")
 nom = "Fire Breath"
+forme_de_zone = 4
+taille_de_zone = 6
 description = "The dragon exhales fire in a 30-foot cone. Each creature in that area must make a DC 17 Dexterity saving throw, taking 56 (16d6) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 17, 16d6, Feu)"
 categorie = "Compétence"

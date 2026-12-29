@@ -78,6 +78,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_0flt5"]
 script = ExtResource("1_goywl")
 nom = "Fire Breath"
+forme_de_zone = 4
+taille_de_zone = 18
 description = "The dragon exhales fire in a 90-foot cone. Each creature in that area must make a DC 24 Dexterity saving throw, taking 91 (26d6) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 24, 26d6, Feu)"
 categorie = "Compétence"
@@ -129,6 +131,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_4avrn"]
 script = ExtResource("1_goywl")
 nom = "Wing Attack (Costs 2 Actions)"
+forme_de_zone = 5
+taille_de_zone = 3
 description = "The dragon beats its wings. Each creature within 15 ft. of the dragon must succeed on a DC 25 Dexterity saving throw or take 17 (2d6 + 10) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
 (jet de sauvegarde de Dextérité DD 25, 2d6 + 10, Contondant)"
 categorie = "Compétence"

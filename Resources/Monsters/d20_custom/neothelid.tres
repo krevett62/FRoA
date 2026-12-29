@@ -81,6 +81,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_77xmp"]
 script = ExtResource("1_sflfg")
 nom = "Acid Breath"
+forme_de_zone = 4
+taille_de_zone = 12
 description = "The neothelid exhales acid in a 60-foot cone. Each creature in that area must make a DC 18 Dexterity saving throw, taking 35 (10d6) acid damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 18, 10d6, Acide)"
 categorie = "Compétence"

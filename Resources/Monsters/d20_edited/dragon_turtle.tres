@@ -71,6 +71,8 @@ dd_fixe = 18
 [sub_resource type="Resource" id="Resource_74c1r"]
 script = ExtResource("1_qmw30")
 nom = "Steam Breath"
+forme_de_zone = 4
+taille_de_zone = 12
 description = "The dragon turtle exhales scalding steam in a 60-foot cone. Each creature in that area must make a DC 18 Constitution saving throw, taking 52 (15d6) fire damage on a failed save, or half as much damage on a successful one. Being underwater doesn't grant resistance against this damage.
 (jet de sauvegarde de Constitution DD 18, 15d6, Feu)"
 categorie = "Compétence"

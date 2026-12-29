@@ -67,6 +67,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_womwp"]
 script = ExtResource("1_tyl6d")
 nom = "Fire Spray"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "From its fire lance, the duergar shoots a 15-foot cone of fire or a line of fire 30 feet long and 5 feet wide. Each creature in that area must make a DC 12 Dexterity saving throw, taking 10 (3d6) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 12, 3d6, Feu)"
 categorie = "Compétence"

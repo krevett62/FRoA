@@ -64,6 +64,9 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_chldp"]
 script = ExtResource("1_fu0ne")
 nom = "Hellfire Orb (1/day)"
+forme_de_zone = 5
+taille_de_zone = 4
+range_squares = 12
 description = "The death knight hurls a magical ball of fire that explodes at a point it can see within 120 feet of it. Each creature in a 20-foot-radius sphere centered on that point must make a DC 18 Dexterity saving throw. The sphere spreads around corners. A creature takes 35 (10d6) fire damage and 35 (10d6) necrotic damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 18, 10d6, Feu)"
 categorie = "Compétence"

@@ -41,6 +41,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_kh7uj"]
 script = ExtResource("1_xa2de")
 nom = "Blinding Breath"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "The mephit exhales a 15-foot cone of blinding dust. Each creature in that area must succeed on a DC 10 Dexterity saving throw or be blinded for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
 (jet de sauvegarde de Dextérité DD 10, inflige Aveuglement)"
 categorie = "Compétence"

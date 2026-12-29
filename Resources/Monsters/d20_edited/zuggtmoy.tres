@@ -56,6 +56,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_nwodp"]
 script = ExtResource("1_gjrkp")
 nom = "Mind Control Spores"
+forme_de_zone = 5
+taille_de_zone = 4
 description = "Zuggtmoy releases spores that burst out in a cloud that fills a 20-foot-radius sphere centered on her, and it lingers for 1 minute. Humanoids and beasts in the cloud when it appears, or that enter it later, must make a DC 19 Wisdom saving throw. On a successful save, the creature can't be infected by these spores for 24 hours. On a failed save, the creature is infected with a disease called the influence of Zuggtmoy for 24 hours. While infected, the creature is charmed by her and can't be reinfected by these spores.
 (jet de sauvegarde de Sagesse DD 19, inflige Charme)"
 categorie = "Compétence"

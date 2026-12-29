@@ -37,6 +37,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_eqeaa"]
 script = ExtResource("1_xttym")
 nom = "Cold Breath"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "The wolf exhales a blast of freezing wind in a 15-foot cone. Each creature in that area must make a DC 12 Dexterity saving throw, taking 18 (4d8) cold damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 12, 4d8, Froid)"
 categorie = "Compétence"

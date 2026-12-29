@@ -51,6 +51,8 @@ dd_fixe = 24
 [sub_resource type="Resource" id="Resource_kbk3j"]
 script = ExtResource("1_j4npw")
 nom = "Thundercrack"
+forme_de_zone = 5
+taille_de_zone = 20
 description = "Yan-C-Bin unleashes a terrible thundercrack in a 100-foot- radius sphere centered on himself. All other creatures in the area must succeed on a DC 24 Constitution saving throw or take 31 (9d6) thunder damage and be deafened for 1 minute. On a successful save, a creature takes half as much damage and is deafened until the start of Yan-C-Bin's next turn.
 (jet de sauvegarde de Constitution DD 24, 9d6, Sonique)"
 categorie = "Compétence"

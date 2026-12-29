@@ -54,6 +54,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_1oxm8"]
 script = ExtResource("1_64cic")
 nom = "Acid Breath"
+forme_de_zone = 6
+taille_de_zone = 8
 description = "Acid Breath. The dragon exhales acid in an 40-foot line that is 5 feet wide. Each creature in that line must make a DC 14 Dexterity saving throw, taking 40 (9d8) acid damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 14, 9d8, Acide)"
 categorie = "Compétence"

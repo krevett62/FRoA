@@ -71,6 +71,9 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_aiw6b"]
 script = ExtResource("1_24csd")
 nom = "Poisonous Cloud (2/Day)"
+forme_de_zone = 5
+taille_de_zone = 4
+range_squares = 5
 description = "Poison gas fills a 20-foot-radius sphere centered on a point Neronvain can see within 50 feet of him. The gas spreads around corners and remains until the start of Neronvain's next turn. Each creature that starts its turn in the gas must succeed on a DC 16 Constitution saving throw or be poisoned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
 (jet de sauvegarde de Constitution DD 16, inflige Poison)"
 categorie = "Compétence"

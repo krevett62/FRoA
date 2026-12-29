@@ -56,6 +56,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_8bom0"]
 script = ExtResource("1_kqusd")
 nom = "Hypnosis"
+forme_de_zone = 4
+taille_de_zone = 6
 description = "The morkoth projects a 30-foot cone of magical energy. Each creature in that area must make a DC 17 Wisdom saving throw. On a failed save, the creature is charmed by the morkoth for 1 minute. While charmed in this way, the target tries to get as close to the morkoth as possible, using its actions to Dash until it is within 5 feet of the morkoth. A charmed target can repeat the saving throw at the end of each of its turns and whenever it takes damage, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature has advantage on saving throws against the morkoth's Hypnosis for 24 hours.
 (jet de sauvegarde de Sagesse DD 17, inflige Charme)"
 categorie = "Compétence"

@@ -78,6 +78,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_64rb6"]
 script = ExtResource("1_m5qfb")
 nom = "Lightning Breath"
+forme_de_zone = 6
+taille_de_zone = 18
 description = "The dracolich exhales lightning in a 90-foot line that is 5 feet wide. Each creature in that line must make a DC 20 Dexterity saving throw, taking 66 (12d10) lightning damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 20, 12d10, Électricité)"
 categorie = "Compétence"
@@ -129,6 +131,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_c0ye6"]
 script = ExtResource("1_m5qfb")
 nom = "Wing Attack (Costs 2 Actions)"
+forme_de_zone = 5
+taille_de_zone = 2
 description = "The dracolich beats its tattered wings. Each creature within 10 ft. of the dracolich must succeed on a DC 21 Dexterity saving throw or take 14 (2d6 + 7) bludgeoning damage and be knocked prone. After beating its wings this way, the dracolich can fly up to half its flying speed.
 (jet de sauvegarde de Dextérité DD 21, 2d6 + 7, Contondant)"
 categorie = "Compétence"

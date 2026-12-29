@@ -57,6 +57,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_btgkm"]
 script = ExtResource("1_a8hd4")
 nom = "Spores"
+forme_de_zone = 5
+taille_de_zone = 3
 description = "A 15-foot-radius cloud of toxic spores extends out from the vrock. The spores spread around corners. Each creature in that area must succeed on a DC 14 Constitution saving throw or become poisoned. While poisoned in this way, a target takes 5 (1d10) poison damage at the start of each of its turns. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. Emptying a vial of holy water on the target also ends the effect on it.
 (jet de sauvegarde de Constitution DD 14, 1d10, Poison, inflige Poison)"
 categorie = "Compétence"
@@ -81,6 +83,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_5tne8"]
 script = ExtResource("1_a8hd4")
 nom = "Stunning Screech (1/Day)"
+forme_de_zone = 5
+taille_de_zone = 4
 description = "The vrock emits a horrific screech. Each creature within 20 feet of it that can hear it and that isn't a demon must succeed on a DC 14 Constitution saving throw or be stunned until the end of the vrock's next turn .
 (jet de sauvegarde de Constitution DD 14, inflige Étourdissement)"
 categorie = "Compétence"

@@ -61,6 +61,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_3po1p"]
 script = ExtResource("1_ilgsp")
 nom = "Cold Breath"
+forme_de_zone = 4
+taille_de_zone = 6
 description = "The dragon exhales an icy blast in a 30-foot cone. Each creature in that area must make a DC 15 Constitution saving throw, taking 45 (10d8) cold damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Constitution DD 15, 10d8, Froid)"
 categorie = "Compétence"

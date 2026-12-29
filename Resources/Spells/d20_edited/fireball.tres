@@ -8,6 +8,8 @@
 script = ExtResource("1_k3geo")
 type_degats = 3
 formule = "8d6"
+sauvegarde = 2
+si_reussite = 2
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()

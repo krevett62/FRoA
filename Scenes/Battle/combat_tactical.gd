@@ -3542,7 +3542,8 @@ func _blesser_un_membre_du_paquet(membre: FicheEntite, degats: int) -> int:
 ##     se répartissent sur le paquet visé comme une attaque de groupe ;
 ##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone`), dégâts standards, X lancers
 ##     pour X lanceurs, UN SEUL jet de sauvegarde par créature affectée (tous les lancers partagent
-##     le résultat de ce jet) et au plus X × Y' créatures affectées (Y' = taille réduite) ;
+##     le résultat de ce jet) et au plus X × Y' créatures affectées (Y' = surface en cases de la
+##     zone réduite) ;
 ##   • D/E — malédiction ou état : un seul paquet, au moins 25 % de ses effectifs en lanceurs ET en
 ##     sauvegardes ratées ; quand le seuil est atteint, tout le paquet est affecté.
 func _lancer_en_groupe(
@@ -3572,6 +3573,15 @@ func _lancer_en_groupe(
 	var lanceurs := _membres_vivants_de_l_unite(unite_active)
 	if lanceurs.is_empty():
 		lanceurs = [unite_active] as Array[FicheEntite]
+	# LE NOMBRE DE LANCERS EST CELUI DES LANCEURS DU PAQUET au moment du lancer : même si la zone
+	# achève toutes ses cibles avant le dernier lanceur, le paquet a bien lancé X fois (le journal ne
+	# doit pas annoncer « 7 lancers » pour un paquet de 9 mages).
+	var nombre_de_lancers := 0
+	for lanceur_compte in lanceurs:
+		if lanceur_compte != null and lanceur_compte.est_vivant():
+			nombre_de_lancers += 1
+	if nombre_de_lancers <= 0:
+		nombre_de_lancers = 1
 	var verbe := JournalDeCombat.verbe_de_capacite(_est_un_heros(unite_active))
 	var nom_lanceur := _nom_colore_du_pion(unite_active)
 
@@ -3591,14 +3601,12 @@ func _lancer_en_groupe(
 			"niveau_slot_paye": niveau_paye,
 			"repartiteur_degats": repartiteur,
 		}
-		var lancements := 0
 		for lanceur in lanceurs:
 			if lanceur == null or not lanceur.est_vivant():
 				continue
 			var cible_active := _actif_de_l_unite_ou_repli(unite_cible, cible0)
 			if cible_active == null or not cible_active.est_vivant():
 				break
-			lancements += 1
 			var rapport := ActionsDeCombat.lancer_une_capacite(
 				regles, lanceur, cap, [cible_active] as Array[FicheEntite], niveau_paye, null, equipe, contexte
 			)
@@ -3607,7 +3615,7 @@ func _lancer_en_groupe(
 		_dire(JournalDeCombat.ligne_capacite_de_paquet(
 			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe,
 			JournalDeCombat.bilan_du_groupe(int(cumul["degats"]), int(cumul["pertes"])),
-			lancements, _l_unite_est_encore_debout(unite_cible, cible0)
+			nombre_de_lancers, _l_unite_est_encore_debout(unite_cible, cible0)
 		))
 
 	elif famille == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE:
@@ -3622,7 +3630,7 @@ func _lancer_en_groupe(
 		# affectées au TOTAL, tous paquets confondus. Il est réparti proportionnellement entre les
 		# paquets cibles ; chaque paquet non vide reçoit au moins une créature quand le plafond le permet.
 		var plafond_zone := ReglesArmee.creatures_maximales_affectees(
-			lanceurs.size(), _surface_de_la_zone(cap, cases))
+			nombre_de_lancers, _surface_de_la_zone(cap, cases))
 		var tailles_des_paquets: Array[int] = []
 		for cible_pour_taille in cibles0:
 			var unite_pour_taille := _unite_de(cible_pour_taille)
@@ -3666,7 +3674,6 @@ func _lancer_en_groupe(
 			var jets_de_sauvegarde := affectes.size() if effet_avec_sauvegarde else 0
 			var degats_totaux := 0
 			var pertes := 0
-			var lancements := 0
 			for lanceur in lanceurs:
 				if lanceur == null or not lanceur.est_vivant():
 					continue
@@ -3710,7 +3717,6 @@ func _lancer_en_groupe(
 				)
 				if not bool(rapport.get("valide", false)):
 					break
-				lancements += 1
 				var degats_du_lancer := int(capture["degats"])
 				var entrees: Array = valeurs_des_effets.get("entrees", [])
 				for membre in vivants:
@@ -3746,7 +3752,7 @@ func _lancer_en_groupe(
 			detail += JournalDeCombat.mention_des_sauvegardes_et_des_affectees(
 				sauvegardes_reussies, jets_de_sauvegarde, affectes.size())
 			_dire(JournalDeCombat.ligne_capacite_de_paquet(
-				nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, lancements,
+				nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, nombre_de_lancers,
 				_l_unite_est_encore_debout(unite_cible, cible0)
 			))
 

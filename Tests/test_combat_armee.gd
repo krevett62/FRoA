@@ -1296,6 +1296,61 @@ func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_p
 	_fin(titre)
 
 
+## B) Une zone qui achève toutes ses cibles avant le dernier lanceur garde quand même le compte
+## des X lanceurs du paquet dans le journal : le paquet a lancé X fois, pas seulement les lancers
+## qui avaient encore une cible vivante.
+func test_une_zone_qui_acheve_ses_cibles_compte_quand_meme_tous_les_lanceurs_du_paquet() -> void:
+	var titre := "B) Zone : X lancers annoncés même si les cibles tombent avant le dernier lanceur"
+	_debut(titre)
+
+	var avant := _poser_le_mode(GameConstants.ModeDeCombat.TACTIQUE)
+	var ecran: Variant = _une_partie(GameConstants.ModeDeCombat.TACTIQUE, 4, 3)
+	var heros: FicheEntite = ecran.equipe[0]
+	var unite_hero: UniteGroupee = ecran._unite_de(heros)
+	var monstre: FicheEntite = ecran.groupes[0].membres[0]
+	var unite_monstre: UniteGroupee = ecran._unite_de(monstre)
+	if unite_hero == null or unite_monstre == null:
+		ecran.queue_free()
+		_rendre_le_mode(avant)
+		_fin(titre)
+		return
+	var par_lancer := 10
+	var pv_des_cibles := par_lancer + int(float(par_lancer) / 2.0)
+	_mettre_les_pv_de_l_unite(unite_monstre, pv_des_cibles)
+	var nb_creatures: int = unite_monstre.nombre_de_vivants()
+	var nb_lanceurs: int = unite_hero.nombre_de_vivants()
+	_verifier(nb_lanceurs > 2, "L'essai a plus de lanceurs que de lancers utiles")
+	var effet := _effet_d_essai(GameConstants.Effect.DAMAGE, str(par_lancer))
+	var cap := _capacite_d_essai("Zone qui achève ses cibles", effet)
+	cap.forme_de_zone = GameConstants.FormeDeZone.BURST
+	cap.taille_de_zone = 4
+	var regles_fixes := ReglesFixes.new()
+	ecran.regles = regles_fixes
+	ecran.unite_active = heros
+	ActionsDeCombat.reinitialiser_le_tour(heros)
+	ecran.pouvoir_choisi = { "capacite": cap }
+	ecran.label_journal.text = ""
+	_verifier(ecran._lancer_sur([monstre] as Array[FicheEntite]), "La capacité de zone part depuis le paquet")
+	_verifier(unite_monstre.est_eliminee(), "Les créatures de la zone tombent avant le dernier lanceur")
+	var total_attendu := par_lancer * nb_creatures * 2
+	_verifier(
+		ecran.label_journal.text.contains(JournalDeCombat.bilan_du_groupe(total_attendu, nb_creatures)),
+		"Le journal donne le total réellement encaissé (%s)" % ecran.label_journal.text
+	)
+	_verifier(
+		ecran.label_journal.text.contains("(%d lancers)" % nb_lanceurs),
+		"Le journal compte tous les lanceurs du paquet (%s)" % ecran.label_journal.text
+	)
+	_verifier(
+		ecran.label_journal.text.contains(
+			JournalDeCombat.mention_des_sauvegardes_et_des_affectees(0, 0, nb_creatures)),
+		"Le journal annonce les créatures affectées (%s)" % ecran.label_journal.text
+	)
+	ecran.queue_free()
+	_rendre_le_mode(avant)
+	_fin(titre)
+
+
 ## B, valeurs) La sauvegarde d'une créature d'une zone se juge sur la VALEUR TIRÉE, avant le bonus du
 ## lanceur : moitié d'abord, puis bonus, puis mitigation. C'est l'ordre de tout le jeu (voir
 ## `ApplicationEffets.degats_finaux_sur_les_pv`) ; l'ancien calcul qui coupait en deux le dégât DÉJÀ

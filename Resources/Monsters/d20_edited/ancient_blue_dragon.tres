@@ -78,6 +78,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_bv2t4"]
 script = ExtResource("1_4duso")
 nom = "Lightning Breath"
+forme_de_zone = 6
+taille_de_zone = 24
 description = "The dragon exhales lightning in a 120-foot line that is 10 feet wide. Each creature in that line must make a DC 23 Dexterity saving throw, taking 88 (16d10) lightning damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 23, 16d10, Électricité)"
 categorie = "Compétence"
@@ -129,6 +131,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_rc25l"]
 script = ExtResource("1_4duso")
 nom = "Wing Attack (Costs 2 Actions)"
+forme_de_zone = 5
+taille_de_zone = 3
 description = "The dragon beats its wings. Each creature within 15 ft. of the dragon must succeed on a DC 24 Dexterity saving throw or take 16 (2d6 + 9) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
 (jet de sauvegarde de Dextérité DD 24, 2d6 + 9, Contondant)"
 categorie = "Compétence"

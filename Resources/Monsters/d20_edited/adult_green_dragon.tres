@@ -78,6 +78,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_2hnqg"]
 script = ExtResource("1_tqx8f")
 nom = "Poison Breath"
+forme_de_zone = 4
+taille_de_zone = 12
 description = "The dragon exhales poisonous gas in a 60-foot cone. Each creature in that area must make a DC 18 Constitution saving throw, taking 56 (16d6) poison damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Constitution DD 18, 16d6, Poison)"
 categorie = "Compétence"
@@ -129,6 +131,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_hlvtf"]
 script = ExtResource("1_tqx8f")
 nom = "Wing Attack (Costs 2 Actions)"
+forme_de_zone = 5
+taille_de_zone = 2
 description = "The dragon beats its wings. Each creature within 10 ft. of the dragon must succeed on a DC 19 Dexterity saving throw or take 13 (2d6 + 6) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed.
 (jet de sauvegarde de Dextérité DD 19, 2d6 + 6, Contondant)"
 categorie = "Compétence"

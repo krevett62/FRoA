@@ -39,6 +39,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_2pt7u"]
 script = ExtResource("1_dotv7")
 nom = "Paralysis Gas"
+forme_de_zone = 4
+taille_de_zone = 6
 description = "The pentadrone exhales a 30-foot cone of gas. Each creature in that area must succeed on a DC 11 Constitution saving throw or be paralyzed for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
 (jet de sauvegarde de Constitution DD 11, inflige Paralysie)"
 categorie = "Compétence"

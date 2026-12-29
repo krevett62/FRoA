@@ -65,6 +65,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_r32fp"]
 script = ExtResource("1_kbsb2")
 nom = "Mind Blast"
+forme_de_zone = 4
+taille_de_zone = 12
 description = "The alhoon magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a DC 16 Intelligence saving throw or take 22 (4d8+4) psychic damage and be stunned for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.
 (jet de sauvegarde de Intelligence DD 16, 4d8+4, Psychique)"
 categorie = "Compétence"

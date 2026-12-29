@@ -50,6 +50,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_sr7bu"]
 script = ExtResource("1_mlu6f")
 nom = "Stench Spray (1/Day)"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "Each creature in a 15-foot cone originating from the flumph must succeed on a DC 10 Dexterity saving throw or be coated in a foul-smelling liquid. A coated creature exudes a horrible stench for 1d4 hours. The coated creature is poisoned as long as the stench lasts, and other creatures are poisoned while with in 5 feet of the coated creature. A creature can remove the stench on itself by using a short rest to bathe in water, alcohol, or vinegar.
 (jet de sauvegarde de Dextérité DD 10, inflige Poison)"
 categorie = "Compétence"

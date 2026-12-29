@@ -44,6 +44,8 @@ scaling_dd = ""
 [sub_resource type="Resource" id="Resource_bf1eo"]
 script = ExtResource("1_r7dr2")
 nom = "Poison Breath"
+forme_de_zone = 4
+taille_de_zone = 3
 description = "The dragon exhales poisonous gas in a 15-foot cone. Each creature in that area must make a DC 11 Constitution saving throw, taking 21 (6d6) poison damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Constitution DD 11, 6d6, Poison)"
 categorie = "Compétence"
