@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="Materiau" format=3]
+[gd_resource type="Resource" script_class="Materiau" format=3 uid="uid://cloyb527y4crh"]
 
-[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://Assets/Models/Emberdeep_dungeon/transition/stairs_crypt_1m.gltf" id="2_modele"]
+[ext_resource type="Script" uid="uid://csgi21xuf1mr6" path="res://Engine/fiches/materiau.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ck7egmg4yhjam" path="res://Assets/Models/Emberdeep_dungeon/transition/stairs_crypt_1m.gltf" id="2_modele"]
 
 [resource]
 script = ExtResource("1_script")
