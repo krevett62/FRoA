@@ -67,6 +67,9 @@ var grille_carte_complete: GridContainer
 ## La question de sortie (voir `_demander_la_sortie`) : construite en code, comme la carte complète — elle ne
 ## s'ouvre que sur la case entrée.
 var popup_sortie: AcceptDialog
+## La question OUI/NON automatique en arrivant sur la case d'entrée (« E ») : « Voulez-vous quitter vers la
+## carte de la région ? ». Oui sort l'équipe sur la carte, Non la laisse dans le donjon.
+var popup_quitter_carte: ConfirmationDialog
 #var coffres_ouverts: Array[String] = [] # Format "id_etage:x,y"
 #var boss_vaincus: Array[String] = []
 
@@ -81,6 +84,7 @@ func _ready() -> void:
 		mini_carte.gui_input.connect(_on_mini_carte_input)
 	_creer_popup_carte_complete()
 	_creer_popup_sortie()
+	_creer_popup_quitter_carte()
 
 	for i in range(6):
 		# Le chemin est celui de dungeon.tscn : la rangée ZoneEquipeDonjon pend de VuePrincipale, qui pend de
@@ -270,6 +274,9 @@ func _ouvrir_le_journal() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if etage_actuel == null:
 		return
+	# La question de sortie automatique ouverte, aucune touche ne fait marcher l'équipe.
+	if _sortie_automatique_ouverte():
+		return
 	# Raccourcis du camp : C l'ouvre, Échap le referme (et il se referme au besoin).
 	# Utile sans souris, et c'est aussi ainsi que les tests ouvrent le camp.
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -319,6 +326,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _deplacer(sens: int) -> void:
+	# La question de sortie automatique ouverte, on ne fait pas un pas de plus.
+	if _sortie_automatique_ouverte():
+		return
 	# IMMOBILISÉ PAR SA CHARGE : pas un pas de plus ; le message dit quoi faire (jeter).
 	var bloque := _membre_immobilise()
 	if not bloque.is_empty():
@@ -448,11 +458,13 @@ func _verifier_evenement_case(code: String) -> void:
 		
 	# 2. Comportement standard selon le code de la case
 	if CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
-		# C'EST ICI QUE LA SORTIE SE DEMANDE (voir `_demander_la_sortie`) : on le dit en arrivant.
-		_message(Traduction.texte("Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route."))
-		# ET LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera au bouton
+		# LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera au bouton
 		# « Entrer » de la carte, si le donjon en connaît plusieurs.
 		_noter_l_entree()
+		# ET LA QUESTION SORTIE AUTOMATIQUE S'OUVRE (demande de l'auteur) : plus besoin de cliquer le bouton
+		# « Sortir du donjon » pour repartir sur la carte de la région — marcher sur l'entrée suffit.
+		_message(Traduction.texte("Entrée du donjon — vous pouvez sortir sur la carte et prendre la route."))
+		_demander_de_quitter_vers_la_carte()
 		
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.PORTE) or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE):
 		_message(Traduction.texte("Vous franchissez une lourde porte en bois."))
@@ -1251,6 +1263,31 @@ func _creer_popup_sortie() -> void:
 func _sur_choix_de_sortie(action: StringName) -> void:
 	if action == &"sortir_sur_la_carte":
 		_on_sortir_sur_la_carte()
+
+
+## LA QUESTION DE SORTIE AUTOMATIQUE, en arrivant sur la case d'entrée : OUI sort l'équipe sur la carte de la
+## région (`_on_sortir_sur_la_carte`), NON referme et laisse l'équipe dans le donjon.
+func _creer_popup_quitter_carte() -> void:
+	popup_quitter_carte = ConfirmationDialog.new()
+	popup_quitter_carte.title = Traduction.texte("Quitter le donjon")
+	popup_quitter_carte.dialog_text = Traduction.texte("Voulez-vous quitter vers la carte de la région ?")
+	popup_quitter_carte.ok_button_text = Traduction.texte("Oui")
+	popup_quitter_carte.cancel_button_text = Traduction.texte("Non")
+	popup_quitter_carte.always_on_top = true
+	popup_quitter_carte.exclusive = true
+	popup_quitter_carte.confirmed.connect(_on_sortir_sur_la_carte)
+	add_child(popup_quitter_carte)
+
+
+func _demander_de_quitter_vers_la_carte() -> void:
+	if popup_quitter_carte == null:
+		return
+	if not popup_quitter_carte.visible:
+		popup_quitter_carte.popup_centered()
+
+
+func _sortie_automatique_ouverte() -> bool:
+	return popup_quitter_carte != null and popup_quitter_carte.visible
 
 
 ## On note l'entrée du donjon sur laquelle on se tient — « les points E débloqués » (voir EntreesDonjon). Le CODE

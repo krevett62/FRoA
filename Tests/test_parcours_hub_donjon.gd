@@ -455,6 +455,52 @@ func test_sortir_par_l_entree() -> void:
 	donjon.set("pos_joueur", _case_de_code(etage, CodesDonjon.SOL))
 	_verifier(not donjon.call("est_a_l_entree"), "Une case plus loin, la sortie ne se demande plus")
 
+	# --- 2bis. MARCHER SUR LA CASE ENTRÉE OUVRE LA QUESTION AUTOMATIQUE OUI/NON ---
+	# Demande de l'auteur : plus besoin de cliquer « Sortir du donjon » pour quitter vers la carte de la région —
+	# poser le pied sur l'entrée suffit. Oui sort sur la carte, Non referme et laisse l'équipe dans le donjon.
+	var pos_hors_entree: Vector2i = donjon.get("pos_joueur")
+	var popup := donjon.get("popup_quitter_carte") as ConfirmationDialog
+	_verifier(popup != null, "⭐⭐ Le donjon a sa question de sortie automatique")
+	if popup != null:
+		var pas: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+		var voisin := Vector2i(-1, -1)
+		var sens_vers_entree := -1
+		for d in range(pas.size()):
+			var candidat: Vector2i = entree - pas[d]
+			if candidat.x < 0 or candidat.y < 0 \
+					or candidat.x >= etage.get_largeur() or candidat.y >= etage.get_hauteur():
+				continue
+			if not etage.est_mur(candidat) \
+					and not CodesDonjon.bouche_la_vue(etage.get_code_case(candidat)):
+				voisin = candidat
+				sens_vers_entree = d
+				break
+		_verifier(voisin != Vector2i(-1, -1), "On trouve une case ouverte devant l'entrée")
+		if voisin != Vector2i(-1, -1):
+			donjon.set("pos_joueur", voisin)
+			donjon.set("dir_joueur", sens_vers_entree)
+			donjon.call("_deplacer", 1)
+			_egal(donjon.get("pos_joueur"), entree, "En marchant sur l'entrée, on y arrive")
+			_verifier(popup.visible, "⭐⭐⭐ Entrer sur la case d'entrée ouvre la question SANS cliquer le bouton")
+			_verifier(popup.dialog_text.to_lower().contains("carte de la région"),
+				"…elle demande « Voulez-vous quitter vers la carte de la région ? » — « %s »" % popup.dialog_text)
+			# Tant que la question est ouverte, on ne bouge plus.
+			donjon.call("_deplacer", -1)
+			_egal(donjon.get("pos_joueur"), entree, "Tant que la question est ouverte, on ne fait pas un pas")
+			popup.hide()
+			_verifier(not popup.visible, "Répondre Non referme la question")
+			_verifier(
+				GameState.equipe_active != null and GameState.equipe_active.dans_donjon,
+				"…et l'équipe reste bien dans le donjon"
+			)
+			# Le OUI est branché sur la sortie vers la carte : on le vérifie sans changer de scène dans l'essai.
+			var oui_connecte := false
+			for lien: Dictionary in popup.confirmed.get_connections():
+				if lien.get("callable") == Callable(donjon, "_on_sortir_sur_la_carte"):
+					oui_connecte = true
+			_verifier(oui_connecte, "⭐⭐ Répondre Oui sort vers la carte de la région")
+		donjon.set("pos_joueur", pos_hors_entree)
+
 	# --- 3. LE BOUTON LE DIT, LUI AUSSI : sur l'entrée il annonce une question, ailleurs il ne promet
 	# rien — avec la raison au survol plutôt qu'un bouton muet.
 	# ⚠️ ON RAFRAÎCHIT COMME LE FAIT CHAQUE PAS : c'est `_actualiser_vue` qui repose le libellé, et le

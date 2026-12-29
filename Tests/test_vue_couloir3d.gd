@@ -341,13 +341,13 @@ func test_rien_de_la_case_du_joueur_ne_se_montre_devant_la_camera() -> void:
 	if arche != null:
 		_verifier(not arche.visible,
 			"⭐⭐⭐ La sortie de la case où se tient l'équipe ne se montre pas (elle serait sous la caméra)")
-		# La sortie a sa porte : le modèle du pack, ou l'arche dessinée — et rien ne dépasse le plafond.
-		var porte := arche.get_node_or_null("Porte") as Node3D
-		var sprite := arche.get_node_or_null("Arche") as Sprite3D
-		_verifier(porte != null or (sprite != null and sprite.texture != null),
-			"…elle a bien son modèle du pack (ou son arche dessinée)")
-		_verifier(porte == null or _hauteur_reelle(porte) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
-			"…et le modèle de la sortie tient sous le plafond")
+		# La sortie a son ARCHE de pierre bâtie par la vue — et rien ne dépasse le plafond.
+		var modele_arche := arche.get_node_or_null("Arche") as Node3D
+		var sprite_ancien := arche.get_node_or_null("Arche") as Sprite3D
+		_verifier(modele_arche != null and sprite_ancien == null and _meshes(modele_arche).size() > 0,
+			"…elle a bien son arche de pierre (des blocs, plus le sprite d'autrefois)")
+		_verifier(_hauteur_reelle(arche) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
+			"…et l'arche de la sortie tient sous le plafond")
 	vue.actualiser_vue(etage, Vector2i(2, 1), 3)
 	if arche != null:
 		_verifier(arche.visible, "⭐⭐ Vue depuis une AUTRE case, la sortie se montre de nouveau")
@@ -496,7 +496,8 @@ func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
 		_verifier(lumiere != null and _lumiere_dans(face_torche) == lumiere,
 			"…et il n'y a qu'UNE lumière chaude sur la face, celle de la vue")
 
-	# 5. Un TÉLÉPORTEUR « T » : le cercle gravé du pack, posé au sol ; la SORTIE « E » : l'entrée du donjon.
+	# 5. Un TÉLÉPORTEUR « T » : le cercle gravé du pack, posé au sol ; la SORTIE « E » : une ARCHE de pierre
+	#    intérieure (le modèle d'entrée extérieure du pack ne convenait pas dans un couloir).
 	var avec_teleporteur := _etage_en_pierre(["# # # # #", "# . T . #", "# # # # #"])
 	vue.actualiser_vue(avec_teleporteur, Vector2i(1, 1), 1)
 	var teleporteur := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
@@ -505,11 +506,22 @@ func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
 	var avec_sortie := _etage_en_pierre(["# # # # #", "# . E . #", "# # # # #"])
 	vue.actualiser_vue(avec_sortie, Vector2i(1, 1), 1)
 	var sortie := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
-	if sortie != null and ResourceLoader.exists("%s/transition/dungeon_entrance.gltf" % dossier):
-		var porte := sortie.get_node_or_null("Porte") as Node3D
-		_verifier(porte != null, "⭐ Une sortie pose l'entrée du donjon du pack")
-		_verifier(porte == null or _hauteur_reelle(porte) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
-			"…et elle tient sous le plafond de nos couloirs")
+	_verifier(sortie != null, "Une sortie pose son objet")
+	if sortie != null:
+		var arche := sortie.get_node_or_null("Arche") as Node3D
+		_verifier(arche != null, "⭐⭐ Une sortie dresse une ARCHE de pierre intérieure dans sa case")
+		_verifier(sortie.get_node_or_null("Porte") == null,
+			"⭐ …et non le modèle d'entrée extérieure du donjon")
+		_verifier(_hauteur_reelle(sortie) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
+			"…l'arche tient sous le plafond de nos couloirs")
+		_verifier(_lumiere_dans(sortie) != null, "…et garde sa lueur de sortie")
+		if arche != null:
+			var mur := _materiau_de_code(avec_sortie, CodesDonjon.MUR).texture
+			var en_pierre := false
+			for maille in _meshes(arche):
+				if _texture_du_noeud(maille) == mur:
+					en_pierre = true
+			_verifier(en_pierre, "⭐ L'arche est bâtie dans la matière du MUR de l'étage")
 	_liberer_la_vue(vue)
 	_fin(titre)
 

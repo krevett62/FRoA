@@ -28,7 +28,7 @@ extends Control
 ##     torche dans `object`, cercle de téléporteur dans `ground`, escaliers et sortie dans `transition`, portes
 ##     dans `door`) remplacent les formes dessinées en code — coffre fermé/ouvert, bataille « P »/« PV »,
 ##     escalier (le mur est percé pour laisser voir la volée, montante ou descendante), cercle de téléporteur,
-##     torche murale, entrée du donjon. Leurs lumières d'origine sont
+##     torche murale. L'arche de sortie est bâtie en pierre par le code. Leurs lumières d'origine sont
 ##     retirées (la vue a les siennes), leur filtre forcé en NEAREST, et si un modèle manque la forme dessinée
 ##     en code reprend simplement sa place ;
 ##   • ce qui CHANGE en jeu (un coffre ouvert, un placeable révélé) est une petite couche
@@ -60,7 +60,7 @@ const REDUCTION := 2
 ## LE DOSSIER DES MODÈLES 3D DU PACK (glTF importés), rangés PAR FONCTION comme les textures :
 ##   • `object`     — coffres (fermé, ouvert), torche murale ;
 ##   • `ground`     — dalles de sol (le cercle de téléporteur) ;
-##   • `transition` — escaliers, sortie du donjon ;
+##   • `transition` — escaliers (l'arche de sortie, elle, est bâtie en pierre par le code) ;
 ##   • `door`       — battants de porte (simple et verrouillée).
 ## Un modèle absent laisse simplement le REPLI DESSINÉ EN CODE (boîte, marches, disque, arche…).
 const DOSSIER_MODELES := "res://Assets/Models/Emberdeep_dungeon"
@@ -103,7 +103,6 @@ const COULEUR_TELEPORTEUR := Color(0.25, 0.85, 0.95)
 const COULEUR_MARCHES := Color(0.55, 0.45, 0.65)
 const COULEUR_PORTE := Color(0.36, 0.24, 0.14)
 const COULEUR_PORTE_VERROUILLEE := Color(0.45, 0.22, 0.12)
-const COULEUR_SORTIE := Color(0.25, 0.55, 0.95)
 const COULEUR_LUEUR_SORTIE := Color(0.35, 0.65, 1.0)
 
 ## Les quatre directions de la grille (0=Nord, 1=Est, 2=Sud, 3=Ouest).
@@ -144,7 +143,6 @@ var _dynamiques: Array[Dictionary] = []
 var _etage_construit: DonjonEtage = null
 ## Les matériaux 3D déjà fabriqués (la même image + même échelle = le même matériau, jamais refait).
 var _materiaux_3d: Dictionary = {}
-var _texture_sortie: ImageTexture = null
 
 
 func _ready() -> void:
@@ -887,34 +885,11 @@ func _ajouter_une_sortie(coord: Vector2i) -> void:
 	var racine := Node3D.new()
 	racine.name = "Sortie"
 	racine.position = centre
-	var modele := _charger_modele("transition/dungeon_entrance")
-	if modele != null:
-		# L'entrée du donjon du pack (10 m × 7,2 m) est ramenée aux dimensions de notre case : elle tient sous
-		# le plafond (90 % de HAUTEUR_MUR) et dans la largeur du couloir (90 % de CASE), sans déformation.
-		modele.name = "Porte"
-		var taille := _taille_du_modele(modele)
-		if taille.y > 0.001 and taille.x > 0.001:
-			var echelle: float = minf((HAUTEUR_MUR * 0.9) / taille.y, (CASE * 0.9) / taille.x)
-			modele.scale = Vector3(echelle, echelle, echelle)
-			# Le socle du modèle descend un peu sous zéro (−0,1 m) : on le remet sur le sol de la case.
-			var boite := _boite_du_modele(modele)
-			modele.position = Vector3(-boite.get_center().x * echelle, -boite.position.y * echelle, -boite.get_center().z * echelle)
-		racine.add_child(modele)
-	else:
-		if _texture_sortie == null:
-			_texture_sortie = _fabriquer_la_texture_de_sortie()
-		var sprite := Sprite3D.new()
-		sprite.name = "Arche"
-		sprite.texture = _texture_sortie
-		# L'arche tient sous le plafond (au plus 70 % de HAUTEUR_MUR) et au plus CASE * 0.55 de large.
-		var facteur_largeur: float = (CASE * 0.55) / float(maxi(1, _texture_sortie.get_width()))
-		var facteur_hauteur: float = (HAUTEUR_MUR * 0.70) / float(maxi(1, _texture_sortie.get_height()))
-		sprite.pixel_size = minf(facteur_largeur, facteur_hauteur)
-		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		sprite.shaded = false
-		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		sprite.position = Vector3(0.0, float(_texture_sortie.get_height()) * sprite.pixel_size * 0.5, 0.0)
-		racine.add_child(sprite)
+	# ⭐ UNE ARCHE DE PIERRE INTÉRIEURE (demande de l'auteur) : le modèle du pack était l'entrée EXTÉRIEURE du
+	# donjon (une façade avec herse et bannières), démesurée dans un couloir. L'arche est bâtie dans la matière
+	# du mur de l'étage : deux pieds sur socle, un cintre de voussoirs, et une ouverture sombre derrière —
+	# c'est une porte de sortie vue de l'intérieur.
+	_ajouter_une_arche_de_sortie(racine)
 	var lumiere := OmniLight3D.new()
 	lumiere.light_color = COULEUR_LUEUR_SORTIE
 	lumiere.light_energy = 1.4
@@ -926,20 +901,94 @@ func _ajouter_une_sortie(coord: Vector2i) -> void:
 	_enregistrer_dynamique(racine, "decor", coord, CodesDonjon.SORTIE, null)
 
 
-## L'arche de sortie dessinée en code : un portrait bleu bordé d'or, à fond transparent.
-func _fabriquer_la_texture_de_sortie() -> ImageTexture:
-	var largeur: int = 16
-	var hauteur: int = 24
-	var image := Image.create(largeur, hauteur, false, Image.FORMAT_RGBA8)
-	for y in range(hauteur):
-		for x in range(largeur):
-			var bord: bool = x < 2 or x >= largeur - 2 or y < 2 or (y >= hauteur - 2)
-			if bord:
-				image.set_pixel(x, y, Color(0.95, 0.82, 0.25, 1.0))
-			else:
-				var clair: float = 0.55 + 0.45 * float(y) / float(hauteur)
-				image.set_pixel(x, y, Color(COULEUR_SORTIE.r * clair, COULEUR_SORTIE.g * clair, COULEUR_SORTIE.b * clair, 1.0))
-	return ImageTexture.create_from_image(image)
+## L'ARCHE DE SORTIE d'un étage : une arche de pierre à la taille de nos couloirs, bâtie sur la matière du
+## mur (« # ») de l'étage, avec l'ouverture sombre d'un pas de porte qui mène dehors. Rendue sous le nœud
+## « Arche », dans le repère de la case (face avant vers +Z, puis tournée face au joueur par la vue).
+func _ajouter_une_arche_de_sortie(racine: Node3D) -> void:
+	var arche := Node3D.new()
+	arche.name = "Arche"
+	var largeur_totale: float = minf(CASE * 0.68, 3.4)
+	var epaisseur: float = 0.38
+	var largeur_pied: float = 0.42
+	var ouverture: float = largeur_totale - largeur_pied * 2.0
+	var rayon: float = ouverture * 0.5
+	var rayon_exterieur: float = rayon + largeur_pied
+	var hauteur_totale: float = HAUTEUR_MUR * 0.88
+	var hauteur_pieds: float = hauteur_totale - rayon_exterieur
+	# L'ouverture sombre : un rectangle sous le cintre et un disque dans le cintre, un peu en retrait.
+	var fond := _materiau_couleur(Color(0.03, 0.04, 0.07), 0.15)
+	var bas := QuadMesh.new()
+	bas.size = Vector2(ouverture, hauteur_pieds)
+	var bas_noeud := MeshInstance3D.new()
+	bas_noeud.name = "Ouverture"
+	bas_noeud.mesh = bas
+	bas_noeud.material_override = fond
+	bas_noeud.position = Vector3(0.0, hauteur_pieds * 0.5, -epaisseur * 0.35)
+	arche.add_child(bas_noeud)
+	var cintre := CylinderMesh.new()
+	cintre.top_radius = rayon
+	cintre.bottom_radius = rayon
+	cintre.height = 0.02
+	cintre.radial_segments = 24
+	cintre.rings = 1
+	var cintre_noeud := MeshInstance3D.new()
+	cintre_noeud.name = "CintreSombre"
+	cintre_noeud.mesh = cintre
+	cintre_noeud.material_override = fond
+	cintre_noeud.rotation = Vector3(PI / 2.0, 0.0, 0.0)
+	cintre_noeud.position = Vector3(0.0, hauteur_pieds, -epaisseur * 0.35)
+	arche.add_child(cintre_noeud)
+	# Les deux pieds droits, sur un socle un peu plus large.
+	for signe: float in [-1.0, 1.0]:
+		var x: float = signe * (ouverture * 0.5 + largeur_pied * 0.5)
+		_ajouter_un_bloc_de_pierre(
+			arche, Vector3(x, hauteur_pieds * 0.5, 0.0), Vector3(largeur_pied, hauteur_pieds, epaisseur), 0.0)
+		_ajouter_un_bloc_de_pierre(
+			arche, Vector3(x, 0.09, 0.0), Vector3(largeur_pied * 1.25, 0.18, epaisseur * 1.15), 0.0)
+	# Le cintre : un demi-anneau de voussoirs de pierre, la clé au sommet.
+	var nombre_de_voussoirs := 9
+	var milieu: float = rayon + largeur_pied * 0.5
+	var largeur_voussoir: float = 2.0 * milieu * sin(PI / (2.0 * float(nombre_de_voussoirs))) * 1.04
+	for i in range(nombre_de_voussoirs):
+		var angle: float = PI * (float(i) + 0.5) / float(nombre_de_voussoirs)
+		var epaisseur_v: float = largeur_pied * (1.12 if i == int(float(nombre_de_voussoirs) * 0.5) else 1.0)
+		_ajouter_un_bloc_de_pierre(
+			arche,
+			Vector3(cos(angle) * milieu, hauteur_pieds + sin(angle) * milieu, 0.0),
+			Vector3(epaisseur_v, largeur_voussoir, epaisseur),
+			angle)
+	racine.add_child(arche)
+
+
+## Un bloc de l'arche : une boîte de la matière du MUR de l'étage, tuilée à la densité du pack (32 px/m), ou
+## un aplat sombre sans mur. `rotation_z` incline les voussoirs autour du cintre ; le décalage d'UV varie la
+## pierre d'un bloc à l'autre.
+func _ajouter_un_bloc_de_pierre(
+	parent: Node3D, centre: Vector3, taille: Vector3, rotation_z: float
+) -> void:
+	var boite := BoxMesh.new()
+	boite.size = taille
+	var noeud := MeshInstance3D.new()
+	noeud.mesh = boite
+	var mur: Texture2D = etage.texture_du_mur() if etage != null else null
+	if mur != null:
+		var normale: Texture2D = etage.normale_de_case(CodesDonjon.MUR)
+		var tuile := Vector2(
+			float(maxi(1, mur.get_width())) / PIXELS_PAR_METRE,
+			float(maxi(1, mur.get_height())) / PIXELS_PAR_METRE)
+		var base := _materiau_tuile(
+			mur, normale,
+			Vector2(maxf(0.25, taille.x / tuile.x), maxf(0.25, taille.y / tuile.y)))
+		var mat := base.duplicate() as StandardMaterial3D
+		mat.uv1_offset = Vector3(
+			fposmod(centre.x * 0.37 + centre.y * 0.61, 0.75),
+			fposmod(centre.y * 0.43 + centre.x * 0.29, 0.75), 0.0)
+		noeud.material_override = mat
+	else:
+		noeud.material_override = _materiau_couleur(COULEUR_MUR_SOMBRE)
+	noeud.position = centre
+	noeud.rotation = Vector3(0.0, 0.0, rotation_z)
+	parent.add_child(noeud)
 
 
 ## ==============================================================================
