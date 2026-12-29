@@ -407,6 +407,132 @@ func test_les_choix_de_montee_sont_actifs_dans_la_fiche_de_l_arene() -> void:
 
 
 ## ==============================================================================
+## 2ter. LA PRÉPARATION DES SORTS ET LE REPOS DE L'ARÈNE
+## ==============================================================================
+
+## « Pour l'arène de débug ce serait bien d'avoir l'option de préparer des sorts et de se reposer pour les
+## mémoriser (juste pour l'arène) » : deux boutons travaillent sur les fiches PRÉPARÉES de la colonne de
+## gauche. Préparer écrit la liste à venir (comme dans le jeu), le repos l'applique (mémoriser), et le
+## lancement suivant engage une fiche qui connaît ses sorts préparés. Rien n'est sauvegardé.
+func test_l_arene_prepare_les_sorts_et_les_memorise_au_repos() -> void:
+	var titre := "L'arène prépare les sorts et les mémorise au repos, sans toucher à la partie"
+	_debut(titre)
+
+	var systeme_du_projet: int = GameState.systeme_de_regles
+	var equipe_du_projet: PartyData = GameState.equipe_active
+	var slot_du_projet: int = GameState.slot_actuel
+	var mission_du_projet: Variant = GameState.mission_en_cours
+	GameState.equipe_active = null
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
+
+	var ecran := _arene()
+	_verifier(_choisir_systeme(ecran, GameConstants.SystemeRegles.D100),
+		"L'essai se règle dans un système qui propose des fiches")
+	var heros: OptionButton = ecran._choix_joueur[0] as OptionButton
+	var index_hero := -1
+	for i in range(1, heros.item_count):
+		if not str(heros.get_item_metadata(i)).is_empty():
+			index_hero = i
+			break
+	_verifier(index_hero > 0, "Un emplacement de gauche a une fiche à préparer")
+	if index_hero <= 0:
+		ecran.queue_free()
+		GameState.equipe_active = equipe_du_projet
+		GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+		_fin(titre)
+		return
+	heros.selected = index_hero
+	var preparee: FicheEntite = ecran._fiche_preparee(heros)
+	_verifier(preparee != null, "La fiche préparée de l'emplacement existe")
+	if preparee == null:
+		remove_child(ecran)
+		ecran.free()
+		GameState.equipe_active = equipe_du_projet
+		GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+		_fin(titre)
+		return
+
+	# Une fiche d'essai qui mémorise ses sorts, avec un sort à emplacement connu et un emplacement
+	# disponible — le test ne recopie aucune donnée du catalogue.
+	var sort := FicheCapacite.new()
+	sort.id = "sort_d_arene_essai"
+	sort.nom = "Sort d'arène d'essai"
+	sort.type = GameConstants.TypeCapacite.ACTIF
+	sort.cost = GameConstants.AbilityCost.SLOT
+	sort.niveau_slot = 1
+	sort.range_squares = 5
+	sort.cible = GameConstants.Target.ENEMY
+	sort.cible_plateau = GameConstants.Target.ENEMY
+	preparee.memorisation_requise = true
+	while preparee.spell_slots_max.size() < 1:
+		preparee.spell_slots_max.append(0)
+	preparee.spell_slots_max[0] = maxi(1, preparee.spell_slots_max[0])
+	while preparee.spell_slots_actuels.size() < preparee.spell_slots_max.size():
+		preparee.spell_slots_actuels.append(0)
+	preparee.spell_slots_actuels[0] = 0
+	preparee.grimoire_sorts.append(sort)
+	preparee.cout_capacites.erase(sort.get_identifiant())
+	preparee.usages_max_capacites.erase(sort.get_identifiant())
+	preparee.attaque_de_base_capacites.erase(sort.get_identifiant())
+	preparee.sorts_memorises.clear()
+	preparee.sorts_a_preparer.clear()
+	preparee.preparation_en_attente = false
+	var id_sort := sort.get_identifiant()
+	_verifier(preparee.get_nb_sorts_preparables() >= 1,
+		"La fiche d'essai peut préparer au moins un sort")
+
+	# 1. Le bouton « Préparer les sorts » ouvre la VRAIE popup partagée, et le clic prépare sans
+	#    mémoriser tout de suite : la liste attend le repos.
+	_verifier(ecran.btn_preparer_sorts != null, "L'arène a son bouton « Préparer les sorts »")
+	ecran.btn_preparer_sorts.pressed.emit()
+	var popup: PopupPreparationSorts = ecran.popup_preparation
+	_verifier(popup != null and popup.visible, "Le bouton ouvre la popup de préparation des sorts")
+	var bouton_preparer: Button = null
+	if popup != null:
+		bouton_preparer = popup.find_child("Preparer_%s" % id_sort, true, false) as Button
+	_verifier(bouton_preparer != null, "Le sort d'essai est proposé dans la popup")
+	if bouton_preparer != null:
+		bouton_preparer.pressed.emit()
+	_verifier(preparee.est_prevu(sort), "Le clic prépare le sort pour le prochain repos")
+	_verifier(not preparee.est_memorise(sort),
+		"…sans le rendre lançable tout de suite : il attend le repos")
+	if popup != null:
+		popup.fermer()
+
+	# 2. Le bouton « Se reposer (mémoriser) » applique la liste préparée et rend les emplacements.
+	_verifier(ecran.btn_reposer != null, "L'arène a son bouton de repos")
+	ecran.btn_reposer.pressed.emit()
+	_verifier(preparee.est_memorise(sort), "Le repos mémorise le sort préparé")
+	_verifier(not preparee.a_une_preparation_en_attente(),
+		"La préparation en attente est appliquée par le repos")
+	_verifier(preparee.spell_slots_actuels[0] >= 1, "Le repos rend les emplacements de sorts")
+	_verifier(not ecran._message.text.is_empty(), "L'arène raconte le repos")
+
+	# 3. L'essai engagé reçoit la fiche avec sa préparation mémorisée.
+	_verifier(_choisir_un_monstre(ecran), "Un monstre d'en face est choisi")
+	_verifier(ecran.preparer_l_essai(), "L'essai se prépare après le repos")
+	if GameState.equipe_active != null and not GameState.equipe_active.membres.is_empty():
+		# Le combat reçoit une COPIE PROFONDE : ses sorts sont d'autres instances du même sort,
+		# on les reconnaît donc par leur IDENTIFIANT (et non par la référence de l'objet d'essai).
+		var memorise := false
+		for cap in GameState.equipe_active.membres[0].sorts_memorises:
+			if cap != null and cap.get_identifiant() == id_sort:
+				memorise = true
+		_verifier(memorise, "Le combattant engagé a bien le sort mémorisé")
+
+	# La partie n'a rien perdu : on rend ce que l'essai a emprunté.
+	ecran._restituer()
+	GameState.slot_actuel = slot_du_projet
+	GameState.systeme_de_regles = systeme_du_projet as GameConstants.SystemeRegles
+	GameState.equipe_active = equipe_du_projet
+	GameState.mission_en_cours = mission_du_projet
+	remove_child(ecran)
+	ecran.free()
+	(load("res://Scenes/Debug/combat_debug.gd") as GDScript).oublier_les_choix()
+	_fin(titre)
+
+
+## ==============================================================================
 ## 3. LE CHANGEMENT DE NIVEAU (la préparation ne se perd pas)
 ## ==============================================================================
 ##

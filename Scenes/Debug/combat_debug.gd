@@ -149,6 +149,15 @@ var popup_fiche_perso: PopupFichePerso = null
 ## les emplacements : il suit la fiche qu'on lui donne.
 var atelier: EditeurCombattant = null
 
+## LA PRÉPARATION DES SORTS DE L'ARÈNE : la même popup que l'auberge et la taverne, ouverte sur les
+## fiches PRÉPARÉES des emplacements de gauche. Elle n'écrit que sur ces copies d'essai, jamais dans
+## la partie ni dans les fichiers.
+var popup_preparation: PopupPreparationSorts = null
+## Les deux gestes de préparation : préparer les sorts (popup partagée) et se reposer pour appliquer
+## la liste préparée (mémoriser), uniquement pour les fiches préparées de l'arène.
+var btn_preparer_sorts: Button = null
+var btn_reposer: Button = null
+
 
 func _ready() -> void:
 	# Retour d'un essai (le combat renvoie ici) : la partie retrouve ce que l'essai lui avait
@@ -315,6 +324,34 @@ func _construire_interface() -> void:
 		ligne.add_child(nombre)
 		_nombres_joueur.append(nombre)
 
+	# La préparation des sorts de l'arène : elle agit sur les fiches PRÉPARÉES de la colonne de gauche
+	# (les copies d'essai, jamais la partie). Le repos applique la liste préparée et rend les emplacements,
+	# exactement comme un camp de fortune, mais uniquement dans l'arène.
+	var ligne_sorts := HBoxContainer.new()
+	ligne_sorts.add_theme_constant_override("separation", 8)
+	gauche.add_child(ligne_sorts)
+	var mot_sorts := Label.new()
+	mot_sorts.text = Traduction.texte("Sorts de l'arène :")
+	ligne_sorts.add_child(mot_sorts)
+	btn_preparer_sorts = Button.new()
+	btn_preparer_sorts.name = "BtnPreparerSorts"
+	btn_preparer_sorts.text = Traduction.texte("Préparer les sorts")
+	btn_preparer_sorts.focus_mode = Control.FOCUS_NONE
+	btn_preparer_sorts.tooltip_text = Traduction.texte(
+		"Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai)."
+	)
+	btn_preparer_sorts.pressed.connect(_sur_bouton_preparation_sorts)
+	ligne_sorts.add_child(btn_preparer_sorts)
+	btn_reposer = Button.new()
+	btn_reposer.name = "BtnReposArene"
+	btn_reposer.text = Traduction.texte("Se reposer (mémoriser)")
+	btn_reposer.focus_mode = Control.FOCUS_NONE
+	btn_reposer.tooltip_text = Traduction.texte(
+		"Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai)."
+	)
+	btn_reposer.pressed.connect(_sur_bouton_repos)
+	ligne_sorts.add_child(btn_reposer)
+
 	# Même chose pour les monstres, l'autre camp (voir le commentaire de l'ÉQUIPE, plus haut).
 	var titre_monstres := HBoxContainer.new()
 	titre_monstres.add_theme_constant_override("separation", 8)
@@ -368,6 +405,13 @@ func _construire_interface() -> void:
 	atelier.name = "Atelier"
 	add_child(atelier)
 
+	# La popup partagée de préparation des sorts (celle de l'auberge, de la taverne et du camp) : elle
+	# couvre l'arène quand on l'ouvre, et ne travaille que sur les fiches préparées de l'essai.
+	popup_preparation = preload("res://Scenes/Commun/popup_preparation_sort.tscn").instantiate() as PopupPreparationSorts
+	popup_preparation.name = "PopupPreparationSorts"
+	popup_preparation.z_index = 110
+	add_child(popup_preparation)
+
 
 ## Un bouton « Fiche » à côté d'un sélecteur : ouvre la fiche de ce qui est choisi À VOLONTÉ.
 ## Changer le sélecteur de système rebâtit la fiche sans la rouvrir, d'où ce bouton.
@@ -410,6 +454,60 @@ func _sur_bouton_atelier(liste: OptionButton) -> void:
 		fiche.nom, Traduction.texte("équipe") if _cle_de_la_ligne(liste).begins_with("j") else "monstres",
 		int(_cle_de_la_ligne(liste).substr(1)) + 1
 	])
+
+
+## Les fiches PRÉPARÉES des emplacements de gauche qui partent à l'essai : celles que la préparation
+## des sorts et le repos de l'arène modifient. Une rangée laissée sur « — aucun — » ne compte pas.
+func _fiches_preparees_des_joueurs() -> Array[FicheEntite]:
+	var fiches: Array[FicheEntite] = []
+	for i in range(mini(_choix_joueur.size(), _nb_joueurs)):
+		var preparee := _fiche_preparee(_choix_joueur[i])
+		if preparee != null:
+			fiches.append(preparee)
+	return fiches
+
+
+## « Préparer les sorts » de l'arène : ouvre la popup partagée sur les fiches préparées de gauche.
+## Elle n'écrit que la liste À VENIR des copies d'essai (FicheEntite.memoriser / oublier) ; le repos
+## restant le seul moment où elle s'applique, comme dans le jeu.
+func _sur_bouton_preparation_sorts() -> void:
+	if popup_preparation == null:
+		return
+	var fiches := _fiches_preparees_des_joueurs()
+	if fiches.is_empty():
+		_message.text = Traduction.texte("Choisissez d'abord au moins une fiche dans la colonne de gauche.")
+		return
+	if not popup_preparation.ouvrir(fiches, Traduction.texte("arène de mise au point")):
+		_message.text = Traduction.texte(
+			"Personne à préparer ici : il faut une fiche dont la classe exige la mémorisation des sorts."
+		)
+		return
+	_message.text = Traduction.texte(
+		"Préparation des sorts ouverte : la liste choisie s'appliquera au prochain repos de l'arène."
+	)
+
+
+## « Se reposer (mémoriser) » : le camp de fortune du jeu (Repos.reposer), passé sur les fiches
+## préparées de gauche. Il applique la liste préparée, rend les emplacements de sorts, les réserves et
+## les usages — uniquement pour l'essai, rien n'est sauvegardé.
+func _sur_bouton_repos() -> void:
+	var fiches := _fiches_preparees_des_joueurs()
+	if fiches.is_empty():
+		_message.text = Traduction.texte("Choisissez d'abord au moins une fiche dans la colonne de gauche.")
+		return
+	var resultat := Repos.reposer(QualiteRepos.camp(), fiches, 0)
+	if not bool(resultat.get("succes", false)):
+		_message.text = str(resultat.get("message", ""))
+		return
+	var morceaux := PackedStringArray()
+	morceaux.append(Traduction.texte(
+		"Repos d'arène : la préparation des sorts est appliquée aux fiches de gauche (essai seulement)."
+	))
+	for ligne in resultat.get("logs", []):
+		morceaux.append(str(ligne))
+	_message.text = "\n".join(morceaux)
+	if popup_preparation != null and popup_preparation.visible:
+		popup_preparation.ouvrir(fiches, Traduction.texte("arène de mise au point"))
 
 
 ## La fiche que l'essai engagera, et que l'atelier règle : construite UNE fois par ligne (copie du
@@ -738,6 +836,19 @@ func _remplir_distances(liste: OptionButton) -> void:
 	liste.selected = maxi(0, cles.find("CLOSE"))
 
 
+## Le mode qui décide des fiches proposées dans la colonne de GAUCHE : le sélecteur, sinon le mode
+## retenu par la mémoire (un rebâtiment est construit avant que `restaurer_les_choix` ne repose le
+## sélecteur, et `restaurer_les_choix` repose justement ce mode-là), sinon la configuration.
+func _mode_pour_le_remplissage_des_joueurs() -> int:
+	var choisi := _mode_choisi_a_la_main()
+	if choisi >= 0:
+		return choisi
+	var du_memoire := int(_memoire.get("mode_essai", -1))
+	if du_memoire >= 0:
+		return du_memoire
+	return _mode_de_base()
+
+
 func _remplir_joueurs() -> void:
 	# Le roster nommé par la configuration, sinon tous les personnages du système regardé.
 	#
@@ -764,6 +875,13 @@ func _remplir_joueurs() -> void:
 			if _systeme_de_la_fiche(chemin) == systeme:
 				chemins.append(chemin)
 	chemins.sort()
+	# RÈGLE DU COMBAT D'ARMÉE (mode TACTIQUE) : le camp du joueur n'est pas fait que de héros — les
+	# fiches de MONSTRES sont proposées dans les emplacements de gauche elles aussi, avec la même liste
+	# que la colonne de droite. Hors de ce mode, la colonne de gauche reste celle des personnages.
+	if _mode_pour_le_remplissage_des_joueurs() == GameConstants.ModeDeCombat.TACTIQUE:
+		for chemin in _chemins_des_monstres():
+			if not chemins.has(chemin):
+				chemins.append(chemin)
 	for liste in _choix_joueur:
 		var garde: int = maxi(0, liste.selected)
 		liste.clear()
@@ -788,14 +906,30 @@ func _systeme_de_la_fiche(chemin: String) -> int:
 	return int(fiche.systeme) if fiche != null else -1
 
 
-func _remplir_monstres() -> void:
+## Ce chemin désigne-t-il une fiche de la famille des MONSTRES (le dossier commun ou celui de la
+## configuration active) ? Sert à refuser un monstre resté en mémoire dans la colonne des joueurs
+## quand l'arène repasse hors du mode TACTIQUE.
+func _est_un_chemin_de_monstre(chemin: String) -> bool:
+	if chemin.is_empty():
+		return false
+	if chemin.begins_with(DOSSIER_MONSTRES + "/"):
+		return true
+	var configuration := ConfigurationPartie.get_active()
+	if configuration != null and not configuration.dossier_monstres.is_empty():
+		var dossier := configuration.dossier_monstres.trim_suffix("/")
+		if not dossier.is_empty() and chemin.begins_with(dossier + "/"):
+			return true
+	return false
+
+
+## Les chemins de monstres du système regardé, dans l'ordre où les deux colonnes les proposent :
+## le dossier de la configuration en premier (lu tel quel, sans filtre), sinon `DOSSIER_MONSTRES`
+## trié par le mot de système porté par le chemin (une fiche sans système suit celui qu'on regarde).
+func _chemins_des_monstres() -> PackedStringArray:
 	var systeme: int = int(_choix_systeme.get_item_metadata(_choix_systeme.selected))
 	# Le dossier de monstres de la configuration passe en premier. Ce champ n'existe QUE pour l'arène :
 	# en jeu, une rencontre nomme elle-même ses créatures, aucun dossier n'est lu (voir
 	# ConfigurationPartie).
-	#
-	# Rempli, il est lu TEL QUEL et sans filtre : la configuration EST le système. Vide, les monstres
-	# sont rangés par le mot porté par leur chemin.
 	var du_systeme := PackedStringArray()
 	var dossier := ""
 	var configuration := ConfigurationPartie.get_active()
@@ -816,7 +950,11 @@ func _remplir_monstres() -> void:
 		if dossier.is_empty():
 			du_systeme = _fichiers(DOSSIER_MONSTRES) # repli : un système sans dossier dédié montre tout
 	du_systeme.sort()
+	return du_systeme
 
+
+func _remplir_monstres() -> void:
+	var du_systeme := _chemins_des_monstres()
 	for liste in _choix_monstre:
 		var garde: int = liste.selected
 		liste.clear()
@@ -1177,7 +1315,7 @@ func _poser_les_bornes(boite: SpinBox, minimum: int, valeur: int) -> void:
 func _phrase_du_mode(mode: int) -> String:
 	if mode == GameConstants.ModeDeCombat.TACTIQUE:
 		return Traduction.texte(
-			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
+			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre ; les fiches de monstres sont aussi proposées dans la colonne de gauche."
 		) % GameConstants.nom_du_mode(mode)
 	if _une_carte_est_choisie():
 		return Traduction.texte("Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.") % [
@@ -1911,15 +2049,17 @@ func restaurer_les_choix() -> bool:
 				_choix_entree.selected = clampi(
 					int(_memoire.get("entree", 0)), 0, maxi(0, _choix_entree.item_count - 1))
 				break
-	_poser_les_chemins(_choix_joueur, _memoire.get("joueurs", []))
+	# Le MODE repris AVANT de poser les chemins des joueurs : c'est lui qui dit si la colonne de
+	# gauche accepte une fiche de monstre (mode TACTIQUE) ou seulement un personnage.
+	if _choix_mode != null:
+		_selectionner_valeur(_choix_mode, int(_memoire.get("mode_essai", -1)))
+	_poser_les_choix_joueurs(_memoire.get("joueurs", []))
 	_poser_les_chemins(_choix_monstre, _memoire.get("monstres", []))
 	_poser_les_valeurs(_distances, _memoire.get("distances", []))
 	_poser_les_nombres(_quantites, _memoire.get("quantites", []))
 	_poser_les_nombres(_nombres_joueur, _memoire.get("nombres_joueur", []))
 	_poser_les_nombres(_niveaux_joueur, _memoire.get("niveaux_joueur", []))
 	_poser_les_nombres(_niveaux_monstre, _memoire.get("niveaux_monstre", []))
-	if _choix_mode != null:
-		_selectionner_valeur(_choix_mode, int(_memoire.get("mode_essai", -1)))
 	# Si le mode repris est TACTIQUE, ses menus MISSION et CARTE sont masqués : un choix restant d'une
 	# mémoire antérieure ne doit ni imposer le stratégique ni se glisser dans l'essai.
 	if _mode_de_base() == GameConstants.ModeDeCombat.TACTIQUE:
@@ -1971,6 +2111,17 @@ func _nombres_des(boites: Array) -> Array:
 func _poser_les_chemins(listes: Array, chemins: Array) -> void:
 	for i in range(mini(listes.size(), chemins.size())):
 		_choisir_chemin(listes[i], str(chemins[i]))
+
+
+## Repose les fiches de la colonne des JOUEURS : hors du mode TACTIQUE, un monstre gardé en mémoire
+## est ignoré (et n'est pas ré-ajouté à la liste) — cette colonne est alors celle des personnages.
+func _poser_les_choix_joueurs(chemins: Array) -> void:
+	var en_armee := _le_mode_de_l_essai() == GameConstants.ModeDeCombat.TACTIQUE
+	for i in range(mini(_choix_joueur.size(), chemins.size())):
+		var chemin := str(chemins[i])
+		if not en_armee and _est_un_chemin_de_monstre(chemin):
+			chemin = ""
+		_choisir_chemin(_choix_joueur[i], chemin)
 
 
 func _poser_les_valeurs(listes: Array, valeurs: Array) -> void:
