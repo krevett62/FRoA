@@ -154,6 +154,26 @@ func test_peindre_ecrit_dans_la_grille_puis_dans_le_fichier() -> void:
 		"⭐ …et le survol, relu après la gomme, ne dit plus l'ancien code"
 	)
 
+	# 5. Le MODE SÉLECTION : plus aucune brosse active, un clic choisit la case SANS la repeindre ni l'effacer.
+	ecran.choisir_brosse(CodesDonjon.MUR)
+	ecran.peindre(case_libre)
+	ecran.choisir_selection()
+	_verifier(ecran.en_selection(), "⭐⭐ Le mode Sélection désactive la brosse")
+	_egal(ecran.brosse(), "", "…aucun code de brosse actif")
+	if ecran.grille() != null:
+		ecran.grille().case_cliquee.emit(case_libre, MOUSE_BUTTON_LEFT)
+	_egal(ecran.case_selectionnee(), case_libre, "⭐⭐ Un clic gauche en mode Sélection choisit la case")
+	_egal(ecran.etage().get_code_case(case_libre), CodesDonjon.MUR,
+		"⭐⭐⭐ …SANS la repeindre (la brosse n'est plus active)")
+	if ecran.grille() != null:
+		ecran.grille().case_cliquee.emit(case_libre, MOUSE_BUTTON_RIGHT)
+	_egal(ecran.etage().get_code_case(case_libre), CodesDonjon.MUR,
+		"…et le clic droit ne l'efface pas non plus en mode Sélection")
+	ecran.choisir_brosse(CodesDonjon.COFFRE)
+	_verifier(not ecran.en_selection(), "Choisir une brosse quitte le mode Sélection")
+	_verifier(ecran.peindre(case_libre), "…et la peinture reprend")
+	_egal(ecran.etage().get_code_case(case_libre), CodesDonjon.COFFRE, "…avec le code de la nouvelle brosse")
+
 	# ⚠️⚠️⚠️ LA PREUVE QUI COMPTE : aucun fichier de `res://Resources/` n'a bougé d'un octet.
 	_egal(_empreinte_des_donnees_du_projet(), avant, "⚠️⚠️⚠️ LES DONNÉES DU PROJET N'ONT PAS BOUGÉ")
 	ecran.free()

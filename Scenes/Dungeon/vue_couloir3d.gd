@@ -359,23 +359,45 @@ func _construire_le_monde() -> void:
 		for x in range(dims.x):
 			var coord := Vector2i(x, y)
 			var code: String = etage.get_code_case(coord)
-			if CodesDonjon.bouche_la_vue(code):
+			if CodesDonjon.est_mur(code):
 				continue
-			_ajouter_le_sol_et_le_plafond(coord)
+			# ⭐ UNE CASE OÙ LE JOUEUR PEUT SE TENIR : les codes qui « bouchent la vue » SANS être des murs
+			# (portes P/PV, escaliers S/M) se TRAVERSENT. Le joueur peut s'y trouver : la case reçoit donc
+			# son SOL, son PLAFOND et ses MURS LATÉRAUX (faces vers les voisins qui bouchent la vue), comme
+			# une case ouverte — mais pas les objets de son code (la porte/l'escalier est dessiné sur la
+			# face que voit la case d'en face).
+			var traversable_qui_bouche: bool = CodesDonjon.bouche_la_vue(code)
+			if traversable_qui_bouche:
+				# Une DESCENTE (« S ») n'a pas de dalle au sol : sa volée s'enfonce SOUS le sol derrière
+				# l'ouverture, une dalle à y=0 la cacherait entièrement.
+				if not CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS):
+					_ajouter_le_sol(coord)
+				_ajouter_le_plafond(coord)
+			else:
+				_ajouter_le_sol_et_le_plafond(coord)
 			for dir_idx in range(4):
 				var voisin: Vector2i = coord + VECTEURS_AVANT[dir_idx]
 				if etage.bouche_la_vue(voisin):
 					_ajouter_face(coord, dir_idx)
-			_ajouter_les_objets_de_case(coord, code)
+			if not traversable_qui_bouche:
+				_ajouter_les_objets_de_case(coord, code)
 
 
 ## Le SOL et le PLAFOND d'une case où l'on peut marcher : les matériaux des codes `SOL` (« . ») et `PLAFOND`
 ## (« ^ ») de l'étage, tuilés à l'échelle du pack ; un aplat sombre si l'étage n'en déclare pas.
 func _ajouter_le_sol_et_le_plafond(coord: Vector2i) -> void:
-	var centre := centre_de_case(coord)
-	_ajouter_une_surface(centre, Vector3.ZERO, etage.materiau_de_case(CodesDonjon.SOL), COULEUR_SOL_SOMBRE)
+	_ajouter_le_sol(coord)
+	_ajouter_le_plafond(coord)
+
+
+func _ajouter_le_sol(coord: Vector2i) -> void:
 	_ajouter_une_surface(
-		centre + Vector3(0.0, HAUTEUR_MUR, 0.0), Vector3(PI, 0.0, 0.0),
+		centre_de_case(coord), Vector3.ZERO, etage.materiau_de_case(CodesDonjon.SOL), COULEUR_SOL_SOMBRE)
+
+
+func _ajouter_le_plafond(coord: Vector2i) -> void:
+	_ajouter_une_surface(
+		centre_de_case(coord) + Vector3(0.0, HAUTEUR_MUR, 0.0), Vector3(PI, 0.0, 0.0),
 		etage.materiau_de_case(CodesDonjon.PLAFOND), COULEUR_PLAFOND_SOMBRE)
 
 

@@ -515,6 +515,65 @@ func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
 
 
 ## ==============================================================================
+## LES PORTES ET ESCALIERS — le joueur peut s'y tenir : sol, plafond et murs latéraux
+## ==============================================================================
+
+func test_les_portes_et_escaliers_ont_les_murs_lateraux_de_leur_section() -> void:
+	var titre := "Une porte ou un escalier où le joueur se tient a son sol, son plafond et ses côtés texturés"
+	_debut(titre)
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	# 1. UNE PORTE « P » : la case se traverse. Le joueur qui s'y tient voit ses côtés (murs voisins) et
+	#    son sol/plafond, comme dans une case ouverte.
+	var etage_p := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.PORTE, "# # # # #"])
+	etage_p.id_etage = "essai_porte_section"
+	vue.actualiser_vue(etage_p, Vector2i(2, 1), 0)
+	var face_nord_porte := _face_de(vue, Vector2i(2, 0), 0)
+	_verifier(face_nord_porte != null, "⭐ La case d'une porte a des faces vers les cases qui la bordent")
+	if face_nord_porte != null:
+		var mur := _materiau_de_code(etage_p, CodesDonjon.MUR).texture
+		var texturee := false
+		for maille in _meshes(face_nord_porte):
+			if _texture_du_noeud(maille) == mur:
+				texturee = true
+		_verifier(texturee, "⭐ Un côté de la porte porte la texture du MUR")
+	var centre_p := VueCouloir3D.centre_de_case(Vector2i(2, 1))
+	_verifier(_a_un_plan_a(vue, centre_p), "⭐ La case d'une porte a sa dalle de sol")
+	_verifier(_a_un_plan_a(vue, centre_p + Vector3(0.0, VueCouloir3D.HAUTEUR_MUR, 0.0)),
+		"⭐ …et son plafond")
+	_egal(vue.camera().position, VueCouloir3D.pose_de_la_camera(Vector2i(2, 1), 0)["position"],
+		"…la caméra peut s'y tenir")
+
+	# 2. UN ESCALIER « S » (descente) : ses côtés et son plafond sont là, mais PAS de dalle au sol —
+	#    elle cacherait la volée qui s'enfonce sous le sol derrière l'ouverture.
+	var etage_s := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_BAS, "# # # # #"])
+	etage_s.id_etage = "essai_escalier_section"
+	vue.actualiser_vue(etage_s, Vector2i(2, 1), 0)
+	var face_nord_s := _face_de(vue, Vector2i(2, 0), 0)
+	_verifier(face_nord_s != null and _meshes(face_nord_s).size() > 0,
+		"⭐ La case d'un escalier S a des côtés (faces vers les murs voisins)")
+	var centre_s := VueCouloir3D.centre_de_case(Vector2i(2, 1))
+	_verifier(not _a_un_plan_a(vue, centre_s),
+		"⚠️ Une descente S n'a pas de dalle au sol : elle masquerait les marches")
+	_verifier(_a_un_plan_a(vue, centre_s + Vector3(0.0, VueCouloir3D.HAUTEUR_MUR, 0.0)),
+		"⭐ …mais elle a son plafond")
+
+	# 3. UN ESCALIER « M » (montée) : sol, plafond et côtés, comme une porte.
+	var etage_m := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_HAUT, "# # # # #"])
+	etage_m.id_etage = "essai_escalier_m_section"
+	vue.actualiser_vue(etage_m, Vector2i(2, 1), 0)
+	var centre_m := VueCouloir3D.centre_de_case(Vector2i(2, 1))
+	_verifier(_a_un_plan_a(vue, centre_m) and _a_un_plan_a(vue, centre_m + Vector3(0.0, VueCouloir3D.HAUTEUR_MUR, 0.0)),
+		"⭐ Une montée M a son sol et son plafond")
+	_verifier(_face_de(vue, Vector2i(2, 0), 0) != null,
+		"⭐ …et ses côtés vers les murs voisins")
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
+## ==============================================================================
 ## LES MODÈLES FOURNIS PAR LES FICHES — un matériau choisit le sien, un placeable le sien
 ## ==============================================================================
 
@@ -694,6 +753,13 @@ func _scene_d_essai(couleur: Color, taille: Vector3, avec_lumiere: bool) -> Pack
 	scene.pack(racine)
 	racine.free()
 	return scene
+
+
+func _a_un_plan_a(vue: VueCouloir3D, lieu: Vector3) -> bool:
+	for maille in _meshes(vue.geometrie()):
+		if maille.mesh is PlaneMesh and maille.position.is_equal_approx(lieu):
+			return true
+	return false
 
 
 func _a_la_couleur(racine: Node, couleur: Color) -> bool:

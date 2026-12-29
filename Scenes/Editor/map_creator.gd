@@ -104,6 +104,7 @@ var _resume_case: Label = null
 var _btn_arrivee: Button = null
 var _btn_sens: Button = null
 var _btn_effacer_evenement: Button = null
+var _btn_selection: Button = null
 var _resume_palette: Label = null
 var _liste_palette: VBoxContainer = null
 var _champ_nom: LineEdit = null
@@ -310,6 +311,22 @@ func choisir_brosse(code: String, placeable: FichePlaceable = null) -> void:
 	_brosse_zone = -1
 	_rafraichir_les_brosses()
 	_rafraichir_les_zones()
+
+
+## MODE SÉLECTION : AUCUNE brosse active. Un clic sur la grille choisit la case (pour la lire à droite, poser
+## l'arrivée, effacer un événement…) SANS la repeindre ni l'effacer. Choisir une brosse ou une zone rend la
+## main à la peinture.
+func choisir_selection() -> void:
+	_brosse = ""
+	_brosse_placeable = null
+	_brosse_zone = -1
+	_rafraichir_les_brosses()
+	_rafraichir_les_zones()
+
+
+## Vrai quand aucune brosse n'est active : le clic gauche (et le clic droit) ne fait que choisir la case.
+func en_selection() -> bool:
+	return _brosse.is_empty() and _brosse_placeable == null and _brosse_zone < 0
 
 
 ## La palette que l'étage peut porter : la sienne quand il en déclare une, sinon celle de son site
@@ -1157,6 +1174,20 @@ func _construire_l_interface() -> void:
 	gauche.add_theme_constant_override("separation", 6)
 	defilement_gauche.add_child(gauche)
 
+	# --- L'OUTIL SÉLECTION : sans brosse active, un clic sur la grille ne repeint plus rien ---
+	gauche.add_child(_titre(Traduction.texte("OUTIL")))
+	_btn_selection = Button.new()
+	_btn_selection.text = Traduction.texte("Sélectionner une case (ne peint pas)")
+	_btn_selection.toggle_mode = true
+	_btn_selection.button_group = _groupe_brosses
+	_btn_selection.focus_mode = Control.FOCUS_NONE
+	_btn_selection.tooltip_text = Traduction.texte(
+		"Cliquez une case pour la choisir et la lire à droite, sans la repeindre ni l'effacer. "
+		+ "Choisissez ensuite une brosse (ou une zone) pour revenir à la peinture."
+	)
+	_btn_selection.pressed.connect(choisir_selection)
+	gauche.add_child(_btn_selection)
+
 	# --- Les CODES DE BASE qui n'ont NI matériau NI placeable dans l'étage (reconstruits à chaque
 	# rafraîchissement : un code déjà couvert ailleurs n'est pas montré deux fois) ---
 	gauche.add_child(_titre(Traduction.texte("AUTRES CODES — SANS MATÉRIAU NI PLACEABLE")))
@@ -1424,7 +1455,7 @@ func _construire_l_interface() -> void:
 
 	var aide := _etiquette(
 		Traduction.texte("Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · "
-		+ "Molette : zoom · Ctrl+S : enregistrer")
+		+ "Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer")
 	)
 	aide.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	aide.add_theme_font_size_override("font_size", 12)
@@ -1519,7 +1550,10 @@ func _sur_clic_de_case(coord: Vector2i, bouton: int) -> void:
 	if _etage == null or not _coordonnee_valide(coord):
 		return
 	_case_selectionnee = coord
-	if _brosse_zone >= 0:
+	if en_selection():
+		# MODE SÉLECTION : le clic choisit la case, il ne repeint ni n'efface rien.
+		pass
+	elif _brosse_zone >= 0:
 		# EN MODE ZONE, le clic ne touche QUE la zone : le code, l'événement et le placeable de la case
 		# restent tels quels. Le clic droit efface la zone de la case.
 		if bouton == MOUSE_BUTTON_RIGHT:
@@ -1919,6 +1953,8 @@ func _rafraichir_les_brosses_de_base() -> void:
 
 
 func _rafraichir_les_brosses() -> void:
+	if _btn_selection != null:
+		_btn_selection.set_pressed_no_signal(en_selection())
 	if _brosses_placeables == null:
 		return
 	_rafraichir_les_brosses_de_base()
