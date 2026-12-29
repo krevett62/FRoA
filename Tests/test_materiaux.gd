@@ -321,6 +321,24 @@ func test_l_editeur_cree_peint_et_retire_un_materiau() -> void:
 			"⭐⭐⭐ Choisir le matériau du PLAFOND ne prend pas son code pour brosse (il ne se peint pas)"
 		)
 
+	# ⭐ UN MATÉRIAU PEUT N'AVOIR QU'UN MODÈLE 3D, SANS IMAGE (escalier, porte, torche).
+	var modeles := ecran.chemins_de_modeles()
+	_verifier(not modeles.is_empty(), "⭐ Le dossier des modèles propose des .gltf")
+	_verifier(ecran.creer_materiau("Sans art", "#SANS_ART", "") == null,
+		"⚠ Sans image NI modèle, le matériau est refusé")
+	if not modeles.is_empty():
+		var modele_seul := ecran.creer_materiau(
+			"Escalier d'essai", "#MODELE_ESSAI", "", "", "", modeles[0]
+		)
+		_verifier(modele_seul != null, "⭐⭐ Un matériau peut se créer avec un seul modèle 3D")
+		if modele_seul != null:
+			_verifier(modele_seul.texture == null, "…sans image")
+			_egal(modele_seul.modele, load(modeles[0]), "…et avec le modèle choisi")
+			_verifier(FileAccess.file_exists(DOSSIER_DES_ESSAIS.path_join("escalier_d_essai.tres")),
+				"…écrit dans le dossier redirigé de l'essai")
+			_egal(ecran.materiau_pour("#MODELE_ESSAI"), modele_seul,
+				"…et retrouvé dans la table par son code")
+
 	# ⭐ RETIRER LE MATÉRIAU : la table le perd, le code reste dans la grille (il retombe sur le mur de l'étage).
 	_verifier(ecran.retirer_materiau(materiau), "⭐⭐ Retirer un matériau de la table marche")
 	_verifier(not ecran.materiaux().has(materiau), "…et il n'y figure plus")

@@ -53,6 +53,13 @@ const DOSSIER_MATERIAUX := "res://Resources/Materiaux"
 ## LA CARTE DE NORMALES de la surcouche (`*_n.png` de `surcouche`). Vide = surcouche plate.
 @export var normale_surcouche: Texture2D
 
+@export_group("Modèle 3D")
+## LE MODÈLE 3D du code (un glTF importé : glissez ici le `.gltf` du pack). Il remplace l'image sur les codes qui
+## ont un objet 3D : un ESCALIER (« S » / « M »), une PORTE (« P » / « PV »), une TORCHE (« #T »). Vide = le
+## modèle par défaut du pack Emberdeep (ou le dessin de repli). Un modèle d'escalier suit la convention du pack :
+## son plateau (haut de la volée) est du côté du mur, ses marches descendent vers +Z.
+@export var modele: PackedScene
+
 
 ## Le nom à lire dans l'éditeur : le sien, ou son code s'il n'en a pas.
 func nom_lisible() -> String:

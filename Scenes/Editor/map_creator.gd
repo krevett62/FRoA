@@ -39,6 +39,10 @@ const DOSSIER_DES_MATERIAUX := Materiau.DOSSIER_MATERIAUX
 const DOSSIER_DES_TEXTURES := "res://Assets/Textures/Emberdeep_dungeon"
 ## Les extensions d'image proposées — leurs fichiers `.import` n'en sont pas.
 const EXTENSIONS_D_IMAGE: Array[String] = ["png", "webp", "jpg", "jpeg", "svg"]
+## Le dossier où l'éditeur propose les MODÈLES 3D d'un matériau (un sous-dossier par pack, ex. Emberdeep_dungeon).
+const DOSSIER_DES_MODELES := "res://Assets/Models"
+## Les extensions de modèle 3D proposées (les .gltf importés sont des PackedScene).
+const EXTENSIONS_DE_MODELE: Array[String] = ["gltf", "glb"]
 ## Les noms du regard d'arrivée, dans l'ordre des quatre sens de `GrilleDeCarte.VECTEURS`.
 const NOMS_DES_SENS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 
@@ -820,13 +824,14 @@ func choisir_materiau(materiau: Materiau) -> void:
 
 
 ## CRÉER UN MATÉRIAU POUR L'ÉTAGE : un \`Materiau\` écrit dans \`dossier\` (par défaut \`dossier_des_materiaux\`)
-## et ajouté aussitôt à la table de l'étage — il devient une brosse de la palette. \`chemin_texture\` et
-## \`chemin_surcouche\` sont des chemins d'image (\`res://…\`), vides si l'on n'en veut pas. Les cartes
-## \`_e\` (lueur) de même nom sont trouvées seules dans le même dossier. Rend null — sans rien écrire — si le
-## nom ou le code est vide, le code avec un espace, le code déjà porté par un matériau de l'étage, l'image
-## introuvable ou le fichier déjà présent.
+## et ajouté aussitôt à la table de l'étage — il devient une brosse de la palette. \`chemin_texture\`,
+## \`chemin_surcouche\` (images, \`res://…\`) et \`chemin_modele\` (un .gltf, pour un escalier, une porte, une
+## torche) sont facultatifs : il en faut AU MOINS UN. Les cartes \`_e\` (lueur) de même nom sont trouvées seules
+## dans le même dossier. Rend null — sans rien écrire — si le nom ou le code est vide, le code avec un espace,
+## le code déjà porté par un matériau de l'étage, aucune image ni modèle, ou le fichier déjà présent.
 func creer_materiau(
-	nom: String, code: String, chemin_texture: String, chemin_surcouche: String = "", dossier: String = ""
+	nom: String, code: String, chemin_texture: String, chemin_surcouche: String = "", dossier: String = "",
+	chemin_modele: String = ""
 ) -> Materiau:
 	var nom_propre := nom.strip_edges()
 	var code_propre := code.strip_edges()
@@ -835,7 +840,8 @@ func creer_materiau(
 	if _a_un_materiau_de_code(code_propre):
 		return null
 	var texture := _charger_texture(chemin_texture)
-	if texture == null:
+	var modele := _charger_modele(chemin_modele)
+	if texture == null and modele == null:
 		return null
 	var slug := _en_slug(nom_propre)
 	if slug.is_empty():
@@ -851,6 +857,7 @@ func creer_materiau(
 	materiau.texture = texture
 	materiau.emissive = _soeur_de_l_image(chemin_texture, "_e")
 	materiau.normale = _soeur_de_l_image(chemin_texture, "_n")
+	materiau.modele = modele
 	var surcouche := _charger_texture(chemin_surcouche)
 	if surcouche != null:
 		materiau.surcouche = surcouche
@@ -895,6 +902,25 @@ func chemins_de_textures() -> Array[String]:
 	return trouves
 
 
+## LES MODÈLES 3D PROPOSÉS pour un matériau : les .gltf / .glb du dossier des modèles et de ses sous-dossiers.
+func chemins_de_modeles() -> Array[String]:
+	var trouves: Array[String] = []
+	_ramasser_les_modeles(DOSSIER_DES_MODELES, trouves)
+	trouves.sort()
+	return trouves
+
+
+func _ramasser_les_modeles(dossier: String, trouves: Array[String]) -> void:
+	var acces := DirAccess.open(dossier)
+	if acces == null:
+		return
+	for fichier in acces.get_files():
+		if EXTENSIONS_DE_MODELE.has(fichier.get_extension().to_lower()):
+			trouves.append(dossier.path_join(fichier))
+	for sous_dossier in acces.get_directories():
+		_ramasser_les_modeles(dossier.path_join(sous_dossier), trouves)
+
+
 func _ramasser_les_images(dossier: String, trouves: Array[String]) -> void:
 	var acces := DirAccess.open(dossier)
 	if acces == null:
@@ -916,6 +942,14 @@ func _charger_texture(chemin: String) -> Texture2D:
 	if propre.is_empty() or not ResourceLoader.exists(propre):
 		return null
 	return load(propre) as Texture2D
+
+
+## Le MODÈLE 3D d'un chemin (\`res://…\`), ou null si le chemin est vide ou le fichier introuvable.
+func _charger_modele(chemin: String) -> PackedScene:
+	var propre := chemin.strip_edges()
+	if propre.is_empty() or not ResourceLoader.exists(propre):
+		return null
+	return load(propre) as PackedScene
 
 
 ## LA CARTE SŒUR d'une image (« foo.png » → « foo_e.png » dans le même dossier), ou null si elle n'existe pas.
@@ -1625,7 +1659,7 @@ func _demander_un_materiau_neuf() -> void:
 	champ_code.placeholder_text = Traduction.texte("ex. #CRYPTE, P2, #NICHE")
 	colonne.add_child(champ_code)
 	# ⚠️ L'état mutable passe par un dictionnaire : GDScript capture les variables locales par valeur.
-	var choix := { "texture": "", "surcouche": "" }
+	var choix := { "texture": "", "surcouche": "", "modele": "" }
 	var ligne_image := HBoxContainer.new()
 	colonne.add_child(ligne_image)
 	var etiquette_image := _etiquette(Traduction.texte("Image : aucune"))
@@ -1656,19 +1690,37 @@ func _demander_un_materiau_neuf() -> void:
 			),
 		Traduction.texte("Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant).")
 	))
+	var ligne_modele := HBoxContainer.new()
+	colonne.add_child(ligne_modele)
+	var etiquette_modele := _etiquette(Traduction.texte("Modèle 3D : aucun"))
+	etiquette_modele.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette_modele.clip_text = true
+	ligne_modele.add_child(etiquette_modele)
+	ligne_modele.add_child(_bouton(
+		Traduction.texte("Choisir…"),
+		func() -> void:
+			_choisir_un_modele_de_materiau(Traduction.texte("Modèle 3D du matériau"), func(chemin: String) -> void:
+				choix["modele"] = chemin
+				etiquette_modele.text = Traduction.texte("Modèle 3D : %s") % chemin.get_file()
+			),
+		Traduction.texte("Choisir un modèle 3D (.gltf) : un escalier (S/M), une porte (P/PV) ou une torche (#T). Facultatif : un matériau peut n'avoir qu'un modèle, sans image.")
+	))
 	var note := _etiquette(Traduction.texte(
 		"Le fichier s'écrit dans res://Resources/Materiaux/<nom>.tres et rejoint la table de l'étage. "
-		+ "Les cartes _e (lueur) et _n (normales, relief sous la lanterne) de même nom sont trouvées seules."
+		+ "Les cartes _e (lueur) et _n (normales, relief sous la lanterne) de même nom sont trouvées seules. "
+		+ "Un modèle 3D (.gltf) peut remplacer l'image : escalier, porte, torche."
 	))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
 	colonne.add_child(note)
 	fenetre.add_child(colonne)
 	fenetre.confirmed.connect(func() -> void:
-		var cree := creer_materiau(champ_nom.text, champ_code.text, str(choix["texture"]), str(choix["surcouche"]))
+		var cree := creer_materiau(
+			champ_nom.text, champ_code.text, str(choix["texture"]), str(choix["surcouche"]), "",
+			str(choix["modele"]))
 		if cree == null:
 			_etat.text = Traduction.texte(
-				"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, image manquante ou fichier déjà présent)."
+				"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, ni image ni modèle, ou fichier déjà présent)."
 			)
 		fenetre.queue_free()
 	)
@@ -1687,6 +1739,20 @@ func _choisir_une_image_de_materiau(titre: String, au_choix: Callable) -> void:
 		return
 	ChoixDeRessource.ouvrir(self, titre, chemins, func(ressource: Resource) -> void:
 		if ressource is Texture2D and not ressource.resource_path.is_empty():
+			au_choix.call(ressource.resource_path)
+	)
+
+
+## LA FENÊTRE DE CHOIX D'UN MODÈLE 3D de matériau : les .gltf / .glb du dossier des modèles, rendus par leur
+## chemin à l'appelant.
+func _choisir_un_modele_de_materiau(titre: String, au_choix: Callable) -> void:
+	var chemins := chemins_de_modeles()
+	if chemins.is_empty():
+		if _etat != null:
+			_etat.text = Traduction.texte("Aucun modèle 3D dans %s.") % DOSSIER_DES_MODELES
+		return
+	ChoixDeRessource.ouvrir(self, titre, chemins, func(ressource: Resource) -> void:
+		if ressource is PackedScene and not ressource.resource_path.is_empty():
 			au_choix.call(ressource.resource_path)
 	)
 

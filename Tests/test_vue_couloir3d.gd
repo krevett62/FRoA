@@ -515,8 +515,203 @@ func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
 
 
 ## ==============================================================================
+## LES MODÈLES FOURNIS PAR LES FICHES — un matériau choisit le sien, un placeable le sien
+## ==============================================================================
+
+func test_un_materiau_peut_fournir_son_propre_modele_3d() -> void:
+	var titre := "Le modèle d'un matériau remplace celui du pack pour escalier S/M, porte P et torche #T"
+	_debut(titre)
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	var couleur := Color(1.0, 0.2, 0.9, 1.0)
+	var modele_marque := _scene_d_essai(couleur, Vector3(1.0, 1.0, 1.0), true)
+
+	# 1. ESCALIER « S » : le modèle du matériau est posé (retourné et enfoncé), pas la volée dessinée.
+	var etage_s := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_BAS, "# # # # #"])
+	var mat_s := Materiau.new()
+	mat_s.code = CodesDonjon.ESCALIER_BAS
+	mat_s.modele = modele_marque
+	etage_s.materiaux.append(mat_s)
+	vue.actualiser_vue(etage_s, Vector2i(1, 1), 1)
+	var face_s := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face_s != null, "La face d'escalier S existe")
+	if face_s != null:
+		var escalier := face_s.get_node_or_null("Escalier") as Node3D
+		_verifier(escalier != null, "⭐ Un escalier S prend le modèle fourni par son matériau")
+		_verifier(_a_la_couleur(face_s, couleur), "…le modèle affiché est bien celui du matériau")
+		_verifier(_lumiere_dans(face_s) == null or _lumiere_dans(face_s) == _lumiere_de_torche(vue),
+			"⭐ Les lumières du modèle fourni sont retirées (la vue garde les siennes)")
+		_verifier(_materiaux_au_plus_pres(face_s), "…et ses matériaux sont forcés en filtre NEAREST")
+
+	# 2. ESCALIER « M » : même chose, pose montante.
+	var etage_m := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_HAUT, "# # # # #"])
+	var mat_m := Materiau.new()
+	mat_m.code = CodesDonjon.ESCALIER_HAUT
+	mat_m.modele = modele_marque
+	etage_m.materiaux.append(mat_m)
+	vue.actualiser_vue(etage_m, Vector2i(1, 1), 1)
+	var face_m := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face_m != null and face_m.get_node_or_null("Escalier") != null,
+		"⭐ Un escalier M prend le modèle fourni par son matériau")
+	_verifier(face_m != null and _a_la_couleur(face_m, couleur),
+		"…le modèle affiché est bien celui du matériau")
+
+	# 3. PORTE « P » : sans image, le matériau fournit le battant lui-même.
+	var etage_p := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.PORTE, "# # # # #"])
+	var mat_p := etage_p.materiau_de_case(CodesDonjon.PORTE)
+	if mat_p != null:
+		mat_p.texture = null
+		mat_p.modele = modele_marque
+	vue.actualiser_vue(etage_p, Vector2i(1, 1), 1)
+	var face_p := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face_p != null and face_p.get_node_or_null("Porte") != null,
+		"⭐ Une porte P dont le matériau porte un modèle pose ce modèle")
+	_verifier(face_p != null and _a_la_couleur(face_p, couleur),
+		"…le modèle affiché est bien celui du matériau")
+
+	# 4. TORCHE « #T » : le modèle du matériau remplace la torche murale du pack, la vue garde SA lumière.
+	var etage_t := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.MUR_TORCHE, "# # # # #"])
+	var mat_t := Materiau.new()
+	mat_t.code = CodesDonjon.MUR_TORCHE
+	mat_t.modele = modele_marque
+	etage_t.materiaux.append(mat_t)
+	vue.actualiser_vue(etage_t, Vector2i(1, 1), 1)
+	var face_t := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face_t != null and face_t.get_node_or_null("Torche") != null,
+		"⭐ Un mur #T prend le modèle fourni par son matériau")
+	_verifier(face_t != null and _a_la_couleur(face_t, couleur),
+		"…le modèle affiché est bien celui du matériau")
+	_verifier(face_t != null and _lumiere_dans(face_t) == _lumiere_de_torche(vue),
+		"…et seule la lumière de la vue éclaire la face")
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
+func test_un_placeable_peut_porter_un_modele_3d_et_son_etat_ouvert() -> void:
+	var titre := "Un placeable à modèle s'affiche par son modèle, bascule son état ouvert et suit le joueur"
+	_debut(titre)
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	var couleur_ferme := Color(0.1, 0.6, 1.0, 1.0)
+	var couleur_ouvert := Color(1.0, 0.9, 0.1, 1.0)
+	var fiche := FichePlaceable.new()
+	fiche.id = "essai_placeable_modele"
+	fiche.code = CodesDonjon.COFFRE
+	fiche.modele = _scene_d_essai(couleur_ferme, Vector3(0.6, 0.6, 0.6), true)
+	fiche.modele_ouvert = _scene_d_essai(couleur_ouvert, Vector3(0.6, 0.6, 0.6), false)
+	var etage := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.COFFRE, "# # # # #"])
+	etage.id_etage = "essai_modele"
+	etage.evenements_cases[Vector2i(2, 1)] = { "type": "PLACEABLE", "placeable": fiche }
+	var cle := "%s:%d,%d" % [etage.id_etage, 2, 1]
+
+	vue.actualiser_vue(etage, Vector2i(1, 1), 1)
+	var noeud := _dynamique_de_genre(vue, "placeable_modele", Vector2i(2, 1))
+	_verifier(noeud != null, "⭐⭐ Un placeable au sol qui porte un modèle est enregistré comme placeable à modèle")
+	_verifier(_dynamique_de_genre(vue, "coffre", Vector2i(2, 1)) == null,
+		"…et le dessin du code qui gardait son propre coffre est remplacé")
+	if noeud != null:
+		var ferme := noeud.get_node_or_null("Modele") as Node3D
+		var ouvert := noeud.get_node_or_null("ModeleOuvert") as Node3D
+		_verifier(ferme != null and ouvert != null, "⭐ Le placeable a ses deux modèles, fermé et ouvert")
+		_verifier(ferme != null and ferme.visible and ouvert != null and not ouvert.visible,
+			"⭐ Fermé : le modèle fermé se montre et le modèle ouvert reste caché")
+		_verifier(absf(noeud.rotation.y - wrapf(-float(1) * PI / 2.0, -PI, PI)) < 0.001,
+			"⭐ Le modèle fait face au joueur qui le regarde")
+		_verifier(noeud.position.is_equal_approx(VueCouloir3D.centre_de_case(Vector2i(2, 1))),
+			"…et il est posé au centre de sa case")
+		_verifier(_lumiere_dans(noeud) == null, "⭐ La lumière apportée par le modèle est retirée")
+		_verifier(_materiaux_au_plus_pres(noeud), "…et ses matériaux sont en NEAREST")
+
+		var nombre := vue.geometrie().get_child_count()
+		vue.actualiser_vue(etage, Vector2i(1, 1), 1, [cle])
+		_verifier(vue.geometrie().get_child_count() == nombre, "⭐⭐ Ouvrir le placeable ne reconstruit pas la géométrie")
+		if ferme != null and ouvert != null:
+			_verifier(not ferme.visible and ouvert.visible,
+				"⭐⭐ Ouvert : le modèle fermé s'efface et le modèle ouvert se montre")
+		vue.actualiser_vue(etage, Vector2i(1, 1), 3, [cle])
+		_verifier(absf(noeud.rotation.y - wrapf(-float(3) * PI / 2.0, -PI, PI)) < 0.001,
+			"⭐ Vu d'un autre côté, le placeable se retourne pour rester de face")
+
+		# Un placeable caché n'apparaît qu'une fois sa case révélée.
+		fiche.is_hidden = true
+		vue.actualiser_vue(etage, Vector2i(1, 1), 1)
+		_verifier(not noeud.visible, "⭐⭐ Un placeable à modèle CACHÉ n'est pas montré avant d'être révélé")
+		vue.actualiser_vue(etage, Vector2i(1, 1), 1, [], [], [cle])
+		_verifier(noeud.visible, "⭐⭐ Une case révélée montre son placeable à modèle")
+
+	# Un placeable de FACE à modèle : posé contre la face, à taille réelle, jamais plus haut que le mur.
+	var sur_le_mur := FichePlaceable.new()
+	sur_le_mur.id = "essai_face_modele"
+	sur_le_mur.code = CodesDonjon.MUR
+	sur_le_mur.est_face = true
+	sur_le_mur.modele = _scene_d_essai(couleur_ferme, Vector3(1.0, VueCouloir3D.HAUTEUR_MUR * 2.0, 1.0), false)
+	var etage_face := _etage_en_pierre(["# # # # #", "# . . # #", "# # # # #"])
+	etage_face.id_etage = "essai_face_modele"
+	etage_face.evenements_cases[Vector2i(1, 0)] = { "type": "PLACEABLE", "placeable": sur_le_mur }
+	vue.actualiser_vue(etage_face, Vector2i(1, 1), 0)
+	var sur_la_face := _face_de(vue, Vector2i(1, 0), 0)
+	_verifier(sur_la_face != null and _a_la_couleur(sur_la_face, couleur_ferme),
+		"⭐ Un placeable de face portant un modèle l'affiche contre la face")
+	if sur_la_face != null:
+		var pose := _face_placeable(vue)
+		_verifier(pose != null, "…et il est enregistré comme placeable de face")
+		if pose != null:
+			_verifier(pose.scale.x < 1.0 and _hauteur_reelle(pose) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
+				"⭐ Un modèle de face plus haut que le mur est rapetissé pour tenir sous le plafond")
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
+## ==============================================================================
 ## LES OUTILS DE L'ESSAI
 ## ==============================================================================
+
+## Un modèle 3D d'essai : une boîte colorée (sa couleur sert de marqueur), avec ou sans lumière rapportée.
+func _scene_d_essai(couleur: Color, taille: Vector3, avec_lumiere: bool) -> PackedScene:
+	var racine := Node3D.new()
+	var maille := MeshInstance3D.new()
+	maille.name = "Maille"
+	var boite := BoxMesh.new()
+	boite.size = taille
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = couleur
+	boite.material = mat
+	maille.mesh = boite
+	maille.material_override = mat
+	racine.add_child(maille)
+	maille.owner = racine
+	if avec_lumiere:
+		var lumiere := OmniLight3D.new()
+		lumiere.name = "LumiereDuModele"
+		lumiere.light_energy = 30.0
+		racine.add_child(lumiere)
+		lumiere.owner = racine
+	var scene := PackedScene.new()
+	scene.pack(racine)
+	racine.free()
+	return scene
+
+
+func _a_la_couleur(racine: Node, couleur: Color) -> bool:
+	for maille in _meshes(racine):
+		var materiau := maille.material_override as StandardMaterial3D
+		if materiau == null and maille.mesh != null and maille.mesh.get_surface_count() > 0:
+			materiau = maille.get_active_material(0) as StandardMaterial3D
+		if materiau != null and materiau.albedo_color.is_equal_approx(couleur):
+			return true
+	return false
+
+
+func _face_placeable(vue: VueCouloir3D) -> Node3D:
+	for entree: Dictionary in vue.dynamiques():
+		if str(entree.get("genre", "")) == "face_placeable":
+			return entree.get("noeud", null) as Node3D
+	return null
+
 
 func _texture_d_essai(largeur: int, hauteur: int, couleur: Color) -> Texture2D:
 	var image := Image.create(largeur, hauteur, false, Image.FORMAT_RGBA8)

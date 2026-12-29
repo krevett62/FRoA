@@ -39,6 +39,8 @@ signal demande_de_fermer
 
 ## Là où l'on cherche les images d'un placeable (les noms de fichiers sont leurs slugs).
 const DOSSIER_DES_TEXTURES := "res://Assets/Textures"
+## Là où l'on cherche les MODÈLES 3D d'un placeable (un sous-dossier par pack, ex. Emberdeep_dungeon).
+const DOSSIER_DES_MODELES := "res://Assets/Models"
 ## Les dossiers où peut vivre une `FichePiege` (aucune n'existe encore dans le projet : l'écran le dit et
 ## laisse le piège tel qu'il est).
 const DOSSIERS_DES_PIEGES: Array[String] = ["res://Resources/Placeables", "res://Resources/Pieges"]
@@ -47,6 +49,8 @@ const DOSSIERS_DES_PIEGES: Array[String] = ["res://Resources/Placeables", "res:/
 const CLES_DU_GARDIEN: Array[String] = ["fiche", "quantite", "distance"]
 ## Les extensions d'image que le choix de texture propose.
 const EXTENSIONS_D_IMAGE: Array[String] = ["png", "jpg", "jpeg", "webp", "svg"]
+## Les extensions de modèle 3D que le choix de modèle propose (les .gltf importés sont des PackedScene).
+const EXTENSIONS_DE_MODELE: Array[String] = ["gltf", "glb"]
 ## La difficulté maximale qu'un curseur accepte (un seuil de d20/d100 : au-delà, c'est une faute de frappe).
 const DIFFICULTE_MAX := 60
 
@@ -57,6 +61,8 @@ var _en_rafraichissement: bool = false
 var _candidats: Dictionary = {}
 ## Les images du dossier des textures, ramassées une fois.
 var _textures: Array[String] = []
+## Les modèles 3D du dossier des modèles, ramassés une fois.
+var _modeles: Array[String] = []
 ## Les statuts proposés par le menu de `statut_utilisation` : l'index du menu est l'index + 1 (0 = aucun).
 var _statuts_ids: PackedStringArray = PackedStringArray()
 
@@ -75,6 +81,8 @@ var _champ_message: TextEdit = null
 # --- Apparence ---
 var _btn_texture: Button = null
 var _btn_texture_face: Button = null
+var _btn_modele: Button = null
+var _btn_modele_ouvert: Button = null
 var _couleur_carte: ColorPickerButton = null
 var _case_est_face: CheckBox = null
 var _case_bloque: CheckBox = null
@@ -289,6 +297,27 @@ func regler_texture(texture: Texture2D, de_face: bool = false) -> bool:
 
 func effacer_texture(de_face: bool = false) -> bool:
 	return regler_texture(null, de_face)
+
+
+## Le MODÈLE 3D du placeable (`ouvert` = false) ou celui de son état ouvert (`ouvert` = true). `null` l'efface.
+func regler_modele(modele: PackedScene, ouvert: bool = false) -> bool:
+	if _fiche == null:
+		return false
+	if ouvert:
+		if _fiche.modele_ouvert == modele:
+			return false
+		_fiche.modele_ouvert = modele
+	else:
+		if _fiche.modele == modele:
+			return false
+		_fiche.modele = modele
+	_rafraichir_l_apparence()
+	_signaler_modification()
+	return true
+
+
+func effacer_modele(ouvert: bool = false) -> bool:
+	return regler_modele(null, ouvert)
 
 
 # ==============================================================================
@@ -820,6 +849,30 @@ func _construire_l_interface() -> void:
 	ligne_face.add_child(_btn_texture_face)
 	ligne_face.add_child(UiDEdition.bouton("✕", func() -> void: effacer_texture(true),
 		Traduction.texte("Retirer l'image de face.")))
+	var ligne_modele := HBoxContainer.new()
+	ligne_modele.add_theme_constant_override("separation", 6)
+	contenu.add_child(ligne_modele)
+	ligne_modele.add_child(UiDEdition.etiquette(Traduction.texte("Modèle 3D")))
+	_btn_modele = UiDEdition.bouton("", func() -> void: _choisir_un_modele(false),
+		Traduction.texte("Choisir un modèle 3D (.gltf) : il remplace les images du placeable."))
+	_btn_modele.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_btn_modele.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_modele.clip_text = true
+	ligne_modele.add_child(_btn_modele)
+	ligne_modele.add_child(UiDEdition.bouton("✕", func() -> void: effacer_modele(false),
+		Traduction.texte("Retirer le modèle : le placeable reprend ses images (ou le code garde son objet).")))
+	var ligne_modele_ouvert := HBoxContainer.new()
+	ligne_modele_ouvert.add_theme_constant_override("separation", 6)
+	contenu.add_child(ligne_modele_ouvert)
+	ligne_modele_ouvert.add_child(UiDEdition.etiquette(Traduction.texte("Modèle ouvert")))
+	_btn_modele_ouvert = UiDEdition.bouton("", func() -> void: _choisir_un_modele(true),
+		Traduction.texte("Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle."))
+	_btn_modele_ouvert.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_btn_modele_ouvert.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_modele_ouvert.clip_text = true
+	ligne_modele_ouvert.add_child(_btn_modele_ouvert)
+	ligne_modele_ouvert.add_child(UiDEdition.bouton("✕", func() -> void: effacer_modele(true),
+		Traduction.texte("Retirer le modèle ouvert.")))
 	var ligne_couleur := HBoxContainer.new()
 	ligne_couleur.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_couleur)
@@ -1244,6 +1297,8 @@ func _rafraichir_l_apparence() -> void:
 		return
 	_btn_texture.text = _nom_de_la_texture(_fiche.texture)
 	_btn_texture_face.text = _nom_de_la_texture(_fiche.texture_face)
+	_btn_modele.text = _nom_du_modele(_fiche.modele)
+	_btn_modele_ouvert.text = _nom_du_modele(_fiche.modele_ouvert)
 
 
 func _rafraichir_le_piege() -> void:
@@ -1415,6 +1470,22 @@ func _choisir_une_texture(de_face: bool) -> void:
 	)
 
 
+func _choisir_un_modele(ouvert: bool) -> void:
+	var chemins := _chemins_de_modeles()
+	if chemins.is_empty():
+		_etat.text = Traduction.texte("Aucun modèle 3D dans %s.") % DOSSIER_DES_MODELES
+		return
+	ChoixDeRessource.ouvrir(
+		self,
+		Traduction.texte("Modèle ouvert du placeable") if ouvert else Traduction.texte("Modèle 3D du placeable"),
+		chemins,
+		func(ressource: Resource) -> void:
+			var scene := ressource as PackedScene
+			if scene != null:
+				regler_modele(scene, ouvert)
+	)
+
+
 func _choisir_un_piege() -> void:
 	var chemins := _chemins_de_pieges()
 	if chemins.is_empty():
@@ -1500,6 +1571,34 @@ func _ramasser_les_images(dossier: String, trouves: Array[String]) -> void:
 			trouves.append(dossier.path_join(fichier))
 	for sous_dossier in acces.get_directories():
 		_ramasser_les_images(dossier.path_join(sous_dossier), trouves)
+
+
+## Les MODÈLES 3D proposés : les fichiers .gltf / .glb du dossier des modèles (un sous-dossier par pack).
+func _chemins_de_modeles() -> Array[String]:
+	if not _modeles.is_empty():
+		return _modeles
+	_ramasser_les_modeles(DOSSIER_DES_MODELES, _modeles)
+	_modeles.sort()
+	return _modeles
+
+
+func _ramasser_les_modeles(dossier: String, trouves: Array[String]) -> void:
+	var acces := DirAccess.open(dossier)
+	if acces == null:
+		return
+	for fichier in acces.get_files():
+		if EXTENSIONS_DE_MODELE.has(fichier.get_extension().to_lower()):
+			trouves.append(dossier.path_join(fichier))
+	for sous_dossier in acces.get_directories():
+		_ramasser_les_modeles(dossier.path_join(sous_dossier), trouves)
+
+
+func _nom_du_modele(modele: PackedScene) -> String:
+	if modele == null:
+		return Traduction.texte("(aucun modèle)")
+	if not modele.resource_path.is_empty():
+		return modele.resource_path.get_file().get_basename()
+	return Traduction.texte("(modèle sans fichier)")
 
 
 ## Les fiches de piège du projet : les `.tres` des dossiers de pièges qui se chargent en `FichePiege`.

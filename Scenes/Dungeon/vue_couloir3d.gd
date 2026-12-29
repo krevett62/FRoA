@@ -410,46 +410,55 @@ func _ajouter_face(coord_ouverte: Vector2i, dir_idx: int) -> void:
 	racine.name = "Face_%d_%d_%d" % [voisin.x, voisin.y, dir_idx]
 	_geometrie.add_child(racine)
 
-	# 1. Un placeable qui OCCUPE la face avec son image (`texture_face`) remplace tout le mur.
+	# 1. Un placeable qui OCCUPE la face avec son image (`texture_face`) remplace tout le mur. S'il porte un
+	# MODÈLE 3D, c'est le modèle qui prime (voir plus bas, après le mur de fond).
 	var placeable := _placeable_de_case(voisin)
-	if placeable != null and placeable.est_face and placeable.texture_face != null:
+	if placeable != null and placeable.est_face and placeable.modele == null and placeable.texture_face != null:
 		_ajouter_image_de_face(racine, base, yaw, dir_monde, placeable.texture_face, null, null, 0.0)
 		_enregistrer_dynamique(racine, "face_placeable", voisin, code, placeable)
 		return
 
 	# 2. Le fond, puis le matériau du code (carré = toute la face tuilée ; portrait = panneau devant le mur).
 	var materiau: Materiau = etage.materiau_de_case(code)
+	var modele_du_materiau: PackedScene = materiau.modele if materiau != null else null
 	var carre: bool = materiau != null and materiau.texture != null and not est_panneau(materiau.texture)
 	var escalier_perce: bool = false
 	if carre:
 		_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.0)
 	else:
-		# Un escalier SANS matériau : le mur est PERCÉ et la volée du pack se voit dans l'ouverture (montante ou
+		# Un escalier SANS matériau : le mur est PERCÉ et la volée se voit dans l'ouverture (montante ou
 		# descendante). Sans modèle, on retombe sur le mur plein et les quatre blocs dessinés.
 		var est_escalier: bool = CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
 			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT)
 		if est_escalier and (materiau == null or materiau.texture == null):
 			escalier_perce = _ajouter_un_escalier_perce(
-				racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
+				racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT),
+				modele_du_materiau)
 		if not escalier_perce:
 			_ajouter_mur_de_fond(racine, base, yaw, dir_monde)
 		if materiau != null and materiau.texture != null:
 			_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.02)
 		elif _est_une_porte(code):
-			_ajouter_une_porte_de_repli(racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE))
+			_ajouter_une_porte_de_repli(
+				racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE),
+				modele_du_materiau)
 	if materiau != null and materiau.surcouche != null:
 		_ajouter_image_de_face(
 			racine, base, yaw, dir_monde, materiau.surcouche,
 			materiau.normale_surcouche, materiau.emissive_surcouche, 0.04, true)
 
-	# 3. Un placeable qui se DRESSE devant sa face (un autel, une statue) : son image debout.
-	if placeable != null and placeable.est_face and placeable.texture_face == null and placeable.texture != null:
-		var sprite := _poser_un_sprite(racine, base - dir_monde * 0.45, placeable.texture)
-		_enregistrer_dynamique(sprite, "placeable", voisin, code, placeable)
+	# 3. Un placeable qui se DRESSE devant sa face (un autel, une statue) : son MODÈLE 3D (posé contre la face),
+	# sinon son image debout.
+	if placeable != null and placeable.est_face:
+		if placeable.modele != null:
+			_ajouter_un_placeable_a_modele_de_face(racine, base, yaw, dir_monde, voisin, code, placeable)
+		elif placeable.texture_face == null and placeable.texture != null:
+			var sprite := _poser_un_sprite(racine, base - dir_monde * 0.45, placeable.texture)
+			_enregistrer_dynamique(sprite, "placeable", voisin, code, placeable)
 
-	# 4. La TORCHE d'un mur « #T » sans image dédiée.
+	# 4. La TORCHE d'un mur « #T » sans image dédiée (son modèle : celui du matériau, sinon celui du pack).
 	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE) and etage.texture_de_case(code) == null:
-		_ajouter_une_torche(racine, base, yaw, dir_monde)
+		_ajouter_une_torche(racine, base, yaw, dir_monde, modele_du_materiau)
 
 	# 5. Les MARCHES d'un escalier (le « S » et le « M ») : déjà posées dans leur ouverture si le mur a été
 	# percé ; sinon le repli dessiné à quatre blocs (ou le modèle devant un matériau d'escalier).
@@ -499,10 +508,15 @@ func _ajouter_image_de_face(
 			yaw, taille, _materiau_lueur(lueur))
 
 
-## Une porte SANS matériau : le battant du PACK (studded pour « P », iron pour « PV ») posé sur la face et
-## mis à l'échelle de notre mur ; sans modèle, son panneau dessiné (un battant de couleur) comme repli.
-func _ajouter_une_porte_de_repli(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, verrouillee: bool) -> void:
-	var modele := _charger_modele("door/door_iron" if verrouillee else "door/door_studded")
+## Une porte SANS image : le modèle du MATÉRIAU s'il en porte un, sinon le battant du PACK (studded pour « P »,
+## iron pour « PV ») posé sur la face et mis à l'échelle de notre mur ; sans modèle, son panneau dessiné.
+func _ajouter_une_porte_de_repli(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, verrouillee: bool,
+	modele_personnalise: PackedScene = null
+) -> void:
+	var modele := _instancier_modele(modele_personnalise)
+	if modele == null:
+		modele = _charger_modele("door/door_iron" if verrouillee else "door/door_studded")
 	if modele != null:
 		modele.name = "Porte"
 		modele.position = base - dir_monde * 0.06
@@ -532,7 +546,9 @@ func _est_une_porte(code: String) -> bool:
 		or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE)
 
 
-func _ajouter_une_torche(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3) -> void:
+func _ajouter_une_torche(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, modele_personnalise: PackedScene = null
+) -> void:
 	# Le modèle du pack a son origine AU PIED DU MUR et la torche déjà haute (1,6–2,2 m) ; sa lumière est à
 	# 0,26 m devant la face et 2,26 m du sol (index.json). Le même point sert à la lanterne et à la flamme.
 	var vers_le_joueur := -dir_monde
@@ -544,7 +560,9 @@ func _ajouter_une_torche(racine: Node3D, base: Vector3, yaw: float, dir_monde: V
 	lumiere.omni_attenuation = 1.4
 	lumiere.position = lieu
 	racine.add_child(lumiere)
-	var modele := _charger_modele("object/torch_wall")
+	var modele := _instancier_modele(modele_personnalise)
+	if modele == null:
+		modele = _charger_modele("object/torch_wall")
 	if modele != null:
 		modele.name = "Torche"
 		modele.position = base
@@ -603,16 +621,23 @@ func _ajouter_un_pan_de_mur(
 ##     noir derrière l'ouverture. ⚠️ Le pack n'a pas de volée descendante : ses escaliers sont des blocs pleins
 ##     qui montent, et retournés leur plateau masquerait toute la descente. On dessine donc la descente, aux
 ##     mêmes images de pierre que le mur.
+##   • `modele_personnalise` (le `Materiau.modele` du code) a PRIORITÉ sur le pack et sur la descente dessinée :
+##     posé tel quel pour « M » ; retourné et enfoncé de sa hauteur pour « S » (convention du pack : plateau
+##     au mur, marches vers +Z).
 func _ajouter_un_escalier_perce(
-	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool,
+	modele_personnalise: PackedScene = null
 ) -> bool:
-	if not monte:
-		var largeur: float = minf(CASE * 0.48, 2.4)
-		var hauteur: float = minf(HAUTEUR_MUR * 0.8, 2.4)
-		_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur, 0.0, hauteur)
-		_ajouter_les_marches_descendantes(racine, base, yaw, dir_monde, largeur)
-		return true
-	var modele := _charger_modele("transition/stairs_crypt_1m")
+	var modele := _instancier_modele(modele_personnalise)
+	if modele == null:
+		if not monte:
+			# Descente sans modèle fourni : la volée de pierre dessinée (le pack n'a pas de volée descendante).
+			var largeur: float = minf(CASE * 0.48, 2.4)
+			var hauteur: float = minf(HAUTEUR_MUR * 0.8, 2.4)
+			_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur, 0.0, hauteur)
+			_ajouter_les_marches_descendantes(racine, base, yaw, dir_monde, largeur)
+			return true
+		modele = _charger_modele("transition/stairs_crypt_1m")
 	if modele == null:
 		return false
 	var taille := _taille_du_modele(modele)
@@ -622,12 +647,22 @@ func _ajouter_un_escalier_perce(
 	modele.name = "Escalier"
 	var echelle: float = minf(1.0, (CASE * 0.7) / taille.x)
 	var largeur_m: float = minf(taille.x * echelle + 0.2, CASE * 0.6)
-	var plateau: float = taille.y * echelle
-	var haut: float = minf(HAUTEUR_MUR * 0.85, plateau + 1.5)
-	_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur_m, minf(plateau, HAUTEUR_MUR * 0.5), haut)
-	modele.scale = Vector3(echelle, echelle, echelle)
-	modele.position = base
-	modele.rotation = Vector3(0.0, yaw, 0.0)
+	if monte:
+		# MONTÉE : le plateau contre le mur, l'ouverture pratiquée AU-DESSUS du plateau.
+		var plateau: float = taille.y * echelle
+		var haut: float = minf(HAUTEUR_MUR * 0.85, plateau + 1.5)
+		_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur_m, minf(plateau, HAUTEUR_MUR * 0.5), haut)
+		modele.scale = Vector3(echelle, echelle, echelle)
+		modele.position = base
+		modele.rotation = Vector3(0.0, yaw, 0.0)
+	else:
+		# DESCENTE (modèle fourni par le matériau) : retourné et enfoncé de sa hauteur — son plateau arrive au
+		# niveau du sol, ses marches descendent derrière l'ouverture du mur.
+		var hauteur_s: float = minf(HAUTEUR_MUR * 0.8, 2.4)
+		_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur_m, 0.0, hauteur_s)
+		modele.scale = Vector3(echelle, echelle, echelle)
+		modele.position = base + dir_monde * 0.02 + Vector3(0.0, -taille.y * echelle, 0.0)
+		modele.rotation = Vector3(0.0, yaw + PI, 0.0)
 	racine.add_child(modele)
 	return true
 
@@ -717,18 +752,62 @@ func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: 
 
 func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
 	var placeable := _placeable_de_case(coord)
-	if placeable != null and not placeable.est_face and placeable.texture != null:
-		# Un placeable AU SOL avec une image remplace le dessin du code. Sans image (pas encore d'art), le code
-		# garde son propre objet : un coffre reste un coffre.
-		var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
-		_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
-		return
+	if placeable != null and not placeable.est_face:
+		# Un placeable AU SOL avec un MODÈLE 3D : son modèle (et son état ouvert s'il en a un) ; sinon son image ;
+		# sans art (ni modèle ni image), le code garde son propre objet : un coffre reste un coffre.
+		if placeable.modele != null and _ajouter_un_placeable_a_modele(coord, code, placeable):
+			return
+		if placeable.texture != null:
+			var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
+			_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
+			return
 	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		_ajouter_un_coffre(coord, code)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.TELEPORTEUR):
 		_ajouter_un_teleporteur(coord)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
 		_ajouter_une_sortie(coord)
+
+
+## Un placeable de CASE qui porte un modèle 3D : le modèle (et son état ouvert, s'il en a un) sous un même
+## nœud, que _mettre_a_jour_le_dynamique tourne vers le joueur. Rend false si aucun modèle n'a pu naître.
+func _ajouter_un_placeable_a_modele(coord: Vector2i, code: String, placeable: FichePlaceable) -> bool:
+	var ferme := _instancier_modele(placeable.modele)
+	if ferme == null:
+		return false
+	var noeud := Node3D.new()
+	noeud.name = "Placeable"
+	noeud.position = centre_de_case(coord)
+	ferme.name = "Modele"
+	noeud.add_child(ferme)
+	var ouvert := _instancier_modele(placeable.modele_ouvert)
+	if ouvert != null:
+		ouvert.name = "ModeleOuvert"
+		ouvert.visible = false
+		noeud.add_child(ouvert)
+	_geometrie.add_child(noeud)
+	_enregistrer_dynamique(noeud, "placeable_modele", coord, code, placeable)
+	return true
+
+
+## Un placeable de FACE qui porte un modèle 3D : posé contre la face, à sa taille réelle du pack — rapetissé
+## sans déformation s'il dépasse la hauteur du mur.
+func _ajouter_un_placeable_a_modele_de_face(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, voisin: Vector2i, code: String,
+	placeable: FichePlaceable
+) -> bool:
+	var modele := _instancier_modele(placeable.modele)
+	if modele == null:
+		return false
+	modele.position = base - dir_monde * 0.06
+	modele.rotation = Vector3(0.0, yaw, 0.0)
+	var taille := _taille_du_modele(modele)
+	if taille.y > HAUTEUR_MUR * 0.95 and taille.y > 0.001:
+		var echelle: float = (HAUTEUR_MUR * 0.9) / taille.y
+		modele.scale = Vector3(echelle, echelle, echelle)
+	racine.add_child(modele)
+	_enregistrer_dynamique(modele, "face_placeable", voisin, code, placeable)
+	return true
 
 
 func _ajouter_un_coffre(coord: Vector2i, code: String) -> void:
@@ -875,6 +954,18 @@ func _mettre_a_jour_le_dynamique() -> void:
 				# Une face habillée par un placeable est sur la case voisine (bloquante) : jamais la nôtre.
 				var placeable_face: FichePlaceable = entree["placeable"]
 				noeud.visible = _placeable_visible(placeable_face, coord)
+			"placeable_modele":
+				var placeable_modele: FichePlaceable = entree["placeable"]
+				noeud.visible = (not sur_ma_case) and _placeable_visible(placeable_modele, coord)
+				# Le modèle tourne sa FACE vers le joueur (sa face avant est son « +Z », comme le coffre).
+				noeud.rotation.y = wrapf(-float(dir_joueur) * PI / 2.0, -PI, PI)
+				var ouvert_noeud := noeud.get_node_or_null("ModeleOuvert") as Node3D
+				if ouvert_noeud != null:
+					var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
+					var ferme_noeud := noeud.get_node_or_null("Modele") as Node3D
+					if ferme_noeud != null:
+						ferme_noeud.visible = not ouvert
+					ouvert_noeud.visible = ouvert
 			"coffre":
 				noeud.visible = not sur_ma_case
 				# Le coffre du pack montre sa FACE au joueur (comme la sortie) : sa face avant est son « +Z ».
@@ -960,15 +1051,19 @@ func _charger_modele(chemin: String) -> Node3D:
 	var complet := "%s/%s.gltf" % [DOSSIER_MODELES, chemin]
 	if not ResourceLoader.exists(complet):
 		return null
-	var scene := load(complet) as PackedScene
+	return _instancier_modele(load(complet) as PackedScene)
+
+
+## Instancie un modèle fourni par une FICHE (`Materiau.modele` ou `FichePlaceable.modele` : un `PackedScene`
+## déjà chargé), ou rend null s'il est vide. Mêmes préparations que les modèles du pack : les lumières que
+## certains modèles apportent (torche, cercle de téléporteur, entrée du donjon : intensité 30 à 55 !) sont
+## RETIRÉES — la vue a ses propres lumières —, filtre NEAREST et faces visibles des deux côtés.
+func _instancier_modele(scene: PackedScene) -> Node3D:
 	if scene == null:
 		return null
 	var racine := scene.instantiate() as Node3D
 	if racine == null:
 		return null
-	# Les lumières que certains modèles du pack apportent (torche, cercle de téléporteur, entrée du donjon :
-	# intensité 30 à 55 !) sont RETIRÉES : la vue a ses propres lumières, réglées pour son rendu (lanterne,
-	# torche, lueur de sortie), et deux lumières au même endroit brûlaient les murs en blanc.
 	_retirer_les_lumieres_du_modele(racine)
 	_appliquer_le_filtre_du_pack(racine)
 	return racine

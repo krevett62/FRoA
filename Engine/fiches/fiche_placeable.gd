@@ -54,6 +54,13 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var bloque_le_passage: bool = false
 ## La couleur du placeable sur la mini-carte, une fois révélé. Vide (alpha 0) = aucune.
 @export var couleur_carte: Color = Color(0, 0, 0, 0)
+## LE MODÈLE 3D du placeable (un glTF importé : glissez ici le `.gltf` du pack). Quand il est renseigné, il
+## remplace les images : posé au centre de la case et tourné vers le joueur (est_face faux), ou plaqué sur la face
+## à la manière d'une porte (est_face vrai). Vide = le placeable reste en image (ou le code garde son objet).
+@export var modele: PackedScene
+## Le modèle quand le placeable est OUVERT (un coffre fermé / ouvert) : la vue montre `modele`, puis
+## `modele_ouvert` dès que la case est dans les coffres ouverts — le même état que le code « C ». Vide = un seul.
+@export var modele_ouvert: PackedScene
 
 @export_group("Chose cachée")
 ## Vrai = le placeable est INVISIBLE tant qu'on ne l'a pas repéré : une porte dérobée, une trappe

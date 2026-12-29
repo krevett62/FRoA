@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_7nxlw"]
 [ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://62jerudynimn" path="res://Assets/Models/Emberdeep_dungeon/object/chest_closed.gltf" id="2_ferme"]
+[ext_resource type="PackedScene" uid="uid://b2hw8rlf1bju2" path="res://Assets/Models/Emberdeep_dungeon/object/chest_open_empty.gltf" id="3_ouvert"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,3 +11,5 @@ id = "coffre_de_pierre"
 nom = "Coffre de pierre"
 description = "Un coffre de pierre scellé dans la crypte. Son contenu sort de la table du niveau."
 code = "C"
+modele = ExtResource("2_ferme")
+modele_ouvert = ExtResource("3_ouvert")
