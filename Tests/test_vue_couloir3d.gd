@@ -10,8 +10,8 @@ extends Node
 ##     au sol devant le mur de fond (à la taille réelle du pack : taille d'image / PIXELS_PAR_METRE) ;
 ##   • un mur « #T » sans matériau allume une torche (une lumière chaude), un « #T » avec matériau n'en
 ##     allume pas ;
-##   • la géométrie n'est construite QU'UNE FOIS par étage ; les listes de la partie (coffres ouverts, boss
-##     vaincus, cases révélées) changent l'allure des objets sans rien reconstruire.
+##   • la géométrie n'est construite QU'UNE FOIS par étage ; les listes de la partie (coffres ouverts,
+##     cases révélées) changent l'allure des objets sans rien reconstruire ; un BOSS ne pose aucun objet.
 ##
 ## ⚠️ AUCUNE VALEUR DU CATALOGUE N'EST RECOPIÉE ICI : les codes se lisent sur `CodesDonjon`, les tailles sur
 ## les constantes de `VueCouloir3D`. Les seuls mots écrits ici sont ceux que l'essai invente.
@@ -239,11 +239,11 @@ func test_un_mur_a_torche_sans_materiau_allume_une_torche() -> void:
 
 
 ## ==============================================================================
-## CE QUI CHANGE EN JEU — coffres ouverts, boss vaincus, placeable révélé
+## CE QUI CHANGE EN JEU — coffre ouvert, case révélée, aucun objet pour le boss
 ## ==============================================================================
 
 func test_les_listes_de_la_partie_changent_les_objets_sans_reconstruire() -> void:
-	var titre := "Coffre ouvert, boss vaincu, placeable révélé : les objets changent, la géométrie reste"
+	var titre := "Coffre ouvert, case révélée : les objets changent, la géométrie reste ; un BOSS n'affiche rien"
 	_debut(titre)
 	var etage := _etage_en_pierre(["# # # # #", "# . C B #", "# # # # #"])
 	etage.id_etage = "essai_dynamique"
@@ -269,13 +269,13 @@ func test_les_listes_de_la_partie_changent_les_objets_sans_reconstruire() -> voi
 	var boss := _dynamique_de_genre(vue, "boss", Vector2i(3, 1))
 	var face_cachee := _dynamique_de_genre(vue, "face_placeable", Vector2i(1, 0))
 	_verifier(coffre != null, "⭐⭐ Un code COFFRE pose un coffre")
-	_verifier(boss != null, "⭐⭐ Un code BOSS pose un boss")
+	_verifier(boss == null, "⭐⭐ Un code BOSS ne pose AUCUN objet : la rencontre se joue à l'arrivée sur la case")
 	_verifier(face_cachee != null, "⭐⭐ Un placeable de face est enregistré sur sa face")
 	if coffre != null:
 		_verifier(_coffre_montre(coffre, false),
 			"⭐ Le coffre fermé montre son état fermé (modèle du pack, ou boîte entière)")
-	if boss != null:
-		_verifier(boss.visible, "⭐ Le boss est là tant qu'il n'est pas vaincu")
+		_verifier(absf(coffre.rotation.y - wrapf(-float(0) * PI / 2.0, -PI, PI)) < 0.001,
+			"⭐ Le coffre fait face au joueur quand il le regarde")
 	if face_cachee != null:
 		_verifier(not face_cachee.visible, "⭐⭐⭐ Un placeable CACHÉ n'est pas montré avant d'être révélé")
 
@@ -287,10 +287,13 @@ func test_les_listes_de_la_partie_changent_les_objets_sans_reconstruire() -> voi
 	if coffre != null:
 		_verifier(_coffre_montre(coffre, true),
 			"⭐⭐ Un coffre OUVERT montre son état ouvert (modèle du pack, ou boîte aplatie)")
-	if boss != null:
-		_verifier(not boss.visible, "⭐⭐ Un boss VAINCU disparaît")
 	if face_cachee != null:
 		_verifier(face_cachee.visible, "⭐⭐⭐ Une case RÉVÉLÉE montre sa porte dérobée")
+	# Le coffre se retourne avec le joueur : vu du Sud, il montre encore sa face.
+	vue.actualiser_vue(etage, Vector2i(1, 1), 2, [cle_coffre], [cle_boss], [cle_cachee])
+	if coffre != null:
+		_verifier(absf(coffre.rotation.y - wrapf(-float(2) * PI / 2.0, -PI, PI)) < 0.001,
+			"⭐ Vu d'un autre côté, le coffre se retourne pour rester de face")
 	_liberer_la_vue(vue)
 	_fin(titre)
 
@@ -465,16 +468,23 @@ func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
 			"⭐ Le coffre du pack a ses deux modèles, fermé et ouvert")
 		_verifier(_materiaux_au_plus_pres(coffre), "…et ses matériaux sont en NEAREST")
 
-	# 3. Un ESCALIER « S » et un « M » : le modèle du pack devant le mur.
-	for code in [CodesDonjon.ESCALIER_BAS, CodesDonjon.ESCALIER_HAUT]:
-		var avec_escalier := _etage_en_pierre(["# # # # #", "# . %s # #" % code, "# # # # #"])
-		vue.actualiser_vue(avec_escalier, Vector2i(1, 1), 1)
-		var face_escalier := _face_de(vue, Vector2i(2, 1), 1)
-		if face_escalier != null and ResourceLoader.exists("%s/transition/stairs_crypt_1m.gltf" % dossier):
-			_verifier(face_escalier.get_node_or_null("Escalier") != null,
-				"⭐ Un escalier « %s » pose le modèle du pack" % code)
-		elif face_escalier != null:
-			_verifier(_meshes(face_escalier).size() > 0, "Sans modèle, l'escalier garde ses blocs dessinés")
+	# 3. Les ESCALIERS : « S » (descente) perce le mur et y empile ses marches ; « M » (montée) pose le modèle
+	#    du pack dans l'ouverture pratiquée au-dessus de son plateau.
+	var avec_descente := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_BAS, "# # # # #"])
+	vue.actualiser_vue(avec_descente, Vector2i(1, 1), 1)
+	var face_descente := _face_de(vue, Vector2i(2, 1), 1)
+	if face_descente != null:
+		# Au moins les panneaux du mur percé et les cinq blocs de la volée (palier + quatre marches).
+		_verifier(_meshes(face_descente).size() >= 5,
+			"⭐ Un escalier « S » perce le mur et y empile ses marches descendantes")
+	var avec_montee := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.ESCALIER_HAUT, "# # # # #"])
+	vue.actualiser_vue(avec_montee, Vector2i(1, 1), 1)
+	var face_montee := _face_de(vue, Vector2i(2, 1), 1)
+	if face_montee != null and ResourceLoader.exists("%s/transition/stairs_crypt_1m.gltf" % dossier):
+		_verifier(face_montee.get_node_or_null("Escalier") != null,
+			"⭐ Un escalier « M » pose le modèle du pack dans son ouverture")
+	elif face_montee != null:
+		_verifier(_meshes(face_montee).size() > 0, "Sans modèle, l'escalier garde ses blocs dessinés")
 
 	# 4. Une TORCHE « #T » sans matériau : le modèle mural + UNE lumière chaude (celle de la vue).
 	var avec_torche := _etage_en_pierre(["# # # # #", "# . #T # #", "# # # # #"])

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Materiau" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/floor/crypt_tiles.png" id="1_sol"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/floor/crypt_tiles_n.png" id="2_sol_n"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/floor/crypt_tiles.png" id="1_sol"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/floor/crypt_tiles_n.png" id="2_sol_n"]
 [ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="3_script"]
 
 [resource]

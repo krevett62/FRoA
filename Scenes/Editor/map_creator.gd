@@ -36,7 +36,7 @@ const DOSSIER_DES_PLACEABLES := "res://Resources/Placeables"
 ## VARIABLE pour que les essais la redirigent hors de `res://Resources/` (voir `dossier_des_materiaux`).
 const DOSSIER_DES_MATERIAUX := Materiau.DOSSIER_MATERIAUX
 ## Le dossier où l'éditeur propose les IMAGES d'un matériau (tous sous-dossiers balayés : wall, door, floor…).
-const DOSSIER_DES_TEXTURES := "res://Assets/Textures/Environment"
+const DOSSIER_DES_TEXTURES := "res://Assets/Textures/Emberdeep_dungeon"
 ## Les extensions d'image proposées — leurs fichiers `.import` n'en sont pas.
 const EXTENSIONS_D_IMAGE: Array[String] = ["png", "webp", "jpg", "jpeg", "svg"]
 ## Les noms du regard d'arrivée, dans l'ordre des quatre sens de `GrilleDeCarte.VECTEURS`.

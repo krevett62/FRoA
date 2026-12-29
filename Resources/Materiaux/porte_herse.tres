@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="Materiau" format=3]
 
 [ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="1_2lbu4"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_stone_n.png" id="1_squ05"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/door/portcullis_n.png" id="2_5px68"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/door/portcullis.png" id="2_6dey2"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_stone.png" id="3_squ05"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/wall/crypt_stone_n.png" id="1_squ05"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/door/portcullis_n.png" id="2_5px68"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/door/portcullis.png" id="2_6dey2"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/wall/crypt_stone.png" id="3_squ05"]
 
 [resource]
 script = ExtResource("1_2lbu4")

@@ -74,7 +74,7 @@ func _etage_de_demonstration() -> DonjonEtage:
 
 	# ⚠️ un PANNEAU DE PORTE, donc trop gros pour un objet, mais cela montre OÙ et COMMENT un placeable se
 	# dessine. Ses images à lui laisseront des marges transparentes.
-	var image: Texture2D = load("res://Assets/Textures/Environment/door/crypt_door.png")
+	var image: Texture2D = load("res://Assets/Textures/Emberdeep_dungeon/door/crypt_door.png")
 
 	# 1. UN OBJET AU SOL, sur la dalle centrale juste devant l'équipe.
 	var au_sol := FichePlaceable.new()

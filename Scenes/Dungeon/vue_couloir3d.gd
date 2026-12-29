@@ -27,10 +27,11 @@ extends Control
 ##   • les OBJETS 3D : les modèles glTF du pack (dossier `DOSSIER_MODELES`, rangés par fonction : coffres et
 ##     torche dans `object`, cercle de téléporteur dans `ground`, escaliers et sortie dans `transition`, portes
 ##     dans `door`) remplacent les formes dessinées en code — coffre fermé/ouvert, bataille « P »/« PV »,
-##     escalier, cercle de téléporteur, torche murale, entrée du donjon. Leurs lumières d'origine sont
+##     escalier (le mur est percé pour laisser voir la volée, montante ou descendante), cercle de téléporteur,
+##     torche murale, entrée du donjon. Leurs lumières d'origine sont
 ##     retirées (la vue a les siennes), leur filtre forcé en NEAREST, et si un modèle manque la forme dessinée
 ##     en code reprend simplement sa place ;
-##   • ce qui CHANGE en jeu (un coffre ouvert, un boss vaincu, un placeable révélé) est une petite couche
+##   • ce qui CHANGE en jeu (un coffre ouvert, un placeable révélé) est une petite couche
 ##     d'objets enregistrés à la construction (`_dynamiques`) dont `_mettre_a_jour_le_dynamique` règle la
 ##     visibilité ou l'allure à chaque `actualiser_vue` — pas de reconstruction à chaque pas.
 ##
@@ -62,7 +63,7 @@ const REDUCTION := 2
 ##   • `transition` — escaliers, sortie du donjon ;
 ##   • `door`       — battants de porte (simple et verrouillée).
 ## Un modèle absent laisse simplement le REPLI DESSINÉ EN CODE (boîte, marches, disque, arche…).
-const DOSSIER_MODELES := "res://Assets/Models/Environment"
+const DOSSIER_MODELES := "res://Assets/Models/Emberdeep_dungeon"
 ## LE RECUL DE LA CAMÉRA DU COMBAT (en mètres) : le fond de combat recule la caméra d'une demi-case, au bord
 ## ARRIÈRE de la case de l'équipe. Le premier mur est ainsi toujours à au moins une case (CASE) au lieu d'une
 ## demi : il reste du sol devant lui, et les créatures ne se retrouvent plus « dans » ou derrière le mur.
@@ -93,12 +94,11 @@ const PORTEE_TORCHE := 5.5
 const HAUTEUR_TORCHE := 2.16
 const COULEUR_FLAMME := Color(1.0, 0.72, 0.25)
 
-## LES APLATS DE REPLI (aucune image) : mur sans matériau, coffre, boss, téléporteur, marches, porte sans image.
+## LES APLATS DE REPLI (aucune image) : mur sans matériau, coffre, téléporteur, marches, porte sans image.
 const COULEUR_MUR_SOMBRE := Color(0.15, 0.15, 0.19)
 const COULEUR_SOL_SOMBRE := Color(0.13, 0.11, 0.10)
 const COULEUR_PLAFOND_SOMBRE := Color(0.08, 0.08, 0.11)
 const COULEUR_COFFRE := Color(0.82, 0.52, 0.16)
-const COULEUR_BOSS := Color(0.78, 0.15, 0.20)
 const COULEUR_TELEPORTEUR := Color(0.25, 0.85, 0.95)
 const COULEUR_MARCHES := Color(0.55, 0.45, 0.65)
 const COULEUR_PORTE := Color(0.36, 0.24, 0.14)
@@ -125,7 +125,6 @@ var etage: DonjonEtage = null
 var pos_joueur: Vector2i = Vector2i.ZERO
 var dir_joueur: int = 0
 var coffres_ouverts: Array[String] = []
-var boss_vaincus: Array[String] = []
 var cases_revelees: Array[String] = []
 
 ## Le RECUL DE LA CAMÉRA derrière le centre de la case du joueur, en mètres (0 = au centre ; le combat règle
@@ -157,13 +156,13 @@ func _ready() -> void:
 ## ==============================================================================
 
 ## Affiche `_etage` depuis `_pos` dans la direction `_dir`. Les listes sont celles de la partie : coffres
-## ouverts, boss vaincus, cases révélées. Reconstruit la géométrie seulement si l'étage a changé.
+## ouverts, cases révélées (le paramètre `_boss` reste accepté pour l'appelant, la vue n'en montre rien).
+## Reconstruit la géométrie seulement si l'étage a changé.
 func actualiser_vue(_etage: DonjonEtage, _pos: Vector2i, _dir: int, _coffres: Array[String] = [], _boss: Array[String] = [], _revelees: Array[String] = []) -> void:
 	etage = _etage
 	pos_joueur = _pos
 	dir_joueur = _dir
 	coffres_ouverts = _coffres
-	boss_vaincus = _boss
 	cases_revelees = _revelees
 	_preparer_la_scene()
 	if _etage_construit != etage:
@@ -421,10 +420,19 @@ func _ajouter_face(coord_ouverte: Vector2i, dir_idx: int) -> void:
 	# 2. Le fond, puis le matériau du code (carré = toute la face tuilée ; portrait = panneau devant le mur).
 	var materiau: Materiau = etage.materiau_de_case(code)
 	var carre: bool = materiau != null and materiau.texture != null and not est_panneau(materiau.texture)
+	var escalier_perce: bool = false
 	if carre:
 		_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.0)
 	else:
-		_ajouter_mur_de_fond(racine, base, yaw, dir_monde)
+		# Un escalier SANS matériau : le mur est PERCÉ et la volée du pack se voit dans l'ouverture (montante ou
+		# descendante). Sans modèle, on retombe sur le mur plein et les quatre blocs dessinés.
+		var est_escalier: bool = CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
+			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT)
+		if est_escalier and (materiau == null or materiau.texture == null):
+			escalier_perce = _ajouter_un_escalier_perce(
+				racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
+		if not escalier_perce:
+			_ajouter_mur_de_fond(racine, base, yaw, dir_monde)
 		if materiau != null and materiau.texture != null:
 			_ajouter_image_de_face(racine, base, yaw, dir_monde, materiau.texture, materiau.normale, materiau.emissive, 0.02)
 		elif _est_une_porte(code):
@@ -443,9 +451,10 @@ func _ajouter_face(coord_ouverte: Vector2i, dir_idx: int) -> void:
 	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE) and etage.texture_de_case(code) == null:
 		_ajouter_une_torche(racine, base, yaw, dir_monde)
 
-	# 5. Les MARCHES d'un escalier (le « S » et le « M ») : le modèle du pack, ou les quatre blocs dessinés.
-	if CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
-			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT):
+	# 5. Les MARCHES d'un escalier (le « S » et le « M ») : déjà posées dans leur ouverture si le mur a été
+	# percé ; sinon le repli dessiné à quatre blocs (ou le modèle devant un matériau d'escalier).
+	if not escalier_perce and (CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
+			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT)):
 		_ajouter_des_marches(
 			racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
 
@@ -551,16 +560,140 @@ func _ajouter_une_torche(racine: Node3D, base: Vector3, yaw: float, dir_monde: V
 	racine.add_child(flamme)
 
 
-## Les marches d'un escalier (le « S » et le « M ») : le modèle du pack posé devant le mur — son haut plateau
-## au mur, ses marches basses vers le couloir (le pack n'a qu'une volée montante : elle sert aux deux sens) ;
-## sans modèle, les quatre blocs dessinés gardent leur pente : « M » monte vers le mur, « S » descend.
-func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool) -> void:
+## Un MUR PERCÉ d'une ouverture rectangulaire (une porte d'escalier) : quatre pans de mur autour du trou.
+## `largeur` = largeur de l'ouverture, `bas` et `haut` = ses limites en hauteur depuis le sol.
+func _ajouter_un_mur_perce(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, largeur: float, bas: float, haut: float
+) -> void:
+	var lateral := Vector3(-dir_monde.z, 0.0, dir_monde.x)
+	var mur: Texture2D = etage.texture_du_mur()
+	var normale: Texture2D = etage.normale_de_case(CodesDonjon.MUR)
+	var cote: float = (CASE - largeur) * 0.5
+	if cote > 0.001:
+		for signe: float in [-1.0, 1.0]:
+			_ajouter_un_pan_de_mur(
+				racine, base + lateral * signe * (largeur * 0.5 + cote * 0.5) + Vector3(0.0, HAUTEUR_MUR * 0.5, 0.0),
+				yaw, Vector2(cote, HAUTEUR_MUR), mur, normale)
+	if bas > 0.001:
+		_ajouter_un_pan_de_mur(racine, base + Vector3(0.0, bas * 0.5, 0.0), yaw, Vector2(largeur, bas), mur, normale)
+	var reste: float = HAUTEUR_MUR - haut
+	if reste > 0.001:
+		_ajouter_un_pan_de_mur(
+			racine, base + Vector3(0.0, haut + reste * 0.5, 0.0), yaw, Vector2(largeur, reste), mur, normale)
+
+
+## Un pan du mur de fond à sa taille réelle (pour encadrer une ouverture) : l'image du mur tuilée à l'échelle
+## du pack, ou un aplat sombre sans mur.
+func _ajouter_un_pan_de_mur(
+	racine: Node3D, centre: Vector3, yaw: float, taille: Vector2, mur: Texture2D, normale: Texture2D
+) -> void:
+	if mur != null:
+		var echelle_uv := Vector2(
+			taille.x * PIXELS_PAR_METRE / float(mur.get_width()),
+			taille.y * PIXELS_PAR_METRE / float(mur.get_height()))
+		_ajouter_un_quad(racine, centre, yaw, taille, _materiau_tuile(mur, normale, echelle_uv))
+	else:
+		_ajouter_un_quad(racine, centre, yaw, taille, _materiau_couleur(COULEUR_MUR_SOMBRE))
+
+
+## Un ESCALIER dans une ouverture du mur (le mur est percé par _ajouter_un_mur_perce).
+##   • « M » (MONTÉE) : la volée du PACK monte vers son plateau, contre le mur, et le mur est ouvert AU-DESSUS
+##     du plateau — les marches semblent y entrer. Rend false si le modèle manque.
+##   • « S » (DESCENTE) : un palier au seuil puis des marches de pierre qui descendent sous le sol, dans le
+##     noir derrière l'ouverture. ⚠️ Le pack n'a pas de volée descendante : ses escaliers sont des blocs pleins
+##     qui montent, et retournés leur plateau masquerait toute la descente. On dessine donc la descente, aux
+##     mêmes images de pierre que le mur.
+func _ajouter_un_escalier_perce(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool
+) -> bool:
+	if not monte:
+		var largeur: float = minf(CASE * 0.48, 2.4)
+		var hauteur: float = minf(HAUTEUR_MUR * 0.8, 2.4)
+		_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur, 0.0, hauteur)
+		_ajouter_les_marches_descendantes(racine, base, yaw, dir_monde, largeur)
+		return true
 	var modele := _charger_modele("transition/stairs_crypt_1m")
-	if modele != null:
-		modele.name = "Escalier"
-		modele.position = base
-		modele.rotation = Vector3(0.0, yaw, 0.0)
-		racine.add_child(modele)
+	if modele == null:
+		return false
+	var taille := _taille_du_modele(modele)
+	if taille.x <= 0.001 or taille.y <= 0.001 or taille.z <= 0.001:
+		modele.free()
+		return false
+	modele.name = "Escalier"
+	var echelle: float = minf(1.0, (CASE * 0.7) / taille.x)
+	var largeur_m: float = minf(taille.x * echelle + 0.2, CASE * 0.6)
+	var plateau: float = taille.y * echelle
+	var haut: float = minf(HAUTEUR_MUR * 0.85, plateau + 1.5)
+	_ajouter_un_mur_perce(racine, base, yaw, dir_monde, largeur_m, minf(plateau, HAUTEUR_MUR * 0.5), haut)
+	modele.scale = Vector3(echelle, echelle, echelle)
+	modele.position = base
+	modele.rotation = Vector3(0.0, yaw, 0.0)
+	racine.add_child(modele)
+	return true
+
+
+## La DESCENTE dessinée dans son ouverture : un palier au seuil, puis des marches qui s'enfoncent sous le sol.
+## ⚠️ Le profil est TRÈS DOUX (12 cm de haut, 70 cm de profond) à dessein : depuis la case d'en face, la ligne
+## de vue rase le bord du seuil ; une pente plus raide passerait sous ce bord et l'on ne verrait que du noir.
+## Large et douce, la volée montre ses quatre marches empilées dans l'ouverture avant de se perdre dans le noir.
+func _ajouter_les_marches_descendantes(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, largeur: float
+) -> void:
+	var mur: Texture2D = etage.texture_du_mur()
+	var normale: Texture2D = etage.normale_de_case(CodesDonjon.MUR)
+	var hauteur_marche := 0.12
+	var profondeur_marche := 0.7
+	var materiau: Material
+	if mur != null:
+		materiau = _materiau_tuile(
+			mur, normale,
+			Vector2(
+				largeur * PIXELS_PAR_METRE / float(mur.get_width()),
+				profondeur_marche * PIXELS_PAR_METRE / float(mur.get_height())
+			))
+	else:
+		materiau = _materiau_couleur(COULEUR_MARCHES)
+	var largeur_marche: float = maxf(0.5, largeur - 0.16)
+	var nombre_de_marches := 4
+	var palier := 0.4
+	var fond: float = -hauteur_marche * float(nombre_de_marches) - 0.5
+	# Le palier du seuil (sa surface est au ras du sol du couloir).
+	_ajouter_un_bloc_de_marche(
+		racine, base, yaw, dir_monde, materiau, largeur_marche, palier, 0.0, fond, palier * 0.5)
+	for k in range(nombre_de_marches):
+		var dessus: float = -hauteur_marche * float(k + 1)
+		var debut: float = palier + profondeur_marche * float(k)
+		var centre: float = debut + profondeur_marche * 0.5
+		_ajouter_un_bloc_de_marche(
+			racine, base, yaw, dir_monde, materiau, largeur_marche, profondeur_marche, dessus, fond, centre)
+
+
+## Un bloc plein de l'escalier descendu : sa face supérieure est à `dessus`, il descend jusqu'à `fond`, et son
+## centre est à `profondeur` mètres derrière le mur.
+func _ajouter_un_bloc_de_marche(
+	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, materiau: Material,
+	largeur: float, profondeur: float, dessus: float, fond: float, distance: float
+) -> void:
+	var boite := BoxMesh.new()
+	boite.size = Vector3(largeur, maxf(0.01, dessus - fond), profondeur)
+	var noeud := MeshInstance3D.new()
+	noeud.mesh = boite
+	noeud.material_override = materiau
+	noeud.position = base + dir_monde * distance + Vector3(0.0, (dessus + fond) * 0.5, 0.0)
+	noeud.rotation = Vector3(0.0, yaw, 0.0)
+	racine.add_child(noeud)
+
+
+## Les marches dessinées en repli (modèle absent) : quatre blocs en escalier DEVANT le mur plein. « M » monte
+## vers le mur, « S » descend (quand le modèle du pack est là, _ajouter_un_escalier_perce s'en charge).
+func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool) -> void:
+	var pose := _charger_modele("transition/stairs_crypt_1m")
+	if pose != null:
+		# Un matériau d'escalier habille la face : le modèle du pack se pose simplement devant.
+		pose.name = "Escalier"
+		pose.position = base
+		pose.rotation = Vector3(0.0, yaw, 0.0)
+		racine.add_child(pose)
 		return
 	var hauteurs: Array[float] = [0.64, 0.48, 0.32, 0.16]
 	for k in range(hauteurs.size()):
@@ -578,21 +711,20 @@ func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: 
 
 
 ## ==============================================================================
-## LES OBJETS DE CASE : placeables au sol, coffres, boss, téléporteur, sortie
+## LES OBJETS DE CASE : placeables au sol, coffres, téléporteur, sortie
+## ⚠️ Un BOSS (« B ») n'a AUCUN objet à l'écran : c'est une rencontre qui se déclenche à l'arrivée sur la case.
 ## ==============================================================================
 
 func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
 	var placeable := _placeable_de_case(coord)
 	if placeable != null and not placeable.est_face and placeable.texture != null:
 		# Un placeable AU SOL avec une image remplace le dessin du code. Sans image (pas encore d'art), le code
-		# garde son propre objet : un coffre reste un coffre, un boss reste un boss.
+		# garde son propre objet : un coffre reste un coffre.
 		var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
 		_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
 		return
 	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		_ajouter_un_coffre(coord, code)
-	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
-		_ajouter_un_boss(coord, code)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.TELEPORTEUR):
 		_ajouter_un_teleporteur(coord)
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
@@ -623,22 +755,6 @@ func _ajouter_un_coffre(coord: Vector2i, code: String) -> void:
 		noeud.add_child(maille)
 	_geometrie.add_child(noeud)
 	_enregistrer_dynamique(noeud, "coffre", coord, code, null)
-
-
-func _ajouter_un_boss(coord: Vector2i, code: String) -> void:
-	var noeud := Node3D.new()
-	noeud.name = "Boss"
-	noeud.position = centre_de_case(coord)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.40
-	sphere.height = 0.80
-	var maille := MeshInstance3D.new()
-	maille.mesh = sphere
-	maille.material_override = _materiau_couleur(COULEUR_BOSS, 0.4)
-	maille.position = Vector3(0.0, 0.50, 0.0)
-	noeud.add_child(maille)
-	_geometrie.add_child(noeud)
-	_enregistrer_dynamique(noeud, "boss", coord, code, null)
 
 
 func _ajouter_un_teleporteur(coord: Vector2i) -> void:
@@ -761,6 +877,8 @@ func _mettre_a_jour_le_dynamique() -> void:
 				noeud.visible = _placeable_visible(placeable_face, coord)
 			"coffre":
 				noeud.visible = not sur_ma_case
+				# Le coffre du pack montre sa FACE au joueur (comme la sortie) : sa face avant est son « +Z ».
+				noeud.rotation.y = wrapf(-float(dir_joueur) * PI / 2.0, -PI, PI)
 				var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
 				var modele_ferme := noeud.get_node_or_null("Ferme") as Node3D
 				var modele_ouvert := noeud.get_node_or_null("Ouvert") as Node3D
@@ -770,8 +888,6 @@ func _mettre_a_jour_le_dynamique() -> void:
 					modele_ouvert.visible = ouvert
 				else:
 					noeud.scale = Vector3(1.0, 0.45, 1.0) if ouvert else Vector3.ONE
-			"boss":
-				noeud.visible = (not sur_ma_case) and not (_cle_de_case(coord) in boss_vaincus)
 			"decor":
 				noeud.visible = not sur_ma_case
 				# La sortie du donjon est un BÂTIMENT (pas un sprite) : elle se tourne vers le joueur, comme

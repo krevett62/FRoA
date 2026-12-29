@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="Materiau" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_cracked_n.png" id="1_lnbcu"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/wall/crypt_cracked_n.png" id="1_lnbcu"]
 [ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="1_ywk3d"]
-[ext_resource type="Texture2D" path="res://Assets/Textures/Environment/wall/crypt_cracked.png" id="2_lnbcu"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/Emberdeep_dungeon/wall/crypt_cracked.png" id="2_lnbcu"]
 
 [resource]
 script = ExtResource("1_ywk3d")
