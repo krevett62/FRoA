@@ -51,6 +51,23 @@ func _les_cases(
 	return cases
 
 
+## Même chose, avec une LARGEUR de forme et, si besoin, un plateau (hexagonal) et une direction imposée.
+func _les_cases_largeur(
+	forme: GameConstants.FormeDeZone,
+	taille: int,
+	origine: Vector2i,
+	lanceur: Vector2i,
+	largeur: int,
+	plateau: PlateauTactique = null,
+	direction: Vector2i = Vector2i.ZERO
+) -> Array[Vector2i]:
+	var cases := ReglesTactiques.cases_d_une_forme(
+		forme, taille, origine, lanceur, direction, plateau, largeur
+	)
+	cases.sort()
+	return cases
+
+
 func _rangees(cases: Array[Vector2i]) -> Array[String]:
 	var texte: Array[String] = []
 	for cellule in cases:
@@ -438,3 +455,245 @@ func test_une_explosion_est_un_burst_aux_coins_abattus() -> void:
 		)
 
 	_fin("Une explosion est un burst dont les coins sont abattus")
+
+
+## ==============================================================================
+## 6. LA LARGEUR : L, MUR ET BURST DEVIENNENT DE VRAIS RECTANGLES
+## ==============================================================================
+
+## ⭐⭐⭐ `FicheCapacite.largeur_de_zone` : 0 garde exactement la géométrie historique (carré de `2 × taille + 1`
+## pour BURST, trait d'une case pour LINE et WALL) ; une valeur positive donne un rectangle centré.
+func test_un_burst_avec_largeur_devient_un_rectangle() -> void:
+	_debut("Un burst avec une largeur devient un rectangle centré")
+
+	var centre := Vector2i(10, 8)
+	var zero := Vector2i.ZERO
+	var taille := 2
+	var largeur := 3
+	var rectangle := _les_cases_largeur(GameConstants.FormeDeZone.BURST, taille, centre, zero, largeur)
+	_egal(
+		rectangle.size(), (2 * taille + 1) * largeur,
+		"Un burst de taille %d et de largeur %d couvre %d × %d = %d cases" % [
+			taille, largeur, 2 * taille + 1, largeur, (2 * taille + 1) * largeur
+		]
+	)
+	_verifier(rectangle.has(centre), "Le centre reste dans le rectangle")
+	_verifier(
+		rectangle.has(centre + Vector2i(-1, taille)) and rectangle.has(centre + Vector2i(1, -taille)),
+		"Les coins du rectangle sont à la largeur ET à la hauteur annoncées"
+	)
+	_verifier(
+		rectangle.has(centre + Vector2i(0, taille)),
+		"La hauteur reste 2 × taille + 1 : elle n'est pas écrasée par la largeur"
+	)
+	_verifier(
+		not rectangle.has(centre + Vector2i(taille, 0)),
+		"…et la largeur est BORNÉE : une case au-delà de la largeur demandée n'est pas couverte"
+	)
+
+	var carre := _les_cases_largeur(GameConstants.FormeDeZone.BURST, taille, centre, zero, 0)
+	_egal(carre, _les_cases(GameConstants.FormeDeZone.BURST, taille, centre, zero),
+		"largeur 0 laisse le burst inchangé : le carré historique")
+	_egal(carre.size(), (2 * taille + 1) * (2 * taille + 1),
+		"…et ce carré mesure bien (2 × taille + 1) de côté")
+
+	_fin("Un burst avec une largeur devient un rectangle centré")
+
+
+## ⭐⭐⭐ LINE et WALL : la largeur les épaissit perpendiculairement, sur les axes comme EN DIAGONALE. En
+## diagonale, un pas perpendiculaire direct sauterait une case : on vérifie donc aussi qu'aucune case n'est
+## détachée, comme pour le cône.
+func test_une_ligne_et_un_mur_avec_largeur_sont_des_bandes_pleines() -> void:
+	_debut("Une ligne et un mur avec largeur sont des bandes pleines, sans case détachée")
+
+	var lanceur := Vector2i(5, 5)
+	var vise := Vector2i(8, 5)
+	var zero := Vector2i.ZERO
+
+	var ligne_defaut := _les_cases(GameConstants.FormeDeZone.LINE, 3, vise, lanceur)
+	var ligne_largeur_un := _les_cases_largeur(GameConstants.FormeDeZone.LINE, 3, vise, lanceur, 1)
+	_egal(ligne_largeur_un, ligne_defaut, "LINE : largeur 0 et largeur 1 tracent le même trait d'une case")
+
+	var ligne_epaisse := _les_cases_largeur(GameConstants.FormeDeZone.LINE, 3, vise, lanceur, 3)
+	_egal(ligne_epaisse.size(), 3 * 3, "Une ligne de 3 de largeur 3 couvre 3 × 3 = 9 cases")
+	_verifier(ligne_epaisse.has(Vector2i(6, 4)) and ligne_epaisse.has(Vector2i(8, 6)),
+		"La bande s'étend des deux côtés de l'axe")
+	_verifier(not ligne_epaisse.has(Vector2i(6, 3)) and not ligne_epaisse.has(Vector2i(8, 7)),
+		"…et pas au-delà de la largeur demandée")
+	_verifier(not ligne_epaisse.has(lanceur), "Le lanceur reste hors de sa propre ligne")
+
+	for forme in [GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.WALL]:
+		for largeur in [2, 3, 4]:
+			var diagonale := _les_cases_largeur(
+				forme, 4, Vector2i(8, 8), lanceur, largeur,
+				null, Vector2i(1, 1) if forme == GameConstants.FormeDeZone.WALL else zero
+			)
+			var etroite := _les_cases_largeur(
+				forme, 4, Vector2i(8, 8), lanceur, 1,
+				null, Vector2i(1, 1) if forme == GameConstants.FormeDeZone.WALL else zero
+			)
+			_egal(
+				diagonale.size(), etroite.size() * largeur,
+				"%s en diagonale de largeur %d couvre %d fois le trait d'une case" % [
+					GameConstants.FormeDeZone.keys()[int(forme)], largeur, largeur
+				]
+			)
+			var uniques := {}
+			for cellule in diagonale:
+				uniques[cellule] = true
+			_egal(uniques.size(), diagonale.size(), "Aucune case en double dans la bande diagonale")
+			for cellule in diagonale:
+				var touche := false
+				for pas_voisin in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if diagonale.has(cellule + pas_voisin):
+						touche = true
+						break
+				_verifier(
+					touche,
+					"%s en diagonale de largeur %d : aucune case détachée (%s)" % [
+						GameConstants.FormeDeZone.keys()[int(forme)], largeur, str(cellule - lanceur)
+					]
+				)
+
+	var mur_defaut := _les_cases(GameConstants.FormeDeZone.WALL, 3, Vector2i(9, 5), lanceur)
+	var mur_largeur_un := _les_cases_largeur(GameConstants.FormeDeZone.WALL, 3, Vector2i(9, 5), lanceur, 1)
+	_egal(mur_largeur_un, mur_defaut, "WALL : largeur 0 et largeur 1 posent le même mur d'une case")
+
+	var mur_epais := _les_cases_largeur(GameConstants.FormeDeZone.WALL, 3, Vector2i(9, 5), lanceur, 2)
+	_egal(mur_epais.size(), 3 * 2, "Un mur de 3 de largeur 2 couvre 3 × 2 = 6 cases")
+	_verifier(mur_epais.has(Vector2i(8, 4)) and mur_epais.has(Vector2i(10, 5)),
+		"Le mur épaissi garde son milieu et s'étend sur le côté")
+	_verifier(not mur_epais.has(Vector2i(9, 6)),
+		"…et pas au-delà de la largeur demandée")
+
+	_fin("Une ligne et un mur avec largeur sont des bandes pleines, sans case détachée")
+
+
+## ⭐⭐⭐ La grille hexagonale a sa propre géométrie : la largeur y fonctionne aussi — un burst devient un
+## bloc de `largeur` colonnes sur `2 × taille + 1` rangées, et LINE / WALL s'épaississent perpendiculairement.
+func test_les_largeurs_s_appliquent_sur_la_grille_hexagonale() -> void:
+	_debut("La largeur s'applique aussi sur la grille hexagonale")
+
+	var plateau := PlateauTactique.new(20, 20, PlateauTactique.Geometrie.HEXAGONALE)
+	var centre := Vector2i(10, 10)
+	var taille := 2
+	var largeur := 3
+	var bloc := _les_cases_largeur(GameConstants.FormeDeZone.BURST, taille, centre, centre, largeur, plateau)
+	_egal(
+		bloc.size(), (2 * taille + 1) * largeur,
+		"Burst hexagonal de taille %d et largeur %d : %d rangées × %d colonnes" % [
+			taille, largeur, 2 * taille + 1, largeur
+		]
+	)
+	_verifier(bloc.has(centre), "Le centre du bloc hexagonal en fait partie")
+	var disque := _les_cases_largeur(GameConstants.FormeDeZone.BURST, taille, centre, centre, 0, plateau)
+	_verifier(disque.size() > 0 and bloc != disque,
+		"largeur 0 garde le disque hexagonal historique, pas le bloc rectangulaire")
+
+	var lanceur := Vector2i(10, 10)
+	var vise := Vector2i(14, 10)
+	for forme in [GameConstants.FormeDeZone.LINE, GameConstants.FormeDeZone.WALL]:
+		var etroite := _les_cases_largeur(forme, 4, vise, lanceur, 1, plateau)
+		var epaisse := _les_cases_largeur(forme, 4, vise, lanceur, 2, plateau)
+		_egal(epaisse.size(), etroite.size() * 2,
+			"%s hexagonal de largeur 2 couvre deux fois le trait d'une case" % GameConstants.FormeDeZone.keys()[int(forme)])
+		var uniques := {}
+		for cellule in epaisse:
+			uniques[cellule] = true
+		_egal(uniques.size(), epaisse.size(), "Aucun hexagone en double dans la bande épaisse")
+		for cellule in epaisse:
+			var touche := false
+			for autre in epaisse:
+				if autre != cellule and plateau.distance(cellule, autre) == 1:
+					touche = true
+					break
+			_verifier(
+				touche,
+				"%s hexagonal épais : aucune case détachée (%s)" % [
+					GameConstants.FormeDeZone.keys()[int(forme)], str(cellule - centre)
+				]
+			)
+
+	_fin("La largeur s'applique aussi sur la grille hexagonale")
+
+
+## ⭐⭐⭐ LE CÔNE HEXAGONAL EST SYMÉTRIQUE AUTOUR DE SA DIRECTION : un seul pas latéral oblique sur
+## l'hexagone penche tout le cône d'un côté (les hexagones du haut se retrouvent un cran trop à droite).
+## On vérifie donc, pour les SIX directions, que le cône a 7 hexagones (taille 3) et que chaque case a
+## son reflet exact de l'autre côté de l'axe.
+func test_un_cone_hexagonal_est_symetrique_autour_de_sa_direction() -> void:
+	_debut("Un cône hexagonal est symétrique autour de sa direction")
+
+	var plateau := PlateauTactique.new(15, 11, PlateauTactique.Geometrie.HEXAGONALE)
+	var lanceur := Vector2i(4, 5)
+	var centre := plateau.centre_en_pixels(lanceur)
+
+	var est := _les_cases_largeur(GameConstants.FormeDeZone.CONE, 3, Vector2i(7, 5), lanceur, 0, plateau)
+	_egal(est.size(), 7, "Un cône hexagonal de 3 couvre 7 hexagones")
+	_verifier(
+		est.has(Vector2i(6, 4)) and est.has(Vector2i(7, 4)) and not est.has(Vector2i(8, 4)),
+		"Vers la droite, les deux hexagones du haut sont reculés d'un cran à gauche"
+	)
+
+	for direction in range(6):
+		var vise := plateau.hex_avancer(lanceur, direction, 3)
+		var cases := _les_cases_largeur(GameConstants.FormeDeZone.CONE, 3, vise, lanceur, 0, plateau)
+		_egal(cases.size(), 7, "Direction %d : le cône de 3 couvre 7 hexagones" % direction)
+		var axe := plateau.centre_en_pixels(plateau.hex_voisine(lanceur, direction)) - centre
+		var unitaire := axe.normalized()
+		for cellule in cases:
+			var ecart := plateau.centre_en_pixels(cellule) - centre
+			var reflet := centre + 2.0 * ecart.dot(unitaire) * unitaire - ecart
+			var trouve := false
+			for autre in cases:
+				if plateau.centre_en_pixels(autre).distance_to(reflet) < 0.01:
+					trouve = true
+					break
+			_verifier(
+				trouve,
+				"Direction %d : le hexagone %s a son reflet dans le cône" % [direction, str(cellule - lanceur)]
+			)
+
+	_fin("Un cône hexagonal est symétrique autour de sa direction")
+
+
+## ⭐⭐⭐ LE BLAST HEXAGONAL AUSSI EST CENTRÉ SUR L'AXE DE VISÉE : avec un seul pas latéral oblique,
+## les trois rangées formaient un parallélogramme penché (celle du haut décalée d'un cran à droite).
+## On vérifie, pour les SIX directions, les `taille × taille` hexagones et la symétrie par rapport à l'axe.
+func test_un_blast_hexagonal_est_centre_et_symetrique_autour_de_sa_direction() -> void:
+	_debut("Un blast hexagonal est centré et symétrique autour de sa direction")
+
+	var plateau := PlateauTactique.new(15, 11, PlateauTactique.Geometrie.HEXAGONALE)
+	var lanceur := Vector2i(4, 5)
+	var centre := plateau.centre_en_pixels(lanceur)
+
+	var est := _les_cases_largeur(GameConstants.FormeDeZone.BLAST, 3, Vector2i(7, 5), lanceur, 0, plateau)
+	_egal(est.size(), 9, "Un blast hexagonal de 3 couvre 3 × 3 = 9 hexagones")
+	_verifier(
+		est.has(Vector2i(5, 4)) and est.has(Vector2i(6, 4)) and est.has(Vector2i(7, 4))
+			and not est.has(Vector2i(8, 4)),
+		"Vers la droite, la rangée du haut est alignée sur celle du bas (reculée d'un cran à gauche)"
+	)
+	_verifier(est.has(Vector2i(5, 6)) and est.has(Vector2i(6, 6)) and est.has(Vector2i(7, 6)),
+		"La rangée du bas occupe exactement les mêmes colonnes que celle du haut")
+
+	for direction in range(6):
+		var vise := plateau.hex_avancer(lanceur, direction, 3)
+		var cases := _les_cases_largeur(GameConstants.FormeDeZone.BLAST, 3, vise, lanceur, 0, plateau)
+		_egal(cases.size(), 9, "Direction %d : le blast de 3 couvre 9 hexagones" % direction)
+		var axe := plateau.centre_en_pixels(plateau.hex_voisine(lanceur, direction)) - centre
+		var unitaire := axe.normalized()
+		for cellule in cases:
+			var ecart := plateau.centre_en_pixels(cellule) - centre
+			var reflet := centre + 2.0 * ecart.dot(unitaire) * unitaire - ecart
+			var trouve := false
+			for autre in cases:
+				if plateau.centre_en_pixels(autre).distance_to(reflet) < 0.01:
+					trouve = true
+					break
+			_verifier(
+				trouve,
+				"Direction %d : le hexagone %s a son reflet dans le blast" % [direction, str(cellule - lanceur)]
+			)
+
+	_fin("Un blast hexagonal est centré et symétrique autour de sa direction")

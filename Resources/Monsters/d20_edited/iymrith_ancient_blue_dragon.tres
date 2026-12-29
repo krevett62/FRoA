@@ -85,6 +85,7 @@ script = ExtResource("1_5qnaf")
 nom = "Lightning Breath"
 forme_de_zone = 6
 taille_de_zone = 24
+largeur_de_zone = 2
 description = "The dragon exhales lightning in a 120-foot line that is 10 feet wide. Each creature in that line must make a DC 23 Dexterity saving throw, taking 88 (16d10) lightning damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 23, 16d10, Électricité)"
 categorie = "Compétence"

@@ -2773,7 +2773,7 @@ func _surface_de_la_zone(cap: FicheCapacite, cases: Array[Vector2i] = []) -> int
 			return 1
 		var centre := plateau.origine_de(unite_active) if unite_active != null else Vector2i.ZERO
 		for cellule in ReglesTactiques.cases_d_une_forme(
-				cap.forme_de_zone, _taille_de_zone(cap), centre, centre, Vector2i.ZERO, plateau):
+				cap.forme_de_zone, _taille_de_zone(cap), centre, centre, Vector2i.ZERO, plateau, _largeur_de_zone(cap)):
 			if plateau.est_dans_la_carte(cellule):
 				cellules[cellule] = true
 	return maxi(1, cellules.size())
@@ -2788,6 +2788,17 @@ func _taille_de_zone(cap: FicheCapacite) -> int:
 	if _mode_armee and ReglesArmee.famille_de_la_capacite(cap) == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE:
 		return ReglesArmee.taille_de_zone_armee(cap)
 	return cap.taille_de_zone
+
+
+## La LARGEUR EFFECTIVE d'une zone : même règle de réduction que la taille en mode TACTIQUE pour
+## une capacité de DÉGÂTS DE ZONE (voir ReglesArmee.largeur_de_zone_armee). Hors de ce mode, ou
+## pour une capacité qui ne vise pas de zone, c'est la largeur écrite sur la fiche (0 = automatique).
+func _largeur_de_zone(cap: FicheCapacite) -> int:
+	if cap == null:
+		return 0
+	if _mode_armee and ReglesArmee.famille_de_la_capacite(cap) == ReglesArmee.FamilleDeCapacite.DEGATS_ZONE:
+		return ReglesArmee.largeur_de_zone_armee(cap)
+	return cap.largeur_de_zone
 
 
 func _portee_d_un_pouvoir(cap: FicheCapacite) -> int:
@@ -3540,7 +3551,7 @@ func _blesser_un_membre_du_paquet(membre: FicheEntite, degats: int) -> int:
 ##
 ##   • A — dégâts sur cible unique : chaque vivant lance (jet d'attaque et dégâts à lui), les dégâts
 ##     se répartissent sur le paquet visé comme une attaque de groupe ;
-##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone`), dégâts standards, X lancers
+##   • B — dégâts de zone : zone réduite de moitié (voir `_taille_de_zone` et `_largeur_de_zone`), dégâts standards, X lancers
 ##     pour X lanceurs, UN SEUL jet de sauvegarde par créature affectée (tous les lancers partagent
 ##     le résultat de ce jet) et au plus X × Y' créatures affectées (Y' = surface en cases de la
 ##     zone réduite) ;
@@ -3886,7 +3897,7 @@ func _la_forme_visee() -> Array[Vector2i]:
 	if plateau.distance(mienne, case_survolee) > _portee_de_visee_d_une_zone(cap):
 		return cases
 	for cellule in ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, _taille_de_zone(cap), case_survolee, mienne, _direction_du_mur(), plateau
+		cap.forme_de_zone, _taille_de_zone(cap), case_survolee, mienne, _direction_du_mur(), plateau, _largeur_de_zone(cap)
 	):
 		# La règle rend la forme ENTIÈRE, même ce qui déborde : c'est l'écran, qui connaît la carte, qui garde ce qui
 		# s'y trouve — le même partage que _poser_la_zone.
@@ -3930,7 +3941,7 @@ func _poser_la_zone(origine: Vector2i, depenser: bool = true) -> bool:
 		return _lancer_sur([unite_active] as Array[FicheEntite], case_visee, depenser)
 
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, _taille_de_zone(cap), origine, mienne, _direction_du_mur(), plateau
+		cap.forme_de_zone, _taille_de_zone(cap), origine, mienne, _direction_du_mur(), plateau, _largeur_de_zone(cap)
 	)
 
 	# Une zone directionnelle part du lanceur : le cône et la ligne ont leur POINTE pour pivot, on les pose donc sur
@@ -4776,7 +4787,7 @@ func _ennemis_touches_par(
 	cap: FicheCapacite, monstre: FicheEntite, cellule: Vector2i, ancre: Vector2i
 ) -> int:
 	var cases := ReglesTactiques.cases_d_une_forme(
-		cap.forme_de_zone, _taille_de_zone(cap), ancre, cellule, _direction_du_mur(), plateau
+		cap.forme_de_zone, _taille_de_zone(cap), ancre, cellule, _direction_du_mur(), plateau, _largeur_de_zone(cap)
 	)
 	var touches := 0
 	for case_visee in cases:
@@ -4812,7 +4823,7 @@ func _placement_de_zone(monstre: FicheEntite, cap: FicheCapacite) -> Vector2i:
 			if plateau.distance(mienne, ancre) > portee:
 				continue
 			var cases := ReglesTactiques.cases_d_une_forme(
-				cap.forme_de_zone, _taille_de_zone(cap), ancre, mienne, _direction_du_mur(), plateau
+				cap.forme_de_zone, _taille_de_zone(cap), ancre, mienne, _direction_du_mur(), plateau, _largeur_de_zone(cap)
 			)
 			var ennemis := 0
 			var allies := 0
@@ -5299,7 +5310,7 @@ func _suivre_la_zone_du_regard(cap: FicheCapacite) -> void:
 		return
 	var cases := ReglesTactiques.cases_d_une_forme(
 		cap.forme_de_zone, _taille_de_zone(cap), case_survolee, plateau.origine_de(unite_active),
-		_direction_du_mur(), plateau
+		_direction_du_mur(), plateau, _largeur_de_zone(cap)
 	)
 	var au_pied := (
 		cap.forme_de_zone == GameConstants.FormeDeZone.CONE

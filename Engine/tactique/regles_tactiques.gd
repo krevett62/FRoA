@@ -64,11 +64,14 @@ static func race(creature: FicheEntite) -> GameConstants.Races:
 ##
 ##   • SINGLE — la seule case visée ;
 ##   • BURST — un carré CENTRÉ sur la case visée : un burst 2 couvre un carré de 5 × 5 (2 × taille + 1) ;
+##     `largeur` (FicheCapacite.largeur_de_zone) en fait un RECTANGLE centré : la largeur totale est
+##     `largeur` cases, la hauteur reste `2 × taille + 1` ; 0 garde le carré ;
 ##   • BLAST — un carré de `taille` de côté, posé CONTRE le lanceur et s'étendant VERS la case visée (la
 ##     « close blast 3 » de 4e). Sa largeur est centrée sur le lanceur ; pour un côté pair elle penche
 ##     d'une case du côté négatif ;
 ##   • WALL — une LIGNE de `taille` cases, du lanceur vers la case visée, la première posée JUSTE À CÔTÉ de
-##     lui.
+##     lui ; `largeur` l'épaissit (0 ou 1 = trait d'une case) ;
+##   • LINE — une ligne qui PART du lanceur ; `largeur` l'épaissit comme le mur.
 ##
 ## Une taille de 0 veut dire « je ne dis rien » : la forme retombe sur SINGLE, une seule case. Rien n'est
 ## écrêté ici : c'est l'écran, qui connaît la carte, qui garde ce qui s'y trouve (voir
@@ -80,18 +83,21 @@ static func cases_d_une_forme(
 	origine: Vector2i,
 	lanceur: Vector2i = Vector2i(-1, -1),
 	direction: Vector2i = Vector2i.ZERO,
-	plateau: PlateauTactique = null
+	plateau: PlateauTactique = null,
+	largeur: int = 0
 ) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
 	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
 		cases.append(origine)
 		return cases
 	if plateau != null and plateau.est_hexagonale():
-		return _cases_d_une_forme_hexagonale(forme, taille, origine, lanceur, direction, plateau)
+		return _cases_d_une_forme_hexagonale(forme, taille, origine, lanceur, direction, plateau, largeur)
 	match forme:
 		GameConstants.FormeDeZone.BURST:
+			var largeur_burst := largeur_de_la_forme(forme, taille, largeur)
+			var gauche := -int(largeur_burst * 0.5)
 			for y in range(origine.y - taille, origine.y + taille + 1):
-				for x in range(origine.x - taille, origine.x + taille + 1):
+				for x in range(origine.x + gauche, origine.x + gauche + largeur_burst):
 					cases.append(Vector2i(x, y))
 		GameConstants.FormeDeZone.EXPLOSION:
 			# Le RAYON, et non le carré : on part du carré du burst et on ABAT LES COINS, en ne gardant que les
@@ -130,16 +136,24 @@ static func cases_d_une_forme(
 			# reste au centre de ce qu'on pose.
 			var longueur := longueur_d_une_direction(taille, pas)
 			var debut := origine - pas * (longueur / 2)
+			var largeur_mur := largeur_de_la_forme(forme, taille, largeur)
+			var gauche := -int(largeur_mur * 0.5)
 			for i in range(longueur):
-				cases.append(debut + pas * i)
+				var centre := debut + pas * i
+				for j in range(gauche, gauche + largeur_mur):
+					cases.append(centre + _decalage_perpendiculaire(pas, j))
 		GameConstants.FormeDeZone.LINE:
 			# La ligne PART DE SOI et suit les huit directions, comme le cône et le blast : la case visée ne
 			# donne que la DIRECTION, pas la distance.
 			var pas := _pas_d_une_direction(lanceur, origine)
 			# La ligne raccourcit en diagonale : une ligne de 6 tirée en coin ne porte pas à 6 cases.
 			var longueur := longueur_d_une_direction(taille, pas)
+			var largeur_ligne := largeur_de_la_forme(forme, taille, largeur)
+			var gauche := -int(largeur_ligne * 0.5)
 			for i in range(1, longueur + 1):
-				cases.append(lanceur + pas * i)
+				var centre := lanceur + pas * i
+				for j in range(gauche, gauche + largeur_ligne):
+					cases.append(centre + _decalage_perpendiculaire(pas, j))
 		GameConstants.FormeDeZone.CONE:
 			# Le cône PART DE SOI et s'ouvre en s'éloignant : à la distance i, la largeur vaut i, donc le cône
 			# à 90° du gabarit, dessiné en escalier. Les huit directions sont permises, comme pour le blast.
@@ -175,6 +189,32 @@ static func cases_d_une_forme(
 	return cases
 
 
+## La largeur effective d'une forme, en cases. `largeur` = 0 veut dire « comportement historique » :
+## 1 case pour LINE et WALL, carré `2 × taille + 1` pour BURST. Seules ces trois formes écoutent la largeur.
+@warning_ignore("integer_division")
+static func largeur_de_la_forme(forme: GameConstants.FormeDeZone, taille: int, largeur: int) -> int:
+	if forme == GameConstants.FormeDeZone.BURST:
+		return maxi(1, largeur) if largeur > 0 else maxi(1, 2 * taille + 1)
+	if forme == GameConstants.FormeDeZone.LINE or forme == GameConstants.FormeDeZone.WALL:
+		return maxi(1, largeur)
+	return 1
+
+
+## Décalage d'une case sur `largeur` perpendiculairement à une ligne ou à un mur carré.
+##
+## Sur les axes, la perpendiculaire est un pas simple. En diagonale, un pas perpendiculaire direct (1, -1)
+## saute une case et détache la bande : chaque degré de largeur est donc pris sur un côté ou sur l'autre
+## avec un pas horizontal ou vertical, ce qui forme une bande pleine et sans trou.
+static func _decalage_perpendiculaire(pas: Vector2i, j: int) -> Vector2i:
+	if j == 0:
+		return Vector2i.ZERO
+	if pas.x == 0 or pas.y == 0:
+		return Vector2i(pas.y, pas.x) * j
+	if j > 0:
+		return Vector2i(pas.x * j, 0)
+	return Vector2i(0, pas.y * (-j))
+
+
 ## Le pas d'une direction : du lanceur vers la case visée, parmi les HUIT possibles — quatre droites et quatre
 ## diagonales. Toutes les formes qui partent DE soi en ont besoin (blast, cône, mur, ligne).
 ##
@@ -208,7 +248,8 @@ static func _cases_d_une_forme_hexagonale(
 	origine: Vector2i,
 	lanceur: Vector2i,
 	direction: Vector2i,
-	plateau: PlateauTactique
+	plateau: PlateauTactique,
+	largeur: int = 0
 ) -> Array[Vector2i]:
 	var cases: Array[Vector2i] = []
 	if taille <= 0 or forme == GameConstants.FormeDeZone.SINGLE:
@@ -216,7 +257,20 @@ static func _cases_d_une_forme_hexagonale(
 		return cases
 	@warning_ignore("integer_division")
 	match forme:
-		GameConstants.FormeDeZone.BURST, GameConstants.FormeDeZone.EXPLOSION:
+		GameConstants.FormeDeZone.BURST:
+			if largeur > 0:
+				var largeur_burst := maxi(1, largeur)
+				var gauche := -int(largeur_burst * 0.5)
+				for dy in range(-taille, taille + 1):
+					for j in range(gauche, gauche + largeur_burst):
+						cases.append(origine + Vector2i(j, dy))
+			else:
+				for dy in range(-taille, taille + 1):
+					for dx in range(-taille * 2, taille * 2 + 1):
+						var cellule := Vector2i(origine.x + dx, origine.y + dy)
+						if plateau.distance(origine, cellule) <= taille:
+							cases.append(cellule)
+		GameConstants.FormeDeZone.EXPLOSION:
 			for dy in range(-taille, taille + 1):
 				for dx in range(-taille * 2, taille * 2 + 1):
 					var cellule := Vector2i(origine.x + dx, origine.y + dy)
@@ -224,30 +278,74 @@ static func _cases_d_une_forme_hexagonale(
 						cases.append(cellule)
 		GameConstants.FormeDeZone.LINE:
 			var pas := plateau.hex_direction_vers(lanceur, origine)
+			var travers := (pas + 1) % 6
+			var largeur_ligne := maxi(1, largeur)
+			var gauche := -int(largeur_ligne * 0.5)
 			for i in range(1, taille + 1):
-				cases.append(plateau.hex_avancer(lanceur, pas, i))
+				var centre := plateau.hex_avancer(lanceur, pas, i)
+				for j in range(gauche, gauche + largeur_ligne):
+					cases.append(plateau.hex_avancer(centre, travers, j))
 		GameConstants.FormeDeZone.WALL:
 			var pas := plateau.hex_direction_vers(lanceur, origine, direction)
 			var debut := plateau.hex_avancer(origine, pas, -(taille / 2))
+			var travers := (pas + 1) % 6
+			var largeur_mur := maxi(1, largeur)
+			var gauche := -int(largeur_mur * 0.5)
 			for i in range(taille):
-				cases.append(plateau.hex_avancer(debut, pas, i))
+				var centre := plateau.hex_avancer(debut, pas, i)
+				for j in range(gauche, gauche + largeur_mur):
+					cases.append(plateau.hex_avancer(centre, travers, j))
 		GameConstants.FormeDeZone.BLAST:
+			# Le blast hexagonal est un rectangle approximatif de `taille` rangées de `taille` hexagones,
+			# posé juste devant le lanceur et CENTRÉ sur l'axe de visée. ⚠️ Un seul pas latéral oblique
+			# (comme pour le cône) donnerait un parallélogramme penché : la rangée du haut partirait
+			# d'un cran à droite. On projette donc chaque hexagone sur l'axe et sur sa perpendiculaire.
 			var pas := plateau.hex_direction_vers(lanceur, origine)
-			var travers := (pas + 1) % 6
-			var debut := plateau.hex_avancer(lanceur, pas, 1)
+			var centre := plateau.centre_en_pixels(lanceur)
+			var vecteur_direction := (
+				plateau.centre_en_pixels(plateau.hex_voisine(lanceur, pas)) - centre
+			)
+			var longueur_pas := vecteur_direction.length()
+			var axe := vecteur_direction.normalized()
+			var perpendiculaire := Vector2(-axe.y, axe.x)
+			# Les rangées hexagonales sont espacées de √3 / 2 fois la largeur d'un hexagone.
+			var espacement_lateral := 0.5 * PlateauTactique.RACINE_CARREE_DE_3 * longueur_pas
 			var gauche := -(taille / 2)
-			for i in range(taille):
-				var ligne := plateau.hex_avancer(debut, pas, i)
-				for j in range(gauche, gauche + taille):
-					cases.append(plateau.hex_avancer(ligne, travers, j))
+			for dy in range(-taille * 2, taille * 2 + 1):
+				for dx in range(-taille * 2, taille * 2 + 1):
+					var cellule := Vector2i(lanceur.x + dx, lanceur.y + dy)
+					if cellule == lanceur or plateau.distance(lanceur, cellule) > taille + 1:
+						continue
+					var ecart := plateau.centre_en_pixels(cellule) - centre
+					var avance := ecart.dot(axe)
+					if avance <= 0.01 or avance > float(taille) * longueur_pas + 0.01:
+						continue
+					var rang := roundi(ecart.dot(perpendiculaire) / espacement_lateral)
+					if rang < gauche or rang >= gauche + taille:
+						continue
+					cases.append(cellule)
 		GameConstants.FormeDeZone.CONE:
+			# Le cône hexagonal est un SECTEUR de ±30° autour de la direction visée (un secteur de 60°),
+			# limité à `taille` hexagones de distance : il est donc symétrique par rapport à son axe.
+			# ⚠️ On ne peut pas élargir rangée par rangée avec un seul pas latéral : sur l'hexagone, ce
+			# pas latéral oblique décale une extrémité vers la droite et l'autre vers la gauche, et le cône
+			# penche d'un côté (les hexagones du haut se retrouvent un cran trop à droite).
 			var pas := plateau.hex_direction_vers(lanceur, origine)
-			var travers := (pas + 1) % 6
-			for i in range(1, taille + 1):
-				var demi := i / 2
-				var ligne := plateau.hex_avancer(lanceur, pas, i)
-				for j in range(-demi, demi + 1):
-					cases.append(plateau.hex_avancer(ligne, travers, j))
+			var centre := plateau.centre_en_pixels(lanceur)
+			var vecteur_direction := (
+				plateau.centre_en_pixels(plateau.hex_voisine(lanceur, pas)) - centre
+			)
+			var cosinus_30 := 0.5 * PlateauTactique.RACINE_CARREE_DE_3
+			for dy in range(-taille, taille + 1):
+				for dx in range(-taille * 2, taille * 2 + 1):
+					var cellule := Vector2i(lanceur.x + dx, lanceur.y + dy)
+					if cellule == lanceur or plateau.distance(lanceur, cellule) > taille:
+						continue
+					var ecart := plateau.centre_en_pixels(cellule) - centre
+					if ecart.dot(vecteur_direction) >= (
+						ecart.length() * vecteur_direction.length() * cosinus_30 - 0.01
+					):
+						cases.append(cellule)
 		_:
 			cases.append(origine)
 	return cases

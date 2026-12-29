@@ -4020,6 +4020,27 @@ func test_la_forme_de_la_zone_se_montre_sous_le_survol() -> void:
 	_verifier(toutes_dedans, "…les mêmes, une par une")
 	_verifier(montrees.has(voisine), "La case visée elle-même est dans la zone montrée")
 
+	# ⭐⭐⭐ LA LARGEUR PASSE JUSQU'À L'APERÇU : le même pouvoir avec `largeur_de_zone` montre un VRAI RECTANGLE,
+	# plus large que le carré par défaut — et toujours exactement les cases de la règle.
+	pouvoir.largeur_de_zone = 5
+	var attendues_larges: Array[Vector2i] = []
+	for cellule in ReglesTactiques.cases_d_une_forme(
+		pouvoir.forme_de_zone, pouvoir.taille_de_zone, voisine, mienne,
+		Vector2i.ZERO, ecran.plateau, ecran._largeur_de_zone(pouvoir)
+	):
+		if ecran.plateau.est_dans_la_carte(cellule):
+			attendues_larges.append(cellule)
+	var montrees_larges: Array = ecran._la_forme_visee()
+	_egal(montrees_larges.size(), attendues_larges.size(),
+		"Avec une largeur, l'aperçu montre exactement les cases de la règle élargie")
+	var larges_dedans := true
+	for attendue in attendues_larges:
+		if not montrees_larges.has(attendue):
+			larges_dedans = false
+	_verifier(larges_dedans, "…les mêmes, une par une")
+	_verifier(montrees_larges.size() > montrees.size(),
+		"…et la zone montrée est plus large que le carré sans largeur")
+
 	ecran.queue_free()
 	_fin("La forme d'une zone se montre sur la case survolée, avant qu'on la pose")
 

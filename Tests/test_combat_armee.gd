@@ -1209,6 +1209,12 @@ func test_les_degats_de_zone_reduisent_la_zone_et_ne_lancent_qu_une_sauvegarde_p
 	cap.taille_de_zone = 4
 	_egal(ReglesArmee.taille_de_zone_armee(cap), 2, "La zone de 4 est réduite de moitié à 2")
 	_egal(ecran._taille_de_zone(cap), 2, "L'écran lit la taille réduite en mode TACTIQUE")
+	cap.largeur_de_zone = 6
+	_egal(ReglesArmee.largeur_de_zone_armee(cap), 3, "La largeur de 6 est réduite de moitié à 3, comme la taille")
+	_egal(ecran._largeur_de_zone(cap), 3, "L'écran lit la largeur réduite en mode TACTIQUE")
+	cap.largeur_de_zone = 0
+	_egal(ReglesArmee.largeur_de_zone_armee(cap), 0, "Une largeur de fiche à 0 reste AUTOMATIQUE en TACTIQUE")
+	_egal(ecran._largeur_de_zone(cap), 0, "…et l'écran la transmet telle quelle à la règle des formes")
 	_egal(ReglesArmee.famille_de_la_capacite(cap), ReglesArmee.FamilleDeCapacite.DEGATS_ZONE,
 		"La capacité est reconnue comme dégâts de zone")
 

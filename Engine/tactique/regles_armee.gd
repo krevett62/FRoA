@@ -12,7 +12,7 @@ extends RefCounted
 ##   • une arme À DISTANCE maniée au corps à corps divise les dégâts par deux
 ##     (`FACTEUR_ARME_A_DISTANCE_AU_CONTACT`) ;
 ##   • une CAPACITÉ SPÉCIALE annule cette pénalité (`FicheCapacite.ignore_la_penalite_de_contact`) ;
-##   • une capacité de DÉGÂTS DE ZONE voit sa zone réduite de moitié (dégâts standards, sans bonus),
+##   • une capacité de DÉGÂTS DE ZONE voit sa zone (taille ET largeur) réduite de moitié (dégâts standards, sans bonus),
 ##     un paquet de X lanceurs la lance X fois avec UN SEUL jet de sauvegarde par créature affectée,
 ##     et elle ne touche au plus que X × Y' créatures (Y' = SURFACE en cases de la zone effective) ;
 ##   • un BOOST ne vise que le lanceur (`self`) ;
@@ -166,6 +166,16 @@ static func taille_de_zone_armee(cap: FicheCapacite) -> int:
 	if not est_une_capacite_de_zone(cap):
 		return 0
 	return maxi(1, int(float(cap.taille_de_zone) * REDUCTION_DE_ZONE))
+
+
+## La LARGEUR effective d'une zone en mode armée : la moitié de celle de la fiche, au moins 1.
+## Une largeur de fiche à 0 (« valeur automatique ») reste 0 : la forme garde alors son comportement
+## par défaut (1 case pour LINE et WALL, carré de la taille réduite pour BURST). Rend 0 pour une
+## capacité qui ne vise pas de zone.
+static func largeur_de_zone_armee(cap: FicheCapacite) -> int:
+	if not est_une_capacite_de_zone(cap) or cap.largeur_de_zone <= 0:
+		return 0
+	return maxi(1, int(float(cap.largeur_de_zone) * REDUCTION_DE_ZONE))
 
 
 ## Le nombre MAXIMUM de créatures qu'une attaque de zone d'un paquet de X lanceurs peut toucher :

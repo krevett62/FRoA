@@ -108,6 +108,7 @@ script = ExtResource("1_wpys7")
 nom = "Acid Breath"
 forme_de_zone = 6
 taille_de_zone = 18
+largeur_de_zone = 2
 description = "The dragon exhales acid in a 90-foot line that is 10 feet wide. Each creature in that line must make a DC 22 Dexterity saving throw, taking 67 (15d8) acid damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 22, 15d8, Acide)"
 categorie = "Compétence"

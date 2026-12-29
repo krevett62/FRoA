@@ -73,6 +73,7 @@ script = ExtResource("1_bgqox")
 nom = "Fire Breath"
 forme_de_zone = 6
 taille_de_zone = 18
+largeur_de_zone = 2
 description = "Fire Breath. The dragon exhales fire in an 90-foot line that is 10 feet wide. Each creature in that line must make a DC 21 Dexterity saving throw, taking 56 (16d6) fire damage on a failed save, or half as much damage on a successful one.
 (jet de sauvegarde de Dextérité DD 21, 16d6, Feu)"
 categorie = "Compétence"

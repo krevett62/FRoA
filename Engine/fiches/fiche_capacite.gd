@@ -535,6 +535,15 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 @export var forme_de_zone: GameConstants.FormeDeZone = GameConstants.FormeDeZone.SINGLE
 ## La TAILLE de la forme ci-dessus : 0 = « je ne dis rien » et la forme retombe sur SINGLE (une créature). La portée de lancement, elle, est `range_squares`.
 @export var taille_de_zone: int = 0
+## La LARGEUR de la forme, en cases — le paramètre qui transforme une ligne, un mur ou un burst en RECTANGLE.
+##
+##   • LINE et WALL : nombre de cases de large (0 ou 1 = trait simple d'une case) ;
+##   • BURST : largeur TOTALE du rectangle centré (la hauteur reste `2 × taille_de_zone + 1`) ; 0 garde le carré
+##     de D&D 4e (`2 × taille_de_zone + 1` de côté) ;
+##   • les autres formes (SINGLE, BLAST, CONE, EXPLOSION) l'ignorent.
+##
+## En mode TACTIQUE, la largeur d'une capacité de DÉGÂTS DE ZONE est réduite de moitié comme sa taille (au moins 1).
+@export var largeur_de_zone: int = 0
 
 ## Qui ce pouvoir peut toucher SUR LE PLATEAU, champ à part qui ne remplace pas `cible` : `cible` dit ce que le
 ## classeur visait, dans l'écran où l'on choisit un GROUPE ; celui-ci dit ce que le plateau prend, CASE PAR CASE.

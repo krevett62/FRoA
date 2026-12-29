@@ -2890,11 +2890,12 @@ enum TypeAffixe { PREFIXE, SUFFIXE }
 ##   • SINGLE — une seule créature, celle qu'on vise : la forme de tout l'existant, et le défaut ;
 ##   • BLAST — un carré posé CONTRE le lanceur et s'étendant vers la case visée (« close blast 3 ») ;
 ##   • BURST — un carré CENTRÉ sur la case visée (« area burst 2 » : deux cases dans CHAQUE direction,
-##     donc 5 × 5) ;
-##   • WALL — une LIGNE de cases, tracée du lanceur vers la case visée ;
+##     donc 5 × 5) ; `FicheCapacite.largeur_de_zone` en fait un RECTANGLE centré (la hauteur reste 2 × taille + 1,
+##     la largeur est le nombre total de cases) ;
+##   • WALL — une LIGNE de cases, tracée du lanceur vers la case visée ; `largeur_de_zone` l'épaissit ;
 ##   • CONE — un cône qui PART de soi, 8 directions, largeur = distance : n'utilise JAMAIS range_squares ;
 ##   • EXPLOSION — un rayon posé sur la case visée : le carré du burst, mais les coins abattus ;
-##   • LINE — une ligne qui PART de soi, 8 directions : n'utilise jamais range_squares.
+##   • LINE — une ligne qui PART de soi, 8 directions : n'utilise jamais range_squares ; `largeur_de_zone` l'épaissit.
 ##
 ## Deux nombres différents : la PORTÉE de lancement est `FicheCapacite.range_squares`, le CÔTÉ de la forme
 ## est `FicheCapacite.taille_de_zone` (0 = « je ne dis rien », la forme retombe sur SINGLE). Les valeurs
