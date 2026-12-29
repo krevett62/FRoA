@@ -122,6 +122,11 @@ var _spin_arrivee_inferieure_x: SpinBox = null
 var _spin_arrivee_inferieure_y: SpinBox = null
 var _bouton_grille_connexion_superieure: Button = null
 var _bouton_grille_connexion_inferieure: Button = null
+## LES LIAISONS PROPRES À LA CASE SÉLECTIONNÉE (escalier à débouché multiple, monte-charge) : le résumé, la
+## liste des destinations (une ligne éditable chacune : étage cible, x/y et grille) et le bouton d'ajout.
+var _resume_connexions_case: Label = null
+var _liste_connexions_case: VBoxContainer = null
+var _btn_connexion_case: Button = null
 var _spin_largeur: SpinBox = null
 var _spin_hauteur: SpinBox = null
 var _resume_table: Label = null
@@ -395,6 +400,9 @@ func effacer_case(coord: Vector2i) -> bool:
 	var change := _etage.set_code_case(coord, CodesDonjon.SOL)
 	if _etage.evenements_cases.erase(coord):
 		change = true
+	# La gomme remet la case à neuf : sa liaison propre (escalier/monte-charge) s'en va avec son événement.
+	if _etage.connexions_cases.erase(coord):
+		change = true
 	if not change:
 		return false
 	_marquer_modifie()
@@ -460,6 +468,128 @@ func definir_arrivee_de_connexion(est_superieure: bool, coord: Vector2i) -> bool
 	return true
 
 
+## ==============================================================================
+## LES LIAISONS PROPRES À UNE CASE (escalier / monte-charge)
+## ==============================================================================
+
+## Vrai pour un chemin de fichier qui existe et charge bien un `DonjonEtage`.
+func _est_un_etage(chemin: String) -> bool:
+	if chemin.is_empty() or not ResourceLoader.exists(chemin):
+		return false
+	return load(chemin) is DonjonEtage
+
+
+## LES DESTINATIONS TELLES QUE LA CASE LES PORTE, recopiées et normalisées pour l'édition : les entrées vides
+## (chemin « ») sont GARDÉES ici pour qu'une ligne qu'on vient d'ajouter reste visible et éditable — c'est
+## `DonjonEtage.destinations_de_case` qui les ignore au moment de jouer.
+func _destinations_brutes(coord: Vector2i) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	if _etage == null:
+		return liste
+	var brut: Variant = _etage.connexions_cases.get(coord, null)
+	if not (brut is Array):
+		return liste
+	for entree in brut as Array:
+		if not (entree is Dictionary):
+			continue
+		var copie := (entree as Dictionary).duplicate()
+		copie["chemin"] = str(copie.get("chemin", "")).strip_edges()
+		var arrivee: Variant = copie.get("arrivee", null)
+		copie["arrivee"] = arrivee if arrivee is Vector2i else Vector2i(1, 1)
+		liste.append(copie)
+	return liste
+
+
+func _position_brute(entree: Dictionary) -> Vector2i:
+	var brut: Variant = entree.get("arrivee", null)
+	return brut if brut is Vector2i else Vector2i(1, 1)
+
+
+func _ecrire_destinations_brutes(coord: Vector2i, liste: Array[Dictionary]) -> void:
+	if _etage == null:
+		return
+	if liste.is_empty():
+		_etage.connexions_cases.erase(coord)
+	else:
+		_etage.connexions_cases[coord] = liste
+
+
+## AJOUTER UNE DESTINATION À UNE CASE (le monte-charge en veut plusieurs) : un chemin vide crée la ligne à
+## compléter par « Choisir… » ; un chemin fourni doit désigner un vrai étage. Rend l'index de la nouvelle
+## destination, ou -1 si la case ou l'arrivée est invalide.
+func ajouter_destination_de_case(coord: Vector2i, chemin: String = "", arrivee: Vector2i = Vector2i(1, 1)) -> int:
+	if _etage == null or not _coordonnee_valide(coord) or arrivee.x < 0 or arrivee.y < 0:
+		return -1
+	var cible := chemin.strip_edges()
+	if not cible.is_empty() and not _est_un_etage(cible):
+		return -1
+	var liste := _destinations_brutes(coord)
+	liste.append({"chemin": cible, "arrivee": arrivee})
+	_ecrire_destinations_brutes(coord, liste)
+	var index := liste.size() - 1
+	_marquer_modifie()
+	_rafraichir_tout()
+	return index
+
+
+## CHOISIR L'ÉTAGE CIBLE D'UNE DESTINATION DE CASE (ou vider la cible avec « »).
+func regler_chemin_de_destination(coord: Vector2i, index: int, chemin: String) -> bool:
+	if _etage == null:
+		return false
+	var liste := _destinations_brutes(coord)
+	if index < 0 or index >= liste.size():
+		return false
+	var cible := chemin.strip_edges()
+	if not cible.is_empty() and not _est_un_etage(cible):
+		return false
+	if str(liste[index].get("chemin", "")) == cible:
+		return false
+	liste[index]["chemin"] = cible
+	_ecrire_destinations_brutes(coord, liste)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
+## ÉCRIT LA CASE D'ARRIVÉE D'UNE DESTINATION SANS RECONSTRUIRE LA LISTE (geste des boîtes x/y : sinon la
+## boîte qui déclenche le signal serait détruite sous le curseur).
+func _ecrire_arrivee_de_destination(coord: Vector2i, index: int, arrivee: Vector2i) -> bool:
+	if _etage == null or arrivee.x < 0 or arrivee.y < 0:
+		return false
+	var liste := _destinations_brutes(coord)
+	if index < 0 or index >= liste.size():
+		return false
+	if _position_brute(liste[index]) == arrivee:
+		return false
+	liste[index]["arrivee"] = arrivee
+	_ecrire_destinations_brutes(coord, liste)
+	_marquer_modifie()
+	return true
+
+
+## POSER LA CASE D'ARRIVÉE D'UNE DESTINATION DE CASE (case dans l'étage cible, pas celui-ci).
+func definir_arrivee_de_destination(coord: Vector2i, index: int, arrivee: Vector2i) -> bool:
+	if not _ecrire_arrivee_de_destination(coord, index, arrivee):
+		return false
+	_rafraichir_tout()
+	return true
+
+
+## RETIRER UNE DESTINATION D'UNE CASE ; retirer la dernière efface la liaison de la case (elle reprend alors
+## les Connexions (Escaliers) de l'étage).
+func retirer_destination_de_case(coord: Vector2i, index: int) -> bool:
+	if _etage == null:
+		return false
+	var liste := _destinations_brutes(coord)
+	if index < 0 or index >= liste.size():
+		return false
+	liste.remove_at(index)
+	_ecrire_destinations_brutes(coord, liste)
+	_marquer_modifie()
+	_rafraichir_tout()
+	return true
+
+
 func _chemin_de_connexion(est_superieure: bool) -> String:
 	if _etage == null:
 		return ""
@@ -472,12 +602,15 @@ func _position_de_connexion(est_superieure: bool) -> Vector2i:
 	return _etage.pos_arrivee_superieur if est_superieure else _etage.pos_arrivee_inferieur
 
 
-func _etage_cible_de_la_connexion(est_superieure: bool) -> DonjonEtage:
-	var chemin := _chemin_de_connexion(est_superieure)
+func _charger_l_etage_cible(chemin: String) -> DonjonEtage:
 	if chemin.is_empty() or not ResourceLoader.exists(chemin):
 		return null
 	var chargee: Resource = load(chemin)
 	return chargee as DonjonEtage
+
+
+func _etage_cible_de_la_connexion(est_superieure: bool) -> DonjonEtage:
+	return _charger_l_etage_cible(_chemin_de_connexion(est_superieure))
 
 
 ## CHANGER LA TAILLE DE LA GRILLE. Le contenu qui rentre est gardé ; ce qui dépasse (cases ET
@@ -504,6 +637,10 @@ func redimensionner(largeur: int, hauteur: int) -> bool:
 	for coord in _etage.zones_rencontres.keys():
 		if not _coordonnee_valide(coord):
 			_etage.zones_rencontres.erase(coord)
+	# Les LIAISONS PROPRES AUX CASES hors de la grille retaillée aussi.
+	for coord in _etage.connexions_cases.keys():
+		if not (coord is Vector2i) or not _coordonnee_valide(coord as Vector2i):
+			_etage.connexions_cases.erase(coord)
 	if not _coordonnee_valide(_etage.position_arrivee_defaut):
 		_etage.position_arrivee_defaut = Vector2i.ZERO
 	_marquer_modifie()
@@ -1124,6 +1261,40 @@ func avertissements() -> Array[String]:
 		)
 	elif _etage.est_mur(arrivee):
 		liste.append(Traduction.texte("⚠ Le point d'arrivée (%d, %d) est DANS UN MUR.") % [arrivee.x, arrivee.y])
+	# LES LIAISONS INTER-ÉTAGES : les Connexions (Escaliers) globales et les destinations propres à une case.
+	# Un chemin introuvable ou qui n'est pas un étage, une arrivée hors grille ou dans un mur de l'étage cible.
+	liste.append_array(_reproches_de_liaison(
+		Traduction.texte("Connexion vers l'étage supérieur"),
+		_etage.chemin_etage_superieur,
+		_etage.pos_arrivee_superieur
+	))
+	liste.append_array(_reproches_de_liaison(
+		Traduction.texte("Connexion vers l'étage inférieur"),
+		_etage.chemin_etage_inferieur,
+		_etage.pos_arrivee_inferieur
+	))
+	for coord_brut in _etage.connexions_cases.keys():
+		if not (coord_brut is Vector2i):
+			continue
+		var coord := coord_brut as Vector2i
+		if not _coordonnee_valide(coord):
+			liste.append(
+				Traduction.texte("⚠ Une liaison par case est posée HORS de la grille (%d, %d).") % [coord.x, coord.y]
+			)
+			continue
+		var destinations := _destinations_brutes(coord)
+		for entree in destinations:
+			var chemin := str(entree.get("chemin", ""))
+			if chemin.is_empty():
+				liste.append(
+					Traduction.texte("⚠ La case (%d, %d) a une destination SANS étage cible.") % [coord.x, coord.y]
+				)
+			else:
+				liste.append_array(_reproches_de_liaison(
+					Traduction.texte("Liaison de la case (%d, %d)") % [coord.x, coord.y],
+					chemin,
+					_position_brute(entree)
+				))
 	# L'entrée : sans une case E, l'équipe ne peut pas ressortir par la grille.
 	if _nombre_de_cases_de_famille(CodesDonjon.SORTIE) == 0:
 		liste.append(
@@ -1146,6 +1317,33 @@ func avertissements() -> Array[String]:
 	if zones_orphelines > 0:
 		liste.append(
 			Traduction.texte("⚠ %d case(s) portent une zone de rencontre qui n'existe plus.") % zones_orphelines
+		)
+	return liste
+
+
+## LES REPROCHES D'UNE LIAISON INTER-ÉTAGES (chemin vide = pas de liaison, donc rien à dire) : chemin
+## introuvable ou qui n'est pas un `DonjonEtage`, case d'arrivée hors de la grille ou dans un mur de l'étage cible.
+func _reproches_de_liaison(contexte: String, chemin: String, arrivee: Vector2i) -> Array[String]:
+	var liste: Array[String] = []
+	if chemin.is_empty():
+		return liste
+	if not ResourceLoader.exists(chemin):
+		liste.append(Traduction.texte("⚠ %s : l'étage « %s » est INTROUVABLE.") % [contexte, chemin])
+		return liste
+	var chargee: Resource = load(chemin)
+	if not (chargee is DonjonEtage):
+		liste.append(Traduction.texte("⚠ %s : « %s » n'est pas un étage.") % [contexte, chemin])
+		return liste
+	var cible := chargee as DonjonEtage
+	if arrivee.x < 0 or arrivee.y < 0 or arrivee.x >= cible.get_largeur() or arrivee.y >= cible.get_hauteur():
+		liste.append(
+			Traduction.texte("⚠ %s : l'arrivée (%d, %d) tombe HORS de la grille de « %s » (%d × %d).")
+			% [contexte, arrivee.x, arrivee.y, cible.nom_affiche, cible.get_largeur(), cible.get_hauteur()]
+		)
+	elif cible.est_mur(arrivee):
+		liste.append(
+			Traduction.texte("⚠ %s : l'arrivée (%d, %d) est DANS UN MUR de « %s ».")
+			% [contexte, arrivee.x, arrivee.y, cible.nom_affiche]
 		)
 	return liste
 
@@ -1382,6 +1580,32 @@ func _construire_l_interface() -> void:
 	)
 	droite.add_child(_btn_effacer_evenement)
 
+	# --- Les LIAISONS PROPRES À LA CASE SÉLECTIONNÉE : un escalier à débouchés multiples, un monte-charge ---
+	droite.add_child(_titre(Traduction.texte("LIAISONS DE LA CASE (ESCALIER / MONTE-CHARGE)")))
+	_resume_connexions_case = _etiquette("")
+	_resume_connexions_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	droite.add_child(_resume_connexions_case)
+	_liste_connexions_case = VBoxContainer.new()
+	_liste_connexions_case.add_theme_constant_override("separation", 6)
+	droite.add_child(_liste_connexions_case)
+	_btn_connexion_case = _bouton(
+		Traduction.texte("＋ Destination pour cette case"),
+		_ajouter_une_destination_a_la_case_selectionnee,
+		Traduction.texte("Ajouter une destination à la case sélectionnée : avec une seule, on y va "
+		+ "directement ; avec plusieurs, le joueur choisit (monte-charge). Ces liaisons priment sur les "
+		+ "Connexions (Escaliers) de l'étage.")
+	)
+	droite.add_child(_btn_connexion_case)
+	var note_connexions_case := _etiquette(Traduction.texte(
+		"Sélectionnez une case (outil « Sélectionner une case ») pour lui donner SES destinations : "
+		+ "étage cible + case d'arrivée chez lui. Une case sans destination suit les Connexions (Escaliers) "
+		+ "de l'étage ci-dessous."
+	))
+	note_connexions_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_connexions_case.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
+	note_connexions_case.add_theme_font_size_override("font_size", 12)
+	droite.add_child(note_connexions_case)
+
 	droite.add_child(_titre(Traduction.texte("TABLE DE PLACEABLES")))
 	_resume_palette = _etiquette("")
 	_resume_palette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1538,7 +1762,8 @@ func _ajouter_les_connexions(parent: VBoxContainer) -> void:
 	parent.add_child(_titre(Traduction.texte("CONNEXIONS (ESCALIERS)")))
 	var note_connexions := _etiquette(Traduction.texte(
 		"Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est "
-		+ "celle où l'équipe apparaît DANS CET ÉTAGE-LÀ."
+		+ "celle où l'équipe apparaît DANS CET ÉTAGE-LÀ. Ce sont les liaisons par DÉFAUT : une case qui a ses "
+		+ "propres destinations (section « Liaisons de la case ») les remplace."
 	))
 	note_connexions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_connexions.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
@@ -1615,25 +1840,36 @@ func _construire_une_connexion(parent: VBoxContainer, est_superieure: bool) -> v
 		_bouton_grille_connexion_inferieure = bouton_grille
 
 
-## LE MENU « CHOISIR… » D'UNE CONNEXION : les autres étages du projet, plus « aucun » pour débrancher.
-func _demander_le_chemin_de_connexion(est_superieure: bool) -> void:
-	if _etage == null:
-		return
+## LES AUTRES ÉTAGES DU PROJET (tous ceux de `fichiers_d_etages`, sauf celui ouvert : un escalier ne se relie
+## pas à lui-même).
+func _autres_etages() -> Array[String]:
 	var chemins: Array[String] = []
 	for chemin in fichiers_d_etages():
 		if chemin == _chemin:
 			continue
 		chemins.append(chemin)
+	return chemins
+
+
+func _libelle_de_menu_d_etage(chemin: String) -> String:
+	var cible := load(chemin) as DonjonEtage
+	var libelle := chemin.trim_prefix("res://")
+	if cible != null and not cible.nom_affiche.strip_edges().is_empty():
+		libelle = "%s — %s" % [cible.nom_affiche, libelle]
+	return libelle
+
+
+## LE MENU « CHOISIR… » D'UNE CONNEXION : les autres étages du projet, plus « aucun » pour débrancher.
+func _demander_le_chemin_de_connexion(est_superieure: bool) -> void:
+	if _etage == null:
+		return
+	var chemins := _autres_etages()
 	var menu := PopupMenu.new()
 	menu.name = "MenuConnexion"
 	menu.add_item(Traduction.texte("— aucun (débrancher) —"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
-		var cible := load(chemins[i]) as DonjonEtage
-		var libelle := chemins[i].trim_prefix("res://")
-		if cible != null and not cible.nom_affiche.strip_edges().is_empty():
-			libelle = "%s — %s" % [cible.nom_affiche, libelle]
-		menu.add_item(libelle, i + 1)
+		menu.add_item(_libelle_de_menu_d_etage(chemins[i]), i + 1)
 	if chemins.is_empty():
 		menu.add_item(Traduction.texte("(aucun autre étage dans le projet)"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
@@ -1649,9 +1885,20 @@ func _demander_le_chemin_de_connexion(est_superieure: bool) -> void:
 	menu.popup()
 
 
-## LA GRILLE DE L'ÉTAGE CIBLE, dans une fenêtre : un clic sur une case pose la case d'arrivée de la connexion.
+## LA GRILLE DE L'ÉTAGE CIBLE POUR UNE CONNEXION D'ÉTAGE : un clic sur une case pose la case d'arrivée.
 func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
 	var cible := _etage_cible_de_la_connexion(est_superieure)
+	if cible == null:
+		return
+	var actuelle := _position_de_connexion(est_superieure)
+	_ouvrir_le_choix_de_case_cible(cible, actuelle, func(coord: Vector2i) -> void:
+		definir_arrivee_de_connexion(est_superieure, coord)
+	)
+
+
+## LA GRILLE DE L'ÉTAGE CIBLE, dans une fenêtre : un clic gauche sur une case rend la coordonnée à `au_choix`
+## (qui l'écrit sur la liaison — celle de l'étage ou celle de la case sélectionnée).
+func _ouvrir_le_choix_de_case_cible(cible: DonjonEtage, arrivee_actuelle: Vector2i, au_choix: Callable) -> void:
 	if cible == null:
 		return
 	var dialogue := AcceptDialog.new()
@@ -1661,10 +1908,9 @@ func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 6)
 	dialogue.add_child(boite)
-	var actuelle := _position_de_connexion(est_superieure)
 	var lecture := _etiquette(
 		Traduction.texte("Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille.") \
-		% [actuelle.x, actuelle.y]
+		% [arrivee_actuelle.x, arrivee_actuelle.y]
 	)
 	boite.add_child(lecture)
 	var defilement := ScrollContainer.new()
@@ -1673,7 +1919,7 @@ func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
 	grille_cible.name = "GrilleDeLaCible"
 	grille_cible.etage = cible
 	grille_cible.taille_case = 36
-	grille_cible.coord_selectionnee = actuelle
+	grille_cible.coord_selectionnee = arrivee_actuelle
 	var taille := grille_cible.taille_du_dessin()
 	grille_cible.custom_minimum_size = taille
 	grille_cible.size = taille
@@ -1688,7 +1934,7 @@ func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
 	grille_cible.case_cliquee.connect(func(coord: Vector2i, bouton: int) -> void:
 		if bouton != MOUSE_BUTTON_LEFT:
 			return
-		definir_arrivee_de_connexion(est_superieure, coord)
+		au_choix.call(coord)
 		lecture.text = Traduction.texte("Case d'arrivée choisie : (%d, %d).") % [coord.x, coord.y]
 		grille_cible.coord_selectionnee = coord
 		grille_cible.actualiser()
@@ -1697,6 +1943,163 @@ func _choisir_l_arrivee_sur_la_grille(est_superieure: bool) -> void:
 	)
 	add_child(dialogue)
 	dialogue.popup_centered()
+
+
+# ------------------------------------------------------------------------------
+# LES LIAISONS DE LA CASE SÉLECTIONNÉE (escalier à débouchés multiples / monte-charge)
+# ------------------------------------------------------------------------------
+
+func _ajouter_une_destination_a_la_case_selectionnee() -> void:
+	if _etage == null or not _coordonnee_valide(_case_selectionnee):
+		return
+	ajouter_destination_de_case(_case_selectionnee)
+
+
+## LE MENU « CHOISIR L'ÉTAGE CIBLE » D'UNE DESTINATION DE CASE : les autres étages du projet.
+func _demander_le_chemin_d_une_destination(coord: Vector2i, index: int) -> void:
+	if _etage == null:
+		return
+	var chemins := _autres_etages()
+	var menu := PopupMenu.new()
+	menu.name = "MenuDestinationCase"
+	for i in range(chemins.size()):
+		menu.add_item(_libelle_de_menu_d_etage(chemins[i]), i + 1)
+	if chemins.is_empty():
+		menu.add_item(Traduction.texte("(aucun autre étage dans le projet)"), -1)
+		menu.set_item_disabled(menu.item_count - 1, true)
+	menu.id_pressed.connect(func(id: int) -> void:
+		menu.queue_free()
+		if id > 0 and id <= chemins.size():
+			regler_chemin_de_destination(coord, index, chemins[id - 1])
+	)
+	add_child(menu)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
+
+
+## LA GRILLE DE L'ÉTAGE CIBLE D'UNE DESTINATION DE CASE : un clic pose la case d'arrivée chez lui.
+func _choisir_l_arrivee_d_une_destination_sur_la_grille(coord: Vector2i, index: int) -> void:
+	var liste := _destinations_brutes(coord)
+	if index < 0 or index >= liste.size():
+		return
+	var entree := liste[index]
+	var cible := _charger_l_etage_cible(str(entree.get("chemin", "")))
+	if cible == null:
+		return
+	var actuelle := _position_brute(entree)
+	_ouvrir_le_choix_de_case_cible(cible, actuelle, func(pos: Vector2i) -> void:
+		definir_arrivee_de_destination(coord, index, pos)
+	)
+
+
+## UNE LIGNE DE DESTINATION DE CASE : le bouton de l'étage cible + « ✕ », puis x / y + « Grille… ».
+func _ligne_de_destination_de_case(coord: Vector2i, index: int, entree: Dictionary) -> VBoxContainer:
+	var bloc := VBoxContainer.new()
+	bloc.add_theme_constant_override("separation", 2)
+	var ligne_cible := HBoxContainer.new()
+	bloc.add_child(ligne_cible)
+	var chemin := str(entree.get("chemin", ""))
+	var texte_cible := (
+		_libelle_de_l_etage_cible(chemin) if not chemin.is_empty()
+		else Traduction.texte("(choisir un étage cible…)")
+	)
+	var bouton_cible := _bouton(
+		texte_cible,
+		func() -> void: _demander_le_chemin_d_une_destination(coord, index),
+		chemin if not chemin.is_empty() else Traduction.texte("Choisir l'étage que cette destination charge.")
+	)
+	bouton_cible.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bouton_cible.clip_text = true
+	ligne_cible.add_child(bouton_cible)
+	var retirer := _bouton(
+		"✕", func() -> void: retirer_destination_de_case(coord, index),
+		Traduction.texte("Retirer cette destination de la case.")
+	)
+	retirer.custom_minimum_size = Vector2(34, 0)
+	ligne_cible.add_child(retirer)
+	var ligne_pos := HBoxContainer.new()
+	bloc.add_child(ligne_pos)
+	ligne_pos.add_child(_etiquette(Traduction.texte("Arrivée :")))
+	var arrivee := _position_brute(entree)
+	var spin_x := SpinBox.new()
+	spin_x.min_value = 0.0
+	spin_x.max_value = 999.0
+	spin_x.prefix = "x "
+	spin_x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_x.value = float(arrivee.x)
+	spin_x.value_changed.connect(func(valeur: float) -> void:
+		_sur_coordonnee_de_destination_modifiee(coord, index, true, int(valeur))
+	)
+	ligne_pos.add_child(spin_x)
+	var spin_y := SpinBox.new()
+	spin_y.min_value = 0.0
+	spin_y.max_value = 999.0
+	spin_y.prefix = "y "
+	spin_y.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spin_y.value = float(arrivee.y)
+	spin_y.value_changed.connect(func(valeur: float) -> void:
+		_sur_coordonnee_de_destination_modifiee(coord, index, false, int(valeur))
+	)
+	ligne_pos.add_child(spin_y)
+	var cible := _charger_l_etage_cible(chemin)
+	var bouton_grille := _bouton(
+		Traduction.texte("Grille…"),
+		func() -> void: _choisir_l_arrivee_d_une_destination_sur_la_grille(coord, index),
+		Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible.nom_affiche \
+		if cible != null else Traduction.texte("Choisissez d'abord un étage cible pour cette destination.")
+	)
+	bouton_grille.disabled = cible == null
+	ligne_pos.add_child(bouton_grille)
+	return bloc
+
+
+## UNE BOÎTE x/y D'UNE DESTINATION A CHANGÉ : on écrit la coordonnée sans reconstruire la liste (sinon la
+## boîte qui a déclenché le signal serait détruite sous le curseur), puis on relit l'état et les reproches.
+func _sur_coordonnee_de_destination_modifiee(coord: Vector2i, index: int, est_x: bool, valeur: int) -> void:
+	if _en_rafraichissement or _etage == null:
+		return
+	var liste := _destinations_brutes(coord)
+	if index < 0 or index >= liste.size():
+		return
+	var pos := _position_brute(liste[index])
+	if est_x:
+		pos.x = valeur
+	else:
+		pos.y = valeur
+	if _ecrire_arrivee_de_destination(coord, index, pos):
+		_rafraichir_l_etat()
+		_rafraichir_les_avertissements()
+
+
+## LA LISTE DES DESTINATIONS DE LA CASE SÉLECTIONNÉE, reconstruite à chaque rafraîchissement.
+func _rafraichir_les_connexions_de_case() -> void:
+	if _resume_connexions_case == null:
+		return
+	if _liste_connexions_case != null:
+		for enfant in _liste_connexions_case.get_children():
+			_liste_connexions_case.remove_child(enfant)
+			enfant.queue_free()
+	var a_une_case := _etage != null and _coordonnee_valide(_case_selectionnee)
+	if _btn_connexion_case != null:
+		_btn_connexion_case.disabled = not a_une_case
+	if not a_une_case:
+		_resume_connexions_case.text = Traduction.texte(
+			"Sélectionnez une case pour lui donner ses propres destinations (escalier à débouchés multiples, monte-charge)."
+		)
+		return
+	var coord := _case_selectionnee
+	var code := _etage.get_code_case(coord)
+	var destinations := _destinations_brutes(coord)
+	if destinations.is_empty():
+		_resume_connexions_case.text = Traduction.texte(
+			"Case (%d, %d) — code « %s » : aucune liaison propre. Elle suit les Connexions (Escaliers) de l'étage."
+		) % [coord.x, coord.y, code]
+		return
+	_resume_connexions_case.text = Traduction.texte(
+		"Case (%d, %d) — code « %s » : %d destination(s). En arrivant dessus, une seule = on y va ; plusieurs = le joueur choisit."
+	) % [coord.x, coord.y, code, destinations.size()]
+	for i in range(destinations.size()):
+		_liste_connexions_case.add_child(_ligne_de_destination_de_case(coord, i, destinations[i]))
 
 
 func _etiquette(texte: String) -> Label:
@@ -2327,6 +2730,7 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 func _rafraichir_la_case() -> void:
 	if _resume_case == null:
 		return
+	_rafraichir_les_connexions_de_case()
 	var a_une_case := _etage != null and _coordonnee_valide(_case_selectionnee)
 	if _btn_arrivee != null:
 		_btn_arrivee.disabled = not a_une_case

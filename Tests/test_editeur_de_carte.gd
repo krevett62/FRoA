@@ -522,6 +522,169 @@ func test_les_connexions_d_escalier_se_reglent_et_s_enregistrent() -> void:
 	_fin(titre)
 
 
+## ⭐⭐⭐ « pouvoir faire des liaisons différentes » et « proposer plusieurs destinations (je pense à un
+## monte-charge) » : une case porte SA liste de destinations (étage cible + case d'arrivée), prioritaire sur
+## les Connexions (Escaliers) globales. L'essai verrouille la mécanique du map creator : ajouter, choisir la
+## cible, régler x/y au clavier ou sur la grille cible, retirer, sauvegarder et relire.
+func test_les_liaisons_propres_a_une_case_et_le_monte_charge() -> void:
+	var titre := "Une case porte ses propres destinations (escalier à débouchés multiples / monte-charge)"
+	_debut(titre)
+	var avant := _empreinte_des_donnees_du_projet()
+	_preparer_le_dossier_de_test()
+	var ecran := _monter_l_ecran()
+	_egal(ecran.nouveau("niveau liaisons par case", DOSSIER_DES_ESSAIS), OK, "Le niveau source se crée")
+	if ecran.etage() == null:
+		ecran.free()
+		_vider_le_dossier_de_test()
+		_fin(titre)
+		return
+	var etage := ecran.etage()
+	var cible_a := DonjonEtage.new()
+	cible_a.id_etage = "cible_monte_charge_a"
+	cible_a.nom_affiche = "Cible A"
+	cible_a.carte_grille = EditeurDeCarte.grille_neuve(7, 5)
+	var chemin_a := DOSSIER_DES_ESSAIS.path_join("cible_monte_charge_a.tres")
+	_egal(ResourceSaver.save(cible_a, chemin_a), OK, "La première cible d'essai s'écrit")
+	var cible_b := DonjonEtage.new()
+	cible_b.id_etage = "cible_monte_charge_b"
+	cible_b.nom_affiche = "Cible B"
+	cible_b.carte_grille = EditeurDeCarte.grille_neuve(6, 6)
+	var chemin_b := DOSSIER_DES_ESSAIS.path_join("cible_monte_charge_b.tres")
+	_egal(ResourceSaver.save(cible_b, chemin_b), OK, "La seconde cible d'essai s'écrit")
+	var non_etage := FicheRencontre.new()
+	var chemin_non_etage := DOSSIER_DES_ESSAIS.path_join("pas_un_etage_case.tres")
+	_egal(ResourceSaver.save(non_etage, chemin_non_etage), OK, "Un fichier qui n'est pas un étage s'écrit")
+
+	# On sélectionne une case d'escalier (outil Sélection : le clic ne repeint pas).
+	var case_escalier := Vector2i(3, 3)
+	ecran.peindre(case_escalier, CodesDonjon.ESCALIER_BAS)
+	ecran.choisir_selection()
+	if ecran.grille() != null:
+		ecran.grille().case_cliquee.emit(case_escalier, MOUSE_BUTTON_LEFT)
+	_egal(ecran.case_selectionnee(), case_escalier, "La case de l'escalier est sélectionnée")
+
+	# 1. Ajouter une première destination : elle naît sans cible (reprochée), puis se remplit.
+	var index_a := ecran.ajouter_destination_de_case(case_escalier)
+	_egal(index_a, 0, "⭐⭐ « ＋ Destination » ajoute une destination à la case")
+	_verifier(etage.connexions_cases.has(case_escalier), "⭐ …et la case porte désormais une liaison propre")
+	_verifier(
+		_a_un_reproche(ecran.avertissements(), "étage cible"),
+		"⚠️ Une destination encore sans cible est signalée"
+	)
+	_verifier(
+		not ecran.regler_chemin_de_destination(case_escalier, index_a, chemin_non_etage),
+		"⚠️ Une cible qui n'est pas un DonjonEtage est refusée"
+	)
+	_verifier(
+		ecran.regler_chemin_de_destination(case_escalier, index_a, chemin_a),
+		"⭐⭐ Choisir l'étage cible de la destination marche"
+	)
+	_verifier(
+		not ecran.regler_chemin_de_destination(case_escalier, index_a, chemin_a),
+		"…la même cible ne change plus rien"
+	)
+	_egal(etage.destinations_de_case(case_escalier).size(), 1, "L'étage relit une destination…")
+	var lue_a: Dictionary = etage.destinations_de_case(case_escalier)[0]
+	_egal(lue_a.get("chemin"), chemin_a, "⭐⭐⭐ …avec le bon chemin")
+	_verifier(
+		ecran.definir_arrivee_de_destination(case_escalier, index_a, Vector2i(2, 3)),
+		"⭐ Sa case d'arrivée se règle"
+	)
+	_egal(
+		etage.destinations_de_case(case_escalier)[0].get("arrivee"), Vector2i(2, 3),
+		"…et s'écrit dans la destination"
+	)
+	# Une arrivée dans un mur de l'étage cible est reprochée.
+	ecran.definir_arrivee_de_destination(case_escalier, index_a, Vector2i(0, 0))
+	_verifier(
+		_a_un_reproche(ecran.avertissements(), "MUR"),
+		"⚠️ Une arrivée dans un mur de l'étage cible est signalée"
+	)
+	ecran.definir_arrivee_de_destination(case_escalier, index_a, Vector2i(2, 3))
+
+	# 2. Une DEUXIÈME destination sur la même case : le monte-charge.
+	var index_b := ecran.ajouter_destination_de_case(case_escalier, chemin_b, Vector2i(2, 2))
+	_egal(index_b, 1, "⭐⭐ Une seconde destination s'ajoute à la même case")
+	_egal(
+		etage.destinations_de_case(case_escalier).size(), 2,
+		"⭐⭐⭐ La case propose maintenant deux destinations (monte-charge)"
+	)
+	var resume := ecran.get("_resume_connexions_case") as Label
+	var liste := ecran.get("_liste_connexions_case") as VBoxContainer
+	_verifier(
+		resume != null and resume.text.contains("2 destination"),
+		"Le résumé de la case annonce les deux destinations"
+	)
+	_verifier(
+		liste != null and liste.get_child_count() == 2,
+		"⭐⭐ Une ligne éditable par destination est affichée"
+	)
+
+	# 3. Les boîtes x/y modifient la destination sans casser la liste.
+	if liste != null:
+		var spins := liste.find_children("*", "SpinBox", true, false)
+		_verifier(spins.size() == 4, "Chaque destination a ses deux boîtes x/y")
+		if spins.size() >= 2:
+			(spins[0] as SpinBox).value = 4.0
+			_egal(
+				etage.destinations_de_case(case_escalier)[0].get("arrivee"), Vector2i(4, 3),
+				"⭐⭐ Changer x par la boîte met la destination à jour"
+			)
+			_egal(liste.get_child_count(), 2, "…sans reconstruire la liste sous le curseur")
+
+	# 4. « Grille… » sur la seconde destination ouvre la grille de SON étage cible et y choisit la case.
+	ecran.call("_choisir_l_arrivee_d_une_destination_sur_la_grille", case_escalier, index_b)
+	var dialogue: AcceptDialog = null
+	for enfant in ecran.get_children():
+		if enfant is AcceptDialog and enfant.name == "ChoixArriveeConnexion":
+			dialogue = enfant as AcceptDialog
+			break
+	_verifier(dialogue != null, "⭐⭐ « Grille… » ouvre la grille de l'étage cible de cette destination")
+	if dialogue != null:
+		var grille_cible := _grille_dans(dialogue)
+		_verifier(grille_cible != null, "…avec sa grille")
+		if grille_cible != null:
+			_verifier(
+				grille_cible.etage != null and grille_cible.etage.id_etage == cible_b.id_etage,
+				"⭐⭐⭐ C'est la grille de la SECONDE cible (Cible B)"
+			)
+			grille_cible.case_cliquee.emit(Vector2i(3, 1), MOUSE_BUTTON_LEFT)
+			_egal(
+				etage.destinations_de_case(case_escalier)[1].get("arrivee"), Vector2i(3, 1),
+				"⭐⭐ Le clic sur la grille pose la case d'arrivée de cette destination"
+			)
+
+	# 5. Enregistrer puis relire SUR LE DISQUE : les deux destinations sont dans le fichier.
+	_egal(ecran.enregistrer(), OK, "Le niveau s'enregistre")
+	var relu := ResourceLoader.load(ecran.chemin_courant(), "", ResourceLoader.CACHE_MODE_IGNORE) as DonjonEtage
+	_verifier(relu != null, "Le fichier se relit comme un DonjonEtage")
+	if relu != null:
+		var relues := relu.destinations_de_case(case_escalier)
+		_egal(relues.size(), 2, "⭐⭐⭐ Le fichier relu porte les deux destinations de la case")
+		if relues.size() == 2:
+			_egal(relues[0].get("chemin"), chemin_a, "…la première vers Cible A")
+			_egal(relues[0].get("arrivee"), Vector2i(4, 3), "…à sa case d'arrivée")
+			_egal(relues[1].get("chemin"), chemin_b, "…la seconde vers Cible B")
+			_egal(relues[1].get("arrivee"), Vector2i(3, 1), "…à la case choisie sur sa grille")
+
+	# 6. Retirer une destination garde l'autre ; la gomme efface la liaison avec la case.
+	_verifier(ecran.retirer_destination_de_case(case_escalier, 0), "⭐⭐ Le ✕ retire une destination")
+	_egal(etage.destinations_de_case(case_escalier).size(), 1, "…une seule reste")
+	_egal(
+		etage.destinations_de_case(case_escalier)[0].get("chemin"), chemin_b,
+		"…et c'est la seconde qui est restée"
+	)
+	_verifier(ecran.effacer_case(case_escalier), "La gomme efface la case")
+	_verifier(
+		etage.connexions_cases.get(case_escalier, []).is_empty(),
+		"⭐⭐ Gommer une case emporte aussi sa liaison propre"
+	)
+	_egal(_empreinte_des_donnees_du_projet(), avant, "⚠️⚠️⚠️ LES DONNÉES DU PROJET N'ONT PAS BOUGÉ")
+	ecran.free()
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
 func test_un_niveau_neuf_peut_se_rattacher_a_un_donjon() -> void:
 	var titre := "Un niveau neuf s'ajoute aux étages du donjon qu'on lui donne"
 	_debut(titre)

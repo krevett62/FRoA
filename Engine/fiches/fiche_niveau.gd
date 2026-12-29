@@ -54,6 +54,14 @@ extends Resource
 ## La case où l'on arrive dans cet étage-là.
 @export var pos_arrivee_inferieur: Vector2i = Vector2i(1, 1)
 
+@export_group("Liaisons par case (escaliers / monte-charge)")
+## ⭐ LES LIAISONS PROPRES À UNE CASE : `{ Vector2i: Array[Dictionary] }`, une entrée par case, chaque
+## destination étant `{ "chemin": String, "arrivee": Vector2i }` (l'étage cible et la case d'arrivée DANS CET
+## ÉTAGE-LÀ). Une case qui en porte une liste est PRIORITAIRE sur les Connexions (Escaliers) globales de
+## l'étage : une seule destination = on y va directement, plusieurs = le joueur choisit (monte-charge).
+## Vide pour cette case = elle suit les Connexions (Escaliers) de l'étage.
+@export var connexions_cases: Dictionary = {}
+
 @export_group("Rencontres de l'étage")
 ## ⭐⭐⭐ LA FICHE DE RENCONTRE PAR DÉFAUT de l'étage (voir `FicheRencontre`) — la MÊME ressource que celles
 ## que la carte du monde tire (événements de voyage, sites, camp troublé) : tout le jeu tire sur les mêmes
@@ -165,6 +173,30 @@ extends Resource
 ## L'INDEX de la zone de rencontre peinte sur cette case (-1 = aucune : la case suit la table de l'étage).
 func index_de_zone(coord: Vector2i) -> int:
 	return int(zones_rencontres.get(coord, -1))
+
+
+## LES DESTINATIONS PROPRES À CETTE CASE (voir `connexions_cases`) : les entrées valides, normalisées en
+## `{ "chemin": String, "arrivee": Vector2i }`. Liste vide = la case n'a pas de liaison propre et suit les
+## Connexions (Escaliers) de l'étage. La validité du fichier cible (un vrai `DonjonEtage` existant) est jugée
+## par le donjon au moment de l'emprunter.
+func destinations_de_case(coord: Vector2i) -> Array[Dictionary]:
+	var liste: Array[Dictionary] = []
+	var brut: Variant = connexions_cases.get(coord, null)
+	if not (brut is Array):
+		return liste
+	for entree in brut as Array:
+		if not (entree is Dictionary):
+			continue
+		var d := entree as Dictionary
+		var chemin := str(d.get("chemin", "")).strip_edges()
+		if chemin.is_empty():
+			continue
+		var arrivee := Vector2i(1, 1)
+		var brut_pos: Variant = d.get("arrivee", null)
+		if brut_pos is Vector2i:
+			arrivee = brut_pos
+		liste.append({"chemin": chemin, "arrivee": arrivee})
+	return liste
 
 
 ## LA FICHE DE RENCONTRE DE CETTE CASE — la seule question que pose le donjon : celle de la ZONE peinte

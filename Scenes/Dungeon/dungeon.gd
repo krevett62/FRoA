@@ -70,6 +70,10 @@ var popup_sortie: AcceptDialog
 ## La question OUI/NON automatique en arrivant sur la case d'entrée (« E ») : « Voulez-vous quitter vers la
 ## carte de la région ? ». Oui sort l'équipe sur la carte, Non la laisse dans le donjon.
 var popup_quitter_carte: ConfirmationDialog
+## Le choix parmi PLUSIEURS destinations d'une case (monte-charge, escalier à plusieurs débouchés) : une
+## fenêtre construite à la demande, une par ouverture, pour que les boutons soient toujours ceux de la case
+## foulée. Sa présence bloque le déplacement, comme la question de sortie automatique.
+var popup_choix_destination: AcceptDialog
 #var coffres_ouverts: Array[String] = [] # Format "id_etage:x,y"
 #var boss_vaincus: Array[String] = []
 
@@ -279,8 +283,8 @@ func _ouvrir_le_journal() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if etage_actuel == null:
 		return
-	# La question de sortie automatique ouverte, aucune touche ne fait marcher l'équipe.
-	if _sortie_automatique_ouverte():
+	# La question de sortie automatique ou un choix de destination ouvert, aucune touche ne fait marcher l'équipe.
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
 		return
 	# Raccourcis du camp : C l'ouvre, Échap le referme (et il se referme au besoin).
 	# Utile sans souris, et c'est aussi ainsi que les tests ouvrent le camp.
@@ -331,8 +335,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _deplacer(sens: int) -> void:
-	# La question de sortie automatique ouverte, on ne fait pas un pas de plus.
-	if _sortie_automatique_ouverte():
+	# La question de sortie automatique ou un choix de destination ouvert, on ne fait pas un pas de plus.
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
 		return
 	# IMMOBILISÉ PAR SA CHARGE : pas un pas de plus ; le message dit quoi faire (jeter).
 	var bloque := _membre_immobilise()
@@ -460,7 +464,14 @@ func _verifier_evenement_case(code: String) -> void:
 			return
 		_declencher_piege(evt)
 		return
-		
+
+	# 1 bis. LIAISON PROPRE À LA CASE (escalier / monte-charge) : elle PRIME sur les Connexions (Escaliers) de
+	# l'étage. Une seule destination = on y va directement ; plusieurs = le joueur choisit.
+	var destinations_case: Array[Dictionary] = etage_actuel.destinations_de_case(pos_joueur)
+	if not destinations_case.is_empty():
+		_proposer_les_destinations_de_case(destinations_case)
+		return
+
 	# 2. Comportement standard selon le code de la case
 	if CodesDonjon.est_de_famille(code, CodesDonjon.SORTIE):
 		# LA CASE DEVIENT UNE ENTRÉE CONNUE DE LA PARTIE (voir EntreesDonjon) : elle se proposera au bouton
@@ -511,6 +522,105 @@ func _verifier_evenement_case(code: String) -> void:
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.SOL):
 		_tenter_rencontre()
+
+
+## ==============================================================================
+## LES LIAISONS PROPRES À UNE CASE (escalier à débouché multiple, monte-charge)
+## ==============================================================================
+
+## UNE OU PLUSIEURS DESTINATIONS POUR LA CASE FOULÉE : on ne garde que celles qui mènent à un vrai
+## `DonjonEtage` existant. Aucune valide = on le dit et l'on reste sur place ; une seule = on y va
+## directement ; plusieurs = on demande au joueur laquelle il veut (fenêtre modale).
+func _proposer_les_destinations_de_case(destinations: Array[Dictionary]) -> void:
+	var valides: Array[Dictionary] = []
+	for destination in destinations:
+		var chemin := str(destination.get("chemin", "")).strip_edges()
+		if chemin.is_empty() or not ResourceLoader.exists(chemin):
+			continue
+		var chargee: Resource = load(chemin)
+		if not (chargee is DonjonEtage):
+			continue
+		var arrivee: Vector2i = destination.get("arrivee", Vector2i(1, 1))
+		valides.append({"chemin": chemin, "arrivee": arrivee, "etage": chargee as DonjonEtage})
+	if valides.is_empty():
+		_message(Traduction.texte("Cette liaison ne mène nulle part : l'étage cible est introuvable."))
+		return
+	if valides.size() == 1:
+		_voyager_vers_la_destination(valides[0])
+		return
+	_ouvrir_le_choix_de_destination(valides)
+
+
+## LA FENÊTRE DU CHOIX : un bouton par destination (nom de l'étage + case d'arrivée), et « Renoncer » pour
+## rester sur place. Construite à neuf à chaque ouverture : les boutons portent toujours les destinations de
+## la case qu'on vient de fouler, et la fenêtre se libère en se fermant.
+func _ouvrir_le_choix_de_destination(valides: Array[Dictionary]) -> void:
+	var dialogue := AcceptDialog.new()
+	dialogue.name = "ChoixDestination"
+	dialogue.title = Traduction.texte("Choisir une destination")
+	dialogue.dialog_text = Traduction.texte("Plusieurs destinations s'offrent à vous. Où allez-vous ?")
+	dialogue.ok_button_text = Traduction.texte("Renoncer")
+	dialogue.always_on_top = true
+	dialogue.exclusive = true
+	for destination in valides:
+		var etage_cible: DonjonEtage = destination.get("etage", null) as DonjonEtage
+		var arrivee: Vector2i = destination.get("arrivee", Vector2i(1, 1))
+		var bouton := dialogue.add_button(_libelle_de_destination(etage_cible, arrivee), false, "")
+		bouton.pressed.connect(_choisir_une_destination.bind(dialogue, destination))
+	dialogue.confirmed.connect(_fermer_le_choix_de_destination.bind(dialogue))
+	dialogue.close_requested.connect(_fermer_le_choix_de_destination.bind(dialogue))
+	add_child(dialogue)
+	popup_choix_destination = dialogue
+	dialogue.popup_centered()
+
+
+## LE LIBELLÉ D'UN BOUTON DE DESTINATION : le nom de l'étage et la case d'arrivée (deux destinations vers le
+## même étage restent distinctes), avec le nom du fichier si l'étage n'en déclare pas.
+func _libelle_de_destination(etage_cible: DonjonEtage, arrivee: Vector2i) -> String:
+	var nom := etage_cible.nom_affiche.strip_edges() if etage_cible != null else ""
+	if nom.is_empty() and etage_cible != null:
+		nom = etage_cible.resource_path.get_file().get_basename()
+	if nom.is_empty():
+		nom = Traduction.texte("Étage inconnu")
+	return "%s  (%d, %d)" % [nom, arrivee.x, arrivee.y]
+
+
+func _choisir_une_destination(dialogue: AcceptDialog, destination: Dictionary) -> void:
+	_fermer_le_choix_de_destination(dialogue)
+	_voyager_vers_la_destination(destination)
+
+
+## LE DÉPLACEMENT VERS LA DESTINATION CHOISIE : même geste que les escaliers (`charger_etage` avec la case
+## d'arrivée forcée, puis la sauvegarde de la partie).
+func _voyager_vers_la_destination(destination: Dictionary) -> void:
+	var etage_cible: DonjonEtage = destination.get("etage", null) as DonjonEtage
+	if etage_cible == null:
+		var chemin := str(destination.get("chemin", "")).strip_edges()
+		if not chemin.is_empty() and ResourceLoader.exists(chemin):
+			etage_cible = load(chemin) as DonjonEtage
+	if etage_cible == null:
+		_message(Traduction.texte("Cette liaison ne mène nulle part : l'étage cible est introuvable."))
+		return
+	var arrivee: Vector2i = destination.get("arrivee", Vector2i(1, 1))
+	charger_etage(etage_cible, true, arrivee)
+	GameState.sauvegarder_partie()
+
+
+func _fermer_le_choix_de_destination(dialogue: AcceptDialog) -> void:
+	if dialogue == null or not is_instance_valid(dialogue) or dialogue.is_queued_for_deletion():
+		return
+	if popup_choix_destination == dialogue:
+		popup_choix_destination = null
+	if dialogue.visible:
+		dialogue.hide()
+	dialogue.queue_free()
+
+
+## Vrai quand la fenêtre de choix d'une destination bloque le déplacement (comme `_sortie_automatique_ouverte`).
+func _choix_de_destination_ouvert() -> bool:
+	return popup_choix_destination != null \
+		and is_instance_valid(popup_choix_destination) \
+		and popup_choix_destination.visible
 
 
 ## Le tirage de rencontre, sur le compteur des pas : plus on s'attarde sous terre (marcher, mais aussi fouiller),
