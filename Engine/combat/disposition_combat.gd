@@ -44,7 +44,11 @@ const BANDES: Dictionary = {
 
 ## En dessous de trois créatures il n'y a pas de forme à dessiner : deux créatures se tiennent
 ## côte à côte, à la même profondeur.
-const RECUL_SANS_FORME := 0.25
+##
+## ⭐⭐ SANS RECUL : le contact d'une ligne sans profil se tient au BAS de sa bande (t = 0), donc juste
+## au-dessus des cartes d'équipe (SOL_MAX) — pas de vide sous le premier rang —, et les lignes moyennes ou
+## lointaines d'une ou deux créatures prennent le début de leur propre bande, un peu plus près du joueur.
+const RECUL_SANS_FORME := 0.0
 ## Le recul d'une colonne de profil est BRIDÉ à cette fraction de sa bande : une aile de V recule
 ## d'un peu, pas d'un rang entier (sinon elle rejoint la ligne suivante en profondeur et en taille).
 const RECUL_MAX_DU_PROFIL := 0.5

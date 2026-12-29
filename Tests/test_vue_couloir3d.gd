@@ -272,7 +272,8 @@ func test_les_listes_de_la_partie_changent_les_objets_sans_reconstruire() -> voi
 	_verifier(boss != null, "⭐⭐ Un code BOSS pose un boss")
 	_verifier(face_cachee != null, "⭐⭐ Un placeable de face est enregistré sur sa face")
 	if coffre != null:
-		_verifier(coffre.scale.y > 0.9, "⭐ Le coffre fermé est entier")
+		_verifier(_coffre_montre(coffre, false),
+			"⭐ Le coffre fermé montre son état fermé (modèle du pack, ou boîte entière)")
 	if boss != null:
 		_verifier(boss.visible, "⭐ Le boss est là tant qu'il n'est pas vaincu")
 	if face_cachee != null:
@@ -284,7 +285,8 @@ func test_les_listes_de_la_partie_changent_les_objets_sans_reconstruire() -> voi
 	_verifier(vue.geometrie().get_child_count() == nombre and vue.geometrie().get_child(0) == premier,
 		"⭐⭐ Les listes de la partie ne reconstruisent PAS la géométrie")
 	if coffre != null:
-		_verifier(coffre.scale.y < 0.9, "⭐⭐ Un coffre OUVERT s'aplatit")
+		_verifier(_coffre_montre(coffre, true),
+			"⭐⭐ Un coffre OUVERT montre son état ouvert (modèle du pack, ou boîte aplatie)")
 	if boss != null:
 		_verifier(not boss.visible, "⭐⭐ Un boss VAINCU disparaît")
 	if face_cachee != null:
@@ -336,9 +338,13 @@ func test_rien_de_la_case_du_joueur_ne_se_montre_devant_la_camera() -> void:
 	if arche != null:
 		_verifier(not arche.visible,
 			"⭐⭐⭐ La sortie de la case où se tient l'équipe ne se montre pas (elle serait sous la caméra)")
-		# L'arche tient sous le plafond : sa hauteur ne dépasse pas HAUTEUR_MUR.
+		# La sortie a sa porte : le modèle du pack, ou l'arche dessinée — et rien ne dépasse le plafond.
+		var porte := arche.get_node_or_null("Porte") as Node3D
 		var sprite := arche.get_node_or_null("Arche") as Sprite3D
-		_verifier(sprite != null and sprite.texture != null, "…elle a bien son image")
+		_verifier(porte != null or (sprite != null and sprite.texture != null),
+			"…elle a bien son modèle du pack (ou son arche dessinée)")
+		_verifier(porte == null or _hauteur_reelle(porte) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
+			"…et le modèle de la sortie tient sous le plafond")
 	vue.actualiser_vue(etage, Vector2i(2, 1), 3)
 	if arche != null:
 		_verifier(arche.visible, "⭐⭐ Vue depuis une AUTRE case, la sortie se montre de nouveau")
@@ -416,6 +422,89 @@ func test_la_camera_recule_et_la_distance_au_premier_mur() -> void:
 
 
 ## ==============================================================================
+## LES MODÈLES DU PACK — chaque objet du code pose son modèle (ou son repli dessiné sans modèle)
+## ==============================================================================
+
+func test_les_modeles_du_pack_remplacent_les_formes_dessinees() -> void:
+	var titre := "Coffre, portes, escalier, torche, téléporteur et sortie prennent les modèles du pack"
+	_debut(titre)
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	var dossier := VueCouloir3D.DOSSIER_MODELES
+
+	# 1. Une PORTE « P » sans matériau : le battant du pack, sans lumière rapportée, en filtre NEAREST.
+	var avec_porte := _etage_en_pierre(["# # # # #", "# . P # #", "# # # # #"])
+	for materiau in avec_porte.materiaux:
+		if materiau.code == CodesDonjon.PORTE:
+			avec_porte.materiaux.erase(materiau)
+			break
+	vue.actualiser_vue(avec_porte, Vector2i(1, 1), 1)
+	var face_porte := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face_porte != null, "Une porte ferme bien la vue")
+	if face_porte != null:
+		if ResourceLoader.exists("%s/door/door_studded.gltf" % dossier):
+			_verifier(face_porte.get_node_or_null("Porte") != null,
+				"⭐ Une porte « P » pose le battant du pack")
+			_verifier(_lumiere_dans(face_porte) == null,
+				"⭐ Les lumières du modèle (KHR_lights_punctual) sont retirées : la vue a les siennes")
+			_verifier(_materiaux_au_plus_pres(face_porte),
+				"⭐ Les matériaux du modèle sont forcés en filtre NEAREST (pixel art)")
+		else:
+			_verifier(_meshes(face_porte).size() > 0, "Sans modèle, la porte garde son battant dessiné")
+
+	# 2. Un COFFRE : deux modèles (fermé, ouvert) dont un seul se montre à la fois.
+	var avec_coffre := _etage_en_pierre(["# # # # #", "# . C . #", "# # # # #"])
+	vue.actualiser_vue(avec_coffre, Vector2i(1, 1), 1)
+	var coffre := _dynamique_de_genre(vue, "coffre", Vector2i(2, 1))
+	_verifier(coffre != null, "Un code COFFRE pose son objet")
+	if coffre != null and ResourceLoader.exists("%s/object/chest_closed.gltf" % dossier) \
+			and ResourceLoader.exists("%s/object/chest_open_empty.gltf" % dossier):
+		_verifier(coffre.get_node_or_null("Ferme") != null and coffre.get_node_or_null("Ouvert") != null,
+			"⭐ Le coffre du pack a ses deux modèles, fermé et ouvert")
+		_verifier(_materiaux_au_plus_pres(coffre), "…et ses matériaux sont en NEAREST")
+
+	# 3. Un ESCALIER « S » et un « M » : le modèle du pack devant le mur.
+	for code in [CodesDonjon.ESCALIER_BAS, CodesDonjon.ESCALIER_HAUT]:
+		var avec_escalier := _etage_en_pierre(["# # # # #", "# . %s # #" % code, "# # # # #"])
+		vue.actualiser_vue(avec_escalier, Vector2i(1, 1), 1)
+		var face_escalier := _face_de(vue, Vector2i(2, 1), 1)
+		if face_escalier != null and ResourceLoader.exists("%s/transition/stairs_crypt_1m.gltf" % dossier):
+			_verifier(face_escalier.get_node_or_null("Escalier") != null,
+				"⭐ Un escalier « %s » pose le modèle du pack" % code)
+		elif face_escalier != null:
+			_verifier(_meshes(face_escalier).size() > 0, "Sans modèle, l'escalier garde ses blocs dessinés")
+
+	# 4. Une TORCHE « #T » sans matériau : le modèle mural + UNE lumière chaude (celle de la vue).
+	var avec_torche := _etage_en_pierre(["# # # # #", "# . #T # #", "# # # # #"])
+	vue.actualiser_vue(avec_torche, Vector2i(1, 1), 1)
+	var face_torche := _face_de(vue, Vector2i(2, 1), 1)
+	if face_torche != null and ResourceLoader.exists("%s/object/torch_wall.gltf" % dossier):
+		_verifier(face_torche.get_node_or_null("Torche") != null, "⭐ Un mur « #T » pose la torche murale du pack")
+		var lumiere := _lumiere_de_torche(vue)
+		_verifier(lumiere != null and _lumiere_dans(face_torche) == lumiere,
+			"…et il n'y a qu'UNE lumière chaude sur la face, celle de la vue")
+
+	# 5. Un TÉLÉPORTEUR « T » : le cercle gravé du pack, posé au sol ; la SORTIE « E » : l'entrée du donjon.
+	var avec_teleporteur := _etage_en_pierre(["# # # # #", "# . T . #", "# # # # #"])
+	vue.actualiser_vue(avec_teleporteur, Vector2i(1, 1), 1)
+	var teleporteur := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
+	if teleporteur != null and ResourceLoader.exists("%s/ground/rune_circle_teal.gltf" % dossier):
+		_verifier(_meshes(teleporteur).size() > 0, "⭐ Un téléporteur pose le cercle de runes du pack au sol")
+	var avec_sortie := _etage_en_pierre(["# # # # #", "# . E . #", "# # # # #"])
+	vue.actualiser_vue(avec_sortie, Vector2i(1, 1), 1)
+	var sortie := _dynamique_de_genre(vue, "decor", Vector2i(2, 1))
+	if sortie != null and ResourceLoader.exists("%s/transition/dungeon_entrance.gltf" % dossier):
+		var porte := sortie.get_node_or_null("Porte") as Node3D
+		_verifier(porte != null, "⭐ Une sortie pose l'entrée du donjon du pack")
+		_verifier(porte == null or _hauteur_reelle(porte) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
+			"…et elle tient sous le plafond de nos couloirs")
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
+## ==============================================================================
 ## LES OUTILS DE L'ESSAI
 ## ==============================================================================
 
@@ -467,6 +556,27 @@ func _liberer_la_vue(vue: VueCouloir3D) -> void:
 		support.free()
 
 
+## Vérifie qu'un coffre montre bien l'état demandé : avec les modèles du pack, les deux enfants `Ferme` et
+## `Ouvert` basculent leur visibilité sans toucher à l'échelle ; sans modèle, une boîte qui s'aplatit.
+func _coffre_montre(coffre: Node3D, ouvert: bool) -> bool:
+	var ferme := coffre.get_node_or_null("Ferme") as Node3D
+	var ouvert_noeud := coffre.get_node_or_null("Ouvert") as Node3D
+	if ferme != null and ouvert_noeud != null:
+		return ferme.visible != ouvert and ouvert_noeud.visible == ouvert
+	return coffre.scale.y < 0.9 if ouvert else coffre.scale.y > 0.9
+
+
+## La hauteur réelle d'un modèle une fois posé dans la scène (boîte englobante globale de ses mailles).
+func _hauteur_reelle(racine: Node3D) -> float:
+	var bas := INF
+	var haut := -INF
+	for maille in _meshes(racine):
+		var boite: AABB = maille.global_transform * maille.get_aabb()
+		bas = minf(bas, boite.position.y)
+		haut = maxf(haut, boite.end.y)
+	return 0.0 if bas == INF else haut - bas
+
+
 func _meshes(racine: Node) -> Array[MeshInstance3D]:
 	var liste: Array[MeshInstance3D] = []
 	if racine == null:
@@ -499,6 +609,24 @@ func _face_de(vue: VueCouloir3D, voisin: Vector2i, direction: int) -> Node3D:
 		return null
 	var nom := "Face_%d_%d_%d" % [voisin.x, voisin.y, direction]
 	return vue.geometrie().get_node_or_null(nom) as Node3D
+
+
+func _lumiere_dans(racine: Node) -> Light3D:
+	for noeud in _tous_les_noeuds(racine):
+		if noeud is Light3D:
+			return noeud as Light3D
+	return null
+
+
+## Tous les matériaux 3D d'un modèle sont en filtre NEAREST (le pack est du pixel art).
+func _materiaux_au_plus_pres(racine: Node) -> bool:
+	for maille in _meshes(racine):
+		for i in range(maille.mesh.get_surface_count()):
+			var materiau := maille.get_active_material(i)
+			if materiau is BaseMaterial3D \
+					and (materiau as BaseMaterial3D).texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
+				return false
+	return true
 
 
 func _lumiere_de_torche(vue: VueCouloir3D) -> OmniLight3D:

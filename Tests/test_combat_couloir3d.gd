@@ -133,6 +133,86 @@ func test_les_groupes_se_tiennent_dans_le_couloir_et_devant_le_mur() -> void:
 	_fin(titre)
 
 
+func test_les_rangs_se_lisent_sur_le_sol_meme_pres_d_un_mur() -> void:
+	var titre := "Les trois distances posent leurs pieds sur trois lignes de sol distinctes, même devant un mur proche"
+	_debut(titre)
+	var distances: Array[GameConstants.Distance] = [
+		GameConstants.Distance.CLOSE,
+		GameConstants.Distance.MEDIUM,
+		GameConstants.Distance.LONG,
+	]
+	var tailles: Array[Vector2] = [HUMAIN, HUMAIN, HUMAIN]
+	# Le cas signalé par l'auteur : un mur juste devant (tout se tassait sur une ligne, seule la taille
+	# changeait) — comparé à un long couloir.
+	var cas: Dictionary = {
+		"mur juste devant": _etage(["# # # #", "# . # #", "# # # #"]),
+		"long couloir": _etage([
+			"# # # # # # # #",
+			"# %s %s %s %s %s %s #" % [CodesDonjon.SOL, CodesDonjon.SOL, CodesDonjon.SOL, CodesDonjon.SOL, CodesDonjon.SOL, CodesDonjon.SOL],
+			"# # # # # # # #",
+		]),
+	}
+	for nom: String in cas:
+		var etage: DonjonEtage = cas[nom]
+		etage.id_etage = "essai_rangs_" + nom.replace(" ", "_")
+		var zone := ZoneDePoseCombat.creer_couloir(
+			etage, Vector2i(1, 1), 1, VueCouloir3D.RECUL_COMBAT)
+		var places := DispositionCombat.calculer(zone, distances, tailles, ECRAN)
+		_egal(places.size(), 3, "[%s] Trois groupes, trois places" % nom)
+		var y_proche := float(zone.pour_profondeur(0.0)["y_sol"]) * ECRAN.y
+		var y_loin := float(zone.pour_profondeur(1.0)["y_sol"]) * ECRAN.y
+		var bande := maxf(1.0, y_proche - y_loin)
+		var pieds: Array[float] = []
+		for i in range(places.size()):
+			pieds.append((places[i]["rect_sprite"] as Rect2).end.y)
+		# places est trié du plus proche au plus lointain (slot 0 = contact).
+		_verifier(
+			pieds[0] > pieds[1] and pieds[1] > pieds[2],
+			"⭐ [%s] Les pieds DESCENDENT du plus proche au plus lointain (contact %.0f > moyenne %.0f > lointaine %.0f px)"
+			% [nom, pieds[0], pieds[1], pieds[2]]
+		)
+		_verifier(
+			pieds[0] - pieds[1] >= bande * 0.25,
+			"⭐⭐ [%s] Contact → moyenne : %.0f px d'écart (bande de sol %.0f px)"
+			% [nom, pieds[0] - pieds[1], bande]
+		)
+		_verifier(
+			pieds[1] - pieds[2] >= bande * 0.25,
+			"⭐⭐ [%s] Moyenne → lointaine : %.0f px d'écart (bande de sol %.0f px)"
+			% [nom, pieds[1] - pieds[2], bande]
+		)
+		# ⭐⭐ Le premier rang (t = 0) pose ses pieds SUR le plancher de la scène : aucun vide laissé sous le
+		# contact entre lui et les cartes d'équipe (SOL_MAX est calé juste au-dessus du haut visible des cartes).
+		_verifier(
+			absf(pieds[0] - float(zone.pour_profondeur(0.0)["y_sol"]) * ECRAN.y) <= 0.5,
+			"⭐⭐ [%s] Le contact pose ses pieds sur le plancher de la scène (%.1f px pour le plancher %.1f px)"
+			% [nom, pieds[0], float(zone.pour_profondeur(0.0)["y_sol"]) * ECRAN.y]
+		)
+		# Les lignes occupent vraiment la bande de sol (du bas pour le contact au haut pour la lointaine).
+		_verifier(
+			(pieds[0] - pieds[2]) >= bande * 0.55,
+			"⭐⭐ [%s] Les trois rangs s'étalent sur %.0f %% de la bande de sol"
+			% [nom, (pieds[0] - pieds[2]) / bande * 100.0]
+		)
+		# La TAILLE suit la même projection que la ligne : le rapport des hauteurs est celui des distances
+		# impliquées (× le facteur de distance de la règle du jeu, qui élargit l'écart).
+		var hauteurs: Array[float] = []
+		var distances_m: Array[float] = []
+		for i in range(places.size()):
+			hauteurs.append((places[i]["rect_sprite"] as Rect2).size.y)
+			distances_m.append(_distance_de(zone, float(places[i]["profondeur"])))
+		var attendu_moyenne := (distances_m[0] / distances_m[1]) 			* float(DispositionCombat.FACTEURS_DISTANCE[GameConstants.Distance.MEDIUM]) 			/ float(DispositionCombat.FACTEURS_DISTANCE[GameConstants.Distance.CLOSE])
+		_verifier(
+			absf(hauteurs[1] / hauteurs[0] - attendu_moyenne) < 0.03,
+			"⭐⭐ [%s] La taille de la moyenne suit sa ligne de sol : %.2f du contact (projection × facteur = %.2f)"
+			% [nom, hauteurs[1] / hauteurs[0], attendu_moyenne]
+		)
+		_verifier(hauteurs[0] > hauteurs[1] and hauteurs[1] > hauteurs[2],
+			"[%s] Contact (%.0f px) > moyenne (%.0f px) > lointaine (%.0f px)"
+			% [nom, hauteurs[0], hauteurs[1], hauteurs[2]])
+	_fin(titre)
+
+
 ## ==============================================================================
 ## LES OUTILS
 ## ==============================================================================
@@ -146,18 +226,15 @@ func _etage(lignes: Array) -> DonjonEtage:
 	return etage
 
 
-## La DISTANCE (en mètres) que la projection de la vue associe à une ligne de sol `y_sol` (portion d'écran
-## sous l'horizon) — l'inverse de la projection de VueCouloir3D : y_sol = 0.5 + HAUTEUR_OEUIL / (2·d·tan(fov/2)).
+## La DISTANCE (en mètres) que la projection de la vue associe à la profondeur `t` — lue sur la ligne de sol
+## par les statiques de la zone (même source que la vue : aucune trigonométrie recopiée ici).
 func _distance_de(zone: ZoneDePoseCombat, t: float) -> float:
-	var y_sol: float = float(zone.pour_profondeur(t)["y_sol"])
-	var plan := float(VueCouloir3D.HAUTEUR_OEUIL) / maxf(y_sol - 0.5, 0.0001)
-	return plan / (2.0 * tan(deg_to_rad(float(VueCouloir3D.CHAMP_DE_VISION) * 0.5)))
+	return ZoneDePoseCombat.distance_de_la_ligne(float(zone.pour_profondeur(t)["y_sol"]))
 
 
 ## La portion d'écran (0 = haut, 1 = bas) où le sol rejoint un mur situé à `distance` mètres devant la caméra.
 func _y_sur_l_ecran(distance: float) -> float:
-	var demi := deg_to_rad(float(VueCouloir3D.CHAMP_DE_VISION) * 0.5)
-	return 0.5 + float(VueCouloir3D.HAUTEUR_OEUIL) / (2.0 * maxf(distance, 0.01) * tan(demi))
+	return ZoneDePoseCombat.y_du_sol(distance)
 
 
 func _debut(titre: String) -> void:

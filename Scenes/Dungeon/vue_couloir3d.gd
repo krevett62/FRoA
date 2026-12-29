@@ -24,6 +24,12 @@ extends Control
 ##     1=Est, 2=Sud, 3=Ouest) ;
 ##   • la lumière : une `WorldEnvironment` (ambiance froide, brouillard, lueur) + une lanterne `OmniLight3D`
 ##     sur la caméra + une lumière chaude sur chaque mur À TORCHE (`#T`) sans matériau dédié ;
+##   • les OBJETS 3D : les modèles glTF du pack (dossier `DOSSIER_MODELES`, rangés par fonction : coffres et
+##     torche dans `object`, cercle de téléporteur dans `ground`, escaliers et sortie dans `transition`, portes
+##     dans `door`) remplacent les formes dessinées en code — coffre fermé/ouvert, bataille « P »/« PV »,
+##     escalier, cercle de téléporteur, torche murale, entrée du donjon. Leurs lumières d'origine sont
+##     retirées (la vue a les siennes), leur filtre forcé en NEAREST, et si un modèle manque la forme dessinée
+##     en code reprend simplement sa place ;
 ##   • ce qui CHANGE en jeu (un coffre ouvert, un boss vaincu, un placeable révélé) est une petite couche
 ##     d'objets enregistrés à la construction (`_dynamiques`) dont `_mettre_a_jour_le_dynamique` règle la
 ##     visibilité ou l'allure à chaque `actualiser_vue` — pas de reconstruction à chaque pas.
@@ -50,6 +56,13 @@ const HAUTEUR_OEUIL := 1.5
 const CHAMP_DE_VISION := 75.0
 ## Le facteur de réduction du `SubViewport` : 2 = rendu à la moitié de la taille du panneau, remonté en nearest.
 const REDUCTION := 2
+## LE DOSSIER DES MODÈLES 3D DU PACK (glTF importés), rangés PAR FONCTION comme les textures :
+##   • `object`     — coffres (fermé, ouvert), torche murale ;
+##   • `ground`     — dalles de sol (le cercle de téléporteur) ;
+##   • `transition` — escaliers, sortie du donjon ;
+##   • `door`       — battants de porte (simple et verrouillée).
+## Un modèle absent laisse simplement le REPLI DESSINÉ EN CODE (boîte, marches, disque, arche…).
+const DOSSIER_MODELES := "res://Assets/Models/Environment"
 ## LE RECUL DE LA CAMÉRA DU COMBAT (en mètres) : le fond de combat recule la caméra d'une demi-case, au bord
 ## ARRIÈRE de la case de l'équipe. Le premier mur est ainsi toujours à au moins une case (CASE) au lieu d'une
 ## demi : il reste du sol devant lui, et les créatures ne se retrouvent plus « dans » ou derrière le mur.
@@ -77,7 +90,7 @@ const AVANCE_LANTERNE := 0.3
 const COULEUR_TORCHE := Color(1.0, 0.60, 0.28)
 const ENERGIE_TORCHE := 1.9
 const PORTEE_TORCHE := 5.5
-const HAUTEUR_TORCHE := 2.0
+const HAUTEUR_TORCHE := 2.16
 const COULEUR_FLAMME := Color(1.0, 0.72, 0.25)
 
 ## LES APLATS DE REPLI (aucune image) : mur sans matériau, coffre, boss, téléporteur, marches, porte sans image.
@@ -428,12 +441,13 @@ func _ajouter_face(coord_ouverte: Vector2i, dir_idx: int) -> void:
 
 	# 4. La TORCHE d'un mur « #T » sans image dédiée.
 	if CodesDonjon.est_de_famille(code, CodesDonjon.MUR_TORCHE) and etage.texture_de_case(code) == null:
-		_ajouter_une_torche(racine, base - dir_monde * 0.35 + Vector3(0.0, HAUTEUR_TORCHE, 0.0))
+		_ajouter_une_torche(racine, base, yaw, dir_monde)
 
-	# 5. Les MARCHES d'un escalier sans image (le « S » et le « M » dessinés).
+	# 5. Les MARCHES d'un escalier (le « S » et le « M ») : le modèle du pack, ou les quatre blocs dessinés.
 	if CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_BAS) \
 			or CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT):
-		_ajouter_des_marches(racine, base, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
+		_ajouter_des_marches(
+			racine, base, yaw, dir_monde, CodesDonjon.est_de_famille(code, CodesDonjon.ESCALIER_HAUT))
 
 
 ## Le MUR DE FOND d'une face : le matériau du code `MUR` (« # ») de l'étage, ou un aplat sombre. C'est lui que
@@ -476,8 +490,22 @@ func _ajouter_image_de_face(
 			yaw, taille, _materiau_lueur(lueur))
 
 
-## Une porte SANS matériau garde son panneau dessiné (un battant de couleur), comme le cadre de repli.
+## Une porte SANS matériau : le battant du PACK (studded pour « P », iron pour « PV ») posé sur la face et
+## mis à l'échelle de notre mur ; sans modèle, son panneau dessiné (un battant de couleur) comme repli.
 func _ajouter_une_porte_de_repli(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, verrouillee: bool) -> void:
+	var modele := _charger_modele("door/door_iron" if verrouillee else "door/door_studded")
+	if modele != null:
+		modele.name = "Porte"
+		modele.position = base - dir_monde * 0.06
+		modele.rotation = Vector3(0.0, yaw, 0.0)
+		# Le modèle du pack fait ≈ 1 m × 1,9 m : il monte aux neuf dixièmes de la hauteur de NOS murs (3 m),
+		# sans jamais les dépasser, en gardant ses proportions.
+		var taille := _taille_du_modele(modele)
+		if taille.y > 0.001:
+			var echelle := (HAUTEUR_MUR * 0.9) / taille.y
+			modele.scale = Vector3(echelle, echelle, echelle)
+		racine.add_child(modele)
+		return
 	var battant := BoxMesh.new()
 	var largeur: float = CASE * 0.56
 	var hauteur: float = HAUTEUR_MUR * 0.85
@@ -495,7 +523,11 @@ func _est_une_porte(code: String) -> bool:
 		or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE)
 
 
-func _ajouter_une_torche(racine: Node3D, lieu: Vector3) -> void:
+func _ajouter_une_torche(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3) -> void:
+	# Le modèle du pack a son origine AU PIED DU MUR et la torche déjà haute (1,6–2,2 m) ; sa lumière est à
+	# 0,26 m devant la face et 2,26 m du sol (index.json). Le même point sert à la lanterne et à la flamme.
+	var vers_le_joueur := -dir_monde
+	var lieu := base + vers_le_joueur * 0.26 + Vector3(0.0, HAUTEUR_TORCHE, 0.0)
 	var lumiere := OmniLight3D.new()
 	lumiere.light_color = COULEUR_TORCHE
 	lumiere.light_energy = ENERGIE_TORCHE
@@ -503,6 +535,12 @@ func _ajouter_une_torche(racine: Node3D, lieu: Vector3) -> void:
 	lumiere.omni_attenuation = 1.4
 	lumiere.position = lieu
 	racine.add_child(lumiere)
+	var modele := _charger_modele("object/torch_wall")
+	if modele != null:
+		modele.name = "Torche"
+		modele.position = base
+		modele.rotation = Vector3(0.0, yaw, 0.0)
+		racine.add_child(modele)
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.06
 	sphere.height = 0.12
@@ -513,8 +551,17 @@ func _ajouter_une_torche(racine: Node3D, lieu: Vector3) -> void:
 	racine.add_child(flamme)
 
 
-## Les marches d'un escalier : quatre blocs en escalier DEVANT la face. « M » monte vers le mur, « S » descend.
-func _ajouter_des_marches(racine: Node3D, base: Vector3, dir_monde: Vector3, monte: bool) -> void:
+## Les marches d'un escalier (le « S » et le « M ») : le modèle du pack posé devant le mur — son haut plateau
+## au mur, ses marches basses vers le couloir (le pack n'a qu'une volée montante : elle sert aux deux sens) ;
+## sans modèle, les quatre blocs dessinés gardent leur pente : « M » monte vers le mur, « S » descend.
+func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, monte: bool) -> void:
+	var modele := _charger_modele("transition/stairs_crypt_1m")
+	if modele != null:
+		modele.name = "Escalier"
+		modele.position = base
+		modele.rotation = Vector3(0.0, yaw, 0.0)
+		racine.add_child(modele)
+		return
 	var hauteurs: Array[float] = [0.64, 0.48, 0.32, 0.16]
 	for k in range(hauteurs.size()):
 		var hauteur: float = hauteurs[k] if monte else hauteurs[hauteurs.size() - 1 - k]
@@ -536,11 +583,11 @@ func _ajouter_des_marches(racine: Node3D, base: Vector3, dir_monde: Vector3, mon
 
 func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
 	var placeable := _placeable_de_case(coord)
-	if placeable != null and not placeable.est_face:
-		# Un placeable AU SOL avec une image remplace le dessin du code.
-		if placeable.texture != null:
-			var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
-			_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
+	if placeable != null and not placeable.est_face and placeable.texture != null:
+		# Un placeable AU SOL avec une image remplace le dessin du code. Sans image (pas encore d'art), le code
+		# garde son propre objet : un coffre reste un coffre, un boss reste un boss.
+		var sprite := _poser_un_sprite(_geometrie, centre_de_case(coord), placeable.texture)
+		_enregistrer_dynamique(sprite, "placeable", coord, code, placeable)
 		return
 	if CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		_ajouter_un_coffre(coord, code)
@@ -556,13 +603,24 @@ func _ajouter_un_coffre(coord: Vector2i, code: String) -> void:
 	var noeud := Node3D.new()
 	noeud.name = "Coffre"
 	noeud.position = centre_de_case(coord)
-	var boite := BoxMesh.new()
-	boite.size = Vector3(CASE * 0.35, CASE * 0.26, CASE * 0.30)
-	var maille := MeshInstance3D.new()
-	maille.mesh = boite
-	maille.material_override = _materiau_couleur(COULEUR_COFFRE)
-	maille.position = Vector3(0.0, boite.size.y * 0.5, 0.0)
-	noeud.add_child(maille)
+	# Le coffre du pack, dans ses deux états : le fermé et l'ouvert se montrent l'un ou l'autre (voir
+	# _mettre_a_jour_le_dynamique). Sans modèles : la boîte plate que l'ouverture aplatit.
+	var ferme := _charger_modele("object/chest_closed")
+	var ouvert := _charger_modele("object/chest_open_empty")
+	if ferme != null and ouvert != null:
+		ferme.name = "Ferme"
+		ouvert.name = "Ouvert"
+		ouvert.visible = false
+		noeud.add_child(ferme)
+		noeud.add_child(ouvert)
+	else:
+		var boite := BoxMesh.new()
+		boite.size = Vector3(CASE * 0.35, CASE * 0.26, CASE * 0.30)
+		var maille := MeshInstance3D.new()
+		maille.mesh = boite
+		maille.material_override = _materiau_couleur(COULEUR_COFFRE)
+		maille.position = Vector3(0.0, boite.size.y * 0.5, 0.0)
+		noeud.add_child(maille)
 	_geometrie.add_child(noeud)
 	_enregistrer_dynamique(noeud, "coffre", coord, code, null)
 
@@ -584,6 +642,14 @@ func _ajouter_un_boss(coord: Vector2i, code: String) -> void:
 
 
 func _ajouter_un_teleporteur(coord: Vector2i) -> void:
+	var centre := centre_de_case(coord)
+	var modele := _charger_modele("ground/rune_circle_teal")
+	if modele != null:
+		modele.name = "Teleporteur"
+		modele.position = centre
+		_geometrie.add_child(modele)
+		_enregistrer_dynamique(modele, "decor", coord, CodesDonjon.TELEPORTEUR, null)
+		return
 	var disque := CylinderMesh.new()
 	disque.top_radius = CASE * 0.32
 	disque.bottom_radius = CASE * 0.32
@@ -592,32 +658,46 @@ func _ajouter_un_teleporteur(coord: Vector2i) -> void:
 	noeud.name = "Teleporteur"
 	noeud.mesh = disque
 	noeud.material_override = _materiau_couleur(COULEUR_TELEPORTEUR, 1.2, true)
-	noeud.position = centre_de_case(coord) + Vector3(0.0, 0.03, 0.0)
+	noeud.position = centre + Vector3(0.0, 0.03, 0.0)
 	_geometrie.add_child(noeud)
 	_enregistrer_dynamique(noeud, "decor", coord, CodesDonjon.TELEPORTEUR, null)
 
 
 func _ajouter_une_sortie(coord: Vector2i) -> void:
-	if _texture_sortie == null:
-		_texture_sortie = _fabriquer_la_texture_de_sortie()
 	var centre := centre_de_case(coord)
-	# L'arche ET sa lumière vivent sous un même nœud : quand la case du joueur cache la sortie, la lumière du
-	# portail disparaît avec — sinon un halo éclairerait le couloir sans rien qui le justifie.
+	# La porte ET sa lumière vivent sous un même nœud : quand la case du joueur cache la sortie, la lumière
+	# disparaît avec — sinon un halo éclairerait le couloir sans rien qui le justifie.
 	var racine := Node3D.new()
 	racine.name = "Sortie"
 	racine.position = centre
-	var sprite := Sprite3D.new()
-	sprite.name = "Arche"
-	sprite.texture = _texture_sortie
-	# L'arche tient sous le plafond (au plus 70 % de HAUTEUR_MUR) et au plus CASE * 0.55 de large.
-	var facteur_largeur: float = (CASE * 0.55) / float(maxi(1, _texture_sortie.get_width()))
-	var facteur_hauteur: float = (HAUTEUR_MUR * 0.70) / float(maxi(1, _texture_sortie.get_height()))
-	sprite.pixel_size = minf(facteur_largeur, facteur_hauteur)
-	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sprite.shaded = false
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.position = Vector3(0.0, float(_texture_sortie.get_height()) * sprite.pixel_size * 0.5, 0.0)
-	racine.add_child(sprite)
+	var modele := _charger_modele("transition/dungeon_entrance")
+	if modele != null:
+		# L'entrée du donjon du pack (10 m × 7,2 m) est ramenée aux dimensions de notre case : elle tient sous
+		# le plafond (90 % de HAUTEUR_MUR) et dans la largeur du couloir (90 % de CASE), sans déformation.
+		modele.name = "Porte"
+		var taille := _taille_du_modele(modele)
+		if taille.y > 0.001 and taille.x > 0.001:
+			var echelle: float = minf((HAUTEUR_MUR * 0.9) / taille.y, (CASE * 0.9) / taille.x)
+			modele.scale = Vector3(echelle, echelle, echelle)
+			# Le socle du modèle descend un peu sous zéro (−0,1 m) : on le remet sur le sol de la case.
+			var boite := _boite_du_modele(modele)
+			modele.position = Vector3(-boite.get_center().x * echelle, -boite.position.y * echelle, -boite.get_center().z * echelle)
+		racine.add_child(modele)
+	else:
+		if _texture_sortie == null:
+			_texture_sortie = _fabriquer_la_texture_de_sortie()
+		var sprite := Sprite3D.new()
+		sprite.name = "Arche"
+		sprite.texture = _texture_sortie
+		# L'arche tient sous le plafond (au plus 70 % de HAUTEUR_MUR) et au plus CASE * 0.55 de large.
+		var facteur_largeur: float = (CASE * 0.55) / float(maxi(1, _texture_sortie.get_width()))
+		var facteur_hauteur: float = (HAUTEUR_MUR * 0.70) / float(maxi(1, _texture_sortie.get_height()))
+		sprite.pixel_size = minf(facteur_largeur, facteur_hauteur)
+		sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sprite.shaded = false
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sprite.position = Vector3(0.0, float(_texture_sortie.get_height()) * sprite.pixel_size * 0.5, 0.0)
+		racine.add_child(sprite)
 	var lumiere := OmniLight3D.new()
 	lumiere.light_color = COULEUR_LUEUR_SORTIE
 	lumiere.light_energy = 1.4
@@ -682,11 +762,23 @@ func _mettre_a_jour_le_dynamique() -> void:
 			"coffre":
 				noeud.visible = not sur_ma_case
 				var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
-				noeud.scale = Vector3(1.0, 0.45, 1.0) if ouvert else Vector3.ONE
+				var modele_ferme := noeud.get_node_or_null("Ferme") as Node3D
+				var modele_ouvert := noeud.get_node_or_null("Ouvert") as Node3D
+				if modele_ferme != null and modele_ouvert != null:
+					# Le coffre du PACK : on montre le fermé ou l'ouvert selon l'état de la partie.
+					modele_ferme.visible = not ouvert
+					modele_ouvert.visible = ouvert
+				else:
+					noeud.scale = Vector3(1.0, 0.45, 1.0) if ouvert else Vector3.ONE
 			"boss":
 				noeud.visible = (not sur_ma_case) and not (_cle_de_case(coord) in boss_vaincus)
 			"decor":
 				noeud.visible = not sur_ma_case
+				# La sortie du donjon est un BÂTIMENT (pas un sprite) : elle se tourne vers le joueur, comme
+				# le faisait l'arche en billboard, pour montrer sa porte de face quel que soit le côté d'où
+				# l'on arrive.
+				if str(entree["code"]) == CodesDonjon.SORTIE:
+					noeud.rotation.y = wrapf(-float(dir_joueur) * PI / 2.0, -PI, PI)
 
 
 ## ==============================================================================
@@ -740,6 +832,86 @@ func _poser_un_sprite(parent: Node3D, base: Vector3, texture: Texture2D) -> Spri
 	sprite.position = base + Vector3(0.0, hauteur * 0.5, 0.0)
 	parent.add_child(sprite)
 	return sprite
+
+
+## ==============================================================================
+## LES MODÈLES DU PACK — les glTF rangés par fonction sous DOSSIER_MODELES
+## ==============================================================================
+
+## Instancie un modèle glTF du pack (`chemin` relatif à DOSSIER_MODELES, sans extension : « object/chest_closed »),
+## ou rend null s'il n'est pas dans le projet — l'appelant garde alors son repli dessiné en code.
+func _charger_modele(chemin: String) -> Node3D:
+	var complet := "%s/%s.gltf" % [DOSSIER_MODELES, chemin]
+	if not ResourceLoader.exists(complet):
+		return null
+	var scene := load(complet) as PackedScene
+	if scene == null:
+		return null
+	var racine := scene.instantiate() as Node3D
+	if racine == null:
+		return null
+	# Les lumières que certains modèles du pack apportent (torche, cercle de téléporteur, entrée du donjon :
+	# intensité 30 à 55 !) sont RETIRÉES : la vue a ses propres lumières, réglées pour son rendu (lanterne,
+	# torche, lueur de sortie), et deux lumières au même endroit brûlaient les murs en blanc.
+	_retirer_les_lumieres_du_modele(racine)
+	_appliquer_le_filtre_du_pack(racine)
+	return racine
+
+
+## Le pack est du PIXEL ART : ses matériaux glTF arrivent en filtre linéaire, on force NEAREST pour que les
+## texels restent des carrés nets, comme nos matériaux de murs et de sols. Les faces voient des deux côtés :
+## les marches retournées pour un escalier descendant montrent sinon le mur à travers leurs contremarches.
+func _appliquer_le_filtre_du_pack(noeud: Node) -> void:
+	if noeud is MeshInstance3D and (noeud as MeshInstance3D).mesh != null:
+		var maille := noeud as MeshInstance3D
+		for i in range(maille.mesh.get_surface_count()):
+			var materiau := maille.get_active_material(i)
+			if materiau is BaseMaterial3D:
+				var mat := materiau as BaseMaterial3D
+				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for enfant in noeud.get_children():
+		_appliquer_le_filtre_du_pack(enfant)
+
+
+## Retire d'un modèle du pack les nœuds de lumière qu'il contient (KHR_lights_punctual), encore hors de l'arbre.
+func _retirer_les_lumieres_du_modele(noeud: Node) -> void:
+	for enfant in noeud.get_children():
+		if enfant is Light3D:
+			noeud.remove_child(enfant)
+			enfant.free()
+		else:
+			_retirer_les_lumieres_du_modele(enfant)
+
+
+## La boîte englobante d'un modèle DANS SON PROPRE ESPACE (on ignore la transformation de `racine` elle-même :
+## échelle et position restent à l'appelant). Sert à mettre un modèle à l'échelle de nos murs.
+func _boite_du_modele(racine: Node3D) -> AABB:
+	var boite := AABB()
+	var premiere := true
+	var a_voir: Array = []
+	for enfant in racine.get_children():
+		if enfant is Node3D:
+			a_voir.append([enfant, (enfant as Node3D).transform])
+	while not a_voir.is_empty():
+		var item: Array = a_voir.pop_back()
+		var noeud: Node3D = item[0]
+		var pose: Transform3D = item[1]
+		if noeud is MeshInstance3D and (noeud as MeshInstance3D).mesh != null:
+			var ici: AABB = pose * (noeud as MeshInstance3D).get_aabb()
+			if premiere:
+				boite = ici
+				premiere = false
+			else:
+				boite = boite.merge(ici)
+		for enfant in noeud.get_children():
+			if enfant is Node3D:
+				a_voir.append([enfant, pose * (enfant as Node3D).transform])
+	return boite
+
+
+func _taille_du_modele(racine: Node3D) -> Vector3:
+	return _boite_du_modele(racine).size
 
 
 ## Un matériau 3D pour une image du pack : texture en albedo, carte de normales si elle existe, répétition

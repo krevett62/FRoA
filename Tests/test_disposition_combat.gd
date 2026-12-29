@@ -310,24 +310,34 @@ func test_une_creature_seule_se_tient_au_milieu() -> void:
 
 
 func test_la_perspective_decroit_avec_la_profondeur() -> void:
-	var nom := "La profondeur décroît pareil dans les deux décors"
+	var nom := "La taille suit la ligne de sol : le couloir par sa projection 3D, l'extérieur par sa table"
 	_debut(nom)
-	# La profondeur → taille apparente est une propriété de la CAMÉRA, pas du terrain : un couloir
-	# et un plateau ouvert vus par le même objectif rétrécissent de la même façon. C'est cette
-	# unicité qui fait qu'un sorcier à distance moyenne s'affiche à 60 % d'un centaure au contact,
-	# dans un donjon comme en extérieur.
+	# ⭐⭐⭐ COULOIR : la TAILLE ET LA LIGNE viennent de la MÊME projection 3D. Dans la vue, une hauteur
+	# projetée est proportionnelle à 1/d, c'est-à-dire au plan de sol (y_sol − 0.5) : le rapport de taille
+	# entre deux rangs est donc exactement celui de leurs lignes de sol. Ligne et taille ne peuvent plus
+	# se contredire (une créature minuscule au milieu du sol, ou une grande au fond).
 	var couloir := ZoneDePoseCombat.creer_couloir()
 	var exterieur := ZoneDePoseCombat.creer_exterieur()
+	var y_proche := float(couloir.pour_profondeur(0.0)["y_sol"]) - 0.5
 	var precedente := couloir.echelle_pour_profondeur(0.0)
 	for i in range(11):
 		var t := float(i) / 10.0
 		var actuelle: float = couloir.echelle_pour_profondeur(t)
-		_proche(exterieur.echelle_pour_profondeur(t), actuelle, 0.0001,
-			"À la profondeur %.1f, les deux décors rétrécissent pareil" % t)
+		var y_ici := float(couloir.pour_profondeur(t)["y_sol"]) - 0.5
+		_proche(actuelle, y_ici / y_proche, 0.0001,
+			"À la profondeur %.1f, l'échelle du couloir est celle de sa ligne de sol" % t)
 		if i > 0:
 			_verifier(actuelle < precedente,
-				"L'échelle doit décroître (profondeur %.1f : %.3f après %.3f)" % [t, actuelle, precedente])
+				"L'échelle du couloir décroît (profondeur %.1f : %.3f après %.3f)" % [t, actuelle, precedente])
 		precedente = actuelle
+	# ⭐⭐ EXTÉRIEUR : sa table du dessin décroît aussi, elle ne dépend que de la profondeur.
+	var avant := exterieur.echelle_pour_profondeur(0.0)
+	for i in range(1, 11):
+		var t := float(i) / 10.0
+		var valeur: float = exterieur.echelle_pour_profondeur(t)
+		_verifier(valeur < avant,
+			"L'échelle de l'extérieur décroît (profondeur %.1f : %.3f après %.3f)" % [t, valeur, avant])
+		avant = valeur
 	# En revanche la LARGEUR, elle, dépend du terrain : un plateau n'a pas de murs.
 	_verifier(exterieur.largeur_pour_profondeur(0.5) > couloir.largeur_pour_profondeur(0.5) * 1.5,
 		"En extérieur, la place reste large au fond (%.2f contre %.2f)"
