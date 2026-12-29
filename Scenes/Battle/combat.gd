@@ -1484,7 +1484,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			_noter_bilan(bilans, cible, JournalDeCombat.detail_du_coup_de_pouvoir(
 				resultat_du_coup,
 				str(cap.parametres_d100.seuil_touche) if cap.parametres_d100 != null else "",
-				regles.texte_attaque(lanceur),
+				regles.texte_attaque(lanceur, cap),
 				element,
 				# Les colonnes du classeur, pour la forme d100 SEULEMENT : `null` pour un pouvoir du d20 (le champ
 				# n'existe que pour le classeur, voir FicheCapacite.parametres_d100), et le journal écrit alors la

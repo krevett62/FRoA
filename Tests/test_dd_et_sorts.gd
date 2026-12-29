@@ -449,6 +449,36 @@ func test_le_jet_d_attaque_d_un_sort() -> void:
 	_fin("Un sort touche comme une arme, sans emprunter la sienne")
 
 
+## ⭐⭐⭐ LE JOURNAL D'UN SORT AFFICHE LE BONUS DU SORT, PAS CELUI DE L'ARME : un mage qui a +1 à l'épée
+## et +5 à ses sorts voyait « Attaque +1 » dans le journal d'un Trait de feu, alors que le dé avait bien
+## utilisé +5. `texte_attaque` lit désormais la capacité quand elle lui est passée.
+func test_le_journal_d_un_sort_montre_l_attaque_du_sort() -> void:
+	_debut("Le journal d'un sort montre le bonus du sort, pas celui de l'arme")
+
+	var lanceur := _lanceur(16)
+	var sort := _sort_a_jet_d_attaque()
+	# Une arme volontairement très éloignée du sort, pour que la confusion saute aux yeux.
+	_bonus(lanceur, GameConstants.EffectTarget.ATTAQUE, 7, "Arme d'essai")
+	var regles := ReglesD20.new()
+	var texte_arme := regles.texte_attaque(lanceur)
+	var texte_sort := regles.texte_attaque(lanceur, sort)
+	_egal(
+		texte_sort, GameConstants.formater_modificateur(sort.get_attaque_de_sort(lanceur)),
+		"Sans capacité, le journal d'un sort montrait le bonus de l'arme ; avec elle, il montre celui du sort"
+	)
+	_verifier(texte_sort != texte_arme, "L'essai distingue bien le bonus du sort de celui de l'arme")
+
+	var coup := ResultatAttaque.new()
+	coup.valide = true
+	coup.jet = 9
+	coup.attaque = coup.jet + sort.get_attaque_de_sort(lanceur)
+	coup.defense = 12
+	coup.issue = ResultatAttaque.Issue.TOUCHE
+	var bloc := JournalDeCombat.detail_du_coup_de_pouvoir(coup, "", texte_sort)
+	_verifier(bloc.contains(texte_sort), "La parenthèse du journal porte le bonus du sort : « %s »" % bloc)
+
+	_fin("Le journal d'un sort montre le bonus du sort, pas celui de l'arme")
+
 func test_un_mage_epuise_rate_ses_sorts() -> void:
 	_debut("La fatigue gêne les sorts comme les coups d'épée")
 

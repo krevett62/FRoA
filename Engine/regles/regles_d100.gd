@@ -221,7 +221,7 @@ func valeur_defense(defenseur: FicheEntite) -> int:
 ## En d100 il n'y a AUCUN bonus à détailler : la formule est `Fix((attaque − défense + 1d100) × facteur)`
 ## comparée à un seuil, donc la caractéristique est DÉJÀ comprise dans la valeur d'attaque. On écrit donc la
 ## VALEUR d'attaque, telle quelle : c'est elle qu'on compare à la Défense.
-func texte_attaque(attaquant: FicheEntite) -> String:
+func texte_attaque(attaquant: FicheEntite, _capacite: FicheCapacite = null) -> String:
 	if attaquant == null:
 		return "0"
 	return str(bonus_attaque(attaquant))

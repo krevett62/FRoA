@@ -475,17 +475,24 @@ func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
 	return not resultat.reussi and resultat.get_marge() < -MARGE_DE_SECURITE
 
 
-func texte_attaque(attaquant: FicheEntite) -> String:
+func texte_attaque(attaquant: FicheEntite, capacite: FicheCapacite = null) -> String:
 	# Le bonus TOTAL, et pas la seule caractéristique : `get_bonus_attaque_arme()` réunit le bonus
 	# de la fiche, la maîtrise de classe, l'arme magique et les états, PLUS la caractéristique de
 	# l'arme. La mention « (2 mains) » explique des dégâts plus hauts.
+	# ⚠️ Un SORT à jet d'attaque ne se calcule pas comme une arme (voir `_bonus_de_touche`) : c'est la
+	# capacité qui le dit, d'où le paramètre facultatif. Sans lui, le journal d'un sort montrait le bonus
+	# de l'arme (« +1 ») au lieu de celui du sort (« +5 »).
 	if attaquant == null:
 		return ""
 
-	var texte := GameConstants.formater_modificateur(bonus_attaque(attaquant))
-	var arme := attaquant.get_arme_equipee()
-	if arme != null and arme.est_versatile() and attaquant.est_tenue_deux_mains():
-		texte += Traduction.texte(" (2 mains)")
+	var par_le_sort := capacite != null and (
+		capacite.is_spell_attack or capacite.stat_attaque != GameConstants.Abilities.NONE
+	)
+	var texte := GameConstants.formater_modificateur(_bonus_de_touche(attaquant, false, capacite))
+	if not par_le_sort:
+		var arme := attaquant.get_arme_equipee()
+		if arme != null and arme.est_versatile() and attaquant.est_tenue_deux_mains():
+			texte += Traduction.texte(" (2 mains)")
 	return texte
 
 

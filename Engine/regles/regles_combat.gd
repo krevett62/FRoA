@@ -35,7 +35,9 @@ func valeur_defense(_defenseur: FicheEntite) -> int:
 ## le d100 ne connaît aucun bonus et écrit la VALEUR d'attaque comparée à la Défense.
 ##
 ## Vide = le système n'a rien à dire : l'appelant montre la valeur brute du résultat.
-func texte_attaque(_attaquant: FicheEntite) -> String:
+## `capacite` (facultative) est le pouvoir qui frappe, quand c'est lui : un sort à jet d'attaque n'a pas le
+## même bonus qu'une arme (voir ReglesD20.texte_attaque).
+func texte_attaque(_attaquant: FicheEntite, _capacite: FicheCapacite = null) -> String:
 	return ""
 
 

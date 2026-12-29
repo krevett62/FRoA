@@ -1426,7 +1426,8 @@ func _ajouter_etiquette_riche(parent: Node, taille: int, couleur: Color) -> Rich
 ## pose par-dessus et attend UN CLIC — c'est elle qu'on referme, et le tour continue. Un coup par fenêtre.
 ##
 ## Éteinte, `_frapper` reste une fonction SYNCHRONE, ce qui permet de lire le journal juste après l'appel. Elle ne
-## s'ouvre que sous les règles du d100 : le d20 se raconte avec un dé et une classe d'armure.
+## s'ouvre qu'au SYSTÈME SRPG et au MODE STRATÉGIQUE : ses vignettes sont les sprites du SRPG, pas ceux des autres
+## systèmes, et les animations de combat sont le déblocage du mode stratégique.
 var fenetre_du_coup: bool = true
 var _fenetre_du_coup: PopupDuCoup = null
 
@@ -1536,6 +1537,12 @@ func _ouvrir_la_fenetre_du_coup(attaquant: FicheEntite, defenseur: FicheEntite, 
 		distance: int = -1) -> bool:
 	var regles_du_d100 := regles as ReglesD100
 	if regles_du_d100 == null:
+		return false
+	# ⚠️ La fenêtre n'est adaptée qu'aux sprites du SRPG, et les animations de combat n'appartiennent qu'au mode
+	# stratégique : hors de ces deux conditions, le coup se raconte sans elle (journal et effets sur le plateau).
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.SRPG:
+		return false
+	if GameState.mode_de_combat() != GameConstants.ModeDeCombat.STRATEGIQUE:
 		return false
 	if _fenetre_du_coup == null:
 		var scene: PackedScene = load("res://Scenes/Battle/popup_du_coup.tscn") as PackedScene
@@ -3986,7 +3993,7 @@ func _les_bilans_du_rapport(rapport: Dictionary, cap: FicheCapacite) -> Array[Di
 	# Les colonnes du classeur (`cap.parametres_d100`) donnent « toucher auto », le nom des stats (« magie »,
 	# « mdf ») et la formule des dégâts ; `null` pour tout autre système, et le texte ne bouge pas.
 	return JournalDeCombat.bilans_du_rapport(
-		rapport, cap, _nom_colore, _seuil_de_touche(cap), regles.texte_attaque(unite_active),
+		rapport, cap, _nom_colore, _seuil_de_touche(cap), regles.texte_attaque(unite_active, cap),
 		cap.parametres_d100
 	)
 

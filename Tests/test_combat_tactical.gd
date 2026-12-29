@@ -61,6 +61,23 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 		echecs.append("%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
+## Pose le système et le mode d'un essai de la fenêtre d'un coup, SANS contaminer la configuration en
+## cache : `ConfigurationPartie.charger` rend toujours la même ressource, donc on travaille sur une copie.
+func _configurer_pour_la_fenetre_du_coup(systeme: int, mode: int) -> void:
+	var copie := ConfigurationPartie.get_active().duplicate() as ConfigurationPartie
+	ConfigurationPartie.active = copie
+	copie.mode_de_combat = mode
+	GameState.systeme_de_regles = systeme
+
+
+## Pose les deux conditions auxquelles la fenêtre d'un coup est réservée : le SYSTÈME SRPG et le MODE
+## STRATÉGIQUE (voir `CombatTactique._ouvrir_la_fenetre_du_coup`).
+func _preparer_la_fenetre_srpg_strategique() -> void:
+	_configurer_pour_la_fenetre_du_coup(
+		GameConstants.SystemeRegles.SRPG, GameConstants.ModeDeCombat.STRATEGIQUE
+	)
+
+
 ## ==============================================================================
 ## LA PARTIE D'ESSAI
 ## ==============================================================================
@@ -1424,11 +1441,10 @@ func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
 	ecran.label_journal.text = ""
 
 	# ⚠️ ALLUMÉE, ET L'APPEL N'ATTEND PAS : c'est justement l'instant où le coup est suspendu qu'on veut regarder.
-	# ⚠️⚠️ ET AVEC LES RÈGLES DU MODE STRATÉGIQUE : la fenêtre ne s'ouvre QUE pour la famille du d100 (le d20 se
-	# raconte avec un dé et une classe d'armure, il n'a pas de pourcentage à montrer — voir `fenetre_du_coup`). Un
-	# combat de test en d20 n'ouvrirait donc rien, et l'essai prouverait le contraire de ce qu'il annonce.
+	# ⚠️⚠️ ET AVEC LES CONDITIONS DE LA FENÊTRE : système SRPG et mode STRATÉGIQUE (voir `fenetre_du_coup`).
 	ecran.regles = ReglesStrategiques.new()
 	ecran.fenetre_du_coup = true
+	_preparer_la_fenetre_srpg_strategique()
 	ecran._frapper(heros, monstre)
 
 	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
@@ -1464,6 +1480,81 @@ func test_la_fenetre_du_coup_retient_le_coup_jusqu_au_clic() -> void:
 	)
 
 	ecran.queue_free()
+	_fin(nom)
+
+
+## ⭐⭐⭐ LA FENÊTRE D'UN COUP EST RÉSERVÉE AU SYSTÈME SRPG ET AU MODE STRATÉGIQUE (25 déc. 2026, demande de
+## l'auteur : « uniquement système SRPG + mode STRATÉGIQUE pour cette fenêtre »). Ses vignettes sont les sprites du
+## SRPG, pas ceux des autres systèmes, et les animations de combat appartiennent au mode stratégique.
+##
+## ⚠️ LES TROIS FACES QUI DOIVENT LA FERMER SONT ÉPROUVÉES : un autre système en stratégique (d100, et d20 qui
+## n'entre déjà pas dans la famille d100), et le SRPG hors du mode stratégique. La fenêtre ne doit même pas être
+## construite dans ces cas-là.
+func test_la_fenetre_du_coup_est_reservee_au_srpg_en_mode_strategique() -> void:
+	var nom := "La fenêtre du coup ne s'ouvre qu'au système SRPG et en mode stratégique"
+	_debut(nom)
+	var configuration_avant := ConfigurationPartie.get_active()
+	var systeme_avant: int = GameState.systeme_de_regles
+	var essais: Array = [
+		{
+			"libelle": "d100 en stratégique",
+			"systeme": GameConstants.SystemeRegles.D100,
+			"mode": GameConstants.ModeDeCombat.STRATEGIQUE,
+			"regles": ReglesD100.new(),
+		},
+		{
+			"libelle": "SRPG hors stratégique",
+			"systeme": GameConstants.SystemeRegles.SRPG,
+			"mode": GameConstants.ModeDeCombat.CLASSIQUE,
+			"regles": ReglesStrategiques.new(),
+		},
+		{
+			"libelle": "d20 en stratégique",
+			"systeme": GameConstants.SystemeRegles.D20,
+			"mode": GameConstants.ModeDeCombat.STRATEGIQUE,
+			"regles": ReglesD20.new(),
+		},
+	]
+	for essai in essais:
+		_configurer_pour_la_fenetre_du_coup(essai["systeme"], essai["mode"])
+		var ecran: Variant = _une_partie()
+		ecran.regles = essai["regles"]
+		ecran.fenetre_du_coup = true
+		var heros: FicheEntite = ecran.equipe[0]
+		var monstre: FicheEntite = ecran._cible_la_plus_proche(heros)
+		_verifier(monstre != null, "Un adversaire est posé pour l'essai « %s »" % essai["libelle"])
+		if monstre != null:
+			_verifier(
+				not ecran._ouvrir_la_fenetre_du_coup(heros, monstre),
+				"La fenêtre reste fermée pour « %s »" % essai["libelle"]
+			)
+			_verifier(
+				ecran._fenetre_du_coup == null,
+				"…et aucune fenêtre n'est même construite pour « %s »" % essai["libelle"]
+			)
+		ecran.queue_free()
+		await get_tree().process_frame
+
+	_preparer_la_fenetre_srpg_strategique()
+	var ecran_ok: Variant = _une_partie()
+	ecran_ok.regles = ReglesStrategiques.new()
+	ecran_ok.fenetre_du_coup = true
+	var heros_ok: FicheEntite = ecran_ok.equipe[0]
+	var monstre_ok: FicheEntite = ecran_ok._cible_la_plus_proche(heros_ok)
+	_verifier(monstre_ok != null, "Un adversaire est posé pour l'essai SRPG en stratégique")
+	if monstre_ok != null:
+		_verifier(
+			ecran_ok._ouvrir_la_fenetre_du_coup(heros_ok, monstre_ok),
+			"La fenêtre s'ouvre au système SRPG en mode stratégique"
+		)
+		_verifier(
+			ecran_ok._fenetre_du_coup != null and ecran_ok._fenetre_du_coup.visible,
+			"…et elle est bien visible"
+		)
+	ecran_ok.queue_free()
+	await get_tree().process_frame
+	GameState.systeme_de_regles = systeme_avant
+	ConfigurationPartie.active = configuration_avant
 	_fin(nom)
 
 
@@ -1515,6 +1606,7 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 	_au_tour_de(ecran, heros)
 	ecran.regles = ReglesStrategiques.new()
 	ecran.fenetre_du_coup = true
+	_preparer_la_fenetre_srpg_strategique()
 	ecran._frapper(heros, monstre)
 
 	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
@@ -1862,6 +1954,7 @@ func test_le_duel_descend_ses_deux_sprites() -> void:
 	_au_tour_de(ecran, heros)
 	ecran.regles = ReglesStrategiques.new()
 	ecran.fenetre_du_coup = true
+	_preparer_la_fenetre_srpg_strategique()
 	ecran._frapper(heros, monstre)
 
 	var fenetre: PopupDuCoup = ecran._fenetre_du_coup
@@ -2014,6 +2107,7 @@ func test_l_ecran_donne_la_distance_du_coup_a_la_fenetre() -> void:
 	_au_tour_de(ecran, heros)
 	ecran.regles = ReglesStrategiques.new()
 	ecran.fenetre_du_coup = true
+	_preparer_la_fenetre_srpg_strategique()
 	# ⚠️ UNE ARME DE PORTÉE 2 À LA MAIN : à portée 1 le coup serait hors d'allonge, et à 3 et plus les deux règles
 	# s'accorderaient — on ne regarderait alors rien du tout.
 	_une_arme_de_l_essai(heros, 2)
