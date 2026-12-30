@@ -16,6 +16,8 @@ const RAYON_RADAR: int = 4
 const TAILLE_FLECHE_DIRECTION := 48.0
 const ESPACEMENT_FLECHES_DIRECTION := 6.0
 const MARGE_FLECHES_DIRECTION := 18.0
+## L'écart entre le pavé et le panneau latéral (journal, mini-carte, boutons) : le pavé est collé à sa gauche.
+const ECART_FLECHES_PANNEAU := 6.0
 const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
 
 ## L'ÉTAGE que cette scène ouvre (un `DonjonEtage`, à assigner dans l'inspecteur — ex. `etage_1.tres`).
@@ -342,8 +344,9 @@ func _unhandled_input(event: InputEvent) -> void:
 # LES QUATRE FLÈCHES DE DIRECTION (pavé discret sur la vue 3D)
 # ==============================================================================
 
-## LE PAVÉ EN CROIX, en bas à gauche de la vue 3D : ▲ devant, ▼ derrière, ◀ et ▶ pour tourner. Semi-transparent
-## à contour doré, il double le clavier sans le remplacer ; les boutons ne prennent pas le focus.
+## LE PAVÉ EN CROIX, en bas à DROITE de la vue 3D, collé sur la gauche du panneau latéral (journal, carte) :
+## ▲ devant, ▼ derrière, ◀ et ▶ pour tourner. Semi-transparent à contour doré, il double le clavier sans le
+## remplacer ; les boutons ne prennent pas le focus.
 func _installer_les_fleches_de_direction() -> void:
 	if vue_couloir == null:
 		return
@@ -358,13 +361,13 @@ func _installer_les_fleches_de_direction() -> void:
 	support.add_child(croix)
 	var pas := TAILLE_FLECHE_DIRECTION + ESPACEMENT_FLECHES_DIRECTION
 	var cote := pas * 3.0 - ESPACEMENT_FLECHES_DIRECTION
-	croix.anchor_left = 0.0
+	croix.anchor_left = 1.0
 	croix.anchor_top = 1.0
-	croix.anchor_right = 0.0
+	croix.anchor_right = 1.0
 	croix.anchor_bottom = 1.0
-	croix.offset_left = MARGE_FLECHES_DIRECTION
+	croix.offset_left = -cote - ECART_FLECHES_PANNEAU
 	croix.offset_top = -cote - MARGE_FLECHES_DIRECTION
-	croix.offset_right = MARGE_FLECHES_DIRECTION + cote
+	croix.offset_right = -ECART_FLECHES_PANNEAU
 	croix.offset_bottom = -MARGE_FLECHES_DIRECTION
 	_creer_une_fleche_de_direction(
 		croix, "FlecheAvant", "▲", Vector2i(1, 0),
@@ -475,6 +478,8 @@ func _deplacer(sens: int) -> void:
 		_message(str(bloque.get("message", "")))
 		return
 
+	var depart := pos_joueur
+	var direction_depart := dir_joueur
 	var cible := pos_joueur + (DIRECTIONS[dir_joueur] * sens)
 	var passage_secret := false
 	
@@ -512,9 +517,10 @@ func _deplacer(sens: int) -> void:
 	_sauvegarder_position_equipe()
 	_reveler_autour_joueur()
 	_actualiser_vue()
-	# LE PETIT MOUVEMENT DE MARCHE : seulement après un pas réellement fait, dans son sens (avant/arrière).
-	if vue_couloir != null:
-		vue_couloir.animer_le_pas(sens)
+	# LE PAS DE MARCHE : la caméra glisse de la case quittée jusqu'à celle d'arrivée. Seulement pour un pas
+	# réellement fait vers une case voisine (un passage secret qui saute ailleurs ne traverse pas les murs).
+	if vue_couloir != null and absi(depart.x - pos_joueur.x) + absi(depart.y - pos_joueur.y) == 1:
+		vue_couloir.animer_le_deplacement(depart, direction_depart, sens)
 	if aubes > 0:
 		_message(Traduction.texte("L'aube se lève sous terre : les capacités du jour reviennent."))
 	elif GameState.get_nom_fatigue_equipe() != fatigue_avant:

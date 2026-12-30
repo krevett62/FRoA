@@ -69,10 +69,11 @@ const DOSSIER_MODELES := "res://Assets/Models/Emberdeep_dungeon"
 ## demi : il reste du sol devant lui, et les créatures ne se retrouvent plus « dans » ou derrière le mur.
 const RECUL_COMBAT := CASE * 0.5
 
-## LE PETIT MOUVEMENT DE MARCHE : à chaque pas vers l'avant ou l'arrière, la caméra pousse un peu dans
-## le sens du pas et plonge légèrement avant de revenir à sa pose (en mètres, en secondes). Discret :
-## les valeurs restent petites devant CASE. Le donjon seul l'appelle (le fond du combat ne bouge pas).
-const DUREE_PAS := 0.20
+## LE PAS DE MARCHE : à chaque pas vers l'avant ou l'arrière, la caméra GLISSE de la case quittée jusqu'à
+## la case d'arrivée pendant `DUREE_PAS` secondes (au lieu de sauter d'un coup), en poussant un peu dans le
+## sens du pas et en plongeant légèrement au milieu (en mètres, en secondes). Discret : les amplitudes
+## restent petites devant CASE. Le donjon seul l'appelle (le fond du combat ne bouge pas).
+const DUREE_PAS := 0.34
 const AMPLITUDE_AVANT_PAS := 0.16
 const AMPLITUDE_HAUT_PAS := 0.055
 
@@ -340,41 +341,55 @@ func _placer_la_camera() -> void:
 	_a_une_pose_camera = true
 
 
-## LE PETIT MOUVEMENT DE MARCHE D'UN PAS (`sens` = 1 vers l'avant, -1 vers l'arrière) : la caméra pousse
-## dans le sens du pas et plonge un peu, puis revient exactement à sa pose. Appelé par le donjon après
-## chaque pas réussi seulement — un pas bloqué, un demi-tour ou un chargement d'étage ne l'animent pas.
-func animer_le_pas(sens: int) -> void:
+## LE PAS DE MARCHE (`sens` = 1 vers l'avant, -1 vers l'arrière) : la caméra part de la case `depart`
+## (celle qu'on vient de quitter) et glisse jusqu'à sa nouvelle pose de repos, avec la petite poussée et la
+## plongée du pas. Appelé par le donjon après chaque pas réussi seulement — un pas bloqué, un demi-tour ou
+## un chargement d'étage ne l'animent pas. Si un pas précédent glisse encore, on repart de la position
+## visuelle courante pour enchaîner sans saut.
+func animer_le_deplacement(depart: Vector2i, direction_depart: int, sens: int) -> void:
 	if _camera == null or not _a_une_pose_camera or (sens != 1 and sens != -1):
 		return
+	var deja_en_mouvement := _tween_pas != null and _tween_pas.is_valid() and _tween_pas.is_running()
+	var position_depart := _camera.position
+	if not deja_en_mouvement:
+		var pose_depart := pose_de_la_camera(depart, clampi(direction_depart, 0, 3), recul_camera)
+		position_depart = pose_depart["position"]
 	_arreter_l_animation_du_pas()
-	_camera.position = _pose_camera
+	_camera.position = position_depart
 	var avant: Vector2i = VECTEURS_AVANT[clampi(dir_joueur, 0, 3)]
 	var direction := Vector3(float(avant.x), 0.0, float(avant.y))
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
 	tween.tween_method(
-		_poser_le_pas.bind(_pose_camera, direction, sens), 0.0, 1.0, DUREE_PAS
+		_poser_le_pas.bind(position_depart, _pose_camera, direction, sens), 0.0, 1.0, DUREE_PAS
 	)
 	tween.tween_callback(_terminer_l_animation_du_pas)
 	_tween_pas = tween
 
 
-## LA POSITION DE LA CAMÉRA À UN MOMENT DU PAS (`avancement` va de 0 à 1) : une cloche qui la pousse le long
-## du regard selon `sens` (+1 avant, -1 arrière) et fait plonger l'œil au milieu. Exactement `base` aux bords.
-static func position_du_pas(base: Vector3, direction: Vector3, sens: int, avancement: float) -> Vector3:
-	if avancement <= 0.0 or avancement >= 1.0:
-		return base
+## LA POSITION DE LA CAMÉRA À UN MOMENT DU PAS (`avancement` va de 0 à 1) : elle va de `depart` à `arrivee`,
+## avec une cloche qui la pousse un peu le long du regard selon `sens` (+1 avant, -1 arrière) et fait plonger
+## l'œil au milieu. Exactement `depart` à 0 et `arrivee` à 1.
+static func position_du_pas(
+	depart: Vector3, arrivee: Vector3, direction: Vector3, sens: int, avancement: float
+) -> Vector3:
+	if avancement <= 0.0:
+		return depart
+	if avancement >= 1.0:
+		return arrivee
 	var cloche := sin(avancement * PI)
-	return base \
+	return depart.lerp(arrivee, avancement) \
 		+ direction * (float(sens) * AMPLITUDE_AVANT_PAS * cloche) \
 		- Vector3(0.0, AMPLITUDE_HAUT_PAS * cloche, 0.0)
 
 
-func _poser_le_pas(avancement: float, base: Vector3, direction: Vector3, sens: int) -> void:
+func _poser_le_pas(
+	avancement: float, depart: Vector3, arrivee: Vector3, direction: Vector3, sens: int
+) -> void:
 	if _camera == null:
 		return
-	_camera.position = position_du_pas(base, direction, sens, avancement)
+	_camera.position = position_du_pas(depart, arrivee, direction, sens, avancement)
 
 
 func _terminer_l_animation_du_pas() -> void:

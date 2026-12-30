@@ -424,52 +424,74 @@ func test_la_camera_recule_et_la_distance_au_premier_mur() -> void:
 	_fin(titre)
 
 
-## LA MARCHE : à chaque pas, la caméra pousse dans le sens du pas et plonge légèrement avant de revenir
-## exactement à sa pose. Un rafraîchissement de la vue coupe le mouvement.
+## LA MARCHE : à chaque pas, la caméra GLISSE de la case quittée jusqu'à la case d'arrivée (au lieu de sauter
+## d'un coup), en poussant dans le sens du pas et en plongeant légèrement au milieu. Un rafraîchissement de la
+## vue coupe le mouvement.
 ## ⚠️ L'animation est avancée à la main (`pause` + `custom_step`) : un essai ne dépend pas du temps réel
 ## de la machine (en headless, la première image peut avaler toute la durée d'un tween).
-func test_un_pas_fait_pousser_et_plonger_la_camera_puis_revient() -> void:
-	var titre := "Un pas pousse la caméra dans son sens et la fait plonger, puis elle revient exactement à sa pose"
+func test_un_pas_fait_glisser_la_camera_entre_les_cases() -> void:
+	var titre := "Un pas fait GLISSER la caméra de la case quittée à la case d'arrivée, avec la plongée du pas"
 	_debut(titre)
-	var etage := _etage_en_pierre(["# # #", "# . #", "# # #"])
+	var etage := _etage_en_pierre(["# # # #", "# . . #", "# # # #"])
 	etage.id_etage = "essai_pas"
 	var vue := _monter_la_vue()
 	if vue == null:
 		_fin(titre)
 		return
 	var depart := Vector2i(1, 1)
+	var arrivee := Vector2i(2, 1)
 	var direction := 1
-	vue.actualiser_vue(etage, depart, direction)
-	var base: Vector3 = VueCouloir3D.pose_de_la_camera(depart, direction)["position"]
+	var pos_depart: Vector3 = VueCouloir3D.pose_de_la_camera(depart, direction)["position"]
+	var pos_arrivee: Vector3 = VueCouloir3D.pose_de_la_camera(arrivee, direction)["position"]
 	var avant := Vector3(
 		float(VueCouloir3D.VECTEURS_AVANT[direction].x), 0.0, float(VueCouloir3D.VECTEURS_AVANT[direction].y)
 	)
-	_egal(VueCouloir3D.position_du_pas(base, avant, 1, 0.0), base, "Au départ du pas, la caméra est à sa pose")
-	_egal(VueCouloir3D.position_du_pas(base, avant, 1, 1.0), base, "À la fin du pas, la caméra revient à sa pose")
-	vue.animer_le_pas(1)
+	_egal(
+		VueCouloir3D.position_du_pas(pos_depart, pos_arrivee, avant, 1, 0.0), pos_depart,
+		"Au départ du pas, la caméra est à la case quittée"
+	)
+	_egal(
+		VueCouloir3D.position_du_pas(pos_depart, pos_arrivee, avant, 1, 1.0), pos_arrivee,
+		"À la fin du pas, la caméra est à la case d'arrivée"
+	)
+	# La vue est déjà sur la case d'arrivée (l'état du jeu est instantané) ; le pas la ramène d'abord à la case
+	# quittée pour glisser ensuite jusqu'à sa pose de repos.
+	vue.actualiser_vue(etage, arrivee, direction)
+	_egal(vue.camera().position, pos_arrivee, "Au repos, la caméra est posée sur la case d'arrivée")
+	vue.animer_le_deplacement(depart, direction, 1)
+	_egal(vue.camera().position, pos_depart, "⭐⭐ Le pas démarre visuellement à la case quittée")
 	var pas := vue.get("_tween_pas") as Tween
 	_verifier(pas != null, "⭐⭐ Un pas démarre bien une animation de caméra")
 	if pas != null:
 		pas.pause()
 		pas.custom_step(VueCouloir3D.DUREE_PAS * 0.5)
 	var milieu := vue.camera().position
-	_verifier(milieu.distance_to(base) > 0.001, "⭐ Pendant le pas, la caméra quitte sa pose de repos")
-	_verifier((milieu - base).dot(avant) > 0.001, "⭐⭐ Vers l'avant, elle pousse dans le sens du regard")
-	_verifier(milieu.y < base.y, "⭐ …et plonge légèrement")
+	_verifier(
+		milieu.x > pos_depart.x and milieu.x < pos_arrivee.x,
+		"⭐⭐ Pendant le pas, la caméra est ENTRE les deux cases (plus de saut instantané)"
+	)
+	_verifier((milieu - pos_depart).dot(avant) > 0.001, "⭐⭐ Vers l'avant, elle progresse dans le sens du regard")
+	_verifier(milieu.y < pos_arrivee.y, "⭐ …et plonge légèrement")
 	if pas != null:
 		pas.custom_step(VueCouloir3D.DUREE_PAS * 0.5)
-	_egal(vue.camera().position, base, "⭐⭐ Après le pas, la caméra revient exactement à sa pose")
-	vue.animer_le_pas(-1)
+	_egal(vue.camera().position, pos_arrivee, "⭐⭐ Après le pas, la caméra arrive exactement à la case suivante")
+	# Vers l'arrière : la vue est sur la nouvelle case (depart), le pas repart de l'ancienne (arrivee).
+	vue.actualiser_vue(etage, depart, direction)
+	vue.animer_le_deplacement(arrivee, direction, -1)
+	_egal(vue.camera().position, pos_arrivee, "⭐⭐ En reculant, le pas repart de la case quittée")
 	var recul := vue.get("_tween_pas") as Tween
 	if recul != null:
 		recul.pause()
 		recul.custom_step(VueCouloir3D.DUREE_PAS * 0.5)
 	var arriere := vue.camera().position
-	_verifier((arriere - base).dot(avant) < -0.001, "⭐⭐ Vers l'arrière, elle pousse dans le sens opposé")
-	_verifier(arriere.y < base.y, "…et plonge aussi")
+	_verifier(
+		arriere.x < pos_arrivee.x and arriere.x > pos_depart.x,
+		"⭐⭐ Vers l'arrière, elle revient vers la case précédente, entre les deux"
+	)
+	_verifier(arriere.y < pos_depart.y, "…et plonge aussi")
 	# Un rafraîchissement de la vue (demi-tour, chargement d'étage) coupe le pas et repose la pose exacte.
-	vue.actualiser_vue(etage, depart, direction)
-	_egal(vue.camera().position, base, "⭐ actualiser_vue coupe le pas et repose la caméra à sa place")
+	vue.actualiser_vue(etage, arrivee, direction)
+	_egal(vue.camera().position, pos_arrivee, "⭐ actualiser_vue coupe le glissement et pose la caméra sur sa case")
 	_verifier(vue.get("_tween_pas") == null, "…l'animation de pas est bien arrêtée, plus rien ne bouge ensuite")
 	_liberer_la_vue(vue)
 	_fin(titre)

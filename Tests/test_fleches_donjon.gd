@@ -147,6 +147,17 @@ func test_les_fleches_dirigent_le_groupe_et_le_pas_anime_la_camera() -> void:
 		support != null and vue != null and support.get_parent() == vue,
 		"⭐⭐ Les quatre flèches sont posées AU-DESSUS de la vue 3D du donjon"
 	)
+	var croix := donjon.find_child("Croix", true, false) as Control
+	_verifier(
+		croix != null and croix.anchor_left >= 0.99 and croix.anchor_right >= 0.99
+			and croix.anchor_top >= 0.99 and croix.anchor_bottom >= 0.99,
+		"⭐⭐ Le pavé est ancré en bas à DROITE de la vue 3D, contre le panneau latéral"
+	)
+	if croix != null:
+		_verifier(
+			croix.offset_right <= 0.0 and croix.offset_left < croix.offset_right,
+			"…son bord droit longe le bord droit de la vue (collé sur la gauche du menu/journal)"
+		)
 	var boutons: Dictionary = {}
 	for nom in ["FlecheAvant", "FlecheReculer", "FlecheGauche", "FlecheDroite"]:
 		var bouton := donjon.find_child(nom, true, false) as Button
@@ -179,32 +190,44 @@ func test_les_fleches_dirigent_le_groupe_et_le_pas_anime_la_camera() -> void:
 		_fin(titre)
 		return
 
-	# --- 2. ▲ AVANCE : l'équipe change de case et la caméra pousse vers l'avant puis plonge. ---
+	# --- 2. ▲ AVANCE : l'équipe change de case et la caméra GLISSE de la case quittée à la case d'arrivée. ---
 	donjon.call("charger_etage", source, true, Vector2i(3, 3))
 	donjon.set("dir_joueur", 1) # Est
 	donjon.call("_actualiser_vue")
+	var base_depart: Vector3 = VueCouloir3D.pose_de_la_camera(Vector2i(3, 3), 1)["position"]
+	var base_avant: Vector3 = VueCouloir3D.pose_de_la_camera(Vector2i(4, 3), 1)["position"]
 	avant.pressed.emit()
 	_egal(donjon.get("pos_joueur"), Vector2i(4, 3), "⭐⭐ ▲ fait avancer l'équipe dans la direction du regard")
 	_egal(donjon.get("dir_joueur"), 1, "…sans changer le regard")
-	var base_avant: Vector3 = VueCouloir3D.pose_de_la_camera(Vector2i(4, 3), 1)["position"]
+	_egal(
+		vue.camera().position, base_depart,
+		"⭐⭐ Le pas démarre visuellement à la case quittée (plus de saut instantané)"
+	)
 	_verifier(vue.get("_tween_pas") != null, "⭐⭐ Un pas réussi démarre l'animation de marche")
 	_avancer_le_pas(vue, 0.5)
 	var milieu := vue.camera().position
-	_verifier((milieu - base_avant).x > 0.001, "⭐⭐ En avançant vers l'Est, la caméra pousse vers +X")
+	_verifier(
+		milieu.x > base_depart.x and milieu.x < base_avant.x,
+		"⭐⭐ En avançant vers l'Est, la caméra est à mi-chemin entre les deux cases"
+	)
 	_verifier(milieu.y < base_avant.y, "⭐⭐ …et plonge légèrement : le pas se voit")
 	_avancer_le_pas(vue, 0.5)
-	_egal(vue.camera().position, base_avant, "⭐⭐ Après le pas, la caméra revient exactement à sa pose")
+	_egal(vue.camera().position, base_avant, "⭐⭐ Après le pas, la caméra arrive exactement à la case suivante")
 
-	# --- 3. ▼ RECULE : case précédente, caméra poussée dans l'autre sens. ---
+	# --- 3. ▼ RECULE : la caméra glisse de la case quittée vers la précédente, dans l'autre sens. ---
 	reculer.pressed.emit()
 	_egal(donjon.get("pos_joueur"), Vector2i(3, 3), "⭐⭐ ▼ fait reculer l'équipe")
+	_egal(vue.camera().position, base_avant, "⭐⭐ En reculant, le pas repart de la case quittée")
 	var base_arriere: Vector3 = VueCouloir3D.pose_de_la_camera(Vector2i(3, 3), 1)["position"]
 	_avancer_le_pas(vue, 0.5)
 	var milieu_arriere := vue.camera().position
-	_verifier((milieu_arriere - base_arriere).x < -0.001, "⭐⭐ En reculant, la caméra pousse dans le sens opposé (-X)")
+	_verifier(
+		milieu_arriere.x < base_avant.x and milieu_arriere.x > base_arriere.x,
+		"⭐⭐ En reculant, la caméra repart vers -X, entre les deux cases"
+	)
 	_verifier(milieu_arriere.y < base_arriere.y, "…et plonge aussi")
 	_avancer_le_pas(vue, 0.5)
-	_egal(vue.camera().position, base_arriere, "…puis revient exactement à sa pose")
+	_egal(vue.camera().position, base_arriere, "…puis arrive exactement à la case précédente")
 
 	# --- 4. ◀ ET ▶ TOURNENT sans avancer. ---
 	var pos_avant_tour: Vector2i = donjon.get("pos_joueur")
