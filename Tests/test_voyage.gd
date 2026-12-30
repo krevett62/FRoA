@@ -435,6 +435,153 @@ func test_application_des_evenements() -> void:
 	_fin("Les événements agissent sur la troupe sans toucher à la partie")
 
 
+## ⚠️ LA FATIGUE N'EST PAS UNE BLESSURE (30 déc. 2026) : l'épreuve ratée d'un lieu qui donne de la fatigue
+## (« Une tombe isolée », tombe_du_royaume.tres) retirait des PV, parce que Voyage.appliquer_evenement
+## traitait TOUT effet DAMAGE comme des dégâts AUX PV, sans regarder sa cible_stat. Les deux événements
+## sont montés ici : ce qu'on éprouve est le TRI de Voyage, pas une fiche du catalogue.
+func test_un_evenement_de_fatigue_ne_blesse_pas() -> void:
+	_debut("Un événement qui donne de la fatigue ne retire pas de PV")
+
+	var perso := FicheEntite.new()
+	perso.nom = "Témoin"
+	perso.level = 1
+	perso.pv_max = 40
+	perso.pv_actuels = 40
+	perso.fatigue = 0.0
+
+	var effet_fatigue := EffetCapacite.new()
+	effet_fatigue.type = GameConstants.Effect.DAMAGE
+	effet_fatigue.cible_stat = GameConstants.EffectTarget.FATIGUE
+	effet_fatigue.formule = "10"
+	var evenement_fatigue := EvenementVoyage.new()
+	evenement_fatigue.nom = "Dalle récalcitrante"
+	evenement_fatigue.texte = "La dalle résiste."
+	var effets_fatigue: Array[EffetCapacite] = [effet_fatigue]
+	evenement_fatigue.effets = effets_fatigue
+	var membres: Array[FicheEntite] = [perso]
+
+	var retour_fatigue := Voyage.appliquer_evenement(evenement_fatigue, membres)
+	_egal(perso.pv_actuels, 40, "La fatigue ne blesse pas : les PV restent intacts")
+	_egal(perso.fatigue, 10.0, "…et la fatigue monte du montant de la formule")
+	_verifier((retour_fatigue["logs"] as Array).size() >= 2,
+		"Le compte rendu raconte la fatigue gagnée : %s" % str(retour_fatigue["logs"]))
+
+	# Le chemin des VRAIS dégâts aux PV continue de fonctionner, lui.
+	var effet_blessure := EffetCapacite.new()
+	effet_blessure.type = GameConstants.Effect.DAMAGE
+	effet_blessure.cible_stat = GameConstants.EffectTarget.HP
+	effet_blessure.formule = "7"
+	var evenement_blessure := EvenementVoyage.new()
+	evenement_blessure.nom = "Pluie glaciale"
+	var effets_blessure: Array[EffetCapacite] = [effet_blessure]
+	evenement_blessure.effets = effets_blessure
+
+	var pv_avant := perso.pv_actuels
+	Voyage.appliquer_evenement(evenement_blessure, membres)
+	_verifier(perso.pv_actuels < pv_avant,
+		"Un effet de dégâts qui vise les PV blesse toujours (%d -> %d)" % [pv_avant, perso.pv_actuels])
+	_egal(perso.fatigue, 10.0, "…sans toucher à la fatigue")
+
+	_fin("Un événement qui donne de la fatigue ne retire pas de PV")
+
+
+## ⚠️ LE RÉSUMÉ D'UN ÉVÉNEMENT LIT LA STAT VISÉE (30 déc. 2026, demande de l'auteur : « ce serait bien
+## qu'il lise la stat en plus, et pas seulement pour la fatigue ^^ »). Le libellé d'un effet ne vient donc
+## plus du seul TYPE : des dégâts aux PV restent une « blessure », des dégâts de fatigue disent « fatigue »,
+## et une bénédiction ou une malédiction disent la stat qu'elles touchent. Les effets sont montés ici : aucun
+## libellé du catalogue n'est recopié, seul le nom de la stat vient de la table du jeu.
+func test_le_resume_des_evenements_lit_la_stat_de_l_effet() -> void:
+	_debut("Le résumé d'un événement nomme la stat visée par ses effets")
+
+	var blessure := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BLESSURE")
+	var soins := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_SOINS")
+	var benediction := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BENEDICTION")
+	var malediction := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_MALEDICTION")
+	var evenement := EvenementVoyage.new()
+
+	# 1. Dégâts aux PV : le cas ordinaire reste « blessure » (pas de « PV » redondant).
+	var degats_pv := EffetCapacite.new()
+	degats_pv.type = GameConstants.Effect.DAMAGE
+	degats_pv.cible_stat = GameConstants.EffectTarget.HP
+	degats_pv.formule = "1d4"
+	var effets_pv: Array[EffetCapacite] = [degats_pv]
+	evenement.effets = effets_pv
+	_egal(evenement.get_resume(), blessure, "Des dégâts aux PV restent une « blessure »")
+
+	# 2. Dégâts de FATIGUE : la stat est lue, et ce n'est plus une blessure.
+	var degats_fatigue := EffetCapacite.new()
+	degats_fatigue.type = GameConstants.Effect.DAMAGE
+	degats_fatigue.cible_stat = GameConstants.EffectTarget.FATIGUE
+	degats_fatigue.formule = "10"
+	var effets_fatigue: Array[EffetCapacite] = [degats_fatigue]
+	evenement.effets = effets_fatigue
+	var resume_fatigue := evenement.get_resume()
+	_verifier(
+		resume_fatigue.contains(GameConstants.get_nom_cible_effet(GameConstants.EffectTarget.FATIGUE)),
+		"Un effet de fatigue nomme la fatigue : « %s »" % resume_fatigue
+	)
+	_verifier(
+		not resume_fatigue.contains(blessure),
+		"… et plus « blessure » : « %s »" % resume_fatigue
+	)
+
+	# 3. BÉNÉDICTION : elle dit ce qu'elle touche (et la stat vient de la table du jeu).
+	var benediction_ca := EffetCapacite.new()
+	benediction_ca.type = GameConstants.Effect.BOOST
+	benediction_ca.cible_stat = GameConstants.EffectTarget.AC
+	benediction_ca.formule = "1"
+	var effets_benediction: Array[EffetCapacite] = [benediction_ca]
+	evenement.effets = effets_benediction
+	var resume_ca := evenement.get_resume()
+	_verifier(
+		resume_ca.contains(benediction)
+			and resume_ca.contains(GameConstants.get_nom_cible_effet(GameConstants.EffectTarget.AC)),
+		"Une bénédiction dit ce qu'elle touche : « %s »" % resume_ca
+	)
+
+	# 4. MALÉDICTION : même règle, une autre stat.
+	var malediction_force := EffetCapacite.new()
+	malediction_force.type = GameConstants.Effect.CURSE
+	malediction_force.cible_stat = GameConstants.EffectTarget.FOR
+	malediction_force.formule = "1"
+	var effets_malediction: Array[EffetCapacite] = [malediction_force]
+	evenement.effets = effets_malediction
+	var resume_force := evenement.get_resume()
+	_verifier(
+		resume_force.contains(malediction)
+			and resume_force.contains(GameConstants.get_nom_cible_effet(GameConstants.EffectTarget.FOR)),
+		"Une malédiction dit ce qu'elle touche : « %s »" % resume_force
+	)
+
+	# 5. SOIN d'une réserve autre que les PV : la stat est lue aussi.
+	var soin_mana := EffetCapacite.new()
+	soin_mana.type = GameConstants.Effect.HEAL
+	soin_mana.cible_stat = GameConstants.EffectTarget.MP
+	soin_mana.formule = "5"
+	var effets_soin_mana: Array[EffetCapacite] = [soin_mana]
+	evenement.effets = effets_soin_mana
+	var resume_mana := evenement.get_resume()
+	_verifier(
+		resume_mana.contains(soins)
+			and resume_mana.contains(GameConstants.get_nom_cible_effet(GameConstants.EffectTarget.MP)),
+		"Un soin de mana nomme la mana : « %s »" % resume_mana
+	)
+
+	# 6. Un effet sans stat (DISPEL) garde son libellé seul, sans « ? ».
+	var dissipation := EffetCapacite.new()
+	dissipation.type = GameConstants.Effect.DISPEL
+	dissipation.cible_stat = GameConstants.EffectTarget.AUCUN
+	var effets_dissipation: Array[EffetCapacite] = [dissipation]
+	evenement.effets = effets_dissipation
+	var resume_dissipation := evenement.get_resume()
+	_verifier(
+		not resume_dissipation.contains("?"),
+		"Un effet sans stat ne montre pas de « ? » : « %s »" % resume_dissipation
+	)
+
+	_fin("Le résumé d'un événement nomme la stat visée par ses effets")
+
+
 ## ⭐⭐⭐ LA RÈGLE DE L'AUTEUR : « il faut que ce soit un objet du groupe qui observe ces conditions : non
 ## équipé, dans l'inventaire d'un des personnages du groupe qui subit l'évènement (et pas la bourse de
 ## l'équipe qui elle représente le stockage en ville) et un objet qui ne soit pas non-droppable (objet de

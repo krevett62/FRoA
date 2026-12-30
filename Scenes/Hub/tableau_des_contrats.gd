@@ -147,9 +147,21 @@ func _poser_la_recompense(remise: Dictionary, membres: Array[FicheEntite], phras
 	var xp := int(remise["xp"])
 	if xp <= 0:
 		return
+	var montee_annoncee := false
 	for membre in membres:
-		if membre != null and membre.gagner_xp(xp):
+		if membre == null:
+			continue
+		# Même règle qu'à la fin d'un combat (voir FinDeCombat.terminer) : une montée accordée, ou seulement
+		# POSSIBLE (repos / entraînement), s'annonce ; et le son de montée suit.
+		var avait_de_l_xp_en_attente := membre.a_de_l_xp_en_attente()
+		if membre.gagner_xp(xp):
 			phrases.append(Traduction.texte("CONTRATS_RECOMPENSE_TEXT") % [membre.nom, membre.level])
+			montee_annoncee = true
+		elif not avait_de_l_xp_en_attente and membre.a_de_l_xp_en_attente():
+			phrases.append(FinDeCombat.phrase_de_montee_possible(membre.nom))
+			montee_annoncee = true
+	if montee_annoncee:
+		Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 
 
 ## Les membres présents : ceux de l'équipe active, sinon ceux de la guilde (une remise faite en ville, sans

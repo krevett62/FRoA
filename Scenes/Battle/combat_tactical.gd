@@ -3439,7 +3439,12 @@ func _lancer_sur(
 			_animer(prise, &"hurt")
 		elif vivaient_avant.has(prise):
 			_animer(prise, &"die")
-	_poser_les_effets(cap, prises, cases, unite_active)
+	# LE SON DE L'EFFET, CALÉ SUR L'IMPACT : il ne part pas maintenant mais au moment où l'impact se pose (à
+	# l'arrivée du projectile, ou tout de suite s'il n'y en a pas — voir `EffetsVisuels.lancer`), et SEULEMENT si
+	# le sort a porté (voir `ActionsDeCombat.le_sort_a_porte`) : un sort raté ou résisté par tout le monde ne sonne
+	# pas son effet. C'est `Son` qui choisit entre le `son_effet` de la fiche et le générique selon la nature.
+	_poser_les_effets(cap, prises, cases, unite_active,
+		(func() -> void: Son.jouer_le_son_d_effet(cap)) if ActionsDeCombat.le_sort_a_porte(rapport) else Callable())
 
 	# Les invocations naissent après les effets (effet `INVOCATION` et son dictionnaire « formule → fiche »). Sur la
 	# grille, aucune condition de terrain : `faire_naitre_pres_de` cherche une case libre à 2 ou 3 cases de
@@ -3605,10 +3610,10 @@ func _lancer_en_groupe(
 	var verbe := JournalDeCombat.verbe_de_capacite(_est_un_heros(unite_active))
 	var nom_lanceur := _nom_colore_du_pion(unite_active)
 
-	_animer(unite_active, &"cast")
-	for prise in cibles0:
-		_animer(prise, &"hurt")
-	_poser_les_effets(cap, cibles0, cases, unite_active)
+	# LE SORT A-T-IL PORTÉ ? Le paquet n'a son son d'effet qu'à cette condition, et il ne sonne qu'à l'impact (voir
+	# la pose des animations en fin de fonction). Les branches ci-dessous le lèvent quand une résolution a produit
+	# quelque chose (`a_porte[0]`, une case pour que les lambdas le lisent).
+	var a_porte := [false]
 
 	if famille == ReglesArmee.FamilleDeCapacite.DEGATS_CIBLE_UNIQUE:
 		var cible0 := cibles0[0]
@@ -3632,6 +3637,8 @@ func _lancer_en_groupe(
 			)
 			if not bool(rapport.get("valide", false)):
 				break
+		if int(cumul["degats"]) > 0:
+			a_porte[0] = true
 		_dire(JournalDeCombat.ligne_capacite_de_paquet(
 			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe,
 			JournalDeCombat.bilan_du_groupe(int(cumul["degats"]), int(cumul["pertes"])),
@@ -3768,6 +3775,8 @@ func _lancer_en_groupe(
 						continue
 					degats_totaux += degats_membre
 					pertes += _blesser_un_membre_du_paquet(membre, degats_membre)
+			if degats_totaux > 0:
+				a_porte[0] = true
 			var detail := JournalDeCombat.bilan_du_groupe(degats_totaux, pertes)
 			detail += JournalDeCombat.mention_des_sauvegardes_et_des_affectees(
 				sauvegardes_reussies, jets_de_sauvegarde, affectes.size())
@@ -3811,9 +3820,11 @@ func _lancer_en_groupe(
 					"niveau_slot_paye": niveau_paye,
 					"ignorer_sauvegardes": true,
 				}
-				ActionsDeCombat.lancer_une_capacite(
+				var rapport := ActionsDeCombat.lancer_une_capacite(
 					regles, unite_active, cap, [membre] as Array[FicheEntite], niveau_paye, null, equipe, contexte
 				)
+				if ActionsDeCombat.le_sort_a_porte(rapport):
+					a_porte[0] = true
 			detail = Traduction.texte_formate(
 				"COMBAT_TACTIQUE_EN_GROUPE_TEXT_ECHEC_SAUVEGARDE", [echecs, jets]
 			)
@@ -3833,6 +3844,14 @@ func _lancer_en_groupe(
 			nom_lanceur, cap.nom, _nom_colore_du_pion(cible0), verbe, detail, nb_lanceurs,
 			_l_unite_est_encore_debout(unite_cible, cible0)
 		))
+
+	# LES ANIMATIONS DU PAQUET, APRÈS la résolution (comme `_lancer_sur`) : le lanceur et ses prises s'animent, le
+	# projectile et l'impact se posent, et le son d'effet est calé sur l'impact — seulement si le sort a porté.
+	_animer(unite_active, &"cast")
+	for prise in cibles0:
+		_animer(prise, &"hurt")
+	_poser_les_effets(cap, cibles0, cases, unite_active,
+		(func() -> void: Son.jouer_le_son_d_effet(cap)) if a_porte[0] else Callable())
 
 	_rafraichir_les_etiquettes()
 	_rafraichir_l_entete_du_tour()
@@ -5180,8 +5199,11 @@ func _l_effet_d_un_pouvoir(cap: FicheCapacite) -> PackedScene:
 ## Aucun projectile ne part vers soi-même, ni quand la zone ne prend personne : seul l'impact se joue, et rien du
 ## tout s'il n'y a personne. Les victimes, jets, dégâts et états sont déjà résolus : `EFFETS_SIMULTANES_MAX` ne coupe
 ## que des images.
+##
+## `a_l_impact` (optionnel) : passé au PREMIER impact seulement, pour que le son d'effet d'une capacité sonne une
+## fois et à l'impact (voir `EffetsVisuels.lancer`).
 func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Array[Vector2i],
-		lanceur: FicheEntite) -> void:
+		lanceur: FicheEntite, a_l_impact: Callable = Callable()) -> void:
 	if cap == null or lanceur == null or prises.is_empty():
 		return
 	var impact := _l_effet_d_un_pouvoir(cap)
@@ -5219,7 +5241,9 @@ func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Ar
 			# L'impact d'un pouvoir ne se tourne pas : c'est le projectile qui porte le geste, il part du lanceur tourné
 			# vers sa cible, et l'impact se pose tel qu'il a été dessiné. Le coup d'arme, lui, garde son orientation
 			# (voir `_frapper`) — la distinction est celle du GESTE (un coup) contre l'ATTERRISSAGE (un sort).
-			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai, false)
+			# Le rappel d'impact ne va qu'au PREMIER : une salve de projectiles ne sonne son effet qu'une fois.
+			_poser_un_effet(depuis, ou, projectile, impact, echelle, vitesse, delai, false,
+				a_l_impact if poses == 0 else Callable())
 			delai += DECALAGE_ENTRE_LES_EFFETS
 			poses += 1
 
@@ -5229,15 +5253,16 @@ func _poser_les_effets(cap: FicheCapacite, prises: Array[FicheEntite], cases: Ar
 ## rappel n'est jamais appelé. Un minuteur d'arbre finirait sa course et rappellerait la porte sur une scène libérée
 ## (voir EffetsVisuels.lancer, qui attache son tween à son projectile pour la même raison).
 func _poser_un_effet(depuis: Vector2, jusqu_a: Vector2, projectile: PackedScene, impact: PackedScene,
-		echelle: float, vitesse: float, delai: float, orienter_l_impact: bool) -> void:
+		echelle: float, vitesse: float, delai: float, orienter_l_impact: bool,
+		a_l_impact: Callable = Callable()) -> void:
 	if delai <= 0.0:
-		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact)
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact, a_l_impact)
 		return
 	var attente := create_tween()
 	attente.bind_node(self)
 	attente.tween_interval(delai)
 	attente.tween_callback(func() -> void:
-		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact)
+		EffetsVisuels.lancer(self, projectile, impact, depuis, jusqu_a, echelle, vitesse, orienter_l_impact, a_l_impact)
 	)
 
 
@@ -6196,6 +6221,9 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 	if fin_annoncee:
 		return
 	fin_annoncee = true
+	# LA MUSIQUE DE COMBAT S'ÉTEINT ET LE SON DE L'ISSUE JOUE (victoire ou défaite ; le plateau tactique ne
+	# connaît pas la fuite), par le même passage que l'écran classique : voir `Son.terminer_le_combat`.
+	Son.terminer_le_combat(heros_debout)
 
 	# La couche attend des listes à plat : les adversaires d'un côté (morts compris — c'est leur expérience et
 	# leurs dépouilles qu'on ramasse), les héros encore debout de l'autre.
@@ -6210,8 +6238,10 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 			survivants.append(membre)
 
 	rapport_de_fin = FinDeCombat.terminer(ennemis, survivants, heros_debout)
-	# La montée de niveau a son son générique (configuration du jeu, voir `ConfigurationPartie.son_montee_niveau`).
-	if rapport_de_fin != null and not rapport_de_fin.montees.is_empty():
+	# La montée de niveau a son son générique (configuration du jeu, voir `ConfigurationPartie.son_montee_niveau`),
+	# qu'elle soit accordée ou seulement possible (repos / entraînement).
+	if rapport_de_fin != null \
+			and (not rapport_de_fin.montees.is_empty() or not rapport_de_fin.montees_possibles.is_empty()):
 		Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 
 	# Et la rencontre se clôt pour de vrai, comme à l'écran standard : les états et effets TEMPORAIRES levés, les

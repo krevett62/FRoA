@@ -76,6 +76,9 @@ var en_attente_validation: bool = false
 ## Vrai pendant qu'un pouvoir « on hit » se résout : c'est le garde qui empêche un tel pouvoir d'en
 ## rappeler un autre, donc de boucler.
 var _on_touche_en_cours: bool = false
+## Vrai dès que le panneau de fin de combat est monté (voir `_afficher_ecran_fin_combat`) : un seul bilan,
+## un seul son de résultat par combat.
+var _fin_combat_annoncee: bool = false
 ## Vrai pendant qu'une RIPOSTE se résout (voir _declencher_ripostes) : empêche une riposte d'en déclencher
 ## une autre — une réaction répond à une ACTION, jamais à une autre réaction.
 var _riposte_en_cours: bool = false
@@ -1103,7 +1106,17 @@ func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_
 		return resultat
 
 	if resultat.a_touche():
+		# LES SONS DU COUP, les mêmes que le plateau (voir ActionsDeCombat.resoudre_un_coup) : l'impact de l'arme
+		# tenue — ou de l'attaque naturelle de la créature, ou le générique de repli de la configuration —, le son
+		# de CRITIQUE en plus s'il y a lieu, puis la cible BLESSÉE si elle survit. Une cible qui tombe joue son son
+		# de mort dans `FicheEntite.tomber_si_mort`, appelé par `subir_degats`. Un coup raté joue le son de raté
+		# générique et aucun impact.
+		Son.jouer_le_son_d_impact(arme, attaquant)
+		if resultat.est_critique():
+			Son.jouer_le_son_de_coup_critique()
 		defenseur.subir_degats(resultat.degats)
+		if defenseur.est_vivant():
+			Son.jouer_son(defenseur.son_blessure)
 		if resultat.degats > 0:
 			var couleur := Color.GOLD if resultat.est_critique() else COULEUR_DEGATS
 			afficher_texte_flottant(defenseur, "-%d" % resultat.degats, couleur)
@@ -1112,8 +1125,10 @@ func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_
 		# Absorption : la cible s'est nourrie de l'élément au lieu de le subir
 		_appliquer_absorption(defenseur, resultat.soins)
 	elif resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
+		Son.jouer_le_son_de_coup_rate()
 		afficher_texte_flottant(defenseur, Traduction.texte("COMBAT_EXECUTER_ATTAQUE_ARME_TEXT_ECHEC_CRITIQUE"), COULEUR_MISS)
 	else:
+		Son.jouer_le_son_de_coup_rate()
 		afficher_texte_flottant(defenseur, Traduction.texte("COMMON_RATE_TEXT"), COULEUR_MISS)
 
 	return resultat
@@ -1451,6 +1466,14 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 	# lanceur est inchangé et le journal reste muet.
 	if not bool(rapport["valide"]):
 		return [] as Array[String]
+
+	# LE SON DE L'EFFET, À L'IMPACT : l'animation d'effet est posée (ci-dessus), le cast vient de partir (dans la
+	# couche) et la résolution vient de dire ce qui s'est réellement passé. C'est `Son` qui choisit entre le
+	# `son_effet` de la fiche et le générique de la configuration selon la nature de la capacité
+	# (`get_nature_sonore`). Une seule fois par lancement, et SEULEMENT si le sort a porté (coup raté ou tout le
+	# monde résistant ne sonnent pas l'effet) : voir `ActionsDeCombat.le_sort_a_porte`.
+	if ActionsDeCombat.le_sort_a_porte(rapport):
+		Son.jouer_le_son_d_effet(cap)
 
 	# Ce qui se passe, pour le journal : chaque coup, chaque soin, chaque renfort y laisse sa phrase et la cible
 	# touchée. Le journal les met en forme à la fin (le nom de la cible ne s'ajoute que s'il y en a plusieurs :
@@ -2727,6 +2750,15 @@ func _verifier_fin_combat() -> bool:
 	return false
 
 func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], has_fled: bool = false) -> void:
+	# UN SEUL BILAN PAR COMBAT : la fin peut tomber au milieu d'une action (un monstre qui enchaîne ses
+	# actions), et la boucle du tour repasse alors par `_verifier_fin_combat` — sans ce verrou, un second
+	# panneau, un second butin et un second son de résultat tomberaient sur le premier.
+	if _fin_combat_annoncee:
+		return
+	_fin_combat_annoncee = true
+	# LA MUSIQUE DE COMBAT S'ÉTEINT ET LE SON DE L'ISSUE JOUE, une seule fois pour les trois fins (victoire,
+	# fuite, défaite) et pour l'écran tactique : voir `Son.terminer_le_combat`.
+	Son.terminer_le_combat(victoire, has_fled)
 	# LA FIN D'UNE RENCONTRE, EN UN SEUL GESTE : les états et effets TEMPORAIRES s'effacent, les durées
 	# écrites EN ROUNDS passent à l'horloge de la partie, et la rencontre y ajoute ses MINUTES_COMBAT. La règle
 	# vit dans FinDeCombat.clore_la_rencontre, que l'écran tactique appelle aussi. Les trois fins (défaite,
@@ -2787,9 +2819,10 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 				if monstre != null:
 					ennemis.append(monstre)
 		var rapport := FinDeCombat.terminer(ennemis, survivants, true)
-		# La montée de niveau qui vient d'être accordée a son son générique (configuration du jeu, voir
-		# `ConfigurationPartie.son_montee_niveau`). Sans montée ou sans donnée, rien n'est joué.
-		if not rapport.montees.is_empty():
+		# La montée de niveau a son son générique (configuration du jeu, voir `ConfigurationPartie.son_montee_niveau`),
+		# qu'elle soit accordée tout de suite ou seulement POSSIBLE (repos / entraînement — le rapport le dit).
+		# Sans montée ni donnée, rien n'est joué.
+		if not rapport.montees.is_empty() or not rapport.montees_possibles.is_empty():
 			Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 
 		# L'ÉCRAN GARDE SA RESPIRATION : une ligne vide après l'expérience. Le rapport range l'expérience EN

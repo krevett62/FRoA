@@ -44,6 +44,9 @@ var pion: TextureRect = null
 @onready var menu_camp: MenuCamp = $MenuCamp
 @onready var popup_fiche: PopupFichePerso = $PopupFichePerso
 @onready var journal: Label = $Panneau/Marge/Colonne/Defilement/JournalVoyage
+## La zone qui défile du journal : à chaque nouveau texte, le défilement redescend jusqu'à la dernière ligne
+## (voir `_afficher_journal`), comme le journal du donjon.
+@onready var defilement_journal: ScrollContainer = $Panneau/Marge/Colonne/Defilement
 
 var region: FicheRegion = null
 var site_selectionne: FicheSite = null
@@ -838,6 +841,16 @@ func _rafraichir_les_commandes() -> void:
 func _afficher_journal(lignes: Array[String]) -> void:
 	journal_voyage = lignes
 	journal.text = "\n".join(lignes) if not lignes.is_empty() else Traduction.texte("COMMON_RIEN_A_SIGNALER_TEXT")
+	# Le journal défile jusqu'à sa DERNIÈRE ligne quand il devient plus grand que la zone : la barre de
+	# défilement ne connaît sa nouvelle hauteur qu'après la mise en page, d'où le différé (même geste que le
+	# journal du donjon, `Dungeon._mettre_le_journal_en_bas`).
+	_mettre_le_journal_en_bas.call_deferred()
+
+
+## Remet le défilement du journal sur sa dernière ligne. Un `Label` : le texte est la hauteur du défilement.
+func _mettre_le_journal_en_bas() -> void:
+	if defilement_journal != null:
+		defilement_journal.scroll_vertical = int(defilement_journal.get_v_scroll_bar().max_value)
 
 
 ## Le nom de ce que l'on va atteindre : un lieu, ou une porte (voir _voyage_porte). C'est ce que le panneau
@@ -1283,9 +1296,9 @@ func _faire_une_etape() -> Dictionary:
 	# s'en mêle (voir « LA ROUTE CALME » plus bas).
 	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps)
 	for evenement in evenements_vecus:
-		# La musique COURTE de l'événement (voir `EvenementVoyage.musique`), s'il en déclare une : le portier la
-		# joue en fondu-remplacement-reprise de la musique de la carte.
-		Son.musique_d_evenement(evenement.musique)
+		# La musique COURTE de l'événement majeur (voir `EvenementVoyage.musique`), sinon le générique de repli des
+		# événements majeurs : le portier la joue en fondu-remplacement-reprise de la musique de la carte.
+		Son.musique_d_evenement_majeur(evenement)
 		var compte_rendu := Voyage.appliquer_evenement(evenement, membres)
 		for ligne in compte_rendu["logs"]:
 			logs.append(ligne)
@@ -1311,10 +1324,15 @@ func _faire_une_etape() -> Dictionary:
 		var calme := Voyage.tirer_evenement_de_route_calme(
 			membres, GameState.get_regles(), EvenementsVoyage.get_mineurs()
 		)
-		# L'événement tiré (s'il y en a un) a pu déclarer sa musique courte : on le retrouve par son identifiant.
+		# L'événement tiré (s'il y en a un) a pu déclarer sa musique courte, sinon le générique des événements
+		# mineurs : on le retrouve par son identifiant (voir `Son.musique_d_evenement_mineur`).
+		# ⚠️ SEULEMENT S'IL A RÉUSSI : un événement mineur tire son identifiant AVANT le jet, et un jet raté
+		# (ou personne pour tenter) laisse la route calme — « La route est calme. » — sans événement vécu. Sans
+		# cette condition, le son d'un événement mineur jouait à chaque étape silencieuse (constaté par l'auteur
+		# le 30 déc. 2026 : « le son Event-minor se joue toujours même quand il n'y a aucun évènement mineur »).
 		var evenement_calme := EvenementsVoyage.get_par_id(str(calme.get("id", "")))
-		if evenement_calme != null:
-			Son.musique_d_evenement(evenement_calme.musique)
+		if evenement_calme != null and bool(calme.get("reussi", false)):
+			Son.musique_d_evenement_mineur(evenement_calme)
 		for ligne in calme["logs"]:
 			logs.append(ligne)
 		or_gagne += _appliquer_un_retour(calme, membres, logs)
@@ -1379,6 +1397,11 @@ func _arriver_a_destination(logs: Array[String]) -> void:
 	# laissent en place, exprès.
 	Voyage.terminer(GameState.equipe_active)
 	logs.append(Traduction.texte("CARTE_ARRIVER_A_DESTINATION_TEXT_ARRIVEZ") % [destination.nom, GameState.temps.get_texte()])
+	# LA MUSIQUE DU SITE À L'ARRIVÉE (voir `Son.musique_de_site_a_l_arrivee`) : pour un site AUTRE QU'UNE VILLE
+	# qui déclare une musique (un point d'intérêt, un donjon), elle joue tout de suite, comme un événement — la
+	# musique de zone baisse en fondu puis revient. Une ville garde sa musique d'écran, et un site sans musique
+	# laisse la zone continuer.
+	Son.musique_de_site_a_l_arrivee(destination)
 	# Si une autre équipe est ici, on le dit : sur la carte, l'endroit c'est le lieu — même règle que la
 	# taverne et le donjon (GameState.get_equipes_au_meme_endroit).
 	for autre in GameState.get_equipes_au_meme_endroit(GameState.equipe_active):
@@ -1669,6 +1692,10 @@ func _resoudre_l_epreuve(site: FicheSite, membre: FicheEntite) -> void:
 	var retour := PointInteret.tester(site, membre, GameState.get_regles())
 	var logs: Array[String] = retour["logs"]
 	if not bool(retour["reussi"]):
+		# LA MUSIQUE DE L'ÉVÉNEMENT D'ÉCHEC (`EvenementVoyage.musique`), sinon celle du site (`FicheSite.musique`),
+		# sinon le générique de repli des sites d'exploration : jouée UNE FOIS par-dessus la musique de la carte,
+		# qui baisse en fondu puis revient à la fin (voir `Son.musique_d_evenement_d_echec_de_site`).
+		Son.musique_d_evenement_d_echec_de_site(site)
 		# Ce qu'un échec coûte : l'événement de la fiche, appliqué à celui qui a tenté, et ce qu'il peut
 		# entraîner — de l'or, un objet, un combat même (proposé, jamais imposé, comme sur la route).
 		var or_du_a_l_echec := _appliquer_un_retour(retour, equipe.membres, logs)
@@ -1698,14 +1725,26 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	var equipe := GameState.equipe_active
 	if site == null or equipe == null:
 		return
+	# LA MUSIQUE DE L'ÉVÉNEMENT DU SITE (`FicheSite.musique`), sinon le générique de repli des sites d'exploration
+	# (`ConfigurationPartie.son_site_generique`) : jouée UNE FOIS par-dessus la musique de la carte, qui baisse en
+	# fondu puis revient à la fin (voir `Son.musique_d_evenement_de_site`). Sans donnée nulle part : rien.
+	Son.musique_d_evenement_de_site(site)
 	var retour := PointInteret.agir(site, equipe.membres, GameState.get_regles())
 	var logs: Array[String] = logs_initiaux
 	var logs_du_geste: Array[String] = retour["logs"]
 	for ligne in logs_du_geste:
 		logs.append(ligne)
+	# ⭐ CE QUE LA RÉUSSITE VERSE TOUT DE SUITE : un événement de réussite porte son or, ses objets et son gain de
+	# ressources par le retour de `agir` (`PointInteret.agir`). Le geste d'un lieu classique n'en produit pas :
+	# ce passage ne fait rien pour lui.
+	var or_de_la_reussite := _appliquer_un_retour(retour, equipe.membres, logs)
+	if or_de_la_reussite != 0:
+		GameState.gold = maxi(0, GameState.gold + or_de_la_reussite)
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 	# Le combat avant le butin : un lieu dont la résolution est un combat ne donne rien maintenant et n'est pas
 	# consommé. On retient seulement quel lieu attend, dans la partie — le combat change de scène et détruit
-	# cette carte-ci.
+	# cette carte-ci. La rencontre vient de l'événement de réussite s'il y en a un, moins son `site.rencontre`
+	# qui est alors remplacé (voir `PointInteret.get_la_rencontre`).
 	if PointInteret.est_consomme_au_geste(site):
 		var gain := PointInteret.donner_le_gain(site)
 		var logs_du_gain: Array[String] = gain["logs"]
@@ -1719,8 +1758,11 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	else:
 		GameState.butin_en_attente = site.id
 		logs.append(Traduction.texte("CARTE_POINT_D_INTERET_TEXT_SINON"))
-	if site.rencontre != null:
-		_proposer_le_combat(site.rencontre, site.surprise_possible)
+	var rencontre := PointInteret.get_la_rencontre(site)
+	if rencontre != null:
+		# L'état d'une embuscade d'événement attend l'entrée en combat, comme sur la route (voir _lancer_combat).
+		_statut_du_combat = str(retour.get("statut_du_combat", ""))
+		_proposer_le_combat(rencontre, PointInteret.la_rencontre_surprend(site))
 	if not logs.is_empty():
 		_afficher_journal(logs)
 	_rafraichir()

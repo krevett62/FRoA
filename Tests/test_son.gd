@@ -111,6 +111,19 @@ func test_sans_donnee_rien_n_est_joue() -> void:
 	_egal(FicheItem.new().son_impact, null, "objet neuf : pas de son d'impact")
 	_egal(FicheEntite.new().son_impact, null, "créature neuve : pas de son d'impact")
 	_egal(ConfigurationPartie.new().son_clic, null, "configuration neuve : pas de clic")
+	_egal(ConfigurationPartie.new().son_impact_generique, null, "configuration neuve : pas d'impact générique")
+	_egal(ConfigurationPartie.new().son_esquive_generique, null, "configuration neuve : pas de son de coup raté")
+	_egal(ConfigurationPartie.new().son_critique_generique, null, "configuration neuve : pas de son de critique")
+	_egal(ConfigurationPartie.new().son_effet_degats, null, "configuration neuve : pas de son d'effet de dégâts")
+	_egal(ConfigurationPartie.new().son_site_generique, null, "configuration neuve : pas de générique de site")
+	_egal(ConfigurationPartie.new().son_evenement_majeur_generique, null, "configuration neuve : pas de générique d'événement majeur")
+	_egal(ConfigurationPartie.new().son_evenement_mineur_generique, null, "configuration neuve : pas de générique d'événement mineur")
+	_egal(ConfigurationPartie.new().son_cast_generique, null, "configuration neuve : pas de son de cast générique")
+	_egal(ConfigurationPartie.new().son_effet_soin, null, "configuration neuve : pas de son d'effet de soin")
+	_egal(ConfigurationPartie.new().son_effet_boost, null, "configuration neuve : pas de son d'effet de renfort")
+	_egal(ConfigurationPartie.new().son_effet_malediction, null, "configuration neuve : pas de son d'effet de malédiction")
+	_egal(FicheCapacite.new().son_effet, null, "capacité neuve : pas de son d'effet")
+	_egal(FicheSite.new().evenement_reussite, null, "site neuf : pas d'événement de réussite")
 
 	# La réserve des musiques de combat, quand son dossier n'existe pas ou est vide : rien.
 	MusiquesDeCombat.dossier = DOSSIER_ESSAI.path_join("musiques_vides")
@@ -339,13 +352,16 @@ func test_le_clic_de_bouton_est_branche_globalement() -> void:
 	_egal(joue, clic, "le clic d'un bouton joue le son_clic de la configuration")
 	_egal(joue_encore, clic, "un seul clic, un seul son")
 
-	# Sans son_clic configuré (le défaut du projet) : le clic est silencieux.
+	# Sans son_clic configuré : le clic est silencieux (on retire celui de la configuration du temps de l'essai,
+	# car le jeu du projet en a peut-être un).
+	configuration.son_clic = null
 	Son.oublier_le_dernier_son()
 	var silencieux := Button.new()
 	add_child(silencieux)
 	silencieux.pressed.emit()
 	_egal(Son.get_dernier_son_joue(), null, "sans son_clic configuré, le clic ne joue rien")
 	silencieux.queue_free()
+	configuration.son_clic = clic_avant
 
 	_fin("Le clic de bouton est branché une fois, pour tous les boutons, par la configuration du jeu")
 	Son.tout_arreter()
@@ -423,4 +439,1131 @@ func test_un_coup_qui_touche_joue_le_son_de_l_arme() -> void:
 	_verifier(touche_naturelle, "l'attaque naturelle de l'essai a fini par toucher")
 
 	_fin("Un coup qui touche joue l'impact de l'arme tenue — un coup raté ne joue rien")
+	Son.tout_arreter()
+
+
+## ==============================================================================
+## 8. LES SONS GÉNÉRIQUES DE LA CONFIGURATION : MORT ET MONTÉE DE NIVEAU
+## ==============================================================================
+
+func test_le_son_de_la_mort_est_generique_ou_celui_de_la_fiche() -> void:
+	_debut("La mort joue le son générique de la configuration — héros ou monstre — sauf le son_mort de la fiche")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var avant_heros := configuration.son_mort_personnage
+	var avant_monstre := configuration.son_mort_monstre
+	var quetes_avant := GameState.quetes.duplicate(true)
+	var son_heros := _un_flux(0.2)
+	var son_monstre := _un_flux(0.2)
+	configuration.son_mort_personnage = son_heros
+	configuration.son_mort_monstre = son_monstre
+
+	# Un PERSONNAGE (une race autre que MONSTRE) qui tombe joue le son des personnages.
+	var heros := FicheEntite.new()
+	heros.nom = "Le héros"
+	heros.race = GameConstants.Races.HUMAIN
+	heros.pv_max = 10
+	heros.pv_actuels = 10
+	Son.oublier_le_dernier_son()
+	heros.subir_degats(heros.pv_actuels + 1)
+	var joue_heros := Son.get_dernier_son_joue()
+
+	# Un MONSTRE qui tombe joue le son des monstres.
+	var monstre := FicheEntite.new()
+	monstre.nom = "Le monstre"
+	monstre.pv_max = 10
+	monstre.pv_actuels = 10
+	Son.oublier_le_dernier_son()
+	monstre.subir_degats(monstre.pv_actuels + 1)
+	var joue_monstre := Son.get_dernier_son_joue()
+
+	# Une fiche qui déclare SON son_mort le joue à la place du générique.
+	var propre := _un_flux(0.2)
+	var creature := FicheEntite.new()
+	creature.nom = "La créature"
+	creature.pv_max = 10
+	creature.pv_actuels = 10
+	creature.son_mort = propre
+	Son.oublier_le_dernier_son()
+	creature.subir_degats(creature.pv_actuels + 1)
+	var joue_propre := Son.get_dernier_son_joue()
+
+	# Rendre la configuration, l'état des quêtes et la fin de l'essai.
+	configuration.son_mort_personnage = avant_heros
+	configuration.son_mort_monstre = avant_monstre
+	GameState.quetes = quetes_avant
+	_egal(joue_heros, son_heros, "un personnage qui tombe joue son_mort_personnage")
+	_egal(joue_monstre, son_monstre, "un monstre qui tombe joue son_mort_monstre")
+	_egal(joue_propre, propre, "le son_mort de la fiche prime sur le générique")
+
+	_fin("La mort joue le son générique de la configuration — héros ou monstre — sauf le son_mort de la fiche")
+	Son.tout_arreter()
+
+
+func test_la_montee_possible_s_annonce_et_le_seuil_ne_se_repete_pas() -> void:
+	_debut("Assez d'XP sans montée immédiate : le bilan l'annonce, et un combat suivant ne le répète pas")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var mode_avant: GameConstants.ModeMontee = configuration.mode_montee
+	var butin_avant: ButinDuCombat = GameState.butin_du_combat
+	var drapeau_avant: bool = GameState.dernier_combat_gagne
+	var bourse_avant: int = GameState.gold
+	# Un mode où la montée attend un repos : c'est le cas que l'essai éprouve.
+	configuration.mode_montee = GameConstants.ModeMontee.REPOS
+	GameState.butin_du_combat = null
+
+	var survivant := FicheEntite.new()
+	survivant.nom = "Le promu"
+	survivant.pv_max = 20
+	survivant.pv_actuels = 20
+	# Le montant qui franchit EXACTEMENT le seuil : il est LU sur la fiche, jamais recopié.
+	var manque: int = maxi(1, survivant.xp_requis_prochain_niveau() - survivant.xp_actuelle)
+	var ennemi := FicheEntite.new()
+	ennemi.nom = "Le donneur"
+	ennemi.xp_donnee = manque
+
+	var rapport := FinDeCombat.terminer([ennemi], [survivant], true)
+	_verifier(rapport.montees.is_empty(), "en mode repos, le héros ne monte pas tout de suite")
+	_verifier(rapport.montees_possibles.has(survivant), "le bilan annonce qu'il peut monter")
+	# La phrase qui le dit est celle du catalogue : tant que son texte n'est pas importé, la clé revient telle
+	# quelle (sans `%s`) — on ne vérifie donc le nom QUE quand le modèle le porte.
+	if Traduction.texte("FIN_COMBAT_MONTER_POSSIBLE_TEXT").contains("%s"):
+		_verifier(
+			rapport.lignes.any(func(ligne: String) -> bool: return ligne.contains(survivant.nom)),
+			"la phrase du bilan le nomme"
+		)
+
+	# Le seuil est déjà franchi : un combat suivant ne le réannonce pas.
+	var suivant := FinDeCombat.terminer([], [survivant], true)
+	_verifier(suivant.montees_possibles.is_empty(), "un combat suivant ne réannonce pas le même seuil")
+
+	configuration.mode_montee = mode_avant
+	GameState.butin_du_combat = butin_avant
+	GameState.dernier_combat_gagne = drapeau_avant
+	GameState.gold = bourse_avant
+	_fin("Assez d'XP sans montée immédiate : le bilan l'annonce, et un combat suivant ne le répète pas")
+	Son.tout_arreter()
+
+
+## ==============================================================================
+## 9. LA FIN D'UN COMBAT : LA MUSIQUE S'ÉTEINT, LE SON DE L'ISSUE JOUE
+## ==============================================================================
+
+## ⭐⭐⭐ « j'ai fait un combat en mode_debug la musique joue mais ne s'arrête pas à la fin du combat » (auteur,
+## 30 déc. 2026). En jeu normal la scène de retour (ville, carte, donjon) redemande sa musique, ce qui masquait
+## le défaut ; l'arène de mise au point n'en demande aucune et laissait donc la musique de combat tourner.
+## La fin d'un combat éteint désormais la musique elle-même, et joue le son de l'issue (configuration du jeu).
+func test_la_fin_d_un_combat_eteint_la_musique_et_sonne_l_issue() -> void:
+	_debut("La fin d'un combat éteint la musique et joue le son de l'issue : victoire, fuite ou défaite")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var victoire_avant := configuration.son_victoire
+	var defaite_avant := configuration.son_defaite
+	var fuite_avant := configuration.son_fuite
+	var son_victoire := _un_flux(0.2)
+	var son_defaite := _un_flux(0.2)
+	var son_fuite := _un_flux(0.2)
+	configuration.son_victoire = son_victoire
+	configuration.son_defaite = son_defaite
+	configuration.son_fuite = son_fuite
+
+	var musique_de_combat := _un_flux(3.0, true)
+
+	# Victoire.
+	Son.jouer_musique(musique_de_combat, 0.0)
+	_verifier(Son.est_musique_en_lecture(), "la musique de combat joue avant la fin")
+	Son.oublier_le_dernier_son()
+	Son.terminer_le_combat(true)
+	var joue_victoire := Son.get_dernier_son_joue()
+	var voulue_victoire := Son.get_musique_voulue()
+
+	# Fuite : c'est SON son qui joue, pas celui de la victoire (fuir n'est pas gagner).
+	Son.jouer_musique(musique_de_combat, 0.0)
+	Son.oublier_le_dernier_son()
+	Son.terminer_le_combat(false, true)
+	var joue_fuite := Son.get_dernier_son_joue()
+	var voulue_fuite := Son.get_musique_voulue()
+
+	# Défaite.
+	Son.jouer_musique(musique_de_combat, 0.0)
+	Son.oublier_le_dernier_son()
+	Son.terminer_le_combat(false)
+	var joue_defaite := Son.get_dernier_son_joue()
+	var voulue_defaite := Son.get_musique_voulue()
+
+	# Le fondu sortant se termine : plus aucun lecteur de musique en marche — c'est le cas de l'arène de mise au
+	# point, qui ne redemande aucune musique au retour.
+	await get_tree().create_timer(GameConstants.SON_FONDU_MUSIQUE_SECONDES + 0.2).timeout
+	var eteinte := not Son.est_musique_en_lecture()
+
+	# La scène suivante (ville, carte, donjon) redemande sa musique : elle repart, le silence n'est pas un blocage.
+	var musique_suivante := _un_flux(2.0, true)
+	Son.jouer_musique(musique_suivante, 0.0)
+	var suivante_jouee := Son.get_musique_jouee()
+
+	# Sans son de fin configuré : silence, sans erreur.
+	configuration.son_victoire = null
+	configuration.son_defaite = null
+	configuration.son_fuite = null
+	Son.oublier_le_dernier_son()
+	Son.terminer_le_combat(true)
+	var joue_sans_donnee := Son.get_dernier_son_joue()
+
+	configuration.son_victoire = victoire_avant
+	configuration.son_defaite = defaite_avant
+	configuration.son_fuite = fuite_avant
+	_egal(joue_victoire, son_victoire, "une victoire joue son_victoire")
+	_egal(joue_fuite, son_fuite, "une fuite joue son_fuite")
+	_egal(joue_defaite, son_defaite, "une défaite joue son_defaite")
+	_egal(voulue_victoire, null, "la victoire éteint la musique de combat")
+	_egal(voulue_fuite, null, "la fuite éteint la musique de combat")
+	_egal(voulue_defaite, null, "la défaite éteint la musique de combat")
+	_verifier(eteinte, "après le fondu, la musique de combat ne joue plus")
+	_egal(suivante_jouee, musique_suivante, "la musique de la scène suivante repart normalement")
+	_egal(joue_sans_donnee, null, "sans son de fin configuré, rien ne joue")
+
+	_fin("La fin d'un combat éteint la musique et joue le son de l'issue : victoire, fuite ou défaite")
+	Son.tout_arreter()
+
+
+## Le BRANCHEMENT dans l'écran de combat : c'est lui qui appelle `Son.terminer_le_combat` quand le bilan paraît
+## (l'écran monté NU, comme dans `test_fin_du_combat_standard` : le bilan ne construit que de l'interface).
+## Le second passage éprouve le verrou : la fin peut tomber au milieu d'une action et le tour repasse par
+## `_afficher_ecran_fin_combat` — sans le verrou, le panneau et le son de l'issue tombaient deux fois.
+func test_l_ecran_de_combat_standard_termine_la_musique_et_sonne_le_resultat() -> void:
+	_debut("L'écran de combat classique éteint la musique de combat et joue le son de la défaite à son bilan")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var defaite_avant := configuration.son_defaite
+	var quetes_avant := GameState.quetes.duplicate(true)
+	var jour_avant: int = GameState.temps.jour
+	var heure_avant: float = GameState.temps.heure
+	var son_defaite := _un_flux(0.2)
+	configuration.son_defaite = son_defaite
+	var musique_de_combat := _un_flux(3.0, true)
+	var aucun_survivant: Array[FicheEntite] = []
+
+	var ecran: Node = (load("res://Scenes/Battle/combat.gd") as GDScript).new()
+	Son.jouer_musique(musique_de_combat, 0.0)
+	Son.oublier_le_dernier_son()
+	ecran._afficher_ecran_fin_combat(false, aucun_survivant)
+	var joue := Son.get_dernier_son_joue()
+	var voulue := Son.get_musique_voulue()
+	var panneaux_apres_un := ecran.get_child_count()
+	Son.oublier_le_dernier_son()
+	ecran._afficher_ecran_fin_combat(false, aucun_survivant)
+	var joue_encore := Son.get_dernier_son_joue()
+	var panneaux_apres_deux := ecran.get_child_count()
+
+	ecran.free()
+	configuration.son_defaite = defaite_avant
+	GameState.quetes = quetes_avant
+	GameState.temps.jour = jour_avant
+	GameState.temps.heure = heure_avant
+	_egal(joue, son_defaite, "le bilan de défaite joue son_defaite")
+	_egal(voulue, null, "…et la musique de combat est éteinte")
+	_egal(joue_encore, null, "un second passage par la fin ne rejoue pas le son")
+	_egal(panneaux_apres_deux, panneaux_apres_un, "…ni ne monte un second bilan")
+
+	_fin("L'écran de combat classique éteint la musique de combat et joue le son de la défaite à son bilan")
+	Son.tout_arreter()
+
+
+## ==============================================================================
+## 10. LES SONS GÉNÉRIQUES DE REPLI DU COMBAT, ET LE SON D'EFFET D'UNE CAPACITÉ
+## ==============================================================================
+
+## Une capacité d'essai qui porte UN effet, de la nature demandée : c'est le mécanisme de `get_nature_sonore` qu'on
+## éprouve, jamais une fiche du catalogue.
+func _une_capacite_d_effet(type_effet: GameConstants.Effect) -> FicheCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = type_effet
+	var cap := FicheCapacite.new()
+	cap.nom = "Capacité de l'essai"
+	cap.effets = [effet] as Array[EffetCapacite]
+	return cap
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « generic_hit, generic_cast, generic_effect_damage,
+## generic_effect_heal, generic_effect_boost, generic_effect_curse (qui serviraient de repli par défaut par exemple
+## pour déjà avoir une base de son ?) » et « un son de cast mais pas de son d'effet après l'animation ? ».
+##
+## Ce qui est éprouvé ici, c'est le MÉCANISME : chaque générique prend le relais quand la fiche se tait, le son de
+## la fiche PRIME sur le générique, et le son d'effet d'une capacité choisit selon ce que la capacité FAIT.
+func test_les_replis_generiques_du_combat_et_le_son_d_effet() -> void:
+	_debut("Les génériques de repli du combat prennent le relais, et une capacité a son son d'effet en plus du cast")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var impact_avant: AudioStream = configuration.son_impact_generique
+	var cast_avant: AudioStream = configuration.son_cast_generique
+	var degats_avant: AudioStream = configuration.son_effet_degats
+	var soin_avant: AudioStream = configuration.son_effet_soin
+	var boost_avant: AudioStream = configuration.son_effet_boost
+	var malediction_avant: AudioStream = configuration.son_effet_malediction
+	var impact_generique := _un_flux(0.2)
+	var cast_generique := _un_flux(0.2)
+	var effet_degats := _un_flux(0.2)
+	var effet_soin := _un_flux(0.2)
+	var effet_boost := _un_flux(0.2)
+	var effet_malediction := _un_flux(0.2)
+	configuration.son_impact_generique = impact_generique
+	configuration.son_cast_generique = cast_generique
+	configuration.son_effet_degats = effet_degats
+	configuration.son_effet_soin = effet_soin
+	configuration.son_effet_boost = effet_boost
+	configuration.son_effet_malediction = effet_malediction
+
+	# --- 1. L'IMPACT D'UN COUP QUI TOUCHE : arme, sinon créature, sinon générique de la configuration.
+	var regles: ReglesCombat = GameState.get_regles()
+	var attaquant := FicheEntite.new()
+	attaquant.nom = "Le frappeur muet"
+	attaquant.pv_max = 20
+	attaquant.pv_actuels = 20
+	attaquant.bonus_attaque = 40
+	attaquant.portee = 1
+	attaquant.degats = "1d2"
+	# Ni arme ni `son_impact` sur la fiche : c'est le générique qui sonne.
+	var touche_generique := false
+	for _essai in range(30):
+		var cible := FicheEntite.new()
+		cible.nom = "La cible"
+		cible.pv_max = 50
+		cible.pv_actuels = 50
+		cible.classe_armure = -100
+		Son.oublier_le_dernier_son()
+		var rapport := ActionsDeCombat.resoudre_un_coup(regles, attaquant, cible)
+		if bool(rapport["touche"]):
+			touche_generique = true
+			_egal(
+				Son.get_dernier_son_joue(), impact_generique,
+				"un coup dont la fiche n'a aucun son joue son_impact_generique"
+			)
+			break
+	_verifier(touche_generique, "l'attaque de l'essai a fini par toucher")
+
+	var propre_a_la_creature := _un_flux(0.2)
+	attaquant.son_impact = propre_a_la_creature
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_d_impact(null, attaquant)
+	var joue_creature := Son.get_dernier_son_joue()
+
+	var propre_a_l_arme := _un_flux(0.2)
+	var arme := FicheItem.new()
+	arme.son_impact = propre_a_l_arme
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_d_impact(arme, attaquant)
+	var joue_arme := Son.get_dernier_son_joue()
+
+	# --- 2. LE CAST : son de la fiche, sinon générique.
+	var cap_sans_son := FicheCapacite.new()
+	cap_sans_son.nom = "Le sort muet"
+	cap_sans_son.cost = GameConstants.AbilityCost.ATWILL
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_de_cast(cap_sans_son)
+	var joue_cast_generique := Son.get_dernier_son_joue()
+
+	var propre_cast := _un_flux(0.2)
+	var cap_avec_son := FicheCapacite.new()
+	cap_avec_son.nom = "Le sort parlant"
+	cap_avec_son.cost = GameConstants.AbilityCost.ATWILL
+	cap_avec_son.son = propre_cast
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_de_cast(cap_avec_son)
+	var joue_cast_propre := Son.get_dernier_son_joue()
+
+	# La COUCHE de combat réellement appelée : un lancement au sort sans son joue le générique.
+	var lanceur := FicheEntite.new()
+	lanceur.nom = "Le mage"
+	lanceur.pv_max = 30
+	lanceur.pv_actuels = 30
+	var victime := FicheEntite.new()
+	victime.nom = "La victime"
+	victime.pv_max = 40
+	victime.pv_actuels = 40
+	var effet_de_degats := EffetCapacite.new()
+	effet_de_degats.type = GameConstants.Effect.DAMAGE
+	effet_de_degats.cible_stat = GameConstants.EffectTarget.HP
+	effet_de_degats.formule = "1d4"
+	cap_sans_son.effets = [effet_de_degats] as Array[EffetCapacite]
+	Son.oublier_le_dernier_son()
+	var lancement := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap_sans_son, [victime])
+	var joue_lancement := Son.get_dernier_son_joue()
+	_verifier(bool(lancement["valide"]), "la capacité de l'essai est bien partie")
+
+	# --- 3. LE SON D'EFFET D'UNE CAPACITÉ : celui de la fiche d'abord, sinon le générique de sa NATURE.
+	var propre_effet := _un_flux(0.2)
+	var cap_effet_propre := _une_capacite_d_effet(GameConstants.Effect.HEAL)
+	cap_effet_propre.son_effet = propre_effet
+	var cap_degats := _une_capacite_d_effet(GameConstants.Effect.DAMAGE)
+	var cap_soin := _une_capacite_d_effet(GameConstants.Effect.HEAL)
+	var cap_boost := _une_capacite_d_effet(GameConstants.Effect.BOOST)
+	var cap_malediction := _une_capacite_d_effet(GameConstants.Effect.CURSE)
+	var cap_sans_nature := _une_capacite_d_effet(GameConstants.Effect.STATUT)
+	var joues: Array = []
+	for cap in [cap_effet_propre, cap_degats, cap_soin, cap_boost, cap_malediction, cap_sans_nature]:
+		Son.oublier_le_dernier_son()
+		Son.jouer_le_son_d_effet(cap)
+		joues.append(Son.get_dernier_son_joue())
+
+	# Un pouvoir du CLASSEUR (d100) qui ne déclare pas d'effet dans sa fiche lit sa colonne « Type ».
+	var du_classeur := FicheCapacite.new()
+	var params := ParametresD100.new()
+	params.porte_une_valeur = true
+	params.type_effet = GameConstants.Effect.CURSE
+	du_classeur.parametres_d100 = params
+	var nature_classeur: int = du_classeur.get_nature_sonore()
+	params.porte_une_valeur = false
+	var nature_sans_valeur: int = du_classeur.get_nature_sonore()
+
+	configuration.son_impact_generique = impact_avant
+	configuration.son_cast_generique = cast_avant
+	configuration.son_effet_degats = degats_avant
+	configuration.son_effet_soin = soin_avant
+	configuration.son_effet_boost = boost_avant
+	configuration.son_effet_malediction = malediction_avant
+
+	_egal(joue_creature, propre_a_la_creature, "le son_impact de la créature prime sur le générique")
+	_egal(joue_arme, propre_a_l_arme, "le son_impact de l'arme prime sur celui de la créature")
+	_egal(joue_cast_generique, cast_generique, "une capacité sans son joue son_cast_generique")
+	_egal(joue_cast_propre, propre_cast, "le son de la capacité prime sur le générique du cast")
+	_egal(joue_lancement, cast_generique, "la couche de combat joue bien le cast de repli")
+	_egal(joues[0], propre_effet, "le son_effet de la fiche prime sur le générique")
+	_egal(joues[1], effet_degats, "une capacité de dégâts joue son_effet_degats")
+	_egal(joues[2], effet_soin, "une capacité de soin joue son_effet_soin")
+	_egal(joues[3], effet_boost, "une capacité de renfort joue son_effet_boost")
+	_egal(joues[4], effet_malediction, "une capacité d'affaiblissement joue son_effet_malediction")
+	_egal(joues[5], null, "une capacité sans nature sonore (état seul) ne joue pas d'effet")
+	_egal(nature_classeur, GameConstants.Effect.CURSE, "un pouvoir du classeur lit sa colonne Type")
+	_egal(nature_sans_valeur, -1, "un pouvoir du classeur sans valeur ne sonne pas d'effet")
+
+	_fin("Les génériques de repli du combat prennent le relais, et une capacité a son son d'effet en plus du cast")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « generic_miss et generic_critical », et pour les sorts « caler sur
+## l'impact et ne pas jouer si le sort est raté ».
+##
+## Ce qui est éprouvé : un coup RATÉ joue le son de raté générique et aucun impact ; un coup CRITIQUE joue l'impact
+## ET le son de critique ; `ActionsDeCombat.le_sort_a_porte` (la condition du son d'effet d'un sort) dit vrai quand
+## une cible a réellement reçu quelque chose, faux quand tout a raté ou résisté ; et `EffetsVisuels.lancer` rappelle
+## au moment de l'impact, même sans scène de projectile ni d'impact (un pouvoir sans visuel a quand même son son).
+func test_les_sons_de_coup_rate_critique_et_le_sort_qui_rate() -> void:
+	_debut("Coup raté, coup critique, et le sort raté qui ne sonne pas son effet")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var impact_avant: AudioStream = configuration.son_impact_generique
+	var esquive_avant: AudioStream = configuration.son_esquive_generique
+	var critique_avant: AudioStream = configuration.son_critique_generique
+	var impact_generique := _un_flux(0.2)
+	var esquive_generique := _un_flux(0.2)
+	var critique_generique := _un_flux(0.2)
+	configuration.son_impact_generique = impact_generique
+	configuration.son_esquive_generique = esquive_generique
+	configuration.son_critique_generique = critique_generique
+
+	var regles: ReglesCombat = GameState.get_regles()
+	var attaquant := FicheEntite.new()
+	attaquant.nom = "Le frappeur"
+	attaquant.pv_max = 20
+	attaquant.pv_actuels = 20
+	attaquant.bonus_attaque = 40
+	attaquant.portee = 1
+	attaquant.degats = "1d2"
+
+	# --- 1. UN COUP RATÉ : son de raté générique, et AUCUN impact.
+	var rate_vu := false
+	for _essai in range(60):
+		var cible := FicheEntite.new()
+		cible.nom = "L'intouchable"
+		cible.pv_max = 50
+		cible.pv_actuels = 50
+		cible.classe_armure = 999
+		Son.oublier_le_dernier_son()
+		var rapport := ActionsDeCombat.resoudre_un_coup(regles, attaquant, cible)
+		if not bool(rapport["touche"]):
+			rate_vu = true
+			_egal(Son.get_dernier_son_joue(), esquive_generique, "un coup raté joue son_esquive_generique, et aucun impact")
+			break
+	_verifier(rate_vu, "l'essai a fini par trouver un coup raté")
+
+	# --- 2. UN COUP CRITIQUE : l'impact ET le son de critique (les dés sont de vrais dés : on cherche un critique
+	# parmi plusieurs coups, comme le reste de la suite).
+	var critique_vu := false
+	var touche_ordinaire_vue := false
+	for _essai in range(500):
+		var proie := FicheEntite.new()
+		proie.nom = "La proie"
+		proie.pv_max = 50
+		proie.pv_actuels = 50
+		proie.classe_armure = -100
+		Son.oublier_le_dernier_son()
+		var coup := ActionsDeCombat.resoudre_un_coup(regles, attaquant, proie)
+		if bool(coup["critique"]):
+			critique_vu = true
+			_egal(Son.get_dernier_son_joue(), critique_generique, "un coup critique joue son_critique_generique par-dessus l'impact")
+			break
+		elif bool(coup["touche"]):
+			touche_ordinaire_vue = true
+			_egal(Son.get_dernier_son_joue(), impact_generique, "un coup qui touche sans être critique ne joue que l'impact")
+	_verifier(critique_vu, "l'essai a fini par trouver un coup critique")
+	_verifier(touche_ordinaire_vue, "…et des coups ordinaires pour comparer")
+
+	# --- 3. LE SORT QUI RATE NE SONNE PAS SON EFFET : la condition `le_sort_a_porte`.
+	_verifier(not ActionsDeCombat.le_sort_a_porte({}), "un rapport vide n'a rien porté")
+	_verifier(
+		not ActionsDeCombat.le_sort_a_porte({ "valide": true, "par_cible": [] }),
+		"un sort valide sans aucune cible n'a rien porté"
+	)
+	_verifier(
+		not ActionsDeCombat.le_sort_a_porte({ "valide": true, "par_cible": [{ "resiste": true }] }),
+		"une cible qui résiste n'a rien reçu"
+	)
+	# Une cible touchée mais aucun chiffre ni phrase (un effet qui ne produit rien) : rien non plus.
+	var ligne_muette := {
+		"degats": 0, "soins": 0, "perdu": 0, "temporaires": 0, "mort": false, "phrases": [],
+		"etats_poses": PackedStringArray(), "resiste": false,
+	}
+	_verifier(
+		not ActionsDeCombat.le_sort_a_porte({
+			"valide": true, "par_cible": [{ "resiste": false, "lignes": [ligne_muette] }]
+		}),
+		"un sort qui ne produit rien ne sonne pas"
+	)
+	var ligne_degats := ligne_muette.duplicate()
+	ligne_degats["degats"] = 7
+	_verifier(
+		ActionsDeCombat.le_sort_a_porte({
+			"valide": true, "par_cible": [{ "resiste": false, "lignes": [ligne_degats] }]
+		}),
+		"des dégâts reçus : le sort a porté"
+	)
+	var ligne_soin := ligne_muette.duplicate()
+	ligne_soin["soins"] = 4
+	_verifier(
+		ActionsDeCombat.le_sort_a_porte({
+			"valide": true, "par_cible": [{ "resiste": false, "lignes": [ligne_soin] }]
+		}),
+		"un soin rendu : le sort a porté"
+	)
+	var ligne_etat := ligne_muette.duplicate()
+	ligne_etat["etats_poses"] = PackedStringArray(["poison"])
+	_verifier(
+		ActionsDeCombat.le_sort_a_porte({
+			"valide": true, "par_cible": [{ "resiste": false, "lignes": [ligne_etat] }]
+		}),
+		"un état posé : le sort a porté"
+	)
+	_verifier(
+		ActionsDeCombat.le_sort_a_porte({ "valide": true, "par_cible": [{ "resiste": false, "etat_pose": true }] }),
+		"l'état de la capacité posé : le sort a porté"
+	)
+	var ligne_parlante := ligne_muette.duplicate()
+	ligne_parlante["phrases"] = ["La cible est renforcée !"]
+	_verifier(
+		ActionsDeCombat.le_sort_a_porte({
+			"valide": true, "par_cible": [{ "resiste": false, "lignes": [ligne_parlante] }]
+		}),
+		"un renfort sans chiffre mais qui dit sa phrase : le sort a porté"
+	)
+
+	# --- 4. LE RAPPEL D'IMPACT de `EffetsVisuels.lancer` : sans projectile ni scène d'impact, il est appelé tout de
+	# suite (c'est là que le plateau accroche le son d'effet d'une capacité).
+	var impact_sonne := [false]
+	var pose := EffetsVisuels.lancer(
+		self, null, null, Vector2.ZERO, Vector2(64, 0), 1.0, 1.0, false,
+		func() -> void: impact_sonne[0] = true
+	)
+	_egal(pose, null, "sans scène d'impact, rien n'est posé à l'écran")
+	_verifier(impact_sonne[0], "…mais le rappel d'impact est appelé : le son d'effet sonne quand même")
+
+	configuration.son_impact_generique = impact_avant
+	configuration.son_esquive_generique = esquive_avant
+	configuration.son_critique_generique = critique_avant
+	_fin("Coup raté, coup critique, et le sort raté qui ne sonne pas son effet")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « Les musiques sont elles en mode loop (ville, exploration donjon,
+## combat) ? »
+##
+## Les musiques du projet sont importées SANS boucle (`loop=false` dans leur `.import`). Le portier pose donc la
+## boucle à la lecture, pour toute musique de CONTEXTE — elle tourne au-delà de sa durée —, et l'enlève pour une
+## musique d'ÉVÉNEMENT, qui doit finir pour rendre la main à la musique de fond (même si le même flux avait été
+## bouclé avant).
+func test_les_musiques_de_contexte_bouclent_et_pas_les_evenements() -> void:
+	_debut("Une musique de contexte boucle ; une musique d'événement joue une fois")
+	Son.tout_arreter()
+	var fond := _un_flux(0.3)
+	_egal(fond.loop_mode, AudioStreamWAV.LOOP_DISABLED, "le flux d'essai part sans boucle, comme les .import du projet")
+
+	Son.jouer_musique(fond, 0.0)
+	_egal(fond.loop_mode, AudioStreamWAV.LOOP_FORWARD, "une musique de contexte est mise en boucle à la lecture")
+	_egal(fond.loop_begin, 0, "…depuis le début")
+	_verifier(fond.loop_end > 0, "…jusqu'à la fin du flux (loop_end=%d, sinon AudioStreamWAV ne boucle pas)" % fond.loop_end)
+
+	# La musique dépasse sa durée (0,3 s) et joue toujours : elle a rebouclé.
+	await get_tree().create_timer(0.55).timeout
+	_verifier(Son.est_musique_en_lecture(), "la musique de contexte joue toujours après sa durée")
+	_verifier(
+		Son.get_position_musique() < 0.3,
+		"…elle a rebouclé (position %.2f s)" % Son.get_position_musique()
+	)
+
+	# L'événement, lui, joue UNE FOIS : sa boucle est retirée, même sur un flux qui venait de boucler.
+	var evenement := _un_flux(0.3)
+	Son.musique_d_evenement(evenement)
+	_egal(evenement.loop_mode, AudioStreamWAV.LOOP_DISABLED, "une musique d'événement joue sans boucle")
+	await get_tree().create_timer(0.55).timeout
+	_verifier(not Son.est_evenement_en_lecture(), "…et elle s'arrête à sa fin, pour rendre la main à la musique de fond")
+
+	var partage := _un_flux(0.3)
+	# Un fondu entre deux flux différents (même de durée nulle) passe par le tween du portier : une frame plus tard.
+	Son.jouer_musique(partage, 0.0)
+	await get_tree().process_frame
+	_egal(partage.loop_mode, AudioStreamWAV.LOOP_FORWARD, "un flux de contexte est bouclé")
+	Son.musique_d_evenement(partage)
+	_egal(
+		partage.loop_mode, AudioStreamWAV.LOOP_DISABLED,
+		"le même flux passé en événement est remis hors boucle"
+	)
+	await get_tree().create_timer(0.55).timeout
+	_verifier(not Son.est_evenement_en_lecture(), "l'événement sur ce flux partagé s'arrête bien à sa fin")
+
+	_fin("Une musique de contexte boucle ; une musique d'événement joue une fois")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Bug signalé par l'auteur (30 déc. 2026) : « Quand on ouvre un menu avec sélection de choix, la musique
+## s'arrête. »
+##
+## Ouvrir un `ConfirmationDialog`, un `PopupMenu`… envoie `WM_WINDOW_FOCUS_OUT` à la fenêtre principale alors que
+## l'APPLICATION a toujours le focus : `Son` mettait la musique en pause à chaque menu, et elle n'en revenait
+## jamais (à la fermeture, un lecteur gelé par `stream_paused` ne répond plus `playing`, la reprise ne le
+## touchait donc pas). Seul `APPLICATION_FOCUS_OUT/IN` (alt-tab, un clic dans une autre application) gèle la
+## musique — et elle reprend au retour.
+func test_la_musique_ne_se_met_en_pause_que_si_l_application_perd_le_focus() -> void:
+	_debut("La musique ne se met en pause que si l'application perd le focus")
+	Son.tout_arreter()
+	var fond := _un_flux(3.0)
+	Son.jouer_musique(fond, 0.0)
+	_verifier(Son.est_musique_en_lecture(), "la musique joue")
+	_verifier(not Son.est_musique_en_pause(), "…et n'est pas gelée")
+
+	# OUVRIR UN MENU (un dialogue de choix, un menu déroulant) : la fenêtre principale reçoit WM_WINDOW_FOCUS_OUT,
+	# mais l'application garde le focus — la musique ne doit pas bouger.
+	Son._notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	_verifier(not Son.est_musique_en_pause(), "un menu ouvert ne met PAS la musique en pause")
+	_verifier(Son.est_musique_en_lecture(), "…elle joue toujours pendant le menu")
+	Son._notification(NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	_verifier(not Son.est_musique_en_pause(), "…et fermer le menu ne la touche pas non plus")
+	_verifier(Son.est_musique_en_lecture(), "…elle joue toujours après le menu")
+
+	# L'APPLICATION perd le focus (alt-tab) : là, la musique se gèle.
+	Son._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_verifier(Son.est_musique_en_pause(), "application en arrière-plan : la musique est gelée")
+	_egal(Son.get_musique_voulue(), fond, "…sans être oubliée")
+
+	# Un menu qui s'ouvre et se ferme pendant que l'application est en arrière-plan ne la relance pas.
+	Son._notification(NOTIFICATION_WM_WINDOW_FOCUS_IN)
+	_verifier(Son.est_musique_en_pause(), "un menu refermé en arrière-plan ne relance pas la musique")
+
+	# L'application revient : la musique reprend à la même place — c'est CE retour qui ne marchait pas.
+	Son._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	_verifier(not Son.est_musique_en_pause(), "au retour de l'application, la musique reprend")
+	_verifier(Son.est_musique_en_lecture(), "…et elle joue de nouveau")
+
+	_fin("La musique ne se met en pause que si l'application perd le focus")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « Quand on dort à la taverne le son se joue par-dessus mais on
+## l'entend peu. C'est possible de réduire le fond de la musique quand le son se joue. »
+##
+## `Son.jouer_son_sur_la_musique` joue le son et baisse la musique de fond à `SON_VOLUME_SOUS_UN_SON_DB` en fondu ;
+## quand le son a fini, la musique remonte à son niveau d'avant. Sans musique (ou pendant un événement qui l'a déjà
+## fait taire), le son joue simplement.
+func test_la_musique_baisse_sous_un_son_puis_remonte() -> void:
+	_debut("La musique baisse sous un son posé par-dessus, puis remonte à sa fin")
+	Son.tout_arreter()
+	var fond := _un_flux(3.0, true)
+	var duree_son: float = GameConstants.SON_FONDU_BAISSE_SECONDES + 0.4
+	var son := _un_flux(duree_son)
+	Son.jouer_musique(fond, 0.0)
+
+	var lecteur := Son.jouer_son_sur_la_musique(son)
+	_verifier(lecteur != null, "le son est joué sur un lecteur du pool")
+	_egal(Son.get_dernier_son_joue(), son, "…c'est bien ce son-là")
+
+	# La baisse s'est faite, le son joue encore : la musique est descendue au niveau prévu.
+	await get_tree().create_timer(GameConstants.SON_FONDU_BAISSE_SECONDES + 0.15).timeout
+	_verifier(lecteur != null and lecteur.playing, "le son joue toujours pendant la baisse")
+	_verifier(
+		Son.get_volume_musique_db() <= GameConstants.SON_VOLUME_SOUS_UN_SON_DB + 1.0,
+		"la musique de fond est descendue sous le son (%.1f dB, attendu %.1f dB)" % [
+			Son.get_volume_musique_db(), GameConstants.SON_VOLUME_SOUS_UN_SON_DB
+		]
+	)
+	_verifier(Son.est_musique_en_lecture(), "…et elle joue toujours")
+
+	# Le son finit, la baisse se défait en fondu : la musique remonte à son niveau d'avant.
+	var reste: float = maxf(0.1, duree_son - (GameConstants.SON_FONDU_BAISSE_SECONDES + 0.15)) \
+		+ GameConstants.SON_FONDU_BAISSE_SECONDES + 0.35
+	await get_tree().create_timer(reste).timeout
+	_verifier(Son.est_musique_en_lecture(), "la musique de fond joue toujours après le son")
+	_verifier(
+		Son.get_volume_musique_db() > -1.0,
+		"la musique de fond est remontée à son niveau (%.1f dB)" % Son.get_volume_musique_db()
+	)
+
+	# Sans musique en cours : le son joue quand même, sans rien casser. Sans flux : rien.
+	Son.tout_arreter()
+	var seul := Son.jouer_son_sur_la_musique(_un_flux(0.2))
+	_verifier(seul != null, "sans musique en cours, le son joue simplement")
+	_egal(Son.jouer_son_sur_la_musique(null), null, "sans flux, rien n'est joué")
+
+	_fin("La musique baisse sous un son posé par-dessus, puis remonte à sa fin")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « Sur la carte un site arrête la musique et ne joue pas la sienne.
+## Normalement la musique devrait se mettre en pause, on joue la musique du site évènement puis une fois
+## l'événement terminé, on reprend la musique de zone. »
+##
+## La carte est montée pour de vrai (comme dans `test_points_d_interet`) : elle demande sa musique de zone à
+## l'ouverture (`FicheRegion.musique`) ; quand l'événement d'un point d'intérêt se résout, sa fiche déclare une
+## musique (`FicheSite.musique`) qui joue UNE FOIS par-dessus la musique de zone, baissée en fondu, puis la musique
+## de zone revient (et elle boucle). Un site sans musique ne touche à rien : la zone continue.
+func test_la_musique_d_un_site_evenement_joue_puis_la_carte_reprend() -> void:
+	_debut("La carte : la musique d'un site événement joue une fois, puis la musique de zone revient")
+	Son.tout_arreter()
+	# ⚠️ Les génériques de repli de la carte sont une DONNÉE que l'auteur remplit : l'essai les neutralise le
+	# temps de vérifier que « sans musique du site et sans générique, rien ne joue », et les rend à la fin.
+	var configuration := ConfigurationPartie.get_active()
+	var site_generique_avant: AudioStream = configuration.son_site_generique
+	configuration.son_site_generique = null
+	# ⚠️ Les chemins d'écriture d'un essai (règle du projet) : la carte lit et pose `GameState.region`.
+	GameState.reinitialiser_partie()
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://regions_test"
+
+	var membre := FicheEntite.new()
+	membre.nom = "Témoin"
+	membre.pv_max = 20
+	membre.pv_actuels = 20
+	var equipe := GameState.creer_equipe("Les Tests")
+	GameState.ajouter_membre(equipe, membre)
+	GameState.definir_equipe_active(equipe)
+
+	var fond := _un_flux(3.0)
+	var duree_evenement: float = GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4
+	var evenement := _un_flux(duree_evenement)
+	var region := FicheRegion.new()
+	region.id = "region_d_essai"
+	region.musique = fond
+	GameState.region = region
+
+	var carte: Node = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+	_egal(Son.get_musique_jouee(), fond, "la carte joue la musique de sa région à l'ouverture")
+	_egal(fond.loop_mode, AudioStreamWAV.LOOP_FORWARD, "…et elle boucle")
+
+	# Un site événement avec sa musique (`FicheSite.musique`) : on le résout comme la carte le fait.
+	var site := FicheSite.new()
+	site.id = "site_evenement_essai"
+	site.type = GameConstants.TYPE_SITE.SITE
+	site.musique = evenement
+	carte.call("_resoudre_le_point_d_interet", site)
+	_verifier(Son.est_evenement_en_lecture(), "l'événement du site joue sa musique")
+	_egal(Son.get_musique_voulue(), fond, "…pendant que la musique de zone reste la musique demandée")
+
+	# La baisse s'est faite, l'événement joue encore : la musique de zone est descendue.
+	await get_tree().create_timer(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.15).timeout
+	_verifier(Son.est_evenement_en_lecture(), "la musique du site joue toujours pendant la baisse")
+	_verifier(
+		Son.get_volume_musique_db() < -1.0,
+		"la musique de zone a baissé sous l'événement (%.1f dB)" % Son.get_volume_musique_db()
+	)
+
+	# L'événement finit : la musique de zone remonte, et elle joue toujours.
+	var reste: float = maxf(0.2, duree_evenement - GameConstants.SON_FONDU_EVENEMENT_SECONDES) \
+		+ GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4
+	await get_tree().create_timer(reste).timeout
+	_verifier(not Son.est_evenement_en_lecture(), "la musique du site est terminée")
+	_verifier(Son.est_musique_en_lecture(), "la musique de zone a repris")
+	_verifier(
+		Son.get_volume_musique_db() > -1.0,
+		"…à son volume normal (%.1f dB)" % Son.get_volume_musique_db()
+	)
+
+	# Un site sans musique ET sans générique de repli : la musique de zone continue, rien ne s'arrête.
+	var muet := FicheSite.new()
+	muet.id = "site_muet_essai"
+	muet.type = GameConstants.TYPE_SITE.SITE
+	carte.call("_resoudre_le_point_d_interet", muet)
+	_verifier(not Son.est_evenement_en_lecture(), "un site sans musique ni générique ne fait jouer aucun événement")
+	_egal(Son.get_musique_voulue(), fond, "…et laisse la musique de zone demandée")
+	_verifier(Son.est_musique_en_lecture(), "…qui joue toujours")
+
+	# Le générique de repli des sites d'exploration configuré prend le relais (voir `son_site_generique`).
+	var generique_de_site := _un_flux(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4)
+	configuration.son_site_generique = generique_de_site
+	carte.call("_resoudre_le_point_d_interet", muet)
+	_verifier(Son.est_evenement_en_lecture(), "un site sans musique joue le générique de site")
+	_egal(Son.get_evenement_joue(), generique_de_site, "…c'est son_site_generique")
+	_egal(Son.get_musique_voulue(), fond, "…sans changer la musique de zone demandée")
+
+	configuration.son_site_generique = site_generique_avant
+	carte.queue_free()
+	await get_tree().process_frame
+	GameState.region = null
+	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	Options.chemin = Options.CHEMIN_DEFAUT
+	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+	GameState.reinitialiser_partie()
+	_fin("La carte : la musique d'un site événement joue une fois, puis la musique de zone revient")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « La musique enregistrée sur un site (autre qu'une ville) doit se
+## jouer à l'arrivée sur le site immédiatement, comme un événement. »
+##
+## `Son.musique_de_site_a_l_arrivee` : la musique de l'événement de réussite, sinon celle du site, joue une fois
+## par-dessus la musique de zone dès l'arrivée sur la carte — jamais pour une ville, et sans repli générique (un
+## site sans musique laisse la zone continuer). La carte l'appelle dans `_arriver_a_destination`.
+func test_la_musique_d_un_site_joue_des_l_arrivee() -> void:
+	_debut("La carte : la musique d'un site joue dès l'arrivée, jamais pour une ville")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var site_generique_avant: AudioStream = configuration.son_site_generique
+	configuration.son_site_generique = _un_flux(0.2)
+
+	var propre := _un_flux(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4)
+	var musique_reussite := _un_flux(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4)
+
+	# --- DIRECTEMENT PAR LA PORTE : ce que chaque sorte de site donne à l'arrivée.
+	var site := FicheSite.new()
+	site.type = GameConstants.TYPE_SITE.SITE
+	site.musique = propre
+	Son.tout_arreter()
+	Son.musique_de_site_a_l_arrivee(site)
+	_verifier(Son.est_evenement_en_lecture(), "un site avec musique joue sa musique dès l'arrivée")
+	_egal(Son.get_evenement_joue(), propre, "…c'est celle de sa fiche")
+
+	# L'événement de réussite passe devant la musique du site, comme à la résolution de l'événement.
+	site.evenement_reussite = EvenementVoyage.new()
+	site.evenement_reussite.musique = musique_reussite
+	Son.tout_arreter()
+	Son.musique_de_site_a_l_arrivee(site)
+	_egal(
+		Son.get_evenement_joue(), musique_reussite,
+		"la musique de l'événement de réussite passe avant celle du site"
+	)
+	site.evenement_reussite = null
+
+	# Une ville : RIEN, jamais — sa musique est celle de son écran.
+	var ville := FicheSite.new()
+	ville.type = GameConstants.TYPE_SITE.TOWN
+	ville.musique = propre
+	Son.tout_arreter()
+	Son.musique_de_site_a_l_arrivee(ville)
+	_verifier(not Son.est_evenement_en_lecture(), "une ville ne joue pas de musique d'événement à l'arrivée")
+
+	# Un site SANS musique : rien du tout, même avec un générique de site configuré (il reste pour l'événement du site).
+	var muet := FicheSite.new()
+	muet.type = GameConstants.TYPE_SITE.SITE
+	Son.tout_arreter()
+	Son.musique_de_site_a_l_arrivee(muet)
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"un site sans musique ne joue rien à l'arrivée (pas de repli générique)"
+	)
+	Son.musique_de_site_a_l_arrivee(null)
+	_verifier(not Son.est_evenement_en_lecture(), "sans site, rien")
+
+	# --- PAR LA CARTE : `_arriver_a_destination` la demande pour un site non-ville… et pas pour une ville.
+	GameState.reinitialiser_partie()
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://regions_test"
+	var membre := FicheEntite.new()
+	membre.nom = "Témoin"
+	membre.pv_max = 20
+	membre.pv_actuels = 20
+	var equipe := GameState.creer_equipe("Les Tests")
+	GameState.ajouter_membre(equipe, membre)
+	GameState.definir_equipe_active(equipe)
+	var fond := _un_flux(3.0)
+	var region := FicheRegion.new()
+	region.id = "region_d_essai"
+	region.musique = fond
+	GameState.region = region
+
+	var carte: Node = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+	_egal(Son.get_musique_jouee(), fond, "la carte joue la musique de sa région à l'ouverture")
+
+	Son.tout_arreter()
+	Son.jouer_musique(fond, 0.0)
+	carte.set("_voyage_destination", site)
+	var logs: Array[String] = []
+	carte.call("_arriver_a_destination", logs)
+	_verifier(Son.est_evenement_en_lecture(), "arriver sur un site joue sa musique immédiatement")
+	_egal(Son.get_evenement_joue(), propre, "…c'est celle du site")
+	_egal(Son.get_musique_voulue(), fond, "…pendant que la musique de zone reste demandée")
+
+	Son.tout_arreter()
+	Son.jouer_musique(fond, 0.0)
+	carte.set("_voyage_destination", ville)
+	var logs_ville: Array[String] = []
+	carte.call("_arriver_a_destination", logs_ville)
+	_verifier(not Son.est_evenement_en_lecture(), "arriver dans une ville ne joue aucune musique d'événement")
+
+	carte.queue_free()
+	await get_tree().process_frame
+	configuration.son_site_generique = site_generique_avant
+	GameState.region = null
+	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	Options.chemin = Options.CHEMIN_DEFAUT
+	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+	GameState.reinitialiser_partie()
+	_fin("La carte : la musique d'un site joue dès l'arrivée, jamais pour une ville")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Bug signalé par l'auteur (30 déc. 2026) : « le son Event-minor se joue toujours même quand il n'y a
+## aucun évènement mineur » — sur une route calme, l'étape affichait « La route est calme. » et le son jouait
+## quand même.
+##
+## Cause : `Voyage.tirer_evenement_de_route_calme` pose l'identifiant de l'événement tiré AVANT le jet de
+## compétence ; un jet raté (ou personne pour tenter) laisse `reussi = false` sans aucun récit, mais la carte ne
+## regardait que l'identifiant. Le son ne joue donc plus que si `reussi` est vrai.
+##
+## ⚠️ Le catalogue des événements mineurs est un dossier que la partie CHOISIT (`dossier_evenements_voyage`) :
+## l'essai fabrique le sien dans un dossier de test — aucun fichier de l'auteur n'est lu. Le hasard ne décide de
+## rien : en d20, un DD de 999 échoue toujours et un DD de 0 réussit toujours.
+func test_l_evenement_mineur_ne_sonne_que_s_il_a_reussi() -> void:
+	_debut("La carte : le son d'un événement mineur ne joue que si l'événement a réussi")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var mineur_avant: AudioStream = configuration.son_evenement_mineur_generique
+	var dossier_avant: String = configuration.dossier_evenements_voyage
+	var dossier_essai: String = DOSSIER_ESSAI.path_join("evenements_minor")
+	var sous_dossier: String = dossier_essai.path_join(EvenementsVoyage.SOUS_DOSSIER_MINEURS)
+	DirAccess.make_dir_recursive_absolute(sous_dossier)
+	var chemin: String = sous_dossier.path_join("ev_minor_essai.tres")
+	var competences := Competences.get_ids()
+	_verifier(not competences.is_empty(), "Le catalogue propose au moins une compétence pour l'épreuve")
+	if competences.is_empty():
+		_fin("La carte : le son d'un événement mineur ne joue que si l'événement a réussi")
+		return
+	var evenement := EvenementVoyage.new()
+	evenement.id = "ev_minor_essai"
+	evenement.nom = "L'épreuve de l'essai"
+	evenement.competences.append(competences[0])
+	evenement.dd = 999
+	_egal(ResourceSaver.save(evenement, chemin), OK, "L'événement mineur d'essai est écrit dans le dossier de test")
+	configuration.son_evenement_mineur_generique = _un_flux(0.2)
+	configuration.dossier_evenements_voyage = dossier_essai
+	EvenementsVoyage.vider_le_cache()
+	_egal(EvenementsVoyage.get_mineurs().size(), 1, "Le catalogue d'essai a un événement mineur")
+
+	# La carte, un trajet en cours, une région qui ne déclenche AUCUN événement majeur : la route calme est jugée.
+	GameState.reinitialiser_partie()
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://regions_test"
+	var membre := FicheEntite.new()
+	membre.nom = "Témoin"
+	membre.pv_max = 20
+	membre.pv_actuels = 20
+	var equipe := GameState.creer_equipe("Les Tests")
+	GameState.ajouter_membre(equipe, membre)
+	GameState.definir_equipe_active(equipe)
+	var region := FicheRegion.new()
+	region.id = "region_essai"
+	region.chance_evenement_par_heure = 0.0
+	region.pixels_par_heure = 10.0
+	GameState.region = region
+	var destination := FicheSite.new()
+	destination.id = "destination_essai"
+	destination.type = GameConstants.TYPE_SITE.SITE
+
+	var carte: Node = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte)
+	equipe.voyage_depart = "depart_essai"
+	equipe.voyage_arrivee = "arrivee_essai"
+	equipe.voyage_distance_totale = 1000.0
+	equipe.voyage_distance_parcourue = 0.0
+	carte.set("_voyage_destination", destination)
+	carte.set("_voyage_heures_restantes", 10.0)
+
+	# --- 1. LE JET RATE (DD 999) : la route reste calme, et le son d'un événement mineur ne DOIT PAS jouer.
+	Son.tout_arreter()
+	carte.call("_faire_une_etape")
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"Un événement mineur RATÉ ne joue aucun son (la route est calme)"
+	)
+	_egal(Son.get_evenement_joue(), null, "…aucun flux d'événement n'a été demandé")
+
+	# --- 2. LE JET REUSSIT (DD 0) : l'événement est vécu, sa musique courte (ici le générique) joue.
+	evenement.dd = 0
+	ResourceSaver.save(evenement, chemin)
+	EvenementsVoyage.vider_le_cache()
+	Son.tout_arreter()
+	equipe.voyage_distance_parcourue = 0.0
+	carte.set("_voyage_heures_restantes", 10.0)
+	carte.call("_faire_une_etape")
+	_egal(
+		Son.get_evenement_joue(), configuration.son_evenement_mineur_generique,
+		"Un événement mineur RÉUSSI joue la musique des événements mineurs"
+	)
+
+	carte.queue_free()
+	await get_tree().process_frame
+	configuration.dossier_evenements_voyage = dossier_avant
+	EvenementsVoyage.vider_le_cache()
+	configuration.son_evenement_mineur_generique = mineur_avant
+	var dossier := DirAccess.open(sous_dossier)
+	if dossier != null:
+		for fichier in dossier.get_files():
+			DirAccess.remove_absolute(sous_dossier.path_join(fichier))
+	DirAccess.remove_absolute(sous_dossier)
+	DirAccess.remove_absolute(dossier_essai)
+	GameState.region = null
+	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	Options.chemin = Options.CHEMIN_DEFAUT
+	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+	GameState.reinitialiser_partie()
+	_fin("La carte : le son d'un événement mineur ne joue que si l'événement a réussi")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « Pour ce qui est générique dans la configuration ajoute pour les
+## replis : site_generic (pour les sites en exploration, pas pour les villes), event_major_generic (pour un
+## évènement majeur), event_minor_generic (un petit son pour les évènements mineurs) ».
+##
+## Le repli appartient à `Son` : chacun cède devant la musique de la fiche, et ne joue JAMAIS pour ce qui n'est
+## pas son cas (une ville ou un donjon ne prennent pas `son_site_generique`). Sans générique configuré, rien.
+func test_les_replis_generiques_de_la_carte() -> void:
+	_debut("Les replis génériques de la carte : site en exploration, événement majeur, événement mineur")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var site_avant: AudioStream = configuration.son_site_generique
+	var majeur_avant: AudioStream = configuration.son_evenement_majeur_generique
+	var mineur_avant: AudioStream = configuration.son_evenement_mineur_generique
+	var generique_site := _un_flux(0.2)
+	var generique_majeur := _un_flux(0.2)
+	var generique_mineur := _un_flux(0.2)
+	configuration.son_site_generique = generique_site
+	configuration.son_evenement_majeur_generique = generique_majeur
+	configuration.son_evenement_mineur_generique = generique_mineur
+	var propre := _un_flux(0.2)
+
+	# --- SITE EN EXPLORATION (point d'intérêt) : sa musique, sinon le générique de site.
+	var site := FicheSite.new()
+	site.id = "site_essai"
+	site.type = GameConstants.TYPE_SITE.SITE
+	Son.tout_arreter()
+	Son.musique_d_evenement_de_site(site)
+	_egal(Son.get_evenement_joue(), generique_site, "un site d'exploration sans musique joue son_site_generique")
+	site.musique = propre
+	Son.musique_d_evenement_de_site(site)
+	_egal(Son.get_evenement_joue(), propre, "…et sa propre musique l'emporte sur le générique")
+	# La musique de l'événement de RÉUSSITE passe avant celle du site (voir `FicheSite.evenement_reussite`).
+	var avec_reussite := FicheSite.new()
+	avec_reussite.id = "site_reussite_essai"
+	avec_reussite.type = GameConstants.TYPE_SITE.SITE
+	avec_reussite.musique = propre
+	avec_reussite.evenement_reussite = EvenementVoyage.new()
+	var musique_reussite := _un_flux(0.2)
+	avec_reussite.evenement_reussite.musique = musique_reussite
+	Son.musique_d_evenement_de_site(avec_reussite)
+	_egal(
+		Son.get_evenement_joue(), musique_reussite,
+		"la musique de l'événement de réussite l'emporte sur celle du site"
+	)
+	avec_reussite.evenement_reussite.musique = null
+	Son.musique_d_evenement_de_site(avec_reussite)
+	_egal(Son.get_evenement_joue(), propre, "…sans elle, c'est la musique du site qui revient")
+
+	# --- PAS POUR LES VILLES NI LES DONJONS : le générique de site n'est pas pour eux.
+	Son.tout_arreter()
+	var ville := FicheSite.new()
+	ville.type = GameConstants.TYPE_SITE.TOWN
+	Son.musique_d_evenement_de_site(ville)
+	_verifier(not Son.est_evenement_en_lecture(), "une ville ne joue jamais son_site_generique")
+	Son.musique_d_evenement_d_echec_de_site(ville)
+	_verifier(not Son.est_evenement_en_lecture(), "…pas même à l'échec d'une épreuve")
+	var donjon := FicheSite.new()
+	donjon.type = GameConstants.TYPE_SITE.DONJON
+	Son.musique_d_evenement_de_site(donjon)
+	_verifier(not Son.est_evenement_en_lecture(), "un donjon non plus")
+
+	# --- ÉCHEC D'UNE ÉPREUVE DE SITE : la musique de l'événement d'échec, sinon celle du site, sinon le générique.
+	var echec := FicheSite.new()
+	echec.id = "echec_essai"
+	echec.type = GameConstants.TYPE_SITE.SITE
+	echec.evenement_echec = EvenementVoyage.new()
+	Son.tout_arreter()
+	Son.musique_d_evenement_d_echec_de_site(echec)
+	_egal(Son.get_evenement_joue(), generique_site, "un échec de site sans musique joue son_site_generique")
+	var musique_d_echec := _un_flux(0.2)
+	echec.evenement_echec.musique = musique_d_echec
+	Son.musique_d_evenement_d_echec_de_site(echec)
+	_egal(Son.get_evenement_joue(), musique_d_echec, "la musique de l'événement d'échec l'emporte")
+	echec.evenement_echec.musique = null
+	echec.musique = propre
+	Son.musique_d_evenement_d_echec_de_site(echec)
+	_egal(Son.get_evenement_joue(), propre, "…sinon celle du site")
+
+	# --- ÉVÉNEMENT MAJEUR : sa musique, sinon son_evenement_majeur_generique.
+	Son.tout_arreter()
+	var majeur := EvenementVoyage.new()
+	Son.musique_d_evenement_majeur(majeur)
+	_egal(
+		Son.get_evenement_joue(), generique_majeur,
+		"un événement majeur sans musique joue son_evenement_majeur_generique"
+	)
+	majeur.musique = propre
+	Son.musique_d_evenement_majeur(majeur)
+	_egal(Son.get_evenement_joue(), propre, "…et sa propre musique l'emporte")
+
+	# --- ÉVÉNEMENT MINEUR (route calme) : sa musique, sinon son_evenement_mineur_generique.
+	Son.tout_arreter()
+	var mineur := EvenementVoyage.new()
+	Son.musique_d_evenement_mineur(mineur)
+	_egal(
+		Son.get_evenement_joue(), generique_mineur,
+		"un événement mineur sans musique joue son_evenement_mineur_generique"
+	)
+	mineur.musique = propre
+	Son.musique_d_evenement_mineur(mineur)
+	_egal(Son.get_evenement_joue(), propre, "…et sa propre musique l'emporte")
+
+	# --- SANS GÉNÉRIQUE CONFIGURÉ : rien n'est joué.
+	configuration.son_site_generique = null
+	configuration.son_evenement_majeur_generique = null
+	configuration.son_evenement_mineur_generique = null
+	Son.tout_arreter()
+	var nu := FicheSite.new()
+	nu.type = GameConstants.TYPE_SITE.SITE
+	Son.musique_d_evenement_de_site(nu)
+	_verifier(not Son.est_evenement_en_lecture(), "sans générique configuré, un site d'exploration ne joue rien")
+	Son.musique_d_evenement_majeur(EvenementVoyage.new())
+	_verifier(not Son.est_evenement_en_lecture(), "sans générique configuré, un événement majeur ne joue rien")
+	Son.musique_d_evenement_mineur(EvenementVoyage.new())
+	_verifier(not Son.est_evenement_en_lecture(), "sans générique configuré, un événement mineur ne joue rien")
+
+	configuration.son_site_generique = site_avant
+	configuration.son_evenement_majeur_generique = majeur_avant
+	configuration.son_evenement_mineur_generique = mineur_avant
+	_fin("Les replis génériques de la carte : site en exploration, événement majeur, événement mineur")
 	Son.tout_arreter()

@@ -449,6 +449,10 @@ func _on_fabriquer(id_recette: String, fabricant: FicheEntite) -> void:
 	var fabrication := Artisanat.tenter(fabricant, recette, membres)
 	if label_message != null:
 		label_message.text = str(fabrication["texte"])
+	# Le SON GÉNÉRIQUE DE LA FABRICATION (configuration du jeu, voir `ConfigurationPartie.son_fabrication`) : une
+	# recette ratée est déjà annoncée par son texte, elle ne sonne pas la réussite.
+	if bool(fabrication.get("reussi", false)):
+		Son.jouer_son(ConfigurationPartie.get_active().son_fabrication)
 	# On enregistre après avoir fabriqué. `sauvegarder_partie` obéit au mode : en hardcore elle écrit, en manuel
 	# elle ne fait rien — comme les autres écritures du camp, d'où l'absence de condition ici.
 	GameState.sauvegarder_partie()
@@ -970,6 +974,10 @@ func _on_camper_pressed() -> void:
 	# Une nuit passe : le camp s'achève à l'aube, et les capacités du jour reviennent
 	GameState.dormir_une_nuit()
 	GameState.sauvegarder_partie()
+	# Le SON GÉNÉRIQUE DU REPOS AU CAMPEMENT (configuration du jeu, voir `ConfigurationPartie.son_repos_campement`),
+	# posé PAR-DESSUS la musique de l'étage : celle-ci baisse en fondu le temps qu'il joue, puis remonte
+	# (voir `Son.jouer_son_sur_la_musique`), comme le repos de l'auberge.
+	Son.jouer_son_sur_la_musique(ConfigurationPartie.get_active().son_repos_campement)
 
 	# Une fois campé, le bloc de campement s'efface : c'est le geste qui le fait disparaître, pas l'ouverture de
 	# l'écran, et la place revient à ce qu'on vient y faire (boire, préparer ses sorts, fabriquer). `ouvrir()`

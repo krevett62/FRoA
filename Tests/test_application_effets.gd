@@ -631,7 +631,7 @@ func test_le_detail_d_un_jet_de_sauvegarde_d20_dit_les_nombres() -> void:
 
 	# Et la phrase, qui est ce que l'auteur LIT dans le combat.
 	var phrase := JournalDeCombat.detail_de_la_sauvegarde(details)
-	_verifier(phrase.contains(JournalDeCombat.MOT_DU_JET), "La phrase nomme le jet")
+	_verifier(phrase.contains(Traduction.texte(JournalDeCombat.MOT_DU_JET)), "La phrase nomme le jet")
 	_verifier(phrase.contains("Vigueur"), "… la sauvegarde qui a encaissé")
 	_verifier(phrase.contains("DD"), "… et la difficulté qu'il fallait atteindre")
 	_egal(
@@ -676,7 +676,7 @@ func test_resister_a_un_effet_ne_se_raconte_pas_comme_une_esquive() -> void:
 		"… et jamais qu'elle esquive : un poison ne s'esquive pas, il se subit (l'auteur, 16 déc. 2026)"
 	)
 	_verifier(
-		ligne.contains(JournalDeCombat.MOT_DU_JET),
+		ligne.contains(Traduction.texte(JournalDeCombat.MOT_DU_JET)),
 		"… et elle donne le jet avec ses nombres, au lieu de le taire"
 	)
 

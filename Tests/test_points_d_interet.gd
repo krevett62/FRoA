@@ -1135,3 +1135,235 @@ func test_un_lieu_tire_aussi_dans_sa_liste_aleatoire() -> void:
 	carte.queue_free()
 	_rendre_les_sauvegardes()
 	_fin("Un lieu tire aussi dans sa liste aléatoire, avec ses poids et sa chance")
+
+
+## ==============================================================================
+## 11. L'ÉVÉNEMENT DE RÉUSSITE — LE PENDANT DE L'ÉVÉNEMENT D'ÉCHEC
+## ==============================================================================
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « j'ai remarqué sur les sites qu'on a uniquement un évènement
+## echec, on ne peut pas paramétrer la même chose pour réussite (ou juste visite s'il n'y a pas de test) ».
+##
+## `FicheSite.evenement_reussite` est le pendant exact de `evenement_echec` : un `EvenementVoyage` qui résout le
+## lieu au succès de l'épreuve ou à la simple visite — texte, effets sur la troupe, or, objets, ressources,
+## combat, musique. Renseigné, il REMPLACE geste, gain et rencontre ; vide, rien ne change.
+func test_l_evenement_de_reussite_resout_le_lieu() -> void:
+	_debut("Un événement de réussite résout le lieu, comme l'événement d'échec")
+	_isoler_sauvegardes()
+
+	var temoin := FicheEntite.new()
+	temoin.nom = "Témoin"
+	temoin.pv_max = 30
+	temoin.pv_actuels = 10
+	var membres: Array[FicheEntite] = [temoin]
+
+	# --- Ce que l'événement de réussite porte : tout le vocabulaire de l'échec, plus le gain de ressources.
+	var reussite := EvenementVoyage.new()
+	reussite.nom = "La stèle se lit"
+	reussite.texte = "Les glyphes s'éclairent."
+	var soin := EffetCapacite.new()
+	soin.type = GameConstants.Effect.HEAL
+	soin.cible_stat = GameConstants.EffectTarget.HP
+	soin.formule = "3"
+	var ses_effets: Array[EffetCapacite] = [soin]
+	reussite.effets = ses_effets
+	reussite.or_gain = "7"
+	reussite.objet_gagne = [FicheItem.new()]
+	reussite.gain = {"ressource": GameConstants.RESSOURCE_CAMP, "formule": "2"}
+	reussite.surprise_possible = false
+
+	var stele := _site("stele_d_essai", GameConstants.TYPE_SITE.SITE)
+	stele.evenement_reussite = reussite
+	# Ce que le lieu déclarait par ailleurs est REMPLACÉ : un geste qui mord, un gain de site, une rencontre de
+	# site. Aucun des trois ne doit se produire.
+	stele.geste = FichePlaceable.new()
+	var morsure := EffetCapacite.new()
+	morsure.type = GameConstants.Effect.DAMAGE
+	morsure.cible_stat = GameConstants.EffectTarget.HP
+	morsure.formule = "5"
+	var effets_du_geste: Array[EffetCapacite] = [morsure]
+	stele.geste.effets_utilisation = effets_du_geste
+	var gain_du_site: Array[Dictionary] = [{"ressource": GameConstants.RESSOURCE_BRICOLAGE, "formule": "9"}]
+	stele.gain = gain_du_site
+	stele.rencontre = FicheRencontre.new()
+	stele.surprise_possible = true
+
+	_verifier(PointInteret.est_utile(stele), "Un lieu qui n'a qu'un événement de réussite est utile")
+
+	var retour := PointInteret.agir(stele, membres, GameState.get_regles())
+	var logs: Array[String] = retour["logs"]
+	_verifier(not logs.is_empty(), "L'événement de réussite est raconté : %s" % str(logs))
+	_egal(temoin.pv_actuels, 13, "…son effet de soin s'applique à la troupe")
+	_egal(int(retour["or"]), 7, "…son or vient dans le retour")
+	_egal((retour["objets"] as Array).size(), 1, "…son objet aussi")
+	_egal(
+		int((retour["ressources"] as Dictionary).get(GameConstants.RESSOURCE_CAMP, 0)), 2,
+		"…et son gain de ressources"
+	)
+	_egal(
+		int((retour["ressources"] as Dictionary).get(GameConstants.RESSOURCE_BRICOLAGE, 0)), 0,
+		"⚠️ le gain du site est remplacé, pas cumulé"
+	)
+	_verifier(temoin.pv_actuels > 0, "…et le geste qui mord ne s'est pas appliqué")
+	_egal(
+		PointInteret.get_la_rencontre(stele), null,
+		"la rencontre du site est remplacée par celle de l'événement (aucune ici)"
+	)
+	_verifier(PointInteret.est_consomme_au_geste(stele), "sans combat dans l'événement, le lieu est consommé au geste")
+	var gain_du_lieu := PointInteret.donner_le_gain(stele)
+	var gain_du_lieu_logs: Array[String] = gain_du_lieu["logs"]
+	var gain_du_lieu_ressources: Dictionary = gain_du_lieu["ressources"]
+	_egal(int(gain_du_lieu["or"]), 0, "le gain du site ne vient plus en plus de l'événement (ni or)")
+	_verifier(gain_du_lieu_ressources.is_empty(), "…ni ressources")
+	_verifier(gain_du_lieu_logs.is_empty(), "…ni ligne de journal")
+
+	# --- Une rencontre DANS l'événement de réussite : c'est elle le combat du lieu, et elle a sa surprise à elle.
+	var embusque := EvenementVoyage.new()
+	embusque.rencontre = FicheRencontre.new()
+	embusque.surprise_possible = false
+	var tombe := _site("tombe_d_essai", GameConstants.TYPE_SITE.SITE)
+	tombe.evenement_reussite = embusque
+	_verifier(
+		not PointInteret.est_consomme_au_geste(tombe),
+		"un événement de réussite à combat se consomme après la victoire"
+	)
+	_egal(PointInteret.get_la_rencontre(tombe), embusque.rencontre, "…et c'est sa rencontre qui est proposée")
+	_verifier(not PointInteret.la_rencontre_surprend(tombe), "…avec son propre surprise_possible")
+	var retour_combat := PointInteret.agir(tombe, membres, GameState.get_regles())
+	_egal(retour_combat["rencontre"], embusque.rencontre, "le retour de la réussite transporte la rencontre")
+	_verifier(not bool(retour_combat["surprise_possible"]), "…et sa surprise")
+
+	# --- Sans événement de réussite : rien ne change (le geste et la rencontre du site parlent comme avant).
+	var ancien := _site("ancien_d_essai", GameConstants.TYPE_SITE.SITE)
+	ancien.rencontre = FicheRencontre.new()
+	ancien.surprise_possible = false
+	_verifier(not PointInteret.est_consomme_au_geste(ancien), "un lieu à rencontre (sans événement) attend la victoire")
+	_egal(PointInteret.get_la_rencontre(ancien), ancien.rencontre, "…et propose sa rencontre")
+	_verifier(not PointInteret.la_rencontre_surprend(ancien), "…avec sa surprise à lui")
+
+	_rendre_les_sauvegardes()
+	_fin("Un événement de réussite résout le lieu, comme l'événement d'échec")
+
+
+## Le BRANCHEMENT de la carte : c'est elle qui verse ce que le retour de la réussite promet (or, ressources,
+## objets), marque le lieu consommé, ou pose son combat quand l'événement de réussite en porte un.
+func test_la_carte_applique_l_evenement_de_reussite() -> void:
+	_debut("La carte verse ce que l'événement de réussite promet et pose son combat")
+	_isoler_sauvegardes()
+	_equipe()
+
+	var stele := _site("stele_carte_essai", GameConstants.TYPE_SITE.SITE)
+	var reussite := EvenementVoyage.new()
+	reussite.nom = "La stèle se lit"
+	reussite.or_gain = "7"
+	reussite.gain = {"ressource": GameConstants.RESSOURCE_CAMP, "formule": "2"}
+	stele.evenement_reussite = reussite
+
+	var or_avant := GameState.gold
+	var camp_avant := GameState.get_ressource(GameConstants.RESSOURCE_CAMP)
+	var carte := _carte()
+	GameState.site_actuel = stele
+	carte.call("_rafraichir_les_commandes")
+	var bouton := _bouton_entrer(carte)
+	_verifier(bouton != null, "La carte a bien son bouton d'entrée")
+	if bouton == null:
+		carte.queue_free()
+		_rendre_les_sauvegardes()
+		_fin("La carte verse ce que l'événement de réussite promet et pose son combat")
+		return
+
+	bouton.pressed.emit()
+	_egal(GameState.gold, or_avant + 7, "L'or de l'événement de réussite est versé à la bourse")
+	_egal(
+		GameState.get_ressource(GameConstants.RESSOURCE_CAMP), camp_avant + 2,
+		"…et son gain de ressources à la réserve"
+	)
+	_verifier(GameState.usages_sites.has("stele_carte_essai"), "…et le lieu est consommé (il a été vécu)")
+	_verifier(
+		str(carte.get("journal_voyage")).contains("La stèle se lit"),
+		"…et le journal dit son nom : %s" % str(carte.get("journal_voyage"))
+	)
+
+	# Un événement de réussite qui porte une rencontre : le combat est proposé, le lieu attend la victoire.
+	var autre := _site("stele_combat_essai", GameConstants.TYPE_SITE.SITE)
+	var embusque := EvenementVoyage.new()
+	embusque.rencontre = FicheRencontre.new()
+	embusque.surprise_possible = false
+	autre.evenement_reussite = embusque
+	GameState.site_actuel = autre
+	carte.call("_rafraichir_les_commandes")
+	var bouton_autre := _bouton_entrer(carte)
+	_verifier(bouton_autre != null, "La carte a bien son bouton pour l'autre lieu")
+	if bouton_autre != null:
+		bouton_autre.pressed.emit()
+		_verifier(
+			carte.get("_combat_en_attente") != null,
+			"la rencontre de l'événement de réussite est proposée, jamais imposée"
+		)
+		_egal(
+			GameState.butin_en_attente, "stele_combat_essai",
+			"…et la partie retient quel lieu attend son combat"
+		)
+		_verifier(
+			not GameState.usages_sites.has("stele_combat_essai"),
+			"…et ce lieu-là n'est pas encore consommé"
+		)
+
+	carte.queue_free()
+	_rendre_les_sauvegardes()
+	_fin("La carte verse ce que l'événement de réussite promet et pose son combat")
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « le journal doit défiler automatiquement vers sa dernière ligne
+## quand il devient grand ».
+##
+## Le journal de la carte est un `Label` dans un `ScrollContainer` (`Defilement`) : à chaque affichage, le
+## défilement redescend sur la dernière ligne — en différé, car la barre ne connaît sa hauteur qu'après la mise
+## en page (même geste que le journal du donjon, `Dungeon._mettre_le_journal_en_bas`). Un journal court reste en
+## haut.
+func test_le_journal_de_la_carte_defile_jusqu_a_la_derniere_ligne() -> void:
+	_debut("Le journal de la carte défile jusqu'à sa dernière ligne")
+	_isoler_sauvegardes()
+	_equipe()
+	var carte := _carte()
+	var defilement := carte.get("defilement_journal") as ScrollContainer
+	_verifier(defilement != null, "La carte a bien sa zone de défilement")
+	if defilement == null:
+		carte.queue_free()
+		_rendre_les_sauvegardes()
+		_fin("Le journal de la carte défile jusqu'à sa dernière ligne")
+		return
+
+	var lignes: Array[String] = []
+	for i in 120:
+		lignes.append("Ligne %d du journal de voyage" % i)
+	carte.call("_afficher_journal", lignes)
+	# Le défilement se fait en différé : deux frames laissent la mise en page et la barre se calculer.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var barre := defilement.get_v_scroll_bar()
+	_verifier(
+		barre.max_value > 0.0,
+		"Avec 120 lignes, le journal dépasse la zone (max_value=%.1f)" % barre.max_value
+	)
+	_verifier(
+		defilement.scroll_vertical > 0,
+		"…et le défilement est descendu (scroll_vertical=%d)" % defilement.scroll_vertical
+	)
+	_verifier(
+		float(defilement.scroll_vertical) >= barre.max_value - barre.page - 1.0,
+		"…jusqu'en bas, sur la dernière ligne (scroll=%d, bas=%d)" % [
+			defilement.scroll_vertical, int(barre.max_value - barre.page)
+		]
+	)
+
+	# Un petit journal tient dans la zone : rien à dépasser, le défilement reste en haut.
+	var courtes: Array[String] = ["Une seule ligne."]
+	carte.call("_afficher_journal", courtes)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_egal(defilement.scroll_vertical, 0, "Un journal court reste en haut")
+
+	carte.queue_free()
+	_rendre_les_sauvegardes()
+	_fin("Le journal de la carte défile jusqu'à sa dernière ligne")

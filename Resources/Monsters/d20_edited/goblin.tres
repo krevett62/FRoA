@@ -15,6 +15,7 @@ formule = "1d6+2"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_dpr4g"]
@@ -37,6 +38,7 @@ formule = "1d6+2"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_jpt0n"]
@@ -81,4 +83,3 @@ degats = "1d6+2"
 type_effet = 0
 "capacites_innées" = Array[ExtResource("1_5x8j2")]([SubResource("Resource_dpr4g"), SubResource("Resource_jpt0n"), SubResource("Resource_dq4ov")])
 xp_donnee = 50
-goldvalue = "0"

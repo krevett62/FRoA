@@ -1668,7 +1668,7 @@ func test_le_duel_ne_montre_que_les_sprites_et_range_ses_infos_dans_sa_bande() -
 				"…et celle de magie, écrite par la même règle"
 			)
 		_verifier(
-			_la_bande_ecrit(bande, PopupDuCoup.MOT_DE_DEGATS),
+			_la_bande_ecrit(bande, Traduction.texte(PopupDuCoup.MOT_DE_DEGATS)),
 			"…et les chiffres du coup (les dégâts au moins, quel que soit le système de règles)"
 		)
 
@@ -2490,12 +2490,14 @@ func test_le_journal_d_un_coup_est_celui_du_combat_classique() -> void:
 		return
 
 	# ⭐⭐⭐ LE CŒUR DE LA DEMANDE DE L'AUTEUR : LE DÉ. Sans lui, le joueur ne sait pas sur quoi son coup s'est joué.
+	# ⚠️ `MOT_DU_JET` est une CLÉ de traduction (voir `JournalDeCombat`) : le mot réellement écrit est son texte.
+	var mot_du_jet: String = Traduction.texte(JournalDeCombat.MOT_DU_JET)
 	_verifier(
-		str(chiffres[0]).begins_with("%s " % JournalDeCombat.MOT_DU_JET),
+		str(chiffres[0]).begins_with("%s " % mot_du_jet),
 		"Le DÉ est écrit dans le journal (« %s »)" % chiffres[0]
 	)
 	_verifier(
-		str(chiffres[0]).replace("%s " % JournalDeCombat.MOT_DU_JET, "").is_valid_int(),
+		str(chiffres[0]).replace("%s " % mot_du_jet, "").is_valid_int(),
 		"…et c'est bien un nombre (« %s »)" % chiffres[0]
 	)
 	# ⭐⭐⭐ LES DEUX ÉTIQUETTES SUIVENT LE SYSTÈME **ET LA STATISTIQUE JOUÉE** (5 janv. 2027 — retour de l'auteur :
@@ -5291,6 +5293,10 @@ func test_une_attaque_de_base_de_zone_prend_ce_qui_est_dans_sa_zone() -> void:
 	var attaque := _un_pouvoir_de_degats(4)
 	attaque.nom = "Zone de l'essai"
 	attaque.basic_attack = true
+	# ⚠️ SANS JET DE TOUCHE (`no_attack`) : l'essai mesure QUI la zone prend, pas si le dé touche — comme les
+	# capacités de zone du catalogue. Depuis que le jet de touche commande les effets de base (30 déc. 2026), un
+	# raté sur ce dé laisserait les héros intacts et l'essai rougirait au hasard.
+	attaque.no_attack = true
 	# ⭐⭐⭐ LA ZONE, TELLE QUE LE PLATEAU LA LIT : la forme et la taille d'un côté, le filtre de l'autre
 	# (`cible_plateau` — self, ally, enemy, all). L'énuméré `cible` du classeur n'entre pas dans ce choix (voir
 	# `_le_pouvoir_peut_viser`).
@@ -5776,6 +5782,10 @@ func test_une_attaque_de_base_en_cone_se_vise_et_prend_la_bonne_direction() -> v
 	var cone := _un_pouvoir_de_degats(0)
 	cone.nom = "Cône de l'essai"
 	cone.basic_attack = true
+	# ⚠️ SANS JET DE TOUCHE (`no_attack`), comme l'essai voisin : c'est la DIRECTION du cône qu'on mesure, pas le
+	# dé de touche (qui, raté, laisserait tout le monde intact depuis que le jet de touche commande les effets de
+	# base — 30 déc. 2026).
+	cone.no_attack = true
 	cone.forme_de_zone = GameConstants.FormeDeZone.CONE
 	cone.taille_de_zone = 3
 	cone.cible_plateau = GameConstants.Target.ENEMY

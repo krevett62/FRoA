@@ -310,13 +310,51 @@ static func resoudre_un_coup(
 			rapport["soins"] = defenseur.rendre_pv(resultat.soins)
 	rapport["tombe"] = not defenseur.est_vivant()
 	# LES SONS DU COUP : l'impact de l'arme tenue (`FicheItem.son_impact`), sinon l'attaque naturelle de la
-	# créature (`FicheEntite.son_impact`) ; puis la cible blessée ou qui tombe. Un coup RATÉ ne joue aucun impact.
-	# Écrit ici, dans la couche partagée, pour que les DEUX écrans de combat sonnent pareil (voir `Son`).
+	# créature (`FicheEntite.son_impact`), sinon le générique de la configuration ; le son de CRITIQUE en plus
+	# (générique) ; puis la cible blessée, si elle survit. Un coup RATÉ ne joue aucun impact : il joue le son de
+	# raté générique (`ConfigurationPartie.son_esquive_generique`), s'il est configuré. L'écrit est ici, dans la
+	# couche partagée, pour que les DEUX écrans de combat sonnent pareil (voir `Son`). La MORT de la cible n'est pas
+	# ici : elle se joue dans `FicheEntite.tomber_si_mort`, le seul endroit où elle s'inscrit (et qui choisit entre
+	# le son de la fiche et le générique personnage / monstre).
 	if bool(rapport["touche"]):
-		var arme := attaquant.get_arme_equipee()
-		Son.jouer_son(arme.son_impact if arme != null and arme.son_impact != null else attaquant.son_impact)
-		Son.jouer_son(defenseur.son_mort if bool(rapport["tombe"]) else defenseur.son_blessure)
+		# L'arme tenue l'emporte, l'attaque naturelle de la créature ensuite, le générique de la configuration en
+		# dernier repli : voir `Son.jouer_le_son_d_impact`.
+		Son.jouer_le_son_d_impact(attaquant.get_arme_equipee(), attaquant)
+		if bool(rapport["critique"]):
+			Son.jouer_le_son_de_coup_critique()
+		if not bool(rapport["tombe"]):
+			Son.jouer_son(defenseur.son_blessure)
+	else:
+		Son.jouer_le_son_de_coup_rate()
 	return rapport
+
+
+## LE SORT A-T-IL PORTÉ ? — Vrai dès qu'AU MOINS UNE cible du rapport de `lancer_une_capacite` a réellement reçu
+## quelque chose : des dégâts, des soins, une réserve entamée ou empruntée, la mort, un état posé, ou une ligne
+## d'effet non résistée qui a dit quelque chose (un renfort, un dissipe). Faux quand tout a raté ou que toutes les
+## cibles ont résisté — c'est ce que les écrans demandent avant de jouer le son d'effet d'une capacité : un sort
+## raté ne sonne pas son effet.
+static func le_sort_a_porte(rapport: Dictionary) -> bool:
+	if rapport.is_empty() or not bool(rapport.get("valide", false)):
+		return false
+	for entree in (rapport.get("par_cible", []) as Array):
+		var detail: Dictionary = entree
+		if bool(detail.get("resiste", false)):
+			continue
+		if bool(detail.get("etat_pose", false)):
+			return true
+		var resultat: ResultatAttaque = detail.get("resultat", null)
+		if resultat != null and resultat.a_touche() and (resultat.degats > 0 or resultat.soins > 0):
+			return true
+		for ligne in (detail.get("lignes", []) as Array):
+			if int(ligne.get("degats", 0)) > 0 or int(ligne.get("soins", 0)) > 0 \
+					or int(ligne.get("perdu", 0)) > 0 or int(ligne.get("temporaires", 0)) > 0 \
+					or bool(ligne.get("mort", false)) \
+					or not (ligne.get("etats_poses", PackedStringArray()) as PackedStringArray).is_empty():
+				return true
+			if not bool(ligne.get("resiste", false)) and not (ligne.get("phrases", []) as Array).is_empty():
+				return true
+	return false
 
 
 ## Ce qu'un POUVOIR fait à quelqu'un par la voie du classeur (d100) : sa VALEUR vient de ses COLONNES
@@ -646,8 +684,9 @@ static func lancer_une_capacite(
 	# Engine/combat/ia_specifiques.gd). La porte est ici pour que le couloir et le plateau se comportent pareil ; sans
 	# patron, elle ne fait que traverser.
 	if PatronsDeCapacite.executer(cap, lanceur, cibles_retenues, regles, rapport):
-		# Le patron a tout fait : le son de LANCEMENT de la capacité (`FicheCapacite.son`) part quand même.
-		Son.jouer_son(cap.son)
+		# Le patron a tout fait : le son de LANCEMENT de la capacité part quand même (`FicheCapacite.son`, sinon le
+		# générique de la configuration — voir `Son.jouer_le_son_de_cast`).
+		Son.jouer_le_son_de_cast(cap)
 		return rapport
 	# Le d100 passe par la même voie que le d20 : le classeur d100 range la valeur d'un pouvoir dans SES COLONNES
 	# (ReglesD100.resoudre_capacite), pas dans ses effets.
@@ -677,10 +716,10 @@ static func lancer_une_capacite(
 		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
 	rapport["valide"] = true
 	rapport["niveau_slot"] = niveau_depense
-	# Le SON DE LANCEMENT de la capacité (le « cast », voir `FicheCapacite.son`) : le coût est payé et il y a une
-	# cible, le sort part donc réellement. Une capacité qui n'a rien coûté ni rien lancé (refus au-dessus) n'a
-	# rien sonné. Point unique pour les deux écrans de combat.
-	Son.jouer_son(cap.son)
+	# Le SON DE LANCEMENT de la capacité (le « cast », voir `FicheCapacite.son`, sinon le générique de la
+	# configuration) : le coût est payé et il y a une cible, le sort part donc réellement. Une capacité qui n'a rien
+	# coûté ni rien lancé (refus au-dessus) n'a rien sonné. Point unique pour les deux écrans de combat.
+	Son.jouer_le_son_de_cast(cap)
 
 	var phrases: Array[String] = []
 	var par_cible: Array[Dictionary] = []
@@ -833,17 +872,20 @@ static func lancer_une_capacite(
 		# qui est une règle et vit encore dans l'écran. L'ORDRE DES DÉS NE DOIT PAS BOUGER : tout paramètre nouveau
 		# s'ajoute à la FIN et en OPTIONNEL (le premier est `les_heros`).
 		var effets: Array[EffetCapacite] = []
-		# SUR UN POUVOIR DU CLASSEUR QUI DÉCLARE UN JET DE TOUCHE, LE JET COMMANDE TOUT : l'effet de mort du classeur
-		# (« Death ») vit dans les EFFETS DE BASE de la fiche, et ceux-là s'appliquent TOUJOURS — « toujours ceux de
-		# base, plus ceux de touche ou de raté » (voir get_effets_pour). C'est vrai d'une capacité du d20, dont
-		# l'effet ne dépend d'aucun jet ; ça ne l'est pas d'un pouvoir du classeur, où TOUT — dégâts, état, mort —
-		# dépend de son seuil de touche. Toucher est donc la porte, comme pour l'état (voir le pas 4 plus bas).
+		# SUR UNE CAPACITÉ QUI DEMANDE UN JET DE TOUCHE, LE JET COMMANDE TOUT : ses effets de BASE ne partent que
+		# s'il TOUCHE — l'effet de mort d'un pouvoir du CLASSEUR (qui déclare une touche dans ses paramètres), mais
+		# aussi les dégâts d'un sort d'ATTAQUE du d20 (`is_spell_attack`, y compris une attaque de base) : Fire Bolt
+		# range son 1d10 de feu dans `effets`, le jet d'attaque décide s'il s'applique. Sans cette porte, un sort
+		# d'attaque RATÉ infligeait quand même ses dégâts (constaté par l'auteur le 30 déc. 2026 : « mon mage a
+		# lancé un firebolt, a raté son coup mais il a quand même infligé des dégâts »). Toucher est donc la porte,
+		# comme pour l'état (voir le pas 4 plus bas).
 		#
-		# Seuls les effets de RATÉ gardent leur place — ils sont écrits pour ça — et un pouvoir qui ne déclare aucun
-		# jet de touche ne change pas.
-		var le_classeur_le_fait_tirer := cap.parametres_d100 != null \
-			and cap.parametres_d100.declare_une_touche()
-		if not touche and le_classeur_le_fait_tirer:
+		# Seuls les effets de RATÉ (`effets_miss`) gardent leur place — ils sont écrits pour ça — et une capacité qui
+		# ne fait AUCUN jet de touche (boule de feu, souffle, soin : `touche` reste vrai) garde tous ses effets de
+		# base comme avant (`get_effets_pour`).
+		var jet_de_touche := (cap.parametres_d100 != null and cap.parametres_d100.declare_une_touche()) \
+			or detail["resultat"] != null
+		if not touche and jet_de_touche:
 			effets = cap.effets_miss.duplicate()
 		else:
 			effets = cap.get_effets_pour(touche)

@@ -320,6 +320,8 @@ func _on_payer_pressed() -> void:
 
 	# C'est l'écran qui paie : les règles se contentent d'annoncer le coût (comme l'auberge).
 	GameState.gold = maxi(0, GameState.gold - int(rapport["cout"]))
+	# Le SON GÉNÉRIQUE DU SACREMENT (configuration du jeu, voir `ConfigurationPartie.son_sacrement`).
+	Son.jouer_son(ConfigurationPartie.get_active().son_sacrement)
 	_ecrire_message(str(rapport["message"]), true)
 	_rafraichir()
 	# Un sacrement coûte de l'or et laisse une trace : on sauvegarde tout de suite.

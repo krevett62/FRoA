@@ -19,6 +19,7 @@ static func est_utile(site: FicheSite) -> bool:
 		not site.ecran.strip_edges().is_empty()
 		or not site.texte_action.strip_edges().is_empty()
 		or site.geste != null
+		or site.evenement_reussite != null
 		or site.rencontre != null
 		or not site.gain.is_empty()
 		or site.a_un_gain_aleatoire()
@@ -108,8 +109,31 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 		"ressources": {} as Dictionary,
 		"or": 0,
 		"objets": [] as Array[FicheItem],
+		# Ce qu'un événement de RÉUSSITE peut entraîner, le même vocabulaire que celui d'un échec ou d'une
+		# étape de route (voir `PointInteret.tester` et `Voyage.appliquer_evenement`).
+		"rencontre": null,
+		"surprise_possible": true,
+		"statut_du_combat": "",
 	}
 	if site == null:
+		return retour
+	# L'ÉVÉNEMENT DE RÉUSSITE (ou de simple visite) : quand la fiche en déclare un, c'est LUI qui résout le lieu —
+	# il remplace le geste, le gain et la rencontre (voir FicheSite.evenement_reussite). Le même vocabulaire que
+	# l'échec : texte, effets sur la troupe, statut, or, objets, combat — plus son `gain` de ressources, celui des
+	# événements de route calme. Tout revient à l'appelant par ce dictionnaire, pour qu'il l'applique d'un coup.
+	if site.evenement_reussite != null:
+		var evenement := Voyage.appliquer_evenement(site.evenement_reussite, membres)
+		var logs_reussite: Array[String] = retour["logs"]
+		for ligne in evenement.get("logs", []):
+			logs_reussite.append(ligne)
+		retour["or"] = int(evenement.get("or", 0))
+		var objets_reussite: Array[FicheItem] = retour["objets"]
+		for objet in evenement.get("objets", []):
+			objets_reussite.append(objet)
+		retour["rencontre"] = evenement.get("rencontre", null)
+		retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
+		retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
+		Voyage.appliquer_un_gain(site.evenement_reussite.gain, retour)
 		return retour
 	if site.geste != null:
 		var logs: Array[String] = retour["logs"]
@@ -136,6 +160,10 @@ static func donner_le_gain(site: FicheSite) -> Dictionary:
 	}
 	if site == null:
 		return retour
+	# Un événement de réussite porte son propre gain, versé avec lui par `agir` : il n'y a rien de plus à donner
+	# ici (le gain du site — fixe et aléatoire — est remplacé, comme son geste et sa rencontre).
+	if site.evenement_reussite != null:
+		return retour
 	if not site.gain.is_empty():
 		Voyage.appliquer_un_gain(site.gain, retour)
 	var tirables := site.get_gains_tirables()
@@ -158,7 +186,28 @@ static func donner_le_gain(site: FicheSite) -> Dictionary:
 static func est_consomme_au_geste(site: FicheSite) -> bool:
 	if site == null:
 		return false
-	return site.rencontre == null
+	return get_la_rencontre(site) == null
+
+
+## LA RENCONTRE DU LIEU : celle de son événement de réussite (`EvenementVoyage.rencontre`) quand la fiche en
+## déclare un — c'est lui qui résout le lieu, et `FicheSite.rencontre` est alors ignorée —, sinon celle du lieu
+## (`FicheSite.rencontre`). null = aucun combat.
+static func get_la_rencontre(site: FicheSite) -> FicheRencontre:
+	if site == null:
+		return null
+	if site.evenement_reussite != null:
+		return site.evenement_reussite.rencontre
+	return site.rencontre
+
+
+## La rencontre du lieu peut-elle surprendre ? Celle de l'événement de réussite porte son propre
+## `surprise_possible`, sinon c'est celui du lieu (`FicheSite.surprise_possible`).
+static func la_rencontre_surprend(site: FicheSite) -> bool:
+	if site == null:
+		return true
+	if site.evenement_reussite != null:
+		return site.evenement_reussite.surprise_possible
+	return site.surprise_possible
 
 
 ## Inscrit l'usage dans la partie : l'heure du geste, en minutes de jeu. C'est ce qui rend `usage_unique` et

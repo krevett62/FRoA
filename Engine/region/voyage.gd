@@ -439,7 +439,14 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 			if not effet.s_applique_a_l_entite(cible):
 				continue
 			var lignes := PackedStringArray()
-			if effet.type == GameConstants.Effect.DAMAGE:
+			# ⚠️ SEULS LES DÉGÂTS AUX PV passent par le chemin direct ci-dessous. Un effet DAMAGE qui
+			# vise une AUTRE cible — la FATIGUE notamment (cible_stat = FATIGUE) — n'est pas une
+			# blessure : il passe par la porte du hors-combat (FicheEntite.appliquer_effet_hors_combat),
+			# qui sait déjà ce que « DAMAGE + FATIGUE » veut dire (la faire monter, et un HEAL la faire
+			# redescendre). Sans cette garde, l'épreuve ratée d'un lieu qui donne de la fatigue retirait
+			# des PV (tombe_du_royaume.tres, 30 déc. 2026).
+			if effet.type == GameConstants.Effect.DAMAGE \
+					and effet.cible_stat == GameConstants.EffectTarget.HP:
 				# Hors combat, le moteur refuse les dégâts (personne à frapper) : une mésaventure
 				# de route frappe donc directement les points de vie, mais en passant par la
 				# mitigation : une pluie glaciale ne mord pas un personnage protégé du froid.

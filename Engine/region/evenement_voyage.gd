@@ -128,7 +128,7 @@ func get_resume() -> String:
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_COMBAT"))
 	for effet in effets:
 		if effet != null:
-			morceaux.append(_nom_effet(effet.type))
+			morceaux.append(_nom_effet(effet))
 	if not statut_inflige.is_empty():
 		var nom_etat := Statuts.get_nom(statut_inflige) if Statuts.existe(statut_inflige) else statut_inflige
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_ETAT") % nom_etat)
@@ -137,14 +137,53 @@ func get_resume() -> String:
 	return ", ".join(morceaux)
 
 
-## Libellé français d'un effet, pour le résumé et l'inspecteur
-static func _nom_effet(type: GameConstants.Effect) -> String:
-	match type:
-		GameConstants.Effect.DAMAGE: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BLESSURE")
-		GameConstants.Effect.HEAL: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_SOINS")
-		GameConstants.Effect.BOOST: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BENEDICTION")
-		GameConstants.Effect.CURSE: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_MALEDICTION")
+## Libellé français d'un effet, pour le résumé et l'inspecteur. La NATURE vient du TYPE
+## (« blessure », « soins », « bénédiction », « malédiction ») et CE QU'ELLE TOUCHE vient de sa
+## `cible_stat` : des dégâts aux PV restent une « blessure », mais des dégâts de fatigue s'annoncent
+## « dégâts : fatigue », une bénédiction de CA « bénédiction : CA », une malédiction de Force
+## « malédiction : Force »… Le nom de la stat est celui de tout le jeu
+## (`GameConstants.get_nom_cible_effet`), jamais un mot recopié ici.
+static func _nom_effet(effet: EffetCapacite) -> String:
+	var blessure := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BLESSURE")
+	var soins := Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_SOINS")
+	match effet.type:
+		GameConstants.Effect.DAMAGE:
+			# La blessure est le cas ordinaire des PV : on ne l'alourdit pas d'un « : PV » inutile.
+			# Dès que la cible est ailleurs (fatigue, mana, stamina…), le nom du type devient « dégâts »
+			# — une fatigue n'est pas une blessure — et la stat est dite.
+			if effet.cible_stat == GameConstants.EffectTarget.HP:
+				return blessure
+			var cible := _nom_de_la_cible(effet.cible_stat)
+			if cible.is_empty():
+				return blessure
+			return "%s : %s" % [
+				GameConstants.get_nom_cible_effet(GameConstants.EffectTarget.DEGATS), cible]
+		GameConstants.Effect.HEAL:
+			if effet.cible_stat == GameConstants.EffectTarget.HP:
+				return soins
+			return _avec_la_cible(soins, effet.cible_stat)
+		GameConstants.Effect.BOOST:
+			return _avec_la_cible(
+				Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BENEDICTION"), effet.cible_stat)
+		GameConstants.Effect.CURSE:
+			return _avec_la_cible(
+				Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_MALEDICTION"), effet.cible_stat)
 		_: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_DISSIPATION")
+
+
+## La stat visée par un effet, par son nom commun à tout le jeu ; vide quand l'effet ne vise aucune
+## stat (AUCUN) ou que la table ne connaît pas la cible (« ? »).
+static func _nom_de_la_cible(cible: GameConstants.EffectTarget) -> String:
+	if cible == GameConstants.EffectTarget.AUCUN:
+		return ""
+	var nom := GameConstants.get_nom_cible_effet(cible)
+	return "" if nom.is_empty() or nom == Traduction.texte("?") else nom
+
+
+## Le nom d'un type suivi de la stat qu'il vise : « bénédiction : CA ». Sans stat, le nom du type seul.
+static func _avec_la_cible(base: String, cible: GameConstants.EffectTarget) -> String:
+	var nom := _nom_de_la_cible(cible)
+	return base if nom.is_empty() else "%s : %s" % [base, nom]
 
 
 ## Un événement qui ne fait rien est sans intérêt : on peut le repérer dans l'inspecteur

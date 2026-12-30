@@ -240,6 +240,8 @@ func _on_acheter_ressource(cle: String, prix: int) -> void:
 		return
 	GameState.gold -= prix
 	GameState.ajouter_ressource(cle, 1)
+	# Une ressource achetée est un achat : même son que l'objet acheté (voir `ConfigurationPartie.son_achat`).
+	Son.jouer_son(ConfigurationPartie.get_active().son_achat)
 	_rafraichir()
 	_ecrire_message(Traduction.texte("MARCHE_ACHETER_RESSOURCE_TEXT_RESERVE_PO") % [
 		Ressources.get_nom(cle), GameState.get_ressource(cle), prix
@@ -408,6 +410,9 @@ func _on_acheter_pressed(modele: FicheItem) -> void:
 	item_selectionne = achete
 	GameState.ajouter_item_guilde(achete)
 	GameState.sauvegarder_partie()
+	# Le SON GÉNÉRIQUE DE L'ACHAT (configuration du jeu, voir `ConfigurationPartie.son_achat`). Un achat refusé
+	# est déjà reparti plus haut : on ne sonne que ce qui a réussi.
+	Son.jouer_son(ConfigurationPartie.get_active().son_achat)
 
 	_ecrire_message(str(resultat.message), true)
 	_rafraichir()
@@ -429,6 +434,8 @@ func _on_vendre_pressed(item: FicheItem) -> void:
 	GameState.retirer_item_guilde(item)
 	GameState.gold += int(resultat.gain)
 	GameState.sauvegarder_partie()
+	# Le SON GÉNÉRIQUE DE LA VENTE (configuration du jeu, voir `ConfigurationPartie.son_vente`).
+	Son.jouer_son(ConfigurationPartie.get_active().son_vente)
 
 	# L'objet vendu n'est plus là : on ne décrit plus rien.
 	if item_selectionne == item:

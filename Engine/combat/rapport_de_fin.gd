@@ -19,6 +19,11 @@ var xp_par_survivant: int = 0
 
 ## Ceux qui sont montés d'un niveau en encaissant cette expérience, dans l'ordre de la liste reçue.
 var montees: Array[FicheEntite] = []
+## Ceux qui ont ATTEINT le seuil d'XP sans monter tout de suite : la règle de la partie demande un repos ou le
+## centre d'entraînement (voir GameConstants.ModeMontee). Le rapport le dit pour prévenir le joueur, et le son
+## de montée se joue comme pour une montée effective. Ceux qui avaient déjà assez d'XP avant ce combat n'y
+## figurent pas : le seuil se franchit une fois.
+var montees_possibles: Array[FicheEntite] = []
 
 ## L'or venu du TRÉSOR DU LIEU (la fiche de rencontre tirée, le gardien, ou le repli du niveau — voir
 ## `ButinDuCombat`), puis celui des DÉPOUILLES — les deux séparés parce que le journal n'en parle pas de la

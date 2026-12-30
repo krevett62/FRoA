@@ -124,6 +124,10 @@ static func jouer(
 ##
 ## Sans projectile, l'impact se joue sur place, au point d'arrivée : un pouvoir qui n'a qu'un `effet_visuel`
 ## continue de marcher exactement comme avant.
+##
+## `a_l_impact` (OPTIONNEL) : appelé UNE FOIS au moment où l'impact se pose — tout de suite s'il n'y a pas de
+## projectile, à l'arrivée du vol sinon (avec ou sans scène d'impact : un pouvoir sans visuel a quand même son
+## impact sonore). Le plateau s'en sert pour caler le son d'effet d'une capacité sur l'impact.
 static func lancer(
 	parent: Node,
 	projectile: PackedScene,
@@ -132,7 +136,8 @@ static func lancer(
 	jusqu_a: Vector2,
 	echelle: float = 1.0,
 	vitesse: float = 1.0,
-	orienter_l_impact: bool = true
+	orienter_l_impact: bool = true,
+	a_l_impact: Callable = Callable()
 ) -> Node:
 	if parent == null:
 		return null
@@ -146,7 +151,7 @@ static func lancer(
 	# Rien à faire voyager (ou scène vide) : l'impact se pose là où il doit tomber.
 	var vol: Node = projectile.instantiate() if projectile != null else null
 	if vol == null:
-		return _poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse)
+		return _poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse, a_l_impact)
 
 	parent.add_child(vol)
 	if vol is CanvasItem:
@@ -207,7 +212,7 @@ static func lancer(
 		# rappellerait une porte sur un parent libéré.
 		if is_instance_valid(parent):
 			# Même règle que sans projectile (voir `orienter_l_impact` en tête de `lancer`).
-			_poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse)
+			_poser_l_impact(parent, impact, jusqu_a, direction_de_l_impact, echelle, vitesse, a_l_impact)
 	)
 	return vol
 
@@ -218,9 +223,13 @@ static func lancer(
 ## Un seul endroit, parce qu'il y a deux chemins vers l'impact : celui d'un pouvoir SANS projectile (l'impact se
 ## pose tout de suite) et celui d'un projectile qui vient d'arriver.
 static func _poser_l_impact(
-	parent: Node, impact: PackedScene, ou: Vector2, direction: Vector2, echelle: float, vitesse: float
+	parent: Node, impact: PackedScene, ou: Vector2, direction: Vector2, echelle: float, vitesse: float,
+	a_l_impact: Callable = Callable()
 ) -> Node:
-	return jouer(parent, impact, ou, direction, echelle, vitesse)
+	var pose := jouer(parent, impact, ou, direction, echelle, vitesse)
+	if a_l_impact.is_valid():
+		a_l_impact.call()
+	return pose
 
 
 ## La durée réelle d'une animation, en secondes : la somme de ses images. Une animation qui boucle rend

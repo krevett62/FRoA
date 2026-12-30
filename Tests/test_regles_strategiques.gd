@@ -419,6 +419,8 @@ func test_les_pourcentages_partent_avec_le_resultat() -> void:
 	# ⚠️⚠️ ET LES AUTRES SYSTÈMES NE CHANGENT PAS D'UN CARACTÈRE : rien sur le résultat ⇒ la ligne d'hier.
 	var d100: ResultatAttaque = ReglesD100.new().resoudre_attaque(attaquant, defenseur)
 	_egal(d100.pourcentage_toucher, -1, "Le d100 ne pose aucun pourcentage : rien n'a changé pour lui")
-	_verifier(JournalDeCombat.chiffres_du_coup(d100).contains(JournalDeCombat.MOT_DU_JET),
-		"…et son journal écrit toujours son dé : %s" % JournalDeCombat.chiffres_du_coup(d100))
+	_verifier(
+		JournalDeCombat.chiffres_du_coup(d100).contains(Traduction.texte(JournalDeCombat.MOT_DU_JET)),
+		"…et son journal écrit toujours son dé : %s" % JournalDeCombat.chiffres_du_coup(d100)
+	)
 	_fin("les pourcentages partent avec le résultat")

@@ -1794,6 +1794,15 @@ func tomber_si_mort(avant: int) -> void:
 	# pas compter la mort des siens.
 	if GameState.get_equipe_de(self) == null:
 		Quetes.signaler(int(GameConstants.TypeObjectif.TUER), modele_source)
+	# 5. LE SON DE LA MORT : le `son_mort` propre à la fiche s'il en déclare un, sinon le son GÉNÉRIQUE de la
+	#    configuration du jeu — celui des monstres ou celui des personnages (voir `FicheEntite.est_un_monstre`).
+	#    Ici, comme la mort elle-même : coups, mort subite, piège et échéance d'un emprunt y passent tous. Sans
+	#    donnée, rien n'est joué.
+	var son_de_la_mort: AudioStream = son_mort
+	if son_de_la_mort == null:
+		var configuration := ConfigurationPartie.get_active()
+		son_de_la_mort = configuration.son_mort_monstre if est_un_monstre() else configuration.son_mort_personnage
+	Son.jouer_son(son_de_la_mort)
 
 
 ## REVENIR : le MIROIR de tomber_si_mort. La fiche vient de repasser au-dessus de zéro : les états que le catalogue

@@ -207,9 +207,9 @@ static func lancer(perso: FicheEntite, cap: FicheCapacite, cibles: Array,
 
 	rapport["succes"] = true
 	rapport["phrases"] = phrases
-	# Le SON DE LANCEMENT de la capacité (voir `FicheCapacite.son`), le même qu'en combat : un sort lancé au camp
-	# ou depuis la fiche sonne comme en bataille.
-	Son.jouer_son(cap.son)
+	# Le SON DE LANCEMENT de la capacité (voir `FicheCapacite.son`, sinon le générique de la configuration), le même
+	# qu'en combat : un sort lancé au camp ou depuis la fiche sonne comme en bataille.
+	Son.jouer_le_son_de_cast(cap)
 	if objet != null:
 		rapport["consomme"] = perso.epuiser_objet(objet)
 	return rapport

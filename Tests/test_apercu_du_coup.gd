@@ -275,10 +275,11 @@ func test_la_fenetre_se_remplit_et_se_ferme() -> void:
 	for ligne in _tous_les_textes(lignes):
 		textes.append(ligne)
 	var tout_ecrit := " | ".join(textes)
-	_verifier(tout_ecrit.contains(PopupDuCoup.MOT_DE_DEGATS),
+	# ⚠️ MOT_DE_DEGATS et MOT_DE_TOUCHE sont des CLÉS de traduction (voir PopupDuCoup) : la fenêtre écrit leur texte.
+	_verifier(tout_ecrit.contains(Traduction.texte(PopupDuCoup.MOT_DE_DEGATS)),
 		"Les dégâts s'écrivent dans la fenêtre (%s)" % tout_ecrit)
 	if ReglesStrategiques.new().pourcentages_du_coup(monstre, heros, null).get("toucher", -1) >= 0:
-		_verifier(tout_ecrit.contains(PopupDuCoup.MOT_DE_TOUCHE),
+		_verifier(tout_ecrit.contains(Traduction.texte(PopupDuCoup.MOT_DE_TOUCHE)),
 			"Et le pourcentage de toucher aussi (%s)" % tout_ecrit)
 
 	# ⭐ ET ELLE SE REFERME EN LE DISANT : c'est ce que l'écran attend pour reprendre son récit.

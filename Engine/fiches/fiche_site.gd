@@ -98,7 +98,8 @@ extends Resource
 
 # L'ÉPREUVE DU LIEU : on pose la question, on répond OUI, et un personnage de la troupe — CELUI QUE LE JOUEUR
 # CHOISIT, jamais d'office le meilleur — tente l'épreuve.
-#   • RÉUSSITE ⇒ le lieu se résout comme prévu (son geste, ses gains, son combat) ;
+#   • RÉUSSITE ⇒ le lieu se résout : son `evenement_reussite` s'il en déclare un (réussite de l'épreuve, ou simple
+#                 visite quand il n'y a pas d'épreuve), sinon son geste, ses gains et son combat ;
 #   • ÉCHEC    ⇒ `evenement_echec` s'applique À CE PERSONNAGE-LÀ, et le lieu ne bouge que si
 #                 `echec_desactive_le_site` le dit ; si `echec_affecte_equipe` est coché, la conséquence
 #                 tombe sur TOUTE la troupe.
@@ -125,6 +126,19 @@ extends Resource
 ## Il est appliqué AU SEUL PERSONNAGE QUI A TENTÉ : `Voyage.appliquer_evenement` appelé sur une liste d'un
 ## seul membre (voir `PointInteret.tester`). Vide = l'échec ne coûte rien.
 @export var evenement_echec: EvenementVoyage
+## CE QUI ARRIVE QUAND LE LIEU EST VÉCU : la RÉUSSITE de l'épreuve, ou la SIMPLE VISITE quand le lieu n'a pas
+## d'épreuve (voir `FicheSite.a_un_test`). Le pendant exact de `evenement_echec` : un `EvenementVoyage`, avec
+## tout son vocabulaire — son `nom` et son `texte` au journal, ses `effets` sur la troupe (soins, dégâts,
+## bénédiction), son `statut_inflige`, son `or_gain` / `or_perte`, ses `objet_gagne` / `perte_objet`, son `gain`
+## de ressources (celui des événements de route calme), son `rencontre` (+ `surprise_possible`) et sa `musique`.
+## Il est appliqué à la TROUPE (`Voyage.appliquer_evenement` : c'est la `cible` de l'événement, ALL / ALLY, qui
+## trie qui est touché, comme sur la route).
+##
+## Renseigné, il REMPLACE `geste`, `gain` (fixe et aléatoire) et `rencontre` : c'est lui qui résout le lieu, et
+## son gain est versé avec lui (au geste — un lieu dont l'événement porte un combat reste, lui, consommé après la
+## victoire, comme `est_consomme_au_geste` le dit). Vide = le lieu se résout comme avant (`geste`, `gain`,
+## `rencontre`).
+@export var evenement_reussite: EvenementVoyage
 ## L'ÉCHEC FERME-T-IL LE LIEU ? À `false` (le défaut), on peut retenter autant de fois qu'on veut : seul le
 ## succès consomme le lieu. À `true`, l'échec l'éteint pour de bon — il reste sur la carte, mais il n'a plus
 ## rien à donner.

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="FicheRencontre" format=3 uid="uid://dhwcepatcxshr"]
 
 [ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="1_o7mif"]
+[ext_resource type="AudioStream" uid="uid://bxiad0a7n1bg6" path="res://Assets/Audio/Music/Battle/Battle2.mp3" id="1_y7xwi"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="2_53ki7"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="3_pjtf2"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="4_mflls"]
@@ -65,3 +66,4 @@ table_de_tresor = Array[Dictionary]([{
 "poids": 10,
 "qte": "1"
 }])
+musique = ExtResource("1_y7xwi")

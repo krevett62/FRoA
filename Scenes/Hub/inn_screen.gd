@@ -343,6 +343,10 @@ func _on_dormir_pressed() -> void:
 	# Une nuit passe : on se réveille à l'aube, et les capacités du jour reviennent
 	GameState.dormir_une_nuit()
 	GameState.sauvegarder_partie()
+	# Le SON GÉNÉRIQUE DU REPOS À L'AUBERGE (configuration du jeu, voir `ConfigurationPartie.son_repos_auberge`),
+	# posé PAR-DESSUS la musique de la ville : celle-ci baisse en fondu le temps qu'il joue, puis remonte
+	# (voir `Son.jouer_son_sur_la_musique`) — sans quoi le repos se devine à peine sous la musique.
+	Son.jouer_son_sur_la_musique(ConfigurationPartie.get_active().son_repos_auberge)
 
 	var logs: Array = resultat.logs
 	var texte := str(resultat.message)

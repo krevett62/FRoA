@@ -502,6 +502,7 @@ FATIGUE_PALIERS_TEXT_MARCHE_COMMENCE,La marche commence à peser.
 FATIGUE_PALIERS_TEXT_RIEN_SIGNALER,Rien à signaler : l'équipe marche d'un bon pas.
 FIN_COMBAT_TERMINER_TEXT_2,+ Objet trouvé : %s
 FIN_COMBAT_TERMINER_TEXT_DEPOUILLES_PIECES,Dépouilles : +%d pièces d'or
+FIN_COMBAT_MONTER_POSSIBLE_TEXT,★ %s a assez d'expérience pour monter de niveau !
 FIN_COMBAT_TERMINER_TEXT_EMPTY,Expérience gagnée : +%d XP chacun
 FIN_COMBAT_TERMINER_TEXT_OR_DU_LIEU,Butin : +%d pièces d'or
 FOUILLE_BUTIN_CACHE_TEXT,%s découvre une cache dans %s !

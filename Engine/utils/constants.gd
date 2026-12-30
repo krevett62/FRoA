@@ -660,9 +660,10 @@ const DOSSIER_FONDS_DE_COMBAT: String = "res://Assets/Backgrounds/Battle/PSIV/"
 #   • LA RÉSERVE DES MUSIQUES DE COMBAT : un dossier qui fait la liste (voir `MusiquesDeCombat`), tirée au
 #     hasard quand la rencontre en cours ne déclare pas la sienne. Dossier absent ou vidé : aucun combat n'a
 #     de musique de réserve, jamais d'erreur.
-#   • LES DEUX SONS GÉNÉRIQUES DE L'INTERFACE : le clic de bouton et la rupture avant un combat. Ils vivent
-#     dans la configuration du jeu (`ConfigurationPartie.son_clic` / `.son_rupture_combat`), pas ici.
-const DOSSIER_MUSIQUES_DE_COMBAT: String = "res://Assets/Audio/Musique/Combat/"
+#   • LES SONS GÉNÉRIQUES DU JEU (clic de bouton, rupture de combat, achat, vente, sacrement, fabrication, les
+#     deux repos, montée de niveau, mort d'un personnage ou d'un monstre, musique du menu) : ils vivent dans la
+#     configuration du jeu (`ConfigurationPartie`), pas ici.
+const DOSSIER_MUSIQUES_DE_COMBAT: String = "res://Assets/Audio/Music/Battle/"
 
 # Le volume du joueur, en POUR CENT (0 = muet, 100 = plein). Ce sont les valeurs de départ quand `user://options.cfg`
 # ne dit rien ; le joueur les règle dans l'écran d'options (voir Options.get_volume_musique / get_volume_effets).
@@ -673,6 +674,12 @@ const SON_FONDU_MUSIQUE_SECONDES: float = 0.6
 const SON_FONDU_EVENEMENT_SECONDES: float = 0.4
 # Combien d'effets courts peuvent sonner en même temps (le pool de lecteurs de l'autoload `Son`).
 const SON_LECTEURS_EFFETS: int = 8
+# LA MUSIQUE BAISSE SOUS UN SON (le repos à l'auberge, le repos au campement : `Son.jouer_son_sur_la_musique`) :
+# la musique de fond descend à ce niveau (en dB) le temps que le son joue, puis remonte à son niveau d'avant.
+# -80 dB est le silence de Godot ; -12 dB laisse la musique au quart de sa puissance, bien derrière le son.
+const SON_VOLUME_SOUS_UN_SON_DB: float = -12.0
+# La durée du fondu de baisse et de remontée de la musique sous un son (secondes).
+const SON_FONDU_BAISSE_SECONDES: float = 0.3
 
 # Les portraits des personnages : un personnage porte le sien dans `FicheEntite.icon`, et DEUX dossiers sont
 # balayés — celui du JEU (livré avec lui) et celui des DONNÉES de l'utilisateur (`user://`, à côté des sauvegardes et

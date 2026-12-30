@@ -134,9 +134,65 @@ var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 ## La rupture jouée au moment où un combat s'ouvre, par-dessus le changement de scène (voir
 ## `GameState.lancer_combat`). Point unique pour les trois appelants : donjon, carte, arène de mise au point.
 @export var son_rupture_combat: AudioStream = null
-## Le son d'une MONTÉE DE NIVEAU, joué au bilan de fin de combat quand au moins un survivant monte (voir
-## `RapportDeFin.montees`). VIDE = rien.
+## Le son d'une MONTÉE DE NIVEAU : joué quand un personnage a assez d'XP pour monter (montée effective, ou
+## simplement possible en mode repos / entraînement — voir `RapportDeFin.montees` et `.montees_possibles`) et
+## quand le centre d'entraînement le fait monter. VIDE = rien.
 @export var son_montee_niveau: AudioStream = null
+## Les sons de FIN DE COMBAT : joués avec le panneau de résultat, par `Son.terminer_le_combat` (le même passage
+## pour l'écran classique et le plateau tactique). C'est aussi là que la MUSIQUE DE COMBAT s'éteint. `son_fuite`
+## n'a lieu qu'en classique : le plateau tactique ne connaît pas la fuite. VIDE = rien.
+@export var son_victoire: AudioStream = null
+@export var son_defaite: AudioStream = null
+@export var son_fuite: AudioStream = null
+## Les sons génériques des gestes du jeu, chacun joué par l'écran qui les accomplit (voir `Son.jouer_son`) :
+## un achat ou une vente au marché, un sacrement au temple, une fabrication au camp, les deux repos (le
+## campement et l'auberge), et la mort d'un personnage ou d'un monstre. VIDE (le défaut de tous les `.tres`) =
+## rien n'est joué. Les morts se lisent à part : c'est `FicheEntite.tomber_si_mort`, le seul endroit où une mort
+## s'inscrit, qui choisit entre les deux selon que la créature est un monstre ou non (et un `FicheEntite.son_mort`
+## écrit sur la fiche passe avant les deux).
+@export var son_achat: AudioStream = null
+@export var son_vente: AudioStream = null
+@export var son_sacrement: AudioStream = null
+@export var son_fabrication: AudioStream = null
+@export var son_mort_personnage: AudioStream = null
+@export var son_mort_monstre: AudioStream = null
+@export var son_repos_campement: AudioStream = null
+@export var son_repos_auberge: AudioStream = null
+## LES SONS GÉNÉRIQUES DE REPLI DU COMBAT : ils prennent le relais quand la fiche ne porte pas son propre son, pour
+## avoir une base de son sans écrire un fichier dans chaque fiche. VIDE = rien n'est joué, comme toujours. Chacun
+## cède devant le son écrit sur la fiche correspondante :
+##   • `son_impact_generique`  : l'impact d'un coup qui touche, quand ni l'arme (`FicheItem.son_impact`) ni
+##                               l'attaquant (`FicheEntite.son_impact`) n'en déclarent ;
+##   • `son_esquive_generique` : le son d'un coup qui RATE (aucun impact ne joue pour un coup raté) ;
+##   • `son_critique_generique` : le son d'un coup CRITIQUE, joué EN PLUS de l'impact ;
+##   • `son_cast_generique`    : le lancement (« cast ») d'une capacité (`FicheCapacite.son`), au combat comme au camp ;
+##   • `son_effet_degats`      : l'effet d'une capacité de DÉGÂTS (`FicheCapacite.son_effet` d'abord) ;
+##   • `son_effet_soin`        : l'effet d'une capacité de SOIN ;
+##   • `son_effet_boost`       : l'effet d'une capacité de RENFORT ;
+##   • `son_effet_malediction` : l'effet d'une capacité d'AFFAIBLISSEMENT.
+@export var son_impact_generique: AudioStream = null
+@export var son_esquive_generique: AudioStream = null
+@export var son_critique_generique: AudioStream = null
+@export var son_cast_generique: AudioStream = null
+@export var son_effet_degats: AudioStream = null
+@export var son_effet_soin: AudioStream = null
+@export var son_effet_boost: AudioStream = null
+@export var son_effet_malediction: AudioStream = null
+## LES SONS GÉNÉRIQUES DE REPLI DE LA CARTE (les événements d'exploration) : comme ceux du combat, ils prennent
+## le relais quand la fiche ne porte pas son propre son (`FicheSite.musique`, `EvenementVoyage.musique`), et se
+## jouent en musique d'événement — la musique de zone baisse en fondu, le son joue une fois, puis elle revient
+## (voir `Son.musique_d_evenement`). VIDE = rien n'est joué, comme toujours. Chacun cède devant le flux écrit sur
+## la fiche correspondante :
+##   • `son_site_generique`               : l'événement d'un SITE EN EXPLORATION sur la carte (un point d'intérêt,
+##                                          `TYPE_SITE.SITE`) — JAMAIS pour une ville (`TYPE_SITE.TOWN`), dont la
+##                                          musique est celle de son écran (`FicheSite.musique` d'une ville) ;
+##   • `son_evenement_majeur_generique`   : un événement MAJEUR de voyage (`EvenementsVoyage.get_majeurs`, le
+##                                          `Major/` que les régions déclarent et que `Voyage.tirer_evenements` tire) ;
+##   • `son_evenement_mineur_generique`   : un événement MINEUR, la « route calme » (`Minor/`,
+##                                          `EvenementsVoyage.get_mineurs`) — un petit son, puis la zone revient.
+@export var son_site_generique: AudioStream = null
+@export var son_evenement_majeur_generique: AudioStream = null
+@export var son_evenement_mineur_generique: AudioStream = null
 
 
 ## ==============================================================================

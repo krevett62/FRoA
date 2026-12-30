@@ -111,6 +111,11 @@ func test_une_capacite_et_une_ligne_se_colorent() -> void:
 func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	_debut("La parenthèse d'une capacité du d100 suit la forme dictée par l'auteur")
 
+	# ⚠️ MOT_DU_JET et MOT_DU_TOUCHER_AUTO sont des CLÉS de traduction (voir `JournalDeCombat`) : le journal écrit
+	# leur TEXTE, et c'est lui que ces essais cherchent dans la ligne.
+	var mot_du_jet: String = Traduction.texte(JournalDeCombat.MOT_DU_JET)
+	var mot_du_toucher_auto: String = Traduction.texte(JournalDeCombat.MOT_DU_TOUCHER_AUTO)
+
 	var params := ParametresD100.new()
 	params.stat_attaque = "magie"
 	params.stat_defense = "mdf"
@@ -143,15 +148,15 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 		coup, params.seuil_touche, "128", GameConstants.TypeDegats.FEU, params
 	)
 	_verifier(
-		avec.begins_with(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
-		"« %s » ouvre la parenthèse : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, avec]
+		avec.begins_with(mot_du_toucher_auto),
+		"« %s » ouvre la parenthèse : « %s »" % [mot_du_toucher_auto, avec]
 	)
 	# ⚠️⚠️ L'ESSAI CHERCHAIT LE NOMBRE DU JET DANS TOUTE LA LIGNE (24 déc. 2026), et il tombait pour une
 	# raison bête : le code couleur du feu est « #dc143c », qui contient « 43 ». On vérifie donc ce que la
 	# règle dit vraiment — le BLOC DU JET a disparu (ni mot, ni seuil, ni attaque de l'attaque), remplacé
 	# par le mot du toucher automatique.
 	_verifier(
-		not avec.contains("Jet"),
+		not avec.contains(mot_du_jet),
 		"…et le mot du JET n'y est plus : il ne décidait rien, le pouvoir touche de toute façon"
 	)
 	_verifier(
@@ -187,7 +192,7 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	var sans: String = JournalDeCombat.detail_du_coup_de_pouvoir(
 		coup, params.seuil_touche, "128", GameConstants.TypeDegats.FEU, params
 	)
-	_verifier(sans.contains(JournalDeCombat.MOT_DU_JET), "Sans l'option, le jet revient : « %s »" % sans)
+	_verifier(sans.contains(mot_du_jet), "Sans l'option, le jet revient : « %s »" % sans)
 	_verifier(sans.contains(str(coup.jet)), "…avec son dé")
 	_verifier(sans.contains(params.stat_attaque), "…et la stat qui attaque, nommée par le classeur")
 	_verifier(sans.contains(params.stat_defense), "…et celle qui défend, nommée elle aussi")
@@ -197,10 +202,10 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 	var d20: String = JournalDeCombat.detail_du_coup_de_pouvoir(
 		coup, "", "8", GameConstants.TypeDegats.MAGIQUE
 	)
-	_verifier(d20.contains(JournalDeCombat.MOT_DU_JET), "Un pouvoir du d20 garde son jet : « %s »" % d20)
+	_verifier(d20.contains(mot_du_jet), "Un pouvoir du d20 garde son jet : « %s »" % d20)
 	_verifier(
-		not d20.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
-		"…et ne connaît pas « %s » : la forme d100 ne déborde pas sur son système" % JournalDeCombat.MOT_DU_TOUCHER_AUTO
+		not d20.contains(mot_du_toucher_auto),
+		"…et ne connaît pas « %s » : la forme d100 ne déborde pas sur son système" % mot_du_toucher_auto
 	)
 
 	_fin("La parenthèse d'une capacité du d100 suit la forme dictée par l'auteur")
@@ -218,6 +223,9 @@ func test_la_parenthese_d100_suit_la_forme_demandee() -> void:
 ## défend, le seuil, le verdict — et les deux cas que la règle distingue.
 func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void:
 	_debut("Le jet de l'effet secondaire se dit comme celui de la touche")
+	# Les deux mots sont des CLÉS de traduction : la ligne écrite porte leur TEXTE.
+	var mot_du_jet: String = Traduction.texte(JournalDeCombat.MOT_DU_JET)
+	var mot_du_toucher_auto: String = Traduction.texte(JournalDeCombat.MOT_DU_TOUCHER_AUTO)
 
 	# Ce que la règle rend d'un jet ordinaire (voir ReglesD100.details_effet_secondaire) : tout est déjà mesuré.
 	var details := {
@@ -233,7 +241,7 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 		"stat_defense": "mdf",
 	}
 	var ligne: String = JournalDeCombat.detail_de_l_effet_secondaire(details)
-	_verifier(ligne.contains(JournalDeCombat.MOT_DU_JET), "L'effet secondaire porte son jet : « %s »" % ligne)
+	_verifier(ligne.contains(mot_du_jet), "L'effet secondaire porte son jet : « %s »" % ligne)
 	_verifier(ligne.contains("45"), "…avec le dé que la RÈGLE a lancé (pas un dé relancé ici)")
 	_verifier(ligne.contains("mental"), "…et la stat qui attaque, nommée par le classeur")
 	_verifier(ligne.contains("mdf"), "…et celle qui défend")
@@ -247,10 +255,10 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 	details["jet"] = 0
 	var toujours: String = JournalDeCombat.detail_de_l_effet_secondaire(details)
 	_verifier(
-		toujours.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
-		"Un effet secondaire toujours réussi dit « %s » : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, toujours]
+		toujours.contains(mot_du_toucher_auto),
+		"Un effet secondaire toujours réussi dit « %s » : « %s »" % [mot_du_toucher_auto, toujours]
 	)
-	_verifier(not toujours.contains(JournalDeCombat.MOT_DU_JET), "…et n'affiche aucun dé")
+	_verifier(not toujours.contains(mot_du_jet), "…et n'affiche aucun dé")
 
 	# Un système sans colonnes de classeur n'a rien à dire : c'est le d20, et sa ligne ne change pas d'un mot.
 	_egal(
@@ -269,8 +277,8 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 	}
 	var nul: String = JournalDeCombat.detail_de_l_effet_secondaire(seuil_nul)
 	_verifier(
-		nul.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO),
-		"Un seuil de 0 dit « %s » comme la touche : « %s »" % [JournalDeCombat.MOT_DU_TOUCHER_AUTO, nul]
+		nul.contains(mot_du_toucher_auto),
+		"Un seuil de 0 dit « %s » comme la touche : « %s »" % [mot_du_toucher_auto, nul]
 	)
 
 	# ⚠️⚠️ MAIS LE SEUIL DE 0 N'EST PAS UN MENSONGE : un ÉCHEC CRITIQUE le rate quand même (voir
@@ -279,9 +287,9 @@ func test_le_jet_de_l_effet_secondaire_se_dit_comme_celui_de_la_touche() -> void
 	seuil_nul["jet"] = 3
 	var nul_rate: String = JournalDeCombat.detail_de_l_effet_secondaire(seuil_nul)
 	_verifier(
-		nul_rate.contains(JournalDeCombat.MOT_DU_JET),
+		nul_rate.contains(mot_du_jet),
 		"Un seuil de 0 raté MONTRE son dé (l'échec critique l'a bien manqué) : « %s »" % nul_rate
 	)
-	_verifier(not nul_rate.contains(JournalDeCombat.MOT_DU_TOUCHER_AUTO), "…et ne prétend pas que la touche était sûre")
+	_verifier(not nul_rate.contains(mot_du_toucher_auto), "…et ne prétend pas que la touche était sûre")
 
 	_fin("Le jet de l'effet secondaire se dit comme celui de la touche")

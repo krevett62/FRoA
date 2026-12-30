@@ -364,6 +364,12 @@ formule : pour ça, ouvrir le fichier nommé.
 - `ActionsDeCombat` — **le vocabulaire et la règle d'un tour, sans une ligne d'écran** : choisir une
   cible, lancer un pouvoir, frapper, se cacher, se défendre, utiliser un objet, attendre. Les deux écrans
   l'appellent au lieu de décider à sa place.
+- **Un jet de touche commande tous les effets de base** (`lancer_une_capacite`) : quand la capacité demande un
+  jet de touche — `is_spell_attack`, attaque de base (`basic_attack`), ou pouvoir du classeur dont les
+  `parametres_d100` déclarent une touche — et qu'il **rate**, seuls les `effets_miss` partent : `effets` et
+  `effets_hit` sont écartés, comme l'état et l'effet secondaire. Une capacité sans jet de touche (`no_attack`,
+  soin, zone) garde ses effets de base. Sans cette porte, un sort d'attaque comme Fire Bolt infligeait ses
+  dégâts même raté (30 déc. 2026).
 - `IaDeMonstre` — le choix d'un monstre, écrit **une seule fois** pour les deux écrans : les pouvoirs
   autorisés par ses `ai_bit`, le poids de chacun, le repli sur ses attaques de base.
 - `IaSpecifiques` — les patrons de monstre du classeur VBA (les « SC_… »).
@@ -568,6 +574,11 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
 | `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`) et l'éditeur de données |
 | `Maps/`, `Units/` | les scènes de carte et d'unité, sans script à elles |
 
+- **Le journal de la carte défile jusqu'à sa dernière ligne** : `worldmap.gd::_afficher_journal` appelle
+  `_mettre_le_journal_en_bas.call_deferred()` (le `ScrollContainer` `Defilement`, barre lue après la mise en
+  page) — même geste que le journal du donjon ; les journaux de combat ont `scroll_following = true` dans leur
+  scène. Un journal court reste en haut.
+
 ### 7.25 Le son et la musique (`Son`)
 
 - **Le principe** : comme les effets visuels (`FicheCapacite.effet_visuel`), une fiche porte un `AudioStream`
@@ -578,23 +589,97 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   couperait la musique net). Trois lectures :
   - la **musique de contexte** — `jouer_musique(flux)` : un seul lecteur, le MÊME flux redemandé ne redémarre
     pas (la musique d'une ville continue entre le hub, l'auberge, le marché, le temple et l'entraînement), et
-    `null` fait silence ;
+    `null` fait silence ; elle **boucle** (ville, carte, donjon, combat, menu) ;
   - la **musique d'événement** (courte) — `musique_d_evenement(flux)` : fondu sortant de la musique de fond,
-    l'événement joue une fois, la musique remonte en fondu (fondu-remplacement-reprise) ; une musique de
-    contexte demandée pendant l'événement l'annule ;
-  - les **effets** — `jouer_son(flux)` : un pool de `SON_LECTEURS_EFFETS` lecteurs, en parallèle.
-  Le **focus perdu** met la musique en pause et la reprend au retour.
-- **Où chaque chose s'accroche** : `FicheRegion.musique` (carte), `FicheSite.musique` (ville et ses services),
-  `DonjonEtage.musique` (étage) et `DonjonEtage.son_porte` (portes), `FicheRencontre.musique` (combat tiré de la
-  fiche), `EvenementVoyage.musique` (musique courte), `FicheCapacite.son` (lancer), `FicheItem.son_impact`
-  (arme), `FicheEntite.son_impact` / `son_blessure` / `son_mort` (attaque naturelle, blessé, mort),
+    l'événement joue **une fois** (non bouclé), la musique remonte en fondu (fondu-remplacement-reprise) ; une
+    musique de contexte demandée pendant l'événement l'annule ;
+  - les **effets** — `jouer_son(flux)` : un pool de `SON_LECTEURS_EFFETS` lecteurs, en parallèle ; et
+    `jouer_son_sur_la_musique(flux)` pour un son long posé par-dessus la musique (les deux repos) : la musique
+    de fond descend à `GameConstants.SON_VOLUME_SOUS_UN_SON_DB` en fondu le temps que le son joue, puis remonte
+    à son niveau d'avant quand il a fini.
+  **Le focus** : seule la perte du focus de l'**APPLICATION** (alt-tab, un clic dans une autre application —
+  `NOTIFICATION_APPLICATION_FOCUS_OUT/IN`) gèle la musique, qui reprend au retour à la même position. Les
+  sous-fenêtres du jeu (un dialogue de choix, un `PopupMenu`, un `ConfirmationDialog`) envoient
+  `NOTIFICATION_WM_WINDOW_FOCUS_OUT/IN` alors que l'application garde le focus : elles ne touchent PAS la
+  musique (les écouter la mettait en pause à chaque menu, sans jamais la reprendre — 30 déc. 2026). La reprise
+  ne teste jamais `lecteur.playing` : un lecteur gelé par `stream_paused` ne répond plus `playing`.
+- **La boucle** : les musiques du projet sont importées avec `loop=false` dans leur `.import`. `Son` pose donc
+  la boucle **à la lecture** (`_mettre_la_musique_en_boucle`) pour toute musique de contexte —
+  `AudioStreamMP3`/`AudioStreamOggVorbis.loop = true`, `AudioStreamWAV.loop_mode = LOOP_FORWARD` avec
+  `loop_end` à la fin du flux (sans quoi `AudioStreamWAV` ne boucle pas) — et la retire pour une musique
+  d'événement (`_mettre_la_musique_hors_boucle`), qui doit finir pour rendre la main à la musique de fond.
+- **Où chaque chose s'accroche** : `FicheRegion.musique` (carte), `FicheSite.musique` (ville et ses services ;
+  aussi la musique courte de l'événement d'un point d'intérêt sur la carte, jouée quand son événement se résout —
+  `worldmap.gd::_resoudre_le_point_d_interet` : `EvenementVoyage.musique` de `evenement_reussite` d'abord, sinon
+  celle du site, et pour un échec celle de `evenement_echec` puis du site), `DonjonEtage.musique` (étage) et
+  `DonjonEtage.son_porte` (portes),
+  `FicheRencontre.musique` (combat tiré de la fiche), `EvenementVoyage.musique` (musique courte),
+  `FicheCapacite.son` (lancement / « cast ») et
+  `FicheCapacite.son_effet` (l'effet, calé sur l'impact et seulement si le sort a porté), `FicheItem.son_impact` (arme),
+  `FicheEntite.son_impact` / `son_blessure` / `son_mort` (attaque naturelle, blessé, mort),
   `FichePlaceable.son_usage` (coffre, levier, autel), `FichePiege.son` (piège déclenché). Les sons d'ACTION
-  (cast, impact, blessé/mort) sont posés dans la couche partagée (`ActionsDeCombat`, `LancementsDeCamp`) : le
-  combat classique et le plateau tactique sonnent donc pareil.
+  (cast, impact, blessé) sont posés dans la couche partagée (`ActionsDeCombat`, `LancementsDeCamp`) : le
+  combat classique et le plateau tactique sonnent donc pareil. La MORT se joue dans `FicheEntite.tomber_si_mort`,
+  le seul endroit où elle s'inscrit (coups, mort subite, piège, échéance d'un emprunt) : le `son_mort` de la fiche
+  s'il existe, sinon le son générique de la configuration (`son_mort_monstre` ou `son_mort_personnage`).
 - **Les sons génériques** vivent dans la configuration du jeu (`ConfigurationPartie`) : `musique_menu`,
   `son_clic` (clic de TOUS les boutons, branché une seule fois par l'autoload sur chaque `BaseButton`),
   `son_rupture_combat` (joué par `GameState.lancer_combat` avant la scène de combat, l'autoload passe la
-  porte), `son_montee_niveau` (bilan de fin de combat).
+  porte), `son_achat` et `son_vente` (marché : objets et ressources), `son_sacrement` (temple),
+  `son_fabrication` (camp, sur une recette réussie), `son_repos_campement` et `son_repos_auberge`,
+  `son_mort_personnage` et `son_mort_monstre`, `son_montee_niveau`, les trois sons de FIN DE COMBAT
+  `son_victoire`, `son_defaite` et `son_fuite`, et les huit **sons de repli du combat**, qui prennent le relais
+  quand la fiche ne porte pas son propre son : `son_impact_generique` (coup qui touche sans `son_impact` d'arme
+  ni de créature), `son_esquive_generique` (coup RATÉ — aucun impact ne joue pour un coup raté, seulement
+  celui-ci), `son_critique_generique` (coup critique, joué EN PLUS de l'impact), `son_cast_generique` (capacité
+  sans `son`), et les quatre sons d'effet par nature `son_effet_degats`, `son_effet_soin`, `son_effet_boost`,
+  `son_effet_malediction` (capacité sans `son_effet`, la nature étant lue par `FicheCapacite.get_nature_sonore` —
+  dégâts, puis soin, renfort, affaiblissement ; un pouvoir du classeur d100 lit sa colonne `type_effet`). Le
+  choix du repli est fait par `Son` (`jouer_le_son_d_impact`, `jouer_le_son_de_coup_rate`,
+  `jouer_le_son_de_coup_critique`, `jouer_le_son_de_cast`, `jouer_le_son_d_effet`).
+- **Les replis génériques de la carte** (`ConfigurationPartie`) prennent le relais quand la fiche ne porte pas
+  son propre flux, en musique d'événement (fondu-remplacement-reprise, une fois) ; chacun cède devant la fiche :
+  `son_site_generique` (un SITE EN EXPLORATION, point d'intérêt sur la carte — jamais une ville ni un donjon),
+  `son_evenement_majeur_generique` (un événement de voyage majeur, `Major/`), `son_evenement_mineur_generique`
+  (un événement mineur, la route calme `Minor/`). Les portes sont dans `Son` : `musique_d_evenement_de_site`,
+  `musique_d_evenement_d_echec_de_site` (la musique de `evenement_echec.musique` d'abord, sinon celle du site,
+  sinon le générique), `musique_d_evenement_majeur`, `musique_d_evenement_mineur` ; `worldmap.gd` les appelle.
+  `EvenementVoyage.musique` (groupe Audio) se règle sur la fiche de l'événement — ou, pour un site, sur la
+  ressource `evenement_reussite` ou `evenement_echec` dépliée dans l'inspecteur du `.tres` du site.
+  ⚠️ `musique_d_evenement_mineur` n'est appelée que si l'événement mineur a **réussi** (`calme["reussi"]`) :
+  un tirage raté laisse la route calme sans événement vécu, et le son ne doit pas jouer pour autant (30 déc.
+  2026).
+- **La musique d'un site à l'arrivée** : `Son.musique_de_site_a_l_arrivee(site)` joue, dès que l'équipe arrive
+  sur un site **autre qu'une ville** (`FicheSite.est_une_ville()`), la musique de `evenement_reussite.musique`
+  d'abord, sinon `FicheSite.musique`, en musique d'événement (fondu-remplacement-reprise, une fois) —
+  `worldmap.gd::_arriver_a_destination`. Jamais pour une ville (sa musique est celle de son écran) et **sans
+  repli générique** : un site sans musique laisse la musique de zone continuer (`son_site_generique` reste
+  réservé à l'événement du site). Elle rejoue à la résolution de son événement (`musique_d_evenement_de_site`).
+- **Un point d'intérêt se résout par son événement de réussite** : `FicheSite.evenement_reussite`
+  (`EvenementVoyage`) est le pendant de `evenement_echec` — il s'applique au succès de l'épreuve, ou à la simple
+  visite quand le lieu n'en a pas : `nom` et `texte` au journal, `effets` sur la troupe, `statut_inflige`,
+  `or_gain`/`or_perte`, `objet_gagne`/`perte_objet`, `gain` de ressources, `rencontre` (+ `surprise_possible`),
+  `musique`. Renseigné, il REMPLACE `geste`, `gain` (fixe et aléatoire) et `rencontre` du site
+  (`PointInteret.agir`, `get_la_rencontre`, `est_consomme_au_geste`, `donner_le_gain`) ; vide, le lieu se résout
+  comme avant. Un lieu à combat reste consommé après la victoire (`GameState.butin_en_attente`).
+- **Le son d'effet d'une capacité** est calé sur l'**impact** et **conditionné au succès du sort** : il ne part
+  que si `ActionsDeCombat.le_sort_a_porte(rapport)` est vrai — au moins une cible a réellement reçu des dégâts,
+  des soins, une réserve entamée/empruntée, la mort, un état, ou une ligne d'effet non résistée qui a parlé
+  (renfort, dissipe) ; un sort raté ou résisté par tout le monde ne sonne pas son effet. Sur le plateau tactique,
+  `EffetsVisuels.lancer(..., a_l_impact)` porte un rappel optionnel appelé **quand l'impact se pose** (tout de
+  suite sans projectile, à l'arrivée du vol sinon, même sans scène d'impact) : `combat_tactical.gd` y accroche le
+  son (`_lancer_sur`, `_lancer_en_groupe`, ce dernier résolvant désormais avant de poser ses animations — le
+  premier impact seulement sonne). En combat classique, `combat.gd::executer_capacite` le joue après la
+  résolution, l'animation d'effet étant déjà posée.
+- **La fin d'un combat** passe par `Son.terminer_le_combat(victoire, fuite)` (appelé par `combat.gd` et
+  `combat_tactical.gd` dès que le bilan paraît, une seule fois par combat) : la musique de combat s'éteint en
+  fondu et le son de l'issue joue. La scène de retour (ville, carte, donjon) redemande ensuite sa musique ;
+  l'arène de mise au point, qui n'en demande aucune, reste donc dans le silence au lieu de laisser la musique
+  de combat tourner.
+- **La montée de niveau** : `son_montee_niveau` joue quand un personnage a assez d'XP pour monter — montée
+  accordée (`RapportDeFin.montees`) OU simplement possible en mode repos / entraînement (`montees_possibles` :
+  le bilan de fin de combat et les contrats l'annoncent alors par `FinDeCombat.phrase_de_montee_possible`, au
+  moment où le seuil est franchi, une seule fois) — et quand le centre d'entraînement le fait monter.
 - `MusiquesDeCombat` (`Engine/combat/musiques_de_combat.gd`) — la musique d'un combat : `FicheRencontre.musique`
   d'abord (via `GameState.butin_du_combat`), sinon un tirage au hasard dans
   `GameConstants.DOSSIER_MUSIQUES_DE_COMBAT` — le dossier fait la liste, comme `FondsDeCombat`. Dossier absent
@@ -603,7 +688,11 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   (`user://options.cfg`), réglés par deux curseurs de l'écran d'options et appliqués tout de suite aux bus
   `Musique` et `Effets` (`Son.appliquer_volumes()`).
 - Les essais : `Tests/test_son.gd` (sans donnée rien, même flux ne redémarre pas, événement puis reprise,
-  volumes, musique de combat, clic de bouton, impact d'un coup).
+  volumes, musique de combat, clic de bouton, impact d'un coup, mort, fin de combat, montée possible, replis
+  génériques et son d'effet, coup raté / critique et sort qui ne sonne pas son effet, boucle des musiques de
+  contexte contre événements, baisse de la musique sous un son puis remontée, musique du site événement sur la
+  carte puis reprise de la musique de zone, pause réservée à la perte du focus de l'application, musique d'un
+  site dès l'arrivée, son d'un événement mineur seulement s'il a réussi).
 
 ---
 

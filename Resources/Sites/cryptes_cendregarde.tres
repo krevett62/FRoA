@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="2_apf1i"]
 [ext_resource type="Script" uid="uid://kle67k435mre" path="res://Engine/fiches/fiche_boutique.gd" id="2_jiv87"]
 [ext_resource type="Script" uid="uid://bg6y75rwctuvr" path="res://Engine/fiches/fiche_site.gd" id="4_322mj"]
-[ext_resource type="Resource" path="res://Resources/Levels/cryptes_cendregarde_N1.tres" id="5_n1lvl"]
+[ext_resource type="Resource" uid="uid://hcopuh0f22iw" path="res://Resources/Levels/cryptes_cendregarde_N1.tres" id="5_n1lvl"]
 [ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="5_ptvxv"]
 
 [resource]

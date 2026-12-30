@@ -8,11 +8,12 @@
 script = ExtResource("1_eff")
 type = 2
 cible_stat = 57
-types_degats_proteges = Array[int]([12])
 formule = "50"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+types_degats_proteges = Array[int]([12])
 categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1

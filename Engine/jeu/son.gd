@@ -34,6 +34,37 @@ const BUS_EFFETS: String = "Effets"
 ## Le plancher d'un fondu : -80 dB est le silence de Godot (linéaire 0 refusé par `linear_to_db`).
 const VOLUME_SILENCE_DB: float = -80.0
 
+
+## LA BOUCLE D'UNE MUSIQUE DE CONTEXTE (ville, carte, donjon, combat, menu) : elle tourne tant qu'un écran la
+## demande. Les musiques du projet sont importées SANS boucle (`loop=false` dans leur `.import`), et la boucle se
+## pose donc ici, à la lecture — le flux reste la donnée de la fiche, le portier décide comment il tourne.
+## Une musique d'ÉVÉNEMENT (`musique_d_evenement`), elle, joue UNE FOIS : c'est sa fin qui rend la main à la
+## musique de fond. Les deux fonctionnent sur `AudioStreamWAV`, `AudioStreamMP3` et `AudioStreamOggVorbis` ; un
+## autre genre de flux n'est pas touché (sans donnée, rien n'est joué).
+func _mettre_la_musique_en_boucle(flux: AudioStream) -> void:
+	if flux is AudioStreamWAV:
+		var wav := flux as AudioStreamWAV
+		var echantillons := wav.get_length() * float(wav.mix_rate)
+		# `AudioStreamWAV` ne boucle PAS si `loop_end` vaut 0 : il faut la fin du flux en échantillons (vérifié).
+		wav.loop_begin = 0
+		wav.loop_end = maxi(1, int(roundf(maxf(echantillons, 1.0))))
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif flux is AudioStreamMP3:
+		(flux as AudioStreamMP3).loop = true
+	elif flux is AudioStreamOggVorbis:
+		(flux as AudioStreamOggVorbis).loop = true
+
+
+## L'inverse pour une musique d'ÉVÉNEMENT : elle doit finir pour que la musique de fond revienne (un même flux
+## peut avoir été mis en boucle par une lecture de contexte avant, ou importé bouclé).
+func _mettre_la_musique_hors_boucle(flux: AudioStream) -> void:
+	if flux is AudioStreamWAV:
+		(flux as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	elif flux is AudioStreamMP3:
+		(flux as AudioStreamMP3).loop = false
+	elif flux is AudioStreamOggVorbis:
+		(flux as AudioStreamOggVorbis).loop = false
+
 ## Le lecteur de la musique de contexte, celui de la musique d'événement, et le pool des effets.
 var _musique: AudioStreamPlayer = null
 var _evenement: AudioStreamPlayer = null
@@ -46,6 +77,10 @@ var _musique_voulue: AudioStream = null
 var _fondu: Tween = null
 ## Le dernier effet joué — lu par les essais (`Tests/test_son.gd`), jamais par le jeu.
 var _dernier_son: AudioStream = null
+## Le son long posé par-dessus la musique (`jouer_son_sur_la_musique`) et le niveau de la musique avant la
+## baisse : la musique descend le temps que ce son joue et remonte quand il a fini.
+var _son_qui_baisse: AudioStreamPlayer = null
+var _niveau_musique_avant_baisse: float = 0.0
 
 
 func _ready() -> void:
@@ -110,11 +145,13 @@ func musique_du_site_actuel() -> void:
 
 ## La musique d'un événement court : elle remplace la musique de fond le temps de se jouer (fondu sortant),
 ## puis la musique de fond revient en fondu entrant. Un deuxième événement remplace le premier.
+## Elle joue UNE FOIS (non bouclée) : c'est sa fin qui fait revenir la musique de fond (voir `_sur_fin_evenement`).
 func musique_d_evenement(flux: AudioStream) -> void:
 	if flux == null:
 		return
 	if _evenement.playing:
 		_evenement.stop()
+	_mettre_la_musique_hors_boucle(flux)
 	_evenement.stream = flux
 	_evenement.volume_db = 0.0
 	_evenement.play()
@@ -123,6 +160,81 @@ func musique_d_evenement(flux: AudioStream) -> void:
 	_kill_fondu()
 	_fondu = create_tween()
 	_fondu.tween_property(_musique, "volume_db", VOLUME_SILENCE_DB, GameConstants.SON_FONDU_EVENEMENT_SECONDES)
+
+
+## LA MUSIQUE COURTE D'UN ÉVÉNEMENT DE SITE EN EXPLORATION (un point d'intérêt sur la carte, `TYPE_SITE.SITE`) :
+## celle de son événement de réussite (`EvenementVoyage.musique`) d'abord, sinon celle de sa fiche
+## (`FicheSite.musique`), sinon le générique de repli `ConfigurationPartie.son_site_generique`.
+## JAMAIS pour une ville (`TYPE_SITE.TOWN`) ni un donjon : un site en ville n'est pas un événement de carte, sa
+## musique est celle de son écran (`musique_du_site_actuel`), et un donjon a ses étages (`DonjonEtage.musique`).
+## Appelé par `worldmap.gd` quand l'événement du point d'intérêt se résout.
+func musique_d_evenement_de_site(site: FicheSite) -> void:
+	if site == null or not site.est_un_point_d_interet():
+		return
+	var flux: AudioStream = null
+	if site.evenement_reussite != null and site.evenement_reussite.musique != null:
+		flux = site.evenement_reussite.musique
+	elif site.musique != null:
+		flux = site.musique
+	else:
+		flux = ConfigurationPartie.get_active().son_site_generique
+	musique_d_evenement(flux)
+
+
+## LA MUSIQUE D'UN SITE À L'ARRIVÉE SUR LA CARTE — « comme un événement » : dès que l'équipe arrive sur un site
+## autre qu'une ville (un point d'intérêt, un donjon) qui déclare une musique, elle joue une fois par-dessus la
+## musique de zone, qui baisse en fondu puis revient (voir `musique_d_evenement`). Jamais pour une ville : sa
+## musique est celle de son écran (`musique_du_site_actuel`), pas un événement de carte. Sans musique déclarée
+## (ni sur l'événement de réussite, ni sur la fiche), RIEN ne joue : le générique `son_site_generique` reste
+## réservé à l'événement du site, pas à chaque arrivée.
+func musique_de_site_a_l_arrivee(site: FicheSite) -> void:
+	if site == null or site.est_une_ville():
+		return
+	var flux: AudioStream = null
+	if site.evenement_reussite != null and site.evenement_reussite.musique != null:
+		flux = site.evenement_reussite.musique
+	elif site.musique != null:
+		flux = site.musique
+	else:
+		return
+	musique_d_evenement(flux)
+
+
+## L'ÉVÉNEMENT D'ÉCHEC D'UN SITE EN EXPLORATION : la musique de son événement d'échec (`EvenementVoyage.musique`)
+## d'abord, sinon celle du site (`FicheSite.musique`), sinon le générique `son_site_generique`. Même règle que
+## `musique_d_evenement_de_site`, et seulement pour un point d'intérêt (jamais une ville).
+func musique_d_evenement_d_echec_de_site(site: FicheSite) -> void:
+	if site == null or not site.est_un_point_d_interet():
+		return
+	var flux: AudioStream = null
+	if site.evenement_echec != null and site.evenement_echec.musique != null:
+		flux = site.evenement_echec.musique
+	elif site.musique != null:
+		flux = site.musique
+	else:
+		flux = ConfigurationPartie.get_active().son_site_generique
+	musique_d_evenement(flux)
+
+
+## LA MUSIQUE COURTE D'UN ÉVÉNEMENT MAJEUR DE VOYAGE (`Major/`, ceux que les régions déclarent et que
+## `Voyage.tirer_evenements` tire) : celle de l'événement (`EvenementVoyage.musique`), sinon le générique de repli
+## `ConfigurationPartie.son_evenement_majeur_generique`. Appelé par `worldmap.gd` à chaque événement d'étape.
+func musique_d_evenement_majeur(evenement: EvenementVoyage) -> void:
+	if evenement == null:
+		return
+	musique_d_evenement(
+		evenement.musique if evenement.musique != null else ConfigurationPartie.get_active().son_evenement_majeur_generique
+	)
+
+
+## LA MUSIQUE COURTE D'UN ÉVÉNEMENT MINEUR (la « route calme », `Minor/`) : celle de l'événement, sinon le
+## générique de repli `ConfigurationPartie.son_evenement_mineur_generique` — un petit son pour un petit événement.
+func musique_d_evenement_mineur(evenement: EvenementVoyage) -> void:
+	if evenement == null:
+		return
+	musique_d_evenement(
+		evenement.musique if evenement.musique != null else ConfigurationPartie.get_active().son_evenement_mineur_generique
+	)
 
 
 ## L'événement a fini de se jouer : la musique de fond revient en fondu entrant, là où elle en est.
@@ -155,9 +267,12 @@ func _finir_d_eteindre(lecteur: AudioStreamPlayer) -> void:
 
 
 ## Lance la musique sur le lecteur de contexte, en fondu entrant (ou sec si `duree` vaut zéro).
+## Une musique de CONTEXTE boucle (voir `_mettre_la_musique_en_boucle`) : ville, carte, donjon, combat et menu
+## tournent tant qu'un écran les demande, même si leur `.import` dit `loop=false`.
 func _lancer_musique(flux: AudioStream, duree: float) -> void:
 	if flux == null:
 		return
+	_mettre_la_musique_en_boucle(flux)
 	_musique.stream = flux
 	_musique.volume_db = VOLUME_SILENCE_DB if duree > 0.0 else 0.0
 	_musique.play()
@@ -210,6 +325,44 @@ func jouer_son(flux: AudioStream, volume_db: float = 0.0, hauteur: float = 1.0) 
 	return lecteur
 
 
+## UN SON POSÉ PAR-DESSUS LA MUSIQUE (le repos à l'auberge, le repos au campement) : le son joue, et la musique
+## de fond descend à `GameConstants.SON_VOLUME_SOUS_UN_SON_DB` en fondu le temps qu'il joue, puis remonte à son
+## niveau d'avant quand le son a fini — on entend le son au lieu de le deviner sous la musique.
+## Sans musique en cours (ou pendant un événement qui l'a déjà fait taire), le son joue simplement.
+## Rend le lecteur du pool (le jeu l'ignore ; les essais peuvent le lire), `null` sans flux.
+func jouer_son_sur_la_musique(flux: AudioStream) -> AudioStreamPlayer:
+	var lecteur := jouer_son(flux)
+	if lecteur == null:
+		return null
+	if not lecteur.finished.is_connected(_sur_fin_du_son_qui_baisse):
+		lecteur.finished.connect(_sur_fin_du_son_qui_baisse.bind(lecteur))
+	_son_qui_baisse = lecteur
+	if _musique == null or not _musique.playing or (_evenement != null and _evenement.playing):
+		return lecteur
+	_niveau_musique_avant_baisse = _musique.volume_db
+	var cible := minf(_niveau_musique_avant_baisse, GameConstants.SON_VOLUME_SOUS_UN_SON_DB)
+	_kill_fondu()
+	_fondu = create_tween()
+	_fondu.tween_property(_musique, "volume_db", cible, GameConstants.SON_FONDU_BAISSE_SECONDES)
+	return lecteur
+
+
+## Le son qui avait baissé la musique a fini : la musique remonte à son niveau d'avant, en fondu.
+func _sur_fin_du_son_qui_baisse(lecteur: AudioStreamPlayer) -> void:
+	if lecteur != _son_qui_baisse:
+		return
+	_son_qui_baisse = null
+	if _musique == null or not _musique.playing:
+		return
+	if _evenement != null and _evenement.playing:
+		return
+	if _musique.volume_db >= _niveau_musique_avant_baisse:
+		return
+	_kill_fondu()
+	_fondu = create_tween()
+	_fondu.tween_property(_musique, "volume_db", _niveau_musique_avant_baisse, GameConstants.SON_FONDU_BAISSE_SECONDES)
+
+
 ## Le clic de tous les boutons du jeu (`ConfigurationPartie.son_clic`). Appelé par le branchement global.
 func jouer_le_clic_de_bouton() -> void:
 	jouer_son(ConfigurationPartie.get_active().son_clic)
@@ -219,6 +372,83 @@ func jouer_le_clic_de_bouton() -> void:
 ## où `GameState.lancer_combat` change de scène : l'autoload survit au changement, le son passe la porte.
 func jouer_rupture_de_combat() -> void:
 	jouer_son(ConfigurationPartie.get_active().son_rupture_combat)
+
+
+## L'IMPACT D'UN COUP QUI TOUCHE : celui de l'arme tenue (`FicheItem.son_impact`), sinon l'attaque naturelle de la
+## créature (`FicheEntite.son_impact`), sinon le son GÉNÉRIQUE de repli de la configuration
+## (`ConfigurationPartie.son_impact_generique`). Appelé par `ActionsDeCombat.resoudre_un_coup`, une seule fois
+## pour les deux écrans de combat.
+func jouer_le_son_d_impact(arme: FicheItem, attaquant: FicheEntite) -> void:
+	if arme != null and arme.son_impact != null:
+		jouer_son(arme.son_impact)
+	elif attaquant != null and attaquant.son_impact != null:
+		jouer_son(attaquant.son_impact)
+	else:
+		jouer_son(ConfigurationPartie.get_active().son_impact_generique)
+
+
+## LE SON D'UN COUP QUI RATE : le générique de la configuration (`ConfigurationPartie.son_esquive_generique`).
+## Aucun impact ne joue pour un coup raté : seul celui-ci, s'il est configuré.
+func jouer_le_son_de_coup_rate() -> void:
+	jouer_son(ConfigurationPartie.get_active().son_esquive_generique)
+
+
+## LE SON D'UN COUP CRITIQUE (`ConfigurationPartie.son_critique_generique`), joué EN PLUS de l'impact quand le
+## coup qui touche est critique : la fiche ne porte pas de son de critique, celui-ci est donc toujours générique.
+func jouer_le_son_de_coup_critique() -> void:
+	jouer_son(ConfigurationPartie.get_active().son_critique_generique)
+
+
+## LE SON DE LANCEMENT (le « cast ») d'une capacité : celui de la fiche (`FicheCapacite.son`), sinon le son
+## GÉNÉRIQUE de repli (`ConfigurationPartie.son_cast_generique`). Appelé par `ActionsDeCombat.lancer_une_capacite`
+## (les deux écrans de combat) et `LancementsDeCamp.lancer` (au camp).
+func jouer_le_son_de_cast(cap: FicheCapacite) -> void:
+	if cap == null:
+		return
+	jouer_son(cap.son if cap.son != null else ConfigurationPartie.get_active().son_cast_generique)
+
+
+## LE SON DE L'EFFET d'une capacité, APRÈS son lancement : celui de la fiche (`FicheCapacite.son_effet`), sinon le
+## son GÉNÉRIQUE de la configuration qui convient à la NATURE de la capacité (`FicheCapacite.get_nature_sonore`) :
+## dégâts, soin, renfort ou affaiblissement. Une capacité qui ne fait rien de ces quatre choses ne sonne pas
+## d'effet — et sans donnée, rien n'est joué. Appelé par `combat.gd` et `combat_tactical.gd` quand l'effet se pose.
+func jouer_le_son_d_effet(cap: FicheCapacite) -> void:
+	if cap == null:
+		return
+	if cap.son_effet != null:
+		jouer_son(cap.son_effet)
+		return
+	var configuration := ConfigurationPartie.get_active()
+	match cap.get_nature_sonore():
+		GameConstants.Effect.DAMAGE:
+			jouer_son(configuration.son_effet_degats)
+		GameConstants.Effect.HEAL:
+			jouer_son(configuration.son_effet_soin)
+		GameConstants.Effect.BOOST:
+			jouer_son(configuration.son_effet_boost)
+		GameConstants.Effect.CURSE:
+			jouer_son(configuration.son_effet_malediction)
+		_:
+			pass
+
+
+## LA FIN D'UN COMBAT, en un seul geste : la MUSIQUE DE COMBAT s'éteint (fondu sortant) et le son de l'issue
+## joue — `son_fuite`, sinon `son_victoire`, sinon `son_defaite` (configuration du jeu). Appelé par
+## `combat.gd` et `combat_tactical.gd` au moment où le panneau de résultat paraît.
+##
+## ⚠️ La musique s'arrête ICI, et pas seulement parce que la scène de retour la remplace : en jeu normal la
+## ville, la carte ou le donjon redemandent la leur aussitôt, mais l'ARÈNE DE MISE AU POINT (`GameConstants.
+## DEBUG_COMBAT`) n'en demande aucune — sans cette extinction, la musique de combat continuait d'y tourner
+## après la fin (vu par l'auteur le 30 déc. 2026 : « la musique joue mais ne s'arrête pas à la fin du combat »).
+func terminer_le_combat(victoire: bool, fuite: bool = false) -> void:
+	jouer_musique(null)
+	var configuration := ConfigurationPartie.get_active()
+	if fuite:
+		jouer_son(configuration.son_fuite)
+	elif victoire:
+		jouer_son(configuration.son_victoire)
+	else:
+		jouer_son(configuration.son_defaite)
 
 
 ## Le premier lecteur libre du pool, sinon le prochain du tourniquet (un effet qui se répète vite ne s'empile
@@ -269,22 +499,36 @@ func _creer_les_bus() -> void:
 ## LE FOCUS PERDU
 ## ==============================================================================
 
-## La fenêtre perd le focus (alt-tab, un clic ailleurs) : la musique se met en pause ; elle reprend au
+## L'APPLICATION perd le focus (alt-tab, un clic ailleurs) : la musique se met en pause ; elle reprend au
 ## retour, à la même position — un événement en cours reste en pause lui aussi, sa fin ne se déclenche donc
 ## qu'au retour. Les effets courts ne sont pas touchés : ils finissent d'eux-mêmes.
+##
+## ⚠️ SEULEMENT `APPLICATION_FOCUS_OUT/IN`, PAS `WM_WINDOW_FOCUS_OUT/IN` : ouvrir une sous-fenêtre du jeu — un
+## dialogue de choix, un menu déroulant (`AcceptDialog`, `ConfirmationDialog`, `PopupMenu`…) — envoie
+## `WM_WINDOW_FOCUS_OUT` à la fenêtre principale alors que l'application a toujours le focus. Écouter ce signal
+## mettait la musique en PAUSE à chaque menu (constaté par l'auteur le 30 déc. 2026 : « quand on ouvre un menu
+## avec sélection de choix, la musique s'arrête »), et elle n'en revenait jamais : à la fermeture le lecteur,
+## en pause, ne répond plus `playing`, donc la reprise ne le touchait pas.
 func _notification(what: int) -> void:
 	if _musique == null:
 		return
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_mettre_la_musique_en_pause(true)
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_mettre_la_musique_en_pause(false)
 
 
 func _mettre_la_musique_en_pause(en_pause: bool) -> void:
 	for lecteur in [_musique, _evenement]:
-		if lecteur != null and lecteur.playing:
-			lecteur.stream_paused = en_pause
+		if lecteur == null:
+			continue
+		if en_pause:
+			# Un lecteur déjà en pause ne reçoit rien de plus ; `playing` est faux pour un lecteur en pause.
+			if lecteur.playing and not lecteur.stream_paused:
+				lecteur.stream_paused = true
+		elif lecteur.stream_paused:
+			# La reprise ne teste PAS `playing` : un lecteur gelé par `stream_paused` n'est plus « playing ».
+			lecteur.stream_paused = false
 
 
 ## ==============================================================================
@@ -340,6 +584,8 @@ func tout_arreter() -> void:
 	_kill_fondu()
 	_musique_voulue = null
 	_dernier_son = null
+	_son_qui_baisse = null
+	_niveau_musique_avant_baisse = 0.0
 	for lecteur in _tous_les_lecteurs():
 		if lecteur == null:
 			continue
@@ -374,6 +620,11 @@ func est_musique_en_lecture() -> bool:
 	return _musique != null and _musique.playing
 
 
+## La musique est-elle GELÉE (l'application a perdu le focus : voir `_notification`) ? Lu par les essais.
+func est_musique_en_pause() -> bool:
+	return _musique != null and _musique.stream_paused
+
+
 func get_position_musique() -> float:
 	return _musique.get_playback_position() if _musique != null else 0.0
 
@@ -386,6 +637,11 @@ func get_volume_musique_db() -> float:
 
 func est_evenement_en_lecture() -> bool:
 	return _evenement != null and _evenement.playing
+
+
+## Le flux réellement posé sur le lecteur d'événement (les essais s'en servent pour voir quel repli a joué).
+func get_evenement_joue() -> AudioStream:
+	return _evenement.stream if _evenement != null else null
 
 
 ## Le dernier effet passé par `jouer_son` (clic, rupture, cast, impact...) : lu par les essais seulement.

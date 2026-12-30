@@ -913,6 +913,82 @@ func test_un_effet_secondaire_ne_part_pas_si_le_coup_rate() -> void:
 	_fin("Un effet secondaire ne se déclenche pas quand l'attaque principale rate")
 
 
+## ⭐⭐⭐ Bug signalé par l'auteur (30 déc. 2026) : « mon mage a lancé un Fire Bolt, il a raté son coup mais il a
+## quand même infligé des dégâts. »
+##
+## Un SORT D'ATTAQUE du d20 (`is_spell_attack`, dont l'attaque de base d'un mage) range ses dégâts dans ses effets
+## DE BASE (`effets`), et le jet de touche décide s'ils s'appliquent — comme pour un pouvoir du classeur. Un raté
+## ne laisse que ses effets de raté (`effets_miss`). La porte ne valait que pour le d100 : les dégâts de base d'un
+## sort d'attaque partaient même sur un coup raté.
+##
+## ⚠️ LE RATÉ EST CERTAIN (cible totalement dissimulée : le coup est perdu avant le dé, voir
+## `ReglesD20.resoudre_attaque_contre`) ; le TÉMOIN (une cible qui se montre) vérifie la COHÉRENCE — PV baissés
+## quand le verdict dit « touché », intacts quand il dit « raté ». Aucun pari sur un résultat de dé.
+func test_un_sort_d_attaque_rate_n_inflige_pas_ses_degats() -> void:
+	_debut("Un sort d'attaque qui rate n'inflige pas ses dégâts")
+	var regles: ReglesCombat = ReglesD20.new()
+	var lanceur := _un_combattant("Le mage", 20)
+	var degats_fixes := 5
+	var cap := _une_capacite([_un_effet_de_degats(str(degats_fixes))] as Array[EffetCapacite])
+	cap.is_spell_attack = true
+
+	# --- 1. LE RATÉ : la cible est dissimulée à 100 %, le coup est perdu avant le dé.
+	var cachee := _un_combattant("La cachée", 40)
+	cachee.dissimulation = 100
+	var pv_avant := cachee.pv_actuels
+	var rapport := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cachee])
+	_egal((rapport["par_cible"] as Array).size(), 1, "Une cible, un bilan")
+	if (rapport["par_cible"] as Array).is_empty():
+		_fin("Un sort d'attaque qui rate n'inflige pas ses dégâts")
+		return
+	var detail: Dictionary = (rapport["par_cible"] as Array)[0]
+	_egal(bool(detail.get("touche", true)), false, "Le sort d'attaque RATE")
+	_egal(
+		cachee.pv_actuels, pv_avant,
+		"…et la cible ne perd AUCUN point de vie (les dégâts de base ne partent pas)"
+	)
+
+	# --- 2. LES EFFETS DE RATÉ, EUX, PARTENT : c'est leur place.
+	cap.effets_miss.append(_un_effet_de_degats("1"))
+	var cachee_deux := _un_combattant("La cachée 2", 40)
+	cachee_deux.dissimulation = 100
+	var rapport_rate := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [cachee_deux])
+	if not (rapport_rate["par_cible"] as Array).is_empty():
+		var detail_rate: Dictionary = (rapport_rate["par_cible"] as Array)[0]
+		_egal(bool(detail_rate.get("touche", true)), false, "Le sort rate encore")
+		_egal(cachee_deux.pv_actuels, 39, "…et SEUL l'effet de raté s'applique (1 dégât)")
+	cap.effets_miss.clear()
+
+	# --- 3. LE TÉMOIN : une cible qui se montre, sur plusieurs jets — le verdict et les PV disent la même chose.
+	var temoin := _un_combattant("Le témoin", 60)
+	temoin.classe_armure = -100
+	var vu_toucher := false
+	var vu_rater := false
+	for i in 40:
+		temoin.pv_actuels = temoin.pv_max
+		var avant := temoin.pv_actuels
+		var r := ActionsDeCombat.lancer_une_capacite(regles, lanceur, cap, [temoin])
+		if (r["par_cible"] as Array).is_empty():
+			continue
+		var d: Dictionary = (r["par_cible"] as Array)[0]
+		if bool(d.get("touche", false)):
+			vu_toucher = true
+			_egal(
+				temoin.pv_actuels, avant - degats_fixes,
+				"Quand le sort touche, la cible perd les dégâts de base"
+			)
+		else:
+			vu_rater = true
+			_egal(temoin.pv_actuels, avant, "Quand le sort rate, la cible reste intacte")
+	_verifier(vu_toucher or vu_rater, "Le témoin a bien produit au moins un coup")
+	_verifier(
+		vu_toucher,
+		"Avec une cible découverte et une CA très basse, le sort finit par toucher (témoin pris)"
+	)
+
+	_fin("Un sort d'attaque qui rate n'inflige pas ses dégâts")
+
+
 ## ⭐⭐⭐ CE QUE VAUT LE CHIFFRE DU CLASSEUR, ET OÙ IL VA — la leçon du 16 déc. 2026.
 ##
 ## Le classeur met dans SES MÊMES COLONNES de dégâts ce qu'il faut FAIRE du nombre : ses colonnes

@@ -556,8 +556,14 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 @export_group("Audio")
 ## Le SON de LANCEMENT de la capacité (le « cast ») : joué au moment où elle part réellement — coût payé, cibles
 ## retenues —, en combat comme au camp (`ActionsDeCombat.lancer_une_capacite` / `LancementsDeCamp.lancer`), donc
-## pour les deux écrans de combat à la fois. VIDE (le défaut) = rien n'est joué.
+## pour les deux écrans de combat à la fois. VIDE = le son générique de repli de la configuration
+## (`ConfigurationPartie.son_cast_generique`), et rien s'il est vide aussi.
 @export var son: AudioStream = null
+## Le SON DE L'EFFET de la capacité — l'impact, le soin, le renfort ou l'affaiblissement —, joué APRÈS le
+## lancement, quand l'effet se pose (`Son.jouer_le_son_d_effet`). VIDE = le son GÉNÉRIQUE de la configuration qui
+## correspond à la NATURE de la capacité (`get_nature_sonore` : `son_effet_degats`, `.son_effet_soin`,
+## `.son_effet_boost`, `.son_effet_malediction`) ; si aucun ne convient non plus, rien.
+@export var son_effet: AudioStream = null
 
 
 ## Le jet d'attaque de ce sort — la MÊME forme que celui d'une arme :
@@ -728,6 +734,68 @@ func get_effets_pour(a_touche: bool) -> Array[EffetCapacite]:
 	liste.append_array(effets)
 	liste.append_array(effets_hit if a_touche else effets_miss)
 	return liste
+
+
+## LA NATURE SONORE de la capacité : laquelle des quatre familles de sons génériques d'effet lui revient (voir
+## `Son.jouer_le_son_d_effet`), quand elle n'a pas son propre `son_effet`. Rend un `GameConstants.Effect` :
+##   • `DAMAGE` pour ce qui blesse — `DAMAGE`, `WEAPON_DAMAGE`, `EXECUTION` ;
+##   • `HEAL` pour un soin ;
+##   • `BOOST` pour un renfort ;
+##   • `CURSE` pour un affaiblissement ;
+##   • `-1` quand la capacité ne fait rien de ces quatre choses (invocation, état seul, délivrance, riposte).
+##
+## Les effets de BASE (`effets`) et ceux qui ne partent que sur une TOUCHE (`effets_hit`) comptent tous les deux.
+## Un pouvoir du CLASSEUR (d100) dont la fiche ne déclare aucun de ces effets lit sa colonne « Type »
+## (`ParametresD100.type_effet`), quand il porte une valeur. L'ORDRE de priorité — dégâts, soin, renfort,
+## affaiblissement — est celui des quatre sons de la configuration : un sort qui blesse ET maudit sonne ses dégâts.
+func get_nature_sonore() -> int:
+	var degats := false
+	var soin := false
+	var renfort := false
+	var malediction := false
+	var tous: Array[EffetCapacite] = []
+	tous.append_array(effets)
+	tous.append_array(effets_hit)
+	var du_classeur: GameConstants.Effect = GameConstants.Effect.STATUT
+	var a_du_classeur := false
+	if parametres_d100 != null and parametres_d100.porte_une_valeur:
+		du_classeur = parametres_d100.type_effet
+		a_du_classeur = true
+	for effet in tous:
+		if effet == null:
+			continue
+		match effet.type:
+			GameConstants.Effect.DAMAGE, GameConstants.Effect.WEAPON_DAMAGE, GameConstants.Effect.EXECUTION:
+				degats = true
+			GameConstants.Effect.HEAL:
+				soin = true
+			GameConstants.Effect.BOOST:
+				renfort = true
+			GameConstants.Effect.CURSE:
+				malediction = true
+			_:
+				pass
+	if a_du_classeur:
+		match du_classeur:
+			GameConstants.Effect.DAMAGE, GameConstants.Effect.WEAPON_DAMAGE, GameConstants.Effect.EXECUTION:
+				degats = true
+			GameConstants.Effect.HEAL:
+				soin = true
+			GameConstants.Effect.BOOST:
+				renfort = true
+			GameConstants.Effect.CURSE:
+				malediction = true
+			_:
+				pass
+	if degats:
+		return GameConstants.Effect.DAMAGE
+	if soin:
+		return GameConstants.Effect.HEAL
+	if renfort:
+		return GameConstants.Effect.BOOST
+	if malediction:
+		return GameConstants.Effect.CURSE
+	return -1
 
 
 ## Cette capacité accepte-t-elle ce type d'entité ? `ALL` des deux côtés laisse passer ; sinon il faut le même

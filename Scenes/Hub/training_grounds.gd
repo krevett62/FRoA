@@ -512,6 +512,9 @@ func _on_entrainer_pressed() -> void:
 
 	var logs: Array = resultat.logs
 	_ecrire_message("%s %s" % [resultat.message, "  ".join(logs)], true)
+	# La montée achetée au centre d'entraînement a le même son que celle de l'XP (configuration du jeu, voir
+	# `ConfigurationPartie.son_montee_niveau`). Sans donnée, rien n'est joué.
+	Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 	GameState.sauvegarder_partie()
 	_rafraichir_guilde()
 	# En 3e, chaque niveau apporte des points de compétence : c'est la montée qui les ouvre. En 4e et 5e les

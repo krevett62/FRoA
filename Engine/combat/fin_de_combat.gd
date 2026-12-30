@@ -21,6 +21,16 @@ extends RefCounted
 ## ORDRE DES GAINS, dans l'ordre des lignes du rapport : l'expérience, puis le TRÉSOR DU LIEU (`ButinDuCombat` :
 ## fiche de rencontre, gardien, ou repli du niveau), puis les DÉPOUILLES de chaque monstre vaincu (son
 ## `FicheEntite.tirer_butin()` — elles tombent toujours, quel que soit le lieu).
+## LA PHRASE QUI PRÉVIENT QU'UN PERSONNAGE PEUT MONTER (assez d'XP, montée pas encore accordée — mode repos ou
+## entraînement). Une seule écriture pour le bilan de fin de combat et pour les contrats rentrés.
+## `texte_formate` ne pose ses valeurs que si le texte du catalogue porte bien son `%s` : sans ligne (ou sans
+## `.translation` importé), la clé revient telle quelle et `%` lèverait une erreur de formatage — le jeu reste
+## jouable sans fichier de langue.
+static func phrase_de_montee_possible(nom: String) -> String:
+	var modele := Traduction.texte("FIN_COMBAT_MONTER_POSSIBLE_TEXT")
+	return modele % nom if modele.contains("%s") else modele
+
+
 static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite], victoire: bool) -> RapportDeFin:
 	var rapport := RapportDeFin.new()
 	rapport.victoire = victoire
@@ -37,9 +47,19 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 		rapport.xp_par_survivant = maxi(1, floori(float(xp_totale) / survivants.size()))
 		rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_EMPTY") % rapport.xp_par_survivant)
 		for survivant in survivants:
-			if survivant != null and survivant.gagner_xp(rapport.xp_par_survivant):
+			if survivant == null:
+				continue
+			# Le seuil d'XP se MESURE avant le gain : la montée simplement POSSIBLE (mode repos ou entraînement)
+			# ne s'annonce qu'au combat où le seuil est franchi, pas à chacun ensuite.
+			var avait_de_l_xp_en_attente := survivant.a_de_l_xp_en_attente()
+			if survivant.gagner_xp(rapport.xp_par_survivant):
 				rapport.montees.append(survivant)
 				rapport.lignes.append(Traduction.texte("CONTRATS_RECOMPENSE_TEXT") % [survivant.nom, survivant.level])
+			elif not avait_de_l_xp_en_attente and survivant.a_de_l_xp_en_attente():
+				# Assez d'XP pour monter, mais la montée attend un repos ou le centre d'entraînement : le bilan le
+				# dit tout de suite, pour prévenir le joueur qu'il a la possibilité de la faire.
+				rapport.montees_possibles.append(survivant)
+				rapport.lignes.append(phrase_de_montee_possible(survivant.nom))
 
 	# 2. LE TRÉSOR DU LIEU, en plus des dépouilles : la chaîne de priorité de `ButinDuCombat`, écrite là-bas
 	# une fois pour toutes — le trésor de la fiche de rencontre tirée (rencontre aléatoire : l'or toujours, les

@@ -647,7 +647,7 @@ func test_une_attaque_de_groupe_frappe_avec_tous_les_siens_et_donne_le_total_et_
 		"Le journal du combat d'armée écrit une seule ligne : total des dégâts et pertes"
 	)
 	_verifier(
-		not ecran.label_journal.text.contains(JournalDeCombat.MOT_DU_JET),
+		not ecran.label_journal.text.contains(Traduction.texte(JournalDeCombat.MOT_DU_JET)),
 		"Ce n'est pas la ligne d'un coup ordinaire : elle ne raconte pas les jets un par un"
 	)
 
