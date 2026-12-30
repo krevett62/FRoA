@@ -219,7 +219,11 @@ func test_les_fleches_dirigent_le_groupe_et_le_pas_anime_la_camera() -> void:
 		milieu.x > base_depart.x and milieu.x < base_avant.x,
 		"⭐⭐ En avançant vers l'Est, la caméra est à mi-chemin entre les deux cases"
 	)
-	_verifier(milieu.y < base_avant.y, "⭐⭐ …et plonge légèrement : le pas se voit")
+	_verifier(
+		absf(milieu.y - base_avant.y) > 0.001 \
+			and signf(milieu.y - base_avant.y) == -signf(VueCouloir3D.AMPLITUDE_HAUT_PAS),
+		"⭐⭐ …et la hauteur de l'œil varie (bond ou plongée) : le pas se voit"
+	)
 	_avancer_le_pas(vue, 0.5)
 	_egal(vue.camera().position, base_avant, "⭐⭐ Après le pas, la caméra arrive exactement à la case suivante")
 
@@ -234,7 +238,11 @@ func test_les_fleches_dirigent_le_groupe_et_le_pas_anime_la_camera() -> void:
 		milieu_arriere.x < base_avant.x and milieu_arriere.x > base_arriere.x,
 		"⭐⭐ En reculant, la caméra repart vers -X, entre les deux cases"
 	)
-	_verifier(milieu_arriere.y < base_arriere.y, "…et plonge aussi")
+	_verifier(
+		absf(milieu_arriere.y - base_arriere.y) > 0.001 \
+			and signf(milieu_arriere.y - base_arriere.y) == -signf(VueCouloir3D.AMPLITUDE_HAUT_PAS),
+		"…et la hauteur varie aussi en reculant"
+	)
 	_avancer_le_pas(vue, 0.5)
 	_egal(vue.camera().position, base_arriere, "…puis arrive exactement à la case précédente")
 

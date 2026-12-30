@@ -33,6 +33,13 @@ static func get_placeable(case_donjon) -> FichePlaceable:
 	return _fiche(case_donjon, CLES_PLACEABLE) as FichePlaceable
 
 
+## Le placeable de cette case BLOQUE-T-IL le passage ? C'est son champ `bloque_le_passage` :
+## fermé, on ne traverse pas sa case ; ouvert, les règles de déplacement laissent passer.
+static func bloque_le_passage(case_donjon) -> bool:
+	var placeable := get_placeable(case_donjon)
+	return placeable != null and placeable.bloque_le_passage
+
+
 ## La `FichePiege` de cette case : la sienne, celle de son placeable, ou null.
 static func get_piege(case_donjon) -> FichePiege:
 	if case_donjon is FichePiege:

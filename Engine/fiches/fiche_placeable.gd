@@ -46,9 +46,11 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var texture_face: Texture2D
 ## Vrai = le placeable occupe la FACE que l'on regarde (une porte, un autel massif, une statue) et
 ## bouche la vue, comme un mur. Faux = il est POSÉ AU SOL (un coffre, une dalle, un levier).
-## Voir `CodesDonjon.bouche_la_vue`.
+## Avec un `modele` 3D, il est alors posé contre la face au lieu du centre de la case. Voir
+## `CodesDonjon.bouche_la_vue`.
 @export var est_face: bool = false
-## Vrai = on ne peut pas TRAVERSER tant qu'il n'est pas ouvert (une porte, une herse, une grille).
+## Vrai = on ne peut pas TRAVERSER tant qu'il n'est pas ouvert (une porte, une herse, une grille) :
+## un coffre ouvert (`coffres_ouverts`) ou une serrure cédée (`serrures_ouvertes`) laisse passer.
 ## Faux = on marche dessus ou à côté (un coffre, une statue, un levier). Pendant de `est_face` pour
 ## les RÈGLES : voir, c'est `est_face` ; passer, c'est ceci.
 @export var bloque_le_passage: bool = false

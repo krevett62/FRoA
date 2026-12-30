@@ -471,7 +471,11 @@ func test_un_pas_fait_glisser_la_camera_entre_les_cases() -> void:
 		"⭐⭐ Pendant le pas, la caméra est ENTRE les deux cases (plus de saut instantané)"
 	)
 	_verifier((milieu - pos_depart).dot(avant) > 0.001, "⭐⭐ Vers l'avant, elle progresse dans le sens du regard")
-	_verifier(milieu.y < pos_arrivee.y, "⭐ …et plonge légèrement")
+	_verifier(
+		absf(milieu.y - pos_arrivee.y) > 0.001 \
+			and signf(milieu.y - pos_arrivee.y) == -signf(VueCouloir3D.AMPLITUDE_HAUT_PAS),
+		"⭐ …et le pas fait varier la hauteur de l'œil (bond ou plongée selon AMPLITUDE_HAUT_PAS)"
+	)
 	if pas != null:
 		pas.custom_step(VueCouloir3D.DUREE_PAS * 0.5)
 	_egal(vue.camera().position, pos_arrivee, "⭐⭐ Après le pas, la caméra arrive exactement à la case suivante")
@@ -488,7 +492,11 @@ func test_un_pas_fait_glisser_la_camera_entre_les_cases() -> void:
 		arriere.x < pos_arrivee.x and arriere.x > pos_depart.x,
 		"⭐⭐ Vers l'arrière, elle revient vers la case précédente, entre les deux"
 	)
-	_verifier(arriere.y < pos_depart.y, "…et plonge aussi")
+	_verifier(
+		absf(arriere.y - pos_depart.y) > 0.001 \
+			and signf(arriere.y - pos_depart.y) == -signf(VueCouloir3D.AMPLITUDE_HAUT_PAS),
+		"…et la hauteur varie aussi, dans le même sens"
+	)
 	# Un rafraîchissement de la vue (demi-tour, chargement d'étage) coupe le pas et repose la pose exacte.
 	vue.actualiser_vue(etage, arrivee, direction)
 	_egal(vue.camera().position, pos_arrivee, "⭐ actualiser_vue coupe le glissement et pose la caméra sur sa case")
@@ -884,6 +892,64 @@ func test_un_placeable_peut_porter_un_modele_3d_et_son_etat_ouvert() -> void:
 		if pose != null:
 			_verifier(pose.scale.x < 1.0 and _hauteur_reelle(pose) <= VueCouloir3D.HAUTEUR_MUR + 0.05,
 				"⭐ Un modèle de face plus haut que le mur est rapetissé pour tenir sous le plafond")
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
+## ⭐⭐ UN PLACEABLE DE FACE À MODÈLE : `est_face` a bien un effet sur un modèle 3D (posé contre la face,
+## la case bouche la vue, son code ne pose pas en plus son objet au centre) ; et son `modele_ouvert` suit
+## l'état ouvert de la partie, sans reconstruire la géométrie.
+func test_un_placeable_de_face_a_modele_bloque_la_vue_et_bascule_son_etat_ouvert() -> void:
+	var titre := "Un placeable de face à modèle : posé contre la face, bouche la vue, et bascule fermé/ouvert"
+	_debut(titre)
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	var couleur_ferme := Color(0.3, 0.5, 0.9, 1.0)
+	var couleur_ouvert := Color(0.9, 0.7, 0.2, 1.0)
+	var coffre := FichePlaceable.new()
+	coffre.id = "essai_face_coffre"
+	coffre.code = CodesDonjon.COFFRE
+	coffre.est_face = true
+	coffre.modele = _scene_d_essai(couleur_ferme, Vector3(0.6, 0.6, 0.6), false)
+	coffre.modele_ouvert = _scene_d_essai(couleur_ouvert, Vector3(0.6, 0.6, 0.6), false)
+	var etage := _etage_en_pierre(["# # # # #", "# . %s # #" % CodesDonjon.COFFRE, "# # # # #"])
+	etage.id_etage = "essai_face_coffre"
+	etage.evenements_cases[Vector2i(2, 1)] = { "type": "PLACEABLE", "placeable": coffre }
+	var cle := "%s:%d,%d" % [etage.id_etage, 2, 1]
+
+	_verifier(etage.bouche_la_vue(Vector2i(2, 1)),
+		"⭐⭐ Un placeable `est_face` bouche la vue, même s'il porte un modèle 3D")
+	vue.actualiser_vue(etage, Vector2i(1, 1), 1)
+	var face := _face_de(vue, Vector2i(2, 1), 1)
+	_verifier(face != null, "⭐⭐ Un placeable de face à modèle fait naître la face que voit le voisin")
+	var pose := _dynamique_de_genre(vue, "face_placeable", Vector2i(2, 1))
+	_verifier(pose != null and _a_la_couleur(pose, couleur_ferme),
+		"⭐⭐ Le modèle 3D est posé CONTRE LA FACE (et pas oublié)")
+	_verifier(_dynamique_de_genre(vue, "placeable_modele", Vector2i(2, 1)) == null,
+		"…il n'est pas posé au sol au centre de la case")
+	_verifier(_dynamique_de_genre(vue, "coffre", Vector2i(2, 1)) == null,
+		"⭐⭐ Le code ne pose pas un second coffre au centre, caché derrière la face")
+	if pose != null:
+		var face_x: float = VueCouloir3D.centre_de_case(Vector2i(1, 1)).x + VueCouloir3D.CASE * 0.5
+		var centre_x: float = VueCouloir3D.centre_de_case(Vector2i(2, 1)).x
+		_verifier(absf(pose.position.x - face_x) < VueCouloir3D.CASE * 0.25,
+			"⭐⭐ `est_face` place le modèle 3D sur la face (x = %.2f, face à %.2f)" % [pose.position.x, face_x])
+		_verifier(absf(pose.position.x - centre_x) > VueCouloir3D.CASE * 0.25,
+			"…et pas au centre de sa case (x = %.2f)" % centre_x)
+		var ferme := pose.get_node_or_null("Modele") as Node3D
+		var ouvert := pose.get_node_or_null("ModeleOuvert") as Node3D
+		_verifier(ferme != null and ouvert != null,
+			"⭐ Un placeable de face à modèle porte ses deux états (fermé et ouvert)")
+		_verifier(ferme != null and ferme.visible and ouvert != null and not ouvert.visible,
+			"⭐ Fermé : le modèle fermé se montre, le modèle ouvert reste caché")
+		var nombre := vue.geometrie().get_child_count()
+		vue.actualiser_vue(etage, Vector2i(1, 1), 1, [cle])
+		_verifier(vue.geometrie().get_child_count() == nombre,
+			"…et l'ouvrir ne reconstruit pas la géométrie")
+		_verifier(ferme != null and not ferme.visible and ouvert != null and ouvert.visible,
+			"⭐⭐ Ouvert : le modèle de face bascule sur son état ouvert (`modele_ouvert`)")
 	_liberer_la_vue(vue)
 	_fin(titre)
 

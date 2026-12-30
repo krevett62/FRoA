@@ -75,7 +75,7 @@ const RECUL_COMBAT := CASE * 0.5
 ## combat ne bouge pas).
 const DUREE_PAS := 0.85
 const AMPLITUDE_AVANT_PAS := 0.24
-const AMPLITUDE_HAUT_PAS := 0.16
+const AMPLITUDE_HAUT_PAS := -0.16
 ## LA ROTATION d'un quart de tour : fluide, SANS bond ni plongée — seul le lacet de la caméra tourne.
 const DUREE_ROTATION := 0.35
 
@@ -889,7 +889,12 @@ func _ajouter_des_marches(racine: Node3D, base: Vector3, yaw: float, dir_monde: 
 
 func _ajouter_les_objets_de_case(coord: Vector2i, code: String) -> void:
 	var placeable := _placeable_de_case(coord)
-	if placeable != null and not placeable.est_face:
+	if placeable != null:
+		# Un placeable qui OCCUPE LA FACE est dessiné par `_ajouter_face` sur la face que voient les voisins :
+		# son code ne doit pas poser EN PLUS son objet au centre de la case (un coffre en double, caché
+		# derrière la face).
+		if placeable.est_face:
+			return
 		# Un placeable AU SOL avec un MODÈLE 3D : son modèle (et son état ouvert s'il en a un) ; sinon son image ;
 		# sans art (ni modèle ni image), le code garde son propre objet : un coffre reste un coffre.
 		if placeable.modele != null and _ajouter_un_placeable_a_modele(coord, code, placeable):
@@ -933,17 +938,28 @@ func _ajouter_un_placeable_a_modele_de_face(
 	racine: Node3D, base: Vector3, yaw: float, dir_monde: Vector3, voisin: Vector2i, code: String,
 	placeable: FichePlaceable
 ) -> bool:
-	var modele := _instancier_modele(placeable.modele)
-	if modele == null:
+	var ferme := _instancier_modele(placeable.modele)
+	if ferme == null:
 		return false
-	modele.position = base - dir_monde * 0.06
-	modele.rotation = Vector3(0.0, yaw, 0.0)
-	var taille := _taille_du_modele(modele)
+	# Le modèle ET son état ouvert vivent sous un même nœud, comme un placeable au sol : la vue bascule
+	# `Modele` / `ModeleOuvert` quand la case entre dans les coffres ouverts.
+	var noeud := Node3D.new()
+	noeud.name = "PlaceableDeFace"
+	noeud.position = base - dir_monde * 0.06
+	noeud.rotation = Vector3(0.0, yaw, 0.0)
+	ferme.name = "Modele"
+	noeud.add_child(ferme)
+	var ouvert := _instancier_modele(placeable.modele_ouvert)
+	if ouvert != null:
+		ouvert.name = "ModeleOuvert"
+		ouvert.visible = false
+		noeud.add_child(ouvert)
+	var taille := _taille_du_modele(noeud)
 	if taille.y > HAUTEUR_MUR * 0.95 and taille.y > 0.001:
 		var echelle: float = (HAUTEUR_MUR * 0.9) / taille.y
-		modele.scale = Vector3(echelle, echelle, echelle)
-	racine.add_child(modele)
-	_enregistrer_dynamique(modele, "face_placeable", voisin, code, placeable)
+		noeud.scale = Vector3(echelle, echelle, echelle)
+	racine.add_child(noeud)
+	_enregistrer_dynamique(noeud, "face_placeable", voisin, code, placeable)
 	return true
 
 
@@ -1168,18 +1184,13 @@ func _mettre_a_jour_le_dynamique() -> void:
 				# Une face habillée par un placeable est sur la case voisine (bloquante) : jamais la nôtre.
 				var placeable_face: FichePlaceable = entree["placeable"]
 				noeud.visible = _placeable_visible(placeable_face, coord)
+				_basculer_l_etat_ouvert(noeud, coord)
 			"placeable_modele":
 				var placeable_modele: FichePlaceable = entree["placeable"]
 				noeud.visible = (not sur_ma_case) and _placeable_visible(placeable_modele, coord)
 				# Le modèle tourne sa FACE vers le joueur (sa face avant est son « +Z », comme le coffre).
 				noeud.rotation.y = wrapf(-float(dir_joueur) * PI / 2.0, -PI, PI)
-				var ouvert_noeud := noeud.get_node_or_null("ModeleOuvert") as Node3D
-				if ouvert_noeud != null:
-					var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
-					var ferme_noeud := noeud.get_node_or_null("Modele") as Node3D
-					if ferme_noeud != null:
-						ferme_noeud.visible = not ouvert
-					ouvert_noeud.visible = ouvert
+				_basculer_l_etat_ouvert(noeud, coord)
 			"coffre":
 				noeud.visible = not sur_ma_case
 				# Le coffre du pack montre sa FACE au joueur (comme la sortie) : sa face avant est son « +Z ».
@@ -1210,6 +1221,20 @@ func _placeable_de_case(coord: Vector2i) -> FichePlaceable:
 	if etage == null:
 		return null
 	return CaseDonjon.get_placeable(etage.evenements_cases.get(coord, {}))
+
+
+## Bascule les deux modèles d'un placeable (fermé / ouvert) selon `coffres_ouverts` : `Modele` reste seul
+## visible tant que la case n'est pas ouverte, `ModeleOuvert` prend le relais ensuite. Sans `ModeleOuvert`,
+## ne fait rien.
+func _basculer_l_etat_ouvert(noeud: Node3D, coord: Vector2i) -> void:
+	var ouvert_noeud := noeud.get_node_or_null("ModeleOuvert") as Node3D
+	if ouvert_noeud == null:
+		return
+	var ouvert: bool = _cle_de_case(coord) in coffres_ouverts
+	var ferme_noeud := noeud.get_node_or_null("Modele") as Node3D
+	if ferme_noeud != null:
+		ferme_noeud.visible = not ouvert
+	ouvert_noeud.visible = ouvert
 
 
 func _placeable_visible(placeable: FichePlaceable, coord: Vector2i) -> bool:
