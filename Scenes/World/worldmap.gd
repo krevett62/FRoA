@@ -81,9 +81,13 @@ var _voyage_heures_restantes: float = 0.0
 var _voyage_lignes: Array[String] = []
 ## Le combat de route en attente : il attend qu'on ait lu le journal, et il est proposé, jamais imposé.
 var _combat_en_attente: FicheRencontre = null
-## L'embuscade que ce combat a le droit de faire : c'est l'événement qui a déclenché la rencontre qui le sait
-## (voir EvenementVoyage.surprise_possible) — la table seule ne dit rien de la façon dont on tombe dessus.
+## L'embuscade que ce combat a le droit de faire : elle vient de l'ENDROIT qui a déclenché la rencontre — le
+## lieu (`FicheSite.surprise_possible`), l'événement (`EvenementVoyage.surprise_possible`), l'étage de donjon
+## (`DonjonEtage.surprise_possible`) — jamais de la fiche de rencontre, qui ne porte pas ce réglage.
 var _surprise_du_combat_en_attente: bool = true
+## La FUITE que ce combat laisse : même provenance que la surprise (`FicheSite.fuite_possible` /
+## `EvenementVoyage.fuite_possible` / `DonjonEtage.fuite_possible`).
+var _fuite_du_combat_en_attente: bool = true
 ## La provenance du combat vit dans `GameState.butin_en_attente`, une donnée de partie : un combat change de
 ## scène et détruit cette carte-ci (voir _livrer_le_butin_attendu).
 var bouton_combattre: Button = null
@@ -247,7 +251,11 @@ func _on_liaison_pressee(liaison: LiaisonRegion) -> void:
 	_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
 	_rafraichir()
 	if compte_rendu["combat"] != null:
-		_proposer_le_combat(compte_rendu["combat"] as FicheRencontre, bool(compte_rendu.get("surprise_possible", true)))
+		_proposer_le_combat(
+			compte_rendu["combat"] as FicheRencontre,
+			bool(compte_rendu.get("surprise_possible", true)),
+			bool(compte_rendu.get("fuite_possible", true))
+		)
 
 
 ## La question du passage : elle s'ouvre quand l'équipe arrive sur une porte, qui ne se franchit que sur un
@@ -932,9 +940,10 @@ func _on_bouton_voyager_presse() -> void:
 ## apparaît, c'est le joueur qui déclenche.
 ## La provenance d'un combat n'est pas ici : un lieu qui attend le sien s'est déjà inscrit dans la partie
 ## (`GameState.butin_en_attente`), parce que le combat change de scène et détruit cette carte-ci.
-func _proposer_le_combat(table: FicheRencontre, surprise_possible: bool = true) -> void:
+func _proposer_le_combat(table: FicheRencontre, surprise_possible: bool = true, fuite_possible: bool = true) -> void:
 	_combat_en_attente = table
 	_surprise_du_combat_en_attente = surprise_possible
+	_fuite_du_combat_en_attente = fuite_possible
 	if bouton_combattre != null:
 		bouton_combattre.visible = true
 		bouton_combattre.tooltip_text = Traduction.texte("CARTE_PROPOSER_LE_COMBAT_TIP")
@@ -944,12 +953,14 @@ func _proposer_le_combat(table: FicheRencontre, surprise_possible: bool = true) 
 func _on_bouton_combattre_presse() -> void:
 	var table := _combat_en_attente
 	var surprise := _surprise_du_combat_en_attente
+	var fuite := _fuite_du_combat_en_attente
 	_combat_en_attente = null
 	_surprise_du_combat_en_attente = true
+	_fuite_du_combat_en_attente = true
 	if bouton_combattre != null:
 		bouton_combattre.visible = false
 	if table != null:
-		_lancer_combat(table, surprise)
+		_lancer_combat(table, surprise, fuite)
 
 
 ## Cliquer une destination, c'est la choisir — et pendant une route, c'est la réécrire.
@@ -985,12 +996,14 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 	])
 
 
-## `surprise_possible` vient de l'événement qui a déclenché la rencontre (voir EvenementVoyage) : à `false`,
-## ce combat-là ne surprend personne, quel que soit le tirage.
+## `surprise_possible` et `fuite_possible` viennent de l'ENDROIT qui a déclenché la rencontre (le lieu, son
+## événement, l'événement de route, l'étage de donjon) : la fiche de rencontre ne porte ni l'un ni l'autre
+## (voir FicheRencontre), ce qui permet de partager la même table avec des réglages de combat différents. À
+## `false`, le combat ne surprend personne / la fuite est interdite, quel que soit le tirage.
 ##
 ## RENCONTRE ALÉATOIRE DE LA ROUTE : le trésor de la fiche tirée s'ajoute aux dépouilles des monstres (l'or
 ## toujours, les objets selon sa chance — voir `ButinDuCombat.d_une_rencontre`).
-func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true) -> void:
+func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite_possible: bool = true) -> void:
 	var rencontre := table.tirer_rencontre()
 	if rencontre.is_empty():
 		# Un combat qui n'a pas lieu abandonne l'état qui l'accompagnait, sinon le groupe garderait une blessure
@@ -1022,7 +1035,7 @@ func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true) -> vo
 		if image != null:
 			GameState.fond_combat_texture = ImageTexture.create_from_image(image)
 	GameState.sauvegarder_partie()
-	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, ButinDuCombat.d_une_rencontre(table), surprise_possible, true)
+	GameState.lancer_combat(rencontre, GameConstants.WORLDMAP, ButinDuCombat.d_une_rencontre(table), surprise_possible, fuite_possible)
 
 
 ## Le voyage se fait par étapes : chacune fait avancer l'horloge et la fatigue de ses propres heures, puis
@@ -1045,8 +1058,9 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 	var lignes: Array[String] = []
 	var or_gagne := 0
 	var combat: FicheRencontre = null
-	# L'embuscade du combat qui va partir, lue sur l'étape qui l'a déclenché (voir _faire_une_etape).
+	# L'embuscade et la fuite du combat qui va partir, lues sur l'étape qui l'a déclenché (voir _faire_une_etape).
 	var surprise_possible := true
+	var fuite_possible := true
 	_commencer_le_voyage(destination)
 	while combat == null:
 		var etape := _faire_une_etape()
@@ -1054,6 +1068,7 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 		or_gagne += int(etape["or"])
 		combat = etape["combat"]
 		surprise_possible = bool(etape.get("surprise_possible", true))
+		fuite_possible = bool(etape.get("fuite_possible", true))
 		if etape["arrive"] or combat != null:
 			break
 
@@ -1061,7 +1076,7 @@ func voyager_vers(destination: FicheSite) -> Dictionary:
 		_arriver_a_destination(lignes)
 	_afficher_journal(lignes)
 	if combat != null:
-		_lancer_combat(combat, surprise_possible)
+		_lancer_combat(combat, surprise_possible, fuite_possible)
 		return {"logs": lignes, "or": or_gagne, "combat": combat}
 	_fin_du_voyage()
 	GameState.sauvegarder_partie()
@@ -1203,7 +1218,11 @@ func continuer_la_route() -> void:
 				_fin_du_voyage()
 			else:
 				_afficher_journal(lignes)
-		_proposer_le_combat(etape["combat"], bool(etape.get("surprise_possible", true)))
+		_proposer_le_combat(
+			etape["combat"],
+			bool(etape.get("surprise_possible", true)),
+			bool(etape.get("fuite_possible", true))
+		)
 		return
 	if etape["arrive"]:
 		_fin_du_voyage()
@@ -1250,7 +1269,7 @@ func _ranger_un_objet_trouve(objet: FicheItem, membres: Array[FicheEntite], logs
 ## Rend `{ "logs", "or", "combat", "arrive" }`.
 func _faire_une_etape() -> Dictionary:
 	var logs: Array[String] = []
-	var resultat := {"logs": logs, "or": 0, "combat": null, "arrive": false, "surprise_possible": true}
+	var resultat := {"logs": logs, "or": 0, "combat": null, "arrive": false, "surprise_possible": true, "fuite_possible": true}
 	# Un trajet vers une porte n'a pas de `_voyage_destination` : c'est `_voyage_porte` qui le porte (et après
 	# une reprise, l'équipe — voir _reprendre_le_trajet_en_cours). Sans les deux, on croirait le voyage terminé
 	# avant d'avoir fait un pas.
@@ -1309,9 +1328,10 @@ func _faire_une_etape() -> Dictionary:
 		# Une embuscade a besoin de quelqu'un à attaquer : sans équipe active, on passe
 		if compte_rendu["rencontre"] != null and table_rencontree == null and not membres.is_empty():
 			table_rencontree = compte_rendu["rencontre"]
-			# L'embuscade que l'événement autorise (ou pas) part avec la table : c'est le seul moment où on la
-			# connaît, le combat ne verra que la table (voir _lancer_combat).
+			# L'embuscade et la fuite que l'événement autorise (ou pas) partent avec la table : c'est le seul
+			# moment où on les connaît, la fiche de rencontre ne les porte pas (voir _lancer_combat).
 			resultat["surprise_possible"] = bool(compte_rendu.get("surprise_possible", true))
+			resultat["fuite_possible"] = bool(compte_rendu.get("fuite_possible", true))
 			# La blessure de l'embuscade attend le combat (voir Voyage.appliquer_evenement) : le groupe ne porte
 			# donc aucun état sur la route, c'est _lancer_combat qui le posera.
 			_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
@@ -1397,10 +1417,11 @@ func _arriver_a_destination(logs: Array[String]) -> void:
 	# laissent en place, exprès.
 	Voyage.terminer(GameState.equipe_active)
 	logs.append(Traduction.texte("CARTE_ARRIVER_A_DESTINATION_TEXT_ARRIVEZ") % [destination.nom, GameState.temps.get_texte()])
-	# LA MUSIQUE DU SITE À L'ARRIVÉE (voir `Son.musique_de_site_a_l_arrivee`) : pour un site AUTRE QU'UNE VILLE
-	# qui déclare une musique (un point d'intérêt, un donjon), elle joue tout de suite, comme un événement — la
-	# musique de zone baisse en fondu puis revient. Une ville garde sa musique d'écran, et un site sans musique
-	# laisse la zone continuer.
+	# LA MUSIQUE DU SITE À L'ARRIVÉE (voir `Son.musique_de_site_a_l_arrivee`) : pour un site AUTRE QU'UNE VILLE, la
+	# musique du lieu (`FicheSite.musique`), sinon le générique `son_site_generique`, joue tout de suite — la
+	# musique de zone baisse en fondu puis revient. Une ville garde sa musique d'écran.
+	# ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE : sa musique (`musique_reussite`) joue à la récompense,
+	# dans `_resoudre_le_point_d_interet`, pas ici.
 	Son.musique_de_site_a_l_arrivee(destination)
 	# Si une autre équipe est ici, on le dit : sur la carte, l'endroit c'est le lieu — même règle que la
 	# taverne et le donjon (GameState.get_equipes_au_meme_endroit).
@@ -1692,9 +1713,11 @@ func _resoudre_l_epreuve(site: FicheSite, membre: FicheEntite) -> void:
 	var retour := PointInteret.tester(site, membre, GameState.get_regles())
 	var logs: Array[String] = retour["logs"]
 	if not bool(retour["reussi"]):
-		# LA MUSIQUE DE L'ÉVÉNEMENT D'ÉCHEC (`EvenementVoyage.musique`), sinon celle du site (`FicheSite.musique`),
-		# sinon le générique de repli des sites d'exploration : jouée UNE FOIS par-dessus la musique de la carte,
-		# qui baisse en fondu puis revient à la fin (voir `Son.musique_d_evenement_d_echec_de_site`).
+		# LA MUSIQUE DE L'ÉCHEC (`EvenementVoyage.musique` de l'événement d'échec, sinon `FicheSite.musique_echec`) :
+		# jouée UNE FOIS par-dessus la musique de la carte, qui baisse en fondu puis revient à la fin (voir
+		# `Son.musique_d_evenement_d_echec_de_site`). Sans musique sur l'événement ni sur la fiche : rien (pas de
+		# repli générique, celui-ci est le son de l'ARRIVÉE sur le lieu). Un COMBAT perdu, lui, joue sa propre
+		# défaite et ramène au hub.
 		Son.musique_d_evenement_d_echec_de_site(site)
 		# Ce qu'un échec coûte : l'événement de la fiche, appliqué à celui qui a tenté, et ce qu'il peut
 		# entraîner — de l'or, un objet, un combat même (proposé, jamais imposé, comme sur la route).
@@ -1703,7 +1726,11 @@ func _resoudre_l_epreuve(site: FicheSite, membre: FicheEntite) -> void:
 			GameState.gold = maxi(0, GameState.gold + or_du_a_l_echec)
 			logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 		if retour["rencontre"] != null:
-			_proposer_le_combat(retour["rencontre"], bool(retour["surprise_possible"]))
+			_proposer_le_combat(
+				retour["rencontre"],
+				bool(retour["surprise_possible"]),
+				bool(retour["fuite_possible"])
+			)
 		if not logs.is_empty():
 			_afficher_journal(logs)
 		_rafraichir()
@@ -1725,10 +1752,6 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	var equipe := GameState.equipe_active
 	if site == null or equipe == null:
 		return
-	# LA MUSIQUE DE L'ÉVÉNEMENT DU SITE (`FicheSite.musique`), sinon le générique de repli des sites d'exploration
-	# (`ConfigurationPartie.son_site_generique`) : jouée UNE FOIS par-dessus la musique de la carte, qui baisse en
-	# fondu puis revient à la fin (voir `Son.musique_d_evenement_de_site`). Sans donnée nulle part : rien.
-	Son.musique_d_evenement_de_site(site)
 	var retour := PointInteret.agir(site, equipe.membres, GameState.get_regles())
 	var logs: Array[String] = logs_initiaux
 	var logs_du_geste: Array[String] = retour["logs"]
@@ -1746,6 +1769,14 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	# cette carte-ci. La rencontre vient de l'événement de réussite s'il y en a un, moins son `site.rencontre`
 	# qui est alors remplacé (voir `PointInteret.get_la_rencontre`).
 	if PointInteret.est_consomme_au_geste(site):
+		# LA MUSIQUE DE LA RÉUSSITE, AU MOMENT OÙ LA RÉCOMPENSE EST VERSÉE (voir `Son.musique_d_evenement_de_site`) :
+		# `evenement_reussite.musique` d'abord, sinon `FicheSite.musique_reussite` — jouée UNE FOIS par-dessus la
+		# musique de la carte, qui baisse en fondu puis revient. Sans musique sur l'événement ni sur la fiche : rien
+		# (pas de repli générique : le générique est le son de l'ARRIVÉE sur le lieu).
+		# ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE (qui joue `FicheSite.musique`), et un lieu dont la
+		# résolution est un COMBAT ne passe pas ici : le combat a sa musique, et sa réussite joue à la livraison du
+		# butin après la victoire (voir `_livrer_le_butin_attendu`).
+		Son.musique_d_evenement_de_site(site)
 		var gain := PointInteret.donner_le_gain(site)
 		var logs_du_gain: Array[String] = gain["logs"]
 		for ligne in logs_du_gain:
@@ -1762,7 +1793,11 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	if rencontre != null:
 		# L'état d'une embuscade d'événement attend l'entrée en combat, comme sur la route (voir _lancer_combat).
 		_statut_du_combat = str(retour.get("statut_du_combat", ""))
-		_proposer_le_combat(rencontre, PointInteret.la_rencontre_surprend(site))
+		_proposer_le_combat(
+			rencontre,
+			PointInteret.la_rencontre_surprend(site),
+			PointInteret.la_rencontre_laisse_fuir(site)
+		)
 	if not logs.is_empty():
 		_afficher_journal(logs)
 	_rafraichir()
@@ -1795,6 +1830,13 @@ func _livrer_le_butin_attendu() -> void:
 		GameState.gold = maxi(0, GameState.gold + or_gagne)
 		logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 	PointInteret.marquer_usage(site)
+	# LA MUSIQUE DE LA RÉUSSITE DU SITE, AU MOMENT OÙ LA RÉCOMPENSE EST VERSÉE : le combat est GAGNÉ, le lieu vient
+	# de vivre son épreuve et son butin vient d'être versé (auteur, 30 déc. 2026 : « après un combat oui je veux
+	# également jouer la musique de réussite du site au moment de la récompense »). Même porte que la réussite
+	# d'une épreuve (`Son.musique_d_evenement_de_site`) : `evenement_reussite.musique` d'abord, sinon
+	# `FicheSite.musique_reussite`, sinon rien. La musique de la carte a déjà été redemandée par `_rafraichir` :
+	# elle baisse en fondu puis revient. Une fuite ou une défaite ne passe pas ici (rien n'est livré).
+	Son.musique_d_evenement_de_site(site)
 	# Sauvegarder ici : la victoire a déjà écrit sa partie (voir combat.gd), mais c'est maintenant que le butin
 	# est dans la réserve — un plantage entre les deux le perdrait.
 	GameState.sauvegarder_partie()
@@ -1918,7 +1960,8 @@ func _ouvrir_le_journal() -> void:
 
 
 ## Le camp est terminé. S'il a été troublé, on se bat là où l'on est : la table de rencontres vient de la
-## région (FicheRegion.get_table_de_rencontre), jamais d'un chemin en dur.
+## région (FicheRegion.get_table_de_rencontre), jamais d'un chemin en dur — et ses réglages de combat
+## (surprise, fuite) sont ceux de l'ÉVÉNEMENT qui la porte (`FicheRegion.get_evenement_de_rencontre`).
 func _on_camp_termine(rencontre: bool) -> void:
 	site_selectionne = null
 	_rafraichir()
@@ -1926,12 +1969,13 @@ func _on_camp_termine(rencontre: bool) -> void:
 		GameState.sauvegarder_partie()
 		return
 	menu_camp.fermer()
-	var table := region.get_table_de_rencontre() if region != null else null
+	var evenement := region.get_evenement_de_rencontre() if region != null else null
+	var table: FicheRencontre = evenement.rencontre if evenement != null else null
 	if table == null:
 		_afficher_journal([Traduction.texte("CARTE_CAMP_TERMINE_TEXT")])
 		GameState.sauvegarder_partie()
 		return
-	_lancer_combat(table)
+	_lancer_combat(table, evenement.surprise_possible, evenement.fuite_possible)
 
 
 func _on_fiche_demandee(perso: FicheEntite) -> void:

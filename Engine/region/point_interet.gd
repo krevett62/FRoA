@@ -113,6 +113,7 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 		# étape de route (voir `PointInteret.tester` et `Voyage.appliquer_evenement`).
 		"rencontre": null,
 		"surprise_possible": true,
+		"fuite_possible": true,
 		"statut_du_combat": "",
 	}
 	if site == null:
@@ -132,6 +133,7 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 			objets_reussite.append(objet)
 		retour["rencontre"] = evenement.get("rencontre", null)
 		retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
+		retour["fuite_possible"] = bool(evenement.get("fuite_possible", true))
 		retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
 		Voyage.appliquer_un_gain(site.evenement_reussite.gain, retour)
 		return retour
@@ -201,13 +203,25 @@ static func get_la_rencontre(site: FicheSite) -> FicheRencontre:
 
 
 ## La rencontre du lieu peut-elle surprendre ? Celle de l'événement de réussite porte son propre
-## `surprise_possible`, sinon c'est celui du lieu (`FicheSite.surprise_possible`).
+## `surprise_possible`, sinon c'est celui du lieu (`FicheSite.surprise_possible`). Les deux vivent sur
+## l'ENDROIT et non sur la fiche de rencontre (`FicheRencontre`).
 static func la_rencontre_surprend(site: FicheSite) -> bool:
 	if site == null:
 		return true
 	if site.evenement_reussite != null:
 		return site.evenement_reussite.surprise_possible
 	return site.surprise_possible
+
+
+## La rencontre du lieu laisse-t-elle FUIR ? Même règle que `la_rencontre_surprend` : la fuite est celle de
+## l'événement de réussite quand il porte le combat (`EvenementVoyage.fuite_possible`), sinon celle du lieu
+## (`FicheSite.fuite_possible`).
+static func la_rencontre_laisse_fuir(site: FicheSite) -> bool:
+	if site == null:
+		return true
+	if site.evenement_reussite != null:
+		return site.evenement_reussite.fuite_possible
+	return site.fuite_possible
 
 
 ## Inscrit l'usage dans la partie : l'heure du geste, en minutes de jeu. C'est ce qui rend `usage_unique` et
@@ -283,8 +297,8 @@ static func get_cibles_de_l_echec(site: FicheSite, perso: FicheEntite) -> Array[
 ## (`worldmap._appliquer_un_retour`), plus ce que l'épreuve ajoute :
 ##   • "reussi"  : vrai si le test est passé. L'APPELANT n'enchaîne geste, gains et combat que dans ce cas ;
 ##   • "jet"     : le `ResultatCompetence` du système, pour que le journal dise le dé et la marge ;
-##   • "rencontre" / "surprise_possible" / "statut_du_combat" : ce qu'un événement d'ÉCHEC peut déclencher,
-##                 même vocabulaire que la route.
+##   • "rencontre" / "surprise_possible" / "fuite_possible" / "statut_du_combat" : ce qu'un événement
+##                 d'ÉCHEC peut déclencher, même vocabulaire que la route.
 ##
 ## L'échec tombe sur le seul personnage qui a tenté, sauf si la fiche demande le contraire
 ## (`echec_affecte_equipe`, voir `get_cibles_de_l_echec`). Le lieu ne se ferme que si sa fiche le dit :
@@ -299,6 +313,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 		"objets": [] as Array[FicheItem],
 		"rencontre": null,
 		"surprise_possible": true,
+		"fuite_possible": true,
 		"statut_du_combat": "",
 	}
 	if site == null or perso == null or regles == null or not site.a_un_test():
@@ -335,5 +350,6 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 		retour["objets"].append(objet)
 	retour["rencontre"] = evenement.get("rencontre", null)
 	retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
+	retour["fuite_possible"] = bool(evenement.get("fuite_possible", true))
 	retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
 	return retour

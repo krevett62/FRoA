@@ -19,8 +19,10 @@ extends RefCounted
 ## Le français est la LANGUE SOURCE : pour les données, le texte d'origine est dans le `.tres` ; pour
 ## l'interface, il vit dans la colonne `fr` du catalogue sous sa clé sémantique. En français aussi cette
 ## colonne `fr` est lue comme les autres langues — la réécrire change le texte affiché en jeu. Sans ligne
-## (ou sans `.translation` importé), `texte` rend la clé telle quelle et `texte_de` le défaut du `.tres` :
-## le jeu reste jouable sans aucun fichier de langue.
+## (ou sans `.translation` importé), `texte` RELIT la colonne `fr` du CSV (`_francais_par_defaut`) et rend
+## le français plutôt que la clé ; `texte_de` le défaut du `.tres` : le jeu reste jouable sans aucun fichier
+## de langue. ⚠️ Ce secours compte : une clé rendue telle quelle ne porte plus ses `%s`, et `texte(cle) % [x]`
+## lève alors « not all arguments converted » (le journal de l'éditeur s'en remplit) — voir `texte_formate`.
 
 ## Le code de la langue dans laquelle le jeu est écrit.
 const LANGUE_SOURCE: String = "fr"
@@ -94,6 +96,10 @@ const FAMILLES: Dictionary = {
 
 static var _chargees: bool = false
 static var _langues: Array[String] = []
+## La colonne `fr` de tous les catalogues, lue sur le disque au premier besoin seulement (voir
+## `_francais_par_defaut`).
+static var _francais: Dictionary = {}
+static var _francais_charges: bool = false
 
 
 ## ==============================================================================
@@ -101,19 +107,89 @@ static var _langues: Array[String] = []
 ## ==============================================================================
 
 ## Le texte traduit d'une clé d'interface. En français aussi la colonne `fr` du catalogue est consultée ;
-## si la clé est absente (ou la colonne vide), la clé elle-même revient telle quelle.
+## quand le serveur ne le donne pas, la colonne `fr` du CSV est relue (`_francais_par_defaut`). Si la clé
+## n'est dans aucun catalogue (ou que la cellule `fr` est vide), la clé elle-même revient telle quelle.
 static func texte(source: String) -> String:
 	if source.is_empty():
 		return source
 	_assurer_le_chargement()
 	var traduit := String(TranslationServer.translate(source))
+	if traduit.is_empty() or traduit == source:
+		traduit = _francais_par_defaut(source)
 	return traduit if not traduit.is_empty() else source
 
 
 ## Le même texte, ses valeurs posées APRÈS la traduction : `texte_formate("%s attaque %s", [a, b])`. Une
 ## phrase traduite garde donc la liberté de placer ses `%s` comme sa langue l'exige (`%2$s attaque %1$s`).
+##
+## ⚠️ UN MODÈLE QUI NE PORTE PAS SES SPÉCIFICATEURS (clé inconnue, traduction à trous) NE PASSE PAS PAR
+## `%` : l'opérateur lèverait « String formatting error: not all arguments converted during string
+## formatting. » à chaque appel — le texte revient alors tel quel. Le motif `texte(cle) % valeurs`, écrit
+## directement dans les écrans, reste sûr tant que la clé a son texte : c'est `texte` qui s'en assure.
 static func texte_formate(source: String, valeurs: Array) -> String:
-	return texte(source) % valeurs
+	var modele := texte(source)
+	if _valeurs_attendues(modele) != valeurs.size():
+		return modele
+	return modele % valeurs
+
+
+## Le nombre de valeurs que le modèle demande : un `%` par spécificateur (`%%` n'en est pas un). Une forme
+## POSITIONNELLE (`%2$s attaque %1$s`) attend le plus grand rang qu'elle cite, pas le compte des `%` — un
+## traducteur a le droit de réordonner comme de répéter une valeur.
+static func _valeurs_attendues(modele: String) -> int:
+	var compte := 0
+	var rang_max := 0
+	var i := 0
+	while i < modele.length():
+		if modele[i] != "%":
+			i += 1
+			continue
+		i += 1
+		if i < modele.length() and modele[i] == "%":
+			i += 1
+			continue
+		compte += 1
+		var debut := i
+		while i < modele.length() and modele[i].is_valid_int():
+			i += 1
+		if i < modele.length() and modele[i] == "$" and i > debut:
+			rang_max = maxi(rang_max, modele.substr(debut, i - debut).to_int())
+	return rang_max if rang_max > 0 else compte
+
+
+## Le texte français d'une clé, relu dans la colonne `fr` des catalogues quand le serveur de traductions ne
+## le donne pas : éditeur Godot (sa propre langue n'a pas les `.translation` du projet), `.translation`
+## non importé, clé ajoutée au CSV sans réimport. Sans ce secours, `texte(cle)` rendrait la clé, et le `%`
+## de l'appelant (`texte(cle) % valeurs`) lèverait « not all arguments converted ». Vide si aucun catalogue
+## ne porte la clé (l'appelant reçoit alors la source telle quelle).
+static func _francais_par_defaut(source: String) -> String:
+	if not _francais_charges:
+		_lire_la_colonne_fr()
+	return str(_francais.get(source, ""))
+
+
+## Lit une fois pour toutes la colonne `fr` de chaque `.csv` de `Languages/` dans `_francais`. Les CSV sont
+## lus par `get_csv_line`, qui sait les guillemets et les retours à la ligne d'une description.
+static func _lire_la_colonne_fr() -> void:
+	_francais_charges = true
+	var dossier := DirAccess.open(DOSSIER)
+	if dossier == null:
+		return
+	for nom in dossier.get_files():
+		if not nom.ends_with(".csv"):
+			continue
+		var fichier := FileAccess.open("%s/%s" % [DOSSIER, nom], FileAccess.READ)
+		if fichier == null:
+			continue
+		var colonne := fichier.get_csv_line().find(LANGUE_SOURCE)
+		if colonne < 0:
+			continue
+		while not fichier.eof_reached():
+			var champs := fichier.get_csv_line()
+			if champs.is_empty() or champs.size() <= colonne or champs[0].is_empty():
+				continue
+			if not champs[colonne].is_empty():
+				_francais[champs[0]] = champs[colonne]
 
 
 ## ==============================================================================

@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/headband_of_intellect.tres" id="8_uc1vi"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/luck_blade_longsword.tres" id="9_cl6fv"]
 [ext_resource type="AudioStream" uid="uid://b5iu5dvns8heo" path="res://Assets/Audio/Sounds/Events/Site-mysterious.mp3" id="12_fgqd7"]
+[ext_resource type="AudioStream" uid="uid://82amsclgt3u7" path="res://Assets/Audio/Sounds/Events/Event-victory.mp3" id="13_4ekq1"]
 
 [sub_resource type="Resource" id="Resource_3k8m7"]
 script = ExtResource("2_31hpg")
@@ -51,6 +52,7 @@ difficulte = 20
 evenement_echec = SubResource("Resource_h6prg")
 rencontre = ExtResource("2_rencontre")
 surprise_possible = false
+fuite_possible = false
 gain = Array[Dictionary]([{
 "formule": "5d4",
 "objet": ExtResource("6_moagr")
@@ -67,3 +69,4 @@ gain = Array[Dictionary]([{
 usage_unique = true
 voisins = Array[String](["cendregarde", "cryptes_cendregarde"])
 musique = ExtResource("12_fgqd7")
+musique_reussite = ExtResource("13_4ekq1")

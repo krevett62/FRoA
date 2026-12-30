@@ -94,6 +94,13 @@ func _validate_property(propriete: Dictionary) -> void:
 ## ennemis. Un événement écrit à la main SAIT ce qu'il raconte : c'est la même porte que le `surprise` d'une
 ## salle de gardien, et le combat la reçoit telle quelle (voir GameState.lancer_combat).
 @export var surprise_possible: bool = true
+## La FUITE de ce combat : à `true` (le défaut), le joueur peut tenter de fuir au début d'une manche ; à
+## `false`, la fuite est INTERDITE (le bouton Fuir reste affiché, son clic écrit « Impossible de fuir ce
+## combat ! » et la manche se résout comme une fuite ratée — voir `Combat._on_btn_fuir_pressed`).
+##
+## Comme `surprise_possible`, elle appartient à l'ÉVÉNEMENT et non à la fiche de rencontre (`FicheRencontre`) :
+## la même table peut servir à plusieurs événements avec des réglages différents.
+@export var fuite_possible: bool = true
 
 @export_group("Audio")
 ## La MUSIQUE COURTE de cet événement, jouée en remplacement de la musique de la carte le temps qu'elle se joue

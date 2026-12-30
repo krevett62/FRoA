@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="FicheRencontre" format=3 uid="uid://bu4ulayln7wtd"]
 
-[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/lich.tres" id="1_b3yly"]
+[ext_resource type="Resource" uid="uid://bpo37vx1embwk" path="res://Resources/Monsters/d20_wizardry/lich.tres" id="1_b3yly"]
+[ext_resource type="AudioStream" uid="uid://3wx2hrr8p00w" path="res://Assets/Audio/Music/Battle/Boss-battle1.mp3" id="1_xt55y"]
 [ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="2_table"]
-[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/ghoul.tres" id="2_xt55y"]
+[ext_resource type="Resource" uid="uid://jrief2514n4h" path="res://Resources/Monsters/d20_wizardry/ghoul.tres" id="2_xt55y"]
 
 [resource]
 script = ExtResource("2_table")
@@ -21,3 +22,4 @@ rencontres_possibles = Array[Dictionary]([{
 "poids": 70
 }])
 groupes_monstres = "1d1"
+musique = ExtResource("1_xt55y")

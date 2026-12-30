@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_config"]
 [ext_resource type="AudioStream" uid="uid://dxmvh7w4caasq" path="res://Assets/Audio/Music/Menu/main_menu.mp3" id="1_tdi6h"]
-[ext_resource type="AudioStream" uid="uid://cuk6082oe53gt" path="res://Assets/Audio/Sounds/UI/Button-click.mp3" id="2_25xsd"]
-[ext_resource type="AudioStream" uid="uid://d4cv3p5pdtf33" path="res://Assets/Audio/Sounds/UI/Buy.mp3" id="3_f2yjy"]
+[ext_resource type="AudioStream" uid="uid://cuk6082oe53gt" path="res://Assets/Audio/Sounds/Misc/Button-click.mp3" id="2_25xsd"]
+[ext_resource type="AudioStream" uid="uid://d4cv3p5pdtf33" path="res://Assets/Audio/Sounds/Misc/Buy.mp3" id="3_f2yjy"]
 [ext_resource type="AudioStream" uid="uid://b6o1pdyunv3sw" path="res://Assets/Audio/Sounds/Events/Level-up.mp3" id="5_atavs"]
-[ext_resource type="AudioStream" uid="uid://6dxmln5q0ceh" path="res://Assets/Audio/Sounds/UI/Rest_tavern.mp3" id="5_rjftd"]
+[ext_resource type="AudioStream" uid="uid://6dxmln5q0ceh" path="res://Assets/Audio/Sounds/Misc/Rest_tavern.mp3" id="5_rjftd"]
 [ext_resource type="AudioStream" uid="uid://byjht3aobumok" path="res://Assets/Audio/Sounds/Battle/Missed_attack.wav" id="5_wbpxy"]
 [ext_resource type="AudioStream" uid="uid://bxv6i5sjne7h1" path="res://Assets/Audio/Sounds/Events/Battle-start.wav" id="6_f2yjy"]
 [ext_resource type="AudioStream" uid="uid://b22cn4ik7tfkg" path="res://Assets/Audio/Sounds/Battle/Sword_attack.mp3" id="6_hgaep"]
@@ -17,7 +17,7 @@
 [ext_resource type="AudioStream" uid="uid://3yk5wrw0kgn5" path="res://Assets/Audio/Sounds/Events/Event-major.mp3" id="10_5otfa"]
 [ext_resource type="AudioStream" uid="uid://cs71jxwnuy071" path="res://Assets/Audio/Sounds/Events/Battle-retreat.mp3" id="10_knd2s"]
 [ext_resource type="AudioStream" uid="uid://c0u7g5r317cn7" path="res://Assets/Audio/Sounds/Events/Event-minor.mp3" id="10_m28gr"]
-[ext_resource type="AudioStream" uid="uid://4xbdpdygvyjn" path="res://Assets/Audio/Sounds/UI/Temple.mp3" id="16_knd2s"]
+[ext_resource type="AudioStream" uid="uid://4xbdpdygvyjn" path="res://Assets/Audio/Sounds/Misc/Temple.mp3" id="16_knd2s"]
 [ext_resource type="AudioStream" uid="uid://b4v8oybjb527p" path="res://Assets/Audio/Sounds/Events/Site-generic.mp3" id="17_5otfa"]
 
 [resource]

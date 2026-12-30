@@ -162,57 +162,65 @@ func musique_d_evenement(flux: AudioStream) -> void:
 	_fondu.tween_property(_musique, "volume_db", VOLUME_SILENCE_DB, GameConstants.SON_FONDU_EVENEMENT_SECONDES)
 
 
-## LA MUSIQUE COURTE D'UN ÉVÉNEMENT DE SITE EN EXPLORATION (un point d'intérêt sur la carte, `TYPE_SITE.SITE`) :
-## celle de son événement de réussite (`EvenementVoyage.musique`) d'abord, sinon celle de sa fiche
-## (`FicheSite.musique`), sinon le générique de repli `ConfigurationPartie.son_site_generique`.
+## LA MUSIQUE DE LA RÉUSSITE D'UN SITE EN EXPLORATION (un point d'intérêt sur la carte, `TYPE_SITE.SITE`) : celle
+## de son événement de réussite (`EvenementVoyage.musique`) d'abord, sinon le son de réussite de la fiche
+## (`FicheSite.musique_reussite`). ⚠️ PAS de repli générique : `son_site_generique` est le son de l'ARRIVÉE sur
+## un lieu, pas celui de sa résolution (auteur, 30 déc. 2026 : « pour la réussite ou l'échec, s'il n'y a pas de
+## musique n'utilise pas de repli — le plus important est le son en arrivant pour marquer l'arrivée sur un lieu
+## spécial »). Sans musique sur l'événement ni sur la fiche : rien.
 ## JAMAIS pour une ville (`TYPE_SITE.TOWN`) ni un donjon : un site en ville n'est pas un événement de carte, sa
 ## musique est celle de son écran (`musique_du_site_actuel`), et un donjon a ses étages (`DonjonEtage.musique`).
-## Appelé par `worldmap.gd` quand l'événement du point d'intérêt se résout.
+## Appelé par `worldmap.gd` quand la récompense est versée : `_resoudre_le_point_d_interet` (réussite de l'épreuve
+## ou visite) ET `_livrer_le_butin_attendu` (le combat du lieu est GAGNÉ — même moment, même musique).
+##
+## ⚠️ LA RÉUSSITE EST À PART DE L'ARRIVÉE SUR LE SITE : la musique du lieu (`FicheSite.musique`) ne rejoue pas
+## ici : elle a déjà joué à l'ARRIVÉE (voir `musique_de_site_a_l_arrivee`).
 func musique_d_evenement_de_site(site: FicheSite) -> void:
 	if site == null or not site.est_un_point_d_interet():
 		return
 	var flux: AudioStream = null
 	if site.evenement_reussite != null and site.evenement_reussite.musique != null:
 		flux = site.evenement_reussite.musique
-	elif site.musique != null:
-		flux = site.musique
-	else:
-		flux = ConfigurationPartie.get_active().son_site_generique
+	elif site.musique_reussite != null:
+		flux = site.musique_reussite
+	if flux == null:
+		return
 	musique_d_evenement(flux)
 
 
 ## LA MUSIQUE D'UN SITE À L'ARRIVÉE SUR LA CARTE — « comme un événement » : dès que l'équipe arrive sur un site
-## autre qu'une ville (un point d'intérêt, un donjon) qui déclare une musique, elle joue une fois par-dessus la
-## musique de zone, qui baisse en fondu puis revient (voir `musique_d_evenement`). Jamais pour une ville : sa
-## musique est celle de son écran (`musique_du_site_actuel`), pas un événement de carte. Sans musique déclarée
-## (ni sur l'événement de réussite, ni sur la fiche), RIEN ne joue : le générique `son_site_generique` reste
-## réservé à l'événement du site, pas à chaque arrivée.
+## autre qu'une ville (un point d'intérêt, un donjon), la musique du lieu (`FicheSite.musique`), sinon le générique
+## de repli `ConfigurationPartie.son_site_generique` (demande de l'auteur, 30 déc. 2026 : « pour le 5 justement
+## il y a un repli qui est son_site_generique sur la configuration »), joue une fois par-dessus la musique de
+## zone, qui baisse en fondu puis revient (voir `musique_d_evenement`). Jamais pour une ville : sa musique est
+## celle de son écran (`musique_du_site_actuel`), pas un événement de carte. Sans aucune donnée ni générique : rien.
+##
+## ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE : sa musique (`evenement_reussite.musique`,
+## `FicheSite.musique_reussite`) ne joue PAS ici — elle joue quand l'événement se résout (voir
+## `musique_d_evenement_de_site`).
 func musique_de_site_a_l_arrivee(site: FicheSite) -> void:
 	if site == null or site.est_une_ville():
 		return
-	var flux: AudioStream = null
-	if site.evenement_reussite != null and site.evenement_reussite.musique != null:
-		flux = site.evenement_reussite.musique
-	elif site.musique != null:
-		flux = site.musique
-	else:
-		return
+	var flux: AudioStream = site.musique if site.musique != null \
+		else ConfigurationPartie.get_active().son_site_generique
 	musique_d_evenement(flux)
 
 
-## L'ÉVÉNEMENT D'ÉCHEC D'UN SITE EN EXPLORATION : la musique de son événement d'échec (`EvenementVoyage.musique`)
-## d'abord, sinon celle du site (`FicheSite.musique`), sinon le générique `son_site_generique`. Même règle que
-## `musique_d_evenement_de_site`, et seulement pour un point d'intérêt (jamais une ville).
+## L'ÉCHEC D'UN SITE EN EXPLORATION (l'ÉPREUVE ratée) : la musique de son événement d'échec
+## (`EvenementVoyage.musique`) d'abord, sinon le son d'échec de la fiche (`FicheSite.musique_echec`). ⚠️ PAS de
+## repli générique (même règle que la réussite). Sans musique sur l'événement ni sur la fiche : rien. Seulement
+## pour un point d'intérêt (jamais une ville). ⚠️ Un COMBAT perdu ne passe pas ici : il joue sa propre défaite
+## (`son_defaite`) et ramène au hub (auteur, 30 déc. 2026).
 func musique_d_evenement_d_echec_de_site(site: FicheSite) -> void:
 	if site == null or not site.est_un_point_d_interet():
 		return
 	var flux: AudioStream = null
 	if site.evenement_echec != null and site.evenement_echec.musique != null:
 		flux = site.evenement_echec.musique
-	elif site.musique != null:
-		flux = site.musique
-	else:
-		flux = ConfigurationPartie.get_active().son_site_generique
+	elif site.musique_echec != null:
+		flux = site.musique_echec
+	if flux == null:
+		return
 	musique_d_evenement(flux)
 
 

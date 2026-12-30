@@ -124,6 +124,8 @@ func test_sans_donnee_rien_n_est_joue() -> void:
 	_egal(ConfigurationPartie.new().son_effet_malediction, null, "configuration neuve : pas de son d'effet de malédiction")
 	_egal(FicheCapacite.new().son_effet, null, "capacité neuve : pas de son d'effet")
 	_egal(FicheSite.new().evenement_reussite, null, "site neuf : pas d'événement de réussite")
+	_egal(FicheSite.new().musique_reussite, null, "site neuf : pas de son de réussite")
+	_egal(FicheSite.new().musique_echec, null, "site neuf : pas de son d'échec")
 
 	# La réserve des musiques de combat, quand son dossier n'existe pas ou est vide : rien.
 	MusiquesDeCombat.dossier = DOSSIER_ESSAI.path_join("musiques_vides")
@@ -888,9 +890,14 @@ func test_les_sons_de_coup_rate_critique_et_le_sort_qui_rate() -> void:
 
 	# --- 2. UN COUP CRITIQUE : l'impact ET le son de critique (les dés sont de vrais dés : on cherche un critique
 	# parmi plusieurs coups, comme le reste de la suite).
+	# ⚠️ ON CHERCHE LES DEUX SANS PARIER SUR L'ORDRE : exiger un coup ordinaire AVANT le premier critique rougissait
+	# quand le premier dé sortait un 20 (constaté le 30 déc. 2026). La boucle continue donc jusqu'à avoir vu
+	# l'un ET l'autre.
 	var critique_vu := false
 	var touche_ordinaire_vue := false
 	for _essai in range(500):
+		if critique_vu and touche_ordinaire_vue:
+			break
 		var proie := FicheEntite.new()
 		proie.nom = "La proie"
 		proie.pv_max = 50
@@ -901,7 +908,6 @@ func test_les_sons_de_coup_rate_critique_et_le_sort_qui_rate() -> void:
 		if bool(coup["critique"]):
 			critique_vu = true
 			_egal(Son.get_dernier_son_joue(), critique_generique, "un coup critique joue son_critique_generique par-dessus l'impact")
-			break
 		elif bool(coup["touche"]):
 			touche_ordinaire_vue = true
 			_egal(Son.get_dernier_son_joue(), impact_generique, "un coup qui touche sans être critique ne joue que l'impact")
@@ -1130,9 +1136,10 @@ func test_la_musique_baisse_sous_un_son_puis_remonte() -> void:
 ## l'événement terminé, on reprend la musique de zone. »
 ##
 ## La carte est montée pour de vrai (comme dans `test_points_d_interet`) : elle demande sa musique de zone à
-## l'ouverture (`FicheRegion.musique`) ; quand l'événement d'un point d'intérêt se résout, sa fiche déclare une
-## musique (`FicheSite.musique`) qui joue UNE FOIS par-dessus la musique de zone, baissée en fondu, puis la musique
-## de zone revient (et elle boucle). Un site sans musique ne touche à rien : la zone continue.
+## l'ouverture (`FicheRegion.musique`) ; quand l'événement d'un point d'intérêt se résout, le son de RÉUSSITE de la
+## fiche (`FicheSite.musique_reussite`) joue UNE FOIS par-dessus la musique de zone, baissée en fondu, puis la
+## musique de zone revient (et elle boucle). Un site sans son de réussite ni générique ne touche à rien : la zone
+## continue.
 func test_la_musique_d_un_site_evenement_joue_puis_la_carte_reprend() -> void:
 	_debut("La carte : la musique d'un site événement joue une fois, puis la musique de zone revient")
 	Son.tout_arreter()
@@ -1169,13 +1176,13 @@ func test_la_musique_d_un_site_evenement_joue_puis_la_carte_reprend() -> void:
 	_egal(Son.get_musique_jouee(), fond, "la carte joue la musique de sa région à l'ouverture")
 	_egal(fond.loop_mode, AudioStreamWAV.LOOP_FORWARD, "…et elle boucle")
 
-	# Un site événement avec sa musique (`FicheSite.musique`) : on le résout comme la carte le fait.
+	# Un site événement avec son son de RÉUSSITE (`FicheSite.musique_reussite`) : on le résout comme la carte le fait.
 	var site := FicheSite.new()
 	site.id = "site_evenement_essai"
 	site.type = GameConstants.TYPE_SITE.SITE
-	site.musique = evenement
+	site.musique_reussite = evenement
 	carte.call("_resoudre_le_point_d_interet", site)
-	_verifier(Son.est_evenement_en_lecture(), "l'événement du site joue sa musique")
+	_verifier(Son.est_evenement_en_lecture(), "la réussite de l'événement du site joue son son de réussite")
 	_egal(Son.get_musique_voulue(), fond, "…pendant que la musique de zone reste la musique demandée")
 
 	# La baisse s'est faite, l'événement joue encore : la musique de zone est descendue.
@@ -1197,22 +1204,25 @@ func test_la_musique_d_un_site_evenement_joue_puis_la_carte_reprend() -> void:
 		"…à son volume normal (%.1f dB)" % Son.get_volume_musique_db()
 	)
 
-	# Un site sans musique ET sans générique de repli : la musique de zone continue, rien ne s'arrête.
+	# Un site sans son de réussite : la musique de zone continue, rien ne s'arrête.
 	var muet := FicheSite.new()
 	muet.id = "site_muet_essai"
 	muet.type = GameConstants.TYPE_SITE.SITE
 	carte.call("_resoudre_le_point_d_interet", muet)
-	_verifier(not Son.est_evenement_en_lecture(), "un site sans musique ni générique ne fait jouer aucun événement")
+	_verifier(not Son.est_evenement_en_lecture(), "un site sans son de réussite ne fait jouer aucun événement")
 	_egal(Son.get_musique_voulue(), fond, "…et laisse la musique de zone demandée")
 	_verifier(Son.est_musique_en_lecture(), "…qui joue toujours")
 
-	# Le générique de repli des sites d'exploration configuré prend le relais (voir `son_site_generique`).
+	# ⚠️ PAS DE REPLI GÉNÉRIQUE À LA RÉUSSITE (auteur, 30 déc. 2026) : même avec `son_site_generique` configuré, un
+	# site sans son de réussite ne joue rien ici — le générique est le son de l'ARRIVÉE sur le lieu.
 	var generique_de_site := _un_flux(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4)
 	configuration.son_site_generique = generique_de_site
 	carte.call("_resoudre_le_point_d_interet", muet)
-	_verifier(Son.est_evenement_en_lecture(), "un site sans musique joue le générique de site")
-	_egal(Son.get_evenement_joue(), generique_de_site, "…c'est son_site_generique")
-	_egal(Son.get_musique_voulue(), fond, "…sans changer la musique de zone demandée")
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"un site sans son de réussite ne joue rien, même avec un générique configuré"
+	)
+	_egal(Son.get_musique_voulue(), fond, "…et la musique de zone reste demandée")
 
 	configuration.son_site_generique = site_generique_avant
 	carte.queue_free()
@@ -1230,9 +1240,11 @@ func test_la_musique_d_un_site_evenement_joue_puis_la_carte_reprend() -> void:
 ## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « La musique enregistrée sur un site (autre qu'une ville) doit se
 ## jouer à l'arrivée sur le site immédiatement, comme un événement. »
 ##
-## `Son.musique_de_site_a_l_arrivee` : la musique de l'événement de réussite, sinon celle du site, joue une fois
-## par-dessus la musique de zone dès l'arrivée sur la carte — jamais pour une ville, et sans repli générique (un
-## site sans musique laisse la zone continuer). La carte l'appelle dans `_arriver_a_destination`.
+## `Son.musique_de_site_a_l_arrivee` : la musique du site (`FicheSite.musique`), sinon le générique
+## `son_site_generique`, joue une fois par-dessus la musique de zone dès l'arrivée sur la carte — jamais pour une
+## ville. La carte l'appelle dans `_arriver_a_destination`.
+## ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE (auteur, 30 déc. 2026) : ni `FicheSite.musique_reussite`
+## ni `evenement_reussite.musique` ne jouent ici — ils jouent quand l'événement se résout.
 func test_la_musique_d_un_site_joue_des_l_arrivee() -> void:
 	_debut("La carte : la musique d'un site joue dès l'arrivée, jamais pour une ville")
 	Son.tout_arreter()
@@ -1252,16 +1264,19 @@ func test_la_musique_d_un_site_joue_des_l_arrivee() -> void:
 	_verifier(Son.est_evenement_en_lecture(), "un site avec musique joue sa musique dès l'arrivée")
 	_egal(Son.get_evenement_joue(), propre, "…c'est celle de sa fiche")
 
-	# L'événement de réussite passe devant la musique du site, comme à la résolution de l'événement.
+	# ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE : même avec un son de réussite sur la fiche et une
+	# musique sur l'événement de réussite, c'est la musique du SITE qui joue à l'arrivée.
+	site.musique_reussite = musique_reussite
 	site.evenement_reussite = EvenementVoyage.new()
 	site.evenement_reussite.musique = musique_reussite
 	Son.tout_arreter()
 	Son.musique_de_site_a_l_arrivee(site)
 	_egal(
-		Son.get_evenement_joue(), musique_reussite,
-		"la musique de l'événement de réussite passe avant celle du site"
+		Son.get_evenement_joue(), propre,
+		"à l'arrivée, c'est la musique du SITE qui joue — pas celle de la réussite"
 	)
 	site.evenement_reussite = null
+	site.musique_reussite = null
 
 	# Une ville : RIEN, jamais — sa musique est celle de son écran.
 	var ville := FicheSite.new()
@@ -1271,15 +1286,25 @@ func test_la_musique_d_un_site_joue_des_l_arrivee() -> void:
 	Son.musique_de_site_a_l_arrivee(ville)
 	_verifier(not Son.est_evenement_en_lecture(), "une ville ne joue pas de musique d'événement à l'arrivée")
 
-	# Un site SANS musique : rien du tout, même avec un générique de site configuré (il reste pour l'événement du site).
+	# Un site SANS musique : le repli `son_site_generique` prend le relais, comme pour l'événement du site.
 	var muet := FicheSite.new()
 	muet.type = GameConstants.TYPE_SITE.SITE
 	Son.tout_arreter()
 	Son.musique_de_site_a_l_arrivee(muet)
+	_egal(
+		Son.get_evenement_joue(), configuration.son_site_generique,
+		"un site sans musique joue son_site_generique à l'arrivée"
+	)
+	# Sans générique configuré non plus : rien.
+	var generique_de_site: AudioStream = configuration.son_site_generique
+	configuration.son_site_generique = null
+	Son.tout_arreter()
+	Son.musique_de_site_a_l_arrivee(muet)
 	_verifier(
 		not Son.est_evenement_en_lecture(),
-		"un site sans musique ne joue rien à l'arrivée (pas de repli générique)"
+		"un site sans musique et sans générique configuré ne joue rien à l'arrivée"
 	)
+	configuration.son_site_generique = generique_de_site
 	Son.musique_de_site_a_l_arrivee(null)
 	_verifier(not Son.est_evenement_en_lecture(), "sans site, rien")
 
@@ -1332,6 +1357,105 @@ func test_la_musique_d_un_site_joue_des_l_arrivee() -> void:
 	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
 	GameState.reinitialiser_partie()
 	_fin("La carte : la musique d'un site joue dès l'arrivée, jamais pour une ville")
+	Son.tout_arreter()
+
+
+## ⭐⭐⭐ Demande de l'auteur (30 déc. 2026) : « après un combat oui je veux également jouer la musique de réussite
+## du site au moment de la récompense ».
+##
+## Un lieu dont la résolution est un COMBAT ne joue rien au moment où le combat est proposé (le combat a sa propre
+## musique) ; au retour sur la carte, une fois le combat GAGNÉ, `worldmap._livrer_le_butin_attendu` verse la
+## récompense et joue la même porte de réussite que l'épreuve (`Son.musique_d_evenement_de_site`) :
+## `evenement_reussite.musique` d'abord, sinon `FicheSite.musique_reussite`. Une fuite ou une défaite ne
+## consomme rien et ne joue rien.
+func test_la_musique_de_reussite_joue_apres_un_combat_gagne() -> void:
+	_debut("La carte : la musique de réussite du site joue quand le butin est livré après un combat gagné")
+	Son.tout_arreter()
+	GameState.reinitialiser_partie()
+	GameState.dossier_sauvegardes = "user://sauvegardes_test"
+	GameState.slot_actuel = 8
+	Options.chemin = "user://sauvegardes_test/options_test.cfg"
+	DefinitionsRegions.dossier_regions = "user://regions_test"
+	var membre := FicheEntite.new()
+	membre.nom = "Témoin"
+	membre.pv_max = 20
+	membre.pv_actuels = 20
+	var equipe := GameState.creer_equipe("Les Tests")
+	GameState.ajouter_membre(equipe, membre)
+	GameState.definir_equipe_active(equipe)
+	var region := FicheRegion.new()
+	region.id = "region_essai"
+	region.musique = _un_flux(3.0)
+	GameState.region = region
+
+	# ⚠️ UN LIEU DU CATALOGUE PAR SA PROPRIÉTÉ (le premier point d'intérêt), jamais par son identifiant :
+	# `_livrer_le_butin_attendu` lit `DefinitionsSites.get_site(id)`. Sa musique de réussite est posée en mémoire
+	# le temps de l'essai, puis rendue.
+	var temoin: FicheSite = null
+	for site in DefinitionsSites.get_tous():
+		if site.est_un_point_d_interet():
+			temoin = site
+			break
+	_verifier(temoin != null, "Le catalogue porte au moins un point d'intérêt (sinon l'essai ne mesure rien)")
+	if temoin == null:
+		GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+		GameState.slot_actuel = GameState.SLOT_AUCUN
+		Options.chemin = Options.CHEMIN_DEFAUT
+		DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+		GameState.reinitialiser_partie()
+		_fin("La carte : la musique de réussite du site joue quand le butin est livré après un combat gagné")
+		return
+	_verifier(
+		DefinitionsSites.get_site(temoin.id) == temoin,
+		"Le catalogue rend la même instance (l'essai pose sa musique en mémoire)"
+	)
+	var reussite_avant: AudioStream = temoin.musique_reussite
+	var musique_du_lieu := _un_flux(GameConstants.SON_FONDU_EVENEMENT_SECONDES + 0.4)
+	temoin.musique_reussite = musique_du_lieu
+	# La musique de l'événement de réussite passe devant `musique_reussite` : c'est celle-là qu'on attend si ce
+	# lieu-là en déclare une.
+	var attendu: AudioStream = musique_du_lieu
+	if temoin.evenement_reussite != null and temoin.evenement_reussite.musique != null:
+		attendu = temoin.evenement_reussite.musique
+
+	# --- 1. LE COMBAT EST PERDU (ou fui) : rien n'est livré, aucune musique de réussite ne joue.
+	GameState.butin_en_attente = temoin.id
+	GameState.dernier_combat_gagne = false
+	Son.tout_arreter()
+	var carte_perdue: Node = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte_perdue)
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"Perdre le combat ne joue AUCUNE musique de réussite du site"
+	)
+	carte_perdue.queue_free()
+	await get_tree().process_frame
+
+	# --- 2. LE COMBAT EST GAGNÉ : au retour, le butin est versé et la musique de réussite joue.
+	GameState.butin_en_attente = temoin.id
+	GameState.dernier_combat_gagne = true
+	Son.tout_arreter()
+	var carte_gagnee: Node = (load(GameConstants.WORLDMAP) as PackedScene).instantiate()
+	add_child(carte_gagnee)
+	_egal(
+		Son.get_evenement_joue(), attendu,
+		"Après un combat GAGNÉ, la musique de réussite du site joue quand la récompense est versée"
+	)
+	_egal(
+		Son.get_musique_voulue(), region.musique,
+		"…par-dessus la musique de zone, qui reste la musique demandée"
+	)
+	carte_gagnee.queue_free()
+	await get_tree().process_frame
+
+	temoin.musique_reussite = reussite_avant
+	GameState.region = null
+	GameState.dossier_sauvegardes = GameState.DOSSIER_SAUVEGARDES_DEFAUT
+	GameState.slot_actuel = GameState.SLOT_AUCUN
+	Options.chemin = Options.CHEMIN_DEFAUT
+	DefinitionsRegions.dossier_regions = DefinitionsRegions.DOSSIER_REGIONS
+	GameState.reinitialiser_partie()
+	_fin("La carte : la musique de réussite du site joue quand le butin est livré après un combat gagné")
 	Son.tout_arreter()
 
 
@@ -1467,32 +1591,47 @@ func test_les_replis_generiques_de_la_carte() -> void:
 	configuration.son_evenement_mineur_generique = generique_mineur
 	var propre := _un_flux(0.2)
 
-	# --- SITE EN EXPLORATION (point d'intérêt) : sa musique, sinon le générique de site.
+	# --- SITE EN EXPLORATION (point d'intérêt) À LA RÉUSSITE : son son de réussite (`musique_reussite`), sinon RIEN
+	# — pas de repli générique (auteur, 30 déc. 2026 : « pour la réussite ou l'échec, s'il n'y a pas de musique
+	# n'utilise pas de repli »). La musique du SITE (`FicheSite.musique`) est celle de l'ARRIVÉE : elle ne rejoue
+	# pas ici ; `son_site_generique` est le repli de l'ARRIVÉE, pas celui de la résolution.
 	var site := FicheSite.new()
 	site.id = "site_essai"
 	site.type = GameConstants.TYPE_SITE.SITE
 	Son.tout_arreter()
 	Son.musique_d_evenement_de_site(site)
-	_egal(Son.get_evenement_joue(), generique_site, "un site d'exploration sans musique joue son_site_generique")
+	_verifier(
+		not Son.est_evenement_en_lecture() and Son.get_evenement_joue() == null,
+		"un site sans son de réussite ne joue RIEN (pas de repli générique)"
+	)
 	site.musique = propre
 	Son.musique_d_evenement_de_site(site)
-	_egal(Son.get_evenement_joue(), propre, "…et sa propre musique l'emporte sur le générique")
-	# La musique de l'événement de RÉUSSITE passe avant celle du site (voir `FicheSite.evenement_reussite`).
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"la musique du site (celle de l'arrivée) n'est pas rejouée à la résolution"
+	)
+	site.musique_reussite = propre
+	Son.musique_d_evenement_de_site(site)
+	_egal(
+		Son.get_evenement_joue(), propre,
+		"…c'est le son de réussite (`musique_reussite`) qui joue"
+	)
+	# La musique de l'événement de RÉUSSITE passe avant `musique_reussite` (voir `FicheSite.evenement_reussite`).
 	var avec_reussite := FicheSite.new()
 	avec_reussite.id = "site_reussite_essai"
 	avec_reussite.type = GameConstants.TYPE_SITE.SITE
-	avec_reussite.musique = propre
+	avec_reussite.musique_reussite = propre
 	avec_reussite.evenement_reussite = EvenementVoyage.new()
 	var musique_reussite := _un_flux(0.2)
 	avec_reussite.evenement_reussite.musique = musique_reussite
 	Son.musique_d_evenement_de_site(avec_reussite)
 	_egal(
 		Son.get_evenement_joue(), musique_reussite,
-		"la musique de l'événement de réussite l'emporte sur celle du site"
+		"la musique de l'événement de réussite l'emporte sur `musique_reussite`"
 	)
 	avec_reussite.evenement_reussite.musique = null
 	Son.musique_d_evenement_de_site(avec_reussite)
-	_egal(Son.get_evenement_joue(), propre, "…sans elle, c'est la musique du site qui revient")
+	_egal(Son.get_evenement_joue(), propre, "…sans elle, c'est `musique_reussite` qui revient")
 
 	# --- PAS POUR LES VILLES NI LES DONJONS : le générique de site n'est pas pour eux.
 	Son.tout_arreter()
@@ -1507,22 +1646,34 @@ func test_les_replis_generiques_de_la_carte() -> void:
 	Son.musique_d_evenement_de_site(donjon)
 	_verifier(not Son.est_evenement_en_lecture(), "un donjon non plus")
 
-	# --- ÉCHEC D'UNE ÉPREUVE DE SITE : la musique de l'événement d'échec, sinon celle du site, sinon le générique.
+	# --- ÉCHEC D'UNE ÉPREUVE DE SITE : la musique de l'événement d'échec, sinon `musique_echec`, sinon RIEN (pas de
+	# repli générique, comme pour la réussite).
 	var echec := FicheSite.new()
 	echec.id = "echec_essai"
 	echec.type = GameConstants.TYPE_SITE.SITE
 	echec.evenement_echec = EvenementVoyage.new()
 	Son.tout_arreter()
 	Son.musique_d_evenement_d_echec_de_site(echec)
-	_egal(Son.get_evenement_joue(), generique_site, "un échec de site sans musique joue son_site_generique")
+	_verifier(
+		not Son.est_evenement_en_lecture() and Son.get_evenement_joue() == null,
+		"un échec de site sans son d'échec ne joue RIEN (pas de repli générique)"
+	)
 	var musique_d_echec := _un_flux(0.2)
 	echec.evenement_echec.musique = musique_d_echec
 	Son.musique_d_evenement_d_echec_de_site(echec)
-	_egal(Son.get_evenement_joue(), musique_d_echec, "la musique de l'événement d'échec l'emporte")
+	_egal(Son.get_evenement_joue(), musique_d_echec, "la musique de l'événement d'échec joue")
 	echec.evenement_echec.musique = null
 	echec.musique = propre
+	# Le flux d'essai précédent (0,2 s) joue encore : on l'arrête pour que « rien ne joue » veuille dire quelque chose.
+	Son.tout_arreter()
 	Son.musique_d_evenement_d_echec_de_site(echec)
-	_egal(Son.get_evenement_joue(), propre, "…sinon celle du site")
+	_verifier(
+		not Son.est_evenement_en_lecture(),
+		"la musique du site n'est pas un son d'échec"
+	)
+	echec.musique_echec = propre
+	Son.musique_d_evenement_d_echec_de_site(echec)
+	_egal(Son.get_evenement_joue(), propre, "…c'est le son d'échec (`musique_echec`) qui joue")
 
 	# --- ÉVÉNEMENT MAJEUR : sa musique, sinon son_evenement_majeur_generique.
 	Son.tout_arreter()

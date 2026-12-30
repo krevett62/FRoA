@@ -111,23 +111,31 @@ func get_distance(heures: float) -> float:
 	return maxf(0.0, heures) * maxf(0.0, pixels_par_heure)
 
 
-## La table utilisée quand quelque chose vous tombe dessus sur la route (un camp troublé, par exemple) : la
-## première rencontre déclarée dans les événements de la région.
-## Les DEUX tables sont lues, la nuit servant de repli : une région qui ne déclare ses rencontres que la nuit a
-## quand même la sienne.
-func get_table_de_rencontre() -> FicheRencontre:
-	var du_jour := _table_de_rencontre_dans(evenements)
+## L'ÉVÉNEMENT qui porte la rencontre utilisée quand quelque chose vous tombe dessus sur la route (un camp
+## troublé, par exemple) : le premier événement de la région qui déclare une `rencontre`. Les DEUX tables sont
+## lues, la nuit servant de repli : une région qui ne déclare ses rencontres que la nuit a quand même la sienne.
+##
+## C'est LUI qu'il faut interroger pour les réglages du combat — `surprise_possible` et `fuite_possible` vivent
+## sur l'événement, pas sur la fiche de rencontre (`FicheRencontre`). Null = la région n'a pas de rencontre.
+func get_evenement_de_rencontre() -> EvenementVoyage:
+	var du_jour := _evenement_de_rencontre_dans(evenements)
 	if du_jour != null:
 		return du_jour
-	return _table_de_rencontre_dans(evenements_nuit)
+	return _evenement_de_rencontre_dans(evenements_nuit)
 
 
-## La première rencontre déclarée dans une table d'événements — la règle ci-dessus, écrite une fois pour la
+## La table de rencontres de la région : la fiche de `get_evenement_de_rencontre`. Null = aucune rencontre.
+func get_table_de_rencontre() -> FicheRencontre:
+	var evenement := get_evenement_de_rencontre()
+	return evenement.rencontre if evenement != null else null
+
+
+## Le premier événement qui déclare une rencontre dans une table — la règle ci-dessus, écrite une fois pour la
 ## table du jour et celle de la nuit.
-func _table_de_rencontre_dans(table: Array[EvenementVoyage]) -> FicheRencontre:
+func _evenement_de_rencontre_dans(table: Array[EvenementVoyage]) -> EvenementVoyage:
 	for evenement in table:
 		if evenement != null and evenement.rencontre != null:
-			return evenement.rencontre
+			return evenement
 	return null
 
 

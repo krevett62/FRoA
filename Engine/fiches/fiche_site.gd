@@ -167,8 +167,17 @@ extends Resource
 ##
 ## C'est la même porte que le `surprise` d'une salle de gardien (voir Dungeon) et que celui d'un événement de
 ## route (EvenementVoyage.surprise_possible) : un combat déclenché par autre chose qu'un tirage sait comment
-## on tombe dessus.
+## on tombe dessus. Elle ne vaut que pour la `rencontre` DU LIEU : quand `evenement_reussite` porte le
+## combat, c'est le `surprise_possible` de l'événement qui parle.
 @export var surprise_possible: bool = true
+## LA FUITE DE CE LIEU : à `true` (le défaut), le joueur peut tenter de fuir son combat au début d'une manche ;
+## à `false`, la fuite est INTERDITE (le bouton Fuir reste affiché, son clic écrit « Impossible de fuir ce
+## combat ! » et la manche se résout comme une fuite ratée — voir `Combat._on_btn_fuir_pressed`).
+##
+## Comme `surprise_possible`, elle appartient au LIEU et non à la fiche de rencontre (`FicheRencontre`) :
+## la même table peut servir ici et ailleurs avec des réglages différents. Elle ne vaut que pour la
+## `rencontre` DU LIEU ; quand `evenement_reussite` porte le combat, c'est son `fuite_possible` à lui.
+@export var fuite_possible: bool = true
 ## CE QU'IL DONNE, dans le vocabulaire des gains des événements de route (« ressource » avec sa « formule » de
 ## dés, « objet », « or » — voir `Voyage.appliquer_un_gain`) : un filon rend du matériel, une source de l'eau,
 ## un rucher du miel.
@@ -212,8 +221,23 @@ extends Resource
 ## La MUSIQUE du lieu, jouée dès qu'on y entre (le hub pour une ville, et ses services : auberge, taverne, marché,
 ## temple, entraînement — tous lisent `GameState.site_actuel`, donc la même musique ne redémarre pas d'un écran
 ## à l'autre). Pour un donjon, la musique propre vient des ÉTAGES (`DonjonEtage.musique`), pas d'ici.
+## Sur la CARTE, elle joue à l'ARRIVÉE sur le site (`Son.musique_de_site_a_l_arrivee`), avec le repli
+## `ConfigurationPartie.son_site_generique` pour un site autre qu'une ville.
 ## VIDE (le défaut) = silence : sans donnée, rien n'est joué.
 @export var musique: AudioStream = null
+## LE SON DE LA RÉUSSITE du lieu : joué quand sa récompense est versée — la réussite de son épreuve ou sa visite
+## (`worldmap.gd::_resoudre_le_point_d_interet`), ET la VICTOIRE de son combat avec la livraison du butin
+## (`_livrer_le_butin_attendu`) ; porte `Son.musique_d_evenement_de_site`. Un événement de réussite qui déclare
+## sa propre musique (`EvenementVoyage.musique`) passe devant. VIDE = silence (pas de repli générique : le
+## générique de la configuration est le son de l'ARRIVÉE sur le lieu, `musique`).
+## ⚠️ L'ÉVÉNEMENT DE RÉUSSITE EST À PART DE L'ARRIVÉE SUR LE SITE : ce son n'est PAS la musique d'arrivée
+## (`musique`).
+@export var musique_reussite: AudioStream = null
+## LE SON DE L'ÉCHEC du lieu : joué quand son ÉPREUVE rate (`worldmap.gd::_resoudre_l_epreuve`, porte
+## `Son.musique_d_evenement_d_echec_de_site`). Un événement d'échec qui déclare sa propre musique
+## (`EvenementVoyage.musique`) passe devant. VIDE = silence (pas de repli générique).
+## ⚠️ Un COMBAT perdu n'entre pas ici : il joue sa propre défaite (`son_defaite`) et ramène au hub.
+@export var musique_echec: AudioStream = null
 
 
 ## ==============================================================================

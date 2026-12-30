@@ -12,9 +12,11 @@
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="10_fleches"]
 [ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="11_xf22e"]
 [ext_resource type="Script" uid="uid://csgi21xuf1mr6" path="res://Engine/fiches/materiau.gd" id="20_materiau"]
+[ext_resource type="AudioStream" uid="uid://bcfjnp3nld326" path="res://Assets/Audio/Music/Dungeons/turning_pages-cavern-of-whispers.mp3" id="20_r63qj"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes.tres" id="21_mur"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_fissure.tres" id="22_fissure"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_ossuaire.tres" id="23_ossuaire"]
+[ext_resource type="AudioStream" uid="uid://ecyox41ukivy" path="res://Assets/Audio/Sounds/Misc/Door-wood_old.mp3" id="23_vwb2q"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_grille.tres" id="24_grille"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_niche.tres" id="25_niche"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/porte_crypte.tres" id="26_porte"]
@@ -72,3 +74,5 @@ Vector2i(7, 7): {
 }
 placeables = Array[ExtResource("1_4ewan")]([ExtResource("4_porte"), ExtResource("6_coffre"), ExtResource("7_gardien")])
 materiaux = Array[ExtResource("20_materiau")]([ExtResource("21_mur"), ExtResource("22_fissure"), ExtResource("23_ossuaire"), ExtResource("24_grille"), ExtResource("25_niche"), ExtResource("26_porte"), ExtResource("27_herse"), ExtResource("28_sol"), ExtResource("29_plafond"), ExtResource("30_torche"), ExtResource("31_porte"), ExtResource("32_escalier_bas"), ExtResource("33_escalier_haut"), ExtResource("34_entree"), ExtResource("35_teleporteur")])
+musique = ExtResource("20_r63qj")
+son_porte = ExtResource("23_vwb2q")

@@ -608,10 +608,11 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   `AudioStreamMP3`/`AudioStreamOggVorbis.loop = true`, `AudioStreamWAV.loop_mode = LOOP_FORWARD` avec
   `loop_end` à la fin du flux (sans quoi `AudioStreamWAV` ne boucle pas) — et la retire pour une musique
   d'événement (`_mettre_la_musique_hors_boucle`), qui doit finir pour rendre la main à la musique de fond.
-- **Où chaque chose s'accroche** : `FicheRegion.musique` (carte), `FicheSite.musique` (ville et ses services ;
-  aussi la musique courte de l'événement d'un point d'intérêt sur la carte, jouée quand son événement se résout —
-  `worldmap.gd::_resoudre_le_point_d_interet` : `EvenementVoyage.musique` de `evenement_reussite` d'abord, sinon
-  celle du site, et pour un échec celle de `evenement_echec` puis du site), `DonjonEtage.musique` (étage) et
+- **Où chaque chose s'accroche** : `FicheRegion.musique` (carte), `FicheSite.musique` (ville et ses services ; sur
+  la carte, la musique d'ARRIVÉE du site — voir ci-dessous), `FicheSite.musique_reussite` et
+  `FicheSite.musique_echec` (les sons de la RÉSOLUTION d'un point d'intérêt : réussite, au moment où la
+  récompense est versée — `worldmap.gd::_resoudre_le_point_d_interet` —, et échec d'épreuve —
+  `_resoudre_l_epreuve`), `DonjonEtage.musique` (étage) et
   `DonjonEtage.son_porte` (portes),
   `FicheRencontre.musique` (combat tiré de la fiche), `EvenementVoyage.musique` (musique courte),
   `FicheCapacite.son` (lancement / « cast ») et
@@ -650,11 +651,25 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   un tirage raté laisse la route calme sans événement vécu, et le son ne doit pas jouer pour autant (30 déc.
   2026).
 - **La musique d'un site à l'arrivée** : `Son.musique_de_site_a_l_arrivee(site)` joue, dès que l'équipe arrive
-  sur un site **autre qu'une ville** (`FicheSite.est_une_ville()`), la musique de `evenement_reussite.musique`
-  d'abord, sinon `FicheSite.musique`, en musique d'événement (fondu-remplacement-reprise, une fois) —
-  `worldmap.gd::_arriver_a_destination`. Jamais pour une ville (sa musique est celle de son écran) et **sans
-  repli générique** : un site sans musique laisse la musique de zone continuer (`son_site_generique` reste
-  réservé à l'événement du site). Elle rejoue à la résolution de son événement (`musique_d_evenement_de_site`).
+  sur un site **autre qu'une ville** (`FicheSite.est_une_ville()`), `FicheSite.musique`, sinon le générique de
+  repli `son_site_generique`, en musique d'événement (fondu-remplacement-reprise, une fois) —
+  `worldmap.gd::_arriver_a_destination`. Jamais pour une ville (sa musique est celle de son écran). Sans aucune
+  donnée ni générique, rien ne joue. ⚠️ **L'événement de réussite est à part de l'arrivée** (auteur, 30 déc.
+  2026) : ni `musique_reussite` ni `evenement_reussite.musique` ne jouent ici.
+- **Les sons de la résolution d'un point d'intérêt** (à part, donc) — **sans repli générique** (auteur, 30 déc.
+  2026 : `son_site_generique` est le son de l'ARRIVÉE sur un lieu, pas celui de sa résolution ; il n'y a que le
+  repli « événement → site » : `evenement.musique`, sinon le son de la fiche du lieu) :
+  - **Réussite** (événement de réussite ou simple visite, quand la récompense est versée —
+    `_resoudre_le_point_d_interet` — ET quand le butin d'un lieu à combat est livré après une VICTOIRE —
+    `_livrer_le_butin_attendu`) : `Son.musique_d_evenement_de_site(site)` joue `evenement_reussite.musique`
+    d'abord, sinon `FicheSite.musique_reussite`, sinon rien. Un lieu dont la résolution est un COMBAT ne joue
+    rien au moment où le combat est proposé : le combat a sa musique, et la réussite du site joue au retour, à la
+    récompense. Une fuite ou une défaite ne consomme rien et ne joue rien.
+  - **Échec d'une épreuve** (`_resoudre_l_epreuve`) : `Son.musique_d_evenement_d_echec_de_site(site)` joue
+    `evenement_echec.musique` d'abord, sinon `FicheSite.musique_echec`, sinon rien. Un COMBAT perdu n'entre pas
+    ici : il joue sa propre défaite (`son_defaite`) et ramène au hub.
+  Jamais pour une ville ni un donjon (`est_un_point_d_interet`). La musique du site (`FicheSite.musique`) n'est
+  pas rejouée à la résolution : elle a déjà joué à l'arrivée.
 - **Un point d'intérêt se résout par son événement de réussite** : `FicheSite.evenement_reussite`
   (`EvenementVoyage`) est le pendant de `evenement_echec` — il s'applique au succès de l'épreuve, ou à la simple
   visite quand le lieu n'en a pas : `nom` et `texte` au journal, `effets` sur la troupe, `statut_inflige`,
@@ -692,7 +707,8 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   génériques et son d'effet, coup raté / critique et sort qui ne sonne pas son effet, boucle des musiques de
   contexte contre événements, baisse de la musique sous un son puis remontée, musique du site événement sur la
   carte puis reprise de la musique de zone, pause réservée à la perte du focus de l'application, musique d'un
-  site dès l'arrivée, son d'un événement mineur seulement s'il a réussi).
+  site dès l'arrivée, réussite sans repli générique, musique de réussite après un combat gagné, son d'un
+  événement mineur seulement s'il a réussi).
 
 ---
 
@@ -1280,7 +1296,13 @@ langues sont facultatives, rangées dans les mêmes catalogues (une colonne par 
 ### Ce qui existe
 
 - `Engine/utils/traduction.gd` (`Traduction`) — le seul point de passage :
-  - `texte(source)` et `texte_formate(source, valeurs)` pour les textes du code et des écrans ;
+  - `texte(source)` et `texte_formate(source, valeurs)` pour les textes du code et des écrans. Quand le
+    serveur de traductions ne répond pas (dans l'éditeur Godot sa langue n'est pas `fr`, `.translation`
+    non importé, clé ajoutée au CSV sans réimport), `texte` relit la colonne `fr` des CSV au lieu de
+    rendre la clé — sans ce secours, une clé rendue telle quelle n'a plus ses `%s` et le `%` de
+    l'appelant (`texte(cle) % valeurs`) lève « String formatting error: not all arguments converted »,
+    ce qui remplissait le journal de l'éditeur. `texte_formate` ne pose ses valeurs que si le modèle
+    porte son compte de spécificateurs (sinon il rend le modèle tel quel) ;
   - `texte_de(ressource, champ, defaut)` pour les textes des fiches — la clé est calculée par
     `cle_de_donnee` : `objet/epee_longue/nom`, `creature/gobelin/description`, `etat/…` (l'`id` de la fiche
     quand elle en a un, sinon le nom de son fichier ; voir `Traduction.FAMILLES`) ;
@@ -1331,8 +1353,10 @@ langues sont facultatives, rangées dans les mêmes catalogues (une colonne par 
    `.translation` de `Languages/` au premier appel — **aucune liste à tenir dans `project.godot`** — et la
    langue apparaît dans l'écran d'options.
 
-⚠️ **Le `.translation` est ce que le jeu lit ; le CSV n'est qu'une source.** Modifier le CSV sans le
-réimporter ne change rien en jeu.
+⚠️ **Le `.translation` est ce que le jeu lit d'abord ; le CSV n'est qu'une source.** Modifier le CSV sans
+le réimporter ne change rien pour une autre langue que le français ; pour le français, le secours de
+`Traduction` relit la colonne `fr` du CSV quand le `.translation` n'a pas la clé (le réimport reste la
+règle).
 
 ⚠️ **Ne modifiez jamais la colonne `keys`** : c'est elle que le jeu cherche (clé sémantique pour
 l'interface, `famille/identifiant/champ` pour les données). **La colonne `fr` est le texte français affiché** :

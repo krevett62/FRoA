@@ -1502,7 +1502,8 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 ## matériaux, mêmes coordonnées, à la taille de l'écran de combat, caméra reculée d'une demi-case).
 ##
 ## `surprise` et `fuite` sont transmis tels quels : la salle d'un gardien se bat sans attaque surprise et sans
-## qu'on puisse fuir.
+## qu'on puisse fuir (`false, false`), tandis qu'une rencontre aléatoire suit l'ÉTAGE — ses deux réglages sont
+## `DonjonEtage.surprise_possible` et `DonjonEtage.fuite_possible` (la fiche de rencontre ne les porte pas).
 ## `butin` : ce que le lieu donne à la victoire en plus des dépouilles des monstres (voir `ButinDuCombat`) :
 ## le trésor de la fiche de rencontre tirée pour une rencontre aléatoire, ou le trésor du gardien et le repli
 ## de l'étage pour un boss.
@@ -1534,8 +1535,15 @@ func _declencher_combat_aleatoire() -> void:
 	if rencontre.is_empty():
 		return
 	# RENCONTRE ALÉATOIRE : les dépouilles des monstres, ET le trésor de la fiche tirée s'y ajoute (l'or
-	# toujours, les objets selon sa chance — voir ButinDuCombat).
-	_lancer_combat_du_donjon(rencontre, true, true, ButinDuCombat.d_une_rencontre(table))
+	# toujours, les objets selon sa chance — voir ButinDuCombat). La SURPRISE et la FUITE sont celles de
+	# l'ÉTAGE : elles valent pour sa table par défaut comme pour ses zones peintes (`DonjonEtage`), jamais pour
+	# la fiche de rencontre (qui ne les porte pas — même table partagée ailleurs avec d'autres réglages).
+	_lancer_combat_du_donjon(
+		rencontre,
+		etage_actuel.surprise_possible,
+		etage_actuel.fuite_possible,
+		ButinDuCombat.d_une_rencontre(table)
+	)
 
 
 ## ==============================================================================

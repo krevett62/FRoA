@@ -16,6 +16,11 @@ extends Resource
 ##      règle unique de `Butin` — l'or tombe TOUJOURS, les entrées « toujours » aussi, `chance_de_tresor` ne
 ##      décide que des TIRAGES.
 ##
+## ⚠️⚠️ LA SURPRISE ET LA FUITE NE SONT PAS ICI : un combat tiré d'une fiche reçoit ses deux drapeaux de
+## l'ENDROIT qui la cite — le lieu (`FicheSite`), l'événement de route (`EvenementVoyage`), l'étage de donjon
+## (`DonjonEtage`) — et non de la table. C'est ce qui permet de PARTAGER la même fiche entre plusieurs
+## endroits avec des réglages de combat différents.
+##
 ## ⚠️⚠️ LE TRÉSOR D'UNE FICHE DE RENCONTRE NE SERT QU'AUX RENCONTRES ALÉATOIRES — celles dont le combat vient
 ## d'un tirage dans cette fiche. À la victoire, il S'AJOUTE aux dépouilles des monstres (`FinDeCombat`). Un
 ## coffre ou un événement tire celui de son placeable, puis celui du NIVEAU (`DonjonEtage`), jamais celui-ci ;

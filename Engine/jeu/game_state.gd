@@ -1945,8 +1945,9 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 ## mènent quelque part). La carte change, l'équipe active arrive au lieu d'arrivée, la traversée prend son
 ## temps et fatigue, ce qui s'y trouve s'y trouve — puis la partie s'écrit.
 ##
-## Rend `{ "logs": Array[String], "combat": FicheRencontre|null, "statut_du_combat": String }` — le même genre de
-## compte rendu que `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
+## Rend `{ "logs": Array[String], "combat": FicheRencontre|null, "surprise_possible": bool,
+## "fuite_possible": bool, "statut_du_combat": String }` — le même genre de compte rendu que
+## `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
 ## worldmap._on_liaison_pressee). Un dictionnaire VIDE veut dire « on n'est pas passé ».
 ##
 ## L'ARRIVÉE EST UN LIEU (`site_arrivee`) ET NON UN POINT LIBRE : tout le jeu sait situer une équipe À UN SITE
@@ -1972,6 +1973,10 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	var logs: Array[String] = []
 	var combat: FicheRencontre = null
 	var statut: String = ""
+	# La surprise et la fuite du combat emprunté à un événement de la porte : elles appartiennent à
+	# l'événement (`EvenementVoyage.surprise_possible` / `fuite_possible`), pas à la fiche de rencontre.
+	var surprise: bool = true
+	var fuite: bool = true
 	var or_gagne: int = 0
 	# LA RÉGION QUE L'ON QUITTE, notée AVANT que `region` ne devienne celle d'arrivée : c'est elle qui permet
 	# de retrouver, à l'arrivée, la porte qui ramène ici (voir _porte_de_retour_de).
@@ -2040,6 +2045,8 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 			if compte_rendu["rencontre"] != null and combat == null and not membres.is_empty():
 				combat = compte_rendu["rencontre"]
 				statut = str(compte_rendu.get("statut_du_combat", ""))
+				surprise = bool(compte_rendu.get("surprise_possible", true))
+				fuite = bool(compte_rendu.get("fuite_possible", true))
 
 	if or_gagne != 0:
 		gold = maxi(0, gold + or_gagne)
@@ -2048,7 +2055,13 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	logs.append(Traduction.texte("PARTIE_REGION_TEXT_ARRIVEZ") % [arrivee.nom, temps.get_texte()])
 	# L'écriture : franchir une porte est un geste, et il vaut la peine d'être gardé tout de suite.
 	sauvegarder_partie()
-	return {"logs": logs, "combat": combat, "statut_du_combat": statut}
+	return {
+		"logs": logs,
+		"combat": combat,
+		"surprise_possible": surprise,
+		"fuite_possible": fuite,
+		"statut_du_combat": statut,
+	}
 
 
 ## Que montrerait-on pour cette équipe : la ville, le donjon, ou LA CARTE quand elle est en route.

@@ -89,6 +89,21 @@ extends Resource
 @export var zones_rencontres: Dictionary = {}
 ## La chance de rencontre gagnée à CHAQUE pas, en pour cent (2 = +2 % par pas, comme le dit le commentaire ci-dessus).
 @export var taux_rencontre_par_pas: int = 2 # +2% de chance par pas
+## LA SURPRISE DES COMBATS DE L'ÉTAGE : `true` (le défaut), le jet de surprise se jette à chaque rencontre
+## aléatoire ; `false`, PERSONNE n'est surpris (la manche s'ouvre sur la planification).
+##
+## C'est un réglage de l'ÉTAGE, pas de la fiche (`FicheRencontre` ne le porte pas) : la même table peut servir
+## ici et ailleurs avec un autre choix. Il vaut pour la `table_rencontre` ET pour toutes les zones peintes
+## (`tables_rencontres`). La salle d'un gardien, elle, reste sans surprise ni fuite quoi qu'il arrive
+## (voir `Donjon._lancer_combat_du_donjon`).
+@export var surprise_possible: bool = true
+## LA FUITE DES COMBATS DE L'ÉTAGE : `true` (le défaut), le joueur peut tenter de fuir une rencontre
+## aléatoire au début d'une manche ; `false`, la fuite est INTERDITE (le bouton Fuir reste affiché, son clic
+## écrit « Impossible de fuir ce combat ! » et la manche se résout comme une fuite ratée).
+##
+## Réglage de l'ÉTAGE comme `surprise_possible` : il vaut pour la `table_rencontre` ET pour les zones peintes,
+## jamais pour la salle d'un gardien.
+@export var fuite_possible: bool = true
 
 @export_group("Trésor de l'étage (repli des coffres, événements et boss)")
 ## ⭐⭐⭐ LE TRÉSOR DE L'ÉTAGE : le REPLI des coffres, des événements et des combats de gardien — JAMAIS des

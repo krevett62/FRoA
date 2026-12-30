@@ -132,6 +132,77 @@ func test_le_francais_se_reecrit_dans_le_catalogue() -> void:
 	_fin("En français, une ligne réécrite du catalogue remplace le texte d'origine")
 
 
+## ==============================================================================
+## 1 ter. LE TEXTE SURVIT À UN SERVEUR SANS LES TRADUCTIONS DU PROJET (ÉDITEUR GODOT)
+## ==============================================================================
+
+## Le journal de l'éditeur Godot s'était rempli d'une rafale de « String formatting error: not all arguments
+## converted during string formatting. » : là-bas, les `.translation` du projet ne répondent pas à la langue
+## du serveur, `texte(cle)` rendait la clé — ses `%s` avaient disparu — et `texte(cle) % valeurs` levait.
+## On éprouve ici le mécanisme sans recopier aucun texte : serveur vidé, le français du catalogue revient
+## quand même ; et `texte_formate` ne lève jamais sur un modèle qui n'attend pas ses valeurs.
+func test_le_texte_survit_a_un_serveur_sans_les_catalogues() -> void:
+	_debut("Un serveur de traductions sans les catalogues du projet rend quand même le français")
+
+	var cle := ""
+	var attendu := ""
+	for nom in ExtraireLesTextes.FICHIERS_D_INTERFACE:
+		var chemin := "%s/%s" % [Traduction.DOSSIER, str(nom)]
+		if not FileAccess.file_exists(chemin):
+			continue
+		var fichier := FileAccess.open(chemin, FileAccess.READ)
+		if fichier == null:
+			continue
+		var colonne := fichier.get_csv_line().find(Traduction.LANGUE_SOURCE)
+		while colonne >= 0 and not fichier.eof_reached():
+			var champs := fichier.get_csv_line()
+			if champs.size() > colonne and not champs[0].is_empty() and not champs[colonne].is_empty():
+				var texte_du_csv := champs[colonne]
+				# Un texte à UN SEUL `%s` : c'est la forme que les écrans formatent avec `% valeur`.
+				if texte_du_csv.count("%s") == 1 and not texte_du_csv.contains("%%") \
+						and texte_du_csv.count("%") == 1:
+					cle = champs[0]
+					attendu = texte_du_csv
+					break
+		if not cle.is_empty():
+			break
+	_verifier(not cle.is_empty(), "Un catalogue d'interface porte une clé dont le texte porte un %s")
+	if cle.is_empty():
+		_fin("Un serveur de traductions sans les catalogues du projet rend quand même le français")
+		return
+
+	# ⚠️ LE SERVEUR EST VIDÉ POUR L'ESSAI, PUIS RESTAURÉ PLUS BAS : c'est le contexte de l'éditeur Godot, où
+	# les `.translation` du projet ne répondent pas à la langue du serveur.
+	TranslationServer.clear()
+	Traduction._chargees = true
+	var rendu := Traduction.texte(cle)
+	_egal(rendu, attendu, "Sans traduction au serveur, le français du catalogue remplace la clé")
+	_verifier(rendu != cle, "La clé n'est pas rendue telle quelle")
+	# Le texte du secours porte encore son `%s` : l'appelant peut poser sa valeur sans lever.
+	_egal(
+		Traduction.texte(cle) % "X", attendu.replace("%s", "X"),
+		"Le texte rendu par le secours garde son spécificateur, que l'appelant remplit"
+	)
+	_egal(
+		Traduction.texte_formate("CLE_D_ESSAI_%s_et_%s", ["un"]), "CLE_D_ESSAI_%s_et_%s",
+		"Un modèle qui n'attend pas le nombre de valeurs revient tel quel, sans lever"
+	)
+	_egal(
+		Traduction.texte_formate("CLE_D_ESSAI_%s", ["un"]), "CLE_D_ESSAI_un",
+		"Un modèle qui attend ses valeurs les reçoit"
+	)
+
+	# Les catalogues du projet reviennent au serveur pour les essais suivants.
+	Traduction._chargees = false
+	Traduction.langues()
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_verifier(
+		not Traduction.texte(cle).is_empty() and Traduction.texte(cle) != cle,
+		"Après restauration, la clé se traduit de nouveau par le serveur"
+	)
+	_fin("Un serveur de traductions sans les catalogues du projet rend quand même le français")
+
+
 ## Les valeurs se posent APRÈS la traduction : une langue qui retourne sa phrase (`%2$s ... %1$s`) doit
 ## pouvoir le faire — sinon « X attaque Y » deviendrait « Y attaque X » chez elle.
 func test_les_valeurs_se_posent_apres_la_traduction() -> void:

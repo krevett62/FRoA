@@ -416,9 +416,11 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		"perte_objet": false,
 		"rencontre": null,
 		"statut_du_combat": "",
-		# L'embuscade que cet événement autorise (voir EvenementVoyage.surprise_possible) : elle voyage
-		# avec le combat, comme le statut qu'il pose — c'est l'écran de carte qui la transmettra.
+		# L'embuscade et la fuite que cet événement autorise (voir EvenementVoyage.surprise_possible /
+		# fuite_possible) : elles voyagent avec le combat, comme le statut qu'il pose — c'est l'écran de carte
+		# qui les transmettra.
 		"surprise_possible": true,
+		"fuite_possible": true,
 	}
 	if evenement == null:
 		return resultat
@@ -518,9 +520,11 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 			resultat["perte_objet"] = true
 			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_SINON") % [victime.nom, objet.get_nom_affiche()])
 	resultat["rencontre"] = evenement.rencontre
-	# L'embuscade se décide sur l'ÉVÉNEMENT, pas sur le tirage : un événement qui ne surprend pas son
-	# monde le dit une fois, ici, et le combat suit (voir GameState.lancer_combat).
+	# L'embuscade et la fuite se décident sur l'ÉVÉNEMENT, pas sur le tirage ni sur la fiche : un événement qui
+	# ne surprend pas son monde, ou dont on ne doit pas pouvoir fuir, le dit une fois, ici, et le combat suit
+	# (voir GameState.lancer_combat).
 	resultat["surprise_possible"] = evenement.surprise_possible
+	resultat["fuite_possible"] = evenement.fuite_possible
 	return resultat
 
 
