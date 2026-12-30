@@ -126,6 +126,13 @@ func test_sans_donnee_rien_n_est_joue() -> void:
 	_egal(FicheSite.new().evenement_reussite, null, "site neuf : pas d'événement de réussite")
 	_egal(FicheSite.new().musique_reussite, null, "site neuf : pas de son de réussite")
 	_egal(FicheSite.new().musique_echec, null, "site neuf : pas de son d'échec")
+	_egal(FichePlaceable.new().son_usage, null, "placeable neuf : pas de son d'usage")
+	_egal(FichePlaceable.new().son_verrouille, null, "placeable neuf : pas de son de verrou")
+	_egal(FichePlaceable.new().son_piege, null, "placeable neuf : pas de son de piège")
+	_egal(FichePiege.new().son, null, "piège neuf : pas de son")
+	_egal(ConfigurationPartie.new().son_porte_generique, null, "configuration neuve : pas de son de porte générique")
+	_egal(ConfigurationPartie.new().son_verrouille_generique, null, "configuration neuve : pas de son de verrou générique")
+	_egal(ConfigurationPartie.new().son_piege_generique, null, "configuration neuve : pas de son de piège générique")
 
 	# La réserve des musiques de combat, quand son dossier n'existe pas ou est vide : rien.
 	MusiquesDeCombat.dossier = DOSSIER_ESSAI.path_join("musiques_vides")
@@ -1717,4 +1724,79 @@ func test_les_replis_generiques_de_la_carte() -> void:
 	configuration.son_evenement_majeur_generique = majeur_avant
 	configuration.son_evenement_mineur_generique = mineur_avant
 	_fin("Les replis génériques de la carte : site en exploration, événement majeur, événement mineur")
+	Son.tout_arreter()
+
+
+## ==============================================================================
+## 8. LES REPLIS GÉNÉRIQUES DU DONJON : PORTE, VERROU, PIÈGE
+## ==============================================================================
+
+## Demande de l'auteur (31 déc. 2026) : « Je veux en profiter également pour installer dans les replis
+## génériques : porte_generic, verrouille_generic et piege_generic ». Chacun cède devant la fiche :
+##   • la PORTE : son du placeable (`son_usage`), sinon celui de l'étage (`DonjonEtage.son_porte`), sinon
+##     `son_porte_generique` ;
+##   • le VERROU : celui du placeable (`son_verrouille`), sinon `son_verrouille_generique` ;
+##   • le PIÈGE : celui du placeable (`son_piege`), sinon celui de la fiche (`FichePiege.son`), sinon
+##     `son_piege_generique`. Sans aucune donnée : rien.
+func test_les_replis_generiques_des_portes_des_verrous_et_des_pieges() -> void:
+	_debut("Les replis génériques du donjon : porte, verrou, piège")
+	Son.tout_arreter()
+	var configuration := ConfigurationPartie.get_active()
+	var porte_avant: AudioStream = configuration.son_porte_generique
+	var verrou_avant: AudioStream = configuration.son_verrouille_generique
+	var piege_avant: AudioStream = configuration.son_piege_generique
+	var generique_porte := _un_flux(0.2)
+	var generique_verrou := _un_flux(0.2)
+	var generique_piege := _un_flux(0.2)
+	var propre := _un_flux(0.2)
+	var du_placeable := _un_flux(0.2)
+	configuration.son_porte_generique = generique_porte
+	configuration.son_verrouille_generique = generique_verrou
+	configuration.son_piege_generique = generique_piege
+
+	# --- LA PORTE FRANCHIE ---
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_de_porte(null, null)
+	_egal(Son.get_dernier_son_joue(), generique_porte, "une porte sans placeable ni son d'étage joue son_porte_generique")
+	var etage := DonjonEtage.new()
+	etage.son_porte = propre
+	Son.jouer_le_son_de_porte(null, etage)
+	_egal(Son.get_dernier_son_joue(), propre, "le son de l'étage (`DonjonEtage.son_porte`) l'emporte sur le générique")
+	var porte := FichePlaceable.new()
+	porte.son_usage = du_placeable
+	Son.jouer_le_son_de_porte(porte, etage)
+	_egal(Son.get_dernier_son_joue(), du_placeable, "le son de la fiche de la porte l'emporte sur celui de l'étage")
+
+	# --- LE VERROU QUI TIENT ---
+	Son.jouer_le_son_de_verrouille(null)
+	_egal(Son.get_dernier_son_joue(), generique_verrou, "un verrou sans fiche joue son_verrouille_generique")
+	porte.son_verrouille = propre
+	Son.jouer_le_son_de_verrouille(porte)
+	_egal(Son.get_dernier_son_joue(), propre, "…et le son de verrou de la fiche l'emporte")
+
+	# --- LE PIÈGE QUI SE DÉCLENCHE ---
+	Son.jouer_le_son_de_piege(null, null)
+	_egal(Son.get_dernier_son_joue(), generique_piege, "un piège sans fiche joue son_piege_generique")
+	var fiche_piege := FichePiege.new()
+	fiche_piege.son = propre
+	Son.jouer_le_son_de_piege(null, fiche_piege)
+	_egal(Son.get_dernier_son_joue(), propre, "le son de la fiche du piège l'emporte sur le générique")
+	porte.son_piege = du_placeable
+	Son.jouer_le_son_de_piege(porte, fiche_piege)
+	_egal(Son.get_dernier_son_joue(), du_placeable, "…et celui du placeable piégé l'emporte sur celui de la fiche")
+
+	# --- SANS AUCUNE DONNÉE NI GÉNÉRIQUE : rien n'est joué ---
+	configuration.son_porte_generique = null
+	configuration.son_verrouille_generique = null
+	configuration.son_piege_generique = null
+	Son.oublier_le_dernier_son()
+	Son.jouer_le_son_de_porte(null, null)
+	Son.jouer_le_son_de_verrouille(null)
+	Son.jouer_le_son_de_piege(null, null)
+	_egal(Son.get_dernier_son_joue(), null, "sans donnée ni générique, porte, verrou et piège restent muets")
+
+	configuration.son_porte_generique = porte_avant
+	configuration.son_verrouille_generique = verrou_avant
+	configuration.son_piege_generique = piege_avant
+	_fin("Les replis génériques du donjon : porte, verrou, piège")
 	Son.tout_arreter()

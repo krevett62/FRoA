@@ -208,8 +208,20 @@ func _validate_property(propriete: Dictionary) -> void:
 
 @export_group("Audio")
 ## Le SON de ce placeable quand on l'active (un coffre qui s'ouvre, un levier, un autel — voir
-## `dungeon.gd::_on_bouton_activer_pressed`). VIDE (le défaut) = rien n'est joué.
+## `dungeon.gd::_on_bouton_activer_pressed`), ou quand on FRANCHIT la porte qu'il porte. VIDE (le défaut) =
+## le repli générique de la configuration (`ConfigurationPartie.son_porte_generique` pour une porte, rien
+## pour un autre placeable). Voir `Son.jouer_le_son_de_porte`.
 @export var son_usage: AudioStream = null
+## Le SON de ce placeable VERROUILLÉ : joué quand on ESSAIE de l'ouvrir ou de le franchir alors que sa
+## serrure n'a pas cédé (ou que sa clé manque) — la porte reste fermée et rien ne se déclenche. VIDE (le
+## défaut) = le repli générique `ConfigurationPartie.son_verrouille_generique`. Voir
+## `Son.jouer_le_son_de_verrouille`.
+@export var son_verrouille: AudioStream = null
+## Le SON du PIÈGE porté par ce placeable (`trap`), joué au moment où il SE DÉCLENCHE à l'usage — d'abord
+## ce champ, sinon celui de la fiche du piège (`FichePiege.son`), sinon le repli générique
+## `ConfigurationPartie.son_piege_generique`. VIDE (le défaut) = le piège de la fiche décide. Voir
+## `Son.jouer_le_son_de_piege`.
+@export var son_piege: AudioStream = null
 
 
 ## ==============================================================================

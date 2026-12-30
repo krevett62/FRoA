@@ -440,6 +440,44 @@ func jouer_le_son_d_effet(cap: FicheCapacite) -> void:
 			pass
 
 
+## LE SON D'UNE PORTE FRANCHIE (donjon) : celui du placeable de la porte s'il en déclare un
+## (`FichePlaceable.son_usage`), sinon celui de l'étage (`DonjonEtage.son_porte`), sinon le repli générique
+## `ConfigurationPartie.son_porte_generique`. Appelé par `dungeon.gd` au moment où la porte s'ouvre (touche
+## E) — plus en marchant : les portes se franchissent par le geste.
+func jouer_le_son_de_porte(placeable: FichePlaceable, etage: DonjonEtage) -> void:
+	if placeable != null and placeable.son_usage != null:
+		jouer_son(placeable.son_usage)
+		return
+	if etage != null and etage.son_porte != null:
+		jouer_son(etage.son_porte)
+		return
+	jouer_son(ConfigurationPartie.get_active().son_porte_generique)
+
+
+## LE SON D'UN VERROU QUI TIENT : joué quand on essaie d'ouvrir ou de franchir une porte ou un placeable
+## VERROUILLÉ. Celui de la fiche (`FichePlaceable.son_verrouille`) d'abord, sinon le repli générique
+## `ConfigurationPartie.son_verrouille_generique`. Sans l'un ni l'autre : rien.
+func jouer_le_son_de_verrouille(placeable: FichePlaceable) -> void:
+	if placeable != null and placeable.son_verrouille != null:
+		jouer_son(placeable.son_verrouille)
+		return
+	jouer_son(ConfigurationPartie.get_active().son_verrouille_generique)
+
+
+## LE SON D'UN PIÈGE QUI SE DÉCLENCHE : celui du placeable piégé (`FichePlaceable.son_piege`) d'abord, sinon
+## celui de la fiche du piège (`FichePiege.son`), sinon le repli générique
+## `ConfigurationPartie.son_piege_generique`. Une case piégée sans fiche (`placeable` nul) et sans générique
+## reste silencieuse, comme toujours.
+func jouer_le_son_de_piege(placeable: FichePlaceable, fiche_piege: FichePiege) -> void:
+	if placeable != null and placeable.son_piege != null:
+		jouer_son(placeable.son_piege)
+		return
+	if fiche_piege != null and fiche_piege.son != null:
+		jouer_son(fiche_piege.son)
+		return
+	jouer_son(ConfigurationPartie.get_active().son_piege_generique)
+
+
 ## LA FIN D'UN COMBAT, en un seul geste : la MUSIQUE DE COMBAT s'éteint (fondu sortant) et le son de l'issue
 ## joue — `son_fuite`, sinon `son_victoire`, sinon `son_defaite` (configuration du jeu). Appelé par
 ## `combat.gd` et `combat_tactical.gd` au moment où le panneau de résultat paraît.

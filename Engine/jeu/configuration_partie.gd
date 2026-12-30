@@ -193,6 +193,20 @@ var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 @export var son_site_generique: AudioStream = null
 @export var son_evenement_majeur_generique: AudioStream = null
 @export var son_evenement_mineur_generique: AudioStream = null
+## LES SONS GÉNÉRIQUES DE REPLI DU DONJON (portes, verrous, pièges) : comme ceux du combat et de la carte,
+## ils prennent le relais quand la fiche (ou l'étage) ne porte pas son propre son. VIDE = rien n'est joué,
+## comme toujours. Le choix du repli est fait par `Son` :
+##   • `son_porte_generique`    : le FRANCHISSEMENT d'une porte (voir `Son.jouer_le_son_de_porte`) — d'abord
+##                                `FichePlaceable.son_usage` de la porte, sinon `DonjonEtage.son_porte` de
+##                                l'étage, sinon ce générique ;
+##   • `son_verrouille_generique` : une porte ou un placeable VERROUILLÉ qu'on essaie d'ouvrir — d'abord
+##                                `FichePlaceable.son_verrouille`, sinon ce générique (`Son.jouer_le_son_de_verrouille`) ;
+##   • `son_piege_generique`    : un piège qui SE DÉCLENCHE (une case piégée, le piège d'un placeable) —
+##                                d'abord `FichePlaceable.son_piege`, sinon `FichePiege.son`, sinon ce générique
+##                                (`Son.jouer_le_son_de_piege`).
+@export var son_porte_generique: AudioStream = null
+@export var son_verrouille_generique: AudioStream = null
+@export var son_piege_generique: AudioStream = null
 
 
 ## ==============================================================================

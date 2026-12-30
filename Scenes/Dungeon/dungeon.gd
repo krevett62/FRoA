@@ -580,20 +580,18 @@ func _deplacer(sens: int) -> void:
 		passage_secret = true
 		
 	var code_cible := etage_actuel.get_code_case(cible)
-	if CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE_VERROUILLEE):
-		# Une porte crochetée ne se referme pas (voir Engine/serrure.gd et GameState.serrures_ouvertes) : c'est ce qui
-		# rend le crochetage utile.
-		if not _cle_de_case(cible) in GameState.serrures_ouvertes:
-			# LE MESSAGE DE LA PORTE se lit par CaseDonjon : celui du PLACEABLE (text_message) comme celui
-			# de l'ancienne forme (« message »). Sans mot, c'est la phrase des règles.
-			var evt: Dictionary = etage_actuel.evenements_cases.get(cible, {})
-			var blocage := CaseDonjon.get_message(evt)
-			if blocage.strip_edges().is_empty():
-				blocage = Traduction.texte("DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT")
-			_message(blocage)
-			return
+	# ⭐ UNE PORTE NE SE TRAVERSE PLUS EN MARCHANT — MÊME DÉVERROUILLÉE (auteur, 31 déc. 2026 : « les portes
+	# passent par la commande E (utiliser/ouvrir) même lorsqu'elles sont déverrouillées (le déplacement ne nous
+	# fait plus "traverser" une porte) »). C'est le geste E qui la franchit et qui joue son son
+	# (`_on_bouton_activer_pressed` → `_franchir_la_porte`). Verrouillée, le refus dit son mot.
+	if _est_une_porte(code_cible):
+		if _porte_verrouillee(cible):
+			_message(_message_de_la_porte_verrouillee(cible))
+		else:
+			_message(Traduction.texte("DONJON_DEPLACER_TEXT_PORTE_FRANCHIR") % Touches.rappel(Touches.ENTRER))
+		return
 	# Un PLACEABLE qui déclare `bloque_le_passage` ferme sa case tant qu'il n'est pas ouvert : un coffre
-	# (coffres_ouverts), une porte ou une serrure cédée (serrures_ouvertes). Une fois ouvert, on passe.
+	# (coffres_ouverts), une herse ou une serrure cédée (serrures_ouvertes). Une fois ouvert, on passe.
 	if _placeable_bloque_le_passage(cible):
 		var evt_bloque: Dictionary = etage_actuel.evenements_cases.get(cible, {})
 		var message_blocage := CaseDonjon.get_message(evt_bloque)
@@ -601,22 +599,30 @@ func _deplacer(sens: int) -> void:
 			if CodesDonjon.est_de_famille(code_cible, CodesDonjon.COFFRE):
 				message_blocage = Traduction.texte("DONJON_EVENEMENT_CASE_TEXT_COFFRE_FERME") % \
 					Touches.nom_de_touche(Touches.touche_de(Touches.ENTRER))
-			elif CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE) \
-					or CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE_VERROUILLEE):
-				message_blocage = Traduction.texte("DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT")
 			else:
 				message_blocage = Traduction.texte("DONJON_DEPLACER_TEXT_MUR_BLOQUE")
 		_message(message_blocage)
 		return
-		
+
 	pos_joueur = cible
-	# Le SON DE LA PORTE de l'étage (`DonjonEtage.son_porte`), quand on franchit une porte (verrouillée ou non).
-	if CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE) \
-			or CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE_VERROUILLEE):
-		Son.jouer_son(etage_actuel.son_porte)
+	_apres_le_pas(depart, direction_depart, sens, code_cible, false)
+	# Se glisser dans un passage se raconte à la suite du journal, sans effacer le message de la case.
+	if passage_secret:
+		_message(Traduction.texte("DONJON_DEPLACER_TEXT_PASSAGE_SECRET"))
+
+
+## CE QU'UN PAS FAIT À L'ARRIVÉE SUR UNE CASE : le son de la porte si le geste la franchit, le compteur de
+## pas, le temps (DonjonEtage.minutes_par_pas) et la fatigue (c'est ce qui fait tomber la nuit sous terre et
+## use l'équipe qui marche), la sauvegarde de la position, la révélation autour, la vue et son animation de
+## pas, les messages d'aubes / de fatigue, l'événement de la case, les autres équipes et le check passif.
+## Un seul endroit pour la MARCHE (`_deplacer`) et pour le FRANCHISSEMENT d'une porte par le geste
+## (`_franchir_la_porte`).
+func _apres_le_pas(
+	depart: Vector2i, direction_depart: int, sens: int, code_cible: String, son_de_porte: bool
+) -> void:
+	if son_de_porte:
+		Son.jouer_le_son_de_porte(CaseDonjon.get_placeable(_evenement(pos_joueur)), etage_actuel)
 	pas_depuis_combat += 1
-	# Chaque pas coûte du temps (DonjonEtage.minutes_par_pas) ET de la fatigue : c'est ce qui fait tomber la nuit
-	# sous terre et use l'équipe qui marche.
 	var fatigue_avant: String = GameState.get_nom_fatigue_equipe()
 	var aubes: int = GameState.avancer_de_minutes(minutes_par_pas_etage(), Fatigue.PAR_HEURE_DONJON)
 	_actualiser_horloge()
@@ -640,9 +646,6 @@ func _deplacer(sens: int) -> void:
 	_annoncer_les_equipes_ici()
 	# Le CHECK PASSIF : un indice éventuel, jamais une révélation (voir Engine/fouille.gd).
 	_actualiser_indice()
-	# Se glisser dans un passage se raconte à la suite du journal, sans effacer le message de la case.
-	if passage_secret:
-		_message(Traduction.texte("DONJON_DEPLACER_TEXT_PASSAGE_SECRET"))
 
 func _reveler_autour_joueur() -> void:
 	if etage_actuel == null:
@@ -669,8 +672,12 @@ func _sauvegarder_position_equipe() -> void:
 
 ## Un piège de case (voir Engine/combat/piege.gd) ne se déclenche qu'UNE fois. La mémoire vit dans GameState
 ## (donc dans la sauvegarde), jamais dans la ressource de l'étage, qui reste intacte.
-func _declencher_piege(evt: Dictionary) -> void:
-	var cle := "%s:%d,%d" % [etage_actuel.id_etage, pos_joueur.x, pos_joueur.y]
+## `coord` est la case qui porte le piège : celle où l'on se tient (`_verifier_evenement_case`) OU celle
+## qu'on ouvre ou qu'on désamorce à portée (`_declencher_le_piege_du_placeable`, bouton Désamorcer) — la clé
+## de mémoire est celle de CETTE case, jamais celle de `pos_joueur` (un coffre piégé devant soi n'est pas la
+## case où l'on se tient).
+func _declencher_piege(evt: Dictionary, coord: Vector2i) -> void:
+	var cle := _cle_de_case(coord)
 	if cle in GameState.pieges_declenches:
 		return
 	# Un piège DÉSAMORCÉ est mort : même déclenché de force, il ne fait plus rien.
@@ -682,10 +689,9 @@ func _declencher_piege(evt: Dictionary) -> void:
 	if GameState.equipe_active != null:
 		membres.assign(GameState.equipe_active.membres)
 
-	# Le SON du piège (une `FichePiege` peut en déclarer un ; une case écrite en dictionnaire reste silencieuse).
-	var fiche_piege: FichePiege = CaseDonjon.get_piege(evt)
-	if fiche_piege != null:
-		Son.jouer_son(fiche_piege.son)
+	# Le SON du piège : celui du placeable piégé (`FichePlaceable.son_piege`), sinon celui de la fiche
+	# (`FichePiege.son`), sinon le repli générique `ConfigurationPartie.son_piege_generique`.
+	Son.jouer_le_son_de_piege(CaseDonjon.get_placeable(evt), CaseDonjon.get_piege(evt))
 	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un piège en ressource
 	# (voir Piege.appliquer_les_effets).
 	for ligne in Piege.declencher(evt, membres, regles):
@@ -715,7 +721,7 @@ func _verifier_evenement_case(code: String) -> void:
 		if _est_revele(pos_joueur):
 			_message(Traduction.texte("DONJON_EVENEMENT_CASE_TEXT_ENJAMBEZ_PRUDEMMENT"))
 			return
-		_declencher_piege(evt)
+		_declencher_piege(evt, pos_joueur)
 		return
 
 	# 1 bis. LIAISON PROPRE À LA CASE (escalier / monte-charge) : elle PRIME sur les Connexions (Escaliers) de
@@ -970,6 +976,111 @@ func _placeable_bloque_le_passage(coord: Vector2i) -> bool:
 	return not cle in GameState.coffres_ouverts and not cle in GameState.serrures_ouvertes
 
 
+## ==============================================================================
+## LES PORTES : ELLES SE FRANCHISSENT PAR LE GESTE E, PLUS EN MARCHANT
+## ==============================================================================
+## Demande de l'auteur (31 déc. 2026) : « je voudrais que les portes passent par la commande E
+## (utiliser/ouvrir) même lorsqu'elles sont déverrouillées (le déplacement ne nous fait plus "traverser" une
+## porte. Le bouton utiliser nous fait "avancer à travers" la porte si elle est déverrouillée). »
+##   • `_deplacer` refuse TOUTE case de porte (message : celui du verrou, ou le rappel de la touche E) ;
+##   • `_on_bouton_activer_pressed` la FRANCHIT (avance sur sa case) si elle est déverrouillée, ou dit qu'elle
+##     tient et joue son son de verrou sinon. C'est aussi le geste qui joue le son de la porte.
+
+## Vrai pour un code de porte : `P` (porte) ou `PV` (porte verrouillée) — même lecture par FAMILLE que le
+## reste du donjon (`CodesDonjon.est_de_famille`).
+func _est_une_porte(code: String) -> bool:
+	return CodesDonjon.est_de_famille(code, CodesDonjon.PORTE) \
+		or CodesDonjon.est_de_famille(code, CodesDonjon.PORTE_VERROUILLEE)
+
+
+## La PORTE à portée du geste E, ou (-1, -1) : la case DEVANT soi dont le code est une porte. La case où l'on
+## se tient (où l'on arrive en la franchissant) n'est jamais proposée : il n'y a plus rien à ouvrir là.
+func _porte_a_portee() -> Vector2i:
+	for coord in _cases_a_portee():
+		if coord == pos_joueur:
+			continue
+		if _est_une_porte(etage_actuel.get_code_case(coord)):
+			return coord
+	return Vector2i(-1, -1)
+
+
+## Le placeable d'une case est-il VERROUILLÉ ? Trois obstacles, dans cet ordre : sa serrure qui n'a pas
+## cédé (la case n'est pas dans `serrures_ouvertes`), sa clé nommée qui manque au sac, ou sa serrure déclarée
+## (`Serrure.est_serrure` : un placeable à `serrure_difficulte`, ou un type de serrure). Sans serrure ni clé,
+## un placeable n'est jamais verrouillé.
+func _placeable_verrouille(coord: Vector2i) -> bool:
+	var evt := _evenement(coord)
+	if _cle_de_case(coord) in GameState.serrures_ouvertes:
+		return false
+	var cle_requise := CaseDonjon.get_cle_requise(evt)
+	if not cle_requise.is_empty():
+		return not _possede_la_cle(cle_requise)
+	return Serrure.est_serrure(evt)
+
+
+## Une PORTE est-elle verrouillée ? Même règle que `_placeable_verrouille`, PLUS le code « PV » : une porte
+## verrouillée sans événement déclaré reste une porte verrouillée (elle se crochète à la difficulté des
+## règles, voir `Serrure.get_difficulte`). Une clé requise possédée la déverrouille ; une serrure cédée
+## (`serrures_ouvertes` — crochetée ou enfoncée) aussi.
+func _porte_verrouillee(coord: Vector2i) -> bool:
+	if _cle_de_case(coord) in GameState.serrures_ouvertes:
+		return false
+	var evt := _evenement(coord)
+	var cle_requise := CaseDonjon.get_cle_requise(evt)
+	if not cle_requise.is_empty():
+		return not _possede_la_cle(cle_requise)
+	if Serrure.est_serrure(evt):
+		return true
+	return CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.PORTE_VERROUILLEE)
+
+
+## Le mot d'une PORTE VERROUILLÉE : celui du placeable (`text_message`), sinon celui de la case, sinon la
+## phrase des règles (« Cette porte est solidement verrouillée. »).
+func _message_de_la_porte_verrouillee(coord: Vector2i) -> String:
+	var message := CaseDonjon.get_message(_evenement(coord))
+	if message.strip_edges().is_empty():
+		message = Traduction.texte("DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT")
+	return message
+
+
+## Le mot d'un VERROU de placeable qui tient : la clé nommée qui manque (la phrase vaut pour tout placeable),
+## celui d'un coffre fermé à clé, sinon la phrase générale du verrou.
+func _message_du_verrou(coord: Vector2i) -> String:
+	var evt := _evenement(coord)
+	var cle_requise := CaseDonjon.get_cle_requise(evt)
+	if not cle_requise.is_empty() and not _possede_la_cle(cle_requise):
+		return Traduction.texte("DONJON_PEUT_OUVRIR_LE_COFFRE_TEXT_EMPTY") % cle_requise
+	if CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
+		return Traduction.texte("DONJON_PEUT_OUVRIR_LE_COFFRE_TEXT_SERRURE")
+	return Traduction.texte("DONJON_VERROU_TEXT_SERRURE")
+
+
+## FRANCHIR UNE PORTE (geste E) : l'équipe AVANCE SUR la case de la porte et la traverse. Un pas comme les
+## autres (temps, fatigue, rencontre, événement de la case), avec le son de la porte. Une porte PIÉGÉE
+## déclenche son piège au moment où on l'ouvre — le verrou a déjà été contrôlé par l'appelant.
+func _franchir_la_porte(coord: Vector2i) -> void:
+	var depart := pos_joueur
+	var direction_depart := dir_joueur
+	_declencher_le_piege_du_placeable(coord)
+	pos_joueur = coord
+	_apres_le_pas(depart, direction_depart, 1, etage_actuel.get_code_case(coord), true)
+
+
+## LE PIÈGE PORTÉ PAR UN PLACEABLE (`FichePlaceable.trap`, ou celui de la case) : il se déclenche quand on
+## l'OUVRE ou qu'on l'UTILISE, jamais avant — le verrou est contrôlé par l'appelant avant d'arriver ici, et
+## `_declencher_piege` tient la mémoire (`pieges_declenches`, `pieges_desamorces`). Rend vrai si le piège a
+## parlé ce coup-ci.
+func _declencher_le_piege_du_placeable(coord: Vector2i) -> bool:
+	var evt := _evenement(coord)
+	if CaseDonjon.get_piege(evt) == null:
+		return false
+	var cle := _cle_de_case(coord)
+	if cle in GameState.pieges_declenches or cle in GameState.pieges_desamorces:
+		return false
+	_declencher_piege(evt, coord)
+	return true
+
+
 ## LA RENCONTRE D'UN GARDIEN sur la case où l'on arrive : celle que porte son PLACEABLE (voir
 ## FichePlaceable.rencontre_fixe), sinon celle de l'étage (`DonjonEtage.rencontres_fixes`, l'ancienne
 ## forme par case). Vide = il n'y a personne à affronter ici.
@@ -1198,7 +1309,7 @@ func _on_bouton_desamorcer_pressed() -> void:
 	elif bool(tentative["echoue_de_loin"]):
 		# ÉCHEC CUISANT : le mécanisme joue et le piège se déclenche pour de bon, puis le jet et l'aveu de l'échec
 		# suivent au journal.
-		_declencher_piege(objet)
+		_declencher_piege(objet, coord)
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	else:
 		# ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN ne se
@@ -1305,12 +1416,15 @@ func _coffre_a_ouvrir() -> Vector2i:
 ## Peut-on l'ouvrir ? Deux obstacles : la SERRURE (crochetage ou enfoncement) et la CLÉ NOMMÉE (`cle_requise`,
 ## qui doit se trouver dans le sac de la guilde). Dit NON en le racontant ; c'est `_ouvrir_coffre` qui appelle.
 func _peut_ouvrir_le_coffre(coord: Vector2i) -> bool:
+	var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 	if Serrure.est_serrure(_evenement(coord)) and not _cle_de_case(coord) in GameState.serrures_ouvertes:
 		_message(Traduction.texte("DONJON_PEUT_OUVRIR_LE_COFFRE_TEXT_SERRURE"))
+		Son.jouer_le_son_de_verrouille(placeable)
 		return false
 	var cle := CaseDonjon.get_cle_requise(_evenement(coord))
 	if not cle.is_empty() and not _possede_la_cle(cle):
 		_message(Traduction.texte("DONJON_PEUT_OUVRIR_LE_COFFRE_TEXT_EMPTY") % cle)
+		Son.jouer_le_son_de_verrouille(placeable)
 		return false
 	return true
 
@@ -1347,13 +1461,21 @@ func _on_bouton_activer_pressed() -> void:
 	# 1. Un placeable qui FAIT quelque chose : on l'active (les règles sont dans Usage.utiliser).
 	var coord := _placeable_a_activer()
 	if coord.x >= 0:
+		var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
+		# ⚠️ LE VERROU PASSE AVANT LE PIÈGE : un placeable verrouillé ET piégé REFUSE le geste (message + son
+		# du verrou), et son piège ne part PAS — il ne se déclenchera qu'à l'usage suivant, la serrure cédée
+		# (auteur, 31 déc. 2026 : « le piège ne se déclenche que lorsqu'on l'utilise APRÈS qu'il a été
+		# déverrouillé »).
+		if _placeable_verrouille(coord):
+			_message(_message_du_verrou(coord))
+			Son.jouer_le_son_de_verrouille(placeable)
+			return
 		var cle_usage := _cle_de_case(coord)
 		var maintenant := GameState.get_minutes_de_jeu()
 		var dernier := float(GameState.usages_placeables.get(cle_usage, Usage.JAMAIS_UTILISE))
 		# LE REPOS : la fiche peut borner la répétition (`usage_unique`, `usage_delai_minutes`), et c'est l'écran qui
 		# retient l'heure du dernier usage — voir `Usage.est_disponible`.
 		if not Usage.est_disponible(_evenement(coord), dernier, maintenant):
-			var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 			if placeable != null and placeable.usage_unique:
 				_message(Traduction.texte("DONJON_BOUTON_ACTIVER_TEXT_AVEZ_DEJA"))
 			else:
@@ -1361,6 +1483,8 @@ func _on_bouton_activer_pressed() -> void:
 				_message(Traduction.texte("DONJON_BOUTON_ACTIVER_TEXT_SINON") % minutes)
 			return
 
+		# LE PIÈGE DU PLACEABLE se déclenche à l'usage (une seule fois) — le verrou a déjà été contrôlé.
+		_declencher_le_piege_du_placeable(coord)
 		var phrases := Usage.utiliser(_evenement(coord), membres, regles)
 		if phrases.is_empty():
 			_message(Traduction.texte("DONJON_BOUTON_ACTIVER_TEXT_TOUCHEZ") % _nom_du_placeable(coord))
@@ -1370,9 +1494,8 @@ func _on_bouton_activer_pressed() -> void:
 			GameState.usages_placeables[cle_usage] = maintenant
 			_message(" ".join(PackedStringArray(phrases)))
 			# Le SON du placeable activé (voir `FichePlaceable.son_usage`).
-			var placeable_active: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
-			if placeable_active != null:
-				Son.jouer_son(placeable_active.son_usage)
+			if placeable != null:
+				Son.jouer_son(placeable.son_usage)
 		_actualiser_vue()
 		return
 
@@ -1380,6 +1503,18 @@ func _on_bouton_activer_pressed() -> void:
 	coord = _coffre_a_ouvrir()
 	if coord.x >= 0:
 		_ouvrir_coffre(coord)
+		return
+
+	# 3. Une PORTE devant soi : le geste E la FRANCHIT si elle est déverrouillée (elle n'est plus jamais
+	# traversée en marchant, voir `_deplacer`), sinon elle dit qu'elle tient et joue son son de verrou.
+	coord = _porte_a_portee()
+	if coord.x >= 0:
+		var porte: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
+		if _porte_verrouillee(coord):
+			_message(_message_de_la_porte_verrouillee(coord))
+			Son.jouer_le_son_de_verrouille(porte)
+			return
+		_franchir_la_porte(coord)
 		return
 
 	_message(Traduction.texte("DONJON_BOUTON_ACTIVER_TEXT_RIEN_ACTIVER"))
@@ -1426,8 +1561,11 @@ func _on_bouton_enfoncer_pressed() -> void:
 ## Les boutons s'éteignent quand ils n'ont rien à faire : ils interrogent les mêmes lecteurs que les gestes, donc
 ## ils ne peuvent pas mentir. Un bouton grisé dit « pas ici, pas maintenant ».
 func _actualiser_les_gestes() -> void:
+	# Le bouton « Activer / Ouvrir » s'allume aussi devant une PORTE (verrouillée ou non) : c'est lui qui la
+	# franchit désormais, la marche ne la traverse plus (voir `_porte_a_portee`).
 	if btn_activer != null:
-		btn_activer.disabled = _placeable_a_activer().x < 0 and _coffre_a_ouvrir().x < 0
+		btn_activer.disabled = _placeable_a_activer().x < 0 and _coffre_a_ouvrir().x < 0 \
+			and _porte_a_portee().x < 0
 	var peut_desamorcer := _piege_a_desamorcer_a_portee().x >= 0
 	var peut_crocheter := _serrure_a_portee().x >= 0
 	var peut_enfoncer := _chose_a_enfoncer().x >= 0
@@ -1479,6 +1617,9 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 		return
 	if not _peut_ouvrir_le_coffre(coord):
 		return
+	# LE PIÈGE DU COFFRE se déclenche quand on l'OUVRE (une seule fois) : le verrou a été contrôlé juste
+	# avant, un coffre verrouillé et piégé ne piège donc pas avant d'être déverrouillé.
+	_declencher_le_piege_du_placeable(coord)
 	GameState.coffres_ouverts.append(cle_case)
 	# LA QUÊTE : un coffre ouvert — crocheté, enfoncé ou simplement soulevé — compte UNE fois, ici.
 	Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)

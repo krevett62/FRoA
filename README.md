@@ -347,7 +347,20 @@ formule : pour ça, ouvrir le fichier nommé.
   ne se déclenche plus**.
 - `Serrure` — portes et coffres fermés à clé, ouverts par crochetage.
 - `FichePlaceable` — tout ce qui se trouve sur une case : coffre, autel, statue, levier, dalle, porte.
+  Ses sons (groupe Audio) : `son_usage` (coffre, levier, autel — et la porte qu'on franchit),
+  `son_verrouille` (essayer d'ouvrir alors que le verrou tient) et `son_piege` (le piège qu'il porte se
+  déclenche).
 - `Usage` — ce qu'un placeable **fait** quand on l'active, dans le vocabulaire des effets.
+- **Les portes** se franchissent par le **geste E** (`Activer / Ouvrir`), même déverrouillées : la **marche ne
+  traverse plus** une porte (elle refuse le pas et rappelle la touche ; le bouton E s'allume devant une porte).
+  Le geste fait **avancer sur la case de la porte** si elle est déverrouillée (serrure cédée dans
+  `serrures_ouvertes`, ou clé requise possédée), sinon il dit qu'elle tient et joue son **son de verrou**.
+  Franchir joue le **son de la porte** (voir §7.25).
+- **Le verrou passe avant le piège** : un placeable verrouillé ET piégé **refuse** le geste sans déclencher
+  son piège ; une fois déverrouillé, l'usage suivant joue le piège (une seule fois, mémoire dans
+  `GameState.pieges_declenches`) **puis** applique l'usage. Un coffre piégé déclenche son piège au moment où on
+  l'ouvre (crocheté, enfoncé ou par E). Un piège de placeable déjà repéré se désamorce par `Autres actions`
+  avant d'utiliser.
 - `FicheRencontre` — **la fiche de rencontre unique du jeu** (donjons, événements de voyage, sites,
   `Resources/Encounters`) : des rencontres pondérées, chacune avec ses groupes (fiche, minimum, maximum,
   distance), **et son bloc de trésor** (or, chance des objets, tirages, objets pondérés) qui s'ajoute aux
@@ -618,7 +631,11 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   `FicheCapacite.son` (lancement / « cast ») et
   `FicheCapacite.son_effet` (l'effet, calé sur l'impact et seulement si le sort a porté), `FicheItem.son_impact` (arme),
   `FicheEntite.son_impact` / `son_blessure` / `son_mort` (attaque naturelle, blessé, mort),
-  `FichePlaceable.son_usage` (coffre, levier, autel), `FichePiege.son` (piège déclenché). Les sons d'ACTION
+  `FichePlaceable.son_usage` (coffre, levier, autel — et la porte qu'on franchit), `FichePlaceable.son_verrouille`
+  (verrou qui tient), `FichePlaceable.son_piege` (piège du placeable qui se déclenche), `FichePiege.son` (piège
+  déclenché). Le choix du repli est fait par `Son` : `jouer_le_son_de_porte` (fiche de la porte → `DonjonEtage.son_porte`
+  → `son_porte_generique`), `jouer_le_son_de_verrouille` (fiche → `son_verrouille_generique`),
+  `jouer_le_son_de_piege` (`son_piege` du placeable → `FichePiege.son` → `son_piege_generique`). Les sons d'ACTION
   (cast, impact, blessé) sont posés dans la couche partagée (`ActionsDeCombat`, `LancementsDeCamp`) : le
   combat classique et le plateau tactique sonnent donc pareil. La MORT se joue dans `FicheEntite.tomber_si_mort`,
   le seul endroit où elle s'inscrit (coups, mort subite, piège, échéance d'un emprunt) : le `son_mort` de la fiche
@@ -642,7 +659,12 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
   son propre flux, en musique d'événement (fondu-remplacement-reprise, une fois) ; chacun cède devant la fiche :
   `son_site_generique` (un SITE EN EXPLORATION, point d'intérêt sur la carte — jamais une ville ni un donjon),
   `son_evenement_majeur_generique` (un événement de voyage majeur, `Major/`), `son_evenement_mineur_generique`
-  (un événement mineur, la route calme `Minor/`). Les portes sont dans `Son` : `musique_d_evenement_de_site`,
+  (un événement mineur, la route calme `Minor/`).
+- **Les replis génériques du donjon** (`ConfigurationPartie`) prennent le relais des sons de `FichePlaceable` et de
+  `FichePiege` (effets courts, pool `Son.jouer_son`) : `son_porte_generique` (franchir une porte sans son de
+  placeable ni `DonjonEtage.son_porte`), `son_verrouille_generique` (verrou qui tient), `son_piege_generique`
+  (piège qui se déclenche, placeable ou case piégée sans fiche sonore). VIDE = rien. Les portes de musique sont
+  dans `Son` : `musique_d_evenement_de_site`,
   `musique_d_evenement_d_echec_de_site` (la musique de `evenement_echec.musique` d'abord, sinon celle du site,
   sinon le générique), `musique_d_evenement_majeur`, `musique_d_evenement_mineur` ; `worldmap.gd` les appelle.
   `EvenementVoyage.musique` (groupe Audio) se règle sur la fiche de l'événement — ou, pour un site, sur la

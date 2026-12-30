@@ -17,8 +17,11 @@
 [ext_resource type="AudioStream" uid="uid://3yk5wrw0kgn5" path="res://Assets/Audio/Sounds/Events/Event-major.mp3" id="10_5otfa"]
 [ext_resource type="AudioStream" uid="uid://cs71jxwnuy071" path="res://Assets/Audio/Sounds/Events/Battle-retreat.mp3" id="10_knd2s"]
 [ext_resource type="AudioStream" uid="uid://c0u7g5r317cn7" path="res://Assets/Audio/Sounds/Events/Event-minor.mp3" id="10_m28gr"]
+[ext_resource type="AudioStream" uid="uid://ttgd4qastfbs" path="res://Assets/Audio/Sounds/Misc/Trap-generic.mp3" id="15_767su"]
+[ext_resource type="AudioStream" uid="uid://ecyox41ukivy" path="res://Assets/Audio/Sounds/Misc/Door-wood_old.mp3" id="16_gkals"]
 [ext_resource type="AudioStream" uid="uid://4xbdpdygvyjn" path="res://Assets/Audio/Sounds/Misc/Temple.mp3" id="16_knd2s"]
 [ext_resource type="AudioStream" uid="uid://b4v8oybjb527p" path="res://Assets/Audio/Sounds/Events/Site-generic.mp3" id="17_5otfa"]
+[ext_resource type="AudioStream" uid="uid://6qvvckihre0v" path="res://Assets/Audio/Sounds/Misc/Lock-generic.mp3" id="21_uqmqo"]
 
 [resource]
 script = ExtResource("1_config")
@@ -55,3 +58,6 @@ son_effet_malediction = ExtResource("8_m28gr")
 son_site_generique = ExtResource("17_5otfa")
 son_evenement_majeur_generique = ExtResource("10_5otfa")
 son_evenement_mineur_generique = ExtResource("10_m28gr")
+son_porte_generique = ExtResource("16_gkals")
+son_verrouille_generique = ExtResource("21_uqmqo")
+son_piege_generique = ExtResource("15_767su")

@@ -452,6 +452,7 @@ DONJON_CROCHETER_TEXT,Crocheter
 DONJON_DEPLACER_TEXT_AUBES,L'aube se lève sous terre : les capacités du jour reviennent.
 DONJON_DEPLACER_TEXT_MUR_BLOQUE,Un mur bloque le passage.
 DONJON_DEPLACER_TEXT_PASSAGE_SECRET,Vous vous glissez dans un passage secret...
+DONJON_DEPLACER_TEXT_PORTE_FRANCHIR,Franchissez la porte avec %s.
 DONJON_DEPLACER_TEXT_PORTE_SOLIDEMENT,Cette porte est solidement verrouillée.
 DONJON_DESAMORCER_TEXT,Désamorcer
 DONJON_ENFONCER_TEXT,Enfoncer
@@ -494,6 +495,7 @@ DONJON_SORTIR_TEXT_2,Retourner au Hub
 DONJON_TENTER_RENCONTRE_TEXT,Le couloir est calme...
 DONJON_TEXTE_JOURNAL_VIDE,Rien à signaler pour l'instant.
 DONJON_TITRE_JOURNAL_TITLE,Journal
+DONJON_VERROU_TEXT_SERRURE,"Fermé à clé : crochetez-le, ou enfoncez-le (menu Autres actions)."
 FATIGUE_PALIERS_TEXT_EPUISE,Épuisé
 FATIGUE_PALIERS_TEXT_EQUIPE_TIENT,L'équipe tient debout par habitude. Il est temps de se reposer.
 FATIGUE_PALIERS_TEXT_FATIGUE,Fatigué

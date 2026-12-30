@@ -252,7 +252,8 @@ func test_un_placeable_ferme_bloque_le_pas_et_ouvert_il_laisse_passer() -> void:
 		_egal(donjon.get("pos_joueur"), case_herse,
 			"⭐ Le champ relu au pas suivant : `bloque_le_passage` faux rouvre la case")
 
-	# --- 4. UNE PORTE VERROUILLÉE `PV` BLOQUANTE : fermée ; sa serrure cédée la rouvre. ---
+	# --- 4. UNE PORTE VERROUILLÉE `PV` BLOQUANTE : fermée ; sa serrure cédée la rouvre — mais une PORTE ne se
+	# traverse plus en marchant : c'est le geste E (Activer / Ouvrir) qui la franchit (auteur, 31 déc. 2026). ---
 	var case_porte := Vector2i(6, 2)
 	var cle_porte: String = str(donjon.call("_cle_de_case", case_porte))
 	donjon.call("charger_etage", source, true, Vector2i(5, 2))
@@ -263,8 +264,11 @@ func test_un_placeable_ferme_bloque_le_pas_et_ouvert_il_laisse_passer() -> void:
 		"⚠ Une porte verrouillée `PV` à placeable bloquant reste infranchissable fermée")
 	GameState.serrures_ouvertes.append(cle_porte)
 	donjon.call("_deplacer", 1)
+	_egal(donjon.get("pos_joueur"), Vector2i(5, 2),
+		"⭐⭐ Serrure cédée (crochetée ou enfoncée) : la porte ne se traverse plus en marchant")
+	donjon.call("_on_bouton_activer_pressed")
 	_egal(donjon.get("pos_joueur"), case_porte,
-		"⭐⭐ Serrure cédée (crochetée ou enfoncée) : la case bloquante laisse passer")
+		"⭐⭐ …c'est le geste E (Activer / Ouvrir) qui fait avancer à travers la porte déverrouillée")
 
 	# --- 5. UN COFFRE VERROUILLÉ ET BLOQUANT SE CROCHETTE DEPUIS LA CASE DEVANT. ---
 	var case_verrouillee := Vector2i(3, 5)
