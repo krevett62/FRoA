@@ -1,0 +1,43 @@
+keys,fr
+boutique/apothicaire_de_cendregarde/description,"Trois étagères, un comptoir, et des fioles dont on ne dit pas tout. L'apothicaire rachète les potions qu'on rapporte des ruines — et n'en a jamais deux fois la même."
+boutique/apothicaire_de_cendregarde/nom,L'Apothicaire
+boutique/bazar_de_cendregarde/description,"Tout ce qui a été vendu à Cendregarde finit ici : de l'outillage, des cailloux qui brillent, et de vraies trouvailles que le tenancier n'a pas su reconnaître. Ce qu'on lui laisse retourne en vitrine."
+boutique/bazar_de_cendregarde/nom,Le Bazar de Cendregarde
+boutique/bazar_du_filon/description,"À l'entrée du filon, une bâche, deux trétaux, et tout ce que la montagne a rendu : cailloux taillés, bibelots arrachés à la roche, et de temps en temps une pièce qu'on ne sait pas nommer. Le tenancier achète au poids et revend au détail."
+boutique/bazar_du_filon/nom,Le Bazar du Filon
+boutique/caravane_du_col/description,"Quatre mules, une charrette bâchée, et le temps d'une halte. On y trouve ce qu'une caravane a de trop — et l'on y paie le prix d'un homme pressé de repartir."
+boutique/caravane_du_col/nom,La Caravane du Col
+boutique/cendregarde_marchand/description,L'étal du marchand de Cendregarde.
+boutique/cendregarde_marchand/nom,Marché de Cendregarde
+boutique/comptoir_du_relais/description,"Le comptoir du relais : ce qu'un voyageur oublie en partant, et qu'on retrouve ici pour trois fois rien. Le patron rachète ce qu'on a de trop — il ne vend que ce qui tient dans une hotte."
+boutique/comptoir_du_relais/nom,Le Comptoir du Relais
+boutique/epicerie_de_cendregarde/description,"L'épicerie de la bourgade : des armes simples, de quoi se couvrir, et les quelques remèdes qu'on emporte avant de descendre sous la ville."
+boutique/epicerie_de_cendregarde/nom,L'Épicerie de Cendregarde
+boutique/hautcol_marchand/description,L'étal du marchand du Haut-Col.
+boutique/hautcol_marchand/nom,Le Marché du Haut-Col
+boutique/herboristerie_du_haut_col/description,"Des bottes d'herbes pendues au plafond, et l'odeur de résine qui reste dans les vêtements. On y prépare ce qui tient le froid — et l'on y garde les fioles dont on ne sait plus d'où elles viennent."
+boutique/herboristerie_du_haut_col/nom,L'Herboristerie du Haut-Col
+etage/cryptes_cendregarde_N1/nom_affiche,Niveau 1 — Cryptes de Cendregarde
+etage/cryptes_cendregarde_N2/nom_affiche,Niveau 2 — Cryptes de Cendregarde
+region/hautes_terres/description,"Au nord des Terres Oubliées, la route s'élève : forêts de sapins, neige tardive, et le vieux col où le vent ne tombe jamais."
+region/hautes_terres/nom,Les Hautes Terres
+region/terres_oubliees/description,"Une côte déchiquetée à l'ouest, des forêts sans fin à l'est, et une route qui s'en va mourir au pied d'un château en ruine."
+region/terres_oubliees/nom,Les Terres Oubliées
+site/cendregarde/description,"Une bourgade de la frontière, dernier comptoir avant les ruines. On y trouve une auberge, un marchand, un centre d'entraînement et le temple."
+site/cendregarde/nom,Cendregarde
+site/cendregarde/nom_affiche,Cendregarde
+site/cryptes_cendregarde/description,"Les couloirs sous Cendregarde. Son premier niveau est une ressource à part (res://Resources/Levels/cryptes_cendregarde_N1.tres), avec sa table de rencontres et de butin — l'auteur l'éditera."
+site/cryptes_cendregarde/nom,Cryptes de Cendregarde
+site/cryptes_cendregarde/nom_affiche,Cryptes de Cendregarde
+site/filon_du_col/description,"La roche est fendue là où la veine affleure sous la neige. Le col en a vécu des années : on y détache du matériel, et la montagne se referme lentement sur ce qu'on lui prend."
+site/filon_du_col/nom,Un filon affleurant
+site/filon_du_col/nom_affiche,Un filon affleurant
+site/le_haut_col/description,"Une arche de pierre à demi ensevelie sous la neige, et la route qui basculle de l'autre côté. C'est ici que débouche la route du nord : le dernier abri avant les hautes terres, et le premier quand on en redescend."
+site/le_haut_col/nom,Le Haut-Col
+site/le_haut_col/nom_affiche,Le Haut-Col
+site/relais_du_col/description,"Une auberge basse aux murs de pierre sèche, à mi-chemin entre le col et la route du sud. La lanterne reste allumée : on y dort, on y mange, et l'on repart au matin. Rien de plus — c'est un relais, pas une ville."
+site/relais_du_col/nom,Le Relais du Col
+site/relais_du_col/nom_affiche,Le Relais du Col
+site/tombe_du_royaume/description,"Un tertre de pierres plates sur la lande, à l'écart du chemin. Quelqu'un l'a élevé ici, loin des vivants — et la dalle de tête a été descellée par en dessous. Ce qui est enterré là n'a pas l'intention d'y rester."
+site/tombe_du_royaume/nom,Une tombe isolée
+site/tombe_du_royaume/nom_affiche,Une tombe isolée

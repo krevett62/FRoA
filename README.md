@@ -96,7 +96,7 @@ Resources/     les DONNÉES — objets, monstres, sorts, pouvoirs, classes, race
 Tests/         les suites de vérification et les harnais d'écran (lancer depuis l'éditeur).
 Outils/        les outils d'import (compendium D&D, classeur d100, FE), les passes de données et
                l'extraction des textes à traduire (voir §17).
-Languages/     les catalogues de traduction : un CSV par famille de textes, une colonne par langue (§17).
+Languages/     les catalogues de traduction : un CSV par thème (interface-… et data-…), une colonne par langue (§17).
 Docs/          les sources d'origine (VBA, XML) et les documents de conception.
 Assets/        polices, fonds, portraits, icônes, sprites.
 ```
@@ -592,7 +592,7 @@ document sont écrites pour ne pas dater.
 | `Resources/` | objets **1 421**, monstres **1 058**, sorts **409**, pouvoirs **219**, classes **31**, races **12**, personnages **19**, boutiques **9**, statuts **35**, rencontres **5**, sites **6**, régions **2**, quêtes **1** |
 | `GameConstants` | **3 850 lignes**, **48 énumérés** |
 | Godot | **4.7** (les deux éditions, GDScript uniquement) |
-| `Languages/` | **2 catalogues** — **7 039** textes de fiches, **2 012** textes d'écran ; la source française seule, aucune langue remplie |
+| `Languages/` | **12 catalogues thématiques** (7 `data-…`, 5 `interface-…`) — **7 046** textes de fiches, **2 336** textes d'écran ; la source française seule, aucune langue remplie |
 
 ---
 
@@ -913,10 +913,11 @@ capacités ; ils se relancent à blanc par défaut et ne font partie d'aucune bo
 
 ### Les textes (aucun .tres touché)
 
-- `extraire_les_textes.gd` — les textes du projet vers les deux catalogues de `Languages/` (`interface.csv`,
-  `donnees.csv`) : il lit les `.tres`, les `.tscn` et les scripts, AJOUTE les clés absentes, rafraîchit la
-  colonne `fr` (la source) et **ne touche jamais** une colonne traduite. Relançable, il ne retire aucune
-  ligne. Il écrit les CSV, jamais une fiche — voir §17.
+- `extraire_les_textes.gd` — les textes du projet vers les catalogues thématiques de `Languages/`
+  (`interface-…csv`, `data-…csv`) : il lit les `.tres`, les `.tscn` et les scripts, AJOUTE les clés absentes,
+  remplit une colonne `fr` vide, **ne réécrit jamais un `fr` modifié** ni une colonne traduite, et compte les
+  textes réécrits dans son rapport. Relançable, il ne retire aucune ligne et range chaque clé dans son fichier
+  de thème. Il écrit les CSV, jamais une fiche — voir §17.
 
 ### Trois règles communes à tous ces outils
 
@@ -1121,9 +1122,11 @@ reste en place : il se lit d'un coup d'œil, et la même chose s'écrit maintena
 
 ## 17. Traduire le jeu
 
-Le jeu est écrit **en français, et le français est la langue source** : il n'a pas de colonne à remplir, il
-EST le texte (les `.tres`, les scènes, le code). Tout le reste est une **traduction facultative**, rangée
-dans `Languages/`.
+Le jeu est écrit **en français, et le français est la langue source** : le texte d'origine est dans le
+`.tres`, la scène ou le code — mais **la colonne `fr` des catalogues peut le réécrire** : une cellule `fr`
+modifiée dans `Languages/…csv` (et réimportée par Godot) remplace le texte affiché en jeu, en français. Sans
+ligne, ou avec une cellule vide, le texte d'origine revient. Les autres langues sont facultatives, rangées
+dans les mêmes catalogues (une colonne par langue).
 
 ### Ce qui existe
 
@@ -1134,27 +1137,60 @@ dans `Languages/`.
     quand elle en a un, sinon le nom de son fichier ; voir `Traduction.FAMILLES`) ;
   - `langues()`, `nom_de_langue(code)`, `langue()`, `choisir(code)`,
     `appliquer_la_langue_des_options()`.
-- `Languages/interface.csv` et `Languages/donnees.csv` — les deux catalogues : colonne `keys`, colonne `fr`
-  (la source, régénérée par l'outil) puis **une colonne par langue**.
-- `Outils/extraire_les_textes.gd` — relit la source et tient les deux catalogues à jour : il ajoute les
-  clés absentes, rafraîchit la colonne `fr`, **ne touche jamais** une colonne traduite et ne retire jamais
-  de ligne.
+- `Languages/` — les catalogues **éclatés par thème** : chacun porte la colonne `keys` (la clé), la colonne
+  `fr` (la source, régénérée par l'outil) puis **une colonne par langue**. Une clé ne vit que dans UN
+  fichier ; `Traduction` charge tous les `.translation` du dossier et Godot importe chaque CSV à part, donc
+  la répartition est invisible pour le jeu. L'ordre des lignes n'a aucune importance (les clés sont triées).
+  - `interface-…csv` (la clé EST le texte français) — `interface-options.csv` : menu principal, options,
+    sauvegardes, configuration, création de personnage ; `interface-ville.csv` : hub, auberge, marché,
+    taverne, temple, entraînement, contrats, fiches, panneaux d'équipe partagés, artisanat et services de la
+    région ; `interface-exploration.csv` : donjon, carte du monde, combats, événements et voyage, patrons de
+    monstres, carte stratégique ; `interface-journal.csv` : journal des quêtes et catalogue des quêtes ;
+    `interface-divers.csv` : le reste — libellés des fiches de l'inspecteur (`Engine/fiches/`), constantes
+    affichées (`Engine/utils/constants.gd`), éditeurs (`Scenes/Editor/`), debug (`Scenes/Debug/`), messages
+    des règles et de l'état de la partie, et les textes morts (qu'aucune source ne porte plus).
+  - `data-…csv` (la clé commence par la FAMILLE de la fiche) — `data-items.csv` : objets, affixes, trésors ;
+    `data-monsters.csv` : bestiaire ; `data-spells.csv` : sorts et pouvoirs ; `data-quests.csv` : quêtes et
+    événements de voyage ; `data-characters.csv` : classes, sous-classes, races, backgrounds, dons et
+    personnages du roster ; `data-sites.csv` : sites, boutiques, régions, liaisons et étages de donjon ;
+    `data-misc.csv` : états, pièges, placeables, charge, fatigue, repos et tout le reste.
+- `Outils/extraire_les_textes.gd` — relit la source et tient les catalogues à jour : il ajoute les clés
+  absentes (avec la source dans `fr`), remplit une cellule `fr` vide, **ne réécrit jamais** un `fr` modifié
+  ni une colonne traduite, et ne retire jamais de ligne. Le fichier d'une clé est décidé par la famille de la
+  fiche (et son dossier pour une capacité ou une créature : les dons et le roster vont dans
+  `data-characters.csv`) et, pour l'interface, par la scène ou le script qui porte le texte
+  (`ExtraireLesTextes.THEMES_D_INTERFACE`). Une clé morte garde le fichier où elle a été relue ; une source
+  nouvelle hors de toute liste tombe dans `interface-divers.csv` ou `data-misc.csv`. Quand le texte d'une
+  source diffère du `fr` du catalogue, le catalogue reste maître et la clé est comptée dans les « textes
+  réécrits » du rapport (pour reprendre la source : vider la cellule `fr` et relancer l'outil).
+- `Languages/README.md` — le mini aide-mémoire du dossier : les tableaux des thèmes, comment ça marche, les
+  trois gestes pour ajouter une langue.
 - `Options.CLE_LANGUE` — la langue choisie, relue au démarrage par `GameState._ready()`.
 - L'écran d'options porte la ligne « Langue du jeu » : la liste vient de `Traduction.langues()`, le choix
   s'applique tout de suite et se range dans les options.
 
 ### Ajouter une langue — trois gestes
 
-1. Dans `Languages/interface.csv` et `Languages/donnees.csv`, ajouter une colonne dont l'en-tête est le code
-   de la langue (`en`, `es`, `de`…, les codes de Godot : `pt_BR`, `zh_CN`…).
+1. Dans les fichiers `Languages/interface-….csv` et `Languages/data-….csv`, ajouter une colonne dont
+   l'en-tête est le code de la langue (`en`, `es`, `de`…, les codes de Godot : `pt_BR`, `zh_CN`…). On peut
+   commencer par un seul fichier : l'outil recopie la colonne (vide) dans les autres au passage suivant.
 2. Remplir les cellules. **Une cellule vide laisse le texte français** : on peut traduire par morceaux.
-3. Laisser l'éditeur réimporter le CSV : Godot écrit `interface.<langue>.translation` et
-   `donnees.<langue>.translation` juste à côté. `Traduction` charge tous les `.translation` de `Languages/`
-   au premier appel — **aucune liste à tenir dans `project.godot`** — et la langue apparaît dans l'écran
-   d'options.
+3. Laisser l'éditeur réimporter les CSV : Godot écrit `<nom>.<langue>.translation` juste à côté de chacun
+   (`interface-ville.en.translation`, `data-items.en.translation`…). `Traduction` charge tous les
+   `.translation` de `Languages/` au premier appel — **aucune liste à tenir dans `project.godot`** — et la
+   langue apparaît dans l'écran d'options.
 
 ⚠️ **Le `.translation` est ce que le jeu lit ; le CSV n'est qu'une source.** Modifier le CSV sans le
 réimporter ne change rien en jeu.
+
+⚠️ **Ne modifiez jamais la colonne `keys`** : c'est elle que le jeu cherche (le texte français d'origine pour
+l'interface, `famille/identifiant/champ` pour les données). **La colonne `fr` est le texte français affiché** :
+on peut la réécrire ; le texte d'origine reste dans le `.tres`, la scène ou le script comme valeur de repli.
+Changer un texte dans un `.tscn` ou un script change sa clé d'interface : l'outil ajoutera la nouvelle ligne,
+et l'ancienne reste dans le fichier sans emploi. Pour un texte de fiche, la clé (`objet/epee_longue/nom`) est
+stable : si on modifie le texte dans le `.tres` (ou par un import), il faut aussi mettre à jour la ligne `fr`
+du CSV — sinon le catalogue garde son texte et l'outil signale la clé dans les « textes réécrits ». Pour
+revenir au texte de la source, vider la cellule `fr` et relancer l'outil.
 
 ⚠️ L'outil signale les **doublons** (deux fiches qui se disputent la même clé avec des textes différents —
 les objets d20 importés deux fois, par exemple) : la première rencontrée reste, l'autre est nommée dans le
@@ -1221,11 +1257,15 @@ Avec ces deux suffixes, `Outils/extraire_les_textes.gd` ne signale plus **aucun*
 
 ### Les essais
 
-`Tests/test_traduction.gd` — sept essais : un texte qui suit la langue et retombe sur sa source, l'ordre
-des valeurs, une ligne du journal de combat traduite, le nom et la description d'un objet et de sa copie,
-les deux catalogues, le rangement dans les options, et le socle du projet qui rend la langue. Les
-traductions d'essai sont **posées en mémoire** : aucun fichier n'est écrit, aucune donnée du jeu n'est
-recopiée.
+`Tests/test_traduction.gd` — dix essais : un texte qui suit la langue et retombe sur sa source, une ligne `fr`
+réécrite qui remplace le texte d'origine en français (écran et fiche), l'ordre des valeurs, une ligne du
+journal de combat traduite, le nom et la description d'un objet et de sa copie, le suffixe d'une fiche d'un
+autre système sur son modèle et sur sa copie, les catalogues thématiques, chaque thème a son fichier et aucune
+clé n'est en double, le rangement dans les options, et le socle du projet qui rend la langue. Les traductions
+d'essai sont **posées en mémoire** : aucun fichier n'est écrit, aucune donnée du jeu n'est recopiée.
+
+⚠️ `internationalization/locale/fallback` vaut `fr` dans `project.godot` : une clé sans traduction dans la
+langue choisie retombe sur le français, jamais sur l'anglais si un catalogue anglais est chargé.
 
 ---
 

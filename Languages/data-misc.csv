@@ -1,0 +1,77 @@
+keys,fr
+etat/ashes/description,Il ne reste que des cendres : seule une intervention divine peut le ramener.
+etat/ashes/nom,Cendres
+etat/blessing/description,Une faveur divine : on encaisse et on frappe mieux.
+etat/blessing/nom,Bénédiction
+etat/blind/description,On frappe à l'aveugle : l'attaquant lance son dé avec DÉSAVANTAGE.
+etat/blind/nom,Aveuglement
+etat/blur/description,La silhouette se brouille : une attaque sur cinq se perd avant même que le dé soit lancé.
+etat/blur/nom,Flou
+etat/charmed/description,Le combattant passe du côté de l'ennemi : c'est l'adversaire qui choisit ses actions.
+etat/charmed/nom,Charme
+etat/concealed/description,On ne distingue plus qu'une ombre : une attaque sur deux passe à côté sans être jetée.
+etat/concealed/nom,Dissimulation
+etat/confused/description,"L'esprit s'embrouille : l'action part au hasard, et peut viser un allié."
+etat/confused/nom,Confusion
+etat/curse/description,Un mauvais sort qui pèse sur tout.
+etat/curse/nom,Malédiction
+etat/dead/description,Tombé au combat : seules les capacités qui visent un mort peuvent encore le choisir.
+etat/dead/nom,Mort
+etat/defense/description,"On se garde : en d20, +2 aux défenses (CA et jets de sauvegarde) ; en d100, les dégâts de PV subis sont réduits jusqu'au début du prochain tour."
+etat/defense/nom,Défense
+etat/destroyed/description,Réduit à néant : il ne reste rien à tuer. C'est la mort de ce qui refuse la mort — un mort-vivant que « Mort » ne prend pas tombe ici.
+etat/destroyed/nom,Détruit
+etat/disease/description,"Une fièvre qui ronge les forces : toutes les 6 heures, elle retire 1d3 de Force — et ce qui est perdu le reste tant qu'elle dure (trois jours). Une sauvegarde de Vigueur contre 14 peut annuler le tic de la période, mais ne la soigne pas. Une caractéristique tombée à zéro emporte la victime : soignez-la avant."
+etat/disease/nom,Croupissure
+etat/disease_con/description,"Une fièvre qui ronge la constitution : toutes les 12 heures, elle retire 1d2 de Constitution — et ce qui est perdu le reste tant qu'elle dure (trois jours). Une sauvegarde de Vigueur contre 16 peut annuler le tic de la période, mais ne la soigne pas. Une caractéristique tombée à zéro emporte la victime : soignez-la avant."
+etat/disease_con/nom,Fièvre des marais
+etat/fear/description,La terreur fait trembler la main et la volonté.
+etat/fear/nom,Peur
+etat/flameskin/description,"Le feu ne blesse plus, il nourrit — et il riposte : qui frappe un porteur de cette peau brûle en retour."
+etat/flameskin/nom,Peau de flammes
+etat/haste/description,"Le temps s'accélère : on agit avant les autres, on couvre deux cases de plus sur le plateau tactique, et une ACTION SUPPLÉMENTAIRE par tour (en d20, la fin de l'effet laisse une fatigue de 50)."
+etat/haste/nom,Hâte
+etat/hidden/description,"On s'est fondu dans l'ombre : on n'est plus CHOISI — ni par une attaque, ni par une capacité à cible unique (l'intelligence artificielle l'écarte de sa liste, elle ne le rate pas). Une capacité de MASSE, qui ne choisit personne, le touche quand même. Le premier coup porté depuis la cachette est avantagé et fait le double, puis découvre. On en sort aussi à la fin du combat."
+etat/hidden/nom,Caché
+etat/level_drained/description,"Un niveau de vie a été aspiré : -1 à tous les jets de dé (DD et sauvegardes inclues), -5 PV par niveau drainé, et la perte est CUMULATIVE. Ni un Dispel universel ni un remède qui guérit l'ensemble ne le réparent : il faut NOMMER la catégorie « drain » (une potion ou un sort rare), ou passer par le temple."
+etat/level_drained/nom,Drain de niveau
+etat/ongoing/description,"Ça continue de faire mal : à chaque tour, des dégâts de l'élément de la source (une morsure glaciale, un saignement…)."
+etat/ongoing/nom,Dégâts continus
+etat/paralysis/description,"Les membres ne répondent plus. En d100, un jet de Constitution contre 80 au début de chaque tour en libère ; en d20, la cible offre l'avantage à ses attaquants."
+etat/paralysis/nom,Paralysie
+etat/petrified/description,"Changé en pierre : retiré du combat, il ne peut ni agir ni être blessé."
+etat/petrified/nom,Pétrifié
+etat/plot/description,"Le scénario le protège : il reste debout à 1 PV quoi qu'il encaisse, le temps de prendre sa forme suivante."
+etat/plot/nom,Intrigue
+etat/poison/description,"Le venin ronge lentement : à chaque tour, il inflige la force du poison."
+etat/poison/nom,Poison
+etat/rage/description,Une fureur qui donne de la force et retire toute prudence.
+etat/rage/nom,Rage
+etat/regeneration/description,"Les chairs se referment d'elles-mêmes, tour après tour."
+etat/regeneration/nom,Régénération
+etat/reinforced/description,Une faveur divine : augmente les capacités
+etat/reinforced/nom,Renforcé
+etat/sealed/description,La magie ne passe plus : les capacités qui coûtent du mana refusent de partir. Retiré à la fin du combat.
+etat/sealed/nom,Sceau
+etat/shield/description,Une barrière invisible absorbe les coups.
+etat/shield/nom,Bouclier
+etat/sleep/description,"Un sommeil magique : la garde s'effondre. En d100, un jet de Mental contre 70 au début de chaque tour réveille ; l'état s'efface à la fin du combat."
+etat/sleep/nom,Sommeil
+etat/slow/description,"Le temps se traîne : −5 en initiative, on couvre deux cases de moins sur le plateau tactique, et une seule attaque par tour même pour qui en porte davantage. La Hâte et la Lenteur s'annulent."
+etat/slow/nom,Lenteur
+etat/state_script_1/description,Libre : sert à scripter un comportement unique (retiré en fin de combat).
+etat/state_script_1/nom,État de script 1
+etat/state_script_2/description,Libre : sert à scripter un comportement unique (retiré en fin de combat).
+etat/state_script_2/nom,État de script 2
+etat/stoneskin/description,Un épiderme minéral émousse les armes physiques.
+etat/stoneskin/nom,Peau de pierre
+etat/stun/description,"Le coup a sonné : on vacille sans pouvoir réagir, et ça passe au tour suivant."
+etat/stun/nom,Étourdissement
+etat/weaken/description,Les forces quittent les muscles.
+etat/weaken/nom,Affaiblissement
+placeable/coffre_de_pierre/description,Un coffre de pierre scellé dans la crypte. Son contenu sort de la table du niveau.
+placeable/coffre_de_pierre/nom,Coffre de pierre
+placeable/gardien_des_cryptes/description,Le gardien de la salle basse : qui entre sur sa case le réveille. Il se bat sans fuite possible.
+placeable/gardien_des_cryptes/nom,Gardien des cryptes
+placeable/porte_de_crypte/description,"Une porte de crypte, cerclée de fer. La serrure est ancienne."
+placeable/porte_de_crypte/nom,Porte de crypte

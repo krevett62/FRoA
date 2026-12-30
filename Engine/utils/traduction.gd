@@ -10,14 +10,16 @@ extends RefCounted
 ##   • les textes des RESSOURCES — `texte_de(ressource, champ, defaut)` : la clé est `famille/identifiant/champ`,
 ##     tirée par `cle_de_donnee` (`objet/epee_longue/nom`), la famille venant de `FAMILLES`.
 ##
-## Où vivent les traductions : `Languages/*.csv`, une colonne `keys` en tête, la colonne `fr` (le texte de
-## départ, régénérée par `Outils/extraire_les_textes.gd`) puis une colonne par langue traduite. Godot importe
+## Où vivent les traductions : `Languages/*.csv`, une colonne `keys` en tête, la colonne `fr` (le texte
+## français, tenu par `Outils/extraire_les_textes.gd`) puis une colonne par langue traduite. Godot importe
 ## chaque CSV en `.translation` juste à côté, un par colonne de langue ; ce module les charge TOUS au premier
 ## appel, sans liste à tenir dans project.godot : ajouter une colonne de langue suffit à l'offrir au joueur.
 ##
-## Le français est la LANGUE SOURCE : il n'a pas de traduction, il EST le texte d'origine (le `.tres`, le code,
-## la scène). Sans traduction, `texte` rend la source et `texte_de` le défaut : le jeu reste jouable sans aucun
-## fichier de langue.
+## Le français est la LANGUE SOURCE : il n'a pas besoin de traduction, il EST le texte d'origine (le `.tres`,
+## la scène, le code). Mais sa colonne `fr` est lue comme les autres : une ligne dont le `fr` a été RÉÉCRIT
+## dans le catalogue remplace le texte d'origine en jeu, en français. Sans ligne (ou sans `.translation`
+## importé), `texte` rend la source et `texte_de` le défaut : le jeu reste jouable sans aucun fichier de
+## langue.
 
 ## Le code de la langue dans laquelle le jeu est écrit.
 const LANGUE_SOURCE: String = "fr"
@@ -93,10 +95,11 @@ static var _langues: Array[String] = []
 ## LES TEXTES DU MOTEUR ET DES ÉCRANS
 ## ==============================================================================
 
-## Le texte traduit d'un texte du moteur ou d'un écran. En français (langue source), rend la source telle
-## quelle, sans toucher au serveur de traductions.
+## Le texte traduit d'un texte du moteur ou d'un écran. En français aussi la colonne `fr` du catalogue est
+## consultée : si elle a été réécrite, c'est elle qu'on lit ; sinon (clé absente, colonne vide) la source
+## elle-même revient.
 static func texte(source: String) -> String:
-	if source.is_empty() or TranslationServer.get_locale() == LANGUE_SOURCE:
+	if source.is_empty():
 		return source
 	_assurer_le_chargement()
 	var traduit := String(TranslationServer.translate(source))
@@ -180,17 +183,18 @@ static func _texte_du_champ(ressource: Resource, champ: String) -> String:
 	return str(valeur).strip_edges()
 
 
-## Le texte traduit d'un champ de ressource. `defaut` est le texte du `.tres` : il répond en français (langue
-## source) et pour toute clé absente du catalogue — une fiche pas encore traduite ne perd donc jamais son texte.
+## Le texte traduit d'un champ de ressource. `defaut` est le texte du `.tres` : il répond pour toute clé
+## absente du catalogue (ou dont la colonne française est vide) — une fiche pas encore traduite ne perd donc
+## jamais son texte. En français, une ligne dont le `fr` a été réécrit dans le catalogue remplace ce défaut.
 static func texte_de(ressource: Resource, champ: String, defaut: String) -> String:
-	if defaut.is_empty() or TranslationServer.get_locale() == LANGUE_SOURCE:
+	if defaut.is_empty():
 		return defaut
 	var cle := cle_de_donnee(ressource, champ)
 	if cle.is_empty():
 		return defaut
 	_assurer_le_chargement()
 	var traduit := String(TranslationServer.translate(cle))
-	return traduit if traduit != cle else defaut
+	return traduit if not traduit.is_empty() and traduit != cle else defaut
 
 
 ## ==============================================================================
@@ -231,11 +235,12 @@ static func nom_de_langue(code: String) -> String:
 
 
 ## Charge les catalogues de `Languages/` une fois pour toutes : un `.translation` par langue et par CSV, que
-## Godot fabrique à côté du CSV (`interface.en.translation`). La langue d'un fichier est lue dans SON NOM —
-## le suffixe qui précède `.translation` — et non dans son contenu : un `.translation` importé est compressé
-## (`OptimizedTranslation`) et ne sait pas énumérer ses messages.
+## Godot fabrique à côté du CSV (`interface-ville.en.translation`). La langue d'un fichier est lue dans SON
+## NOM — le suffixe qui précède `.translation` — et non dans son contenu : un `.translation` importé est
+## compressé (`OptimizedTranslation`) et ne sait pas énumérer ses messages.
 ##
-## Ceux de la langue source sont laissés de côté : le français EST le texte d'origine, il n'a rien à traduire.
+## Ceux de la langue source sont chargés COMME LES AUTRES : leur colonne `fr` peut réécrire un texte d'origine
+## (voir l'en-tête du module). Un texte absent d'eux retombe sur sa source.
 static func _assurer_le_chargement() -> void:
 	if _chargees:
 		return
@@ -254,7 +259,7 @@ static func _assurer_le_chargement() -> void:
 	noms.sort()
 	for nom in noms:
 		var locale := nom.get_basename().get_extension()
-		if locale.is_empty() or locale == LANGUE_SOURCE:
+		if locale.is_empty():
 			continue
 		var chemin := "%s/%s" % [DOSSIER, nom]
 		if not ResourceLoader.exists(chemin):

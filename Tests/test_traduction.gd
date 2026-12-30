@@ -92,6 +92,46 @@ func test_un_texte_suit_la_langue_et_retombe_sur_la_source() -> void:
 	_fin("Un texte suit la langue, et retombe sur sa source quand elle ne dit rien")
 
 
+## ==============================================================================
+## 1 bis. EN FRANÇAIS AUSSI, LA COLONNE `fr` DU CATALOGUE RÉÉCRIT LE TEXTE D'ORIGINE
+## ==============================================================================
+
+## La colonne `fr` est le texte français que le jeu affiche : une ligne dont le `fr` a été réécrit dans
+## `Languages/…csv` remplace la source (le texte du script, de la scène ou du `.tres`). On éprouve les deux
+## chemins, celui des écrans (`texte`) et celui des fiches (`texte_de`) — avec des clés INVENTÉES pour
+## l'essai, posées en mémoire comme les autres traductions.
+func test_le_francais_se_reecrit_dans_le_catalogue() -> void:
+	_debut("En français, une ligne réécrite du catalogue remplace le texte d'origine")
+
+	var source := "phrase d'essai que le catalogue réécrit"
+	_egal(Traduction.texte(source), source, "Sans ligne dans le catalogue, le français reste la source")
+	_traduire("fr", { source: "la version réécrite dans le catalogue" })
+	_egal(
+		Traduction.texte(source), "la version réécrite dans le catalogue",
+		"En français, la colonne fr réécrite est lue comme une traduction"
+	)
+
+	# Un texte de fiche : la clé (`objet/<id>/nom`) ne bouge pas quand le texte change, donc c'est bien la
+	# ligne du catalogue qui tranche entre le `.tres` et ce qu'on lit en jeu.
+	var fiche := FicheItem.new()
+	fiche.id = "objet_d_essai_du_catalogue"
+	fiche.nom = "nom source d'essai"
+	var cle := Traduction.cle_de_donnee(fiche, "nom")
+	_verifier(not cle.is_empty(), "La fiche d'essai a une clé de traduction (%s)" % cle)
+	_egal(
+		fiche.get_nom_affiche(), "nom source d'essai",
+		"Sans ligne dans le catalogue, le nom de la fiche reste celui du défaut"
+	)
+	_traduire("fr", { cle: "nom réécrit dans le catalogue" })
+	_egal(
+		fiche.get_nom_affiche(), "nom réécrit dans le catalogue",
+		"En français, la ligne fr du catalogue remplace le nom de la fiche"
+	)
+
+	Traduction.choisir(Traduction.LANGUE_SOURCE)
+	_fin("En français, une ligne réécrite du catalogue remplace le texte d'origine")
+
+
 ## Les valeurs se posent APRÈS la traduction : une langue qui retourne sa phrase (`%2$s ... %1$s`) doit
 ## pouvoir le faire — sinon « X attaque Y » deviendrait « Y attaque X » chez elle.
 func test_les_valeurs_se_posent_apres_la_traduction() -> void:
@@ -248,23 +288,24 @@ func test_les_fiches_d_un_autre_systeme_prennent_le_suffixe_de_leur_dossier() ->
 ## 4. LES CATALOGUES PORTENT CE QUE LE JEU SAIT LIRE
 ## ==============================================================================
 
-## Les deux catalogues de `Languages/` : ceux que le jeu regarde vraiment. On y cherche un texte de SCÈNE (lu
-## dans le `.tscn`, jamais recopié ici) et la clé d'un OBJET du catalogue — donc ce que
+## Les catalogues thématiques de `Languages/` : ceux que le jeu regarde vraiment, et leur LISTE vient de
+## l'outil qui les écrit (`ExtraireLesTextes.FICHIERS_…`) — jamais recopiée ici. On y cherche un texte de
+## SCÈNE (lu dans le `.tscn`, jamais recopié ici) et la clé d'un OBJET du catalogue — donc ce que
 ## `Outils/extraire_les_textes.gd` a produit, relu par le même chemin que le jeu.
 func test_les_catalogues_portent_les_textes_du_projet() -> void:
-	_debut("Les catalogues de Languages/ portent un texte de scène et un texte de fiche")
+	_debut("Les catalogues thématiques de Languages/ portent un texte de scène et un texte de fiche")
 
-	var textes_d_interface := _cles_du_catalogue("res://Languages/interface.csv")
-	var cles_de_donnees := _cles_du_catalogue("res://Languages/donnees.csv")
-	_verifier(not textes_d_interface.is_empty(), "interface.csv porte des textes")
-	_verifier(not cles_de_donnees.is_empty(), "donnees.csv porte des clés")
+	var textes_d_interface := _toutes_les_cles(ExtraireLesTextes.FICHIERS_D_INTERFACE)
+	var cles_de_donnees := _toutes_les_cles(ExtraireLesTextes.FICHIERS_DE_DONNEES)
+	_verifier(not textes_d_interface.is_empty(), "Un catalogue d'interface porte des textes")
+	_verifier(not cles_de_donnees.is_empty(), "Un catalogue de données porte des clés")
 
 	# Un texte de scène : le premier `text` non vide de la première scène du menu. Il est lu dans le fichier.
 	var texte_de_scene := _premier_texte_de_scene("res://Scenes/Menu")
 	if not texte_de_scene.is_empty():
 		_verifier(
 			textes_d_interface.has(texte_de_scene),
-			"Un texte de scène est dans interface.csv : « %s »" % texte_de_scene
+			"Un texte de scène est dans un catalogue d'interface : « %s »" % texte_de_scene
 		)
 		# ⚠️ C'EST LA CLÉ QUE GODOT LIT TOUT SEUL : un `Control` dont le `text` vaut cette clé se traduit sans
 		# une ligne de code (auto-traduction). On éprouve donc que le serveur de traductions la rend.
@@ -279,10 +320,40 @@ func test_les_catalogues_portent_les_textes_du_projet() -> void:
 		if fiche == null or fiche.nom.is_empty():
 			continue
 		var cle := Traduction.cle_de_donnee(fiche, "nom")
-		_verifier(cles_de_donnees.has(cle), "donnees.csv porte la clé du nom d'un objet : %s" % cle)
+		_verifier(cles_de_donnees.has(cle), "Un catalogue de données porte la clé du nom d'un objet : %s" % cle)
 		break
 
-	_fin("Les catalogues de Languages/ portent un texte de scène et un texte de fiche")
+	_fin("Les catalogues thématiques de Languages/ portent un texte de scène et un texte de fiche")
+
+
+## ==============================================================================
+## 4 bis. CHAQUE THÈME A SON FICHIER, ET UNE CLÉ N'EST QUE DANS UN SEUL
+## ==============================================================================
+
+## L'éclatement des catalogues par thème ne vaut que si chaque clé n'a qu'un domicile : deux fichiers qui
+## porteraient la même clé se disputeraient sa traduction (selon l'ordre de chargement) et le traducteur ne
+## saurait plus lequel corriger. On lit la liste des thèmes dans l'extracteur, jamais recopiée ici, et on
+## éprouve que chaque fichier existe et qu'aucune clé n'apparaît deux fois.
+func test_chaque_theme_a_son_fichier_et_aucune_cle_n_est_en_double() -> void:
+	_debut("Chaque thème de Languages/ a son fichier, et aucune clé n'est en double")
+
+	for genre in [ExtraireLesTextes.FICHIERS_D_INTERFACE, ExtraireLesTextes.FICHIERS_DE_DONNEES]:
+		var noms: Array = genre
+		var vues := {}
+		for nom in noms:
+			var chemin := "%s/%s" % [Traduction.DOSSIER, str(nom)]
+			_verifier(FileAccess.file_exists(chemin), "Le fichier du thème existe : %s" % str(nom))
+			for cle in _cles_du_catalogue(chemin):
+				if vues.has(cle):
+					_verifier(
+						false,
+						"La clé « %s » est dans deux fichiers : %s et %s" % [
+							str(cle).replace("\n", " ").substr(0, 40), str(vues[cle]), str(nom),
+						]
+					)
+				vues[cle] = nom
+
+	_fin("Chaque thème de Languages/ a son fichier, et aucune clé n'est en double")
 
 
 ## ==============================================================================
@@ -334,6 +405,15 @@ func test_le_socle_rend_la_langue() -> void:
 ## ==============================================================================
 ## LES LECTURES DE FICHIERS
 ## ==============================================================================
+
+## Les clés de tous les catalogues thématiques d'un genre (voir `ExtraireLesTextes.FICHIERS_…`), réunies dans
+## un dictionnaire pour la recherche.
+func _toutes_les_cles(noms: Array[String]) -> Dictionary:
+	var cles := {}
+	for nom in noms:
+		cles.merge(_cles_du_catalogue("%s/%s" % [Traduction.DOSSIER, nom]))
+	return cles
+
 
 ## Les clés d'un catalogue CSV, dans un dictionnaire pour la recherche.
 func _cles_du_catalogue(chemin: String) -> Dictionary:

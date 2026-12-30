@@ -1,0 +1,190 @@
+keys,fr
+"
+
+⚠️ Ce réglage vaut pour les personnages créés ENSUITE : ceux qui existent déjà gardent leurs caractéristiques.","
+
+⚠️ Ce réglage ne vaut que pour les personnages nouvellement créés!"
+"
+
+⚠️ Cela ne vaut que pour les personnages qui ARRIVENT : ceux qui ont déjà leur signe le gardent, et rien n'est retiré d'une partie en cours.","
+
+⚠️ Cela ne vaut que pour les personnages nouvellement créés!"
+"
+
+⚠️ Seule la RECOPIE est concernée. L'incantation depuis un parchemin d'un sort qu'on ne maîtrise pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet.","
+
+⚠️ Seule la RECOPIE est concernée. L'incantation depuis un parchemin d'un sort qu'on ne maîtrise pas — niveau trop bas, ou sort d'une autre classe — demande toujours son jet."
+"
+
+⚠️ Seulement celles qui annoncent des dés de vie : une créature qui n'en écrit aucun — tout le bestiaire du d100 — garde les points de vie de sa fiche. ⚠️ Les HÉROS ne sont jamais concernés : leurs points de vie sont les leurs, gagnés niveau après niveau. ⚠️ Un renfort et un allié invoqué tirent aussi, au moment où ils entrent en scène.","
+
+⚠️ Cette option ne concerne que les monstres et créature invoquées, les personnages ont leur propre réglages."
+"
+
+⚠️ Un parchemin dont la recopie ou l'incantation RÉUSSIT est consommé dans tous les cas : ce réglage ne concerne que l'échec.","
+
+⚠️ Un parchemin dont la recopie ou l'incantation RÉUSSIT est consommé dans tous les cas : ce réglage ne concerne que l'échec."
+"
+Forgotten Realms of Ashes: 
+ Scourge of the Greylands","
+Forgotten Realms of Ashes: 
+ Scourge of the Greylands"
+"
+Le jeu n'écrit dans ce slot que sur « Sauvegarder » (taverne, menu de camp).","
+Le jeu n'écrit dans ce slot que sur « Sauvegarder » (taverne, menu de camp)."
+"
+Sauvegarde automatique disponible sous ce slot (↳).","
+Sauvegarde automatique disponible sous ce slot (↳)."
+ (%d au sac), (%d au sac)
+" Ici, le jet « %s » est lancé une fois par caractéristique."," Ici, le jet « %s » est lancé une fois par caractéristique."
+" Ici, le jet « %s » remplit la réserve de points à répartir."," Ici, le jet « %s » remplit la réserve de points à répartir."
+" La ligne « ↳ Sauvegarde automatique » reprend au dernier passage du jeu, sans toucher la sauvegarde."," La ligne « ↳ Sauvegarde automatique » reprend au dernier passage du jeu, sans toucher la sauvegarde."
+ de recrue, de recrue
+%d sauvegarde(s) sur %d slots. Clique sur un slot pour reprendre la partie.,%d sauvegarde(s) sur %d slots. Clique sur un slot pour reprendre la partie.
+%s %d (actuel %d),%s %d (actuel %d)
+%s a atteint son niveau maximum (%d).,%s a atteint son niveau maximum (%d).
+%s n'est pas une ConfigurationPartie : ignorée,%s n'est pas une ConfigurationPartie : ignorée
+%s s'entraîne et passe au niveau %d.,%s s'entraîne et passe au niveau %d.
+%s — la partie s'écrit toute seule,%s — sauvegarde automatique
+%s — on sauvegarde soi-même,%s — sauvegarde manuelle
+"%s, %s %s, rejoint la guilde (niveau %d).","%s, %s %s, rejoint la guilde (niveau %d)."
+"Au début de chaque rencontre, les créatures TIRENT leurs points de vie de leurs dés de vie : cinq gobelins de « 3d8 » n'ont plus tous 13 PV, et une bande devient imprévisible d'une rencontre à l'autre. C'est vrai des créatures d'en face comme de celles qu'on INVOQUE — les deux camps.","Au début de chaque rencontre, les créatures TIRENT leurs points de vie de leurs dés de vie. C'est valable pour les monstres comme pour les créature invoquées."
+Aucun aventurier sélectionné.,Aucun aventurier sélectionné.
+Aucun prérequis,Aucun prérequis
+Aucune classe proposée dans %s : le chemin est-il juste ?,Aucune classe proposée dans %s : le chemin est-il juste ?
+Aucune race proposée dans %s : le chemin est-il juste ?,Aucune race proposée dans %s : le chemin est-il juste ?
+Aucune sauvegarde pour le moment. Utilise « Nouvelle partie » pour en créer une.,Aucune sauvegarde pour le moment. Utilise « Nouvelle partie » pour en créer une.
+"C'est le réglage du jeu, et il est donc actif d'origine : en règles d20, chaque personnage TIRE AU SORT un signe porte-bonheur en arrivant — à sa création comme à l'entrée d'un personnage du roster de départ. C'est un don permanent, dont le bonus vaut le MODIFICATEUR de Chance du personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum, etc…).
+
+⚠️ Les règles d100 ne connaissent pas les signes de chance : elles n'en donnent aucun.","Par défaut les personnages arrivent avec un signe porte-bonheur à leur création (celui-ci est tiré au sort). C'est un don permanent, dont le bonus vaut le MODIFICATEUR de Chance du personnage, sur la caractéristique que le signe choisit (CA, initiative, PV maximum, etc…)"
+"Ce jeu ne laisse rien choisir : il crée ses personnages selon ses propres règles (%s), et c'est donc LUI qui décide — les deux réglages ci-dessus sont grisés pour le dire.","Ce jeu ne laisse rien choisir : il crée ses personnages selon ses propres règles (%s), et c'est donc LUI qui décide — les deux réglages ci-dessus sont grisés pour le dire."
+"Ce jeu ne tire rien : sa création ne dépend pas d'un jet, il n'y a donc aucune puissance à choisir.","Ce jeu ne tire rien : sa création ne dépend pas d'un jet, il n'y a donc aucune puissance à choisir."
+"Ce que le jeu a écrit tout seul (début de combat, changement d'écran, fouille…).
+Reprendre ne touche pas ta sauvegarde : elle ne bouge que sur « Sauvegarder ».","Ce que le jeu a écrit tout seul (début de combat, changement d'écran, fouille…).
+Reprendre ne touche pas ta sauvegarde : elle ne bouge que sur « Sauvegarder »."
+Ces réglages s'appliquent aux parties À VENIR. Une partie déjà commencée garde le sien : son mode est dans sa sauvegarde.,Ces réglages s'appliquent aux parties À VENIR. Une partie déjà commencée garde le sien : son mode est dans sa sauvegarde.
+"Chaque caractéristique est TIRÉE à la création : le jet « %s » est lancé pour chacune d'elles, et le résultat reste. Deux personnages de la même classe ne se ressemblent donc pas — la chance fait partie du héros.","Chaque caractéristique est TIRÉE à la création : le jet « %s » est lancé pour chacune d'elles, et le résultat reste. Deux personnages de la même classe ne se ressemblent donc pas — la chance fait partie du héros."
+"Chaque caractéristique part de %d, et une RÉSERVE de points se répartit à volonté : le nombre de points vient de la puissance choisie (« %s »). C'est la création des jeux dont celui-ci s'inspire — on décide de son héros au lieu de le tirer.","Chaque caractéristique part de %d, et une RÉSERVE de points se répartit à volonté : le nombre de points vient de la puissance choisie (« %s »). C'est la création des jeux dont celui-ci s'inspire — on décide de son héros au lieu de le tirer."
+"Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. Un personnage ne peut donc plus « rater » un niveau, ce qui égalise la progression de toute l'équipe.
+
+⚠️ Contrairement au réglage du dessus, celui-ci s'applique aux parties DÉJÀ COMMENCÉES : il est lu au moment de chaque montée. ⚠️ Il ne concerne que les points de vie : les réserves (magie, %s) gagnées à la montée viennent des tables de la classe, pas d'un dé.","Chaque montée de niveau donne le MAXIMUM du dé de vie de la classe, au lieu du dé lancé. Un personnage ne peut donc plus « rater » un niveau, ce qui égalise la progression de toute l'équipe.
+
+⚠️ Contrairement au réglage du dessus, celui-ci s'applique aux parties DÉJÀ COMMENCÉES : il est lu au moment de chaque montée. ⚠️ Il ne concerne que les points de vie : les réserves (magie, %s) gagnées à la montée viennent des tables de la classe, pas d'un dé."
+"Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution si sa classe la compte. C'est la convention des jeux dont celui-ci s'inspire : un héros qui commence avec 1 PV n'est pas jouable.
+
+⚠️ Les montées de niveau, elles, dépendent d'une seconde option.","Chaque personnage de niveau 1 part avec le MAXIMUM de son dé de vie, plus la Constitution si sa classe la compte. C'est la convention des jeux dont celui-ci s'inspire : un héros qui commence avec 1 PV n'est pas jouable.
+
+⚠️ Les montées de niveau, elles, dépendent d'une seconde option."
+Charger Partie,Charger Partie
+Charger une partie,Charger une partie
+Choisis un slot pour ta nouvelle partie. Écraser un slot occupé demandera une confirmation.,Choisis un slot pour ta nouvelle partie. Écraser un slot occupé demandera une confirmation.
+Classe inconnue,Classe inconnue
+Classes : %d proposées dans %s,Classes : %d proposées dans %s
+Classique (couloir),Classique (couloir)
+Clique sur un slot pour reprendre la partie.,Clique sur un slot pour reprendre la partie.
+Coller ici,Coller ici
+Configuration introuvable : %s,Configuration introuvable : %s
+"Copie de « %s » (slot %d). Clique sur « Coller ici » dans le slot de destination, ou « Retour » pour annuler.","Copie de « %s » (slot %d). Clique sur « Coller ici » dans le slot de destination, ou « Retour » pour annuler."
+Copie effectuée : le slot %d contient maintenant « %s ».,Copie effectuée : le slot %d contient maintenant « %s ».
+Copier cette sauvegarde vers un autre slot,Copier cette sauvegarde vers un autre slot
+Copier une sauvegarde,Copier une sauvegarde
+Création : %s — jet « %s »,Création : %s — jet « %s »
+Création des personnages,Création des personnages
+Dotation du passé,Dotation du passé
+Il faut ,Il faut 
+Il faut %d pièce(s) d'or pour l'entraînement (il en reste %d).,Il faut %d pièce(s) d'or pour l'entraînement (il en reste %d).
+Il faut avoir reposé (campement ou auberge) pour monter de niveau.,Il faut avoir reposé (campement ou auberge) pour monter de niveau.
+"Il manque %d XP (il en a %d sur %d) — ou du repos, car un niveau se prend en se couchant.","Il manque %d XP (il en a %d sur %d) — ou du repos, car un niveau se prend en se couchant."
+Il manque %d XP (il en a %d sur %d).,Il manque %d XP (il en a %d sur %d).
+Il reste %d point(s) à répartir.,Il reste %d point(s) à répartir.
+Impossible d'écrire les options (%s) : %s,Impossible d'écrire les options (%s) : %s
+La copie a échoué.,La copie a échoué.
+La guilde est complète (%d aventuriers).,La guilde est complète (%d aventuriers).
+La montée ne se fait pas au centre d'entraînement (%s).,La montée ne se fait pas au centre d'entraînement (%s).
+"La partie ne s'écrit plus toute seule : le jeu tient à jour une SAUVEGARDE AUTOMATIQUE, que tu peux reprendre depuis l'écran de chargement. C'est toi qui sauvegardes, à la taverne ou au menu de camp — et tu peux quitter sans sauvegarder.
+
+⚠️ Une défaite renvoie donc à TA dernière sauvegarde, ou à la sauvegarde automatique.","La partie ne s'écrit plus toute seule : le jeu tient à jour une SAUVEGARDE AUTOMATIQUE, que tu peux reprendre depuis l'écran de chargement. C'est toi qui sauvegardes, à la taverne ou au menu de camp — et tu peux quitter sans sauvegarder.
+
+⚠️ Une défaite renvoie donc à TA dernière sauvegarde, ou à la sauvegarde automatique."
+La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la difficulté écrite sur le parchemin. ⚠️ Un échec perd le parchemin — et il est perdu aussi quand la recopie réussit : c'est le prix de l'étude.,La recopie se tente : un jet de la caractéristique d'incantation du personnage contre la difficulté écrite sur le parchemin. ⚠️ Un échec perd le parchemin — et il est perdu aussi quand la recopie réussit : c'est le prix de l'étude.
+"La sauvegarde « %s » (slot %d) sera définitivement supprimée.
+
+Continuer ?","La sauvegarde « %s » (slot %d) sera définitivement supprimée.
+
+Continuer ?"
+Langue choisie : %s. Les textes traduits changent tout de suite ; ceux qui n'ont pas encore de traduction restent en français.,Langue choisie : %s. Les textes traduits changent tout de suite ; ceux qui n'ont pas encore de traduction restent en français.
+Langue du jeu,Langue du jeu
+"Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression.","Le dé de vie de la classe est LANCÉ à chaque montée, comme dans les jeux dont celui-ci s'inspire : une montée peut donc rapporter peu, et le hasard fait partie de la progression."
+"Le dé de vie est LANCÉ à la création: deux personnages de la même classe ne commencent donc pas avec les mêmes points de vie.
+
+⚠️ Une partie déjà commencée n'est pas concernée : ses points de vie sont écrits dans sa sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite.","Le dé de vie est LANCÉ à la création: deux personnages de la même classe ne commencent donc pas avec les mêmes points de vie.
+
+⚠️ Une partie déjà commencée n'est pas concernée : ses points de vie sont écrits dans sa sauvegarde, et ce réglage ne vaut que pour les personnages créés ensuite."
+"Le jeu écrit la partie tout seul : à chaque changement d'écran, à chaque début et à chaque fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode original, et le plus impitoyable.","Le jeu écrit la partie tout seul : à chaque changement d'écran, à chaque début et à chaque fin de combat. Il n'y a rien à faire, et rien à annuler — c'est le mode original, et le plus impitoyable."
+"Le slot %d contient déjà « %s ».
+
+Cette sauvegarde sera définitivement écrasée par la nouvelle partie. Continuer ?","Le slot %d contient déjà « %s ».
+
+Cette sauvegarde sera définitivement écrasée par la nouvelle partie. Continuer ?"
+"Le slot %d contient déjà « %s ».
+
+Il sera écrasé par la copie du slot %d. Continuer ?","Le slot %d contient déjà « %s ».
+
+Il sera écrasé par la copie du slot %d. Continuer ?"
+Les créatures gardent les points de vie de leur fiche : tous les gobelins d'une même bande ont donc exactement les mêmes.,Les créatures gardent les points de vie de leur fiche : tous les gobelins d'une même bande ont donc exactement les mêmes.
+Maximum du dé de vie,Maximum du dé de vie
+Mode de sauvegarde des nouvelles parties,Mode de sauvegarde des nouvelles parties
+Montée de niveau : %s,Montée de niveau : %s
+N'échoue jamais,N'échoue jamais
+Ne sont pas consommés,Ne sont pas consommés
+Nouveau nom pour le slot %d :,Nouveau nom pour le slot %d :
+Nouvelle Partie,Nouvelle Partie
+Nouvelle partie,Nouvelle partie
+Options,Options
+Parchemins ratés,Parchemins ratés
+Partie par défaut,Partie par défaut
+"Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme en d100.","Personne ne tire de signe porte-bonheur : les personnages arrivent sans lui, en d20 comme en d100."
+Points de vie au niveau 1,Points de vie au niveau 1
+Points de vie des ennemis,Points de vie des ennemis
+Points de vie à la montée de niveau,Points de vie à la montée de niveau
+Puissance des personnages,Puissance des personnages
+Quitter,Quitter
+Races : %d proposées dans %s,Races : %d proposées dans %s
+Recopie des parchemins,Recopie des parchemins
+"Recopier un parchemin dans son grimoire réussit toujours : le jet de la caractéristique d'incantation n'est pas lancé. Le parchemin est consommé, comme d'habitude.","Recopier un parchemin dans son grimoire réussit toujours : le jet de la caractéristique d'incantation n'est pas lancé. Le parchemin est consommé, comme d'habitude."
+Recrue %d,Recrue %d
+Renommer la sauvegarde,Renommer la sauvegarde
+Repos : %s,Repos : %s
+Retour,Retour
+Roster « %s » : %d personnage(s),Roster « %s » : %d personnage(s)
+Signes porte-bonheur,Signes porte-bonheur
+Slot %d,Slot %d
+Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s,Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s
+Slot %d - (vide),Slot %d - (vide)
+Slot libre,Slot libre
+Stratégique,Stratégique
+Supprimer la sauvegarde,Supprimer la sauvegarde
+Système : %s,Système : %s
+Tactique (mass combat),Tactique (mass combat)
+Tirés au début du combat,Tirés au début du combat
+Tirés à l'arrivée,Tirés à l'arrivée
+Un %s ne peut pas embrasser la voie de %s dans ce style de jeu.,Un %s ne peut pas embrasser la voie de %s dans ce style de jeu.
+"Un échec détruit le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à retenter — ni la recopie, ni le lancer ratés ne laissent l'objet.","Un échec détruit le parchemin : c'est le prix de l'étude, et il n'y a donc plus rien à retenter — ni la recopie, ni le lancer ratés ne laissent l'objet."
+"Un échec ne consomme plus le parchemin : il reste au sac.
+
+• Recopier : le même sort ne se retente pas avant %s de jeu — on étudie, on ne force pas.
+• Incantation : le geste est perdu (en combat, le tour), et le parchemin reste.","Un échec ne consomme plus le parchemin : il reste dans l'inventaire.
+
+• Recopier : le même sort ne peut se retenter avant %s de jeu.
+• Incantation : le tour de combat est perdu, et le parchemin reste."
+"des personnages d'exception, pour qui veut forcer le destin.","des personnages d'exception, pour qui veut forcer le destin."
+des personnages plus doués que la normale. Puissance similaire aux JDR sur table modernes,des personnages plus doués que la normale. Puissance similaire aux JDR sur table modernes
+"les valeurs du jeu de base, telles qu'il les annonce. Puissance similaire aux JDR sur table de type OSR.","les valeurs du jeu de base, telles qu'il les annonce. Puissance similaire aux JDR sur table de type OSR."
+Échap,Échap
+Écraser la sauvegarde,Écraser la sauvegarde
+"Équipe active : %s
+Dernière sauvegarde : %s
+Mode de sauvegarde : %s","Équipe active : %s
+Dernière sauvegarde : %s
+Mode de sauvegarde : %s"
+↳ Sauvegarde automatique  ·  %s,↳ Sauvegarde automatique  ·  %s

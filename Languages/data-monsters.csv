@@ -1,0 +1,1967 @@
+keys,fr
+creature/Cavalier/nom,Arthur
+creature/Knight/nom,Knight
+creature/Warrior/nom,Warrior
+creature/aarakocra/nom,Aarakocra
+creature/abe_frog_ps4/nom,Abe Frog
+creature/abjurer/nom,Abjurer
+creature/aboleth/nom,Aboleth
+creature/abominable_yeti/nom,Abominable Yeti
+creature/acolyte/nom,Acolyte
+creature/acolyte_wiz/description,"Import Wizardry V : PV 3d2+4 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):C1"
+creature/acolyte_wiz/nom,Acolyte
+creature/acolyte_wiz/nom_inconnu,Man in Robes
+creature/adult_black_dragon/nom,Adult Black Dragon
+creature/adult_blue_dracolich/nom,Adult Blue Dracolich
+creature/adult_blue_dragon/nom,Adult Blue Dragon
+creature/adult_brass_dragon/nom,Adult Brass Dragon
+creature/adult_bronze_dragon/nom,Adult Bronze Dragon
+creature/adult_copper_dragon/nom,Adult Copper Dragon
+creature/adult_gold_dragon/nom,Adult Gold Dragon
+creature/adult_green_dragon/nom,Adult Green Dragon
+creature/adult_red_dragon/nom,Adult Red Dragon
+creature/adult_silver_dragon/nom,Adult Silver Dragon
+creature/adult_white_dragon/nom,Adult White Dragon
+creature/aerisi_kalinoth/nom,Aerisi Kalinoth
+creature/air_elemental/nom,Air Elemental
+creature/air_elemental_2_wiz/description,"Import Wizardry V : PV 12d4+40 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Air Elemental."
+creature/air_elemental_2_wiz/nom,Air Elemental
+creature/air_elemental_2_wiz/nom_inconnu,Air Elemental
+creature/air_elemental_myrmidon/nom,Air Elemental Myrmidon
+creature/air_elemental_wiz/description,"Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Howling Wind.
+Breath attack(60%, Sleep)"
+creature/air_elemental_wiz/nom,Air Elemental
+creature/air_elemental_wiz/nom_inconnu,Howling Wind
+creature/alhoon/nom,Alhoon
+creature/allosaurus/nom,Allosaurus
+creature/amazon_wiz/description,"Import Wizardry V : PV 6d3+15 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Wild Woman.
+Spells(50%):C2"
+creature/amazon_wiz/nom,Amazon
+creature/amazon_wiz/nom_inconnu,Wild Woman
+creature/ambush_drake/nom,Ambush Drake
+creature/ancient_black_dragon/nom,Ancient Black Dragon
+creature/ancient_blue_dragon/nom,Ancient Blue Dragon
+creature/ancient_brass_dragon/nom,Ancient Brass Dragon
+creature/ancient_bronze_dragon/nom,Ancient Bronze Dragon
+creature/ancient_copper_dragon/nom,Ancient Copper Dragon
+creature/ancient_gold_dragon/nom,Ancient Gold Dragon
+creature/ancient_green_dragon/nom,Ancient Green Dragon
+creature/ancient_red_dragon/nom,Ancient Red Dragon
+creature/ancient_silver_dragon/nom,Ancient Silver Dragon
+creature/ancient_white_dragon/nom,Ancient White Dragon
+creature/ancient_wiz/description,"Import Wizardry V : PV 12d3+24 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Old Man.
+Spells(100%):C6"
+creature/ancient_wiz/nom,Ancient
+creature/ancient_wiz/nom_inconnu,Old Man
+creature/androsphinx/nom,Androsphinx
+creature/animated_armor/nom,Animated Armor
+creature/ankheg/nom,Ankheg
+creature/ankylosaurus/nom,Ankylosaurus
+creature/annis_hag/nom,Annis Hag
+creature/ape/nom,Ape
+creature/apprentice_wizard/nom,Apprentice Wizard
+creature/arcanaloth/nom,Arcanaloth
+creature/arch_fang_wiz/description,"Import Wizardry V : PV 16d3+32 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):C7"
+creature/arch_fang_wiz/nom,Arch Fang
+creature/arch_fang_wiz/nom_inconnu,Man in Robes
+creature/arch_fiend_wiz/description,"Import Wizardry V : PV 42d5+510 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +22, 4 attaques.
+MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Fiend.
+On hit, chance for:drain strength, instant death, armor destroyed
+Spells(75%):M7/C8
+Regen 10hp per round"
+creature/arch_fiend_wiz/nom,Arch Fiend
+creature/arch_fiend_wiz/nom_inconnu,Greater Fiend
+creature/archdruid/nom,Archdruid
+creature/archer/nom,Archer
+creature/archmage/nom,Archmage
+creature/arm_drone_ps4/nom,Arm Drone
+creature/armor_eater_wiz/description,"Import Wizardry V : PV 7d4+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 35/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Animal.
+On hit, chance for:armor destroyed"
+creature/armor_eater_wiz/nom,Armor Eater
+creature/armor_eater_wiz/nom_inconnu,Strange Animal
+creature/arthropod_ps4/nom,Arthropod
+creature/assassin/nom,Assassin
+creature/assassin3e_wiz/description,"Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
+MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Shadow.
+On hit, chance for:sleep, poison, instant death"
+creature/assassin3e_wiz/nom,Assassin3e
+creature/assassin3e_wiz/nom_inconnu,Shadow
+creature/assassin4e_wiz/description,"Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
+MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Shadow.
+On hit, chance for:sleep, poison, instant death"
+creature/assassin4e_wiz/nom,Assassin4e
+creature/assassin4e_wiz/nom_inconnu,Shadow
+creature/assassin_2_wiz/description,"Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
+MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Shadow.
+On hit, chance for:sleep, poison, instant death"
+creature/assassin_2_wiz/nom,Assassin
+creature/assassin_2_wiz/nom_inconnu,Shadow
+creature/assassin_wiz/description,"Import Wizardry V : PV 10d3+12 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 4 attaques.
+MagicResist du fichier : 20/30 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Shadow.
+On hit, chance for:sleep, poison, instant death"
+creature/assassin_wiz/nom,Assassin
+creature/assassin_wiz/nom_inconnu,Shadow
+creature/augrek_brighthelm/nom,Augrek Brighthelm
+creature/aurochs/nom,Aurochs
+creature/avatar_of_death/nom,Avatar of Death
+creature/awakened_shrub/nom,Awakened Shrub
+creature/awakened_tree/nom,Awakened Tree
+creature/awakened_zurkhwood/nom,Awakened Zurkhwood
+creature/awesome_terror_wiz/description,"Import Wizardry V : PV 6d6+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 4 attaques.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ghostly Figure.
+On hit, chance for:drain devotion"
+creature/awesome_terror_wiz/nom,Awesome Terror
+creature/awesome_terror_wiz/nom_inconnu,Ghostly Figure
+creature/axe_beak/nom,Axe Beak
+creature/azbara_jos/nom,Azbara Jos
+creature/azer/nom,Azer
+creature/baba_lysaga/nom,Baba Lysaga
+creature/baba_lysaga_s_creeping_hut/nom,Baba Lysaga's Creeping Hut
+creature/babau/nom,Babau
+creature/baboon/nom,Baboon
+creature/badger/nom,Badger
+creature/balduel_ps4/nom,Balduel
+creature/balor/nom,Balor
+creature/banderhobb/nom,Banderhobb
+creature/bandit/nom,Bandit
+creature/bandit_captain/nom,Bandit Captain
+creature/bandit_wiz/description,"Import Wizardry V : PV 1d3+3 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Masked Man.
+Can steal(50%)"
+creature/bandit_wiz/nom,Bandit
+creature/bandit_wiz/nom_inconnu,Masked Man
+creature/banshee/nom,Banshee
+creature/baphomet/nom,Baphomet
+creature/barbarian_wiz/description,"Import Wizardry V : PV 10d6+30 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Fierce Warrior."
+creature/barbarian_wiz/nom,Barbarian
+creature/barbarian_wiz/nom_inconnu,Fierce Warrior
+creature/barbed_devil/nom,Barbed Devil
+creature/bard/nom,Bard
+creature/barghest/nom,Barghest
+creature/barlgura/nom,Barlgura
+creature/barovian_witch/nom,Barovian Witch
+creature/basilisk/nom,Basilisk
+creature/basilisk_wiz/description,"Import Wizardry V : PV 10d4+20 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
+MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Giant Lizard."
+creature/basilisk_wiz/nom,Basilisk
+creature/basilisk_wiz/nom_inconnu,Giant Lizard
+creature/bastian_thermandar/nom,Bastian Thermandar
+creature/bat/nom,Bat
+creature/bearded_devil/nom,Bearded Devil
+creature/behir/nom,Behir
+creature/beholder/nom,Beholder
+creature/beholder_zombie/nom,Beholder Zombie
+creature/beldora/nom,Beldora
+creature/berserker/nom,Berserker
+creature/berserker_wiz/description,"Import Wizardry V : PV 4d3+12 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Fierce Warrior."
+creature/berserker_wiz/nom,Berserker
+creature/berserker_wiz/nom_inconnu,Fierce Warrior
+creature/bheur_hag/nom,Bheur Hag
+creature/big_max_wiz/description,"Import Wizardry V : PV 20d4+460 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +11, 4 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Big Max.
+On hit, chance for:instant death"
+creature/big_max_wiz/nom,Big Max
+creature/big_max_wiz/nom_inconnu,Big Max
+creature/biterfly_ps4/nom,Biterfly
+creature/black_bat_wiz/description,"Import Wizardry V : PV 1d5+1 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Flying Creature."
+creature/black_bat_wiz/nom,Black Bat
+creature/black_bat_wiz/nom_inconnu,Flying Creature
+creature/black_bear/nom,Black Bear
+creature/black_dragon_wyrmling/nom,Black Dragon Wyrmling
+creature/black_earth_guard/nom,Black Earth Guard
+creature/black_earth_priest/nom,Black Earth Priest
+creature/black_guard_drake/nom,Black Guard Drake
+creature/black_knight_wiz/description,"Import Wizardry V : PV 14d3+64 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Armor.
+Spells(75%):C5
+Regen 2hp per round"
+creature/black_knight_wiz/nom,Black Knight
+creature/black_knight_wiz/nom_inconnu,Man in Armor
+creature/black_pudding/nom,Black Pudding
+creature/blackblade_wiz/description,"Import Wizardry V : PV 8d4+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Swordsman.
+On hit, chance for:sleep, poison"
+creature/blackblade_wiz/nom,Blackblade
+creature/blackblade_wiz/nom_inconnu,Swordsman
+creature/blackfly_wiz/description,"Import Wizardry V : PV 1d2+0 (fidèle), AC 12 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Flying Creature."
+creature/blackfly_wiz/nom,Blackfly
+creature/blackfly_wiz/nom_inconnu,Flying Creature
+creature/blackguard/nom,Blackguard
+creature/bladeright_ps4/nom,Bladeright
+creature/blagothkus/nom,Blagothkus
+creature/blank_stare_wiz/description,"Import Wizardry V : PV 15d2+45 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque.
+MagicResist du fichier : 35/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Etherial Gaze.
+On hit, chance for:sleep, poison, paralyze
+Spells(75%):M4/C5"
+creature/blank_stare_wiz/nom,Blank Stare
+creature/blank_stare_wiz/nom_inconnu,Etherial Gaze
+creature/blauzen_ps4/nom,Blauzen
+creature/bleeb_wiz/description,"Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Bleeb.
+On hit, chance for:poison
+Can call for help(35%)"
+creature/bleeb_wiz/nom,Bleeb
+creature/bleeb_wiz/nom_inconnu,Bleeb
+creature/blindheads_ps4/nom,Blindheads
+creature/blink_dog/nom,Blink Dog
+creature/blob_ps4/nom,Blob
+creature/blood_hawk/nom,Blood Hawk
+creature/bloodsaber_ps4/nom,Bloodsaber
+creature/blue_dragon_wyrmling/nom,Blue Dragon Wyrmling
+creature/blue_guard_drake/nom,Blue Guard Drake
+creature/blue_slaad/nom,Blue Slaad
+creature/boar/nom,Boar
+creature/bodak/nom,Bodak
+creature/boggle/nom,Boggle
+creature/bon_bon_wiz/description,"Import Wizardry V : PV 2d3+4 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Glow.
+Can call for help(35%)"
+creature/bon_bon_wiz/nom,Bon Bon
+creature/bon_bon_wiz/nom_inconnu,Dark Glow
+creature/bone_devil/nom,Bone Devil
+creature/bone_devil_polearm/nom,Bone Devil Polearm
+creature/bone_naga_guardian/nom,Bone Naga (Guardian)
+creature/bone_naga_spirit/nom,Bone Naga (Spirit)
+creature/brass_dragon_wyrmling/nom,Brass Dragon Wyrmling
+creature/bridesmaid_of_zuggtmoy/nom,Bridesmaid of Zuggtmoy
+creature/brontosaurus/nom,Brontosaurus
+creature/bronze_dragon_wyrmling/nom,Bronze Dragon Wyrmling
+creature/broom_of_animated_attack/nom,Broom of Animated Attack
+creature/browen486_ps4/nom,Browen486
+creature/brown_bear/nom,Brown Bear
+creature/bugbear/nom,Bugbear
+creature/bugbear_chief/nom,Bugbear Chief
+creature/bulette/nom,Bulette
+creature/bullywug/nom,Bullywug
+creature/burrowshark/nom,Burrowshark
+creature/c_ray_tube_ps4/nom,C-Ray tube
+creature/cacodaemon_wiz/description,"Import Wizardry V : PV 16d10+128 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaques.
+MagicResist du fichier : 55/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Demon.
+Spells(75%):M5 Can call for help(20%)
+Regen 8hp per round"
+creature/cacodaemon_wiz/nom,Cacodaemon
+creature/cacodaemon_wiz/nom_inconnu,Greater Demon
+creature/cambion/nom,Cambion
+creature/camel/nom,Camel
+creature/captain_othelstan/nom,Captain Othelstan
+creature/carrion_crawler/nom,Carrion Crawler
+creature/carrion_crawler_ps4/nom,Carrion Crawler
+creature/cat/nom,Cat
+creature/caterpillar_ps4/nom,Caterpillar
+creature/catoblepas/nom,Catoblepas
+creature/cave_bear/nom,Cave Bear
+creature/cave_fisher/nom,Cave Fisher
+creature/centaur/nom,Centaur
+creature/centaur_ps4/nom,Centaur
+creature/chain_devil/nom,Chain Devil
+creature/chamberlain_of_zuggtmoy/nom,Chamberlain of Zuggtmoy
+creature/champion/nom,Champion
+creature/chaosbringer_ps4/nom,Chaosbringer
+creature/chaossorcerer_ps4/nom,Chaossorcerer
+creature/chasme/nom,Chasme
+creature/chimera/nom,Chimera
+creature/chitine/nom,Chitine
+creature/choldrith/nom,Choldrith
+creature/chuul/nom,Chuul
+creature/chuul_spore_servant/nom,Chuul Spore Servant
+creature/clay_golem/nom,Clay Golem
+creature/cloaker/nom,Cloaker
+creature/clone_wiz/description,"Import Wizardry V : PV 18d1+62 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +10, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : CLONE."
+creature/clone_wiz/nom,CLONE
+creature/clone_wiz/nom_inconnu,CLONE
+creature/cloud_giant/nom,Cloud Giant
+creature/cloud_giant_smiling_one/nom,Cloud Giant Smiling One
+creature/cockatrice/nom,Cockatrice
+creature/commandball_ps4/nom,Commandball
+creature/commoner/nom,Commoner
+creature/conjurer/nom,Conjurer
+creature/conjurer_wiz/description,"Import Wizardry V : PV 5d2+7 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):M2"
+creature/conjurer_wiz/nom,Conjurer
+creature/conjurer_wiz/nom_inconnu,Man in Robes
+creature/constrictor_snake/nom,Constrictor Snake
+creature/copper_dragon_wyrmling/nom,Copper Dragon Wyrmling
+creature/couatl/nom,Couatl
+creature/cow/nom,Cow
+creature/crab/nom,Crab
+creature/crag_cat/nom,Crag Cat
+creature/cranium_rat/nom,Cranium Rat
+creature/crawler_ps4/nom,Crawler
+creature/crawling_claw/nom,Crawling Claw
+creature/criminheads_ps4/nom,Criminheads
+creature/crimson_weir_wiz/description,"Import Wizardry V : PV 10d8+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Weird Thing.
+On hit, chance for:drain vitality"
+creature/crimson_weir_wiz/nom,Crimson Weir
+creature/crimson_weir_wiz/nom_inconnu,Weird Thing
+creature/crocodile/nom,Crocodile
+creature/crushing_wave_priest/nom,Crushing Wave Priest
+creature/crushing_wave_reaver/nom,Crushing Wave Reaver
+creature/culla_bellar_ps4/nom,Culla-bellar
+creature/cult_fanatic/nom,Cult Fanatic
+creature/cultist/nom,Cultist
+creature/cyclops/nom,Cyclops
+creature/d_elm_lars_ps4/nom,D-Elm-Lars
+creature/dao/nom,Dao
+creature/darathra_shendrel/nom,Darathra Shendrel
+creature/dark_force_i_ps4/nom,Dark Force I
+creature/dark_force_ii_ps4/nom,Dark Force II
+creature/dark_force_iii_ps4/nom,Dark Force III
+creature/dark_lord_wiz/description,"Import Wizardry V : PV 32d6+360 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 4 attaques.
+MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(4), paralyze, instant death
+Spells(75%):C8
+Regen 10hp per round"
+creature/dark_lord_wiz/nom,Dark Lord
+creature/dark_lord_wiz/nom_inconnu,Dark Shadow
+creature/dark_rider_ps4/nom,Dark Rider
+creature/dark_tide_knight/nom,Dark Tide Knight
+creature/dark_witch_ps4/nom,Dark Witch
+creature/dark_wizard_wiz/description,"Import Wizardry V : PV 16d2+32 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):M6"
+creature/dark_wizard_wiz/nom,Dark Wizard
+creature/dark_wizard_wiz/nom_inconnu,Man in Robes
+creature/darkling/nom,Darkling
+creature/darkling_elder/nom,Darkling Elder
+creature/darkmantle/nom,Darkmantle
+creature/darkmarauder_ps4/nom,Darkmarauder
+creature/darz_helgar/nom,Darz Helgar
+creature/de_vars_ps4/nom,De-Vars
+creature/death_dog/nom,Death Dog
+creature/death_kiss/nom,Death Kiss
+creature/death_knight/nom,Death Knight
+creature/death_slaad/nom,Death Slaad
+creature/death_tyrant/nom,Death Tyrant
+creature/deathbearer_ps4/nom,Deathbearer
+creature/debugger_ps4/nom,Debugger
+creature/deep_gnome_svirfneblin/nom,Deep Gnome (Svirfneblin)
+creature/deep_roth/nom,Deep Rothé
+creature/deep_scion/nom,Deep Scion
+creature/deer/nom,Deer
+creature/deinonychus/nom,Deinonychus
+creature/demilich/nom,Demilich
+creature/demogorgon/nom,Demogorgon
+creature/demon_dog_wiz/description,"Import Wizardry V : PV 5d4+10 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 20/20 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Beast.
+Breath attack(60%, Fire)"
+creature/demon_dog_wiz/nom,Demon Dog
+creature/demon_dog_wiz/nom_inconnu,Dark Beast
+creature/demon_imp_wiz/description,"Import Wizardry V : PV 4d3+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 30/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Small Figure.
+Spells(50%):M1 Can call for help(20%) Can steal(10%)"
+creature/demon_imp_wiz/nom,Demon Imp
+creature/demon_imp_wiz/nom_inconnu,Small Figure
+creature/depcen_ps4/nom,Depcen
+creature/derro/nom,Derro
+creature/derro_savant/nom,Derro Savant
+creature/desert_leach_ps4/nom,Desert Leach
+creature/deva/nom,Deva
+creature/devourer/nom,Devourer
+creature/dezo_owl_ps4/nom,Dezo Owl
+creature/dimension_worm_ps4/nom,Dimension Worm
+creature/dimetrodon/nom,Dimetrodon
+creature/dire_wolf/nom,Dire Wolf
+creature/displacer_beast/nom,Displacer Beast
+creature/diviner/nom,Diviner
+creature/djinni/nom,Djinni
+creature/djinni_wiz/description,"Import Wizardry V : PV 12d8+80 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Djinni.
+Spells(75%):M5/C5"
+creature/djinni_wiz/nom,Djinni
+creature/djinni_wiz/nom_inconnu,Djinni
+creature/dolphin/nom,Dolphin
+creature/dominator_ps4/nom,Dominator
+creature/doppelganger/nom,Doppelganger
+creature/draegloth/nom,Draegloth
+creature/draft_horse/nom,Draft Horse
+creature/dragerduel_ps4/nom,Dragerduel
+creature/dragon_turtle/nom,Dragon Turtle
+creature/dragonaire_wiz/description,"Import Wizardry V : PV 14d6+88 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Great Dragon.
+Breath attack(60%, Fire)"
+creature/dragonaire_wiz/nom,Dragonaire
+creature/dragonaire_wiz/nom_inconnu,Great Dragon
+creature/dragonclaw/nom,Dragonclaw
+creature/dragonfang/nom,Dragonfang
+creature/dragonfinn_wiz/description,"Import Wizardry V : PV 16d3+50 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 3 attaques.
+MagicResist du fichier : 30/40 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Great Dragon.
+On hit, chance for:poison
+Breath attack(60%, Frost)"
+creature/dragonfinn_wiz/nom,Dragonfinn
+creature/dragonfinn_wiz/nom_inconnu,Great Dragon
+creature/dragonsoul/nom,Dragonsoul
+creature/dragonwing/nom,Dragonwing
+creature/dralmorrer_borngray/nom,Dralmorrer Borngray
+creature/drannin_splithelm/nom,Drannin Splithelm
+creature/dretch/nom,Dretch
+creature/drider/nom,Drider
+creature/drider_spellcaster/nom,Drider Spellcaster
+creature/droid_guard_ps4/nom,Droid Guard
+creature/droki/nom,Droki
+creature/drow/nom,Drow
+creature/drow_elite_warrior/nom,Drow Elite Warrior
+creature/drow_mage/nom,Drow Mage
+creature/drow_priestess_of_lolth/nom,Drow Priestess of Lolth
+creature/drow_spore_servant/nom,Drow Spore Servant
+creature/druid/nom,Druid
+creature/druid_wiz/description,"Import Wizardry V : PV 8d3+14 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Solemn Figure.
+Spells(100%):C5"
+creature/druid_wiz/nom,Druid
+creature/druid_wiz/nom_inconnu,Solemn Figure
+creature/dryad/nom,Dryad
+creature/duergar/nom,Duergar
+creature/duergar_darkhaft/nom,Duergar Darkhaft
+creature/duergar_kavalrachni/nom,Duergar Kavalrachni
+creature/duergar_keeper_of_the_flame/nom,Duergar Keeper of the Flame
+creature/duergar_soulblade/nom,Duergar Soulblade
+creature/duergar_spore_servant/nom,Duergar Spore Servant
+creature/duergar_stone_guard/nom,Duergar Stone Guard
+creature/duergar_xarron/nom,Duergar Xarron
+creature/duodrone/nom,Duodrone
+creature/dust_mephit/nom,Dust Mephit
+creature/duvessa_shane/nom,Duvessa Shane
+creature/dwarf_fighter_wiz/description,"Import Wizardry V : PV 4d3+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dwarf Fighter."
+creature/dwarf_fighter_wiz/nom,Dwarf Fighter
+creature/dwarf_fighter_wiz/nom_inconnu,Dwarf Fighter
+creature/eagle/nom,Eagle
+creature/earth_elemental/nom,Earth Elemental
+creature/earth_elemental_myrmidon/nom,Earth Elemental Myrmidon
+creature/earth_elemental_wiz/description,"Import Wizardry V : PV 12d4+40 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Quaking Earth."
+creature/earth_elemental_wiz/nom,Earth Elemental
+creature/earth_elemental_wiz/nom_inconnu,Quaking Earth
+creature/efreeti/nom,Efreeti
+creature/efreeti_wiz/description,"Import Wizardry V : PV 13d3+22 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Fiery Entity.
+Spells(75%):M4 Can call for help(35%)
+Breath attack(60%, Fire) Regen 4hp per round"
+creature/efreeti_wiz/nom,Efreeti
+creature/efreeti_wiz/nom_inconnu,Fiery Entity
+creature/elder_brain/nom,Elder Brain
+creature/elephant/nom,Elephant
+creature/elizar_dryflagon/nom,Elizar Dryflagon
+creature/elk/nom,Elk
+creature/elmelew_ps4/nom,Elmelew
+creature/empyrean/nom,Empyrean
+creature/enchanter/nom,Enchanter
+creature/erinyes/nom,Erinyes
+creature/eternal_flame_guardian/nom,Eternal Flame Guardian
+creature/eternal_flame_priest/nom,Eternal Flame Priest
+creature/ettercap/nom,Ettercap
+creature/ettin/nom,Ettin
+creature/evil_eyes_wiz/description,"Import Wizardry V : PV 10d2+45 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Evil Eyes.
+Spells(75%):M6/C6
+Breath attack(60%, Earth/Stone)"
+creature/evil_eyes_wiz/nom,Evil Eyes
+creature/evil_eyes_wiz/nom_inconnu,Evil Eyes
+creature/evil_mage/nom,Evil Mage
+creature/evoker/nom,Evoker
+creature/ezmerelda_d_avenir/nom,Ezmerelda d'Avenir
+creature/faerie_dragon_blue/nom,Faerie Dragon (Blue)
+creature/faerie_dragon_green/nom,Faerie Dragon (Green)
+creature/faerie_dragon_indigo/nom,Faerie Dragon (Indigo)
+creature/faerie_dragon_orange/nom,Faerie Dragon (Orange)
+creature/faerie_dragon_red/nom,Faerie Dragon (Red)
+creature/faerie_dragon_violet/nom,Faerie Dragon (Violet)
+creature/faerie_dragon_yellow/nom,Faerie Dragon (Yellow)
+creature/fanbite_ps4/nom,Fanbite
+creature/fanged_toad_wiz/description,"Import Wizardry V : PV 1d3+1 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Amphibian.
+On hit, chance for:poison"
+creature/fanged_toad_wiz/nom,Fanged Toad
+creature/fanged_toad_wiz/nom_inconnu,Amphibian
+creature/fathomer/nom,Fathomer
+creature/fay_wiz/description,"Import Wizardry V : PV 12d2+38 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Blonde.
+Spells(50%):C5
+Breath attack(60%, Fire) Regen 4hp per round"
+creature/fay_wiz/nom,Fay
+creature/fay_wiz/nom_inconnu,The Blonde
+creature/feathergale_knight/nom,Feathergale Knight
+creature/female_steeder/nom,Female Steeder
+creature/fire_elemental/nom,Fire Elemental
+creature/fire_elemental_myrmidon/nom,Fire Elemental Myrmidon
+creature/fire_elemental_wiz/description,"Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Raging Blaze.
+Breath attack(60%, Fire)"
+creature/fire_elemental_wiz/nom,Fire Elemental
+creature/fire_elemental_wiz/nom_inconnu,Raging Blaze
+creature/fire_giant/nom,Fire Giant
+creature/fire_giant_dreadnought/nom,Fire Giant Dreadnought
+creature/fire_snake/nom,Fire Snake
+creature/firedrake_wiz/description,"Import Wizardry V : PV 8d4+16 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Giant Lizard.
+Breath attack(60%, Fire)"
+creature/firedrake_wiz/nom,Firedrake
+creature/firedrake_wiz/nom_inconnu,Giant Lizard
+creature/firenewt_warlock_of_imix/nom,Firenewt Warlock of Imix
+creature/firenewt_warrior/nom,Firenewt Warrior
+creature/flail_snail/nom,Flail Snail
+creature/flame_newt_ps4/nom,Flame Newt
+creature/flameskull/nom,Flameskull
+creature/flamewrath/nom,Flamewrath
+creature/flatterplant_ps4/nom,Flatterplant
+creature/flesh_golem/nom,Flesh Golem
+creature/flind/nom,Flind
+creature/floatmine_ps4/nom,Floatmine
+creature/flumph/nom,Flumph
+creature/flying_snake/nom,Flying Snake
+creature/flying_sword/nom,Flying Sword
+creature/flyscreamer_ps4/nom,Flyscreamer
+creature/fomorian/nom,Fomorian
+creature/forcedfly_ps4/nom,Forcedfly
+creature/fract_ooze_ps4/nom,Fract Ooze
+creature/frankenstein_wiz/description,"Import Wizardry V : PV 12d5+110 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 35/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Frankenstein."
+creature/frankenstein_wiz/nom,Frankenstein
+creature/frankenstein_wiz/nom_inconnu,Frankenstein
+creature/fraz_urb_luu/nom,Fraz-Urb'luu
+creature/freezie_wiz/description,"Import Wizardry V : PV 12d4+17 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
+MagicResist du fichier : 0/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Frozen Slime.
+Breath attack(60%, Frost)"
+creature/freezie_wiz/nom,Freezie
+creature/freezie_wiz/nom_inconnu,Frozen Slime
+creature/frog/nom,Frog
+creature/froghemoth/nom,Froghemoth
+creature/frost_giant/nom,Frost Giant
+creature/frost_giant_everlasting_one/nom,Frost Giant Everlasting One
+creature/frost_giant_wiz/description,"Import Wizardry V : PV 10d10+80 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 50/20 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Blue Giant.
+Breath attack(5%, Frost)"
+creature/frost_giant_wiz/nom,Frost Giant
+creature/frost_giant_wiz/nom_inconnu,Blue Giant
+creature/frostsaber_ps4/nom,Frostsaber
+creature/frulam_mondath/nom,Frulam Mondath
+creature/galeb_duhr/nom,Galeb Duhr
+creature/gar_shatterkeel/nom,Gar Shatterkeel
+creature/gargoyle/nom,Gargoyle
+creature/gargoyle_wiz/description,"Import Wizardry V : PV 5d2+10 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Small Figure.
+Can call for help(30%)"
+creature/gargoyle_wiz/nom,Gargoyle
+creature/gargoyle_wiz/nom_inconnu,Small Figure
+creature/gas_spore/nom,Gas Spore
+creature/gauth/nom,Gauth
+creature/gazer/nom,Gazer
+creature/gbli_gedook_wiz/description,"Import Wizardry V : PV 12d1+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : G'bli Gedook.
+On hit, chance for:instant death
+Spells(50%):C8
+Regen 8hp per round"
+creature/gbli_gedook_wiz/nom,G'bli Gedook
+creature/gbli_gedook_wiz/nom_inconnu,G'bli Gedook
+creature/gelatinous_cube/nom,Gelatinous Cube
+creature/gerotlux_ps4/nom,Gerotlux
+creature/ghald/nom,Ghald
+creature/ghast/nom,Ghast
+creature/ghast_wiz/description,"Import Wizardry V : PV 6d4+12 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Pale Corpse.
+On hit, chance for:paralyze"
+creature/ghast_wiz/nom,Ghast
+creature/ghast_wiz/nom_inconnu,Pale Corpse
+creature/ghost/nom,Ghost
+creature/ghoul/nom,Ghoul
+creature/ghoul_ps4/nom,Ghoul
+creature/ghoul_wiz/description,"Import Wizardry V : PV 4d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Pale Corpse.
+On hit, chance for:sleep"
+creature/ghoul_wiz/nom,Ghoul
+creature/ghoul_wiz/nom_inconnu,Pale Corpse
+creature/gi_le_farg_ps4/nom,Gi-Le-Farg
+creature/giant_ape/nom,Giant Ape
+creature/giant_badger/nom,Giant Badger
+creature/giant_bat/nom,Giant Bat
+creature/giant_boar/nom,Giant Boar
+creature/giant_centipede/nom,Giant Centipede
+creature/giant_constrictor_snake/nom,Giant Constrictor Snake
+creature/giant_crab/nom,Giant Crab
+creature/giant_crocodile/nom,Giant Crocodile
+creature/giant_eagle/nom,Giant Eagle
+creature/giant_elk/nom,Giant Elk
+creature/giant_fire_beetle/nom,Giant Fire Beetle
+creature/giant_fly/nom,Giant Fly
+creature/giant_frog/nom,Giant Frog
+creature/giant_goat/nom,Giant Goat
+creature/giant_hyena/nom,Giant Hyena
+creature/giant_lizard/nom,Giant Lizard
+creature/giant_octopus/nom,Giant Octopus
+creature/giant_owl/nom,Giant Owl
+creature/giant_poisonous_snake/nom,Giant Poisonous Snake
+creature/giant_rat/nom,Giant Rat
+creature/giant_rat_diseased/nom,Giant Rat (Diseased)
+creature/giant_scorpion/nom,Giant Scorpion
+creature/giant_sea_horse/nom,Giant Sea Horse
+creature/giant_shark/nom,Giant Shark
+creature/giant_spider/nom,Giant Spider
+creature/giant_spider_wiz/description,"Import Wizardry V : PV 6d5+15 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Large Arachnoid.
+On hit, chance for:paralyze"
+creature/giant_spider_wiz/nom,Giant Spider
+creature/giant_spider_wiz/nom_inconnu,Large Arachnoid
+creature/giant_strider/nom,Giant Strider
+creature/giant_toad/nom,Giant Toad
+creature/giant_vulture/nom,Giant Vulture
+creature/giant_wasp/nom,Giant Wasp
+creature/giant_weasel/nom,Giant Weasel
+creature/giant_wolf_spider/nom,Giant Wolf Spider
+creature/giantlocusta_ps4/nom,GiantLocusta
+creature/gibbering_mouther/nom,Gibbering Mouther
+creature/gicefalgue_ps4/nom,Gicefalgue
+creature/gilguenova_ps4/nom,Gilguenova
+creature/girallon/nom,Girallon
+creature/githyanki_knight/nom,Githyanki Knight
+creature/githyanki_warrior/nom,Githyanki Warrior
+creature/githzerai_monk/nom,Githzerai Monk
+creature/githzerai_zerth/nom,Githzerai Zerth
+creature/glabrezu/nom,Glabrezu
+creature/gladiator/nom,Gladiator
+creature/gnoll/nom,Gnoll
+creature/gnoll_fang_of_yeenoghu/nom,Gnoll Fang of Yeenoghu
+creature/gnoll_flesh_gnawer/nom,Gnoll Flesh Gnawer
+creature/gnoll_hunter/nom,Gnoll Hunter
+creature/gnoll_pack_lord/nom,Gnoll Pack Lord
+creature/gnoll_witherling/nom,Gnoll Witherling
+creature/goat/nom,Goat
+creature/goblin/nom,Goblin
+creature/goblin_boss/nom,Goblin Boss
+creature/gold_dragon_wyrmling/nom,Gold Dragon Wyrmling
+creature/gold_statue_wiz/description,"Import Wizardry V : PV 9d2+78 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Gold Statue."
+creature/gold_statue_wiz/nom,Gold Statue
+creature/gold_statue_wiz/nom_inconnu,Gold Statue
+creature/goldine_ps4/nom,Goldine
+creature/golem_2_wiz/description,"Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Golem."
+creature/golem_2_wiz/nom,Golem
+creature/golem_2_wiz/nom_inconnu,Golem
+creature/golem_wiz/description,"Import Wizardry V : PV 6d2+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 80/80 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Living Rock."
+creature/golem_wiz/nom,Golem
+creature/golem_wiz/nom_inconnu,Living Rock
+creature/gorgon/nom,Gorgon
+creature/gorgon_wiz/description,"Import Wizardry V : PV 10d4+48 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Animal.
+Breath attack(60%, Earth/Stone)"
+creature/gorgon_wiz/nom,Gorgon
+creature/gorgon_wiz/nom_inconnu,Strange Animal
+creature/gorilla_wiz/description,"Import Wizardry V : PV 8d8+24 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Animal."
+creature/gorilla_wiz/nom,Gorilla
+creature/gorilla_wiz/nom_inconnu,Strange Animal
+creature/goristro/nom,Goristro
+creature/grasshound_ps4/nom,Grasshound
+creature/gray_ooze/nom,Gray Ooze
+creature/gray_ooze_psychic/nom,Gray Ooze (Psychic)
+creature/gray_slaad/nom,Gray Slaad
+creature/graz_zt/nom,Graz'zt
+creature/greater_demon_wiz/description,"Import Wizardry V : PV 16d8+100 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaques.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Demon.
+Spells(75%):M7"
+creature/greater_demon_wiz/nom,Greater Demon
+creature/greater_demon_wiz/nom_inconnu,Greater Demon
+creature/greater_fiend_wiz/description,"Import Wizardry V : PV 16d8+120 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 5 attaques.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Fiend.
+Spells(75%):C8"
+creature/greater_fiend_wiz/nom,Greater Fiend
+creature/greater_fiend_wiz/nom_inconnu,Greater Fiend
+creature/green_dragon_wiz/description,"Import Wizardry V : PV 10d4+20 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 15/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dragon.
+Breath attack(60%, Poison)"
+creature/green_dragon_wiz/nom,Green Dragon
+creature/green_dragon_wiz/nom_inconnu,Dragon
+creature/green_dragon_wyrmling/nom,Green Dragon Wyrmling
+creature/green_guard_drake/nom,Green Guard Drake
+creature/green_hag/nom,Green Hag
+creature/green_slaad/nom,Green Slaad
+creature/green_slime_wiz/description,"Import Wizardry V : PV 1d2+0 (fidèle), AC 14 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Slime."
+creature/green_slime_wiz/nom,Green Slime
+creature/green_slime_wiz/nom_inconnu,Slime
+creature/grell/nom,Grell
+creature/greneris_ps4/nom,Greneris
+creature/grick/nom,Grick
+creature/grick_alpha/nom,Grick Alpha
+creature/griffon/nom,Griffon
+creature/grimlock/nom,Grimlock
+creature/grisha/nom,Grisha
+creature/grung/nom,Grung
+creature/grung_elite_warrior/nom,Grung Elite Warrior
+creature/grung_wildling/nom,Grung Wildling
+creature/guard/nom,Guard
+creature/guard_drake/nom,Guard Drake
+creature/guardian_naga/nom,Guardian Naga
+creature/guardian_portrait/nom,Guardian Portrait
+creature/gunner_bit_ps4/nom,Gunner Bit
+creature/gwylion_wiz/description,"Import Wizardry V : PV 5d3+5 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 25/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Girl.
+Spells(70%):C2 Can steal(20%)"
+creature/gwylion_wiz/nom,Gwylion
+creature/gwylion_wiz/nom_inconnu,Strange Girl
+creature/gy_laguiah_ps4/nom,Gy-Laguiah
+creature/gynosphinx/nom,Gynosphinx
+creature/gypsy_wiz/description,"Import Wizardry V : PV 5d2+6 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 20/20 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Woman in Robes.
+Spells(75%):M1/C1 Can call for help(15%)"
+creature/gypsy_wiz/nom,Gypsy
+creature/gypsy_wiz/nom_inconnu,Woman in Robes
+creature/hadrosaurus/nom,Hadrosaurus
+creature/hakenleft_ps4/nom,Hakenleft
+creature/half_ogre_ogrillon/nom,Half-Ogre (Ogrillon)
+creature/half_red_dragon_veteran/nom,Half-Red Dragon Veteran
+creature/halycon_wiz/description,"Import Wizardry V : PV 8d4+32 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Halycon.
+Spells(75%):C5 Can call for help(35%)"
+creature/halycon_wiz/nom,Halycon
+creature/halycon_wiz/nom_inconnu,Halycon
+creature/harpy/nom,Harpy
+creature/hatamoto_wiz/description,"Import Wizardry V : PV 10d3+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man of Swords.
+On hit, chance for:instant death
+Spells(75%):M3"
+creature/hatamoto_wiz/nom,Hatamoto
+creature/hatamoto_wiz/nom_inconnu,Man of Swords
+creature/haunt_ps4/nom,Haunt
+creature/hawdy_bawder_wiz/description,"Import Wizardry V : PV 10d2+30 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Lazy Fellow.
+Spells(75%):M3/C3"
+creature/hawdy_bawder_wiz/nom,Hawdy Bawder
+creature/hawdy_bawder_wiz/nom_inconnu,Lazy Fellow
+creature/hawk/nom,Hawk
+creature/helex_ps4/nom,Helex
+creature/hell_hound/nom,Hell Hound
+creature/hellenrae/nom,Hellenrae
+creature/helmed_horror/nom,Helmed Horror
+creature/hewgilla_ps4/nom,Hewgilla
+creature/hezrou/nom,Hezrou
+creature/high_ninja_wiz/description,"Import Wizardry V : PV 12d4+22 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +7, 4 attaques.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Breeze.
+On hit, chance for:sleep, poison, paralyze, instant death
+Regen 4hp per round"
+creature/high_ninja_wiz/nom,High Ninja
+creature/high_ninja_wiz/nom_inconnu,Breeze
+creature/high_samurai_wiz/description,"Import Wizardry V : PV 9d3+18 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man of Swords.
+Spells(35%):M3"
+creature/high_samurai_wiz/nom,High Samurai
+creature/high_samurai_wiz/nom_inconnu,Man of Swords
+creature/hill_giant/nom,Hill Giant
+creature/hippogriff/nom,Hippogriff
+creature/hobgoblin/nom,Hobgoblin
+creature/hobgoblin_captain/nom,Hobgoblin Captain
+creature/hobgoblin_devastator/nom,Hobgoblin Devastator
+creature/hobgoblin_iron_shadow/nom,Hobgoblin Iron Shadow
+creature/hobgoblin_warlord/nom,Hobgoblin Warlord
+creature/homunculus/nom,Homunculus
+creature/hook_horror/nom,Hook Horror
+creature/hook_horror_spore_servant/nom,Hook Horror Spore Servant
+creature/horbule_wiz/description,"Import Wizardry V : PV 5d4+20 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 45/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Etherial Gaze.
+On hit, chance for:sleep, poison, paralyze
+Breath attack(60%, Poison)"
+creature/horbule_wiz/nom,Horbule
+creature/horbule_wiz/nom_inconnu,Etherial Gaze
+creature/horned_devil/nom,Horned Devil
+creature/houdini_wiz/description,"Import Wizardry V : PV 18d6+49 (fidèle), AC -6 du fichier (convertie par 20 - AC), ToHit +10, 4 attaques.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Houdini.
+On hit, chance for:sleep
+Spells(5%):M6 Can steal(85%)
+Regen 1hp per round"
+creature/houdini_wiz/nom,Houdini
+creature/houdini_wiz/nom_inconnu,Houdini
+creature/howling_hatred_initiate/nom,Howling Hatred Initiate
+creature/howling_hatred_priest/nom,Howling Hatred Priest
+creature/hulking_crab/nom,Hulking Crab
+creature/hungry_mole_ps4/nom,Hungry Mole
+creature/hunter_shark/nom,Hunter Shark
+creature/hurricane/nom,Hurricane
+creature/hydra/nom,Hydra
+creature/hyena/nom,Hyena
+creature/ice_devil/nom,Ice Devil
+creature/ice_devil_spear/nom,Ice Devil Spear
+creature/ice_mephit/nom,Ice Mephit
+creature/ice_phantom_wiz/description,"Import Wizardry V : PV 1d5+7 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 40/40 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ghostly Figure.
+On hit, chance for:paralyze"
+creature/ice_phantom_wiz/nom,Ice Phantom
+creature/ice_phantom_wiz/nom_inconnu,Ghostly Figure
+creature/ice_toad/nom,Ice Toad
+creature/igglanova_ps4/nom,Igglanova
+creature/illithilich/nom,Illithilich
+creature/illusionist/nom,Illusionist
+creature/illusionist_ps4/nom,Illusionist
+creature/imagiomage_ps4/nom,Imagiomage
+creature/imix/nom,Imix
+creature/imp/nom,Imp
+creature/indigo_mushroom_wiz/description,"Import Wizardry V : PV 16d2+26 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +9, 3 attaques.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Toadstool.
+On hit, chance for:poison, paralyze
+Breath attack(60%, Poison)"
+creature/indigo_mushroom_wiz/nom,Indigo Mushroom
+creature/indigo_mushroom_wiz/nom_inconnu,Toadstool
+creature/infant_worm_ps4/nom,Infant Worm
+creature/intellect_devourer/nom,Intellect Devourer
+creature/invisible_stalker/nom,Invisible Stalker
+creature/iron_golem/nom,Iron Golem
+creature/ironose_wiz/description,"Import Wizardry V : PV 3d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ironose."
+creature/ironose_wiz/nom,Ironose
+creature/ironose_wiz/nom_inconnu,Ironose
+creature/ismounos_ps4/nom,Ismounos
+creature/ixitxachitl/nom,Ixitxachitl
+creature/ixitxachitl_cleric/nom,Ixitxachitl Cleric
+creature/iymrith_ancient_blue_dragon/nom,"Iymrith, Ancient Blue Dragon"
+creature/izek_strazni/nom,Izek Strazni
+creature/jackal/nom,Jackal
+creature/jackalwere/nom,Jackalwere
+creature/jackalwere_wiz/description,"Import Wizardry V : PV 5d2+18 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Beast.
+On hit, chance for:poison"
+creature/jackalwere_wiz/nom,Jackalwere
+creature/jackalwere_wiz/nom_inconnu,Dark Beast
+creature/jamna_gleamsilver/nom,Jamna Gleamsilver
+creature/jarafaduel_ps4/nom,Jarafaduel
+creature/joker_of_doom_wiz/description,"Import Wizardry V : PV 8d5+24 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 30/40 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Clown.
+On hit, chance for:poison, instant death"
+creature/joker_of_doom_wiz/nom,Joker of Doom
+creature/joker_of_doom_wiz/nom_inconnu,Strange Clown
+creature/jr_ooze_ps4/nom,Jr Ooze
+creature/juiblex/nom,Juiblex
+creature/juza_ps4/nom,Juza
+creature/kalkydri_wiz/description,"Import Wizardry V : PV 10d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Demonic Figure.
+Spells(60%):M3 Can call for help(30%)
+Regen 2hp per round"
+creature/kalkydri_wiz/nom,Kalkydri
+creature/kalkydri_wiz/nom_inconnu,Demonic Figure
+creature/kenku/nom,Kenku
+creature/ki_rin/nom,Ki-rin
+creature/killer_whale/nom,Killer Whale
+creature/king_cobra_wiz/description,"Import Wizardry V : PV 4d4+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Snake.
+On hit, chance for:poison, paralyze"
+creature/king_cobra_wiz/nom,King Cobra
+creature/king_cobra_wiz/nom_inconnu,Snake
+creature/king_saber_ps4/nom,King Saber
+creature/knight/nom,Knight
+creature/kobold/nom,Kobold
+creature/kobold_dragonshield/nom,Kobold Dragonshield
+creature/kobold_inventor/nom,Kobold Inventor
+creature/kobold_scale_sorcerer/nom,Kobold Scale Sorcerer
+creature/kong_wiz/description,"Import Wizardry V : PV 18d4+224 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +10, 4 attaques.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Kong."
+creature/kong_wiz/nom,Kong
+creature/kong_wiz/nom_inconnu,Kong
+creature/korred/nom,Korred
+creature/kraken/nom,Kraken
+creature/kraken_priest/nom,Kraken Priest
+creature/kuo_toa/nom,Kuo-Toa
+creature/kuo_toa_archpriest/nom,Kuo-Toa Archpriest
+creature/kuo_toa_monitor/nom,Kuo-Toa Monitor
+creature/kuo_toa_whip/nom,Kuo-Toa Whip
+creature/lady_neptune_wiz/description,"Import Wizardry V : PV 14d4+100 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Lady Neptune.
+Spells(50%):M5
+Breath attack(30%, Frost) Regen 4hp per round"
+creature/lady_neptune_wiz/nom,Lady Neptune
+creature/lady_neptune_wiz/nom_inconnu,Lady Neptune
+creature/lady_stinger_wiz/description,"Import Wizardry V : PV 1d2+1 (fidèle), AC 12 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Creeping Thing."
+creature/lady_stinger_wiz/nom,Lady Stinger
+creature/lady_stinger_wiz/nom_inconnu,Creeping Thing
+creature/lala_moo_moo_wiz/description,"Import Wizardry V : PV 44d4+404 (fidèle), AC -10 du fichier (convertie par 20 - AC), ToHit +23, 5 attaques.
+MagicResist du fichier : 80/100 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : LaLa Moo-Moo.
+On hit, chance for:level drain(2), drain vitality, paralyze, armor destroyed
+Spells(40%):M7/C8
+Breath attack(20%, Poison) Regen 4hp per round"
+creature/lala_moo_moo_wiz/nom,LaLa Moo-Moo
+creature/lala_moo_moo_wiz/nom_inconnu,LaLa Moo-Moo
+creature/lamia/nom,Lamia
+creature/langdedrosa_cyanwrath/nom,Langdedrosa Cyanwrath
+creature/lashiec_ps4/nom,Lashiec
+creature/le_faw_gan_ps4/nom,Le-Faw-Gan
+creature/leech_lizard_wiz/description,"Import Wizardry V : PV 1d3+0 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Reptile."
+creature/leech_lizard_wiz/nom,Leech Lizard
+creature/leech_lizard_wiz/nom_inconnu,Reptile
+creature/lemure/nom,Lemure
+creature/leucrotta/nom,Leucrotta
+creature/leviathan_ps4/nom,Leviathan
+creature/lich/nom,Lich
+creature/lich_wiz/description,"Import Wizardry V : PV 16d2+35 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +9, 1 attaque.
+MagicResist du fichier : 45/80 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Skeleton in Robes.
+On hit, chance for:paralyze
+Spells(75%):M5"
+creature/lich_wiz/nom,Lich
+creature/lich_wiz/nom_inconnu,Skeleton in Robes
+creature/lifedeleter_ps4/nom,Lifedeleter
+creature/lifferlas/nom,Lifferlas
+creature/lion/nom,Lion
+creature/lizard/nom,Lizard
+creature/lizard_king_queen/nom,Lizard King/Queen
+creature/lizardfolk/nom,Lizardfolk
+creature/lizardfolk_shaman/nom,Lizardfolk Shaman
+creature/loader_ps4/nom,Loader
+creature/loch_baby_wiz/description,"Import Wizardry V : PV 6d2+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Loch Baby."
+creature/loch_baby_wiz/nom,Loch Baby
+creature/loch_baby_wiz/nom_inconnu,Loch Baby
+creature/locusta_ps4/nom,Locusta
+creature/lord_hienmitey_wiz/description,"Import Wizardry V : PV 7d2+25 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Lord Hienmitey.
+Spells(100%):C4"
+creature/lord_hienmitey_wiz/nom,Lord Hienmitey
+creature/lord_hienmitey_wiz/nom_inconnu,Lord Hienmitey
+creature/lw_admer_ps4/nom,Lw-Admer
+creature/madam_eva/nom,Madam Eva
+creature/maegera_the_dawn_titan/nom,Maegera the Dawn Titan
+creature/mage/nom,Mage
+creature/magician_wiz/description,"Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):M1"
+creature/magician_wiz/nom,Magician
+creature/magician_wiz/nom_inconnu,Man in Robes
+creature/magma_mephit/nom,Magma Mephit
+creature/magmin/nom,Magmin
+creature/magsman_wiz/description,"Import Wizardry V : PV 5d3+14 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Scuffle.
+Can steal(50%)"
+creature/magsman_wiz/nom,Magsman
+creature/magsman_wiz/nom_inconnu,Scuffle
+creature/makara_wiz/description,"Import Wizardry V : PV 8d5+48 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 25/55 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Sub-Mariner.
+On hit, chance for:paralyze"
+creature/makara_wiz/nom,Makara
+creature/makara_wiz/nom_inconnu,Sub-Mariner
+creature/male_steeder/nom,Male Steeder
+creature/mammoth/nom,Mammoth
+creature/mane_wiz/description,"Import Wizardry V : PV 4d6+6 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +3, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Mane.
+Spells(75%):M3 Can call for help(35%)"
+creature/mane_wiz/nom,Mane
+creature/mane_wiz/nom_inconnu,Mane
+creature/manes/nom,Manes
+creature/manfrettis_ghost_wiz/description,"Import Wizardry V : PV 12d3+48 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
+MagicResist du fichier : 90/90 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Manfretti's Ghost."
+creature/manfrettis_ghost_wiz/nom,Manfretti's Ghost
+creature/manfrettis_ghost_wiz/nom_inconnu,Manfretti's Ghost
+creature/manticore/nom,Manticore
+creature/marid/nom,Marid
+creature/marilith/nom,Marilith
+creature/markham_southwell/nom,Markham Southwell
+creature/marlos_urnrayle/nom,Marlos Urnrayle
+creature/martial_arts_adept/nom,Martial Arts Adept
+creature/master_thief/nom,Master Thief
+creature/master_thief_wiz/description,"Import Wizardry V : PV 12d4+14 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Footstep.
+Spells(15%):M1 Can steal(60%)"
+creature/master_thief_wiz/nom,Master Thief
+creature/master_thief_wiz/nom_inconnu,Footstep
+creature/mastiff/nom,Mastiff
+creature/maw_demon/nom,Maw Demon
+creature/medusa/nom,Medusa
+creature/medusa_wiz/description,"Import Wizardry V : PV 7d7+44 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 30/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Medusa."
+creature/medusa_wiz/nom,Medusa
+creature/medusa_wiz/nom_inconnu,Medusa
+creature/meenlock/nom,Meenlock
+creature/merfolk/nom,Merfolk
+creature/merrow/nom,Merrow
+creature/meta_slug_ps4/nom,Meta Slug
+creature/mezzoloth/nom,Mezzoloth
+creature/mighty_oak_wiz/description,"Import Wizardry V : PV 12d12+600 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 0/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Living Tree."
+creature/mighty_oak_wiz/nom,Mighty Oak
+creature/mighty_oak_wiz/nom_inconnu,Living Tree
+creature/mimic/nom,Mimic
+creature/mind_flayer/nom,Mind Flayer
+creature/mind_flayer_arcanist/nom,Mind Flayer Arcanist
+creature/mind_flayer_psion/nom,Mind Flayer Psion
+creature/mindwitness/nom,Mindwitness
+creature/mini_worm_ps4/nom,Mini Worm
+creature/minotaur/nom,Minotaur
+creature/minotaur_skeleton/nom,Minotaur Skeleton
+creature/minotaur_wiz/description,"Import Wizardry V : PV 7d4+34 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Beastial Warrior."
+creature/minotaur_wiz/nom,Minotaur
+creature/minotaur_wiz/nom_inconnu,Beastial Warrior
+creature/mirage_ps4/nom,Mirage
+creature/miraj_vizann/nom,Miraj Vizann
+creature/miros_xelbrin/nom,Miros Xelbrin
+creature/mistralgec_ps4/nom,Mistralgec
+creature/mongrelfolk/nom,Mongrelfolk
+creature/monodrone/nom,Monodrone
+creature/monsterfly_ps4/nom,Monsterfly
+creature/morkoth/nom,Morkoth
+creature/mormesk_the_wraith/nom,Mormesk the Wraith
+creature/mouth_of_grolantor/nom,Mouth of Grolantor
+creature/mud_mephit/nom,Mud Mephit
+creature/mule/nom,Mule
+creature/mummy/nom,Mummy
+creature/mummy_lord/nom,Mummy Lord
+creature/murphys_ghost_wiz/description,"Import Wizardry V : PV 6d6+48 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 90/90 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Murphy's Ghost."
+creature/murphys_ghost_wiz/nom,Murphy's Ghost
+creature/murphys_ghost_wiz/nom_inconnu,Murphy's Ghost
+creature/mustard_slime_wiz/description,"Import Wizardry V : PV 6d4+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Slime."
+creature/mustard_slime_wiz/nom,Mustard Slime
+creature/mustard_slime_wiz/nom_inconnu,Slime
+creature/myconid_adult/nom,Myconid Adult
+creature/myconid_sovereign/nom,Myconid Sovereign
+creature/myconid_sprout/nom,Myconid Sprout
+creature/naergoth_bladelord/nom,Naergoth Bladelord
+creature/nalfeshnee/nom,Nalfeshnee
+creature/narrak/nom,Narrak
+creature/narth_tezrin/nom,Narth Tezrin
+creature/naxene_drathkala/nom,Naxene Drathkala
+creature/necromancer/nom,Necromancer
+creature/needle_blight/nom,Needle Blight
+creature/neogi/nom,Neogi
+creature/neogi_hatchling/nom,Neogi Hatchling
+creature/neogi_master/nom,Neogi Master
+creature/neothelid/nom,Neothelid
+creature/neowhistle_ps4/nom,Neowhistle
+creature/neronvain/nom,Neronvain
+creature/nessie_wiz/description,"Import Wizardry V : PV 12d3+96 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +7, 5 attaques.
+MagicResist du fichier : 25/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Nessie.
+On hit, chance for:poison, paralyze"
+creature/nessie_wiz/nom,Nessie
+creature/nessie_wiz/nom_inconnu,Nessie
+creature/nether_demon_wiz/description,"Import Wizardry V : PV 20d10+112 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +11, 4 attaques.
+MagicResist du fichier : 85/95 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Demon.
+On hit, chance for:drain agility, paralyze, instant death
+Breath attack(50%, Air/Death) Regen 12hp per round"
+creature/nether_demon_wiz/nom,Nether Demon
+creature/nether_demon_wiz/nom_inconnu,Greater Demon
+creature/netherman_wiz/description,"Import Wizardry V : PV 1d4+3 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Figure."
+creature/netherman_wiz/nom,Netherman
+creature/netherman_wiz/nom_inconnu,Dark Figure
+creature/nezznar_the_black_spider/nom,Nezznar the Black Spider
+creature/night_hag/nom,Night Hag
+creature/night_locust_wiz/description,"Import Wizardry V : PV 4d4+4 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Flying Creature.
+On hit, chance for:sleep"
+creature/night_locust_wiz/nom,Night Locust
+creature/night_locust_wiz/nom_inconnu,Flying Creature
+creature/nightmare/nom,Nightmare
+creature/nightmare_wiz/description,"Import Wizardry V : PV 6d6+6 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Demonic Steed.
+Breath attack(50%, Fire)"
+creature/nightmare_wiz/nom,Nightmare
+creature/nightmare_wiz/nom_inconnu,Demonic Steed
+creature/nilbog/nom,Nilbog
+creature/noble/nom,Noble
+creature/nothic/nom,Nothic
+creature/nycaloth/nom,Nycaloth
+creature/ochre_jelly/nom,Ochre Jelly
+creature/octopus/nom,Octopus
+creature/ogre/nom,Ogre
+creature/ogre_zombie/nom,Ogre Zombie
+creature/ogremoch/nom,Ogremoch
+creature/olhydra/nom,Olhydra
+creature/one_eyed_shiver/nom,One-Eyed Shiver
+creature/oni/nom,Oni
+creature/orc/nom,Orc
+creature/orc_blade_of_ilneval/nom,Orc Blade of Ilneval
+creature/orc_claw_of_luthic/nom,Orc Claw of Luthic
+creature/orc_eye_of_gruumsh/nom,Orc Eye of Gruumsh
+creature/orc_hand_of_yurtrus/nom,Orc Hand of Yurtrus
+creature/orc_nurtured_one_of_yurtrus/nom,Orc Nurtured One of Yurtrus
+creature/orc_red_fang_of_shargaas/nom,Orc Red Fang of Shargaas
+creature/orc_war_chief/nom,Orc War Chief
+creature/orcus/nom,Orcus
+creature/oreioth/nom,Oreioth
+creature/oren_yogilvy/nom,Oren Yogilvy
+creature/orog/nom,Orog
+creature/otyugh/nom,Otyugh
+creature/outerbeast_ps4/nom,Outerbeast
+creature/owl/nom,Owl
+creature/owlbear/nom,Owlbear
+creature/owltalon_ps4/nom,Owltalon
+creature/ox/nom,Ox
+creature/pale_warrior_wiz/description,"Import Wizardry V : PV 1d5+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +1, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Skeleton."
+creature/pale_warrior_wiz/nom,Pale Warrior
+creature/pale_warrior_wiz/nom_inconnu,Skeleton
+creature/panther/nom,Panther
+creature/pegasus/nom,Pegasus
+creature/pentadrone/nom,Pentadrone
+creature/peryton/nom,Peryton
+creature/phantom_ps4/nom,Phantom
+creature/phantom_warrior/nom,Phantom Warrior
+creature/pharblex_spattergoo/nom,Pharblex Spattergoo
+creature/phase_spider/nom,Phase Spider
+creature/phoenix_wiz/description,"Import Wizardry V : PV 16d3+106 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
+MagicResist du fichier : 75/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Bird of Flames.
+Breath attack(60%, Fire) Regen 10hp per round"
+creature/phoenix_wiz/nom,Phoenix
+creature/phoenix_wiz/nom_inconnu,Bird of Flames
+creature/pidlwick_ii/nom,Pidlwick II
+creature/piercer/nom,Piercer
+creature/piercer_ps4/nom,Piercer
+creature/pink_mushroom_wiz/description,"Import Wizardry V : PV 3d2+0 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Toadstool.
+Breath attack(50%, Sleep)"
+creature/pink_mushroom_wiz/nom,Pink Mushroom
+creature/pink_mushroom_wiz/nom_inconnu,Toadstool
+creature/pit_fiend/nom,Pit Fiend
+creature/pit_fiend_wiz/description,"Import Wizardry V : PV 15d5+27 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 2 attaques.
+MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Greater Fiend.
+Spells(75%):M5 Can call for help(20%)
+Regen 2hp per round"
+creature/pit_fiend_wiz/nom,Pit Fiend
+creature/pit_fiend_wiz/nom_inconnu,Greater Fiend
+creature/pixie/nom,Pixie
+creature/planetar/nom,Planetar
+creature/plesiosaurus/nom,Plesiosaurus
+creature/poisonous_snake/nom,Poisonous Snake
+creature/polar_bear/nom,Polar Bear
+creature/poltergeist/nom,Poltergeist
+creature/pony/nom,Pony
+creature/priest/nom,Priest
+creature/profound_darkness_i_ps4/nom,Profound Darkness I
+creature/profound_darkness_ii_ps4/nom,Profound Darkness II
+creature/profound_darkness_iii_ps4/nom,Profound Darkness III
+creature/prophallus_ps4/nom,Prophallus
+creature/protect_bit_ps4/nom,Protect Bit
+creature/pseudodragon/nom,Pseudodragon
+creature/psionic_wiz/description,"Import Wizardry V : PV 14d4+36 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +8, 2 attaques.
+MagicResist du fichier : 75/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Man.
+On hit, chance for:drain IQ
+Spells(20%):M5
+Regen 2hp per round"
+creature/psionic_wiz/nom,Psionic
+creature/psionic_wiz/nom_inconnu,Strange Man
+creature/pteranodon/nom,Pteranodon
+creature/purple_worm/nom,Purple Worm
+creature/purple_wormling/nom,Purple Wormling
+creature/quack_wiz/description,"Import Wizardry V : PV 10d2+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Duck in Robes.
+Spells(80%):M5 Can steal(50%)"
+creature/quack_wiz/nom,Quack
+creature/quack_wiz/nom_inconnu,Duck in Robes
+creature/quadrone/nom,Quadrone
+creature/quaggoth/nom,Quaggoth
+creature/quaggoth_spore_servant/nom,Quaggoth Spore Servant
+creature/quaggoth_thonot/nom,Quaggoth Thonot
+creature/quasimodo_wiz/description,"Import Wizardry V : PV 12d6+36 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +7, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Quasimodo.
+Can steal(35%)"
+creature/quasimodo_wiz/nom,Quasimodo
+creature/quasimodo_wiz/nom_inconnu,Quasimodo
+creature/quasit/nom,Quasit
+creature/quetzalcoatlus/nom,Quetzalcoatlus
+creature/qui_sang_monk_wiz/description,"Import Wizardry V : PV 8d3+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Solemn Figure.
+On hit, chance for:instant death
+Spells(50%):C2"
+creature/qui_sang_monk_wiz/nom,Qui-Sang Monk
+creature/qui_sang_monk_wiz/nom_inconnu,Solemn Figure
+creature/quickling/nom,Quickling
+creature/quipper/nom,Quipper
+creature/radhin_ps4/nom,Radhin
+creature/rahadin/nom,Rahadin
+creature/rajago_ps4/nom,Rajago
+creature/rakshasa/nom,Rakshasa
+creature/rat/nom,Rat
+creature/rath_modar/nom,Rath Modar
+creature/raven/nom,Raven
+creature/raven_wiz/description,"Import Wizardry V : PV 2d3+2 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Flying Creature.
+On hit, chance for:paralyze"
+creature/raven_wiz/nom,Raven
+creature/raven_wiz/nom_inconnu,Flying Creature
+creature/razerblast/nom,Razerblast
+creature/red_dragon_wyrmling/nom,Red Dragon Wyrmling
+creature/red_guard_drake/nom,Red Guard Drake
+creature/red_mole_ps4/nom,Red Mole
+creature/red_slaad/nom,Red Slaad
+creature/redbrand_ruffian/nom,Redbrand Ruffian
+creature/redcap/nom,Redcap
+creature/reef_shark/nom,Reef Shark
+creature/remorhaz/nom,Remorhaz
+creature/revenant/nom,Revenant
+creature/rezmir/nom,Rezmir
+creature/rhinoceros/nom,Rhinoceros
+creature/rictavio/nom,Rictavio
+creature/riding_horse/nom,Riding Horse
+creature/ripper_ps4/nom,Ripper
+creature/roc/nom,Roc
+creature/ropav_dica_wiz/description,"Import Wizardry V : PV 14d4+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +8, 2 attaques.
+MagicResist du fichier : 35/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Mist.
+On hit, chance for:paralyze, armor destroyed"
+creature/ropav_dica_wiz/nom,Ropav Dica
+creature/ropav_dica_wiz/nom_inconnu,Strange Mist
+creature/roper/nom,Roper
+creature/roth/nom,Rothé
+creature/rotted_vapor_wiz/description,"Import Wizardry V : PV 5d4+7 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 35/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Mist.
+On hit, chance for:sleep, poison
+Regen 3hp per round"
+creature/rotted_vapor_wiz/nom,Rotted Vapor
+creature/rotted_vapor_wiz/nom_inconnu,Strange Mist
+creature/royal_guard_wiz/description,"Import Wizardry V : PV 7d5+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man of Arms.
+Can call for help(35%)"
+creature/royal_guard_wiz/nom,Royal Guard
+creature/royal_guard_wiz/nom_inconnu,Man of Arms
+creature/royal_lady_wiz/description,"Import Wizardry V : PV 9d2+14 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Royal Lady.
+Spells(100%):M4"
+creature/royal_lady_wiz/nom,Royal Lady
+creature/royal_lady_wiz/nom_inconnu,Royal Lady
+creature/royal_lord_wiz/description,"Import Wizardry V : PV 10d3+16 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Regal Figure.
+Spells(70%):C5"
+creature/royal_lord_wiz/nom,Royal Lord
+creature/royal_lord_wiz/nom_inconnu,Regal Figure
+creature/rug_of_smothering/nom,Rug of Smothering
+creature/rust_monster/nom,Rust Monster
+creature/sa_lews_ps4/nom,Sa-Lews
+creature/saber_toothed_tiger/nom,Saber-Toothed Tiger
+creature/sacred_stone_monk/nom,Sacred Stone Monk
+creature/sahuagin/nom,Sahuagin
+creature/sahuagin_baron/nom,Sahuagin Baron
+creature/sahuagin_priestess/nom,Sahuagin Priestess
+creature/salamander/nom,Salamander
+creature/samurai_wiz/description,"Import Wizardry V : PV 7d3+10 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man of Swords.
+Spells(50%):M2"
+creature/samurai_wiz/nom,Samurai
+creature/samurai_wiz/nom_inconnu,Man of Swords
+creature/sand_newt_ps4/nom,Sand Newt
+creature/sand_worm_ps4/nom,Sand Worm
+creature/satminion_ps4/nom,SatMinion
+creature/satyr/nom,Satyr
+creature/scarecrow/nom,Scarecrow
+creature/scarecrow_wiz/description,"Import Wizardry V : PV 3d3+7 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man of Straw."
+creature/scarecrow_wiz/nom,Scarecrow
+creature/scarecrow_wiz/nom_inconnu,Man of Straw
+creature/scorpion/nom,Scorpion
+creature/scorpion_wiz/description,"Import Wizardry V : PV 4d4+2 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Creeping Thing.
+On hit, chance for:poison"
+creature/scorpion_wiz/nom,Scorpion
+creature/scorpion_wiz/nom_inconnu,Creeping Thing
+creature/scorpirus_ps4/nom,Scorpirus
+creature/scout/nom,Scout
+creature/sea_cobra_wiz/description,"Import Wizardry V : PV 4d6+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Sea Cobra.
+Can call for help(15%)"
+creature/sea_cobra_wiz/nom,Sea Cobra
+creature/sea_cobra_wiz/nom_inconnu,Sea Cobra
+creature/sea_hag/nom,Sea Hag
+creature/sea_horse/nom,Sea Horse
+creature/sea_spawn/nom,Sea Spawn
+creature/seeker_ps4/nom,Seeker
+creature/sensor_bit_ps4/nom,Sensor Bit
+creature/servant_ps4/nom,Servant
+creature/severin/nom,Severin
+creature/shadow/nom,Shadow
+creature/shadow_demon/nom,Shadow Demon
+creature/shadow_mastiff/nom,Shadow Mastiff
+creature/shadow_ps4/nom,Shadow
+creature/shadowsaber_ps4/nom,Shadowsaber
+creature/shalvus_martholio/nom,Shalvus Martholio
+creature/shambling_mound/nom,Shambling Mound
+creature/shiegetzu_wiz/description,"Import Wizardry V : PV 8d6+24 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Mist.
+On hit, chance for:poison, paralyze
+Regen 4hp per round"
+creature/shiegetzu_wiz/nom,Shiegetzu
+creature/shiegetzu_wiz/nom_inconnu,Strange Mist
+creature/shield_guardian/nom,Shield Guardian
+creature/shoalar_quanderil/nom,Shoalar Quanderil
+creature/shoosuva/nom,Shoosuva
+creature/shrieker/nom,Shrieker
+creature/shrieker_ps4/nom,Shrieker
+creature/shugenja_wiz/description,"Import Wizardry V : PV 6d2+10 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Mystic.
+Spells(100%):M3"
+creature/shugenja_wiz/nom,Shugenja
+creature/shugenja_wiz/nom_inconnu,Mystic
+creature/sildar_hallwinter/nom,Sildar Hallwinter
+creature/silent_knight_wiz/description,"Import Wizardry V : PV 16d4+72 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 4 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Armor."
+creature/silent_knight_wiz/nom,Silent Knight
+creature/silent_knight_wiz/nom_inconnu,Man in Armor
+creature/silvalt_ps4/nom,Silvalt
+creature/silver_dragon_wyrmling/nom,Silver Dragon Wyrmling
+creature/sir_baric_nylef/nom,Sir Baric Nylef
+creature/sirac_of_suzail/nom,Sirac of Suzail
+creature/siren386_ps4/nom,Siren386
+creature/skeleton/nom,Skeleton
+creature/skeleton/nom_inconnu,Ossements animés
+creature/skeleton_wiz/description,"Import Wizardry V : PV 2d6+6 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 2 attaques.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Skeleton."
+creature/skeleton_wiz/nom,Skeleton
+creature/skeleton_wiz/nom_inconnu,Skeleton
+creature/sky_tiara_ps4/nom,Sky Tiara
+creature/skyweaver/nom,Skyweaver
+creature/slaad_tadpole/nom,Slaad Tadpole
+creature/slave_ps4/nom,Slave
+creature/slithering_tracker/nom,Slithering Tracker
+creature/smoke_demon_wiz/description,"Import Wizardry V : PV 7d3+18 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ghostly Figure.
+Spells(90%):C3 Can call for help(10%)
+Regen 3hp per round"
+creature/smoke_demon_wiz/nom,Smoke Demon
+creature/smoke_demon_wiz/nom_inconnu,Ghostly Figure
+creature/smoke_mephit/nom,Smoke Mephit
+creature/snow_cat_wiz/description,"Import Wizardry V : PV 8d8+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Animal."
+creature/snow_cat_wiz/nom,Snow Cat
+creature/snow_cat_wiz/nom_inconnu,Strange Animal
+creature/snow_mole_ps4/nom,Snow Mole
+creature/snow_slug_ps4/nom,Snow Slug
+creature/snow_worm_ps4/nom,Snow Worm
+creature/solar/nom,Solar
+creature/soldierfiend_ps4/nom,Soldierfiend
+creature/spawn_of_kyuss/nom,Spawn of Kyuss
+creature/speard_ps4/nom,Speard
+creature/spectator/nom,Spectator
+creature/specter/nom,Specter
+creature/spector_ps4/nom,Spector
+creature/spectre_wiz/description,"Import Wizardry V : PV 9d5+20 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ghostly Figure.
+On hit, chance for:level drain(2), paralyze"
+creature/spectre_wiz/nom,Spectre
+creature/spectre_wiz/nom_inconnu,Ghostly Figure
+creature/spelunker_wiz/description,"Import Wizardry V : PV 3d7+8 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Small Figure.
+On hit, chance for:sleep
+Spells(50%):M2"
+creature/spelunker_wiz/nom,Spelunker
+creature/spelunker_wiz/nom_inconnu,Small Figure
+creature/spider/nom,Spider
+creature/spined_devil/nom,Spined Devil
+creature/spirit_naga/nom,Spirit Naga
+creature/sprite/nom,Sprite
+creature/spy/nom,Spy
+creature/star_drone_ps4/nom,Star Drone
+creature/steam_mephit/nom,Steam Mephit
+creature/stegosaurus/nom,Stegosaurus
+creature/stench_kow/nom,Stench Kow
+creature/stilette_wiz/description,"Import Wizardry V : PV 2d4+4 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Creeping Thing."
+creature/stilette_wiz/nom,Stilette
+creature/stilette_wiz/nom_inconnu,Creeping Thing
+creature/stirge/nom,Stirge
+creature/stone_giant/nom,Stone Giant
+creature/stone_giant_dreamwalker/nom,Stone Giant Dreamwalker
+creature/stone_golem/nom,Stone Golem
+creature/stoneheads_ps4/nom,Stoneheads
+creature/stonemelder/nom,Stonemelder
+creature/storm_giant/nom,Storm Giant
+creature/storm_giant_quintessent/nom,Storm Giant Quintessent
+creature/strahd_s_animated_armor/nom,Strahd's Animated Armor
+creature/strahd_von_zarovich/nom,Strahd von Zarovich
+creature/strahd_zombie/nom,Strahd Zombie
+creature/succubus_incubus/nom,Succubus/Incubus
+creature/swamp_thing_wiz/description,"Import Wizardry V : PV 11d6+6 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 55/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Thing.
+On hit, chance for:poison
+Breath attack(60%, Sleep)"
+creature/swamp_thing_wiz/nom,Swamp Thing
+creature/swamp_thing_wiz/nom_inconnu,Strange Thing
+creature/swarm_of_bats/nom,Swarm of Bats
+creature/swarm_of_beetles/nom,Swarm of Beetles
+creature/swarm_of_centipedes/nom,Swarm of Centipedes
+creature/swarm_of_cranium_rats/nom,Swarm of Cranium Rats
+creature/swarm_of_insects/nom,Swarm of Insects
+creature/swarm_of_poisonous_snakes/nom,Swarm of Poisonous Snakes
+creature/swarm_of_quippers/nom,Swarm of Quippers
+creature/swarm_of_rats/nom,Swarm of Rats
+creature/swarm_of_ravens/nom,Swarm of Ravens
+creature/swarm_of_rot_grubs/nom,Swarm of Rot Grubs
+creature/swarm_of_spiders/nom,Swarm of Spiders
+creature/swarm_of_wasps/nom,Swarm of Wasps
+creature/swashbuckler/nom,Swashbuckler
+creature/sweeper_ps4/nom,Sweeper
+creature/talis_the_white/nom,Talis the White
+creature/tanarukk/nom,Tanarukk
+creature/tarantella_ps4/nom,Tarantella
+creature/tarrasque/nom,Tarrasque
+creature/tech_master_ps4/nom,Tech Master
+creature/tech_plant_ps4/nom,Tech Plant
+creature/tech_user_ps4/nom,Tech User
+creature/the_beast_wiz/description,"Import Wizardry V : PV 14d5+134 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Beast.
+Regen 4hp per round"
+creature/the_beast_wiz/nom,The Beast
+creature/the_beast_wiz/nom_inconnu,The Beast
+creature/the_beauty_wiz/description,"Import Wizardry V : PV 14d2+32 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +8, 1 attaque.
+MagicResist du fichier : 89/89 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Beauty.
+On hit, chance for:sleep
+Spells(75%):C3
+Regen 4hp per round"
+creature/the_beauty_wiz/nom,The Beauty
+creature/the_beauty_wiz/nom_inconnu,The Beauty
+creature/the_copper_demon_wiz/description,"Import Wizardry V : PV 10d4+76 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 75/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Copper Demon.
+Spells(75%):M5
+Breath attack(60%, Fire) Regen 4hp per round"
+creature/the_copper_demon_wiz/nom,The Copper Demon
+creature/the_copper_demon_wiz/nom_inconnu,The Copper Demon
+creature/the_dejin_wind_king_wiz/description,"Import Wizardry V : PV 10d5+85 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +6, 2 attaques.
+MagicResist du fichier : 45/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Dejin Wind King.
+Spells(75%):C5"
+creature/the_dejin_wind_king_wiz/nom,The Dejin Wind King
+creature/the_dejin_wind_king_wiz/nom_inconnu,The Dejin Wind King
+creature/the_duck_of_sparks_wiz/description,"Import Wizardry V : PV 10d2+24 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
+MagicResist du fichier : 25/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Duck of Sparks.
+Spells(90%):M4"
+creature/the_duck_of_sparks_wiz/nom,The Duck of Sparks
+creature/the_duck_of_sparks_wiz/nom_inconnu,The Duck of Sparks
+creature/the_gatekeeper_wiz/description,"Import Wizardry V : PV 24d1+440 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 5 attaques.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The GateKeeper.
+Spells(100%):M6/C6
+Regen 8hp per round"
+creature/the_gatekeeper_wiz/nom,The GateKeeper
+creature/the_gatekeeper_wiz/nom_inconnu,The GateKeeper
+creature/the_guardian_wiz/description,"Import Wizardry V : PV 6d3+42 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 3 attaques.
+MagicResist du fichier : 50/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Guardian.
+On hit, chance for:instant death
+Spells(50%):M3"
+creature/the_guardian_wiz/nom,The Guardian
+creature/the_guardian_wiz/nom_inconnu,The Guardian
+creature/the_hurkle_beast_wiz/description,"Import Wizardry V : PV 5d3+26 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Hurkle Beast.
+On hit, chance for:poison, paralyze"
+creature/the_hurkle_beast_wiz/nom,The Hurkle Beast
+creature/the_hurkle_beast_wiz/nom_inconnu,The Hurkle Beast
+creature/the_kanzi_fire_king_wiz/description,"Import Wizardry V : PV 16d3+66 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
+MagicResist du fichier : 45/65 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Kanzi Fire King.
+Spells(50%):M4
+Breath attack(50%, Fire)"
+creature/the_kanzi_fire_king_wiz/nom,The Kanzi Fire King
+creature/the_kanzi_fire_king_wiz/nom_inconnu,The Kanzi Fire King
+creature/the_laughing_kettle_wiz/description,"Import Wizardry V : PV 24d1+34 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +13, 1 attaque.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Laughing Kettle.
+On hit, chance for:level drain(1), drain luck, sleep, poison, paralyze, instant death
+Spells(50%):M5/C5
+Breath attack(60%, Earth/Stone) Regen 4hp per round"
+creature/the_laughing_kettle_wiz/nom,The Laughing Kettle
+creature/the_laughing_kettle_wiz/nom_inconnu,The Laughing Kettle
+creature/the_loon_wiz/description,"Import Wizardry V : PV 32d1+331 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +17, 5 attaques.
+MagicResist du fichier : 100/100 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Loon.
+On hit, chance for:paralyze, instant death
+Spells(75%):M7
+Regen 4hp per round"
+creature/the_loon_wiz/nom,The Loon
+creature/the_loon_wiz/nom_inconnu,The Loon
+creature/the_lord_of_clubs_wiz/description,"Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaques.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Lord of Clubs.
+On hit, chance for:instant death
+Breath attack(60%, Earth/Stone)"
+creature/the_lord_of_clubs_wiz/nom,The Lord of Clubs
+creature/the_lord_of_clubs_wiz/nom_inconnu,The Lord of Clubs
+creature/the_lord_of_diamonds_wiz/description,"Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaques.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Lord of Diamonds.
+On hit, chance for:instant death
+Breath attack(60%, Fire)"
+creature/the_lord_of_diamonds_wiz/nom,The Lord of Diamonds
+creature/the_lord_of_diamonds_wiz/nom_inconnu,The Lord of Diamonds
+creature/the_lord_of_hearts_wiz/description,"Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaques.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Lord of Hearts.
+On hit, chance for:instant death
+Breath attack(60%, Frost)"
+creature/the_lord_of_hearts_wiz/nom,The Lord of Hearts
+creature/the_lord_of_hearts_wiz/nom_inconnu,The Lord of Hearts
+creature/the_lord_of_spades_wiz/description,"Import Wizardry V : PV 24d1+280 (fidèle), AC -8 du fichier (convertie par 20 - AC), ToHit +13, 6 attaques.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Lord of Spades.
+On hit, chance for:instant death
+Breath attack(60%, Poison)"
+creature/the_lord_of_spades_wiz/nom,The Lord of Spades
+creature/the_lord_of_spades_wiz/nom_inconnu,The Lord of Spades
+creature/the_mad_stomper_wiz/description,"Import Wizardry V : PV 10d3+90 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 25/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Mad Stomper.
+On hit, chance for:armor destroyed"
+creature/the_mad_stomper_wiz/nom,The Mad Stomper
+creature/the_mad_stomper_wiz/nom_inconnu,The Mad Stomper
+creature/the_mighty_yog_wiz/description,"Import Wizardry V : PV 12d2+124 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
+MagicResist du fichier : 25/55 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Mighty Yog.
+On hit, chance for:paralyze"
+creature/the_mighty_yog_wiz/nom,The Mighty Yog
+creature/the_mighty_yog_wiz/nom_inconnu,The Mighty Yog
+creature/the_pudding_king/nom,The Pudding King
+creature/the_robuna_ice_king_wiz/description,"Import Wizardry V : PV 10d3+90 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +6, 3 attaques.
+MagicResist du fichier : 65/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Robuna Ice King.
+Spells(75%):M6
+Breath attack(60%, Frost)"
+creature/the_robuna_ice_king_wiz/nom,The Robuna Ice King
+creature/the_robuna_ice_king_wiz/nom_inconnu,The Robuna Ice King
+creature/the_ruby_warlock_wiz/description,"Import Wizardry V : PV 6d2+24 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Ruby Warlock.
+Spells(100%):M4"
+creature/the_ruby_warlock_wiz/nom,The Ruby Warlock
+creature/the_ruby_warlock_wiz/nom_inconnu,The Ruby Warlock
+creature/the_s_o_r_n_wiz/description,"Import Wizardry V : PV 24d1+74 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +13, 2 attaques.
+MagicResist du fichier : 50/85 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The S O R N.
+On hit, chance for:level drain(2), drain luck, poison, instant death
+Spells(90%):M7/C7
+Regen 2hp per round"
+creature/the_s_o_r_n_wiz/nom,The S O R N
+creature/the_s_o_r_n_wiz/nom_inconnu,The S O R N
+creature/the_sly_woman_wiz/description,"Import Wizardry V : PV 3d3+16 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Sly Woman.
+On hit, chance for:sleep
+Spells(75%):M3
+Regen 1hp per round"
+creature/the_sly_woman_wiz/nom,The Sly Woman
+creature/the_sly_woman_wiz/nom_inconnu,The Sly Woman
+creature/the_snatch_wiz/description,"Import Wizardry V : PV 14d2+48 (fidèle), AC -3 du fichier (convertie par 20 - AC), ToHit +8, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Snatch.
+Can steal(80%)"
+creature/the_snatch_wiz/nom,The Snatch
+creature/the_snatch_wiz/nom_inconnu,The Snatch
+creature/the_zana_fire_queen_wiz/description,"Import Wizardry V : PV 16d2+97 (fidèle), AC -4 du fichier (convertie par 20 - AC), ToHit +9, 2 attaques.
+MagicResist du fichier : 65/75 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : The Zana Fire Queen.
+Spells(35%):M4
+Breath attack(70%, Fire) Regen 5hp per round"
+creature/the_zana_fire_queen_wiz/nom,The Zana Fire Queen
+creature/the_zana_fire_queen_wiz/nom_inconnu,The Zana Fire Queen
+creature/thief_wiz/description,"Import Wizardry V : PV 8d4+8 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Thief.
+Can steal(70%)"
+creature/thief_wiz/nom,Thief
+creature/thief_wiz/nom_inconnu,Thief
+creature/thorny/nom,Thorny
+creature/thri_kreen/nom,Thri-kreen
+creature/thri_kreen_psionic/nom,Thri-kreen (Psionic)
+creature/thug/nom,Thug
+creature/thurl_merosska/nom,Thurl Merosska
+creature/tiamat/nom,Tiamat
+creature/tiger/nom,Tiger
+creature/tiger_wiz/description,"Import Wizardry V : PV 5d4+12 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +3, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Strange Animal."
+creature/tiger_wiz/nom,Tiger
+creature/tiger_wiz/nom_inconnu,Strange Animal
+creature/tlincalli/nom,Tlincalli
+creature/toadstool_ps4/nom,Toadstool
+creature/toga_llama_wiz/description,"Import Wizardry V : PV 6d3+12 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Animal in Robes.
+Spells(100%):C4"
+creature/toga_llama_wiz/nom,Toga Llama
+creature/toga_llama_wiz/nom_inconnu,Animal in Robes
+creature/tower_ps4/nom,Tower
+creature/tracer_ps4/nom,Tracer
+creature/transmuter/nom,Transmuter
+creature/trapper/nom,Trapper
+creature/treant/nom,Treant
+creature/tree_blight/nom,Tree Blight
+creature/tressym/nom,Tressym
+creature/tribal_warrior/nom,Tribal Warrior
+creature/triceratops/nom,Triceratops
+creature/tridrone/nom,Tridrone
+creature/triton_wiz/description,"Import Wizardry V : PV 8d6+12 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 15/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Sub-Mariner.
+On hit, chance for:poison"
+creature/triton_wiz/nom,Triton
+creature/triton_wiz/nom_inconnu,Sub-Mariner
+creature/troglodyte/nom,Troglodyte
+creature/troglodyte_champion_of_laogzed/nom,Troglodyte Champion of Laogzed
+creature/troglodyte_wiz/description,"Import Wizardry V : PV 8d5+20 (fidèle), AC 9 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Caveman."
+creature/troglodyte_wiz/nom,Troglodyte
+creature/troglodyte_wiz/nom_inconnu,Caveman
+creature/troll/nom,Troll
+creature/troll_wiz/description,"Import Wizardry V : PV 2d2+2 (fidèle), AC 10 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ugly Humanoid."
+creature/troll_wiz/nom,Troll
+creature/troll_wiz/nom_inconnu,Ugly Humanoid
+creature/twig_blight/nom,Twig Blight
+creature/twinarms_ps4/nom,Twinarms
+creature/tyrannosaurus_rex/nom,Tyrannosaurus Rex
+creature/ulitharid/nom,Ulitharid
+creature/ultroloth/nom,Ultroloth
+creature/umber_hulk/nom,Umber Hulk
+creature/unicorn/nom,Unicorn
+creature/uthgardt_shaman/nom,Uthgardt Shaman
+creature/vampire/nom,Vampire
+creature/vampire_spawn/nom,Vampire Spawn
+creature/vampire_spellcaster/nom,Vampire Spellcaster
+creature/vampire_warrior/nom,Vampire Warrior
+creature/vampire_wiz/description,"Import Wizardry V : PV 10d3+19 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +6, 1 attaque.
+MagicResist du fichier : 35/45 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(1), paralyze
+Spells(50%):M4
+Regen 1hp per round"
+creature/vampire_wiz/nom,Vampire
+creature/vampire_wiz/nom_inconnu,Dark Shadow
+creature/vampiric_ixitxachitl/nom,Vampiric Ixitxachitl
+creature/vampiric_ixitxachitl_cleric/nom,Vampiric Ixitxachitl Cleric
+creature/vanifer/nom,Vanifer
+creature/vargouille/nom,Vargouille
+creature/vegepygmy/nom,Vegepygmy
+creature/vegepygmy_chief/nom,Vegepygmy Chief
+creature/velociraptor/nom,Velociraptor
+creature/veteran/nom,Veteran
+creature/vile_man_wiz/description,"Import Wizardry V : PV 8d4+43 (fidèle), AC -2 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 45/55 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Demonic Figure.
+On hit, chance for:level drain(2), paralyze
+Spells(75%):M5
+Regen 3hp per round"
+creature/vile_man_wiz/nom,Vile Man
+creature/vile_man_wiz/nom_inconnu,Demonic Figure
+creature/vile_woman_wiz/description,"Import Wizardry V : PV 6d3+27 (fidèle), AC 0 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 35/55 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Demonic Figure.
+On hit, chance for:level drain(1)
+Spells(75%):C4
+Regen 3hp per round"
+creature/vile_woman_wiz/nom,Vile Woman
+creature/vile_woman_wiz/nom_inconnu,Demonic Figure
+creature/vine_blight/nom,Vine Blight
+creature/violet_fungus/nom,Violet Fungus
+creature/vladimir_horngaard/nom,Vladimir Horngaard
+creature/vorpalsphere_ps4/nom,Vorpalsphere
+creature/vrock/nom,Vrock
+creature/vulture/nom,Vulture
+creature/war_priest/nom,War Priest
+creature/warhorse/nom,Warhorse
+creature/warhorse_skeleton/nom,Warhorse Skeleton
+creature/warlock_of_the_archfey/nom,Warlock of the Archfey
+creature/warlock_of_the_fiend/nom,Warlock of the Fiend
+creature/warlock_of_the_great_old_one/nom,Warlock of the Great Old One
+creature/warlock_wiz/description,"Import Wizardry V : PV 8d2+12 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Man in Robes.
+Spells(100%):M4"
+creature/warlock_wiz/nom,Warlock
+creature/warlock_wiz/nom_inconnu,Man in Robes
+creature/warlord/nom,Warlord
+creature/warren286_ps4/nom,Warren286
+creature/water_elemental/nom,Water Elemental
+creature/water_elemental_myrmidon/nom,Water Elemental Myrmidon
+creature/water_elemental_wiz/description,"Import Wizardry V : PV 12d4+40 (fidèle), AC 2 du fichier (convertie par 20 - AC), ToHit +7, 1 attaque.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Storming Sea.
+Breath attack(60%, Frost)"
+creature/water_elemental_wiz/nom,Water Elemental
+creature/water_elemental_wiz/nom_inconnu,Storming Sea
+creature/water_weird/nom,Water Weird
+creature/weasel/nom,Weasel
+creature/werebat_wiz/description,"Import Wizardry V : PV 3d3+9 (fidèle), AC 6 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Werebat.
+On hit, chance for:poison"
+creature/werebat_wiz/nom,Werebat
+creature/werebat_wiz/nom_inconnu,Werebat
+creature/werebear/nom,Werebear
+creature/wereboar/nom,Wereboar
+creature/wereboar_wiz/description,"Import Wizardry V : PV 6d4+26 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +4, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Beast."
+creature/wereboar_wiz/nom,Wereboar
+creature/wereboar_wiz/nom_inconnu,Dark Beast
+creature/wererat/nom,Wererat
+creature/wereraven/nom,Wereraven
+creature/weretiger/nom,Weretiger
+creature/werewolf/nom,Werewolf
+creature/werewolf_wiz/description,"Import Wizardry V : PV 8d5+16 (fidèle), AC 1 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Hairy Man.
+On hit, chance for:poison, paralyze"
+creature/werewolf_wiz/nom,Werewolf
+creature/werewolf_wiz/nom_inconnu,Hairy Man
+creature/whistle_ps4/nom,Whistle
+creature/white_dragon_wyrmling/nom,White Dragon Wyrmling
+creature/white_guard_drake/nom,White Guard Drake
+creature/white_mushroom_wiz/description,"Import Wizardry V : PV 8d2+8 (fidèle), AC 7 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
+MagicResist du fichier : 50/50 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Toadstool.
+On hit, chance for:poison
+Breath attack(50%, Poison)"
+creature/white_mushroom_wiz/nom,White Mushroom
+creature/white_mushroom_wiz/nom_inconnu,Toadstool
+creature/wiggan_nettlebee/nom,Wiggan Nettlebee
+creature/wight/nom,Wight
+creature/wight_wiz/description,"Import Wizardry V : PV 7d7+2 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +4, 1 attaque.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(1), paralyze
+Regen 2hp per round"
+creature/wight_wiz/nom,Wight
+creature/wight_wiz/nom_inconnu,Dark Shadow
+creature/wiley_puppy_wiz/description,"Import Wizardry V : PV 4d2+8 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +3, 1 attaque.
+MagicResist du fichier : 0/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Beast.
+Breath attack(85%, Fire)"
+creature/wiley_puppy_wiz/nom,Wiley Puppy
+creature/wiley_puppy_wiz/nom_inconnu,Dark Beast
+creature/will_o_wisp/nom,Will-o'-Wisp
+creature/will_o_wisp_wiz/description,"Import Wizardry V : PV 9d2+27 (fidèle), AC -12 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
+MagicResist du fichier : 99/99 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Blue Glow.
+Regen 2hp per round"
+creature/will_o_wisp_wiz/nom,Will O' Wisp
+creature/will_o_wisp_wiz/nom_inconnu,Blue Glow
+creature/windharrow/nom,Windharrow
+creature/winged_kobold/nom,Winged Kobold
+creature/winter_wolf/nom,Winter Wolf
+creature/wiredine_ps4/nom,Wiredine
+creature/wolf/nom,Wolf
+creature/wood_woad/nom,Wood Woad
+creature/worg/nom,Worg
+creature/worker_pod_ps4/nom,Worker Pod
+creature/wraith/nom,Wraith
+creature/wraith_wiz/description,"Import Wizardry V : PV 8d6+14 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 1 attaque.
+MagicResist du fichier : 25/35 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dark Shadow.
+On hit, chance for:level drain(1), paralyze
+Regen 6hp per round"
+creature/wraith_wiz/nom,Wraith
+creature/wraith_wiz/nom_inconnu,Dark Shadow
+creature/wyvern/nom,Wyvern
+creature/wyvern_wiz/description,"Import Wizardry V : PV 8d4+24 (fidèle), AC 3 du fichier (convertie par 20 - AC), ToHit +5, 2 attaques.
+MagicResist du fichier : 15/25 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Dragon.
+Breath attack(60%, Fire)"
+creature/wyvern_wiz/nom,Wyvern
+creature/wyvern_wiz/nom_inconnu,Dragon
+creature/xanafalgue_ps4/nom,Xanafalgue
+creature/xe_a_thoul_ps4/nom,Xe-A-Thoul
+creature/xorn/nom,Xorn
+creature/xvart/nom,Xvart
+creature/xvart_speaker/nom,Xvart Speaker
+creature/xvart_warlock_of_raxivort/nom,Xvart Warlock of Raxivort
+creature/yakfolk_priest/nom,Yakfolk Priest
+creature/yakfolk_warrior/nom,Yakfolk Warrior
+creature/yan_c_bin/nom,Yan-C-Bin
+creature/yeenoghu/nom,Yeenoghu
+creature/yestabrod/nom,Yestabrod
+creature/yeth_hound/nom,Yeth Hound
+creature/yeti/nom,Yeti
+creature/yeti_wiz/description,"Import Wizardry V : PV 8d6+62 (fidèle), AC 4 du fichier (convertie par 20 - AC), ToHit +5, 3 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Big White Ape.
+On hit, chance for:paralyze"
+creature/yeti_wiz/nom,Yeti
+creature/yeti_wiz/nom_inconnu,Big White Ape
+creature/yochlol/nom,Yochlol
+creature/yomama_wiz/description,"Import Wizardry V : PV 12d3+18 (fidèle), AC 5 du fichier (convertie par 20 - AC), ToHit +7, 2 attaques.
+MagicResist du fichier : 0/0 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Ornate Man.
+Spells(100%):M5/C5"
+creature/yomama_wiz/nom,Yomama
+creature/yomama_wiz/nom_inconnu,Ornate Man
+creature/young_black_dragon/nom,Young Black Dragon
+creature/young_blue_dragon/nom,Young Blue Dragon
+creature/young_brass_dragon/nom,Young Brass Dragon
+creature/young_bronze_dragon/nom,Young Bronze Dragon
+creature/young_copper_dragon/nom,Young Copper Dragon
+creature/young_gold_dragon/nom,Young Gold Dragon
+creature/young_green_dragon/nom,Young Green Dragon
+creature/young_red_dragon/nom,Young Red Dragon
+creature/young_red_shadow_dragon/nom,Young Red Shadow Dragon
+creature/young_remorhaz/nom,Young Remorhaz
+creature/young_silver_dragon/nom,Young Silver Dragon
+creature/young_white_dragon/nom,Young White Dragon
+creature/yuan_ti_abomination/nom,Yuan-ti Abomination
+creature/yuan_ti_anathema/nom,Yuan-ti Anathema
+creature/yuan_ti_broodguard/nom,Yuan-ti Broodguard
+creature/yuan_ti_malison_type_1/nom,Yuan-ti Malison Type 1
+creature/yuan_ti_malison_type_2/nom,Yuan-ti Malison Type 2
+creature/yuan_ti_malison_type_3/nom,Yuan-ti Malison Type 3
+creature/yuan_ti_mind_whisperer/nom,Yuan-ti Mind Whisperer
+creature/yuan_ti_nightmare_speaker/nom,Yuan-ti Nightmare Speaker
+creature/yuan_ti_pit_master/nom,Yuan-ti Pit Master
+creature/yuan_ti_pureblood/nom,Yuan-ti Pureblood
+creature/zi_liang/nom,Zi Liang
+creature/zio_ps4/nom,Zio
+creature/zios_guard_ps4/nom,Zios Guard
+creature/zol_slug_ps4/nom,Zol Slug
+creature/zombie/nom,Zombie
+creature/zombie_ps4/nom,Zombie
+creature/zombie_wiz/description,"Import Wizardry V : PV 2d3+14 (fidèle), AC 8 du fichier (convertie par 20 - AC), ToHit +2, 1 attaque.
+MagicResist du fichier : 0/15 (le premier chiffre est la RM, le second la résistance aux états).
+Nom d'origine non identifié : Pale Corpse.
+On hit, chance for:sleep"
+creature/zombie_wiz/nom,Zombie
+creature/zombie_wiz/nom_inconnu,Pale Corpse
+creature/zoran_bult_ps4/nom,Zoran Bult
+creature/zuggtmoy/nom,Zuggtmoy

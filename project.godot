@@ -59,6 +59,10 @@ texture={
 "mipmaps/generate": false
 }
 
+[internationalization]
+
+locale/fallback="fr"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

@@ -1,0 +1,617 @@
+keys,fr
+"
+
+Des pas lourds se rapprochent du feu...","
+
+Des pas lourds se rapprochent du feu..."
+"
+%d ressource(s) de camp consommée(s) — il en reste %d.","
+%d ressource(s) de camp consommée(s) — il en reste %d."
+"
+%s est consommé : il quitte le sac.","
+%s est consommé : il quitte le sac."
+"
+La tige a ripé, mais elle tient encore.","
+La tige a ripé, mais elle tient encore."
+"
+Le jour se lève : %s.","
+Le jour se lève : %s."
+"
+Un matériel de bricolage a cassé — il en reste %d.","
+Un matériel de bricolage a cassé — il en reste %d."
+     Recopier %s — %s (%s),     Recopier %s — %s (%s)
+     aucune cible hors combat,     aucune cible hors combat
+   (copié !),   (copié !)
+  %s absorbe %d PV,  %s absorbe %d PV
+  %s absorbe %s,  %s absorbe %s
+  %s bénéficie de %s (%s),  %s bénéficie de %s (%s)
+  %s est déjà à bout de fatigue,  %s est déjà à bout de fatigue
+  %s est délivré (%d état(s) levé(s)),  %s est délivré (%d état(s) levé(s))
+  %s est insensible à %s,  %s est insensible à %s
+  %s est insensible à « %s »,  %s est insensible à « %s »
+  %s est protégé de %s,  %s est protégé de %s
+  %s est protégé par %s,  %s est protégé par %s
+  %s est protégé par %s (%d niveaux de sorts),  %s est protégé par %s (%d niveaux de sorts)
+  %s gagne %d de fatigue (%s),  %s gagne %d de fatigue (%s)
+  %s n'a pas %s dans son sac,  %s n'a pas %s dans son sac
+  %s n'a pas de fatigue à récupérer,  %s n'a pas de fatigue à récupérer
+  %s n'a rien à perdre (%s),  %s n'a rien à perdre (%s)
+  %s n'avait rien à perdre (%s),  %s n'avait rien à perdre (%s)
+  %s n'est pas du type visé (%s),  %s n'est pas du type visé (%s)
+  %s ne peut pas emporter %s : il n'a plus de place,  %s ne peut pas emporter %s : il n'a plus de place
+  %s ne subit aucun dégât (%s),  %s ne subit aucun dégât (%s)
+  %s ne trouve rien (%s),  %s ne trouve rien (%s)
+  %s perd %d %s (%s),  %s perd %d %s (%s)
+  %s perd %s,  %s perd %s
+  %s perd : %s.,  %s perd : %s.
+  %s renvoie %s à son lanceur,  %s renvoie %s à son lanceur
+  %s récupère %d %s,  %s récupère %d %s
+  %s récupère %d PV,  %s récupère %d PV
+  %s récupère %d de fatigue,  %s récupère %d de fatigue
+  %s récupère un emplacement de niveau %d,  %s récupère un emplacement de niveau %d
+  %s résiste à l'effet%s.,  %s résiste à l'effet%s.
+  %s réussit son test de %s (DD %d) : %s.,  %s réussit son test de %s (DD %d) : %s.
+  %s subit %d dégâts (%s%s%s),  %s subit %d dégâts (%s%s%s)
+  %s subit %d dégâts (%s),  %s subit %d dégâts (%s)
+  %s subit %s (%s),  %s subit %s (%s)
+  %s succombe d'un coup !,  %s succombe d'un coup !
+  %s trouve %s,  %s trouve %s
+  Personne ne porte rien qui puisse se perdre.,  Personne ne porte rien qui puisse se perdre.
+  Vous perdez %d po.,  Vous perdez %d po.
+  Vous ramassez %d po.,  Vous ramassez %d po.
+  État inconnu sur %s : %s,  État inconnu sur %s : %s
+"  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, ou son nom affiché, ou son chemin.","  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, ou son nom affiché, ou son chemin."
+ (dont %d de la %s), (dont %d de la %s)
+ (dont %s%s), (dont %s%s)
+ (encore %s), (encore %s)
+ (mort), (mort)
+ (soi), (soi)
+" La nuit, le danger redouble."," La nuit, le danger redouble."
+ [seuil %s], [seuil %s]
+ contre %s, contre %s
+ sur %s, sur %s
+ sur le groupe, sur le groupe
+ sur lui-même, sur lui-même
+ · %d entrées connues : le bouton les proposera., · %d entrées connues : le bouton les proposera.
+ — indisponible, — indisponible
+%.1f kg,%.1f kg
+%d %% de sauvegardes réussies,%d %% de sauvegardes réussies
+%d %s apparaissent,%d %s apparaissent
+%d %s au total,%d %s au total
+%d %s drainés,%d %s drainés
+%d action(s) mineure(s),%d action(s) mineure(s)
+%d action(s) standard,%d action(s) standard
+%d créature(s) n'ont pas pu être posées : le plateau est trop petit.,%d créature(s) n'ont pas pu être posées : le plateau est trop petit.
+%d objets,%d objets
+%d pièces d'or,%d pièces d'or
+%d échec(s) de sauvegarde sur %d : tout le paquet est affecté,%d échec(s) de sauvegarde sur %d : tout le paquet est affecté
+"%s
+
+Qui tente l'épreuve — %s (DD %d) ?","%s
+
+Qui tente l'épreuve — %s (DD %d) ?"
+"%s
+Voir la fiche de %s","%s
+Voir la fiche de %s"
+%s %d | %s %d | %s %d [seuil %d],%s %d | %s %d | %s %d [seuil %d]
+%s %d | %s %s%s | DD %d,%s %d | %s %s%s | DD %d
+%s %s %s sur %s,%s %s %s sur %s
+%s %s sur %s ?,%s %s sur %s ?
+%s %s — la ligne de front se reforme.,%s %s — la ligne de front se reforme.
+%s (seuil %s),%s (seuil %s)
+%s : %s est de nouveau prêt.,%s : %s est de nouveau prêt.
+"%s : %s ne peu%s pas partir d'ici — ni sur un ennemi à portée, ni sur un allié qui en aurait besoin. %s frappe de son attaque de base.","%s : %s ne peu%s pas partir d'ici — ni sur un ennemi à portée, ni sur un allié qui en aurait besoin. %s frappe de son attaque de base."
+%s : au-delà de %s%s,%s : au-delà de %s%s
+%s : de %s à %s%s,%s : de %s à %s%s
+%s : jusqu'à %s%s,%s : jusqu'à %s%s
+%s a déjà agi ce tour-ci.,%s a déjà agi ce tour-ci.
+%s abandonne %s.,%s abandonne %s.
+%s absorbe %d PV (%s),%s absorbe %d PV (%s)
+%s apparaît,%s apparaît
+%s attaque %s (%s),%s attaque %s (%s)
+%s attaque %s : %s,%s attaque %s : %s
+%s attaque la seule cible à portée.,%s attaque la seule cible à portée.
+%s attend.,%s attend.
+%s avance vers %s.,%s avance vers %s.
+%s change d'équipement et perd son tour.,%s change d'équipement et perd son tour.
+"%s cherche l'ombre, mais rien ne s'y prête.","%s cherche l'ombre, mais rien ne s'y prête."
+"%s de marche jusqu'à la porte, puis %s de traversée vers %s.","%s de marche jusqu'à la porte, puis %s de traversée vers %s."
+%s de marche.,%s de marche.
+%s découvre une cache dans %s !,%s découvre une cache dans %s !
+%s désamorce le mécanisme : la dalle ne bougera plus.,%s désamorce le mécanisme : la dalle ne bougera plus.
+%s dévoile sa présence terrifiante !,%s dévoile sa présence terrifiante !
+%s enchaîne %d attaques%s !,%s enchaîne %d attaques%s !
+%s enfonce la porte d'un coup d'épaule.,%s enfonce la porte d'un coup d'épaule.
+%s envoie un ordre de détonation !,%s envoie un ordre de détonation !
+%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser.,%s est des vôtres : c'est une créature du camp d'en face qu'il faut viser.
+%s est déjà dans l'ombre.,%s est déjà dans l'ombre.
+%s est immobilisé par sa charge (%s) : il faut jeter des objets pour avancer.,%s est immobilisé par sa charge (%s) : il faut jeter des objets pour avancer.
+"%s est repéré : %s le garde à l'œil (perception %d).
+%s","%s est repéré : %s le garde à l'œil (perception %d).
+%s"
+%s est à %d case(s) et %s ne porte qu'à %d : approchez-vous par une case bleue.,%s est à %d case(s) et %s ne porte qu'à %d : approchez-vous par une case bleue.
+"%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez.","%s est à %d case(s) et votre allonge en fait %d : approchez-vous par une case bleue, puis frappez."
+"%s est à %d case(s) et votre allonge ne frappe qu'à partir de %d : écartez-vous d'une case bleue, puis frappez.","%s est à %d case(s) et votre allonge ne frappe qu'à partir de %d : écartez-vous d'une case bleue, puis frappez."
+%s et %s fusionnent !,%s et %s fusionnent !
+%s et %s ont échangé leur place.,%s et %s ont échangé leur place.
+%s explose sur %s !,%s explose sur %s !
+%s fait céder la serrure.,%s fait céder la serrure.
+%s fait pousser un gicefalgue de son corps !,%s fait pousser un gicefalgue de son corps !
+%s fait pousser un xanafalgue de son corps !,%s fait pousser un xanafalgue de son corps !
+%s garde %s pour plus tard : aucune case ne prend sa zone d'ici.,%s garde %s pour plus tard : aucune case ne prend sa zone d'ici.
+%s garde %s pour plus tard : aucune cible à %d cases ou moins.,%s garde %s pour plus tard : aucune cible à %d cases ou moins.
+%s invoque la puissance de Dark Force !,%s invoque la puissance de Dark Force !
+%s lance une vague d'énergie noire sur %s !,%s lance une vague d'énergie noire sur %s !
+%s n'a aucun objet utilisable.,%s n'a aucun objet utilisable.
+%s n'a aucun sort à lancer.,%s n'a aucun sort à lancer.
+%s n'a aucune compétence à mettre en œuvre.,%s n'a aucune compétence à mettre en œuvre.
+%s n'a plus d'%s ce tour-ci : action ignorée.,%s n'a plus d'%s ce tour-ci : action ignorée.
+%s n'a plus d'%s ce tour-ci : cette action est refusée.,%s n'a plus d'%s ce tour-ci : cette action est refusée.
+%s n'a plus d'%s ce tour-ci : son action est abandonnée.,%s n'a plus d'%s ce tour-ci : son action est abandonnée.
+%s n'a plus d'%s ce tour-ci.,%s n'a plus d'%s ce tour-ci.
+%s n'a plus d'%s pour « %s » ce tour-ci : rien n'est dépensé.,%s n'a plus d'%s pour « %s » ce tour-ci : rien n'est dépensé.
+%s n'a plus d'%s pour « %s » ce tour-ci.,%s n'a plus d'%s pour « %s » ce tour-ci.
+%s n'a plus d'action standard ce tour-ci.,%s n'a plus d'action standard ce tour-ci.
+%s n'a plus de cible valide !,%s n'a plus de cible valide !
+%s n'a plus de cible à portée !,%s n'a plus de cible à portée !
+%s n'atteint aucun groupe ennemi.,%s n'atteint aucun groupe ennemi.
+%s n'atteint pas un groupe à cette distance.,%s n'atteint pas un groupe à cette distance.
+%s n'est pas de votre camp : c'est à lui d'agir maintenant.,%s n'est pas de votre camp : c'est à lui d'agir maintenant.
+%s n'est plus en état d'agir.,%s n'est plus en état d'agir.
+%s ne bouge plus.,%s ne bouge plus.
+%s ne peut pas agir : %s.,%s ne peut pas agir : %s.
+%s ne peut pas aller plus loin.,%s ne peut pas aller plus loin.
+%s ne peut pas lancer %s : %s.,%s ne peut pas lancer %s : %s.
+%s ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir.,%s ne peut pas prendre %s : ce n'est pas une cible de ce pouvoir.
+%s ne peut pas se prendre pour cible.,%s ne peut pas se prendre pour cible.
+%s ne peut pas utiliser %s.,%s ne peut pas utiliser %s.
+%s ne peut rien faire à %s.,%s ne peut rien faire à %s.
+%s ne prend aucun membre de ce groupe (type visé : %s).,%s ne prend aucun membre de ce groupe (type visé : %s).
+%s ne prend pas %s : ce n'est pas le type visé (%s).,%s ne prend pas %s : ce n'est pas le type visé (%s).
+%s ne trouve aucun allié du type visé.,%s ne trouve aucun allié du type visé.
+%s ne trouve aucun ennemi du type visé.,%s ne trouve aucun ennemi du type visé.
+%s ne trouve aucun groupe contenant une cible du type visé (%s).,%s ne trouve aucun groupe contenant une cible du type visé (%s).
+%s ne trouve aucune cible du type visé.,%s ne trouve aucune cible du type visé.
+%s observe la situation à distance...,%s observe la situation à distance...
+%s occupe déjà l'emplacement d'allié : il faut qu'il soit vide pour en invoquer un autre.,%s occupe déjà l'emplacement d'allié : il faut qu'il soit vide pour en invoquer un autre.
+%s passe en %de position.,%s passe en %de position.
+%s passe en tête de l'équipe.,%s passe en tête de l'équipe.
+%s prend une nouvelle forme !,%s prend une nouvelle forme !
+%s reste à découvert.,%s reste à découvert.
+%s revient à lui !,%s revient à lui !
+%s riposte à %s : %s,%s riposte à %s : %s
+%s résiste à %s.,%s résiste à %s.
+%s résiste à l'état de %s.,%s résiste à l'état de %s.
+%s résiste.,%s résiste.
+%s s'acharne sur le mécanisme sans le comprendre.,%s s'acharne sur le mécanisme sans le comprendre.
+"%s s'arc-boute contre la porte, qui ne bouge pas d'un pouce.","%s s'arc-boute contre la porte, qui ne bouge pas d'un pouce."
+%s s'effondre.,%s s'effondre.
+"%s se fond dans l'ombre : %s ne le voit pas.
+%s","%s se fond dans l'ombre : %s ne le voit pas.
+%s"
+%s se fond dans l'ombre — personne ne le regardait.,%s se fond dans l'ombre — personne ne le regardait.
+%s se glisse dans l'ombre.,%s se glisse dans l'ombre.
+%s se met en posture défensive.,%s se met en posture défensive.
+%s se prépare à frapper : cliquez une créature à portée.,%s se prépare à frapper : cliquez une créature à portée.
+%s se transforme en ver des sables !,%s se transforme en ver des sables !
+%s sort de l'ombre : il est découvert.,%s sort de l'ombre : il est découvert.
+%s subit %d dégâts (%s),%s subit %d dégâts (%s)
+%s subit %d dégâts.,%s subit %d dégâts.
+%s succombe au second effet de %s !,%s succombe au second effet de %s !
+"%s triture la serrure, sans plus de résultat qu'un bruit de métal.","%s triture la serrure, sans plus de résultat qu'un bruit de métal."
+%s utilise %s (%s) !,%s utilise %s (%s) !
+%s utilise Forceflash sur toute l'équipe !,%s utilise Forceflash sur toute l'équipe !
+%s utilise Renforce sur lui-même !,%s utilise Renforce sur lui-même !
+%s utilise son canon à charge !,%s utilise son canon à charge !
+%s vise la seule cible à portée.,%s vise la seule cible à portée.
+%s émet un avertissement !,%s émet un avertissement !
+%s érige sa barrière magique !,%s érige sa barrière magique !
+%s — %d recette%s%s,%s — %d recette%s%s
+"%s — %s ; %s, DD %s (%.0f h)","%s — %s ; %s, DD %s (%.0f h)"
+%s — %s de marche,%s — %s de marche
+%s — aucune route ne mène là,%s — aucune route ne mène là
+%s — le lieu que vous avez quitté,%s — le lieu que vous avez quitté
+"%s — position (%d, %d), face au %s","%s — position (%d, %d), face au %s"
+%s — votre destination,%s — votre destination
+%s — vous êtes ici,%s — vous êtes ici
+"%s, et la marche use %.1f fois plus vite","%s, et la marche use %.1f fois plus vite"
+(unité anéantie),(unité anéantie)
++ Objet trouvé : %s,+ Objet trouvé : %s
++%d temp.,+%d temp.
++%s po,+%s po
+", amortis par sa sauvegarde",", amortis par sa sauvegarde"
+", dans ce donjon",", dans ce donjon"
+", sur cette case",", sur cette case"
+-%s po,-%s po
+"Action gratuite : rien n'est dépensé, le tour reste ouvert.","Action gratuite : rien n'est dépensé, le tour reste ouvert."
+"Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main.","Action prise. Vous pouvez encore vous déplacer, ou « Fin du tour » pour passer la main."
+Activer / Ouvrir (E),Activer / Ouvrir (E)
+Arène par défaut,Arène par défaut
+Attaque,Attaque
+Attaque surprise ! Vous avez surpris les ennemis !,Attaque surprise ! Vous avez surpris les ennemis !
+Au tour de %s,Au tour de %s
+Aucun dégât,Aucun dégât
+"Aucun encombrement : ce jeu compte les objets, il ne les pèse pas.","Aucun encombrement : ce jeu compte les objets, il ne les pèse pas."
+Aucun lieu sélectionné,Aucun lieu sélectionné
+Aucune cible à portée de l'arme de %s !,Aucune cible à portée de l'arme de %s !
+Aucune route ne mène là d'ici.,Aucune route ne mène là d'ici.
+Aucune route ne relie %s à %s.,Aucune route ne relie %s à %s.
+Aucune équipe active.,Aucune équipe active.
+Aucune équipe à faire entrer.,Aucune équipe à faire entrer.
+Autres actions %s,Autres actions %s
+Autres actions (G),Autres actions (G)
+Avancer (flèche ↑ ou %s),Avancer (flèche ↑ ou %s)
+Black wave (powered),Black wave (powered)
+Bourse : %d po.,Bourse : %d po.
+Butin : +%d pièces d'or,Butin : +%d pièces d'or
+CLOSE,CLOSE
+CRITIQUE : %d %s,CRITIQUE : %d %s
+Caché,Caché
+Camp,Camp
+Camp %s,Camp %s
+Camp (C),Camp (C)
+Camper %s,Camper %s
+Camper (C),Camper (C)
+Camper (repos de fortune),Camper (repos de fortune)
+Carte : %s,Carte : %s
+Carte de l'étage,Carte de l'étage
+Carte du monde,Carte du monde
+Ce coffre est déjà vide.,Ce coffre est déjà vide.
+"Ce coffre est fermé à clé. Crochetez-le, ou enfoncez-le (menu Autres actions).","Ce coffre est fermé à clé. Crochetez-le, ou enfoncez-le (menu Autres actions)."
+Ce donjon n'a pas encore d'étage : il n'y a rien à explorer ici.,Ce donjon n'a pas encore d'étage : il n'y a rien à explorer ici.
+Ce groupe est trop éloigné !,Ce groupe est trop éloigné !
+Ce qu'il y a là ne se prendra pas sans se battre.,Ce qu'il y a là ne se prendra pas sans se battre.
+Ce que la case fait à qui s'y tient,Ce que la case fait à qui s'y tient
+Cet escalier remonte vers l'entrée.,Cet escalier remonte vers l'entrée.
+Cet escalier vers les profondeurs est condamné.,Cet escalier vers les profondeurs est condamné.
+Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide.,Cette case est occupée : on n'invoque pas sur une case occupée. Visez une case vide.
+Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé.,Cette case est à %d et %s ne porte qu'à %d : rien n'est dépensé.
+Cette case n'est pas à la portée de ce tour.,Cette case n'est pas à la portée de ce tour.
+Cette liaison ne mène nulle part : l'étage cible est introuvable.,Cette liaison ne mène nulle part : l'étage cible est introuvable.
+Cette porte est solidement verrouillée.,Cette porte est solidement verrouillée.
+Cette zone ne peint rien : choisis un type de terrain.,Cette zone ne peint rien : choisis un type de terrain.
+Choisir l'action de %s,Choisir l'action de %s
+Choisir une destination,Choisir une destination
+Choisissez un allié pour %s.,Choisissez un allié pour %s.
+Choisissez un groupe ennemi pour %s.,Choisissez un groupe ennemi pour %s.
+Choisissez un groupe ennemi à attaquer (Clic droit pour annuler).,Choisissez un groupe ennemi à attaquer (Clic droit pour annuler).
+Choisissez « Attaquer » pour porter un coup.,Choisissez « Attaquer » pour porter un coup.
+Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour.,Cliquez l'une de vos unités sur le plateau : c'est elle qui jouera ce tour.
+"Cliquez la créature à prendre avec « %s », ou « Fin du tour ».","Cliquez la créature à prendre avec « %s », ou « Fin du tour »."
+Cliquez un lieu sur la carte : le bouton dira ce qu'on peut y faire.,Cliquez un lieu sur la carte : le bouton dira ce qu'on peut y faire.
+"Cliquez un lieu sur la carte — fiches (%s à %s), « Camper » (%s), journal (%s), retour (%s).","Cliquez un lieu sur la carte — fiches (%s à %s), « Camper » (%s), journal (%s), retour (%s)."
+"Cliquez un lieu sur la carte — fiches (1 à 6), « Camper » (C), journal (J), retour (Échap).","Cliquez un lieu sur la carte — fiches (1 à 6), « Camper » (C), journal (J), retour (Échap)."
+"Cliquez une CASE VIDE où faire naître l'invocation de « %s » (à %d cases ou moins), ou « Fin du tour ».","Cliquez une CASE VIDE où faire naître l'invocation de « %s » (à %d cases ou moins), ou « Fin du tour »."
+"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins) — la touche R fait pivoter le mur —, « Fin du tour ».","Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins) — la touche R fait pivoter le mur —, « Fin du tour »."
+"Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour ».","Cliquez une CASE où poser la zone de « %s » (à %d cases ou moins), ou « Fin du tour »."
+"Cliquez une case bleue : le déplacement reste ouvert, et « Fin du tour » passe la main.","Cliquez une case bleue : le déplacement reste ouvert, et « Fin du tour » passe la main."
+Cliquez « Se déplacer » pour ouvrir vos cases bleues.,Cliquez « Se déplacer » pour ouvrir vos cases bleues.
+Coffre ouvert : %s,Coffre ouvert : %s
+Combat d'armée : « %s » ne tient pas là où « %s » est tombé.,Combat d'armée : « %s » ne tient pas là où « %s » est tombé.
+Commencer le combat,Commencer le combat
+Compétences & Aptitudes,Compétences & Aptitudes
+Continuer l'exploration,Continuer l'exploration
+Coordonnées de carte copiées : ,Coordonnées de carte copiées : 
+Coûte %d ressource(s) de camp (%d en réserve).,Coûte %d ressource(s) de camp (%d en réserve).
+Crocheter,Crocheter
+DD %d,DD %d
+"De là, vous pouvez rejoindre les lieux de la région.","De là, vous pouvez rejoindre les lieux de la région."
+Des bruits dans la nuit... puis plus rien.,Des bruits dans la nuit... puis plus rien.
+Des bruits dans le noir... puis plus rien.,Des bruits dans le noir... puis plus rien.
+Dissipé,Dissipé
+Distance : %s,Distance : %s
+Donjon sans étage déclaré : %s,Donjon sans étage déclaré : %s
+Défaite,Défaite
+Défense,Défense
+Dégâts,Dégâts
+Départ depuis la porte « %s » vers %s — %s de marche.,Départ depuis la porte « %s » vers %s — %s de marche.
+Départ vers %s à %s — %s de marche.,Départ vers %s à %s — %s de marche.
+Départ vers la porte « %s » — %s de marche.,Départ vers la porte « %s » — %s de marche.
+Dépouilles : +%d pièces d'or,Dépouilles : +%d pièces d'or
+Désamorcer,Désamorcer
+EMBUSCADE ! Les ennemis passent à l'attaque !,EMBUSCADE ! Les ennemis passent à l'attaque !
+Effets sur la troupe,Effets sur la troupe
+Effleuré,Effleuré
+Emplacement dépensé pour ce sort,Emplacement dépensé pour ce sort
+En route vers %s — %s de marche restante.,En route vers %s — %s de marche restante.
+En route vers %s.,En route vers %s.
+En route vers la porte « %s » — %s de marche restante.,En route vers la porte « %s » — %s de marche restante.
+Encombré,Encombré
+Encore %s de marche — une étape fait %s. Cliquez une autre destination pour changer de route.,Encore %s de marche — une étape fait %s. Cliquez une autre destination pour changer de route.
+Enfoncer,Enfoncer
+Entrer dans %s,Entrer dans %s
+Entrée du donjon — vous pouvez sortir sur la carte et prendre la route.,Entrée du donjon — vous pouvez sortir sur la carte et prendre la route.
+Expérience gagnée : +%d XP chacun,Expérience gagnée : +%d XP chacun
+Faire entrer %s dans le grimoire de %s. %s,Faire entrer %s dans le grimoire de %s. %s
+Fatigue — %s : %s,Fatigue — %s : %s
+Fatigué,Fatigué
+Fermer le camp,Fermer le camp
+Fin du tour,Fin du tour
+Fouiller %s,Fouiller %s
+Fouiller (F),Fouiller (F)
+Franchir la porte,Franchir la porte
+Franchir la porte : %s de route vers %s. Cliquez un lieu pour vous y rendre.,Franchir la porte : %s de route vers %s. Cliquez un lieu pour vous y rendre.
+Franchir « %s ».,Franchir « %s ».
+Frightful Presence,Frightful Presence
+Fuite,Fuite
+IA spécifique inconnue : « %s » (%s) — son tour est joué par l'IA normale.,IA spécifique inconnue : « %s » (%s) — son tour est joué par l'IA normale.
+Identité,Identité
+Il faudra attendre encore %d minutes.,Il faudra attendre encore %d minutes.
+Il faudrait « %s » pour l'ouvrir.,Il faudrait « %s » pour l'ouvrir.
+Il faut du matériel de bricolage pour s'attaquer à une serrure.,Il faut du matériel de bricolage pour s'attaquer à une serrure.
+Il faut se délester : sans quoi pas un pas de plus.,Il faut se délester : sans quoi pas un pas de plus.
+"Il manque %d ressource(s) de camp : %d vivant(s) à coucher, %d en réserve.","Il manque %d ressource(s) de camp : %d vivant(s) à coucher, %d en réserve."
+Il manque de quoi payer : %s.,Il manque de quoi payer : %s.
+Il n'y a pas de serrure à portée de main.,Il n'y a pas de serrure à portée de main.
+Il n'y a personne à prendre sur cette case.,Il n'y a personne à prendre sur cette case.
+Il n'y a rien à activer par ici.,Il n'y a rien à activer par ici.
+Il n'y a rien à enfoncer par ici.,Il n'y a rien à enfoncer par ici.
+Il ne reste plus rien à parcourir ce tour-ci.,Il ne reste plus rien à parcourir ce tour-ci.
+Il reste %s. « Fin du tour » pour passer la main.,Il reste %s. « Fin du tour » pour passer la main.
+Impossible de fuir ce combat !,Impossible de fuir ce combat !
+Jeter %s,Jeter %s
+Journal,Journal
+Journal de la route,Journal de la route
+L'EQUIPE A ETE VAINCUE...,L'EQUIPE A ETE VAINCUE...
+L'EQUIPE EST PARVENUE A FUIR !,L'EQUIPE EST PARVENUE A FUIR !
+L'action est prise pour ce tour : %s ne peut plus être visé.,L'action est prise pour ce tour : %s ne peut plus être visé.
+L'action est prise pour ce tour ; il vous reste le déplacement.,L'action est prise pour ce tour ; il vous reste le déplacement.
+L'aube se lève en chemin : les capacités du jour reviennent.,L'aube se lève en chemin : les capacités du jour reviennent.
+L'aube se lève sous terre : les capacités du jour reviennent.,L'aube se lève sous terre : les capacités du jour reviennent.
+L'ÉQUIPE A ÉTÉ VAINCUE...,L'ÉQUIPE A ÉTÉ VAINCUE...
+L'équipe n'est pas parvenue à fuir !,L'équipe n'est pas parvenue à fuir !
+L'équipe tient debout par habitude. Il est temps de se reposer.,L'équipe tient debout par habitude. Il est temps de se reposer.
+LONG,LONG
+"La case %s déclenche « %s », un événement que le moteur ne connaît pas encore.","La case %s déclenche « %s », un événement que le moteur ne connaît pas encore."
+"La charge pèse : le geste est moins sûr, et la marche use plus vite.","La charge pèse : le geste est moins sûr, et la marche use plus vite."
+La créature joue…,La créature joue…
+La marche commence à peser.,La marche commence à peser.
+La route est calme.,La route est calme.
+La salle du gardien est silencieuse.,La salle du gardien est silencieuse.
+La sauvegarde a échoué.,La sauvegarde a échoué.
+"La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose.","La zone ne prend personne : rien n'est dépensé, visez ailleurs ou choisissez autre chose."
+Lancer le combat qui vient d'être annoncé.,Lancer le combat qui vient d'être annoncé.
+Lancer sur %s,Lancer sur %s
+Lancer sur %s (soi),Lancer sur %s (soi)
+Lancer sur toute l'équipe (%d),Lancer sur toute l'équipe (%d)
+Le camp s'installe pour la nuit.,Le camp s'installe pour la nuit.
+Le champ de bataille,Le champ de bataille
+Le combat commence.,Le combat commence.
+Le combat est terminé.,Le combat est terminé.
+"Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin.","Le combat s'arrête ici : cet écran ne gère pas encore le retour, ni le butin."
+Le couloir est calme...,Le couloir est calme...
+Le décor,Le décor
+Le déplacement du tour est consommé. « Fin du tour » pour passer la main.,Le déplacement du tour est consommé. « Fin du tour » pour passer la main.
+Le journal doit être lu : lancez le combat (bouton « Combattre »).,Le journal doit être lu : lancez le combat (bouton « Combattre »).
+Le journal doit être lu : lancez le combat.,Le journal doit être lu : lancez le combat.
+Le lieu,Le lieu
+Le mur pivote : %d sur 8.,Le mur pivote : %d sur 8.
+Le mur reprend la direction du clic.,Le mur reprend la direction du clic.
+Le passage,Le passage
+Le piège,Le piège
+Le plateau,Le plateau
+Le sol — ,Le sol — 
+Les Xe-A-Thoul combinent leur puissance en une attaque d'éclair !,Les Xe-A-Thoul combinent leur puissance en une attaque d'éclair !
+Les adversaires ne laissent rien derrière eux.,Les adversaires ne laissent rien derrière eux.
+Les deux camps,Les deux camps
+Les jambes sont lourdes et le geste moins sûr.,Les jambes sont lourdes et le geste moins sûr.
+Légère,Légère
+MEDIUM,MEDIUM
+Magic barrier,Magic barrier
+Malédiction,Malédiction
+Marchands ambulants,Marchands ambulants
+"Marcher jusqu'à %s, une étape à la fois.","Marcher jusqu'à %s, une étape à la fois."
+"Marcher jusqu'à la porte, puis la franchir (une étape à la fois).","Marcher jusqu'à la porte, puis la franchir (une étape à la fois)."
+Meta Slug,Meta Slug
+Mort !,Mort !
+Métamorphose impossible : « %s » ne tient pas là où « %s » se trouvait.,Métamorphose impossible : « %s » ne tient pas là où « %s » se trouvait.
+Nouvelle destination : %s — %s de marche.,Nouvelle destination : %s — %s de marche.
+Nouvelle sortie repérée — ce donjon en connaît maintenant %d : le bouton « Entrer » les proposera.,Nouvelle sortie repérée — ce donjon en connaît maintenant %d : le bouton « Entrer » les proposera.
+Objets,Objets
+Objets utilisables au camp,Objets utilisables au camp
+Ordre : %s,Ordre : %s
+Ordre de l'équipe (la première ligne attire les coups),Ordre de l'équipe (la première ligne attire les coups)
+Partie sauvegardée dans le slot %d.,Partie sauvegardée dans le slot %d.
+Passer vers %s%s,Passer vers %s%s
+Patron d'IA : aucune créature nommée « %s » dans le catalogue.,Patron d'IA : aucune créature nommée « %s » dans le catalogue.
+Patron d'IA : la fiche de « %s » ne porte aucun pouvoir nommé « %s ».,Patron d'IA : la fiche de « %s » ne porte aucun pouvoir nommé « %s ».
+"Patron d'IA : pouvoir introuvable au catalogue, « %s » (%s)","Patron d'IA : pouvoir introuvable au catalogue, « %s » (%s)"
+Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser).,Personne n'a de sorts à préparer (aucun lanceur qui doive les mémoriser).
+Personne pour crocheter...,Personne pour crocheter...
+Personne pour désamorcer...,Personne pour désamorcer...
+Personne pour enfoncer...,Personne pour enfoncer...
+Personne pour tendre la main...,Personne pour tendre la main...
+Personne à envoyer fouiller...,Personne à envoyer fouiller...
+"Personne à faire combattre : ni troupe, ni rencontre.","Personne à faire combattre : ni troupe, ni rencontre."
+"Peu importe l'honneur, seule la survie compte...","Peu importe l'honneur, seule la survie compte..."
+"Placez vos unités : cliquez un héros, puis une case bleue. Cliquer un autre héros change celui que vous déplacez, sans rien bouger. « Commencer le combat » lance la bataille.","Placez vos unités : cliquez un héros, puis une case bleue. Cliquer un autre héros change celui que vous déplacez, sans rien bouger. « Commencer le combat » lance la bataille."
+"Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat ».","Placez vos unités dans leur zone de déploiement, puis cliquez « Commencer le combat »."
+Plusieurs destinations s'offrent à vous. Où allez-vous ?,Plusieurs destinations s'offrent à vous. Où allez-vous ?
+"Porte « %s » — vers %s
+%s","Porte « %s » — vers %s
+%s"
+"Pour sortir l'équipe sur la carte, rejoignez la case d'entrée du donjon.","Pour sortir l'équipe sur la carte, rejoignez la case d'entrée du donjon."
+Pouvoir sans nom,Pouvoir sans nom
+Profound Darkness II,Profound Darkness II
+Profound Darkness III,Profound Darkness III
+Que doit faire %s ?,Que doit faire %s ?
+Qui peut le franchir,Qui peut le franchir
+Quitter le donjon,Quitter le donjon
+Raté,Raté
+Raté (dissimulé),Raté (dissimulé)
+Reculer (flèche ↓ ou %s),Reculer (flèche ↓ ou %s)
+Renoncer à %s,Renoncer à %s
+Rester ici,Rester ici
+Retour au Hub,Retour au Hub
+Retourner au Hub,Retourner au Hub
+Retourner en ville,Retourner en ville
+Retourner à l'arène,Retourner à l'arène
+Rien de changé : %s garde son tour.,Rien de changé : %s garde son tour.
+Rien de trop lourd : ils marchent et se battent comme d'habitude.,Rien de trop lourd : ils marchent et se battent comme d'habitude.
+"Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour ».","Rien n'a été dépensé : choisissez autre chose, ou « Fin du tour »."
+"Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose.","Rien à portée de « %s » : approchez-vous par une case bleue, ou choisissez autre chose."
+Rien à signaler : l'équipe marche d'un bon pas.,Rien à signaler : l'équipe marche d'un bon pas.
+Rien à signaler pour l'instant.,Rien à signaler pour l'instant.
+Rien à utiliser au camp : le sac ne porte aucun pouvoir qui se lance ici.,Rien à utiliser au camp : le sac ne porte aucun pouvoir qui se lance ici.
+"Rien, pas même une pièce.","Rien, pas même une pièce."
+Riposte de %s !,Riposte de %s !
+Résisté !,Résisté !
+Sand Worm,Sand Worm
+Se cacher,Se cacher
+Se déplacer,Se déplacer
+Sortir du donjon,Sortir du donjon
+Sortir du donjon…,Sortir du donjon…
+Sortir l'équipe du donjon,Sortir l'équipe du donjon
+Sorts & Capacités,Sorts & Capacités
+Sorts à préparer pour la sortie,Sorts à préparer pour la sortie
+"Sous la poussière, une fissure court le long de la pierre : c'est un passage secret.","Sous la poussière, une fissure court le long de la pierre : c'est un passage secret."
+"Sur la route, à %s — %s.","Sur la route, à %s — %s."
+Surchargé,Surchargé
+Sélection annulée : choisissez « Attaquer » pour frapper une créature rouge.,Sélection annulée : choisissez « Attaquer » pour frapper une créature rouge.
+"Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper.","Sélection annulée : cliquez une case bleue pour avancer, ou « Attaquer » pour frapper."
+Sélection annulée : cliquez une case bleue pour avancer.,Sélection annulée : cliquez une case bleue pour avancer.
+Sélection annulée : plus rien à faire ce tour — « Fin du tour » pour passer la main.,Sélection annulée : plus rien à faire ce tour — « Fin du tour » pour passer la main.
+Tenter « %s » : le matériel sera consommé MÊME en cas d'échec.,Tenter « %s » : le matériel sera consommé MÊME en cas d'échec.
+Toucher %d %% · Critique %d %%,Toucher %d %% · Critique %d %%
+"Touché, mais aucun dégât","Touché, mais aucun dégât"
+Tourner à droite (flèche → ou %s),Tourner à droite (flèche → ou %s)
+Tourner à gauche (flèche ← ou %s),Tourner à gauche (flèche ← ou %s)
+"Un camp de fortune rend %s.
+Il ne soigne ni les états ni la mort : pour les blessures, l'auberge ; pour le reste, un temple.
+Coût : %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve. Risque de rencontre : %d %%.%s","Un camp de fortune rend %s.
+Il ne soigne ni les états ni la mort : pour les blessures, l'auberge ; pour le reste, un temple.
+Coût : %d ressource(s) de camp — une par membre vivant — et il y en a %d en réserve. Risque de rencontre : %d %%.%s"
+"Un camp de fortune rend les réserves, pas les blessures.","Un camp de fortune rend les réserves, pas les blessures."
+Un coffre fermé. Activez-le (%s) pour l'ouvrir.,Un coffre fermé. Activez-le (%s) pour l'ouvrir.
+Un combat attend : la route reprend après.,Un combat attend : la route reprend après.
+Un flash lumineux vous transporte ailleurs !,Un flash lumineux vous transporte ailleurs !
+"Un jet de compétence, et le matériel est consommé — réussi ou non.
+Choisis qui s'y met : ses recettes se déroulent sous son nom.","Un jet de compétence, et le matériel est consommé — réussi ou non.
+Choisis qui s'y met : ses recettes se déroulent sous son nom."
+Un mur bloque le passage.,Un mur bloque le passage.
+Un passage vers une autre carte.,Un passage vers une autre carte.
+Une dalle piégée ! Des rigoles sombres courent dans la pierre : mieux vaut ne pas marcher dessus.,Une dalle piégée ! Des rigoles sombres courent dans la pierre : mieux vaut ne pas marcher dessus.
+Une étape de plus vers %s — on entre en arrivant.,Une étape de plus vers %s — on entre en arrivant.
+Utiliser %s (porté par %s),Utiliser %s (porté par %s)
+Utiliser un objet,Utiliser un objet
+VICTOIRE !,VICTOIRE !
+"Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour ».","Voilà. Frappez une créature rouge si elle est à portée, sinon « Fin du tour »."
+Voir ce que %s sait fabriquer.%s,Voir ce que %s sait fabriquer.%s
+Voir sur qui %s peut être utilisé au camp.,Voir sur qui %s peut être utilisé au camp.
+"Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse.","Vos doigts glissent, mais rien ne bouge : vous vous reprenez de justesse."
+Votre camp est surpris !,Votre camp est surpris !
+Votre équipe a été décimée dans les profondeurs du donjon...,Votre équipe a été décimée dans les profondeurs du donjon...
+Voulez-vous quitter vers la carte de la région ?,Voulez-vous quitter vers la carte de la région ?
+"Voulez-vous voyager vers %s ?
+
+%s de route par « %s ».","Voulez-vous voyager vers %s ?
+
+%s de route par « %s »."
+Vous arrivez à %s — %s.,Vous arrivez à %s — %s.
+Vous avez déjà fait ce qu'il fallait ici.,Vous avez déjà fait ce qu'il fallait ici.
+Vous découvrez quelque chose de caché.,Vous découvrez quelque chose de caché.
+Vous enjambez prudemment la dalle piégée.,Vous enjambez prudemment la dalle piégée.
+Vous entrez dans : %s,Vous entrez dans : %s
+Vous franchissez une lourde porte en bois.,Vous franchissez une lourde porte en bois.
+Vous marchez %s dans la nuit.,Vous marchez %s dans la nuit.
+Vous n'êtes nulle part.,Vous n'êtes nulle part.
+Vous sondez la pierre et les dalles... rien de particulier.,Vous sondez la pierre et les dalles... rien de particulier.
+"Vous touchez %s, sans plus.","Vous touchez %s, sans plus."
+Vous tâtez la pierre à la recherche d'un mécanisme... rien sous la main.,Vous tâtez la pierre à la recherche d'un mécanisme... rien sous la main.
+Vous voici à la porte « %s » — %s.,Vous voici à la porte « %s » — %s.
+Vous vous glissez dans un passage secret...,Vous vous glissez dans un passage secret...
+Vous y êtes déjà.,Vous y êtes déjà.
+Vous êtes déjà à cette porte : « Voyager » la franchit — %s de route vers %s.,Vous êtes déjà à cette porte : « Voyager » la franchit — %s de route vers %s.
+Vous êtes ici.,Vous êtes ici.
+Vous êtes à %s.,Vous êtes à %s.
+"Vous êtes à l'entrée de %s.
+
+Rentrer au hub laisse l'équipe garée ici : vous retrouvez le hub libre pour recruter, soigner ou jouer une autre équipe.
+
+Sortir l'équipe du donjon la pose sur la carte du monde, devant l'entrée : elle reste celle que vous jouez, et de là elle peut prendre la route.","Vous êtes à l'entrée de %s.
+
+Rentrer au hub laisse l'équipe garée ici : vous retrouvez le hub libre pour recruter, soigner ou jouer une autre équipe.
+
+Sortir l'équipe du donjon la pose sur la carte du monde, devant l'entrée : elle reste celle que vous jouez, et de là elle peut prendre la route."
+Vous êtes à la porte « %s ».,Vous êtes à la porte « %s ».
+"Vous êtes à la porte « %s ».
+%s","Vous êtes à la porte « %s ».
+%s"
+Voyager vers %s,Voyager vers %s
+[COMBAT] ,[COMBAT] 
+"[IA] %s (%s) : « %s » (poids %d, portée %d), cible %s à %d cases, %d cible(s) à portée.","[IA] %s (%s) : « %s » (poids %d, portée %d), cible %s à %d cases, %d cible(s) à portée."
+"[IA] %s (%s, portée voulue %d) : aucun pouvoir lançable d'ici — il avancera et frappera s'il peut.","[IA] %s (%s, portée voulue %d) : aucun pouvoir lançable d'ici — il avancera et frappera s'il peut."
+[IA] %s (HYBRIDE) : se place de %s en %s pour couvrir %d adversaire(s) au lieu de %d.,[IA] %s (HYBRIDE) : se place de %s en %s pour couvrir %d adversaire(s) au lieu de %d.
+absorbe %d,absorbe %d
+action de mouvement,action de mouvement
+action mineure,action mineure
+action standard,action standard
+attaque avec,attaque avec
+aucun effet : %d lanceur(s) pour %d requis,aucun effet : %d lanceur(s) pour %d requis
+aucun effet : %d sauvegarde(s) ratée(s) sur %d requise(s),aucun effet : %d sauvegarde(s) ratée(s) sur %d requise(s)
+aucun emplacement libre pour ce sort,aucun emplacement libre pour ce sort
+aucun site,aucun site
+aucune action,aucune action
+aucune cible du type visé (%s),aucune cible du type visé (%s)
+aucune perte,aucune perte
+bénédiction,bénédiction
+ce donjon,ce donjon
+cette aptitude,cette aptitude
+charger_etage : aucun étage à charger,charger_etage : aucun étage à charger
+créature affectée,créature affectée
+créatures affectées,créatures affectées
+déclenche,déclenche
+dégât,dégât
+dégâts,dégâts
+effet secondaire : %s,effet secondaire : %s
+effet secondaire : %s : %s,effet secondaire : %s : %s
+effleuré,effleuré
+immobilisé — il faut jeter des objets,immobilisé — il faut jeter des objets
+la porte « %s »,la porte « %s »
+le coût de la capacité n'a pas pu être payé,le coût de la capacité n'a pas pu être payé
+malédiction,malédiction
+objet perdu,objet perdu
+objet trouvé,objet trouvé
+quelque chose cloche ici : les dalles ne sonnent pas toutes pareil...,quelque chose cloche ici : les dalles ne sonnent pas toutes pareil...
+quelque chose échappe au regard par ici...,quelque chose échappe au regard par ici...
+raté,raté
+raté (dissimulé),raté (dissimulé)
+rien à lancer,rien à lancer
+riposte avec,riposte avec
+riposte restante,riposte restante
+ripostes restantes,ripostes restantes
+réussi,réussi
+sans effet,sans effet
+sans jet,sans jet
+son adversaire,son adversaire
+sur place,sur place
+toucher auto,toucher auto
+toute l'équipe,toute l'équipe
+toute l'équipe (%s),toute l'équipe (%s)
+un lieu sans nom,un lieu sans nom
+"un souffle d'air vient de la pierre, comme si elle n'était pas si pleine...","un souffle d'air vient de la pierre, comme si elle n'était pas si pleine..."
+une capacité inconnue,une capacité inconnue
+une destination perdue,une destination perdue
+une protection,une protection
+« %s » reste sans effet : son patron n'est pas encore écrit.,« %s » reste sans effet : son patron n'est pas encore écrit.
+"« Se déplacer » allume les cases bleues, une créature rouge à portée se frappe, et « Fin du tour » passe la main.","« Se déplacer » allume les cases bleues, une créature rouge à portée se frappe, et « Fin du tour » passe la main."
+À vous : quelle unité agit ?,À vous : quelle unité agit ?
+Échec critique,Échec critique
+Échec critique!,Échec critique!
+Écrire la partie dans son slot (%d).,Écrire la partie dans son slot (%d).
+Épuisé,Épuisé
+"Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert.","Équipement de %s : chaque objet changé coûtera l'action du tour, le déplacement reste ouvert."
+Équipement de %s : chaque objet changé coûtera son tour.,Équipement de %s : chaque objet changé coûtera son tour.
+Étage inconnu,Étage inconnu
+État inconnu sur %s : %s,État inconnu sur %s : %s
+échec critique,échec critique
+état : %s,état : %s
+— %s de marche%s.,— %s de marche%s.
+———————— Round %d ————————,———————— Round %d ————————
+▼ clic pour continuer,▼ clic pour continuer
+⚠️ Ils vous ont vus : le combat s'engage.,⚠️ Ils vous ont vus : le combat s'engage.
+"⚠️ Le parchemin est consommé, que la recopie réussisse ou non.","⚠️ Le parchemin est consommé, que la recopie réussisse ou non."
+"⚠️ Un échec laisse le parchemin, mais le sort attend %s.","⚠️ Un échec laisse le parchemin, mais le sort attend %s."
+⭐ %s est ici aussi (%d membre·s) : la Gestion de l'équipe peut les réunir.,⭐ %s est ici aussi (%d membre·s) : la Gestion de l'équipe peut les réunir.
+⭐ %s est ici%s (%d membre·s).,⭐ %s est ici%s (%d membre·s).
+📍 Carte : %s%s,📍 Carte : %s%s

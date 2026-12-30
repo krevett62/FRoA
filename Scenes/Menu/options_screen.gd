@@ -496,9 +496,11 @@ func _ecrire_le_detail_langue() -> void:
 	if label_detail_langue == null:
 		return
 	var langue := Traduction.langue()
-	var texte := ("Le français est la langue d'origine du jeu : il n'a pas de traduction, il EST le texte "
-		+ "d'origine. Les autres langues viennent des catalogues de `Languages/` — une colonne de langue "
-		+ "remplie dans un CSV et elle apparaît dans cette liste.")
+	var texte := Traduction.texte(
+		"Le français est la langue d'origine du jeu : la colonne fr des catalogues de Languages/ peut réécrire "
+		+ "ses textes. Les autres langues viennent des mêmes catalogues — une colonne de langue remplie dans un "
+		+ "CSV et elle apparaît dans cette liste."
+	)
 	if langue != Traduction.LANGUE_SOURCE:
 		texte = (Traduction.texte("Langue choisie : %s. Les textes traduits changent tout de suite ; ceux qui n'ont pas "
 			+ "encore de traduction restent en français.")) % Traduction.nom_de_langue(langue)

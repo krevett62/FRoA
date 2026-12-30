@@ -2,29 +2,46 @@ extends RefCounted
 class_name ExtraireLesTextes
 
 ## ==============================================================================
-## EXTRAIRE LES TEXTES À TRADUIRE DANS LES DEUX CATALOGUES DE `Languages/`
+## EXTRAIRE LES TEXTES À TRADUIRE DANS LES CATALOGUES DE `Languages/`
 ## ==============================================================================
 ##
 ## POURQUOI CET OUTIL. Un catalogue de traduction ne se remplit pas à la main quand la source bouge : les
-## fiches `.tres` changent, un écran gagne un libellé. Cet outil relit la source du jeu et tient les deux
+## fiches `.tres` changent, un écran gagne un libellé. Cet outil relit la source du jeu et tient les
 ## catalogues à jour — il n'écrit JAMAIS de traduction, il écrit la SOURCE à traduire.
 ##
+## LES CATALOGUES SONT ÉCLATÉS PAR THÈME. Un seul gros fichier était illisible quand on cherche un texte :
+## `Languages/` porte désormais plusieurs CSV plus petits, un par thème (voir `FICHIERS_DE_DONNEES` et
+## `FICHIERS_D_INTERFACE`). Godot importe chaque CSV en `<nom>.<langue>.translation`, et `Traduction` charge
+## TOUS les `.translation` du dossier : le jeu ne sait pas — et n'a pas à savoir — dans quel fichier une clé
+## est rangée. Une clé ne vit que dans UN seul fichier.
+##
 ## CE QU'IL FAIT
-##   • `Languages/donnees.csv` — les textes des `.tres` de toutes les familles que le jeu sait traduire (voir
+##   • `data-…csv` — les textes des `.tres` de toutes les familles que le jeu sait traduire (voir
 ##     `Traduction.FAMILLES`) : une ligne par (fiche, champ), la clé que le jeu calculera lui-même
-##     (`Traduction.cle_de_donnee`) et le texte français en face ;
-##   • `Languages/interface.csv` — les textes du moteur : le `text`, `placeholder_text` et `tooltip_text` des
-##     scènes, et les chaînes littérales des scripts qui ressemblent à une phrase (voir
-##     `_ressemble_a_une_phrase`). La clé EST le texte français, comme dans le code.
+##     (`Traduction.cle_de_donnee`) et le texte français en face. La FAMILLE de la fiche choisit son fichier
+##     (`FICHIER_PAR_FAMILLE_DE_DONNEES`), et pour les deux familles qui vont d'un côté ou de l'autre selon
+##     la fiche (`capacite`, `creature`) c'est le DOSSIER de la fiche qui tranche (voir `fichier_de_donnee`) ;
+##   • `interface-…csv` — les textes du moteur : le `text`, `placeholder_text` et `tooltip_text` des scènes, et
+##     les chaînes littérales des scripts qui ressemblent à une phrase (voir `_ressemble_a_une_phrase`). La
+##     clé EST le texte français, comme dans le code ; comme elle ne porte aucun préfixe de famille, c'est le
+##     fichier D'OÙ VIENT le texte (la scène ou le script) qui choisit son thème (`THEMES_D_INTERFACE`).
+##     Un texte trouvé dans plusieurs thèmes va dans le PREMIER de la liste ; un texte qui n'existe plus dans
+##     le code, ou qui vient d'un fichier hors de toute liste, reste dans `interface-divers.csv`.
 ##
 ## COMMENT IL EST RELANÇABLE
-##   • il n'ajoute que les clés ABSENTES du catalogue ;
-##   • il rafraîchit la colonne `fr` (la source) pour tous les textes, et RIEN d'autre : une colonne de langue
-##     traduite (`en`, `es`…) est recopiée telle quelle, ligne pour ligne ;
+##   • il n'ajoute que les clés ABSENTES des catalogues, avec la source dans la colonne `fr` ;
+##   • ⚠️ LA COLONNE `fr` EST LE TEXTE FRANÇAIS QUE LE JEU AFFICHE (voir `Traduction`). Une ligne dont le `fr`
+##     a été RÉÉCRIT dans le catalogue n'est JAMAIS écrasée : le texte du catalogue reste, et la source qui
+##     dit autre chose est comptée dans les « textes réécrits » du rapport. Pour reprendre le texte de la
+##     source, vider la cellule `fr` (ou supprimer la ligne) et relancer l'outil ;
+##   • une colonne de langue traduite (`en`, `es`…) est recopiée telle quelle, ligne pour ligne ;
 ##   • il ne retire jamais une ligne : une clé qui n'existe plus dans le code ne gêne personne, et une
-##     traduction déjà faite n'est jamais perdue ;
+##     traduction déjà faite n'est jamais perdue. Une ligne qu'aucune source ne réclame garde le fichier où
+##     elle a été relue ;
+##   • les colonnes de langue sont l'union de celles de tous les fichiers : ajouter `en` à un seul CSV le fait
+##     apparaître (vide) dans les autres au passage suivant, sans rien perdre ;
 ##   • l'ordre des lignes suit la clé, l'ordre des colonnes suit le fichier : deux exécutions de suite donnent
-##     le même fichier.
+##     les mêmes fichiers.
 ##
 ## CE QU'IL NE PEUT PAS VOIR, et qu'il faut savoir avant de le croire complet :
 ##   • un texte COUPÉ sur deux littéraux (`"a" + "b"`) donne deux lignes, une par morceau ;
@@ -40,13 +57,146 @@ class_name ExtraireLesTextes
 
 ## Le dossier des catalogues, celui que lit `Traduction`.
 const DOSSIER: String = "res://Languages"
-const FICHIER_DONNEES: String = "donnees.csv"
-const FICHIER_INTERFACE: String = "interface.csv"
 ## La colonne des clés : Godot la reconnaît, c'est elle qui nomme la traduction.
 const COLONNE_CLE: String = "keys"
 ## La colonne du texte français, la source. Elle n'est jamais lue par le jeu (le français vient du `.tres` et
 ## du code) : elle est là pour celui qui traduit.
 const COLONNE_SOURCE: String = "fr"
+## La clé INTERNE qui retient le fichier d'une ligne en mémoire. Jamais écrite dans le CSV (`_ecrire_les_catalogues`
+## n'écrit que les en-têtes du catalogue).
+const CLE_DU_FICHIER: String = "_fichier"
+## La clé INTERNE qui retient la FICHE (ou la scène, ou le script) qui a produit une ligne : deux sources
+## différentes pour la même clé sont un vrai doublon ; la même source dont le texte a bougé est un texte
+## réécrit dans le catalogue. Jamais écrite dans le CSV.
+const CLE_D_ORIGINE: String = "_origine"
+
+## ==============================================================================
+## LES FICHIERS THÉMATIQUES ET LEUR ROUTAGE
+## ==============================================================================
+
+## Les catalogues de DONNÉES, un par thème. L'ordre de cette liste n'est pas la priorité des clés (une famille
+## n'appartient qu'à un fichier) mais il fixe l'ordre d'écriture et de lecture.
+const FICHIERS_DE_DONNEES: Array[String] = [
+	"data-items.csv",
+	"data-monsters.csv",
+	"data-spells.csv",
+	"data-quests.csv",
+	"data-characters.csv",
+	"data-sites.csv",
+	"data-misc.csv",
+]
+## Le fichier des données qui ne relèvent d'aucun autre thème.
+const FICHIER_DE_DONNEES_DEFAUT: String = "data-misc.csv"
+## Le fichier de chaque FAMILLE de données (le premier morceau des clés, voir `Traduction.FAMILLES`) :
+##   • items : objets, affixes d'objet et trésors ;
+##   • monsters : créatures du bestiaire (les personnages du roster partent dans `data-characters.csv`, voir
+##     `fichier_de_donnee`) ;
+##   • spells : sorts (`Spells`) et pouvoirs (`Powers`) — les dons (`Feats`) vont dans `data-characters.csv` ;
+##   • quests : quêtes et événements de voyage ;
+##   • characters : classes, sous-classes, races, backgrounds, dons et personnages du roster ;
+##   • sites : lieux, boutiques, régions, liaisons entre régions et étages de donjon ;
+##   • misc : états, pièges, placeables, paliers de charge et de fatigue, qualités de repos, et tout le reste.
+const FICHIER_PAR_FAMILLE_DE_DONNEES: Dictionary = {
+	"objet": "data-items.csv",
+	"affixe": "data-items.csv",
+	"tresor": "data-items.csv",
+	"creature": "data-monsters.csv",
+	"capacite": "data-spells.csv",
+	"quete": "data-quests.csv",
+	"evenement": "data-quests.csv",
+	"classe": "data-characters.csv",
+	"sous_classe": "data-characters.csv",
+	"race": "data-characters.csv",
+	"background": "data-characters.csv",
+	"site": "data-sites.csv",
+	"boutique": "data-sites.csv",
+	"region": "data-sites.csv",
+	"liaison": "data-sites.csv",
+	"etage": "data-sites.csv",
+	"etat": "data-misc.csv",
+	"piege": "data-misc.csv",
+	"placeable": "data-misc.csv",
+	"charge": "data-misc.csv",
+	"fatigue": "data-misc.csv",
+	"repos": "data-misc.csv",
+}
+## Les deux familles dont le fichier dépend de la FICHE (son dossier dans `Resources/`), pas de la famille
+## seule : la clé ne porte pas le dossier, mais l'appelant connaît le chemin de la fiche qu'il collecte.
+const FAMILLE_CAPACITE: String = "capacite"
+const FAMILLE_CREATURE: String = "creature"
+## Les dossiers qui envoient une capacité ou une créature dans `data-characters.csv`.
+const DOSSIER_DES_DONS: String = "/Feats/"
+const DOSSIER_DES_PERSONNAGES: String = "/Characters/"
+
+## Les catalogues d'INTERFACE, un par thème. L'ORDRE EST LA PRIORITÉ : un texte présent dans deux thèmes va
+## dans le premier, et `interface-divers.csv` (le fourre-tout) est toujours en dernier.
+const FICHIERS_D_INTERFACE: Array[String] = [
+	"interface-options.csv",
+	"interface-ville.csv",
+	"interface-exploration.csv",
+	"interface-journal.csv",
+	"interface-divers.csv",
+]
+## Le fichier des textes d'interface qui n'entrent dans aucun thème (ou qu'aucune source ne porte plus).
+const FICHIER_D_INTERFACE_DEFAUT: String = "interface-divers.csv"
+## Le thème de chaque texte d'interface, par les FICHIERS qui les portent (chemins relatifs à `res://`) :
+##   • options : le menu principal, l'écran d'options, les sauvegardes, la configuration et la création de
+##     personnage (tout ce qui se fait HORS de la partie) ;
+##   • journal : le journal des quêtes et le catalogue des quêtes (`Engine/quetes/`) ;
+##   • ville : le hub et tous ses écrans (auberge, marché, taverne, temple, entraînement, contrats, fiches),
+##     les panneaux d'équipe partagés (`Scenes/Commun/`, sauf le journal), l'artisanat et les services de la
+##     région (boutique, marché, repos, temple, points d'intérêt) ;
+##   • exploration : le donjon, la carte du monde, les combats (écrans et moteur), les événements de voyage,
+##     le voyage, les patrons de monstres et la carte stratégique ;
+##   • divers : ce qui reste — les libellés des fiches et de l'inspecteur (`Engine/fiches/`), les constantes
+##     affichées (`Engine/utils/constants.gd`), les écrans d'édition et de debug, les messages des règles et
+##     de l'état de la partie, les textes morts. C'est aussi là que tombe toute source absente de cette table.
+const THEMES_D_INTERFACE: Array[Dictionary] = [
+	{
+		"fichier": "interface-options.csv",
+		"origines": [
+			"Scenes/Menu/",
+			"Engine/jeu/options.gd",
+			"Engine/jeu/touches.gd",
+			"Engine/jeu/configuration_partie.gd",
+			"Engine/jeu/creation_personnage.gd",
+		],
+	},
+	{
+		"fichier": "interface-journal.csv",
+		"origines": [
+			"Scenes/Commun/journal_des_quetes.gd",
+			"Engine/quetes/",
+		],
+	},
+	{
+		"fichier": "interface-ville.csv",
+		"origines": [
+			"Scenes/Hub/",
+			"Scenes/Commun/",
+			"Engine/artisanat/",
+			"Engine/region/boutique.gd",
+			"Engine/region/marche.gd",
+			"Engine/region/repos.gd",
+			"Engine/region/services_du_temple.gd",
+			"Engine/region/point_interet.gd",
+		],
+	},
+	{
+		"fichier": "interface-exploration.csv",
+		"origines": [
+			"Scenes/Dungeon/",
+			"Scenes/World/",
+			"Scenes/Battle/",
+			"Engine/combat/",
+			"Engine/patrons/",
+			"Engine/tactique/",
+			"Engine/region/voyage.gd",
+			"Engine/region/evenement_voyage.gd",
+		],
+	},
+]
+
 ## Les champs d'une fiche qui portent un texte lu par le joueur. Tout le reste d'un `.tres` est une RÈGLE
 ## (formule, identifiant, code d'élément) et ne se traduit pas.
 const CHAMPS_DE_TEXTE: Array[String] = [
@@ -63,26 +213,30 @@ const DOSSIERS_DE_SCRIPTS: Array[String] = ["res://Engine", "res://Scenes"]
 ## LE GESTE
 ## ==============================================================================
 
-## Relit la source et réécrit les deux catalogues. Rend un rapport `{ donnees, interface, doublons, erreurs }` :
-## `donnees` et `interface` comptent `{ ajoutees, rafraichies, total }` ; `doublons` liste les clés que deux
-## fiches se disputent avec des textes DIFFÉRENTS (la première rencontrée gagne, l'autre est signalée).
+## Relit la source et réécrit tous les catalogues thématiques. Rend un rapport
+## `{ donnees, interface, fichiers, doublons, reecrits, erreurs }` : `donnees` et `interface` comptent
+## `{ ajoutees, rafraichies, total }`, `fichiers` le nombre de lignes de chaque CSV, `doublons` liste les clés
+## que deux fiches se disputent avec des textes DIFFÉRENTS (la première rencontrée gagne, l'autre est signalée),
+## `reecrits` les clés dont la colonne `fr` du catalogue diffère de la source (le catalogue reste maître).
 static func ecrire() -> Dictionary:
 	var rapport := {
 		"donnees": { "ajoutees": 0, "rafraichies": 0, "total": 0 },
 		"interface": { "ajoutees": 0, "rafraichies": 0, "total": 0 },
+		"fichiers": {},
 		"doublons": [] as Array[String],
+		"reecrits": {},
 		"erreurs": [] as Array[String],
 	}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DOSSIER))
 
-	var donnees := _lire_le_catalogue("%s/%s" % [DOSSIER, FICHIER_DONNEES], rapport)
+	var donnees := _lire_les_catalogues(FICHIERS_DE_DONNEES, rapport)
 	_collecter_les_donnees(donnees, rapport)
-	_ecrire_le_catalogue("%s/%s" % [DOSSIER, FICHIER_DONNEES], donnees, rapport, "donnees")
+	_ecrire_les_catalogues(FICHIERS_DE_DONNEES, FICHIER_DE_DONNEES_DEFAUT, donnees, rapport, "donnees")
 
-	var interface := _lire_le_catalogue("%s/%s" % [DOSSIER, FICHIER_INTERFACE], rapport)
+	var interface := _lire_les_catalogues(FICHIERS_D_INTERFACE, rapport)
 	_collecter_les_scenes(interface, rapport)
 	_collecter_les_scripts(interface, rapport)
-	_ecrire_le_catalogue("%s/%s" % [DOSSIER, FICHIER_INTERFACE], interface, rapport, "interface")
+	_ecrire_les_catalogues(FICHIERS_D_INTERFACE, FICHIER_D_INTERFACE_DEFAUT, interface, rapport, "interface")
 	return rapport
 
 
@@ -95,11 +249,23 @@ static func resume(rapport: Dictionary) -> String:
 			famille, int(compte.get("total", 0)), int(compte.get("ajoutees", 0)),
 			int(compte.get("rafraichies", 0)),
 		])
+	var fichiers: Dictionary = rapport.get("fichiers", {})
+	var noms := fichiers.keys()
+	noms.sort()
+	for nom in noms:
+		lignes.append("  · %s : %d lignes" % [str(nom), int(fichiers[nom])])
 	var doublons: Array = rapport.get("doublons", [])
 	if not doublons.is_empty():
 		lignes.append("Doublons (même clé, textes différents) : %d" % doublons.size())
 		for doublon in doublons.slice(0, 20):
 			lignes.append("  · %s" % str(doublon))
+	var reecrits: Dictionary = rapport.get("reecrits", {})
+	if not reecrits.is_empty():
+		lignes.append("Textes réécrits dans le catalogue (la colonne fr diffère de la source, elle est gardée) : %d" % reecrits.size())
+		var cles_reecrites := reecrits.keys()
+		cles_reecrites.sort()
+		for cle in cles_reecrites.slice(0, 20):
+			lignes.append("  · %s" % str(cle))
 	var erreurs: Array = rapport.get("erreurs", [])
 	if not erreurs.is_empty():
 		lignes.append("Erreurs : %d" % erreurs.size())
@@ -109,11 +275,49 @@ static func resume(rapport: Dictionary) -> String:
 
 
 ## ==============================================================================
+## LE ROUTAGE : DANS QUEL FICHIER THÉMATIQUE VA UNE CLÉ
+## ==============================================================================
+
+## Le fichier de données d'une clé (`objet/epee_longue/nom`), sachant le CHEMIN de la fiche d'où elle vient
+## (vide si on ne le connaît pas : une clé relue d'un catalogue garde alors le fichier de sa famille).
+##   • une capacité rangée dans `Resources/Feats/` est un DON → `data-characters.csv` ;
+##   • une créature rangée dans `Resources/Characters/` est un PERSONNAGE → `data-characters.csv` ;
+##   • tout le reste suit `FICHIER_PAR_FAMILLE_DE_DONNEES`, et la famille inconnue tombe dans `data-misc.csv`.
+static func fichier_de_donnee(cle: String, chemin_source: String = "") -> String:
+	var famille := cle.get_slice("/", 0)
+	if famille == FAMILLE_CAPACITE and chemin_source.contains(DOSSIER_DES_DONS):
+		return "data-characters.csv"
+	if famille == FAMILLE_CREATURE and chemin_source.contains(DOSSIER_DES_PERSONNAGES):
+		return "data-characters.csv"
+	return str(FICHIER_PAR_FAMILLE_DE_DONNEES.get(famille, FICHIER_DE_DONNEES_DEFAUT))
+
+
+## Le fichier d'interface d'un texte, selon la scène ou le script qui le porte (chemin `res://…`). Le premier
+## thème de `THEMES_D_INTERFACE` dont une origine préfixe le chemin l'emporte ; sinon `interface-divers.csv`.
+static func fichier_d_interface(chemin_source: String) -> String:
+	var chemin := chemin_source.trim_prefix("res://")
+	for theme in THEMES_D_INTERFACE:
+		var entree: Dictionary = theme
+		for origine in (entree["origines"] as Array):
+			if chemin.begins_with(str(origine)):
+				return str(entree["fichier"])
+	return FICHIER_D_INTERFACE_DEFAUT
+
+
+## Le rang d'un fichier dans la liste de son genre : c'est lui qui départage un texte partagé par plusieurs
+## thèmes (le plus petit rang gagne, `divers` ferme la liste). Un fichier inconnu passe après tous les autres.
+static func _rang_du_fichier(catalogue: Dictionary, nom: String) -> int:
+	var fichiers: Array = catalogue["fichiers"]
+	var rang := fichiers.find(nom)
+	return rang if rang >= 0 else fichiers.size()
+
+
+## ==============================================================================
 ## LES DEUX FAMILLES DE TEXTES
 ## ==============================================================================
 
 ## Les textes des fiches : on charge chaque `.tres` du catalogue, et pour chaque champ de texte qui porte
-## quelque chose, on range la ligne (clé, source).
+## quelque chose, on range la ligne (clé, source) dans le fichier de données de sa fiche.
 static func _collecter_les_donnees(catalogue: Dictionary, rapport: Dictionary) -> void:
 	for chemin in _fichiers_de("res://Resources", "tres"):
 		var fiche := load(chemin) as Resource
@@ -131,13 +335,15 @@ static func _collecter_les_donnees(catalogue: Dictionary, rapport: Dictionary) -
 			var cle := Traduction.cle_de_donnee(fiche, champ)
 			if cle.is_empty():
 				continue
-			if not _noter(catalogue, cle, texte, rapport):
+			var fichier := fichier_de_donnee(cle, chemin)
+			if not _noter(catalogue, cle, texte, fichier, rapport, chemin):
 				rapport["doublons"].append("%s : « %s » (%s)" % [cle, texte.substr(0, 40), chemin])
 
 
 ## Les textes des scènes : le `text` d'un `Label`, d'un `Button`, d'un `RichTextLabel`, les consignes et les
 ## infobulles. Godot les traduit tout seul (auto-traduction) dès que la clé est dans un catalogue : il n'y a
-## donc rien à changer dans le code d'un écran pour qu'il suive la langue.
+## donc rien à changer dans le code d'un écran pour qu'il suive la langue. La scène qui porte le texte choisit
+## son fichier thématique.
 static func _collecter_les_scenes(catalogue: Dictionary, rapport: Dictionary) -> void:
 	var motif := RegEx.new()
 	motif.compile("(?m)^(?:%s) = \"((?:[^\"\\\\]|\\\\.)*)\"" % "|".join(PROPRIETES_D_ECRAN))
@@ -146,15 +352,17 @@ static func _collecter_les_scenes(catalogue: Dictionary, rapport: Dictionary) ->
 		if contenu.is_empty():
 			rapport["erreurs"].append("Scène illisible : %s" % chemin)
 			continue
+		var fichier := fichier_d_interface(chemin)
 		for trouve in motif.search_all(contenu):
 			# Le texte est gardé TEL QUEL, espaces compris : c'est exactement ce que le jeu cherchera.
 			var texte := _des_echapper(trouve.get_string(1))
 			if _est_un_texte_de_scene(texte):
-				_noter(catalogue, texte, texte, rapport)
+				_noter(catalogue, texte, texte, fichier, rapport, chemin)
 
 
 ## Les textes des scripts : les chaînes littérales qui ressemblent à une phrase. Leurs COMMENTAIRES sont
-## sautés — un commentaire se lit dans le code, jamais dans le jeu.
+## sautés — un commentaire se lit dans le code, jamais dans le jeu. Le script qui porte le texte choisit son
+## fichier thématique.
 static func _collecter_les_scripts(catalogue: Dictionary, rapport: Dictionary) -> void:
 	for dossier in DOSSIERS_DE_SCRIPTS:
 		for chemin in _fichiers_de(dossier, "gd"):
@@ -162,25 +370,46 @@ static func _collecter_les_scripts(catalogue: Dictionary, rapport: Dictionary) -
 			if source.is_empty():
 				rapport["erreurs"].append("Script illisible : %s" % chemin)
 				continue
+			var fichier := fichier_d_interface(chemin)
 			for texte in _chaines_du_code(source):
 				if _ressemble_a_une_phrase(texte):
-					_noter(catalogue, texte, texte, rapport)
+					_noter(catalogue, texte, texte, fichier, rapport, chemin)
 
 
-## Une ligne de plus dans le catalogue. Rend `false` quand la clé existe DÉJÀ avec un autre texte : la
-## première rencontrée reste, l'appelant signale le doublon.
-static func _noter(catalogue: Dictionary, cle: String, source: String, _rapport: Dictionary) -> bool:
+## Une ligne de plus dans le catalogue. Rend `false` pour un VRAI doublon : deux FICHES différentes (ou deux
+## scènes) qui donnent la même clé avec des textes différents — la première rencontrée reste, l'appelant
+## signale l'autre. Quand c'est la MÊME fiche dont le texte a bougé, ce n'est pas un doublon : la colonne `fr`
+## du catalogue (le texte que le jeu affiche) garde son texte, et la source qui dit autre chose est seulement
+## comptée dans `reecrits`. Une colonne `fr` vide est remplie avec la source.
+## Le FICHIER d'une ligne déjà présente ne change que vers un thème plus prioritaire (voir `_rang_du_fichier`) :
+## un texte partagé par une scène de ville et un écran de combat reste ainsi dans son thème le plus fort, et
+## une clé morte garde le fichier où elle a été relue.
+static func _noter(
+	catalogue: Dictionary, cle: String, source: String, fichier_destination: String, rapport: Dictionary,
+	origine: String = ""
+) -> bool:
 	var lignes: Dictionary = catalogue["lignes"]
 	if lignes.has(cle):
 		var ligne: Dictionary = lignes[cle]
 		var ancienne := str(ligne.get(COLONNE_SOURCE, ""))
-		if not ancienne.is_empty() and ancienne != source:
-			return false
-		if ancienne != source:
+		var origine_premiere := str(ligne.get(CLE_D_ORIGINE, ""))
+		if ancienne.is_empty():
 			catalogue["changees"] = int(catalogue["changees"]) + 1
-		ligne[COLONNE_SOURCE] = source
+			ligne[COLONNE_SOURCE] = source
+		elif ancienne != source:
+			if not origine_premiere.is_empty() and not origine.is_empty() and origine_premiere != origine:
+				return false
+			(rapport["reecrits"] as Dictionary)[cle] = true
+		if origine_premiere.is_empty() and not origine.is_empty():
+			ligne[CLE_D_ORIGINE] = origine
+		var fichier_actuel := str(ligne.get(CLE_DU_FICHIER, ""))
+		if fichier_actuel.is_empty() \
+				or _rang_du_fichier(catalogue, fichier_destination) < _rang_du_fichier(catalogue, fichier_actuel):
+			ligne[CLE_DU_FICHIER] = fichier_destination
 		return true
-	var nouvelle := { COLONNE_CLE: cle, COLONNE_SOURCE: source }
+	var nouvelle := { COLONNE_CLE: cle, COLONNE_SOURCE: source, CLE_DU_FICHIER: fichier_destination }
+	if not origine.is_empty():
+		nouvelle[CLE_D_ORIGINE] = origine
 	for entete in (catalogue["entetes"] as Array):
 		if not nouvelle.has(entete):
 			nouvelle[entete] = ""
@@ -190,66 +419,101 @@ static func _noter(catalogue: Dictionary, cle: String, source: String, _rapport:
 
 
 ## ==============================================================================
-## LA LECTURE ET L'ÉCRITURE D'UN CATALOGUE
+## LA LECTURE ET L'ÉCRITURE DES CATALOGUES
 ## ==============================================================================
 
-## Un catalogue en mémoire : ses en-têtes (dans l'ordre du fichier), ses lignes par clé.
-static func _lire_le_catalogue(chemin: String, rapport: Dictionary) -> Dictionary:
+## Lit tous les fichiers thématiques d'un genre et les réunit en UN catalogue en mémoire : les colonnes sont
+## l'union des leurs (`keys`, `fr` d'abord, puis les langues dans l'ordre où elles apparaissent). Chaque ligne
+## retient son fichier d'origine (`CLE_DU_FICHIER`) pour le réécrire au bon endroit.
+static func _lire_les_catalogues(fichiers: Array[String], rapport: Dictionary) -> Dictionary:
 	var catalogue := {
 		"entetes": [COLONNE_CLE, COLONNE_SOURCE] as Array,
 		"lignes": {},
-		"chemin": chemin,
+		"fichiers": fichiers,
 		"ajoutees": 0,
 		"changees": 0,
 	}
+	for nom in fichiers:
+		_lire_un_catalogue("%s/%s" % [DOSSIER, nom], nom, catalogue, rapport)
+	return catalogue
+
+
+## Un fichier CSV de plus dans le catalogue en mémoire. Un fichier absent n'est pas une erreur : c'est un
+## thème qui n'a pas encore de ligne. Une clé présente dans deux fichiers est signalée et gardée une seule
+## fois (la première rencontrée).
+static func _lire_un_catalogue(chemin: String, nom_fichier: String, catalogue: Dictionary, rapport: Dictionary) -> void:
 	if not FileAccess.file_exists(chemin):
-		return catalogue
+		return
 	var fichier := FileAccess.open(chemin, FileAccess.READ)
 	if fichier == null:
 		rapport["erreurs"].append("Catalogue illisible : %s" % chemin)
-		return catalogue
+		return
 	var entetes := Array(fichier.get_csv_line())
 	if entetes.is_empty() or str(entetes[0]) != COLONNE_CLE:
 		rapport["erreurs"].append("%s : la première colonne doit s'appeler « %s »" % [chemin, COLONNE_CLE])
 		fichier.close()
-		return catalogue
+		return
+	var entetes_du_catalogue: Array = catalogue["entetes"]
+	for entete in entetes:
+		if not entetes_du_catalogue.has(str(entete)):
+			entetes_du_catalogue.append(str(entete))
 	for manquante in [COLONNE_CLE, COLONNE_SOURCE]:
-		if not entetes.has(manquante):
-			entetes.append(manquante)
-	catalogue["entetes"] = entetes
+		if not entetes_du_catalogue.has(manquante):
+			entetes_du_catalogue.append(manquante)
+	var lignes: Dictionary = catalogue["lignes"]
 	while not fichier.eof_reached():
 		var champs := fichier.get_csv_line()
 		if champs.is_empty() or champs[0].is_empty():
 			continue
-		var ligne := {}
+		var cle := str(champs[0])
+		if lignes.has(cle):
+			rapport["erreurs"].append("Clé en double dans %s : « %s »" % [nom_fichier, cle.substr(0, 40)])
+			continue
+		var ligne := { CLE_DU_FICHIER: nom_fichier }
 		for i in entetes.size():
 			ligne[str(entetes[i])] = str(champs[i]) if i < champs.size() else ""
-		(catalogue["lignes"] as Dictionary)[str(champs[0])] = ligne
+		lignes[cle] = ligne
 	fichier.close()
-	return catalogue
 
 
-static func _ecrire_le_catalogue(chemin: String, catalogue: Dictionary, rapport: Dictionary, famille: String) -> void:
+## Réécrit TOUS les fichiers thématiques d'un genre : chaque ligne dans son fichier (ou dans le fourre-tout du
+## genre si elle n'en a pas), les clés triées, les colonnes du catalogue pour en-tête. Chaque fichier est écrit
+## même vide (son en-tête seul) pour que le thème existe et que Godot l'importe.
+static func _ecrire_les_catalogues(fichiers: Array[String], fichier_defaut: String, catalogue: Dictionary, rapport: Dictionary, famille: String) -> void:
 	var entetes: Array = catalogue["entetes"]
 	var lignes: Dictionary = catalogue["lignes"]
-	var cles: Array = lignes.keys()
-	cles.sort()
-	var fichier := FileAccess.open(chemin, FileAccess.WRITE)
-	if fichier == null:
-		rapport["erreurs"].append("Impossible d'écrire %s" % chemin)
-		return
-	fichier.store_csv_line(PackedStringArray(entetes.map(func(entete: Variant) -> String: return str(entete))))
-	for cle in cles:
+	var par_fichier := {}
+	for nom in fichiers:
+		var cles_vides: Array[String] = []
+		par_fichier[nom] = cles_vides
+	for cle in lignes:
 		var ligne: Dictionary = lignes[cle]
-		var champs := PackedStringArray()
-		for entete in entetes:
-			champs.append(str(ligne.get(str(entete), "")))
-		fichier.store_csv_line(champs)
-	fichier.close()
+		var nom := str(ligne.get(CLE_DU_FICHIER, ""))
+		if not par_fichier.has(nom):
+			nom = fichier_defaut
+		(par_fichier[nom] as Array[String]).append(str(cle))
 	var compte: Dictionary = rapport[famille]
-	compte["total"] = cles.size()
+	compte["total"] = lignes.size()
 	compte["ajoutees"] = int(catalogue["ajoutees"])
 	compte["rafraichies"] = int(catalogue["changees"])
+	var comptes_des_fichiers: Dictionary = rapport["fichiers"]
+	for nom in fichiers:
+		var cles: Array[String] = par_fichier[nom]
+		cles.sort()
+		var chemin := "%s/%s" % [DOSSIER, nom]
+		var fichier := FileAccess.open(chemin, FileAccess.WRITE)
+		if fichier == null:
+			rapport["erreurs"].append("Impossible d'écrire %s" % chemin)
+			continue
+		fichier.store_csv_line(PackedStringArray(entetes.map(func(entete: Variant) -> String: return str(entete))))
+		for cle in cles:
+			var ligne: Dictionary = lignes[cle]
+			var champs := PackedStringArray()
+			for entete in entetes:
+				champs.append(str(ligne.get(str(entete), "")))
+			fichier.store_csv_line(champs)
+		fichier.close()
+		comptes_des_fichiers[nom] = cles.size()
 
 
 ## ==============================================================================

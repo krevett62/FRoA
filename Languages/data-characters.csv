@@ -1,0 +1,83 @@
+keys,fr
+background/acolyte/description,"Vous avez passé vos jeunes années au service d'un temple : les textes sacrés, les veillées auprès des mourants, et les mains posées sur les blessures des pèlerins. Vous savez lire le monde des dieux — et un peu celui des hommes."
+background/acolyte/nom,Acolyte
+background/criminel/description,"Votre école a été la rue : les serrures qu'on ouvre, les portes qu'on évite, et les gens qu'on ne croise pas. Vous avez appris à entrer là où on ne vous attend pas, et surtout à ressortir."
+background/criminel/nom,Criminel
+background/savant/description,"Vous avez vécu dans les bibliothèques : les langues mortes, les traités d'architecture et les récits de voyages que vous n'avez pas faits. Vous ne savez pas tout — vous savez où c'est écrit."
+background/savant/nom,Savant
+background/soldat/description,"Vous avez connu la vie de camp, les tours de garde et la première ligne. La guerre vous a appris à tenir une position, à marcher toute une nuit et à dormir quand on peut — et à ne jamais perdre de vue ce qui vient des deux côtés."
+background/soldat/nom,Soldat
+capacite/battlefield_born/description,"Votre mère vous à mis au monde en plein conflit. La chance vous a sauvé, mais est-elle aussi généreuse maintenant que vous avez grandi? En tout cas elle influe sur les dégâts que vous infligerez en combat."
+capacite/battlefield_born/nom,Né sur le champ de bataille
+capacite/born_under_a_star/description,"La première fois que vous avez respiré, on a cru que c'était la dernière. Vous tenez debout sur un souffle que vous n'avez pas gagné — et la chance n'a pas fini de payer."
+capacite/born_under_a_star/nom,Né sous une bonne étoile
+capacite/charmed_life/description,"Vous avez toujours eu un pas d'avance sur le danger, sans jamais savoir pourquoi. La chance vous a protégé jusqu'ici — elle veille encore, et votre peau s'en souvient."
+capacite/charmed_life/nom,Vie protégée
+capacite/quick_to_wake/description,Vous dormez d'un œil et vous êtes sur vos pieds avant que le premier coup soit donné. La chance récompense les méfiants — en tout cas c'est ce que vous racontez.
+capacite/quick_to_wake/nom,Debout avant les autres
+capacite/silver_tongue/description,"Vos mots tombent juste plus souvent qu'ils ne le devraient, et vos sorts avec eux. La chance parle pour vous — profitez-en, elle n'aime pas qu'on la remercie."
+capacite/silver_tongue/nom,Bouche heureuse
+capacite/soft_footed/description,"Vous marchez sans faire craquer le plancher, même quand vous ne faites pas attention. Les gens sursautent en vous trouvant là — la chance vous a appris à ne pas être vu."
+capacite/soft_footed/nom,Pas de velours
+classe/0/nom,Guerrier
+classe/1/nom,Voleur
+classe/10/nom,Bishop
+classe/11/nom,Moine
+classe/12/nom,Druide
+classe/13/nom,Sorcier
+classe/14/nom,Monstre
+classe/16_ps4/nom,Protecteur
+classe/17_ps4/nom,Chasseur
+classe/18_ps4/nom,Danse-lame
+classe/19_ps4/nom,Colosse
+classe/2/nom,Mage
+classe/20_ps4/nom,Mage
+classe/21_ps4/nom,Prêtre
+classe/22_ps4/nom,Erudit
+classe/23_ps4/nom,Esper
+classe/24_ps4/nom,Machine de combat
+classe/25_ps4/nom,Androïde de support
+classe/3/nom,Clerc
+classe/4/nom,Barbare
+classe/5/nom,Paladin
+classe/6/nom,Rodeur
+classe/66/nom,Infantry
+classe/67/nom,Knight
+classe/7/nom,Barde
+classe/70/nom,Mercenary
+classe/8/nom,Samourai
+classe/81/nom,Warrior
+classe/83/nom,Cavalier
+classe/9/nom,Ninja
+creature/Arthur/nom,Arthur
+creature/Boyd/nom,Boyd
+creature/Gatorie/nom,Gatorie
+creature/alys/nom,Alys
+creature/chaz/nom,Chaz
+creature/cleric1/nom,Cleric1
+creature/demi/nom,Demi
+creature/fighter1/nom,Guerrier1
+creature/fighter2/nom,Guerrier2
+creature/gryz/nom,Gryz
+creature/hahn/nom,Hahn
+creature/kyra/nom,Kyra
+creature/mage1/nom,Mage1
+creature/raja/nom,Raja
+creature/rika/nom,Rika
+creature/rune/nom,Rune
+creature/test_char/nom,Testing Character
+creature/thief1/nom,Thief1
+creature/wren/nom,Wren
+race/0/nom,Humain
+race/1/nom,Nain
+race/16_ps4/nom,Numan
+race/17_ps4/nom,Parmanien
+race/18_ps4/nom,Motavien
+race/19_ps4/nom,Dezolisien
+race/2/nom,Elfe
+race/20_ps4/nom,Cyborg
+race/21_ps4/nom,Esper
+race/3/nom,Halfelin
+race/4/nom,Monstre
+sous_classe/chevalier_occultiste/description,"Le guerrier a trempé sa lame dans un savoir qui n'était pas le sien : quelques formules lues dans un livre volé, un maître qui n'aurait pas dû l'accepter. Il se bat comme un guerrier — mais ses coups se souviennent des sorts qu'il connaît, et son arme devient le prolongement de sa main."
+sous_classe/chevalier_occultiste/nom,Chevalier occultiste
