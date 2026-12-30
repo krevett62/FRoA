@@ -323,15 +323,14 @@ func _passer_devant() -> void:
 		hote.move_child(self, -1)
 
 
-## ÉCHAP referme la fiche ET consomme la touche : sinon l'écran resté ouvert derrière (la gestion d'équipe)
-## se refermerait aussi.
+## ÉCHAP (la touche `Touches.FERMER`) referme la fiche ET consomme la touche : sinon l'écran resté ouvert
+## derrière (la gestion d'équipe, le camp) se refermerait aussi.
 func _unhandled_input(evenement: InputEvent) -> void:
 	if not visible:
 		return
-	if evenement is InputEventKey and evenement.is_pressed() and not evenement.is_echo():
-		if (evenement as InputEventKey).keycode == KEY_ESCAPE:
-			get_viewport().set_input_as_handled()
-			hide()
+	if Touches.est(evenement, Touches.FERMER):
+		get_viewport().set_input_as_handled()
+		hide()
 
 
 func rafraichir() -> void:

@@ -122,6 +122,7 @@ func _ready() -> void:
 	_appliquer_la_region()
 	bouton_action.pressed.connect(_on_bouton_action_presse)
 	bouton_camper.pressed.connect(_on_bouton_camper_presse)
+	_ecrire_les_libelles_des_touches()
 	if menu_camp != null:
 		menu_camp.camp_termine.connect(_on_camp_termine)
 		menu_camp.fiche_demandee.connect(_on_fiche_demandee)
@@ -807,7 +808,7 @@ func _rafraichir_les_commandes() -> void:
 	if site_selectionne == null:
 		# L'invite ne nomme plus de bouton : il n'y en a qu'un, et c'est lui qui dit ce qu'il fera — « Entrer
 		# dans … », « Voyager vers … », ou grisé « Aucun lieu sélectionné » (voir _etat_du_bouton_d_action).
-		label_selection.text = Traduction.texte("Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap).")
+		label_selection.text = _texte_de_l_invite()
 		label_trajet.text = ""
 		return
 
@@ -1390,48 +1391,92 @@ func _blocage_de_charge() -> String:
 ## RACCOURCIS CLAVIER
 ## ==============================================================================
 
-## Dans l'esprit du donjon (C pour le camp) : les chiffres choisissent une destination,
-## V voyage, Échap revient en ville.
+## Les libellés qui portent une touche se réécrivent depuis `Touches` : changer une touche dans les options
+## change aussi ce qui est écrit sur l'écran.
+func _ecrire_les_libelles_des_touches() -> void:
+	if bouton_camper != null:
+		bouton_camper.text = Traduction.texte("Camper %s") % Touches.rappel(Touches.CAMP)
+	if label_selection != null:
+		label_selection.text = _texte_de_l_invite()
+
+
+## L'invite du panneau quand aucun lieu n'est sélectionné : elle dit les touches, lues dans `Touches` (les
+## chiffres 1 à 6 ouvrent les fiches de l'équipe, ils ne numérotent plus les lieux).
+func _texte_de_l_invite() -> String:
+	var premiere_fiche := Touches.touche_de(Touches.FICHES[0])
+	var derniere_fiche := Touches.touche_de(Touches.FICHES[Touches.FICHES.size() - 1])
+	return Traduction.texte(
+		"Cliquez un lieu sur la carte — fiches (%s à %s), « Camper » (%s), journal (%s), retour (%s)."
+	) % [
+		Touches.nom_de_touche(premiere_fiche),
+		Touches.nom_de_touche(derniere_fiche),
+		Touches.nom_de_touche(Touches.touche_de(Touches.CAMP)),
+		Touches.nom_de_touche(Touches.touche_de(Touches.JOURNAL)),
+		Touches.nom_de_touche(Touches.touche_de(Touches.FERMER)),
+	]
+
+
+## Dans l'esprit du donjon : 1 à 6 ouvrent la fiche d'un membre de l'équipe, C le camp, E le bouton d'action
+## (« Entrer dans … » sur le lieu où l'on se tient, « Voyager vers … » ailleurs), J le journal des quêtes,
+## Échap revient au hub. Toutes ces touches viennent de `Touches` — aucune n'est écrite en dur ici.
 func _unhandled_input(evenement: InputEvent) -> void:
-	# Un combat en attente ne laisse rien passer : ni les chiffres, ni V, ni C, ni Échap — le pendant clavier
-	# de _rafraichir.
+	# Un combat en attente ne laisse rien passer : ni les fiches, ni E, ni C, ni J, ni Échap — le pendant
+	# clavier de _rafraichir.
 	if _combat_en_attente != null:
 		return
 	# Le camp est modal : tant qu'il est ouvert, il a la main (comme dans le donjon), et c'est lui qui porte le
-	# geste d'équipe (MenuCamp._on_gerer).
+	# geste d'équipe (MenuCamp._on_gerer). Échap le referme de son côté (MenuCamp._unhandled_input).
 	if menu_camp != null and menu_camp.visible:
+		return
+	# La fiche d'un personnage est modale elle aussi : Échap la referme (PopupFichePerso), les touches 1 à 6
+	# passent d'un membre à l'autre, et le reste ne fait rien derrière elle.
+	if popup_fiche != null and popup_fiche.visible:
+		if evenement is InputEventKey and evenement.is_pressed() and not evenement.is_echo():
+			var rang_ouvert := Touches.fiche_demandee(evenement)
+			if rang_ouvert > 0:
+				ouvrir_la_fiche_du_membre(rang_ouvert)
 		return
 	if not evenement is InputEventKey or not evenement.is_pressed() or evenement.is_echo():
 		return
-	var touche := (evenement as InputEventKey).keycode
-	var numero := _numero_de_touche(touche)
-	if touche != KEY_V and touche != KEY_ESCAPE and touche != KEY_C and numero <= 0:
-		return
 
+	var numero_de_fiche := Touches.fiche_demandee(evenement)
+	var reconnue := true
+	if numero_de_fiche > 0:
+		ouvrir_la_fiche_du_membre(numero_de_fiche)
+	elif Touches.est(evenement, Touches.CAMP):
+		_on_bouton_camper_presse()
+	elif Touches.est(evenement, Touches.JOURNAL):
+		_ouvrir_le_journal()
+	elif Touches.est(evenement, Touches.ENTRER):
+		# La touche suit le bouton d'action, et non `voyager_vers` : elle fait une étape, propose le combat comme
+		# la souris, et entre aussi quand on se tient sur le lieu visé (voir _on_bouton_action_presse).
+		# `voyager_vers` garde son contrat — le trajet d'une traite — pour les appels directs. Un bouton grisé
+		# (« Aucune équipe à faire entrer », combat en attente…) ne répond pas non plus au clavier.
+		if bouton_action != null and not bouton_action.disabled:
+			_on_bouton_action_presse()
+	elif Touches.est(evenement, Touches.FERMER):
+		_on_bouton_retour_presse()
+	else:
+		reconnue = false
+	if not reconnue:
+		return
 	# On consomme la touche AVANT d'agir : quitter la carte libère la scène, et le viewport
 	# n'existe alors plus pour l'annoncer.
 	var viewport := get_viewport()
 	if viewport != null:
 		viewport.set_input_as_handled()
 
-	if touche == KEY_C:
-		_on_bouton_camper_presse()
-	elif touche == KEY_V:
-		# La touche suit le bouton d'action, et non `voyager_vers` : elle fait une étape, propose le combat comme
-		# la souris, et entre aussi quand on se tient sur le lieu visé (voir _on_bouton_action_presse).
-		# `voyager_vers` garde son contrat — le trajet d'une traite — pour les appels directs.
-		_on_bouton_action_presse()
-	elif touche == KEY_ESCAPE:
-		_on_bouton_retour_presse()
-	else:
-		selectionner_par_numero(numero)
 
-
-## 1 = le premier lieu de la liste (le même ordre que les marqueurs)
-func _numero_de_touche(touche: Key) -> int:
-	if touche < KEY_1 or touche > KEY_9:
-		return 0
-	return touche - KEY_1 + 1
+## Ouvre la fiche du membre `numero` (1 à 6) de l'équipe active : la touche 1 ouvre celle du premier membre,
+## comme les vignettes du donjon. Sans membre à ce rang, il ne se passe rien.
+func ouvrir_la_fiche_du_membre(numero: int) -> void:
+	if popup_fiche == null or GameState.equipe_active == null:
+		return
+	var membres: Array[FicheEntite] = GameState.equipe_active.membres
+	var index := numero - 1
+	if index < 0 or index >= membres.size() or membres[index] == null:
+		return
+	popup_fiche.ouvrir(membres[index], false)
 
 
 func selectionner_par_numero(numero: int) -> void:

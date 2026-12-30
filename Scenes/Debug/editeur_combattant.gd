@@ -85,6 +85,14 @@ var _capacites: Array[FicheCapacite] = []
 
 ## Le cadre est bâti UNE fois ; le CONTENU (les sections) est rebâti à chaque ouverture, parce qu'il
 ## suit la fiche qu'on nous donne.
+## ÉCHAP referme l'atelier, comme son bouton « Fermer ». La touche est consommée pour que l'écran qui l'a
+## ouvert (le menu debug, l'arène) ne la reçoive pas.
+func _unhandled_input(evenement: InputEvent) -> void:
+	if visible and Touches.est(evenement, Touches.FERMER):
+		get_viewport().set_input_as_handled()
+		hide()
+
+
 func _ready() -> void:
 	var marge := MarginContainer.new()
 	for cote in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:

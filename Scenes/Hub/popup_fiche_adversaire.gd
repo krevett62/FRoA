@@ -115,6 +115,14 @@ func fermer() -> void:
 	hide()
 
 
+## ÉCHAP referme la fiche de l'adversaire, comme son bouton « Fermer ». La touche est consommée : le combat
+## ou l'écran derrière ne la reçoit pas.
+func _unhandled_input(evenement: InputEvent) -> void:
+	if visible and Touches.est(evenement, Touches.FERMER):
+		get_viewport().set_input_as_handled()
+		fermer()
+
+
 func get_rang_affiche() -> int:
 	return _rang
 

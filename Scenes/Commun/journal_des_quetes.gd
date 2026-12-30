@@ -56,13 +56,13 @@ func fermer() -> void:
 
 
 func _unhandled_input(evenement: InputEvent) -> void:
-	# Modal tant qu'il est ouvert : Échap le referme, et rien d'autre ne passe à l'écran du dessous.
+	# Modal tant qu'il est ouvert : Échap ou la touche du journal (J) le referment, et rien d'autre ne passe
+	# à l'écran du dessous.
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
-	if evenement is InputEventKey and evenement.is_pressed() and not evenement.is_echo():
-		if (evenement as InputEventKey).keycode == KEY_ESCAPE:
-			fermer()
+	if Touches.est(evenement, Touches.FERMER) or Touches.est(evenement, Touches.JOURNAL):
+		fermer()
 
 
 ## ==============================================================================

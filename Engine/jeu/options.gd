@@ -210,3 +210,40 @@ static func set_langue(code: String) -> void:
 	var config := _lire()
 	config.set_value(SECTION, CLE_LANGUE, code)
 	_ecrire(config)
+
+
+## ==============================================================================
+## LES TOUCHES DU JOUEUR — une section À PART dans le fichier (`touches`)
+## ==============================================================================
+## Une clé par ACTION (`deplacer_avant`, `camp`, `journal`, `fiche_1`…) et le code de la touche Godot (`Key`)
+## comme valeur. Le NOM des actions et leurs touches par défaut vivent dans `Touches` (Engine/jeu/touches.gd),
+## seul lecteur : ici, on ne fait que garder le choix du joueur dans le fichier.
+##
+## ⚠️ Ce sont les touches de TOUT le jeu, lues à chaque appui : changer un réglage vaut tout de suite, sans
+## redémarrer. Sans fichier d'options (ou sans la clé), c'est le défaut de `Touches` qui répond.
+const SECTION_TOUCHES: String = "touches"
+
+
+static func get_touche(action: StringName, defaut: Key) -> Key:
+	return int(_lire().get_value(SECTION_TOUCHES, String(action), int(defaut))) as Key
+
+
+static func set_touche(action: StringName, touche: Key) -> void:
+	var config := _lire()
+	config.set_value(SECTION_TOUCHES, String(action), int(touche))
+	_ecrire(config)
+
+
+## Le joueur a-t-il choisi une touche pour cette action ? Sans choix, c'est le défaut de `Touches` qui s'applique.
+static func a_choisi_la_touche(action: StringName) -> bool:
+	return _lire().has_section_key(SECTION_TOUCHES, String(action))
+
+
+## Efface le choix du joueur pour cette action : elle reprend la touche par défaut de `Touches`.
+## Sans choix écrit (section ou clé absente), il n'y a rien à effacer : on ne touche pas au fichier.
+static func effacer_touche(action: StringName) -> void:
+	var config := _lire()
+	if not config.has_section_key(SECTION_TOUCHES, String(action)):
+		return
+	config.erase_section_key(SECTION_TOUCHES, String(action))
+	_ecrire(config)

@@ -204,6 +204,17 @@ func fermer() -> void:
 	visible = false
 
 
+## ÉCHAP referme le camp, comme son bouton « Fermer le camp » : la règle vaut dans le donjon comme sur la
+## carte du monde, où c'est le MÊME menu. La touche est consommée pour que l'écran du dessous (le donjon, la
+## carte) ne la reçoive pas — et les touches 1 à 6, elles, n'atteignent jamais une fiche cachée derrière.
+func _unhandled_input(evenement: InputEvent) -> void:
+	if not visible:
+		return
+	if Touches.est(evenement, Touches.FERMER):
+		get_viewport().set_input_as_handled()
+		fermer()
+
+
 ## ==============================================================================
 ## RAFRAÎCHISSEMENT
 ## ==============================================================================

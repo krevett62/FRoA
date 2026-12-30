@@ -75,7 +75,7 @@ const RECUL_COMBAT := CASE * 0.5
 ## combat ne bouge pas).
 const DUREE_PAS := 0.85
 const AMPLITUDE_AVANT_PAS := 0.24
-const AMPLITUDE_HAUT_PAS := 0.09
+const AMPLITUDE_HAUT_PAS := 0.16
 ## LA ROTATION d'un quart de tour : fluide, SANS bond ni plongée — seul le lacet de la caméra tourne.
 const DUREE_ROTATION := 0.35
 

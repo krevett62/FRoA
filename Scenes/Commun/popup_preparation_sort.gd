@@ -53,6 +53,13 @@ func fermer() -> void:
 	hide()
 
 
+## ÉCHAP referme la préparation, comme son bouton « Fermer ».
+func _unhandled_input(evenement: InputEvent) -> void:
+	if visible and Touches.est(evenement, Touches.FERMER):
+		get_viewport().set_input_as_handled()
+		fermer()
+
+
 func _rafraichir() -> void:
 	if liste == null:
 		return

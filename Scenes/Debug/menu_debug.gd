@@ -22,7 +22,6 @@ const CHEMIN_EDITEUR := "res://Scenes/Editor/editeur_de_donnees.tscn"
 ## ses placeables et les gestes qui écrivent l'étage. Il écrit dans `res://Resources/`, donc il n'est
 ## proposé que quand `DEBUG_ENABLED` est vrai.
 const CHEMIN_EDITEUR_DE_CARTES := "res://Scenes/Editor/map_creator.tscn"
-const TOUCHE := KEY_F10
 ## La largeur du panneau : étroite à dessein, il ne doit pas masquer l'écran qu'on éprouve.
 const LARGEUR := 320
 
@@ -80,7 +79,10 @@ func _rafraichir() -> void:
 		_colonnes.remove_child(enfant)
 		enfant.queue_free()
 
-	_titre(Traduction.texte("DEBUG — F10 pour fermer"))
+	_titre(
+		Traduction.texte("DEBUG — %s pour fermer")
+		% Touches.nom_de_touche(Touches.touche_de(Touches.DEBUG))
+	)
 	_texte(Traduction.texte("Le menu de développement (GameConstants.DEBUG_ENABLED)."))
 
 	# Outil de la carte, en tête du panneau pour ne pas avoir à le faire défiler (voir
@@ -258,17 +260,21 @@ func _donjon(site: FicheSite) -> void:
 ## ==============================================================================
 
 ## `_unhandled_key_input` plutôt que `_input` : on ne prend la touche que si personne ne l'a voulue (le
-## donjon et la carte lisent déjà V, C, F, D, R, A, E et les chiffres).
+## donjon et la carte lisent déjà les leurs, toutes dans `Touches`). `Touches.DEBUG` vaut F10 par défaut ;
+## Échap referme le panneau, comme son bouton « Fermer ».
+##
+## ⚠️ Le menu n'écoute QUE si `GameConstants.DEBUG_ENABLED` est vrai : sinon l'autoload ne répond à aucune
+## touche (voir `_ready`).
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not GameConstants.DEBUG_ENABLED:
 		return
 	var touche := event as InputEventKey
 	if touche == null or not touche.pressed or touche.echo:
 		return
-	if touche.keycode == TOUCHE:
+	if Touches.est(touche, Touches.DEBUG):
 		_basculer(not _panneau.visible)
 		get_viewport().set_input_as_handled()
-	elif touche.keycode == KEY_ESCAPE and _panneau.visible:
+	elif Touches.est(touche, Touches.FERMER) and _panneau.visible:
 		_basculer(false)
 		get_viewport().set_input_as_handled()
 

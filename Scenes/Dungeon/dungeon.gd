@@ -37,6 +37,11 @@ const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
 @onready var journal: Label = find_child("JournalDonjon", true, false)
 @onready var defilement_journal: ScrollContainer = find_child("DefilementJournal", true, false)
 @onready var btn_fouiller: Button = find_child("BtnFouiller", true, false)
+## LE MENU « AUTRES ACTIONS » : un seul bouton dans la colonne, et les trois gestes (désamorcer, crocheter,
+## enfoncer) rangés dessous, dans `MenuAutresActions` (voir `_basculer_le_menu_autres_actions`). Les trois
+## boutons gardent leur nom et leur état grisé : c'est la MÊME règle qui les juge (voir `_actualiser_les_gestes`).
+@onready var btn_autres_actions: Button = find_child("BtnAutresActions", true, false)
+@onready var menu_autres_actions: Control = find_child("MenuAutresActions", true, false)
 @onready var btn_desamorcer: Button = find_child("BtnDesamorcer", true, false)
 @onready var btn_crocheter: Button = find_child("BtnCrocheter", true, false)
 @onready var btn_activer: Button = find_child("BtnActiver", true, false)
@@ -119,6 +124,8 @@ func _ready() -> void:
 		btn_camp.pressed.connect(_on_bouton_Camp_pressed)
 	if btn_fouiller != null:
 		btn_fouiller.pressed.connect(_on_bouton_fouiller_pressed)
+	if btn_autres_actions != null:
+		btn_autres_actions.pressed.connect(_basculer_le_menu_autres_actions)
 	if btn_desamorcer != null:
 		btn_desamorcer.pressed.connect(_on_bouton_desamorcer_pressed)
 	if btn_crocheter != null:
@@ -127,6 +134,7 @@ func _ready() -> void:
 		btn_activer.pressed.connect(_on_bouton_activer_pressed)
 	if btn_enfoncer != null:
 		btn_enfoncer.pressed.connect(_on_bouton_enfoncer_pressed)
+	_ecrire_les_libelles_des_actions()
 
 	# LE CAMP PORTE LES GESTES SUR L'ÉQUIPE : chaque ligne de l'ordre du camp porte « Gérer… », avec le menu de la
 	# taverne et de la route (voir Scenes/Commun/gestion_equipe.gd, qui ne garde que le menu).
@@ -290,46 +298,72 @@ func _ouvrir_le_journal() -> void:
 ## DÉPLACEMENTS, ENTRÉES CLAVIER & BROUILLARD DE GUERRE
 ## ==============================================================================
 
+## LES RACCOURCIS CLAVIER DU DONJON — tous lus dans `Touches`, jamais un code de touche écrit ici.
+##
+##   • Z Q S D (et les flèches) : avancer, tourner à gauche, reculer, tourner à droite ;
+##   • 1 à 6 : la fiche du membre de l'équipe (le même geste que cliquer sa vignette) ;
+##   • C : le camp (Échap le referme) ; J : le journal des quêtes ;
+##   • E : Activer / Ouvrir ; G : le menu « Autres actions » (désamorcer, crocheter, enfoncer) ; F : Fouiller.
 func _unhandled_input(event: InputEvent) -> void:
 	if etage_actuel == null:
 		return
 	# La question de sortie automatique ou un choix de destination ouvert, aucune touche ne fait marcher l'équipe.
 	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
 		return
-	# Raccourcis du camp : C l'ouvre, Échap le referme (et il se referme au besoin).
-	# Utile sans souris, et c'est aussi ainsi que les tests ouvrent le camp.
+	# LE CAMP ouvert est modal : Échap le referme (MenuCamp le fait aussi de son côté), et rien d'autre ne
+	# passe — ni une touche, ni une flèche.
+	if menu_camp != null and menu_camp.visible:
+		if Touches.est(event, Touches.FERMER):
+			menu_camp.fermer()
+		return
+	# UNE FICHE DE PERSONNAGE ouverte l'est aussi : Échap la referme elle-même (voir PopupFichePerso) et les
+	# touches 1 à 6 passent d'un membre à l'autre. Le reste ne fait rien derrière elle.
+	if popup_fiche_perso != null and popup_fiche_perso.visible:
+		var rang_ouvert := Touches.fiche_demandee(event)
+		if rang_ouvert > 0:
+			_on_carte_equipe_pressed(rang_ouvert - 1)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_C and menu_camp != null and not menu_camp.visible:
+		# Les six fiches de l'équipe : la touche 1 ouvre celle du premier membre, 2 du deuxième…
+		var numero_de_fiche := Touches.fiche_demandee(event)
+		if numero_de_fiche > 0:
+			_on_carte_equipe_pressed(numero_de_fiche - 1)
+			return
+		if Touches.est(event, Touches.CAMP):
 			_on_bouton_Camp_pressed()
 			return
-		# F comme Fouiller : la recherche ne demande pas la souris (ni le menu du camp).
-		if event.keycode == KEY_F and menu_camp != null and not menu_camp.visible:
-			_on_bouton_fouiller_pressed()
+		if Touches.est(event, Touches.JOURNAL):
+			_ouvrir_le_journal()
 			return
-		# D comme Désamorcer (un piège repéré), R comme cRocheter (une serrure) : deux gestes de
-		# plus qui ne demandent pas la souris.
-		if event.keycode == KEY_D and menu_camp != null and not menu_camp.visible:
-			_on_bouton_desamorcer_pressed()
-			return
-		if event.keycode == KEY_R and menu_camp != null and not menu_camp.visible:
-			_on_bouton_crocheter_pressed()
-			return
-		# A comme Activer / Ouvrir : un autel à prier, un coffre à ouvrir. C'est le SEUL geste qui ne
+		# E comme Activer / Ouvrir : un autel à prier, un coffre à ouvrir. C'est le SEUL geste qui ne
 		# coûte ni temps ni fatigue — on ne fait que tendre la main.
-		if event.keycode == KEY_A and menu_camp != null and not menu_camp.visible:
+		if Touches.est(event, Touches.ENTRER):
 			_on_bouton_activer_pressed()
 			return
-		# E comme Enfoncer : l'épaule dans la porte, quand personne ne sait crocheter.
-		if event.keycode == KEY_E and menu_camp != null and not menu_camp.visible:
-			_on_bouton_enfoncer_pressed()
+		# G comme « Autres actions » : ouvre (ou referme) le menu qui range désamorcer, crocheter et enfoncer.
+		if Touches.est(event, Touches.AUTRES_ACTIONS):
+			_basculer_le_menu_autres_actions()
 			return
-		if event.keycode == KEY_ESCAPE and menu_camp != null and menu_camp.visible:
-			menu_camp.fermer()
+		# F comme Fouiller : la recherche ne demande pas la souris.
+		if Touches.est(event, Touches.FOUILLER):
+			_on_bouton_fouiller_pressed()
 			return
-	# Le camp ouvert, on ne bouge plus : les flèches ne doivent pas faire avancer l'équipe
-	# pendant qu'elle dort (ni déclencher de rencontre sur un pas).
-	if menu_camp != null and menu_camp.visible:
-		return
+		# Z Q S D : avancer, reculer, tourner — le même geste que les quatre flèches du clavier.
+		if Touches.est(event, Touches.AVANCER):
+			_deplacer(1)
+			return
+		if Touches.est(event, Touches.RECULER):
+			_deplacer(-1)
+			return
+		if Touches.est(event, Touches.TOURNER_GAUCHE):
+			_tourner(-1)
+			return
+		if Touches.est(event, Touches.TOURNER_DROITE):
+			_tourner(1)
+			return
+	# Les FLÈCHES restent le second clavier du déplacement (les actions `ui_*` du moteur) : même geste que
+	# Z Q S D, pour qui n'a pas l'habitude du pavé directionnel. Le camp et la fiche, déjà ouverts, ont rendu
+	# la main plus haut : une flèche ne fait donc jamais marcher l'équipe derrière eux.
 	if event.is_action_pressed("ui_up"):
 		_deplacer(1)
 	elif event.is_action_pressed("ui_down"):
@@ -338,6 +372,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		_tourner(-1)
 	elif event.is_action_pressed("ui_right"):
 		_tourner(1)
+
+
+## ==============================================================================
+## LE MENU « AUTRES ACTIONS »
+## ==============================================================================
+
+## Les libellés qui portent une touche se réécrivent depuis `Touches` : changer une touche dans les options
+## change aussi ce qui est écrit sur le bouton.
+func _ecrire_les_libelles_des_actions() -> void:
+	if btn_activer != null:
+		btn_activer.text = Traduction.texte("Activer / Ouvrir %s") % Touches.rappel(Touches.ENTRER)
+	if btn_fouiller != null:
+		btn_fouiller.text = Traduction.texte("Fouiller %s") % Touches.rappel(Touches.FOUILLER)
+	if btn_autres_actions != null:
+		btn_autres_actions.text = Traduction.texte("Autres actions %s") % Touches.rappel(Touches.AUTRES_ACTIONS)
+	if btn_camp != null:
+		btn_camp.text = Traduction.texte("Camp %s") % Touches.rappel(Touches.CAMP)
+
+
+## Le bouton « Autres actions » (et la touche G) ouvre ou referme le menu des trois gestes. Grisé, le bouton
+## ne l'ouvre pas : c'est `_actualiser_les_gestes` qui le grise quand aucun des trois n'a rien à faire ici.
+func _basculer_le_menu_autres_actions() -> void:
+	if menu_autres_actions == null:
+		return
+	if btn_autres_actions != null and btn_autres_actions.disabled:
+		_fermer_le_menu_autres_actions()
+		return
+	menu_autres_actions.visible = not menu_autres_actions.visible
+
+
+## Referme le menu : après un geste choisi, ou dès que plus aucun des trois n'est possible.
+func _fermer_le_menu_autres_actions() -> void:
+	if menu_autres_actions != null:
+		menu_autres_actions.visible = false
 
 
 # ==============================================================================
@@ -371,19 +439,23 @@ func _installer_les_fleches_de_direction() -> void:
 	croix.offset_bottom = -MARGE_FLECHES_DIRECTION
 	_creer_une_fleche_de_direction(
 		croix, "FlecheAvant", "▲", Vector2i(1, 0),
-		Traduction.texte("Avancer (flèche ↑)"), _sur_fleche_avant
+		Traduction.texte("Avancer (flèche ↑ ou %s)") % Touches.nom_de_touche(Touches.touche_de(Touches.AVANCER)),
+		_sur_fleche_avant
 	)
 	_creer_une_fleche_de_direction(
 		croix, "FlecheGauche", "◀", Vector2i(0, 1),
-		Traduction.texte("Tourner à gauche (flèche ←)"), _sur_fleche_gauche
+		Traduction.texte("Tourner à gauche (flèche ← ou %s)") % Touches.nom_de_touche(Touches.touche_de(Touches.TOURNER_GAUCHE)),
+		_sur_fleche_gauche
 	)
 	_creer_une_fleche_de_direction(
 		croix, "FlecheDroite", "▶", Vector2i(2, 1),
-		Traduction.texte("Tourner à droite (flèche →)"), _sur_fleche_droite
+		Traduction.texte("Tourner à droite (flèche → ou %s)") % Touches.nom_de_touche(Touches.touche_de(Touches.TOURNER_DROITE)),
+		_sur_fleche_droite
 	)
 	_creer_une_fleche_de_direction(
 		croix, "FlecheReculer", "▼", Vector2i(1, 2),
-		Traduction.texte("Reculer (flèche ↓)"), _sur_fleche_reculer
+		Traduction.texte("Reculer (flèche ↓ ou %s)") % Touches.nom_de_touche(Touches.touche_de(Touches.RECULER)),
+		_sur_fleche_reculer
 	)
 
 
@@ -438,6 +510,8 @@ func _peut_diriger_le_groupe() -> bool:
 	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
 		return false
 	if menu_camp != null and menu_camp.visible:
+		return false
+	if popup_fiche_perso != null and popup_fiche_perso.visible:
 		return false
 	return true
 
@@ -654,7 +728,10 @@ func _verifier_evenement_case(code: String) -> void:
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.COFFRE):
 		# UN COFFRE NE S'OUVRE PAS EN MARCHANT DESSUS : c'est le geste « Activer / Ouvrir » qui l'ouvre — sans cela
 		# un coffre PIÉGÉ s'ouvrirait tout seul, sans occasion de le DÉSAMORCER.
-		_message(Traduction.texte("Un coffre fermé. Activez-le (A) pour l'ouvrir."))
+		_message(
+			Traduction.texte("Un coffre fermé. Activez-le (%s) pour l'ouvrir.")
+			% Touches.nom_de_touche(Touches.touche_de(Touches.ENTRER))
+		)
 			
 	elif CodesDonjon.est_de_famille(code, CodesDonjon.BOSS):
 		# LA RENCONTRE DU GARDIEN : celle de son PLACEABLE d'abord, sinon celle de l'étage (voir
@@ -1053,6 +1130,7 @@ func _serrure_a_portee() -> Vector2i:
 func _on_bouton_desamorcer_pressed() -> void:
 	if etage_actuel == null or (menu_camp != null and menu_camp.visible):
 		return
+	_fermer_le_menu_autres_actions()
 
 	var coord := _piege_a_desamorcer_a_portee()
 	if coord.x < 0:
@@ -1092,6 +1170,7 @@ func _on_bouton_desamorcer_pressed() -> void:
 func _on_bouton_crocheter_pressed() -> void:
 	if etage_actuel == null or (menu_camp != null and menu_camp.visible):
 		return
+	_fermer_le_menu_autres_actions()
 
 	var coord := _serrure_a_portee()
 	if coord.x < 0:
@@ -1186,7 +1265,7 @@ func _coffre_a_ouvrir() -> Vector2i:
 ## qui doit se trouver dans le sac de la guilde). Dit NON en le racontant ; c'est `_ouvrir_coffre` qui appelle.
 func _peut_ouvrir_le_coffre(coord: Vector2i) -> bool:
 	if Serrure.est_serrure(_evenement(coord)) and not _cle_de_case(coord) in GameState.serrures_ouvertes:
-		_message(Traduction.texte("Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E)."))
+		_message(Traduction.texte("Ce coffre est fermé à clé. Crochetez-le, ou enfoncez-le (menu Autres actions)."))
 		return false
 	var cle := CaseDonjon.get_cle_requise(_evenement(coord))
 	if not cle.is_empty() and not _possede_la_cle(cle):
@@ -1272,6 +1351,7 @@ func _nom_du_placeable(coord: Vector2i) -> String:
 func _on_bouton_enfoncer_pressed() -> void:
 	if etage_actuel == null or (menu_camp != null and menu_camp.visible):
 		return
+	_fermer_le_menu_autres_actions()
 	var coord := _chose_a_enfoncer()
 	if coord.x < 0:
 		_message(Traduction.texte("Il n'y a rien à enfoncer par ici."))
@@ -1303,12 +1383,21 @@ func _on_bouton_enfoncer_pressed() -> void:
 func _actualiser_les_gestes() -> void:
 	if btn_activer != null:
 		btn_activer.disabled = _placeable_a_activer().x < 0 and _coffre_a_ouvrir().x < 0
+	var peut_desamorcer := _piege_a_desamorcer_a_portee().x >= 0
+	var peut_crocheter := _serrure_a_portee().x >= 0
+	var peut_enfoncer := _chose_a_enfoncer().x >= 0
 	if btn_desamorcer != null:
-		btn_desamorcer.disabled = _piege_a_desamorcer_a_portee().x < 0
+		btn_desamorcer.disabled = not peut_desamorcer
 	if btn_crocheter != null:
-		btn_crocheter.disabled = _serrure_a_portee().x < 0
+		btn_crocheter.disabled = not peut_crocheter
 	if btn_enfoncer != null:
-		btn_enfoncer.disabled = _chose_a_enfoncer().x < 0
+		btn_enfoncer.disabled = not peut_enfoncer
+	# LE BOUTON DU MENU s'éteint quand aucun des trois gestes n'a rien à faire ici — et le menu, s'il était
+	# ouvert, se referme : un menu dont tous les articles sont grisés n'a plus lieu d'être.
+	if btn_autres_actions != null:
+		btn_autres_actions.disabled = not (peut_desamorcer or peut_crocheter or peut_enfoncer)
+		if btn_autres_actions.disabled:
+			_fermer_le_menu_autres_actions()
 
 
 ## ==============================================================================

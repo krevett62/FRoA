@@ -111,7 +111,7 @@ layout_mode = 2
 [node name="LabelSelection" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap)."
+text = "Cliquez un lieu sur la carte — fiches (1 à 6), « Camper » (C), journal (J), retour (Échap)."
 autowrap_mode = 3
 
 [node name="LabelTrajet" type="Label" parent="Panneau/Marge/Colonne"]

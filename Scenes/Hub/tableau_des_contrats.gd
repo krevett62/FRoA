@@ -83,9 +83,8 @@ func _unhandled_input(evenement: InputEvent) -> void:
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
-	if evenement is InputEventKey and evenement.is_pressed() and not evenement.is_echo():
-		if (evenement as InputEventKey).keycode == KEY_ESCAPE:
-			fermer()
+	if Touches.est(evenement, Touches.FERMER):
+		fermer()
 
 
 ## ==============================================================================

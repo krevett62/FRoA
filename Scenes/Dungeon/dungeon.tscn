@@ -93,27 +93,36 @@ layout_mode = 2
 
 [node name="BtnActiver" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263391]
 layout_mode = 2
-text = "Activer / Ouvrir (A)"
+text = "Activer / Ouvrir (E)"
 
 [node name="BtnFouiller" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263393]
 layout_mode = 2
 text = "Fouiller (F)"
 
-[node name="BtnDesamorcer" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1683425767]
+[node name="BtnAutresActions" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1683425760]
 layout_mode = 2
-text = "Désamorcer (D)"
+text = "Autres actions (G)"
 
-[node name="BtnCrocheter" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1430187734]
+[node name="MenuAutresActions" type="VBoxContainer" parent="HBoxContainer/PanneauLateral" unique_id=1683425761]
+visible = false
 layout_mode = 2
-text = "Crocheter (R)"
+theme_override_constants/separation = 4
 
-[node name="BtnEnfoncer" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1430187735]
+[node name="BtnDesamorcer" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1683425767]
 layout_mode = 2
-text = "Enfoncer (E)"
+text = "Désamorcer"
+
+[node name="BtnCrocheter" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1430187734]
+layout_mode = 2
+text = "Crocheter"
+
+[node name="BtnEnfoncer" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1430187735]
+layout_mode = 2
+text = "Enfoncer"
 
 [node name="BtnCamp" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=316558326]
 layout_mode = 2
-text = "Camp"
+text = "Camp (C)"
 
 [node name="TitreJournal" type="Label" parent="HBoxContainer/PanneauLateral"]
 layout_mode = 2
