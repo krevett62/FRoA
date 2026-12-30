@@ -69,6 +69,13 @@ const DOSSIER_MODELES := "res://Assets/Models/Emberdeep_dungeon"
 ## demi : il reste du sol devant lui, et les créatures ne se retrouvent plus « dans » ou derrière le mur.
 const RECUL_COMBAT := CASE * 0.5
 
+## LE PETIT MOUVEMENT DE MARCHE : à chaque pas vers l'avant ou l'arrière, la caméra pousse un peu dans
+## le sens du pas et plonge légèrement avant de revenir à sa pose (en mètres, en secondes). Discret :
+## les valeurs restent petites devant CASE. Le donjon seul l'appelle (le fond du combat ne bouge pas).
+const DUREE_PAS := 0.20
+const AMPLITUDE_AVANT_PAS := 0.16
+const AMPLITUDE_HAUT_PAS := 0.055
+
 ## L'AMBIANCE : le fond (ce que l'on voit par un trou éventuel), l'ambiance froide qui laisse lire les murs
 ## loin de la lanterne, et le brouillard qui mange les profondeurs.
 const COULEUR_FOND := Color(0.02, 0.02, 0.03)
@@ -143,6 +150,10 @@ var _dynamiques: Array[Dictionary] = []
 var _etage_construit: DonjonEtage = null
 ## Les matériaux 3D déjà fabriqués (la même image + même échelle = le même matériau, jamais refait).
 var _materiaux_3d: Dictionary = {}
+## La pose de repos de la caméra (celle de la case du joueur) et l'animation de pas en cours, s'il y en a une.
+var _pose_camera: Vector3 = Vector3.ZERO
+var _a_une_pose_camera: bool = false
+var _tween_pas: Tween = null
 
 
 func _ready() -> void:
@@ -321,9 +332,61 @@ func _preparer_la_scene() -> void:
 func _placer_la_camera() -> void:
 	if _camera == null:
 		return
+	_arreter_l_animation_du_pas()
 	var pose := pose_de_la_camera(pos_joueur, clampi(dir_joueur, 0, 3), recul_camera)
 	_camera.position = pose["position"]
 	_camera.rotation = Vector3(0.0, pose["yaw"], 0.0)
+	_pose_camera = _camera.position
+	_a_une_pose_camera = true
+
+
+## LE PETIT MOUVEMENT DE MARCHE D'UN PAS (`sens` = 1 vers l'avant, -1 vers l'arrière) : la caméra pousse
+## dans le sens du pas et plonge un peu, puis revient exactement à sa pose. Appelé par le donjon après
+## chaque pas réussi seulement — un pas bloqué, un demi-tour ou un chargement d'étage ne l'animent pas.
+func animer_le_pas(sens: int) -> void:
+	if _camera == null or not _a_une_pose_camera or (sens != 1 and sens != -1):
+		return
+	_arreter_l_animation_du_pas()
+	_camera.position = _pose_camera
+	var avant: Vector2i = VECTEURS_AVANT[clampi(dir_joueur, 0, 3)]
+	var direction := Vector3(float(avant.x), 0.0, float(avant.y))
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(
+		_poser_le_pas.bind(_pose_camera, direction, sens), 0.0, 1.0, DUREE_PAS
+	)
+	tween.tween_callback(_terminer_l_animation_du_pas)
+	_tween_pas = tween
+
+
+## LA POSITION DE LA CAMÉRA À UN MOMENT DU PAS (`avancement` va de 0 à 1) : une cloche qui la pousse le long
+## du regard selon `sens` (+1 avant, -1 arrière) et fait plonger l'œil au milieu. Exactement `base` aux bords.
+static func position_du_pas(base: Vector3, direction: Vector3, sens: int, avancement: float) -> Vector3:
+	if avancement <= 0.0 or avancement >= 1.0:
+		return base
+	var cloche := sin(avancement * PI)
+	return base \
+		+ direction * (float(sens) * AMPLITUDE_AVANT_PAS * cloche) \
+		- Vector3(0.0, AMPLITUDE_HAUT_PAS * cloche, 0.0)
+
+
+func _poser_le_pas(avancement: float, base: Vector3, direction: Vector3, sens: int) -> void:
+	if _camera == null:
+		return
+	_camera.position = position_du_pas(base, direction, sens, avancement)
+
+
+func _terminer_l_animation_du_pas() -> void:
+	if _camera != null and _a_une_pose_camera:
+		_camera.position = _pose_camera
+	_tween_pas = null
+
+
+func _arreter_l_animation_du_pas() -> void:
+	if _tween_pas != null and _tween_pas.is_valid():
+		_tween_pas.kill()
+	_tween_pas = null
 
 
 ## ==============================================================================

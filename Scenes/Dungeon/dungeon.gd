@@ -11,6 +11,13 @@ const NOMS_DIRECTIONS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 # Rayon du radar autour du joueur (4 -> grille de 9x9 cases affichées)
 const RAYON_RADAR: int = 4
 
+## LES QUATRE FLÈCHES DE DIRECTION posées sur la vue 3D : discrètes (semi-transparentes, contour doré),
+## elles font le même geste que le clavier — ▲ avancer, ▼ reculer, ◀ tourner à gauche, ▶ tourner à droite.
+const TAILLE_FLECHE_DIRECTION := 48.0
+const ESPACEMENT_FLECHES_DIRECTION := 6.0
+const MARGE_FLECHES_DIRECTION := 18.0
+const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
+
 ## L'ÉTAGE que cette scène ouvre (un `DonjonEtage`, à assigner dans l'inspecteur — ex. `etage_1.tres`).
 @export var etage_par_defaut: DonjonEtage # À assigner dans l'inspecteur (ex: etage_1.tres)
 
@@ -89,6 +96,7 @@ func _ready() -> void:
 	_creer_popup_carte_complete()
 	_creer_popup_sortie()
 	_creer_popup_quitter_carte()
+	_installer_les_fleches_de_direction()
 
 	for i in range(6):
 		# Le chemin est celui de dungeon.tscn : la rangée ZoneEquipeDonjon pend de VuePrincipale, qui pend de
@@ -325,13 +333,136 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_down"):
 		_deplacer(-1)
 	elif event.is_action_pressed("ui_left"):
-		dir_joueur = (dir_joueur + 3) % 4
-		_sauvegarder_position_equipe()
-		_actualiser_vue()
+		_tourner(-1)
 	elif event.is_action_pressed("ui_right"):
-		dir_joueur = (dir_joueur + 1) % 4
-		_sauvegarder_position_equipe()
-		_actualiser_vue()
+		_tourner(1)
+
+
+# ==============================================================================
+# LES QUATRE FLÈCHES DE DIRECTION (pavé discret sur la vue 3D)
+# ==============================================================================
+
+## LE PAVÉ EN CROIX, en bas à gauche de la vue 3D : ▲ devant, ▼ derrière, ◀ et ▶ pour tourner. Semi-transparent
+## à contour doré, il double le clavier sans le remplacer ; les boutons ne prennent pas le focus.
+func _installer_les_fleches_de_direction() -> void:
+	if vue_couloir == null:
+		return
+	var support := Control.new()
+	support.name = "FlechesDeDirection"
+	support.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vue_couloir.add_child(support)
+	support.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var croix := Control.new()
+	croix.name = "Croix"
+	croix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	support.add_child(croix)
+	var pas := TAILLE_FLECHE_DIRECTION + ESPACEMENT_FLECHES_DIRECTION
+	var cote := pas * 3.0 - ESPACEMENT_FLECHES_DIRECTION
+	croix.anchor_left = 0.0
+	croix.anchor_top = 1.0
+	croix.anchor_right = 0.0
+	croix.anchor_bottom = 1.0
+	croix.offset_left = MARGE_FLECHES_DIRECTION
+	croix.offset_top = -cote - MARGE_FLECHES_DIRECTION
+	croix.offset_right = MARGE_FLECHES_DIRECTION + cote
+	croix.offset_bottom = -MARGE_FLECHES_DIRECTION
+	_creer_une_fleche_de_direction(
+		croix, "FlecheAvant", "▲", Vector2i(1, 0),
+		Traduction.texte("Avancer (flèche ↑)"), _sur_fleche_avant
+	)
+	_creer_une_fleche_de_direction(
+		croix, "FlecheGauche", "◀", Vector2i(0, 1),
+		Traduction.texte("Tourner à gauche (flèche ←)"), _sur_fleche_gauche
+	)
+	_creer_une_fleche_de_direction(
+		croix, "FlecheDroite", "▶", Vector2i(2, 1),
+		Traduction.texte("Tourner à droite (flèche →)"), _sur_fleche_droite
+	)
+	_creer_une_fleche_de_direction(
+		croix, "FlecheReculer", "▼", Vector2i(1, 2),
+		Traduction.texte("Reculer (flèche ↓)"), _sur_fleche_reculer
+	)
+
+
+func _creer_une_fleche_de_direction(
+	parent: Control, nom: String, glyphe: String, case_grille: Vector2i, infobulle: String, action: Callable
+) -> Button:
+	var bouton := Button.new()
+	bouton.name = nom
+	bouton.text = glyphe
+	bouton.tooltip_text = infobulle
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bouton.add_theme_font_size_override("font_size", 20)
+	bouton.add_theme_stylebox_override("normal", _style_de_fleche(
+		Color(0.05, 0.04, 0.03, 0.26), Color(COULEUR_OR_FLECHE.r, COULEUR_OR_FLECHE.g, COULEUR_OR_FLECHE.b, 0.55)
+	))
+	bouton.add_theme_stylebox_override("hover", _style_de_fleche(
+		Color(0.20, 0.15, 0.07, 0.48), Color(COULEUR_OR_FLECHE.r, COULEUR_OR_FLECHE.g, COULEUR_OR_FLECHE.b, 0.90)
+	))
+	bouton.add_theme_stylebox_override("pressed", _style_de_fleche(
+		Color(0.38, 0.29, 0.11, 0.55), Color(1.0, 0.90, 0.56, 0.95)
+	))
+	bouton.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	bouton.add_theme_color_override("font_color", Color(COULEUR_OR_FLECHE.r, COULEUR_OR_FLECHE.g, COULEUR_OR_FLECHE.b, 0.80))
+	bouton.add_theme_color_override("font_hover_color", Color(1.0, 0.90, 0.60, 0.95))
+	bouton.add_theme_color_override("font_pressed_color", Color(1.0, 0.95, 0.78, 1.0))
+	parent.add_child(bouton)
+	var pas := TAILLE_FLECHE_DIRECTION + ESPACEMENT_FLECHES_DIRECTION
+	bouton.position = Vector2(float(case_grille.x) * pas, float(case_grille.y) * pas)
+	bouton.custom_minimum_size = Vector2(TAILLE_FLECHE_DIRECTION, TAILLE_FLECHE_DIRECTION)
+	bouton.size = bouton.custom_minimum_size
+	bouton.pressed.connect(action)
+	return bouton
+
+
+func _style_de_fleche(fond: Color, contour: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fond
+	style.border_color = contour
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.22)
+	style.shadow_size = 2
+	return style
+
+
+## Vrai quand un geste de direction peut partir : un étage est ouvert, aucune question ne bloque l'écran,
+## et le camp n'est pas ouvert. Le clavier et les flèches passent tous les deux par cette règle.
+func _peut_diriger_le_groupe() -> bool:
+	if etage_actuel == null:
+		return false
+	if _sortie_automatique_ouverte() or _choix_de_destination_ouvert():
+		return false
+	if menu_camp != null and menu_camp.visible:
+		return false
+	return true
+
+
+func _sur_fleche_avant() -> void:
+	if _peut_diriger_le_groupe():
+		_deplacer(1)
+
+
+func _sur_fleche_reculer() -> void:
+	if _peut_diriger_le_groupe():
+		_deplacer(-1)
+
+
+func _sur_fleche_gauche() -> void:
+	_tourner(-1)
+
+
+func _sur_fleche_droite() -> void:
+	_tourner(1)
+
+
+func _tourner(sens: int) -> void:
+	if not _peut_diriger_le_groupe():
+		return
+	dir_joueur = (dir_joueur + (4 + sens)) % 4
+	_sauvegarder_position_equipe()
+	_actualiser_vue()
 
 
 func _deplacer(sens: int) -> void:
@@ -381,6 +512,9 @@ func _deplacer(sens: int) -> void:
 	_sauvegarder_position_equipe()
 	_reveler_autour_joueur()
 	_actualiser_vue()
+	# LE PETIT MOUVEMENT DE MARCHE : seulement après un pas réellement fait, dans son sens (avant/arrière).
+	if vue_couloir != null:
+		vue_couloir.animer_le_pas(sens)
 	if aubes > 0:
 		_message(Traduction.texte("L'aube se lève sous terre : les capacités du jour reviennent."))
 	elif GameState.get_nom_fatigue_equipe() != fatigue_avant:
