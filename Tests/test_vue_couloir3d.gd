@@ -497,6 +497,56 @@ func test_un_pas_fait_glisser_la_camera_entre_les_cases() -> void:
 	_fin(titre)
 
 
+## LA ROTATION : fluide, SANS bond ni plongée — la caméra tourne sur place, sa position ne change pas.
+func test_une_rotation_tourne_fluidement_sans_bond() -> void:
+	var titre := "Une rotation fait tourner la caméra sur place, fluidement et sans bond"
+	_debut(titre)
+	var etage := _etage_en_pierre(["# # # #", "# . . #", "# # # #"])
+	etage.id_etage = "essai_rotation"
+	var vue := _monter_la_vue()
+	if vue == null:
+		_fin(titre)
+		return
+	var depart := Vector2i(1, 1)
+	var direction_depart := 1 # Est (lacet -PI/2)
+	var direction_arrivee := 0 # Nord (lacet 0)
+	vue.actualiser_vue(etage, depart, direction_arrivee)
+	var pose: Vector3 = VueCouloir3D.pose_de_la_camera(depart, direction_arrivee)["position"]
+	var lacet_depart: float = VueCouloir3D.pose_de_la_camera(depart, direction_depart)["yaw"]
+	_egal(vue.camera().position, pose, "Au repos, la caméra est posée sur la case")
+	_verifier(absf(vue.camera().rotation.y) < 0.001, "…et regarde déjà vers la nouvelle direction")
+	vue.animer_la_rotation(direction_depart)
+	_verifier(
+		absf(vue.camera().rotation.y - lacet_depart) < 0.001,
+		"⭐⭐ La rotation démarre visuellement sur l'ancien regard"
+	)
+	_egal(vue.camera().position, pose, "⭐⭐ Pas de bond : la position ne bouge pas d'un poil")
+	var rotation := vue.get("_tween_pas") as Tween
+	_verifier(rotation != null, "⭐⭐ Une rotation démarre bien une animation de caméra")
+	if rotation != null:
+		rotation.pause()
+		rotation.custom_step(VueCouloir3D.DUREE_ROTATION * 0.5)
+	_verifier(
+		vue.camera().rotation.y > lacet_depart and vue.camera().rotation.y < 0.0,
+		"⭐⭐ À mi-chemin, le lacet est entre l'ancien et le nouveau regard"
+	)
+	_egal(vue.camera().position, pose, "⭐ …et la caméra n'a toujours ni bondi ni plongé")
+	if rotation != null:
+		rotation.custom_step(VueCouloir3D.DUREE_ROTATION * 0.5)
+	_egal(vue.camera().position, pose, "⭐ À la fin, la caméra est toujours exactement sur sa case")
+	_verifier(absf(vue.camera().rotation.y) < 0.001, "⭐⭐ …et regarde exactement vers la nouvelle direction")
+	# Une rotation en cours est coupée nette par un rafraîchissement de la vue (chargement, changement de case).
+	vue.animer_la_rotation(direction_arrivee) # revenue vers l'Est (lacet -PI/2)
+	vue.actualiser_vue(etage, depart, direction_depart)
+	_verifier(vue.get("_tween_pas") == null, "⭐ actualiser_vue coupe la rotation en cours")
+	_verifier(
+		absf(vue.camera().rotation.y - (-PI / 2.0)) < 0.001,
+		"…et repose la caméra sur la direction demandée"
+	)
+	_liberer_la_vue(vue)
+	_fin(titre)
+
+
 ## ==============================================================================
 ## LES MODÈLES DU PACK — chaque objet du code pose son modèle (ou son repli dessiné sans modèle)
 ## ==============================================================================

@@ -71,11 +71,13 @@ const RECUL_COMBAT := CASE * 0.5
 
 ## LE PAS DE MARCHE : à chaque pas vers l'avant ou l'arrière, la caméra GLISSE de la case quittée jusqu'à
 ## la case d'arrivée pendant `DUREE_PAS` secondes (au lieu de sauter d'un coup), en poussant un peu dans le
-## sens du pas et en plongeant légèrement au milieu (en mètres, en secondes). Discret : les amplitudes
-## restent petites devant CASE. Le donjon seul l'appelle (le fond du combat ne bouge pas).
-const DUREE_PAS := 0.34
-const AMPLITUDE_AVANT_PAS := 0.16
-const AMPLITUDE_HAUT_PAS := 0.055
+## sens du pas et en plongeant au milieu (« bond » du pas, en mètres). Le donjon seul l'appelle (le fond du
+## combat ne bouge pas).
+const DUREE_PAS := 0.85
+const AMPLITUDE_AVANT_PAS := 0.24
+const AMPLITUDE_HAUT_PAS := 0.09
+## LA ROTATION d'un quart de tour : fluide, SANS bond ni plongée — seul le lacet de la caméra tourne.
+const DUREE_ROTATION := 0.35
 
 ## L'AMBIANCE : le fond (ce que l'on voit par un trou éventuel), l'ambiance froide qui laisse lire les murs
 ## loin de la lanterne, et le brouillard qui mange les profondeurs.
@@ -151,8 +153,10 @@ var _dynamiques: Array[Dictionary] = []
 var _etage_construit: DonjonEtage = null
 ## Les matériaux 3D déjà fabriqués (la même image + même échelle = le même matériau, jamais refait).
 var _materiaux_3d: Dictionary = {}
-## La pose de repos de la caméra (celle de la case du joueur) et l'animation de pas en cours, s'il y en a une.
+## La pose de repos de la caméra (celle de la case du joueur), son lacet de repos, et l'animation de
+## caméra en cours (pas ou rotation), s'il y en a une.
 var _pose_camera: Vector3 = Vector3.ZERO
+var _lacet_camera: float = 0.0
 var _a_une_pose_camera: bool = false
 var _tween_pas: Tween = null
 
@@ -333,29 +337,34 @@ func _preparer_la_scene() -> void:
 func _placer_la_camera() -> void:
 	if _camera == null:
 		return
-	_arreter_l_animation_du_pas()
+	_arreter_l_animation_camera()
 	var pose := pose_de_la_camera(pos_joueur, clampi(dir_joueur, 0, 3), recul_camera)
 	_camera.position = pose["position"]
-	_camera.rotation = Vector3(0.0, pose["yaw"], 0.0)
+	_lacet_camera = pose["yaw"]
+	_camera.rotation = Vector3(0.0, _lacet_camera, 0.0)
 	_pose_camera = _camera.position
 	_a_une_pose_camera = true
 
 
 ## LE PAS DE MARCHE (`sens` = 1 vers l'avant, -1 vers l'arrière) : la caméra part de la case `depart`
-## (celle qu'on vient de quitter) et glisse jusqu'à sa nouvelle pose de repos, avec la petite poussée et la
-## plongée du pas. Appelé par le donjon après chaque pas réussi seulement — un pas bloqué, un demi-tour ou
-## un chargement d'étage ne l'animent pas. Si un pas précédent glisse encore, on repart de la position
-## visuelle courante pour enchaîner sans saut.
-func animer_le_deplacement(depart: Vector2i, direction_depart: int, sens: int) -> void:
+## (celle qu'on vient de quitter) et glisse jusqu'à sa nouvelle pose de repos, avec la poussée et la plongée
+## du pas. `position_visuelle_depart` permet d'enchaîner depuis la position visuelle courante quand un pas
+## précédent n'était pas fini. Appelé par le donjon après chaque pas réussi seulement — un pas bloqué, un
+## demi-tour ou un chargement d'étage ne l'animent pas.
+func animer_le_deplacement(
+	depart: Vector2i, direction_depart: int, sens: int, position_visuelle_depart: Variant = null
+) -> void:
 	if _camera == null or not _a_une_pose_camera or (sens != 1 and sens != -1):
 		return
-	var deja_en_mouvement := _tween_pas != null and _tween_pas.is_valid() and _tween_pas.is_running()
-	var position_depart := _camera.position
-	if not deja_en_mouvement:
+	var position_depart: Vector3
+	if position_visuelle_depart is Vector3:
+		position_depart = position_visuelle_depart as Vector3
+	else:
 		var pose_depart := pose_de_la_camera(depart, clampi(direction_depart, 0, 3), recul_camera)
 		position_depart = pose_depart["position"]
-	_arreter_l_animation_du_pas()
+	_arreter_l_animation_camera()
 	_camera.position = position_depart
+	_camera.rotation = Vector3(0.0, _lacet_camera, 0.0)
 	var avant: Vector2i = VECTEURS_AVANT[clampi(dir_joueur, 0, 3)]
 	var direction := Vector3(float(avant.x), 0.0, float(avant.y))
 	var tween := create_tween()
@@ -364,8 +373,37 @@ func animer_le_deplacement(depart: Vector2i, direction_depart: int, sens: int) -
 	tween.tween_method(
 		_poser_le_pas.bind(position_depart, _pose_camera, direction, sens), 0.0, 1.0, DUREE_PAS
 	)
-	tween.tween_callback(_terminer_l_animation_du_pas)
+	tween.tween_callback(_terminer_l_animation_camera)
 	_tween_pas = tween
+
+
+## UNE ROTATION d'un quart de tour (`direction_depart` = direction d'avant) : la caméra TOURNE de son
+## ancien regard jusqu'au nouveau, SANS bond ni plongée — sa position ne bouge pas, seul le lacet change.
+## `lacet_visuel` permet d'enchaîner depuis l'orientation visuelle courante si une rotation n'était pas finie.
+func animer_la_rotation(direction_depart: int, lacet_visuel: Variant = null) -> void:
+	if _camera == null or not _a_une_pose_camera:
+		return
+	var lacet_depart: float
+	if lacet_visuel is float:
+		lacet_depart = lacet_visuel as float
+	else:
+		lacet_depart = wrapf(-float(clampi(direction_depart, 0, 3)) * PI / 2.0, -PI, PI)
+	_arreter_l_animation_camera()
+	_camera.position = _pose_camera
+	_camera.rotation = Vector3(0.0, lacet_depart, 0.0)
+	var delta := wrapf(_lacet_camera - lacet_depart, -PI, PI)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(_poser_le_lacet.bind(lacet_depart, delta), 0.0, 1.0, DUREE_ROTATION)
+	tween.tween_callback(_terminer_l_animation_camera)
+	_tween_pas = tween
+
+
+func _poser_le_lacet(avancement: float, lacet_depart: float, delta: float) -> void:
+	if _camera == null:
+		return
+	_camera.rotation = Vector3(0.0, lacet_depart + delta * avancement, 0.0)
 
 
 ## LA POSITION DE LA CAMÉRA À UN MOMENT DU PAS (`avancement` va de 0 à 1) : elle va de `depart` à `arrivee`,
@@ -392,13 +430,14 @@ func _poser_le_pas(
 	_camera.position = position_du_pas(depart, arrivee, direction, sens, avancement)
 
 
-func _terminer_l_animation_du_pas() -> void:
+func _terminer_l_animation_camera() -> void:
 	if _camera != null and _a_une_pose_camera:
 		_camera.position = _pose_camera
+		_camera.rotation = Vector3(0.0, _lacet_camera, 0.0)
 	_tween_pas = null
 
 
-func _arreter_l_animation_du_pas() -> void:
+func _arreter_l_animation_camera() -> void:
 	if _tween_pas != null and _tween_pas.is_valid():
 		_tween_pas.kill()
 	_tween_pas = null

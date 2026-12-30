@@ -113,6 +113,15 @@ func _avancer_le_pas(vue: VueCouloir3D, fraction: float) -> void:
 	tween.custom_step(VueCouloir3D.DUREE_PAS * fraction)
 
 
+## Même geste pour une rotation : avance l'animation de rotation en cours d'une fraction de sa durée.
+func _avancer_la_rotation(vue: VueCouloir3D, fraction: float) -> void:
+	var tween := vue.get("_tween_pas") as Tween
+	if tween == null:
+		return
+	tween.pause()
+	tween.custom_step(VueCouloir3D.DUREE_ROTATION * fraction)
+
+
 # ==============================================================================
 # LES FLÈCHES ET LE PAS
 # ==============================================================================
@@ -229,14 +238,37 @@ func test_les_fleches_dirigent_le_groupe_et_le_pas_anime_la_camera() -> void:
 	_avancer_le_pas(vue, 0.5)
 	_egal(vue.camera().position, base_arriere, "…puis arrive exactement à la case précédente")
 
-	# --- 4. ◀ ET ▶ TOURNENT sans avancer. ---
+	# --- 4. ◀ ET ▶ TOURNENT sans avancer, fluidement et SANS bond. ---
 	var pos_avant_tour: Vector2i = donjon.get("pos_joueur")
+	var base_tour: Vector3 = VueCouloir3D.pose_de_la_camera(pos_avant_tour, 1)["position"]
+	var lacet_est: float = VueCouloir3D.pose_de_la_camera(pos_avant_tour, 1)["yaw"]
 	gauche.pressed.emit()
 	_egal(donjon.get("dir_joueur"), 0, "⭐⭐ ◀ tourne le groupe vers la gauche (Est → Nord)")
 	_egal(donjon.get("pos_joueur"), pos_avant_tour, "…sans faire un pas")
+	_verifier(
+		absf(vue.camera().rotation.y - lacet_est) < 0.001,
+		"⭐⭐ La rotation démarre sur l'ancien regard"
+	)
+	_egal(vue.camera().position, base_tour, "⭐⭐ Rotation sans bond : la position ne bouge pas")
+	_avancer_la_rotation(vue, 0.5)
+	_verifier(
+		vue.camera().rotation.y > lacet_est and vue.camera().rotation.y < 0.0,
+		"⭐⭐ À mi-chemin, la caméra tourne progressivement"
+	)
+	_egal(vue.camera().position, base_tour, "⭐ …toujours sans bond ni plongée")
+	_avancer_la_rotation(vue, 0.5)
+	_verifier(absf(vue.camera().rotation.y) < 0.001, "⭐⭐ La rotation s'achève sur le nouveau regard")
+	_egal(vue.camera().position, base_tour, "…sans avoir quitté la case")
 	droite.pressed.emit()
 	_egal(donjon.get("dir_joueur"), 1, "⭐⭐ ▶ tourne dans l'autre sens (Nord → Est)")
 	_egal(donjon.get("pos_joueur"), pos_avant_tour, "…toujours sans avancer")
+	_avancer_la_rotation(vue, 0.5)
+	_avancer_la_rotation(vue, 0.5)
+	_verifier(
+		absf(vue.camera().rotation.y - lacet_est) < 0.001,
+		"…et revient au regard de l'Est"
+	)
+	_egal(vue.camera().position, base_tour, "…sans bond là non plus")
 
 	# --- 5. FACE À UN MUR : la flèche ne déplace rien et la caméra ne fait AUCUN mouvement de pas. ---
 	donjon.call("charger_etage", source, true, Vector2i(1, 2))

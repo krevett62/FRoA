@@ -463,9 +463,16 @@ func _sur_fleche_droite() -> void:
 func _tourner(sens: int) -> void:
 	if not _peut_diriger_le_groupe():
 		return
+	var direction_depart := dir_joueur
+	var lacet_visuel: Variant = null
+	if vue_couloir != null and vue_couloir.camera() != null:
+		lacet_visuel = vue_couloir.camera().rotation.y
 	dir_joueur = (dir_joueur + (4 + sens)) % 4
 	_sauvegarder_position_equipe()
 	_actualiser_vue()
+	# LA ROTATION : fluide, sans bond — la caméra tourne sur place de son ancien regard vers le nouveau.
+	if vue_couloir != null:
+		vue_couloir.animer_la_rotation(direction_depart, lacet_visuel)
 
 
 func _deplacer(sens: int) -> void:
@@ -516,11 +523,14 @@ func _deplacer(sens: int) -> void:
 	_actualiser_horloge()
 	_sauvegarder_position_equipe()
 	_reveler_autour_joueur()
+	var position_visuelle_depart: Variant = null
+	if vue_couloir != null and vue_couloir.camera() != null:
+		position_visuelle_depart = vue_couloir.camera().position
 	_actualiser_vue()
 	# LE PAS DE MARCHE : la caméra glisse de la case quittée jusqu'à celle d'arrivée. Seulement pour un pas
 	# réellement fait vers une case voisine (un passage secret qui saute ailleurs ne traverse pas les murs).
 	if vue_couloir != null and absi(depart.x - pos_joueur.x) + absi(depart.y - pos_joueur.y) == 1:
-		vue_couloir.animer_le_deplacement(depart, direction_depart, sens)
+		vue_couloir.animer_le_deplacement(depart, direction_depart, sens, position_visuelle_depart)
 	if aubes > 0:
 		_message(Traduction.texte("L'aube se lève sous terre : les capacités du jour reviennent."))
 	elif GameState.get_nom_fatigue_equipe() != fatigue_avant:
