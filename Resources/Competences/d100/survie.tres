@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+
+[resource]
+script = ExtResource("1_competence")
+id = "survie"
+systeme = 1
+nom = "Survie"
+usages = "Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté."
+ids = Array[String](["survie"])
+ordre = 90
+caracteristique = "agilite"

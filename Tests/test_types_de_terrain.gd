@@ -474,9 +474,10 @@ func test_une_case_dit_ses_trois_moments() -> void:
 	# ⭐⭐⭐⭐⭐ LE NOM DE LA SOURCE, ET SON PRÉFIXE QUI N'EST PAS UNE COQUETTERIE : c'est par ce nom que le sol
 	# REPREND ce qu'il a posé (`FicheEntite.retirer_etats_de_source`, le mécanisme de la charge et de la fatigue),
 	# donc un terrain nommé « Poison » retirerait les poisons du jeu en emmenant son unité ailleurs.
+	var prefixe := Traduction.texte(EffetsDuTerrain.PREFIXE_DE_LA_SOURCE)
 	var source := EffetsDuTerrain.source_de(plateau, marais)
-	_egal(source, EffetsDuTerrain.PREFIXE_DE_LA_SOURCE + "Marais", "Une case nomme ce qu'elle pose, et ce nom est préfixé")
-	_verifier(source.begins_with(EffetsDuTerrain.PREFIXE_DE_LA_SOURCE), "…le préfixe est bien là, devant le nom de son type")
+	_egal(source, prefixe + "Marais", "Une case nomme ce qu'elle pose, et ce nom est préfixé")
+	_verifier(source.begins_with(prefixe), "…le préfixe est bien là, devant le nom de son type")
 	_egal(EffetsDuTerrain.source_de(plateau, ordinaire), "", "Une case sans type ne se nomme pas : elle ne posera rien")
 
 	# ⚠️ ET UN TYPE SANS NOM SE RABAT SUR SON IDENTIFIANT : un `.tres` fraîchement créé n'a pas encore de nom, et
@@ -484,7 +485,7 @@ func test_une_case_dit_ses_trois_moments() -> void:
 	var anonyme := _un_type("colline")
 	plateau.types[Vector2i(2, 2)] = anonyme
 	_egal(
-		EffetsDuTerrain.source_de(plateau, Vector2i(2, 2)), EffetsDuTerrain.PREFIXE_DE_LA_SOURCE + "colline",
+		EffetsDuTerrain.source_de(plateau, Vector2i(2, 2)), prefixe + "colline",
 		"Un type sans nom se nomme par son identifiant"
 	)
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+
+[resource]
+script = ExtResource("1_competence")
+id = "connaissances"
+nom = "Connaissances"
+usages = "Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets."
+ids = Array[String](["connaissances"])
+ordre = 60
+caracteristique = "intelligence"

@@ -60,16 +60,18 @@ func test_les_ressources_neuves() -> void:
 	GameState.slot_actuel = 8
 
 	for cle in [GameConstants.RESSOURCE_ALCHIMIE, GameConstants.RESSOURCE_PRECIEUX]:
-		_verifier(GameConstants.RESSOURCES.has(cle), "Le dictionnaire des ressources porte « %s »" % cle)
-		var fiche: Dictionary = GameConstants.RESSOURCES.get(cle, {})
-		_verifier(not str(fiche.get("nom", "")).is_empty(), "…avec un nom long (le détail)")
-		_verifier(not str(fiche.get("court", "")).is_empty(), "…et un nom court (le bandeau)")
-		_verifier(int(fiche.get("prix", 0)) > 0, "…et un prix d'achat (les marchands les vendent)")
+		_verifier(Ressources.existe(cle), "Le catalogue des ressources porte « %s »" % cle)
+		var fiche := Ressources.get_par_id(cle)
+		if fiche == null:
+			continue
+		_verifier(not fiche.get_nom_affiche().is_empty(), "…avec un nom long (le détail)")
+		_verifier(not fiche.get_nom_court_affiche().is_empty(), "…et un nom court (le bandeau)")
+		_verifier(fiche.prix > 0, "…et un prix d'achat (les marchands les vendent)")
 
-	# ⭐ LE DÉPART SE DÉDUIT DU DICTIONNAIRE, et l'API générique suit — sans rien savoir de ces clés.
+	# ⭐ LE DÉPART SE DÉDUIT DES FICHES, et l'API générique suit — sans rien savoir de ces clés.
 	GameState.reinitialiser_les_ressources()
 	for cle in [GameConstants.RESSOURCE_ALCHIMIE, GameConstants.RESSOURCE_PRECIEUX]:
-		_egal(GameState.get_ressource(cle), _depart_de(cle), "Le départ de « %s » vient du dictionnaire" % cle)
+		_egal(GameState.get_ressource(cle), _depart_de(cle), "Le départ de « %s » vient de sa fiche" % cle)
 	GameState.ajouter_ressource(GameConstants.RESSOURCE_ALCHIMIE, 3)
 	_egal(
 		GameState.get_ressource(GameConstants.RESSOURCE_ALCHIMIE),
@@ -79,20 +81,20 @@ func test_les_ressources_neuves() -> void:
 	GameState.ajouter_ressource(GameConstants.RESSOURCE_PRECIEUX, -5)
 	_egal(GameState.get_ressource(GameConstants.RESSOURCE_PRECIEUX), 0, "…et on n'en perd jamais sous zéro")
 
-	# ⭐ ET LE BANDEAU LES MONTRE : il se construit en parcourant le dictionnaire.
-	var alchimie: Dictionary = GameConstants.RESSOURCES[GameConstants.RESSOURCE_ALCHIMIE]
-	var precieux: Dictionary = GameConstants.RESSOURCES[GameConstants.RESSOURCE_PRECIEUX]
+	# ⭐ ET LE BANDEAU LES MONTRE : il se construit en parcourant le catalogue.
 	var bandeau := GameState.get_texte_ressources()
-	_verifier(bandeau.contains(str(alchimie["court"])), "Le bandeau nomme l'alchimie (il lit le dictionnaire)")
-	_verifier(bandeau.contains(str(precieux["court"])), "…et le précieux aussi")
+	_verifier(bandeau.contains(Ressources.get_nom_court(GameConstants.RESSOURCE_ALCHIMIE)),
+		"Le bandeau nomme l'alchimie (il lit le catalogue)")
+	_verifier(bandeau.contains(Ressources.get_nom_court(GameConstants.RESSOURCE_PRECIEUX)),
+		"…et le précieux aussi")
 
 	_fin("Les matériaux d'alchimie et précieux sont des ressources comme les autres")
 
 
-## Le départ d'UNE ressource, lu dans le dictionnaire des constantes — là où l'auteur le règle, ressource
-## par ressource. Jamais recopié : c'est tout l'intérêt de les avoir séparés.
+## Le départ d'UNE ressource, lu dans sa fiche — là où l'auteur le règle, ressource par ressource. Jamais
+## recopié : c'est tout l'intérêt de les avoir séparés.
 func _depart_de(cle: String) -> int:
-	return int((GameConstants.RESSOURCES[cle] as Dictionary).get("depart", 0))
+	return Ressources.get_depart(cle)
 
 
 ## Un membre de test : 30 PV, bien vivant.
@@ -135,18 +137,18 @@ func test_le_bandeau_des_ressources() -> void:
 
 	var texte := GameState.get_texte_bourse()
 	print("bandeau : ", texte)
-	for cle in GameConstants.RESSOURCES:
-		var court: String = GameConstants.RESSOURCES[cle]["court"]
+	for fiche in Ressources.get_toutes():
+		var court := fiche.get_nom_court_affiche()
 		_verifier(
 			texte.contains(court),
-			"Le bandeau nomme « %s » (le libellé court de la ressource « %s »)" % [court, cle]
+			"Le bandeau nomme « %s » (le libellé court de la ressource « %s »)" % [court, fiche.id]
 		)
-		# ⭐⭐ LE DÉPART SE LIT DANS LA RESSOURCE ELLE-MÊME (« depart » du dictionnaire) : chaque ressource a
-		# le sien, et l'auteur les règle séparément.
+		# ⭐⭐ LE DÉPART SE LIT DANS LA FICHE ELLE-MÊME : chaque ressource a le sien, et l'auteur les règle
+		# séparément.
 		_egal(
-			GameState.get_ressource(cle),
-			_depart_de(cle),
-			"La partie commence avec le départ PROPRE À « %s »" % cle
+			GameState.get_ressource(fiche.id),
+			fiche.depart,
+			"La partie commence avec le départ PROPRE À « %s »" % fiche.id
 		)
 	# ⚠️⚠️ ON NE FIGE PAS LA PHRASE ENTIÈRE : elle a changé le 8 déc. 2026 (l'auteur a voulu « Or de
 	# l'équipe » au lieu d'« Or », pour qu'on ne confonde pas la bourse de la guilde avec celle d'un
@@ -164,46 +166,28 @@ func test_le_bandeau_des_ressources() -> void:
 
 
 ## ⭐⭐⭐ LE DÉPART DE CHAQUE RESSOURCE EST INDÉPENDANT (demande de l'auteur : « c'est possible de les séparer
-## pour spécifier individuellement ? »). Le test éprouve la LOI avec un dictionnaire à lui — trois valeurs
-## différentes, dont un zéro — parce qu'avec les constantes du jeu toutes égales on ne pourrait pas
-## distinguer « trois départs séparés » de « un seul chiffre recopié ». ⚠️ Les constantes de l'auteur ne sont
-## jamais touchées : `get_ressources_depart` reçoit le dictionnaire à éprouver, en jeu il n'en reçoit aucun.
+## pour spécifier individuellement ? »). Chaque fiche porte son propre champ `depart`, et le catalogue les
+## rassemble sans les confondre : on lit les fiches du catalogue du projet et la partie neuve.
 func test_le_depart_de_chaque_ressource_est_independant() -> void:
 	_debut("Chaque ressource a son propre départ")
-	var exemple: Dictionary = {
-		"a": {"nom": "A", "depart": 3},
-		"b": {"nom": "B", "depart": 0},
-		"c": {"nom": "C", "depart": 7},
-	}
-	var lus := GameConstants.get_ressources_depart(exemple)
-	print("départs lus : ", str(lus))
-	_egal(lus.size(), exemple.size(), "Une entrée lue par ressource")
-	_egal(lus.get("a"), 3, "La première garde SON chiffre")
-	_egal(lus.get("b"), 0, "…la deuxième le sien, même à zéro")
-	_egal(lus.get("c"), 7, "…et la troisième le sien")
-	_verifier(lus.get("a") != lus.get("c"), "Deux ressources peuvent donc démarrer différemment")
-
-	# Sans « depart » écrit : la ressource commence à zéro, plutôt que d'empêcher le jeu de démarrer.
-	_egal(
-		GameConstants.get_ressources_depart({"a": {"nom": "A"}}).get("a"),
-		0,
-		"Une entrée sans « depart » vaut zéro"
-	)
-
-	# Et sur les VRAIES constantes : chaque ressource du jeu a la sienne, lue par la partie au démarrage.
-	var vraies := GameConstants.get_ressources_depart()
-	_egal(vraies.size(), GameConstants.RESSOURCES.size(), "Autant de départs que de ressources du jeu")
-	for cle in GameConstants.RESSOURCES:
-		_verifier(vraies.has(cle), "La ressource « %s » a son départ" % cle)
-		_egal(vraies[cle], _depart_de(cle), "…et c'est bien celui de sa propre ligne")
+	var vraies := Ressources.get_ressources_depart()
+	var fiches := Ressources.get_toutes()
+	_egal(vraies.size(), fiches.size(), "Autant de départs que de ressources du jeu")
+	for fiche in fiches:
+		_verifier(vraies.has(fiche.id), "La ressource « %s » a son départ" % fiche.id)
+		_egal(vraies[fiche.id], fiche.depart, "…et c'est bien celui de sa propre fiche")
+		_egal(_depart_de(fiche.id), fiche.depart, "Le départ de « %s » se lit sur elle" % fiche.id)
 	print("départs du jeu : ", str(vraies))
 	GameState.reinitialiser_les_ressources()
-	for cle in GameConstants.RESSOURCES:
+	for fiche in fiches:
 		_egal(
-			GameState.get_ressource(cle),
-			vraies[cle],
-			"Une partie neuve reçoit le départ de « %s »" % cle
+			GameState.get_ressource(fiche.id),
+			vraies[fiche.id],
+			"Une partie neuve reçoit le départ de « %s »" % fiche.id
 		)
+
+	# Une ressource inconnue ne prétend pas avoir de départ : zéro, plutôt qu'une erreur.
+	_egal(Ressources.get_depart("ressource_inconnue"), 0, "Une ressource inconnue a un départ nul")
 
 	_fin("Chaque ressource a son propre départ")
 
@@ -409,22 +393,21 @@ func test_le_materiel_de_bricolage() -> void:
 
 func test_les_marchands_vendent_les_ressources() -> void:
 	_debut("Les prix des ressources viennent des constantes, et l'achat les fait entrer en réserve")
-	for cle in GameConstants.RESSOURCES:
-		var donnees: Dictionary = GameConstants.RESSOURCES[cle]
-		var prix := int(donnees["prix"])
-		_verifier(prix > 0, "« %s » a un prix positif (%d po) — il se règle dans constants.gd" % [
-			donnees["nom"], prix
+	for fiche in Ressources.get_toutes():
+		var prix := fiche.prix
+		_verifier(prix > 0, "« %s » a un prix positif (%d po) — il se règle dans sa fiche" % [
+			fiche.get_nom_affiche(), prix
 		])
 		_verifier(
-			not str(donnees.get("nom", "")).is_empty() and not str(donnees.get("court", "")).is_empty(),
-			"« %s » a un libellé long ET un libellé court (le bandeau)" % cle
+			not fiche.get_nom_affiche().is_empty() and not fiche.get_nom_court_affiche().is_empty(),
+			"« %s » a un libellé long ET un libellé court (le bandeau)" % fiche.id
 		)
 
 	# L'achat tel que l'écran le fait : l'or sort, la quantité entre. C'est l'écran qui l'applique — la
 	# question posée ici est celle de GameState, et elle suffit.
 	GameState.reinitialiser_les_ressources()
 	var cle_test := GameConstants.RESSOURCE_BRICOLAGE
-	var prix := int(GameConstants.RESSOURCES[cle_test]["prix"])
+	var prix := Ressources.get_prix(cle_test)
 	GameState.gold = prix * 2
 	var avant := GameState.get_ressource(cle_test)
 	_verifier(GameState.peut_payer_ressource(cle_test, 0), "La bourse suffit toujours pour zéro")

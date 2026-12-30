@@ -24,7 +24,7 @@ func _validate_property(propriete: Dictionary) -> void:
 		"armes_maitrisees":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.CATEGORIES_D20)
 		"competences", "competences_de_classe":
-			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids_du_systeme(int(systeme)))
 		"dons_disponibles":
 			MenusDeLInspecteur.completer_le_menu(propriete, _les_identifiants_des_dons())
 		# Clés d'un dictionnaire nommées par leur catalogue : les caractéristiques du SYSTÈME de la classe (la
@@ -451,6 +451,11 @@ const NIVEAUX_SORTS: int = 9
 ## vraie classe, dont le bestiaire a besoin. Lu par CreationPersonnage.get_classes_jouables.
 @export var proposable: bool = true
 
+## Cette définition est-elle une CLASSE DE MONSTRE (le Monstre du d20, les cinq archétypes du d100 —
+## Minion, Elite, Champion, Caster, Boss) ? Une classe de monstre existe pour le bestiaire et ne se propose
+## jamais comme classe de héros. La règle est une DONNÉE de la fiche, jamais une table du code.
+@export var est_un_monstre: bool = false
+
 
 ## ==============================================================================
 ## LECTURE DES TABLES
@@ -862,12 +867,12 @@ func a_des_points_de_depart() -> bool:
 ## tel qu'avant pour qui n'a pas de personnage en main.
 func get_resume(par_sa_voie: bool = false) -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append(Traduction.texte("%s · dé de vie %s") % [nom, de_vie])
-	morceaux.append(Traduction.texte("attaque %s") % GameConstants.formater_modificateur(get_attaque(1)))
+	morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_DE_VIE") % [nom, de_vie])
+	morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_ATTAQUE") % GameConstants.formater_modificateur(get_attaque(1)))
 	if get_attaques_maximum() > 1:
-		morceaux.append(Traduction.texte("jusqu'à %d attaques") % get_attaques_maximum())
+		morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_ATTAQUES_MAXIMUM") % get_attaques_maximum())
 	if niveau_max > 0:
-		morceaux.append(Traduction.texte("niveau max %d") % niveau_max)
+		morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_NIVEAU_MAX") % niveau_max)
 	# COMMENT la classe grandit (pourcentages, gains fixes, points à répartir) : la croissance seule le sait.
 	if croissance != null:
 		var croissance_texte := croissance.get_resume()
@@ -875,17 +880,17 @@ func get_resume(par_sa_voie: bool = false) -> String:
 			morceaux.append(croissance_texte)
 	match style_magie:
 		GameConstants.StyleMagie.SLOTS:
-			morceaux.append(Traduction.texte("magie à emplacements") + (Traduction.texte(" (mémorisation)") if memorisation_requise else ""))
+			morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_MAGIE_EMPLACEMENTS") + (Traduction.texte("CLASSE_RESUME_TEXT_4") if memorisation_requise else ""))
 		GameConstants.StyleMagie.MIXTE:
-			morceaux.append(Traduction.texte("magie mixte") + (Traduction.texte(" (mémorisation)") if memorisation_requise else ""))
+			morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_MAGIE_MIXTE") + (Traduction.texte("CLASSE_RESUME_TEXT_4") if memorisation_requise else ""))
 		_:
 			# TROIS RÉPONSES, et pas deux : la classe peut n'être lanceuse que par sa voie (voir `par_sa_voie`).
 			if est_lanceur():
-				morceaux.append(Traduction.texte("magie à mana"))
+				morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_LANCEUR"))
 			elif par_sa_voie:
-				morceaux.append(Traduction.texte("magie par sa voie"))
+				morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_PAR_SA_VOIE"))
 			else:
-				morceaux.append(Traduction.texte("pas de magie"))
+				morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_SINON"))
 	if not competences.is_empty():
 		var comps := PackedStringArray()
 		for nom_competence in competences:
@@ -893,18 +898,18 @@ func get_resume(par_sa_voie: bool = false) -> String:
 			if bonus != 0:
 				comps.append("%s %s" % [nom_competence, GameConstants.formater_modificateur(bonus)])
 		if not comps.is_empty():
-			morceaux.append(Traduction.texte("compétences ") + ", ".join(comps))
+			morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_COMPETENCES") + ", ".join(comps))
 	# Le TRAIT DE SAUVEGARDE CONDITIONNEL : « sauvegarde +2 contre Peur ». La phrase est écrite par le
 	# CATALOGUE (`Statuts.formater_le_bonus_contre`, qui sait nommer un type) et un dictionnaire VIDE
 	# n'ajoute AUCUNE ligne.
 	var bonus_conditionnel := Statuts.formater_le_bonus_contre(bonus_sauvegarde_contre)
 	if not bonus_conditionnel.is_empty():
-		morceaux.append(Traduction.texte("sauvegarde ") + bonus_conditionnel)
+		morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_SAUVEGARDE") + bonus_conditionnel)
 	if systeme != GameConstants.SystemeRegles.D20:
-		morceaux.append(Traduction.texte("règles ") + GameConstants.get_nom_systeme(systeme))
+		morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_D20") + GameConstants.get_nom_systeme(systeme))
 	if not exigences.is_empty():
 		var prerequis := PackedStringArray()
 		for stat in exigences:
 			prerequis.append("%s %d" % [stat, int(exigences[stat])])
-		morceaux.append(Traduction.texte("prérequis ") + ", ".join(prerequis))
+		morceaux.append(Traduction.texte("CLASSE_RESUME_TEXT_PREREQUIS") + ", ".join(prerequis))
 	return " · ".join(morceaux)

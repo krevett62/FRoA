@@ -179,7 +179,7 @@ func test_le_menu_de_debug() -> void:
 ##
 ## ⚠️⚠️ CE TEST MESURE PAR LE CONTRÔLE, PAS PAR UNE FONCTION — la règle de ce fichier (voir le test de la
 ## RM) : c'est le compteur que l'auteur tourne, et c'est lui qui doit écrire la partie.
-## ⭐ ET IL LIT LE CATALOGUE : un compteur par entrée de `GameConstants.RESSOURCES`, jamais une liste
+## ⭐ ET IL LIT LE CATALOGUE : un compteur par fiche de `Ressources`, jamais une liste
 ## écrite ici — l'auteur ajoute une ressource, ce test suit tout seul.
 func test_les_ressources_se_reglent_dans_le_menu() -> void:
 	_debut("Le menu de debug règle les ressources de la partie")
@@ -193,26 +193,27 @@ func test_les_ressources_se_reglent_dans_le_menu() -> void:
 	add_child(menu)
 	menu.call("_basculer", true)
 
-	var catalogue := GameConstants.RESSOURCES
+	var catalogue := Ressources.get_toutes()
 	var regles := 0
-	for cle in catalogue:
-		var compte: SpinBox = menu.find_child("Ressource_%s" % str(cle), true, false)
-		_verifier(compte != null, "Le menu propose un compteur pour « %s »" % str(cle))
+	for fiche in catalogue:
+		var cle := fiche.id
+		var compte: SpinBox = menu.find_child("Ressource_%s" % cle, true, false)
+		_verifier(compte != null, "Le menu propose un compteur pour « %s »" % cle)
 		if compte == null:
 			continue
 
 		# ⭐⭐ ON TOURNE LE COMPTEUR, ET LA PARTIE DOIT SUIVRE : c'est l'outil, et c'est tout l'outil.
-		var avant := GameState.get_ressource(str(cle))
+		var avant := GameState.get_ressource(cle)
 		compte.value = float(avant) + 25.0
 		_egal(
-			GameState.get_ressource(str(cle)), avant + 25,
-			"Tourner le compteur de « %s » écrit dans la partie" % GameConstants.get_nom_ressource(str(cle))
+			GameState.get_ressource(cle), avant + 25,
+			"Tourner le compteur de « %s » écrit dans la partie" % Ressources.get_nom(cle)
 		)
 
 		# ⚠️ ET IL NE PEUT PAS PASSER SOUS ZÉRO : le compteur l'interdit, donc une situation impossible
 		# n'est pas atteignable depuis cet outil.
 		compte.value = 0.0
-		_egal(GameState.get_ressource(str(cle)), 0, "…et remettre à zéro vide la réserve")
+		_egal(GameState.get_ressource(cle), 0, "…et remettre à zéro vide la réserve")
 		_verifier(compte.min_value >= 0.0, "…sans pouvoir descendre plus bas")
 		regles += 1
 

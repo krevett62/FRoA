@@ -639,9 +639,17 @@ func _nettoyer_dossier(dossier: String) -> void:
 ## l'on donne son IDENTIFIANT, pour que deux classes d'essai coexistent — dont on ne garde que ce qui
 ## décide des réserves : sa table (`mana`/`sp`) et son dé (`de_mp`/`de_sp`). Aucune ressource livrée
 ## n'est donc interrogée : c'est lui qui pose « ce jeu-ci a une réserve, celui-là non ».
+func _source_de_classe(id: GameConstants.Classes) -> DefinitionClasse:
+	for chemin in GameConstants.fichiers_de(DefinitionsPersonnage.DOSSIER_CLASSES):
+		var charge := load(chemin)
+		if charge is DefinitionClasse and charge.id == id:
+			return charge
+	return null
+
+
 func _ecrire_classe_d_essai(nom_fichier: String, id: GameConstants.Classes,
 		systeme: GameConstants.SystemeRegles, avec_reserve_magie: bool, avec_sp: bool) -> bool:
-	var source := DefinitionsPersonnage.get_classe_du_code(id)
+	var source := _source_de_classe(id)
 	if source == null:
 		return false
 	var def_classe: DefinitionClasse = source.duplicate(true)

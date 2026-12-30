@@ -285,9 +285,9 @@ func test_le_drain_de_niveau_ne_cède_qu_au_temple() -> void:
 
 	# ⭐ ET LE TEMPLE : son service existe, il lève cet état, et il se paie par niveau drainé.
 	var service := ServicesDuTemple.get_service("drain")
-	_verifier(not service.is_empty(), "le temple propose un service de réparation")
-	_egal(str(service.get("leve", "")), etat.id, "…qui lève bien cet état")
-	_egal(service.get("par_niveau", false), true, "…et qui se paie par niveau drainé")
+	_verifier(service != null, "le temple propose un service de réparation")
+	_egal(service.leve if service != null else "", etat.id, "…qui lève bien cet état")
+	_egal(service.par_niveau if service != null else false, true, "…et qui se paie par niveau drainé")
 	_fin("Le Drain de niveau résiste au Dispel universel, cède sur son nom, et le temple le répare")
 
 
@@ -303,8 +303,8 @@ func test_toutes_les_attaques_speciales_sont_gardees() -> void:
 
 	# ⭐ L'ÉTAT DU DRAIN DE NIVEAU EST TROUVÉ PAR SA PROPRIÉTÉ — c'est celui que le TEMPLE répare, payé par
 	# niveau drainé (voir le test du Drain de niveau, plus haut) : son identifiant n'est pas écrit ici.
-	var service: Dictionary = ServicesDuTemple.get_service("drain")
-	var etat_du_drain := str(service.get("leve", ""))
+	var service := ServicesDuTemple.get_service("drain")
+	var etat_du_drain := service.leve if service != null else ""
 	_verifier(not etat_du_drain.is_empty(), "le catalogue a un état de Drain de niveau (celui du temple)")
 
 	var fautives := PackedStringArray()

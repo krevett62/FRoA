@@ -23,14 +23,14 @@ const NOM_ENTETE: String = "EnTete"
 
 ## d20 : 635 px de colonnes + 6 séparations = 671 px (l'auberge donne 680 px à son panneau).
 const COLONNES_D20: Array = [
-	["Nom", 165], ["Classe", 60], ["att", 65], ["dmg", 120], ["CA", 55], ["PV", 100],
-	["Fatigue", 70]
+	["COMMON_NOM_TEXT", 165], ["TABLE_PERSONNAGES_COLONNE_CLASSE_TEXT", 60], ["TABLE_PERSONNAGES_COLONNE_ATT_TEXT", 65], ["TABLE_PERSONNAGES_COLONNE_DMG_TEXT", 120], ["COMMON_CA_TEXT", 55], ["COMMON_PV_TEXT", 100],
+	["TABLE_PERSONNAGES_COLONNE_FATIGUE_TEXT", 70]
 ]
 ## Pas de colonne fatigue en d100 (voir Fatigue.est_geree).
 ## 545 px + 7 séparations = 587 px. Deux colonnes de plus qu'en d20, donc des colonnes plus étroites.
 const COLONNES_D100: Array = [
-	["Nom", 130], ["Classe", 55], ["Att", 50], ["Def", 50], ["Mag", 50], ["Mdf", 50],
-	["HP", 80], ["TP", 80]
+	["COMMON_NOM_TEXT", 130], ["TABLE_PERSONNAGES_COLONNE_CLASSE_TEXT", 55], ["COMMON_ATT_TEXT", 50], ["TABLE_PERSONNAGES_COLONNE_DEF_TEXT", 50], ["COMMON_MAG_TEXT", 50], ["COMMON_MDF_TEXT", 50],
+	["TABLE_PERSONNAGES_COLONNE_HP_TEXT", 80], ["COMMON_TP_TEXT", 80]
 ]
 
 
@@ -113,9 +113,9 @@ static func texte_mesures(perso: FicheEntite) -> String:
 	var valeurs_du_personnage := valeurs(perso)
 	var morceaux := PackedStringArray()
 	for i in range(colonnes_du_systeme.size()):
-		if i == 0 or str(colonnes_du_systeme[i][0]) == "Classe":
+		if i == 0 or str(colonnes_du_systeme[i][0]) == "TABLE_PERSONNAGES_COLONNE_CLASSE_TEXT":
 			continue # le nom et la classe : à l'appelant de les placer
-		morceaux.append("%s %s" % [colonnes_du_systeme[i][0], valeurs_du_personnage[i]])
+		morceaux.append("%s %s" % [Traduction.texte(str(colonnes_du_systeme[i][0])), valeurs_du_personnage[i]])
 	return "    ".join(morceaux)
 
 
@@ -131,9 +131,9 @@ static func resume(perso: FicheEntite) -> String:
 		])
 	# Rien sur la fatigue en d100 : le système l'ignore (voir Fatigue.est_geree).
 	if Fatigue.est_geree():
-		morceaux.append(Traduction.texte("fatigue %s") % Fatigue.get_texte(perso.fatigue))
+		morceaux.append(Traduction.texte("REPOS_TEXTE_SERVICES_TEXT_GEREE") % Fatigue.get_texte(perso.fatigue))
 	if not perso.est_vivant():
-		morceaux.append(Traduction.texte("TOMBÉ"))
+		morceaux.append(Traduction.texte("COMMON_TOMBE_TEXT"))
 	return "    ".join(morceaux)
 
 
@@ -170,7 +170,7 @@ static func construire_ligne(
 			ligne.add_child(bouton)
 			continue
 		var etiquette := Label.new()
-		etiquette.text = colonnes_du_tableau[i][0] if perso == null else valeurs_du_personnage[i]
+		etiquette.text = Traduction.texte(str(colonnes_du_tableau[i][0])) if perso == null else valeurs_du_personnage[i]
 		etiquette.custom_minimum_size = Vector2(largeur, 0)
 		etiquette.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		# Les valeurs courtes se centrent dans leur colonne : collées à gauche, « Cle N1 » venait

@@ -81,9 +81,9 @@ const MOT_DE_SORTIE := ""
 
 ## Les chiffres sont écrits avec les mots du journal (« Toucher », « Critique », « Dégâts ») : le lecteur lit le
 ## même coup dans les deux, et il n'y a qu'un vocabulaire à changer.
-const MOT_DE_TOUCHE := "Toucher"
-const MOT_DE_CRITIQUE := "Critique"
-const MOT_DE_DEGATS := "Dégâts"
+const MOT_DE_TOUCHE := "POPUP_DU_COUP_MOT_TOUCHER_TEXT"
+const MOT_DE_CRITIQUE := "POPUP_DU_COUP_MOT_CRITIQUE_TEXT"
+const MOT_DE_DEGATS := "COMMON_DEGATS_TEXT"
 
 ## La part de chaque geste où le coup porte : une planche de Fire Emblem DIT l'instant de son coup dans son `.txt`,
 ## et chaque geste a le sien. La part se lit d'abord dans la SÉRIE ELLE-MÊME (voir
@@ -720,9 +720,9 @@ func _les_lignes_de_chiffres(panneau: Dictionary) -> Array:
 	var toucher := int(panneau.get("toucher", -1))
 	var critique := int(panneau.get("critique", -1))
 	if toucher >= 0:
-		lignes.append({ "texte": "%s %d %%" % [MOT_DE_TOUCHE, toucher], "couleur": COULEUR_D_UN_CHIFFRE })
+		lignes.append({ "texte": "%s %d %%" % [Traduction.texte(MOT_DE_TOUCHE), toucher], "couleur": COULEUR_D_UN_CHIFFRE })
 	if critique >= 0:
-		lignes.append({ "texte": "%s %d %%" % [MOT_DE_CRITIQUE, critique], "couleur": COULEUR_D_UN_CHIFFRE })
+		lignes.append({ "texte": "%s %d %%" % [Traduction.texte(MOT_DE_CRITIQUE), critique], "couleur": COULEUR_D_UN_CHIFFRE })
 	var minimum := int(panneau.get("degats_min", 0))
 	var maximum := int(panneau.get("degats_max", 0))
 	var fourchette := str(minimum) if minimum == maximum else "%d-%d" % [minimum, maximum]

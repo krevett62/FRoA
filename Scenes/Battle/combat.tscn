@@ -234,44 +234,44 @@ size_flags_vertical = 0
 
 [node name="BtnAttaquer" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=427027433]
 layout_mode = 2
-text = "Attaque"
+text = "COMMON_ATTAQUE_TEXT"
 
 [node name="BtnMagie" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=1735656184]
 layout_mode = 2
-text = "Sorts & Capacités"
+text = "COMMON_SORTS_CAPACITES_TEXT"
 
 [node name="BtnAptitudes" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
 layout_mode = 2
-text = "Compétences & Aptitudes"
+text = "COMMON_COMPETENCES_APTITUDES_TEXT"
 
 [node name="BtnObjet" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=934443320]
 layout_mode = 2
-text = "Objets"
+text = "COMMON_OBJETS_TEXT"
 
 [node name="BtnEquiper" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
 layout_mode = 2
-text = "Équiper"
+text = "COMMON_EQUIPER_TEXT"
 
 [node name="BtnDefense" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=574309835]
 layout_mode = 2
-text = "Défense"
+text = "COMMON_DEFENSE_TEXT"
 
 [node name="BtnCacher" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
 visible = false
 layout_mode = 2
-text = "Se cacher"
+text = "COMMON_SE_CACHER_TEXT"
 
 [node name="BtnRetour" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=640726674]
 layout_mode = 2
-text = "Retour"
+text = "COMMON_RETOUR_TEXT"
 
 [node name="BtnFuir" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes" unique_id=1681356470]
 layout_mode = 2
-text = "Fuite"
+text = "COMBAT_FUIR_TEXT"
 
 [node name="BtnFinDeTour" type="Button" parent="InterfaceActions/VBoxContainer/MenuCommandes"]
 layout_mode = 2
-text = "Fin du tour"
+text = "COMMON_FIN_DU_TOUR_TEXT"
 
 [node name="ListeSorts" type="ScrollContainer" parent="InterfaceActions/VBoxContainer" unique_id=1971520422]
 visible = false
@@ -307,7 +307,7 @@ autowrap_mode = 3
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "▼ clic pour continuer"
+text = "COMMON_CLIC_POUR_CONTINUER_TEXT"
 horizontal_alignment = 1
 
 [node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("3_ueds0")]

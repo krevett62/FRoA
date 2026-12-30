@@ -36,7 +36,7 @@ var liste_equipes_out: VBoxContainer
 
 ## Un bouton grisé ne dit pas pourquoi. Ce qu'on écrit au survol est la marche à suivre — même
 ## principe que les services absents du lieu (« Rien de tel ici. », voir _appliquer_service).
-const MESSAGE_SANS_EQUIPE: String = "Choisissez d'abord une équipe dans Gestion de l'équipe."
+const MESSAGE_SANS_EQUIPE: String = "HUB_MESSAGE_SANS_EQUIPE"
 
 
 # Called when the node enters the scene tree for the first time.
@@ -73,19 +73,19 @@ func _appliquer_le_mode_de_sauvegarde() -> void:
 	# « SAUVEGARDER ET QUITTER » EST TOUJOURS LÀ, DANS LES DEUX MODES : c'est la sortie propre, et son libellé
 	# ne change pas — c'est celui de la scène.
 	if btn_save_quit != null:
-		btn_save_quit.tooltip_text = Traduction.texte("Écrire la partie dans son slot, puis rentrer au menu principal.")
+		btn_save_quit.tooltip_text = Traduction.texte("HUB_MODE_DE_SAUVEGARDE_TIP_ECRIRE_PARTIE")
 	# Et « Quitter sans sauvegarder » ne paraît QU'EN MODE MANUEL : en hardcore il n'y a rien à abandonner.
 	# Pas de `pressed.connect` ici : la SCÈNE branche les deux boutons (voir town_hub.tscn) — rebrancher
 	# appellerait le geste deux fois.
 	if btn_quit_sans != null:
 		btn_quit_sans.visible = GameState.sauvegarde_manuelle()
-		btn_quit_sans.tooltip_text = Traduction.texte("Rentrer au menu principal SANS écrire dans ta sauvegarde. Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.")
+		btn_quit_sans.tooltip_text = Traduction.texte("HUB_MODE_DE_SAUVEGARDE_TIP_RENTRER_MENU")
 
 	# Les deux confirmations, bâties une fois pour toutes. Le texte du corps s'écrit au moment de l'ouvrir :
 	# il nomme le slot de la partie (voir les deux gestionnaires plus bas).
-	_dialogue_sauver_quitter = _creer_confirmation(Traduction.texte("Sauvegarder et quitter"), Traduction.texte("Sauvegarder et quitter"), "Rester")
+	_dialogue_sauver_quitter = _creer_confirmation(Traduction.texte("COMMON_SAUVEGARDER_ET_QUITTER_TEXT"), Traduction.texte("COMMON_SAUVEGARDER_ET_QUITTER_TEXT"), Traduction.texte("COMMON_RESTER_TEXT"))
 	_dialogue_sauver_quitter.confirmed.connect(_sauvegarder_et_quitter)
-	_dialogue_quitter = _creer_confirmation(Traduction.texte("Quitter sans sauvegarder"), "Quitter", "Rester")
+	_dialogue_quitter = _creer_confirmation(Traduction.texte("COMMON_QUITTER_SANS_SAUVEGARDER_TEXT"), Traduction.texte("COMMON_QUITTER_TEXT"), Traduction.texte("COMMON_RESTER_TEXT"))
 	_dialogue_quitter.confirmed.connect(_quitter_sans_sauvegarder)
 
 
@@ -125,7 +125,7 @@ func _actualiser_etat_hub() -> void:
 	var equipes_en_cours := _get_equipes_en_exploration()
 	if btn_equipe_out != null:
 		btn_equipe_out.disabled = equipes_en_cours.is_empty()
-		btn_equipe_out.text = Traduction.texte("Équipes sur le terrain (%d)") % equipes_en_cours.size()
+		btn_equipe_out.text = Traduction.texte("HUB_ACTUALISER_ETAT_HUB_TEXT") % equipes_en_cours.size()
 
 	_appliquer_services_du_site()
 	_actualiser_le_bouton_des_contrats()
@@ -174,7 +174,7 @@ func _appliquer_service(nom_bouton: String, disponible: bool) -> void:
 	if bouton == null:
 		return
 	bouton.disabled = not disponible
-	bouton.tooltip_text = "" if disponible else Traduction.texte("Rien de tel ici.")
+	bouton.tooltip_text = "" if disponible else Traduction.texte("HUB_SERVICE_TIP")
 
 
 ## ==============================================================================
@@ -208,9 +208,9 @@ func _actualiser_le_bouton_des_contrats() -> void:
 	var possible := a_prendre > 0 or a_rendre > 0
 	btn_contrats.disabled = not possible
 	if not possible:
-		btn_contrats.tooltip_text = Traduction.texte("Aucun contrat ici pour l'instant : rien à prendre, rien à rendre.")
+		btn_contrats.tooltip_text = Traduction.texte("HUB_ACTUALISER_LE_BOUTON_DES_CONTRATS_TIP_AUCUN_CONTRAT")
 	else:
-		btn_contrats.tooltip_text = Traduction.texte("%d à prendre, %d à rendre.") % [a_prendre, a_rendre]
+		btn_contrats.tooltip_text = Traduction.texte("HUB_ACTUALISER_LE_BOUTON_DES_CONTRATS_TIP_SINON") % [a_prendre, a_rendre]
 
 
 func _on_bouton_Contrats_pressed() -> void:
@@ -246,8 +246,7 @@ func _on_bouton_Temple_pressed() -> void:
 ## doit pas faire quitter le jeu.
 func _on_bouton_SaveQuit_pressed() -> void:
 	var slot := GameState.slot_actuel
-	_dialogue_sauver_quitter.dialog_text = (Traduction.texte("Sauvegarder et quitter ?\n\n"
-		+ "La partie sera écrite dans son slot (%d), puis le jeu rentrera au menu principal.") % slot)
+	_dialogue_sauver_quitter.dialog_text = (Traduction.texte("HUB_BOUTON_SAVEQUIT_TEXT") % slot)
 	_dialogue_sauver_quitter.popup_centered()
 
 
@@ -261,10 +260,7 @@ func _sauvegarder_et_quitter() -> void:
 ## « QUITTER SANS SAUVEGARDER » — le geste que le mode manuel existe pour permettre (voir
 ## _appliquer_le_mode_de_sauvegarde : le bouton n'est visible qu'en manuel). On ne demande RIEN au disque.
 func _on_bouton_QuitSansSauvegarder_pressed() -> void:
-	_dialogue_quitter.dialog_text = (Traduction.texte("Quitter sans sauvegarder ?\n\n"
-		+ "Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.\n\n"
-		+ "Ta sauvegarde, elle, ne bougera pas : elle ne change que sur « Sauvegarder » "
-		+ "(à la taverne ou au camp)."))
+	_dialogue_quitter.dialog_text = (Traduction.texte("HUB_BOUTON_QUITSANSSAUVEGARDER_TEXT"))
 	_dialogue_quitter.popup_centered()
 
 
@@ -328,10 +324,10 @@ func _on_bouton_EquipeOut_pressed() -> void:
 ## on dit toujours OÙ est l'équipe, puisque chacune a son lieu.
 func _texte_equipe_garee(equipe: PartyData) -> String:
 	var site := GameState.get_site_equipe(equipe)
-	var lieu := site.nom if site != null else Traduction.texte("quelque part")
+	var lieu := site.nom if site != null else Traduction.texte("COMMON_QUELQUE_PART_TEXT")
 	if GameState.est_dans_un_donjon(equipe):
-		lieu += Traduction.texte(" (dans le donjon)")
-	return Traduction.texte("%s — %s (%d membres)") % [equipe.nom_equipe, lieu, equipe.membres.size()]
+		lieu += Traduction.texte("HUB_TEXTE_EQUIPE_GAREE_TEXT_DANS_UN_DONJON")
+	return Traduction.texte("HUB_TEXTE_EQUIPE_GAREE_TEXT_NOTE") % [equipe.nom_equipe, lieu, equipe.membres.size()]
 
 
 func _reprendre_equipe_exploration(equipe: PartyData) -> void:
@@ -372,8 +368,8 @@ func _get_equipes_en_exploration() -> Array[PartyData]:
 
 func _creer_popup_equipes_out() -> void:
 	popup_equipes_out = AcceptDialog.new()
-	popup_equipes_out.title = Traduction.texte("Reprendre une expédition en cours")
-	popup_equipes_out.ok_button_text = "Annuler"
+	popup_equipes_out.title = Traduction.texte("HUB_POPUP_EQUIPES_OUT_TEXT_REPRENDRE_EXPEDITION")
+	popup_equipes_out.ok_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	popup_equipes_out.min_size = Vector2i(360, 200)
 	
 	liste_equipes_out = VBoxContainer.new()

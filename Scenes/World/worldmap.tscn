@@ -82,18 +82,18 @@ theme_override_constants/separation = 8
 [node name="LabelTitre" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Carte du monde"
+text = "COMMON_CARTE_DU_MONDE_TEXT"
 
 [node name="LabelLieu" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Vous êtes ici."
+text = "CARTE_LIEU_TEXT"
 autowrap_mode = 3
 
 [node name="LabelTemps" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Jour 1 — 8 h (matin)"
+text = "COMMON_JOUR_1_8_H_MATIN_TEXT"
 
 [node name="PanneauRessources" parent="Panneau/Marge/Colonne" instance=ExtResource("6_bandeau")]
 layout_mode = 2
@@ -111,7 +111,7 @@ layout_mode = 2
 [node name="LabelSelection" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Cliquez un lieu sur la carte — fiches (1 à 6), « Camper » (C), journal (J), retour (Échap)."
+text = "CARTE_SELECTION_TEXT"
 autowrap_mode = 3
 
 [node name="LabelTrajet" type="Label" parent="Panneau/Marge/Colonne"]
@@ -123,18 +123,18 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 disabled = true
-text = "Aucun lieu sélectionné"
+text = "COMMON_AUCUN_LIEU_SELECTIONNE_TEXT"
 
 [node name="BtnCamper" type="Button" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 disabled = true
-text = "Camper (C)"
+text = "CARTE_CAMPER_TEXT"
 
 [node name="TitreJournal" type="Label" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Journal de la route"
+text = "CARTE_TITRE_JOURNAL_TITLE"
 
 [node name="Defilement" type="ScrollContainer" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
@@ -145,13 +145,13 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-text = "Rien à signaler pour l'instant."
+text = "DONJON_TEXTE_JOURNAL_VIDE"
 autowrap_mode = 3
 
 [node name="BtnRetour" type="Button" parent="Panneau/Marge/Colonne"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Retour au hub"
+text = "COMMON_RETOUR_AU_HUB_TEXT"
 
 [node name="MenuCamp" parent="." instance=ExtResource("3_camp")]
 visible = false

@@ -299,7 +299,7 @@ const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 
 ## L'équilibrage de l'identification, en quatre réglages :
 ##   • `IDENTIFICATION_SEUILS` (juste au-dessus) : les quatre DD, en formules citant `niveau` ;
 ##   • `DELAI_IDENTIFICATION_HEURES` (ci-dessous) : le délai avant de pouvoir retenter sur le même objet ;
-##   • `PRIX_TEMPLE_IDENTIFICATION` (« LE TEMPLE », plus bas) : ce que le prêtre prend par objet ;
+##   • la fiche `FicheSacrement` « identification » (`Resources/Sacrements`) : ce que le prêtre prend par objet ;
 ##   • `COULEUR_OBJET_IDENTIFIE` (`Scenes/Hub/popup_fiche_perso.gd`) : la teinte du nom reconnu.
 ## Le délai se compte sur l'horloge du jeu (`TempsJeu.get_minutes_totales()`), comme les autels et les réassorts
 ## de boutique.
@@ -476,12 +476,12 @@ static func les_plafonds_tombent(mode: int) -> bool:
 static func nom_du_mode(mode: int) -> String:
 	match mode:
 		ModeDeCombat.CLASSIQUE:
-			return "Classique (couloir)"
+			return Traduction.texte("COMBAT_MODE_CLASSIQUE_TEXT")
 		ModeDeCombat.TACTIQUE:
-			return "Tactique (mass combat)"
+			return Traduction.texte("COMBAT_MODE_TACTIQUE_TEXT")
 		ModeDeCombat.STRATEGIQUE:
-			return "Stratégique"
-	return "Inconnu (%d)" % mode
+			return Traduction.texte("COMBAT_MODE_STRATEGIQUE_TEXT")
+	return Traduction.texte("COMBAT_MODE_INCONNU_TEXT") % mode
 
 
 ## Ce qu'il faut faire pour gagner une mission. Un seul est jugé aujourd'hui : METTRE L'ADVERSAIRE À TERRE (voir
@@ -512,22 +512,22 @@ enum DeclencheurDeMission {
 static func nom_du_declencheur(declencheur: int) -> String:
 	match declencheur:
 		DeclencheurDeMission.DEBUT_DE_COMBAT:
-			return "Début du combat"
+			return Traduction.texte("MISSION_DECLENCHEUR_DEBUT_DE_COMBAT_TEXT")
 		DeclencheurDeMission.DEBUT_D_UN_TOUR:
-			return "Début d'un tour"
+			return Traduction.texte("MISSION_DECLENCHEUR_DEBUT_D_UN_TOUR_TEXT")
 		DeclencheurDeMission.FIN_D_UN_TOUR:
-			return "Fin d'un tour"
+			return Traduction.texte("MISSION_DECLENCHEUR_FIN_D_UN_TOUR_TEXT")
 		DeclencheurDeMission.UNE_CREATURE_MEURT:
-			return "Une créature meurt"
+			return Traduction.texte("MISSION_DECLENCHEUR_UNE_CREATURE_MEURT_TEXT")
 		DeclencheurDeMission.UNE_CREATURE_ARRIVE:
-			return "Une créature arrive sur une case"
+			return Traduction.texte("MISSION_DECLENCHEUR_UNE_CREATURE_ARRIVE_TEXT")
 		DeclencheurDeMission.UNE_ZONE_ENVAHIE:
-			return "Une zone est envahie"
+			return Traduction.texte("MISSION_DECLENCHEUR_UNE_ZONE_ENVAHIE_TEXT")
 		DeclencheurDeMission.OBJECTIF_CHANGE:
-			return "L'objectif change"
+			return Traduction.texte("MISSION_DECLENCHEUR_OBJECTIF_CHANGE_TEXT")
 		DeclencheurDeMission.UN_NOMBRE_DE_TOURS:
-			return "Un nombre de tours est atteint"
-	return "Inconnu (%d)" % declencheur
+			return Traduction.texte("MISSION_DECLENCHEUR_UN_NOMBRE_DE_TOURS_TEXT")
+	return Traduction.texte("COMBAT_MODE_INCONNU_TEXT") % declencheur
 
 
 ## L'écran de combat de la partie, selon le mode. Un seul endroit décide : `GameState.lancer_combat`, par où passent
@@ -803,30 +803,15 @@ static func get_jet_de(methode: MethodeCaracteristiques, puissance: PuissanceCar
 static func get_nom_puissance(puissance: PuissanceCaracteristiques) -> String:
 	match puissance:
 		PuissanceCaracteristiques.ELEVEE:
-			return Traduction.texte("Élevée")
+			return Traduction.texte("CONST_NOM_PUISSANCE_TEXT_ELEVEE")
 		PuissanceCaracteristiques.HEROIQUE:
-			return Traduction.texte("Héroïque")
+			return Traduction.texte("CONST_NOM_PUISSANCE_TEXT_HEROIQUE")
 		_:
-			return Traduction.texte("Standard")
+			return Traduction.texte("CONST_NOM_PUISSANCE_TEXT_DEFAUT")
 
 
-## Les six RESSOURCES de la partie : ce que la guilde consomme pour camper, crocheter, panser les blessures, lancer
-## les sorts à composantes et — à venir — distiller des potions et tailler du précieux. Chaque entrée donne son
-## libellé LONG (écrans de détail), son libellé COURT (bandeau), son PRIX d'achat en po et son « depart ».
-##
-## Tout se règle ici, ressource par ressource : le départ est posé à côté du nom et du prix de celle qu'il concerne.
-## L'ORDRE des clés est celui du bandeau et des rayons de marchand, et un « depart » absent vaut ZÉRO (voir
-## get_ressources_depart). Ajouter une ressource ne demande rien d'autre que ce dictionnaire et sa clé : bandeau,
-## paiements, sauvegarde et départ le lisent tous.
-const RESSOURCES: Dictionary = {
-	"camp": {"nom": "Ressources de camp", "court": "Camp", "prix": 10, "depart": 10},
-	"bricolage": {"nom": "Matériel de bricolage", "court": "Bricolage", "prix": 25, "depart": 2},
-	"composantes": {"nom": "Composantes de sort", "court": "Composantes", "prix": 50, "depart": 0},
-	"trousses": {"nom": "Trousses de soins", "court": "Trousses", "prix": 15, "depart": 2},
-	"alchimie": {"nom": "Matériaux d'alchimie", "court": "Alchimie", "prix": 30, "depart": 0},
-	"precieux": {"nom": "Matériaux précieux", "court": "Précieux", "prix": 100, "depart": 0},
-}
-## Les CLÉS des ressources : le code les nomme par ici, jamais à la main.
+## Les CLÉS des ressources : le code les nomme par ici, jamais à la main. Les noms, prix et départs vivent
+## dans les fiches `FicheRessource` déclarées par la partie (`ConfigurationPartie.dossier_ressources`).
 const RESSOURCE_CAMP: String = "camp"
 const RESSOURCE_BRICOLAGE: String = "bricolage"
 const RESSOURCE_COMPOSANTES: String = "composantes"
@@ -835,17 +820,6 @@ const RESSOURCE_TROUSSES: String = "trousses"
 ## mêmes lieux et se vend — c'est ce que le camp ne produit pas.
 const RESSOURCE_ALCHIMIE: String = "alchimie"
 const RESSOURCE_PRECIEUX: String = "precieux"
-
-
-## Ce que la guilde possède au début, ressource par ressource : le « depart » de chaque entrée de RESSOURCES, dans
-## l'ordre du dictionnaire. C'est la seule façon de lire un départ (GameState.reinitialiser_les_ressources et le
-## chargement d'une vieille sauvegarde passent par ici), et une ressource sans « depart » écrit commence à zéro.
-## `depuis` n'existe que pour éprouver la fonction avec un dictionnaire à soi : en jeu on ne le passe jamais.
-static func get_ressources_depart(depuis: Dictionary = RESSOURCES) -> Dictionary:
-	var depart: Dictionary = {}
-	for cle in depuis:
-		depart[cle] = int((depuis[cle] as Dictionary).get("depart", 0))
-	return depart
 
 
 enum GroupeRestriction {
@@ -945,112 +919,6 @@ const GROUPES_COMBINES: Dictionary = {
 	GroupeRestriction.MARTIAL_EXPERT_DIVINE: [GroupeRestriction.MARTIAL, GroupeRestriction.EXPERT, GroupeRestriction.DIVINE],
 }
 
-
-## LE NOM LONG d'une ressource, tel que le donnent les écrans de détail (« Ressources de camp »). Un
-## identifiant inconnu revient tel quel : l'appelant décide de ce qu'il en fait, comme partout ici.
-static func get_nom_ressource(cle: String) -> String:
-	return Traduction.texte(str((RESSOURCES.get(cle, {}) as Dictionary).get("nom", cle)))
-
-
-## Les événements de « route calme » : quand il ne se passe rien sur une étape, on tire un élément de cette table au
-## hasard, auquel on associe une compétence. Le jet réussi, on gagne une ressource ; le jet raté, l'événement reste
-## silencieux. Un seul jet par étape, on prend le meilleur de l'équipe active.
-##
-## Tout se règle ici, rien ne se code : ajouter une ligne suffit. Chaque entrée porte `nom` (le titre montré),
-## `texte` (l'ambiance, en une phrase), `competences` (identifiants du catalogue COMPETENCES : le groupe envoie
-## son MEILLEUR sur chacune, et c'est le meilleur qui tente, une seule fois), `dd` (la difficulté à égaler ou
-## dépasser) et `gain` :
-##   {"ressource": "camp", "formule": "1d3"}       → la réserve de la partie
-##   {"objet": "potion_of_healing", "formule": "1"} → un objet du catalogue, PAR IDENTIFIANT (voir CatalogueObjets)
-##   {"or": "2d6"}                                  → la bourse
-## La formule suit DiceUtils (« 1 », « 1d3 », « 1d3+2 ») ; sans « gain », l'entrée est une saynète sans gain.
-##
-## Chaque ligne porte son `poids` (défaut 10, voir Voyage.POIDS_PAR_DEFAUT_ROUTE_CALME) : plus il est haut, plus la
-## ligne sort souvent. Un poids NUL la met en réserve — elle reste écrite et ne sort jamais (même règle que
-## EvenementVoyage.poids). L'ordre des clés est celui du catalogue, pour la lecture : le tirage l'ignore.
-const EVENEMENTS_ROUTE_CALME: Dictionary = {
-	# (recette d'origine : « cueillette », survie, DD 12, +1d3 ressource de camp)
-	"cueillette": {
-		"nom": "Cueillette",
-		"texte": "Des buissons chargés de baies mûres bordent le sentier.",
-		"competences": ["survie"],
-		"dd": 12,
-		"poids": 10,
-		"gain": {"ressource": "camp", "formule": "1d3"},
-	},
-	# (recette d'origine : « chasse », survie, DD 15, +1d3+2 ressource de camp)
-	"chasse": {
-		"nom": "Chasse",
-		"texte": "Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre.",
-		"competences": ["survie"],
-		"dd": 15,
-		"poids": 10,
-		"gain": {"ressource": "camp", "formule": "1d3+2"},
-	},
-	# (recette d'origine : « bricolage », survie, DD 15, +1 matériel de bricolage)
-	"bois_de_reparation": {
-		"nom": "Bois de réparation",
-		"texte": "Un arbre mort, droit et sec, à portée de hache.",
-		"competences": ["survie"],
-		"dd": 15,
-		"poids": 10,
-		"gain": {"ressource": "bricolage", "formule": "1"},
-	},
-	# (recette d'origine : « récolte », survie OU médecine, DD 15, +1 trousse de soins)
-	"recolte": {
-		"nom": "Récolte",
-		"texte": "Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins.",
-		"competences": ["survie", "medecine"],
-		"dd": 15,
-		"poids": 10,
-		"gain": {"ressource": "trousses", "formule": "1"},
-	},
-	# (recette d'origine : « alchimie », médecine, DD 20, 1 potion of healing)
-	"distillation_de_soins": {
-		"nom": "Distillation de soins",
-		"texte": "Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça.",
-		"competences": ["medecine"],
-		"dd": 20,
-		"poids": 10,
-		"gain": {"objet": "potion_of_healing", "formule": "1"},
-	},
-	# (recette d'origine : « alchimie », connaissance, DD 20, 1 alchemist fire flask)
-	"feu_gregrois": {
-		"nom": "Feu grégeois",
-		"texte": "Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps.",
-		"competences": ["connaissances"],
-		"dd": 20,
-		"poids": 10,
-		"gain": {"objet": "alchemist_s_fire_flask", "formule": "1"},
-	},
-	# (recette d'origine : « alchimie », connaissance, DD 20, 1 acid vial)
-	"eau_forte": {
-		"nom": "Eau-forte",
-		"texte": "Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.",
-		"competences": ["connaissances"],
-		"dd": 20,
-		"poids": 10,
-		"gain": {"objet": "acid_vial", "formule": "1"},
-	},
-	# Les composantes de sort se récoltent aussi sur la route.
-	"herboristerie": {
-		"nom": "Herboristerie",
-		"texte": "À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies.",
-		"competences": ["medecine", "connaissances"],
-		"dd": 13,
-		"poids": 10,
-		"gain": {"ressource": "composantes", "formule": "1"},
-	},
-	# Une trouvaille mineure, en or.
-	"ruine_de_pierre": {
-		"nom": "Ruine de pierre",
-		"texte": "Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière.",
-		"competences": ["connaissances", "perception"],
-		"dd": 16,
-		"poids": 10,
-		"gain": {"or": "2d6"},
-	},
-}
 
 # La largeur d'une INFO-BULLE, en CARACTÈRES. Godot ne coupe pas le texte d'une bulle : une description d'une seule
 # longue phrase — « A creature you touch regains a number of hit points… », ce que portent les sorts importés du
@@ -1187,23 +1055,8 @@ const PRIX_AUBERGE_DORTOIR: int = 5
 const PRIX_AUBERGE_CHAMBRE: int = 20
 const PRIX_AUBERGE_SUITE: int = 50
 
-# --- LE TEMPLE : le prix d'un sacrement (voir ServicesDuTemple.SERVICES), par fidèle.
-# La RÉSURRECTION et le MIRACLE se paient PAR NIVEAU : le prix écrit ici est celui du premier niveau, et
-# ServicesDuTemple.cout_pour le multiplie.
-const PRIX_TEMPLE_BENEDICTION: int = 50
-const PRIX_TEMPLE_PROTECTION: int = 100
-const PRIX_TEMPLE_SOIN: int = 50
-const PRIX_TEMPLE_POISON: int = 50
-const PRIX_TEMPLE_MALADIE: int = 150
-const PRIX_TEMPLE_MALEDICTION: int = 250
-## Le DRAIN DE NIVEAU : il se paie PAR NIVEAU DRAINÉ, comme la résurrection — le prix du catalogue est celui d'UN
-## niveau, et le service multiplie par ce que la fiche a perdu.
-const PRIX_TEMPLE_DRAIN: int = 300
-const PRIX_TEMPLE_RESURRECTION: int = 500
-const PRIX_TEMPLE_MIRACLE: int = 1500
-# Identifier un objet : c'est le SEUL sacrement qui porte sur une CHOSE et non sur un FIDÈLE — on paie par OBJET, et
-# le prêtre nomme la chose sans aucun jet (voir ServicesDuTemple, service « identification »).
-const PRIX_TEMPLE_IDENTIFICATION: int = 100
+# Les prix des sacrements du temple vivent dans leurs fiches (`Resources/Sacrements`) : la résurrection, le
+# miracle et la réparation du drain se paient par niveau, et `ServicesDuTemple.cout_pour` multiplie leur `cout`.
 
 ## L'échelle de la région : les PIXELS de la carte parcourus en une heure de marche. `Voyage.duree_heures` =
 ## distance (en pixels) / cette valeur, donc une valeur plus petite = une région plus vaste. Une région peut en
@@ -1345,7 +1198,7 @@ enum ModeSauvegarde {
 ## Le nom du mode, tel qu'il s'écrit à l'écran (la liste des sauvegardes). Comme les noms de réserves
 ## (voir get_nom_reserve_magie), le mot vit ICI et nulle part ailleurs.
 static func get_nom_mode(mode: ModeSauvegarde) -> String:
-	return Traduction.texte("MANUEL" if mode == ModeSauvegarde.MANUEL else "HARDCORE")
+	return Traduction.texte("CONST_NOM_MODE_TEXT_MANUEL" if mode == ModeSauvegarde.MANUEL else "CONST_NOM_MODE_TEXT_HARDCORE")
 
 ## L'ÉDITION du d20 : les trois donjons « d20 ascendant » que ce moteur sait faire tourner. Ce n'est pas un
 ## système de règles — la partie reste en d20 (voir SystemeRegles) —, c'est l'édition qui dit COMMENT les nombres
@@ -1440,22 +1293,22 @@ enum RestTypeValues {
 
 ## Le nom AFFICHÉ d'un mode de repos, pour le journal du démarrage et les écrans.
 const NOMS_REPOS_TYPES: Dictionary = {
-	RestTypeValues.ROLL: "repos au jet (+ modificateur de Constitution)",
-	RestTypeValues.PERCENT: "repos au pourcentage",
+	RestTypeValues.ROLL: "REPOS_TYPE_ROLL_TEXT",
+	RestTypeValues.PERCENT: "REPOS_TYPE_PERCENT_TEXT",
 }
 
 static func get_nom_repos_type(type: RestTypeValues) -> String:
-	return Traduction.texte(NOMS_REPOS_TYPES.get(type, "repos au jet"))
+	return Traduction.texte(NOMS_REPOS_TYPES.get(type, "CONST_NOM_REPOS_TYPE_TEXT"))
 
 ## Le nom d'une édition, pour le journal et les écrans. Rend « d20 » si l'édition est inconnue.
 static func get_nom_edition(edition: EditionD20) -> String:
 	match edition:
 		EditionD20.EDITION_3:
-			return Traduction.texte("d20 (3e édition)")
+			return Traduction.texte("CONST_NOM_EDITION_TEXT_EDITION_3")
 		EditionD20.EDITION_4:
-			return Traduction.texte("d20 (4e édition)")
+			return Traduction.texte("CONST_NOM_EDITION_TEXT_EDITION_4")
 		EditionD20.EDITION_5:
-			return Traduction.texte("d20 (5e édition)")
+			return Traduction.texte("CONST_NOM_EDITION_TEXT_EDITION_5")
 	return Traduction.texte("d20")
 
 ## Le système de règles PAR DÉFAUT du projet : la seule ligne à changer pour faire un jeu en d100.
@@ -1469,7 +1322,7 @@ const NOMS_SYSTEMES: Dictionary = {
 	SystemeRegles.D20: "d20",
 	SystemeRegles.D100: "d100",
 	## Le nom court du jeu stratégique, celui qu'on lit dans un journal (« Système : srpg »).
-	SystemeRegles.SRPG: "srpg"
+	SystemeRegles.SRPG: "SYSTEME_SRPG_TEXT"
 }
 
 ## Nom court d'un système ("d20"), pour les journaux et les résumés.
@@ -1479,7 +1332,7 @@ static func get_nom_systeme(systeme: SystemeRegles) -> String:
 ## Le nom affiché de la réserve de magie : « TP » en d100 (points de technique du classeur
 ## d'origine), « MP » en d20. En interne la réserve reste `mp_*`.
 static func get_nom_reserve_magie() -> String:
-	return Traduction.texte("TP" if GameState.systeme_de_regles == SystemeRegles.D100 else "MP")
+	return Traduction.texte("COMMON_TP_TEXT" if GameState.systeme_de_regles == SystemeRegles.D100 else "CONST_NOM_RESERVE_MAGIE_TEXT_MP")
 
 
 ## Le nom affiché de la SECONDE RÉSERVE (`sp_actuels` / `sp_max`) : « SP », le nom de ses variables.
@@ -1491,7 +1344,7 @@ static func get_nom_reserve_magie() -> String:
 ## Comme les autres noms de réserves et de modes (voir get_nom_reserve_magie, get_nom_mode), le mot
 ## vit ici et nulle part ailleurs : les écrans et les journaux le lisent.
 static func get_nom_reserve_sp() -> String:
-	return Traduction.texte("SP")
+	return Traduction.texte("CONST_NOM_RESERVE_SP_TEXT")
 
 
 ## ==============================================================================
@@ -1503,11 +1356,11 @@ static func get_nom_reserve_sp() -> String:
 ## d'attaque : « Attaque » en d20, « Att » en d100. C'est de l'AFFICHAGE : la donnée ne change pas
 ## de champ.
 static func get_nom_defense() -> String:
-	return Traduction.texte("Déf" if GameState.systeme_de_regles == SystemeRegles.D100 else "CA")
+	return Traduction.texte("CONST_NOM_DEFENSE_TEXT_DEF" if GameState.systeme_de_regles == SystemeRegles.D100 else "COMMON_CA_TEXT")
 
 
 static func get_nom_attaque() -> String:
-	return Traduction.texte("Att" if GameState.systeme_de_regles == SystemeRegles.D100 else "Attaque")
+	return Traduction.texte("COMMON_ATT_TEXT" if GameState.systeme_de_regles == SystemeRegles.D100 else "COMMON_ATTAQUE_TEXT")
 
 
 ## Le malus d'encombrement dans l'échelle du système : 2 points en d20, 10 en d100. Seul le palier
@@ -1589,7 +1442,7 @@ static func get_jet_caracteristiques_par_defaut(methode: MethodeCaracteristiques
 ## le mode du classeur. Le modificateur de la race et le profil de la classe s'y ajoutent.
 ##
 ## C'est une BASE, pas une valeur : le profil d'une classe du d100 s'exprime en « colonnes B- du
-## classeur − cette base » (voir `DefinitionsPersonnage.MODIFICATEURS_D100_PAR_CLASSE`). La changer
+## classeur − cette base » (voir `DefinitionClasse.modificateurs_stats`). La changer
 ## décale les profils avec elle : `base + profil = la feuille` doit rester vrai.
 const BASES_SANS_REPARTITION: Dictionary = {
 	SystemeRegles.D20: 10,
@@ -1621,13 +1474,13 @@ static func est_une_caracteristique_de_classe(cle: String, systeme: SystemeRegle
 ## continue de valoir sans qu'aucune formule soit touchée.
 const NOMS_DE_CARACTERISTIQUE_PAR_SYSTEME: Dictionary = {
 	SystemeRegles.SRPG: {
-		"force": "Force",
-		"dexterite": "Skill",
-		"agilite": "Speed",
-		"constitution": "Defense",
-		"intelligence": "Magie",
-		"mental": "Résistance",
-		"chance": "Chance",
+		"force": "CARACTERISTIQUE_FORCE_TEXT",
+		"dexterite": "CARACTERISTIQUE_SRPG_DEXTERITE_TEXT",
+		"agilite": "CARACTERISTIQUE_SRPG_AGILITE_TEXT",
+		"constitution": "CARACTERISTIQUE_SRPG_CONSTITUTION_TEXT",
+		"intelligence": "STAT_DERIVEE_MAGIE_TEXT",
+		"mental": "COMMON_RESISTANCE_TEXT",
+		"chance": "CARACTERISTIQUE_CHANCE_TEXT",
 	},
 }
 
@@ -1640,16 +1493,16 @@ static func get_nom_de_caracteristique(cle: String, systeme: int = -1) -> String
 	return str(cle).capitalize()
 
 const NOMS_METHODES_CARACTERISTIQUES: Dictionary = {
-	MethodeCaracteristiques.AUCUNE: "aucune répartition",
-	MethodeCaracteristiques.REPARTITION: "répartition de points",
-	MethodeCaracteristiques.TIRAGE: "tirage de dés"
+	MethodeCaracteristiques.AUCUNE: "CREATION_METHODE_AUCUNE_TEXT",
+	MethodeCaracteristiques.REPARTITION: "CREATION_METHODE_REPARTITION_TEXT",
+	MethodeCaracteristiques.TIRAGE: "CREATION_METHODE_TIRAGE_TEXT"
 }
 
 ## Nom affiché d'une méthode de création ("répartition de points"), pour les écrans et les journaux.
 ## Le paramètre est OBLIGATOIRE : la méthode est celle de la PARTIE, connue de
 ## `CreationPersonnage.get_methode()`.
 static func get_nom_methode_caracteristiques(methode: MethodeCaracteristiques) -> String:
-	return Traduction.texte(NOMS_METHODES_CARACTERISTIQUES.get(methode, "inconnue"))
+	return Traduction.texte(NOMS_METHODES_CARACTERISTIQUES.get(methode, "CONST_NOM_METHODE_CARACTERISTIQUES_TEXT"))
 
 ###########################
 ## Tables & Enums
@@ -2031,13 +1884,13 @@ enum ModeMontee {
 
 ## Le nom AFFICHÉ d'un mode de montée, pour les journaux et les écrans (« Progression : … »).
 const NOMS_MODES_MONTEE: Dictionary = {
-	ModeMontee.IMMEDIATE: "montée immédiate, dès que l'XP suffit",
-	ModeMontee.REPOS: "montée au repos (campement ou auberge)",
-	ModeMontee.ENTRAINEMENT: "montée au centre d'entraînement"
+	ModeMontee.IMMEDIATE: "MONTEE_MODE_IMMEDIATE_TEXT",
+	ModeMontee.REPOS: "MONTEE_MODE_REPOS_TEXT",
+	ModeMontee.ENTRAINEMENT: "MONTEE_MODE_ENTRAINEMENT_TEXT"
 }
 
 static func get_nom_mode_montee(mode: ModeMontee) -> String:
-	return Traduction.texte(NOMS_MODES_MONTEE.get(mode, "montée au repos"))
+	return Traduction.texte(NOMS_MODES_MONTEE.get(mode, "CONST_NOM_MODE_MONTEE_TEXT"))
 
 
 ## LA VALEUR DE DÉPART d'un système : ce n'est PAS une règle, c'est le point de départ qu'une
@@ -2082,11 +1935,11 @@ enum Teleportation {
 static func get_nom_teleportation(teleportation: Teleportation) -> String:
 	match teleportation:
 		Teleportation.ENTREE_DONJON:
-			return Traduction.texte("entrée du donjon")
+			return Traduction.texte("CONST_NOM_TELEPORTATION_TEXT_ENTREE_DONJON")
 		Teleportation.SITE_CONNU:
-			return Traduction.texte("lieu déjà connu")
+			return Traduction.texte("CONST_NOM_TELEPORTATION_TEXT_SITE_CONNU")
 		_:
-			return Traduction.texte("aucune")
+			return Traduction.texte("CONST_NOM_TELEPORTATION_TEXT_DEFAUT")
 
 enum Distance {
 	CLOSE = 1,  # Mêlée / Ligne de front (Portée >= 1)
@@ -2558,61 +2411,9 @@ enum EffectTarget {
 	FATIGUE
 }
 
-## ==============================================================================
-## LES DIX COMPÉTENCES, COMMUNES AUX TROIS ÉDITIONS DU d20
-## ==============================================================================
-## Une liste VOLONTAIREMENT courte : on fait un jeu, pas une table de règles. Les mêmes dix
-## partout, chacune avec SA caractéristique — c'est elle qui donne le modificateur du test
-## (ReglesD20.resoudre_competence), et elle ne change pas d'une édition à l'autre.
-##   • `id` et `ids` : les noms que la fiche sait lire (FicheEntite.get_bonus_competence) — une seule
-##     PROGRESSION pour tous les `ids` (« Crochetage / Désamorçage »), mais un champ de bonus fixe
-##     par nom ;
-##   • `caracteristique` : un NOM DE STATISTIQUE ("force", "sagesse", "chance"…), celui que lit
-##     FicheEntite.get_modificateur — et non un `Abilities` : « Chance » n'y a pas d'entrée ;
-##   • `usages` : à quoi sert la compétence, écrit une fois pour tous les écrans et lu par
-##     `get_utilisation_competence`. Aucune valeur n'y est recopiée (un DD, un seuil vivent dans leur
-##     règle) ; quand un usage n'existe pas encore, le texte le dit.
-const COMPETENCES: Array[Dictionary] = [
-	{"id": "athletisme", "nom": "Athlétisme", "ids": ["athletisme"],
-		"caracteristique": "force",
-		"usages": "Enfoncer une porte, résister à la fatigue : la cible porte sa propre solidité."},
-	{"id": "acrobaties", "nom": "Acrobaties", "ids": ["acrobaties"],
-		"caracteristique": "dexterite",
-		"usages": "Eviter les effets d'un piège ou d'un sort visant les réflexes."},
-	{"id": "crochetage", "nom": "Crochetage / Désamorçage", "ids": ["crochetage", "desamorcage"],
-		"caracteristique": "dexterite",
-		"usages": "Crocheter une serrure, et désamorcer un piège. Crocheter demande un matériel de bricolage, et un échec de plus de cinq points le casse. La difficulté est celle de la serrure ou du piège."},
-	{"id": "discretion", "nom": "Discrétion", "ids": ["discretion"],
-		"caracteristique": "dexterite",
-		"usages": "En combat, se cacher : un jet contre la Perception du meilleur adversaire. Réussi, on reste caché du ciblage des adversaires — une capacité de masse touche quand même — et le premier coup porte avantage et dégâts doublés."},
-	{"id": "investigation", "nom": "Investigation", "ids": ["investigation"],
-		"caracteristique": "intelligence",
-		"usages": "Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle."},
-	{"id": "connaissances", "nom": "Connaissances", "ids": ["connaissances"],
-		"caracteristique": "intelligence",
-		"usages": "Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets."},
-	{"id": "medecine", "nom": "Médecine", "ids": ["medecine"],
-		"caracteristique": "sagesse",
-		"usages": "Trouver des plantes médicinales en voyageant, et fabriquer des potions."},
-	{"id": "perception", "nom": "Perception", "ids": ["perception"],
-		"caracteristique": "sagesse",
-		"usages": "Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur."},
-	{"id": "survie", "nom": "Survie", "ids": ["survie"],
-		"caracteristique": "sagesse",
-		"usages": "Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté."},
-	{"id": "personnalite", "nom": "Personnalité", "ids": ["personnalite"],
-		"caracteristique": "chance",
-		"usages": "Aucun usage en jeu pour l'instant."},
-]
-
-
-## Ce que sert une compétence, tel que le catalogue le dit — le texte des info-bulles. Vide si
-## l'identifiant est inconnu. La CARACTÉRISTIQUE se lit avec `get_stat_caracteristique_competence`.
-static func get_utilisation_competence(id: String) -> String:
-	for entree in COMPETENCES:
-		if str(entree["id"]) == id:
-			return str(entree.get("usages", ""))
-	return ""
+## Les compétences vivent désormais dans les fiches `FicheCompetence` lues par `Competences`
+## (`ConfigurationPartie.dossier_competences`). Les fonctions ci-dessous restent le point d'entrée
+## historique du moteur et de ses menus ; elles délèguent au catalogue.
 
 enum EffectDuration {
 	INSTANT,
@@ -2769,26 +2570,26 @@ enum TypeEntite {
 
 ## Le nom affiché d'un type d'entité, en français, dans l'ordre et avec les accents du jeu.
 const NOMS_TYPES_ENTITES: Dictionary = {
-	TypeEntite.HUMANOIDE: "Humanoïde",
-	TypeEntite.MORT_VIVANT: "Mort-vivant",
-	TypeEntite.ABERRATION: "Aberration",
-	TypeEntite.BETE: "Bête",
-	TypeEntite.CELESTE: "Céleste",
-	TypeEntite.CREATURE_ARTIFICIELLE: "Créature artificielle",
-	TypeEntite.DRAGON: "Dragon",
-	TypeEntite.ELEMENTAIRE: "Élémentaire",
-	TypeEntite.FEE: "Fée",
-	TypeEntite.FIELEON: "Fiélon",
-	TypeEntite.GEANT: "Géant",
-	TypeEntite.MONSTRUOSITE: "Monstruosité",
-	TypeEntite.VASE: "Vase",
-	TypeEntite.PLANTE: "Plante",
-	TypeEntite.ALL: "Tous"
+	TypeEntite.HUMANOIDE: "TYPE_ENTITE_HUMANOIDE_TEXT",
+	TypeEntite.MORT_VIVANT: "TYPE_DEGATS_MORT_VIVANT_TEXT",
+	TypeEntite.ABERRATION: "TYPE_ENTITE_ABERRATION_TEXT",
+	TypeEntite.BETE: "TYPE_ENTITE_BETE_TEXT",
+	TypeEntite.CELESTE: "TYPE_ENTITE_CELESTE_TEXT",
+	TypeEntite.CREATURE_ARTIFICIELLE: "TYPE_ENTITE_CREATURE_ARTIFICIELLE_TEXT",
+	TypeEntite.DRAGON: "TYPE_ENTITE_DRAGON_TEXT",
+	TypeEntite.ELEMENTAIRE: "TYPE_ENTITE_ELEMENTAIRE_TEXT",
+	TypeEntite.FEE: "TYPE_ENTITE_FEE_TEXT",
+	TypeEntite.FIELEON: "TYPE_ENTITE_FIELEON_TEXT",
+	TypeEntite.GEANT: "TYPE_ENTITE_GEANT_TEXT",
+	TypeEntite.MONSTRUOSITE: "TYPE_ENTITE_MONSTRUOSITE_TEXT",
+	TypeEntite.VASE: "TYPE_ENTITE_VASE_TEXT",
+	TypeEntite.PLANTE: "TYPE_ENTITE_PLANTE_TEXT",
+	TypeEntite.ALL: "COMMON_TOUS_TEXT"
 }
 
 ## Le nom lisible d'un type d'entité, pour les journaux, les fiches et les menus. Un type inconnu ne lève pas.
 static func get_nom_type_entite(type_entite: TypeEntite) -> String:
-	return Traduction.texte(NOMS_TYPES_ENTITES.get(type_entite, "Inconnu"))
+	return Traduction.texte(NOMS_TYPES_ENTITES.get(type_entite, "COMMON_INCONNU_TEXT"))
 
 ## La règle unique d'appariement des types : un côté `ALL` laisse passer, sinon les deux types doivent
 ## être les mêmes. Toutes les portes du jeu passent par ici.
@@ -2980,12 +2781,12 @@ static func protection_percee(
 static func get_nom_matiere(matiere: Matiere) -> String:
 	match matiere:
 		Matiere.ARGENT:
-			return Traduction.texte("Argentée")
+			return Traduction.texte("CONST_NOM_MATIERE_TEXT_ARGENT")
 		Matiere.ADAMANTINE:
-			return Traduction.texte("Adamantine")
+			return Traduction.texte("CONST_NOM_MATIERE_TEXT_ADAMANTINE")
 		Matiere.AUCUNE:
-			return Traduction.texte("Aucune")
-	return Traduction.texte("Aucune")
+			return Traduction.texte("COMMON_AUCUNE_TEXT")
+	return Traduction.texte("COMMON_AUCUNE_TEXT")
 
 
 ## Le nom d'une rareté, tel qu'on l'écrirait dans un écran ou un journal. AUCUN a un nom lui aussi
@@ -2993,22 +2794,22 @@ static func get_nom_matiere(matiere: Matiere) -> String:
 static func get_nom_rarete(rarete: Rarete) -> String:
 	match rarete:
 		Rarete.AUCUN:
-			return Traduction.texte("Aucune")
+			return Traduction.texte("COMMON_AUCUNE_TEXT")
 		Rarete.MAGIQUE:
-			return Traduction.texte("Magique")
+			return Traduction.texte("TYPE_DEGATS_MAGIQUE_TEXT")
 		Rarete.RARE:
-			return Traduction.texte("Rare")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_RARE")
 		Rarete.EPIQUE:
-			return Traduction.texte("Épique")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_EPIQUE")
 		Rarete.MYTHIQUE:
-			return Traduction.texte("Mythique")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_MYTHIQUE")
 		Rarete.LEGENDAIRE:
-			return Traduction.texte("Légendaire")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_LEGENDAIRE")
 		Rarete.ARTEFACT:
-			return Traduction.texte("Artefact")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_ARTEFACT")
 		Rarete.DIVIN:
-			return Traduction.texte("Divin")
-	return Traduction.texte("Commun")
+			return Traduction.texte("CONST_NOM_RARETE_TEXT_DIVIN")
+	return Traduction.texte("CONST_NOM_RARETE_TEXT_COMMUN")
 
 
 ## La couleur d'une rareté (voir RARITY_COLORS, la seule table qui les porte). Le défaut « aucune »
@@ -3033,16 +2834,16 @@ const FACTEUR_MODERNISATION := 3
 static func get_nom_gabarit(gabarit: Gabarit) -> String:
 	match gabarit:
 		Gabarit.TRES_PETITE:
-			return Traduction.texte("Très petite")
+			return Traduction.texte("CONST_NOM_GABARIT_TEXT_TRES_PETITE")
 		Gabarit.PETITE:
-			return Traduction.texte("Petite")
+			return Traduction.texte("CONST_NOM_GABARIT_TEXT_PETITE")
 		Gabarit.GRANDE:
-			return Traduction.texte("Grande")
+			return Traduction.texte("CONST_NOM_GABARIT_TEXT_GRANDE")
 		Gabarit.ENORME:
-			return Traduction.texte("Énorme")
+			return Traduction.texte("CONST_NOM_GABARIT_TEXT_ENORME")
 		Gabarit.GIGANTESQUE:
-			return Traduction.texte("Gigantesque")
-	return Traduction.texte("Moyenne")
+			return Traduction.texte("CONST_NOM_GABARIT_TEXT_GIGANTESQUE")
+	return Traduction.texte("CONST_NOM_GABARIT_TEXT_MOYENNE")
 
 
 ## Le gabarit que mérite une créature d'après la PLUS GRANDE des deux dimensions de son image, en
@@ -3060,87 +2861,87 @@ static func get_gabarit_pour_dimension(dimension_pixels: int) -> Gabarit:
 	return Gabarit.PETITE
 
 const NOMS_CLASSES: Dictionary = {
-	Classes.GUERRIER: "Guerrier",
-	Classes.VOLEUR: "Voleur",
-	Classes.MAGE: "Mage",
-	Classes.CLERC: "Clerc",
-	Classes.BARBARE: "Barbare",
-	Classes.PALADIN: "Paladin",
-	Classes.RODEUR: "Rôdeur",
-	Classes.BARDE: "Barde",
-	Classes.SAMURAI: "Samouraï",
-	Classes.NINJA: "Ninja",
-	Classes.BISHOP: "Bishop",
-	Classes.MOINE: "Moine",
-	Classes.DRUIDE: "Druide",
-	Classes.SORCIER: "Sorcier",
+	Classes.GUERRIER: "CLASSE_GUERRIER_TEXT",
+	Classes.VOLEUR: "CLASSE_VOLEUR_TEXT",
+	Classes.MAGE: "CLASSE_MAGE_TEXT",
+	Classes.CLERC: "CLASSE_CLERC_TEXT",
+	Classes.BARBARE: "CLASSE_BARBARE_TEXT",
+	Classes.PALADIN: "CLASSE_PALADIN_TEXT",
+	Classes.RODEUR: "CLASSE_RODEUR_TEXT",
+	Classes.BARDE: "CLASSE_BARDE_TEXT",
+	Classes.SAMURAI: "CLASSE_SAMURAI_TEXT",
+	Classes.NINJA: "CLASSE_NINJA_TEXT",
+	Classes.BISHOP: "CLASSE_BISHOP_TEXT",
+	Classes.MOINE: "CLASSE_MOINE_TEXT",
+	Classes.DRUIDE: "CLASSE_DRUIDE_TEXT",
+	Classes.SORCIER: "CLASSE_SORCIER_TEXT",
 	## --- Les classes du d100 (feuille « XP table » de CampaignPS4) ---
-	Classes.CHAZ: "Protecteur",
-	Classes.ALYS: "Alys (Chasseur)",
-	Classes.RIKA: "Rika (Danse-lame)",
-	Classes.GRYZ: "Gryz (Colosse)",
-	Classes.RUNE: "Rune (Mage)",
-	Classes.RAJA: "Raja (Prêtre)",
-	Classes.HAHN: "Hahn (Erudit)",
-	Classes.KYRA: "Kyra (Esper)",
-	Classes.WREN: "Wren (Machine de combat)",
-	Classes.DEMI: "Demi (Androïde de support)",
-	Classes.MINION: "Minion",
-	Classes.ELITE: "Elite",
-	Classes.CHAMPION: "Champion",
-	Classes.CASTER: "Caster",
-	Classes.BOSS: "Boss",
-	Classes.MONSTRE: "Monstre",
+	Classes.CHAZ: "CLASSE_CHAZ_TEXT",
+	Classes.ALYS: "CLASSE_ALYS_TEXT",
+	Classes.RIKA: "CLASSE_RIKA_TEXT",
+	Classes.GRYZ: "CLASSE_GRYZ_TEXT",
+	Classes.RUNE: "CLASSE_RUNE_TEXT",
+	Classes.RAJA: "CLASSE_RAJA_TEXT",
+	Classes.HAHN: "CLASSE_HAHN_TEXT",
+	Classes.KYRA: "CLASSE_KYRA_TEXT",
+	Classes.WREN: "CLASSE_WREN_TEXT",
+	Classes.DEMI: "CLASSE_DEMI_TEXT",
+	Classes.MINION: "CLASSE_MINION_TEXT",
+	Classes.ELITE: "CLASSE_ELITE_TEXT",
+	Classes.CHAMPION: "CLASSE_CHAMPION_TEXT",
+	Classes.CASTER: "CLASSE_CASTER_TEXT",
+	Classes.BOSS: "CLASSE_BOSS_TEXT",
+	Classes.MONSTRE: "CLASSE_MONSTRE_TEXT",
 	## --- Les trois monstres du d20, un par édition (voir EditionD20) ---
 	## Ils ne se proposent jamais au joueur (`CLASSES_INDISPONIBLES`), mais portent un nom lisible :
 	## c'est celui qu'affichent le bestiaire, la fiche et le journal.
-	Classes.ALL: "Toutes les classes"
+	Classes.ALL: "CLASSE_ALL_TEXT"
 }
 
 const NOMS_RACES: Dictionary = {
-	Races.HUMAIN: "Humain",
-	Races.NAIN: "Nain",
-	Races.ELFE: "Elfe",
-	Races.HALFELIN: "Halfelin",
-	Races.MONSTRE: "Monstre",
-	Races.ALL: "Toutes les races",
+	Races.HUMAIN: "RACE_HUMAIN_TEXT",
+	Races.NAIN: "RACE_NAIN_TEXT",
+	Races.ELFE: "RACE_ELFE_TEXT",
+	Races.HALFELIN: "RACE_HALFELIN_TEXT",
+	Races.MONSTRE: "CLASSE_MONSTRE_TEXT",
+	Races.ALL: "RACE_ALL_TEXT",
 	# Les quatre races du d100 : leurs définitions sont écrites à la main dans
 	# Resources/Races/d100_ps4. Sans nom ICI, une fiche d'hero afficherait « Inconnue ».
-	Races.NUMAN: "Numan",
-	Races.PARMANIAN: "Parmanien",
-	Races.MOTAVIAN: "Motavien",
-	Races.DEZOLISIAN: "Dezolisien",
-	Races.CYBORG: "Cyborg"
+	Races.NUMAN: "RACE_NUMAN_TEXT",
+	Races.PARMANIAN: "RACE_PARMANIAN_TEXT",
+	Races.MOTAVIAN: "RACE_MOTAVIAN_TEXT",
+	Races.DEZOLISIAN: "RACE_DEZOLISIAN_TEXT",
+	Races.CYBORG: "RACE_CYBORG_TEXT"
 }
 
 const NOMS_ALIGNEMENTS: Dictionary = {
-	Alignements.NONE: "Aucun",
-	Alignements.GOOD: "Bon",
-	Alignements.NEUTRAL: "Neutre",
-	Alignements.EVIL: "Mauvais",
-	Alignements.ALL: "Tous"
+	Alignements.NONE: "COMMON_AUCUN_TEXT",
+	Alignements.GOOD: "ALIGNEMENT_GOOD_TEXT",
+	Alignements.NEUTRAL: "ALIGNEMENT_NEUTRAL_TEXT",
+	Alignements.EVIL: "ALIGNEMENT_EVIL_TEXT",
+	Alignements.ALL: "COMMON_TOUS_TEXT"
 }
 
 const NOMS_PROPRIETES_ARME: Dictionary = {
-	ProprieteArme.VERSATILE: "Versatile",
-	ProprieteArme.FINESSE: "Finesse",
-	ProprieteArme.LEGERE: "Légère",
-	ProprieteArme.DISTANCE: "À distance"
+	ProprieteArme.VERSATILE: "PROPRIETE_ARME_VERSATILE_TEXT",
+	ProprieteArme.FINESSE: "PROPRIETE_ARME_FINESSE_TEXT",
+	ProprieteArme.LEGERE: "COMMON_LEGERE_TEXT",
+	ProprieteArme.DISTANCE: "PROPRIETE_ARME_DISTANCE_TEXT"
 }
 
 const NOMS_TYPES_ITEM: Dictionary = {
-	TypeItem.ARME: "Arme",
-	TypeItem.ARMURE: "Armure",
-	TypeItem.BOUCLIER: "Bouclier",
-	TypeItem.ACCESSOIRE: "Accessoire",
-	TypeItem.CONSOMMABLE: "Consommable",
-	TypeItem.OBJET_QUETE: "Objet de quête",
-	TypeItem.MISC: "Divers",
-	TypeItem.TRESOR: "Trésor",
+	TypeItem.ARME: "TYPE_ITEM_ARME_TEXT",
+	TypeItem.ARMURE: "TYPE_ITEM_ARMURE_TEXT",
+	TypeItem.BOUCLIER: "TYPE_ITEM_BOUCLIER_TEXT",
+	TypeItem.ACCESSOIRE: "TYPE_ITEM_ACCESSOIRE_TEXT",
+	TypeItem.CONSOMMABLE: "TYPE_ITEM_CONSOMMABLE_TEXT",
+	TypeItem.OBJET_QUETE: "TYPE_ITEM_OBJET_QUETE_TEXT",
+	TypeItem.MISC: "COMMON_DIVERS_TEXT",
+	TypeItem.TRESOR: "TYPE_ITEM_TRESOR_TEXT",
 	# Ces deux-là ne sont JAMAIS le type d'un objet : ce sont les deux réponses possibles d'une
 	# boutique à la question « qu'est-ce que tu rachètes ? » (voir FicheBoutique.types_achetes).
-	TypeItem.AUCUN: "Aucun",
-	TypeItem.TOUS: "Tous"
+	TypeItem.AUCUN: "COMMON_AUCUN_TEXT",
+	TypeItem.TOUS: "COMMON_TOUS_TEXT"
 }
 
 ## Abréviations utilisées dans le journal de combat (ex: "FOR +3")
@@ -3155,53 +2956,53 @@ const ABREVIATIONS_CARACTERISTIQUES: Dictionary = {
 }
 
 const NOMS_TYPES_DEGATS: Dictionary = {
-	TypeDegats.TRANCHANT: "Tranchant",
-	TypeDegats.PERFORANT: "Perforant",
-	TypeDegats.CONTONDANT: "Contondant",
-	TypeDegats.FEU: "Feu",
-	TypeDegats.FROID: "Froid",
-	TypeDegats.ACIDE: "Acide",
-	TypeDegats.ELECTRICITE: "Électricité",
-	TypeDegats.FORCE: "Force",
-	TypeDegats.MAGIQUE: "Magique",
-	TypeDegats.SACRE: "Sacré",
+	TypeDegats.TRANCHANT: "TYPE_DEGATS_TRANCHANT_TEXT",
+	TypeDegats.PERFORANT: "TYPE_DEGATS_PERFORANT_TEXT",
+	TypeDegats.CONTONDANT: "TYPE_DEGATS_CONTONDANT_TEXT",
+	TypeDegats.FEU: "TYPE_DEGATS_FEU_TEXT",
+	TypeDegats.FROID: "TYPE_DEGATS_FROID_TEXT",
+	TypeDegats.ACIDE: "TYPE_DEGATS_ACIDE_TEXT",
+	TypeDegats.ELECTRICITE: "TYPE_DEGATS_ELECTRICITE_TEXT",
+	TypeDegats.FORCE: "CARACTERISTIQUE_FORCE_TEXT",
+	TypeDegats.MAGIQUE: "TYPE_DEGATS_MAGIQUE_TEXT",
+	TypeDegats.SACRE: "TYPE_DEGATS_SACRE_TEXT",
 	## --- Les types propres au d100 (voir TYPES_DEGATS_SYSTEME_D100) ---
-	TypeDegats.PHYSIQUE: "Physique",
-	TypeDegats.ENERGIE: "Énergie",
-	TypeDegats.EAU: "Eau",
-	TypeDegats.TERRE: "Terre",
-	TypeDegats.AIR: "Air",
-	TypeDegats.GRAVITE: "Gravité",
-	TypeDegats.LUMIERE: "Lumière",
-	TypeDegats.PSYCHIQUE: "Psychique",
+	TypeDegats.PHYSIQUE: "TYPE_DEGATS_PHYSIQUE_TEXT",
+	TypeDegats.ENERGIE: "TYPE_DEGATS_ENERGIE_TEXT",
+	TypeDegats.EAU: "TYPE_DEGATS_EAU_TEXT",
+	TypeDegats.TERRE: "TYPE_DEGATS_TERRE_TEXT",
+	TypeDegats.AIR: "TYPE_DEGATS_AIR_TEXT",
+	TypeDegats.GRAVITE: "TYPE_DEGATS_GRAVITE_TEXT",
+	TypeDegats.LUMIERE: "TYPE_DEGATS_LUMIERE_TEXT",
+	TypeDegats.PSYCHIQUE: "TYPE_DEGATS_PSYCHIQUE_TEXT",
 	## Le sonique : le « thunder » de D&D 5e.
-	TypeDegats.SONIQUE: "Sonique",
-	TypeDegats.BIO: "Bio",
-	TypeDegats.MECHANIQUE: "Mécanique",
-	TypeDegats.MORT_VIVANT: "Mort-vivant",
-	TypeDegats.DESTRUCTION: "Destruction",
-	TypeDegats.AUCUN: "Aucun",
-	TypeDegats.ARME: "Arme",
-	TypeDegats.NECROTIQUE: "Nécrotique",
-	TypeDegats.SOIN: "Soin",
-	TypeDegats.POISON: "Poison"
+	TypeDegats.SONIQUE: "TYPE_DEGATS_SONIQUE_TEXT",
+	TypeDegats.BIO: "TYPE_DEGATS_BIO_TEXT",
+	TypeDegats.MECHANIQUE: "TYPE_DEGATS_MECHANIQUE_TEXT",
+	TypeDegats.MORT_VIVANT: "TYPE_DEGATS_MORT_VIVANT_TEXT",
+	TypeDegats.DESTRUCTION: "TYPE_DEGATS_DESTRUCTION_TEXT",
+	TypeDegats.AUCUN: "COMMON_AUCUN_TEXT",
+	TypeDegats.ARME: "TYPE_ITEM_ARME_TEXT",
+	TypeDegats.NECROTIQUE: "TYPE_DEGATS_NECROTIQUE_TEXT",
+	TypeDegats.SOIN: "TYPE_DEGATS_SOIN_TEXT",
+	TypeDegats.POISON: "TYPE_DEGATS_POISON_TEXT"
 }
 
 const NOMS_SLOTS: Dictionary = {
-	SlotType.MAIN_D: "Main droite",
-	SlotType.MAIN_G: "Main gauche",
-	SlotType.DEUX_MAINS: "Deux mains",
-	SlotType.TORSE: "Torse",
-	SlotType.TETE: "Tête",
-	SlotType.EPAULES: "Épaules",
-	SlotType.BRAS: "Bras",
-	SlotType.MAINS: "Mains",
-	SlotType.TAILLE: "Taille",
-	SlotType.JAMBES: "Jambes",
-	SlotType.PIEDS: "Pieds",
-	SlotType.ANNEAU_G: "Anneau gauche",
-	SlotType.ANNEAU_D: "Anneau droit",
-	SlotType.AMULETTE: "Amulette"
+	SlotType.MAIN_D: "SLOT_MAIN_D_TEXT",
+	SlotType.MAIN_G: "SLOT_MAIN_G_TEXT",
+	SlotType.DEUX_MAINS: "SLOT_DEUX_MAINS_TEXT",
+	SlotType.TORSE: "SLOT_TORSE_TEXT",
+	SlotType.TETE: "SLOT_TETE_TEXT",
+	SlotType.EPAULES: "SLOT_EPAULES_TEXT",
+	SlotType.BRAS: "SLOT_BRAS_TEXT",
+	SlotType.MAINS: "SLOT_MAINS_TEXT",
+	SlotType.TAILLE: "SLOT_TAILLE_TEXT",
+	SlotType.JAMBES: "SLOT_JAMBES_TEXT",
+	SlotType.PIEDS: "SLOT_PIEDS_TEXT",
+	SlotType.ANNEAU_G: "SLOT_ANNEAU_G_TEXT",
+	SlotType.ANNEAU_D: "SLOT_ANNEAU_D_TEXT",
+	SlotType.AMULETTE: "SLOT_AMULETTE_TEXT"
 }
 
 ## Les slots NOMMÉS, avec leur RANG (« Main droite:1 ») : ce qu'il faut pour le menu des clés d'un
@@ -3212,7 +3013,7 @@ const NOMS_SLOTS: Dictionary = {
 static func get_noms_des_slots() -> Array[String]:
 	var noms: Array[String] = []
 	for slot: int in NOMS_SLOTS:
-		noms.append("%s:%d" % [NOMS_SLOTS[slot], slot])
+		noms.append("%s:%d" % [Traduction.texte(str(NOMS_SLOTS[slot])), slot])
 	return noms
 
 # Fonctions pratiques pour récupérer le nom en toute sécurité
@@ -3245,42 +3046,42 @@ static func groupe_autorise_classe(groupe: GroupeRestriction, classe: Classes) -
 static func get_nom_groupe(groupe: GroupeRestriction) -> String:
 	match groupe:
 		GroupeRestriction.ARCANE:
-			return Traduction.texte("Classes arcane")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_ARCANE")
 		GroupeRestriction.DIVINE:
-			return Traduction.texte("Classes divines")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_DIVINE")
 		GroupeRestriction.MARTIAL:
-			return Traduction.texte("Classes martiales")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL")
 		GroupeRestriction.EXPERT:
-			return Traduction.texte("Classes expertes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_EXPERT")
 		GroupeRestriction.SIMPLE:
-			return Traduction.texte("Armes simples")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_SIMPLE")
 		GroupeRestriction.WAR:
-			return Traduction.texte("Armes de guerre")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_WAR")
 		GroupeRestriction.LIGHT:
-			return Traduction.texte("Armures légères")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_LIGHT")
 		GroupeRestriction.MEDIUM:
-			return Traduction.texte("Armures intermédiaires")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MEDIUM")
 		GroupeRestriction.HEAVY:
-			return Traduction.texte("Armures lourdes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_HEAVY")
 		GroupeRestriction.MARTIAL_ARCANE:
-			return Traduction.texte("Classes martiales ou arcanes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE")
 		GroupeRestriction.MARTIAL_DIVINE:
-			return Traduction.texte("Classes martiales ou divines")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_DIVINE")
 		GroupeRestriction.MARTIAL_EXPERT:
-			return Traduction.texte("Classes martiales ou expertes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_EXPERT")
 		GroupeRestriction.EXPERT_ARCANE:
-			return Traduction.texte("Classes expertes ou arcanes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_EXPERT_ARCANE")
 		GroupeRestriction.EXPERT_DIVINE:
-			return Traduction.texte("Classes expertes ou divines")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_EXPERT_DIVINE")
 		GroupeRestriction.ARCANE_DIVINE:
-			return Traduction.texte("Classes arcanes ou divines")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_ARCANE_DIVINE")
 		GroupeRestriction.MARTIAL_ARCANE_EXPERT:
-			return Traduction.texte("Classes martiales, arcanes ou expertes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE_EXPERT")
 		GroupeRestriction.MARTIAL_ARCANE_DIVINE:
-			return Traduction.texte("Classes martiales, arcanes ou divines")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE_DIVINE")
 		GroupeRestriction.MARTIAL_EXPERT_DIVINE:
-			return Traduction.texte("Classes martiales, expertes ou divines")
-	return Traduction.texte("Toutes les classes")
+			return Traduction.texte("CONST_NOM_GROUPE_TEXT_MARTIAL_EXPERT_DIVINE")
+	return Traduction.texte("CLASSE_ALL_TEXT")
 
 
 static func get_nom_classe(id_classe: Classes) -> String:
@@ -3289,10 +3090,10 @@ static func get_nom_classe(id_classe: Classes) -> String:
 	# Ce qui reste ici n'est qu'un repli : les FABRIQUES du code (DefinitionsPersonnage._fabriquer_*) et
 	# l'outil qui écrit les ressources (Outils/), et le bestiaire pour les monstres, qui n'ont pas de
 	# ressource — ce repli-là est normal et ne se signale pas.
-	return Traduction.texte(NOMS_CLASSES.get(id_classe, "Inconnu"))
+	return Traduction.texte(NOMS_CLASSES.get(id_classe, "COMMON_INCONNU_TEXT"))
 static func get_nom_race(id_race: Races) -> String:
 	# Même règle : voir get_nom_classe ci-dessus, et DefinitionsPersonnage.nom_de_race.
-	return Traduction.texte(NOMS_RACES.get(id_race, "Inconnue"))
+	return Traduction.texte(NOMS_RACES.get(id_race, "COMMON_INCONNUE_TEXT"))
 
 
 ## L'abréviation d'une classe — TROIS LETTRES, pour les tableaux d'écran où la place est comptée
@@ -3353,13 +3154,13 @@ static func get_abrege_classe(id_classe: Classes) -> String:
 	return nom.substr(0, 3)
 
 static func get_nom_slot(id_slot: SlotType) -> String:
-	return Traduction.texte(NOMS_SLOTS.get(id_slot, "Aucun"))
+	return Traduction.texte(NOMS_SLOTS.get(id_slot, "COMMON_AUCUN_TEXT"))
 
 static func get_nom_alignement(id_alignement: Alignements) -> String:
-	return Traduction.texte(NOMS_ALIGNEMENTS.get(id_alignement, "Aucun"))
+	return Traduction.texte(NOMS_ALIGNEMENTS.get(id_alignement, "COMMON_AUCUN_TEXT"))
 
 static func get_nom_propriete(propriete: ProprieteArme) -> String:
-	return Traduction.texte(NOMS_PROPRIETES_ARME.get(propriete, "Inconnue"))
+	return Traduction.texte(NOMS_PROPRIETES_ARME.get(propriete, "COMMON_INCONNUE_TEXT"))
 
 
 ## Le système que dit un chemin de fichier : « d100 » ou « d20 » quelque part dans son dossier.
@@ -3399,21 +3200,21 @@ static func fichiers_de(dossier: String) -> PackedStringArray:
 static func get_nom_cout(cout: AbilityCost) -> String:
 	match cout:
 		AbilityCost.MP:
-			return Traduction.texte("Réserve magique")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_MP")
 		AbilityCost.SP:
 			return get_nom_reserve_sp()
 		AbilityCost.SLOT:
-			return Traduction.texte("Emplacement de sort")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_SLOT")
 		AbilityCost.ATWILL:
-			return Traduction.texte("À volonté")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_ATWILL")
 		AbilityCost.ENCOUNTER:
-			return Traduction.texte("Par rencontre")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_ENCOUNTER")
 		AbilityCost.RECHARGE:
-			return Traduction.texte("Recharge (dé)")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_RECHARGE")
 		AbilityCost.DAILY:
-			return Traduction.texte("Par jour")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_DAILY")
 		_:
-			return Traduction.texte("Aucun (gratuit)")
+			return Traduction.texte("CONST_NOM_COUT_TEXT_DEFAUT")
 
 
 ## ==============================================================================
@@ -3423,19 +3224,7 @@ static func get_nom_cout(cout: AbilityCost) -> String:
 ## L'identifiant qui PORTE la progression d'une compétence : « desamorcage » est le même savoir que
 ## « crochetage ». Un nom hors catalogue revient tel quel.
 static func competence_principale(id_competence: String) -> String:
-	for entree in COMPETENCES:
-		if (entree["ids"] as Array).has(id_competence):
-			return str(entree["id"])
-	return id_competence
-
-
-## L'entrée du catalogue d'une compétence (dictionnaire vide si elle est inconnue).
-static func get_entree_competence(id_competence: String) -> Dictionary:
-	var principale := competence_principale(id_competence)
-	for entree in COMPETENCES:
-		if str(entree["id"]) == principale:
-			return entree
-	return {}
+	return Competences.competence_principale(id_competence)
 
 
 ## Les identifiants de compétence, dans l'ordre du catalogue : l'identifiant PRINCIPAL de chaque entrée,
@@ -3443,16 +3232,34 @@ static func get_entree_competence(id_competence: String) -> Dictionary:
 ## `competence_principale`). C'est ce qu'un menu doit proposer, et rien d'autre : ce sont les mots que
 ## les fiches de CLASSE écrivent dans `competences_de_classe`.
 static func get_ids_des_competences() -> Array[String]:
-	var ids: Array[String] = []
-	for entree in COMPETENCES:
-		ids.append(str(entree["id"]))
-	return ids
+	return Competences.get_ids()
+
+
+## Ce que sert une compétence, tel que le catalogue le dit — le texte des info-bulles. Vide si
+## l'identifiant est inconnu. La CARACTÉRISTIQUE se lit avec `get_stat_caracteristique_competence`.
+static func get_utilisation_competence(id_competence: String) -> String:
+	return Competences.get_usages(id_competence)
 
 
 ## Le nom LISIBLE d'une compétence : « Crochetage / Désamorçage », « Personnalité »…
 static func get_nom_competence(id_competence: String) -> String:
-	var entree := get_entree_competence(id_competence)
-	return Traduction.texte(str(entree.get("nom", id_competence)))
+	return Competences.get_nom(id_competence)
+
+
+## Le nom AFFICHÉ d'une catégorie de capacité (« Don », « Sort », « Compétence », « Aptitude ») : la donnée
+## garde son mot d'origine pour les recherches, l'écran lit celui de la langue.
+static func get_nom_categorie_capacite(categorie: String) -> String:
+	match categorie:
+		"Don":
+			return Traduction.texte("COMMON_DON_TEXT")
+		"Sort":
+			return Traduction.texte("COMMON_SORT_TEXT")
+		"Compétence":
+			return Traduction.texte("COMMON_COMPETENCE_TEXT")
+		"Aptitude":
+			return Traduction.texte("COMMON_APTITUDE_TEXT")
+		_:
+			return Traduction.texte(categorie)
 
 
 ## Le NOM DE STATISTIQUE qui porte une compétence : c'est avec lui qu'on demande le modificateur
@@ -3467,12 +3274,11 @@ const STAT_DE_DEXTERITE: String = "dexterite"
 
 ## Cette compétence se joue-t-elle sur la Dextérité ? C'est la question que pose la pénalité d'armure.
 static func competence_utilise_la_dexterite(competence: String) -> bool:
-	return get_stat_caracteristique_competence(competence) == STAT_DE_DEXTERITE
+	return Competences.utilise_la_dexterite(competence)
 
 
 static func get_stat_caracteristique_competence(id_competence: String) -> String:
-	var entree := get_entree_competence(id_competence)
-	return str(entree.get("caracteristique", "sagesse"))
+	return Competences.get_stat(id_competence)
 
 ## "FOR", "DEX"... Chaîne vide si la caractéristique n'a pas d'abréviation (NONE)
 static func get_abrege_caracteristique(ability: Abilities) -> String:
@@ -3542,16 +3348,16 @@ const ABREVIATIONS_STATS_PAR_SYSTEME: Dictionary = {
 
 ## Nom affiché de chaque caractéristique.
 const NOMS_CARACTERISTIQUES: Dictionary = {
-	"force": "Force",
-	"dexterite": "Dextérité",
-	"constitution": "Constitution",
-	"intelligence": "Intelligence",
-	"sagesse": "Sagesse",
-	"chance": "Chance",
-	"agilite": "Agilité",
-	"mental": "Mental",
-	"stat_9": "Réserve 1",
-	"stat_10": "Réserve 2"
+	"force": "CARACTERISTIQUE_FORCE_TEXT",
+	"dexterite": "CARACTERISTIQUE_DEXTERITE_TEXT",
+	"constitution": "CARACTERISTIQUE_CONSTITUTION_TEXT",
+	"intelligence": "CARACTERISTIQUE_INTELLIGENCE_TEXT",
+	"sagesse": "CARACTERISTIQUE_SAGESSE_TEXT",
+	"chance": "CARACTERISTIQUE_CHANCE_TEXT",
+	"agilite": "CARACTERISTIQUE_AGILITE_TEXT",
+	"mental": "CARACTERISTIQUE_MENTAL_TEXT",
+	"stat_9": "CARACTERISTIQUE_STAT_9_TEXT",
+	"stat_10": "CARACTERISTIQUE_STAT_10_TEXT"
 }
 
 ## Les six caractéristiques du d20 (D&D / Wizardry) : celles qu'on affiche et qu'on fait tirer.
@@ -3640,17 +3446,17 @@ const STATS_DERIVEES_D100: Dictionary = {
 ## C'est de l'AFFICHAGE PUR : les CLÉS du code ne changent pas — « mdf » reste `mdf` dans les fiches, les
 ## formules et les sauvegardes.
 const NOMS_STATS_DERIVEES_D100: Dictionary = {
-	"attaque": "Attaque",
-	"magie": "Magie",
-	"defense": "Défense",
-	"mdf": "Défense magique"
+	"attaque": "COMMON_ATTAQUE_TEXT",
+	"magie": "STAT_DERIVEE_MAGIE_TEXT",
+	"defense": "COMMON_DEFENSE_TEXT",
+	"mdf": "STAT_DERIVEE_MDF_TEXT"
 }
 
 const NOMS_STATS_DERIVEES_SRPG: Dictionary = {
-	"attaque": "Attaque",
-	"magie": "Puissance",
-	"defense": "Protection",
-	"mdf": "Rempart"
+	"attaque": "COMMON_ATTAQUE_TEXT",
+	"magie": "STAT_DERIVEE_SRPG_MAGIE_TEXT",
+	"defense": "STAT_DERIVEE_SRPG_DEFENSE_TEXT",
+	"mdf": "STAT_DERIVEE_SRPG_MDF_TEXT"
 }
 
 ## Nom affiché d'une statistique dérivée DANS LE SYSTÈME DE LA PARTIE (« Rempart » en SRPG, « Défense
@@ -3755,83 +3561,83 @@ static func get_source_stat_derivee(cle: String) -> String:
 	return STATS_DERIVEES_D100.get(cle, "")
 
 static func get_nom_type_degats(type_degats: TypeDegats) -> String:
-	return Traduction.texte(NOMS_TYPES_DEGATS.get(type_degats, "Inconnu"))
+	return Traduction.texte(NOMS_TYPES_DEGATS.get(type_degats, "COMMON_INCONNU_TEXT"))
 
 static func get_nom_type_item(type_item: TypeItem) -> String:
-	return Traduction.texte(NOMS_TYPES_ITEM.get(type_item, "Divers"))
+	return Traduction.texte(NOMS_TYPES_ITEM.get(type_item, "COMMON_DIVERS_TEXT"))
 
 
 ## Nom lisible de ce qu'une capacité ou un état vise (EffectTarget) : sert aux résumés affichés
 ## (« défense +1 »). Une seule table pour tout le jeu, sinon chaque écran invente son vocabulaire.
 static func get_nom_cible_effet(cible: EffectTarget) -> String:
 	match cible:
-		EffectTarget.HP: return Traduction.texte("PV")
-		EffectTarget.PV_TEMPORAIRES: return Traduction.texte("PV temporaires")
-		EffectTarget.MP: return Traduction.texte("mana")
-		EffectTarget.SP: return Traduction.texte("stamina")
-		EffectTarget.MR: return Traduction.texte("résistance à la magie")
-		EffectTarget.SR: return Traduction.texte("résistance aux sorts")
+		EffectTarget.HP: return Traduction.texte("COMMON_PV_TEXT")
+		EffectTarget.PV_TEMPORAIRES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_PV_TEMPORAIRES")
+		EffectTarget.MP: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_MANA")
+		EffectTarget.SP: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_STAMINA")
+		EffectTarget.MR: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_MAGIE")
+		EffectTarget.SR: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_SORTS")
 		# La résistance aux états, en toutes lettres : c'est un POURCENTAGE et son résumé (« résistance
 		# aux états +50 ») doit se lire sans abréviation. Elle ne se confond ni avec la RM (les sorts
 		# qui frappent) ni avec SR (le d20).
-		EffectTarget.STATUTS_RESISTANCE: return Traduction.texte("résistance aux états")
+		EffectTarget.STATUTS_RESISTANCE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_ETATS")
 		# La vitesse du plateau tactique, en cases par round (« vitesse en cases +2 ») : c'est un effet
 		# d'état qui l'allonge (voir « Hâte »).
-		EffectTarget.VITESSE_CASES: return Traduction.texte("vitesse en cases")
+		EffectTarget.VITESSE_CASES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_VITESSE_CASES")
 		# La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
-		EffectTarget.RESISTANCE: return Traduction.texte("résistance (de son type)")
+		EffectTarget.RESISTANCE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_10")
 		# La résistance AU TYPE DE L'EFFET : elle se lit avec son type de dégâts, comme l'absorption.
-		EffectTarget.RESISTANCE: return Traduction.texte("résistance (de son type)")
+		EffectTarget.RESISTANCE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_10")
 		# Ces trois-là SUIVENT LE SYSTÈME : les noms viennent de get_nom_attaque / get_nom_defense, les
 		# MÊMES que partout ailleurs.
 		EffectTarget.AC: return get_nom_defense()
-		EffectTarget.DR: return Traduction.texte("résistance physique")
-		EffectTarget.ER: return Traduction.texte("résistance élémentaire")
-		EffectTarget.ABSORPTION: return Traduction.texte("absorption")
-		EffectTarget.ALL_STATS: return Traduction.texte("toutes les caractéristiques")
-		EffectTarget.TOUS_JETS: return Traduction.texte("tous les jets")
+		EffectTarget.DR: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_PHYSIQUE")
+		EffectTarget.ER: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_ELEMENTAI")
+		EffectTarget.ABSORPTION: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_ABSORPTION")
+		EffectTarget.ALL_STATS: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_CARACTERISTIQUES")
+		EffectTarget.TOUS_JETS: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_JETS")
 		# La PÉNALITÉ DE LA MAIN SECONDAIRE : un MALUS, et son résumé doit se lire comme tel (« pénalité
 		# main secondaire 4 »). Un don qui l'annule écrit une valeur négative, et le résumé suit.
-		EffectTarget.PENALITE_MAIN_SECONDAIRE: return Traduction.texte("pénalité main secondaire")
-		EffectTarget.DD: return Traduction.texte("DD des sorts")
-		EffectTarget.ATTAQUE_SORT: return Traduction.texte("attaque des sorts")
-		EffectTarget.ALL_SAVES: return Traduction.texte("toutes les sauvegardes")
-		EffectTarget.SAUVEGARDES_CONTRE_TYPES: return Traduction.texte("sauvegardes contre certains types")
-		EffectTarget.ALL_RESISTANCES: return Traduction.texte("toutes les résistances")
-		EffectTarget.FOR: return Traduction.texte("Force")
-		EffectTarget.DEX: return Traduction.texte("Dextérité")
-		EffectTarget.CON: return Traduction.texte("Constitution")
-		EffectTarget.INT: return Traduction.texte("Intelligence")
-		EffectTarget.SAG: return Traduction.texte("Sagesse")
-		EffectTarget.LUC: return Traduction.texte("Chance")
-		EffectTarget.AGI: return Traduction.texte("Agilité")
-		EffectTarget.MEN: return Traduction.texte("Mental")
-		EffectTarget.STAT_9: return Traduction.texte("Réserve 1")
-		EffectTarget.STAT_10: return Traduction.texte("Réserve 2")
-		EffectTarget.VIG: return Traduction.texte("Vigueur")
-		EffectTarget.REF: return Traduction.texte("Réflexes")
-		EffectTarget.VOL: return Traduction.texte("Volonté")
-		EffectTarget.PEN: return Traduction.texte("pénétration des sorts")
+		EffectTarget.PENALITE_MAIN_SECONDAIRE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_PENALITE_MAIN")
+		EffectTarget.DD: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_DD_SORTS")
+		EffectTarget.ATTAQUE_SORT: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_ATTAQUE_SORTS")
+		EffectTarget.ALL_SAVES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_SAUVEGARDES")
+		EffectTarget.SAUVEGARDES_CONTRE_TYPES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_SAUVEGARDES_CONTRE")
+		EffectTarget.ALL_RESISTANCES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCES")
+		EffectTarget.FOR: return Traduction.texte("CARACTERISTIQUE_FORCE_TEXT")
+		EffectTarget.DEX: return Traduction.texte("CARACTERISTIQUE_DEXTERITE_TEXT")
+		EffectTarget.CON: return Traduction.texte("CARACTERISTIQUE_CONSTITUTION_TEXT")
+		EffectTarget.INT: return Traduction.texte("CARACTERISTIQUE_INTELLIGENCE_TEXT")
+		EffectTarget.SAG: return Traduction.texte("CARACTERISTIQUE_SAGESSE_TEXT")
+		EffectTarget.LUC: return Traduction.texte("CARACTERISTIQUE_CHANCE_TEXT")
+		EffectTarget.AGI: return Traduction.texte("CARACTERISTIQUE_AGILITE_TEXT")
+		EffectTarget.MEN: return Traduction.texte("CARACTERISTIQUE_MENTAL_TEXT")
+		EffectTarget.STAT_9: return Traduction.texte("CARACTERISTIQUE_STAT_9_TEXT")
+		EffectTarget.STAT_10: return Traduction.texte("CARACTERISTIQUE_STAT_10_TEXT")
+		EffectTarget.VIG: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_VIGUEUR")
+		EffectTarget.REF: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_REFLEXES")
+		EffectTarget.VOL: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_VOLONTE")
+		EffectTarget.PEN: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_PENETRATION_SORTS")
 		# Les quatre dérivées du d100, ABRÉGÉES comme dans le classeur d'origine : « +3 ATT » se lit
 		# mieux qu'un résumé qui déroule le mot entier.
 		EffectTarget.ATTAQUE: return get_nom_attaque()
-		EffectTarget.MAGIE: return Traduction.texte("MATT")
+		EffectTarget.MAGIE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_MATT")
 		EffectTarget.DEFENSE: return get_nom_defense()
-		EffectTarget.MDF: return Traduction.texte("MDEF")
+		EffectTarget.MDF: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_MDEF")
 		# La dissimulation se dit en toutes lettres, comme la RM : c'est un POURCENTAGE, et son
 		# résumé (« dissimulation +20 ») doit se lire sans abréviation dans une infobulle.
-		EffectTarget.DISSIMULATION: return Traduction.texte("dissimulation")
+		EffectTarget.DISSIMULATION: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_DISSIMULATION")
 		# Les dégâts, en toutes lettres : c'est ce que lit le résumé d'un état (« dégâts +2 »).
-		EffectTarget.DEGATS: return Traduction.texte("dégâts")
+		EffectTarget.DEGATS: return Traduction.texte("COMMON_DEGATS_TEXT_2")
 		# Les trois cibles de la MAÎTRISE DES ARMES : un don, un état ou une arme peut ENSEIGNER une famille,
 		# ou donner un bonus qui ne vaut que pour elle — « attaque (épée) +1 » se distingue de « dégâts
 		# (épée) +2 ».
-		EffectTarget.MAITRISE_CATEGORIE_ARME: return Traduction.texte("maîtrise d'armes")
-		EffectTarget.ATTAQUE_CATEGORIE_ARME: return Traduction.texte("attaque (par famille d'arme)")
-		EffectTarget.DEGATS_CATEGORIE_ARME: return Traduction.texte("dégâts (par famille d'arme)")
-		EffectTarget.ACTIONS: return Traduction.texte("actions par tour")
-		EffectTarget.ACTIONS_MINEURES: return Traduction.texte("actions mineures par tour")
-		EffectTarget.FATIGUE: return Traduction.texte("fatigue")
+		EffectTarget.MAITRISE_CATEGORIE_ARME: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_MAITRISE_ARMES")
+		EffectTarget.ATTAQUE_CATEGORIE_ARME: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_ATTAQUE_FAMILLE")
+		EffectTarget.DEGATS_CATEGORIE_ARME: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_DEGATS_FAMILLE")
+		EffectTarget.ACTIONS: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_ACTIONS_TOUR")
+		EffectTarget.ACTIONS_MINEURES: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_ACTIONS_MINEURES")
+		EffectTarget.FATIGUE: return Traduction.texte("CONST_NOM_CIBLE_EFFET_TEXT_FATIGUE")
 		_: return Traduction.texte("?")
 
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"

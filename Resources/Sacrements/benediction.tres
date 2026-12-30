@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "benediction"
+nom = "Bénédiction"
+description = "Un mot de faveur : on encaisse et on frappe mieux, pendant 24 h."
+refus = "%s porte déjà une bénédiction."
+ordre = 10
+cout = 50
+statut = "blessing"
+heures = 24.0

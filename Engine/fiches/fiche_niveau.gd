@@ -5,7 +5,7 @@ extends Resource
 ## L'identifiant de l'étage (le slug) : celui que les connexions entre étages et les sauvegardes citent.
 @export var id_etage: String = "donjon_niv_1"
 ## Le nom que le joueur lit (« Niveau 1 »).
-@export var nom_affiche: String = Traduction.texte("Niveau 1")
+@export var nom_affiche: String = Traduction.texte("ETAGE_STRING_TEXT")
 ## Le type de ZONE de cet étage (`GameConstants.TYPE_ZONE` : donjon, extérieur…).
 @export var type: int = GameConstants.TYPE_ZONE.DONJON
 ## Les fonds de combat possibles dans cet étage : un est tiré au hasard à chaque rencontre.

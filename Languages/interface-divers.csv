@@ -1,1204 +1,1205 @@
 keys,fr
-    dossier_classes = %s,    dossier_classes = %s
-    dossier_races   = %s,    dossier_races   = %s
-   —   PLAFOND DE LA CLASSE ATTEINT,   —   PLAFOND DE LA CLASSE ATTEINT
-   —   À TERRE,   —   À TERRE
-  %s rangé dans la bourse de la guilde.,  %s rangé dans la bourse de la guilde.
-  %s trouve : %s.,  %s trouve : %s.
-"  Aller à (x, y, étage)","  Aller à (x, y, étage)"
-  CONFIGURATION IMPOSSIBLE À JOUER — LE JEU S'ARRÊTE,  CONFIGURATION IMPOSSIBLE À JOUER — LE JEU S'ARRÊTE
-  Entrée — %s,  Entrée — %s
-  À corriger dans la configuration de la partie :,  À corriger dans la configuration de la partie :
-  ●  MODIFIÉ — non enregistré,  ●  MODIFIÉ — non enregistré
-  ●  enregistré,  ●  enregistré
-  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir.,  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir.
- (%d tour%s), (%d tour%s)
- (%d tours), (%d tours)
- (2 mains), (2 mains)
- (copie), (copie)
- (finesse), (finesse)
- (mémorisation), (mémorisation)
- : la partie doit déclarer un dossier de classes qui en contient (voir ConfigurationPartie.dossier_classes)., : la partie doit déclarer un dossier de classes qui en contient (voir ConfigurationPartie.dossier_classes).
- : la partie doit déclarer un dossier de races qui en contient (voir ConfigurationPartie.dossier_races)., : la partie doit déclarer un dossier de races qui en contient (voir ConfigurationPartie.dossier_races).
- dégâts, dégâts
- est maudit !, est maudit !
- retiré., retiré.
- équipé (2 mains)., équipé (2 mains).
- équipé., équipé.
- — matériau « %s », — matériau « %s »
- — zone n°%d, — zone n°%d
-%d %% : un tour sur %d environ.,%d %% : un tour sur %d environ.
-%d (passif),%d (passif)
-%d SP,%d SP
-%d attaques,%d attaques
-%d capacité%s,%d capacité%s
-%d en %s (il a %d),%d en %s (il a %d)
-%d entrées — à régler dans l'inspecteur de Godot,%d entrées — à régler dans l'inspecteur de Godot
-%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :,%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :
-%d objet(s),%d objet(s)
-%d point%s à répartir tous les %d niveaux,%d point%s à répartir tous les %d niveaux
-%d point%s à répartir à chaque niveau,%d point%s à répartir à chaque niveau
-%d rencontre(s),%d rencontre(s)
-%d slot(s) n%d,%d slot(s) n%d
-%d sur %d,%d sur %d
-%d tour(s),%d tour(s)
-%d tours,%d tours
-%d zone(s) peinte(s) — la fiche de la zone l'emporte sur celle de l'étage : ses rencontres ET le trésor de sa fiche. Le trésor de l'étage reste celui des coffres.,%d zone(s) peinte(s) — la fiche de la zone l'emporte sur celle de l'étage : ses rencontres ET le trésor de sa fiche. Le trésor de l'étage reste celui des coffres.
-%s %d min.,%s %d min.
-%s %s : 0 (cette race n'en a pas),%s %s : 0 (cette race n'en a pas)
-%s %s par niveau,%s %s par niveau
-%s (niveau %d),%s (niveau %d)
-%s (slot %d) : %s,%s (slot %d) : %s
-"%s : %s, niveau 1","%s : %s, niveau 1"
-%s : background sans identifiant : ignoré,%s : background sans identifiant : ignoré
-%s : identifiant %d absent de GameConstants.Classes : ignoré,%s : identifiant %d absent de GameConstants.Classes : ignoré
-%s : identifiant %d absent de GameConstants.Races : ignoré,%s : identifiant %d absent de GameConstants.Races : ignoré
-%s : insensible à %s,%s : insensible à %s
-%s : niveau %d → %d.,%s : niveau %d → %d.
-%s : résiste à %s,%s : résiste à %s
-%s : sous-classe sans identifiant : ignorée,%s : sous-classe sans identifiant : ignorée
-%s : talent racial inconnu « %s »,%s : talent racial inconnu « %s »
-%s : une utilisation de plus par jour (%d au total),%s : une utilisation de plus par jour (%d au total)
-%s = %d contre %d,%s = %d contre %d
-%s a déjà tenté de reconnaître %s — nouvel essai dans %s.,%s a déjà tenté de reconnaître %s — nouvel essai dans %s.
-%s a déjà tous ses PV,%s a déjà tous ses PV
-%s a déjà toute sa réserve de %s,%s a déjà toute sa réserve de %s
-%s absorbe %d PV (%s).,%s absorbe %d PV (%s).
-%s applique sa préparation : sa liste ne change pas.,%s applique sa préparation : sa liste ne change pas.
-%s attend à la guilde : il ne peut rejoindre qu'une équipe qui y est.,%s attend à la guilde : il ne peut rejoindre qu'une équipe qui y est.
-%s bénéficie de %s (%s),%s bénéficie de %s (%s)
-%s consomme %d composante(s) de sort.,%s consomme %d composante(s) de sort.
-%s contre %s,%s contre %s
-%s demande %s.,%s demande %s.
-%s donne %s à %s.,%s donne %s à %s.
-%s est complète (%d).,%s est complète (%d).
-%s est déjà dans %s.,%s est déjà dans %s.
-%s est déjà à bout de fatigue,%s est déjà à bout de fatigue
-%s est délivré (%d état(s) levé(s)),%s est délivré (%d état(s) levé(s))
-"%s est prêt à riposter — %s, %s","%s est prêt à riposter — %s, %s"
-%s est réservé aux %s — %s n'en fait pas partie.,%s est réservé aux %s — %s n'en fait pas partie.
-%s est réservé à certaines classes — %s n'en fait pas partie.,%s est réservé à certaines classes — %s n'en fait pas partie.
-%s est réservé à certaines races — %s n'en fait pas partie.,%s est réservé à certaines races — %s n'en fait pas partie.
-%s est réservé à certains alignements — %s n'en fait pas partie.,%s est réservé à certains alignements — %s n'en fait pas partie.
-%s est un objet de quête : on ne s'en défait pas.,%s est un objet de quête : on ne s'en défait pas.
-"%s est à %s, %s est à %s : on ne rejoint une équipe qu'au même endroit.","%s est à %s, %s est à %s : on ne rejoint une équipe qu'au même endroit."
-%s force le sort du parchemin.,%s force le sort du parchemin.
-%s gagne %d PV temporaires%s,%s gagne %d PV temporaires%s
-%s gagne %d de fatigue (%s),%s gagne %d de fatigue (%s)
-%s identifie %s !,%s identifie %s !
-"%s jauge %s : son état, et ce dont il est capable.","%s jauge %s : son état, et ce dont il est capable."
-%s n'a pas %s dans son sac.,%s n'a pas %s dans son sac.
-%s n'a pas de définition de classe : pas de progression.,%s n'a pas de définition de classe : pas de progression.
-%s n'a pas de définition de classe.,%s n'a pas de définition de classe.
-%s n'a pas de définition de race.,%s n'a pas de définition de race.
-%s n'a pas de fatigue à récupérer,%s n'a pas de fatigue à récupérer
-%s n'a plus « %s ».,%s n'a plus « %s ».
-%s n'arrive pas à reconnaître %s — nouvel essai dans %s.,%s n'arrive pas à reconnaître %s — nouvel essai dans %s.
-%s n'est pas une définition de background : ignoré,%s n'est pas une définition de background : ignoré
-%s n'est pas une définition de classe : ignoré,%s n'est pas une définition de classe : ignoré
-%s n'est pas une définition de race : ignoré,%s n'est pas une définition de race : ignoré
-%s n'est pas une définition de sous-classe : ignoré,%s n'est pas une définition de sous-classe : ignoré
-%s n'est plus maudit : « %s » peut enfin être retiré.,%s n'est plus maudit : « %s » peut enfin être retiré.
-%s ne maîtrise pas ce parchemin : il est intact.,%s ne maîtrise pas ce parchemin : il est intact.
-%s ne maîtrise pas ce parchemin : il est perdu.,%s ne maîtrise pas ce parchemin : il est perdu.
-%s ne reconnaît pas %s.,%s ne reconnaît pas %s.
-%s ne sait plus %s.,%s ne sait plus %s.
-%s ne se porte pas là.,%s ne se porte pas là.
-%s ne subit aucun dégât (%s).,%s ne subit aucun dégât (%s).
-%s niveau %d,%s niveau %d
-"%s passe au niveau %d : +%d PV, attaque %s","%s passe au niveau %d : +%d PV, attaque %s"
-%s perce %s à jour : ses résistances et ses faiblesses !,%s perce %s à jour : ses résistances et ses faiblesses !
-"%s porte %s par un autre chemin (classe, don, objet) : l'atelier n'y touche pas.","%s porte %s par un autre chemin (classe, don, objet) : l'atelier n'y touche pas."
-"%s reconnaît %s, et estime sa robustesse.","%s reconnaît %s, et estime sa robustesse."
-%s recopie %s dans son grimoire.,%s recopie %s dans son grimoire.
-%s rend %d PV temporaires%s.,%s rend %d PV temporaires%s.
-%s reste au niveau %d — une montée ne se défait pas.,%s reste au niveau %d — une montée ne se défait pas.
-%s reste sans connaissance : le repos ne relève pas les tombés.,%s reste sans connaissance : le repos ne relève pas les tombés.
-%s reste sous l'emprise de %s.,%s reste sous l'emprise de %s.
-%s retrouve ses emplacements de sorts jusqu'au niveau %d.,%s retrouve ses emplacements de sorts jusqu'au niveau %d.
-%s retrouve tous ses emplacements de sorts.,%s retrouve tous ses emplacements de sorts.
-%s revient à lui ! %s,%s revient à lui ! %s
-%s récupère %d %s,%s récupère %d %s
-%s récupère %d PV,%s récupère %d PV
-%s récupère %d PV (%s).,%s récupère %d PV (%s).
-%s récupère %d SP,%s récupère %d SP
-%s récupère %d de fatigue,%s récupère %d de fatigue
-%s récupère de sa fatigue (%s).,%s récupère de sa fatigue (%s).
-%s résiste à %s : ce tic ne lui fait rien.,%s résiste à %s : ce tic ne lui fait rien.
-%s résiste à la levée (%d contre %d),%s résiste à la levée (%d contre %d)
-%s sait %s — %s%s.,%s sait %s — %s%s.
-"%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable.","%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable."
-%s se consume en servant : il n'en reste rien.,%s se consume en servant : il n'en reste rien.
-%s se dissipe sur %s.,%s se dissipe sur %s.
-%s se libère de %s !,%s se libère de %s !
-%s se recharge de %d charge(s) (%d).,%s se recharge de %d charge(s) (%d).
-%s se recharge de %d usage(s) de %s (%d).,%s se recharge de %d usage(s) de %s (%d).
-%s sort du sac de %s.,%s sort du sac de %s.
-%s subit %d dégâts (%s).,%s subit %d dégâts (%s).
-%s subit %s (%s),%s subit %s (%s)
-%s succombe : %s tombée à zéro.,%s succombe : %s tombée à zéro.
-%s succombe : les PV empruntés viennent à échéance.,%s succombe : les PV empruntés viennent à échéance.
-%s va au sac de %s.,%s va au sac de %s.
-%s · dé de vie %s,%s · dé de vie %s
-"%s échoue à recopier %s : le parchemin est intact, nouvel essai dans %s.","%s échoue à recopier %s : le parchemin est intact, nouvel essai dans %s."
-%s échoue à recopier %s : le parchemin est perdu.,%s échoue à recopier %s : le parchemin est perdu.
-%s — code « %s »,%s — code « %s »
-%s — intégrée,%s — intégrée
-(aucun autre étage dans le projet),(aucun autre étage dans le projet)
-(aucun dossier déclaré),(aucun dossier déclaré)
-(aucun modèle),(aucun modèle)
-(aucun piège),(aucun piège)
-(aucun étage),(aucun étage)
-(aucune fiche de rencontre dans le projet),(aucune fiche de rencontre dans le projet)
-(aucune fiche — repli sur celle de l'étage),(aucune fiche — repli sur celle de l'étage)
-(aucune image),(aucune image)
-(aucune ressource de ce type dans la table),(aucune ressource de ce type dans la table)
-(aucune ressource de type %s dans la table),(aucune ressource de type %s dans la table)
-(aucune table dans le projet),(aucune table dans le projet)
-(choisir un objet),(choisir un objet)
-(choisir un étage cible…),(choisir un étage cible…)
-(choisir une créature),(choisir une créature)
-(dossier non déclaré),(dossier non déclaré)
-(effet sans fichier),(effet sans fichier)
-(effet vide),(effet vide)
-(entrée sans aucune clé),(entrée sans aucune clé)
-(hors menu : %s),(hors menu : %s)
-(image sans fichier),(image sans fichier)
-(modèle sans fichier),(modèle sans fichier)
-(piège sans nom),(piège sans nom)
-(sans code),(sans code)
-(valeur actuelle : %s),(valeur actuelle : %s)
-+%d %s (%d au total),+%d %s (%d au total)
-+%d SP (%d au total),+%d SP (%d au total)
-", rituel",", rituel"
-0 % : cette créature ne lance jamais ses pouvoirs.,0 % : cette créature ne lance jamais ses pouvoirs.
-0 = jamais dissimulé. 50 = une attaque sur deux passe à côté.,0 = jamais dissimulé. 50 = une attaque sur deux passe à côté.
-0 = n'esquive aucun état. 50 = un état sur deux n'atteint pas la cible.,0 = n'esquive aucun état. 50 = un état sur deux n'atteint pas la cible.
-0 = ne résiste jamais. 25 = un pouvoir sur quatre n'atteint même pas la cible.,0 = ne résiste jamais. 25 = un pouvoir sur quatre n'atteint même pas la cible.
-10 + niveau,10 + niveau
-100 % : elle en lance un à chaque tour où c'est possible.,100 % : elle en lance un à chaque tour où c'est possible.
-14 + niveau,14 + niveau
-18 + niveau,18 + niveau
-1d100 %d sous %d %% (difficulté %d),1d100 %d sous %d %% (difficulté %d)
-22 + niveau,22 + niveau
-ATTAQUES & CAPACITÉS,ATTAQUES & CAPACITÉS
-AUCUNE FAMILLE dans CatalogueDeDonnees.,AUCUNE FAMILLE dans CatalogueDeDonnees.
-AUTRES CODES — SANS MATÉRIAU NI PLACEABLE,AUTRES CODES — SANS MATÉRIAU NI PLACEABLE
-Absorbe %d,Absorbe %d
-Activer / Ouvrir (A),Activer / Ouvrir (A)
-"Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : c'est le couple à coller dans position_carte (un lieu) ou depart (une porte).","Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : c'est le couple à coller dans position_carte (un lieu) ou depart (une porte)."
-Afficher sous la souris,Afficher sous la souris
-Affixe « %s » : l'objet « %s » n'a pas de champ « %s ».,Affixe « %s » : l'objet « %s » n'a pas de champ « %s ».
-Agilité,Agilité
-"Ajoute une entrée avec la valeur neutre de son type (0, faux, aucune ressource — le montant peut être négatif)","Ajoute une entrée avec la valeur neutre de son type (0, faux, aucune ressource — le montant peut être négatif)"
-"Ajoute une entrée sur le modèle des clés de la première, avec des valeurs neutres (0, faux, riens, aucune ressource).","Ajoute une entrée sur le modèle des clés de la première, avec des valeurs neutres (0, faux, riens, aucune ressource)."
-"Ajoute une entrée, à zéro (le montant peut être négatif)","Ajoute une entrée, à zéro (le montant peut être négatif)"
-Ajouter au sac,Ajouter au sac
-"Ajouter une destination à la case sélectionnée : avec une seule, on y va directement ; avec plusieurs, le joueur choisit (monte-charge). Ces liaisons priment sur les Connexions (Escaliers) de l'étage.","Ajouter une destination à la case sélectionnée : avec une seule, on y va directement ; avec plusieurs, le joueur choisit (monte-charge). Ces liaisons priment sur les Connexions (Escaliers) de l'étage."
-"Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures.","Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures."
-"Ajouter une zone de rencontre : elle prend sa propre fiche de rencontre (ses rencontres et le trésor de cette fiche), puis elle se peint sur la grille.","Ajouter une zone de rencontre : elle prend sa propre fiche de rencontre (ses rencontres et le trésor de cette fiche), puis elle se peint sur la grille."
-Alignements : ,Alignements : 
-Alys (Chasseur),Alys (Chasseur)
-Anneau droit,Anneau droit
-Anneau gauche,Anneau gauche
-Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai).,Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai).
-Architecture & Navigation (Codes séparés par des espaces),Architecture & Navigation (Codes séparés par des espaces)
-Argentée,Argentée
-Armes de guerre,Armes de guerre
-Armes simples,Armes simples
-Armures intermédiaires,Armures intermédiaires
-Armures lourdes,Armures lourdes
-Armures légères,Armures légères
-Arrivée :,Arrivée :
-"Arrivée : (%d, %d) — regard %s.","Arrivée : (%d, %d) — regard %s."
-Arrivée dans « %s »,Arrivée dans « %s »
-Arrivée ici,Arrivée ici
-Atelier — %s,Atelier — %s
-"Atelier — %s   (%s, emplacement %d)","Atelier — %s   (%s, emplacement %d)"
-Atelier — %s (debug),Atelier — %s (debug)
-Atelier — régler %s,Atelier — régler %s
-Athlétisme,Athlétisme
-Att. sorts,Att. sorts
-Attaque naturelle,Attaque naturelle
-Aucun (gratuit),Aucun (gratuit)
-Aucun effet : l'usage ne fait que poser son état (s'il y en a un).,Aucun effet : l'usage ne fait que poser son état (s'il y en a un).
-Aucun fichier de ce type dans %s.,Aucun fichier de ce type dans %s.
-Aucun matériau dans %s — créez-en un avec « ＋ Matériau… ».,Aucun matériau dans %s — créez-en un avec « ＋ Matériau… ».
-Aucun modèle 3D dans %s.,Aucun modèle 3D dans %s.
-Aucun objet dans les trésors : la table ne donnera que de l'or. « ＋ Objet » en ajoute un.,Aucun objet dans les trésors : la table ne donnera que de l'or. « ＋ Objet » en ajoute un.
-Aucun objet dans les trésors : seule une éventuelle table partagée ou l'or donnera quelque chose. « ＋ Objet » en ajoute un.,Aucun objet dans les trésors : seule une éventuelle table partagée ou l'or donnera quelque chose. « ＋ Objet » en ajoute un.
-Aucun objet à enrichir.,Aucun objet à enrichir.
-Aucun placeable dans %s — créez-en un avec « ＋ Créer… ».,Aucun placeable dans %s — créez-en un avec « ＋ Créer… ».
-"Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »).","Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »)."
-Aucun usage en jeu pour l'instant.,Aucun usage en jeu pour l'instant.
-Aucun étage cible pour l'escalier descendant.,Aucun étage cible pour l'escalier descendant.
-Aucun étage cible pour l'escalier montant.,Aucun étage cible pour l'escalier montant.
-Aucun étage dans %s.,Aucun étage dans %s.
-Aucun étage ouvert.,Aucun étage ouvert.
-"Aucune FichePiege dans le projet (%s) : le piège s'écrit à la main dans le fichier, ou à F10.","Aucune FichePiege dans le projet (%s) : le piège s'écrit à la main dans le fichier, ou à F10."
-Aucune capacité choisie.,Aucune capacité choisie.
-Aucune créature : ce placeable n'est pas un gardien. « ＋ Créature du gardien » en ajoute une.,Aucune créature : ce placeable n'est pas un gardien. « ＋ Créature du gardien » en ajoute une.
-Aucune créature : cette rencontre ne fera rien naître.,Aucune créature : cette rencontre ne fera rien naître.
-Aucune créature dans %s.,Aucune créature dans %s.
-Aucune fiche ouverte.,Aucune fiche ouverte.
-Aucune fiche.,Aucune fiche.
-Aucune image dans %s.,Aucune image dans %s.
-Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.,Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.
-Aucune ressource de %s pour « %s » : %s n'en contient pas. C'est un défaut de DONNÉES — le nom affiché ,Aucune ressource de %s pour « %s » : %s n'en contient pas. C'est un défaut de DONNÉES — le nom affiché 
-Aucune sauvegarde dans le slot %d.,Aucune sauvegarde dans le slot %d.
-Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. « ＋ Nouvelle » en fabrique une à côté du niveau.,Aucune table : l'étage ne tire ni rencontre aléatoire ni butin de table. « ＋ Nouvelle » en fabrique une à côté du niveau.
-Aucune table.,Aucune table.
-Aucune zone : tout l'étage tire dans la fiche ci-dessus. « ＋ Ajouter une zone » en crée une.,Aucune zone : tout l'étage tire dans la fiche ci-dessus. « ＋ Ajouter une zone » en crée une.
-Aucune équipe,Aucune équipe
-Aucune équipe active : rien à éditer ni à téléporter.,Aucune équipe active : rien à éditer ni à téléporter.
-Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.,Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.
-BROSSES — CODES DE BASE,BROSSES — CODES DE BASE
-"BUTIN (COFFRE, RÉCOMPENSE)","BUTIN (COFFRE, RÉCOMPENSE)"
-BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE),BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE)
-Bleu ciel,Bleu ciel
-Bloque le passage tant qu'il n'est pas ouvert,Bloque le passage tant qu'il n'est pas ouvert
-Bois de réparation,Bois de réparation
-Bonus passifs (Une fois équipé),Bonus passifs (Une fois équipé)
-Boule de feu,Boule de feu
-Butin caché,Butin caché
-Bête,Bête
-"CAPACITÉS — le catalogue, puis le coût et les usages DE CE PORTEUR","CAPACITÉS — le catalogue, puis le coût et les usages DE CE PORTEUR"
-CARACTÉRISTIQUES,CARACTÉRISTIQUES
-"CARACTÉRISTIQUES — la BASE, celle que la race et la classe modifient","CARACTÉRISTIQUES — la BASE, celle que la race et la classe modifient"
-"CARTE (elle donne ses places, ses ennemis et son plateau)","CARTE (elle donne ses places, ses ennemis et son plateau)"
-CASE SÉLECTIONNÉE,CASE SÉLECTIONNÉE
-CHOSE CACHÉE,CHOSE CACHÉE
-CLASSE %d,CLASSE %d
-"CONFIGURATION (système, classes, races, roster, monstres)","CONFIGURATION (système, classes, races, roster, monstres)"
-CONNEXIONS (ESCALIERS),CONNEXIONS (ESCALIERS)
-COORDONNÉES DE LA CARTE,COORDONNÉES DE LA CARTE
-Caché (invisible avant d'être trouvé),Caché (invisible avant d'être trouvé)
-Camp de fortune,Camp de fortune
-Capacité,Capacité
-Capacité apprise : %s,Capacité apprise : %s
-Capacité de la voie : %s,Capacité de la voie : %s
-Capacité de la voie introuvable : %s,Capacité de la voie introuvable : %s
-Capacité de naissance : %s,Capacité de naissance : %s
-Capacité du passé : %s,Capacité du passé : %s
-Capacité du passé introuvable : %s,Capacité du passé introuvable : %s
-Capacité introuvable : %s,Capacité introuvable : %s
-Capacité passive « %s » : « %s » porte un mot que les formules ne connaissent pas. ,Capacité passive « %s » : « %s » porte un mot que les formules ne connaissent pas. 
-"Capacité passive « %s » : « %s » se relit à chaque total, donc jamais avec des dés ni une plage. ","Capacité passive « %s » : « %s » se relit à chaque total, donc jamais avec des dés ni une plage. "
-Capacités liées,Capacités liées
-Caractéristique de sauvegarde d100 de l'usage,Caractéristique de sauvegarde d100 de l'usage
-Caractéristique de sauvegarde d100 du piège,Caractéristique de sauvegarde d100 du piège
-Caractéristiques gagnées : %s,Caractéristiques gagnées : %s
-"Case (%d, %d) — code « %s »","Case (%d, %d) — code « %s »"
-"Case (%d, %d) — code « %s » : %d destination(s). En arrivant dessus, une seule = on y va ; plusieurs = le joueur choisit.","Case (%d, %d) — code « %s » : %d destination(s). En arrivant dessus, une seule = on y va ; plusieurs = le joueur choisit."
-"Case (%d, %d) — code « %s » : aucune liaison propre. Elle suit les Connexions (Escaliers) de l'étage.","Case (%d, %d) — code « %s » : aucune liaison propre. Elle suit les Connexions (Escaliers) de l'étage."
-"Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille.","Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille."
-"Case d'arrivée choisie : (%d, %d).","Case d'arrivée choisie : (%d, %d)."
-Catalogue des états introuvable : %s,Catalogue des états introuvable : %s
-Catalogue des états vide : aucun .tres dans %s,Catalogue des états vide : aucun .tres dans %s
-CatalogueCapacites : dossier introuvable (%s).,CatalogueCapacites : dossier introuvable (%s).
-CatalogueCapacites : « %s » existe en deux endroits — %s remplace %s.,CatalogueCapacites : « %s » existe en deux endroits — %s remplace %s.
-Catégorie d'arme (d20),Catégorie d'arme (d20)
-"Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E).","Ce coffre est fermé à clé. Crochetez-le (R), ou enfoncez-le (E)."
-Ce parchemin n'apprend rien de neuf à ce personnage.,Ce parchemin n'apprend rien de neuf à ce personnage.
-"Ce poids ne dit pas SI la créature lance un pouvoir (c'est la section du dessus), mais LEQUEL : à chaque tirage, chacun pèse ce nombre. Tant qu'on n'y touche pas, c'est le poids de la CAPACITÉ — or une capacité est partagée : la régler règle toutes les créatures qui la connaissent. Régler ici n'écrit que sur CETTE fiche. 0 = jamais tiré.","Ce poids ne dit pas SI la créature lance un pouvoir (c'est la section du dessus), mais LEQUEL : à chaque tirage, chacun pèse ce nombre. Tant qu'on n'y touche pas, c'est le poids de la CAPACITÉ — or une capacité est partagée : la régler règle toutes les créatures qui la connaissent. Régler ici n'écrit que sur CETTE fiche. 0 = jamais tiré."
-Ce qu'elle donne,Ce qu'elle donne
-Ce qu'elle rachète,Ce qu'elle rachète
-Ce qu'elle vend,Ce qu'elle vend
-Ce qu'il donne,Ce qu'il donne
-Ce qu'il fait,Ce qu'il fait
-Ce qu'on apprend en le révélant,Ce qu'on apprend en le révélant
-Ce qu'on trouve sur place,Ce qu'on trouve sur place
-"Ce qu'une FOUILLE peut encore trouver, une fois le placeable ouvert ou examiné. Le seuil de fouille à 0 veut dire qu'il n'y a rien de caché, même si le bloc ci-dessous est rempli.","Ce qu'une FOUILLE peut encore trouver, une fois le placeable ouvert ou examiné. Le seuil de fouille à 0 veut dire qu'il n'y a rien de caché, même si le bloc ci-dessous est rempli."
-"Ce que ce placeable donne quand on l'ouvre ou qu'on le fouille. Il PRIME sur le trésor de l'étage : tant que ce bloc ne dit rien, un coffre prend le trésor de repli du niveau. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS ; un poids de 0 écarte un objet pour de bon.","Ce que ce placeable donne quand on l'ouvre ou qu'on le fouille. Il PRIME sur le trésor de l'étage : tant que ce bloc ne dit rien, un coffre prend le trésor de repli du niveau. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS ; un poids de 0 écarte un objet pour de bon."
-Ce que cela me fait,Ce que cela me fait
-Ce que je regarde en face,Ce que je regarde en face
-"Ce que la fiche donne EN PLUS des dépouilles des monstres, quand le combat en est tiré. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS. Un poids de 0 écarte un objet pour de bon, « Toujours » le donne à chaque fois sans tirage. Jamais tiré par un coffre ni un boss.","Ce que la fiche donne EN PLUS des dépouilles des monstres, quand le combat en est tiré. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS. Un poids de 0 écarte un objet pour de bon, « Toujours » le donne à chaque fois sans tirage. Jamais tiré par un coffre ni un boss."
-Ce que la guilde possède en « %s ». L'écart est écrit dans la partie.,Ce que la guilde possède en « %s ». L'écart est écrit dans la partie.
-Ce que la valeur FAIT (les colonnes « Type » et « Target »),Ce que la valeur FAIT (les colonnes « Type » et « Target »)
-"Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Sans état ni effet, il ne fait que ce que sa serrure, son piège et son butin disent.","Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Sans état ni effet, il ne fait que ce que sa serrure, son piège et son butin disent."
-Ce qui arrive en traversant,Ce qui arrive en traversant
-Cet objet ne peut pas être équipé.,Cet objet ne peut pas être équipé.
-Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle.,Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle.
-Cette fiche n'a pas de fichier : créez-en une avec « ＋ Créer… » ou enregistrez le niveau.,Cette fiche n'a pas de fichier : créez-en une avec « ＋ Créer… » ou enregistrez le niveau.
-"Cette fiche n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une.","Cette fiche n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
-Cette fiche ne connaît encore aucun pouvoir.,Cette fiche ne connaît encore aucun pouvoir.
-"Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du catalogue la remplace, et celle-ci quitte la fiche.","Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du catalogue la remplace, et celle-ci quitte la fiche."
-Cette région — ses lieux,Cette région — ses lieux
-Cette région — ses portes vers d'autres régions,Cette région — ses portes vers d'autres régions
-"Cette table n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une.","Cette table n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
-Chance des objets (%),Chance des objets (%)
-"Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné.","Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné."
-"Chaque code de base a déjà sa brosse : un matériau dans « Matériaux », ou un placeable dans « Placeables ».","Chaque code de base a déjà sa brosse : un matériau dans « Matériaux », ou un placeable dans « Placeables »."
-"Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau.","Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau."
-Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.,Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.
-"Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle.","Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle."
-Chercher dans cette famille…,Chercher dans cette famille…
-Choisir dans le bestiaire la créature que ce groupe fera naître.,Choisir dans le bestiaire la créature que ce groupe fera naître.
-Choisir dans le bestiaire une créature que ce gardien fera naître.,Choisir dans le bestiaire une créature que ce gardien fera naître.
-Choisir dans le projet l'étage que mène cet escalier.,Choisir dans le projet l'étage que mène cet escalier.
-Choisir l'image du fond : un mur tuilable (carré) ou un panneau (portrait).,Choisir l'image du fond : un mur tuilable (carré) ou un panneau (portrait).
-Choisir l'image du placeable (elle remplace celle de son code).,Choisir l'image du placeable (elle remplace celle de son code).
-Choisir l'étage que cette destination charge.,Choisir l'étage que cette destination charge.
-Choisir la FichePiege portée par ce placeable.,Choisir la FichePiege portée par ce placeable.
-Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai).,Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai).
-Choisir sur la grille…,Choisir sur la grille…
-Choisir un autre objet du catalogue,Choisir un autre objet du catalogue
-Choisir un fichier du projet,Choisir un fichier du projet
-Choisir un modèle 3D (.gltf) : il remplace les images du placeable.,Choisir un modèle 3D (.gltf) : il remplace les images du placeable.
-Choisir un objet du catalogue à ajouter aux trésors possibles de l'étage.,Choisir un objet du catalogue à ajouter aux trésors possibles de l'étage.
-Choisir un objet du catalogue à ajouter aux trésors possibles.,Choisir un objet du catalogue à ajouter aux trésors possibles.
-Choisir une autre créature du bestiaire,Choisir une autre créature du bestiaire
-Choisir une autre ressource de ce type,Choisir une autre ressource de ce type
-"Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant).","Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant)."
-Choisir une ressource de type %s,Choisir une ressource de type %s
-Choisir…,Choisir…
-Choisissez au moins un monstre (colonne de droite).,Choisissez au moins un monstre (colonne de droite).
-Choisissez au moins un personnage (colonne de gauche).,Choisissez au moins un personnage (colonne de gauche).
-Choisissez d'abord au moins une fiche dans la colonne de gauche.,Choisissez d'abord au moins une fiche dans la colonne de gauche.
-Choisissez d'abord un étage cible pour cette destination.,Choisissez d'abord un étage cible pour cette destination.
-Choisissez d'abord un étage cible pour l'escalier descendant.,Choisissez d'abord un étage cible pour l'escalier descendant.
-Choisissez d'abord un étage cible pour l'escalier montant.,Choisissez d'abord un étage cible pour l'escalier montant.
-Choisissez d'abord une fiche sur cette ligne.,Choisissez d'abord une fiche sur cette ligne.
-"Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici.","Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
-Chose cachée,Chose cachée
-Cible de l'usage,Cible de l'usage
-Classes : ,Classes : 
-Classes arcane,Classes arcane
-Classes arcanes ou divines,Classes arcanes ou divines
-Classes divines,Classes divines
-Classes expertes,Classes expertes
-Classes expertes ou arcanes,Classes expertes ou arcanes
-Classes expertes ou divines,Classes expertes ou divines
-Classes martiales,Classes martiales
-Classes martiales ou arcanes,Classes martiales ou arcanes
-Classes martiales ou divines,Classes martiales ou divines
-Classes martiales ou expertes,Classes martiales ou expertes
-"Classes martiales, arcanes ou divines","Classes martiales, arcanes ou divines"
-"Classes martiales, arcanes ou expertes","Classes martiales, arcanes ou expertes"
-"Classes martiales, expertes ou divines","Classes martiales, expertes ou divines"
-Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Molette : zoom · Ctrl+S : enregistrer,Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Molette : zoom · Ctrl+S : enregistrer
-Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer,Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer
-"Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap).","Cliquez un lieu sur la carte (ou tapez son numéro) — « Camper » (C), retour (Échap)."
-"Cliquez une case pour la choisir et la lire à droite, sans la repeindre ni l'effacer. Choisissez ensuite une brosse (ou une zone) pour revenir à la peinture.","Cliquez une case pour la choisir et la lire à droite, sans la repeindre ni l'effacer. Choisissez ensuite une brosse (ou une zone) pour revenir à la peinture."
-Cliquez une case pour la voir.,Cliquez une case pour la voir.
-"Clé requise (identifiant d'objet, vide = aucune)","Clé requise (identifiant d'objet, vide = aucune)"
-Code dans la grille,Code dans la grille
-"Code dans la grille (un seul mot, sans espace) :","Code dans la grille (un seul mot, sans espace) :"
-Combat et Effets,Combat et Effets
-Combats de la route,Combats de la route
-"Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun.","Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun."
-Combien de créatures de ce groupe.,Combien de créatures de ce groupe.
-Composantes de sort,Composantes de sort
-Compétence,Compétence
-Compétence (vide = crochetage),Compétence (vide = crochetage)
-Compétence du passé : %s,Compétence du passé : %s
-Compétences : ,Compétences : 
-Configuration : aucune (%s absent) — les défauts du code s'appliquent.,Configuration : aucune (%s absent) — les défauts du code s'appliquent.
-Configuration de partie,Configuration de partie
-Configuration « %s » chargée :,Configuration « %s » chargée :
-Connexion vers l'étage inférieur,Connexion vers l'étage inférieur
-Connexion vers l'étage supérieur,Connexion vers l'étage supérieur
-Connexions (Escaliers),Connexions (Escaliers)
-Couleur de mini-carte,Couleur de mini-carte
-Coût & Ciblage,Coût & Ciblage
-Crocheter (R),Crocheter (R)
-"Crocheter une serrure, et désamorcer un piège. Crocheter demande un matériel de bricolage, et un échec de plus de cinq points le casse. La difficulté est celle de la serrure ou du piège.","Crocheter une serrure, et désamorcer un piège. Crocheter demande un matériel de bricolage, et un échec de plus de cinq points le casse. La difficulté est celle de la serrure ou du piège."
-Création impossible (erreur %d) : rien n'a été écrit.,Création impossible (erreur %d) : rien n'a été écrit.
-Créature artificielle,Créature artificielle
-Créature de la rencontre %d,Créature de la rencontre %d
-Créature du gardien,Créature du gardien
-Créature du groupe,Créature du groupe
-Créatures (monstres),Créatures (monstres)
-Créer,Créer
-"Créer un niveau vide, et au choix le rattacher à un donjon (ses étages).","Créer un niveau vide, et au choix le rattacher à un donjon (ses étages)."
-"Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais.","Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais."
-Céleste,Céleste
-DD des sorts,DD des sorts
-DEBUG — %s pour fermer,DEBUG — %s pour fermer
-DEBUG — F10 pour fermer,DEBUG — F10 pour fermer
-DIS %d%%,DIS %d%%
-"DISSIMULATION — le « concealment », pendant offensif de la RM","DISSIMULATION — le « concealment », pendant offensif de la RM"
-DONNÉES DU JEU,DONNÉES DU JEU
-Demi (Androïde de support),Demi (Androïde de support)
-Des buissons chargés de baies mûres bordent le sentier.,Des buissons chargés de baies mûres bordent le sentier.
-Description (la fiche du placeable),Description (la fiche du placeable)
-Destinataire invalide.,Destinataire invalide.
-Deux mains,Deux mains
-Deux ressources pour la classe %s : %s remplace %s,Deux ressources pour la classe %s : %s remplace %s
-Deux ressources pour la race %s : %s remplace %s,Deux ressources pour la race %s : %s remplace %s
-Deux ressources pour la sous-classe %s : %s remplace %s,Deux ressources pour la sous-classe %s : %s remplace %s
-Deux ressources pour le background %s : %s remplace %s,Deux ressources pour le background %s : %s remplace %s
-Dextérité,Dextérité
-Dextérité max : +%d,Dextérité max : +%d
-Difficulté de crochetage (0 = pas de serrure),Difficulté de crochetage (0 = pas de serrure)
-Difficulté de la sauvegarde de l'usage (0 = l'effet décide),Difficulté de la sauvegarde de l'usage (0 = l'effet décide)
-Difficulté de la sauvegarde du piège ici (0 = celle de la fiche),Difficulté de la sauvegarde du piège ici (0 = celle de la fiche)
-Discrétion,Discrétion
-Distance de départ du groupe dans la zone de combat.,Distance de départ du groupe dans la zone de combat.
-Distillation de soins,Distillation de soins
-Don racial : %s,Don racial : %s
-Donjon où ranger ce niveau (optionnel) :,Donjon où ranger ce niveau (optionnel) :
-"Donné à chaque fois, sans tirage (la récompense fixe).","Donné à chaque fois, sans tirage (la récompense fixe)."
-Données de partie,Données de partie
-Dons (signes de chance),Dons (signes de chance)
-Dossier :,Dossier :
-Dupliquer « %s »,Dupliquer « %s »
-Durée,Durée
-Durée & Persistance,Durée & Persistance
-DÉFINITIONS DE PERSONNAGE : %s,DÉFINITIONS DE PERSONNAGE : %s
-Débrancher cet escalier (aucun étage cible).,Débrancher cet escalier (aucun étage cible).
-Début d'un tour,Début d'un tour
-Début du combat,Début du combat
-Déf,Déf
-Défense magique,Défense magique
-Défenses,Défenses
-Dégâts : %s → %s,Dégâts : %s → %s
-"Délai entre deux usages, en minutes de jeu (0 = à volonté)","Délai entre deux usages, en minutes de jeu (0 = à volonté)"
-Désamorcer (D),Désamorcer (D)
-Désamorçage ici (0 = celui de la fiche),Désamorçage ici (0 = celui de la fiche)
-Détachement de %s,Détachement de %s
-Détection ici (0 = celle de la fiche),Détection ici (0 = celle de la fiche)
-Effacer l'événement,Effacer l'événement
-Effet WEAPON_DAMAGE : « %s » n'est pas un pourcentage entier. Écrire par exemple « 300 » pour 300 %% des dégâts d'arme.,Effet WEAPON_DAMAGE : « %s » n'est pas un pourcentage entier. Écrire par exemple « 300 » pour 300 %% des dégâts d'arme.
-Effet secondaire (les colonnes « Eff* » du classeur),Effet secondaire (les colonnes « Eff* » du classeur)
-Effet à ajouter à l'usage,Effet à ajouter à l'usage
-Effets (briques d'un pouvoir),Effets (briques d'un pouvoir)
-Effets de l'usage,Effets de l'usage
-Elle campe sur le terrain : rappelez-la en ville avant de la dissoudre.,Elle campe sur le terrain : rappelez-la en ville avant de la dissoudre.
-Elle est à %s.,Elle est à %s.
-Emplacement de sort,Emplacement de sort
-Emplacements et usages,Emplacements et usages
-"En combat, se cacher : un jet contre la Perception du meilleur adversaire. Réussi, on reste caché du ciblage des adversaires — une capacité de masse touche quand même — et le premier coup porte avantage et dégâts doublés.","En combat, se cacher : un jet contre la Perception du meilleur adversaire. Réussi, on reste caché du ciblage des adversaires — une capacité de masse touche quand même — et le premier coup porte avantage et dégâts doublés."
-En cours (%d),En cours (%d)
-Enfoncer (E),Enfoncer (E)
-"Enfoncer une porte, résister à la fatigue : la cible porte sa propre solidité.","Enfoncer une porte, résister à la fatigue : la cible porte sa propre solidité."
-Enregistrer la fiche,Enregistrer la fiche
-Enregistrer la table,Enregistrer la table
-Entrée %d,Entrée %d
-"Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route.","Entrée du donjon — d'ici, vous pouvez sortir sur la carte et prendre la route."
-Erreur lors de la sauvegarde (slot %d) : %s,Erreur lors de la sauvegarde (slot %d) : %s
-Escalier bas,Escalier bas
-Escalier descendant (S) → étage inférieur,Escalier descendant (S) → étage inférieur
-Escalier haut,Escalier haut
-Escalier montant (M) → étage supérieur,Escalier montant (M) → étage supérieur
-Español,Español
-Essai (mise au point),Essai (mise au point)
-Eviter les effets d'un piège ou d'un sort visant les réflexes.,Eviter les effets d'un piège ou d'un sort visant les réflexes.
-FICHE DE L'ÉTAGE,FICHE DE L'ÉTAGE
-FICHE DE PLACEABLE,FICHE DE PLACEABLE
-"Fabriquer un matériau (code + image, surcouche et lueur facultatives) et l'ajouter à la table de l'étage : il devient une brosse qui peint son code.","Fabriquer un matériau (code + image, surcouche et lueur facultatives) et l'ajouter à la table de l'étage : il devient une brosse qui peint son code."
-Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher.,Fabriquer une table vide à côté de ce niveau (<identifiant>_table.tres) et la lui rattacher.
-Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest).,Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest).
-Feu grégeois,Feu grégeois
-Fichier de sauvegarde corrompu (slot %d).,Fichier de sauvegarde corrompu (slot %d).
-Filtrer par nom ou par dossier…,Filtrer par nom ou par dossier…
-Fin d'un tour,Fin d'un tour
-Fiélon,Fiélon
-Français,Français
-Fée,Fée
-GARDIEN — RENCONTRE FIXE,GARDIEN — RENCONTRE FIXE
-Gravité,Gravité
-Grille…,Grille…
-Gryz (Colosse),Gryz (Colosse)
-Géant,Géant
-Général,Général
-Hahn (Erudit),Hahn (Erudit)
-Hors combat,Hors combat
-Humanoïde,Humanoïde
-Héroïque,Héroïque
-IDENTITÉ,IDENTITÉ
-ILLISIBLE : %s,ILLISIBLE : %s
-INTELLIGENCE — lancer un pouvoir ou frapper ?,INTELLIGENCE — lancer un pouvoir ou frapper ?
-"INVENTAIRE — les objets qu'on ne peut pas équiper (potions, clés…)","INVENTAIRE — les objets qu'on ne peut pas équiper (potions, clés…)"
-"Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets.","Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets."
-Identité de l'étage,Identité de l'étage
-Image : %s,Image : %s
-Image : aucune,Image : aucune
-Image de face,Image de face
-Image de face du placeable,Image de face du placeable
-Image du matériau,Image du matériau
-Image du placeable,Image du placeable
-Impossible ! ,Impossible ! 
-Impossible d'ouvrir le dossier : ,Impossible d'ouvrir le dossier : 
-Impossible de copier la sauvegarde (slot %d -> %d) : %s,Impossible de copier la sauvegarde (slot %d -> %d) : %s
-Impossible de créer le dossier de sauvegardes : ,Impossible de créer le dossier de sauvegardes : 
-Impossible de lancer un combat sans équipe active !,Impossible de lancer un combat sans équipe active !
-Impossible de renommer la sauvegarde (slot %d) : %s,Impossible de renommer la sauvegarde (slot %d) : %s
-Impossible de se donner un objet à soi-même.,Impossible de se donner un objet à soi-même.
-Impossible de supprimer la sauvegarde (slot %d) : %s,Impossible de supprimer la sauvegarde (slot %d) : %s
-Impossible de sélectionner une équipe déjà en exploration !,Impossible de sélectionner une équipe déjà en exploration !
-Inconnu (%d),Inconnu (%d)
-Indice (ce que le groupe remarque sans rien révéler),Indice (ce que le groupe remarque sans rien révéler)
-Inflige des dégâts de feu à un groupe d'ennemis.,Inflige des dégâts de feu à un groupe d'ennemis.
-Inventaire et Équipement,Inventaire et Équipement
-"Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE.","Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE."
-Jet de sauvegarde (Style D&D),Jet de sauvegarde (Style D&D)
-Jet de touche,Jet de touche
-Jour %d — %s (%s),Jour %d — %s (%s)
-Kyra (Esper),Kyra (Esper)
-L'effet %s sur %s se dissipe.,L'effet %s sur %s se dissipe.
-L'identifiant d'un objet (FicheItem.id) qui l'ouvre. Vide = seul le crochetage ouvre.,L'identifiant d'un objet (FicheItem.id) qui l'ouvre. Vide = seul le crochetage ouvre.
-"L'image qui remplit la face : avec elle, le placeable EST la face (porte dérobée, herse).","L'image qui remplit la face : avec elle, le placeable EST la face (porte dérobée, herse)."
-L'objectif change,L'objectif change
-"L'or en dés l'emporte sur la fourchette. Les objets sont tirés selon leur poids — un poids de 0 les écarte pour de bon, « Toujours » les donne à chaque fois sans tirage.","L'or en dés l'emporte sur la fourchette. Les objets sont tirés selon leur poids — un poids de 0 les écarte pour de bon, « Toujours » les donne à chaque fois sans tirage."
-"L'or tombe TOUJOURS quand le trésor est tiré (une expression de dés ou un nombre ; vide = rien, « 0 » ne compte pas).","L'or tombe TOUJOURS quand le trésor est tiré (une expression de dés ou un nombre ; vide = rien, « 0 » ne compte pas)."
-L'usage accorde une sauvegarde,L'usage accorde une sauvegarde
-"L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux.","L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux."
-L'équipe que vous jouez est dehors : rentrez en ville pour la dissoudre.,L'équipe que vous jouez est dehors : rentrez en ville pour la dissoudre.
-L'état de cet exemplaire,L'état de cet exemplaire
-L'état du catalogue que l'usage inflige. « (aucun) » = pas d'état.,L'état du catalogue que l'usage inflige. « (aucun) » = pas d'état.
-LANCER LE COMBAT,LANCER LE COMBAT
-"La chance, en pour cent, que les OBJETS soient tirés : 0 = jamais, 100 = toujours. L'or tombe de toute façon.","La chance, en pour cent, que les OBJETS soient tirés : 0 = jamais, 100 = toujours. L'or tombe de toute façon."
-"La classe %s liste la sous-classe « %s », qui se déclare pour %s : elle est ÉCARTÉE de la liste de la ","La classe %s liste la sous-classe « %s », qui se déclare pour %s : elle est ÉCARTÉE de la liste de la "
-La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme.,La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme.
-La compétence qui l'ouvre. Vide = « crochetage ».,La compétence qui l'ouvre. Vide = « crochetage ».
-La copie doit viser un autre slot que la source (%d).,La copie doit viser un autre slot que la source (%d).
-"La couleur du placeable sur la mini-carte, une fois révélé. Transparent = aucune.","La couleur du placeable sur la mini-carte, une fois révélé. Transparent = aucune."
-La difficulté pour crocheter ce placeable.,La difficulté pour crocheter ce placeable.
-La difficulté pour le repérer.,La difficulté pour le repérer.
-La difficulté pour ÉPAULER ce placeable quand personne ne sait crocheter.,La difficulté pour ÉPAULER ce placeable quand personne ne sait crocheter.
-La riposte de %s s'éteint,La riposte de %s s'éteint
-"Le CODE est la lettre écrite dans la grille : c'est lui qui fait peindre ce placeable par la palette. Un code de base (« C », « PV », « B »…) est normal pour la variante d'un objet de base — le jeu lit la case par la famille du code.","Le CODE est la lettre écrite dans la grille : c'est lui qui fait peindre ce placeable par la palette. Un code de base (« C », « PV », « B »…) est normal pour la variante d'un objet de base — le jeu lit la case par la famille du code."
-"Le butin de la fouille : mêmes règles, mêmes champs et même règle unique (Butin) que le butin ordinaire.","Le butin de la fouille : mêmes règles, mêmes champs et même règle unique (Butin) que le butin ordinaire."
-"Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est celle où l'équipe apparaît DANS CET ÉTAGE-LÀ. Ce sont les liaisons par DÉFAUT : une case qui a ses propres destinations (section « Liaisons de la case ») les remplace.","Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est celle où l'équipe apparaît DANS CET ÉTAGE-LÀ. Ce sont les liaisons par DÉFAUT : une case qui a ses propres destinations (section « Liaisons de la case ») les remplace."
-"Le code de case que peint la brosse : un seul mot, sans espace.","Le code de case que peint la brosse : un seul mot, sans espace."
-"Le coût et les usages s'écrivent sur la FICHE, jamais sur la capacité : le même pouvoir peut donc être « à volonté » pour l'un et « 1 par jour » pour l'autre.","Le coût et les usages s'écrivent sur la FICHE, jamais sur la capacité : le même pouvoir peut donc être « à volonté » pour l'un et « 1 par jour » pour l'autre."
-"Le maximum d'abord : c'est lui qui borne l'actuel. Un personnage à 0 PV est à TERRE, et cela ne se répare pas en remontant un chiffre : le repos ne soigne ni les états ni la mort.","Le maximum d'abord : c'est lui qui borne l'actuel. Un personnage à 0 PV est à TERRE, et cela ne se répare pas en remontant un chiffre : le repos ne soigne ni les états ni la mort."
-Le menu de développement (GameConstants.DEBUG_ENABLED).,Le menu de développement (GameConstants.DEBUG_ENABLED).
-Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle.,Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle.
-Le montant — un nombre négatif est un malus,Le montant — un nombre négatif est un malus
-Le mot de cette entrée,Le mot de cette entrée
-"Le niveau fait travailler la règle de la partie : tables de la classe, caractéristiques, réserves et capacités apprises. Il ne redescend pas — une montée ne se défait pas.","Le niveau fait travailler la règle de la partie : tables de la classe, caractéristiques, réserves et capacités apprises. Il ne redescend pas — une montée ne se défait pas."
-"Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels).","Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels)."
-Le piège accorde aussi une sauvegarde (si la fiche n'en donnait pas),Le piège accorde aussi une sauvegarde (si la fiche n'en donnait pas)
-Le slug que les quêtes et les liaisons entre étages citent.,Le slug que les quêtes et les liaisons entre étages citent.
-Le temps de la traversée,Le temps de la traversée
-"Le trésor du NIVEAU : il sert quand un coffre ou un événement n'a pas de trésor à lui, et de REPLI pour un boss quand ni le gardien ni ses monstres n'en portent. Jamais pour les rencontres aléatoires (elles tirent le trésor de leur fiche). L'or tombe toujours, la chance ne valide que les objets.","Le trésor du NIVEAU : il sert quand un coffre ou un événement n'a pas de trésor à lui, et de REPLI pour un boss quand ni le gardien ni ses monstres n'en portent. Jamais pour les rencontres aléatoires (elles tirent le trésor de leur fiche). L'or tombe toujours, la chance ne valide que les objets."
-Le type de ressource attendu ici n'est pas connu : ce champ se règle dans l'inspecteur de Godot.,Le type de ressource attendu ici n'est pas connu : ce champ se règle dans l'inspecteur de Godot.
-"Le « AI-bit » du classeur. À chaque tour, un d100 : sous ce nombre, la créature tente un de ses pouvoirs — lequel se tire ensuite au POIDS de chacun — ; au-dessus, elle enchaîne ses attaques. Le SOIN et les RENFORTS ne passent pas par ce nombre : ils restent prioritaires, comme dans le classeur.","Le « AI-bit » du classeur. À chaque tour, un d100 : sous ce nombre, la créature tente un de ses pouvoirs — lequel se tire ensuite au POIDS de chacun — ; au-dessus, elle enchaîne ses attaques. Le SOIN et les RENFORTS ne passent pas par ce nombre : ils restent prioritaires, comme dans le classeur."
-Les Terres Oubliées,Les Terres Oubliées
-Les créatures qu'on affronte en arrivant sur la case d'un boss (famille B) où ce placeable est posé. Une case de boss sans rencontre reste silencieuse. Vide = ce placeable n'est pas un gardien.,Les créatures qu'on affronte en arrivant sur la case d'un boss (famille B) où ce placeable est posé. Une case de boss sans rencontre reste silencieuse. Vide = ce placeable n'est pas un gardien.
-Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège ; 0 et AUCUNE veulent dire « je ne dis rien ».,Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège ; 0 et AUCUNE veulent dire « je ne dis rien ».
-"Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, état…) s'édite dans son fichier, à F10.","Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, état…) s'édite dans son fichier, à F10."
-Les réserves,Les réserves
-"Les « − » et « + » écrivent la base de la fiche, un cran à la fois. Le total — objets, états et dons compris — s'affiche à côté quand il diffère : c'est LUI qui se jette.","Les « − » et « + » écrivent la base de la fiche, un cran à la fois. Le total — objets, états et dons compris — s'affiche à côté quand il diffère : c'est LUI qui se jette."
-"Les états du catalogue, posés comme dans une partie : « Flou » donne 20 % de dissimulation, « Dissimulation » 50 %. Deux renforts sur la même valeur ne se cumulent pas — c'est le meilleur qui compte.","Les états du catalogue, posés comme dans une partie : « Flou » donne 20 % de dissimulation, « Dissimulation » 50 %. Deux renforts sur la même valeur ne se cumulent pas — c'est le meilleur qui compte."
-"Liaison de la case (%d, %d)","Liaison de la case (%d, %d)"
-Liaison « %s » : aucun lieu d'arrivée dans la région « %s ».,Liaison « %s » : aucun lieu d'arrivée dans la région « %s ».
-Liaison « %s » : la région « %s » n'existe pas.,Liaison « %s » : la région « %s » n'existe pas.
-Lieux (sites),Lieux (sites)
-Liste des Effets,Liste des Effets
-Lumière,Lumière
-Légendaire,Légendaire
-MATÉRIAUX — CE QUE CHAQUE CODE MONTRE,MATÉRIAUX — CE QUE CHAQUE CODE MONTRE
-"MISSION (elle apporte sa carte, ses deux camps et son objectif)","MISSION (elle apporte sa carte, ses deux camps et son objectif)"
-"MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)","MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)"
-Magie & Capacités,Magie & Capacités
-Main droite,Main droite
-Main gauche,Main gauche
-Matériau : %s (code « %s »),Matériau : %s (code « %s »)
-"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, ni image ni modèle, ou fichier déjà présent).","Matériau non créé (nom ou code vide, code avec espace ou déjà pris, ni image ni modèle, ou fichier déjà présent)."
-Matériaux (images des codes de donjon),Matériaux (images des codes de donjon)
-Matériaux d'alchimie,Matériaux d'alchimie
-Matériaux des faces (code de la grille → image),Matériaux des faces (code de la grille → image)
-Matériaux précieux,Matériaux précieux
-Matériel de bricolage,Matériel de bricolage
-Maximum de la fourchette d'or.,Maximum de la fourchette d'or.
-Message lu à l'ouverture (vide = celui des règles),Message lu à l'ouverture (vide = celui des règles)
-Minimum de la fourchette d'or (lue seulement quand la formule est vide).,Minimum de la fourchette d'or (lue seulement quand la formule est vide).
-Missions (cartes stratégiques),Missions (cartes stratégiques)
-"Mode %s : %d monstres et %d héros au plus, sans réglage possible.","Mode %s : %d monstres et %d héros au plus, sans réglage possible."
-"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre.","Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
-"Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum).","Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum)."
-"Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif.","Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif."
-"Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.","Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau."
-Modifications non enregistrées,Modifications non enregistrées
-Modifier la table…,Modifier la table…
-Modifier…,Modifier…
-Modèle 3D,Modèle 3D
-Modèle 3D : %s,Modèle 3D : %s
-Modèle 3D : aucun,Modèle 3D : aucun
-Modèle 3D du matériau,Modèle 3D du matériau
-Modèle 3D du placeable,Modèle 3D du placeable
-Modèle ouvert,Modèle ouvert
-Modèle ouvert du placeable,Modèle ouvert du placeable
-Monstruosité,Monstruosité
-Mur à torche,Mur à torche
-Mécanique,Mécanique
-Médecine,Médecine
-Métadonnées,Métadonnées
-NIVEAU — régler le niveau du personnage,NIVEAU — régler le niveau du personnage
-Nature de l'effet,Nature de l'effet
-Niv.,Niv.
-Niveau %d%s,Niveau %d%s
-Niveau 1,Niveau 1
-Niveau changé — pièce(s) refusée(s) à ce niveau : %s,Niveau changé — pièce(s) refusée(s) à ce niveau : %s
-Niveau d'effet de l'usage (0 = celui de l'état),Niveau d'effet de l'usage (0 = celui de l'état)
-Niveau de l'état posé — 0 = aucun (les états qui ne s'en servent pas l'ignorent),Niveau de l'état posé — 0 = aucun (les états qui ne s'en servent pas l'ignorent)
-Niveau visé : l'arène y amène le combattant (jamais vers le bas),Niveau visé : l'arène y amène le combattant (jamais vers le bas)
-Niveau visé : la fiche y monte (jamais vers le bas),Niveau visé : la fiche y monte (jamais vers le bas)
-Nom (lu par le joueur),Nom (lu par le joueur)
-Nom : %s,Nom : %s
-Nom affiché,Nom affiché
-Nom du fichier (sans « .tres ») :,Nom du fichier (sans « .tres ») :
-Nom du matériau (ce que l'éditeur affiche) :,Nom du matériau (ce que l'éditeur affiche) :
-Nom du placeable (ce que le joueur lit) :,Nom du placeable (ce que le joueur lit) :
-"Nombre d'objets tirés : « 1d1 » en donne un de la liste, 0 aucun.","Nombre d'objets tirés : « 1d1 » en donne un de la liste, 0 aucun."
-Nombre de créatures regroupées sous ce pion (mode tactique),Nombre de créatures regroupées sous ce pion (mode tactique)
-Nombre maximum de créatures de ce groupe.,Nombre maximum de créatures de ce groupe.
-Nombre minimum de créatures de ce groupe.,Nombre minimum de créatures de ce groupe.
-Nouveau matériau,Nouveau matériau
-Nouveau niveau de donjon,Nouveau niveau de donjon
-Nouveau placeable,Nouveau placeable
-Nouvel Objet,Nouvel Objet
-Nouvelle fiche,Nouvelle fiche
-Nouvelle fiche — %s,Nouvelle fiche — %s
-Nouvelle Équipe,Nouvelle Équipe
-Nécrotique,Nécrotique
-Objet %d,Objet %d
-Objet de quête,Objet de quête
-Objet inconnu,Objet inconnu
-Objet invalide.,Objet invalide.
-Objet à ajouter,Objet à ajouter
-Objets divers,Objets divers
-Objets tirés (formule),Objets tirés (formule)
-Options (les bits P_* du VBA),Options (les bits P_* du VBA)
-Or (dés ou nombre),Or (dés ou nombre)
-Or de l'équipe : %d po    •    %s,Or de l'équipe : %d po    •    %s
-Or en dés,Or en dés
-"Oui, abandonner","Oui, abandonner"
-"Ouvrir l'éditeur de ce placeable : identité, apparence, serrure, piège, usage, butin, butin caché et gardien.","Ouvrir l'éditeur de ce placeable : identité, apparence, serrure, piège, usage, butin, butin caché et gardien."
-"Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, distance) et trésors (or, objets, poids, quantités, « Toujours »).","Ouvrir l'éditeur de la table de l'étage : rencontres aléatoires (poids, créatures, bornes, distance) et trésors (or, objets, poids, quantités, « Toujours »)."
-"Ouvrir l'éditeur des rencontres & trésors de l'étage : les rencontres aléatoires de la fiche (poids, créatures, bornes, distance), le trésor de la fiche (or, chance des objets, tirages, objets) et le trésor de l'étage (le repli des coffres, événements et boss).","Ouvrir l'éditeur des rencontres & trésors de l'étage : les rencontres aléatoires de la fiche (poids, créatures, bornes, distance), le trésor de la fiche (or, chance des objets, tirages, objets) et le trésor de l'étage (le repli des coffres, événements et boss)."
-Ouvrir la fiche de ce qui est choisi ici,Ouvrir la fiche de ce qui est choisi ici
-Ouvrir la grille de l'étage cible et cliquer la case d'arrivée.,Ouvrir la grille de l'étage cible et cliquer la case d'arrivée.
-Ouvrir la grille de « %s » et cliquer la case d'arrivée.,Ouvrir la grille de « %s » et cliquer la case d'arrivée.
-Ouvrir ou refermer tous les groupes de la fiche,Ouvrir ou refermer tous les groupes de la fiche
-PIÈGE PORTÉ,PIÈGE PORTÉ
-PLACEABLE — %s,PLACEABLE — %s
-PLACEABLES — LA PALETTE DE L'ÉTAGE,PLACEABLES — LA PALETTE DE L'ÉTAGE
-POIDS DES POUVOIRS — ce que l'IA tire le plus volontiers,POIDS DES POUVOIRS — ce que l'IA tire le plus volontiers
-"POINTS DE VIE — le maximum, et ce qu'il en reste","POINTS DE VIE — le maximum, et ce qu'il en reste"
-PV bonus ,PV bonus 
-PV max,PV max
-PV temporaires,PV temporaires
-Palette empruntée au site « %s » — la première modification en donne une propre à l'étage.,Palette empruntée au site « %s » — la première modification en donne une propre à l'étage.
-Palette propre à l'étage — %d placeable(s).,Palette propre à l'étage — %d placeable(s).
-Par jour,Par jour
-Par où l'on passe,Par où l'on passe
-Par rencontre,Par rencontre
-Partie chargée (slot %d) : %s,Partie chargée (slot %d) : %s
-Partie sauvegardée,Partie sauvegardée
-Peindre cette zone sur la grille (clic gauche) et l'effacer (clic droit).,Peindre cette zone sur la grille (clic gauche) et l'effacer (clic droit).
-Peindre le code « %s » (%s),Peindre le code « %s » (%s)
-Peindre « %s » (%s),Peindre « %s » (%s)
-Personnage inconnu.,Personnage inconnu.
-Personnage ou équipe inconnu.,Personnage ou équipe inconnu.
-Personnages (roster),Personnages (roster)
-Personnalité,Personnalité
-Personne à préparer ici : il faut une fiche dont la classe exige la mémorisation des sorts.,Personne à préparer ici : il faut une fiche dont la classe exige la mémorisation des sorts.
-Piège,Piège
-Piège porté,Piège porté
-Piège porté par le placeable,Piège porté par le placeable
-Placeable : %s (code « %s »),Placeable : %s (code « %s »)
-"Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent).","Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent)."
-Placeables (mobilier de donjon),Placeables (mobilier de donjon)
-"Plus le poids est élevé, plus la rencontre sort souvent.","Plus le poids est élevé, plus la rencontre sort souvent."
-Poids du tirage — 0 = jamais donné.,Poids du tirage — 0 = jamais donné.
-Point d'intérêt,Point d'intérêt
-Porte verrouillée,Porte verrouillée
-Português,Português
-Português do Brasil,Português do Brasil
-Poser le point d'arrivée de l'étage sur la case sélectionnée.,Poser le point d'arrivée de l'étage sur la case sélectionnée.
-Propriété gagnée : %s,Propriété gagnée : %s
-Propriété perdue : %s,Propriété perdue : %s
-Précieux,Précieux
-Préparation des sorts ouverte : la liste choisie s'appliquera au prochain repos de l'arène.,Préparation des sorts ouverte : la liste choisie s'appliquera au prochain repos de l'arène.
-Préparer,Préparer
-Préparer les sorts,Préparer les sorts
-Pénalité d'armure %s,Pénalité d'armure %s
-Quand il peut tomber,Quand il peut tomber
-"Quantité donnée : une formule de dés (« 1 », « 1d3 »).","Quantité donnée : une formule de dés (« 1 », « 1d3 »)."
-Quêtes,Quêtes
-RACE %d,RACE %d
-RENCONTRE (garnit les emplacements d'un coup),RENCONTRE (garnit les emplacements d'un coup)
-RENCONTRES & TRÉSORS,RENCONTRES & TRÉSORS
-RENCONTRES & TRÉSORS DE L'ÉTAGE,RENCONTRES & TRÉSORS DE L'ÉTAGE
-RENCONTRES & TRÉSORS — %s,RENCONTRES & TRÉSORS — %s
-RENCONTRES ALÉATOIRES,RENCONTRES ALÉATOIRES
-RESSOURCES DE LA PARTIE,RESSOURCES DE LA PARTIE
-RM %d%%,RM %d%%
-RM états,RM états
-RM états %d%%,RM états %d%%
-Races : ,Races : 
-Raja (Prêtre),Raja (Prêtre)
-Recharge (dé),Recharge (dé)
-Rencontre %d,Rencontre %d
-Rencontre chargée : %s,Rencontre chargée : %s
-Rencontre par pas (%),Rencontre par pas (%)
-Rencontres & trésors…,Rencontres & trésors…
-Rencontres Aléatoires,Rencontres Aléatoires
-Rencontres de l'étage,Rencontres de l'étage
-"Rencontres, Butin & Événements","Rencontres, Butin & Événements"
-Replier ou déplier ce groupe,Replier ou déplier ce groupe
-Repos complet,Repos complet
-Repos d'arène : la préparation des sorts est appliquée aux fiches de gauche (essai seulement).,Repos d'arène : la préparation des sorts est appliquée aux fiches de gauche (essai seulement).
-Repérer & désamorcer,Repérer & désamorcer
-"Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur.","Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur."
-Ressources de camp,Ressources de camp
-Retire la surcharge : ce pouvoir repart au poids de sa capacité.,Retire la surcharge : ce pouvoir repart au poids de sa capacité.
-Retirer ce groupe,Retirer ce groupe
-Retirer ce matériau de la table de l'étage (les cases gardent leur code),Retirer ce matériau de la table de l'étage (les cases gardent leur code)
-Retirer ce placeable de la palette de l'étage,Retirer ce placeable de la palette de l'étage
-Retirer cet effet de l'usage,Retirer cet effet de l'usage
-Retirer cet objet,Retirer cet objet
-Retirer cette créature du gardien,Retirer cette créature du gardien
-Retirer cette destination de la case.,Retirer cette destination de la case.
-Retirer cette entrée de la liste,Retirer cette entrée de la liste
-Retirer cette entrée du dictionnaire,Retirer cette entrée du dictionnaire
-Retirer cette rencontre,Retirer cette rencontre
-Retirer cette zone : ses cases retombent sur la fiche de l'étage.,Retirer cette zone : ses cases retombent sur la fiche de l'étage.
-Retirer de la fiche,Retirer de la fiche
-Retirer du sac,Retirer du sac
-Retirer l'image : le placeable reprend celle de son code.,Retirer l'image : le placeable reprend celle de son code.
-Retirer l'image de face.,Retirer l'image de face.
-"Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille.","Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille."
-Retirer le modèle : le placeable reprend ses images (ou le code garde son objet).,Retirer le modèle : le placeable reprend ses images (ou le code garde son objet).
-Retirer le modèle ouvert.,Retirer le modèle ouvert.
-Retirer le piège.,Retirer le piège.
-Rika (Danse-lame),Rika (Danse-lame)
-Roster introuvable : %s (aucun personnage chargé),Roster introuvable : %s (aucun personnage chargé)
-Ruine de pierre,Ruine de pierre
-Rune (Mage),Rune (Mage)
-RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état,RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état
-"RÉSISTANCE MAGIQUE — la RM, pendant DÉFENSIF de la dissimulation","RÉSISTANCE MAGIQUE — la RM, pendant DÉFENSIF de la dissimulation"
-RÉSISTANCES,RÉSISTANCES
-Récolte,Récolte
-Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté.,Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté.
-Réd. ,Réd. 
-Réduction,Réduction
-Réflexes,Réflexes
-Régions,Régions
-"Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche","Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche"
-Répétition,Répétition
-Rés. ,Rés. 
-Réserve 1,Réserve 1
-Réserve 2,Réserve 2
-Réserve magique,Réserve magique
-"Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps.","Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps."
-Résistance,Résistance
-Résistance magique & méthode de touche,Résistance magique & méthode de touche
-Résistances : %s,Résistances : %s
-Résumé,Résumé
-Rôdeur,Rôdeur
-Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot.,Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot.
-Sac (%d),Sac (%d)
-Sacré,Sacré
-Salle du boss,Salle du boss
-Samouraï,Samouraï
-Sans passé,Sans passé
-Sauvegarde automatique,Sauvegarde automatique
-Sauvegarde copiée : slot %d -> slot %d (%s),Sauvegarde copiée : slot %d -> slot %d (%s)
-Sauvegarde du piège,Sauvegarde du piège
-Sauvegarde illisible (slot %d) : %s,Sauvegarde illisible (slot %d) : %s
-Sauvegarde illisible (slot %d).,Sauvegarde illisible (slot %d).
-Sauvegarde renommée (slot %d) : %s,Sauvegarde renommée (slot %d) : %s
-Sauvegarde supprimée (slot %d).,Sauvegarde supprimée (slot %d).
-Se reposer (mémoriser),Se reposer (mémoriser)
-Second système (d100),Second système (d100)
-Selon la configuration,Selon la configuration
-Ses prix,Ses prix
-Seuil de détection (0 = en évidence),Seuil de détection (0 = en évidence)
-Seuil de fouille (0 = rien de caché),Seuil de fouille (0 = rien de caché)
-Seulement depuis la taverne : on ne renvoie pas quelqu'un à la guilde en pleine expédition.,Seulement depuis la taverne : on ne renvoie pas quelqu'un à la guilde en pleine expédition.
-"Seuls les objets de CE type sont proposés, plus « — vide — » qui déséquipe. Les règles de la fiche s'appliquent : une arme à deux mains libère les deux mains, un objet maudit refuse de partir.","Seuls les objets de CE type sont proposés, plus « — vide — » qui déséquipe. Les règles de la fiche s'appliquent : une arme à deux mains libère les deux mains, un objet maudit refuse de partir."
-Signe de chance : %s,Signe de chance : %s
-Slot invalide : %d,Slot invalide : %d
-Slots invalides pour la copie : %d -> %d,Slots invalides pour la copie : %d -> %d
-Solidité — difficulté pour l'enfoncer (0 = rien à forcer),Solidité — difficulté pour l'enfoncer (0 = rien à forcer)
-Son or,Son or
-Son réassort,Son réassort
-Sort connu : %s,Sort connu : %s
-Sorts de l'arène :,Sorts de l'arène :
-Surcouche : %s,Surcouche : %s
-Surcouche : aucune,Surcouche : aucune
-Surcouche du matériau,Surcouche du matériau
-"Survol : (%d, %d) — cliquez pour choisir cette case d'arrivée.","Survol : (%d, %d) — cliquez pour choisir cette case d'arrivée."
-"Survol : (%d, %d) — code « %s »","Survol : (%d, %d) — code « %s »"
-Survolez la grille pour lire une case.,Survolez la grille pour lire une case.
-Système,Système
-Sélectionner une case (ne peint pas),Sélectionner une case (ne peint pas)
-Sélectionnez une case (outil « Sélectionner une case ») pour lui donner SES destinations : étage cible + case d'arrivée chez lui. Une case sans destination suit les Connexions (Escaliers) de l'étage ci-dessous.,Sélectionnez une case (outil « Sélectionner une case ») pour lui donner SES destinations : étage cible + case d'arrivée chez lui. Une case sans destination suit les Connexions (Escaliers) de l'étage ci-dessous.
-"Sélectionnez une case pour lui donner ses propres destinations (escalier à débouchés multiples, monte-charge).","Sélectionnez une case pour lui donner ses propres destinations (escalier à débouchés multiples, monte-charge)."
-TABLE DE PLACEABLES,TABLE DE PLACEABLES
-TABLE DE RENCONTRES & TRÉSORS,TABLE DE RENCONTRES & TRÉSORS
-TABLE DE RENCONTRES & TRÉSORS — %s,TABLE DE RENCONTRES & TRÉSORS — %s
-TAILLE DE LA GRILLE,TAILLE DE LA GRILLE
-"TRÉSOR DE L'ÉTAGE (repli des coffres, événements et boss)","TRÉSOR DE L'ÉTAGE (repli des coffres, événements et boss)"
-TRÉSOR DE LA RENCONTRE (rencontres aléatoires seulement),TRÉSOR DE LA RENCONTRE (rencontres aléatoires seulement)
-TRÉSORS,TRÉSORS
-Table de trésor partagée citée : %s — elle commande tant qu'aucune table propre n'est écrite.,Table de trésor partagée citée : %s — elle commande tant qu'aucune table propre n'est écrite.
-Tables de Trésors,Tables de Trésors
-Tables de rencontres,Tables de rencontres
-Talent introuvable : %s,Talent introuvable : %s
-Talent racial : %s,Talent racial : %s
-"Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, ","Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, "
-Temps réel (préparation),Temps réel (préparation)
-Terrains de combat,Terrains de combat
-Textures 2.5D,Textures 2.5D
-Textures de donjon absentes : %s,Textures de donjon absentes : %s
-"Textures, rencontres fixes et événements de case : Éditeur de données (F10), famille « Étages de donjon » — et l'inspecteur de Godot.","Textures, rencontres fixes et événements de case : Éditeur de données (F10), famille « Étages de donjon » — et l'inspecteur de Godot."
-"Tient la vue (occupe la face, comme un mur)","Tient la vue (occupe la face, comme un mur)"
-Tirages (formule de dés),Tirages (formule de dés)
-"Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs (la zone de combat montre cinq groupes au plus).","Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs (la zone de combat montre cinq groupes au plus)."
-Tourner le sens,Tourner le sens
-Tout déplier,Tout déplier
-Tout le catalogue,Tout le catalogue
-Tout revient au maximum.,Tout revient au maximum.
-Toutes les classes,Toutes les classes
-Toutes les races,Toutes les races
-Triangle des armes (SRPG),Triangle des armes (SRPG)
-Trop d'équipes en jeu : terminez d'abord un essai en cours.,Trop d'équipes en jeu : terminez d'abord un essai en cours.
-Trousses de soins,Trousses de soins
-"Trouver des plantes médicinales en voyageant, et fabriquer des potions.","Trouver des plantes médicinales en voyageant, et fabriquer des potions."
-Très petite,Très petite
-Trésor,Trésor
-"Trésor de l'étage (repli des coffres, événements et boss)","Trésor de l'étage (repli des coffres, événements et boss)"
-"Trésor de l'étage (repli des coffres, événements et boss) : %s","Trésor de l'étage (repli des coffres, événements et boss) : %s"
-Trésor de la rencontre,Trésor de la rencontre
-Trésors,Trésors
-Type de sauvegarde d20 de l'usage,Type de sauvegarde d20 de l'usage
-Type de sauvegarde d20 du piège,Type de sauvegarde d20 du piège
-Types de terrain,Types de terrain
-TÉLÉPORTER L'ÉQUIPE,TÉLÉPORTER L'ÉQUIPE
-Téléporteur,Téléporteur
-Tête,Tête
-Türkçe,Türkçe
-USAGE — QUAND ON L'ACTIVE,USAGE — QUAND ON L'ACTIVE
-"Un arbre mort, droit et sec, à portée de hache.","Un arbre mort, droit et sec, à portée de hache."
-Un choix parmi : %s,Un choix parmi : %s
-Un coffre fermé. Activez-le (A) pour l'ouvrir.,Un coffre fermé. Activez-le (A) pour l'ouvrir.
-"Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, l'alchimie). C'est l'outil pour éprouver le crafting.","Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, l'alchimie). C'est l'outil pour éprouver le crafting."
-Un cran de moins,Un cran de moins
-Un cran de plus,Un cran de plus
-Un dictionnaire : à régler dans l'inspecteur de Godot,Un dictionnaire : à régler dans l'inspecteur de Godot
-"Un dictionnaire — %s, et une valeur %s","Un dictionnaire — %s, et une valeur %s"
-Un fichier de ce nom existe déjà — rien n'a été écrit.,Un fichier de ce nom existe déjà — rien n'a été écrit.
-Un fichier du projet (filtre : %s),Un fichier du projet (filtre : %s)
-"Un matériau habille les cases de son code (exact, ou la famille pour un code numéroté : « P2 » hérite de « P »). Image carrée = mur répété ; image portrait = panneau posé au bas de la face ; surcouche transparente par-dessus.","Un matériau habille les cases de son code (exact, ou la famille pour un code numéroté : « P2 » hérite de « P »). Image carrée = mur répété ; image portrait = panneau posé au bas de la face ; surcouche transparente par-dessus."
-Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.,Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.
-"Un mot de cette liste, ou le vôtre : %s","Un mot de cette liste, ou le vôtre : %s"
-"Un mot de la liste, ou le vôtre","Un mot de la liste, ou le vôtre"
-Un niveau de ce nom existe déjà — rien n'a été écrit.,Un niveau de ce nom existe déjà — rien n'a été écrit.
-Un nombre de tours est atteint,Un nombre de tours est atteint
-"Un objet ÉQUIPABLE peut aussi aller au sac — c'est même ainsi qu'un objet maudit attend d'être porté : le filtre ne l'interdit pas, il ne le montre pas d'abord.","Un objet ÉQUIPABLE peut aussi aller au sac — c'est même ainsi qu'un objet maudit attend d'être porté : le filtre ne l'interdit pas, il ne le montre pas d'abord."
-"Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière.","Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière."
-"Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un pouvoir, avant même qu'il parte : sur un d100, une cible qui fait moins que sa RM n'est pas touchée du tout (les autres cibles du groupe, elles, le sont). Cela ne vaut que pour les capacités qui le demandent (boule de feu, souffle) : un soin n'en subit rien. En d20, un SORT passe en plus le concours de la résistance aux sorts, où le niveau et la pénétration de l'attaquant affrontent cette même RM.","Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un pouvoir, avant même qu'il parte : sur un d100, une cible qui fait moins que sa RM n'est pas touchée du tout (les autres cibles du groupe, elles, le sont). Cela ne vaut que pour les capacités qui le demandent (boule de feu, souffle) : un soin n'en subit rien. En d20, un SORT passe en plus le concours de la résistance aux sorts, où le niveau et la pénétration de l'attaquant affrontent cette même RM."
-"Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la pétrification, la mort subite, un drain. C'est le second chiffre du « MagicResist% » du bestiaire de Wizardry, celui qui ne sert JAMAIS aux sorts qui frappent (ceux-là se jouent sur la RM du dessus). Deux gardes : un état FAVORABLE ne se résiste jamais — c'est le catalogue qui le dit, et une bénédiction alliée passe donc toujours —, et un état que la créature se pose elle-même non plus (celui d'un objet porté, sa mort, l'intrigue que son patron lui repose).","Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la pétrification, la mort subite, un drain. C'est le second chiffre du « MagicResist% » du bestiaire de Wizardry, celui qui ne sert JAMAIS aux sorts qui frappent (ceux-là se jouent sur la RM du dessus). Deux gardes : un état FAVORABLE ne se résiste jamais — c'est le catalogue qui le dit, et une bénédiction alliée passe donc toujours —, et un état que la créature se pose elle-même non plus (celui d'un objet porté, sa mort, l'intrigue que son patron lui repose)."
-"Un pourcentage de chances qu'une attaque QUI FAIT UN JET DE TOUCHE rate automatiquement, sans que le dé soit lancé. Une capacité sans jet d'attaque (boule de feu, souffle) n'en subit rien ; en d100, ni un soin ni un renfort.","Un pourcentage de chances qu'une attaque QUI FAIT UN JET DE TOUCHE rate automatiquement, sans que le dé soit lancé. Une capacité sans jet d'attaque (boule de feu, souffle) n'en subit rien ; en d100, ni un soin ni un renfort."
-"Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins.","Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins."
-Un état,Un état
-Une créature arrive sur une case,Une créature arrive sur une case
-Une créature meurt,Une créature meurt
-Une fiche de ce nom existe déjà dans %s (%s) — rien n'a été écrit.,Une fiche de ce nom existe déjà dans %s (%s) — rien n'a été écrit.
-Une fiche de ce nom existe déjà dans %s — rien n'a été écrit.,Une fiche de ce nom existe déjà dans %s — rien n'a été écrit.
-Une liste d'entrées : chaque entrée porte ses clés et ses valeurs,Une liste d'entrées : chaque entrée porte ses clés et ses valeurs
-Une liste de listes — à régler dans l'inspecteur de Godot,Une liste de listes — à régler dans l'inspecteur de Godot
-Une liste de ressources de type %s,Une liste de ressources de type %s
-Une liste de valeurs (%s),Une liste de valeurs (%s)
-"Une nuit à la dure, sans lit ni feu. Les réserves reviennent, pas les blessures.","Une nuit à la dure, sans lit ni feu. Les réserves reviennent, pas les blessures."
-"Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre.","Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre."
-Une ressource de type %s,Une ressource de type %s
-"Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça.","Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça."
-Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit.,Une table de ce nom existe déjà à côté du niveau — rien n'a été écrit.
-Une valeur par ligne,Une valeur par ligne
-Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.,Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.
-Une zone est envahie,Une zone est envahie
-"Une zone se PEINT comme une brosse : choisissez-la (« Zone n°… »), puis clic gauche pour peindre la case, clic droit pour l'effacer. Le code de la case ne change pas. Les cases sans zone gardent la fiche de rencontre de l'étage.","Une zone se PEINT comme une brosse : choisissez-la (« Zone n°… »), puis clic gauche pour peindre la case, clic droit pour l'effacer. Le code de la case ne change pas. Les cases sans zone gardent la fiche de rencontre de l'étage."
-Usages par rencontre ou par jour — le nombre écrit sur la fiche,Usages par rencontre ou par jour — le nombre écrit sur la fiche
-Utilisable UNE SEULE FOIS pour toute la partie,Utilisable UNE SEULE FOIS pour toute la partie
-Valeurs permises : %s,Valeurs permises : %s
-Vert pomme,Vert pomme
-Vert tendre,Vert tendre
-Voie : %s,Voie : %s
-Volonté,Volonté
-"Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez.","Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
-Vous arrivez dans %s — %s.,Vous arrivez dans %s — %s.
-"Vous vous tenez à la porte « %s » : de là, vous pouvez rejoindre les lieux de la région.","Vous vous tenez à la porte « %s » : de là, vous pouvez rejoindre les lieux de la région."
-"Vrai : le placeable occupe la face que l'on regarde et bouche la vue (une porte, un autel massif). Faux : il est posé au sol.","Vrai : le placeable occupe la face que l'on regarde et bouche la vue (une porte, un autel massif). Faux : il est posé au sol."
-Wren (Machine de combat),Wren (Machine de combat)
-ZONES DE RENCONTRE,ZONES DE RENCONTRE
-Zone %d,Zone %d
-Zone de rencontre n°%d — %s,Zone de rencontre n°%d — %s
-Zoom +,Zoom +
-Zoom −,Zoom −
-actions mineures par tour,actions mineures par tour
-actions par tour,actions par tour
-après-midi,après-midi
-arbalète,arbalète
-arme d'hast,arme d'hast
-armes : ,armes : 
-arène de mise au point,arène de mise au point
-attaque %s,attaque %s
-attaque (par famille d'arme),attaque (par famille d'arme)
-attaque des sorts,attaque des sorts
-aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide.,aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide.
-aucun effet,aucun effet
-aucun emplacement n%d,aucun emplacement n%d
-aucun malus,aucun malus
-aucun trésor,aucun trésor
-aucun trésor (les coffres ne donneront rien),aucun trésor (les coffres ne donneront rien)
-aucun trésor propre,aucun trésor propre
-aucune arme,aucune arme
-aucune classe dans « %s »,aucune classe dans « %s »
-aucune race dans « %s »,aucune race dans « %s »
-aucune répartition,aucune répartition
-butin caché (fouille %d),butin caché (fouille %d)
-bâton,bâton
-categorie = ,categorie = 
-cette fiche,cette fiche
-"champ, et un état nouveau apparaît ici tout seul.","champ, et un état nouveau apparaît ici tout seul."
-chance %d %%,chance %d %%
-classe. C'est un défaut de DONNÉES — corriger la fiche (`classe_parente`) ou la liste de la classe.,classe. C'est un défaut de DONNÉES — corriger la fiche (`classe_parente`) ou la liste de la classe.
-classes : ,classes : 
-code %s,code %s
-compétences ,compétences 
-contre %s,contre %s
-contre tous types,contre tous types
-d100 (J-RPG),d100 (J-RPG)
-d20 (3e édition),d20 (3e édition)
-d20 (4e édition),d20 (4e édition)
-d20 (5e édition),d20 (5e édition)
-de plus,de plus
-de type %s (un nombre négatif est un malus),de type %s (un nombre négatif est un malus)
-des dons à choisir,des dons à choisir
-des emplacements de sorts,des emplacements de sorts
-des sorts à connaître,des sorts à connaître
-dons : ,dons : 
-dégâts (par famille d'arme),dégâts (par famille d'arme)
-dés de vie ,dés de vie 
-emplacements ,emplacements 
-en recharge (%d %%),en recharge (%d %%)
-entraînement %d po,entraînement %d po
-entrée du donjon,entrée du donjon
-est l'identifiant tant qu'aucun .tres ne le porte.,est l'identifiant tant qu'aucun .tres ne le porte.
-et les cases déjà cochées gardent leur coche.,et les cases déjà cochées gardent leur coche.
-"ex. #CRYPTE, P2, #NICHE","ex. #CRYPTE, P2, #NICHE"
-ex. 1d16+4 (vide = rien),ex. 1d16+4 (vide = rien)
-ex. 3d6*10,ex. 3d6*10
-ex. AUTEL,ex. AUTEL
-ex. Autel de la crypte,ex. Autel de la crypte
-ex. Mur de crypte,ex. Mur de crypte
-ex. cryptes_niveau_2,ex. cryptes_niveau_2
-filtrer ces %d mots…,filtrer ces %d mots…
-fléau,fléau
-gardien : %d groupe(s),gardien : %d groupe(s)
-hors règles,hors règles
-insensible à ,insensible à 
-jet de %s à %d %% à chaque tic,jet de %s à %d %% à chaque tic
-jusqu'à %d attaques,jusqu'à %d attaques
-laisse %s de côté,laisse %s de côté
-"libre (un nombre, une formule, une table…)","libre (un nombre, une formule, une table…)"
-lieu déjà connu,lieu déjà connu
-liste de %d élément(s),liste de %d élément(s)
-magie mixte,magie mixte
-magie par sa voie,magie par sa voie
-magie à emplacements,magie à emplacements
-magie à mana,magie à mana
-manqué,manqué
-maîtrise d'armes,maîtrise d'armes
-montée au centre d'entraînement,montée au centre d'entraînement
-montée au repos,montée au repos
-montée au repos (campement ou auberge),montée au repos (campement ou auberge)
-"montée immédiate, dès que l'XP suffit","montée immédiate, dès que l'XP suffit"
-niveau max %d,niveau max %d
-niveau maximum,niveau maximum
-niveaux %d–%d,niveaux %d–%d
-"nom du fichier, sans « .tres »","nom du fichier, sans « .tres »"
-objet non modifiable ici,objet non modifiable ici
-or %d–%d,or %d–%d
-or %s,or %s
-or en dés %s,or en dés %s
-ou de,ou de
-par tour,par tour
-pas de magie,pas de magie
-piège,piège
-poids de la capacité : %d,poids de la capacité : %d
-protège,protège
-prépare %s,prépare %s
-prérequis ,prérequis 
-prêt,prêt
-pénalité main secondaire,pénalité main secondaire
-pénétration des sorts,pénétration des sorts
-qté,qté
-recharge %d %%,recharge %d %%
-repos au jet,repos au jet
-repos au jet (+ modificateur de Constitution),repos au jet (+ modificateur de Constitution)
-repos au pourcentage,repos au pourcentage
-règles ,règles 
-réessai dans %s,réessai dans %s
-réglé ici (%d sur la capacité),réglé ici (%d sur la capacité)
-répartition de points,répartition de points
-rés. ,rés. 
-résistance (de son type),résistance (de son type)
-résistance aux sorts,résistance aux sorts
-résistance aux états,résistance aux états
-résistance physique,résistance physique
-résistance à la magie,résistance à la magie
-résistance élémentaire,résistance élémentaire
-sacré,sacré
-sans ,sans 
-sans fiche de rencontre (repli sur celle de l'étage),sans fiche de rencontre (repli sur celle de l'étage)
-sans fichier,sans fichier
-sans or,sans or
-sauvegarde ,sauvegarde 
-sauvegarde de %s DD %d à chaque tic,sauvegarde de %s DD %d à chaque tic
-sauvegardes contre certains types,sauvegardes contre certains types
-score passif %d %% contre %d %%,score passif %d %% contre %d %%
-se dégrade,se dégrade
-se renforce,se renforce
-selon la classe:%d,selon la classe:%d
-slot n%d,slot n%d
-son pouvoir,son pouvoir
-"stratégique (d100, sans initiative)","stratégique (d100, sans initiative)"
-suivre la capacité,suivre la capacité
-systeme = ,systeme = 
-système inconnu,système inconnu
-table de %d entrée(s),table de %d entrée(s)
-tant que la rencontre dure,tant que la rencontre dure
-tirage de %s (%d groupe(s)),tirage de %s (%d groupe(s))
-tirage de dés,tirage de dés
-tous les jets,tous les jets
-toute sa liste de sorts,toute sa liste de sorts
-toutes les %s,toutes les %s
-toutes les caractéristiques,toutes les caractéristiques
-toutes les résistances,toutes les résistances
-toutes les sauvegardes,toutes les sauvegardes
-un mot du menu,un mot du menu
-une clé libre,une clé libre
-une clé qui ne se change pas ici,une clé qui ne se change pas ici
-une ressource de type %s,une ressource de type %s
-vitesse en cases,vitesse en cases
-"« %s » a des modifications non enregistrées.
-Les abandonner pour ouvrir « %s » ?","« %s » a des modifications non enregistrées.
-Les abandonner pour ouvrir « %s » ?"
-"« %s » a des modifications non enregistrées.
-Les abandonner pour passer à la famille « %s » ?","« %s » a des modifications non enregistrées.
-Les abandonner pour passer à la famille « %s » ?"
-"« %s » a des modifications non enregistrées.
-Les abandonner pour écrire « %s.tres » ?","« %s » a des modifications non enregistrées.
+ADVERSAIRE_ATTAQUES_TEXT,%d attaques
+ADVERSAIRE_DEGATS_DE_L_ATTAQUE_TEXT, dégâts
+ADVERSAIRE_ETATS_TEXT,[b]ÉTATS[/b]  
+ADVERSAIRE_RESISTANCES_TEXT_DIS,DIS %d%%
+ADVERSAIRE_RESISTANCES_TEXT_RM,RM %d%%
+ADVERSAIRE_RESISTANCES_TEXT_RM_ETATS,RM états %d%%
+ADVERSAIRE_SECTION_ATTAQUES_TITLE,ATTAQUES & CAPACITÉS
+ADVERSAIRE_SECTION_CARACTERISTIQUES_TITLE,CARACTÉRISTIQUES
+ADVERSAIRE_SECTION_HP_TITLE,hp
+ADVERSAIRE_SECTION_RESISTANCES_TITLE,RÉSISTANCES
+AFFIXE_ENRICHIR_AVEC_JOURNAL_TEXT,Nom : %s
+ALIGNEMENT_EVIL_TEXT,Mauvais
+ALIGNEMENT_GOOD_TEXT,Bon
+ALIGNEMENT_NEUTRAL_TEXT,Neutre
+ARTISANAT_TEXTE_COUTS_VIDE_TEXT,rien
+BONUS_BONUS_DES_OBJETS_TEXT_CONTRE_TYPES,contre tous types
+BONUS_MODIFICATEUR_CONTRE_TYPE_TEXT,contre %s
+CAPACITE_VALIDATE_PROPERTY_TEXT_BOULE_FEU,Boule de feu
+CAPACITE_VALIDATE_PROPERTY_TEXT_INFLIGE_DEGATS,Inflige des dégâts de feu à un groupe d'ennemis.
+CARACTERISTIQUE_AGILITE_TEXT,Agilité
+CARACTERISTIQUE_CHANCE_TEXT,Chance
+CARACTERISTIQUE_CONSTITUTION_TEXT,Constitution
+CARACTERISTIQUE_DEXTERITE_TEXT,Dextérité
+CARACTERISTIQUE_FORCE_TEXT,Force
+CARACTERISTIQUE_INTELLIGENCE_TEXT,Intelligence
+CARACTERISTIQUE_MENTAL_TEXT,Mental
+CARACTERISTIQUE_SAGESSE_TEXT,Sagesse
+CARACTERISTIQUE_SRPG_AGILITE_TEXT,Speed
+CARACTERISTIQUE_SRPG_CONSTITUTION_TEXT,Defense
+CARACTERISTIQUE_SRPG_DEXTERITE_TEXT,Skill
+CARACTERISTIQUE_STAT_10_TEXT,Réserve 2
+CARACTERISTIQUE_STAT_9_TEXT,Réserve 1
+CATALOGUE_CAPACITE_IDENTITE_TEXT,categorie = 
+CATALOGUE_CAPACITE_IDENTITE_TEXT_3,systeme = 
+CATALOGUE_FAMILLES_TEXT_ARTISANAT,Artisanat
+CATALOGUE_FAMILLES_TEXT_COMPETENCES,Compétences
+CATALOGUE_FAMILLES_TEXT_CONFIGURATION_PARTIE,Configuration de partie
+CATALOGUE_FAMILLES_TEXT_CREATURES_MONSTRES,Créatures (monstres)
+CATALOGUE_FAMILLES_TEXT_DONS_SIGNES,Dons (signes de chance)
+CATALOGUE_FAMILLES_TEXT_EFFETS_BRIQUES,Effets (briques d'un pouvoir)
+CATALOGUE_FAMILLES_TEXT_ETAGES_DONJON,Étages de donjon
+CATALOGUE_FAMILLES_TEXT_ETATS_STATUTS,États (statuts)
+CATALOGUE_FAMILLES_TEXT_EVENEMENTS_VOYAGE,Événements de voyage
+CATALOGUE_FAMILLES_TEXT_LIEUX_SITES,Lieux (sites)
+CATALOGUE_FAMILLES_TEXT_MATERIAUX_IMAGES,Matériaux (images des codes de donjon)
+CATALOGUE_FAMILLES_TEXT_MISSIONS_CARTES,Missions (cartes stratégiques)
+CATALOGUE_FAMILLES_TEXT_PERSONNAGES_ROSTER,Personnages (roster)
+CATALOGUE_FAMILLES_TEXT_PLACEABLES_MOBILIER,Placeables (mobilier de donjon)
+CATALOGUE_FAMILLES_TEXT_QUETES,Quêtes
+CATALOGUE_FAMILLES_TEXT_REGIONS,Régions
+CATALOGUE_FAMILLES_TEXT_RESSOURCES_CAMP,Ressources de camp
+CATALOGUE_FAMILLES_TEXT_SACREMENTS,Sacrements
+CATALOGUE_FAMILLES_TEXT_TABLES_RENCONTRES,Tables de rencontres
+CATALOGUE_FAMILLES_TEXT_TERRAINS_COMBAT,Terrains de combat
+CATALOGUE_FAMILLES_TEXT_TRESORS,Trésors
+CATALOGUE_FAMILLES_TEXT_TYPES_TERRAIN,Types de terrain
+CATALOGUE_FAMILLE_AFFIXES_TEXT,Affixes
+CATALOGUE_FAMILLE_BOUTIQUES_TEXT,Boutiques
+CATALOGUE_FAMILLE_CLASSES_TEXT,Classes
+CATALOGUE_FAMILLE_POUVOIRS_TEXT,Pouvoirs
+CATALOGUE_FAMILLE_RACES_TEXT,Races
+CATALOGUE_FAMILLE_SORTS_TEXT,Sorts
+COMMON_ABANDONNER_TEXT,Abandonner
+COMMON_ACHETER_TEXT,Acheter
+COMMON_ANNULER_TEXT,Annuler
+COMMON_APTITUDE_TEXT,Aptitude
+COMMON_ATTAQUE_TEXT,Attaque
+COMMON_ATT_SORTS_TEXT,Att. sorts
+COMMON_ATT_TEXT,Att
+COMMON_AUBERGE_TEXT,Auberge
+COMMON_AUCUNE_EQUIPE_ACTIVE_TIP,Aucune équipe active.
+COMMON_AUCUNE_FICHE_TEXT,Aucune fiche.
+COMMON_AUCUNE_MINUSCULE_TEXT,aucune
+COMMON_AUCUNE_PARTIE_EN_COURS_TEXT,Aucune partie en cours
+COMMON_AUCUNE_TEXT,Aucune
+COMMON_AUCUNE_TIRET_TEXT,— aucune —
+COMMON_AUCUN_LIEU_SELECTIONNE_TEXT,Aucun lieu sélectionné
+COMMON_AUCUN_MALUS_TEXT,aucun malus
+COMMON_AUCUN_MINUSCULE_TEXT,aucun
+COMMON_AUCUN_TEXT,Aucun
+COMMON_AUCUN_TIRET_TEXT,— aucun —
+COMMON_CAMP_TEXT,Camp
+COMMON_CARTE_DU_MONDE_TEXT,Carte du monde
+COMMON_CATALOGUE_TEXT,Catalogue
+COMMON_CA_TEXT,CA
+COMMON_CENTRE_D_ENTRAINEMENT_TEXT,Centre d'entraînement
+COMMON_CET_OBJET_N_EXISTE_PAS_TEXT,Cet objet n'existe pas.
+COMMON_CHARGER_UNE_PARTIE_TEXT,Charger une partie
+COMMON_CHOISIR_TEXT,Choisir
+COMMON_CHOISIR_UNE_CREATURE_TEXT,(choisir une créature)
+COMMON_CLIC_POUR_CONTINUER_TEXT,▼ clic pour continuer
+COMMON_COMBATTRE_TEXT,Combattre
+COMMON_COMPETENCES_APTITUDES_TEXT,Compétences & Aptitudes
+COMMON_COMPETENCE_TEXT,Compétence
+COMMON_CONFIRMER_TEXT,Confirmer
+COMMON_CONTINUER_L_EXPLORATION_TEXT,Continuer l'exploration
+COMMON_CONTRATS_TEXT,Contrats
+COMMON_COPIER_TEXT,Copier
+COMMON_CREER_TEXT,Créer
+COMMON_DEFENSE_TEXT,Défense
+COMMON_DEGATS_TEXT,Dégâts
+COMMON_DEGATS_TEXT_2,dégâts
+COMMON_DEGAT_TEXT,dégât
+COMMON_DIVERS_TEXT,Divers
+COMMON_DONNER_TEXT,Donner
+COMMON_DON_MINUSCULE_TEXT,don
+COMMON_DON_TEXT,Don
+COMMON_DUREE_HEURES_MINUTES_TEXT,%d h %02d
+COMMON_DUREE_HEURES_TEXT,%d h
+COMMON_DUREE_JOURS_HEURES_TEXT,%d j %d h
+COMMON_DUREE_JOURS_TEXT,%d j
+COMMON_ENREGISTREE_TEXT,●  enregistrée
+COMMON_ENREGISTRER_LA_FICHE_TEXT,Enregistrer la fiche
+COMMON_ENREGISTRER_TEXT,Enregistrer
+COMMON_ENTRER_TEXT,Entrer
+COMMON_EQUIPER_TEXT,Équiper
+COMMON_ET_TEXT,et
+COMMON_FABRIQUER_TEXT,Fabriquer
+COMMON_FAIBLE_TEXT,faible
+COMMON_FAVORABLE_TEXT,favorable
+COMMON_FERMER_TEXT,Fermer
+COMMON_FIN_DU_TOUR_TEXT,Fin du tour
+COMMON_FORT_TEXT,fort
+COMMON_GERER_TEXT,Gérer…
+COMMON_INCONNUE_TEXT,Inconnue
+COMMON_INCONNU_TEXT,Inconnu
+COMMON_JETER_TEXT,Jeter
+COMMON_JOURNAL_DES_QUETES_TEXT,Journal des quêtes
+COMMON_JOUR_1_8_H_MATIN_TEXT,Jour 1 — 8 h (matin)
+COMMON_LANCER_TEXT,Lancer
+COMMON_LEGERE_TEXT,Légère
+COMMON_MAG_TEXT,Mag
+COMMON_MARCHANDISES_TEXT,Marchandises
+COMMON_MARCHAND_TEXT,Marchand
+COMMON_MDF_TEXT,Mdf
+COMMON_MODIFIE_NON_ENREGISTRE_TEXT,●  MODIFIÉ — non enregistré
+COMMON_MORT_TEXT,Mort
+COMMON_NIVEAU_TEXT,Niveau
+COMMON_NIV_TEXT,Niv
+COMMON_NOM_DE_L_EQUIPE_TEXT,Nom de l'équipe...
+COMMON_NOM_TEXT,Nom
+COMMON_NON_TEXT,Non
+COMMON_OBJETS_TEXT,Objets
+COMMON_OPTIONS_TEXT,Options
+COMMON_OR_0_PO_TEXT,Or : 0 po
+COMMON_OUI_ABANDONNER_TEXT,"Oui, abandonner"
+COMMON_OUI_TEXT,Oui
+COMMON_PAYER_TEXT,Payer
+COMMON_PERSONNAGE_INCONNU_TEXT,Personnage inconnu.
+COMMON_PLURIEL_TEXT,s
+COMMON_PRENDRE_TEXT,Prendre
+COMMON_PREPARER_LES_SORTS_TEXT,Préparer les sorts…
+COMMON_PV_TEXT,PV
+COMMON_QTE_TEXT,qté
+COMMON_QUELQUE_PART_TEXT,quelque part
+COMMON_QUELQU_UN_TEXT,quelqu'un
+COMMON_QUITTER_SANS_SAUVEGARDER_TEXT,Quitter sans sauvegarder
+COMMON_QUITTER_TEXT,Quitter
+COMMON_RANG_ORDINAL_TEXT,%de
+COMMON_RANG_PREMIER_TEXT,1er
+COMMON_RATE_TEXT,Raté
+COMMON_RECRUTER_TEXT,Recruter
+COMMON_RELANCER_TEXT,Relancer
+COMMON_RENDRE_TEXT,Rendre
+COMMON_RENOMMER_TEXT,Renommer
+COMMON_RENONCER_TEXT,Renoncer
+COMMON_REPRENDRE_TEXT,Reprendre
+COMMON_RESISTANCE_TEXT,Résistance
+COMMON_RESTER_TEXT,Rester
+COMMON_RETIRER_TEXT,Retirer
+COMMON_RETOURNER_A_L_ARENE_TEXT,Retourner à l'arène
+COMMON_RETOURNER_EN_VILLE_TEXT,Retourner en ville
+COMMON_RETOUR_AU_HUB_TEXT,Retour au hub
+COMMON_RETOUR_TEXT,Retour
+COMMON_REUSSI_TEXT,réussi
+COMMON_RIEN_A_SIGNALER_TEXT,Rien à signaler.
+COMMON_RM_ETATS_TEXT,RM états
+COMMON_SANS_FICHIER_TEXT,sans fichier
+COMMON_SAUVEGARDER_ET_QUITTER_TEXT,Sauvegarder et quitter
+COMMON_SAUVEGARDER_TEXT,Sauvegarder
+COMMON_SE_CACHER_TEXT,Se cacher
+COMMON_SORTS_CAPACITES_TEXT,Sorts & Capacités
+COMMON_SORT_MINUSCULE_TEXT,sort
+COMMON_SORT_TEXT,Sort
+COMMON_SUBI_TEXT,subi
+COMMON_SUPPRIMER_TEXT,Supprimer
+COMMON_SUR_PLACE_TEXT,sur place
+COMMON_TEMPLE_TEXT,Temple
+COMMON_TERMINER_TEXT,Terminer
+COMMON_TOMBE_TEXT,TOMBÉ
+COMMON_TOUS_TEXT,Tous
+COMMON_TP_TEXT,TP
+COMMON_UTILISER_TEXT,Utiliser
+COMMON_VALIDER_TEXT,Valider
+COMMON_VENDRE_TEXT,Vendre
+COMMON_VICTOIRE_TEXT,VICTOIRE !
+COMMON_VIDE_TIRET_TEXT,— vide —
+COMMON_VOYAGER_TEXT,Voyager
+CONST_NOM_CIBLE_EFFET_TEXT_10,résistance (de son type)
+CONST_NOM_CIBLE_EFFET_TEXT_ABSORPTION,absorption
+CONST_NOM_CIBLE_EFFET_TEXT_ACTIONS_MINEURES,actions mineures par tour
+CONST_NOM_CIBLE_EFFET_TEXT_ACTIONS_TOUR,actions par tour
+CONST_NOM_CIBLE_EFFET_TEXT_ATTAQUE_FAMILLE,attaque (par famille d'arme)
+CONST_NOM_CIBLE_EFFET_TEXT_ATTAQUE_SORTS,attaque des sorts
+CONST_NOM_CIBLE_EFFET_TEXT_CARACTERISTIQUES,toutes les caractéristiques
+CONST_NOM_CIBLE_EFFET_TEXT_DD_SORTS,DD des sorts
+CONST_NOM_CIBLE_EFFET_TEXT_DEGATS_FAMILLE,dégâts (par famille d'arme)
+CONST_NOM_CIBLE_EFFET_TEXT_DISSIMULATION,dissimulation
+CONST_NOM_CIBLE_EFFET_TEXT_FATIGUE,fatigue
+CONST_NOM_CIBLE_EFFET_TEXT_JETS,tous les jets
+CONST_NOM_CIBLE_EFFET_TEXT_MAITRISE_ARMES,maîtrise d'armes
+CONST_NOM_CIBLE_EFFET_TEXT_MANA,mana
+CONST_NOM_CIBLE_EFFET_TEXT_MATT,MATT
+CONST_NOM_CIBLE_EFFET_TEXT_MDEF,MDEF
+CONST_NOM_CIBLE_EFFET_TEXT_PENALITE_MAIN,pénalité main secondaire
+CONST_NOM_CIBLE_EFFET_TEXT_PENETRATION_SORTS,pénétration des sorts
+CONST_NOM_CIBLE_EFFET_TEXT_PV_TEMPORAIRES,PV temporaires
+CONST_NOM_CIBLE_EFFET_TEXT_REFLEXES,Réflexes
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCES,toutes les résistances
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_ELEMENTAI,résistance élémentaire
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_ETATS,résistance aux états
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_MAGIE,résistance à la magie
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_PHYSIQUE,résistance physique
+CONST_NOM_CIBLE_EFFET_TEXT_RESISTANCE_SORTS,résistance aux sorts
+CONST_NOM_CIBLE_EFFET_TEXT_SAUVEGARDES,toutes les sauvegardes
+CONST_NOM_CIBLE_EFFET_TEXT_SAUVEGARDES_CONTRE,sauvegardes contre certains types
+CONST_NOM_CIBLE_EFFET_TEXT_STAMINA,stamina
+CONST_NOM_CIBLE_EFFET_TEXT_VIGUEUR,Vigueur
+CONST_NOM_CIBLE_EFFET_TEXT_VITESSE_CASES,vitesse en cases
+CONST_NOM_CIBLE_EFFET_TEXT_VOLONTE,Volonté
+CONST_NOM_COUT_TEXT_ATWILL,À volonté
+CONST_NOM_COUT_TEXT_DAILY,Par jour
+CONST_NOM_COUT_TEXT_DEFAUT,Aucun (gratuit)
+CONST_NOM_COUT_TEXT_ENCOUNTER,Par rencontre
+CONST_NOM_COUT_TEXT_MP,Réserve magique
+CONST_NOM_COUT_TEXT_RECHARGE,Recharge (dé)
+CONST_NOM_COUT_TEXT_SLOT,Emplacement de sort
+CONST_NOM_DEFENSE_TEXT_DEF,Déf
+CONST_NOM_EDITION_TEXT_EDITION_3,d20 (3e édition)
+CONST_NOM_EDITION_TEXT_EDITION_4,d20 (4e édition)
+CONST_NOM_EDITION_TEXT_EDITION_5,d20 (5e édition)
+CONST_NOM_GABARIT_TEXT_ENORME,Énorme
+CONST_NOM_GABARIT_TEXT_GIGANTESQUE,Gigantesque
+CONST_NOM_GABARIT_TEXT_GRANDE,Grande
+CONST_NOM_GABARIT_TEXT_MOYENNE,Moyenne
+CONST_NOM_GABARIT_TEXT_PETITE,Petite
+CONST_NOM_GABARIT_TEXT_TRES_PETITE,Très petite
+CONST_NOM_GROUPE_TEXT_ARCANE,Classes arcane
+CONST_NOM_GROUPE_TEXT_ARCANE_DIVINE,Classes arcanes ou divines
+CONST_NOM_GROUPE_TEXT_DIVINE,Classes divines
+CONST_NOM_GROUPE_TEXT_EXPERT,Classes expertes
+CONST_NOM_GROUPE_TEXT_EXPERT_ARCANE,Classes expertes ou arcanes
+CONST_NOM_GROUPE_TEXT_EXPERT_DIVINE,Classes expertes ou divines
+CONST_NOM_GROUPE_TEXT_HEAVY,Armures lourdes
+CONST_NOM_GROUPE_TEXT_LIGHT,Armures légères
+CONST_NOM_GROUPE_TEXT_MARTIAL,Classes martiales
+CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE,Classes martiales ou arcanes
+CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE_DIVINE,"Classes martiales, arcanes ou divines"
+CONST_NOM_GROUPE_TEXT_MARTIAL_ARCANE_EXPERT,"Classes martiales, arcanes ou expertes"
+CONST_NOM_GROUPE_TEXT_MARTIAL_DIVINE,Classes martiales ou divines
+CONST_NOM_GROUPE_TEXT_MARTIAL_EXPERT,Classes martiales ou expertes
+CONST_NOM_GROUPE_TEXT_MARTIAL_EXPERT_DIVINE,"Classes martiales, expertes ou divines"
+CONST_NOM_GROUPE_TEXT_MEDIUM,Armures intermédiaires
+CONST_NOM_GROUPE_TEXT_SIMPLE,Armes simples
+CONST_NOM_GROUPE_TEXT_WAR,Armes de guerre
+CONST_NOM_MATIERE_TEXT_ADAMANTINE,Adamantine
+CONST_NOM_MATIERE_TEXT_ARGENT,Argentée
+CONST_NOM_METHODE_CARACTERISTIQUES_TEXT,inconnue
+CONST_NOM_MODE_MONTEE_TEXT,montée au repos
+CONST_NOM_MODE_TEXT_HARDCORE,HARDCORE
+CONST_NOM_MODE_TEXT_MANUEL,MANUEL
+CONST_NOM_PUISSANCE_TEXT_DEFAUT,Standard
+CONST_NOM_PUISSANCE_TEXT_ELEVEE,Élevée
+CONST_NOM_PUISSANCE_TEXT_HEROIQUE,Héroïque
+CONST_NOM_RARETE_TEXT_ARTEFACT,Artefact
+CONST_NOM_RARETE_TEXT_COMMUN,Commun
+CONST_NOM_RARETE_TEXT_DIVIN,Divin
+CONST_NOM_RARETE_TEXT_EPIQUE,Épique
+CONST_NOM_RARETE_TEXT_LEGENDAIRE,Légendaire
+CONST_NOM_RARETE_TEXT_MYTHIQUE,Mythique
+CONST_NOM_RARETE_TEXT_RARE,Rare
+CONST_NOM_REPOS_TYPE_TEXT,repos au jet
+CONST_NOM_RESERVE_MAGIE_TEXT_MP,MP
+CONST_NOM_RESERVE_SP_TEXT,SP
+CONST_NOM_TELEPORTATION_TEXT_DEFAUT,aucune
+CONST_NOM_TELEPORTATION_TEXT_ENTREE_DONJON,entrée du donjon
+CONST_NOM_TELEPORTATION_TEXT_SITE_CONNU,lieu déjà connu
+CROISSANCE_RESUME_TEXT,%d point%s à répartir à chaque niveau
+CROISSANCE_RESUME_TEXT_2,%s %s par niveau
+CROISSANCE_RESUME_TEXT_2_2,%d point%s à répartir tous les %d niveaux
+DEBUG_ATELIER_TEXT,Atelier — %s (debug)
+DEBUG_BASCULE_TEXT,Afficher sous la souris
+DEBUG_BASCULE_TIP,"Affiche les coordonnées de la carte, en pixels, sous la souris. Un clic sur la carte les copie : c'est le couple à coller dans position_carte (un lieu) ou depart (une porte)."
+DEBUG_COMBAT_BOUTON_ATELIER_TEXT,Préparer
+DEBUG_COMBAT_BOUTON_ATELIER_TIP,"Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche"
+DEBUG_COMBAT_BOUTON_FICHE_TEXT,Fiche
+DEBUG_COMBAT_BOUTON_FICHE_TIP,Ouvrir la fiche de ce qui est choisi ici
+DEBUG_COMBAT_ECRAN_TEXT_SINON,"Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici."
+DEBUG_COMBAT_ECRAN_TEXT_VOS_CHOIX,"Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez."
+DEBUG_COMBAT_ENTREES_TEXT,— au hasard —
+DEBUG_COMBAT_ENTREE_TEXT_RENCONTRE,rencontre
+DEBUG_COMBAT_ESSAI_TEXT_CHOISISSEZ_MOINS,Choisissez au moins un monstre (colonne de droite).
+DEBUG_COMBAT_ESSAI_TEXT_EMPTY,Choisissez au moins un personnage (colonne de gauche).
+DEBUG_COMBAT_ESSAI_TEXT_ESSAI_MISE,Essai (mise au point)
+DEBUG_COMBAT_ESSAI_TEXT_TROP_EQUIPES,Trop d'équipes en jeu : terminez d'abord un essai en cours.
+DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE,"CARTE (elle donne ses places, ses ennemis et son plateau)"
+DEBUG_COMBAT_INTERFACE_TEXT_CONFIGURATION_SYSTEM,"CONFIGURATION (système, classes, races, roster, monstres)"
+DEBUG_COMBAT_INTERFACE_TEXT_EQUIPE,ÉQUIPE
+DEBUG_COMBAT_INTERFACE_TEXT_LANCER_COMBAT,LANCER LE COMBAT
+DEBUG_COMBAT_INTERFACE_TEXT_MISSION_APPORTE,"MISSION (elle apporte sa carte, ses deux camps et son objectif)"
+DEBUG_COMBAT_INTERFACE_TEXT_MODE_ESSAI,"MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)"
+DEBUG_COMBAT_INTERFACE_TEXT_MONSTRES,MONSTRES
+DEBUG_COMBAT_INTERFACE_TEXT_NB,Nb
+DEBUG_COMBAT_INTERFACE_TEXT_PREPARER_SORTS,Préparer les sorts
+DEBUG_COMBAT_INTERFACE_TEXT_RENCONTRE_GARNIT,RENCONTRE (garnit les emplacements d'un coup)
+DEBUG_COMBAT_INTERFACE_TEXT_REPOSER_MEMORISER,Se reposer (mémoriser)
+DEBUG_COMBAT_INTERFACE_TEXT_SELON_CONFIGURATION,Selon la configuration
+DEBUG_COMBAT_INTERFACE_TEXT_SORTS_ARENE,Sorts de l'arène :
+DEBUG_COMBAT_INTERFACE_TIP,Nombre de créatures regroupées sous ce pion (mode tactique)
+DEBUG_COMBAT_INTERFACE_TIP_APPLIQUER_LISTE,Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai).
+DEBUG_COMBAT_INTERFACE_TIP_CHOISIR_SORTS,Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai).
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE,"Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_COMBAT,"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_IMPOSE,"Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_MONSTRES,"Mode %s : %d monstres et %d héros au plus, sans réglage possible."
+DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_QUANTITES,"Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum)."
+DEBUG_COMBAT_REJOUER_LA_PREPARATION_TEXT,Niveau changé — pièce(s) refusée(s) à ce niveau : %s
+DEBUG_COMBAT_SELECTEUR_DE_NIVEAU_TIP,Niveau visé : l'arène y amène le combattant (jamais vers le bas)
+DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_ATELIER_EMPLACEMENT,"Atelier — %s   (%s, emplacement %d)"
+DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_CHOISISSEZ_ABORD,Choisissez d'abord une fiche sur cette ligne.
+DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_EQUIPE,équipe
+DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_MONSTRES,monstres
+DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_ARENE_MISE,arène de mise au point
+DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_EMPTY,Choisissez d'abord au moins une fiche dans la colonne de gauche.
+DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_PERSONNE_PREPARER,Personne à préparer ici : il faut une fiche dont la classe exige la mémorisation des sorts.
+DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_PREPARATION_SORTS,Préparation des sorts ouverte : la liste choisie s'appliquera au prochain repos de l'arène.
+DEBUG_COMBAT_SUR_BOUTON_REPOS_TEXT_REPOS_ARENE,Repos d'arène : la préparation des sorts est appliquée aux fiches de gauche (essai seulement).
+DEBUG_COMBAT_SUR_ENTREE_CHOISIE_TEXT_INDEX,tirage de %s (%d groupe(s))
+DEBUG_COMBAT_SUR_ENTREE_CHOISIE_TEXT_RENCONTRE_CHARGEE,Rencontre chargée : %s
+DEBUG_DONJON_TEXT_ALLER_ETAGE,"  Aller à (x, y, étage)"
+DEBUG_DONJON_TEXT_DONJON_ETAGE,"— %s (Donjon, %d étage·s)"
+DEBUG_DONJON_TEXT_EMPTY,  ⚠️ Aucun étage déclaré : il n'y a rien à ouvrir.
+DEBUG_DONJON_TEXT_ENTREE,  Entrée — %s
+DEBUG_DONJON_TEXT_ETAGE_ABREGE,ét.
+DEBUG_EDITEUR_LIBELLE_CAPACITE_TEXT_NOTE,", rituel"
+DEBUG_EDITEUR_METTRE_AU_NIVEAU_TEXT_NIVEAU_VISE,%s : niveau %d → %d.
+DEBUG_EDITEUR_METTRE_AU_NIVEAU_TEXT_SINON,%s reste au niveau %d — une montée ne se défait pas.
+DEBUG_EDITEUR_OBJETS_A_AJOUTER_TEXT,— rien dans le catalogue —
+DEBUG_EDITEUR_OUVRIR_TEXT,Atelier — %s
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_AJOUTER,Ajouter
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CAPACITE,Capacité
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CAPACITES_CATALOGUE,"CAPACITÉS — le catalogue, puis le coût et les usages DE CE PORTEUR"
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CONNUES,Connues
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_COUT_USAGES,"Le coût et les usages s'écrivent sur la FICHE, jamais sur la capacité : le même pouvoir peut donc être « à volonté » pour l'un et « 1 par jour » pour l'autre."
+DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_RETIRER_FICHE,Retirer de la fiche
+DEBUG_EDITEUR_SECTION_CAPACITES_TIP,Usages par rencontre ou par jour — le nombre écrit sur la fiche
+DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TEXT_CARACTERISTIQUES_BAS,"CARACTÉRISTIQUES — la BASE, celle que la race et la classe modifient"
+DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TEXT_ECRIVENT_BASE,"Les « − » et « + » écrivent la base de la fiche, un cran à la fois. Le total — objets, états et dons compris — s'affiche à côté quand il diffère : c'est LUI qui se jette."
+DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TIP_CRAN,Un cran de plus
+DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TIP_CRAN_MOINS,Un cran de moins
+DEBUG_EDITEUR_SECTION_DISSIMULATION_TEXT_DISSIMULATION_CONCEA,"DISSIMULATION — le « concealment », pendant offensif de la RM"
+DEBUG_EDITEUR_SECTION_DISSIMULATION_TEXT_POURCENTAGE_CHANCES,"Un pourcentage de chances qu'une attaque QUI FAIT UN JET DE TOUCHE rate automatiquement, sans que le dé soit lancé. Une capacité sans jet d'attaque (boule de feu, souffle) n'en subit rien ; en d100, ni un soin ni un renfort."
+DEBUG_EDITEUR_SECTION_EQUIPEMENT_TEXT_EQUIPEMENT_OBJET,ÉQUIPEMENT — un objet par emplacement
+DEBUG_EDITEUR_SECTION_EQUIPEMENT_TEXT_SEULS_OBJETS,"Seuls les objets de CE type sont proposés, plus « — vide — » qui déséquipe. Les règles de la fiche s'appliquent : une arme à deux mains libère les deux mains, un objet maudit refuse de partir."
+DEBUG_EDITEUR_SECTION_ETATS_TEXT_COURS,En cours (%d)
+DEBUG_EDITEUR_SECTION_ETATS_TEXT_ETATS_CATALOGUE,"Les états du catalogue, posés comme dans une partie : « Flou » donne 20 % de dissimulation, « Dissimulation » 50 %. Deux renforts sur la même valeur ne se cumulent pas — c'est le meilleur qui compte."
+DEBUG_EDITEUR_SECTION_ETATS_TEXT_ETATS_FICHE,"ÉTATS — ce que la fiche subit, ou dont elle profite"
+DEBUG_EDITEUR_SECTION_ETATS_TEXT_POSER,Poser
+DEBUG_EDITEUR_SECTION_ETATS_TIP,Niveau de l'état posé — 0 = aucun (les états qui ne s'en servent pas l'ignorent)
+DEBUG_EDITEUR_SECTION_IA_TEXT_AI_BIT,"Le « AI-bit » du classeur. À chaque tour, un d100 : sous ce nombre, la créature tente un de ses pouvoirs — lequel se tire ensuite au POIDS de chacun — ; au-dessus, elle enchaîne ses attaques. Le SOIN et les RENFORTS ne passent pas par ce nombre : ils restent prioritaires, comme dans le classeur."
+DEBUG_EDITEUR_SECTION_IA_TEXT_INTELLIGENCE_LANCER,INTELLIGENCE — lancer un pouvoir ou frapper ?
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_AJOUTER_SAC,Ajouter au sac
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_CATALOGUE,Tout le catalogue
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_INVENTAIRE_OBJETS,"INVENTAIRE — les objets qu'on ne peut pas équiper (potions, clés…)"
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_OBJETS_DIVERS,Objets divers
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_OBJET_EQUIPABLE,"Un objet ÉQUIPABLE peut aussi aller au sac — c'est même ainsi qu'un objet maudit attend d'être porté : le filtre ne l'interdit pas, il ne le montre pas d'abord."
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_RETIRER_SAC,Retirer du sac
+DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_SAC,Sac (%d)
+DEBUG_EDITEUR_SECTION_MR_TEXT_POURCENTAGE_CHANCES,"Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un pouvoir, avant même qu'il parte : sur un d100, une cible qui fait moins que sa RM n'est pas touchée du tout (les autres cibles du groupe, elles, le sont). Cela ne vaut que pour les capacités qui le demandent (boule de feu, souffle) : un soin n'en subit rien. En d20, un SORT passe en plus le concours de la résistance aux sorts, où le niveau et la pénétration de l'attaquant affrontent cette même RM."
+DEBUG_EDITEUR_SECTION_MR_TEXT_RESISTANCE_MAGIQUE,"RÉSISTANCE MAGIQUE — la RM, pendant DÉFENSIF de la dissimulation"
+DEBUG_EDITEUR_SECTION_NIVEAU_TEXT_NIVEAU_FAIT,"Le niveau fait travailler la règle de la partie : tables de la classe, caractéristiques, réserves et capacités apprises. Il ne redescend pas — une montée ne se défait pas."
+DEBUG_EDITEUR_SECTION_NIVEAU_TEXT_NIVEAU_REGLER,NIVEAU — régler le niveau du personnage
+DEBUG_EDITEUR_SECTION_NIVEAU_TIP,Niveau visé : la fiche y monte (jamais vers le bas)
+DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_EMPTY,Cette fiche ne connaît encore aucun pouvoir.
+DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_POIDS_DIT,"Ce poids ne dit pas SI la créature lance un pouvoir (c'est la section du dessus), mais LEQUEL : à chaque tirage, chacun pèse ce nombre. Tant qu'on n'y touche pas, c'est le poids de la CAPACITÉ — or une capacité est partagée : la régler règle toutes les créatures qui la connaissent. Régler ici n'écrit que sur CETTE fiche. 0 = jamais tiré."
+DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_POIDS_POUVOIRS,POIDS DES POUVOIRS — ce que l'IA tire le plus volontiers
+DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_SUIVRE_CAPACITE,suivre la capacité
+DEBUG_EDITEUR_SECTION_POIDS_IA_TIP,Retire la surcharge : ce pouvoir repart au poids de sa capacité.
+DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_MAXIMUM_ABORD,"Le maximum d'abord : c'est lui qui borne l'actuel. Un personnage à 0 PV est à TERRE, et cela ne se répare pas en remontant un chiffre : le repos ne soigne ni les états ni la mort."
+DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_POINTS_VIE,"POINTS DE VIE — le maximum, et ce qu'il en reste"
+DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_PV,      PV
+DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_PV_MAX,PV max
+DEBUG_EDITEUR_SECTION_STATUTS_RESISTANCE_TEXT_POURCENTAGE_CHANCES,"Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la pétrification, la mort subite, un drain. C'est le second chiffre du « MagicResist% » du bestiaire de Wizardry, celui qui ne sert JAMAIS aux sorts qui frappent (ceux-là se jouent sur la RM du dessus). Deux gardes : un état FAVORABLE ne se résiste jamais — c'est le catalogue qui le dit, et une bénédiction alliée passe donc toujours —, et un état que la créature se pose elle-même non plus (celui d'un objet porté, sa mort, l'intrigue que son patron lui repose)."
+DEBUG_EDITEUR_SECTION_STATUTS_RESISTANCE_TEXT_RESISTANCE_ETATS,RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état
+DEBUG_EDITEUR_SUR_AJOUT_AU_SAC_TEXT,%s va au sac de %s.
+DEBUG_EDITEUR_SUR_AJOUT_DE_CAPACITE_TEXT_AUCUNE_CAPACITE,Aucune capacité choisie.
+DEBUG_EDITEUR_SUR_AJOUT_DE_CAPACITE_TEXT_SAIT,%s sait %s — %s%s.
+DEBUG_EDITEUR_SUR_RETRAIT_DE_CAPACITE_TEXT_SAIT,%s ne sait plus %s.
+DEBUG_EDITEUR_SUR_RETRAIT_DE_CAPACITE_TEXT_SINON,"%s porte %s par un autre chemin (classe, don, objet) : l'atelier n'y touche pas."
+DEBUG_EDITEUR_SUR_RETRAIT_DU_SAC_TEXT,%s sort du sac de %s.
+DEBUG_EDITEUR_SUR_RETRAIT_D_ETAT_TEXT,%s n'a plus « %s ».
+DEBUG_EDITEUR_TEXTE_DISSIMULATION_TEXT_DISSIMULATION,0 = jamais dissimulé. 50 = une attaque sur deux passe à côté.
+DEBUG_EDITEUR_TEXTE_DU_NIVEAU_TEXT_NIVEAU,Niveau %d%s
+DEBUG_EDITEUR_TEXTE_DU_NIVEAU_TEXT_PLAFOND_CLASSE,   —   PLAFOND DE LA CLASSE ATTEINT
+DEBUG_EDITEUR_TEXTE_IA_TEXT_CREATURE_LANCE,0 % : cette créature ne lance jamais ses pouvoirs.
+DEBUG_EDITEUR_TEXTE_IA_TEXT_LANCE_CHAQUE,100 % : elle en lance un à chaque tour où c'est possible.
+DEBUG_EDITEUR_TEXTE_IA_TEXT_TOUR_ENVIRON,%d %% : un tour sur %d environ.
+DEBUG_EDITEUR_TEXTE_MR_TEXT_MR,0 = ne résiste jamais. 25 = un pouvoir sur quatre n'atteint même pas la cible.
+DEBUG_EDITEUR_TEXTE_MR_TEXT_OBJETS_ETATS,Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.
+DEBUG_EDITEUR_TEXTE_POIDS_IA_TEXT_POIDS_CAPACITE,poids de la capacité : %d
+DEBUG_EDITEUR_TEXTE_POIDS_IA_TEXT_REGLE_ICI,réglé ici (%d sur la capacité)
+DEBUG_EDITEUR_TEXTE_POINTS_DE_VIE_COMPTE,PV %d / %d%s
+DEBUG_EDITEUR_TEXTE_POINTS_DE_VIE_TEXT,   —   À TERRE
+DEBUG_EDITEUR_TEXTE_STATUTS_RESISTANCE_TEXT_STATUTS_RESISTANCE,0 = n'esquive aucun état. 50 = un état sur deux n'atteint pas la cible.
+DEBUG_PLACER_UNE_RESSOURCE_TIP,Ce que la guilde possède en « %s ». L'écart est écrit dans la partie.
+DEBUG_RAFRAICHIR_TEXT_10,Éditeur de cartes
+DEBUG_RAFRAICHIR_TEXT_16,Elle est à %s.
+DEBUG_RAFRAICHIR_TEXT_9,"L'éditeur de cartes de donjon : la grille d'un étage à la souris (codes de base et placeables de sa palette), redimensionnement, point d'arrivée, création et enregistrement des niveaux."
+DEBUG_RAFRAICHIR_TEXT_ATELIER_REGLER,Atelier — régler %s
+DEBUG_RAFRAICHIR_TEXT_ATELIER_SERT,"« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des capacités —, ce qu'aucune fiche n'a de commande pour faire."
+DEBUG_RAFRAICHIR_TEXT_AUCUNE_EQUIPE,Aucune équipe active : rien à éditer ni à téléporter.
+DEBUG_RAFRAICHIR_TEXT_COMPTEUR_RESSOURCE,"Un compteur par ressource : ce que la guilde a en réserve (le camp, l'artisanat, les trousses, l'alchimie). C'est l'outil pour éprouver le crafting."
+DEBUG_RAFRAICHIR_TEXT_COORDONNEES_CARTE,COORDONNÉES DE LA CARTE
+DEBUG_RAFRAICHIR_TEXT_CREER_CORRIGER,"Créer, corriger et enregistrer les fiches du catalogue (objets, créatures, sorts, lieux, boutiques…) dans un écran piloté par la classe. ⚠️ Il réécrit le CONTENU d'un fichier ; il ne le renomme ni ne le déplace jamais."
+DEBUG_RAFRAICHIR_TEXT_DEBUG_FERMER,DEBUG — %s pour fermer
+DEBUG_RAFRAICHIR_TEXT_DONNEES_JEU,DONNÉES DU JEU
+DEBUG_RAFRAICHIR_TEXT_EDITEUR_DONNEES,Éditeur de données
+DEBUG_RAFRAICHIR_TEXT_EQUIPE,Équipe : %s (%d)
+DEBUG_RAFRAICHIR_TEXT_MENU_DEVELOPPEMENT,Le menu de développement (GameConstants.DEBUG_ENABLED).
+DEBUG_RAFRAICHIR_TEXT_RESSOURCES_PARTIE,RESSOURCES DE LA PARTIE
+DEBUG_RAFRAICHIR_TEXT_TELEPORTER_EQUIPE,TÉLÉPORTER L'ÉQUIPE
+DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_2,(dossier non déclaré)
+DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_4, : la partie doit déclarer un dossier de classes qui en contient (voir ConfigurationPartie.dossier_classes).
+DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_6, : la partie doit déclarer un dossier de races qui en contient (voir ConfigurationPartie.dossier_races).
+DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_AUCUNE_CLASSE,aucune classe dans « %s »
+DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_AUCUNE_RACE,aucune race dans « %s »
+DEFINITIONS_DOSSIER_DE_LA_CONFIGURATION_TEXT,aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide.
+DEFINITIONS_IDENTIFIANT_DE_CLASSE_TEXT,CLASSE %d
+DEFINITIONS_IDENTIFIANT_DE_RACE_TEXT,RACE %d
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_11,"Liaison de la case (%d, %d)"
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_7,Connexion vers l'étage supérieur
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_8,Connexion vers l'étage inférieur
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_9,"⚠ Une liaison par case est posée HORS de la grille (%d, %d)."
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_AUCUNE_CASE,· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CASE_DESTINATION,"⚠ La case (%d, %d) a une destination SANS étage cible."
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CASE_PORTENT,⚠ %d case(s) portent une zone de rencontre qui n'existe plus.
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CODE_DEJA,· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_DEUX_MATERIAUX,⚠ Deux matériaux partagent le code « %s » : « %s » et « %s » — le premier l'emporte.
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_DEUX_PLACEABLES,⚠ Deux placeables partagent le code « %s » : « %s » et « %s ».
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_EMPTY,⚠ « %s » n'a pas de code : impossible de la peindre.
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_GRILLE_PORTE,"⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette)."
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_MATERIAU_CODE,⚠ Le matériau « %s » n'a pas de code : il n'habille aucune case.
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_MUR,"⚠ Le point d'arrivée (%d, %d) est DANS UN MUR."
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_POINT_ARRIVEE,"⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d)."
+EDITEUR_CARTE_AVERTISSEMENTS_TEXT_ZONE_RENCONTRE,⚠ La zone de rencontre n°%d n'a aucune fiche de rencontre : ses cases retombent sur celle de l'étage.
+EDITEUR_CARTE_BROSSES_DE_BASE_TEXT,"Chaque code de base a déjà sa brosse : un matériau dans « Matériaux », ou un placeable dans « Placeables »."
+EDITEUR_CARTE_BROSSES_DE_BASE_TIP,Peindre « %s » (%s)
+EDITEUR_CARTE_BROSSES_TEXT,(sans code)
+EDITEUR_CARTE_BROSSES_TIP,%s — code « %s »
+EDITEUR_CARTE_CASE_TEXT_CASE_CODE,"Case (%d, %d) — code « %s »"
+EDITEUR_CARTE_CASE_TEXT_FICHE_RENCONTRE,sans fiche de rencontre (repli sur celle de l'étage)
+EDITEUR_CARTE_CASE_TEXT_MATERIAU_CODE,Matériau : %s (code « %s »)
+EDITEUR_CARTE_CASE_TEXT_PLACEABLE_CODE,Placeable : %s (code « %s »)
+EDITEUR_CARTE_CASE_TEXT_SINON,Événement : %s
+EDITEUR_CARTE_CASE_TEXT_ZONE_RENCONTRE,Zone de rencontre n°%d — %s
+EDITEUR_CARTE_CHAMPS_TEXT,"Arrivée : (%d, %d) — regard %s."
+EDITEUR_CARTE_CHEMIN_DE_CONNEXION_TEXT_AUCUN_DEBRANCHER,— aucun (débrancher) —
+EDITEUR_CARTE_CHEMIN_DE_CONNEXION_TEXT_EMPTY,(aucun autre étage dans le projet)
+EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_3,"Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille."
+EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_5,"Case d'arrivée choisie : (%d, %d)."
+EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_ARRIVEE,Arrivée dans « %s »
+EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_SURVOL_CLIQUEZ,"Survol : (%d, %d) — cliquez pour choisir cette case d'arrivée."
+EDITEUR_CARTE_CODE_BOSS_TEXT,Salle du boss
+EDITEUR_CARTE_CODE_COFFRE_TEXT,Coffre
+EDITEUR_CARTE_CODE_ESCALIER_BAS_TEXT,Escalier bas
+EDITEUR_CARTE_CODE_ESCALIER_HAUT_TEXT,Escalier haut
+EDITEUR_CARTE_CODE_MUR_TEXT,Mur
+EDITEUR_CARTE_CODE_MUR_TORCHE_TEXT,Mur à torche
+EDITEUR_CARTE_CODE_PORTE_TEXT,Porte
+EDITEUR_CARTE_CODE_PORTE_VERROUILLEE_TEXT,Porte verrouillée
+EDITEUR_CARTE_CODE_SOL_TEXT,Sol
+EDITEUR_CARTE_CODE_SORTIE_TEXT,Entrée / sortie
+EDITEUR_CARTE_CODE_TELEPORTEUR_TEXT,Téléporteur
+EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_2,"Case (%d, %d) — code « %s » : aucune liaison propre. Elle suit les Connexions (Escaliers) de l'étage."
+EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_3,"Case (%d, %d) — code « %s » : %d destination(s). En arrivant dessus, une seule = on y va ; plusieurs = le joueur choisit."
+EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_SELECTIONNEZ_CASE,"Sélectionnez une case pour lui donner ses propres destinations (escalier à débouchés multiples, monte-charge)."
+EDITEUR_CARTE_CONNEXIONS_TEXT_3,Aucun étage cible pour l'escalier montant.
+EDITEUR_CARTE_CONNEXIONS_TEXT_4,Choisissez d'abord un étage cible pour l'escalier montant.
+EDITEUR_CARTE_CONNEXIONS_TEXT_5,Aucun étage cible pour l'escalier descendant.
+EDITEUR_CARTE_CONNEXIONS_TEXT_6,Choisissez d'abord un étage cible pour l'escalier descendant.
+EDITEUR_CARTE_CONNEXIONS_TEXT_CHEMIN_DESIGNE,"Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est celle où l'équipe apparaît DANS CET ÉTAGE-LÀ. Ce sont les liaisons par DÉFAUT : une case qui a ses propres destinations (section « Liaisons de la case ») les remplace."
+EDITEUR_CARTE_CONNEXIONS_TEXT_CONNEXIONS_ESCALIERS,CONNEXIONS (ESCALIERS)
+EDITEUR_CARTE_CONNEXION_PLACEHOLDER_AUCUN_ETAGE,(aucun étage)
+EDITEUR_CARTE_CONNEXION_PLACEHOLDER_CHOISIR_PROJET,Choisir dans le projet l'étage que mène cet escalier.
+EDITEUR_CARTE_CONNEXION_TEXT_ARRIVEE,Arrivée :
+EDITEUR_CARTE_CONNEXION_TEXT_CHOISIR_GRILLE,Choisir sur la grille…
+EDITEUR_CARTE_CONNEXION_TEXT_DEBRANCHER_CET,Débrancher cet escalier (aucun étage cible).
+EDITEUR_CARTE_CONNEXION_TEXT_ESCALIER_DESCENDANT,Escalier descendant (S) → étage inférieur
+EDITEUR_CARTE_CONNEXION_TEXT_ESCALIER_MONTANT,Escalier montant (M) → étage supérieur
+EDITEUR_CARTE_CONNEXION_TEXT_OUVRIR_GRILLE,Ouvrir la grille de l'étage cible et cliquer la case d'arrivée.
+EDITEUR_CARTE_ENREGISTRER_TEXT,"ÉCHEC de l'enregistrement de la fiche de rencontre (erreur %d) — le niveau, lui, est écrit."
+EDITEUR_CARTE_ENREGISTRER_TEXT_2,"ÉCHEC de l'enregistrement du placeable (erreur %d) — le niveau, lui, est écrit."
+EDITEUR_CARTE_ETAGES_TEXT,Aucun étage dans %s.
+EDITEUR_CARTE_INTERFACE_TEXT_15,Zoom −
+EDITEUR_CARTE_INTERFACE_TEXT_16,Zoom +
+EDITEUR_CARTE_INTERFACE_TEXT_34,RENCONTRES & TRÉSORS DE L'ÉTAGE
+EDITEUR_CARTE_INTERFACE_TEXT_35,Rencontres & trésors…
+EDITEUR_CARTE_INTERFACE_TEXT_42,＋ Ajouter une zone
+EDITEUR_CARTE_INTERFACE_TEXT_43,"Ajouter une zone de rencontre : elle prend sa propre fiche de rencontre (ses rencontres et le trésor de cette fiche), puis elle se peint sur la grille."
+EDITEUR_CARTE_INTERFACE_TEXT_AJOUTER,＋ Ajouter…
+EDITEUR_CARTE_INTERFACE_TEXT_AJOUTER_DESTINATION,"Ajouter une destination à la case sélectionnée : avec une seule, on y va directement ; avec plusieurs, le joueur choisit (monte-charge). Ces liaisons priment sur les Connexions (Escaliers) de l'étage."
+EDITEUR_CARTE_INTERFACE_TEXT_ARRIVEE_ICI,Arrivée ici
+EDITEUR_CARTE_INTERFACE_TEXT_AUCUN_ETAGE,Aucun étage ouvert.
+EDITEUR_CARTE_INTERFACE_TEXT_AUTRES_CODES,AUTRES CODES — SANS MATÉRIAU NI PLACEABLE
+EDITEUR_CARTE_INTERFACE_TEXT_CASE_SELECTIONNEE,CASE SÉLECTIONNÉE
+EDITEUR_CARTE_INTERFACE_TEXT_CHANGER_NOMBRE,"Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné."
+EDITEUR_CARTE_INTERFACE_TEXT_CHAQUE_LIGNE,"Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau."
+EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR,Choisir…
+EDITEUR_CARTE_INTERFACE_TEXT_CLIC_GAUCHE,Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer
+EDITEUR_CARTE_INTERFACE_TEXT_CLIQUEZ_CASE,Cliquez une case pour la voir.
+EDITEUR_CARTE_INTERFACE_TEXT_CREER,＋ Créer…
+EDITEUR_CARTE_INTERFACE_TEXT_CREER_NIVEAU,"Créer un niveau vide, et au choix le rattacher à un donjon (ses étages)."
+EDITEUR_CARTE_INTERFACE_TEXT_DESTINATION_CASE,＋ Destination pour cette case
+EDITEUR_CARTE_INTERFACE_TEXT_ECRIRE_ETAGE,Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste.
+EDITEUR_CARTE_INTERFACE_TEXT_EFFACER_EVENEMENT,Effacer l'événement
+EDITEUR_CARTE_INTERFACE_TEXT_EXISTANT,＋ Existant…
+EDITEUR_CARTE_INTERFACE_TEXT_FABRIQUER_FICHE,Fabriquer une fiche vide dans res://Resources/Encounters (<identifiant>_table.tres) et la rattacher à cet étage.
+EDITEUR_CARTE_INTERFACE_TEXT_FABRIQUER_MATERIAU,"Fabriquer un matériau (code + image, surcouche et lueur facultatives) et l'ajouter à la table de l'étage : il devient une brosse qui peint son code."
+EDITEUR_CARTE_INTERFACE_TEXT_FAIRE_TOURNER,Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest).
+EDITEUR_CARTE_INTERFACE_TEXT_FICHE_ETAGE,FICHE DE L'ÉTAGE
+EDITEUR_CARTE_INTERFACE_TEXT_FICHE_RENCONTRE,"La fiche de rencontre (res://Resources/Encounters) est la même ressource que celles de la carte du monde : elle se tire à chaque pas de l'étage, et son trésor s'ajoute aux dépouilles des monstres à la victoire. Le trésor de l'étage, lui, vit sur le niveau : c'est le repli des coffres, événements et boss. Les fiches du classeur gardent leur nom et leur plage de niveaux, que l'éditeur laisse intacts."
+EDITEUR_CARTE_INTERFACE_TEXT_HAUTEUR_ABREGE,H
+EDITEUR_CARTE_INTERFACE_TEXT_IDENTIFIANT,Identifiant
+EDITEUR_CARTE_INTERFACE_TEXT_LIAISONS_CASE,LIAISONS DE LA CASE (ESCALIER / MONTE-CHARGE)
+EDITEUR_CARTE_INTERFACE_TEXT_LONGUEUR_ABREGE,L
+EDITEUR_CARTE_INTERFACE_TEXT_MATERIAU,＋ Matériau…
+EDITEUR_CARTE_INTERFACE_TEXT_MATERIAUX_CHAQUE,MATÉRIAUX — CE QUE CHAQUE CODE MONTRE
+EDITEUR_CARTE_INTERFACE_TEXT_MATERIAU_HABILLE,"Un matériau habille les cases de son code (exact, ou la famille pour un code numéroté : « P2 » hérite de « P »). Image carrée = mur répété ; image portrait = panneau posé au bas de la face ; surcouche transparente par-dessus."
+EDITEUR_CARTE_INTERFACE_TEXT_NOM_AFFICHE,Nom affiché
+EDITEUR_CARTE_INTERFACE_TEXT_NOUVEAU,Nouveau
+EDITEUR_CARTE_INTERFACE_TEXT_NOUVELLE,＋ Nouvelle
+EDITEUR_CARTE_INTERFACE_TEXT_OUTIL,OUTIL
+EDITEUR_CARTE_INTERFACE_TEXT_OUVRIR_EDITEUR,"Ouvrir l'éditeur des rencontres & trésors de l'étage : les rencontres aléatoires de la fiche (poids, créatures, bornes, distance), le trésor de la fiche (or, chance des objets, tirages, objets) et le trésor de l'étage (le repli des coffres, événements et boss)."
+EDITEUR_CARTE_INTERFACE_TEXT_PLACEABLES_PALETTE,PLACEABLES — LA PALETTE DE L'ÉTAGE
+EDITEUR_CARTE_INTERFACE_TEXT_POSER_POINT,Poser le point d'arrivée de l'étage sur la case sélectionnée.
+EDITEUR_CARTE_INTERFACE_TEXT_REDIMENSIONNER,Redimensionner
+EDITEUR_CARTE_INTERFACE_TEXT_RENCONTRE,Rencontre par pas (%)
+EDITEUR_CARTE_INTERFACE_TEXT_RETIRER_EVENEMENT,"Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille."
+EDITEUR_CARTE_INTERFACE_TEXT_SELECTIONNER_CASE,Sélectionner une case (ne peint pas)
+EDITEUR_CARTE_INTERFACE_TEXT_SELECTIONNEZ_CASE,Sélectionnez une case (outil « Sélectionner une case ») pour lui donner SES destinations : étage cible + case d'arrivée chez lui. Une case sans destination suit les Connexions (Escaliers) de l'étage ci-dessous.
+EDITEUR_CARTE_INTERFACE_TEXT_SURVOLEZ_GRILLE,Survolez la grille pour lire une case.
+EDITEUR_CARTE_INTERFACE_TEXT_TABLE_PLACEABLES,TABLE DE PLACEABLES
+EDITEUR_CARTE_INTERFACE_TEXT_TAILLE_GRILLE,TAILLE DE LA GRILLE
+EDITEUR_CARTE_INTERFACE_TEXT_TEXTURES_RENCONTRES,"Textures, rencontres fixes et événements de case : Éditeur de données (F10), famille « Étages de donjon » — et l'inspecteur de Godot."
+EDITEUR_CARTE_INTERFACE_TEXT_TOURNER_SENS,Tourner le sens
+EDITEUR_CARTE_INTERFACE_TEXT_ZONES_RENCONTRE,ZONES DE RENCONTRE
+EDITEUR_CARTE_INTERFACE_TEXT_ZONE_PEINT,"Une zone se PEINT comme une brosse : choisissez-la (« Zone n°… »), puis clic gauche pour peindre la case, clic droit pour l'effacer. Le code de la case ne change pas. Les cases sans zone gardent la fiche de rencontre de l'étage."
+EDITEUR_CARTE_INTERFACE_TIP_CLIQUEZ_CASE,"Cliquez une case pour la choisir et la lire à droite, sans la repeindre ni l'effacer. Choisissez ensuite une brosse (ou une zone) pour revenir à la peinture."
+EDITEUR_CARTE_INTERFACE_TIP_MATERIAU_EXISTANT,Porter à la table de l'étage un matériau déjà écrit dans res://Resources/Materiaux.
+EDITEUR_CARTE_INTERFACE_TIP_PLACEABLE_EXISTANT,Porter à la palette un placeable déjà écrit dans res://Resources/Placeables.
+EDITEUR_CARTE_INTERFACE_TIP_PLACEABLE_NEUF,Écrire un nouveau FichePlaceable (nom + code) dans res://Resources/Placeables et l'ajouter à la palette.
+EDITEUR_CARTE_INTERFACE_TIP_SLUG_QUETES,Le slug que les quêtes et les liaisons entre étages citent.
+EDITEUR_CARTE_INTERFACE_TIP_TABLE_EXISTANTE,Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) — ou aucune.
+EDITEUR_CARTE_INTERFACE_TITLE_EDITEUR_CARTES,ÉDITEUR DE CARTES DE DONJON
+EDITEUR_CARTE_INTERFACE_TITLE_ETAGE,Étage
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_2,(choisir un étage cible…)
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_3,Choisir l'étage que cette destination charge.
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_CHOISISSEZ_ABORD,Choisissez d'abord un étage cible pour cette destination.
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_GRILLE,Grille…
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_OUVRIR_GRILLE,Ouvrir la grille de « %s » et cliquer la case d'arrivée.
+EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_RETIRER_DESTINATION,Retirer cette destination de la case.
+EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_MODIFIER,Modifier…
+EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_OUVRIR_EDITEUR,"Ouvrir l'éditeur de ce placeable : identité, apparence, serrure, piège, usage, butin, butin caché et gardien."
+EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_RETIRER_PLACEABLE,Retirer ce placeable de la palette de l'étage
+EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_AUCUNE_FICHE,(aucune fiche — repli sur celle de l'étage)
+EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_CREER_FICHE,Créer une fiche de rencontre vide dans res://Resources/Encounters et la rattacher à cette zone.
+EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_PRENDRE_FICHERENCONT,Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) pour cette zone — ou aucune.
+EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_RETIRER_ZONE,Retirer cette zone : ses cases retombent sur la fiche de l'étage.
+EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_ZONE,Zone %d
+EDITEUR_CARTE_LIGNE_DE_ZONE_TIP,Peindre cette zone sur la grille (clic gauche) et l'effacer (clic droit).
+EDITEUR_CARTE_MATERIAUX_TEXT,Retirer ce matériau de la table de l'étage (les cases gardent leur code)
+EDITEUR_CARTE_MATERIAUX_TIP_PEINDRE_CODE,Peindre le code « %s » (%s)
+EDITEUR_CARTE_MATERIAUX_TIP_SURFACE_MATERIAU,"« %s » est une SURFACE : ce matériau habille le plafond de l'étage, il ne se peint pas sur une case."
+EDITEUR_CARTE_MATERIAU_EXISTANT_TEXT,Aucun matériau dans %s — créez-en un avec « ＋ Matériau… ».
+EDITEUR_CARTE_MATERIAU_NEUF_PLACEHOLDER_EX_CRYPTE,"ex. #CRYPTE, P2, #NICHE"
+EDITEUR_CARTE_MATERIAU_NEUF_PLACEHOLDER_EX_MUR,ex. Mur de crypte
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_10,Choisir l'image du fond : un mur tuilable (carré) ou un panneau (portrait).
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_14,"Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant)."
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_CHOISIR_MODELE,"Choisir un modèle 3D (.gltf) : un escalier (S/M), une porte (P/PV), une torche (#T), la sortie (E) ou le téléporteur (T). Facultatif : un matériau peut n'avoir qu'un modèle, sans image."
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_FICHIER_ECRIT,"Le fichier s'écrit dans res://Resources/Materiaux/<nom>.tres et rejoint la table de l'étage. Les cartes _e (lueur) et _n (normales, relief sous la lanterne) de même nom sont trouvées seules. Un modèle 3D (.gltf) peut remplacer l'image : escalier, porte, torche."
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE,Image : %s
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE_AUCUNE,Image : aucune
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE_MATERIAU,Image du matériau
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MATERIAU_NON,"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, ni image ni modèle, ou fichier déjà présent)."
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE,Modèle 3D : %s
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE_AUCUN,Modèle 3D : aucun
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE_MATERIAU,Modèle 3D du matériau
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_NOM_MATERIAU,Nom du matériau (ce que l'éditeur affiche) :
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_NOUVEAU_MATERIAU,Nouveau matériau
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE,Surcouche : %s
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE_AUCUNE,Surcouche : aucune
+EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE_MATERIAU,Surcouche du matériau
+EDITEUR_CARTE_NIVEAU_NEUF_PLACEHOLDER_DONJON_OU,Donjon où ranger ce niveau (optionnel) :
+EDITEUR_CARTE_NIVEAU_NEUF_PLACEHOLDER_EX_CRYPTES,ex. cryptes_niveau_2
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_AUCUN_RATTACHER,"— aucun, à rattacher plus tard —"
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_ERR_ALREADY_EXISTS,Un niveau de ce nom existe déjà — rien n'a été écrit.
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NIVEAU_NAIT,"Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels)."
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NOM_FICHIER,Nom du fichier (sans « .tres ») :
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NOUVEAU_NIVEAU,Nouveau niveau de donjon
+EDITEUR_CARTE_NIVEAU_NEUF_TEXT_OK,Création impossible (erreur %d) : rien n'a été écrit.
+EDITEUR_CARTE_NOUVEAU_TEXT,ÉCHEC de la création (erreur %d) : rien n'a été écrit.
+EDITEUR_CARTE_PALETTE_TEXT_AUCUN_PLACEABLE,"Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »)."
+EDITEUR_CARTE_PALETTE_TEXT_PALETTE_EMPRUNTEE,Palette empruntée au site « %s » — la première modification en donne une propre à l'étage.
+EDITEUR_CARTE_PALETTE_TEXT_SINON,Palette propre à l'étage — %d placeable(s).
+EDITEUR_CARTE_PLACEABLE_EXISTANT_TEXT,Aucun placeable dans %s — créez-en un avec « ＋ Créer… ».
+EDITEUR_CARTE_PLACEABLE_NEUF_NOTE,"Le fichier s'écrit dans res://Resources/Placeables/<nom>.tres. Le reste de sa fiche (image, piège, serrure, usage, butin, gardien…) s'édite avec « Modifier… », sur la ligne de la palette."
+EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER,ex. Autel de la crypte
+EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_3,ex. AUTEL
+EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_CODE_GRILLE,"Code dans la grille (un seul mot, sans espace) :"
+EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_NOM_PLACEABLE,Nom du placeable (ce que le joueur lit) :
+EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_NOUVEAU_PLACEABLE,Nouveau placeable
+EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_PLACEABLE_NON,"Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent)."
+EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ARRIVEE_MUR,"⚠ %s : l'arrivée (%d, %d) est DANS UN MUR de « %s »."
+EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ARRIVEE_TOMBE,"⚠ %s : l'arrivée (%d, %d) tombe HORS de la grille de « %s » (%d × %d)."
+EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ETAGE,⚠ %s : « %s » n'est pas un étage.
+EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ETAGE_INTROUVABLE,⚠ %s : l'étage « %s » est INTROUVABLE.
+EDITEUR_CARTE_SURVOL_TEXT_NOTE, — matériau « %s »
+EDITEUR_CARTE_SURVOL_TEXT_SURVOL_CODE,"Survol : (%d, %d) — code « %s »"
+EDITEUR_CARTE_SURVOL_TEXT_ZONE, — zone n°%d
+EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_AUCUNE_REPLI,— aucune (repli sur la fiche de l'étage) —
+EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_ECHEC_CREATION,ÉCHEC de la création de la fiche de rencontre de zone : rien n'a été écrit.
+EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_EMPTY,(aucune fiche de rencontre dans le projet)
+EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_FICHE_NOM,Une fiche de ce nom existe déjà dans %s (%s) — rien n'a été écrit.
+EDITEUR_CARTE_TABLE_TEXT_AUCUNE_DETACHER,— aucune (détacher la fiche de rencontre) —
+EDITEUR_CARTE_TABLE_TEXT_AUCUNE_FICHE,Aucune fiche de rencontre : l'étage ne tire aucune rencontre aléatoire. « ＋ Nouvelle » en fabrique une dans res://Resources/Encounters.
+EDITEUR_CARTE_TABLE_TEXT_FICHE_NOM,Une fiche de ce nom existe déjà dans %s — rien n'a été écrit.
+EDITEUR_CARTE_TABLE_TEXT_OK,ÉCHEC de la création de la fiche de rencontre : rien n'a été écrit.
+EDITEUR_CARTE_TABLE_TEXT_TRESOR_ETAGE,"Trésor de l'étage (repli des coffres, événements et boss) : %s"
+EDITEUR_CARTE_ZONES_TEXT_AUCUNE_ZONE,Aucune zone : tout l'étage tire dans la fiche ci-dessus. « ＋ Ajouter une zone » en crée une.
+EDITEUR_CARTE_ZONES_TEXT_ZONE_PEINTE,%d zone(s) peinte(s) — la fiche de la zone l'emporte sur celle de l'étage : ses rencontres ET le trésor de sa fiche. Le trésor de l'étage reste celui des coffres.
+EDITEUR_CHOIX_OUVRIR_PLACEHOLDER,Filtrer par nom ou par dossier…
+EDITEUR_CHOIX_OUVRIR_TEXT_FICHIER_CHAQUE,%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :
+EDITEUR_DONNEES_CHAMP_PLACEHOLDER,"nom du fichier, sans « .tres »"
+EDITEUR_DONNEES_CHARGER_TEXT,ILLISIBLE : %s
+EDITEUR_DONNEES_COPIE_TEXT,Dupliquer « %s »
+EDITEUR_DONNEES_DEMANDER_UN_NOM_TEXT_3,"« %s » a des modifications non enregistrées.
 Les abandonner pour écrire « %s.tres » ?"
-"« %s » est une SURFACE : ce matériau habille le plafond de l'étage, il ne se peint pas sur une case.","« %s » est une SURFACE : ce matériau habille le plafond de l'étage, il ne se peint pas sur une case."
-« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs (la zone de combat montre cinq groupes au plus).,« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs (la zone de combat montre cinq groupes au plus).
-"« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des capacités —, ce qu'aucune fiche n'a de commande pour faire.","« Atelier » sert à TOUT régler — RM, dissimulation, IA, poids des pouvoirs, coût des capacités —, ce qu'aucune fiche n'a de commande pour faire."
-· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.,· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.
-· Fouille possible (seuil %d) mais le butin caché est vide : la fouille ne trouvera rien.,· Fouille possible (seuil %d) mais le butin caché est vide : la fouille ne trouvera rien.
-· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).,· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).
-· Une compétence de crochetage est écrite (« %s ») mais la difficulté est à 0 : le placeable n'a pas de serrure.,· Une compétence de crochetage est écrite (« %s ») mais la difficulté est à 0 : le placeable n'a pas de serrure.
-À choisir : %d %s%s%s,À choisir : %d %s%s%s
-À choisir : ta voie,À choisir : ta voie
-À distance,À distance
-"À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies.","À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies."
-À répartir : %d point%s de caractéristique%s,À répartir : %d point%s de caractéristique%s
-À volonté,À volonté
-ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.,ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.
-"ÉCHEC de l'enregistrement de la fiche de rencontre (erreur %d) — le niveau, lui, est écrit.","ÉCHEC de l'enregistrement de la fiche de rencontre (erreur %d) — le niveau, lui, est écrit."
-"ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit.","ÉCHEC de l'enregistrement de la table (erreur %d) — le niveau, lui, est écrit."
-"ÉCHEC de l'enregistrement du placeable (erreur %d) — le niveau, lui, est écrit.","ÉCHEC de l'enregistrement du placeable (erreur %d) — le niveau, lui, est écrit."
-ÉCHEC de la %s (erreur %d) : rien n'a été écrit.,ÉCHEC de la %s (erreur %d) : rien n'a été écrit.
-ÉCHEC de la création (erreur %d) : rien n'a été écrit.,ÉCHEC de la création (erreur %d) : rien n'a été écrit.
-ÉCHEC de la création de la fiche de rencontre : rien n'a été écrit.,ÉCHEC de la création de la fiche de rencontre : rien n'a été écrit.
-ÉCHEC de la création de la fiche de rencontre de zone : rien n'a été écrit.,ÉCHEC de la création de la fiche de rencontre de zone : rien n'a été écrit.
-ÉCHEC de la création de la table : rien n'a été écrit.,ÉCHEC de la création de la table : rien n'a été écrit.
-ÉDITEUR DE CARTES DE DONJON,ÉDITEUR DE CARTES DE DONJON
-ÉDITEUR DE DONNÉES,ÉDITEUR DE DONNÉES
-ÉQUIPE,ÉQUIPE
-ÉQUIPEMENT — un objet par emplacement,ÉQUIPEMENT — un objet par emplacement
-"ÉTATS — ce que la fiche subit, ou dont elle profite","ÉTATS — ce que la fiche subit, ou dont elle profite"
-Échelle des distances,Échelle des distances
-Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste.,Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste.
-Écrire la fiche de placeable dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.,Écrire la fiche de placeable dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.
-Écrire la fiche de rencontre dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi (et le niveau avec).,Écrire la fiche de rencontre dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi (et le niveau avec).
-Écrire la table dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.,Écrire la table dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.
-"Écrire un entier (« -2 ») ou une formule (« niveau », « 2*niveau », « niveau * MOD_CHA »).","Écrire un entier (« -2 ») ou une formule (« niveau », « 2*niveau », « niveau * MOD_CHA »)."
-"Écrire un entier (« -2 »), une formule de niveau (« niveau », « 2*niveau ») ou une caractéristique (« CHA », « MOD_CHA »).","Écrire un entier (« -2 »), une formule de niveau (« niveau », « 2*niveau ») ou une caractéristique (« CHA », « MOD_CHA »)."
-Éditeur de cartes,Éditeur de cartes
-Éditeur de données,Éditeur de données
-Électricité,Électricité
-Élevée,Élevée
-Élémentaire,Élémentaire
-Émeraude,Émeraude
-Énergie,Énergie
-Énorme,Énorme
-Épaules,Épaules
-Épique,Épique
-Équipe : %s (%d),Équipe : %s (%d)
-Équipe active : %s (%d membres),Équipe active : %s (%d membres)
-Équipe inconnue.,Équipe inconnue.
-Équipement de départ,Équipement de départ
-Étage,Étage
-Étages de donjon,Étages de donjon
-État,État
-État illisible : %s,État illisible : %s
-État inconnu : %s,État inconnu : %s
-État infligé,État infligé
-États (statuts),États (statuts)
-Événement : %s,Événement : %s
-Événements de voyage,Événements de voyage
-à volonté,à volonté
-épée,épée
-équipe,équipe
-Русский,Русский
-Українська,Українська
-"— %s (Donjon, %d étage·s)","— %s (Donjon, %d étage·s)"
-— %s de route par « %s ».,— %s de route par « %s ».
-— au hasard —,— au hasard —
-— aucun (débrancher) —,— aucun (débrancher) —
-— aucun —,— aucun —
-"— aucun, à rattacher plus tard —","— aucun, à rattacher plus tard —"
-— aucune (détacher la fiche de rencontre) —,— aucune (détacher la fiche de rencontre) —
-— aucune (détacher la table) —,— aucune (détacher la table) —
-— aucune (repli sur la fiche de l'étage) —,— aucune (repli sur la fiche de l'étage) —
-— aucune entrée —,— aucune entrée —
-— aucune entrée — (une liste vide ne dit pas ses clés : la première s'écrit dans l'inspecteur de Godot),— aucune entrée — (une liste vide ne dit pas ses clés : la première s'écrit dans l'inspecteur de Godot)
-— aucune —,— aucune —
-— identifiants d'états du catalogue —,— identifiants d'états du catalogue —
-— rien dans le catalogue —,— rien dans le catalogue —
-— vide —,— vide —
-●  MODIFIÉ — non enregistré,●  MODIFIÉ — non enregistré
-●  enregistrée,●  enregistrée
-⚠ %d case(s) portent une zone de rencontre qui n'existe plus.,⚠ %d case(s) portent une zone de rencontre qui n'existe plus.
-"⚠ %s : l'arrivée (%d, %d) est DANS UN MUR de « %s ».","⚠ %s : l'arrivée (%d, %d) est DANS UN MUR de « %s »."
-"⚠ %s : l'arrivée (%d, %d) tombe HORS de la grille de « %s » (%d × %d).","⚠ %s : l'arrivée (%d, %d) tombe HORS de la grille de « %s » (%d × %d)."
-⚠ %s : l'étage « %s » est INTROUVABLE.,⚠ %s : l'étage « %s » est INTROUVABLE.
-⚠ %s : « %s » n'est pas un étage.,⚠ %s : « %s » n'est pas un étage.
-⚠ Deux matériaux partagent le code « %s » : « %s » et « %s » — le premier l'emporte.,⚠ Deux matériaux partagent le code « %s » : « %s » et « %s » — le premier l'emporte.
-⚠ Deux placeables partagent le code « %s » : « %s » et « %s ».,⚠ Deux placeables partagent le code « %s » : « %s » et « %s ».
-"⚠ Gardien, groupe %d : aucune créature choisie.","⚠ Gardien, groupe %d : aucune créature choisie."
-"⚠ La case (%d, %d) a une destination SANS étage cible.","⚠ La case (%d, %d) a une destination SANS étage cible."
-"⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette).","⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette)."
-⚠ La zone de rencontre n°%d n'a aucune fiche de rencontre : ses cases retombent sur celle de l'étage.,⚠ La zone de rencontre n°%d n'a aucune fiche de rencontre : ses cases retombent sur celle de l'étage.
-⚠ Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel.,⚠ Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel.
-⚠ Le matériau « %s » n'a pas de code : il n'habille aucune case.,⚠ Le matériau « %s » n'a pas de code : il n'habille aucune case.
-"⚠ Le point d'arrivée (%d, %d) est DANS UN MUR.","⚠ Le point d'arrivée (%d, %d) est DANS UN MUR."
-"⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d).","⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d)."
-⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.,⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.
-⚠ Rencontre %d : aucune créature — elle ne fera rien naître.,⚠ Rencontre %d : aucune créature — elle ne fera rien naître.
-"⚠ Rencontre %d, groupe %d : aucune créature choisie.","⚠ Rencontre %d, groupe %d : aucune créature choisie."
-"⚠ Une liaison par case est posée HORS de la grille (%d, %d).","⚠ Une liaison par case est posée HORS de la grille (%d, %d)."
-⚠ « %s » est caché sans seuil de détection : le check passif ne le repérera jamais.,⚠ « %s » est caché sans seuil de détection : le check passif ne le repérera jamais.
-⚠ « %s » n'a pas de code : impossible de la peindre sur la grille.,⚠ « %s » n'a pas de code : impossible de la peindre sur la grille.
-⚠ « %s » n'a pas de code : impossible de la peindre.,⚠ « %s » n'a pas de code : impossible de la peindre.
-＋ Ajouter une entrée,＋ Ajouter une entrée
-＋ Ajouter une zone,＋ Ajouter une zone
-＋ Ajouter…,＋ Ajouter…
-＋ Créature du gardien,＋ Créature du gardien
-＋ Créer…,＋ Créer…
-＋ Destination pour cette case,＋ Destination pour cette case
-＋ Effet,＋ Effet
-＋ Existant…,＋ Existant…
-＋ Groupe de créatures,＋ Groupe de créatures
-＋ Matériau…,＋ Matériau…
-＋ Nouvelle,＋ Nouvelle
-＋ Objet,＋ Objet
-＋ Rencontre,＋ Rencontre
+EDITEUR_DONNEES_DEMANDER_UN_NOM_TEXT_DOSSIER,Dossier :
+EDITEUR_DONNEES_ETAT_TEXT_ENREGISTRE,  ●  enregistré
+EDITEUR_DONNEES_ETAT_TEXT_MODIFIE_NON,  ●  MODIFIÉ — non enregistré
+EDITEUR_DONNEES_FAMILLES_TEXT,AUCUNE FAMILLE dans CatalogueDeDonnees.
+EDITEUR_DONNEES_FAMILLE_TEXT,Modifications non enregistrées
+EDITEUR_DONNEES_FAMILLE_TEXT_2,"« %s » a des modifications non enregistrées.
+Les abandonner pour passer à la famille « %s » ?"
+EDITEUR_DONNEES_FICHE_NEUVE_TEXT,Nouvelle fiche — %s
+EDITEUR_DONNEES_INTERFACE_PLACEHOLDER,Chercher dans cette famille…
+EDITEUR_DONNEES_INTERFACE_TEXT_AUCUNE_FICHE,Aucune fiche ouverte.
+EDITEUR_DONNEES_INTERFACE_TEXT_DEPLIER,Tout déplier
+EDITEUR_DONNEES_INTERFACE_TEXT_DUPLIQUER,Dupliquer
+EDITEUR_DONNEES_INTERFACE_TEXT_FAMILLE,Famille
+EDITEUR_DONNEES_INTERFACE_TIP_NOUVELLE_FICHE,Nouvelle fiche
+EDITEUR_DONNEES_INTERFACE_TIP_OUTIL_DEV,"Écrit dans le projet (res://) : cet écran est un outil de développement, à ouvrir par F6 ou par le menu F10."
+EDITEUR_DONNEES_INTERFACE_TIP_OUVRIR_REFERMER,Ouvrir ou refermer tous les groupes de la fiche
+EDITEUR_DONNEES_INTERFACE_TITLE,ÉDITEUR DE DONNÉES
+EDITEUR_DONNEES_LISTER_TEXT,%d sur %d
+EDITEUR_DONNEES_SELECTION_TEXT_2,"« %s » a des modifications non enregistrées.
+Les abandonner pour ouvrir « %s » ?"
+EDITEUR_DONNEES_SIGNALER_LE_RESULTAT_TEXT_ERR_ALREADY_EXISTS,Un fichier de ce nom existe déjà — rien n'a été écrit.
+EDITEUR_DONNEES_SIGNALER_LE_RESULTAT_TEXT_SINON,ÉCHEC de la %s (erreur %d) : rien n'a été écrit.
+EDITEUR_FORMULAIRE_AJOUTER_UN_TITRE_TIP,Replier ou déplier ce groupe
+EDITEUR_FORMULAIRE_BLOC_D_UNE_ENTREE_TIP_EMPTY,(entrée sans aucune clé)
+EDITEUR_FORMULAIRE_BLOC_D_UNE_ENTREE_TITLE,Entrée %d
+EDITEUR_FORMULAIRE_BOUTON_DE_VALEUR_DE_REFERENCE_TIP,Le type de ressource attendu ici n'est pas connu : ce champ se règle dans l'inspecteur de Godot.
+EDITEUR_FORMULAIRE_BOUTON_REFERENCE_TIP,Choisir une ressource de type %s
+EDITEUR_FORMULAIRE_CHAMP_POUR_TEXT,objet non modifiable ici
+EDITEUR_FORMULAIRE_CHEMIN_DE_FICHIER_TIP,Choisir un fichier du projet
+EDITEUR_FORMULAIRE_CHOIX_DE_REFERENCE_TEXT_EMPTY,(aucune ressource de ce type dans la table)
+EDITEUR_FORMULAIRE_CHOIX_PLACEHOLDER,filtrer ces %d mots…
+EDITEUR_FORMULAIRE_CHOIX_TIP_NOTE,et les cases déjà cochées gardent leur coche.
+EDITEUR_FORMULAIRE_CHOIX_TIP_TAPE_QUELQUES,"Tape quelques lettres : les cases qui ne les contiennent pas se cachent. Rien n'est retiré, "
+EDITEUR_FORMULAIRE_CLE_DU_DICTIONNAIRE_TEXT,(hors menu : %s)
+EDITEUR_FORMULAIRE_CLE_DU_DICTIONNAIRE_TIP_EMPTY,La clé de l'entrée. Entrée (ou cliquer ailleurs) la renomme.
+EDITEUR_FORMULAIRE_CLE_DU_DICTIONNAIRE_TIP_MOT_ENTREE,Le mot de cette entrée
+EDITEUR_FORMULAIRE_CLE_DU_DICTIONNAIRE_TIP_TYPE_STRING,Cette clé ne se change pas ici : ce n'est pas du texte. Seul son montant se règle.
+EDITEUR_FORMULAIRE_COMPTE_D_UNE_VALEUR_TEXT_LISTE_ELEMENT,liste de %d élément(s)
+EDITEUR_FORMULAIRE_COMPTE_D_UNE_VALEUR_TEXT_TABLE_ENTREE,table de %d entrée(s)
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_CLE_LIBRE,une clé libre
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_DICTIONNAIRE_REGLER,Un dictionnaire : à régler dans l'inspecteur de Godot
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_DICTIONNAIRE_VALEUR,"Un dictionnaire — %s, et une valeur %s"
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_EMPTY,un mot du menu
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_LIBRE_NOMBRE,"libre (un nombre, une formule, une table…)"
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_TYPE_NOMBRE,de type %s (un nombre négatif est un malus)
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_TYPE_OBJECT,une ressource de type %s
+EDITEUR_FORMULAIRE_CONTRAINTE_DU_DICTIONNAIRE_TEXT_TYPE_STRING,une clé qui ne se change pas ici
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_CHOIX_PARMI,Un choix parmi : %s
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_FICHIER_PROJET,Un fichier du projet (filtre : %s)
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_LISTE_VALEURS,Une liste de valeurs (%s)
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_MOT_LISTE,"Un mot de cette liste, ou le vôtre : %s"
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_RESSOURCE_TYPE,Une ressource de type %s
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_TYPE_ARRAY,Une liste de listes — à régler dans l'inspecteur de Godot
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_TYPE_DICTIONARY,Une liste d'entrées : chaque entrée porte ses clés et ses valeurs
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_TYPE_OBJECT,Une liste de ressources de type %s
+EDITEUR_FORMULAIRE_CONTRAINTE_TEXT_VALEURS_PERMISES,Valeurs permises : %s
+EDITEUR_FORMULAIRE_DICTIONNAIRE_TEXT_EMPTY,— aucune entrée —
+EDITEUR_FORMULAIRE_DICTIONNAIRE_TIP_AJOUTE_ENTREE,"Ajoute une entrée avec la valeur neutre de son type (0, faux, aucune ressource — le montant peut être négatif)"
+EDITEUR_FORMULAIRE_DICTIONNAIRE_TIP_SA_CLE,Sa clé ne s'écrit pas ici : ce dictionnaire se règle dans l'inspecteur de Godot.
+EDITEUR_FORMULAIRE_ENTREES_TEXT_AUCUNE_ENTREE,— aucune entrée — (une liste vide ne dit pas ses clés : la première s'écrit dans l'inspecteur de Godot)
+EDITEUR_FORMULAIRE_ENTREES_TIP,"Ajoute une entrée sur le modèle des clés de la première, avec des valeurs neutres (0, faux, riens, aucune ressource)."
+EDITEUR_FORMULAIRE_INFOBULLE_D_UNE_REFERENCE_TIP_CHOISIR_AUTRE,Choisir une autre ressource de ce type
+EDITEUR_FORMULAIRE_INFOBULLE_D_UNE_REFERENCE_TIP_RESSOURCE_INTEGREE,"Cette ressource est INTÉGRÉE à cette fiche (elle n'a pas de fichier à elle). En choisir une autre du catalogue la remplace, et celle-ci quitte la fiche."
+EDITEUR_FORMULAIRE_LIBELLE_D_UNE_RESSOURCE_INTEGREE_TEXT,%s — intégrée
+EDITEUR_FORMULAIRE_LIGNE_DU_DICTIONNAIRE_TIP,Retirer cette entrée du dictionnaire
+EDITEUR_FORMULAIRE_LISTE_DE_CHOIX_TEXT,(valeur actuelle : %s)
+EDITEUR_FORMULAIRE_MENU_OUVERT_TIP,"Un mot de la liste, ou le vôtre"
+EDITEUR_FORMULAIRE_POUR_UNE_LISTE_TEXT,(aucune ressource de type %s dans la table)
+EDITEUR_FORMULAIRE_REFERENCES_TEXT_AJOUTER_ENTREE,＋ Ajouter une entrée
+EDITEUR_FORMULAIRE_REFERENCES_TIP,Retirer cette entrée de la liste
+EDITEUR_FORMULAIRE_TABLEAU_TEXT_TYPE_ARRAY,%d entrées — à régler dans l'inspecteur de Godot
+EDITEUR_FORMULAIRE_TITRE_DES_MOTS_DU_CATALOGUE,— identifiants d'états du catalogue —
+EDITEUR_FORMULAIRE_TITRE_DU_BLOC_TIP_MOTS_VIENNENT,Ces mots viennent des DONNÉES du catalogue (Resources/Statuts) : ils s'écrivent dans le même 
+EDITEUR_FORMULAIRE_TITRE_DU_BLOC_TIP_NOTE,"champ, et un état nouveau apparaît ici tout seul."
+EDITEUR_FORMULAIRE_VALEURS_TIP,Une valeur par ligne
+EDITEUR_FORMULAIRE_VALEUR_D_UNE_ENTREE_TIP_MONTANT_NOMBRE,Le montant — un nombre négatif est un malus
+EDITEUR_FORMULAIRE_VALEUR_D_UNE_ENTREE_TIP_VALEUR_SIMPLE,Une valeur qui n'est pas un simple nombre se règle dans l'inspecteur de Godot.
+EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_CREATURE_GARDIEN,Créature du gardien
+EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_EMPTY,Aucune créature dans %s.
+EDITEUR_PLACEABLE_EFFETS_TEXT,Aucun effet : l'usage ne fait que poser son état (s'il y en a un).
+EDITEUR_PLACEABLE_EFFET_TEXT_EFFET_AJOUTER,Effet à ajouter à l'usage
+EDITEUR_PLACEABLE_EFFET_TEXT_EMPTY,Aucun effet dans res://Resources/Effects.
+EDITEUR_PLACEABLE_ENREGISTRER_TEXT_ECHEC_ENREGISTREMENT,ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.
+EDITEUR_PLACEABLE_ENREGISTRER_TEXT_FICHE_FICHIER,Cette fiche n'a pas de fichier : créez-en une avec « ＋ Créer… » ou enregistrez le niveau.
+EDITEUR_PLACEABLE_ETAT_TITLE_FICHE_PLACEABLE,FICHE DE PLACEABLE
+EDITEUR_PLACEABLE_ETAT_TITLE_SINON,PLACEABLE — %s
+EDITEUR_PLACEABLE_GARDIEN_TEXT,Aucune créature : ce placeable n'est pas un gardien. « ＋ Créature du gardien » en ajoute une.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_11,Retirer l'image : le placeable reprend celle de son code.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_14,Retirer l'image de face.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_17,Retirer le modèle : le placeable reprend ses images (ou le code garde son objet).
+EDITEUR_PLACEABLE_INTERFACE_TEXT_20,Retirer le modèle ouvert.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_46,Difficulté de la sauvegarde du piège ici (0 = celle de la fiche)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_47,Type de sauvegarde d20 du piège
+EDITEUR_PLACEABLE_INTERFACE_TEXT_48,Caractéristique de sauvegarde d100 du piège
+EDITEUR_PLACEABLE_INTERFACE_TEXT_54,Difficulté de la sauvegarde de l'usage (0 = l'effet décide)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_55,Type de sauvegarde d20 de l'usage
+EDITEUR_PLACEABLE_INTERFACE_TEXT_56,Caractéristique de sauvegarde d100 de l'usage
+EDITEUR_PLACEABLE_INTERFACE_TEXT_APPARENCE,APPARENCE
+EDITEUR_PLACEABLE_INTERFACE_TEXT_BLOQUE_PASSAGE,Bloque le passage tant qu'il n'est pas ouvert
+EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_CACHE,BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_COFFRE,"BUTIN (COFFRE, RÉCOMPENSE)"
+EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_FOUILLE,"Le butin de la fouille : mêmes règles, mêmes champs et même règle unique (Butin) que le butin ordinaire."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CACHE_INVISIBLE,Caché (invisible avant d'être trouvé)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_BESTIAIRE,Choisir dans le bestiaire une créature que ce gardien fera naître.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_FICHEPIEGE,Choisir la FichePiege portée par ce placeable.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_IMAGE,Choisir l'image du placeable (elle remplace celle de son code).
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_MODELE,Choisir un modèle 3D (.gltf) : il remplace les images du placeable.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_RES,Choisir dans res://Resources/Effects l'effet à ajouter à l'usage de ce placeable.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOSE_CACHEE,CHOSE CACHÉE
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CIBLE_USAGE,Cible de l'usage
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CLE_REQUISE,"Clé requise (identifiant d'objet, vide = aucune)"
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CODE_GRILLE,Code dans la grille
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CODE_LETTRE,"Le CODE est la lettre écrite dans la grille : c'est lui qui fait peindre ce placeable par la palette. Un code de base (« C », « PV », « B »…) est normal pour la variante d'un objet de base — le jeu lit la case par la famille du code."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_COMPETENCE_VIDE,Compétence (vide = crochetage)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_COULEUR_MINI,Couleur de mini-carte
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURES_QU,Les créatures qu'on affronte en arrivant sur la case d'un boss (famille B) où ce placeable est posé. Une case de boss sans rencontre reste silencieuse. Vide = ce placeable n'est pas un gardien.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURE_GARDIEN,＋ Créature du gardien
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DELAI_ENTRE,"Délai entre deux usages, en minutes de jeu (0 = à volonté)"
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DEPASSEMENTS_PRIMENT,Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège ; 0 et AUCUNE veulent dire « je ne dis rien ».
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DESAMORCAGE_ICI,Désamorçage ici (0 = celui de la fiche)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DESCRIPTION_FICHE,Description (la fiche du placeable)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DETECTION_ICI,Détection ici (0 = celle de la fiche)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_CROCHETAG,Difficulté de crochetage (0 = pas de serrure)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_CROCHETER,La difficulté pour crocheter ce placeable.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_EPAULER,La difficulté pour ÉPAULER ce placeable quand personne ne sait crocheter.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_REPERER,La difficulté pour le repérer.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFET,＋ Effet
+EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_AJOUTENT,"Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, état…) s'édite dans son fichier, à F10."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_USAGE,Effets de l'usage
+EDITEUR_PLACEABLE_INTERFACE_TEXT_ETAT_INFLIGE,État infligé
+EDITEUR_PLACEABLE_INTERFACE_TEXT_GARDIEN_RENCONTRE,GARDIEN — RENCONTRE FIXE
+EDITEUR_PLACEABLE_INTERFACE_TEXT_IDENTITE,IDENTITÉ
+EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE,Image
+EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_FACE,Image de face
+EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_REMPLIT,"L'image qui remplit la face : avec elle, le placeable EST la face (porte dérobée, herse)."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_INDICE_GROUPE,Indice (ce que le groupe remarque sans rien révéler)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_INVISIBLE_TANT,"Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_MESSAGE_LU,Message lu à l'ouverture (vide = celui des règles)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE,Modèle 3D
+EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_MONTRE,Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_OUVERT,Modèle ouvert
+EDITEUR_PLACEABLE_INTERFACE_TEXT_NIVEAU_EFFET,Niveau d'effet de l'usage (0 = celui de l'état)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_NOM_LU,Nom (lu par le joueur)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE,Piège
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_ACCORDE,Le piège accorde aussi une sauvegarde (si la fiche n'en donnait pas)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_PORTE,PIÈGE PORTÉ
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_DONNE,"Ce que ce placeable donne quand on l'ouvre ou qu'on le fouille. Il PRIME sur le trésor de l'étage : tant que ce bloc ne dit rien, un coffre prend le trésor de repli du niveau. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS ; un poids de 0 écarte un objet pour de bon."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_FAIT,"Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Sans état ni effet, il ne fait que ce que sa serrure, son piège et son butin disent."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_APPREND,Ce qu'on apprend en le révélant
+EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_FOUILLE,"Ce qu'une FOUILLE peut encore trouver, une fois le placeable ouvert ou examiné. Le seuil de fouille à 0 veut dire qu'il n'y a rien de caché, même si le bloc ci-dessous est rempli."
+EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_PIEGE,Retirer le piège.
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SERRURE,SERRURE
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_DETECTION,Seuil de détection (0 = en évidence)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_FOUILLE,Seuil de fouille (0 = rien de caché)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SOLIDITE_DIFFICULTE,Solidité — difficulté pour l'enfoncer (0 = rien à forcer)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_TIENT_VUE,"Tient la vue (occupe la face, comme un mur)"
+EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_ACCORDE,L'usage accorde une sauvegarde
+EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_QUAND,USAGE — QUAND ON L'ACTIVE
+EDITEUR_PLACEABLE_INTERFACE_TEXT_UTILISABLE_SEULE,Utilisable UNE SEULE FOIS pour toute la partie
+EDITEUR_PLACEABLE_INTERFACE_TIP_CODE_CASE,"Le code de case que peint la brosse : un seul mot, sans espace."
+EDITEUR_PLACEABLE_INTERFACE_TIP_COMPETENCE_OUVRE,La compétence qui l'ouvre. Vide = « crochetage ».
+EDITEUR_PLACEABLE_INTERFACE_TIP_COULEUR_PLACEABLE,"La couleur du placeable sur la mini-carte, une fois révélé. Transparent = aucune."
+EDITEUR_PLACEABLE_INTERFACE_TIP_ECRIRE_FICHE,Écrire la fiche de placeable dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi.
+EDITEUR_PLACEABLE_INTERFACE_TIP_ETAT_CATALOGUE,L'état du catalogue que l'usage inflige. « (aucun) » = pas d'état.
+EDITEUR_PLACEABLE_INTERFACE_TIP_IDENTIFIANT_OBJET,L'identifiant d'un objet (FicheItem.id) qui l'ouvre. Vide = seul le crochetage ouvre.
+EDITEUR_PLACEABLE_INTERFACE_TIP_VRAI_PLACEABLE,"Vrai : le placeable occupe la face que l'on regarde et bouche la vue (une porte, un autel massif). Faux : il est posé au sol."
+EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TEXT_COMBIEN_CREATURES,Combien de créatures de ce groupe.
+EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TEXT_RETIRER_CREATURE,Retirer cette créature du gardien
+EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_CHOISIR_AUTRE,Choisir une autre créature du bestiaire
+EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_DISTANCE_DEPART,Distance de départ du groupe dans la zone de combat.
+EDITEUR_PLACEABLE_LIGNE_D_EFFET_TEXT,Retirer cet effet de l'usage
+EDITEUR_PLACEABLE_MODELE_TEXT_EMPTY,Aucun modèle 3D dans %s.
+EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_OUVERT,Modèle ouvert du placeable
+EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_PLACEABLE,Modèle 3D du placeable
+EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_AUCUNE_IMAGE,(aucune image)
+EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_IMAGE_FICHIER,(image sans fichier)
+EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_FICHIER,(effet sans fichier)
+EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_VIDE,(effet vide)
+EDITEUR_PLACEABLE_NOM_DU_MODELE_TEXT_AUCUN_MODELE,(aucun modèle)
+EDITEUR_PLACEABLE_NOM_DU_MODELE_TEXT_MODELE_FICHIER,(modèle sans fichier)
+EDITEUR_PLACEABLE_NOM_DU_PIEGE_TEXT_AUCUN_PIEGE,(aucun piège)
+EDITEUR_PLACEABLE_NOM_DU_PIEGE_TEXT_PIEGE_NOM,(piège sans nom)
+EDITEUR_PLACEABLE_PIEGE_TEXT_AUCUNE_FICHEPIEGE,"Aucune FichePiege dans le projet (%s) : le piège s'écrit à la main dans le fichier, ou à F10."
+EDITEUR_PLACEABLE_PIEGE_TEXT_PIEGE_PORTE,Piège porté par le placeable
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_CACHE_SEUIL,⚠ « %s » est caché sans seuil de détection : le check passif ne le repérera jamais.
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_CODE_IMPOSSIBLE,⚠ « %s » n'a pas de code : impossible de la peindre sur la grille.
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_COMPETENCE_CROCHETAG,· Une compétence de crochetage est écrite (« %s ») mais la difficulté est à 0 : le placeable n'a pas de serrure.
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_FICHE,cette fiche
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_FOUILLE_POSSIBLE,· Fouille possible (seuil %d) mais le butin caché est vide : la fouille ne trouvera rien.
+EDITEUR_PLACEABLE_PROBLEMES_TEXT_GARDIEN_GROUPE,"⚠ Gardien, groupe %d : aucune créature choisie."
+EDITEUR_PLACEABLE_RESUME_TEXT_CODE,code %s
+EDITEUR_PLACEABLE_RESUME_TEXT_OBJET,%d objet(s)
+EDITEUR_PLACEABLE_RESUME_TEXT_OR,or %s
+EDITEUR_PLACEABLE_RESUME_TEXT_SINON,aucun trésor propre
+EDITEUR_PLACEABLE_RESUME_TEXT_UNE_RENCONTRE,gardien : %d groupe(s)
+EDITEUR_PLACEABLE_RESUME_TEXT_UN_BUTIN_CACHE,butin caché (fouille %d)
+EDITEUR_PLACEABLE_RESUME_TEXT_UN_PIEGE,piège
+EDITEUR_PLACEABLE_RESUME_TEXT_UN_USAGE,usage
+EDITEUR_PLACEABLE_TEXTURE_TEXT_EMPTY,Aucune image dans %s.
+EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_FACE,Image de face du placeable
+EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_PLACEABLE,Image du placeable
+EDITEUR_PLACEABLE_USAGE_TEXT,(aucun)
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_CHOISIR_BESTIAIRE,Choisir dans le bestiaire la créature que ce groupe fera naître.
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_EMPTY,Aucune créature : cette rencontre ne fera rien naître.
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_GROUPE_CREATURES,＋ Groupe de créatures
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_POIDS,Poids
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_POIDS_ELEVE,"Plus le poids est élevé, plus la rencontre sort souvent."
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_RENCONTRE,Rencontre %d
+EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_RETIRER_RENCONTRE,Retirer cette rencontre
+EDITEUR_TABLE_CREATURE_POUR_GROUPE_TEXT,Créature du groupe
+EDITEUR_TABLE_CREATURE_POUR_TEXT,Créature de la rencontre %d
+EDITEUR_TABLE_DETAILS_DE_RENCONTRE_TEXT,niveaux %d–%d
+EDITEUR_TABLE_ENREGISTRER_TEXT_FICHE_FICHIER,"Cette fiche n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
+EDITEUR_TABLE_ETAT_TITLE_RENCONTRES_TRESORS,RENCONTRES & TRÉSORS
+EDITEUR_TABLE_ETAT_TITLE_SINON,RENCONTRES & TRÉSORS — %s
+EDITEUR_TABLE_INTERFACE_TEXT_AJOUTER_RENCONTRE,"Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures."
+EDITEUR_TABLE_INTERFACE_TEXT_CHAQUE_RENCONTRE,Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.
+EDITEUR_TABLE_INTERFACE_TEXT_FICHE_DONNE,"Ce que la fiche donne EN PLUS des dépouilles des monstres, quand le combat en est tiré. L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS. Un poids de 0 écarte un objet pour de bon, « Toujours » le donne à chaque fois sans tirage. Jamais tiré par un coffre ni un boss."
+EDITEUR_TABLE_INTERFACE_TEXT_RENCONTRE,＋ Rencontre
+EDITEUR_TABLE_INTERFACE_TEXT_RENCONTRES_ALEATOIRE,RENCONTRES ALÉATOIRES
+EDITEUR_TABLE_INTERFACE_TEXT_TIRAGES_FORMULE,Tirages (formule de dés)
+EDITEUR_TABLE_INTERFACE_TEXT_TIRAGES_TIRE,"Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs (la zone de combat montre cinq groupes au plus)."
+EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_ETAGE,"TRÉSOR DE L'ÉTAGE (repli des coffres, événements et boss)"
+EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_NIVEAU,"Le trésor du NIVEAU : il sert quand un coffre ou un événement n'a pas de trésor à lui, et de REPLI pour un boss quand ni le gardien ni ses monstres n'en portent. Jamais pour les rencontres aléatoires (elles tirent le trésor de leur fiche). L'or tombe toujours, la chance ne valide que les objets."
+EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_RENCONTRE,TRÉSOR DE LA RENCONTRE (rencontres aléatoires seulement)
+EDITEUR_TABLE_INTERFACE_TIP_ECRIRE_FICHE,Écrire la fiche de rencontre dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi (et le niveau avec).
+EDITEUR_TABLE_INTERFACE_TIP_SEULE_RENCONTRE,« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs (la zone de combat montre cinq groupes au plus).
+EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_4,de
+EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_A,à
+EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_NOMBRE_MAXIMUM,Nombre maximum de créatures de ce groupe.
+EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_NOMBRE_MINIMUM,Nombre minimum de créatures de ce groupe.
+EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_RETIRER_GROUPE,Retirer ce groupe
+EDITEUR_TABLE_PROBLEMES_TEXT_EMPTY,⚠ Rencontre %d : aucune créature — elle ne fera rien naître.
+EDITEUR_TABLE_PROBLEMES_TEXT_RENCONTRE_GROUPE,"⚠ Rencontre %d, groupe %d : aucune créature choisie."
+EDITEUR_TABLE_RENCONTRES_TEXT,Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.
+EDITEUR_TABLE_RESSOURCE_TEXT,Aucun fichier de ce type dans %s.
+EDITEUR_TABLE_RESUME_DU_TRESOR_DE_L_ETAGE_TEXT_3,sans or
+EDITEUR_TABLE_RESUME_DU_TRESOR_DE_L_ETAGE_TEXT_UN_TRESOR,aucun trésor (les coffres ne donneront rien)
+EDITEUR_TABLE_RESUME_TEXT_CHANCE,chance %d %%
+EDITEUR_TABLE_RESUME_TEXT_RENCONTRE,%d rencontre(s)
+EDITEUR_TABLE_RESUME_TEXT_UN_TRESOR,aucun trésor
+EDITEUR_TRESOR_CHAMP_OR_PLACEHOLDER,ex. 1d16+4 (vide = rien)
+EDITEUR_TRESOR_CHAMP_OR_TIP,"L'or tombe TOUJOURS quand le trésor est tiré (une expression de dés ou un nombre ; vide = rien, « 0 » ne compte pas)."
+EDITEUR_TRESOR_CHAMP_TIRAGES_TIP,"Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun."
+EDITEUR_TRESOR_INIT_TEXT_CHANCE_CENT,"La chance, en pour cent, que les OBJETS soient tirés : 0 = jamais, 100 = toujours. L'or tombe de toute façon."
+EDITEUR_TRESOR_INIT_TEXT_CHANCE_OBJETS,Chance des objets (%)
+EDITEUR_TRESOR_INIT_TEXT_CHOISIR_OBJET,Choisir un objet du catalogue à ajouter aux trésors possibles.
+EDITEUR_TRESOR_INIT_TEXT_OBJET,＋ Objet
+EDITEUR_TRESOR_INIT_TEXT_OBJETS_TIRES,Objets tirés (formule)
+EDITEUR_TRESOR_INIT_TEXT_OR_DES,Or (dés ou nombre)
+EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_POIDS,poids
+EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_POIDS_TIRAGE,Poids du tirage — 0 = jamais donné.
+EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_RETIRER_CET,Retirer cet objet
+EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_TOUJOURS,Toujours
+EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_CHOISIR_AUTRE,Choisir un autre objet du catalogue
+EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_DONNE_CHAQUE,"Donné à chaque fois, sans tirage (la récompense fixe)."
+EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_QUANTITE_DONNEE,"Quantité donnée : une formule de dés (« 1 », « 1d3 »)."
+EDITEUR_TRESOR_NOM_DE_L_OBJET_TEXT,(choisir un objet)
+EDITEUR_TRESOR_NOTE_FICHE_TEXT,Table de trésor partagée citée : %s — elle commande tant qu'aucune table propre n'est écrite.
+EDITEUR_TRESOR_OBJETS_TEXT,Aucun objet dans les trésors : seule une éventuelle table partagée ou l'or donnera quelque chose. « ＋ Objet » en ajoute un.
+EDITEUR_TRESOR_OBJET_TEXT,Objet %d
+EDITEUR_TRESOR_PROBLEMES_TEXT,⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.
+ENTITE_APERCU_EQUIPEMENT_TEXT_DEGATS,Dégâts : %s → %s
+ENTITE_APERCU_EQUIPEMENT_TEXT_EFFET_VALUE,aucune arme
+ENTITE_APERCU_EQUIPEMENT_TEXT_PROPRIETE_GAGNEE,Propriété gagnée : %s
+ENTITE_APERCU_EQUIPEMENT_TEXT_PROPRIETE_PERDUE,Propriété perdue : %s
+ENTITE_APERCU_EQUIPEMENT_TEXT_REDUCTION,Réduction
+ENTITE_AUGMENTER_NIVEAU_TEXT_CAPACITE_INTROUVABLE,Capacité introuvable : %s
+ENTITE_AUGMENTER_NIVEAU_TEXT_DEFINITION_CLASSE,%s n'a pas de définition de classe : pas de progression.
+ENTITE_AUGMENTER_NIVEAU_TEXT_EMPTY,Caractéristiques gagnées : %s
+ENTITE_AUGMENTER_NIVEAU_TEXT_PASSE_NIVEAU,"%s passe au niveau %d : +%d PV, attaque %s"
+ENTITE_AUGMENTER_NIVEAU_TEXT_POURCENTAGE,%s : une utilisation de plus par jour (%d au total)
+ENTITE_AUGMENTER_NIVEAU_TEXT_SINON,Capacité apprise : %s
+ENTITE_AUGMENTER_NIVEAU_TEXT_SP_TOTAL,+%d SP (%d au total)
+ENTITE_AUGMENTER_NIVEAU_TEXT_TOTAL,+%d %s (%d au total)
+ENTITE_AVANCER_LE_TEMPS_TEXT,%s se dissipe sur %s.
+ENTITE_BACKGROUND_TEXT,Capacité du passé introuvable : %s
+ENTITE_BACKGROUND_TEXT_2,Capacité du passé : %s
+ENTITE_BACKGROUND_TEXT_EMPTY,Compétence du passé : %s
+ENTITE_CAPACITES_DE_RACE_TEXT,Don racial : %s
+ENTITE_CLASSE_ET_NIVEAU_ABREGE_TEXT,%s N%d
+ENTITE_COMPETENCES_DE_NAISSANCE_TEXT,Compétences : 
+ENTITE_COUT_TEXTE_TEXT_GRATUIT,gratuit
+ENTITE_COUT_TEXTE_TEXT_HORS_REGLES,hors règles
+ENTITE_COUT_TEXTE_TEXT_RECHARGE,recharge %d %%
+ENTITE_COUT_TEXTE_TEXT_RENCONTRE,%d/rencontre
+ENTITE_COUT_TEXTE_TEXT_SLOT,slot n%d
+ENTITE_COUT_TEXTE_TEXT_SP,%d SP
+ENTITE_COUT_TEXTE_TEXT_VOLONTE,à volonté
+ENTITE_DEFENSES_DE_RACE_TEXT,Résistances : %s
+ENTITE_DEFINITION_CLASSE_TEXT_CAPACITE_NAISSANCE,Capacité de naissance : %s
+ENTITE_DEFINITION_CLASSE_TEXT_DEFINITION_CLASSE,%s n'a pas de définition de classe.
+ENTITE_DEFINITION_CLASSE_TEXT_NIVEAU,"%s : %s, niveau 1"
+ENTITE_DEFINITION_CLASSE_TEXT_SORT_CONNU,Sort connu : %s
+ENTITE_DESEQUIPER_SLOT_TEXT_IMPOSSIBLE,Impossible ! 
+ENTITE_DESEQUIPER_SLOT_TEXT_MAUDIT, est maudit !
+ENTITE_DESEQUIPER_SLOT_TEXT_RETIRE, retiré.
+ENTITE_EFFET_HORS_COMBAT_TEXT_BENEFICIE,%s bénéficie de %s (%s)
+ENTITE_EFFET_HORS_COMBAT_TEXT_CURSE,%s subit %s (%s)
+ENTITE_EFFET_HORS_COMBAT_TEXT_DAMAGE,%s est déjà à bout de fatigue
+ENTITE_EFFET_HORS_COMBAT_TEXT_FATIGUE_RECUPERER,%s n'a pas de fatigue à récupérer
+ENTITE_EFFET_HORS_COMBAT_TEXT_GAGNE_FATIGUE,%s gagne %d de fatigue (%s)
+ENTITE_EFFET_HORS_COMBAT_TEXT_MP,%s récupère %d %s
+ENTITE_EFFET_HORS_COMBAT_TEXT_MP_MAX_TOTALE,%s a déjà toute sa réserve de %s
+ENTITE_EFFET_HORS_COMBAT_TEXT_NB_LEVEES,%s est délivré (%d état(s) levé(s))
+ENTITE_EFFET_HORS_COMBAT_TEXT_PV_MAX_TOTALE,%s a déjà tous ses PV
+ENTITE_EFFET_HORS_COMBAT_TEXT_RECUPERE_FATIGUE,%s récupère %d de fatigue
+ENTITE_EFFET_HORS_COMBAT_TEXT_RECUPERE_PV,%s récupère %d PV
+ENTITE_EFFET_HORS_COMBAT_TEXT_REVIENT_LUI,%s revient à lui ! %s
+ENTITE_EFFET_HORS_COMBAT_TEXT_SP,%s récupère %d SP
+ENTITE_EQUIPER_ITEM_TEXT_AUCUN,Cet objet ne peut pas être équipé.
+ENTITE_EQUIPER_ITEM_TEXT_DEUX_MAINS, équipé (2 mains).
+ENTITE_EQUIPER_ITEM_TEXT_EQUIPE, équipé.
+ENTITE_EQUIPER_ITEM_TEXT_OBJET_INVALIDE,Objet invalide.
+ENTITE_EQUIPER_ITEM_TEXT_PORTE_LA,%s ne se porte pas là.
+ENTITE_ITEM_TEXT_DESTINATAIRE_INVALID,Destinataire invalide.
+ENTITE_ITEM_TEXT_DONNE,%s donne %s à %s.
+ENTITE_ITEM_TEXT_IMPOSSIBLE_DONNER,Impossible de se donner un objet à soi-même.
+ENTITE_ITEM_TEXT_SAC,%s n'a pas %s dans son sac.
+ENTITE_LEVER_LES_MALEDICTIONS_D_OBJETS_TEXT,%s n'est plus maudit : « %s » peut enfin être retiré.
+ENTITE_LOGGER_LE_CHOIX_TEXT,de plus
+ENTITE_LOGGER_LE_CHOIX_TEXT_CHOISIR_TA,À choisir : ta voie
+ENTITE_LOGGER_LE_CHOIX_TEXT_REPARTIR_POINT,À répartir : %d point%s de caractéristique%s
+ENTITE_LOGGER_LE_CHOIX_TEXT_SINON,À choisir : %d %s%s%s
+ENTITE_MORT_PAR_LES_CARACTERISTIQUES_TEXT,%s succombe : %s tombée à zéro.
+ENTITE_PAYER_COUT_TEXT,%s consomme %d composante(s) de sort.
+ENTITE_PREPARATION_TEXT_APPLIQUE_SA,%s applique sa préparation : sa liste ne change pas.
+ENTITE_PREPARATION_TEXT_LAISSE_COTE,laisse %s de côté
+ENTITE_PREPARATION_TEXT_PREPARE,prépare %s
+ENTITE_PROGRESSION_TEXTE_EMPLACEMENT,n%d %d/%d
+ENTITE_PROGRESSION_TEXTE_PV_COMPTE,PV %d/%d
+ENTITE_PROGRESSION_TEXTE_TEXT,%s (niveau %d)
+ENTITE_PROGRESSION_TEXTE_TEXT_2,%s niveau %d
+ENTITE_PROGRESSION_TEXTE_TEXT_EMPTY,emplacements 
+ENTITE_PROGRESSION_TEXTE_TEXT_ENTRAINEMENT_PO,entraînement %d po
+ENTITE_PROGRESSION_TEXTE_TEXT_NIVEAU_MAXIMUM,niveau maximum
+ENTITE_PROGRESSION_TEXTE_XP_COMPTE,XP %d/%d
+ENTITE_PV_TEMPORAIRES_TEXT_GAGNE_PV,%s gagne %d PV temporaires%s
+ENTITE_PV_TEMPORAIRES_TEXT_TOUR, (%d tour%s)
+ENTITE_RACE_TEXT_DEFINITION_RACE,%s n'a pas de définition de race.
+ENTITE_RACE_TEXT_RACE,%s %s : 0 (cette race n'en a pas)
+ENTITE_RECHARGER_POUVOIRS_OCTROYES_TEXT_GAGNEES,%s se recharge de %d charge(s) (%d).
+ENTITE_RECHARGER_POUVOIRS_OCTROYES_TEXT_RECHARGE_USAGE,%s se recharge de %d usage(s) de %s (%d).
+ENTITE_REFUS_DE_LA_LEVEE_INVALID_ETAT,Un état
+ENTITE_REFUS_DE_LA_LEVEE_INVALID_RESISTE_LEVEE,%s résiste à la levée (%d contre %d)
+ENTITE_REMBOURSER_LES_PV_TEMPORAIRES_TEXT_AVANT,%s succombe : les PV empruntés viennent à échéance.
+ENTITE_REMBOURSER_LES_PV_TEMPORAIRES_TEXT_REND_PV,%s rend %d PV temporaires%s.
+ENTITE_RESERVE_TEXTE_TEXT_AUJOURD_HUI,%d/%d aujourd'hui
+ENTITE_RESERVE_TEXTE_TEXT_CE_COMBAT,%d/%d ce combat
+ENTITE_RESERVE_TEXTE_TEXT_NIVEAU,aucun emplacement n%d
+ENTITE_RESERVE_TEXTE_TEXT_PRET,prêt
+ENTITE_RESERVE_TEXTE_TEXT_RECHARGE,en recharge (%d %%)
+ENTITE_RESERVE_TEXTE_TEXT_SLOT,%d slot(s) n%d
+ENTITE_RIPOSTE_TEXT_PRET_RIPOSTER,"%s est prêt à riposter — %s, %s"
+ENTITE_RIPOSTE_TEXT_TANT_RENCONTRE,tant que la rencontre dure
+ENTITE_RIPOSTE_TEXT_TOUR,%d tour(s)
+ENTITE_SE_REPOSER_SELON_TEXT,%s retrouve tous ses emplacements de sorts.
+ENTITE_SE_REPOSER_SELON_TEXT_2,%s retrouve ses emplacements de sorts jusqu'au niveau %d.
+ENTITE_SE_REPOSER_SELON_TEXT_GEREE,%s récupère de sa fatigue (%s).
+ENTITE_SE_REPOSER_SELON_TEXT_PV_ACTUELS,%s reste sans connaissance : le repos ne relève pas les tombés.
+ENTITE_SE_REPOSER_SELON_TEXT_RECUPERE,%s récupère %d %s (%d/%d).
+ENTITE_SE_REPOSER_SELON_TEXT_RECUPERE_PV,%s récupère %d PV (%d/%d).
+ENTITE_SOUS_CLASSE_TEXT_CAPACITE_VOIE,Capacité de la voie introuvable : %s
+ENTITE_SOUS_CLASSE_TEXT_SINON,Capacité de la voie : %s
+ENTITE_SOUS_CLASSE_TEXT_VOIE,Voie : %s
+ENTITE_STATUT_TEXT_ETAT_INCONNU,État inconnu : %s
+ENTITE_STATUT_TEXT_IMMUNISE_CONTRE,%s : insensible à %s
+ENTITE_STATUT_TEXT_RESISTE,%s : résiste à %s
+ENTITE_STATUT_TEXT_TOURS, (%d tours)
+ENTITE_TALENTS_DE_RACE_TEXT_TALENT_INTROUVABLE,Talent introuvable : %s
+ENTITE_TALENTS_DE_RACE_TEXT_TALENT_RACIAL,Talent racial : %s
+ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_REUSSI,%s se libère de %s !
+ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_SINON,%s reste sous l'emprise de %s.
+ENTITE_TEXTE_ETAT_TEXT,%d tours
+ENTITE_TIC_D_UN_ETAT_TEXT_ABSORBE_PV,%s absorbe %d PV (%s).
+ENTITE_TIC_D_UN_ETAT_TEXT_DEGRADE,se dégrade
+ENTITE_TIC_D_UN_ETAT_TEXT_HEAL,%s récupère %d PV (%s).
+ENTITE_TIC_D_UN_ETAT_TEXT_RENFORCE,se renforce
+ENTITE_TIC_D_UN_ETAT_TEXT_RESISTE_TIC,%s résiste à %s : ce tic ne lui fait rien.
+ENTITE_TIC_D_UN_ETAT_TEXT_SINON,%s ne subit aucun dégât (%s).
+ENTITE_TIC_D_UN_ETAT_TEXT_SUBIT_DEGATS,%s subit %d dégâts (%s).
+ENTITE_TRAITER_DEBUT_TOUR_TEXT_EFFET_DISSIPE,L'effet %s sur %s se dissipe.
+ENTITE_TRAITER_DEBUT_TOUR_TEXT_RIPOSTE_ETEINT,La riposte de %s s'éteint
+ENTITE_VALIDATE_PROPERTY_TEXT,selon la classe:%d
+EQUIPEMENT_STAT_AGI_TEXT,AGI
+EQUIPEMENT_STAT_CHA_TEXT,CHA
+EQUIPEMENT_STAT_CON_TEXT,CON
+EQUIPEMENT_STAT_DEX_TEXT,DEX
+EQUIPEMENT_STAT_DIS_TEXT,DIS
+EQUIPEMENT_STAT_FOR_TEXT,FOR
+EQUIPEMENT_STAT_INIT_TEXT,Init
+EQUIPEMENT_STAT_INT_TEXT,INT
+EQUIPEMENT_STAT_MEN_TEXT,MEN
+EQUIPEMENT_STAT_REF_TEXT,REF
+EQUIPEMENT_STAT_RM_TEXT,RM
+EQUIPEMENT_STAT_SAG_TEXT,SAG
+EQUIPEMENT_STAT_VIG_TEXT,VIG
+EQUIPEMENT_STAT_VOL_TEXT,VOL
+ETAGE_STRING_TEXT,Niveau 1
+FICHE_SORTS_SECTION_ATWILL_TITLE,— À VOLONTÉ —
+FICHE_SORTS_SECTION_DAILY_TITLE,— UTILISATIONS PAR JOUR —
+FICHE_SORTS_SECTION_ENCOUNTER_TITLE,— UTILISATIONS PAR RENCONTRE —
+FICHE_SORTS_SECTION_MP_TITLE,— COÛTENT DES TP —
+FICHE_SORTS_SECTION_NONE_TITLE,— SANS COÛT PARTICULIER —
+FICHE_SORTS_SECTION_RECHARGE_TITLE,— À RECHARGER —
+FICHE_SORTS_SECTION_SLOT_TITLE,— EMPLACEMENTS DE SORTS —
+IDENTIFICATION_TENTER_D_IDENTIFIER_TEXT_DEJA_TENTE,%s a déjà tenté de reconnaître %s — nouvel essai dans %s.
+IDENTIFICATION_TENTER_D_IDENTIFIER_TEXT_SINON,%s n'arrive pas à reconnaître %s — nouvel essai dans %s.
+IDENTIFICATION_TEXTE_DE_LOG_TEXT_DEFAUT,%s perce %s à jour : ses résistances et ses faiblesses !
+IDENTIFICATION_TEXTE_DE_LOG_TEXT_IDENTIFIE,%s identifie %s !
+IDENTIFICATION_TEXTE_DE_LOG_TEXT_JAUGE_ETAT,"%s jauge %s : son état, et ce dont il est capable."
+IDENTIFICATION_TEXTE_DE_LOG_TEXT_RECONNAIT,%s ne reconnaît pas %s.
+IDENTIFICATION_TEXTE_DE_LOG_TEXT_RECONNAIT_ESTIME,"%s reconnaît %s, et estime sa robustesse."
+MISSION_DECLENCHEUR_DEBUT_DE_COMBAT_TEXT,Début du combat
+MISSION_DECLENCHEUR_DEBUT_D_UN_TOUR_TEXT,Début d'un tour
+MISSION_DECLENCHEUR_FIN_D_UN_TOUR_TEXT,Fin d'un tour
+MISSION_DECLENCHEUR_OBJECTIF_CHANGE_TEXT,L'objectif change
+MISSION_DECLENCHEUR_UNE_CREATURE_ARRIVE_TEXT,Une créature arrive sur une case
+MISSION_DECLENCHEUR_UNE_CREATURE_MEURT_TEXT,Une créature meurt
+MISSION_DECLENCHEUR_UNE_ZONE_ENVAHIE_TEXT,Une zone est envahie
+MISSION_DECLENCHEUR_UN_NOMBRE_DE_TOURS_TEXT,Un nombre de tours est atteint
+MONTEE_MODE_ENTRAINEMENT_TEXT,montée au centre d'entraînement
+MONTEE_MODE_IMMEDIATE_TEXT,"montée immédiate, dès que l'XP suffit"
+MONTEE_MODE_REPOS_TEXT,montée au repos (campement ou auberge)
+OBJET_CHARGES_TEXT,%d / %d charges
+OBJET_ENRICHIR_AUCUN_TEXT,Aucun objet à enrichir.
+PARACHEMIN_JET_POUR_LANCER_TEXT_GAGNE,%s force le sort du parchemin.
+PARACHEMIN_JET_POUR_LANCER_TEXT_MAITRISE_PARCHEMIN,%s ne maîtrise pas ce parchemin : il est perdu.
+PARACHEMIN_JET_POUR_LANCER_TEXT_PARCHEMINS_SURVIVENT_A_L_ECHEC,%s ne maîtrise pas ce parchemin : il est intact.
+PARACHEMIN_RECOPIER_TEXT_ECHOUE_RECOPIER,%s échoue à recopier %s : le parchemin est perdu.
+PARACHEMIN_RECOPIER_TEXT_GAGNE,%s recopie %s dans son grimoire.
+PARACHEMIN_RECOPIER_TEXT_PARCHEMINS_SURVIVENT_A_L_ECHEC,"%s échoue à recopier %s : le parchemin est intact, nouvel essai dans %s."
+PARACHEMIN_RECOPIER_TEXT_PARCHEMIN_APPREND,Ce parchemin n'apprend rien de neuf à ce personnage.
+PARACHEMIN_TEXTE_DE_L_ATTENTE_TEXT,réessai dans %s
+PARTIE_DISTRIBUER_OBJET_TROUVE_TEXT_RANGE_BOURSE,  %s rangé dans la bourse de la guilde.
+PARTIE_DISTRIBUER_OBJET_TROUVE_TEXT_TROUVE,  %s trouve : %s.
+PARTIE_NOM_DE_COPIE_TEXT, (copie)
+PARTIE_RAISON_DE_NE_PAS_REJOINDRE_TEXT_ATTEND_GUILDE,%s attend à la guilde : il ne peut rejoindre qu'une équipe qui y est.
+PARTIE_RAISON_DE_NE_PAS_REJOINDRE_TEXT_COMPLETE,%s est complète (%d).
+PARTIE_RAISON_DE_NE_PAS_REJOINDRE_TEXT_DEJA,%s est déjà dans %s.
+PARTIE_RAISON_DE_NE_PAS_REJOINDRE_TEXT_PERSONNAGE_EQUIPE,Personnage ou équipe inconnu.
+PARTIE_RAISON_DE_NE_PAS_REJOINDRE_TEXT_REJOINT_EQUIPE,"%s est à %s, %s est à %s : on ne rejoint une équipe qu'au même endroit."
+PARTIE_RAISON_DE_NE_PAS_RETIRER_TEXT_EQUIPE_INCONNUE,Équipe inconnue.
+PARTIE_RAISON_DE_NE_PAS_RETIRER_TEXT_SEULEMENT_DEPUIS,Seulement depuis la taverne : on ne renvoie pas quelqu'un à la guilde en pleine expédition.
+PARTIE_RAISON_DE_NE_PAS_SUPPRIMER_TEXT_EQUIPE_JOUEZ,L'équipe que vous jouez est dehors : rentrez en ville pour la dissoudre.
+PARTIE_RAISON_DE_NE_PAS_SUPPRIMER_TEXT_EXPLORATION,Elle campe sur le terrain : rappelez-la en ville avant de la dissoudre.
+PARTIE_REGION_TEXT_ARRIVEZ,Vous arrivez dans %s — %s.
+PARTIE_REGION_TEXT_AUBES,L'aube se lève en chemin : les capacités du jour reviennent.
+PARTIE_REGION_TEXT_BOURSE_PO,Bourse : %d po.
+PARTIE_REGION_TEXT_FATIGUE,Fatigue — %s : %s
+PARTIE_REGION_TEXT_ROUTE,— %s de route par « %s ».
+PARTIE_REGION_TEXT_TENEZ_PORTE,"Vous vous tenez à la porte « %s » : de là, vous pouvez rejoindre les lieux de la région."
+PARTIE_RESUME_EQUIPE_TEXT,Aucune équipe
+PARTIE_SEPARER_MEMBRE_TEXT,Détachement de %s
+PARTIE_TEXTE_BOURSE_TEXT,Or de l'équipe : %d po    •    %s
+PARTIE_TEXTE_EQUIPE_ACTIVE_TEXT,Équipe active : %s (%d membres)
+PROPRIETE_ARME_DISTANCE_TEXT,À distance
+PROPRIETE_ARME_FINESSE_TEXT,Finesse
+PROPRIETE_ARME_VERSATILE_TEXT,Versatile
+REGION_STRING_TEXT,Les Terres Oubliées
+REGLE_COMBAT_NOM_DU_SYSTEME_TEXT,système inconnu
+REGLE_D100_COMPETENCE_TEXT_PASSIF,score passif %d %% contre %d %%
+REGLE_D100_COMPETENCE_TEXT_SINON,1d100 %d sous %d %% (difficulté %d)
+REGLE_D100_NOM_DU_SYSTEME_TEXT,d100 (J-RPG)
+REGLE_D20_CARACTERISTIQUE_TEXT,%s = %d contre %d
+REGLE_D20_DETAIL_COMPETENCE_TEXT_PASSIF,%d (passif)
+REGLE_D20_TEXTE_ATTAQUE_TEXT, (2 mains)
+REGLE_STRATEGIQUE_NOM_DU_SYSTEME_TEXT,"stratégique (d100, sans initiative)"
+REPOS_TEXTE_COUT_TEXT_GRATUIT,Gratuit
+RESULTAT_TEXTE_ABSORPTION_TEXT,Absorbe %d
+RESULTAT_VERDICT_TEXT_MANQUE,manqué
+SIGNE_GET_TEXTE_TEXT,Signe de chance : %s
+SITE_TYPE_DONJON_TEXT,Donjon
+SITE_TYPE_TEXTE_TEXT,Point d'intérêt
+SITE_TYPE_VILLE_TEXT,Ville
+SLOT_AMULETTE_TEXT,Amulette
+SLOT_ANNEAU_D_TEXT,Anneau droit
+SLOT_ANNEAU_G_TEXT,Anneau gauche
+SLOT_BRAS_TEXT,Bras
+SLOT_DEUX_MAINS_TEXT,Deux mains
+SLOT_EPAULES_TEXT,Épaules
+SLOT_JAMBES_TEXT,Jambes
+SLOT_MAINS_TEXT,Mains
+SLOT_MAIN_D_TEXT,Main droite
+SLOT_MAIN_G_TEXT,Main gauche
+SLOT_PIEDS_TEXT,Pieds
+SLOT_TAILLE_TEXT,Taille
+SLOT_TETE_TEXT,Tête
+SLOT_TORSE_TEXT,Torse
+STATUT_BONUS_CONTRE_TEXT,%s contre %s
+STATUT_RESUME_TEXT_2,toutes les %s
+STATUT_RESUME_TEXT_AUCUNE,sauvegarde de %s DD %d à chaque tic
+STATUT_RESUME_TEXT_EMPTY,aucun effet
+STATUT_RESUME_TEXT_SINON,jet de %s à %d %% à chaque tic
+STATUT_RESUME_TEXT_TOUR,par tour
+STATUT_VALIDATE_PROPERTY_TEXT,État
+STAT_DERIVEE_MAGIE_TEXT,Magie
+STAT_DERIVEE_MDF_TEXT,Défense magique
+STAT_DERIVEE_SRPG_DEFENSE_TEXT,Protection
+STAT_DERIVEE_SRPG_MAGIE_TEXT,Puissance
+STAT_DERIVEE_SRPG_MDF_TEXT,Rempart
+SYSTEME_SRPG_TEXT,srpg
+TEMPS_GET_TEXTE_TEXT,Jour %d — %s (%s)
+TEMPS_PERIODE_AUBE_TEXT,aube
+TEMPS_PERIODE_MATIN_TEXT,matin
+TEMPS_PERIODE_NUIT_TEXT,nuit
+TEMPS_PERIODE_SOIR_TEXT,soir
+TEMPS_PERIODE_TEXTE_TEXT,après-midi
+TYPE_DEGATS_ACIDE_TEXT,Acide
+TYPE_DEGATS_AIR_TEXT,Air
+TYPE_DEGATS_BIO_TEXT,Bio
+TYPE_DEGATS_CONTONDANT_TEXT,Contondant
+TYPE_DEGATS_DESTRUCTION_TEXT,Destruction
+TYPE_DEGATS_EAU_TEXT,Eau
+TYPE_DEGATS_ELECTRICITE_TEXT,Électricité
+TYPE_DEGATS_ENERGIE_TEXT,Énergie
+TYPE_DEGATS_FEU_TEXT,Feu
+TYPE_DEGATS_FROID_TEXT,Froid
+TYPE_DEGATS_GRAVITE_TEXT,Gravité
+TYPE_DEGATS_LUMIERE_TEXT,Lumière
+TYPE_DEGATS_MAGIQUE_TEXT,Magique
+TYPE_DEGATS_MECHANIQUE_TEXT,Mécanique
+TYPE_DEGATS_MORT_VIVANT_TEXT,Mort-vivant
+TYPE_DEGATS_NECROTIQUE_TEXT,Nécrotique
+TYPE_DEGATS_PERFORANT_TEXT,Perforant
+TYPE_DEGATS_PHYSIQUE_TEXT,Physique
+TYPE_DEGATS_POISON_TEXT,Poison
+TYPE_DEGATS_PSYCHIQUE_TEXT,Psychique
+TYPE_DEGATS_SACRE_TEXT,Sacré
+TYPE_DEGATS_SOIN_TEXT,Soin
+TYPE_DEGATS_SONIQUE_TEXT,Sonique
+TYPE_DEGATS_TERRE_TEXT,Terre
+TYPE_DEGATS_TRANCHANT_TEXT,Tranchant
+TYPE_ENTITE_ABERRATION_TEXT,Aberration
+TYPE_ENTITE_BETE_TEXT,Bête
+TYPE_ENTITE_CELESTE_TEXT,Céleste
+TYPE_ENTITE_CREATURE_ARTIFICIELLE_TEXT,Créature artificielle
+TYPE_ENTITE_DRAGON_TEXT,Dragon
+TYPE_ENTITE_ELEMENTAIRE_TEXT,Élémentaire
+TYPE_ENTITE_FEE_TEXT,Fée
+TYPE_ENTITE_FIELEON_TEXT,Fiélon
+TYPE_ENTITE_GEANT_TEXT,Géant
+TYPE_ENTITE_HUMANOIDE_TEXT,Humanoïde
+TYPE_ENTITE_MONSTRUOSITE_TEXT,Monstruosité
+TYPE_ENTITE_PLANTE_TEXT,Plante
+TYPE_ENTITE_VASE_TEXT,Vase
+TYPE_ITEM_ACCESSOIRE_TEXT,Accessoire
+TYPE_ITEM_ARME_TEXT,Arme
+TYPE_ITEM_ARMURE_TEXT,Armure
+TYPE_ITEM_BOUCLIER_TEXT,Bouclier
+TYPE_ITEM_CONSOMMABLE_TEXT,Consommable
+TYPE_ITEM_OBJET_QUETE_TEXT,Objet de quête
+TYPE_ITEM_TRESOR_TEXT,Trésor
+VOYAGE_EVENEMENT_NOM_EFFET_TEXT_BLESSURE,blessure
+VOYAGE_EVENEMENT_NOM_EFFET_TEXT_DISSIPATION,dissipation
+VOYAGE_EVENEMENT_NOM_EFFET_TEXT_SOINS,soins
+VOYAGE_EVENEMENT_RESUME_TEXT_COMBAT,combat

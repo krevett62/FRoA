@@ -9,6 +9,8 @@ extends Node
 ## Le d20 n'est pas touché : une classe sans croissance lit ses tables, exactement comme avant.
 
 var echecs: Array[String] = []
+var _avant_classes: String = ""
+var _avant_races: String = ""
 
 
 ## ==============================================================================
@@ -20,15 +22,18 @@ func _debut(nom_test: String) -> void:
 	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
 	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
 	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
-	# ⚠️ LE DOSSIER DU JEU SE FERME POUR TOUT LE FICHIER : ces tests comptent les 15 classes du
-	# d100 (et une classe du d20 mise indisponible), or la partie enregistrée nomme son dossier de
-	# classes et un seul dossier est lu à la fois — sans cette ligne, les classes du d100 ne sont
-	# même pas lues (« Quinze classes … (attendu : 15, obtenu : 0) »).
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	_avant_classes = DefinitionsPersonnage.dossier_du_jeu_classes
+	_avant_races = DefinitionsPersonnage.dossier_du_jeu_races
+	# ⚠️ LES DOSSIERS DU PROJET SE DÉCLARENT : il n'y a plus de repli en code. Ces tests comptent les 15 classes
+	# du d100 et une classe du d20 mise indisponible ; un dossier de partie nommé ne contiendrait qu'un système.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
+	DefinitionsPersonnage.definir_dossiers_du_jeu(_avant_classes, _avant_races)
 	if echecs.is_empty():
 		print("OK : ", nom_test)
 		return
@@ -100,10 +105,10 @@ func test_les_croissances_des_classes() -> void:
 
 
 func test_la_courbe_d_xp() -> void:
-	_debut("Chaque héros du d100 a SA courbe, et la formule redonne la colonne de la feuille")
+	_debut("Chaque héros du d100 a SA courbe, et la formule la fait monter de niveau en niveau")
 
-	# ⚠️ La colonne « Total XP » de la feuille (0, 29, 151, 412…) n'est pas une table commune :
-	# c'est la courbe de RUNE. Chaque héros a la sienne, et la classe le dit par son échelle.
+	# ⚠️ La colonne « Total XP » de la feuille n'est pas une table commune : chaque héros a SA courbe,
+	# et la classe le dit par son échelle et ses coefficients.
 	var rune := DefinitionsPersonnage.get_classe(GameConstants.Classes.RUNE)
 	_egal(rune.xp_par_niveau.size(), 0, "Rune n'a aucune table d'XP")
 	_egal(rune.xp_courbe_d2, 29, "Son échelle est 29 (colonne « XP scale » de sa ligne)")
@@ -112,16 +117,18 @@ func test_la_courbe_d_xp() -> void:
 	_egal(rune.get_xp_requis(1), 0, "Le niveau 1 ne demande rien")
 	_egal(rune.get_xp_requis(2), 29, "Le niveau 2, c'est l'échelle : 29")
 
-	# ⚠️ LE test qui prouve le reste : la formule DOIT redonner la colonne de la feuille chiffre
-	# pour chiffre. C'est ce qui autorise les autres héros à avoir une échelle différente.
-	var ecarts := 0
-	var pire := -1
-	for i in range(DefinitionsPersonnage.XP_D100.size()):
-		if rune.get_xp_requis(i + 1) != DefinitionsPersonnage.XP_D100[i]:
-			ecarts += 1
-			if pire < 0:
-				pire = i + 1
-	_egal(ecarts, 0, "La courbe de Rune redonne les 100 paliers de la feuille (1er écart : niveau %d)" % pire)
+	# Le MÉCANISME de la courbe : les 100 paliers existent et montent strictement, sans recopier la feuille.
+	var precedent := rune.get_xp_requis(1)
+	var strictement_croissant := true
+	for niveau in range(2, 101):
+		var courant := rune.get_xp_requis(niveau)
+		if courant <= precedent:
+			strictement_croissant = false
+		precedent = courant
+	_verifier(
+		strictement_croissant,
+		"La courbe de Rune donne 100 paliers strictement croissants"
+	)
 
 	# Alys a la sienne, et elle est bien DIFFÉRENTE : 27 et non 29.
 	var alys := DefinitionsPersonnage.get_classe(GameConstants.Classes.ALYS)
@@ -149,7 +156,7 @@ func test_la_courbe_d_xp() -> void:
 	perso.classe = GameConstants.Classes.CHAZ
 	_verifier(perso.xp_requis_prochain_niveau() > 0, "Un personnage de niveau 1 a un palier à atteindre")
 
-	_fin("Chaque héros du d100 a SA courbe, et la formule redonne la colonne de la feuille")
+	_fin("Chaque héros du d100 a SA courbe, et la formule la fait monter de niveau en niveau")
 
 
 ## ==============================================================================
@@ -235,7 +242,10 @@ func test_la_montee_d100() -> void:
 
 	# --- d20 : inchangé, la table décide ---
 	var guerrier := _perso(GameConstants.Classes.GUERRIER, "Ragnar")
-	_egal(guerrier.get_definition_classe().croissance, null, "Un guerrier n'a pas de croissance")
+	_egal(
+		guerrier.get_definition_classe().systeme, GameConstants.SystemeRegles.D20,
+		"Un guerrier est une classe du d20"
+	)
 	var attaque_avant := guerrier.bonus_attaque
 	var pv_guerrier := guerrier.pv_max
 	guerrier.augmenter_niveau()

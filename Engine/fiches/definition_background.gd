@@ -29,7 +29,7 @@ extends Resource
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
 		"competences", "competences_maitrisees":
-			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids_du_systeme(int(systeme)))
 		"capacites":
 			MenusDeLInspecteur.completer_le_menu(propriete, _les_identifiants_des_dons())
 
@@ -49,7 +49,7 @@ func _les_identifiants_des_dons() -> Array[String]:
 ## absent ne propose rien (voir DefinitionsPersonnage.get_background).
 @export var id: String = ""
 ## Le nom du background, tel que le joueur le lit à la création.
-@export var nom: String = Traduction.texte("Sans passé")
+@export var nom: String = Traduction.texte("BACKGROUND_IDENTIFIANTS_DES_DONS_TEXT")
 ## Ce que le joueur lit pour choisir : deux ou trois phrases.
 @export_multiline var description: String = ""
 ## Le système de règles avec lequel ce background se joue : ce champ trie les propositions, comme pour

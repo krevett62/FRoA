@@ -46,16 +46,19 @@ func _verifier(condition: bool, message: String) -> void:
 func test_chaque_competence_s_explique() -> void:
 	_debut("Chaque compétence du catalogue dit à quoi elle sert")
 	var vues := {}
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
-		var usages := str(entree["usages"]) if entree.has("usages") else ""
+	for fiche in Competences.get_toutes():
+		var id := fiche.id
+		var usages := fiche.get_usages_affiches()
 		_verifier(
 			not usages.strip_edges().is_empty(),
-			"« %s » dit à quoi elle sert (sinon son info-bulle est muette)" % str(entree["nom"])
+			"« %s » dit à quoi elle sert (sinon son info-bulle est muette)" % fiche.get_nom_affiche()
 		)
-		# ⭐ L'UTILITAIRE REND CE QUE LE CATALOGUE DÉCLARE : c'est ce que lisent les écrans, il n'y a
-		# donc qu'un seul texte à tenir à jour.
-		_egal(GameConstants.get_utilisation_competence(id), usages, "…et l'utilitaire rend ce texte (%s)" % id)
+		# ⭐ L'UTILITAIRE REND LE TEXTE DE LA FICHE TRADUIT : le texte français vit dans le `.tres`, et un
+		# seul point (Traduction) le traduit pour tous les écrans.
+		_egal(
+			GameConstants.get_utilisation_competence(id), usages,
+			"…et l'utilitaire rend ce texte (%s)" % id
+		)
 		_verifier(not vues.has(id), "L'identifiant « %s » n'apparaît qu'une fois" % id)
 		vues[id] = true
 
@@ -86,34 +89,38 @@ func test_chaque_caracteristique_de_competence_est_connue() -> void:
 	var regles: ReglesD20 = ReglesD20.new()
 	var mots := {}
 
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
+	for fiche in Competences.get_toutes():
+		var id := fiche.id
 		var mot := GameConstants.get_stat_caracteristique_competence(id)
 		mots[mot] = true
+		_egal(
+			mot, fiche.caracteristique,
+			"La caractéristique de « %s » vient de sa fiche" % fiche.get_nom_affiche()
+		)
 		_verifier(
 			regles.caracteristique_de_competence(id) != GameConstants.Abilities.NONE,
-			"« %s » (%s) a une caractéristique connue du moteur" % [str(entree["nom"]), mot]
+			"« %s » (%s) a une caractéristique connue du moteur" % [fiche.get_nom_affiche(), mot]
 		)
 	print("  mots du catalogue : %s" % [mots.keys()])
 
-	# ⭐ Et le mot « chance » rend bien la CHANCE du moteur — pas NONE, et pas une autre.
-	if mots.has("chance"):
-		for entree in GameConstants.COMPETENCES:
-			var id := str(entree["id"])
-			if GameConstants.get_stat_caracteristique_competence(id) == "chance":
+	# ⭐ Et le mot de la Chance rend bien la CHANCE du moteur — pas NONE, et pas une autre.
+	var mot_chance := FicheEntite.nom_stat_pour_ability(GameConstants.Abilities.CHANCE)
+	if mots.has(mot_chance):
+		for fiche in Competences.get_toutes():
+			if fiche.caracteristique == mot_chance:
 				_egal(
-					regles.caracteristique_de_competence(id), GameConstants.Abilities.CHANCE,
-					"« %s » se joue sur la Chance" % str(entree["nom"])
+					regles.caracteristique_de_competence(fiche.id), GameConstants.Abilities.CHANCE,
+					"« %s » se joue sur la Chance" % fiche.get_nom_affiche()
 				)
 
-	# ⚠️ ET UN NOM DE COMPÉTENCE INCONNU, LUI, REND LA SAGESSE — et c'est normal, ce n'est pas ce `match`
-	# qui parle : le catalogue répond sa valeur par défaut (« sagesse ») quand il ne connaît pas le nom
-	# (`get_stat_caracteristique_competence`). Les deux replis ne veulent donc PAS dire la même chose, et
+	# ⚠️ ET UN NOM DE COMPÉTENCE INCONNU, LUI, REND LA CARACTÉRISTIQUE PAR DÉFAUT — et c'est normal, ce
+	# n'est pas ce `match` qui parle : le catalogue répond sa valeur par défaut quand il ne connaît pas le
+	# nom (`get_stat_caracteristique_competence`). Les deux replis ne veulent donc PAS dire la même chose, et
 	# c'est écrit dans `ReglesD20.caracteristique_de_competence`.
 	_egal(
 		regles.caracteristique_de_competence("competence_qui_n_existe_pas"),
-		GameConstants.Abilities.WISDOM,
-		"Un nom inconnu retombe sur la Sagesse (le défaut du catalogue, que le moteur n'a pas à décider)"
+		regles.caracteristique_de_competence(Competences.CARACTERISTIQUE_PAR_DEFAUT),
+		"Un nom inconnu retombe sur la caractéristique par défaut du catalogue"
 	)
 
 	_fin("Chaque caractéristique déclarée par le catalogue est connue du moteur")

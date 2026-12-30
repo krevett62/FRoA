@@ -44,17 +44,17 @@ theme_override_constants/separation = 10
 [node name="LabelTitre" type="Label" parent="VBox/HBoxTitre"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Sorts à préparer"
+text = "PREPARATION_TITRE_TITLE"
 
 [node name="BtnFermer" type="Button" parent="VBox/HBoxTitre"]
 layout_mode = 2
-text = "Fermer"
+text = "COMMON_FERMER_TEXT"
 
 [node name="LabelIntro" type="Label" parent="VBox"]
 custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 autowrap_mode = 3
-text = "Préparez vos sorts pour la sortie."
+text = "PREPARATION_INTRO_TEXT_2"
 
 [node name="Defilement" type="ScrollContainer" parent="VBox"]
 layout_mode = 2

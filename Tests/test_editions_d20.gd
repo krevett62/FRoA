@@ -186,15 +186,11 @@ func test_les_monstres_ont_leur_classe() -> void:
 	# moteur ne soit en cause. On cherche donc les classes DE MONSTRE **par leur archétype**, et on lit ce
 	# qu'elles portent : un renommage de l'énuméré ne peut plus tuer ce fichier.
 	var verifiees := 0
-	for id_classe in GameConstants.Classes.values():
-		if DefinitionsPersonnage.ARCHETYPE_PAR_CLASSE.get(id_classe) != DefinitionsPersonnage.Archetype.MONSTRE:
-			continue
-		var def_classe: DefinitionClasse = DefinitionsPersonnage.get_classe(id_classe)
-		if def_classe == null:
-			# ⚠️ Une classe SANS définition n'est pas une faute : c'est un placeholder de l'énuméré, posé pour
-			# plus tard (voir la fin de GameConstants.Classes). Ce test ne juge que ce qui existe.
+	for def_classe in DefinitionsPersonnage.get_toutes_classes():
+		if not def_classe.est_un_monstre:
 			continue
 		verifiees += 1
+		var id_classe: GameConstants.Classes = def_classe.id
 		# LA RÈGLE QUE CE TEST DÉFEND : la fiche d'un monstre prend l'édition de SA CLASSE, et c'est elle qui
 		# suit la progression (voir DefinitionClasse.edition et FicheEntite.appliquer_definition_classe).
 		var monstre := FicheEntite.new()
@@ -209,7 +205,7 @@ func test_les_monstres_ont_leur_classe() -> void:
 		)
 		# ⚠️ LE BESTIAIRE ÉCRIT SES NOMBRES : une classe de monstre ne porte pas de table d'attaque. Le d100
 		# est exempté — ses attaques viennent de ses propres règles (ReglesD100), pas d'une table de classe.
-		if DefinitionsPersonnage.SYSTEMES_PAR_CLASSE.get(id_classe) != GameConstants.SystemeRegles.D100:
+		if def_classe.systeme != GameConstants.SystemeRegles.D100:
 			_verifier(
 				def_classe.attaque.is_empty(),
 				"%s : sans table d'attaque — le bestiaire écrit ses nombres" % def_classe.nom

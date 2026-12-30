@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheArtisanat" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_artisanat.gd" id="1_artisanat"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/potion_of_healing.tres" id="2_resultat"]
+
+[resource]
+script = ExtResource("1_artisanat")
+id = "potion_de_soins"
+nom = "Potion de soins"
+competence = "medecine"
+niveau_requis = 5
+dd = 12
+heures = 2.0
+ressources = Array[Dictionary]([{
+"quantite": 2,
+"ressource": "alchimie"
+}, {
+"quantite": 1,
+"ressource": "trousses"
+}])
+resultat = ExtResource("2_resultat")
+quantite_resultat = 1

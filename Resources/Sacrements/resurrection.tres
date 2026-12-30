@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "resurrection"
+nom = "Résurrection"
+description = "Le corps est rappelé à la vie : l'état « Mort » est levé, et un quart de ses forces lui revient."
+refus = "%s n'est pas mort — le prêtre refuse de plaisanter avec ça."
+ordre = 80
+cout = 500
+par_niveau = true
+leve = "dead"

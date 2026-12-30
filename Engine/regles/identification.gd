@@ -154,15 +154,15 @@ static func get_texte_de_log(observateur: FicheEntite, adversaire: FicheEntite, 
 	var quoi := DescriptionAdversaire.get_titre(adversaire, rang)
 	match rang:
 		0:
-			return Traduction.texte("%s ne reconnaît pas %s.") % [qui, quoi]
+			return Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_RECONNAIT") % [qui, quoi]
 		1:
-			return Traduction.texte("%s identifie %s !") % [qui, quoi]
+			return Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_IDENTIFIE") % [qui, quoi]
 		2:
-			return Traduction.texte("%s reconnaît %s, et estime sa robustesse.") % [qui, quoi]
+			return Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_RECONNAIT_ESTIME") % [qui, quoi]
 		3:
-			return Traduction.texte("%s jauge %s : son état, et ce dont il est capable.") % [qui, quoi]
+			return Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_JAUGE_ETAT") % [qui, quoi]
 		_:
-			return Traduction.texte("%s perce %s à jour : ses résistances et ses faiblesses !") % [qui, quoi]
+			return Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_DEFAUT") % [qui, quoi]
 
 
 ## ==============================================================================
@@ -295,7 +295,7 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 			"possible": false,
 			"reussi": false,
 			"restant": restant,
-			"message": Traduction.texte("%s a déjà tenté de reconnaître %s — nouvel essai dans %s.") % [
+			"message": Traduction.texte("IDENTIFICATION_TENTER_D_IDENTIFIER_TEXT_DEJA_TENTE") % [
 				observateur.nom, objet.get_nom_affiche(), FicheEntite.get_texte_heures(restant)
 			],
 		}
@@ -310,9 +310,9 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 		objet.est_identifie = true
 	var message := ""
 	if reussi:
-		message = Traduction.texte("%s identifie %s !") % [observateur.nom, objet.get_nom_affiche()]
+		message = Traduction.texte("IDENTIFICATION_TEXTE_DE_LOG_TEXT_IDENTIFIE") % [observateur.nom, objet.get_nom_affiche()]
 	else:
-		message = Traduction.texte("%s n'arrive pas à reconnaître %s — nouvel essai dans %s.") % [
+		message = Traduction.texte("IDENTIFICATION_TENTER_D_IDENTIFIER_TEXT_SINON") % [
 			observateur.nom, objet.get_nom_affiche(),
 			FicheEntite.get_texte_heures(GameConstants.DELAI_IDENTIFICATION_HEURES)
 		]

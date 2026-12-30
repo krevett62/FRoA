@@ -18,9 +18,9 @@ var scenes_ouvertes: Array[Node] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
-	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME DU PROJET (24 déc. 2026) : un fichier qui pose un autre système
-	# et se fait interrompre par une assertion ne le rend JAMAIS, et tous les fichiers suivants héritent du sien.
-	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
+	# ⚠️⚠️ CHAQUE ESSAI REPART DU SYSTÈME ET DE LA CONFIGURATION DU PROJET (24 déc. 2026) : un fichier qui pose
+	# un autre système et se fait interrompre par une assertion ne le rend JAMAIS.
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -981,12 +981,12 @@ func test_ordre_de_l_equipe() -> void:
 
 ## La recette la MOINS exigeante qui s'appuie sur cette compétence — c'est le catalogue qui décide, pas le
 ## test (règle du projet : il lit les données de l'auteur, il ne les récite pas).
-func _plus_accessible(competence: String) -> Dictionary:
-	var choisie: Dictionary = {}
+func _plus_accessible(competence: String) -> FicheArtisanat:
+	var choisie: FicheArtisanat = null
 	for recette in Artisanat.get_toutes():
 		if Artisanat.get_competence(recette) != competence:
 			continue
-		if choisie.is_empty() or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(choisie):
+		if choisie == null or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(choisie):
 			choisie = recette
 	return choisie
 
@@ -1003,7 +1003,7 @@ func _competences_du_catalogue() -> Array[String]:
 
 ## Donne à un personnage de quoi ouvrir cette recette : les points sont CHERCHÉS, jamais recopiés — le total
 ## passe par la caractéristique, qui dépend du système de règles.
-func _rendre_capable(perso: FicheEntite, recette: Dictionary) -> void:
+func _rendre_capable(perso: FicheEntite, recette: FicheArtisanat) -> void:
 	var competence := Artisanat.get_competence(recette)
 	var points := 0
 	while not Artisanat.est_debloquee(recette, perso) and points < 100:
@@ -1044,7 +1044,7 @@ func test_la_fabrication_se_deroule() -> void:
 	var recette_1 := _plus_accessible(competences[0])
 	_rendre_capable(artisan, recette_1)
 	var second: FicheEntite = null
-	var recette_2: Dictionary = {}
+	var recette_2: FicheArtisanat = null
 	if competences.size() > 1:
 		second = membres[1]
 		recette_2 = _plus_accessible(competences[1])
@@ -1068,7 +1068,7 @@ func test_la_fabrication_se_deroule() -> void:
 
 	# ⭐⭐⭐ LE CŒUR DE LA DEMANDE : la recette n'est PAS visible avant qu'on clique le nom…
 	var bouton_artisan: Button = menu.find_child("Fabricant_0", true, false)
-	var bouton_recette: Button = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	var bouton_recette: Button = menu.find_child("Fabriquer_%s" % recette_1.id, true, false)
 	_verifier(bouton_artisan != null, "Le nom du fabricant est un bouton")
 	_verifier(bouton_recette != null, "Sa recette a son bouton, juste sous lui")
 	# ⭐⭐⭐ SON BONUS EST SUR SON BOUTON (demande de l'auteur, 9 déc. 2026 : « afficher le modificateur de la
@@ -1091,8 +1091,8 @@ func test_la_fabrication_se_deroule() -> void:
 		bouton_recette != null and not bouton_recette.is_visible_in_tree(),
 		"…mais elle est CACHÉE tant qu'on n'a pas cliqué son nom"
 	)
-	if second != null:
-		var bouton_second: Button = menu.find_child("Fabriquer_%s" % str(recette_2.get("id", "")), true, false)
+	if second != null and recette_2 != null:
+		var bouton_second: Button = menu.find_child("Fabriquer_%s" % recette_2.id, true, false)
 		_verifier(
 			bouton_second != null and not bouton_second.is_visible_in_tree(),
 			"La recette de l'autre fabricant est cachée elle aussi"
@@ -1101,13 +1101,13 @@ func test_la_fabrication_se_deroule() -> void:
 	# …et elle l'est après. ⚠️ On la RE-CHERCHE : le clic rebâtit la liste, donc les anciens nœuds sont morts.
 	if bouton_artisan != null:
 		bouton_artisan.pressed.emit()
-	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	bouton_recette = menu.find_child("Fabriquer_%s" % recette_1.id, true, false)
 	_verifier(
 		bouton_recette != null and bouton_recette.is_visible_in_tree(),
 		"Après le clic sur son nom, ses recettes se déroulent"
 	)
-	if second != null:
-		var bouton_second: Button = menu.find_child("Fabriquer_%s" % str(recette_2.get("id", "")), true, false)
+	if second != null and recette_2 != null:
+		var bouton_second: Button = menu.find_child("Fabriquer_%s" % recette_2.id, true, false)
 		_verifier(
 			bouton_second != null and not bouton_second.is_visible_in_tree(),
 			"…et SEULES les siennes : la boîte de l'autre reste fermée"
@@ -1115,14 +1115,14 @@ func test_la_fabrication_se_deroule() -> void:
 
 	# Le choix survit au rafraîchissement : c'est ce qui permet de fabriquer deux fois de suite sans recliquer.
 	menu._rafraichir()
-	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	bouton_recette = menu.find_child("Fabriquer_%s" % recette_1.id, true, false)
 	_verifier(
 		bouton_recette != null and bouton_recette.is_visible_in_tree(),
 		"Le fabricant choisi reste déroulé après un rafraîchissement"
 	)
 
 	# --- LE GESTE : le bouton dit s'il y a de quoi payer, et il fabrique quand il y a de quoi.
-	var couts: Array = recette_1.get("ressources", []) as Array
+	var couts: Array[Dictionary] = recette_1.ressources
 	_egal(
 		bouton_recette != null and bouton_recette.disabled, not Artisanat.peut_payer(recette_1, membres),
 		"Le bouton est grisé tant que l'équipe ne peut pas payer"
@@ -1140,7 +1140,7 @@ func test_la_fabrication_se_deroule() -> void:
 					artisan.inventaire.append(modele.creer_copie())
 
 	menu._rafraichir()
-	bouton_recette = menu.find_child("Fabriquer_%s" % str(recette_1.get("id", "")), true, false)
+	bouton_recette = menu.find_child("Fabriquer_%s" % recette_1.id, true, false)
 	_verifier(bouton_recette != null and not bouton_recette.disabled, "Avec le matériel, il devient actif")
 
 	# ⚠️⚠️ LE COMPTE SE PREND ICI, PAS AVANT : une recette peut demander une ressource que la partie n'avait
@@ -1162,7 +1162,7 @@ func test_la_fabrication_se_deroule() -> void:
 	# ⭐ Le journal raconte le geste — réussite ou échec, la phrase nomme la recette (voir Artisanat.tenter).
 	var message: Label = menu.find_child("LabelMessage", true, false)
 	_verifier(
-		message != null and message.text.contains(str(recette_1.get("nom", ""))),
+		message != null and message.text.contains(Artisanat.get_nom(recette_1)),
 		"Le camp raconte la fabrication : %s" % (message.text if message != null else "")
 	)
 

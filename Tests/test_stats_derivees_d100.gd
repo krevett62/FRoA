@@ -82,8 +82,14 @@ func test_les_derivations_du_classeur() -> void:
 	var mots_du_moment: Dictionary = GameConstants.NOMS_STATS_DERIVEES_SRPG \
 			if GameState.systeme_de_regles == GameConstants.SystemeRegles.SRPG \
 			else GameConstants.NOMS_STATS_DERIVEES_D100
-	_egal(GameConstants.get_nom_stat_derivee("mdf"), mots_du_moment["mdf"], "Le Mdf s'affiche en clair")
-	_egal(GameConstants.get_nom_stat_derivee("magie"), mots_du_moment["magie"], "La Magie aussi")
+	_egal(
+		GameConstants.get_nom_stat_derivee("mdf"), Traduction.texte(str(mots_du_moment["mdf"])),
+		"Le Mdf s'affiche en clair"
+	)
+	_egal(
+		GameConstants.get_nom_stat_derivee("magie"), Traduction.texte(str(mots_du_moment["magie"])),
+		"La Magie aussi"
+	)
 	_egal(GameConstants.get_nom_stat_derivee("inconnu"), "inconnu", "Un nom inconnu se rend tel quel")
 
 	# Sur une fiche : une dérivée vaut exactement la caractéristique dont elle part

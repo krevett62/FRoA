@@ -5,9 +5,10 @@ extends Node
 ## ⭐⭐⭐ LE BUG, ET IL A COÛTÉ CHER : l'arène n'écrivait que `GameState.systeme_de_regles`, jamais la
 ## configuration. Or ce sont les DOSSIERS DE DÉFINITIONS qui viennent de la configuration
 ## (`ConfigurationPartie.appliquer` -> `DefinitionsPersonnage.definir_dossiers_du_jeu`). L'arène
-## testait donc du d100 en lisant les dossiers du d20 : le moteur retombait sur les classes
-## construites EN CODE (`_fabriquer_classe`), qui ne suivent pas les `.tres` corrigés — d'où une Kyra
-## qui « gardait une vieille version » (Rimit présent, Gires absent) quoi qu'on régénère.
+## testait donc du d100 en lisant les dossiers du d20 : le moteur retombait sur des classes
+## construites EN CODE, qui ne suivent pas les `.tres` corrigés — d'où une Kyra qui « gardait une
+## vieille version » (Rimit présent, Gires absent) quoi qu'on régénère. Les ressources sont
+## désormais la seule source.
 ##
 ## ⚠️⚠️ L'ESSAI MONTE SA PROPRE CONFIGURATION ET SON PROPRE DOSSIER temporaire : il ne dépend ni des
 ## fichiers de l'auteur, ni de l'équilibrage de ses classes. Il vérifie le MÉCANISME : un dossier de
@@ -51,7 +52,7 @@ func _init() -> void:
 
 
 ## ⭐ LE CŒUR : une classe écrite dans un dossier nommé par la configuration est CELLE QUE LE MOTEUR
-## LIT — et elle remplace ce que le code construirait.
+## LIT — et rien d'autre ne vient du code.
 func test_le_dossier_de_la_configuration_est_lu() -> void:
 	var avant := _dossiers_actuels()
 	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_RACES_DE_L_ESSAI)
@@ -87,12 +88,10 @@ func test_un_dossier_inexistant_ne_donne_rien() -> void:
 		not DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier().has(GameConstants.Classes.ALYS),
 		"…et la classe ne vient PAS du fichier (rien n'a été lu dans ce dossier)"
 	)
-	# ⚠️⚠️ LE DERNIER REPLI QUI RESTE, ET IL EST DIT : faute de fichier, c'est le DÉFAUT fabriqué par le code qui
-	# répond encore (voir `_fabriquer_classe`). C'est le seul morceau de « classe écrite dans le code » qui survive,
-	# il est SIGNALÉ par `nom_de_classe`, et il partira quand toutes les classes auront leur .tres.
+	# ⚠️ PLUS AUCUN REPLI FABRIQUÉ PAR LE CODE : la classe dont le dossier ne parle pas n'a pas de définition.
 	_verifier(
-		_classe_repond_est_celle_du_code(GameConstants.Classes.ALYS),
-		"…mais la classe répond quand même : c'est le DÉFAUT DU CODE (le dernier repli, à retirer un jour)"
+		DefinitionsPersonnage.get_classe(GameConstants.Classes.ALYS) == null,
+		"…et la classe n'a AUCUNE définition : le code n'invente plus de repli"
 	)
 	_rendre_les_dossiers(avant)
 
@@ -123,16 +122,6 @@ func test_un_dossier_vide_est_une_erreur() -> void:
 		"…et rien n'en vient : le dossier vide n'a rien donné"
 	)
 	_rendre_les_dossiers(avant)
-
-
-## ⭐ LA CLASSE QUI RÉPOND EST-ELLE CELLE DU CODE ? On demande les DEUX à leurs portes et on compare — aucune valeur
-## n'est recopiée. C'est la façon de dire « ce n'est pas une donnée, c'est encore le défaut du code ».
-func _classe_repond_est_celle_du_code(id: GameConstants.Classes) -> bool:
-	var repond := DefinitionsPersonnage.get_classe(id)
-	var du_code := DefinitionsPersonnage.get_classe_du_code(id)
-	if repond == null or du_code == null:
-		return false
-	return repond.id == du_code.id and repond.nom == du_code.nom
 
 
 ## Une CLASSE de l'énuméré du moteur, lue par son identifiant : c'est ainsi que les fiches de héros

@@ -352,7 +352,7 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	var jet_surprise := regles.jet_de_surprise(equipe_joueurs, _get_tous_monstres_vivants(), en_donjon)
 	if attaque_surprise_enabled and regles.le_groupe_est_surpris(jet_surprise, en_donjon):
 		etat_actuel = EtatCombat.EXECUTION
-		await _log_et_attendre(Traduction.texte("EMBUSCADE ! Les ennemis passent à l'attaque !"))
+		await _log_et_attendre(Traduction.texte("COMBAT_INITIALISER_COMBAT_TEXT_EMBUSCADE_ENNEMIS"))
 		player_surprised = true
 		ordres_joueurs.clear()
 		# L'EMBUSCADE EST UNE MANCHE SANS PLANIFICATION : elle ouvre elle-même la porte que
@@ -361,7 +361,7 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 		executer_tour_complet()
 	elif attaque_surprise_enabled and regles.les_ennemis_sont_surpris(jet_surprise, en_donjon):
 		etat_actuel = EtatCombat.EXECUTION
-		await _log_et_attendre(Traduction.texte("Attaque surprise ! Vous avez surpris les ennemis !"))
+		await _log_et_attendre(Traduction.texte("COMBAT_INITIALISER_COMBAT_TEXT_ATTAQUE_SURPRISE"))
 		monster_surprised = true
 		demarrer_phase_planification()
 	else:
@@ -463,7 +463,7 @@ func demarrer_phase_planification() -> void:
 	for monstre in _get_tous_monstres_vivants():
 		ActionsDeCombat.reinitialiser_le_tour(monstre)
 	compteur_round += 1
-	_log(Traduction.texte("———————— Round %d ————————") % compteur_round, COULEUR_SEPARATEUR_LOG)
+	_log(Traduction.texte("COMBAT_DEMARRER_PHASE_PLANIFICATION_TEXT") % compteur_round, COULEUR_SEPARATEUR_LOG)
 	# C'EST ICI que la manche s'ouvre à la fuite : la manche vient de naître, aucun ordre n'est posé, le joueur
 	# peut encore renoncer à la planifier. L'appel vient AVANT `_passer_au_joueur_suivant_a_planifier` : le
 	# bouton doit déjà dire la vérité quand la première question tombe.
@@ -623,7 +623,7 @@ func _passer_au_joueur_suivant_a_planifier() -> void:
 			_mettre_a_jour_surbrillance_hero_actif(index_joueur_en_saisie)
 			_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
 			_regler_les_actions_de(perso)
-			_log(Traduction.texte("Choisir l'action de %s") % _nom_colore(perso))
+			_log(Traduction.texte("COMBAT_PASSER_AU_JOUEUR_SUIVANT_A_PLANIFIER_TEXT") % _nom_colore(perso))
 			return
 		index_joueur_en_saisie += 1
 	
@@ -687,7 +687,7 @@ func enregistrer_ordre_joueur(ordre: Dictionary) -> void:
 	# acceptée si sa réserve est là. Un refus s'explique, et rien n'est inscrit.
 	var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(ordre)
 	if not _peut_payer_une_action_classique(perso, type_action):
-		_log(Traduction.texte("%s n'a plus d'%s ce tour-ci : cette action est refusée.") % [
+		_log(Traduction.texte("COMBAT_ENREGISTRER_ORDRE_JOUEUR_TEXT") % [
 			_nom_colore(perso), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
 		])
 		return
@@ -787,7 +787,7 @@ func executer_tour_complet() -> void:
 		# 1ter. RECHARGE : une capacité de ce type s'use, puis se regagne au fil des tours — c'est le souffle
 		# du dragon, qui ne sort pas deux tours de suite. La fiche ne relance que ce qu'elle a dépensé.
 		for capacite: FicheCapacite in combattant.tenter_recharges():
-			await _log_et_attendre(Traduction.texte("%s : %s est de nouveau prêt.") % [
+			await _log_et_attendre(Traduction.texte("COMBAT_EXECUTER_TOUR_COMPLET_TEXT_NOUVEAU_PRET") % [
 				_nom_colore(combattant), _capacite_coloree(capacite)
 			])
 
@@ -804,7 +804,7 @@ func executer_tour_complet() -> void:
 			afficher_texte_flottant(combattant, raison, COULEUR_DEBUFF)
 			_mettre_a_jour_affichage_monstres()
 			_mettre_a_jour_affichage_equipe()
-			await _log_et_attendre(Traduction.texte("%s ne peut pas agir : %s.") % [_nom_colore(combattant), raison])
+			await _log_et_attendre(Traduction.texte("COMBAT_EXECUTER_TOUR_COMPLET_TEXT_INCAPABLE_D_AGIR") % [_nom_colore(combattant), raison])
 			continue
 
 		# 3. Exécution de l'action (le log + attente est géré dedans) : le monstre joue l'intention qu'il a
@@ -849,7 +849,7 @@ func _resoudre_action_joueur(joueur: FicheEntite) -> void:
 			break
 		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(ordre)
 		if not _peut_payer_une_action_classique(joueur, type_action):
-			await _log_et_attendre(Traduction.texte("%s n'a plus d'%s ce tour-ci : action ignorée.") % [
+			await _log_et_attendre(Traduction.texte("COMBAT_ACTION_JOUEUR_TEXT") % [
 				_nom_colore(joueur), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
 			])
 			continue
@@ -868,7 +868,7 @@ func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 			if groupe == null or groupe.est_elimine():
 				var valides := get_groupes_ciblables(joueur.attaquer_avec_arme().portee)
 				if valides.is_empty():
-					await _log_et_attendre(Traduction.texte("%s n'a plus de cible à portée !") % _nom_colore(joueur))
+					await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_EMPTY") % _nom_colore(joueur))
 					return
 				groupe = valides[0]
 				
@@ -888,7 +888,7 @@ func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 			await executer_et_annoncer_salve(joueur, fournir_cibles)
 			if etait_cache_attaque:
 				Discretion.reveler(joueur)
-				await _log_et_attendre(Traduction.texte("%s sort de l'ombre : il est découvert.") % _nom_colore(joueur))
+				await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_ETAIT_CACHE_ATTAQUE") % _nom_colore(joueur))
 			
 		"CAPACITE":
 			# Une capacité offensive découvre, pas un soin : on note la cachette AVANT que la capacité ne soit
@@ -931,7 +931,7 @@ func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 			# a été notée AVANT la capacité, tout en haut de ce cas.
 			if etait_cache_capacite and cap != null and regles.est_offensive(cap):
 				Discretion.reveler(joueur)
-				await _log_et_attendre(Traduction.texte("%s sort de l'ombre : il est découvert.") % _nom_colore(joueur))
+				await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_ETAIT_CACHE_ATTAQUE") % _nom_colore(joueur))
 			
 		"DEFENSE":
 			# La posture défensive est un ÉTAT, posé par le classeur (ApplyStatus(i, DEFENSE), son pouvoir
@@ -939,8 +939,8 @@ func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 			# Il ne dure qu'un tour : le classeur le retire au début de chaque round (voir Statuts).
 			for phrase in joueur.appliquer_statut("defense"):
 				await _log_et_attendre(phrase)
-			afficher_texte_flottant(joueur, Traduction.texte("Défense"), COULEUR_BUFF)
-			await _log_et_attendre(Traduction.texte("%s se met en posture défensive.") % _nom_colore(joueur))
+			afficher_texte_flottant(joueur, Traduction.texte("COMMON_DEFENSE_TEXT"), COULEUR_BUFF)
+			await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_MET_POSTURE") % _nom_colore(joueur))
 
 		"CACHETTE":
 			# Se cacher : un JET, contre la perception du MEILLEUR adversaire (voir Discretion).
@@ -950,12 +950,12 @@ func _resoudre_un_ordre_joueur(joueur: FicheEntite, ordre: Dictionary) -> void:
 			var tentative := Discretion.se_cacher(joueur, _get_tous_monstres_vivants(), regles)
 			await _log_et_attendre(str(tentative["texte"]))
 			if bool(tentative["reussi"]):
-				afficher_texte_flottant(joueur, Traduction.texte("Caché"), COULEUR_BUFF)
+				afficher_texte_flottant(joueur, Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_CACHE"), COULEUR_BUFF)
 
 		"EQUIPER":
 			# Le tour s'équipe (voir _on_btn_equiper_pressed) : le changement est DÉJÀ fait par la fiche au
 			# clic, et ce que ce tour paie, c'est le temps perdu.
-			await _log_et_attendre(Traduction.texte("%s change d'équipement et perd son tour.") % _nom_colore(joueur))
+			await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_JOUEUR_TEXT_CHANGE_EQUIPEMENT") % _nom_colore(joueur))
 
 		"ATTENDRE":
 			# « Fin du tour » : le héros renonce à ce qu'il lui restait, sans rien dépenser et sans rien raconter
@@ -1001,7 +1001,7 @@ func _resoudre_action_monstre(monstre: FicheEntite, intention: Dictionary = {}) 
 		var type_action: GameConstants.TypeAction = ActionsDeCombat.type_action_de_l_ordre(action)
 		var mouvement_disponible := not monstre.mouvement_utilise
 		if not ActionsDeCombat.peut_payer_l_action(monstre, type_action, mouvement_disponible):
-			_log(Traduction.texte("%s n'a plus d'%s ce tour-ci : son action est abandonnée.") % [
+			_log(Traduction.texte("COMBAT_ACTION_MONSTRE_TEXT") % [
 				_nom_colore(monstre), ActionsDeCombat.nom_du_type_action(type_action).to_lower()
 			], COULEUR_BUFF)
 			break
@@ -1028,9 +1028,14 @@ func _resoudre_un_ordre_monstre(monstre: FicheEntite, action: Dictionary) -> voi
 				# La phrase doit être vraie pour les deux sortes de pouvoirs : un pouvoir manque pour deux
 				# raisons opposées — il vise l'ennemi et n'est pas à portée, OU il soigne/renforce et personne
 				# n'en a besoin maintenant.
-				_log(Traduction.texte("%s : %s ne peu%s pas partir d'ici — ni sur un ennemi à portée, ni sur un allié qui en aurait besoin. %s frappe de son attaque de base.") % [
+				var cle_ordre := (
+					"COMBAT_ORDRE_MONSTRE_TEXT_EMPTY_SINGULIER"
+					if ecartes.size() == 1
+					else "COMBAT_ORDRE_MONSTRE_TEXT_EMPTY_PLURIEL"
+				)
+				_log(Traduction.texte(cle_ordre) % [
 					_nom_colore(monstre), ", ".join(ecartes.map(func(n): return "« %s »" % n)),
-					"t" if ecartes.size() == 1 else "vent", _nom_colore(monstre)
+					_nom_colore(monstre)
 				], COULEUR_BUFF)
 			var cible: FicheEntite = action.cibles[0]
 			if cible != null and cible.est_vivant():
@@ -1060,7 +1065,7 @@ func _resoudre_un_ordre_monstre(monstre: FicheEntite, action: Dictionary) -> voi
 			# patrons d'IA lancent leurs pouvoirs par ce même chemin, il ne doit donc y en avoir qu'un.
 			await lancer_et_annoncer(monstre, action.capacite, action.cibles)
 		"ATTENDRE":
-			await _log_et_attendre(Traduction.texte("%s observe la situation à distance...") % _nom_colore(monstre))
+			await _log_et_attendre(Traduction.texte("COMBAT_ORDRE_MONSTRE_TEXT_OBSERVE_SITUATION") % _nom_colore(monstre))
 
 ## ==============================================================================
 ## 4. RÉSOLVEUR D'ATTAQUES & CAPACITÉS (D&D + Wizardry)
@@ -1100,13 +1105,13 @@ func executer_attaque_arme(attaquant: FicheEntite, defenseur: FicheEntite, main_
 			var couleur := Color.GOLD if resultat.est_critique() else COULEUR_DEGATS
 			afficher_texte_flottant(defenseur, "-%d" % resultat.degats, couleur)
 		else:
-			afficher_texte_flottant(defenseur, Traduction.texte("Aucun dégât"), COULEUR_MISS)
+			afficher_texte_flottant(defenseur, Traduction.texte("COMBAT_EXECUTER_ATTAQUE_ARME_TEXT_AUCUN_DEGAT"), COULEUR_MISS)
 		# Absorption : la cible s'est nourrie de l'élément au lieu de le subir
 		_appliquer_absorption(defenseur, resultat.soins)
 	elif resultat.issue == ResultatAttaque.Issue.ECHEC_CRITIQUE:
-		afficher_texte_flottant(defenseur, Traduction.texte("Échec critique!"), COULEUR_MISS)
+		afficher_texte_flottant(defenseur, Traduction.texte("COMBAT_EXECUTER_ATTAQUE_ARME_TEXT_ECHEC_CRITIQUE"), COULEUR_MISS)
 	else:
-		afficher_texte_flottant(defenseur, Traduction.texte("Raté"), COULEUR_MISS)
+		afficher_texte_flottant(defenseur, Traduction.texte("COMMON_RATE_TEXT"), COULEUR_MISS)
 
 	return resultat
 
@@ -1167,11 +1172,11 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 		# journal les étiquette un par un (voir _formater_log_attaque).
 		var mention := ""
 		if nb_secondaires > 0:
-			mention = Traduction.texte(" (dont %d de la %s)") % [
+			mention = Traduction.texte("COMBAT_EXECUTER_ET_ANNONCER_SALVE_TEXT_NB_SECONDAIRES") % [
 				nb_secondaires,
 				GameConstants.get_nom_slot(GameConstants.SlotType.MAIN_G).to_lower()
 			]
-		await _log_et_attendre(Traduction.texte("%s enchaîne %d attaques%s !") % [_nom_colore(attaquant), total_coups, mention])
+		await _log_et_attendre(Traduction.texte("COMBAT_EXECUTER_ET_ANNONCER_SALVE_TEXT_TOTAL_COUPS") % [_nom_colore(attaquant), total_coups, mention])
 	for coup in range(total_coups):
 		var main_secondaire := coup >= nb_coups
 		# Les cibles sont relues ici, donc relues VIVANTES : une arme de groupe ne frappe jamais un cadavre.
@@ -1201,7 +1206,7 @@ func executer_et_annoncer_salve(attaquant: FicheEntite, fournir_cibles: Callable
 			_mettre_a_jour_affichage_monstres()
 			_mettre_a_jour_affichage_equipe()
 			await _log_et_attendre(_ligne_de_capacite(
-				attaquant, attaque, bilans, Traduction.texte("attaque avec"), _cibles_effectives(attaque, cibles, null, true)
+				attaquant, attaque, bilans, Traduction.texte("COMBAT_EXECUTER_ET_ANNONCER_SALVE_TEXT_ATTAQUE"), _cibles_effectives(attaque, cibles, null, true)
 			))
 			continue
 		# Toute la volée d'un bloc, ici aussi : les coups sont TOUS portés d'abord, leurs lignes écrites
@@ -1246,7 +1251,7 @@ func _declencher_pouvoirs_sur_touche(attaquant: FicheEntite, cible: FicheEntite,
 			continue
 		var bilans: Array[String] = await executer_capacite(attaquant, cap, [cible])
 		await _log_et_attendre(_ligne_de_capacite(
-			attaquant, cap, bilans, Traduction.texte("déclenche"), _cibles_effectives(cap, [cible], null, true)
+			attaquant, cap, bilans, Traduction.texte("COMBAT_DECLENCHER_POUVOIRS_SUR_TOUCHE_TEXT"), _cibles_effectives(cap, [cible], null, true)
 		))
 	_on_touche_en_cours = false
 
@@ -1279,7 +1284,7 @@ func _declencher_ripostes(defenseur: FicheEntite, agresseur: FicheEntite, par_ca
 		var bilans: Array[String] = await executer_capacite(defenseur, cap, [agresseur])
 		_mettre_a_jour_affichage_monstres()
 		_mettre_a_jour_affichage_equipe()
-		phrases.append(_ligne_de_capacite(defenseur, cap, bilans, Traduction.texte("riposte avec"), [agresseur]))
+		phrases.append(_ligne_de_capacite(defenseur, cap, bilans, Traduction.texte("COMBAT_DECLENCHER_RIPOSTES_TEXT"), [agresseur]))
 	_riposte_en_cours = false
 	return phrases
 
@@ -1464,8 +1469,8 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		# La RÉSISTANCE, avant tout le reste et cible par cible : une cible qui résiste n'est jamais atteinte, les
 		# autres cibles de la capacité ne sont pas concernées. La couche l'a jugée (RM puis SR) et l'a dit.
 		if bool(detail["resiste"]):
-			afficher_texte_flottant(cible, Traduction.texte("Résisté !"), COULEUR_MISS)
-			await _log_et_attendre(Traduction.texte("%s résiste à %s.") % [_nom_colore(cible), _capacite_coloree(cap)])
+			afficher_texte_flottant(cible, Traduction.texte("COMBAT_EXECUTER_CAPACITE_TEXT_2"), COULEUR_MISS)
+			await _log_et_attendre(Traduction.texte("COMBAT_LOG_BILANS_DU_RAPPORT_TEXT_RESISTE") % [_nom_colore(cible), _capacite_coloree(cap)])
 			continue
 
 		# Le COUP, quand il y en a un : l'écran le met en mots avec le MÊME texte que l'ancienne boucle (voir
@@ -1527,7 +1532,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 					GameConstants.Effect.CURSE:
 						afficher_texte_flottant(concernee, "-%s" % cap.nom, COULEUR_DEBUFF)
 					GameConstants.Effect.DISPEL:
-						afficher_texte_flottant(concernee, Traduction.texte("Dissipé"), COULEUR_BUFF)
+						afficher_texte_flottant(concernee, Traduction.texte("COMBAT_EXECUTER_CAPACITE_TEXT_DISPEL"), COULEUR_BUFF)
 					_:
 						pass
 			# UN SIGLE PAR ÉTAT RÉELLEMENT POSÉ : le module le dit par LIGNE, chacune étant un effet avec son
@@ -1549,11 +1554,11 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			if soins_mesures > 0:
 				afficher_texte_flottant(concernee, "+%d" % soins_mesures, COULEUR_SOIN)
 			if emprunt_mesure > 0:
-				afficher_texte_flottant(concernee, Traduction.texte("+%d temp.") % emprunt_mesure, COULEUR_BUFF)
+				afficher_texte_flottant(concernee, Traduction.texte("COMBAT_EXECUTER_CAPACITE_TEXT_EMPRUNT_MESURE") % emprunt_mesure, COULEUR_BUFF)
 			if perdu_mesure > 0:
 				afficher_texte_flottant(concernee, "-%d %s" % [perdu_mesure, ligne["reserve"]], COULEUR_DEGATS)
 			if bool(ligne["mort"]):
-				afficher_texte_flottant(concernee, Traduction.texte("Mort !"), COULEUR_DEGATS)
+				afficher_texte_flottant(concernee, Traduction.texte("COMBAT_EXECUTER_CAPACITE_TEXT_MORT"), COULEUR_DEGATS)
 
 		# 4. L'ÉTAT QUE LA CAPACITÉ INFLIGE (une morsure d'araignée empoisonne), posé par la COUCHE, jamais sur un
 		#    mort, et pas s'il a été refusé. L'ÉCRAN NE LE REPOSE PAS (il en dirait la phrase DEUX FOIS) : il
@@ -1569,7 +1574,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 			# ENFIN ») : la phrase est notée en BILAN, donc à sa place dans la ligne, après le coup.
 			_noter_bilan(bilans, cible, str(phrases_du_module[phrases_du_module.size() - 1]).strip_edges())
 		elif cible.est_vivant() and not etat_montre and not cap.get_etat_pose().is_empty():
-			_noter_bilan(bilans, cible, Traduction.texte("%s résiste à l'état de %s.") % [
+			_noter_bilan(bilans, cible, Traduction.texte("COMBAT_LOG_BILANS_DU_RAPPORT_TEXT_RESISTE_ETAT") % [
 				_nom_colore(cible), _capacite_coloree(cap)
 			])
 
@@ -1577,7 +1582,7 @@ func executer_capacite(lanceur: FicheEntite, cap: FicheCapacite, cibles_directes
 		# touché sa cible, et le dit à la place qu'occuperait le jet. Seulement s'il lui a fait quelque chose : un
 		# pouvoir qui ne produit rien garde sa seule ligne (même règle que JournalDeCombat.bilans_du_rapport).
 		if resultat_du_coup == null and bilans.size() > a_partir_d_ici:
-			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": JournalDeCombat.MOT_DU_TOUCHER_AUTO })
+			bilans.insert(a_partir_d_ici, { "cible": cible, "texte": Traduction.texte(JournalDeCombat.MOT_DU_TOUCHER_AUTO) })
 
 		await get_tree().create_timer(0.25).timeout
 
@@ -1706,7 +1711,7 @@ func _phrase_soin(soin: int, cible_stat: GameConstants.EffectTarget) -> String:
 ## LE BILAN D'UN DRAIN : « 12 mana drainés » (le chiffre est celui qui a été PRIS, pas celui qui
 ## était visé : une réserve à sec ne se vide pas deux fois).
 func _phrase_drain(pris: int, cible_stat: GameConstants.EffectTarget) -> String:
-	return Traduction.texte("%d %s drainés") % [pris, GameConstants.get_nom_cible_effet(cible_stat)]
+	return Traduction.texte("COMBAT_PHRASE_DRAIN_TEXT") % [pris, GameConstants.get_nom_cible_effet(cible_stat)]
 
 
 ## LE BILAN D'UN RENFORT OU D'UNE MALÉDICTION : « Dextérité +2 », « Agilité -3 ». C'est l'effet qui
@@ -1792,8 +1797,12 @@ func verifier_avancement_lignes() -> void:
 				avances.append(g.nom_groupe)
 
 	if not avances.is_empty():
-		var verbe := "avancent" if avances.size() > 1 else "avance"
-		_log(Traduction.texte("%s %s — la ligne de front se reforme.") % [", ".join(avances), verbe], COULEUR_SEPARATEUR_LOG)
+		var cle_avancement := (
+			"COMBAT_AVANCEMENT_LIGNES_TEXT_PLURIEL"
+			if avances.size() > 1
+			else "COMBAT_AVANCEMENT_LIGNES_TEXT_SINGULIER"
+		)
+		_log(Traduction.texte(cle_avancement) % ", ".join(avances), COULEUR_SEPARATEUR_LOG)
 
 	_mettre_a_jour_affichage_monstres()
 
@@ -2180,7 +2189,7 @@ func _resoudre_les_invocations(lanceur: FicheEntite, cap: FicheCapacite) -> Arra
 	# refuserait les FRÈRES de la première.
 	if not _une_invocation_peut_commencer(lanceur):
 		# ON LE DIT : un pouvoir qui n'a rien pu faire doit s'expliquer, sinon le joueur voit « rien ne se passe ».
-		return [Traduction.texte("%s occupe déjà l'emplacement d'allié : il faut qu'il soit vide pour en invoquer un autre.") % (
+		return [Traduction.texte("COMBAT_INVOCATIONS_TEXT") % (
 			_nom_colore(groupe_des_allies.get_premier_vivant())
 		)]
 	for element in cap.effets:
@@ -2762,7 +2771,7 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 	vbox.add_child(btn_continuer)
 	
 	if victoire:
-		titre.text = Traduction.texte("VICTOIRE !")
+		titre.text = Traduction.texte("COMMON_VICTOIRE_TEXT")
 		titre.add_theme_color_override("font_color", Color.GOLD)
 
 		# LES GAINS SE CALCULENT AILLEURS : expérience partagée entre les survivants, montées de niveau, butin du
@@ -2785,7 +2794,7 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 			texte_bilan += "\n\n" if i == 0 and rapport.xp_par_survivant > 0 else "\n"
 
 		details.text = texte_bilan
-		btn_continuer.text = Traduction.texte("Continuer l'exploration")
+		btn_continuer.text = Traduction.texte("COMMON_CONTINUER_L_EXPLORATION_TEXT")
 		btn_continuer.pressed.connect(func():
 			GameState.fond_combat_texture = null # Nettoie la capture
 			# UN ESSAI NE S'ENREGISTRE JAMAIS (voir FinDeCombat.faut_enregistrer).
@@ -2794,10 +2803,10 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 			get_tree().change_scene_to_file(GameState.scene_retour_combat)
 		)
 	elif has_fled:
-		titre.text = Traduction.texte("L'EQUIPE EST PARVENUE A FUIR !")
+		titre.text = Traduction.texte("COMBAT_ECRAN_FIN_COMBAT_TITLE_HAS_FLED")
 		titre.add_theme_color_override("font_color", Color.DARK_SALMON)
-		details.text = Traduction.texte("Peu importe l'honneur, seule la survie compte...")
-		btn_continuer.text = Traduction.texte("Continuer l'exploration")
+		details.text = Traduction.texte("COMBAT_ECRAN_FIN_COMBAT_TEXT_PEU_IMPORTE")
+		btn_continuer.text = Traduction.texte("COMMON_CONTINUER_L_EXPLORATION_TEXT")
 		btn_continuer.pressed.connect(func():
 			GameState.fond_combat_texture = null # Nettoie la capture
 			# UN ESSAI NE S'ENREGISTRE JAMAIS, la fuite comprise (voir FinDeCombat.faut_enregistrer).
@@ -2806,15 +2815,15 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 			get_tree().change_scene_to_file(GameState.scene_retour_combat)
 		)
 	else:
-		titre.text = Traduction.texte("L'EQUIPE A ETE VAINCUE...")
+		titre.text = Traduction.texte("COMBAT_ECRAN_FIN_COMBAT_TITLE_SINON")
 		titre.add_theme_color_override("font_color", Color.CRIMSON)
-		details.text = Traduction.texte("Votre équipe a été décimée dans les profondeurs du donjon...")
+		details.text = Traduction.texte("COMBAT_ECRAN_FIN_COMBAT_TEXT_EQUIPE_ETE")
 		# UN ESSAI DE L'ARÈNE SE TERMINE AUSSI DANS L'ARÈNE : comme la victoire et la fuite, la défaite renvoie
 		# là d'où le combat a été lancé. Partout ailleurs une défaite ramène en ville, et l'équipe est rappelée à
 		# l'auberge juste en dessous.
 		var retour := _scene_de_retour_apres_defaite()
-		btn_continuer.text = Traduction.texte("Retourner à l'arène") if retour == GameConstants.DEBUG_COMBAT \
-			else Traduction.texte("Retourner en ville")
+		btn_continuer.text = Traduction.texte("COMMON_RETOURNER_A_L_ARENE_TEXT") if retour == GameConstants.DEBUG_COMBAT \
+			else Traduction.texte("COMMON_RETOURNER_EN_VILLE_TEXT")
 		btn_continuer.pressed.connect(func():
 			# Le rappel à l'auberge n'a de sens que pour une vraie partie : dans un essai, l'équipe
 			# est celle de l'arène.
@@ -2842,7 +2851,7 @@ func _scene_de_retour_apres_defaite() -> String:
 ## de quel camp il s'agit.
 func _nom_colore(entite: FicheEntite) -> String:
 	if entite == null:
-		return "quelqu'un"
+		return Traduction.texte("COMMON_QUELQU_UN_TEXT")
 
 	# LA COULEUR VIENT DE LA PALETTE UNIQUE (voir GameConstants.colorer_un_nom) : un sort, un piège et un coup
 	# d'épée nomment les gens de la même façon. Qui n'est ni un héros ni un monstre garde le blanc.
@@ -2968,7 +2977,7 @@ func _on_btn_attaquer_pressed() -> void:
 	var cibles_valides := get_groupes_ciblables(portee)
 	
 	if cibles_valides.is_empty():
-		_log(Traduction.texte("Aucune cible à portée de l'arme de %s !") % _nom_colore(perso))
+		_log(Traduction.texte("COMBAT_BTN_ATTAQUER_TEXT_EMPTY") % _nom_colore(perso))
 		return
 
 	# UNE SEULE CIBLE POSSIBLE : ELLE EST CHOISIE POUR LE JOUEUR. C'est le cas le plus fréquent — une mêlée à
@@ -2978,14 +2987,14 @@ func _on_btn_attaquer_pressed() -> void:
 	# monstres passe par _resoudre_action_monstre). L'ordre part exactement comme au clic (voir
 	# _on_slot_monstre_input), et la portée est déjà acquise par get_groupes_ciblables.
 	if cibles_valides.size() == 1:
-		_log(Traduction.texte("%s attaque la seule cible à portée.") % _nom_colore(perso))
+		_log(Traduction.texte("COMBAT_BTN_ATTAQUER_TEXT_ATTAQUE_SEULE") % _nom_colore(perso))
 		enregistrer_ordre_joueur({ "type": "ATTAQUE", "groupe_cible": cibles_valides[0] })
 		return
 
 	capacite_en_cours_de_ciblage = null
 	_changer_mode_ui(ModeUI.CIBLE_ENNEMI)
 	_surligner_groupes_ciblables(portee)
-	_log(Traduction.texte("Choisissez un groupe ennemi à attaquer (Clic droit pour annuler)."))
+	_log(Traduction.texte("COMBAT_BTN_ATTAQUER_TEXT_CHOISISSEZ_GROUPE"))
 
 func _on_btn_magie_pressed() -> void:
 	if etat_actuel != EtatCombat.PLANIFICATION: return
@@ -3054,7 +3063,7 @@ func _on_btn_aptitudes_pressed() -> void:
 	if perso == null or menu_aptitudes == null:
 		return
 	if _remplir_le_menu_des_aptitudes(perso).is_empty():
-		_log(Traduction.texte("%s n'a aucune compétence à mettre en œuvre.") % _nom_colore(perso))
+		_log(Traduction.texte("COMBAT_BTN_APTITUDES_TEXT") % _nom_colore(perso))
 		return
 	menu_aptitudes.position = (
 		Vector2i(btn_aptitudes.global_position) + Vector2i(0, int(btn_aptitudes.size.y) + 4)
@@ -3079,14 +3088,14 @@ func _on_aptitude_selectionnee(index: int) -> void:
 		if perso == null:
 			return
 		if not _entree_est_payable_en_classique(perso, _entrees_des_aptitudes[index]):
-			_log(Traduction.texte("%s n'a plus d'%s pour « %s » ce tour-ci.") % [
+			_log(Traduction.texte("COMBAT_APTITUDE_SELECTIONNEE_TEXT_TOUR_CI") % [
 				_nom_colore(perso),
 				ActionsDeCombat.nom_du_type_action(capacite.type_action).to_lower(),
 				capacite.nom
 			])
 			return
 		if Discretion.est_cache(perso):
-			_log(Traduction.texte("%s est déjà dans l'ombre.") % _nom_colore(perso))
+			_log(Traduction.texte("COMBAT_APTITUDE_SELECTIONNEE_TEXT_CACHE") % _nom_colore(perso))
 			return
 		# L'APTITUDE DÉCLARE SON PROPRE TYPE D'ACTION : l'ordre porte donc le type de la fiche (« Se cacher »
 		# reste STANDARD par défaut), et c'est lui qui sera payé et vérifié à l'exécution.
@@ -3096,7 +3105,7 @@ func _on_aptitude_selectionnee(index: int) -> void:
 			"type_action": capacite.type_action,
 		})
 		return
-	_log(Traduction.texte("« %s » reste sans effet : son patron n'est pas encore écrit.") % capacite.nom)
+	_log(Traduction.texte("COMBAT_APTITUDE_SELECTIONNEE_TEXT_RESTE_EFFET") % capacite.nom)
 
 
 ## LES OBJETS DU SAC : ce que le personnage peut SERVIR — la potion, la dynamite, l'antidote
@@ -3136,7 +3145,7 @@ func _on_btn_equiper_pressed() -> void:
 	# « Défense » pendant qu'on regarde son sac enregistrerait deux ordres pour deux personnages.
 	_cacher_toute_ui_commande()
 	popup_fiche_perso.ouvrir(perso, false, true)
-	_log(Traduction.texte("Équipement de %s : chaque objet changé coûtera son tour.") % _nom_colore(perso))
+	_log(Traduction.texte("COMBAT_BTN_EQUIPER_TEXT") % _nom_colore(perso))
 
 
 ## La fiche a modifié quelque chose (équiper, retirer…) : c'est ce qui fera payer le tour.
@@ -3166,7 +3175,7 @@ func _sur_equipement_ferme() -> void:
 	var perso := _equipement_pour
 	_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
 	if perso != null:
-		_log(Traduction.texte("Rien de changé : %s garde son tour.") % _nom_colore(perso))
+		_log(Traduction.texte("COMBAT_SUR_EQUIPEMENT_FERME_TEXT") % _nom_colore(perso))
 
 
 func _on_btn_defense_pressed() -> void:
@@ -3201,7 +3210,7 @@ func _verifier_l_action_standard_du_planificateur() -> bool:
 		return false
 	if _peut_payer_une_action_classique(perso, GameConstants.TypeAction.STANDARD):
 		return true
-	_log(Traduction.texte("%s n'a plus d'action standard ce tour-ci.") % _nom_colore(perso))
+	_log(Traduction.texte("COMBAT_ACTION_STANDARD_DU_PLANIFICATEUR_TEXT") % _nom_colore(perso))
 	return false
 
 ## SE CACHER (voir Discretion) : le clic ne fait que COMMANDER le geste ; le jet se joue à la résolution du
@@ -3216,7 +3225,7 @@ func _on_btn_cacher_pressed() -> void:
 	if perso == null:
 		return
 	if Discretion.est_cache(perso):
-		_log(Traduction.texte("%s est déjà dans l'ombre.") % _nom_colore(perso))
+		_log(Traduction.texte("COMBAT_APTITUDE_SELECTIONNEE_TEXT_CACHE") % _nom_colore(perso))
 		return
 	enregistrer_ordre_joueur({ "type": "CACHETTE" })
 
@@ -3226,7 +3235,7 @@ func _on_btn_retour_pressed() -> void:
 		# On quitte la saisie : l'objet qu'on allait servir est oublié (le sac, lui, ne bouge pas).
 		objet_en_cours_d_utilisation = null
 		_changer_mode_ui(ModeUI.MENU_PRINCIPAL)
-		_log(Traduction.texte("Que doit faire %s ?") % _nom_colore(equipe_joueurs[index_joueur_en_saisie]))
+		_log(Traduction.texte("COMBAT_BTN_RETOUR_TEXT") % _nom_colore(equipe_joueurs[index_joueur_en_saisie]))
 	else:
 		annuler_dernier_ordre()
 
@@ -3258,7 +3267,7 @@ func _on_btn_fuir_pressed() -> void:
 	# comme une fuite ratée (l'équipe ne joue pas, les ennemis jouent leur tour). Avant, le clic écrivait la
 	# ligne et rendait la main à la MÊME question : le joueur cliquait en boucle sans que rien ne se passe.
 	if not fuite_enabled:
-		await _resoudre_la_fuite_ratee(Traduction.texte("Impossible de fuir ce combat !"))
+		await _resoudre_la_fuite_ratee(Traduction.texte("COMBAT_BTN_FUIR_TEXT_IMPOSSIBLE_FUIR"))
 		return
 		
 	# LA FUITE : jugée par le SYSTÈME, et c'est la même règle que la surprise — le d20 jette son
@@ -3272,7 +3281,7 @@ func _on_btn_fuir_pressed() -> void:
 		_cacher_toute_ui_commande()
 		_afficher_ecran_fin_combat(false, joueurs_vivants, true)
 	else:
-		await _resoudre_la_fuite_ratee(Traduction.texte("L'équipe n'est pas parvenue à fuir !"))
+		await _resoudre_la_fuite_ratee(Traduction.texte("COMBAT_BTN_FUIR_TEXT_SINON"))
 
 
 ## LA MANCHE D'UNE FUITE QUI N'A PAS EU LIEU — le jet perdu (« L'équipe n'est pas parvenue à fuir ! ») OU la
@@ -3412,7 +3421,7 @@ func _remplir_liste_sorts(perso: FicheEntite) -> void:
 			for niveau in niveaux:
 				choix.add_item("n%d" % niveau)
 				choix.set_item_metadata(choix.item_count - 1, niveau)
-			choix.tooltip_text = Traduction.texte("Emplacement dépensé pour ce sort")
+			choix.tooltip_text = Traduction.texte("COMBAT_LISTE_SORTS_TIP")
 			niveaux_par_sort[cap] = choix
 			ligne.add_child(choix)
 		vbox_sorts.add_child(ligne)
@@ -3504,7 +3513,7 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 	match cap.cible:
 		GameConstants.Target.SELF:
 			if not cap.accepte_l_entite(perso):
-				_log(Traduction.texte("%s ne peut pas se prendre pour cible.") % _capacite_coloree(cap))
+				_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_PEUT_PRENDRE") % _capacite_coloree(cap))
 				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, [perso]))
 		GameConstants.Target.ALL_ALLY:
@@ -3512,7 +3521,7 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 				func(j): return j != null and j.est_vivant() and cap.accepte_l_entite(j)
 			)
 			if vivants.is_empty():
-				_log(Traduction.texte("%s ne trouve aucun allié du type visé.") % _capacite_coloree(cap))
+				_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_2") % _capacite_coloree(cap))
 				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, vivants))
 		GameConstants.Target.ALL_ENEMY:
@@ -3520,7 +3529,7 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 				func(m): return cap.accepte_l_entite(m)
 			)
 			if ennemis.is_empty():
-				_log(Traduction.texte("%s ne trouve aucun ennemi du type visé.") % _capacite_coloree(cap))
+				_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_3") % _capacite_coloree(cap))
 				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, ennemis))
 		GameConstants.Target.ALL:
@@ -3531,13 +3540,13 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 				func(m): return cap.accepte_l_entite(m)
 			))
 			if tous.is_empty():
-				_log(Traduction.texte("%s ne trouve aucune cible du type visé.") % _capacite_coloree(cap))
+				_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_TROUVE_AUCUNE") % _capacite_coloree(cap))
 				return
 			enregistrer_ordre_joueur(_ordre_capacite(cap, tous))
 		GameConstants.Target.ALLY:
 			_changer_mode_ui(ModeUI.CIBLE_ALLIE)
 			_surligner_allies_ciblables()
-			_log(Traduction.texte("Choisissez un allié pour %s.") % _capacite_coloree(cap))
+			_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_ALLY") % _capacite_coloree(cap))
 		GameConstants.Target.ENEMY, GameConstants.Target.ENEMY_GROUP:
 			# UNE SEULE CIBLE POSSIBLE : ELLE EST CHOISIE POUR LE JOUEUR. C'est le cas le plus fréquent — une
 			# mêlée à un seul groupe, ou un pouvoir qui ne porte qu'au contact.
@@ -3552,14 +3561,14 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 					ciblables.append(groupe)
 			if ciblables.is_empty():
 				if cap.targettype == GameConstants.TypeEntite.ALL:
-					_log(Traduction.texte("%s n'atteint aucun groupe ennemi.") % _capacite_coloree(cap))
+					_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_ALL") % _capacite_coloree(cap))
 				else:
-					_log(Traduction.texte("%s ne trouve aucun groupe contenant une cible du type visé (%s).") % [
+					_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_SINON") % [
 						_capacite_coloree(cap), GameConstants.get_nom_type_entite(cap.targettype)
 					])
 				return
 			if ciblables.size() == 1:
-				_log(Traduction.texte("%s vise la seule cible à portée.") % _capacite_coloree(cap))
+				_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_VISE_SEULE") % _capacite_coloree(cap))
 				# L'ordre part tel quel, celui du clic (voir _on_slot_monstre_input) : c'est LUI qui paie
 				# le slot, l'objet éventuel et le niveau d'emplacement choisis.
 				enregistrer_ordre_joueur({
@@ -3574,7 +3583,7 @@ func _ordonner_capacite(cap: FicheCapacite) -> void:
 			# La PORTÉE de la capacité, et non plus « tout l'écran » : une mêlée n'atteint que le
 			# contact, une magie porte partout (voir FicheCapacite.portee).
 			_surligner_groupes_ciblables(int(cap.portee), cap)
-			_log(Traduction.texte("Choisissez un groupe ennemi pour %s.") % _capacite_coloree(cap))
+			_log(Traduction.texte("COMBAT_ORDONNER_CAPACITE_TEXT_CHOISISSEZ_GROUPE") % _capacite_coloree(cap))
 
 
 ## Un ordre « lancer une capacité », avec l'objet qui la porte quand il y en a un : les cibles de
@@ -3601,16 +3610,16 @@ func _on_slot_monstre_input(event: InputEvent, index_slot: int) -> void:
 		if capacite_en_cours_de_ciblage == null:
 			var portee: int = equipe_joueurs[index_joueur_en_saisie].attaquer_avec_arme().portee
 			if groupe.distance > portee:
-				_log(Traduction.texte("Ce groupe est trop éloigné !"))
+				_log(Traduction.texte("COMBAT_SLOT_MONSTRE_INPUT_TEXT_GROUPE_TROP"))
 				return
 			enregistrer_ordre_joueur({ "type": "ATTAQUE", "groupe_cible": groupe })
 		else:
 			if not capacite_en_cours_de_ciblage.atteint(groupe.distance):
-				_log(Traduction.texte("%s n'atteint pas un groupe à cette distance.")
+				_log(Traduction.texte("COMBAT_SLOT_MONSTRE_INPUT_TEXT_ATTEINT_GROUPE")
 					% _capacite_coloree(capacite_en_cours_de_ciblage))
 				return
 			if not _groupe_a_une_cible_du_type(groupe, capacite_en_cours_de_ciblage):
-				_log(Traduction.texte("%s ne prend aucun membre de ce groupe (type visé : %s).") % [
+				_log(Traduction.texte("COMBAT_SLOT_MONSTRE_INPUT_TEXT_PREND_AUCUN") % [
 					_capacite_coloree(capacite_en_cours_de_ciblage),
 					GameConstants.get_nom_type_entite(capacite_en_cours_de_ciblage.targettype)
 				])
@@ -3651,7 +3660,7 @@ func _on_hero_portrait_pressed(index_hero: int) -> void:
 	if not cible.est_vivant() and not LancementsDeCamp.peut_viser_un_mort(capacite_en_cours_de_ciblage, cible):
 		return
 	if capacite_en_cours_de_ciblage != null and not capacite_en_cours_de_ciblage.accepte_l_entite(cible):
-		_log(Traduction.texte("%s ne prend pas %s : ce n'est pas le type visé (%s).") % [
+		_log(Traduction.texte("COMBAT_HERO_PORTRAIT_TEXT") % [
 			_capacite_coloree(capacite_en_cours_de_ciblage), _nom_colore(cible),
 			GameConstants.get_nom_type_entite(capacite_en_cours_de_ciblage.targettype)
 		])

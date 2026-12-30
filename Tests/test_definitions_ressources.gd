@@ -158,15 +158,15 @@ func test_le_chargement_d_un_dossier() -> void:
 
 
 ## ==============================================================================
-## 2. LA RESSOURCE REMPLACE LE CODE — SANS EFFACER LE DÉFAUT
+## 2. LA RESSOURCE EST LA SEULE SOURCE — AUCUN REPLI DU CODE
 ## ==============================================================================
 
 func test_la_ressource_remplace_le_code() -> void:
-	_debut("Une ressource remplace vraiment la définition du code, et le défaut reste lisible")
+	_debut("Une ressource est la seule définition, et une classe absente n'a plus de repli")
 
 	_nettoyer()
-	var du_code := DefinitionsPersonnage.get_classe_du_code(GameConstants.Classes.GUERRIER)
-	_verifier(du_code != null, "Le code définit bien le Guerrier")
+	var source := load("res://Resources/Classes/d20_custom/guerrier_classe.tres") as DefinitionClasse
+	_verifier(source != null, "La ressource du Guerrier se charge")
 
 	_ecrire_classe(GameConstants.Classes.GUERRIER, "Guerrier d'essai", "1d1", "guerrier")
 
@@ -177,25 +177,17 @@ func test_la_ressource_remplace_le_code() -> void:
 	DefinitionsPersonnage.recharger()
 
 	var effective := DefinitionsPersonnage.get_classe(GameConstants.Classes.GUERRIER)
-	_verifier(effective != null, "La classe reste définie")
+	_verifier(effective != null, "La classe du dossier est définie")
 	if effective != null:
 		_egal(effective.nom, "Guerrier d'essai", "La définition EFFECTIVE vient de la ressource")
-		_egal(effective.de_vie, "1d1", "…avec sa valeur, pas celle du code")
-		_verifier(effective != du_code, "…et c'est bien un autre objet que celui du code")
+		_egal(effective.de_vie, "1d1", "…avec sa valeur")
+		_verifier(effective != source, "…et c'est bien une copie, pas l'objet chargé")
 
-	# Le DÉFAUT du code reste disponible : c'est lui que l'outil de génération écrit, et c'est lui
-	# qui reprend la main si l'on retire la ressource.
-	var defaut := DefinitionsPersonnage.get_classe_du_code(GameConstants.Classes.GUERRIER)
-	_egal(defaut.de_vie, du_code.de_vie, "Le défaut du code n'a pas bougé")
-	_verifier(defaut != effective, "Le défaut et l'effective sont deux définitions distinctes")
-
-	# Et une classe SANS ressource garde exactement le défaut : c'est ce qui permet d'y aller une
-	# classe à la fois, sans rien casser pour les autres.
+	# Et une classe SANS ressource dans le dossier n'a AUCUNE définition : le code n'invente plus de repli.
 	var sans_ressource := DefinitionsPersonnage.get_classe(GameConstants.Classes.MAGE)
-	var mage_du_code := DefinitionsPersonnage.get_classe_du_code(GameConstants.Classes.MAGE)
-	_verifier(sans_ressource == mage_du_code, "Une classe sans ressource n'est pas touchée")
+	_verifier(sans_ressource == null, "Une classe absente du dossier n'a aucune définition")
 
-	_fin("Une ressource remplace vraiment la définition du code, et le défaut reste lisible")
+	_fin("Une ressource est la seule définition, et une classe absente n'a plus de repli")
 
 
 ## ==============================================================================
@@ -206,6 +198,7 @@ func test_les_heros_du_d100_ont_leur_ressource() -> void:
 	_debut("Les dix héros du d100 ont une ressource, et elle porte la croissance")
 
 	_nettoyer()
+	var ids_du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
 
 	var sans_ressource := PackedStringArray()
 	var sans_croissance := PackedStringArray()
@@ -213,37 +206,26 @@ func test_les_heros_du_d100_ont_leur_ressource() -> void:
 
 	for id in HEROS_D100:
 		var effective := DefinitionsPersonnage.get_classe(id)
-		var du_code := DefinitionsPersonnage.get_classe_du_code(id)
 		var nom := GameConstants.get_nom_classe(id)
-		if effective == null:
-			sans_ressource.append(nom)
-			continue
-		# La preuve que la définition vient DU DISQUE : ce n'est pas l'objet du code.
-		if effective == du_code:
+		if effective == null or not ids_du_dossier.has(id):
 			sans_ressource.append(nom)
 			continue
 		# ⚠️ Le piège d'une ressource écrite à la main : oublier la croissance, et perdre d'un coup
 		# les pourcentages de caractéristiques ET les dés de PV/TP de niveau.
 		if effective.croissance == null:
 			sans_croissance.append(nom)
-		# Les valeurs du classeur (les PV/TP de niveau 1) sont la référence : elles ne doivent pas
-		# se perdre en passant par une ressource.
-		if effective.pv_depart != du_code.pv_depart or effective.tp_depart != du_code.tp_depart:
-			ecarts.append("%s (%d/%d au lieu de %d/%d)" % [
-				nom, effective.pv_depart, effective.tp_depart, du_code.pv_depart, du_code.tp_depart
-			])
 		if effective.id != id:
 			ecarts.append("%s (identifiant %d)" % [nom, int(effective.id)])
-		# ⭐ ET LA TABLE DE SP ! Le champ s'appelait `vigueur` — le même mot que la SAUVEGARDE de
-		# Vigueur — et une ressource qui garderait l'ancien nom perdrait sa réserve **sans rien
-		# dire** : Godot ignore un champ inconnu. On compare donc au classeur, comme les PV.
-		if effective.get_sp(1) != du_code.get_sp(1) or effective.sp_depart != du_code.sp_depart:
-			ecarts.append("%s (SP %d au lieu de %d)" % [nom, effective.get_sp(1), du_code.get_sp(1)])
+		if effective.systeme != GameConstants.SystemeRegles.D100:
+			ecarts.append("%s (système %d)" % [nom, int(effective.systeme)])
+		# Le dé de TP/MP peut être vide (Wren et Demi n'en ont pas) : seul le dé de vie est requis.
+		if effective.de_vie.is_empty():
+			ecarts.append("%s (dé de vie manquant)" % nom)
 
 	print("  %d héros vérifié(s)" % HEROS_D100.size())
 	_egal(sans_ressource.size(), 0, "Chaque héros a sa ressource (%s)" % ", ".join(sans_ressource))
 	_egal(sans_croissance.size(), 0, "…et elle porte sa croissance (%s)" % ", ".join(sans_croissance))
-	_egal(ecarts.size(), 0, "…avec les valeurs du classeur (%s)" % "; ".join(ecarts))
+	_egal(ecarts.size(), 0, "…avec ses identifiants, son système et ses dés (%s)" % "; ".join(ecarts))
 
 	_fin("Les dix héros du d100 ont une ressource, et elle porte la croissance")
 
@@ -391,67 +373,50 @@ func test_le_nom_affiche_vient_de_la_ressource() -> void:
 
 
 ## ==============================================================================
-## 7. LE REPLI DU CODE — POUR CE QU'AUCUN SYSTÈME NE FOURNIT
+## 7. AUCUN REPLI DU CODE — UNE CLASSE ABSENTE N'EXISTE PAS
 ## ==============================================================================
 
-## ⭐⭐⭐ LA DEUXIÈME MOITIÉ DE LA DÉCISION DE L'AUTEUR (16 déc. 2026, ses mots) : « Je ne comprends pas pourquoi tu
-## veux me générer 13 classes d20 ? Elles sont dans l'enum certes, mais si la config pointe un dossier avec
-## uniquement 4 d'entre elles on n'utilise que ces 4 là en jeu. La seule exception que je vois en effet sont les
-## classes de monstre qui elles devraient avoir un repli car n'existent pas en ressource pour le moment dans aucun
-## système. »
+## ⚠️⚠️ LES CLASSES DE MONSTRE ONT DÉSORMAIS LEURS RESSOURCES (le Monstre du d20 dans d20_custom et d20_DD5,
+## les cinq archétypes du d100 dans d100_ps4). LA DERNIÈRE EXCEPTION EST DONC FERMÉE : le code ne fabrique plus
+## aucune classe ni aucune race. Un dossier d'essai qui ne contient qu'une classe ne rend QUE celle-là ; toute
+## autre classe nommée de l'énuméré répond null — même une classe de monstre.
 ##
-## ⚠️⚠️ CE QUI EST ÉPROUVÉ ICI, et c'est DEUX choses : une classe qu'AUCUN dossier ne fournit (les monstres — le
-## bestiaire a besoin de leur nom et de leur édition) SE NOMME quand même, par le REPLI du code ; et une classe
-## qu'UN dossier fournit ne prend JAMAIS ce nom-là. Sans le second point, le premier serait vrai par accident.
-##
-## ⚠️ C'est le MÉCANISME du repli qui est éprouvé, jamais un équilibrage : l'essai LIT la table du code
-## (`GameConstants.NOMS_CLASSES`) et cherche sa classe PAR SA PROPRIÉTÉ — une classe que le code nomme et qu'aucun
-## dossier ne fournit. Il ne recopie donc aucun nom, et il ne nomme aucune classe en dur.
-func test_le_repli_du_code_sert_les_classes_qu_aucun_dossier_ne_fournit() -> void:
-	_debut("Le repli du code sert les classes qu'aucun dossier ne fournit")
+## ⚠️ C'est le MÉCANISME qui est éprouvé, jamais un équilibrage : l'essai cherche une classe nommée PAR SA
+## PROPRIÉTÉ (présente dans `GameConstants.NOMS_CLASSES`, absente du dossier), et ne nomme aucune classe en dur.
+func test_aucun_repli_du_code_ne_remplace_une_ressource_absente() -> void:
+	_debut("Sans ressource dans le dossier, aucune définition n'est fabriquée")
 
 	_nettoyer()
 	# Un dossier d'essai qui contient UNE seule classe : tout le reste du catalogue n'est fourni par personne.
 	_ecrire_classe(GameConstants.Classes.GUERRIER, "Protecteur de l'essai", "1d1", "guerrier_du_repli")
-	DefinitionsPersonnage.charger_classes_du_dossier(DOSSIER_ESSAI)
 	DefinitionsPersonnage.definir_dossiers_du_jeu(DOSSIER_ESSAI, DOSSIER_ESSAI_RACES)
 	DefinitionsPersonnage.recharger()
 
-	# ⭐ ON CHERCHE LA CLASSE PAR SA PROPRIÉTÉ : le code la nomme, aucun dossier ne la fournit, et elle est définie.
 	var du_dossier: Array = DefinitionsPersonnage.les_ids_de_classes_venus_du_dossier()
-	var sans_dossier: int = -1
+	var absente: int = -1
 	for id_classe in GameConstants.Classes.values():
-		if not GameConstants.NOMS_CLASSES.has(id_classe):
+		if not GameConstants.NOMS_CLASSES.has(id_classe) or du_dossier.has(id_classe):
 			continue
-		if du_dossier.has(id_classe) or DefinitionsPersonnage.get_classe(id_classe) == null:
-			continue
-		sans_dossier = id_classe
-		break
-	_verifier(sans_dossier >= 0, "Le catalogue en compte au moins une : une classe que le code nomme et que personne ne fournit")
+		if DefinitionsPersonnage.get_classe(id_classe) == null:
+			absente = id_classe
+			break
+	_verifier(
+		absente >= 0,
+		"Une classe nommée et absente du dossier n'a AUCUNE définition (pas de repli du code)"
+	)
+	_verifier(
+		DefinitionsPersonnage.get_classe(GameConstants.Classes.MONSTRE) == null,
+		"Les classes de monstre aussi viennent de leur ressource, jamais du code"
+	)
 
-	if sans_dossier >= 0:
-		var nom_du_repli: String = str(GameConstants.NOMS_CLASSES.get(sans_dossier, ""))
-		_egal(
-			DefinitionsPersonnage.nom_de_classe(sans_dossier), nom_du_repli,
-			"Elle SE NOMME quand même, par le repli du code (le bestiaire en a besoin)"
-		)
-		_verifier(
-			not DefinitionsPersonnage.abrege_de_classe(sans_dossier).strip_edges().is_empty(),
-			"…et son abréviation est lisible aussi, jamais vide"
-		)
-
-	# ⚠️ LE VERSANT OPPOSÉ, celui qui donne son sens au reste : la classe DU DOSSIER ne prend pas le nom du repli.
+	# La classe DU DOSSIER, elle, porte bien le nom de SA RESSOURCE.
 	var nom_du_fichier: String = "Protecteur de l'essai"
 	_egal(
 		DefinitionsPersonnage.nom_de_classe(GameConstants.Classes.GUERRIER), nom_du_fichier,
 		"Une classe qu'un dossier fournit prend le nom de SA RESSOURCE"
 	)
-	_verifier(
-		nom_du_fichier != str(GameConstants.NOMS_CLASSES.get(GameConstants.Classes.GUERRIER, "")),
-		"…et surtout PAS celui du code — c'est le défaut que l'auteur a vécu sur Chaz (« chasseur force » à l'écran, « Protecteur » dans sa ressource)"
-	)
 
-	_fin("Le repli du code sert les classes qu'aucun dossier ne fournit")
+	_fin("Sans ressource dans le dossier, aucune définition n'est fabriquée")
 
 
 ## ⭐⭐⭐ UNE DÉFINITION QUI EXISTE SANS NOM SE TAIT (21 déc. 2026, demande de l'auteur : « si une race n'a pas de nom

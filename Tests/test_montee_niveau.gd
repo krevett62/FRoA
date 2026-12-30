@@ -27,6 +27,11 @@ func _debut(nom_test: String) -> void:
 	# ⭐ LA MONTÉE DE NIVEAU est une règle de PARTIE (ConfigurationPartie.mode_montee) : chaque test
 	# repart donc du mode REPOS — celui du d20 — et ceux qui le changent le disent.
 	ConfigurationPartie.get_active().mode_montee = GameConstants.ModeMontee.REPOS
+	# ⚠️ CE FICHIER ÉPROUVE AUSSI LES CLASSES DU d100 : sans repli fabriqué par le code, leurs ressources
+	# doivent être lues — on déclare donc les dossiers de tout le projet pour les tests.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 

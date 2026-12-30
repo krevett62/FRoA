@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+
+[resource]
+script = ExtResource("1_competence")
+id = "investigation"
+systeme = 1
+nom = "Investigation"
+usages = "Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle."
+ids = Array[String](["investigation"])
+ordre = 50
+caracteristique = "agilite"

@@ -35,11 +35,11 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 	# Le partage n'a lieu que s'il y a quelqu'un pour le recevoir (pas de division par zéro).
 	if not survivants.is_empty():
 		rapport.xp_par_survivant = maxi(1, floori(float(xp_totale) / survivants.size()))
-		rapport.lignes.append(Traduction.texte("Expérience gagnée : +%d XP chacun") % rapport.xp_par_survivant)
+		rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_EMPTY") % rapport.xp_par_survivant)
 		for survivant in survivants:
 			if survivant != null and survivant.gagner_xp(rapport.xp_par_survivant):
 				rapport.montees.append(survivant)
-				rapport.lignes.append(Traduction.texte("★ %s passe au niveau %d !") % [survivant.nom, survivant.level])
+				rapport.lignes.append(Traduction.texte("CONTRATS_RECOMPENSE_TEXT") % [survivant.nom, survivant.level])
 
 	# 2. LE TRÉSOR DU LIEU, en plus des dépouilles : la chaîne de priorité de `ButinDuCombat`, écrite là-bas
 	# une fois pour toutes — le trésor de la fiche de rencontre tirée (rencontre aléatoire : l'or toujours, les
@@ -52,12 +52,12 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 		if or_du_lieu > 0:
 			GameState.gold += or_du_lieu
 			rapport.or_du_lieu = or_du_lieu
-			rapport.lignes.append(Traduction.texte("Butin : +%d pièces d'or") % or_du_lieu)
+			rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_OR_DU_LIEU") % or_du_lieu)
 		for item in butin.get("items", [] as Array[FicheItem]):
 			if item != null:
 				GameState.ajouter_item_guilde(item)
 				rapport.objets.append(item)
-				rapport.lignes.append(Traduction.texte("+ Objet trouvé : %s") % item.get_nom_affiche())
+				rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_2") % item.get_nom_affiche())
 
 	# 3. LES DÉPOUILLES : chaque créature VAINCUE tire son propre trésor (voir FicheEntite.tirer_butin : sa
 	# chance de drop, puis son or et ses objets). Elles tombent POUR TOUT LE MONDE et s'AJOUTENT au trésor du
@@ -78,10 +78,10 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 				rapport.objets.append(item)
 				objets_des_depouilles.append(item)
 	if rapport.or_des_depouilles > 0:
-		rapport.lignes.append(Traduction.texte("Dépouilles : +%d pièces d'or") % rapport.or_des_depouilles)
+		rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_DEPOUILLES_PIECES") % rapport.or_des_depouilles)
 	# Les objets APRÈS le total d'or : on lit d'abord combien on a ramassé, puis quoi.
 	for item in objets_des_depouilles:
-		rapport.lignes.append(Traduction.texte("+ Objet trouvé : %s") % item.get_nom_affiche())
+		rapport.lignes.append(Traduction.texte("FIN_COMBAT_TERMINER_TEXT_2") % item.get_nom_affiche())
 
 	rapport.or_total = rapport.or_du_lieu + rapport.or_des_depouilles
 

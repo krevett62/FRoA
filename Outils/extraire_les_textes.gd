@@ -21,12 +21,13 @@ class_name ExtraireLesTextes
 ##     (`Traduction.cle_de_donnee`) et le texte français en face. La FAMILLE de la fiche choisit son fichier
 ##     (`FICHIER_PAR_FAMILLE_DE_DONNEES`), et pour les deux familles qui vont d'un côté ou de l'autre selon
 ##     la fiche (`capacite`, `creature`) c'est le DOSSIER de la fiche qui tranche (voir `fichier_de_donnee`) ;
-##   • `interface-…csv` — les textes du moteur : le `text`, `placeholder_text` et `tooltip_text` des scènes, et
-##     les chaînes littérales des scripts qui ressemblent à une phrase (voir `_ressemble_a_une_phrase`). La
-##     clé EST le texte français, comme dans le code ; comme elle ne porte aucun préfixe de famille, c'est le
-##     fichier D'OÙ VIENT le texte (la scène ou le script) qui choisit son thème (`THEMES_D_INTERFACE`).
-##     Un texte trouvé dans plusieurs thèmes va dans le PREMIER de la liste ; un texte qui n'existe plus dans
-##     le code, ou qui vient d'un fichier hors de toute liste, reste dans `interface-divers.csv`.
+##   • `interface-…csv` — les textes du moteur, rangés sous des CLÉS SÉMANTIQUES (`OPTION_[CONCEPT]_TEXT`,
+##     `TEMPLE_[ID]_TIP`, `COMMON_FERMER_TEXT`…). Le code et les scènes portent la clé (`Traduction.texte("…")`
+##     ou `text = "…"`), et la colonne `fr` porte le texte français que le jeu affiche. L'outil ne fabrique
+##     plus de clé depuis une phrase française : il RELIT les clés réellement demandées par les scènes et
+##     les scripts, vérifie qu'elles ont une ligne et un texte français, et réécrit les catalogues triés.
+##     Le thème de chaque ligne vient de son domicile actuel (une nouvelle clé va dans `interface-divers.csv`
+##     tant que personne ne l'a rangée ; `THEMES_D_INTERFACE` reste la table de référence des thèmes).
 ##
 ## COMMENT IL EST RELANÇABLE
 ##   • il n'ajoute que les clés ABSENTES des catalogues, avec la source dans la colonne `fr` ;
@@ -59,8 +60,8 @@ class_name ExtraireLesTextes
 const DOSSIER: String = "res://Languages"
 ## La colonne des clés : Godot la reconnaît, c'est elle qui nomme la traduction.
 const COLONNE_CLE: String = "keys"
-## La colonne du texte français, la source. Elle n'est jamais lue par le jeu (le français vient du `.tres` et
-## du code) : elle est là pour celui qui traduit.
+## La colonne du texte français affiché. Pour les données, la source est la fiche `.tres` et le catalogue
+## garde ce qu'on y a réécrit ; pour l'interface, c'est le texte français de chaque clé sémantique.
 const COLONNE_SOURCE: String = "fr"
 ## La clé INTERNE qui retient le fichier d'une ligne en mémoire. Jamais écrite dans le CSV (`_ecrire_les_catalogues`
 ## n'écrit que les en-têtes du catalogue).
@@ -88,32 +89,36 @@ const FICHIERS_DE_DONNEES: Array[String] = [
 ## Le fichier des données qui ne relèvent d'aucun autre thème.
 const FICHIER_DE_DONNEES_DEFAUT: String = "data-misc.csv"
 ## Le fichier de chaque FAMILLE de données (le premier morceau des clés, voir `Traduction.FAMILLES`) :
-##   • items : objets, affixes d'objet et trésors ;
+##   • items : objets, affixes d'objet, recettes d'artisanat et trésors ;
 ##   • monsters : créatures du bestiaire (les personnages du roster partent dans `data-characters.csv`, voir
 ##     `fichier_de_donnee`) ;
 ##   • spells : sorts (`Spells`) et pouvoirs (`Powers`) — les dons (`Feats`) vont dans `data-characters.csv` ;
-##   • quests : quêtes et événements de voyage ;
+##   • quests : quêtes et événements de voyage (majeurs et route calme) ;
 ##   • characters : classes, sous-classes, races, backgrounds, dons et personnages du roster ;
 ##   • sites : lieux, boutiques, régions, liaisons entre régions et étages de donjon ;
 ##   • misc : états, pièges, placeables, paliers de charge et de fatigue, qualités de repos, et tout le reste.
 const FICHIER_PAR_FAMILLE_DE_DONNEES: Dictionary = {
 	"objet": "data-items.csv",
 	"affixe": "data-items.csv",
+	"artisanat": "data-items.csv",
 	"tresor": "data-items.csv",
 	"creature": "data-monsters.csv",
 	"capacite": "data-spells.csv",
 	"quete": "data-quests.csv",
 	"evenement": "data-quests.csv",
 	"classe": "data-characters.csv",
+	"competence": "data-characters.csv",
 	"sous_classe": "data-characters.csv",
 	"race": "data-characters.csv",
 	"background": "data-characters.csv",
 	"site": "data-sites.csv",
+	"sacrement": "data-sites.csv",
 	"boutique": "data-sites.csv",
 	"region": "data-sites.csv",
 	"liaison": "data-sites.csv",
 	"etage": "data-sites.csv",
 	"etat": "data-misc.csv",
+	"ressource": "data-misc.csv",
 	"piege": "data-misc.csv",
 	"placeable": "data-misc.csv",
 	"charge": "data-misc.csv",
@@ -201,7 +206,10 @@ const THEMES_D_INTERFACE: Array[Dictionary] = [
 ## (formule, identifiant, code d'élément) et ne se traduit pas.
 const CHAMPS_DE_TEXTE: Array[String] = [
 	"nom", "nom_affiche", "nom_inconnu", "nom_non_identifie",
-	"description", "description_non_identifiee", "description_cachee",
+	"description", "description_non_identifiee", "description_cachee", "refus",
+	"nom_court", "usages",
+	# Le récit d'une fiche (événements de voyage, quêtes) : même règle, la clé est `<famille>/<id>/texte`.
+	"texte", "resume",
 ]
 ## Les propriétés d'un nœud de scène qui portent un texte lu.
 const PROPRIETES_D_ECRAN: Array[String] = ["text", "placeholder_text", "tooltip_text"]
@@ -234,8 +242,7 @@ static func ecrire() -> Dictionary:
 	_ecrire_les_catalogues(FICHIERS_DE_DONNEES, FICHIER_DE_DONNEES_DEFAUT, donnees, rapport, "donnees")
 
 	var interface := _lire_les_catalogues(FICHIERS_D_INTERFACE, rapport)
-	_collecter_les_scenes(interface, rapport)
-	_collecter_les_scripts(interface, rapport)
+	_verifier_l_interface(interface, rapport)
 	_ecrire_les_catalogues(FICHIERS_D_INTERFACE, FICHIER_D_INTERFACE_DEFAUT, interface, rapport, "interface")
 	return rapport
 
@@ -340,40 +347,63 @@ static func _collecter_les_donnees(catalogue: Dictionary, rapport: Dictionary) -
 				rapport["doublons"].append("%s : « %s » (%s)" % [cle, texte.substr(0, 40), chemin])
 
 
-## Les textes des scènes : le `text` d'un `Label`, d'un `Button`, d'un `RichTextLabel`, les consignes et les
-## infobulles. Godot les traduit tout seul (auto-traduction) dès que la clé est dans un catalogue : il n'y a
-## donc rien à changer dans le code d'un écran pour qu'il suive la langue. La scène qui porte le texte choisit
-## son fichier thématique.
-static func _collecter_les_scenes(catalogue: Dictionary, rapport: Dictionary) -> void:
-	var motif := RegEx.new()
-	motif.compile("(?m)^(?:%s) = \"((?:[^\"\\\\]|\\\\.)*)\"" % "|".join(PROPRIETES_D_ECRAN))
+## Vérifie ce que les scènes et les scripts DEMANDENT aux catalogues d'interface :
+##   • chaque libellé de scène (`text`, `placeholder_text`, `tooltip_text`) est une clé sémantique et
+##     possède une ligne avec un texte français ;
+##   • chaque clé littérale passée à `Traduction.texte` ou `Traduction.texte_formate` a sa ligne ;
+##   • aucune ligne n'a une colonne `fr` vide.
+## L'outil n'ajoute aucune clé d'interface : une clé nouvelle s'écrit dans le code et dans le catalogue par
+## celui qui ajoute le libellé (le thème se choisit dans `THEMES_D_INTERFACE`).
+static func _verifier_l_interface(catalogue: Dictionary, rapport: Dictionary) -> void:
+	var lignes: Dictionary = catalogue["lignes"]
+	for cle in lignes:
+		var ligne: Dictionary = lignes[cle]
+		if str(ligne.get(COLONNE_SOURCE, "")).is_empty():
+			rapport["erreurs"].append("Ligne d'interface sans texte français : %s" % str(cle))
+	# 1. les libellés des scènes
+	var motif_scene := RegEx.new()
+	motif_scene.compile("(?m)^(?:%s) = \"((?:[^\"\\\\]|\\\\.)*)\"" % "|".join(PROPRIETES_D_ECRAN))
 	for chemin in _fichiers_de("res://Scenes", "tscn"):
 		var contenu := FileAccess.get_file_as_string(chemin)
 		if contenu.is_empty():
 			rapport["erreurs"].append("Scène illisible : %s" % chemin)
 			continue
-		var fichier := fichier_d_interface(chemin)
-		for trouve in motif.search_all(contenu):
-			# Le texte est gardé TEL QUEL, espaces compris : c'est exactement ce que le jeu cherchera.
+		for trouve in motif_scene.search_all(contenu):
 			var texte := _des_echapper(trouve.get_string(1))
-			if _est_un_texte_de_scene(texte):
-				_noter(catalogue, texte, texte, fichier, rapport, chemin)
-
-
-## Les textes des scripts : les chaînes littérales qui ressemblent à une phrase. Leurs COMMENTAIRES sont
-## sautés — un commentaire se lit dans le code, jamais dans le jeu. Le script qui porte le texte choisit son
-## fichier thématique.
-static func _collecter_les_scripts(catalogue: Dictionary, rapport: Dictionary) -> void:
+			if texte.strip_edges().is_empty():
+				continue
+			if _est_une_cle_d_interface(texte):
+				if not lignes.has(texte):
+					rapport["erreurs"].append("Clé de scène absente du catalogue : %s (%s)" % [texte, chemin])
+			elif chemin.ends_with("Scenes/Battle/combat.tscn") and ["MEDIUM", "CLOSE", "LONG"].has(texte):
+				continue # libellés de portée techniques, remplacés à l'exécution
+			elif _est_un_texte_de_scene(texte):
+				rapport["erreurs"].append("Libellé de scène encore en français au lieu d'une clé : « %s » (%s)" % [texte.substr(0, 50), chemin])
+	# 2. les clés littérales demandées par le code
+	var motif_appel := RegEx.new()
+	motif_appel.compile("Traduction\\.(?:texte|texte_formate)\\(\\s*\"([A-Z][A-Z0-9_]+)\"")
 	for dossier in DOSSIERS_DE_SCRIPTS:
 		for chemin in _fichiers_de(dossier, "gd"):
 			var source := FileAccess.get_file_as_string(chemin)
 			if source.is_empty():
 				rapport["erreurs"].append("Script illisible : %s" % chemin)
 				continue
-			var fichier := fichier_d_interface(chemin)
-			for texte in _chaines_du_code(source):
-				if _ressemble_a_une_phrase(texte):
-					_noter(catalogue, texte, texte, fichier, rapport, chemin)
+			for trouve in motif_appel.search_all(source):
+				var cle := trouve.get_string(1)
+				if not lignes.has(cle):
+					rapport["erreurs"].append("Clé de code absente du catalogue : %s (%s)" % [cle, chemin])
+
+
+## Une clé sémantique d'interface : majuscules ASCII, chiffres et soulignés, au moins un souligné.
+static func _est_une_cle_d_interface(texte: String) -> bool:
+	if texte.length() < 4 or not texte.contains("_"):
+		return false
+	for i in texte.length():
+		var c := texte[i]
+		if c == "_" or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9"):
+			continue
+		return false
+	return true
 
 
 ## Une ligne de plus dans le catalogue. Rend `false` pour un VRAI doublon : deux FICHES différentes (ou deux

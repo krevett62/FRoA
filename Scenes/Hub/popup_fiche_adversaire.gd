@@ -84,7 +84,7 @@ func _init() -> void:
 
 	var bouton := Button.new()
 	bouton.name = "BtnFermerAdversaire"
-	bouton.text = "Fermer"
+	bouton.text = Traduction.texte("COMMON_FERMER_TEXT")
 	bouton.pressed.connect(fermer)
 	colonne.add_child(bouton)
 
@@ -160,4 +160,4 @@ static func get_texte_des_etats(adversaire: FicheEntite) -> String:
 		morceaux.append("%s [%s]" % [statut.nom, statut.sigle])
 	if morceaux.is_empty():
 		return ""
-	return "[b]ÉTATS[/b]  " + "  ·  ".join(morceaux)
+	return Traduction.texte("ADVERSAIRE_ETATS_TEXT") + "  ·  ".join(morceaux)

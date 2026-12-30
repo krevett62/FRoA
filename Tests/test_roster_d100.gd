@@ -324,6 +324,11 @@ func _debut(titre: String) -> void:
 	# remplace et, interrompue par une assertion, ne les rend jamais. Mesuré : plus de monde du tout, et un
 	# catalogue retombé sur les classes du moteur. Voir Tests/socle_du_projet.gd, qui rend le projet entier.
 	SocleDuProjet.rendre()
+	# ⚠️ CE FICHIER LIT LES FICHES DE CLASSE DU d100 : sans repli fabriqué par le code, leurs ressources
+	# doivent être lues — on déclare donc les dossiers de tout le projet pour les tests.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("  ", titre)
 
 

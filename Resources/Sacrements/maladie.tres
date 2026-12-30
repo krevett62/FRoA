@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "maladie"
+nom = "Soin des maladies"
+description = "La fièvre est chassée : toute maladie qui ronge le fidèle s'en va, et ce qu'elle lui avait pris lui revient."
+refus = "%s ne souffre d'aucune maladie."
+ordre = 50
+cout = 150
+famille = 19

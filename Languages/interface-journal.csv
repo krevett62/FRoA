@@ -1,52 +1,47 @@
 keys,fr
- dans %s, dans %s
-%d XP,%d XP
-%d ligne%s,%d ligne%s
-%s po,%s po
-%s — fait,%s — fait
-Accomplir l'objectif,Accomplir l'objectif
-Atteindre le niveau %d,Atteindre le niveau %d
-Cette quête est déjà dans le journal (%s).,Cette quête est déjà dans le journal (%s).
-Cette quête n'a aucun objectif : il n'y aurait rien à faire.,Cette quête n'a aucun objectif : il n'y aurait rien à faire.
-Cette quête n'a pas d'identifiant : on ne pourrait pas la retrouver.,Cette quête n'a pas d'identifiant : on ne pourrait pas la retrouver.
-Cette quête n'est pas en cours.,Cette quête n'est pas en cours.
-Cette quête n'existe pas.,Cette quête n'existe pas.
-Cette quête ne s'abandonne pas : elle fait partie de l'histoire.,Cette quête ne s'abandonne pas : elle fait partie de l'histoire.
-Cette quête ne s'abandonne pas une fois acceptée.,Cette quête ne s'abandonne pas une fois acceptée.
-Désamorcer %d piège(s)%s,Désamorcer %d piège(s)%s
-Explorer %d case(s)%s,Explorer %d case(s)%s
-Fabriquer %d %s,Fabriquer %d %s
-Il faut d'abord venir à bout de « %s ».,Il faut d'abord venir à bout de « %s ».
-Il faut le niveau %d pour s'en charger (la guilde est au %d).,Il faut le niveau %d pour s'en charger (la guilde est au %d).
-Il reste des objectifs à remplir.,Il reste des objectifs à remplir.
-Journal des quêtes…,Journal des quêtes…
-Nouvelle quête : %s,Nouvelle quête : %s
-Objectif accompli : %s,Objectif accompli : %s
-Ouvrir %d serrure(s) ou coffre(s)%s,Ouvrir %d serrure(s) ou coffre(s)%s
-"Où, quand, à quelles conditions","Où, quand, à quelles conditions"
-Quête abandonnée : %s. Le tableau la reproposera.,Quête abandonnée : %s. Le tableau la reproposera.
-Quête accomplie : %s,Quête accomplie : %s
-Quête prête à être rendue : %s,Quête prête à être rendue : %s
-Quête sans identifiant : %s,Quête sans identifiant : %s
-Quête échouée : %s (le délai est passé).,Quête échouée : %s (le délai est passé).
-Rapporter %d %s%s,Rapporter %d %s%s
-Rien pour l'instant.,Rien pour l'instant.
-"Rien à raconter pour l'instant.
-Les quêtes rempliront ce journal en avançant.","Rien à raconter pour l'instant.
+JOURNAL_QUETE_BOUTON_TIP,"Tout ce que les quêtes ont raconté, de la première à la dernière."
+JOURNAL_QUETE_LABEL_COMPTE_TEXT_EMPTY,Rien pour l'instant.
+JOURNAL_QUETE_LABEL_COMPTE_TEXT_SINON,%d ligne%s
+JOURNAL_QUETE_TEXTE_BOUTON,Journal des quêtes…
+JOURNAL_QUETE_TEXTE_VIDE,"Rien à raconter pour l'instant.
 Les quêtes rempliront ce journal en avançant."
-Récompense : %s,Récompense : %s
-Récompenses,Récompenses
-Scénarisé (facultatif),Scénarisé (facultatif)
-Se rendre %s,Se rendre %s
-Tenir %d jour(s),Tenir %d jour(s)
-"Tout ce que les quêtes ont raconté, de la première à la dernière.","Tout ce que les quêtes ont raconté, de la première à la dernière."
-Trouver %d cache(s)%s,Trouver %d cache(s)%s
-Tuer %d %s,Tuer %d %s
-Utiliser %d fois %s,Utiliser %d fois %s
-Vendre pour %d pièce(s) d'or,Vendre pour %d pièce(s) d'or
-ce lieu,ce lieu
-créature(s),créature(s)
-en cours,en cours
-jamais prise,jamais prise
-échoué,échoué
-échouée,échouée
+QUETE_ABANDONNER_TEXT,Quête abandonnée : %s. Le tableau la reproposera.
+QUETE_ACCEPTER_TEXT,Nouvelle quête : %s
+QUETE_AVANCER_LA_QUETE_TEXT_FINI,Objectif accompli : %s
+QUETE_AVANCER_LA_QUETE_TEXT_QUETE_PRETE,Quête prête à être rendue : %s
+QUETE_ECHEANCES_TEXT,Quête échouée : %s (le délai est passé).
+QUETE_NOM_DE_L_ETAT_TEXT_ACCEPTEE,en cours
+QUETE_NOM_DE_L_ETAT_TEXT_DEFAUT,jamais prise
+QUETE_NOM_DE_L_ETAT_TEXT_ECHOUEE,échouée
+QUETE_NOM_DE_L_ETAT_TEXT_TERMINEE,accomplie
+QUETE_OBJECTIF_DANS_LE_LIEU_TEXT, dans %s
+QUETE_OBJECTIF_EN_CLAIR_TEXT,%s — fait
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_COMMERCE,Vendre pour %d pièce(s) d'or
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_CREATURE,créature(s)
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_DEFAUT,Accomplir l'objectif
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_DESAMORCER,Désamorcer %d piège(s)%s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_EXPLORER,Explorer %d case(s)%s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_FABRIQUER,Fabriquer %d %s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_LIEU,ce lieu
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_NIVEAU,Atteindre le niveau %d
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_OUVRIR,Ouvrir %d serrure(s) ou coffre(s)%s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_RAMENER,Rapporter %d %s%s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_RENDRE,Se rendre %s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_TENIR,Tenir %d jour(s)
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_TROUVER,Trouver %d cache(s)%s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_TUER,Tuer %d %s
+QUETE_OBJECTIF_PHRASE_PAR_DEFAUT_TEXT_UTILISER_FOIS,Utiliser %d fois %s
+QUETE_RAISON_DE_NE_PAS_ABANDONNER_TEXT_2,Cette quête ne s'abandonne pas : elle fait partie de l'histoire.
+QUETE_RAISON_DE_NE_PAS_ABANDONNER_TEXT_3,Cette quête ne s'abandonne pas une fois acceptée.
+QUETE_RAISON_DE_NE_PAS_ABANDONNER_TEXT_ACCEPTEE,Cette quête n'est pas en cours.
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_FAUT_ABORD,Il faut d'abord venir à bout de « %s ».
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_FAUT_NIVEAU,Il faut le niveau %d pour s'en charger (la guilde est au %d).
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_JAMAIS_VUE,Cette quête est déjà dans le journal (%s).
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_NOMBRE_D_OBJECTIFS,Cette quête n'a aucun objectif : il n'y aurait rien à faire.
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_QUETE_EXISTE,Cette quête n'existe pas.
+QUETE_RAISON_DE_NE_PAS_ACCEPTER_TEXT_QUETE_IDENTIFIANT,Cette quête n'a pas d'identifiant : on ne pourrait pas la retrouver.
+QUETE_RAISON_DE_NE_PAS_RENDRE_TEXT_RESTE_OBJECTIFS,Il reste des objectifs à remplir.
+QUETE_RECOMPENSE_TEXTE_TEXT_EMPTY,%s po
+QUETE_RECOMPENSE_TEXTE_TEXT_XP,%d XP
+QUETE_REMETTRE_TEXT_EMPTY,Récompense : %s
+QUETE_REMETTRE_TEXT_QUETE_ACCOMPLIE,Quête accomplie : %s

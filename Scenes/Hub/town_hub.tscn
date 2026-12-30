@@ -53,67 +53,67 @@ theme_override_constants/separation = 15
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Gestion de l'équipe"
+text = "HUB_GESTION_EQUIPE_TEXT"
 
 [node name="Auberge" type="Button" parent="VBoxContainer" unique_id=118140438]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Auberge"
+text = "COMMON_AUBERGE_TEXT"
 
 [node name="Marchand" type="Button" parent="VBoxContainer" unique_id=1261602438]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Marchand"
+text = "COMMON_MARCHAND_TEXT"
 
 [node name="Temple" type="Button" parent="VBoxContainer" unique_id=1904771233]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Temple"
+text = "COMMON_TEMPLE_TEXT"
 
 [node name="TrainingGrounds" type="Button" parent="VBoxContainer" unique_id=1822939993]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Centre d'entraînement"
+text = "COMMON_CENTRE_D_ENTRAINEMENT_TEXT"
 
 [node name="Contrats" type="Button" parent="VBoxContainer" unique_id=2001284391]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Contrats"
+text = "COMMON_CONTRATS_TEXT"
 
 [node name="JournalQuetes" type="Button" parent="VBoxContainer" unique_id=2001284392]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Journal des quêtes"
+text = "COMMON_JOURNAL_DES_QUETES_TEXT"
 
 [node name="BtnExploreStart" type="Button" parent="VBoxContainer" unique_id=500807496]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Commencer l'exploration"
+text = "HUB_EXPLORE_START_TEXT"
 
 [node name="BtnExploreResume" type="Button" parent="VBoxContainer" unique_id=1365240322]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Sélectionner une équipe en exploration"
+text = "HUB_EXPLORE_RESUME_TEXT"
 
 [node name="QuitSansSauvegarder" type="Button" parent="VBoxContainer" unique_id=1874655118]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Quitter sans sauvegarder"
+text = "COMMON_QUITTER_SANS_SAUVEGARDER_TEXT"
 
 [node name="SaveQuit" type="Button" parent="VBoxContainer" unique_id=2107507671]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_qpd4i")
 theme_override_font_sizes/font_size = 29
-text = "Sauvegarder et quitter"
+text = "COMMON_SAUVEGARDER_ET_QUITTER_TEXT"
 
 [connection signal="pressed" from="VBoxContainer/GestionEquipe" to="." method="_on_bouton_GestionEquipe_pressed"]
 [connection signal="pressed" from="VBoxContainer/Auberge" to="." method="_on_bouton_Auberge_pressed"]

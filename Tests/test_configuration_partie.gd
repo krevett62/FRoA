@@ -47,19 +47,26 @@ func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
 func _noms_des_classes() -> PackedStringArray:
 	var noms := PackedStringArray()
 	for def_classe in DefinitionsPersonnage.get_classes_du_systeme():
-		noms.append(def_classe.nom)
+		# Le nom d'une définition est une clé sémantique : on lit le texte affiché par le même chemin que le jeu.
+		noms.append(Traduction.texte(def_classe.nom))
 	return noms
 
 
 const DOSSIER_ESSAI: String = "user://classes_essai"
 
 
-## Écrit une définition de classe dans le dossier d'essai, à partir de ce que le CODE construit :
-## c'est exactement ce que fait Outils/classes_vers_tres.gd, et ça ne dépend d'aucune ressource.
+## Écrit une copie d'une définition de classe livrée dans le dossier d'essai : le test ne dépend
+## d'aucune valeur du code, seulement des ressources du projet.
 func _ecrire_classe(id_classe: GameConstants.Classes, nom_fichier: String) -> bool:
-	var def_classe := DefinitionsPersonnage.get_classe_du_code(id_classe)
-	if def_classe == null:
+	var source: DefinitionClasse = null
+	for chemin in GameConstants.fichiers_de(DefinitionsPersonnage.DOSSIER_CLASSES):
+		var charge := load(chemin)
+		if charge is DefinitionClasse and charge.id == id_classe:
+			source = charge
+			break
+	if source == null:
 		return false
+	var def_classe: DefinitionClasse = source.duplicate(true)
 	return ResourceSaver.save(def_classe, "%s/%s.tres" % [DOSSIER_ESSAI, nom_fichier]) == OK
 
 
@@ -73,7 +80,8 @@ func _nettoyer_dossier(dossier: String) -> void:
 
 func _sans_configuration() -> void:
 	ConfigurationPartie.active = null
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	var defaut := ConfigurationPartie.defaut()
+	DefinitionsPersonnage.definir_dossiers_du_jeu(defaut.dossier_classes, defaut.dossier_races)
 
 
 ## Range la partie telle qu'on l'a trouvée : la CONFIGURATION DU PROJET (celle que le jeu charge au
@@ -108,15 +116,16 @@ func test_le_defaut() -> void:
 		ConfigurationPartie.get_active().nom_du_jeu, defaut.nom_du_jeu,
 		"Sans configuration active, c'est le défaut qui répond"
 	)
-	_verifier(defaut.est_le_defaut(), "Le défaut ne nomme aucun dossier")
+	_verifier(defaut.est_le_defaut(), "Le défaut lit les dossiers de définitions du projet")
 	_verifier(
-		defaut.dossier_classes.is_empty() and defaut.dossier_races.is_empty(),
-		"…donc tout le catalogue reste proposé"
+		defaut.dossier_classes == DefinitionsPersonnage.DOSSIER_CLASSES
+		and defaut.dossier_races == DefinitionsPersonnage.DOSSIER_RACES,
+		"…les dossiers du projet, sans repli fabriqué par le code"
 	)
 	_verifier(
-		DefinitionsPersonnage.dossier_du_jeu_classes.is_empty()
-		and DefinitionsPersonnage.dossier_du_jeu_races.is_empty(),
-		"…et le moteur n'a aucun dossier de jeu en cours"
+		DefinitionsPersonnage.dossier_du_jeu_classes == DefinitionsPersonnage.DOSSIER_CLASSES
+		and DefinitionsPersonnage.dossier_du_jeu_races == DefinitionsPersonnage.DOSSIER_RACES,
+		"…et le moteur lit ces dossiers pour toute la partie"
 	)
 	_egal(
 		defaut.get_roster(), str(GameState.ROSTERS_PAR_SYSTEME.get(GameState.systeme_de_regles, "")),
@@ -169,22 +178,24 @@ func test_le_dossier_fait_le_catalogue() -> void:
 	var proposees := DefinitionsPersonnage.get_classes_du_systeme()
 	var noms := _noms_des_classes()
 	_egal(proposees.size(), 2, "Le dossier fait le catalogue : deux classes, pas une de plus")
-	for attendu in ["Guerrier", "Mage"]:
+	var nom_guerrier := GameConstants.get_nom_classe(GameConstants.Classes.GUERRIER)
+	var nom_mage := GameConstants.get_nom_classe(GameConstants.Classes.MAGE)
+	for attendu in [nom_guerrier, nom_mage]:
 		_verifier(noms.has(attendu), "…dont %s" % attendu)
 	_verifier(
-		not noms.has("Voleur"), "Une classe absente du dossier n'est plus proposée (le code la connaît)"
+		not noms.has(GameConstants.get_nom_classe(GameConstants.Classes.VOLEUR)),
+		"Une classe absente du dossier n'est plus proposée"
 	)
 	_verifier(
-		noms.has("Guerrier") and not noms.has("Chaz"),
+		noms.has(nom_guerrier) and not noms.has(GameConstants.get_nom_classe(GameConstants.Classes.CHAZ)),
 		"Et une classe du d100 ne rentre pas dans un jeu en d20, même présente dans le dossier"
 	)
 	_egal(CreationPersonnage.get_classes_jouables().size(), 2, "L'écran de création suit la même porte")
 
-	# ⚠️ Les définitions sont TOUJOURS là : ce qui change, c'est ce qu'on PROPOSE. Une fiche
-	# sauvegardée, un monstre ou une sauvegarde passent par l'identifiant, pas par le catalogue.
+	# ⚠️ SANS REPLI DU CODE : une classe absente du dossier n'a plus aucune définition.
 	_verifier(
-		DefinitionsPersonnage.get_classe(GameConstants.Classes.VOLEUR) != null,
-		"Une classe hors catalogue reste connue du moteur (les sauvegardes en dépendent)"
+		DefinitionsPersonnage.get_classe(GameConstants.Classes.VOLEUR) == null,
+		"Une classe absente du dossier n'a aucune définition (plus de repli du code)"
 	)
 
 	# Un dossier qui n'existe pas ne propose rien — mais ne propose pas TOUT non plus.

@@ -37,9 +37,9 @@ var etat_boutique: Boutique = null
 
 func _ready() -> void:
 	if label_titre != null:
-		label_titre.text = "Marchand"
+		label_titre.text = Traduction.texte("COMMON_MARCHAND_TEXT")
 		if GameState.site_actuel != null:
-			label_titre.text = Traduction.texte("Marchand de %s") % GameState.site_actuel.nom
+			label_titre.text = Traduction.texte("MARCHE_READY_TITLE") % GameState.site_actuel.nom
 	if btn_retour != null:
 		btn_retour.pressed.connect(_on_retour_pressed)
 	_rafraichir()
@@ -87,8 +87,8 @@ func _texte_de_l_or() -> String:
 	var texte: String = GameState.get_texte_bourse()
 	if boutique_choisie == null or etat_boutique == null:
 		return texte
-	var bourse := Traduction.texte("bourse illimitée") if etat_boutique.or_restant < 0 \
-		else Traduction.texte("%d po") % etat_boutique.or_restant
+	var bourse := Traduction.texte("MARCHE_TEXTE_DE_L_OR_TEXT_BOURSE_ILLIMITEE") if etat_boutique.or_restant < 0 \
+		else Traduction.texte("REPOS_TEXTE_COUT_TEXT_NB_PERSONNAGES") % etat_boutique.or_restant
 	return "%s    •    %s : %s" % [texte, boutique_choisie.nom, bourse]
 
 
@@ -136,8 +136,8 @@ func _texte_de_quantite(quantite: int) -> String:
 ## Rien en vitrine : deux cas très différents, et le joueur doit savoir lequel.
 func _texte_de_vitrine_vide() -> String:
 	if not boutique_choisie.a_du_stock_a_l_ouverture():
-		return Traduction.texte("Rien à vendre : %s n'a pas d'assortiment. On ne peut que lui vendre — il revendra ce qu'on lui cède.") % boutique_choisie.nom
-	return Traduction.texte("Rien en rayon pour l'instant : %s a tout vendu. Reviens après sa prochaine livraison.") % boutique_choisie.nom
+		return Traduction.texte("MARCHE_TEXTE_DE_VITRINE_VIDE_TEXT_DU_STOCK_A_L_OUVERTURE") % boutique_choisie.nom
+	return Traduction.texte("MARCHE_TEXTE_DE_VITRINE_VIDE_TEXT_RIEN_RAYON") % boutique_choisie.nom
 
 
 ## La nouvelle du réassort, dite une seule fois : l'écran vide `reassorts_recents` après l'avoir dite.
@@ -155,8 +155,8 @@ func _rafraichir_boutique() -> void:
 	_vider(liste_boutique)
 	if boutique_choisie == null:
 		if label_boutique != null:
-			label_boutique.text = "Marchandises"
-		_ajouter_vide(liste_boutique, Traduction.texte("Ce lieu n'a pas de marchand : on ne peut rien y acheter."))
+			label_boutique.text = Traduction.texte("COMMON_MARCHANDISES_TEXT")
+		_ajouter_vide(liste_boutique, Traduction.texte("MARCHE_BOUTIQUE_TEXT_LIEU_MARCHAND"))
 		return
 
 	_rafraichir_selecteur()
@@ -185,47 +185,46 @@ func _rafraichir_boutique() -> void:
 		var achetable := quantite != 0 and cout > 0 and GameState.gold >= cout
 		var explication := ""
 		if quantite == 0:
-			explication = Traduction.texte("%s n'en a plus en rayon.") % boutique_choisie.nom
+			explication = Traduction.texte("MARCHE_BOUTIQUE_TEXT_RAYON") % boutique_choisie.nom
 		elif cout <= 0:
-			explication = Traduction.texte("%s n'est pas à vendre.") % item.get_nom_affiche()
+			explication = Traduction.texte("BOUTIQUE_ACHETER_TEXT_COUT") % item.get_nom_affiche()
 		elif GameState.gold < cout:
-			explication = Traduction.texte("Il manque %d po.") % (cout - GameState.gold)
+			explication = Traduction.texte("TEMPLE_RENDRE_TEXT_OR_DISPONIBLE") % (cout - GameState.gold)
 		liste_boutique.add_child(_creer_ligne_objet(
 			item,
-			Traduction.texte("%d po%s") % [cout, _texte_de_quantite(quantite)],
-			"Acheter",
+			Traduction.texte("MARCHE_BOUTIQUE_TEXT_PO") % [cout, _texte_de_quantite(quantite)],
+			Traduction.texte("COMMON_ACHETER_TEXT"),
 			"Acheter_%d" % index,
 			_on_acheter_pressed.bind(item),
 			not achetable,
 			explication))
 
 ## Les ressources, en tête de vitrine : ce sont des QUANTITÉS, donc leurs propres rangées, au prix des
-## constantes (GameConstants.RESSOURCES) et sans stock — un marchand en a toujours.
+## fiches (`Ressources`) et sans stock — un marchand en a toujours.
 func _ajouter_les_ressources(cible: Container) -> void:
 	var titre := Label.new()
-	titre.text = Traduction.texte("── Ressources (vendues par tous les marchands) ──")
+	titre.text = Traduction.texte("MARCHE_RESSOURCES_TITLE")
 	titre.add_theme_color_override("font_color", Color(0.72, 0.75, 0.82))
 	cible.add_child(titre)
-	for cle in GameConstants.RESSOURCES:
-		cible.add_child(_creer_ligne_ressource(cle))
+	for fiche in Ressources.get_toutes():
+		cible.add_child(_creer_ligne_ressource(fiche.id))
 
 
-## Une rangée de ressource : son nom, son prix, et le bouton qui l'achète. Le prix vient des constantes,
+## Une rangée de ressource : son nom, son prix, et le bouton qui l'achète. Le prix vient de sa fiche,
 ## et rien n'est décidé ici.
 func _creer_ligne_ressource(cle: String) -> Control:
-	var donnees: Dictionary = GameConstants.RESSOURCES[cle]
-	var prix := int(donnees["prix"])
+	var prix := Ressources.get_prix(cle)
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
 	var nom := Label.new()
-	nom.text = Traduction.texte("%s — %d po") % [donnees["nom"], prix]
+	nom.text = Traduction.texte("MARCHE_LIGNE_RESSOURCE_TEXT_PO") % [Ressources.get_nom(cle), prix]
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(nom)
 	var bouton := Button.new()
 	bouton.name = "AcheterRessource_%s" % cle
-	bouton.text = "Acheter"
+	bouton.text = Traduction.texte("COMMON_ACHETER_TEXT")
 	bouton.disabled = GameState.gold < prix
-	bouton.tooltip_text = "" if GameState.gold >= prix else Traduction.texte("Il manque %d po.") % (prix - GameState.gold)
+	bouton.tooltip_text = "" if GameState.gold >= prix else Traduction.texte("TEMPLE_RENDRE_TEXT_OR_DISPONIBLE") % (prix - GameState.gold)
 	bouton.pressed.connect(_on_acheter_ressource.bind(cle, prix))
 	ligne.add_child(bouton)
 	return ligne
@@ -235,13 +234,13 @@ func _creer_ligne_ressource(cle: String) -> Control:
 ## REVENDENT pas (elles ne sont pas dans la bourse d'objets).
 func _on_acheter_ressource(cle: String, prix: int) -> void:
 	if GameState.gold < prix:
-		_ecrire_message(Traduction.texte("Il manque %d po.") % (prix - GameState.gold), false)
+		_ecrire_message(Traduction.texte("TEMPLE_RENDRE_TEXT_OR_DISPONIBLE") % (prix - GameState.gold), false)
 		return
 	GameState.gold -= prix
 	GameState.ajouter_ressource(cle, 1)
 	_rafraichir()
-	_ecrire_message(Traduction.texte("%s : %d en réserve pour %d po.") % [
-		GameConstants.RESSOURCES[cle]["nom"], GameState.get_ressource(cle), prix
+	_ecrire_message(Traduction.texte("MARCHE_ACHETER_RESSOURCE_TEXT_RESERVE_PO") % [
+		Ressources.get_nom(cle), GameState.get_ressource(cle), prix
 	], true)
 
 
@@ -256,10 +255,10 @@ func _rafraichir_bourse() -> void:
 			inventaire.append(item)
 
 	if label_bourse != null:
-		label_bourse.text = Traduction.texte("Votre bourse (%d)") % GameState.inventaire_guilde.size()
+		label_bourse.text = Traduction.texte("MARCHE_BOURSE_TEXT_BOURSE") % GameState.inventaire_guilde.size()
 
 	if inventaire.is_empty():
-		_ajouter_vide(liste_bourse, Traduction.texte("Rien dans la bourse. Le butin des coffres arrive ici."))
+		_ajouter_vide(liste_bourse, Traduction.texte("MARCHE_BOURSE_TEXT_EMPTY"))
 		return
 
 	# La bourse montre TOUT et dit pourquoi : un objet invendable (dotation d'une classe, objet de
@@ -279,21 +278,21 @@ func _rafraichir_bourse() -> void:
 		var paie := etat_boutique == null or etat_boutique.a_de_l_or(gain)
 		var explication := ""
 		if not rachete:
-			explication = Traduction.texte("%s ne rachète rien.") % boutique_choisie.nom
+			explication = Traduction.texte("BOUTIQUE_VENDRE_TEXT_RACHETE_RIEN") % boutique_choisie.nom
 		elif not Marche.peut_vendre(item):
-			explication = Traduction.texte("Ce marchand ne reprend pas cet objet.")
+			explication = Traduction.texte("MARCHE_VENDRE_TEXT_MARCHAND_REPREND")
 		elif not accepte:
-			explication = Traduction.texte("%s ne rachète pas ce genre d'objet (%s).") % [
+			explication = Traduction.texte("BOUTIQUE_VENDRE_TEXT_RACHETE_GENRE") % [
 				boutique_choisie.nom, GameConstants.get_nom_type_item(item.type)
 			]
 		elif not paie:
-			explication = Traduction.texte("%s n'a plus de quoi payer %s (%d po).") % [
+			explication = Traduction.texte("BOUTIQUE_VENDRE_TEXT_DE_L_OR") % [
 				boutique_choisie.nom, item.get_nom_affiche(), gain,
 			]
 		var ligne := _creer_ligne_objet(
 			item,
-			Traduction.texte("repris %d po") % gain if vendable else Traduction.texte("hors commerce"),
-			"Vendre",
+			Traduction.texte("MARCHE_BOURSE_TEXT_REPRIS_PO") % gain if vendable else Traduction.texte("MARCHE_BOURSE_TEXT_HORS_COMMERCE"),
+			Traduction.texte("COMMON_VENDRE_TEXT"),
 			"Vendre_%d" % index,
 			_on_vendre_pressed.bind(item),
 			not (vendable and paie),
@@ -343,7 +342,7 @@ func _creer_ligne_objet(item: FicheItem, libelle_prix: String, action: String, n
 func _creer_bouton_jeter(item: FicheItem, index: int) -> Button:
 	var btn := Button.new()
 	btn.name = "Jeter_%d" % index
-	btn.text = "Jeter"
+	btn.text = Traduction.texte("COMMON_JETER_TEXT")
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.disabled = not item.peut_etre_jete()
 	if btn.disabled:
@@ -365,7 +364,7 @@ func _rafraichir_detail() -> void:
 	if label_detail == null:
 		return
 	if item_selectionne == null:
-		label_detail.text = "[color=#%s]Clique sur le nom d'un objet — en vitrine ou dans ta bourse — pour lire sa description.[/color]" % DescriptionObjet.COULEUR_INFOS.to_html(false)
+		label_detail.text = Traduction.texte("MARCHE_DETAIL_TEXT") % DescriptionObjet.COULEUR_INFOS.to_html(false)
 		return
 	label_detail.text = DescriptionObjet.get_texte(item_selectionne)
 
@@ -391,7 +390,7 @@ func _ajouter_vide(conteneur: VBoxContainer, message: String) -> void:
 
 func _on_acheter_pressed(modele: FicheItem) -> void:
 	if etat_boutique == null:
-		_ecrire_message(Traduction.texte("Il n'y a pas de marchand ici."), false)
+		_ecrire_message(Traduction.texte("MARCHE_ACHETER_TEXT"), false)
 		return
 	# C'est la boutique qui vend : elle seule connaît son rayon.
 	var resultat := etat_boutique.acheter(boutique_choisie, modele, GameState.gold)
@@ -414,7 +413,7 @@ func _on_acheter_pressed(modele: FicheItem) -> void:
 
 func _on_vendre_pressed(item: FicheItem) -> void:
 	if etat_boutique == null:
-		_ecrire_message(Traduction.texte("Il n'y a pas de marchand ici."), false)
+		_ecrire_message(Traduction.texte("MARCHE_ACHETER_TEXT"), false)
 		return
 	# Elle PAIE avec SA bourse, et l'objet vendu rejoint son rayon si elle remet en rayon (voir
 	# Boutique.vendre et FicheBoutique.remet_en_rayon).
@@ -450,7 +449,7 @@ func _on_jeter_pressed(item: FicheItem) -> void:
 	if item_selectionne == item:
 		item_selectionne = null
 
-	_ecrire_message(Traduction.texte("%s jeté.") % item.get_nom_affiche(), true)
+	_ecrire_message(Traduction.texte("MARCHE_JETER_TEXT") % item.get_nom_affiche(), true)
 	_rafraichir()
 
 

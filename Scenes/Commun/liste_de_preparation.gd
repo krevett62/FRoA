@@ -23,7 +23,7 @@ const COULEUR_TITRE := Color(0.68, 0.66, 0.60)
 
 ## La phrase qui dit quand la liste prend effet. Elle est en tête de liste, une seule fois : c'est une règle
 ## de l'écran, pas une étiquette à répéter par lanceur.
-const AVIS_DU_REPOS := "La liste se prépare pour le PROCHAIN REPOS : elle prendra effet quand le groupe dormira."
+const AVIS_DU_REPOS := "PREPARATION_AVIS_DU_REPOS"
 
 
 ## Les personnages de l'équipe qui doivent préparer leurs sorts.
@@ -72,9 +72,11 @@ static func niveaux_d_emplacements(perso: FicheEntite) -> Array[int]:
 ## Quand une liste attend le repos, elle s'ajoute à la suite (« → 4/7 au prochain repos ») : on lit d'un coup
 ## d'œil ce qui part aujourd'hui et ce qui partira demain.
 static func texte_preparation(perso: FicheEntite) -> String:
-	var ligne := "%d/%d préparé(s)" % [perso.get_nb_sorts_memorises(), perso.get_nb_sorts_preparables()]
+	var ligne := Traduction.texte("PREPARATION_SORTS_COMPTE_TEXT") % [
+		perso.get_nb_sorts_memorises(), perso.get_nb_sorts_preparables()
+	]
 	if perso.a_une_preparation_en_attente():
-		ligne += "  →  %d/%d au prochain repos" % [
+		ligne += Traduction.texte("PREPARATION_SORTS_PROCHAIN_REPOS_TEXT") % [
 			perso.get_nb_sorts_prevus(), perso.get_nb_sorts_preparables()
 		]
 	return ligne
@@ -141,16 +143,16 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			var ligne := HBoxContainer.new()
 
 			var nom_sort := Label.new()
-			var mention := "" if perso.est_memorise(sort) else Traduction.texte("   (à partir du prochain repos)")
-			nom_sort.text = Traduction.texte("     %s (niv. %d)%s") % [sort.nom, niveau, mention]
+			var mention := "" if perso.est_memorise(sort) else Traduction.texte("PREPARATION_LANCEUR_TEXT_PARTIR_PROCHAIN")
+			nom_sort.text = Traduction.texte("PREPARATION_LANCEUR_TEXT_NIV") % [sort.nom, niveau, mention]
 			nom_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ligne.add_child(nom_sort)
 
 			var retirer := Button.new()
 			retirer.name = "Retirer_%s" % sort.get_identifiant()
-			retirer.text = "Retirer"
+			retirer.text = Traduction.texte("COMMON_RETIRER_TEXT")
 			retirer.focus_mode = Control.FOCUS_NONE
-			retirer.tooltip_text = Traduction.texte("%s ne partira plus à partir du prochain repos.") % sort.nom
+			retirer.tooltip_text = Traduction.texte("PREPARATION_LANCEUR_TIP_PARTIRA_PARTIR") % sort.nom
 			retirer.pressed.connect(_oublier.bind(perso, sort, sur_geste))
 			ligne.add_child(retirer)
 
@@ -168,7 +170,7 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 
 		var rangee := HBoxContainer.new()
 		var etiquette := Label.new()
-		etiquette.text = Traduction.texte("     à préparer (niv. %d) :") % niveau
+		etiquette.text = Traduction.texte("PREPARATION_LANCEUR_TEXT_PREPARER_NIV") % niveau
 		etiquette.modulate = COULEUR_INFO
 		rangee.add_child(etiquette)
 
@@ -179,11 +181,11 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 			preparer.focus_mode = Control.FOCUS_NONE
 			preparer.disabled = reste <= 0
 			if reste <= 0:
-				preparer.tooltip_text = Traduction.texte("Déjà %d sort(s) préparé(s) : retire d'abord un sort.") % (
+				preparer.tooltip_text = Traduction.texte("PREPARATION_LANCEUR_TIP_RESTE") % (
 					perso.get_nb_sorts_preparables()
 				)
 			else:
-				preparer.tooltip_text = Traduction.texte("%s le préparera pour le prochain repos.") % perso.nom
+				preparer.tooltip_text = Traduction.texte("PREPARATION_LANCEUR_TIP_SINON") % perso.nom
 			preparer.pressed.connect(_memoriser.bind(perso, sort, sur_geste))
 			rangee.add_child(preparer)
 
@@ -195,15 +197,14 @@ static func _ajouter_lanceur(conteneur: Node, perso: FicheEntite, sur_geste: Cal
 ## liste part au prochain repos.
 static func _memoriser(perso: FicheEntite, sort: FicheCapacite, sur_geste: Callable) -> void:
 	if perso.memoriser(sort):
-		_annoncer(sur_geste, Traduction.texte("%s prépare %s — ce sera pour après le prochain repos.") % [perso.nom, sort.nom])
+		_annoncer(sur_geste, Traduction.texte("PREPARATION_MEMORISER_TEXT_PREPARE_SERA") % [perso.nom, sort.nom])
 		return
-	_annoncer(sur_geste, Traduction.texte("%s ne peut pas préparer %s : ce sort doit être connu, et il faut une place \
-libre.") % [perso.nom, sort.nom])
+	_annoncer(sur_geste, Traduction.texte("PREPARATION_MEMORISER_TEXT_PEUT_PREPARER") % [perso.nom, sort.nom])
 
 
 static func _oublier(perso: FicheEntite, sort: FicheCapacite, sur_geste: Callable) -> void:
 	perso.oublier(sort)
-	_annoncer(sur_geste, Traduction.texte("%s ne préparera plus %s — à partir du prochain repos.") % [perso.nom, sort.nom])
+	_annoncer(sur_geste, Traduction.texte("PREPARATION_OUBLIER_TEXT") % [perso.nom, sort.nom])
 
 
 static func _annoncer(sur_geste: Callable, phrase: String) -> void:

@@ -23,6 +23,36 @@ region/hautes_terres/description,"Au nord des Terres Oubliées, la route s'élè
 region/hautes_terres/nom,Les Hautes Terres
 region/terres_oubliees/description,"Une côte déchiquetée à l'ouest, des forêts sans fin à l'est, et une route qui s'en va mourir au pied d'un château en ruine."
 region/terres_oubliees/nom,Les Terres Oubliées
+sacrement/benediction/description,"Un mot de faveur : on encaisse et on frappe mieux, pendant 24 h."
+sacrement/benediction/nom,Bénédiction
+sacrement/benediction/refus,%s porte déjà une bénédiction.
+sacrement/drain/description,"Le prêtre rend ce que la mort-vie a pris : la vigueur revient, et ce que les jets avaient perdu avec elle."
+sacrement/drain/nom,Réparation du Drain de niveau
+sacrement/drain/refus,%s n'a rien perdu de la sorte.
+sacrement/identification/description,"Le prêtre nomme la chose : ce que l'objet cachait est révélé, pour de bon."
+sacrement/identification/nom,Identification d'un objet
+sacrement/identification/refus,%s ne porte rien qui demande à être reconnu.
+sacrement/maladie/description,"La fièvre est chassée : toute maladie qui ronge le fidèle s'en va, et ce qu'elle lui avait pris lui revient."
+sacrement/maladie/nom,Soin des maladies
+sacrement/maladie/refus,%s ne souffre d'aucune maladie.
+sacrement/malediction/description,"Les sorts qui pèsent sur le fidèle sont levés, et ses objets maudits redeviennent retirables."
+sacrement/malediction/nom,Levée de malédiction
+sacrement/malediction/refus,%s ne porte aucune malédiction.
+sacrement/miracle/description,"Il ne restait que des cendres : seule une intervention divine peut le ramener, et elle lui rend toutes ses forces — c'est ce prix-là."
+sacrement/miracle/nom,Miracle
+sacrement/miracle/refus,%s n'est pas réduit en cendres.
+sacrement/poison/description,Le venin est chassé du sang.
+sacrement/poison/nom,Soin du poison
+sacrement/poison/refus,%s n'est pas empoisonné.
+sacrement/protection/description,"Une barrière invisible absorbe les coups, pendant 24 h."
+sacrement/protection/nom,Protection divine
+sacrement/protection/refus,%s est déjà protégé.
+sacrement/resurrection/description,"Le corps est rappelé à la vie : l'état « Mort » est levé, et un quart de ses forces lui revient."
+sacrement/resurrection/nom,Résurrection
+sacrement/resurrection/refus,%s n'est pas mort — le prêtre refuse de plaisanter avec ça.
+sacrement/soin/description,Les plaies se referment : 10d6+10 points de vie rendus.
+sacrement/soin/nom,Soin des blessures
+sacrement/soin/refus,%s est déjà à son plein de vie.
 site/cendregarde/description,"Une bourgade de la frontière, dernier comptoir avant les ruines. On y trouve une auberge, un marchand, un centre d'entraînement et le temple."
 site/cendregarde/nom,Cendregarde
 site/cendregarde/nom_affiche,Cendregarde

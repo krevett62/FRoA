@@ -4,9 +4,10 @@ extends RefCounted
 ## LE POINT UNIQUE DE LA TRADUCTION DES TEXTES AFFICHÉS.
 ##
 ## Deux sortes de textes, deux façons de les demander :
-##   • les textes du MOTEUR ET DES ÉCRANS — `texte(source)` et `texte_formate(source, valeurs)` : la CLÉ est le
-##     texte français lui-même, ce qui laisse aussi Godot traduire seul le `text` d'un `Control` d'une scène
-##     (auto-traduction, sans une ligne de code) ;
+##   • les textes du MOTEUR ET DES ÉCRANS — `texte(cle)` et `texte_formate(cle, valeurs)` : la CLÉ est une clé
+##     SÉMANTIQUE (`OPTION_MAXPV_TEXT`, `TEMPLE_PRIX_TIP`, `COMMON_FERMER_TEXT`…), ce qui laisse aussi Godot
+##     traduire seul le `text` d'un `Control` d'une scène (auto-traduction, sans une ligne de code) ; le texte
+##     français de chaque clé vit dans la colonne `fr` des catalogues `interface-…csv` ;
 ##   • les textes des RESSOURCES — `texte_de(ressource, champ, defaut)` : la clé est `famille/identifiant/champ`,
 ##     tirée par `cle_de_donnee` (`objet/epee_longue/nom`), la famille venant de `FAMILLES`.
 ##
@@ -15,11 +16,11 @@ extends RefCounted
 ## chaque CSV en `.translation` juste à côté, un par colonne de langue ; ce module les charge TOUS au premier
 ## appel, sans liste à tenir dans project.godot : ajouter une colonne de langue suffit à l'offrir au joueur.
 ##
-## Le français est la LANGUE SOURCE : il n'a pas besoin de traduction, il EST le texte d'origine (le `.tres`,
-## la scène, le code). Mais sa colonne `fr` est lue comme les autres : une ligne dont le `fr` a été RÉÉCRIT
-## dans le catalogue remplace le texte d'origine en jeu, en français. Sans ligne (ou sans `.translation`
-## importé), `texte` rend la source et `texte_de` le défaut : le jeu reste jouable sans aucun fichier de
-## langue.
+## Le français est la LANGUE SOURCE : pour les données, le texte d'origine est dans le `.tres` ; pour
+## l'interface, il vit dans la colonne `fr` du catalogue sous sa clé sémantique. En français aussi cette
+## colonne `fr` est lue comme les autres langues — la réécrire change le texte affiché en jeu. Sans ligne
+## (ou sans `.translation` importé), `texte` rend la clé telle quelle et `texte_de` le défaut du `.tres` :
+## le jeu reste jouable sans aucun fichier de langue.
 
 ## Le code de la langue dans laquelle le jeu est écrit.
 const LANGUE_SOURCE: String = "fr"
@@ -70,14 +71,18 @@ const FAMILLES: Dictionary = {
 	"DonjonEtage": "etage",
 	"EvenementVoyage": "evenement",
 	"FicheAffixe": "affixe",
+	"FicheArtisanat": "artisanat",
 	"FicheBoutique": "boutique",
 	"FicheCapacite": "capacite",
+	"FicheCompetence": "competence",
 	"FicheEntite": "creature",
 	"FicheItem": "objet",
 	"FichePiege": "piege",
 	"FichePlaceable": "placeable",
 	"FicheQuete": "quete",
 	"FicheRegion": "region",
+	"FicheRessource": "ressource",
+	"FicheSacrement": "sacrement",
 	"FicheSite": "site",
 	"FicheTresor": "tresor",
 	"LiaisonRegion": "liaison",
@@ -95,9 +100,8 @@ static var _langues: Array[String] = []
 ## LES TEXTES DU MOTEUR ET DES ÉCRANS
 ## ==============================================================================
 
-## Le texte traduit d'un texte du moteur ou d'un écran. En français aussi la colonne `fr` du catalogue est
-## consultée : si elle a été réécrite, c'est elle qu'on lit ; sinon (clé absente, colonne vide) la source
-## elle-même revient.
+## Le texte traduit d'une clé d'interface. En français aussi la colonne `fr` du catalogue est consultée ;
+## si la clé est absente (ou la colonne vide), la clé elle-même revient telle quelle.
 static func texte(source: String) -> String:
 	if source.is_empty():
 		return source

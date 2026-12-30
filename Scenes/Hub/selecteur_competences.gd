@@ -32,8 +32,8 @@ var _lignes: Dictionary = {}
 
 
 func _init() -> void:
-	title = Traduction.texte("Compétences")
-	ok_button_text = "Terminer"
+	title = Traduction.texte("COMPETENCES_TITLE_TEXT")
+	ok_button_text = Traduction.texte("COMMON_TERMINER_TEXT")
 	min_size = Vector2i(620, 520)
 
 	var defilement := ScrollContainer.new()
@@ -59,7 +59,7 @@ func _init() -> void:
 ## Ouvre la fenêtre sur un personnage. `texte_titre` vide = « Compétences de <nom> ».
 func ouvrir(cible: FicheEntite, texte_titre: String = "") -> void:
 	fiche = cible
-	title = texte_titre if not texte_titre.is_empty() else Traduction.texte("Compétences de %s") % cible.nom
+	title = texte_titre if not texte_titre.is_empty() else Traduction.texte("FICHE_PERSO_COMPETENCES_TEXT_COMPETENCES") % cible.nom
 	_construire_lignes()
 	_rafraichir()
 	popup_centered()
@@ -75,19 +75,19 @@ func _construire_lignes() -> void:
 			_colonne.remove_child(enfant)
 			enfant.queue_free()
 	_lignes.clear()
-	for entree in GameConstants.COMPETENCES:
+	for entree in Competences.get_toutes(int(GameState.systeme_de_regles)):
 		_colonne.add_child(_creer_ligne(entree))
 
 
-func _creer_ligne(entree: Dictionary) -> HBoxContainer:
-	var id := str(entree["id"])
+func _creer_ligne(entree: FicheCompetence) -> HBoxContainer:
+	var id := entree.id
 	var de_classe := fiche.competence_est_de_classe(id)
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 8)
 
 	var nom := Label.new()
-	nom.text = str(entree["nom"])
+	nom.text = entree.get_nom_affiche()
 	nom.custom_minimum_size = Vector2(215, 0)
 	# L'info-bulle : ce que la compétence SERT, avec sa caractéristique. Le texte n'est pas écrit ici, il
 	# vient du CATALOGUE (`GameConstants.get_utilisation_competence`, une seule fois pour tous les écrans) —
@@ -116,13 +116,13 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 			etat_ligne["moins"] = _creer_bouton_de_signe(ligne, id, -1)
 			etat_ligne["plus"] = _creer_bouton_de_signe(ligne, id, 1)
 		GameConstants.EditionD20.EDITION_4:
-			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("entraînée"))
+			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EDITION_4"))
 		_:
 			# Cocher = MAÎTRISER. Et, quand la classe accorde des expertises, une seconde case les
 			# propose — sur les seules compétences déjà maîtrisées (voir _rafraichir).
-			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("maîtrisée"))
+			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_DEFAUT"))
 			if fiche.get_expertises_accordees() > 0:
-				etat_ligne["expertise"] = _creer_case(ligne, id, "expertise", true)
+				etat_ligne["expertise"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EXPERTISES_ACCORDEES"), true)
 
 	_lignes[id] = etat_ligne
 	return ligne
@@ -132,11 +132,8 @@ func _creer_ligne(entree: Dictionary) -> HBoxContainer:
 ## texte du CATALOGUE, jamais recopié ici (voir `GameConstants.get_utilisation_competence`). La
 ## caractéristique se lit avec `get_stat_caracteristique_competence`, son sigle avec `get_abrege_stat`.
 func _infobulle_competence(id: String) -> String:
-	var nom_competence := id
-	for entree in GameConstants.COMPETENCES:
-		if str(entree["id"]) == id:
-			nom_competence = str(entree["nom"])
-			break
+	var fiche_competence := Competences.get_par_id(id)
+	var nom_competence := fiche_competence.get_nom_affiche() if fiche_competence != null else id
 	var tete := nom_competence
 	var caracteristique := GameConstants.get_stat_caracteristique_competence(id)
 	if not caracteristique.is_empty():
@@ -203,8 +200,8 @@ func _on_expertise(coche: bool, id: String) -> void:
 func _rafraichir() -> void:
 	if fiche == null:
 		return
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
+	for entree in Competences.get_toutes(int(GameState.systeme_de_regles)):
+		var id := entree.id
 		if not _lignes.has(id):
 			continue
 		var ligne: Dictionary = _lignes[id]
@@ -229,7 +226,7 @@ func _rafraichir() -> void:
 				or rang >= fiche.get_rang_maximum()
 				or fiche.get_points_competences_disponibles() <= 0
 			)
-			plus.tooltip_text = "" if de_classe else Traduction.texte("Ta classe ne l'enseigne pas")
+			plus.tooltip_text = "" if de_classe else Traduction.texte("COMPETENCES_RAFRAICHIR_TIP")
 
 		if ligne.has("case"):
 			# set_pressed_no_signal : la case se contente de MONTRER ce que la fiche dit. Une case cochée par
@@ -251,9 +248,9 @@ func _rafraichir() -> void:
 				or (not a_la_maitrise and fiche.get_competences_maitrisables_restantes() <= 0)
 			)
 			case.tooltip_text = (
-				Traduction.texte("Ton passé te l'a apprise : elle ne se décoche pas")
+				Traduction.texte("COMPETENCES_CASE_TIP_PASSE_TE")
 				if du_passe
-				else ("" if de_classe else Traduction.texte("Ta classe ne l'enseigne pas"))
+				else ("" if de_classe else Traduction.texte("COMPETENCES_RAFRAICHIR_TIP"))
 			)
 
 		# La seconde case, l'expertise. Elle ne se montre que sur une compétence DÉJÀ maîtrisée — une expertise
@@ -269,7 +266,7 @@ func _rafraichir() -> void:
 				not a_la_maitrise or fiche.get_expertises_restantes() <= 0
 			)
 			case_expertise.tooltip_text = (
-				Traduction.texte("Toutes les expertises de ta classe sont déjà prises")
+				Traduction.texte("COMPETENCES_CASE_EXPERTISE_TIP")
 				if not expert and a_la_maitrise and fiche.get_expertises_restantes() <= 0
 				else ""
 			)
@@ -279,24 +276,24 @@ func _rafraichir() -> void:
 func _ecrire_etat() -> void:
 	var def_classe := fiche.get_definition_classe()
 	if def_classe == null:
-		_etat.text = Traduction.texte("Ce personnage n'a pas de classe : aucune compétence à distribuer.")
+		_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_PERSONNAGE_CLASSE")
 		return
 	# C'est l'ÉDITION DE LA FICHE qui décide comment on paie, PAS ce que la classe déclare : une même liste
 	# de classe porte les DEUX façons de payer (les points de la 3e et le nombre de choix de la 4e/5e, voir
-	# COMPETENCES_DE_CLASSE_PAR_ARCHETYPE), et c'est le personnage qui est en 3e ou en 5e.
+	# `DefinitionClasse.competences_de_classe`), et c'est le personnage qui est en 3e ou en 5e.
 	if fiche.get_edition() == GameConstants.EditionD20.EDITION_3:
 		if def_classe.points_competences_par_niveau <= 0:
-			_etat.text = Traduction.texte("%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance.") % def_classe.nom
+			_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_ENSEIGNE_AUCUN") % def_classe.nom
 			return
-		_etat.text = Traduction.texte("Points à répartir : %d sur %d  ·  %s en donne %d par niveau (quatre fois plus au premier).") % [
+		_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_EDITION_3") % [
 			fiche.get_points_competences_disponibles(), fiche.get_points_competences_totaux(),
 			def_classe.nom, def_classe.points_competences_par_niveau
 		]
 		return
 	if def_classe.competences_maitrisables <= 0:
-		_etat.text = Traduction.texte("%s ne laisse choisir aucune compétence : il ne reste que les bonus de naissance.") % def_classe.nom
+		_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_LAISSE_CHOISIR") % def_classe.nom
 		return
-	_etat.text = Traduction.texte("Compétences à choisir : %d sur %d  ·  %s laisse en entraîner %d (tu peux les garder pour plus tard).") % [
+	_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_COMPETENCES_CHOISIR") % [
 		fiche.get_competences_maitrisables_restantes(), def_classe.competences_maitrisables,
 		def_classe.nom, def_classe.competences_maitrisables
 	]
@@ -304,6 +301,6 @@ func _ecrire_etat() -> void:
 	# le joueur qu'il lui en reste une à donner (le voleur en reçoit une seconde au niveau 6).
 	var expertises := fiche.get_expertises_accordees()
 	if expertises > 0:
-		_etat.text += Traduction.texte("  ·  Expertises à choisir : %d sur %d.") % [
+		_etat.text += Traduction.texte("COMPETENCES_ETAT_TEXT_EXPERTISES") % [
 			fiche.get_expertises_restantes(), expertises
 		]

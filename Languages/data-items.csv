@@ -13,6 +13,10 @@ affixe/flamboyante/description,La lame garde une chaleur de forge : elle mord un
 affixe/flamboyante/nom,Flamboyante
 affixe/vive/description,Légère en main : elle part avant les autres (speed_factor).
 affixe/vive/nom,Vive
+artisanat/parchemin_de_sort_1/nom,Parchemin de sort (1er niveau)
+artisanat/parchemin_de_sort_2/nom,Parchemin de sort (2e niveau)
+artisanat/potion_de_soins/nom,Potion de soins
+artisanat/potion_de_soins_superieurs/nom,Potion de soins supérieurs
 objet/1000_gp_black_opal/description,A translucent dark green with black mottling and golden flecks gemstone worth 1000 gp.
 objet/1000_gp_black_opal/nom,1000 GP - Black Opal
 objet/1000_gp_black_opal/nom_non_identifie,Objet inconnu

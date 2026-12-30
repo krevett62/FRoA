@@ -19,16 +19,16 @@ extends RefCounted
 const INCONNU := "???"
 
 ## Ce qu'écrit une section OUVERTE qui n'a rien à dire (même mot que la fiche de personnage).
-const RIEN := "aucune"
+const RIEN := "COMMON_AUCUNE_MINUSCULE_TEXT"
 
 ## Les sections, dans l'ordre où elles s'ouvrent. `rang` est le niveau de connaissance qu'il faut
 ## ATTEINDRE pour que la section cesse de dire « ??? ». L'ORDRE est celui des seuils, un par section —
 ## `Identification` s'appuie là-dessus pour compter les rangs.
 const SECTIONS: Array = [
-	{"id": "caracteristiques", "titre": "CARACTÉRISTIQUES", "rang": 1},
-	{"id": "hp", "titre": "hp", "rang": 2},
-	{"id": "attaques", "titre": "ATTAQUES & CAPACITÉS", "rang": 3},
-	{"id": "resistances", "titre": "RÉSISTANCES", "rang": 4},
+	{"id": "caracteristiques", "titre": "ADVERSAIRE_SECTION_CARACTERISTIQUES_TITLE", "rang": 1},
+	{"id": "hp", "titre": "ADVERSAIRE_SECTION_HP_TITLE", "rang": 2},
+	{"id": "attaques", "titre": "ADVERSAIRE_SECTION_ATTAQUES_TITLE", "rang": 3},
+	{"id": "resistances", "titre": "ADVERSAIRE_SECTION_RESISTANCES_TITLE", "rang": 4},
 ]
 
 
@@ -92,7 +92,7 @@ static func get_corps(adversaire: FicheEntite, rang: int) -> String:
 			lignes.append(INCONNU)
 			continue
 		var corps := _texte_de_section(adversaire, str(section["id"]), rang)
-		lignes.append(corps if not corps.is_empty() else RIEN)
+		lignes.append(corps if not corps.is_empty() else Traduction.texte(RIEN))
 	return "\n".join(lignes)
 
 
@@ -147,7 +147,7 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 
 	# Le déplacement, dans tous les systèmes, dans les mots de la feuille de personnage (« Déplacement :
 	# N cases », voir popup_fiche_perso) : deux façons de le dire feraient deux valeurs à vérifier.
-	lignes.append(Traduction.texte("Déplacement : %d cases") % adversaire.get_vitesse_cases_totale())
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DEPLACEMENT_CASES") % adversaire.get_vitesse_cases_totale())
 
 	# Pour le d20, ce qui encaisse et ce qui résiste : sa classe d'armure, puis ses TROIS DÉFENSES DE
 	# SAUVEGARDE, écrites comme la feuille de personnage (« VIG +3 (13) » : le modificateur, puis la
@@ -158,7 +158,7 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 	# (`ReglesD20.DEFENSES_DE_SAUVEGARDE`) et leurs MOTS ceux du CATALOGUE
 	# (`GameConstants.get_abrege_defense_de_sauvegarde`).
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D20:
-		lignes.append(Traduction.texte("CA : %d") % adversaire.get_stat_totale("classe_armure"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_CA") % adversaire.get_stat_totale("classe_armure"))
 		var regles_d20 := ReglesD20.new()
 		var defenses := PackedStringArray()
 		for cle in ReglesD20.DEFENSES_DE_SAUVEGARDE:
@@ -204,7 +204,7 @@ static func _caracteristiques(adversaire: FicheEntite) -> String:
 		# « 1d6 + FOR » y promettrait une mécanique que ce système ne joue pas.
 		var arme := adversaire.get_arme_equipee()
 		if arme != null:
-			lignes.append(Traduction.texte("Arme : %s") % arme.get_nom_affiche())
+			lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ARME") % arme.get_nom_affiche())
 
 	return "\n".join(lignes)
 
@@ -227,7 +227,7 @@ static func _hp(adversaire: FicheEntite, rang: int) -> String:
 static func _attaques(adversaire: FicheEntite) -> String:
 	var morceaux := PackedStringArray()
 	if adversaire.nb_attaques > 1:
-		morceaux.append(Traduction.texte("%d attaques") % adversaire.nb_attaques)
+		morceaux.append(Traduction.texte("ADVERSAIRE_ATTAQUES_TEXT") % adversaire.nb_attaques)
 	for capacite in adversaire.get_capacites_utilisables():
 		if capacite != null:
 			morceaux.append(_ligne_d_attaque(adversaire, capacite))
@@ -311,7 +311,7 @@ static func _degats_de_l_attaque(adversaire: FicheEntite, capacite: FicheCapacit
 		formules.append(formule)
 	if formules.is_empty():
 		return ""
-	var texte := " + ".join(formules) + Traduction.texte(" dégâts")
+	var texte := " + ".join(formules) + Traduction.texte("ADVERSAIRE_DEGATS_DE_L_ATTAQUE_TEXT")
 	var element := capacite.get_element_declare(adversaire)
 	if element != GameConstants.TypeDegats.AUCUN:
 		# La même phrase que le journal (« 12 dégâts de feu ») : c'est `JournalDeCombat.avec_de` qui pose
@@ -362,14 +362,14 @@ static func _resistances(adversaire: FicheEntite) -> String:
 			morceaux.append("%s -%d" % [GameConstants.get_nom_type_degats(type_degat), valeur])
 	var rm := adversaire.get_stat_totale("mr")
 	if rm != 0:
-		morceaux.append(Traduction.texte("RM %d%%") % rm)
+		morceaux.append(Traduction.texte("ADVERSAIRE_RESISTANCES_TEXT_RM") % rm)
 	# La résistance aux états : le second chiffre « MagicResist% » de Wizardry, et la seule des défenses
 	# qui ne se voie pas à l'œuvre — elle se lit donc ICI, entre la RM (les sorts qui frappent) et la
 	# DIS (les coups qui se jettent).
 	var rm_etats := adversaire.get_stat_totale("statuts_resistance")
 	if rm_etats != 0:
-		morceaux.append(Traduction.texte("RM états %d%%") % rm_etats)
+		morceaux.append(Traduction.texte("ADVERSAIRE_RESISTANCES_TEXT_RM_ETATS") % rm_etats)
 	var dis := adversaire.get_stat_totale("dissimulation")
 	if dis != 0:
-		morceaux.append(Traduction.texte("DIS %d%%") % dis)
+		morceaux.append(Traduction.texte("ADVERSAIRE_RESISTANCES_TEXT_DIS") % dis)
 	return "  ·  ".join(morceaux)

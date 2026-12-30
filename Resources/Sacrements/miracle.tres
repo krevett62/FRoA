@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "miracle"
+nom = "Miracle"
+description = "Il ne restait que des cendres : seule une intervention divine peut le ramener, et elle lui rend toutes ses forces — c'est ce prix-là."
+refus = "%s n'est pas réduit en cendres."
+ordre = 90
+cout = 1500
+par_niveau = true
+leve = "ashes"

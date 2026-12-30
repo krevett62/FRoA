@@ -248,7 +248,7 @@ static func _ajouter_modificateur_contre_type(paquet: Dictionary, porteur: Fiche
 		valeurs[cible] = int(valeurs.get(cible, 0)) + montant
 		a_parle = true
 	if a_parle:
-		paquet["raisons"].append(Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(effet.targettype))
+		paquet["raisons"].append(Traduction.texte("BONUS_MODIFICATEUR_CONTRE_TYPE_TEXT") % GameConstants.get_nom_type_entite(effet.targettype))
 
 
 ## Les bonus d'objet « contre » : le paquet du coup les reçoit UNE FOIS, comme tout le reste.
@@ -262,8 +262,8 @@ static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEn
 		capacite: FicheCapacite, main_secondaire: bool) -> void:
 	var type_du_defenseur := defenseur.type_entite
 	var type_de_l_attaquant := attaquant.type_entite
-	var contre_defenseur := Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(type_du_defenseur).to_lower()
-	var contre_attaquant := Traduction.texte("contre %s") % GameConstants.get_nom_type_entite(type_de_l_attaquant).to_lower()
+	var contre_defenseur := Traduction.texte("BONUS_MODIFICATEUR_CONTRE_TYPE_TEXT") % GameConstants.get_nom_type_entite(type_du_defenseur).to_lower()
+	var contre_attaquant := Traduction.texte("BONUS_MODIFICATEUR_CONTRE_TYPE_TEXT") % GameConstants.get_nom_type_entite(type_de_l_attaquant).to_lower()
 
 	var attaque_vs := attaquant.get_bonus_d_attaque_contre_type(type_du_defenseur)
 	_ajouter_un_montant(paquet, GameConstants.EffectTarget.ATTAQUE, attaque_vs, contre_defenseur)
@@ -280,7 +280,7 @@ static func _ajouter_les_bonus_des_objets(paquet: Dictionary, attaquant: FicheEn
 	var types_subis := _types_de_ce_qui_frappe(attaquant, capacite, main_secondaire)
 	var ca_contre := defenseur.get_bonus_de_classe_armure_contre(types_subis)
 	if ca_contre != 0:
-		var raison := Traduction.texte("contre %s") % "/".join(types_subis) if not types_subis.is_empty() else Traduction.texte("contre tous types")
+		var raison := Traduction.texte("BONUS_MODIFICATEUR_CONTRE_TYPE_TEXT") % "/".join(types_subis) if not types_subis.is_empty() else Traduction.texte("BONUS_BONUS_DES_OBJETS_TEXT_CONTRE_TYPES")
 		_ajouter_un_montant(paquet, GameConstants.EffectTarget.AC, ca_contre, raison)
 		_ajouter_un_montant(paquet, GameConstants.EffectTarget.DEFENSE, ca_contre, raison)
 
@@ -316,7 +316,11 @@ static func _ajouter_un_montant(paquet: Dictionary, cible: GameConstants.EffectT
 ## Le mot d'une entrée, pour lire ce qui a parlé : son campement, puis ce qu'elle regardait. Court, et il vient de
 ## la DONNÉE — jamais d'une table parallèle à tenir à jour.
 static func _raison(entree: EffetConditionnel) -> String:
-	var cote := "fort" if entree.avantage == EffetConditionnel.Avantage.FORT else "faible"
+	var cote := (
+		Traduction.texte("COMMON_FORT_TEXT")
+		if entree.avantage == EffetConditionnel.Avantage.FORT
+		else Traduction.texte("COMMON_FAIBLE_TEXT")
+	)
 	var quoi: Array[String] = []
 	for mot in entree.categories:
 		quoi.append("« %s »" % mot)
@@ -324,4 +328,4 @@ static func _raison(entree: EffetConditionnel) -> String:
 		quoi.append(GameConstants.get_nom_race(race))
 	for classe in entree.classes:
 		quoi.append(GameConstants.get_nom_classe(classe))
-	return Traduction.texte("%s contre %s") % [cote, ", ".join(quoi)] if not quoi.is_empty() else cote
+	return Traduction.texte("STATUT_BONUS_CONTRE_TEXT") % [cote, ", ".join(quoi)] if not quoi.is_empty() else cote

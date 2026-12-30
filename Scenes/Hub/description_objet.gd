@@ -46,15 +46,15 @@ static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 	var degats := item.get_degats_texte()
 	if not degats.is_empty():
 		lignes.append("")
-		lignes.append(Traduction.texte_formate("Dégâts : [b]%s[/b]", [degats]))
+		lignes.append(Traduction.texte_formate("OBJET_GET_TEXTE_TEXT_DEGATS", [degats]))
 	if not item.proprietes.is_empty():
-		lignes.append(Traduction.texte_formate("Propriétés : [b]%s[/b]", [item.get_nom_proprietes()]))
+		lignes.append(Traduction.texte_formate("OBJET_GET_TEXTE_TEXT_PROPRIETES", [item.get_nom_proprietes()]))
 
 	lignes.append("")
 	var bonus := item.get_bonus_texte()
-	lignes.append(Traduction.texte_formate("Bonus : %s",
-		[bonus if not bonus.is_empty() else Traduction.texte("aucun")]))
-	lignes.append(Traduction.texte_formate("Poids : %.1f kg   ·   Valeur : %d po",
+	lignes.append(Traduction.texte_formate("OBJET_GET_TEXTE_TEXT_BONUS",
+		[bonus if not bonus.is_empty() else Traduction.texte("OBJET_GET_TEXTE_TEXT_AUCUN")]))
+	lignes.append(Traduction.texte_formate("OBJET_GET_TEXTE_TEXT_POIDS_KG",
 		[item.poids, item.valeur_or]))
 
 	var restrictions := item.get_restrictions_texte()
@@ -66,14 +66,14 @@ static func get_texte(item: FicheItem, perso: FicheEntite = null) -> String:
 	# personne sous la main.
 	if perso != null and item.emplacement != GameConstants.SlotType.AUCUN:
 		lignes.append("")
-		lignes.append(Traduction.texte_formate("[b]Sur %s :[/b]",
+		lignes.append(Traduction.texte_formate("OBJET_GET_TEXTE_TEXT_6",
 			[GameConstants.get_nom_slot(item.emplacement)]))
 		if perso.equipement.get(item.emplacement) == item and not perso.inventaire.has(item):
-			lignes.append(_colorer(Traduction.texte("(déjà équipé)"), COULEUR_INFOS))
+			lignes.append(_colorer(Traduction.texte("OBJET_GET_TEXTE_TEXT_DEJA_EQUIPE"), COULEUR_INFOS))
 		else:
 			var apercu := perso.get_apercu_equipement(item)
 			if apercu.is_empty():
-				lignes.append(_colorer(Traduction.texte("aucun changement de statistiques"), COULEUR_INFOS))
+				lignes.append(_colorer(Traduction.texte("OBJET_GET_TEXTE_TEXT_AUCUN_CHANGEMENT"), COULEUR_INFOS))
 			else:
 				for entree in apercu:
 					var couleur := COULEUR_INFOS

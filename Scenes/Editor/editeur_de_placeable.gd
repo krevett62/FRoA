@@ -163,7 +163,7 @@ func enregistrer() -> int:
 	if _fiche.resource_path.is_empty():
 		if _etat != null:
 			_etat.text = Traduction.texte(
-				"Cette fiche n'a pas de fichier : créez-en une avec « ＋ Créer… » ou enregistrez le niveau."
+				"EDITEUR_PLACEABLE_ENREGISTRER_TEXT_FICHE_FICHIER"
 			)
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_fiche, _fiche.resource_path)
@@ -171,7 +171,7 @@ func enregistrer() -> int:
 		_modifie = false
 		_rafraichir_l_etat()
 	elif _etat != null:
-		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_ENREGISTRER_TEXT_ECHEC_ENREGISTREMENT") % erreur
 	return erreur
 
 
@@ -182,23 +182,23 @@ static func resume(fiche: FichePlaceable) -> String:
 	var morceaux: Array[String] = []
 	var code := fiche.code.strip_edges()
 	if not code.is_empty():
-		morceaux.append(Traduction.texte("code %s") % code)
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_CODE") % code)
 	if fiche.a_un_tresor():
 		var or_lu := fiche.get_or_effectif().strip_edges()
 		if not or_lu.is_empty():
-			morceaux.append(Traduction.texte("or %s") % or_lu)
+			morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OR") % or_lu)
 		if not fiche.table_de_tresor.is_empty():
-			morceaux.append(Traduction.texte("%d objet(s)") % fiche.table_de_tresor.size())
+			morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OBJET") % fiche.table_de_tresor.size())
 	else:
-		morceaux.append(Traduction.texte("aucun trésor propre"))
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_SINON"))
 	if fiche.a_une_rencontre():
-		morceaux.append(Traduction.texte("gardien : %d groupe(s)") % fiche.rencontre_fixe.size())
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_UNE_RENCONTRE") % fiche.rencontre_fixe.size())
 	if fiche.a_un_butin_cache():
-		morceaux.append(Traduction.texte("butin caché (fouille %d)") % fiche.dd_fouille)
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_UN_BUTIN_CACHE") % fiche.dd_fouille)
 	if fiche.a_un_piege():
-		morceaux.append(Traduction.texte("piège"))
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_UN_PIEGE"))
 	if fiche.a_un_usage():
-		morceaux.append(Traduction.texte("usage"))
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_UN_USAGE"))
 	return ", ".join(PackedStringArray(morceaux))
 
 
@@ -717,29 +717,29 @@ func problemes() -> Array[String]:
 	var liste: Array[String] = []
 	if _fiche == null:
 		return liste
-	var nom := _fiche.nom if not _fiche.nom.strip_edges().is_empty() else Traduction.texte("cette fiche")
+	var nom := _fiche.nom if not _fiche.nom.strip_edges().is_empty() else Traduction.texte("EDITEUR_PLACEABLE_PROBLEMES_TEXT_FICHE")
 	if _fiche.code.strip_edges().is_empty():
 		liste.append(
-			Traduction.texte("⚠ « %s » n'a pas de code : impossible de la peindre sur la grille.") % nom
+			Traduction.texte("EDITEUR_PLACEABLE_PROBLEMES_TEXT_CODE_IMPOSSIBLE") % nom
 		)
 	if _fiche.is_hidden and _fiche.seuil_detection <= 0:
 		liste.append(Traduction.texte(
-			"⚠ « %s » est caché sans seuil de détection : le check passif ne le repérera jamais.") % nom)
+			"EDITEUR_PLACEABLE_PROBLEMES_TEXT_CACHE_SEUIL") % nom)
 	for i in range(_fiche.rencontre_fixe.size()):
 		var entree: Variant = _fiche.rencontre_fixe[i]
 		if not (entree is Dictionary):
 			continue
 		var creature: Variant = (entree as Dictionary).get("fiche", null)
 		if creature == null or not (creature is FicheEntite):
-			liste.append(Traduction.texte("⚠ Gardien, groupe %d : aucune créature choisie.") % (i + 1))
+			liste.append(Traduction.texte("EDITEUR_PLACEABLE_PROBLEMES_TEXT_GARDIEN_GROUPE") % (i + 1))
 	liste.append_array(_bloc_butin.problemes())
 	liste.append_array(_bloc_butin_cache.problemes())
 	if _fiche.dd_fouille > 0 and not _fiche.a_un_butin_cache():
 		liste.append(Traduction.texte(
-			"· Fouille possible (seuil %d) mais le butin caché est vide : la fouille ne trouvera rien.") % _fiche.dd_fouille)
+			"EDITEUR_PLACEABLE_PROBLEMES_TEXT_FOUILLE_POSSIBLE") % _fiche.dd_fouille)
 	if not _fiche.serrure_competence.strip_edges().is_empty() and _fiche.serrure_difficulte <= 0:
 		liste.append(Traduction.texte(
-			"· Une compétence de crochetage est écrite (« %s ») mais la difficulté est à 0 : le placeable n'a pas de serrure.") % _fiche.serrure_competence)
+			"EDITEUR_PLACEABLE_PROBLEMES_TEXT_COMPETENCE_CROCHETAG") % _fiche.serrure_competence)
 	return liste
 
 
@@ -761,12 +761,12 @@ func _construire_l_interface() -> void:
 	entete.add_child(_titre)
 	_etat = Label.new()
 	entete.add_child(_etat)
-	_btn_enregistrer = UiDEdition.bouton(Traduction.texte("Enregistrer la fiche"), func() -> void: enregistrer())
+	_btn_enregistrer = UiDEdition.bouton(Traduction.texte("COMMON_ENREGISTRER_LA_FICHE_TEXT"), func() -> void: enregistrer())
 	_btn_enregistrer.tooltip_text = Traduction.texte(
-		"Écrire la fiche de placeable dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi."
+		"EDITEUR_PLACEABLE_INTERFACE_TIP_ECRIRE_FICHE"
 	)
 	entete.add_child(_btn_enregistrer)
-	entete.add_child(UiDEdition.bouton("Fermer", func() -> void: demande_de_fermer.emit()))
+	entete.add_child(UiDEdition.bouton(Traduction.texte("COMMON_FERMER_TEXT"), func() -> void: demande_de_fermer.emit()))
 
 	_problemes_label = Label.new()
 	_problemes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -784,16 +784,14 @@ func _construire_l_interface() -> void:
 	defilement.add_child(contenu)
 
 	# --- IDENTITÉ ---
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("IDENTITÉ")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_IDENTITE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Le CODE est la lettre écrite dans la grille : c'est lui qui fait peindre ce placeable par la palette. "
-		+ "Un code de base (« C », « PV », « B »…) est normal pour la variante d'un objet de base — le jeu lit la "
-		+ "case par la famille du code."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_CODE_LETTRE"
 	)))
 	var ligne_nom := HBoxContainer.new()
 	ligne_nom.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_nom)
-	ligne_nom.add_child(UiDEdition.etiquette(Traduction.texte("Nom (lu par le joueur)")))
+	ligne_nom.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_NOM_LU")))
 	_champ_nom = LineEdit.new()
 	_champ_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_champ_nom.text_changed.connect(func(texte: String) -> void:
@@ -805,114 +803,114 @@ func _construire_l_interface() -> void:
 	var ligne_code := HBoxContainer.new()
 	ligne_code.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_code)
-	ligne_code.add_child(UiDEdition.etiquette(Traduction.texte("Code dans la grille")))
+	ligne_code.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CODE_GRILLE")))
 	_champ_code = LineEdit.new()
 	_champ_code.custom_minimum_size = Vector2(90, 0)
-	_champ_code.tooltip_text = Traduction.texte("Le code de case que peint la brosse : un seul mot, sans espace.")
+	_champ_code.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_CODE_CASE")
 	_champ_code.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
 		regler_code(texte)
 	)
 	ligne_code.add_child(_champ_code)
-	contenu.add_child(UiDEdition.etiquette(Traduction.texte("Description (la fiche du placeable)")))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DESCRIPTION_FICHE")))
 	_champ_description = _champ_multiligne(func(texte: String) -> void: regler_description(texte))
 	contenu.add_child(_champ_description)
-	contenu.add_child(UiDEdition.etiquette(Traduction.texte("Message lu à l'ouverture (vide = celui des règles)")))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_MESSAGE_LU")))
 	_champ_message = _champ_multiligne(func(texte: String) -> void: regler_message(texte))
 	contenu.add_child(_champ_message)
 
 	# --- APPARENCE ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("APPARENCE")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_APPARENCE")))
 	var ligne_texture := HBoxContainer.new()
 	ligne_texture.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_texture)
-	ligne_texture.add_child(UiDEdition.etiquette(Traduction.texte("Image")))
+	ligne_texture.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE")))
 	_btn_texture = UiDEdition.bouton("", func() -> void: _choisir_une_texture(false),
-		Traduction.texte("Choisir l'image du placeable (elle remplace celle de son code)."))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_IMAGE"))
 	_btn_texture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_texture.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_texture.clip_text = true
 	ligne_texture.add_child(_btn_texture)
 	ligne_texture.add_child(UiDEdition.bouton("✕", func() -> void: effacer_texture(false),
-		Traduction.texte("Retirer l'image : le placeable reprend celle de son code.")))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_11")))
 	var ligne_face := HBoxContainer.new()
 	ligne_face.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_face)
-	ligne_face.add_child(UiDEdition.etiquette(Traduction.texte("Image de face")))
+	ligne_face.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_FACE")))
 	_btn_texture_face = UiDEdition.bouton("", func() -> void: _choisir_une_texture(true),
-		Traduction.texte("L'image qui remplit la face : avec elle, le placeable EST la face (porte dérobée, herse)."))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_IMAGE_REMPLIT"))
 	_btn_texture_face.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_texture_face.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_texture_face.clip_text = true
 	ligne_face.add_child(_btn_texture_face)
 	ligne_face.add_child(UiDEdition.bouton("✕", func() -> void: effacer_texture(true),
-		Traduction.texte("Retirer l'image de face.")))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_14")))
 	var ligne_modele := HBoxContainer.new()
 	ligne_modele.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_modele)
-	ligne_modele.add_child(UiDEdition.etiquette(Traduction.texte("Modèle 3D")))
+	ligne_modele.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE")))
 	_btn_modele = UiDEdition.bouton("", func() -> void: _choisir_un_modele(false),
-		Traduction.texte("Choisir un modèle 3D (.gltf) : il remplace les images du placeable."))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_MODELE"))
 	_btn_modele.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_modele.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_modele.clip_text = true
 	ligne_modele.add_child(_btn_modele)
 	ligne_modele.add_child(UiDEdition.bouton("✕", func() -> void: effacer_modele(false),
-		Traduction.texte("Retirer le modèle : le placeable reprend ses images (ou le code garde son objet).")))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_17")))
 	var ligne_modele_ouvert := HBoxContainer.new()
 	ligne_modele_ouvert.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_modele_ouvert)
-	ligne_modele_ouvert.add_child(UiDEdition.etiquette(Traduction.texte("Modèle ouvert")))
+	ligne_modele_ouvert.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_OUVERT")))
 	_btn_modele_ouvert = UiDEdition.bouton("", func() -> void: _choisir_un_modele(true),
-		Traduction.texte("Le modèle montré quand le placeable est OUVERT (un coffre ouvert). Vide = un seul modèle."))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_MODELE_MONTRE"))
 	_btn_modele_ouvert.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_modele_ouvert.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_modele_ouvert.clip_text = true
 	ligne_modele_ouvert.add_child(_btn_modele_ouvert)
 	ligne_modele_ouvert.add_child(UiDEdition.bouton("✕", func() -> void: effacer_modele(true),
-		Traduction.texte("Retirer le modèle ouvert.")))
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_20")))
 	var ligne_couleur := HBoxContainer.new()
 	ligne_couleur.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_couleur)
-	ligne_couleur.add_child(UiDEdition.etiquette(Traduction.texte("Couleur de mini-carte")))
+	ligne_couleur.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_COULEUR_MINI")))
 	_couleur_carte = ColorPickerButton.new()
 	_couleur_carte.edit_alpha = true
 	_couleur_carte.custom_minimum_size = Vector2(64, 24)
 	_couleur_carte.focus_mode = Control.FOCUS_NONE
-	_couleur_carte.tooltip_text = Traduction.texte("La couleur du placeable sur la mini-carte, une fois révélé. Transparent = aucune.")
+	_couleur_carte.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_COULEUR_PLACEABLE")
 	_couleur_carte.color_changed.connect(func(couleur: Color) -> void:
 		if _en_rafraichissement:
 			return
 		regler_couleur_carte(couleur)
 	)
 	ligne_couleur.add_child(_couleur_carte)
-	_case_est_face = _case(Traduction.texte("Tient la vue (occupe la face, comme un mur)"), func(actif: bool) -> void:
+	_case_est_face = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_TIENT_VUE"), func(actif: bool) -> void:
 		regler_est_face(actif)
 	)
 	contenu.add_child(_case_est_face)
-	_case_est_face.tooltip_text = Traduction.texte("Vrai : le placeable occupe la face que l'on regarde et bouche la vue (une porte, un autel massif). Faux : il est posé au sol.")
-	_case_bloque = _case(Traduction.texte("Bloque le passage tant qu'il n'est pas ouvert"), func(actif: bool) -> void:
+	_case_est_face.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_VRAI_PLACEABLE")
+	_case_bloque = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_BLOQUE_PASSAGE"), func(actif: bool) -> void:
 		regler_bloque_le_passage(actif)
 	)
 	contenu.add_child(_case_bloque)
 
 	# --- CHOSE CACHÉE ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("CHOSE CACHÉE")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOSE_CACHEE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Invisible tant qu'on ne l'a pas repéré : le check passif donne un INDICE, l'inspection (Fouiller) le RÉVÈLE."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_INVISIBLE_TANT"
 	)))
-	_case_cache = _case(Traduction.texte("Caché (invisible avant d'être trouvé)"), func(actif: bool) -> void:
+	_case_cache = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CACHE_INVISIBLE"), func(actif: bool) -> void:
 		regler_is_hidden(actif)
 	)
 	contenu.add_child(_case_cache)
 	var ligne_seuil := HBoxContainer.new()
 	ligne_seuil.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_seuil)
-	ligne_seuil.add_child(UiDEdition.etiquette(Traduction.texte("Seuil de détection (0 = en évidence)")))
-	_spin_seuil = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("La difficulté pour le repérer."))
+	ligne_seuil.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_DETECTION")))
+	_spin_seuil = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_REPERER"))
 	_spin_seuil.custom_minimum_size = Vector2(84, 0)
 	_spin_seuil.value_changed.connect(func(valeur: float) -> void:
 		if _en_rafraichissement:
@@ -920,21 +918,21 @@ func _construire_l_interface() -> void:
 		regler_seuil_detection(int(valeur))
 	)
 	ligne_seuil.add_child(_spin_seuil)
-	contenu.add_child(UiDEdition.etiquette(Traduction.texte("Indice (ce que le groupe remarque sans rien révéler)")))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_INDICE_GROUPE")))
 	_champ_indice = _champ_multiligne(func(texte: String) -> void: regler_indice(texte))
 	contenu.add_child(_champ_indice)
-	contenu.add_child(UiDEdition.etiquette(Traduction.texte("Ce qu'on apprend en le révélant")))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_APPREND")))
 	_champ_description_cachee = _champ_multiligne(func(texte: String) -> void: regler_description_cachee(texte))
 	contenu.add_child(_champ_description_cachee)
 
 	# --- SERRURE ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("SERRURE")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SERRURE")))
 	var ligne_serrure := HBoxContainer.new()
 	ligne_serrure.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_serrure)
-	ligne_serrure.add_child(UiDEdition.etiquette(Traduction.texte("Difficulté de crochetage (0 = pas de serrure)")))
-	_spin_serrure = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("La difficulté pour crocheter ce placeable."))
+	ligne_serrure.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_CROCHETAG")))
+	_spin_serrure = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_CROCHETER"))
 	_spin_serrure.custom_minimum_size = Vector2(84, 0)
 	_spin_serrure.value_changed.connect(func(valeur: float) -> void:
 		if _en_rafraichissement:
@@ -945,10 +943,10 @@ func _construire_l_interface() -> void:
 	var ligne_competence := HBoxContainer.new()
 	ligne_competence.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_competence)
-	ligne_competence.add_child(UiDEdition.etiquette(Traduction.texte("Compétence (vide = crochetage)")))
+	ligne_competence.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_COMPETENCE_VIDE")))
 	_champ_competence = LineEdit.new()
 	_champ_competence.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_champ_competence.tooltip_text = Traduction.texte("La compétence qui l'ouvre. Vide = « crochetage ».")
+	_champ_competence.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_COMPETENCE_OUVRE")
 	_champ_competence.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
@@ -958,10 +956,10 @@ func _construire_l_interface() -> void:
 	var ligne_cle := HBoxContainer.new()
 	ligne_cle.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_cle)
-	ligne_cle.add_child(UiDEdition.etiquette(Traduction.texte("Clé requise (identifiant d'objet, vide = aucune)")))
+	ligne_cle.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CLE_REQUISE")))
 	_champ_cle = LineEdit.new()
 	_champ_cle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_champ_cle.tooltip_text = Traduction.texte("L'identifiant d'un objet (FicheItem.id) qui l'ouvre. Vide = seul le crochetage ouvre.")
+	_champ_cle.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_IDENTIFIANT_OBJET")
 	_champ_cle.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
@@ -971,8 +969,8 @@ func _construire_l_interface() -> void:
 	var ligne_solidite := HBoxContainer.new()
 	ligne_solidite.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_solidite)
-	ligne_solidite.add_child(UiDEdition.etiquette(Traduction.texte("Solidité — difficulté pour l'enfoncer (0 = rien à forcer)")))
-	_spin_solidite = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("La difficulté pour ÉPAULER ce placeable quand personne ne sait crocheter."))
+	ligne_solidite.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SOLIDITE_DIFFICULTE")))
+	_spin_solidite = UiDEdition.spin(0, DIFFICULTE_MAX, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DIFFICULTE_EPAULER"))
 	_spin_solidite.custom_minimum_size = Vector2(84, 0)
 	_spin_solidite.value_changed.connect(func(valeur: float) -> void:
 		if _en_rafraichissement:
@@ -983,49 +981,48 @@ func _construire_l_interface() -> void:
 
 	# --- PIÈGE PORTÉ ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("PIÈGE PORTÉ")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_PORTE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège ; 0 et AUCUNE veulent dire « je ne dis rien »."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_DEPASSEMENTS_PRIMENT"
 	)))
 	var ligne_piege := HBoxContainer.new()
 	ligne_piege.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_piege)
-	ligne_piege.add_child(UiDEdition.etiquette(Traduction.texte("Piège")))
-	_btn_piege = UiDEdition.bouton("", _choisir_un_piege, Traduction.texte("Choisir la FichePiege portée par ce placeable."))
+	ligne_piege.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE")))
+	_btn_piege = UiDEdition.bouton("", _choisir_un_piege, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_FICHEPIEGE"))
 	_btn_piege.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_piege.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_piege.clip_text = true
 	ligne_piege.add_child(_btn_piege)
-	ligne_piege.add_child(UiDEdition.bouton("✕", func() -> void: regler_piege(null), Traduction.texte("Retirer le piège.")))
-	_spin_trap_detection = _ligne_de_spin(contenu, Traduction.texte("Détection ici (0 = celle de la fiche)"), 0, DIFFICULTE_MAX,
+	ligne_piege.add_child(UiDEdition.bouton("✕", func() -> void: regler_piege(null), Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_PIEGE")))
+	_spin_trap_detection = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DETECTION_ICI"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_trap_detection(valeur))
-	_spin_trap_desamorcage = _ligne_de_spin(contenu, Traduction.texte("Désamorçage ici (0 = celui de la fiche)"), 0, DIFFICULTE_MAX,
+	_spin_trap_desamorcage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DESAMORCAGE_ICI"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_trap_desamorcage(valeur))
-	_case_trap_sauvegarde = _case(Traduction.texte("Le piège accorde aussi une sauvegarde (si la fiche n'en donnait pas)"), func(actif: bool) -> void:
+	_case_trap_sauvegarde = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_ACCORDE"), func(actif: bool) -> void:
 		regler_trap_sauvegarde(actif)
 	)
 	contenu.add_child(_case_trap_sauvegarde)
-	_spin_trap_dd = _ligne_de_spin(contenu, Traduction.texte("Difficulté de la sauvegarde du piège ici (0 = celle de la fiche)"), 0, DIFFICULTE_MAX,
+	_spin_trap_dd = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_46"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_trap_dd_sauvegarde(valeur))
-	_menu_trap_d20 = _ligne_de_menu(contenu, Traduction.texte("Type de sauvegarde d20 du piège"), GameConstants.TypeSauvegarde,
+	_menu_trap_d20 = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_47"), GameConstants.TypeSauvegarde,
 		func(valeur: int) -> void: regler_trap_save_type_d20(valeur))
-	_menu_trap_d100 = _ligne_de_menu(contenu, Traduction.texte("Caractéristique de sauvegarde d100 du piège"), GameConstants.Abilities,
+	_menu_trap_d100 = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_48"), GameConstants.Abilities,
 		func(valeur: int) -> void: regler_trap_save_ability_d100(valeur))
 
 	# --- USAGE ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("USAGE — QUAND ON L'ACTIVE")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_QUAND")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Ce que le placeable FAIT quand on l'active : un autel qu'on prie, une statue qu'on touche. Sans état ni "
-		+ "effet, il ne fait que ce que sa serrure, son piège et son butin disent."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_FAIT"
 	)))
 	var ligne_statut := HBoxContainer.new()
 	ligne_statut.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_statut)
-	ligne_statut.add_child(UiDEdition.etiquette(Traduction.texte("État infligé")))
+	ligne_statut.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_ETAT_INFLIGE")))
 	_menu_statut = OptionButton.new()
 	_menu_statut.focus_mode = Control.FOCUS_NONE
-	_menu_statut.tooltip_text = Traduction.texte("L'état du catalogue que l'usage inflige. « (aucun) » = pas d'état.")
+	_menu_statut.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TIP_ETAT_CATALOGUE")
 	_menu_statut.item_selected.connect(func(rang: int) -> void:
 		if _en_rafraichissement:
 			return
@@ -1035,46 +1032,44 @@ func _construire_l_interface() -> void:
 			regler_statut_utilisation(_statuts_ids[rang - 1])
 	)
 	ligne_statut.add_child(_menu_statut)
-	_menu_cible = _ligne_de_menu(contenu, Traduction.texte("Cible de l'usage"), GameConstants.Target,
+	_menu_cible = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CIBLE_USAGE"), GameConstants.Target,
 		func(valeur: int) -> void: regler_cible_utilisation(valeur))
-	_case_autorise_sauvegarde = _case(Traduction.texte("L'usage accorde une sauvegarde"), func(actif: bool) -> void:
+	_case_autorise_sauvegarde = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_USAGE_ACCORDE"), func(actif: bool) -> void:
 		regler_autorise_sauvegarde_utilisation(actif)
 	)
 	contenu.add_child(_case_autorise_sauvegarde)
-	_spin_dd_usage = _ligne_de_spin(contenu, Traduction.texte("Difficulté de la sauvegarde de l'usage (0 = l'effet décide)"), 0, DIFFICULTE_MAX,
+	_spin_dd_usage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_54"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_dd_sauvegarde_utilisation(valeur))
-	_menu_d20_usage = _ligne_de_menu(contenu, Traduction.texte("Type de sauvegarde d20 de l'usage"), GameConstants.TypeSauvegarde,
+	_menu_d20_usage = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_55"), GameConstants.TypeSauvegarde,
 		func(valeur: int) -> void: regler_save_type_d20_utilisation(valeur))
-	_menu_d100_usage = _ligne_de_menu(contenu, Traduction.texte("Caractéristique de sauvegarde d100 de l'usage"), GameConstants.Abilities,
+	_menu_d100_usage = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_56"), GameConstants.Abilities,
 		func(valeur: int) -> void: regler_save_ability_d100_utilisation(valeur))
-	_spin_niveau_effet_usage = _ligne_de_spin(contenu, Traduction.texte("Niveau d'effet de l'usage (0 = celui de l'état)"), 0, 99,
+	_spin_niveau_effet_usage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_NIVEAU_EFFET"), 0, 99,
 		func(valeur: int) -> void: regler_niveau_effet_utilisation(valeur))
-	_case_usage_unique = _case(Traduction.texte("Utilisable UNE SEULE FOIS pour toute la partie"), func(actif: bool) -> void:
+	_case_usage_unique = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_UTILISABLE_SEULE"), func(actif: bool) -> void:
 		regler_usage_unique(actif)
 	)
 	contenu.add_child(_case_usage_unique)
-	_spin_delai_usage = _ligne_de_spin(contenu, Traduction.texte("Délai entre deux usages, en minutes de jeu (0 = à volonté)"), 0, 10080,
+	_spin_delai_usage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DELAI_ENTRE"), 0, 10080,
 		func(valeur: int) -> void: regler_usage_delai(float(valeur)))
-	contenu.add_child(UiDEdition.etiquette(Traduction.texte("Effets de l'usage")))
+	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_USAGE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Les effets s'ajoutent ici par leur fiche ; leur contenu (dégâts, soins, état…) s'édite dans son fichier, à F10."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFETS_AJOUTENT"
 	)))
 	_section_effets = VBoxContainer.new()
 	_section_effets.add_theme_constant_override("separation", 4)
 	contenu.add_child(_section_effets)
 	contenu.add_child(UiDEdition.bouton(
-		Traduction.texte("＋ Effet"), _choisir_un_effet,
-		Traduction.texte("Choisir dans res://Resources/Effects l'effet à ajouter à l'usage de ce placeable.")
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_EFFET"), _choisir_un_effet,
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_RES")
 	))
 
 	# --- BUTIN ---
 	contenu.add_child(HSeparator.new())
 	_bloc_butin = BlocDeTresor.new(
-		Traduction.texte("BUTIN (COFFRE, RÉCOMPENSE)"),
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_COFFRE"),
 		Traduction.texte(
-			"Ce que ce placeable donne quand on l'ouvre ou qu'on le fouille. Il PRIME sur le trésor de l'étage : "
-			+ "tant que ce bloc ne dit rien, un coffre prend le trésor de repli du niveau. L'or tombe TOUJOURS ; "
-			+ "la chance (en %) ne valide que les OBJETS ; un poids de 0 écarte un objet pour de bon."
+			"EDITEUR_PLACEABLE_INTERFACE_TEXT_PLACEABLE_DONNE"
 		)
 	)
 	contenu.add_child(_bloc_butin)
@@ -1082,19 +1077,18 @@ func _construire_l_interface() -> void:
 
 	# --- BUTIN CACHÉ ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE)")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_CACHE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Ce qu'une FOUILLE peut encore trouver, une fois le placeable ouvert ou examiné. Le seuil de fouille à 0 "
-		+ "veut dire qu'il n'y a rien de caché, même si le bloc ci-dessous est rempli."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_FOUILLE"
 	)))
-	_spin_dd_fouille = _ligne_de_spin(contenu, Traduction.texte("Seuil de fouille (0 = rien de caché)"), 0, DIFFICULTE_MAX,
+	_spin_dd_fouille = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_FOUILLE"), 0, DIFFICULTE_MAX,
 		func(valeur: int) -> void: regler_dd_fouille(valeur))
 	# ⚠️ Le titre de la section est déjà posé au-dessus (« BUTIN CACHÉ (UNIQUEMENT PAR UNE FOUILLE) ») : le bloc
 	# n'en remet pas un, sinon l'écran l'afficherait deux fois.
 	_bloc_butin_cache = BlocDeTresor.new(
 		"",
 		Traduction.texte(
-			"Le butin de la fouille : mêmes règles, mêmes champs et même règle unique (Butin) que le butin ordinaire."
+			"EDITEUR_PLACEABLE_INTERFACE_TEXT_BUTIN_FOUILLE"
 		)
 	)
 	contenu.add_child(_bloc_butin_cache)
@@ -1102,17 +1096,16 @@ func _construire_l_interface() -> void:
 
 	# --- GARDIEN ---
 	contenu.add_child(HSeparator.new())
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("GARDIEN — RENCONTRE FIXE")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_GARDIEN_RENCONTRE")))
 	contenu.add_child(UiDEdition.texte_d_aide(Traduction.texte(
-		"Les créatures qu'on affronte en arrivant sur la case d'un boss (famille B) où ce placeable est posé. "
-		+ "Une case de boss sans rencontre reste silencieuse. Vide = ce placeable n'est pas un gardien."
+		"EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURES_QU"
 	)))
 	_section_gardien = VBoxContainer.new()
 	_section_gardien.add_theme_constant_override("separation", 4)
 	contenu.add_child(_section_gardien)
 	contenu.add_child(UiDEdition.bouton(
-		Traduction.texte("＋ Créature du gardien"), _choisir_une_creature_du_gardien,
-		Traduction.texte("Choisir dans le bestiaire une créature que ce gardien fera naître.")
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURE_GARDIEN"), _choisir_une_creature_du_gardien,
+		Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_CHOISIR_BESTIAIRE")
 	))
 
 
@@ -1241,16 +1234,16 @@ func _rafraichir_l_etat() -> void:
 		_btn_enregistrer.disabled = not a_une_fiche
 	if _titre != null:
 		if not a_une_fiche:
-			_titre.text = Traduction.texte("FICHE DE PLACEABLE")
+			_titre.text = Traduction.texte("EDITEUR_PLACEABLE_ETAT_TITLE_FICHE_PLACEABLE")
 		else:
-			var nom_fichier := Traduction.texte("sans fichier")
+			var nom_fichier := Traduction.texte("COMMON_SANS_FICHIER_TEXT")
 			if not _fiche.resource_path.is_empty():
 				nom_fichier = _fiche.resource_path.get_file().get_basename()
-			_titre.text = Traduction.texte("PLACEABLE — %s") % nom_fichier
+			_titre.text = Traduction.texte("EDITEUR_PLACEABLE_ETAT_TITLE_SINON") % nom_fichier
 	if not a_une_fiche:
-		_etat.text = Traduction.texte("Aucune fiche.")
+		_etat.text = Traduction.texte("COMMON_AUCUNE_FICHE_TEXT")
 		return
-	_etat.text = Traduction.texte("●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("●  enregistrée")
+	_etat.text = Traduction.texte("COMMON_MODIFIE_NON_ENREGISTRE_TEXT") if _modifie else Traduction.texte("COMMON_ENREGISTREE_TEXT")
 
 
 func _rafraichir_les_problemes() -> void:
@@ -1319,7 +1312,7 @@ func _rafraichir_l_usage() -> void:
 	# Le menu des états : « (aucun) » puis les identifiants du catalogue (ceux qui ont un fichier).
 	_statuts_ids = Statuts.get_ids_des_fichiers()
 	_menu_statut.clear()
-	_menu_statut.add_item(Traduction.texte("(aucun)"), 0)
+	_menu_statut.add_item(Traduction.texte("EDITEUR_PLACEABLE_USAGE_TEXT"), 0)
 	for identifiant in _statuts_ids:
 		_menu_statut.add_item(identifiant, _menu_statut.item_count)
 	var rang := 0
@@ -1343,7 +1336,7 @@ func _rafraichir_les_effets() -> void:
 		return
 	if _fiche.effets_utilisation.is_empty():
 		_section_effets.add_child(UiDEdition.texte_d_aide(
-			Traduction.texte("Aucun effet : l'usage ne fait que poser son état (s'il y en a un).")
+			Traduction.texte("EDITEUR_PLACEABLE_EFFETS_TEXT")
 		))
 		return
 	for i in range(_fiche.effets_utilisation.size()):
@@ -1361,7 +1354,7 @@ func _ligne_d_effet(index: int, effet: EffetCapacite) -> HBoxContainer:
 		etiquette.tooltip_text = "%s\n%s" % [effet.resource_path, str(GameConstants.Effect.keys()[clampi(effet.type, 0, GameConstants.Effect.size() - 1)])]
 	ligne.add_child(etiquette)
 	ligne.add_child(UiDEdition.bouton(
-		"✕", func() -> void: retirer_effet_utilisation(index), Traduction.texte("Retirer cet effet de l'usage")
+		"✕", func() -> void: retirer_effet_utilisation(index), Traduction.texte("EDITEUR_PLACEABLE_LIGNE_D_EFFET_TEXT")
 	))
 	return ligne
 
@@ -1374,7 +1367,7 @@ func _rafraichir_le_gardien() -> void:
 		return
 	if _fiche.rencontre_fixe.is_empty():
 		_section_gardien.add_child(UiDEdition.texte_d_aide(
-			Traduction.texte("Aucune créature : ce placeable n'est pas un gardien. « ＋ Créature du gardien » en ajoute une.")
+			Traduction.texte("EDITEUR_PLACEABLE_GARDIEN_TEXT")
 		))
 		return
 	for i in range(_fiche.rencontre_fixe.size()):
@@ -1397,13 +1390,13 @@ func _ligne_du_gardien(index: int) -> HBoxContainer:
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.custom_minimum_size = Vector2(240, 0)
 	bouton.text = _nom_de_la_creature(creature)
-	bouton.tooltip_text = Traduction.texte("Choisir une autre créature du bestiaire")
+	bouton.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_CHOISIR_AUTRE")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(_choisir_une_creature_pour_groupe.bind(index))
 	ligne.add_child(bouton)
 
 	ligne.add_child(UiDEdition.etiquette("×"))
-	var quantite := UiDEdition.spin(1, 99, Traduction.texte("Combien de créatures de ce groupe."))
+	var quantite := UiDEdition.spin(1, 99, Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TEXT_COMBIEN_CREATURES"))
 	quantite.custom_minimum_size = Vector2(64, 0)
 	quantite.value = float(maxi(1, int(donnees.get("quantite", 1))))
 	quantite.value_changed.connect(func(valeur: float) -> void:
@@ -1415,7 +1408,7 @@ func _ligne_du_gardien(index: int) -> HBoxContainer:
 
 	var choix := OptionButton.new()
 	choix.focus_mode = Control.FOCUS_NONE
-	choix.tooltip_text = Traduction.texte("Distance de départ du groupe dans la zone de combat.")
+	choix.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_DISTANCE_DEPART")
 	for distance in UiDEdition.distances_de_combat():
 		choix.add_item(str(distance["nom"]), int(distance["valeur"]))
 	var distance_lue := int(donnees.get("distance", GameConstants.Distance.CLOSE))
@@ -1430,7 +1423,7 @@ func _ligne_du_gardien(index: int) -> HBoxContainer:
 	ligne.add_child(choix)
 
 	ligne.add_child(UiDEdition.bouton(
-		"✕", func() -> void: retirer_gardien(index), Traduction.texte("Retirer cette créature du gardien")
+		"✕", func() -> void: retirer_gardien(index), Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TEXT_RETIRER_CREATURE")
 	))
 	return ligne
 
@@ -1458,10 +1451,10 @@ func _selectionner_dans_le_menu(menu: OptionButton, valeur: int) -> void:
 func _choisir_une_texture(de_face: bool) -> void:
 	var chemins := _chemins_de_textures()
 	if chemins.is_empty():
-		_etat.text = Traduction.texte("Aucune image dans %s.") % DOSSIER_DES_TEXTURES
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_TEXTURE_TEXT_EMPTY") % DOSSIER_DES_TEXTURES
 		return
 	ChoixDeRessource.ouvrir(
-		self, Traduction.texte("Image du placeable") if not de_face else Traduction.texte("Image de face du placeable"),
+		self, Traduction.texte("EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_PLACEABLE") if not de_face else Traduction.texte("EDITEUR_PLACEABLE_TEXTURE_TEXT_IMAGE_FACE"),
 		chemins,
 		func(ressource: Resource) -> void:
 			var texture := ressource as Texture2D
@@ -1473,11 +1466,11 @@ func _choisir_une_texture(de_face: bool) -> void:
 func _choisir_un_modele(ouvert: bool) -> void:
 	var chemins := _chemins_de_modeles()
 	if chemins.is_empty():
-		_etat.text = Traduction.texte("Aucun modèle 3D dans %s.") % DOSSIER_DES_MODELES
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_MODELE_TEXT_EMPTY") % DOSSIER_DES_MODELES
 		return
 	ChoixDeRessource.ouvrir(
 		self,
-		Traduction.texte("Modèle ouvert du placeable") if ouvert else Traduction.texte("Modèle 3D du placeable"),
+		Traduction.texte("EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_OUVERT") if ouvert else Traduction.texte("EDITEUR_PLACEABLE_MODELE_TEXT_MODELE_PLACEABLE"),
 		chemins,
 		func(ressource: Resource) -> void:
 			var scene := ressource as PackedScene
@@ -1490,11 +1483,11 @@ func _choisir_un_piege() -> void:
 	var chemins := _chemins_de_pieges()
 	if chemins.is_empty():
 		_etat.text = Traduction.texte(
-			"Aucune FichePiege dans le projet (%s) : le piège s'écrit à la main dans le fichier, ou à F10."
+			"EDITEUR_PLACEABLE_PIEGE_TEXT_AUCUNE_FICHEPIEGE"
 		) % ", ".join(PackedStringArray(DOSSIERS_DES_PIEGES))
 		return
 	ChoixDeRessource.ouvrir(
-		self, Traduction.texte("Piège porté par le placeable"), chemins,
+		self, Traduction.texte("EDITEUR_PLACEABLE_PIEGE_TEXT_PIEGE_PORTE"), chemins,
 		func(ressource: Resource) -> void:
 			var piege := ressource as FichePiege
 			if piege != null:
@@ -1505,10 +1498,10 @@ func _choisir_un_piege() -> void:
 func _choisir_un_effet() -> void:
 	var chemins := _chemins_candidats("EffetCapacite", CatalogueDeDonnees.dossiers_pour("EffetCapacite"))
 	if chemins.is_empty():
-		_etat.text = Traduction.texte("Aucun effet dans res://Resources/Effects.")
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_EFFET_TEXT_EMPTY")
 		return
 	ChoixDeRessource.ouvrir(
-		self, Traduction.texte("Effet à ajouter à l'usage"), chemins,
+		self, Traduction.texte("EDITEUR_PLACEABLE_EFFET_TEXT_EFFET_AJOUTER"), chemins,
 		func(ressource: Resource) -> void:
 			var effet := ressource as EffetCapacite
 			if effet != null:
@@ -1519,10 +1512,10 @@ func _choisir_un_effet() -> void:
 func _choisir_une_creature_du_gardien() -> void:
 	var chemins := _chemins_candidats("FicheEntite", [IaSpecifiques.DOSSIER_DES_MONSTRES])
 	if chemins.is_empty():
-		_etat.text = Traduction.texte("Aucune créature dans %s.") % IaSpecifiques.DOSSIER_DES_MONSTRES
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_EMPTY") % IaSpecifiques.DOSSIER_DES_MONSTRES
 		return
 	ChoixDeRessource.ouvrir(
-		self, Traduction.texte("Créature du gardien"), chemins,
+		self, Traduction.texte("EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_CREATURE_GARDIEN"), chemins,
 		func(ressource: Resource) -> void:
 			var entite := ressource as FicheEntite
 			if entite != null:
@@ -1533,10 +1526,10 @@ func _choisir_une_creature_du_gardien() -> void:
 func _choisir_une_creature_pour_groupe(index: int) -> void:
 	var chemins := _chemins_candidats("FicheEntite", [IaSpecifiques.DOSSIER_DES_MONSTRES])
 	if chemins.is_empty():
-		_etat.text = Traduction.texte("Aucune créature dans %s.") % IaSpecifiques.DOSSIER_DES_MONSTRES
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_EMPTY") % IaSpecifiques.DOSSIER_DES_MONSTRES
 		return
 	ChoixDeRessource.ouvrir(
-		self, Traduction.texte("Créature du gardien"), chemins,
+		self, Traduction.texte("EDITEUR_PLACEABLE_CREATURE_DU_GARDIEN_TEXT_CREATURE_GARDIEN"), chemins,
 		func(ressource: Resource) -> void:
 			var entite := ressource as FicheEntite
 			if entite != null:
@@ -1595,10 +1588,10 @@ func _ramasser_les_modeles(dossier: String, trouves: Array[String]) -> void:
 
 func _nom_du_modele(modele: PackedScene) -> String:
 	if modele == null:
-		return Traduction.texte("(aucun modèle)")
+		return Traduction.texte("EDITEUR_PLACEABLE_NOM_DU_MODELE_TEXT_AUCUN_MODELE")
 	if not modele.resource_path.is_empty():
 		return modele.resource_path.get_file().get_basename()
-	return Traduction.texte("(modèle sans fichier)")
+	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DU_MODELE_TEXT_MODELE_FICHIER")
 
 
 ## Les fiches de piège du projet : les `.tres` des dossiers de pièges qui se chargent en `FichePiege`.
@@ -1616,33 +1609,33 @@ func _chemins_de_pieges() -> Array[String]:
 
 func _nom_de_la_texture(texture: Texture2D) -> String:
 	if texture == null:
-		return Traduction.texte("(aucune image)")
+		return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_AUCUNE_IMAGE")
 	if not texture.resource_path.is_empty():
 		return texture.resource_path.get_file().get_basename()
-	return Traduction.texte("(image sans fichier)")
+	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_LA_TEXTURE_TEXT_IMAGE_FICHIER")
 
 
 func _nom_du_piege(piege: FichePiege) -> String:
 	if piege == null:
-		return Traduction.texte("(aucun piège)")
+		return Traduction.texte("EDITEUR_PLACEABLE_NOM_DU_PIEGE_TEXT_AUCUN_PIEGE")
 	if not piege.nom.strip_edges().is_empty():
 		return piege.nom
 	if not piege.resource_path.is_empty():
 		return piege.resource_path.get_file().get_basename()
-	return Traduction.texte("(piège sans nom)")
+	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DU_PIEGE_TEXT_PIEGE_NOM")
 
 
 func _nom_de_l_effet(effet: EffetCapacite) -> String:
 	if effet == null:
-		return Traduction.texte("(effet vide)")
+		return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_VIDE")
 	if not effet.resource_path.is_empty():
 		return effet.resource_path.get_file().get_basename()
-	return Traduction.texte("(effet sans fichier)")
+	return Traduction.texte("EDITEUR_PLACEABLE_NOM_DE_L_EFFET_TEXT_EFFET_FICHIER")
 
 
 func _nom_de_la_creature(fiche: FicheEntite) -> String:
 	if fiche == null:
-		return Traduction.texte("(choisir une créature)")
+		return Traduction.texte("COMMON_CHOISIR_UNE_CREATURE_TEXT")
 	if not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
 	return fiche.resource_path.get_file().get_basename()

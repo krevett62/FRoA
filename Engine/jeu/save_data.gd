@@ -45,7 +45,7 @@ const VERSION_ACTUELLE: int = 3
 ## L'or de la partie.
 @export var gold: int = 0
 ## Les trois ressources de la partie (camp, bricolage, composantes de sort) : un dictionnaire clé → quantité,
-## clés de `GameConstants.RESSOURCES` (une clé absente vaut zéro).
+## clés des fiches `FicheRessource` (une clé absente vaut zéro).
 @export var ressources: Dictionary = {}
 ## Le système de règles de cette partie (d20 ou d100) : deux jeux partagent ce moteur, c'est donc une donnée
 ## de PARTIE. Une sauvegarde d'avant ce champ retombe sur la valeur par défaut (GameConstants).

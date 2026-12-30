@@ -34,18 +34,18 @@ static func get_paliers() -> Array[PalierCharge]:
 	# get_ratio). Sa seule règle de sac est INVENTAIRE_MAX_SRPG, que la fiche affiche.
 	if GameState.systeme_de_regles == GameConstants.SystemeRegles.SRPG:
 		var sans_encombrement: Array[PalierCharge] = [
-			_creer(0.0, Traduction.texte("Légère"), Traduction.texte("Aucun encombrement : ce jeu compte les objets, il ne les pèse pas.")),
+			_creer(0.0, Traduction.texte("COMMON_LEGERE_TEXT"), Traduction.texte("CHARGE_PALIERS_TEXT_AUCUN_ENCOMBREMENT")),
 		]
 		return sans_encombrement
 	if _paliers.is_empty() or _systeme_des_paliers != int(GameState.systeme_de_regles):
 		_systeme_des_paliers = int(GameState.systeme_de_regles)
 		_paliers = [
-			_creer(0.0, Traduction.texte("Légère"), Traduction.texte("Rien de trop lourd : ils marchent et se battent comme d'habitude.")),
-			_creer(1.0, Traduction.texte("Encombré"),
-				Traduction.texte("La charge pèse : le geste est moins sûr, et la marche use plus vite."),
+			_creer(0.0, Traduction.texte("COMMON_LEGERE_TEXT"), Traduction.texte("CHARGE_PALIERS_TEXT_RIEN_TROP")),
+			_creer(1.0, Traduction.texte("CHARGE_PALIERS_TEXT_ENCOMBRE"),
+				Traduction.texte("CHARGE_PALIERS_TEXT_CHARGE_PESE"),
 				_malus(GameConstants.get_malus_encombrement()), false, GameConstants.FATIGUE_ENCOMBRE),
-			_creer(get_ratio_surcharge(), Traduction.texte("Surchargé"),
-				Traduction.texte("Il faut se délester : sans quoi pas un pas de plus."),
+			_creer(get_ratio_surcharge(), Traduction.texte("CHARGE_PALIERS_TEXT_SURCHARGE"),
+				Traduction.texte("CHARGE_PALIERS_TEXT_FAUT_DELESTER"),
 				_malus(GameConstants.get_malus_surcharge()), true, GameConstants.FATIGUE_ENCOMBRE),
 		]
 	return _paliers
@@ -230,14 +230,14 @@ static func get_texte(perso: FicheEntite) -> String:
 	if get_systeme() == GameConstants.SystemeRegles.SRPG:
 		# Le SRPG dit « sur combien d'objets », pas « sur quel seuil » (voir INVENTAIRE_MAX_SRPG) : la même
 		# source de chiffres que sa fiche.
-		return "%d / %d objets — %s" % [
+		return Traduction.texte("CHARGE_TEXTE_TEXT_OBJETS") % [
 			int(get_charge(perso)), GameConstants.INVENTAIRE_MAX_SRPG, get_nom(perso)
 		]
 	if get_systeme() == GameConstants.SystemeRegles.D100:
-		return "%d / %d objets — %s" % [
+		return Traduction.texte("CHARGE_TEXTE_TEXT_OBJETS") % [
 			int(get_charge(perso)), int(get_seuil_surcharge(perso)), get_nom(perso)
 		]
-	return "%.1f / %.1f kg — %s" % [
+	return Traduction.texte("CHARGE_TEXTE_TEXT_KG") % [
 		get_charge(perso), get_seuil_surcharge(perso), get_nom(perso)
 	]
 
@@ -259,11 +259,11 @@ static func get_detail_des_paliers(perso: FicheEntite) -> String:
 		var bas := palier.ratio * seuil
 		var cout := palier.get_resume()
 		if palier.bloque_le_pas:
-			cout = Traduction.texte("immobilisé — il faut jeter des objets")
+			cout = Traduction.texte("CHARGE_DETAIL_DES_PALIERS_TEXT_IMMOBILISE_FAUT")
 		elif palier.multiplicateur_fatigue > 1.0 and Fatigue.est_geree():
 			# « la marche use plus vite » ne se dit que si le système gère la fatigue (le d100 l'ignore,
 			# voir Fatigue) : annoncer un coût que le jeu ne prélève pas serait pire que de se taire.
-			cout = Traduction.texte("%s, et la marche use %.1f fois plus vite") % [cout, palier.multiplicateur_fatigue]
+			cout = Traduction.texte("CHARGE_DETAIL_DES_PALIERS_TEXT_GEREE") % [cout, palier.multiplicateur_fatigue]
 		# PAS DE PARENTHÈSES QUAND IL N'Y A RIEN À DIRE : le palier de repos n'a aucun malus et s'écrit
 		# donc « Légère : jusqu'à 40,0 kg », sans « (aucun malus) ». C'est `PalierCharge.a_un_malus` qui
 		# tranche, jamais le texte.
@@ -273,15 +273,15 @@ static func get_detail_des_paliers(perso: FicheEntite) -> String:
 		if i + 1 < paliers.size():
 			var haut := paliers[i + 1].ratio * seuil
 			if is_zero_approx(bas):
-				lignes.append(Traduction.texte("%s : jusqu'à %s%s") % [
+				lignes.append(Traduction.texte("CHARGE_DETAIL_DES_PALIERS_TEXT_ZERO_APPROX") % [
 					palier.nom, _mesure(haut, perso), suffixe
 				])
 			else:
-				lignes.append(Traduction.texte("%s : de %s à %s%s") % [
+				lignes.append(Traduction.texte("CHARGE_DETAIL_DES_PALIERS_TEXT_2") % [
 					palier.nom, _mesure(bas, perso), _mesure(haut, perso), suffixe
 				])
 		else:
-			lignes.append(Traduction.texte("%s : au-delà de %s%s") % [
+			lignes.append(Traduction.texte("CHARGE_DETAIL_DES_PALIERS_TEXT_DELA") % [
 				palier.nom, _mesure(bas, perso), suffixe
 			])
 	return "\n".join(lignes)
@@ -294,8 +294,8 @@ static func get_detail_des_paliers(perso: FicheEntite) -> String:
 ## le souligné, qui tait l'avertissement de GDScript.
 static func _mesure(valeur: float, _perso: FicheEntite) -> String:
 	if get_systeme() == GameConstants.SystemeRegles.D100:
-		return Traduction.texte("%d objets") % int(valeur)
-	return Traduction.texte("%.1f kg") % valeur
+		return Traduction.texte("CHARGE_MESURE_TEXT_D100") % int(valeur)
+	return Traduction.texte("CHARGE_MESURE_TEXT_KG") % valeur
 
 
 ## Peut-il encore faire un pas ? Faux quand il est immobilisé : il faut jeter des objets avant.
@@ -312,7 +312,7 @@ static func get_multiplicateur_fatigue(perso: FicheEntite) -> float:
 static func get_message_blocage(perso: FicheEntite) -> String:
 	if perso == null or peut_se_deplacer(perso):
 		return ""
-	return Traduction.texte("%s est immobilisé par sa charge (%s) : il faut jeter des objets pour avancer.") % [
+	return Traduction.texte("CHARGE_MESSAGE_BLOCAGE_TEXT") % [
 		perso.nom, get_texte(perso)
 	]
 

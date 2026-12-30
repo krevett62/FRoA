@@ -116,9 +116,9 @@ static func get_boutiques(site: FicheSite) -> Array[FicheBoutique]:
 static func _point_de_vente(site: FicheSite) -> FicheBoutique:
 	var fiche := FicheBoutique.new()
 	fiche.id = "%s%s" % [site.id, SUFFIXE_POINT_DE_VENTE]
-	fiche.nom = Traduction.texte("Étal de %s") % site.get_titre()
+	fiche.nom = Traduction.texte("MARCHE_POINT_DE_VENTE_TEXT_ETAL") % site.get_titre()
 	fiche.site_id = site.id
-	fiche.description = Traduction.texte("Un étal de fortune : %s n'a pas de marchand, mais on y vend ce qu'on rapporte.") % site.get_titre()
+	fiche.description = Traduction.texte("MARCHE_POINT_DE_VENTE_TEXT_ETAL_FORTUNE") % site.get_titre()
 	# Aucun réassort à programmer : sa marchandise vient des joueurs.
 	fiche.restock_time = 0.0
 	return fiche
@@ -158,22 +158,22 @@ static func acheter(modele: FicheItem, or_disponible: int) -> Dictionary:
 	var resultat := { "succes": false, "message": "", "cout": 0, "item": null }
 
 	if modele == null:
-		resultat.message = Traduction.texte("Cet objet n'existe pas.")
+		resultat.message = Traduction.texte("COMMON_CET_OBJET_N_EXISTE_PAS_TEXT")
 		return resultat
 
 	var cout := prix_achat(modele)
 	if cout <= 0:
-		resultat.message = Traduction.texte("%s n'est pas à vendre.") % modele.get_nom_affiche()
+		resultat.message = Traduction.texte("BOUTIQUE_ACHETER_TEXT_COUT") % modele.get_nom_affiche()
 		return resultat
 
 	resultat.cout = cout
 	if or_disponible < cout:
-		resultat.message = Traduction.texte("Il manque %d po pour %s.") % [cout - or_disponible, modele.get_nom_affiche()]
+		resultat.message = Traduction.texte("BOUTIQUE_ACHETER_TEXT_OR_DISPONIBLE") % [cout - or_disponible, modele.get_nom_affiche()]
 		return resultat
 
 	resultat.succes = true
 	resultat.item = modele.creer_copie()
-	resultat.message = Traduction.texte("%s : acheté pour %d po.") % [modele.get_nom_affiche(), cout]
+	resultat.message = Traduction.texte("BOUTIQUE_ACHETER_TEXT_ACHETE_PO") % [modele.get_nom_affiche(), cout]
 	return resultat
 
 
@@ -182,13 +182,13 @@ static func vendre(item: FicheItem) -> Dictionary:
 	var resultat := { "succes": false, "message": "", "gain": 0 }
 
 	if not peut_vendre(item):
-		resultat.message = Traduction.texte("Ce marchand ne reprend pas cet objet.")
+		resultat.message = Traduction.texte("MARCHE_VENDRE_TEXT_MARCHAND_REPREND")
 		return resultat
 
 	var gain := prix_vente(item)
 	resultat.succes = true
 	resultat.gain = gain
-	resultat.message = Traduction.texte("%s : vendu pour %d po.") % [item.get_nom_affiche(), gain]
+	resultat.message = Traduction.texte("BOUTIQUE_VENDRE_TEXT_VENDU_PO") % [item.get_nom_affiche(), gain]
 	# La quête : une vente de plus, pour son prix (voir `Quetes.signaler`). Un objet qui ne vaut rien ne compte
 	# pas : le guichet l'ignore (une valeur nulle n'avance aucun objectif).
 	Quetes.signaler(int(GameConstants.TypeObjectif.COMMERCE), "", float(gain))

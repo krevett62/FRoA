@@ -429,9 +429,9 @@ static func resoudre_une_invocation(ecran: Node, lanceur: FicheEntite, effet: Ef
 	if nes <= 0:
 		return phrases
 	if nes == 1:
-		phrases.append(Traduction.texte("%s apparaît") % modele.nom)
+		phrases.append(Traduction.texte("PATRON_IA_INVOCATION_TEXT_APPARAIT") % modele.nom)
 	else:
-		phrases.append(Traduction.texte("%d %s apparaissent") % [nes, modele.nom])
+		phrases.append(Traduction.texte("PATRON_IA_INVOCATION_TEXT_SINON") % [nes, modele.nom])
 	return phrases
 
 
@@ -477,13 +477,13 @@ static func _invoquer_sans_hasard(combat: Node, monstre: FicheEntite, nom_de_la_
 ## GameScripts.bas:819 — « <nom> is growing a xanafalgue from its body! » : 75 % par tour, en 2e ou 3e place.
 static func _igglanova(combat: Node, monstre: FicheEntite) -> bool:
 	return await _invoquer_par_hasard(combat, monstre, "Xanafalgue",
-		Traduction.texte("%s fait pousser un xanafalgue de son corps !"), 75)
+		Traduction.texte("PATRON_IA_IGGLANOVA_TEXT"), 75)
 
 
 ## GameScripts.bas:854 — la même chose en gicefalgue : c'est tout ce qui sépare les deux sœurs.
 static func _gilguenova(combat: Node, monstre: FicheEntite) -> bool:
 	return await _invoquer_par_hasard(combat, monstre, "Gicefalgue",
-		Traduction.texte("%s fait pousser un gicefalgue de son corps !"), 75)
+		Traduction.texte("PATRON_IA_GILGUENOVA_TEXT"), 75)
 
 
 ## LE CŒUR D'UNE FUSION — les cinq patrons de ce moule ne diffèrent que par deux mots : le script que
@@ -520,7 +520,7 @@ static func _fusion(combat: Node, monstre: FicheEntite, script_du_pendant: Strin
 		# Une donnée manquante ne doit pas tuer les deux parents pour rien : on ne fusionne pas, et le
 		# monstre joue son tour normalement.
 		return false
-	await dire(combat, Traduction.texte("%s et %s fusionnent !") % [monstre.nom, pendant.nom])
+	await dire(combat, Traduction.texte("PATRON_IA_FUSION_TEXT") % [monstre.nom, pendant.nom])
 	_consommer(combat, monstre)
 	_consommer(combat, pendant)
 	# La forme obtenue prend la place du premier des deux — le « GetLine("Enemy") + 1 » du classeur, la
@@ -588,7 +588,7 @@ static func _infant_worm(combat: Node, monstre: FicheEntite) -> bool:
 	var ver := _monstre("Sand Worm")
 	if ver == null:
 		return false
-	await dire(combat, Traduction.texte("%s se transforme en ver des sables !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_INFANT_WORM_TEXT") % monstre.nom)
 	_consommer(combat, monstre)
 	# La première place, qui est la sienne puisqu'il est le dernier vivant : la métamorphose se pose À SA
 	# PLACE — sa place de la ligne, ou ses cases sur une grille (voir la porte de l'écran).
@@ -629,15 +629,15 @@ static func _la_bande_est_commande(combat: Node) -> bool:
 static func _floatmine(combat: Node, monstre: FicheEntite) -> bool:
 	if DiceUtils.random_int(1, 100) < 75 and not _la_bande_est_commande(combat):
 		var cible := cible_du_groupe(combat)
-		await dire(combat, Traduction.texte("%s explose sur %s !") % [
-			monstre.nom, cible.nom if cible != null else Traduction.texte("son adversaire")])
+		await dire(combat, Traduction.texte("PATRON_IA_FLOATMINE_TEXT_EXPLOSE") % [
+			monstre.nom, cible.nom if cible != null else Traduction.texte("PATRON_IA_FLOATMINE_TEXT_ADVERSAIRE")])
 		var visees: Array[FicheEntite] = []
 		if cible != null:
 			visees = [cible] as Array[FicheEntite]
 		await lancer_pouvoir(combat, monstre, "Explosion", visees)
 		retirer_du_plateau(combat, monstre)
 		return true
-	await dire(combat, Traduction.texte("%s attend.") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_FLOATMINE_TEXT_ATTEND") % monstre.nom)
 	return true
 
 
@@ -652,15 +652,15 @@ static func _floatmine(combat: Node, monstre: FicheEntite) -> bool:
 static func _vorpalsphere(combat: Node, monstre: FicheEntite) -> bool:
 	if DiceUtils.random_int(1, 100) < 75:
 		var cible := cible_du_groupe(combat)
-		await dire(combat, Traduction.texte("%s explose sur %s !") % [
-			monstre.nom, cible.nom if cible != null else Traduction.texte("son adversaire")])
+		await dire(combat, Traduction.texte("PATRON_IA_FLOATMINE_TEXT_EXPLOSE") % [
+			monstre.nom, cible.nom if cible != null else Traduction.texte("PATRON_IA_FLOATMINE_TEXT_ADVERSAIRE")])
 		var visees: Array[FicheEntite] = []
 		if cible != null:
 			visees = [cible] as Array[FicheEntite]
 		await lancer_pouvoir(combat, monstre, "Cyanicbomb", visees)
 		retirer_du_plateau(combat, monstre)
 		return true
-	await dire(combat, Traduction.texte("%s attend.") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_FLOATMINE_TEXT_ATTEND") % monstre.nom)
 	return true
 
 
@@ -686,12 +686,12 @@ static func _vorpalsphere(combat: Node, monstre: FicheEntite) -> bool:
 ## `_la_bande_est_commande`. Les deux mines meurent dans l'explosion, et sans XP (les quatre zéros de la
 ## fin). Le message du classeur est « send a detonation command! », le « send » sans S est de lui.
 static func _commandball(combat: Node, monstre: FicheEntite) -> bool:
-	if await _invoquer_sans_hasard(combat, monstre, "Floatmine", Traduction.texte("%s émet un avertissement !")):
+	if await _invoquer_sans_hasard(combat, monstre, "Floatmine", Traduction.texte("PATRON_IA_COMMANDBALL_TEXT_EMET_AVERTISSEMENT")):
 		return true
 	if not _la_bande_est_commande(combat):
 		return false
 	var mines := les_monstres_vivants(combat)
-	await dire(combat, Traduction.texte("%s envoie un ordre de détonation !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_COMMANDBALL_TEXT_ENVOIE_ORDRE") % monstre.nom)
 	await lancer_pouvoir(combat, monstre, "Detonation", les_joueurs(combat))
 	_consommer(combat, mines[1])
 	_consommer(combat, mines[2])
@@ -701,7 +701,7 @@ static func _commandball(combat: Node, monstre: FicheEntite) -> bool:
 ## GameScripts.bas:1168 — la tour : exactement le commandeur, sans le « Else ». Elle pose ses mines et n'en
 ## fait rien d'autre.
 static func _tower(combat: Node, monstre: FicheEntite) -> bool:
-	return await _invoquer_sans_hasard(combat, monstre, "Floatmine", Traduction.texte("%s émet un avertissement !"))
+	return await _invoquer_sans_hasard(combat, monstre, "Floatmine", Traduction.texte("PATRON_IA_COMMANDBALL_TEXT_EMET_AVERTISSEMENT"))
 
 
 ## GameScripts.bas:1202 — la lampe à rayons : un SatMinion, un deuxième, puis le canon à charge sur toute
@@ -724,14 +724,14 @@ static func _tower(combat: Node, monstre: FicheEntite) -> bool:
 ## Le canon ne tue pas les SatMinion : contrairement aux mines du commandeur, le classeur ne touche pas à
 ## leurs PV ici. La lampe tire, et sa suite reste debout pour le tour suivant.
 static func _craytube(combat: Node, monstre: FicheEntite) -> bool:
-	if await _invoquer_sans_hasard(combat, monstre, "SatMinion", Traduction.texte("%s émet un avertissement !")):
+	if await _invoquer_sans_hasard(combat, monstre, "SatMinion", Traduction.texte("PATRON_IA_COMMANDBALL_TEXT_EMET_AVERTISSEMENT")):
 		return true
 	if not _est_en_tete(combat, monstre):
 		return false
 	var suite := les_monstres_vivants(combat)
 	if suite.size() < 3 or not suite[1].nom.contains("SatMinion") or not suite[2].nom.contains("SatMinion"):
 		return false
-	await dire(combat, Traduction.texte("%s utilise son canon à charge !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_CRAYTUBE_TEXT_UTILISE_CANON") % monstre.nom)
 	await lancer_pouvoir(combat, monstre, "ChargeCanon", les_joueurs(combat))
 	return true
 ##     SC_Juza = False
@@ -745,7 +745,7 @@ static func _craytube(combat: Node, monstre: FicheEntite) -> bool:
 ## sépare des bombes, qui consomment toujours. Le pourcentage de PV est lu AVANT le jet.
 static func _juza(combat: Node, monstre: FicheEntite) -> bool:
 	if pourcentage_de_pv(monstre) <= 25 and DiceUtils.random_int(1, 100) <= 70:
-		await dire(combat, Traduction.texte("%s utilise Forceflash sur toute l'équipe !") % monstre.nom)
+		await dire(combat, Traduction.texte("PATRON_IA_JUZA_TEXT") % monstre.nom)
 		await lancer_pouvoir(combat, monstre, "Forceflash", les_joueurs(combat))
 		return true
 	return false
@@ -775,19 +775,19 @@ static func _zio(combat: Node, monstre: FicheEntite) -> bool:
 	if lire_une_stat(monstre, "force") >= 255:
 		if a_le_drapeau(monstre, 2):
 			var cible := cible_du_groupe(combat)
-			await dire(combat, Traduction.texte("%s lance une vague d'énergie noire sur %s !") % [
-				monstre.nom, cible.nom if cible != null else Traduction.texte("son adversaire")])
+			await dire(combat, Traduction.texte("PATRON_IA_ZIO_TEXT_LANCE_VAGUE") % [
+				monstre.nom, cible.nom if cible != null else Traduction.texte("PATRON_IA_FLOATMINE_TEXT_ADVERSAIRE")])
 			var visees: Array[FicheEntite] = []
 			if cible != null:
 				visees = [cible] as Array[FicheEntite]
-			await lancer_pouvoir(combat, monstre, Traduction.texte("Black wave (powered)"), visees)
+			await lancer_pouvoir(combat, monstre, Traduction.texte("PATRON_IA_ZIO_TEXT_BLACK_WAVE"), visees)
 		else:
-			await dire(combat, Traduction.texte("%s invoque la puissance de Dark Force !") % monstre.nom)
+			await dire(combat, Traduction.texte("PATRON_IA_ZIO_TEXT_SINON") % monstre.nom)
 			poser_le_drapeau(monstre, 2)
 		return true
 	if not a_le_drapeau(monstre, 1):
-		await dire(combat, Traduction.texte("%s érige sa barrière magique !") % monstre.nom)
-		await lancer_pouvoir(combat, monstre, Traduction.texte("Magic barrier"), [monstre] as Array[FicheEntite])
+		await dire(combat, Traduction.texte("PATRON_IA_ZIO_TEXT_ERIGE_SA") % monstre.nom)
+		await lancer_pouvoir(combat, monstre, Traduction.texte("PATRON_IA_ZIO_TEXT_MAGIC_BARRIER"), [monstre] as Array[FicheEntite])
 		poser_le_drapeau(monstre, 1)
 		return true
 	return false
@@ -829,7 +829,7 @@ static func _xeathoul(combat: Node, monstre: FicheEntite) -> bool:
 	if deuxieme.script_ia.strip_edges() != "SC_Xeathoul" \
 			or troisieme.script_ia.strip_edges() != "SC_Xeathoul":
 		return false
-	await dire(combat, Traduction.texte("Les Xe-A-Thoul combinent leur puissance en une attaque d'éclair !"))
+	await dire(combat, Traduction.texte("PATRON_IA_XEATHOUL_TEXT"))
 	poser_le_drapeau(deuxieme, 1)
 	poser_le_drapeau(troisieme, 1)
 	await lancer_pouvoir(combat, monstre, "Thunderblast", les_joueurs(combat))
@@ -854,7 +854,7 @@ static func _lashiec(combat: Node, monstre: FicheEntite) -> bool:
 		return false
 	if pourcentage_de_pv(monstre) > 25:
 		return false
-	await dire(combat, Traduction.texte("%s utilise Renforce sur lui-même !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_LASHIEC_TEXT") % monstre.nom)
 	# « ApplyPower(i, i, …) » : la cible, c'est LUI (le patron se renforce, il ne frappe personne).
 	await lancer_pouvoir(combat, monstre, "Reinforce", [monstre] as Array[FicheEntite])
 	poser_le_drapeau(monstre, 1)
@@ -891,7 +891,7 @@ static func _prendre_une_nouvelle_forme(combat: Node, monstre: FicheEntite,
 	var forme := _monstre(nom_de_la_forme)
 	if forme == null:
 		return false
-	await dire(combat, Traduction.texte("%s prend une nouvelle forme !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_PRENDRE_UNE_NOUVELLE_FORME_TEXT") % monstre.nom)
 	# La nouvelle forme se pose à sa place : sur la ligne, la sienne ; sur la grille, ses cases.
 	combat.remplacer_par(monstre, forme)
 	return true
@@ -943,6 +943,6 @@ static func _frightful_presence(combat: Node, monstre: FicheEntite) -> bool:
 	if pouvoir == null:
 		return false
 	poser_le_drapeau(monstre, 1)
-	await dire(combat, Traduction.texte("%s dévoile sa présence terrifiante !") % monstre.nom)
+	await dire(combat, Traduction.texte("PATRON_IA_FRIGHTFUL_PRESENCE_TEXT") % monstre.nom)
 	await combat.lancer_et_annoncer(monstre, pouvoir, les_joueurs(combat))
 	return false

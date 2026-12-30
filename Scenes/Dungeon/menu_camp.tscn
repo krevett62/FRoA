@@ -63,7 +63,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("2_police")
 theme_override_font_sizes/font_size = 36
-text = "Camp"
+text = "COMMON_CAMP_TEXT"
 
 [node name="LabelContexte" type="Label" parent="Centre/Panneau/VBox"]
 layout_mode = 2
@@ -73,12 +73,12 @@ text = ""
 [node name="LabelRepos" type="Label" parent="Centre/Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
-text = "Un camp de fortune rend les réserves, pas les blessures."
+text = "CAMP_REPOS_TEXT"
 autowrap_mode = 3
 
 [node name="BtnCamper" type="Button" parent="Centre/Panneau/VBox"]
 layout_mode = 2
-text = "Camper (repos de fortune)"
+text = "CAMP_CAMPER_TEXT"
 
 [node name="Separateur" type="HSeparator" parent="Centre/Panneau/VBox"]
 layout_mode = 2
@@ -86,7 +86,7 @@ layout_mode = 2
 [node name="LabelSortsTitre" type="Label" parent="Centre/Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Sorts à préparer pour la sortie"
+text = "CAMP_SORTS_TITRE_TITLE"
 
 [node name="ScrollSorts" type="ScrollContainer" parent="Centre/Panneau/VBox"]
 custom_minimum_size = Vector2(0, 200)
@@ -104,7 +104,7 @@ layout_mode = 2
 [node name="LabelObjetsTitre" type="Label" parent="Centre/Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Objets utilisables au camp"
+text = "CAMP_OBJETS_TITRE_TITLE"
 
 [node name="ScrollObjets" type="ScrollContainer" parent="Centre/Panneau/VBox"]
 custom_minimum_size = Vector2(0, 240)
@@ -122,7 +122,7 @@ layout_mode = 2
 [node name="LabelOrdreTitre" type="Label" parent="Centre/Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Ordre de l'équipe (la première ligne attire les coups)"
+text = "CAMP_ORDRE_TITRE_TITLE"
 
 [node name="ListeOrdre" type="VBoxContainer" parent="Centre/Panneau/VBox"]
 layout_mode = 2
@@ -130,7 +130,7 @@ theme_override_constants/separation = 2
 
 [node name="BtnSauvegarder" type="Button" parent="Centre/Panneau/VBox"]
 layout_mode = 2
-text = "Sauvegarder"
+text = "COMMON_SAUVEGARDER_TEXT"
 
 [node name="LabelMessage" type="Label" parent="Centre/Panneau/VBox"]
 custom_minimum_size = Vector2(0, 64)
@@ -140,4 +140,4 @@ autowrap_mode = 3
 
 [node name="BtnFermer" type="Button" parent="Centre/Panneau/VBox"]
 layout_mode = 2
-text = "Fermer le camp"
+text = "CAMP_FERMER_TEXT"

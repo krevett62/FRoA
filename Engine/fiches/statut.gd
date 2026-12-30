@@ -28,7 +28,7 @@ func _validate_property(propriete: Dictionary) -> void:
 ## L'identifiant de l'état (le slug) : celui que les données écrivent (« poison », « sleep »…).
 @export var id: String = ""
 ## Le nom que le joueur lit.
-@export var nom: String = Traduction.texte("État")
+@export var nom: String = Traduction.texte("STATUT_VALIDATE_PROPERTY_TEXT")
 ## Sigle de 2 à 3 lettres pour les pastilles des cartes de héros (« POI », « BEN ») :
 ## c'est tout ce qui tient sur une vignette de 200 px.
 @export var sigle: String = "???"
@@ -183,7 +183,7 @@ func _validate_property(propriete: Dictionary) -> void:
 
 ## Polarité, telle qu'elle s'écrit dans un journal ou une infobulle.
 func get_polarite_texte() -> String:
-	return "favorable" if positif else "subi"
+	return Traduction.texte("COMMON_FAVORABLE_TEXT") if positif else Traduction.texte("COMMON_SUBI_TEXT")
 
 
 ## Résumé lisible des effets (« défense +1, toutes les caractéristiques +1 »), pour
@@ -198,11 +198,11 @@ func get_resume() -> String:
 			# Le RYTHME vient de l'état : « par tour » pour un poison, « toutes les 6 h » pour une
 			# maladie — et la cible est nommée, sans quoi une maladie rongeant la Force s'annoncerait « PV ».
 			var rythme := (
-				Traduction.texte("toutes les %s") % FicheEntite.get_texte_heures(periode_heures)
-				if periode_heures > 0.0 else Traduction.texte("par tour")
+				Traduction.texte("STATUT_RESUME_TEXT_2") % FicheEntite.get_texte_heures(periode_heures)
+				if periode_heures > 0.0 else Traduction.texte("STATUT_RESUME_TEXT_TOUR")
 			)
 			var cible := (
-				Traduction.texte("dégâts") if effet.type == GameConstants.Effect.DAMAGE
+				Traduction.texte("COMMON_DEGATS_TEXT_2") if effet.type == GameConstants.Effect.DAMAGE
 				else GameConstants.get_nom_cible_effet(effet.cible_stat)
 			)
 			morceaux.append("%s %s %s" % [
@@ -213,17 +213,17 @@ func get_resume() -> String:
 			GameConstants.get_nom_cible_effet(effet.cible_stat), _valeur_texte(effet)
 		])
 	if morceaux.is_empty():
-		return Traduction.texte("aucun effet")
+		return Traduction.texte("STATUT_RESUME_TEXT_EMPTY")
 	# Le jet qui résiste au tic s'annonce ici : le type est celui du d20, la caractéristique celui du
 	# d100 — deux écritures du même réglage.
 	if resiste_au_tic and jet_seuil > 0:
 		if jet_sauvegarde != GameConstants.TypeSauvegarde.AUCUNE:
-			morceaux.append(Traduction.texte("sauvegarde de %s DD %d à chaque tic") % [
+			morceaux.append(Traduction.texte("STATUT_RESUME_TEXT_AUCUNE") % [
 				str(ReglesD20.NOMS_DE_SAUVEGARDE.get(jet_sauvegarde, "vigueur")).capitalize(), jet_seuil,
 			])
 		else:
 			var cle := jet_stat if not jet_stat.is_empty() else "constitution"
-			morceaux.append(Traduction.texte("jet de %s à %d %% à chaque tic") % [cle.capitalize(), jet_seuil])
+			morceaux.append(Traduction.texte("STATUT_RESUME_TEXT_SINON") % [cle.capitalize(), jet_seuil])
 	return ", ".join(morceaux)
 
 

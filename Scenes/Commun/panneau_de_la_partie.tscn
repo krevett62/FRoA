@@ -34,7 +34,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_vecna")
 theme_override_font_sizes/font_size = 22
-text = "Lieu inconnu"
+text = "PANNEAU_LIEU_TEXT_2"
 autowrap_mode = 3
 
 [node name="LabelGold" type="Label" parent="VBoxInfo"]
@@ -44,7 +44,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_vecna")
 theme_override_font_sizes/font_size = 26
-text = "Or : 0 po"
+text = "COMMON_OR_0_PO_TEXT"
 autowrap_mode = 3
 
 [node name="LabelTemps" type="Label" parent="VBoxInfo"]
@@ -53,7 +53,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_vecna")
 theme_override_font_sizes/font_size = 22
-text = "Jour 1 — 8 h (matin)"
+text = "COMMON_JOUR_1_8_H_MATIN_TEXT"
 autowrap_mode = 3
 
 [node name="LabelEquipeActive" type="Label" parent="VBoxInfo"]
@@ -63,7 +63,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_vecna")
 theme_override_font_sizes/font_size = 22
-text = "Aucune équipe active sélectionnée"
+text = "PANNEAU_EQUIPE_ACTIVE_TEXT"
 autowrap_mode = 3
 
 [node name="LabelSauvegarde" type="Label" parent="VBoxInfo"]
@@ -73,5 +73,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("2_vecna")
 theme_override_font_sizes/font_size = 18
-text = "Aucune partie en cours"
+text = "COMMON_AUCUNE_PARTIE_EN_COURS_TEXT"
 autowrap_mode = 3

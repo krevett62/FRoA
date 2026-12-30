@@ -1,216 +1,41 @@
 class_name DefinitionsPersonnage
 
-## Les définitions du moteur : les classes, les races et les tables d'archétypes.
+## Les définitions du moteur : les classes et les races, lues dans les dossiers nommés par la configuration.
 ##
 ## La CLASSE décide de ce qu'elle fait — sa magie (mana ou emplacements de sorts), sa mémorisation, ses
-## progressions, son plafond de niveau, ses prérequis. Ce qui est ÉCRIT dans Resources/Classes REMPLACE ce que
-## le code construit (« LES RESSOURCES PRENNENT LA PRIORITÉ SUR LE CODE », plus bas), et une race n'a que ce
-## que SON fichier déclare. Il n'y a donc aucun réglage global de style : un jeu à emplacements et un jeu à
-## mana cohabitent dans le même dossier, et c'est la classe choisie qui décide.
+## progressions, son plafond de niveau, ses prérequis — et une race n'a que ce que SON fichier déclare. Les
+## ressources de Resources/Classes et Resources/Races sont la SEULE source : il n'y a aucun repli fabriqué par
+## le code. Un dossier vide ou absent est une erreur de configuration, signalée ; une classe ou une race sans
+## ressource dans les dossiers lus n'a aucune définition.
+##
+## Il n'y a donc aucun réglage global de style : un jeu à emplacements et un jeu à mana cohabitent dans le même
+## dossier, et c'est la classe choisie qui décide.
 ##
 ## La seule règle qui reste à la PARTIE est la montée de niveau : ConfigurationPartie.mode_montee (voir
 ## GameConstants.ModeMontee, lu par `get_mode_montee`).
 
-enum Archetype { NEUTRE, MARTIAL, EXPERT, ARCANE, DIVIN, HYBRIDE, MONSTRE }
 
-## Tables d'archétype du CODE (voir `_construire_les_tables`) : la progression par archétype, qu'une classe
-## du disque remplace par ses propres nombres. Clés : de_vie, attaque, sauvegardes, mana, vigueur,
-## emplacements, style_magie, memorisation, pv_bonus_constitution.
-static var _tables_archetypes: Dictionary = {}
-## La définition EFFECTIVE (celle que le jeu utilise) et sa version « code seul » — le DÉFAUT
-## qu'une ressource du disque vient remplacer. Les deux sont remplies à chaque construction ;
-## `get_classe()` rend la première, `get_classe_du_code()` la seconde.
+## La définition EFFECTIVE (celle que le jeu utilise) et sa version « code seul » n'existe plus :
+## les ressources des dossiers de la configuration sont la SEULE source des classes et des races.
+## Un identifiant absent du dossier n'a donc aucune définition — jamais un repli fabriqué par le code.
 static var _classes: Dictionary = {}
 static var _races: Dictionary = {}
-static var _classes_code: Dictionary = {}
-static var _races_code: Dictionary = {}
 static var _construit: bool = false
 
 
-## ==============================================================================
-## CLASSE / RACE : ARCHÉTYPE ET DÉTAILS
-## ==============================================================================
-
-## Archétype de chaque classe : c'est lui qui décide de la forme de la progression.
-const ARCHETYPE_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.GUERRIER: Archetype.MARTIAL,
-	GameConstants.Classes.VOLEUR: Archetype.EXPERT,
-	GameConstants.Classes.MAGE: Archetype.ARCANE,
-	GameConstants.Classes.CLERC: Archetype.DIVIN,
-	GameConstants.Classes.BARBARE: Archetype.MARTIAL,
-	GameConstants.Classes.PALADIN: Archetype.HYBRIDE,
-	GameConstants.Classes.RODEUR: Archetype.HYBRIDE,
-	GameConstants.Classes.BARDE: Archetype.EXPERT,
-	GameConstants.Classes.SAMURAI: Archetype.MARTIAL,
-	GameConstants.Classes.NINJA: Archetype.EXPERT,
-	GameConstants.Classes.BISHOP: Archetype.HYBRIDE,
-	GameConstants.Classes.MOINE: Archetype.MARTIAL,
-	GameConstants.Classes.DRUIDE: Archetype.DIVIN,
-	GameConstants.Classes.SORCIER: Archetype.ARCANE,
-	GameConstants.Classes.MONSTRE: Archetype.MONSTRE,
-	GameConstants.Classes.ALL: Archetype.NEUTRE,
-	## Les classes du d100 (feuille « XP table » de CampaignPS4) : l'archétype ne leur donne que les tables
-	## du d20 (attaque, sauvegardes, réserves), leur vraie progression étant la CROISSANCE (voir
-	## CROISSANCE_D100_PAR_CLASSE). Les noms sont ceux des héros de la feuille.
-	GameConstants.Classes.CHAZ: Archetype.MARTIAL,
-	GameConstants.Classes.ALYS: Archetype.EXPERT,
-	GameConstants.Classes.RIKA: Archetype.HYBRIDE,
-	GameConstants.Classes.GRYZ: Archetype.MARTIAL,
-	GameConstants.Classes.RUNE: Archetype.ARCANE,
-	GameConstants.Classes.RAJA: Archetype.DIVIN,
-	GameConstants.Classes.HAHN: Archetype.ARCANE,
-	GameConstants.Classes.KYRA: Archetype.ARCANE,
-	GameConstants.Classes.WREN: Archetype.MARTIAL,
-	GameConstants.Classes.DEMI: Archetype.HYBRIDE,
-	GameConstants.Classes.MINION: Archetype.MONSTRE,
-	GameConstants.Classes.ELITE: Archetype.MONSTRE,
-	GameConstants.Classes.CHAMPION: Archetype.MONSTRE,
-	GameConstants.Classes.CASTER: Archetype.MONSTRE,
-	GameConstants.Classes.BOSS: Archetype.MONSTRE,
-	## Les trois monstres du d20, un par ÉDITION (voir GameConstants.EditionD20) : archétype MONSTRE, donc
-	## aucune table d'attaque ni de sauvegardes (les nombres du bestiaire sont écrits) — c'est l'édition qui
-	## dit ce que le niveau ajoute.
-}
-
-## Détails propres à la classe : prérequis de caractéristiques (0 = aucune exigence).
-## Les noms de statistiques sont ceux de FicheEntite.get_stat_totale().
-const EXIGENCES_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.GUERRIER: { "force": 13 },
-	GameConstants.Classes.VOLEUR: { "dexterite": 13 },
-	GameConstants.Classes.MAGE: { "intelligence": 13 },
-	GameConstants.Classes.CLERC: { "sagesse": 13 },
-	GameConstants.Classes.BARBARE: { "force": 12, "constitution": 12 },
-	GameConstants.Classes.PALADIN: { "force": 12, "sagesse": 12, "chance": 12 },
-	GameConstants.Classes.RODEUR: { "force": 12, "dexterite": 12, "sagesse": 12 },
-	GameConstants.Classes.BARDE: { "dexterite": 12, "intelligence": 12 },
-	GameConstants.Classes.SAMURAI: { "force": 12, "dexterite": 12, "intelligence": 12 },
-	GameConstants.Classes.NINJA: { "dexterite": 12, "chance": 14 },
-	GameConstants.Classes.BISHOP: { "intelligence": 13, "sagesse": 13 },
-	GameConstants.Classes.MOINE: { "dexterite": 13, "sagesse": 13 },
-	GameConstants.Classes.DRUIDE: { "sagesse": 12 },
-	GameConstants.Classes.SORCIER: { "intelligence": 12, "constitution": 12 },
-	GameConstants.Classes.MONSTRE: {},
-	GameConstants.Classes.ALL: {}
-}
-
-## Le style de magie, la mémorisation et les réserves appartiennent à `DefinitionClasse` (`style_magie`,
-## `memorisation_requise`, `mana`, `emplacements`) : la classe décide de ce qu'elle fait, et rien ne la
-## réécrit après coup.
-
-## ==============================================================================
-## COMPÉTENCES ET SYSTÈME DE RÈGLES : CE QUE LA CLASSE ET LA RACE DONNENT AUX PERSONNAGES
-## ==============================================================================
-## Les compétences sont des BONUS (voir FicheEntite.get_bonus_competence) : volontairement généreux, parce
-## qu'un test se joue « d20 + modificateur + bonus » et qu'un personnage sans bonus n'est qu'un d20 nu.
-
-## Base par ARCHÉTYPE (il ne dépend que de la classe : un voleur reste un voleur).
-const COMPETENCES_PAR_ARCHETYPE: Dictionary = {
-	Archetype.NEUTRE: {},
-	Archetype.MARTIAL: {}, #{ "perception": 1 },
-	Archetype.EXPERT: {}, #{ "crochetage": 3, "desamorcage": 3, "perception": 2 },
-	Archetype.ARCANE: {}, #{ "perception": 1 },
-	Archetype.DIVIN: {}, #{ "perception": 2 },
-	Archetype.HYBRIDE: {}, #{ "perception": 1, "crochetage": 1 },
-	Archetype.MONSTRE: {}
-}
-
-## Retouches par CLASSE, AJOUTÉES à celles de l'archétype (le voleur et le ninja sont deux
-## experts, mais le ninja grimpe aux murs). Une classe absente d'ici n'est pas retouchée.
-const COMPETENCES_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.VOLEUR: {}, #{ "crochetage": 2, "desamorcage": 2 },
-	GameConstants.Classes.NINJA: {}, #{ "crochetage": 1, "perception": 1 },
-	GameConstants.Classes.BARDE: {}, #{ "perception": 1 },
-	GameConstants.Classes.RODEUR: {}, #{ "perception": 1 },
-	GameConstants.Classes.MOINE: {}, #{ "perception": 1 },
-	GameConstants.Classes.BARBARE: {}, #{ "perception": 1 },
-	GameConstants.Classes.DRUIDE: {} #{ "perception": 1 }
-}
-
-## La liste des compétences que chaque archétype enseigne, et comment il les transmet. Les identifiants sont
-## ceux du catalogue commun (GameConstants.COMPETENCES) :
-##   `liste`        : ce que la classe a le droit de monter ;
-##   `points`       : les POINTS PAR NIVEAU de la 3e édition (le premier niveau en vaut quatre) ;
-##   `maitrisables` : le nombre de compétences à CHOISIR à la création, 4e et 5e éditions.
-## C'est de l'ÉQUILIBRAGE, pas de la mécanique. Un archétype sans entrée (le monstre) n'enseigne rien.
-const COMPETENCES_DE_CLASSE_PAR_ARCHETYPE: Dictionary = {
-	Archetype.NEUTRE: {
-		"liste": ["investigation", "perception", "connaissances"], "points": 2, "maitrisables": 2
-	},
-	Archetype.MARTIAL: {
-		"liste": ["athletisme", "acrobaties", "perception", "survie", "personnalite"],
-		"points": 2, "maitrisables": 3
-	},
-	Archetype.EXPERT: {
-		"liste": [
-			"acrobaties", "crochetage", "discretion", "investigation", "perception", "personnalite"
-		],
-		"points": 6, "maitrisables": 5
-	},
-	Archetype.ARCANE: {
-		"liste": ["connaissances", "investigation", "perception", "personnalite"],
-		"points": 2, "maitrisables": 3
-	},
-	Archetype.DIVIN: {
-		"liste": ["connaissances", "medecine", "perception", "personnalite", "survie"],
-		"points": 2, "maitrisables": 4
-	},
-	Archetype.HYBRIDE: {
-		"liste": [
-			"acrobaties", "athletisme", "connaissances", "perception", "personnalite", "survie"
-		],
-		"points": 4, "maitrisables": 4
-	},
-	Archetype.MONSTRE: {}
-}
-
-## Retouches par CLASSE, qui REMPLACENT entièrement l'entrée de l'archétype (mêmes clés : "liste", "points",
-## "maitrisables"). Une classe absente garde ce que son archétype lui donne.
-const COMPETENCES_DE_CLASSE_PAR_CLASSE: Dictionary = {}
-
-## Les deux traits fins de la 5e, par classe : une classe qui n'ajoute qu'une nuance n'a pas à recopier toute
-## la liste de son archétype.
-##   • `demi_maitrise` : la moitié de la maîtrise sur TOUT ce qui n'est pas maîtrisé (le barde) ;
-##   • `expertises`    : le nombre d'expertises à choisir PAR NIVEAU, parmi ce qui est déjà
-##                       maîtrisé (le voleur : une à la création, une seconde au niveau 6).
-const TRAITS_COMPETENCES_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.BARDE: { "demi_maitrise": true },
-	GameConstants.Classes.VOLEUR: { "expertises": { 1: 1, 6: 1 } },
-}
-
 ## Le système de règles du jeu n'est ni une affaire de classe ni un réglage de style : le d20 et le d100 ne se
-## mélangent pas dans une partie (GameConstants.SYSTEME_DE_REGLES). Chaque classe et chaque race a ses
-## définitions POUR UN SYSTÈME, et c'est le jeu qui décide lequel il charge — voir DefinitionClasse.systeme et
-## ReglesCombat.pour_systeme().
+## mélangent pas dans une partie (GameConstants.SYSTEME_DE_REGLES). Chaque classe et chaque race porte son
+## système dans SA ressource (`DefinitionClasse.systeme`, `DefinitionRace.systeme`), et c'est le jeu qui décide
+## lequel il charge — voir ReglesCombat.pour_systeme().
 
-## Les dérogations : les classes et les races qui NE se jouent PAS avec le système du jeu. Une définition
-## prend par défaut le système de la partie, on ne liste ici que les autres — ce qui permet de préparer un
-## catalogue d100 pendant qu'on joue en d20.
-##
+## Les dérogations : les classes et les races qui NE se jouent PAS avec le système écrit dans leur ressource.
 ## Ce sont des `static var` et non des `const` pour qu'un test puisse en poser une. FORME DES DEUX TABLES :
 ## `{ <identifiant>: GameConstants.SystemeRegles }`, clé = `GameConstants.Classes.*` pour
-## `SYSTEMES_PAR_CLASSE` ou `GameConstants.Races.*` pour `SYSTEMES_PAR_RACE` (une race absente se lit comme le
-## système du JEU), valeur = `GameConstants.SystemeRegles.D20` ou `.D100`.
-static var SYSTEMES_PAR_CLASSE: Dictionary = {
-	## Les 15 classes du d100 (feuille « XP table » de CampaignPS4) : la partie se joue en d20 et le moteur
-	## prépare déjà l'autre catalogue — croissance, courbe d'XP et système —, l'écran de création ne les
-	## proposant pas (il ne montre que le système du jeu).
-	GameConstants.Classes.CHAZ: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.ALYS: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.RIKA: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.GRYZ: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.RUNE: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.RAJA: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.HAHN: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.KYRA: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.WREN: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.DEMI: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.MINION: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.ELITE: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.CHAMPION: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.CASTER: GameConstants.SystemeRegles.D100,
-	GameConstants.Classes.BOSS: GameConstants.SystemeRegles.D100
-}
+## `SYSTEMES_PAR_CLASSE` ou `GameConstants.Races.*` pour `SYSTEMES_PAR_RACE` (une entrée absente garde le
+## système de la ressource), valeur = `GameConstants.SystemeRegles.D20`, `.D100` ou `.SRPG`.
+static var SYSTEMES_PAR_CLASSE: Dictionary = {}
 static var SYSTEMES_PAR_RACE: Dictionary = {}
+
 
 ## Les classes et les races retirées du jeu : `{ <identifiant>: true }`, clé = `GameConstants.Classes.*` ou
 ## `GameConstants.Races.*`, valeur toujours `true`. Une entrée ABSENTE veut dire « disponible » : on n'écrit
@@ -222,387 +47,6 @@ static var CLASSES_INDISPONIBLES: Dictionary = {
 	## (c'est lui qui décide de ses tables) et sort seulement des listes proposées au joueur.
 }
 static var RACES_INDISPONIBLES: Dictionary = {}
-
-## ==============================================================================
-## ATTAQUES PAR ACTION : COMBIEN DE COUPS PORTE UNE ACTION « ATTAQUER AVEC UNE ARME »
-## ==============================================================================
-## Index 0 = niveau 1, comme toutes les tables de progression. Un combattant gagne une attaque
-## supplémentaire en cours de carrière, un lanceur en reste à une. Un tableau court est toléré (clampé sur la
-## dernière valeur).
-
-## Table de base par archétype. À ajuster librement : tout est ici.
-const ATTAQUES_PAR_ARCHETYPE: Dictionary = {
-	Archetype.NEUTRE: [1],
-	Archetype.MARTIAL: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3],  # 2e attaque au niveau 5, 3e au niveau 9
-	Archetype.EXPERT: [1, 1, 1, 1, 1, 2, 2, 2, 2, 2],   # 2e attaque au niveau 6
-	Archetype.ARCANE: [1],
-	Archetype.DIVIN: [1],
-	Archetype.HYBRIDE: [1, 1, 1, 1, 1, 1, 2, 2, 2, 2],  # 2e attaque au niveau 7
-	Archetype.MONSTRE: [1]
-}
-
-## Une classe peut REMPLACER la table de son archétype : c'est une table complète, pas un ajout
-## (ex. { GameConstants.Classes.MOINE: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4] }).
-## L'ÉDITION du d20 d'une classe (voir GameConstants.EditionD20) : le défaut est la 5e, on n'inscrit donc ici
-## que les AUTRES, comme pour les systèmes. Les trois classes de monstres sont le cas particulier : leur
-## édition est FIXE (un monstre de 3e qui monte de niveau suit les règles de la 3e).
-const EDITION_PAR_CLASSE: Dictionary = {
-}
-
-const ATTAQUES_PAR_CLASSE: Dictionary = {}
-
-## ==============================================================================
-## LA PROGRESSION DU d100 (feuille « XP table » du classeur d'origine)
-## ==============================================================================
-## Le d100 ne lit pas de tables par niveau : chaque classe grandit par POURCENTAGES (chances de +1 / de +2
-## par caractéristique et par niveau) et gagne ses PV et son TP en lançant un dé, comme la feuille. Le tirage
-## est fait par ProgressionD100 (les formules du VBA), ces tables ne portent que les valeurs.
-
-## Ce que la feuille donne à CHAQUE classe, ligne par ligne :
-##   • les POURCENTAGES de croissance : [chances de +1, chances de +2] par caractéristique ;
-##   • ses DÉS de réserves réunis en une notation complète (« 1d8+2 »), qui partent dans `de_vie` et `de_mp`
-##     (le « TP » du classeur est le MP du moteur) — les dés de la CLASSE, pas ceux d'une croissance ;
-##   • son ÉCHELLE d'XP (« XP scale ») et ses deux coefficients (« Coef A », « Coef B »).
-##
-## Une ÉCHELLE PAR HÉROS : la colonne « Total XP » de la feuille n'est pas une table commune mais la courbe de
-## RUNE (échelle 29) ; c'est la FORMULE (DefinitionClasse.xp_courbe_d2/d3/d4) qui la calcule, ces classes
-## n'ayant donc aucune table de paliers. Les cinq archétypes de monstres ont l'échelle 0, pas de courbe.
-const CROISSANCE_D100_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.CHAZ: {
-		"force": [85, 15], "constitution": [85, 10], "dexterite": [80, 5], "agilite": [80, 5], "intelligence": [80, 5], "mental": [80, 5],
-		"de_vie": "1d8+2", "de_mp": "1d6+1", "echelle_xp": 21, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.ALYS: {
-		"force": [85, 5], "constitution": [75, 5], "dexterite": [90, 10], "agilite": [90, 10], "intelligence": [70, 0], "mental": [70, 0],
-		"de_vie": "1d8+2", "de_mp": "1d6+1", "echelle_xp": 27, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.RIKA: {
-		"force": [80, 5], "constitution": [75, 0], "dexterite": [90, 10], "agilite": [85, 15], "intelligence": [70, 0], "mental": [60, 0],
-		"de_vie": "1d8+1", "de_mp": "1d6+1", "echelle_xp": 16, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.GRYZ: {
-		"force": [75, 25], "constitution": [80, 20], "dexterite": [80, 0], "agilite": [60, 0], "intelligence": [50, 0], "mental": [50, 0],
-		"de_vie": "1d10+4", "de_mp": "1d4", "echelle_xp": 19, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.RUNE: {
-		"force": [50, 0], "constitution": [55, 0], "dexterite": [70, 0], "agilite": [55, 0], "intelligence": [75, 25], "mental": [80, 20],
-		"de_vie": "1d6+1", "de_mp": "1d10+3", "echelle_xp": 29, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.RAJA: {
-		"force": [60, 0], "constitution": [50, 0], "dexterite": [70, 0], "agilite": [50, 0], "intelligence": [80, 20], "mental": [75, 25],
-		"de_vie": "1d6+1", "de_mp": "1d10+2", "echelle_xp": 28, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.HAHN: {
-		"force": [70, 0], "constitution": [60, 0], "dexterite": [75, 0], "agilite": [60, 0], "intelligence": [85, 15], "mental": [90, 10],
-		"de_vie": "1d6+2", "de_mp": "1d8+2", "echelle_xp": 23, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.KYRA: {
-		"force": [65, 0], "constitution": [65, 0], "dexterite": [80, 0], "agilite": [75, 0], "intelligence": [90, 10], "mental": [85, 15],
-		"de_vie": "1d6+2", "de_mp": "1d8+1", "echelle_xp": 25, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.WREN: {
-		"force": [80, 20], "constitution": [75, 25], "dexterite": [85, 0], "agilite": [70, 0], "intelligence": [0, 0], "mental": [0, 0],
-		"de_vie": "1d12+4", "de_mp": "", "echelle_xp": 26, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.DEMI: {
-		"force": [85, 15], "constitution": [85, 15], "dexterite": [90, 0], "agilite": [80, 0], "intelligence": [0, 0], "mental": [0, 0],
-		"de_vie": "1d10+4", "de_mp": "", "echelle_xp": 24, "coef_a": 0.50258, "coef_b": 0.3
-	},
-	GameConstants.Classes.MINION: {
-		"force": [70, 5], "constitution": [50, 0], "dexterite": [70, 0], "agilite": [60, 0], "intelligence": [20, 0], "mental": [20, 0],
-		"de_vie": "1d8", "de_mp": "1d4", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
-	},
-	GameConstants.Classes.ELITE: {
-		"force": [85, 10], "constitution": [60, 0], "dexterite": [75, 0], "agilite": [70, 0], "intelligence": [35, 0], "mental": [35, 0],
-		"de_vie": "1d10+2", "de_mp": "1d6+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
-	},
-	GameConstants.Classes.CHAMPION: {
-		"force": [85, 15], "constitution": [70, 5], "dexterite": [80, 5], "agilite": [80, 5], "intelligence": [50, 0], "mental": [50, 0],
-		"de_vie": "1d12+4", "de_mp": "1d8+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
-	},
-	GameConstants.Classes.CASTER: {
-		"force": [60, 0], "constitution": [40, 0], "dexterite": [65, 0], "agilite": [65, 0], "intelligence": [90, 0], "mental": [90, 0],
-		"de_vie": "1d6+2", "de_mp": "1d12+2", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
-	},
-	GameConstants.Classes.BOSS: {
-		"force": [80, 20], "constitution": [80, 10], "dexterite": [80, 5], "agilite": [80, 5], "intelligence": [80, 5], "mental": [80, 5],
-		"de_vie": "1d20+6", "de_mp": "1d12+4", "echelle_xp": 0, "coef_a": 0.0, "coef_b": 0.0
-	}
-}
-
-## Les pouvoirs des dix héros, ligne par ligne de la feuille « XP table ». Trois colonnes, trois clés :
-##
-##   "tp"    — les pouvoirs à TP : ceux de « PowerLearn » PLUS ceux que la colonne « Powers » de
-##             `party_data.tsv` donne DÈS LE NIVEAU 1. Un pouvoir à TP n'a aucune autre limite que les TP :
-##             un pouvoir qui coûte 0 TP s'utilise à volonté (voir FicheEntite.peut_lancer) ;
-##   "jour"  — « DailyLearn » : idem pour un pouvoir à usages JOURNALIERS (aucun TP), le niveau 1 étant le
-##             pouvoir-SIGNATURE de la classe (voir USAGES_DEPART_D100…) ;
-##   "part"  — « DailyGrowth » : pour un pouvoir DÉJÀ CONNU, le POURCENTAGE de chances de gagner une
-##             utilisation journalière de plus à chaque niveau suivant l'apprentissage.
-##
-## Un pourcentage n'appartient PAS à la capacité mais à la CLASSE — il part dans
-## DefinitionClasse.croissance_usages. Les identifiants sont ceux du CATALOGUE (le nom de fichier du pouvoir),
-## pas le libellé de la feuille.
-const POUVOIRS_D100_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.CHAZ: {
-		"tp": {
-			1: ["res"], 4: ["tsu"], 7: ["anti"], 8: ["ryuka"], 12: ["zan"], 16: ["gires"], 17: ["githu"],
-			18: ["brose"], 19: ["gizan"], 22: ["rever"], 28: ["nathu"], 30: ["nazan"],
-			32: ["nares"], 35: ["megid"],
-		},
-		"jour": { 1: ["earth"], 6: ["crosscut"], 10: ["airslash"], 20: ["rayblade"], 25: ["explode"] },
-		"part": { "earth": 80, "crosscut": 65, "airslash": 65, "rayblade": 50, "explode": 40 },
-	},
-	GameConstants.Classes.ALYS: {
-		"tp": {
-			1: ["foi"], 7: ["shift"], 8: ["zan"], 9: ["saner"], 15: ["gifoi"], 18: ["gizan"],
-			26: ["nafoi"], 29: ["nazan"],
-		},
-		"jour": { 1: ["vortex"], 9: ["moonshad"], 13: ["deathslash"] },
-		"part": { "vortex": 70, "moonshad": 60, "deathslash": 50 },
-	},
-	GameConstants.Classes.RIKA: {
-		"tp": {
-			1: ["res"], 6: ["saner"], 9: ["shift"], 11: ["gires"], 12: ["sar"], 13: ["deban"],
-			18: ["gisar"], 24: ["nares"], 30: ["nasar"],
-		},
-		"jour": { 1: ["illusion"], 5: ["doubleslash"], 10: ["eliminat"], 16: ["disrupt"] },
-		"part": { "illusion": 80, "doubleslash": 65, "eliminat": 55, "disrupt": 45 },
-	},
-	GameConstants.Classes.GRYZ: {
-		"tp": { 5: ["anti"], 12: ["brose"] },
-		"jour": { 1: ["crash"], 9: ["warcry"], 15: ["sweeping"] },
-		"part": { "crash": 75, "warcry": 65, "sweeping": 55 },
-	},
-	GameConstants.Classes.RUNE: {
-		"tp": {
-			1: ["foi", "wat"], 6: ["gra"], 7: ["ryuka"], 8: ["anti"], 9: ["arows"], 14: ["gifoi"], 15: ["giwat"],
-			20: ["seals"], 21: ["rever"], 23: ["gigra"], 25: ["nafoi"], 26: ["nawat"],
-			30: ["nagra"],
-		},
-		"jour": {
-			1: ["flaeli"], 10: ["hewn"], 24: ["diem"], 27: ["tandle"], 28: ["efess"],
-			32: ["negatis"], 35: ["legeon"],
-		},
-		"part": {
-			"flaeli": 85, "hewn": 70, "diem": 65, "tandle": 60, "efess": 55,
-			"negatis": 50, "legeon": 45,
-		},
-	},
-	GameConstants.Classes.RAJA: {
-		"tp": {
-			1: ["res"], 3: ["anti"], 5: ["sar"], 6: ["arows"], 7: ["rimpa"], 8: ["gires"], 11: ["rever"],
-			15: ["gisar"], 21: ["nares"], 26: ["nasar"], 30: ["regen"],
-		},
-		"jour": {
-			1: ["blessing"], 8: ["miracle"], 12: ["holyword"], 16: ["ataraxia"], 20: ["saintfire"],
-		},
-		"part": { "blessing": 75, "miracle": 60, "holyword": 60, "ataraxia": 40, "saintfire": 40 },
-	},
-	GameConstants.Classes.HAHN: {
-		"tp": {
-			1: ["res", "gelun"], 3: ["wat"], 7: ["rimit"], 9: ["zan"], 10: ["vol"], 11: ["gires"], 15: ["giwat"],
-			19: ["savol"], 23: ["nares"], 25: ["nawat"], 27: ["nazan"],
-		},
-		"jour": { 1: ["vision"], 18: ["eliminat"], 28: ["astral"] },
-		"part": { "vision": 75, "eliminat": 60, "astral": 55 },
-	},
-	GameConstants.Classes.KYRA: {
-		"tp": {
-			1: ["foi"], 7: ["gra"], 10: ["saner"], 12: ["rimit"], 15: ["gifoi"], 24: ["gigra"],
-			26: ["nafoi"], 29: ["nares"], 32: ["nagra"],
-		},
-		"jour": {
-			1: ["medice"], 3: ["telele"], 5: ["flaeli"], 8: ["bindwa"], 12: ["hewn"],
-			14: ["warla"], 28: ["tandle"],
-		},
-		"part": {
-			"medice": 70, "telele": 70, "flaeli": 65, "bindwa": 60, "hewn": 60,
-			"warla": 50, "tandle": 50,
-		},
-	},
-	GameConstants.Classes.WREN: {
-		"tp": {},
-		"jour": {
-			1: ["recover"], 6: ["flare"], 8: ["spark"], 12: ["hijammer"], 15: ["barrier"],
-			20: ["burstroc"], 28: ["posibolt"],
-		},
-		"part": {
-			"recover": 80, "flare": 70, "spark": 65, "hijammer": 60, "barrier": 55,
-			"burstroc": 50, "posibolt": 40,
-		},
-	},
-	GameConstants.Classes.DEMI: {
-		"tp": {},
-		"jour": {
-			1: ["recover"], 5: ["stasisbeam"], 9: ["spark"], 10: ["barrier"], 12: ["medicpower"],
-			16: ["phonon"],
-		},
-		"part": {
-			"recover": 80, "stasisbeam": 70, "spark": 60, "barrier": 55, "medicpower": 40,
-			"phonon": 40,
-		},
-	},
-}
-
-## Le nombre d'utilisations JOURNALIÈRES d'un pouvoir de NAISSANCE : la colonne « Daily » de
-## `Docs/VBA/party_data.tsv`, où « Earth//3// » veut dire « Earth, 3 usages ». Les pouvoirs appris plus
-## tard démarrent à UNE utilisation. Les cinq archétypes de monstres n'en ont pas besoin : un monstre
-## tient ses comptes de sa propre fiche.
-const USAGES_DEPART_D100_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.CHAZ: { "earth": 3 },
-	GameConstants.Classes.ALYS: { "vortex": 2 },
-	GameConstants.Classes.RIKA: { "illusion": 3 },
-	GameConstants.Classes.GRYZ: { "crash": 2 },
-	GameConstants.Classes.RUNE: { "flaeli": 3 },
-	GameConstants.Classes.RAJA: { "blessing": 3 },
-	GameConstants.Classes.HAHN: { "vision": 3 },
-	GameConstants.Classes.KYRA: { "medice": 2 },
-	GameConstants.Classes.WREN: { "recover": 3 },
-	GameConstants.Classes.DEMI: { "recover": 3 },
-}
-
-
-## La colonne « Total XP » de la feuille : XP TOTALE (cumulée) pour ÊTRE au niveau N, niveaux 1 à 100
-## (index 0 = niveau 1 = 0).
-##
-## Elle n'est la table d'aucune classe : c'est la courbe de RUNE (échelle 29, Coef A 0,50258, Coef B 0,3),
-## chaque héros ayant la sienne (voir CROISSANCE_D100_PAR_CLASSE). Elle reste ici comme RÉFÉRENCE.
-const XP_D100: Array[int] = [
-	0, 29, 151, 412, 875, 1598, 2640, 4059, 5914, 8263, 11165, 14678,
-	18861, 23771, 29467, 36008, 43451, 51855, 61278, 71779, 83415, 96245, 110327, 125719,
-	142479, 160665, 180336, 201549, 224363, 248836, 275026, 302990, 332787, 364475, 398112, 433756,
-	471465, 511297, 553310, 597562, 644111, 693015, 744332, 798120, 854437, 913341, 974889, 1039140,
-	1106152, 1175982, 1248689, 1324330, 1402963, 1484646, 1569437, 1657394, 1748575, 1843038, 1940840, 2042040,
-	2146695, 2254863, 2366602, 2481970, 2601025, 2723824, 2850425, 2980887, 3115266, 3253621, 3396010, 3542490,
-	3693119, 3847955, 4007056, 4170480, 4338284, 4510526, 4687264, 4868556, 5054460, 5245033, 5440333, 5640418,
-	5845345, 6055172, 6269957, 6489758, 6714633, 6944639, 7179834, 7420276, 7666022, 7917131, 8173659, 8435665,
-	8703206, 8976341, 9255126, 9539620
-]
-
-
-## Construit la croissance d'une classe d100 depuis sa table : les POURCENTAGES seulement.
-##
-## Les dés de réserves appartiennent à la CLASSE — voir _fabriquer_classe, qui pose `de_vie` / `de_mp`.
-static func _fabriquer_croissance(id_classe: GameConstants.Classes) -> CroissanceD100:
-	var donnees: Dictionary = CROISSANCE_D100_PAR_CLASSE.get(id_classe, {})
-	var croissance := CroissanceD100.new()
-	var chances := {}
-	for cle in donnees:
-		var valeur: Variant = donnees[cle]
-		if valeur is Array:
-			chances[cle] = _copier_ints(valeur)
-	croissance.stats = chances
-	return croissance
-
-
-## Les caractéristiques de DÉPART des classes du d100 : ce que la classe donne au-dessus de la BASE du mode
-## AUCUNE (7 dans un jeu du d100, voir GameConstants.BASES_SANS_REPARTITION), comme une race du d20 donne
-## « +2 en Constitution ».
-##
-## Provenance : le profil de niveau 1 des dix héros dans `Docs/VBA/party_data.tsv`, colonnes
-## « B-For B-Con B-Dex B-Agi B-Int B-Men » — les colonnes de BASE, reprises telles quelles, delta = colonne
-## B- − base (Chaz a 9 en Force : 7 + 2 = 9). La création du d100 ne distribue aucun point : la classe EST la
-## répartition. La base et ces écarts vont ENSEMBLE : changer la base les décale d'autant.
-##
-## Les colonnes « B- » font foi, non les colonnes simples qui sont le TOTAL équipement compris — un profil
-## bâti dessus compterait deux fois le bonus de l'objet. Int 0 / Men 0 chez Wren et Demi donnent −10. Les cinq
-## archétypes de monstres n'y figurent pas : ils tiennent leurs valeurs de leur propre fiche.
-const MODIFICATEURS_D100_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.CHAZ: {
-		"force": 2, "constitution": 0, "dexterite": 0, "agilite": -1, "intelligence": -1, "mental": -1
-	},
-	GameConstants.Classes.ALYS: {
-		"force": 1, "constitution": -1, "dexterite": 2, "agilite": 1, "intelligence": -2, "mental": -1
-	},
-	GameConstants.Classes.RIKA: {
-		"force": 0, "constitution": -2, "dexterite": 3, "agilite": 3, "intelligence": -2, "mental": -3
-	},
-	GameConstants.Classes.GRYZ: {
-		"force": 4, "constitution": 1, "dexterite": 0, "agilite": -2, "intelligence": -3, "mental": -4
-	},
-	GameConstants.Classes.RUNE: {
-		"force": -3, "constitution": -3, "dexterite": -1, "agilite": -2, "intelligence": 4, "mental": 3
-	},
-	GameConstants.Classes.RAJA: {
-		"force": -2, "constitution": -3, "dexterite": -1, "agilite": -3, "intelligence": 3, "mental": 4
-	},
-	GameConstants.Classes.HAHN: {
-		"force": -1, "constitution": -3, "dexterite": -1, "agilite": -2, "intelligence": 2, "mental": 2
-	},
-	GameConstants.Classes.KYRA: {
-		"force": -1, "constitution": -2, "dexterite": 0, "agilite": 0, "intelligence": 1, "mental": 1
-	},
-	GameConstants.Classes.WREN: {
-		"force": 3, "constitution": 2, "dexterite": 0, "agilite": -2, "intelligence": -7, "mental": -7
-	},
-	GameConstants.Classes.DEMI: {
-		"force": 2, "constitution": 1, "dexterite": 1, "agilite": -1, "intelligence": -7, "mental": -7
-	}
-}
-
-
-## Les capacités d'une classe d100 : les colonnes « PowerLearn » et « DailyLearn » de la feuille
-## réunies en un seul { niveau: [identifiants] } — le format de DefinitionClasse.capacites, celui
-## que lit FicheEntite.augmenter_niveau().
-static func _fabriquer_capacites_d100(id_classe: GameConstants.Classes) -> Dictionary:
-	var donnees: Dictionary = POUVOIRS_D100_PAR_CLASSE.get(id_classe, {})
-	var par_niveau := {}
-	for cle in ["tp", "jour"]:
-		var table: Dictionary = donnees.get(cle, {})
-		for niveau in table:
-			var ids: Array = par_niveau.get(int(niveau), [])
-			var ajouts: Array = table[niveau]
-			for id_cap in ajouts:
-				ids.append(str(id_cap))
-			par_niveau[int(niveau)] = ids
-	return par_niveau
-
-
-## Les PV et les TP du NIVEAU 1, tels que le classeur les donne (colonnes HP / TP de
-## `Docs/VBA/party_data.tsv`) : une valeur FIXE ici prend le pas sur le dé de vie et sur la table de mana, le
-## d100 ne jetant pas ses PV de départ. Les cinq archétypes de monstres n'y figurent pas : un monstre tient
-## ses PV de sa fiche.
-const DEPART_D100_PAR_CLASSE: Dictionary = {
-	GameConstants.Classes.CHAZ: { "pv": 25, "tp": 10 },
-	GameConstants.Classes.ALYS: { "pv": 24, "tp": 16 },
-	GameConstants.Classes.RIKA: { "pv": 26, "tp": 15 },
-	GameConstants.Classes.GRYZ: { "pv": 36, "tp": 6 },
-	GameConstants.Classes.RUNE: { "pv": 18, "tp": 32 },
-	GameConstants.Classes.RAJA: { "pv": 16, "tp": 30 },
-	GameConstants.Classes.HAHN: { "pv": 21, "tp": 25 },
-	GameConstants.Classes.KYRA: { "pv": 22, "tp": 26 },
-	GameConstants.Classes.WREN: { "pv": 42, "tp": 0 },
-	GameConstants.Classes.DEMI: { "pv": 34, "tp": 0 }
-}
-
-## Races : modificateurs, compétences, et — pour une race du CODE — rien d'autre. Ni plafond de niveau ni
-## restriction de classe ne sont imposés de l'extérieur : ce sont les fichiers de Resources/Races qui
-## décident, par leurs champs `niveau_max` et `classes_autorisees`.
-const DETAILS_RACES: Dictionary = {
-	#GameConstants.Races.HUMAIN: {
-		#"modificateurs": { "chance": 1 }, "niveau_max": 0,
-		#"classes": [], "competences": { "perception": 1 }
-	#},
-	#GameConstants.Races.NAIN: {
-		#"modificateurs": { "force": 1, "dexterite": -1, "constitution": 2 }, "niveau_max": 12,
-		#"classes": [GameConstants.Classes.GUERRIER, GameConstants.Classes.VOLEUR],
-		#"competences": { "desamorcage": 2, "perception": 1 }
-	#},
-	#GameConstants.Races.ELFE: {
-		#"modificateurs": { "dexterite": 2, "constitution": -1, "intelligence": 1 }, "niveau_max": 12,
-		#"classes": [GameConstants.Classes.GUERRIER, GameConstants.Classes.MAGE],
-		#"competences": { "perception": 2 }
-	#},
-	#GameConstants.Races.HALFELIN: {
-		#"modificateurs": { "force": -1, "dexterite": 2, "chance": 2 }, "niveau_max": 10,
-		#"classes": [GameConstants.Classes.GUERRIER, GameConstants.Classes.VOLEUR],
-		#"competences": { "crochetage": 2, "perception": 1 }
-	#},
-	#GameConstants.Races.MONSTRE: { "modificateurs": {}, "niveau_max": 0, "classes": [], "competences": {} },
-	#GameConstants.Races.ALL: { "modificateurs": {}, "niveau_max": 0, "classes": [], "competences": {} }
-}
-
 
 ## ==============================================================================
 ## API
@@ -621,18 +65,16 @@ static func get_race(id: GameConstants.Races) -> DefinitionRace:
 ## ==============================================================================
 ## LE NOM D'UNE CLASSE ET D'UNE RACE — LA RESSOURCE, ET RIEN D'AUTRE
 ## ==============================================================================
-## Le nom vient de la ressource : lire une table du code donnerait deux vérités, et c'est celle du code qui
-## s'afficherait.
+## Le nom vient de la ressource : lire une table du code donnerait deux vérités, et c'est celle de la donnée
+## qui doit s'afficher.
 ##
 ##   • une classe DU DOSSIER a sa ressource ⇒ son nom vient d'elle, et de rien d'autre ;
-##   • une classe HORS du dossier n'est PAS utilisée par la partie (les catalogues sont filtrés par ce
-##     dossier, voir get_classes_du_systeme) ; si un chemin demande quand même son nom, elle garde la
-##     FABRIQUE DU CODE (`_fabriquer_*`, tables `GameConstants.NOMS_*`) — c'est ce qui fait vivre les classes
-##     de monstre, dont le bestiaire a besoin alors qu'aucun système ne les fournit en ressource ;
+##   • une classe HORS du dossier n'a pas de définition (les catalogues sont filtrés par ce dossier, voir
+##     get_classes_du_systeme), et un chemin qui demande son nom reçoit l'identifiant en SIGNALANT le défaut ;
 ##   • une classe qui n'existe NULLE PART reste un défaut de données, et là on SIGNALE.
 ##
-## Le code n'invente donc aucun nom pour une classe qu'on joue : une classe qui n'existe nulle part rend
-## l'IDENTIFIANT de l'énuméré (« CHAZ ») au lieu d'une phrase inventée.
+## Le code n'invente donc aucun nom : une classe sans ressource rend l'IDENTIFIANT de l'énuméré (« CHAZ ») au
+## lieu d'une phrase inventée.
 static func nom_de_classe(id_classe: GameConstants.Classes) -> String:
 	var def_classe := get_classe(id_classe)
 	# La ressource qui EXISTE décide, même quand elle ne dit rien : une ressource sans nom rend une chaîne vide,
@@ -675,7 +117,7 @@ static func identifiant_de_classe(id_classe: GameConstants.Classes) -> String:
 	var valeurs: Array = GameConstants.Classes.values()
 	var place: int = valeurs.find(index)
 	if place < 0:
-		return Traduction.texte("CLASSE %d") % index
+		return Traduction.texte("DEFINITIONS_IDENTIFIANT_DE_CLASSE_TEXT") % index
 	return str(GameConstants.Classes.keys()[place])
 
 
@@ -684,7 +126,7 @@ static func identifiant_de_race(id_race: GameConstants.Races) -> String:
 	var valeurs: Array = GameConstants.Races.values()
 	var place: int = valeurs.find(index)
 	if place < 0:
-		return Traduction.texte("RACE %d") % index
+		return Traduction.texte("DEFINITIONS_IDENTIFIANT_DE_RACE_TEXT") % index
 	return str(GameConstants.Races.keys()[place])
 
 
@@ -936,53 +378,32 @@ static func peut_embrasser(id_race: GameConstants.Races, id_classe: GameConstant
 ## ==============================================================================
 
 static func _construire(forcer: bool = false) -> void:
-	if not forcer and _construit and not _classes.is_empty():
+	if not forcer and _construit:
 		return
 
 	# On repart d'une ardoise propre : l'erreur de configuration d'un chargement précédent ne doit pas survivre à
 	# un rechargement réussi.
 	erreur_de_configuration = ""
-	_tables_archetypes = _construire_les_tables()
 	_classes.clear()
 	_races.clear()
-	_classes_code.clear()
-	_races_code.clear()
 	# Les BACKGROUNDS n'ont pas de version « code » : leur catalogue est ce que le disque donne, et rien d'autre.
 	# Vider suffit donc à les oublier proprement ; les SOUS-CLASSES suivent la même règle.
 	_backgrounds.clear()
 	_sous_classes.clear()
 
-	for id_classe in ARCHETYPE_PAR_CLASSE:
-		var def_classe := _fabriquer_classe(id_classe)
-		_classes_code[id_classe] = def_classe
-		_classes[id_classe] = def_classe
-
-	for id_race in DETAILS_RACES:
-		var def_race := _fabriquer_race(id_race)
-		_races_code[id_race] = def_race
-		_races[id_race] = def_race
-
-	# Et PAR-DESSUS : ce qui est écrit à la main dans les dossiers de définitions (voir
-	# « LES RESSOURCES PRENNENT LA PRIORITÉ SUR LE CODE », plus bas).
+	# AUCUN REPLI FABRIQUÉ PAR LE CODE : les dossiers nommés par la configuration sont la seule source.
 	_charger_les_ressources()
 
 	_construit = true
 
 
 ## ==============================================================================
-## LES RESSOURCES PRENNENT LA PRIORITÉ SUR LE CODE
+## LES RESSOURCES SONT LA SEULE SOURCE
 ## ==============================================================================
-## Une classe (ou une race) écrite dans Resources/Classes (Resources/Races) REMPLACE, pour le même
-## identifiant, celle que le code vient de construire : ce qui est ÉCRIT gagne sur ce qui est construit. Le code
-## reste donc le DÉFAUT, et une classe sans ressource ne bouge pas d'un iota.
-##
-## La ressource REMPLACE, elle ne COMPLÈTE pas : un .tres qui ne déclare pas de croissance donne une classe SANS
-## croissance. Le plus sûr est donc de partir des valeurs du code — voir Outils/classes_vers_tres.gd, qui écrit
-## une ressource à partir de la définition en code.
-##
-## Un .tres neuf fige ce que le CODE construit, et le code est VIDE par défaut : une classe n'a ses nombres que
-## si son .tres les porte. Réécrire une définition qui vit demande `forcer` — un geste exprès, en connaissance de
-## cause (sans lui, un fichier déjà écrit est SAUTÉ).
+## Une classe (ou une race) n'existe que par sa ressource, lue dans le dossier nommé par la configuration. La
+## ressource REMPLACE, elle ne COMPLÈTE pas : un .tres qui ne déclare pas de croissance donne une classe SANS
+## croissance. Un dossier vide, absent ou non déclaré est une ERREUR de configuration signalée — jamais un retour
+## à des valeurs écrites dans le code.
 
 const DOSSIER_CLASSES: String = "res://Resources/Classes"
 const DOSSIER_RACES: String = "res://Resources/Races"
@@ -1006,13 +427,11 @@ static var dossier_classes: String = DOSSIER_CLASSES
 static var dossier_races: String = DOSSIER_RACES
 
 
-## Le dossier du JEU EN COURS. Vide, on LIT les dossiers du MOTEUR et le catalogue est tout ce que le système
-## propose ; un jeu qui en nomme un ne lit et n'offre QUE ses dossiers — plusieurs jeux cohabitent alors dans les
-## mêmes Resources sans se voir, et les définitions trouvées remplacent celles du code.
+## Le dossier du JEU EN COURS, nommé par la configuration. Un dossier nommé ne lit et n'offre QUE ses
+## ressources — plusieurs jeux cohabitent alors dans les mêmes Resources sans se voir.
 ##
-## Une classe ou une race que le dossier ne nomme pas existe toujours : elle est simplement HORS DU CATALOGUE de
-## ce jeu. `get_classe(MONSTRE_5ED)` doit continuer à répondre — les fiches, les sauvegardes et les monstres
-## passent par l'IDENTIFIANT, jamais par le catalogue.
+## Une classe ou une race que le dossier ne fournit pas n'a AUCUNE définition : elle est HORS DU CATALOGUE de ce
+## jeu et `get_classe()` répond null. Un dossier vide ou non déclaré est une erreur de configuration signalée.
 static var dossier_du_jeu_classes: String = ""
 static var dossier_du_jeu_races: String = ""
 
@@ -1053,18 +472,6 @@ static func recharger() -> void:
 	_construire(true)
 
 
-## La définition TELLE QUE LE CODE la construit, sans les ressources du disque : c'est le DÉFAUT
-## qu'une ressource remplace, et c'est ce qu'un outil doit écrire pour partir de valeurs justes.
-static func get_classe_du_code(id_classe: GameConstants.Classes) -> DefinitionClasse:
-	_construire()
-	return _classes_code.get(id_classe)
-
-
-static func get_race_du_code(id_race: GameConstants.Races) -> DefinitionRace:
-	_construire()
-	return _races_code.get(id_race)
-
-
 ## Un identifiant RÉSERVÉ : il est dans l'énuméré, mais n'a ni nom lisible ni définition — une place gardée pour
 ## plus tard (les identifiants s'ajoutent EN FIN d'énumération : les sauvegardes stockent leur index). Partout
 ## ailleurs, une classe DOIT avoir une définition.
@@ -1085,7 +492,7 @@ static func _dossier_de_la_configuration(dossier_du_jeu: String, quoi: String) -
 		# que la partie n'ait été chargée — un défaut de CODE, pas de données. Le dossier rendu est vide, donc aucun
 		# .tres n'est lu et l'erreur « aucune classe » tombera avec le message qui dit quoi faire.
 		_erreur_de_configuration(
-			Traduction.texte("aucun dossier de %s n'est déclaré : ConfigurationPartie.dossier_%s est vide.")
+			Traduction.texte("DEFINITIONS_DOSSIER_DE_LA_CONFIGURATION_TEXT")
 			% [quoi, quoi]
 		)
 	return dossier
@@ -1131,8 +538,8 @@ static func les_ids_de_races_venus_du_dossier() -> Array:
 	return _ids_du_dossier_races.keys()
 
 
-## Remplace ce que le code a construit par ce qu'on trouve sur le disque : le dossier que la PARTIE a déclaré, et
-## lui seul (voir `_dossier_de_la_configuration`).
+## Charge les définitions trouvées sur le disque : le dossier que la PARTIE a déclaré, et lui seul (voir
+## `_dossier_de_la_configuration`). Rien n'est complété par le code.
 static func _charger_les_ressources() -> void:
 	_ids_du_dossier_classes.clear()
 	_ids_du_dossier_races.clear()
@@ -1143,9 +550,8 @@ static func _charger_les_ressources() -> void:
 		# UN DOSSIER QUI NE CONTIENT RIEN EST UNE ERREUR. Un dossier NON déclaré, lui, signale seulement : c'est
 		# qu'on a lu les définitions trop tôt — et dans les deux cas, AUCUNE définition de secours n'est fabriquée.
 		_erreur_de_configuration(
-			Traduction.texte("aucune classe dans « %s »") % (dossier_c if not dossier_c.is_empty() else Traduction.texte("(dossier non déclaré)"))
-			+ Traduction.texte(" : la partie doit déclarer un dossier de classes qui en contient"
-			+ " (voir ConfigurationPartie.dossier_classes).")
+			Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_AUCUNE_CLASSE") % (dossier_c if not dossier_c.is_empty() else Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_2"))
+			+ Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_4")
 		)
 	for id_classe in classes:
 		# On garde une COPIE : les dérogations écrivent dans la définition, et Godot rend le MÊME objet depuis son
@@ -1158,9 +564,8 @@ static func _charger_les_ressources() -> void:
 	var races := charger_races_du_dossier(dossier_r) if not dossier_r.is_empty() else {}
 	if races.is_empty():
 		_erreur_de_configuration(
-			Traduction.texte("aucune race dans « %s »") % (dossier_r if not dossier_r.is_empty() else Traduction.texte("(dossier non déclaré)"))
-			+ Traduction.texte(" : la partie doit déclarer un dossier de races qui en contient"
-			+ " (voir ConfigurationPartie.dossier_races).")
+			Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_AUCUNE_RACE") % (dossier_r if not dossier_r.is_empty() else Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_2"))
+			+ Traduction.texte("DEFINITIONS_CHARGER_LES_RESSOURCES_TEXT_6")
 		)
 	for id_race in races:
 		_races[id_race] = (races[id_race] as DefinitionRace).duplicate(true)
@@ -1190,9 +595,9 @@ static func _charger_les_ressources() -> void:
 	_reappliquer_les_derogations()
 
 
-## Une définition venue du DISQUE est construite à la main : elle ne connaît ni les dérogations de système
-## (SYSTEMES_PAR_CLASSE / SYSTEMES_PAR_RACE) ni un retrait décidé par le moteur — la fabrique du code, qui les
-## applique, a été court-circuitée par le fichier. On les réapplique donc APRÈS le chargement.
+## Une définition venue du DISQUE porte son propre système (`DefinitionClasse.systeme` / `DefinitionRace.systeme`)
+## et sa disponibilité. Les dérogations de système (SYSTEMES_PAR_CLASSE / SYSTEMES_PAR_RACE) et les retraits du
+## moteur (CLASSES_INDISPONIBLES / RACES_INDISPONIBLES) s'appliquent PAR-DESSUS, APRÈS le chargement.
 static func _reappliquer_les_derogations() -> void:
 	for id_classe in _classes:
 		var def_classe: DefinitionClasse = _classes[id_classe]
@@ -1233,7 +638,7 @@ static func charger_classes_du_dossier(dossier: String) -> Dictionary:
 		if trouvees.has(def_classe.id):
 			push_warning(
 				"Deux ressources pour la classe %s : %s remplace %s"
-				% [nom_de_classe(def_classe.id), chemin, chemins[def_classe.id]]
+				% [identifiant_de_classe(def_classe.id), chemin, chemins[def_classe.id]]
 			)
 		trouvees[def_classe.id] = def_classe
 		chemins[def_classe.id] = chemin
@@ -1258,7 +663,7 @@ static func charger_races_du_dossier(dossier: String) -> Dictionary:
 		if trouvees.has(def_race.id):
 			push_warning(
 				"Deux ressources pour la race %s : %s remplace %s"
-				% [nom_de_race(def_race.id), chemin, chemins[def_race.id]]
+				% [identifiant_de_race(def_race.id), chemin, chemins[def_race.id]]
 			)
 		trouvees[def_race.id] = def_race
 		chemins[def_race.id] = chemin
@@ -1320,321 +725,3 @@ static func charger_sous_classes_du_dossier(dossier: String) -> Dictionary:
 		trouvees[def_sous_classe.id] = def_sous_classe
 		chemins[def_sous_classe.id] = chemin
 	return trouvees
-
-
-static func _fabriquer_classe(id_classe: GameConstants.Classes) -> DefinitionClasse:
-	var archetype: int = ARCHETYPE_PAR_CLASSE.get(id_classe, Archetype.NEUTRE)
-	var table: Dictionary = _tables_archetypes.get(archetype, _table_vide())
-
-	var def_classe := DefinitionClasse.new()
-	def_classe.id = id_classe
-	# LES TABLES EN DUR NE SERVENT PLUS QU'ICI : cette fonction fabrique le DÉFAUT d'une classe qui n'a PAS de
-	# ressource, et c'est le REPLI NORMAL — les classes de monstre, dont le bestiaire a besoin alors qu'aucun dossier
-	# ne les fournit. Les écrans, eux, lisent la définition par `nom_de_classe` / `abrege_de_classe`. Si leurs .tres
-	# sont écrits un jour, Outils/classes_vers_tres.gd les écrit (il ne remplace jamais un fichier existant).
-	def_classe.nom = str(GameConstants.NOMS_CLASSES.get(id_classe, ""))
-	def_classe.abrege = str(GameConstants.ABREGES_CLASSES.get(id_classe, ""))
-	def_classe.de_vie = str(table.get("de_vie", "1d8"))
-	def_classe.attaque = _copier_ints(table.get("attaque", []))
-	def_classe.attaques = _copier_ints(
-		ATTAQUES_PAR_CLASSE.get(id_classe, ATTAQUES_PAR_ARCHETYPE.get(archetype, [1]))
-	)
-	# `assign()` ici aussi : `_copier_sauvegardes` rend une `Dictionary` NUE et le champ est typé
-	# (`Dictionary[String, Variant]` : clés de sauvegarde, valeurs libres — table ou formule). Une assignation
-	# directe n'écrirait RIEN, en silence.
-	def_classe.sauvegardes.assign(_copier_sauvegardes(table.get("sauvegardes", {})))
-	def_classe.mana = _copier_ints(table.get("mana", []))
-	def_classe.sp = _copier_ints(table.get("sp", []))
-	def_classe.emplacements = _copier_emplacements(table.get("emplacements", []))
-	def_classe.style_magie = table.get("style_magie", GameConstants.StyleMagie.MANA)
-	def_classe.memorisation_requise = bool(table.get("memorisation", false))
-	def_classe.pv_bonus_constitution = bool(table.get("pv_bonus_constitution", false))
-	# `assign()` ET NON `=`, PARCE QUE LES CHAMPS DE LA FICHE SONT TYPÉS : un dictionnaire TYPÉ refuse une `Dictionary`
-	# venue d'une VARIABLE (« Invalid assignment of property … with value of type 'Dictionary' »), et les tables du
-	# code sont des `Dictionary` nues. `assign()` CONVERTIT chaque entrée et annonce dans le journal une valeur
-	# vraiment incompatible. Un littéral écrit sur place (`= { "force": 2 }`), lui, se convertit tout seul.
-	def_classe.exigences.assign(EXIGENCES_PAR_CLASSE.get(id_classe, {}).duplicate())
-	# Ce que la classe et son archétype apportent comme compétences.
-	def_classe.competences.assign(_fusionner_competences(
-		COMPETENCES_PAR_ARCHETYPE.get(archetype, {}),
-		COMPETENCES_PAR_CLASSE.get(id_classe, {})
-	))
-	# La LISTE des compétences de la classe et la façon dont elle les transmet : des POINTS à chaque niveau (3e) ou
-	# un nombre de compétences à CHOISIR (4e et 5e). Retouche par classe ou, à défaut, ce que dit son archétype.
-	var transmission: Dictionary = COMPETENCES_DE_CLASSE_PAR_CLASSE.get(
-		id_classe, COMPETENCES_DE_CLASSE_PAR_ARCHETYPE.get(archetype, {})
-	)
-	def_classe.competences_de_classe = _copier_strings(transmission.get("liste", []))
-	def_classe.points_competences_par_niveau = int(transmission.get("points", 0))
-	def_classe.competences_maitrisables = int(transmission.get("maitrisables", 0))
-	# Les deux traits fins (voir TRAITS_COMPETENCES_PAR_CLASSE), RECOPIÉS : la constante ne doit jamais pouvoir
-	# être modifiée par la fiche qui la lit.
-	var traits: Dictionary = TRAITS_COMPETENCES_PAR_CLASSE.get(id_classe, {})
-	def_classe.demi_maitrise = bool(traits.get("demi_maitrise", false))
-	def_classe.expertises.assign((traits.get("expertises", {}) as Dictionary).duplicate())
-	# Le système avec lequel elle se joue : celui du jeu, sauf dérogation déclarée plus haut.
-	var systeme: GameConstants.SystemeRegles = SYSTEMES_PAR_CLASSE.get(
-		id_classe, GameState.systeme_de_regles
-	)
-	def_classe.systeme = systeme
-	# L'ÉDITION du d20 : celle déclarée pour cette classe, sinon la 5e. Elle décide de ce que le NIVEAU ajoute aux
-	# nombres — voir FicheEntite.get_terme_edition.
-	var edition: GameConstants.EditionD20 = EDITION_PAR_CLASSE.get(
-		id_classe, GameConstants.EditionD20.EDITION_5
-	)
-	def_classe.edition = edition
-	# LE TERME D'ATTAQUE DU DÉFAUT D'UNE CLASSE DU d20 : le terme est une DONNÉE (`DefinitionClasse.terme_attaque`)
-	# que les classes à .tres écrivent ; une classe SANS ressource — celles du bestiaire — doit donc le recevoir ici,
-	# sans quoi elle perdrait la maîtrise que l'édition lui donne.
-	# RIEN POUR LE d100 NI LE SRPG : le terme ne s'applique jamais hors du d20 (voir FicheEntite.get_stat_totale).
-	if systeme == GameConstants.SystemeRegles.D20:
-		def_classe.terme_attaque = GameConstants.DD_BONUS_DE_MAITRISE
-	def_classe.disponible = not CLASSES_INDISPONIBLES.has(id_classe)
-	# NOTE : la croissance du d100 et sa courbe d'XP sont posées à la FIN de cette fonction,
-	# après les tables du d20 — sinon _progression_xp() écraserait la courbe.
-	def_classe.capacites = {}
-	def_classe.xp_par_niveau = _progression_xp()
-	def_classe.cout_entrainement = _progression_entrainement()
-
-	# La magie d'une classe vient d'ici (la table de son archétype) ou, bien plus souvent, du .tres qui remplace
-	# cette définition : c'est la CLASSE qui porte son style, sa mémorisation et ses réserves. Une classe qui ne
-	# lance pas de sorts n'annonce pas de magie du tout.
-	if def_classe.mana.is_empty() and not def_classe.a_des_emplacements():
-		def_classe.memorisation_requise = false
-
-	# Ce qui est PROPRE au d100 : les POURCENTAGES de croissance, les dés de réserves du classeur, SA courbe d'XP
-	# et son profil de départ. À poser APRÈS les tables du d20, sinon _progression_xp() écrase la courbe (elle ne
-	# fait que dix niveaux, le d100 en a cent).
-	if systeme == GameConstants.SystemeRegles.D100:
-		var feuille: Dictionary = CROISSANCE_D100_PAR_CLASSE.get(id_classe, {})
-		def_classe.croissance = _fabriquer_croissance(id_classe)
-
-		# LES RÉSERVES DU CLASSEUR : ses colonnes « HP dice »/« HP bonus » et « TP dice »/« TP bonus » deviennent un
-		# dé complet (« 1d8+2 »), source des PV et du TP — le bonus de Constitution part avec, parce que le « +2 »
-		# de la feuille EST déjà l'effet de la Constitution. Aucune table de mana non plus : elle prendrait le pas
-		# sur ce dé (get_gain_mp lit la table d'abord).
-		def_classe.de_vie = str(feuille.get("de_vie", def_classe.de_vie))
-		def_classe.de_mp = str(feuille.get("de_mp", ""))
-		def_classe.pv_bonus_constitution = false
-		def_classe.mana = [] as Array[int]
-
-		# UNE CLASSE DU d100 N'A PAS DE TABLE D'ATTAQUE : son Att se déduit de la Force et de l'équipement. La
-		# table du code, elle, fait écrire un « +1 » dans FicheEntite.bonus_attaque à la CRÉATION (voir
-		# appliquer_definition_classe), que le moteur AJOUTE ensuite à l'attaque calculée — un doublon.
-		def_classe.attaque = [] as Array[int]
-
-		# SA COURBE D'XP, sans table : l'échelle est celle du héros (« XP scale » de sa ligne), les deux
-		# coefficients ceux de la feuille (« Coef A » / « Coef B »). Une échelle à 0 = pas de courbe du tout (les
-		# cinq archétypes de monstres).
-		def_classe.xp_par_niveau = [] as Array[int]
-		def_classe.xp_courbe_d2 = int(feuille.get("echelle_xp", 0))
-		def_classe.xp_courbe_d3 = float(feuille.get("coef_a", 0.0))
-		def_classe.xp_courbe_d4 = float(feuille.get("coef_b", 0.0))
-
-		var profil: Dictionary = MODIFICATEURS_D100_PAR_CLASSE.get(id_classe, {})
-		def_classe.modificateurs_stats.assign(profil.duplicate())
-		var depart: Dictionary = DEPART_D100_PAR_CLASSE.get(id_classe, {})
-		def_classe.pv_depart = int(depart.get("pv", 0))
-		def_classe.tp_depart = int(depart.get("tp", 0))
-
-		# LES POUVOIRS de la feuille : « PowerLearn » et « DailyLearn » réunis en un seul { niveau: [identifiants] },
-		# plus les deux colonnes des usages journaliers — le compte de naissance du pouvoir-signature et le
-		# pourcentage de croissance par niveau.
-		var pouvoirs: Dictionary = POUVOIRS_D100_PAR_CLASSE.get(id_classe, {})
-		var usages: Dictionary = USAGES_DEPART_D100_PAR_CLASSE.get(id_classe, {})
-		var parts: Dictionary = pouvoirs.get("part", {})
-		# `assign()` ici aussi : `_fabriquer_capacites_d100` rend une `Dictionary` NUE et le champ est typé (des
-		# niveaux entiers → des tableaux d'identifiants). Une assignation directe n'écrirait RIEN.
-		def_classe.capacites.assign(_fabriquer_capacites_d100(id_classe))
-		def_classe.usages_depart.assign(usages.duplicate())
-		def_classe.croissance_usages.assign(parts.duplicate())
-
-	return def_classe
-
-
-static func _fabriquer_race(id_race: GameConstants.Races) -> DefinitionRace:
-	var details: Dictionary = DETAILS_RACES.get(id_race, {})
-
-	var def_race := DefinitionRace.new()
-	def_race.id = id_race
-	# Même règle que pour les classes (voir _fabriquer_classe) : la table en dur ne sert qu'à ce défaut-ci, les
-	# écrans lisent la définition par `nom_de_race`.
-	def_race.nom = str(GameConstants.NOMS_RACES.get(id_race, ""))
-	def_race.modificateurs.assign(details.get("modificateurs", {}).duplicate())
-	def_race.competences.assign(details.get("competences", {}).duplicate())
-	# Le système avec lequel cette race se joue : celui du jeu, sauf dérogation déclarée plus haut.
-	var systeme: GameConstants.SystemeRegles = SYSTEMES_PAR_RACE.get(
-		id_race, GameState.systeme_de_regles
-	)
-	def_race.systeme = systeme
-	def_race.disponible = not RACES_INDISPONIBLES.has(id_race)
-
-	# AUCUNE restriction n'est posée ici : ni plafond de niveau, ni liste de classes fermée — une race du code n'a
-	# que ses modificateurs et ses compétences. Ce sont les fichiers de Resources/Races qui décident du reste
-	# (`niveau_max`, `classes_autorisees`), et eux seuls.
-	return def_race
-
-
-## ==============================================================================
-## LES TABLES D'ARCHÉTYPES DU CODE
-## ==============================================================================
-## Une seule famille de tables : elles donnent à une classe du CODE sa progression (dé de vie, attaque,
-## sauvegardes) et sa forme de magie, par ARCHÉTYPE.
-##
-## Elle est VIDE, et le rester est un état normal : les classes du jeu sont écrites dans Resources/Classes, où elles
-## portent ELLES-MÊMES leurs nombres et leur magie. Activer ce bloc est le geste d'un jeu qui n'écrit pas de .tres.
-static func _construire_les_tables() -> Dictionary:
-	return _table_vide()
-	#return {
-		#Archetype.NEUTRE: _table_vide(),
-		#Archetype.MARTIAL: {
-			#"de_vie": "1d10",
-			#"attaque": _suite(1, 1),
-			#"sauvegardes": { "sp": _suite(2, 1), "reflexe": _paliers(0, 2), "volonte": _paliers(0, 3) },
-			#"mana": [], "emplacements": [], "sp": _suite(4, 2),
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": true
-		#},
-		#Archetype.EXPERT: {
-			#"de_vie": "1d6",
-			#"attaque": _paliers(0, 2),
-			#"sauvegardes": { "vigueur": _paliers(0, 2), "reflexe": _suite(2, 1), "volonte": _paliers(1, 3) },
-			#"mana": [], "emplacements": [], "sp": _suite(5, 2),
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": true
-		#},
-		#Archetype.ARCANE: {
-			#"de_vie": "1d6",
-			#"attaque": _paliers(0, 3),
-			#"sauvegardes": { "vigueur": _paliers(0, 3), "reflexe": _paliers(0, 2), "volonte": _suite(2, 1) },
-			#"mana": _suite(6, 6), "emplacements": [], "sp": [],
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": true
-		#},
-		#Archetype.DIVIN: {
-			#"de_vie": "1d8",
-			#"attaque": _paliers(0, 2),
-			#"sauvegardes": { "sp": _suite(2, 1), "reflexe": _paliers(0, 3), "volonte": _suite(1, 1) },
-			#"mana": _suite(5, 5), "emplacements": [], "sp": [],
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": true
-		#},
-		#Archetype.HYBRIDE: {
-			#"de_vie": "1d8",
-			#"attaque": _paliers(0, 2),
-			#"sauvegardes": { "sp": _suite(1, 1), "reflexe": _paliers(0, 2), "volonte": _paliers(1, 3) },
-			#"mana": _suite(3, 4), "emplacements": [], "sp": _suite(3, 2),
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": true
-		#},
-		#Archetype.MONSTRE: {
-			#"de_vie": "1d8",
-			#"attaque": [], "sauvegardes": {}, "mana": [], "emplacements": [], "sp": [],
-			#"style_magie": GameConstants.StyleMagie.MANA,
-			#"memorisation": false, "pv_bonus_constitution": false
-		#}
-	#}
-
-
-static func _table_vide() -> Dictionary:
-	return {
-		"de_vie": "1d8", "attaque": [], "sauvegardes": {},
-		"mana": [], "emplacements": [], "sp": [],
-		"style_magie": GameConstants.StyleMagie.MANA,
-		"memorisation": false, "pv_bonus_constitution": false
-	}
-
-
-# ==============================================================================
-# PETITS GÉNÉRATEURS DE TABLES (pour écrire les progressions sans les taper à la main)
-# ==============================================================================
-
-## Suite arithmétique : _suite(2, 1) = [2, 3, 4, ...]
-static func _suite(depart: int, pas: int) -> Array[int]:
-	var table: Array[int] = []
-	var valeur := depart
-	for i in range(DefinitionClasse.NIVEAUX_MAX):
-		table.append(valeur)
-		valeur += pas
-	return table
-
-
-## Palier : la valeur augmente de 1 tous les « tous_les » niveaux : _paliers(0, 3) = [0, 0, 0, 1, ...]
-static func _paliers(depart: int, tous_les: int) -> Array[int]:
-	var table: Array[int] = []
-	var pas := maxi(1, tous_les)
-	for i in range(DefinitionClasse.NIVEAUX_MAX):
-		table.append(depart + int(floor(float(i) / pas)))
-	return table
-
-
-## Emplacements de sorts : une ligne courte par niveau de personnage ([1] = un sort de
-## niveau 1, [3, 2] = trois sorts de niveau 1 et deux de niveau 2), complétée à 9 niveaux.
-static func _emplacements(lignes: Array) -> Array:
-	var table: Array = []
-	for ligne in lignes:
-		table.append(_ligne_sorts(ligne))
-	return table
-
-
-static func _ligne_sorts(valeurs: Array) -> Array[int]:
-	var ligne: Array[int] = []
-	for i in range(DefinitionClasse.NIVEAUX_SORTS):
-		ligne.append(int(valeurs[i]) if i < valeurs.size() else 0)
-	return ligne
-
-
-## XP totale nécessaire pour atteindre chaque niveau (index 0 = niveau 1 = 0)
-static func _progression_xp() -> Array[int]:
-	return [0, 100, 300, 600, 1000, 1600, 2400, 3500, 5000, 7000]
-
-
-## Or demandé pour ATTEINDRE chaque niveau (index 0 = niveau 1 = 0, donc index 1 =
-## le prix du niveau 2)
-static func _progression_entrainement() -> Array[int]:
-	return [0, 50, 150, 400, 800, 1500, 3000, 6000, 12000, 20000]
-
-
-# ==============================================================================
-# COPIES (les tables du code ne doivent jamais être modifiées par une fiche)
-# ==============================================================================
-
-static func _copier_ints(source: Array) -> Array[int]:
-	var resultat: Array[int] = []
-	for valeur in source:
-		resultat.append(int(valeur))
-	return resultat
-
-
-## Une liste d'identifiants (les compétences d'une classe) : copiée pour que la fiche ne puisse
-## jamais écrire dans la table du code.
-static func _copier_strings(source: Array) -> Array[String]:
-	var resultat: Array[String] = []
-	for valeur in source:
-		resultat.append(str(valeur))
-	return resultat
-
-
-## Fusionne deux tables de bonus de compétence : elles S'ADDITIONNENT (l'archétype donne la
-## base de la classe, COMPETENCES_PAR_CLASSE la retouche).
-static func _fusionner_competences(base: Dictionary, retouche: Dictionary) -> Dictionary:
-	var resultat: Dictionary = {}
-	for nom_competence in base:
-		resultat[nom_competence] = int(base[nom_competence])
-	for nom_competence in retouche:
-		resultat[nom_competence] = int(resultat.get(nom_competence, 0)) + int(retouche[nom_competence])
-	return resultat
-
-
-static func _copier_sauvegardes(source: Dictionary) -> Dictionary:
-	var resultat := {}
-	for cle in source:
-		resultat[cle] = _copier_ints(source[cle])
-	return resultat
-
-
-static func _copier_emplacements(source: Array) -> Array:
-	var resultat: Array = []
-	for ligne in source:
-		resultat.append(_copier_ints(ligne))
-	return resultat

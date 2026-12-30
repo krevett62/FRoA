@@ -80,7 +80,7 @@ func _deux_guerriers() -> Array[FicheEntite]:
 
 
 func _evenement(id: String) -> EvenementVoyage:
-	return load("res://Resources/EvenementsVoyage/%s.tres" % id) as EvenementVoyage
+	return EvenementsVoyage.get_par_id(id)
 
 
 ## ==============================================================================
@@ -229,11 +229,17 @@ func test_evenements_du_region() -> void:
 	_egal(monde_ampute.get_evenements_actifs().size(), 0, "Un poids nul retire l'événement des tirages")
 	_egal(region.get_evenements_actifs().size(), actifs_avant, "La table du projet, elle, n'a pas bougé")
 
-	# Et les ressources existent vraiment sur le disque : la table ne référence pas du vide
+	# Et les ressources existent vraiment dans le dossier de la partie : la table ne référence pas du vide
+	var majeurs := EvenementsVoyage.get_majeurs()
 	for evenement in region.evenements:
+		var dans_le_catalogue := false
+		for majeur in majeurs:
+			if majeur != null and majeur.id == evenement.id:
+				dans_le_catalogue = true
+				break
 		_verifier(
-			ResourceLoader.exists("res://Resources/EvenementsVoyage/%s.tres" % evenement.id),
-			"L'événement %s a son propre fichier" % evenement.id
+			dans_le_catalogue and not evenement.resource_path.is_empty() and FileAccess.file_exists(evenement.resource_path),
+			"L'événement %s a son propre fichier dans le dossier de la partie" % evenement.id
 		)
 
 	_fin("Le monde déclare ses événements de voyage")

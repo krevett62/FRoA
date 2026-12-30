@@ -60,7 +60,7 @@ extends Resource
 @export var xp: int = 0
 ## Les objets donnés à la remise, tirés du catalogue (`FicheItem`). Vide : rien.
 @export var objets: Array[FicheItem] = []
-## Des ressources du camp (voir `GameConstants.RESSOURCES`) : `{ "alchimie": 2 }`.
+## Des ressources du camp (voir `Ressources`) : `{ "alchimie": 2 }`.
 @export var ressources: Dictionary[String, int] = {}
 
 @export_group("Scénarisé (facultatif)")
@@ -70,8 +70,21 @@ extends Resource
 @export var evenement_achevement: EvenementVoyage = null
 
 
+## Le titre traduit de la quête (clé de donnée `quete/<id>/nom`). Le nom source du `.tres` sert de repli
+## quand la fiche n'a pas encore sa ligne au catalogue ; sans nom, l'identifiant reste lisible.
 func get_nom_affiche() -> String:
-	return nom if not nom.is_empty() else id
+	var traduit := Traduction.texte_de(self, "nom", nom)
+	return traduit if not traduit.is_empty() else id
+
+
+## La phrase du tableau des contrats, traduite (clé de donnée `quete/<id>/resume`).
+func get_resume_affiche() -> String:
+	return Traduction.texte_de(self, "resume", resume)
+
+
+## Le récit d'acceptation, traduit (clé de donnée `quete/<id>/texte`).
+func get_texte_affiche() -> String:
+	return Traduction.texte_de(self, "texte", texte)
 
 
 ## Les récompenses en une ligne, pour le tableau et le journal : « 3d6 po, 50 XP, Potion de soins,
@@ -79,9 +92,9 @@ func get_nom_affiche() -> String:
 func get_recompense_texte() -> String:
 	var morceaux := PackedStringArray()
 	if not or_gain.is_empty():
-		morceaux.append(Traduction.texte("%s po") % or_gain)
+		morceaux.append(Traduction.texte("QUETE_RECOMPENSE_TEXTE_TEXT_EMPTY") % or_gain)
 	if xp > 0:
-		morceaux.append(Traduction.texte("%d XP") % xp)
+		morceaux.append(Traduction.texte("QUETE_RECOMPENSE_TEXTE_TEXT_XP") % xp)
 	for objet in objets:
 		if objet != null:
 			morceaux.append(objet.get_nom_affiche())

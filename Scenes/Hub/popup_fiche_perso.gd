@@ -200,10 +200,10 @@ func _creer_boutons_de_voisinage() -> void:
 	var parent := input_nom_perso.get_parent()
 	if parent == null:
 		return
-	_btn_perso_precedent = _bouton_de_voisinage("◀", -1, Traduction.texte("le précédent"))
+	_btn_perso_precedent = _bouton_de_voisinage("◀", -1, Traduction.texte("FICHE_PERSO_BOUTONS_DE_VOISINAGE_TEXT_PRECEDENT"))
 	parent.add_child(_btn_perso_precedent)
 	parent.move_child(_btn_perso_precedent, input_nom_perso.get_index())
-	_btn_perso_suivant = _bouton_de_voisinage("▶", 1, Traduction.texte("le suivant"))
+	_btn_perso_suivant = _bouton_de_voisinage("▶", 1, Traduction.texte("FICHE_PERSO_BOUTONS_DE_VOISINAGE_TEXT_SUIVANT"))
 	parent.add_child(_btn_perso_suivant)
 	parent.move_child(_btn_perso_suivant, input_nom_perso.get_index() + 1)
 
@@ -214,7 +214,7 @@ func _bouton_de_voisinage(texte: String, pas: int, mot: String) -> Button:
 	bouton.text = texte
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.custom_minimum_size = Vector2(34, 0)
-	bouton.tooltip_text = Traduction.texte("Ouvrir la fiche de %s") % mot
+	bouton.tooltip_text = Traduction.texte("FICHE_PERSO_BOUTON_DE_VOISINAGE_TIP") % mot
 	bouton.pressed.connect(_fiche_voisine.bind(pas))
 	return bouton
 
@@ -242,10 +242,10 @@ func _rafraichir_le_voisinage() -> void:
 	var rang := equipe.membres.find(perso_actuel)
 	if rang < 0:
 		return
-	_btn_perso_precedent.tooltip_text = Traduction.texte("Ouvrir la fiche de %s") % equipe.membres[
+	_btn_perso_precedent.tooltip_text = Traduction.texte("FICHE_PERSO_BOUTON_DE_VOISINAGE_TIP") % equipe.membres[
 		posmod(rang - 1, equipe.membres.size())
 	].nom
-	_btn_perso_suivant.tooltip_text = Traduction.texte("Ouvrir la fiche de %s") % equipe.membres[
+	_btn_perso_suivant.tooltip_text = Traduction.texte("FICHE_PERSO_BOUTON_DE_VOISINAGE_TIP") % equipe.membres[
 		posmod(rang + 1, equipe.membres.size())
 	].nom
 
@@ -306,8 +306,8 @@ func ouvrir(
 		if taverne:
 			var en_exploration := _est_en_exploration(perso)
 			btn_renvoyer_perso.disabled = false
-			btn_renvoyer_perso.tooltip_text = Traduction.texte("Renvoyer définitivement de la guilde") \
-				+ (Traduction.texte(". ⚠️ En expédition : son équipement et son sac partent avec lui.") if en_exploration else "")
+			btn_renvoyer_perso.tooltip_text = Traduction.texte("FICHE_PERSO_OUVRIR_TIP_TAVERNE") \
+				+ (Traduction.texte("FICHE_PERSO_OUVRIR_TIP_EXPEDITION_EQUIPEMEN") if en_exploration else "")
 
 	_passer_devant()
 	rafraichir()
@@ -377,7 +377,7 @@ func _creer_boutons_de_montee() -> void:
 		ligne_bas.add_child(_bouton_competences)
 
 	_dialogue_choix = AcceptDialog.new()
-	_dialogue_choix.title = Traduction.texte("Choix à faire")
+	_dialogue_choix.title = Traduction.texte("FICHE_PERSO_BOUTONS_DE_MONTEE_TEXT")
 	_dialogue_choix.min_size = Vector2i(560, 480)
 	var defilement := ScrollContainer.new()
 	defilement.custom_minimum_size = Vector2(540, 440)
@@ -406,15 +406,15 @@ func _rafraichir_montee() -> void:
 		var possible := perso != null and _peut_progresser() and perso.peut_monter_maintenant()
 		_bouton_montee.visible = possible
 		if possible:
-			_bouton_montee.text = Traduction.texte("Monter au niveau %d") % (perso.level + 1)
-			_bouton_montee.tooltip_text = Traduction.texte("%d XP acquise sur %d demandées.") % [
+			_bouton_montee.text = Traduction.texte("FICHE_PERSO_MONTEE_TEXT_POSSIBLE") % (perso.level + 1)
+			_bouton_montee.tooltip_text = Traduction.texte("FICHE_PERSO_MONTEE_TIP_POSSIBLE") % [
 				perso.xp_actuelle, perso.xp_requis_prochain_niveau()
 			]
 	if _bouton_choix != null:
 		var nombre := perso.choix_en_attente.size() if perso != null else 0
 		_bouton_choix.visible = perso != null and _peut_progresser() and nombre > 0
-		_bouton_choix.text = Traduction.texte("Choix à faire (%d)") % nombre
-		_bouton_choix.tooltip_text = Traduction.texte("Dons, sorts ou points de caractéristique à répartir : la montée les a ouverts")
+		_bouton_choix.text = Traduction.texte("FICHE_PERSO_MONTEE_TEXT_CHOIX_FAIRE") % nombre
+		_bouton_choix.tooltip_text = Traduction.texte("FICHE_PERSO_MONTEE_TIP_DONS_SORTS")
 
 
 func _on_monter_de_niveau() -> void:
@@ -443,7 +443,7 @@ func _remplir_dialogue_choix() -> void:
 		_liste_choix.remove_child(enfant)
 		enfant.queue_free()
 	if perso_actuel == null or perso_actuel.choix_en_attente.is_empty():
-		_titre_de_choix(Traduction.texte("Plus rien à choisir."))
+		_titre_de_choix(Traduction.texte("FICHE_PERSO_DIALOGUE_CHOIX_TEXT"))
 		return
 	for index in range(perso_actuel.choix_en_attente.size()):
 		_remplir_un_choix(index)
@@ -464,12 +464,18 @@ func _remplir_un_choix(index: int) -> void:
 	if type == "sous_classe":
 		_remplir_choix_de_voie(index)
 		return
-	var nom_type := "Don" if type == "don" else "Sort"
-	_titre_de_choix(Traduction.texte("%s%s à choisir : %d") % [nom_type, "s" if nombre > 1 else "", nombre])
+	var nom_type := (
+		Traduction.texte("COMMON_DON_TEXT") if type == "don" else Traduction.texte("COMMON_SORT_TEXT")
+	)
+	_titre_de_choix(Traduction.texte("FICHE_PERSO_CHOIX_TEXT_CHOISIR") % [
+		nom_type,
+		Traduction.texte("COMMON_PLURIEL_TEXT") if nombre > 1 else "",
+		nombre
+	])
 
 	var candidats := perso_actuel.get_candidats_choix(index)
 	if candidats.is_empty():
-		_titre_de_choix(Traduction.texte("Aucun candidat : tout est déjà connu, ou le niveau requis manque."))
+		_titre_de_choix(Traduction.texte("FICHE_PERSO_CHOIX_TEXT_EMPTY"))
 		return
 	for cap in candidats:
 		var bouton := Button.new()
@@ -483,8 +489,8 @@ func _remplir_un_choix(index: int) -> void:
 
 func _description_candidat(cap: FicheCapacite) -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append(cap.categorie)
-	morceaux.append(Traduction.texte("niveau %d") % cap.niveau_requis)
+	morceaux.append(GameConstants.get_nom_categorie_capacite(cap.categorie))
+	morceaux.append(Traduction.texte("FICHE_PERSO_DESCRIPTION_CANDIDAT_TEXT") % cap.niveau_requis)
 	if cap.cout_mana > 0:
 		morceaux.append("%d %s" % [cap.cout_mana, GameConstants.get_nom_reserve_magie()])
 	if not cap.description.is_empty():
@@ -521,7 +527,9 @@ func _on_candidat_choisi(index: int, identifiant: String) -> void:
 ## point. La liste vient du MOTEUR (FicheEntite.get_stats_choisissables) — les caractéristiques du système de
 ## la classe, figées au moment de la montée — et le clic passe par le moteur aussi.
 func _remplir_choix_de_points(index: int, nombre: int) -> void:
-	_titre_de_choix(Traduction.texte("Point%s à répartir : %d") % ["s" if nombre > 1 else "", nombre])
+	_titre_de_choix(Traduction.texte("FICHE_PERSO_CHOIX_DE_POINTS_TEXT") % [
+		Traduction.texte("COMMON_PLURIEL_TEXT") if nombre > 1 else "", nombre
+	])
 	for nom_stat in perso_actuel.get_stats_choisissables(index):
 		var bouton := Button.new()
 		bouton.text = "%s : %d" % [
@@ -529,7 +537,7 @@ func _remplir_choix_de_points(index: int, nombre: int) -> void:
 		]
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.focus_mode = Control.FOCUS_NONE
-		bouton.tooltip_text = Traduction.texte("Ajouter 1 point (les objets et les dons de la fiche ne bougent pas)")
+		bouton.tooltip_text = Traduction.texte("FICHE_PERSO_CHOIX_DE_POINTS_TIP")
 		bouton.pressed.connect(_on_caracteristique_choisie.bind(index, nom_stat))
 		_liste_choix.add_child(bouton)
 
@@ -538,10 +546,10 @@ func _remplir_choix_de_points(index: int, nombre: int) -> void:
 ## (`get_candidats_sous_classes`) ; le clic passe par `choisir_sous_classe`, qui écrit la voie, donne tout ce
 ## qu'elle apporte et retire le choix.
 func _remplir_choix_de_voie(index: int) -> void:
-	_titre_de_choix(Traduction.texte("Ta voie à choisir"))
+	_titre_de_choix(Traduction.texte("FICHE_PERSO_CHOIX_DE_VOIE_TEXT_TA_VOIE"))
 	var candidats := perso_actuel.get_candidats_sous_classes(index)
 	if candidats.is_empty():
-		_titre_de_choix(Traduction.texte("Aucune voie disponible : le catalogue n'en propose plus."))
+		_titre_de_choix(Traduction.texte("FICHE_PERSO_CHOIX_DE_VOIE_TEXT_EMPTY"))
 		return
 	for def_sous_classe in candidats:
 		var bouton := Button.new()
@@ -610,7 +618,7 @@ func _rafraichir_le_portrait() -> void:
 	var portrait: Texture2D = perso_actuel.get_portrait()
 	btn_portrait.icon = portrait
 	# Un bouton sans icône n'a que son texte : « Portrait… » dit alors ce que le clic fera.
-	btn_portrait.text = "" if portrait != null else Traduction.texte("Portrait…")
+	btn_portrait.text = "" if portrait != null else Traduction.texte("FICHE_PERSO_PORTRAIT_TEXT")
 
 
 ## Ouvre le choix du portrait. La fenêtre n'écrit rien : elle ANNONCE le chemin choisi, rangé ici sur la
@@ -694,22 +702,24 @@ func _texte_onglet_caracteristiques() -> String:
 		identite.append(nom_de_la_race)
 	if not identite.is_empty():
 		lignes.append(" ".join(identite))
-	lignes.append(Traduction.texte("Niveau %d") % p.level)
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_NIVEAU") % p.level)
 	# L'XP : le total ACQUIS, puis le palier du niveau suivant — une XP TOTALE, pas un reste (« 300/900 »
 	# se lit « 300 en tout, le niveau suivant à 900 »). Au plafond on le dit au lieu du dernier chiffre.
 	# Un MONSTRE n'a pas de classe : pas de ligne du tout, sinon il annoncerait « 0/0 ».
 	if p.get_definition_classe() != null:
 		if p.plafond_atteint():
-			lignes.append(Traduction.texte("XP : %d  ·  niveau maximum") % p.xp_actuelle)
+			lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_XP_NIVEAU") % p.xp_actuelle)
 		else:
-			lignes.append("XP : %d / %d" % [p.xp_actuelle, p.xp_requis_prochain_niveau()])
+			lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_XP_COMPTE") % [
+				p.xp_actuelle, p.xp_requis_prochain_niveau()
+			])
 	lignes.append("")
 	# Les PV EMPRUNTÉS se disent : une réserve au-dessus du maximum (« 27/20 ») passerait sinon pour un bug
 	# (voir FicheEntite.ajouter_pv_temporaires).
 	var emprunt := p.get_pv_temporaires()
-	lignes.append("PV : %d / %d%s" % [
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_PV_COMPTE") % [
 		p.pv_actuels, p.get_pv_max_totale(),
-		"" if emprunt <= 0 else Traduction.texte("  (+%d temporaires)") % emprunt,
+		"" if emprunt <= 0 else Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_TEMPORAIRES") % emprunt,
 	])
 	if p.get_mp_max_totale() > 0:
 		# La réserve de magie change de nom selon le jeu : TP en d100, MP en d20.
@@ -722,7 +732,7 @@ func _texte_onglet_caracteristiques() -> String:
 		])
 	# LE DÉPLACEMENT, dans tous les systèmes : lu sur la fiche — `get_vitesse_cases_totale` — et jamais
 	# recomposé ici, c'est la même porte que le plateau (`ReglesTactiques.points_de_mouvement`).
-	lignes.append(Traduction.texte("Déplacement : %d cases") % p.get_vitesse_cases_totale())
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DEPLACEMENT_CASES") % p.get_vitesse_cases_totale())
 	# CE QUI TOUCHE ET CE QUI ENCAISSE, PAR SYSTÈME : le d20 a une classe d'armure et un bonus d'attaque ; le
 	# d100 — ET LE SRPG, QUI EN DESCEND — a quatre valeurs dérivées (Att/Mag/Def/Mdf) et aucune classe d'armure.
 	if not est_le_d20():
@@ -737,24 +747,24 @@ func _texte_onglet_caracteristiques() -> String:
 			GameConstants.get_abrege_stat_derivee("mdf"), p.get_stat_totale("mdf")
 		])
 	else:
-		lignes.append(Traduction.texte("CA : %d") % p.get_stat_totale("classe_armure"))
-		lignes.append(Traduction.texte("Attaque : %s") % GameConstants.formater_modificateur(p.get_bonus_attaque_arme()))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_CA") % p.get_stat_totale("classe_armure"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ATTAQUE") % GameConstants.formater_modificateur(p.get_bonus_attaque_arme()))
 		var regles_d20 := ReglesD20.new()
 		# LES DÉGÂTS DE L'ARME TENUE, sous l'attaque : ce qu'on touche, puis ce qu'on fait mal. La seconde
 		# ligne n'existe que s'il y a une arme en main gauche. Le calcul n'est PAS écrit ici : c'est celui
 		# du système de règles (ReglesD20.texte_degats_arme), celui que le combat joue.
-		lignes.append(Traduction.texte("Arme : %s") % regles_d20.texte_degats_arme(p))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ARME") % regles_d20.texte_degats_arme(p))
 		if p.get_arme_secondaire() != null:
-			lignes.append(Traduction.texte("Arme (gauche) : %s") % regles_d20.texte_degats_arme(p, true))
+			lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ARME_GAUCHE") % regles_d20.texte_degats_arme(p, true))
 		# L'INITIATIVE : le bonus TOTAL, modificateur de Dextérité compris, calculé par le système de règles
 		# (ReglesD20.bonus_initiative), celui que le combat ajoute à son d20. Le d100 ne la lit pas ici : sa
 		# formule est celle de ReglesD100.jet_initiative, sur l'Agilité.
-		lignes.append(Traduction.texte("Initiative : %s") % GameConstants.formater_modificateur(
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_INITIATIVE") % GameConstants.formater_modificateur(
 			regles_d20.bonus_initiative(p)
 		))
 		# LES DÉGÂTS : ce que le personnage ajoute à tout ce qu'il inflige, coup d'épée comme sort. Affiché
 		# même à zéro, comme l'initiative : une ligne qu'on cherche ne doit pas apparaître selon la valeur.
-		lignes.append(Traduction.texte("Dégâts : %s") % GameConstants.formater_modificateur(p.get_stat_totale("degats")))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DEGATS") % GameConstants.formater_modificateur(p.get_stat_totale("degats")))
 		# Les trois défenses de sauvegarde viennent juste après la CA, sous la forme « le modificateur, puis
 		# la valeur » : VIG +3 (13) se lit « 10 + 3 ».
 		for entree in get_defenses_de_sauvegarde():
@@ -767,11 +777,11 @@ func _texte_onglet_caracteristiques() -> String:
 	# ReglesStrategiques). « Attaques : n » (le nombre de coups) et « Attaque : +n » (ce qui TOUCHE, en d20)
 	# sont deux choses différentes.
 	if GameState.get_systeme_de_regles() != GameConstants.SystemeRegles.SRPG:
-		lignes.append(Traduction.texte("Attaques : %d") % p.get_nb_attaques())
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ATTAQUES") % p.get_nb_attaques())
 	# La FATIGUE n'existe pas en d100 (le système l'ignore, voir Fatigue) et est toujours là en d20, même à zéro.
 	if Fatigue.est_geree():
-		lignes.append(Traduction.texte("Fatigue : %s") % Fatigue.get_texte(p.fatigue))
-	lignes.append(Traduction.texte("États : %s") % _texte_etats(p))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_GEREE") % Fatigue.get_texte(p.fatigue))
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ETATS") % _texte_etats(p))
 	lignes.append("")
 	# Les caractéristiques du système, puis la RM : c'est un POURCENTAGE de chances de résister, pas un
 	# modificateur — d'où son signe « % ». La forme de chaque caractéristique est écrite dans
@@ -801,15 +811,15 @@ func _texte_onglet_caracteristiques() -> String:
 	# TOUJOURS : « RM états : 0 % » dit quelque chose, là où une ligne absente laisse un doute. RM états
 	# vise les sorts qui INFLIGENT un état (voir FicheEntite.statuts_resistance).
 	if not est_le_srpg():
-		lignes.append(Traduction.texte("RM : %d %%") % p.get_stat_totale("mr"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_RM") % p.get_stat_totale("mr"))
 	if not est_le_srpg():
-		lignes.append(Traduction.texte("RM états : %d %%") % p.get_stat_totale("statuts_resistance"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_RM_ETATS") % p.get_stat_totale("statuts_resistance"))
 	if not est_le_srpg():
-		lignes.append(Traduction.texte("DIS : %d %%") % p.get_stat_totale("dissimulation"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DIS") % p.get_stat_totale("dissimulation"))
 	# LES RÉSISTANCES DE SORTS, du d20 SEUL : SR/PEN puis DR/ER, comme le moteur les porte (PEN est le
 	# pendant OFFENSIF de SR). Le d100 et le SRPG ne les ont pas.
 	if est_le_d20():
-		lignes.append(Traduction.texte("SR : %d   PEN : %d") % [
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_SR_PEN") % [
 			p.get_stat_totale("sr"), p.get_stat_totale("penetration_sorts")
 		])
 		# Le niveau et la matière s'écrivent ENTRE PARENTHÈSES sur la même ligne, et seulement s'ils sont
@@ -823,7 +833,7 @@ func _texte_onglet_caracteristiques() -> String:
 			morceaux_de_la_dr.append(GameConstants.get_nom_matiere(p.drmatiere))
 		var niveau_dr := "" if morceaux_de_la_dr.is_empty() else " (%s)" % ", ".join(morceaux_de_la_dr)
 		var niveau_er := "" if p.erlevel <= 0 else " (%s)" % GameConstants.get_nom_rarete(p.erlevel)
-		lignes.append(Traduction.texte("DR : %d%s   ER : %d %%%s") % [
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DR_ER") % [
 			p.get_stat_totale("dr"), niveau_dr, p.get_stat_totale("er"), niveau_er
 		])
 	lignes.append("")
@@ -832,9 +842,9 @@ func _texte_onglet_caracteristiques() -> String:
 	# En SRPG elle s'appelle « INVENTAIRE » : ce jeu n'a ni fatigue ni charge, seulement une limite d'objets
 	# (GameConstants.INVENTAIRE_MAX_SRPG), et la couleur ne s'allume que sur un dépassement.
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.SRPG:
-		lignes.append(Traduction.texte("Inventaire : %s") % _l_inventaire_en_couleur(p))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_INVENTAIRE") % _l_inventaire_en_couleur(p))
 	else:
-		lignes.append("[hint=\"%s\"]Charge : %s[/hint]" % [
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_CHARGE") % [
 			Charge.get_detail_des_paliers(p), _charge_en_couleur(p)
 		])
 	# L'or de la PARTIE (`GameState.gold`) n'est pas affiché ici : il l'est sur le bandeau principal, à
@@ -918,13 +928,14 @@ func _texte_onglet_status() -> String:
 	# Les états en cours (Poison, Bénédiction...) : c'est ce qu'on veut voir en premier,
 	# juste avant les tableaux de chiffres.
 	var effets := p.get_effets_actifs()
-	lignes.append("[b]ÉTATS EN COURS[/b]")
+	lignes.append(Traduction.texte("FICHE_PERSO_SECTION_ETATS_EN_COURS_TITLE"))
 	if effets.is_empty():
-		lignes.append("aucun")
+		lignes.append(Traduction.texte("COMMON_AUCUN_MINUSCULE_TEXT"))
 	else:
 		for entree in effets:
 			lignes.append("%s  %s — %s" % [
-				entree.sigle, entree.texte, "favorable" if entree.positif else "subi"
+				entree.sigle, entree.texte,
+				Traduction.texte("COMMON_FAVORABLE_TEXT") if entree.positif else Traduction.texte("COMMON_SUBI_TEXT")
 			])
 	lignes.append("")
 
@@ -933,7 +944,7 @@ func _texte_onglet_status() -> String:
 	# toutes les fiches du jeu.
 	var immunites := p.get_immunites()
 	if not immunites.is_empty():
-		lignes.append("[b]IMMUNITÉS[/b]")
+		lignes.append(Traduction.texte("FICHE_PERSO_SECTION_IMMUNITES_TITLE"))
 		for id_immunise in immunites:
 			var statut_immunise := Statuts.get_statut(id_immunise)
 			lignes.append(statut_immunise.nom if statut_immunise != null else id_immunise)
@@ -941,7 +952,7 @@ func _texte_onglet_status() -> String:
 
 	# Ce qui encaisse : une ligne par type qui a quelque chose à dire, les autres n'existent
 	# pas pour ce personnage et n'encombrent pas la vue.
-	lignes.append("[b]RÉSISTANCES[/b]")
+	lignes.append("[b]%s[/b]" % Traduction.texte("ADVERSAIRE_SECTION_RESISTANCES_TITLE"))
 	var quelque_chose := false
 	for type_degat in _types_de_defense(p):
 		var ligne := _ligne_de_defense(p, type_degat)
@@ -951,58 +962,58 @@ func _texte_onglet_status() -> String:
 	# ET CE QU'ON N'A PAS PU LIRE se dit : une clé mal écrite (le NOM du type au lieu de sa clé)
 	# ne compte pas pour le moteur, et la taire ferait croire à une résistance qui n'agit pas.
 	for cle in _cles_de_type_inconnues(p):
-		lignes.append(
-			"[color=#d08a8a]« %s » : clé de type inconnue — écrire le type de l'énuméré (FEU, POISON…)[/color]" % cle
-		)
+		lignes.append(Traduction.texte("FICHE_PERSO_CLE_DE_TYPE_INCONNUE_TEXT") % cle)
 		quelque_chose = true
 	if not quelque_chose:
-		lignes.append("aucune")
+		lignes.append(Traduction.texte("COMMON_AUCUNE_MINUSCULE_TEXT"))
 	lignes.append("")
 
 	# Les réductions (des points retirés aux dégâts) : le d100 n'en utilise pas.
 	if not en_d100:
-		_ajouter_section_par_type(lignes, "[b]RÉDUCTIONS[/b]", _totaux_reductions(p), "", true)
+		_ajouter_section_par_type(lignes, Traduction.texte("FICHE_PERSO_SECTION_REDUCTIONS_TITLE"), _totaux_reductions(p), "", true)
 		lignes.append("")
 
 	# Les dons s'écrivent sous « TRAITS & DONS », à la suite des sorts (voir _ajouter_les_traits_et_dons).
 	# `_dons` reste dans le fichier mais n'est plus appelé ici.
 
-	lignes.append("[b]COMPÉTENCES[/b]")
-	# On parcourt le CATALOGUE (GameConstants.COMPETENCES) : en ajouter une ne touche pas cet écran. Chaque
-	# bonus se lit par get_bonus_competence, le point UNIQUE du moteur — dons et états y sont comptés.
-	for entree in GameConstants.COMPETENCES:
-		var id_competence := str(entree["id"])
-		var total := GameConstants.formater_modificateur(p.get_total_competence(id_competence))
-		# Forme en d20 : « Athlétisme (FOR): +5 - M » — le nom, la CARACTÉRISTIQUE qui s'ajoute au dé, le
-		# bonus total, puis le SIGLE du degré (voir get_marque_competence). En d100 la caractéristique ne
-		# s'ajoute pas au jet : la ligne reste « Nom : +5 ».
-		var ligne := ""
-		if en_d100:
-			ligne = "%s : %s" % [str(entree["nom"]), total]
-		else:
-			var abrege := GameConstants.get_abrege_stat(
-				GameConstants.get_stat_caracteristique_competence(id_competence)
+	var competences_du_systeme := Competences.get_toutes(int(GameState.systeme_de_regles))
+	if not competences_du_systeme.is_empty():
+		lignes.append(Traduction.texte("FICHE_PERSO_SECTION_COMPETENCES_TITLE"))
+		# On parcourt le CATALOGUE du système joué : en ajouter une ne touche pas cet écran. Chaque bonus se
+		# lit par get_bonus_competence, le point UNIQUE du moteur — dons et états y sont comptés.
+		for fiche_competence in competences_du_systeme:
+			var id_competence := fiche_competence.id
+			var total := GameConstants.formater_modificateur(p.get_total_competence(id_competence))
+			# Forme en d20 : « Athlétisme (FOR): +5 - M » — le nom, la CARACTÉRISTIQUE qui s'ajoute au dé, le
+			# bonus total, puis le SIGLE du degré (voir get_marque_competence). En d100 la caractéristique ne
+			# s'ajoute pas au jet : la ligne reste « Nom : +5 ».
+			var ligne := ""
+			if en_d100:
+				ligne = "%s : %s" % [fiche_competence.get_nom_affiche(), total]
+			else:
+				var abrege := GameConstants.get_abrege_stat(
+					GameConstants.get_stat_caracteristique_competence(id_competence)
+				)
+				ligne = "%s (%s): %s" % [fiche_competence.get_nom_affiche(), abrege, total]
+			# Le SEUL sigle est le degré : D, M et E disent ce que le nombre VAUT (ils entrent dans son calcul),
+			# alors que « hors classe » ne le change pas d'un point. Une compétence nue se dit tout court.
+			var marque := p.get_marque_competence(id_competence)
+			if not marque.is_empty():
+				ligne += " - " + marque
+			# L'INFO-BULLE : chaque ligne de compétence porte ce qu'elle SERT, au survol, par la balise
+			# `[hint]` du BBCode. Le TEXTE VIENT DE LA FICHE (voir FicheCompetence.get_usages_affiches).
+			# Pas de guillemet double dans un texte d'info-bulle : la balise ne sait pas les échapper.
+			lignes.append(
+				"[hint=\"%s\"]%s[/hint]" % [fiche_competence.get_usages_affiches(), ligne]
 			)
-			ligne = "%s (%s): %s" % [str(entree["nom"]), abrege, total]
-		# Le SEUL sigle est le degré : D, M et E disent ce que le nombre VAUT (ils entrent dans son calcul),
-		# alors que « hors classe » ne le change pas d'un point. Une compétence nue se dit tout court.
-		var marque := p.get_marque_competence(id_competence)
-		if not marque.is_empty():
-			ligne += " - " + marque
-		# L'INFO-BULLE : chaque ligne de compétence porte ce qu'elle SERT, au survol, par la balise
-		# `[hint]` du BBCode. Le TEXTE VIENT DU CATALOGUE (voir GameConstants.get_utilisation_competence).
-		# Pas de guillemet double dans un texte d'info-bulle : la balise ne sait pas les échapper.
-		lignes.append(
-			"[hint=\"%s\"]%s[/hint]" % [GameConstants.get_utilisation_competence(id_competence), ligne]
-		)
-	lignes.append(_etat_competences(p))
+		lignes.append(_etat_competences(p))
 
 	return "\n".join(lignes)
 
 
 ## Comment on paie une compétence suit l'ÉDITION DE LA FICHE, jamais ce que la CLASSE déclare : une même
 ## liste de classe porte les DEUX (points de la 3e, nombre de choix de la 4e/5e — voir
-## COMPETENCES_DE_CLASSE_PAR_ARCHETYPE). Même règle que le sélecteur (voir
+## `DefinitionClasse.competences_de_classe`). Même règle que le sélecteur (voir
 ## SelecteurCompetences._ecrire_etat).
 ##
 ## Rend { "nombre": int, "points": bool } — vide quand il n'y a rien à distribuer.
@@ -1022,8 +1033,8 @@ func _etat_competences(p: FicheEntite) -> String:
 		return ""
 	var nombre: int = reste["nombre"]
 	if bool(reste["points"]):
-		return Traduction.texte("→ Points à répartir : %d") % nombre
-	return Traduction.texte("→ Compétences à choisir : %d") % nombre
+		return Traduction.texte("FICHE_PERSO_ETAT_COMPETENCES_TEXT_POINTS_REPARTIR") % nombre
+	return Traduction.texte("FICHE_PERSO_ETAT_COMPETENCES_TEXT_COMPETENCES_CHOISIR") % nombre
 
 
 ## Le bouton « Compétences » : n'apparaît que s'il y a VRAIMENT quelque chose à faire, et dit combien. Le mot
@@ -1038,9 +1049,11 @@ func _rafraichir_competences() -> void:
 		return
 	var nombre: int = reste["nombre"]
 	if bool(reste["points"]):
-		_bouton_competences.text = Traduction.texte("Compétences (%d point%s)") % [nombre, "s" if nombre > 1 else ""]
+		_bouton_competences.text = Traduction.texte("FICHE_PERSO_COMPETENCES_TEXT_COMPETENCES_POINT") % [
+			nombre, Traduction.texte("COMMON_PLURIEL_TEXT") if nombre > 1 else ""
+		]
 	else:
-		_bouton_competences.text = Traduction.texte("Compétences (%d à choisir)") % nombre
+		_bouton_competences.text = Traduction.texte("FICHE_PERSO_COMPETENCES_TEXT_SINON") % nombre
 
 
 func _on_competences_pressed() -> void:
@@ -1051,7 +1064,7 @@ func _on_competences_pressed() -> void:
 		add_child(_selecteur_competences)
 		# La fiche se rafraîchit quand la fenêtre se ferme : bonus, onglet Status et bouton suivent.
 		_selecteur_competences.termine.connect(rafraichir)
-	_selecteur_competences.ouvrir(perso_actuel, Traduction.texte("Compétences de %s") % perso_actuel.nom)
+	_selecteur_competences.ouvrir(perso_actuel, Traduction.texte("FICHE_PERSO_COMPETENCES_TEXT_COMPETENCES") % perso_actuel.nom)
 
 
 ## La marque de préparation d'un sort :
@@ -1067,7 +1080,7 @@ const MARQUE_PREPARE := "†  "
 const MARQUE_A_PREPARER := "›  "
 ## La légende tient en deux lignes courtes, la coupure est écrite : plus longue, elle se casserait au milieu
 ## de la parenthèse sur la colonne étroite.
-const LEGENDE_DES_MARQUES := "[i]%s préparé  ·  %s à préparer[/i]"
+const LEGENDE_DES_MARQUES := "FICHE_PERSO_LEGENDE_DES_MARQUES_TEXT"
 
 
 func _marque_de_preparation(p: FicheEntite, cap: FicheCapacite) -> String:
@@ -1096,9 +1109,9 @@ func _texte_onglet_sorts() -> String:
 	var lignes := PackedStringArray()
 
 	# Le compte est celui de ce qu'on montre : l'onglet liste les actives ET les passives.
-	lignes.append("[b]SORTS & POUVOIRS (%d)[/b]" % (sorts.size() + passifs.size()))
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_TITLE") % (sorts.size() + passifs.size()))
 	if sorts.is_empty():
-		lignes.append(Traduction.texte("aucune capacité active"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_TEXT"))
 		# La seconde catégorie s'écrit TOUJOURS, même vide : c'est ce qui en fait une vraie catégorie.
 		_ajouter_les_traits_et_dons(lignes, passifs)
 		return "\n".join(lignes)
@@ -1109,8 +1122,8 @@ func _texte_onglet_sorts() -> String:
 	# étroite), et n'existe QU'EN d20 : le d100 ne jette pas d'attaque magique contre une défense.
 	lignes.append("")
 	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
-		lignes.append("[b]Attaque magique %s[/b]" % GameConstants.formater_modificateur(p.get_attaque_magique()))
-		lignes.append("[b]DD = %d[/b] + niveau du sort" % p.get_dd_de_base())
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_ATTAQUE_MAGIQUE") % GameConstants.formater_modificateur(p.get_attaque_magique()))
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_DD") % p.get_dd_de_base())
 	# CE QU'IL RESTE À LANCER, juste sous le DD : « N1 : X/Y, N2 : X/Y ». Le nombre d'emplacements est celui
 	# du personnage, pas du sort. Un personnage sans emplacement n'écrit rien du tout.
 	var emplacements := _texte_des_emplacements(p)
@@ -1120,7 +1133,7 @@ func _texte_onglet_sorts() -> String:
 	# LA LÉGENDE DES MARQUES (voir _marque_de_preparation), pour un lanceur qui PRÉPARE ses sorts seulement.
 	# Elle se bâtit AVEC LES MÊMES CONSTANTES que les marques.
 	if p.memorisation_requise:
-		lignes.append(LEGENDE_DES_MARQUES % [
+		lignes.append(Traduction.texte(LEGENDE_DES_MARQUES) % [
 			MARQUE_PREPARE.strip_edges(), MARQUE_A_PREPARER.strip_edges()
 		])
 
@@ -1132,7 +1145,7 @@ func _texte_onglet_sorts() -> String:
 		if du_niveau.is_empty():
 			continue
 		lignes.append("")
-		lignes.append("[b]NIVEAU %d[/b]" % niveau)
+		lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_NIVEAU") % niveau)
 		for cap in du_niveau:
 			lignes.append("%s%s  ·  [b]%s[/b]" % [
 				_marque_de_preparation(p, cap), _nom_avec_sa_description(cap), p.get_cout_texte(cap)
@@ -1179,7 +1192,9 @@ func _texte_des_emplacements(p: FicheEntite) -> String:
 		var maximum := p.get_slots_max(niveau)
 		if maximum <= 0:
 			continue
-		morceaux.append("N%d : %d/%d" % [niveau, p.get_slots_libres(niveau), maximum])
+		morceaux.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_EMPLACEMENTS") % [
+			niveau, p.get_slots_libres(niveau), maximum
+		])
 	return "  ·  ".join(morceaux)
 
 
@@ -1269,12 +1284,12 @@ func _capacites_passives(p: FicheEntite) -> Array[FicheCapacite]:
 ## deux catégories distinctes. Le nom porte sa description en info-bulle, comme un sort.
 func _ajouter_les_traits_et_dons(lignes: PackedStringArray, passifs: Array[FicheCapacite]) -> void:
 	lignes.append("")
-	lignes.append("[b]TRAITS & DONS (%d)[/b]" % passifs.size())
+	lignes.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_PASSIFS_TITLE") % passifs.size())
 	if passifs.is_empty():
-		lignes.append(Traduction.texte("aucune capacité passive"))
+		lignes.append(Traduction.texte("FICHE_PERSO_TRAITS_ET_DONS_TEXT"))
 		return
 	for cap in passifs:
-		lignes.append("%s  ·  [b]passif[/b]" % _nom_avec_sa_description(cap))
+		lignes.append("%s  ·  %s" % [_nom_avec_sa_description(cap), Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_SORTS_PASSIF")])
 
 
 ## Les capacités qui se LANCENT : c'est leur `type` qui décide, PAS le conteneur où elles sont rangées. Un don
@@ -1301,7 +1316,7 @@ func _dons(p: FicheEntite) -> Array[FicheCapacite]:
 func _texte_etats(p: FicheEntite) -> String:
 	var effets := p.get_effets_actifs()
 	if effets.is_empty():
-		return "aucun"
+		return Traduction.texte("COMMON_AUCUN_MINUSCULE_TEXT")
 	var morceaux := PackedStringArray()
 	for entree in effets:
 		morceaux.append(str(entree.texte))
@@ -1360,15 +1375,15 @@ func _ligne_de_defense(p: FicheEntite, type_degat: GameConstants.TypeDegats) -> 
 	morceaux.append("%d %%" % resistance)
 	if resistance > 100:
 		couleur = COULEUR_BONUS
-		morceaux.append("absorbe")
+		morceaux.append(Traduction.texte("FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_ABSORBE"))
 	elif resistance > 0:
 		couleur = COULEUR_RESISTANCE
 		# 100 % est le maximum avant l'absorption : une résistance totale est une IMMUNITÉ, et
 		# le mot le dit plutôt que de laisser lire un pourcentage tout seul.
-		morceaux.append(Traduction.texte("immunisé") if resistance == 100 else Traduction.texte("résistant"))
+		morceaux.append(Traduction.texte("FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_IMMUNISE") if resistance == 100 else Traduction.texte("FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_RESISTANT"))
 	else:
 		couleur = COULEUR_MALUS
-		morceaux.append(Traduction.texte("vulnérable"))
+		morceaux.append(Traduction.texte("FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_SINON"))
 
 	return "[color=#%s]%s : %s[/color]" % [
 		couleur.to_html(false),
@@ -1402,7 +1417,7 @@ func _ajouter_section_par_type(
 	if not ecrit:
 		# SANS PARENTHÈSES, comme la liste des résistances : sous un titre, « aucune » se lit seul. Cette
 		# fonction n'a qu'un appelant (les RÉDUCTIONS).
-		lignes.append("aucune")
+		lignes.append(Traduction.texte("COMMON_AUCUNE_MINUSCULE_TEXT"))
 
 
 ## Le SYSTÈME de la partie, et la SEULE question que cette fiche lui pose : « est-ce le d20 ? ». Le SRPG se lit
@@ -1465,7 +1480,7 @@ func _rafraichir_equipement() -> void:
 
 		if item != null and not mode_lecture_seule:
 			var btn_retirer := Button.new()
-			btn_retirer.text = "Retirer"
+			btn_retirer.text = Traduction.texte("COMMON_RETIRER_TEXT")
 			btn_retirer.focus_mode = Control.FOCUS_NONE
 			btn_retirer.pressed.connect(_on_retirer_pressed.bind(item, slot))
 			ligne.add_child(btn_retirer)
@@ -1508,7 +1523,7 @@ func _rafraichir_inventaire() -> void:
 
 	if perso_actuel.inventaire.is_empty():
 		var vide := Label.new()
-		vide.text = Traduction.texte("Sac vide.")
+		vide.text = Traduction.texte("FICHE_PERSO_INVENTAIRE_TEXT_EMPTY")
 		vide.modulate = COULEUR_INFOS
 		liste_inv_perso.add_child(vide)
 		return
@@ -1523,7 +1538,7 @@ func _rafraichir_inventaire() -> void:
 		if not mode_lecture_seule:
 			if item.emplacement != GameConstants.SlotType.AUCUN:
 				var btn_equiper := Button.new()
-				btn_equiper.text = Traduction.texte("Équiper")
+				btn_equiper.text = Traduction.texte("COMMON_EQUIPER_TEXT")
 				btn_equiper.focus_mode = Control.FOCUS_NONE
 				btn_equiper.pressed.connect(_on_equiper_pressed.bind(item))
 				ligne.add_child(btn_equiper)
@@ -1531,9 +1546,9 @@ func _rafraichir_inventaire() -> void:
 			# Donner un objet est un geste de la taverne : caché au combat (voir mode_equipement_seul)
 			if not mode_equipement_seul:
 				var btn_donner := Button.new()
-				btn_donner.text = "Donner"
+				btn_donner.text = Traduction.texte("COMMON_DONNER_TEXT")
 				btn_donner.focus_mode = Control.FOCUS_NONE
-				btn_donner.tooltip_text = Traduction.texte("Donner cet objet à un autre personnage de la guilde")
+				btn_donner.tooltip_text = Traduction.texte("FICHE_PERSO_INVENTAIRE_TIP_DONNER_CET")
 				btn_donner.pressed.connect(_on_donner_pressed.bind(item))
 				ligne.add_child(btn_donner)
 
@@ -1541,9 +1556,9 @@ func _rafraichir_inventaire() -> void:
 				# dialogue de bourse (voir _jeter_un_objet : confirmation, jamais pour un objet de quête).
 				if item.type != GameConstants.TypeItem.OBJET_QUETE:
 					var btn_jeter := Button.new()
-					btn_jeter.text = "Jeter"
+					btn_jeter.text = Traduction.texte("COMMON_JETER_TEXT")
 					btn_jeter.focus_mode = Control.FOCUS_NONE
-					btn_jeter.tooltip_text = Traduction.texte("S'en débarrasser pour toujours (une confirmation est demandée)")
+					btn_jeter.tooltip_text = Traduction.texte("FICHE_PERSO_INVENTAIRE_TIP_OBJET_QUETE")
 					btn_jeter.add_theme_color_override("font_color", COULEUR_DANGER)
 					btn_jeter.pressed.connect(_jeter_un_objet.bind(item, false))
 					ligne.add_child(btn_jeter)
@@ -1595,7 +1610,7 @@ func _creer_bouton_objet(item: FicheItem, nom_slot: String) -> Button:
 	# colonne du milieu est large, et la ligne défile au besoin.
 
 	if item == null:
-		bouton.text = Traduction.texte("%s : [Vide]") % nom_slot
+		bouton.text = Traduction.texte("FICHE_PERSO_BOUTON_OBJET_TEXT") % nom_slot
 		bouton.disabled = true
 		bouton.add_theme_color_override("font_color", COULEUR_INFOS)
 		return bouton
@@ -1678,7 +1693,7 @@ func _rafraichir_detail() -> void:
 		return
 
 	if objet_selectionne == null:
-		label_detail.text = "[color=#%s]Clique sur un objet de l'équipement ou du sac pour voir son détail.[/color]" % COULEUR_INFOS.to_html(false)
+		label_detail.text = Traduction.texte("FICHE_PERSO_DETAIL_TEXT") % COULEUR_INFOS.to_html(false)
 		return
 
 	# La DESCRIPTION est écrite ailleurs (`DescriptionObjet`), partagée avec le marchand. On lui donne le
@@ -1720,20 +1735,20 @@ func _on_donner_pressed(item: FicheItem) -> void:
 	_vider_conteneur(_liste_destinataires)
 
 	var titre := Label.new()
-	titre.text = Traduction.texte("Donner %s à :") % item.get_nom_affiche()
+	titre.text = Traduction.texte("FICHE_PERSO_DONNER_TITLE") % item.get_nom_affiche()
 	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_liste_destinataires.add_child(titre)
 
 	var destinataires := _destinataires_possibles()
 	if destinataires.is_empty():
 		var aucun := Label.new()
-		aucun.text = Traduction.texte("Aucun autre personnage dans la guilde.")
+		aucun.text = Traduction.texte("FICHE_PERSO_DONNER_TEXT_EMPTY")
 		aucun.modulate = COULEUR_INFOS
 		_liste_destinataires.add_child(aucun)
 	else:
 		for cible in destinataires:
 			var btn := Button.new()
-			btn.text = Traduction.texte("%s  (%d objets, %.1f kg)") % [cible.nom, cible.inventaire.size(), cible.get_poids_total()]
+			btn.text = Traduction.texte("FICHE_PERSO_DONNER_TEXT_OBJETS_KG") % [cible.nom, cible.inventaire.size(), cible.get_poids_total()]
 			btn.pressed.connect(_transferer.bind(item, cible))
 			_liste_destinataires.add_child(btn)
 
@@ -1764,8 +1779,8 @@ func _transferer(item: FicheItem, destinataire: FicheEntite) -> void:
 
 func _creer_dialogue_don() -> void:
 	_dialogue_don = AcceptDialog.new()
-	_dialogue_don.title = Traduction.texte("Donner un objet")
-	_dialogue_don.ok_button_text = "Annuler"
+	_dialogue_don.title = Traduction.texte("FICHE_PERSO_DIALOGUE_DON_TEXT_DONNER_OBJET")
+	_dialogue_don.ok_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	_dialogue_don.min_size = Vector2i(420, 320)
 
 	var marge := MarginContainer.new()
@@ -1830,9 +1845,9 @@ func _creer_bouton_bourse() -> void:
 		return
 	_bouton_bourse = Button.new()
 	_bouton_bourse.name = "BtnBourseEquipe"
-	_bouton_bourse.text = Traduction.texte("Bourse d'équipe")
+	_bouton_bourse.text = Traduction.texte("FICHE_PERSO_BOUTON_BOURSE_TEXT")
 	_bouton_bourse.focus_mode = Control.FOCUS_NONE
-	_bouton_bourse.tooltip_text = Traduction.texte("Déposer et reprendre des objets de la réserve commune (à l'auberge).")
+	_bouton_bourse.tooltip_text = Traduction.texte("FICHE_PERSO_BOUTON_BOURSE_TIP")
 	_bouton_bourse.pressed.connect(_ouvrir_bourse_d_equipe)
 	_bouton_bourse.visible = false
 	ligne_bas.add_child(_bouton_bourse)
@@ -1840,8 +1855,8 @@ func _creer_bouton_bourse() -> void:
 
 func _creer_dialogue_bourse() -> void:
 	_dialogue_bourse = AcceptDialog.new()
-	_dialogue_bourse.title = Traduction.texte("Bourse d'équipe")
-	_dialogue_bourse.ok_button_text = "Fermer"
+	_dialogue_bourse.title = Traduction.texte("FICHE_PERSO_BOUTON_BOURSE_TEXT")
+	_dialogue_bourse.ok_button_text = Traduction.texte("COMMON_FERMER_TEXT")
 	_dialogue_bourse.min_size = Vector2i(560, 440)
 
 	var marge := MarginContainer.new()
@@ -1876,27 +1891,27 @@ func _ouvrir_bourse_d_equipe() -> void:
 func _remplir_dialogue_bourse() -> void:
 	_vider_conteneur(_liste_bourse)
 
-	_ajouter_titre_bourse(Traduction.texte("Prendre dans la réserve de la guilde"))
+	_ajouter_titre_bourse(Traduction.texte("FICHE_PERSO_DIALOGUE_BOURSE_TEXT_PRENDRE_RESERVE"))
 	var reserve: Array[FicheItem] = []
 	for item in GameState.inventaire_guilde:
 		if item != null:
 			reserve.append(item)
 	if reserve.is_empty():
-		_ajouter_vide_bourse(Traduction.texte("La réserve est vide : le butin des coffres y arrivera."))
+		_ajouter_vide_bourse(Traduction.texte("FICHE_PERSO_DIALOGUE_BOURSE_TEXT_RESERVE_VIDE"))
 	else:
 		for item in reserve:
-			_ajouter_ligne_bourse(item, "Prendre", _prendre_de_la_bourse.bind(item),
-				"Jeter" if item.type != GameConstants.TypeItem.OBJET_QUETE else "",
+			_ajouter_ligne_bourse(item, Traduction.texte("COMMON_PRENDRE_TEXT"), _prendre_de_la_bourse.bind(item),
+				Traduction.texte("COMMON_JETER_TEXT") if item.type != GameConstants.TypeItem.OBJET_QUETE else "",
 				_jeter_un_objet.bind(item, true))
 
-	_ajouter_titre_bourse(Traduction.texte("Déposer — le sac de %s") % perso_actuel.nom)
+	_ajouter_titre_bourse(Traduction.texte("FICHE_PERSO_DIALOGUE_BOURSE_TEXT_DEPOSER_SAC") % perso_actuel.nom)
 	if perso_actuel.inventaire.is_empty():
-		_ajouter_vide_bourse(Traduction.texte("Son sac est vide."))
+		_ajouter_vide_bourse(Traduction.texte("FICHE_PERSO_DIALOGUE_BOURSE_TEXT_SAC_VIDE"))
 	else:
 		for item in perso_actuel.inventaire:
 			if item != null:
-				_ajouter_ligne_bourse(item, Traduction.texte("Déposer"), _deposer_dans_la_bourse.bind(item),
-					"Jeter" if item.type != GameConstants.TypeItem.OBJET_QUETE else "",
+				_ajouter_ligne_bourse(item, Traduction.texte("FICHE_PERSO_DIALOGUE_BOURSE_TEXT_DEPOSER"), _deposer_dans_la_bourse.bind(item),
+					Traduction.texte("COMMON_JETER_TEXT") if item.type != GameConstants.TypeItem.OBJET_QUETE else "",
 					_jeter_un_objet.bind(item, false))
 
 
@@ -1910,12 +1925,12 @@ func _jeter_un_objet(item: FicheItem, depuis_la_reserve: bool) -> void:
 		return
 	if item.type == GameConstants.TypeItem.OBJET_QUETE:
 		return
-	var ou := Traduction.texte("la réserve de la guilde") if depuis_la_reserve else Traduction.texte("le sac de %s") % (
-		perso_actuel.nom if perso_actuel != null else Traduction.texte("ce personnage")
+	var ou := Traduction.texte("FICHE_PERSO_JETER_UN_OBJET_TEXT_RESERVE_GUILDE") if depuis_la_reserve else Traduction.texte("FICHE_PERSO_JETER_UN_OBJET_TEXT_SAC") % (
+		perso_actuel.nom if perso_actuel != null else Traduction.texte("FICHE_PERSO_JETER_UN_OBJET_TEXT_PERSONNAGE")
 	)
 	_confirmer(
-		Traduction.texte("Jeter %s ?") % item.get_nom_affiche(),
-		Traduction.texte("%s quittera %s pour toujours. C'est sans retour.") % [item.get_nom_affiche(), ou],
+		Traduction.texte("FICHE_PERSO_JETER_UN_OBJET_TEXT_JETER") % item.get_nom_affiche(),
+		Traduction.texte("FICHE_PERSO_JETER_UN_OBJET_TEXT_QUITTERA_TOUJOURS") % [item.get_nom_affiche(), ou],
 		_jeter_pour_de_bon.bind(item, depuis_la_reserve)
 	)
 
@@ -1926,8 +1941,8 @@ func _confirmer(titre: String, texte: String, action: Callable) -> void:
 	var boite := ConfirmationDialog.new()
 	boite.title = titre
 	boite.dialog_text = texte
-	boite.ok_button_text = "Jeter"
-	boite.cancel_button_text = "Annuler"
+	boite.ok_button_text = Traduction.texte("COMMON_JETER_TEXT")
+	boite.cancel_button_text = Traduction.texte("COMMON_ANNULER_TEXT")
 	# NON EXCLUSIVE : la bourse est déjà une fenêtre exclusive fille de la même racine, et Godot refuse une
 	# seconde fenêtre exclusive (« the parent window already has another exclusive child »).
 	boite.exclusive = false
@@ -1983,7 +1998,7 @@ func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 	ligne.add_theme_constant_override("separation", 8)
 
 	var nom := Label.new()
-	nom.text = Traduction.texte("%s  (%.1f kg)") % [item.get_nom_affiche(), item.poids]
+	nom.text = Traduction.texte("FICHE_PERSO_LIGNE_BOURSE_TEXT") % [item.get_nom_affiche(), item.poids]
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nom.tooltip_text = DescriptionObjet.get_texte(item)
@@ -2004,7 +2019,7 @@ func _ajouter_ligne_bourse(item: FicheItem, action: String, rappel: Callable,
 		bouton_de_jet = Button.new()
 		bouton_de_jet.text = action_de_jet
 		bouton_de_jet.focus_mode = Control.FOCUS_NONE
-		bouton_de_jet.tooltip_text = Traduction.texte("S'en débarrasser pour toujours (une confirmation est demandée)")
+		bouton_de_jet.tooltip_text = Traduction.texte("FICHE_PERSO_INVENTAIRE_TIP_OBJET_QUETE")
 		bouton_de_jet.add_theme_color_override("font_color", COULEUR_DANGER)
 		bouton_de_jet.pressed.connect(rappel_de_jet)
 
@@ -2027,12 +2042,12 @@ func _prendre_de_la_bourse(item: FicheItem) -> void:
 		return
 	if not Charge.a_de_la_place_pour(perso_actuel):
 		_ecrire_message(
-			Traduction.texte("Le sac de %s est plein (%d objets au maximum) : déposez ou jetez quelque chose d'abord.")
+			Traduction.texte("FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_SAC_PLEIN")
 			% [perso_actuel.nom, GameConstants.INVENTAIRE_MAX_SRPG], false)
 		return
 	GameState.retirer_item_guilde(item)
 	perso_actuel.inventaire.append(item)
-	_ecrire_message(Traduction.texte("%s prend %s dans la réserve.") % [perso_actuel.nom, item.get_nom_affiche()], true)
+	_ecrire_message(Traduction.texte("FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_PREND_RESERVE") % [perso_actuel.nom, item.get_nom_affiche()], true)
 	GameState.sauvegarder_partie()
 	objet_selectionne = item
 	rafraichir()
@@ -2049,7 +2064,7 @@ func _deposer_dans_la_bourse(item: FicheItem) -> void:
 	# `ajouter_item_guilde` fait une COPIE propre de l'objet (voir GameState) : l'instance qui entre dans la
 	# réserve est celle de la guilde, pas celle qu'on vient de retirer du sac.
 	GameState.ajouter_item_guilde(item)
-	_ecrire_message(Traduction.texte("%s dépose %s dans la réserve.") % [perso_actuel.nom, item.get_nom_affiche()], true)
+	_ecrire_message(Traduction.texte("FICHE_PERSO_DEPOSER_DANS_LA_BOURSE_TEXT") % [perso_actuel.nom, item.get_nom_affiche()], true)
 	GameState.sauvegarder_partie()
 	objet_selectionne = null
 	rafraichir()
@@ -2083,7 +2098,7 @@ func _rafraichir_sorts_de_camp() -> void:
 
 	if sorts.is_empty():
 		var aucun := Label.new()
-		aucun.text = Traduction.texte("Aucun sort de camp connu.")
+		aucun.text = Traduction.texte("FICHE_PERSO_SORTS_DE_CAMP_TEXT")
 		aucun.modulate = COULEUR_INFOS
 		liste_sorts_hc.add_child(aucun)
 		return
@@ -2112,16 +2127,16 @@ func _rafraichir_sorts_de_camp() -> void:
 ## `costs` est une LISTE : `MP` et `SP` sont la même catégorie (« ceux qui coûtent des TP »). `RECHARGE` vient
 ## après `DAILY` : c'est un usage limité, comme elle, mais qui se recharge à sa façon.
 const SECTIONS_DES_SORTS: Array[Dictionary] = [
-	{ "costs": [GameConstants.AbilityCost.ATWILL], "titre": "— À VOLONTÉ —" },
+	{ "costs": [GameConstants.AbilityCost.ATWILL], "titre": "FICHE_SORTS_SECTION_ATWILL_TITLE" },
 	{
 		"costs": [GameConstants.AbilityCost.MP, GameConstants.AbilityCost.SP],
-		"titre": "— COÛTENT DES TP —",
+		"titre": "FICHE_SORTS_SECTION_MP_TITLE",
 	},
-	{ "costs": [GameConstants.AbilityCost.ENCOUNTER], "titre": "— UTILISATIONS PAR RENCONTRE —" },
-	{ "costs": [GameConstants.AbilityCost.DAILY], "titre": "— UTILISATIONS PAR JOUR —" },
-	{ "costs": [GameConstants.AbilityCost.RECHARGE], "titre": "— À RECHARGER —" },
-	{ "costs": [GameConstants.AbilityCost.SLOT], "titre": "— EMPLACEMENTS DE SORTS —" },
-	{ "costs": [GameConstants.AbilityCost.NONE], "titre": "— SANS COÛT PARTICULIER —" },
+	{ "costs": [GameConstants.AbilityCost.ENCOUNTER], "titre": "FICHE_SORTS_SECTION_ENCOUNTER_TITLE" },
+	{ "costs": [GameConstants.AbilityCost.DAILY], "titre": "FICHE_SORTS_SECTION_DAILY_TITLE" },
+	{ "costs": [GameConstants.AbilityCost.RECHARGE], "titre": "FICHE_SORTS_SECTION_RECHARGE_TITLE" },
+	{ "costs": [GameConstants.AbilityCost.SLOT], "titre": "FICHE_SORTS_SECTION_SLOT_TITLE" },
+	{ "costs": [GameConstants.AbilityCost.NONE], "titre": "FICHE_SORTS_SECTION_NONE_TITLE" },
 ]
 
 
@@ -2163,7 +2178,7 @@ func _ajouter_lignes_sort_de_camp(cap: FicheCapacite) -> void:
 	var lancements := LancementsDeCamp.cibles_possibles(cap, perso_actuel, _membres_de_l_equipe())
 	if lancements.is_empty():
 		var aucune_cible := Label.new()
-		aucune_cible.text = Traduction.texte("  (aucune cible valable hors combat)")
+		aucune_cible.text = Traduction.texte("FICHE_PERSO_LIGNES_SORT_DE_CAMP_TEXT")
 		aucune_cible.modulate = COULEUR_INFOS
 		boite_des_cibles.add_child(aucune_cible)
 		return
@@ -2210,7 +2225,8 @@ func _confirmer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 	if cap == null:
 		return
 	LancementsDeCamp.confirmer_sur_les_cibles(
-		self, Traduction.texte("Sort de camp"), "Lancer", cap.nom, cibles, _lancer_sort_de_camp.bind(cap, cibles)
+		self, Traduction.texte("FICHE_PERSO_CONFIRMER_SORT_DE_CAMP_TEXT"), Traduction.texte("COMMON_LANCER_TEXT"),
+		cap.nom, cibles, _lancer_sort_de_camp.bind(cap, cibles)
 	)
 
 
@@ -2225,13 +2241,13 @@ func _lancer_sort_de_camp(cap: FicheCapacite, cibles: Array) -> void:
 
 	var rapport := LancementsDeCamp.lancer(perso_actuel, cap, cibles, null, GameState.get_regles())
 	if not rapport["succes"]:
-		_ecrire_message(Traduction.texte("%s ne peut pas payer %s (%s).") % [
+		_ecrire_message(Traduction.texte("FICHE_PERSO_SORT_DE_CAMP_TEXT_PEUT_PAYER") % [
 			perso_actuel.nom, cap.nom, perso_actuel.get_cout_texte(cap)
 		], false)
 		return
 
 	var phrases: PackedStringArray = rapport["phrases"]
-	_ecrire_message(Traduction.texte("%s lance %s ! %s") % [perso_actuel.nom, cap.nom, "  ".join(phrases)], true)
+	_ecrire_message(Traduction.texte("FICHE_PERSO_SORT_DE_CAMP_TEXT_LANCE") % [perso_actuel.nom, cap.nom, "  ".join(phrases)], true)
 	rafraichir()
 	fiche_modifiee.emit() # Rafraîchit aussitôt le bandeau d'équipe du donjon
 
@@ -2247,21 +2263,21 @@ func _on_renommer_perso_pressed() -> void:
 	if nouveau_nom.is_empty():
 		return
 	perso_actuel.nom = nouveau_nom
-	_ecrire_message(Traduction.texte("%s a été renommé.") % nouveau_nom, true)
+	_ecrire_message(Traduction.texte("FICHE_PERSO_RENOMMER_PERSO_TEXT") % nouveau_nom, true)
 	fiche_modifiee.emit()
 
 
 func _on_btn_renvoyer_pressed() -> void:
 	if perso_actuel == null or confirm_renvoyer == null:
 		return
-	confirm_renvoyer.title = Traduction.texte("Renvoyer l'aventurier")
+	confirm_renvoyer.title = Traduction.texte("FICHE_PERSO_BTN_RENVOYER_TEXT_RENVOYER_AVENTURIER")
 	# Les CONSÉQUENCES en toutes lettres : on ne retire pas seulement un nom du roster, on jette son équipement
 	# et son sac — c'est ce que `_on_confirmation_renvoi` effacerait avec la fiche.
-	var texte := Traduction.texte("Voulez-vous vraiment renvoyer %s définitivement ?\nCette action est irréversible.") \
+	var texte := Traduction.texte("FICHE_PERSO_BTN_RENVOYER_TEXT_VOULEZ_VRAIMENT") \
 		% perso_actuel.nom
-	texte += Traduction.texte("\n\n⚠️ Tout ce qu'il porte est perdu avec lui : équipement, sac et objets.")
+	texte += Traduction.texte("FICHE_PERSO_BTN_RENVOYER_TEXT_QU_PORTE")
 	if _est_en_exploration(perso_actuel):
-		texte += Traduction.texte("\n⚠️ Il est en expédition : il quitte l'équipe qui est sur le terrain.")
+		texte += Traduction.texte("FICHE_PERSO_BTN_RENVOYER_TEXT_EXPEDITION_QUITTE")
 	confirm_renvoyer.dialog_text = texte
 	confirm_renvoyer.popup_centered()
 

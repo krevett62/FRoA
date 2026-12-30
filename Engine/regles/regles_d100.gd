@@ -76,7 +76,7 @@ var seuil_echec_sur_critique: bool = true
 
 
 func nom_du_systeme() -> String:
-	return Traduction.texte("d100 (J-RPG)")
+	return Traduction.texte("REGLE_D100_NOM_DU_SYSTEME_TEXT")
 
 
 ## L'IA DU CLASSEUR LIT LES COLONNES « Type » ET « Target », PAS DES EFFETS : ses pouvoirs n'en portent
@@ -867,7 +867,8 @@ func _division(numerateur: float, denominateur: float) -> float:
 ##
 ## Conversion : un point de bonus (ou de difficulté) vaut 5 %, la passerelle classique entre un d20 et un
 ## d100. Un personnage moyen face à une difficulté égale à ses bonus joue donc à 50 %, et le seuil est borné
-## pour qu'un jet reste toujours possible. La caractéristique liée à la compétence est l'Agilité (STAT_AGILITE).
+## pour qu'un jet reste toujours possible. La caractéristique liée à la compétence vient de sa fiche
+## (`FicheCompetence.caracteristique`) : les fiches d100 déclarent l'Agilité, comme le classeur d'origine.
 
 ## Ce que vaut un point de bonus ou de difficulté, en pourcentage.
 const VALEUR_D_UN_POINT: int = 5
@@ -881,7 +882,8 @@ const SEUIL_PASSIF_NEUTRE: int = 50
 func seuil_competence(entite: FicheEntite, competence: String, difficulte: int) -> int:
 	if entite == null:
 		return SEUIL_COMPETENCE_MIN
-	var apport := entite.get_bonus_competence(competence) + entite.get_modificateur(STAT_AGILITE)
+	var caracteristique := GameConstants.get_stat_caracteristique_competence(competence)
+	var apport := entite.get_bonus_competence(competence) + entite.get_modificateur(caracteristique)
 	return clampi(
 		SEUIL_PASSIF_NEUTRE + VALEUR_D_UN_POINT * (apport - difficulte),
 		SEUIL_COMPETENCE_MIN,
@@ -900,8 +902,9 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 		resultat.valide = false
 		return resultat
 
+	var caracteristique := GameConstants.get_stat_caracteristique_competence(competence)
 	resultat.bonus = entite.get_bonus_competence(competence)
-	resultat.modificateur = entite.get_modificateur(STAT_AGILITE)
+	resultat.modificateur = entite.get_modificateur(caracteristique)
 	var seuil := seuil_competence(entite, competence, difficulte)
 	# `total` porte le seuil joué et `difficulte` la barre des 50 % : la marge dit donc si le
 	# personnage était au-dessus ou en dessous de l'égalité, ce qui est la seule chose qui
@@ -910,11 +913,11 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 	resultat.difficulte = SEUIL_PASSIF_NEUTRE
 	if passif:
 		resultat.reussi = seuil >= SEUIL_PASSIF_NEUTRE
-		resultat.detail = Traduction.texte("score passif %d %% contre %d %%") % [seuil, difficulte]
+		resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_PASSIF") % [seuil, difficulte]
 	else:
 		resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 		resultat.reussi = resultat.jet <= seuil
-		resultat.detail = Traduction.texte("1d100 %d sous %d %% (difficulté %d)") % [resultat.jet, seuil, difficulte]
+		resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_SINON") % [resultat.jet, seuil, difficulte]
 	return resultat
 
 
@@ -954,5 +957,5 @@ func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstant
 	resultat.total = seuil
 	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 	resultat.reussi = resultat.jet <= seuil
-	resultat.detail = Traduction.texte("1d100 %d sous %d %% (difficulté %d)") % [resultat.jet, seuil, difficulte]
+	resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_SINON") % [resultat.jet, seuil, difficulte]
 	return resultat

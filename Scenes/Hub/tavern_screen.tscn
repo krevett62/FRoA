@@ -56,19 +56,19 @@ layout_mode = 2
 
 [node name="Equipes" type="Label" parent="MarginContainer/MainHBox/ColEquipes" unique_id=486069307]
 layout_mode = 2
-text = "Equipes"
+text = "TAVERNE_EQUIPES_TEXT"
 
 [node name="HBoxNouvelleEquipe" type="HBoxContainer" parent="MarginContainer/MainHBox/ColEquipes" unique_id=55706947]
 layout_mode = 2
 
 [node name="InputNomEquipe" type="LineEdit" parent="MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe" unique_id=1083321543]
 layout_mode = 2
-placeholder_text = "Nom de l'équipe..."
+placeholder_text = "COMMON_NOM_DE_L_EQUIPE_TEXT"
 expand_to_text_length = true
 
 [node name="BtnCreerEquipe" type="Button" parent="MarginContainer/MainHBox/ColEquipes/HBoxNouvelleEquipe" unique_id=1502860264]
 layout_mode = 2
-text = "+Créer"
+text = "TAVERNE_CREER_EQUIPE_TEXT"
 
 [node name="ListeEquipes" type="VBoxContainer" parent="MarginContainer/MainHBox/ColEquipes" unique_id=1934345016]
 layout_mode = 2
@@ -80,28 +80,27 @@ layout_mode = 2
 
 [node name="LabelEquipeSelectionnee" type="Label" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=1136243127]
 layout_mode = 2
-text = "Sélectionnez une équipe"
+text = "TAVERNE_EQUIPE_SELECTIONNEE_TEXT"
 
 [node name="HBoxActionsEquipe" type="HBoxContainer" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=937859382]
 layout_mode = 2
 
 [node name="InputRenommerEquipe" type="LineEdit" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1793761353]
 layout_mode = 2
-placeholder_text = "Renommer équipe..."
+placeholder_text = "TAVERNE_INPUT_RENOMMER_EQUIPE_PLACEHOLDER"
 expand_to_text_length = true
 
 [node name="BtnActiverEquipe" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=655482277]
 layout_mode = 2
-text = "Définir Active"
+text = "TAVERNE_ACTIVER_EQUIPE_TEXT"
 
 [node name="BtnRenommer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=1762367999]
 layout_mode = 2
-text = "Renommer"
+text = "COMMON_RENOMMER_TEXT"
 
 [node name="BtnSupprimer" type="Button" parent="MarginContainer/MainHBox/ColMembresEquipe/HBoxActionsEquipe" unique_id=698005719]
 layout_mode = 2
-text = "Supprimer
-"
+text = "TAVERNE_SUPPRIMER_TEXT"
 
 [node name="ListeMembres" type="VBoxContainer" parent="MarginContainer/MainHBox/ColMembresEquipe" unique_id=2070907828]
 layout_mode = 2
@@ -113,18 +112,18 @@ layout_mode = 2
 
 [node name="LabelLibres" type="Label" parent="MarginContainer/MainHBox/ColLibres" unique_id=905706744]
 layout_mode = 2
-text = "Personnages disponibles"
+text = "TAVERNE_LIBRES_TEXT"
 
 [node name="ListeLibres" type="VBoxContainer" parent="MarginContainer/MainHBox/ColLibres" unique_id=767819555]
 layout_mode = 2
 
 [node name="BtnSauvegarder" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1492695575]
 layout_mode = 2
-text = "Sauvegarder"
+text = "COMMON_SAUVEGARDER_TEXT"
 
 [node name="BtnRetour" type="Button" parent="MarginContainer/MainHBox/ColLibres" unique_id=1057097040]
 layout_mode = 2
-text = "Retour"
+text = "COMMON_RETOUR_TEXT"
 
 [node name="PopupFichePerso" parent="." unique_id=990898027 instance=ExtResource("2_k1bie")]
 layout_mode = 1

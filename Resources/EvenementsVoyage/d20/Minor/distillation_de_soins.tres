@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="1_evenement"]
+
+[resource]
+script = ExtResource("1_evenement")
+id = "distillation_de_soins"
+nom = "Distillation de soins"
+texte = "Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça."
+poids = 10
+competences = Array[String](["medecine"])
+dd = 20
+gain = {
+"formule": "1",
+"objet": "potion_of_healing"
+}

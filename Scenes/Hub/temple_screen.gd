@@ -27,7 +27,7 @@ const COULEUR_ECHEC := Color(1.0, 0.55, 0.5)
 
 ## Le fidèle qui reçoit, et le sacrement choisi
 ## L'identifiant du sacrement qui porte sur un OBJET, qui décide si la liste des objets apparaît (voir
-## ServicesDuTemple.SERVICES).
+## FicheSacrement.objet).
 const SERVICE_IDENTIFICATION := "identification"
 
 var fidele: FicheEntite = null
@@ -48,9 +48,9 @@ func _ready() -> void:
 		GameState.reprendre_ou_creer_la_partie()
 
 	if label_titre != null:
-		label_titre.text = "Temple"
+		label_titre.text = Traduction.texte("COMMON_TEMPLE_TEXT")
 		if GameState.site_actuel != null:
-			label_titre.text = Traduction.texte("Temple — %s") % GameState.site_actuel.nom
+			label_titre.text = Traduction.texte("TEMPLE_READY_TITLE") % GameState.site_actuel.nom
 
 	_construire_services()
 
@@ -76,7 +76,7 @@ func _ready() -> void:
 ##
 ## Sans lieu (lancement direct de l'écran), on montre tout le catalogue : la règle des listes vides
 ## « vide = tout ».
-func _services_du_temple() -> Array:
+func _services_du_temple() -> Array[FicheSacrement]:
 	var site := GameState.site_actuel
 	if site == null:
 		return ServicesDuTemple.get_services()
@@ -117,21 +117,21 @@ func _construire_services() -> void:
 	var premier := true
 	for service in _services_du_temple():
 		var btn := Button.new()
-		btn.name = "Service_%s" % str(service.get("id", ""))
+		btn.name = "Service_%s" % service.id
 		btn.toggle_mode = true
 		btn.button_group = groupe_services
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		btn.custom_minimum_size = Vector2(520, 52)
-		btn.set_meta("service_id", str(service.get("id", "")))
-		btn.tooltip_text = str(service.get("description", ""))
-		btn.pressed.connect(_on_service_choisi.bind(str(service.get("id", ""))))
+		btn.set_meta("service_id", service.id)
+		btn.tooltip_text = service.get_description_affiche()
+		btn.pressed.connect(_on_service_choisi.bind(service.id))
 		liste_services.add_child(btn)
 
 		if premier:
 			btn.button_pressed = true
-			service_choisi = str(service.get("id", ""))
+			service_choisi = service.id
 			premier = false
 
 
@@ -174,7 +174,7 @@ func _rafraichir_etat() -> void:
 	if label_etat == null:
 		return
 	if fidele == null:
-		label_etat.text = Traduction.texte("Aucun fidèle : la guilde est vide.")
+		label_etat.text = Traduction.texte("TEMPLE_ETAT_TEXT_2")
 		label_etat.modulate = COULEUR_INFO
 		return
 	label_etat.text = _texte_fidele(fidele)
@@ -191,13 +191,13 @@ func _rafraichir_services() -> void:
 		var btn: Button = enfant
 		var id := str(btn.get_meta("service_id"))
 		var service := ServicesDuTemple.get_service(id)
-		if service.is_empty():
+		if service == null:
 			continue
 		var faisable := fidele != null and ServicesDuTemple.peut_rendre(id, fidele, objet_choisi)
 		btn.text = "%s — %s%s" % [
-			str(service.get("nom", id)),
+			service.get_nom_affiche(),
 			_prix_du_sacrement_ecrit(id),
-			"" if faisable else Traduction.texte("   (rien à faire)")
+			"" if faisable else Traduction.texte("TEMPLE_SERVICES_TEXT")
 		]
 		btn.disabled = fidele == null
 
@@ -216,26 +216,33 @@ func _rafraichir_prix() -> void:
 	if fidele == null or service_choisi.is_empty():
 		label_cout.text = "—"
 		btn_payer.disabled = true
-		btn_payer.text = "Payer"
+		btn_payer.text = Traduction.texte("COMMON_PAYER_TEXT")
 		return
 
 	var cout := _prix_du_sacrement(service_choisi)
 	var service := ServicesDuTemple.get_service(service_choisi)
-	var nom := str(service.get("nom", service_choisi))
+	if service == null:
+		label_cout.text = "—"
+		btn_payer.disabled = true
+		return
+	var nom := service.get_nom_affiche()
 	var faisable := ServicesDuTemple.peut_rendre(service_choisi, fidele, objet_choisi)
 	var abordable := GameState.gold >= cout
 
-	var texte := Traduction.texte("%s : %d po") % [nom, cout]
+	var texte := Traduction.texte("TEMPLE_PRIX_TEXT_PO") % [nom, cout]
 	if not faisable:
-		texte += Traduction.texte(" — le prêtre refuse : %s") % str(service.get("refus", Traduction.texte("rien à faire"))).replace("%s", fidele.nom)
+		var refus := service.get_refus_affiche()
+		if refus.is_empty():
+			refus = Traduction.texte("TEMPLE_PRIX_TEXT_RIEN_FAIRE")
+		texte += Traduction.texte("TEMPLE_PRIX_TEXT_PRETRE_REFUSE") % refus.replace("%s", fidele.nom)
 	elif not abordable:
-		texte += Traduction.texte(" — il manque %d po") % (cout - GameState.gold)
+		texte += Traduction.texte("AUBERGE_PRIX_TEXT") % (cout - GameState.gold)
 	label_cout.text = texte
 	label_cout.modulate = COULEUR_INFO if (faisable and abordable) else COULEUR_ECHEC
 
-	btn_payer.text = Traduction.texte("Payer %d po") % cout
+	btn_payer.text = Traduction.texte("TEMPLE_PRIX_TEXT_PAYER_PO") % cout
 	btn_payer.disabled = not (faisable and abordable)
-	btn_payer.tooltip_text = "" if btn_payer.disabled else Traduction.texte("Recevoir %s") % nom
+	btn_payer.tooltip_text = "" if btn_payer.disabled else Traduction.texte("TEMPLE_PRIX_TIP") % nom
 
 
 ## ==============================================================================
@@ -275,7 +282,7 @@ func _rafraichir_objets() -> void:
 		# Rien à identifier : la liste le DIT au lieu de rester vide, et le prêtre refusera (son `refus` est
 		# écrit pour ce cas).
 		objet_choisi = null
-		option_objet.add_item(Traduction.texte("Aucun objet à identifier"))
+		option_objet.add_item(Traduction.texte("TEMPLE_OBJETS_TEXT"))
 		option_objet.disabled = true
 		return
 	option_objet.disabled = false
@@ -359,12 +366,12 @@ func _texte_fidele(perso: FicheEntite) -> String:
 			GameConstants.get_nom_reserve_magie(), perso.mp_actuels, perso.get_mp_max_totale(),
 		])
 	if not perso.est_vivant():
-		morceaux.append(Traduction.texte("TOMBÉ"))
+		morceaux.append(Traduction.texte("COMMON_TOMBE_TEXT"))
 	var etats := PackedStringArray()
 	for entree in perso.get_effets_actifs():
 		etats.append(str(entree.get("nom", "")))
 	if not etats.is_empty():
-		morceaux.append(Traduction.texte("États : %s") % ", ".join(etats))
+		morceaux.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ETATS") % ", ".join(etats))
 	return "    ".join(morceaux)
 
 

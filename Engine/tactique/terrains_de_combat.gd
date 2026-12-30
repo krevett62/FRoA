@@ -69,7 +69,7 @@ static func pour_le_lieu(id_du_lieu: String) -> FicheTerrainCombat:
 static func arene_par_defaut() -> FicheTerrainCombat:
 	var arene := FicheTerrainCombat.new()
 	arene.id = ""
-	arene.nom = Traduction.texte("Arène par défaut")
+	arene.nom = Traduction.texte("TERRAIN_COMBAT_ARENE_PAR_DEFAUT_TEXT")
 	arene.largeur = GameConstants.LARGEUR_ARENE_PAR_DEFAUT
 	arene.hauteur = GameConstants.HAUTEUR_ARENE_PAR_DEFAUT
 	return arene

@@ -73,7 +73,7 @@ theme_override_constants/separation = 8
 
 [node name="LabelTemps" type="Label" parent="HBoxContainer/PanneauLateral" unique_id=1165077828]
 layout_mode = 2
-text = "Jour 1 — 8 h (matin)"
+text = "COMMON_JOUR_1_8_H_MATIN_TEXT"
 
 [node name="PanneauRessources" parent="HBoxContainer/PanneauLateral" instance=ExtResource("7_bandeau")]
 layout_mode = 2
@@ -93,15 +93,15 @@ layout_mode = 2
 
 [node name="BtnActiver" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263391]
 layout_mode = 2
-text = "Activer / Ouvrir (E)"
+text = "DONJON_ACTIVER_TEXT"
 
 [node name="BtnFouiller" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1351263393]
 layout_mode = 2
-text = "Fouiller (F)"
+text = "DONJON_FOUILLER_TEXT"
 
 [node name="BtnAutresActions" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=1683425760]
 layout_mode = 2
-text = "Autres actions (G)"
+text = "DONJON_AUTRES_ACTIONS_TEXT"
 
 [node name="MenuAutresActions" type="VBoxContainer" parent="HBoxContainer/PanneauLateral" unique_id=1683425761]
 visible = false
@@ -110,24 +110,24 @@ theme_override_constants/separation = 4
 
 [node name="BtnDesamorcer" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1683425767]
 layout_mode = 2
-text = "Désamorcer"
+text = "DONJON_DESAMORCER_TEXT"
 
 [node name="BtnCrocheter" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1430187734]
 layout_mode = 2
-text = "Crocheter"
+text = "DONJON_CROCHETER_TEXT"
 
 [node name="BtnEnfoncer" type="Button" parent="HBoxContainer/PanneauLateral/MenuAutresActions" unique_id=1430187735]
 layout_mode = 2
-text = "Enfoncer"
+text = "DONJON_ENFONCER_TEXT"
 
 [node name="BtnCamp" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=316558326]
 layout_mode = 2
-text = "Camp (C)"
+text = "DONJON_CAMP_TEXT"
 
 [node name="TitreJournal" type="Label" parent="HBoxContainer/PanneauLateral"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Journal"
+text = "DONJON_TITRE_JOURNAL_TITLE"
 
 [node name="DefilementJournal" type="ScrollContainer" parent="HBoxContainer/PanneauLateral"]
 layout_mode = 2
@@ -138,12 +138,12 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-text = "Rien à signaler pour l'instant."
+text = "DONJON_TEXTE_JOURNAL_VIDE"
 autowrap_mode = 3
 
 [node name="BtnSortir" type="Button" parent="HBoxContainer/PanneauLateral" unique_id=316558325]
 layout_mode = 2
-text = "Retour au Hub"
+text = "DONJON_SORTIR_TEXT"
 
 [node name="MenuCamp" parent="." unique_id=316558327 instance=ExtResource("5_camp")]
 layout_mode = 1

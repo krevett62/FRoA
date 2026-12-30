@@ -271,7 +271,7 @@ func test_rendre_paie_ce_que_la_fiche_annonce() -> void:
 	_debut("Rendre une quête pose sa récompense — or, objets, ressources, XP — une seule fois")
 	_isoler_sauvegardes()
 	var temoin := _une_equipe()
-	var ressource := str(GameConstants.RESSOURCES.keys()[0])
+	var ressource := str(Ressources.get_ids()[0])
 	var objet: FicheItem = CatalogueObjets.get_tous()[0] if not CatalogueObjets.get_tous().is_empty() else null
 	_verifier(objet != null, "Le catalogue porte au moins un objet")
 

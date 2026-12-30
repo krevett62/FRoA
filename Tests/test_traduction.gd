@@ -171,16 +171,21 @@ func test_le_journal_de_combat_suit_la_langue() -> void:
 	resultat.defense = 12
 	resultat.valide = true
 
-	var mot := JournalDeCombat.MOT_DU_JET
+	# Le mot du dé est une CLÉ sémantique portée par le catalogue : on lit son texte français par le
+	# même chemin que le jeu, et l'essai anglais pose sa traduction sur CETTE clé.
+	var cle_du_mot := JournalDeCombat.MOT_DU_JET
+	var mot_francais := String(TranslationServer.translate(cle_du_mot))
 	var ligne_fr := JournalDeCombat.ligne_attaque("Alpha", "Beta", resultat, "")
-	_verifier(ligne_fr.contains(mot), "En français, la ligne dit son mot du dé : « %s »" % ligne_fr)
+	_verifier(not mot_francais.is_empty() and not mot_francais.contains("_"),
+		"En français, la clé du mot du dé a un texte lisible : « %s »" % mot_francais)
+	_verifier(ligne_fr.contains(mot_francais), "En français, la ligne dit son mot du dé : « %s »" % ligne_fr)
 
-	_traduire("en", { mot: "ZZROLL" })
+	_traduire("en", { cle_du_mot: "ZZROLL" })
 	Traduction.choisir("en")
 	var ligne_en := JournalDeCombat.ligne_attaque("Alpha", "Beta", resultat, "")
 	_verifier(ligne_en.contains("ZZROLL"), "En anglais, le journal écrit la traduction : « %s »" % ligne_en)
 	_verifier(
-		not ligne_en.contains(mot),
+		not ligne_en.contains(mot_francais),
 		"…et n'écrit plus le mot français : « %s »" % ligne_en
 	)
 
@@ -300,18 +305,21 @@ func test_les_catalogues_portent_les_textes_du_projet() -> void:
 	_verifier(not textes_d_interface.is_empty(), "Un catalogue d'interface porte des textes")
 	_verifier(not cles_de_donnees.is_empty(), "Un catalogue de données porte des clés")
 
-	# Un texte de scène : le premier `text` non vide de la première scène du menu. Il est lu dans le fichier.
-	var texte_de_scene := _premier_texte_de_scene("res://Scenes/Menu")
-	if not texte_de_scene.is_empty():
+	# Un texte de scène : le premier `text` non vide de la première scène du menu. C'est désormais une CLÉ
+	# SÉMANTIQUE lue dans le fichier ; le texte français vit dans la colonne `fr` du catalogue.
+	var cle_de_scene := _premier_texte_de_scene("res://Scenes/Menu")
+	if not cle_de_scene.is_empty():
 		_verifier(
-			textes_d_interface.has(texte_de_scene),
-			"Un texte de scène est dans un catalogue d'interface : « %s »" % texte_de_scene
+			textes_d_interface.has(cle_de_scene),
+			"La clé d'un texte de scène est dans un catalogue d'interface : « %s »" % cle_de_scene
 		)
 		# ⚠️ C'EST LA CLÉ QUE GODOT LIT TOUT SEUL : un `Control` dont le `text` vaut cette clé se traduit sans
-		# une ligne de code (auto-traduction). On éprouve donc que le serveur de traductions la rend.
+		# une ligne de code (auto-traduction). On éprouve donc que le serveur de traductions rend le français
+		# du catalogue pour cette clé.
+		var rendu := String(TranslationServer.translate(cle_de_scene))
 		_verifier(
-			String(TranslationServer.translate(texte_de_scene)) == texte_de_scene,
-			"Sans traduction pour cette clé, Godot rend le texte lui-même"
+			not rendu.is_empty() and rendu != cle_de_scene,
+			"Godot rend le texte français du catalogue pour la clé de scène : « %s »" % rendu
 		)
 
 	# Une clé de fiche : celle d'un objet réel du catalogue, calculée par le jeu.

@@ -19,6 +19,7 @@ metadata/_custom_type_script = "uid://cs37vt6kbb87h"
 script = ExtResource("1_1b8yt")
 id = 14
 nom = "Monstre"
+est_un_monstre = true
 terme_attaque = "2 + (niveau - 1) / 4"
 abrege = "Mns"
 style_magie = 2

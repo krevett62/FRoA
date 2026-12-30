@@ -75,3 +75,15 @@ placeable/gardien_des_cryptes/description,Le gardien de la salle basse : qui ent
 placeable/gardien_des_cryptes/nom,Gardien des cryptes
 placeable/porte_de_crypte/description,"Une porte de crypte, cerclée de fer. La serrure est ancienne."
 placeable/porte_de_crypte/nom,Porte de crypte
+ressource/alchimie/nom,Matériaux d'alchimie
+ressource/alchimie/nom_court,Alchimie
+ressource/bricolage/nom,Matériel de bricolage
+ressource/bricolage/nom_court,Bricolage
+ressource/camp/nom,Ressources de camp
+ressource/camp/nom_court,Camp
+ressource/composantes/nom,Composantes de sort
+ressource/composantes/nom_court,Composantes
+ressource/precieux/nom,Matériaux précieux
+ressource/precieux/nom_court,Précieux
+ressource/trousses/nom,Trousses de soins
+ressource/trousses/nom_court,Trousses

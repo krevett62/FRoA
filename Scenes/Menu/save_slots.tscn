@@ -70,14 +70,14 @@ theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_titre")
 theme_override_font_sizes/font_size = 42
-text = "Charger une partie"
+text = "COMMON_CHARGER_UNE_PARTIE_TEXT"
 horizontal_alignment = 1
 
 [node name="LabelAide" type="Label" parent="Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
 theme_override_font_sizes/font_size = 17
-text = "Clique sur un slot pour reprendre la partie."
+text = "SAUVEGARDE_AIDE_TEXT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -90,6 +90,6 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Retour"
+text = "COMMON_RETOUR_TEXT"
 
 [connection signal="pressed" from="Panneau/VBox/BoutonRetour" to="." method="_on_retour_pressed"]

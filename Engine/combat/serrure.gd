@@ -103,12 +103,12 @@ static func crocheter(case_fermee, membres: Array[FicheEntite], regles: ReglesCo
 	retour["qui"] = qui
 	if verdict == null or not verdict.valide or not verdict.reussi:
 		(retour["phrases"] as Array[String]).append(
-			Traduction.texte("%s triture la serrure, sans plus de résultat qu'un bruit de métal.") % qui.nom
+			Traduction.texte("SERRURE_CROCHETER_TEXT_TRITURE_SERRURE") % qui.nom
 		)
 		return retour
 
 	retour["reussi"] = true
-	(retour["phrases"] as Array[String]).append(Traduction.texte("%s fait céder la serrure.") % qui.nom)
+	(retour["phrases"] as Array[String]).append(Traduction.texte("SERRURE_CROCHETER_TEXT_FAIT_CEDER") % qui.nom)
 	return retour
 
 
@@ -151,10 +151,10 @@ static func forcer(case_fermee, membres: Array[FicheEntite], regles: ReglesComba
 	retour["qui"] = qui
 	if verdict == null or not verdict.valide or not verdict.reussi:
 		(retour["phrases"] as Array[String]).append(
-			Traduction.texte("%s s'arc-boute contre la porte, qui ne bouge pas d'un pouce.") % qui.nom
+			Traduction.texte("SERRURE_FORCER_TEXT_ARC_BOUTE") % qui.nom
 		)
 		return retour
 
 	retour["reussi"] = true
-	(retour["phrases"] as Array[String]).append(Traduction.texte("%s enfonce la porte d'un coup d'épaule.") % qui.nom)
+	(retour["phrases"] as Array[String]).append(Traduction.texte("SERRURE_FORCER_TEXT_ENFONCE_PORTE") % qui.nom)
 	return retour

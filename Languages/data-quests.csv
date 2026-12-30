@@ -1,8 +1,34 @@
 keys,fr
+evenement/bois_de_reparation/nom,Bois de réparation
+evenement/bois_de_reparation/texte,"Un arbre mort, droit et sec, à portée de hache."
 evenement/bourse_derobee/nom,Bourse dérobée
+evenement/bourse_derobee/texte,"Dans la bousculade d'un marché de passage, des doigts agiles ont fait leur œuvre : votre bourse est plus légère et un paquet a disparu."
+evenement/chasse/nom,Chasse
+evenement/chasse/texte,"Une piste fraîche traverse la route : de quoi nourrir la troupe, si on sait la suivre."
+evenement/cueillette/nom,Cueillette
+evenement/cueillette/texte,Des buissons chargés de baies mûres bordent le sentier.
+evenement/distillation_de_soins/nom,Distillation de soins
+evenement/distillation_de_soins/texte,"Une source claire, un feu de camp et les herbes qu'il faut : la nuit peut servir à ça."
+evenement/eau_forte/nom,Eau-forte
+evenement/eau_forte/texte,Un minéral noir et friable affleure : la bonne pierre pour un acide qui mord.
 evenement/embuscade/nom,Embuscade
+evenement/embuscade/texte,"Des silhouettes se dressent sur la crête, au bord du chemin. Il est trop tard pour reculer."
+evenement/feu_gregrois/nom,Feu grégeois
+evenement/feu_gregrois/texte,"Résine, huile et chiffons : de quoi préparer une fiole qui brûlera longtemps."
+evenement/herboristerie/nom,Herboristerie
+evenement/herboristerie/texte,"À l'ombre d'un vieux mur, un carré d'herbes rares que personne n'a cueillies."
 evenement/marchands_ambulants/nom,Marchands ambulants
+evenement/marchands_ambulants/texte,"Une carriole bringuebalante croise votre route. Deux colporteurs vous vendent des rubans, des nouvelles du pays et vous laissent quelques pièces pour un service rendu."
 evenement/pluie_battante/nom,Pluie battante
+evenement/pluie_battante/texte,Une pluie glaciale s'abat sans prévenir. La route devient un bourbier et vous arrivez trempés jusqu'aux os.
+evenement/recolte/nom,Récolte
+evenement/recolte/texte,"Un talus dense, à l'écart du chemin : de quoi refaire une trousse de soins."
+evenement/ruine_de_pierre/nom,Ruine de pierre
+evenement/ruine_de_pierre/texte,"Un pan de mur effondré : sous les pierres, quelque chose accroche la lumière."
 evenement/source_claire/nom,Source claire
+evenement/source_claire/texte,"Un filet d'eau claire coule entre les rochers, à l'ombre d'un vieux chêne. Vous faites halte le temps de reprendre des forces."
 evenement/trouvaille/nom,Trouvaille
+evenement/trouvaille/texte,"Au pied d'un arbre foudroyé, à moitié enseveli sous les feuilles mortes, quelque chose accroche la lumière."
 quete/les_gobelins_du_col/nom,Les gobelins du col
+quete/les_gobelins_du_col/resume,Le filon du col est retombé aux mains des gobelins. On paie pour les en déloger.
+quete/les_gobelins_du_col/texte,"« Ils sont revenus par la galerie basse », dit le contremaître. « Cinq, au moins. »"

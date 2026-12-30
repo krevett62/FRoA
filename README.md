@@ -201,14 +201,18 @@ formule : pour ça, ouvrir le fichier nommé.
   acceptées et plafond de niveau.
 - `DefinitionsPersonnage` — le chargement : classes, races, backgrounds et sous-classes, **un dossier à
   la fois** (celui de la configuration), plus les monstres par édition. Chaque dossier est redirigeable
-  (`dossier_backgrounds`, `dossier_sous_classes`, `dossier_regions`…).
+  (`dossier_backgrounds`, `dossier_sous_classes`, `dossier_regions`…). **Aucun repli en code** : les
+  ressources des dossiers configurés sont la seule source ; un dossier vide est une erreur signalée et une
+  classe absente n'a pas de définition. `DefinitionClasse.est_un_monstre` marque les classes de monstres
+  (d20 et d100).
 - `DefinitionBackground` — le passé d'un personnage : ce qu'il était avant d'embrasser sa voie, ses
   extras et ses compétences à la création.
 - `DefinitionSousClasse` — un choix ouvert à un niveau donné, lu **en plus** de la classe : capacités,
   emplacements, sorts dus, choix de dons (`est_ouverte_a()`, `get_ids_capacites()`).
 - Une progression s'écrit **en table OU en formule**, champ par champ (voir §15).
 - Le catalogue : `Resources/Classes/d20_custom` (**5** proposées dans la configuration), `d20_DD5`
-  (**11**, le compendium), `d100_ps4` (**10**, les héros du classeur), `SRPG_FE` (**5**) ;
+  (**11**, le compendium), `d100_ps4` (**15** : les dix héros et les cinq archétypes de monstres du
+  classeur), `SRPG_FE` (**5**) ;
   `Resources/Races/d20_custom` (**5**), `d100_ps4` (**6**), `SRPG_FE` (**1**). L'énuméré `Classes` en
   compte **96** (classes, monstres et éditions).
 
@@ -424,7 +428,11 @@ le même journal. Ce qui lui est propre :
 - `FicheSite` — un lieu (ville, donjon, point d'intérêt) : ce qu'on y trouve, ses services, ses entrées.
 - `Voyage` — distance, heures de marche (une échelle transforme les pixels en heures), étapes, et le
   risque de la nuit.
-- `EvenementVoyage` — ce qui peut arriver en route : rencontre, mauvaise surprise, combat, objet trouvé.
+- `EvenementVoyage` — ce qui peut arriver en route : rencontre, mauvaise surprise, combat, objet trouvé —
+  ou, dans le dossier `Minor/`, une épreuve de compétence avec son gain (`competences`, `dd`, `gain`).
+- `EvenementsVoyage` — le catalogue des événements, lu dans le dossier déclaré par la partie
+  (`ConfigurationPartie.dossier_evenements_voyage`, `Major/` et `Minor/`) ; un autre jeu peut donc avoir
+  ses propres événements.
 - `TempsJeu` — l'horloge : jour et heure, avance en minutes (pas, fouille, geste, étape), nuit et aube.
 - `EntreesDonjon` — les points `E` **débloqués**, retenus par la partie (donjon + coordonnées) et non par
   l'équipe.
@@ -464,15 +472,21 @@ le même journal. Ce qui lui est propre :
 ### 7.18 Le temple
 
 - `ServicesDuTemple` — les **sacrements** : ce qu'un prêtre rend contre de l'or, sans une ligne de
-  présentation. **Dix** aujourd'hui : bénédiction, protection, soin, poison, maladie, malédiction,
-  identification, résurrection, miracle, réparation du drain de niveau.
+  présentation. Les sacrements sont des `FicheSacrement` rangées dans le dossier déclaré par la partie
+  (`ConfigurationPartie.dossier_sacrements`, ex. `Resources/Sacrements`). **Dix** aujourd'hui : bénédiction,
+  protection, soin, poison, maladie, malédiction, identification, résurrection, miracle, réparation du drain
+  de niveau. Leurs textes sont des données (`sacrement/<id>/nom`, `/description`, `/refus` dans
+  `data-sites.csv`).
 - Une maladie se soigne **par famille** ; une majoration de prix est possible selon le lieu (un champ du
   site, pas une constante).
 
 ### 7.19 L'artisanat, les affixes et les parchemins
 
-- `Artisanat` — **les recettes, et la règle qui les joue**. La table est faite pour être éditée : deux
-  recettes par famille pour montrer la structure.
+- `Artisanat` — **les règles de l'atelier** (jet, paiement, matériel consommé même en cas d'échec) ;
+  les recettes sont des `FicheArtisanat` rangées dans le dossier déclaré par la partie
+  (`ConfigurationPartie.dossier_artisanat`, ex. `Resources/Artisanat/d20`). Un dossier VIDE désactive
+  l'artisanat : aucune recette, aucun fabricant au camp. Le texte d'une recette est une donnée
+  (`artisanat/<id>/nom`, dans `data-items.csv`).
 - `Affixes` et `FicheAffixe` — le catalogue des **préfixes et suffixes** et le générateur d'objets
   enrichis : un objet de base plus des propriétés aléatoires, tirées d'un catalogue de raretés.
 - `Parchemins` — **deux gestes, un seul jet** (celui de la caractéristique d'incantation) : **lancer** le
@@ -487,13 +501,15 @@ le même journal. Ce qui lui est propre :
 - `Quetes` — le catalogue, l'état, et **une seule porte d'entrée** : `signaler`. Tous les faits qu'une
   quête peut demander (créature tuée, case explorée, coffre ouvert, piège désamorcé, objet fabriqué, lieu
   utilisé…) entrent par là, et le journal des quêtes (`Scenes/Commun/journal_des_quetes.gd`) n'affiche que
-  ce que la règle a décidé.
+  ce que la règle a décidé. Le titre, le résumé et le texte affichés passent par `Traduction.texte_de`
+  (`quete/<id>/nom`, `/resume`, `/texte` dans `data-quests.csv`).
 
 ### 7.21 La partie, les réglages et les sauvegardes
 
 - `ConfigurationPartie` — **un jeu, c'est une configuration** : système de règles, dossiers lus (classes,
-  races, roster), mode de montée, méthode de caractéristiques, mode de repos, écran de combat ; une seule
-  est active et elle s'annonce au chargement.
+  races, roster, artisanat, événements de voyage), mode de montée, méthode de caractéristiques, mode de repos,
+  écran de combat ; une seule est active et elle s'annonce au chargement. Un `dossier_artisanat` vide
+  désactive l'artisanat ; un `dossier_evenements_voyage` vide retombe sur le dossier d20 du projet.
 - `Options` — les réglages du **joueur**, ceux qui valent pour les parties à venir ; ils vivent dans
   `user://options.cfg` et **jamais** dans une sauvegarde.
   La langue du jeu en fait partie (`CLE_LANGUE`) : c'est la seule qui s'applique tout de suite, et
@@ -589,10 +605,10 @@ document sont écrites pour ne pas dater.
 | `Scenes/` | **37 scripts**, **27 scènes**, 31 865 lignes |
 | `Tests/` | **228 suites** (+ 55 harnais et sondes), **1 655 essais**, 56 scènes d'essai |
 | `Outils/` · `Docs/VBA/` | 20 outils · 8 scripts d'import |
-| `Resources/` | objets **1 421**, monstres **1 058**, sorts **409**, pouvoirs **219**, classes **31**, races **12**, personnages **19**, boutiques **9**, statuts **35**, rencontres **5**, sites **6**, régions **2**, quêtes **1** |
+| `Resources/` | objets **1 421**, monstres **1 058**, sorts **409**, pouvoirs **219**, classes **36**, races **12**, personnages **19**, boutiques **9**, statuts **35**, rencontres **5**, sites **6**, régions **2**, quêtes **1** |
 | `GameConstants` | **3 850 lignes**, **48 énumérés** |
 | Godot | **4.7** (les deux éditions, GDScript uniquement) |
-| `Languages/` | **12 catalogues thématiques** (7 `data-…`, 5 `interface-…`) — **7 046** textes de fiches, **2 336** textes d'écran ; la source française seule, aucune langue remplie |
+| `Languages/` | **12 catalogues thématiques** (7 `data-…`, 5 `interface-…`) — **7 143** textes de fiches, **2 378** textes d'écran ; la source française seule, aucune langue remplie |
 
 ---
 
@@ -811,8 +827,9 @@ Le signe `→` introduit les **réglages** qu'on trouve dans `GameConstants`.
   `est_terminee()`, `get_progres()`, `get_en_cours()`.
 - `fiche_quete.gd`, `objectif_quete.gd` — `ObjectifQuete` : ce qu'une quête demande (`est_fini()`,
   `get_phrase()`), et ce qu'elle rapporte (`get_recompense_texte()`).
-- `artisanat.gd` — `Artisanat` : les recettes (`get_toutes()`, `get_recettes_possibles()`,
-  `est_debloquee()`), et ce que fabriquer coûte et demande (`determiner_la_depense()`, `get_competence()`).
+- `artisanat.gd` — `Artisanat` : le catalogue lu depuis `ConfigurationPartie.dossier_artisanat`
+  (`get_toutes()`, `get_recettes_possibles()`, `est_debloquee()`), et ce que fabriquer coûte et demande
+  (`determiner_la_depense()`, `get_competence()`) ; `fiche_artisanat.gd` — `FicheArtisanat` : une recette.
 
 ### Équipes, partie, sauvegardes — `Engine/jeu/`
 
@@ -880,8 +897,9 @@ Les catalogues se rangent **par système**, dans un sous-dossier qui dit à quel
 - `items_5e_vers_tres.gd` — `DD5_Item.xml` → `res://Resources/Items/d20_custom/`, **et le pouvoir
   d'usage de chaque objet** dans `res://Resources/Powers/d20_custom/` (manifestes `items_5e_importes.txt`
   et `pouvoirs_items_5e_importes.txt`).
-- `classes_vers_tres.gd` — les classes et les races du d20 → `res://Resources/Classes/d20_custom/` et
-  `res://Resources/Races/d20_custom/` (le même outil écrit aussi celles du d100, voir plus bas).
+- `classes_vers_tres.gd` — **vérifie la couverture** des classes et des races écrites en `.tres` sous
+  `Resources/Classes/` et `Resources/Races/` (il ne fabrique plus rien depuis le code : les ressources sont
+  la seule source).
 
 ### d100 — outils de `Docs/VBA/`, source le classeur
 
@@ -893,8 +911,8 @@ Les catalogues se rangent **par système**, dans un sous-dossier qui dit à quel
   `monstres_importes.txt`, sprites `Assets/Sprites/Monsters/PSIV`).
 - `pouvoirs_vers_tres.gd` — `power_data.tsv` → `res://Resources/Powers/d100_ps4/`.
 - `rencontres_vers_tres.gd` — `encounter_data.tsv` → `res://Resources/Encounters/d100_ps4/rencontres_classeur.tres`.
-- `classes_vers_tres.gd` (dans `Outils/`) — les classes et les races du classeur →
-  `res://Resources/Classes/d100_ps4/` et `res://Resources/Races/d100_ps4/`.
+- `classes_vers_tres.gd` (dans `Outils/`) — vérifie la couverture des classes et des races du classeur
+  dans `res://Resources/Classes/d100_ps4/` et `res://Resources/Races/d100_ps4/` (lecture seule désormais).
 - `party_data_vers_roster.gd` (dans `Outils/`) — `party_data.tsv` → `res://Resources/Characters/Roster_d100/`,
   la fiche d'un personnage du classeur (les objets y sont retrouvés **par nom**).
 
@@ -913,11 +931,11 @@ capacités ; ils se relancent à blanc par défaut et ne font partie d'aucune bo
 
 ### Les textes (aucun .tres touché)
 
-- `extraire_les_textes.gd` — les textes du projet vers les catalogues thématiques de `Languages/`
-  (`interface-…csv`, `data-…csv`) : il lit les `.tres`, les `.tscn` et les scripts, AJOUTE les clés absentes,
-  remplit une colonne `fr` vide, **ne réécrit jamais un `fr` modifié** ni une colonne traduite, et compte les
-  textes réécrits dans son rapport. Relançable, il ne retire aucune ligne et range chaque clé dans son fichier
-  de thème. Il écrit les CSV, jamais une fiche — voir §17.
+- `extraire_les_textes.gd` — les catalogues thématiques de `Languages/` : pour les données, il relit les
+  `.tres` et AJOUTE les clés absentes (avec la source dans `fr`), en **ne réécrivant jamais un `fr` modifié**
+  ni une colonne traduite ; pour l'interface, il VÉRIFIE que chaque clé sémantique demandée par une scène ou
+  un `Traduction.texte` a sa ligne et son texte français, sans fabriquer de clé. Relançable, il ne retire
+  aucune ligne. Il écrit les CSV, jamais une fiche — voir §17.
 
 ### Trois règles communes à tous ces outils
 
@@ -1114,19 +1132,21 @@ reste en place : il se lit d'un coup d'œil, et la même chose s'écrit maintena
 - Une **sauvegarde** ne se migre pas : la règle s'écrit pour une **partie neuve**.
 - Un **essai** → un `test_*.gd` sous `Tests/`, qui LIT les constantes et cherche une entrée du catalogue
   par sa propriété — jamais une valeur recopiée ni un identifiant en dur.
-- Un **texte affiché** passe par `Traduction` (`texte`, `texte_formate`, `texte_de`) : la clé est le
-  texte français lui-même, ou `famille/id/champ` pour une fiche. `Outils/extraire_les_textes.gd` la range
-  ensuite au catalogue (voir §17).
+- Un **texte affiché** passe par `Traduction` (`texte`, `texte_formate`, `texte_de`) : la clé est une clé
+  SÉMANTIQUE d'interface (`OPTION_…_TEXT`, `TEMPLE_…_TIP`, `COMMON_FERMER_TEXT`…), ou `famille/id/champ`
+  pour une fiche. Le texte français de la clé vit dans la colonne `fr` de `Languages/interface-….csv` ; une
+  scène porte la clé directement dans `text`/`tooltip_text` (voir §17).
 - Un **commentaire** dit comment le code fonctionne, ce que fait un paramètre, comment s'écrit une
   donnée. Il ne raconte ni historique, ni date, ni citation : court, exact et à jour.
 
 ## 17. Traduire le jeu
 
-Le jeu est écrit **en français, et le français est la langue source** : le texte d'origine est dans le
-`.tres`, la scène ou le code — mais **la colonne `fr` des catalogues peut le réécrire** : une cellule `fr`
-modifiée dans `Languages/…csv` (et réimportée par Godot) remplace le texte affiché en jeu, en français. Sans
-ligne, ou avec une cellule vide, le texte d'origine revient. Les autres langues sont facultatives, rangées
-dans les mêmes catalogues (une colonne par langue).
+Le jeu est écrit **en français, et le français est la langue source**. Pour l'interface, chaque texte
+affiché a une **clé sémantique** (`OPTION_MAXPV_TEXT`, `TEMPLE_PRIX_TIP`, `COMMON_FERMER_TEXT`…) écrite dans
+la scène ou le code ; son texte français vit dans la colonne `fr` de `Languages/interface-….csv`. Pour les
+données, le texte d'origine est dans le `.tres` et la colonne `fr` du catalogue peut le réécrire. Réécrire une
+cellule `fr` dans un CSV (et laisser Godot réimporter) change le texte affiché en jeu, en français. Les autres
+langues sont facultatives, rangées dans les mêmes catalogues (une colonne par langue).
 
 ### Ce qui existe
 
@@ -1141,28 +1161,30 @@ dans les mêmes catalogues (une colonne par langue).
   `fr` (la source, régénérée par l'outil) puis **une colonne par langue**. Une clé ne vit que dans UN
   fichier ; `Traduction` charge tous les `.translation` du dossier et Godot importe chaque CSV à part, donc
   la répartition est invisible pour le jeu. L'ordre des lignes n'a aucune importance (les clés sont triées).
-  - `interface-…csv` (la clé EST le texte français) — `interface-options.csv` : menu principal, options,
+  - `interface-…csv` (clés sémantiques, texte français dans `fr`) — `interface-options.csv` : menu principal, options,
     sauvegardes, configuration, création de personnage ; `interface-ville.csv` : hub, auberge, marché,
-    taverne, temple, entraînement, contrats, fiches, panneaux d'équipe partagés, artisanat et services de la
-    région ; `interface-exploration.csv` : donjon, carte du monde, combats, événements et voyage, patrons de
+    taverne, temple, entraînement, contrats, fiches, panneaux d'équipe partagés, règles d'artisanat et services
+    de la région ; `interface-exploration.csv` : donjon, carte du monde, combats, événements et voyage, patrons de
     monstres, carte stratégique ; `interface-journal.csv` : journal des quêtes et catalogue des quêtes ;
     `interface-divers.csv` : le reste — libellés des fiches de l'inspecteur (`Engine/fiches/`), constantes
     affichées (`Engine/utils/constants.gd`), éditeurs (`Scenes/Editor/`), debug (`Scenes/Debug/`), messages
     des règles et de l'état de la partie, et les textes morts (qu'aucune source ne porte plus).
-  - `data-…csv` (la clé commence par la FAMILLE de la fiche) — `data-items.csv` : objets, affixes, trésors ;
-    `data-monsters.csv` : bestiaire ; `data-spells.csv` : sorts et pouvoirs ; `data-quests.csv` : quêtes et
-    événements de voyage ; `data-characters.csv` : classes, sous-classes, races, backgrounds, dons et
-    personnages du roster ; `data-sites.csv` : sites, boutiques, régions, liaisons et étages de donjon ;
-    `data-misc.csv` : états, pièges, placeables, charge, fatigue, repos et tout le reste.
-- `Outils/extraire_les_textes.gd` — relit la source et tient les catalogues à jour : il ajoute les clés
-  absentes (avec la source dans `fr`), remplit une cellule `fr` vide, **ne réécrit jamais** un `fr` modifié
-  ni une colonne traduite, et ne retire jamais de ligne. Le fichier d'une clé est décidé par la famille de la
-  fiche (et son dossier pour une capacité ou une créature : les dons et le roster vont dans
-  `data-characters.csv`) et, pour l'interface, par la scène ou le script qui porte le texte
-  (`ExtraireLesTextes.THEMES_D_INTERFACE`). Une clé morte garde le fichier où elle a été relue ; une source
-  nouvelle hors de toute liste tombe dans `interface-divers.csv` ou `data-misc.csv`. Quand le texte d'une
-  source diffère du `fr` du catalogue, le catalogue reste maître et la clé est comptée dans les « textes
-  réécrits » du rapport (pour reprendre la source : vider la cellule `fr` et relancer l'outil).
+  - `data-…csv` (la clé commence par la FAMILLE de la fiche) — `data-items.csv` : objets, affixes, recettes
+    d'artisanat, trésors ;
+    `data-monsters.csv` : bestiaire ; `data-spells.csv` : sorts et pouvoirs ; `data-quests.csv` : quêtes
+    (nom, résumé, texte) et événements de voyage ; `data-characters.csv` : classes, sous-classes, races,
+    backgrounds, dons, compétences et personnages du roster ; `data-sites.csv` : sites, boutiques, régions,
+    liaisons, étages de donjon et sacrements du temple ; `data-misc.csv` : états, pièges, placeables,
+    ressources de camp, charge, fatigue, repos et tout le reste.
+- `Outils/extraire_les_textes.gd` — tient les catalogues à jour. Pour les **données**, il relit les `.tres`,
+  ajoute les clés absentes (avec la source dans `fr`), remplit une cellule `fr` vide, **ne réécrit jamais** un
+  `fr` modifié ni une colonne traduite, et ne retire aucune ligne ; le fichier d'une clé vient de la famille
+  de la fiche (et de son dossier pour une capacité ou une créature : les dons et le roster vont dans
+  `data-characters.csv`). Pour l'**interface**, il ne fabrique plus de clé depuis une phrase : il vérifie que
+  chaque clé sémantique demandée par une scène ou un `Traduction.texte` a sa ligne avec un texte français,
+  et signale les libellés de scène restés en français. Les thèmes d'interface restent ceux de
+  `ExtraireLesTextes.THEMES_D_INTERFACE` ; une nouvelle clé d'interface s'ajoute au CSV du thème choisi (à
+  défaut `interface-divers.csv`).
 - `Languages/README.md` — le mini aide-mémoire du dossier : les tableaux des thèmes, comment ça marche, les
   trois gestes pour ajouter une langue.
 - `Options.CLE_LANGUE` — la langue choisie, relue au démarrage par `GameState._ready()`.
@@ -1183,14 +1205,14 @@ dans les mêmes catalogues (une colonne par langue).
 ⚠️ **Le `.translation` est ce que le jeu lit ; le CSV n'est qu'une source.** Modifier le CSV sans le
 réimporter ne change rien en jeu.
 
-⚠️ **Ne modifiez jamais la colonne `keys`** : c'est elle que le jeu cherche (le texte français d'origine pour
+⚠️ **Ne modifiez jamais la colonne `keys`** : c'est elle que le jeu cherche (clé sémantique pour
 l'interface, `famille/identifiant/champ` pour les données). **La colonne `fr` est le texte français affiché** :
 on peut la réécrire ; le texte d'origine reste dans le `.tres`, la scène ou le script comme valeur de repli.
-Changer un texte dans un `.tscn` ou un script change sa clé d'interface : l'outil ajoutera la nouvelle ligne,
-et l'ancienne reste dans le fichier sans emploi. Pour un texte de fiche, la clé (`objet/epee_longue/nom`) est
-stable : si on modifie le texte dans le `.tres` (ou par un import), il faut aussi mettre à jour la ligne `fr`
-du CSV — sinon le catalogue garde son texte et l'outil signale la clé dans les « textes réécrits ». Pour
-revenir au texte de la source, vider la cellule `fr` et relancer l'outil.
+Pour l'interface, la clé est stable quand le français change : réécris simplement sa cellule `fr` ; une nouvelle
+clé s'ajoute au CSV de son thème (à défaut `interface-divers.csv`). Pour un texte de fiche, la clé
+(`objet/epee_longue/nom`) est stable : si on modifie le texte dans le `.tres` (ou par un import), il faut
+aussi mettre à jour la ligne `fr` du CSV — sinon le catalogue garde son texte et l'outil signale la clé dans
+les « textes réécrits ». Pour revenir au texte de la source, vider la cellule `fr` et relancer l'outil.
 
 ⚠️ L'outil signale les **doublons** (deux fiches qui se disputent la même clé avec des textes différents —
 les objets d20 importés deux fois, par exemple) : la première rencontrée reste, l'autre est nommée dans le
@@ -1206,11 +1228,15 @@ rapport.
 - **Un texte de fiche passe par `Traduction.texte_de`** : c'est déjà le cas de `FicheItem.get_nom_affiche()`
   et de `get_description_affichee()`, donc de tout écran qui affiche un objet — et de sa **copie possédée**,
   qui a perdu son chemin de fichier mais garde son `id`.
-- **Une table `const` de textes affichés** (`ServicesDuTemple.SERVICES`, `Artisanat.RECETTES`,
-  `DescriptionAdversaire.SECTIONS`, les titres de sections d'un écran…) garde sa source en français et c'est
-  l'ACCESSEUR qui traduit : `ServicesDuTemple.get_service()` rend une copie dont `nom`, `description` et
-  `refus` passent par `Traduction.texte` ; `Artisanat.get_nom(recette)` de même. Le reste d'une telle table
-  (`id`, `statut`, compétence, ressource, formule) est une DONNÉE et ne se traduit jamais.
+- **Une table `const` de textes affichés** (`DescriptionAdversaire.SECTIONS`, les titres de sections d'un
+  écran…) garde sa source en français et c'est l'ACCESSEUR qui traduit. Le reste d'une telle table (`id`,
+  `statut`, compétence, ressource, formule) est une DONNÉE et ne se traduit jamais.
+- **Les fiches de données** — recettes (`FicheArtisanat.nom`), événements de voyage (`EvenementVoyage.nom` et
+  `texte`), quêtes (`FicheQuete.get_nom_affiche()`, `get_resume_affiche()`, `get_texte_affiche()`),
+  sacrements (`FicheSacrement.get_nom_affiche()`, `get_description_affiche()`, `get_refus_affiche()`),
+  ressources (`FicheRessource.get_nom_affiche()`, `get_nom_court_affiche()`) et compétences
+  (`FicheCompetence.get_nom_affiche()`, `get_usages_affiches()`) — passent par `Traduction.texte_de` ; leurs
+  textes vivent dans les `.tres` et le catalogue de données.
 - **Les noms du catalogue** (`GameConstants.get_nom_…`) passent tous par `Traduction.texte`. Deux exceptions
   volontaires : `get_noms_des_types_de_degats()` et `get_noms_des_slots()`, qui alimentent les menus de
   l'inspecteur — ce sont des valeurs de données, pas des libellés.
@@ -1235,14 +1261,12 @@ Avec ces deux suffixes, `Outils/extraire_les_textes.gd` ne signale plus **aucun*
 
 ### Ce qui reste en français, et pourquoi
 
-- **Un libellé d'un seul mot sans accent écrit dans un script** (« Retour », « Pouvoirs », « Attaquer ») :
-  l'extracteur ne l'extrait pas (il reconnaît une phrase à son espace, son accent ou sa ponctuation finale).
-  L'écrire dans la `.tscn` — où tout texte qui porte une lettre est extrait — ou l'écrire en phrase.
 - **Les messages de journal** (`print`, `push_error`, `push_warning`, `assert`), les annotations
-  d'inspecteur (`@export_enum`), les noms de nœuds et les identifiants du catalogue : ils ne s'affichent
-  jamais au joueur.
-- **Les constantes des outils d'éditeur et de débogage** (`map_creator.gd`, `formulaire_de_ressource.gd`,
-  `combat_debug.gd`).
+  d'inspecteur (`@export_group`, `@export_enum`), les noms de nœuds, les identifiants et les données
+  techniques (catégories d'armes, palettes, noms d'autrui des langues) : ils ne s'affichent jamais au
+  joueur ou ne se traduisent pas ici.
+- **Les constantes des outils d'éditeur et de débogage** qui ne sont pas passées par `Traduction` restent
+  en français, comme avant.
 - **`Traduction.NOMS_DE_LANGUE`** : chaque langue s'écrit dans sa langue (« Français », « Español »…).
 
 ### Trois limites, à connaître avant d'écrire une autre langue
@@ -1250,8 +1274,8 @@ Avec ces deux suffixes, `Outils/extraire_les_textes.gd` ne signale plus **aucun*
 - **L'élision française** : `JournalDeCombat.avec_de()` écrit « de feu » ou « d'acide » selon la première
   lettre, et « dégât »/« dégâts » se choisit sur un nombre. Ce sont des règles de français, à reprendre
   langue par langue.
-- **Un texte coupé par `+`** dans le code est un seul texte pour le jeu : l'extracteur recolle les
-  littéraux, et c'est la chaîne assemblée qu'il faut envelopper dans `Traduction.texte`.
+- **Un texte est une clé, pas une phrase** : on n'écrit jamais le français comme clé dans le code ; on
+  ajoute une clé `DOMAINE_CONCEPT_ROLE` au CSV d'interface et on la passe à `Traduction.texte`.
 - **Les pluriels** (`?plural` de Godot) ne sont pas utilisés : une phrase à deux formes s'écrit aujourd'hui
   en deux textes.
 

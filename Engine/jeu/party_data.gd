@@ -8,7 +8,7 @@ enum Status {
 }
 
 ## Le nom de l'équipe, tel qu'il se lit dans les listes.
-@export var nom_equipe: String = Traduction.texte("Nouvelle Équipe")
+@export var nom_equipe: String = Traduction.texte("EQUIPE_STRING_TEXT")
 ## Où en est l'équipe : à l'auberge, ACTIVE (celle que le joueur contrôle), ou en expédition (voir `Status`).
 @export var statut: Status = Status.AUBERGE
 ## Les fiches des personnages qui composent l'équipe.

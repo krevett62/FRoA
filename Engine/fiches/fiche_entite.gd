@@ -32,7 +32,7 @@ func _validate_property(propriete: Dictionary) -> void:
 		# Les compétences viennent du catalogue : une fiche règle parfois une compétence qu'elle n'a pas encore
 		# choisie (le degré d'un personnage créé à la main).
 		"degres_competences", "rangs_competences", "bonus_competences_kits", "maitrises_des_kits":
-			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.get_ids_des_competences())
+			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids_du_systeme(int(systeme)))
 		# Les trois jets de sauvegarde : le vocabulaire vit dans `GameConstants.SAUVEGARDES`.
 		"sauvegardes_maitrisees":
 			MenusDeLInspecteur.completer_le_menu(propriete, GameConstants.SAUVEGARDES)
@@ -54,7 +54,7 @@ func _validate_property(propriete: Dictionary) -> void:
 		# viennent du catalogue (`get_nom_edition`).
 		"edition":
 			propriete.hint = PROPERTY_HINT_ENUM
-			var editions := PackedStringArray([Traduction.texte("selon la classe:%d") % EDITION_SELON_LA_CLASSE])
+			var editions := PackedStringArray([Traduction.texte("ENTITE_VALIDATE_PROPERTY_TEXT") % EDITION_SELON_LA_CLASSE])
 			for valeur in [
 				GameConstants.EditionD20.EDITION_3,
 				GameConstants.EditionD20.EDITION_4,
@@ -1128,7 +1128,7 @@ func appliquer_competences_de_naissance() -> Array[String]:
 		if apport != 0:
 			apports.append("%s %s" % [competence, GameConstants.formater_modificateur(apport)])
 	if not apports.is_empty():
-		logs.append(Traduction.texte("Compétences : ") + ", ".join(apports))
+		logs.append(Traduction.texte("ENTITE_COMPETENCES_DE_NAISSANCE_TEXT") + ", ".join(apports))
 	return logs
 
 
@@ -1158,7 +1158,7 @@ func _appliquer_profil_de_classe(niveau_precedent: int, niveau: int) -> Array[St
 		_ajouter_stat_base(stat, gain)
 		changes.append("%s %s" % [stat, GameConstants.formater_modificateur(gain)])
 	if not changes.is_empty():
-		logs.append(Traduction.texte("Caractéristiques de la classe : %s") % ", ".join(changes))
+		logs.append(Traduction.texte("ENTRAINEMENT_INFOS_CLASSE_TEXT_EMPTY") % ", ".join(changes))
 	return logs
 
 @export_group("Monstres")
@@ -1666,8 +1666,10 @@ func ajouter_pv_temporaires(montant: int, nom_source: String = "", tours: int = 
 		"valeur": gain,
 		"tours": tours if tours > 0 else PERMANENT,
 	})
-	var duree := "" if tours <= 0 else Traduction.texte(" (%d tour%s)") % [tours, "" if tours == 1 else "s"]
-	return Traduction.texte("%s gagne %d PV temporaires%s") % [nom, gain, duree]
+	var duree := "" if tours <= 0 else Traduction.texte("ENTITE_PV_TEMPORAIRES_TEXT_TOUR") % [
+		tours, "" if tours == 1 else Traduction.texte("COMMON_PLURIEL_TEXT")
+	]
+	return Traduction.texte("ENTITE_PV_TEMPORAIRES_TEXT_GAGNE_PV") % [nom, gain, duree]
 
 
 ## L'ÉCHÉANCE DES EMPRUNTS. `seulement_echus` = le décompte d'un tour de combat : chaque emprunt perd un tour et
@@ -1692,12 +1694,12 @@ func rembourser_les_pv_temporaires(seulement_echus: bool) -> Array[String]:
 		var avant := pv_actuels
 		pv_actuels = maxi(0, pv_actuels - rendu)
 		var source := str(emprunt.get("nom", ""))
-		logs.append(Traduction.texte("%s rend %d PV temporaires%s.") % [
+		logs.append(Traduction.texte("ENTITE_REMBOURSER_LES_PV_TEMPORAIRES_TEXT_REND_PV") % [
 			nom, rendu, "" if source.is_empty() else " (%s)" % source
 		])
 		if avant > 0 and pv_actuels <= 0:
 			# LA MORT PAR L'ÉCHÉANCE : les points n'étaient que prêtés.
-			logs.append(Traduction.texte("%s succombe : les PV empruntés viennent à échéance.") % nom)
+			logs.append(Traduction.texte("ENTITE_REMBOURSER_LES_PV_TEMPORAIRES_TEXT_AVANT") % nom)
 			tomber_si_mort(avant)
 	return logs
 
@@ -1730,7 +1732,7 @@ func verifier_mort_par_les_caracteristiques(avant: Dictionary) -> String:
 		# On CONTINUE la boucle : les autres caractéristiques ont le droit d'être jugées elles aussi.
 		if est_vivant():
 			continue
-		return Traduction.texte("%s succombe : %s tombée à zéro.") % [nom, GameConstants.get_nom_caracteristique(cle)]
+		return Traduction.texte("ENTITE_MORT_PAR_LES_CARACTERISTIQUES_TEXT") % [nom, GameConstants.get_nom_caracteristique(cle)]
 	return ""
 
 
@@ -1816,10 +1818,10 @@ func revenir_si_releve(avant: int) -> void:
 ## demandé, la deuxième arme prend la main LIBRE au lieu de remplacer la première.
 func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.SlotType.AUCUN) -> Dictionary:
 	if item == null:
-		return { "succes": false, "message": Traduction.texte("Objet invalide.") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_OBJET_INVALIDE") }
 		
 	if item.emplacement == GameConstants.SlotType.AUCUN:
-		return { "succes": false, "message": Traduction.texte("Cet objet ne peut pas être équipé.") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_AUCUN") }
 		
 	# 1. LES RESTRICTIONS, PAR LA SEULE RÈGLE QUI EXISTE : `raison_de_ne_pas_porter` regarde le groupe de classes,
 	# la liste de classes, la race, l'alignement ET les prérequis de caractéristiques — c'est aussi elle qu'un
@@ -1837,7 +1839,7 @@ func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.
 		cible = _emplacement_pour(item)
 
 	if not item.peut_aller_dans(cible):
-		return { "succes": false, "message": Traduction.texte("%s ne se porte pas là.") % item.get_nom_affiche() }
+		return { "succes": false, "message": Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_PORTE_LA") % item.get_nom_affiche() }
 
 	# 2. Gestion spéciale des armes à DEUX MAINS : elles prennent les deux mains.
 	# La DROITE d'abord : si elle est maudite, on refuse AVANT d'avoir vidé la gauche.
@@ -1853,7 +1855,7 @@ func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.
 		_definir_slot(GameConstants.SlotType.MAIN_D, item)
 		inventaire.erase(item)
 		rafraichir_charge()
-		return { "succes": true, "message": item.get_nom_affiche() + Traduction.texte(" équipé (2 mains).") }
+		return { "succes": true, "message": item.get_nom_affiche() + Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_DEUX_MAINS") }
 		
 	# 3. Une arme à deux mains occupe les DEUX prises : si l'on vise la gauche et que la droite en
 	# tient une, elle est reposée d'abord. C'est ce qui permet de poser une deuxième arme à une main
@@ -1874,7 +1876,7 @@ func equiper_item(item: FicheItem, slot: GameConstants.SlotType = GameConstants.
 	_definir_slot(cible, item)
 	inventaire.erase(item)
 	rafraichir_charge()
-	return { "succes": true, "message": item.get_nom_affiche() + Traduction.texte(" équipé.") }
+	return { "succes": true, "message": item.get_nom_affiche() + Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_EQUIPE") }
 
 
 ## Où va cet objet quand l'écran ne le dit pas : le « Équiper » du sac, la création d'un personnage, un import. Un
@@ -1919,13 +1921,13 @@ func desequiper_slot(slot: GameConstants.SlotType, force_retrait: bool = false) 
 	
 	# Vérification de malédiction (style Wizardry !)
 	if item_actuel.est_maudit and not force_retrait:
-		return { "succes": false, "message": Traduction.texte("Impossible ! ") + item_actuel.get_nom_affiche() + Traduction.texte(" est maudit !") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_DESEQUIPER_SLOT_TEXT_IMPOSSIBLE") + item_actuel.get_nom_affiche() + Traduction.texte("ENTITE_DESEQUIPER_SLOT_TEXT_MAUDIT") }
 		
 	if not inventaire.has(item_actuel): # Évite de dupliquer l'objet s'il traîne déjà dans le sac
 		inventaire.append(item_actuel)
 	_definir_slot(slot, null)
 	rafraichir_charge()
-	return { "succes": true, "message": item_actuel.get_nom_affiche() + Traduction.texte(" retiré.") }
+	return { "succes": true, "message": item_actuel.get_nom_affiche() + Traduction.texte("ENTITE_DESEQUIPER_SLOT_TEXT_RETIRE") }
 
 
 ## Reçoit un objet : le SEUL chemin par lequel une fiche prend un objet en main sans passer par le commerce ni par
@@ -1959,20 +1961,20 @@ func est_equipe(item: FicheItem) -> bool:
 
 func donner_item(item: FicheItem, destinataire: FicheEntite) -> Dictionary:
 	if item == null:
-		return { "succes": false, "message": Traduction.texte("Objet invalide.") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_EQUIPER_ITEM_TEXT_OBJET_INVALIDE") }
 	if destinataire == null:
-		return { "succes": false, "message": Traduction.texte("Destinataire invalide.") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_ITEM_TEXT_DESTINATAIRE_INVALID") }
 	if destinataire == self:
-		return { "succes": false, "message": Traduction.texte("Impossible de se donner un objet à soi-même.") }
+		return { "succes": false, "message": Traduction.texte("ENTITE_ITEM_TEXT_IMPOSSIBLE_DONNER") }
 	if not inventaire.has(item):
-		return { "succes": false, "message": Traduction.texte("%s n'a pas %s dans son sac.") % [nom, item.get_nom_affiche()] }
+		return { "succes": false, "message": Traduction.texte("ENTITE_ITEM_TEXT_SAC") % [nom, item.get_nom_affiche()] }
 
 	inventaire.erase(item)
 	destinataire.inventaire.append(item)
 	# Les deux fiches ont changé de charge : celle qui donne s'allège, celle qui reçoit s'alourdit.
 	rafraichir_charge()
 	destinataire.rafraichir_charge()
-	return { "succes": true, "message": Traduction.texte("%s donne %s à %s.") % [nom, item.get_nom_affiche(), destinataire.nom] }
+	return { "succes": true, "message": Traduction.texte("ENTITE_ITEM_TEXT_DONNE") % [nom, item.get_nom_affiche(), destinataire.nom] }
 
 
 ## La base d'attaque de la CLASSE : la table (ou la maîtrise) telle qu'elle est ÉCRITE, sans ce que l'équipement et
@@ -2119,28 +2121,28 @@ func bonus_de_levee(methode: GameConstants.MethodeDispel = GameConstants.Methode
 const EQUIPEMENT_STATS: Array = [
 	["defense", "classe_armure", "bonus_classe_armure"],
 	["attaque", "attaque", "bonus_attaque"],
-	["Att. sorts", "attaque_sort", "spell_attack_bonus"],
-	["Mag", "magie", "bonus_magie"],
-	["Mdf", "mdf", "bonus_mdf"],
-	["FOR", "force", "bonus_force"],
-	["DEX", "dexterite", "bonus_dexterite"],
-	["CON", "constitution", "bonus_constitution"],
-	["INT", "intelligence", "bonus_intelligence"],
-	["SAG", "sagesse", "bonus_sagesse"],
-	["CHA", "chance", "bonus_chance"],
-	["AGI", "agilite", "bonus_agilite"],
-	["MEN", "mental", "bonus_mental"],
+	["COMMON_ATT_SORTS_TEXT", "attaque_sort", "spell_attack_bonus"],
+	["COMMON_MAG_TEXT", "magie", "bonus_magie"],
+	["COMMON_MDF_TEXT", "mdf", "bonus_mdf"],
+	["EQUIPEMENT_STAT_FOR_TEXT", "force", "bonus_force"],
+	["EQUIPEMENT_STAT_DEX_TEXT", "dexterite", "bonus_dexterite"],
+	["EQUIPEMENT_STAT_CON_TEXT", "constitution", "bonus_constitution"],
+	["EQUIPEMENT_STAT_INT_TEXT", "intelligence", "bonus_intelligence"],
+	["EQUIPEMENT_STAT_SAG_TEXT", "sagesse", "bonus_sagesse"],
+	["EQUIPEMENT_STAT_CHA_TEXT", "chance", "bonus_chance"],
+	["EQUIPEMENT_STAT_AGI_TEXT", "agilite", "bonus_agilite"],
+	["EQUIPEMENT_STAT_MEN_TEXT", "mental", "bonus_mental"],
 	["S9", "stat_9", "bonus_stat_9"],
 	["S10", "stat_10", "bonus_stat_10"],
-	["VIG", "vigueur", "bonus_vigueur"],
-	["REF", "reflexe", "bonus_reflexe"],
-	["VOL", "volonte", "bonus_volonte"],
-	["RM", "mr", "bonus_mr"],
-	["RM états", "statuts_resistance", "bonus_statuts_resistance"],
-	["DIS", "dissimulation", "bonus_dissimulation"],
+	["EQUIPEMENT_STAT_VIG_TEXT", "vigueur", "bonus_vigueur"],
+	["EQUIPEMENT_STAT_REF_TEXT", "reflexe", "bonus_reflexe"],
+	["EQUIPEMENT_STAT_VOL_TEXT", "volonte", "bonus_volonte"],
+	["EQUIPEMENT_STAT_RM_TEXT", "mr", "bonus_mr"],
+	["COMMON_RM_ETATS_TEXT", "statuts_resistance", "bonus_statuts_resistance"],
+	["EQUIPEMENT_STAT_DIS_TEXT", "dissimulation", "bonus_dissimulation"],
 	# L'INITIATIVE ET LES ONZE COMPÉTENCES : elles s'affichent comme le reste dans l'aperçu d'équipement. Leur
 	# libellé vient du CATALOGUE des compétences (voir _libelle_equipement, qui interroge GameConstants).
-	["Init", "initiative", "bonus_initiative"],
+	["EQUIPEMENT_STAT_INIT_TEXT", "initiative", "bonus_initiative"],
 	["", "crochetage", "bonus_crochetage"],
 	["", "desamorcage", "bonus_desamorcage"],
 	["", "perception", "bonus_perception"],
@@ -2185,9 +2187,9 @@ func get_apercu_equipement(item: FicheItem) -> Array[Dictionary]:
 	if item.est_une_arme() and not item.get_degats_texte().is_empty():
 		var actuel_est_arme := actuel != null and actuel.est_une_arme()
 		if not actuel_est_arme or actuel.effet_value != item.effet_value or actuel.effet_ability != item.effet_ability:
-			var avant_degats := Traduction.texte("aucune arme") if not actuel_est_arme else actuel.get_degats_texte()
+			var avant_degats := Traduction.texte("ENTITE_APERCU_EQUIPEMENT_TEXT_EFFET_VALUE") if not actuel_est_arme else actuel.get_degats_texte()
 			lignes.append({
-				"texte": Traduction.texte("Dégâts : %s → %s") % [avant_degats, item.get_degats_texte()],
+				"texte": Traduction.texte("ENTITE_APERCU_EQUIPEMENT_TEXT_DEGATS") % [avant_degats, item.get_degats_texte()],
 				"delta": 0
 			})
 
@@ -2195,21 +2197,21 @@ func get_apercu_equipement(item: FicheItem) -> Array[Dictionary]:
 	for propriete in item.proprietes:
 		if actuel == null or not actuel.possede_propriete(propriete):
 			lignes.append({
-				"texte": Traduction.texte("Propriété gagnée : %s") % GameConstants.get_nom_propriete(propriete),
+				"texte": Traduction.texte("ENTITE_APERCU_EQUIPEMENT_TEXT_PROPRIETE_GAGNEE") % GameConstants.get_nom_propriete(propriete),
 				"delta": 1
 			})
 	if actuel != null:
 		for propriete in actuel.proprietes:
 			if not item.possede_propriete(propriete):
 				lignes.append({
-					"texte": Traduction.texte("Propriété perdue : %s") % GameConstants.get_nom_propriete(propriete),
+					"texte": Traduction.texte("ENTITE_APERCU_EQUIPEMENT_TEXT_PROPRIETE_PERDUE") % GameConstants.get_nom_propriete(propriete),
 					"delta": -1
 				})
 
 	# 4. Résistances et réductions (dictionnaires par type de dégâts). Pas d'« absorption » :
 	# une absorption s'écrit comme une résistance au-dessus de 100 %.
-	_apercu_dictionnaire(lignes, Traduction.texte("Résistance"), actuel.bonus_resistances if actuel != null else {}, item.bonus_resistances)
-	_apercu_dictionnaire(lignes, Traduction.texte("Réduction"), actuel.bonus_reductions if actuel != null else {}, item.bonus_reductions)
+	_apercu_dictionnaire(lignes, Traduction.texte("COMMON_RESISTANCE_TEXT"), actuel.bonus_resistances if actuel != null else {}, item.bonus_resistances)
+	_apercu_dictionnaire(lignes, Traduction.texte("ENTITE_APERCU_EQUIPEMENT_TEXT_REDUCTION"), actuel.bonus_reductions if actuel != null else {}, item.bonus_reductions)
 
 	return lignes
 
@@ -2224,7 +2226,7 @@ func _libelle_equipement(cle: String) -> String:
 			return GameConstants.get_nom_defense()
 		"attaque":
 			return GameConstants.get_nom_attaque()
-	if not GameConstants.get_entree_competence(cle).is_empty():
+	if Competences.existe(cle):
 		return GameConstants.get_nom_competence(cle)
 	return Traduction.texte(cle)
 
@@ -3630,7 +3632,7 @@ func recharger_pouvoirs_octroyes() -> Array[String]:
 			if gagnees > 0 and item.charges_actuelles < item.charges_plafond:
 				var avant_reserve := item.charges_actuelles
 				item.charges_actuelles = mini(item.charges_actuelles + gagnees, item.charges_plafond)
-				logs.append(Traduction.texte("%s se recharge de %d charge(s) (%d).") % [
+				logs.append(Traduction.texte("ENTITE_RECHARGER_POUVOIRS_OCTROYES_TEXT_GAGNEES") % [
 					item.get_nom_affiche(), item.charges_actuelles - avant_reserve, item.charges_actuelles
 				])
 		# 2. PUIS CHAQUE POUVOIR, selon son régime de recharge.
@@ -3647,7 +3649,7 @@ func recharger_pouvoirs_octroyes() -> Array[String]:
 			var avant := item.usages_restants[i]
 			item.usages_restants[i] = mini(avant + gagnees_pouvoir, plafond)
 			if item.usages_restants[i] != avant:
-				logs.append(Traduction.texte("%s se recharge de %d usage(s) de %s (%d).") % [
+				logs.append(Traduction.texte("ENTITE_RECHARGER_POUVOIRS_OCTROYES_TEXT_RECHARGE_USAGE") % [
 					item.get_nom_affiche(), item.usages_restants[i] - avant,
 					item.capacites_octroyees[i].nom, item.usages_restants[i],
 				])
@@ -4158,7 +4160,7 @@ func payer_cout(cap: FicheCapacite, niveau_slot: int = 0, objet_porteur: FicheIt
 	if not GameState.payer_les_composantes(cap):
 		return false
 	if composantes > 0:
-		messages_a_annoncer.append(Traduction.texte("%s consomme %d composante(s) de sort.") % [nom, composantes])
+		messages_a_annoncer.append(Traduction.texte("ENTITE_PAYER_COUT_TEXT") % [nom, composantes])
 
 	# L'objet paie, le personnage non : on s'arrête AVANT le coût ordinaire — sans quoi un parchemin de
 	# Boule de feu ferait dépenser un emplacement de niveau 3 à son lecteur.
@@ -4315,30 +4317,30 @@ func get_cout_texte(cap: FicheCapacite) -> String:
 		return ""
 	if cap.unused_placeholder:
 		# Une capacité hors règles ne se paie pas : on le DIT (voir `FicheCapacite.unused_placeholder`).
-		return Traduction.texte("hors règles")
+		return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_HORS_REGLES")
 	match get_cout_effectif(cap):
 		GameConstants.AbilityCost.MP:
 			return "%d %s" % [cap.cout_mana, GameConstants.get_nom_reserve_magie()]
 		GameConstants.AbilityCost.SP:
-			return Traduction.texte("%d SP") % cap.cout_stamina
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_SP") % cap.cout_stamina
 		GameConstants.AbilityCost.SLOT:
 			if _ne_coute_rien(cap):
-				return Traduction.texte("à volonté")
-			return Traduction.texte("slot n%d") % maxi(1, cap.niveau_slot)
+				return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_VOLONTE")
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_SLOT") % maxi(1, cap.niveau_slot)
 		GameConstants.AbilityCost.ATWILL:
-			return Traduction.texte("à volonté")
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_VOLONTE")
 		GameConstants.AbilityCost.ENCOUNTER:
-			return "%d/rencontre" % _get_usages_max(cap)
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_RENCONTRE") % _get_usages_max(cap)
 		GameConstants.AbilityCost.RECHARGE:
 			# « %% » : le pour cent LITTÉRAL dans une chaîne de format.
-			return Traduction.texte("recharge %d %%") % cap.recharge_rate
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_RECHARGE") % cap.recharge_rate
 		GameConstants.AbilityCost.DAILY:
 			# « X/Y » et non « X/jour » : c'est la convention de la RÉSERVE (voir `get_reserve_texte` :
 			# « 12/15 MP ») — ce qu'il RESTE devant, le MAXIMUM derrière. Le sous-menu l'affiche tel quel
 			# (« Hijammer (2/2) », « Barrier (1/1) »).
 			return "%d/%d" % [maxi(0, _get_usages_max(cap) - _get_usages(cap, true)), _get_usages_max(cap)]
 		_:
-			return "gratuit"
+			return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_GRATUIT")
 
 
 ## État actuel de la réserve mobilisée : "12/15 MP", "1 slot n1 restant(s)", "1/2 ce combat"...
@@ -4349,24 +4351,24 @@ func get_reserve_texte(cap: FicheCapacite) -> String:
 		GameConstants.AbilityCost.MP:
 			return "%d/%d %s" % [mp_actuels, get_mp_max_totale(), GameConstants.get_nom_reserve_magie()]
 		GameConstants.AbilityCost.SP:
-			return "%d/%d SP" % [sp_actuels, get_sp_max_totale()]
+			return "%d/%d %s" % [sp_actuels, get_sp_max_totale(), GameConstants.get_nom_reserve_sp()]
 		GameConstants.AbilityCost.SLOT:
 			if _ne_coute_rien(cap):
-				return Traduction.texte("à volonté")
+				return Traduction.texte("ENTITE_COUT_TEXTE_TEXT_VOLONTE")
 			# On affiche l'emplacement qui SERA dépensé, pas celui du sort : à court de sorts de niveau 1,
 			# un lanceur jette le même sort depuis un emplacement de niveau 2.
 			var niveau := niveau_d_emplacement_pour(cap)
 			if niveau < 1:
-				return Traduction.texte("aucun emplacement n%d") % maxi(1, cap.niveau_slot)
-			return Traduction.texte("%d slot(s) n%d") % [get_slots_libres(niveau), niveau]
+				return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_NIVEAU") % maxi(1, cap.niveau_slot)
+			return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_SLOT") % [get_slots_libres(niveau), niveau]
 		GameConstants.AbilityCost.ENCOUNTER:
-			return "%d/%d ce combat" % [_get_usages(cap, false), _get_usages_max(cap)]
+			return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_CE_COMBAT") % [_get_usages(cap, false), _get_usages_max(cap)]
 		GameConstants.AbilityCost.RECHARGE:
 			if _get_usages(cap, false) <= 0:
-				return Traduction.texte("prêt")
-			return Traduction.texte("en recharge (%d %%)") % cap.recharge_rate
+				return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_PRET")
+			return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_RECHARGE") % cap.recharge_rate
 		GameConstants.AbilityCost.DAILY:
-			return "%d/%d aujourd'hui" % [_get_usages(cap, true), _get_usages_max(cap)]
+			return Traduction.texte("ENTITE_RESERVE_TEXTE_TEXT_AUJOURD_HUI") % [_get_usages(cap, true), _get_usages_max(cap)]
 		_:
 			return get_cout_texte(cap)
 
@@ -4680,14 +4682,14 @@ func appliquer_la_preparation() -> Array[String]:
 	sorts_memorises.assign(sorts_a_preparer)
 	preparation_en_attente = false
 	if gagnes.is_empty() and perdus.is_empty():
-		logs.append(Traduction.texte("%s applique sa préparation : sa liste ne change pas.") % nom)
+		logs.append(Traduction.texte("ENTITE_PREPARATION_TEXT_APPLIQUE_SA") % nom)
 		return logs
 	var morceaux := PackedStringArray()
 	if not gagnes.is_empty():
-		morceaux.append(Traduction.texte("prépare %s") % ", ".join(gagnes))
+		morceaux.append(Traduction.texte("ENTITE_PREPARATION_TEXT_PREPARE") % ", ".join(gagnes))
 	if not perdus.is_empty():
-		morceaux.append(Traduction.texte("laisse %s de côté") % ", ".join(perdus))
-	logs.append("%s %s." % [nom, " et ".join(morceaux)])
+		morceaux.append(Traduction.texte("ENTITE_PREPARATION_TEXT_LAISSE_COTE") % ", ".join(perdus))
+	logs.append("%s %s." % [nom, (" %s " % Traduction.texte("COMMON_ET_TEXT")).join(morceaux)])
 	return logs
 
 
@@ -4947,7 +4949,7 @@ func _levee_par_l_emplacement(etat: Dictionary, niveau_slot: int, bonus_du_jet: 
 
 ## La phrase d'un état qui RÉSISTE : elle dit le jet ET la difficulté, tout ce que le joueur peut vérifier.
 func _refus_de_la_levee(etat: Dictionary, total: int, dd: int) -> String:
-	return Traduction.texte("%s résiste à la levée (%d contre %d)") % [str(etat.get("nom", Traduction.texte("Un état"))), total, dd]
+	return Traduction.texte("ENTITE_REFUS_DE_LA_LEVEE_INVALID_RESISTE_LEVEE") % [str(etat.get("nom", Traduction.texte("ENTITE_REFUS_DE_LA_LEVEE_INVALID_ETAT"))), total, dd]
 
 
 ## Les catégories d'une entrée d'état : celle de son ÉTAT au catalogue (`Statut.categorie`), plus celle de
@@ -5021,7 +5023,7 @@ func lever_les_maledictions_d_objets() -> Array[String]:
 			continue
 		deja_vus[item.get_instance_id()] = true
 		item.est_maudit = false
-		logs.append(Traduction.texte("%s n'est plus maudit : « %s » peut enfin être retiré.") % [nom, item.get_nom_affiche()])
+		logs.append(Traduction.texte("ENTITE_LEVER_LES_MALEDICTIONS_D_OBJETS_TEXT") % [nom, item.get_nom_affiche()])
 	return logs
 
 
@@ -5062,20 +5064,22 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 	# Un tombé (0 PV) ne se relève pas en dormant : on ne le relève qu'au temple, par une résurrection. On le
 	# DIT, sans quoi le joueur chercherait pourquoi son héros ne se réveille pas.
 	if pv_actuels <= 0:
-		logs.append(Traduction.texte("%s reste sans connaissance : le repos ne relève pas les tombés.") % nom)
+		logs.append(Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_PV_ACTUELS") % nom)
 	elif pv_actuels < get_pv_max_totale():
 		# Le maximum MODIFIÉ (un don « +10 PV »), jamais le champ : un personnage qui reçoit des PV maximum
 		# les remplit en se reposant.
 		var rendus := _repos_rendu(pv_actuels, get_pv_max_totale(), qualite)
 		if rendus > 0:
 			pv_actuels += rendus
-			logs.append("%s récupère %d PV (%d/%d)." % [nom, rendus, pv_actuels, get_pv_max_totale()])
+			logs.append(Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_RECUPERE_PV") % [
+				nom, rendus, pv_actuels, get_pv_max_totale()
+			])
 
 	if get_mp_max_totale() > 0:
 		var mp_rendus := _repos_rendu(mp_actuels, get_mp_max_totale(), qualite)
 		if mp_rendus > 0:
 			mp_actuels += mp_rendus
-			logs.append("%s récupère %d %s (%d/%d)." % [
+			logs.append(Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_RECUPERE") % [
 				nom, mp_rendus, GameConstants.get_nom_reserve_magie(),
 				mp_actuels, get_mp_max_totale(),
 			])
@@ -5088,7 +5092,7 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 		)
 		if sp_rendus > 0:
 			sp_actuels += sp_rendus
-			logs.append("%s récupère %d %s (%d/%d)." % [
+			logs.append(Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_RECUPERE") % [
 				nom, sp_rendus, GameConstants.get_nom_reserve_sp(), sp_actuels, get_sp_max_totale(),
 			])
 
@@ -5114,8 +5118,8 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 			spell_slots_actuels[i] = maximum
 		if slots_rendus:
 			logs.append(
-				Traduction.texte("%s retrouve tous ses emplacements de sorts.") % nom if qualite.slots_max < 0
-				else Traduction.texte("%s retrouve ses emplacements de sorts jusqu'au niveau %d.") % [nom, qualite.slots_max]
+				Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT") % nom if qualite.slots_max < 0
+				else Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_2") % [nom, qualite.slots_max]
 			)
 
 	if qualite.rend_usages:
@@ -5130,7 +5134,7 @@ func se_reposer_selon(qualite: QualiteRepos) -> Array[String]:
 	# En d100, la question ne se pose pas : le système ignore la fatigue (voir `Fatigue.est_geree`).
 	if Fatigue.est_geree() and fatigue > 0.0 and qualite.ratio_fatigue > 0.0:
 		fatigue = clampf(fatigue - fatigue * qualite.ratio_fatigue, 0.0, float(Fatigue.FATIGUE_MAX))
-		logs.append(Traduction.texte("%s récupère de sa fatigue (%s).") % [nom, Fatigue.get_texte(fatigue)])
+		logs.append(Traduction.texte("ENTITE_SE_REPOSER_SELON_TEXT_GEREE") % [nom, Fatigue.get_texte(fatigue)])
 	Fatigue.rafraichir(self)
 
 	return logs
@@ -5747,8 +5751,8 @@ func ajouter_riposte(
 	if tours < 0:
 		tours = base if base > 0 else PERMANENT
 	ripostes_actives.append({ "effet": rendu, "nom": nom_source, "tours_restants": tours })
-	var duree := Traduction.texte("tant que la rencontre dure") if tours == PERMANENT else Traduction.texte("%d tour(s)") % tours
-	return Traduction.texte("%s est prêt à riposter — %s, %s") % [nom, nom_source, duree]
+	var duree := Traduction.texte("ENTITE_RIPOSTE_TEXT_TANT_RENCONTRE") if tours == PERMANENT else Traduction.texte("ENTITE_RIPOSTE_TEXT_TOUR") % tours
+	return Traduction.texte("ENTITE_RIPOSTE_TEXT_PRET_RIPOSTER") % [nom, nom_source, duree]
 
 
 ## Ripostes que cette fiche rend encore — ce que lit ApplicationEffets._les_ripostes_de, aux côtés de
@@ -6174,11 +6178,11 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 	var logs: Array[String] = []
 	var statut := Statuts.get_statut(id)
 	if statut == null:
-		logs.append(Traduction.texte("État inconnu : %s") % id)
+		logs.append(Traduction.texte("ENTITE_STATUT_TEXT_ETAT_INCONNU") % id)
 		return logs
 	if est_immunise_contre(id):
 		# Rien n'est posé, et le journal le DIT : sans quoi le joueur croirait à un poison qui n'a pas pris.
-		logs.append(Traduction.texte("%s : insensible à %s") % [nom, statut.nom])
+		logs.append(Traduction.texte("ENTITE_STATUT_TEXT_IMMUNISE_CONTRE") % [nom, statut.nom])
 		return logs
 
 	# La résistance magique aux états vient APRÈS l'immunité (voir `statuts_resistance`) : l'immunité est une
@@ -6189,7 +6193,7 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 	# forme d'un patron. C'est la même prudence que la liste `statuts_au_depart`.
 	# AUCUN DÉ N'EST CONSOMMÉ QUAND LA VALEUR EST NULLE : l'ordre des tirages d'un combat est INCHANGÉ.
 	if resistible and ReglesCombat.resister_aux_statuts(self, statut):
-		logs.append(Traduction.texte("%s : résiste à %s") % [nom, statut.nom])
+		logs.append(Traduction.texte("ENTITE_STATUT_TEXT_RESISTE") % [nom, statut.nom])
 		return logs
 
 	# Poser « Mort » sur un vivant, c'est le faire mourir : `Statut.reserve_aux_morts` dit déjà que « Mort » et
@@ -6311,7 +6315,7 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 		logs.append("%s : %s (%s)" % [nom, statut.nom, get_texte_heures(heures_annoncees)])
 	else:
 		logs.append("%s : %s%s" % [
-			nom, statut.nom, "" if permanent or duree <= 0 else Traduction.texte(" (%d tours)") % duree
+			nom, statut.nom, "" if permanent or duree <= 0 else Traduction.texte("ENTITE_STATUT_TEXT_TOURS") % duree
 		])
 
 	# Une caractéristique tombée à zéro tue — la phrase vient des entrées elles-mêmes (`ajouter_etat`), ici
@@ -6373,7 +6377,7 @@ func avancer_le_temps(heures: float) -> Array[String]:
 		eteints[str(etat.get("nom", ""))] = true
 		etats_actifs.remove_at(i)
 	for nom_etat in eteints:
-		logs.append(Traduction.texte("%s se dissipe sur %s.") % [nom_etat, nom])
+		logs.append(Traduction.texte("ENTITE_AVANCER_LE_TEMPS_TEXT") % [nom_etat, nom])
 	return logs
 
 
@@ -6654,7 +6658,7 @@ func _texte_etat(entree: Dictionary) -> String:
 		# On n'annonce que des tours qu'il reste vraiment : PERMANENT (-1, la sentinelle) et 0 (un état
 		# instantané ou épuisé) ne disent rien — sans cette borne, la cachette s'affichait « Caché (0 tours) ».
 		if tours > 0 and tours < DUREE_LONGUE_HORS_COMBAT:
-			duree = Traduction.texte("%d tours") % tours
+			duree = Traduction.texte("ENTITE_TEXTE_ETAT_TEXT") % tours
 	if niveau <= 0:
 		if duree.is_empty():
 			return nom_affiche
@@ -6672,10 +6676,10 @@ static func get_texte_heures(heures: float) -> String:
 	var h := total_minutes / 60
 	var m := total_minutes % 60
 	if h == 0:
-		return Traduction.texte("%d min") % m
+		return Traduction.texte("INTERET_TEXTE_DE_MINUTES_TEXT") % m
 	if m == 0:
-		return "%d h" % h
-	return "%d h %02d" % [h, m]
+		return Traduction.texte("COMMON_DUREE_HEURES_TEXT") % h
+	return Traduction.texte("COMMON_DUREE_HEURES_MINUTES_TEXT") % [h, m]
 
 
 ## Sigle de secours pour un état qui n'est pas au catalogue : ses trois premières lettres.
@@ -6855,7 +6859,7 @@ func traiter_debut_tour() -> Array[String]:
 			continue
 		riposte.tours_restants = int(riposte.tours_restants) - 1
 		if int(riposte.tours_restants) <= 0:
-			logs.append(Traduction.texte("La riposte de %s s'éteint") % str(riposte.nom))
+			logs.append(Traduction.texte("ENTITE_TRAITER_DEBUT_TOUR_TEXT_RIPOSTE_ETEINT") % str(riposte.nom))
 			ripostes_actives.remove_at(i)
 
 	# Une seule ligne par état : `etats_actifs` porte UNE ENTRÉE PAR EFFET, et l'état « Défense » en a DEUX
@@ -6880,7 +6884,7 @@ func traiter_debut_tour() -> Array[String]:
 		if etat.tours_restants != PERMANENT:
 			etat.tours_restants -= 1
 			if etat.tours_restants <= 0:
-				var phrase := Traduction.texte("L'effet %s sur %s se dissipe.") % [etat.nom, nom]
+				var phrase := Traduction.texte("ENTITE_TRAITER_DEBUT_TOUR_TEXT_EFFET_DISSIPE") % [etat.nom, nom]
 				if not deja_dits.has(phrase):
 					deja_dits[phrase] = true
 					logs.append(phrase)
@@ -6916,7 +6920,7 @@ func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
 	# Le jet qui résiste au tic : la victime peut échapper à CETTE période sans guérir pour autant.
 	var statut := Statuts.get_statut(str(etat.get("statut", "")))
 	if statut != null and statut.resiste_au_tic and _resiste_au_tic(statut):
-		logs.append(Traduction.texte("%s résiste à %s : ce tic ne lui fait rien.") % [nom, statut.nom])
+		logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_RESISTE_TIC") % [nom, statut.nom])
 		return
 	var valeur_du_tour: int = etat.valeur
 	if not eff.formule.is_empty():
@@ -6934,21 +6938,21 @@ func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
 			valeur_du_tour, eff.type_degats, self, eff.categorie_de_la_source())
 		if defenses.degats > 0:
 			subir_degats(defenses.degats)
-			logs.append(Traduction.texte("%s subit %d dégâts (%s).") % [nom, defenses.degats, etat.nom])
+			logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_SUBIT_DEGATS") % [nom, defenses.degats, etat.nom])
 		else:
-			logs.append(Traduction.texte("%s ne subit aucun dégât (%s).") % [nom, etat.nom])
+			logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_SINON") % [nom, etat.nom])
 		if defenses.soins > 0:
 			rendre_pv(defenses.soins)
-			logs.append(Traduction.texte("%s absorbe %d PV (%s).") % [nom, defenses.soins, etat.nom])
+			logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_ABSORBE_PV") % [nom, defenses.soins, etat.nom])
 	elif eff.type == GameConstants.Effect.HEAL:
 		# `rendre_pv`, jamais le plafond écrit à la main : au-dessus du maximum (un emprunt de PV
 		# temporaires), une régénération ne rend RIEN — et elle ne doit pas retirer des PV.
 		var rendus := rendre_pv(valeur_du_tour)
-		logs.append(Traduction.texte("%s récupère %d PV (%s).") % [nom, rendus, etat.nom])
+		logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_HEAL") % [nom, rendus, etat.nom])
 	elif eff.type == GameConstants.Effect.CURSE or eff.type == GameConstants.Effect.BOOST:
 		var portrait := _portrait_des_caracteristiques()
 		etat.valeur += valeur_du_tour
-		var sens := Traduction.texte("se dégrade") if eff.type == GameConstants.Effect.CURSE else Traduction.texte("se renforce")
+		var sens := Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_DEGRADE") if eff.type == GameConstants.Effect.CURSE else Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_RENFORCE")
 		logs.append("%s %s : %s %s%d (%s)." % [
 			nom, sens, GameConstants.get_nom_cible_effet(eff.cible_stat),
 			"-" if eff.type == GameConstants.Effect.CURSE else "+",
@@ -7030,9 +7034,9 @@ func tenter_sauvegardes_d_etats(regles: ReglesCombat) -> Array[String]:
 				retirer_statut(id_etat)
 			else:
 				etats_actifs.remove_at(i)
-			logs.append(Traduction.texte("%s se libère de %s !") % [nom, statut.nom])
+			logs.append(Traduction.texte("ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_REUSSI") % [nom, statut.nom])
 		else:
-			logs.append(Traduction.texte("%s reste sous l'emprise de %s.") % [nom, statut.nom])
+			logs.append(Traduction.texte("ENTITE_TENTER_SAUVEGARDES_D_ETATS_TEXT_SINON") % [nom, statut.nom])
 	return logs
 
 
@@ -7111,11 +7115,11 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 		var gagnee := fatigue - avant_fatigue
 		if effet.type == GameConstants.Effect.DAMAGE:
 			if gagnee > 0.0:
-				return Traduction.texte("%s gagne %d de fatigue (%s)") % [nom, roundi(gagnee), nom_source]
-			return Traduction.texte("%s est déjà à bout de fatigue") % nom
+				return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_GAGNE_FATIGUE") % [nom, roundi(gagnee), nom_source]
+			return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_DAMAGE") % nom
 		if gagnee < 0.0:
-			return Traduction.texte("%s récupère %d de fatigue") % [nom, roundi(-gagnee)]
-		return Traduction.texte("%s n'a pas de fatigue à récupérer") % nom
+			return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_RECUPERE_FATIGUE") % [nom, roundi(-gagnee)]
+		return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_FATIGUE_RECUPERER") % nom
 
 	match effet.type:
 		GameConstants.Effect.HEAL:
@@ -7123,16 +7127,16 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 			match effet.cible_stat:
 				GameConstants.EffectTarget.MP:
 					if mp_actuels >= get_mp_max_totale():
-						return Traduction.texte("%s a déjà toute sa réserve de %s") % [nom, GameConstants.get_nom_reserve_magie()]
+						return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_MP_MAX_TOTALE") % [nom, GameConstants.get_nom_reserve_magie()]
 					var rendu_mp := mini(get_mp_max_totale() - mp_actuels, maxi(1, valeur))
 					mp_actuels += rendu_mp
-					return Traduction.texte("%s récupère %d %s") % [nom, rendu_mp, GameConstants.get_nom_reserve_magie()]
+					return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_MP") % [nom, rendu_mp, GameConstants.get_nom_reserve_magie()]
 				GameConstants.EffectTarget.SP:
 					if sp_actuels >= get_sp_max_totale():
-						return Traduction.texte("%s a déjà toute sa réserve de %s") % [nom, GameConstants.get_nom_reserve_sp()]
+						return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_MP_MAX_TOTALE") % [nom, GameConstants.get_nom_reserve_sp()]
 					var rendu_sp := mini(get_sp_max_totale() - sp_actuels, maxi(1, valeur))
 					sp_actuels += rendu_sp
-					return Traduction.texte("%s récupère %d SP") % [nom, rendu_sp]
+					return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_SP") % [nom, rendu_sp]
 				GameConstants.EffectTarget.PV_TEMPORAIRES:
 					# Un emprunt se prend AUSSI au camp (un rituel, une potion de vigueur) : il tient
 					# toute la sortie comme les autres effets de durée longue (voir
@@ -7144,7 +7148,7 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 					return ajouter_pv_temporaires(maxi(1, valeur), nom_source, maxi(duree_temp, 1))
 				_:
 					if pv_actuels >= get_pv_max_totale():
-						return Traduction.texte("%s a déjà tous ses PV") % nom
+						return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_PV_MAX_TOTALE") % nom
 					var avant_pv := pv_actuels
 					var rendu_pv := mini(get_pv_max_totale() - pv_actuels, maxi(1, valeur))
 					pv_actuels += rendu_pv
@@ -7152,8 +7156,8 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 					# dit avant la phrase des PV.
 					var releve := avant_pv <= 0
 					revenir_si_releve(avant_pv)
-					var phrase_pv := Traduction.texte("%s récupère %d PV") % [nom, rendu_pv]
-					return Traduction.texte("%s revient à lui ! %s") % [nom, phrase_pv] if releve else phrase_pv
+					var phrase_pv := Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_RECUPERE_PV") % [nom, rendu_pv]
+					return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_REVIENT_LUI") % [nom, phrase_pv] if releve else phrase_pv
 
 		GameConstants.Effect.BOOST, GameConstants.Effect.CURSE:
 			# La durée suit la doctrine (voir horloges_d_une_duree) et se traduit au MÊME endroit qu'en
@@ -7166,8 +7170,8 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 			var signe := GameConstants.formater_modificateur(valeur)
 			if effet.type == GameConstants.Effect.CURSE:
 				signe = GameConstants.formater_modificateur(-valeur)
-				return Traduction.texte("%s subit %s (%s)") % [nom, nom_source, signe]
-			return Traduction.texte("%s bénéficie de %s (%s)") % [nom, nom_source, signe]
+				return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_CURSE") % [nom, nom_source, signe]
+			return Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_BENEFICIE") % [nom, nom_source, signe]
 
 		GameConstants.Effect.CURE_STATUT:
 			# La levée qui ne prend que ce qu'elle nomme (voir GameConstants.Effect), la forme que portait
@@ -7193,7 +7197,7 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 			# seule qui explique pourquoi l'état est toujours là.
 			var phrases: Array[String] = []
 			if nb_levees > 0:
-				phrases.append(Traduction.texte("%s est délivré (%d état(s) levé(s))") % [nom, nb_levees])
+				phrases.append(Traduction.texte("ENTITE_EFFET_HORS_COMBAT_TEXT_NB_LEVEES") % [nom, nb_levees])
 			phrases.append_array(refus)
 			return " ".join(phrases)
 
@@ -7328,7 +7332,7 @@ func appliquer_definition_classe() -> Array[String]:
 	var logs: Array[String] = []
 	var def_classe := get_definition_classe()
 	if def_classe == null:
-		logs.append(Traduction.texte("%s n'a pas de définition de classe.") % nom)
+		logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_DEFINITION_CLASSE") % nom)
 		return logs
 
 	level = 1
@@ -7350,7 +7354,7 @@ func appliquer_definition_classe() -> Array[String]:
 		_ajouter_stat_base(stat, delta)
 		changes.append("%s %s" % [stat, GameConstants.formater_modificateur(delta)])
 	if not changes.is_empty():
-		logs.append(Traduction.texte("Caractéristiques de la classe : %s") % ", ".join(changes))
+		logs.append(Traduction.texte("ENTRAINEMENT_INFOS_CLASSE_TEXT_EMPTY") % ", ".join(changes))
 
 	# La table d'attaque ne se grave plus en d20 : elle est LUE, par le terme (`get_terme_edition("attaque")`
 	# rend le terme de la fiche ou de sa classe PLUS cette table — voir `terme_attaque`). La graver ici EN
@@ -7430,14 +7434,14 @@ func appliquer_definition_classe() -> Array[String]:
 	for id_cap in def_classe.get_ids_capacites(1):
 		var apprise := apprendre_capacite(id_cap)
 		if apprise != null:
-			logs.append(Traduction.texte("Capacité de naissance : %s") % apprise.nom)
+			logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_CAPACITE_NAISSANCE") % apprise.nom)
 	# …et leurs usages : le pouvoir-signature démarre au nombre de sa définition, les autres à 1.
 	initialiser_usages_journaliers()
 
 	# La LISTE ENTIÈRE, dès la naissance (voir DefinitionClasse.connait_toute_sa_liste) : une classe qui
 	# connaît tous ses sorts les reçoit ICI MÊME, sans attendre sa première montée.
 	for appris in appliquer_sorts_de_liste():
-		logs.append(Traduction.texte("Sort connu : %s") % appris.nom)
+		logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_SORT_CONNU") % appris.nom)
 
 	# La naissance ouvre les MÊMES CHOIX qu'une montée : une classe qui APPREND PAR CHOIX — `choix_sorts`,
 	# le mage du d20 : `{ 1: "4+2*niveau" }` — recevait les capacités de sa LISTE mais jamais la demande de
@@ -7451,7 +7455,7 @@ func appliquer_definition_classe() -> Array[String]:
 	# L'ÉDITION N'EST PAS RECOPIÉE ICI : la fiche reste MUETTE (`EDITION_SELON_LA_CLASSE`) tant qu'elle ne dit
 	# rien, et c'est sa CLASSE qui parle — régler une classe en 4e entraîne donc toutes ses fiches.
 	sauvegardes_maitrisees.assign(def_classe.sauvegardes_maitrisees)
-	logs.append(Traduction.texte("%s : %s, niveau 1") % [nom, def_classe.nom])
+	logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_NIVEAU") % [nom, def_classe.nom])
 	# La ligne de magie tient compte de la VOIE : une classe sans magie dont la voie en apporte est un
 	# lanceur. Ici la voie n'est pas encore choisie (elle s'ouvre dans `_ouvrir_les_choix` plus bas) : la
 	# ligne se recalculera à la prochaine montée.
@@ -7466,7 +7470,7 @@ func appliquer_race() -> Array[String]:
 	var logs: Array[String] = []
 	var def_race := get_definition_race()
 	if def_race == null:
-		logs.append(Traduction.texte("%s n'a pas de définition de race.") % nom)
+		logs.append(Traduction.texte("ENTITE_RACE_TEXT_DEFINITION_RACE") % nom)
 		return logs
 
 	var changes := PackedStringArray()
@@ -7484,7 +7488,7 @@ func appliquer_race() -> Array[String]:
 	# s'applique APRÈS les modificateurs, qu'un « +2 en Intelligence » ne compense pas.
 	for stat in def_race.sans_caracteristiques:
 		_ajouter_stat_base(stat, -int(get(stat)))
-		logs.append(Traduction.texte("%s %s : 0 (cette race n'en a pas)") % [def_race.nom, stat])
+		logs.append(Traduction.texte("ENTITE_RACE_TEXT_RACE") % [def_race.nom, stat])
 
 	# Défenses de base de la race : résistances et absorptions passent par ici.
 	for ligne in appliquer_defenses_de_race(def_race):
@@ -7520,9 +7524,9 @@ func appliquer_background() -> Array[String]:
 		if apprise == null:
 			# MÊME RÈGLE QUE POUR UNE CLASSE : un identifiant introuvable se DIT (c'est une faute de frappe
 			# dans un .tres) et ne fait pas échouer la création pour autant.
-			logs.append(Traduction.texte("Capacité du passé introuvable : %s") % identifiant)
+			logs.append(Traduction.texte("ENTITE_BACKGROUND_TEXT") % identifiant)
 			continue
-		logs.append(Traduction.texte("Capacité du passé : %s") % apprise.nom)
+		logs.append(Traduction.texte("ENTITE_BACKGROUND_TEXT_2") % apprise.nom)
 
 	# Les compétences qu'il a apprises : la MAÎTRISE de la 4ᵉ et de la 5ᵉ, posée à part du dictionnaire des
 	# degrés — elle ne consomme AUCUN des choix de la classe (voir maitrises_des_kits).
@@ -7531,7 +7535,7 @@ func appliquer_background() -> Array[String]:
 		if poser_maitrise_de_kit(competence):
 			apprises.append(GameConstants.get_nom_competence(competence))
 	if not apprises.is_empty():
-		logs.append(Traduction.texte("Compétence du passé : %s") % ", ".join(apprises))
+		logs.append(Traduction.texte("ENTITE_BACKGROUND_TEXT_EMPTY") % ", ".join(apprises))
 
 	# Les compétences viennent de la porte COMMUNE aux trois sources (classe + race + background) : elle rend sa
 	# propre phrase de journal, et c'est elle qui pose la somme.
@@ -7554,12 +7558,12 @@ func appliquer_talents_de_race(def_race: DefinitionRace) -> Array[String]:
 		var capacite := CatalogueCapacites.get_capacite(identifiant)
 		if capacite == null:
 			push_warning("%s : talent racial inconnu « %s »" % [def_race.nom, identifiant])
-			logs.append(Traduction.texte("Talent introuvable : %s") % identifiant)
+			logs.append(Traduction.texte("ENTITE_TALENTS_DE_RACE_TEXT_TALENT_INTROUVABLE") % identifiant)
 			continue
 		if talents_race.has(capacite):
 			continue
 		talents_race.append(capacite)
-		logs.append(Traduction.texte("Talent racial : %s") % capacite.nom)
+		logs.append(Traduction.texte("ENTITE_TALENTS_DE_RACE_TEXT_TALENT_RACIAL") % capacite.nom)
 	return logs
 
 
@@ -7579,7 +7583,7 @@ func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
 		if capacite == null or talents_race.has(capacite):
 			continue
 		talents_race.append(capacite)
-		logs.append(Traduction.texte("Don racial : %s") % capacite.nom)
+		logs.append(Traduction.texte("ENTITE_CAPACITES_DE_RACE_TEXT") % capacite.nom)
 	# Puis les pouvoirs qui se déclarent de cette race, dans le catalogue : la CATÉGORIE est vide, donc TOUTES
 	# passent (un trait racial est le plus souvent un don PASSIF), et c'est le SYSTÈME de la race qui filtre,
 	# pour ne pas mêler d20 et d100. Un pouvoir déjà connu n'est pas réajouté.
@@ -7589,7 +7593,7 @@ func appliquer_capacites_de_race(def_race: DefinitionRace) -> Array[String]:
 		if not capacite.appartient_a_la_race(def_race.id):
 			continue
 		talents_race.append(capacite)
-		logs.append(Traduction.texte("Don racial : %s") % capacite.nom)
+		logs.append(Traduction.texte("ENTITE_CAPACITES_DE_RACE_TEXT") % capacite.nom)
 	return logs
 
 
@@ -7609,7 +7613,7 @@ func appliquer_defenses_de_race(def_race: DefinitionRace) -> Array[String]:
 	# sans rien écrire dans les défenses de la fiche. Les valeurs à zéro sont ignorées.
 	var ajouts := _ajouter_defenses_base(def_race.resistances, {})
 	if not ajouts.is_empty():
-		logs.append(Traduction.texte("Résistances : %s") % ", ".join(ajouts))
+		logs.append(Traduction.texte("ENTITE_DEFENSES_DE_RACE_TEXT") % ", ".join(ajouts))
 	return logs
 
 
@@ -7793,10 +7797,10 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 	var logs: Array[String] = []
 	var def_classe := get_definition_classe()
 	if def_classe == null:
-		logs.append(Traduction.texte("%s n'a pas de définition de classe : pas de progression.") % nom)
+		logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_DEFINITION_CLASSE") % nom)
 		return logs
 	if plafond_atteint():
-		logs.append(Traduction.texte("%s a atteint son niveau maximum (%d).") % [nom, niveau_maximum()])
+		logs.append(Traduction.texte("CREATION_ENTRAINER_TEXT_ATTEINT_NIVEAU") % [nom, niveau_maximum()])
 		return logs
 
 	var niveau_precedent := level
@@ -7927,17 +7931,17 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 		sp_max = maxi(0, sp_max + delta_sp)
 		sp_actuels = maxi(0, sp_actuels + delta_sp)
 
-	logs.append(Traduction.texte("%s passe au niveau %d : +%d PV, attaque %s") % [
+	logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_PASSE_NIVEAU") % [
 		nom, level, pv_gagnes, GameConstants.formater_modificateur(bonus_attaque)
 	])
 	if delta_mp != 0:
-		logs.append(Traduction.texte("+%d %s (%d au total)") % [
+		logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_TOTAL") % [
 			delta_mp, GameConstants.get_nom_reserve_magie(), get_mp_max_totale(),
 		])
 	if delta_sp != 0:
-		logs.append(Traduction.texte("+%d SP (%d au total)") % [delta_sp, get_sp_max_totale()])
+		logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_SP_TOTAL") % [delta_sp, get_sp_max_totale()])
 	if not montees.is_empty():
-		logs.append(Traduction.texte("Caractéristiques gagnées : %s") % ", ".join(montees))
+		logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_EMPTY") % ", ".join(montees))
 
 	# 5bis. LA CROISSANCE DES USAGES JOURNALIERS : chaque pouvoir journalier DÉJÀ CONNU a, à ce niveau, son
 	# pourcentage de chances de gagner une utilisation de plus par jour.
@@ -7954,7 +7958,7 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 		var pourcentage := int(def_classe.croissance_usages.get(cle_usage, 0))
 		if pourcentage > 0 and DiceUtils.random_int(1, 100) <= pourcentage:
 			usages_max_capacites[cle_usage] = int(usages_max_capacites.get(cle_usage, 0)) + 1
-			logs.append(Traduction.texte("%s : une utilisation de plus par jour (%d au total)") % [
+			logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_POURCENTAGE") % [
 				cap.nom, usages_max_capacites[cle_usage],
 			])
 
@@ -7974,9 +7978,9 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 	for id_cap in ids_a_apprendre:
 		var apprise := apprendre_capacite(id_cap)
 		if apprise == null:
-			logs.append(Traduction.texte("Capacité introuvable : %s") % id_cap)
+			logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_CAPACITE_INTROUVABLE") % id_cap)
 		else:
-			logs.append(Traduction.texte("Capacité apprise : %s") % apprise.nom)
+			logs.append(Traduction.texte("ENTITE_AUGMENTER_NIVEAU_TEXT_SINON") % apprise.nom)
 
 	# Les usages des capacités qui viennent d'arriver : UNE utilisation pour un pouvoir journalier
 	# appris en cours de jeu (voir initialiser_usages_journaliers).
@@ -7986,7 +7990,7 @@ func augmenter_niveau(muet: bool = false) -> Array[String]:
 	# les emplacements correspondants (voir appliquer_sorts_de_liste). Elle n'ouvre alors AUCUN choix de
 	# sorts — c'est _ouvrir_les_choix qui s'en assure.
 	for appris in appliquer_sorts_de_liste():
-		logs.append(Traduction.texte("Sort connu : %s") % appris.nom)
+		logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_SORT_CONNU") % appris.nom)
 
 	# 7. Les choix ouverts à ce niveau attendent que le joueur tranche (écran de la fiche).
 	_ouvrir_les_choix(def_classe, level, logs)
@@ -8560,13 +8564,13 @@ func appliquer_sous_classe() -> Array[String]:
 	var def_sous_classe := get_definition_sous_classe()
 	if def_sous_classe == null:
 		return logs
-	logs.append(Traduction.texte("Voie : %s") % def_sous_classe.nom)
+	logs.append(Traduction.texte("ENTITE_SOUS_CLASSE_TEXT_VOIE") % def_sous_classe.nom)
 	for id_cap in def_sous_classe.get_ids_capacites_entre(1, level):
 		var apprise := apprendre_capacite(id_cap)
 		if apprise == null:
-			logs.append(Traduction.texte("Capacité de la voie introuvable : %s") % id_cap)
+			logs.append(Traduction.texte("ENTITE_SOUS_CLASSE_TEXT_CAPACITE_VOIE") % id_cap)
 		else:
-			logs.append(Traduction.texte("Capacité de la voie : %s") % apprise.nom)
+			logs.append(Traduction.texte("ENTITE_SOUS_CLASSE_TEXT_SINON") % apprise.nom)
 	initialiser_usages_journaliers()
 
 	var avant := spell_slots_max.duplicate()
@@ -8577,7 +8581,7 @@ func appliquer_sous_classe() -> Array[String]:
 	# arrivent PLEINS, comme ceux de la table (voir get_bonus_d_emplacements).
 	_rattraper_les_emplacements_bonus(avant, apres)
 	for appris in appliquer_sorts_de_liste():
-		logs.append(Traduction.texte("Sort connu : %s") % appris.nom)
+		logs.append(Traduction.texte("ENTITE_DEFINITION_CLASSE_TEXT_SORT_CONNU") % appris.nom)
 
 	# Ce qu'elle EXIGE EN PLUS attend une réponse (dons et sorts), comme à une montée. Les deux passent par les
 	# portes de la FICHE (qui somment la classe et la voie) : un don déjà demandé au même niveau par la classe
@@ -8666,17 +8670,26 @@ func _ouvrir_un_choix(type: String, nombre: int, pool: Array[String], niveau: in
 ## La phrase du journal qui annonce un choix — UNE seule, pour les deux gestes (celui qui ouvre et celui qui complète),
 ## afin que l'écran ne puisse pas dire deux choses différentes de la même chose.
 func _logger_le_choix(type: String, nombre: int, logs: Array[String], en_plus: bool) -> void:
-	var morceau := Traduction.texte("de plus") if en_plus else ""
+	var morceau := Traduction.texte("ENTITE_LOGGER_LE_CHOIX_TEXT") if en_plus else ""
 	if type == "caracteristique":
-		logs.append(Traduction.texte("À répartir : %d point%s de caractéristique%s") % [
-			nombre, "s" if nombre > 1 else "", " " + morceau if en_plus else "",
+		logs.append(Traduction.texte("ENTITE_LOGGER_LE_CHOIX_TEXT_REPARTIR_POINT") % [
+			nombre,
+			Traduction.texte("COMMON_PLURIEL_TEXT") if nombre > 1 else "",
+			" " + morceau if en_plus else "",
 		])
 	elif type == "sous_classe":
 		# Une voie ne se compte pas comme une capacité : le journal dit ce que le joueur doit trancher.
-		logs.append(Traduction.texte("À choisir : ta voie"))
+		logs.append(Traduction.texte("ENTITE_LOGGER_LE_CHOIX_TEXT_CHOISIR_TA"))
 	else:
-		logs.append(Traduction.texte("À choisir : %d %s%s%s") % [
-			nombre, type, "s" if nombre > 1 else "", " " + morceau if en_plus else "",
+		var mot_type := (
+			Traduction.texte("COMMON_DON_MINUSCULE_TEXT")
+			if type == "don"
+			else Traduction.texte("COMMON_SORT_MINUSCULE_TEXT")
+		)
+		logs.append(Traduction.texte("ENTITE_LOGGER_LE_CHOIX_TEXT_SINON") % [
+			nombre, mot_type,
+			Traduction.texte("COMMON_PLURIEL_TEXT") if nombre > 1 else "",
+			" " + morceau if en_plus else "",
 		])
 
 
@@ -8837,27 +8850,31 @@ func get_classe_et_niveau() -> String:
 	var abrege := DefinitionsPersonnage.abrege_de_classe(classe)
 	if def_classe != null:
 		abrege = def_classe.get_abrege()
-	return "%s N%d" % [abrege, level]
+	return Traduction.texte("ENTITE_CLASSE_ET_NIVEAU_ABREGE_TEXT") % [abrege, level]
 
 
 ## Résumé lisible de la progression, pour une future interface
 func get_progression_texte() -> String:
 	var def_classe := get_definition_classe()
 	if def_classe == null:
-		return Traduction.texte("%s (niveau %d)") % [nom, level]
+		return Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT") % [nom, level]
 
 	var morceaux := PackedStringArray()
-	morceaux.append(Traduction.texte("%s niveau %d") % [def_classe.nom, level])
+	morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT_2") % [def_classe.nom, level])
 	if plafond_atteint():
-		morceaux.append(Traduction.texte("niveau maximum"))
+		morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT_NIVEAU_MAXIMUM"))
 	else:
-		morceaux.append("XP %d/%d" % [xp_actuelle, xp_requis_prochain_niveau()])
+		morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_XP_COMPTE") % [
+			xp_actuelle, xp_requis_prochain_niveau()
+		])
 		# Le coût d'entraînement ne s'affiche que là où il compte : au centre d'entraînement, et
 		# seulement si la classe en déclare un (sans table, la montée y est gratuite).
 		if DefinitionsPersonnage.get_mode_montee() == GameConstants.ModeMontee.ENTRAINEMENT \
 				and cout_entrainement() > 0:
-			morceaux.append(Traduction.texte("entraînement %d po") % cout_entrainement())
-	morceaux.append("PV %d/%d" % [pv_actuels, get_pv_max_totale()])
+			morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT_ENTRAINEMENT_PO") % cout_entrainement())
+	morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_PV_COMPTE") % [
+		pv_actuels, get_pv_max_totale()
+	])
 	if get_mp_max_totale() > 0:
 		morceaux.append("%s %d/%d" % [
 			GameConstants.get_nom_reserve_magie(), mp_actuels, get_mp_max_totale(),
@@ -8870,8 +8887,10 @@ func get_progression_texte() -> String:
 	var emplacements := PackedStringArray()
 	for i in range(DefinitionClasse.NIVEAUX_SORTS):
 		if get_slots_max(i + 1) > 0:
-			emplacements.append("n%d %d/%d" % [i + 1, get_slots_libres(i + 1), get_slots_max(i + 1)])
+			emplacements.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_EMPLACEMENT") % [
+				i + 1, get_slots_libres(i + 1), get_slots_max(i + 1)
+			])
 	if not emplacements.is_empty():
-		morceaux.append(Traduction.texte("emplacements ") + ", ".join(emplacements))
+		morceaux.append(Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT_EMPTY") + ", ".join(emplacements))
 
 	return " · ".join(morceaux)

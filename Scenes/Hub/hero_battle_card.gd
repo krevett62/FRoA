@@ -124,7 +124,7 @@ static func texte_des_pv(fiche: FicheEntite, pv_a_montrer: int = -1) -> String:
 	var vie := fiche.pv_actuels if pv_a_montrer < 0 else pv_a_montrer
 	return "%d/%d%s" % [
 		vie, fiche.get_pv_max_totale(),
-		"" if emprunt <= 0 else Traduction.texte(" (+%d temp.)") % emprunt,
+		"" if emprunt <= 0 else Traduction.texte("CARTE_HEROS_TEXTE_DES_PV_TEXT") % emprunt,
 	]
 
 
@@ -230,7 +230,7 @@ func remplir_les_pastilles(conteneur: HBoxContainer, fiche: FicheEntite) -> void
 		if i == NB_EFFETS_MAX:
 			var reste := effets.size() - NB_EFFETS_MAX
 			conteneur.add_child(_creer_pastille("+%d" % reste, COULEUR_AUTRE,
-				Traduction.texte("%d autre(s) état(s) — voir la fiche") % reste))
+				Traduction.texte("CARTE_HEROS_PASTILLES_TEXT") % reste))
 			break
 		var entree: Dictionary = effets[i]
 		# Un état sans effet (la cachette) n'est ni un bonus ni un malus : il prend la couleur NEUTRE,
@@ -254,13 +254,17 @@ func _etat_de_chute(fiche: FicheEntite) -> String:
 	for statut in Statuts.get_reserves_aux_morts():
 		if statut != null and fiche.a_le_statut(statut.id):
 			return statut.nom
-	return "Mort"
+	return Traduction.texte("COMMON_MORT_TEXT")
 
 
 func _infobulle_effet(entree: Dictionary) -> String:
 	var texte := str(entree.get("texte", ""))
 	var description := str(entree.get("description", ""))
-	var polarite := "favorable" if bool(entree.get("positif", false)) else "subi"
+	var polarite := (
+		Traduction.texte("COMMON_FAVORABLE_TEXT")
+		if bool(entree.get("positif", false))
+		else Traduction.texte("COMMON_SUBI_TEXT")
+	)
 	var phrase := "%s — %s" % [texte, polarite]
 	if not description.is_empty():
 		phrase += "\n" + description
@@ -275,9 +279,9 @@ func _infobulle_effets(fiche: FicheEntite, effets: Array[Dictionary]) -> String:
 	if not fiche.est_vivant():
 		return "%s : %s" % [fiche.nom, _etat_de_chute(fiche)]
 	if effets.is_empty():
-		return Traduction.texte("%s : aucun état en cours") % fiche.nom
+		return Traduction.texte("CARTE_HEROS_INFOBULLE_EFFETS_TIP_EMPTY") % fiche.nom
 	var lignes := PackedStringArray()
-	lignes.append(Traduction.texte("%s — états en cours :") % fiche.nom)
+	lignes.append(Traduction.texte("CARTE_HEROS_INFOBULLE_EFFETS_TIP_ETATS_COURS") % fiche.nom)
 	for entree in effets:
 		lignes.append("• " + _infobulle_effet(entree))
 	return "\n".join(lignes)

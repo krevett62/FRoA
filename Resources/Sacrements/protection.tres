@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "protection"
+nom = "Protection divine"
+description = "Une barrière invisible absorbe les coups, pendant 24 h."
+refus = "%s est déjà protégé."
+ordre = 20
+cout = 100
+statut = "shield"
+heures = 24.0

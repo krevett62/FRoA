@@ -19,7 +19,7 @@ extends RefCounted
 ## Le NOM que la case donne à ce qu'elle pose : c'est lui qui permet de le reprendre.
 ## Il est PRÉFIXÉ parce que `retirer_etats_de_source` compare des NOMS : un terrain qui s'appellerait
 ## « Poison » retirerait les poisons du jeu en emmenant son unité ailleurs.
-const PREFIXE_DE_LA_SOURCE: String = "Le sol — "
+const PREFIXE_DE_LA_SOURCE: String = "TERRAIN_PREFIXE_DE_LA_SOURCE"
 
 ## Les cases dont l'ÉVÉNEMENT a déjà eu lieu dans ce combat : `Vector2i` → true. En lecture seule pour un
 ## appelant : `a_deja_declenche` et `marquer_declenchee` la font vivre.

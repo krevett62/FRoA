@@ -10,10 +10,10 @@ extends Control
 ## Il prend rang entre le camp (10) et la fiche de personnage (100) : une fiche ouverte reste lisible
 ## par-dessus.
 
-const TEXTE_BOUTON := "Journal des quêtes…"
+const TEXTE_BOUTON := "JOURNAL_QUETE_TEXTE_BOUTON"
 
 ## Texte affiché quand le journal est vide : un écran vide ne doit pas laisser croire à un bug.
-const TEXTE_VIDE := "Rien à raconter pour l'instant.\nLes quêtes rempliront ce journal en avançant."
+const TEXTE_VIDE := "JOURNAL_QUETE_TEXTE_VIDE"
 
 const COULEUR_INFO := Color(0.82, 0.79, 0.72)
 const COULEUR_SUCCES := Color(0.6, 0.95, 0.65)
@@ -79,9 +79,12 @@ func rafraichir() -> void:
 	var lignes: Array[String] = GameState.journal_des_quetes
 	if _label_compte != null:
 		if lignes.is_empty():
-			_label_compte.text = Traduction.texte("Rien pour l'instant.")
+			_label_compte.text = Traduction.texte("JOURNAL_QUETE_LABEL_COMPTE_TEXT_EMPTY")
 		else:
-			_label_compte.text = Traduction.texte("%d ligne%s") % [lignes.size(), "" if lignes.size() == 1 else "s"]
+			_label_compte.text = Traduction.texte("JOURNAL_QUETE_LABEL_COMPTE_TEXT_SINON") % [
+				lignes.size(),
+				"" if lignes.size() == 1 else Traduction.texte("COMMON_PLURIEL_TEXT")
+			]
 
 	if lignes.is_empty():
 		_liste.add_child(_une_ligne(Traduction.texte(TEXTE_VIDE), COULEUR_TITRE))
@@ -126,7 +129,7 @@ static func poser_le_bouton(voisin: Button, appui: Callable) -> Button:
 	var bouton := Button.new()
 	bouton.name = "BtnJournalQuetes"
 	bouton.text = Traduction.texte(TEXTE_BOUTON)
-	bouton.tooltip_text = Traduction.texte("Tout ce que les quêtes ont raconté, de la première à la dernière.")
+	bouton.tooltip_text = Traduction.texte("JOURNAL_QUETE_BOUTON_TIP")
 	bouton.pressed.connect(appui)
 	parent.add_child(bouton)
 	# `add_child` pose le bouton EN DERNIER : on le remonte juste après son voisin, pour qu'il se lise à sa
@@ -167,7 +170,7 @@ func _construire() -> void:
 
 	_label_titre = Label.new()
 	_label_titre.name = "LabelTitreJournal"
-	_label_titre.text = Traduction.texte("Journal des quêtes")
+	_label_titre.text = Traduction.texte("COMMON_JOURNAL_DES_QUETES_TEXT")
 	colonne.add_child(_label_titre)
 
 	_label_compte = Label.new()
@@ -195,6 +198,6 @@ func _construire() -> void:
 	# La variable ne s'appelle PAS `fermer` : elle masquerait la méthode `fermer()` du même nom.
 	var btn_fermer := Button.new()
 	btn_fermer.name = "BtnFermerJournal"
-	btn_fermer.text = "Fermer"
+	btn_fermer.text = Traduction.texte("COMMON_FERMER_TEXT")
 	btn_fermer.pressed.connect(fermer)
 	bas.add_child(btn_fermer)

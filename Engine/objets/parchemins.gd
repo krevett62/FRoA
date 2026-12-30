@@ -53,7 +53,7 @@ static func texte_de_l_attente(perso: FicheEntite, objet: FicheItem) -> String:
 	var restant := get_delai_restant(perso, sort)
 	if restant <= 0.0:
 		return ""
-	return Traduction.texte("réessai dans %s") % FicheEntite.get_texte_heures(restant)
+	return Traduction.texte("PARACHEMIN_TEXTE_DE_L_ATTENTE_TEXT") % FicheEntite.get_texte_heures(restant)
 
 
 ## Ce sort part-il de l'objet sans aucun jet ? Il faut les DEUX : le sort est de la liste de la classe du
@@ -106,7 +106,7 @@ static func recopier(perso: FicheEntite, objet: FicheItem, jet_impose: int = -1)
 	var compte_rendu := {"reussi": false, "jet": 0, "sort": "", "phrase": ""}
 	var sort := sort_a_recopier(perso, objet)
 	if sort == null:
-		compte_rendu["phrase"] = Traduction.texte("Ce parchemin n'apprend rien de neuf à ce personnage.")
+		compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_RECOPIER_TEXT_PARCHEMIN_APPREND")
 		return compte_rendu
 
 	var sans_jet := Options.get_recopie_des_parchemins_infaillible()
@@ -118,7 +118,7 @@ static func recopier(perso: FicheEntite, objet: FicheItem, jet_impose: int = -1)
 		perso.apprendre_sort(sort)
 		perso.oublier_l_echec_de_parchemin(sort)
 		compte_rendu["sort"] = sort.nom
-		compte_rendu["phrase"] = Traduction.texte("%s recopie %s dans son grimoire.") % [perso.nom, sort.nom]
+		compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_RECOPIER_TEXT_GAGNE") % [perso.nom, sort.nom]
 		if perso.inventaire.has(objet):
 			perso.inventaire.erase(objet)
 		return compte_rendu
@@ -127,11 +127,11 @@ static func recopier(perso: FicheEntite, objet: FicheItem, jet_impose: int = -1)
 	# avec, l'objet survit et le même SORT attend 24 h de jeu.
 	if Options.get_parchemins_survivent_a_l_echec():
 		perso.noter_echec_de_parchemin(sort, _maintenant())
-		compte_rendu["phrase"] = Traduction.texte("%s échoue à recopier %s : le parchemin est intact, nouvel essai dans %s.") % [
+		compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_RECOPIER_TEXT_PARCHEMINS_SURVIVENT_A_L_ECHEC") % [
 			perso.nom, sort.nom, FicheEntite.get_texte_heures(GameConstants.DELAI_REESSAI_PARCHEMIN_HEURES)
 		]
 		return compte_rendu
-	compte_rendu["phrase"] = Traduction.texte("%s échoue à recopier %s : le parchemin est perdu.") % [perso.nom, sort.nom]
+	compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_RECOPIER_TEXT_ECHOUE_RECOPIER") % [perso.nom, sort.nom]
 	if perso.inventaire.has(objet):
 		perso.inventaire.erase(objet)
 	return compte_rendu
@@ -179,16 +179,16 @@ static func jet_pour_lancer(perso: FicheEntite, objet: FicheItem, jet_impose: in
 	compte_rendu["jet"] = jet
 	compte_rendu["reussi"] = gagne
 	if gagne:
-		compte_rendu["phrase"] = Traduction.texte("%s force le sort du parchemin.") % perso.nom
+		compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_JET_POUR_LANCER_TEXT_GAGNE") % perso.nom
 		return compte_rendu
 	# L'échec d'un lancer : sans le réglage, il emporte le parchemin ; avec, l'objet survit et il ne reste que
 	# le geste perdu — en combat, le TOUR (voir Combat._resoudre_action_joueur). AUCUN DÉLAI ici, contrairement
 	# à la recopie : on n'étudie pas un sort en le lançant raté.
 	if Options.get_parchemins_survivent_a_l_echec():
-		compte_rendu["phrase"] = Traduction.texte("%s ne maîtrise pas ce parchemin : il est intact.") % perso.nom
+		compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_JET_POUR_LANCER_TEXT_PARCHEMINS_SURVIVENT_A_L_ECHEC") % perso.nom
 		return compte_rendu
 	compte_rendu["consomme"] = true
-	compte_rendu["phrase"] = Traduction.texte("%s ne maîtrise pas ce parchemin : il est perdu.") % perso.nom
+	compte_rendu["phrase"] = Traduction.texte("PARACHEMIN_JET_POUR_LANCER_TEXT_MAITRISE_PARCHEMIN") % perso.nom
 	if perso.inventaire.has(objet):
 		perso.inventaire.erase(objet)
 	return compte_rendu

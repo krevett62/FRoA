@@ -283,7 +283,7 @@ func test_un_objectif_de_lieu_ne_compte_qu_a_sa_place() -> void:
 func test_la_remise_ne_paie_qu_une_fois() -> void:
 	_debut("Une quête remplie se rend une fois, et pas deux")
 	GameState.reinitialiser_partie()
-	var ressource := str(GameConstants.RESSOURCES.keys()[0])
+	var ressource := str(Ressources.get_ids()[0])
 	var quete := _quete_d_essai("essai_remise", GameConstants.TypeObjectif.NIVEAU, "", 2)
 	quete.ressources = {ressource: 1}
 	Quetes.accepter(quete)

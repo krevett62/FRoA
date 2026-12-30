@@ -51,9 +51,9 @@ func _validate_property(propriete: Dictionary) -> void:
 ## L'icône de l'objet : listes, sac, fiche.
 @export var icon: Texture2D
 ## Le nom de l'objet tel que le joueur le lit une fois l'objet reconnu — sinon, c'est `nom_non_identifie`.
-@export var nom: String = Traduction.texte("Nouvel Objet")
+@export var nom: String = Traduction.texte("OBJET_VALIDATE_PROPERTY_TEXT_NOUVEL_OBJET")
 ## Le nom qu'on lit AVANT d'avoir reconnu l'objet (voir `dd_identification` et `est_identifie`).
-@export var nom_non_identifie: String = Traduction.texte("Objet inconnu")
+@export var nom_non_identifie: String = Traduction.texte("OBJET_VALIDATE_PROPERTY_TEXT_OBJET_INCONNU")
 ## L'état de CET exemplaire : faux tant qu'on ne l'a pas reconnu (le parchemin qu'on a déchiffré, la potion qu'on a goûtée). Le DD, lui, est une propriété du MODÈLE : deux épées identiques le portent, mais l'une peut être reconnue et l'autre pas.
 @export var est_identifie: bool = true
 ## Le DD pour reconnaître l'objet : le seuil qu'un jet de compétence — Connaissance — doit atteindre
@@ -119,7 +119,7 @@ func peut_etre_jete() -> bool:
 func raison_de_ne_pas_etre_jete() -> String:
 	if peut_etre_jete():
 		return ""
-	return Traduction.texte("%s est un objet de quête : on ne s'en défait pas.") % get_nom_affiche()
+	return Traduction.texte("OBJET_RAISON_DE_NE_PAS_ETRE_JETE_TEXT") % get_nom_affiche()
 
 # --- INVENTAIRE & ÉQUIPEMENT ---
 @export_group("Inventaire et Équipement")
@@ -857,7 +857,7 @@ func _payer_usage(index: int) -> Dictionary:
 	if charges_plafond > 0 and charges_actuelles <= 0 and detruire_si_vide > 0:
 		if DiceUtils.random_int(1, 100) <= detruire_si_vide:
 			compte_rendu["detruit"] = true
-			compte_rendu["phrase"] = Traduction.texte("%s se consume en servant : il n'en reste rien.") % get_nom_affiche()
+			compte_rendu["phrase"] = Traduction.texte("OBJET_PAYER_USAGE_TEXT") % get_nom_affiche()
 	return compte_rendu
 
 
@@ -897,7 +897,7 @@ func briser_le_pouvoir(index: int) -> String:
 	if index < 0 or index >= capacites_octroyees.size():
 		return ""
 	var pouvoir: FicheCapacite = capacites_octroyees[index]
-	var nom_pouvoir := Traduction.texte("son pouvoir")
+	var nom_pouvoir := Traduction.texte("OBJET_BRISER_LE_POUVOIR_TEXT_POUVOIR")
 	if pouvoir != null and not pouvoir.nom.is_empty():
 		nom_pouvoir = pouvoir.nom
 	capacites_octroyees.remove_at(index)
@@ -915,7 +915,7 @@ func briser_le_pouvoir(index: int) -> String:
 		plafond_des_pouvoirs.remove_at(index)
 	if index < usages_restants.size():
 		usages_restants.remove_at(index)
-	return Traduction.texte("%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable.") % [
+	return Traduction.texte("OBJET_BRISER_LE_POUVOIR_TEXT_BRISE_LIBERANT") % [
 		get_nom_affiche(), nom_pouvoir
 	]
 
@@ -925,7 +925,7 @@ func briser_le_pouvoir(index: int) -> String:
 func get_charges_texte() -> String:
 	if charges_plafond <= 0:
 		return ""
-	return "%d / %d charges" % [charges_actuelles, charges_plafond]
+	return Traduction.texte("OBJET_CHARGES_TEXT") % [charges_actuelles, charges_plafond]
 
 # --- FONCTIONS UTILITAIRES ---
 
@@ -1096,7 +1096,7 @@ func get_degats_texte() -> String:
 	if not abrege.is_empty():
 		texte += " + " + abrege
 	if est_finesse():
-		texte += Traduction.texte(" (finesse)")
+		texte += Traduction.texte("OBJET_DEGATS_TEXTE_TEXT")
 	return texte
 
 ## Résumé des modificateurs passifs, prêt à afficher (ex: "CA +1, FOR +2, Rés. Feu +20").
@@ -1109,10 +1109,10 @@ func get_bonus_texte() -> String:
 	# La DEXTÉRITÉ MAXIMALE, quand elle est déclarée : la seule ligne qui ne donne rien — elle LIMITE.
 	# -1 (le défaut) veut dire « aucune limite » et ne s'écrit donc pas.
 	if max_dexterity_bonus >= 0:
-		morceaux.append(Traduction.texte("Dextérité max : +%d") % max_dexterity_bonus)
+		morceaux.append(Traduction.texte("OBJET_BONUS_TEXTE_TEXT_MAX_DEXTERITY_BONUS") % max_dexterity_bonus)
 	_ajouter_modificateur(morceaux, GameConstants.get_nom_attaque(), bonus_attaque)
-	_ajouter_modificateur(morceaux, Traduction.texte("Att. sorts"), spell_attack_bonus)
-	_ajouter_modificateur(morceaux, Traduction.texte("Dégâts"), bonus_degats)
+	_ajouter_modificateur(morceaux, Traduction.texte("COMMON_ATT_SORTS_TEXT"), spell_attack_bonus)
+	_ajouter_modificateur(morceaux, Traduction.texte("COMMON_DEGATS_TEXT"), bonus_degats)
 	_ajouter_modificateur(morceaux, "FOR", bonus_force)
 	_ajouter_modificateur(morceaux, "DEX", bonus_dexterite)
 	_ajouter_modificateur(morceaux, "CON", bonus_constitution)
@@ -1127,14 +1127,14 @@ func get_bonus_texte() -> String:
 	_ajouter_modificateur(morceaux, "REF", bonus_reflexe)
 	_ajouter_modificateur(morceaux, "VOL", bonus_volonte)
 	_ajouter_modificateur(morceaux, "RM", bonus_mr)
-	_ajouter_modificateur(morceaux, Traduction.texte("RM états"), bonus_statuts_resistance)
+	_ajouter_modificateur(morceaux, Traduction.texte("COMMON_RM_ETATS_TEXT"), bonus_statuts_resistance)
 	_ajouter_modificateur(morceaux, "DIS", bonus_dissimulation)
 	_ajouter_modificateur(morceaux, "MAG", bonus_magie)
 	_ajouter_modificateur(morceaux, "MDF", bonus_mdf)
 	for type_degat in bonus_resistances:
-		_ajouter_modificateur(morceaux, Traduction.texte("Rés. ") + GameConstants.get_nom_type_degats(type_degat), bonus_resistances[type_degat])
+		_ajouter_modificateur(morceaux, Traduction.texte("OBJET_BONUS_TEXTE_TEXT_RES") + GameConstants.get_nom_type_degats(type_degat), bonus_resistances[type_degat])
 	for type_degat in bonus_reductions:
-		_ajouter_modificateur(morceaux, Traduction.texte("Réd. ") + GameConstants.get_nom_type_degats(type_degat), bonus_reductions[type_degat])
+		_ajouter_modificateur(morceaux, Traduction.texte("OBJET_BONUS_TEXTE_TEXT_RED") + GameConstants.get_nom_type_degats(type_degat), bonus_reductions[type_degat])
 	# L'ÉTAT QUE L'OBJET DONNE À QUI LE PORTE (voir statut_porte) : il s'annonce comme les autres lignes,
 	# mais sans signe — ce n'est pas un bonus chiffré, c'est un état qui agit tout seul.
 	if not statut_porte.is_empty():
@@ -1172,29 +1172,29 @@ func get_classes_autorisees_effectives() -> Array[GameConstants.Classes]:
 ## interdit (voir GameState.raison_de_ne_pas_retirer).
 func raison_de_ne_pas_porter(entite: FicheEntite) -> String:
 	if entite == null:
-		return Traduction.texte("Personnage inconnu.")
+		return Traduction.texte("COMMON_PERSONNAGE_INCONNU_TEXT")
 	if not GameConstants.groupe_autorise_classe(restriction_groupe, entite.classe):
-		return Traduction.texte("%s est réservé aux %s — %s n'en fait pas partie.") % [
+		return Traduction.texte("OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_RESERVE_FAIT") % [
 			get_nom_affiche(), GameConstants.get_nom_groupe(restriction_groupe).to_lower(), entite.nom
 		]
 	if not classes_autorisees.is_empty() and not (GameConstants.Classes.ALL in classes_autorisees):
 		if not classes_autorisees.has(entite.classe):
-			return Traduction.texte("%s est réservé à certaines classes — %s n'en fait pas partie.") % [
+			return Traduction.texte("OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_3") % [
 				get_nom_affiche(), entite.nom
 			]
 	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
 		if not races_autorisees.has(entite.race):
-			return Traduction.texte("%s est réservé à certaines races — %s n'en fait pas partie.") % [
+			return Traduction.texte("OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_4") % [
 				get_nom_affiche(), entite.nom
 			]
 	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
 		if not alignements_autorises.has(entite.alignement):
-			return Traduction.texte("%s est réservé à certains alignements — %s n'en fait pas partie.") % [
+			return Traduction.texte("OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_RESERVE_CERTAINS") % [
 				get_nom_affiche(), entite.nom
 			]
 	var manque := _premier_pre_requis_manquant(entite)
 	if not manque.is_empty():
-		return Traduction.texte("%s demande %s.") % [get_nom_affiche(), manque]
+		return Traduction.texte("OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_EMPTY") % [get_nom_affiche(), manque]
 	return ""
 
 
@@ -1210,7 +1210,7 @@ func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 			continue
 		var valeur := entite.get_stat_totale(str(cles[index]))
 		if valeur < minimum:
-			return Traduction.texte("%d en %s (il a %d)") % [
+			return Traduction.texte("OBJET_PREMIER_PRE_REQUIS_MANQUANT_TEXT") % [
 				minimum, GameConstants.get_nom_caracteristique(str(cles[index])), valeur
 			]
 	return ""
@@ -1220,7 +1220,7 @@ func _premier_pre_requis_manquant(entite: FicheEntite) -> String:
 func get_penalite_texte() -> String:
 	if penalite_armure == 0:
 		return ""
-	return Traduction.texte("Pénalité d'armure %s") % GameConstants.formater_modificateur(-abs(penalite_armure))
+	return Traduction.texte("OBJET_PENALITE_TEXTE_TEXT") % GameConstants.formater_modificateur(-abs(penalite_armure))
 
 
 ## Conditions d'utilisation mises en forme (classes, races, alignements, prérequis).
@@ -1236,25 +1236,25 @@ func get_restrictions_texte() -> String:
 		var noms := PackedStringArray()
 		for classe in classes_autorisees:
 			noms.append(DefinitionsPersonnage.nom_de_classe(classe))
-		morceaux.append(Traduction.texte("Classes : ") + ", ".join(noms))
+		morceaux.append(Traduction.texte("OBJET_RESTRICTIONS_TEXTE_TEXT_CLASSES") + ", ".join(noms))
 
 	if not races_autorisees.is_empty() and not (GameConstants.Races.ALL in races_autorisees):
 		var noms := PackedStringArray()
 		for race in races_autorisees:
 			noms.append(DefinitionsPersonnage.nom_de_race(race))
-		morceaux.append(Traduction.texte("Races : ") + ", ".join(noms))
+		morceaux.append(Traduction.texte("OBJET_RESTRICTIONS_TEXTE_TEXT_RACES") + ", ".join(noms))
 
 	if not alignements_autorises.is_empty() and not (GameConstants.Alignements.ALL in alignements_autorises):
 		var noms := PackedStringArray()
 		for alignement in alignements_autorises:
 			noms.append(GameConstants.get_nom_alignement(alignement))
-		morceaux.append(Traduction.texte("Alignements : ") + ", ".join(noms))
+		morceaux.append(Traduction.texte("OBJET_RESTRICTIONS_TEXTE_TEXT_ALIGNEMENTS") + ", ".join(noms))
 
 	# stats_requirements = [STR, DEX, CON, INT, SAG, CHA, NIVEAU]
-	var noms_prerequis := ["FOR", "DEX", "CON", "INT", "SAG", "CHA", Traduction.texte("Niv.")]
+	var noms_prerequis := ["FOR", "DEX", "CON", "INT", "SAG", "CHA", Traduction.texte("OBJET_RESTRICTIONS_TEXTE_TEXT_NIV")]
 	for i in range(mini(stats_requirements.size(), noms_prerequis.size())):
 		if stats_requirements[i] > 0:
-			morceaux.append(Traduction.texte("%s %d min.") % [noms_prerequis[i], stats_requirements[i]])
+			morceaux.append(Traduction.texte("OBJET_RESTRICTIONS_TEXTE_TEXT_MIN") % [noms_prerequis[i], stats_requirements[i]])
 
 	return "   ".join(morceaux)
 

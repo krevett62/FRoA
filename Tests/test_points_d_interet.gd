@@ -175,7 +175,7 @@ func test_l_epreuve_se_lit_sur_la_fiche() -> void:
 	)
 
 	# ⭐ LA COMPÉTENCE PRIME : c'est elle qui est jouée quand les deux sont réglées.
-	var competence := str(GameConstants.COMPETENCES[0].get("id", ""))
+	var competence := str(Competences.get_ids()[0]) if not Competences.get_ids().is_empty() else ""
 	_verifier(not competence.is_empty(), "Le catalogue des compétences en propose au moins une")
 	epreuve.competence = competence
 	_egal(
@@ -360,7 +360,7 @@ func test_le_jet_dit_ce_qu_il_a_teste() -> void:
 			"Le jet nomme la caractéristique jouée"
 		)
 
-	var competence := str(GameConstants.COMPETENCES[0].get("id", ""))
+	var competence := str(Competences.get_ids()[0]) if not Competences.get_ids().is_empty() else ""
 	var par_competence := _lieu_a_epreuve("par_la_competence", 1)
 	par_competence.competence = competence
 	jet = PointInteret.get_resultat_du_test(par_competence, perso, GameState.get_regles())
@@ -846,7 +846,7 @@ func test_un_lieu_qui_recolte_donne_ses_ressources() -> void:
 	# ⭐ LA PRÉMISSE DE LISIBILITÉ : le journal le dit aussi, avec le NOM de la ressource — sans quoi le joueur
 	# ne saurait pas ce qu'il vient de ramasser.
 	_verifier(
-		str(carte.get("journal_voyage")).contains(GameConstants.get_nom_ressource(cle)),
+		str(carte.get("journal_voyage")).contains(Ressources.get_nom(cle)),
 		"…et le journal le raconte : %s" % str(carte.get("journal_voyage"))
 	)
 	# Un lieu de récolte sans borne reste ouvert : c'est sa fiche qui décide s'il repousse, jamais le code.

@@ -104,7 +104,10 @@ func test_les_details_d_un_coup_se_replient_dans_la_parenthese() -> void:
 	var pouvoir: String = ""
 	if composeur.is_valid():
 		pouvoir = str(composeur.call(resultat, "40", "+9", GameConstants.TypeDegats.LUMIERE))
-	_verifier(pouvoir.contains("%s 15" % JournalDeCombat.MOT_DU_JET), "Le pouvoir dit son dé : « %s »" % pouvoir)
+	_verifier(
+		pouvoir.contains("%s 15" % Traduction.texte(JournalDeCombat.MOT_DU_JET)),
+		"Le pouvoir dit son dé : « %s »" % pouvoir
+	)
 	_verifier(pouvoir.contains("(seuil 40)"), "…le seuil du classeur à côté de sa valeur : « %s »" % pouvoir)
 	_verifier(
 		pouvoir.contains("de lumière"),
@@ -135,9 +138,9 @@ func test_les_details_d_un_coup_se_replient_dans_la_parenthese() -> void:
 	}
 	# ⚠️ Le mot lui-même se LIT dans le journal (jamais recopié), et par son nom pour la même raison que ci-dessus :
 	# sur le journal d'avant ce chantier, la carte des constantes ne le porte pas encore.
-	var mot_du_toucher_auto: String = str(
+	var mot_du_toucher_auto: String = Traduction.texte(str(
 		(journal.get_script_constant_map() as Dictionary).get("MOT_DU_TOUCHER_AUTO", "")
-	)
+	))
 	var bilans := JournalDeCombat.bilans_de_capacite(JournalDeCombat.bilans_du_rapport(
 		rapport, cap, func(qui: FicheEntite) -> String: return qui.nom
 	))

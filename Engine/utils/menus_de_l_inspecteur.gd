@@ -52,7 +52,15 @@ static func completer_le_menu(propriete: Dictionary, mots: Array, ouverte: bool 
 	var en_entiers := true
 	if int(propriete.get("type", TYPE_NIL)) != TYPE_INT:
 		en_entiers = type_annonce(_cles_du_hint_string(str(propriete.get("hint_string", "")))) == TYPE_INT
-	var liste := ",".join(_mots_du_menu(mots, en_entiers))
+	# Les tables du catalogue portent des clés sémantiques : l'inspecteur et l'éditeur de données
+	# montrent leur texte traduit. Un mot déjà en clair (une catégorie, un identifiant) revient tel quel.
+	var mots_affiches: Array = []
+	for mot in mots:
+		if mot is String or mot is StringName:
+			mots_affiches.append(Traduction.texte(str(mot)))
+		else:
+			mots_affiches.append(mot)
+	var liste := ",".join(_mots_du_menu(mots_affiches, en_entiers))
 	match int(propriete.get("type", TYPE_NIL)):
 		TYPE_ARRAY, TYPE_PACKED_STRING_ARRAY:
 			if en_entiers:

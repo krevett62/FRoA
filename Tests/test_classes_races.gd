@@ -78,6 +78,9 @@ func test_definitions_completes() -> void:
 
 	var reservees := 0
 	for id_classe in GameConstants.Classes.values():
+		# `Classes.ALL` est le passe-partout des restrictions, pas une classe de contenu : il n'a pas de fiche.
+		if id_classe == GameConstants.Classes.ALL:
+			continue
 		var def_classe := DefinitionsPersonnage.get_classe(id_classe)
 		var nom_classe := GameConstants.get_nom_classe(id_classe)
 		# Une PLACE GARDÉE : l'identifiant est dans l'énuméré, mais il n'a ni nom lisible ni

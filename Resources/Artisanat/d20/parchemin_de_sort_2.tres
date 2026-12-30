@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FicheArtisanat" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_artisanat.gd" id="1_artisanat"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_custom/spell_scroll_2nd_level.tres" id="2_resultat"]
+
+[resource]
+script = ExtResource("1_artisanat")
+id = "parchemin_de_sort_2"
+nom = "Parchemin de sort (2e niveau)"
+competence = "connaissances"
+niveau_requis = 13
+dd = 17
+heures = 6.0
+ressources = Array[Dictionary]([{
+"quantite": 2,
+"ressource": "precieux"
+}, {
+"objet": "spell_scroll_1st_level",
+"quantite": 1
+}])
+resultat = ExtResource("2_resultat")
+quantite_resultat = 1

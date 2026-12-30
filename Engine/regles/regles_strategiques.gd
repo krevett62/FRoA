@@ -375,7 +375,7 @@ func resoudre_capacite(attaquant: FicheEntite, cible: FicheEntite, capacite: Fic
 
 ## LE SYSTÈME, EN UNE PHRASE (journal, écran de règles).
 func nom_du_systeme() -> String:
-	return Traduction.texte("stratégique (d100, sans initiative)")
+	return Traduction.texte("REGLE_STRATEGIQUE_NOM_DU_SYSTEME_TEXT")
 
 
 ## ==============================================================================

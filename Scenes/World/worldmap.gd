@@ -137,7 +137,7 @@ func _ready() -> void:
 	# « Voyager », pour ne pas toucher à la scène.
 	bouton_combattre = Button.new()
 	bouton_combattre.name = "BtnCombattre"
-	bouton_combattre.text = "Combattre"
+	bouton_combattre.text = Traduction.texte("COMMON_COMBATTRE_TEXT")
 	bouton_combattre.visible = false
 	bouton_combattre.pressed.connect(_on_bouton_combattre_presse)
 	bouton_action.get_parent().add_child(bouton_combattre)
@@ -145,9 +145,9 @@ func _ready() -> void:
 	# pas avoir à toucher la scène. Elle ne s'ouvre que lorsqu'on se tient devant une porte.
 	dialogue_passage = ConfirmationDialog.new()
 	dialogue_passage.name = "DialoguePassage"
-	dialogue_passage.title = Traduction.texte("Franchir la porte")
-	dialogue_passage.ok_button_text = "Voyager"
-	dialogue_passage.cancel_button_text = Traduction.texte("Rester ici")
+	dialogue_passage.title = Traduction.texte("CARTE_PASSAGE_TEXT_FRANCHIR_PORTE")
+	dialogue_passage.ok_button_text = Traduction.texte("COMMON_VOYAGER_TEXT")
+	dialogue_passage.cancel_button_text = Traduction.texte("CARTE_PASSAGE_TEXT_RESTER_ICI")
 	dialogue_passage.confirmed.connect(_on_passage_confirme)
 	add_child(dialogue_passage)
 	zone_carte.resized.connect(_placer_marqueurs)
@@ -254,7 +254,7 @@ func _demander_le_passage() -> void:
 	if dialogue_passage == null or liaison == null:
 		return
 	var cible := DefinitionsRegions.get_region(liaison.region_cible)
-	dialogue_passage.dialog_text = Traduction.texte("Voulez-vous voyager vers %s ?\n\n%s de route par « %s ».") % [
+	dialogue_passage.dialog_text = Traduction.texte("CARTE_PASSAGE_TEXT_VOULEZ_VOYAGER") % [
 		cible.nom if cible != null else liaison.region_cible,
 		Voyage.get_texte_duree(liaison.heures),
 		liaison.nom
@@ -311,7 +311,7 @@ func _creer_marqueurs() -> void:
 		bouton_porte.text = "⇢ %s" % liaison.nom
 		bouton_porte.custom_minimum_size = TAILLE_MARQUEUR
 		bouton_porte.size = TAILLE_MARQUEUR
-		bouton_porte.tooltip_text = Traduction.texte("Passer vers %s%s") % [
+		bouton_porte.tooltip_text = Traduction.texte("CARTE_MARQUEURS_TIP") % [
 			cible.nom if cible != null else liaison.region_cible,
 			"\n" + liaison.description.strip_edges() if not liaison.description.strip_edges().is_empty() else ""
 		]
@@ -501,7 +501,7 @@ func _rafraichir_le_lecteur() -> void:
 	if texte != _dernier_texte:
 		_dernier_texte = texte
 		_copie_recente = false
-	lecteur.text = Traduction.texte("📍 Carte : %s%s") % [texte, Traduction.texte("   (copié !)") if _copie_recente else ""]
+	lecteur.text = Traduction.texte("CARTE_LECTEUR_TEXT_CARTE") % [texte, Traduction.texte("CARTE_LECTEUR_TEXT_COPIE") if _copie_recente else ""]
 	# Sa taille suit son texte (voir custom_minimum_size dans _creer_le_lecteur) : lui en imposer une ici
 	# écraserait le réglage, et le cadre serait coupé.
 	# Le lecteur suit la souris sans jamais sortir de la zone de carte, les deux bords bornés : sinon il
@@ -550,11 +550,11 @@ func _rafraichir() -> void:
 		if bouton == null:
 			continue
 		bouton.disabled = true
-		bouton.tooltip_text = Traduction.texte("Le journal doit être lu : lancez le combat (bouton « Combattre »).")
+		bouton.tooltip_text = Traduction.texte("CARTE_RAFRAICHIR_TIP")
 	var retour := $Panneau/Marge/Colonne/BtnRetour as Button
 	if retour != null:
 		retour.disabled = true
-		retour.tooltip_text = Traduction.texte("Le journal doit être lu : lancez le combat.")
+		retour.tooltip_text = Traduction.texte("CARTE_RAFRAICHIR_TIP_2")
 	if bouton_combattre != null:
 		bouton_combattre.visible = true
 
@@ -574,46 +574,46 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 
 	# ── 1. EN CHEMIN : le bouton fait l'étape suivante, et on entre en arrivant (c'est dit au survol). ──
 	if en_route:
-		bouton_action.text = Traduction.texte("Voyager vers %s") % _nom_de_la_destination()
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_la_destination()
 		bouton_action.disabled = combat
 		bouton_action.tooltip_text = (
-			Traduction.texte("Un combat attend : la route reprend après.")
+			Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_COMBAT_ATTEND")
 			if combat
-			else Traduction.texte("Une étape de plus vers %s — on entre en arrivant.") % _nom_de_la_destination()
+			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_ETAPE_VERS") % _nom_de_la_destination()
 		)
 		return
 
 	# ── 2. UNE PORTE : la choisie passe avant celle où l'on se tient (voir _on_bouton_voyager_presse). ──
 	if porte_selectionnee != null:
-		bouton_action.text = Traduction.texte("Voyager vers %s") % _nom_de_region(porte_selectionnee.region_cible)
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_region(porte_selectionnee.region_cible)
 		bouton_action.disabled = combat
 		bouton_action.tooltip_text = (
-			Traduction.texte("Franchir « %s ».") % porte_selectionnee.nom
+			Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_3") % porte_selectionnee.nom
 			if porte_ici != null and porte_selectionnee.id == porte_ici.id
-			else Traduction.texte("Marcher jusqu'à la porte, puis la franchir (une étape à la fois).")
+			else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_MARCHER_JUSQU")
 		)
 		return
 	if porte_ici != null and site_selectionne == null:
-		bouton_action.text = Traduction.texte("Voyager vers %s") % _nom_de_region(porte_ici.region_cible)
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % _nom_de_region(porte_ici.region_cible)
 		bouton_action.disabled = combat
-		bouton_action.tooltip_text = Traduction.texte("Franchir « %s ».") % porte_ici.nom
+		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_3") % porte_ici.nom
 		return
 
 	# ── 3. LA CIBLE : ce qui est choisi, sinon le lieu SOUS LES PIEDS (voir la note plus haut). ──
 	var cible: FicheSite = site_selectionne if site_selectionne != null else ici
 	if cible == null:
-		bouton_action.text = Traduction.texte("Aucun lieu sélectionné")
+		bouton_action.text = Traduction.texte("COMMON_AUCUN_LIEU_SELECTIONNE_TEXT")
 		bouton_action.disabled = true
-		bouton_action.tooltip_text = Traduction.texte("Cliquez un lieu sur la carte : le bouton dira ce qu'on peut y faire.")
+		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_CLIQUEZ_LIEU")
 		return
 
 	# ── 4. LA CIBLE EST SOUS LES PIEDS : ON ENTRE (et le verbe vient de la fiche du lieu). ──
 	if cible == ici:
 		var entrable := lieu_entrable()
 		if entrable == null:
-			bouton_action.text = "Entrer"
+			bouton_action.text = Traduction.texte("COMMON_ENTRER_TEXT")
 			bouton_action.disabled = true
-			bouton_action.tooltip_text = Traduction.texte("Aucune équipe à faire entrer.")
+			bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_AUCUNE_EQUIPE")
 			return
 		bouton_action.disabled = combat
 		if entrable.est_un_point_d_interet():
@@ -624,24 +624,24 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 			var disponible := PointInteret.est_disponible(entrable)
 			bouton_action.disabled = combat or not disponible
 			var verbe := entrable.verbe.strip_edges()
-			bouton_action.text = verbe if not verbe.is_empty() else "Explorer"
+			bouton_action.text = verbe if not verbe.is_empty() else Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_UN_POINT_D_INTERET")
 			bouton_action.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
 			if not disponible:
 				bouton_action.tooltip_text += "\n" + PointInteret.get_texte_indisponible(entrable)
 			return
-		bouton_action.text = Traduction.texte("Entrer dans %s") % entrable.nom
+		bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_6") % entrable.nom
 		bouton_action.tooltip_text = "%s — %s" % [entrable.nom, entrable.get_type_texte()]
 		# Plusieurs entrées connues de ce donjon : le survol en donne le compte (voir _demander_l_entree).
 		var entrees := GameState.get_entrees_du_donjon(entrable)
 		if entrees.size() > 1:
 			bouton_action.tooltip_text += (
-				Traduction.texte(" · %d entrées connues : le bouton les proposera.") % entrees.size()
+				Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_NOTE") % entrees.size()
 			)
 		return
 
 	# ── 5. LA CIBLE EST AILLEURS : ON Y VA. ──
-	bouton_action.text = Traduction.texte("Voyager vers %s") % cible.nom
-	bouton_action.tooltip_text = Traduction.texte("Marcher jusqu'à %s, une étape à la fois.") % cible.nom
+	bouton_action.text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TEXT_EN_ROUTE") % cible.nom
+	bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_MARCHER_JUSQU") % cible.nom
 	# Depuis une porte, on rejoint n'importe quel lieu de la région : le graphe des routes relie des lieux
 	# entre eux (DefinitionsSites.peut_aller), et une porte n'en est pas un — la marche se compte alors depuis
 	# la porte (voir _rafraichir_les_commandes).
@@ -650,7 +650,7 @@ func _etat_du_bouton_d_action(ici: FicheSite, porte_ici: LiaisonRegion, en_route
 	)
 	if not joignable:
 		bouton_action.disabled = true
-		bouton_action.tooltip_text = Traduction.texte("Aucune route ne mène là d'ici.")
+		bouton_action.tooltip_text = Traduction.texte("CARTE_ETAT_DU_BOUTON_D_ACTION_TIP_AUCUNE_ROUTE")
 		return
 	bouton_action.disabled = combat
 
@@ -699,31 +699,31 @@ func _rafraichir_les_commandes() -> void:
 		if en_chemin and site == ici:
 			# Le lieu qu'on a quitté : on n'y est plus, c'est de là qu'on vient.
 			bouton.modulate = Color.WHITE
-			bouton.tooltip_text = Traduction.texte("%s — le lieu que vous avez quitté") % site.nom
+			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_LIEU_AVEZ") % site.nom
 		elif en_chemin and site == vers:
 			bouton.modulate = Color(1.0, 0.92, 0.6)
-			bouton.tooltip_text = Traduction.texte("%s — votre destination") % site.nom
+			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_DESTINATION") % site.nom
 		elif site == ici:
 			bouton.modulate = Color(1.0, 0.92, 0.6) # le lieu où l'on se trouve
-			bouton.tooltip_text = Traduction.texte("%s — vous êtes ici") % site.nom
+			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_ETES_ICI") % site.nom
 		elif DefinitionsSites.peut_aller(ici, site):
 			bouton.modulate = Color.WHITE
 			var heures_route := Voyage.duree_heures(ici, site, region)
-			bouton.tooltip_text = Traduction.texte("%s — %s de marche") % [site.nom, Voyage.get_texte_duree(heures_route)]
+			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_MARCHE") % [site.nom, Voyage.get_texte_duree(heures_route)]
 		else:
 			bouton.modulate = Color(0.65, 0.65, 0.65)
-			bouton.tooltip_text = Traduction.texte("%s — aucune route ne mène là") % site.nom
+			bouton.tooltip_text = Traduction.texte("CARTE_COMMANDES_TIP_SINON") % site.nom
 
 	if en_chemin:
-		label_lieu.text = Traduction.texte("En route vers %s.") % (vers.nom if vers != null else Traduction.texte("une destination perdue"))
+		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT") % (vers.nom if vers != null else Traduction.texte("CARTE_COMMANDES_TEXT_DESTINATION_PERDUE"))
 	elif porte_ici != null and ici == null:
 		# Se tenir sur une porte se dit comme un lieu : l'équipe n'est à aucun LIEU (aucun service ne s'ouvre),
 		# mais elle est quelque part, et la carte doit le dire.
-		label_lieu.text = Traduction.texte("Vous êtes à la porte « %s ».") % porte_ici.nom
+		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_4") % porte_ici.nom
 	elif ici != null:
-		label_lieu.text = Traduction.texte("Vous êtes à %s.") % ici.nom
+		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_ETES") % ici.nom
 	else:
-		label_lieu.text = Traduction.texte("Vous n'êtes nulle part.")
+		label_lieu.text = Traduction.texte("CARTE_COMMANDES_TEXT_SINON")
 
 	# Un seul bouton pour deux gestes : `_on_bouton_action_presse` aiguille vers les mêmes chemins (continuer la
 	# route, franchir une porte, entrer, marcher). Ce qui suit ne s'occupe que des libellés du panneau ; l'état
@@ -735,7 +735,7 @@ func _rafraichir_les_commandes() -> void:
 	if bouton_camper != null:
 		var peut_camper := GameState.equipe_active != null and not GameState.equipe_active.membres.is_empty()
 		bouton_camper.disabled = not peut_camper
-		bouton_camper.tooltip_text = "" if peut_camper else Traduction.texte("Aucune équipe active.")
+		bouton_camper.tooltip_text = "" if peut_camper else Traduction.texte("COMMON_AUCUNE_EQUIPE_ACTIVE_TIP")
 
 	# Pendant un voyage, le bouton d'action fait l'étape suivante (« Voyager vers … », voir
 	# _etat_du_bouton_d_action) ; « Camper », juste à côté, reste ouvert : on entre dans le lieu en arrivant.
@@ -744,8 +744,8 @@ func _rafraichir_les_commandes() -> void:
 
 	if en_route:
 		var vers_texte := _nom_de_la_destination()
-		label_selection.text = Traduction.texte("En route vers %s.") % vers_texte
-		label_trajet.text = Traduction.texte("Encore %s de marche — une étape fait %s. Cliquez une autre destination pour changer de route.") % [
+		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT") % vers_texte
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_ENCORE_MARCHE") % [
 			Voyage.get_texte_duree(_voyage_heures_restantes),
 			Voyage.get_texte_duree(GameConstants.HEURES_PAR_ETAPE)
 		]
@@ -757,11 +757,11 @@ func _rafraichir_les_commandes() -> void:
 	# route et à aucun lieu. « Voyager », ici, c'est franchir la porte — la même question repose pour le joueur
 	# qui a répondu « Rester ici » (voir _demander_le_passage).
 	if porte_ici != null and site_selectionne == null and porte_selectionnee == null:
-		label_selection.text = Traduction.texte("Vous êtes à la porte « %s ».\n%s") % [
+		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT_7") % [
 			porte_ici.nom,
-			porte_ici.description.strip_edges() if not porte_ici.description.strip_edges().is_empty() else Traduction.texte("De là, vous pouvez rejoindre les lieux de la région.")
+			porte_ici.description.strip_edges() if not porte_ici.description.strip_edges().is_empty() else Traduction.texte("CARTE_COMMANDES_TEXT_LA_POUVEZ")
 		]
-		label_trajet.text = Traduction.texte("Franchir la porte : %s de route vers %s. Cliquez un lieu pour vous y rendre.") % [
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_FRANCHIR_PORTE") % [
 			Voyage.get_texte_duree(porte_ici.heures),
 			_nom_de_region(porte_ici.region_cible)
 		]
@@ -771,15 +771,15 @@ func _rafraichir_les_commandes() -> void:
 	# (LiaisonRegion.heures). C'est le pendant d'un lieu choisi, juste en dessous.
 	if porte_selectionnee != null:
 		var vers_region := _nom_de_region(porte_selectionnee.region_cible)
-		label_selection.text = Traduction.texte("Porte « %s » — vers %s\n%s") % [
+		label_selection.text = Traduction.texte("CARTE_COMMANDES_TEXT_PORTE_VERS") % [
 			porte_selectionnee.nom,
 			vers_region,
-			porte_selectionnee.description.strip_edges() if not porte_selectionnee.description.strip_edges().is_empty() else Traduction.texte("Un passage vers une autre carte.")
+			porte_selectionnee.description.strip_edges() if not porte_selectionnee.description.strip_edges().is_empty() else Traduction.texte("CARTE_COMMANDES_TEXT_PASSAGE_VERS")
 		]
 		# Une porte sur laquelle on se tient déjà (voir GameState.est_sur_une_porte) : il n'y a aucune marche à
 		# annoncer, et « Voyager » la franchit (voir commencer_le_voyage_vers_la_porte).
 		if porte_ici != null and porte_selectionnee.id == porte_ici.id:
-			label_trajet.text = Traduction.texte("Vous êtes déjà à cette porte : « Voyager » la franchit — %s de route vers %s.") % [
+			label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_12") % [
 				Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 			]
 			return
@@ -787,7 +787,7 @@ func _rafraichir_les_commandes() -> void:
 		var heures_marche := region.get_heures(marche) if region != null else 0.0
 		# La distance ne s'affiche pas : elle sert au calcul des heures de marche, et le nombre de pixels de la
 		# carte n'est pas une information de jeu. Ne pas remettre `roundi(marche)` dans la phrase.
-		label_trajet.text = Traduction.texte("%s de marche jusqu'à la porte, puis %s de traversée vers %s.") % [
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_MARCHE_JUSQU") % [
 			Voyage.get_texte_duree(heures_marche), Voyage.get_texte_duree(porte_selectionnee.heures), vers_region
 		]
 		return
@@ -802,7 +802,7 @@ func _rafraichir_les_commandes() -> void:
 		var pixels := _position_de_l_equipe().distance_to(site_selectionne.position_carte)
 		var heures := region.get_heures(pixels) if region != null else 0.0
 		# La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut).
-		label_trajet.text = Traduction.texte("%s de marche.") % Voyage.get_texte_duree(heures)
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_14") % Voyage.get_texte_duree(heures)
 		return
 
 	if site_selectionne == null:
@@ -819,30 +819,30 @@ func _rafraichir_les_commandes() -> void:
 	]
 
 	if ici == null or site_selectionne == ici:
-		label_trajet.text = Traduction.texte("Vous y êtes déjà.")
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_16")
 		return
 
 	if not DefinitionsSites.peut_aller(ici, site_selectionne):
-		label_trajet.text = Traduction.texte("Aucune route ne relie %s à %s.") % [ici.nom, site_selectionne.nom]
+		label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_AUCUNE_ROUTE") % [ici.nom, site_selectionne.nom]
 		return
 
 	var pixels := Voyage.distance(ici, site_selectionne)
 	var heures := Voyage.duree_heures(ici, site_selectionne, region)
 	# La distance sert au calcul des heures, elle ne s'affiche pas (voir plus haut).
-	label_trajet.text = Traduction.texte("%s de marche.") % Voyage.get_texte_duree(heures)
+	label_trajet.text = Traduction.texte("CARTE_COMMANDES_TEXT_14") % Voyage.get_texte_duree(heures)
 
 
 func _afficher_journal(lignes: Array[String]) -> void:
 	journal_voyage = lignes
-	journal.text = "\n".join(lignes) if not lignes.is_empty() else Traduction.texte("Rien à signaler.")
+	journal.text = "\n".join(lignes) if not lignes.is_empty() else Traduction.texte("COMMON_RIEN_A_SIGNALER_TEXT")
 
 
 ## Le nom de ce que l'on va atteindre : un lieu, ou une porte (voir _voyage_porte). C'est ce que le panneau
 ## annonce, et le sujet de ses survols — une seule formulation pour les deux.
 func _nom_de_la_destination() -> String:
 	if _voyage_porte != null:
-		return Traduction.texte("la porte « %s »") % _voyage_porte.nom
-	return _voyage_destination.nom if _voyage_destination != null else Traduction.texte("une destination perdue")
+		return Traduction.texte("CARTE_NOM_DE_LA_DESTINATION_TEXT_PORTE") % _voyage_porte.nom
+	return _voyage_destination.nom if _voyage_destination != null else Traduction.texte("CARTE_COMMANDES_TEXT_DESTINATION_PERDUE")
 
 
 ## Le nom d'une région par son identifiant, ou l'identifiant lui-même si elle n'existe pas encore : une
@@ -921,7 +921,7 @@ func _proposer_le_combat(table: FicheRencontre, surprise_possible: bool = true) 
 	_surprise_du_combat_en_attente = surprise_possible
 	if bouton_combattre != null:
 		bouton_combattre.visible = true
-		bouton_combattre.tooltip_text = Traduction.texte("Lancer le combat qui vient d'être annoncé.")
+		bouton_combattre.tooltip_text = Traduction.texte("CARTE_PROPOSER_LE_COMBAT_TIP")
 	_rafraichir()
 
 
@@ -964,7 +964,7 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 	_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
 	# La ligne va au journal, mais le journal ne s'affiche qu'à l'étape suivante (voir continuer_la_route) : un
 	# clic ne doit pas réécrire le panneau de récit.
-	_voyage_lignes.append(Traduction.texte("Nouvelle destination : %s — %s de marche.") % [
+	_voyage_lignes.append(Traduction.texte("CARTE_REVISER_LA_ROUTE_SI_L_ON_MARCHE_TEXT") % [
 		_nom_de_la_destination(), Voyage.get_texte_duree(_voyage_heures_restantes)
 	])
 
@@ -1073,7 +1073,7 @@ func _reprendre_le_trajet_en_cours() -> void:
 		_voyage_porte = porte
 		_voyage_destination = null
 		_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
-		_voyage_lignes = [Traduction.texte("En route vers la porte « %s » — %s de marche restante.") % [
+		_voyage_lignes = [Traduction.texte("CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_EMPTY") % [
 			porte.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 		]]
 		return
@@ -1083,7 +1083,7 @@ func _reprendre_le_trajet_en_cours() -> void:
 		return
 	_voyage_destination = destination
 	_voyage_heures_restantes = Voyage.get_heures_restantes(equipe, region)
-	_voyage_lignes = [Traduction.texte("En route vers %s — %s de marche restante.") % [
+	_voyage_lignes = [Traduction.texte("CARTE_REPRENDRE_LE_TRAJET_EN_COURS_TEXT_ROUTE_VERS") % [
 		destination.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
 
@@ -1107,7 +1107,7 @@ func commencer_le_voyage(destination: FicheSite) -> void:
 			region.get_heures(porte.depart.distance_to(destination.position_carte)) if region != null else 0.0
 		)
 		Voyage.commencer_depuis_un_point(GameState.equipe_active, porte.depart, destination)
-		_voyage_lignes = [Traduction.texte("Départ depuis la porte « %s » vers %s — %s de marche.") % [
+		_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_DEPUIS") % [
 			porte.nom, destination.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 		]]
 		site_selectionne = null
@@ -1152,7 +1152,7 @@ func commencer_le_voyage_vers_la_porte(liaison: LiaisonRegion) -> void:
 	_voyage_porte = liaison
 	_voyage_destination = null
 	_voyage_heures_restantes = region.get_heures(depuis.distance_to(liaison.depart)) if region != null else 0.0
-	_voyage_lignes = [Traduction.texte("Départ vers la porte « %s » — %s de marche.") % [
+	_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_VERS_LA_PORTE_TEXT") % [
 		liaison.nom, Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
 	porte_selectionnee = null
@@ -1203,7 +1203,7 @@ func _commencer_le_voyage(destination: FicheSite) -> void:
 	# _reprendre_le_trajet_en_cours). La distance en pixels de carte est la source ; le temps s'en déduit
 	# (Voyage.get_heures_restantes).
 	Voyage.commencer(GameState.equipe_active, GameState.site_actuel, destination)
-	_voyage_lignes = [Traduction.texte("Départ vers %s à %s — %s de marche.") % [
+	_voyage_lignes = [Traduction.texte("CARTE_COMMENCER_LE_VOYAGE_TEXT_DEPART_VERS") % [
 		destination.nom, GameState.temps.get_heure_texte(), Voyage.get_texte_duree(_voyage_heures_restantes)
 	]]
 
@@ -1250,9 +1250,9 @@ func _faire_une_etape() -> Dictionary:
 		_voyage_heures_restantes = Voyage.avancer(GameState.equipe_active, heures, region)
 	else:
 		_voyage_heures_restantes = maxf(0.0, _voyage_heures_restantes - heures)
-	logs.append(Traduction.texte("— %s de marche%s.") % [
+	logs.append(Traduction.texte("CARTE_ETAPE_TEXT_MARCHE") % [
 		Voyage.get_texte_duree(heures),
-		"" if _voyage_heures_restantes <= 0.0 else Traduction.texte(" (encore %s)") % Voyage.get_texte_duree(_voyage_heures_restantes)
+		"" if _voyage_heures_restantes <= 0.0 else Traduction.texte("CARTE_ETAPE_TEXT_ENCORE") % Voyage.get_texte_duree(_voyage_heures_restantes)
 	])
 
 	var membres: Array[FicheEntite] = []
@@ -1265,12 +1265,12 @@ func _faire_une_etape() -> Dictionary:
 	var fatigue_avant := GameState.get_nom_fatigue_equipe()
 	var aubes := GameState.avancer_le_temps(heures, Fatigue.PAR_HEURE_ROUTE)
 	if heures_de_nuit > 0.0:
-		logs.append(Traduction.texte("Vous marchez %s dans la nuit.") % Voyage.get_texte_duree(heures_de_nuit))
+		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_HEURES_DE_NUIT") % Voyage.get_texte_duree(heures_de_nuit))
 	if aubes > 0:
-		logs.append(Traduction.texte("L'aube se lève en chemin : les capacités du jour reviennent."))
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_AUBES"))
 	if GameState.get_nom_fatigue_equipe() != fatigue_avant:
 		var palier := GameState.get_palier_fatigue_equipe()
-		logs.append(Traduction.texte("Fatigue — %s : %s") % [palier.nom, palier.description])
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_FATIGUE") % [palier.nom, palier.description])
 
 	# Les événements de cette étape, jugés à l'heure qu'il est sur la route : c'est ce qui donne son sens au
 	# combat en chemin, et la nuit compte pour de bon.
@@ -1302,19 +1302,21 @@ func _faire_une_etape() -> Dictionary:
 		# s'en mêle — une cueillette, une chasse, une récolte… Un seul jet pour l'étape, le meilleur du groupe
 		# s'y colle, et un échec ne dit rien : la ligne « La route est calme. » plus bas est alors tout ce que
 		# le joueur lit (voir Voyage.tirer_evenement_de_route_calme).
-		var calme := Voyage.tirer_evenement_de_route_calme(membres, GameState.get_regles())
+		var calme := Voyage.tirer_evenement_de_route_calme(
+			membres, GameState.get_regles(), EvenementsVoyage.get_mineurs()
+		)
 		for ligne in calme["logs"]:
 			logs.append(ligne)
 		or_gagne += _appliquer_un_retour(calme, membres, logs)
 
 	if or_gagne != 0:
 		GameState.gold = maxi(0, GameState.gold + or_gagne)
-		logs.append(Traduction.texte("Bourse : %d po.") % GameState.gold)
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 	if table_rencontree == null:
 		# « Rien ne se passe » est une réponse en soi : chaque étape doit pouvoir se lire.
-		logs.append(Traduction.texte("La route est calme."))
+		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_ROUTE_CALME"))
 	else:
-		logs.append(Traduction.texte("⚠️ Ils vous ont vus : le combat s'engage."))
+		logs.append(Traduction.texte("CARTE_ETAPE_TEXT_SINON"))
 
 	resultat["logs"] = logs
 	resultat["or"] = or_gagne
@@ -1343,7 +1345,7 @@ func _arriver_a_la_porte(lignes: Array[String]) -> bool:
 	GameState.site_actuel = null
 	_fin_du_voyage()
 	if porte != null:
-		lignes.append(Traduction.texte("Vous voici à la porte « %s » — %s.") % [porte.nom, GameState.temps.get_texte()])
+		lignes.append(Traduction.texte("CARTE_ARRIVER_A_LA_PORTE_TEXT") % [porte.nom, GameState.temps.get_texte()])
 		_demander_le_passage()
 	return true
 
@@ -1366,11 +1368,11 @@ func _arriver_a_destination(logs: Array[String]) -> void:
 	# L'arrivée efface le trajet : c'est la seule chose qui l'efface — un combat, un camp ou une halte le
 	# laissent en place, exprès.
 	Voyage.terminer(GameState.equipe_active)
-	logs.append(Traduction.texte("Vous arrivez à %s — %s.") % [destination.nom, GameState.temps.get_texte()])
+	logs.append(Traduction.texte("CARTE_ARRIVER_A_DESTINATION_TEXT_ARRIVEZ") % [destination.nom, GameState.temps.get_texte()])
 	# Si une autre équipe est ici, on le dit : sur la carte, l'endroit c'est le lieu — même règle que la
 	# taverne et le donjon (GameState.get_equipes_au_meme_endroit).
 	for autre in GameState.get_equipes_au_meme_endroit(GameState.equipe_active):
-		logs.append(Traduction.texte("⭐ %s est ici aussi (%d membre·s) : la Gestion de l'équipe peut les réunir.") % [
+		logs.append(Traduction.texte("CARTE_ARRIVER_A_DESTINATION_TEXT_ICI_AUSSI") % [
 			autre.nom_equipe, autre.membres.size()
 		])
 
@@ -1395,7 +1397,7 @@ func _blocage_de_charge() -> String:
 ## change aussi ce qui est écrit sur l'écran.
 func _ecrire_les_libelles_des_touches() -> void:
 	if bouton_camper != null:
-		bouton_camper.text = Traduction.texte("Camper %s") % Touches.rappel(Touches.CAMP)
+		bouton_camper.text = Traduction.texte("CARTE_LIBELLES_DES_TOUCHES_TEXT") % Touches.rappel(Touches.CAMP)
 	if label_selection != null:
 		label_selection.text = _texte_de_l_invite()
 
@@ -1406,7 +1408,7 @@ func _texte_de_l_invite() -> String:
 	var premiere_fiche := Touches.touche_de(Touches.FICHES[0])
 	var derniere_fiche := Touches.touche_de(Touches.FICHES[Touches.FICHES.size() - 1])
 	return Traduction.texte(
-		"Cliquez un lieu sur la carte — fiches (%s à %s), « Camper » (%s), journal (%s), retour (%s)."
+		"CARTE_TEXTE_DE_L_INVITE_TEXT"
 	) % [
 		Touches.nom_de_touche(premiere_fiche),
 		Touches.nom_de_touche(derniere_fiche),
@@ -1570,8 +1572,8 @@ func _demander_le_point_d_interet(site: FicheSite) -> void:
 	if dialogue_point == null:
 		dialogue_point = ConfirmationDialog.new()
 		dialogue_point.name = "DialoguePointInteret"
-		dialogue_point.ok_button_text = "Oui"
-		dialogue_point.cancel_button_text = "Non"
+		dialogue_point.ok_button_text = Traduction.texte("COMMON_OUI_TEXT")
+		dialogue_point.cancel_button_text = Traduction.texte("COMMON_NON_TEXT")
 		dialogue_point.confirmed.connect(_on_point_d_interet_confirme)
 		add_child(dialogue_point)
 	_point_en_question = site
@@ -1630,9 +1632,9 @@ func _demander_qui_tente(site: FicheSite) -> void:
 	if proposes == 0:
 		return
 	# Le bouton d'acquiescement sert de porte de sortie : il ne tente rien, il referme.
-	dialogue_epreuve.ok_button_text = "Renoncer"
+	dialogue_epreuve.ok_button_text = Traduction.texte("COMMON_RENONCER_TEXT")
 	dialogue_epreuve.title = site.get_titre()
-	dialogue_epreuve.dialog_text = Traduction.texte("%s\n\nQui tente l'épreuve — %s (DD %d) ?") % [
+	dialogue_epreuve.dialog_text = Traduction.texte("CARTE_QUI_TENTE_TEXT_TENTE_EPREUVE") % [
 		site.texte_action.strip_edges(), site.get_nom_du_test(), site.difficulte
 	]
 	dialogue_epreuve.popup_centered()
@@ -1662,7 +1664,7 @@ func _resoudre_l_epreuve(site: FicheSite, membre: FicheEntite) -> void:
 		var or_du_a_l_echec := _appliquer_un_retour(retour, equipe.membres, logs)
 		if or_du_a_l_echec != 0:
 			GameState.gold = maxi(0, GameState.gold + or_du_a_l_echec)
-			logs.append(Traduction.texte("Bourse : %d po.") % GameState.gold)
+			logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 		if retour["rencontre"] != null:
 			_proposer_le_combat(retour["rencontre"], bool(retour["surprise_possible"]))
 		if not logs.is_empty():
@@ -1702,11 +1704,11 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 		var or_gagne := _appliquer_un_retour(gain, equipe.membres, logs)
 		if or_gagne != 0:
 			GameState.gold = maxi(0, GameState.gold + or_gagne)
-			logs.append(Traduction.texte("Bourse : %d po.") % GameState.gold)
+			logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 		PointInteret.marquer_usage(site)
 	else:
 		GameState.butin_en_attente = site.id
-		logs.append(Traduction.texte("Ce qu'il y a là ne se prendra pas sans se battre."))
+		logs.append(Traduction.texte("CARTE_POINT_D_INTERET_TEXT_SINON"))
 	if site.rencontre != null:
 		_proposer_le_combat(site.rencontre, site.surprise_possible)
 	if not logs.is_empty():
@@ -1739,7 +1741,7 @@ func _livrer_le_butin_attendu() -> void:
 	var or_gagne := _appliquer_un_retour(gain, membres, logs)
 	if or_gagne != 0:
 		GameState.gold = maxi(0, GameState.gold + or_gagne)
-		logs.append(Traduction.texte("Bourse : %d po.") % GameState.gold)
+		logs.append(Traduction.texte("PARTIE_REGION_TEXT_BOURSE_PO") % GameState.gold)
 	PointInteret.marquer_usage(site)
 	# Sauvegarder ici : la victoire a déjà écrit sa partie (voir combat.gd), mais c'est maintenant que le butin
 	# est dans la réserve — un plantage entre les deux le perdrait.
@@ -1840,9 +1842,9 @@ func _sur_entree_choisie(id: int) -> void:
 func _on_bouton_camper_presse() -> void:
 	if menu_camp == null:
 		return
-	var lieu := GameState.site_actuel.nom if GameState.site_actuel != null else Traduction.texte("un lieu sans nom")
+	var lieu := GameState.site_actuel.nom if GameState.site_actuel != null else Traduction.texte("CARTE_BOUTON_CAMPER_PRESSE_TEXT_LIEU_NOM")
 	var heure := GameState.temps.get_texte() if GameState.temps != null else ""
-	menu_camp.ouvrir(Traduction.texte("Sur la route, à %s — %s.") % [lieu, heure])
+	menu_camp.ouvrir(Traduction.texte("CARTE_BOUTON_CAMPER_PRESSE_TEXT_ROUTE") % [lieu, heure])
 
 
 ## Le journal des quêtes, posé à côté de « Camper » : sur la route, ce qui vient de se passer se relit sur
@@ -1874,7 +1876,7 @@ func _on_camp_termine(rencontre: bool) -> void:
 	menu_camp.fermer()
 	var table := region.get_table_de_rencontre() if region != null else null
 	if table == null:
-		_afficher_journal(["Des bruits dans la nuit... puis plus rien."])
+		_afficher_journal([Traduction.texte("CARTE_CAMP_TERMINE_TEXT")])
 		GameState.sauvegarder_partie()
 		return
 	_lancer_combat(table)

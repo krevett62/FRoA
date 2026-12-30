@@ -89,7 +89,7 @@ static func fiche_demandee(evenement: InputEvent) -> int:
 ## Le mot d'une touche, tel qu'il s'écrit sur un bouton ou dans une aide : « E », « G », « 1 », « Échap ».
 static func nom_de_touche(code: Key) -> String:
 	if code == KEY_ESCAPE:
-		return "Échap"
+		return Traduction.texte("TOUCHES_NOM_DE_TOUCHE_TEXT")
 	var texte := OS.get_keycode_string(code)
 	return texte if not texte.is_empty() else "?"
 

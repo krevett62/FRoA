@@ -37,7 +37,12 @@ classe/22_ps4/nom,Erudit
 classe/23_ps4/nom,Esper
 classe/24_ps4/nom,Machine de combat
 classe/25_ps4/nom,Androïde de support
+classe/26_ps4/nom,Minion
+classe/27_ps4/nom,Elite
+classe/28_ps4/nom,Champion
+classe/29_ps4/nom,Caster
 classe/3/nom,Clerc
+classe/30_ps4/nom,Boss
 classe/4/nom,Barbare
 classe/5/nom,Paladin
 classe/6/nom,Rodeur
@@ -49,6 +54,26 @@ classe/8/nom,Samourai
 classe/81/nom,Warrior
 classe/83/nom,Cavalier
 classe/9/nom,Ninja
+competence/acrobaties/nom,Acrobaties
+competence/acrobaties/usages,Eviter les effets d'un piège ou d'un sort visant les réflexes.
+competence/athletisme/nom,Athlétisme
+competence/athletisme/usages,"Enfoncer une porte, résister à la fatigue : la cible porte sa propre solidité."
+competence/connaissances/nom,Connaissances
+competence/connaissances/usages,"Identifier un objet ou un monstre, et fabriquer des parchemins ou d'autres objets."
+competence/crochetage/nom,Crochetage / Désamorçage
+competence/crochetage/usages,"Crocheter une serrure, et désamorcer un piège. Crocheter demande un matériel de bricolage, et un échec de plus de cinq points le casse. La difficulté est celle de la serrure ou du piège."
+competence/discretion/nom,Discrétion
+competence/discretion/usages,"En combat, se cacher : un jet contre la Perception du meilleur adversaire. Réussi, on reste caché du ciblage des adversaires — une capacité de masse touche quand même — et le premier coup porte avantage et dégâts doublés."
+competence/investigation/nom,Investigation
+competence/investigation/usages,"Chercher : fouiller un endroit, trouver un piège, un passage secret ou ce qu'un meuble dissimule. C'est elle qui révèle."
+competence/medecine/nom,Médecine
+competence/medecine/usages,"Trouver des plantes médicinales en voyageant, et fabriquer des potions."
+competence/perception/nom,Perception
+competence/perception/usages,"Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur."
+competence/personnalite/nom,Personnalité
+competence/personnalite/usages,Aucun usage en jeu pour l'instant.
+competence/survie/nom,Survie
+competence/survie/usages,Récolter des ressources en voyageant et se sortir de situations difficiles en pleine nature. C'est lévènement qui fixe la difficulté.
 creature/Arthur/nom,Arthur
 creature/Boyd/nom,Boyd
 creature/Gatorie/nom,Gatorie

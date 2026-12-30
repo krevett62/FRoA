@@ -111,4 +111,4 @@ func get_texte_affichage() -> String:
 ## La distance du groupe, pour l'infobulle de son emplacement : dans l'étiquette elle-même, sur un
 ## emplacement étroit, elle se faisait couper par le panneau des actions.
 func get_texte_distance() -> String:
-	return Traduction.texte("Distance : %s") % GameConstants.Distance.keys()[distance - 1]
+	return Traduction.texte("GROUPE_ENNEMIS_TEXTE_DISTANCE_TEXT") % GameConstants.Distance.keys()[distance - 1]

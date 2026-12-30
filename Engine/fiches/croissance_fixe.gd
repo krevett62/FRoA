@@ -44,7 +44,7 @@ func get_resume() -> String:
 	for cle in GameConstants.CARACTERISTIQUES:
 		var gain := get_gain(cle)
 		if gain != 0:
-			morceaux.append(Traduction.texte("%s %s par niveau") % [
+			morceaux.append(Traduction.texte("CROISSANCE_RESUME_TEXT_2") % [
 				GameConstants.get_abrege_stat(cle), GameConstants.formater_modificateur(gain),
 			])
 	return " · ".join(morceaux)

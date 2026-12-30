@@ -108,19 +108,20 @@ func _objet_a_vendre() -> FicheItem:
 
 
 ## Une recette d'essai à DD NUL (elle réussit toujours) : ce qu'on mesure est le GUICHET, pas le dé.
-func _recette_reussie(ressource: String) -> Dictionary:
+func _recette_reussie(ressource: String) -> FicheArtisanat:
 	var tous := CatalogueObjets.get_tous()
 	var modele: FicheItem = tous[0] if not tous.is_empty() else null
-	return {
-		"id": "recette_d_essai",
-		"nom": "Essai",
-		"competence": str(GameConstants.COMPETENCES[0]["id"]),
-		"niveau_requis": 0,
-		"dd": 0,
-		"heures": 0.0,
-		"ressources": [{"ressource": ressource, "quantite": 2}],
-		"resultat": {"objet": str(modele.id) if modele != null else "", "quantite": 1},
-	}
+	var recette := FicheArtisanat.new()
+	recette.id = "recette_d_essai"
+	recette.nom = "Essai"
+	recette.competence = str(Competences.get_ids()[0])
+	recette.niveau_requis = 0
+	recette.dd = 0
+	recette.heures = 0.0
+	recette.ressources = [{"ressource": ressource, "quantite": 2}]
+	recette.resultat = modele
+	recette.quantite_resultat = 1
+	return recette
 
 
 func _le_journal_raconte(morceau: String) -> bool:
@@ -287,10 +288,10 @@ func test_une_vente_compte_pour_le_commerce() -> void:
 func test_l_atelier_compte_ce_qu_il_fabrique() -> void:
 	_debut("Un objet sorti de l'atelier compte pour la quête qui l'attend")
 	_isoler_sauvegardes()
-	var ressource := str(GameConstants.RESSOURCES.keys()[0])
+	var ressource := str(Ressources.get_ids()[0])
 	GameState.ajouter_ressource(ressource, 5)
 	var recette := _recette_reussie(ressource)
-	var objet := CatalogueObjets.trouver(str((recette["resultat"] as Dictionary).get("objet", "")))
+	var objet: FicheItem = recette.resultat
 	_verifier(objet != null, "La recette d'essai nomme un objet du catalogue")
 	if objet == null:
 		_rendre_les_sauvegardes()

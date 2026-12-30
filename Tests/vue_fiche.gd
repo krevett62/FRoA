@@ -39,6 +39,11 @@ func _ready() -> void:
 	# ⭐⭐⭐ LE SYSTÈME D'ABORD : la feuille, ses sigles et sa ligne de sac le lisent tous — c'est lui qui
 	# décide de la BRANCHE qu'on regarde (voir PopupFichePerso.est_le_d20).
 	GameState.systeme_de_regles = systeme
+	# ⚠️ LE HARNAIS MONTRE AUSSI LES CLASSES D'UN AUTRE SYSTÈME (BARDE du d20, FE_WARRIOR/GENERIC du SRPG) :
+	# sans repli fabriqué par le code, le dossier doit être déclaré pour que la fiche trouve sa définition.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 
 	# ⭐ LE LIEU ENSUITE : c'est lui qui autorise la bourse d'équipe (l'auberge de Cendregarde).
 	GameState.site_actuel = DefinitionsSites.get_site("cendregarde")

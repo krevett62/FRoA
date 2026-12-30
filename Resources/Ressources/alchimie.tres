@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FicheRessource" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_ressource.gd" id="1_ressource"]
+
+[resource]
+script = ExtResource("1_ressource")
+id = "alchimie"
+nom = "Matériaux d'alchimie"
+nom_court = "Alchimie"
+ordre = 50
+prix = 30
+depart = 0

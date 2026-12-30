@@ -65,7 +65,7 @@ custom_minimum_size = Vector2(500, 0)
 
 [node name="InputNom" type="LineEdit" parent="MarginContainer/VBoxContainer/Corps/ColonneIdentite" unique_id=491379869]
 layout_mode = 2
-placeholder_text = "Nouveau nom..."
+placeholder_text = "ENTRAINEMENT_INPUT_NOM_PLACEHOLDER"
 
 [node name="OptionRace" type="OptionButton" parent="MarginContainer/VBoxContainer/Corps/ColonneIdentite" unique_id=1254489036]
 layout_mode = 2
@@ -87,13 +87,13 @@ layout_mode = 2
 
 [node name="BtnRelancer" type="Button" parent="MarginContainer/VBoxContainer/Corps/ColonneStats/HBoxRoll" unique_id=199741654]
 layout_mode = 2
-text = "Relancer"
+text = "COMMON_RELANCER_TEXT"
 
 [node name="LabelPointsBonus" type="Label" parent="MarginContainer/VBoxContainer/Corps/ColonneStats/HBoxRoll" unique_id=404960244]
 layout_mode = 2
 custom_minimum_size = Vector2(330, 0)
 autowrap_mode = 3
-text = "Points bonus: "
+text = "ENTRAINEMENT_POINTS_BONUS_TEXT"
 
 [node name="GridStats" type="GridContainer" parent="MarginContainer/VBoxContainer/Corps/ColonneStats" unique_id=2083361473]
 layout_mode = 2
@@ -109,8 +109,8 @@ layout_mode = 2
 
 [node name="BtnValider" type="Button" parent="MarginContainer/VBoxContainer/Footer" unique_id=1005216778]
 layout_mode = 2
-text = "Recruter"
+text = "COMMON_RECRUTER_TEXT"
 
 [node name="BtnRetour" type="Button" parent="MarginContainer/VBoxContainer/Footer" unique_id=1381981232]
 layout_mode = 2
-text = "Retour"
+text = "COMMON_RETOUR_TEXT"

@@ -37,16 +37,16 @@ static func ouvrir(
 		return null
 	var fenetre := ChoixDeRessource.new()
 	fenetre.title = titre
-	fenetre.ok_button_text = Traduction.texte("Choisir")
+	fenetre.ok_button_text = Traduction.texte("COMMON_CHOISIR_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(480, 480)
 	colonne.add_theme_constant_override("separation", 6)
 	colonne.add_child(UiDEdition.etiquette(
-		Traduction.texte("%d fichier(s) — chaque ligne montre le nom et son sous-dossier ; tapez pour filtrer :")
+		Traduction.texte("EDITEUR_CHOIX_OUVRIR_TEXT_FICHIER_CHAQUE")
 		% chemins.size()
 	))
 	var filtre := LineEdit.new()
-	filtre.placeholder_text = Traduction.texte("Filtrer par nom ou par dossier…")
+	filtre.placeholder_text = Traduction.texte("EDITEUR_CHOIX_OUVRIR_PLACEHOLDER")
 	colonne.add_child(filtre)
 	var liste := ItemList.new()
 	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL

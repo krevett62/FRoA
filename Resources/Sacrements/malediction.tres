@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "malediction"
+nom = "Levée de malédiction"
+description = "Les sorts qui pèsent sur le fidèle sont levés, et ses objets maudits redeviennent retirables."
+refus = "%s ne porte aucune malédiction."
+ordre = 60
+cout = 250
+malediction = true

@@ -734,8 +734,9 @@ func test_un_groupe_riposte_au_contact_une_fois_puis_retrouve_sa_riposte_a_son_t
 		ecran.label_journal.text.split("\n").size(), 1,
 		"Sans riposte restante, la seconde attaque n'écrit que sa propre ligne"
 	)
+	var mot_riposte := String(TranslationServer.translate("COMBAT_LOG_LIGNE_RIPOSTE_EN_GROUPE_TEXT_RIPOSTES_RESTANTES")).get_slice(" ", 0)
 	_verifier(
-		not ecran.label_journal.text.contains(Traduction.texte("riposte")),
+		not ecran.label_journal.text.contains(mot_riposte),
 		"…et ne mentionne aucune riposte"
 	)
 

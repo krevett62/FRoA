@@ -492,7 +492,7 @@ func texte_attaque(attaquant: FicheEntite, capacite: FicheCapacite = null) -> St
 	if not par_le_sort:
 		var arme := attaquant.get_arme_equipee()
 		if arme != null and arme.est_versatile() and attaquant.est_tenue_deux_mains():
-			texte += Traduction.texte(" (2 mains)")
+			texte += Traduction.texte("REGLE_D20_TEXTE_ATTAQUE_TEXT")
 	return texte
 
 
@@ -696,14 +696,14 @@ func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstant
 			GameConstants.get_abrege_caracteristique(caracteristique),
 			GameConstants.formater_modificateur(resultat.modificateur),
 		])
-	resultat.detail = Traduction.texte("%s = %d contre %d") % [" ".join(morceaux), resultat.total, difficulte]
+	resultat.detail = Traduction.texte("REGLE_D20_CARACTERISTIQUE_TEXT") % [" ".join(morceaux), resultat.total, difficulte]
 	return resultat
 
 
 ## « d20 14 + SAG +1 +2 = 17 contre 15 », ou « 10 + SAG +1 = 11 contre 15 » pour un passif.
 ## Les libellés sont ceux de ce système : la présentation ne fait que l'afficher.
 func _detail_competence(resultat: ResultatCompetence, nom_stat: String) -> String:
-	var de := Traduction.texte("%d (passif)") % PRISE_PASSIVE if not resultat.actif else "d20 %d" % resultat.jet
+	var de := Traduction.texte("REGLE_D20_DETAIL_COMPETENCE_TEXT_PASSIF") % PRISE_PASSIVE if not resultat.actif else "d20 %d" % resultat.jet
 	var morceaux := PackedStringArray([de])
 	var abrege := GameConstants.get_abrege_stat(nom_stat)
 	# La caractéristique ne s'affiche que si elle apporte quelque chose : un « SAG +0 » dans
@@ -712,4 +712,4 @@ func _detail_competence(resultat: ResultatCompetence, nom_stat: String) -> Strin
 		morceaux.append("%s %s" % [abrege, GameConstants.formater_modificateur(resultat.modificateur)])
 	if resultat.bonus != 0:
 		morceaux.append(GameConstants.formater_modificateur(resultat.bonus))
-	return Traduction.texte("%s = %d contre %d") % [" ".join(morceaux), resultat.total, resultat.difficulte]
+	return Traduction.texte("REGLE_D20_CARACTERISTIQUE_TEXT") % [" ".join(morceaux), resultat.total, resultat.difficulte]

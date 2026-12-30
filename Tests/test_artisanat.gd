@@ -8,7 +8,7 @@ extends Node
 ## ressources** — « un crafting raté consomme tout de même les ressources ».
 ##
 ## ⚠️ IL NE JUGE PAS L'ÉQUILIBRAGE : les DD, les quantités et les niveaux requis sont les données de
-## l'auteur, il les retouche quand il veut. Le test les LIT (`recette["dd"]`) et vérifie le MÉCANISME.
+## l'auteur, il les retouche quand il veut. Le test les LIT (`recette.dd`) et vérifie le MÉCANISME.
 ##
 ## ⚠️⚠️ IL REDIRIGE LES SAUVEGARDES (dossier de test, slot 8, options et régions de test) : `tenter`
 ## fait avancer l'horloge, et une partie qui s'écrit irait écraser celle de l'auteur.
@@ -18,6 +18,9 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	# Le catalogue d'atelier vient de la CONFIGURATION DU PROJET (`ConfigurationPartie.dossier_artisanat`) :
+	# on repart comme le jeu au démarrage, jamais de ce qu'une suite précédente a laissé.
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -69,22 +72,23 @@ func _perso(nom: String) -> FicheEntite:
 ## Une recette d'ESSAI, montée par le test : le mécanisme se vérifie sans toucher aux données de
 ## l'auteur (règle du projet). Une recette RÉUSSIE (DD nul) et une recette RATÉE (DD énorme) se
 ## fabriquent ainsi sans parier sur un dé.
-func _recette_d_essai(ressource: String, dd: int) -> Dictionary:
+func _recette_d_essai(ressource: String, dd: int) -> FicheArtisanat:
 	# ⚠️ L'OBJET FABRIQUÉ EST PRIS AU CATALOGUE, jamais écrit ici : le test monte sa recette, mais ne
 	# recopie aucun identifiant de l'auteur (règle du projet — il renomme et rééquilibre comme il veut).
 	# N'importe quel objet fait l'affaire : ce qu'on mesure, c'est qu'il SORTE de l'atelier.
 	var tous := CatalogueObjets.get_tous()
 	var modele: FicheItem = tous[0] if not tous.is_empty() else null
-	return {
-		"id": "recette_d_essai",
-		"nom": "Essai",
-		"competence": str(GameConstants.COMPETENCES[0]["id"]),
-		"niveau_requis": 0,
-		"dd": dd,
-		"heures": 0.0,
-		"ressources": [{"ressource": ressource, "quantite": 2}],
-		"resultat": {"objet": str(modele.id) if modele != null else "", "quantite": 1},
-	}
+	var recette := FicheArtisanat.new()
+	recette.id = "recette_d_essai"
+	recette.nom = "Essai"
+	recette.competence = str(Competences.get_ids()[0])
+	recette.niveau_requis = 0
+	recette.dd = dd
+	recette.heures = 0.0
+	recette.ressources = [{"ressource": ressource, "quantite": 2}]
+	recette.resultat = modele
+	recette.quantite_resultat = 1
+	return recette
 
 
 ## ==============================================================================
@@ -95,32 +99,31 @@ func test_les_recettes_sont_completes() -> void:
 	_debut("Chaque recette est complète et nomme des choses qui existent")
 	var vues := {}
 	for recette in Artisanat.get_toutes():
-		var id := str(recette.get("id", ""))
+		var id := recette.id
 		_verifier(not id.is_empty(), "Chaque recette a un identifiant")
 		_verifier(not vues.has(id), "L'identifiant « %s » n'apparaît qu'une fois" % id)
 		vues[id] = true
-		_verifier(not str(recette.get("nom", "")).is_empty(), "« %s » a un nom à montrer" % id)
+		_verifier(not recette.nom.is_empty(), "« %s » a un nom à montrer" % id)
 
 		# La COMPÉTENCE qui l'ouvre doit exister au catalogue des compétences.
-		var competence := str(recette.get("competence", ""))
-		var connue := false
-		for entree in GameConstants.COMPETENCES:
-			if str(entree["id"]) == competence:
-				connue = true
-		_verifier(connue, "« %s » s'appuie sur une compétence qui existe (%s)" % [id, competence])
-		_verifier(int(recette.get("dd", 0)) >= 0, "« %s » a une difficulté" % id)
-		_verifier(float(recette.get("heures", 0.0)) >= 0.0, "« %s » a un temps" % id)
+		var competence := recette.competence
+		_verifier(
+			GameConstants.get_ids_des_competences().has(competence),
+			"« %s » s'appuie sur une compétence qui existe (%s)" % [id, competence]
+		)
+		_verifier(recette.dd >= 0, "« %s » a une difficulté" % id)
+		_verifier(recette.heures >= 0.0, "« %s » a un temps" % id)
 
 		# CE QU'ELLE COÛTE : chaque ligne est une ressource du camp OU un objet du catalogue — et il faut
 		# que le nom écrit existe vraiment, sinon le joueur paierait du vide.
-		var couts: Array = recette.get("ressources", [])
+		var couts: Array[Dictionary] = recette.ressources
 		_verifier(not couts.is_empty(), "« %s » coûte quelque chose" % id)
 		for entree in couts:
 			var cout: Dictionary = entree
 			_verifier(int(cout.get("quantite", 0)) > 0, "Une ligne de coût de « %s » a une quantité" % id)
 			if cout.has("ressource"):
 				_verifier(
-					GameConstants.RESSOURCES.has(str(cout["ressource"])),
+					Ressources.existe(str(cout["ressource"])),
 					"La ressource « %s » de « %s » existe au camp" % [str(cout["ressource"]), id]
 				)
 			elif cout.has("objet"):
@@ -132,14 +135,13 @@ func test_les_recettes_sont_completes() -> void:
 				echecs.append("Une ligne de coût de « %s » n'est ni une ressource ni un objet" % id)
 
 		# CE QUI SORT : un objet du catalogue, et lui aussi doit exister.
-		var sortie: Dictionary = recette.get("resultat", {})
-		_verifier(sortie.has("objet"), "« %s » dit ce qu'elle fabrique" % id)
-		if sortie.has("objet"):
+		_verifier(recette.resultat != null, "« %s » dit ce qu'elle fabrique" % id)
+		if recette.resultat != null:
 			_verifier(
-				CatalogueObjets.trouver(str(sortie["objet"])) != null,
-				"« %s » fabrique un objet qui existe (%s)" % [id, str(sortie["objet"])]
+				CatalogueObjets.trouver(recette.resultat.id) != null,
+				"« %s » fabrique un objet qui existe (%s)" % [id, recette.resultat.id]
 			)
-			_verifier(int(sortie.get("quantite", 0)) > 0, "« %s » en fabrique au moins un" % id)
+			_verifier(recette.quantite_resultat > 0, "« %s » en fabrique au moins un" % id)
 	_fin("Chaque recette est complète et nomme des choses qui existent")
 
 
@@ -156,7 +158,7 @@ func test_la_recette_s_ouvre_au_niveau_demande() -> void:
 		var demande := Artisanat.get_niveau_requis(recette)
 		_egal(
 			Artisanat.est_debloquee(recette, novice), demande <= 0,
-			"« %s » (qui demande %d) s'ouvre ou non pour un personnage sans compétence" % [str(recette["id"]), demande]
+			"« %s » (qui demande %d) s'ouvre ou non pour un personnage sans compétence" % [recette.id, demande]
 		)
 
 	# Sans personne qui l'a débloquée, l'équipe ne la voit pas, et il n'y a pas de fabricant.
@@ -165,7 +167,7 @@ func test_la_recette_s_ouvre_au_niveau_demande() -> void:
 		if Artisanat.get_niveau_requis(recette) > 0:
 			_egal(
 				Artisanat.get_fabricant(recette, membres), null,
-				"Personne ne fabrique « %s » sans le niveau" % str(recette["id"])
+				"Personne ne fabrique « %s » sans le niveau" % recette.id
 			)
 	_fin("Une recette s'ouvre au total de compétence qu'elle demande")
 
@@ -196,11 +198,11 @@ func test_qui_peut_fabriquer_quoi() -> void:
 	# ⚠️ Une recette qui ne demande RIEN s'ouvrirait à tout le monde (l'auteur en ajoutera peut-être une) :
 	# le test lit donc le catalogue au lieu de supposer que toutes exigent quelque chose.
 	var gratuite := false
-	var visee: Dictionary = {}
+	var visee: FicheArtisanat = null
 	for recette in toutes:
 		if Artisanat.get_niveau_requis(recette) <= 0:
 			gratuite = true
-		if visee.is_empty() or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(visee):
+		if visee == null or Artisanat.get_niveau_requis(recette) < Artisanat.get_niveau_requis(visee):
 			visee = recette
 
 	_egal(
@@ -218,7 +220,7 @@ func test_qui_peut_fabriquer_quoi() -> void:
 	_verifier(
 		Artisanat.est_debloquee(visee, doue),
 		"En donnant des points en « %s », « %s » s'ouvre (%d point(s))" % [
-			competence, str(visee.get("id", "")), points
+			competence, visee.id, points
 		]
 	)
 
@@ -234,7 +236,7 @@ func test_qui_peut_fabriquer_quoi() -> void:
 
 	# ⭐⭐⭐ UNE SEULE SOURCE DE VÉRITÉ : la question de l'équipe est exactement l'union de celles de ses
 	# fabricants. C'est ce qui garantit que l'option du camp et la liste déroulée ne peuvent pas diverger.
-	var union: Array[Dictionary] = []
+	var union: Array[FicheArtisanat] = []
 	for fabricant in Artisanat.get_fabricants(membres):
 		for recette in Artisanat.get_recettes_de(fabricant):
 			if not union.has(recette):
@@ -245,13 +247,41 @@ func test_qui_peut_fabriquer_quoi() -> void:
 
 
 ## ==============================================================================
+## 2 ter. LE DOSSIER VIENT DE LA CONFIGURATION — ET VIDE VEUT DIRE « DÉSACTIVÉ »
+## ==============================================================================
+
+## Demande de l'auteur : les recettes sont des `FicheArtisanat` rangées dans un dossier que la PARTIE
+## déclare (`ConfigurationPartie.dossier_artisanat`) ; un dossier VIDE désactive l'artisanat. C'est la seule
+## exception à la règle « vide = tout ce que le moteur propose » : pas de repli sur le code.
+func test_le_dossier_de_la_configuration_fait_le_catalogue() -> void:
+	_debut("Le dossier de la configuration fait les recettes, et un dossier vide désactive l'artisanat")
+	var active := ConfigurationPartie.get_active()
+	var copie := active.duplicate() as ConfigurationPartie
+	ConfigurationPartie.active = copie
+	_verifier(not copie.dossier_artisanat.strip_edges().is_empty(), "La configuration chargée déclare un dossier d'artisanat")
+	var toutes := Artisanat.get_toutes()
+	_verifier(not toutes.is_empty(), "Le dossier déclaré donne le catalogue des recettes")
+	_verifier(Artisanat.get_dossier() == copie.dossier_artisanat.strip_edges(), "Artisanat lit le dossier de la partie")
+	var identifiant := toutes[0].id if not toutes.is_empty() else ""
+
+	copie.dossier_artisanat = ""
+	_egal(Artisanat.get_toutes().size(), 0, "Un dossier vide DÉSACTIVE l'artisanat : aucune recette")
+	_egal(Artisanat.get_fabricants([_perso("Artisan")]).size(), 0, "…et plus personne n'a de recette à fabriquer")
+	_egal(Artisanat.get_recette(identifiant), null, "…aucune recette n'est retrouvée par son identifiant")
+
+	# On rend la configuration du projet intacte.
+	SocleDuProjet.rendre()
+	_fin("Le dossier de la configuration fait les recettes, et un dossier vide désactive l'artisanat")
+
+
+## ==============================================================================
 ## 3. LE GESTE : RÉUSSIR, RATER — ET PAYER DANS LES DEUX CAS
 ## ==============================================================================
 
 func test_un_craft_rate_consomme_quand_meme() -> void:
 	_debut("Un craft raté consomme quand même ses ressources")
 	_isoler_sauvegardes()
-	var ressource := str(GameConstants.RESSOURCES.keys()[0])
+	var ressource := str(Ressources.get_ids()[0])
 	var artisan := _perso("Artisan")
 	var membres: Array[FicheEntite] = [artisan]
 

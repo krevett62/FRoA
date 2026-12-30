@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+
+[resource]
+script = ExtResource("1_competence")
+id = "acrobaties"
+systeme = 1
+nom = "Acrobaties"
+usages = "Eviter les effets d'un piège ou d'un sort visant les réflexes."
+ids = Array[String](["acrobaties"])
+ordre = 20
+caracteristique = "agilite"

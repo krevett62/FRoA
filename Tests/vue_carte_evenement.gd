@@ -70,7 +70,7 @@ func _ready() -> void:
 	)
 
 	# ⭐⭐ L'EMBUSCADE : le message est au journal, et le combat ATTEND qu'on le lance.
-	var embuscade: EvenementVoyage = load("res://Resources/EvenementsVoyage/embuscade.tres")
+	var embuscade: EvenementVoyage = EvenementsVoyage.get_par_id("embuscade")
 	carte.call("_proposer_le_combat", embuscade.rencontre)
 	await get_tree().process_frame
 	_mesurer(carte, "3. PENDANT L'ÉVÈNEMENT — seule « Combattre » doit rester")

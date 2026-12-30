@@ -522,14 +522,14 @@ func test_l_equipement_nomme_ses_emplacements() -> void:
 	# LE MENU, MOT POUR MOT CELUI DU JEU : le nom ET le rang, pris sur `NOMS_SLOTS` et sur ses clés.
 	var attendus: Array = []
 	for slot: int in GameConstants.NOMS_SLOTS:
-		attendus.append([GameConstants.NOMS_SLOTS[slot], slot])
+		attendus.append([Traduction.texte(str(GameConstants.NOMS_SLOTS[slot])), slot])
 	_egal(
 		_mots_et_rangs(monstre, "equipement"), attendus,
 		"⭐⭐⭐⭐ Le menu propose chaque emplacement NOMMÉ avec SON RANG (« Tête:5 ») — la table du jeu, jamais une recopie"
 	)
 	_verifier(
-		not _lisible_par_l_editeur(indices),
-		"⭐ F10 laisse ce champ à l'inspecteur (un objet n'a pas d'éditeur simple) et le DIT, au lieu de deviner"
+		_lisible_par_l_editeur(indices),
+		"⭐ F10 sait éditer un équipement typé : ses clés entières et ses valeurs objets"
 	)
 	_fin(titre)
 

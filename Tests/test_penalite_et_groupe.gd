@@ -118,16 +118,14 @@ func test_la_penalite_ne_touche_que_la_dexterite() -> void:
 
 	# ⭐ LE CATALOGUE RÉPOND : pour CHAQUE compétence connue, la pénalité est celle qu'annonce la
 	# caractéristique — jamais une liste écrite ici.
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
-		var de_dexterite: bool = (
-			str(entree.get("caracteristique", "")) == GameConstants.STAT_DE_DEXTERITE
-		)
+	for fiche_competence in Competences.get_toutes(int(GameState.systeme_de_regles)):
+		var id := fiche_competence.id
+		var de_dexterite: bool = (fiche_competence.caracteristique == GameConstants.STAT_DE_DEXTERITE)
 		_egal(
 			porte.get_penalite_competence(id),
 			penalite if de_dexterite else 0,
 			"« %s » (%s) : pénalité %s" % [
-				id, str(entree.get("caracteristique", "")), "appliquée" if de_dexterite else "nulle"
+				id, fiche_competence.caracteristique, "appliquée" if de_dexterite else "nulle"
 			]
 		)
 		# Et le bonus de compétence recule d'autant — c'est ce que lit le moteur pour juger.

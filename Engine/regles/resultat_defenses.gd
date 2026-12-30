@@ -31,4 +31,4 @@ func a_absorbe() -> bool:
 func get_texte_absorption() -> String:
 	if soins <= 0:
 		return ""
-	return Traduction.texte("Absorbe %d") % soins
+	return Traduction.texte("RESULTAT_TEXTE_ABSORPTION_TEXT") % soins

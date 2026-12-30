@@ -446,7 +446,7 @@ static func formater_le_bonus_contre(bonus: Dictionary) -> String:
 		if montant == 0:
 			continue
 		morceaux.append(
-			Traduction.texte("%s contre %s") % [GameConstants.formater_modificateur(montant), get_nom(str(cle))]
+			Traduction.texte("STATUT_BONUS_CONTRE_TEXT") % [GameConstants.formater_modificateur(montant), get_nom(str(cle))]
 		)
 	return " · ".join(morceaux)
 

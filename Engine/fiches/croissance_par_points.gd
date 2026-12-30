@@ -42,7 +42,9 @@ func get_resume() -> String:
 	if points <= 0 or tous_les <= 0:
 		return ""
 	if tous_les == 1:
-		return Traduction.texte("%d point%s à répartir à chaque niveau") % [points, "s" if points > 1 else ""]
-	return Traduction.texte("%d point%s à répartir tous les %d niveaux") % [
-		points, "s" if points > 1 else "", tous_les,
+		return Traduction.texte("CROISSANCE_RESUME_TEXT") % [
+			points, Traduction.texte("COMMON_PLURIEL_TEXT") if points > 1 else ""
+		]
+	return Traduction.texte("CROISSANCE_RESUME_TEXT_2_2") % [
+		points, Traduction.texte("COMMON_PLURIEL_TEXT") if points > 1 else "", tous_les,
 	]

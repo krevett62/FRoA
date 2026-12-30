@@ -20,6 +20,11 @@ func _debut(nom_test: String) -> void:
 	# (mesuré : test_fatigue passe 8/8 seul et tombait 7 fois dans la suite). Ce n'est pas un masque : un essai
 	# qui veut un autre système le pose APRÈS cette ligne, et les valeurs figées tombent toujours.
 	GameState.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
+	# ⚠️ CE FICHIER ÉPROUVE AUSSI LES CLASSES DU d100 (BARDE, etc.) : sans repli fabriqué par le code, leurs
+	# ressources doivent être lues — on déclare donc les dossiers de tout le projet pour les tests.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 
@@ -922,10 +927,15 @@ func test_onglets_de_la_fiche() -> void:
 		btn_fiche != null and btn_defenses != null and btn_etats != null and etats != null,
 		"Les trois boutons d'onglet et leurs vues existent"
 	)
-	# Les libellés portent les noms voulus (les NOEUDS de la scène, eux, n'ont pas bougé)
-	_verifier(btn_fiche.text == "Caractéristiques", "Premier onglet : %s" % btn_fiche.text)
-	_verifier(btn_defenses.text == "Status", "Deuxième onglet : %s" % btn_defenses.text)
-	_verifier(btn_etats.text == "Sorts & Pouvoirs", "Troisième onglet : %s" % btn_etats.text)
+	# Les libellés portent les noms voulus (les NOEUDS de la scène, eux, n'ont pas bougé). Le `text` d'une
+	# scène porte sa clé sémantique : c'est le serveur de traductions qui rend le libellé affiché, comme le
+	# fait le contrôle quand il se dessine.
+	var premier_onglet := String(TranslationServer.translate(btn_fiche.text))
+	var deuxieme_onglet := String(TranslationServer.translate(btn_defenses.text))
+	var troisieme_onglet := String(TranslationServer.translate(btn_etats.text))
+	_verifier(premier_onglet == "Caractéristiques", "Premier onglet : %s" % premier_onglet)
+	_verifier(deuxieme_onglet == "Status", "Deuxième onglet : %s" % deuxieme_onglet)
+	_verifier(troisieme_onglet == "Sorts & Pouvoirs", "Troisième onglet : %s" % troisieme_onglet)
 	_verifier(btn_fiche.disabled and not btn_defenses.disabled, "L'onglet affiché est celui qui est désactivé")
 
 	btn_defenses.pressed.emit()
@@ -1432,8 +1442,7 @@ func test_le_format_des_competences_et_la_dissimulation() -> void:
 		perso.definir_degre_competence(de_classe, FicheEntite.MAITRISE),
 		"…et on y maîtrise une de ses compétences"
 	)
-	var entree_de_classe := GameConstants.get_entree_competence(de_classe)
-	var nom := str(entree_de_classe.get("nom", de_classe))
+	var nom := GameConstants.get_nom_competence(de_classe)
 	var abrege := GameConstants.get_abrege_stat(
 		GameConstants.get_stat_caracteristique_competence(de_classe)
 	)

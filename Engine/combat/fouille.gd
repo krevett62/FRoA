@@ -170,10 +170,10 @@ static func get_indice_texte(objet) -> String:
 		return placeable.indice
 	match get_type(objet):
 		"PIEGE":
-			return Traduction.texte("quelque chose cloche ici : les dalles ne sonnent pas toutes pareil...")
+			return Traduction.texte("FOUILLE_INDICE_TEXTE_TEXT")
 		"PASSAGE_SECRET":
-			return Traduction.texte("un souffle d'air vient de la pierre, comme si elle n'était pas si pleine...")
-	return Traduction.texte("quelque chose échappe au regard par ici...")
+			return Traduction.texte("FOUILLE_INDICE_TEXTE_TEXT_SOUFFLE_AIR")
+	return Traduction.texte("FOUILLE_INDICE_TEXTE_TEXT_3")
 
 
 ## Ce que l'inspection apprend quand elle réussit (le texte de la donnée, sinon un défaut).
@@ -186,10 +186,10 @@ static func get_description(objet) -> String:
 		return placeable.description_cachee
 	match get_type(objet):
 		"PIEGE":
-			return Traduction.texte("Une dalle piégée ! Des rigoles sombres courent dans la pierre : mieux vaut ne pas marcher dessus.")
+			return Traduction.texte("FOUILLE_DESCRIPTION_TEXT_DALLE_PIEGEE")
 		"PASSAGE_SECRET":
-			return Traduction.texte("Sous la poussière, une fissure court le long de la pierre : c'est un passage secret.")
-	return Traduction.texte("Vous découvrez quelque chose de caché.")
+			return Traduction.texte("FOUILLE_DESCRIPTION_TEXT_SOUS_POUSSIERE")
+	return Traduction.texte("FOUILLE_DESCRIPTION_TEXT_DECOUVREZ_QUELQUE")
 
 
 ## Ce que la carte doit montrer pour une case révélée : une couleur par type, ou null si la
@@ -247,5 +247,8 @@ static func chercher_butin_cache(objet, membres: Array[FicheEntite], regles: Reg
 
 	resultat["trouve"] = true
 	(resultat["phrases"] as Array[String]).append(
-		Traduction.texte("%s découvre une cache dans %s !") % [qui.nom, placeable.nom if not placeable.nom.is_empty() else "l'objet"])
+		Traduction.texte("FOUILLE_BUTIN_CACHE_TEXT") % [
+			qui.nom,
+			placeable.nom if not placeable.nom.is_empty() else Traduction.texte("DONJON_PLACEABLE_SANS_NOM_TEXT")
+		])
 	return resultat

@@ -12,7 +12,7 @@ extends Resource
 ## partie en cours, remplacée par `defaut()` tant que rien n'est chargé.
 
 ## Un nom pour s'y reconnaître : c'est lui qu'afficherait un écran de choix de partie.
-@export var nom_du_jeu: String = Traduction.texte("Partie par défaut")
+@export var nom_du_jeu: String = Traduction.texte("CONFIGURATION_STRING_TEXT")
 
 ## Le système est une donnée de PARTIE (voir GameState.systeme_de_regles) : ce champ n'est qu'un point
 ## de départ, recopié dans la partie par `appliquer()`. Ensuite, c'est GameState qui fait foi.
@@ -56,12 +56,12 @@ extends Resource
 ## (GameConstants.get_jet_caracteristiques_par_defaut).
 @export var jet_caracteristiques: String = ""
 
-## Le dossier de classes de ce jeu — c'est LUI qui fait le catalogue. Vide = les classes du moteur :
-## tout ce que le système propose. Ex. « res://Resources/Classes/mon_jeu » : un jeu par dossier, un
-## seul lu à la fois. Les définitions qu'on y trouve remplacent celles du code.
+## Le dossier de classes de ce jeu — c'est LUI qui fait le catalogue. Un jeu par dossier, un seul lu à la
+## fois : il n'y a plus de repli fabriqué par le code. Ex. « res://Resources/Classes/mon_jeu ».
+## Vide = erreur de configuration signalée (`ConfigurationPartie.defaut()` nomme les dossiers du projet).
 @export var dossier_classes: String = ""
 
-## LE DOSSIER DE RACES DE CE JEU, sur le même principe. Vide = les races du moteur.
+## LE DOSSIER DE RACES DE CE JEU, sur le même principe. Vide = erreur de configuration signalée.
 @export var dossier_races: String = ""
 
 ## Le roster de départ : le CHEMIN d'un dossier de personnages
@@ -77,6 +77,36 @@ extends Resource
 ## Le dossier des rencontres — comme `dossier_monstres`, sans effet en jeu : une partie lit ses
 ## rencontres là où son donjon les nomme. Vide = repli sur `Resources/Encounters`.
 @export var dossier_rencontres: String = ""
+
+## Le dossier des RECETTES D'ARTISANAT de ce jeu (`FicheArtisanat`, sous-dossiers compris). C'est LUI qui
+## fait le catalogue d'atelier — nul autre. VIDE = ARTISANAT DÉSACTIVÉ : aucune recette, aucun fabricant,
+## la section n'apparaît pas au camp. C'est la seule exception à la règle « vide = tout ce que le moteur
+## propose » : l'atelier ne retombe sur aucun dossier du projet, il faut le nommer pour qu'il existe.
+## Ex. « res://Resources/Artisanat/d20 » : un dossier par jeu, un seul lu à la fois.
+@export var dossier_artisanat: String = ""
+
+## Le dossier racine des ÉVÉNEMENTS DE VOYAGE de ce jeu. Il porte deux sous-dossiers :
+##   • `Major/` — les événements automatiques (effets, or, objets, combat…) que les régions déclarent ;
+##   • `Minor/` — les événements de « route calme » (une épreuve de compétence et un gain), tirés par
+##     `Voyage.tirer_evenement_de_route_calme`.
+## Un autre jeu dépose son propre dossier et choisit ainsi SES événements. VIDE = le dossier d20 du projet
+## (`EvenementsVoyage.DOSSIER_DEFAUT`).
+@export var dossier_evenements_voyage: String = ""
+
+## Le dossier des SACREMENTS du temple de ce jeu (`FicheSacrement`, sous-dossiers compris). C'est lui qui
+## fait le catalogue du temple — un dossier nommé mais vide ferme le temple, comme pour l'artisanat.
+## VIDE = le dossier du projet (`ServicesDuTemple.DOSSIER`, `Resources/Sacrements`).
+@export var dossier_sacrements: String = ""
+
+## Le dossier des RESSOURCES DE CAMP de ce jeu (`FicheRessource`, sous-dossiers compris) : c'est lui qui
+## fait le catalogue du bandeau, des marchands, des gains et de l'artisanat. VIDE = le dossier du projet
+## (`Ressources.DOSSIER`, `Resources/Ressources`).
+@export var dossier_ressources: String = ""
+
+## Le dossier des COMPÉTENCES de ce jeu (`FicheCompetence`, sous-dossiers compris). Chaque fiche porte son
+## `systeme` : les menus d'une classe ou d'une race proposent celles de LEUR système. VIDE = le dossier du
+## système de cette configuration (`Competences.get_dossier_par_defaut`).
+@export var dossier_competences: String = ""
 
 ## L'ancien drapeau classique/tactique, gardé pour être LU : les `.tres` portent
 ## `combat_sur_le_plateau = true` ou `false`, écrits avant que le mode n'existe. Il n'est plus exporté
@@ -108,12 +138,14 @@ static func get_active() -> ConfigurationPartie:
 	return active
 
 
-## LE JEU TEL QU'IL EST AUJOURD'HUI : le système et le mode de montée du code, aucun dossier nommé,
-## le roster du système. C'est ce qui répond tant qu'aucune configuration n'a été chargée.
+## LE JEU TEL QU'IL EST AUJOURD'HUI : le système et le mode de montée du code, les dossiers de définitions
+## du projet, le roster du système. C'est ce qui répond tant qu'aucune configuration n'a été chargée.
 static func defaut() -> ConfigurationPartie:
 	var config := ConfigurationPartie.new()
-	config.nom_du_jeu = Traduction.texte("Partie par défaut")
+	config.nom_du_jeu = Traduction.texte("CONFIGURATION_STRING_TEXT")
 	config.systeme_de_regles = GameConstants.SYSTEME_DE_REGLES
+	config.dossier_classes = DefinitionsPersonnage.DOSSIER_CLASSES
+	config.dossier_races = DefinitionsPersonnage.DOSSIER_RACES
 	config.mode_montee = GameConstants.get_mode_montee_par_defaut(config.systeme_de_regles)
 	config.repos_type = GameConstants.REPOS_BASE_TYPE as GameConstants.RestTypeValues
 	config.methode_caracteristiques = GameConstants.get_methode_caracteristiques_par_defaut(
@@ -185,8 +217,8 @@ func get_roster() -> String:
 
 func est_le_defaut() -> bool:
 	return (
-		dossier_classes.is_empty()
-		and dossier_races.is_empty()
+		dossier_classes == DefinitionsPersonnage.DOSSIER_CLASSES
+		and dossier_races == DefinitionsPersonnage.DOSSIER_RACES
 		and roster_de_depart.is_empty()
 	)
 
@@ -206,10 +238,10 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	# DefinitionsPersonnage.get_mode_montee, qui passe par `get_active()`).
 	active = self
 	GameState.systeme_de_regles = systeme_de_regles
-	journal.append(Traduction.texte("Système : %s") % GameConstants.get_nom_systeme(systeme_de_regles))
-	journal.append(Traduction.texte("Montée de niveau : %s") % GameConstants.get_nom_mode_montee(mode_montee))
-	journal.append(Traduction.texte("Repos : %s") % GameConstants.get_nom_repos_type(repos_type))
-	journal.append(Traduction.texte("Création : %s — jet « %s »") % [
+	journal.append(Traduction.texte("CONFIGURATION_APPLIQUER_TEXT_SYSTEME") % GameConstants.get_nom_systeme(systeme_de_regles))
+	journal.append(Traduction.texte("CONFIGURATION_APPLIQUER_TEXT_MONTEE_NIVEAU") % GameConstants.get_nom_mode_montee(mode_montee))
+	journal.append(Traduction.texte("CONFIGURATION_APPLIQUER_TEXT_REPOS") % GameConstants.get_nom_repos_type(repos_type))
+	journal.append(Traduction.texte("CONFIGURATION_APPLIQUER_TEXT_CREATION_JET") % [
 		GameConstants.get_nom_methode_caracteristiques(methode_caracteristiques),
 		jet_caracteristiques
 	])
@@ -220,7 +252,7 @@ func appliquer(avec_le_roster: bool = true) -> Array[String]:
 	if avec_le_roster and GameState.guilde_personnages.is_empty():
 		var roster := get_roster()
 		var charges := GameState.charger_guilde_initiale(roster)
-		journal.append(Traduction.texte("Roster « %s » : %d personnage(s)") % [roster, charges])
+		journal.append(Traduction.texte("CONFIGURATION_APPLIQUER_TEXT_EMPTY") % [roster, charges])
 	return journal
 
 
@@ -251,12 +283,12 @@ func _journal_des_dossiers() -> Array[String]:
 	var systeme := GameState.systeme_de_regles
 	if not dossier_classes.is_empty():
 		var nb := DefinitionsPersonnage.get_classes_du_systeme(systeme).size()
-		lignes.append(Traduction.texte("Classes : %d proposées dans %s") % [nb, dossier_classes])
+		lignes.append(Traduction.texte("CONFIGURATION_JOURNAL_DES_DOSSIERS_TEXT_CLASSES_PROPOSEES") % [nb, dossier_classes])
 		if nb == 0:
 			push_warning("Aucune classe proposée dans %s : le chemin est-il juste ?" % dossier_classes)
 	if not dossier_races.is_empty():
 		var nb_races := DefinitionsPersonnage.get_races_du_systeme(systeme).size()
-		lignes.append(Traduction.texte("Races : %d proposées dans %s") % [nb_races, dossier_races])
+		lignes.append(Traduction.texte("CONFIGURATION_JOURNAL_DES_DOSSIERS_TEXT_RACES_PROPOSEES") % [nb_races, dossier_races])
 		if nb_races == 0:
 			push_warning("Aucune race proposée dans %s : le chemin est-il juste ?" % dossier_races)
 	return lignes

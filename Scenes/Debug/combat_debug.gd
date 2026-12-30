@@ -39,7 +39,7 @@ const DOSSIER_MISSIONS := "res://Resources/Missions"
 const EMPLACEMENTS_SANS_MAXI: int = 999
 ## Nombre d'emplacements quand la carte ne dit rien : point de départ d'un essai sans carte, six par camp.
 const EMPLACEMENTS_SANS_CARTE: int = 6
-const AUCUN := "— aucun —"
+const AUCUN := "COMMON_AUCUN_TIRET_TEXT"
 
 ## Ce que l'essai met de côté (et rend au retour) : la partie en cours ne doit pas bouger.
 static var _slot_mis_de_cote: Variant = null
@@ -232,14 +232,14 @@ func _construire_interface() -> void:
 	droite.add_theme_constant_override("separation", 4)
 	colonnes.add_child(droite)
 
-	_titre(gauche, Traduction.texte("CONFIGURATION (système, classes, races, roster, monstres)"))
+	_titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_CONFIGURATION_SYSTEM"))
 	_choix_systeme = _liste(gauche, 250.0)
 
 	# MODE DE L'ESSAI : celui de la configuration par défaut, ou l'un des trois choisi ici pour un
 	# essai (le combat d'armée du mode TACTIQUE se teste par cette liste).
-	_titre(gauche, Traduction.texte("MODE DE L'ESSAI (celui de la configuration, ou celui qu'on teste)"))
+	_titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_MODE_ESSAI"))
 	_choix_mode = _liste(gauche, 430.0)
-	_choix_mode.add_item(Traduction.texte("Selon la configuration"))
+	_choix_mode.add_item(Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_SELON_CONFIGURATION"))
 	_choix_mode.set_item_metadata(0, -1)
 	for mode in [
 		GameConstants.ModeDeCombat.CLASSIQUE,
@@ -259,15 +259,15 @@ func _construire_interface() -> void:
 
 	# Mission de l'essai : « — aucune — » pour un essai ordinaire, sinon l'essai joue la carte et les
 	# deux camps de cette mission (voir `_la_mission_choisie`).
-	_titre_mission = _titre(gauche, Traduction.texte("MISSION (elle apporte sa carte, ses deux camps et son objectif)"))
+	_titre_mission = _titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_MISSION_APPORTE"))
 	_choix_mission = _liste(gauche, 430.0)
 
 	# Carte de niveau : une carte PEINTE, avec ses places, ses ennemis et son plateau. Choisie, elle
 	# décide du NOMBRE d'emplacements des deux camps.
-	_titre_carte = _titre(gauche, Traduction.texte("CARTE (elle donne ses places, ses ennemis et son plateau)"))
+	_titre_carte = _titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_CARTE_DONNE"))
 	_choix_carte = _liste(gauche, 430.0)
 
-	_titre(gauche, Traduction.texte("RENCONTRE (garnit les emplacements d'un coup)"))
+	_titre(gauche, Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_RENCONTRE_GARNIT"))
 	var ligne_rencontre := HBoxContainer.new()
 	ligne_rencontre.add_theme_constant_override("separation", 6)
 	gauche.add_child(ligne_rencontre)
@@ -282,7 +282,7 @@ func _construire_interface() -> void:
 	titre_equipe.add_theme_constant_override("separation", 8)
 	gauche.add_child(titre_equipe)
 	var mot_equipe := Label.new()
-	mot_equipe.text = Traduction.texte("ÉQUIPE")
+	mot_equipe.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_EQUIPE")
 	titre_equipe.add_child(mot_equipe)
 	_spin_joueurs = SpinBox.new()
 	_spin_joueurs.max_value = EMPLACEMENTS_SANS_MAXI
@@ -306,10 +306,10 @@ func _construire_interface() -> void:
 		# LA CASE « NOMBRE » : combien de créatures de cette fiche se rangent sous le même pion (combat
 		# d'armée du mode tactique). Le libellé et le compteur se cachent hors de ce mode.
 		var etiquette_nombre := Label.new()
-		etiquette_nombre.text = "Nb"
+		etiquette_nombre.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_NB")
 		etiquette_nombre.custom_minimum_size = Vector2(26, 0)
 		etiquette_nombre.tooltip_text = Traduction.texte(
-			"Nombre de créatures regroupées sous ce pion (mode tactique)"
+			"DEBUG_COMBAT_INTERFACE_TIP"
 		)
 		ligne.add_child(etiquette_nombre)
 		_etiquettes_nombre_joueur.append(etiquette_nombre)
@@ -319,7 +319,7 @@ func _construire_interface() -> void:
 		nombre.value = 1
 		nombre.custom_minimum_size = Vector2(62, 0)
 		nombre.tooltip_text = Traduction.texte(
-			"Nombre de créatures regroupées sous ce pion (mode tactique)"
+			"DEBUG_COMBAT_INTERFACE_TIP"
 		)
 		ligne.add_child(nombre)
 		_nombres_joueur.append(nombre)
@@ -331,23 +331,23 @@ func _construire_interface() -> void:
 	ligne_sorts.add_theme_constant_override("separation", 8)
 	gauche.add_child(ligne_sorts)
 	var mot_sorts := Label.new()
-	mot_sorts.text = Traduction.texte("Sorts de l'arène :")
+	mot_sorts.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_SORTS_ARENE")
 	ligne_sorts.add_child(mot_sorts)
 	btn_preparer_sorts = Button.new()
 	btn_preparer_sorts.name = "BtnPreparerSorts"
-	btn_preparer_sorts.text = Traduction.texte("Préparer les sorts")
+	btn_preparer_sorts.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_PREPARER_SORTS")
 	btn_preparer_sorts.focus_mode = Control.FOCUS_NONE
 	btn_preparer_sorts.tooltip_text = Traduction.texte(
-		"Choisir les sorts préparés par les lanceurs des emplacements de gauche (uniquement pour l'essai)."
+		"DEBUG_COMBAT_INTERFACE_TIP_CHOISIR_SORTS"
 	)
 	btn_preparer_sorts.pressed.connect(_sur_bouton_preparation_sorts)
 	ligne_sorts.add_child(btn_preparer_sorts)
 	btn_reposer = Button.new()
 	btn_reposer.name = "BtnReposArene"
-	btn_reposer.text = Traduction.texte("Se reposer (mémoriser)")
+	btn_reposer.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_REPOSER_MEMORISER")
 	btn_reposer.focus_mode = Control.FOCUS_NONE
 	btn_reposer.tooltip_text = Traduction.texte(
-		"Appliquer la liste de sorts préparée et rendre les réserves des fiches de gauche (uniquement pour l'essai)."
+		"DEBUG_COMBAT_INTERFACE_TIP_APPLIQUER_LISTE"
 	)
 	btn_reposer.pressed.connect(_sur_bouton_repos)
 	ligne_sorts.add_child(btn_reposer)
@@ -357,7 +357,7 @@ func _construire_interface() -> void:
 	titre_monstres.add_theme_constant_override("separation", 8)
 	droite.add_child(titre_monstres)
 	var mot_monstres := Label.new()
-	mot_monstres.text = "MONSTRES"
+	mot_monstres.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_MONSTRES")
 	titre_monstres.add_child(mot_monstres)
 	_spin_monstres = SpinBox.new()
 	_spin_monstres.max_value = EMPLACEMENTS_SANS_MAXI
@@ -370,7 +370,7 @@ func _construire_interface() -> void:
 
 	droite.add_child(HSeparator.new())
 	var lancer := Button.new()
-	lancer.text = Traduction.texte("LANCER LE COMBAT")
+	lancer.text = Traduction.texte("DEBUG_COMBAT_INTERFACE_TEXT_LANCER_COMBAT")
 	lancer.custom_minimum_size = Vector2(0, 40)
 	lancer.pressed.connect(_lancer)
 	droite.add_child(lancer)
@@ -417,10 +417,10 @@ func _construire_interface() -> void:
 ## Changer le sélecteur de système rebâtit la fiche sans la rouvrir, d'où ce bouton.
 func _bouton_fiche(parent: Node, liste: OptionButton) -> Button:
 	var bouton := Button.new()
-	bouton.text = "Fiche"
+	bouton.text = Traduction.texte("DEBUG_COMBAT_BOUTON_FICHE_TEXT")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.custom_minimum_size = Vector2(58, 0)
-	bouton.tooltip_text = Traduction.texte("Ouvrir la fiche de ce qui est choisi ici")
+	bouton.tooltip_text = Traduction.texte("DEBUG_COMBAT_BOUTON_FICHE_TIP")
 	bouton.pressed.connect(_sur_bouton_fiche.bind(liste))
 	parent.add_child(bouton)
 	return bouton
@@ -434,10 +434,10 @@ func _sur_bouton_fiche(liste: OptionButton) -> void:
 ## capacités et leur coût, dissimulation) — c'est cette fiche préparée que l'essai engagera.
 func _bouton_atelier(parent: Node, liste: OptionButton) -> Button:
 	var bouton := Button.new()
-	bouton.text = Traduction.texte("Préparer")
+	bouton.text = Traduction.texte("DEBUG_COMBAT_BOUTON_ATELIER_TEXT")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.custom_minimum_size = Vector2(76, 0)
-	bouton.tooltip_text = Traduction.texte("Régler l'équipement, le sac, les capacités et la dissimulation de cette fiche")
+	bouton.tooltip_text = Traduction.texte("DEBUG_COMBAT_BOUTON_ATELIER_TIP")
 	bouton.pressed.connect(_sur_bouton_atelier.bind(liste))
 	parent.add_child(bouton)
 	return bouton
@@ -448,10 +448,13 @@ func _sur_bouton_atelier(liste: OptionButton) -> void:
 		return
 	var fiche := _fiche_preparee(liste)
 	if fiche == null:
-		_message.text = Traduction.texte("Choisissez d'abord une fiche sur cette ligne.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_CHOISISSEZ_ABORD")
 		return
-	atelier.ouvrir(fiche, Traduction.texte("Atelier — %s   (%s, emplacement %d)") % [
-		fiche.nom, Traduction.texte("équipe") if _cle_de_la_ligne(liste).begins_with("j") else "monstres",
+	atelier.ouvrir(fiche, Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_ATELIER_EMPLACEMENT") % [
+		fiche.nom,
+		Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_EQUIPE")
+		if _cle_de_la_ligne(liste).begins_with("j")
+		else Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_ATELIER_TEXT_MONSTRES"),
 		int(_cle_de_la_ligne(liste).substr(1)) + 1
 	])
 
@@ -475,15 +478,15 @@ func _sur_bouton_preparation_sorts() -> void:
 		return
 	var fiches := _fiches_preparees_des_joueurs()
 	if fiches.is_empty():
-		_message.text = Traduction.texte("Choisissez d'abord au moins une fiche dans la colonne de gauche.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_EMPTY")
 		return
-	if not popup_preparation.ouvrir(fiches, Traduction.texte("arène de mise au point")):
+	if not popup_preparation.ouvrir(fiches, Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_ARENE_MISE")):
 		_message.text = Traduction.texte(
-			"Personne à préparer ici : il faut une fiche dont la classe exige la mémorisation des sorts."
+			"DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_PERSONNE_PREPARER"
 		)
 		return
 	_message.text = Traduction.texte(
-		"Préparation des sorts ouverte : la liste choisie s'appliquera au prochain repos de l'arène."
+		"DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_PREPARATION_SORTS"
 	)
 
 
@@ -493,7 +496,7 @@ func _sur_bouton_preparation_sorts() -> void:
 func _sur_bouton_repos() -> void:
 	var fiches := _fiches_preparees_des_joueurs()
 	if fiches.is_empty():
-		_message.text = Traduction.texte("Choisissez d'abord au moins une fiche dans la colonne de gauche.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_EMPTY")
 		return
 	var resultat := Repos.reposer(QualiteRepos.camp(), fiches, 0)
 	if not bool(resultat.get("succes", false)):
@@ -501,13 +504,13 @@ func _sur_bouton_repos() -> void:
 		return
 	var morceaux := PackedStringArray()
 	morceaux.append(Traduction.texte(
-		"Repos d'arène : la préparation des sorts est appliquée aux fiches de gauche (essai seulement)."
+		"DEBUG_COMBAT_SUR_BOUTON_REPOS_TEXT_REPOS_ARENE"
 	))
 	for ligne in resultat.get("logs", []):
 		morceaux.append(str(ligne))
 	_message.text = "\n".join(morceaux)
 	if popup_preparation != null and popup_preparation.visible:
-		popup_preparation.ouvrir(fiches, Traduction.texte("arène de mise au point"))
+		popup_preparation.ouvrir(fiches, Traduction.texte("DEBUG_COMBAT_SUR_BOUTON_PREPARATION_SORTS_TEXT_ARENE_MISE"))
 
 
 ## La fiche que l'essai engagera, et que l'atelier règle : construite UNE fois par ligne (copie du
@@ -622,7 +625,7 @@ func _rejouer_la_preparation(source: FicheEntite, cible: FicheEntite) -> void:
 	cible.ai_bit = source.ai_bit
 	cible.ai_block = source.ai_block.duplicate(true)
 	if not refuses.is_empty():
-		_message.text = Traduction.texte("Niveau changé — pièce(s) refusée(s) à ce niveau : %s") % ", ".join(refuses)
+		_message.text = Traduction.texte("DEBUG_COMBAT_REJOUER_LA_PREPARATION_TEXT") % ", ".join(refuses)
 
 
 ## La clé d'un emplacement dans la mémoire de l'arène — « j0 »…« j5 » pour l'équipe, « m0 »…« m4 »
@@ -730,7 +733,7 @@ func _ligne_monstre(parent: Node, index: int) -> void:
 ## Champion, Boss). Ne DESCEND jamais : demander un niveau plus bas ne déshabille pas une fiche montée.
 func _selecteur_de_niveau(parent: Node) -> SpinBox:
 	var etiquette := Label.new()
-	etiquette.text = "Niv"
+	etiquette.text = Traduction.texte("COMMON_NIV_TEXT")
 	etiquette.custom_minimum_size = Vector2(26, 0)
 	parent.add_child(etiquette)
 
@@ -740,7 +743,7 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 1
 	niveau.custom_minimum_size = Vector2(58, 0)
-	niveau.tooltip_text = Traduction.texte("Niveau visé : l'arène y amène le combattant (jamais vers le bas)")
+	niveau.tooltip_text = Traduction.texte("DEBUG_COMBAT_SELECTEUR_DE_NIVEAU_TIP")
 	parent.add_child(niveau)
 	return niveau
 
@@ -755,8 +758,8 @@ func _selecteur_de_niveau(parent: Node) -> SpinBox:
 ## C'est la configuration qu'il faut choisir, pas seulement le système : les définitions de classes et
 ## de races sont lues dans les dossiers qu'elle nomme (`DefinitionsPersonnage.definir_dossiers_du_jeu`,
 ## appelé par `ConfigurationPartie.appliquer`). N'écrire que `GameState.systeme_de_regles` testait du
-## d100 avec les dossiers d20, et le moteur retombait sur les classes construites EN CODE
-## (`_fabriquer_classe`).
+## d100 avec les dossiers d20, et le moteur retombait sur des classes construites EN CODE — les
+## ressources des dossiers configurés sont désormais la seule source.
 var _configurations: Array[String] = []
 
 ## La configuration ACTIVE de la partie, mise de côté à l'entrée et rendue à la sortie :
@@ -871,7 +874,7 @@ func _remplir_joueurs() -> void:
 	for liste in _choix_joueur:
 		var garde: int = maxi(0, liste.selected)
 		liste.clear()
-		liste.add_item(AUCUN)
+		liste.add_item(Traduction.texte(AUCUN))
 		liste.set_item_metadata(0, "")
 		for chemin in chemins:
 			liste.add_item(_libelle_fiche(chemin))
@@ -928,7 +931,7 @@ func _remplir_monstres() -> void:
 	for liste in _choix_monstre:
 		var garde: int = liste.selected
 		liste.clear()
-		liste.add_item(AUCUN)
+		liste.add_item(Traduction.texte(AUCUN))
 		liste.set_item_metadata(0, "")
 		for chemin in du_systeme:
 			liste.add_item(_libelle_fiche(chemin))
@@ -954,7 +957,7 @@ func _remplir_tables() -> void:
 			_choix_table.add_item("%s  (%s)" % [
 				chemin.get_file().get_basename(), _dossier_de(chemin)
 			])
-	_choix_table.add_item(AUCUN)
+	_choix_table.add_item(Traduction.texte(AUCUN))
 	_choix_table.selected = 0
 	_remplir_entrees()
 
@@ -971,10 +974,10 @@ func _remplir_entrees() -> void:
 	_choix_entree.clear()
 	var index: int = _choix_table.selected
 	if index < 0 or index >= _tables.size():
-		_choix_entree.add_item(AUCUN)
+		_choix_entree.add_item(Traduction.texte(AUCUN))
 		_choix_entree.selected = 0
 		return
-	_choix_entree.add_item(Traduction.texte("— au hasard —"))
+	_choix_entree.add_item(Traduction.texte("DEBUG_COMBAT_ENTREES_TEXT"))
 	for entree in _tables[index].rencontres_possibles:
 		_choix_entree.add_item(_libelle_entree(entree))
 	_choix_entree.selected = 0
@@ -1056,7 +1059,7 @@ func _sur_entree_choisie(index: int) -> void:
 		# « au hasard » : le tirage de la table, qui compose une rencontre complète
 		var tirage: Array[Dictionary] = table.tirer_rencontre(0)
 		groupes = tirage
-		libelle = Traduction.texte("tirage de %s (%d groupe(s))") % [
+		libelle = Traduction.texte("DEBUG_COMBAT_SUR_ENTREE_CHOISIE_TEXT_INDEX") % [
 			_choix_table.get_item_text(index_table), tirage.size()
 		]
 	else:
@@ -1066,7 +1069,7 @@ func _sur_entree_choisie(index: int) -> void:
 
 	_vider_monstres()
 	_garnir_monstres(groupes)
-	_message.text = Traduction.texte("Rencontre chargée : %s") % libelle
+	_message.text = Traduction.texte("DEBUG_COMBAT_SUR_ENTREE_CHOISIE_TEXT_RENCONTRE_CHARGEE") % libelle
 
 
 func _garnir_monstres(groupes: Array) -> void:
@@ -1285,21 +1288,21 @@ func _poser_les_bornes(boite: SpinBox, minimum: int, valeur: int) -> void:
 func _phrase_du_mode(mode: int) -> String:
 	if mode == GameConstants.ModeDeCombat.TACTIQUE:
 		return Traduction.texte(
-			"Mode %s : combat d'armée — les unités sont groupées sous un même pion, avec leur nombre."
+			"DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_COMBAT"
 		) % GameConstants.nom_du_mode(mode)
 	if _une_carte_est_choisie():
-		return Traduction.texte("Mode %s — la carte de niveau décide : %d place(s) pour l'équipe, %d ennemi(s) sur le plateau.") % [
+		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_CARTE") % [
 			GameConstants.nom_du_mode(mode), _places_de_la_carte(), _ennemis_de_la_carte()
 		]
 	if _une_mission_est_choisie():
-		return Traduction.texte("Mode %s — imposé par la mission, qui apporte sa carte, ses deux camps et son objectif.") % (
+		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_IMPOSE") % (
 			GameConstants.nom_du_mode(mode)
 		)
 	if GameConstants.les_plafonds_tombent(mode):
-		return Traduction.texte("Mode %s : les quantités se règlent librement (départ à %d par camp, sans maximum).") % [
+		return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_QUANTITES") % [
 			GameConstants.nom_du_mode(mode), _depart_des_joueurs()
 		]
-	return Traduction.texte("Mode %s : %d monstres et %d héros au plus, sans réglage possible.") % [
+	return Traduction.texte("DEBUG_COMBAT_PHRASE_DU_MODE_TEXT_MODE_MONSTRES") % [
 		GameConstants.nom_du_mode(mode),
 		GameConstants.PLAFOND_DE_MONSTRES,
 		GameConstants.PLAFOND_DE_LA_TROUPE,
@@ -1397,9 +1400,9 @@ func _remplir_l_ecran() -> void:
 	# garnies. Ne rien regarnir après elle, `_remplir_*` VIDE sa liste avant de la remplir et effacerait
 	# ce que la reprise vient de reposer.
 	if restaurer_les_choix():
-		_message.text = Traduction.texte("Vos choix du dernier essai sont repris — changez ce que vous voulez, puis lancez.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_ECRAN_TEXT_VOS_CHOIX")
 	else:
-		_message.text = Traduction.texte("Choisissez les deux camps, puis lancez : le combat s'ouvre et vous reviendrez ici.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_ECRAN_TEXT_SINON")
 	# Sauf quand la carte vient d'être choisie : elle passe alors par-dessus la reprise, une seule fois
 	# (voir `_carte_a_preter`).
 	if _carte_a_preter:
@@ -1435,7 +1438,7 @@ func _remplir_missions() -> void:
 	if _choix_mission == null:
 		return
 	_choix_mission.clear()
-	_choix_mission.add_item(AUCUN)
+	_choix_mission.add_item(Traduction.texte(AUCUN))
 	_choix_mission.set_item_metadata(0, "")
 	_missions = GameConstants.fichiers_de(DOSSIER_MISSIONS)
 	for chemin in _missions:
@@ -1563,7 +1566,7 @@ func _remplir_cartes() -> void:
 	if _choix_carte == null:
 		return
 	_choix_carte.clear()
-	_choix_carte.add_item(AUCUN)
+	_choix_carte.add_item(Traduction.texte(AUCUN))
 	_choix_carte.set_item_metadata(0, "")
 	_cartes = CarteStrategique.cartes_disponibles()
 	for chemin in _cartes:
@@ -1663,7 +1666,7 @@ func preparer_l_essai() -> bool:
 	var mission := _la_mission_choisie()
 	var joueurs := _joueurs_choisis()
 	if joueurs.is_empty():
-		_message.text = Traduction.texte("Choisissez au moins un personnage (colonne de gauche).")
+		_message.text = Traduction.texte("DEBUG_COMBAT_ESSAI_TEXT_EMPTY")
 		return false
 	# Quand une mission est choisie, les monstres viennent d'elle : elle apporte ses groupes d'en face, inutile
 	# donc d'exiger des emplacements garnis. La TROUPE reste obligatoire : `GameState.lancer_combat` refuse un
@@ -1685,10 +1688,10 @@ func preparer_l_essai() -> bool:
 			mission.ennemis = rencontre
 			mission.unites = [] as Array[Dictionary]
 	if mission == null and rencontre.is_empty():
-		_message.text = Traduction.texte("Choisissez au moins un monstre (colonne de droite).")
+		_message.text = Traduction.texte("DEBUG_COMBAT_ESSAI_TEXT_CHOISISSEZ_MOINS")
 		return false
 	if GameState.equipes.size() >= GameConstants.MAX_EQUIPES:
-		_message.text = Traduction.texte("Trop d'équipes en jeu : terminez d'abord un essai en cours.")
+		_message.text = Traduction.texte("DEBUG_COMBAT_ESSAI_TEXT_TROP_EQUIPES")
 		return false
 
 	GameState.systeme_de_regles = int(
@@ -1698,7 +1701,7 @@ func preparer_l_essai() -> bool:
 	# une mission entre en jeu. Un essai ordinaire EFFACE celle d'un essai précédent.
 	GameState.mission_en_cours = mission
 	_mettre_de_cote()
-	var equipe := GameState.creer_equipe(Traduction.texte("Essai (mise au point)"))
+	var equipe := GameState.creer_equipe(Traduction.texte("DEBUG_COMBAT_ESSAI_TEXT_ESSAI_MISE"))
 	_equipe_d_essai = equipe
 	for fiche in joueurs:
 		GameState.ajouter_membre(equipe, fiche)
@@ -1861,7 +1864,7 @@ func _libelle_entree(entree: Dictionary) -> String:
 	var detail := " + ".join(creatures)
 	var nom: String = str(entree.get("nom", "")).strip_edges()
 	if nom.is_empty():
-		return detail if not detail.is_empty() else "rencontre"
+		return detail if not detail.is_empty() else Traduction.texte("DEBUG_COMBAT_ENTREE_TEXT_RENCONTRE")
 	return "%s — %s" % [nom, detail] if not detail.is_empty() else nom
 
 

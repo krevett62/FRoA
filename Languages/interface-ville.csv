@@ -1,438 +1,486 @@
 keys,fr
-"
-
-⚠️ Tout ce qu'il porte est perdu avec lui : équipement, sac et objets.","
+ARTISANAT_GET_NOM_TEXT,cette recette
+ARTISANAT_TENTER_TEXT_AUCUNE_RECETTE,Aucune recette à fabriquer.
+ARTISANAT_TENTER_TEXT_AUCUN_SYSTEME,Aucun système de règles pour jeter le dé.
+ARTISANAT_TENTER_TEXT_DEBLOQUEE,%s ne connaît pas encore %s.
+ARTISANAT_TENTER_TEXT_MANQUE_QUOI,Il manque de quoi fabriquer %s (%s).
+ARTISANAT_TENTER_TEXT_RATE_MATERIEL,"%s rate %s — et le matériel est perdu.
+%s"
+ARTISANAT_TENTER_TEXT_REUSSIT,"%s réussit %s.
+%s"
+ARTISANAT_TEXTE_COUT_TEXT_ENTREE_RECETTE,%d ? (entrée de recette invalide)
+ARTISANAT_TEXTE_COUT_TEXT_INTROUVABLE,« %s » (introuvable)
+AUBERGE_DORMIR_TEXT,"
+Vous vous réveillez : %s."
+AUBERGE_DORMIR_TEXT_2,Payer et dormir
+AUBERGE_INSTALLER_LA_PREPARATION_TIP,Préparer les sorts de l'équipe pour la sortie.
+AUBERGE_INTRO_TEXT,Une nuit ici remet l'équipe d'aplomb. Le prix se paie par personne.
+AUBERGE_MEMBRES_TEXT,À héberger
+AUBERGE_MEMBRES_TEXT_EMPTY,Aucune équipe à l'auberge. Ramène une expédition ou choisis une équipe au hub.
+AUBERGE_MEMBRES_TEXT_HEBERGER,À héberger (%d)
+AUBERGE_PRIX_TEXT, — il manque %d po
+AUBERGE_QUALITES_TEXT,Services de la maison
+AUBERGE_READY_TITLE_AUBERGE,Auberge — %s
+AUBERGE_READY_TITLE_AUBERGE_SANGLIER,Auberge du Sanglier Endormi
+AUBERGE_SORTS_TEXT,Personne n'a de sorts à préparer dans cette équipe.
+BACKGROUND_IDENTIFIANTS_DES_DONS_TEXT,Sans passé
+BOUTIQUE_ACHETER_TEXT_ACHETE_PO,%s : acheté pour %d po.
+BOUTIQUE_ACHETER_TEXT_COUT,%s n'est pas à vendre.
+BOUTIQUE_ACHETER_TEXT_EN_RAYON,%s n'est plus en rayon.
+BOUTIQUE_ACHETER_TEXT_OR_DISPONIBLE,Il manque %d po pour %s.
+BOUTIQUE_METTRE_A_JOUR_TEXT,%s : nouveau rayon.
+BOUTIQUE_VENDRE_TEXT_DE_L_OR,%s n'a plus de quoi payer %s (%d po).
+BOUTIQUE_VENDRE_TEXT_GAIN,%s ne vaut rien à ses yeux.
+BOUTIQUE_VENDRE_TEXT_MARCHAND,Le marchand
+BOUTIQUE_VENDRE_TEXT_RACHETE_GENRE,%s ne rachète pas ce genre d'objet (%s).
+BOUTIQUE_VENDRE_TEXT_RACHETE_RIEN,%s ne rachète rien.
+BOUTIQUE_VENDRE_TEXT_REVEND,%s ne se revend pas.
+BOUTIQUE_VENDRE_TEXT_VENDU_PO,%s : vendu pour %d po.
+CARTE_HEROS_INFOBULLE_EFFETS_TIP_EMPTY,%s : aucun état en cours
+CARTE_HEROS_INFOBULLE_EFFETS_TIP_ETATS_COURS,%s — états en cours :
+CARTE_HEROS_PASTILLES_TEXT,%d autre(s) état(s) — voir la fiche
+CARTE_HEROS_TEXTE_DES_PV_TEXT, (+%d temp.)
+CLASSE_ALL_TEXT,Toutes les classes
+CLASSE_ALYS_TEXT,Alys (Chasseur)
+CLASSE_BARBARE_TEXT,Barbare
+CLASSE_BARDE_TEXT,Barde
+CLASSE_BISHOP_TEXT,Bishop
+CLASSE_BOSS_TEXT,Boss
+CLASSE_CASTER_TEXT,Caster
+CLASSE_CHAMPION_TEXT,Champion
+CLASSE_CHAZ_TEXT,Protecteur
+CLASSE_CLERC_TEXT,Clerc
+CLASSE_DEMI_TEXT,Demi (Androïde de support)
+CLASSE_DRUIDE_TEXT,Druide
+CLASSE_ELITE_TEXT,Elite
+CLASSE_GRYZ_TEXT,Gryz (Colosse)
+CLASSE_GUERRIER_TEXT,Guerrier
+CLASSE_HAHN_TEXT,Hahn (Erudit)
+CLASSE_KYRA_TEXT,Kyra (Esper)
+CLASSE_MAGE_TEXT,Mage
+CLASSE_MINION_TEXT,Minion
+CLASSE_MOINE_TEXT,Moine
+CLASSE_MONSTRE_TEXT,Monstre
+CLASSE_NINJA_TEXT,Ninja
+CLASSE_PALADIN_TEXT,Paladin
+CLASSE_RAJA_TEXT,Raja (Prêtre)
+CLASSE_RESUME_TEXT_4, (mémorisation)
+CLASSE_RESUME_TEXT_ATTAQUE,attaque %s
+CLASSE_RESUME_TEXT_ATTAQUES_MAXIMUM,jusqu'à %d attaques
+CLASSE_RESUME_TEXT_COMPETENCES,compétences 
+CLASSE_RESUME_TEXT_D20,règles 
+CLASSE_RESUME_TEXT_DE_VIE,%s · dé de vie %s
+CLASSE_RESUME_TEXT_LANCEUR,magie à mana
+CLASSE_RESUME_TEXT_MAGIE_EMPLACEMENTS,magie à emplacements
+CLASSE_RESUME_TEXT_MAGIE_MIXTE,magie mixte
+CLASSE_RESUME_TEXT_NIVEAU_MAX,niveau max %d
+CLASSE_RESUME_TEXT_PAR_SA_VOIE,magie par sa voie
+CLASSE_RESUME_TEXT_PREREQUIS,prérequis 
+CLASSE_RESUME_TEXT_SAUVEGARDE,sauvegarde 
+CLASSE_RESUME_TEXT_SINON,pas de magie
+CLASSE_RIKA_TEXT,Rika (Danse-lame)
+CLASSE_RODEUR_TEXT,Rôdeur
+CLASSE_RUNE_TEXT,Rune (Mage)
+CLASSE_SAMURAI_TEXT,Samouraï
+CLASSE_SORCIER_TEXT,Sorcier
+CLASSE_VOLEUR_TEXT,Voleur
+CLASSE_WREN_TEXT,Wren (Machine de combat)
+COMPETENCES_CASE_EXPERTISE_TIP,Toutes les expertises de ta classe sont déjà prises
+COMPETENCES_CASE_TIP_PASSE_TE,Ton passé te l'a apprise : elle ne se décoche pas
+COMPETENCES_ETAT_TEXT_COMPETENCES_CHOISIR,Compétences à choisir : %d sur %d  ·  %s laisse en entraîner %d (tu peux les garder pour plus tard).
+COMPETENCES_ETAT_TEXT_EDITION_3,Points à répartir : %d sur %d  ·  %s en donne %d par niveau (quatre fois plus au premier).
+COMPETENCES_ETAT_TEXT_ENSEIGNE_AUCUN,%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance.
+COMPETENCES_ETAT_TEXT_EXPERTISES,  ·  Expertises à choisir : %d sur %d.
+COMPETENCES_ETAT_TEXT_LAISSE_CHOISIR,%s ne laisse choisir aucune compétence : il ne reste que les bonus de naissance.
+COMPETENCES_ETAT_TEXT_PERSONNAGE_CLASSE,Ce personnage n'a pas de classe : aucune compétence à distribuer.
+COMPETENCES_LIGNE_TEXT_DEFAUT,maîtrisée
+COMPETENCES_LIGNE_TEXT_EDITION_4,entraînée
+COMPETENCES_LIGNE_TEXT_EXPERTISES_ACCORDEES,expertise
+COMPETENCES_RAFRAICHIR_TIP,Ta classe ne l'enseigne pas
+COMPETENCES_TITLE_TEXT,Compétences
+CONTRATS_ANNONCE_TEXT_DELAI,%d h de délai
+CONTRATS_BLOC_D_UNE_QUETE_TEXT,Aucun objectif à cet contrat.
+CONTRATS_BOUTON_TIP,"Les contrats du lieu : ce qu'on peut prendre, ce qui est en cours."
+CONTRATS_ENTETE_D_UNE_QUETE_TEXT_ABANDONNER_QUETE,"Abandonner : la quête retourne au tableau, sa progression est perdue."
+CONTRATS_ENTETE_D_UNE_QUETE_TEXT_RENDRE_QUETE,Rendre la quête et recevoir ce qu'elle paie.
+CONTRATS_LABEL_COMPTE_TEXT,%d en cours · %d à prendre · %d au passé
+CONTRATS_LABEL_TITRE_TITLE_EMPTY,Contrats — %s
+CONTRATS_LIGNE_D_UNE_PROPOSITION_TIP,Prendre ce contrat.
+CONTRATS_RECOMPENSE_TEXT,★ %s passe au niveau %d !
+CONTRATS_TEXTE_AUCUNE_PROPOSITION,Aucun contrat ne vous attend ici.
+CONTRATS_TEXTE_BOUTON,Contrats…
+CONTRATS_TEXTE_RIEN_EN_COURS,Aucune quête en cours.
+CONTRATS_TEXTE_RIEN_FINI,Rien d'accompli ni de manqué pour l'instant.
+CONTRATS_TITRE_A_PRENDRE,À PRENDRE
+CONTRATS_TITRE_EN_COURS,EN COURS
+CONTRATS_TITRE_FINIES,ACCOMPLIES ET MANQUÉES
+ENTRAINEMENT_ACTUALISER_UI_TEXT_DEFAUT,Caractéristiques fixées par la classe : aucune répartition
+ENTRAINEMENT_ACTUALISER_UI_TEXT_REPARTITION,Points bonus à répartir : %d
+ENTRAINEMENT_ACTUALISER_UI_TEXT_TIRAGE,Caractéristiques tirées (%s) : aucune répartition
+ENTRAINEMENT_DETAIL_GUILDE_TEXT_OR_PO,"%s
+Or : %d po — %s"
+ENTRAINEMENT_DETAIL_GUILDE_TEXT_PRET_ENTRAINER,Prêt à s'entraîner.
+ENTRAINEMENT_DETAIL_GUILDE_TEXT_SELECTIONNE_AVENTURI,Sélectionne un aventurier pour l'entraîner.
+ENTRAINEMENT_ENTRAINER_TEXT,Points de compétence
+ENTRAINEMENT_GUILDE_TEXT_EMPTY,Aucun aventurier : engage la première recrue.
+ENTRAINEMENT_GUILDE_TEXT_NIV,%s — %s niv. %d
+ENTRAINEMENT_GUILDE_TEXT_PERSONNE_ENTRAINER,Personne à entraîner : les équipes sur le terrain ne sont pas ici.
+ENTRAINEMENT_INFOS_CLASSE_TEXT_EMPTY,Caractéristiques de la classe : %s
+ENTRAINEMENT_INFOS_CLASSE_TEXT_INTERDIT_RACE,Interdit à cette race (règle de sa race)
+ENTRAINEMENT_INFOS_CLASSE_TEXT_PREREQUIS,Prérequis : %s
+ENTRAINEMENT_INFOS_CLASSE_TEXT_PROGRESSION,Progression : %s
+ENTRAINEMENT_INPUT_NOM_PLACEHOLDER,Nouveau nom...
+ENTRAINEMENT_LIMITE_ROSTER_TEXT,Aventuriers dans la guilde : %d / %d
+ENTRAINEMENT_PANNEAU_GUILDE_TEXT,Entraîner (monter de niveau)
+ENTRAINEMENT_PANNEAU_GUILDE_TITLE,Aventuriers de la guilde
+ENTRAINEMENT_POINTS_BONUS_TEXT,Points bonus: 
+ENTRAINEMENT_RAISON_DE_NE_PAS_ENTRAINER_TEXT,La montée ne se fait pas ici : %s.
+ENTRAINEMENT_RAISON_DE_NE_PAS_RECRUTER_TEXT,Aucune classe n'est proposée par ce style de jeu.
+ENTRAINEMENT_RAISON_DE_NE_PAS_RECRUTER_TEXT_2,Aucune classe n'est ouverte à ce personnage — %s : %s
+ENTRAINEMENT_RAISON_DE_NE_PAS_RECRUTER_TEXT_POINTS_BONUS_RESTANTS,Il reste %d point(s) de caractéristiques à répartir.
+ENTRAINEMENT_RAISON_DE_NE_PAS_RECRUTER_TEXT_ROSTER_PLEIN,La guilde est complète (%d aventuriers) : libérez une place.
+ENTRAINEMENT_SELECTEUR_DE_BACKGROUND_TEXT,Passé
+ENTRAINEMENT_VALIDER_CREATION_TEXT,Tes compétences de classe
+EQUIPE_APPLIQUER_TEXT_MAXIMUM_EQUIPES,Maximum de %d équipes atteint.
+EQUIPE_APPLIQUER_TEXT_MENE_MAINTENANT,%s mène maintenant %s (%s).
+EQUIPE_APPLIQUER_TEXT_REJOINT_MEME,"%s rejoint %s, au même endroit."
+EQUIPE_APPLIQUER_TEXT_RETOURNE_GUILDE,%s retourne à la guilde.
+EQUIPE_MENU_TEXT_EMPTY,Transférer — aucune autre équipe ici
+EQUIPE_MENU_TEXT_RETIRER_RETOUR,Retirer — retour à la guilde
+EQUIPE_MENU_TEXT_RETIRER_SEULEMENT,Retirer — seulement à la taverne
+EQUIPE_MENU_TEXT_SEPARER_MAXIMUM,Séparer — maximum de %d équipes
+EQUIPE_MENU_TEXT_SEPARER_NOUVELLE,Séparer — une nouvelle équipe ici
+EQUIPE_MENU_TEXT_TRANSFERER_VERS,Transférer vers %s (%d)%s
+EQUIPE_STRING_TEXT,Nouvelle Équipe
+FICHE_PERSO_BOUTONS_DE_MONTEE_TEXT,Choix à faire
+FICHE_PERSO_BOUTONS_DE_VOISINAGE_TEXT_PRECEDENT,le précédent
+FICHE_PERSO_BOUTONS_DE_VOISINAGE_TEXT_SUIVANT,le suivant
+FICHE_PERSO_BOUTON_BOURSE_TEXT,Bourse d'équipe
+FICHE_PERSO_BOUTON_BOURSE_TIP,Déposer et reprendre des objets de la réserve commune (à l'auberge).
+FICHE_PERSO_BOUTON_DE_VOISINAGE_TIP,Ouvrir la fiche de %s
+FICHE_PERSO_BOUTON_OBJET_TEXT,%s : [Vide]
+FICHE_PERSO_BTN_RENVOYER_TEXT_EXPEDITION_QUITTE,"
+⚠️ Il est en expédition : il quitte l'équipe qui est sur le terrain."
+FICHE_PERSO_BTN_RENVOYER_TEXT_QU_PORTE,"
 
 ⚠️ Tout ce qu'il porte est perdu avec lui : équipement, sac et objets."
-"
-Vous vous réveillez : %s.","
-Vous vous réveillez : %s."
-"
-⚠️ Il est en expédition : il quitte l'équipe qui est sur le terrain.","
-⚠️ Il est en expédition : il quitte l'équipe qui est sur le terrain."
-     %s (niv. %d)%s,     %s (niv. %d)%s
-     à préparer (niv. %d) :,     à préparer (niv. %d) :
-   (rien à faire),   (rien à faire)
-   (à partir du prochain repos),   (à partir du prochain repos)
-  (+%d temporaires),  (+%d temporaires)
-  (aucune cible valable hors combat),  (aucune cible valable hors combat)
-  ·  Expertises à choisir : %d sur %d.,  ·  Expertises à choisir : %d sur %d.
-"  ·  MANUEL — pense à sauvegarder (taverne, camp)","  ·  MANUEL — pense à sauvegarder (taverne, camp)"
- (+%d temp.), (+%d temp.)
- (dans le donjon), (dans le donjon)
- [ACTIVE], [ACTIVE]
- [Auberge], [Auberge]
- [Sur le terrain : %s], [Sur le terrain : %s]
- — il manque %d po, — il manque %d po
- — le prêtre refuse : %s, — le prêtre refuse : %s
-%d ? (entrée de recette invalide),%d ? (entrée de recette invalide)
-%d XP acquise sur %d demandées.,%d XP acquise sur %d demandées.
-%d autre(s) état(s) — voir la fiche,%d autre(s) état(s) — voir la fiche
-%d en cours · %d à prendre · %d au passé,%d en cours · %d à prendre · %d au passé
-%d h de délai,%d h de délai
-%d min,%d min
-%d po,%d po
-%d po (%d × niveau %d),%d po (%d × niveau %d)
-%d po × %d = %d po,%d po × %d = %d po
-%d po%s,%d po%s
-"%d à prendre, %d à rendre.","%d à prendre, %d à rendre."
-"%s
-Or : %d po — %s","%s
-Or : %d po — %s"
-"%s
-Ouvrir la fiche de %s","%s
-Ouvrir la fiche de %s"
-%s  (%.1f kg),%s  (%.1f kg)
-"%s  (%d objets, %.1f kg)","%s  (%d objets, %.1f kg)"
-%s %s + CON,%s %s + CON
-%s : %d en réserve pour %d po.,%s : %d en réserve pour %d po.
-%s : %d po,%s : %d po
-%s : %d po pour %d personne(s).,%s : %d po pour %d personne(s).
-%s : [Vide],%s : [Vide]
-%s : acheté pour %d po.,%s : acheté pour %d po.
-%s : aucun état en cours,%s : aucun état en cours
-%s : nouveau rayon.,%s : nouveau rayon.
-%s : vendu pour %d po.,%s : vendu pour %d po.
-%s a été renommé.,%s a été renommé.
-%s au maximum,%s au maximum
-%s dépose %s dans la réserve.,%s dépose %s dans la réserve.
-%s est déjà en dernier,%s est déjà en dernier
-%s est déjà en tête de l'équipe,%s est déjà en tête de l'équipe
-%s est déjà protégé.,%s est déjà protégé.
-%s est déjà à son plein de vie.,%s est déjà à son plein de vie.
-"%s est guéri : la maladie s'en va, et ce qu'elle lui avait pris lui revient.","%s est guéri : la maladie s'en va, et ce qu'elle lui avait pris lui revient."
-%s jeté.,%s jeté.
-%s lance %s ! %s,%s lance %s ! %s
-%s le préparera pour le prochain repos.,%s le préparera pour le prochain repos.
-%s mène maintenant %s (%s).,%s mène maintenant %s (%s).
-%s n'a plus de quoi payer %s (%d po).,%s n'a plus de quoi payer %s (%d po).
-%s n'a plus « %s »,%s n'a plus « %s »
-%s n'a rien perdu de la sorte.,%s n'a rien perdu de la sorte.
-%s n'en a plus en rayon.,%s n'en a plus en rayon.
-%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance.,%s n'enseigne aucun point de compétence : il ne reste que les bonus de naissance.
-%s n'est pas empoisonné.,%s n'est pas empoisonné.
-%s n'est pas mort — le prêtre refuse de plaisanter avec ça.,%s n'est pas mort — le prêtre refuse de plaisanter avec ça.
-%s n'est pas réduit en cendres.,%s n'est pas réduit en cendres.
-%s n'est pas à vendre.,%s n'est pas à vendre.
-%s n'est plus en rayon.,%s n'est plus en rayon.
-%s ne connaît pas encore %s.,%s ne connaît pas encore %s.
-%s ne laisse choisir aucune compétence : il ne reste que les bonus de naissance.,%s ne laisse choisir aucune compétence : il ne reste que les bonus de naissance.
-%s ne partira plus à partir du prochain repos.,%s ne partira plus à partir du prochain repos.
-%s ne peut pas payer %s (%s).,%s ne peut pas payer %s (%s).
-"%s ne peut pas préparer %s : ce sort doit être connu, et il faut une place \
-libre.","%s ne peut pas préparer %s : ce sort doit être connu, et il faut une place \
-libre."
-%s ne porte aucune malédiction.,%s ne porte aucune malédiction.
-%s ne porte rien qui demande à être reconnu.,%s ne porte rien qui demande à être reconnu.
-%s ne préparera plus %s — à partir du prochain repos.,%s ne préparera plus %s — à partir du prochain repos.
-%s ne rachète pas ce genre d'objet (%s).,%s ne rachète pas ce genre d'objet (%s).
-%s ne rachète rien.,%s ne rachète rien.
-%s ne se revend pas.,%s ne se revend pas.
-%s ne souffre d'aucune maladie.,%s ne souffre d'aucune maladie.
-%s ne vaut rien à ses yeux.,%s ne vaut rien à ses yeux.
-%s nomme la chose : %s !,%s nomme la chose : %s !
-%s porte déjà une bénédiction.,%s porte déjà une bénédiction.
-%s prend %s dans la réserve.,%s prend %s dans la réserve.
-%s prépare %s — ce sera pour après le prochain repos.,%s prépare %s — ce sera pour après le prochain repos.
-%s quittera %s pour toujours. C'est sans retour.,%s quittera %s pour toujours. C'est sans retour.
-"%s rate %s — et le matériel est perdu.
-%s","%s rate %s — et le matériel est perdu.
-%s"
-"%s rejoint %s, au même endroit.","%s rejoint %s, au même endroit."
-%s rejoint %s.,%s rejoint %s.
-%s retourne à la guilde.,%s retourne à la guilde.
-%s revient à la vie : un quart de ses forces lui revient (%d PV).,%s revient à la vie : un quart de ses forces lui revient (%d PV).
-"%s réussit %s.
-%s","%s réussit %s.
-%s"
-%s sort des cendres : toutes ses forces lui reviennent (%d PV).,%s sort des cendres : toutes ses forces lui reviennent (%d PV).
-%s — %d po,%s — %d po
-%s — %s (%d membres),%s — %s (%d membres)
-%s — %s niv. %d,%s — %s niv. %d
-%s — états en cours :,%s — états en cours :
-%s%s à choisir : %d,%s%s à choisir : %d
-(aucun portrait),(aucun portrait)
-(déjà équipé),(déjà équipé)
-+ Ajouter,+ Ajouter
-+Créer,+Créer
-. ⚠️ En expédition : son équipement et son sac partent avec lui.,. ⚠️ En expédition : son équipement et son sac partent avec lui.
-ACCOMPLIES ET MANQUÉES,ACCOMPLIES ET MANQUÉES
-"Abandonner : la quête retourne au tableau, sa progression est perdue.","Abandonner : la quête retourne au tableau, sa progression est perdue."
-Ajouter 1 point (les objets et les dons de la fiche ne bougent pas),Ajouter 1 point (les objets et les dons de la fiche ne bougent pas)
-"Aperçu : « %s »
-(validez pour l'appliquer)","Aperçu : « %s »
-(validez pour l'appliquer)"
-Arme (gauche) : %s,Arme (gauche) : %s
-Arme : %s,Arme : %s
-Attaque : %s,Attaque : %s
-Attaques : %d,Attaques : %d
-Auberge,Auberge
-Auberge du Sanglier Endormi,Auberge du Sanglier Endormi
-Auberge — %s,Auberge — %s
-Aucun autre personnage dans la guilde.,Aucun autre personnage dans la guilde.
-Aucun aventurier : engage la première recrue.,Aucun aventurier : engage la première recrue.
-"Aucun candidat : tout est déjà connu, ou le niveau requis manque.","Aucun candidat : tout est déjà connu, ou le niveau requis manque."
-"Aucun contrat ici pour l'instant : rien à prendre, rien à rendre.","Aucun contrat ici pour l'instant : rien à prendre, rien à rendre."
-Aucun contrat ne vous attend ici.,Aucun contrat ne vous attend ici.
-Aucun fidèle,Aucun fidèle
-Aucun fidèle : la guilde est vide.,Aucun fidèle : la guilde est vide.
-Aucun lieu (voir %s),Aucun lieu (voir %s)
-Aucun objectif à cet contrat.,Aucun objectif à cet contrat.
-Aucun objet à identifier,Aucun objet à identifier
-Aucun sort de camp connu.,Aucun sort de camp connu.
-Aucun système de règles pour jeter le dé.,Aucun système de règles pour jeter le dé.
-Aucune classe n'est ouverte à ce personnage — %s : %s,Aucune classe n'est ouverte à ce personnage — %s : %s
-Aucune classe n'est proposée par ce style de jeu.,Aucune classe n'est proposée par ce style de jeu.
-Aucune partie en cours,Aucune partie en cours
-Aucune quête en cours.,Aucune quête en cours.
-Aucune recette à fabriquer.,Aucune recette à fabriquer.
-Aucune voie disponible : le catalogue n'en propose plus.,Aucune voie disponible : le catalogue n'en propose plus.
-Aucune équipe active sélectionnée,Aucune équipe active sélectionnée
-Aucune équipe sélectionnée,Aucune équipe sélectionnée
-Aucune équipe à l'auberge. Ramène une expédition ou choisis une équipe au hub.,Aucune équipe à l'auberge. Ramène une expédition ou choisis une équipe au hub.
-Aventuriers de la guilde,Aventuriers de la guilde
-Bonus : %s,Bonus : %s
-Bourse d'équipe,Bourse d'équipe
-Bénédiction,Bénédiction
-CA : %d,CA : %d
-Caractéristiques,Caractéristiques
-Caractéristiques de la classe : %s,Caractéristiques de la classe : %s
-Caractéristiques fixées par la classe : aucune répartition,Caractéristiques fixées par la classe : aucune répartition
-Caractéristiques tirées (%s) : aucune répartition,Caractéristiques tirées (%s) : aucune répartition
-Ce lieu n'a pas de marchand : on ne peut rien y acheter.,Ce lieu n'a pas de marchand : on ne peut rien y acheter.
-Ce lieu ne donnera plus rien : l'épreuve l'a brisé.,Ce lieu ne donnera plus rien : l'épreuve l'a brisé.
-Ce marchand ne reprend pas cet objet.,Ce marchand ne reprend pas cet objet.
-Ce personnage n'a pas de classe : aucune compétence à distribuer.,Ce personnage n'a pas de classe : aucune compétence à distribuer.
-Centre d'entraînement,Centre d'entraînement
-Cet objet n'existe pas.,Cet objet n'existe pas.
-Chambre privée,Chambre privée
-Choisissez d'abord une équipe dans Gestion de l'équipe.,Choisissez d'abord une équipe dans Gestion de l'équipe.
-Choix à faire,Choix à faire
-Choix à faire (%d),Choix à faire (%d)
-Cliquer pour choisir le portrait de ce personnage (les images des dossiers Portraits du jeu et de vos données).,Cliquer pour choisir le portrait de ce personnage (les images des dossiers Portraits du jeu et de vos données).
-"Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » laisse le personnage comme il est. Les images viennent de %s et de %s : déposez les vôtres dans le second dossier, elles y survivront à une mise à jour du jeu.","Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » laisse le personnage comme il est. Les images viennent de %s et de %s : déposez les vôtres dans le second dossier, elles y survivront à une mise à jour du jeu."
-Commencer l'exploration,Commencer l'exploration
-Compétences,Compétences
-Compétences (%d point%s),Compétences (%d point%s)
-Compétences (%d à choisir),Compétences (%d à choisir)
-Compétences de %s,Compétences de %s
-Compétences à choisir : %d sur %d  ·  %s laisse en entraîner %d (tu peux les garder pour plus tard).,Compétences à choisir : %d sur %d  ·  %s laisse en entraîner %d (tu peux les garder pour plus tard).
-Contrats,Contrats
-Contrats — %s,Contrats — %s
-Contrats…,Contrats…
-DIS : %d %%,DIS : %d %%
-DR : %d%s   ER : %d %%%s,DR : %d%s   ER : %d %%%s
-Descendre %s d'un rang,Descendre %s d'un rang
-Donner %s à :,Donner %s à :
-Donner cet objet à un autre personnage de la guilde,Donner cet objet à un autre personnage de la guilde
-Donner un objet,Donner un objet
-"Dons, sorts ou points de caractéristique à répartir : la montée les a ouverts","Dons, sorts ou points de caractéristique à répartir : la montée les a ouverts"
-Dortoir commun,Dortoir commun
-DÉTAIL DE L'OBJET,DÉTAIL DE L'OBJET
-Définir Active,Définir Active
-Dégâts : %s,Dégâts : %s
-Déjà %d sort(s) préparé(s) : retire d'abord un sort.,Déjà %d sort(s) préparé(s) : retire d'abord un sort.
-Déplacement : %d cases,Déplacement : %d cases
-Déposer,Déposer
-Déposer et reprendre des objets de la réserve commune (à l'auberge).,Déposer et reprendre des objets de la réserve commune (à l'auberge).
-Déposer — le sac de %s,Déposer — le sac de %s
-Détail de l'objet,Détail de l'objet
-EN COURS,EN COURS
-Entraîner (monter de niveau),Entraîner (monter de niveau)
-Equipes,Equipes
-Fatigue : %s,Fatigue : %s
-Fermer,Fermer
-Gestion de l'équipe,Gestion de l'équipe
-Gérer…,Gérer…
-INVENTAIRE,INVENTAIRE
-Identification d'un objet,Identification d'un objet
-Il faudra attendre %s avant de pouvoir y revenir.,Il faudra attendre %s avant de pouvoir y revenir.
-Il faut %d ressource(s) de camp pour %d membre(s) vivant(s) : il en manque %d.,Il faut %d ressource(s) de camp pour %d membre(s) vivant(s) : il en manque %d.
-Il manque %d po pour %s.,Il manque %d po pour %s.
-Il manque %d po pour payer %s.,Il manque %d po pour payer %s.
-Il manque %d po.,Il manque %d po.
-Il manque de quoi fabriquer %s (%s).,Il manque de quoi fabriquer %s (%s).
-Il n'y a pas de marchand ici.,Il n'y a pas de marchand ici.
-"Il ne restait que des cendres : seule une intervention divine peut le ramener, et elle lui rend toutes ses forces — c'est ce prix-là.","Il ne restait que des cendres : seule une intervention divine peut le ramener, et elle lui rend toutes ses forces — c'est ce prix-là."
-Il reste %d point(s) de caractéristiques à répartir.,Il reste %d point(s) de caractéristiques à répartir.
-Initiative : %s,Initiative : %s
-Interdit à cette race (règle de sa race),Interdit à cette race (règle de sa race)
-Inventaire : %s,Inventaire : %s
-Jeter %s ?,Jeter %s ?
-Jour 1 — 8 h (matin),Jour 1 — 8 h (matin)
-Journal des quêtes,Journal des quêtes
-"La fièvre est chassée : toute maladie qui ronge le fidèle s'en va, et ce qu'elle lui avait pris lui revient.","La fièvre est chassée : toute maladie qui ronge le fidèle s'en va, et ce qu'elle lui avait pris lui revient."
-La guilde est complète (%d aventuriers) : libérez une place.,La guilde est complète (%d aventuriers) : libérez une place.
-La liste se prépare pour le PROCHAIN REPOS : elle prendra effet quand le groupe dormira.,La liste se prépare pour le PROCHAIN REPOS : elle prendra effet quand le groupe dormira.
-La montée ne se fait pas ici : %s.,La montée ne se fait pas ici : %s.
-"La plus belle chambre de l'auberge, et un chirurgien qui vient voir les blessés.","La plus belle chambre de l'auberge, et un chirurgien qui vient voir les blessés."
-La réserve est vide : le butin des coffres y arrivera.,La réserve est vide : le butin des coffres y arrivera.
-"Le corps est rappelé à la vie : l'état « Mort » est levé, et un quart de ses forces lui revient.","Le corps est rappelé à la vie : l'état « Mort » est levé, et un quart de ses forces lui revient."
-Le marchand,Le marchand
-"Le personnage : PV, réserve, défenses et caractéristiques","Le personnage : PV, réserve, défenses et caractéristiques"
-"Le prêtre nomme la chose : ce que l'objet cachait est révélé, pour de bon.","Le prêtre nomme la chose : ce que l'objet cachait est révélé, pour de bon."
-"Le prêtre rend ce que la mort-vie a pris : la vigueur revient, et ce que les jets avaient perdu avec elle.","Le prêtre rend ce que la mort-vie a pris : la vigueur revient, et ce que les jets avaient perdu avec elle."
-Le sac de %s est plein (%d objets au maximum) : déposez ou jetez quelque chose d'abord.,Le sac de %s est plein (%d objets au maximum) : déposez ou jetez quelque chose d'abord.
-Le venin est chassé du sang.,Le venin est chassé du sang.
-"Les contrats du lieu : ce qu'on peut prendre, ce qui est en cours.","Les contrats du lieu : ce qu'on peut prendre, ce qui est en cours."
-Les fidèles,Les fidèles
-Les plaies se referment : 10d6+10 points de vie rendus.,Les plaies se referment : 10d6+10 points de vie rendus.
-Les sacrements du temple,Les sacrements du temple
-"Les sorts qui pèsent sur le fidèle sont levés, et ses objets maudits redeviennent retirables.","Les sorts qui pèsent sur le fidèle sont levés, et ses objets maudits redeviennent retirables."
-Levée de malédiction,Levée de malédiction
-Lieu inconnu,Lieu inconnu
-Marchand,Marchand
-Marchand de %s,Marchand de %s
-Marchandises,Marchandises
-Maximum atteint (,Maximum atteint (
-Maximum de %d équipes atteint.,Maximum de %d équipes atteint.
-Monter %s d'un rang,Monter %s d'un rang
-Monter au niveau %d,Monter au niveau %d
-Niveau %d,Niveau %d
-Nom,Nom
-Nom :,Nom :
-Nom de l'équipe...,Nom de l'équipe...
-Nouveau nom...,Nouveau nom...
-Or : 0 po,Or : 0 po
-Ouvrir la fiche de %s,Ouvrir la fiche de %s
-PV et %s,PV et %s
-Parchemin de sort (1er niveau),Parchemin de sort (1er niveau)
-Parchemin de sort (2e niveau),Parchemin de sort (2e niveau)
-Partie %d,Partie %d
-Partie sauvegardée dans le slot %d%s.,Partie sauvegardée dans le slot %d%s.
-Passé,Passé
-Payer,Payer
-Payer %d po,Payer %d po
-Payer et dormir,Payer et dormir
-Personnages disponibles,Personnages disponibles
-Personne n'a de sorts à préparer dans cette équipe.,Personne n'a de sorts à préparer dans cette équipe.
-Personne à coucher.,Personne à coucher.
-Personne à entraîner : les équipes sur le terrain ne sont pas ici.,Personne à entraîner : les équipes sur le terrain ne sont pas ici.
-Personne à héberger.,Personne à héberger.
-Plus rien à choisir.,Plus rien à choisir.
-Poids : %.1f kg   ·   Valeur : %d po,Poids : %.1f kg   ·   Valeur : %d po
-Point%s à répartir : %d,Point%s à répartir : %d
-Points bonus à répartir : %d,Points bonus à répartir : %d
-Points bonus: ,Points bonus: 
-Points de compétence,Points de compétence
-Points à répartir : %d sur %d  ·  %s en donne %d par niveau (quatre fois plus au premier).,Points à répartir : %d sur %d  ·  %s en donne %d par niveau (quatre fois plus au premier).
-Portrait actuel.,Portrait actuel.
-Portrait…,Portrait…
-Potion de soins,Potion de soins
-Potion de soins supérieurs,Potion de soins supérieurs
-Prendre ce contrat.,Prendre ce contrat.
-Prendre dans la réserve de la guilde,Prendre dans la réserve de la guilde
-Progression : %s,Progression : %s
-Protection divine,Protection divine
-"Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. Préparer ne coûte aucun emplacement : c'est l'incantation qui en dépense un, et un sort préparé se lance autant de fois qu'il reste d'emplacements de son niveau.","Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. Préparer ne coûte aucun emplacement : c'est l'incantation qui en dépense un, et un sort préparé se lance autant de fois qu'il reste d'emplacements de son niveau."
-Préparer les sorts de cette équipe pour la sortie.,Préparer les sorts de cette équipe pour la sortie.
-Préparer les sorts de l'équipe pour la sortie.,Préparer les sorts de l'équipe pour la sortie.
-Préparer les sorts…,Préparer les sorts…
-Préparez vos sorts pour la sortie.,Préparez vos sorts pour la sortie.
-Prérequis : %s,Prérequis : %s
-Prêt à s'entraîner.,Prêt à s'entraîner.
-Qualité de repos inconnue.,Qualité de repos inconnue.
-Quitter sans sauvegarder,Quitter sans sauvegarder
-"Quitter sans sauvegarder ?
-
-Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.
-
-Ta sauvegarde, elle, ne bougera pas : elle ne change que sur « Sauvegarder » (à la taverne ou au camp).","Quitter sans sauvegarder ?
+FICHE_PERSO_BTN_RENVOYER_TEXT_RENVOYER_AVENTURIER,Renvoyer l'aventurier
+FICHE_PERSO_BTN_RENVOYER_TEXT_VOULEZ_VRAIMENT,"Voulez-vous vraiment renvoyer %s définitivement ?
+Cette action est irréversible."
+FICHE_PERSO_CHOIX_DE_POINTS_TEXT,Point%s à répartir : %d
+FICHE_PERSO_CHOIX_DE_POINTS_TIP,Ajouter 1 point (les objets et les dons de la fiche ne bougent pas)
+FICHE_PERSO_CHOIX_DE_VOIE_TEXT_EMPTY,Aucune voie disponible : le catalogue n'en propose plus.
+FICHE_PERSO_CHOIX_DE_VOIE_TEXT_TA_VOIE,Ta voie à choisir
+FICHE_PERSO_CHOIX_TEXT_CHOISIR,%s%s à choisir : %d
+FICHE_PERSO_CHOIX_TEXT_EMPTY,"Aucun candidat : tout est déjà connu, ou le niveau requis manque."
+FICHE_PERSO_CLE_DE_TYPE_INCONNUE_TEXT,"[color=#d08a8a]« %s » : clé de type inconnue — écrire le type de l'énuméré (FEU, POISON…)[/color]"
+FICHE_PERSO_COMPETENCES_TEXT_COMPETENCES,Compétences de %s
+FICHE_PERSO_COMPETENCES_TEXT_COMPETENCES_POINT,Compétences (%d point%s)
+FICHE_PERSO_COMPETENCES_TEXT_SINON,Compétences (%d à choisir)
+FICHE_PERSO_CONFIRMER_SORT_DE_CAMP_TEXT,Sort de camp
+FICHE_PERSO_DEPOSER_DANS_LA_BOURSE_TEXT,%s dépose %s dans la réserve.
+FICHE_PERSO_DESCRIPTION_CANDIDAT_TEXT,niveau %d
+FICHE_PERSO_DETAIL_TEXT,[color=#%s]Clique sur un objet de l'équipement ou du sac pour voir son détail.[/color]
+FICHE_PERSO_DIALOGUE_BOURSE_TEXT_DEPOSER,Déposer
+FICHE_PERSO_DIALOGUE_BOURSE_TEXT_DEPOSER_SAC,Déposer — le sac de %s
+FICHE_PERSO_DIALOGUE_BOURSE_TEXT_PRENDRE_RESERVE,Prendre dans la réserve de la guilde
+FICHE_PERSO_DIALOGUE_BOURSE_TEXT_RESERVE_VIDE,La réserve est vide : le butin des coffres y arrivera.
+FICHE_PERSO_DIALOGUE_BOURSE_TEXT_SAC_VIDE,Son sac est vide.
+FICHE_PERSO_DIALOGUE_CHOIX_TEXT,Plus rien à choisir.
+FICHE_PERSO_DIALOGUE_DON_TEXT_DONNER_OBJET,Donner un objet
+FICHE_PERSO_DONNER_TEXT_EMPTY,Aucun autre personnage dans la guilde.
+FICHE_PERSO_DONNER_TEXT_OBJETS_KG,"%s  (%d objets, %.1f kg)"
+FICHE_PERSO_DONNER_TITLE,Donner %s à :
+FICHE_PERSO_ETAT_COMPETENCES_TEXT_COMPETENCES_CHOISIR,→ Compétences à choisir : %d
+FICHE_PERSO_ETAT_COMPETENCES_TEXT_POINTS_REPARTIR,→ Points à répartir : %d
+FICHE_PERSO_INVENTAIRE_TEXT_EMPTY,Sac vide.
+FICHE_PERSO_INVENTAIRE_TIP_DONNER_CET,Donner cet objet à un autre personnage de la guilde
+FICHE_PERSO_INVENTAIRE_TIP_OBJET_QUETE,S'en débarrasser pour toujours (une confirmation est demandée)
+FICHE_PERSO_JETER_UN_OBJET_TEXT_JETER,Jeter %s ?
+FICHE_PERSO_JETER_UN_OBJET_TEXT_PERSONNAGE,ce personnage
+FICHE_PERSO_JETER_UN_OBJET_TEXT_QUITTERA_TOUJOURS,%s quittera %s pour toujours. C'est sans retour.
+FICHE_PERSO_JETER_UN_OBJET_TEXT_RESERVE_GUILDE,la réserve de la guilde
+FICHE_PERSO_JETER_UN_OBJET_TEXT_SAC,le sac de %s
+FICHE_PERSO_LEGENDE_DES_MARQUES_TEXT,[i]%s préparé  ·  %s à préparer[/i]
+FICHE_PERSO_LIGNES_SORT_DE_CAMP_TEXT,  (aucune cible valable hors combat)
+FICHE_PERSO_LIGNE_BOURSE_TEXT,%s  (%.1f kg)
+FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_ABSORBE,absorbe
+FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_IMMUNISE,immunisé
+FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_RESISTANT,résistant
+FICHE_PERSO_LIGNE_DE_DEFENSE_TEXT_SINON,vulnérable
+FICHE_PERSO_MONTEE_TEXT_CHOIX_FAIRE,Choix à faire (%d)
+FICHE_PERSO_MONTEE_TEXT_POSSIBLE,Monter au niveau %d
+FICHE_PERSO_MONTEE_TIP_DONS_SORTS,"Dons, sorts ou points de caractéristique à répartir : la montée les a ouverts"
+FICHE_PERSO_MONTEE_TIP_POSSIBLE,%d XP acquise sur %d demandées.
+FICHE_PERSO_NOM_TEXT,Nom :
+FICHE_PERSO_ONGLET_DEFENSES_TEXT,Status
+FICHE_PERSO_ONGLET_DEFENSES_TIP,"États en cours, résistances par type, réductions, dons et compétences"
+FICHE_PERSO_ONGLET_ETATS_TEXT,Sorts & Pouvoirs
+FICHE_PERSO_ONGLET_ETATS_TIP,Toutes les capacités actives et le coût de chacune
+FICHE_PERSO_ONGLET_FICHE_TEXT,Caractéristiques
+FICHE_PERSO_ONGLET_FICHE_TIP,"Le personnage : PV, réserve, défenses et caractéristiques"
+FICHE_PERSO_OUVRIR_TIP_EXPEDITION_EQUIPEMEN,. ⚠️ En expédition : son équipement et son sac partent avec lui.
+FICHE_PERSO_OUVRIR_TIP_TAVERNE,Renvoyer définitivement de la guilde
+FICHE_PERSO_PORTRAIT_TEXT,Portrait…
+FICHE_PERSO_PORTRAIT_TIP,Cliquer pour choisir le portrait de ce personnage (les images des dossiers Portraits du jeu et de vos données).
+FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_PREND_RESERVE,%s prend %s dans la réserve.
+FICHE_PERSO_PRENDRE_DE_LA_BOURSE_TEXT_SAC_PLEIN,Le sac de %s est plein (%d objets au maximum) : déposez ou jetez quelque chose d'abord.
+FICHE_PERSO_RENOMMER_PERSO_TEXT,%s a été renommé.
+FICHE_PERSO_RENVOYER_PERSO_TEXT,Renvoyer
+FICHE_PERSO_SECTION_COMPETENCES_TITLE,[b]COMPÉTENCES[/b]
+FICHE_PERSO_SECTION_ETATS_EN_COURS_TITLE,[b]ÉTATS EN COURS[/b]
+FICHE_PERSO_SECTION_IMMUNITES_TITLE,[b]IMMUNITÉS[/b]
+FICHE_PERSO_SECTION_REDUCTIONS_TITLE,[b]RÉDUCTIONS[/b]
+FICHE_PERSO_SORTS_DE_CAMP_TEXT,Aucun sort de camp connu.
+FICHE_PERSO_SORT_DE_CAMP_TEXT_LANCE,%s lance %s ! %s
+FICHE_PERSO_SORT_DE_CAMP_TEXT_PEUT_PAYER,%s ne peut pas payer %s (%s).
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ARME,Arme : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ARME_GAUCHE,Arme (gauche) : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ATTAQUE,Attaque : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ATTAQUES,Attaques : %d
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_CA,CA : %d
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_CHARGE,"[hint=""%s""]Charge : %s[/hint]"
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DEGATS,Dégâts : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DEPLACEMENT_CASES,Déplacement : %d cases
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DIS,DIS : %d %%
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_DR_ER,DR : %d%s   ER : %d %%%s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_ETATS,États : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_GEREE,Fatigue : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_INITIATIVE,Initiative : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_INVENTAIRE,Inventaire : %s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_NIVEAU,Niveau %d
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_PV_COMPTE,PV : %d / %d%s
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_RM,RM : %d %%
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_RM_ETATS,RM états : %d %%
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_SR_PEN,SR : %d   PEN : %d
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_TEMPORAIRES,  (+%d temporaires)
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_XP_COMPTE,XP : %d / %d
+FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_XP_NIVEAU,XP : %d  ·  niveau maximum
+FICHE_PERSO_TEXTE_ONGLET_SORTS_ATTAQUE_MAGIQUE,[b]Attaque magique %s[/b]
+FICHE_PERSO_TEXTE_ONGLET_SORTS_DD,[b]DD = %d[/b] + niveau du sort
+FICHE_PERSO_TEXTE_ONGLET_SORTS_EMPLACEMENTS,N%d : %d/%d
+FICHE_PERSO_TEXTE_ONGLET_SORTS_NIVEAU,[b]NIVEAU %d[/b]
+FICHE_PERSO_TEXTE_ONGLET_SORTS_PASSIF,[b]passif[/b]
+FICHE_PERSO_TEXTE_ONGLET_SORTS_PASSIFS_TITLE,[b]TRAITS & DONS (%d)[/b]
+FICHE_PERSO_TEXTE_ONGLET_SORTS_TEXT,aucune capacité active
+FICHE_PERSO_TEXTE_ONGLET_SORTS_TITLE,[b]SORTS & POUVOIRS (%d)[/b]
+FICHE_PERSO_TITRE_CAMP_TITLE,SORTS DE CAMP
+FICHE_PERSO_TITRE_DETAIL_TITLE,DÉTAIL DE L'OBJET
+FICHE_PERSO_TITRE_EQUIP_TITLE,ÉQUIPEMENT
+FICHE_PERSO_TITRE_INV_TITLE,INVENTAIRE
+FICHE_PERSO_TRAITS_ET_DONS_TEXT,aucune capacité passive
+HUB_ACTUALISER_ETAT_HUB_TEXT,Équipes sur le terrain (%d)
+HUB_ACTUALISER_LE_BOUTON_DES_CONTRATS_TIP_AUCUN_CONTRAT,"Aucun contrat ici pour l'instant : rien à prendre, rien à rendre."
+HUB_ACTUALISER_LE_BOUTON_DES_CONTRATS_TIP_SINON,"%d à prendre, %d à rendre."
+HUB_BOUTON_QUITSANSSAUVEGARDER_TEXT,"Quitter sans sauvegarder ?
 
 Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.
 
 Ta sauvegarde, elle, ne bougera pas : elle ne change que sur « Sauvegarder » (à la taverne ou au camp)."
-RM : %d %%,RM : %d %%
-RM états : %d %%,RM états : %d %%
-Recevoir %s,Recevoir %s
-Recruter,Recruter
-Relancer,Relancer
-Rendre la quête et recevoir ce qu'elle paie.,Rendre la quête et recevoir ce qu'elle paie.
-Renommer,Renommer
-Renommer équipe...,Renommer équipe...
-Rentrer au menu principal SANS écrire dans ta sauvegarde. Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.,Rentrer au menu principal SANS écrire dans ta sauvegarde. Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.
-Renvoyer,Renvoyer
-Renvoyer définitivement de la guilde,Renvoyer définitivement de la guilde
-Renvoyer l'aventurier,Renvoyer l'aventurier
-Reprendre une expédition en cours,Reprendre une expédition en cours
-Retirer — retour à la guilde,Retirer — retour à la guilde
-Retirer — seulement à la taverne,Retirer — seulement à la taverne
-Retour au hub,Retour au hub
-Rien d'accompli ni de manqué pour l'instant.,Rien d'accompli ni de manqué pour l'instant.
-Rien dans la bourse. Le butin des coffres arrive ici.,Rien dans la bourse. Le butin des coffres arrive ici.
-Rien de tel ici.,Rien de tel ici.
-Rien du tout.,Rien du tout.
-Rien en rayon pour l'instant : %s a tout vendu. Reviens après sa prochaine livraison.,Rien en rayon pour l'instant : %s a tout vendu. Reviens après sa prochaine livraison.
-Rien à faire pour %s.,Rien à faire pour %s.
-Rien à signaler.,Rien à signaler.
-Rien à vendre : %s n'a pas d'assortiment. On ne peut que lui vendre — il revendra ce qu'on lui cède.,Rien à vendre : %s n'a pas d'assortiment. On ne peut que lui vendre — il revendra ce qu'on lui cède.
-Réparation du Drain de niveau,Réparation du Drain de niveau
-Résurrection,Résurrection
-S'en débarrasser pour toujours (une confirmation est demandée),S'en débarrasser pour toujours (une confirmation est demandée)
-SORTS DE CAMP,SORTS DE CAMP
-SR : %d   PEN : %d,SR : %d   PEN : %d
-Sac vide.,Sac vide.
-Sauvegarde : %s (slot %d),Sauvegarde : %s (slot %d)
-Sauvegarder,Sauvegarder
-Sauvegarder et quitter,Sauvegarder et quitter
-"Sauvegarder et quitter ?
-
-La partie sera écrite dans son slot (%d), puis le jeu rentrera au menu principal.","Sauvegarder et quitter ?
+HUB_BOUTON_SAVEQUIT_TEXT,"Sauvegarder et quitter ?
 
 La partie sera écrite dans son slot (%d), puis le jeu rentrera au menu principal."
-Services de la maison,Services de la maison
-Soin des blessures,Soin des blessures
-Soin des maladies,Soin des maladies
-Soin du poison,Soin du poison
-Son sac est vide.,Son sac est vide.
-Sort de camp,Sort de camp
-Sorts & Pouvoirs,Sorts & Pouvoirs
-Sorts à préparer,Sorts à préparer
-Sorts à préparer%s,Sorts à préparer%s
-Status,Status
-Suite seigneuriale,Suite seigneuriale
-"Supprimer
-","Supprimer
+HUB_EXPLORE_RESUME_TEXT,Sélectionner une équipe en exploration
+HUB_EXPLORE_START_TEXT,Commencer l'exploration
+HUB_GESTION_EQUIPE_TEXT,Gestion de l'équipe
+HUB_MESSAGE_SANS_EQUIPE,Choisissez d'abord une équipe dans Gestion de l'équipe.
+HUB_MODE_DE_SAUVEGARDE_TIP_ECRIRE_PARTIE,"Écrire la partie dans son slot, puis rentrer au menu principal."
+HUB_MODE_DE_SAUVEGARDE_TIP_RENTRER_MENU,Rentrer au menu principal SANS écrire dans ta sauvegarde. Tout ce qui s'est passé depuis ta dernière sauvegarde sera perdu.
+HUB_POPUP_EQUIPES_OUT_TEXT_REPRENDRE_EXPEDITION,Reprendre une expédition en cours
+HUB_SERVICE_TIP,Rien de tel ici.
+HUB_TEXTE_EQUIPE_GAREE_TEXT_DANS_UN_DONJON, (dans le donjon)
+HUB_TEXTE_EQUIPE_GAREE_TEXT_NOTE,%s — %s (%d membres)
+INTERET_TESTER_TEXT,Ce lieu ne donnera plus rien : l'épreuve l'a brisé.
+INTERET_TEXTE_DE_MINUTES_TEXT,%d min
+INTERET_TEXTE_INDISPONIBLE_TEXT_AVEZ_DEJA,Vous avez déjà pris tout ce qu'il y avait ici.
+INTERET_TEXTE_INDISPONIBLE_TEXT_DESACTIVE,Vous avez échoué ici : ce lieu ne donnera plus rien.
+INTERET_TEXTE_INDISPONIBLE_TEXT_FAUDRA_ATTENDRE,Il faudra attendre %s avant de pouvoir y revenir.
+MARCHE_ACHETER_RESSOURCE_TEXT_RESERVE_PO,%s : %d en réserve pour %d po.
+MARCHE_ACHETER_TEXT,Il n'y a pas de marchand ici.
+MARCHE_BOURSE_TEXT,Votre bourse
+MARCHE_BOURSE_TEXT_BOURSE,Votre bourse (%d)
+MARCHE_BOURSE_TEXT_EMPTY,Rien dans la bourse. Le butin des coffres arrive ici.
+MARCHE_BOURSE_TEXT_HORS_COMMERCE,hors commerce
+MARCHE_BOURSE_TEXT_REPRIS_PO,repris %d po
+MARCHE_BOUTIQUE_TEXT_LIEU_MARCHAND,Ce lieu n'a pas de marchand : on ne peut rien y acheter.
+MARCHE_BOUTIQUE_TEXT_PO,%d po%s
+MARCHE_BOUTIQUE_TEXT_RAYON,%s n'en a plus en rayon.
+MARCHE_DETAIL_TEXT,[color=#%s]Clique sur le nom d'un objet — en vitrine ou dans ta bourse — pour lire sa description.[/color]
+MARCHE_DETAIL_TITRE_TITLE,Détail de l'objet
+MARCHE_JETER_TEXT,%s jeté.
+MARCHE_LIGNE_RESSOURCE_TEXT_PO,%s — %d po
+MARCHE_POINT_DE_VENTE_TEXT_ETAL,Étal de %s
+MARCHE_POINT_DE_VENTE_TEXT_ETAL_FORTUNE,"Un étal de fortune : %s n'a pas de marchand, mais on y vend ce qu'on rapporte."
+MARCHE_READY_TITLE,Marchand de %s
+MARCHE_RESSOURCES_TITLE,── Ressources (vendues par tous les marchands) ──
+MARCHE_TEXTE_DE_L_OR_TEXT_BOURSE_ILLIMITEE,bourse illimitée
+MARCHE_TEXTE_DE_VITRINE_VIDE_TEXT_DU_STOCK_A_L_OUVERTURE,Rien à vendre : %s n'a pas d'assortiment. On ne peut que lui vendre — il revendra ce qu'on lui cède.
+MARCHE_TEXTE_DE_VITRINE_VIDE_TEXT_RIEN_RAYON,Rien en rayon pour l'instant : %s a tout vendu. Reviens après sa prochaine livraison.
+MARCHE_VENDRE_TEXT_MARCHAND_REPREND,Ce marchand ne reprend pas cet objet.
+OBJET_BONUS_TEXTE_TEXT_MAX_DEXTERITY_BONUS,Dextérité max : +%d
+OBJET_BONUS_TEXTE_TEXT_RED,Réd. 
+OBJET_BONUS_TEXTE_TEXT_RES,Rés. 
+OBJET_BRISER_LE_POUVOIR_TEXT_BRISE_LIBERANT,"%s se brise en libérant %s : l'objet perd ce pouvoir, mais reste utilisable."
+OBJET_BRISER_LE_POUVOIR_TEXT_POUVOIR,son pouvoir
+OBJET_DEGATS_TEXTE_TEXT, (finesse)
+OBJET_GET_TEXTE_TEXT_6,[b]Sur %s :[/b]
+OBJET_GET_TEXTE_TEXT_AUCUN,aucun
+OBJET_GET_TEXTE_TEXT_AUCUN_CHANGEMENT,aucun changement de statistiques
+OBJET_GET_TEXTE_TEXT_BONUS,Bonus : %s
+OBJET_GET_TEXTE_TEXT_DEGATS,Dégâts : [b]%s[/b]
+OBJET_GET_TEXTE_TEXT_DEJA_EQUIPE,(déjà équipé)
+OBJET_GET_TEXTE_TEXT_POIDS_KG,Poids : %.1f kg   ·   Valeur : %d po
+OBJET_GET_TEXTE_TEXT_PROPRIETES,Propriétés : [b]%s[/b]
+OBJET_PAYER_USAGE_TEXT,%s se consume en servant : il n'en reste rien.
+OBJET_PENALITE_TEXTE_TEXT,Pénalité d'armure %s
+OBJET_PREMIER_PRE_REQUIS_MANQUANT_TEXT,%d en %s (il a %d)
+OBJET_RAISON_DE_NE_PAS_ETRE_JETE_TEXT,%s est un objet de quête : on ne s'en défait pas.
+OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_3,%s est réservé à certaines classes — %s n'en fait pas partie.
+OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_4,%s est réservé à certaines races — %s n'en fait pas partie.
+OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_EMPTY,%s demande %s.
+OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_RESERVE_CERTAINS,%s est réservé à certains alignements — %s n'en fait pas partie.
+OBJET_RAISON_DE_NE_PAS_PORTER_TEXT_RESERVE_FAIT,%s est réservé aux %s — %s n'en fait pas partie.
+OBJET_RESTRICTIONS_TEXTE_TEXT_ALIGNEMENTS,Alignements : 
+OBJET_RESTRICTIONS_TEXTE_TEXT_CLASSES,Classes : 
+OBJET_RESTRICTIONS_TEXTE_TEXT_MIN,%s %d min.
+OBJET_RESTRICTIONS_TEXTE_TEXT_NIV,Niv.
+OBJET_RESTRICTIONS_TEXTE_TEXT_RACES,Races : 
+OBJET_VALIDATE_PROPERTY_TEXT_NOUVEL_OBJET,Nouvel Objet
+OBJET_VALIDATE_PROPERTY_TEXT_OBJET_INCONNU,Objet inconnu
+PANNEAU_EQUIPE_ACTIVE_TEXT,Aucune équipe active sélectionnée
+PANNEAU_LIEU_TEXT,Aucun lieu (voir %s)
+PANNEAU_LIEU_TEXT_2,Lieu inconnu
+PANNEAU_RAFRAICHIR_TEXT_DONJON,donjon
+PANNEAU_RAFRAICHIR_TEXT_EMPTY,Partie %d
+PANNEAU_RAFRAICHIR_TEXT_VILLE,ville
+PANNEAU_SAUVEGARDE_TEXT_NOTE,"  ·  MANUEL — pense à sauvegarder (taverne, camp)"
+PANNEAU_SAUVEGARDE_TEXT_SAUVEGARDE_SLOT,Sauvegarde : %s (slot %d)
+PORTRAIT_ACTUALISER_LA_LEGENDE_TEXT_PORTRAIT_ACTUEL,Portrait actuel.
+PORTRAIT_ACTUALISER_LA_LEGENDE_TEXT_SINON,"Aperçu : « %s »
+(validez pour l'appliquer)"
+PORTRAIT_AIDE_TEXT,"Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » laisse le personnage comme il est. Les images viennent de %s et de %s : déposez les vôtres dans le second dossier, elles y survivront à une mise à jour du jeu."
+PORTRAIT_AUCUN,(aucun portrait)
+PREPARATION_AVIS_DU_REPOS,La liste se prépare pour le PROCHAIN REPOS : elle prendra effet quand le groupe dormira.
+PREPARATION_INTRO_TEXT,"Prépare autant de sorts que ton niveau plus ton modificateur d'incantation. Préparer ne coûte aucun emplacement : c'est l'incantation qui en dépense un, et un sort préparé se lance autant de fois qu'il reste d'emplacements de son niveau."
+PREPARATION_INTRO_TEXT_2,Préparez vos sorts pour la sortie.
+PREPARATION_LANCEUR_TEXT_NIV,     %s (niv. %d)%s
+PREPARATION_LANCEUR_TEXT_PARTIR_PROCHAIN,   (à partir du prochain repos)
+PREPARATION_LANCEUR_TEXT_PREPARER_NIV,     à préparer (niv. %d) :
+PREPARATION_LANCEUR_TIP_PARTIRA_PARTIR,%s ne partira plus à partir du prochain repos.
+PREPARATION_LANCEUR_TIP_RESTE,Déjà %d sort(s) préparé(s) : retire d'abord un sort.
+PREPARATION_LANCEUR_TIP_SINON,%s le préparera pour le prochain repos.
+PREPARATION_MEMORISER_TEXT_PEUT_PREPARER,"%s ne peut pas préparer %s : ce sort doit être connu, et il faut une place \
+libre."
+PREPARATION_MEMORISER_TEXT_PREPARE_SERA,%s prépare %s — ce sera pour après le prochain repos.
+PREPARATION_OUBLIER_TEXT,%s ne préparera plus %s — à partir du prochain repos.
+PREPARATION_OUVRIR_TITLE,Sorts à préparer%s
+PREPARATION_SORTS_COMPTE_TEXT,%d/%d préparé(s)
+PREPARATION_SORTS_PROCHAIN_REPOS_TEXT,  →  %d/%d au prochain repos
+PREPARATION_TITRE_TITLE,Sorts à préparer
+RACE_ALL_TEXT,Toutes les races
+RACE_CYBORG_TEXT,Cyborg
+RACE_DEZOLISIAN_TEXT,Dezolisien
+RACE_ELFE_TEXT,Elfe
+RACE_HALFELIN_TEXT,Halfelin
+RACE_HUMAIN_TEXT,Humain
+RACE_MOTAVIAN_TEXT,Motavien
+RACE_NAIN_TEXT,Nain
+RACE_NUMAN_TEXT,Numan
+RACE_PARMANIAN_TEXT,Parmanien
+RACE_RESUME_TEXT_3,sans 
+RACE_RESUME_TEXT_ARMES,armes : 
+RACE_RESUME_TEXT_CLASSES,classes : 
+RACE_RESUME_TEXT_DES_VIE,dés de vie 
+RACE_RESUME_TEXT_DONS,dons : 
+RACE_RESUME_TEXT_INSENSIBLE,insensible à 
+RACE_RESUME_TEXT_PV_BONUS,PV bonus 
+RACE_RESUME_TEXT_RES,rés. 
+REPOS_CAMP_TEXT_CAMP_FORTUNE,Camp de fortune
+REPOS_CAMP_TEXT_NUIT_DURE,"Une nuit à la dure, sans lit ni feu. Les réserves reviennent, pas les blessures."
+REPOS_COMPLETE_TEXT_REPOS_COMPLET,Repos complet
+REPOS_COMPLETE_TEXT_REVIENT_MAXIMUM,Tout revient au maximum.
+REPOS_PEUT_CAMPER_TEXT_EMPTY,Personne à coucher.
+REPOS_PEUT_CAMPER_TEXT_FAUT_RESSOURCE,Il faut %d ressource(s) de camp pour %d membre(s) vivant(s) : il en manque %d.
+REPOS_QUALITES_TEXT_BELLE_CHAMBRE,"La plus belle chambre de l'auberge, et un chirurgien qui vient voir les blessés."
+REPOS_QUALITES_TEXT_BOTTE_PAILLE,"Une botte de paille près des chevaux. Le temps passe, rien de plus."
+REPOS_QUALITES_TEXT_CHAMBRE_PRIVEE,Chambre privée
+REPOS_QUALITES_TEXT_CHAMBRE_VRAI,"Une chambre à vous : vrai lit, bain chaud, repas à l'heure dite."
+REPOS_QUALITES_TEXT_DORTOIR_COMMUN,Dortoir commun
+REPOS_QUALITES_TEXT_ECURIE,Écurie
+REPOS_QUALITES_TEXT_LIT_SALLE,"Un lit dans la salle commune, entre deux ronfleurs."
+REPOS_QUALITES_TEXT_SUITE_SEIGNEURIALE,Suite seigneuriale
+REPOS_REPOSER_TEXT_EMPTY,Personne à héberger.
+REPOS_REPOSER_TEXT_OR_DISPONIBLE,Il manque %d po pour payer %s.
+REPOS_REPOSER_TEXT_PO_PERSONNE,%s : %d po pour %d personne(s).
+REPOS_REPOSER_TEXT_QUALITE_REPOS,Qualité de repos inconnue.
+REPOS_TEXTE_COUT_TEXT_NB_PERSONNAGES,%d po
+REPOS_TEXTE_COUT_TEXT_PO,%d po × %d = %d po
+REPOS_TEXTE_SERVICES_TEXT_CON,%s %s + CON
+REPOS_TEXTE_SERVICES_TEXT_EMPLACEMENTS_JUSQU,emplacements jusqu'au niveau %d
+REPOS_TEXTE_SERVICES_TEXT_EMPLACEMENTS_SORTS,emplacements de sorts
+REPOS_TEXTE_SERVICES_TEXT_GEREE,fatigue %s
+REPOS_TEXTE_SERVICES_TEXT_MAXIMUM,%s au maximum
+REPOS_TEXTE_SERVICES_TEXT_RIEN,Rien du tout.
+REPOS_TEXTE_SERVICES_TEXT_UNE_RESERVE_MAGIE,PV et %s
+REPOS_TEXTE_SERVICES_TEXT_USAGES_LIMITES,usages limités
+REPOS_TYPE_PERCENT_TEXT,repos au pourcentage
+REPOS_TYPE_ROLL_TEXT,repos au jet (+ modificateur de Constitution)
+SELECTEUR_PORTRAIT_TITLE,Portrait
+SOUS_CLASSE_RESUME_TEXT_CAPACITE,%d capacité%s
+SOUS_CLASSE_RESUME_TEXT_CONNAIT_TOUTE_SA_LISTE,toute sa liste de sorts
+SOUS_CLASSE_RESUME_TEXT_DES_EMPLACEMENTS,des emplacements de sorts
+SOUS_CLASSE_RESUME_TEXT_DONS_CHOISIR,des dons à choisir
+SOUS_CLASSE_RESUME_TEXT_SORTS_CONNAITRE,des sorts à connaître
+TABLE_PERSONNAGES_COLONNE_ATT_TEXT,att
+TABLE_PERSONNAGES_COLONNE_CLASSE_TEXT,Classe
+TABLE_PERSONNAGES_COLONNE_DEF_TEXT,Def
+TABLE_PERSONNAGES_COLONNE_DMG_TEXT,dmg
+TABLE_PERSONNAGES_COLONNE_FATIGUE_TEXT,Fatigue
+TABLE_PERSONNAGES_COLONNE_HP_TEXT,HP
+TAVERNE_ACTIVER_EQUIPE_TEXT,Définir Active
+TAVERNE_AVENTURIERS_LIBRES_TEXT_AJOUTER,+ Ajouter
+TAVERNE_AVENTURIERS_LIBRES_TEXT_REJOINT,%s rejoint %s.
+TAVERNE_CREER_EQUIPE_TEXT,+Créer
+TAVERNE_DETAIL_EQUIPE_TEXT_AUCUNE_EQUIPE,Aucune équipe sélectionnée
+TAVERNE_DETAIL_EQUIPE_TEXT_DEJA_DERNIER,%s est déjà en dernier
+TAVERNE_DETAIL_EQUIPE_TEXT_DEJA_TETE,%s est déjà en tête de l'équipe
+TAVERNE_DETAIL_EQUIPE_TEXT_DESCENDRE_RANG,Descendre %s d'un rang
+TAVERNE_DETAIL_EQUIPE_TEXT_EQUIPE,Équipe : 
+TAVERNE_DETAIL_EQUIPE_TEXT_MONTER_RANG,Monter %s d'un rang
+TAVERNE_DETAIL_EQUIPE_TIP_OUVRIR_FICHE,"%s
+Ouvrir la fiche de %s"
+TAVERNE_DETAIL_EQUIPE_TIP_TRANSFERER_VERS,"Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde."
+TAVERNE_EQUIPES_TEXT,Equipes
+TAVERNE_EQUIPE_SELECTIONNEE_TEXT,Sélectionnez une équipe
+TAVERNE_EQUIPE_TEXT,Équipe 
+TAVERNE_INPUT_RENOMMER_EQUIPE_PLACEHOLDER,Renommer équipe...
+TAVERNE_INSTALLER_LA_PREPARATION_TIP,Préparer les sorts de cette équipe pour la sortie.
+TAVERNE_LIBRES_TEXT,Personnages disponibles
+TAVERNE_LISTE_EQUIPES_PLACEHOLDER_MAXIMUM_ATTEINT,Maximum atteint (
+TAVERNE_LISTE_EQUIPES_TEXT_ACTIVE, [ACTIVE]
+TAVERNE_LISTE_EQUIPES_TEXT_AUBERGE, [Auberge]
+TAVERNE_LISTE_EQUIPES_TEXT_EXPLORATION, [Sur le terrain : %s]
+TAVERNE_SAUVEGARDER_TEXT_PARTIE_SAUVEGARDEE,Partie sauvegardée dans le slot %d%s.
+TAVERNE_SAUVEGARDER_TEXT_SAUVEGARDE_ECHOUE,⚠️ La sauvegarde a échoué — rien n'a été écrit.
+TAVERNE_SUPPRIMER_TEXT,"Supprimer
 "
-Sélectionne un aventurier pour l'entraîner.,Sélectionne un aventurier pour l'entraîner.
-Sélectionner une équipe en exploration,Sélectionner une équipe en exploration
-Sélectionnez une équipe,Sélectionnez une équipe
-Séparer — maximum de %d équipes,Séparer — maximum de %d équipes
-Séparer — une nouvelle équipe ici,Séparer — une nouvelle équipe ici
-TOMBÉ,TOMBÉ
-Ta classe ne l'enseigne pas,Ta classe ne l'enseigne pas
-Ta voie à choisir,Ta voie à choisir
-Temple,Temple
-Temple — %s,Temple — %s
-Tes compétences de classe,Tes compétences de classe
-Ton passé te l'a apprise : elle ne se décoche pas,Ton passé te l'a apprise : elle ne se décoche pas
-Toutes les capacités actives et le coût de chacune,Toutes les capacités actives et le coût de chacune
-Toutes les expertises de ta classe sont déjà prises,Toutes les expertises de ta classe sont déjà prises
-"Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde.","Transférer %s vers une équipe du même endroit, le séparer, ou le remettre à la guilde."
-Transférer vers %s (%d)%s,Transférer vers %s (%d)%s
-Transférer — aucune autre équipe ici,Transférer — aucune autre équipe ici
-"Un lit dans la salle commune, entre deux ronfleurs.","Un lit dans la salle commune, entre deux ronfleurs."
-"Un mot de faveur : on encaisse et on frappe mieux, pendant 24 h.","Un mot de faveur : on encaisse et on frappe mieux, pendant 24 h."
-"Un étal de fortune : %s n'a pas de marchand, mais on y vend ce qu'on rapporte.","Un étal de fortune : %s n'a pas de marchand, mais on y vend ce qu'on rapporte."
-"Une barrière invisible absorbe les coups, pendant 24 h.","Une barrière invisible absorbe les coups, pendant 24 h."
-"Une botte de paille près des chevaux. Le temps passe, rien de plus.","Une botte de paille près des chevaux. Le temps passe, rien de plus."
-"Une chambre à vous : vrai lit, bain chaud, repas à l'heure dite.","Une chambre à vous : vrai lit, bain chaud, repas à l'heure dite."
-Une nuit ici remet l'équipe d'aplomb. Le prix se paie par personne.,Une nuit ici remet l'équipe d'aplomb. Le prix se paie par personne.
-Votre bourse,Votre bourse
-Votre bourse (%d),Votre bourse (%d)
-"Voulez-vous vraiment renvoyer %s définitivement ?
-Cette action est irréversible.","Voulez-vous vraiment renvoyer %s définitivement ?
-Cette action est irréversible."
-Vous avez déjà pris tout ce qu'il y avait ici.,Vous avez déjà pris tout ce qu'il y avait ici.
-Vous avez échoué ici : ce lieu ne donnera plus rien.,Vous avez échoué ici : ce lieu ne donnera plus rien.
-XP : %d  ·  niveau maximum,XP : %d  ·  niveau maximum
-aucun changement de statistiques,aucun changement de statistiques
-aucune capacité active,aucune capacité active
-aucune capacité passive,aucune capacité passive
-bourse illimitée,bourse illimitée
-ce personnage,ce personnage
-cette recette,cette recette
-emplacements de sorts,emplacements de sorts
-emplacements jusqu'au niveau %d,emplacements jusqu'au niveau %d
-entraînée,entraînée
-fatigue %s,fatigue %s
-hors commerce,hors commerce
-immunisé,immunisé
-la réserve de la guilde,la réserve de la guilde
-le précédent,le précédent
-le sac de %s,le sac de %s
-le suivant,le suivant
-maîtrisée,maîtrisée
-niveau %d,niveau %d
-quelque part,quelque part
-repris %d po,repris %d po
-rien à faire,rien à faire
-résistant,résistant
-usages limités,usages limités
-vulnérable,vulnérable
-« %s » (introuvable),« %s » (introuvable)
-À PRENDRE,À PRENDRE
-À héberger,À héberger
-À héberger (%d),À héberger (%d)
-ÉQUIPEMENT,ÉQUIPEMENT
-"Écrire la partie dans son slot, puis rentrer au menu principal.","Écrire la partie dans son slot, puis rentrer au menu principal."
-Écurie,Écurie
-Équipe ,Équipe 
-Équipe : ,Équipe : 
-Équiper,Équiper
-Équipes sur le terrain (%d),Équipes sur le terrain (%d)
-Étal de %s,Étal de %s
-États : %s,États : %s
-"États en cours, résistances par type, réductions, dons et compétences","États en cours, résistances par type, réductions, dons et compétences"
-— COÛTENT DES TP —,— COÛTENT DES TP —
-— EMPLACEMENTS DE SORTS —,— EMPLACEMENTS DE SORTS —
-— SANS COÛT PARTICULIER —,— SANS COÛT PARTICULIER —
-— UTILISATIONS PAR JOUR —,— UTILISATIONS PAR JOUR —
-— UTILISATIONS PAR RENCONTRE —,— UTILISATIONS PAR RENCONTRE —
-— À RECHARGER —,— À RECHARGER —
-— À VOLONTÉ —,— À VOLONTÉ —
-→ Compétences à choisir : %d,→ Compétences à choisir : %d
-→ Points à répartir : %d,→ Points à répartir : %d
-── Ressources (vendues par tous les marchands) ──,── Ressources (vendues par tous les marchands) ──
-★ %s passe au niveau %d !,★ %s passe au niveau %d !
-⚠️ La sauvegarde a échoué — rien n'a été écrit.,⚠️ La sauvegarde a échoué — rien n'a été écrit.
+TEMPLE_ETAT_TEXT,Aucun fidèle
+TEMPLE_ETAT_TEXT_2,Aucun fidèle : la guilde est vide.
+TEMPLE_INTRO_TEXT,Les fidèles
+TEMPLE_OBJETS_TEXT,Aucun objet à identifier
+TEMPLE_PRIX_TEXT_PAYER_PO,Payer %d po
+TEMPLE_PRIX_TEXT_PO,%s : %d po
+TEMPLE_PRIX_TEXT_PRETRE_REFUSE, — le prêtre refuse : %s
+TEMPLE_PRIX_TEXT_RIEN_FAIRE,rien à faire
+TEMPLE_PRIX_TIP,Recevoir %s
+TEMPLE_READY_TITLE,Temple — %s
+TEMPLE_RENDRE_TEXT,%s n'a plus « %s »
+TEMPLE_RENDRE_TEXT_LEVEES,"%s est guéri : la maladie s'en va, et ce qu'elle lui avait pris lui revient."
+TEMPLE_RENDRE_TEXT_NOMME_CHOSE,%s nomme la chose : %s !
+TEMPLE_RENDRE_TEXT_OR_DISPONIBLE,Il manque %d po.
+TEMPLE_RENDRE_TEXT_REVIENT_VIE,%s revient à la vie : un quart de ses forces lui revient (%d PV).
+TEMPLE_RENDRE_TEXT_RIEN_FAIRE,Rien à faire pour %s.
+TEMPLE_RENDRE_TEXT_SINON,%s sort des cendres : toutes ses forces lui reviennent (%d PV).
+TEMPLE_SACREMENTS_TEXT,Les sacrements du temple
+TEMPLE_SERVICES_TEXT,   (rien à faire)
+TEMPLE_TEXTE_COUT_TEXT_PO_NIVEAU,%d po (%d × niveau %d)

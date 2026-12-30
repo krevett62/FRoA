@@ -66,13 +66,12 @@ func _init(titre: String = "", aide: String = "") -> void:
 	var ligne_or := HBoxContainer.new()
 	ligne_or.add_theme_constant_override("separation", 6)
 	add_child(ligne_or)
-	ligne_or.add_child(UiDEdition.etiquette(Traduction.texte("Or (dés ou nombre)")))
+	ligne_or.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_OR_DES")))
 	_champ_or = LineEdit.new()
 	_champ_or.custom_minimum_size = Vector2(140, 0)
-	_champ_or.placeholder_text = Traduction.texte("ex. 1d16+4 (vide = rien)")
+	_champ_or.placeholder_text = Traduction.texte("EDITEUR_TRESOR_CHAMP_OR_PLACEHOLDER")
 	_champ_or.tooltip_text = Traduction.texte(
-		"L'or tombe TOUJOURS quand le trésor est tiré (une expression de dés ou un nombre ; "
-		+ "vide = rien, « 0 » ne compte pas)."
+		"EDITEUR_TRESOR_CHAMP_OR_TIP"
 	)
 	_champ_or.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
@@ -84,11 +83,10 @@ func _init(titre: String = "", aide: String = "") -> void:
 	var ligne_chance := HBoxContainer.new()
 	ligne_chance.add_theme_constant_override("separation", 6)
 	add_child(ligne_chance)
-	ligne_chance.add_child(UiDEdition.etiquette(Traduction.texte("Chance des objets (%)")))
+	ligne_chance.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_CHANCE_OBJETS")))
 	_spin_chance = UiDEdition.spin(
 		0, 100,
-		Traduction.texte("La chance, en pour cent, que les OBJETS soient tirés : 0 = jamais, 100 = toujours. "
-		+ "L'or tombe de toute façon.")
+		Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_CHANCE_CENT")
 	)
 	_spin_chance.custom_minimum_size = Vector2(84, 0)
 	_spin_chance.value_changed.connect(func(valeur: float) -> void:
@@ -101,11 +99,11 @@ func _init(titre: String = "", aide: String = "") -> void:
 	var ligne_tirages := HBoxContainer.new()
 	ligne_tirages.add_theme_constant_override("separation", 6)
 	add_child(ligne_tirages)
-	ligne_tirages.add_child(UiDEdition.etiquette(Traduction.texte("Objets tirés (formule)")))
+	ligne_tirages.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_OBJETS_TIRES")))
 	_champ_tirages = LineEdit.new()
 	_champ_tirages.custom_minimum_size = Vector2(90, 0)
 	_champ_tirages.tooltip_text = Traduction.texte(
-		"Combien d'objets sont tirés dans la liste : « 1d1 » en donne un, « 0 » aucun."
+		"EDITEUR_TRESOR_CHAMP_TIRAGES_TIP"
 	)
 	_champ_tirages.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
@@ -121,8 +119,8 @@ func _init(titre: String = "", aide: String = "") -> void:
 	_section_objets.add_theme_constant_override("separation", 4)
 	add_child(_section_objets)
 	add_child(UiDEdition.bouton(
-		Traduction.texte("＋ Objet"), _choisir_un_objet,
-		Traduction.texte("Choisir un objet du catalogue à ajouter aux trésors possibles.")
+		Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_OBJET"), _choisir_un_objet,
+		Traduction.texte("EDITEUR_TRESOR_INIT_TEXT_CHOISIR_OBJET")
 	))
 
 
@@ -254,7 +252,7 @@ func regler_objet(index: int, cle: String, valeur: Variant) -> bool:
 		"qte":
 			var formule := str(valeur).strip_edges()
 			entree["qte"] = "1" if formule.is_empty() else formule
-			entree.erase(Traduction.texte("qté"))
+			entree.erase(Traduction.texte("COMMON_QTE_TEXT"))
 		"toujours":
 			if bool(valeur):
 				entree["toujours"] = true
@@ -280,7 +278,7 @@ func problemes() -> Array[String]:
 		var item: Variant = (entree as Dictionary).get("item", null)
 		if item == null or not (item is FicheItem):
 			liste.append(
-				Traduction.texte("⚠ Objet %d : aucune fiche d'objet choisie — il sera ignoré au tirage.") % (i + 1)
+				Traduction.texte("EDITEUR_TRESOR_PROBLEMES_TEXT") % (i + 1)
 			)
 	return liste
 
@@ -302,7 +300,7 @@ func rafraichir() -> void:
 		_spin_chance.value = float(chance)
 	var partagee: Variant = _fiche_tresor.call()
 	_note_fiche.text = (
-		Traduction.texte("Table de trésor partagée citée : %s — elle commande tant qu'aucune table propre n'est écrite.")
+		Traduction.texte("EDITEUR_TRESOR_NOTE_FICHE_TEXT")
 		% (partagee as FicheTresor).get_nom()
 	) if partagee is FicheTresor else ""
 	_remplir_les_objets()
@@ -318,8 +316,7 @@ func _remplir_les_objets() -> void:
 	var table := _lire_entrees()
 	if table.is_empty():
 		_section_objets.add_child(UiDEdition.texte_d_aide(
-			Traduction.texte("Aucun objet dans les trésors : seule une éventuelle table partagée ou l'or donnera "
-			+ "quelque chose. « ＋ Objet » en ajoute un.")
+			Traduction.texte("EDITEUR_TRESOR_OBJETS_TEXT")
 		))
 		return
 	for i in range(table.size()):
@@ -342,13 +339,13 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.custom_minimum_size = Vector2(280, 0)
 	bouton.text = _nom_de_l_objet(fiche)
-	bouton.tooltip_text = Traduction.texte("Choisir un autre objet du catalogue")
+	bouton.tooltip_text = Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_CHOISIR_AUTRE")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(_choisir_un_objet.bind(index))
 	ligne.add_child(bouton)
 
-	ligne.add_child(UiDEdition.etiquette("poids"))
-	var poids := UiDEdition.spin(0, 9999, Traduction.texte("Poids du tirage — 0 = jamais donné."))
+	ligne.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_POIDS")))
+	var poids := UiDEdition.spin(0, 9999, Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_POIDS_TIRAGE"))
 	poids.custom_minimum_size = Vector2(80, 0)
 	poids.value = float(int(entree.get("poids", entree.get("weight", entree.get("chance", 10)))))
 	poids.value_changed.connect(func(valeur: float) -> void:
@@ -358,11 +355,11 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	)
 	ligne.add_child(poids)
 
-	ligne.add_child(UiDEdition.etiquette(Traduction.texte("qté")))
+	ligne.add_child(UiDEdition.etiquette(Traduction.texte("COMMON_QTE_TEXT")))
 	var quantite := LineEdit.new()
 	quantite.custom_minimum_size = Vector2(58, 0)
-	quantite.text = str(entree.get("qte", entree.get(Traduction.texte("qté"), "1")))
-	quantite.tooltip_text = Traduction.texte("Quantité donnée : une formule de dés (« 1 », « 1d3 »).")
+	quantite.text = str(entree.get("qte", entree.get(Traduction.texte("COMMON_QTE_TEXT"), "1")))
+	quantite.tooltip_text = Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_QUANTITE_DONNEE")
 	quantite.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
 			return
@@ -371,9 +368,9 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	ligne.add_child(quantite)
 
 	var toujours := CheckBox.new()
-	toujours.text = "Toujours"
+	toujours.text = Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_TOUJOURS")
 	toujours.focus_mode = Control.FOCUS_NONE
-	toujours.tooltip_text = Traduction.texte("Donné à chaque fois, sans tirage (la récompense fixe).")
+	toujours.tooltip_text = Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TIP_DONNE_CHAQUE")
 	toujours.set_pressed_no_signal(bool(entree.get("toujours", false)))
 	toujours.toggled.connect(func(actif: bool) -> void:
 		if _en_rafraichissement:
@@ -382,7 +379,7 @@ func _ligne_d_objet(index: int, entree: Dictionary) -> HBoxContainer:
 	)
 	ligne.add_child(toujours)
 
-	ligne.add_child(UiDEdition.bouton("✕", func() -> void: retirer_objet(index), Traduction.texte("Retirer cet objet")))
+	ligne.add_child(UiDEdition.bouton("✕", func() -> void: retirer_objet(index), Traduction.texte("EDITEUR_TRESOR_LIGNE_D_OBJET_TEXT_RETIRER_CET")))
 	return ligne
 
 
@@ -403,7 +400,7 @@ func _choisir_un_objet(index: int) -> void:
 		return
 	ChoixDeRessource.ouvrir(
 		self,
-		Traduction.texte("Objet %d") % (index + 1),
+		Traduction.texte("EDITEUR_TRESOR_OBJET_TEXT") % (index + 1),
 		chemins,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheItem
@@ -415,7 +412,7 @@ func _choisir_un_objet(index: int) -> void:
 
 func _nom_de_l_objet(fiche: FicheItem) -> String:
 	if fiche == null:
-		return Traduction.texte("(choisir un objet)")
+		return Traduction.texte("EDITEUR_TRESOR_NOM_DE_L_OBJET_TEXT")
 	var nom_lu: Variant = fiche.get("nom")
 	if nom_lu != null and not str(nom_lu).strip_edges().is_empty():
 		return str(nom_lu)

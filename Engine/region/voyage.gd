@@ -242,22 +242,26 @@ static func terminer(equipe: PartyData) -> void:
 ## Un texte lisible : « sur place », « 40 min », « 16 h 13 », « 1 j 3 h »
 static func get_texte_duree(heures: float) -> String:
 	if heures <= 0.0:
-		return Traduction.texte("sur place")
+		return Traduction.texte("COMMON_SUR_PLACE_TEXT")
 	var total_minutes := int(round(heures * 60.0))
 	# Divisions entières voulues : on découpe des heures en journées et en minutes
 	@warning_ignore("integer_division")
 	var heures_totales := total_minutes / 60
 	var minutes := total_minutes % 60
 	if heures_totales == 0:
-		return Traduction.texte("%d min") % minutes
+		return Traduction.texte("INTERET_TEXTE_DE_MINUTES_TEXT") % minutes
 	@warning_ignore("integer_division")
 	var jours := heures_totales / 24
 	var reste := heures_totales % 24
 	if jours > 0:
-		return "%d j %d h" % [jours, reste] if reste > 0 else "%d j" % jours
+		return (
+			Traduction.texte("COMMON_DUREE_JOURS_HEURES_TEXT") % [jours, reste]
+			if reste > 0
+			else Traduction.texte("COMMON_DUREE_JOURS_TEXT") % jours
+		)
 	if minutes > 0:
-		return "%d h %02d" % [heures_totales, minutes]
-	return "%d h" % heures_totales
+		return Traduction.texte("COMMON_DUREE_HEURES_MINUTES_TEXT") % [heures_totales, minutes]
+	return Traduction.texte("COMMON_DUREE_HEURES_TEXT") % heures_totales
 
 
 ## Les événements qui surviennent pendant un trajet de `heures` heures : UN JET PAR CRÉNEAU D'UNE ÉTAPE
@@ -419,10 +423,12 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 	if evenement == null:
 		return resultat
 
-	if not evenement.nom.is_empty():
-		logs.append(evenement.nom)
-	if not evenement.texte.is_empty():
-		logs.append(evenement.texte)
+	var nom_evenement := evenement.get_nom_affiche()
+	if not nom_evenement.is_empty():
+		logs.append(nom_evenement)
+	var texte_evenement := evenement.get_texte_affiche()
+	if not texte_evenement.is_empty():
+		logs.append(texte_evenement)
 
 	for effet in evenement.effets:
 		if effet == null:
@@ -445,12 +451,12 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 					montant, effet.type_degats, cible, effet.categorie_de_la_source())
 				if defenses.degats > 0:
 					cible.subir_degats(defenses.degats)
-					lignes.append(Traduction.texte("%s subit %d dégâts (%s)") % [cible.nom, defenses.degats, effet.formule])
+					lignes.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_SUBIT_DEGATS") % [cible.nom, defenses.degats, effet.formule])
 				if defenses.soins > 0:
 					cible.rendre_pv(defenses.soins)
-					lignes.append(Traduction.texte("%s absorbe %d PV (%s)") % [cible.nom, defenses.soins, effet.formule])
+					lignes.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_ABSORBE_PV") % [cible.nom, defenses.soins, effet.formule])
 			else:
-				lignes.append(cible.appliquer_effet_hors_combat(effet, evenement.nom))
+				lignes.append(cible.appliquer_effet_hors_combat(effet, nom_evenement))
 			for ligne in lignes:
 				if not ligne.is_empty():
 					logs.append("  " + ligne)
@@ -476,12 +482,12 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		var gain := maxi(0, DiceUtils.get_value(evenement.or_gain))
 		if gain > 0:
 			resultat["or"] += gain
-			logs.append(Traduction.texte("  Vous ramassez %d po.") % gain)
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_GAIN") % gain)
 	if not evenement.or_perte.is_empty():
 		var perte := maxi(0, DiceUtils.get_value(evenement.or_perte))
 		if perte > 0:
 			resultat["or"] -= perte
-			logs.append(Traduction.texte("  Vous perdez %d po.") % perte)
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_PERTE") % perte)
 
 	# Les objets ne sont pas nommés ici : c'est l'appelant qui les range, et lui seul sait DANS QUEL SAC
 	# (voir `get_trouveur`) — c'est donc lui qui écrit la ligne, en nommant celui qui trouve.
@@ -497,13 +503,13 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 	if evenement.perte_objet:
 		var prise := tirer_objet_a_perdre(get_cibles(evenement, membres))
 		if prise.is_empty():
-			logs.append(Traduction.texte("  Personne ne porte rien qui puisse se perdre."))
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_EMPTY"))
 		else:
 			var victime: FicheEntite = prise["membre"]
 			var objet: FicheItem = prise["objet"]
 			victime.retirer_item(objet)
 			resultat["perte_objet"] = true
-			logs.append(Traduction.texte("  %s perd : %s.") % [victime.nom, objet.get_nom_affiche()])
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_SINON") % [victime.nom, objet.get_nom_affiche()])
 	resultat["rencontre"] = evenement.rencontre
 	# L'embuscade se décide sur l'ÉVÉNEMENT, pas sur le tirage : un événement qui ne surprend pas son
 	# monde le dit une fois, ici, et le combat suit (voir GameState.lancer_combat).
@@ -515,47 +521,17 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 ## LA ROUTE CALME : LES ÉVÉNEMENTS AUTOMATIQUES
 ## ==============================================================================
 
-## Le poids par défaut d'une ligne de route calme : une ligne qui n'en déclare pas vaut 10.
-const POIDS_PAR_DEFAUT_ROUTE_CALME := 10
-
-
-## La clé tirée dans une table d'événements, selon son `poids` : plus le poids est haut, plus la ligne sort
-## souvent. Un poids NUL retire la ligne des tirages sans la supprimer — c'est la réserve (voir
-## EvenementVoyage.poids). Une table dont AUCUNE ligne ne pèse rend "" : l'appelant ne raconte alors rien.
-static func tirer_une_cle(table: Dictionary) -> String:
-	var total := 0
-	for cle in table.keys():
-		total += _poids_de(table[cle])
-	if total <= 0:
-		return ""
-	var tirage := DiceUtils.get_value("1d%d" % total)
-	var cumul := 0
-	for cle in table.keys():
-		cumul += _poids_de(table[cle])
-		if tirage <= cumul:
-			return str(cle)
-	return ""
-
-
-## Le poids d'une ligne : son `poids` déclaré, ou le défaut. Un poids négatif vaut 0.
-static func _poids_de(entree: Variant) -> int:
-	if not (entree is Dictionary):
-		return POIDS_PAR_DEFAUT_ROUTE_CALME
-	return maxi(0, int((entree as Dictionary).get("poids", POIDS_PAR_DEFAUT_ROUTE_CALME)))
-
-
-## Quand une étape ne déclenche RIEN : on tire une ligne de la table de la route calme, on lui associe une
-## compétence, et le jet réussi donne une ressource ; le jet raté laisse la route silencieuse.
+## Quand une étape ne déclenche RIEN : on tire un événement de la table de la route calme (`Minor/` du
+## dossier d'événements de voyage de la partie, voir `EvenementsVoyage`), on lui associe une compétence, et
+## le jet réussi donne son `gain` ; le jet raté laisse la route silencieuse.
 ##
-## La table vit dans constants.gd (`GameConstants.EVENEMENTS_ROUTE_CALME`) : y ajouter une ligne suffit.
-## Chaque ligne porte son `poids`, tiré par `tirer_une_cle` (un poids NUL met une ligne en réserve).
+## La table est lue par l'APPELANT (`EvenementsVoyage.get_mineurs()`, voir `worldmap`) : `evenements` n'est
+## passé que pour éprouver la loi avec une table à soi, ou vide pour vérifier le silence.
 ##
 ## Un échec est SILENCIEUX : `logs` revient VIDE, l'appelant garde sa ligne « La route est calme. ». Un seul
 ## jet par étape, par le MEILLEUR du groupe sur chacune des compétences de l'événement (voir `_meilleur_sur`).
 ## Comme tout ce module, rien n'est rangé dans GameState : les réserves, l'or et les objets reviennent à
 ## l'appelant (voir le contrat en tête de fichier).
-##
-## `table` n'existe que pour éprouver la loi avec une table à soi : en jeu on ne le passe jamais.
 ##
 ## Rend un dictionnaire :
 ##   id, nom, texte : ce qu'on raconte (vides quand rien n'a été tenté)
@@ -564,7 +540,7 @@ static func _poids_de(entree: Variant) -> int:
 ##   qui            : FicheEntite — celui qui s'y est collé, null si personne n'a pu tenter
 ##   resultat       : ResultatCompetence — le jet, ou null (le détail est dedans)
 ##   reussi         : bool — faux = SILENCE (un échec, ou personne pour tenter)
-##   ressources     : Dictionary — { clé de RESSOURCES : quantité } à ajouter aux réserves
+##   ressources     : Dictionary — { clé de FicheRessource : quantité } à ajouter aux réserves
 ##   or             : int — l'or gagné, à ajouter à la bourse
 ##   objets         : Array[FicheItem] — des COPIES, à ranger (voir get_trouveur : c'est l'appelant qui sait
 ##                    dans quel sac, et qui écrit donc la ligne)
@@ -572,7 +548,7 @@ static func _poids_de(entree: Variant) -> int:
 static func tirer_evenement_de_route_calme(
 		membres: Array[FicheEntite],
 		regles: ReglesCombat,
-		table: Dictionary = GameConstants.EVENEMENTS_ROUTE_CALME) -> Dictionary:
+		evenements: Array[EvenementVoyage] = [] as Array[EvenementVoyage]) -> Dictionary:
 	var retour := {
 		"id": "",
 		"nom": "",
@@ -587,22 +563,21 @@ static func tirer_evenement_de_route_calme(
 		"objets": [] as Array[FicheItem],
 		"logs": [] as Array[String],
 	}
-	if table.is_empty() or membres.is_empty() or regles == null:
+	if evenements.is_empty() or membres.is_empty() or regles == null:
 		return retour
 
-	# Tirage PONDÉRÉ : c'est le POIDS qui décide, plus le nombre de lignes — ajouter une ligne rare ne
-	# change donc plus la fréquence des autres.
-	var id := tirer_une_cle(table)
-	if id.is_empty():
+	# Tirage PONDÉRÉ : c'est le POIDS de l'événement qui décide (voir `tirer_evenement`), un poids NUL le
+	# met en réserve sans le retirer de la table.
+	var evenement := tirer_evenement(evenements)
+	if evenement == null:
 		return retour
-	var entree: Dictionary = table[id]
-	retour["id"] = id
-	retour["nom"] = str(entree.get("nom", id))
-	retour["texte"] = str(entree.get("texte", ""))
-	retour["dd"] = int(entree.get("dd", 0))
+	retour["id"] = evenement.id
+	retour["nom"] = evenement.get_nom_affiche()
+	retour["texte"] = evenement.get_texte_affiche()
+	retour["dd"] = evenement.dd
 
 	# LE MEILLEUR DU GROUPE SUR CET ÉVÉNEMENT, et la compétence avec laquelle il s'y colle.
-	var choix := _meilleur_sur(entree, membres, regles)
+	var choix := _meilleur_sur(evenement.competences, membres, regles)
 	if choix.is_empty():
 		return retour
 	var qui: FicheEntite = choix["membre"]
@@ -622,21 +597,14 @@ static func tirer_evenement_de_route_calme(
 	logs.append(str(retour["nom"]))
 	if not str(retour["texte"]).is_empty():
 		logs.append(str(retour["texte"]))
-	logs.append(Traduction.texte("  %s réussit son test de %s (DD %d) : %s.") % [
+	logs.append(Traduction.texte("VOYAGE_TIRER_EVENEMENT_DE_ROUTE_CALME_TEXT_REUSSIT_TEST") % [
 		qui.nom,
 		GameConstants.get_nom_competence(competence),
 		int(retour["dd"]),
-		verdict.detail if not verdict.detail.is_empty() else Traduction.texte("réussi"),
+		verdict.detail if not verdict.detail.is_empty() else Traduction.texte("COMMON_REUSSI_TEXT"),
 	])
-	_appliquer_le_gain(entree, retour)
+	appliquer_un_gain(evenement.gain, retour)
 	return retour
-
-
-## Ce qu'une entrée donne, une fois l'épreuve réussie : trois formes lues dans la ligne elle-même — voir la
-## table dans constants.gd — « ressource », « objet » (par identifiant, via CatalogueObjets) ou « or ».
-## Un objet introuvable est signalé dans le journal.
-static func _appliquer_le_gain(entree: Dictionary, retour: Dictionary) -> void:
-	appliquer_un_gain(entree.get("gain", {}), retour)
 
 
 ## Ce que « trouver quelque chose » veut dire — le seul endroit qui le sait. Le vocabulaire est celui des
@@ -669,13 +637,13 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 		if quantite > 0:
 			ressources[cle] = int(ressources.get(cle, 0)) + quantite
 			# Le nom de la ressource passe AVANT la quantité : « 1 Trousses de soins » se lit mal, et le
-			# libellé long est au pluriel (c'est celui des écrans de détail, voir RESSOURCES).
-			logs.append("  %s : +%d." % [GameConstants.get_nom_ressource(cle), quantite])
+			# libellé long est au pluriel (c'est celui des écrans de détail, voir FicheRessource).
+			logs.append("  %s : +%d." % [Ressources.get_nom(cle), quantite])
 	elif gain.has("or"):
 		var or_gagne := maxi(0, DiceUtils.get_value(str(gain["or"])))
 		if or_gagne > 0:
 			retour["or"] = int(retour["or"]) + or_gagne
-			logs.append(Traduction.texte("  Vous ramassez %d po.") % or_gagne)
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_GAIN") % or_gagne)
 	elif gain.has("objet"):
 		var designation: Variant = gain["objet"]
 		# Deux façons de donner un objet, et les deux sont bonnes :
@@ -700,8 +668,7 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 			var lu: String = designation.resource_path if designation is Resource else str(designation)
 			logs.append(
 				(
-					Traduction.texte("  ⚠️ Le catalogue ne connaît pas l'objet « %s » — donnez l'identifiant de son fichier, "
-					+ "ou son nom affiché, ou son chemin.")
+					Traduction.texte("VOYAGE_GAIN_TEXT_CATALOGUE_CONNAIT")
 				) % lu
 			)
 			return
@@ -715,10 +682,9 @@ static func appliquer_un_gain(donnee: Variant, retour: Dictionary) -> void:
 ## règle que Fouille.get_meilleur_pour, mais ici sur PLUSIEURS compétences. Rend un dictionnaire vide
 ## quand personne ne peut tenter (plus personne debout).
 static func _meilleur_sur(
-		entree: Dictionary,
+		competences: Array[String],
 		membres: Array[FicheEntite],
 		regles: ReglesCombat) -> Dictionary:
-	var competences: Array = entree.get("competences", [] as Array)
 	var meilleur := {}
 	var meilleur_score := 0
 	for competence in competences:

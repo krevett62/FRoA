@@ -1015,7 +1015,8 @@ func test_un_equipement_se_choisit_emplacement_par_emplacement() -> void:
 		formulaire.free()
 		_fin(titre)
 		return
-	_egal(menus[0].get_item_text(menus[0].selected), nom_du_slot, "⭐⭐ Le menu nomme l'emplacement (« %s »)" % nom_du_slot)
+	var nom_du_slot_affiche := Traduction.texte(nom_du_slot)
+	_egal(menus[0].get_item_text(menus[0].selected), nom_du_slot_affiche, "⭐⭐ Le menu nomme l'emplacement (« %s »)" % nom_du_slot_affiche)
 	_egal(boutons[0].text, "— aucun —", "⭐⭐ Un emplacement vide le dit, et sait quand même quel catalogue proposer")
 	# --- Choisir une ressource dans la liste ---
 	boutons[0].pressed.emit()

@@ -24,6 +24,7 @@ var echecs: Array[String] = []
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	SocleDuProjet.rendre()
 	print("--- %s ---" % nom_test)
 
 
@@ -56,9 +57,9 @@ func _membre(nom_membre: String) -> FicheEntite:
 	return perso
 
 
-## Un événement du catalogue, par son identifiant (les .tres vivent hors du moteur).
+## Un événement du catalogue, par son identifiant (les .tres vivent dans le dossier d'événements de la partie).
 func _evenement(id: String) -> EvenementVoyage:
-	return load("res://Resources/EvenementsVoyage/%s.tres" % id) as EvenementVoyage
+	return EvenementsVoyage.get_par_id(id)
 
 
 ## ==============================================================================

@@ -2,7 +2,7 @@ extends Node
 
 ## LES COMPÉTENCES DANS LES TROIS ÉDITIONS DU d20.
 ##
-## La LISTE est commune aux trois éditions (GameConstants.COMPETENCES : dix compétences, chacune
+## La LISTE est commune aux trois éditions (FicheCompetence / Competences : chaque compétence, chacune
 ## avec sa caractéristique) — c'est ce qui évite trois jeux de règles à apprendre au joueur.
 ## Ce qui change d'une édition à l'autre, c'est la PROGRESSION :
 ##   • 3e : des POINTS à chaque niveau, investis dans les compétences de la classe ;
@@ -20,12 +20,24 @@ var echecs: Array[String] = []
 ## OUTILS DE TEST
 ## ==============================================================================
 
+var _avant_classes: String = ""
+var _avant_races: String = ""
+
+
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	_avant_classes = DefinitionsPersonnage.dossier_du_jeu_classes
+	_avant_races = DefinitionsPersonnage.dossier_du_jeu_races
+	# ⚠️ SANS REPLI FABRIQUÉ PAR LE CODE : ce fichier éprouve le BARDE et le VOLEUR, qui vivent dans les
+	# ressources du projet ; on déclare les dossiers de tout le projet pour la durée de l'essai.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
+	DefinitionsPersonnage.definir_dossiers_du_jeu(_avant_classes, _avant_races)
 	if echecs.is_empty():
 		print("OK : ", nom_test)
 		return
@@ -88,10 +100,9 @@ func _une_competence_de_classe(def_classe: DefinitionClasse, rang: int = 0) -> S
 
 ## Une compétence que la classe N'enseigne PAS (pour vérifier les refus).
 func _une_competence_hors_classe(def_classe: DefinitionClasse) -> String:
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
-		if not def_classe.competences_de_classe.has(id):
-			return id
+	for fiche_competence in Competences.get_toutes(int(GameState.systeme_de_regles)):
+		if not def_classe.competences_de_classe.has(fiche_competence.id):
+			return fiche_competence.id
 	return ""
 
 
@@ -106,57 +117,55 @@ func _d20() -> GameConstants.SystemeRegles:
 ## ==============================================================================
 
 func test_le_catalogue_commun() -> void:
-	_debut("La liste commune des dix compétences, et ses deux pièges")
+	_debut("Le catalogue des compétences, et ses alias")
 
-	_egal(GameConstants.COMPETENCES.size(), 10, "Dix compétences, pas une de plus")
+	var fiches := Competences.get_toutes(int(GameState.systeme_de_regles))
+	_verifier(not fiches.is_empty(), "Le catalogue des compétences porte des entrées")
 
 	var ids := PackedStringArray()
-	for entree in GameConstants.COMPETENCES:
-		var id := str(entree["id"])
+	var alias_vu := false
+	for fiche_competence in fiches:
+		var id := fiche_competence.id
 		_verifier(not ids.has(id), "Compétence en double : %s" % id)
 		ids.append(id)
-		_verifier(not str(entree["nom"]).is_empty(), "%s n'a pas de nom lisible" % id)
-		var stat := str(entree["caracteristique"])
+		_verifier(not fiche_competence.get_nom_affiche().is_empty(), "%s n'a pas de nom lisible" % id)
 		_verifier(
-			GameConstants.CARACTERISTIQUES.has(stat),
-			"%s se joue sur une statistique inconnue du moteur (%s)" % [id, stat]
+			GameConstants.CARACTERISTIQUES.has(fiche_competence.caracteristique),
+			"%s se joue sur une statistique inconnue du moteur (%s)" % [id, fiche_competence.caracteristique]
 		)
-		for nom in (entree["ids"] as Array):
-			_egal(GameConstants.competence_principale(nom), id, "…et %s est bien %s" % [nom, id])
+		_egal(
+			GameConstants.get_stat_caracteristique_competence(id), fiche_competence.caracteristique,
+			"La caractéristique de %s est lue dans sa fiche" % id
+		)
+		for nom in fiche_competence.get_tous_les_ids():
+			_egal(Competences.competence_principale(nom), id, "…et %s est bien %s" % [nom, id])
 			_verifier(
 				FicheEntite.COMPETENCES_CONNUES.has(nom), "La fiche ne connaît pas %s" % nom
 			)
+			if nom != id:
+				alias_vu = true
+				_egal(
+					GameConstants.get_nom_competence(nom), fiche_competence.get_nom_affiche(),
+					"…et l'alias %s porte le nom de son savoir" % nom
+				)
 
 	# Les deux listes ne doivent pas diverger en silence : tout ce que la fiche connaît est au
 	# catalogue, et tout le catalogue est connu de la fiche.
 	for nom_connu in FicheEntite.COMPETENCES_CONNUES:
 		_verifier(
-			not GameConstants.get_entree_competence(nom_connu).is_empty(),
+			Competences.existe(nom_connu),
 			"La fiche connaît %s, le catalogue non" % nom_connu
 		)
+	_verifier(alias_vu, "Le catalogue porte au moins un savoir à plusieurs noms")
 
-	# ⚠️ Le piège de la liste : « Crochetage / Désamorçage » est UN savoir pour DEUX gestes.
+	# Un identifiant inconnu retombe sur le nom qu'il porte et la caractéristique par défaut.
 	_egal(
-		GameConstants.competence_principale("desamorcage"), "crochetage",
-		"Deux gestes, un seul savoir"
-	)
-	_egal(
-		GameConstants.get_nom_competence("desamorcage"), "Crochetage / Désamorçage",
-		"…et c'est le nom des deux qu'on affiche"
+		GameConstants.get_stat_caracteristique_competence("competence_qui_n_existe_pas"),
+		Competences.CARACTERISTIQUE_PAR_DEFAUT,
+		"Une compétence inconnue retombe sur la caractéristique par défaut"
 	)
 
-	# ⚠️ L'autre piège : « Personnalité » est le CHA des livres, que le moteur appelle « Chance »
-	# — et qui n'a pas d'entrée dans l'énuméré `Abilities`. La statistique se lit donc par son NOM.
-	_egal(
-		GameConstants.get_stat_caracteristique_competence("personnalite"), "chance",
-		"Personnalité se joue sur la Chance (le CHA des livres)"
-	)
-	_egal(
-		GameConstants.get_stat_caracteristique_competence("perception"), "sagesse",
-		"Perception sur la Sagesse"
-	)
-
-	_fin("La liste commune des dix compétences, et ses deux pièges")
+	_fin("Le catalogue des compétences, et ses alias")
 
 
 ## ==============================================================================
@@ -411,7 +420,7 @@ func test_les_classes_enseignent_ce_qui_existe() -> void:
 	for def_classe in DefinitionsPersonnage.get_toutes_classes():
 		for id_competence in def_classe.competences_de_classe:
 			_verifier(
-				not GameConstants.get_entree_competence(id_competence).is_empty(),
+				Competences.existe(id_competence),
 				"%s enseigne une compétence inconnue (%s)" % [def_classe.nom, id_competence]
 			)
 			_verifier(
@@ -511,7 +520,7 @@ func test_le_selecteur_de_competences() -> void:
 	selecteur.ouvrir(perso, "Test")
 
 	_egal(
-		selecteur._lignes.size(), GameConstants.COMPETENCES.size(),
+		selecteur._lignes.size(), Competences.get_toutes(int(GameState.systeme_de_regles)).size(),
 		"Une ligne par compétence du catalogue"
 	)
 	# Le geste du « + » est celui d'un clic : il passe par depenser_points_competence.
@@ -706,8 +715,8 @@ func test_la_demi_maitrise_et_l_expertise_viennent_de_la_classe() -> void:
 		if ligne.has("expertise"):
 			avec_case += 1
 	_egal(
-		avec_case, GameConstants.COMPETENCES.size(),
-		"Un voleur voit la case d'expertise sur chacune des dix compétences"
+		avec_case, Competences.get_toutes(int(GameState.systeme_de_regles)).size(),
+		"Un voleur voit la case d'expertise sur chacune des compétences du système"
 	)
 	# ⭐ LA PREUVE STRUCTURELLE : on compte les VRAIS widgets du menu — il ne doit rester AUCUN
 	# OptionButton dans la fenêtre. C'est ce que le joueur voyait (« maîtrise ▾ ») sur les lignes.

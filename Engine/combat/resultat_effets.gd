@@ -82,7 +82,10 @@ func ajouter(cible: FicheEntite, effet: EffetCapacite, ici: Array[String],
 		"degats": degats_enregistres,
 		"soins": soins_enregistres,
 		"perdu": maxi(0, reserve_mp) + maxi(0, reserve_sp),
-		"reserve": "MP" if reserve_mp > 0 else ("SP" if reserve_sp > 0 else ""),
+		"reserve": (
+			GameConstants.get_nom_reserve_magie() if reserve_mp > 0
+			else (GameConstants.get_nom_reserve_sp() if reserve_sp > 0 else "")
+		),
 		"temporaires": maxi(0, int(apres["temporaires"]) - int(avant["temporaires"])),
 		# La mort se lit au passage, et non dans les points de vie : une mort subite ne passe pas par eux.
 		"mort": bool(avant["vivant"]) and not bool(apres["vivant"]),

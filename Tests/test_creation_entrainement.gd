@@ -118,7 +118,7 @@ func test_stats_finales_et_eligibilite() -> void:
 		"Les modificateurs s'affichent"
 	)
 
-	# Les exigences viennent de EXIGENCES_PAR_CLASSE (le Guerrier demande Force 13, le Mage
+	# Les exigences viennent de la ressource de la classe (`DefinitionClasse.exigences` : le Guerrier demande Force 13, le Mage
 	# Intelligence 13). On les LIT dans la définition au lieu de les recopier ici : un seuil
 	# recopié fait échouer le test le jour où l'auteur ajuste sa table, au lieu de le protéger.
 	var seuil_force := int(
@@ -159,7 +159,7 @@ func test_creation_valide() -> void:
 	_debut("Création d'un aventurier complet")
 
 	# 13 partout : c'est l'exigence la plus haute des classes du projet (le Mage et le Bishop
-	# demandent Intelligence 13 — voir EXIGENCES_PAR_CLASSE).
+	# demandent Intelligence 13 — voir `DefinitionClasse.exigences`).
 	var stats := _stats(13, 13, 13, 13, 13, 13)
 
 	var resultat := CreationPersonnage.creer("Bilbo", GameConstants.Classes.MAGE, GameConstants.Races.HUMAIN, stats, 0)

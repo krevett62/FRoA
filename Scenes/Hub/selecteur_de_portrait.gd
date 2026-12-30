@@ -20,7 +20,7 @@ extends AcceptDialog
 
 signal portrait_choisi(chemin: String)
 
-const AUCUN := "(aucun portrait)"
+const AUCUN := "PORTRAIT_AUCUN"
 
 var fiche: FicheEntite = null
 
@@ -32,7 +32,7 @@ var _en_attente: String = ""
 
 
 func _init() -> void:
-	title = "Portrait"
+	title = Traduction.texte("SELECTEUR_PORTRAIT_TITLE")
 	min_size = Vector2i(560, 520)
 
 	var colonne := VBoxContainer.new()
@@ -74,9 +74,7 @@ func _init() -> void:
 	volume.add_child(_liste)
 
 	var aide := Label.new()
-	aide.text = (Traduction.texte("Cliquez un portrait pour l'APERÇU, puis « Valider » pour l'appliquer — « Annuler » "
-		+ "laisse le personnage comme il est. Les images viennent de %s et de %s : déposez les vôtres "
-		+ "dans le second dossier, elles y survivront à une mise à jour du jeu.")) % [
+	aide.text = (Traduction.texte("PORTRAIT_AIDE_TEXT")) % [
 		GameConstants.DOSSIER_PORTRAITS, GameConstants.DOSSIER_PORTRAITS_JOUEUR
 	]
 	aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -96,8 +94,8 @@ func _init() -> void:
 ## Un `AcceptDialog` construit sa barre de boutons en ENTRANT DANS L'ARBRE, ce qui détruit tout ce qu'un
 ## `_init` y aurait ajouté : la fenêtre s'ouvrirait sans le moindre bouton. Ils se posent donc ici.
 func _ready() -> void:
-	ok_button_text = "Valider"
-	add_cancel_button("Annuler")
+	ok_button_text = Traduction.texte("COMMON_VALIDER_TEXT")
+	add_cancel_button(Traduction.texte("COMMON_ANNULER_TEXT"))
 	if not confirmed.is_connected(_on_valide):
 		confirmed.connect(_on_valide)
 	# La fenêtre garde une taille raisonnable : l'hôte appelle `popup_centered()` sans argument, et cette
@@ -169,9 +167,9 @@ func _actualiser_la_legende() -> void:
 	# On dit les deux choses : ce que la liste propose, et que ce n'est pas encore fait. Un mot d'ordre
 	# différent quand il n'y a rien à valider, sinon la phrase mentirait.
 	if fiche != null and _en_attente == fiche.chemin_du_portrait:
-		_legende.text = Traduction.texte("Portrait actuel.")
+		_legende.text = Traduction.texte("PORTRAIT_ACTUALISER_LA_LEGENDE_TEXT_PORTRAIT_ACTUEL")
 	else:
-		_legende.text = Traduction.texte("Aperçu : « %s »\n(validez pour l'appliquer)") % (
+		_legende.text = Traduction.texte("PORTRAIT_ACTUALISER_LA_LEGENDE_TEXT_SINON") % (
 			Portraits.get_nom_du_portrait(_en_attente) if not _en_attente.is_empty() else Traduction.texte(AUCUN)
 		)
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FicheSacrement" format=3]
+
+[ext_resource type="Script" path="res://Engine/fiches/fiche_sacrement.gd" id="1_sacrement"]
+
+[resource]
+script = ExtResource("1_sacrement")
+id = "soin"
+nom = "Soin des blessures"
+description = "Les plaies se referment : 10d6+10 points de vie rendus."
+refus = "%s est déjà à son plein de vie."
+ordre = 30
+cout = 50
+soin = "10d6+10"

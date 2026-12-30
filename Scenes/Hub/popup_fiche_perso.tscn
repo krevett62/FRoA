@@ -43,12 +43,12 @@ theme_override_constants/separation = 10
 
 [node name="BtnPortrait" type="Button" parent="VBoxContainer/HBoxNom"]
 custom_minimum_size = Vector2(128, 128)
-tooltip_text = "Cliquer pour choisir le portrait de ce personnage (les images des dossiers Portraits du jeu et de vos données)."
+tooltip_text = "FICHE_PERSO_PORTRAIT_TIP"
 expand_icon = true
 [node name="LabelNom" type="Label" parent="VBoxContainer/HBoxNom"]
 size_flags_vertical = 4
 layout_mode = 2
-text = "Nom :"
+text = "FICHE_PERSO_NOM_TEXT"
 
 [node name="InputNomPerso" type="LineEdit" parent="VBoxContainer/HBoxNom" unique_id=1432482791]
 size_flags_vertical = 4
@@ -59,13 +59,13 @@ expand_to_text_length = true
 [node name="BtnRenommerPerso" type="Button" parent="VBoxContainer/HBoxNom" unique_id=1245348457]
 size_flags_vertical = 4
 layout_mode = 2
-text = "Renommer"
+text = "COMMON_RENOMMER_TEXT"
 
 [node name="BtnRenvoyerPerso" type="Button" parent="VBoxContainer/HBoxNom" unique_id=71758795]
 modulate = Color(1, 0.6651851, 0.6651851, 1)
 size_flags_vertical = 4
 layout_mode = 2
-text = "Renvoyer"
+text = "FICHE_PERSO_RENVOYER_PERSO_TEXT"
 
 [node name="HBoxContenu" type="HBoxContainer" parent="VBoxContainer" unique_id=1133936554]
 layout_mode = 2
@@ -85,22 +85,22 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-tooltip_text = "Le personnage : PV, réserve, défenses et caractéristiques"
-text = "Caractéristiques"
+tooltip_text = "FICHE_PERSO_ONGLET_FICHE_TIP"
+text = "FICHE_PERSO_ONGLET_FICHE_TEXT"
 
 [node name="BtnOngletDefenses" type="Button" parent="VBoxContainer/HBoxContenu/VBoxStats/HBoxOngletsStats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-tooltip_text = "États en cours, résistances par type, réductions, dons et compétences"
-text = "Status"
+tooltip_text = "FICHE_PERSO_ONGLET_DEFENSES_TIP"
+text = "FICHE_PERSO_ONGLET_DEFENSES_TEXT"
 
 [node name="BtnOngletEtats" type="Button" parent="VBoxContainer/HBoxContenu/VBoxStats/HBoxOngletsStats"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
-tooltip_text = "Toutes les capacités actives et le coût de chacune"
-text = "Sorts & Pouvoirs"
+tooltip_text = "FICHE_PERSO_ONGLET_ETATS_TIP"
+text = "FICHE_PERSO_ONGLET_ETATS_TEXT"
 
 [node name="ScrollStats" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxStats"]
 layout_mode = 2
@@ -141,7 +141,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
 theme_override_font_sizes/font_size = 20
-text = "ÉQUIPEMENT"
+text = "FICHE_PERSO_TITRE_EQUIP_TITLE"
 
 [node name="ScrollEquip" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre" unique_id=1159831631]
 custom_minimum_size = Vector2(0, 250)
@@ -158,7 +158,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
 theme_override_font_sizes/font_size = 20
-text = "INVENTAIRE"
+text = "FICHE_PERSO_TITRE_INV_TITLE"
 
 [node name="ScrollInv" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxCentre" unique_id=1867852386]
 custom_minimum_size = Vector2(0, 190)
@@ -181,7 +181,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
 theme_override_font_sizes/font_size = 20
-text = "DÉTAIL DE L'OBJET"
+text = "FICHE_PERSO_TITRE_DETAIL_TITLE"
 
 [node name="ScrollDetail" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
 custom_minimum_size = Vector2(0, 330)
@@ -202,7 +202,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.45, 1)
 theme_override_font_sizes/font_size = 20
-text = "SORTS DE CAMP"
+text = "FICHE_PERSO_TITRE_CAMP_TITLE"
 
 [node name="ScrollSorts" type="ScrollContainer" parent="VBoxContainer/HBoxContenu/VBoxDroite"]
 custom_minimum_size = Vector2(0, 150)
@@ -227,6 +227,6 @@ alignment = 2
 [node name="BtnFermerFiche" type="Button" parent="VBoxContainer/HBoxBas" unique_id=1532731542]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-text = "Fermer"
+text = "COMMON_FERMER_TEXT"
 
 [node name="ConfirmRenvoyer" type="ConfirmationDialog" parent="." unique_id=1248633393]

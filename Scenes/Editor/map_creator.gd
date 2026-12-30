@@ -49,17 +49,17 @@ const NOMS_DES_SENS: Array[String] = ["Nord", "Est", "Sud", "Ouest"]
 ## Les codes de base de `CodesDonjon`, avec le mot que le joueur lit. Ils sont LUS sur les constantes de
 ## `CodesDonjon`, jamais recopiés : le jour où l'un change, l'éditeur suit.
 const CODES_DE_BASE: Array[Dictionary] = [
-	{"code": CodesDonjon.SOL, "nom": "Sol"},
-	{"code": CodesDonjon.MUR, "nom": "Mur"},
-	{"code": CodesDonjon.MUR_TORCHE, "nom": "Mur à torche"},
-	{"code": CodesDonjon.PORTE, "nom": "Porte"},
-	{"code": CodesDonjon.PORTE_VERROUILLEE, "nom": "Porte verrouillée"},
-	{"code": CodesDonjon.COFFRE, "nom": "Coffre"},
-	{"code": CodesDonjon.ESCALIER_BAS, "nom": "Escalier bas"},
-	{"code": CodesDonjon.ESCALIER_HAUT, "nom": "Escalier haut"},
-	{"code": CodesDonjon.SORTIE, "nom": "Entrée / sortie"},
-	{"code": CodesDonjon.BOSS, "nom": "Salle du boss"},
-	{"code": CodesDonjon.TELEPORTEUR, "nom": "Téléporteur"},
+	{"code": CodesDonjon.SOL, "nom": "EDITEUR_CARTE_CODE_SOL_TEXT"},
+	{"code": CodesDonjon.MUR, "nom": "EDITEUR_CARTE_CODE_MUR_TEXT"},
+	{"code": CodesDonjon.MUR_TORCHE, "nom": "EDITEUR_CARTE_CODE_MUR_TORCHE_TEXT"},
+	{"code": CodesDonjon.PORTE, "nom": "EDITEUR_CARTE_CODE_PORTE_TEXT"},
+	{"code": CodesDonjon.PORTE_VERROUILLEE, "nom": "EDITEUR_CARTE_CODE_PORTE_VERROUILLEE_TEXT"},
+	{"code": CodesDonjon.COFFRE, "nom": "EDITEUR_CARTE_CODE_COFFRE_TEXT"},
+	{"code": CodesDonjon.ESCALIER_BAS, "nom": "EDITEUR_CARTE_CODE_ESCALIER_BAS_TEXT"},
+	{"code": CodesDonjon.ESCALIER_HAUT, "nom": "EDITEUR_CARTE_CODE_ESCALIER_HAUT_TEXT"},
+	{"code": CodesDonjon.SORTIE, "nom": "EDITEUR_CARTE_CODE_SORTIE_TEXT"},
+	{"code": CodesDonjon.BOSS, "nom": "EDITEUR_CARTE_CODE_BOSS_TEXT"},
+	{"code": CodesDonjon.TELEPORTEUR, "nom": "EDITEUR_CARTE_CODE_TELEPORTEUR_TEXT"},
 ]
 
 ## La grille d'un niveau neuf : des murs tout autour, du sol dedans, et l'entrée en (1, 1).
@@ -211,12 +211,12 @@ func charger(chemin: String) -> bool:
 	# croire à une panne alors que l'éditeur refuse simplement un chemin qui n'est pas un étage.
 	if not ResourceLoader.exists(chemin):
 		if _etat != null:
-			_etat.text = Traduction.texte("ILLISIBLE : %s") % chemin
+			_etat.text = Traduction.texte("EDITEUR_DONNEES_CHARGER_TEXT") % chemin
 		return false
 	var chargee: Resource = load(chemin)
 	if not (chargee is DonjonEtage):
 		if _etat != null:
-			_etat.text = Traduction.texte("ILLISIBLE : %s") % chemin
+			_etat.text = Traduction.texte("EDITEUR_DONNEES_CHARGER_TEXT") % chemin
 		return false
 	_etage = chargee as DonjonEtage
 	_chemin = chemin
@@ -255,7 +255,7 @@ func nouveau(
 	neuf.direction_arrivee_defaut = 1
 	var erreur := ResourceSaver.save(neuf, chemin)
 	if erreur != OK:
-		_etat.text = Traduction.texte("ÉCHEC de la création (erreur %d) : rien n'a été écrit.") % erreur
+		_etat.text = Traduction.texte("EDITEUR_CARTE_NOUVEAU_TEXT") % erreur
 		return erreur
 	neuf.take_over_path(chemin)
 	if site != null and not site.levels.has(neuf):
@@ -276,7 +276,7 @@ func enregistrer() -> int:
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_etage, _chemin)
 	if erreur != OK:
-		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_ENREGISTRER_TEXT_ECHEC_ENREGISTREMENT") % erreur
 		return erreur
 	if _editeur_de_table != null and _etage.table_rencontre != null \
 			and _editeur_de_table.table() == _etage.table_rencontre \
@@ -284,7 +284,7 @@ func enregistrer() -> int:
 		var erreur_table := _editeur_de_table.enregistrer()
 		if erreur_table != OK:
 			_etat.text = (
-				Traduction.texte("ÉCHEC de l'enregistrement de la fiche de rencontre (erreur %d) — le niveau, lui, est écrit.")
+				Traduction.texte("EDITEUR_CARTE_ENREGISTRER_TEXT")
 				% erreur_table
 			)
 			return erreur_table
@@ -295,7 +295,7 @@ func enregistrer() -> int:
 		var erreur_placeable := _editeur_de_placeable.enregistrer()
 		if erreur_placeable != OK:
 			_etat.text = (
-				Traduction.texte("ÉCHEC de l'enregistrement du placeable (erreur %d) — le niveau, lui, est écrit.")
+				Traduction.texte("EDITEUR_CARTE_ENREGISTRER_TEXT_2")
 				% erreur_placeable
 			)
 			return erreur_placeable
@@ -719,11 +719,11 @@ func creer_une_table() -> FicheRencontre:
 		return null
 	var chemin := dossier_des_rencontres.path_join(slug + ".tres")
 	if FileAccess.file_exists(chemin):
-		_etat.text = Traduction.texte("Une fiche de ce nom existe déjà dans %s — rien n'a été écrit.") % dossier_des_rencontres
+		_etat.text = Traduction.texte("EDITEUR_CARTE_TABLE_TEXT_FICHE_NOM") % dossier_des_rencontres
 		return null
 	var neuve := FicheRencontre.new()
 	if ResourceSaver.save(neuve, chemin) != OK:
-		_etat.text = Traduction.texte("ÉCHEC de la création de la fiche de rencontre : rien n'a été écrit.")
+		_etat.text = Traduction.texte("EDITEUR_CARTE_TABLE_TEXT_OK")
 		return null
 	neuve.take_over_path(chemin)
 	_etage.table_rencontre = neuve
@@ -882,14 +882,14 @@ func creer_une_table_pour_la_zone(index: int) -> FicheRencontre:
 	if FileAccess.file_exists(chemin):
 		if _etat != null:
 			_etat.text = (
-				Traduction.texte("Une fiche de ce nom existe déjà dans %s (%s) — rien n'a été écrit.")
+				Traduction.texte("EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_FICHE_NOM")
 				% [dossier_des_rencontres, chemin.get_file()]
 			)
 		return null
 	var neuve := FicheRencontre.new()
 	if ResourceSaver.save(neuve, chemin) != OK:
 		if _etat != null:
-			_etat.text = Traduction.texte("ÉCHEC de la création de la fiche de rencontre de zone : rien n'a été écrit.")
+			_etat.text = Traduction.texte("EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_ECHEC_CREATION")
 		return null
 	neuve.take_over_path(chemin)
 	_etage.tables_rencontres[index] = neuve
@@ -1200,11 +1200,11 @@ func avertissements() -> Array[String]:
 		var code := fiche.code.strip_edges()
 		var nom := fiche.nom if not fiche.nom.strip_edges().is_empty() else fiche.resource_path.get_file()
 		if code.is_empty():
-			liste.append(Traduction.texte("⚠ « %s » n'a pas de code : impossible de la peindre.") % nom)
+			liste.append(Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_EMPTY") % nom)
 			continue
 		if par_code.has(code):
 			liste.append(
-				Traduction.texte("⚠ Deux placeables partagent le code « %s » : « %s » et « %s ».") % [code, par_code[code], nom]
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_DEUX_PLACEABLES") % [code, par_code[code], nom]
 			)
 		else:
 			par_code[code] = nom
@@ -1214,7 +1214,7 @@ func avertissements() -> Array[String]:
 			# base, parce que c'est la famille du code qui pilote le comportement du jeu. La note est donc une
 			# information, pas un cri : elle dit seulement comment le jeu lira la case.
 			liste.append(
-				Traduction.texte("· Le code « %s » de « %s » est déjà un code de base : le jeu le lira comme tel (normal pour la variante d'un objet de base).")
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CODE_DEJA")
 				% [code, nom]
 			)
 	# Les MATÉRIAUX : un matériau sans code n'habille rien, et deux matériaux du même code se cachent l'un
@@ -1227,13 +1227,13 @@ func avertissements() -> Array[String]:
 		var code_materiau: String = materiau.code.strip_edges()
 		if code_materiau.is_empty():
 			liste.append(
-				Traduction.texte("⚠ Le matériau « %s » n'a pas de code : il n'habille aucune case.")
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_MATERIAU_CODE")
 				% materiau.nom_lisible()
 			)
 			continue
 		if noms_par_code_materiau.has(code_materiau):
 			liste.append(
-				Traduction.texte("⚠ Deux matériaux partagent le code « %s » : « %s » et « %s » — le premier l'emporte.")
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_DEUX_MATERIAUX")
 				% [code_materiau, noms_par_code_materiau[code_materiau], materiau.nom_lisible()]
 			)
 		else:
@@ -1249,27 +1249,27 @@ func avertissements() -> Array[String]:
 			inconnus[code] = int(inconnus.get(code, 0)) + 1
 	for code in inconnus:
 		liste.append(
-			Traduction.texte("⚠ La grille porte %d case(s) au code inconnu « %s » (ni code de base, ni placeable de la palette).")
+			Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_GRILLE_PORTE")
 			% [int(inconnus[code]), str(code)]
 		)
 	# L'arrivée : hors grille ou dans un mur.
 	var arrivee := _etage.position_arrivee_defaut
 	if not _coordonnee_valide(arrivee):
 		liste.append(
-			Traduction.texte("⚠ Le point d'arrivée (%d, %d) tombe HORS de la grille (%d × %d).")
+			Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_POINT_ARRIVEE")
 			% [arrivee.x, arrivee.y, _etage.get_largeur(), _etage.get_hauteur()]
 		)
 	elif _etage.est_mur(arrivee):
-		liste.append(Traduction.texte("⚠ Le point d'arrivée (%d, %d) est DANS UN MUR.") % [arrivee.x, arrivee.y])
+		liste.append(Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_MUR") % [arrivee.x, arrivee.y])
 	# LES LIAISONS INTER-ÉTAGES : les Connexions (Escaliers) globales et les destinations propres à une case.
 	# Un chemin introuvable ou qui n'est pas un étage, une arrivée hors grille ou dans un mur de l'étage cible.
 	liste.append_array(_reproches_de_liaison(
-		Traduction.texte("Connexion vers l'étage supérieur"),
+		Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_7"),
 		_etage.chemin_etage_superieur,
 		_etage.pos_arrivee_superieur
 	))
 	liste.append_array(_reproches_de_liaison(
-		Traduction.texte("Connexion vers l'étage inférieur"),
+		Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_8"),
 		_etage.chemin_etage_inferieur,
 		_etage.pos_arrivee_inferieur
 	))
@@ -1279,7 +1279,7 @@ func avertissements() -> Array[String]:
 		var coord := coord_brut as Vector2i
 		if not _coordonnee_valide(coord):
 			liste.append(
-				Traduction.texte("⚠ Une liaison par case est posée HORS de la grille (%d, %d).") % [coord.x, coord.y]
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_9") % [coord.x, coord.y]
 			)
 			continue
 		var destinations := _destinations_brutes(coord)
@@ -1287,18 +1287,18 @@ func avertissements() -> Array[String]:
 			var chemin := str(entree.get("chemin", ""))
 			if chemin.is_empty():
 				liste.append(
-					Traduction.texte("⚠ La case (%d, %d) a une destination SANS étage cible.") % [coord.x, coord.y]
+					Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CASE_DESTINATION") % [coord.x, coord.y]
 				)
 			else:
 				liste.append_array(_reproches_de_liaison(
-					Traduction.texte("Liaison de la case (%d, %d)") % [coord.x, coord.y],
+					Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_11") % [coord.x, coord.y],
 					chemin,
 					_position_brute(entree)
 				))
 	# L'entrée : sans une case E, l'équipe ne peut pas ressortir par la grille.
 	if _nombre_de_cases_de_famille(CodesDonjon.SORTIE) == 0:
 		liste.append(
-			Traduction.texte("· Aucune case d'entrée « %s » : l'équipe n'aura pas de case de sortie dans ce niveau.")
+			Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_AUCUNE_CASE")
 			% CodesDonjon.SORTIE
 		)
 	# Les ZONES DE RENCONTRE : une zone sans fiche de rencontre rend la main à celle de l'étage, et une case
@@ -1306,8 +1306,7 @@ func avertissements() -> Array[String]:
 	for i in range(_etage.tables_rencontres.size()):
 		if _etage.tables_rencontres[i] == null:
 			liste.append(
-				Traduction.texte("⚠ La zone de rencontre n°%d n'a aucune fiche de rencontre : ses cases retombent "
-				+ "sur celle de l'étage.") % (i + 1)
+				Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_ZONE_RENCONTRE") % (i + 1)
 			)
 	var zones_orphelines := 0
 	for coord in _etage.zones_rencontres:
@@ -1316,7 +1315,7 @@ func avertissements() -> Array[String]:
 			zones_orphelines += 1
 	if zones_orphelines > 0:
 		liste.append(
-			Traduction.texte("⚠ %d case(s) portent une zone de rencontre qui n'existe plus.") % zones_orphelines
+			Traduction.texte("EDITEUR_CARTE_AVERTISSEMENTS_TEXT_CASE_PORTENT") % zones_orphelines
 		)
 	return liste
 
@@ -1328,21 +1327,21 @@ func _reproches_de_liaison(contexte: String, chemin: String, arrivee: Vector2i) 
 	if chemin.is_empty():
 		return liste
 	if not ResourceLoader.exists(chemin):
-		liste.append(Traduction.texte("⚠ %s : l'étage « %s » est INTROUVABLE.") % [contexte, chemin])
+		liste.append(Traduction.texte("EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ETAGE_INTROUVABLE") % [contexte, chemin])
 		return liste
 	var chargee: Resource = load(chemin)
 	if not (chargee is DonjonEtage):
-		liste.append(Traduction.texte("⚠ %s : « %s » n'est pas un étage.") % [contexte, chemin])
+		liste.append(Traduction.texte("EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ETAGE") % [contexte, chemin])
 		return liste
 	var cible := chargee as DonjonEtage
 	if arrivee.x < 0 or arrivee.y < 0 or arrivee.x >= cible.get_largeur() or arrivee.y >= cible.get_hauteur():
 		liste.append(
-			Traduction.texte("⚠ %s : l'arrivée (%d, %d) tombe HORS de la grille de « %s » (%d × %d).")
+			Traduction.texte("EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ARRIVEE_TOMBE")
 			% [contexte, arrivee.x, arrivee.y, cible.nom_affiche, cible.get_largeur(), cible.get_hauteur()]
 		)
 	elif cible.est_mur(arrivee):
 		liste.append(
-			Traduction.texte("⚠ %s : l'arrivée (%d, %d) est DANS UN MUR de « %s ».")
+			Traduction.texte("EDITEUR_CARTE_REPROCHES_DE_LIAISON_TEXT_ARRIVEE_MUR")
 			% [contexte, arrivee.x, arrivee.y, cible.nom_affiche]
 		)
 	return liste
@@ -1393,23 +1392,23 @@ func _construire_l_interface() -> void:
 	barre.add_theme_constant_override("separation", 8)
 	colonne.add_child(barre)
 	var titre := Label.new()
-	titre.text = Traduction.texte("ÉDITEUR DE CARTES DE DONJON")
+	titre.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TITLE_EDITEUR_CARTES")
 	barre.add_child(titre)
 	barre.add_child(VSeparator.new())
-	barre.add_child(_etiquette(Traduction.texte("Étage")))
+	barre.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TITLE_ETAGE")))
 	_choix_etage = OptionButton.new()
 	_choix_etage.custom_minimum_size = Vector2(280, 0)
 	_choix_etage.item_selected.connect(_choisir_etage)
 	barre.add_child(_choix_etage)
 	barre.add_child(_bouton(
-		"Nouveau", _demander_un_niveau_neuf,
-		Traduction.texte("Créer un niveau vide, et au choix le rattacher à un donjon (ses étages).")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_NOUVEAU"), _demander_un_niveau_neuf,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CREER_NIVEAU")
 	))
 	barre.add_child(_bouton(
-		"Enregistrer", func() -> void: enregistrer(),
-		Traduction.texte("Écrire l'étage dans son fichier (Ctrl+S). Rien n'est écrit avant ce geste.")
+		Traduction.texte("COMMON_ENREGISTRER_TEXT"), func() -> void: enregistrer(),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_ECRIRE_ETAGE")
 	))
-	_etat = _etiquette(Traduction.texte("Aucun étage ouvert."))
+	_etat = _etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AUCUN_ETAGE"))
 	_etat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_etat.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	barre.add_child(_etat)
@@ -1439,22 +1438,21 @@ func _construire_l_interface() -> void:
 	defilement_gauche.add_child(gauche)
 
 	# --- L'OUTIL SÉLECTION : sans brosse active, un clic sur la grille ne repeint plus rien ---
-	gauche.add_child(_titre(Traduction.texte("OUTIL")))
+	gauche.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_OUTIL")))
 	_btn_selection = Button.new()
-	_btn_selection.text = Traduction.texte("Sélectionner une case (ne peint pas)")
+	_btn_selection.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_SELECTIONNER_CASE")
 	_btn_selection.toggle_mode = true
 	_btn_selection.button_group = _groupe_brosses
 	_btn_selection.focus_mode = Control.FOCUS_NONE
 	_btn_selection.tooltip_text = Traduction.texte(
-		"Cliquez une case pour la choisir et la lire à droite, sans la repeindre ni l'effacer. "
-		+ "Choisissez ensuite une brosse (ou une zone) pour revenir à la peinture."
+		"EDITEUR_CARTE_INTERFACE_TIP_CLIQUEZ_CASE"
 	)
 	_btn_selection.pressed.connect(choisir_selection)
 	gauche.add_child(_btn_selection)
 
 	# --- Les CODES DE BASE qui n'ont NI matériau NI placeable dans l'étage (reconstruits à chaque
 	# rafraîchissement : un code déjà couvert ailleurs n'est pas montré deux fois) ---
-	gauche.add_child(_titre(Traduction.texte("AUTRES CODES — SANS MATÉRIAU NI PLACEABLE")))
+	gauche.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AUTRES_CODES")))
 	_grille_brosses_de_base = GridContainer.new()
 	_grille_brosses_de_base.columns = 2
 	_grille_brosses_de_base.add_theme_constant_override("h_separation", 4)
@@ -1467,31 +1465,28 @@ func _construire_l_interface() -> void:
 	_note_brosses_de_base.visible = false
 	gauche.add_child(_note_brosses_de_base)
 
-	gauche.add_child(_titre(Traduction.texte("PLACEABLES — LA PALETTE DE L'ÉTAGE")))
+	gauche.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_PLACEABLES_PALETTE")))
 	_brosses_placeables = VBoxContainer.new()
 	_brosses_placeables.add_theme_constant_override("separation", 4)
 	gauche.add_child(_brosses_placeables)
 
 	# --- Les MATÉRIAUX : ce que chaque code MONTRE (murs, portes, niches, grilles…) ---
-	gauche.add_child(_titre(Traduction.texte("MATÉRIAUX — CE QUE CHAQUE CODE MONTRE")))
+	gauche.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_MATERIAUX_CHAQUE")))
 	_brosses_materiaux = VBoxContainer.new()
 	_brosses_materiaux.add_theme_constant_override("separation", 4)
 	gauche.add_child(_brosses_materiaux)
 	var gestes_materiau := HBoxContainer.new()
 	gauche.add_child(gestes_materiau)
 	gestes_materiau.add_child(_bouton(
-		Traduction.texte("＋ Matériau…"), _demander_un_materiau_neuf,
-		Traduction.texte("Fabriquer un matériau (code + image, surcouche et lueur facultatives) et l'ajouter à "
-		+ "la table de l'étage : il devient une brosse qui peint son code.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_MATERIAU"), _demander_un_materiau_neuf,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_FABRIQUER_MATERIAU")
 	))
 	gestes_materiau.add_child(_bouton(
-		Traduction.texte("＋ Existant…"), _demander_un_materiau_existant,
-		"Porter à la table de l'étage un matériau déjà écrit dans res://Resources/Materiaux."
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_EXISTANT"), _demander_un_materiau_existant,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TIP_MATERIAU_EXISTANT")
 	))
 	var note_materiaux := _etiquette(Traduction.texte(
-		"Un matériau habille les cases de son code (exact, ou la famille pour un code numéroté : « P2 » hérite "
-		+ "de « P »). Image carrée = mur répété ; image portrait = panneau posé au bas de la face ; surcouche "
-		+ "transparente par-dessus."
+		"EDITEUR_CARTE_INTERFACE_TEXT_MATERIAU_HABILLE"
 	))
 	note_materiaux.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_materiaux.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AIDE)
@@ -1500,31 +1495,31 @@ func _construire_l_interface() -> void:
 	# Premier remplissage (aucun étage encore ouvert : tous les codes de base sont proposés).
 	_rafraichir_les_brosses_de_base()
 
-	gauche.add_child(_titre(Traduction.texte("TAILLE DE LA GRILLE")))
+	gauche.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_TAILLE_GRILLE")))
 	var ligne_taille := HBoxContainer.new()
 	gauche.add_child(ligne_taille)
-	ligne_taille.add_child(_etiquette("L"))
+	ligne_taille.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_LONGUEUR_ABREGE")))
 	_spin_largeur = SpinBox.new()
 	_spin_largeur.min_value = 3.0
 	_spin_largeur.max_value = 80.0
 	_spin_largeur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne_taille.add_child(_spin_largeur)
-	ligne_taille.add_child(_etiquette("H"))
+	ligne_taille.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_HAUTEUR_ABREGE")))
 	_spin_hauteur = SpinBox.new()
 	_spin_hauteur.min_value = 3.0
 	_spin_hauteur.max_value = 80.0
 	_spin_hauteur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne_taille.add_child(_spin_hauteur)
 	gauche.add_child(_bouton(
-		"Redimensionner",
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_REDIMENSIONNER"),
 		func() -> void: redimensionner(int(_spin_largeur.value), int(_spin_hauteur.value)),
-		Traduction.texte("Changer le nombre de cases : ce qui rentre est gardé, ce qui dépasse est abandonné.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHANGER_NOMBRE")
 	))
 
 	var ligne_zoom := HBoxContainer.new()
 	gauche.add_child(ligne_zoom)
-	ligne_zoom.add_child(_bouton(Traduction.texte("Zoom −"), func() -> void: regler_le_zoom(_taille_case - ZOOM_PAS)))
-	ligne_zoom.add_child(_bouton(Traduction.texte("Zoom +"), func() -> void: regler_le_zoom(_taille_case + ZOOM_PAS)))
+	ligne_zoom.add_child(_bouton(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_15"), func() -> void: regler_le_zoom(_taille_case - ZOOM_PAS)))
+	ligne_zoom.add_child(_bouton(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_16"), func() -> void: regler_le_zoom(_taille_case + ZOOM_PAS)))
 
 	# --- Le centre : le canevas, dans un défilement ---
 	var centre := VBoxContainer.new()
@@ -1542,7 +1537,7 @@ func _construire_l_interface() -> void:
 	_grille.case_survolee.connect(_sur_survol_de_case)
 	_grille.molette.connect(func(tournee: int) -> void: regler_le_zoom(_taille_case + tournee * 6))
 	defilement_grille.add_child(_grille)
-	_curseur = _etiquette(Traduction.texte("Survolez la grille pour lire une case."))
+	_curseur = _etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_SURVOLEZ_GRILLE"))
 	centre.add_child(_curseur)
 
 	# --- La colonne de droite : la case, la table de placeables, la fiche de l'étage ---
@@ -1555,33 +1550,33 @@ func _construire_l_interface() -> void:
 	droite.add_theme_constant_override("separation", 6)
 	defilement_droite.add_child(droite)
 
-	droite.add_child(_titre(Traduction.texte("CASE SÉLECTIONNÉE")))
-	_resume_case = _etiquette(Traduction.texte("Cliquez une case pour la voir."))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CASE_SELECTIONNEE")))
+	_resume_case = _etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CLIQUEZ_CASE"))
 	_resume_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_case)
 	var gestes_case := HBoxContainer.new()
 	droite.add_child(gestes_case)
 	_btn_arrivee = _bouton(
-		Traduction.texte("Arrivée ici"), func() -> void: definir_arrivee(_case_selectionnee),
-		Traduction.texte("Poser le point d'arrivée de l'étage sur la case sélectionnée.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_ARRIVEE_ICI"), func() -> void: definir_arrivee(_case_selectionnee),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_POSER_POINT")
 	)
 	gestes_case.add_child(_btn_arrivee)
 	_btn_sens = _bouton(
-		Traduction.texte("Tourner le sens"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_TOURNER_SENS"),
 		func() -> void:
 			if _etage != null:
 				definir_arrivee(_etage.position_arrivee_defaut, _etage.direction_arrivee_defaut + 1),
-		Traduction.texte("Faire tourner le regard d'arrivée (Nord → Est → Sud → Ouest).")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_FAIRE_TOURNER")
 	)
 	gestes_case.add_child(_btn_sens)
 	_btn_effacer_evenement = _bouton(
-		Traduction.texte("Effacer l'événement"), func() -> void: effacer_evenement(_case_selectionnee),
-		Traduction.texte("Retirer l'événement de la case (piège, porte verrouillée, placeable…) sans changer la grille.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_EFFACER_EVENEMENT"), func() -> void: effacer_evenement(_case_selectionnee),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_RETIRER_EVENEMENT")
 	)
 	droite.add_child(_btn_effacer_evenement)
 
 	# --- Les LIAISONS PROPRES À LA CASE SÉLECTIONNÉE : un escalier à débouchés multiples, un monte-charge ---
-	droite.add_child(_titre(Traduction.texte("LIAISONS DE LA CASE (ESCALIER / MONTE-CHARGE)")))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_LIAISONS_CASE")))
 	_resume_connexions_case = _etiquette("")
 	_resume_connexions_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_connexions_case)
@@ -1589,24 +1584,20 @@ func _construire_l_interface() -> void:
 	_liste_connexions_case.add_theme_constant_override("separation", 6)
 	droite.add_child(_liste_connexions_case)
 	_btn_connexion_case = _bouton(
-		Traduction.texte("＋ Destination pour cette case"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_DESTINATION_CASE"),
 		_ajouter_une_destination_a_la_case_selectionnee,
-		Traduction.texte("Ajouter une destination à la case sélectionnée : avec une seule, on y va "
-		+ "directement ; avec plusieurs, le joueur choisit (monte-charge). Ces liaisons priment sur les "
-		+ "Connexions (Escaliers) de l'étage.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AJOUTER_DESTINATION")
 	)
 	droite.add_child(_btn_connexion_case)
 	var note_connexions_case := _etiquette(Traduction.texte(
-		"Sélectionnez une case (outil « Sélectionner une case ») pour lui donner SES destinations : "
-		+ "étage cible + case d'arrivée chez lui. Une case sans destination suit les Connexions (Escaliers) "
-		+ "de l'étage ci-dessous."
+		"EDITEUR_CARTE_INTERFACE_TEXT_SELECTIONNEZ_CASE"
 	))
 	note_connexions_case.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_connexions_case.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	note_connexions_case.add_theme_font_size_override("font_size", 12)
 	droite.add_child(note_connexions_case)
 
-	droite.add_child(_titre(Traduction.texte("TABLE DE PLACEABLES")))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_TABLE_PLACEABLES")))
 	_resume_palette = _etiquette("")
 	_resume_palette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_palette)
@@ -1616,16 +1607,15 @@ func _construire_l_interface() -> void:
 	var gestes_palette := HBoxContainer.new()
 	droite.add_child(gestes_palette)
 	gestes_palette.add_child(_bouton(
-		Traduction.texte("＋ Ajouter…"), _demander_un_placeable_existant,
-		"Porter à la palette un placeable déjà écrit dans res://Resources/Placeables."
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AJOUTER"), _demander_un_placeable_existant,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TIP_PLACEABLE_EXISTANT")
 	))
 	gestes_palette.add_child(_bouton(
-		Traduction.texte("＋ Créer…"), _demander_un_placeable_neuf,
-		"Écrire un nouveau FichePlaceable (nom + code) dans res://Resources/Placeables et l'ajouter à la palette."
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CREER"), _demander_un_placeable_neuf,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TIP_PLACEABLE_NEUF")
 	))
 	var note_palette := _etiquette(Traduction.texte(
-		"Chaque ligne a son « Modifier… » : identité, apparence, serrure, piège, usage, butin, butin caché et "
-		+ "gardien du placeable s'éditent là, et la fiche s'enregistre avec le niveau."
+		"EDITEUR_CARTE_INTERFACE_TEXT_CHAQUE_LIGNE"
 	))
 	note_palette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_palette.add_theme_color_override("font_color", UiDEdition.COULEUR_D_AIDE)
@@ -1633,34 +1623,29 @@ func _construire_l_interface() -> void:
 	droite.add_child(note_palette)
 
 	# --- La fiche de rencontre & le trésor de l'étage (`FicheRencontre` + `DonjonEtage`) ---
-	droite.add_child(_titre(Traduction.texte("RENCONTRES & TRÉSORS DE L'ÉTAGE")))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_34")))
 	_resume_table = _etiquette("")
 	_resume_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_table)
 	var gestes_table := HBoxContainer.new()
 	droite.add_child(gestes_table)
 	_btn_modifier_table = _bouton(
-		Traduction.texte("Rencontres & trésors…"), ouvrir_l_editeur_de_table,
-		Traduction.texte("Ouvrir l'éditeur des rencontres & trésors de l'étage : les rencontres aléatoires de la fiche "
-		+ "(poids, créatures, bornes, distance), le trésor de la fiche (or, chance des objets, tirages, objets) et "
-		+ "le trésor de l'étage (le repli des coffres, événements et boss).")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_35"), ouvrir_l_editeur_de_table,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_OUVRIR_EDITEUR")
 	)
 	gestes_table.add_child(_btn_modifier_table)
 	_btn_table_existante = _bouton(
-		Traduction.texte("Choisir…"), _demander_une_table,
-		"Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) — ou aucune."
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"), _demander_une_table,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TIP_TABLE_EXISTANTE")
 	)
 	gestes_table.add_child(_btn_table_existante)
 	_btn_table_neuve = _bouton(
-		Traduction.texte("＋ Nouvelle"), creer_une_table,
-		Traduction.texte("Fabriquer une fiche vide dans res://Resources/Encounters (<identifiant>_table.tres) et la rattacher à cet étage.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_NOUVELLE"), creer_une_table,
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_FABRIQUER_FICHE")
 	)
 	gestes_table.add_child(_btn_table_neuve)
 	var note_table := _etiquette(
-		Traduction.texte("La fiche de rencontre (res://Resources/Encounters) est la même ressource que celles de la carte du "
-		+ "monde : elle se tire à chaque pas de l'étage, et son trésor s'ajoute aux dépouilles des monstres à la victoire. "
-		+ "Le trésor de l'étage, lui, vit sur le niveau : c'est le repli des coffres, événements et boss. Les fiches du "
-		+ "classeur gardent leur nom et leur plage de niveaux, que l'éditeur laisse intacts.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_FICHE_RENCONTRE")
 	)
 	note_table.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_table.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
@@ -1668,7 +1653,7 @@ func _construire_l_interface() -> void:
 	droite.add_child(note_table)
 
 	# --- Les ZONES DE RENCONTRE : des tables peintes sur la grille ---
-	droite.add_child(_titre(Traduction.texte("ZONES DE RENCONTRE")))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_ZONES_RENCONTRE")))
 	_resume_zones = _etiquette("")
 	_resume_zones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	droite.add_child(_resume_zones)
@@ -1676,25 +1661,22 @@ func _construire_l_interface() -> void:
 	_liste_zones.add_theme_constant_override("separation", 4)
 	droite.add_child(_liste_zones)
 	_btn_zone_neuve = _bouton(
-		Traduction.texte("＋ Ajouter une zone"), func() -> void: ajouter_une_zone(null),
-		Traduction.texte("Ajouter une zone de rencontre : elle prend sa propre fiche de rencontre (ses rencontres et "
-		+ "le trésor de cette fiche), puis elle se peint sur la grille.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_42"), func() -> void: ajouter_une_zone(null),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_43")
 	)
 	droite.add_child(_btn_zone_neuve)
 	var note_zones := _etiquette(Traduction.texte(
-		"Une zone se PEINT comme une brosse : choisissez-la (« Zone n°… »), puis clic gauche pour peindre "
-		+ "la case, clic droit pour l'effacer. Le code de la case ne change pas. Les cases sans zone "
-		+ "gardent la fiche de rencontre de l'étage."
+		"EDITEUR_CARTE_INTERFACE_TEXT_ZONE_PEINT"
 	))
 	note_zones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_zones.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	note_zones.add_theme_font_size_override("font_size", 12)
 	droite.add_child(note_zones)
 
-	droite.add_child(_titre(Traduction.texte("FICHE DE L'ÉTAGE")))
+	droite.add_child(_titre(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_FICHE_ETAGE")))
 	var ligne_nom := HBoxContainer.new()
 	droite.add_child(ligne_nom)
-	ligne_nom.add_child(_etiquette(Traduction.texte("Nom affiché")))
+	ligne_nom.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_NOM_AFFICHE")))
 	_champ_nom = LineEdit.new()
 	_champ_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_champ_nom.text_changed.connect(func(texte: String) -> void:
@@ -1706,10 +1688,10 @@ func _construire_l_interface() -> void:
 	ligne_nom.add_child(_champ_nom)
 	var ligne_id := HBoxContainer.new()
 	droite.add_child(ligne_id)
-	ligne_id.add_child(_etiquette("Identifiant"))
+	ligne_id.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_IDENTIFIANT")))
 	_champ_id = LineEdit.new()
 	_champ_id.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_champ_id.tooltip_text = Traduction.texte("Le slug que les quêtes et les liaisons entre étages citent.")
+	_champ_id.tooltip_text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TIP_SLUG_QUETES")
 	_champ_id.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement or _etage == null:
 			return
@@ -1719,7 +1701,7 @@ func _construire_l_interface() -> void:
 	ligne_id.add_child(_champ_id)
 	var ligne_rencontre := HBoxContainer.new()
 	droite.add_child(ligne_rencontre)
-	ligne_rencontre.add_child(_etiquette(Traduction.texte("Rencontre par pas (%)")))
+	ligne_rencontre.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_RENCONTRE")))
 	_champ_rencontre = SpinBox.new()
 	_champ_rencontre.min_value = 0.0
 	_champ_rencontre.max_value = 100.0
@@ -1739,8 +1721,7 @@ func _construire_l_interface() -> void:
 	_ajouter_les_connexions(droite)
 
 	var note := _etiquette(
-		Traduction.texte("Textures, rencontres fixes et événements de case : Éditeur de données (F10), "
-		+ "famille « Étages de donjon » — et l'inspecteur de Godot.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_TEXTURES_RENCONTRES")
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
@@ -1748,8 +1729,7 @@ func _construire_l_interface() -> void:
 	droite.add_child(note)
 
 	var aide := _etiquette(
-		Traduction.texte("Clic gauche : peindre la brosse choisie · Clic droit : gomme (sol + événement) · "
-		+ "Outil « Sélectionner une case » : ne peint pas · Molette : zoom · Ctrl+S : enregistrer")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CLIC_GAUCHE")
 	)
 	aide.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
 	aide.add_theme_font_size_override("font_size", 12)
@@ -1759,11 +1739,9 @@ func _construire_l_interface() -> void:
 ## LA SECTION « CONNEXIONS (ESCALIERS) » — les mêmes champs que l'inspecteur de Godot, avec en plus la case
 ## d'arrivée qu'on peut cliquer directement sur la grille de l'étage cible.
 func _ajouter_les_connexions(parent: VBoxContainer) -> void:
-	parent.add_child(_titre(Traduction.texte("CONNEXIONS (ESCALIERS)")))
+	parent.add_child(_titre(Traduction.texte("EDITEUR_CARTE_CONNEXIONS_TEXT_CONNEXIONS_ESCALIERS")))
 	var note_connexions := _etiquette(Traduction.texte(
-		"Le chemin désigne l'étage que charge l'escalier (M = supérieur, S = inférieur) ; la case d'arrivée est "
-		+ "celle où l'équipe apparaît DANS CET ÉTAGE-LÀ. Ce sont les liaisons par DÉFAUT : une case qui a ses "
-		+ "propres destinations (section « Liaisons de la case ») les remplace."
+		"EDITEUR_CARTE_CONNEXIONS_TEXT_CHEMIN_DESIGNE"
 	))
 	note_connexions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note_connexions.add_theme_color_override("font_color", Color(0.62, 0.65, 0.72))
@@ -1774,28 +1752,28 @@ func _ajouter_les_connexions(parent: VBoxContainer) -> void:
 
 
 func _construire_une_connexion(parent: VBoxContainer, est_superieure: bool) -> void:
-	var libelle := Traduction.texte("Escalier montant (M) → étage supérieur") \
-		if est_superieure else Traduction.texte("Escalier descendant (S) → étage inférieur")
+	var libelle := Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_ESCALIER_MONTANT") \
+		if est_superieure else Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_ESCALIER_DESCENDANT")
 	parent.add_child(_etiquette(libelle))
 	var ligne_chemin := HBoxContainer.new()
 	parent.add_child(ligne_chemin)
 	var champ := LineEdit.new()
 	champ.editable = false
 	champ.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	champ.placeholder_text = Traduction.texte("(aucun étage)")
+	champ.placeholder_text = Traduction.texte("EDITEUR_CARTE_CONNEXION_PLACEHOLDER_AUCUN_ETAGE")
 	ligne_chemin.add_child(champ)
 	ligne_chemin.add_child(_bouton(
-		Traduction.texte("Choisir…"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"),
 		func() -> void: _demander_le_chemin_de_connexion(est_superieure),
-		Traduction.texte("Choisir dans le projet l'étage que mène cet escalier.")
+		Traduction.texte("EDITEUR_CARTE_CONNEXION_PLACEHOLDER_CHOISIR_PROJET")
 	))
 	ligne_chemin.add_child(_bouton(
 		"✕", func() -> void: definir_chemin_de_connexion(est_superieure, ""),
-		Traduction.texte("Débrancher cet escalier (aucun étage cible).")
+		Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_DEBRANCHER_CET")
 	))
 	var ligne_pos := HBoxContainer.new()
 	parent.add_child(ligne_pos)
-	ligne_pos.add_child(_etiquette(Traduction.texte("Arrivée :")))
+	ligne_pos.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_ARRIVEE")))
 	var spin_x := SpinBox.new()
 	spin_x.min_value = 0.0
 	spin_x.max_value = 999.0
@@ -1823,9 +1801,9 @@ func _construire_une_connexion(parent: VBoxContainer, est_superieure: bool) -> v
 	)
 	ligne_pos.add_child(spin_y)
 	var bouton_grille := _bouton(
-		Traduction.texte("Choisir sur la grille…"),
+		Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_CHOISIR_GRILLE"),
 		func() -> void: _choisir_l_arrivee_sur_la_grille(est_superieure),
-		Traduction.texte("Ouvrir la grille de l'étage cible et cliquer la case d'arrivée.")
+		Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_OUVRIR_GRILLE")
 	)
 	ligne_pos.add_child(bouton_grille)
 	if est_superieure:
@@ -1866,12 +1844,12 @@ func _demander_le_chemin_de_connexion(est_superieure: bool) -> void:
 	var chemins := _autres_etages()
 	var menu := PopupMenu.new()
 	menu.name = "MenuConnexion"
-	menu.add_item(Traduction.texte("— aucun (débrancher) —"), 0)
+	menu.add_item(Traduction.texte("EDITEUR_CARTE_CHEMIN_DE_CONNEXION_TEXT_AUCUN_DEBRANCHER"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(_libelle_de_menu_d_etage(chemins[i]), i + 1)
 	if chemins.is_empty():
-		menu.add_item(Traduction.texte("(aucun autre étage dans le projet)"), -1)
+		menu.add_item(Traduction.texte("EDITEUR_CARTE_CHEMIN_DE_CONNEXION_TEXT_EMPTY"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()
@@ -1903,13 +1881,13 @@ func _ouvrir_le_choix_de_case_cible(cible: DonjonEtage, arrivee_actuelle: Vector
 		return
 	var dialogue := AcceptDialog.new()
 	dialogue.name = "ChoixArriveeConnexion"
-	dialogue.title = Traduction.texte("Arrivée dans « %s »") % cible.nom_affiche
-	dialogue.ok_button_text = Traduction.texte("Fermer")
+	dialogue.title = Traduction.texte("EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_ARRIVEE") % cible.nom_affiche
+	dialogue.ok_button_text = Traduction.texte("COMMON_FERMER_TEXT")
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 6)
 	dialogue.add_child(boite)
 	var lecture := _etiquette(
-		Traduction.texte("Case d'arrivée actuelle : (%d, %d). Cliquez une case de la grille.") \
+		Traduction.texte("EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_3") \
 		% [arrivee_actuelle.x, arrivee_actuelle.y]
 	)
 	boite.add_child(lecture)
@@ -1928,14 +1906,14 @@ func _ouvrir_le_choix_de_case_cible(cible: DonjonEtage, arrivee_actuelle: Vector
 	grille_cible.case_survolee.connect(func(coord: Vector2i) -> void:
 		if coord.x < 0 or coord.y < 0:
 			return
-		lecture.text = Traduction.texte("Survol : (%d, %d) — cliquez pour choisir cette case d'arrivée.") \
+		lecture.text = Traduction.texte("EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_SURVOL_CLIQUEZ") \
 			% [coord.x, coord.y]
 	)
 	grille_cible.case_cliquee.connect(func(coord: Vector2i, bouton: int) -> void:
 		if bouton != MOUSE_BUTTON_LEFT:
 			return
 		au_choix.call(coord)
-		lecture.text = Traduction.texte("Case d'arrivée choisie : (%d, %d).") % [coord.x, coord.y]
+		lecture.text = Traduction.texte("EDITEUR_CARTE_CHOIX_DE_CASE_CIBLE_TEXT_5") % [coord.x, coord.y]
 		grille_cible.coord_selectionnee = coord
 		grille_cible.actualiser()
 		dialogue.hide()
@@ -1965,7 +1943,7 @@ func _demander_le_chemin_d_une_destination(coord: Vector2i, index: int) -> void:
 	for i in range(chemins.size()):
 		menu.add_item(_libelle_de_menu_d_etage(chemins[i]), i + 1)
 	if chemins.is_empty():
-		menu.add_item(Traduction.texte("(aucun autre étage dans le projet)"), -1)
+		menu.add_item(Traduction.texte("EDITEUR_CARTE_CHEMIN_DE_CONNEXION_TEXT_EMPTY"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()
@@ -2001,25 +1979,25 @@ func _ligne_de_destination_de_case(coord: Vector2i, index: int, entree: Dictiona
 	var chemin := str(entree.get("chemin", ""))
 	var texte_cible := (
 		_libelle_de_l_etage_cible(chemin) if not chemin.is_empty()
-		else Traduction.texte("(choisir un étage cible…)")
+		else Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_2")
 	)
 	var bouton_cible := _bouton(
 		texte_cible,
 		func() -> void: _demander_le_chemin_d_une_destination(coord, index),
-		chemin if not chemin.is_empty() else Traduction.texte("Choisir l'étage que cette destination charge.")
+		chemin if not chemin.is_empty() else Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_3")
 	)
 	bouton_cible.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bouton_cible.clip_text = true
 	ligne_cible.add_child(bouton_cible)
 	var retirer := _bouton(
 		"✕", func() -> void: retirer_destination_de_case(coord, index),
-		Traduction.texte("Retirer cette destination de la case.")
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_RETIRER_DESTINATION")
 	)
 	retirer.custom_minimum_size = Vector2(34, 0)
 	ligne_cible.add_child(retirer)
 	var ligne_pos := HBoxContainer.new()
 	bloc.add_child(ligne_pos)
-	ligne_pos.add_child(_etiquette(Traduction.texte("Arrivée :")))
+	ligne_pos.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_CONNEXION_TEXT_ARRIVEE")))
 	var arrivee := _position_brute(entree)
 	var spin_x := SpinBox.new()
 	spin_x.min_value = 0.0
@@ -2043,10 +2021,10 @@ func _ligne_de_destination_de_case(coord: Vector2i, index: int, entree: Dictiona
 	ligne_pos.add_child(spin_y)
 	var cible := _charger_l_etage_cible(chemin)
 	var bouton_grille := _bouton(
-		Traduction.texte("Grille…"),
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_GRILLE"),
 		func() -> void: _choisir_l_arrivee_d_une_destination_sur_la_grille(coord, index),
-		Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible.nom_affiche \
-		if cible != null else Traduction.texte("Choisissez d'abord un étage cible pour cette destination.")
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_OUVRIR_GRILLE") % cible.nom_affiche \
+		if cible != null else Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_CHOISISSEZ_ABORD")
 	)
 	bouton_grille.disabled = cible == null
 	ligne_pos.add_child(bouton_grille)
@@ -2084,7 +2062,7 @@ func _rafraichir_les_connexions_de_case() -> void:
 		_btn_connexion_case.disabled = not a_une_case
 	if not a_une_case:
 		_resume_connexions_case.text = Traduction.texte(
-			"Sélectionnez une case pour lui donner ses propres destinations (escalier à débouchés multiples, monte-charge)."
+			"EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_SELECTIONNEZ_CASE"
 		)
 		return
 	var coord := _case_selectionnee
@@ -2092,11 +2070,11 @@ func _rafraichir_les_connexions_de_case() -> void:
 	var destinations := _destinations_brutes(coord)
 	if destinations.is_empty():
 		_resume_connexions_case.text = Traduction.texte(
-			"Case (%d, %d) — code « %s » : aucune liaison propre. Elle suit les Connexions (Escaliers) de l'étage."
+			"EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_2"
 		) % [coord.x, coord.y, code]
 		return
 	_resume_connexions_case.text = Traduction.texte(
-		"Case (%d, %d) — code « %s » : %d destination(s). En arrivant dessus, une seule = on y va ; plusieurs = le joueur choisit."
+		"EDITEUR_CARTE_CONNEXIONS_DE_CASE_TEXT_3"
 	) % [coord.x, coord.y, code, destinations.size()]
 	for i in range(destinations.size()):
 		_liste_connexions_case.add_child(_ligne_de_destination_de_case(coord, i, destinations[i]))
@@ -2145,7 +2123,7 @@ func _remplir_les_etages() -> void:
 		_choix_etage.add_item(chemin.get_file().get_basename())
 		_choix_etage.set_item_metadata(_choix_etage.item_count - 1, chemin)
 	if _choix_etage.item_count == 0 and _etat != null:
-		_etat.text = Traduction.texte("Aucun étage dans %s.") % DOSSIER_DES_ETAGES
+		_etat.text = Traduction.texte("EDITEUR_CARTE_ETAGES_TEXT") % DOSSIER_DES_ETAGES
 	_selectionner_l_etage_courant()
 
 
@@ -2166,12 +2144,12 @@ func _choisir_etage(index: int) -> void:
 		return
 	if _modifie:
 		var fenetre := ConfirmationDialog.new()
-		fenetre.title = Traduction.texte("Modifications non enregistrées")
+		fenetre.title = Traduction.texte("EDITEUR_DONNEES_FAMILLE_TEXT")
 		fenetre.dialog_text = (
-			Traduction.texte("« %s » a des modifications non enregistrées.\nLes abandonner pour ouvrir « %s » ?")
+			Traduction.texte("EDITEUR_DONNEES_SELECTION_TEXT_2")
 			% [_chemin.get_file(), chemin.get_file()]
 		)
-		fenetre.ok_button_text = Traduction.texte("Oui, abandonner")
+		fenetre.ok_button_text = Traduction.texte("COMMON_OUI_ABANDONNER_TEXT")
 		fenetre.confirmed.connect(func() -> void:
 			fenetre.queue_free()
 			charger(chemin)
@@ -2219,34 +2197,34 @@ func _afficher_le_survol(coord: Vector2i) -> void:
 	if _curseur == null:
 		return
 	if _etage == null or not _coordonnee_valide(coord):
-		_curseur.text = Traduction.texte("Survolez la grille pour lire une case.")
+		_curseur.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_SURVOLEZ_GRILLE")
 		return
-	var texte := Traduction.texte("Survol : (%d, %d) — code « %s »") % [
+	var texte := Traduction.texte("EDITEUR_CARTE_SURVOL_TEXT_SURVOL_CODE") % [
 		coord.x, coord.y, _etage.get_code_case(coord)
 	]
 	var zone: int = _etage.index_de_zone(coord)
 	if zone >= 0:
-		texte += Traduction.texte(" — zone n°%d") % (zone + 1)
+		texte += Traduction.texte("EDITEUR_CARTE_SURVOL_TEXT_ZONE") % (zone + 1)
 	var materiau: Materiau = _etage.materiau_de_case(_etage.get_code_case(coord))
 	if materiau != null:
-		texte += Traduction.texte(" — matériau « %s »") % materiau.nom_lisible()
+		texte += Traduction.texte("EDITEUR_CARTE_SURVOL_TEXT_NOTE") % materiau.nom_lisible()
 	_curseur.text = texte
 
 
 func _demander_un_niveau_neuf() -> void:
 	var fenetre := ConfirmationDialog.new()
-	fenetre.title = Traduction.texte("Nouveau niveau de donjon")
-	fenetre.ok_button_text = Traduction.texte("Créer")
+	fenetre.title = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NOUVEAU_NIVEAU")
+	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(480, 0)
 	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette(Traduction.texte("Nom du fichier (sans « .tres ») :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NOM_FICHIER")))
 	var champ := LineEdit.new()
-	champ.placeholder_text = Traduction.texte("ex. cryptes_niveau_2")
+	champ.placeholder_text = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_PLACEHOLDER_EX_CRYPTES")
 	colonne.add_child(champ)
-	colonne.add_child(_etiquette(Traduction.texte("Donjon où ranger ce niveau (optionnel) :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_PLACEHOLDER_DONJON_OU")))
 	var choix := OptionButton.new()
-	choix.add_item(Traduction.texte("— aucun, à rattacher plus tard —"))
+	choix.add_item(Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_AUCUN_RATTACHER"))
 	var sites: Array[FicheSite] = []
 	for site in DefinitionsSites.get_tous():
 		if site != null and site.est_un_donjon():
@@ -2254,8 +2232,7 @@ func _demander_un_niveau_neuf() -> void:
 			choix.add_item("%s (%s)" % [site.nom, site.id])
 	colonne.add_child(choix)
 	var note := _etiquette(
-		Traduction.texte("Le niveau naît avec des murs autour, du sol dedans et l'entrée en (1, 1). "
-		+ "Le rattacher à un donjon l'ajoute à ses étages (FicheSite.levels).")
+		Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_NIVEAU_NAIT")
 	)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
@@ -2267,9 +2244,9 @@ func _demander_un_niveau_neuf() -> void:
 			site_choisi = sites[choix.selected - 1]
 		var erreur := nouveau(champ.text, DOSSIER_DES_ETAGES, site_choisi)
 		if erreur == ERR_ALREADY_EXISTS:
-			_etat.text = Traduction.texte("Un niveau de ce nom existe déjà — rien n'a été écrit.")
+			_etat.text = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_ERR_ALREADY_EXISTS")
 		elif erreur != OK:
-			_etat.text = Traduction.texte("Création impossible (erreur %d) : rien n'a été écrit.") % erreur
+			_etat.text = Traduction.texte("EDITEUR_CARTE_NIVEAU_NEUF_TEXT_OK") % erreur
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
@@ -2281,23 +2258,20 @@ func _demander_un_placeable_neuf() -> void:
 	if _etage == null:
 		return
 	var fenetre := ConfirmationDialog.new()
-	fenetre.title = Traduction.texte("Nouveau placeable")
-	fenetre.ok_button_text = Traduction.texte("Créer")
+	fenetre.title = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_NOUVEAU_PLACEABLE")
+	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(460, 0)
 	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette(Traduction.texte("Nom du placeable (ce que le joueur lit) :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_NOM_PLACEABLE")))
 	var champ_nom := LineEdit.new()
-	champ_nom.placeholder_text = Traduction.texte("ex. Autel de la crypte")
+	champ_nom.placeholder_text = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER")
 	colonne.add_child(champ_nom)
-	colonne.add_child(_etiquette(Traduction.texte("Code dans la grille (un seul mot, sans espace) :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_CODE_GRILLE")))
 	var champ_code := LineEdit.new()
-	champ_code.placeholder_text = Traduction.texte("ex. AUTEL")
+	champ_code.placeholder_text = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_3")
 	colonne.add_child(champ_code)
-	var note := _etiquette(
-		"Le fichier s'écrit dans res://Resources/Placeables/<nom>.tres. Le reste de sa fiche "
-		+ "(image, piège, serrure, usage, butin, gardien…) s'édite avec « Modifier… », sur la ligne de la palette."
-	)
+	var note := _etiquette(Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_NOTE"))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
 	colonne.add_child(note)
@@ -2305,7 +2279,7 @@ func _demander_un_placeable_neuf() -> void:
 	fenetre.confirmed.connect(func() -> void:
 		var cree := creer_placeable(champ_nom.text, champ_code.text)
 		if cree == null:
-			_etat.text = Traduction.texte("Placeable non créé (nom ou code vide, code avec espace, ou fichier déjà présent).")
+			_etat.text = Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_TEXT_PLACEABLE_NON")
 		fenetre.queue_free()
 	)
 	fenetre.canceled.connect(fenetre.queue_free)
@@ -2319,70 +2293,68 @@ func _demander_un_materiau_neuf() -> void:
 	if _etage == null:
 		return
 	var fenetre := ConfirmationDialog.new()
-	fenetre.title = Traduction.texte("Nouveau matériau")
-	fenetre.ok_button_text = Traduction.texte("Créer")
+	fenetre.title = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_NOUVEAU_MATERIAU")
+	fenetre.ok_button_text = Traduction.texte("COMMON_CREER_TEXT")
 	var colonne := VBoxContainer.new()
 	colonne.custom_minimum_size = Vector2(520, 0)
 	colonne.add_theme_constant_override("separation", 6)
-	colonne.add_child(_etiquette(Traduction.texte("Nom du matériau (ce que l'éditeur affiche) :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_NOM_MATERIAU")))
 	var champ_nom := LineEdit.new()
-	champ_nom.placeholder_text = Traduction.texte("ex. Mur de crypte")
+	champ_nom.placeholder_text = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_PLACEHOLDER_EX_MUR")
 	colonne.add_child(champ_nom)
-	colonne.add_child(_etiquette(Traduction.texte("Code dans la grille (un seul mot, sans espace) :")))
+	colonne.add_child(_etiquette(Traduction.texte("EDITEUR_CARTE_PLACEABLE_NEUF_PLACEHOLDER_CODE_GRILLE")))
 	var champ_code := LineEdit.new()
-	champ_code.placeholder_text = Traduction.texte("ex. #CRYPTE, P2, #NICHE")
+	champ_code.placeholder_text = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_PLACEHOLDER_EX_CRYPTE")
 	colonne.add_child(champ_code)
 	# ⚠️ L'état mutable passe par un dictionnaire : GDScript capture les variables locales par valeur.
 	var choix := { "texture": "", "surcouche": "", "modele": "" }
 	var ligne_image := HBoxContainer.new()
 	colonne.add_child(ligne_image)
-	var etiquette_image := _etiquette(Traduction.texte("Image : aucune"))
+	var etiquette_image := _etiquette(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE_AUCUNE"))
 	etiquette_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette_image.clip_text = true
 	ligne_image.add_child(etiquette_image)
 	ligne_image.add_child(_bouton(
-		Traduction.texte("Choisir…"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"),
 		func() -> void:
-			_choisir_une_image_de_materiau(Traduction.texte("Image du matériau"), func(chemin: String) -> void:
+			_choisir_une_image_de_materiau(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE_MATERIAU"), func(chemin: String) -> void:
 				choix["texture"] = chemin
-				etiquette_image.text = Traduction.texte("Image : %s") % chemin.get_file()
+				etiquette_image.text = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_IMAGE") % chemin.get_file()
 			),
-		Traduction.texte("Choisir l'image du fond : un mur tuilable (carré) ou un panneau (portrait).")
+		Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_10")
 	))
 	var ligne_surcouche := HBoxContainer.new()
 	colonne.add_child(ligne_surcouche)
-	var etiquette_surcouche := _etiquette(Traduction.texte("Surcouche : aucune"))
+	var etiquette_surcouche := _etiquette(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE_AUCUNE"))
 	etiquette_surcouche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette_surcouche.clip_text = true
 	ligne_surcouche.add_child(etiquette_surcouche)
 	ligne_surcouche.add_child(_bouton(
-		Traduction.texte("Choisir…"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"),
 		func() -> void:
-			_choisir_une_image_de_materiau(Traduction.texte("Surcouche du matériau"), func(chemin: String) -> void:
+			_choisir_une_image_de_materiau(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE_MATERIAU"), func(chemin: String) -> void:
 				choix["surcouche"] = chemin
-				etiquette_surcouche.text = Traduction.texte("Surcouche : %s") % chemin.get_file()
+				etiquette_surcouche.text = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_SURCOUCHE") % chemin.get_file()
 			),
-		Traduction.texte("Choisir une image à fond transparent posée par-dessus le fond (herse, barreaux, battant).")
+		Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_14")
 	))
 	var ligne_modele := HBoxContainer.new()
 	colonne.add_child(ligne_modele)
-	var etiquette_modele := _etiquette(Traduction.texte("Modèle 3D : aucun"))
+	var etiquette_modele := _etiquette(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE_AUCUN"))
 	etiquette_modele.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette_modele.clip_text = true
 	ligne_modele.add_child(etiquette_modele)
 	ligne_modele.add_child(_bouton(
-		Traduction.texte("Choisir…"),
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"),
 		func() -> void:
-			_choisir_un_modele_de_materiau(Traduction.texte("Modèle 3D du matériau"), func(chemin: String) -> void:
+			_choisir_un_modele_de_materiau(Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE_MATERIAU"), func(chemin: String) -> void:
 				choix["modele"] = chemin
-				etiquette_modele.text = Traduction.texte("Modèle 3D : %s") % chemin.get_file()
+				etiquette_modele.text = Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MODELE") % chemin.get_file()
 			),
-		Traduction.texte("Choisir un modèle 3D (.gltf) : un escalier (S/M), une porte (P/PV), une torche (#T), la sortie (E) ou le téléporteur (T). Facultatif : un matériau peut n'avoir qu'un modèle, sans image.")
+		Traduction.texte("EDITEUR_CARTE_MATERIAU_NEUF_TEXT_CHOISIR_MODELE")
 	))
 	var note := _etiquette(Traduction.texte(
-		"Le fichier s'écrit dans res://Resources/Materiaux/<nom>.tres et rejoint la table de l'étage. "
-		+ "Les cartes _e (lueur) et _n (normales, relief sous la lanterne) de même nom sont trouvées seules. "
-		+ "Un modèle 3D (.gltf) peut remplacer l'image : escalier, porte, torche."
+		"EDITEUR_CARTE_MATERIAU_NEUF_TEXT_FICHIER_ECRIT"
 	))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
@@ -2394,7 +2366,7 @@ func _demander_un_materiau_neuf() -> void:
 			str(choix["modele"]))
 		if cree == null:
 			_etat.text = Traduction.texte(
-				"Matériau non créé (nom ou code vide, code avec espace ou déjà pris, ni image ni modèle, ou fichier déjà présent)."
+				"EDITEUR_CARTE_MATERIAU_NEUF_TEXT_MATERIAU_NON"
 			)
 		fenetre.queue_free()
 	)
@@ -2409,7 +2381,7 @@ func _choisir_une_image_de_materiau(titre: String, au_choix: Callable) -> void:
 	var chemins := chemins_de_textures()
 	if chemins.is_empty():
 		if _etat != null:
-			_etat.text = Traduction.texte("Aucune image dans %s.") % DOSSIER_DES_TEXTURES
+			_etat.text = Traduction.texte("EDITEUR_PLACEABLE_TEXTURE_TEXT_EMPTY") % DOSSIER_DES_TEXTURES
 		return
 	ChoixDeRessource.ouvrir(self, titre, chemins, func(ressource: Resource) -> void:
 		if ressource is Texture2D and not ressource.resource_path.is_empty():
@@ -2423,7 +2395,7 @@ func _choisir_un_modele_de_materiau(titre: String, au_choix: Callable) -> void:
 	var chemins := chemins_de_modeles()
 	if chemins.is_empty():
 		if _etat != null:
-			_etat.text = Traduction.texte("Aucun modèle 3D dans %s.") % DOSSIER_DES_MODELES
+			_etat.text = Traduction.texte("EDITEUR_PLACEABLE_MODELE_TEXT_EMPTY") % DOSSIER_DES_MODELES
 		return
 	ChoixDeRessource.ouvrir(self, titre, chemins, func(ressource: Resource) -> void:
 		if ressource is PackedScene and not ressource.resource_path.is_empty():
@@ -2438,7 +2410,7 @@ func _demander_un_materiau_existant() -> void:
 	var chemins := CatalogueDeDonnees.fichiers([DOSSIER_DES_MATERIAUX])
 	if chemins.is_empty():
 		_etat.text = (
-			Traduction.texte("Aucun matériau dans %s — créez-en un avec « ＋ Matériau… ».") % DOSSIER_DES_MATERIAUX
+			Traduction.texte("EDITEUR_CARTE_MATERIAU_EXISTANT_TEXT") % DOSSIER_DES_MATERIAUX
 		)
 		return
 	var menu := PopupMenu.new()
@@ -2462,7 +2434,7 @@ func _demander_un_placeable_existant() -> void:
 	var chemins := CatalogueDeDonnees.fichiers([DOSSIER_DES_PLACEABLES])
 	if chemins.is_empty():
 		_etat.text = (
-			Traduction.texte("Aucun placeable dans %s — créez-en un avec « ＋ Créer… ».") % DOSSIER_DES_PLACEABLES
+			Traduction.texte("EDITEUR_CARTE_PLACEABLE_EXISTANT_TEXT") % DOSSIER_DES_PLACEABLES
 		)
 		return
 	var menu := PopupMenu.new()
@@ -2490,7 +2462,7 @@ func _rafraichir_tout() -> void:
 			_grille.etage = null
 			_grille.actualiser()
 		if _etat != null:
-			_etat.text = Traduction.texte("Aucun étage ouvert.")
+			_etat.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AUCUN_ETAGE")
 		return
 	_en_rafraichissement = true
 	_rafraichir_la_grille()
@@ -2512,9 +2484,9 @@ func _rafraichir_l_etat() -> void:
 	if _etat == null:
 		return
 	if _etage == null or _chemin.is_empty():
-		_etat.text = Traduction.texte("Aucun étage ouvert.")
+		_etat.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_AUCUN_ETAGE")
 		return
-	var marque := Traduction.texte("  ●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("  ●  enregistré")
+	var marque := Traduction.texte("EDITEUR_DONNEES_ETAT_TEXT_MODIFIE_NON") if _modifie else Traduction.texte("EDITEUR_DONNEES_ETAT_TEXT_ENREGISTRE")
 	_etat.text = "%s%s" % [_chemin.trim_prefix("res://").trim_prefix("user://"), marque]
 
 
@@ -2572,8 +2544,9 @@ func _rafraichir_les_brosses_de_base() -> void:
 		if not montres.has(code):
 			continue
 		var bouton := Button.new()
-		bouton.text = "%s  %s" % [code, str(entree["nom"])]
-		bouton.tooltip_text = Traduction.texte("Peindre « %s » (%s)") % [code, str(entree["nom"])]
+		var nom_du_code := Traduction.texte(str(entree["nom"]))
+		bouton.text = "%s  %s" % [code, nom_du_code]
+		bouton.tooltip_text = Traduction.texte("EDITEUR_CARTE_BROSSES_DE_BASE_TIP") % [code, nom_du_code]
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe_brosses
 		bouton.focus_mode = Control.FOCUS_NONE
@@ -2587,8 +2560,7 @@ func _rafraichir_les_brosses_de_base() -> void:
 		_note_brosses_de_base.visible = vide
 		if vide:
 			_note_brosses_de_base.text = Traduction.texte(
-				"Chaque code de base a déjà sa brosse : un matériau dans « Matériaux », ou un placeable dans "
-				+ "« Placeables »."
+				"EDITEUR_CARTE_BROSSES_DE_BASE_TEXT"
 			)
 
 
@@ -2605,7 +2577,7 @@ func _rafraichir_les_brosses() -> void:
 		return
 	for fiche in palette_effective():
 		var bouton := Button.new()
-		var code := fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("(sans code)")
+		var code := fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("EDITEUR_CARTE_BROSSES_TEXT")
 		bouton.text = "%s  %s" % [code, fiche.nom]
 		bouton.toggle_mode = true
 		bouton.button_group = _groupe_brosses
@@ -2613,7 +2585,7 @@ func _rafraichir_les_brosses() -> void:
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.clip_text = true
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		bouton.tooltip_text = Traduction.texte("%s — code « %s »") % [fiche.nom, code]
+		bouton.tooltip_text = Traduction.texte("EDITEUR_CARTE_BROSSES_TIP") % [fiche.nom, code]
 		if not fiche.resource_path.is_empty():
 			bouton.tooltip_text += "\n" + fiche.resource_path
 		bouton.set_pressed_no_signal(_brosse_zone < 0 and _brosse_placeable == fiche)
@@ -2646,13 +2618,12 @@ func _rafraichir_les_materiaux() -> void:
 		bouton.clip_text = true
 		bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		bouton.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bouton.tooltip_text = Traduction.texte("Peindre le code « %s » (%s)") % [materiau.code, materiau.nom_lisible()]
+		bouton.tooltip_text = Traduction.texte("EDITEUR_CARTE_MATERIAUX_TIP_PEINDRE_CODE") % [materiau.code, materiau.nom_lisible()]
 		if materiau.code.strip_edges() == CodesDonjon.PLAFOND:
 			bouton.disabled = true
 			bouton.tooltip_text = Traduction.texte(
-				"« %s » est une SURFACE : ce matériau habille le plafond de l'étage, il ne se peint pas sur une case."
-				% materiau.code
-			)
+				"EDITEUR_CARTE_MATERIAUX_TIP_SURFACE_MATERIAU"
+			) % materiau.code
 		if not materiau.resource_path.is_empty():
 			bouton.tooltip_text += "\n" + materiau.resource_path
 		bouton.set_pressed_no_signal(
@@ -2662,7 +2633,7 @@ func _rafraichir_les_materiaux() -> void:
 		ligne.add_child(bouton)
 		var retirer := _bouton(
 			"✕", func() -> void: retirer_materiau(materiau),
-			Traduction.texte("Retirer ce matériau de la table de l'étage (les cases gardent leur code)")
+			Traduction.texte("EDITEUR_CARTE_MATERIAUX_TEXT")
 		)
 		retirer.custom_minimum_size = Vector2(30, 0)
 		ligne.add_child(retirer)
@@ -2683,15 +2654,15 @@ func _rafraichir_la_palette() -> void:
 	var palette := palette_effective()
 	if empruntee and site != null:
 		_resume_palette.text = (
-			Traduction.texte("Palette empruntée au site « %s » — la première modification en donne une propre à l'étage.")
+			Traduction.texte("EDITEUR_CARTE_PALETTE_TEXT_PALETTE_EMPRUNTEE")
 			% site.nom
 		)
 	elif palette.is_empty():
 		_resume_palette.text = (
-			Traduction.texte("Aucun placeable dans la palette : ajoutez-en un, ou créez-en un (« ＋ Créer… »).")
+			Traduction.texte("EDITEUR_CARTE_PALETTE_TEXT_AUCUN_PLACEABLE")
 		)
 	else:
-		_resume_palette.text = Traduction.texte("Palette propre à l'étage — %d placeable(s).") % palette.size()
+		_resume_palette.text = Traduction.texte("EDITEUR_CARTE_PALETTE_TEXT_SINON") % palette.size()
 	for fiche in palette:
 		if fiche != null:
 			_liste_palette.add_child(_ligne_de_palette(fiche))
@@ -2701,7 +2672,7 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	var etiquette_code := _etiquette(
-		fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("(sans code)")
+		fiche.code.strip_edges() if not fiche.code.strip_edges().is_empty() else Traduction.texte("EDITEUR_CARTE_BROSSES_TEXT")
 	)
 	etiquette_code.custom_minimum_size = Vector2(84, 0)
 	ligne.add_child(etiquette_code)
@@ -2714,14 +2685,13 @@ func _ligne_de_palette(fiche: FichePlaceable) -> HBoxContainer:
 	ligne.add_child(etiquette_nom)
 	# ⭐ « Modifier… » ouvre l'éditeur du placeable (EditeurDePlaceable) par-dessus l'écran de cartes.
 	var modifier := _bouton(
-		Traduction.texte("Modifier…"), func() -> void: ouvrir_l_editeur_de_placeable(fiche),
-		Traduction.texte("Ouvrir l'éditeur de ce placeable : identité, apparence, serrure, piège, usage, butin, "
-		+ "butin caché et gardien.")
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_MODIFIER"), func() -> void: ouvrir_l_editeur_de_placeable(fiche),
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_OUVRIR_EDITEUR")
 	)
 	modifier.custom_minimum_size = Vector2(84, 0)
 	ligne.add_child(modifier)
 	var retirer := _bouton("✕", func() -> void: retirer_placeable_de_la_palette(fiche),
-		Traduction.texte("Retirer ce placeable de la palette de l'étage"))
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_PALETTE_TEXT_RETIRER_PLACEABLE"))
 	retirer.custom_minimum_size = Vector2(34, 0)
 	ligne.add_child(retirer)
 	return ligne
@@ -2740,32 +2710,32 @@ func _rafraichir_la_case() -> void:
 	if _btn_effacer_evenement != null:
 		_btn_effacer_evenement.disabled = not a_un_evenement
 	if not a_une_case:
-		_resume_case.text = Traduction.texte("Cliquez une case pour la voir.")
+		_resume_case.text = Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CLIQUEZ_CASE")
 		return
 	var code := _etage.get_code_case(_case_selectionnee)
 	var lignes: Array[String] = [
-		Traduction.texte("Case (%d, %d) — code « %s »") % [_case_selectionnee.x, _case_selectionnee.y, code]
+		Traduction.texte("EDITEUR_CARTE_CASE_TEXT_CASE_CODE") % [_case_selectionnee.x, _case_selectionnee.y, code]
 	]
 	var materiau: Materiau = _etage.materiau_de_case(code)
 	if materiau != null:
-		lignes.append(Traduction.texte("Matériau : %s (code « %s »)") % [materiau.nom_lisible(), materiau.code])
+		lignes.append(Traduction.texte("EDITEUR_CARTE_CASE_TEXT_MATERIAU_CODE") % [materiau.nom_lisible(), materiau.code])
 	var index_zone: int = _etage.index_de_zone(_case_selectionnee)
 	if index_zone >= 0:
 		var table_de_la_zone: FicheRencontre = null
 		if index_zone < _etage.tables_rencontres.size():
 			table_de_la_zone = _etage.tables_rencontres[index_zone]
-		var resume_zone := Traduction.texte("sans fiche de rencontre (repli sur celle de l'étage)")
+		var resume_zone := Traduction.texte("EDITEUR_CARTE_CASE_TEXT_FICHE_RENCONTRE")
 		if table_de_la_zone != null:
 			resume_zone = EditeurDeTable.resume(table_de_la_zone)
-		lignes.append(Traduction.texte("Zone de rencontre n°%d — %s") % [index_zone + 1, resume_zone])
+		lignes.append(Traduction.texte("EDITEUR_CARTE_CASE_TEXT_ZONE_RENCONTRE") % [index_zone + 1, resume_zone])
 	var brut: Variant = _etage.evenements_cases.get(_case_selectionnee, null)
 	var evenement: Dictionary = brut if brut is Dictionary else {}
 	if not evenement.is_empty():
 		var placeable := CaseDonjon.get_placeable(evenement)
 		if placeable != null:
-			lignes.append(Traduction.texte("Placeable : %s (code « %s »)") % [placeable.nom, placeable.code])
+			lignes.append(Traduction.texte("EDITEUR_CARTE_CASE_TEXT_PLACEABLE_CODE") % [placeable.nom, placeable.code])
 		else:
-			var resume := Traduction.texte("Événement : %s") % str(evenement.get("type", "?"))
+			var resume := Traduction.texte("EDITEUR_CARTE_CASE_TEXT_SINON") % str(evenement.get("type", "?"))
 			var message := str(evenement.get("message", ""))
 			if not message.is_empty():
 				resume += "\n« %s »" % message
@@ -2789,19 +2759,18 @@ func _rafraichir_la_table() -> void:
 	var lignes: Array[String] = []
 	if not a_une_table:
 		lignes.append(
-			Traduction.texte("Aucune fiche de rencontre : l'étage ne tire aucune rencontre aléatoire. "
-			+ "« ＋ Nouvelle » en fabrique une dans res://Resources/Encounters.")
+			Traduction.texte("EDITEUR_CARTE_TABLE_TEXT_AUCUNE_FICHE")
 		)
 	else:
 		var la_table := _etage.table_rencontre
-		var nom_fichier := Traduction.texte("sans fichier")
+		var nom_fichier := Traduction.texte("COMMON_SANS_FICHIER_TEXT")
 		if not la_table.resource_path.is_empty():
 			nom_fichier = la_table.resource_path.get_file()
 		lignes.append("%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)])
 	# ⭐ Le trésor de l'étage se montre TOUJOURS, même sans fiche de rencontre : les coffres et les boss
 	# l'utilisent, eux, sans fiche.
 	lignes.append(
-		Traduction.texte("Trésor de l'étage (repli des coffres, événements et boss) : %s")
+		Traduction.texte("EDITEUR_CARTE_TABLE_TEXT_TRESOR_ETAGE")
 		% EditeurDeTable.resume_du_tresor_de_l_etage(_etage)
 	)
 	_resume_table.text = "\n".join(PackedStringArray(lignes))
@@ -2829,13 +2798,11 @@ func _rafraichir_les_zones() -> void:
 		return
 	if _etage.tables_rencontres.is_empty():
 		_resume_zones.text = (
-			Traduction.texte("Aucune zone : tout l'étage tire dans la fiche ci-dessus. « ＋ Ajouter une zone » "
-			+ "en crée une.")
+			Traduction.texte("EDITEUR_CARTE_ZONES_TEXT_AUCUNE_ZONE")
 		)
 		return
 	_resume_zones.text = (
-		Traduction.texte("%d zone(s) peinte(s) — la fiche de la zone l'emporte sur celle de l'étage : ses "
-		+ "rencontres ET le trésor de sa fiche. Le trésor de l'étage reste celui des coffres.") % _etage.tables_rencontres.size()
+		Traduction.texte("EDITEUR_CARTE_ZONES_TEXT_ZONE_PEINTE") % _etage.tables_rencontres.size()
 	)
 	for i in range(_etage.tables_rencontres.size()):
 		_liste_zones.add_child(_ligne_de_zone(i))
@@ -2846,21 +2813,21 @@ func _ligne_de_zone(index: int) -> HBoxContainer:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 4)
 	var bouton_zone := Button.new()
-	bouton_zone.text = Traduction.texte("Zone %d") % (index + 1)
+	bouton_zone.text = Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_ZONE") % (index + 1)
 	bouton_zone.toggle_mode = true
 	bouton_zone.button_group = _groupe_brosses
 	bouton_zone.focus_mode = Control.FOCUS_NONE
 	bouton_zone.custom_minimum_size = Vector2(78, 0)
-	bouton_zone.tooltip_text = Traduction.texte("Peindre cette zone sur la grille (clic gauche) et l'effacer (clic droit).")
+	bouton_zone.tooltip_text = Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TIP")
 	bouton_zone.set_pressed_no_signal(_brosse_zone == index)
 	bouton_zone.pressed.connect(choisir_zone.bind(index))
 	ligne.add_child(bouton_zone)
 	var la_table: FicheRencontre = _etage.tables_rencontres[index]
 	var etiquette := _etiquette("")
 	if la_table == null:
-		etiquette.text = Traduction.texte("(aucune fiche — repli sur celle de l'étage)")
+		etiquette.text = Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_AUCUNE_FICHE")
 	else:
-		var nom_fichier := Traduction.texte("sans fichier")
+		var nom_fichier := Traduction.texte("COMMON_SANS_FICHIER_TEXT")
 		if not la_table.resource_path.is_empty():
 			nom_fichier = la_table.resource_path.get_file()
 		etiquette.text = "%s — %s" % [nom_fichier, EditeurDeTable.resume(la_table)]
@@ -2870,19 +2837,19 @@ func _ligne_de_zone(index: int) -> HBoxContainer:
 	etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ligne.add_child(etiquette)
 	var choisir := _bouton(
-		Traduction.texte("Choisir…"), _demander_une_table_pour_la_zone.bind(index),
-		Traduction.texte("Prendre une FicheRencontre déjà écrite (res://Resources/Encounters) pour cette zone — ou aucune.")
+		Traduction.texte("EDITEUR_CARTE_INTERFACE_TEXT_CHOISIR"), _demander_une_table_pour_la_zone.bind(index),
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_PRENDRE_FICHERENCONT")
 	)
 	ligne.add_child(choisir)
 	var creer := _bouton(
 		"＋", func() -> void: creer_une_table_pour_la_zone(index),
-		Traduction.texte("Créer une fiche de rencontre vide dans res://Resources/Encounters et la rattacher à cette zone.")
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_CREER_FICHE")
 	)
 	creer.custom_minimum_size = Vector2(34, 0)
 	ligne.add_child(creer)
 	var retirer := _bouton(
 		"✕", func() -> void: retirer_la_zone(index),
-		Traduction.texte("Retirer cette zone : ses cases retombent sur la fiche de l'étage.")
+		Traduction.texte("EDITEUR_CARTE_LIGNE_DE_ZONE_TEXT_RETIRER_ZONE")
 	)
 	retirer.custom_minimum_size = Vector2(34, 0)
 	ligne.add_child(retirer)
@@ -2895,12 +2862,12 @@ func _demander_une_table_pour_la_zone(index: int) -> void:
 		return
 	var chemins := fichiers_de_tables()
 	var menu := PopupMenu.new()
-	menu.add_item(Traduction.texte("— aucune (repli sur la fiche de l'étage) —"), 0)
+	menu.add_item(Traduction.texte("EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_AUCUNE_REPLI"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
 	if chemins.is_empty():
-		menu.add_item(Traduction.texte("(aucune fiche de rencontre dans le projet)"), -1)
+		menu.add_item(Traduction.texte("EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_EMPTY"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()
@@ -2930,7 +2897,7 @@ func _rafraichir_les_champs() -> void:
 	if _resume_arrivee != null:
 		var arrivee := _etage.position_arrivee_defaut
 		var sens: String = NOMS_DES_SENS[posmod(_etage.direction_arrivee_defaut, 4)]
-		_resume_arrivee.text = Traduction.texte("Arrivée : (%d, %d) — regard %s.") % [arrivee.x, arrivee.y, sens]
+		_resume_arrivee.text = Traduction.texte("EDITEUR_CARTE_CHAMPS_TEXT") % [arrivee.x, arrivee.y, sens]
 	_rafraichir_les_connexions()
 
 
@@ -2952,7 +2919,7 @@ func _rafraichir_les_connexions() -> void:
 	if _champ_connexion_superieure != null:
 		_champ_connexion_superieure.text = _libelle_de_l_etage_cible(chemin_sup)
 		_champ_connexion_superieure.tooltip_text = chemin_sup if not chemin_sup.is_empty() \
-			else Traduction.texte("Aucun étage cible pour l'escalier montant.")
+			else Traduction.texte("EDITEUR_CARTE_CONNEXIONS_TEXT_3")
 	if _spin_arrivee_superieure_x != null:
 		_spin_arrivee_superieure_x.value = float(_etage.pos_arrivee_superieur.x)
 	if _spin_arrivee_superieure_y != null:
@@ -2961,15 +2928,15 @@ func _rafraichir_les_connexions() -> void:
 	if _bouton_grille_connexion_superieure != null:
 		_bouton_grille_connexion_superieure.disabled = cible_sup == null
 		_bouton_grille_connexion_superieure.tooltip_text = (
-			Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible_sup.nom_affiche
+			Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_OUVRIR_GRILLE") % cible_sup.nom_affiche
 			if cible_sup != null
-			else Traduction.texte("Choisissez d'abord un étage cible pour l'escalier montant.")
+			else Traduction.texte("EDITEUR_CARTE_CONNEXIONS_TEXT_4")
 		)
 	var chemin_inf := _etage.chemin_etage_inferieur
 	if _champ_connexion_inferieure != null:
 		_champ_connexion_inferieure.text = _libelle_de_l_etage_cible(chemin_inf)
 		_champ_connexion_inferieure.tooltip_text = chemin_inf if not chemin_inf.is_empty() \
-			else Traduction.texte("Aucun étage cible pour l'escalier descendant.")
+			else Traduction.texte("EDITEUR_CARTE_CONNEXIONS_TEXT_5")
 	if _spin_arrivee_inferieure_x != null:
 		_spin_arrivee_inferieure_x.value = float(_etage.pos_arrivee_inferieur.x)
 	if _spin_arrivee_inferieure_y != null:
@@ -2978,9 +2945,9 @@ func _rafraichir_les_connexions() -> void:
 	if _bouton_grille_connexion_inferieure != null:
 		_bouton_grille_connexion_inferieure.disabled = cible_inf == null
 		_bouton_grille_connexion_inferieure.tooltip_text = (
-			Traduction.texte("Ouvrir la grille de « %s » et cliquer la case d'arrivée.") % cible_inf.nom_affiche
+			Traduction.texte("EDITEUR_CARTE_LIGNE_DE_DESTINATION_DE_CASE_TEXT_OUVRIR_GRILLE") % cible_inf.nom_affiche
 			if cible_inf != null
-			else Traduction.texte("Choisissez d'abord un étage cible pour l'escalier descendant.")
+			else Traduction.texte("EDITEUR_CARTE_CONNEXIONS_TEXT_6")
 		)
 
 
@@ -3067,12 +3034,12 @@ func _demander_une_table() -> void:
 		return
 	var chemins := fichiers_de_tables()
 	var menu := PopupMenu.new()
-	menu.add_item(Traduction.texte("— aucune (détacher la fiche de rencontre) —"), 0)
+	menu.add_item(Traduction.texte("EDITEUR_CARTE_TABLE_TEXT_AUCUNE_DETACHER"), 0)
 	menu.add_separator()
 	for i in range(chemins.size()):
 		menu.add_item(chemins[i].trim_prefix("res://"), i + 1)
 	if chemins.is_empty():
-		menu.add_item(Traduction.texte("(aucune fiche de rencontre dans le projet)"), -1)
+		menu.add_item(Traduction.texte("EDITEUR_CARTE_TABLE_POUR_LA_ZONE_TEXT_EMPTY"), -1)
 		menu.set_item_disabled(menu.item_count - 1, true)
 	menu.id_pressed.connect(func(id: int) -> void:
 		menu.queue_free()

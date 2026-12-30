@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EvenementVoyage" format=3]
+
+[ext_resource type="Script" path="res://Engine/region/evenement_voyage.gd" id="1_evenement"]
+
+[resource]
+script = ExtResource("1_evenement")
+id = "cueillette"
+nom = "Cueillette"
+texte = "Des buissons chargés de baies mûres bordent le sentier."
+poids = 10
+competences = Array[String](["survie"])
+dd = 12
+gain = {
+"formule": "1d3",
+"ressource": "camp"
+}

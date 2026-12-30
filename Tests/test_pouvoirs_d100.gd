@@ -14,6 +14,8 @@ var echecs: Array[String] = []
 
 var _classe_empruntee: DefinitionClasse = null
 var _parts_sauvegardees: Dictionary = {}
+var _avant_classes: String = ""
+var _avant_races: String = ""
 
 
 ## ==============================================================================
@@ -22,10 +24,18 @@ var _parts_sauvegardees: Dictionary = {}
 
 func _debut(nom_test: String) -> void:
 	echecs.clear()
+	_avant_classes = DefinitionsPersonnage.dossier_du_jeu_classes
+	_avant_races = DefinitionsPersonnage.dossier_du_jeu_races
+	# ⚠️ LES DOSSIERS DU PROJET SE DÉCLARENT : les héros du d100 n'existent que dans leur dossier, et il n'y a
+	# plus de repli fabriqué par le code.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	print("--- %s ---" % nom_test)
 
 
 func _fin(nom_test: String) -> void:
+	DefinitionsPersonnage.definir_dossiers_du_jeu(_avant_classes, _avant_races)
 	if echecs.is_empty():
 		print("OK : ", nom_test)
 		return
@@ -82,7 +92,9 @@ func test_les_identifiants_du_classeur() -> void:
 	# sont plus lues du tout et le test tombe (« Le tri par système ne rend QUE du d100 »).
 	var jeu_classes := DefinitionsPersonnage.dossier_du_jeu_classes
 	var jeu_races := DefinitionsPersonnage.dossier_du_jeu_races
-	DefinitionsPersonnage.definir_dossiers_du_jeu("", "")
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 
 	var heros := 0
 	var systemes := {}

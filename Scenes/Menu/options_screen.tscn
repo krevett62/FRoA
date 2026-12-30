@@ -70,14 +70,14 @@ theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_titre")
 theme_override_font_sizes/font_size = 42
-text = "Options"
+text = "COMMON_OPTIONS_TEXT"
 horizontal_alignment = 1
 
 [node name="LabelAide" type="Label" parent="Panneau/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.79, 0.72, 1)
 theme_override_font_sizes/font_size = 17
-text = "Ces réglages s'appliquent aux parties À VENIR. Une partie déjà commencée garde le sien : son mode est dans sa sauvegarde."
+text = "OPTION_AIDE_TEXT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -100,7 +100,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Mode de sauvegarde des nouvelles parties"
+text = "OPTION_MODE_TEXT"
 
 [node name="ChoixMode" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HSauvegarde"]
 unique_name_in_owner = true
@@ -124,14 +124,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Points de vie au niveau 1"
+text = "OPTION_PV_NIVEAU1_TEXT"
 
 [node name="ChoixPvNiveau1" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HPvNiveau1"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Maximum du dé de vie"
+text = "OPTION_CHOIX_PV_NIVEAU1_TEXT"
 
 [node name="LabelDetailPv" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -148,14 +148,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Points de vie à la montée de niveau"
+text = "OPTION_PV_MONTEE_TEXT"
 
 [node name="ChoixPvMontee" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HPvMontee"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Maximum du dé de vie"
+text = "OPTION_CHOIX_PV_NIVEAU1_TEXT"
 
 [node name="LabelDetailPvMontee" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -172,14 +172,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Points de vie des ennemis"
+text = "OPTION_ENNEMIS_PV_TIRES_TEXT"
 
 [node name="ChoixEnnemisPvTires" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HEnnemisPvTires"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Tirés au début du combat"
+text = "OPTION_CHOIX_ENNEMIS_PV_TIRES_TEXT"
 
 [node name="LabelDetailEnnemisPvTires" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -196,14 +196,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Recopie des parchemins"
+text = "OPTION_RECOPIE_TEXT"
 
 [node name="ChoixRecopieInfaillible" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HRecopie"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "N'échoue jamais"
+text = "OPTION_CHOIX_RECOPIE_INFAILLIBLE_TEXT"
 
 [node name="LabelDetailRecopie" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -220,14 +220,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Parchemins ratés"
+text = "OPTION_SURVIT_ECHEC_TEXT"
 
 [node name="ChoixSurvitEchec" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HSurvitEchec"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Ne sont pas consommés"
+text = "OPTION_CHOIX_SURVIT_ECHEC_TEXT"
 
 [node name="LabelDetailSurvitEchec" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -244,14 +244,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Signes porte-bonheur"
+text = "OPTION_SIGNES_CHANCE_TEXT"
 
 [node name="ChoixSignesChance" type="CheckButton" parent="Panneau/VBox/Defilement/Contenu/HSignesChance"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Tirés à l'arrivée"
+text = "OPTION_CHOIX_SIGNES_CHANCE_TEXT"
 
 [node name="LabelDetailSignesChance" type="Label" parent="Panneau/VBox/Defilement/Contenu"]
 unique_name_in_owner = true
@@ -269,7 +269,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Création des personnages"
+text = "OPTION_CREATION_TEXT"
 
 [node name="ChoixMethodeCreation" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HCreation"]
 unique_name_in_owner = true
@@ -293,7 +293,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Puissance des personnages"
+text = "OPTION_PUISSANCE_TEXT"
 
 [node name="ChoixPuissance" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HPuissance"]
 unique_name_in_owner = true
@@ -316,7 +316,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 20
-text = "Langue du jeu"
+text = "OPTION_LANGUE_TEXT"
 
 [node name="ChoixLangue" type="OptionButton" parent="Panneau/VBox/Defilement/Contenu/HLangue"]
 unique_name_in_owner = true
@@ -335,6 +335,6 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Retour"
+text = "COMMON_RETOUR_TEXT"
 
 [connection signal="pressed" from="Panneau/VBox/BoutonRetour" to="." method="_on_retour_pressed"]

@@ -179,18 +179,18 @@ func est_accessible_au(niveau_du_personnage: int) -> bool:
 ## `DefinitionClasse.get_resume`, donc elle ne peut pas mentir sur sa propre donnée.
 func get_resume() -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append(Traduction.texte("Niveau %d") % maxi(1, niveau))
+	morceaux.append(Traduction.texte("FICHE_PERSO_TEXTE_ONGLET_CARACTERISTIQUES_TEXT_NIVEAU") % maxi(1, niveau))
 	if not capacites.is_empty():
-		morceaux.append(Traduction.texte("%d capacité%s") % [capacites.size(), "s" if capacites.size() > 1 else ""])
+		morceaux.append(Traduction.texte("SOUS_CLASSE_RESUME_TEXT_CAPACITE") % [capacites.size(), "s" if capacites.size() > 1 else ""])
 	var dons := 0
 	for cle in choix_dons:
 		dons += 1 if cle is String else 0
 	if not choix_dons.is_empty():
-		morceaux.append(Traduction.texte("des dons à choisir"))
+		morceaux.append(Traduction.texte("SOUS_CLASSE_RESUME_TEXT_DONS_CHOISIR"))
 	if not choix_sorts.is_empty():
-		morceaux.append(Traduction.texte("des sorts à connaître"))
+		morceaux.append(Traduction.texte("SOUS_CLASSE_RESUME_TEXT_SORTS_CONNAITRE"))
 	if connait_toute_sa_liste:
-		morceaux.append(Traduction.texte("toute sa liste de sorts"))
+		morceaux.append(Traduction.texte("SOUS_CLASSE_RESUME_TEXT_CONNAIT_TOUTE_SA_LISTE"))
 	if a_des_emplacements():
-		morceaux.append(Traduction.texte("des emplacements de sorts"))
+		morceaux.append(Traduction.texte("SOUS_CLASSE_RESUME_TEXT_DES_EMPLACEMENTS"))
 	return " · ".join(morceaux)

@@ -648,7 +648,7 @@ func test_le_marche_vit_sur_sa_boutique() -> void:
 	# ⭐⭐⭐ ON CHERCHE LA MARCHANDISE, ON NE COMPTE PAS LES RANGÉES (24 déc. 2026, retour de l'auteur : « le
 	# marché qui attend 1 ligne, c'est quoi ce bordel, et si je veux éditer le magasin et ajouter des objets à
 	# vendre ? »). La vitrine porte EN TÊTE les ressources que TOUS les marchands vendent — une rangée par
-	# entrée de `GameConstants.RESSOURCES`, derrière leur titre (voir `_ajouter_les_ressources`) : le NOMBRE de
+	# fiche `FicheRessource`, derrière leur titre (voir `_ajouter_les_ressources`) : le NOMBRE de
 	# rangées n'est donc pas un fait du jeu, et un essai qui le fige tombe dès qu'une marchandise ou une
 	# ressource de plus arrive — sans qu'aucun code soit en tort. Ce qu'on lit, c'est le RAYON DE LA
 	# BOUTIQUE, sa donnée, et on prend la rangée de L'OBJET (nommée « Acheter_0 », voir `_creer_ligne_objet`).
@@ -660,7 +660,7 @@ func test_le_marche_vit_sur_sa_boutique() -> void:
 	_verifier(not rayon.is_empty(), "…et il y a de quoi l'éprouver")
 	_egal(
 		vitrine.find_children("AcheterRessource_*", "Button", true, false).size(),
-		GameConstants.RESSOURCES.size(),
+		Ressources.get_toutes().size(),
 		"…avec, en tête, la rangée de chacune des ressources vendues par tous les marchands"
 	)
 	var acheter: Button = rangees[0] if not rangees.is_empty() else null

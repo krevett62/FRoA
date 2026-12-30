@@ -54,13 +54,13 @@ static func get_texte_indisponible(site: FicheSite) -> String:
 		return ""
 	# L'épreuve ratée se dit avant l'usage : un lieu éteint par un échec a été manqué, pas « déjà pris ».
 	if est_desactive(site):
-		return Traduction.texte("Vous avez échoué ici : ce lieu ne donnera plus rien.")
+		return Traduction.texte("INTERET_TEXTE_INDISPONIBLE_TEXT_DESACTIVE")
 	if site.usage_unique:
-		return Traduction.texte("Vous avez déjà pris tout ce qu'il y avait ici.")
+		return Traduction.texte("INTERET_TEXTE_INDISPONIBLE_TEXT_AVEZ_DEJA")
 	var attente := get_texte_attente(site)
 	if attente.is_empty():
 		return ""
-	return Traduction.texte("Il faudra attendre %s avant de pouvoir y revenir.") % attente
+	return Traduction.texte("INTERET_TEXTE_INDISPONIBLE_TEXT_FAUDRA_ATTENDRE") % attente
 
 
 ## Le temps qui reste avant de pouvoir y revenir, écrit comme on le dirait — « 2 j 4 h », « 3 h 20 »,
@@ -86,11 +86,11 @@ static func get_texte_de_minutes(minutes: float) -> String:
 		var jours := restant / (24 * 60)
 		var heures := (restant % (24 * 60)) / 60
 		if heures > 0:
-			return "%d j %d h" % [jours, heures]
-		return "%d j" % jours
+			return Traduction.texte("COMMON_DUREE_JOURS_HEURES_TEXT") % [jours, heures]
+		return Traduction.texte("COMMON_DUREE_JOURS_TEXT") % jours
 	if restant >= 60:
-		return "%d h %02d" % [restant / 60, restant % 60]
-	return Traduction.texte("%d min") % restant
+		return Traduction.texte("COMMON_DUREE_HEURES_MINUTES_TEXT") % [restant / 60, restant % 60]
+	return Traduction.texte("INTERET_TEXTE_DE_MINUTES_TEXT") % restant
 
 
 ## Agit : le geste du lieu, ses effets appliqués par `ApplicationEffets` comme un autel de donjon.
@@ -269,7 +269,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 	# --- L'ÉCHEC ---
 	if site.echec_desactive_le_site:
 		desactiver(site)
-		logs.append(Traduction.texte("Ce lieu ne donnera plus rien : l'épreuve l'a brisé."))
+		logs.append(Traduction.texte("INTERET_TESTER_TEXT"))
 	if site.evenement_echec == null:
 		return retour
 	# Une liste de cibles, jamais vide : celui qui a tenté tout seul (le défaut), ou la troupe entière quand

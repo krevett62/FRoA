@@ -111,7 +111,7 @@ func _ready() -> void:
 	_entete.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	barre.add_child(_entete)
 	var fermer := Button.new()
-	fermer.text = "Fermer"
+	fermer.text = Traduction.texte("COMMON_FERMER_TEXT")
 	fermer.focus_mode = Control.FOCUS_NONE
 	fermer.pressed.connect(hide)
 	barre.add_child(fermer)
@@ -142,7 +142,7 @@ func ouvrir(fiche_a_regler: FicheEntite, titre: String = "") -> void:
 	if fiche_a_regler == null:
 		return
 	_fiche = fiche_a_regler
-	_entete.text = titre if not titre.is_empty() else Traduction.texte("Atelier — %s") % _fiche.nom
+	_entete.text = titre if not titre.is_empty() else Traduction.texte("DEBUG_EDITEUR_OUVRIR_TEXT") % _fiche.nom
 	# La mémoire des listes est celle de CETTE ouverture (voir _choix_gardes) : on arrive sur un autre
 	# personnage, on repart de ses propres listes.
 	_choix_gardes.clear()
@@ -213,15 +213,14 @@ func _rafraichir() -> void:
 ## Les points de vie : le MAXIMUM d'abord — c'est lui qui donne la mesure — puis l'ACTUEL, borné par
 ## le maximum.
 func _section_points_de_vie() -> void:
-	_titre(Traduction.texte("POINTS DE VIE — le maximum, et ce qu'il en reste"))
-	_soustitre(Traduction.texte("Le maximum d'abord : c'est lui qui borne l'actuel. Un personnage à 0 PV est à TERRE, et "
-		+ "cela ne se répare pas en remontant un chiffre : le repos ne soigne ni les états ni la mort."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_POINTS_VIE"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_MAXIMUM_ABORD"))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
 
 	var etiquette_max := Label.new()
-	etiquette_max.text = Traduction.texte("PV max")
+	etiquette_max.text = Traduction.texte("DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_PV_MAX")
 	ligne.add_child(etiquette_max)
 	var boite_max := SpinBox.new()
 	# Un nom par compteur, comme la RM et la dissimulation : c'est ce qui permet de les retrouver
@@ -237,7 +236,7 @@ func _section_points_de_vie() -> void:
 	ligne.add_child(boite_max)
 
 	var etiquette := Label.new()
-	etiquette.text = "      PV"
+	etiquette.text = Traduction.texte("DEBUG_EDITEUR_SECTION_POINTS_DE_VIE_TEXT_PV")
 	ligne.add_child(etiquette)
 	var boite := SpinBox.new()
 	boite.name = "Pv"
@@ -269,10 +268,10 @@ func _section_points_de_vie() -> void:
 
 
 func _texte_points_de_vie() -> String:
-	return "PV %d / %d%s" % [
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_POINTS_DE_VIE_COMPTE") % [
 		_fiche.pv_actuels,
 		_fiche.get_pv_max_totale(),
-		Traduction.texte("   —   À TERRE") if _fiche.pv_actuels <= 0 else "",
+		Traduction.texte("DEBUG_EDITEUR_TEXTE_POINTS_DE_VIE_TEXT") if _fiche.pv_actuels <= 0 else "",
 	]
 
 
@@ -291,16 +290,15 @@ func _texte_points_de_vie() -> String:
 ## reprennent pas. (L'arène sait redescendre : elle repart d'un MODÈLE neuf — voir
 ## combat_debug._rejouer_la_preparation.)
 func _section_niveau() -> void:
-	_titre(Traduction.texte("NIVEAU — régler le niveau du personnage"))
-	_soustitre(Traduction.texte("Le niveau fait travailler la règle de la partie : tables de la classe, caractéristiques, "
-		+ "réserves et capacités apprises. Il ne redescend pas — une montée ne se défait pas."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_NIVEAU_TEXT_NIVEAU_REGLER"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_NIVEAU_TEXT_NIVEAU_FAIT"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
 
 	var etiquette := Label.new()
-	etiquette.text = "Niveau"
+	etiquette.text = Traduction.texte("COMMON_NIVEAU_TEXT")
 	ligne.add_child(etiquette)
 
 	var boite := SpinBox.new()
@@ -311,7 +309,7 @@ func _section_niveau() -> void:
 	boite.max_value = GameConstants.MAX_LEVEL
 	boite.value = _fiche.level
 	boite.custom_minimum_size = Vector2(110, 0)
-	boite.tooltip_text = Traduction.texte("Niveau visé : la fiche y monte (jamais vers le bas)")
+	boite.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_NIVEAU_TIP")
 	ligne.add_child(boite)
 
 	var note := Label.new()
@@ -325,9 +323,9 @@ func _section_niveau() -> void:
 ## OÙ L'ON EST, et pourquoi ça n'a pas bougé : c'est ce qui évite de croire à un compteur cassé quand la
 ## classe refuse de monter — son plafond, ou celui de la race.
 func _texte_du_niveau() -> String:
-	return Traduction.texte("Niveau %d%s") % [
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_DU_NIVEAU_TEXT_NIVEAU") % [
 		_fiche.level,
-		Traduction.texte("   —   PLAFOND DE LA CLASSE ATTEINT") if _fiche.plafond_atteint() else "",
+		Traduction.texte("DEBUG_EDITEUR_TEXTE_DU_NIVEAU_TEXT_PLAFOND_CLASSE") if _fiche.plafond_atteint() else "",
 	]
 
 
@@ -350,9 +348,9 @@ func _mettre_au_niveau(niveau_vise: int) -> void:
 			# race relu, une table retouchée) laisserait la fiche à « 23 / 32 ». Un plein le reste (voir
 			# FicheEntite.arriver_plein).
 			_fiche.arriver_plein()
-		_etat.text = Traduction.texte("%s : niveau %d → %d.") % [_fiche.nom, avant, _fiche.level]
+		_etat.text = Traduction.texte("DEBUG_EDITEUR_METTRE_AU_NIVEAU_TEXT_NIVEAU_VISE") % [_fiche.nom, avant, _fiche.level]
 	else:
-		_etat.text = Traduction.texte("%s reste au niveau %d — une montée ne se défait pas.") % [_fiche.nom, avant]
+		_etat.text = Traduction.texte("DEBUG_EDITEUR_METTRE_AU_NIVEAU_TEXT_SINON") % [_fiche.nom, avant]
 	_rafraichir()
 
 
@@ -365,9 +363,8 @@ func _mettre_au_niveau(niveau_vise: int) -> void:
 ## Le modificateur se lit sous chaque valeur, et le TOTAL (race, classe, objets, états) quand il s'en
 ## écarte.
 func _section_caracteristiques() -> void:
-	_titre(Traduction.texte("CARACTÉRISTIQUES — la BASE, celle que la race et la classe modifient"))
-	_soustitre(Traduction.texte("Les « − » et « + » écrivent la base de la fiche, un cran à la fois. Le total — objets, "
-		+ "états et dons compris — s'affiche à côté quand il diffère : c'est LUI qui se jette."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TEXT_CARACTERISTIQUES_BAS"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TEXT_ECRIVENT_BASE"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 10)
@@ -390,7 +387,7 @@ func _section_caracteristiques() -> void:
 		var moins := Button.new()
 		moins.text = "−"
 		moins.focus_mode = Control.FOCUS_NONE
-		moins.tooltip_text = Traduction.texte("Un cran de moins")
+		moins.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TIP_CRAN_MOINS")
 		moins.pressed.connect(_regler_caracteristique.bind(cle, -1))
 		commandes.add_child(moins)
 
@@ -403,7 +400,7 @@ func _section_caracteristiques() -> void:
 		var plus := Button.new()
 		plus.text = "+"
 		plus.focus_mode = Control.FOCUS_NONE
-		plus.tooltip_text = Traduction.texte("Un cran de plus")
+		plus.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_CARACTERISTIQUES_TIP_CRAN")
 		plus.pressed.connect(_regler_caracteristique.bind(cle, 1))
 		commandes.add_child(plus)
 
@@ -450,10 +447,8 @@ func _regler_caracteristique(cle: String, pas: int) -> void:
 ## ==============================================================================
 
 func _section_equipement() -> void:
-	_titre(Traduction.texte("ÉQUIPEMENT — un objet par emplacement"))
-	_soustitre(Traduction.texte("Seuls les objets de CE type sont proposés, plus « — vide — » qui déséquipe. Les règles "
-		+ "de la fiche s'appliquent : une arme à deux mains libère les deux mains, un objet maudit "
-		+ "refuse de partir."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_EQUIPEMENT_TEXT_EQUIPEMENT_OBJET"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_EQUIPEMENT_TEXT_SEULS_OBJETS"))
 	for slot in _fiche.equipement.keys():
 		var ligne := HBoxContainer.new()
 		ligne.add_theme_constant_override("separation", 6)
@@ -469,7 +464,7 @@ func _section_equipement() -> void:
 		liste.clip_text = true
 		ligne.add_child(liste)
 		var proposes := _objets_du_slot(slot)
-		liste.add_item(Traduction.texte("— vide —"))
+		liste.add_item(Traduction.texte("COMMON_VIDE_TIRET_TEXT"))
 		liste.set_item_metadata(0, "")
 		for objet in proposes:
 			liste.add_item(_libelle_objet(objet))
@@ -535,9 +530,8 @@ func _sur_equipement(index: int, slot: Variant, proposes: Array[FicheItem]) -> v
 ## ==============================================================================
 
 func _section_inventaire() -> void:
-	_titre(Traduction.texte("INVENTAIRE — les objets qu'on ne peut pas équiper (potions, clés…)"))
-	_soustitre(Traduction.texte("Un objet ÉQUIPABLE peut aussi aller au sac — c'est même ainsi qu'un objet maudit "
-		+ "attend d'être porté : le filtre ne l'interdit pas, il ne le montre pas d'abord."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_INVENTAIRE_OBJETS"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_OBJET_EQUIPABLE"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
@@ -545,8 +539,8 @@ func _section_inventaire() -> void:
 
 	var filtre := OptionButton.new()
 	filtre.custom_minimum_size = Vector2(240, 26)
-	filtre.add_item(Traduction.texte("Objets divers"))
-	filtre.add_item(Traduction.texte("Tout le catalogue"))
+	filtre.add_item(Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_OBJETS_DIVERS"))
+	filtre.add_item(Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_CATALOGUE"))
 	ligne.add_child(filtre)
 	# Le filtre se souvient, et se place AVANT de remplir : c'est lui qui décide ce que la liste
 	# contient, donc l'ordre compte (voir _choix_gardes).
@@ -565,7 +559,7 @@ func _section_inventaire() -> void:
 	)
 
 	var ajouter := Button.new()
-	ajouter.text = Traduction.texte("Ajouter au sac")
+	ajouter.text = Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_AJOUTER_SAC")
 	ajouter.focus_mode = Control.FOCUS_NONE
 	ajouter.pressed.connect(_sur_ajout_au_sac.bind(liste))
 	ligne.add_child(ajouter)
@@ -574,7 +568,7 @@ func _section_inventaire() -> void:
 	ligne_du_sac.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne_du_sac)
 	var etiquette := Label.new()
-	etiquette.text = Traduction.texte("Sac (%d)") % _fiche.inventaire.size()
+	etiquette.text = Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_SAC") % _fiche.inventaire.size()
 	etiquette.custom_minimum_size = Vector2(120, 0)
 	ligne_du_sac.add_child(etiquette)
 	var sac := OptionButton.new()
@@ -582,12 +576,12 @@ func _section_inventaire() -> void:
 	sac.clip_text = true
 	ligne_du_sac.add_child(sac)
 	if _fiche.inventaire.is_empty():
-		sac.add_item(Traduction.texte("— vide —"))
+		sac.add_item(Traduction.texte("COMMON_VIDE_TIRET_TEXT"))
 	else:
 		for objet in _fiche.inventaire:
 			sac.add_item(_libelle_objet(objet))
 	var retirer := Button.new()
-	retirer.text = Traduction.texte("Retirer du sac")
+	retirer.text = Traduction.texte("DEBUG_EDITEUR_SECTION_INVENTAIRE_TEXT_RETIRER_SAC")
 	retirer.focus_mode = Control.FOCUS_NONE
 	retirer.pressed.connect(_sur_retrait_du_sac.bind(sac))
 	ligne_du_sac.add_child(retirer)
@@ -601,7 +595,7 @@ func _remplir_objets_a_ajouter(liste: OptionButton, choix: int) -> void:
 		liste.add_item(_libelle_objet(objet))
 		liste.set_item_metadata(liste.item_count - 1, objet.resource_path)
 	if liste.item_count == 0:
-		liste.add_item(Traduction.texte("— rien dans le catalogue —"))
+		liste.add_item(Traduction.texte("DEBUG_EDITEUR_OBJETS_A_AJOUTER_TEXT"))
 
 
 func _sur_ajout_au_sac(liste: OptionButton) -> void:
@@ -609,7 +603,7 @@ func _sur_ajout_au_sac(liste: OptionButton) -> void:
 	if objet == null:
 		return
 	_fiche.inventaire.append(objet)
-	_dire(Traduction.texte("%s va au sac de %s.") % [objet.get_nom_affiche(), _fiche.nom], true)
+	_dire(Traduction.texte("DEBUG_EDITEUR_SUR_AJOUT_AU_SAC_TEXT") % [objet.get_nom_affiche(), _fiche.nom], true)
 	_rafraichir()
 
 
@@ -618,7 +612,7 @@ func _sur_retrait_du_sac(sac: OptionButton) -> void:
 		return
 	var objet: FicheItem = _fiche.inventaire[sac.selected]
 	_fiche.inventaire.remove_at(sac.selected)
-	_dire(Traduction.texte("%s sort du sac de %s.") % [objet.get_nom_affiche(), _fiche.nom], true)
+	_dire(Traduction.texte("DEBUG_EDITEUR_SUR_RETRAIT_DU_SAC_TEXT") % [objet.get_nom_affiche(), _fiche.nom], true)
 	_rafraichir()
 
 
@@ -627,16 +621,15 @@ func _sur_retrait_du_sac(sac: OptionButton) -> void:
 ## ==============================================================================
 
 func _section_capacites() -> void:
-	_titre(Traduction.texte("CAPACITÉS — le catalogue, puis le coût et les usages DE CE PORTEUR"))
-	_soustitre(Traduction.texte("Le coût et les usages s'écrivent sur la FICHE, jamais sur la capacité : le même "
-		+ "pouvoir peut donc être « à volonté » pour l'un et « 1 par jour » pour l'autre."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CAPACITES_CATALOGUE"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_COUT_USAGES"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
 
 	var etiquette := Label.new()
-	etiquette.text = Traduction.texte("Capacité")
+	etiquette.text = Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CAPACITE")
 	etiquette.custom_minimum_size = Vector2(120, 0)
 	ligne.add_child(etiquette)
 	var liste := OptionButton.new()
@@ -647,7 +640,7 @@ func _section_capacites() -> void:
 		liste.add_item(_libelle_capacite(capacite))
 		liste.set_item_metadata(liste.item_count - 1, capacite.resource_path)
 	if liste.item_count == 0:
-		liste.add_item(Traduction.texte("— rien dans le catalogue —"))
+		liste.add_item(Traduction.texte("DEBUG_EDITEUR_OBJETS_A_AJOUTER_TEXT"))
 	# La capacité se souvient (voir _choix_gardes) : après un ajout, l'atelier se rebâtit et la liste
 	# repartait de la première capacité du catalogue.
 	_rendre_le_choix(liste, CLE_CAPACITE)
@@ -680,13 +673,13 @@ func _section_capacites() -> void:
 	usages.max_value = 20
 	usages.value = 3
 	usages.custom_minimum_size = Vector2(80, 0)
-	usages.tooltip_text = Traduction.texte("Usages par rencontre ou par jour — le nombre écrit sur la fiche")
+	usages.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TIP")
 	ligne.add_child(usages)
 	_rendre_la_valeur(usages, CLE_USAGES_CAPACITE)
 	_garder_la_valeur(usages, CLE_USAGES_CAPACITE)
 
 	var ajouter := Button.new()
-	ajouter.text = "Ajouter"
+	ajouter.text = Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_AJOUTER")
 	ajouter.focus_mode = Control.FOCUS_NONE
 	ajouter.pressed.connect(_sur_ajout_de_capacite.bind(liste, cout, usages))
 	ligne.add_child(ajouter)
@@ -697,7 +690,7 @@ func _section_capacites() -> void:
 	ligne_des_connues.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne_des_connues)
 	var etiquette_connues := Label.new()
-	etiquette_connues.text = "Connues"
+	etiquette_connues.text = Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CONNUES")
 	etiquette_connues.custom_minimum_size = Vector2(120, 0)
 	ligne_des_connues.add_child(etiquette_connues)
 	var connues := OptionButton.new()
@@ -706,12 +699,12 @@ func _section_capacites() -> void:
 	ligne_des_connues.add_child(connues)
 	var liste_connues := _fiche.get_capacites_connues()
 	if liste_connues.is_empty():
-		connues.add_item(Traduction.texte("— aucune —"))
+		connues.add_item(Traduction.texte("COMMON_AUCUNE_TIRET_TEXT"))
 	else:
 		for capacite in liste_connues:
 			connues.add_item("%s  [%s]" % [capacite.nom, _fiche.get_cout_texte(capacite)])
 	var oter := Button.new()
-	oter.text = Traduction.texte("Retirer de la fiche")
+	oter.text = Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_RETIRER_FICHE")
 	oter.focus_mode = Control.FOCUS_NONE
 	oter.pressed.connect(_sur_retrait_de_capacite.bind(connues, liste_connues))
 	ligne_des_connues.add_child(oter)
@@ -721,10 +714,14 @@ func _section_capacites() -> void:
 ## pouvoir du classeur et un sort de 5e ne se rangent pas au même endroit, et l'atelier les montre
 ## dans la même liste.
 func _libelle_capacite(capacite: FicheCapacite) -> String:
-	var genre: String = capacite.categorie if not capacite.categorie.is_empty() else Traduction.texte("Capacité")
+	var genre: String = (
+		GameConstants.get_nom_categorie_capacite(capacite.categorie)
+		if not capacite.categorie.is_empty()
+		else Traduction.texte("DEBUG_EDITEUR_SECTION_CAPACITES_TEXT_CAPACITE")
+	)
 	# Un RITUEL ne se lance pas dans un combat (voir FicheCapacite.rituel) : la liste le dit.
 	if capacite.rituel:
-		genre += Traduction.texte(", rituel")
+		genre += Traduction.texte("DEBUG_EDITEUR_LIBELLE_CAPACITE_TEXT_NOTE")
 	return "%s   (%s)" % [capacite.nom, genre]
 
 
@@ -764,7 +761,7 @@ func _connait_deja(identifiant: String) -> bool:
 func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: SpinBox) -> void:
 	var capacite := _capacite_choisie(liste)
 	if capacite == null:
-		_dire(Traduction.texte("Aucune capacité choisie."), false)
+		_dire(Traduction.texte("DEBUG_EDITEUR_SUR_AJOUT_DE_CAPACITE_TEXT_AUCUNE_CAPACITE"), false)
 		return
 	var valeur: GameConstants.AbilityCost = int(
 		cout.get_item_metadata(cout.selected)
@@ -782,7 +779,7 @@ func _sur_ajout_de_capacite(liste: OptionButton, cout: OptionButton, usages: Spi
 			GameConstants.AbilityCost.RECHARGE,
 	]:
 		_fiche.usages_max_capacites[identifiant] = int(usages.value)
-	_dire(Traduction.texte("%s sait %s — %s%s.") % [
+	_dire(Traduction.texte("DEBUG_EDITEUR_SUR_AJOUT_DE_CAPACITE_TEXT_SAIT") % [
 		_fiche.nom, capacite.nom, GameConstants.get_nom_cout(valeur),
 		" x%d" % int(usages.value) if _fiche.usages_max_capacites.has(identifiant) else "",
 	], true)
@@ -803,9 +800,9 @@ func _sur_retrait_de_capacite(connues: OptionButton, liste: Array[FicheCapacite]
 	_fiche.usages_max_capacites.erase(identifiant)
 	if _fiche.capacites_innées.has(capacite):
 		_fiche.capacites_innées.erase(capacite)
-		_dire(Traduction.texte("%s ne sait plus %s.") % [_fiche.nom, capacite.nom], true)
+		_dire(Traduction.texte("DEBUG_EDITEUR_SUR_RETRAIT_DE_CAPACITE_TEXT_SAIT") % [_fiche.nom, capacite.nom], true)
 	else:
-		_dire((Traduction.texte("%s porte %s par un autre chemin (classe, don, objet) : l'atelier n'y touche pas.")
+		_dire((Traduction.texte("DEBUG_EDITEUR_SUR_RETRAIT_DE_CAPACITE_TEXT_SINON")
 			% [_fiche.nom, capacite.nom]), false)
 	_rafraichir()
 
@@ -818,17 +815,15 @@ func _sur_retrait_de_capacite(connues: OptionButton, liste: Array[FicheCapacite]
 ## d'une race ou d'un don s'applique donc ici aussi, et le message le dit au lieu de laisser croire
 ## que l'état a pris.
 func _section_etats() -> void:
-	_titre(Traduction.texte("ÉTATS — ce que la fiche subit, ou dont elle profite"))
-	_soustitre(Traduction.texte("Les états du catalogue, posés comme dans une partie : « Flou » donne 20 % de "
-		+ "dissimulation, « Dissimulation » 50 %. Deux renforts sur la même valeur ne se cumulent "
-		+ "pas — c'est le meilleur qui compte."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_ETATS_TEXT_ETATS_FICHE"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_ETATS_TEXT_ETATS_CATALOGUE"))
 
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
 
 	var etiquette := Label.new()
-	etiquette.text = "Catalogue"
+	etiquette.text = Traduction.texte("COMMON_CATALOGUE_TEXT")
 	etiquette.custom_minimum_size = Vector2(120, 0)
 	ligne.add_child(etiquette)
 	var liste := OptionButton.new()
@@ -839,7 +834,7 @@ func _section_etats() -> void:
 		liste.add_item(_libelle_etat(statut))
 		liste.set_item_metadata(liste.item_count - 1, statut.id)
 	if liste.item_count == 0:
-		liste.add_item(Traduction.texte("— rien dans le catalogue —"))
+		liste.add_item(Traduction.texte("DEBUG_EDITEUR_OBJETS_A_AJOUTER_TEXT"))
 
 	# Le niveau de l'état posé (voir FicheEntite.appliquer_statut, qui le prend en paramètre) : un état
 	# CUMULABLE vit en plusieurs exemplaires, chacun avec SON niveau — trois poisons de niveaux
@@ -847,7 +842,7 @@ func _section_etats() -> void:
 	## 0 = AUCUN niveau, et c'est le cas de TOUT ce qui existe : un état qui ne s'en sert pas ne change
 	## pas d'un pouce.
 	var etiquette_niveau := Label.new()
-	etiquette_niveau.text = "Niv"
+	etiquette_niveau.text = Traduction.texte("COMMON_NIV_TEXT")
 	ligne.add_child(etiquette_niveau)
 	var niveau := SpinBox.new()
 	niveau.name = "NiveauEtat"
@@ -856,11 +851,11 @@ func _section_etats() -> void:
 	niveau.max_value = GameConstants.MAX_LEVEL
 	niveau.value = 0
 	niveau.custom_minimum_size = Vector2(70, 0)
-	niveau.tooltip_text = Traduction.texte("Niveau de l'état posé — 0 = aucun (les états qui ne s'en servent pas l'ignorent)")
+	niveau.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_ETATS_TIP")
 	ligne.add_child(niveau)
 
 	var poser := Button.new()
-	poser.text = "Poser"
+	poser.text = Traduction.texte("DEBUG_EDITEUR_SECTION_ETATS_TEXT_POSER")
 	poser.focus_mode = Control.FOCUS_NONE
 	poser.pressed.connect(_sur_pose_d_etat.bind(liste, niveau))
 	ligne.add_child(poser)
@@ -870,7 +865,7 @@ func _section_etats() -> void:
 	_corps.add_child(ligne_des_actifs)
 	var actifs := _fiche.get_statuts_actifs()
 	var etiquette_actifs := Label.new()
-	etiquette_actifs.text = Traduction.texte("En cours (%d)") % actifs.size()
+	etiquette_actifs.text = Traduction.texte("DEBUG_EDITEUR_SECTION_ETATS_TEXT_COURS") % actifs.size()
 	etiquette_actifs.custom_minimum_size = Vector2(120, 0)
 	ligne_des_actifs.add_child(etiquette_actifs)
 	var liste_des_actifs := OptionButton.new()
@@ -878,7 +873,7 @@ func _section_etats() -> void:
 	liste_des_actifs.clip_text = true
 	ligne_des_actifs.add_child(liste_des_actifs)
 	if actifs.is_empty():
-		liste_des_actifs.add_item(Traduction.texte("— aucun —"))
+		liste_des_actifs.add_item(Traduction.texte("COMMON_AUCUN_TIRET_TEXT"))
 	else:
 		for id in actifs:
 			# Le niveau de l'état, quand il en a un : un état CUMULABLE vit en plusieurs exemplaires,
@@ -889,10 +884,10 @@ func _section_etats() -> void:
 				if str(entree.get("statut", "")) == id:
 					cran = maxi(cran, int(entree.get("niveau", 0)))
 			liste_des_actifs.add_item(
-				Statuts.get_nom(id) if cran <= 0 else Traduction.texte("%s (niveau %d)") % [Statuts.get_nom(id), cran]
+				Statuts.get_nom(id) if cran <= 0 else Traduction.texte("ENTITE_PROGRESSION_TEXTE_TEXT") % [Statuts.get_nom(id), cran]
 			)
 	var oter := Button.new()
-	oter.text = "Retirer"
+	oter.text = Traduction.texte("COMMON_RETIRER_TEXT")
 	oter.focus_mode = Control.FOCUS_NONE
 	oter.pressed.connect(_sur_retrait_d_etat.bind(liste_des_actifs, actifs))
 	ligne_des_actifs.add_child(oter)
@@ -928,7 +923,7 @@ func _sur_retrait_d_etat(liste: OptionButton, actifs: PackedStringArray) -> void
 		return
 	var id: String = actifs[liste.selected]
 	_fiche.retirer_statut(id)
-	_dire(Traduction.texte("%s n'a plus « %s ».") % [_fiche.nom, Statuts.get_nom(id)], true)
+	_dire(Traduction.texte("DEBUG_EDITEUR_SUR_RETRAIT_D_ETAT_TEXT") % [_fiche.nom, Statuts.get_nom(id)], true)
 	_rafraichir()
 
 
@@ -944,13 +939,8 @@ func _sur_retrait_d_etat(liste: OptionButton, actifs: PackedStringArray) -> void
 ## `bonus_mr` des objets (voir FicheEntite.STATS_MODIFIEES, l'entrée « RM »). La dissimulation juste en
 ## dessous suit le même contrat.
 func _section_mr() -> void:
-	_titre(Traduction.texte("RÉSISTANCE MAGIQUE — la RM, pendant DÉFENSIF de la dissimulation"))
-	_soustitre(Traduction.texte("Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un pouvoir, avant même qu'il "
-		+ "parte : sur un d100, une cible qui fait moins que sa RM n'est pas touchée du tout (les "
-		+ "autres cibles du groupe, elles, le sont). Cela ne vaut que pour les capacités qui le "
-		+ "demandent (boule de feu, souffle) : un soin n'en subit rien. En d20, un SORT passe en plus "
-		+ "le concours de la résistance aux sorts, où le niveau et la pénétration de l'attaquant "
-		+ "affrontent cette même RM."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_MR_TEXT_RESISTANCE_MAGIQUE"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_MR_TEXT_POURCENTAGE_CHANCES"))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
@@ -983,8 +973,8 @@ func _section_mr() -> void:
 func _texte_mr() -> String:
 	var total := _fiche.get_stat_totale("mr")
 	if total == _fiche.mr:
-		return Traduction.texte("0 = ne résiste jamais. 25 = un pouvoir sur quatre n'atteint même pas la cible.")
-	return Traduction.texte("Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.") % [
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_MR_TEXT_MR")
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_MR_TEXT_OBJETS_ETATS") % [
 		total, GameConstants.formater_modificateur(total - _fiche.mr)
 	]
 
@@ -1002,14 +992,8 @@ func _texte_mr() -> String:
 ## élevé n'arrête pas tout. Un essai qui poserait « Bénédiction » sur une fiche à 100 % verrait l'état
 ## s'appliquer, et ce n'est PAS un défaut.
 func _section_statuts_resistance() -> void:
-	_titre(Traduction.texte("RÉSISTANCE AUX ÉTATS — la seconde RM : les sorts qui infligent un état"))
-	_soustitre(Traduction.texte("Un pourcentage de chances de RÉSISTER ENTIÈREMENT à un état SUBI — le sommeil, la "
-		+ "pétrification, la mort subite, un drain. C'est le second chiffre du « MagicResist% » du "
-		+ "bestiaire de Wizardry, celui qui ne sert JAMAIS aux sorts qui frappent (ceux-là se jouent "
-		+ "sur la RM du dessus). Deux gardes : un état FAVORABLE ne se résiste jamais — c'est le "
-		+ "catalogue qui le dit, et une bénédiction alliée passe donc toujours —, et un état que la "
-		+ "créature se pose elle-même non plus (celui d'un objet porté, sa mort, l'intrigue que son "
-		+ "patron lui repose)."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_STATUTS_RESISTANCE_TEXT_RESISTANCE_ETATS"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_STATUTS_RESISTANCE_TEXT_POURCENTAGE_CHANCES"))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
@@ -1041,8 +1025,8 @@ func _section_statuts_resistance() -> void:
 func _texte_statuts_resistance() -> String:
 	var total := _fiche.get_stat_totale("statuts_resistance")
 	if total == _fiche.statuts_resistance:
-		return Traduction.texte("0 = n'esquive aucun état. 50 = un état sur deux n'atteint pas la cible.")
-	return Traduction.texte("Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.") % [
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_STATUTS_RESISTANCE_TEXT_STATUTS_RESISTANCE")
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_MR_TEXT_OBJETS_ETATS") % [
 		total, GameConstants.formater_modificateur(total - _fiche.statuts_resistance)
 	]
 
@@ -1052,10 +1036,8 @@ func _texte_statuts_resistance() -> String:
 ## ==============================================================================
 
 func _section_dissimulation() -> void:
-	_titre(Traduction.texte("DISSIMULATION — le « concealment », pendant offensif de la RM"))
-	_soustitre(Traduction.texte("Un pourcentage de chances qu'une attaque QUI FAIT UN JET DE TOUCHE rate "
-		+ "automatiquement, sans que le dé soit lancé. Une capacité sans jet d'attaque (boule de "
-		+ "feu, souffle) n'en subit rien ; en d100, ni un soin ni un renfort."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_DISSIMULATION_TEXT_DISSIMULATION_CONCEA"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_DISSIMULATION_TEXT_POURCENTAGE_CHANCES"))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
@@ -1086,8 +1068,8 @@ func _section_dissimulation() -> void:
 func _texte_dissimulation() -> String:
 	var total := _fiche.get_stat_totale("dissimulation")
 	if total == _fiche.dissimulation:
-		return Traduction.texte("0 = jamais dissimulé. 50 = une attaque sur deux passe à côté.")
-	return Traduction.texte("Avec les objets et les états : %d %% (%s) — c'est ce total qui se jette.") % [
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_DISSIMULATION_TEXT_DISSIMULATION")
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_MR_TEXT_OBJETS_ETATS") % [
 		total, GameConstants.formater_modificateur(total - _fiche.dissimulation)
 	]
 
@@ -1097,11 +1079,8 @@ func _texte_dissimulation() -> String:
 ## ==============================================================================
 
 func _section_ia() -> void:
-	_titre(Traduction.texte("INTELLIGENCE — lancer un pouvoir ou frapper ?"))
-	_soustitre(Traduction.texte("Le « AI-bit » du classeur. À chaque tour, un d100 : sous ce nombre, la créature tente "
-		+ "un de ses pouvoirs — lequel se tire ensuite au POIDS de chacun — ; au-dessus, elle enchaîne "
-		+ "ses attaques. Le SOIN et les RENFORTS ne passent pas par ce nombre : ils restent "
-		+ "prioritaires, comme dans le classeur."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_IA_TEXT_INTELLIGENCE_LANCER"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_IA_TEXT_AI_BIT"))
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	_corps.add_child(ligne)
@@ -1129,11 +1108,11 @@ func _section_ia() -> void:
 ## Ce que ce pourcentage veut dire, en une phrase — c'est un réglage abstrait autrement.
 func _texte_ia() -> String:
 	if _fiche.ai_bit <= 0:
-		return Traduction.texte("0 % : cette créature ne lance jamais ses pouvoirs.")
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_IA_TEXT_CREATURE_LANCE")
 	if _fiche.ai_bit >= 100:
-		return Traduction.texte("100 % : elle en lance un à chaque tour où c'est possible.")
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_IA_TEXT_LANCE_CHAQUE")
 	var un_sur := int(round(100.0 / float(_fiche.ai_bit)))
-	return Traduction.texte("%d %% : un tour sur %d environ.") % [_fiche.ai_bit, un_sur]
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_IA_TEXT_TOUR_ENVIRON") % [_fiche.ai_bit, un_sur]
 
 
 ## ==============================================================================
@@ -1141,14 +1120,11 @@ func _texte_ia() -> String:
 ## ==============================================================================
 
 func _section_poids_ia() -> void:
-	_titre(Traduction.texte("POIDS DES POUVOIRS — ce que l'IA tire le plus volontiers"))
-	_soustitre(Traduction.texte("Ce poids ne dit pas SI la créature lance un pouvoir (c'est la section du dessus), mais "
-		+ "LEQUEL : à chaque tirage, chacun pèse ce nombre. Tant qu'on n'y touche pas, c'est le poids "
-		+ "de la CAPACITÉ — or une capacité est partagée : la régler règle toutes les créatures qui la "
-		+ "connaissent. Régler ici n'écrit que sur CETTE fiche. 0 = jamais tiré."))
+	_titre(Traduction.texte("DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_POIDS_POUVOIRS"))
+	_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_POIDS_DIT"))
 	var connues := _fiche.get_capacites_connues()
 	if connues.is_empty():
-		_soustitre(Traduction.texte("Cette fiche ne connaît encore aucun pouvoir."))
+		_soustitre(Traduction.texte("DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_EMPTY"))
 		return
 	for capacite in connues:
 		if capacite == null:
@@ -1181,9 +1157,9 @@ func _section_poids_ia() -> void:
 		ligne.add_child(note)
 
 		var suivre := Button.new()
-		suivre.text = Traduction.texte("suivre la capacité")
+		suivre.text = Traduction.texte("DEBUG_EDITEUR_SECTION_POIDS_IA_TEXT_SUIVRE_CAPACITE")
 		suivre.visible = _fiche._index_du_poids(capacite) >= 0
-		suivre.tooltip_text = Traduction.texte("Retire la surcharge : ce pouvoir repart au poids de sa capacité.")
+		suivre.tooltip_text = Traduction.texte("DEBUG_EDITEUR_SECTION_POIDS_IA_TIP")
 		ligne.add_child(suivre)
 
 		boite.value_changed.connect(func(valeur: float) -> void:
@@ -1203,8 +1179,8 @@ func _section_poids_ia() -> void:
 ## Le poids actuel, dit en clair : surchargé, ou celui de la capacité.
 func _texte_poids_ia(capacite: FicheCapacite) -> String:
 	if _fiche._index_du_poids(capacite) >= 0:
-		return Traduction.texte("réglé ici (%d sur la capacité)") % maxi(1, capacite.poids_ia)
-	return Traduction.texte("poids de la capacité : %d") % maxi(1, capacite.poids_ia)
+		return Traduction.texte("DEBUG_EDITEUR_TEXTE_POIDS_IA_TEXT_REGLE_ICI") % maxi(1, capacite.poids_ia)
+	return Traduction.texte("DEBUG_EDITEUR_TEXTE_POIDS_IA_TEXT_POIDS_CAPACITE") % maxi(1, capacite.poids_ia)
 
 
 ## ==============================================================================

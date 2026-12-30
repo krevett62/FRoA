@@ -39,6 +39,11 @@ func _debut(nom_test: String) -> void:
 	# ⚠️ LE SOCLE DU PROJET EN UN APPEL (voir Tests/socle_du_projet.gd) : la configuration que le jeu charge
 	# lui-même (`GameState.CONFIGURATION_DEFAUT`), ses dossiers de classes et de races, la région du CATALOGUE.
 	SocleDuProjet.rendre()
+	# ⚠️ CE FICHIER ÉPROUVE AUSSI LES CLASSES DU d100 : sans repli fabriqué par le code, leurs ressources
+	# doivent être lues — on déclare donc les dossiers de tout le projet pour les tests.
+	DefinitionsPersonnage.definir_dossiers_du_jeu(
+		DefinitionsPersonnage.DOSSIER_CLASSES, DefinitionsPersonnage.DOSSIER_RACES
+	)
 	Options.chemin = CHEMIN_OPTIONS_DU_TEST
 	print("--- %s ---" % nom_test)
 

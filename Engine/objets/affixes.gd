@@ -107,7 +107,11 @@ static func enrichir_avec_journal(
 	combien: String = "1d1"
 ) -> Dictionary:
 	if item == null:
-		return { "item": null, "affixes": [] as Array[FicheAffixe], "logs": ["Aucun objet à enrichir."] }
+		return {
+			"item": null,
+			"affixes": [] as Array[FicheAffixe],
+			"logs": [Traduction.texte("OBJET_ENRICHIR_AUCUN_TEXT")],
+		}
 
 	var journal: Array[String] = []
 	var exemplaire := item.duplicate(true) as FicheItem
@@ -135,7 +139,7 @@ static func enrichir_avec_journal(
 			nom = affixe.nommer(nom)
 	exemplaire.nom = nom
 	if not poses.is_empty():
-		journal.append(Traduction.texte("Nom : %s") % nom)
+		journal.append(Traduction.texte("AFFIXE_ENRICHIR_AVEC_JOURNAL_TEXT") % nom)
 
 	return { "item": exemplaire, "affixes": poses, "logs": journal }
 

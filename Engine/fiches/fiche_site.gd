@@ -238,10 +238,10 @@ func get_titre() -> String:
 ## Le genre de lieu, en un mot (« Ville », « Donjon », « Point d'intérêt »), affiché à côté du nom.
 func get_type_texte() -> String:
 	if est_un_donjon():
-		return "Donjon"
+		return Traduction.texte("SITE_TYPE_DONJON_TEXT")
 	if est_un_point_d_interet():
-		return Traduction.texte("Point d'intérêt")
-	return "Ville"
+		return Traduction.texte("SITE_TYPE_TEXTE_TEXT")
+	return Traduction.texte("SITE_TYPE_VILLE_TEXT")
 
 
 ## L'ICÔNE DU MARQUEUR, sur la carte : celle que CETTE fiche déclare, sinon celle de son TYPE (voir
@@ -286,13 +286,13 @@ func get_prix_auberge(qualite: QualiteRepos, nb_personnages: int) -> int:
 ## des qualités de l'auberge ci-dessus (voir FicheSite.qualites_auberge). Un identifiant inconnu est ignoré
 ## plutôt que de faire échouer l'écran : on peut renommer ou retirer un sacrement du catalogue sans casser
 ## les lieux qui le proposaient.
-func get_services_temple() -> Array:
+func get_services_temple() -> Array[FicheSacrement]:
 	if services_temple.is_empty():
 		return ServicesDuTemple.get_services()
-	var liste: Array = []
+	var liste: Array[FicheSacrement] = []
 	for identifiant in services_temple:
 		var service := ServicesDuTemple.get_service(identifiant)
-		if not service.is_empty():
+		if service != null:
 			liste.append(service)
 	return liste
 

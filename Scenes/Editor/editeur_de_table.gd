@@ -107,7 +107,7 @@ func enregistrer() -> int:
 	if _table.resource_path.is_empty():
 		if _etat != null:
 			_etat.text = Traduction.texte(
-				"Cette fiche n'a pas de fichier : enregistrez d'abord le niveau, ou créez-en une."
+				"EDITEUR_TABLE_ENREGISTRER_TEXT_FICHE_FICHIER"
 			)
 		return ERR_UNCONFIGURED
 	var erreur := ResourceSaver.save(_table, _table.resource_path)
@@ -115,7 +115,7 @@ func enregistrer() -> int:
 		_modifie = false
 		_rafraichir_l_etat()
 	elif _etat != null:
-		_etat.text = Traduction.texte("ÉCHEC de l'enregistrement (erreur %d) : rien n'a été écrit.") % erreur
+		_etat.text = Traduction.texte("EDITEUR_PLACEABLE_ENREGISTRER_TEXT_ECHEC_ENREGISTREMENT") % erreur
 	return erreur
 
 
@@ -125,18 +125,18 @@ static func resume(fiche: FicheRencontre) -> String:
 	if fiche == null:
 		return ""
 	var morceaux: Array[String] = [
-		Traduction.texte("%d rencontre(s)") % fiche.rencontres_possibles.size(),
-		Traduction.texte("%d objet(s)") % fiche.table_de_tresor.size(),
+		Traduction.texte("EDITEUR_TABLE_RESUME_TEXT_RENCONTRE") % fiche.rencontres_possibles.size(),
+		Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OBJET") % fiche.table_de_tresor.size(),
 	]
 	if not fiche.a_un_tresor():
-		morceaux.append(Traduction.texte("aucun trésor"))
+		morceaux.append(Traduction.texte("EDITEUR_TABLE_RESUME_TEXT_UN_TRESOR"))
 		return ", ".join(PackedStringArray(morceaux))
 	var or_lu := fiche.get_or_effectif().strip_edges()
 	if not or_lu.is_empty():
-		morceaux.append(Traduction.texte("or %s") % or_lu)
+		morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OR") % or_lu)
 	var chance := fiche.get_chance_effective()
 	if chance < 100:
-		morceaux.append(Traduction.texte("chance %d %%") % chance)
+		morceaux.append(Traduction.texte("EDITEUR_TABLE_RESUME_TEXT_CHANCE") % chance)
 	return ", ".join(PackedStringArray(morceaux))
 
 
@@ -145,13 +145,13 @@ static func resume_du_tresor_de_l_etage(etage: DonjonEtage) -> String:
 	if etage == null:
 		return ""
 	if not etage.a_un_tresor():
-		return Traduction.texte("aucun trésor (les coffres ne donneront rien)")
-	var morceaux: Array[String] = [Traduction.texte("%d objet(s)") % etage.table_de_tresor.size()]
+		return Traduction.texte("EDITEUR_TABLE_RESUME_DU_TRESOR_DE_L_ETAGE_TEXT_UN_TRESOR")
+	var morceaux: Array[String] = [Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OBJET") % etage.table_de_tresor.size()]
 	var or_lu := etage.get_or_effectif().strip_edges()
-	morceaux.append(Traduction.texte("or %s") % or_lu if not or_lu.is_empty() else Traduction.texte("sans or"))
+	morceaux.append(Traduction.texte("EDITEUR_PLACEABLE_RESUME_TEXT_OR") % or_lu if not or_lu.is_empty() else Traduction.texte("EDITEUR_TABLE_RESUME_DU_TRESOR_DE_L_ETAGE_TEXT_3"))
 	var chance := etage.get_chance_effective()
 	if chance < 100:
-		morceaux.append(Traduction.texte("chance %d %%") % chance)
+		morceaux.append(Traduction.texte("EDITEUR_TABLE_RESUME_TEXT_CHANCE") % chance)
 	return ", ".join(PackedStringArray(morceaux))
 
 
@@ -417,14 +417,14 @@ func problemes() -> Array[String]:
 			continue
 		var groupes := _groupes_de((entree as Dictionary).duplicate())
 		if groupes.is_empty():
-			liste.append(Traduction.texte("⚠ Rencontre %d : aucune créature — elle ne fera rien naître.") % (i + 1))
+			liste.append(Traduction.texte("EDITEUR_TABLE_PROBLEMES_TEXT_EMPTY") % (i + 1))
 		for g in range(groupes.size()):
 			var groupe: Variant = groupes[g]
 			if not (groupe is Dictionary):
 				continue
 			var fiche: Variant = (groupe as Dictionary).get("fiche", null)
 			if fiche == null or not (fiche is FicheEntite):
-				liste.append(Traduction.texte("⚠ Rencontre %d, groupe %d : aucune créature choisie.") % [i + 1, g + 1])
+				liste.append(Traduction.texte("EDITEUR_TABLE_PROBLEMES_TEXT_RENCONTRE_GROUPE") % [i + 1, g + 1])
 	liste.append_array(_bloc_fiche.problemes())
 	liste.append_array(_bloc_etage.problemes())
 	return liste
@@ -448,13 +448,12 @@ func _construire_l_interface() -> void:
 	entete.add_child(_titre)
 	_etat = Label.new()
 	entete.add_child(_etat)
-	_btn_enregistrer = UiDEdition.bouton(Traduction.texte("Enregistrer la fiche"), func() -> void: enregistrer())
+	_btn_enregistrer = UiDEdition.bouton(Traduction.texte("COMMON_ENREGISTRER_LA_FICHE_TEXT"), func() -> void: enregistrer())
 	_btn_enregistrer.tooltip_text = Traduction.texte(
-		"Écrire la fiche de rencontre dans son fichier .tres. Le « Enregistrer » du map creator l'écrit aussi "
-		+ "(et le niveau avec)."
+		"EDITEUR_TABLE_INTERFACE_TIP_ECRIRE_FICHE"
 	)
 	entete.add_child(_btn_enregistrer)
-	entete.add_child(UiDEdition.bouton("Fermer", func() -> void: demande_de_fermer.emit()))
+	entete.add_child(UiDEdition.bouton(Traduction.texte("COMMON_FERMER_TEXT"), func() -> void: demande_de_fermer.emit()))
 
 	_problemes_label = Label.new()
 	_problemes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -472,24 +471,21 @@ func _construire_l_interface() -> void:
 	defilement.add_child(contenu)
 
 	# --- Les rencontres aléatoires ---
-	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("RENCONTRES ALÉATOIRES")))
+	contenu.add_child(UiDEdition.titre_de_section(Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_RENCONTRES_ALEATOIRE")))
 	contenu.add_child(UiDEdition.texte_d_aide(
-		Traduction.texte("Chaque rencontre sort selon son POIDS. Ses créatures naissent dans les quantités et à la "
-		+ "distance de chaque groupe. Une entrée du classeur garde son nom et sa plage de niveaux.")
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_CHAQUE_RENCONTRE")
 	))
 	contenu.add_child(UiDEdition.texte_d_aide(
-		Traduction.texte("Tirages : « 1d1 » tire une seule rencontre de la liste, « 1d3 » en compose plusieurs "
-		+ "(la zone de combat montre cinq groupes au plus).")
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_TIRAGES_TIRE")
 	))
 	var ligne_tirages := HBoxContainer.new()
 	ligne_tirages.add_theme_constant_override("separation", 6)
 	contenu.add_child(ligne_tirages)
-	ligne_tirages.add_child(UiDEdition.etiquette(Traduction.texte("Tirages (formule de dés)")))
+	ligne_tirages.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_TIRAGES_FORMULE")))
 	_champ_groupes_monstres = LineEdit.new()
 	_champ_groupes_monstres.custom_minimum_size = Vector2(90, 0)
 	_champ_groupes_monstres.tooltip_text = (
-		Traduction.texte("« 1d1 » = une seule rencontre de la liste. « 1d3 » = en compose plusieurs "
-		+ "(la zone de combat montre cinq groupes au plus).")
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TIP_SEULE_RENCONTRE")
 	)
 	_champ_groupes_monstres.text_changed.connect(func(texte: String) -> void:
 		if _en_rafraichissement:
@@ -501,17 +497,15 @@ func _construire_l_interface() -> void:
 	_section_rencontres.add_theme_constant_override("separation", 6)
 	contenu.add_child(_section_rencontres)
 	contenu.add_child(UiDEdition.bouton(
-		Traduction.texte("＋ Rencontre"), func() -> void: ajouter_rencontre(),
-		Traduction.texte("Ajouter une rencontre possible : donnez-lui un poids, puis une ou plusieurs créatures.")
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_RENCONTRE"), func() -> void: ajouter_rencontre(),
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_AJOUTER_RENCONTRE")
 	))
 
 	# --- Le trésor de la fiche de rencontre (rencontres aléatoires seulement) ---
 	_bloc_fiche = BlocDeTresor.new(
-		Traduction.texte("TRÉSOR DE LA RENCONTRE (rencontres aléatoires seulement)"),
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_RENCONTRE"),
 		Traduction.texte(
-			"Ce que la fiche donne EN PLUS des dépouilles des monstres, quand le combat en est tiré. "
-			+ "L'or tombe TOUJOURS ; la chance (en %) ne valide que les OBJETS. Un poids de 0 écarte un objet "
-			+ "pour de bon, « Toujours » le donne à chaque fois sans tirage. Jamais tiré par un coffre ni un boss."
+			"EDITEUR_TABLE_INTERFACE_TEXT_FICHE_DONNE"
 		)
 	)
 	contenu.add_child(_bloc_fiche)
@@ -519,12 +513,9 @@ func _construire_l_interface() -> void:
 
 	# --- Le trésor de l'étage (repli des coffres, événements et boss) ---
 	_bloc_etage = BlocDeTresor.new(
-		Traduction.texte("TRÉSOR DE L'ÉTAGE (repli des coffres, événements et boss)"),
+		Traduction.texte("EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_ETAGE"),
 		Traduction.texte(
-			"Le trésor du NIVEAU : il sert quand un coffre ou un événement n'a pas de trésor à lui, et de REPLI "
-			+ "pour un boss quand ni le gardien ni ses monstres n'en portent. Jamais pour les rencontres "
-			+ "aléatoires (elles tirent le trésor de leur fiche). L'or tombe toujours, la chance ne valide que "
-			+ "les objets."
+			"EDITEUR_TABLE_INTERFACE_TEXT_TRESOR_NIVEAU"
 		)
 	)
 	contenu.add_child(_bloc_etage)
@@ -585,21 +576,21 @@ func _rafraichir_l_etat() -> void:
 		_btn_enregistrer.disabled = not a_une_fiche
 	if _titre != null:
 		if not a_une_fiche:
-			_titre.text = Traduction.texte("RENCONTRES & TRÉSORS")
+			_titre.text = Traduction.texte("EDITEUR_TABLE_ETAT_TITLE_RENCONTRES_TRESORS")
 		else:
-			var nom_fichier := Traduction.texte("sans fichier")
+			var nom_fichier := Traduction.texte("COMMON_SANS_FICHIER_TEXT")
 			if not _table.resource_path.is_empty():
 				nom_fichier = _table.resource_path.get_file().get_basename()
-			_titre.text = Traduction.texte("RENCONTRES & TRÉSORS — %s") % nom_fichier
+			_titre.text = Traduction.texte("EDITEUR_TABLE_ETAT_TITLE_SINON") % nom_fichier
 	# Le bloc du trésor de l'étage ne s'affiche que si l'écran édite bien un étage.
 	if _bloc_etage != null:
 		_bloc_etage.visible = _etage != null
 	if _etat == null:
 		return
 	if not a_une_fiche:
-		_etat.text = Traduction.texte("Aucune fiche.")
+		_etat.text = Traduction.texte("COMMON_AUCUNE_FICHE_TEXT")
 		return
-	_etat.text = Traduction.texte("●  MODIFIÉ — non enregistré") if _modifie else Traduction.texte("●  enregistrée")
+	_etat.text = Traduction.texte("COMMON_MODIFIE_NON_ENREGISTRE_TEXT") if _modifie else Traduction.texte("COMMON_ENREGISTREE_TEXT")
 
 
 func _rafraichir_les_problemes() -> void:
@@ -629,7 +620,7 @@ func _remplir_les_rencontres() -> void:
 		return
 	if _table.rencontres_possibles.is_empty():
 		_section_rencontres.add_child(UiDEdition.texte_d_aide(
-			Traduction.texte("Aucune rencontre aléatoire : l'étage ne tirera rien. « ＋ Rencontre » en ajoute une.")
+			Traduction.texte("EDITEUR_TABLE_RENCONTRES_TEXT")
 		))
 		return
 	for i in range(_table.rencontres_possibles.size()):
@@ -652,13 +643,13 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 	etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	etiquette.clip_text = true
 	etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	etiquette.text = Traduction.texte("Rencontre %d") % (index + 1)
+	etiquette.text = Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_RENCONTRE") % (index + 1)
 	var details := _details_de_rencontre(entree)
 	if not details.is_empty():
 		etiquette.text += "  —  " + details
 	entete.add_child(etiquette)
-	entete.add_child(UiDEdition.etiquette("Poids"))
-	var poids := UiDEdition.spin(1, 9999, Traduction.texte("Plus le poids est élevé, plus la rencontre sort souvent."))
+	entete.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_POIDS")))
+	var poids := UiDEdition.spin(1, 9999, Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_POIDS_ELEVE"))
 	poids.custom_minimum_size = Vector2(84, 0)
 	poids.value = float(maxi(1, int(entree.get("poids", entree.get("weight", entree.get("chance", 10))))))
 	poids.value_changed.connect(func(valeur: float) -> void:
@@ -669,17 +660,17 @@ func _carte_de_rencontre(index: int) -> PanelContainer:
 	)
 	entete.add_child(poids)
 	entete.add_child(UiDEdition.bouton(
-		"✕", func() -> void: retirer_rencontre(index), Traduction.texte("Retirer cette rencontre")
+		"✕", func() -> void: retirer_rencontre(index), Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_RETIRER_RENCONTRE")
 	))
 
 	var groupes := _groupes_de(entree)
 	if groupes.is_empty():
-		boite.add_child(UiDEdition.texte_d_aide(Traduction.texte("Aucune créature : cette rencontre ne fera rien naître.")))
+		boite.add_child(UiDEdition.texte_d_aide(Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_EMPTY")))
 	for g in range(groupes.size()):
 		boite.add_child(_ligne_de_groupe(index, g, groupes[g]))
 	boite.add_child(UiDEdition.bouton(
-		Traduction.texte("＋ Groupe de créatures"), _choisir_une_creature_pour.bind(index),
-		Traduction.texte("Choisir dans le bestiaire la créature que ce groupe fera naître.")
+		Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_GROUPE_CREATURES"), _choisir_une_creature_pour.bind(index),
+		Traduction.texte("EDITEUR_TABLE_CARTE_DE_RENCONTRE_TEXT_CHOISIR_BESTIAIRE")
 	))
 	return carte
 
@@ -694,7 +685,7 @@ func _details_de_rencontre(entree: Dictionary) -> String:
 	var minimum := int(entree.get("minlvl", 0))
 	var maximum := int(entree.get("maxlvl", 0))
 	if minimum > 0 or maximum > 0:
-		morceaux.append(Traduction.texte("niveaux %d–%d") % [minimum, maximum])
+		morceaux.append(Traduction.texte("EDITEUR_TABLE_DETAILS_DE_RENCONTRE_TEXT") % [minimum, maximum])
 	return " · ".join(PackedStringArray(morceaux))
 
 
@@ -712,20 +703,20 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	bouton.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	bouton.custom_minimum_size = Vector2(240, 0)
 	bouton.text = _nom_de_la_creature(fiche)
-	bouton.tooltip_text = Traduction.texte("Choisir une autre créature du bestiaire")
+	bouton.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_CHOISIR_AUTRE")
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.pressed.connect(_choisir_une_creature_pour_groupe.bind(index, groupe))
 	ligne.add_child(bouton)
 
-	ligne.add_child(UiDEdition.etiquette("de"))
+	ligne.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_4")))
 	var minimum := maxi(1, int(donnees.get("min", 1)))
 	var maximum := maxi(minimum, int(donnees.get("max", minimum)))
-	var spin_min := UiDEdition.spin(1, 99, Traduction.texte("Nombre minimum de créatures de ce groupe."))
+	var spin_min := UiDEdition.spin(1, 99, Traduction.texte("EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_NOMBRE_MINIMUM"))
 	spin_min.custom_minimum_size = Vector2(64, 0)
 	spin_min.value = float(minimum)
 	ligne.add_child(spin_min)
-	ligne.add_child(UiDEdition.etiquette("à"))
-	var spin_max := UiDEdition.spin(1, 99, Traduction.texte("Nombre maximum de créatures de ce groupe."))
+	ligne.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_A")))
+	var spin_max := UiDEdition.spin(1, 99, Traduction.texte("EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_NOMBRE_MAXIMUM"))
 	spin_max.custom_minimum_size = Vector2(64, 0)
 	spin_max.value = float(maximum)
 	ligne.add_child(spin_max)
@@ -746,7 +737,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 
 	var choix := OptionButton.new()
 	choix.focus_mode = Control.FOCUS_NONE
-	choix.tooltip_text = Traduction.texte("Distance de départ du groupe dans la zone de combat.")
+	choix.tooltip_text = Traduction.texte("EDITEUR_PLACEABLE_LIGNE_DU_GARDIEN_TIP_DISTANCE_DEPART")
 	for distance in UiDEdition.distances_de_combat():
 		choix.add_item(str(distance["nom"]), int(distance["valeur"]))
 	var distance_lue := int(donnees.get("distance", GameConstants.Distance.CLOSE))
@@ -761,7 +752,7 @@ func _ligne_de_groupe(index: int, groupe: int, groupe_lu: Variant) -> HBoxContai
 	ligne.add_child(choix)
 
 	ligne.add_child(UiDEdition.bouton(
-		"✕", func() -> void: retirer_groupe(index, groupe), Traduction.texte("Retirer ce groupe")
+		"✕", func() -> void: retirer_groupe(index, groupe), Traduction.texte("EDITEUR_TABLE_LIGNE_DE_GROUPE_TEXT_RETIRER_GROUPE")
 	))
 	return ligne
 
@@ -789,7 +780,7 @@ func _relire_les_bornes(index: int, groupe: int) -> void:
 
 func _choisir_une_creature_pour(index: int) -> void:
 	_choisir_une_ressource(
-		Traduction.texte("Créature de la rencontre %d") % (index + 1), "FicheEntite",
+		Traduction.texte("EDITEUR_TABLE_CREATURE_POUR_TEXT") % (index + 1), "FicheEntite",
 		IaSpecifiques.DOSSIER_DES_MONSTRES,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheEntite
@@ -800,7 +791,7 @@ func _choisir_une_creature_pour(index: int) -> void:
 
 func _choisir_une_creature_pour_groupe(index: int, groupe: int) -> void:
 	_choisir_une_ressource(
-		Traduction.texte("Créature du groupe"), "FicheEntite", IaSpecifiques.DOSSIER_DES_MONSTRES,
+		Traduction.texte("EDITEUR_TABLE_CREATURE_POUR_GROUPE_TEXT"), "FicheEntite", IaSpecifiques.DOSSIER_DES_MONSTRES,
 		func(ressource: Resource) -> void:
 			var fiche := ressource as FicheEntite
 			if fiche != null:
@@ -815,7 +806,7 @@ func _choisir_une_ressource(titre: String, classe: String, dossier: String, au_c
 	var chemins := _chemins_candidats(classe, dossier)
 	if chemins.is_empty():
 		if _etat != null:
-			_etat.text = Traduction.texte("Aucun fichier de ce type dans %s.") % dossier
+			_etat.text = Traduction.texte("EDITEUR_TABLE_RESSOURCE_TEXT") % dossier
 		return
 	ChoixDeRessource.ouvrir(self, titre, chemins, au_choix)
 
@@ -830,7 +821,7 @@ func _chemins_candidats(classe: String, dossier: String) -> Array[String]:
 
 func _nom_de_la_creature(fiche: FicheEntite) -> String:
 	if fiche == null:
-		return Traduction.texte("(choisir une créature)")
+		return Traduction.texte("COMMON_CHOISIR_UNE_CREATURE_TEXT")
 	if not fiche.nom.strip_edges().is_empty():
 		return fiche.nom
 	return fiche.resource_path.get_file().get_basename()
