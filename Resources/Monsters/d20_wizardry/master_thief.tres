@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_40sn2"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_gv2t5"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="3_1i50u"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="4_qp1c2"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_l1hqq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_mi54v"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_ce1f3"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Master_Thief.png" id="8_5ir1j"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_u1p67"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_4"]
 
 [sub_resource type="Resource" id="Resource_unaht"]
 script = ExtResource("2_gv2t5")
@@ -52,18 +52,18 @@ bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+1"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_40sn2")]([SubResource("Resource_3ki40"), ExtResource("3_1i50u"), ExtResource("4_qp1c2"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_wrathful_smite")])
+"capacites_innées" = Array[ExtResource("1_40sn2")]([SubResource("Resource_3ki40"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4")])
 usages_max_capacites = {
-"arms_of_hadar": 1,
-"burning_hands": 1,
-"wrathful_smite": 1
+"sleep": 1,
+"mage_armor": 1,
+"magic_missile": 1
 }
 cout_capacites = {
-"arms_of_hadar": 6,
-"burning_hands": 6,
-"booming_blade": 4,
-"chill_touch": 4,
-"wrathful_smite": 6
+"fire_bolt": 4,
+"acid_splash": 4,
+"sleep": 6,
+"mage_armor": 6,
+"magic_missile": 6
 }
 xp_donnee = 3136
 ai_bit = 65

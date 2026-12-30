@@ -11,6 +11,7 @@ formule = "3d8"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
 categories_dispel = PackedStringArray()
@@ -21,8 +22,6 @@ si_reussite = 2
 script = ExtResource("2_t7sr1")
 id = "aganazzar_s_scorcher"
 nom = "Aganazzar's Scorcher"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["eldritch_knight"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 30 feet   —   Durée : Instantaneous   —   Composantes : V, S, M (a red dragon's scale)
 
 A line of roaring flame 30 feet long and 5 feet wide emanates from you in a direction you choose. Each creature in the line must make a Dexterity saving throw. A creature takes 3d8 fire damage on a failed save, or half as much damage on a successful one.
@@ -30,6 +29,8 @@ A line of roaring flame 30 feet long and 5 feet wide emanates from you in a dire
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd.
 
 This spell can be found in the Elemental Evil Player's Companion"
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight"])
 niveau_slot = 2
 effets = Array[ExtResource("1_c4sob")]([SubResource("Resource_ypmma")])
 no_attack = true

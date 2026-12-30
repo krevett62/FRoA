@@ -2,22 +2,21 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_rb8a5"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_1jhim"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="3_u8ucy"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="4_egkam"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_eg5br"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_qvma5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_cmqsb"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Smoke_Demon.png" id="8_yg4xe"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_mkehb"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="100_magic_stone"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="101_poison_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="102_magic_missile"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="103_ray_of_sickness"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="104_searing_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="108_meld_into_stone"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="900_9"]
 
 [sub_resource type="Resource" id="Resource_kcyk4"]
 script = ExtResource("2_1jhim")
@@ -116,30 +115,29 @@ bonus_attaque = 4
 nb_attaques = 3
 degats = "1d8+0"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_rb8a5")]([SubResource("Resource_qdint"), SubResource("Resource_1wl0v"), SubResource("Resource_8byxg"), ExtResource("3_u8ucy"), ExtResource("4_egkam"), SubResource("Resource_p2d65"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_magic_missile"), ExtResource("103_ray_of_sickness"), ExtResource("104_searing_smite"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_meld_into_stone")])
+"capacites_innées" = Array[ExtResource("1_rb8a5")]([SubResource("Resource_qdint"), SubResource("Resource_1wl0v"), SubResource("Resource_8byxg"), SubResource("Resource_p2d65"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9")])
 usages_max_capacites = {
-"aura_of_vitality": 1,
-"blinding_smite": 1,
-"magic_missile": 1,
-"ray_of_sickness": 1,
-"searing_smite": 1,
-"maximilian_s_earthen_grasp": 1,
-"melf_s_acid_arrow": 1,
-"mirror_image": 1,
-"meld_into_stone": 1
+"guiding_bolt": 1,
+"shield_of_faith": 1,
+"bless": 1,
+"blindness_deafness": 1,
+"flaming_sphere": 1,
+"hold_person": 1,
+"vampiric_touch": 1,
+"animate_dead": 1,
+"call_lightning": 1
 }
 cout_capacites = {
-"aura_of_vitality": 6,
-"blinding_smite": 6,
-"magic_stone": 4,
-"poison_spray": 4,
-"magic_missile": 6,
-"ray_of_sickness": 6,
-"searing_smite": 6,
-"maximilian_s_earthen_grasp": 6,
-"melf_s_acid_arrow": 6,
-"mirror_image": 6,
-"meld_into_stone": 6
+"sacred_flame": 4,
+"guiding_bolt": 6,
+"shield_of_faith": 6,
+"bless": 6,
+"blindness_deafness": 6,
+"flaming_sphere": 6,
+"hold_person": 6,
+"vampiric_touch": 6,
+"animate_dead": 6,
+"call_lightning": 6
 }
 xp_donnee = 3235
 ai_bit = 75

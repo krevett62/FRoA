@@ -161,11 +161,20 @@ func test_les_sorts_releves() -> void:
 		_egal(degats.slot_strength, "1d6", "…de 1d6")
 		# ⚠️ NONE : le sort ne sait pas quelle caractéristique l'alimente.
 		_egal(degats.stat_effet, GameConstants.Abilities.NONE, "Aucune caractéristique inventée")
-	# Le sort DIT qu'il y a un jet de sauvegarde : on pose no_attack, sans inventer la sauvegarde.
+	# Le sort DIT qu'il y a un jet de sauvegarde : on pose no_attack. ⚠️ La fiche a été CORRIGÉE À LA MAIN
+	# (le compendium l'importait sans sauvegarde, alors que sa prose annonce « Dexterity saving throw…
+	# half as much damage on a successful one ») : l'essai ne fige pas une valeur du compendium, il vérifie
+	# que CE QUE LA PROSE ANNONCE est porté par l'effet.
 	_egal(boule.no_attack, true, "Un sort à sauvegarde ne fait pas de jet de touche")
 	if boule.effets.size() == 1:
-		_egal(boule.effets[0].sauvegarde, GameConstants.TypeSauvegarde.AUCUNE,
-			"…et aucune sauvegarde n'est inventée")
+		var degats_boule: EffetCapacite = boule.effets[0]
+		var prose := boule.description.to_lower()
+		if prose.contains("saving throw"):
+			_verifier(degats_boule.sauvegarde != GameConstants.TypeSauvegarde.AUCUNE,
+				"La prose annonce une sauvegarde : l'effet la porte")
+		if prose.contains("half as much"):
+			_egal(degats_boule.si_reussite, GameConstants.EffetSauvegarde.DEMI_DEGATS,
+				"« la moitié en cas de réussite » se lit dans si_reussite")
 	# L'école, l'incantation, la portée et les composantes n'ont pas de champ : ils sont dans
 	# l'en-tête de la description, où le joueur les lit.
 	_verifier(boule.description.contains("Evocation"), "L'école est dans la description")

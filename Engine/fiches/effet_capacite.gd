@@ -6,6 +6,9 @@ extends Resource
 ## Ce que l'effet FAIT : des dégâts, un soin, un renfort, un affaiblissement, un drainage, un état posé, une délivrance…
 @export var type: GameConstants.Effect = GameConstants.Effect.DAMAGE
 ## Ce que l'effet TOUCHE : les PV, une caractéristique, une défense, une sauvegarde… (`GameConstants.EffectTarget`).
+## `EffectTarget.FATIGUE` vise le COMPTEUR de fatigue (`FicheEntite.fatigue`) : un effet `DAMAGE` l'AUGMENTE
+## de sa formule (« 10 » = dix points de fatigue de plus), un `HEAL` la fait redescendre — voir
+## `ApplicationEffets._appliquer_un_effet` et `FicheEntite.appliquer_effet_hors_combat`.
 @export var cible_stat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
 ## Le TYPE D'ENTITÉ QUE CET EFFET VISE (`GameConstants.TypeEntite`) : `ALL` par défaut — il ne filtre rien. Le
 ## SENS d'un type précis dépend du TYPE D'EFFET :

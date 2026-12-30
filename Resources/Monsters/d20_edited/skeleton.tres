@@ -84,4 +84,3 @@ degats = "1d6+2"
 type_effet = 1
 "capacites_innées" = Array[ExtResource("1_pni5n")]([SubResource("Resource_3fali"), SubResource("Resource_5ey0m"), SubResource("Resource_i5b7p")])
 xp_donnee = 50
-goldvalue = "0"

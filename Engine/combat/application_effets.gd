@@ -645,6 +645,37 @@ static func _appliquer_un_effet(
 	var sur_valeur: Callable = contexte_armee.get("sur_valeur_effet", Callable())
 	if sur_valeur.is_valid():
 		sur_valeur.call(effet, valeur)
+	# LA FATIGUE est un COMPTEUR, pas une réserve : elle se lit et s'écrit par sa seule porte
+	# (`FicheEntite.ajouter_fatigue`, qui pose le palier atteint). Un DAMAGE l'AUGMENTE (moitié si la
+	# cible a réussi sa sauvegarde), un HEAL la fait redescendre — voir `EffectTarget.FATIGUE`. Un
+	# système qui l'ignore (le d100) ne bouge rien et ne dit rien.
+	if effet.cible_stat == GameConstants.EffectTarget.FATIGUE and (
+			effet.type == GameConstants.Effect.DAMAGE or effet.type == GameConstants.Effect.HEAL):
+		if Fatigue.est_geree():
+			var montant := 0
+			if effet.type == GameConstants.Effect.DAMAGE:
+				montant = int(float(valeur) / 2.0) if demi else valeur
+			else:
+				montant = -valeur
+			var avant_fatigue := membre.fatigue
+			membre.ajouter_fatigue(float(montant))
+			var variation := membre.fatigue - avant_fatigue
+			if montant >= 0:
+				if variation > 0.0:
+					logs.append(Traduction.texte("  %s gagne %d de fatigue (%s)") % [
+						_le_nom(membre, les_heros), roundi(variation), formule])
+				else:
+					logs.append(Traduction.texte("  %s est déjà à bout de fatigue") % _le_nom(membre, les_heros))
+			elif variation < 0.0:
+				logs.append(Traduction.texte("  %s récupère %d de fatigue") % [
+					_le_nom(membre, les_heros), roundi(-variation)])
+			else:
+				logs.append(Traduction.texte("  %s n'a pas de fatigue à récupérer") % _le_nom(membre, les_heros))
+		# Les états portés par cet effet tombent quand même (voir étape 3 plus bas, qu'on court-circuite).
+		logs.append_array(_poser_l_etat_de_l_effet(
+			effet, membre, nom_source, niveau_effectif, les_heros, verdict, lanceur,
+			niveau_du_lanceur, niveau_du_slot, niveau_du_sort))
+		return logs
 	match effet.type:
 		GameConstants.Effect.WEAPON_DAMAGE:
 			# Un coup à N % des dégâts d'arme (le « coup brutal » à 300 %) : la base est l'ARME DE CELUI QUI

@@ -11,6 +11,7 @@ formule = "0"
 statuts_infliges = PackedStringArray("charmed")
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
@@ -21,8 +22,6 @@ duree_tours = 10
 script = ExtResource("2_lb0u4")
 id = "dominate_beast"
 nom = "Dominate Beast"
-classes = Array[int]([12, 93])
-sous_classes = Array[String](["archfey", "great_old_one", "nature"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S
 
 You attempt to beguile a beast that you can see within range. It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.
@@ -34,6 +33,8 @@ You can use your action to take total and precise control of the target. Until t
 Each time the target takes damage, it makes a new Wisdom saving throw against the spell. If the saving throw succeeds, the spell ends.
 
 At Higher Levels: When you cast this spell with a 5th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 6th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 7th level or higher, the duration is concentration, up to 8 hours."
+classes = Array[int]([12, 93])
+sous_classes = Array[String](["archfey", "great_old_one", "nature"])
 niveau_slot = 4
 cible = 2
 effets = Array[ExtResource("1_21mxl")]([SubResource("Resource_ziva_etat")])

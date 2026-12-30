@@ -2,23 +2,22 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_43y1b"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_folkq"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="3_n4ps6"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="4_dwsmr"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="5_055ft"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="6_hof67"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_fqukq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_goitc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_s6whq"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Hawdy_Bawder.png" id="10_pmit5"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_fohw7"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="100_thunderclap"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="101_vicious_mockery"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="102_arms_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="103_bane"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="104_bless"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="900_10"]
 
 [sub_resource type="Resource" id="Resource_qdb65"]
 script = ExtResource("2_folkq")
@@ -79,32 +78,30 @@ bonus_attaque = 6
 nb_attaques = 2
 degats = "1d4+0"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_43y1b")]([SubResource("Resource_033ix"), SubResource("Resource_yved8"), ExtResource("3_n4ps6"), ExtResource("4_dwsmr"), ExtResource("5_055ft"), ExtResource("6_hof67"), ExtResource("100_thunderclap"), ExtResource("101_vicious_mockery"), ExtResource("102_arms_of_hadar"), ExtResource("103_bane"), ExtResource("104_bless"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image")])
+"capacites_innées" = Array[ExtResource("1_43y1b")]([SubResource("Resource_033ix"), SubResource("Resource_yved8"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10")])
 usages_max_capacites = {
-"aura_of_vitality": 1,
-"blinding_smite": 1,
-"call_lightning": 1,
-"crusader_s_mantle": 1,
-"arms_of_hadar": 1,
-"bane": 1,
-"bless": 1,
-"maximilian_s_earthen_grasp": 1,
-"melf_s_acid_arrow": 1,
-"mirror_image": 1
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"shield_of_faith": 1,
+"invisibility": 1,
+"flaming_sphere": 1,
+"hold_person": 1,
+"haste": 1,
+"slow": 1,
+"fear": 1
 }
 cout_capacites = {
-"aura_of_vitality": 6,
-"blinding_smite": 6,
-"call_lightning": 6,
-"crusader_s_mantle": 6,
-"thunderclap": 4,
-"vicious_mockery": 4,
-"arms_of_hadar": 6,
-"bane": 6,
-"bless": 6,
-"maximilian_s_earthen_grasp": 6,
-"melf_s_acid_arrow": 6,
-"mirror_image": 6
+"fire_bolt": 4,
+"acid_splash": 4,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"shield_of_faith": 6,
+"invisibility": 6,
+"flaming_sphere": 6,
+"hold_person": 6,
+"haste": 6,
+"slow": 6,
+"fear": 6
 }
 xp_donnee = 2032
 ai_bit = 75

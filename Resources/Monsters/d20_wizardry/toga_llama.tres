@@ -2,25 +2,24 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bkplg"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qonl1"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="3_s62a2"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/control_water.tres" id="4_layy0"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_cl0s7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_r8jks"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_wa5nb"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Toga_Llama.png" id="8_wukpi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_6wbk2"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="102_hex"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="103_ice_knife"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="104_inflict_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maximilian_s_earthen_grasp.tres" id="105_maximilian_s_earthen_grasp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="106_melf_s_acid_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="107_mirror_image"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="108_erupting_earth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="109_fear"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="110_fireball"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="111_evard_s_black_tentacles"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/death_ward.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_12"]
 
 [sub_resource type="Resource" id="Resource_bh33f"]
 script = ExtResource("2_qonl1")
@@ -60,36 +59,35 @@ pv_max = 24
 bonus_attaque = 4
 degats = "1d4+2"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("3_s62a2"), ExtResource("4_layy0"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_hex"), ExtResource("103_ice_knife"), ExtResource("104_inflict_wounds"), ExtResource("105_maximilian_s_earthen_grasp"), ExtResource("106_melf_s_acid_arrow"), ExtResource("107_mirror_image"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_evard_s_black_tentacles")])
+"capacites_innées" = Array[ExtResource("1_bkplg")]([SubResource("Resource_6l0j1"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12")])
 usages_max_capacites = {
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"shield_of_faith": 1,
+"silence": 1,
+"blindness_deafness": 1,
+"flaming_sphere": 1,
+"vampiric_touch": 1,
+"animate_dead": 1,
+"call_lightning": 1,
+"death_ward": 1,
 "blight": 1,
-"control_water": 1,
-"hex": 1,
-"ice_knife": 1,
-"inflict_wounds": 1,
-"maximilian_s_earthen_grasp": 1,
-"melf_s_acid_arrow": 1,
-"mirror_image": 1,
-"erupting_earth": 1,
-"fear": 1,
-"fireball": 1,
-"evard_s_black_tentacles": 1
+"confusion": 1
 }
 cout_capacites = {
+"sacred_flame": 4,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"shield_of_faith": 6,
+"silence": 6,
+"blindness_deafness": 6,
+"flaming_sphere": 6,
+"vampiric_touch": 6,
+"animate_dead": 6,
+"call_lightning": 6,
+"death_ward": 6,
 "blight": 6,
-"control_water": 6,
-"eldritch_blast": 4,
-"fire_bolt": 4,
-"hex": 6,
-"ice_knife": 6,
-"inflict_wounds": 6,
-"maximilian_s_earthen_grasp": 6,
-"melf_s_acid_arrow": 6,
-"mirror_image": 6,
-"erupting_earth": 6,
-"fear": 6,
-"fireball": 6,
-"evard_s_black_tentacles": 6
+"confusion": 6
 }
 xp_donnee = 1132
 ai_bit = 100

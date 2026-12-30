@@ -2,22 +2,22 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_u6ssf"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_uw0km"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="3_3ye0g"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="4_dwhkq"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_nbma2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_40og2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_584r2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Hatamoto.png" id="8_it36t"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_36mg0"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="100_shocking_grasp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="101_sword_burst"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderwave.tres" id="102_thunderwave"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/witch_bolt.tres" id="103_witch_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="104_wrathful_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spike_growth.tres" id="105_spike_growth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spiritual_weapon.tres" id="106_spiritual_weapon"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="107_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="108_crusader_s_mantle"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_10"]
 
 [sub_resource type="Resource" id="Resource_fpmyi"]
 script = ExtResource("2_uw0km")
@@ -67,30 +67,30 @@ bonus_attaque = 6
 nb_attaques = 3
 degats = "1d7+1"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("3_3ye0g"), ExtResource("4_dwhkq"), ExtResource("100_shocking_grasp"), ExtResource("101_sword_burst"), ExtResource("102_thunderwave"), ExtResource("103_witch_bolt"), ExtResource("104_wrathful_smite"), ExtResource("105_spike_growth"), ExtResource("106_spiritual_weapon"), ExtResource("107_suggestion"), ExtResource("108_crusader_s_mantle")])
+"capacites_innées" = Array[ExtResource("1_u6ssf")]([SubResource("Resource_x7y3s"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10")])
 usages_max_capacites = {
-"aura_of_vitality": 1,
-"blinding_smite": 1,
-"thunderwave": 1,
-"witch_bolt": 1,
-"wrathful_smite": 1,
-"spike_growth": 1,
-"spiritual_weapon": 1,
-"suggestion": 1,
-"crusader_s_mantle": 1
+"mage_armor": 1,
+"magic_missile": 1,
+"burning_hands": 1,
+"melf_s_acid_arrow": 1,
+"scorching_ray": 1,
+"invisibility": 1,
+"lightning_bolt": 1,
+"fireball": 1,
+"haste": 1
 }
 cout_capacites = {
-"aura_of_vitality": 6,
-"blinding_smite": 6,
-"shocking_grasp": 4,
-"sword_burst": 4,
-"thunderwave": 6,
-"witch_bolt": 6,
-"wrathful_smite": 6,
-"spike_growth": 6,
-"spiritual_weapon": 6,
-"suggestion": 6,
-"crusader_s_mantle": 6
+"ray_of_frost": 4,
+"poison_spray": 4,
+"mage_armor": 6,
+"magic_missile": 6,
+"burning_hands": 6,
+"melf_s_acid_arrow": 6,
+"scorching_ray": 6,
+"invisibility": 6,
+"lightning_bolt": 6,
+"fireball": 6,
+"haste": 6
 }
 xp_donnee = 2688
 ai_bit = 75

@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_idy70"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_6b2xe"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="3_sfkt2"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="4_1l6bk"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_hql4e"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_bcv6b"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_1jact"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl1_Mage.png" id="8_7sgvk"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_s8kff"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sword_burst.tres" id="100_sword_burst"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="101_thorn_whip"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_4"]
 
 [sub_resource type="Resource" id="Resource_j1sf4"]
 script = ExtResource("2_6b2xe")
@@ -50,18 +50,18 @@ pv_max = 5
 bonus_attaque = 2
 degats = "1d3+1"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_idy70")]([SubResource("Resource_nqvlc"), ExtResource("3_sfkt2"), ExtResource("4_1l6bk"), ExtResource("100_sword_burst"), ExtResource("101_thorn_whip"), ExtResource("102_wrathful_smite")])
-cout_capacites = {
-"arms_of_hadar": 6,
-"burning_hands": 6,
-"sword_burst": 4,
-"thorn_whip": 4,
-"wrathful_smite": 6
-}
+"capacites_innées" = Array[ExtResource("1_idy70")]([SubResource("Resource_nqvlc"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4")])
 usages_max_capacites = {
-"arms_of_hadar": 2,
 "burning_hands": 2,
-"wrathful_smite": 2
+"ice_knife": 2,
+"sleep": 2
+}
+cout_capacites = {
+"ray_of_frost": 4,
+"poison_spray": 4,
+"burning_hands": 6,
+"ice_knife": 6,
+"sleep": 6
 }
 xp_donnee = 213
 ai_bit = 100

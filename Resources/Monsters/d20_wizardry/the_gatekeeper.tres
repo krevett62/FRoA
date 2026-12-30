@@ -2,32 +2,31 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_ljrbt"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_4tcff"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="3_anxnm"]
-[ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_mkrkj"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/circle_of_death.tres" id="5_xd2ho"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="6_oy5fu"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="7_4usfl"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="8_waffr"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="9_agix1"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/The_Gatekeeper.png" id="10_7icto"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="11_tp1v5"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="100_poison_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/produce_flame.tres" id="101_produce_flame"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hellish_rebuke.tres" id="102_hellish_rebuke"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="103_heroism"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="104_hex"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spike_growth.tres" id="105_spike_growth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spiritual_weapon.tres" id="106_spiritual_weapon"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="107_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="108_crusader_s_mantle"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="109_dispel_magic"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="110_erupting_earth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="115_immolation"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="116_insect_plague"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="900_18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="900_19"]
 
 [sub_resource type="Resource" id="Resource_vhelq"]
 script = ExtResource("2_4tcff")
@@ -90,50 +89,48 @@ bonus_attaque = 13
 nb_attaques = 5
 degats = "2d4+4"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_ljrbt")]([SubResource("Resource_lc0mt"), ExtResource("3_anxnm"), ExtResource("4_mkrkj"), ExtResource("5_xd2ho"), ExtResource("6_oy5fu"), SubResource("Resource_17t1i"), ExtResource("100_poison_spray"), ExtResource("101_produce_flame"), ExtResource("102_hellish_rebuke"), ExtResource("103_heroism"), ExtResource("104_hex"), ExtResource("105_spike_growth"), ExtResource("106_spiritual_weapon"), ExtResource("107_suggestion"), ExtResource("108_crusader_s_mantle"), ExtResource("109_dispel_magic"), ExtResource("110_erupting_earth"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster"), ExtResource("115_immolation"), ExtResource("116_insect_plague")])
+"capacites_innées" = Array[ExtResource("1_ljrbt")]([SubResource("Resource_lc0mt"), SubResource("Resource_17t1i"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18"), ExtResource("900_19")])
 usages_max_capacites = {
-"blade_barrier": 1,
-"chain_lightning": 1,
-"circle_of_death": 1,
-"disintegrate": 1,
-"hellish_rebuke": 1,
-"heroism": 1,
-"hex": 1,
-"spike_growth": 1,
-"spiritual_weapon": 1,
-"suggestion": 1,
-"crusader_s_mantle": 1,
-"dispel_magic": 1,
-"erupting_earth": 1,
-"dimension_door": 1,
-"dominate_beast": 1,
-"evard_s_black_tentacles": 1,
+"bless": 1,
+"bane": 1,
+"cure_wounds": 1,
+"blindness_deafness": 1,
+"melf_s_acid_arrow": 1,
+"scorching_ray": 1,
+"vampiric_touch": 1,
+"fireball": 1,
+"haste": 1,
+"ice_storm": 1,
+"stoneskin": 1,
+"vitriolic_sphere": 1,
+"dominate_person": 1,
 "hold_monster": 1,
-"immolation": 1,
-"insect_plague": 1
+"contagion": 1,
+"chain_lightning": 1,
+"disintegrate": 1,
+"create_undead": 1
 }
 cout_capacites = {
-"blade_barrier": 6,
-"chain_lightning": 6,
-"circle_of_death": 6,
-"disintegrate": 6,
 "poison_spray": 4,
-"produce_flame": 4,
-"hellish_rebuke": 6,
-"heroism": 6,
-"hex": 6,
-"spike_growth": 6,
-"spiritual_weapon": 6,
-"suggestion": 6,
-"crusader_s_mantle": 6,
-"dispel_magic": 6,
-"erupting_earth": 6,
-"dimension_door": 6,
-"dominate_beast": 6,
-"evard_s_black_tentacles": 6,
+"sacred_flame": 4,
+"bless": 6,
+"bane": 6,
+"cure_wounds": 6,
+"blindness_deafness": 6,
+"melf_s_acid_arrow": 6,
+"scorching_ray": 6,
+"vampiric_touch": 6,
+"fireball": 6,
+"haste": 6,
+"ice_storm": 6,
+"stoneskin": 6,
+"vitriolic_sphere": 6,
+"dominate_person": 6,
 "hold_monster": 6,
-"immolation": 6,
-"insect_plague": 6
+"contagion": 6,
+"chain_lightning": 6,
+"disintegrate": 6,
+"create_undead": 6
 }
 xp_donnee = 240648
 ai_bit = 100

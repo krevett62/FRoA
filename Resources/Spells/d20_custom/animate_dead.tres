@@ -1,10 +1,20 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ev6p3"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_t11so"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/skeleton.tres" id="3_skeleton"]
+
+[sub_resource type="Resource" id="Sub_animate_dead"]
+script = ExtResource("1_eff")
+type = 13
+formule = "0"
+invocations = {
+"1": ExtResource("3_skeleton")
+}
+categories_dispel = PackedStringArray()
 
 [resource]
-script = ExtResource("2_t11so")
+script = ExtResource("2_cap")
 id = "animate_dead"
 nom = "Animate Dead"
 classes = Array[int]([3, 2])
@@ -18,8 +28,9 @@ On each of your turns, you can use a bonus action to mentally command any creatu
 The creature is under your control for 24 hours, after which it stops obeying any command you've given it. To maintain the control of the creature for another 24 hours, you must cast this spell on the creature again before the current 24-hour period ends. This use of the spell reasserts your control over up to four creatures you have animated with this spell, rather than animating a new one.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, you animate or reassert control over two additional undead creatures for each slot above 3rd. Each of the creatures must come from a different corpse or pile of bones."
-unused_placeholder = true
 niveau_slot = 3
-
-portee = 2
-range_squares = 1
+cible = 6
+effets = Array[ExtResource("1_eff")]([SubResource("Sub_animate_dead")])
+no_attack = true
+cible_plateau = 6
+range_squares = 3

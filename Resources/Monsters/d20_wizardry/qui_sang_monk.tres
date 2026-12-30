@@ -2,19 +2,18 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_m8c2o"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ufexk"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_6xi0p"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_fa6uk"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ydooj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_o1pir"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jdh2w"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/High_Master.png" id="8_rnt7n"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_g3ysj"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/inflict_wounds.tres" id="102_inflict_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="103_mage_armor"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="104_magic_missile"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/enthrall.tres" id="105_enthrall"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="900_6"]
 
 [sub_resource type="Resource" id="Resource_g7p2x"]
 script = ExtResource("2_ufexk")
@@ -64,24 +63,23 @@ bonus_attaque = 5
 nb_attaques = 2
 degats = "2d4+0"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_vsycv"), ExtResource("3_6xi0p"), ExtResource("4_fa6uk"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_inflict_wounds"), ExtResource("103_mage_armor"), ExtResource("104_magic_missile"), ExtResource("105_enthrall")])
+"capacites_innées" = Array[ExtResource("1_m8c2o")]([SubResource("Resource_vsycv"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6")])
 usages_max_capacites = {
-"aganazzar_s_scorcher": 1,
-"alter_self": 1,
-"inflict_wounds": 1,
-"mage_armor": 1,
-"magic_missile": 1,
-"enthrall": 1
+"shield_of_faith": 1,
+"bless": 1,
+"bane": 1,
+"flaming_sphere": 1,
+"hold_person": 1,
+"ray_of_enfeeblement": 1
 }
 cout_capacites = {
-"aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"vicious_mockery": 4,
-"acid_splash": 4,
-"inflict_wounds": 6,
-"mage_armor": 6,
-"magic_missile": 6,
-"enthrall": 6
+"sacred_flame": 4,
+"shield_of_faith": 6,
+"bless": 6,
+"bane": 6,
+"flaming_sphere": 6,
+"hold_person": 6,
+"ray_of_enfeeblement": 6
 }
 xp_donnee = 1880
 ai_bit = 75

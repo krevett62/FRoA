@@ -2,31 +2,31 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_5iobm"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_wdb3n"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="3_ybemy"]
-[ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_4bcou"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_p63pk"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_aebjg"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_718lh"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/The_Robuna_Ice_King.png" id="8_eu52t"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_xoe3q"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="102_shield_of_faith"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="103_sleep"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="104_cure_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="105_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="106_web"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="107_aganazzar_s_scorcher"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="108_aura_of_vitality"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bestow_curse.tres" id="109_bestow_curse"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="110_blinding_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="111_storm_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="112_vitriolic_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="113_wall_of_fire"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contact_other_plane.tres" id="114_contact_other_plane"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="115_contagion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/destructive_wave.tres" id="116_destructive_wave"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="117_investiture_of_wind"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="900_18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="900_19"]
 
 [sub_resource type="Resource" id="Resource_rlb52"]
 script = ExtResource("2_wdb3n")
@@ -90,48 +90,48 @@ bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+2"
 type_effet = 4
-"capacites_innées" = Array[ExtResource("1_5iobm")]([SubResource("Resource_mt7gx"), ExtResource("3_ybemy"), ExtResource("4_4bcou"), SubResource("Resource_ildi6"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_shield_of_faith"), ExtResource("103_sleep"), ExtResource("104_cure_wounds"), ExtResource("105_suggestion"), ExtResource("106_web"), ExtResource("107_aganazzar_s_scorcher"), ExtResource("108_aura_of_vitality"), ExtResource("109_bestow_curse"), ExtResource("110_blinding_smite"), ExtResource("111_storm_sphere"), ExtResource("112_vitriolic_sphere"), ExtResource("113_wall_of_fire"), ExtResource("114_contact_other_plane"), ExtResource("115_contagion"), ExtResource("116_destructive_wave"), ExtResource("117_investiture_of_wind")])
+"capacites_innées" = Array[ExtResource("1_5iobm")]([SubResource("Resource_mt7gx"), SubResource("Resource_ildi6"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18"), ExtResource("900_19")])
 usages_max_capacites = {
-"blade_barrier": 1,
-"chain_lightning": 1,
-"shield_of_faith": 1,
-"sleep": 1,
-"cure_wounds": 1,
-"suggestion": 1,
-"web": 1,
+"magic_missile": 1,
+"burning_hands": 1,
+"ice_knife": 1,
+"scorching_ray": 1,
+"invisibility": 1,
 "aganazzar_s_scorcher": 1,
-"aura_of_vitality": 1,
-"bestow_curse": 1,
-"blinding_smite": 1,
-"storm_sphere": 1,
-"vitriolic_sphere": 1,
-"wall_of_fire": 1,
-"contact_other_plane": 1,
-"contagion": 1,
-"destructive_wave": 1,
-"investiture_of_wind": 1
+"lightning_bolt": 1,
+"fireball": 1,
+"haste": 1,
+"confusion": 1,
+"fire_shield": 1,
+"ice_storm": 1,
+"hold_monster": 1,
+"cone_of_cold": 1,
+"cloudkill": 1,
+"disintegrate": 1,
+"create_undead": 1,
+"otiluke_s_freezing_sphere": 1
 }
 cout_capacites = {
-"blade_barrier": 6,
-"chain_lightning": 6,
-"eldritch_blast": 4,
 "fire_bolt": 4,
-"shield_of_faith": 6,
-"sleep": 6,
-"cure_wounds": 6,
-"suggestion": 6,
-"web": 6,
+"acid_splash": 4,
+"magic_missile": 6,
+"burning_hands": 6,
+"ice_knife": 6,
+"scorching_ray": 6,
+"invisibility": 6,
 "aganazzar_s_scorcher": 6,
-"aura_of_vitality": 6,
-"bestow_curse": 6,
-"blinding_smite": 6,
-"storm_sphere": 6,
-"vitriolic_sphere": 6,
-"wall_of_fire": 6,
-"contact_other_plane": 6,
-"contagion": 6,
-"destructive_wave": 6,
-"investiture_of_wind": 6
+"lightning_bolt": 6,
+"fireball": 6,
+"haste": 6,
+"confusion": 6,
+"fire_shield": 6,
+"ice_storm": 6,
+"hold_monster": 6,
+"cone_of_cold": 6,
+"cloudkill": 6,
+"disintegrate": 6,
+"create_undead": 6,
+"otiluke_s_freezing_sphere": 6
 }
 xp_donnee = 44782
 ai_bit = 75

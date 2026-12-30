@@ -11,6 +11,7 @@ formule = "2d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 categories_dispel = PackedStringArray()
 sauvegarde = 1
@@ -20,12 +21,12 @@ si_reussite = 1
 script = ExtResource("2_yewr5")
 id = "arms_of_hadar"
 nom = "Arms of Hadar"
-classes = Array[int]([13])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : Self (10-foot radius)   —   Durée : Instantaneous   —   Composantes : V, S
 
 You invoke the power of Hadar, the Dark Hunger. Tendrils of dark energy erupt from you and batter all creatures within 10 feet of you. Each creature in that area must make a Strength saving throw. On a failed save, a target takes 2d6 necrotic damage and can't take reactions until its next turn. On a successful save, the creature takes half damage, but suffers no other effect.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+classes = Array[int]([13])
 niveau_slot = 1
 portee = 1
 effets = Array[ExtResource("1_7m08y")]([SubResource("Resource_vwl4o")])

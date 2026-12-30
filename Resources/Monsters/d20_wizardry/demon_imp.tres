@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_bpicg"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4v740"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="3_xbhl4"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="4_jb6ge"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_thx3b"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_vnfiu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_y2i6t"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Demon_Imp.png" id="8_26saj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_hgm10"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="102_ice_knife"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_4"]
 
 [sub_resource type="Resource" id="Resource_xqx5e"]
 script = ExtResource("2_4v740")
@@ -53,18 +53,18 @@ pv_max = 14
 bonus_attaque = 3
 degats = "2d2+2"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_bpicg")]([SubResource("Resource_3eqfo"), ExtResource("3_xbhl4"), ExtResource("4_jb6ge"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_ice_knife")])
+"capacites_innées" = Array[ExtResource("1_bpicg")]([SubResource("Resource_3eqfo"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4")])
 usages_max_capacites = {
-"arms_of_hadar": 2,
-"burning_hands": 2,
-"ice_knife": 2
+"sleep": 2,
+"mage_armor": 2,
+"magic_missile": 2
 }
 cout_capacites = {
-"arms_of_hadar": 6,
-"burning_hands": 6,
-"thorn_whip": 4,
-"thunderclap": 4,
-"ice_knife": 6
+"acid_splash": 4,
+"ray_of_frost": 4,
+"sleep": 6,
+"mage_armor": 6,
+"magic_missile": 6
 }
 xp_donnee = 1060
 ai_bit = 65

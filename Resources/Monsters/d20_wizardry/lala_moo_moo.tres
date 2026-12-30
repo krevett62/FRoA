@@ -2,37 +2,37 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_fayrm"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_e2oj0"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="3_533d2"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="4_sqhsw"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="5_mdlfc"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earthquake.tres" id="6_c0mln"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_iqdjx"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_4sijw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_d0m4y"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/La_La_Moo_Moo_Full.png" id="10_qff88"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_ptuav"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/eldritch_blast.tres" id="100_eldritch_blast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="101_fire_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="102_animal_friendship"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="103_arms_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="104_bane"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heat_metal.tres" id="105_heat_metal"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="106_hold_person"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="107_invisibility"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/glyph_of_warding.tres" id="108_glyph_of_warding"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="109_haste"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="110_hunger_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="115_immolation"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="116_insect_plague"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_ice.tres" id="117_investiture_of_ice"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="118_investiture_of_wind"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="119_mass_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="120_fire_storm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tsunami.tres" id="121_tsunami"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="900_18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="900_19"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="900_20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="900_21"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prismatic_spray.tres" id="900_22"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="900_23"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earthquake.tres" id="900_24"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/holy_aura.tres" id="900_25"]
 
 [sub_resource type="Resource" id="Resource_l0q3u"]
 script = ExtResource("2_e2oj0")
@@ -147,60 +147,60 @@ bonus_attaque = 23
 nb_attaques = 5
 degats = "1d10+10"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_nkgag"), ExtResource("3_533d2"), ExtResource("4_sqhsw"), ExtResource("5_mdlfc"), ExtResource("6_c0mln"), SubResource("Resource_8dtfy"), ExtResource("100_eldritch_blast"), ExtResource("101_fire_bolt"), ExtResource("102_animal_friendship"), ExtResource("103_arms_of_hadar"), ExtResource("104_bane"), ExtResource("105_heat_metal"), ExtResource("106_hold_person"), ExtResource("107_invisibility"), ExtResource("108_glyph_of_warding"), ExtResource("109_haste"), ExtResource("110_hunger_of_hadar"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster"), ExtResource("115_immolation"), ExtResource("116_insect_plague"), ExtResource("117_investiture_of_ice"), ExtResource("118_investiture_of_wind"), ExtResource("119_mass_suggestion"), ExtResource("120_fire_storm"), ExtResource("121_tsunami")])
+"capacites_innées" = Array[ExtResource("1_fayrm")]([SubResource("Resource_nkgag"), SubResource("Resource_8dtfy"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18"), ExtResource("900_19"), ExtResource("900_20"), ExtResource("900_21"), ExtResource("900_22"), ExtResource("900_23"), ExtResource("900_24"), ExtResource("900_25")])
 usages_max_capacites = {
+"bane": 1,
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"ray_of_enfeeblement": 1,
+"silence": 1,
+"aganazzar_s_scorcher": 1,
+"fireball": 1,
+"haste": 1,
+"slow": 1,
+"stoneskin": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1,
+"cloudkill": 1,
+"dominate_person": 1,
+"hold_monster": 1,
+"disintegrate": 1,
+"create_undead": 1,
+"otiluke_s_freezing_sphere": 1,
 "delayed_blast_fireball": 1,
 "finger_of_death": 1,
+"prismatic_spray": 1,
 "abi_dalzim_s_horrid_wilting": 1,
 "earthquake": 1,
-"animal_friendship": 1,
-"arms_of_hadar": 1,
-"bane": 1,
-"heat_metal": 1,
-"hold_person": 1,
-"invisibility": 1,
-"glyph_of_warding": 1,
-"haste": 1,
-"hunger_of_hadar": 1,
-"dimension_door": 1,
-"dominate_beast": 1,
-"evard_s_black_tentacles": 1,
-"hold_monster": 1,
-"immolation": 1,
-"insect_plague": 1,
-"investiture_of_ice": 1,
-"investiture_of_wind": 1,
-"mass_suggestion": 1,
-"fire_storm": 1,
-"tsunami": 1
+"holy_aura": 1
 }
 cout_capacites = {
+"sacred_flame": 4,
+"fire_bolt": 4,
+"bane": 6,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"ray_of_enfeeblement": 6,
+"silence": 6,
+"aganazzar_s_scorcher": 6,
+"fireball": 6,
+"haste": 6,
+"slow": 6,
+"stoneskin": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6,
+"cloudkill": 6,
+"dominate_person": 6,
+"hold_monster": 6,
+"disintegrate": 6,
+"create_undead": 6,
+"otiluke_s_freezing_sphere": 6,
 "delayed_blast_fireball": 6,
 "finger_of_death": 6,
+"prismatic_spray": 6,
 "abi_dalzim_s_horrid_wilting": 6,
 "earthquake": 6,
-"eldritch_blast": 4,
-"fire_bolt": 4,
-"animal_friendship": 6,
-"arms_of_hadar": 6,
-"bane": 6,
-"heat_metal": 6,
-"hold_person": 6,
-"invisibility": 6,
-"glyph_of_warding": 6,
-"haste": 6,
-"hunger_of_hadar": 6,
-"dimension_door": 6,
-"dominate_beast": 6,
-"evard_s_black_tentacles": 6,
-"hold_monster": 6,
-"immolation": 6,
-"insect_plague": 6,
-"investiture_of_ice": 6,
-"investiture_of_wind": 6,
-"mass_suggestion": 6,
-"fire_storm": 6,
-"tsunami": 6
+"holy_aura": 6
 }
 xp_donnee = 790401
 ai_bit = 75

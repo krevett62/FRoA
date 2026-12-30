@@ -11,6 +11,7 @@ formule = "8d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 sauvegarde = 2
 si_reussite = 2

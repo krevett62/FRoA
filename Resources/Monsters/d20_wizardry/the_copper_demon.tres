@@ -2,28 +2,28 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_20cvq"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_yid6c"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="3_swnx8"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="4_eds6x"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ri7jp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_lel61"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_respk"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/The_Copper_Demon.png" id="8_awurl"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_3tvnd"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="100_ray_of_frost"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="101_sacred_flame"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="102_cure_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="103_dissonant_whispers"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earth_tremor.tres" id="104_earth_tremor"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="105_silence"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/snilloc_s_snowball_swarm.tres" id="106_snilloc_s_snowball_swarm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/spike_growth.tres" id="107_spike_growth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bestow_curse.tres" id="108_bestow_curse"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="109_blinding_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="110_call_lightning"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="900_16"]
 
 [sub_resource type="Resource" id="Resource_uoj0v"]
 script = ExtResource("2_yid6c")
@@ -105,42 +105,42 @@ bonus_attaque = 6
 nb_attaques = 3
 degats = "2d12+8"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_20cvq")]([SubResource("Resource_u3qiy"), SubResource("Resource_3wgmt"), ExtResource("3_swnx8"), ExtResource("4_eds6x"), SubResource("Resource_rjko3"), ExtResource("100_ray_of_frost"), ExtResource("101_sacred_flame"), ExtResource("102_cure_wounds"), ExtResource("103_dissonant_whispers"), ExtResource("104_earth_tremor"), ExtResource("105_silence"), ExtResource("106_snilloc_s_snowball_swarm"), ExtResource("107_spike_growth"), ExtResource("108_bestow_curse"), ExtResource("109_blinding_smite"), ExtResource("110_call_lightning"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold")])
+"capacites_innées" = Array[ExtResource("1_20cvq")]([SubResource("Resource_u3qiy"), SubResource("Resource_3wgmt"), SubResource("Resource_rjko3"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16")])
 usages_max_capacites = {
-"banishing_smite": 1,
-"bigby_s_hand": 1,
-"cure_wounds": 1,
-"dissonant_whispers": 1,
-"earth_tremor": 1,
-"silence": 1,
-"snilloc_s_snowball_swarm": 1,
-"spike_growth": 1,
-"bestow_curse": 1,
-"blinding_smite": 1,
-"call_lightning": 1,
-"stoneskin": 1,
-"storm_sphere": 1,
+"burning_hands": 1,
+"ice_knife": 1,
+"sleep": 1,
+"invisibility": 1,
+"aganazzar_s_scorcher": 1,
+"blindness_deafness": 1,
+"fear": 1,
+"flame_arrows": 1,
+"lightning_bolt": 1,
 "vitriolic_sphere": 1,
-"cone_of_cold": 1
+"wall_of_fire": 1,
+"confusion": 1,
+"hold_monster": 1,
+"cone_of_cold": 1,
+"cloudkill": 1
 }
 cout_capacites = {
-"banishing_smite": 6,
-"bigby_s_hand": 6,
-"ray_of_frost": 4,
-"sacred_flame": 4,
-"cure_wounds": 6,
-"dissonant_whispers": 6,
-"earth_tremor": 6,
-"silence": 6,
-"snilloc_s_snowball_swarm": 6,
-"spike_growth": 6,
-"bestow_curse": 6,
-"blinding_smite": 6,
-"call_lightning": 6,
-"stoneskin": 6,
-"storm_sphere": 6,
+"fire_bolt": 4,
+"acid_splash": 4,
+"burning_hands": 6,
+"ice_knife": 6,
+"sleep": 6,
+"invisibility": 6,
+"aganazzar_s_scorcher": 6,
+"blindness_deafness": 6,
+"fear": 6,
+"flame_arrows": 6,
+"lightning_bolt": 6,
 "vitriolic_sphere": 6,
-"cone_of_cold": 6
+"wall_of_fire": 6,
+"confusion": 6,
+"hold_monster": 6,
+"cone_of_cold": 6,
+"cloudkill": 6
 }
 xp_donnee = 36348
 ai_bit = 75

@@ -2,19 +2,18 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_sarlp"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_oh2uu"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_pfdhs"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_ap6fs"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_6ijd1"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_soro1"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_j4sx4"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Amazon.png" id="8_uk66i"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_m2dfx"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="100_fire_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/frostbite.tres" id="101_frostbite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="102_charm_person"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="103_chromatic_orb"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="104_color_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="105_calm_emotions"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_6"]
 
 [sub_resource type="Resource" id="Resource_lusgh"]
 script = ExtResource("2_oh2uu")
@@ -55,24 +54,23 @@ bonus_attaque = 4
 nb_attaques = 2
 degats = "1d4+1"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_sarlp")]([SubResource("Resource_gn6eu"), ExtResource("3_pfdhs"), ExtResource("4_ap6fs"), ExtResource("100_fire_bolt"), ExtResource("101_frostbite"), ExtResource("102_charm_person"), ExtResource("103_chromatic_orb"), ExtResource("104_color_spray"), ExtResource("105_calm_emotions")])
+"capacites_innées" = Array[ExtResource("1_sarlp")]([SubResource("Resource_gn6eu"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6")])
 usages_max_capacites = {
-"aganazzar_s_scorcher": 1,
-"alter_self": 1,
-"charm_person": 1,
-"chromatic_orb": 1,
-"color_spray": 1,
-"calm_emotions": 1
+"bane": 1,
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"ray_of_enfeeblement": 1,
+"silence": 1,
+"blindness_deafness": 1
 }
 cout_capacites = {
-"aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"fire_bolt": 4,
-"frostbite": 4,
-"charm_person": 6,
-"chromatic_orb": 6,
-"color_spray": 6,
-"calm_emotions": 6
+"sacred_flame": 4,
+"bane": 6,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"ray_of_enfeeblement": 6,
+"silence": 6,
+"blindness_deafness": 6
 }
 xp_donnee = 828
 ai_bit = 75

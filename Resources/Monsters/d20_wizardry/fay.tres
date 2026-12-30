@@ -2,28 +2,27 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v4lqn"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_ii2cl"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="3_6x5nv"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="4_8shpw"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_s54yg"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_s6ccu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_7i1sf"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Fay.png" id="8_b6qlc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_8twg4"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="100_sacred_flame"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shocking_grasp.tres" id="101_shocking_grasp"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="102_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="103_shield_of_faith"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="104_sleep"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="105_web"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="106_aganazzar_s_scorcher"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="107_alter_self"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="108_blinding_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="109_call_lightning"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/crusader_s_mantle.tres" id="110_crusader_s_mantle"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="111_stoneskin"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="112_storm_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="113_vitriolic_sphere"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="114_cone_of_cold"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_person.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/death_ward.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="900_15"]
 
 [sub_resource type="Resource" id="Resource_77m15"]
 script = ExtResource("2_ii2cl")
@@ -86,42 +85,41 @@ pv_max = 56
 bonus_attaque = 7
 degats = "1d4+1"
 type_effet = 8
-"capacites_innées" = Array[ExtResource("1_v4lqn")]([SubResource("Resource_afw0g"), ExtResource("3_6x5nv"), ExtResource("4_8shpw"), SubResource("Resource_82c7p"), ExtResource("100_sacred_flame"), ExtResource("101_shocking_grasp"), ExtResource("102_shield"), ExtResource("103_shield_of_faith"), ExtResource("104_sleep"), ExtResource("105_web"), ExtResource("106_aganazzar_s_scorcher"), ExtResource("107_alter_self"), ExtResource("108_blinding_smite"), ExtResource("109_call_lightning"), ExtResource("110_crusader_s_mantle"), ExtResource("111_stoneskin"), ExtResource("112_storm_sphere"), ExtResource("113_vitriolic_sphere"), ExtResource("114_cone_of_cold")])
+"capacites_innées" = Array[ExtResource("1_v4lqn")]([SubResource("Resource_afw0g"), SubResource("Resource_82c7p"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15")])
 usages_max_capacites = {
-"banishing_smite": 1,
-"bigby_s_hand": 1,
-"shield": 1,
+"guiding_bolt": 1,
 "shield_of_faith": 1,
-"sleep": 1,
-"web": 1,
-"aganazzar_s_scorcher": 1,
-"alter_self": 1,
-"blinding_smite": 1,
-"call_lightning": 1,
-"crusader_s_mantle": 1,
+"bless": 1,
+"blindness_deafness": 1,
+"flaming_sphere": 1,
+"hold_person": 1,
+"dispel_magic": 1,
+"vampiric_touch": 1,
+"animate_dead": 1,
 "stoneskin": 1,
-"storm_sphere": 1,
-"vitriolic_sphere": 1,
-"cone_of_cold": 1
+"death_ward": 1,
+"blight": 1,
+"contagion": 1,
+"dominate_person": 1,
+"mass_cure_wounds": 1
 }
 cout_capacites = {
-"banishing_smite": 6,
-"bigby_s_hand": 6,
 "sacred_flame": 4,
-"shocking_grasp": 4,
-"shield": 6,
+"guiding_bolt": 6,
 "shield_of_faith": 6,
-"sleep": 6,
-"web": 6,
-"aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"blinding_smite": 6,
-"call_lightning": 6,
-"crusader_s_mantle": 6,
+"bless": 6,
+"blindness_deafness": 6,
+"flaming_sphere": 6,
+"hold_person": 6,
+"dispel_magic": 6,
+"vampiric_touch": 6,
+"animate_dead": 6,
 "stoneskin": 6,
-"storm_sphere": 6,
-"vitriolic_sphere": 6,
-"cone_of_cold": 6
+"death_ward": 6,
+"blight": 6,
+"contagion": 6,
+"dominate_person": 6,
+"mass_cure_wounds": 6
 }
 xp_donnee = 18762
 ai_bit = 100

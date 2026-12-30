@@ -3,6 +3,18 @@
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_ucd4a"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_a1dde"]
 
+[sub_resource type="Resource" id="Resource_antimagie"]
+script = ExtResource("1_ucd4a")
+type = 19
+formule = "0"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray("spell")
+categories_dispel = PackedStringArray()
+duree_type = 2
+duree_tours = 1
+
 [resource]
 script = ExtResource("2_a1dde")
 id = "antimagic_field"
@@ -27,9 +39,11 @@ Magical Travel: Teleportation and planar travel fail to work in the sphere, whet
 Creatures and Objects: A creature or object summoned or created by magic temporarily winks out of existence in the sphere. Such a creature instantly reappears once the space the creature occupied is no longer within the sphere.
 
 Dispel Magic: Spells and magical effects such as dispel magic have no effect on the sphere. Likewise, the spheres created by different antimagic field spells don't nullify each other."
-unused_placeholder = true
 niveau_slot = 8
-
+cible = 6
+no_attack = true
 portee = 1
+effets = Array[ExtResource("1_ucd4a")]([SubResource("Resource_antimagie")])
 forme_de_zone = 5
 taille_de_zone = 2
+cible_plateau = 6

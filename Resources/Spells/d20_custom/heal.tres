@@ -1,10 +1,25 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_21xly"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_f0ld3"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="Sub_heal_soin"]
+script = ExtResource("1_eff")
+type = 1
+formule = "70"
+slot_scaling = 1
+slot_strength = "10"
+categories_dispel = PackedStringArray()
+
+[sub_resource type="Resource" id="Sub_heal_delivrance"]
+script = ExtResource("1_eff")
+type = 18
+formule = "0"
+statuts_leves = PackedStringArray("blind", "disease", "disease_con")
+categories_dispel = PackedStringArray()
 
 [resource]
-script = ExtResource("2_f0ld3")
+script = ExtResource("2_cap")
 id = "heal"
 nom = "Heal"
 classes = Array[int]([3, 12])
@@ -13,7 +28,10 @@ description = "École : Evocation   —   Incantation : 1 action   —   Portée
 Choose a creature that you can see within range. A surge of positive energy washes through the creature, causing it to regain 70 hit points. The spell also ends blindness, deafness, and any diseases affecting the target. This spell has no effect on constructs or undead.
 
 At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, the amount of healing increases by 10 for each slot level above 6th."
-unused_placeholder = true
 niveau_slot = 6
-
+cible = 1
+effets = Array[ExtResource("1_eff")]([SubResource("Sub_heal_soin"), SubResource("Sub_heal_delivrance")])
+no_attack = true
+sort_de_camp = true
 range_squares = 6
+cible_plateau = 1

@@ -2,29 +2,28 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_v5dcr"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_8p6od"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="3_ne8jr"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="4_7cw4t"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="5_d1xk1"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="6_32kqc"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_ekqhi"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_fo1xw"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_q26ei"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Yomama.png" id="10_warh2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_k32nf"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="102_color_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="103_cure_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="104_dissonant_whispers"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="105_blur"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/branding_smite.tres" id="106_branding_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/calm_emotions.tres" id="107_calm_emotions"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="108_lightning_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="109_mass_healing_word"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="110_meld_into_stone"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="111_staggering_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="112_stoneskin"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/storm_sphere.tres" id="113_storm_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_restoration.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="900_16"]
 
 [sub_resource type="Resource" id="Resource_n7s6i"]
 script = ExtResource("2_8p6od")
@@ -65,44 +64,42 @@ bonus_attaque = 7
 nb_attaques = 2
 degats = "1d5+2"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_v5dcr")]([SubResource("Resource_1mm87"), ExtResource("3_ne8jr"), ExtResource("4_7cw4t"), ExtResource("5_d1xk1"), ExtResource("6_32kqc"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_color_spray"), ExtResource("103_cure_wounds"), ExtResource("104_dissonant_whispers"), ExtResource("105_blur"), ExtResource("106_branding_smite"), ExtResource("107_calm_emotions"), ExtResource("108_lightning_bolt"), ExtResource("109_mass_healing_word"), ExtResource("110_meld_into_stone"), ExtResource("111_staggering_smite"), ExtResource("112_stoneskin"), ExtResource("113_storm_sphere")])
+"capacites_innées" = Array[ExtResource("1_v5dcr")]([SubResource("Resource_1mm87"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16")])
 usages_max_capacites = {
-"banishing_smite": 1,
-"bigby_s_hand": 1,
-"cloudkill": 1,
-"cone_of_cold": 1,
-"color_spray": 1,
+"bane": 1,
 "cure_wounds": 1,
-"dissonant_whispers": 1,
-"blur": 1,
-"branding_smite": 1,
-"calm_emotions": 1,
-"lightning_bolt": 1,
-"mass_healing_word": 1,
-"meld_into_stone": 1,
-"staggering_smite": 1,
+"guiding_bolt": 1,
+"melf_s_acid_arrow": 1,
+"scorching_ray": 1,
+"invisibility": 1,
+"fireball": 1,
+"haste": 1,
+"slow": 1,
+"fire_shield": 1,
+"ice_storm": 1,
 "stoneskin": 1,
-"storm_sphere": 1
+"mass_cure_wounds": 1,
+"greater_restoration": 1,
+"cone_of_cold": 1
 }
 cout_capacites = {
-"banishing_smite": 6,
-"bigby_s_hand": 6,
-"cloudkill": 6,
-"cone_of_cold": 6,
-"vicious_mockery": 4,
-"acid_splash": 4,
-"color_spray": 6,
+"sacred_flame": 4,
+"fire_bolt": 4,
+"bane": 6,
 "cure_wounds": 6,
-"dissonant_whispers": 6,
-"blur": 6,
-"branding_smite": 6,
-"calm_emotions": 6,
-"lightning_bolt": 6,
-"mass_healing_word": 6,
-"meld_into_stone": 6,
-"staggering_smite": 6,
+"guiding_bolt": 6,
+"melf_s_acid_arrow": 6,
+"scorching_ray": 6,
+"invisibility": 6,
+"fireball": 6,
+"haste": 6,
+"slow": 6,
+"fire_shield": 6,
+"ice_storm": 6,
 "stoneskin": 6,
-"storm_sphere": 6
+"mass_cure_wounds": 6,
+"greater_restoration": 6,
+"cone_of_cold": 6
 }
 xp_donnee = 3124
 ai_bit = 100

@@ -11,6 +11,7 @@ formule = "0"
 statuts_infliges = PackedStringArray("paralysis")
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 sauvegarde = 3
 si_reussite = 1
@@ -21,13 +22,13 @@ duree_tours = 10
 script = ExtResource("2_16h44")
 id = "hold_monster"
 nom = "Hold Monster"
-classes = Array[int]([2, 7, 13, 93])
-sous_classes = Array[String](["arcane_trickster", "vengeance", "war"])
 description = "École : Enchantment   —   Incantation : 1 action   —   Portée : 90 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (a small, straight piece of iron)
 
 Choose a creature that you can see within range. The target must succeed on a Wisdom saving throw or be paralyzed for the duration. This spell has no effect on undead. At the end of each of its turns, the target can make another Wisdom saving throw. On a success, the spell ends on the target.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, you can target on additional creature for each slot level above 5th. The creatures must be within 30 feet of each other when you target them."
+classes = Array[int]([2, 7, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "vengeance", "war"])
 niveau_slot = 5
 cible = 2
 effets = Array[ExtResource("1_tthvy")]([SubResource("Resource_ziva_etat")])

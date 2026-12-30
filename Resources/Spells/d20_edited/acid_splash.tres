@@ -10,6 +10,7 @@ type_degats = 5
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 level_scaling = 6
 level_scaling_offset = 5
 categories_dispel = PackedStringArray()
@@ -20,14 +21,14 @@ si_reussite = 1
 script = ExtResource("2_nttx5")
 id = "acid_splash"
 nom = "Acid Splash"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You hurl a bubble of acid. Choose one creature within range, or choose two creatures within range that are within 5 feet of each other. A target must succeed on a Dexterity saving throw or take 1d6 acid damage.
 
 This spells damage increases by 1d6 when you reach 5th Level (2d6), 11th level (3d6) and 17th level (4d6)."
 cost = 4
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 niveau_slot = 0
 effets = Array[ExtResource("1_6bw8j")]([SubResource("Resource_d173d")])
 no_attack = true

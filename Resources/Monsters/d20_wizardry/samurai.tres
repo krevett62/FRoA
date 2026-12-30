@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_mjos6"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_f7s41"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_4idds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_8ypmd"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_a1678"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_0isi2"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_jg1iw"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl5_Samurai.png" id="8_t5j7o"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_mmm5x"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dissonant_whispers.tres" id="102_dissonant_whispers"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earth_tremor.tres" id="103_earth_tremor"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ensnaring_strike.tres" id="104_ensnaring_strike"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="105_melf_s_acid_arrow"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_7"]
 
 [sub_resource type="Resource" id="Resource_0ntlm"]
 script = ExtResource("2_f7s41")
@@ -55,23 +55,23 @@ bonus_attaque = 4
 nb_attaques = 2
 degats = "1d6+2"
 type_effet = 0
-"capacites_innées" = Array[ExtResource("1_mjos6")]([SubResource("Resource_j5qso"), ExtResource("3_4idds"), ExtResource("4_8ypmd"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_dissonant_whispers"), ExtResource("103_earth_tremor"), ExtResource("104_ensnaring_strike"), ExtResource("105_melf_s_acid_arrow")])
+"capacites_innées" = Array[ExtResource("1_mjos6")]([SubResource("Resource_j5qso"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7")])
 usages_max_capacites = {
+"ice_knife": 1,
+"sleep": 1,
+"mage_armor": 1,
 "aganazzar_s_scorcher": 1,
-"alter_self": 1,
-"dissonant_whispers": 1,
-"earth_tremor": 1,
-"ensnaring_strike": 1,
+"blindness_deafness": 1,
 "melf_s_acid_arrow": 1
 }
 cout_capacites = {
+"poison_spray": 4,
+"fire_bolt": 4,
+"ice_knife": 6,
+"sleep": 6,
+"mage_armor": 6,
 "aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"booming_blade": 4,
-"chill_touch": 4,
-"dissonant_whispers": 6,
-"earth_tremor": 6,
-"ensnaring_strike": 6,
+"blindness_deafness": 6,
 "melf_s_acid_arrow": 6
 }
 xp_donnee = 1092

@@ -11,6 +11,7 @@ formule = "5d8"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d8"
 categories_dispel = PackedStringArray()
@@ -23,8 +24,6 @@ duree_tours = 100
 script = ExtResource("2_hh2ru")
 id = "cloudkill"
 nom = "Cloudkill"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["death", "underdark"])
 description = "École : Conjuration   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 10 minutes   —   Composantes : V, S
 
 You create a 20-foot-radius sphere of poisonous, yellow-green fog centered on a point you choose within range. The fog spreads around corners. It lasts for the duration or until strong wind disperses the fog, ending the spell. Its area is heavily obscured.
@@ -34,6 +33,8 @@ When a creature enters the spell's area for the first time on a turn or starts i
 The fog moves 10 feet away from you at the start of each of your turns, rolling along the surface of the ground. The vapors, being heavier than air, sink to the lowest level of the land, even pouring down openings. At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d8 for each slot level above 5th.
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 5th."
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["death", "underdark"])
 niveau_slot = 5
 effets = Array[ExtResource("1_1shxi")]([SubResource("Resource_hvjla")])
 no_attack = true

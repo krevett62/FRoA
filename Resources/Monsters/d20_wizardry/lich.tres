@@ -1,34 +1,39 @@
-[gd_resource type="Resource" script_class="FicheEntite" format=3]
+[gd_resource type="Resource" script_class="FicheEntite" format=3 uid="uid://bpo37vx1embwk"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_o108u"]
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0ubme"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/banishing_smite.tres" id="3_tbmdt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="4_qwejx"]
-[ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_xav4t"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_wrkix"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_huu6o"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lich.png" id="8_okjbg"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_d2yw7"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="102_animal_friendship"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="103_arms_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bane.tres" id="104_bane"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="105_web"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="106_aganazzar_s_scorcher"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="107_alter_self"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_arrow.tres" id="108_lightning_arrow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="109_lightning_bolt"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_healing_word.tres" id="110_mass_healing_word"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="112_dominate_beast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="113_evard_s_black_tentacles"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="114_hold_monster"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_o108u"]
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_0ubme"]
+[ext_resource type="Script" uid="uid://cxvdhd7e5smfg" path="res://Engine/fiches/effet_conditionnel.gd" id="3_bmm7u"]
+[ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_xav4t"]
+[ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_wrkix"]
+[ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_huu6o"]
+[ext_resource type="Texture2D" uid="uid://dot7oaqf3g8v8" path="res://Assets/Sprites/Monsters/Wizardry/Lich.png" id="8_okjbg"]
+[ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_d2yw7"]
+[ext_resource type="Resource" uid="uid://d05g1u3db2uao" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_0"]
+[ext_resource type="Resource" uid="uid://hivper1urwqf" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_1"]
+[ext_resource type="Resource" uid="uid://ccwsblt7qf2yq" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_2"]
+[ext_resource type="Resource" uid="uid://dalq1k5aha6jn" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_3"]
+[ext_resource type="Resource" uid="uid://6ntg6y2mks2o" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_4"]
+[ext_resource type="Resource" uid="uid://djtt8cbwtbh8t" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_5"]
+[ext_resource type="Resource" uid="uid://b8esj3iwbbpxq" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_6"]
+[ext_resource type="Resource" uid="uid://boytpconupd3m" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_7"]
+[ext_resource type="Resource" uid="uid://dm04bdiwhjfp7" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="900_8"]
+[ext_resource type="Resource" uid="uid://g5xxqkatfg22" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="900_9"]
+[ext_resource type="Resource" uid="uid://b67i6diaix361" path="res://Resources/Spells/d20_edited/fireball.tres" id="900_10"]
+[ext_resource type="Resource" uid="uid://dergoboedxkmq" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="900_11"]
+[ext_resource type="Resource" uid="uid://posjm3l5qala" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_12"]
+[ext_resource type="Resource" uid="uid://0gmijjebqi4k" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="900_13"]
+[ext_resource type="Resource" uid="uid://cto6c1lqvy6c0" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="900_14"]
+[ext_resource type="Resource" uid="uid://dv6rm7ogexi5m" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="900_15"]
+[ext_resource type="Resource" uid="uid://cfrped2oq08xd" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="900_16"]
 
 [sub_resource type="Resource" id="Resource_x4sts"]
 script = ExtResource("2_0ubme")
 type_degats = 10
 formule = "1d10+0"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_gmw7q"]
@@ -37,6 +42,9 @@ type = 7
 formule = "0"
 chance = 30
 statuts_infliges = PackedStringArray("paralysis")
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [sub_resource type="Resource" id="Resource_dgsol"]
@@ -47,9 +55,9 @@ categorie = "Compétence"
 cost = 4
 cible = 2
 portee = 1
-range_squares = 1
 effets_hit = Array[ExtResource("2_0ubme")]([SubResource("Resource_x4sts"), SubResource("Resource_gmw7q")])
 basic_attack = true
+range_squares = 1
 
 [resource]
 script = ExtResource("7_huu6o")
@@ -74,42 +82,42 @@ pv_max = 59
 bonus_attaque = 9
 degats = "1d10+0"
 type_effet = 10
-"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_dgsol"), ExtResource("3_tbmdt"), ExtResource("4_qwejx"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_animal_friendship"), ExtResource("103_arms_of_hadar"), ExtResource("104_bane"), ExtResource("105_web"), ExtResource("106_aganazzar_s_scorcher"), ExtResource("107_alter_self"), ExtResource("108_lightning_arrow"), ExtResource("109_lightning_bolt"), ExtResource("110_mass_healing_word"), ExtResource("111_dimension_door"), ExtResource("112_dominate_beast"), ExtResource("113_evard_s_black_tentacles"), ExtResource("114_hold_monster")])
-usages_max_capacites = {
-"banishing_smite": 1,
-"bigby_s_hand": 1,
-"animal_friendship": 1,
-"arms_of_hadar": 1,
-"bane": 1,
-"web": 1,
-"aganazzar_s_scorcher": 1,
-"alter_self": 1,
-"lightning_arrow": 1,
+"capacites_innées" = Array[ExtResource("1_o108u")]([SubResource("Resource_dgsol"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16")])
+usages_max_capacites = Dictionary[String, int]({
+"burning_hands": 1,
+"cloudkill": 1,
+"cone_of_cold": 1,
+"confusion": 1,
+"dominate_person": 1,
+"fire_shield": 1,
+"fireball": 1,
+"flame_arrows": 1,
+"invisibility": 1,
 "lightning_bolt": 1,
-"mass_healing_word": 1,
-"dimension_door": 1,
-"dominate_beast": 1,
-"evard_s_black_tentacles": 1,
-"hold_monster": 1
-}
-cout_capacites = {
-"banishing_smite": 6,
-"bigby_s_hand": 6,
-"thorn_whip": 4,
-"thunderclap": 4,
-"animal_friendship": 6,
-"arms_of_hadar": 6,
-"bane": 6,
-"web": 6,
-"aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"lightning_arrow": 6,
+"mage_armor": 1,
+"magic_missile": 1,
+"melf_s_acid_arrow": 1,
+"scorching_ray": 1,
+"wall_of_fire": 1
+})
+cout_capacites = Dictionary[String, int]({
+"acid_splash": 4,
+"burning_hands": 6,
+"cloudkill": 6,
+"cone_of_cold": 6,
+"confusion": 6,
+"dominate_person": 6,
+"fire_shield": 6,
+"fireball": 6,
+"flame_arrows": 6,
+"invisibility": 6,
 "lightning_bolt": 6,
-"mass_healing_word": 6,
-"dimension_door": 6,
-"dominate_beast": 6,
-"evard_s_black_tentacles": 6,
-"hold_monster": 6
-}
+"mage_armor": 6,
+"magic_missile": 6,
+"melf_s_acid_arrow": 6,
+"ray_of_frost": 4,
+"scorching_ray": 6,
+"wall_of_fire": 6
+})
 xp_donnee = 10192
 ai_bit = 75

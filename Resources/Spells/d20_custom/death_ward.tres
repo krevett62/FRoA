@@ -1,10 +1,19 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_weeex"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_pqpsw"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+
+[sub_resource type="Resource" id="Sub_death_ward"]
+script = ExtResource("1_eff")
+type = 7
+formule = "0"
+statuts_infliges = PackedStringArray("plot")
+categories_dispel = PackedStringArray()
+duree_type = 2
+duree_tours = 8
 
 [resource]
-script = ExtResource("2_pqpsw")
+script = ExtResource("2_cap")
 id = "death_ward"
 nom = "Death Ward"
 classes = Array[int]([32, 3, 5])
@@ -12,8 +21,11 @@ sous_classes = Array[String](["death", "life", "undying"])
 description = "École : Abjuration   —   Incantation : 1 action   —   Portée : Touch   —   Durée : 8 hours   —   Composantes : V, S
 
 You touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 hit points as a result of taking damage, the target instead drops to 1 hit point, and the spell ends. If the spell is still in effect when the target is subjected to an effect that would kill it instantaneously without dealing damage, that effect is instead negated against the target, and the spells ends."
-unused_placeholder = true
 niveau_slot = 4
-
+cible = 1
 portee = 1
+effets = Array[ExtResource("1_eff")]([SubResource("Sub_death_ward")])
+no_attack = true
+sort_de_camp = true
 range_squares = 1
+cible_plateau = 1

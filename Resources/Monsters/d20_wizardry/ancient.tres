@@ -2,31 +2,30 @@
 
 [ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="1_s1pcf"]
 [ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="2_12rnq"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blade_barrier.tres" id="3_osp4f"]
-[ext_resource type="Resource" uid="uid://5e8if4bitry1" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="4_h8eiw"]
 [ext_resource type="Texture2D" uid="uid://dyf2tlsdgaykh" path="res://Assets/Icons/icon.svg" id="5_w1mck"]
 [ext_resource type="Script" uid="uid://dohakb26uyrrx" path="res://Engine/fiches/fiche_item.gd" id="6_gq5u4"]
 [ext_resource type="Script" uid="uid://bxgmbrtlw7aol" path="res://Engine/fiches/fiche_entite.gd" id="7_qfpcl"]
 [ext_resource type="Texture2D" uid="uid://cyfep24tlryqr" path="res://Assets/Sprites/Monsters/Wizardry/Werdna.png" id="8_22gl4"]
 [ext_resource type="Script" uid="uid://c3l88ifpux1mr" path="res://Engine/fiches/fiche_tresor.gd" id="9_2abgi"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vicious_mockery.tres" id="100_vicious_mockery"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="101_acid_splash"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/heroism.tres" id="102_heroism"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hex.tres" id="103_hex"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="104_ice_knife"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="105_alter_self"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="106_blindness_deafness"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blur.tres" id="107_blur"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="108_haste"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hunger_of_hadar.tres" id="109_hunger_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hypnotic_pattern.tres" id="110_hypnotic_pattern"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_beast.tres" id="111_dominate_beast"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/evard_s_black_tentacles.tres" id="112_evard_s_black_tentacles"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="113_fire_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/immolation.tres" id="114_immolation"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/insect_plague.tres" id="115_insect_plague"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="116_maelstrom"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sunbeam.tres" id="117_sunbeam"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_restoration.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heal.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/harm.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/planar_ally.tres" id="900_18"]
 
 [sub_resource type="Resource" id="Resource_dwvts"]
 script = ExtResource("2_12rnq")
@@ -67,48 +66,47 @@ bonus_attaque = 7
 nb_attaques = 2
 degats = "1d6+0"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_s1pcf")]([SubResource("Resource_lncqk"), ExtResource("3_osp4f"), ExtResource("4_h8eiw"), ExtResource("100_vicious_mockery"), ExtResource("101_acid_splash"), ExtResource("102_heroism"), ExtResource("103_hex"), ExtResource("104_ice_knife"), ExtResource("105_alter_self"), ExtResource("106_blindness_deafness"), ExtResource("107_blur"), ExtResource("108_haste"), ExtResource("109_hunger_of_hadar"), ExtResource("110_hypnotic_pattern"), ExtResource("111_dominate_beast"), ExtResource("112_evard_s_black_tentacles"), ExtResource("113_fire_shield"), ExtResource("114_immolation"), ExtResource("115_insect_plague"), ExtResource("116_maelstrom"), ExtResource("117_sunbeam")])
+"capacites_innées" = Array[ExtResource("1_s1pcf")]([SubResource("Resource_lncqk"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18")])
 usages_max_capacites = {
-"blade_barrier": 1,
-"chain_lightning": 1,
-"heroism": 1,
-"hex": 1,
-"ice_knife": 1,
-"alter_self": 1,
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"shield_of_faith": 1,
+"silence": 1,
 "blindness_deafness": 1,
-"blur": 1,
-"haste": 1,
-"hunger_of_hadar": 1,
-"hypnotic_pattern": 1,
-"dominate_beast": 1,
-"evard_s_black_tentacles": 1,
-"fire_shield": 1,
-"immolation": 1,
-"insect_plague": 1,
-"maelstrom": 1,
-"sunbeam": 1
+"flaming_sphere": 1,
+"animate_dead": 1,
+"call_lightning": 1,
+"dispel_magic": 1,
+"blight": 1,
+"confusion": 1,
+"stoneskin": 1,
+"mass_cure_wounds": 1,
+"greater_restoration": 1,
+"contagion": 1,
+"heal": 1,
+"harm": 1,
+"planar_ally": 1
 }
 cout_capacites = {
-"blade_barrier": 6,
-"chain_lightning": 6,
-"vicious_mockery": 4,
-"acid_splash": 4,
-"heroism": 6,
-"hex": 6,
-"ice_knife": 6,
-"alter_self": 6,
+"sacred_flame": 4,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"shield_of_faith": 6,
+"silence": 6,
 "blindness_deafness": 6,
-"blur": 6,
-"haste": 6,
-"hunger_of_hadar": 6,
-"hypnotic_pattern": 6,
-"dominate_beast": 6,
-"evard_s_black_tentacles": 6,
-"fire_shield": 6,
-"immolation": 6,
-"insect_plague": 6,
-"maelstrom": 6,
-"sunbeam": 6
+"flaming_sphere": 6,
+"animate_dead": 6,
+"call_lightning": 6,
+"dispel_magic": 6,
+"blight": 6,
+"confusion": 6,
+"stoneskin": 6,
+"mass_cure_wounds": 6,
+"greater_restoration": 6,
+"contagion": 6,
+"heal": 6,
+"harm": 6,
+"planar_ally": 6
 }
 xp_donnee = 3440
 ai_bit = 100

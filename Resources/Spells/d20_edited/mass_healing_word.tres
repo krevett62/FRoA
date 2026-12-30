@@ -11,6 +11,7 @@ formule = "1d4"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "1d4"
 categories_dispel = PackedStringArray()
@@ -19,12 +20,12 @@ categories_dispel = PackedStringArray()
 script = ExtResource("2_u2l3j")
 id = "mass_healing_word"
 nom = "Mass Healing Word"
-type_action = 2
 description = "École : Evocation   —   Incantation : 1 bonus action   —   Portée : 60 feet   —   Durée : Instantaneous   —   Composantes : V
 
 As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs.
 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the healing increases by 1d4 for each slot level above 3rd."
+type_action = 2
 classes = Array[int]([3])
 niveau_slot = 3
 cible = 1

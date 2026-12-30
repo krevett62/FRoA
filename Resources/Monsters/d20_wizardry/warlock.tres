@@ -2,25 +2,25 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_2mtuv"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_hn5je"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="3_dr0ci"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/control_water.tres" id="4_ex8la"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_ghb13"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_13pkf"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_tqxnn"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl7_Mage.png" id="8_gp43g"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_cewpn"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/booming_blade.tres" id="100_booming_blade"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="101_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wrathful_smite.tres" id="102_wrathful_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/animal_friendship.tres" id="103_animal_friendship"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/arms_of_hadar.tres" id="104_arms_of_hadar"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mirror_image.tres" id="105_mirror_image"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/moonbeam.tres" id="106_moonbeam"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_force.tres" id="107_phantasmal_force"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stinking_cloud.tres" id="108_stinking_cloud"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tidal_wave.tres" id="109_tidal_wave"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="110_vampiric_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dimension_door.tres" id="111_dimension_door"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_bolt.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/haste.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="900_13"]
 
 [sub_resource type="Resource" id="Resource_s5hsw"]
 script = ExtResource("2_hn5je")
@@ -61,36 +61,36 @@ bonus_attaque = 5
 nb_attaques = 2
 degats = "1d4+1"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_2mtuv")]([SubResource("Resource_0avmb"), ExtResource("3_dr0ci"), ExtResource("4_ex8la"), ExtResource("100_booming_blade"), ExtResource("101_chill_touch"), ExtResource("102_wrathful_smite"), ExtResource("103_animal_friendship"), ExtResource("104_arms_of_hadar"), ExtResource("105_mirror_image"), ExtResource("106_moonbeam"), ExtResource("107_phantasmal_force"), ExtResource("108_stinking_cloud"), ExtResource("109_tidal_wave"), ExtResource("110_vampiric_touch"), ExtResource("111_dimension_door")])
+"capacites_innées" = Array[ExtResource("1_2mtuv")]([SubResource("Resource_0avmb"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13")])
 usages_max_capacites = {
-"blight": 1,
-"control_water": 1,
-"wrathful_smite": 1,
-"animal_friendship": 1,
-"arms_of_hadar": 1,
-"mirror_image": 1,
-"moonbeam": 1,
-"phantasmal_force": 1,
-"stinking_cloud": 1,
-"tidal_wave": 1,
-"vampiric_touch": 1,
-"dimension_door": 1
+"burning_hands": 1,
+"ice_knife": 1,
+"sleep": 1,
+"invisibility": 1,
+"aganazzar_s_scorcher": 1,
+"blindness_deafness": 1,
+"haste": 1,
+"slow": 1,
+"fear": 1,
+"ice_storm": 1,
+"stoneskin": 1,
+"vitriolic_sphere": 1
 }
 cout_capacites = {
-"blight": 6,
-"control_water": 6,
-"booming_blade": 4,
-"chill_touch": 4,
-"wrathful_smite": 6,
-"animal_friendship": 6,
-"arms_of_hadar": 6,
-"mirror_image": 6,
-"moonbeam": 6,
-"phantasmal_force": 6,
-"stinking_cloud": 6,
-"tidal_wave": 6,
-"vampiric_touch": 6,
-"dimension_door": 6
+"fire_bolt": 4,
+"acid_splash": 4,
+"burning_hands": 6,
+"ice_knife": 6,
+"sleep": 6,
+"invisibility": 6,
+"aganazzar_s_scorcher": 6,
+"blindness_deafness": 6,
+"haste": 6,
+"slow": 6,
+"fear": 6,
+"ice_storm": 6,
+"stoneskin": 6,
+"vitriolic_sphere": 6
 }
 xp_donnee = 1136
 ai_bit = 100

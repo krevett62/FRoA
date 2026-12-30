@@ -2545,7 +2545,17 @@ enum EffectTarget {
 	## `ActionsDeCombat.reinitialiser_le_tour` verse dans les réserves du tour. Ajoutées EN FIN
 	## d'énumération.
 	ACTIONS,
-	ACTIONS_MINEURES
+	ACTIONS_MINEURES,
+	## La FATIGUE ACCUMULÉE d'un personnage (`FicheEntite.fatigue`, voir `Fatigue`) : 0 = reposé,
+	## `GameConstants.FATIGUE_MAX` = à bout. C'est un COMPTEUR, pas une statistique : il ne s'additionne
+	## pas dans `get_stat_totale`, il s'écrit avec la porte unique `FicheEntite.ajouter_fatigue` (bornée,
+	## qui pose elle-même le palier correspondant).
+	##
+	## Cible d'effet : un `DAMAGE` l'AUGMENTE de sa formule (« 10 » = dix points de fatigue en plus), un
+	## `HEAL` la fait REDESCENDRE. L'effet suit la sauvegarde et les chances comme les autres, et un
+	## système qui ignore la fatigue (le d100, voir `Fatigue.est_geree`) ne bouge rien et ne dit rien.
+	## Ajoutée EN FIN d'énumération : l'index est sauvegardé dans les .tres et les parties.
+	FATIGUE
 }
 
 ## ==============================================================================
@@ -3821,6 +3831,7 @@ static func get_nom_cible_effet(cible: EffectTarget) -> String:
 		EffectTarget.DEGATS_CATEGORIE_ARME: return Traduction.texte("dégâts (par famille d'arme)")
 		EffectTarget.ACTIONS: return Traduction.texte("actions par tour")
 		EffectTarget.ACTIONS_MINEURES: return Traduction.texte("actions mineures par tour")
+		EffectTarget.FATIGUE: return Traduction.texte("fatigue")
 		_: return Traduction.texte("?")
 
 ## Met en forme un modificateur avec son signe : "+3", "-2", "+0"

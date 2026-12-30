@@ -2,35 +2,34 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_qu25m"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_0wmqh"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="3_mbevi"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="4_lc8jg"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="5_uoqam"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mordenkainen_s_sword.tres" id="6_2icao"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="7_splwu"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="8_rvvig"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="9_fno4m"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/The_Sorn.png" id="10_tlkwc"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="11_frmun"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thorn_whip.tres" id="100_thorn_whip"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/thunderclap.tres" id="101_thunderclap"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="102_bless"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="103_burning_hands"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/catapult.tres" id="104_catapult"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/suggestion.tres" id="105_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/web.tres" id="106_web"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="107_aganazzar_s_scorcher"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/meld_into_stone.tres" id="108_meld_into_stone"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_minute_meteors.tres" id="109_melf_s_minute_meteors"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/slow.tres" id="110_slow"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_shield.tres" id="111_fire_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_invisibility.tres" id="112_greater_invisibility"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_storm.tres" id="113_ice_storm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/maelstrom.tres" id="114_maelstrom"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="115_mass_cure_wounds"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/transmute_rock.tres" id="116_transmute_rock"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/investiture_of_wind.tres" id="117_investiture_of_wind"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_suggestion.tres" id="118_mass_suggestion"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="119_otiluke_s_freezing_sphere"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bless.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vampiric_touch.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/vitriolic_sphere.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/wall_of_fire.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/death_ward.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_person.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/hold_monster.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/create_undead.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/otiluke_s_freezing_sphere.tres" id="900_18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/globe_of_invulnerability.tres" id="900_19"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="900_20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/regenerate.tres" id="900_21"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/symbol.tres" id="900_22"]
 
 [sub_resource type="Resource" id="Resource_1p0ws"]
 script = ExtResource("2_0wmqh")
@@ -149,56 +148,54 @@ bonus_attaque = 13
 nb_attaques = 2
 degats = "1d36+4"
 type_effet = 8
-"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), ExtResource("3_mbevi"), ExtResource("4_lc8jg"), ExtResource("5_uoqam"), ExtResource("6_2icao"), SubResource("Resource_aryea"), ExtResource("100_thorn_whip"), ExtResource("101_thunderclap"), ExtResource("102_bless"), ExtResource("103_burning_hands"), ExtResource("104_catapult"), ExtResource("105_suggestion"), ExtResource("106_web"), ExtResource("107_aganazzar_s_scorcher"), ExtResource("108_meld_into_stone"), ExtResource("109_melf_s_minute_meteors"), ExtResource("110_slow"), ExtResource("111_fire_shield"), ExtResource("112_greater_invisibility"), ExtResource("113_ice_storm"), ExtResource("114_maelstrom"), ExtResource("115_mass_cure_wounds"), ExtResource("116_transmute_rock"), ExtResource("117_investiture_of_wind"), ExtResource("118_mass_suggestion"), ExtResource("119_otiluke_s_freezing_sphere")])
+"capacites_innées" = Array[ExtResource("1_qu25m")]([SubResource("Resource_h4551"), SubResource("Resource_y11xo"), SubResource("Resource_aryea"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18"), ExtResource("900_19"), ExtResource("900_20"), ExtResource("900_21"), ExtResource("900_22")])
 usages_max_capacites = {
-"delayed_blast_fireball": 1,
-"finger_of_death": 1,
-"fire_storm": 1,
-"mordenkainen_s_sword": 1,
+"ice_knife": 1,
+"sleep": 1,
 "bless": 1,
-"burning_hands": 1,
-"catapult": 1,
-"suggestion": 1,
-"web": 1,
-"aganazzar_s_scorcher": 1,
-"meld_into_stone": 1,
-"melf_s_minute_meteors": 1,
-"slow": 1,
-"fire_shield": 1,
-"greater_invisibility": 1,
-"ice_storm": 1,
-"maelstrom": 1,
-"mass_cure_wounds": 1,
-"transmute_rock": 1,
-"investiture_of_wind": 1,
-"mass_suggestion": 1,
-"otiluke_s_freezing_sphere": 1
+"blindness_deafness": 1,
+"melf_s_acid_arrow": 1,
+"scorching_ray": 1,
+"call_lightning": 1,
+"dispel_magic": 1,
+"vampiric_touch": 1,
+"vitriolic_sphere": 1,
+"wall_of_fire": 1,
+"death_ward": 1,
+"dominate_person": 1,
+"hold_monster": 1,
+"contagion": 1,
+"create_undead": 1,
+"otiluke_s_freezing_sphere": 1,
+"globe_of_invulnerability": 1,
+"fire_storm": 1,
+"regenerate": 1,
+"symbol": 1
 }
 cout_capacites = {
-"delayed_blast_fireball": 6,
-"finger_of_death": 6,
-"fire_storm": 6,
-"mordenkainen_s_sword": 6,
-"thorn_whip": 4,
-"thunderclap": 4,
+"acid_splash": 4,
+"ray_of_frost": 4,
+"ice_knife": 6,
+"sleep": 6,
 "bless": 6,
-"burning_hands": 6,
-"catapult": 6,
-"suggestion": 6,
-"web": 6,
-"aganazzar_s_scorcher": 6,
-"meld_into_stone": 6,
-"melf_s_minute_meteors": 6,
-"slow": 6,
-"fire_shield": 6,
-"greater_invisibility": 6,
-"ice_storm": 6,
-"maelstrom": 6,
-"mass_cure_wounds": 6,
-"transmute_rock": 6,
-"investiture_of_wind": 6,
-"mass_suggestion": 6,
-"otiluke_s_freezing_sphere": 6
+"blindness_deafness": 6,
+"melf_s_acid_arrow": 6,
+"scorching_ray": 6,
+"call_lightning": 6,
+"dispel_magic": 6,
+"vampiric_touch": 6,
+"vitriolic_sphere": 6,
+"wall_of_fire": 6,
+"death_ward": 6,
+"dominate_person": 6,
+"hold_monster": 6,
+"contagion": 6,
+"create_undead": 6,
+"otiluke_s_freezing_sphere": 6,
+"globe_of_invulnerability": 6,
+"fire_storm": 6,
+"regenerate": 6,
+"symbol": 6
 }
 xp_donnee = 98684
 ai_bit = 100

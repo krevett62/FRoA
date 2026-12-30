@@ -2,22 +2,22 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_73cla"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_4wtu5"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aura_of_vitality.tres" id="3_o5ltg"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blinding_smite.tres" id="4_mo6vq"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_l8epp"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_kn5sv"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_pw27o"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Shugenja.png" id="8_kwx1v"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_5gy8u"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="100_poison_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/produce_flame.tres" id="101_produce_flame"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earth_tremor.tres" id="102_earth_tremor"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ensnaring_strike.tres" id="103_ensnaring_strike"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/false_life.tres" id="104_false_life"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_force.tres" id="105_phantasmal_force"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prayer_of_healing.tres" id="106_prayer_of_healing"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="107_protection_from_poison"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="108_fear"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flame_arrows.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/lightning_bolt.tres" id="900_10"]
 
 [sub_resource type="Resource" id="Resource_8piv1"]
 script = ExtResource("2_4wtu5")
@@ -57,30 +57,30 @@ pv_max = 19
 bonus_attaque = 4
 degats = "1d4+1"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_73cla")]([SubResource("Resource_arc8r"), ExtResource("3_o5ltg"), ExtResource("4_mo6vq"), ExtResource("100_poison_spray"), ExtResource("101_produce_flame"), ExtResource("102_earth_tremor"), ExtResource("103_ensnaring_strike"), ExtResource("104_false_life"), ExtResource("105_phantasmal_force"), ExtResource("106_prayer_of_healing"), ExtResource("107_protection_from_poison"), ExtResource("108_fear")])
+"capacites_innées" = Array[ExtResource("1_73cla")]([SubResource("Resource_arc8r"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10")])
 usages_max_capacites = {
-"aura_of_vitality": 1,
-"blinding_smite": 1,
-"earth_tremor": 1,
-"ensnaring_strike": 1,
-"false_life": 1,
-"phantasmal_force": 1,
-"prayer_of_healing": 1,
-"protection_from_poison": 1,
-"fear": 1
+"ice_knife": 1,
+"sleep": 1,
+"mage_armor": 1,
+"aganazzar_s_scorcher": 1,
+"blindness_deafness": 1,
+"melf_s_acid_arrow": 1,
+"fear": 1,
+"flame_arrows": 1,
+"lightning_bolt": 1
 }
 cout_capacites = {
-"aura_of_vitality": 6,
-"blinding_smite": 6,
+"ray_of_frost": 4,
 "poison_spray": 4,
-"produce_flame": 4,
-"earth_tremor": 6,
-"ensnaring_strike": 6,
-"false_life": 6,
-"phantasmal_force": 6,
-"prayer_of_healing": 6,
-"protection_from_poison": 6,
-"fear": 6
+"ice_knife": 6,
+"sleep": 6,
+"mage_armor": 6,
+"aganazzar_s_scorcher": 6,
+"blindness_deafness": 6,
+"melf_s_acid_arrow": 6,
+"fear": 6,
+"flame_arrows": 6,
+"lightning_bolt": 6
 }
 xp_donnee = 732
 ai_bit = 100

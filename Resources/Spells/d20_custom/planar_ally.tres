@@ -1,10 +1,20 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_argvi"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_olhlp"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/air_elemental.tres" id="3_elemental"]
+
+[sub_resource type="Resource" id="Sub_planar_ally"]
+script = ExtResource("1_eff")
+type = 13
+formule = "0"
+invocations = {
+"1": ExtResource("3_elemental")
+}
+categories_dispel = PackedStringArray()
 
 [resource]
-script = ExtResource("2_olhlp")
+script = ExtResource("2_cap")
 id = "planar_ally"
 nom = "Planar Ally"
 classes = Array[int]([3])
@@ -21,7 +31,9 @@ As a rule of thumb, a task that can be measured in minutes requires a payment wo
 After the creature completes the task, or when the agreed-upon duration of service expires, the creature returns to its home plane after reporting back to you, if appropriate to the task and if possible. If you are unable to agree on a price for the creature's service, the creature immediately returns to its home plane.
 
 A creature enlisted to join your group counts as a member of it, receiving a full share of experience points awarded."
-unused_placeholder = true
 niveau_slot = 6
-
+cible = 6
+effets = Array[ExtResource("1_eff")]([SubResource("Sub_planar_ally")])
+no_attack = true
+cible_plateau = 6
 range_squares = 6

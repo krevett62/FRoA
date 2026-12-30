@@ -7099,6 +7099,24 @@ func appliquer_effet_hors_combat(effet: EffetCapacite, nom_source: String,
 	# piège, un service du temple — passent 0. Aucun palier d'emplacement ici : le camp ne surclasse pas.
 	var valeur := DiceUtils.get_value(effet.formule_effective(niveau_lanceur, 0, 0))
 
+	# La FATIGUE : un DAMAGE l'AUGMENTE, un HEAL la fait redescendre — même règle qu'en combat (voir
+	# `EffectTarget.FATIGUE`). Un système qui l'ignore (le d100) ne bouge rien et ne dit rien.
+	if effet.cible_stat == GameConstants.EffectTarget.FATIGUE and (
+			effet.type == GameConstants.Effect.DAMAGE or effet.type == GameConstants.Effect.HEAL):
+		if not Fatigue.est_geree():
+			return ""
+		var avant_fatigue := fatigue
+		var sens := 1.0 if effet.type == GameConstants.Effect.DAMAGE else -1.0
+		ajouter_fatigue(sens * float(valeur))
+		var gagnee := fatigue - avant_fatigue
+		if effet.type == GameConstants.Effect.DAMAGE:
+			if gagnee > 0.0:
+				return Traduction.texte("%s gagne %d de fatigue (%s)") % [nom, roundi(gagnee), nom_source]
+			return Traduction.texte("%s est déjà à bout de fatigue") % nom
+		if gagnee < 0.0:
+			return Traduction.texte("%s récupère %d de fatigue") % [nom, roundi(-gagnee)]
+		return Traduction.texte("%s n'a pas de fatigue à récupérer") % nom
+
 	match effet.type:
 		GameConstants.Effect.HEAL:
 			# Soins : on n'annonce jamais "0 PV", on dit que la réserve est déjà pleine

@@ -10,6 +10,7 @@ type_degats = 3
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 duree_type = 2
 duree_tours = 1
@@ -18,7 +19,6 @@ duree_tours = 1
 script = ExtResource("2_g0heq")
 id = "flame_arrows"
 nom = "Flame Arrows"
-classes = Array[int]([2, 6, 12, 93])
 description = "École : Transmutation   —   Incantation : 1 action   —   Portée : Touch   —   Durée : Concentration, up to 1 hour   —   Composantes : V, S
 
 You touch a quiver containing arrows or bolts. When a target is hit by a ranged weapon attack using a piece of ammunition drawn from the quiver, the target takes an extra 1d6 fire damage. The spell's magic ends on the piece of ammunition when it hits or misses, and the spell ends when twelve pieces of ammunition have been drawn from the quiver.
@@ -26,6 +26,7 @@ You touch a quiver containing arrows or bolts. When a target is hit by a ranged 
 At Higher Levels: When you cast this spell using a spell slot of 4th level or higher, the number of pieces of ammunition you can affect with this spell increases by two for each slot level above 3rd.
 
 This spell can be found in the Elemental Evil Player's Companion"
+classes = Array[int]([2, 6, 12, 93])
 niveau_slot = 3
 portee = 1
 effets = Array[ExtResource("1_ykp1t")]([SubResource("Resource_v67sq")])

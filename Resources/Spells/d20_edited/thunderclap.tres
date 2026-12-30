@@ -10,6 +10,7 @@ type_degats = 27
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 level_scaling = 6
 level_scaling_offset = 5
 categories_dispel = PackedStringArray()
@@ -20,8 +21,6 @@ si_reussite = 1
 script = ExtResource("2_8wufi")
 id = "thunderclap"
 nom = "Thunderclap"
-classes = Array[int]([2, 7, 12, 13, 93])
-sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (5-foot radius)   —   Durée : Instantaneous   —   Composantes : S
 
 You create a burst of thunderous sound, which can be heard 100 feet away. Each creature other than you within 5 feet of you must make a Constitution saving throw. On a failed save, the creature takes 1d6 thunder damage.
@@ -30,6 +29,8 @@ The spell's damage increases by 1d6 when you reach 5th level (2d6), 11th level (
 
 This spell can be found in the Elemental Evil Player's Companion"
 cost = 4
+classes = Array[int]([2, 7, 12, 13, 93])
+sous_classes = Array[String](["arcane_trickster", "eldritch_knight"])
 niveau_slot = 0
 portee = 1
 effets = Array[ExtResource("1_sni0s")]([SubResource("Resource_mts10")])

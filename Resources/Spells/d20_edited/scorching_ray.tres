@@ -11,14 +11,13 @@ formule = "2d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 categories_dispel = PackedStringArray()
 
 [resource]
 script = ExtResource("2_rcvs6")
 id = "scorching_ray"
 nom = "Scorching Ray"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Instantaneous   —   Composantes : V, S
 
 You create three rays of fire and hurl them at targets within range. You can hurl them at one target or several.
@@ -26,6 +25,8 @@ You create three rays of fire and hurl them at targets within range. You can hur
 Make a ranged spell attack for each ray. On a hit, the target takes 2d6 fire damage.
 
 At Higher Levels: When you cast this spell using a spell slot of 3rd level or higher, you create one additional ray for each slot level above 2nd."
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 niveau_slot = 2
 effets = Array[ExtResource("1_m5fva")]([SubResource("Resource_p4is3")])
 is_spell_attack = true

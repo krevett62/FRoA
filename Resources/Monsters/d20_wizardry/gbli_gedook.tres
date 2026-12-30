@@ -2,37 +2,36 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_d1f4m"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_wipao"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/abi_dalzim_s_horrid_wilting.tres" id="3_wosrn"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/earthquake.tres" id="4_v0j8n"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_10bqr"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_aduhj"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_11cdj"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Bishop.png" id="8_uf4tb"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ywwfx"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_stone.tres" id="100_magic_stone"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="101_poison_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_sickness.tres" id="102_ray_of_sickness"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="103_searing_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="104_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/prayer_of_healing.tres" id="105_prayer_of_healing"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/protection_from_poison.tres" id="106_protection_from_poison"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_enfeeblement.tres" id="107_ray_of_enfeeblement"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/erupting_earth.tres" id="108_erupting_earth"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fear.tres" id="109_fear"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fireball.tres" id="110_fireball"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/phantasmal_killer.tres" id="111_phantasmal_killer"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/staggering_smite.tres" id="112_staggering_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="113_stoneskin"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/bigby_s_hand.tres" id="114_bigby_s_hand"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cloudkill.tres" id="115_cloudkill"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cone_of_cold.tres" id="116_cone_of_cold"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chain_lightning.tres" id="117_chain_lightning"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/circle_of_death.tres" id="118_circle_of_death"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/disintegrate.tres" id="119_disintegrate"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/delayed_blast_fireball.tres" id="120_delayed_blast_fireball"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/finger_of_death.tres" id="121_finger_of_death"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="122_fire_storm"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/tsunami.tres" id="123_tsunami"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sacred_flame.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cure_wounds.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/guiding_bolt.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/silence.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/flaming_sphere.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/animate_dead.tres" id="900_7"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/call_lightning.tres" id="900_8"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dispel_magic.tres" id="900_9"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blight.tres" id="900_10"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/confusion.tres" id="900_11"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/stoneskin.tres" id="900_12"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mass_cure_wounds.tres" id="900_13"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/greater_restoration.tres" id="900_14"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/contagion.tres" id="900_15"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/heal.tres" id="900_16"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/harm.tres" id="900_17"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/planar_ally.tres" id="900_18"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/fire_storm.tres" id="900_19"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/regenerate.tres" id="900_20"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/symbol.tres" id="900_21"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/dominate_monster.tres" id="900_22"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/holy_aura.tres" id="900_23"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_custom/antimagic_field.tres" id="900_24"]
 
 [sub_resource type="Resource" id="Resource_ky6hu"]
 script = ExtResource("2_wipao")
@@ -104,60 +103,59 @@ bonus_attaque = 7
 nb_attaques = 2
 degats = "1d8+4"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), ExtResource("3_wosrn"), ExtResource("4_v0j8n"), SubResource("Resource_7eswl"), ExtResource("100_magic_stone"), ExtResource("101_poison_spray"), ExtResource("102_ray_of_sickness"), ExtResource("103_searing_smite"), ExtResource("104_shield"), ExtResource("105_prayer_of_healing"), ExtResource("106_protection_from_poison"), ExtResource("107_ray_of_enfeeblement"), ExtResource("108_erupting_earth"), ExtResource("109_fear"), ExtResource("110_fireball"), ExtResource("111_phantasmal_killer"), ExtResource("112_staggering_smite"), ExtResource("113_stoneskin"), ExtResource("114_bigby_s_hand"), ExtResource("115_cloudkill"), ExtResource("116_cone_of_cold"), ExtResource("117_chain_lightning"), ExtResource("118_circle_of_death"), ExtResource("119_disintegrate"), ExtResource("120_delayed_blast_fireball"), ExtResource("121_finger_of_death"), ExtResource("122_fire_storm"), ExtResource("123_tsunami")])
+"capacites_innées" = Array[ExtResource("1_d1f4m")]([SubResource("Resource_xo2bh"), SubResource("Resource_7eswl"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7"), ExtResource("900_8"), ExtResource("900_9"), ExtResource("900_10"), ExtResource("900_11"), ExtResource("900_12"), ExtResource("900_13"), ExtResource("900_14"), ExtResource("900_15"), ExtResource("900_16"), ExtResource("900_17"), ExtResource("900_18"), ExtResource("900_19"), ExtResource("900_20"), ExtResource("900_21"), ExtResource("900_22"), ExtResource("900_23"), ExtResource("900_24")])
 usages_max_capacites = {
-"abi_dalzim_s_horrid_wilting": 1,
-"earthquake": 1,
-"ray_of_sickness": 1,
-"searing_smite": 1,
-"shield": 1,
-"prayer_of_healing": 1,
-"protection_from_poison": 1,
-"ray_of_enfeeblement": 1,
-"erupting_earth": 1,
-"fear": 1,
-"fireball": 1,
-"phantasmal_killer": 1,
-"staggering_smite": 1,
+"cure_wounds": 1,
+"guiding_bolt": 1,
+"shield_of_faith": 1,
+"silence": 1,
+"blindness_deafness": 1,
+"flaming_sphere": 1,
+"animate_dead": 1,
+"call_lightning": 1,
+"dispel_magic": 1,
+"blight": 1,
+"confusion": 1,
 "stoneskin": 1,
-"bigby_s_hand": 1,
-"cloudkill": 1,
-"cone_of_cold": 1,
-"chain_lightning": 1,
-"circle_of_death": 1,
-"disintegrate": 1,
-"delayed_blast_fireball": 1,
-"finger_of_death": 1,
+"mass_cure_wounds": 1,
+"greater_restoration": 1,
+"contagion": 1,
+"heal": 1,
+"harm": 1,
+"planar_ally": 1,
 "fire_storm": 1,
-"tsunami": 1
+"regenerate": 1,
+"symbol": 1,
+"dominate_monster": 1,
+"holy_aura": 1,
+"antimagic_field": 1
 }
 cout_capacites = {
-"abi_dalzim_s_horrid_wilting": 6,
-"earthquake": 6,
-"magic_stone": 4,
-"poison_spray": 4,
-"ray_of_sickness": 6,
-"searing_smite": 6,
-"shield": 6,
-"prayer_of_healing": 6,
-"protection_from_poison": 6,
-"ray_of_enfeeblement": 6,
-"erupting_earth": 6,
-"fear": 6,
-"fireball": 6,
-"phantasmal_killer": 6,
-"staggering_smite": 6,
+"sacred_flame": 4,
+"cure_wounds": 6,
+"guiding_bolt": 6,
+"shield_of_faith": 6,
+"silence": 6,
+"blindness_deafness": 6,
+"flaming_sphere": 6,
+"animate_dead": 6,
+"call_lightning": 6,
+"dispel_magic": 6,
+"blight": 6,
+"confusion": 6,
 "stoneskin": 6,
-"bigby_s_hand": 6,
-"cloudkill": 6,
-"cone_of_cold": 6,
-"chain_lightning": 6,
-"circle_of_death": 6,
-"disintegrate": 6,
-"delayed_blast_fireball": 6,
-"finger_of_death": 6,
+"mass_cure_wounds": 6,
+"greater_restoration": 6,
+"contagion": 6,
+"heal": 6,
+"harm": 6,
+"planar_ally": 6,
 "fire_storm": 6,
-"tsunami": 6
+"regenerate": 6,
+"symbol": 6,
+"dominate_monster": 6,
+"holy_aura": 6,
+"antimagic_field": 6
 }
 xp_donnee = 19104
 ai_bit = 100

@@ -11,6 +11,7 @@ formule = "3d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 categories_dispel = PackedStringArray()
 sauvegarde = 2
@@ -20,8 +21,6 @@ si_reussite = 2
 script = ExtResource("2_gdrm6")
 id = "burning_hands"
 nom = "Burning Hands"
-classes = Array[int]([2, 93])
-sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : Self (15-foot cone)   —   Durée : Instantaneous   —   Composantes : V, S
 
 As you hold your hands with thumbs touching and fingers spread, a thin sheet of flames shoots forth from your outstretched fingertips. Each creature in a 15-foot cone must make a Dexterity saving throw. A creature takes 3d6 fire damage on a failed save, or half as much damage on a successful one.
@@ -29,6 +28,8 @@ As you hold your hands with thumbs touching and fingers spread, a thin sheet of 
 The fire ignites any flammable objects in the area that aren't being worn or carried.
 
 At Higher Levels: When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+classes = Array[int]([2, 93])
+sous_classes = Array[String](["eldritch_knight", "fiend", "light"])
 niveau_slot = 1
 portee = 1
 effets = Array[ExtResource("1_xya3i")]([SubResource("Resource_ns1g0")])

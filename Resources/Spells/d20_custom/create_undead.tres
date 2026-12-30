@@ -1,10 +1,20 @@
 [gd_resource type="Resource" script_class="FicheCapacite" format=3]
 
-[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_3pvmm"]
-[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_uhnmf"]
+[ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="1_eff"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="2_cap"]
+[ext_resource type="Resource" path="res://Resources/Monsters/d20_wizardry/ghoul.tres" id="3_ghoul"]
+
+[sub_resource type="Resource" id="Sub_create_undead"]
+script = ExtResource("1_eff")
+type = 13
+formule = "0"
+invocations = {
+"1d3": ExtResource("3_ghoul")
+}
+categories_dispel = PackedStringArray()
 
 [resource]
-script = ExtResource("2_uhnmf")
+script = ExtResource("2_cap")
 id = "create_undead"
 nom = "Create Undead"
 classes = Array[int]([3, 13, 2])
@@ -16,9 +26,10 @@ As a bonus action on each of your turns, you can mentally command any creature y
 
 The creature is under your control for 24 hours, after which it stops obeying any command you have given it. To maintain control of the creature for another 24 hours, you must cast this spell on the creature before the current 24-hour period ends. This use of the spell reasserts your control over up to three creatures you have animated with this spell, rather than animating new ones.
 
-At Higher Levels: When you cast this spell using a 7th-level spell slot, you can animate or reassert control over four ghouls. When you cast this spell using an 8th-level spell slot, you can animate or reassert control over five ghouls or two ghasts or wights. When you cast this spell using a 9th-level spell slot, you can animate or reassert control over six ghouls, three ghasts or wights, or two mummies"
-unused_placeholder = true
+At Higher Levels: When you cast this spell using a spell slot of 7th level or higher, you can animate or reassert control over four ghouls. When you cast this spell using a spell slot of 8th level or higher, you can animate or reassert control over five ghouls or two ghasts or wights. When you cast this spell using a spell slot of 9th level or higher, you can animate or reassert control over six ghouls, three ghasts or wights, or two mummies"
 niveau_slot = 6
-
-portee = 2
-range_squares = 1
+cible = 6
+effets = Array[ExtResource("1_eff")]([SubResource("Sub_create_undead")])
+no_attack = true
+cible_plateau = 6
+range_squares = 3

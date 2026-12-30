@@ -724,3 +724,88 @@ func test_un_palier_ne_se_dissipe_pas() -> void:
 
 	_fin("Un palier de fatigue est une condition : il ne se dissipe pas")
 
+
+## ==============================================================================
+## 9. UN EFFET PEUT FAIRE MONTER OU BAISSER LA FATIGUE
+## ==============================================================================
+
+## Le ciblage `EffectTarget.FATIGUE` : la fatigue est un COMPTEUR, pas une réserve. Un effet DAMAGE
+## l'AUGMENTE de sa formule, un HEAL la fait redescendre — en combat par `ApplicationEffets`, hors
+## combat par `FicheEntite.appliquer_effet_hors_combat` — et les bornes de `Fatigue` s'appliquent
+## toujours (0..FATIGUE_MAX). En d100, le système ignore la fatigue : rien ne bouge.
+func _effet_fatigue(type: GameConstants.Effect, formule: String) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = type
+	effet.cible_stat = GameConstants.EffectTarget.FATIGUE
+	effet.formule = formule
+	return effet
+
+
+func test_un_effet_fait_monter_et_baisser_la_fatigue() -> void:
+	_debut("Un effet peut faire monter ou baisser la fatigue")
+
+	var perso := _guerrier("Usé")
+	var cibles: Array[FicheEntite] = [perso]
+	var regles := GameState.get_regles()
+
+	# 1. EN COMBAT : un DAMAGE qui vise la fatigue l'augmente du montant de sa formule.
+	var monter := _effet_fatigue(GameConstants.Effect.DAMAGE, "12")
+	var effets_monter: Array[EffetCapacite] = [monter]
+	var phrases := ApplicationEffets.appliquer(
+		effets_monter, cibles, regles, false, 0, "", "Essai", GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE, 0, null, 0, [], null
+	)
+	_egal(perso.fatigue, 12.0, "Un DAMAGE sur la fatigue l'augmente de sa formule")
+	_verifier(not phrases.is_empty(), "Le journal annonce le gain de fatigue")
+
+	# 2. Un HEAL la fait redescendre, et ne descend jamais sous zéro.
+	var baisser := _effet_fatigue(GameConstants.Effect.HEAL, "5")
+	var effets_baisser: Array[EffetCapacite] = [baisser]
+	ApplicationEffets.appliquer(
+		effets_baisser, cibles, regles, false, 0, "", "Essai", GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE, 0, null, 0, [], null
+	)
+	_egal(perso.fatigue, 7.0, "Un HEAL sur la fatigue la fait redescendre")
+	var gros_soin := _effet_fatigue(GameConstants.Effect.HEAL, "500")
+	var effets_gros_soin: Array[EffetCapacite] = [gros_soin]
+	ApplicationEffets.appliquer(
+		effets_gros_soin, cibles, regles, false, 0, "", "Essai", GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE, 0, null, 0, [], null
+	)
+	_egal(perso.fatigue, 0.0, "Un soin trop grand s'arrête à zéro, jamais en négatif")
+
+	# 3. La borne haute est celle du réglage, et le palier correspondant se pose.
+	var enorme := _effet_fatigue(GameConstants.Effect.DAMAGE, str(Fatigue.FATIGUE_MAX + 50))
+	var effets_enorme: Array[EffetCapacite] = [enorme]
+	ApplicationEffets.appliquer(
+		effets_enorme, cibles, regles, false, 0, "", "Essai", GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE, 0, null, 0, [], null
+	)
+	_egal(perso.fatigue, float(Fatigue.FATIGUE_MAX), "La fatigue plafonne au maximum du réglage")
+	_verifier(perso.etats_actifs.size() > 0, "Le palier de fatigue correspondant a été posé")
+
+	# 4. HORS COMBAT : la même règle par la porte du camp.
+	perso.fatigue = 0.0
+	Fatigue.rafraichir(perso)
+	var hors_combat := _effet_fatigue(GameConstants.Effect.DAMAGE, "7")
+	var phrase := perso.appliquer_effet_hors_combat(hors_combat, "Essai")
+	_egal(perso.fatigue, 7.0, "Hors combat, un DAMAGE sur la fatigue l'augmente")
+	_verifier(not phrase.is_empty(), "…et le camp dit ce qui s'est passé")
+	var repos := _effet_fatigue(GameConstants.Effect.HEAL, "4")
+	perso.appliquer_effet_hors_combat(repos, "Essai")
+	_egal(perso.fatigue, 3.0, "Hors combat, un HEAL la fait redescendre")
+
+	# 5. En d100, le système ignore la fatigue : rien ne bouge, rien ne se dit.
+	var avant := GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
+	var d100 := _effet_fatigue(GameConstants.Effect.DAMAGE, "20")
+	var effets_d100: Array[EffetCapacite] = [d100]
+	ApplicationEffets.appliquer(
+		effets_d100, cibles, regles, false, 0, "", "Essai", GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE, 0, null, 0, [], null
+	)
+	_egal(perso.fatigue, 3.0, "En d100, un effet de fatigue ne touche à rien")
+	GameState.systeme_de_regles = avant
+
+	_fin("Un effet peut faire monter ou baisser la fatigue")
+

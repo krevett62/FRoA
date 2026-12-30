@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_tfsmx"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_isnsc"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_b0qyo"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_nbqrm"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_qogce"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_4vq06"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_u6phu"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl5_Mage.png" id="8_41ymq"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_ukhxi"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/charm_person.tres" id="102_charm_person"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chromatic_orb.tres" id="103_chromatic_orb"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/color_spray.tres" id="104_color_spray"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/cordon_of_arrows.tres" id="105_cordon_of_arrows"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/acid_splash.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/magic_missile.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/burning_hands.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/invisibility.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_7"]
 
 [sub_resource type="Resource" id="Resource_5ec18"]
 script = ExtResource("2_isnsc")
@@ -54,24 +54,24 @@ pv_max = 15
 bonus_attaque = 3
 degats = "1d3+1"
 type_effet = 2
-"capacites_innées" = Array[ExtResource("1_tfsmx")]([SubResource("Resource_687w7"), ExtResource("3_b0qyo"), ExtResource("4_nbqrm"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_charm_person"), ExtResource("103_chromatic_orb"), ExtResource("104_color_spray"), ExtResource("105_cordon_of_arrows")])
+"capacites_innées" = Array[ExtResource("1_tfsmx")]([SubResource("Resource_687w7"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7")])
 usages_max_capacites = {
-"aganazzar_s_scorcher": 2,
-"alter_self": 2,
-"charm_person": 2,
-"chromatic_orb": 2,
-"color_spray": 2,
-"cordon_of_arrows": 2
+"magic_missile": 2,
+"burning_hands": 2,
+"ice_knife": 2,
+"scorching_ray": 2,
+"invisibility": 2,
+"aganazzar_s_scorcher": 2
 }
 cout_capacites = {
-"aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"chill_touch": 4,
-"create_bonfire": 4,
-"charm_person": 6,
-"chromatic_orb": 6,
-"color_spray": 6,
-"cordon_of_arrows": 6
+"acid_splash": 4,
+"ray_of_frost": 4,
+"magic_missile": 6,
+"burning_hands": 6,
+"ice_knife": 6,
+"scorching_ray": 6,
+"invisibility": 6,
+"aganazzar_s_scorcher": 6
 }
 xp_donnee = 482
 ai_bit = 100

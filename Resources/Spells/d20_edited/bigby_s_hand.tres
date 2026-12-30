@@ -11,6 +11,7 @@ formule = "4d8"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "2d6"
 categories_dispel = PackedStringArray()
@@ -24,6 +25,7 @@ formule = "2d6"
 statuts_infliges = PackedStringArray()
 statuts_leves = PackedStringArray()
 statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
 slot_scaling = 1
 slot_strength = "2d6"
 categories_dispel = PackedStringArray()
@@ -34,7 +36,6 @@ duree_tours = 10
 script = ExtResource("2_v3ud8")
 id = "bigby_s_hand"
 nom = "Bigby's Hand"
-classes = Array[int]([2])
 description = "École : Evocation   —   Incantation : 1 action   —   Portée : 120 feet   —   Durée : Concentration, up to 1 minute   —   Composantes : V, S, M (an eggshell and a snakeskin glove)
 
 You create a Large hand of shimmering, translucent force in an unoccupied space that you can see within range. The hand lasts for the spell's duration, and it moves at your command, mimicking the movements of your own hand.
@@ -52,6 +53,7 @@ Grasping Hand. The hand attempts to grapple a Huge or smaller creature within 5 
 Interposing Hand. The hand interposes itself between you and a creature you choose until you give the hand a different command. The hand moves to stay between you and the target, providing you with half cover against the target. The target can't move through the hand's space if its Strength score is less than or equal to the hand's Strength score. If its Strength score is higher than the hand's Strength score, the target can move toward you through the hand's space, but that space is difficult terrain for the target.
 
 At Higher Levels: When you cast this spell using a spell slot of 6th level or higher, the damage from the clenched fist option increases by 2d8 and the damage from the grasping hand increases by 2d6 for each slot level above 5th."
+classes = Array[int]([2])
 niveau_slot = 5
 effets = Array[ExtResource("1_ivxge")]([SubResource("Resource_kqk0u"), SubResource("Resource_xg3w8")])
 is_spell_attack = true

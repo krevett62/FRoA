@@ -2,19 +2,19 @@
 
 [ext_resource type="Script" path="res://Engine/fiches/fiche_capacite.gd" id="1_upoac"]
 [ext_resource type="Script" path="res://Engine/fiches/effet_capacite.gd" id="2_qaw3d"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="3_187lg"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/alter_self.tres" id="4_nh5jh"]
 [ext_resource type="Texture2D" path="res://Assets/Icons/icon.svg" id="5_5h5l7"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_item.gd" id="6_57kgs"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_entite.gd" id="7_6g87i"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Monsters/Wizardry/Lvl3_Ninja.png" id="8_rd5ql"]
 [ext_resource type="Script" path="res://Engine/fiches/fiche_tresor.gd" id="9_3dm5p"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/chill_touch.tres" id="100_chill_touch"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/create_bonfire.tres" id="101_create_bonfire"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/searing_smite.tres" id="102_searing_smite"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield.tres" id="103_shield"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/shield_of_faith.tres" id="104_shield_of_faith"]
-[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/scorching_ray.tres" id="105_scorching_ray"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ray_of_frost.tres" id="900_0"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/poison_spray.tres" id="900_1"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/ice_knife.tres" id="900_2"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/sleep.tres" id="900_3"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/mage_armor.tres" id="900_4"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/aganazzar_s_scorcher.tres" id="900_5"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/blindness_deafness.tres" id="900_6"]
+[ext_resource type="Resource" path="res://Resources/Spells/d20_edited/melf_s_acid_arrow.tres" id="900_7"]
 
 [sub_resource type="Resource" id="Resource_hfl4w"]
 script = ExtResource("2_qaw3d")
@@ -65,24 +65,24 @@ pv_max = 20
 bonus_attaque = 2
 degats = "1d4+2"
 type_effet = 1
-"capacites_innées" = Array[ExtResource("1_upoac")]([SubResource("Resource_gtixm"), ExtResource("3_187lg"), ExtResource("4_nh5jh"), ExtResource("100_chill_touch"), ExtResource("101_create_bonfire"), ExtResource("102_searing_smite"), ExtResource("103_shield"), ExtResource("104_shield_of_faith"), ExtResource("105_scorching_ray")])
+"capacites_innées" = Array[ExtResource("1_upoac")]([SubResource("Resource_gtixm"), ExtResource("900_0"), ExtResource("900_1"), ExtResource("900_2"), ExtResource("900_3"), ExtResource("900_4"), ExtResource("900_5"), ExtResource("900_6"), ExtResource("900_7")])
 usages_max_capacites = {
+"ice_knife": 2,
+"sleep": 2,
+"mage_armor": 2,
 "aganazzar_s_scorcher": 2,
-"alter_self": 2,
-"searing_smite": 2,
-"shield": 2,
-"shield_of_faith": 2,
-"scorching_ray": 2
+"blindness_deafness": 2,
+"melf_s_acid_arrow": 2
 }
 cout_capacites = {
+"ray_of_frost": 4,
+"poison_spray": 4,
+"ice_knife": 6,
+"sleep": 6,
+"mage_armor": 6,
 "aganazzar_s_scorcher": 6,
-"alter_self": 6,
-"chill_touch": 4,
-"create_bonfire": 4,
-"searing_smite": 6,
-"shield": 6,
-"shield_of_faith": 6,
-"scorching_ray": 6
+"blindness_deafness": 6,
+"melf_s_acid_arrow": 6
 }
 xp_donnee = 2144
 ai_bit = 75
