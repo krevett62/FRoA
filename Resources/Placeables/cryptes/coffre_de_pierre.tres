@@ -11,5 +11,7 @@ id = "coffre_de_pierre"
 nom = "Coffre de pierre"
 description = "Un coffre de pierre scellé dans la crypte. Son contenu sort de la table du niveau."
 code = "C"
+est_face = false
+bloque_le_passage = true
 modele = ExtResource("2_ferme")
 modele_ouvert = ExtResource("3_ouvert")
