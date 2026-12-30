@@ -123,32 +123,64 @@ func test_declenchement() -> void:
 ## ==============================================================================
 
 func test_cibles_du_piege() -> void:
-	_debut("Un piège peut viser toute la troupe, ou un seul membre au hasard")
+	_debut("Un piège prend l'équipe, le premier de l'ordre de marche, ou un membre au hasard pondéré")
 
 	var equipe := _deux_aventuriers()
-	_egal(Piege.get_cibles({}, equipe).size(), 2, "Par défaut, le piège prend tout le monde")
-	_egal(
-		Piege.get_cibles({ "cible": GameConstants.Target.ALLY }, equipe).size(), 1,
-		"…ou une seule victime quand la case le demande"
-	)
+	_egal(Piege.get_cibles({}, equipe).size(), 2, "Par défaut (équipe), le piège prend tout le monde")
+	_egal(CaseDonjon.get_cible({}), GameConstants.CiblagePiege.EQUIPE,
+		"Une case qui ne dit rien vise l'ÉQUIPE par défaut")
 
-	# Sur trente déclenchements, ce n'est pas toujours le même qui marche dessus
-	var victimes := {}
-	for i in range(30):
-		var cibles := Piege.get_cibles({ "cible": GameConstants.Target.ALLY }, equipe)
-		if not cibles.is_empty():
-			victimes[cibles[0].nom] = true
-	_verifier(victimes.size() > 1, "Le sort désigne tantôt l'un, tantôt l'autre (%s)" % str(victimes.keys()))
-
-	# Les morts ne marchent plus dessus
+	# PREMIER : le premier de l'ordre de marche (`membres[0]`), et un mort ne marche plus devant.
+	var premier := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.PREMIER }, equipe)
+	_egal(premier.size(), 1, "PREMIER ne prend qu'un membre")
+	_egal(premier[0].nom, equipe[0].nom, "…le PREMIER de l'ordre de marche")
 	var tombes := _deux_aventuriers()
 	tombes[0].pv_actuels = 0
-	var restants := Piege.get_cibles({}, tombes)
+	var restants := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.PREMIER }, tombes)
 	_egal(restants.size(), 1, "Un mort n'est pas victime d'un piège")
-	_egal(restants[0].nom, "Mélisande", "…c'est le vivant qui trinque")
+	_egal(restants[0].nom, "Mélisande", "…c'est le premier VIVANT qui trinque")
 	_egal(Piege.get_cibles({}, [tombes[0]]).size(), 0, "Si tout le monde est tombé, rien ne se passe")
 
-	_fin("Un piège peut viser toute la troupe, ou un seul membre au hasard")
+	# AU_HASARD_PONDERE : sur soixante déclenchements, ce n'est pas toujours le même — et le premier de
+	# l'ordre de marche sort plus souvent que le second (il pèse plus lourd, voir IaDeMonstre.poids_de_l_ordre).
+	var victimes := {}
+	for i in range(60):
+		var cibles := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.AU_HASARD_PONDERE }, equipe)
+		_egal(cibles.size(), 1, "AU_HASARD_PONDERE ne prend qu'un membre")
+		if not cibles.is_empty():
+			victimes[cibles[0].nom] = int(victimes.get(cibles[0].nom, 0)) + 1
+	_verifier(victimes.size() > 1, "Le tirage désigne tantôt l'un, tantôt l'autre (%s)" % str(victimes))
+	_verifier(
+		int(victimes.get(equipe[0].nom, 0)) > int(victimes.get(equipe[1].nom, 0)),
+		"Le PREMIER de l'ordre de marche pèse plus lourd que le second (%s)" % str(victimes)
+	)
+	# Le poids ne vient pas d'un filtre de résistance : un membre résistant à tout peut être pris par un piège.
+	var resistant := _deux_aventuriers()
+	for type_degat in GameConstants.TypeDegats.values():
+		resistant[1].reduction[type_degat] = 100
+	var pris := {}
+	for i in range(40):
+		var cibles := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.AU_HASARD_PONDERE }, resistant)
+		if not cibles.is_empty():
+			pris[cibles[0].nom] = true
+	_egal(pris.size(), 2, "Une résistance totale n'écarte personne du tirage d'un piège")
+
+	# LE DÉCLENCHEUR (un désamorçage raté de plus de cinq points) : un piège PREMIER ou AU_HASARD prend
+	# CELUI QUI DÉSAMORÇAIT, pas un autre ; un piège ÉQUIPE prend la troupe entière.
+	var desamorceur := equipe[1]
+	for ciblage in [GameConstants.CiblagePiege.PREMIER, GameConstants.CiblagePiege.AU_HASARD_PONDERE]:
+		var seule := Piege.get_cibles({ "cible": ciblage }, equipe, desamorceur)
+		_egal(seule.size(), 1, "Ciblage %d + désamorceur : une seule victime" % int(ciblage))
+		_egal(seule[0].nom, "Mélisande", "…c'est celui qui désamorçait, quel que soit son rang")
+	var toute := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.EQUIPE }, equipe, desamorceur)
+	_egal(toute.size(), 2, "Un piège ÉQUIPE prend tout le monde, même déclenché par un désamorceur")
+	# Et le déclencheur mort ne prend plus rien : le tirage normal reprend.
+	var mort := _creer_perso("Mort")
+	mort.pv_actuels = 0
+	var reprise := Piege.get_cibles({ "cible": GameConstants.CiblagePiege.PREMIER }, equipe, mort)
+	_egal(reprise[0].nom, equipe[0].nom, "Un déclencheur mort ne change pas la cible")
+
+	_fin("Un piège prend l'équipe, le premier de l'ordre de marche, ou un membre au hasard pondéré")
 
 
 ## ==============================================================================

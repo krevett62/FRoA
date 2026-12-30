@@ -141,15 +141,14 @@ static func get_niveau_effet_utilisation(case_donjon) -> int:
 ## CE QU'IL FAUT POUR LE REPÉRER ET LE DÉSAMORCER
 ## ==============================================================================
 
-## La difficulté pour REPÉRER ce qui est caché. Une ressource répond elle-même (ses dépassements
-## compris) ; un dictionnaire garde ses deux noms possibles : `seuil_detection`, puis `difficulte`.
+## La difficulté pour REPÉRER ce qui est caché. Une ressource répond elle-même (la `FichePiege`, même portée
+## par un placeable : tout le piège est dans sa fiche) ; un dictionnaire garde ses deux noms possibles :
+## `seuil_detection`, puis `difficulte`.
 static func get_seuil_detection(case_donjon) -> int:
 	var fiche := get_piege(case_donjon)
-	var placeable := get_placeable(case_donjon)
 	if fiche != null:
-		if placeable != null:
-			return placeable.get_trap_detection()
 		return fiche.get_difficulte_detection()
+	var placeable := get_placeable(case_donjon)
 	if placeable != null and placeable.is_hidden:
 		return maxi(0, placeable.seuil_detection)
 	return maxi(0, int(_champ(case_donjon, "seuil_detection", _champ(case_donjon, "difficulte", 0))))
@@ -159,10 +158,7 @@ static func get_seuil_detection(case_donjon) -> int:
 ## (`Piege.MALUS_DESAMORCAGE`) — sauf si la donnée dit son seuil, ce qui est le cas d'une fiche.
 static func get_seuil_desamorcage(case_donjon) -> int:
 	var fiche := get_piege(case_donjon)
-	var placeable := get_placeable(case_donjon)
 	if fiche != null:
-		if placeable != null:
-			return placeable.get_trap_desamorcage()
 		return fiche.get_difficulte_desamorcage()
 	if _a_un_champ(case_donjon, "seuil_desamorcage"):
 		return maxi(0, int(_champ(case_donjon, "seuil_desamorcage", 0)))
@@ -184,12 +180,13 @@ static func get_message(case_donjon) -> String:
 ## CE QU'IL FAIT : SA CIBLE, SES EFFETS, SA SAUVEGARDE
 ## ==============================================================================
 
-## Qui le piège prend : toute la troupe, ou un seul membre au hasard.
-static func get_cible(case_donjon) -> GameConstants.Target:
+## Qui le piège prend : toute l'équipe, le premier de l'ordre de marche, ou un membre au hasard pondéré par
+## l'ordre de marche. Voir `GameConstants.CiblagePiege` et `Piege.get_cibles`.
+static func get_cible(case_donjon) -> GameConstants.CiblagePiege:
 	var fiche := get_piege(case_donjon)
 	if fiche != null:
 		return fiche.cible
-	return _champ(case_donjon, "cible", GameConstants.Target.ALL)
+	return int(_champ(case_donjon, "cible", GameConstants.CiblagePiege.EQUIPE)) as GameConstants.CiblagePiege
 
 
 ## Les effets, quand la case porte une `FichePiege` : des `EffetCapacite`. Une case écrite à l'ancienne
@@ -201,48 +198,47 @@ static func get_effets(case_donjon) -> Array[EffetCapacite]:
 	return [] as Array[EffetCapacite]
 
 
-## Le piège laisse-t-il une chance de l'éviter ?
+## Le piège laisse-t-il une chance de l'éviter ? Tout le piège est dans SA fiche, celui du placeable compris.
 static func autorise_sauvegarde(case_donjon) -> bool:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null and placeable.a_un_piege():
-		return placeable.autorise_sauvegarde_du_piege()
 	var fiche := get_piege(case_donjon)
-	if fiche != null:
-		return fiche.autorise_sauvegarde
-	return false
+	return fiche.autorise_sauvegarde if fiche != null else false
 
 
 ## La difficulté du jet de sauvegarde du piège.
 static func get_dd_sauvegarde(case_donjon) -> int:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null and placeable.a_un_piege():
-		return placeable.get_trap_dd_sauvegarde()
 	var fiche := get_piege(case_donjon)
-	if fiche != null:
-		return fiche.get_dd_sauvegarde()
-	return 0
+	return fiche.get_dd_sauvegarde() if fiche != null else 0
 
 
 ## Le type de sauvegarde du d20 (vigueur, réflexe, volonté) : celui de la ressource.
 static func get_type_sauvegarde_d20(case_donjon) -> GameConstants.TypeSauvegarde:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null and placeable.a_un_piege():
-		return placeable.get_trap_save_type_d20()
 	var fiche := get_piege(case_donjon)
-	if fiche != null:
-		return fiche.save_type_d20
-	return GameConstants.TypeSauvegarde.AUCUNE
+	return fiche.save_type_d20 if fiche != null else GameConstants.TypeSauvegarde.AUCUNE
 
 
 ## La caractéristique de sauvegarde du d100 : celle de la ressource.
 static func get_ability_d100(case_donjon) -> GameConstants.Abilities:
-	var placeable := get_placeable(case_donjon)
-	if placeable != null and placeable.a_un_piege():
-		return placeable.get_trap_save_ability_d100()
 	var fiche := get_piege(case_donjon)
-	if fiche != null:
-		return fiche.save_ability_d100
-	return GameConstants.Abilities.NONE
+	return fiche.save_ability_d100 if fiche != null else GameConstants.Abilities.NONE
+
+
+## Le piège FAIT-IL un jet d'attaque (au lieu de faire sauvegarder) ? La fiche du piège le dit — celle
+## du placeable quand il en porte un (`FichePiege.jet_attaque`).
+static func jet_attaque_du_piege(case_donjon) -> bool:
+	var fiche := get_piege(case_donjon)
+	return fiche != null and fiche.jet_attaque
+
+
+## Le bonus de toucher du piège (0 = aucun bonus). Voir `FichePiege.bonus_attaque`.
+static func get_bonus_attaque_du_piege(case_donjon) -> int:
+	var fiche := get_piege(case_donjon)
+	return fiche.bonus_attaque if fiche != null else 0
+
+
+## La défense que le piège vise en d20 (« classe_armure » par défaut). Voir `FichePiege.defense_ciblee`.
+static func get_defense_ciblee_du_piege(case_donjon) -> String:
+	var fiche := get_piege(case_donjon)
+	return fiche.defense_ciblee if fiche != null else "classe_armure"
 
 
 ## ==============================================================================

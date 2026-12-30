@@ -79,7 +79,14 @@ static func appliquer_et_rendre(
 		#   • `sauvegarde_imposee` — 0 = rate, 1 = réussit, -1 = jouer normalement ;
 		#   • `repartiteur_degats` — Callable(membre, degats) -> int : répartit les dégâts sur
 		#     toute l'unité groupée au lieu de les retirer à la seule fiche visée.
-		contexte_armee: Dictionary = {}
+		contexte_armee: Dictionary = {},
+		# LE JET D'ATTAQUE DE LA SOURCE (un piège qui attaque au lieu de faire sauvegarder — voir
+		# `FichePiege.jet_attaque`) : la source attaque chaque cible à ce bonus, contre la défense
+		# visée, et une cible MANQUÉE ne reçoit ni les effets ni l'état. Faux = aucun jet, le
+		# comportement d'avant.
+		jet_attaque: bool = false,
+		bonus_attaque: int = 0,
+		defense_ciblee: String = "classe_armure"
 	) -> ResultatEffets:
 	var resultat := ResultatEffets.new()
 	# Rien à faire seulement quand il n'y a NI effet NI ÉTAT : un piège dont le seul effet est l'état
@@ -184,8 +191,34 @@ static func appliquer_et_rendre(
 			_renvois_en_cours -= 1
 			resultat.phrases.append_array(renvoye.phrases)
 
+	# 1bis. LE JET D'ATTAQUE DE LA SOURCE : un piège qui attaque au lieu de faire sauvegarder lance
+	#       UN jet PAR cible, à son bonus et contre la défense qu'il vise. Une cible MANQUÉE est
+	#       écartée de tout ce qui suit : ni effets, ni état, ni riposte. La sauvegarde reste l'affaire
+	#       de chaque EFFET (plus bas) : un piège peut donc TOUCHER puis être résisté.
+	var cibles_ratees: Array[FicheEntite] = []
+	if jet_attaque and regles != null:
+		var nom_de_l_attaque := nom_source
+		if nom_de_l_attaque.strip_edges().is_empty():
+			nom_de_l_attaque = Traduction.texte("PIEGE_EFFETS_TEXT")
+		for membre in cibles:
+			if membre == null or cibles_hors_type.has(membre) or cibles_ecartees.has(membre):
+				continue
+			var coup: ResultatAttaque = regles.resoudre_attaque_du_piege(
+				membre, bonus_attaque, defense_ciblee)
+			# Un système qui ne sait pas juger cette attaque rend un résultat non valide : on ne bloque
+			# pas le piège pour autant (voir `ReglesCombat.resoudre_attaque_du_piege`).
+			if not coup.valide or coup.a_touche():
+				continue
+			cibles_ratees.append(membre)
+			resultat.phrases.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_RATE", [
+				nom_de_l_attaque,
+				_le_nom(membre, les_heros),
+				JournalDeCombat.chiffres_du_coup(coup),
+				JournalDeCombat.phrase_de_l_issue(coup),
+			]))
+
 	for membre in cibles:
-		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre):
+		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre) or cibles_ratees.has(membre):
 			continue
 		for effet in effets_a_appliquer:
 			# Type d'entité de l'effet : un effet dont le `targettype` vise un type précis ne s'applique
@@ -225,7 +258,7 @@ static func appliquer_et_rendre(
 	var identifiant := statut.strip_edges()
 	var portes_par_les_effets := etats_portes_par_les_effets(effets)
 	for membre in cibles:
-		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre):
+		if cibles_hors_type.has(membre) or cibles_ecartees.has(membre) or cibles_ratees.has(membre):
 			continue
 		# Pas de double pose : dès qu'un EFFET de la liste porte lui-même cet état (voir
 		# `EffetCapacite.les_etats_infliges`), c'est LUI qui le pose — avec ses chances — et le `statut`
@@ -249,7 +282,7 @@ static func appliquer_et_rendre(
 	if lanceur != null and lanceur.est_vivant() and _est_une_attaque(regles, capacite, effets):
 		for membre in cibles:
 			if membre == null or membre == lanceur or not membre.est_vivant() \
-					or cibles_hors_type.has(membre):
+					or cibles_hors_type.has(membre) or cibles_ratees.has(membre):
 				continue
 			for riposte in _les_ripostes_de(membre):
 				var effets_de_riposte: Array = riposte["effets"]
@@ -284,7 +317,8 @@ static func appliquer_et_rendre(
 	# aussi ce qu'elle vient de recevoir, un bouclier riposterait sur le coup même qui l'a posé.
 	for membre in cibles:
 		for riposte in ripostes_a_inscrire:
-			if membre == null or not membre.est_vivant() or cibles_hors_type.has(membre):
+			if membre == null or not membre.est_vivant() \
+					or cibles_hors_type.has(membre) or cibles_ratees.has(membre):
 				continue
 			# Les deux portes du lanceur : une riposte grandit avec le niveau de celui qui l'a posée, et
 			# avec un « slot scaling bonus » — les mêmes règles que le sort dont elle vient.
@@ -374,11 +408,15 @@ static func appliquer(
 		slots_en_plus: int = 0,
 		les_heros: Array = [],
 		capacite: FicheCapacite = null,
-		contexte_armee: Dictionary = {}
+		contexte_armee: Dictionary = {},
+		jet_attaque: bool = false,
+		bonus_attaque: int = 0,
+		defense_ciblee: String = "classe_armure"
 	) -> Array[String]:
 	return appliquer_et_rendre(
 		effets, cibles, regles, autorise_sauvegarde, dd_sauvegarde, statut, nom_source, type_d20,
-		ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, contexte_armee
+		ability_d100, niveau_effet, lanceur, slots_en_plus, les_heros, capacite, contexte_armee,
+		jet_attaque, bonus_attaque, defense_ciblee
 	).phrases
 
 

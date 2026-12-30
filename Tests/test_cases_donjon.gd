@@ -14,7 +14,7 @@ func _init() -> void:
 	test_une_fiche_de_piege_se_lit_comme_une_case()
 	test_un_placeable_cache()
 	test_un_placeable_serrure()
-	test_le_piege_d_un_placeable_par_dessus_sa_fiche()
+	test_le_piege_d_un_placeable_vient_de_sa_fiche()
 	test_la_ressource_prime_sur_l_ancienne_forme()
 	test_les_effets_d_un_piege_en_ressource()
 
@@ -31,22 +31,24 @@ func test_la_forme_ancienne_ne_bouge_pas() -> void:
 		"type": "PIEGE",
 		"degats": "1d4",
 		"statut_inflige": "ongoing",
-		"cible": GameConstants.Target.ALLY,
+		"cible": GameConstants.CiblagePiege.PREMIER,
 		"difficulte": 15,
 		"message": "Une volée de fléchettes jaillit des murs !",
 	}
 	_verifier(Fouille.get_type(piege) == "PIEGE", "Un dictionnaire PIEGE reste un PIEGE")
 	_verifier(Fouille.est_cache(piege), "…et reste une chose à fouiller")
 	_verifier(Fouille.get_difficulte(piege) == 15, "Sa difficulté est toujours 15")
-	_verifier(Fouille.get_competence(piege) == "desamorcage",
-		"Sa compétence est toujours le désamorçage")
+	_verifier(Fouille.get_competence(piege) == str(Fouille.COMPETENCE_PAR_TYPE["PIEGE"]),
+		"Sa compétence active est celle de la table (« %s »)" % Fouille.get_competence(piege))
+	_verifier(Fouille.get_seuil_passif(piege) == 15,
+		"Sans `seuil_passif` écrit, un dictionnaire garde sa difficulté pour le check passif")
 	_verifier(CaseDonjon.get_seuil_desamorcage(piege) == 15 + Piege.MALUS_DESAMORCAGE,
 		"Son désamorçage vaut détection + malus (%d), comme avant" % (15 + Piege.MALUS_DESAMORCAGE))
 	_verifier(CaseDonjon.get_message(piege) == "Une volée de fléchettes jaillit des murs !",
 		"Son message est lu sous « message »")
-	_verifier(CaseDonjon.get_cible(piege) == GameConstants.Target.ALLY, "Sa cible est respectée")
+	_verifier(CaseDonjon.get_cible(piege) == GameConstants.CiblagePiege.PREMIER, "Sa cible est respectée")
 	_verifier(Piege.get_cibles(piege, _deux_membres()).size() == 1,
-		"Et la cible ne vise qu'un membre au hasard")
+		"Et le ciblage PREMIER ne vise qu'un membre")
 
 	var porte := { "type": "PORTE_VERROUILLEE", "difficulte": 18, "message": "Massive." }
 	_verifier(Serrure.est_serrure(porte), "Un dictionnaire PORTE_VERROUILLEE reste une serrure")
@@ -66,12 +68,13 @@ func test_une_fiche_de_piege_se_lit_comme_une_case() -> void:
 	fiche.nom = "Dards empoisonnés"
 	fiche.seuil_detection = 15
 	fiche.seuil_desamorcage = 25
-	fiche.competence = "perception"
+	fiche.seuil_passif = 12
+	fiche.indice = "Un mince rayon de lumière accroche du métal."
 	fiche.autorise_sauvegarde = true
 	fiche.dd_sauvegarde = 18
 	fiche.save_type_d20 = GameConstants.TypeSauvegarde.REFLEXE
 	fiche.save_ability_d100 = GameConstants.Abilities.DEXTERITY
-	fiche.cible = GameConstants.Target.ALLY
+	fiche.cible = GameConstants.CiblagePiege.PREMIER
 	fiche.text_message = "Un cliquetis, puis les dards partent !"
 
 	var effet := EffetCapacite.new()
@@ -83,7 +86,11 @@ func test_une_fiche_de_piege_se_lit_comme_une_case() -> void:
 	_verifier(Fouille.get_type(fiche) == "PIEGE", "Une FichePiege seule est un PIEGE")
 	_verifier(Fouille.est_cache(fiche), "Elle est cachée (seuil 15)")
 	_verifier(Fouille.get_difficulte(fiche) == 15, "Sa détection est lue sur la fiche (15)")
-	_verifier(Fouille.get_competence(fiche) == "perception", "Sa compétence est la sienne (perception)")
+	_verifier(Fouille.get_competence(fiche) == "investigation",
+		"Sa fouille active est l'investigation, comme toute chose cachée")
+	_verifier(Fouille.get_seuil_passif(fiche) == 12, "Son seuil de check passif est celui qu'elle déclare")
+	_verifier(Fouille.get_indice_texte(fiche) == "Un mince rayon de lumière accroche du métal.",
+		"Son indice est le sien (celui de la fiche, pas celui par défaut)")
 	_verifier(CaseDonjon.get_seuil_desamorcage(fiche) == 25,
 		"Son seuil de désamorçage est celui qu'elle déclare (25), pas 15 + malus")
 	_verifier(CaseDonjon.get_dd_sauvegarde(fiche) == 18, "Son DD de sauvegarde est 18")
@@ -91,7 +98,8 @@ func test_une_fiche_de_piege_se_lit_comme_une_case() -> void:
 		"Son type de sauvegarde d20 est RÉFLEXE")
 	_verifier(CaseDonjon.get_ability_d100(fiche) == GameConstants.Abilities.DEXTERITY,
 		"Sa caractéristique d100 est la Dextérité")
-	_verifier(CaseDonjon.get_cible(fiche) == GameConstants.Target.ALLY, "…et elle ne vise qu'un membre")
+	_verifier(CaseDonjon.get_cible(fiche) == GameConstants.CiblagePiege.PREMIER,
+		"…et son ciblage est celui qu'elle déclare (PREMIER)")
 	_verifier(CaseDonjon.get_effets(fiche).size() == 1, "Elle porte un effet (le vocabulaire des pouvoirs)")
 	_verifier(CaseDonjon.get_message(fiche) == "Un cliquetis, puis les dards partent !",
 		"Son texte est lu sous `text_message`")
@@ -130,8 +138,8 @@ func test_un_placeable_cache() -> void:
 	_verifier(Fouille.get_type(trappe) == "PLACEABLE", "Un placeable caché est un PLACEABLE")
 	_verifier(Fouille.get_type(case_cachee) == "PLACEABLE", "…et le reste dans une case")
 	_verifier(Fouille.est_cache(trappe), "Il est caché (seuil 20)")
-	_verifier(Fouille.get_competence(trappe) == "perception",
-		"Sa compétence par défaut est la perception")
+	_verifier(Fouille.get_competence(trappe) == "investigation",
+		"Sa fouille ACTIVE est l'investigation (le check passif, lui, est la perception)")
 	_verifier(Fouille.get_indice_texte(trappe) == "la poussière semble remuée par ici...",
 		"Son indice est le sien")
 	_verifier(Fouille.get_description(trappe) == "Une trappe de bois, sous la poussière.",
@@ -177,8 +185,8 @@ func test_un_placeable_serrure() -> void:
 		"L'ancienne clé s'écrivait « item_requis » : elle est toujours lue")
 
 
-## Le piège d'un placeable : ses dépassements priment, mais la fiche partagée reste intacte.
-func test_le_piege_d_un_placeable_par_dessus_sa_fiche() -> void:
+## Le piège d'un placeable : TOUT est dans sa FichePiege, et le placeable ne recopie rien.
+func test_le_piege_d_un_placeable_vient_de_sa_fiche() -> void:
 	var dards := FichePiege.new()
 	dards.seuil_detection = 20
 	dards.autorise_sauvegarde = true
@@ -188,21 +196,23 @@ func test_le_piege_d_un_placeable_par_dessus_sa_fiche() -> void:
 	coffre.id = "coffre_piege"
 	coffre.text_message = "Le couvercle cède : un ressort claque !"
 	coffre.trap = dards
-	coffre.trap_detection = 25
 	var case_coffre := { "placeable": coffre }
 
 	_verifier(CaseDonjon.get_piege(coffre) == dards, "Le piège du placeable est bien trouvé")
 	_verifier(Fouille.get_type(case_coffre) == "PIEGE",
 		"Une case qui porte un placeable piégé est un PIEGE (il se fouille)")
-	_verifier(CaseDonjon.get_seuil_detection(case_coffre) == 25,
-		"Le dépassement du placeable l'emporte : 25")
-	_verifier(CaseDonjon.get_seuil_desamorcage(case_coffre) == 25 + Piege.MALUS_DESAMORCAGE,
+	_verifier(CaseDonjon.get_seuil_detection(case_coffre) == 20,
+		"La détection est celle de la FICHE du piège (20)")
+	_verifier(CaseDonjon.get_seuil_desamorcage(case_coffre) == 20 + Piege.MALUS_DESAMORCAGE,
 		"…et le désamorçage suit ce seuil-là")
 	_verifier(CaseDonjon.autorise_sauvegarde(case_coffre), "La fiche autorise la sauvegarde")
 	_verifier(CaseDonjon.get_dd_sauvegarde(case_coffre) == 16, "…avec son DD de 16")
 	_verifier(CaseDonjon.get_message(case_coffre) == "Le couvercle cède : un ressort claque !",
 		"Le texte du placeable l'emporte sur celui du piège")
-	_verifier(dards.seuil_detection == 20, "⚠️ Et la FICHE PARTAGÉE est intacte (20)")
+	# La fiche du piège est la SEULE source : la changer change la case, sans rien recopier ailleurs.
+	dards.seuil_detection = 25
+	_verifier(CaseDonjon.get_seuil_detection(case_coffre) == 25,
+		"Changer la fiche du piège change la case (25)")
 
 
 ## ⭐ Une case qui porte les deux formes : la ressource l'emporte.

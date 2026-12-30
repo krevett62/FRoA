@@ -47,7 +47,7 @@ static func cible_ponderee_dans(
 		# d'argent traverse ce que l'IA croyait infranchissable.
 		if perso.get_resistance_totale(type_degat, categorie_source, matiere_source) >= 100:
 			continue
-		var p: int = maxi(1, GameConstants.MAX_EQUIPES - i)
+		var p: int = poids_de_l_ordre(i)
 		candidats.append(perso)
 		poids.append(p)
 		total_poids += p
@@ -56,6 +56,38 @@ static func cible_ponderee_dans(
 		return vivants.pick_random() if not vivants.is_empty() else null
 	var rand := DiceUtils.random_int(1, total_poids)
 	var cumul: int = 0
+	for i in range(candidats.size()):
+		cumul += poids[i]
+		if rand <= cumul:
+			return candidats[i]
+	return candidats[0]
+
+
+## Le POIDS d'une position dans l'ordre de marche : le premier (`i = 0`) attire le plus gros, le dernier le
+## moins — `MAX_EQUIPES - i`, jamais moins que 1. C'est la règle du combat classique, partagée par l'IA
+## (`cible_ponderee_dans`) et les pièges (`Piege.get_cibles`).
+static func poids_de_l_ordre(i: int) -> int:
+	return maxi(1, GameConstants.MAX_EQUIPES - i)
+
+
+## La cible tirée AU POIDS selon l'ordre de marche, sans aucun filtre de résistance : un piège prend celui
+## qui passe, résistant ou non. `null` si personne n'est vivant. Même règle de poids que `cible_ponderee_dans`.
+static func cible_par_l_ordre(equipe: Array[FicheEntite]) -> FicheEntite:
+	var candidats: Array[FicheEntite] = []
+	var poids: Array[int] = []
+	var total_poids: int = 0
+	for i in range(equipe.size()):
+		var perso := equipe[i]
+		if perso == null or not perso.est_vivant():
+			continue
+		var p := poids_de_l_ordre(i)
+		candidats.append(perso)
+		poids.append(p)
+		total_poids += p
+	if candidats.is_empty():
+		return null
+	var rand := DiceUtils.random_int(1, total_poids)
+	var cumul := 0
 	for i in range(candidats.size()):
 		cumul += poids[i]
 		if rand <= cumul:

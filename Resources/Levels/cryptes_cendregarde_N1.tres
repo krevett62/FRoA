@@ -1,32 +1,33 @@
-[gd_resource type="Resource" script_class="DonjonEtage" format=3 uid="uid://hcopuh0f22iw"]
+[gd_resource type="Resource" script_class="DonjonEtage" format=3]
 
-[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="1_4ewan"]
-[ext_resource type="Script" uid="uid://gxt3jyk5avaq" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
-[ext_resource type="Resource" uid="uid://dhwcepatcxshr" path="res://Resources/Encounters/d20_custom/cryptes_cendregarde.tres" id="3_qjaxe"]
-[ext_resource type="Resource" uid="uid://bfnrpyxunuy1q" path="res://Resources/Placeables/cryptes/porte_de_crypte.tres" id="4_porte"]
-[ext_resource type="Resource" uid="uid://cj7afu2u5qr8r" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="5_azurite"]
-[ext_resource type="Resource" uid="uid://c3nvma06octe2" path="res://Resources/Placeables/cryptes/coffre_de_pierre.tres" id="6_coffre"]
-[ext_resource type="Resource" uid="uid://cgud1vgwmlkfl" path="res://Resources/Placeables/cryptes/gardien_des_cryptes.tres" id="7_gardien"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_placeable.gd" id="1_4ewan"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_niveau.gd" id="2_pr4nx"]
+[ext_resource type="Resource" path="res://Resources/Encounters/d20_custom/cryptes_cendregarde.tres" id="3_qjaxe"]
+[ext_resource type="Resource" path="res://Resources/Placeables/cryptes/porte_de_crypte.tres" id="4_porte"]
+[ext_resource type="Resource" path="res://Resources/Placeables/cryptes/piege_lame.tres" id="4_wt78d"]
+[ext_resource type="Resource" path="res://Resources/Items/d20_edited/10_gp_azurite.tres" id="5_azurite"]
+[ext_resource type="Resource" path="res://Resources/Placeables/cryptes/coffre_de_pierre.tres" id="6_coffre"]
+[ext_resource type="Resource" path="res://Resources/Placeables/cryptes/gardien_des_cryptes.tres" id="7_gardien"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_edited/25_gp_pair_of_engraved_bone_dice.tres" id="8_osselets"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/antitoxin.tres" id="9_antidote"]
 [ext_resource type="Resource" path="res://Resources/Items/d20_custom/arrows_20.tres" id="10_fleches"]
-[ext_resource type="Script" uid="uid://dgu0ejll6ex7n" path="res://Engine/fiches/fiche_rencontre.gd" id="11_xf22e"]
-[ext_resource type="Script" uid="uid://csgi21xuf1mr6" path="res://Engine/fiches/materiau.gd" id="20_materiau"]
-[ext_resource type="AudioStream" uid="uid://bcfjnp3nld326" path="res://Assets/Audio/Music/Dungeons/turning_pages-cavern-of-whispers.mp3" id="20_r63qj"]
+[ext_resource type="Script" path="res://Engine/fiches/fiche_rencontre.gd" id="11_xf22e"]
+[ext_resource type="Script" path="res://Engine/fiches/materiau.gd" id="20_materiau"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/Music/Dungeons/turning_pages-cavern-of-whispers.mp3" id="20_r63qj"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes.tres" id="21_mur"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_fissure.tres" id="22_fissure"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_ossuaire.tres" id="23_ossuaire"]
-[ext_resource type="AudioStream" uid="uid://ecyox41ukivy" path="res://Assets/Audio/Sounds/Misc/Door-wood_old.mp3" id="23_vwb2q"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/Sounds/Misc/Door-wood_old.mp3" id="23_vwb2q"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_grille.tres" id="24_grille"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_niche.tres" id="25_niche"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/porte_crypte.tres" id="26_porte"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/porte_herse.tres" id="27_herse"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/sol_cryptes.tres" id="28_sol"]
-[ext_resource type="Resource" uid="uid://b5wyi361tgdy0" path="res://Resources/Materiaux/plafond_cryptes.tres" id="29_plafond"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/plafond_cryptes.tres" id="29_plafond"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/mur_cryptes_torche.tres" id="30_torche"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/porte_cryptes.tres" id="31_porte"]
-[ext_resource type="Resource" uid="uid://dwwuigugbl7h2" path="res://Resources/Materiaux/escalier_cryptes_bas.tres" id="32_escalier_bas"]
-[ext_resource type="Resource" uid="uid://cloyb527y4crh" path="res://Resources/Materiaux/escalier_cryptes_haut.tres" id="33_escalier_haut"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/escalier_cryptes_bas.tres" id="32_escalier_bas"]
+[ext_resource type="Resource" path="res://Resources/Materiaux/escalier_cryptes_haut.tres" id="33_escalier_haut"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/entree_cryptes.tres" id="34_entree"]
 [ext_resource type="Resource" path="res://Resources/Materiaux/teleporteur_cryptes.tres" id="35_teleporteur"]
 
@@ -34,7 +35,7 @@
 script = ExtResource("2_pr4nx")
 id_etage = "cryptes_cendregarde_N1"
 nom_affiche = "Niveau 1 — Cryptes de Cendregarde"
-carte_grille = Array[String](["#  #  #  #  #  #  #  #  #  #  #", "#  E  .  .  #T .  .  .  .  #  #", "#  #  #FISSURE  .  #  .  #OSSUAIRE  #GRILLE  .  #  #", "#  .  .  .  #NICHE  .  #FISSURE  .  .  .  #", "#  .  #OSSUAIRE  #GRILLE  #NICHE  .  #OSSUAIRE  .  #  #  #", "#  .  .  .  .  .  #GRILLE  .  .  .  #", "#  #  #OSSUAIRE  #  PV  #NICHE  #FISSURE  #  #  .  #", "#  C  .  .  .  .  .  B  #NICHE  .  #", "#  #  #  #  #  #  #OSSUAIRE  S  #  #  #"])
+carte_grille = Array[String](["#  #  #  #  #  #  #  #  #  #  #", "#  E  .  .  #T .  .  .  .  #  #", "#  #  #FISSURE  .  #  TL  #OSSUAIRE  #GRILLE  .  #  #", "#  .  .  .  #NICHE  .  #FISSURE  .  .  .  #", "#  .  #OSSUAIRE  #GRILLE  #NICHE  .  #OSSUAIRE  .  #  #  #", "#  .  .  .  .  .  #GRILLE  .  .  .  #", "#  #  #OSSUAIRE  #  PV  #NICHE  #FISSURE  #  #  .  #", "#  C  .  .  .  .  .  B  #NICHE  .  #", "#  #  #  #  #  #  #OSSUAIRE  S  #  #  #"])
 chemin_etage_inferieur = "res://Resources/Levels/cryptes_cendregarde_N2.tres"
 pos_arrivee_inferieur = Vector2i(5, 1)
 table_rencontre = ExtResource("3_qjaxe")
@@ -67,12 +68,16 @@ Vector2i(4, 6): {
 "placeable": ExtResource("4_porte"),
 "type": "PLACEABLE"
 },
+Vector2i(5, 2): {
+"placeable": ExtResource("4_wt78d"),
+"type": "PLACEABLE"
+},
 Vector2i(7, 7): {
 "placeable": ExtResource("7_gardien"),
 "type": "PLACEABLE"
 }
 }
-placeables = Array[ExtResource("1_4ewan")]([ExtResource("4_porte"), ExtResource("6_coffre"), ExtResource("7_gardien")])
+placeables = Array[ExtResource("1_4ewan")]([ExtResource("4_porte"), ExtResource("6_coffre"), ExtResource("7_gardien"), ExtResource("4_wt78d")])
 materiaux = Array[ExtResource("20_materiau")]([ExtResource("21_mur"), ExtResource("22_fissure"), ExtResource("23_ossuaire"), ExtResource("24_grille"), ExtResource("25_niche"), ExtResource("26_porte"), ExtResource("27_herse"), ExtResource("28_sol"), ExtResource("29_plafond"), ExtResource("30_torche"), ExtResource("31_porte"), ExtResource("32_escalier_bas"), ExtResource("33_escalier_haut"), ExtResource("34_entree"), ExtResource("35_teleporteur")])
 musique = ExtResource("20_r63qj")
 son_porte = ExtResource("23_vwb2q")

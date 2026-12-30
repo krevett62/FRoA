@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FichePlaceable" format=3 uid="uid://bxa34bied3rfq"]
+
+[ext_resource type="Script" uid="uid://bg5wkp5ea1mna" path="res://Engine/fiches/effet_capacite.gd" id="1_kle86"]
+[ext_resource type="Script" uid="uid://dsr1n3pcf2o3i" path="res://Engine/fiches/fiche_placeable.gd" id="2_gochi"]
+[ext_resource type="Script" uid="uid://bgsdn1bh035xa" path="res://Engine/fiches/fiche_capacite.gd" id="3_1t8dr"]
+[ext_resource type="Script" uid="uid://lk7cctby73c1" path="res://Engine/fiches/fiche_piege.gd" id="4_rkhle"]
+
+[sub_resource type="Resource" id="Resource_rkhle"]
+script = ExtResource("1_kle86")
+type_degats = 0
+formule = "1d8"
+statuts_infliges = PackedStringArray()
+statuts_leves = PackedStringArray()
+statuts_immunises = PackedStringArray()
+types_immunises = PackedStringArray()
+categories_dispel = PackedStringArray()
+metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
+
+[sub_resource type="Resource" id="Resource_1t8dr"]
+script = ExtResource("4_rkhle")
+nom = "Lame cachée"
+seuil_detection = 15
+seuil_desamorcage = 15
+indice = "Le mur semble irrégulier à cet endroit"
+effets_piege = Array[ExtResource("1_kle86")]([SubResource("Resource_rkhle")])
+jet_attaque = true
+bonus_attaque = 5
+metadata/_custom_type_script = "uid://lk7cctby73c1"
+
+[resource]
+script = ExtResource("2_gochi")
+id = "piege_lame"
+nom = "Piège à lame"
+description = "Une lame qui surgit d'un emplacement dissimulé"
+code = "TL"
+text_message = "Une lame surgit d'un emplacement dissimulé dans le mur"
+serrure_difficulte = 15
+dd_solidite_d20 = 20
+trap = SubResource("Resource_1t8dr")

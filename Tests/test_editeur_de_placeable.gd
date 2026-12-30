@@ -96,6 +96,10 @@ func test_la_chose_cachee_la_serrure_le_piege_et_l_usage() -> void:
 	_egal(fiche.seuil_detection, EditeurDePlaceable.DIFFICULTE_MAX, "…au maximum de l'éditeur")
 	_verifier(editeur.regler_seuil_detection(12), "Le seuil de détection se règle")
 	_egal(fiche.seuil_detection, 12, "…dans la fiche")
+	_verifier(editeur.regler_seuil_passif(9999), "⚠️ Un seuil passif hors bornes est RAMENÉ dans les bornes")
+	_egal(fiche.seuil_passif, EditeurDePlaceable.DIFFICULTE_MAX, "…au maximum de l'éditeur")
+	_verifier(editeur.regler_seuil_passif(13), "Le seuil du check passif se règle")
+	_egal(fiche.seuil_passif, 13, "…dans la fiche")
 	_verifier(editeur.regler_indice("Une dalle qui sonne creux."), "L'indice se règle")
 	_egal(fiche.indice, "Une dalle qui sonne creux.", "…dans la fiche")
 	_verifier(editeur.regler_description_cachee("Une trappe sous la poussière."), "Ce qu'on apprend en le révélant s'écrit")
@@ -120,23 +124,12 @@ func test_la_chose_cachee_la_serrure_le_piege_et_l_usage() -> void:
 	_verifier(editeur.regler_piege(piege), "Le piège se pose")
 	_egal(fiche.trap, piege, "…dans la fiche")
 	_verifier(fiche.a_un_piege(), "…et la fiche le dit")
-	_verifier(editeur.regler_trap_detection(14), "Le seuil de détection du piège se règle ici")
-	_egal(fiche.trap_detection, 14, "…dans la fiche")
-	_verifier(editeur.regler_trap_desamorcage(16), "Le seuil de désamorçage se règle ici")
-	_egal(fiche.trap_desamorcage, 16, "…dans la fiche")
-	_verifier(editeur.regler_trap_sauvegarde(true), "« Accorde une sauvegarde » se coche")
-	_egal(fiche.trap_sauvegarde, true, "…dans la fiche")
-	_verifier(editeur.regler_trap_dd_sauvegarde(13), "La difficulté de sauvegarde du piège se règle ici")
-	_egal(fiche.trap_dd_sauvegarde, 13, "…dans la fiche")
-	_verifier(editeur.regler_trap_save_type_d20(int(GameConstants.TypeSauvegarde.REFLEXE)),
-		"Le type de sauvegarde d20 du piège se choisit")
-	_egal(int(fiche.trap_save_type_d20), int(GameConstants.TypeSauvegarde.REFLEXE), "…dans la fiche")
-	# ⚠️ Une valeur hors énuméré est RAMENÉE dans l'énuméré (AUCUNE), jamais écrite telle quelle.
-	_verifier(editeur.regler_trap_save_type_d20(9999), "⚠️ Un type de sauvegarde hors énuméré est ramené dans l'énuméré")
-	_egal(int(fiche.trap_save_type_d20), int(GameConstants.TypeSauvegarde.AUCUNE), "…à AUCUNE")
-	_verifier(editeur.regler_trap_save_ability_d100(int(GameConstants.Abilities.DEXTERITY)),
-		"La caractéristique d100 du piège se choisit")
-	_egal(int(fiche.trap_save_ability_d100), int(GameConstants.Abilities.DEXTERITY), "…dans la fiche")
+	# ⚠️ Le piège ne se règle PAS deux fois : ses champs vivent dans la FichePiege, rien n'est recopié ici.
+	for geste in [
+		"regler_trap_detection", "regler_trap_desamorcage", "regler_trap_sauvegarde",
+		"regler_trap_dd_sauvegarde", "regler_trap_save_type_d20", "regler_trap_save_ability_d100",
+	]:
+		_verifier(not editeur.has_method(geste), "L'éditeur n'a plus de geste « %s »" % geste)
 	_verifier(editeur.regler_piege(null), "Le piège se retire (null)")
 	_verifier(not fiche.a_un_piege(), "…la fiche n'en porte plus")
 

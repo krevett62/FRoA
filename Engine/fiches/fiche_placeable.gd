@@ -14,8 +14,8 @@ func _validate_property(propriete: Dictionary) -> void:
 ##   • ce qu'il est et comment il se voit : `code`, `texture`, `est_face`, `bloque_le_passage`,
 ##     `is_hidden` / `seuil_detection` pour ce qui reste invisible avant d'être trouvé ;
 ##   • ce qu'il contient : le bloc de butin de `FicheEntite`, mêmes champs et mêmes règles ;
-##   • ce qu'il fait : `trap`, une `FichePiege`, et les dépassements `trap_*`, qui l'emportent CHAMP
-##     PAR CHAMP sur la fiche du piège.
+##   • ce qu'il fait : `trap`, une `FichePiege` — tout le piège vit dans SA fiche (détection, désamorçage,
+##     sauvegarde, indice, seuil passif), le placeable ne recopie rien.
 ##
 ## La définition est ici, l'état dans `GameState` (coffres_ouverts, pieges_declenches,
 ## serrures_ouvertes) : voir `FicheBoutique`, `FicheTresor`.
@@ -69,9 +69,15 @@ func _validate_property(propriete: Dictionary) -> void:
 ## sous la poussière, un coffre derrière une tenture. Le check passif en donne un INDICE ; c'est
 ## l'inspection (bouton Fouiller) qui le RÉVÈLE — puis il reste révélé dans la partie.
 @export var is_hidden: bool = false
-## La difficulté pour le repérer (0 = en évidence, donc rien à cacher — la valeur ne sert qu'avec
-## `is_hidden`).
+## La difficulté pour le repérer en fouille ACTIVE (l'INVESTIGATION) — 0 = en évidence, donc rien à cacher
+## (la valeur ne sert qu'avec `is_hidden`).
 @export var seuil_detection: int = 0
+## Le SEUIL du CHECK PASSIF d'un placeable `is_hidden` : la PERCEPTION de l'équipe (10 + modificateur + bonus
+## en d20) doit l'atteindre en arrivant à proximité pour que le groupe remarque un INDICE (`indice`), sans
+## rien révéler et sans bouton (`dungeon.gd::_check_passif`). 10 = le défaut, la perception passive d'un
+## personnage sans bonus. Un placeable FERMÉ (un coffre pas encore ouvert) garde son indice pour le moment
+## où on l'OUVRE.
+@export var seuil_passif: int = 10
 ## Ce que le groupe remarque sans rien révéler.
 @export_multiline var indice: String = ""
 ## Ce que l'inspection réussie apprend, et ce qui s'affiche quand le placeable est révélé.
@@ -94,21 +100,9 @@ func _validate_property(propriete: Dictionary) -> void:
 
 @export_group("Piège porté")
 ## Le piège du placeable : une `FichePiege` posée sur un coffre, un levier, une dalle qui cède.
-## Un placeable sans piège ne lit rien de ce groupe.
+## Un placeable sans piège ne lit rien de ce groupe. Tout le piège (détection, désamorçage, sauvegarde,
+## indice, seuil passif, cible) est dans SA fiche : rien n'est recopié ici.
 @export var trap: FichePiege = null
-## Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège, jamais par bloc.
-## 0 (et AUCUNE / NONE) veut dire « je ne dis rien » : c'est la fiche qui décide.
-@export var trap_detection: int = 0
-## La difficulté de DÉSAMORÇAGE propre à CE placeable (0 = celle de la fiche du piège).
-@export var trap_desamorcage: int = 0
-## Le placeable peut AUSSI accorder une sauvegarde que sa fiche de piège n'accordait pas.
-@export var trap_sauvegarde: bool = false
-## La difficulté du jet de sauvegarde du piège, ici (0 = celle de la fiche).
-@export var trap_dd_sauvegarde: int = 0
-## Le type de sauvegarde du d20 pour le piège, ici (`AUCUNE` = celui de la fiche).
-@export var trap_save_type_d20: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
-## Le pendant d100 du champ ci-dessus (`NONE` = celui de la fiche).
-@export var trap_save_ability_d100: GameConstants.Abilities = GameConstants.Abilities.NONE
 
 @export_group("Usage")
 ## Ce que le placeable fait quand on l'active — un autel qu'on prie, une statue qu'on touche : des
@@ -264,55 +258,6 @@ func a_une_rencontre() -> bool:
 
 func a_un_piege() -> bool:
 	return trap != null
-
-
-## Le seuil de DÉTECTION du piège : celui du placeable s'il est renseigné, sinon celui de la fiche.
-func get_trap_detection() -> int:
-	if trap_detection > 0:
-		return trap_detection
-	return trap.get_difficulte_detection() if trap != null else 0
-
-
-## Le seuil de DÉSAMORÇAGE : celui du placeable s'il est renseigné ; sinon celui que la fiche écrit ;
-## sinon la DÉTECTION EFFECTIVE augmentée du malus des règles — la détection effective, et non celle
-## de la fiche, parce que ce placeable vient peut-être de la durcir : les deux doivent rester
-## cohérents (un piège qu'on repère à 25 ne se désamorce pas au seuil calculé pour 20).
-func get_trap_desamorcage() -> int:
-	if trap_desamorcage > 0:
-		return trap_desamorcage
-	if trap == null:
-		return 0
-	if trap.seuil_desamorcage > 0:
-		return trap.seuil_desamorcage
-	return get_trap_detection() + Piege.MALUS_DESAMORCAGE
-
-
-## Le piège autorise-t-il une sauvegarde ? Un placeable qui dit OUI l'emporte ; sinon c'est la fiche.
-func autorise_sauvegarde_du_piege() -> bool:
-	if trap_sauvegarde:
-		return true
-	return trap.autorise_sauvegarde if trap != null else false
-
-
-## La difficulté du jet de sauvegarde du piège.
-func get_trap_dd_sauvegarde() -> int:
-	if trap_dd_sauvegarde > 0:
-		return trap_dd_sauvegarde
-	return trap.get_dd_sauvegarde() if trap != null else 0
-
-
-## Le type de sauvegarde du d20 : celui du placeable s'il en nomme un, sinon celui de la fiche.
-func get_trap_save_type_d20() -> GameConstants.TypeSauvegarde:
-	if trap_save_type_d20 != GameConstants.TypeSauvegarde.AUCUNE:
-		return trap_save_type_d20
-	return trap.save_type_d20 if trap != null else GameConstants.TypeSauvegarde.AUCUNE
-
-
-## La caractéristique de sauvegarde du d100, même règle.
-func get_trap_save_ability_d100() -> GameConstants.Abilities:
-	if trap_save_ability_d100 != GameConstants.Abilities.NONE:
-		return trap_save_ability_d100
-	return trap.save_ability_d100 if trap != null else GameConstants.Abilities.NONE
 
 
 ## ==============================================================================

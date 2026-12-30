@@ -764,7 +764,7 @@ EDITEUR_PLACEABLE_INTERFACE_TEXT_COULEUR_MINI,Couleur de mini-carte
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURES_QU,Les créatures qu'on affronte en arrivant sur la case d'un boss (famille B) où ce placeable est posé. Une case de boss sans rencontre reste silencieuse. Vide = ce placeable n'est pas un gardien.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_CREATURE_GARDIEN,＋ Créature du gardien
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DELAI_ENTRE,"Délai entre deux usages, en minutes de jeu (0 = à volonté)"
-EDITEUR_PLACEABLE_INTERFACE_TEXT_DEPASSEMENTS_PRIMENT,Les dépassements priment CHAMP PAR CHAMP sur la fiche du piège ; 0 et AUCUNE veulent dire « je ne dis rien ».
+EDITEUR_PLACEABLE_INTERFACE_TEXT_DEPASSEMENTS_PRIMENT,Tout le piège (détection, désamorçage, sauvegarde, indice et seuil passif) vit dans sa FichePiege : rien ne se recopie ici.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DESAMORCAGE_ICI,Désamorçage ici (0 = celui de la fiche)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DESCRIPTION_FICHE,Description (la fiche du placeable)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_DETECTION_ICI,Détection ici (0 = celle de la fiche)
@@ -799,6 +799,7 @@ EDITEUR_PLACEABLE_INTERFACE_TEXT_QU_FOUILLE,"Ce qu'une FOUILLE peut encore trouv
 EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_PIEGE,Retirer le piège.
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SERRURE,SERRURE
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_DETECTION,Seuil de détection (0 = en évidence)
+EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF,Seuil du check passif (perception, défaut 10)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_FOUILLE,Seuil de fouille (0 = rien de caché)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_SOLIDITE_DIFFICULTE,Solidité — difficulté pour l'enfoncer (0 = rien à forcer)
 EDITEUR_PLACEABLE_INTERFACE_TEXT_TIENT_VUE,"Tient la vue (occupe la face, comme un mur)"

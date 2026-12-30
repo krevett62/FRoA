@@ -227,6 +227,31 @@ func texte_attaque(attaquant: FicheEntite, _capacite: FicheCapacite = null) -> S
 	return str(bonus_attaque(attaquant))
 
 
+## LE JET D'ATTAQUE D'UN PIÈGE EN d100 : la formule de DoAttack, sans fiche d'attaquant à lire — le
+## piège annonce sa VALEUR d'attaque (`bonus_attaque`), la cible oppose sa Défense (`valeur_defense`,
+## Constitution + équipement et bonus compris), et les seuils restent ceux du système (« touche 30 »,
+## critique 95, échec sur un dé de 1). Un effleurement ne touche pas : les paramètres par défaut ne
+## l'accordent pas (`demi_degats_si_effleure` est faux), il devient donc un raté. Un dé de 100 est un
+## critique quelle que soit la valeur.
+##
+## `defense_ciblee` (un mot du d20) n'est pas lu : le d100 ne connaît que la Défense. Aucun facteur
+## de résistance ici — les dégâts d'un piège passent par ses effets et la mitigation ordinaire.
+func resoudre_attaque_du_piege(defenseur: FicheEntite, bonus_attaque: int = 0, _defense_ciblee: String = "classe_armure") -> ResultatAttaque:
+	var resultat := ResultatAttaque.new()
+	if defenseur == null or not defenseur.est_vivant():
+		resultat.valide = false
+		return resultat
+	var params := ParametresD100.new()
+	resultat.attaque = bonus_attaque
+	resultat.defense = valeur_defense(defenseur)
+	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
+	# Fix() du VBA : la troncature, pas l'arrondi
+	var val := int(float(resultat.attaque - resultat.defense + resultat.jet))
+	var issue := _issue_de_touche(val, 1.0, resultat.jet, params, 0, defenseur, null, null)
+	resultat.issue = issue.issue
+	return resultat
+
+
 ## Attaque de base (l'interface commune) — LA route d'une attaque qui ne déclare aucune capacité : ses
 ## paramètres viennent de `parametres_de_l_attaque_de_base()`, complétés des données de l'arme. En VBA, elle
 ## est pourtant un pouvoir (l'« Attack » que 57 monstres du dossier d100 portent, seuil 20) : les créatures

@@ -12,9 +12,10 @@ extends VBoxContainer
 ##   • IDENTITÉ : nom, code de grille, description, message lu à l'ouverture ;
 ##   • APPARENCE : image, image de face, couleur de mini-carte, tient-elle la vue (`est_face`), bloque-t-elle
 ##     le passage (`bloque_le_passage`) ;
-##   • CHOSE CACHÉE : invisible jusqu'à l'inspection, avec son seuil, son indice et ce qu'on apprend ;
+##   • CHOSE CACHÉE : invisible jusqu'à l'inspection, avec son seuil de détection, son seuil de check passif,
+##     son indice et ce qu'on apprend ;
 ##   • SERRURE : difficulté de crochetage, compétence, clé nommée (`cle_requise`), et la solidité pour enfoncer ;
-##   • PIÈGE PORTÉ : la `FichePiege`, et les dépassements du placeable (ils l'emportent champ par champ) ;
+##   • PIÈGE PORTÉ : la `FichePiege` choisie — tout le piège vit dans SA fiche, rien n'est recopié ici ;
 ##   • USAGE : ce que fait le placeable quand on l'active — statut infligé, cible, sauvegarde, niveau d'effet,
 ##     répétition (`usage_unique` / `usage_delai_minutes`), et les `EffetCapacite` qu'il porte ;
 ##   • BUTIN : le bloc de `Butin` (or, chance des objets, tirages, objets) — le même widget `BlocDeTresor` que le
@@ -90,6 +91,7 @@ var _case_bloque: CheckBox = null
 # --- Chose cachée ---
 var _case_cache: CheckBox = null
 var _spin_seuil: SpinBox = null
+var _spin_seuil_passif: SpinBox = null
 var _champ_indice: TextEdit = null
 var _champ_description_cachee: TextEdit = null
 
@@ -101,12 +103,6 @@ var _spin_solidite: SpinBox = null
 
 # --- Piège porté ---
 var _btn_piege: Button = null
-var _spin_trap_detection: SpinBox = null
-var _spin_trap_desamorcage: SpinBox = null
-var _case_trap_sauvegarde: CheckBox = null
-var _spin_trap_dd: SpinBox = null
-var _menu_trap_d20: OptionButton = null
-var _menu_trap_d100: OptionButton = null
 
 # --- Usage ---
 var _menu_statut: OptionButton = null
@@ -354,6 +350,18 @@ func regler_indice(valeur: String) -> bool:
 	return true
 
 
+## Le seuil du CHECK PASSIF d'un placeable caché (la perception de l'équipe doit l'atteindre pour l'indice).
+func regler_seuil_passif(valeur: int) -> bool:
+	if _fiche == null:
+		return false
+	var seuil := clampi(valeur, 0, DIFFICULTE_MAX)
+	if seuil == _fiche.seuil_passif:
+		return false
+	_fiche.seuil_passif = seuil
+	_signaler_modification()
+	return true
+
+
 func regler_description_cachee(valeur: String) -> bool:
 	if _fiche == null:
 		return false
@@ -422,69 +430,6 @@ func regler_piege(fiche_piege: FichePiege) -> bool:
 		return false
 	_fiche.trap = fiche_piege
 	_rafraichir_le_piege()
-	_signaler_modification()
-	return true
-
-
-func regler_trap_detection(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var seuil := clampi(valeur, 0, DIFFICULTE_MAX)
-	if seuil == _fiche.trap_detection:
-		return false
-	_fiche.trap_detection = seuil
-	_signaler_modification()
-	return true
-
-
-func regler_trap_desamorcage(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var seuil := clampi(valeur, 0, DIFFICULTE_MAX)
-	if seuil == _fiche.trap_desamorcage:
-		return false
-	_fiche.trap_desamorcage = seuil
-	_signaler_modification()
-	return true
-
-
-func regler_trap_sauvegarde(valeur: bool) -> bool:
-	if _fiche == null or _fiche.trap_sauvegarde == valeur:
-		return false
-	_fiche.trap_sauvegarde = valeur
-	_signaler_modification()
-	return true
-
-
-func regler_trap_dd_sauvegarde(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var dd := clampi(valeur, 0, DIFFICULTE_MAX)
-	if dd == _fiche.trap_dd_sauvegarde:
-		return false
-	_fiche.trap_dd_sauvegarde = dd
-	_signaler_modification()
-	return true
-
-
-func regler_trap_save_type_d20(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var type_sauvegarde := _type_de_sauvegarde_d20(valeur)
-	if type_sauvegarde == _fiche.trap_save_type_d20:
-		return false
-	_fiche.trap_save_type_d20 = type_sauvegarde
-	_signaler_modification()
-	return true
-
-
-func regler_trap_save_ability_d100(valeur: int) -> bool:
-	if _fiche == null:
-		return false
-	var capacite := _capacite_de_sauvegarde(valeur)
-	if capacite == _fiche.trap_save_ability_d100:
-		return false
-	_fiche.trap_save_ability_d100 = capacite
 	_signaler_modification()
 	return true
 
@@ -918,6 +863,8 @@ func _construire_l_interface() -> void:
 		regler_seuil_detection(int(valeur))
 	)
 	ligne_seuil.add_child(_spin_seuil)
+	_spin_seuil_passif = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_SEUIL_PASSIF"), 0,
+		DIFFICULTE_MAX, func(valeur: int) -> void: regler_seuil_passif(valeur))
 	contenu.add_child(UiDEdition.etiquette(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_INDICE_GROUPE")))
 	_champ_indice = _champ_multiligne(func(texte: String) -> void: regler_indice(texte))
 	contenu.add_child(_champ_indice)
@@ -995,20 +942,6 @@ func _construire_l_interface() -> void:
 	_btn_piege.clip_text = true
 	ligne_piege.add_child(_btn_piege)
 	ligne_piege.add_child(UiDEdition.bouton("✕", func() -> void: regler_piege(null), Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_RETIRER_PIEGE")))
-	_spin_trap_detection = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DETECTION_ICI"), 0, DIFFICULTE_MAX,
-		func(valeur: int) -> void: regler_trap_detection(valeur))
-	_spin_trap_desamorcage = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_DESAMORCAGE_ICI"), 0, DIFFICULTE_MAX,
-		func(valeur: int) -> void: regler_trap_desamorcage(valeur))
-	_case_trap_sauvegarde = _case(Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_PIEGE_ACCORDE"), func(actif: bool) -> void:
-		regler_trap_sauvegarde(actif)
-	)
-	contenu.add_child(_case_trap_sauvegarde)
-	_spin_trap_dd = _ligne_de_spin(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_46"), 0, DIFFICULTE_MAX,
-		func(valeur: int) -> void: regler_trap_dd_sauvegarde(valeur))
-	_menu_trap_d20 = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_47"), GameConstants.TypeSauvegarde,
-		func(valeur: int) -> void: regler_trap_save_type_d20(valeur))
-	_menu_trap_d100 = _ligne_de_menu(contenu, Traduction.texte("EDITEUR_PLACEABLE_INTERFACE_TEXT_48"), GameConstants.Abilities,
-		func(valeur: int) -> void: regler_trap_save_ability_d100(valeur))
 
 	# --- USAGE ---
 	contenu.add_child(HSeparator.new())
@@ -1266,6 +1199,7 @@ func _remplir_les_champs() -> void:
 	_case_bloque.set_pressed_no_signal(_fiche.bloque_le_passage)
 	_case_cache.set_pressed_no_signal(_fiche.is_hidden)
 	_spin_seuil.value = float(clampi(_fiche.seuil_detection, 0, DIFFICULTE_MAX))
+	_spin_seuil_passif.value = float(clampi(_fiche.seuil_passif, 0, DIFFICULTE_MAX))
 	_ecrire_multiligne(_champ_indice, _fiche.indice)
 	_ecrire_multiligne(_champ_description_cachee, _fiche.description_cachee)
 	_spin_serrure.value = float(clampi(_fiche.serrure_difficulte, 0, DIFFICULTE_MAX))
@@ -1274,8 +1208,6 @@ func _remplir_les_champs() -> void:
 	_spin_solidite.value = float(clampi(_fiche.dd_solidite_d20, 0, DIFFICULTE_MAX))
 	_spin_dd_fouille.value = float(clampi(_fiche.dd_fouille, 0, DIFFICULTE_MAX))
 	# Les menus d'énuméré : on sélectionne le membre qui porte la valeur écrite.
-	_selectionner_dans_le_menu(_menu_trap_d20, int(_fiche.trap_save_type_d20))
-	_selectionner_dans_le_menu(_menu_trap_d100, int(_fiche.trap_save_ability_d100))
 	_selectionner_dans_le_menu(_menu_cible, int(_fiche.cible_utilisation))
 	_selectionner_dans_le_menu(_menu_d20_usage, int(_fiche.save_type_d20_utilisation))
 	_selectionner_dans_le_menu(_menu_d100_usage, int(_fiche.save_ability_d100_utilisation))
@@ -1298,12 +1230,6 @@ func _rafraichir_le_piege() -> void:
 	if _fiche == null:
 		return
 	_btn_piege.text = _nom_du_piege(_fiche.trap)
-	_spin_trap_detection.value = float(clampi(_fiche.trap_detection, 0, DIFFICULTE_MAX))
-	_spin_trap_desamorcage.value = float(clampi(_fiche.trap_desamorcage, 0, DIFFICULTE_MAX))
-	_case_trap_sauvegarde.set_pressed_no_signal(_fiche.trap_sauvegarde)
-	_spin_trap_dd.value = float(clampi(_fiche.trap_dd_sauvegarde, 0, DIFFICULTE_MAX))
-	_selectionner_dans_le_menu(_menu_trap_d20, int(_fiche.trap_save_type_d20))
-	_selectionner_dans_le_menu(_menu_trap_d100, int(_fiche.trap_save_ability_d100))
 
 
 func _rafraichir_l_usage() -> void:

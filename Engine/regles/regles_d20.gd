@@ -302,6 +302,39 @@ func resoudre_touche_de_capacite(attaquant: FicheEntite, defenseur: FicheEntite,
 	return resultat
 
 
+## LE JET D'ATTAQUE D'UN PIÈGE (méthode 1) : la source n'est pas une créature — elle annonce son bonus
+## de toucher (`bonus_attaque`) et la DÉFENSE qu'elle vise (`defense_ciblee` : la classe d'armure, ou
+## « vigueur » / « reflexe » / « volonte », soit 10 + la sauvegarde, comme une capacité). Un 1 naturel
+## manque toujours, un 20 naturel touche toujours et sort en CRITIQUE — c'est aux EFFETS de décider ce
+## qu'un critique change, ce résultat-ci ne double rien (il n'y a pas d'arme).
+##
+## ⚠️ Le bonus est celui de la fiche, TEL QUEL : sans attaquant, ni arme, ni caractéristique, ni
+## avantage de cachette, et les bonus conditionnels de peuple (`BonusConditionnels.du_coup`) se taisent
+## — ils ont besoin des deux fiches. La cible, elle, garde sa défense, ses objets et ses états compris
+## dans `valeur_defense` / `valeur_defense_de_sauvegarde`.
+func resoudre_attaque_du_piege(defenseur: FicheEntite, bonus_attaque: int = 0, defense_ciblee: String = "classe_armure") -> ResultatAttaque:
+	var resultat := ResultatAttaque.new()
+	if defenseur == null or not defenseur.est_vivant():
+		resultat.valide = false
+		return resultat
+	resultat.jet = DiceUtils.random_int(1, DE_TOUCHE)
+	resultat.attaque = resultat.jet + bonus_attaque
+	if defense_ciblee in DEFENSES_DE_SAUVEGARDE:
+		resultat.defense = valeur_defense_de_sauvegarde(defenseur, defense_ciblee)
+	else:
+		resultat.defense = valeur_defense(defenseur)
+	if resultat.jet == ECHEC_AUTOMATIQUE:
+		resultat.issue = ResultatAttaque.Issue.ECHEC_CRITIQUE
+	elif resultat.jet == DE_TOUCHE or resultat.attaque >= resultat.defense:
+		resultat.issue = (
+			ResultatAttaque.Issue.CRITIQUE if resultat.jet == DE_TOUCHE and not le_critique_est_annule(defenseur)
+			else ResultatAttaque.Issue.TOUCHE
+		)
+	else:
+		resultat.issue = ResultatAttaque.Issue.RATE
+	return resultat
+
+
 ## Le nom de sauvegarde que ce système attend, à partir de l'énum de l'effet. Un type inconnu
 ## (AUCUNE) retombe sur la vigueur : c'est l'appelant qui décide de ne pas lancer de jet.
 const NOMS_DE_SAUVEGARDE: Dictionary = {

@@ -130,6 +130,20 @@ func resoudre_capacite(_attaquant: FicheEntite, _cible: FicheEntite, _capacite: 
 	return resultat
 
 
+## LE JET D'ATTAQUE D'UNE SOURCE SANS ATTAQUANT — un piège à dards, une lame qui jaillit, une dalle
+## qui projette quelque chose (voir `FichePiege.jet_attaque`). La source n'a pas de fiche de créature :
+## elle annonce son bonus de toucher (`bonus_attaque`) et la DÉFENSE qu'elle vise
+## (`defense_ciblee` — la classe d'armure, ou une défense de sauvegarde en d20). Aucun effet de bord :
+## les dégâts d'un piège viennent de ses EFFETS, seule la TOUCHE est jugée ici.
+##
+## Un système qui ne sait pas juger cette attaque rend un résultat NON VALIDE : l'appelant laisse
+## alors passer (`ApplicationEffets`), plutôt que de bloquer le piège.
+func resoudre_attaque_du_piege(_defenseur: FicheEntite, _bonus_attaque: int = 0, _defense_ciblee: String = "classe_armure") -> ResultatAttaque:
+	var resultat := ResultatAttaque.new()
+	resultat.valide = false
+	return resultat
+
+
 ## CE QU'UNE CAPACITÉ FAIT — POUR L'IA, et c'est le SYSTÈME qui le dit : les deux systèmes ne
 ## déclarent pas la même chose au même endroit.
 ##   • le d20 écrit tout dans les EFFETS de la capacité (`EffetCapacite.type`), ce que lit le défaut

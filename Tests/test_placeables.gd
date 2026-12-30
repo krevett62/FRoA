@@ -3,16 +3,15 @@ extends Node
 ## FICHEPIEGE & FICHEPLACEABLE — les deux fiches du donjon qui viennent d'arriver.
 ##
 ## Ce qui est vérifié ici : qu'un piège sait se repérer, se désamorcer et se sauvegarder ; qu'un
-## placeable sait se cacher, se crocheter, porter un piège et contenir un butin ; et que les
-## DÉPASSEMENTS du placeable priment CHAMP PAR CHAMP sur la fiche du piège (le spécifique prime sur
-## le général, comme pour le trésor).
+## placeable sait se cacher, se crocheter, porter un piège et contenir un butin ; et que le piège d'un
+## placeable est TOUT ENTIER dans sa FichePiege — rien n'est recopié sur le placeable.
 
 func _init() -> void:
 	print("--- FichePiege & FichePlaceable ---")
 	test_le_piege_par_defaut()
 	test_les_effets_du_piege()
 	test_le_placeable_cache()
-	test_les_depassements_du_piege()
+	test_le_piege_porte_vient_de_sa_fiche()
 	test_le_butin_du_placeable()
 
 func _verifier(condition: bool, message: String) -> void:
@@ -39,8 +38,12 @@ func test_le_piege_par_defaut() -> void:
 	_verifier(cache.get_difficulte_desamorcage() == 25, "Un seuil de désamorçage écrit l'emporte (25)")
 	cache.dd_sauvegarde = 18
 	_verifier(cache.get_dd_sauvegarde() == 18, "Un DD de sauvegarde écrit l'emporte (18)")
-	_verifier(cache.get_competence() == "desamorcage",
-		"Sans compétence nommée, c'est celle des règles : « desamorcage »")
+	_verifier(cache.seuil_passif == 10,
+		"Le seuil du check passif est 10 par défaut (la perception passive d'un personnage sans bonus)")
+	_verifier(cache.cible == GameConstants.CiblagePiege.EQUIPE,
+		"Par défaut, le piège prend toute l'ÉQUIPE")
+	_verifier(cache.get("competence") == null,
+		"La compétence n'est plus un champ du piège : repérer et désamorcer ont leurs règles")
 
 
 ## Les effets sont ceux des pouvoirs : des EffetCapacite, avec leur formule et leur sauvegarde.
@@ -63,7 +66,7 @@ func test_les_effets_du_piege() -> void:
 		% piege.effets_piege[0].formule_effective(1, 0))
 	_verifier(piege.effets_piege[0].si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS,
 		"C'est l'EFFET qui dit ce qu'une sauvegarde réussie laisse passer (demi-dégâts)")
-	_verifier(piege.cible == GameConstants.Target.ALL, "Par défaut, le piège prend toute la troupe")
+	_verifier(piege.cible == GameConstants.CiblagePiege.EQUIPE, "Par défaut, le piège prend toute la troupe")
 
 
 ## Une porte dérobée : cachée, elle ne se voit pas ; révélée, elle se traverse — et se crochète.
@@ -71,6 +74,7 @@ func test_le_placeable_cache() -> void:
 	var porte := FichePlaceable.new()
 	_verifier(not porte.is_hidden, "Un placeable est VISIBLE par défaut")
 	_verifier(porte.seuil_detection == 0, "…et sans seuil de détection")
+	_verifier(porte.seuil_passif == 10, "…et le seuil de son check passif est 10 par défaut")
 	porte.is_hidden = true
 	porte.seuil_detection = 20
 	porte.code = "PDR"
@@ -86,38 +90,49 @@ func test_le_placeable_cache() -> void:
 		"…et la compétence reste celle des règles (« crochetage »)")
 
 
-## ⭐ LE CŒUR : un placeable réutilise une fiche de piège, et peut la durcir sur SA case.
-func test_les_depassements_du_piege() -> void:
+## ⭐ LE CŒUR : le piège d'un placeable est TOUT ENTIER dans sa fiche — aucune copie, aucun dépassement.
+func test_le_piege_porte_vient_de_sa_fiche() -> void:
 	var dards := FichePiege.new()
 	dards.seuil_detection = 20
 	dards.seuil_desamorcage = 22
+	dards.seuil_passif = 14
+	dards.indice = "Un déclic à peine audible."
 	dards.autorise_sauvegarde = true
 	dards.dd_sauvegarde = 16
 	dards.save_type_d20 = GameConstants.TypeSauvegarde.REFLEXE
 	dards.save_ability_d100 = GameConstants.Abilities.DEXTERITY
+	dards.cible = GameConstants.CiblagePiege.PREMIER
 
 	var coffre := FichePlaceable.new()
 	_verifier(not coffre.a_un_piege(), "Un placeable sans piège n'en a pas")
 	coffre.trap = dards
 	_verifier(coffre.a_un_piege(), "Il porte maintenant le piège à dards")
-	_verifier(coffre.get_trap_detection() == 20, "Sans dépassement, c'est la FICHE qui répond (20)")
-	_verifier(coffre.get_trap_desamorcage() == 22, "…pour le désamorçage aussi (22)")
-	_verifier(coffre.autorise_sauvegarde_du_piege(), "…et pour la sauvegarde (la fiche l'autorise)")
-	_verifier(coffre.get_trap_dd_sauvegarde() == 16, "DD 16, celui de la fiche")
-	_verifier(coffre.get_trap_save_type_d20() == GameConstants.TypeSauvegarde.REFLEXE,
-		"Type de sauvegarde d20 : RÉFLEXE, celui de la fiche")
+	# ⚠️ Les anciens champs `trap_*` n'existent plus : le placeable ne recopie rien du piège.
+	for ancien in [
+		"trap_detection", "trap_desamorcage", "trap_sauvegarde",
+		"trap_dd_sauvegarde", "trap_save_type_d20", "trap_save_ability_d100",
+	]:
+		_verifier(coffre.get(ancien) == null, "Le placeable n'a plus de champ « %s »" % ancien)
 
-	# Le même piège, mais plus dur ICI : la détection monte, le reste suit la fiche.
-	coffre.trap_detection = 25
-	_verifier(coffre.get_trap_detection() == 25, "Un dépassement écrit l'emporte : détection 25")
-	_verifier(coffre.get_trap_desamorcage() == 22, "…et les autres champs restent à la fiche (22)")
-	coffre.trap_dd_sauvegarde = 19
-	coffre.trap_save_type_d20 = GameConstants.TypeSauvegarde.VIGUEUR
-	_verifier(coffre.get_trap_dd_sauvegarde() == 19, "DD 19 ici précisément")
-	_verifier(coffre.get_trap_save_type_d20() == GameConstants.TypeSauvegarde.VIGUEUR,
-		"Vigueur ici précisément — le piège partagé n'a pas bougé")
-	_verifier(dards.save_type_d20 == GameConstants.TypeSauvegarde.REFLEXE,
-		"…et la FICHE partagée est intacte : rien n'a été écrit dedans")
+	var case_du_coffre := { "placeable": coffre }
+	_verifier(CaseDonjon.get_seuil_detection(case_du_coffre) == 20, "La détection vient de la FICHE (20)")
+	_verifier(CaseDonjon.get_seuil_desamorcage(case_du_coffre) == 22, "Le désamorçage aussi (22)")
+	_verifier(CaseDonjon.autorise_sauvegarde(case_du_coffre), "La sauvegarde : la fiche l'autorise")
+	_verifier(CaseDonjon.get_dd_sauvegarde(case_du_coffre) == 16, "DD 16, celui de la fiche")
+	_verifier(CaseDonjon.get_type_sauvegarde_d20(case_du_coffre) == GameConstants.TypeSauvegarde.REFLEXE,
+		"Type de sauvegarde d20 : RÉFLEXE, celui de la fiche")
+	_verifier(CaseDonjon.get_ability_d100(case_du_coffre) == GameConstants.Abilities.DEXTERITY,
+		"Caractéristique d100 : DEXTÉRITÉ, celle de la fiche")
+	_verifier(CaseDonjon.get_cible(case_du_coffre) == GameConstants.CiblagePiege.PREMIER,
+		"La cible du piège vient aussi de la fiche")
+	_verifier(Fouille.get_seuil_passif(case_du_coffre) == 14, "Le seuil passif vient de la fiche")
+	_verifier(Fouille.get_indice_texte(case_du_coffre) == "Un déclic à peine audible.",
+		"…et son indice aussi")
+
+	# Modifier la fiche change ce que lit la case : une seule source, rien à synchroniser.
+	dards.seuil_detection = 25
+	_verifier(CaseDonjon.get_seuil_detection(case_du_coffre) == 25,
+		"Changer la fiche change la case : une seule source")
 
 
 ## Le butin d'un placeable suit EXACTEMENT la règle d'une créature : le spécifique prime sur le

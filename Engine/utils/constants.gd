@@ -1949,6 +1949,19 @@ enum Target {
 	ANY
 }
 
+## QUI un piège prend (voir `FichePiege.cible`) : un piège n'a pas de camp, il prend la troupe qui passe.
+##   • EQUIPE            : toute la troupe vivante ;
+##   • PREMIER           : le PREMIER de l'ordre de marche (la tête de troupe) ;
+##   • AU_HASARD_PONDERE : un membre vivant tiré au poids de l'ordre de marche (le premier pèse le plus).
+## Sur un échec cuisant de désamorçage (plus de `ReglesCombat.a_echoue_de_loin`), un piège PREMIER ou
+## AU_HASARD_PONDERE prend CELUI QUI DÉSAMORÇAIT : ces deux modes ne servent qu'un piège déclenché sans
+## avoir été vu. Un piège EQUIPE prend la troupe entière, déclenché ou non par un désamorceur.
+enum CiblagePiege {
+	EQUIPE,
+	PREMIER,
+	AU_HASARD_PONDERE
+}
+
 ## Où mène une TÉLÉPORTATION offerte par un pouvoir : les deux sorts du classeur d'origine,
 ## « Hinas » (sortir du donjon) et « Ryuka » (rejoindre une ville déjà connue). Le pouvoir ne
 ## fait que DÉCLARER sa destination ; c'est le jeu qui l'exécute.

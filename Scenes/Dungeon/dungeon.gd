@@ -676,7 +676,10 @@ func _sauvegarder_position_equipe() -> void:
 ## qu'on ouvre ou qu'on désamorce à portée (`_declencher_le_piege_du_placeable`, bouton Désamorcer) — la clé
 ## de mémoire est celle de CETTE case, jamais celle de `pos_joueur` (un coffre piégé devant soi n'est pas la
 ## case où l'on se tient).
-func _declencher_piege(evt: Dictionary, coord: Vector2i) -> void:
+## `declencheur` : celui dont l'échec cuisant de désamorçage vient de déclencher le piège (voir
+## `Piege.get_cibles`) — un piège « premier » ou « au hasard » le prend LUI ; un piège « équipe » prend tout
+## le monde. `null` = déclenché sans désamorceur (on marche dessus, on ouvre un coffre piégé).
+func _declencher_piege(evt: Dictionary, coord: Vector2i, declencheur: FicheEntite = null) -> void:
 	var cle := _cle_de_case(coord)
 	if cle in GameState.pieges_declenches:
 		return
@@ -694,7 +697,7 @@ func _declencher_piege(evt: Dictionary, coord: Vector2i) -> void:
 	Son.jouer_le_son_de_piege(CaseDonjon.get_placeable(evt), CaseDonjon.get_piege(evt))
 	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un piège en ressource
 	# (voir Piege.appliquer_les_effets).
-	for ligne in Piege.declencher(evt, membres, regles):
+	for ligne in Piege.declencher(evt, membres, regles, declencheur):
 		_message(ligne)
 	_actualiser_bandeau_equipe()
 	# Le piège a parlé : l'indice du check passif n'a plus rien à apprendre, et pourra se redire plus tard.
@@ -1103,13 +1106,64 @@ func _check_passif() -> String:
 	for coord in _cases_a_portee():
 		if _est_revele(coord):
 			continue
-		var objet := _objet_cache(coord)
-		if objet.is_empty():
-			continue
-		var phrase := Fouille.indice(objet, membres, regles)
+		var phrase := _indice_de_la_case(coord, membres)
 		if not phrase.is_empty():
 			return phrase
 	return ""
+
+
+## L'INDICE passif d'une case (voir `Fouille.indice` : la PERCEPTION contre le `seuil_passif` de la chose).
+## DEUX choses indépendantes peuvent le donner, et le PIÈGE parle en premier :
+##   1. le PIÈGE de la case (sa `FichePiege.indice`, ou l'ancien dictionnaire), s'il est caché ;
+##   2. le PLACEABLE CACHÉ lui-même (`FichePlaceable.is_hidden` et son `indice`), SAUF s'il est FERMÉ : un
+##      coffre pas encore ouvert garde son indice pour le moment où on l'ouvre (`_ouvrir_coffre`) ;
+##   3. un PASSAGE SECRET, qui est un secret de la case.
+func _indice_de_la_case(coord: Vector2i, membres: Array[FicheEntite]) -> String:
+	var evt := _evenement(coord)
+	var placeable := CaseDonjon.get_placeable(evt)
+	var type := Fouille.get_type(evt)
+	# 1. Le PIÈGE (fiche ou dictionnaire).
+	if CaseDonjon.get_piege(evt) != null or type == "PIEGE":
+		if Fouille.est_cache(evt):
+			var phrase_du_piege := Fouille.indice(evt, membres, regles)
+			if not phrase_du_piege.is_empty():
+				return phrase_du_piege
+	# 2. Le PLACEABLE CACHÉ : sa propre fiche, contre son propre `seuil_passif`, jamais le piège qu'il porte.
+	if placeable != null and placeable.is_hidden and placeable.seuil_detection > 0 \
+			and not _placeable_ferme(coord):
+		var phrase_du_placeable := Fouille.indice(placeable, membres, regles)
+		if not phrase_du_placeable.is_empty():
+			return phrase_du_placeable
+	# 3. Un PASSAGE SECRET.
+	if type == "PASSAGE_SECRET" and Fouille.est_cache(evt):
+		return Fouille.indice(evt, membres, regles)
+	return ""
+
+
+## Un placeable FERMÉ : un COFFRE que `coffres_ouverts` n'a pas encore. Le check passif d'un placeable caché
+## et fermé attend l'OUVERTURE (`_ouvrir_coffre`) : c'est les mains dessus qu'on remarque son indice.
+func _placeable_ferme(coord: Vector2i) -> bool:
+	if not CodesDonjon.est_de_famille(etage_actuel.get_code_case(coord), CodesDonjon.COFFRE):
+		return false
+	return not _cle_de_case(coord) in GameState.coffres_ouverts
+
+
+## Le placeable de cette case est-il PRÊT à livrer son BUTIN CACHÉ ? Il faut son piège NEUTRALISÉ (désamorcé
+## ou déjà déclenché, donc plus armé) ET lui OUVERT ou DÉVERROUILLÉ (serrure cédée, clé possédée, coffre
+## ouvert). Un placeable encore caché (`is_hidden`) doit d'abord avoir été révélé. Tant qu'il ne l'est pas,
+## la fouille active ne cherche pas sa cache : le butin caché se joue APRÈS le piège et l'ouverture.
+func _placeable_pret_pour_la_cache(coord: Vector2i) -> bool:
+	var evt := _evenement(coord)
+	var placeable := CaseDonjon.get_placeable(evt)
+	if placeable != null and placeable.is_hidden and not _est_revele(coord):
+		return false
+	var cle := _cle_de_case(coord)
+	if CaseDonjon.get_piege(evt) != null and not cle in GameState.pieges_desamorces \
+			and not cle in GameState.pieges_declenches:
+		return false
+	if _placeable_verrouille(coord) or _placeable_ferme(coord):
+		return false
+	return true
 
 
 ## Le résultat du check passif, à la suite du journal.
@@ -1167,8 +1221,10 @@ func _on_bouton_fouiller_pressed() -> void:
 		description = Fouille.get_description(objet)
 
 	# ET LA CACHE, s'il y en a une : un placeable peut cacher un butin SUPPLÉMENTAIRE, derrière son propre seuil
-	# (`FichePlaceable.dd_fouille`). C'est une AUTRE recherche que l'inspection (l'investigation, pas la perception),
-	# et une cache ne se trouve qu'une fois : GameState.butins_caches_trouves s'en souvient.
+	# (`FichePlaceable.dd_fouille`). C'est une AUTRE recherche que l'inspection (l'investigation aussi, mais un
+	# autre seuil), et une cache ne se trouve qu'une fois : GameState.butins_caches_trouves s'en souvient.
+	# Elle ne se cherche QUE sur un placeable DÉSAMORCÉ ET OUVERT/DÉVERROUILLÉ (voir
+	# `_placeable_pret_pour_la_cache`) : le piège et l'ouverture se jouent AVANT la cache.
 	var cache := ""
 	for coord in _cases_a_fouiller():
 		var cle_cache := _cle_de_case(coord)
@@ -1176,6 +1232,8 @@ func _on_bouton_fouiller_pressed() -> void:
 			continue
 		var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
 		if placeable == null or not placeable.a_un_butin_cache():
+			continue
+		if not _placeable_pret_pour_la_cache(coord):
 			continue
 		var recherche := Fouille.chercher_butin_cache(_evenement(coord), membres, regles)
 		var verdict_cache: ResultatCompetence = recherche["resultat"]
@@ -1186,8 +1244,14 @@ func _on_bouton_fouiller_pressed() -> void:
 		GameState.butins_caches_trouves.append(cle_cache)
 		# LA QUÊTE : une cache de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
-		cache = " ".join(PackedStringArray(recherche["phrases"]))
-		cache += " " + _donner_le_butin(placeable.tirer_butin_cache())
+		# CE QU'ON APPREND DU PLACEABLE (`description_cachee`) puis ce qu'on y trouve.
+		var morceaux: Array[String] = []
+		if not placeable.description_cachee.strip_edges().is_empty():
+			morceaux.append(placeable.description_cachee.strip_edges())
+		for phrase in recherche["phrases"]:
+			morceaux.append(str(phrase))
+		morceaux.append(_donner_le_butin(placeable.tirer_butin_cache()))
+		cache = " ".join(PackedStringArray(morceaux))
 
 	# Le détail du jet suit l'histoire dans le journal, comme une ligne à part.
 	_note_jet(jet)
@@ -1308,8 +1372,10 @@ func _on_bouton_desamorcer_pressed() -> void:
 		_note_jet(jet)
 	elif bool(tentative["echoue_de_loin"]):
 		# ÉCHEC CUISANT : le mécanisme joue et le piège se déclenche pour de bon, puis le jet et l'aveu de l'échec
-		# suivent au journal.
-		_declencher_piege(objet, coord)
+		# suivent au journal. CELUI QUI DÉSAMORÇAIT est le déclencheur : un piège « équipe » prend la troupe,
+		# un piège « premier » ou « au hasard » le prend LUI (voir `Piege.get_cibles`).
+		var desamorceur: FicheEntite = tentative["qui"]
+		_declencher_piege(objet, coord, desamorceur)
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	else:
 		# ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN ne se
@@ -1634,6 +1700,10 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	var butin: Dictionary = ButinDuCombat.tresor_d_un_placeable(placeable, etage_actuel)
 
 	_message(Traduction.texte("DONJON_COFFRE_TEXT_COFFRE_OUVERT") % _donner_le_butin(butin))
+	# UN PLACEABLE CACHÉ ET FERMÉ LIVRE SON INDICE À L'OUVERTURE (voir `_indice_de_la_case`) : le check passif
+	# se joue maintenant qu'on a les mains dessus, et pas avant.
+	if placeable != null and placeable.is_hidden and placeable.seuil_detection > 0 and not _est_revele(coord):
+		_signaler_l_indice(Fouille.indice(placeable, _membres_equipe(), regles))
 	GameState.sauvegarder_partie()
 	_actualiser_vue()
 
