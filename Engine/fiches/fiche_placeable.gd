@@ -206,6 +206,11 @@ func _validate_property(propriete: Dictionary) -> void:
 ## sans rencontre reste silencieuse.
 @export var rencontre_fixe: Array[Dictionary] = []
 
+@export_group("Audio")
+## Le SON de ce placeable quand on l'active (un coffre qui s'ouvre, un levier, un autel — voir
+## `dungeon.gd::_on_bouton_activer_pressed`). VIDE (le défaut) = rien n'est joué.
+@export var son_usage: AudioStream = null
+
 
 ## ==============================================================================
 ## CE QU'IL DEMANDE POUR S'OUVRIR : SA SERRURE

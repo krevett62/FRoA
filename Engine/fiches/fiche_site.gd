@@ -194,6 +194,13 @@ extends Resource
 ## Site de départ de la guilde : c'est là que commence une nouvelle partie
 @export var site_de_depart: bool = false
 
+@export_group("Audio")
+## La MUSIQUE du lieu, jouée dès qu'on y entre (le hub pour une ville, et ses services : auberge, taverne, marché,
+## temple, entraînement — tous lisent `GameState.site_actuel`, donc la même musique ne redémarre pas d'un écran
+## à l'autre). Pour un donjon, la musique propre vient des ÉTAGES (`DonjonEtage.musique`), pas d'ici.
+## VIDE (le défaut) = silence : sans donnée, rien n'est joué.
+@export var musique: AudioStream = null
+
 
 ## ==============================================================================
 ## CE QUE LE LIEU PROPOSE (utilisé par les écrans)

@@ -141,6 +141,8 @@ Cette sauvegarde sera définitivement écrasée par la nouvelle partie. Continue
 SAUVEGARDE_SUPPRIMER_TEXT_SAUVEGARDE_SLOT,"La sauvegarde « %s » (slot %d) sera définitivement supprimée.
 
 Continuer ?"
+OPTION_VOLUME_MUSIQUE_TEXT,Volume de la musique
+OPTION_VOLUME_EFFETS_TEXT,Volume des effets
 SAUVEGARDE_SUPPRIMER_TEXT_SUPPRIMER_SAUVEGARDE,Supprimer la sauvegarde
 SAUVEGARDE_TEXTE_SLOT_TEXT_SLOT_PERSOS,Slot %d - %s  ·  %s  ·  %d persos (niv. %d)  ·  %d po  ·  %s
 SAUVEGARDE_TEXTE_SLOT_TEXT_SLOT_VIDE,Slot %d - (vide)

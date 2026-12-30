@@ -211,6 +211,9 @@ func charger_etage(nouvel_etage: DonjonEtage, reinitialiser_pos: bool = true, po
 		push_warning("charger_etage : aucun étage à charger")
 		return
 	etage_actuel = nouvel_etage
+	# LA MUSIQUE DE L'ÉTAGE (voir `DonjonEtage.musique`) : changer d'étage change la musique ; un étage sans
+	# musique fait silence. Le portier ne redémarre pas un flux déjà en cours.
+	Son.jouer_musique(nouvel_etage.musique)
 	pas_depuis_combat = 0
 	
 	if GameState.equipe_active != null:
@@ -607,6 +610,10 @@ func _deplacer(sens: int) -> void:
 		return
 		
 	pos_joueur = cible
+	# Le SON DE LA PORTE de l'étage (`DonjonEtage.son_porte`), quand on franchit une porte (verrouillée ou non).
+	if CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE) \
+			or CodesDonjon.est_de_famille(code_cible, CodesDonjon.PORTE_VERROUILLEE):
+		Son.jouer_son(etage_actuel.son_porte)
 	pas_depuis_combat += 1
 	# Chaque pas coûte du temps (DonjonEtage.minutes_par_pas) ET de la fatigue : c'est ce qui fait tomber la nuit
 	# sous terre et use l'équipe qui marche.
@@ -675,6 +682,10 @@ func _declencher_piege(evt: Dictionary) -> void:
 	if GameState.equipe_active != null:
 		membres.assign(GameState.equipe_active.membres)
 
+	# Le SON du piège (une `FichePiege` peut en déclarer un ; une case écrite en dictionnaire reste silencieuse).
+	var fiche_piege: FichePiege = CaseDonjon.get_piege(evt)
+	if fiche_piege != null:
+		Son.jouer_son(fiche_piege.son)
 	# Le SYSTÈME de règles part avec l'appel : c'est lui qui juge les sauvegardes des effets d'un piège en ressource
 	# (voir Piege.appliquer_les_effets).
 	for ligne in Piege.declencher(evt, membres, regles):
@@ -1358,6 +1369,10 @@ func _on_bouton_activer_pressed() -> void:
 			# effectif, et elle voyage avec la sauvegarde.
 			GameState.usages_placeables[cle_usage] = maintenant
 			_message(" ".join(PackedStringArray(phrases)))
+			# Le SON du placeable activé (voir `FichePlaceable.son_usage`).
+			var placeable_active: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
+			if placeable_active != null:
+				Son.jouer_son(placeable_active.son_usage)
 		_actualiser_vue()
 		return
 
@@ -1472,6 +1487,9 @@ func _ouvrir_coffre(coord: Vector2i) -> void:
 	# — le repli des coffres et des récompenses du niveau. Jamais la fiche de rencontre : un coffre n'est pas
 	# une rencontre aléatoire.
 	var placeable: FichePlaceable = CaseDonjon.get_placeable(_evenement(coord))
+	# Le SON du coffre qui s'ouvre : celui de son placeable (`FichePlaceable.son_usage`), s'il en déclare un.
+	if placeable != null:
+		Son.jouer_son(placeable.son_usage)
 	var butin: Dictionary = ButinDuCombat.tresor_d_un_placeable(placeable, etage_actuel)
 
 	_message(Traduction.texte("DONJON_COFFRE_TEXT_COFFRE_OUVERT") % _donner_le_butin(butin))

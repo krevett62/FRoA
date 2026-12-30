@@ -58,9 +58,18 @@ const COULEUR_DETAIL := Color(0.72, 0.7, 0.64)
 ## différence des réglages au-dessus qui ne valent que pour les parties à venir.
 @onready var choix_langue: OptionButton = find_child("ChoixLangue", true, false)
 @onready var label_detail_langue: Label = find_child("LabelDetailLangue", true, false)
+## Les deux VOLUMES du joueur, en pour cent : la musique et les effets. Ce sont les seuls réglages de cet écran
+## qui ne concernent pas les parties à venir — ils valent tout de suite (`Son.appliquer_volumes`), et vivent
+## dans `user://options.cfg` comme le reste (`Options`).
+@onready var volume_musique: HSlider = find_child("VolumeMusique", true, false)
+@onready var valeur_volume_musique: Label = find_child("ValeurVolumeMusique", true, false)
+@onready var volume_effets: HSlider = find_child("VolumeEffets", true, false)
+@onready var valeur_volume_effets: Label = find_child("ValeurVolumeEffets", true, false)
 
 
 func _ready() -> void:
+	# La musique du menu continue (même flux que `menu_principal.gd`).
+	Son.jouer_musique(ConfigurationPartie.get_active().musique_menu)
 	if choix_mode == null:
 		return
 	# On remplit le choix depuis l'énuméré, jamais à la main : ajouter un mode, c'est une ligne dans
@@ -153,6 +162,17 @@ func _ready() -> void:
 				choix_langue.selected = choix_langue.item_count - 1
 		choix_langue.item_selected.connect(_on_langue_choisie)
 		_ecrire_le_detail_langue()
+
+	# Les deux volumes : remplir, PUIS brancher (comme les cases et les listes), puis appliquer aux bus tout de
+	# suite à chaque mouvement du curseur — c'est `Son` qui règle `Musique` et `Effets`.
+	if volume_musique != null:
+		volume_musique.value = Options.get_volume_musique()
+		volume_musique.value_changed.connect(_on_volume_musique_change)
+		_ecrire_le_volume(valeur_volume_musique, Options.get_volume_musique())
+	if volume_effets != null:
+		volume_effets.value = Options.get_volume_effets()
+		volume_effets.value_changed.connect(_on_volume_effets_change)
+		_ecrire_le_volume(valeur_volume_effets, Options.get_volume_effets())
 
 
 ## Le libellé d'une entrée du choix.
@@ -472,3 +492,30 @@ func _phrase_de_puissance(puissance: GameConstants.PuissanceCaracteristiques) ->
 			return Traduction.texte("OPTION_PHRASE_DE_PUISSANCE_TEXT_HEROIQUE")
 		_:
 			return Traduction.texte("OPTION_PHRASE_DE_PUISSANCE_TEXT_DEFAUT")
+
+
+## ==============================================================================
+## LES DEUX VOLUMES (musique, effets)
+## ==============================================================================
+## Le réglage s'écrit dans `Options` (user://options.cfg) et s'applique TOUT DE SUITE aux bus audio : le joueur
+## entend le changement pendant qu'il déplace le curseur. Sans fichier d'options, les défauts sont ceux de
+## `GameConstants` (100 %).
+
+func _on_volume_musique_change(valeur: float) -> void:
+	var pourcent := clampi(int(round(valeur)), 0, 100)
+	Options.set_volume_musique(pourcent)
+	Son.appliquer_volumes()
+	_ecrire_le_volume(valeur_volume_musique, pourcent)
+
+
+func _on_volume_effets_change(valeur: float) -> void:
+	var pourcent := clampi(int(round(valeur)), 0, 100)
+	Options.set_volume_effets(pourcent)
+	Son.appliquer_volumes()
+	_ecrire_le_volume(valeur_volume_effets, pourcent)
+
+
+## Le chiffre affiché à côté du curseur : « 70 % ».
+func _ecrire_le_volume(etiquette: Label, pourcent: int) -> void:
+	if etiquette != null:
+		etiquette.text = "%d %%" % pourcent

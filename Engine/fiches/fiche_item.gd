@@ -744,6 +744,12 @@ func difficulte_de_parchemin() -> int:
 ## dégâts et les états restent l'affaire du système.
 @export_range(1, 10) var projectiles_par_cible: int = 1
 
+@export_group("Audio")
+## Le SON D'IMPACT de cette arme : joué quand un coup porté avec elle TOUCHE (`ActionsDeCombat.resoudre_un_coup`,
+## donc les deux écrans de combat). Un coup raté ne le joue pas. VIDE (le défaut) = rien n'est joué ; une créature
+## qui frappe sans arme joue son propre `FicheEntite.son_impact`.
+@export var son_impact: AudioStream = null
+
 
 ## ==============================================================================
 ## LES RÉGIMES D'UN POUVOIR, ET LE FAIT QUE L'OBJET PAIE

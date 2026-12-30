@@ -553,6 +553,12 @@ const TOUS_LES_STATUTS_DES_VIVANTS := "all-status_alive"
 ## un soin devra donc dire ALLY, un sort de zone bienveillant ALL_ALLY.
 @export var cible_plateau: GameConstants.Target = GameConstants.Target.ENEMY
 
+@export_group("Audio")
+## Le SON de LANCEMENT de la capacité (le « cast ») : joué au moment où elle part réellement — coût payé, cibles
+## retenues —, en combat comme au camp (`ActionsDeCombat.lancer_une_capacite` / `LancementsDeCamp.lancer`), donc
+## pour les deux écrans de combat à la fois. VIDE (le défaut) = rien n'est joué.
+@export var son: AudioStream = null
+
 
 ## Le jet d'attaque de ce sort — la MÊME forme que celui d'une arme :
 ##

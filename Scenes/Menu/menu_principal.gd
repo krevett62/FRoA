@@ -3,6 +3,9 @@ extends Control
 @onready var bouton_charger: Button = find_child("LoadGame", true, false)
 
 func _ready() -> void:
+	# La musique du menu (configuration du jeu, voir `ConfigurationPartie.musique_menu`). Les écrans options et
+	# emplacements de sauvegarde la redemandent : même flux, elle ne redémarre pas.
+	Son.jouer_musique(ConfigurationPartie.get_active().musique_menu)
 	# Rien à charger s'il n'existe aucune sauvegarde
 	if bouton_charger != null:
 		bouton_charger.disabled = GameState.trouver_slot_le_plus_recent() == GameState.SLOT_AUCUN

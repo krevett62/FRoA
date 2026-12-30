@@ -60,6 +60,13 @@ extends Resource
 ##    • « toujours » — un bool : `true` = donné à CHAQUE fois, sans tirage (la récompense fixe).
 @export var table_de_tresor: Array[Dictionary] = []
 
+@export_group("Audio")
+## La MUSIQUE DE COMBAT de cette rencontre : celle qui joue quand un combat est tiré de cette fiche (voir
+## `MusiquesDeCombat.pour`). C'est la source ordinaire de la musique d'un combat — la plupart des musiques y sont
+## pointées directement. VIDE (le défaut) = la réserve du dossier des musiques de combat
+## (`GameConstants.DOSSIER_MUSIQUES_DE_COMBAT`) est tirée au hasard ; sans elle, rien n'est joué.
+@export var musique: AudioStream = null
+
 
 ## ==============================================================================
 ## LES RENCONTRES — le tirage

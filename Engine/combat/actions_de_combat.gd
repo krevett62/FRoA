@@ -309,6 +309,13 @@ static func resoudre_un_coup(
 		if resultat.soins > 0:
 			rapport["soins"] = defenseur.rendre_pv(resultat.soins)
 	rapport["tombe"] = not defenseur.est_vivant()
+	# LES SONS DU COUP : l'impact de l'arme tenue (`FicheItem.son_impact`), sinon l'attaque naturelle de la
+	# créature (`FicheEntite.son_impact`) ; puis la cible blessée ou qui tombe. Un coup RATÉ ne joue aucun impact.
+	# Écrit ici, dans la couche partagée, pour que les DEUX écrans de combat sonnent pareil (voir `Son`).
+	if bool(rapport["touche"]):
+		var arme := attaquant.get_arme_equipee()
+		Son.jouer_son(arme.son_impact if arme != null and arme.son_impact != null else attaquant.son_impact)
+		Son.jouer_son(defenseur.son_mort if bool(rapport["tombe"]) else defenseur.son_blessure)
 	return rapport
 
 
@@ -639,6 +646,8 @@ static func lancer_une_capacite(
 	# Engine/combat/ia_specifiques.gd). La porte est ici pour que le couloir et le plateau se comportent pareil ; sans
 	# patron, elle ne fait que traverser.
 	if PatronsDeCapacite.executer(cap, lanceur, cibles_retenues, regles, rapport):
+		# Le patron a tout fait : le son de LANCEMENT de la capacité (`FicheCapacite.son`) part quand même.
+		Son.jouer_son(cap.son)
 		return rapport
 	# Le d100 passe par la même voie que le d20 : le classeur d100 range la valeur d'un pouvoir dans SES COLONNES
 	# (ReglesD100.resoudre_capacite), pas dans ses effets.
@@ -668,6 +677,10 @@ static func lancer_une_capacite(
 		slots_en_plus = maxi(0, niveau_depense - maxi(1, cap.niveau_slot))
 	rapport["valide"] = true
 	rapport["niveau_slot"] = niveau_depense
+	# Le SON DE LANCEMENT de la capacité (le « cast », voir `FicheCapacite.son`) : le coût est payé et il y a une
+	# cible, le sort part donc réellement. Une capacité qui n'a rien coûté ni rien lancé (refus au-dessus) n'a
+	# rien sonné. Point unique pour les deux écrans de combat.
+	Son.jouer_son(cap.son)
 
 	var phrases: Array[String] = []
 	var par_cible: Array[Dictionary] = []

@@ -1308,6 +1308,10 @@ func lancer_combat(rencontre: Array[Dictionary], scene_retour: String, butin: Bu
 	# au point passent tous par cette fonction. Laquelle des scènes s'ouvre est le MODE de la CONFIGURATION DU
 	# JEU (`ConfigurationPartie.mode_effectif` : classique, tactique, ou stratégique) : on n'édite ni le fichier
 	# des constantes ni cette fonction pour essayer l'autre écran — on dit le mode dans Resources/Configuration.
+	# LA RUPTURE SONORE entre la scène d'où l'on vient et le combat (configuration du jeu, générique comme le clic
+	# des boutons). Elle part AVANT le changement de scène : le portier `Son` est un autoload, le son passe donc
+	# la porte et se termine par-dessus l'écran de combat. Sans donnée, rien n'est joué.
+	Son.jouer_rupture_de_combat()
 	# Le mode stratégique se joue sur l'écran du plateau, comme le tactique : c'est `GameConstants.ecran_de_combat`
 	# qui le sait.
 	get_tree().change_scene_to_file(ConfigurationPartie.get_active().ecran_de_combat())

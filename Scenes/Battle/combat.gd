@@ -294,6 +294,9 @@ func _poser_les_icones_des_actions() -> void:
 ## ==============================================================================
 
 func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary], attaque_surprise_enabled: bool = true) -> void:
+	# LA MUSIQUE DU COMBAT : celle de la rencontre d'où il est tiré, sinon la réserve du dossier des musiques de
+	# combat (voir `MusiquesDeCombat`). Le même portier sert le plateau tactique.
+	Son.jouer_musique(MusiquesDeCombat.pour_le_combat_en_cours())
 	equipe_joueurs = joueurs
 	groupes_ennemis.clear()
 	# L'emplacement d'allié repart VIDE : un combat neuf n'hérite d'AUCUNE créature du précédent.
@@ -2784,6 +2787,10 @@ func _afficher_ecran_fin_combat(victoire: bool, survivants: Array[FicheEntite], 
 				if monstre != null:
 					ennemis.append(monstre)
 		var rapport := FinDeCombat.terminer(ennemis, survivants, true)
+		# La montée de niveau qui vient d'être accordée a son son générique (configuration du jeu, voir
+		# `ConfigurationPartie.son_montee_niveau`). Sans montée ou sans donnée, rien n'est joué.
+		if not rapport.montees.is_empty():
+			Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 
 		# L'ÉCRAN GARDE SA RESPIRATION : une ligne vide après l'expérience. Le rapport range l'expérience EN
 		# PREMIER quand il y en a une (voir RapportDeFin.lignes), ce qui permet de la retrouver sans rien savoir

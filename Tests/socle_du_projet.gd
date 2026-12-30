@@ -48,6 +48,13 @@ static func rendre() -> void:
 	# suivantes travaillent alors sur un catalogue de backgrounds tronqué (les fiches du projet disparaissent pour
 	# tout le monde, et une face qui en attend une tombe pour une raison qui n'est pas la sienne).
 	#
+	# ⚠️ LE SON AUSSI (11 janv. 2027) : c'est un réglage global de la même famille — les essais REDIRIGENT le
+	# dossier de la réserve des musiques de combat (et donc sa liste lue en mémoire) et laissent parfois une
+	# musique ou un effet dans l'autoload `Son`. Sans ce rendu, la suite suivante hérite d'un flux qu'elle n'a
+	# pas demandé — et un essai qui vérifie « sans donnée, rien n'est joué » lit la musique du précédent.
+	Son.tout_arreter()
+	MusiquesDeCombat.dossier = GameConstants.DOSSIER_MUSIQUES_DE_COMBAT
+	MusiquesDeCombat.vider_le_cache()
 	# ⚠️ IL EST POSÉ **AVANT** LA CONFIGURATION, ET C'EST IMPORTANT : c'est elle qui recharge le catalogue des
 	# définitions (`ConfigurationPartie.appliquer` → `definir_dossiers_du_jeu` → `recharger`), donc poser la
 	# variable après ne relirait rien du tout.

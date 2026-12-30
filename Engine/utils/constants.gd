@@ -653,6 +653,27 @@ const DOSSIER_FONDS_DU_POPUP: String = "res://Assets/Backgrounds/Battle/FE/"
 # C'est le dossier qui fait la liste : renommer ou déplacer une image ne demande aucun autre changement.
 const DOSSIER_FONDS_DE_COMBAT: String = "res://Assets/Backgrounds/Battle/PSIV/"
 
+# La MUSIQUE : les mêmes règles que les fonds, sans image. Un champ `AudioStream` sur une fiche suffit à ce
+# qu'elle ait un son (voir les fiches : `FicheRegion.musique`, `FicheRencontre.musique`…) ; rien de déclaré =
+# rien n'est joué. Les deux seules choses qui ne viennent pas d'une fiche :
+#
+#   • LA RÉSERVE DES MUSIQUES DE COMBAT : un dossier qui fait la liste (voir `MusiquesDeCombat`), tirée au
+#     hasard quand la rencontre en cours ne déclare pas la sienne. Dossier absent ou vidé : aucun combat n'a
+#     de musique de réserve, jamais d'erreur.
+#   • LES DEUX SONS GÉNÉRIQUES DE L'INTERFACE : le clic de bouton et la rupture avant un combat. Ils vivent
+#     dans la configuration du jeu (`ConfigurationPartie.son_clic` / `.son_rupture_combat`), pas ici.
+const DOSSIER_MUSIQUES_DE_COMBAT: String = "res://Assets/Audio/Musique/Combat/"
+
+# Le volume du joueur, en POUR CENT (0 = muet, 100 = plein). Ce sont les valeurs de départ quand `user://options.cfg`
+# ne dit rien ; le joueur les règle dans l'écran d'options (voir Options.get_volume_musique / get_volume_effets).
+const SON_VOLUME_MUSIQUE_DEFAUT: int = 100
+const SON_VOLUME_EFFETS_DEFAUT: int = 100
+# Les durées de fondu, en secondes : entre deux musiques de contexte, et vers une musique d'événement puis retour.
+const SON_FONDU_MUSIQUE_SECONDES: float = 0.6
+const SON_FONDU_EVENEMENT_SECONDES: float = 0.4
+# Combien d'effets courts peuvent sonner en même temps (le pool de lecteurs de l'autoload `Son`).
+const SON_LECTEURS_EFFETS: int = 8
+
 # Les portraits des personnages : un personnage porte le sien dans `FicheEntite.icon`, et DEUX dossiers sont
 # balayés — celui du JEU (livré avec lui) et celui des DONNÉES de l'utilisateur (`user://`, à côté des sauvegardes et
 # du fichier d'options), où il dépose les siens sans toucher au projet. Voir Engine/utils/portraits.gd.

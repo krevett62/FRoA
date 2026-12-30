@@ -29,6 +29,8 @@ var _menu_gestion: PopupMenu = null
 var journal_quetes: JournalDesQuetes = null
 
 func _ready() -> void:
+	# La musique de la ville continue depuis le hub (même site, même flux : voir `Son.musique_du_site_actuel`).
+	Son.musique_du_site_actuel()
 	# Le bouton « Sauvegarder » ne sert qu'en mode manuel : en mode hardcore la partie s'écrit toute
 	# seule, le bouton est donc CACHÉ, jamais retiré — un seul interrupteur à basculer, le MODE DE LA
 	# PARTIE (voir GameConstants.ModeSauvegarde).

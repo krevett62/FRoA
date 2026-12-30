@@ -55,6 +55,13 @@ const CLE_SIGNES_DE_CHANCE: String = "signes_de_chance"
 const CLE_METHODE_CREATION: String = "methode_creation"
 const CLE_PUISSANCE_CREATION: String = "puissance_creation"
 
+## Le volume de la MUSIQUE et celui des EFFETS, en pour cent (0 = muet, 100 = plein). Sans fichier d'options,
+## repli sur `GameConstants.SON_VOLUME_MUSIQUE_DEFAUT` / `SON_VOLUME_EFFETS_DEFAUT`. L'autoload `Son` les lit
+## et les applique aux bus audio (`Son.appliquer_volumes`) ; l'écran d'options les règle et rappelle cette
+## application. Ce sont des réglages du joueur : aucune sauvegarde de partie n'en porte.
+const CLE_VOLUME_MUSIQUE: String = "volume_musique"
+const CLE_VOLUME_EFFETS: String = "volume_effets"
+
 ## Le fichier des options, modifiable comme `GameState.dossier_sauvegardes`.
 static var chemin: String = CHEMIN_DEFAUT
 
@@ -198,6 +205,30 @@ static func set_puissance_creation(puissance: GameConstants.PuissanceCaracterist
 ## lu — un jeu qui annonce « 27 » continue donc de le faire.
 static func a_une_puissance_choisie() -> bool:
 	return _lire().has_section_key(SECTION, CLE_PUISSANCE_CREATION)
+
+
+## Le volume de la musique, en pour cent. Une valeur écrite hors bornes est ramenée entre 0 et 100.
+static func get_volume_musique() -> int:
+	var valeur := int(_lire().get_value(SECTION, CLE_VOLUME_MUSIQUE, GameConstants.SON_VOLUME_MUSIQUE_DEFAUT))
+	return clampi(valeur, 0, 100)
+
+
+static func set_volume_musique(pourcent: int) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_VOLUME_MUSIQUE, clampi(pourcent, 0, 100))
+	_ecrire(config)
+
+
+## Le volume des effets, en pour cent. Même contrat que celui de la musique.
+static func get_volume_effets() -> int:
+	var valeur := int(_lire().get_value(SECTION, CLE_VOLUME_EFFETS, GameConstants.SON_VOLUME_EFFETS_DEFAUT))
+	return clampi(valeur, 0, 100)
+
+
+static func set_volume_effets(pourcent: int) -> void:
+	var config := _lire()
+	config.set_value(SECTION, CLE_VOLUME_EFFETS, clampi(pourcent, 0, 100))
+	_ecrire(config)
 
 
 ## La langue du jeu. Vide tant que le joueur n'a rien choisi : le jeu reste alors dans sa langue source

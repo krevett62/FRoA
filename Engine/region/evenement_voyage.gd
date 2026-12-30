@@ -95,6 +95,12 @@ func _validate_property(propriete: Dictionary) -> void:
 ## salle de gardien, et le combat la reçoit telle quelle (voir GameState.lancer_combat).
 @export var surprise_possible: bool = true
 
+@export_group("Audio")
+## La MUSIQUE COURTE de cet événement, jouée en remplacement de la musique de la carte le temps qu'elle se joue
+## (fondu sortant, puis la musique de fond revient en fondu entrant — voir `Son.musique_d_evenement`). Le flux
+## est joué UNE FOIS (non bouclé). VIDE (le défaut) = la musique de la carte continue sans interruption.
+@export var musique: AudioStream = null
+
 
 ## Le nom traduit de l'événement (clé de donnée `evenement/<id>/nom`). Le texte source du `.tres` sert de
 ## repli quand la fiche n'a pas encore sa ligne au catalogue.

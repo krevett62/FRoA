@@ -90,6 +90,11 @@ func _validate_property(propriete: Dictionary) -> void:
 ## par défaut. Un mécanisme qui se RÉARME (une dalle qui remonte, un ressort qui repart) se déclare ici.
 @export var reutilisable: bool = false
 
+@export_group("Audio")
+## Le SON du piège au moment où il SE DÉCLENCHE (voir `dungeon.gd::_declencher_piege`). VIDE (le défaut) = rien
+## n'est joué. Un piège écrit en dictionnaire sur une case n'a pas de fiche : il reste silencieux.
+@export var son: AudioStream = null
+
 
 ## Cette fiche demande-t-elle qu'on la repère ? 0 = en évidence.
 func est_cache() -> bool:

@@ -114,7 +114,7 @@ Dans `Engine/`, chaque dossier dit une chose :
 | `patrons/` | les capacités et événements de mission écrits en dur (patrons) |
 | `artisanat/` | les recettes, et la règle qui les joue |
 | `region/` | la carte, les voyages, les lieux, le commerce, le repos, le temple |
-| `jeu/` | l'état d'une partie : équipes, temps, sauvegardes, options |
+| `jeu/` | l'état d'une partie : équipes, temps, sauvegardes, options — et l'autoload `Son` (le portier du son) |
 | `utils/` | les constantes (**le** fichier de réglages), la traduction des textes et les outils (dés, formules, fichiers) |
 
 La règle de séparation est stricte : **une règle vit dans `Engine/` et ne sait rien de l'écran qui
@@ -567,6 +567,43 @@ La présentation ne décide rien : chaque écran lit `Engine/` et appelle ses r�
 | `Debug/` | l'arène de préparation (`combat_debug.gd`), l'éditeur de combattant, le menu de débogage |
 | `Editor/` | l'atelier de cartes (`map_creator.gd`, `grille_de_carte.gd`) et l'éditeur de données |
 | `Maps/`, `Units/` | les scènes de carte et d'unité, sans script à elles |
+
+### 7.25 Le son et la musique (`Son`)
+
+- **Le principe** : comme les effets visuels (`FicheCapacite.effet_visuel`), une fiche porte un `AudioStream`
+  (`@export`), et **sans donnée rien n'est joué**. Aucune liste de noms de fichiers, aucun chemin dans un
+  écran ; les `.tres` du projet restent silencieux tant qu'un flux n'y est pas déposé à la main.
+- `Son` — le **portier**, un autoload comme `GameState` (`Engine/jeu/son.gd`) : c'est le seul à posséder les
+  `AudioStreamPlayer`, et il survit donc aux `change_scene_to_file` (sans lui, chaque changement d'écran
+  couperait la musique net). Trois lectures :
+  - la **musique de contexte** — `jouer_musique(flux)` : un seul lecteur, le MÊME flux redemandé ne redémarre
+    pas (la musique d'une ville continue entre le hub, l'auberge, le marché, le temple et l'entraînement), et
+    `null` fait silence ;
+  - la **musique d'événement** (courte) — `musique_d_evenement(flux)` : fondu sortant de la musique de fond,
+    l'événement joue une fois, la musique remonte en fondu (fondu-remplacement-reprise) ; une musique de
+    contexte demandée pendant l'événement l'annule ;
+  - les **effets** — `jouer_son(flux)` : un pool de `SON_LECTEURS_EFFETS` lecteurs, en parallèle.
+  Le **focus perdu** met la musique en pause et la reprend au retour.
+- **Où chaque chose s'accroche** : `FicheRegion.musique` (carte), `FicheSite.musique` (ville et ses services),
+  `DonjonEtage.musique` (étage) et `DonjonEtage.son_porte` (portes), `FicheRencontre.musique` (combat tiré de la
+  fiche), `EvenementVoyage.musique` (musique courte), `FicheCapacite.son` (lancer), `FicheItem.son_impact`
+  (arme), `FicheEntite.son_impact` / `son_blessure` / `son_mort` (attaque naturelle, blessé, mort),
+  `FichePlaceable.son_usage` (coffre, levier, autel), `FichePiege.son` (piège déclenché). Les sons d'ACTION
+  (cast, impact, blessé/mort) sont posés dans la couche partagée (`ActionsDeCombat`, `LancementsDeCamp`) : le
+  combat classique et le plateau tactique sonnent donc pareil.
+- **Les sons génériques** vivent dans la configuration du jeu (`ConfigurationPartie`) : `musique_menu`,
+  `son_clic` (clic de TOUS les boutons, branché une seule fois par l'autoload sur chaque `BaseButton`),
+  `son_rupture_combat` (joué par `GameState.lancer_combat` avant la scène de combat, l'autoload passe la
+  porte), `son_montee_niveau` (bilan de fin de combat).
+- `MusiquesDeCombat` (`Engine/combat/musiques_de_combat.gd`) — la musique d'un combat : `FicheRencontre.musique`
+  d'abord (via `GameState.butin_du_combat`), sinon un tirage au hasard dans
+  `GameConstants.DOSSIER_MUSIQUES_DE_COMBAT` — le dossier fait la liste, comme `FondsDeCombat`. Dossier absent
+  ou vide : rien.
+- **Les volumes** (musique et effets, en pour cent) sont des réglages du joueur dans `Options`
+  (`user://options.cfg`), réglés par deux curseurs de l'écran d'options et appliqués tout de suite aux bus
+  `Musique` et `Effets` (`Son.appliquer_volumes()`).
+- Les essais : `Tests/test_son.gd` (sans donnée rien, même flux ne redémarre pas, événement puis reprise,
+  volumes, musique de combat, clic de bouton, impact d'un coup).
 
 ---
 
@@ -1129,6 +1166,9 @@ reste en place : il se lit d'un coup d'œil, et la même chose s'écrit maintena
 - Un **réglage** (prix, seuil, durée, plafond) → en haut de `GameConstants`, dans le bloc des constantes,
   jamais dispersé ni dans le script qui s'en sert.
 - Une **donnée** → un `.tres` sous `Resources/` ; un **libellé** → `Scenes/`, jamais dans `Engine/`.
+- Un **son ou une musique** → un `AudioStream` sur la fiche concernée (`FicheRegion.musique`, `FicheItem.son_impact`,
+  `FicheCapacite.son`…) ; les sons génériques du jeu (clic, rupture de combat, montée de niveau, musique du menu)
+  sur la `ConfigurationPartie`. Aucun chemin de fichier dans un écran, et `null` = rien n'est joué.
 - Une **sauvegarde** ne se migre pas : la règle s'écrit pour une **partie neuve**.
 - Un **essai** → un `test_*.gd` sous `Tests/`, qui LIT les constantes et cherche une entrée du catalogue
   par sa propriété — jamais une valeur recopiée ni un identifiant en dur.

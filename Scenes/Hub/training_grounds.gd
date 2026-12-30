@@ -60,6 +60,8 @@ var _selecteur_competences: SelecteurCompetences = null
 
 
 func _ready() -> void:
+	# La musique de la ville continue depuis le hub (même site, même flux : voir `Son.musique_du_site_actuel`).
+	Son.musique_du_site_actuel()
 	if label_titre != null:
 		label_titre.text = Traduction.texte("COMMON_CENTRE_D_ENTRAINEMENT_TEXT")
 	_appliquer_marges()

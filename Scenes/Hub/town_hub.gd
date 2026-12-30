@@ -57,6 +57,10 @@ func _ready() -> void:
 	if GameState.site_actuel == null or not GameState.site_actuel.est_une_ville():
 		GameState.site_actuel = GameState.get_ville_guilde()
 
+	# LA MUSIQUE DE LA VILLE (voir `FicheSite.musique`) : le hub et ses services la demandent tous, et le portier
+	# `Son` ne redémarre pas un flux déjà en cours — elle traverse donc l'auberge, le marché, le temple…
+	Son.musique_du_site_actuel()
+
 	_creer_popup_equipes_out()
 	_creer_les_ecrans_de_quetes()
 	_appliquer_le_mode_de_sauvegarde()

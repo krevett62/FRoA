@@ -19,6 +19,7 @@ config/icon="uid://bu8suw2bc0q7r"
 
 GameState="*uid://coo1ioo4825qi"
 MenuDebug="*res://Scenes/Debug/menu_debug.gd"
+Son="*res://Engine/jeu/son.gd"
 
 [display]
 

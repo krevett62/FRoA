@@ -41,6 +41,8 @@ var groupe_services: ButtonGroup = ButtonGroup.new()
 
 
 func _ready() -> void:
+	# La musique de la ville continue depuis le hub (même site, même flux : voir `Son.musique_du_site_actuel`).
+	Son.musique_du_site_actuel()
 	# LANCEMENT DIRECT depuis l'éditeur : aucune partie n'est chargée, la guilde serait vide et le temple
 	# n'aurait aucun fidèle à montrer. Le geste (sauvegarde la plus récente, sinon guilde initiale) vit dans
 	# GameState.reprendre_ou_creer_la_partie : ici ne reste que la CONDITION d'appel.

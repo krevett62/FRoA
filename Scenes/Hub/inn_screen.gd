@@ -34,6 +34,8 @@ var groupe_qualites: ButtonGroup = ButtonGroup.new()
 
 
 func _ready() -> void:
+	# La musique de la ville continue depuis le hub (même site, même flux : voir `Son.musique_du_site_actuel`).
+	Son.musique_du_site_actuel()
 	if label_titre != null:
 		label_titre.text = Traduction.texte("AUBERGE_READY_TITLE_AUBERGE_SANGLIER")
 		if GameState.site_actuel != null:

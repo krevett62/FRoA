@@ -1,6 +1,9 @@
 [gd_resource type="Resource" script_class="ConfigurationPartie" format=3 uid="uid://c2i5c3paqvqtl"]
 
 [ext_resource type="Script" uid="uid://b1p8515hnlvcc" path="res://Engine/jeu/configuration_partie.gd" id="1_config"]
+[ext_resource type="AudioStream" uid="uid://dxmvh7w4caasq" path="res://Assets/Audio/Music/Menu/main_menu.mp3" id="1_tdi6h"]
+[ext_resource type="AudioStream" uid="uid://cuk6082oe53gt" path="res://Assets/Audio/Sounds/UI/Button-click.mp3" id="2_25xsd"]
+[ext_resource type="AudioStream" uid="uid://28j3g4n7ln8g" path="res://Assets/Audio/Sounds/Events/Battle start.wav" id="4_el7bg"]
 
 [resource]
 script = ExtResource("1_config")
@@ -17,3 +20,6 @@ dossier_sacrements = "res://Resources/Sacrements"
 dossier_ressources = "res://Resources/Ressources"
 dossier_competences = "res://Resources/Competences/d20"
 mode_de_combat = 0
+musique_menu = ExtResource("1_tdi6h")
+son_clic = ExtResource("2_25xsd")
+son_rupture_combat = ExtResource("4_el7bg")

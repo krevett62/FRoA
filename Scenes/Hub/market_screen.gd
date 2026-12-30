@@ -36,6 +36,8 @@ var etat_boutique: Boutique = null
 
 
 func _ready() -> void:
+	# La musique de la ville continue depuis le hub (même site, même flux : voir `Son.musique_du_site_actuel`).
+	Son.musique_du_site_actuel()
 	if label_titre != null:
 		label_titre.text = Traduction.texte("COMMON_MARCHAND_TEXT")
 		if GameState.site_actuel != null:

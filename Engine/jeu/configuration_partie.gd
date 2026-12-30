@@ -122,6 +122,22 @@ var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 ## qui permet à -1 d'exister.
 @export_enum("Classique (couloir)", "Tactique (mass combat)", "Stratégique") var mode_de_combat: int = -1
 
+## LES SONS GÉNÉRIQUES DU JEU — les seuls qui ne se rattachent à aucune fiche : ils valent pour tout le jeu,
+## comme le mode de combat. VIDE (le défaut de tous les `.tres`) = rien n'est joué : c'est le principe du son
+## dans ce projet (voir l'autoload `Son`).
+@export_group("Audio")
+## La musique du menu principal (et de ses écrans : options, emplacements de sauvegarde). Redemandée par
+## chaque écran, elle ne redémarre pas quand on passe de l'un à l'autre.
+@export var musique_menu: AudioStream = null
+## Le clic de tous les boutons du jeu : l'autoload `Son` l'écoute globalement (voir `Son._brancher_le_bouton`).
+@export var son_clic: AudioStream = null
+## La rupture jouée au moment où un combat s'ouvre, par-dessus le changement de scène (voir
+## `GameState.lancer_combat`). Point unique pour les trois appelants : donjon, carte, arène de mise au point.
+@export var son_rupture_combat: AudioStream = null
+## Le son d'une MONTÉE DE NIVEAU, joué au bilan de fin de combat quand au moins un survivant monte (voir
+## `RapportDeFin.montees`). VIDE = rien.
+@export var son_montee_niveau: AudioStream = null
+
 
 ## ==============================================================================
 ## LA CONFIGURATION ACTIVE

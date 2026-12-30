@@ -170,6 +170,14 @@ extends Resource
 ## cadre de porte, aplat de mur).
 @export var materiaux: Array[Materiau] = []
 
+@export_group("Audio")
+## La MUSIQUE de cet étage, jouée par le donjon dès qu'on y entre (voir `dungeon.gd::charger_etage`) : changer
+## d'étage change la musique. VIDE (le défaut) = silence : sans donnée, rien n'est joué.
+@export var musique: AudioStream = null
+## Le SON de la PORTE de cet étage : joué quand on franchit une porte (`P`, `PV`) et quand une porte verrouillée cède
+## au crochetage. Un son générique pour l'étage, comme la musique. VIDE = silence.
+@export var son_porte: AudioStream = null
+
 ## L'INDEX de la zone de rencontre peinte sur cette case (-1 = aucune : la case suit la table de l'étage).
 func index_de_zone(coord: Vector2i) -> int:
 	return int(zones_rencontres.get(coord, -1))

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://28j3g4n7ln8g"
+path="res://.godot/imported/Battle start.wav-ee9f6ec49803c69efb81c19058e4230e.sample"
+
+[deps]
+
+source_file="res://Assets/Audio/Sounds/Events/Battle start.wav"
+dest_files=["res://.godot/imported/Battle start.wav-ee9f6ec49803c69efb81c19058e4230e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

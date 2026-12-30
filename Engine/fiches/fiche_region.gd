@@ -82,6 +82,13 @@ extends Resource
 ## n'existe pas encore ne se dessine pas, plutôt que de mener nulle part.
 @export var liaisons: Array[LiaisonRegion] = []
 
+@export_group("Audio")
+## La MUSIQUE de la carte de cette région, jouée par l'écran de carte tant qu'on y voyage (voir
+## `worldmap.gd::_appliquer_la_region`). VIDE (le défaut) = silence sur cette carte : sans donnée, rien n'est
+## joué. La musique de combat, elle, n'est pas ici : c'est la rencontre qui la porte (`FicheRencontre.musique`),
+## ou la réserve du dossier des musiques de combat (`MusiquesDeCombat`).
+@export var musique: AudioStream = null
+
 
 ## Taille de la carte, en pixels (celle de l'image, ou un format par défaut)
 func get_taille_carte() -> Vector2:

@@ -7262,6 +7262,16 @@ func _correspond_a_stat(cible_effet: GameConstants.EffectTarget, nom_stat: Strin
 ## FicheEntite.se_reposer_selon), et une montée le consomme — un repos, un niveau.
 @export var montee_autorisee: bool = false
 
+@export_group("Audio")
+## Le SON D'IMPACT de l'ATTAQUE NATURELLE de cette créature (mains nues, griffes, morsure) : joué quand elle frappe
+## sans arme et que le coup TOUCHE. Une arme tenue joue le sien (`FicheItem.son_impact`) en premier. VIDE = rien.
+@export var son_impact: AudioStream = null
+## Le SON de la créature BLESSÉE : joué quand un coup la touche et qu'elle survit (voir
+## `ActionsDeCombat.resoudre_un_coup`). VIDE = rien.
+@export var son_blessure: AudioStream = null
+## Le SON de la créature QUI TOMBE : joué quand un coup la met à terre. VIDE = rien.
+@export var son_mort: AudioStream = null
+
 
 ## Tables de progression de la classe de cette fiche
 func get_definition_classe() -> DefinitionClasse:

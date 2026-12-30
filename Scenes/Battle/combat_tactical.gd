@@ -343,6 +343,9 @@ var entrees_du_menu: Array = []
 
 
 func _ready() -> void:
+	# LA MUSIQUE DU COMBAT : celle de la rencontre d'où il est tiré, sinon la réserve du dossier des musiques de
+	# combat (voir `MusiquesDeCombat`) — la même règle que l'écran classique.
+	Son.jouer_musique(MusiquesDeCombat.pour_le_combat_en_cours())
 	regles = GameState.get_regles()
 	# La mission, si la partie en joue une : elle apporte sa carte, ses unités et son objectif (voir `FicheMission`).
 	# Une mission ne porte que le chemin de sa carte : `Cartes.mission_complete` (voir
@@ -6207,6 +6210,9 @@ func _annoncer_la_fin(heros_debout: bool) -> void:
 			survivants.append(membre)
 
 	rapport_de_fin = FinDeCombat.terminer(ennemis, survivants, heros_debout)
+	# La montée de niveau a son son générique (configuration du jeu, voir `ConfigurationPartie.son_montee_niveau`).
+	if rapport_de_fin != null and not rapport_de_fin.montees.is_empty():
+		Son.jouer_son(ConfigurationPartie.get_active().son_montee_niveau)
 
 	# Et la rencontre se clôt pour de vrai, comme à l'écran standard : les états et effets TEMPORAIRES levés, les
 	# rounds restants passés à l'horloge de la partie, et les MINUTES_COMBAT ajoutées au temps de jeu.

@@ -222,6 +222,9 @@ func get_position_sur_carte(position_ecran: Vector2, taille_zone := Vector2.ZERO
 func _appliquer_la_region() -> void:
 	if region != null:
 		carte.texture = region.fond_carte
+	# LA MUSIQUE DE LA CARTE : celle de la région (voir `FicheRegion.musique`). Le portier `Son` ne redémarre pas
+	# un flux déjà en cours ; sans musique déclarée, il fait silence.
+	Son.jouer_musique(region.musique if region != null else null)
 
 
 ## Franchir une porte vers une autre région (voir LiaisonRegion ; `GameState.changer_de_region` décide).
@@ -1280,6 +1283,9 @@ func _faire_une_etape() -> Dictionary:
 	# s'en mêle (voir « LA ROUTE CALME » plus bas).
 	var evenements_vecus := Voyage.tirer_evenements(heures, region, GameState.temps)
 	for evenement in evenements_vecus:
+		# La musique COURTE de l'événement (voir `EvenementVoyage.musique`), s'il en déclare une : le portier la
+		# joue en fondu-remplacement-reprise de la musique de la carte.
+		Son.musique_d_evenement(evenement.musique)
 		var compte_rendu := Voyage.appliquer_evenement(evenement, membres)
 		for ligne in compte_rendu["logs"]:
 			logs.append(ligne)
@@ -1305,6 +1311,10 @@ func _faire_une_etape() -> Dictionary:
 		var calme := Voyage.tirer_evenement_de_route_calme(
 			membres, GameState.get_regles(), EvenementsVoyage.get_mineurs()
 		)
+		# L'événement tiré (s'il y en a un) a pu déclarer sa musique courte : on le retrouve par son identifiant.
+		var evenement_calme := EvenementsVoyage.get_par_id(str(calme.get("id", "")))
+		if evenement_calme != null:
+			Son.musique_d_evenement(evenement_calme.musique)
 		for ligne in calme["logs"]:
 			logs.append(ligne)
 		or_gagne += _appliquer_un_retour(calme, membres, logs)

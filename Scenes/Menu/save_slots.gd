@@ -41,6 +41,8 @@ var _action_en_attente: String = "" # "ecraser", "copier" ou "supprimer"
 
 
 func _ready() -> void:
+	# La musique du menu continue (même flux que `menu_principal.gd`).
+	Son.jouer_musique(ConfigurationPartie.get_active().musique_menu)
 	mode = mode_demande
 	_construire_dialogues()
 	_rafraichir()
