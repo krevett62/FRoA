@@ -204,6 +204,11 @@ func test_une_cible_touchee_recoit_tout() -> void:
 			"…et reçoit l'état que le piège inflige")
 	_verifier(recit.size() >= equipe.size(),
 		"Le récit raconte ce que chaque cible a encaissé (%d phrases)" % recit.size())
+	var texte_recit := "\n".join(PackedStringArray(recit))
+	_verifier(texte_recit.contains("%s 10" % Traduction.texte("COMBAT_LOG_MOT_DU_JET")),
+		"⭐⭐ Le jet d'ATTAQUE du piège qui TOUCHE est écrit, avec son dé (Jet 10) : « %s »" % texte_recit)
+	_verifier(texte_recit.contains("15"),
+		"…et son score d'attaque (10 + bonus 5 = 15) se lit aussi")
 
 
 func test_sans_jet_d_attaque_le_piege_frappe_comme_avant() -> void:

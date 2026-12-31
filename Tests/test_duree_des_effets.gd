@@ -282,8 +282,14 @@ func test_la_fin_d_une_rencontre_range_les_rounds_restants() -> void:
 		"Ce qui reste se compte encore en tours, tant qu'on se bat"
 	)
 
+	# ⚠️ Dans une vraie fin de combat, la fiche est dans la GUILDE : c'est ce qui fait passer l'horloge
+	# sur elle. Sans cela, l'essai ne voyait pas que les minutes du combat mangeaient les tours restants.
+	var guilde_avant := GameState.guilde_personnages
+	GameState.guilde_personnages = [fiche] as Array[FicheEntite]
 	FinDeCombat.clore_la_rencontre([fiche] as Array[FicheEntite])
+	GameState.guilde_personnages = guilde_avant
 	var entree := _l_entree(fiche, "Bénédiction")
+	_verifier(not entree.is_empty(), "⭐⭐ Les tours restants survivent au temps de la rencontre")
 	_egal(int(entree.get("tours_restants", 0)), FicheEntite.PERMANENT, "Hors combat, elle passe à l'horloge")
 	_egal(
 		float(entree.get("heures_restantes", 0.0)) * 60.0,

@@ -478,6 +478,12 @@ func jouer_le_son_de_piege(placeable: FichePlaceable, fiche_piege: FichePiege) -
 	jouer_son(ConfigurationPartie.get_active().son_piege_generique)
 
 
+## LE SON D'UN INDICE DE CHECK PASSIF RÉUSSI (donjon) : le repli générique de la configuration
+## (`ConfigurationPartie.son_indice_generique`). Sans donnée : rien n'est joué, comme toujours.
+func jouer_le_son_d_indice() -> void:
+	jouer_son(ConfigurationPartie.get_active().son_indice_generique)
+
+
 ## LA FIN D'UN COMBAT, en un seul geste : la MUSIQUE DE COMBAT s'éteint (fondu sortant) et le son de l'issue
 ## joue — `son_fuite`, sinon `son_victoire`, sinon `son_defaite` (configuration du jeu). Appelé par
 ## `combat.gd` et `combat_tactical.gd` au moment où le panneau de résultat paraît.

@@ -5963,21 +5963,34 @@ func ajouter_etat(nom_source: String, effet: EffetCapacite, valeur_calculee: int
 ##     un pourcentage — jet `1d100 + Fix(caractéristique / 4)` ;
 ##   • d20 : le TYPE de sauvegarde (`jet_sauvegarde`) contre le même `jet_seuil`, un degré de difficulté.
 ## Un seuil à 0 veut dire qu'il n'y a rien à jouer.
-func _resiste_au_tic(statut: Statut) -> bool:
-	if statut == null or statut.jet_seuil <= 0:
+func _resiste_au_tic(statut: Statut, etat: Dictionary = {}) -> bool:
+	if statut == null:
 		return false
+	# La sauvegarde ÉCRITE PAR LA SOURCE l'emporte sur celle du catalogue : l'entrée garde l'instantané
+	# (`jet_sauvegarde`/`jet_seuil`, voir appliquer_statut), ce qui permet à un même état de demander
+	# DD 16 ici et DD 14 ailleurs sans dupliquer sa ressource.
+	var seuil: int = statut.jet_seuil
+	if int(etat.get("jet_seuil", 0)) > 0:
+		seuil = int(etat["jet_seuil"])
+	if seuil <= 0:
+		return false
+	var type_du_jet: GameConstants.TypeSauvegarde = statut.jet_sauvegarde
+	if etat.has("jet_sauvegarde"):
+		var type_de_la_source := etat["jet_sauvegarde"] as GameConstants.TypeSauvegarde
+		if type_de_la_source != GameConstants.TypeSauvegarde.AUCUNE:
+			type_du_jet = type_de_la_source
 	# Le mode part avec le système : en partie STRATÉGIQUE, une fiche qui juge un jet lit les mêmes règles que
 	# le combat (voir ReglesStrategiques) ; le mode stratégique ÉTEND le d100.
 	var regles := ReglesCombat.pour_systeme(GameState.get_systeme_de_regles(), GameState.mode_de_combat())
 	var regles_d100 := regles as ReglesD100
 	if regles_d100 != null:
 		var cle := statut.jet_stat if not statut.jet_stat.is_empty() else "constitution"
-		return regles_d100.jet_de_sauvegarde(get_stat_totale(cle), statut.jet_seuil)
-	if statut.jet_sauvegarde == GameConstants.TypeSauvegarde.AUCUNE:
+		return regles_d100.jet_de_sauvegarde(get_stat_totale(cle), seuil)
+	if type_du_jet == GameConstants.TypeSauvegarde.AUCUNE:
 		return false
 	var effet := EffetCapacite.new()
-	effet.sauvegarde = statut.jet_sauvegarde
-	return regles.jet_de_sauvegarde_d_effet(self, effet, statut.jet_seuil)
+	effet.sauvegarde = type_du_jet
+	return regles.jet_de_sauvegarde_d_effet(self, effet, seuil)
 
 
 ## Vrai pour un effet qui S'ÉPAISSIT à chaque tic — la maladie, un renfort qui monte : la valeur de son
@@ -6299,26 +6312,69 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 		sort_retenu = maxi(niveau_sort, int(marques_posees.get("niveau_sort", 0)))
 		retirer_statut(id)
 
-	var permanent := force_permanent or statut.duree == GameConstants.EffectDuration.PERMANENT
-	var duree := PERMANENT if force_permanent else (tours if tours > 0 else statut.duree_tours)
+	var permanent: bool = force_permanent
+	var duree: int = PERMANENT if force_permanent else statut.duree_tours
+	var en_heures: bool = false
+	var heures_annoncees: float = 0.0
 	# La durée vient du POUVOIR quand il en annonce une (5e écrit « for 1 minute », « for 1 hour ») : elle
 	# prend le pas sur celle du catalogue, et un état que le catalogue dit PERMANENT cesse de l'être le temps
 	# du pouvoir. `force_permanent` l'emporte sur TOUT (état d'un OBJET, qui tient tant qu'on le porte).
 	# Son TYPE dit comment elle se compte (voir horloges_d_une_duree) : ROUNDS donne des tours, HOURS des
-	# heures d'horloge, tandis qu'INSTANT et PERMANENT laissent l'état vivre la durée de son catalogue.
-	var source_annonce_une_duree := (
-		not force_permanent
-		and source != null
-		and tours <= 0
-		and source.duree_tours > 0
-		and (
-			source.duree_type == GameConstants.EffectDuration.ROUNDS
-			or source.duree_type == GameConstants.EffectDuration.HOURS
-		)
-	)
-	if source_annonce_une_duree:
-		duree = source.duree_tours
-		permanent = false
+	# heures d'horloge, PERMANENT aucune échéance ; INSTANT laisse vivre l'état la durée de son catalogue.
+	if force_permanent:
+		permanent = true
+		duree = PERMANENT
+	elif source != null and source.duree_type != GameConstants.EffectDuration.INSTANT:
+		# `tours > 0` : une durée déjà calculée par les paliers de niveau ; sinon la valeur déclarée par l'effet.
+		var valeur: int = tours if tours > 0 else source.duree_tours
+		match source.duree_type:
+			GameConstants.EffectDuration.PERMANENT:
+				permanent = true
+				duree = PERMANENT
+			GameConstants.EffectDuration.HOURS:
+				if valeur > 0:
+					permanent = false
+					en_heures = true
+					heures_annoncees = float(valeur)
+				elif statut.duree_heures > 0.0:
+					permanent = false
+					en_heures = true
+					heures_annoncees = statut.duree_heures
+				elif statut.duree == GameConstants.EffectDuration.PERMANENT:
+					permanent = true
+					duree = PERMANENT
+				else:
+					duree = statut.duree_tours
+			_:
+				# ROUNDS : une valeur > 0 remplace celle du catalogue, même si l'état vit d'habitude en heures.
+				if valeur > 0:
+					permanent = false
+					duree = valeur
+				elif statut.duree == GameConstants.EffectDuration.PERMANENT:
+					permanent = true
+					duree = PERMANENT
+				elif statut.duree_heures > 0.0 and tours <= 0:
+					permanent = false
+					en_heures = true
+					heures_annoncees = statut.duree_heures
+				else:
+					permanent = false
+					duree = tours if tours > 0 else statut.duree_tours
+	else:
+		# Aucun pouvoir ne se prononce : la durée du catalogue (ou celle que l'appelant a déjà calculée).
+		if statut.duree == GameConstants.EffectDuration.PERMANENT:
+			permanent = true
+			duree = PERMANENT
+		elif tours > 0:
+			duree = tours
+		elif statut.duree_heures > 0.0:
+			en_heures = true
+			heures_annoncees = statut.duree_heures
+		else:
+			duree = statut.duree_tours
+	var periode_retenue: float = statut.periode_heures
+	if source != null and source.periode_de_l_etat_heures > 0.0:
+		periode_retenue = source.periode_de_l_etat_heures
 	var nom_etat := nom_source if not nom_source.is_empty() else statut.nom
 	var debut := etats_actifs.size()
 	var mort := ""
@@ -6362,20 +6418,14 @@ func appliquer_statut(id: String, tours: int = -1, nom_source: String = "", sour
 			if source.temporaire:
 				etats_actifs[i]["temporaire"] = true
 
-	# Un pouvoir qui exprime sa durée en HOURS donne des heures d'horloge, quelle que soit celle du catalogue
-	# (voir horloges_d_une_duree). PERMANENT, et non 999 tours : le combat ne consomme donc pas un seul tour,
-	# et la fin de la rencontre ajoute ses MINUTES_COMBAT à l'horloge (voir FinDeCombat.clore_la_rencontre).
-	var en_heures := statut.duree_heures > 0.0 and not force_permanent and tours <= 0
-	var heures_annoncees := statut.duree_heures
-	if source_annonce_une_duree and source.duree_type == GameConstants.EffectDuration.HOURS:
-		en_heures = true
-		heures_annoncees = float(source.duree_tours)
+	# Un état qui vit en HEURES tient sur l'horloge (PERMANENT côté tours) : le combat ne le consomme pas, et
+	# la fin d'une rencontre ajoute ses MINUTES_COMBAT à l'horloge (voir FinDeCombat.clore_la_rencontre).
 	if en_heures:
 		for i in range(debut, etats_actifs.size()):
 			etats_actifs[i]["tours_restants"] = PERMANENT
 			etats_actifs[i]["heures_restantes"] = heures_annoncees
 			etats_actifs[i]["heures_depuis_le_tic"] = 0.0
-			etats_actifs[i]["periode_heures"] = statut.periode_heures
+			etats_actifs[i]["periode_heures"] = periode_retenue
 
 	if en_heures:
 		logs.append("%s : %s (%s)" % [nom, statut.nom, get_texte_heures(heures_annoncees)])
@@ -6414,10 +6464,20 @@ func appliquer_statut_pour_heures(id: String, heures: float, nom_source: String 
 ## `GameState.avancer_le_temps`, qui appelle ceci pour chaque membre de la guilde. Les états posés EN
 ## HEURES s'égrènent et s'effacent à l'échéance. Renvoie les phrases à journaliser.
 ##
-## Les autres états ne sont PAS touchés : leur vie se compte en tours de combat, seul le repos les
-## dissipe (voir se_reposer_selon).
-func avancer_le_temps(heures: float) -> Array[String]:
+## `tours_ecoules` est le nombre de TOURS DE COMBAT que ce temps représente hors combat : un pas de donjon
+## (ou une fouille, un geste) en vaut UN (`GameState.avancer_de_minutes(..., 1)`). Chaque tour rejoue alors
+## `traiter_debut_tour` : les états qui MORDENT à chaque tour (poison, dégâts continus, régénération) font
+## leur tic et perdent un tour, exactement comme en combat. Sans `tours_ecoules` (route, nuit, artisanat),
+## seuls les états en heures s'égrènent — les autres restent gelés pour le prochain combat.
+func avancer_le_temps(heures: float, tours_ecoules: int = 0) -> Array[String]:
 	var logs: Array[String] = []
+	if heures <= 0.0 and tours_ecoules <= 0:
+		return logs
+	# 1. LES TOURS ÉCOULÉS HORS COMBAT (un pas = un tour) : même porte que le début de tour d'un combat.
+	for _tour in range(maxi(0, tours_ecoules)):
+		if not est_vivant():
+			break
+		logs.append_array(traiter_debut_tour())
 	if heures <= 0.0:
 		return logs
 	var eteints := {}
@@ -6447,21 +6507,39 @@ func avancer_le_temps(heures: float) -> Array[String]:
 	return logs
 
 
-## L'effet qui décide des DÉGÂTS OU DES SOINS PAR TOUR : celui du catalogue, sauf quand la SOURCE en
-## annonce un — un effet marqué `declencher_chaque_tour`, comme le venin d'une morsure glaciale. Sa
-## formule (la QUANTITÉ) et son `type_degats` (l'ÉLÉMENT) prennent alors le pas ; le reste (cible, type
-## d'effet) reste celui du catalogue.
+## L'effet RETENU pour un état posé : celui du catalogue, sauf quand la SOURCE le personnalise.
 ##
-## Un effet qui ne se déclenche PAS chaque tour est ignoré : ce sont les riders de l'import 5e, dont les
-## dés sont ceux du COUP — sans quoi un rider à « 0 » dégât annulerait un poison. La copie est
-## OBLIGATOIRE : l'effet du catalogue est partagé par tout le jeu, on n'écrit pas dedans.
+## DEUX VOIES, la seconde l'emporte :
+##   • la voie historique — un effet marqué `declencher_chaque_tour` (le venin d'une morsure glaciale)
+##     donne sa `formule` et son `type_degats`, et ne touche à rien d'autre ;
+##   • les RÉGLAGES DE L'ÉTAT POSÉ (`EffetCapacite.formule_de_l_etat`, `remplacer_le_type_de_degats_de_l_etat`,
+##     `remplacer_la_cible_de_l_etat`) : explicites, ils marchent même sans `declencher_chaque_tour` et
+##     remplacent champ par champ ce que le catalogue déclare (une maladie qui ronge la Constitution,
+##     un `ongoing` de froid, une formule propre à la source).
+##
+## Un effet qui ne se déclenche PAS chaque tour et ne porte aucun réglage est ignoré : ce sont les riders de
+## l'import 5e, dont les dés sont ceux du COUP — sans quoi un rider à « 0 » dégât annulerait un poison. La
+## copie est OBLIGATOIRE : l'effet du catalogue est partagé par tout le jeu, on n'écrit pas dedans.
 func _effet_par_tour(effet_catalogue: EffetCapacite, source: EffetCapacite) -> EffetCapacite:
-	if source == null or not source.declencher_chaque_tour:
+	if source == null:
+		return effet_catalogue
+	var formule_etat: String = source.formule_de_l_etat.strip_edges()
+	var a_des_reglages: bool = not formule_etat.is_empty() \
+			or source.remplacer_le_type_de_degats_de_l_etat \
+			or source.remplacer_la_cible_de_l_etat
+	if not source.declencher_chaque_tour and not a_des_reglages:
 		return effet_catalogue
 	var melange := effet_catalogue.duplicate() as EffetCapacite
-	if not source.formule.strip_edges().is_empty():
+	if not formule_etat.is_empty():
+		melange.formule = formule_etat
+	elif source.declencher_chaque_tour and not source.formule.strip_edges().is_empty():
 		melange.formule = source.formule
-	melange.type_degats = source.type_degats
+	if source.remplacer_le_type_de_degats_de_l_etat:
+		melange.type_degats = source.type_degats_de_l_etat
+	elif source.declencher_chaque_tour:
+		melange.type_degats = source.type_degats
+	if source.remplacer_la_cible_de_l_etat:
+		melange.cible_stat = source.cible_de_l_etat
 	return melange
 
 
@@ -6520,9 +6598,9 @@ func est_atteignable_par(cap: FicheCapacite = null) -> bool:
 
 
 ## Vrai si la fiche porte une FAMILLE D'ÉTATS, pas un nom précis. L'identifiant canonique d'une famille
-## est son `etat` en minuscules (« disease »), et ses VARIANTES suivent librement (« disease_con »,
-## « disease_dex »… — voir Statuts) : un remède qui soigne « la maladie » ne peut pas nommer ce qu'il
-## soigne (voir ServicesDuTemple, « Soin des maladies »).
+## est son `etat` en minuscules (« disease »), et ses VARIANTES éventuelles suivent librement
+## (voir Statuts) : un remède qui soigne « la maladie » ne peut pas nommer ce qu'il soigne
+## (voir ServicesDuTemple, « Soin des maladies »).
 ##
 ## Un état posé À LA MAIN (sans identifiant de catalogue, comme un palier de fatigue) n'appartient à
 ## aucune famille : le remède l'ignore.
@@ -6635,6 +6713,15 @@ func get_effets_actifs() -> Array[Dictionary]:
 			}
 		else:
 			entree["effets"] = int(entree["effets"]) + 1
+		# Ce qui MORD à chaque tour porte sa formule et son TYPE DE DÉGÂTS effectifs : la fiche du
+		# personnage peut ainsi annoncer « 1d3 contondant » plutôt qu'un simple nom d'état. La copie
+		# retenue dans l'entrée est celle que `_effet_par_tour` a déjà choisie (formule et élément de
+		# la source quand elle en annonce, sinon ceux du catalogue).
+		if effet != null and effet.declencher_chaque_tour and effet.type == GameConstants.Effect.DAMAGE:
+			if not entree.has("formule_par_tour"):
+				entree["formule_par_tour"] = effet.formule
+			if not entree.has("type_degats_par_tour"):
+				entree["type_degats_par_tour"] = int(effet.type_degats)
 		# Le nombre d'instances de cette entrée : c'est le PLUS GRAND de ses effets qui parle, car si l'un
 		# d'eux a été écarté (immunité partielle), le compte le plus haut dit la vérité.
 		entree["instances"] = maxi(
@@ -6725,6 +6812,29 @@ func _texte_etat(entree: Dictionary) -> String:
 		# instantané ou épuisé) ne disent rien — sans cette borne, la cachette s'affichait « Caché (0 tours) ».
 		if tours > 0 and tours < DUREE_LONGUE_HORS_COMBAT:
 			duree = Traduction.texte("ENTITE_TEXTE_ETAT_TEXT") % tours
+	# Ce qui mord à chaque tour annonce AUSSI ce qu'il inflige : la formule et son type de dégâts
+	# effectifs (« 1d3 contondant »), tels que la source les a laissés sur l'entrée.
+	var detail_degats := ""
+	var formule_degats := str(entree.get("formule_par_tour", "")).strip_edges()
+	var type_degats_brut := int(entree.get("type_degats_par_tour", GameConstants.TypeDegats.AUCUN))
+	if not formule_degats.is_empty() or type_degats_brut != int(GameConstants.TypeDegats.AUCUN):
+		var nom_type := ""
+		if type_degats_brut != int(GameConstants.TypeDegats.AUCUN):
+			nom_type = GameConstants.get_nom_type_degats(type_degats_brut).to_lower()
+		if formule_degats.is_empty():
+			detail_degats = nom_type
+		elif nom_type.is_empty():
+			detail_degats = formule_degats
+		else:
+			detail_degats = "%s %s" % [formule_degats, nom_type]
+	if not detail_degats.is_empty():
+		var morceaux_degats := PackedStringArray()
+		if niveau > 0:
+			morceaux_degats.append(str(niveau))
+		morceaux_degats.append(detail_degats)
+		if not duree.is_empty():
+			morceaux_degats.append(duree)
+		return "%s (%s)" % [nom_affiche, ", ".join(morceaux_degats)]
 	if niveau <= 0:
 		if duree.is_empty():
 			return nom_affiche
@@ -6985,7 +7095,7 @@ func _tic_d_un_etat(etat: Dictionary, logs: Array[String]) -> void:
 		return
 	# Le jet qui résiste au tic : la victime peut échapper à CETTE période sans guérir pour autant.
 	var statut := Statuts.get_statut(str(etat.get("statut", "")))
-	if statut != null and statut.resiste_au_tic and _resiste_au_tic(statut):
+	if statut != null and statut.resiste_au_tic and _resiste_au_tic(statut, etat):
 		logs.append(Traduction.texte("ENTITE_TIC_D_UN_ETAT_TEXT_RESISTE_TIC") % [nom, statut.nom])
 		return
 	var valeur_du_tour: int = etat.valeur

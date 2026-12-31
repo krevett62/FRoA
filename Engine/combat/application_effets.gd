@@ -210,7 +210,14 @@ static func appliquer_et_rendre(
 				membre, bonus_attaque, defense_ciblee)
 			# Un système qui ne sait pas juger cette attaque rend un résultat non valide : on ne bloque
 			# pas le piège pour autant (voir `ReglesCombat.resoudre_attaque_du_piege`).
-			if not coup.valide or coup.a_touche():
+			if not coup.valide:
+				continue
+			if coup.a_touche():
+				resultat.phrases.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_TOUCHE", [
+					nom_de_l_attaque,
+					_le_nom(membre, les_heros),
+					JournalDeCombat.chiffres_du_coup(coup),
+				]))
 				continue
 			cibles_ratees.append(membre)
 			resultat.phrases.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_RATE", [

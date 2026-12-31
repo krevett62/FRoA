@@ -21,6 +21,13 @@ const MARGE_FLECHES_DIRECTION := 18.0
 ## L'écart entre le pavé et le panneau latéral (journal, mini-carte, boutons) : le pavé est collé à sa gauche.
 const ECART_FLECHES_PANNEAU := 6.0
 const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
+## LA DURÉE du message d'indice passif affiché au milieu de l'écran (l'auteur : « pendant 3-4 secondes »).
+const DUREE_MESSAGE_CENTRE: float = 3.5
+## LA COULEUR du message d'indice passif, au centre de l'écran comme dans le journal.
+const COULEUR_INDICE_PASSIF := Color(1.0, 0.85, 0.2)
+## LA COULEUR d'une ligne qui annonce une DÉCOUVERTE (chose cachée, piège repéré, passage secret,
+## butin caché) : un turquoise qui se distingue du jaune des indices passifs et du vert des jets réussis.
+const COULEUR_DECOUVERTE := Color(0.4, 0.9, 0.75)
 
 ## L'ÉTAGE que cette scène ouvre (un `DonjonEtage`, à assigner dans l'inspecteur — ex. `etage_1.tres`).
 @export var etage_par_defaut: DonjonEtage # À assigner dans l'inspecteur (ex: etage_1.tres)
@@ -36,9 +43,12 @@ const COULEUR_OR_FLECHE := Color(0.88, 0.72, 0.36)
 ## Le journal de l'expédition, dans le panneau de droite comme le journal de la route (voir
 ## Worldmap._afficher_journal) : un titre, une zone qui DÉFILE, et l'historique de tout ce qui est arrivé dans
 ## l'étage.
-@onready var journal: Label = find_child("JournalDonjon", true, false)
+@onready var journal: RichTextLabel = find_child("JournalDonjon", true, false)
 @onready var defilement_journal: ScrollContainer = find_child("DefilementJournal", true, false)
 @onready var btn_copier_journal: Button = find_child("BtnCopierJournal", true, false)
+## Le message bref affiché au centre de l'écran quand un check passif réussit (voir `_signaler_l_indice`).
+@onready var message_centre: Label = find_child("MessageCentre", true, false)
+@onready var minuterie_message_centre: Timer = find_child("MinuterieMessageCentre", true, false)
 @onready var btn_fouiller: Button = find_child("BtnFouiller", true, false)
 ## LE MENU « AUTRES ACTIONS » : un seul bouton dans la colonne, et les trois gestes (désamorcer, crocheter,
 ## enfoncer) rangés dessous, dans `MenuAutresActions` (voir `_basculer_le_menu_autres_actions`). Les trois
@@ -111,8 +121,19 @@ func _ready() -> void:
 		var barre := defilement_journal.get_v_scroll_bar()
 		if not barre.changed.is_connected(_sur_barre_du_journal_changee):
 			barre.changed.connect(_sur_barre_du_journal_changee)
-	if journal != null and not journal.resized.is_connected(_sur_journal_redimensionne):
-		journal.resized.connect(_sur_journal_redimensionne)
+	if journal != null:
+		journal.bbcode_enabled = true
+		journal.scroll_active = false
+		journal.fit_content = true
+		if not journal.resized.is_connected(_sur_journal_redimensionne):
+			journal.resized.connect(_sur_journal_redimensionne)
+	if message_centre != null:
+		message_centre.visible = false
+	if minuterie_message_centre != null:
+		minuterie_message_centre.one_shot = true
+		minuterie_message_centre.wait_time = DUREE_MESSAGE_CENTRE
+		if not minuterie_message_centre.timeout.is_connected(_masquer_message_centre):
+			minuterie_message_centre.timeout.connect(_masquer_message_centre)
 	if btn_sortir != null:
 		btn_sortir.visible = true
 		btn_sortir.text = Traduction.texte("DONJON_SORTIR_TEXT_2")
@@ -653,8 +674,9 @@ func _apres_le_pas(
 		Son.jouer_le_son_de_porte(CaseDonjon.get_placeable(_evenement(pos_joueur)), etage_actuel)
 	pas_depuis_combat += 1
 	var fatigue_avant: String = GameState.get_nom_fatigue_equipe()
-	var aubes: int = GameState.avancer_de_minutes(minutes_par_pas_etage(), Fatigue.PAR_HEURE_DONJON)
+	var aubes: int = GameState.avancer_de_minutes(minutes_par_pas_etage(), Fatigue.PAR_HEURE_DONJON, 1)
 	_actualiser_horloge()
+	_journaliser_les_effets_du_temps()
 	_sauvegarder_position_equipe()
 	_reveler_autour_joueur()
 	var position_visuelle_depart: Variant = null
@@ -1372,8 +1394,43 @@ func _signaler_l_indice(texte: String) -> void:
 	if texte == dernier_indice:
 		return
 	dernier_indice = texte
-	if not texte.strip_edges().is_empty():
-		_message(texte)
+	if texte.strip_edges().is_empty():
+		return
+	# UN INDICE PASSIF RÉUSSI S'ENTEND ET SE VOIT : son générique de la configuration, une ligne JAUNE dans
+	# le journal, et le même texte brièvement au milieu de l'écran (l'auteur, 31 déc. 2026).
+	Son.jouer_le_son_d_indice()
+	_message("[color=#%s]%s[/color]" % [COULEUR_INDICE_PASSIF.to_html(false), texte])
+	_afficher_message_indice_au_centre(texte)
+
+
+## Affiche un indice passif au milieu de l'écran, en jaune, pendant `DUREE_MESSAGE_CENTRE` secondes.
+func _afficher_message_indice_au_centre(texte: String) -> void:
+	if message_centre == null:
+		return
+	message_centre.text = _sans_balises_bbcode(texte)
+	message_centre.visible = true
+	if minuterie_message_centre != null:
+		minuterie_message_centre.start(DUREE_MESSAGE_CENTRE)
+
+
+func _masquer_message_centre() -> void:
+	if message_centre != null:
+		message_centre.visible = false
+
+
+## Une ligne de DÉCOUVERTE dans le journal : colorée (voir COULEUR_DECOUVERTE), balises retirées au rendu
+## par le RichTextLabel et à la copie par `texte_du_journal()`.
+func _ligne_de_decouverte(texte: String) -> String:
+	if texte.strip_edges().is_empty():
+		return texte
+	return "[color=#%s]%s[/color]" % [COULEUR_DECOUVERTE.to_html(false), texte]
+
+
+## Retire les balises BBCode d'un texte (pour le copier ou l'afficher dans un Label simple).
+func _sans_balises_bbcode(texte: String) -> String:
+	var motif := RegEx.new()
+	motif.compile("\\[/?[a-zA-Z][^\\]]*\\]")
+	return motif.sub(texte, "", true)
 
 
 ## L'inspection, sur le bouton « Fouiller » : elle révèle pour de bon ce qui se cache.
@@ -1399,13 +1456,18 @@ func _on_bouton_fouiller_pressed() -> void:
 		_message(Traduction.texte("DONJON_BOUTON_FOUILLER_TEXT_EMPTY"))
 		return
 
-	GameState.avancer_de_minutes(GameConstants.MINUTES_FOUILLE, Fatigue.PAR_HEURE_DONJON)
+	GameState.avancer_de_minutes(GameConstants.MINUTES_FOUILLE, Fatigue.PAR_HEURE_DONJON, 1)
 	_actualiser_horloge()
 
 	# Fouiller, c'est s'attarder : cela compte comme un pas (voir _tenter_rencontre).
 	pas_depuis_combat += 1
 
 	var messages: Array[String] = []
+	# Ce que le pas vient de faire aux états (dégâts continus, régénération, dissipation) s'affiche AVANT les
+	# découvertes de la fouille.
+	for ligne_du_temps in GameState.journal_du_temps:
+		if not str(ligne_du_temps).strip_edges().is_empty():
+			messages.append(str(ligne_du_temps))
 	var jets: Array[String] = []
 	var trouve := false
 
@@ -1424,22 +1486,25 @@ func _on_bouton_fouiller_pressed() -> void:
 				trouve = true
 				GameState.cases_revelees.append(cle)
 				for phrase in inspection["phrases"]:
-					messages.append(str(phrase))
+					messages.append(_ligne_de_decouverte(str(phrase)))
 				# BUTIN CACHÉ RÉUNI sur le même jet (`decouvre_le_butin_cache_aussi`) : pas d'usage ni de
 				# `dd_fouille` séparé, on découvre le butin sur cette fouille.
 				if placeable.decouvre_le_butin_cache_aussi and placeable.a_un_butin_cache() \
 						and not cle in GameState.butins_caches_trouves:
 					GameState.butins_caches_trouves.append(cle)
 					Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
-					messages.append(Fouille.texte_decouvert_du_butin_cache(
+					messages.append(_ligne_de_decouverte(Fouille.texte_decouvert_du_butin_cache(
 						placeable, inspection["qui"] as FicheEntite
-					))
-					messages.append(_donner_le_butin(placeable.tirer_butin_cache()))
+					)))
+					messages.append(_ligne_de_decouverte(_donner_le_butin(placeable.tirer_butin_cache())))
 
-		# 2. LE PIÈGE de la case : sa propre détection active, s'il est caché et pas encore repéré.
+		# 2. LE PIÈGE de la case : sa propre détection active, s'il est caché, pas encore repéré ET ENCORE
+		#    ARMÉ. Un piège déjà déclenché ou désamorcé n'existe plus : la fouille ne doit pas le « repérer »
+		#    après coup (même règle que le check passif, voir _indice_de_la_case).
 		var piege := CaseDonjon.get_piege(evt)
 		var est_piege_cache := (piege != null or str(evt.get("type", "")) == "PIEGE") and Fouille.est_cache(evt)
-		if est_piege_cache and not _est_piege_revele(coord):
+		if est_piege_cache and not _est_piege_revele(coord) \
+				and not cle in GameState.pieges_desamorces and not cle in GameState.pieges_declenches:
 			var inspection_piege := Fouille.inspecter(evt, membres, regles)
 			var verdict_piege: ResultatCompetence = inspection_piege["resultat"]
 			if verdict_piege != null:
@@ -1451,9 +1516,9 @@ func _on_bouton_fouiller_pressed() -> void:
 				var nom_du_piege := Traduction.texte("PIEGE_REPERE_NOM_INCONNU_TEXT")
 				if piege != null and not piege.nom.strip_edges().is_empty():
 					nom_du_piege = piege.nom.strip_edges()
-				messages.append(Traduction.texte("PIEGE_REPERE_TEXT") % [
+				messages.append(_ligne_de_decouverte(Traduction.texte("PIEGE_REPERE_TEXT") % [
 					fouilleur.nom if fouilleur != null else "", nom_du_piege
-				])
+				]))
 
 		# 3. LE PASSAGE SECRET (un mur caché) : cas générique de la fouille.
 		if Fouille.est_passage(evt) and not _est_revele(coord):
@@ -1465,7 +1530,7 @@ func _on_bouton_fouiller_pressed() -> void:
 				trouve = true
 				GameState.cases_revelees.append(cle)
 				for phrase in inspection_passage["phrases"]:
-					messages.append(str(phrase))
+					messages.append(_ligne_de_decouverte(str(phrase)))
 
 	# 4. LE BUTIN CACHÉ des placeables PRÊTS : utilisé ou ouvert, piège neutralisé, chose cachée révélée.
 	for coord in _cases_a_fouiller():
@@ -1491,8 +1556,8 @@ func _on_bouton_fouiller_pressed() -> void:
 		# LA QUÊTE : une cache de plus, dans cet étage.
 		Quetes.signaler(int(GameConstants.TypeObjectif.TROUVER), "", 1.0, etage_actuel.id_etage)
 		for phrase in recherche["phrases"]:
-			messages.append(str(phrase))
-		messages.append(_donner_le_butin(placeable.tirer_butin_cache()))
+			messages.append(_ligne_de_decouverte(str(phrase)))
+		messages.append(_ligne_de_decouverte(_donner_le_butin(placeable.tirer_butin_cache())))
 
 	if messages.is_empty() and not trouve:
 		messages.append(Traduction.texte("DONJON_BOUTON_FOUILLER_TEXT_SONDEZ_PIERRE"))
@@ -1538,8 +1603,9 @@ func _commencer_geste(message_sans_equipe: String) -> Array[FicheEntite]:
 	if membres.is_empty():
 		_message(message_sans_equipe)
 		return membres
-	GameState.avancer_de_minutes(GameConstants.MINUTES_GESTE, Fatigue.PAR_HEURE_DONJON)
+	GameState.avancer_de_minutes(GameConstants.MINUTES_GESTE, Fatigue.PAR_HEURE_DONJON, 1)
 	_actualiser_horloge()
+	_journaliser_les_effets_du_temps()
 	pas_depuis_combat += 1
 	return membres
 
@@ -1558,7 +1624,10 @@ func _piege_a_desamorcer_a_portee() -> Vector2i:
 		var objet := _objet_cache(coord)
 		if objet.is_empty() or Fouille.get_type(objet) != "PIEGE":
 			continue
-		if not _est_piege_revele(coord) or _cle_de_case(coord) in GameState.pieges_desamorces:
+		var cle := _cle_de_case(coord)
+		# Un piège DÉSAMORCÉ ou DÉJÀ DÉCLENCHÉ n'a plus rien à désamorcer : le bouton s'éteint.
+		if not _est_piege_revele(coord) or cle in GameState.pieges_desamorces \
+				or cle in GameState.pieges_declenches:
 			continue
 		return coord
 	return Vector2i(-1, -1)
@@ -1670,9 +1739,9 @@ func _crocheter_avec(coord: Vector2i, acteur: FicheEntite) -> void:
 
 	var evt: Dictionary = etage_actuel.evenements_cases.get(coord, {})
 	# LE PIÈGE PORTÉ PART À TOUTE TENTATIVE, avec celui qui tente comme déclencheur (une cible ÉQUIPE prend
-	# tout le monde quoi qu'il arrive, voir `Piege.get_cibles`).
-	_declencher_le_piege_du_placeable(coord, acteur)
-	if not acteur.est_vivant():
+	# tout le monde quoi qu'il arrive, voir `Piege.get_cibles`). S'IL PART, on résout son effet et on s'arrête
+	# là : la serrure n'est PAS tentée (aucun jet de crochetage, aucun matériel consommé).
+	if _declencher_le_piege_du_placeable(coord, acteur) or not acteur.est_vivant():
 		_tenter_rencontre()
 		_actualiser_vue()
 		return
@@ -1914,8 +1983,8 @@ func _enfoncer_avec(coord: Vector2i, acteur: FicheEntite) -> void:
 	if membres.is_empty():
 		return
 
-	_declencher_le_piege_du_placeable(coord, acteur)
-	if not acteur.est_vivant():
+	# S'IL PART, on résout son effet et on s'arrête : la porte ou le coffre n'est PAS forcé.
+	if _declencher_le_piege_du_placeable(coord, acteur) or not acteur.est_vivant():
 		_tenter_rencontre()
 		_actualiser_vue()
 		return
@@ -2296,8 +2365,9 @@ func _couleur_case_carte(coord: Vector2i, cle_case: String) -> Color:
 			return couleur_passage as Color
 	# UN PIÈGE REPÉRÉ (état à lui, voir `pieges_reveles`) et encore ARMÉ se peint en couleur de piège — sauf si
 	# son placeable est caché et pas encore révélé (le piège ne doit pas trahir sa cachette). Un piège DÉSAMORCÉ
-	# n'est plus un danger : la case reprend la couleur ordinaire de son code ou de son placeable.
-	if cle_case in GameState.pieges_reveles and not cle_case in GameState.pieges_desamorces:
+	# ou DÉCLENCHÉ n'est plus un danger : la case reprend la couleur ordinaire de son code ou de son placeable.
+	if cle_case in GameState.pieges_reveles and not cle_case in GameState.pieges_desamorces \
+			and not cle_case in GameState.pieges_declenches:
 		if not _placeable_cache_non_revele(coord):
 			var couleur: Variant = Fouille.get_couleur_carte(evt)
 			if couleur != null:
@@ -2461,7 +2531,9 @@ func _afficher_journal() -> void:
 
 ## Le texte complet du journal, tel qu'il est copié par le bouton « Copier » (une ligne par entrée).
 func texte_du_journal() -> String:
-	return "\n".join(PackedStringArray(journal_donjon))
+	# Le presse-papiers reçoit du TEXTE LISIBLE : les balises de couleur du journal (les états de combat et
+	# les indices passifs) sont retirées, comme le rendu à l'écran les retire.
+	return _sans_balises_bbcode("\n".join(PackedStringArray(journal_donjon)))
 
 
 ## Copie tout le journal dans le presse-papiers : l'auteur peut le coller dans la discussion pour montrer
@@ -2484,7 +2556,7 @@ func _rendre_le_libelle_du_bouton_copier() -> void:
 
 
 func _sur_journal_redimensionne() -> void:
-	# Le Label vient de changer de hauteur : le défilement se remet en bas une fois la barre recalculée.
+	# Le RichTextLabel vient de changer de hauteur : le défilement se remet en bas une fois la barre recalculée.
 	_mettre_le_journal_en_bas.call_deferred()
 
 
@@ -2507,6 +2579,15 @@ func _note_jet(texte: String) -> void:
 
 ## L'horloge du donjon : sous terre aussi, les heures passent et la nuit tombe. La ligne dit aussi où en est
 ## l'équipe (voir Fatigue).
+## Range dans le journal du donjon ce que le temps qui vient de passer a fait aux états (tic de dégâts
+## continus, soin, résistance à un tic, dissipation) : `GameState.avancer_de_minutes(..., 1)` les a écrits
+## dans `journal_du_temps`, et sans ce passage ils resteraient invisibles sous terre.
+func _journaliser_les_effets_du_temps() -> void:
+	for ligne in GameState.journal_du_temps:
+		if not str(ligne).strip_edges().is_empty():
+			_message(str(ligne))
+
+
 func _actualiser_horloge() -> void:
 	if label_temps == null or GameState.temps == null:
 		return

@@ -550,6 +550,7 @@ PATRON_IA_ZIO_TEXT_LANCE_VAGUE,%s lance une vague d'énergie noire sur %s !
 PATRON_IA_ZIO_TEXT_MAGIC_BARRIER,Magic barrier
 PATRON_IA_ZIO_TEXT_SINON,%s invoque la puissance de Dark Force !
 PIEGE_ATTAQUE_TEXT_RATE,%s rate %s (%s : %s)
+PIEGE_ATTAQUE_TEXT_TOUCHE,%s touche %s (%s)
 PIEGE_DESAMORCER_TEXT_ACHARNE_MECANISME,%s s'acharne sur le mécanisme sans le comprendre.
 PIEGE_DESAMORCER_TEXT_DESAMORCE_MECANISME,%s désamorce le mécanisme : la dalle ne bougera plus.
 PIEGE_EFFETS_TEXT,Le piège

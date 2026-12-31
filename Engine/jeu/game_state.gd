@@ -1006,14 +1006,14 @@ func raison_de_ne_pas_rejoindre(perso: FicheEntite, equipe: PartyData) -> String
 # profitent aussi, pas seulement l'équipe qui marchait.
 # `fatigue_par_heure` dit à quel rythme ces heures usent l'équipe qui les a marchées
 # (0 = du temps qui passe sans marcher, par exemple une nuit à l'auberge).
-func avancer_le_temps(heures: float, fatigue_par_heure: float = 0.0) -> int:
+func avancer_le_temps(heures: float, fatigue_par_heure: float = 0.0, tours_ecoules: int = 0) -> int:
 	if temps == null:
 		temps = TempsJeu.new()
 	var aubes := temps.avancer(heures)
 	journal_du_temps.clear()
 	for perso in guilde_personnages:
 		if perso != null:
-			journal_du_temps.append_array(perso.avancer_le_temps(heures))
+			journal_du_temps.append_array(perso.avancer_le_temps(heures, tours_ecoules))
 	# LES QUÊTES SUIVENT L'HORLOGE : les jours qu'un objectif « tenir N jours » compte, et les échéances qui
 	# tombent. C'est ICI et nulle part ailleurs — tout ce qui fait avancer le temps passe par là (la route, la
 	# nuit, l'atelier).
@@ -1056,8 +1056,11 @@ func rafraichir_usages_journaliers() -> void:
 
 # Fait avancer l'horloge de quelques minutes : c'est ainsi qu'un pas de donjon coûte du
 # temps (DonjonEtage.minutes_par_pas). Renvoie le nombre d'aubes franchies.
-func avancer_de_minutes(minutes: float, fatigue_par_heure: float = 0.0) -> int:
-	return avancer_le_temps(minutes / 60.0, fatigue_par_heure)
+# `tours_ecoules` : 1 pour un PAS DE DONJON (ou une fouille, un geste, qui comptent comme un pas) — les
+# états qui mordent à chaque tour font alors leur tic, comme en combat. 0 pour le reste (route, nuit, fin de
+# rencontre, artisanat), où seuls les états en heures s'égrènent.
+func avancer_de_minutes(minutes: float, fatigue_par_heure: float = 0.0, tours_ecoules: int = 0) -> int:
+	return avancer_le_temps(minutes / 60.0, fatigue_par_heure, tours_ecoules)
 
 
 ## L'HEURE COURANTE EN MINUTES (voir `TempsJeu.get_minutes_totales`) : le repère des DÉLAIS courts,

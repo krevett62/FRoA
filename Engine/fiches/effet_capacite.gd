@@ -533,6 +533,37 @@ func pourcentage_de_degats_d_arme() -> int:
 ## l'effet s'applique dès que l'action porte.
 @export var secondaire: bool = false
 
+@export_group("Réglages de l'état posé")
+## Ces champs ne comptent que quand CET effet POSE un état du catalogue (`statuts_infliges` non vide) : ils
+## remplacent, pour CE lancement seulement, ce que l'état déclare dans son propre fichier. Un seul
+## `ongoing.tres` (ou une seule maladie) suffit donc pour plusieurs durées, formules, éléments ou
+## caractéristiques — la personnalisation vit dans l'EFFET qui pose l'état.
+##
+## La DURÉE de l'état se règle avec les champs du groupe « Durée & Persistance » ci-dessus :
+##   • `duree_type = ROUNDS` + `duree_tours = N` (ou `HOURS` + N heures) remplace celle du catalogue ;
+##   • `duree_type = PERMANENT` le rend sans échéance ;
+##   • `INSTANT` (le défaut) laisse la durée de l'état.
+## La sauvegarde qui libère ou qui résiste au tic se règle avec `sauvegarde`, `dd_fixe` et
+## `sauvegarde_par_tour` (groupe « Jet de sauvegarde »).
+
+## Remplace la FORMULE de l'effet de l'état posé (les dégâts ou soins par tour, la valeur qui ronge une
+## caractéristique…). Vide = celle du catalogue. Exemple : « 2d6 » sur un effet qui pose `ongoing`.
+@export var formule_de_l_etat: String = ""
+## Vrai pour utiliser `type_degats_de_l_etat` à la place de l'élément du catalogue (un `ongoing` de froid
+## plutôt que son contondant par défaut).
+@export var remplacer_le_type_de_degats_de_l_etat: bool = false
+## L'ÉLÉMENT des dégâts de l'état posé, lu seulement si `remplacer_le_type_de_degats_de_l_etat` est vrai.
+@export var type_degats_de_l_etat: GameConstants.TypeDegats = GameConstants.TypeDegats.AUCUN
+## Vrai pour utiliser `cible_de_l_etat` à la place de la cible de l'effet du catalogue : c'est ainsi qu'une
+## maladie ronge la Constitution au lieu de la Force sans dupliquer sa ressource.
+@export var remplacer_la_cible_de_l_etat: bool = false
+## La CIBLE de l'effet de l'état posé (PV, caractéristique, défense…), lue seulement si
+## `remplacer_la_cible_de_l_etat` est vrai.
+@export var cible_de_l_etat: GameConstants.EffectTarget = GameConstants.EffectTarget.HP
+## Remplace la PÉRIODE DU TIC de l'état posé, en heures de jeu (une maladie qui ronge toutes les 2 heures au
+## lieu de 6). 0 = celle du catalogue. Ne s'applique qu'à un état dont la durée est comptée en HEURES.
+@export var periode_de_l_etat_heures: float = 0.0
+
 
 ## La formule EFFECTIVE d'un effet, une fois comptées ses DEUX croissances. C'est elle — et non `formule` —
 ## que doivent lire les appelants qui savent dans quelles conditions l'effet part.

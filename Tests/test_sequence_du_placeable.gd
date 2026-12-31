@@ -472,6 +472,7 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 	var cle_crocheter := str(donjon.call("_cle_de_case", case_crocheter))
 	var piege_crocheter := _piege_de(source, case_crocheter)
 	var debut := _journal(donjon).size()
+	var bricolage_avant := GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE)
 	donjon.call("_on_bouton_crocheter_pressed")
 	var dialogue := donjon.get("popup_choix_acteur") as AcceptDialog
 	_verifier(dialogue != null and dialogue.visible,
@@ -486,16 +487,25 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"Piège PREMIER : il vise VESPER, celle qui crochetait (%d PV)" % vesper.pv_actuels)
 	_egal(ragnar.pv_actuels, ragnar.pv_max,
 		"…et pas Ragnar, la tête de troupe, qui n'a rien tenté")
-	_verifier(cle_crocheter in GameState.coffres_ouverts,
-		"Le crochetage réussit (difficulté 1) puis le coffre s'ouvre")
+	_verifier(not cle_crocheter in GameState.serrures_ouvertes,
+		"Piège déclenché : AUCUN jet de crochetage n'est lancé, la serrure reste fermée")
+	_verifier(not cle_crocheter in GameState.coffres_ouverts,
+		"…et le coffre ne s'ouvre pas")
+	_egal(GameState.get_ressource(GameConstants.RESSOURCE_BRICOLAGE), bricolage_avant,
+		"…le matériel de bricolage n'est pas consommé par une tentative qui n'a pas eu lieu")
+	_egal(_compte_lignes(donjon, "d20 ", debut), 0,
+		"…et aucun dé de crochetage n'apparaît au journal")
 	if piege_crocheter != null:
 		var rang_piege := _rang_de(donjon, piege_crocheter.text_message, debut)
-		var rang_crochetage := _rang_de(donjon, "fait céder la serrure", debut)
-		var rang_ouverture := _rang_de(donjon, Traduction.texte("DONJON_COFFRE_TEXT_COFFRE_OUVERT") % "", debut)
-		_verifier(rang_piege >= 0 and rang_crochetage > rang_piege,
-			"ORDRE : le piège de la tentative, puis le récit du crochetage")
-		_verifier(rang_ouverture > rang_crochetage,
-			"ORDRE : l'ouverture du coffre vient APRÈS le crochetage")
+		_verifier(rang_piege >= 0, "ORDRE : le récit du piège est au journal")
+		_egal(_rang_de(donjon, "fait céder la serrure", debut), -1,
+			"…sans le récit d'un crochetage qui n'a pas été joué")
+	# Le piège est maintenant DÉCLENCHÉ (donc neutralisé) : la tentative suivante crochète vraiment et ouvre.
+	donjon.call("_crocheter_avec", case_crocheter, vesper)
+	_verifier(cle_crocheter in GameState.serrures_ouvertes,
+		"Tentative suivante, piège déjà déclenché : la serrure est crochetée")
+	_verifier(cle_crocheter in GameState.coffres_ouverts,
+		"…et le coffre s'ouvre")
 	_lacher(donjon)
 
 	# --- B. ENFONCER : piège ÉQUIPE, on choisit Vesper ; tout le monde encaisse -------------------------
@@ -516,6 +526,10 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"Piège ÉQUIPE : Ragnar encaisse aussi")
 	_verifier(vesper.pv_actuels < vesper_avant_b,
 		"Piège ÉQUIPE : Vesper, qui enfonçait, encaisse aussi")
+	_verifier(not cle_enfoncer_equipe in GameState.serrures_ouvertes,
+		"Piège déclenché : la porte n'est PAS enfoncée (aucun jet de force)")
+	_verifier(not cle_enfoncer_equipe in GameState.coffres_ouverts,
+		"…et le coffre reste fermé")
 	_lacher(donjon)
 
 	# --- C. ENFONCER : piège PREMIER, Vesper choisie -> elle seule encaisse ------------------------------
@@ -523,6 +537,7 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 	var vesper_avant_c := vesper.pv_actuels
 	donjon = _ouvrir_le_donjon(source, equipe, Vector2i(1, 9), 1)
 	var case_enfoncer_un := Vector2i(2, 9)
+	var cle_enfoncer_un := str(donjon.call("_cle_de_case", case_enfoncer_un))
 	donjon.call("_on_bouton_enfoncer_pressed")
 	var bouton_c := _bouton_membre(donjon, "Vesper")
 	if bouton_c != null:
@@ -531,6 +546,8 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"Piège PREMIER à l'enfoncement : Vesper, qui enfonçait, encaisse")
 	_egal(ragnar.pv_actuels, ragnar_avant_c,
 		"…et Ragnar, la tête de troupe, est épargné")
+	_verifier(not cle_enfoncer_un in GameState.coffres_ouverts,
+		"Piège déclenché : le coffre n'est pas ouvert par la tentative")
 	_lacher(donjon)
 
 	# --- D. TENTATIVE RATÉE : le piège part quand même, et prend celui qui a tenté ------------------------
@@ -545,6 +562,8 @@ func test_crocheter_et_enfoncer_choisissent_l_acteur_et_le_piege_le_vise() -> vo
 		"…et il vise Vesper, celle qui a tenté")
 	_verifier(not cle_rate in GameState.coffres_ouverts,
 		"…sans ouvrir le coffre, la serrure n'ayant pas cédé")
+	_verifier(not cle_rate in GameState.serrures_ouvertes,
+		"…et sans même lancer le jet de crochetage : le piège arrête la tentative")
 	_lacher(donjon_rate)
 
 	# --- E. OUVRIR (E) : cible unique = cible PRÉVUE, pas un acteur désigné ------------------------------
@@ -580,10 +599,10 @@ func test_le_journal_du_donjon_defile_et_se_copie() -> void:
 		return
 	var donjon := _ouvrir_le_donjon(source, equipe, Vector2i(1, 1), 1)
 	var defilement := donjon.get("defilement_journal") as ScrollContainer
-	var journal := donjon.get("journal") as Label
+	var journal := donjon.get("journal") as RichTextLabel
 	var bouton := donjon.get("btn_copier_journal") as Button
 	_verifier(defilement != null, "Le journal a sa zone de défilement")
-	_verifier(journal != null, "Le journal a son Label")
+	_verifier(journal != null, "Le journal a son RichTextLabel")
 	_verifier(bouton != null, "Le panneau a son bouton « Copier » (BtnCopierJournal)")
 	if defilement == null or journal == null or bouton == null:
 		_lacher(donjon)

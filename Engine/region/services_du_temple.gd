@@ -212,7 +212,8 @@ static func rendre(
 		objet.est_identifie = true
 		phrases.append(Traduction.texte("TEMPLE_RENDRE_TEXT_NOMME_CHOSE") % [perso.nom, objet.get_nom_affiche()])
 	elif service.famille != GameConstants.States.NONE:
-		# Le remède de famille lève TOUTES les variantes d'un coup (« disease » comme « disease_con »), et ce
+		# Le remède de famille lève TOUTES les variantes d'un coup (la maladie canonique comme ses
+		# variantes éventuelles), et ce
 		# que la maladie avait pris revient avec elle — ses effets partent avec ses états (voir
 		# FicheEntite.retirer_statut).
 		var levees := perso.retirer_les_statuts_de_famille(service.famille)

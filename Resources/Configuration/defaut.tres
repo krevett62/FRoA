@@ -23,6 +23,7 @@
 [ext_resource type="AudioStream" uid="uid://4xbdpdygvyjn" path="res://Assets/Audio/Sounds/Misc/Temple.mp3" id="16_knd2s"]
 [ext_resource type="AudioStream" uid="uid://b4v8oybjb527p" path="res://Assets/Audio/Sounds/Events/Site-generic.mp3" id="17_5otfa"]
 [ext_resource type="AudioStream" uid="uid://6qvvckihre0v" path="res://Assets/Audio/Sounds/Misc/Lock-generic.mp3" id="21_uqmqo"]
+[ext_resource type="AudioStream" uid="uid://d4cv3p5pdtf33" path="res://Assets/Audio/Sounds/Misc/Clue.mp3" id="22_clue"]
 
 [resource]
 script = ExtResource("1_config")
@@ -63,3 +64,4 @@ son_evenement_mineur_generique = ExtResource("10_m28gr")
 son_porte_generique = ExtResource("16_gkals")
 son_verrouille_generique = ExtResource("21_uqmqo")
 son_piege_generique = ExtResource("15_767su")
+son_indice_generique = ExtResource("22_clue")

@@ -114,14 +114,18 @@ static func terminer(ennemis: Array[FicheEntite], survivants: Array[FicheEntite]
 ## Ce qui arrive à l'horloge et aux états quand une rencontre se termine. UN SEUL PASSAGE, appelé par les
 ## deux écrans : deux façons de clore une rencontre feraient deux vérités sur la durée des effets.
 ##
-##   1. les durées écrites EN ROUNDS passent à l'horloge (MINUTES_PAR_ROUND par tour restant) — hors combat,
-##      une durée de rounds se compte en minutes, sinon les tours restants resteraient GELÉS puisque
-##      `traiter_debut_tour` ne tourne qu'en combat ;
-##   2. les états et effets TEMPORAIRES s'en vont (le `RemoveTemporaryStatus` du classeur, plus l'option
+##   1. les états et effets TEMPORAIRES s'en vont (le `RemoveTemporaryStatus` du classeur, plus l'option
 ##      `temporaire` — voir FicheEntite.retirer_etats_temporaires) ; un poison, une paralysie, une
 ##      malédiction restent et demandent un soin ;
-##   3. et la rencontre COÛTE SON TEMPS : MINUTES_COMBAT minutes d'horloge, ce qui fait s'égrener les durées
-##      écrites en heures.
+##   2. la rencontre COÛTE SON TEMPS : MINUTES_COMBAT minutes d'horloge, ce qui fait s'égrener les durées
+##      écrites en heures — et SEULEMENT elles : les tours restants ne sont pas encore passés à l'horloge ;
+##   3. les durées écrites EN ROUNDS passent ensuite à l'horloge (MINUTES_PAR_ROUND par tour restant) — hors
+##      combat, une durée de rounds se compte en minutes, sinon les tours restants resteraient GELÉS puisque
+##      `traiter_debut_tour` ne tourne qu'en combat.
+##
+## ⚠️ L'ORDRE COMPTE : convertir AVANT d'avancer l'horloge de MINUTES_COMBAT faisait payer à un état continu
+## qui gardait 5 tours ses 5 minutes restantes par les 15 minutes du combat, et il expirait à la clôture.
+## Ces minutes restantes sont ce qu'il reste à jouer APRÈS la rencontre, pas le temps déjà écoulé pendant.
 ##
 ## Rend le nom des états levés. L'horloge s'avance dans tous les cas, que les héros soient debout ou non.
 static func clore_la_rencontre(equipe: Array[FicheEntite]) -> PackedStringArray:
@@ -129,9 +133,12 @@ static func clore_la_rencontre(equipe: Array[FicheEntite]) -> PackedStringArray:
 	for membre in equipe:
 		if membre == null:
 			continue
-		membre.convertir_les_rounds_restants_en_minutes()
 		leves.append_array(membre.retirer_etats_temporaires())
 	GameState.avancer_de_minutes(GameConstants.MINUTES_COMBAT)
+	for membre in equipe:
+		if membre == null:
+			continue
+		membre.convertir_les_rounds_restants_en_minutes()
 	return leves
 
 

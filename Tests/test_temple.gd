@@ -203,30 +203,35 @@ func test_le_lieu_choisit_ce_qu_il_vend() -> void:
 ## 1ter. LE SOIN DES MALADIES LÈVE UNE FAMILLE, PAS UN NOM
 ## ==============================================================================
 
-## ⭐⭐ Le catalogue porte DEUX maladies — « disease » (qui ronge la Force) et sa variante
-## « disease_con » (qui ronge la Constitution) — et un prêtre ne demande pas au fidèle laquelle il a.
-## Le sacrement lève donc la FAMILLE entière (voir FicheEntite.retirer_les_statuts_de_famille) : sans
-## cela, la moitié des maladies du jeu résisteraient au remède, et personne ne comprendrait pourquoi.
+## Le catalogue porte LA maladie générique « disease » ; un prêtre ne demande pas au fidèle de quel
+## réglage elle vient. Le sacrement lève donc la FAMILLE entière (voir
+## FicheEntite.retirer_les_statuts_de_famille) : sans cela, une variante de maladie résisterait au
+## remède, et personne ne comprendrait pourquoi. On fabrique une variante de la même famille le temps
+## de l'essai, puis on la retire — le catalogue n'a plus qu'une maladie.
 func test_le_soin_des_maladies() -> void:
 	_debut("Le soin des maladies lève toute la famille, variantes comprises")
 
-	# Le catalogue a bien les deux, et elles sont de la même famille.
 	var canonique := Statuts.get_statut("disease")
-	var variante := Statuts.get_statut("disease_con")
-	_verifier(canonique != null and variante != null, "Le catalogue porte les deux maladies")
-	if canonique == null or variante == null:
+	_verifier(canonique != null, "Le catalogue porte la maladie générique « disease »")
+	if canonique == null:
 		_fin("Le soin des maladies lève toute la famille, variantes comprises")
 		return
-	_egal(variante.etat, canonique.etat, "…et elles déclarent la MÊME famille")
-	_egal(canonique.etat, GameConstants.States.DISEASE, "…qui est celle de la maladie")
+	_egal(canonique.etat, GameConstants.States.DISEASE, "…de la famille DISEASE")
+
+	var variante := Statuts._creer(
+		"maladie_d_essai_temple", "Fièvre d'essai", "MAL", GameConstants.States.DISEASE, false,
+		"Variante fabriquée par l'essai", 1, []
+	)
+	Statuts._ajouter(variante)
+	_egal(variante.etat, canonique.etat, "La variante d'essai déclare la MÊME famille")
 
 	var malade := _fidele("Malade")
 	_verifier(not ServicesDuTemple.peut_rendre("maladie", malade), "Un fidèle sain n'a rien à soigner")
 
 	malade.appliquer_statut("disease", 72, "Égout")
-	malade.appliquer_statut("disease_con", 72, "Égout")
-	_verifier(malade.a_le_statut("disease"), "La première maladie est posée")
-	_verifier(malade.a_le_statut("disease_con"), "…et la seconde aussi")
+	malade.appliquer_statut(variante.id, 72, "Égout")
+	_verifier(malade.a_le_statut("disease"), "La maladie générique est posée")
+	_verifier(malade.a_le_statut(variante.id), "…et la variante aussi")
 	_verifier(
 		ServicesDuTemple.peut_rendre("maladie", malade),
 		"…le prêtre a donc quelque chose à faire"
@@ -237,8 +242,8 @@ func test_le_soin_des_maladies() -> void:
 	var rapport := ServicesDuTemple.rendre("maladie", malade, service_maladie.cout)
 	_verifier(rapport["succes"], "Le soin des maladies est accordé")
 	_egal(rapport["cout"], service_maladie.cout, "…au prix des règles")
-	_verifier(not malade.a_le_statut("disease"), "La première maladie s'en va")
-	_verifier(not malade.a_le_statut("disease_con"), "…et la variante AUSSI : c'est tout l'intérêt")
+	_verifier(not malade.a_le_statut("disease"), "La maladie générique s'en va")
+	_verifier(not malade.a_le_statut(variante.id), "…et la variante AUSSI : c'est tout l'intérêt")
 	_verifier(str(rapport["message"]).contains("guéri"), "Le journal le dit : « %s »" % rapport["message"])
 
 	# ⚠️ Et rien d'autre ne part avec : le remède soigne la maladie, il ne purge pas la fiche.
@@ -247,6 +252,9 @@ func test_le_soin_des_maladies() -> void:
 	_verifier(not apres["succes"], "Un poison n'est pas une maladie : le soin des maladies le refuse")
 	_verifier(malade.a_le_statut("poison"), "…et le poison est toujours là")
 
+	# La variante d'essai ne reste pas dans le catalogue.
+	Statuts._statuts.erase(variante)
+	Statuts._par_id.erase(variante.id)
 	_fin("Le soin des maladies lève toute la famille, variantes comprises")
 
 

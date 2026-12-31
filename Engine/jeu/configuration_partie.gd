@@ -203,10 +203,12 @@ var combat_sur_le_plateau: bool = GameConstants.COMBAT_SUR_LE_PLATEAU
 ##                                `FichePlaceable.son_verrouille`, sinon ce générique (`Son.jouer_le_son_de_verrouille`) ;
 ##   • `son_piege_generique`    : un piège qui SE DÉCLENCHE (une case piégée, le piège d'un placeable) —
 ##                                d'abord `FichePlaceable.son_piege`, sinon `FichePiege.son`, sinon ce générique
-##                                (`Son.jouer_le_son_de_piege`).
+##                                (`Son.jouer_le_son_de_piege`) ;
+##   • `son_indice_generique`   : un INDICE de check passif RÉUSSI dans le donjon (`Son.jouer_le_son_d_indice`).
 @export var son_porte_generique: AudioStream = null
 @export var son_verrouille_generique: AudioStream = null
 @export var son_piege_generique: AudioStream = null
+@export var son_indice_generique: AudioStream = null
 
 
 ## ==============================================================================

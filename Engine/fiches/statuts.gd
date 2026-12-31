@@ -10,9 +10,9 @@ extends RefCounted
 ## vocabulaire.
 ##
 ## Le catalogue vit en ressources : un `.tres` par état dans `res://Resources/Statuts/`, écrit dans
-## l'inspecteur, et autant de VARIANTES qu'on veut par famille (« disease », « disease_con »…)
-## sans toucher à une ligne de code. Ce fichier-ci garde la MÉCANIQUE (charger, trier, retrouver,
-## interroger) et l'ancienne liste de données, plus bas en commentaire.
+## l'inspecteur, et autant de VARIANTES qu'on veut par famille (une maladie qui ronge la Force, une
+## autre la Constitution…) sans toucher à une ligne de code. Ce fichier-ci garde la MÉCANIQUE
+## (charger, trier, retrouver, interroger) et l'ancienne liste de données, plus bas en commentaire.
 ##
 ## Un état se décrit avec des `EffetCapacite` : il ne contient aucune formule, il déclare et le
 ## moteur applique. Ce qu'un personnage a *en ce moment* est dans `FicheEntite.etats_actifs`, où
@@ -47,8 +47,7 @@ static var _construit: bool = false
 ## jamais un mot du classeur. Deux membres n'y figurent pas, et c'est voulu : `AUCUN` ne pose rien et
 ## `SOIGNER_TOUT` (« Cure status ») ne pose pas un état, il les LÈVE TOUS (voir
 ## `FicheCapacite.get_statuts_a_lever`). Les valeurs sont les identifiants des fichiers de
-## `Resources/Statuts` : « disease » est celui de `disease_for.tres`, le catalogue portant deux
-## variantes de maladie sous ce mot.
+## `Resources/Statuts` : « disease » est celui de `disease.tres`.
 const ETAT_DE_L_EFFET_DU_CLASSEUR := {
 	GameConstants.EffetDuClasseur.POISON: "poison",
 	GameConstants.EffetDuClasseur.MALADIE: "disease",
@@ -199,23 +198,6 @@ static func _construire() -> void:
 # 			"jet_seuil": 14,
 # 		}))
 # 
-	# Une SECONDE MALADIE : une variante ne coûte qu'une ligne — elle ronge la CONSTITUTION là où
-	# « disease » ronge la Force. Elle déclare la MÊME famille d'énuméré (`States.DISEASE`) :
-	# l'énuméré dit ce dont il s'agit, il n'y a pas une entrée par réglage. Une variante vient APRÈS
-	# son aînée canonique (`disease`), dont l'identifiant est le nom de la famille en minuscules.
-# 	_ajouter(_creer("disease_con", "Maladie de constitution", "MAL", GameConstants.States.DISEASE, false,
-# 		"Une fièvre qui ronge la constitution : toutes les 12 heures, elle retire 1d2 de "
-# 		+ "Constitution — et ce qui est perdu le reste tant qu'elle dure (trois jours). Une "
-# 		+ "sauvegarde de Vigueur contre 16 peut annuler le tic de la période, mais ne la soigne "
-# 		+ "pas. Une caractéristique tombée à zéro emporte la victime : soignez-la avant.", 12, [
-# 			_effet(GameConstants.Effect.CURSE, GameConstants.EffectTarget.CON, "1d2", true),
-# 		], {
-# 			"periode_heures": 12.0,
-# 			"duree_heures": 72.0,
-# 			"resiste_au_tic": true,
-# 			"jet_sauvegarde": GameConstants.TypeSauvegarde.VIGUEUR,
-# 			"jet_seuil": 16,
-# 		}))
 # 
 	# --- ÉTATS QUI EMPÊCHENT D'AGIR ---
 	# Le classeur ne retire JAMAIS une paralysie en fin de combat (RemoveTemporaryStatus ne la

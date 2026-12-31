@@ -133,6 +133,7 @@ func test_sans_donnee_rien_n_est_joue() -> void:
 	_egal(ConfigurationPartie.new().son_porte_generique, null, "configuration neuve : pas de son de porte générique")
 	_egal(ConfigurationPartie.new().son_verrouille_generique, null, "configuration neuve : pas de son de verrou générique")
 	_egal(ConfigurationPartie.new().son_piege_generique, null, "configuration neuve : pas de son de piège générique")
+	_egal(ConfigurationPartie.new().son_indice_generique, null, "configuration neuve : pas de son d'indice générique")
 
 	# La réserve des musiques de combat, quand son dossier n'existe pas ou est vide : rien.
 	MusiquesDeCombat.dossier = DOSSIER_ESSAI.path_join("musiques_vides")

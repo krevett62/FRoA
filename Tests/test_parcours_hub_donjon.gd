@@ -404,7 +404,7 @@ func test_on_annonce_les_equipes_ici() -> void:
 	donjon.call("_annoncer_les_equipes_ici")
 	# ⭐ L'ANNONCE VA AU JOURNAL DU DONJON (voir dungeon.gd : le bas de l'écran n'a plus que les portraits,
 	# et le journal du panneau garde l'historique — même geste que le journal de la route).
-	var journal_ecran: Label = donjon.find_child("JournalDonjon", true, false)
+	var journal_ecran: RichTextLabel = donjon.find_child("JournalDonjon", true, false)
 	_verifier(
 		journal_ecran != null and journal_ecran.text.contains("Les Couchés"),
 		"Sur la même case, le donjon l'annonce : « %s »" % (journal_ecran.text if journal_ecran != null else "-")
@@ -672,7 +672,7 @@ func test_le_bouton_enfoncer_et_le_journal_du_donjon() -> void:
 		return
 
 	# --- 1. LE JOURNAL : un défilement, et l'historique qui s'ajoute ---
-	var journal: Label = donjon.find_child("JournalDonjon", true, false)
+	var journal: RichTextLabel = donjon.find_child("JournalDonjon", true, false)
 	var defilement: ScrollContainer = donjon.find_child("DefilementJournal", true, false)
 	_verifier(
 		journal != null and defilement != null and defilement.is_ancestor_of(journal),

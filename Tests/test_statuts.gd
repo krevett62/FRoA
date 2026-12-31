@@ -146,9 +146,9 @@ func test_catalogue() -> void:
 	# ⭐ LES FAMILLES : l'énuméré dit CE DONT IL S'AGIT (le vocabulaire du classeur — il n'y a pas une
 	# entrée « maladie à la Constitution », « maladie à la Force »…), et le catalogue peut en porter
 	# PLUSIEURS RÉGLAGES. La règle est donc : une entrée par famille au moins, dont l'identifiant est le
-	# nom de la famille en minuscules (« disease » pour `DISEASE`), et ses VARIANTES à sa suite — elles
-	# déclarent la même famille et se nomment librement (« disease_con »). Sans quoi chaque maladie
-	# écrite demanderait de toucher au code des constantes, ce qui n'aurait aucun sens.
+	# nom de la famille en minuscules (« disease » pour `DISEASE`), et ses VARIANTES éventuelles à sa
+	# suite — elles déclarent la même famille et se nomment librement. Sans quoi chaque maladie écrite
+	# demanderait de toucher au code des constantes, ce qui n'aurait aucun sens.
 	var familles := {}
 	for statut in tous:
 		_verifier(not statut.id.is_empty() and not statut.nom.is_empty(), "Chaque état est nommé")

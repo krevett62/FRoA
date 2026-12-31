@@ -11,7 +11,7 @@ extends Node
 ## comme le ferait un test d'import. Si l'exemple change, ce fichier doit suivre.
 
 const CHEMIN := "res://Resources/Powers/exemples/morsure_putride.tres"
-const ETAT := "disease_con"
+const ETAT := "disease"
 
 var echecs: Array[String] = []
 
@@ -171,18 +171,25 @@ func test_la_maladie_de_l_exemple() -> void:
 	if statut == null:
 		_fin("La maladie de l'exemple ronge la Constitution toutes les douze heures")
 		return
-	_egal(statut.periode_heures, 12.0, "Sa période est de douze heures")
-	_egal(statut.duree_heures, 72.0, "Sa durée est de trois jours")
-	_egal(statut.jet_seuil, 16, "Sa difficulté est de 16")
-	_egal(statut.jet_sauvegarde, GameConstants.TypeSauvegarde.VIGUEUR, "…sur une sauvegarde de Vigueur")
-	_verifier(statut.resiste_au_tic, "…qui résiste au TIC : elle ne soigne pas la maladie")
-	_verifier(statut.get_resume().contains("Vigueur DD 16"), "Le résumé du codex l'annonce : %s" % statut.get_resume())
-	_egal(statut.effets.size(), 1, "Un seul effet")
-	var ronge: EffetCapacite = statut.effets[0]
-	_egal(ronge.type, GameConstants.Effect.CURSE, "…qui ronge au lieu de frapper")
-	_egal(ronge.cible_stat, GameConstants.EffectTarget.CON, "…la CONSTITUTION")
-	_egal(ronge.formule, "1d2", "…de 1d2")
-	_verifier(ronge.declencher_chaque_tour, "…à chaque tic")
+	_egal(statut.etat, GameConstants.States.DISEASE, "C'est la maladie générique du catalogue")
+
+	# L'exemple ne duplique pas la maladie : il POSE l'état générique et lui donne ses réglages
+	# propres (cible, formule, période, durée, sauvegarde) — la mécanique des réglages de l'état posé.
+	var cap := _exemple()
+	_verifier(cap != null, "La capacité d'exemple se charge")
+	if cap == null or cap.effets_hit.size() < 2:
+		_fin("La maladie de l'exemple ronge la Constitution toutes les douze heures")
+		return
+	var source: EffetCapacite = cap.effets_hit[1]
+	_verifier(source.les_etats_infliges().has(ETAT), "Son effet de garde nomme l'état générique")
+	_egal(source.duree_type, GameConstants.EffectDuration.HOURS, "Sa durée se compte en heures")
+	_egal(source.duree_tours, 72, "…trois jours")
+	_egal(source.periode_de_l_etat_heures, 12.0, "Sa période est de douze heures")
+	_egal(source.formule_de_l_etat, "1d2", "Sa formule est de 1d2")
+	_verifier(source.remplacer_la_cible_de_l_etat, "Elle remplace la caractéristique rongée")
+	_egal(source.cible_de_l_etat, GameConstants.EffectTarget.CON, "…par la CONSTITUTION")
+	_egal(source.dd_fixe, 16, "Sa difficulté est de 16")
+	_egal(source.sauvegarde, GameConstants.TypeSauvegarde.VIGUEUR, "…sur une sauvegarde de Vigueur")
 
 	# ⚠️ ON COUPE LA RÉSISTANCE LE TEMPS DE MESURER LE RONGE — un dé de plus rendrait ce test
 	# instable — et on la rendra exactement comme on l'a trouvée.
@@ -198,7 +205,18 @@ func test_la_maladie_de_l_exemple() -> void:
 	malade.constitution = 16
 	_egal(malade.get_stat_totale("constitution"), 16, "Constitution de départ")
 
-	malade.appliquer_statut(ETAT)
+	malade.appliquer_statut(ETAT, -1, "Morsure putride", source, false, 0, true)
+	var entree := malade.etats_actifs[0]
+	_egal(float(entree.get("heures_restantes", 0.0)), 72.0, "La maladie posée tient trois jours")
+	_egal(float(entree.get("periode_heures", 0.0)), 12.0, "…et ronge toutes les douze heures")
+	var ronge: EffetCapacite = entree.get("effet")
+	_verifier(ronge != null, "L'entrée porte l'effet retenu")
+	if ronge != null:
+		_egal(ronge.cible_stat, GameConstants.EffectTarget.CON, "…la CONSTITUTION")
+		_egal(ronge.formule, "1d2", "…de 1d2")
+		_verifier(ronge.declencher_chaque_tour, "…à chaque tic")
+	_egal(int(entree.get("jet_seuil", 0)), 16, "La sauvegarde de l'effet (DD 16) est portée par l'entrée")
+	_egal(entree.get("jet_sauvegarde"), GameConstants.TypeSauvegarde.VIGUEUR, "…sur une sauvegarde de Vigueur")
 	_egal(malade.get_stat_totale("constitution"), 16, "Elle ne ronge PAS à la pose : elle attend sa période")
 	_egal(malade.pv_actuels, 40, "…et elle ne touche pas les PV : ce n'est pas un poison")
 

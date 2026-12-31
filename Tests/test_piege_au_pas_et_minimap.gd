@@ -620,7 +620,7 @@ func test_le_journal_d_un_donjon_survit_au_retour_de_combat() -> void:
 				meme_debut = false
 	_verifier(meme_debut,
 		"…le journal précédent est repris dans l'ordre, avant le message d'arrivée")
-	var label := donjon_retour.get("journal") as Label
+	var label := donjon_retour.get("journal") as RichTextLabel
 	_verifier(label != null and label.text.contains(cache.indice),
 		"…et le panneau visible à l'écran l'affiche toujours")
 	_egal(donjon_retour.get("pos_joueur"), Vector2i(2, 1),
@@ -752,6 +752,88 @@ func test_un_coffre_cache_verrouille_et_piege_ne_parle_pas_avant_d_etre_trouve()
 		_egal(_journal_compte(donjon, piege.text_message), 1,
 			"…son texte s'affiche une seule fois, au vrai déclenchement")
 		_verifier(cle_coffre in GameState.coffres_ouverts, "Le coffre est ouvert")
+	_lacher(donjon)
+	_vider_le_dossier_de_test()
+	_fin(titre)
+
+
+# ==============================================================================
+# 7. UN PIÈGE DÉCLENCHÉ NE SE RÉVÈLE PLUS À LA FOUILLE
+# ==============================================================================
+
+## Le scénario signalé : le piège a PARLÉ (il est dans `pieges_declenches`), puis on fouille —
+## la fouille ne doit plus « repérer » un piège qui n'existe plus, ni le peindre sur la minimap
+## comme s'il était encore armé. Un piège désamorcé est dans le même cas.
+func test_un_piege_declenche_ne_se_redecouvre_plus_a_la_fouille() -> void:
+	var titre := "Un piège déclenché ou désamorcé ne se révèle plus à la Fouille, et n'est plus peint sur la minimap"
+	_debut(titre)
+	_isoler()
+	var equipe := _une_equipe()
+	var membre := equipe.membres[0] as FicheEntite
+	# Un fouilleur qui réussit à coup sûr : sans le correctif, la Fouille repérerait le piège déclenché.
+	membre.perception = 100
+	membre.investigation = 100
+	membre.intelligence = 100
+	var source := _ecrire_un_etage_source()
+	if source == null:
+		_vider_le_dossier_de_test()
+		_fin(titre)
+		return
+	var donjon := _ouvrir_le_donjon(source, equipe, Vector2i(1, 1), 1)
+	var case_dalle := Vector2i(2, 1)
+	var cle_dalle: String = str(donjon.call("_cle_de_case", case_dalle))
+	var evt_dalle: Dictionary = source.evenements_cases.get(case_dalle, {})
+	var dalle := CaseDonjon.get_placeable(evt_dalle) as FichePlaceable
+	var piege := dalle.trap if dalle != null else null
+	if piege == null:
+		_lacher(donjon)
+		_vider_le_dossier_de_test()
+		_fin(titre)
+		return
+	piege.nom = "Dard d'essai"
+	piege.text_message = "Un dard jaillit de la serrure d'essai !"
+	piege.seuil_detection = 1
+
+	# 1. Le pas déclenche le piège : il existe encore au moment où il parle…
+	var pv_avant := membre.pv_actuels
+	donjon.call("_deplacer", 1)
+	_egal(donjon.get("pos_joueur"), case_dalle, "Le pas mène sur la dalle piégée")
+	_verifier(cle_dalle in GameState.pieges_declenches, "Le piège se déclenche au pas")
+	_verifier(membre.pv_actuels < pv_avant, "…et blesse vraiment l'équipe")
+	_verifier(not cle_dalle in GameState.pieges_reveles, "Le piège n'avait pas été repéré avant de partir")
+
+	# 2. …mais une FOUILLE ensuite ne le repère plus : il n'existe plus.
+	donjon.call("_on_bouton_fouiller_pressed")
+	_verifier(not cle_dalle in GameState.pieges_reveles,
+		"⭐⭐⭐ Après son déclenchement, la Fouille ne repère plus le piège disparu")
+	_verifier(not _journal_contient(donjon, piege.nom),
+		"…et le journal ne raconte plus « repère Dard d'essai »")
+
+	# 3. Même s'il avait été repéré avant de partir, un piège déclenché ne se peint plus en couleur de
+	#    piège sur la minimap (comme un piège désamorcé).
+	var couleur_piege: Variant = Fouille.get_couleur_carte(evt_dalle)
+	_verifier(couleur_piege != null, "La case du piège a une couleur de piège")
+	GameState.pieges_reveles.append(cle_dalle)
+	var couleur_apres: Color = donjon.call("_couleur_case_carte", case_dalle, cle_dalle) as Color
+	if couleur_piege != null:
+		var couleur_piege_color: Color = couleur_piege as Color
+		_verifier(couleur_apres != couleur_piege_color,
+			"⭐⭐ Un piège déclenché n'est plus peint en couleur de piège sur la minimap")
+	var case_sol := Vector2i(5, 1)
+	var cle_sol: String = str(donjon.call("_cle_de_case", case_sol))
+	var couleur_sol: Color = donjon.call("_couleur_case_carte", case_sol, cle_sol) as Color
+	_egal(couleur_apres, couleur_sol, "…la case reprend la couleur ordinaire de son sol")
+
+	# 4. Un piège DÉSAMORCÉ non plus : la Fouille active l'ignore lui aussi.
+	var case_desamorcee := Vector2i(2, 3)
+	var cle_desamorcee: String = str(donjon.call("_cle_de_case", case_desamorcee))
+	GameState.pieges_desamorces.append(cle_desamorcee)
+	donjon.set("pos_joueur", Vector2i(1, 3))
+	donjon.call("_actualiser_vue")
+	donjon.call("_on_bouton_fouiller_pressed")
+	_verifier(not cle_desamorcee in GameState.pieges_reveles,
+		"⭐ Un piège désamorcé ne se révèle pas non plus à la Fouille")
+
 	_lacher(donjon)
 	_vider_le_dossier_de_test()
 	_fin(titre)

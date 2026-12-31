@@ -20,6 +20,12 @@ sauvegarde = 1
 si_reussite = 1
 dd_fixe = 15
 sauvegarde_par_tour = true
+duree_type = 1
+duree_tours = 6
+declencher_chaque_tour = true
+formule_de_l_etat = "1d2"
+remplacer_le_type_de_degats_de_l_etat = true
+type_degats_de_l_etat = 12
 metadata/_custom_type_script = "uid://bg5wkp5ea1mna"
 
 [sub_resource type="Resource" id="Resource_pe2uw"]
