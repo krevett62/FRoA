@@ -166,33 +166,33 @@ func test_le_check_passif_se_joue_sur_la_perception_et_le_seuil_passif() -> void
 	_egal(Fouille.get_indice_texte(piege), "Un souffle froid près du sol.",
 		"L'indice du piège vient de sa fiche")
 
-	# Perception 0 + prise passive 10 = 10 : un seuil à 11 est hors de portée, un seuil à 10 passe.
+	# Le check passif est un jet DU MOTEUR : 1d20 + perception contre `seuil_passif`. On force donc les
+	# issues (un bonus hors d'atteinte ou un seuil impossible) au lieu de parier sur le dé.
 	var sourd := _creer_perso("Sourd")
 	var equipe_sourde: Array[FicheEntite] = [sourd]
-	piege.seuil_passif = 11
+	# Perception 0 : d20 max 20. Un seuil à 25 est hors de portée, un seuil à 1 passe toujours (d20 min 1).
+	piege.seuil_passif = 25
 	_egal(Fouille.indice(piege, equipe_sourde, regles), "",
-		"Perception passive 10 < seuil passif 11 : aucun indice")
-	piege.seuil_passif = 10
+		"Perception 0 + d20 max 20 < seuil passif 25 : aucun indice")
+	piege.seuil_passif = 1
 	var texte := Fouille.indice(piege, equipe_sourde, regles)
 	_verifier(texte.contains("Sourd") and texte.contains(piege.indice),
-		"Perception passive 10 >= seuil 10 : l'indice se lit et nomme celui qui a remarqué (%s)" % texte)
+		"Seuil passif 1 : le d20 (1 au minimum) passe et nomme celui qui a remarqué (%s)" % texte)
 
 	# Le check passif prend le meilleur en PERCEPTION, pas le meilleur en investigation.
 	var enqueteur := _creer_perso("Enquêteur")
 	enqueteur.investigation = 30
 	var vigilant := _creer_perso("Vigilant")
-	vigilant.perception = 5
+	vigilant.perception = 30
 	var equipe: Array[FicheEntite] = [enqueteur, vigilant]
 	_egal(Fouille.get_meilleur(equipe, piege, regles).nom, "Enquêteur",
 		"Pour la fouille active, l'enquêteur est le meilleur")
+	# Seuil 25 : le vigilant (d20 min 1 + 30 = 31) passe toujours, l'enquêteur (perception 0, max 20) jamais.
+	piege.seuil_passif = 25
 	_verifier(Fouille.indice(piege, equipe, regles).contains("Vigilant"),
 		"Pour le check passif, c'est le meilleur PERCEVEUR qui remarque")
-
-	# Un seuil passif plus fin que la perception du groupe : le vigilant (10 + 5 = 15) passe à 15, pas à 16.
-	piege.seuil_passif = 15
-	_verifier(Fouille.indice(piege, equipe, regles).contains("Vigilant"), "15 de perception passive atteint 15")
-	piege.seuil_passif = 16
-	_egal(Fouille.indice(piege, equipe, regles), "", "…mais pas 16")
+	piege.seuil_passif = 100
+	_egal(Fouille.indice(piege, equipe, regles), "", "Un seuil passif hors d'atteinte ne remarque rien")
 
 	# La même chose sur un PLACEABLE CACHÉ : son propre seuil, son propre indice.
 	var trappe := FichePlaceable.new()
@@ -204,11 +204,12 @@ func test_le_check_passif_se_joue_sur_la_perception_et_le_seuil_passif() -> void
 	_egal(trappe.seuil_passif, 10, "Le seuil passif d'un placeable est 10 par défaut")
 	_egal(Fouille.get_seuil_passif(trappe), 10, "Fouille lit le seuil passif du placeable")
 	_egal(Fouille.get_indice_texte(trappe), "La poussière est dérangée.", "…et son indice")
+	trappe.seuil_passif = 1
 	_verifier(Fouille.indice(trappe, equipe_sourde, regles).contains("La poussière est dérangée."),
 		"Le check passif d'un placeable caché donne son indice")
-	trappe.seuil_passif = 11
+	trappe.seuil_passif = 25
 	_egal(Fouille.indice(trappe, equipe_sourde, regles), "",
-		"Un seuil passif de placeable à 11 échappe à une perception passive de 10")
+		"Un seuil passif de placeable à 25 échappe à une perception de 0 (d20 max 20)")
 
 	# L'ancienne forme (dictionnaire) : `seuil_passif` s'il est écrit, sinon la difficulté de détection.
 	var ancien := { "type": "PIEGE", "difficulte": 25 }
@@ -224,6 +225,8 @@ func test_le_check_passif_se_joue_sur_la_perception_et_le_seuil_passif() -> void
 func test_l_indice_du_piege_et_celui_du_placeable_sont_independants() -> void:
 	var regles := ReglesD20.new()
 	var membre := _creer_perso("Ragnar")
+	# Perception 30 : le jet passif (d20 min 1 + 30) passe toujours le seuil 10 de ses indices.
+	membre.perception = 30
 	var equipe: Array[FicheEntite] = [membre]
 
 	var piege := _un_piege(20)
@@ -322,6 +325,7 @@ func test_la_fiche_d_un_piege_se_fouille_sans_dictionnaire() -> void:
 	var regles := ReglesD20.new()
 	var enqueteur := _creer_perso("Enquêteur")
 	enqueteur.investigation = 30
+	enqueteur.perception = 30
 	var equipe: Array[FicheEntite] = [enqueteur]
 
 	# `Fouille.inspecter` et `Fouille.indice` acceptent une FICHE directement (pas seulement un dictionnaire).

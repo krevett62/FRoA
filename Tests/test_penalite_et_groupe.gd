@@ -135,16 +135,21 @@ func test_la_penalite_ne_touche_que_la_dexterite() -> void:
 			"« %s » : le bonus rendu tient compte de la pénalité" % id
 		)
 
-	# ⭐ ET LE JET LE DIT : c'est le même test passif, avec et sans l'armure.
+	# ⭐ LE SCORE PASSIF STABLE perd exactement la pénalité, et le jet passif du moteur aussi.
 	var regles := GameState.get_regles()
-	var avec := regles.resoudre_competence(porte, "crochetage", 15, true)
-	var sans := regles.resoudre_competence(nu, "crochetage", 15, true)
-	print("avec l'armure : ", avec.detail)
-	print("sans l'armure : ", sans.detail)
 	_egal(
-		avec.total,
-		sans.total - penalite,
-		"Le test passif perd exactement la pénalité (%d -> %d)" % [sans.total, avec.total]
+		regles.get_score_competence(porte, "crochetage"),
+		regles.get_score_competence(nu, "crochetage") - penalite,
+		"Le score passif perd exactement la pénalité (%d -> %d)" % [
+			regles.get_score_competence(nu, "crochetage"),
+			regles.get_score_competence(porte, "crochetage")
+		]
+	)
+	var avec := regles.resoudre_competence(porte, "crochetage", 15, true)
+	print("avec l'armure : ", avec.detail)
+	_egal(
+		avec.bonus, porte.get_bonus_competence("crochetage"),
+		"Le jet passif porte le bonus réduit par la pénalité"
 	)
 	_verifier(avec.detail.contains("-"), "Le détail MONTRE le malus : %s" % avec.detail)
 

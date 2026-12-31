@@ -93,24 +93,39 @@ func test_le_piege_prete_son_niveau() -> void:
 		return
 	var base := _valeur_sans_niveau(temoin)
 
-	# --- LE PIÈGE QUI ANNONCE UN NIVEAU ---
+	# ⚠️ L'ÉTAT ET SON NIVEAU VIVENT SUR L'EFFET (`statuts_infliges`, `niveau_effet`) : la fiche du piège n'a
+	# plus ni `statut_inflige` ni `niveau_effet` (nettoyage de janvier 2027) — chaque EffetCapacite porte tout.
+	var niveau_a_donner := 3
+
+	# --- LE PIÈGE DONT L'EFFET ANNONCE UN NIVEAU ---
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.cible_stat = GameConstants.EffectTarget.HP
+	effet.formule = "0"
+	effet.statuts_infliges = PackedStringArray([temoin.id])
+	effet.niveau_effet = niveau_a_donner
 	var piege := FichePiege.new()
 	piege.nom = "Dards du couloir"
-	piege.statut_inflige = temoin.id
-	piege.niveau_effet = 3
+	piege.effets_piege.append(effet)
 	var victime := _vivant()
 	var victimes: Array[FicheEntite] = [victime]
 	Piege.appliquer_les_effets(piege, victimes, null)
-	_verifier(not victime.etats_actifs.is_empty(), "Le piège pose son état (même sans effet de dégâts)")
+	_verifier(not victime.etats_actifs.is_empty(), "Le piège pose l'état porté par son effet")
 	if not victime.etats_actifs.is_empty():
 		var entree: Dictionary = victime.etats_actifs[0]
-		_egal(int(entree.get("niveau", -1)), 3, "…avec le niveau que le piège annonce")
-		_egal(int(entree.get("valeur", 0)), base * 3, "…et une valeur trois fois plus forte")
+		_egal(int(entree.get("niveau", -1)), niveau_a_donner, "…avec le niveau que l'effet annonce")
+		_egal(int(entree.get("valeur", 0)), base * niveau_a_donner, "…et une valeur trois fois plus forte")
 
 	# --- LE MÊME PIÈGE SANS NIVEAU : RIEN NE CHANGE (les fiches d'aujourd'hui ne bougent pas) ---
+	# ⚠️ Un AUTRE effet, sans niveau : partager celui du dessus lui ferait lire son niveau.
+	var effet_nu := EffetCapacite.new()
+	effet_nu.type = GameConstants.Effect.STATUT
+	effet_nu.cible_stat = GameConstants.EffectTarget.HP
+	effet_nu.formule = "0"
+	effet_nu.statuts_infliges = PackedStringArray([temoin.id])
 	var piege_nu := FichePiege.new()
 	piege_nu.nom = "Dards ordinaires"
-	piege_nu.statut_inflige = temoin.id
+	piege_nu.effets_piege.append(effet_nu)
 	var victime_nue := _vivant()
 	var victimes_nues: Array[FicheEntite] = [victime_nue]
 	Piege.appliquer_les_effets(piege_nu, victimes_nues, null)

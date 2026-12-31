@@ -231,9 +231,13 @@ func test_le_d100_lit_l_agilite() -> void:
 	var gauche := FicheEntite.new()
 	var vif := FicheEntite.new()
 	vif.agilite = 20
+	# En d100, la caractéristique d'une compétence est prise comme un TOUT : sa valeur brute pèse sur le
+	# seuil, sans passer par le modificateur du d20.
+	var stat_competence := GameConstants.get_stat_caracteristique_competence("perception")
+	vif.set(stat_competence, 20)
 	_verifier(
-		regles.seuil_competence(vif, "perception", 0) > regles.seuil_competence(gauche, "perception", 0),
-		"Plus d'Agilité, plus de chances de réussir un test"
+		regles.seuil_competence(vif, "perception") > regles.seuil_competence(gauche, "perception"),
+		"Plus la caractéristique de la compétence est haute, plus les chances de réussir augmentent"
 	)
 
 	# Une arme qui se réclame de l'Agilité l'utilise vraiment pour toucher.

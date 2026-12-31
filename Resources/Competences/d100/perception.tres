@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+[gd_resource type="Resource" script_class="FicheCompetence" format=3 uid="uid://dfkk1vsqgahe5"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+[ext_resource type="Script" uid="uid://dltkwdy4uibb8" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
 
 [resource]
 script = ExtResource("1_competence")
@@ -10,4 +10,4 @@ nom = "Perception"
 usages = "Repérer un adversaire, et repérer des indices en marchant, en score passif (10 + la valeur). Evite la surprise lors des combats en extérieur."
 ids = Array[String](["perception"])
 ordre = 80
-caracteristique = "agilite"
+caracteristique = "mental"

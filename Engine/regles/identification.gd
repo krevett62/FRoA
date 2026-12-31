@@ -3,13 +3,18 @@ extends RefCounted
 
 ## IDENTIFIER UNE CRÉATURE : LE JET, LE RANG, ET CE QU'ON EN DIT.
 ##
-## Un seul jet, par le meilleur membre de l'équipe, une fois par combat. Quatre seuils dont les DD vivent
-## dans `GameConstants.IDENTIFICATION_SEUILS`, en FORMULES (« 10 + niveau ») que le moteur de formules
-## résout avec le niveau du monstre. Le RANG est celui de `DescriptionAdversaire` :
-##   • seuil 1 — DD = 10 + niveau : nom et stats affichés ;
-##   • seuil 2 — DD = 14 + niveau : points de vie maximaux ;
-##   • seuil 3 — DD = 18 + niveau : points de vie actuels, pouvoirs et capacités ;
-##   • seuil 4 — DD = 22 + niveau : résistances et réductions, RM/DIS.
+## Un seul jet, par le meilleur membre de l'équipe, une fois par combat. Quatre seuils, dans l'ordre des
+## sections de `DescriptionAdversaire` : nom et stats, points de vie maximaux, PV actuels/pouvoirs/capacités,
+## résistances et réductions.
+##
+##   • EN d20 : les DD vivent dans `GameConstants.IDENTIFICATION_SEUILS`, en FORMULES (« 10 + niveau ») que
+##     le moteur de formules résout avec le niveau du monstre. On réussit avec `1d20 + Connaissance ≥ DD`.
+##   • EN d100 : les seuils de BASE vivent dans `GameConstants.IDENTIFICATION_SEUILS_D100` et la difficulté
+##     du monstre dans `GameConstants.IDENTIFICATION_DIFFICULTE_D100`, rang par rang (même lecture par
+##     `Formules.valeur`). On réussit avec
+##     `1d100 ≤ clamp(seuil de base + Connaissance totale − difficulté, 5, 95)`.
+##   • EN SRPG : la connaissance est acquise d'office (ce système n'a pas de compétences, c'est un combat
+##     stratégique) : toutes les stats de l'adversaire sont affichées par défaut, sans jet ni phrase.
 ##
 ## Le savoir vit dans `GameState.bestiaire`, qui part dans la sauvegarde (voir `SaveData.bestiaire`).
 
@@ -24,23 +29,44 @@ const COMPETENCE := "connaissances"
 
 ## Le DD d'un seuil : 1 = le premier. `niveau` est celui de la CRÉATURE observée, jamais celui de
 ## l'observateur. Rend 0 s'il n'y a pas de seuil à ce numéro.
+##
+## EN d20 : le DD de `IDENTIFICATION_SEUILS` (`1d20 + Connaissance ≥ DD`).
+## EN d100 : le SEUIL DE BASE du rang — `IDENTIFICATION_SEUILS_D100` moins la difficulté
+## `IDENTIFICATION_DIFFICULTE_D100`, toutes deux lues avec le niveau du monstre. La compétence s'y ajoute
+## ensuite et le tout est borné 5..95 (voir `seuil_d_identification`).
+## EN SRPG : les seuils ne décident de rien (connaissance acquise d'office, voir `est_automatique`).
 static func get_dd(numero_du_seuil: int, niveau: int) -> int:
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+		var seuils_d100 := GameConstants.IDENTIFICATION_SEUILS_D100
+		var difficultes := GameConstants.IDENTIFICATION_DIFFICULTE_D100
+		if numero_du_seuil < 1 or numero_du_seuil > seuils_d100.size() \
+				or numero_du_seuil > difficultes.size():
+			return 0
+		var cible := Formules.valeur(str(seuils_d100[numero_du_seuil - 1]), niveau, false)
+		var difficulte := Formules.valeur(str(difficultes[numero_du_seuil - 1]), niveau, false)
+		return cible - difficulte
 	var seuils := GameConstants.IDENTIFICATION_SEUILS
 	if numero_du_seuil < 1 or numero_du_seuil > seuils.size():
 		return 0
 	return Formules.valeur(seuils[numero_du_seuil - 1], niveau, false)
 
 
-## Les quatre DD d'une créature, dans l'ordre des seuils.
+## Les DD (d20) ou les seuils de base (d100) d'une créature, dans l'ordre des seuils.
 static func get_dds(niveau: int) -> Array[int]:
 	var liste: Array[int] = []
-	for numero in range(1, GameConstants.IDENTIFICATION_SEUILS.size() + 1):
+	for numero in range(1, get_nombre_de_seuils() + 1):
 		liste.append(get_dd(numero, niveau))
 	return liste
 
 
 ## Combien de seuils existe-t-il ? (le rang maximal qu'on peut atteindre)
+## En d100, les deux tables (seuils et difficulté) vont de pair : le nombre est celui qu'elles ont en commun.
 static func get_nombre_de_seuils() -> int:
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+		return mini(
+			GameConstants.IDENTIFICATION_SEUILS_D100.size(),
+			GameConstants.IDENTIFICATION_DIFFICULTE_D100.size()
+		)
 	return GameConstants.IDENTIFICATION_SEUILS.size()
 
 
@@ -94,29 +120,39 @@ static func rouler(observateur: FicheEntite, adversaire: FicheEntite) -> Diction
 
 ## Le dé suit le système de la partie, et la comparaison aussi — c'est le seul endroit qui en décide.
 ##
-## En d20, la règle est 1d20 + Compétence contre le DD.
-##
-## En d100 ET EN SRPG, LA CONNAISSANCE EST ACQUISE D'OFFICE : la mécanique écrite est en d20 (« DD = 10 +
-## niveau ») et un d100 se compte en pourcentages, donc on ne fait échouer personne — le rang va jusqu'au
-## bout de ce que la table compte, et la fiche entière se découvre au premier regard. La consigne est
-## ISOLÉE dans cette seule fonction : la vraie règle du d100 tiendra ici, en deux lignes.
+## En d20 : `1d20 + Compétence ≥ DD`.
+## En d100 : `1d100 ≤ clamp(seuil de base + Compétence totale, 5, 95)` — la difficulté du monstre est déjà
+## retirée du seuil de base par `get_dd` (voir `seuil_d_identification`).
+## En SRPG : la connaissance est acquise d'office (voir `est_automatique`).
 static func est_reussi(jet: int, total_competence: int, dd: int) -> bool:
 	if est_automatique():
 		return true
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D100:
+		return jet <= seuil_d_identification(total_competence, dd)
 	return jet + total_competence >= dd
 
 
-## L'identification est-elle acquise d'office dans le système de la partie ? Le d100 et le SRPG répondent
-## oui (voir `est_reussi`, qui leur rend toujours « réussi »).
+## EN d100, le seuil effectif d'un rang : le seuil de base (`get_dd`, difficulté du monstre déjà retirée) plus
+## le total de Connaissance de l'observateur, borné 5..95 comme tout test de compétence d100. L'observateur
+## réussit quand le d100 est INFÉRIEUR OU ÉGAL à ce seuil.
+static func seuil_d_identification(total_competence: int, seuil_de_base: int) -> int:
+	return clampi(
+		seuil_de_base + total_competence,
+		ReglesD100.SEUIL_COMPETENCE_MIN,
+		ReglesD100.SEUIL_COMPETENCE_MAX
+	)
+
+
+## L'identification est-elle acquise d'office dans le système de la partie ? SEUL LE SRPG répond oui : c'est un
+## système à part, purement combat stratégique, SANS compétences — on y affiche donc toujours les stats des
+## adversaires par défaut. En d20 et en d100, la troupe tente vraiment sa chance.
 ##
 ## C'EST LA SEULE PORTE QUI EN DÉCIDE, et elle a deux lecteurs : le verdict du jet (`est_reussi`) et la
 ## PHRASE DU JOURNAL (voir `identifier_pour_le_combat`). Quand le savoir est acquis d'office, il n'y a
 ## aucune tentative à raconter : annoncer « Sylvia identifie Gnoll de la fosse ! » conterait un jet qui
 ## n'a pas eu lieu.
 static func est_automatique() -> bool:
-	var systeme := GameState.systeme_de_regles
-	return systeme == GameConstants.SystemeRegles.D100 \
-		or systeme == GameConstants.SystemeRegles.SRPG
+	return GameState.systeme_de_regles == GameConstants.SystemeRegles.SRPG
 
 
 ## Le nombre de seuils franchis : c'est le RANG, et il vaut 0 quand même le premier est manqué.
@@ -130,8 +166,7 @@ static func get_rang_depuis_jet(jet: int, total_competence: int, dds: Array) -> 
 
 ## Le dé est celui du système : 1d20 en d20, 1d100 PARTOUT AILLEURS — le d100 et le SRPG comptent en
 ## pourcentages, c'est donc le d20 qui est l'exception.
-## Dans les deux systèmes automatiques, ce dé ne décide de rien (voir `est_reussi`) : il ne sert qu'à
-## remplir le rapport du jet, pour qui voudrait le montrer.
+## En SRPG seul, ce dé ne décide de rien (voir `est_reussi`) : il ne sert qu'à remplir le rapport du jet.
 static func _jeter_le_de() -> int:
 	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
 		return DiceUtils.get_value("1d20")
@@ -172,9 +207,13 @@ static func get_texte_de_log(observateur: FicheEntite, adversaire: FicheEntite, 
 ## Ce que la partie sait déjà de cette créature : le rang le plus haut jamais atteint, 0 si on ne sait rien
 ## d'elle. La mémoire est celle de la PARTIE, pas d'un personnage : le savoir reste acquis à l'équipe qui
 ## l'a gagné, même si le meneur change.
+## EN SRPG, toutes les stats sont affichées par défaut (`est_automatique`) : le rang est toujours maximal,
+## même pour une créature qui n'a jamais été combattue.
 static func get_rang_connu(adversaire: FicheEntite) -> int:
 	if adversaire == null:
 		return 0
+	if est_automatique():
+		return get_nombre_de_seuils()
 	return int(GameState.bestiaire.get(get_cle(adversaire), 0))
 
 
@@ -237,10 +276,10 @@ static func identifier_pour_le_combat(adversaires: Array, membres: Array) -> Dic
 		if jet.is_empty():
 			continue
 		jet["rang"] = noter_la_connaissance(adversaire, int(jet["rang"]))
-		# QUAND LE SYSTÈME IDENTIFIE D'OFFICE, IL N'Y A AUCUNE TENTATIVE À RACONTER : la phrase reste VIDE, et
-		# l'appelant n'écrit donc rien au journal. Elle est posée quand même — vide, jamais absente : les
-		# appelants lisent cette clé. Le SAVOIR, lui, est acquis dans tous les systèmes : c'est le rang qui
-		# monte, pas la phrase.
+		# QUAND LE SYSTÈME IDENTIFIE D'OFFICE (le SRPG seul), IL N'Y A AUCUNE TENTATIVE À RACONTER : la phrase
+		# reste VIDE, et l'appelant n'écrit donc rien au journal. Elle est posée quand même — vide, jamais
+		# absente : les appelants lisent cette clé. Le SAVOIR, lui, est acquis dans tous les systèmes : c'est
+		# le rang qui monte, pas la phrase.
 		jet["texte"] = "" if est_automatique() else get_texte_de_log(observateur, adversaire, int(jet["rang"]))
 		resultats[cle] = jet
 	return resultats
@@ -256,7 +295,9 @@ static func identifier_pour_le_combat(adversaires: Array, membres: Array) -> Dic
 ## `GameState.tentatives_identification`, sur le repère d'horloge de `TempsJeu.get_minutes_totales()`. Un
 ## module qui se souviendrait tout seul oublierait au chargement d'une partie.
 ##
-## Le jet est celui de la CONNAISSANCE, comme pour une créature : `est_reussi` décide. Le DD, lui, vient de
+## L'IDENTIFICATION D'UN OBJET reste jugée à la manière du d20 : `jet + Connaissance ≥ DD` (voir
+## `_reussi_un_objet`). Le d100 n'a pas d'histoire de parchemins ni d'objets mystérieux pour le moment : on
+## n'y implémente rien de ce côté, et le SRPG est un combat stratégique sans compétences. Le DD vient de
 ## l'OBJET (`FicheItem.dd_identification`) — un objet sans DD n'a donc pas de jet à tenter.
 
 
@@ -303,7 +344,7 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 	var total := observateur.get_total_competence(COMPETENCE)
 	var dd := objet.dd_identification
 	var jet := _jeter_le_de()
-	var reussi := est_reussi(jet, total, dd)
+	var reussi := _reussi_un_objet(jet, total, dd)
 	# ON NOTE L'ESSAI AVANT DE RENDRE LE VERDICT : la tentative est consommée dans tous les cas.
 	GameState.tentatives_identification[_cle_d_un_objet(objet)] = _maintenant()
 	if reussi:
@@ -317,6 +358,15 @@ static func tenter_d_identifier(observateur: FicheEntite, objet: FicheItem) -> D
 			FicheEntite.get_texte_heures(GameConstants.DELAI_IDENTIFICATION_HEURES)
 		]
 	return {"possible": true, "reussi": reussi, "de": jet, "total": total, "dd": dd, "message": message}
+
+
+## Le verdict de l'identification d'un OBJET : le d20 la juge (`jet + Connaissance ≥ DD`). Dans les autres
+## systèmes, on n'implémente rien de ce côté (le d100 n'a pas de parchemins, le SRPG n'a pas de compétences) :
+## l'objet est reconnu, comme avant.
+static func _reussi_un_objet(jet: int, total_competence: int, dd: int) -> bool:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return true
+	return jet + total_competence >= dd
 
 
 ## La même idée que pour les créatures : le FICHIER de l'objet est l'identifiant de son modèle. Un objet

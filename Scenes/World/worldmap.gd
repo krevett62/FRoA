@@ -97,7 +97,9 @@ var bouton_combattre: Button = null
 
 ## L'état qu'une embuscade posera à l'entrée en combat (voir Voyage.appliquer_evenement) : mis de côté
 ## pendant l'événement, posé à l'instant où la bagarre part — jamais avant.
-var _statut_du_combat: String = ""
+## Les états qu'un événement (embuscade, lieu) a mis de côté pour l'ENTRÉE EN COMBAT : posés à
+## `_lancer_combat`, jamais sur la route.
+var _statuts_du_combat: Array[String] = []
 
 ## Le journal des quêtes, sur la route aussi. Il s'appelle `journal_quetes` parce que `journal`, ici, est
 ## déjà le Label du journal de voyage.
@@ -248,7 +250,7 @@ func _on_liaison_pressee(liaison: LiaisonRegion) -> void:
 	# traversant est proposé, jamais imposé — la règle de la route vaut ici aussi.
 	var lignes: Array[String] = compte_rendu["logs"]
 	_afficher_journal(lignes)
-	_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
+	_statuts_du_combat.assign(_lire_les_statuts_du_combat(compte_rendu))
 	_rafraichir()
 	if compte_rendu["combat"] != null:
 		_proposer_le_combat(
@@ -1003,13 +1005,24 @@ func _reviser_la_route_si_l_on_marche(lieu: FicheSite, porte: LiaisonRegion) -> 
 ##
 ## RENCONTRE ALÉATOIRE DE LA ROUTE : le trésor de la fiche tirée s'ajoute aux dépouilles des monstres (l'or
 ## toujours, les objets selon sa chance — voir `ButinDuCombat.d_une_rencontre`).
+func _lire_les_statuts_du_combat(compte_rendu: Dictionary) -> Array[String]:
+	var statuts: Array[String] = []
+	for id_etat in compte_rendu.get("statuts_du_combat", []):
+		statuts.append(str(id_etat))
+	if statuts.is_empty():
+		var unique := str(compte_rendu.get("statut_du_combat", ""))
+		if not unique.is_empty():
+			statuts.append(unique)
+	return statuts
+
+
 func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite_possible: bool = true) -> void:
 	var rencontre := table.tirer_rencontre()
 	if rencontre.is_empty():
 		# Un combat qui n'a pas lieu abandonne l'état qui l'accompagnait, sinon le groupe garderait une blessure
 		# pour une bagarre qui n'a jamais commencé. Le lieu n'est pas consommé non plus : sans adversaire, rien
 		# n'a été vécu.
-		_statut_du_combat = ""
+		_statuts_du_combat.clear()
 		GameState.sauvegarder_partie()
 		return
 	# Rien n'est consommé ici : un lieu qui proposait ce combat attend son résultat — c'est au retour sur la
@@ -1017,13 +1030,15 @@ func _lancer_combat(table: FicheRencontre, surprise_possible: bool = true, fuite
 	# L'état d'une embuscade se pose ici, à l'entrée en combat : il est posé à l'instant où la bagarre part, et
 	# à personne d'autre — sur la route, le groupe reste intact, et sa fiche comme le tableau des membres ne
 	# montrent aucun état.
-	if not _statut_du_combat.is_empty() and GameState.equipe_active != null:
+	if not _statuts_du_combat.is_empty() and GameState.equipe_active != null:
+		var statuts_a_poser := _statuts_du_combat.duplicate()
+		_statuts_du_combat.clear()
 		for membre in GameState.equipe_active.membres:
 			if membre != null and membre.est_vivant():
-				# L'état de l'embuscade est subi, donc il se résiste : `true` en dernier argument (voir
-				# FicheEntite.appliquer_statut) — une amulette qui protège des états vaut aussi contre elle.
-				membre.appliquer_statut(_statut_du_combat, -1, "", null, false, 0, true)
-		_statut_du_combat = ""
+				for id_etat in statuts_a_poser:
+					# Les états d'une embuscade sont subis, donc ils se résistent : `true` en dernier argument
+					# (voir FicheEntite.appliquer_statut) — une amulette qui protège des états vaut aussi contre eux.
+					membre.appliquer_statut(str(id_etat), -1, "", null, false, 0, true)
 	# Les fonds de combat de la région (FicheRegion.backgrounds_combat), comme un étage de donjon a les siens.
 	# La capture de l'écran ne sert que de repli : sur une embuscade en pleine carte, elle ne donne aucun fond.
 	GameState.fonds_combat_niveau = []
@@ -1251,8 +1266,8 @@ func _fin_du_voyage() -> void:
 	_voyage_porte = null
 	_voyage_heures_restantes = 0.0
 	_voyage_lignes = []
-	# Et l'état d'une embuscade ne survit pas au trajet qu'il accompagnait.
-	_statut_du_combat = ""
+	# Et les états d'une embuscade ne survivent pas au trajet qu'ils accompagnaient.
+	_statuts_du_combat.clear()
 
 
 ## Qui ramasse un objet trouvé en chemin : la règle vit dans le moteur (`GameState.distribuer_objet_trouve`),
@@ -1334,7 +1349,7 @@ func _faire_une_etape() -> Dictionary:
 			resultat["fuite_possible"] = bool(compte_rendu.get("fuite_possible", true))
 			# La blessure de l'embuscade attend le combat (voir Voyage.appliquer_evenement) : le groupe ne porte
 			# donc aucun état sur la route, c'est _lancer_combat qui le posera.
-			_statut_du_combat = str(compte_rendu.get("statut_du_combat", ""))
+			_statuts_du_combat.assign(_lire_les_statuts_du_combat(compte_rendu))
 
 	if evenements_vecus.is_empty():
 		# La route calme : il ne s'est rien passé sur cette étape, alors la table des événements automatiques
@@ -1792,7 +1807,7 @@ func _resoudre_le_point_d_interet(site: FicheSite, logs_initiaux: Array[String] 
 	var rencontre := PointInteret.get_la_rencontre(site)
 	if rencontre != null:
 		# L'état d'une embuscade d'événement attend l'entrée en combat, comme sur la route (voir _lancer_combat).
-		_statut_du_combat = str(retour.get("statut_du_combat", ""))
+		_statuts_du_combat.assign(_lire_les_statuts_du_combat(retour))
 		_proposer_le_combat(
 			rencontre,
 			PointInteret.la_rencontre_surprend(site),

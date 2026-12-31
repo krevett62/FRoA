@@ -131,13 +131,15 @@ func resoudre_capacite(_attaquant: FicheEntite, _cible: FicheEntite, _capacite: 
 
 
 ## LE JET D'ATTAQUE D'UNE SOURCE SANS ATTAQUANT — un piège à dards, une lame qui jaillit, une dalle
-## qui projette quelque chose (voir `FichePiege.jet_attaque`). La source n'a pas de fiche de créature :
-## elle annonce son bonus de toucher (`bonus_attaque`) et la DÉFENSE qu'elle vise
-## (`defense_ciblee` — la classe d'armure, ou une défense de sauvegarde en d20). Aucun effet de bord :
-## les dégâts d'un piège viennent de ses EFFETS, seule la TOUCHE est jugée ici.
+## qui projette quelque chose (voir `FichePiege.jet_attaque`, EN d20 SEULEMENT). La source n'a pas de fiche
+## de créature : elle annonce son bonus de toucher (`bonus_attaque`) et la DÉFENSE qu'elle vise
+## (`defense_ciblee` — la classe d'armure, ou une défense de sauvegarde). Aucun effet de bord : les dégâts
+## d'un piège viennent de ses EFFETS, seule la TOUCHE est jugée ici.
 ##
-## Un système qui ne sait pas juger cette attaque rend un résultat NON VALIDE : l'appelant laisse
-## alors passer (`ApplicationEffets`), plutôt que de bloquer le piège.
+## Seul le d20 sait juger cette attaque (voir `ReglesD20.resoudre_attaque_du_piege`) : en d100 un piège qui
+## attaque porte une `FichePiege.capacite_d100`, un pouvoir du classeur résolu comme une capacité
+## (`ReglesD100.resoudre_capacite`). Le socle rend donc un résultat NON VALIDE, et l'appelant laisse passer
+## (`ApplicationEffets`).
 func resoudre_attaque_du_piege(_defenseur: FicheEntite, _bonus_attaque: int = 0, _defense_ciblee: String = "classe_armure") -> ResultatAttaque:
 	var resultat := ResultatAttaque.new()
 	resultat.valide = false
@@ -458,14 +460,31 @@ func contient_un_effet(cap: FicheCapacite, type_recherche: GameConstants.Effect)
 	return false
 
 
+## Les DÉFAUTS d'un test en d100, offerts à l'interface commune : `cible_d100` (la chance de base
+## en %) et `difficulte_d100` (ce qui la réduit). Voir ReglesD100.seuil_competence.
+const CIBLE_D100_DEFAUT: int = 60
+const DIFFICULTE_D100_DEFAUT: int = 0
+## Le JET OPPOSÉ du d100 (discrétion contre perception) : on part de l'ÉGALITÉ (50 %), puis on ajoute la
+## compétence utilisée et on retire celle de l'opposant (voir Discretion.se_cacher).
+const CIBLE_D100_OPPOSEE: int = 50
+
+
 ## UN TEST DE COMPÉTENCE (perception, désamorçage, crochetage...) contre une difficulté cible.
 ##   • d20 : 1d20 + modificateur de caractéristique + bonus de compétence contre le DD (voir
 ##     ReglesD20.resoudre_competence) ;
-##   • d100 : les mêmes bonus convertis en seuil de pourcentage (ReglesD100).
+##   • d100 : seuil (%) = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
 ##
-## `passif = true` demande le CHECK PASSIF : pas de dé, le SCORE passif affronte la même difficulté (un
-## groupe « remarque » ainsi quelque chose en marchant). Aucun effet de bord : l'appelant lit `reussi`.
-func resoudre_competence(_entite: FicheEntite, _competence: String, _difficulte: int, _passif: bool = false) -> ResultatCompetence:
+## `passif = true` demande le CHECK PASSIF : c'est le MOTEUR qui lance le test tout seul, du meilleur
+## score du groupe, sans bouton ni action du joueur (un groupe « remarque » ainsi quelque chose en
+## marchant). Le dé est lancé comme pour l'actif :
+##   • d20  : 1d20 + compétence passive contre le DD passif ;
+##   • d100 : 1d100 ≤ clamp(cible_d100 + BONUS_PASSIF + compétence totale − difficulté_d100, 5, 95)
+##     (voir ReglesD100.BONUS_PASSIF).
+## `cible_d100` et `difficulte_d100` sont les paramètres d100 de la donnée testée (le d20 les ignore).
+## Aucun effet de bord : l'appelant lit `reussi`.
+func resoudre_competence(_entite: FicheEntite, _competence: String, _difficulte: int,
+		_passif: bool = false, _cible_d100: int = CIBLE_D100_DEFAUT,
+		_difficulte_d100: int = DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.valide = false
 	return resultat
@@ -474,12 +493,14 @@ func resoudre_competence(_entite: FicheEntite, _competence: String, _difficulte:
 ## UNE CARACTÉRISTIQUE PURE, CONTRE UNE DIFFICULTÉ — le frère de `resoudre_competence`, un cran plus bas.
 ##
 ## Une compétence AJOUTE son bonus de compétence (`get_bonus_competence`) et se joue sur la caractéristique
-## que le catalogue lui donne ; une caractéristique pure ne prend RIEN d'autre que son modificateur.
+## que le catalogue lui donne ; une caractéristique pure ne prend RIEN d'autre que sa valeur (le d100 ne
+## dérive aucun modificateur de caractéristique).
 ## Desceller une tombe est une affaire de FORCE, pas d'athlétisme.
 ##
 ## Le même appel sert les deux, c'est le système qui sait comment (voir ReglesD20 et ReglesD100).
 ## Aucun effet de bord : l'appelant lit `reussi`.
-func resoudre_caracteristique(_entite: FicheEntite, _caracteristique: GameConstants.Abilities, _difficulte: int) -> ResultatCompetence:
+func resoudre_caracteristique(_entite: FicheEntite, _caracteristique: GameConstants.Abilities, _difficulte: int,
+		_cible_d100: int = CIBLE_D100_DEFAUT, _difficulte_d100: int = DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.valide = false
 	return resultat
@@ -492,8 +513,8 @@ func resoudre_caracteristique(_entite: FicheEntite, _caracteristique: GameConsta
 ## LE MEILLEUR SCORE PASSIF D'UN CAMP sur une compétence : le guetteur du groupe (sa Perception), celui qu'on
 ## envoie repérer. Les MORTS ne comptent pas, un camp vide vaut 0.
 ##
-## C'est le SCORE PASSIF qui est demandé (`resoudre_competence(…, passif = true)`), donc SANS DÉ : la surprise
-## d'un combat ne dépend pas de deux hasards, seulement de son 1d20 (voir ReglesD20).
+## C'est le SCORE PASSIF STABLE (`get_score_passif`) qui est lu, pas un jet passif : la surprise d'un
+## combat ne dépend pas de hasards supplémentaires, seulement de son 1d20 (voir ReglesD20).
 func get_meilleur_score_competence(camp: Array[FicheEntite], competence: String) -> int:
 	var score := 0
 	var vu := false
@@ -522,13 +543,29 @@ func get_plus_mauvais_score_competence(camp: Array[FicheEntite], competence: Str
 	return score
 
 
-## Le score passif d'UNE entité sur une compétence : demandé au SYSTÈME (voir `resoudre_competence`), jamais
-## recalculé ici, chacun selon ses règles. 0 quand il n'y a rien à mesurer.
+## Le SCORE PASSIF d'une compétence, une VALEUR STABLE (aucun dé) : le d20 y met « 10 + modificateur +
+## bonus », le d100 la compétence totale. C'est lui qui CLASSE deux membres d'un groupe (« le meilleur
+## perceveur ») et que la surprise du d20 lit. Le TEST passif, lui, lance le dé : voir
+## `resoudre_competence(..., passif = true)`. 0 quand il n'y a rien à mesurer.
 func get_score_competence(entite: FicheEntite, competence: String) -> int:
 	if entite == null:
 		return 0
-	var verdict := resoudre_competence(entite, competence, 0, true)
-	return verdict.total if verdict.valide else 0
+	return get_score_passif(entite, competence)
+
+
+## LE SCORE PASSIF DU SYSTÈME, sans dé. La base n'en a pas (0) ; chaque système le sien :
+##   • d20  : PRISE_PASSIVE (10) + modificateur de caractéristique + bonus de compétence ;
+##   • d100 : la compétence totale (stat brute + champ + points + bonus, voir FicheEntite).
+func get_score_passif(_entite: FicheEntite, _competence: String) -> int:
+	return 0
+
+
+## La difficulté qu'un OPPOSANT fait peser sur un test (se cacher contre la Perception du guetteur) : le
+## score passif du système (d20 : 10 + modificateur + bonus ; d100 : la compétence totale, sans le
+## forfait `cible_d100`). En d100 le jet opposé part de l'égalité (`CIBLE_D100_OPPOSEE` = 50 %) : deux
+## compétences égales jouent donc à 50 %.
+func get_difficulte_opposee(entite: FicheEntite, competence: String) -> int:
+	return get_score_competence(entite, competence)
 
 
 ## LES EFFETS QU'UNE CAPACITÉ PRODUIT HORS COMBAT (au camp du donjon, dans la fiche de personnage) :
@@ -591,16 +628,22 @@ func details_jet_de_sauvegarde(_cible: FicheEntite, _effet: EffetCapacite, diffi
 	}
 
 
+## L'ÉCART CRITIQUE APPARTIENT AU SYSTÈME : « plus de cinq points » en d20, « plus de 25 points » en
+## d100 (voir `get_ecart_critique`, surchargé par chacun). La base n'en met aucun : tout échec est
+## cuisant.
+func get_ecart_critique() -> int:
+	return 0
+
+
 ## UN ÉCHEC QUI N'EST PAS CUISANT : le test a raté, mais de si peu que RIEN ne se déclenche. C'est la règle
-## du DÉSAMORÇAGE (voir `Piege.desamorcer`).
+## du DÉSAMORÇAGE (voir `Piege.desamorcer`) et du MATÉRIEL DE CROCHETAGE (voir `Serrure.materiel_consomme`).
 ##
-## LA MARGE APPARTIENT AU SYSTÈME : « cinq points » n'ont pas le même sens en d20 qu'en d100, chacun
-## déclare donc la sienne, et la base est IMPITOYABLE. Un test INVALIDE (personne, compétence inconnue)
-## n'est pas un échec.
+## L'écart se lit sur `ResultatCompetence.get_marge()` (négatif sur un échec) : en d20 l'écart au DD, en
+## d100 l'écart du jet au seuil. Un test INVALIDE (personne, compétence inconnue) n'est pas un échec.
 func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
 	if resultat == null or not resultat.valide:
 		return false
-	return not resultat.reussi
+	return not resultat.reussi and resultat.get_marge() < -get_ecart_critique()
 
 
 ## RÉSISTANCE MAGIQUE : la cible peut résister entièrement, AVANT même qu'on lance l'attaque.

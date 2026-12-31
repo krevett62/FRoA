@@ -155,9 +155,9 @@ func _champs_d_etat() -> Array:
 		[FicheEntite.new(), "statuts_immunises"],
 		[FicheEntite.new(), "statuts_au_depart"],
 		[DefinitionRace.new(), "statuts_immunises"],
-		[FichePiege.new(), "statut_inflige"],
+		# ⚠️ La fiche du PIÈGE n'a plus de champ d'état : ses états vivent sur ses EFFETS (`EffetCapacite.statuts_infliges`).
+		# ⚠️ La fiche d'ÉVÉNEMENT DE VOYAGE non plus (harmonisée avec les pièges) : ses états vivent sur ses EFFETS.
 		[FichePlaceable.new(), "statut_utilisation"],
-		[EvenementVoyage.new(), "statut_inflige"],
 	]
 
 

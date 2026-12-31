@@ -427,6 +427,10 @@ func _on_monter_de_niveau() -> void:
 	# fermé, et le bouton « Choix à faire » les rouvre tant qu'il en reste.
 	if perso_actuel.a_des_choix_en_attente():
 		_ouvrir_dialogue_choix()
+	elif perso_actuel.utilise_des_points_de_competence() \
+			and perso_actuel.get_points_competences_disponibles() > 0:
+		# En d100, chaque niveau apporte des points de compétence : la montée les propose tout de suite.
+		_on_competences_pressed()
 
 
 func _ouvrir_dialogue_choix() -> void:
@@ -859,15 +863,16 @@ func _texte_onglet_caracteristiques() -> String:
 ##   • (+3) — ce que la caractéristique APPORTE aux jets : (valeur − 10) / 2 ;
 ##   • [+1] — ce qui MODIFIE la valeur de base : objet équipé, état, don passif.
 ##
-## En d100 — ET EN SRPG, qui en descend : « 17 (+1) ». Ces systèmes ne dérivent pas de modificateur de
-## caractéristique, sa valeur EST ce qu'on compare. La couleur suit le SIGNE de chaque nombre (vert quand ça
-## ajoute, rouge quand ça retire, rien à zéro).
+## En d100 — ET EN SRPG, qui en descend : « 17 [+1] ». Ces systèmes ne dérivent pas de modificateur de
+## caractéristique (la valeur brute EST ce qu'on compare) : les crochets gardent ce qui la MODIFIE (objet
+## équipé, état, don passif). La couleur suit le SIGNE de chaque nombre (vert quand ça ajoute, rouge quand
+## ça retire, rien à zéro).
 func _valeur_avec_bonus(p: FicheEntite, cle: String) -> String:
 	var bonus := p.get_bonus_de_stat(cle)
 	if not est_le_d20():
 		return "%d %s" % [
 			p.get_stat_totale(cle),
-			_colorer("(%s)" % GameConstants.formater_modificateur(bonus), bonus),
+			_colorer("[%s]" % GameConstants.formater_modificateur(bonus), bonus),
 		]
 	var modificateur := p.get_modificateur(cle)
 	return "%d %s %s" % [
@@ -983,18 +988,22 @@ func _texte_onglet_status() -> String:
 		# lit par get_bonus_competence, le point UNIQUE du moteur — dons et états y sont comptés.
 		for fiche_competence in competences_du_systeme:
 			var id_competence := fiche_competence.id
-			var total := GameConstants.formater_modificateur(p.get_total_competence(id_competence))
 			# Forme en d20 : « Athlétisme (FOR): +5 - M » — le nom, la CARACTÉRISTIQUE qui s'ajoute au dé, le
-			# bonus total, puis le SIGLE du degré (voir get_marque_competence). En d100 la caractéristique ne
-			# s'ajoute pas au jet : la ligne reste « Nom : +5 ».
+			# bonus total, puis le SIGLE du degré (voir get_marque_competence). En d100 la valeur de la
+			# compétence EST son total (stat brute + compétence + bonus), sans signe : « Nom : 12 ».
 			var ligne := ""
 			if en_d100:
-				ligne = "%s : %s" % [fiche_competence.get_nom_affiche(), total]
+				ligne = "%s : %d" % [
+					fiche_competence.get_nom_affiche(), p.get_total_competence(id_competence)
+				]
 			else:
 				var abrege := GameConstants.get_abrege_stat(
 					GameConstants.get_stat_caracteristique_competence(id_competence)
 				)
-				ligne = "%s (%s): %s" % [fiche_competence.get_nom_affiche(), abrege, total]
+				ligne = "%s (%s): %s" % [
+					fiche_competence.get_nom_affiche(), abrege,
+					GameConstants.formater_modificateur(p.get_total_competence(id_competence))
+				]
 			# Le SEUL sigle est le degré : D, M et E disent ce que le nombre VAUT (ils entrent dans son calcul),
 			# alors que « hors classe » ne le change pas d'un point. Une compétence nue se dit tout court.
 			var marque := p.get_marque_competence(id_competence)
@@ -1011,14 +1020,13 @@ func _texte_onglet_status() -> String:
 	return "\n".join(lignes)
 
 
-## Comment on paie une compétence suit l'ÉDITION DE LA FICHE, jamais ce que la CLASSE déclare : une même
-## liste de classe porte les DEUX (points de la 3e, nombre de choix de la 4e/5e — voir
-## `DefinitionClasse.competences_de_classe`). Même règle que le sélecteur (voir
-## SelecteurCompetences._ecrire_etat).
+## Comment on paie une compétence suit le SYSTÈME et l'ÉDITION DE LA FICHE, jamais ce que la CLASSE déclare :
+## en d100 (et SRPG), toujours des POINTS (pas de maîtrise hors d20) ; en d20, la 3e paie en points et les
+## 4e/5e choisissent des maîtrises. Même règle que le sélecteur (voir SelecteurCompetences._ecrire_etat).
 ##
 ## Rend { "nombre": int, "points": bool } — vide quand il n'y a rien à distribuer.
 func _reste_a_distribuer(p: FicheEntite) -> Dictionary:
-	if p.get_edition() == GameConstants.EditionD20.EDITION_3:
+	if p.utilise_des_points_de_competence():
 		var points := p.get_points_competences_disponibles()
 		return {"nombre": points, "points": true} if points > 0 else {}
 	var choix := p.get_competences_maitrisables_restantes()

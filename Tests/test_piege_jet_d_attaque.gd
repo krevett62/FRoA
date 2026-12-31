@@ -8,8 +8,9 @@ extends Node
 ##    comme sur le piège porté par un placeable — une case écrite à l'ancienne n'en a pas ;
 ##  • le MÉCANISME : une cible RATÉE ne reçoit ni les effets ni l'état, une cible TOUCHÉE reçoit tout,
 ##    et les champs de la fiche arrivent bien jusqu'aux règles (règles doublées = déterministe) ;
-##  • les DEUX systèmes savent juger ce jet : le d20 (dé + bonus contre la défense visée, CA ou
-##    sauvegarde) et le d100 (valeur d'attaque contre la Défense de la cible). Aucune valeur du
+##  • le GROUPE « Jet d'attaque » est d20 SEULEMENT : en d100, un piège qui attaque porte une
+##    `FichePiege.capacite_d100` (un pouvoir du classeur qui gère l'attaque ET l'effet — voir
+##    `Tests/test_piege_capacite_d100.gd`) et ce groupe n'y est pas lu. Aucune valeur du
 ##    catalogue n'est écrite ici : la défense attendue se DÉDUIT des règles.
 
 var echecs: Array[String] = []
@@ -57,7 +58,7 @@ func _init() -> void:
 	test_une_cible_touchee_recoit_tout()
 	test_sans_jet_d_attaque_le_piege_frappe_comme_avant()
 	test_le_d20_juge_le_jet_contre_la_defense_visee()
-	test_le_d100_juge_le_jet_contre_sa_defense()
+	test_en_d100_le_groupe_jet_d_attaque_n_est_pas_lu()
 	print("--- fin ---")
 
 
@@ -101,17 +102,19 @@ func _un_identifiant_d_etat() -> String:
 	return str(ids[0]) if not ids.is_empty() else ""
 
 
-## Un piège qui ATTAQUE : des dégâts fixes (déterministes) et un état à lui.
+## Un piège qui ATTAQUE : des dégâts fixes (déterministes) et un état porté par l'effet.
 func _un_piege_qui_attaque(statut: String) -> FichePiege:
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.DAMAGE
 	effet.formule = "4"
+	if not statut.is_empty():
+		# ⚠️ L'état VIT SUR L'EFFET (`statuts_infliges`) : la fiche du piège n'a plus de `statut_inflige`.
+		effet.statuts_infliges = PackedStringArray([statut])
 	var piege := FichePiege.new()
 	piege.nom = "Dards projetés"
 	piege.jet_attaque = true
 	piege.bonus_attaque = 5
 	piege.defense_ciblee = "reflexe"
-	piege.statut_inflige = statut
 	piege.effets_piege.append(effet)
 	return piege
 
@@ -249,22 +252,21 @@ func test_le_d20_juge_le_jet_contre_la_defense_visee() -> void:
 		"Une cible morte ne reçoit pas de jet d'attaque : le résultat est non valide")
 
 
-func test_le_d100_juge_le_jet_contre_sa_defense() -> void:
+## En d100, le groupe « Jet d'attaque » n'est PAS lu : un piège qui attaque passe par sa `capacite_d100`
+## (voir `Tests/test_piege_capacite_d100.gd`). Le d100 ne surcharge donc plus `resoudre_attaque_du_piege`.
+func test_en_d100_le_groupe_jet_d_attaque_n_est_pas_lu() -> void:
 	var regles := ReglesD100.new()
 	var cible := _un_membre("La cible")
-	var valeur_du_piege := 40
+	var resultat: ResultatAttaque = regles.resoudre_attaque_du_piege(cible, 40)
+	_verifier(not resultat.valide,
+		"Le d100 ne juge pas le jet d'attaque d20 d'un piège : sa capacité gère l'attaque et l'effet")
+	_egal(ReglesD100.new().resoudre_attaque_du_piege(null).valide, false,
+		"…et la méthode du socle reste la même sans cible")
 
-	var resultat: ResultatAttaque = regles.resoudre_attaque_du_piege(cible, valeur_du_piege)
-	_verifier(resultat.valide, "Le d100 juge aussi le jet d'attaque d'un piège")
-	_egal(resultat.attaque, valeur_du_piege,
-		"En d100, le bonus du piège EST sa valeur d'attaque")
-	_egal(resultat.defense, regles.valeur_defense(cible),
-		"La cible oppose sa Défense (déduite des règles)")
-	_verifier(resultat.jet >= 1 and resultat.jet <= ReglesD100.DICE_BASE,
-		"Le dé est un d100 (%d)" % resultat.jet)
-
-	var morte := _un_membre("La morte")
-	morte.pv_actuels = 0
-	var sur_morte: ResultatAttaque = regles.resoudre_attaque_du_piege(morte, valeur_du_piege)
-	_verifier(not sur_morte.valide,
-		"Une cible morte ne reçoit pas de jet d'attaque en d100 non plus")
+	# Même branché sur un piège qui déclare le groupe d20, la résolution d100 ne l'utilise pas : une cible
+	# vivante encaisse ses effets sans qu'un jet d'attaque soit jugé.
+	var piege := _un_piege_qui_attaque("")
+	var equipe := _deux_membres()
+	var recit := Piege.declencher(piege, equipe, regles)
+	_egal(recit.size() >= equipe.size(), true,
+		"Un piège d100 sans capacité applique ses effets (les dégâts de l'effet, sans jet d'attaque d20)")

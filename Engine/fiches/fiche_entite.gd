@@ -859,28 +859,62 @@ func get_bonus_competence(competence: String) -> int:
 	return get_stat_totale(competence) - get_penalite_competence(competence)
 
 
-## Le bonus qu'un joueur lit sur sa fiche — celui qu'il jettera vraiment : en d20, un test de compétence vaut
-## « 1d20 + modificateur de la CARACTÉRISTIQUE + le bonus de la compétence » (voir ReglesD20.resoudre_competence),
-## et c'est cette SOMME que le joueur appelle « mon Athlétisme +4 ». En d100, la fiche rend son champ tel quel, le
-## modificateur d'Agilité s'ajoutant au moment du jet.
+## La valeur de BASE (le champ seul) d'une compétence, sans les points investis, les objets, les états, les dons
+## ni la pénalité d'armure : ce que `_poser_competence` écrit. La répartition des compétences de naissance la
+## relit pour travailler PAR ÉCART sans graver un autre étage dans le champ.
+func get_competence_base(competence: String) -> int:
+	match competence:
+		"crochetage":
+			return crochetage
+		"desamorcage":
+			return desamorcage
+		"perception":
+			return perception
+		"athletisme":
+			return athletisme
+		"acrobaties":
+			return acrobaties
+		"discretion":
+			return discretion
+		"investigation":
+			return investigation
+		"connaissances":
+			return connaissances
+		"medecine":
+			return medecine
+		"survie":
+			return survie
+		"personnalite":
+			return personnalite
+	return 0
+
+
+## Le total qu'un joueur lit sur sa fiche — celui qu'il jettera vraiment :
+##   • d20 : « 1d20 + modificateur de la CARACTÉRISTIQUE + le bonus de la compétence » ;
+##   • d100 (et SRPG) : « stat base + compétence + bonus » — la caractéristique prise comme un TOUT (valeur
+##     brute, sans modificateur d20) plus le bonus de compétence (champ + points + objets, états et dons).
 ##
-## Total d'AFFICHAGE : `get_bonus_competence()` reste la part de la compétence, et c'est elle que les règles
-## additionnent à la caractéristique — mettre le modificateur des deux côtés le compterait deux fois.
+## En d20, Total d'AFFICHAGE : `get_bonus_competence()` reste la part de la compétence, et c'est elle que les
+## règles additionnent à la caractéristique — mettre le modificateur des deux côtés le compterait deux fois.
 func get_total_competence(competence: String) -> int:
 	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
-		return get_bonus_competence(competence)
+		var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
+		return get_stat_totale(nom_stat) + get_bonus_competence(competence)
 	return get_bonus_competence(competence) + get_modificateur(
 		GameConstants.get_stat_caracteristique_competence(competence)
 	)
 
 
-## Le petit mot qui explique d'où vient le total ci-dessus : « FOR +4 ». Vide quand la caractéristique n'apporte
-## rien et hors du d20, où le classeur donne le bonus d'un bloc — c'est le pendant de `get_marque_competence`, qui
-## explique la part de la COMPÉTENCE.
+## Le petit mot qui explique d'où vient le total ci-dessus : d20 « FOR +4 » (le modificateur de la
+## caractéristique), d100 « MEN 7 » (sa valeur brute, prise comme un tout). Vide quand la caractéristique
+## n'apporte rien — c'est le pendant de `get_marque_competence`, qui explique la part de la COMPÉTENCE.
 func get_explication_competence(competence: String) -> String:
-	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
-		return ""
 	var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		var valeur := get_stat_totale(nom_stat)
+		if valeur == 0:
+			return ""
+		return "%s %d" % [GameConstants.get_abrege_stat(nom_stat), valeur]
 	var modificateur := get_modificateur(nom_stat)
 	if modificateur == 0:
 		return ""
@@ -1005,8 +1039,20 @@ func retirer_points_competence(competence: String, points: int = 1) -> bool:
 	return true
 
 
-## LE CHOIX DE LA 4e ET DE LA 5e : combien de compétences la classe laisse maîtriser.
+## Les compétences se paient-elles en POINTS pour cette fiche ? En d100 (et SRPG), TOUJOURS : il n'y a pas
+## de maîtrise hors du d20. En d20, c'est l'édition qui décide — la 3e seule paie en points, la 4e et la 5e
+## choisissent des maîtrises.
+func utilise_des_points_de_competence() -> bool:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return true
+	return get_edition() == GameConstants.EditionD20.EDITION_3
+
+
+## LE CHOIX DE LA 4e ET DE LA 5e : combien de compétences la classe laisse maîtriser. 0 hors du d20 (pas de
+## maîtrise en d100 : les compétences s'y paient en points).
 func get_competences_maitrisables() -> int:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return 0
 	var def_classe := get_definition_classe()
 	return 0 if def_classe == null else def_classe.competences_maitrisables
 
@@ -1030,6 +1076,8 @@ func get_competences_maitrisables_restantes() -> int:
 ## expertise se choisit PARMI ce qui est déjà maîtrisé — elle double la maîtrise (voir `get_terme_edition`). Aucun
 ## menu de degrés n'est donc offert : on coche des maîtrises, l'expertise est un geste de plus.
 func get_expertises_accordees() -> int:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return 0
 	var def_classe := get_definition_classe()
 	if def_classe == null:
 		return 0
@@ -1057,6 +1105,8 @@ func get_expertises_restantes() -> int:
 ## pas déjà maîtrisée, ou quand la classe a déjà donné toutes les expertises de ce niveau.
 ## Décocher (false) retombe sur la MAÎTRISE : l'expertise se perd, la compétence reste sue.
 func definir_expertise_competence(competence: String, expert: bool) -> bool:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return false
 	var cle := GameConstants.competence_principale(competence)
 	if not expert:
 		if not competence_est_expertisee(cle):
@@ -1079,6 +1129,8 @@ func definir_expertise_competence(competence: String, expert: bool) -> bool:
 ## ÉCRAN ne s'en sert que pour cocher une MAÎTRISE. Le degré 2.0 a son geste à lui
 ## (`definir_expertise_competence`) et la demi-maîtrise ne s'écrit jamais : elle se lit sur la classe.
 func definir_degre_competence(competence: String, degre: float) -> bool:
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return false
 	var cle := GameConstants.competence_principale(competence)
 	if degre < 0.0 or degre > 2.0 or not competence_est_de_classe(cle):
 		return false
@@ -1123,7 +1175,7 @@ func appliquer_competences_de_naissance() -> Array[String]:
 			apport += def_background.get_competence(competence)
 		var ancien := int(bonus_competences_kits.get(competence, 0))
 		if apport != ancien:
-			_poser_competence(competence, get_bonus_competence(competence) - ancien + apport)
+			_poser_competence(competence, get_competence_base(competence) - ancien + apport)
 			bonus_competences_kits[competence] = apport
 		if apport != 0:
 			apports.append("%s %s" % [competence, GameConstants.formater_modificateur(apport)])
@@ -2759,6 +2811,9 @@ func competence_est_expertisee(competence: String) -> bool:
 ## Règle d'affichage, pas de mise en forme : c'est pour ça qu'elle vit ici, avec les nombres qu'elle
 ## décrit.
 func get_marque_competence(competence: String) -> String:
+	# Hors du d20, pas de maîtrise ni de sigle d'édition : la compétence se lit par son total.
+	if GameState.systeme_de_regles != GameConstants.SystemeRegles.D20:
+		return ""
 	if get_edition() == GameConstants.EditionD20.EDITION_3:
 		var rang := get_rang_competence(competence)
 		return "R%d" % rang if rang > 0 else ""
@@ -2966,13 +3021,15 @@ func get_stat_totale(nom_stat: String) -> int:
 		"mp_max": total = mp_max
 		"sp_max": total = sp_max
 		
-	# 1bis. LE TERME DE L'ÉDITION (d20 seulement)
+	# 1bis. LA PROGRESSION DES COMPÉTENCES, SELON LE SYSTÈME
 	#
-	# Il ne s'applique que dans une partie en d20 : une fiche du d100 porte aussi le champ `edition`
-	# (à sa valeur par défaut). Le terme se calcule sur le niveau de CETTE fiche, donc deux créatures
-	# d'éditions différentes reçoivent chacune le sien.
+	#   • d20 : le terme de l'ÉDITION (rang de la 3e, degré de la 4e/5e, maîtrise), calculé sur le niveau de
+	#     CETTE fiche ;
+	#   • d100 (et SRPG) : les POINTS investis (`rangs_competences`) — il n'y a pas de maîtrise hors du d20.
 	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
 		total += get_terme_edition(nom_stat)
+	elif nom_stat in COMPETENCES_CONNUES:
+		total += get_rang_competence(nom_stat)
 
 	# 2. LES OBJETS ÉQUIPÉS, 3. LES ÉTATS ACTIFS, 4. LES DONS — la question n'est plus « d'où vient le
 	#    modificateur » mais « SE CUMULE-T-IL ».

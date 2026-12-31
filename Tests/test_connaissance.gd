@@ -4,7 +4,8 @@ extends Node
 ## Voir `Identification` (la règle), `DescriptionAdversaire` (le texte) et `FicheItem.dd_identification`.
 ##
 ## ⚠️ AUCUNE VALEUR DE L'AUTEUR N'EST RECOPIÉE ICI : le test monte SES PROPRES créatures (le catalogue se
-## rééquilibre entre deux essais), il lit `GameConstants.IDENTIFICATION_SEUILS` et la TABLE des sections, et
+## rééquilibre entre deux essais), il lit les tables `GameConstants.IDENTIFICATION_SEUILS` (d20) et
+## `IDENTIFICATION_SEUILS_D100` / `IDENTIFICATION_DIFFICULTE_D100` (d100) ainsi que la TABLE des sections, et
 ## il éprouve le MÉCANISME — jamais un chiffre que l'auteur voudra changer.
 
 var echecs: Array[String] = []
@@ -247,8 +248,11 @@ func test_une_section_ouverte_mais_vide() -> void:
 	var tout := DescriptionAdversaire.get_texte(nu, DescriptionAdversaire.get_rang_maximal())
 
 	_verifier(tout.contains(DescriptionAdversaire.INCONNU) == false, "Aucune section n'est fermée")
-	_verifier(tout.count(DescriptionAdversaire.RIEN) >= 1,
-		"Les sections vides s'écrivent « %s » : %s" % [DescriptionAdversaire.RIEN, tout])
+	# ⚠️ RIEN est une CLÉ de traduction : ce que le joueur lit est son texte traduit (la clef nue ne
+	# s'affiche que si la traduction manque).
+	var rien_affiche := Traduction.texte(DescriptionAdversaire.RIEN)
+	_verifier(tout.count(rien_affiche) >= 1,
+		"Les sections vides s'écrivent « %s » : %s" % [rien_affiche, tout])
 	_verifier(not tout.contains(" 0"), "…et jamais un zéro (règle de l'auteur)")
 	_fin("Une créature sans résistance le dit en toutes lettres, sans zéro")
 
@@ -416,43 +420,86 @@ func test_le_nom_inconnu_remplace_le_vrai_nom() -> void:
 
 
 ## ==============================================================================
-## 8. LE d100 — EN ATTENDANT SA RÈGLE
+## 8. LE d100 — LA CONNAISSANCE SE JOUE (seuils et difficulté d100)
 ## ==============================================================================
 
-func test_en_d100_la_connaissance_est_acquise() -> void:
-	_debut("En d100, la connaissance est acquise d'office (en attendant sa règle)")
+## ⭐⭐⭐ DEMANDE DE L'AUTEUR : la connaissance d'un monstre s'active en d100, avec les tables
+## `IDENTIFICATION_SEUILS_D100` (seuil de base par rang) et `IDENTIFICATION_DIFFICULTE_D100` (difficulté par
+## niveau du monstre). On réussit avec 1d100 ≤ clamp(seuil de base + Connaissance totale − difficulté, 5, 95),
+## le plancher et le plafond étant ceux de tout test de compétence d100 (`ReglesD100`).
+## ⚠️ L'ESSAI LIT LES TABLES, ne recopie aucun chiffre : il vérifie la FORMULE de `get_dd` / `est_reussi`, les
+## bornes, et qu'un jet de combat en d100 produit bien une phrase et une connaissance mémorisée.
+func test_en_d100_la_connaissance_se_joue() -> void:
+	_debut("En d100, la connaissance se joue à 1d100 sous un seuil par rang")
 
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
-	var dds := Identification.get_dds(3)
-	# ⭐ Instruction de l'auteur (8 déc. 2026) : « pour le moment retourne vrai » — le jet n'entre donc pas
-	# en ligne de compte, et le rang va jusqu'au bout de ce que la table compte de sections.
-	_verifier(Identification.est_reussi(0, 0, 999), "Le d100 ne fait échouer personne")
-	_egal(Identification.get_rang_depuis_jet(0, 0, dds), dds.size(),
-		"Même un jet nul ouvre TOUTES les sections")
+	_verifier(not Identification.est_automatique(), "En d100, la connaissance n'est plus acquise d'office")
+	_egal(Identification.get_nombre_de_seuils(),
+		mini(GameConstants.IDENTIFICATION_SEUILS_D100.size(), GameConstants.IDENTIFICATION_DIFFICULTE_D100.size()),
+		"Le nombre de seuils d100 est celui de ses deux tables")
+	var total := 20
+	for niveau in [1, 5, 10]:
+		var dds := Identification.get_dds(niveau)
+		_egal(dds.size(), Identification.get_nombre_de_seuils(),
+			"Un seuil par section (niveau %d)" % niveau)
+		for index in dds.size():
+			var cible := Formules.valeur(str(GameConstants.IDENTIFICATION_SEUILS_D100[index]), niveau, false)
+			var difficulte := Formules.valeur(str(GameConstants.IDENTIFICATION_DIFFICULTE_D100[index]), niveau, false)
+			_egal(int(dds[index]), cible - difficulte,
+				"Rang %d, niveau %d : le seuil de base est la cible moins la difficulté" % [index + 1, niveau])
+			var seuil := Identification.seuil_d_identification(total, int(dds[index]))
+			_egal(seuil, clampi(cible - difficulte + total,
+				ReglesD100.SEUIL_COMPETENCE_MIN, ReglesD100.SEUIL_COMPETENCE_MAX),
+				"Rang %d : le seuil effectif ajoute la compétence, borné 5..95" % (index + 1))
+			_verifier(Identification.est_reussi(seuil, total, int(dds[index])),
+				"Rang %d : un jet égal au seuil (%d) réussit" % [index + 1, seuil])
+			_verifier(not Identification.est_reussi(seuil + 1, total, int(dds[index])),
+				"Rang %d : un jet au-dessus du seuil (%d) échoue" % [index + 1, seuil + 1])
+			_egal(Identification.seuil_d_identification(-1000, int(dds[index])),
+				ReglesD100.SEUIL_COMPETENCE_MIN, "Le seuil ne descend jamais sous le plancher d100")
+			_egal(Identification.seuil_d_identification(1000, int(dds[index])),
+				ReglesD100.SEUIL_COMPETENCE_MAX, "Le seuil ne monte jamais au-dessus du plafond d100")
+	var dds_du_lieu := Identification.get_dds(1)
+	_egal(Identification.get_rang_depuis_jet(0, 0, dds_du_lieu), dds_du_lieu.size(),
+		"Un jet minimal franchit tous les seuils (plancher >= 5)")
+	_egal(Identification.get_rang_depuis_jet(100, 0, dds_du_lieu), 0,
+		"Un jet de 100 manque tous les seuils (plafond <= 95)")
 
-	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
-	_verifier(not Identification.est_reussi(0, 0, 999), "En d20, la règle normale s'applique de nouveau")
-	_verifier(Identification.est_reussi(999, 999, dds[dds.size() - 1]),
-		"…et un jet écrasant y passe tout, comme avant")
-	_fin("En d100, la connaissance est acquise d'office (en attendant sa règle)")
+	# Le jet de combat en d100 : une phrase au journal (ce n'est plus le silence du SRPG) et un savoir retenu.
+	GameState.bestiaire.clear()
+	var modele := _creer_adversaire()
+	modele.nom = "Gnoll témoin d100"
+	var groupe := GroupeEnnemis.new(0, modele, 1, GameConstants.Distance.CLOSE)
+	var observateur := _creer_adversaire()
+	observateur.nom = "Mage1"
+	observateur.intelligence = 10
+	var membres: Array[FicheEntite] = [observateur]
+	var resultats := Identification.identifier_pour_le_combat(groupe.membres, membres)
+	_egal(resultats.size(), 1, "L'espèce est passée en revue en d100")
+	for cle in resultats:
+		_verifier(not str(resultats[cle]["texte"]).is_empty(),
+			"En d100, le journal raconte la tentative : « %s »" % str(resultats[cle]["texte"]))
+		_egal(Identification.get_rang_connu(groupe.membres[0]), int(resultats[cle]["rang"]),
+			"Le rang obtenu en d100 est mémorisé dans le bestiaire")
+
+	_fin("En d100, la connaissance se joue à 1d100 sous un seuil par rang")
 
 
 ## ==============================================================================
-## 8 bis. LE SRPG — COMME LE d100, ET LE JOURNAL SE TAIT (demande de l'auteur, 24 déc. 2026)
+## 8 bis. LE SRPG — UN SYSTÈME À PART, TOUJOURS AUTOMATIQUE
 ## ==============================================================================
 
 ## ⭐⭐⭐⭐ « dans le système SRPG il faudrait que ce soit comme le d100 stp (pour le moment je n'ai que des ???
-## quand je regarde la fiche d'un ennemi) ». Le SRPG est donc un système AUTOMATIQUE comme le d100 : personne
-## n'échoue et toute la fiche s'ouvre au premier regard — et, comme il n'y a pas eu de tentative, la phrase du
-## journal est VIDE (c'est la seconde moitié de sa demande : « tu peux retirer la phrase XXX identifie YYY …
-## seulement quand l'identification est auto »).
+## quand je regarde la fiche d'un ennemi) ». Le SRPG est un système À PART : socle d100 mais purement combat
+## stratégique, SANS compétences — on y affiche donc TOUJOURS les stats des adversaires par défaut, sans jet.
+## Même quand la connaissance se joue désormais en d100, le SRPG garde son traitement automatique : toute la
+## fiche s'ouvre au premier regard, et la phrase du journal reste VIDE.
 ##
-## ⚠️⚠️ L'ESSAI ÉPROUVE LE MÉCANISME, JAMAIS LES DONNÉES : il ne dit à aucun moment ce qu'une créature DOIT
-## révéler — les seuils et l'équilibrage appartiennent à l'auteur et bougent sans prévenir. Il dit que le
-## verdict ne dépend plus du dé, et que le rang va jusqu'au bout de ce que la table compte, quel que soit ce
-## nombre (`get_nombre_de_seuils`, jamais un « 4 » écrit à la main).
-func test_en_srpg_la_connaissance_est_acquise_comme_en_d100() -> void:
-	_debut("En SRPG, la connaissance est acquise d'office comme en d100, et le journal se tait")
+## ⚠️⚠️ L'ESSAI ÉPROUVE LE MÉCANISME, JAMAIS LES DONNÉES : il dit que le verdict ne dépend pas du dé, que le
+## rang va jusqu'au bout de ce que la table compte (`get_nombre_de_seuils`, jamais un « 4 » écrit à la main),
+## et que la fiche est lisible même avant d'avoir combattu.
+func test_en_srpg_la_connaissance_est_acquise_d_office() -> void:
+	_debut("En SRPG, la connaissance est acquise d'office et le journal se tait")
 
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.SRPG
 	_verifier(Identification.est_automatique(), "Le SRPG identifie d'office")
@@ -461,17 +508,20 @@ func test_en_srpg_la_connaissance_est_acquise_comme_en_d100() -> void:
 	_egal(Identification.get_rang_depuis_jet(0, 0, dds), dds.size(),
 		"Même un jet nul ouvre toutes les sections de la table")
 
-	# ⭐⭐ LA PHRASE DU JOURNAL EST VIDE PARCE QU'AUCUNE TENTATIVE N'A EU LIEU — et la fiche, elle, est bel et
-	# bien ouverte : c'est la seconde moitié de la demande de l'auteur. ⚠️ Le meilleur membre est indispensable
-	# (sans lui, `identifier_pour_le_combat` ne rend rien du tout, et l'essai ne prouverait rien).
 	var modele := _creer_adversaire()
 	modele.nom = "Squelette"
 	modele.nom_inconnu = "Silhouette osseuse"
 	var groupe := GroupeEnnemis.new(0, modele, 1, GameConstants.Distance.CLOSE)
+	# ⭐ MÊME SANS COMBAT, la fiche affiche tout : `get_rang_connu` est maximal d'office en SRPG.
+	_egal(Identification.get_rang_connu(groupe.membres[0]), Identification.get_nombre_de_seuils(),
+		"En SRPG, les stats de l'adversaire sont affichées par défaut, sans même l'avoir combattu")
+	_verifier(DescriptionAdversaire.get_texte(modele, Identification.get_rang_connu(modele)).contains("Squelette"),
+		"…le vrai nom et les stats sont donc lisibles d'emblée")
+
+	# La phrase du journal est vide parce qu'aucune tentative n'a eu lieu. Le meilleur membre est indispensable :
+	# sans lui, `identifier_pour_le_combat` ne rend rien du tout.
 	var observateur := _creer_adversaire()
 	observateur.nom = "Mage1"
-	observateur.rangs_competences["connaissances"] = 1
-	observateur.degres_competences["connaissances"] = 1.0
 	var membres: Array[FicheEntite] = [observateur]
 	var resultats := Identification.identifier_pour_le_combat(groupe.membres, membres)
 	_egal(resultats.size(), 1, "L'espèce est passée en revue")
@@ -484,7 +534,7 @@ func test_en_srpg_la_connaissance_est_acquise_comme_en_d100() -> void:
 	# derrière cet essai ferait tomber tous ceux qui suivent (le journal, lui, doit reparler en d20).
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	_verifier(not Identification.est_automatique(), "En d20, le jet décide de nouveau")
-	_fin("En SRPG, la connaissance est acquise d'office comme en d100, et le journal se tait")
+	_fin("En SRPG, la connaissance est acquise d'office et le journal se tait")
 
 
 ## ==============================================================================

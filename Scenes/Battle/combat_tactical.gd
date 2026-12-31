@@ -393,8 +393,8 @@ func _ready() -> void:
 	for groupe in groupes:
 		en_face.append_array(groupe.membres)
 	var connaissances := Identification.identifier_pour_le_combat(en_face, equipe)
-	# La phrase du journal suit la même règle que l'écran classique : vide en SRPG et en d100, elle parle comme dans
-	# le couloir en d20, où la troupe tente vraiment sa chance.
+	# La phrase du journal suit la même règle que l'écran classique : vide en SRPG seul, elle parle comme dans
+	# le couloir en d20 et en d100, où la troupe tente vraiment sa chance.
 	for cle in connaissances:
 		var phrase := str(connaissances[cle]["texte"])
 		if not phrase.is_empty():

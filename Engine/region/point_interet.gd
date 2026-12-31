@@ -115,6 +115,7 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 		"surprise_possible": true,
 		"fuite_possible": true,
 		"statut_du_combat": "",
+		"statuts_du_combat": [] as Array[String],
 	}
 	if site == null:
 		return retour
@@ -123,7 +124,7 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 	# l'échec : texte, effets sur la troupe, statut, or, objets, combat — plus son `gain` de ressources, celui des
 	# événements de route calme. Tout revient à l'appelant par ce dictionnaire, pour qu'il l'applique d'un coup.
 	if site.evenement_reussite != null:
-		var evenement := Voyage.appliquer_evenement(site.evenement_reussite, membres)
+		var evenement := Voyage.appliquer_evenement(site.evenement_reussite, membres, regles)
 		var logs_reussite: Array[String] = retour["logs"]
 		for ligne in evenement.get("logs", []):
 			logs_reussite.append(ligne)
@@ -135,6 +136,9 @@ static func agir(site: FicheSite, membres: Array[FicheEntite], regles: ReglesCom
 		retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
 		retour["fuite_possible"] = bool(evenement.get("fuite_possible", true))
 		retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
+		var statuts_reussite: Array[String] = retour["statuts_du_combat"]
+		for statut in evenement.get("statuts_du_combat", []):
+			statuts_reussite.append(str(statut))
 		Voyage.appliquer_un_gain(site.evenement_reussite.gain, retour)
 		return retour
 	if site.geste != null:
@@ -268,8 +272,12 @@ static func get_resultat_du_test(
 	if site == null or perso == null or regles == null or not site.a_un_test():
 		return null
 	if not site.competence.strip_edges().is_empty():
-		return regles.resoudre_competence(perso, site.competence, site.difficulte)
-	return regles.resoudre_caracteristique(perso, site.caracteristique, site.difficulte)
+		return regles.resoudre_competence(
+			perso, site.competence, site.difficulte, false, site.cible_d100, site.difficulte_d100
+		)
+	return regles.resoudre_caracteristique(
+		perso, site.caracteristique, site.difficulte, site.cible_d100, site.difficulte_d100
+	)
 
 
 ## Qui l'échec atteint — la liste passée à `Voyage.appliquer_evenement`, et jamais vide.
@@ -297,8 +305,8 @@ static func get_cibles_de_l_echec(site: FicheSite, perso: FicheEntite) -> Array[
 ## (`worldmap._appliquer_un_retour`), plus ce que l'épreuve ajoute :
 ##   • "reussi"  : vrai si le test est passé. L'APPELANT n'enchaîne geste, gains et combat que dans ce cas ;
 ##   • "jet"     : le `ResultatCompetence` du système, pour que le journal dise le dé et la marge ;
-##   • "rencontre" / "surprise_possible" / "fuite_possible" / "statut_du_combat" : ce qu'un événement
-##                 d'ÉCHEC peut déclencher, même vocabulaire que la route.
+##   • "rencontre" / "surprise_possible" / "fuite_possible" / "statut_du_combat" / "statuts_du_combat" :
+##                 ce qu'un événement d'ÉCHEC peut déclencher, même vocabulaire que la route.
 ##
 ## L'échec tombe sur le seul personnage qui a tenté, sauf si la fiche demande le contraire
 ## (`echec_affecte_equipe`, voir `get_cibles_de_l_echec`). Le lieu ne se ferme que si sa fiche le dit :
@@ -315,6 +323,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 		"surprise_possible": true,
 		"fuite_possible": true,
 		"statut_du_combat": "",
+		"statuts_du_combat": [] as Array[String],
 	}
 	if site == null or perso == null or regles == null or not site.a_un_test():
 		return retour
@@ -339,7 +348,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 	# Une liste de cibles, jamais vide : celui qui a tenté tout seul (le défaut), ou la troupe entière quand
 	# la fiche le demande.
 	var cibles := get_cibles_de_l_echec(site, perso)
-	var evenement := Voyage.appliquer_evenement(site.evenement_echec, cibles)
+	var evenement := Voyage.appliquer_evenement(site.evenement_echec, cibles, regles)
 	for ligne in evenement["logs"]:
 		logs.append(ligne)
 	# Un événement ne porte pas de ressources (`ressources` est le vocabulaire des GAINS, voir
@@ -352,4 +361,7 @@ static func tester(site: FicheSite, perso: FicheEntite, regles: ReglesCombat) ->
 	retour["surprise_possible"] = bool(evenement.get("surprise_possible", true))
 	retour["fuite_possible"] = bool(evenement.get("fuite_possible", true))
 	retour["statut_du_combat"] = str(evenement.get("statut_du_combat", ""))
+	var statuts_echec: Array[String] = retour["statuts_du_combat"]
+	for statut in evenement.get("statuts_du_combat", []):
+		statuts_echec.append(str(statut))
 	return retour

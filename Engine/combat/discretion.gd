@@ -15,7 +15,7 @@ class_name Discretion
 ##    choisit personne : elle ne filtre rien, et le touche.
 ##  • LE JET EST CELUI DU SYSTÈME (`ReglesCombat.resoudre_competence`) : le score PASSIF de l'adversaire le
 ##    plus vigilant EST la difficulté du jet de discrétion — le d20 lance 1d20 + son modificateur contre ce
-##    score, le d100 son propre seuil.
+##    score ; le d100 joue un JET OPPOSÉ : 1d100 ≤ clamp(50 + compétence utilisée − compétence opposée, 5, 95).
 ##  • CE QUI RESTE À L'APPELANT : l'action elle-même, l'AVANTAGE du coup (un paramètre de dé, voir
 ##    DiceUtils) et le fait de RÉVÉLER le personnage quand il attaque — `reveler` n'est à appeler que par
 ##    ceux qui frappent (pas un soin). Les dégâts doublés sont branchés dans FicheEntite.attaquer_avec_arme.
@@ -34,16 +34,13 @@ const STATUT: String = "hidden"
 ## SE CACHER (la règle)
 ## ==============================================================================
 
-## Le SCORE PASSIF d'une compétence : « 10 + sa valeur » en d20, le seuil de pourcentage en d100. C'est le
-## système qui calcule (voir ReglesCombat.resoudre_competence, `passif = true`) ; on ne lit que le TOTAL,
-## qui sert de DD au fuyard — la difficulté passée ici n'a aucune importance.
+## Le SCORE PASSIF STABLE d'une compétence (aucun dé) : « 10 + sa valeur » en d20, la compétence totale en
+## d100. C'est le système qui le calcule (voir ReglesCombat.get_score_passif) ; c'est lui qui sert de
+## difficulté au fuyard.
 static func get_score_passif(perso: FicheEntite, regles: ReglesCombat, competence: String = COMPETENCE_ADVERSE) -> int:
 	if perso == null or regles == null:
 		return 0
-	var resultat := regles.resoudre_competence(perso, competence, 0, true)
-	if resultat == null or not resultat.valide:
-		return 0
-	return resultat.total
+	return regles.get_score_passif(perso, competence)
 
 
 ## LE MEILLEUR GUETTEUR du camp adverse : celui dont le score passif de perception est le plus haut. Rend
@@ -55,7 +52,9 @@ static func get_meilleur_guetteur(adversaires: Array, regles: ReglesCombat) -> D
 	for adversaire in adversaires:
 		if adversaire == null or not adversaire.est_vivant():
 			continue
-		var score := get_score_passif(adversaire, regles)
+		var score := (
+			regles.get_difficulte_opposee(adversaire, COMPETENCE_ADVERSE) if regles != null else 0
+		)
 		if score > meilleur_score:
 			meilleur = adversaire
 			meilleur_score = score
@@ -75,7 +74,15 @@ static func se_cacher(fuyard: FicheEntite, adversaires: Array, regles: ReglesCom
 
 	var guetteur := get_meilleur_guetteur(adversaires, regles)
 	var difficulte := int(guetteur["score"])
-	var resultat := regles.resoudre_competence(fuyard, COMPETENCE, difficulte, false) if regles != null else null
+	# En d100, jet OPPOSÉ : 1d100 ≤ clamp(50 + compétence du fuyard − compétence du guetteur, 5, 95) — la
+	# cible est l'égalité (`CIBLE_D100_OPPOSEE`) et la difficulté d100 EST le score du guetteur ; le d20
+	# ignore ces deux arguments et lit `difficulte` comme DD.
+	var resultat := (
+		regles.resoudre_competence(
+			fuyard, COMPETENCE, difficulte, false, ReglesCombat.CIBLE_D100_OPPOSEE, difficulte
+		)
+		if regles != null else null
+	)
 	var reussi := resultat != null and resultat.valide and resultat.reussi
 	if reussi:
 		poser_la_cachette(fuyard)

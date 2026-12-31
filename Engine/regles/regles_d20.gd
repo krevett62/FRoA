@@ -13,8 +13,8 @@ extends ReglesCombat
 const DE_TOUCHE: int = 20
 ## Le dé le plus bas : échec critique, quoi que dise le total
 const ECHEC_AUTOMATIQUE: int = 1
-## Le « 10 + modificateurs » du test passif : pas de dé, un score stable, ce qui permet au groupe
-## de « remarquer » quelque chose en marchant sans lancer les dés à chaque pas.
+## Le « 10 + modificateurs » du SCORE passif, stable et SANS DÉ (classement dans le groupe, surprise) :
+## voir ReglesCombat.get_score_passif. Le TEST passif, lui, lance le d20 comme le test actif.
 const PRISE_PASSIVE: int = 10
 ## Les compétences et leur caractéristique vivent dans le catalogue commun
 ## (`GameConstants.COMPETENCES`), partagé par les trois éditions du d20 : une seule liste évite
@@ -302,7 +302,9 @@ func resoudre_touche_de_capacite(attaquant: FicheEntite, defenseur: FicheEntite,
 	return resultat
 
 
-## LE JET D'ATTAQUE D'UN PIÈGE (méthode 1) : la source n'est pas une créature — elle annonce son bonus
+## LE JET D'ATTAQUE D'UN PIÈGE, EN d20 SEULEMENT (le groupe « Jet d'attaque » de `FichePiege` ; en d100
+## un piège qui attaque porte une `capacite_d100` résolue comme un pouvoir) : la source n'est pas une
+## créature — elle annonce son bonus
 ## de toucher (`bonus_attaque`) et la DÉFENSE qu'elle vise (`defense_ciblee` : la classe d'armure, ou
 ## « vigueur » / « reflexe » / « volonte », soit 10 + la sauvegarde, comme une capacité). Un 1 naturel
 ## manque toujours, un 20 naturel touche toujours et sort en CRITIQUE — c'est aux EFFETS de décider ce
@@ -496,16 +498,14 @@ static func _types_communs(liste_du_bonus: Array[String], types_subis: Array[Str
 ## nulle). Le d20 l'appelle au 20 naturel, le d100 quand son multiplicateur est celui du critique.
 
 
-## La marge de sécurité du désamorçage, en POINTS de d20 : cinq. Un échec de cinq points ou moins
-## ne déclenche RIEN — c'est l'écart au DD que `get_marge()` donne (négatif quand le test échoue).
+## L'ÉCART CRITIQUE du d20 : cinq points. Un échec de cinq points ou moins ne déclenche RIEN — c'est
+## l'écart au DD que `get_marge()` donne (négatif quand le test échoue) ; six points déclenchent.
 ## Voir `ReglesCombat.a_echoue_de_loin`.
 const MARGE_DE_SECURITE: int = 5
 
 
-func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
-	if resultat == null or not resultat.valide:
-		return false
-	return not resultat.reussi and resultat.get_marge() < -MARGE_DE_SECURITE
+func get_ecart_critique() -> int:
+	return MARGE_DE_SECURITE
 
 
 func texte_attaque(attaquant: FicheEntite, capacite: FicheCapacite = null) -> String:
@@ -675,9 +675,12 @@ func caracteristique_de_competence(competence: String) -> GameConstants.Abilitie
 ## contre la difficulté cible. On réussit en l'ATTEIGNANT (≥), comme un jet de touche, et un 20
 ## naturel n'accorde rien de spécial : c'est un test, pas une attaque.
 ##
-## Le CHECK PASSIF ne lance pas de dé : le score vaut 10 + modificateur + bonus, ce qui rend
-## l'indice stable.
-func resoudre_competence(entite: FicheEntite, competence: String, difficulte: int, passif: bool = false) -> ResultatCompetence:
+## Le CHECK PASSIF est le même jet, que le MOTEUR lance tout seul (invisible, sans bouton) : 1d20 +
+## compétence passive contre le DD passif. Le score STABLE qui classe les membres d'un groupe est
+## `get_score_passif` (10 + modificateur + bonus), pas ce jet.
+func resoudre_competence(entite: FicheEntite, competence: String, difficulte: int, passif: bool = false,
+		_cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		_difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.competence = competence
 	resultat.difficulte = difficulte
@@ -691,11 +694,20 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 	var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
 	resultat.modificateur = entite.get_modificateur(nom_stat)
 	resultat.bonus = entite.get_bonus_competence(competence)
-	resultat.jet = 0 if passif else DiceUtils.random_int(1, DE_TOUCHE)
-	resultat.total = (PRISE_PASSIVE if passif else resultat.jet) + resultat.modificateur + resultat.bonus
+	resultat.jet = DiceUtils.random_int(1, DE_TOUCHE)
+	resultat.total = resultat.jet + resultat.modificateur + resultat.bonus
 	resultat.reussi = resultat.total >= difficulte
 	resultat.detail = _detail_competence(resultat, nom_stat)
 	return resultat
+
+
+## Le SCORE PASSIF STABLE du d20 (aucun dé) : PRISE_PASSIVE + modificateur + bonus. Voir
+## ReglesCombat.get_score_passif.
+func get_score_passif(entite: FicheEntite, competence: String) -> int:
+	if entite == null:
+		return 0
+	var nom_stat := GameConstants.get_stat_caracteristique_competence(competence)
+	return PRISE_PASSIVE + entite.get_modificateur(nom_stat) + entite.get_bonus_competence(competence)
 
 
 ## Une caractéristique PURE contre une difficulté : 1d20 + SON SEUL modificateur, et rien d'autre —
@@ -708,7 +720,9 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 ##
 ## `ResultatCompetence.competence` porte ici le NOM DE LA STATISTIQUE (« force »), puisque c'est elle
 ## qui a été jouée : la fiche et les écrans y lisent ce qu'ils affichent.
-func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> ResultatCompetence:
+func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int,
+		_cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		_difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.difficulte = difficulte
 	resultat.actif = true
@@ -733,10 +747,13 @@ func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstant
 	return resultat
 
 
-## « d20 14 + SAG +1 +2 = 17 contre 15 », ou « 10 + SAG +1 = 11 contre 15 » pour un passif.
-## Les libellés sont ceux de ce système : la présentation ne fait que l'afficher.
+## « d20 14 + SAG +1 +2 = 17 contre 15 », ou « d20 14 (passif) + SAG +1 = 15 contre 15 » pour un
+## check passif. Les libellés sont ceux de ce système : la présentation ne fait que l'afficher.
 func _detail_competence(resultat: ResultatCompetence, nom_stat: String) -> String:
-	var de := Traduction.texte("REGLE_D20_DETAIL_COMPETENCE_TEXT_PASSIF") % PRISE_PASSIVE if not resultat.actif else "d20 %d" % resultat.jet
+	var de := (
+		Traduction.texte_formate("REGLE_D20_DETAIL_COMPETENCE_TEXT_PASSIF_DE", [resultat.jet])
+		if not resultat.actif else "d20 %d" % resultat.jet
+	)
 	var morceaux := PackedStringArray([de])
 	var abrege := GameConstants.get_abrege_stat(nom_stat)
 	# La caractéristique ne s'affiche que si elle apporte quelque chose : un « SAG +0 » dans

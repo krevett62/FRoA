@@ -150,10 +150,13 @@ func test_cibles_du_piege() -> void:
 		if not cibles.is_empty():
 			victimes[cibles[0].nom] = int(victimes.get(cibles[0].nom, 0)) + 1
 	_verifier(victimes.size() > 1, "Le tirage désigne tantôt l'un, tantôt l'autre (%s)" % str(victimes))
-	_verifier(
-		int(victimes.get(equipe[0].nom, 0)) > int(victimes.get(equipe[1].nom, 0)),
-		"Le PREMIER de l'ordre de marche pèse plus lourd que le second (%s)" % str(victimes)
-	)
+	# ⚠️ Le POIDS se vérifie sur la RÈGLE, jamais sur un comptage de tirages : comparer deux totaux sur 60 jets
+	# tombait au hasard une fois sur trente (sondé le 15 janv. 2027).
+	var poids_premier := IaDeMonstre.poids_de_l_ordre(0)
+	var poids_second := IaDeMonstre.poids_de_l_ordre(1)
+	_verifier(poids_premier > poids_second,
+		"Le PREMIER de l'ordre de marche pèse plus lourd que le second (poids %d > %d)"
+		% [poids_premier, poids_second])
 	# Le poids ne vient pas d'un filtre de résistance : un membre résistant à tout peut être pris par un piège.
 	var resistant := _deux_aventuriers()
 	for type_degat in GameConstants.TypeDegats.values():

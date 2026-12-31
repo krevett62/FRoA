@@ -399,26 +399,30 @@ func _competences_de(recettes: Array[FicheArtisanat]) -> Array[String]:
 ## Les compétences d'un fabricant et leur bonus, prêts à écrire.
 ##
 ## C'est `get_total_competence`, le même nombre que la fiche du héros et celui que le personnage jettera
-## vraiment : la part de la compétence plus le modificateur de sa caractéristique (d20), ou le bonus que le
-## classeur donne d'un bloc (d100).
+## vraiment : la part de la compétence plus le modificateur de sa caractéristique (d20), ou « stat + compétence
+## + bonus » (d100, valeur brute sans signe).
 ##
 ## Un fabricant peut avoir des recettes dans DEUX compétences (un clerc aux potions ET aux parchemins) : on les
 ## nomme toutes les deux, séparées par un point médian.
 func _texte_des_competences(recettes: Array[FicheArtisanat], fabricant: FicheEntite) -> String:
 	var textes := PackedStringArray()
 	for competence in _competences_de(recettes):
+		var total := fabricant.get_total_competence(competence)
 		textes.append("%s %s" % [
 			GameConstants.get_nom_competence(competence),
-			GameConstants.formater_modificateur(fabricant.get_total_competence(competence)),
+			(
+				GameConstants.formater_modificateur(total)
+				if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+				else str(total)
+			),
 		])
 	return "" if textes.is_empty() else " · " + " · ".join(textes)
 
 
-## D'où vient le chiffre du bouton (« Médecine : INT +2 »), pour l'info-bulle — la fiche du héros dit la même
-## chose (voir `FicheEntite.get_explication_competence`).
+## D'où vient le chiffre du bouton (« Médecine : INT +2 » en d20, « Médecine : INT 12 » en d100), pour
+## l'info-bulle — la fiche du héros dit la même chose (voir `FicheEntite.get_explication_competence`).
 ##
-## Vide quand la caractéristique n'apporte rien (modificateur nul, ou système d100 dont le classeur donne le bonus
-## d'un bloc) : l'info-bulle ne répète pas le bouton.
+## Vide quand la caractéristique n'apporte rien (modificateur nul en d20) : l'info-bulle ne répète pas le bouton.
 func _origine_des_competences(recettes: Array[FicheArtisanat], fabricant: FicheEntite) -> String:
 	var textes := PackedStringArray()
 	for competence in _competences_de(recettes):

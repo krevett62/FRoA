@@ -404,11 +404,25 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 ##                   d'un membre, et la ligne du journal le nomme : l'appelant n'a rien à faire
 ##                   (voir tirer_objet_a_perdre pour les conditions)
 ##   rencontre   : FicheRencontre  — non nul si l'événement débouche sur un combat
-##   statut_du_combat : String     — l'état à poser À L'ENTRÉE EN COMBAT, vide s'il n'y en a pas (la blessure
-##                                   d'une embuscade appartient à la bagarre, jamais à la route)
-static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[FicheEntite]) -> Dictionary:
+##   statut_du_combat : String     — le PREMIER état à poser À L'ENTRÉE EN COMBAT, vide s'il n'y en a pas (la
+##                                   blessure d'une embuscade appartient à la bagarre, jamais à la route)
+##   statuts_du_combat : Array[String] — TOUS les états portés par les effets à poser à l'entrée en combat,
+##                                   dans l'ordre des effets (vide s'il n'y en a pas) ; `statut_du_combat` en
+##                                   est le premier
+##
+## `regles` : le système de jeu (défaut : `GameState.get_regles()`). Lui seul décide si un événement en d100
+## résout sa `capacite_d100` ou ses `effets`.
+##
+## Les EFFETS sont appliqués PAR `ApplicationEffets`, comme ceux d'un piège : sauvegarde de chaque effet,
+## dégâts mitigés, états portés par `EffetCapacite.statuts_infliges` (et son `niveau_effet`). Un événement qui
+## annonce un combat ne pose PAS ses états sur la route : ils sont retirés des effets et rendus à l'appelant
+## (voir `worldmap._lancer_combat`).
+static func appliquer_evenement(
+		evenement: EvenementVoyage, membres: Array[FicheEntite], regles: ReglesCombat = null
+) -> Dictionary:
 	var logs: Array[String] = []
 	var objets: Array[FicheItem] = []
+	var statuts_du_combat: Array[String] = []
 	var resultat := {
 		"logs": logs,
 		"or": 0,
@@ -416,6 +430,7 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 		"perte_objet": false,
 		"rencontre": null,
 		"statut_du_combat": "",
+		"statuts_du_combat": statuts_du_combat,
 		# L'embuscade et la fuite que cet événement autorise (voir EvenementVoyage.surprise_possible /
 		# fuite_possible) : elles voyagent avec le combat, comme le statut qu'il pose — c'est l'écran de carte
 		# qui les transmettra.
@@ -432,60 +447,57 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 	if not texte_evenement.is_empty():
 		logs.append(texte_evenement)
 
-	for effet in evenement.effets:
-		if effet == null:
-			continue
-		for cible in get_cibles(evenement, membres):
-			# Le type d'entité de l'effet : un événement dont un effet vise un type précis ne le fait
-			# subir qu'à ce type, dégâts compris.
-			if not effet.s_applique_a_l_entite(cible):
-				continue
-			var lignes := PackedStringArray()
-			# ⚠️ SEULS LES DÉGÂTS AUX PV passent par le chemin direct ci-dessous. Un effet DAMAGE qui
-			# vise une AUTRE cible — la FATIGUE notamment (cible_stat = FATIGUE) — n'est pas une
-			# blessure : il passe par la porte du hors-combat (FicheEntite.appliquer_effet_hors_combat),
-			# qui sait déjà ce que « DAMAGE + FATIGUE » veut dire (la faire monter, et un HEAL la faire
-			# redescendre). Sans cette garde, l'épreuve ratée d'un lieu qui donne de la fatigue retirait
-			# des PV (tombe_du_royaume.tres, 30 déc. 2026).
-			if effet.type == GameConstants.Effect.DAMAGE \
-					and effet.cible_stat == GameConstants.EffectTarget.HP:
-				# Hors combat, le moteur refuse les dégâts (personne à frapper) : une mésaventure
-				# de route frappe donc directement les points de vie, mais en passant par la
-				# mitigation : une pluie glaciale ne mord pas un personnage protégé du froid.
-				var montant := maxi(0, DiceUtils.get_value(effet.formule))
-				# La catégorie de l'événement descend avec ses dégâts : une mésaventure de route peut se
-				# prononcer — un maléfice d'un dieu n'est pas une pluie ordinaire — et elle traverse
-				# alors une protection inférieure (voir GameConstants.rarete_perce).
-				var defenses := ReglesCombat.mitiger(
-					montant, effet.type_degats, cible, effet.categorie_de_la_source())
-				if defenses.degats > 0:
-					cible.subir_degats(defenses.degats)
-					lignes.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_SUBIT_DEGATS") % [cible.nom, defenses.degats, effet.formule])
-				if defenses.soins > 0:
-					cible.rendre_pv(defenses.soins)
-					lignes.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_ABSORBE_PV") % [cible.nom, defenses.soins, effet.formule])
-			else:
-				lignes.append(cible.appliquer_effet_hors_combat(effet, nom_evenement))
-			for ligne in lignes:
-				if not ligne.is_empty():
-					logs.append("  " + ligne)
+	# Les CIBLES de l'événement : calculées une fois, elles servent à ses effets comme à sa capacité d100.
+	var cibles := get_cibles(evenement, membres)
+	var systeme: ReglesCombat = regles if regles != null else GameState.get_regles()
 
-	# L'état d'un événement qui annonce un combat attend l'ENTRÉE EN COMBAT : la blessure d'une
-	# embuscade appartient à la BAGARRE, le groupe ne doit pas se promener sur la route avec un
-	# « Dégâts continus » qui court alors que personne n'a encore frappé. Si le combat n'a pas lieu (une
-	# table vide), aucun état ne reste derrière lui. C'est l'APPELANT qui le pose au bon moment (voir
-	# l'écran de carte, `_lancer_combat`).
-	# Un événement SANS combat (une pluie battante qui affaiblit, des guêpes) pose le sien tout de suite.
-	if not evenement.statut_inflige.is_empty():
-		if evenement.rencontre != null:
-			resultat["statut_du_combat"] = evenement.statut_inflige
-		else:
-			for cible in get_cibles(evenement, membres):
-				# L'événement prête sa force à l'état (voir EvenementVoyage.niveau_effet) : une nuée
-				# plus nombreuse empoisonne plus fort, sans second état au catalogue.
-				for phrase in cible.appliquer_statut(
-						evenement.statut_inflige, -1, "", null, false, evenement.niveau_effet, true):
-					logs.append("  " + phrase)
+	# EN d100 AVEC une capacité du classeur, c'est ELLE qui résout l'événement (comme un piège en d100) : ses
+	# `effets` ne sont alors PAS appliqués en plus. En d20, la capacité est ignorée.
+	if systeme is ReglesD100 and evenement.capacite_d100 != null:
+		for phrase in lancer_la_capacite_d100(evenement, cibles, systeme as ReglesD100):
+			logs.append(phrase)
+	elif not evenement.effets.is_empty() and not cibles.is_empty():
+		var effets_a_appliquer: Array[EffetCapacite] = []
+		for effet in evenement.effets:
+			if effet == null:
+				continue
+			# L'état d'un événement qui annonce un combat attend l'ENTRÉE EN COMBAT : la blessure d'une
+			# embuscade appartient à la BAGARRE, le groupe ne doit pas se promener sur la route avec un
+			# « Dégâts continus » qui court alors que personne n'a encore frappé. Les états portés par
+			# les effets sont donc retirés de ce qui s'applique maintenant et rendus à l'appelant.
+			if evenement.rencontre != null and not effet.statuts_infliges.is_empty():
+				for id_etat in effet.statuts_infliges:
+					if not statuts_du_combat.has(id_etat):
+						statuts_du_combat.append(id_etat)
+				# Un effet qui ne fait QUE poser des états n'a plus rien à faire sur la route.
+				if effet.type == GameConstants.Effect.STATUT:
+					continue
+				var sans_etat: EffetCapacite = effet.duplicate() as EffetCapacite
+				sans_etat.statuts_infliges = PackedStringArray()
+				effets_a_appliquer.append(sans_etat)
+			else:
+				effets_a_appliquer.append(effet)
+		if not effets_a_appliquer.is_empty():
+			# Même porte que les pièges : sauvegarde de CHAQUE effet (un effet qui n'en déclare pas n'en fait
+			# jouer aucune), dégâts mitigés, fatigue, soins, bénédictions, malédictions et états — ces derniers
+			# avec leurs chances, leur sauvegarde et leur niveau (`EffetCapacite.niveau_effet`).
+			for phrase in ApplicationEffets.appliquer(
+				effets_a_appliquer,
+				cibles,
+				systeme,
+				true,
+				EffetCapacite.dd_par_defaut_sans_lanceur(),
+				"",
+				nom_evenement if not nom_evenement.strip_edges().is_empty() else evenement.id,
+				GameConstants.TypeSauvegarde.AUCUNE,
+				GameConstants.Abilities.NONE,
+				0,
+				null, 0, [], null, {}
+			):
+				logs.append(phrase)
+
+	if not statuts_du_combat.is_empty():
+		resultat["statut_du_combat"] = statuts_du_combat[0]
 
 	if not evenement.or_gain.is_empty():
 		var gain := maxi(0, DiceUtils.get_value(evenement.or_gain))
@@ -526,6 +538,46 @@ static func appliquer_evenement(evenement: EvenementVoyage, membres: Array[Fiche
 	resultat["surprise_possible"] = evenement.surprise_possible
 	resultat["fuite_possible"] = evenement.fuite_possible
 	return resultat
+
+
+## EN d100, la CAPACITÉ DU CLASSEUR d'un événement (`EvenementVoyage.capacite_d100`) est résolue COMME UN
+## POUVOIR : même porte qu'un sort lancé (`ActionsDeCombat.lancer_une_capacite`) — jet de touche, seuils,
+## valeur, élément, résistance, état, second jet. Le mécanisme n'est pas une créature : la source est neutre
+## (`ActionsDeCombat.source_neutre`, nommée du nom de l'événement) et rien ne s'AJOUTE aux colonnes de la
+## capacité. Ni coût payé (`payer_le_cout` faux) ni son de lancement (`jouer_le_son` faux : l'écran de carte a
+## la musique de l'événement). Les `effets` de l'événement ne sont pas appliqués en plus (voir
+## `appliquer_evenement`).
+static func lancer_la_capacite_d100(
+		evenement: EvenementVoyage, cibles: Array[FicheEntite], regles: ReglesD100
+) -> Array[String]:
+	var logs: Array[String] = []
+	if evenement == null or regles == null or evenement.capacite_d100 == null or cibles.is_empty():
+		return logs
+	var nom_evenement := evenement.get_nom_affiche()
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, ActionsDeCombat.source_neutre(nom_evenement), evenement.capacite_d100, cibles,
+		0, null, [], {"payer_le_cout": false}, false
+	)
+	if not bool(rapport.get("valide", false)):
+		return logs
+	var nom_source := nom_evenement
+	if nom_source.strip_edges().is_empty():
+		nom_source = evenement.capacite_d100.nom
+	# Une cible que le pouvoir a RATÉE ne reçoit rien : le journal le dit, comme le raté d'un piège.
+	for detail in (rapport.get("par_cible", []) as Array):
+		var ligne: Dictionary = detail
+		var cible := ligne.get("cible") as FicheEntite
+		var coup := ligne.get("resultat") as ResultatAttaque
+		if coup != null and not bool(ligne.get("touche", true)):
+			logs.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_RATE", [
+				nom_source,
+				cible.nom if cible != null else "",
+				JournalDeCombat.chiffres_du_coup(coup),
+				JournalDeCombat.phrase_de_l_issue(coup),
+			]))
+		for phrase in (ligne.get("phrases", []) as Array):
+			logs.append(str(phrase))
+	return logs
 
 
 ## ==============================================================================
@@ -596,8 +648,11 @@ static func tirer_evenement_de_route_calme(
 	retour["qui"] = qui
 	retour["competence"] = competence
 
-	# UN SEUL JET POUR L'ÉTAPE : le système de règles juge (score passif + dé), et c'est tout.
-	var verdict := regles.resoudre_competence(qui, competence, int(retour["dd"]))
+	# UN SEUL JET POUR L'ÉTAPE : le système de règles juge (score passif + dé), et c'est tout. En d100, la
+	# cible et la difficulté d100 de l'événement remplacent le DD d20.
+	var verdict := regles.resoudre_competence(
+		qui, competence, int(retour["dd"]), false, evenement.cible_d100, evenement.difficulte_d100
+	)
 	retour["resultat"] = verdict
 	if verdict == null or not verdict.valide or not verdict.reussi:
 		# SILENCE : on ne raconte pas une tentative ratée. La route reste calme.
@@ -608,10 +663,15 @@ static func tirer_evenement_de_route_calme(
 	logs.append(str(retour["nom"]))
 	if not str(retour["texte"]).is_empty():
 		logs.append(str(retour["texte"]))
+	# En d100, le « DD » affiché est le seuil en % joué par le jet.
+	var difficulte_affichee := (
+		int(retour["dd"]) if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+		else verdict.total
+	)
 	logs.append(Traduction.texte("VOYAGE_TIRER_EVENEMENT_DE_ROUTE_CALME_TEXT_REUSSIT_TEST") % [
 		qui.nom,
 		GameConstants.get_nom_competence(competence),
-		int(retour["dd"]),
+		difficulte_affichee,
 		verdict.detail if not verdict.detail.is_empty() else Traduction.texte("COMMON_REUSSI_TEXT"),
 	])
 	appliquer_un_gain(evenement.gain, retour)

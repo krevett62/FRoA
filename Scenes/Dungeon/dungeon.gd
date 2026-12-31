@@ -1378,7 +1378,8 @@ func _on_bouton_desamorcer_pressed() -> void:
 		_declencher_piege(objet, coord, desamorceur)
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
 	else:
-		# ÉCHEC DE JUSTESSE (cinq points ou moins en d20, voir ReglesCombat.a_echoue_de_loin) : RIEN ne se
+		# ÉCHEC DE JUSTESSE (dans l'écart critique du système : 5 pts en d20, 25 en d100, voir
+		# ReglesCombat.a_echoue_de_loin) : RIEN ne se
 		# déclenche, et on le dit.
 		_message(Traduction.texte("DONJON_BOUTON_DESAMORCER_TEXT_SINON"))
 		_note_jet("%s — %s" % [jet, _texte_phrases(tentative)])
@@ -1425,10 +1426,10 @@ func _on_bouton_crocheter_pressed() -> void:
 			# `_ouvrir_coffre`) — compter les deux ferait deux serrures d'un seul geste.
 			Quetes.signaler(int(GameConstants.TypeObjectif.OUVRIR), "", 1.0, etage_actuel.id_etage)
 	else:
-		# L'ÉCHEC DE PLUS DE CINQ POINTS CASSE LE MATÉRIEL. Le compte vient de la règle
-		# (Serrure.materiel_consomme, qui lit la MARGE du jet), la dépense se fait ici.
+		# L'ÉCHEC AU-DELÀ DE L'ÉCART CRITIQUE DU SYSTÈME (5 en d20, 25 en d100) CASSE LE MATÉRIEL. Le compte
+		# vient de la règle (Serrure.materiel_consomme, qui lit la MARGE du jet), la dépense se fait ici.
 		var marge := verdict.get_marge() if verdict != null else 0
-		var casse := Serrure.materiel_consomme(false, marge)
+		var casse := Serrure.materiel_consomme(false, marge, regles.get_ecart_critique())
 		if casse > 0:
 			GameState.ajouter_ressource(GameConstants.RESSOURCE_BRICOLAGE, -casse)
 			phrase += Traduction.texte("DONJON_BOUTON_CROCHETER_TEXT_CASSE") % \

@@ -227,29 +227,12 @@ func texte_attaque(attaquant: FicheEntite, _capacite: FicheCapacite = null) -> S
 	return str(bonus_attaque(attaquant))
 
 
-## LE JET D'ATTAQUE D'UN PIÈGE EN d100 : la formule de DoAttack, sans fiche d'attaquant à lire — le
-## piège annonce sa VALEUR d'attaque (`bonus_attaque`), la cible oppose sa Défense (`valeur_defense`,
-## Constitution + équipement et bonus compris), et les seuils restent ceux du système (« touche 30 »,
-## critique 95, échec sur un dé de 1). Un effleurement ne touche pas : les paramètres par défaut ne
-## l'accordent pas (`demi_degats_si_effleure` est faux), il devient donc un raté. Un dé de 100 est un
-## critique quelle que soit la valeur.
-##
-## `defense_ciblee` (un mot du d20) n'est pas lu : le d100 ne connaît que la Défense. Aucun facteur
-## de résistance ici — les dégâts d'un piège passent par ses effets et la mitigation ordinaire.
-func resoudre_attaque_du_piege(defenseur: FicheEntite, bonus_attaque: int = 0, _defense_ciblee: String = "classe_armure") -> ResultatAttaque:
-	var resultat := ResultatAttaque.new()
-	if defenseur == null or not defenseur.est_vivant():
-		resultat.valide = false
-		return resultat
-	var params := ParametresD100.new()
-	resultat.attaque = bonus_attaque
-	resultat.defense = valeur_defense(defenseur)
-	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
-	# Fix() du VBA : la troncature, pas l'arrondi
-	var val := int(float(resultat.attaque - resultat.defense + resultat.jet))
-	var issue := _issue_de_touche(val, 1.0, resultat.jet, params, 0, defenseur, null, null)
-	resultat.issue = issue.issue
-	return resultat
+## LE JET D'ATTAQUE D'UN PIÈGE N'EST PAS AU d100 : le groupe « Jet d'attaque » de `FichePiege` est
+## d20 seulement (`bonus_attaque`, `defense_ciblee` sont des nombres et des mots du d20). Un piège d100
+## qui ATTAQUE porte une `FichePiege.capacite_d100` — un pouvoir du classeur, résolu COMME UNE CAPACITÉ
+## (`resoudre_capacite` / `ActionsDeCombat.lancer_une_capacite`, voir `Piege.lancer_la_capacite_d100`) :
+## son jet de touche, sa valeur et son effet viennent de SES colonnes. La méthode du socle rend donc un
+## résultat NON VALIDE (voir `ReglesCombat.resoudre_attaque_du_piege`).
 
 
 ## Attaque de base (l'interface commune) — LA route d'une attaque qui ne déclare aucune capacité : ses
@@ -715,16 +698,15 @@ func jet_de_sauvegarde_d_effet(cible: FicheEntite, effet: EffetCapacite, difficu
 	return jet_de_sauvegarde(cible.get_stat_totale(nom), difficulte)
 
 
-## LA MARGE DE SÉCURITÉ du désamorçage : les MÊMES cinq points qu'en d20, traduits dans l'échelle du d100
-## (`VALEUR_D_UN_POINT`, 5 %, donc cinq points valent 25). Ce qui se mesure est de COMBIEN le dé a DÉPASSÉ le
-## seuil (`jet - total`). Voir `ReglesCombat.a_echoue_de_loin`.
+## L'ÉCART CRITIQUE du d100 : 25 points — les cinq points du d20 traduits dans l'échelle du pourcentage.
+## Ce qui se mesure est de COMBIEN le dé a DÉPASSÉ le seuil (`seuil − jet` négatif, voir
+## `ResultatCompetence.ecart`) : à 25 l'échec reste de justesse, à 26 il est cuisant. Voir
+## `ReglesCombat.a_echoue_de_loin`.
 const MARGE_DE_SECURITE: int = 25
 
 
-func a_echoue_de_loin(resultat: ResultatCompetence) -> bool:
-	if resultat == null or not resultat.valide:
-		return false
-	return not resultat.reussi and (resultat.jet - resultat.total) > MARGE_DE_SECURITE
+func get_ecart_critique() -> int:
+	return MARGE_DE_SECURITE
 
 
 ## Initiative d'un combattant : Agilité + RandomInt(1, Agilité maximale du combat / 2). L'agilité maximale
@@ -887,39 +869,44 @@ func _division(numerateur: float, denominateur: float) -> float:
 ## ==============================================================================
 ## TEST DE COMPÉTENCE (fouille, perception, crochetage) — modèle d100
 ## ==============================================================================
-## C'est ICI que le pourcentage a sa place : la fiche porte des BONUS de compétence (comme dans un jeu d20) et
-## ce système les convertit en seuil de pourcentage.
-##
-## Conversion : un point de bonus (ou de difficulté) vaut 5 %, la passerelle classique entre un d20 et un
-## d100. Un personnage moyen face à une difficulté égale à ses bonus joue donc à 50 %, et le seuil est borné
-## pour qu'un jet reste toujours possible. La caractéristique liée à la compétence vient de sa fiche
-## (`FicheCompetence.caracteristique`) : les fiches d100 déclarent l'Agilité, comme le classeur d'origine.
+## En d100 la caractéristique est prise comme un TOUT (aucun modificateur de caractéristique) :
+##   compétence totale = caractéristique (valeur brute) + bonus de compétence (champ + points + bonus)
+##   seuil (%)         = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95)
+## Le test ACTIF réussit en passant sous le seuil (1d100 ≤ seuil). Le check PASSIF est un jet DU MOTEUR
+## (automatique, invisible, sans bouton) qui ajoute BONUS_PASSIF au seuil :
+##   1d100 ≤ clamp(cible_d100 + BONUS_PASSIF + compétence totale − difficulté_d100, 5, 95)
 
-## Ce que vaut un point de bonus ou de difficulté, en pourcentage.
-const VALEUR_D_UN_POINT: int = 5
 const SEUIL_COMPETENCE_MIN: int = 5
 const SEUIL_COMPETENCE_MAX: int = 95
-## Le seuil du « check passif » : sans dé, on réussit si les chances sont au moins d'une sur deux.
+## Le bonus de SEUIL du check passif, en points de pourcentage : +20 (voir resoudre_competence).
+const BONUS_PASSIF: int = 20
+## La barre neutre des 50 % : le seuil où deux compétences égales ont une chance sur deux. Sert de
+## référence à ResultatCompetence.difficulte en d100.
 const SEUIL_PASSIF_NEUTRE: int = 50
 
 
 ## Seuil de réussite d'un test de compétence, en pourcentage.
-func seuil_competence(entite: FicheEntite, competence: String, difficulte: int) -> int:
+## Formule : clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95).
+func seuil_competence(entite: FicheEntite, competence: String,
+		cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> int:
 	if entite == null:
 		return SEUIL_COMPETENCE_MIN
-	var caracteristique := GameConstants.get_stat_caracteristique_competence(competence)
-	var apport := entite.get_bonus_competence(competence) + entite.get_modificateur(caracteristique)
 	return clampi(
-		SEUIL_PASSIF_NEUTRE + VALEUR_D_UN_POINT * (apport - difficulte),
+		cible_d100 + entite.get_total_competence(competence) - difficulte_d100,
 		SEUIL_COMPETENCE_MIN,
 		SEUIL_COMPETENCE_MAX
 	)
 
 
-## Le test de compétence du d100 : on réussit en passant SOUS le seuil (1d100 ≤ seuil), comme
-## pour un jet de sauvegarde. Le check passif ne lance rien : il réussit quand le seuil atteint
-## la barre des 50 %, c'est-à-dire quand le personnage est au moins à égalité avec la difficulté.
-func resoudre_competence(entite: FicheEntite, competence: String, difficulte: int, passif: bool = false) -> ResultatCompetence:
+## Le test de compétence du d100 : on réussit en passant SOUS le seuil (1d100 ≤ seuil). Le dé est lancé
+## aussi pour le CHECK PASSIF, que le MOTEUR joue tout seul (invisible, sans bouton) : le seuil y reçoit
+## le BONUS_PASSIF (+20), soit 1d100 ≤ clamp(cible_d100 + BONUS_PASSIF + compétence totale − difficulté_d100, 5, 95).
+##
+## L'écart critique se lit sur `ResultatCompetence.get_marge()` : `seuil − jet`, négatif sur un échec.
+func resoudre_competence(entite: FicheEntite, competence: String, _difficulte: int,
+		passif: bool = false, cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.competence = competence
 	resultat.actif = not passif
@@ -929,35 +916,49 @@ func resoudre_competence(entite: FicheEntite, competence: String, difficulte: in
 
 	var caracteristique := GameConstants.get_stat_caracteristique_competence(competence)
 	resultat.bonus = entite.get_bonus_competence(competence)
-	resultat.modificateur = entite.get_modificateur(caracteristique)
-	var seuil := seuil_competence(entite, competence, difficulte)
-	# `total` porte le seuil joué et `difficulte` la barre des 50 % : la marge dit donc si le
-	# personnage était au-dessus ou en dessous de l'égalité, ce qui est la seule chose qui
-	# compte pour un passif sans dé.
+	resultat.modificateur = entite.get_stat_totale(caracteristique)
+	var bonus_passif := BONUS_PASSIF if passif else 0
+	var seuil := seuil_competence(entite, competence, cible_d100 + bonus_passif, difficulte_d100)
 	resultat.total = seuil
 	resultat.difficulte = SEUIL_PASSIF_NEUTRE
-	if passif:
-		resultat.reussi = seuil >= SEUIL_PASSIF_NEUTRE
-		resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_PASSIF") % [seuil, difficulte]
-	else:
-		resultat.jet = DiceUtils.random_int(1, DICE_BASE)
-		resultat.reussi = resultat.jet <= seuil
-		resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_SINON") % [resultat.jet, seuil, difficulte]
+	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
+	resultat.reussi = resultat.jet <= seuil
+	resultat.ecart = seuil - resultat.jet
+	resultat.ecart_connu = true
+	resultat.detail = (
+		Traduction.texte_formate(
+			"REGLE_D100_COMPETENCE_TEXT_PASSIF_DE",
+			[resultat.jet, seuil, cible_d100, difficulte_d100, BONUS_PASSIF]
+		)
+		if passif else Traduction.texte_formate(
+			"REGLE_D100_COMPETENCE_TEXT_ACTIF",
+			[resultat.jet, seuil, cible_d100, difficulte_d100]
+		)
+	)
 	return resultat
 
 
-## Seuil de réussite d'une CARACTÉRISTIQUE PURE, en pourcentage — l'échelle de `seuil_competence`
-## (`VALEUR_D_UN_POINT` par point d'écart autour de l'égalité), mais SANS le bonus de compétence.
+## Le SCORE PASSIF STABLE du d100 (aucun dé) : la compétence totale (stat brute + compétence + bonus).
+## Voir ReglesCombat.get_score_passif.
+func get_score_passif(entite: FicheEntite, competence: String) -> int:
+	if entite == null:
+		return 0
+	return entite.get_total_competence(competence)
+
+
+## Seuil de réussite d'une CARACTÉRISTIQUE PURE, en pourcentage — la même formule que `seuil_competence`,
+## mais SANS le bonus de compétence : clamp(cible_d100 + caractéristique − difficulté_d100, 5, 95).
 ##
 ## LA CARACTÉRISTIQUE EST CELLE QU'ON TESTE, et non l'Agilité : une épreuve de FORCE se joue sur la Force.
 ## `FicheEntite.nom_stat_pour_ability` traduit, exactement comme pour le d20.
-func seuil_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> int:
+func seuil_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities,
+		cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> int:
 	var nom_stat := FicheEntite.nom_stat_pour_ability(caracteristique)
 	if entite == null or nom_stat.is_empty():
 		return SEUIL_COMPETENCE_MIN
-	var apport := entite.get_modificateur(nom_stat)
 	return clampi(
-		SEUIL_PASSIF_NEUTRE + VALEUR_D_UN_POINT * (apport - difficulte),
+		cible_d100 + entite.get_stat_totale(nom_stat) - difficulte_d100,
 		SEUIL_COMPETENCE_MIN,
 		SEUIL_COMPETENCE_MAX
 	)
@@ -969,7 +970,9 @@ func seuil_caracteristique(entite: FicheEntite, caracteristique: GameConstants.A
 ## Aucun effet de bord (voir ReglesD20.resoudre_caracteristique) ; `GameConstants.Abilities.NONE` rend un
 ## résultat INVALIDE plutôt que de jouer un dé pour rien.
 ## `total` porte le SEUIL et `difficulte` la barre des 50 %, comme dans `resoudre_competence`.
-func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, difficulte: int) -> ResultatCompetence:
+func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstants.Abilities, _difficulte: int,
+		cible_d100: int = ReglesCombat.CIBLE_D100_DEFAUT,
+		difficulte_d100: int = ReglesCombat.DIFFICULTE_D100_DEFAUT) -> ResultatCompetence:
 	var resultat := ResultatCompetence.new()
 	resultat.competence = FicheEntite.nom_stat_pour_ability(caracteristique)
 	resultat.actif = true
@@ -977,10 +980,15 @@ func resoudre_caracteristique(entite: FicheEntite, caracteristique: GameConstant
 	if entite == null or resultat.competence.is_empty():
 		resultat.valide = false
 		return resultat
-	resultat.modificateur = entite.get_modificateur(resultat.competence)
-	var seuil := seuil_caracteristique(entite, caracteristique, difficulte)
+	resultat.modificateur = entite.get_stat_totale(resultat.competence)
+	var seuil := seuil_caracteristique(entite, caracteristique, cible_d100, difficulte_d100)
 	resultat.total = seuil
 	resultat.jet = DiceUtils.random_int(1, DICE_BASE)
 	resultat.reussi = resultat.jet <= seuil
-	resultat.detail = Traduction.texte("REGLE_D100_COMPETENCE_TEXT_SINON") % [resultat.jet, seuil, difficulte]
+	resultat.ecart = seuil - resultat.jet
+	resultat.ecart_connu = true
+	resultat.detail = Traduction.texte_formate(
+		"REGLE_D100_COMPETENCE_TEXT_ACTIF",
+		[resultat.jet, seuil, cible_d100, difficulte_d100]
+	)
 	return resultat

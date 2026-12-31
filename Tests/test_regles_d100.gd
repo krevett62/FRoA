@@ -676,51 +676,94 @@ func test_absorption_d100() -> void:
 ## ==============================================================================
 
 func test_competence_d100() -> void:
-	_debut("Les bonus de compétence deviennent un seuil de pourcentage")
+	_debut("La compétence d100 : stat brute + compétence + bonus, en % contre une cible")
 
+	# La fiche lit le SYSTÈME DE LA PARTIE pour son total de compétence : on joue cet essai en d100.
+	var systeme_avant: GameConstants.SystemeRegles = GameState.systeme_de_regles
+	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
 	var regles := ReglesD100.new()
-	# Dextérité 10 (modificateur 0) : le bonus de compétence est alors le seul apport
+	# La caractéristique de la compétence se LIT au catalogue (elle dépend du dossier actif).
+	var stat := GameConstants.get_stat_caracteristique_competence("perception")
 	var perso := _creer_combattant("Ragnar", 0, 0)
-	perso.dexterite = 10
-	perso.perception = 5
+	perso.set(stat, 7)
+	perso.perception = 2
+	perso.rangs_competences["perception"] = 3
 
-	# Un point de bonus (ou de difficulté) vaut 5 % : à égalité avec la difficulté, on joue 50 %
-	_egal(regles.seuil_competence(perso, "perception", 5), 50, "À égalité : une chance sur deux")
-	_egal(regles.seuil_competence(perso, "perception", 0), 75, "Cinq points d'avance : 25 % de mieux")
-	_egal(regles.seuil_competence(perso, "perception", 8), 35, "Trois points de retard : 35 %")
+	# Compétence totale = stat base (valeur brute) + compétence (champ + points) + bonus.
+	_egal(perso.get_total_competence("perception"), 7 + 2 + 3, "Le total d'une compétence d100")
+	_egal(perso.get_bonus_competence("perception"), 2 + 3, "Le bonus de compétence porte le champ ET les points")
+	_egal(perso.get_modificateur(stat), Formules.modificateur(7), "Le modificateur d20 existe toujours (d20)")
+	_egal(perso.get_total_competence("perception"), 12, "Le modificateur d20 n'entre PAS dans le total d100")
+
+	# Seuil (%) = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95).
+	var cible := ReglesCombat.CIBLE_D100_DEFAUT
+	var difficulte := ReglesCombat.DIFFICULTE_D100_DEFAUT
 	_egal(
-		regles.seuil_competence(perso, "perception", 30), ReglesD100.SEUIL_COMPETENCE_MIN,
+		regles.seuil_competence(perso, "perception"), cible + 12 - difficulte,
+		"Sans paramètres : la cible et la difficulté par défaut"
+	)
+	_egal(regles.seuil_competence(perso, "perception", cible, 10), cible + 12 - 10, "La difficulté d100 retire du seuil")
+	_egal(
+		regles.seuil_competence(perso, "perception", cible, 200), ReglesD100.SEUIL_COMPETENCE_MIN,
 		"Un gros retard laisse malgré tout le plancher, pour qu'un jet reste possible"
 	)
-
 	var tres_doue := _creer_combattant("Doué", 0, 0)
-	tres_doue.dexterite = 10
-	tres_doue.perception = 100
+	tres_doue.set(stat, 100)
 	_egal(
-		regles.seuil_competence(tres_doue, "perception", 0), ReglesD100.SEUIL_COMPETENCE_MAX,
+		regles.seuil_competence(tres_doue, "perception"), ReglesD100.SEUIL_COMPETENCE_MAX,
 		"…et le plafond, pour que l'échec reste possible"
 	)
 
-	# Le CHECK PASSIF ne lance pas de dé : il réussit quand les chances sont au moins d'une sur deux
-	var passif := regles.resoudre_competence(perso, "perception", 5, true)
-	_verifier(passif.reussi, "Seuil de 50 % : le groupe remarque en marchant")
-	_egal(passif.jet, 0, "Un passif ne lance rien")
-	_egal(passif.total, 50, "Le seuil joué est annoncé")
+	# Le CHECK PASSIF est un jet DU MOTEUR : 1d100 ≤ clamp(cible_d100 + BONUS_PASSIF + compétence totale
+	# − difficulté_d100, 5, 95) ; le score stable qui classe le groupe reste get_score_passif.
+	var seuil_passif := regles.seuil_competence(perso, "perception", cible + ReglesD100.BONUS_PASSIF, difficulte)
+	var passif := regles.resoudre_competence(perso, "perception", 0, true, cible, difficulte)
+	_verifier(passif.jet >= 1 and passif.jet <= 100, "Le check passif lance un d100 (%d)" % passif.jet)
+	_egal(passif.total, seuil_passif, "Le seuil passif ajoute le bonus passif au seuil")
+	_egal(passif.reussi, passif.jet <= passif.total, "Le passif réussit en passant sous son seuil")
 	_verifier(not passif.actif, "…et il s'annonce comme passif")
-	_verifier(
-		not regles.resoudre_competence(perso, "perception", 6, true).reussi,
-		"À 45 %, en revanche, il ne remarque rien"
+	_verifier(passif.detail.contains("1d100"), "Le détail annonce le dé : %s" % passif.detail)
+	_egal(passif.get_marge(), passif.total - passif.jet, "La marge d100 est l'écart du seuil au jet")
+	_egal(
+		regles.get_score_passif(perso, "perception"), perso.get_total_competence("perception"),
+		"Le score passif stable d100 est la compétence totale"
 	)
 
 	# Le jet ACTIF passe SOUS le seuil, comme un jet de sauvegarde de ce système
-	var actif := regles.resoudre_competence(perso, "perception", 5)
+	var actif := regles.resoudre_competence(perso, "perception", 0, false, cible, 0)
 	_verifier(actif.jet >= 1 and actif.jet <= 100, "Le jet est un d100 (%d)" % actif.jet)
 	_egal(actif.reussi, actif.jet <= actif.total, "…et il réussit en passant sous le seuil")
 	_verifier(actif.detail.contains("1d100"), "Le détail annonce le jet : %s" % actif.detail)
-	_egal(actif.bonus, 5, "Le résultat porte le bonus de compétence joué")
-	_verifier(not regles.resoudre_competence(null, "perception", 5).valide, "Sans fiche, aucun test")
+	_egal(actif.get_marge(), actif.total - actif.jet, "La marge active aussi est seuil − jet")
+	_egal(actif.bonus, 5, "Le résultat porte le bonus de compétence joué (champ + points)")
+	_egal(actif.modificateur, 7, "…et la caractéristique BRUTE (pas son modificateur d20)")
+	_verifier(not regles.resoudre_competence(null, "perception", 0).valide, "Sans fiche, aucun test")
 
-	_fin("Les bonus de compétence deviennent un seuil de pourcentage")
+	# Une CARACTÉRISTIQUE PURE suit la même échelle, sans bonus de compétence.
+	_egal(
+		regles.resoudre_caracteristique(perso, GameConstants.Abilities.NONE, 0).valide, false,
+		"Abilité NONE : aucun test"
+	)
+	for candidat in [
+		GameConstants.Abilities.STRENGTH, GameConstants.Abilities.DEXTERITY,
+		GameConstants.Abilities.CONSTITUTION, GameConstants.Abilities.INTELLIGENCE,
+		GameConstants.Abilities.WISDOM, GameConstants.Abilities.AGILITY,
+		GameConstants.Abilities.MENTAL, GameConstants.Abilities.CHANCE
+	]:
+		if FicheEntite.nom_stat_pour_ability(candidat) != stat:
+			continue
+		_egal(
+			regles.seuil_caracteristique(perso, candidat), cible + 7,
+			"Une caractéristique pure : cible + valeur brute (%s)" % stat
+		)
+
+	# En d100, les POINTS comptent ; un degré de maîtrise (d20) ne compte pas.
+	perso.degres_competences["perception"] = 2.0
+	_egal(perso.get_total_competence("perception"), 12, "Un degré d'expertise ne compte pas en d100")
+	_egal(perso.get_marque_competence("perception"), "", "Pas de sigle de maîtrise en d100")
+
+	GameState.systeme_de_regles = systeme_avant
+	_fin("La compétence d100 : stat brute + compétence + bonus, en % contre une cible")
 
 
 ## ==============================================================================

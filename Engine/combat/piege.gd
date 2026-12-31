@@ -73,38 +73,108 @@ static func declencher(
 ## Les `effets_piege` d'une `FichePiege` sont des `EffetCapacite` : le vocabulaire des pouvoirs. Un
 ## piège en ressource applique donc ses effets comme un sort — sauvegarde de CHAQUE effet
 ## (`si_reussite` dit ce qu'un jet réussi annule ou réduit), dégâts mitigés par la résistance de la
-## victime, et l'état du piège.
+## victime, et l'état que porte l'effet (`statuts_infliges`).
 ##
 ## La règle elle-même est dans `ApplicationEffets` (un placeable s'en sert aussi via `Usage.utiliser`) ;
 ## la sauvegarde reste jugée par le système (`ReglesCombat.jet_de_sauvegarde_d_effet`).
+##
+## EN d100, une fiche qui porte une `FichePiege.capacite_d100` ne passe pas par là : elle résout cette
+## CAPACITÉ DU CLASSEUR comme un pouvoir (voir `lancer_la_capacite_d100`), qui porte à elle seule l'attaque
+## et l'effet. Le groupe « Jet d'attaque » de la fiche est d20 seulement.
 
-## Applique les effets d'un piège en ressource à qui le piège prend. Renvoie les phrases du journal.
+## Applique un piège en ressource à qui le piège prend. Renvoie les phrases du journal.
+## Le SYSTÈME décide de la voie : en d100 avec une `capacite_d100`, c'est elle ; sinon (d20, ou d100 sans
+## capacité), les `effets_piege` par `ApplicationEffets`, plus en d20 seulement le jet d'attaque éventuel.
 static func appliquer_les_effets(
 	case_piegee, membres: Array[FicheEntite], regles: ReglesCombat, declencheur: FicheEntite = null
 ) -> Array[String]:
 	var fiche := CaseDonjon.get_piege(case_piegee)
+	var systeme: ReglesCombat = regles if regles != null else GameState.get_regles()
+	var en_d100 := systeme is ReglesD100
+	var capacite_d100 := CaseDonjon.get_capacite_d100(case_piegee)
+	if en_d100 and capacite_d100 != null:
+		return lancer_la_capacite_d100(
+			case_piegee, membres, systeme as ReglesD100, capacite_d100, declencheur, fiche
+		)
 	return ApplicationEffets.appliquer(
 		CaseDonjon.get_effets(case_piegee),
 		get_cibles(case_piegee, membres, declencheur),
 		regles,
-		CaseDonjon.autorise_sauvegarde(case_piegee),
-		CaseDonjon.get_dd_sauvegarde(case_piegee),
-		fiche.statut_inflige if fiche != null else "",
+		# La sauvegarde est TOUJOURS ouverte du côté du piège : c'est CHAQUE EFFET qui dit s'il en a une
+		# (`EffetCapacite.sauvegarde` en d20, `stat_dd` en d100) et ce qu'un jet réussi change
+		# (`si_reussite`). Un effet qui n'en déclare pas n'en fait jouer aucune.
+		true,
+		# La difficulté de sauvegarde ne vient PAS du piège : la détection (`seuil_detection`) sert à le
+		# REPÉRER, c'est un autre jet. Chaque EFFET donne la sienne — `dd_fixe` s'il est écrit (il l'emporte,
+		# voir `ApplicationEffets`), sinon le DD par défaut d'un effet sans lanceur (d20 : `DD_BASE` ; d100 :
+		# le seuil par défaut du système). Un piège n'a ni lanceur ni capacité dont `get_dd` tirerait le reste.
+		EffetCapacite.dd_par_defaut_sans_lanceur(),
+		# Ni état ni niveau de piège : les états vivent dans les EFFETS (`EffetCapacite.statuts_infliges`),
+		# chacun avec ses chances, sa sauvegarde et son niveau (`EffetCapacite.niveau_effet`).
+		"",
 		fiche.nom if fiche != null else Traduction.texte("PIEGE_EFFETS_TEXT"),
-		fiche.save_type_d20 if fiche != null else GameConstants.TypeSauvegarde.AUCUNE,
-		fiche.save_ability_d100 if fiche != null else GameConstants.Abilities.NONE,
-		# Niveau d'effet du piège : un venin concentré pose le même état, plus fort. 0 = aucun niveau,
-		# le défaut.
-		fiche.niveau_effet if fiche != null else 0,
+		GameConstants.TypeSauvegarde.AUCUNE,
+		GameConstants.Abilities.NONE,
+		0,
 		# Un piège n'est pas une créature : ni lanceur, ni emplacement dépensé, ni équipe d'écran, ni
 		# capacité, ni contexte de combat d'armée (les cinq défauts de la porte).
 		null, 0, [], null, {},
-		# Le JET D'ATTAQUE du piège (voir `FichePiege.jet_attaque`) : un piège qui attaque au lieu de
-		# faire sauvegarder, à son bonus et contre la défense qu'il vise.
-		CaseDonjon.jet_attaque_du_piege(case_piegee),
+		# Le JET D'ATTAQUE du piège — EN d20 SEULEMENT (voir `FichePiege.jet_attaque`) : en d100 un piège qui
+		# attaque passe par sa `capacite_d100`, ce groupe n'y est pas lu.
+		not en_d100 and CaseDonjon.jet_attaque_du_piege(case_piegee),
 		CaseDonjon.get_bonus_attaque_du_piege(case_piegee),
 		CaseDonjon.get_defense_ciblee_du_piege(case_piegee)
 	)
+
+
+## Lance la CAPACITÉ d100 d'un piège (`FichePiege.capacite_d100`) sur qui le piège prend, COMME UN POUVOIR :
+## même porte qu'un sort lancé (`ActionsDeCombat.lancer_une_capacite`) — jet de touche, seuils, valeur,
+## élément, résistance, état, second jet. Le mécanisme n'est pas une créature : la source est neutre
+## (`source_neutre`), tout ce que le pouvoir vaut vient de SES COLONNES. Il ne paie ni coût ni emplacement
+## (`payer_le_cout` faux) et ne joue pas le son du lancement (`jouer_le_son` faux) : un piège a le sien
+## (`FichePiege.son`, joué par le donjon).
+static func lancer_la_capacite_d100(
+	case_piegee, membres: Array[FicheEntite], regles: ReglesD100, capacite: FicheCapacite,
+	declencheur: FicheEntite = null, fiche: FichePiege = null
+) -> Array[String]:
+	var logs: Array[String] = []
+	var cibles := get_cibles(case_piegee, membres, declencheur)
+	if regles == null or capacite == null or cibles.is_empty():
+		return logs
+	var rapport := ActionsDeCombat.lancer_une_capacite(
+		regles, source_neutre(fiche), capacite, cibles, 0, null, [],
+		{"payer_le_cout": false}, false
+	)
+	if not bool(rapport.get("valide", false)):
+		return logs
+	var nom_du_piege := capacite.nom
+	if fiche != null and not fiche.nom.strip_edges().is_empty():
+		nom_du_piege = fiche.nom
+	elif nom_du_piege.strip_edges().is_empty():
+		nom_du_piege = Traduction.texte("PIEGE_EFFETS_TEXT")
+	# Une cible que le pouvoir a RATÉE ne reçoit rien : le journal le dit, comme le raté d'un piège en d20
+	# (voir `ApplicationEffets` et `PIEGE_ATTAQUE_TEXT_RATE`). Le reste des phrases vient du pouvoir lui-même.
+	for detail in (rapport.get("par_cible", []) as Array):
+		var ligne: Dictionary = detail
+		var cible := ligne.get("cible") as FicheEntite
+		var coup := ligne.get("resultat") as ResultatAttaque
+		if coup != null and not bool(ligne.get("touche", true)):
+			logs.append(Traduction.texte_formate("PIEGE_ATTAQUE_TEXT_RATE", [
+				nom_du_piege,
+				cible.nom if cible != null else "",
+				JournalDeCombat.chiffres_du_coup(coup),
+				JournalDeCombat.phrase_de_l_issue(coup),
+			]))
+		for phrase in (ligne.get("phrases", []) as Array):
+			logs.append(str(phrase))
+	return logs
+
+
+## La SOURCE d'un piège qui lance une capacité d100 : le mécanisme n'est PERSONNE. La fabrique est commune
+## aux mécanismes (`ActionsDeCombat.source_neutre`) ; elle porte le nom du piège, que l'état posé cite comme
+## sa source.
+static func source_neutre(fiche: FichePiege = null) -> FicheEntite:
+	return ActionsDeCombat.source_neutre(fiche.nom if fiche != null else "")
 
 
 ## MALUS de difficulté du désamorçage : désamorcer demande de mettre les mains dedans, c'est donc
@@ -122,8 +192,9 @@ const COMPETENCE_DESAMORCAGE: String = "desamorcage"
 ##   reussi         : bool               — vrai si le mécanisme est neutralisé
 ##   resultat       : ResultatCompetence — le jet joué, null si rien n'a été joué
 ##   qui            : FicheEntite        — celui qui s'y est collé
-##   echoue_de_loin : bool               — vrai seulement si l'échec est CUISANT : un raté de cinq points
-##                                         ou moins (voir ReglesCombat.a_echoue_de_loin)
+##   echoue_de_loin : bool               — vrai seulement si l'échec est CUISANT : au-delà de l'écart
+##                                         critique du système, 5 pts en d20 / 25 en d100 (voir
+##                                         ReglesCombat.a_echoue_de_loin)
 ##   phrases        : Array[String]      — ce qu'on raconte au joueur
 ## CONTRAT : rien n'est écrit dans la partie ; c'est l'appelant qui déclenche le piège sur un échec
 ## cuisant, lui seul sachant qu'un piège ne repique qu'une fois.
@@ -149,13 +220,18 @@ static func desamorcer(case_piegee, membres: Array[FicheEntite], regles: ReglesC
 
 	# La difficulté vient de `CaseDonjon` : une `FichePiege` peut déclarer son propre seuil de
 	# désamorçage, un dictionnaire garde la règle détection + MALUS_DESAMORCAGE.
+	# En d20 la difficulté est `difficulte` ; en d100, ce sont la cible et la difficulté d100 de la case
+	# (voir CaseDonjon.get_cible_d100 / get_difficulte_d100) qui donnent le seuil.
 	var difficulte := CaseDonjon.get_seuil_desamorcage(case_piegee)
-	var verdict := regles.resoudre_competence(qui, COMPETENCE_DESAMORCAGE, difficulte)
+	var verdict := regles.resoudre_competence(
+		qui, COMPETENCE_DESAMORCAGE, difficulte, false,
+		CaseDonjon.get_cible_d100(case_piegee), CaseDonjon.get_difficulte_d100(case_piegee)
+	)
 	retour["resultat"] = verdict
 	retour["qui"] = qui
 	if verdict == null or not verdict.valide or not verdict.reussi:
 		# L'échec de justesse n'est pas un échec cuisant : le système en décide (voir
-		# ReglesCombat.a_echoue_de_loin — cinq points en d20), et l'appelant lit ce champ.
+		# ReglesCombat.a_echoue_de_loin — 5 points en d20, 25 en d100), et l'appelant lit ce champ.
 		retour["echoue_de_loin"] = regles.a_echoue_de_loin(verdict)
 		(retour["phrases"] as Array[String]).append(
 			Traduction.texte("PIEGE_DESAMORCER_TEXT_ACHARNE_MECANISME") % qui.nom

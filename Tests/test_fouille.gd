@@ -120,16 +120,24 @@ func test_test_de_competence_d20() -> void:
 		"Le désamorçage sur la Dextérité"
 	)
 
-	# Le CHECK PASSIF ne lance pas de dé : 10 + modificateur + bonus. Donc il est STABLE,
-	# et c'est ce qui permet à l'indice de ne pas apparaître une fois sur deux.
+	# Le CHECK PASSIF est un jet DU MOTEUR (invisible, sans bouton) : le d20 est lancé comme pour l'actif,
+	# 1d20 + modificateur + bonus contre le DD passif.
 	var passif := regles.resoudre_competence(perso, "perception", 15, true)
-	_egal(passif.jet, 0, "Un check passif ne lance aucun dé")
-	_egal(passif.total, ReglesD20.PRISE_PASSIVE + 5, "Score passif = 10 + Sagesse (0) + bonus (5)")
-	_verifier(passif.reussi, "15 de score passif atteint une difficulté de 15")
+	_verifier(passif.jet >= 1 and passif.jet <= ReglesD20.DE_TOUCHE, "Un check passif lance un d20 (%d)" % passif.jet)
+	_egal(
+		passif.total, passif.jet + perso.get_total_competence("perception"),
+		"Le total passif est le dé plus la compétence passive"
+	)
+	_egal(passif.reussi, passif.total >= 15, "…et il réussit en atteignant le DD passif")
 	_verifier(not passif.actif, "…et il s'annonce comme passif")
-
-	var trop_dur := regles.resoudre_competence(perso, "perception", 16, true)
-	_verifier(not trop_dur.reussi, "16, en revanche, est hors de portée")
+	_verifier(
+		passif.detail.contains("d20") and passif.detail.contains("passif"),
+		"Le détail montre le dé et le passif : %s" % passif.detail
+	)
+	_egal(
+		regles.get_score_competence(perso, "perception"), ReglesD20.PRISE_PASSIVE + 5,
+		"Le SCORE passif stable reste 10 + Sagesse (0) + bonus (5)"
+	)
 
 	# Le jet ACTIF : un dé s'ajoute. Avec un gros bonus il passe toujours, sans lui jamais.
 	var doue := _creer_perso("Doué", 30)
@@ -146,9 +154,18 @@ func test_test_de_competence_d20() -> void:
 	_verifier(not rate.reussi, "d20 (20 au mieux) + 0 ne peut pas atteindre 25")
 	_egal(rate.detail.is_empty(), false, "Même un échec a son détail : %s" % rate.detail)
 
-	# Une caractéristique élevée compte : Sagesse 20, c'est +5
+	# Une caractéristique élevée compte : Sagesse 20, c'est +5 — dans le score passif stable et dans le jet.
 	var sage := _creer_perso("Sage", 0, 0, 20)
-	_egal(regles.resoudre_competence(sage, "perception", 15, true).total, ReglesD20.PRISE_PASSIVE + 5, "Sagesse 20 = +5")
+	_egal(
+		regles.get_score_competence(sage, "perception"),
+		ReglesD20.PRISE_PASSIVE + Formules.modificateur(20),
+		"Sagesse 20 = +5 au score passif"
+	)
+	var sage_passif := regles.resoudre_competence(sage, "perception", 15, true)
+	_egal(
+		sage_passif.total, sage_passif.jet + Formules.modificateur(20),
+		"…et le jet passif ajoute le modificateur de Sagesse"
+	)
 
 	# La difficulté et la compétence sont recopiées dans le résultat, pour l'affichage
 	_egal(rate.competence, "perception", "Le résultat dit quelle compétence a été jouée")
@@ -215,31 +232,29 @@ func test_check_passif() -> void:
 	_debut("Le check passif donne un indice, et jamais la réponse")
 
 	var regles := ReglesD20.new()
-	var passage := _passage(15)
+	var passage := _passage(25)
 
-	# Sans dé, le résultat est STABLE : un groupe qui vaut 10 remarque, un groupe qui vaut 5 non.
-	# ⚠️⚠️ LE CHECK PASSIF SE JOUE SUR LA PERCEPTION (`Fouille.COMPETENCE_PASSIVE`), et sur le `seuil_passif`
-	# de la chose (`Fouille.get_seuil_passif`) : un dictionnaire sans `seuil_passif` garde sa difficulté.
+	# Le MOTEUR joue le check passif tout seul : 1d20 + perception contre le `seuil_passif` de la chose
+	# (`Fouille.get_seuil_passif`) — un dictionnaire sans `seuil_passif` garde sa difficulté de détection.
 	_egal(Fouille.get_seuil_passif(passage), Fouille.get_difficulte(passage),
 		"Un dictionnaire sans `seuil_passif` garde sa difficulté pour le check passif")
-	var doue := _groupe(5)
-	_egal(doue[0].get_bonus_competence(Fouille.COMPETENCE_PASSIVE), 5, "Le doué a 5 en perception")
+
+	# Le doué (+30 en perception) passe toujours 25 (d20 min 1 + 30), et c'est lui qui remporte le
+	# classement stable (score passif, sans dé).
+	var doue := _groupe(30)
+	_egal(doue[0].get_bonus_competence(Fouille.COMPETENCE_PASSIVE), 30, "Le doué a 30 en perception")
 	var premier := Fouille.indice(passage, doue, regles)
 	_verifier(premier.contains("Ragnar"), "L'indice nomme celui qui a remarqué : %s" % premier)
-	for i in range(20):
-		_egal(
-			Fouille.indice(passage, doue, regles), premier,
-			"Le check passif ne change pas d'un pas à l'autre"
-		)
 
+	# Un groupe sans perception ne peut pas atteindre 25 (d20 max 20) : aucun indice.
 	var aveugle := _groupe(0)
 	_egal(Fouille.indice(passage, aveugle, regles), "", "Un groupe sans perception passe à côté")
 
 	# Un SEUIL PASSIF plus doux que la détection : c'est lui qui décide, pas le DD de fouille.
-	passage["seuil_passif"] = 10
-	_egal(Fouille.get_seuil_passif(passage), 10, "Le `seuil_passif` écrit l'emporte sur la difficulté")
+	passage["seuil_passif"] = 1
+	_egal(Fouille.get_seuil_passif(passage), 1, "Le `seuil_passif` écrit l'emporte sur la difficulté")
 	_verifier(Fouille.indice(passage, aveugle, regles) != "",
-		"Avec un seuil passif de 10, une perception de 10 (sans bonus) remarque l'indice")
+		"Avec un seuil passif de 1, un d20 (1 au minimum) remarque toujours l'indice")
 
 	# L'indice dit qu'il y a quelque chose, jamais ce que c'est : c'est toute la différence
 	# avec la révélation.

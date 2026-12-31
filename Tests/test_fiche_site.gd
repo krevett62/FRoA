@@ -66,6 +66,29 @@ func _rendre_les_sauvegardes() -> void:
 ## 1. LES LIEUX DU PROJET
 ## ==============================================================================
 
+## Demande de l'auteur : le champ competence d'un lieu se CHOISIT dans la liste du catalogue (comme pour
+## FicheArtisanat et les événements de voyage), plus une case de texte libre où une faute de frappe ne se
+## verrait qu'en jeu.
+func test_le_menu_des_competences_d_un_lieu() -> void:
+	_debut("Le champ competence d'un lieu propose la liste du catalogue")
+	var site := FicheSite.new()
+	var script: Script = site.get_script()
+	_verifier(
+		script != null and str(script.source_code).begins_with("@tool"),
+		"FicheSite est @tool, sinon l'inspecteur n'appelle jamais son menu"
+	)
+	var attendu: Array[String] = []
+	for id in Competences.get_ids():
+		attendu.append(str(id))
+	_verifier(not attendu.is_empty(), "Le catalogue des compétences porte des entrées")
+	var propose := ""
+	for propriete in site.get_property_list():
+		if str(propriete.get("name", "")) == "competence":
+			propose = str(propriete.get("hint_string", ""))
+	_egal(propose, ",".join(attendu), "Le menu de competence propose exactement les compétences du catalogue")
+	_fin("Le champ competence d'un lieu propose la liste du catalogue")
+
+
 func test_sites_du_projet() -> void:
 	_debut("Les sites sont trouvés tout seuls")
 

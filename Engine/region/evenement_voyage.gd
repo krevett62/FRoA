@@ -13,10 +13,15 @@ extends Resource
 ##     `gain` ce que la réussite rapporte. Ils sont tirés par `Voyage.tirer_evenement_de_route_calme`.
 ## Une même fiche porte les deux vocabulaires ; une fiche d'un dossier n'utilise que le sien.
 ##
-## Les EFFETS réutilisent `EffetCapacite`, déjà appliqué hors combat par
-## `FicheEntite.appliquer_effet_hors_combat` (soins, dégâts, bénédictions, délivrance...) : un nouvel effet
+## Les EFFETS réutilisent `EffetCapacite` et sont appliqués PAR `ApplicationEffets`, comme ceux d'un piège
+## ou d'un placeable : sauvegarde de CHAQUE effet (`si_reussite`), dégâts mitigés par la résistance de la
+## cible, et l'état que l'effet porte (`statuts_infliges`, avec son niveau `niveau_effet`). Un nouvel effet
 ## utilisable en combat l'est donc aussi en voyage, sans rien coder. Le reste (l'or, les objets, le combat)
 ## est déclaré ici, en quelques champs.
+##
+## EN d100, une fiche qui porte une `capacite_d100` (voir le groupe « Effets sur la troupe ») résout cette
+## CAPACITÉ DU CLASSEUR comme un pouvoir, à la manière de `FichePiege.capacite_d100` : ses `effets` sont alors
+## laissés de côté. En d20, la capacité est ignorée et ce sont les `effets` qui parlent.
 ##
 ## La fréquence se règle par `poids`, comme les tables de rencontres du donjon.
 
@@ -25,8 +30,6 @@ extends Resource
 ## frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
-		"statut_inflige":
-			MenusDeLInspecteur.completer_le_menu(propriete, Statuts.get_ids_des_fichiers())
 		"competences":
 			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids())
 
@@ -50,6 +53,11 @@ func _validate_property(propriete: Dictionary) -> void:
 ## La difficulté à ÉGALER OU DÉPASSER (voir `ReglesCombat.resoudre_competence`). 0 = aucune difficulté
 ## imposée, mais il faut toujours une compétence non vide pour tenter.
 @export_range(0, 999) var dd: int = 0
+## EN d100 : la chance de base (%) du test et la difficulté qui la réduit.
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
+@export var cible_d100: int = 60
+## La difficulté d100 retirée au seuil (0 = aucune). Voir `cible_d100`.
+@export var difficulte_d100: int = 0
 ## Ce que la RÉUSSITE rapporte, au vocabulaire des gains de la route (voir `Voyage.appliquer_un_gain`) :
 ##   {"ressource": "camp", "formule": "1d3"}       → la réserve de la partie
 ##   {"objet": "potion_of_healing", "formule": "1"} → un objet du catalogue, PAR IDENTIFIANT
@@ -61,16 +69,15 @@ func _validate_property(propriete: Dictionary) -> void:
 ## Qui est touché : ALL = toute la troupe, ALLY/ENEMY = un seul membre au hasard.
 @export var cible: GameConstants.Target = GameConstants.Target.ALL
 ## Effets appliqués aux cibles (dégâts, soins, bénédictions...). Même ressource qu'en
-## combat : un effet créé pour une capacité marche ici sans rien coder de plus.
+## combat : un effet créé pour une capacité marche ici sans rien coder de plus. Un événement qui inflige
+## un ou plusieurs états les PORTE ICI, dans `EffetCapacite.statuts_infliges` (type `STATUT` pour un effet
+## qui ne fait que les poser) : chacun a ses chances, sa sauvegarde et son niveau (`EffetCapacite.niveau_effet`).
 @export var effets: Array[EffetCapacite] = []
-## État infligé aux cibles (identifiant du catalogue Statuts) : des guêpes empoisonnent, une chute fait
-## saigner. Même vocabulaire que FicheItem.statut_inflige et que les états qu'un effet de capacité pose. Il
-## se CHOISIT dans la liste du catalogue, que cette fiche demande à `Statuts.get_ids_des_fichiers()` dans
-## son `_validate_property` (voir `MenusDeLInspecteur`).
-@export var statut_inflige: String = ""
-## Niveau d'effet de cet état (voir EffetCapacite.formule_effective) : une nuée de guêpes plus nombreuse
-## empoisonne plus fort, avec le même état du catalogue. 0 = aucun niveau.
-@export var niveau_effet: int = 0
+## EN d100 : la CAPACITÉ DU CLASSEUR qui résout l'événement, comme un pouvoir — même porte que
+## `FichePiege.capacite_d100`. Elle gère à elle seule l'attaque, la valeur et ses effets (états compris) ;
+## les `effets` ci-dessus sont alors laissés de côté. Vide : l'événement retombe sur ses `effets`. En d20,
+## elle est ignorée.
+@export var capacite_d100: FicheCapacite = null
 
 @export_group("Or")
 ## Expression de dés gagnée, ex. "2d6". Vide : rien.
@@ -133,12 +140,15 @@ func get_resume() -> String:
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_PERTE_OBJET"))
 	if rencontre != null:
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_COMBAT"))
+	var a_un_libelle_d_effet := false
 	for effet in effets:
 		if effet != null:
-			morceaux.append(_nom_effet(effet))
-	if not statut_inflige.is_empty():
-		var nom_etat := Statuts.get_nom(statut_inflige) if Statuts.existe(statut_inflige) else statut_inflige
-		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_ETAT") % nom_etat)
+			var libelle := _nom_effet(effet)
+			if not libelle.is_empty():
+				morceaux.append(libelle)
+				a_un_libelle_d_effet = true
+	if capacite_d100 != null and not a_un_libelle_d_effet:
+		morceaux.append(capacite_d100.nom)
 	if morceaux.is_empty():
 		return Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_EFFET")
 	return ", ".join(morceaux)
@@ -175,6 +185,14 @@ static func _nom_effet(effet: EffetCapacite) -> String:
 		GameConstants.Effect.CURSE:
 			return _avec_la_cible(
 				Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_MALEDICTION"), effet.cible_stat)
+		GameConstants.Effect.STATUT:
+			# Un effet qui ne fait que poser des états : ce sont EUX qu'on nomme, pas un type.
+			var noms := PackedStringArray()
+			for id_etat in effet.statuts_infliges:
+				var nom_etat := Statuts.get_nom(id_etat) if Statuts.existe(id_etat) else str(id_etat)
+				if not nom_etat.is_empty():
+					noms.append(nom_etat)
+			return ", ".join(noms)
 		_: return Traduction.texte("VOYAGE_EVENEMENT_NOM_EFFET_TEXT_DISSIPATION")
 
 

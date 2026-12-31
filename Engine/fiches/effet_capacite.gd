@@ -211,9 +211,10 @@ extends Resource
 ## effet SEUL :
 ##   • la multiplication de SA formule (voir `formule_effective`) ;
 ##   • le NIVEAU de l'état qu'il pose lui-même (voir `statut_inflige`).
-## À 0 (le défaut), l'effet SUIT SON PORTEUR : le `niveau_effet` de la capacité, de l'objet, du piège, du
-## placeable ou de l'événement qui l'applique. Si personne n'annonce rien, il part à la BASE (niveau 1) : 0 et 1
-## valent la base une fois.
+## À 0 (le défaut), l'effet SUIT CE QUE LA SOURCE QUI L'APPLIQUE ANNONCE : le niveau d'état de la capacité ou
+## de l'objet (`get_niveau_de_l_etat`), le `niveau_effet_utilisation` d'un placeable, le `niveau_effet` d'un
+## événement de voyage. Un piège n'a plus de niveau à lui — chaque effet porte le sien. Si personne n'annonce
+## rien, il part à la BASE (niveau 1) : 0 et 1 valent la base une fois.
 @export var niveau_effet: int = 0
 
 ## La CUMULABILITÉ DE CET EFFET (voir GameConstants.Cumul) : quand deux sources touchent la MÊME valeur de
@@ -453,10 +454,10 @@ func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, _capacite: FicheCapacite
 	if dd_fixe > 0:
 		return dd_fixe
 	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
-		return ReglesD100.SEUIL_SAUVEGARDE_DEFAUT
+		return dd_par_defaut_sans_lanceur()
 	var slot := maxi(0, niveau_slot)
 	if lanceur == null:
-		return GameConstants.DD_BASE + slot
+		return dd_par_defaut_sans_lanceur() + slot
 	# Le SPÉCIFIQUE L'EMPORTE SUR LE GÉNÉRAL, dans cet ordre : la caractéristique de l'EFFET, puis celle de
 	# la FICHE du lanceur, puis celle de sa CLASSE — le cas normal, où rien n'est écrit et où un magicien
 	# lance donc à l'Intelligence sans qu'aucun de ses sorts ait à le répéter.
@@ -468,6 +469,17 @@ func get_dd(lanceur: FicheEntite, niveau_slot: int = 0, _capacite: FicheCapacite
 	if echelle.strip_edges().is_empty():
 		echelle = lanceur.get_scaling_dd()
 	return lanceur.get_dd_de_base(caracteristique, echelle) + slot
+
+
+## LA DIFFICULTÉ D'UN EFFET SANS LANCEUR — ni créature qui incante, ni capacité : un piège, un autel, une
+## dalle. `DD_BASE` en d20, le seuil de sauvegarde par défaut du d100 sinon. C'est ce que `get_dd` rend déjà
+## quand `dd_fixe` est 0 et que personne ne lance ; exposé à part pour qu'une source sans lanceur (un piège)
+## l'annonce comme défaut sans recopier de nombre, et sans jamais confondre ce DD avec sa difficulté à être
+## REPÉRÉ (voir `FichePiege.seuil_detection`).
+static func dd_par_defaut_sans_lanceur() -> int:
+	if GameState.get_systeme_de_regles() == GameConstants.SystemeRegles.D100:
+		return ReglesD100.SEUIL_SAUVEGARDE_DEFAUT
+	return GameConstants.DD_BASE
 
 
 ## Le pourcentage des dégâts d'ARME d'un effet `WEAPON_DAMAGE` : 300 = ×3, 50 = la moitié, 100 = les dégâts

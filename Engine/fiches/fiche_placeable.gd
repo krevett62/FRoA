@@ -78,6 +78,12 @@ func _validate_property(propriete: Dictionary) -> void:
 ## personnage sans bonus. Un placeable FERMÉ (un coffre pas encore ouvert) garde son indice pour le moment
 ## où on l'OUVRE.
 @export var seuil_passif: int = 10
+## EN d100 : la chance de base (%) et la difficulté qui la réduit, pour TOUS les tests de compétence que ce
+## placeable porte (détection, serrure, solidité, butin caché).
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
+@export var cible_d100: int = 60
+## La difficulté d100 retirée au seuil (0 = aucune). Voir `cible_d100`.
+@export var difficulte_d100: int = 0
 ## Ce que le groupe remarque sans rien révéler.
 @export_multiline var indice: String = ""
 ## Ce que l'inspection réussie apprend, et ce qui s'affiche quand le placeable est révélé.
@@ -131,7 +137,7 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var save_type_d20_utilisation: GameConstants.TypeSauvegarde = GameConstants.TypeSauvegarde.AUCUNE
 ## Le pendant d100 des deux champs ci-dessus (`NONE` = l'effet décide).
 @export var save_ability_d100_utilisation: GameConstants.Abilities = GameConstants.Abilities.NONE
-## Le niveau d'effet de l'usage, pendant de celui du piège (voir `FichePiege.niveau_effet`) : le même
+## Le niveau d'effet de l'usage, pendant de celui d'une capacité (voir `EffetCapacite.niveau_effet`) : le même
 ## état du catalogue, posé avec un niveau (une bénédiction plus forte, une malédiction qui pèse
 ## double).
 ## 0 veut dire « je ne dis rien » : c'est la valeur de tout l'existant.

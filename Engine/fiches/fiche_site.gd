@@ -1,3 +1,4 @@
+@tool
 class_name FicheSite
 extends Resource
 
@@ -10,6 +11,13 @@ extends Resource
 ##
 ## Une ville = un fichier .tres déposé dans res://Resources/Sites, trouvé tout seul par DefinitionsSites
 ## (comme les personnages de départ dans Resources/Characters).
+
+## Le menu de la compétence est calculé depuis `Competences` : la fiche est `@tool` pour que l'inspecteur
+## construise son instance et appelle cette fonction — sans quoi le champ resterait une case de texte où une
+## faute de frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
+func _validate_property(propriete: Dictionary) -> void:
+	if str(propriete.get("name", "")) == "competence":
+		MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids())
 
 @export_group("Identité")
 ## Identifiant stable : il sert aux sauvegardes et aux voyages entre sites
@@ -110,26 +118,34 @@ extends Resource
 # de bon (un mécanisme qui se brise, un gardien qu'on a réveillé).
 #
 ## LA COMPÉTENCE TESTÉE (« athletisme », « perception », « crochetage »… : voir
-## GameConstants.get_nom_competence). Renseignée, c'est ELLE qui est jouée, à la manière du système (d20 :
+## GameConstants.get_nom_competence), CHOISIE dans la liste du catalogue (menu de l'inspecteur, voir
+## `Competences.get_ids`). Renseignée, c'est ELLE qui est jouée, à la manière du système (d20 :
 ## modificateur de caractéristique et bonus de compétence ; d100 : seuil de pourcentage). Vide : c'est
 ## `caracteristique` qui décide.
 @export var competence: String = ""
 ## LA CARACTÉRISTIQUE TESTÉE, quand le lieu n'appelle pas de compétence : desceller une tombe est une affaire
-## de FORCE, pas d'athlétisme. `NONE` (le défaut) : aucune épreuve de ce côté.
+## de FORCE, pas d'athlétisme. `NONE` (le défaut) : aucune épreuve de ce côté. En d100, elle se teste comme
+## une compétence, mais avec la caractéristique BRUTE :
+## seuil = clamp(cible_d100 + stat brute − difficulté_d100, 5, 95) (voir ReglesD100.seuil_caracteristique).
 @export var caracteristique: GameConstants.Abilities = GameConstants.Abilities.NONE
 ## LA DIFFICULTÉ de l'épreuve (un DD en d20, un seuil en d100). 0 = PAS D'ÉPREUVE : le lieu se vit comme sans
 ## épreuve, même si une compétence ou une caractéristique traîne dans ses champs.
 @export var difficulte: int = 0
+## EN d100 : la chance de base (%) de l'épreuve et la difficulté qui la réduit (le d20 lit `difficulte`).
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
+@export var cible_d100: int = 60
+## La difficulté d100 retirée au seuil (0 = aucune). Voir `cible_d100`.
+@export var difficulte_d100: int = 0
 ## CE QUI ARRIVE À CELUI QUI ÉCHOUE — un `EvenementVoyage`, le vocabulaire de la route : ses `effets` (des
-## dégâts, un soin, une bénédiction), son `statut_inflige`, son or, ses objets. La fatigue s'écrit donc comme
-## une mésaventure de chemin, sans une règle de plus.
+## dégâts, un soin, une bénédiction, un état — porté par `EffetCapacite.statuts_infliges`), son or, ses objets.
+## La fatigue s'écrit donc comme une mésaventure de chemin, sans une règle de plus.
 ## Il est appliqué AU SEUL PERSONNAGE QUI A TENTÉ : `Voyage.appliquer_evenement` appelé sur une liste d'un
 ## seul membre (voir `PointInteret.tester`). Vide = l'échec ne coûte rien.
 @export var evenement_echec: EvenementVoyage
 ## CE QUI ARRIVE QUAND LE LIEU EST VÉCU : la RÉUSSITE de l'épreuve, ou la SIMPLE VISITE quand le lieu n'a pas
 ## d'épreuve (voir `FicheSite.a_un_test`). Le pendant exact de `evenement_echec` : un `EvenementVoyage`, avec
 ## tout son vocabulaire — son `nom` et son `texte` au journal, ses `effets` sur la troupe (soins, dégâts,
-## bénédiction), son `statut_inflige`, son `or_gain` / `or_perte`, ses `objet_gagne` / `perte_objet`, son `gain`
+## bénédiction, états portés par les effets), son `or_gain` / `or_perte`, ses `objet_gagne` / `perte_objet`, son `gain`
 ## de ressources (celui des événements de route calme), son `rencontre` (+ `surprise_possible`) et sa `musique`.
 ## Il est appliqué à la TROUPE (`Voyage.appliquer_evenement` : c'est la `cible` de l'événement, ALL / ALLY, qui
 ## trie qui est touché, comme sur la route).
@@ -413,9 +429,15 @@ func a_un_gain_aleatoire() -> bool:
 ## champs qui traînent à côté ; la compétence (si renseignée) ou la caractéristique dit seulement QUOI
 ## tester.
 func a_un_test() -> bool:
-	if difficulte <= 0:
+	var a_quelque_chose := (
+		not competence.strip_edges().is_empty() or caracteristique != GameConstants.Abilities.NONE
+	)
+	if not a_quelque_chose:
 		return false
-	return not competence.strip_edges().is_empty() or caracteristique != GameConstants.Abilities.NONE
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		return difficulte > 0
+	# En d100, la donnée porte sa cible en % (0 = aucune épreuve) et sa difficulté d100.
+	return cible_d100 > 0
 
 
 ## LE NOM DE CE QU'ON TESTE, tel qu'il se lit à l'écran : « Athlétisme », « Force ». Vide quand il n'y a rien

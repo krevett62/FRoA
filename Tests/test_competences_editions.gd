@@ -394,13 +394,14 @@ func test_hors_du_d20_rien_ne_bouge() -> void:
 	_debut("Aucun terme d'édition ne s'applique hors du d20")
 	var avant := GameState.systeme_de_regles
 
-	# Une fiche du d100 porte elle aussi une édition (sa valeur par défaut) : elle doit rester
-	# muette. C'est la garde de get_stat_totale, et ce test est là pour qu'elle ne saute pas.
+	# Une fiche du d100 porte elle aussi une édition (sa valeur par défaut) : le terme d'édition d20 ne
+	# s'applique pas. En d100, les compétences se paient en POINTS (rangs_competences), sans maîtrise.
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
 	var perso := _perso(GameConstants.Classes.WREN, GameConstants.EditionD20.EDITION_5, 5)
 	perso.degres_competences["perception"] = 2.0
+	_egal(perso.get_bonus_competence("perception"), 0, "En d100, un degré de maîtrise ne s'ajoute pas")
 	perso.rangs_competences["perception"] = 3
-	_egal(perso.get_bonus_competence("perception"), 0, "En d100, ni degré ni rang ne s'ajoutent")
+	_egal(perso.get_bonus_competence("perception"), 3, "…mais les POINTS investis comptent")
 
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D20
 	_egal(perso.get_bonus_competence("perception"), 6, "En d20, le degré d'expertise compte")
@@ -581,14 +582,22 @@ func test_le_bonus_affiche_est_celui_qu_on_jette() -> void:
 	_egal(perso.get_explication_competence("athletisme"), "FOR +4", "L'infobulle nomme la caractéristique")
 	_egal(perso.get_explication_competence("acrobaties"), "", "…et se tait quand elle n'apporte rien")
 
-	# ⭐ LE CONTRAT QUI COMPTE : ce nombre EST le total d'un test passif (« 10 + caractéristique +
-	# bonus »). S'ils divergeaient, la fiche annoncerait un chiffre que le jeu n'utilise pas.
+	# ⭐ LE CONTRAT QUI COMPTE : ce nombre EST le SCORE passif stable (« 10 + caractéristique +
+	# bonus ») qui classe les membres du groupe ; le check passif du moteur y ajoute son d20.
 	var regles := ReglesD20.new()
 	for id in FicheEntite.COMPETENCES_CONNUES:
-		var resultat := regles.resoudre_competence(perso, id, 15, true)
 		_egal(
-			resultat.total, 10 + perso.get_total_competence(id),
-			"Le test passif de « %s » vaut 10 + ce que la fiche affiche" % id
+			regles.get_score_competence(perso, id), ReglesD20.PRISE_PASSIVE + perso.get_total_competence(id),
+			"Le score passif de « %s » vaut 10 + ce que la fiche affiche" % id
+		)
+		var resultat := regles.resoudre_competence(perso, id, 15, true)
+		_verifier(
+			resultat.jet >= 1 and resultat.jet <= ReglesD20.DE_TOUCHE,
+			"Le check passif de « %s » lance un d20 (%d)" % [id, resultat.jet]
+		)
+		_egal(
+			resultat.total, resultat.jet + perso.get_total_competence(id),
+			"Le jet passif de « %s » ajoute le d20 à ce que la fiche affiche" % id
 		)
 
 	# Un degré s'AJOUTE à la caractéristique, sans jamais la remplacer. On le pose sur une
@@ -611,14 +620,36 @@ func test_le_bonus_affiche_est_celui_qu_on_jette() -> void:
 			"Le total additionne la caractéristique ET la part de la compétence, jamais l'une OU l'autre"
 		)
 
-	# …et en d100 rien ne change : la feuille du classeur donne le bonus d'un bloc, et le
-	# modificateur d'Agilité est commun à toutes les compétences (il s'ajoute au moment du jet, pas
-	# dans le champ). La fiche rend donc son champ tel quel, sans rien y ajouter.
+	# En d100, le total est « stat base + compétence + bonus » : la caractéristique est prise comme un
+	# TOUT (valeur brute, sans le modificateur d20) et les points investis comptent dans la compétence.
 	GameState.systeme_de_regles = GameConstants.SystemeRegles.D100
 	perso.perception = 5
-	_egal(perso.get_total_competence("perception"), 5, "En d100, la fiche rend son champ tel quel")
-	_egal(perso.get_total_competence("athletisme"), 0, "…sans y ajouter le modificateur de Force")
-	_egal(perso.get_explication_competence("perception"), "", "…et sans expliquer quoi que ce soit")
+	var stat_perception := GameConstants.get_stat_caracteristique_competence("perception")
+	var valeur_stat := perso.get_stat_totale(stat_perception)
+	_egal(
+		perso.get_total_competence("perception"), valeur_stat + 5,
+		"En d100, le total additionne la caractéristique (valeur brute) et la compétence"
+	)
+	perso.rangs_competences["perception"] = 2
+	_egal(
+		perso.get_total_competence("perception"), valeur_stat + 5 + 2,
+		"…et les points investis s'y ajoutent"
+	)
+	perso.degres_competences["perception"] = 2.0
+	_egal(
+		perso.get_total_competence("perception"), valeur_stat + 5 + 2,
+		"…mais pas un degré de maîtrise : il n'y a pas de maîtrise en d100"
+	)
+	_egal(
+		perso.get_total_competence("athletisme"),
+		perso.get_stat_totale(GameConstants.get_stat_caracteristique_competence("athletisme")),
+		"Sans champ ni point, une compétence d100 vaut la valeur brute de sa caractéristique"
+	)
+	_egal(
+		perso.get_explication_competence("perception"),
+		"%s %d" % [GameConstants.get_abrege_stat(stat_perception), valeur_stat],
+		"…et l'infobulle nomme la caractéristique et sa valeur brute"
+	)
 
 	GameState.systeme_de_regles = avant
 	_fin("Le bonus de compétence affiché comprend la caractéristique, et se jette tel quel")

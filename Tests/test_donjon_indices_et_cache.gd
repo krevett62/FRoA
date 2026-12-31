@@ -222,8 +222,9 @@ func test_l_indice_passif_du_piege_puis_du_placeable() -> void:
 	var titre := "Check passif : l'indice du piège d'abord, celui du placeable caché ensuite"
 	_debut(titre)
 	_isoler()
-	# Perception 0 et Sagesse 10 : perception passive de 10, juste le seuil par défaut des fiches.
-	var equipe := _une_equipe([_un_membre("Torpierre")])
+	# Perception 30 : le check passif (1d20 min 1 + 30) passe toujours un seuil de 10, et jamais un
+	# seuil de 99 (d20 max 20 + 30 = 50) — les issues sont donc certaines malgré le dé du moteur.
+	var equipe := _une_equipe([_un_membre("Torpierre", 0, 0, 30)])
 	var source := _ecrire_un_etage_source()
 	if source == null:
 		_vider_le_dossier_de_test()
@@ -269,7 +270,8 @@ func test_un_placeable_ferme_donne_son_indice_a_l_ouverture() -> void:
 	var titre := "Un placeable caché et fermé donne son indice à l'ouverture, pas avant"
 	_debut(titre)
 	_isoler()
-	var equipe := _une_equipe([_un_membre("Torpierre")])
+	# Perception 30 : le check passif (1d20 min 1 + 30) passe toujours le seuil 10 du coffre.
+	var equipe := _une_equipe([_un_membre("Torpierre", 0, 0, 30)])
 	var source := _ecrire_un_etage_source()
 	if source == null:
 		_vider_le_dossier_de_test()

@@ -32,6 +32,18 @@ const BONUS_DEGATS_DEUX_MAINS: float = 0.5
 ## modificateur de la caractéristique de l'arme légère.
 const BONUS_DEGATS_MAIN_SECONDAIRE: float = 0.5
 
+## Où l'équipe est envoyée quand on part en exploration :
+##   • une SCENE (le défaut) : on ouvre cet écran, l'équipe part de la ville — WORLDMAP pour jouer normalement ;
+##   • l'IDENTIFIANT D'UN LIEU (« cryptes_cendregarde », celui d'une FicheSite) : l'équipe y est TÉLÉPORTÉE d'un
+##     coup et l'écran du lieu s'ouvre — outil pour éprouver une zone précise sans y marcher.
+const LIEU_DE_DEPART: String = WORLDMAP
+
+## Le menu de debug, caché derrière cette constante. À `true`, la touche F10 ouvre une petite fenêtre par-dessus
+## n'importe quel écran — combat compris : la fiche de chaque membre de l'équipe active (on y écrit tout ce qu'une
+## fiche accepte) et le téléport de l'équipe vers n'importe quel lieu, ou sur la carte du monde.
+## C'est un outil de DÉVELOPPEMENT : à `false`, plus rien n'existe dans le jeu — ni touche, ni fenêtre.
+const DEBUG_ENABLED: bool = true
+
 ## Les avantages contre les peuples vivent sur les fiches : `EffetConditionnel`, une entrée par (condition + effets),
 ## portée par `FicheItem.effets_conditionnels` et `FicheCapacite.effets_conditionnels`, lue une seule fois par coup
 ## par `BonusConditionnels`. Le vocabulaire est race, classe, catégorie SRPG ; « fort / faible » est un champ de l'entrée.
@@ -295,6 +307,8 @@ const SURPRISE_DONJON_SEUIL_ENNEMIS: int = 90
 # L'ORDRE est celui des sections de `DescriptionAdversaire` : le premier seuil ouvre la première section, et ainsi
 # de suite. Ajouter une section demande donc un seuil ici, et réciproquement.
 const IDENTIFICATION_SEUILS: Array[String] = ["10 + niveau", "14 + niveau", "18 + niveau", "22 + niveau"]
+const IDENTIFICATION_SEUILS_D100: Array[String] = ["45", "30", "15", "0"]
+const IDENTIFICATION_DIFFICULTE_D100: Array[String] = ["3 * niveau", "5 * niveau", "8 * niveau", "10 * niveau"]
 
 ## L'équilibrage de l'identification, en quatre réglages :
 ##   • `IDENTIFICATION_SEUILS` (juste au-dessus) : les quatre DD, en formules citant `niveau` ;
@@ -431,7 +445,7 @@ const COULEUR_SEPARATEUR_LOG := Color(0.62, 0.62, 0.70)  # Gris clair  : les sé
 ##
 ## Le plateau ne sait pas encore finir un combat : il annonce la victoire et s'arrête là (ni butin, ni fuite, ni
 ## retour au donjon, ni écran de fin).
-const COMBAT_SUR_LE_PLATEAU: bool = true
+const COMBAT_SUR_LE_PLATEAU: bool = false
 
 ## Les trois façons de jouer un combat : l'écran d'origine, le plateau tactique et le STRATÉGIQUE — le style
 ## « Fire Emblem / Shining Force » : des unités par camp, sans les emplacements d'une rencontre, sur une carte.
@@ -954,20 +968,6 @@ const GROUPES_COMBINES: Dictionary = {
 #
 # Plus grand, la bulle s'élargit ; plus petit, elle monte en hauteur. Voir PopupFichePerso.
 const LARGEUR_INFO_BULLE: int = 100
-
-# Où l'équipe est envoyée quand on part en exploration :
-#
-#   • une SCENE (le défaut) : on ouvre cet écran, l'équipe part de la ville — WORLDMAP pour jouer normalement ;
-#   • l'IDENTIFIANT D'UN LIEU (« cryptes_cendregarde », celui d'une FicheSite) : l'équipe y est TÉLÉPORTÉE d'un
-#     coup et l'écran du lieu s'ouvre — outil pour éprouver une zone précise sans y marcher.
-const LIEU_DE_DEPART: String = WORLDMAP
-
-# Le menu de debug, caché derrière cette constante. À `true`, la touche F10 ouvre une petite fenêtre par-dessus
-# n'importe quel écran — combat compris : la fiche de chaque membre de l'équipe active (on y écrit tout ce qu'une
-# fiche accepte) et le téléport de l'équipe vers n'importe quel lieu, ou sur la carte du monde.
-#
-# C'est un outil de DÉVELOPPEMENT : à `false`, plus rien n'existe dans le jeu — ni touche, ni fenêtre.
-const DEBUG_ENABLED: bool = true
 
 # Les capacités qu'on ne peut pas lancer : MASQUÉES (le défaut), ou GRISÉES. Grisées, elles disent qu'elles
 # EXISTENT et que c'est le COÛT qui bloque — un sort de niveau 3 quand on n'a aucun emplacement de niveau 3.

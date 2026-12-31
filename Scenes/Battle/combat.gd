@@ -341,8 +341,9 @@ func initialiser_combat(joueurs: Array[FicheEntite], rencontre: Array[Dictionary
 	# Ce que l'équipe sait des créatures en face (voir Identification) : au début du combat, le meilleur
 	# membre tente un jet PAR CRÉATURE et la phrase part au journal. Le savoir est mémorisé pour la PARTIE
 	# (GameState.bestiaire) : un adversaire déjà reconnu ne redescend jamais.
-	# Quand l'identification est AUTOMATIQUE (d100, SRPG — voir `Identification.est_automatique`), la phrase
-	# est VIDE : on la lit quand même et c'est son VIDE qui décide, jamais l'absence de la clé.
+	# Quand l'identification est AUTOMATIQUE (le SRPG seul — voir `Identification.est_automatique`), la phrase
+	# est VIDE : on la lit quand même et c'est son VIDE qui décide, jamais l'absence de la clé. En d100, la
+	# troupe tente vraiment sa chance et la phrase parle comme en d20.
 	var connaissances := Identification.identifier_pour_le_combat(_get_tous_monstres_vivants(), equipe_joueurs)
 	for cle in connaissances:
 		var phrase := str(connaissances[cle]["texte"])

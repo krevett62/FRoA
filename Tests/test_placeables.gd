@@ -33,17 +33,25 @@ func test_le_piege_par_defaut() -> void:
 	_verifier(cache.est_cache(), "Un piège à seuil 15 est CACHÉ")
 	_verifier(cache.get_difficulte_desamorcage() == 15 + Piege.MALUS_DESAMORCAGE,
 		"Désamorçage = détection + malus = %d" % (15 + Piege.MALUS_DESAMORCAGE))
-	_verifier(cache.get_dd_sauvegarde() == 15, "Le DD de sauvegarde retombe sur la détection (15)")
 	cache.seuil_desamorcage = 25
 	_verifier(cache.get_difficulte_desamorcage() == 25, "Un seuil de désamorçage écrit l'emporte (25)")
-	cache.dd_sauvegarde = 18
-	_verifier(cache.get_dd_sauvegarde() == 18, "Un DD de sauvegarde écrit l'emporte (18)")
 	_verifier(cache.seuil_passif == 10,
 		"Le seuil du check passif est 10 par défaut (la perception passive d'un personnage sans bonus)")
 	_verifier(cache.cible == GameConstants.CiblagePiege.EQUIPE,
 		"Par défaut, le piège prend toute l'ÉQUIPE")
 	_verifier(cache.get("competence") == null,
 		"La compétence n'est plus un champ du piège : repérer et désamorcer ont leurs règles")
+	# ⚠️ NI sauvegarde NI état au niveau du piège : chaque EffetCapacite porte les siens, et le piège oppose la
+	# difficulté de sa DÉTECTION à la sauvegarde de ses effets (voir test_piege_jet_d_attaque).
+	for champ_retire in ["autorise_sauvegarde", "dd_sauvegarde", "save_type_d20", "save_ability_d100",
+			"statut_inflige", "niveau_effet"]:
+		_verifier(cache.get(champ_retire) == null,
+			"La fiche de piège n'a plus de champ « %s »" % champ_retire)
+	_verifier(not cache.has_method("get_dd_sauvegarde"),
+		"…ni de get_dd_sauvegarde : sauvegarde et DD de sauvegarde se lisent sur l'effet (dd_fixe) — la détection ne les règle pas")
+	_verifier(cache.capacite_d100 == null,
+		"Une fiche neuve ne porte aucune capacité d100 (le d100 retombe alors sur ses effets)")
+	_verifier(not cache.jet_attaque, "…ni de jet d'attaque (d20 seulement)")
 
 
 ## Les effets sont ceux des pouvoirs : des EffetCapacite, avec leur formule et leur sauvegarde.
@@ -97,11 +105,14 @@ func test_le_piege_porte_vient_de_sa_fiche() -> void:
 	dards.seuil_desamorcage = 22
 	dards.seuil_passif = 14
 	dards.indice = "Un déclic à peine audible."
-	dards.autorise_sauvegarde = true
-	dards.dd_sauvegarde = 16
-	dards.save_type_d20 = GameConstants.TypeSauvegarde.REFLEXE
-	dards.save_ability_d100 = GameConstants.Abilities.DEXTERITY
 	dards.cible = GameConstants.CiblagePiege.PREMIER
+	# La sauvegarde ET l'état sont ceux des EFFETS du piège (`EffetCapacite`), pas de la fiche du piège.
+	var effet_des_dards := EffetCapacite.new()
+	effet_des_dards.type = GameConstants.Effect.DAMAGE
+	effet_des_dards.formule = "1d4"
+	effet_des_dards.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet_des_dards.si_reussite = GameConstants.EffetSauvegarde.DEMI_DEGATS
+	dards.effets_piege.append(effet_des_dards)
 
 	var coffre := FichePlaceable.new()
 	_verifier(not coffre.a_un_piege(), "Un placeable sans piège n'en a pas")
@@ -117,12 +128,14 @@ func test_le_piege_porte_vient_de_sa_fiche() -> void:
 	var case_du_coffre := { "placeable": coffre }
 	_verifier(CaseDonjon.get_seuil_detection(case_du_coffre) == 20, "La détection vient de la FICHE (20)")
 	_verifier(CaseDonjon.get_seuil_desamorcage(case_du_coffre) == 22, "Le désamorçage aussi (22)")
-	_verifier(CaseDonjon.autorise_sauvegarde(case_du_coffre), "La sauvegarde : la fiche l'autorise")
-	_verifier(CaseDonjon.get_dd_sauvegarde(case_du_coffre) == 16, "DD 16, celui de la fiche")
-	_verifier(CaseDonjon.get_type_sauvegarde_d20(case_du_coffre) == GameConstants.TypeSauvegarde.REFLEXE,
-		"Type de sauvegarde d20 : RÉFLEXE, celui de la fiche")
-	_verifier(CaseDonjon.get_ability_d100(case_du_coffre) == GameConstants.Abilities.DEXTERITY,
-		"Caractéristique d100 : DEXTÉRITÉ, celle de la fiche")
+	_verifier(CaseDonjon.get_effets(case_du_coffre).size() == 1,
+		"Les effets viennent de la fiche du piège (un seul)")
+	_verifier(CaseDonjon.get_effets(case_du_coffre)[0].sauvegarde == GameConstants.TypeSauvegarde.REFLEXE,
+		"…et c'est l'EFFET qui déclare sa sauvegarde (RÉFLEXE)")
+	_verifier(CaseDonjon.get_effets(case_du_coffre)[0].si_reussite == GameConstants.EffetSauvegarde.DEMI_DEGATS,
+		"…et ce qu'un jet réussi change (demi-dégâts)")
+	_verifier(CaseDonjon.get_capacite_d100(case_du_coffre) == null,
+		"Aucune capacité d100 déclarée : le d100 retomberait sur les mêmes effets")
 	_verifier(CaseDonjon.get_cible(case_du_coffre) == GameConstants.CiblagePiege.PREMIER,
 		"La cible du piège vient aussi de la fiche")
 	_verifier(Fouille.get_seuil_passif(case_du_coffre) == 14, "Le seuil passif vient de la fiche")

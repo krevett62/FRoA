@@ -637,6 +637,28 @@ static func payer_le_cout_de_la_capacite(
 	return paiement
 
 
+## LA SOURCE NEUTRE d'une capacité lancée par un MÉCANISME (un piège, un événement de voyage) : le
+## mécanisme n'est PERSONNE. Une fiche neutre — toutes ses caractéristiques à ZÉRO, son niveau à 0 et aucun
+## point de vie — pour que rien ne s'AJOUTE aux colonnes de la capacité (`modificateur_touche`,
+## `modificateur_degats`, seuils) : elle n'a ni arme, ni caractéristique, ni maîtrise, et « morte » elle ne
+## déclenche ni riposte ni soin d'un lanceur. Son nom, que l'état posé cite comme sa source, est celui qu'on lui
+## donne (le nom du piège, de l'événement…).
+static func source_neutre(nom: String = "") -> FicheEntite:
+	var source := FicheEntite.new()
+	source.nom = nom
+	source.level = 0
+	source.pv_max = 0
+	source.pv_actuels = 0
+	for champ: String in [
+		"force", "dexterite", "constitution", "intelligence", "sagesse", "chance", "agilite", "mental",
+		"stat_9", "stat_10", "classe_armure",
+		"bonus_attaque", "bonus_degats", "bonus_magie", "bonus_classe_armure", "bonus_mdf",
+		"vigueur", "reflexe", "volonte", "mr",
+	]:
+		source.set(champ, 0)
+	return source
+
+
 static func lancer_une_capacite(
 	regles: ReglesCombat,
 	lanceur: FicheEntite,
@@ -651,7 +673,10 @@ static func lancer_une_capacite(
 	# Contexte du COMBAT D'ARMÉE (mode TACTIQUE), vide ailleurs : `payer_le_cout` (faux quand le
 	# paquet a déjà payé une fois), `niveau_slot_paye`, et les clés transmises à `ApplicationEffets`
 	# (`ignorer_sauvegardes`, `sauvegarde_imposee`, `facteur_degats`, `repartiteur_degats`).
-	contexte_armee: Dictionary = {}
+	contexte_armee: Dictionary = {},
+	# LE SON DU LANCEMENT : faux pour une source qui a LE SIEN — un piège (`FichePiege.son`) qui résout sa
+	# `capacite_d100` (voir `Piege.lancer_la_capacite_d100`) ne joue pas celui d'un sort.
+	jouer_le_son: bool = true
 ) -> Dictionary:
 	var rapport := {
 		"valide": false,
@@ -686,7 +711,8 @@ static func lancer_une_capacite(
 	if PatronsDeCapacite.executer(cap, lanceur, cibles_retenues, regles, rapport):
 		# Le patron a tout fait : le son de LANCEMENT de la capacité part quand même (`FicheCapacite.son`, sinon le
 		# générique de la configuration — voir `Son.jouer_le_son_de_cast`).
-		Son.jouer_le_son_de_cast(cap)
+		if jouer_le_son:
+			Son.jouer_le_son_de_cast(cap)
 		return rapport
 	# Le d100 passe par la même voie que le d20 : le classeur d100 range la valeur d'un pouvoir dans SES COLONNES
 	# (ReglesD100.resoudre_capacite), pas dans ses effets.
@@ -719,7 +745,8 @@ static func lancer_une_capacite(
 	# Le SON DE LANCEMENT de la capacité (le « cast », voir `FicheCapacite.son`, sinon le générique de la
 	# configuration) : le coût est payé et il y a une cible, le sort part donc réellement. Une capacité qui n'a rien
 	# coûté ni rien lancé (refus au-dessus) n'a rien sonné. Point unique pour les deux écrans de combat.
-	Son.jouer_le_son_de_cast(cap)
+	if jouer_le_son:
+		Son.jouer_le_son_de_cast(cap)
 
 	var phrases: Array[String] = []
 	var par_cible: Array[Dictionary] = []

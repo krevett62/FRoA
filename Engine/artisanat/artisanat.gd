@@ -337,7 +337,10 @@ static func tenter(fiche: FicheEntite, recette: FicheArtisanat, membres: Array =
 	var regles := GameState.get_regles()
 	var jet: ResultatCompetence = null
 	if regles != null:
-		jet = regles.resoudre_competence(fiche, get_competence(recette), int(recette.dd))
+		jet = regles.resoudre_competence(
+			fiche, get_competence(recette), int(recette.dd), false,
+			recette.cible_d100, recette.difficulte_d100
+		)
 	fabrication["jet"] = jet
 	fabrication["reussi"] = jet != null and jet.reussi
 

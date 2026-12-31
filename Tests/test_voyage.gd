@@ -383,45 +383,9 @@ func test_application_des_evenements() -> void:
 		var rencontre: Array[Dictionary] = guet["rencontre"].tirer_rencontre()
 		_verifier(not rencontre.is_empty(), "Sa table donne bien des monstres (%d groupe)" % rencontre.size())
 
-	# L'état infligé par un événement : même vocabulaire que les armes et les capacités.
-	# ⭐⭐⭐ DEUX CAS, ET TOUT TIENT À LA PRÉSENCE D'UN COMBAT (demande de l'auteur : « mes personnages se
-	# retrouvent tous avec des dégâts continus appliqués avant même le début du combat ») :
-	#   • l'embuscade ANNONCE un combat ⇒ elle ne pose RIEN sur la route : elle rend l'état à l'appelant
-	#     (clé `statut_du_combat`), et c'est l'entrée en combat qui le posera ;
-	#   • la pluie battante n'en annonce aucun ⇒ elle pose le sien tout de suite, sinon il ne serait jamais posé.
-	var bandits := _evenement("embuscade")
-	if bandits != null and not bandits.statut_inflige.is_empty():
-		var frais := _deux_guerriers()
-		var recit := Voyage.appliquer_evenement(bandits, frais)
-		_verifier(
-			not frais[0].a_le_statut(bandits.statut_inflige),
-			"L'embuscade ne pose pas « %s » sur la route : le combat n'a pas commencé" % bandits.statut_inflige
-		)
-		_egal(
-			str(recit["statut_du_combat"]),
-			bandits.statut_inflige,
-			"Elle le rend à l'appelant, qui le posera à l'entrée en combat"
-		)
-		# Et posé au bon moment — ce que fait l'écran dans _lancer_combat —, l'état est bien là.
-		frais[0].appliquer_statut(str(recit["statut_du_combat"]))
-		_verifier(
-			frais[0].a_le_statut(bandits.statut_inflige),
-			"Posé à l'entrée en combat, « %s » est bien sur le personnage" % bandits.statut_inflige
-		)
-
-	if pluie != null and not pluie.statut_inflige.is_empty():
-		var trempe := _deux_guerriers()
-		var raconte := Voyage.appliquer_evenement(pluie, trempe)
-		var nom_etat := Statuts.get_nom(pluie.statut_inflige)
-		var annonce := false
-		for ligne in raconte["logs"]:
-			if str(ligne).contains(nom_etat):
-				annonce = true
-		_verifier(
-			trempe[0].a_le_statut(pluie.statut_inflige),
-			"Sans combat, l'événement pose son état tout de suite (« %s »)" % pluie.statut_inflige
-		)
-		_verifier(annonce, "Le compte rendu l'annonce : %s" % str(raconte["logs"]))
+	# ⚠️ Les ÉTATS d'un événement vivent sur ses EFFETS (`EffetCapacite.statuts_infliges`), comme ceux d'un
+	# piège ; les deux cas (combat / sans combat) sont éprouvés sur des événements montés exprès dans
+	# Tests/test_voyage_et_evenements.gd — jamais sur la donnée d'un fichier du catalogue, qui a le droit de changer.
 
 	# Un événement nul ne casse rien
 	var rien := Voyage.appliquer_evenement(null, equipe)

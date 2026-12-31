@@ -42,6 +42,11 @@ func _validate_property(propriete: Dictionary) -> void:
 @export var niveau_requis: int = 0
 ## La difficulté du jet (`ReglesCombat.resoudre_competence`).
 @export var dd: int = 0
+## EN d100 : la chance de base (%) du jet et la difficulté qui la réduit (le d20 lit `dd`).
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
+@export var cible_d100: int = 60
+## La difficulté d100 retirée au seuil (0 = aucune). Voir `cible_d100`.
+@export var difficulte_d100: int = 0
 ## Le temps que ça prend, en heures de jeu (l'horloge avance d'autant, réussite ou échec).
 @export_range(0.0, 999.0, 0.25) var heures: float = 0.0
 

@@ -1946,7 +1946,7 @@ func distribuer_objet_trouve(objet: FicheItem, membres: Array[FicheEntite]) -> S
 ## temps et fatigue, ce qui s'y trouve s'y trouve — puis la partie s'écrit.
 ##
 ## Rend `{ "logs": Array[String], "combat": FicheRencontre|null, "surprise_possible": bool,
-## "fuite_possible": bool, "statut_du_combat": String }` — le même genre de compte rendu que
+## "fuite_possible": bool, "statut_du_combat": String, "statuts_du_combat": Array[String] }` — le même genre de compte rendu que
 ## `Voyage.appliquer_evenement` : c'est l'ÉCRAN qui journalise et qui propose le combat (voir
 ## worldmap._on_liaison_pressee). Un dictionnaire VIDE veut dire « on n'est pas passé ».
 ##
@@ -1973,6 +1973,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 	var logs: Array[String] = []
 	var combat: FicheRencontre = null
 	var statut: String = ""
+	var statuts_du_combat: Array[String] = []
 	# La surprise et la fuite du combat emprunté à un événement de la porte : elles appartiennent à
 	# l'événement (`EvenementVoyage.surprise_possible` / `fuite_possible`), pas à la fiche de rencontre.
 	var surprise: bool = true
@@ -2032,7 +2033,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		for evenement in liaison.evenements:
 			if evenement == null:
 				continue
-			var compte_rendu := Voyage.appliquer_evenement(evenement, membres)
+			var compte_rendu := Voyage.appliquer_evenement(evenement, membres, GameState.get_regles())
 			for ligne in compte_rendu["logs"]:
 				logs.append(ligne)
 			# L'OR ET LES OBJETS SONT RANGÉS ICI, PAR LE MOTEUR : une traversée de porte les perdait
@@ -2044,7 +2045,12 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 					logs.append(ligne_objet)
 			if compte_rendu["rencontre"] != null and combat == null and not membres.is_empty():
 				combat = compte_rendu["rencontre"]
+				statuts_du_combat.clear()
+				for id_etat in compte_rendu.get("statuts_du_combat", []):
+					statuts_du_combat.append(str(id_etat))
 				statut = str(compte_rendu.get("statut_du_combat", ""))
+				if statuts_du_combat.is_empty() and not statut.is_empty():
+					statuts_du_combat.append(statut)
 				surprise = bool(compte_rendu.get("surprise_possible", true))
 				fuite = bool(compte_rendu.get("fuite_possible", true))
 
@@ -2061,6 +2067,7 @@ func changer_de_region(liaison: LiaisonRegion) -> Dictionary:
 		"surprise_possible": surprise,
 		"fuite_possible": fuite,
 		"statut_du_combat": statut,
+		"statuts_du_combat": statuts_du_combat,
 	}
 
 

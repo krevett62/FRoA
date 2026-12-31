@@ -109,20 +109,20 @@ func _creer_ligne(entree: FicheCompetence) -> HBoxContainer:
 	ligne.add_child(marque)
 
 	var etat_ligne := {"total": total, "marque": marque, "de_classe": de_classe}
-	# La façon de payer dépend de l'ÉDITION DE LA FICHE, jamais de la partie : c'est elle qui dit si les
-	# compétences se paient en points (3e) ou se choisissent (4e et 5e).
-	match fiche.get_edition():
-		GameConstants.EditionD20.EDITION_3:
-			etat_ligne["moins"] = _creer_bouton_de_signe(ligne, id, -1)
-			etat_ligne["plus"] = _creer_bouton_de_signe(ligne, id, 1)
-		GameConstants.EditionD20.EDITION_4:
-			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EDITION_4"))
-		_:
-			# Cocher = MAÎTRISER. Et, quand la classe accorde des expertises, une seconde case les
-			# propose — sur les seules compétences déjà maîtrisées (voir _rafraichir).
-			etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_DEFAUT"))
-			if fiche.get_expertises_accordees() > 0:
-				etat_ligne["expertise"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EXPERTISES_ACCORDEES"), true)
+	# La façon de payer dépend du SYSTÈME et de l'ÉDITION DE LA FICHE : en d100 (et SRPG), toujours des
+	# POINTS (pas de maîtrise) ; en d20, la 3e paie en points, les 4e et 5e se choisissent (voir
+	# FicheEntite.utilise_des_points_de_competence).
+	if fiche.utilise_des_points_de_competence():
+		etat_ligne["moins"] = _creer_bouton_de_signe(ligne, id, -1)
+		etat_ligne["plus"] = _creer_bouton_de_signe(ligne, id, 1)
+	elif fiche.get_edition() == GameConstants.EditionD20.EDITION_4:
+		etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EDITION_4"))
+	else:
+		# Cocher = MAÎTRISER. Et, quand la classe accorde des expertises, une seconde case les
+		# propose — sur les seules compétences déjà maîtrisées (voir _rafraichir).
+		etat_ligne["case"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_DEFAUT"))
+		if fiche.get_expertises_accordees() > 0:
+			etat_ligne["expertise"] = _creer_case(ligne, id, Traduction.texte("COMPETENCES_LIGNE_TEXT_EXPERTISES_ACCORDEES"), true)
 
 	_lignes[id] = etat_ligne
 	return ligne
@@ -210,7 +210,13 @@ func _rafraichir() -> void:
 		# FicheEntite.get_total_competence). Un « Athlétisme +0 » en face d'une Force de 18 n'apprend rien.
 		var etiquette := ligne["total"] as Label
 		var total := fiche.get_total_competence(id)
-		etiquette.text = GameConstants.formater_modificateur(total)
+		# En d100 le total est une VALEUR brute (stat + compétence + bonus), sans signe ; en d20 c'est un
+		# modificateur signé (« +4 »).
+		etiquette.text = (
+			GameConstants.formater_modificateur(total)
+			if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20
+			else str(total)
+		)
 		# …et l'infobulle dit d'où vient la part de la caractéristique : sans elle, un « +4 » en face d'une
 		# case décochée surprendrait.
 		etiquette.tooltip_text = fiche.get_explication_competence(id)
@@ -278,10 +284,10 @@ func _ecrire_etat() -> void:
 	if def_classe == null:
 		_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_PERSONNAGE_CLASSE")
 		return
-	# C'est l'ÉDITION DE LA FICHE qui décide comment on paie, PAS ce que la classe déclare : une même liste
-	# de classe porte les DEUX façons de payer (les points de la 3e et le nombre de choix de la 4e/5e, voir
-	# `DefinitionClasse.competences_de_classe`), et c'est le personnage qui est en 3e ou en 5e.
-	if fiche.get_edition() == GameConstants.EditionD20.EDITION_3:
+	# C'est le SYSTÈME puis l'ÉDITION DE LA FICHE qui décident comment on paie, PAS ce que la classe déclare :
+	# en d100 (et SRPG), toujours des points (pas de maîtrise) ; en d20, la 3e paie en points et les 4e/5e
+	# choisissent des maîtrises (voir `FicheEntite.utilise_des_points_de_competence`).
+	if fiche.utilise_des_points_de_competence():
 		if def_classe.points_competences_par_niveau <= 0:
 			_etat.text = Traduction.texte("COMPETENCES_ETAT_TEXT_ENSEIGNE_AUCUN") % def_classe.nom
 			return

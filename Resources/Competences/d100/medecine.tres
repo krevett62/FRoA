@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FicheCompetence" format=3]
+[gd_resource type="Resource" script_class="FicheCompetence" format=3 uid="uid://db1x2ntv730i0"]
 
-[ext_resource type="Script" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
+[ext_resource type="Script" uid="uid://dltkwdy4uibb8" path="res://Engine/fiches/fiche_competence.gd" id="1_competence"]
 
 [resource]
 script = ExtResource("1_competence")
@@ -10,4 +10,4 @@ nom = "Médecine"
 usages = "Trouver des plantes médicinales en voyageant, et fabriquer des potions."
 ids = Array[String](["medecine"])
 ordre = 70
-caracteristique = "agilite"
+caracteristique = "mental"

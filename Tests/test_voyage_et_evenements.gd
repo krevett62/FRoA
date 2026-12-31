@@ -235,10 +235,9 @@ func test_la_trouvaille_se_range_dans_un_sac() -> void:
 ## ⚠️ Et la ligne « (5 tours) » annonce une DURÉE, pas un montant : le moteur ne retire pas un seul PV
 ## avant le premier tour de combat, et il en retire UN PAR TOUR ensuite.
 ##
-## ⭐⭐⭐ LE TEST MONTE SON PROPRE ÉVÉNEMENT, il ne lit pas celui de l'auteur : celui-ci a depuis VIDÉ
-## `statut_inflige` de son `embuscade.tres` — sa réponse au signalement, et la bonne : plus personne ne
-## reçoit « Dégâts continus » sur la route. Ses fichiers ont le droit de changer : ce qui ne change pas,
-## c'est la RÈGLE DU MOTEUR, et c'est elle qu'on éprouve ici.
+## ⭐⭐⭐ LE TEST MONTE SON PROPRE ÉVÉNEMENT, il ne lit pas celui de l'auteur : les états se portent désormais
+## par les EFFETS (`EffetCapacite.statuts_infliges`, `niveau_effet`), comme pour un piège. Ses fichiers ont le
+## droit de changer : ce qui ne change pas, c'est la RÈGLE DU MOTEUR, et c'est elle qu'on éprouve ici.
 func test_l_etat_d_une_embuscade_attend_le_combat() -> void:
 	_debut("L'état d'un événement qui annonce un combat attend le combat")
 	var rongeant := _etat_qui_ronge()
@@ -251,7 +250,9 @@ func test_l_etat_d_une_embuscade_attend_le_combat() -> void:
 	embuscade.id = "embuscade_de_test"
 	embuscade.nom = "Embuscade"
 	embuscade.texte = "Des silhouettes se dressent sur la crête, au bord du chemin."
-	embuscade.statut_inflige = rongeant.id
+	var effet_etat := _effet_d_etat(rongeant.id)
+	var effets_embuscade: Array[EffetCapacite] = [effet_etat]
+	embuscade.effets = effets_embuscade
 	embuscade.rencontre = FicheRencontre.new()
 	_verifier(embuscade.rencontre != null, "L'événement de test annonce bien un combat")
 
@@ -275,6 +276,9 @@ func test_l_etat_d_une_embuscade_attend_le_combat() -> void:
 		"…et le groupe ne porte AUCUN « %s » sur la route" % rongeant.nom
 	)
 	_egal(annonce, rongeant.id, "Le moteur le rend à l'appelant, qui le posera en combat")
+	var annonces: Array[String] = recit.get("statuts_du_combat", [] as Array[String])
+	_verifier(annonces.has(rongeant.id),
+		"…et la liste `statuts_du_combat` le porte aussi (%s)" % str(annonces))
 
 	# Ce que le tableau des membres montrerait : il n'y a rien à montrer.
 	var etats := PackedStringArray()
@@ -329,7 +333,9 @@ func test_un_evenement_sans_combat_pose_son_etat_tout_de_suite() -> void:
 	pluie.id = "pluie_de_test"
 	pluie.nom = "Pluie battante"
 	pluie.texte = "Une pluie glaciale s'abat sans prévenir."
-	pluie.statut_inflige = rongeant.id
+	var effet_etat := _effet_d_etat(rongeant.id)
+	var effets_pluie: Array[EffetCapacite] = [effet_etat]
+	pluie.effets = effets_pluie
 	pluie.rencontre = null
 	_verifier(pluie.rencontre == null, "L'événement de test n'annonce aucun combat")
 
@@ -347,8 +353,76 @@ func test_un_evenement_sans_combat_pose_son_etat_tout_de_suite() -> void:
 		"",
 		"…et rien n'est mis de côté pour un combat qui n'aura pas lieu"
 	)
+	var annonces: Array[String] = recit.get("statuts_du_combat", [] as Array[String])
+	_egal(annonces.size(), 0, "…ni dans la liste des états de combat")
 
 	_fin("Un événement sans combat pose son état tout de suite")
+
+
+## ⚠️ DEMANDE DE L'AUTEUR : les événements de voyage sont HARMONISÉS comme les pièges — leurs états et leur
+## niveau vivent sur leurs EFFETS (`EffetCapacite.statuts_infliges`, `niveau_effet`), plus sur la fiche. Un
+## état posé sur la route prend donc le NIVEAU de son effet ; et un effet qui porte à la fois des dégâts et un
+## état voit ses dégâts s'appliquer tout de suite, son état attendre le combat.
+func test_les_etats_d_un_evenement_passent_par_ses_effets() -> void:
+	_debut("Les états d'un événement passent par ses effets (niveau compris)")
+	var rongeant := _etat_qui_ronge()
+	_verifier(rongeant != null, "Le catalogue porte un état qui mord à chaque tour")
+	if rongeant == null:
+		_fin("Les états d'un événement passent par ses effets (niveau compris)")
+		return
+
+	var niveau := 3
+	var effet_etat := _effet_d_etat(rongeant.id)
+	effet_etat.niveau_effet = niveau
+	var evenement := EvenementVoyage.new()
+	evenement.id = "morsure_de_test"
+	evenement.nom = "Nuée de guêpes"
+	evenement.texte = "Des guêpes sortent des fourrés."
+	var effets: Array[EffetCapacite] = [effet_etat]
+	evenement.effets = effets
+	_verifier(evenement.get_resume().contains(rongeant.nom),
+		"Le résumé nomme l'état porté par l'effet : « %s »" % evenement.get_resume())
+
+	var pique := _membre("Guerrier1")
+	Voyage.appliquer_evenement(evenement, [pique])
+	_verifier(pique.a_le_statut(rongeant.id), "Sans combat, l'état de l'effet se pose tout de suite")
+	_verifier(not pique.etats_actifs.is_empty(), "…et il est inscrit sur la fiche")
+	if not pique.etats_actifs.is_empty():
+		var entree: Dictionary = pique.etats_actifs[0]
+		_egal(int(entree.get("niveau", -1)), niveau, "…au niveau que l'effet annonce")
+
+	# Un effet qui porte DES DÉGÂTS ET UN ÉTAT, dans un événement qui annonce un combat.
+	var mixte := EffetCapacite.new()
+	mixte.type = GameConstants.Effect.DAMAGE
+	mixte.cible_stat = GameConstants.EffectTarget.HP
+	mixte.formule = "50"
+	mixte.statuts_infliges = PackedStringArray([rongeant.id])
+	var embuscade := EvenementVoyage.new()
+	embuscade.id = "embuscade_mixte_de_test"
+	embuscade.nom = "Traquenard"
+	embuscade.texte = "Des flèches partent des arbres."
+	var effets_mixtes: Array[EffetCapacite] = [mixte]
+	embuscade.effets = effets_mixtes
+	embuscade.rencontre = FicheRencontre.new()
+	var victime := _membre("Guerrier1")
+	victime.pv_max = 200
+	victime.pv_actuels = 200
+	var recit := Voyage.appliquer_evenement(embuscade, [victime])
+	_verifier(victime.pv_actuels < 200, "Les dégâts de l'effet s'appliquent sur la route")
+	_verifier(not victime.a_le_statut(rongeant.id), "Mais l'état du même effet attend le combat")
+	var annonces: Array[String] = recit.get("statuts_du_combat", [] as Array[String])
+	_verifier(annonces.has(rongeant.id), "L'état est rendu dans statuts_du_combat (%s)" % str(annonces))
+	_egal(str(recit.get("statut_du_combat", "")), rongeant.id, "…et statut_du_combat porte le premier")
+
+	_fin("Les états d'un événement passent par ses effets (niveau compris)")
+
+
+## Un effet qui ne fait que POSER l'état donné, comme le porte un piège ou un événement harmonisé.
+func _effet_d_etat(id_etat: String) -> EffetCapacite:
+	var effet := EffetCapacite.new()
+	effet.type = GameConstants.Effect.STATUT
+	effet.statuts_infliges = PackedStringArray([id_etat])
+	return effet
 
 
 ## Un état du catalogue qui MORD à chaque tour — trouvé par sa PROPRIÉTÉ (un effet de dégâts qui déclenche

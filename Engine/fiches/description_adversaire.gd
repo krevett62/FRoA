@@ -7,7 +7,8 @@ extends RefCounted
 ## l'écran affichera ; ce qui n'est pas connu s'écrit « ??? ». Aucun dé n'est lancé ici : le jet vit dans
 ## `Identification`, et le rang en vient.
 ##
-## Les sections, dans l'ordre de `GameConstants.IDENTIFICATION_SEUILS` (qui porte les DD) :
+## Les sections, dans l'ordre des seuils (`GameConstants.IDENTIFICATION_SEUILS` en d20,
+## `IDENTIFICATION_SEUILS_D100` / `IDENTIFICATION_DIFFICULTE_D100` en d100) :
 ##   1. les CARACTÉRISTIQUES (le nom, lui, est le TITRE de la fiche) ;
 ##   2. les POINTS DE VIE — « hp: X/Y ou ??? / Y (si une seule partie découverte) » ;
 ##   3. les ATTAQUES & CAPACITÉS ;

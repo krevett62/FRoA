@@ -33,22 +33,23 @@ const COMPETENCE_FORCER: String = "athletisme"
 ## dépense reste à l'appelant.
 const MATERIEL_PAR_TENTATIVE: int = 1
 
-## Écart qui casse l'outil : un échec de PLUS de cinq points brise la tige dans la serrure (six points
-## d'écart cassent, cinq non). L'écart se lit sur le jet (`ResultatCompetence.get_marge()`, négatif quand
-## on manque) — en d100, c'est l'écart du seuil à sa barre : la règle vaut pour les deux systèmes.
+## Écart critique du d20 qui casse l'outil : un échec de PLUS de cinq points brise la tige dans la
+## serrure (six points d'écart cassent, cinq non). L'écart se lit sur le jet (`ResultatCompetence.get_marge()`,
+## négatif quand on manque) ; en d100 l'écart critique vaut 25 points (`ReglesD100.MARGE_DE_SECURITE`),
+## que l'appelant passe via `ReglesCombat.get_ecart_critique()`.
 const ECART_QUI_CASSE: int = 5
 
 
 ## Ce qu'une tentative consomme : RIEN quand la serrure cède ou que le raté reste petit, un matériel
-## quand le raté dépasse ECART_QUI_CASSE (l'outil casse).
+## quand le raté dépasse l'écart critique (l'outil casse).
 ##
 ## `marge` est la marge de réussite du jet (`get_marge()`) : négative sur un échec, et plus elle est
-## basse, plus le raté est gros. Sans elle (0), on ne casse rien — c'est l'appelant qui sait, et lui
-## seul.
-static func materiel_consomme(reussi: bool, marge: int = 0) -> int:
+## basse, plus le raté est gros. `ecart_critique` est celui du système (5 en d20, 25 en d100) ; sans lui
+## (défaut d20) ou sans marge (0), on ne casse rien — c'est l'appelant qui sait, et lui seul.
+static func materiel_consomme(reussi: bool, marge: int = 0, ecart_critique: int = ECART_QUI_CASSE) -> int:
 	if reussi:
 		return 0
-	if marge < -ECART_QUI_CASSE:
+	if marge < -ecart_critique:
 		return MATERIEL_PAR_TENTATIVE
 	return 0
 
@@ -77,6 +78,19 @@ static func get_competence(case_fermee) -> String:
 	return nommee if not nommee.is_empty() else COMPETENCE_DEFAUT
 
 
+## EN d100 : la chance de base (%) et la difficulté qui la réduit pour une serrure — le placeable d'abord
+## (ses propres `cible_d100` / `difficulte_d100`), sinon la case (voir CaseDonjon).
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95).
+static func get_cible_d100(case_fermee) -> int:
+	var placeable := CaseDonjon.get_placeable(case_fermee)
+	return placeable.cible_d100 if placeable != null else CaseDonjon.get_cible_d100(case_fermee)
+
+
+static func get_difficulte_d100(case_fermee) -> int:
+	var placeable := CaseDonjon.get_placeable(case_fermee)
+	return placeable.difficulte_d100 if placeable != null else CaseDonjon.get_difficulte_d100(case_fermee)
+
+
 ## Crocheter une serrure. Le spécialiste du groupe s'y colle (le meilleur score passif), le système de
 ## règles juge. Renvoie :
 ##   reussi   : bool               — vrai si la serrure cède
@@ -98,7 +112,10 @@ static func crocheter(case_fermee, membres: Array[FicheEntite], regles: ReglesCo
 	if qui == null:
 		return retour
 
-	var verdict := regles.resoudre_competence(qui, competence, get_difficulte(case_fermee))
+	var verdict := regles.resoudre_competence(
+		qui, competence, get_difficulte(case_fermee), false,
+		get_cible_d100(case_fermee), get_difficulte_d100(case_fermee)
+	)
 	retour["resultat"] = verdict
 	retour["qui"] = qui
 	if verdict == null or not verdict.valide or not verdict.reussi:
@@ -146,7 +163,10 @@ static func forcer(case_fermee, membres: Array[FicheEntite], regles: ReglesComba
 	if qui == null:
 		return retour
 
-	var verdict := regles.resoudre_competence(qui, COMPETENCE_FORCER, get_solidite(case_fermee))
+	var verdict := regles.resoudre_competence(
+		qui, COMPETENCE_FORCER, get_solidite(case_fermee), false,
+		get_cible_d100(case_fermee), get_difficulte_d100(case_fermee)
+	)
 	retour["resultat"] = verdict
 	retour["qui"] = qui
 	if verdict == null or not verdict.valide or not verdict.reussi:

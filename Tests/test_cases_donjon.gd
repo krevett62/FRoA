@@ -17,12 +17,17 @@ func _init() -> void:
 	test_le_piege_d_un_placeable_vient_de_sa_fiche()
 	test_la_ressource_prime_sur_l_ancienne_forme()
 	test_les_effets_d_un_piege_en_ressource()
+	test_le_dd_de_sauvegarde_vient_de_l_effet_pas_de_la_detection()
 
 func _verifier(condition: bool, message: String) -> void:
 	if condition:
 		print("  ✓ ", message)
 	else:
 		push_error("  ✗ " + message)
+
+
+func _egal(valeur: Variant, attendu: Variant, message: String) -> void:
+	_verifier(valeur == attendu, "%s (attendu : %s, obtenu : %s)" % [message, str(attendu), str(valeur)])
 
 
 ## ⚠️ LE TEST LE PLUS IMPORTANT : tout ce qui existe déjà doit rendre exactement la même chose.
@@ -70,10 +75,6 @@ func test_une_fiche_de_piege_se_lit_comme_une_case() -> void:
 	fiche.seuil_desamorcage = 25
 	fiche.seuil_passif = 12
 	fiche.indice = "Un mince rayon de lumière accroche du métal."
-	fiche.autorise_sauvegarde = true
-	fiche.dd_sauvegarde = 18
-	fiche.save_type_d20 = GameConstants.TypeSauvegarde.REFLEXE
-	fiche.save_ability_d100 = GameConstants.Abilities.DEXTERITY
 	fiche.cible = GameConstants.CiblagePiege.PREMIER
 	fiche.text_message = "Un cliquetis, puis les dards partent !"
 
@@ -93,11 +94,14 @@ func test_une_fiche_de_piege_se_lit_comme_une_case() -> void:
 		"Son indice est le sien (celui de la fiche, pas celui par défaut)")
 	_verifier(CaseDonjon.get_seuil_desamorcage(fiche) == 25,
 		"Son seuil de désamorçage est celui qu'elle déclare (25), pas 15 + malus")
-	_verifier(CaseDonjon.get_dd_sauvegarde(fiche) == 18, "Son DD de sauvegarde est 18")
-	_verifier(CaseDonjon.get_type_sauvegarde_d20(fiche) == GameConstants.TypeSauvegarde.REFLEXE,
-		"Son type de sauvegarde d20 est RÉFLEXE")
-	_verifier(CaseDonjon.get_ability_d100(fiche) == GameConstants.Abilities.DEXTERITY,
-		"Sa caractéristique d100 est la Dextérité")
+	# ⚠️ La sauvegarde et l'état n'habitent PLUS la fiche du piège : chaque EffetCapacite porte les siens
+	# (voir test_placeables), et le piège oppose la difficulté de sa DÉTECTION à la sauvegarde de ses effets.
+	for champ_retire in ["autorise_sauvegarde", "dd_sauvegarde", "save_type_d20", "save_ability_d100",
+			"statut_inflige", "niveau_effet"]:
+		_verifier(fiche.get(champ_retire) == null,
+			"La fiche de piège n'a plus de champ « %s »" % champ_retire)
+	_verifier(CaseDonjon.get_capacite_d100(fiche) == null,
+		"Sans capacité d100 déclarée, la case n'en lit aucune (le d20 l'ignore de toute façon)")
 	_verifier(CaseDonjon.get_cible(fiche) == GameConstants.CiblagePiege.PREMIER,
 		"…et son ciblage est celui qu'elle déclare (PREMIER)")
 	_verifier(CaseDonjon.get_effets(fiche).size() == 1, "Elle porte un effet (le vocabulaire des pouvoirs)")
@@ -189,8 +193,6 @@ func test_un_placeable_serrure() -> void:
 func test_le_piege_d_un_placeable_vient_de_sa_fiche() -> void:
 	var dards := FichePiege.new()
 	dards.seuil_detection = 20
-	dards.autorise_sauvegarde = true
-	dards.dd_sauvegarde = 16
 
 	var coffre := FichePlaceable.new()
 	coffre.id = "coffre_piege"
@@ -205,8 +207,8 @@ func test_le_piege_d_un_placeable_vient_de_sa_fiche() -> void:
 		"La détection est celle de la FICHE du piège (20)")
 	_verifier(CaseDonjon.get_seuil_desamorcage(case_coffre) == 20 + Piege.MALUS_DESAMORCAGE,
 		"…et le désamorçage suit ce seuil-là")
-	_verifier(CaseDonjon.autorise_sauvegarde(case_coffre), "La fiche autorise la sauvegarde")
-	_verifier(CaseDonjon.get_dd_sauvegarde(case_coffre) == 16, "…avec son DD de 16")
+	_verifier(CaseDonjon.get_capacite_d100(case_coffre) == null,
+		"Le coffre piégé n'a pas de capacité d100 déclarée (le d20 l'ignorerait de toute façon)")
 	_verifier(CaseDonjon.get_message(case_coffre) == "Le couvercle cède : un ressort claque !",
 		"Le texte du placeable l'emporte sur celui du piège")
 	# La fiche du piège est la SEULE source : la changer change la case, sans rien recopier ailleurs.
@@ -240,15 +242,23 @@ func test_les_effets_d_un_piege_en_ressource() -> void:
 		push_error("  ✗ Aucun système de règles disponible (GameState.get_regles)")
 		return
 
+	# Un identifiant d'état PRIS AU CATALOGUE (jamais écrit en dur : la donnée peut changer).
+	var ids := Statuts.get_ids_des_fichiers()
+	if ids.is_empty():
+		push_error("  ✗ Aucun état du catalogue pour éprouver le piège")
+		return
+	var statut := str(ids[0])
+
 	var effet := EffetCapacite.new()
 	effet.type = GameConstants.Effect.DAMAGE
 	effet.formule = "2d6"
 	effet.type_degats = GameConstants.TypeDegats.PERFORANT
+	# ⚠️ L'ÉTAT VIT SUR L'EFFET (`statuts_infliges`), plus sur la fiche du piège.
+	effet.statuts_infliges = PackedStringArray([statut])
 
 	var dards := FichePiege.new()
 	dards.nom = "Dards empoisonnés"
 	dards.seuil_detection = 15
-	dards.statut_inflige = "poison"
 	dards.effets_piege.append(effet)
 
 	var equipe := _deux_membres()
@@ -262,18 +272,19 @@ func test_les_effets_d_un_piege_en_ressource() -> void:
 	_verifier(apres < avant, "Un piège en ressource BLESSE vraiment (%d → %d PV au total)" % [avant, apres])
 	_verifier(recit.size() >= 3, "…et il le raconte (%d phrases)" % recit.size())
 	for m in equipe:
-		_verifier(m.a_le_statut("poison"), "%s est empoisonné" % m.nom)
+		_verifier(m.a_le_statut(statut), "%s reçoit l'état porté par l'effet" % m.nom)
 
-	# LA SAUVEGARDE RÉUSSIE : seuil 0, donc impossible à rater — et `si_reussite` décide de tout.
+	# LA SAUVEGARDE RÉUSSIE : un DD de 1 sur l'EFFET, donc impossible à rater — et `si_reussite` décide de tout.
 	var evitable := FichePiege.new()
 	evitable.nom = "Dalle à retardement"
-	evitable.autorise_sauvegarde = true
 	var souffle := EffetCapacite.new()
 	souffle.type = GameConstants.Effect.DAMAGE
 	souffle.formule = "2d6"
 	# ⚠️ Sans `sauvegarde` déclarée sur l'effet, AUCUN jet n'est joué : c'est la règle du d20.
 	souffle.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
 	souffle.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	# Le DD de sauvegarde est celui de l'EFFET (`dd_fixe`), pas la détection du piège.
+	souffle.dd_fixe = 1
 	evitable.effets_piege.append(souffle)
 	var saufs := _deux_membres()
 	Piege.declencher(evitable, saufs, regles)
@@ -283,12 +294,12 @@ func test_les_effets_d_un_piege_en_ressource() -> void:
 	# LA DEMI-MESURE : les dégâts passent, mais réduits de moitié.
 	var amorti := FichePiege.new()
 	amorti.nom = "Souffle amorti"
-	amorti.autorise_sauvegarde = true
 	var partiel := EffetCapacite.new()
 	partiel.type = GameConstants.Effect.DAMAGE
 	partiel.formule = "4"
 	partiel.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
 	partiel.si_reussite = GameConstants.EffetSauvegarde.DEMI_DEGATS
+	partiel.dd_fixe = 1
 	amorti.effets_piege.append(partiel)
 	var amortis := _deux_membres()
 	Piege.declencher(amorti, amortis, regles)
@@ -302,6 +313,63 @@ func test_les_effets_d_un_piege_en_ressource() -> void:
 	_verifier(vieux[0].pv_actuels == 56, "Un dictionnaire garde son ancien chemin (60 → %d PV)" % vieux[0].pv_actuels)
 	# 1 message + 1 phrase de dégâts PAR MEMBRE (le piège prend toute la troupe) : 3.
 	_verifier(recit_ancien.size() == 3, "…et ses phrases d'avant (%d : le message et les deux victimes)" % recit_ancien.size())
+
+
+## ⭐⭐⭐ LA DÉTECTION ET LE DD DE SAUVEGARDE SONT DEUX CHOSES : repérer un piège (Investigation contre
+## `seuil_detection`) ne dit RIEN de la difficulté pour résister à ses effets. Le DD de sauvegarde est celui
+## de l'EFFET (`EffetCapacite.dd_fixe`) ; à défaut, celui par défaut d'un effet sans lanceur. Jamais la
+## détection.
+func test_le_dd_de_sauvegarde_vient_de_l_effet_pas_de_la_detection() -> void:
+	var regles := GameState.get_regles()
+	if regles == null:
+		push_error("  ✗ Aucun système de règles disponible (GameState.get_regles)")
+		return
+
+	# 1) Un piège FACILE À REPÉRER (seuil 1) dont l'effet écrit un DD impossible à atteindre (1000) : la
+	#    sauvegarde RATE, les dégâts passent — la détection de 1 n'a pas servi de DD.
+	var piege_facile := FichePiege.new()
+	piege_facile.nom = "Dalle facile à voir"
+	piege_facile.seuil_detection = 1
+	var effet_fort := EffetCapacite.new()
+	effet_fort.type = GameConstants.Effect.DAMAGE
+	effet_fort.formule = "4"
+	effet_fort.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet_fort.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	effet_fort.dd_fixe = 1000
+	piege_facile.effets_piege.append(effet_fort)
+	var rates := _deux_membres()
+	Piege.declencher(piege_facile, rates, regles)
+	for membre in rates:
+		_egal(60 - membre.pv_actuels, 4,
+			"%s encaisse tout : la sauvegarde se joue contre les 1000 de l'EFFET, pas contre la détection (1)"
+			% membre.nom)
+
+	# 2) Un piège DIFFICILE À REPÉRER (seuil 99) dont l'effet écrit un DD de 1 : la sauvegarde RÉUSSIT et
+	#    l'effet est annulé — la détection de 99 n'a pas rendu la sauvegarde plus dure.
+	var piege_coree := FichePiege.new()
+	piege_coree.nom = "Dalle bien cachée"
+	piege_coree.seuil_detection = 99
+	var effet_doux := EffetCapacite.new()
+	effet_doux.type = GameConstants.Effect.DAMAGE
+	effet_doux.formule = "4"
+	effet_doux.sauvegarde = GameConstants.TypeSauvegarde.REFLEXE
+	effet_doux.si_reussite = GameConstants.EffetSauvegarde.ANNULE
+	effet_doux.dd_fixe = 1
+	piege_coree.effets_piege.append(effet_doux)
+	var sauves := _deux_membres()
+	Piege.declencher(piege_coree, sauves, regles)
+	for membre in sauves:
+		_egal(membre.pv_actuels, 60,
+			"%s réussit sa sauvegarde contre le DD de 1 de l'effet, malgré une détection de 99" % membre.nom)
+
+	# 3) Sans `dd_fixe`, le DD est celui des règles pour un effet SANS lanceur (jamais la détection).
+	var attendu := GameConstants.DD_BASE
+	if regles is ReglesD100:
+		attendu = ReglesD100.SEUIL_SAUVEGARDE_DEFAUT
+	_egal(EffetCapacite.dd_par_defaut_sans_lanceur(), attendu,
+		"Sans dd_fixe, un effet sans lanceur se joue au DD par défaut du système")
+	var nu := EffetCapacite.new()
+	_egal(nu.get_dd(null), attendu, "…et c'est ce que get_dd(null) annonce")
 
 
 ## Deux membres vivants, pour que la troupe visée soit crédible.

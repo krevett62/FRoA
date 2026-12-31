@@ -40,10 +40,14 @@ static func get_cibles(cible: GameConstants.Target, membres: Array[FicheEntite])
 ## Applique une liste d'effets à des cibles DÉJÀ désignées, puis l'état éventuel de la source.
 ## Renvoie les phrases du journal, dans l'ordre où les choses se sont produites.
 ##
-## `autorise_sauvegarde` et `dd_sauvegarde` viennent de la SOURCE (le piège, le placeable) ; une source
-## qui n'autorise pas de jet n'en fait jouer aucun. `statut` est l'état qu'elle inflige, `nom_source` le
-## nom lu dans le journal. `type_d20` / `ability_d100` n'imposent un type de sauvegarde que s'ils sont
-## renseignés : `AUCUNE` / `NONE` veut dire « je ne dis rien » et l'effet décide.
+## `autorise_sauvegarde` et `dd_sauvegarde` viennent de la SOURCE (le placeable, la statue) ; une source
+## qui n'autorise pas de jet n'en fait jouer aucun — un PIÈGE passe `true`, et la difficulté de sauvegarde
+## est celle de CHAQUE EFFET (`dd_fixe` s'il est écrit, sinon le DD par défaut sans lanceur : voir
+## `EffetCapacite.get_dd`), jamais la sienne de DÉTECTION (`FichePiege.seuil_detection` sert à REPÉRER le
+## piège, pas à résister à ses effets). `statut` est l'état que la source inflige (un piège n'en porte plus
+## au niveau du piège : ses effets le portent), `nom_source` le nom lu dans le journal. `type_d20` /
+## `ability_d100` n'imposent un type de sauvegarde que s'ils sont renseignés : `AUCUNE` / `NONE` veut dire
+## « je ne dis rien » et l'effet décide.
 ## Un `lanceur` change la valeur des effets : la formule monte avec SON niveau et l'emplacement dépensé,
 ## et la caractéristique qu'elle nomme (« 1d6 + Force ») est la sienne (voir
 ## `FicheEntite.valeur_d_un_effet`).
@@ -80,10 +84,10 @@ static func appliquer_et_rendre(
 		#   • `repartiteur_degats` — Callable(membre, degats) -> int : répartit les dégâts sur
 		#     toute l'unité groupée au lieu de les retirer à la seule fiche visée.
 		contexte_armee: Dictionary = {},
-		# LE JET D'ATTAQUE DE LA SOURCE (un piège qui attaque au lieu de faire sauvegarder — voir
-		# `FichePiege.jet_attaque`) : la source attaque chaque cible à ce bonus, contre la défense
-		# visée, et une cible MANQUÉE ne reçoit ni les effets ni l'état. Faux = aucun jet, le
-		# comportement d'avant.
+		# LE JET D'ATTAQUE DE LA SOURCE, EN d20 SEULEMENT (un piège qui attaque au lieu de faire
+		# sauvegarder — voir `FichePiege.jet_attaque`) : la source attaque chaque cible à ce bonus,
+		# contre la défense visée, et une cible MANQUÉE ne reçoit ni les effets ni l'état. Faux = aucun
+		# jet, le comportement d'avant. En d100, un piège qui attaque passe par sa `capacite_d100`.
 		jet_attaque: bool = false,
 		bonus_attaque: int = 0,
 		defense_ciblee: String = "classe_armure"
@@ -191,8 +195,8 @@ static func appliquer_et_rendre(
 			_renvois_en_cours -= 1
 			resultat.phrases.append_array(renvoye.phrases)
 
-	# 1bis. LE JET D'ATTAQUE DE LA SOURCE : un piège qui attaque au lieu de faire sauvegarder lance
-	#       UN jet PAR cible, à son bonus et contre la défense qu'il vise. Une cible MANQUÉE est
+	# 1bis. LE JET D'ATTAQUE DE LA SOURCE (d20 seulement) : un piège qui attaque au lieu de faire sauvegarder
+	#       lance UN jet PAR cible, à son bonus et contre la défense qu'il vise. Une cible MANQUÉE est
 	#       écartée de tout ce qui suit : ni effets, ni état, ni riposte. La sauvegarde reste l'affaire
 	#       de chaque EFFET (plus bas) : un piège peut donc TOUCHER puis être résisté.
 	var cibles_ratees: Array[FicheEntite] = []
@@ -577,9 +581,10 @@ static func _appliquer_un_effet(
 
 	# 0bis. Le NIVEAU DE CET EFFET : le spécifique l'emporte sur le général. Un effet qui écrit le sien
 	#    (`EffetCapacite.niveau_effet` > 0) s'en sert SEUL — pour SA formule comme pour le NIVEAU de l'état
-	#    qu'il pose. À 0 (le défaut), il suit son porteur : le `niveau_effet` de la capacité, de l'objet, du
-	#    piège, du placeable ou de l'événement. Si personne n'annonce rien, l'effet part à la BASE (le
-	#    niveau 1), puisque 0 et 1 y valent la base une fois.
+	#    qu'il pose. À 0 (le défaut), il suit ce que la SOURCE annonce : le niveau d'état de la capacité ou de
+	#    l'objet (`get_niveau_de_l_etat`), ou le `niveau_effet` que lui passe le placeable, l'événement ou
+	#    l'arme. Un piège n'en annonce aucun (chaque effet porte le sien). Si personne ne dit rien, l'effet
+	#    part à la BASE (le niveau 1), puisque 0 et 1 y valent la base une fois.
 	var niveau_effectif := niveau_de_l_effet
 	if effet.niveau_effet > 0:
 		niveau_effectif = effet.niveau_effet
@@ -620,13 +625,16 @@ static func _appliquer_un_effet(
 			resiste = sauvegarde_imposee == 1
 		else:
 			var pour_le_jet := _effet_pour_la_sauvegarde(effet, type_d20, ability_d100)
-			# La difficulté d'un effet de combat vient de l'EFFET LUI-MÊME : « base du catalogue + niveau
-			# d'emplacement de la capacité + modificateur de la caractéristique du lanceur + bonus de son DD
-			# + croissance de niveau » — c'est `EffetCapacite.get_dd`, la SEULE formule du jeu. Pour un piège,
-			# un autel ou une statue, ni CAPACITÉ ni LANCEUR : c'est la difficulté que la source annonce
-			# (`dd_sauvegarde`) qui est jouée.
+			# La difficulté, dans l'ordre du SPÉCIFIQUE au GÉNÉRAL : une difficulté ÉCRITE sur l'EFFET
+			# (`dd_fixe`) l'emporte sur tout ; sinon une CAPACITÉ lancée par quelqu'un la calcule (« base du
+			# catalogue + niveau d'emplacement + modificateur de la caractéristique du lanceur + bonus de son
+			# DD + croissance de niveau » — `EffetCapacite.get_dd`, la SEULE formule du jeu) ; sinon la SOURCE
+			# annonce la sienne (`dd_sauvegarde` — un placeable, un autel, un piège qui prend le DD par défaut
+			# d'un effet sans lanceur).
 			var dd := dd_sauvegarde
-			if capacite != null and lanceur != null:
+			if effet.dd_fixe > 0:
+				dd = effet.dd_fixe
+			elif capacite != null and lanceur != null:
 				dd = effet.get_dd(lanceur, capacite.niveau_slot, capacite)
 			var details_sauvegarde: Dictionary = regles.details_jet_de_sauvegarde(
 				membre, pour_le_jet, dd, capacite, lanceur)
