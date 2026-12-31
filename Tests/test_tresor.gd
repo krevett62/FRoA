@@ -428,3 +428,98 @@ func test_une_seule_ecriture_du_boutin() -> void:
 	_egal((donnees["items"] as Array)[0], relique, "…et son objet annoncé")
 
 	_fin("Un monstre, un placeable et une FicheTresor s'écrivent et se tirent de la même façon")
+
+
+## ==============================================================================
+## 9. LA FICHE DE TRÉSOR D'UN ÉVÉNEMENT DE VOYAGE
+## ==============================================================================
+
+## Demande de l'auteur : « Pour les évènements ce n'est pas possible de mettre également un fichetresor dans
+## les objets gagnés à côté de la liste fixée (si on ne veut pas forcément un objet fixé à l'avance en
+## fonction de l'évènement) ».
+##
+## ⭐ `EvenementVoyage.fiche_tresor` porte une `FicheTresor` partagée, tirée EN PLUS des `objet_gagne` fixes :
+## l'événement peut donc donner une récompense écrite d'avance ET rouler le contenu d'une table. La règle du
+## tirage est celle de tout le jeu (`Butin.tirer_butin`) : l'or tombe toujours, les entrées « toujours »
+## aussi, la chance ne décide que des tirages, et les objets arrivent en COPIE. Les lecteurs (route, porte,
+## point d'intérêt, quête) lisent tous `resultat["objets"]` et `resultat["or"]` : il n'y a rien de plus à
+## brancher chez eux.
+func test_la_fiche_tresor_d_un_evenement_de_voyage() -> void:
+	_debut("Un événement de voyage tire sa FicheTresor en plus de ses objets fixes")
+
+	var fixe := _objet("Sabre fixe")
+	var annonce := _objet("Relique annoncée")
+	var tire := _objet("Perle")
+	var tresor := FicheTresor.new()
+	tresor.id = "butin_evenement"
+	tresor.nom = "Butin d'événement"
+	tresor.or_tresor = "2d1+10" # 12 po, sans hasard
+	tresor.chance = 100
+	tresor.tirages = "1"
+	tresor.entrees = [
+		{ "item": annonce, "toujours": true, "poids": 1 },
+		_entree(tire, 10, "1"),
+	] as Array[Dictionary]
+
+	var evenement := EvenementVoyage.new()
+	evenement.id = "evenement_avec_tresor"
+	evenement.nom = "Bon présage"
+	evenement.or_gain = "3"
+	evenement.objet_gagne = [fixe] as Array[FicheItem]
+	evenement.fiche_tresor = tresor
+
+	var heros := FicheEntite.new()
+	heros.nom = "Curieux"
+	heros.pv_max = 30
+	heros.pv_actuels = 30
+	var troupe: Array[FicheEntite] = [heros]
+
+	# 1. Les DEUX listes se cumulent : l'objet fixe + la table entière (annoncé + tiré), et l'or des deux.
+	var recit := Voyage.appliquer_evenement(evenement, troupe)
+	var objets: Array = recit["objets"]
+	_egal(objets.size(), 3, "L'objet fixe ET les deux objets de la table : %s" % str(objets))
+	_egal(int(recit["or"]), 3 + 12, "L'or de l'événement ET celui du trésor tombent")
+	var ids: Array[String] = []
+	for objet in objets:
+		if objet is FicheItem:
+			ids.append((objet as FicheItem).id)
+	_verifier(ids.has(fixe.id), "L'objet fixe de l'événement est là")
+	_verifier(ids.has(annonce.id), "L'entrée « toujours » de la table est là")
+	_verifier(ids.has(tire.id), "L'entrée tirée de la table est là")
+	for objet in objets:
+		_verifier(objet != fixe and objet != annonce and objet != tire,
+			"Les objets remis sont des COPIES, jamais les modèles de la table")
+
+	# 2. À 0 % de chance : l'or, l'objet fixe et l'entrée « toujours » tombent quand même ; le tirage s'arrête.
+	tresor.chance = 0
+	var sans_tirage := Voyage.appliquer_evenement(evenement, troupe)
+	var objets_sans: Array = sans_tirage["objets"]
+	_egal(objets_sans.size(), 2, "Sans tirage : l'objet fixe et l'entrée « toujours »")
+	_egal(int(sans_tirage["or"]), 3 + 12, "…et l'or du trésor tombe toujours, comme sa récompense écrite")
+
+	# 3. Sans fiche de trésor, l'événement se comporte comme avant : la liste fixe seule.
+	evenement.fiche_tresor = null
+	var fixe_seul := Voyage.appliquer_evenement(evenement, troupe)
+	_egal((fixe_seul["objets"] as Array).size(), 1, "Sans table, seul l'objet fixe tombe")
+	_egal(int(fixe_seul["or"]), 3, "…et seul l'or de l'événement")
+
+	# 4. Le résumé l'annonce même quand la liste fixe est vide : une table garnie, c'est « 1 objet ».
+	var avec_table := EvenementVoyage.new()
+	avec_table.fiche_tresor = tresor
+	_verifier(
+		avec_table.get_resume().contains(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_OBJET_TROUVE")),
+		"Le résumé d'un événement qui n'a qu'une table de trésor annonce ses objets : %s" % avec_table.get_resume()
+	)
+
+	# 5. Et par la porte d'un LIEU (son événement de réussite), le trésor arrive aussi dans les objets rendus.
+	var site := FicheSite.new()
+	site.id = "lieu_a_tresor"
+	site.nom = "Lieu à trésor"
+	site.evenement_reussite = evenement
+	tresor.chance = 100
+	evenement.fiche_tresor = tresor
+	var retour := PointInteret.agir(site, troupe, GameState.get_regles())
+	_egal((retour["objets"] as Array).size(), 3, "Le lieu qui porte l'événement rend fixe + table")
+	_egal(int(retour["or"]), 3 + 12, "…avec l'or des deux")
+
+	_fin("Un événement de voyage tire sa FicheTresor en plus de ses objets fixes")

@@ -30,7 +30,7 @@ extends Resource
 ## frappe ne se verrait qu'en jeu (voir `MenusDeLInspecteur`).
 func _validate_property(propriete: Dictionary) -> void:
 	match str(propriete.get("name", "")):
-		"competences":
+		"competences", "test_competence":
 			MenusDeLInspecteur.completer_le_menu(propriete, Competences.get_ids())
 
 @export_group("Identité")
@@ -65,6 +65,40 @@ func _validate_property(propriete: Dictionary) -> void:
 ## La formule suit DiceUtils (« 1 », « 1d3 », « 1d3+2 ») ; sans gain, l'événement est une saynète sans gain.
 @export var gain: Dictionary = {}
 
+@export_group("Épreuve (test)")
+## L'ÉPREUVE QUE L'ÉVÉNEMENT FAIT PASSER — comme un lieu (voir FicheSite.a_un_test), mais ici l'événement
+## lui-même se résout par son test : `resultat_reussite` ou `resultat_echec` s'applique selon le jet. Les
+## champs de résultats de l'événement (`effets`, `or_gain`, `or_perte`, `objet_gagne`, `fiche_tresor`,
+## `perte_objet`, `rencontre`) sont alors REMPLACÉS par ceux de l'issue choisie ; `nom`, `texte` et `musique`
+## restent ceux de l'événement.
+##
+## ⚠️ La difficulté à 0 (ou la chance d100 à 0) veut dire AUCUNE ÉPREUVE : l'événement s'applique
+## directement, comme avant. Ce groupe vaut pour les événements appliqués par `Voyage.appliquer_evenement`
+## (majeurs, portes de région, événements d'un lieu, d'une quête) ; la « Route calme » garde son vocabulaire
+## (`competences`, `dd`, `gain`).
+## La compétence testée (voir `Competences`). Vide : c'est `test_caracteristique` qui décide.
+@export var test_competence: String = ""
+## La caractéristique testée quand `test_competence` est vide. NONE = aucune épreuve.
+@export var test_caracteristique: GameConstants.Abilities = GameConstants.Abilities.NONE
+## EN d20 : la difficulté (DD) à ÉGALER OU DÉPASSER. 0 = aucune épreuve.
+@export_range(0, 999) var test_difficulte: int = 0
+## EN d100 : la chance de base (%) du test et la difficulté qui la réduit.
+## Formule : seuil = clamp(cible_d100 + compétence totale − difficulté_d100, 5, 95) (voir ReglesD100).
+## 0 = aucune épreuve en d100 (le DD d20 est alors ignoré).
+@export var test_cible_d100: int = 60
+## EN d100 : la difficulté retirée au seuil (0 = aucune). Voir `test_cible_d100`.
+@export var test_difficulte_d100: int = 0
+## QUI est éprouvé (voir `GameConstants.CiblageEvenement`) : l'ÉQUIPE (toute la troupe vivante ; le test est
+## tenté par son meilleur et l'issue s'applique à toute la troupe), ou UN membre vivant AU HASARD à poids
+## égal (non pondéré : c'est lui qui tente et lui seul qui reçoit l'issue).
+@export var test_cible: GameConstants.CiblageEvenement = GameConstants.CiblageEvenement.EQUIPE
+## Ce qui arrive si le test RÉUSSIT : un événement ordinaire (mêmes groupes : effets, or, objets, trésor,
+## combat…). Vide : la réussite ne fait rien de plus que le jet raconté.
+@export var resultat_reussite: EvenementVoyage = null
+## Ce qui arrive si le test ÉCHOUE : un événement ordinaire, appliqué à la cible de l'épreuve (la troupe, ou
+## le seul membre tiré au sort). Vide : l'échec ne fait rien de plus que le jet raconté.
+@export var resultat_echec: EvenementVoyage = null
+
 @export_group("Effets sur la troupe")
 ## Qui est touché : ALL = toute la troupe, ALLY/ENEMY = un seul membre au hasard.
 @export var cible: GameConstants.Target = GameConstants.Target.ALL
@@ -88,6 +122,17 @@ func _validate_property(propriete: Dictionary) -> void:
 @export_group("Objets")
 ## Objets trouvés en chemin (une COPIE est remise, comme chez le marchand)
 @export var objet_gagne: Array[FicheItem] = []
+## Une TABLE DE BUTIN partagée (une `FicheTresor`, voir `Resources/Treasures`), tirée EN PLUS des
+## `objet_gagne` ci-dessus : la liste fixe reste la récompense écrite d'avance, et cette fiche apporte le
+## hasard — une table nommée, réutilisable par plusieurs événements, qu'on ne corrige qu'à un seul endroit.
+## On n'a donc pas à figer les objets d'un événement à l'avance si l'on ne veut pas.
+##
+## Le tirage est celui de tout le jeu (`FicheTresor.tirer_butin` → `Butin.tirer_butin`) : l'OR du trésor
+## (`or_tresor`) tombe toujours et s'ajoute au résultat (l'`or_gain` de l'événement reste à part), ses
+## entrées « toujours » aussi, sa CHANCE ne concerne que ses tirages, et ses quantités (`qte`) sont
+## respectées. Ses objets sont remis en COPIE, comme ceux de `objet_gagne` (voir Voyage.appliquer_evenement).
+## Vide (le défaut) = aucun tirage : seuls les `objet_gagne` fixes parlent.
+@export var fiche_tresor: FicheTresor = null
 ## Un objet est perdu : il est tiré dans le SAC d'un personnage du groupe qui subit l'événement — jamais
 ## dans la bourse de la guilde, jamais un objet qu'un membre porte, jamais un objet de quête
 ## (`droppable = false`). Voir Voyage.tirer_objet_a_perdre.
@@ -127,14 +172,61 @@ func get_texte_affiche() -> String:
 	return Traduction.texte_de(self, "texte", texte)
 
 
+## Cette fiche comporte-t-elle une ÉPREUVE ? Une difficulté à 0 (ou une chance d100 à 0) veut dire AUCUNE
+## épreuve ; `test_competence` ou `test_caracteristique` dit seulement QUOI tester. Même règle que
+## `FicheSite.a_un_test`.
+func a_un_test() -> bool:
+	var a_quelque_chose := (
+		not test_competence.strip_edges().is_empty()
+		or test_caracteristique != GameConstants.Abilities.NONE
+	)
+	if not a_quelque_chose:
+		return false
+	if GameState.systeme_de_regles == GameConstants.SystemeRegles.D20:
+		return test_difficulte > 0
+	# En d100, la donnée porte sa cible en % (0 = aucune épreuve) et sa difficulté d100.
+	return test_cible_d100 > 0
+
+
+## Le NOM de ce que l'épreuve teste, tel qu'il se lit à l'écran : « Athlétisme », « Force ». Vide quand il
+## n'y a rien à tester. Les mots viennent du catalogue (`GameConstants`), comme ceux d'un lieu.
+func get_nom_du_test() -> String:
+	if not test_competence.strip_edges().is_empty():
+		return GameConstants.get_nom_competence(test_competence)
+	var nom_stat := FicheEntite.nom_stat_pour_ability(test_caracteristique)
+	if nom_stat.is_empty():
+		return ""
+	return GameConstants.get_nom_caracteristique(nom_stat)
+
+
 ## Résumé lisible pour l'écran de carte : « 2d6 po », « combat », « 1 objet »...
 func get_resume() -> String:
 	var morceaux := PackedStringArray()
+	# Une épreuve se résume par elle-même et par ses deux issues : ce sont elles qui parlent, pas les champs
+	# de résultat directs (que l'épreuve remplace).
+	if a_un_test():
+		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_TEST") % get_nom_du_test())
+		if resultat_reussite != null:
+			morceaux.append(
+				Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_REUSSITE") % resultat_reussite.get_resume()
+			)
+		if resultat_echec != null:
+			morceaux.append(
+				Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_ECHEC") % resultat_echec.get_resume()
+			)
+		return ", ".join(morceaux)
 	if not or_gain.is_empty():
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT") % or_gain)
 	if not or_perte.is_empty():
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_2") % or_perte)
-	if not objet_gagne.is_empty():
+	# La fiche de trésor se résume comme le reste : son or en clair, puis « objet trouvé » s'il y a des
+	# entrées à donner (jamais un « objet » pour une table qui ne rend que de l'or).
+	if fiche_tresor != null and Butin.or_est_declare(fiche_tresor.or_tresor):
+		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT") % fiche_tresor.or_tresor)
+	var le_tresor_donne_des_objets := fiche_tresor != null and (
+		not fiche_tresor.get_entrees_tirables().is_empty() or not fiche_tresor.get_entrees_fixes().is_empty()
+	)
+	if not objet_gagne.is_empty() or le_tresor_donne_des_objets:
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_OBJET_TROUVE"))
 	if perte_objet:
 		morceaux.append(Traduction.texte("VOYAGE_EVENEMENT_RESUME_TEXT_PERTE_OBJET"))

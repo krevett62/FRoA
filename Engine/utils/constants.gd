@@ -2133,6 +2133,17 @@ enum CiblagePiege {
 	AU_HASARD_PONDERE
 }
 
+## QUI subit l'ÉPREUVE d'un événement (voir `EvenementVoyage.test_cible`). Même idée que le ciblage d'un
+## piège, en plus simple — et SANS pondération cette fois :
+##   • EQUIPE    : toute la troupe VIVANTE (un seul jet, par le MEILLEUR du groupe sur ce qui est testé,
+##                 comme la route calme ; l'issue s'applique à toute la troupe) ;
+##   • AU_HASARD : UN membre vivant tiré au sort à poids ÉGAL (non pondéré par l'ordre de marche, contrairement
+##                 au piège AU_HASARD_PONDERE) : c'est lui qui tente, et lui seul reçoit l'issue.
+enum CiblageEvenement {
+	EQUIPE,
+	AU_HASARD
+}
+
 ## Où mène une TÉLÉPORTATION offerte par un pouvoir : les deux sorts du classeur d'origine,
 ## « Hinas » (sortir du donjon) et « Ryuka » (rejoindre une ville déjà connue). Le pouvoir ne
 ## fait que DÉCLARER sa destination ; c'est le jeu qui l'exécute.

@@ -398,7 +398,8 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 ## deviner restant à sa charge :
 ##   logs        : Array[String]   — les lignes à montrer au joueur
 ##   or          : int             — l'or gagné (négatif si perdu), à appliquer à la bourse
-##   objets      : Array[FicheItem]— des COPIES des objets trouvés, à ranger (voir Voyage.get_trouveur :
+##   objets      : Array[FicheItem]— des COPIES des objets trouvés — les `objet_gagne` fixes, puis le
+##                   tirage de la `fiche_tresor` s'il y en a une —, à ranger (voir Voyage.get_trouveur :
 ##                   c'est l'APPELANT qui sait dans quel sac, et qui écrit donc la ligne du journal)
 ##   perte_objet : bool            — vrai si un objet a VRAIMENT été perdu. Le moteur l'a DÉJÀ RETIRÉ du sac
 ##                   d'un membre, et la ligne du journal le nomme : l'appelant n'a rien à faire
@@ -409,6 +410,9 @@ static func tirer_objet_a_perdre(membres: Array[FicheEntite]) -> Dictionary:
 ##   statuts_du_combat : Array[String] — TOUS les états portés par les effets à poser à l'entrée en combat,
 ##                                   dans l'ordre des effets (vide s'il n'y en a pas) ; `statut_du_combat` en
 ##                                   est le premier
+##   (épreuve seulement — voir EvenementVoyage.a_un_test) :
+##   reussi, qui, resultat : le verdict du test de l'événement, celui qui l'a tenté et son `ResultatCompetence`
+##                   (le même vocabulaire que `Voyage.tirer_evenement_de_route_calme`)
 ##
 ## `regles` : le système de jeu (défaut : `GameState.get_regles()`). Lui seul décide si un événement en d100
 ## résout sa `capacite_d100` ou ses `effets`.
@@ -450,6 +454,50 @@ static func appliquer_evenement(
 	# Les CIBLES de l'événement : calculées une fois, elles servent à ses effets comme à sa capacité d100.
 	var cibles := get_cibles(evenement, membres)
 	var systeme: ReglesCombat = regles if regles != null else GameState.get_regles()
+
+	# L'ÉPREUVE PORTÉE PAR L'ÉVÉNEMENT (voir EvenementVoyage.a_un_test) : l'événement se résout par un test
+	# (compétence ou caractéristique), et l'ISSUE choisie — `resultat_reussite` ou `resultat_echec` — porte
+	# ses effets, ses gains et ses pertes. Comme un lieu (`PointInteret`), sauf qu'ici personne ne choisit
+	# qui tente : la cible de l'épreuve en décide (toute l'équipe avec son meilleur, ou un membre vivant
+	# tiré au sort sans pondération). Les champs de résultat directs de l'événement sont alors remplacés
+	# par ceux de l'issue, exactement comme un `evenement_reussite` de lieu remplace son geste et son gain.
+	if evenement.a_un_test():
+		var epreuve := resoudre_le_test_d_evenement(evenement, membres, systeme)
+		if epreuve.is_empty() or epreuve.get("verdict", null) == null:
+			return resultat
+		var verdict: ResultatCompetence = epreuve["verdict"]
+		var qui: FicheEntite = epreuve["qui"]
+		resultat["resultat"] = verdict
+		resultat["qui"] = qui
+		resultat["reussi"] = verdict.reussi
+		logs.append("%s : %s" % [qui.nom, verdict.get_texte(str(epreuve["nom_du_test"]))])
+		var issue: EvenementVoyage = (
+			evenement.resultat_reussite if verdict.reussi else evenement.resultat_echec
+		)
+		if issue == null or issue == evenement:
+			return resultat
+		var cibles_issue: Array[FicheEntite] = []
+		for cible in (epreuve["cibles"] as Array):
+			if cible is FicheEntite:
+				cibles_issue.append(cible as FicheEntite)
+		var recit := appliquer_evenement(issue, cibles_issue, systeme)
+		for ligne_issue in recit["logs"]:
+			logs.append(str(ligne_issue))
+		resultat["or"] += int(recit["or"])
+		for objet_issue in recit["objets"]:
+			if objet_issue is FicheItem:
+				objets.append(objet_issue as FicheItem)
+		if bool(recit["perte_objet"]):
+			resultat["perte_objet"] = true
+		if recit["rencontre"] != null:
+			resultat["rencontre"] = recit["rencontre"]
+		resultat["surprise_possible"] = bool(recit["surprise_possible"])
+		resultat["fuite_possible"] = bool(recit["fuite_possible"])
+		for statut_issue in recit["statuts_du_combat"]:
+			statuts_du_combat.append(str(statut_issue))
+		if str(resultat["statut_du_combat"]).is_empty() and not statuts_du_combat.is_empty():
+			resultat["statut_du_combat"] = statuts_du_combat[0]
+		return resultat
 
 	# EN d100 AVEC une capacité du classeur, c'est ELLE qui résout l'événement (comme un piège en d100) : ses
 	# `effets` ne sont alors PAS appliqués en plus. En d20, la capacité est ignorée.
@@ -516,6 +564,19 @@ static func appliquer_evenement(
 		if modele == null:
 			continue
 		objets.append(modele.creer_copie())
+	# LA TABLE DE TRÉSOR DE L'ÉVÉNEMENT, EN PLUS des objets fixes : le hasard de la table ne remplace pas la
+	# récompense écrite d'avance. Même porte que tous les autres butins (`FicheTresor.tirer_butin` →
+	# `Butin.tirer_butin`) : l'or du trésor tombe toujours, ses entrées « toujours » aussi, sa chance ne
+	# décide que de ses tirages. Ses objets sont remis en COPIE, comme ceux de `objet_gagne`.
+	if evenement.fiche_tresor != null:
+		var butin: Dictionary = evenement.fiche_tresor.tirer_butin()
+		var or_du_tresor := int(butin.get("gold", 0))
+		if or_du_tresor > 0:
+			resultat["or"] += or_du_tresor
+			logs.append(Traduction.texte("VOYAGE_EVENEMENT_TEXT_GAIN") % or_du_tresor)
+		for modele in (butin.get("items", []) as Array):
+			if modele is FicheItem:
+				objets.append((modele as FicheItem).creer_copie())
 
 	# La perte d'un objet se joue ICI, sur les membres : le moteur choisit la victime et l'objet (voir
 	# tirer_objet_a_perdre : un objet du sac, non équipé, qu'on peut lâcher), le retire, et NOMME celui
@@ -538,6 +599,85 @@ static func appliquer_evenement(
 	resultat["surprise_possible"] = evenement.surprise_possible
 	resultat["fuite_possible"] = evenement.fuite_possible
 	return resultat
+
+
+## LE TEST PORTÉ PAR UN ÉVÉNEMENT (voir `EvenementVoyage.a_un_test`) : qui tente, sur quoi, et le verdict.
+## Même loi que la route calme (`_meilleur_sur`) quand la cible est l'ÉQUIPE : un seul jet, par le meilleur
+## du groupe sur ce qui est testé (compétence ou caractéristique), et le résultat s'applique à toute la
+## troupe vivante. Quand la cible est `AU_HASARD`, UN membre vivant est tiré au sort à poids ÉGAL (non
+## pondéré, voir `GameConstants.CiblageEvenement`) : c'est lui qui tente, avec SES chiffres, et lui seul
+## reçoit l'issue.
+##
+## Rend `{ "qui": FicheEntite, "cibles": Array[FicheEntite], "verdict": ResultatCompetence, "nom_du_test": String }`,
+## ou un dictionnaire VIDE s'il n'y a pas d'épreuve, de règles, ou plus personne debout pour tenter.
+static func resoudre_le_test_d_evenement(
+		evenement: EvenementVoyage, membres: Array[FicheEntite], regles: ReglesCombat) -> Dictionary:
+	var retour := {
+		"qui": null,
+		"cibles": [] as Array[FicheEntite],
+		"verdict": null,
+		"nom_du_test": "",
+	}
+	if evenement == null or regles == null or not evenement.a_un_test():
+		return {}
+	var vivants: Array[FicheEntite] = []
+	for membre in membres:
+		if membre != null and membre.est_vivant():
+			vivants.append(membre)
+	if vivants.is_empty():
+		return {}
+	var qui: FicheEntite = null
+	var cibles: Array[FicheEntite] = []
+	if evenement.test_cible == GameConstants.CiblageEvenement.AU_HASARD:
+		qui = vivants[DiceUtils.get_value("1d%d" % vivants.size()) - 1]
+		cibles.append(qui)
+	else:
+		cibles = vivants
+		var competence := evenement.test_competence.strip_edges()
+		if not competence.is_empty():
+			qui = Fouille.get_meilleur_pour(vivants, competence, regles)
+		else:
+			qui = _meilleur_pour_caracteristique(vivants, evenement.test_caracteristique)
+	if qui == null:
+		return {}
+	var verdict: ResultatCompetence = null
+	var competence_testee := evenement.test_competence.strip_edges()
+	if not competence_testee.is_empty():
+		verdict = regles.resoudre_competence(
+			qui, competence_testee, evenement.test_difficulte, false,
+			evenement.test_cible_d100, evenement.test_difficulte_d100
+		)
+	else:
+		verdict = regles.resoudre_caracteristique(
+			qui, evenement.test_caracteristique, evenement.test_difficulte,
+			evenement.test_cible_d100, evenement.test_difficulte_d100
+		)
+	if verdict == null or not verdict.valide:
+		return {}
+	retour["qui"] = qui
+	retour["cibles"] = cibles
+	retour["verdict"] = verdict
+	retour["nom_du_test"] = evenement.get_nom_du_test()
+	return retour
+
+
+## Le membre vivant au meilleur score sur une CARACTÉRISTIQUE (sa valeur TOTALE, objets, états et dons
+## compris) : le pendant de `Fouille.get_meilleur_pour` pour une épreuve de caractéristique.
+static func _meilleur_pour_caracteristique(
+		membres: Array[FicheEntite], caracteristique: GameConstants.Abilities) -> FicheEntite:
+	var nom_stat := FicheEntite.nom_stat_pour_ability(caracteristique)
+	if nom_stat.is_empty():
+		return null
+	var meilleur: FicheEntite = null
+	var meilleur_score := 0
+	for membre in membres:
+		if membre == null or not membre.est_vivant():
+			continue
+		var score := membre.get_stat_totale(nom_stat)
+		if meilleur == null or score > meilleur_score:
+			meilleur = membre
+			meilleur_score = score
+	return meilleur
 
 
 ## EN d100, la CAPACITÉ DU CLASSEUR d'un événement (`EvenementVoyage.capacite_d100`) est résolue COMME UN

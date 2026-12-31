@@ -11,6 +11,7 @@ tirages — **réutilisables telles quelles**.
 | **le contenu d'un coffre** | celui qui l'ouvre appelle `tirer_butin()` et distribue ce qu'il reçoit : rien dans la fiche n'est propre à une créature |
 | **le trésor d'une fiche de rencontre** | `FicheRencontre.fiche_tresor` (`Resources/Encounters`), tiré EN PLUS des dépouilles pour les rencontres aléatoires |
 | **le trésor de repli d'un étage** | `DonjonEtage.fiche_tresor`, tiré quand un coffre, un événement ou un boss n'a rien de déclaré à lui |
+| **les objets d'un événement de voyage** | `EvenementVoyage.fiche_tresor` (`Resources/EvenementsVoyage`), tiré **en plus** de ses `objet_gagne` fixes : les points d'intérêt, les portes, les quêtes et la route passent tous par le même `Voyage.appliquer_evenement` |
 
 ## ⚠️ Le spécifique prime sur le général
 
